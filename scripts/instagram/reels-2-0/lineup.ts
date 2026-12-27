@@ -23,55 +23,62 @@ import {
 import { filmRig } from "../../champion-redesign/film-rig";
 import { withHarness } from "../../champion-redesign/harness";
 import { beatFrames } from "./beats";
-import { BAND, CELL, SCALE, STOP_BEATS } from "./lineup-layout";
+import {
+  ACROSS,
+  CELL,
+  FIRST_BEST,
+  FLOOR,
+  PARADE_BEATS,
+  ROWS,
+  SCALE,
+} from "./lineup-layout";
 import { FPS, OUT } from "./plan";
-import { ELEMENTS, championsOf } from "./words";
 
 /**
- * The frame of its film each champion is on as its band comes to rest: just
- * before the best of its win (chosen by eye from every fifth frame).
+ * How far into its win (frames) each champion is at the best of it (chosen by
+ * eye from every fifth frame).
  */
-const AT_REST: Record<CharacterId, number> = {
-  cindrake: 23, // leaps, its flame flaring
-  pyranda: 46, // the shy one throws its arms up
-  tidefin: 21, // a flip in the air
-  glacelle: 38, // twirls and rises
-  voltkit: 40, // takes off on its wings
-  coilemur: 53, // shakes its magnets, then jumps
-  pangrove: 49, // hops with its arms out
-  mossloth: 28, // a slow, huge stretch
-  terradon: 15, // one small jump, one big thump
-  wombolder: 36, // digs, then hops
-  lumoth: 45, // opens all four wings
-  sunbara: 28, // leans and offers a hug
-  duskveil: 92, // its arms up from its boo, back from nowhere
+const BEST: Record<CharacterId, number> = {
+  cindrake: 8, // leaps, its flame flaring
+  pyranda: 31, // the shy one throws its arms up
+  tidefin: 6, // a flip in the air
+  glacelle: 23, // twirls and rises
+  voltkit: 25, // takes off on its wings
+  coilemur: 38, // shakes its magnets, then jumps
+  pangrove: 34, // hops with its arms out
+  mossloth: 13, // a slow, huge stretch
+  terradon: 0, // one small jump, one big thump
+  wombolder: 21, // digs, then hops
+  lumoth: 30, // opens all four wings
+  sunbara: 13, // leans and offers a hug
+  duskveil: 77, // its arms up from its boo, back from nowhere
   shadopus: 49, // back from its blink, tilts its head
-  mystowl: 38, // spreads its night-sky wings
-  astrabun: 44, // the highest of its moon hops
-  auralynx: 36, // opens its eyes from its trance
-  halcyra: 48, // lands and bows with one wing
+  mystowl: 23, // spreads its night-sky wings
+  astrabun: 29, // the highest of its moon hops
+  auralynx: 21, // opens its eyes from its trance
+  halcyra: 33, // lands and bows with one wing
 };
-/** Its win, the most its own of a champion's moves, from standing. */
-const STEPS: FilmStep[] = [
-  { move: "idle", seconds: 0.5 },
-  { move: "victory", seconds: 3 },
-];
+/** It stands this long (s) before its win, and after it: each row waits its turn. */
+const STANDS = { before: 2, after: 1.5 };
+/** Its win, the most its own of a champion's moves. */
+const WIN: FilmStep[] = [{ move: "victory", seconds: 3 }];
 /**
  * What the two who vanish in their win do instead, or for longer: they are
  * whole from the first pixel seen of them to the last (lineup-picture.py
  * refuses a faint one).
  */
-const OWN_STEPS: Partial<Record<CharacterId, FilmStep[]>> = {
-  duskveil: [
-    { move: "idle", seconds: 0.5 },
-    { move: "victory", seconds: 4.5 },
-  ],
+const OWN_WIN: Partial<Record<CharacterId, FilmStep[]>> = {
+  duskveil: [{ move: "victory", seconds: 4.5 }],
   shadopus: [
     { move: "wave", seconds: 2 },
-    { move: "idle", seconds: 1.5 },
+    { move: "idle", seconds: 1 },
   ],
 };
-const stepsOf = (id: CharacterId) => OWN_STEPS[id] ?? STEPS;
+const stepsOf = (id: CharacterId): FilmStep[] => [
+  { move: "idle", seconds: STANDS.before },
+  ...(OWN_WIN[id] ?? WIN),
+  { move: "idle", seconds: STANDS.after },
+];
 const LOOK: FilmLook = {
   cell: CELL,
   scale: SCALE,
@@ -108,13 +115,18 @@ writeFileSync(
   `${OUT}/lineup/plan.json`,
   JSON.stringify({
     fps: FPS,
-    band: BAND,
+    scale: SCALE,
     cell: { ...CELL, feet: CELL.height * CELL.feet },
-    pairs: ELEMENTS.map((element) => ({
-      element,
-      champions: championsOf(element).map((id) => ({
+    rows: ROWS.map((row, i) =>
+      row.map((id, k) => ({
         id,
-        rests: AT_REST[id],
+        x: ACROSS.middle + (k - (row.length - 1) / 2) * ACROSS.apart,
+        floor: FLOOR.first + i * FLOOR.step,
+        // The frame of the picture it is at its best on, and of its own film.
+        best: Math.round(
+          (FIRST_BEST + ROWS.length - 1 - i) * beatFrames("pvp-alt"),
+        ),
+        bestInFilm: STANDS.before * FPS + BEST[id],
         filmed: Math.round(
           stepsOf(id).reduce((sum, s) => sum + s.seconds, 0) * FPS,
         ),
@@ -122,7 +134,7 @@ writeFileSync(
         drop: (groundDrop(id) / 2) * SCALE,
         shadow: menuFootprint(id) * SCALE,
       })),
-    })),
+    ),
     // A shadow's height over its width, and how dark it is from its middle
     // to its rim.
     flat: MENU_GROUND_FLAT,
@@ -130,7 +142,6 @@ writeFileSync(
       { length: 65 },
       (_, i) => SHADOW_ALPHA * shadowShade(i / 64),
     ),
-    // Frames each band stays, on the song's beats (not whole).
-    stop: STOP_BEATS * beatFrames("pvp-alt"),
+    frames: Math.round(PARADE_BEATS * beatFrames("pvp-alt")),
   }),
 );

@@ -3,7 +3,6 @@
  * the launch Reel's type (../launch-reel/words.ts): bare Anton capitals with
  * an ink outline, since nobody presses them (CLAUDE.md, "Drop the ink box").
  */
-import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { abilityIcon } from "../../../apps/client/src/ability-icons";
 import { skillArtDefs } from "../../../apps/client/src/skill-art";
 import { token } from "../../tiktok/tokens";
@@ -17,7 +16,7 @@ import {
   shell,
 } from "../launch-reel/words";
 import { KEEP } from "../reel-page";
-import { BAND } from "./lineup-layout";
+import { FLOOR, ROWS } from "./lineup-layout";
 
 export const ELEMENTS = [
   "fire",
@@ -32,12 +31,6 @@ export const ELEMENTS = [
 ] as const;
 export type Element = (typeof ELEMENTS)[number];
 export const elementColour = (e: Element) => token(`--el-${e}`);
-/** An element's two champions, in the game's own order. */
-export const championsOf = (e: Element) =>
-  Object.values(CHARACTERS)
-    .filter((c) => c.element.toLowerCase() === e)
-    .map((c) => c.id as CharacterId);
-
 /** A line: its words, and how far down it sits. */
 export type Line = { text: string; top?: number };
 
@@ -71,19 +64,19 @@ export function movePage(move: string, top = KEEP.top + 20) {
   );
 }
 
-/** One element's band of the line-up: its colour. */
-export function bandPage(element: Element) {
-  const colour = elementColour(element);
+/** How deep a step's top is, about its floor's line (px). */
+const TREAD = { behind: 50, before: 34 };
+/** The four steps the line-up stands on (lineup-layout.ts), in a colour. */
+export function stepsPage(colour: string) {
+  const step = (floor: number) =>
+    `<div style="position:absolute;left:0;right:0;bottom:0;top:${floor - TREAD.behind}px;background:${HALFTONE}, linear-gradient(180deg, ${deep(colour, 34)}, ${deep(colour, 22)} ${FLOOR.step}px)">
+       <div style="height:${TREAD.behind + TREAD.before}px;border-bottom:8px solid ${INK};background:${deep(colour, 62)}"></div>
+     </div>`;
   return shell(
-    `<div style="position:absolute;left:0;top:0;width:1080px;height:${BAND.height}px;background:${HALFTONE}, linear-gradient(180deg, ${colour}, ${deep(colour, 84)});border-bottom:10px solid ${INK}"></div>`,
+    `<div style="position:absolute;inset:0;overflow:hidden">${raysOn(colour, 560)}</div>
+     ${ROWS.map((_, i) => step(FLOOR.first + i * FLOOR.step)).join("")}`,
   );
 }
-
-/** One champion's name under it in its band, in the middle of the picture. */
-export const namePage = (id: CharacterId) =>
-  shell(
-    `<div class="words" style="position:absolute;left:0;width:1080px;top:${BAND.names}px;text-align:center;font-size:84px;line-height:1.2">${CHARACTERS[id].name}</div>`,
-  );
 
 /** The picture of a Reel's line, by its place in reels.ts (OUT/words/). */
 export const linePicture = (reel: string, line: number) =>

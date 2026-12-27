@@ -1,6 +1,6 @@
 /**
  * Draws a 2.0 Reel's words (words.ts) to OUT/words/: its lines and the
- * line-up's bands as PNGs, its end card as a film whose rays turn slowly.
+ * line-up's steps as PNGs, its end card as a film whose rays turn slowly.
  * Stops where a word leaves the safe zone or falls back to another font.
  *
  *   PW_CHROMIUM=<chrome> npx tsx scripts/instagram/reels-2-0/draw.ts <reel>
@@ -12,15 +12,12 @@ import { showChecked } from "../reel-page";
 import { FPS, OUT, REEL } from "./plan";
 import { EDITS } from "./trials";
 import {
-  ELEMENTS,
-  bandPage,
   endPage,
   linePage,
-  championsOf,
   linePicture,
   movePage,
   movePicture,
-  namePage,
+  stepsPage,
 } from "./words";
 
 /** How far the end card's rays turn, in degrees a second. */
@@ -53,13 +50,8 @@ try {
     );
   for (const { move } of reel.moves ?? [])
     await picture(movePicture(move), movePage(move, reel.wordsTop));
-  if (reel.shots.some((s) => s.film === "lineup")) {
-    for (const e of ELEMENTS) {
-      await picture(`band-${e}`, bandPage(e));
-      for (const id of championsOf(e))
-        await picture(`name-${id}`, namePage(id));
-    }
-  }
+  if (reel.shots.some((s) => s.film === "lineup"))
+    await picture("lineup-steps", stepsPage(reel.end.colour));
   await picture(`${name}-end`, endPage(reel.end.colour));
   const clip = new Clip(`${words}/${name}-end.mp4`);
   for (let f = 0; f < Math.round(reel.end.seconds * FPS); f++) {

@@ -34,10 +34,10 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `throws.ts`, `drawn.spec.ts`                          | finds the hits that push a fighter, and measures how the client draws each push (`HZ=30` or `60`)                              |
 | `lineup-layout.ts`, `lineup.ts`                       | films all 18 champions on the game's rig                                                                                       |
 | `lineup_film.py`                                      | measures those films: feet, reach, how much shows                                                                              |
-| `lineup-picture.py`                                   | one element at a time, snapping on the song's beat                                                                             |
+| `lineup-picture.py`                                   | all 18 on four steps, winning row by row                                                                                       |
 | `lineup_shadow.py`                                    | the one soft shadow under each                                                                                                 |
 | `beats.ts`                                            | a song's beats in the Reel's frames                                                                                            |
-| `words.ts`, `draw.ts`                                 | the lines, bands and end card, and their pictures                                                                              |
+| `words.ts`, `draw.ts`                                 | the lines, the line-up's steps and the end card, and their pictures                                                            |
 | `reel.ts`                                             | what a Reel is, and what all six share                                                                                         |
 | `reels.ts`, `champion-reels.ts`                       | the Reels as data: shots, lines, song, end card                                                                                |
 | `quiet.ts`                                            | the filmed fight with only its own move and its boss left to hear (all of a `live` one)                                        |
@@ -188,15 +188,16 @@ The owner could not make out the champions' moves in the first films. So:
 
 ## Reel 1
 
-The moon lands on a beat (`BLOW` in `reels.ts`), and every cut and snap after
-it falls on one. The fights show only their art: no names, health bars,
-numbers, rings, combo targets or status dots (`../launch-reel/bare-fight.ts`), and no ultimates' names. To choose another take, drop the scene's `seed`
-and give `cast.ts` a number of seeds to try.
+One match of four, each for itself (`roster-fights.ts`): who is knocked out by
+whom, and when, is written there second by second, each on a beat of the song
+(`KNOCK_OUTS`). Then all 18 on four steps (`lineup-layout.ts`), one row after
+the other at the best of its win. A row's champions keep their faces clear of
+the row in front: look at `lineup-picture.py 0,20,50,90` after moving one.
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
-npx tsx scripts/instagram/reels-2-0/cast.ts 1 roster-open,roster-brawl
-SCENES=roster-open,roster-brawl npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
+npx tsx scripts/instagram/reels-2-0/cast.ts 1 roster-hill
+SCENES=roster-hill npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
 npx tsx scripts/instagram/reels-2-0/opening.ts 1-roster window
 npx tsx scripts/instagram/reels-2-0/lineup.ts
 npx tsx scripts/instagram/reels-2-0/draw.ts 1-roster

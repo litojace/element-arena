@@ -52,8 +52,7 @@ export type Reel = {
  * A Reel opens on a blow, `blow` frames in, on its song's downbeat; its cuts
  * fall on beats counted from there.
  */
-export const BLOW = 9;
-export const cutsOn = (song: Song, blow = BLOW) => {
+export const cutsOn = (song: Song, blow: number) => {
   const onBeat = (n: number) => Math.round(blow + n * beatFrames(song));
   return {
     /** Seconds to beat `n`. */

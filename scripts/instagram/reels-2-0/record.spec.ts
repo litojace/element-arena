@@ -2,7 +2,7 @@
  * Films the 2.0 Reels' fights (scenes.ts) upright, frame by frame, from the
  * snapshots cast.ts dumped, to OUT/raw/<scene>.mp4 (README.md here).
  *
- *   SCENES=roster-open npx playwright test \
+ *   SCENES=roster-hill npx playwright test \
  *     --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts --trace off
  *
  * STILLS=<n> writes every n-th frame to OUT/stills/<scene>/ instead, and
