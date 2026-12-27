@@ -27,6 +27,7 @@ export function inputFiles() {
     ...inDir("dens"),
     ...inDir("paint"),
     ...inDir("tree-roof"),
+    ...inDir("ceilings"),
   ].sort();
 }
 

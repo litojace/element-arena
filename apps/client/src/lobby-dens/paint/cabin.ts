@@ -8,6 +8,8 @@
  * The twinkle, the snowman, the near bank and the falling snow stay drawn.
  */
 import { CABIN_VIEW } from "../dens/cabin";
+import { ceilingRect } from "../ceilings/geometry";
+import { cabinCeiling } from "../ceilings/cabin";
 import type { DenPaint } from "../paint-kit";
 import {
   blob,
@@ -143,6 +145,7 @@ function view(c: Ctx) {
 }
 
 const CABIN: DenPaint = {
+  ceiling: { ...ceilingRect("cabin"), dense: 1.25, paint: cabinCeiling },
   view: { ...CABIN_VIEW, dense: 2, paint: view },
 };
 export default CABIN;
