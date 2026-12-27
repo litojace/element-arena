@@ -7,6 +7,7 @@ import { NAME_CARD } from "./name-card";
 import { NIGHT_AND_NINE } from "./night-and-nine";
 import { ON_THE_ROAD } from "./on-the-road";
 import { PEEKING } from "./peeking";
+import { SLOTH_TIME } from "./sloth-time";
 import { SLOW, SLOW_DAY } from "./slow-day";
 import type { Take } from "../../engine/speech";
 import takes from "./takes/takes.json";
@@ -27,6 +28,7 @@ const PARTS: readonly Part[] = [
   whole(FIRST_KNOCK),
   whole(PEEKING),
   whole(ON_THE_ROAD),
+  whole(SLOTH_TIME),
   whole(NIGHT_AND_NINE),
 ];
 export const EPISODE_1 = joined(

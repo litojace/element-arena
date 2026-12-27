@@ -288,6 +288,43 @@ function chalkOn(body: Picture, number: number) {
   return picture;
 }
 
+/** The board that makes its right-hand side, sprung out at the top by `out`
+ *  (1 the most), its foot where it was: a dark gap, and the board's edge. */
+export function drawSideBoard(c: CanvasRenderingContext2D, out: number) {
+  const top = -BOX.tall + 2,
+    foot = -3,
+    x = BOX.half,
+    far = 13 * out,
+    thick = 5;
+  const shape = (points: readonly (readonly [number, number])[]) => {
+    c.beginPath();
+    points.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
+    c.closePath();
+  };
+  c.save();
+  c.lineJoin = "round";
+  c.lineWidth = 1.6;
+  c.strokeStyle = INK;
+  shape([
+    [x, top],
+    [x + far, top - 1],
+    [x + 1, foot],
+  ]);
+  c.fillStyle = "#2a1710";
+  c.fill();
+  c.stroke();
+  shape([
+    [x + far, top - 1],
+    [x + far + thick * Math.min(1, out * 3), top],
+    [x + thick * 0.6 * Math.min(1, out * 3), foot + 1],
+    [x, foot],
+  ]);
+  c.fillStyle = "#c98f55";
+  c.fill();
+  c.stroke();
+  c.restore();
+}
+
 /** The box with its number: the body, and the lid apart, so it can rattle. */
 export async function paintBox(number: number) {
   const body = await paintProp("box", thinInk(bodyArt()), DENSE);

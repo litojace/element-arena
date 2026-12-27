@@ -17,7 +17,7 @@ import {
 } from "../../../apps/client/src/champion-redesign/kit";
 import { ember } from "../../../apps/client/src/champion-redesign/pyranda";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
-import { rasterize, type Picture } from "../engine/paint";
+import { put, rasterize, type Picture } from "../engine/paint";
 
 const DENSE = 7;
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
@@ -121,6 +121,24 @@ function art() {
 export const paintTailBall = (): Promise<Picture> =>
   rasterize("tail ball", art(), { x: -72, y: -124, w: 144, h: 132 }, DENSE);
 
+/** The ball round whoever stands at (x, y), `s` set units an art unit: it
+ *  breathes, trembles, and has sunk so far under a head that is out of it. */
+export function drawTailBall(
+  c: CanvasRenderingContext2D,
+  ball: Picture,
+  t: number,
+  { x, y, s, sunk = 0 }: { x: number; y: number; s: number; sunk?: number },
+  { trembles = 0.12, peek = 0 } = {},
+) {
+  const breath = 1 + 0.012 * Math.sin(t * 3.4);
+  c.save();
+  c.translate(x + Math.sin(t * 34) * trembles, y - 1);
+  c.scale(s * breath * (1 + 0.05 * sunk), s * (2 - breath) * (1 - 0.2 * sunk));
+  put(c, ball);
+  drawPeek(c, t, peek);
+  c.restore();
+}
+
 /** Where the fur parts for one eye, and how far it opens. */
 const PEEK = { x: -17, y: -74, rx: 11, ry: 8.6, tilt: 0.16 } as const;
 /**
@@ -128,7 +146,7 @@ const PEEK = { x: -17, y: -74, rx: 11, ry: 8.6, tilt: 0.16 } as const;
  * it looks at the box, and blinks now and then. In the ball's own units, over
  * it.
  */
-export function drawPeek(c: CanvasRenderingContext2D, t: number, open: number) {
+function drawPeek(c: CanvasRenderingContext2D, t: number, open: number) {
   if (open <= 0.02) return;
   const blink = Math.max(0, 1 - Math.abs(((t + 1.1) % 3.1) - 0.1) / 0.1);
   const stares = Math.max(0, open - 1);

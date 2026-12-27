@@ -1,0 +1,88 @@
+/** Episode 1, the slowest fall: what goes up comes down in its own time. */
+import type { SceneScript } from "../../engine/scene";
+import { LANDING, LOOK, MOSSLOTH_AT } from "./the-road";
+
+export const SLOTH = {
+  raises: 0.25,
+  bubble: 1.05,
+  lands: 3.7,
+  /** The lid is up from the landing until here. */
+  shuts: 4.25,
+  /** The other two come running back to the box, and are there. */
+  gathers: 5.1,
+  here: 6.6,
+  asks: 6.8,
+  knock: 11.2,
+  relief: 11.65,
+  boasts: 12.2,
+  seconds: 15.3,
+} as const;
+const NEAR_IT = { x: (LANDING.x + MOSSLOTH_AT.then) / 2, y: LOOK } as const;
+
+export const SLOTH_TIME: SceneScript = {
+  name: "ep1-sloth-time",
+  seconds: SLOTH.seconds,
+  cast: ["voltkit", "pyranda", "mossloth"],
+  lines: [
+    {
+      id: "is-it-okay",
+      who: "pyranda",
+      text: "Is it okay?\nIs it broken?\nIs it mad?",
+      at: SLOTH.asks,
+      until: 10.4,
+    },
+    {
+      id: "see-fine",
+      who: "voltkit",
+      text: "See? It’s fine. It loves us.",
+      at: SLOTH.boasts,
+      until: 15.2,
+    },
+  ],
+  screams: [],
+  faces: {
+    voltkit: [
+      { from: 0, mood: "surprised" },
+      { from: SLOTH.here, mood: "worried" },
+      { from: SLOTH.knock, mood: "surprised", sudden: true },
+      { from: SLOTH.boasts - 0.2, mood: "happy" },
+    ],
+    pyranda: [
+      { from: 0, mood: "worried" },
+      { from: SLOTH.knock, mood: "surprised", sudden: true },
+      { from: SLOTH.relief, mood: "gentle" },
+    ],
+  },
+  camera: [
+    { at: 0, until: 0, view: { ...NEAR_IT, y: LOOK - 26, zoom: 2.5 } },
+    { at: 0.5, until: 3.6, view: { ...NEAR_IT, zoom: 2.72 } },
+    {
+      at: SLOTH.gathers - 0.3,
+      until: SLOTH.here,
+      view: { x: 1243, y: LOOK, zoom: 2.28 },
+    },
+    { at: SLOTH.here, until: 14.5, view: { x: 1241, y: LOOK, zoom: 2.34 } },
+  ],
+  soundWords: [
+    {
+      text: "knock",
+      from: SLOTH.knock,
+      to: SLOTH.knock + 0.95,
+      y: 610,
+      sound: { x: 560, size: 104, tilt: -0.08 },
+    },
+  ],
+  sounds: [
+    { kind: "birds", at: 0, for: SLOTH.seconds, loud: 0.8 },
+    { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
+    { kind: "soft-thud", at: SLOTH.lands },
+    { kind: "lid-rap", at: SLOTH.shuts - 0.02, loud: 0.5 },
+    { kind: "steps", at: SLOTH.gathers, for: SLOTH.here - SLOTH.gathers },
+    { kind: "box-knock", at: SLOTH.knock, loud: 0.95 },
+  ],
+  outdoors: [{ from: 0, to: SLOTH.seconds }],
+  music: [
+    // Its last note falls as the box lands, and rings on.
+    { from: SLOTH.bubble, to: SLOTH.lands + 1.6, piece: "slow-fall" },
+  ],
+};

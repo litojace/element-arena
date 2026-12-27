@@ -11,6 +11,7 @@ import { STAMPED } from "./name-card";
 import { nightAndNineFilm } from "./night-and-nine-stage";
 import { onTheRoadFilm } from "./on-the-road-stage";
 import { peekingFilm } from "./peeking-stage";
+import { slothTimeFilm } from "./sloth-time-stage";
 import { slowDayFilm } from "./slow-day-stage";
 
 const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
@@ -26,6 +27,7 @@ const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
   "ep1-first-knock": firstKnockFilm,
   "ep1-peeking": peekingFilm,
   "ep1-on-the-road": onTheRoadFilm,
+  "ep1-sloth-time": slothTimeFilm,
   "ep1-night-and-nine": nightAndNineFilm,
 };
 function sceneFilm(script: SceneScript): SceneFilm {

@@ -54,6 +54,8 @@ export interface Reach {
   turn: number;
   /** The chestnut it holds: where its foot is. */
   nut?: { x: number; y: number };
+  /** Its thickness, 1 as in the Treehouse. */
+  size?: number;
   /** In front of the box, or behind it with whoever reaches. */
   before?: boolean;
 }
@@ -91,13 +93,22 @@ export async function paintReaches() {
       drawNut(c, at);
     },
     /** The arm, the nut it holds, and the mitt round the nut's foot. */
-    draw(c: CanvasRenderingContext2D, { who, arm, nut: held, turn }: Reach) {
+    draw(
+      c: CanvasRenderingContext2D,
+      { who, arm, nut: held, turn, size = 1 }: Reach,
+    ) {
       const { sleeve, pen } = FURS[who];
-      drawLimb(c, arm, { wide: 11, fill: sleeve, pen, edge: 1.2 });
+      drawLimb(c, arm, {
+        wide: 11 * size,
+        fill: sleeve,
+        pen,
+        edge: 1.2 * size,
+      });
       if (held) drawNut(c, held);
       c.save();
       c.translate(arm.to.x, arm.to.y);
       c.rotate(turn);
+      c.scale(size, size);
       put(c, mittOf(who));
       c.restore();
     },

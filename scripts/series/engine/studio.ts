@@ -3,7 +3,7 @@
  * its rigs, the light, and how a figure, a shadow and the box are put down.
  */
 import type { CharacterId } from "@arena/shared";
-import { paintBox, type Box } from "../props/box";
+import { drawSideBoard, paintBox, type Box } from "../props/box";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
@@ -23,6 +23,9 @@ export interface BoxPose {
   lid: number;
   /** Turned over in the air, in one piece, about its own middle. */
   turn?: number;
+  /** The board of its right-hand side, sprung out: 1 is a good knock. At 0
+   *  nothing tells it from the rest. */
+  side?: number;
 }
 /** How high the box's middle is over its foot. */
 const BOX_MIDDLE = 35;
@@ -102,6 +105,7 @@ export async function createStudio(
       c.translate(0, BOX_MIDDLE);
       c.rotate(pose.tip);
       put(c, box.body);
+      if (pose.side) drawSideBoard(c, pose.side);
       c.translate(0, -pose.lid);
       c.rotate(pose.tip * 0.7);
       put(c, box.lid);

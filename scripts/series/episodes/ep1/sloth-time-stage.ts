@@ -1,0 +1,349 @@
+/** The slow fall, what the box does when it is down, and who comes running. */
+import {
+  alive,
+  blinks,
+  effort,
+  seated,
+  stride,
+  type Speaks,
+} from "../../engine/acting";
+import { playedBy, type Acting } from "../../engine/played-by";
+import type { SceneScript } from "../../engine/scene";
+import type { Placed, SceneFilm } from "../../engine/stage";
+import type { BoxPose } from "../../engine/studio";
+import { bump, clamp, ease, jolt, mix } from "../../engine/time";
+import { openWoods, type Thing } from "../../places/woods";
+import { tallAt } from "../../places/woods-ground";
+import type { Reach } from "../../props/reach";
+import { drawSlowBubble } from "../../props/skills";
+import { paintSprig } from "../../props/sprig";
+import { SLOTH } from "./sloth-time";
+import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
+
+const TALL = tallAt(ROAD_Y);
+const MOSSLOTH = { x: MOSSLOTH_AT.then, y: ROAD_Y } as const;
+
+/** Voltkit had to get up first: it skids in after Pyranda. */
+const LATE = 0.3;
+/** How far they still have to run, 1 to 0. */
+const comesBack = (t: number, late: number) =>
+  1 - clamp((t - SLOTH.gathers - late) / (SLOTH.here - SLOTH.gathers - LATE));
+/** Running, and slowing down over the last steps. */
+const slowing = (left: number) => left * (0.55 + 0.45 * left);
+/** They come back up the road's far side, behind Mossloth and the box. */
+const FAR_SIDE = ROAD_Y - 36;
+const BACK_FROM = { voltkit: 340, pyranda: 450 } as const;
+/** Pyranda goes on past the box, round its end, and drops down by it. */
+const PYRANDA_STOPS = LANDING.x - 130;
+const KNEELS = { from: SLOTH.here - LATE, to: SLOTH.here - LATE + 0.35 };
+function pyrandaAt(t: number) {
+  const x = PYRANDA_STOPS + BACK_FROM.pyranda * slowing(comesBack(t, 0));
+  const round = 1 - clamp((x - PYRANDA_STOPS) / 50);
+  const y = mix(FAR_SIDE, ROAD_Y + 4, ease(round, 0, 1));
+  return { x, y, tall: tallAt(y) };
+}
+/** The bag comes along, and is put down as Pyranda kneels. */
+function bagOf(t: number): Placed["holds"] {
+  const at = pyrandaAt(t),
+    k = ease(t, KNEELS.from, KNEELS.to);
+  const hugged = { x: at.x - 14, y: at.y - at.tall * 0.19 },
+    down = { x: at.x - 40, y: at.y - 6 };
+  return {
+    ...{ what: "chestnuts", x: 0, y: 0 },
+    under: k > 0 ? [] : ["armL"],
+    rests: { x: mix(hugged.x, down.x, k), y: mix(hugged.y, down.y, k) },
+  };
+}
+/** Whoever turns round shows its front on the way. */
+const TURNS_S = 0.12;
+
+const here = (t: number) => t >= SLOTH.gathers;
+const placedAt = (t: number): Placed[] => [
+  { id: "mossloth", ...MOSSLOTH, tall: TALL, shadow: true },
+  ...(here(t)
+    ? ([
+        {
+          id: "voltkit",
+          x: LANDING.x + 8 + BACK_FROM.voltkit * slowing(comesBack(t, LATE)),
+          y: FAR_SIDE,
+          tall: tallAt(ROAD_Y - 22),
+          shadow: true,
+        },
+        { id: "pyranda", ...pyrandaAt(t), shadow: true, holds: bagOf(t) },
+      ] as const)
+    : []),
+];
+
+const ARM = 1.15;
+/** Both paws out over the box, not touching: they shake, and come home when
+ *  it answers. */
+function overIt(t: number): (Reach & { depth: number })[] {
+  const out =
+    ease(t, KNEELS.to, KNEELS.to + 0.3) *
+    (1 - ease(t, SLOTH.relief, SLOTH.relief + 0.4));
+  if (out < 0.02) return [];
+  const { x, y } = pyrandaAt(t);
+  const shakes = (seed: number) => 1.8 * Math.sin(t * 21 + seed);
+  return [
+    {
+      who: "pyranda",
+      arm: {
+        from: { x: x + 30, y: y - 58 },
+        bend: { x: x + 40 + 34 * out, y: y - 62 },
+        to: { x: x + 40 + 76 * out, y: y - 62 - 26 * out + shakes(0) },
+      },
+      turn: 1,
+      size: ARM,
+      depth: y - 0.5,
+    },
+    {
+      who: "pyranda",
+      arm: {
+        from: { x: x + 20, y: y - 46 },
+        bend: { x: x + 34 + 26 * out, y: y - 34 },
+        to: { x: x + 34 + 48 * out, y: y - 44 - 24 * out + shakes(2) },
+      },
+      turn: 0.6,
+      size: ARM,
+      depth: LANDING.y + 1,
+    },
+  ];
+}
+/** Voltkit's paws go to its hips, elbows out. */
+const boasts = (t: number) => ease(t, SLOTH.boasts - 0.3, SLOTH.boasts + 0.1);
+function onHips(t: number): (Reach & { depth: number })[] {
+  const proud = boasts(t);
+  if (proud < 0.02) return [];
+  const x = LANDING.x + 8,
+    y = FAR_SIDE;
+  return ([-1, 1] as const).map((side) => ({
+    who: "voltkit",
+    arm: {
+      from: { x: x + side * 14, y: y - 74 },
+      bend: { x: x + side * (24 + 68 * proud), y: y - 70 },
+      to: { x: x + side * 24, y: y - 36 },
+    },
+    turn: side * -2.2,
+    size: ARM,
+    // Behind its big head: the elbows are what shows.
+    depth: y - 0.5,
+  }));
+}
+const reachesAt = (t: number) => [...overIt(t), ...onHips(t)];
+
+function voltkit(t: number, speaks: Speaks): Acting {
+  const running = comesBack(t, LATE);
+  if (running > 0)
+    return {
+      facing: "left",
+      mouth: "agape",
+      act(s) {
+        // Its last steps are a skid: heels down, leaning back.
+        const skids = 1 - ease(running, 0.12, 0.34);
+        stride(s, t, 6, (0.2 + 0.6 * running) * (1 - skids));
+        s.p.legL.rotation -= 0.4 * skids;
+        s.p.legR.rotation -= 0.25 * skids;
+        s.spin(0.12 * running * (1 - skids) - 0.13 * skids);
+        s.p.tail.rotation = 0.2 + 0.14 * Math.sin(t * 9);
+      },
+    };
+  const says = effort(speaks, t, "voltkit"),
+    pants = 1 - ease(t, SLOTH.here + 1, SLOTH.here + 3.6),
+    proud = boasts(t);
+  return {
+    facing: "down",
+    mouth:
+      speaks(t, "voltkit") ??
+      (t < SLOTH.here + 2 ? "small" : t < SLOTH.knock ? "shut" : "own"),
+    act(s) {
+      alive(s, t, mix(3, 9, pants), 1 + 0.6 * pants);
+      // Chest out. (Its paws: onHips.)
+      s.squash(1 + 0.03 * proud, 1 + (0.03 + 0.02 * says) * proud);
+      s.p.head.y -= 2 * proud;
+      s.p.head.rotation +=
+        0.09 * bump(t, SLOTH.here, SLOTH.knock) * (1 - proud);
+      s.p.tail.rotation = Math.sin(t * (2 + 3 * proud)) * 0.14;
+      const start = jolt(t, SLOTH.knock, 30, 7);
+      s.move(0, -5 * Math.max(0, start));
+      s.shut(blinks(t, [7.6, 9.7, 11.9]));
+    },
+  };
+}
+function pyranda(t: number, speaks: Speaks): Acting {
+  const comes = comesBack(t, 0),
+    turned = KNEELS.from + TURNS_S,
+    relief = ease(t, SLOTH.relief, SLOTH.relief + 0.5);
+  return {
+    facing: comes > 0 ? "left" : t < turned ? "down" : "right",
+    mouth:
+      speaks(t, "pyranda") ??
+      (t < SLOTH.asks
+        ? "agape"
+        : t >= SLOTH.knock && t < SLOTH.relief
+          ? "eek"
+          : "own"),
+    act(s) {
+      if (comes > 0) stride(s, t, 5.4, 0.15 + 0.63 * comes);
+      else {
+        seated(s, "pyranda", ease(t, KNEELS.from, KNEELS.to));
+        alive(s, t, mix(6, 2.6, relief), 1 + 0.5 * bump(t, 11.6, 12.8));
+      }
+      // One look for each question.
+      const { asks } = SLOTH;
+      s.p.head.rotation +=
+        0.08 * bump(t, asks, asks + 0.95) -
+        0.08 * bump(t, asks + 1, asks + 2.2) +
+        0.1 * bump(t, asks + 2.3, asks + 3.5) +
+        0.08 * relief;
+      s.p.head.y += 2 * relief;
+      s.p.ears.rotation = 0.1 * (1 - relief) + 0.14 * relief;
+      s.p.tail.rotation = Math.sin(t * 2.2) * 0.08;
+      const start = jolt(t, SLOTH.knock + 0.03, 32, 7);
+      s.move(-2 * Math.max(0, start), -5 * Math.max(0, start));
+      s.shut(blinks(t, [8.1, 10.6, 13.9]));
+    },
+  };
+}
+const mossloth = (t: number): Acting => ({
+  facing: "right",
+  mouth: "own",
+  act(s) {
+    alive(s, t, 1.3, 1.1);
+    // Both arms, as if time were its own. Not a hair of its face moves.
+    const up =
+      ease(t, SLOTH.raises, SLOTH.raises + 0.75) *
+      (1 - ease(t, SLOTH.lands - 0.1, SLOTH.lands + 0.9));
+    s.p.armL.rotation -= 2.1 * up;
+    s.p.armR.rotation -= 2.1 * up;
+    s.p.head.rotation -= 0.1 * up;
+    s.shut(blinks(t, [2.4, 5, 8.4, 11.9, 14.4], 0.42));
+  },
+});
+
+/** The top of its arc in this shot, over Mossloth. */
+const CAUGHT = { x: MOSSLOTH.x - 26, y: 446 } as const;
+/** Down so softly that only its lid jumps: up, and shut. */
+const lidAt = (t: number) =>
+  t < SLOTH.lands
+    ? 0
+    : 17 *
+        Math.sin(
+          Math.PI * clamp((t - SLOTH.lands) / (SLOTH.shuts - SLOTH.lands)),
+        ) +
+      2 * bump(t, SLOTH.shuts, SLOTH.shuts + 0.12);
+/** One knock, and that board flies out and shivers home. The lid is still. */
+const boardAt = (t: number) =>
+  t < SLOTH.knock
+    ? 0
+    : ease(t, SLOTH.knock, SLOTH.knock + 0.06) *
+      Math.exp(-Math.max(0, t - SLOTH.knock - 0.1) * 7) *
+      (0.72 + 0.28 * Math.cos((t - SLOTH.knock - 0.06) * 38));
+function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
+  const still = { hop: 0, tip: 0, lid: 0 };
+  if (t < SLOTH.bubble) {
+    const arrives = clamp(t / SLOTH.bubble);
+    return {
+      ...still,
+      x: mix(CAUGHT.x + 190, CAUGHT.x, arrives),
+      y: mix(300, CAUGHT.y, arrives ** 1.5),
+      depth: 0,
+      turn: mix(1.9, 0.42, arrives),
+    };
+  }
+  const k = clamp((t - SLOTH.bubble) / (SLOTH.lands - SLOTH.bubble)),
+    settles = ease(k, 0, 1);
+  const board = boardAt(t);
+  return {
+    ...still,
+    x: mix(CAUGHT.x, LANDING.x, settles),
+    y: mix(CAUGHT.y, LANDING.y, mix(k, settles, 0.5)),
+    depth: k < 1 ? 0 : LANDING.y,
+    turn: 0.42 * (1 - ease(k, 0.1, 0.95)) + 0.03 * Math.sin(t * 2) * (1 - k),
+    lid: lidAt(t),
+    side: board > 0.01 ? board : 0,
+  };
+}
+
+/** A bit of green on its way from the lid's edge to the moss. */
+const SLIPS = { from: SLOTH.lands + 0.1, to: SLOTH.lands + 0.82 } as const;
+
+export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
+  script,
+  async open(studio) {
+    const sprig = await paintSprig();
+    const { c } = studio;
+    const things = (t: number): Thing[] => {
+      const box = boxAt(t);
+      // In the air its shadow waits for it on the road.
+      const near = clamp((box.y - 420) / (LANDING.y - 420));
+      const out: Thing[] = [
+        {
+          y: t < SLOTH.lands ? 2 : LANDING.y - 0.5,
+          draw: () =>
+            studio.boxShadow(box.x, LANDING.y, 0.34 * near, 74 - 16 * near),
+        },
+      ];
+      if (t > KNEELS.from) {
+        const { x, y } = pyrandaAt(t);
+        out.push({
+          y: y - 0.1,
+          draw: () =>
+            studio.boxShadow(
+              x - 40,
+              y + 14,
+              0.3 * ease(t, KNEELS.from, KNEELS.to),
+              46,
+            ),
+        });
+      }
+      if (t > SLIPS.from && t < SLIPS.to)
+        out.push({
+          y: LANDING.y - 0.2,
+          draw() {
+            const k = ease(t, SLIPS.from, SLIPS.to);
+            const moss = sprig.where(
+              studio,
+              { id: "mossloth", ...MOSSLOTH, tall: TALL },
+              "right",
+            );
+            c.save();
+            c.translate(
+              mix(LANDING.x + 20, moss.x, k),
+              mix(LANDING.y - 70, moss.y, k) - 24 * Math.sin(Math.PI * k),
+            );
+            c.rotate(mix(1.1, moss.turn, k));
+            sprig.alone(c, 1);
+            c.restore();
+          },
+        });
+      return out;
+    };
+    return openWoods(studio, script, {
+      boxNumber: () => 10,
+      placedAt,
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
+      boxAt,
+      things,
+      reachesAt,
+      sprigAt: (t) => ({
+        who: "mossloth",
+        view: "right",
+        shown: ease(t, SLIPS.to - 0.07, SLIPS.to + 0.05),
+      }),
+      lightAt: () => ({ night: [1, 0.975, 0.92], lights: [] }),
+      over(c, t) {
+        const box = boxAt(t);
+        drawSlowBubble(
+          c,
+          t,
+          box.x,
+          box.y - 34,
+          86,
+          0.35 + 0.65 * ease(t, SLOTH.bubble - 0.15, SLOTH.bubble + 0.2),
+          ease(t, SLOTH.bubble - 0.15, SLOTH.bubble) *
+            (1 - ease(t, SLOTH.lands - 0.22, SLOTH.lands + 0.02)),
+        );
+      },
+    });
+  },
+});

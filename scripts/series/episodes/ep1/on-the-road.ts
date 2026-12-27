@@ -1,40 +1,29 @@
-/** Episode 1, the road: the fastest delivery ever, and the slowest fall. */
+/** Episode 1, the road: one very slow step, and one very fast delivery. */
 import type { SceneScript } from "../../engine/scene";
-import { groundAt } from "../../places/woods-ground";
+import { LOOK, ROOT_X } from "./the-road";
 
 export const ROAD = {
-  /** Cuts: Pyranda runs, Mossloth steps, the trip, who watches, the fall. */
-  runs: 3.6,
-  steps: 5.7,
-  looksBack: 7.7,
-  trip: 9.1,
-  watch: 10.1,
-  fall: 11.9,
-  bubble: 12.7,
-  lands: 15.4,
-  /** The lid is up from the landing until here. */
-  shuts: 15.9,
-  /** The other two come running back to the box, and are there. */
-  gathers: 16.7,
-  here: 18.6,
-  knock: 23.2,
-  seconds: 28.2,
+  /** Mossloth's step, and what goes by its nose. */
+  lifts: 0.5,
+  steps: 1.75,
+  whoosh: 1.75,
+  /** Cuts: along with Voltkit, along with both, the root. */
+  glides: 2.6,
+  backwards: 5.2,
+  sees: 6.95,
+  warns: 7.1,
+  toRoot: 8.65,
+  looksBack: 9.05,
+  trip: 9.4,
+  seconds: 11.7,
 } as const;
-/** How steep the hill is, and where the road's middle is. */
-export const HILL = 0.15;
-export const ROAD_Y = 732;
-/** The camera's height over the road's middle, as it looks along it. */
-const LOOK = 566;
-const down = (x: number, zoom: number) => ({
-  x,
-  y: groundAt(LOOK, x, HILL),
-  zoom,
-});
+const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
 const cut = (at: number, view: { x: number; y: number; zoom: number }) => ({
   at,
   until: at,
   view,
 });
+/** The camera runs along at one speed. */
 const run = (
   at: number,
   until: number,
@@ -45,102 +34,70 @@ export const ON_THE_ROAD: SceneScript = {
   name: "ep1-on-the-road",
   seconds: ROAD.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [ROAD.runs, ROAD.steps, ROAD.looksBack, ROAD.watch, ROAD.fall],
+  cuts: [ROAD.glides, ROAD.backwards, ROAD.toRoot],
   lines: [
     {
       id: "here-we-come",
       who: "voltkit",
-      text: "Fastest delivery ever!",
-      at: 0.8,
-      until: 3.3,
+      text: "Last door, here we come!",
+      at: 2.75,
+      until: 5.05,
+      said: "shouted",
     },
-    { id: "root", who: "pyranda", text: "Wait!", at: 3.95, until: 5.55 },
     {
-      id: "is-it-okay",
+      id: "root",
       who: "pyranda",
-      text: "Is it okay?\nIs it broken?\nIs it mad?",
-      at: 18.8,
-      until: 22.6,
-    },
-    {
-      id: "see-fine",
-      who: "voltkit",
-      text: "See? It’s fine. It loves us.",
-      at: 24.3,
-      until: 27.4,
+      text: "Volt! Root!",
+      at: ROAD.warns,
+      until: 8.62,
+      said: "shouted",
     },
   ],
   screams: [],
   faces: {
-    mossloth: [
-      { from: 0, mood: "normal" },
-      // It has not turned round. Its eye goes to the box, though.
-      { from: ROAD.knock + 0.5, mood: "normal", gaze: "left" },
-    ],
     voltkit: [
       { from: 0, mood: "happy" },
-      { from: ROAD.trip + 0.05, mood: "surprised" },
-      { from: ROAD.gathers, mood: "worried" },
-      { from: 21.5, mood: "listening" },
-      { from: ROAD.knock + 0.05, mood: "surprised" },
-      { from: 24.1, mood: "happy" },
+      { from: ROAD.looksBack, mood: "surprised", sudden: true },
     ],
     pyranda: [
       { from: 0, mood: "worried" },
-      { from: ROAD.watch, mood: "surprised" },
-      { from: ROAD.gathers, mood: "worried" },
-      { from: ROAD.knock + 0.08, mood: "surprised" },
-      { from: 24.4, mood: "worried" },
+      { from: ROAD.sees, mood: "surprised", sudden: true },
+    ],
+    // One step takes all it has.
+    mossloth: [
+      { from: 0, mood: "determined" },
+      { from: ROAD.whoosh + 0.3, mood: "normal" },
     ],
   },
   camera: [
-    cut(0, down(1230, 2.62)),
-    run(0, ROAD.runs, down(1770, 2.62)),
-    cut(ROAD.runs, down(1300, 2.8)),
-    run(ROAD.runs, ROAD.steps, down(1610, 2.8)),
-    cut(ROAD.steps, { x: 1360, y: LOOK, zoom: 2.8 }),
-    cut(ROAD.looksBack, down(1700, 2.62)),
-    run(ROAD.looksBack, ROAD.trip + 0.1, down(1920, 2.62)),
-    { at: ROAD.trip + 0.1, until: 10.05, view: down(1960, 2.62) },
-    cut(ROAD.watch, down(1918, 2.12)),
-    cut(ROAD.fall, { x: 1480, y: LOOK - 26, zoom: 2.5 }),
-    { at: 12.4, until: 16, view: { x: 1476, y: LOOK, zoom: 2.72 } },
+    cut(0, along(1362, 2.75)),
+    { at: 0, until: ROAD.glides, view: along(1366, 2.85) },
+    cut(ROAD.glides, along(1330, 2.62)),
+    run(ROAD.glides, ROAD.backwards, along(1830, 2.62)),
+    cut(ROAD.backwards, along(1290, 2.3)),
+    run(ROAD.backwards, ROAD.toRoot, along(1890, 2.3)),
+    cut(ROAD.toRoot, along(ROOT_X - 8, 2.3)),
     {
-      at: ROAD.gathers - 0.3,
-      until: ROAD.here + 0.1,
-      view: { x: 1423, y: LOOK, zoom: 2.38 },
-    },
-    { at: 19, until: 27, view: { x: 1423, y: LOOK, zoom: 2.45 } },
-  ],
-  soundWords: [
-    {
-      text: "knock",
-      from: ROAD.knock,
-      to: ROAD.knock + 1,
-      y: 610,
-      sound: { x: 560, size: 104, tilt: -0.08 },
+      at: ROAD.trip + 0.1,
+      until: ROAD.trip + 0.9,
+      view: along(ROOT_X - 2, 2.2),
     },
   ],
+  soundWords: [],
   sounds: [
     { kind: "birds", at: 0, for: ROAD.seconds, loud: 0.8 },
-    { kind: "glide", at: 0, for: ROAD.runs },
-    { kind: "steps", at: ROAD.runs, for: ROAD.steps - ROAD.runs, loud: 0.8 },
-    { kind: "slow-step", at: 6.85 },
-    { kind: "glide", at: ROAD.looksBack, for: ROAD.trip - ROAD.looksBack },
+    { kind: "slow-step", at: 1.45 },
+    { kind: "glide", at: ROAD.whoosh - 0.25, for: 1 },
+    { kind: "glide", at: ROAD.glides, for: ROAD.trip - ROAD.glides },
+    {
+      kind: "steps",
+      at: ROAD.backwards,
+      for: ROAD.trip + 0.2 - ROAD.backwards,
+      loud: 0.7,
+    },
     { kind: "trip", at: ROAD.trip },
-    { kind: "steps", at: ROAD.watch, for: 1, loud: 0.8 },
-    { kind: "steps", at: ROAD.gathers, for: ROAD.here - ROAD.gathers },
     { kind: "jump", at: ROAD.trip + 0.12 },
-    { kind: "bubble", at: ROAD.bubble, for: ROAD.lands - ROAD.bubble },
-    { kind: "soft-thud", at: ROAD.lands },
-    { kind: "lid-rap", at: ROAD.shuts - 0.02, loud: 0.5 },
-    { kind: "box-knock", at: ROAD.knock, loud: 0.95 },
   ],
   outdoors: [{ from: 0, to: ROAD.seconds }],
-  music: [
-    { from: 0, to: ROAD.trip, piece: "off-we-go", stops: true },
-    // Its last note falls as the box lands, and rings on.
-    { from: ROAD.bubble, to: ROAD.lands + 1.6, piece: "slow-fall" },
-    { from: 26.2, to: 29, piece: "tune-button" },
-  ],
+  music: [{ from: 0, to: ROAD.trip, piece: "off-we-go", stops: true }],
 };
