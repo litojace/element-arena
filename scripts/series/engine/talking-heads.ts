@@ -13,10 +13,11 @@ import type { Facing } from "../../../apps/client/src/animation/controller";
 import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
 import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
 
-/** Shut, a little open, wide open, a jaw that has dropped, a fright's wobbly
+/** Shut, shut and not amused, a little open, wide open, a jaw that has dropped, a fright's wobbly
  *  line, and a smile nobody believes. */
 export const MOUTHS = [
   "shut",
+  "flat",
   "small",
   "open",
   "agape",
@@ -56,6 +57,8 @@ function drawMouth(
     return line(
       `M${n(x - w * 0.62)} ${n(y)}Q${x} ${n(y + 2.6)} ${n(x + w * 0.62)} ${n(y)}`,
     );
+  if (mouth === "flat")
+    return line(`M${n(x - w * 0.55)} ${n(y + 1)}H${n(x + w * 0.55)}`);
   if (mouth === "small") return hole(w * 0.5, 2, 4.2);
   if (mouth === "open") return hole(w * 0.74, 2.4, 7);
   if (mouth === "agape") return hole(w * 0.72, 3, 11.5);

@@ -21,6 +21,8 @@ export interface Placed {
   fluff?: number;
   /** Wound up in its own tail. */
   wound?: boolean;
+  /** How far that has sunk under a head that is out of it, 0 to 1. */
+  sunk?: number;
   /** Before the table (or whatever stands in the middle), or behind it. */
   before?: boolean;
   /** Behind the box and over its lid (props/over-the-lid.ts). */

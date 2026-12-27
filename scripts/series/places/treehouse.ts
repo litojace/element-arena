@@ -110,10 +110,14 @@ export async function openTreehouse(
     studio.drawCell(p);
     if (!p.wound) return;
     const s = studio.sizeOf(p) * ART_IN_RIG;
-    const breath = 1 + 0.012 * Math.sin(t * 3.4);
+    const breath = 1 + 0.012 * Math.sin(t * 3.4),
+      sunk = p.sunk ?? 0;
     c.save();
     c.translate(p.x + Math.sin(t * 34) * 0.12, p.y - 1);
-    c.scale(s * breath, s * (2 - breath));
+    c.scale(
+      s * breath * (1 + 0.05 * sunk),
+      s * (2 - breath) * (1 - 0.2 * sunk),
+    );
     put(c, tailBall);
     drawPeek(c, t, stage.peekAt?.(t) ?? 0);
     c.restore();

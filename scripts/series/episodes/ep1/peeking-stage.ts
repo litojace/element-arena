@@ -1,136 +1,141 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
+import type { Part } from "../../../../apps/client/src/animation/assets";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { pawLands, type OverTheLid } from "../../props/over-the-lid";
+import type { OverTheLid } from "../../props/over-the-lid";
+import type { Reach } from "../../props/reach";
 import { PEEK } from "./peeking";
 
 const FEET = 612;
-/** Where its neck is behind the lid: out of sight, only its eyes over the
- *  edge, clear above it, and with its chin down on the wood. */
-const NECK = { hidden: 588, eyes: 488, clear: 455, down: 474.5 } as const;
-/** When it comes up, looks about, and lays its ear down. */
-const UP = {
-  ears: 0.15,
-  paws: 0.62,
-  eyes: 0.9,
-  over: 2.6,
-  before: 3,
-  down: 3.45,
-} as const;
+/** The nut's way over the table, to the foot of the box. */
+const NUT = { from: { x: 703, y: 569 }, to: { x: 663, y: 574 } } as const;
 
-/** Up from behind the box, one ear down onto it; and what it does there. */
+/** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
-  const over = ease(t, UP.over, UP.before),
-    down = ease(t, UP.before, UP.down),
-    // "You've had your ear on it": found out, it sinks a little.
-    ducks = ease(t, 12.3, 12.55) * (1 - ease(t, 13.9, 14.2)),
-    stops = bump(t, 7, 7.7);
-  const y =
-    mix(
-      mix(
-        mix(NECK.hidden, 532, ease(t, UP.ears, UP.ears + 0.4)),
-        NECK.eyes,
-        ease(t, UP.eyes, UP.eyes + 0.35),
-      ),
-      NECK.clear,
-      over,
-    ) +
-    (NECK.down - NECK.clear) * down +
-    4 * ducks +
-    1.5 * stops;
-  // It leans to the side it looks to.
-  const looks =
-    -7 * ease(t, 1.3, 1.5) + 14 * ease(t, 2, 2.25) - 7 * ease(t, 2.6, 2.9);
-  // Down there its ears are laid together; they spring up as they come out.
-  const tucked = 1 - ease(t, 0.38, 0.62);
-  const near = pawLands(t, 566, UP.paws),
-    steps = ease(t, UP.over + 0.1, UP.before);
+  const stops = bump(t, 9.6, 10.2);
   return {
     neck: {
-      x: 600 + 2 * (1 - tucked) + looks + 20 * over,
-      y: y + 0.4 * Math.sin(t * 2.6),
-      turn: 0.012 * looks - 0.26 * down + 0.05 * ducks,
-      before: t >= UP.before,
+      x: 620,
+      y: 474.5 + 0.4 * Math.sin(t * 2.6) + 1.5 * stops,
+      turn: -0.26 + 0.02 * stops,
+      before: true,
     },
-    bent: ease(t, UP.before, UP.down + 0.05) - 0.45 * tucked,
-    // It twitches at what it hears, and droops when it is caught.
+    bent: 1,
+    // It twitches at what it hears.
     pricked:
-      -0.9 * tucked +
       0.07 * Math.sin(t * 1.7) +
-      0.16 * (bump(t, 0.5, 0.75) + bump(t, 5.4, 5.7) + bump(t, 10.4, 10.7)) +
-      0.35 * (ease(t, 7, 7.3) * (1 - ease(t, 9, 9.3)) + ducks),
-    paws:
-      t < UP.paws
-        ? []
-        : [
-            {
-              ...near,
-              x: near.x + 11 * steps,
-              up: near.up + 5 * bump(t, UP.over + 0.1, UP.before),
-            },
-            pawLands(t, 645, UP.paws + 0.08),
-          ],
-    // It comes up last, when the coast is clear.
-    tail: { sway: 0.07 * Math.sin(t * 1.9), low: 60 * (1 - ease(t, 0.9, 1.6)) },
+      0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
+    paws: [
+      { x: 577, up: 0, before: true },
+      { x: 652, up: 0, before: true },
+    ],
+    tail: { sway: 0.07 * Math.sin(t * 1.9), low: 0 },
   };
 }
-const placedAt = (t: number): Placed[] => [
-  {
+function placedAt(t: number): Placed[] {
+  const found: Placed = {
     id: "voltkit",
     x: 600,
     y: 578,
     tall: tallAt(578),
     shadow: false,
+    fluff: 0.85,
     overLid: overLid(t),
-  },
-  {
-    id: "mossloth",
-    // (Between those two shots nobody's nose is in the picture.)
-    x: t >= PEEK.back && t < PEEK.close ? 440 : 405,
-    y: FEET,
-    tall: tallAt(FEET),
-    before: true,
-    shadow: true,
-  },
-  {
-    id: "pyranda",
-    x: 776,
-    y: FEET,
-    tall: tallAt(FEET),
-    wound: true,
-    before: true,
-    shadow: true,
-  },
-];
+  };
+  return [
+    // (Out of the first picture, and nobody says where it is.)
+    ...(t >= PEEK.toEar ? [found] : []),
+    {
+      id: "mossloth",
+      x: 400,
+      y: FEET,
+      tall: tallAt(FEET),
+      before: true,
+      shadow: true,
+    },
+    {
+      id: "pyranda",
+      x: 776,
+      y: FEET,
+      tall: tallAt(FEET),
+      wound: true,
+      sunk: ease(t, ...PEEK.out),
+      before: true,
+      shadow: true,
+    },
+  ];
+}
+const nutAt = (t: number) => {
+  const k = ease(t, ...PEEK.slides);
+  return { x: mix(NUT.from.x, NUT.to.x, k), y: mix(NUT.from.y, NUT.to.y, k) };
+};
+/** Pyranda's paw pushes the nut over, lets go, and goes home. */
+function reachesAt(t: number): Reach[] {
+  const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves));
+  if (out < 0.02) return [];
+  const nut = nutAt(t);
+  const to = {
+    x: mix(738, nut.x + 9, out),
+    y: mix(574, nut.y - 5, out),
+  };
+  return [
+    {
+      who: "pyranda",
+      arm: {
+        from: { x: 752, y: 572 },
+        bend: { x: (752 + to.x) / 2, y: 582 },
+        to,
+      },
+      turn: -1.45,
+    },
+  ];
+}
 /** Its face; where it all is, `overLid` says. */
 const voltkit = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
-  mouth: speaks(t, "voltkit") ?? "shut",
+  mouth: speaks(t, "voltkit") ?? "flat",
   act(s) {
-    s.shut(blinks(t, [5.6, 8.6, 10.6, 15.6]));
+    // The goggles have slipped a little.
+    s.p.flame.rotation = 0.09;
+    s.shut(blinks(t, [8.9, 11.2, 13.1]));
   },
 });
-const pyranda = (t: number, speaks: Speaks): Acting => ({
-  facing: "down",
-  mouth: "own",
-  only: ["earFar", "legL", "legR"],
-  act(s) {
-    const says = effort(speaks, t, "pyranda");
-    s.p.ears.rotation = Math.sin(t * 2.2) * 0.05 + 0.08 * says;
-    s.p.head.y = -1 - 1.4 * says;
-  },
-});
+const IN_THE_BALL: readonly Part[] = ["earFar", "legL", "legR"];
+const HEAD_OUT: readonly Part[] = [...IN_THE_BALL, "head", "eyes", "ears"];
+const pyranda = (t: number, speaks: Speaks): Acting => {
+  const out = ease(t, ...PEEK.out),
+    says = effort(speaks, t, "pyranda");
+  if (t < PEEK.toBoth)
+    return {
+      facing: "down",
+      mouth: "own",
+      only: IN_THE_BALL,
+      act(s) {
+        s.p.ears.rotation = Math.sin(t * 2.2) * 0.05 + 0.08 * says;
+        s.p.head.y = -1 - 1.4 * says;
+      },
+    };
+  return {
+    facing: "left",
+    mouth: speaks(t, "pyranda") ?? "flat",
+    only: HEAD_OUT,
+    act(s) {
+      s.p.head.y = mix(-8, -27, out) - 3 * bump(t, 11.95, 12.3) - 0.8 * says;
+      s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
+      s.p.ears.rotation = 0.14;
+      s.shut(blinks(t, [14.2]));
+    },
+  };
+};
 const mossloth = (t: number): Acting => ({
   facing: "right",
   mouth: "own",
   act(s) {
     alive(s, t, 1.3, 1.1);
-    s.p.head.rotation += 0.05 * bump(t, 9.8, 13);
-    s.shut(blinks(t, [2.1, 6, 11.2, 15], 0.42));
   },
 });
 
@@ -145,6 +150,15 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
       emberAt: (t) =>
         1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7),
-      peekAt: (t) => ease(t, 0.5, 1.1),
+      peekAt: (t) => (t < PEEK.toBoth ? 1 : 0),
+      nutAt,
+      reachesAt,
+      snapsAt: (t) =>
+        t < PEEK.toEar
+          ? []
+          : [
+              { x: 560, y: 440 },
+              { x: 672, y: 420 },
+            ],
     }),
 });
