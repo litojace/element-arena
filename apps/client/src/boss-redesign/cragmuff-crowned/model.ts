@@ -12,6 +12,7 @@ import {
   HIPS,
   HORNS,
   LEG,
+  onWool,
   type Hip,
 } from "./measures";
 import type { Stuff } from "./palette";
@@ -55,15 +56,18 @@ export function headOnBody(view: number, chapter: Chapter, m: Stuff): Part[] {
     put(part, HEAD, { yaw: -turned }),
   );
 }
-/** Crumbs of the pillar caught in its wool. */
-const CRUMBS: [at: Vec, r: number, turn: number][] = [
-  [vec(-70, 128, 14), 10, 0.5],
-  [vec(72, 88, 38), 8, 1.1],
-  [vec(-34, 143, -48), 9, 0.9],
+/** Crumbs of the pillar caught in its wool, clear of its horns: where from its middle, how big. */
+const CRUMBS: [toward: Vec, r: number, turn: number][] = [
+  [vec(-0.9, 0.12, -0.5), 11, 0.5],
+  [vec(0.66, 0.42, -0.62), 11, 0.9],
 ];
+/** How far a crumb stands out of the wool: most of it is seen. */
+const CAUGHT = 18;
 export const coatParts = (m: Stuff, anger?: Anger): Part[] => [
   fleece(m, anger?.wool),
-  ...CRUMBS.map(([at, r, turn], i) => chip(`crumb${i}`, at, r, turn, m)),
+  ...CRUMBS.map(([toward, r, turn], i) =>
+    chip(`crumb${i}`, onWool(toward, CAUGHT), r, turn, m),
+  ),
 ];
 export const chest = (m: Stuff) => heart(HEART, m);
 export const legAt = (hip: Hip, m: Stuff): Part[] =>

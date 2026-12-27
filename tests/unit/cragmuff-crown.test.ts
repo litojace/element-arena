@@ -10,7 +10,11 @@ import {
   wedge,
   type Chapter,
 } from "../../apps/client/src/boss-redesign/cragmuff-crowned/crown";
-import { CROWN } from "../../apps/client/src/boss-redesign/cragmuff-crowned/measures";
+import { coatParts } from "../../apps/client/src/boss-redesign/cragmuff-crowned/model";
+import {
+  BODY,
+  CROWN,
+} from "../../apps/client/src/boss-redesign/cragmuff-crowned/measures";
 import {
   ASCENDANT,
   RAID,
@@ -146,4 +150,23 @@ it("a ray that went into a part is brought back to its skin", () => {
   const ball = (x: number, y: number, z: number) => Math.hypot(x, y, z) - 10,
     z = ontoSkin(ball, vec(0, 0, 30), vec(0, 0, 1), 26);
   expect(z).toBeCloseTo(20, 1);
+});
+
+it("the crumbs in his wool are stones, not a corner poking out", () => {
+  const [fleece, ...crumbs] = coatParts(RAID);
+  expect(crumbs.length).toBeGreaterThan(0);
+  for (const crumb of crumbs) {
+    let whole = 0,
+      seen = 0;
+    for (let x = -130; x <= 130; x += 3)
+      for (let y = -90; y <= 90; y += 3)
+        for (let z = -130; z <= 130; z += 3) {
+          const at = [BODY.at.x + x, BODY.at.y + y, BODY.at.z + z] as const;
+          if (crumb.field(...at) > 0) continue;
+          whole++;
+          if (fleece.field(...at) > 0) seen++;
+        }
+    expect(whole, crumb.name).toBeGreaterThan(0);
+    expect(seen / whole, crumb.name).toBeGreaterThan(0.5);
+  }
 });

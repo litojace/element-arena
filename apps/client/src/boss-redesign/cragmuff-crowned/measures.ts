@@ -1,11 +1,29 @@
 // The crowned ram's measures, in the units it was modeled in, and how each
 // drawn view turns its body, its head and its horns.
-import { DEG, headViews, vec, VIEWS, type Vec, type View } from "../kit/view";
+import {
+  DEG,
+  headViews,
+  unit,
+  vec,
+  VIEWS,
+  type Vec,
+  type View,
+} from "../kit/view";
 
 /** How large it stands in the raid, of the model's own size. */
 export const SIZE = 0.97;
 
 export const BODY = { at: vec(0, 95, -22), size: vec(92, 56, 85) };
+/** A place on its body, `toward` it from the middle, `out` past its skin. */
+export function onWool(toward: Vec, out = 0): Vec {
+  const { x, y, z } = unit(toward),
+    { at, size } = BODY;
+  return vec(
+    at.x + x * (size.x + out),
+    at.y + y * (size.y + out),
+    at.z + z * (size.z + out),
+  );
+}
 export const HEAD = vec(0, 134, 66);
 /** Where its crown is jammed: its middle from the head's, and how it leans. */
 export const CROWN = { at: vec(4, 84, -20), roll: -0.17, yaw: 0.16 };

@@ -1,11 +1,11 @@
 // How angry he is, chapter by chapter, from every side: his horns crack and
 // heat up, light shines between the curls of his wool, and amber breaks out
 // through his back. (His crown breaks with them: crown.ts.)
-import { add, unit, vec, type Vec } from "../kit/view";
+import { vec, type Vec } from "../kit/view";
 import type { Part } from "../sculpt/scene";
 import type { Chapter } from "./crown";
 import { cluster, type Spike } from "./crystals";
-import { BODY } from "./measures";
+import { onWool } from "./measures";
 import type { Stuff } from "./palette";
 
 /** Amber grown out through his wool: where, and how big. */
@@ -68,14 +68,6 @@ const spikesOf = ({ toward, tall, wide }: Growth): Spike[] => {
   ];
 };
 export const growths = (anger: Anger, m: Stuff): Part[] =>
-  anger.growths.map((growth, i) => {
-    const out = unit(growth.toward),
-      { at, size } = BODY;
-    return cluster(
-      `growth${i}`,
-      add(at, vec(out.x * size.x, out.y * size.y, out.z * size.z)),
-      spikesOf(growth),
-      m,
-      0.08,
-    );
-  });
+  anger.growths.map((growth, i) =>
+    cluster(`growth${i}`, onWool(growth.toward), spikesOf(growth), m, 0.08),
+  );
