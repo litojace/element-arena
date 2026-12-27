@@ -1,4 +1,5 @@
 /** Chapter 2, at Driftdock after T2 (S2's own stop): panel 4a, the fleet. */
+import { wearing } from "./wearing";
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
@@ -65,7 +66,10 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
           to: { x: -9, y: 7, zoom: 1.32 },
           ms: 2000,
         },
-        actors: [...BY_THE_HUTS, ...STOWAWAYS],
+        actors: [
+          ...wearing(BY_THE_HUTS, { you: { mood: "listening" } }),
+          ...STOWAWAYS,
+        ],
         bubbles: [
           {
             who: "barnacle",
@@ -121,7 +125,10 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
           to: { x: -11, y: 8, zoom: 1.25 },
           ms: 4000,
         },
-        actors: [...STOWAWAYS, ...BY_THE_HUTS],
+        actors: [
+          ...STOWAWAYS,
+          ...wearing(BY_THE_HUTS, { you: { mood: "listening" } }),
+        ],
         bubbles: [
           {
             who: "barnacle",
@@ -170,6 +177,7 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             pose: "idle",
             facing: "left",
             turns: [{ at: 3400, facing: "right" }],
+            moods: [{ at: 1600, mood: "gentle" }],
             spot: { x: 38, bottom: ROW.dock, height: 34 },
           },
           {

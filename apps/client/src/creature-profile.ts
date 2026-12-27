@@ -1,6 +1,6 @@
 import { creaturePalette } from "./creature-palette";
 import type { CharacterId } from "@arena/shared";
-import type { CreaturePart, Mood } from "./creature-design";
+import type { AnyMood, CreaturePart } from "./creature-design";
 import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
@@ -171,7 +171,7 @@ export function profilePartOrder(
 interface ProfileDrawing {
   palette: Palette;
   prefix: string;
-  mood: Mood;
+  mood: AnyMood;
   eye: (x: number, ring: string, width: number, height: number) => string;
   /** A Mythical's finish over a glowing eye (Duskveil's, Shadopus's). */
   eyeFinish: (x: number, y: number) => string;

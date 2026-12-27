@@ -54,6 +54,8 @@ export const CHAPTER_1_RUMP_WON: Comic = {
               pose: "idle",
               tag: true,
               mood: "happy",
+              moods: [{ at: 2700, mood: "gentle" }],
+              gazes: [{ at: 2700, gaze: "right" }],
               spot: { x: 42, bottom: 13, height: 40 },
             },
             {

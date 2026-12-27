@@ -17,6 +17,7 @@ import {
   alphaAt,
   cameraOf,
   finalFacing,
+  finalGaze,
   finalMood,
   finalPose,
   inHand,
@@ -49,8 +50,18 @@ const LINE_MS = 1800;
  * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
-    actor;
+  const {
+    beats,
+    holds,
+    moods,
+    gazes,
+    walkIn,
+    rise,
+    tag,
+    crest,
+    bears,
+    ...rest
+  } = actor;
   const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
   const { x, up } = wayAt(actor, Infinity);
   const { spot } = actor;
@@ -59,6 +70,7 @@ function ended(actor: ComicActor): ComicActor {
     has: has && inHand(has) ? { ...has, from: undefined } : undefined,
     pose: finalPose(actor),
     mood: finalMood(actor),
+    gaze: finalGaze(actor),
     facing: finalFacing(actor),
     spot: { ...spot, x: spot.x + x, bottom: spot.bottom + up },
     asleep: asleep && true,

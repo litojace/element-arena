@@ -1,5 +1,7 @@
 // Cragmuff's features, each its own piece over the head: gold eyes under
 // heavy cream brows, and the mouth on the muzzle.
+import type { StoryMouth } from "../../art/story-faces";
+import { storyMouthPath } from "../../art/story-mouth";
 import { alpha, tone } from "../kit/color";
 import {
   blob,
@@ -88,16 +90,54 @@ const LIDS: Record<Open, [number, number]> = {
 };
 const isOpen = (expr: Expression): expr is Open => expr in LIDS;
 
+/** How a face sets the eyes and the brows over them. */
+export interface EyeSet {
+  /** How far each corner of the lid is up: the outer one, the nose's. */
+  lid: [number, number];
+  /** How far down its two corners are, the outer one and the nose's, of the
+   *  eye's half height: his own dip at the nose, which looks cross. */
+  corners?: [number, number];
+  /** How far the brow comes down at the nose; under 0 it goes up there. */
+  frown: number;
+  /** How high the brow is, of the eye's half height. */
+  rise: number;
+  /** How far the iris is off its place, of the eye's half width and height. */
+  looks?: { x: number; y: number };
+}
+/** Down at the nose when it glares, up when it is hurt or startled. */
+const FROWNS: Record<Expression, number> = {
+  idle: 0.62,
+  glare: 1,
+  wide: -0.5,
+  hurt: 0.3,
+  dizzy: -0.35,
+  closed: 0.25,
+  annoyed: 0.92,
+  fierce: 1.3,
+  shut: 1,
+};
+const RISE = 1.02;
+const browOf = (expr: Expression) => ({
+  frown: FROWNS[expr],
+  rise: expr === "wide" ? 1.5 : RISE,
+});
+/** Its everyday eyes. */
+export const REST: EyeSet = { lid: LIDS.idle, ...browOf("idle") };
+
 function paintOpenEye(
   ctx: Ctx,
   e: Eye,
-  lid: [number, number],
+  {
+    lid,
+    corners = [-0.12, 0.28],
+    looks = { x: 0, y: 0 },
+  }: Pick<EyeSet, "lid" | "corners" | "looks">,
   m: Materials,
   burns = false,
 ) {
   const out = -e.inner,
-    outer = { x: e.x + out * e.w, y: e.y - e.h * 0.12 },
-    inner = { x: e.x + e.inner * e.w * 0.96, y: e.y + e.h * 0.28 };
+    outer = { x: e.x + out * e.w, y: e.y + e.h * corners[0] },
+    inner = { x: e.x + e.inner * e.w * 0.96, y: e.y + e.h * corners[1] };
   const top = [
     outer,
     { x: e.x + out * e.w * 0.62, y: e.y - e.h * lid[0] },
@@ -137,8 +177,8 @@ function paintOpenEye(
   inside(ctx, opening, () => {
     const r = e.h * 0.78,
       squash = Math.min(1, e.w / EYE.w + 0.1),
-      ix = e.x + e.inner * e.w * 0.12,
-      iy = e.y + e.h * 0.12;
+      ix = e.x + e.inner * e.w * 0.12 + looks.x * e.w,
+      iy = e.y + e.h * 0.12 + looks.y * e.h;
     dot(ctx, ix, iy, r * squash + 1.3, r + 1.3, m.ink);
     dot(
       ctx,
@@ -244,22 +284,15 @@ function paintShutEye(ctx: Ctx, e: Eye, expr: Expression, m: Materials) {
 }
 
 /** A brow: a heavy tuft of cream wool, thick by the nose, flying out to a point. */
-function paintBrow(ctx: Ctx, e: Eye, expr: Expression, m: Materials) {
+function paintBrow(
+  ctx: Ctx,
+  e: Eye,
+  { frown, rise }: Pick<EyeSet, "frown" | "rise">,
+  m: Materials,
+) {
   const out = -e.inner,
     k = e.w / EYE.w,
-    // Down at the nose when it glares, up when it is hurt or startled.
-    frown = {
-      idle: 0.62,
-      glare: 1,
-      wide: -0.5,
-      hurt: 0.3,
-      dizzy: -0.35,
-      closed: 0.25,
-      annoyed: 0.92,
-      fierce: 1.3,
-      shut: 1,
-    }[expr],
-    y = e.y - e.h * (expr === "wide" ? 1.5 : 1.02);
+    y = e.y - e.h * rise;
   const at = (t: number, lift: number) => ({
     x: e.x + e.inner * e.w * 0.95 + out * t * e.w * 2.25,
     y: y + frown * 6.5 * (1 - t * 1.75) - lift,
@@ -306,8 +339,35 @@ export function paintEyes(
   expr: Expression,
   m: Materials,
 ) {
-  const eyes = eyesAt(h, view),
-    w = seenWidth(h, view.yaw);
+  if (isOpen(expr)) {
+    const set = { lid: LIDS[expr], ...browOf(expr) };
+    paintEyesAs(ctx, view, h, set, m, expr === "fierce");
+    return;
+  }
+  const eyes = eyesAt(h, view);
+  paintBlush(ctx, eyes, seenWidth(h, view.yaw), m);
+  for (const e of eyes) {
+    paintShutEye(ctx, e, expr, m);
+    paintBrow(ctx, e, browOf(expr), m);
+  }
+}
+/** Open eyes, set as a face sets them. */
+export function paintEyesAs(
+  ctx: Ctx,
+  view: View,
+  h: HeadShape,
+  set: EyeSet,
+  m: Materials,
+  burns = false,
+) {
+  const eyes = eyesAt(h, view);
+  paintBlush(ctx, eyes, seenWidth(h, view.yaw), m);
+  for (const e of eyes) {
+    paintOpenEye(ctx, e, set, m, burns);
+    paintBrow(ctx, e, set, m);
+  }
+}
+function paintBlush(ctx: Ctx, eyes: readonly Eye[], w: number, m: Materials) {
   for (const e of eyes) {
     const x = e.x - e.inner * e.w * (e.w < EYE.w * 0.8 ? 0.1 : 0.62),
       y = e.y + e.h * 1.42,
@@ -332,11 +392,6 @@ export function paintEyes(
         alpha("#ffd9c8", 0.75),
         1.1,
       );
-  }
-  for (const e of eyes) {
-    if (isOpen(expr)) paintOpenEye(ctx, e, LIDS[expr], m, expr === "fierce");
-    else paintShutEye(ctx, e, expr, m);
-    paintBrow(ctx, e, expr, m);
   }
 }
 
@@ -386,6 +441,45 @@ function paintSnarl(
   line(ctx, lip, m.ink, 2.3);
 }
 
+/** Where the mouth is on the muzzle: its middle, half its width, how far it
+ *  is turned away, and the line from the nose down to it. */
+function mouthPlace(view: View, h: HeadShape) {
+  const at = muzzleAt(h, view),
+    side = Math.sin(view.yaw),
+    x = at.x + side * 0.5,
+    y = at.y + at.ry * 0.32,
+    nose = noseAt(at, view),
+    half = 11.5 - 3.1 * side;
+  const philtrum = through([
+    { x: nose.x - side * 2, y: nose.y + nose.foot + 0.8 },
+    { x: x + side * 1.5, y: y - 1 },
+  ]);
+  return { x, y, half, side, philtrum };
+}
+/** One of the story's mouths (art/story-mouth.ts). */
+export function paintMouthLine(
+  ctx: Ctx,
+  view: View,
+  h: HeadShape,
+  mouth: StoryMouth,
+  m: Materials,
+) {
+  const { x, y, half, side, philtrum } = mouthPlace(view, h),
+    // The far half is shorter as it turns away: its middle is nearer.
+    seen = half * (1 - 0.36 * side);
+  line(ctx, philtrum, alpha(m.ink, 0.7), 1.3);
+  const place = { x: x - (half - seen), y: y + 1, half: seen * STORY_WIDE },
+    { d, filled } = storyMouthPath(mouth, place),
+    mark = new Path2D(d);
+  if (filled) {
+    ctx.fillStyle = "#5a1f1c";
+    ctx.fill(mark);
+  }
+  line(ctx, mark, m.ink, 2.3);
+}
+/** A story mouth's room, of his own: his is wide, and theirs small. */
+const STORY_WIDE = 0.95;
+
 export function paintMouth(
   ctx: Ctx,
   view: View,
@@ -393,19 +487,10 @@ export function paintMouth(
   mouth: Mouth,
   m: Materials,
 ) {
-  const at = muzzleAt(h, view),
-    side = Math.sin(view.yaw),
-    x = at.x + side * 0.5,
-    y = at.y + at.ry * 0.32,
-    nose = noseAt(at, view),
-    half = 11.5 - 3.1 * side,
+  const { x, y, half, side, philtrum } = mouthPlace(view, h),
     // Turned away, the far half of the mouth is shorter.
     X = (u: number) => x + u * (u > 0 ? half * (1 - 0.72 * side) : half);
   const mark = new Path2D();
-  const philtrum = through([
-    { x: nose.x - side * 2, y: nose.y + nose.foot + 0.8 },
-    { x: x + side * 1.5, y: y - 1 },
-  ]);
   if (mouth === "roar") {
     const open = blob([
       { x: X(-1), y: y - 3 },

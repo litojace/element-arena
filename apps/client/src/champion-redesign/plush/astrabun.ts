@@ -241,6 +241,7 @@ const cotton = (k: Kit, t: Tones, x: number, y: number) =>
   );
 
 export const astrabunPolished: Redesign = {
+  overBrow: "side",
   palette: {
     light: "#ffffff",
     mid: "#d2aeff",

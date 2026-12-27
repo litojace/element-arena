@@ -44,15 +44,16 @@ export const holdsNew = (d: NewMarks, under: (place: ItemPlace) => boolean) =>
     const place = itemPlace(id);
     return !!place && under(place);
   });
+/** The "New" tag itself, in the news violet; `gone`: fading where it stands. */
+export const newTag = (gone = false) =>
+  tag(t("fighters.new"), "new").replace(
+    "is-new",
+    `is-new item-new${gone ? " is-gone" : ""}`,
+  );
 /** "New" on an item's own tile. */
 export function itemMark(d: NewMarks, id: string) {
   const mark = markFor(d, (x) => x === id);
-  if (!mark) return "";
-  const label = tag(t("fighters.new"), "new");
-  return label.replace(
-    "is-new",
-    `is-new item-new${mark === "gone" ? " is-gone" : ""}`,
-  );
+  return mark ? newTag(mark === "gone") : "";
 }
 /** New items first, each part in the order it came. */
 export const newFirst = <T extends { id: string }>(
