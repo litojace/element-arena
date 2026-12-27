@@ -44,7 +44,7 @@ How much of the court is seen (world units, top to bottom), after the opening:
 
 ## Checked
 
-- Every frame read at 30 a second (`30s-*.jpg`). Two takes were turned down: in one the
+- Every frame read at 30 a second (`30s-*.jpg`). Before it, one take was turned down and one stopped: in one the
   capybara was half out of the picture too long, in one the bunny came too near the side. The feather and
   rope at the lower left of the opening are the bird's tether, a skill.
 - Hits and casts sound within 0.04 s of their picture, where another sound does not lie on

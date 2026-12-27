@@ -8,49 +8,41 @@
 - **Before filming each:** four lines to the lead (idea, first second, turn, last picture), checked against the
   raid's rules in the newest `claude/game-2-0`. Lumiwick (three fires lit at the same moment), Snoozaku (only one
   player sees the code) and Prismell (passing the sunbeam on): check first that the rule is true and can be SEEN.
-- **Inkpurr is mended** in `claude/game-2-0`, the lead says (#1947: the bodies stand in the lantern light). Join the
-  newest 2.0, measure it again as below, and if it holds film the simple idea: four cats, one shadow. The rod is
-  the fallback.
+- **Inkpurr is mended** in `claude/game-2-0` (#1947), checked in the game: the simple idea holds, see below.
 - **Storm Twins:** "One down!" then "...oh."; the first falls in the opening's window; something new every 2 to 3 s.
 - **Camera:** the wider distance from the start, steady zoom, whole boss and party in frame (the owner on Pick
   yours: too near is "rối").
 - The five differ from each other and from Cragmuff's and Tidelotl's: stake, turn, party, ending picture, song.
 - Standing rules: real rules, health bars and damage numbers, one thing at a time, ultimates 1.5 s or more
   apart, no words over faces, American English, no prices, no "2.0".
-- State: nothing filmed yet.
+- State: nothing filmed yet. Inkpurr: four lines sent to the lead, its night chosen.
 
 What follows was written before that yes, and before the mend. Rules read in `claude/game-2-0` at 294ce8074
 (`apps/server/src/raid-gloomshade.ts`, `raid-storm-twins.ts`, `packages/shared/src/raid.ts`).
 
-## Inkpurr: which cat is real?
+## Inkpurr: five cats, one shadow
 
-**A game fault to know first.** The game teaches "only the real one casts a shadow in lantern
-light". That can't happen by a lantern today: every spot it drifts between is 247 world units or more
-from a lantern, and the light reaches 150 (185 on a Moonlit run). Measured by playing the server's
-raid for 24 minutes with four bots: with copies out, the real one stood in light for 0 of 41,208
-ticks. The same numbers are on main. The Spire's Ascendant Inkpurr is not checked.
+`inkpurr-five-cats.jpg` is a still from the game's own raid, in `claude/game-2-0` at 874471830 (the mend is in it).
+The friends in it are stand-ins.
 
-What does tell them apart in a real fight:
+- **The shadow can be seen.** It is cat-shaped, ears and all, and falls away from the lantern. A copy in the
+  other lantern's light has none.
+- **Five cats, not four.** A live raid is always peril 3, and there a party of four meets the real one and
+  four copies (`copyCount`). An earlier table here said three copies: that was wrong.
+- **They all fit one upright picture** on some nights: the run's seed decides who drifts where. On seed 480
+  the real one stands in the upper lantern's light for seven seconds, a copy in the lower one's just as long.
+- A hit on a copy pops it and curses whoever hit it. Six hits on the real one with no gap over 1 s, and the
+  copies vanish and its core is open for at most 3.6 s. Copies lunge too.
 
-- Voltkit's Lightning Rod lights the ground round it (160 units, 3 s): the real one there has a shadow.
-- The real one's moon tail flickers (small: too fine for a phone).
-- Mystowl's Third-Eye Ray and Duskveil's Haunted Lantern mark the real one.
-- Every copy sends a pulse, but only the real one's hurts.
+| Line         | What                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Idea         | Five cats, one real. The viewer can find it before the friends do: it has the only shadow        |
+| First second | One ink cat bursts, and five land round the friends (in the opening's window)                    |
+| Turn         | They hit the wrong one: pop, a curse. Then "Only one has a shadow." and all four go for that one |
+| Last picture | The copies gone, one cat left in the lantern light; it melts into its own puddle in a warm glow  |
 
-**So the film uses the rod**, which is also the better picture: lightning, then one shadow.
-
-| When (s) | What is seen                                                                         | The rule behind it                                          |
-| -------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| 0 to 2   | The opening's window: one ink cat splits into four                                   | Peril 3 and a party of four: three copies and the real one  |
-| 2 to 5   | "One of these is real." Four alike; a friend picks one, it pops, a curse sticks      | A hit on a copy pops it and curses you                      |
-| 5 to 8   | Another pops. "Wrong one." The copies lunge; somebody only just gets out             | At peril 3 up to two copies lunge too                       |
-| 8 to 10  | Voltkit plants the rod between the last two: one of them has a shadow                | `sparkLight`, 160 units                                     |
-| 10 to 12 | Everybody at that one: six hits in a row, the last copy vanishes, its core is open   | Six hits, no gap over 1 s; then open for at most 3.6 s      |
-| 12 to 15 | One ultimate, then another, one at a time; the last picture is it melting into light | The usual ending: worn down to its last bit before the film |
-
-To build: a cue for where the copies stand (`boss.ts`; the spots are the game's own seven, by its seed),
-and a party with Voltkit in it (Voltkit is
-in Tidelotl's film too; the other three can be faces neither boss film has).
+Party: Lumoth, Pyranda, Tidefin, Auralynx (none of them is in Cragmuff's or Tidelotl's film; none is purple).
+Song: `spire`, which no Reel of the set uses. The rod is no longer needed.
 
 ## Storm Twins: beat one, and its bestie brings it back
 
