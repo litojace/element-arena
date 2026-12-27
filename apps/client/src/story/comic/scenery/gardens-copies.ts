@@ -97,12 +97,12 @@ export const CROWD: readonly CopyPlace[] = Array.from(
 export const CROWD_BOX: SceneBox = {
   x: 120,
   y: WALL_TOP - 190,
-  w: 3380,
+  w: 3440,
   h: 290,
 };
 
 /** Room for one of size 1, its foot at the bottom's `FOOT`. */
-const ROOM = { w: 220, h: 200 };
+const ROOM = { w: 260, h: 200 };
 export const FOOT = 20;
 
 /** The part of the frame a copy's picture covers. */

@@ -1,10 +1,10 @@
 /**
  * Snoozaku's shape, for the card that says what comes next (chapter 3's
- * last page): the game's own drawing of the boss (boss-snoozaku-art.ts) as
+ * last page): the game's own 2.0 drawing of the boss as
  * one dark, solid figure in its lilac dusk, its face only just there, as
  * Tidelotl's on chapter 1's (tidelotl-shape.ts). Only an Echo is see-through.
  */
-import { paintSnoozakuPicture } from "../../../../boss-snoozaku-art";
+import { drawKeeper } from "../../../stickers/paint/keeper-figure";
 import { css, hex } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 
@@ -29,7 +29,11 @@ export const SNOOZAKU_SHAPE_SET: ScenerySet = {
     "snoozaku-shape": {
       ...SIZE,
       paint(c) {
-        paintSnoozakuPicture(c, SIZE.w / 2 + 8, 566, 2);
+        drawKeeper(
+          c,
+          { id: "somnara", pose: {}, facing: 1 },
+          { x: SIZE.w / 2 + 8, y: 566, scale: 2 },
+        );
         c.globalCompositeOperation = "destination-over";
         c.fillStyle = css(DUSK);
         c.beginPath();

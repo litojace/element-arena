@@ -6,15 +6,20 @@
 // place's hash in painted/<place>.inputs.json.
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
-import { PAINTED_DIR, SCENERY_DIR, inputsHash, inputsNote } from "./inputs.mjs";
+import {
+  PAINTED_DIR,
+  SCENERY_DIR,
+  inputsHash,
+  inputsNote,
+  placeIds,
+} from "./inputs.mjs";
 
 const list = (value?: string) => value?.split(",").filter(Boolean) ?? [];
 /** Some pictures by name, or whole places by id; both empty: everything. */
 const only = list(process.env.SCENERY);
 const places = list(process.env.PLACES);
 
-for (const { id } of SCENERY_SETS)
+for (const id of placeIds())
   test(`paint ${id}`, async ({ page }) => {
     test.skip(places.length > 0 && !places.includes(id), "not asked for");
     await page.goto("/");

@@ -6,6 +6,7 @@ import {
   inputFiles,
   inputsHash,
   inputsNote,
+  placeIds,
 } from "../../scripts/story-paint/inputs.mjs";
 import { INK_LINE } from "../../apps/client/src/lobby-dens/kit";
 import {
@@ -53,6 +54,18 @@ describe("the story comic's painted scenery", () => {
       ).toBe(inputsHash(id));
     },
   );
+
+  it("the painting script finds every place", () => {
+    expect(placeIds().sort()).toEqual(SCENERY_SETS.map((s) => s.id).sort());
+  });
+
+  // A Keeper in a picture is the one the comic's cast shows: its 2.0 design
+  // (boss-redesign/), never the drawing of version 1.
+  it.each(painters)("%s draws no Keeper of version 1", (file) => {
+    expect(readFileSync(PAINT_DIR + file, "utf8")).not.toMatch(
+      /from ".*\/boss-[\w-]+-(paint|art)"/,
+    );
+  });
 
   it("each place's hash holds its own painter and the brushes, no other place's", () => {
     // So seven chapters can add places at once: one's painter never asks

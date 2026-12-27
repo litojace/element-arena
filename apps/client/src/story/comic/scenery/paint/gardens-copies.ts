@@ -1,77 +1,29 @@
 /**
- * Inkpurr's copies in the dark garden: the raid boss's own pieces and pose
- * (boss-inkpurr.ts), painted by moonlight. The ink body goes violet and
- * dim, a thin moonlit rim keeps it off the dark behind it, and the eyes and
- * the grin glow as they are.
+ * Inkpurr's copies in the dark garden: the raid boss's own 2.0 pieces and
+ * pose (stickers/paint/keeper-figure.ts), painted by moonlight. The ink body
+ * goes violet and dim, a thin moonlit rim keeps it off the dark behind it,
+ * and the eyes and the grin glow as they are.
  */
-import {
-  drawPlacements,
-  inkPlacements,
-  inkPose,
-  type InkCue,
-  type Placement,
-} from "../../../../boss-inkpurr";
-import { MOUTHP, buildInkPieces } from "../../../../boss-inkpurr-paint";
+import { keeperPieces, piecesOf } from "../../../stickers/paint/keeper-figure";
 import { copyBox, type CopyPlace } from "../gardens-copies";
+import { drawPieces, paintFiner, type PlacedPiece } from "./boss-still";
 import { css, ink, mix, rng, type Ctx } from "./brush";
 import { GARDEN } from "./gardens-palette";
 import { moonlit } from "./night";
+import { RUNNING_INK } from "./running-ink";
 
-/** Standing still in the raid's first phase. */
-const CALM: InkCue = {
-  clock: 0,
-  phase: 1,
-  reduced: true,
-  windup: 0,
-  castAge: 99,
-  stagger: false,
-  exposed: false,
-  hurt: 0,
-  dead: false,
-  deadAge: 0,
-  roarAge: 99,
-  flicker: false,
-};
 /** How far off its perch it hovers: nearly sitting (the raid's is 94). */
 const PERCHED = 62;
 
-/** This small and far, the raid's own grin is a dot: how much wider it is. */
-const GRIN = 2;
+const isFace = ({ piece }: PlacedPiece) => /^(eyes|mouth)_/.test(piece);
 
-/** The mouth `GRIN` times as wide, on its own middle (not the face's). */
-function widened(p: Placement): Placement {
-  const mouth = MOUTHP[Number(p.piece.split("_")[1])];
-  const tall = 1 + (GRIN - 1) * 0.7;
-  const dx = -mouth.x * (GRIN - 1) * p.sx,
-    dy = -mouth.y * (tall - 1) * p.sy;
-  return {
-    ...p,
-    x: p.x + dx * Math.cos(p.rot) - dy * Math.sin(p.rot),
-    y: p.y + dx * Math.sin(p.rot) + dy * Math.cos(p.rot),
-    sx: p.sx * GRIN,
-    sy: p.sy * tall,
-  };
-}
-
-const isFace = (p: Placement) =>
-  p.piece.startsWith("eyes_") || p.piece.startsWith("mouth_");
-
-function pieces(place: CopyPlace) {
-  const pose = {
-    ...inkPose(CALM),
-    h: PERCHED,
-    look: "idle" as const,
-    mouth: "grin" as const,
-    al: place.paws,
-    ar: place.paws,
-  };
-  return inkPlacements(pose, {
-    facing: place.facing,
-    phase: 1,
-    clock: 0,
-    cheap: true,
-  }).placements.map((p) => (p.piece.startsWith("mouth_") ? widened(p) : p));
-}
+/** Its pieces at rest in the raid, perched, grinning. Seated, it drips none. */
+const pieces = ({ facing, paws }: CopyPlace) =>
+  keeperPieces({
+    id: "gloomshade",
+    pose: { h: PERCHED, look: "idle", mouth: "grin", al: paws, ar: paws },
+    facing,
+  }).filter(({ piece }) => !RUNNING_INK.test(piece));
 
 /** A canvas of the painter's size and scale, drawn on by `draw`. */
 function sheet(c: Ctx, draw: (g: Ctx) => void) {
@@ -85,12 +37,16 @@ function sheet(c: Ctx, draw: (g: Ctx) => void) {
   return canvas;
 }
 
-type Atlas = NonNullable<ReturnType<typeof buildInkPieces>>;
+/** The raid's pieces, sharp enough for the largest copy. */
+const SHARPER = 2;
+type Atlas = ReturnType<typeof paintFiner>;
 
-function atlasFor(placed: readonly Placement[]) {
-  const atlas = buildInkPieces(new Set(placed.map((p) => p.piece)));
-  if (!atlas) throw new Error("gardens-copies: no ink pieces painted");
-  return atlas;
+function atlasFor(placed: readonly PlacedPiece[]) {
+  const used = new Set(placed.map(({ piece }) => piece));
+  return paintFiner(
+    piecesOf("gloomshade").filter(({ name }) => used.has(name)),
+    SHARPER,
+  );
 }
 
 /** One copy, to its box's top left corner. */
@@ -121,25 +77,22 @@ export const paintCrowd = (places: readonly CopyPlace[]) => (c: Ctx) => {
 function inked(
   c: Ctx,
   place: CopyPlace,
-  placed: readonly Placement[],
+  placed: readonly PlacedPiece[],
   atlas: Atlas,
 ) {
   const { x, y, w, h } = copyBox(place);
-  const draw = (g: Ctx, some: Placement[], dx = 0, dy = 0) => {
+  const draw = (g: Ctx, some: PlacedPiece[], dx = 0, dy = 0) => {
     g.save();
     // Tipped about its middle, not its foot.
     const [mx, my] = [place.x - x, place.y - y - PERCHED * place.size];
     g.translate(mx, my);
     g.rotate(place.tilt ?? 0);
     g.translate(-mx, -my);
-    drawPlacements(
-      g,
-      atlas,
-      some,
-      place.x - x + dx,
-      place.y - y + dy,
-      place.size,
-    );
+    drawPieces(g, atlas, some, {
+      x: place.x - x + dx,
+      y: place.y - y + dy,
+      scale: place.size,
+    });
     g.restore();
   };
   const fill = (g: Ctx, colour: string, op: GlobalCompositeOperation) => {
@@ -148,7 +101,7 @@ function inked(
     g.fillRect(0, 0, w, h);
     g.globalCompositeOperation = "source-over";
   };
-  const solid = placed.filter((p) => !p.glow && p.key !== "puddle");
+  const solid = placed.filter((p) => !p.glow);
   const body = sheet(c, (g) => {
     draw(g, solid);
     fill(g, css([128, 118, 214]), "multiply");
