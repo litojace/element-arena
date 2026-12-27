@@ -236,6 +236,8 @@ function pillar(wear: Wear, m: Stuff): Part {
               0.2 * smooth(-10, -20, p.y) * smooth(-10, -40, p.x),
           ) *
           smooth(6, -14, p.y) *
+          // Little of it over the brow, where the frown is read.
+          (1 - 0.85 * smooth(30, 36, p.z) * smooth(-44, -30, p.x)) *
           smooth(-0.2, 0.3, h.seen.y + 0.25);
       return burning(blend(c, moss(h), grows), crackAt(p, wear));
     },
@@ -268,8 +270,8 @@ function stud(m: Stuff): Part[] {
       ink: m.pen,
     });
   return [
-    round("stud", vec(3, -8, 38), vec(13, 13, 5), (h) => gold(h)),
-    round("jewel", vec(3, -8, 41), vec(8, 8, 6), (h) => gem(h, 0.06)),
+    round("stud", vec(3, 3, 37), vec(11, 11, 5), (h) => gold(h)),
+    round("jewel", vec(3, 3, 40), vec(6.8, 6.8, 6), (h) => gem(h, 0.06)),
   ];
 }
 /** The crown in a chapter, from the head's middle. */

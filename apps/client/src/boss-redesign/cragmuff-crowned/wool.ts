@@ -7,7 +7,7 @@ import { ball, lumps, near, spread, type Lump } from "../sculpt/shapes";
 import { BODY } from "./measures";
 import type { Stuff } from "./palette";
 
-const curls: Lump[] = spread(135).map((d, i) => {
+const curls: Lump[] = spread(150).map((d, i) => {
   const wide = 1 + 0.05 * Math.sin(i * 7.3);
   return {
     at: vec(
@@ -86,7 +86,25 @@ export const topknot = tuftOf(
     [30, 39, 16, 10],
     [-10, 45, 24, 12],
     [11, 45, 24, 12],
-    [0, 22, 40, 8],
+  ],
+  cream,
+);
+/** Its mane, behind the head: the crown sits in it, so from behind it is worn. */
+export const mane = tuftOf(
+  "mane",
+  [
+    [-46, 34, -30, 14],
+    [-31, 42, -50, 14],
+    [-11, 41, -60, 15],
+    [11, 42, -60, 15],
+    [32, 40, -50, 14],
+    [47, 33, -30, 14],
+    [-38, 18, -40, 16],
+    [-14, 20, -52, 17],
+    [14, 19, -52, 17],
+    [38, 17, -40, 16],
+    [-20, -2, -42, 18],
+    [20, -2, -42, 18],
   ],
   cream,
 );

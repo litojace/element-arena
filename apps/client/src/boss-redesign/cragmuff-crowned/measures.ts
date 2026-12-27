@@ -3,18 +3,18 @@
 import { DEG, headViews, vec, VIEWS, type Vec, type View } from "../kit/view";
 
 /** How large it stands in the raid, of the model's own size. */
-export const SIZE = 0.9;
+export const SIZE = 0.97;
 
-export const BODY = { at: vec(0, 92, -12), size: vec(92, 52, 72) };
+export const BODY = { at: vec(0, 95, -22), size: vec(92, 56, 85) };
 export const HEAD = vec(0, 134, 66);
 /** Where its crown is jammed: its middle from the head's, and how it leans. */
-export const CROWN = { at: vec(4, 74, -20), roll: -0.17, yaw: 0.16 };
+export const CROWN = { at: vec(4, 84, -20), roll: -0.17, yaw: 0.16 };
 /** The head's height on screen, the same in every view: its eyes keep one line. */
-export const HEAD_Y = -120;
+export const HEAD_Y = -134;
 /** Where the crystal on its chest grows, and its middle: where it can be hurt. */
 export const HEART = vec(0, 56, 70);
 export const CORE = vec(0, 57, 78);
-export const TAIL = vec(0, 108, -103);
+export const TAIL = vec(0, 111, -126);
 
 export type Hip = "FL" | "FR" | "BL" | "BR";
 /** A leg's length, from where it leaves the wool to the floor. */
@@ -22,8 +22,8 @@ export const LEG = 51;
 export const HIPS: Record<Hip, Vec> = {
   FL: vec(37, LEG, 34),
   FR: vec(-37, LEG, 26),
-  BL: vec(42, LEG, -50),
-  BR: vec(-42, LEG, -42),
+  BL: vec(42, LEG, -72),
+  BR: vec(-42, LEG, -64),
 };
 /** The head turns a little further to us than the body. */
 export const HEAD_VIEWS: View[] = headViews([0, 33, 70, 135, 180], "up");

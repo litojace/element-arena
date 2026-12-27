@@ -26,6 +26,7 @@ import {
 import {
   chest,
   coatParts,
+  crownless,
   EAR,
   earAt,
   headOnBody,
@@ -38,7 +39,7 @@ import {
 import { EYES, MOUTHS } from "./moods";
 import { ASCENDANT, goneOut, RAID, type Stuff } from "./palette";
 import { elsewhere } from "./place";
-import { leg, skull } from "./ram";
+import { leg } from "./ram";
 import { rearedParts } from "./rearing";
 import { flap, tail, topknot } from "./wool";
 
@@ -48,9 +49,9 @@ const ORIGIN = vec(0, 0, 0);
 
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
-  body: 0.98,
+  body: 0.94,
   /** Up on its hind legs, for a moment at a time. */
-  rearing: 0.88,
+  rearing: 0.84,
   legs: 1.2,
   leg: 1.25,
   head: 1.35,
@@ -125,7 +126,7 @@ function headPieces(view: number, m: Stuff): PieceSpec[] {
     horns = (stuff: Stuff, far: boolean) =>
       hornsOf(view, far).map((side) => hornAt(view, side, stuff)),
     allHorns = [...horns(m, false), ...horns(m, true)],
-    rest = elsewhere("hides", [skull(m), stone]),
+    rest = elsewhere("hides", [...crownless(m), stone]),
     box: Box = [-150, -110, 150, 90];
   const hornPieces = (far: boolean): PieceSpec[] => {
     const name = far ? "hornsB" : "hornsF";
@@ -153,18 +154,18 @@ function headPieces(view: number, m: Stuff): PieceSpec[] {
       view: V,
       parts: [
         ...crown(chapter, stuff),
-        ...elsewhere("hides", [skull(m)]),
+        ...elsewhere("hides", crownless(m)),
         ...elsewhere("casts", allHorns),
       ],
     });
   return [
     sceneOf({
       name: `head_${view}`,
-      box: [-70, -60, 70, 60],
+      box: [-90, -80, 90, 60],
       q: QUALITY.head,
       view: V,
       parts: [
-        skull(m),
+        ...crownless(m),
         ...elsewhere("casts", [...allHorns, stone, topknot(m)]),
       ],
       over: view < 3 ? (ctx) => paintNose(ctx, view, m) : undefined,
@@ -182,7 +183,10 @@ function headPieces(view: number, m: Stuff): PieceSpec[] {
         q: QUALITY.loose,
         view: V,
         at: vec(EAR.root.x * side, EAR.root.y, EAR.root.z),
-        parts: [earAt(side, m), ...elsewhere("hides", [skull(m), ...allHorns])],
+        parts: [
+          earAt(side, m),
+          ...elsewhere("hides", [...crownless(m), ...allHorns]),
+        ],
       }),
     ),
     ...(KNOT_SEEN[view]
@@ -195,7 +199,7 @@ function headPieces(view: number, m: Stuff): PieceSpec[] {
             at: KNOT,
             parts: [
               topknot(m),
-              ...elsewhere("hides", [skull(m), stone]),
+              ...elsewhere("hides", [...crownless(m), stone]),
               ...elsewhere("casts", allHorns),
             ],
           }),

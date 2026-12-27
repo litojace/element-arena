@@ -16,7 +16,7 @@ import {
 import type { Stuff } from "./palette";
 import { put } from "./place";
 import { ear, horn, leg, skull } from "./ram";
-import { fleece, topknot } from "./wool";
+import { fleece, mane, topknot } from "./wool";
 
 export const LEFT = 1,
   RIGHT = -1;
@@ -30,9 +30,12 @@ export const EAR = { root: vec(40, -16, -4), tip: vec(36, -20, 2) };
 export const earAt = (side: Side, m: Stuff) =>
   put(ear(side, EAR.tip, m), vec(EAR.root.x * side, EAR.root.y, EAR.root.z));
 
+/** What the crown is jammed on: all that hides another part of the head. */
+export const crownless = (m: Stuff): Part[] => [skull(m), mane(m)];
+
 /** All of its head, from the head's middle. */
 export const headParts = (view: number, chapter: Chapter, m: Stuff): Part[] => [
-  skull(m),
+  ...crownless(m),
   ...crown(chapter, m),
   hornAt(view, LEFT, m),
   hornAt(view, RIGHT, m),
