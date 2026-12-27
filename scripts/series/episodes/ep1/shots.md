@@ -53,10 +53,10 @@ Reels and Shorts all leave free.
 
 | Time   | 9:16 shot                                          | Action                                                | Line                                                     | Music / sound              |
 | ------ | -------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- | -------------------------- |
-| 1:13.3 | <img src="shots/21.jpg" width="162" alt="Shot 21"> | Close: one eye comes out of the tail.                 | Pyranda: We could open it a tiny bit.                    | Soft plucks, half as fast. |
+| 1:13.3 | <img src="shots/21.jpg" width="162" alt="Shot 21"> | Close on two of them. One eye comes out of the tail.  | Pyranda: We could open it a tiny bit.                    | Soft plucks, half as fast. |
 | 1:17.6 | <img src="shots/22.jpg" width="162" alt="Shot 22"> | Voltkit, very dignified, with an ear flat on the lid. | Voltkit: We're professionals. We deliver. We don't peek. | –                          |
-| 1:22.7 | <img src="shots/23.jpg" width="162" alt="Shot 23"> | Wide: that is how it has been all along.              | Pyranda: You've had your ear on it for five minutes.     | –                          |
-| 1:27.2 | <img src="shots/24.jpg" width="162" alt="Shot 24"> | Close on Voltkit. The ear stays.                      | Voltkit: Professionally.                                 | A last pluck.              |
+| 1:22.7 | <img src="shots/23.jpg" width="162" alt="Shot 23"> | Wide: Mossloth was there all along.                   | Pyranda: You've had your ear on it for five minutes.     | –                          |
+| 1:27.2 | <img src="shots/24.jpg" width="162" alt="Shot 24"> | Back to the two. The ear stays.                       | Voltkit: Professionally.                                 | A last pluck.              |
 
 ## 1:30–1:57 · ON THE ROAD
 
@@ -67,10 +67,10 @@ Reels and Shorts all leave free.
 | 1:35.6 | <img src="shots/27.jpg" width="162" alt="Shot 27"> | Mossloth takes a step. One.                                                           | –                                             | One slow step.                          |
 | 1:37.6 | <img src="shots/28.jpg" width="162" alt="Shot 28"> | Voltkit looks back to show off. A root lies ahead.                                    | –                                             | –                                       |
 | 1:39.0 | <img src="shots/29.jpg" width="162" alt="Shot 29"> | The trip: heels over head. The box goes up.                                           | (a yelp)                                      | **Music off** on the trip.              |
-| 1:40.0 | <img src="shots/30.jpg" width="162" alt="Shot 30"> | Slow now. Two faces follow the box through the air.                                   | –                                             | Birds only.                             |
+| 1:40.0 | <img src="shots/30.jpg" width="162" alt="Shot 30"> | Pyranda runs up. Two faces follow the box through the air.                            | –                                             | Quick feet, birds.                      |
 | 1:42.6 | <img src="shots/31.jpg" width="162" alt="Shot 31"> | Mossloth's Sloth Time: the box sinks in an amber bubble.                              | –                                             | A soft slow chime, falling.             |
 | 1:45.3 | <img src="shots/32.jpg" width="162" alt="Shot 32"> | It lands beside Mossloth's back. The lid bounces, half a second, and shuts.           | –                                             | A soft bump, a clap of the lid.         |
-| 1:47.1 | <img src="shots/33.jpg" width="162" alt="Shot 33"> | All round the box; one look for each question.                                        | Pyranda: Is it okay? Is it broken? Is it mad? | No music.                               |
+| 1:47.1 | <img src="shots/33.jpg" width="162" alt="Shot 33"> | The other two run in to it; one look for each question.                               | Pyranda: Is it okay? Is it broken? Is it mad? | Quick feet. No music.                   |
 | 1:52.1 | <img src="shots/34.jpg" width="162" alt="Shot 34"> | The box answers.                                                                      | knock (word)                                  | **One box knock in silence.**           |
 | 1:53.2 | <img src="shots/35.jpg" width="162" alt="Shot 35"> | Voltkit is proud of it.                                                               | Voltkit: See? It's fine. It loves us.         | Three notes of the tune after the line. |
 
@@ -80,10 +80,10 @@ Reels and Shorts all leave free.
 | ------ | -------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------- |
 | 1:56.8 | <img src="shots/36.jpg" width="162" alt="Shot 36"> | Dusk to night. Three asleep round Pyranda's fire.            | –                                            | The tune as a lullaby. Crickets, fire, slow breaths. |
 | 2:01.5 | <img src="shots/37.jpg" width="162" alt="Shot 37"> | In on the box as the fire dies: 10. Dark.                    | –                                            | The lullaby ends with the light.                     |
-| 2:04.4 | <img src="shots/38.jpg" width="162" alt="Shot 38"> | Morning. Pyranda's face, very close.                         | Pyranda: Voltkit. Did you change the number? | No music. Birds.                                     |
+| 2:04.4 | <img src="shots/38.jpg" width="162" alt="Shot 38"> | Morning. Pyranda is awake, Voltkit is not.                   | Pyranda: Voltkit. Did you change the number? | No music. Birds.                                     |
 | 2:08.5 | <img src="shots/39.jpg" width="162" alt="Shot 39"> | Voltkit wakes. The number is kept out of the picture.        | Voltkit: What number?                        | –                                                    |
 | 2:10.5 | <img src="shots/40.jpg" width="162" alt="Shot 40"> | Down to the box: 9.                                          | –                                            | Nothing. A beat.                                     |
-| 2:12.8 | <img src="shots/41.jpg" width="162" alt="Shot 41"> | They look at each other. Nobody holds chalk.                 | Pyranda: It's counting down.                 | –                                                    |
+| 2:12.8 | <img src="shots/41.jpg" width="162" alt="Shot 41"> | They look at each other. Nobody did it.                      | Pyranda: It's counting down.                 | –                                                    |
 | 2:17.2 | <img src="shots/42.jpg" width="162" alt="Shot 42"> | The camera backs away between the trees.                     | –                                            | The birds stop. One breath too many, close.          |
 | 2:21.4 | <img src="shots/43.jpg" width="162" alt="Shot 43"> | On a branch behind them: a smear of ink. An eye opens in it. | –                                            | A wet drop, a low note.                              |
 | 2:23.8 | <img src="shots/44.jpg" width="162" alt="Shot 44"> | One arm comes down.                                          | –                                            | –                                                    |
@@ -107,7 +107,7 @@ on "to the last door".
 
 1. The knob. Black, rain, then the door's knob turning by itself with nobody
    there; cut to the stamp just before the door opens.
-2. The number. The box in the dark with its 10; a scratch of chalk; light: 9.
+2. The number. The box in the dark with its 10; light: 9.
    Three faces look at us. Stronger as a riddle, but it gives away the end.
 
 ## Where the music drops

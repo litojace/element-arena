@@ -102,7 +102,7 @@ const SMEAR: Smear = {
   y: 330,
   eye: 118,
   arms: [
-    { root: [560, 400], bend: [440, 630], tip: [530, 740], thick: 34, curl: 1 },
+    { root: [560, 400], bend: [440, 630], tip: [520, 670], thick: 34, curl: 1 },
     { root: [480, 340], bend: [250, 430], tip: [170, 650], thick: 32, curl: 1 },
     { root: [520, 380], bend: [340, 570], tip: [350, 710], thick: 28, curl: 1 },
     {
@@ -119,7 +119,7 @@ const SMEAR: Smear = {
       thick: 30,
       curl: -1,
     },
-    { root: [500, 300], bend: [280, 270], tip: [50, 430], thick: 30, curl: 1 },
+    { root: [500, 300], bend: [280, 270], tip: [110, 410], thick: 30, curl: 1 },
     {
       root: [680, 430],
       bend: [660, 570],
@@ -130,7 +130,7 @@ const SMEAR: Smear = {
     {
       root: [850, 310],
       bend: [960, 340],
-      tip: [970, 570],
+      tip: [955, 560],
       thick: 26,
       curl: -1,
     },

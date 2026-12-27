@@ -58,8 +58,8 @@ export const NIGHT_AND_NINE: SceneScript = {
   ],
   screams: [],
   camera: [
-    { at: 0, until: 0, view: { x: 1748, y: 566, zoom: 2.28 } },
-    { at: 0, until: 4.7, view: { x: 1748, y: 574, zoom: 2.36 } },
+    { at: 0, until: 0, view: { x: 1760, y: 566, zoom: 2.14 } },
+    { at: 0, until: 4.7, view: { x: 1760, y: 570, zoom: 2.18 } },
     { at: NINE.toBox, until: NINE.toBox, view: BOX_ONLY.from },
     { at: NINE.toBox, until: 7.4, view: BOX_ONLY.to },
     {
@@ -76,9 +76,9 @@ export const NIGHT_AND_NINE: SceneScript = {
     {
       at: NINE.looks,
       until: NINE.looks,
-      view: { x: 1748, y: 572, zoom: 2.4 },
+      view: { x: 1760, y: 566, zoom: 2.18 },
     },
-    { at: NINE.pullsBack, until: 26, view: { x: 1748, y: 486, zoom: 2.0 } },
+    { at: NINE.pullsBack, until: 26, view: { x: 1756, y: 486, zoom: 2.0 } },
   ],
   soundWords: [
     {

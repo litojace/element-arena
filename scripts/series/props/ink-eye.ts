@@ -60,7 +60,13 @@ function drawArm(
     const curl = Math.max(0, k - 0.55) ** 2 * 520 * arm.curl;
     x += nx * (sway + curl);
     y += ny * (sway + curl);
-    const half = arm.thick * (1 - (i / N) * 0.86) * Math.min(1, out * 3);
+    // Thin at its end, and round there.
+    const end = Math.max(0, (i / N - 0.9) / 0.1);
+    const half =
+      arm.thick *
+      (1 - (i / N) * 0.8) *
+      Math.sqrt(1 - end * end) *
+      Math.min(1, out * 3);
     spine.push({ p: [x, y], half, nx, ny });
     left.push([x + nx * half, y + ny * half]);
     right.push([x - nx * half, y - ny * half]);

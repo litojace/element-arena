@@ -8,11 +8,11 @@ are too, or are read by an open model on our own machine ([VOICES.md](VOICES.md)
 ```bash
 npx tsx scripts/series/stills.mts <folder> 7.4 11.8      # look at moments
 npx tsx scripts/series/render-sound.mts <work> [style]   # sound.wav and stems
-npx tsx scripts/series/record.mts <work> <out.mp4> [style] # film it (about 1 min)
+npx tsx scripts/series/record.mts <work> <out.mp4> [style] # film it (about 10 min)
 npx tsx scripts/series/check.mts <work> <out.mp4> [style] # measure it
 ```
 
-The style is how the lines are spoken: `babble` (the default), `words` or
+The style is how the lines are spoken: `words` (the default), `babble` or
 `blend`. Only the mouths differ between the pictures.
 
 `record.mts` keeps the frames it has made in `<work>/frames`: a stopped run
