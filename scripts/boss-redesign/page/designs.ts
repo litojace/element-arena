@@ -3,20 +3,15 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
-import { PRISMELL_DISCO } from "../../../apps/client/src/boss-redesign/prismell-disco/design";
-import { OWN_LOOKS } from "../own-ideas/stand-ins";
+import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
-import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  a: BOSSES_2_0,
-  ...OWN_LOOKS,
-  // Our own Prismell, the owner's pick (docs/bosses-own-design/).
-  disco: { prismatail: PRISMELL_DISCO },
-  // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
-  lantern: { gloomshade: LANTERN_IDEA },
-  well: { gloomshade: INKWELL_IDEA },
+  // The first 2.0 pictures; Prismell has a design of our own since.
+  a: { ...BOSSES_2_0, prismatail: PRISMELL_A },
+  // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
+  disco: { prismatail: BOSSES_2_0.prismatail },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they

@@ -40,7 +40,7 @@ describe("Prismell's redesign", () => {
   afterEach(() => useBossRedesign("prismatail", null));
 
   it("is what the game draws Prismell in", () => {
-    expect(bossRedesignOf("prismatail")).toBe(PRISMELL_A);
+    expect(bossRedesignOf("prismatail")).toBe(PRISMELL_DISCO);
   });
 
   it("moves its feelers as a pair, each the mirror of the other", () => {

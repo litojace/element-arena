@@ -251,7 +251,7 @@ holds the 7 bosses the same way, to compare the splashes and avatars with.
 ## Prismell with the mirror ball
 
 Its own body for 2.0 (`boss-redesign/prismell-disco/`; the choice is in
-[bosses-own-design](bosses-own-design/README.md)): a mirror ball for a shell,
+[bosses-own-design](bosses-own-design/prismell.md)): a mirror ball for a shell,
 its eyes on long stalks, heart sunglasses. Searched on 27 December, on
 `claude/game-2-0` and the story branches.
 
