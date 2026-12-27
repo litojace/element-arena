@@ -1,5 +1,5 @@
 /* Friendship with the story's champions (story/friend-hearts.ts): the World
-   Notebook's block (world/friends-view.ts) and the results sheet's card
+   Notebook's block (world/friends-view.ts) and the results sheet's row
    (friend-ups.ts). A friend's face block and its hearts wear the champion's
    own element colour (--friend, from --el-*), as its face does everywhere:
    never red (leaving) or gold (to press, coins). A heart not won is dim
@@ -84,46 +84,74 @@
   font-size: calc(12px * var(--text-scale, 1));
 }
 
-/* ── the results sheet: one line a friend on the pay's card, the hearts
-   and the shards each in a column of their own ── */
-:root[data-ui="poster"] .story-sheet .is-friends .friend-list {
-  grid-template-columns: auto 1fr auto auto;
+/* ── the results sheet: one bare row under the pay, 22 px high, so it fits
+   the smallest phone on a Keeper's end (story/friend-ups.ts) ── */
+:root[data-ui="poster"] .story-sheet .friend-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .story-sheet .friend-row li {
+  display: flex;
   align-items: center;
-  text-align: left;
+  gap: 5px;
+  height: 22px;
 }
-:root[data-ui="poster"] .story-sheet .is-friends .friend-list li {
-  display: contents;
+:root[data-ui="poster"] .story-sheet .friend-row .friend-face {
+  width: 22px;
+  height: 22px;
+  border: 0;
 }
-/* A phone held sideways: the faces and hearts side by side, so the save
-   line under them stays in view; the names are in the hearts' labels. */
+:root[data-ui="poster"] .story-sheet .friend-row .friend-hearts {
+  gap: 2px;
+}
+:root[data-ui="poster"] .story-sheet .friend-row .friend-heart {
+  width: 13px;
+  height: 12px;
+}
+/* A phone held sideways has the width for one name; two champions show
+   their faces and hearts (the hearts' label says the name). The pay's
+   column (story-results.css) is as wide as three of those, or two that
+   both paid their shards. */
 @media (max-height: 430px) {
-  :root[data-ui="poster"] .story-sheet .is-friends .friend-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 12px;
-  }
-  :root[data-ui="poster"] .story-sheet .story-pay.is-friends {
-    padding-inline: 8px;
-  }
-  /* Room for two friends beside each other (story-results.css, .story-cols). */
   :root[data-ui="poster"] .story-sheet .story-cols.has-friends {
     --pay-w: 20em;
   }
-  :root[data-ui="poster"] .story-sheet .is-friends .friend-list li {
-    display: flex;
-    gap: 5px;
-  }
-  :root[data-ui="poster"] .story-sheet .is-friends .friend-face {
-    width: 26px;
-    height: 26px;
-  }
-  :root[data-ui="poster"] .story-sheet .is-friends .friend-hearts {
-    gap: 2px;
-  }
-  :root[data-ui="poster"] .story-sheet .is-friends .friend-name,
-  :root[data-ui="poster"] .story-sheet .is-friends .friend-paid:empty {
+  :root[data-ui="poster"]
+    .story-sheet
+    .friend-row
+    li:not(:only-child)
+    .friend-name {
     display: none;
+  }
+}
+
+/* A tall screen: a line each, a size up, in columns that line up. */
+@media (min-height: 640px) {
+  :root[data-ui="poster"] .story-sheet .friend-row {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 6px 10px;
+  }
+  :root[data-ui="poster"] .story-sheet .friend-row li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    gap: 0 10px;
+    height: 32px;
+    text-align: left;
+  }
+  :root[data-ui="poster"] .story-sheet .friend-row .friend-face {
+    width: 32px;
+    height: 32px;
+  }
+  :root[data-ui="poster"] .story-sheet .friend-row .friend-heart {
+    width: 17px;
+    height: 16px;
   }
 }
 

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { friendUps } from "../../apps/client/src/story/friend-ups";
+import {
+  friendUps,
+  friendUpsMarkup,
+} from "../../apps/client/src/story/friend-ups";
 import {
   chapterFriends,
   nextHeart,
@@ -68,6 +71,12 @@ describe("the friendships a win raised", () => {
       { champion: "wombolder", level: 3, shards: 30 },
       { champion: "terradon", level: 1, shards: 0 },
     ]);
+  });
+
+  it("say each champion's name where a phone's row shows only its face", () => {
+    const row = friendUpsMarkup([paid(friendRef("pangrove", 1))]);
+    expect(row).toMatch(/role="img" aria-label="[^"]*Pangrove/);
+    expect(friendUpsMarkup([paid("stage:c1-t1")])).toBe("");
   });
 
   it("leave out a champion this app doesn't know, and other payouts", () => {

@@ -10,6 +10,11 @@ import {
   storyStage,
 } from "../../packages/shared/src/story/catalog";
 import {
+  FRIENDSHIP_REWARDS,
+  FRIEND_LEVELS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
+import {
   chestRef,
   payoutOf,
   stageRef,
@@ -816,3 +821,59 @@ for (const size of SIZES)
     expect(errors).toEqual([]);
     await page.close();
   });
+
+// A Keeper's end pays the most at once: its first clear, a title and its
+// note, with the friendships it raised under them (friend-ups.ts). At the
+// most, that is both leads' third hearts, each with its shards (one won as
+// it now, the other in an earlier chapter): the smallest phone shows the
+// row whole, in every chapter, with nothing to scroll to.
+for (const lang of ["es", "vi"] as const)
+  for (const { id, finale, leads } of STORY_CHAPTERS)
+    test(`${id}'s Keeper raises its leads' friendships, in sight (${lang})`, async ({
+      browser,
+    }, info) => {
+      const [size] = SIZES;
+      const page = await browser.newPage({
+        viewport: { width: size!.width, height: size!.height },
+      });
+      const errors = await openStage(page, size!, lang, finale, "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: finale,
+        encore: false,
+        status: "saved",
+        stars: 0b011,
+        seconds: 142,
+        recorded: {
+          stars: 0b011,
+          added: 0b011,
+          encore: false,
+          paid: [
+            payoutOf(stageRef(finale), storyStage(finale)!.stage.firstClear),
+            ...leads.flatMap((lead) =>
+              FRIEND_LEVELS.map((level) =>
+                payoutOf(friendRef(lead, level), FRIENDSHIP_REWARDS[level]),
+              ),
+            ),
+          ],
+        },
+      });
+      await expect(page.locator(".friend-row li")).toHaveCount(leads.length);
+      await settle(page);
+      await snap(page, info, `story-results-friends-${id}-${lang}`);
+      const row = await page.evaluate(() => {
+        const box = (s: string) =>
+          document
+            .querySelector(`#arena-overlay .story-sheet ${s}`)!
+            .getBoundingClientRect();
+        const at = box(".friend-row"),
+          view = box(".panel-scroll");
+        return { height: at.height, under: at.bottom - view.bottom };
+      });
+      expect(row.height).toBeLessThanOrEqual(22);
+      expect(row.under).toBeLessThanOrEqual(0);
+      expect(await layoutProblems(page, { phone: true })).toEqual([]);
+      await expectMarksWhole(page, `story-results-friends-${id}-${lang}`);
+      expect(errors).toEqual([]);
+      await page.close();
+    });

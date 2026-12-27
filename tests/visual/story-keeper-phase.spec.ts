@@ -404,7 +404,7 @@ for (const lang of ["es", "vi"] as const)
           page.locator("#arena-overlay .story-sheet .story-save.is-saved"),
         ).toHaveCount(1);
         expect(
-          await page.locator(".is-friends li").evaluateAll((rows) =>
+          await page.locator(".friend-row li").evaluateAll((rows) =>
             rows.map((r) => ({
               name: r.querySelector(".friend-name")!.textContent,
               hearts: r.querySelectorAll(".friend-heart.is-won").length,
@@ -422,16 +422,22 @@ for (const lang of ["es", "vi"] as const)
         ).toHaveCount(1);
         await settle(page);
         await snap(page, info, `story-keeper-saved-${lang}-${size.name}`);
-        // The save line is in view, not under the fold.
-        expect(
-          await page.evaluate(() => {
-            const at = (s: string) =>
-              document
-                .querySelector(`#arena-overlay .story-sheet ${s}`)!
-                .getBoundingClientRect();
-            return at(".story-save").bottom - at(".panel-scroll").bottom;
-          }),
-        ).toBeLessThanOrEqual(0);
+        // The save line and the friendships are in view, whole: nothing to
+        // scroll to, and a phone's row 22 px high at most (2.0's results
+        // give it no more).
+        const sheet = await page.evaluate(() => {
+          const at = (s: string) =>
+            document.querySelector<HTMLElement>(
+              `#arena-overlay .story-sheet ${s}`,
+            )!;
+          const scroll = at(".panel-scroll");
+          return {
+            hidden: scroll.scrollHeight - scroll.clientHeight,
+            row: at(".friend-row").getBoundingClientRect().height,
+          };
+        });
+        expect(sheet.hidden).toBeLessThanOrEqual(0);
+        if (size.phone) expect(sheet.row).toBeLessThanOrEqual(22);
         await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
         expect(errors).toEqual([]);
       } finally {

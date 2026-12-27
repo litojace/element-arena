@@ -184,8 +184,9 @@ themselves. Over the whole story that is 18 × 30 = 540.
   once.
 - **In the World Notebook** (`story/world/friends-view.ts`): a chapter's
   friends, their hearts in their element's colour, one line on what wins the
-  next, and what three hearts pay. On the result screen, the friendships the
-  win raised, with the shards when the third heart is in.
+  next, and what three hearts pay. On the result screen (`story/friend-ups.ts`), the
+  friendships the win raised, in one short row under the pay: face, hearts
+  and the shards when the third heart is in.
 
 ## The chests
 
