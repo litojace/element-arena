@@ -50,6 +50,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.comic.line": "一切从这里开始。零食备好。",
   "storymap.comic.next": "接下来的故事。不用打，看就行。",
   "storymap.comic.read": "阅读",
+  "storymap.comic.opening": "稍等，漫画马上翻开…",
   "storymap.kind.duel": "单挑",
   "storymap.kind.teams": "组队",
   "storymap.kind.ffa": "混战",

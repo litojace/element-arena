@@ -51,6 +51,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.comic.line": "Mọi chuyện bắt đầu từ đây. Lấy đồ ăn vặt đi.",
   "storymap.comic.next": "Chuyện tiếp theo nè. Khỏi đánh, chỉ đọc thôi.",
   "storymap.comic.read": "Đọc",
+  "storymap.comic.opening": "Chờ xíu, truyện đang mở…",
   "storymap.kind.duel": "Đấu 1v1",
   "storymap.kind.teams": "Đấu đội",
   "storymap.kind.ffa": "Hỗn chiến",
