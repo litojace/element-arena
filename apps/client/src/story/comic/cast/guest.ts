@@ -151,6 +151,13 @@ export interface Guest {
   pictures?: readonly string[];
   /** What it carries, and where on it (carried.ts). */
   carries?: readonly Carried[];
-  /** Fetch and paint its art, before the comic opens. */
-  prepare(): Promise<RigMaker>;
+  /**
+   * Fetch and paint its art, before the comic opens: what the poses `seen`
+   * show of it (all of it, if none are named). `rest` is asked before each
+   * small piece of work (pace.ts).
+   */
+  prepare(
+    seen?: readonly PoseOrder[],
+    rest?: () => Promise<void>,
+  ): Promise<RigMaker>;
 }
