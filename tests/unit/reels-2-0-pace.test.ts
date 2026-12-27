@@ -13,7 +13,8 @@ const FILMS = [
   {
     film: "cragmuff-pillars",
     story: ["charge", "skyline-lance", "charge", "full-moon", "whiteout"],
-    moves: 3,
+    // The first as the Reel's opening gives way.
+    moves: 4,
   },
   {
     film: "tidelotl-island",

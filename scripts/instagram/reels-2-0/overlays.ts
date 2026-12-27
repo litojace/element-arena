@@ -23,8 +23,7 @@ export type Overlay = {
 function linesOver(name: string, reel: Reel): Overlay[] {
   const cuts = cutsOf(reel);
   return reel.lines.flatMap(
-    ({ on: [first, last], behind, after: late = 0, stays }, i) => {
-      if (behind) return [];
+    ({ on: [first, last], after: late = 0, stays }, i) => {
       const a = cuts[first],
         b = cuts[last],
         next = cuts[last + 1]?.fade ?? 0;

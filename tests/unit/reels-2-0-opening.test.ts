@@ -1,5 +1,5 @@
 /** A Reel's opening shows its first film and hands over without a jump
- * (openings.ts, champion-reels.ts). */
+ * (openings.ts, opened.ts). */
 import { describe, expect, it } from "vitest";
 import {
   OPENINGS,
@@ -9,7 +9,11 @@ import {
 import { SONGS, beatFrames } from "../../scripts/instagram/reels-2-0/beats";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
-import { openedEarly } from "../../scripts/instagram/reels-2-0/scripted";
+import {
+  openedEarly,
+  type Fight,
+} from "../../scripts/instagram/reels-2-0/scripted";
+import { opened as putInFront } from "../../scripts/instagram/reels-2-0/opened";
 import { cutsOf } from "../../scripts/instagram/reels-2-0/timing";
 import { EDITS } from "../../scripts/instagram/reels-2-0/trials";
 import { PYRANDA_FIGHTS } from "../../scripts/instagram/reels-2-0/pyranda-fights";
@@ -61,4 +65,21 @@ it("moves a whole fight, and nothing else of it", () => {
     at: fight.actors[1].acts[0].at + 2,
   });
   expect(later.actors[1].starts).toEqual(fight.actors[1].starts);
+});
+
+it("moves the boss's attacks with its fight", () => {
+  const boss = {
+    boss: "grumblecrag",
+    cue: { stands: [0, 0], attacks: [{ kind: "charge", lands: 1.4 }] },
+  } as const;
+  const fight = { ...PYRANDA_FIGHTS["pyranda-storm"], on: boss };
+  expect(openedEarly(2, fight as unknown as Fight).on).toMatchObject({
+    cue: { stands: [0, 0], attacks: [{ kind: "charge", lands: 3.4 }] },
+  });
+});
+
+it("opens no Reel whose film has nothing before its first shot", () => {
+  const [name, { opening, shots, ...reel }] = opened[0];
+  const early = { ...reel, shots: [{ ...shots[1], from: 1 }] };
+  expect(() => putInFront(name, early, opening!)).toThrow(/no opening before/);
 });

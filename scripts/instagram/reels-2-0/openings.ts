@@ -11,8 +11,9 @@ export type Opening = {
    * if not its first. */
   film: string;
   from?: number;
-  /** The mode, the place or the thing the Reel is about. */
-  name: string;
+  /** The mode, the place or the thing the Reel is about; the game itself, as
+   * its wordmark, if left out. */
+  name?: string;
   /** What you do there, in plain words: one or two short rows. */
   line: string[];
   /** The Reel's colour, as its end card's. */
@@ -28,6 +29,8 @@ export const HOLDS = 2;
 export const GONE = 2.4;
 /** How long an opening is, in frames, and the film it is drawn to. */
 export const OPENING_FRAMES = Math.round(GONE * FPS) + 1;
+/** The same in seconds. */
+export const OPENS = OPENING_FRAMES / FPS;
 export const openingFilm = (reel: string, kind: Kind = "window") =>
   `${reel}-opening-${kind}`;
 export const OPENINGS: Record<string, Opening> = {

@@ -11,51 +11,52 @@ its bots, and `record.spec.ts` replays them in the real client, one stopped
 frame at a time, at High graphics. The game only runs held sideways, so the
 Reel is the middle of a sideways screen filmed 1920 pixels high.
 
-| File                                                  | Its job                                                                                                         |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `plan.ts`                                             | the frame, the filmed page, the folder                                                                          |
-| `scene.ts`                                            | what a fight is, as data                                                                                        |
-| `scenes.ts`, `raid-scenes.ts`                         | each fight: who, where, what is cast, the camera                                                                |
-| `play.ts`                                             | plays one fight; `boss.ts` has a raid boss attack on cue                                                        |
-| `footwork.ts`                                         | how the filmed fighters move: they stand and face, and take a clear step now and then                           |
-| `standing.ts`                                         | where one may stand: in sight, clear of the others, their blows and fire                                        |
-| `turns.ts`                                            | counts how often each one turns; `cast.ts` refuses a fight that is not calm                                     |
-| `script.ts`                                           | a fight played second by second: who runs, dashes, casts and strikes when                                       |
-| `skirmish.ts`                                         | how a fighter fights on between its acts: it fires, strafes and runs                                            |
-| `busy.ts`                                             | how much of a fight one idles, and the party goes without a basic                                               |
-| `pace.ts`                                             | the time between a boss fight's big moments, and the camera's moves                                             |
-| `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data; Reels 3, 5 and 6 have files of their own (`pyranda-…`, `terradon-…`, `sunbara-…`) |
-| `trials.ts`                                           | one shot alone with its sound, to be judged before its Reel is filmed                                           |
-| `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                                                       |
-| `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                                                  |
-| `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                               |
-| `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                  |
-| `record.spec.ts`                                      | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                                          |
-| `throws.ts`, `drawn.spec.ts`                          | finds the hits that push a fighter, and measures how the client draws each push (`HZ=30` or `60`)               |
-| `lineup-layout.ts`, `lineup.ts`                       | films all 18 champions on the game's rig                                                                        |
-| `lineup_film.py`                                      | measures those films: feet, reach, how much shows                                                               |
-| `lineup-picture.py`                                   | one element at a time, snapping on the song's beat                                                              |
-| `lineup_shadow.py`                                    | the one soft shadow under each                                                                                  |
-| `beats.ts`                                            | a song's beats in the Reel's frames                                                                             |
-| `words.ts`, `draw.ts`                                 | the lines, bands and end card, and their pictures                                                               |
-| `reel.ts`                                             | what a Reel is, and what all six share                                                                          |
-| `reels.ts`, `champion-reels.ts`                       | the Reels as data: shots, lines, song, end card                                                                 |
-| `quiet.ts`                                            | the filmed fight with only its own move and its boss left to hear (all of a `live` one)                         |
-| `game-sound.ts`, `sound.spec.ts`                      | plays that through the game's own audio code, and the song                                                      |
-| `mix.ts`                                              | the song, the fights under their pictures, the few other sounds                                                 |
-| `timing.ts`                                           | when each shot shows                                                                                            |
-| `overlays.ts`                                         | which words lie over the picture, and when                                                                      |
-| `named-moves.ts`                                      | which moves a Reel names as they are cast, and for how long                                                     |
-| `openings.ts`, `opening.ts`                           | what a Reel's opening says and over which film, and draws it: before `edit.ts`, once that film is made          |
-| `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                  |
-| `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)               |
-| `plaza-ball.ts`, `plaza-heard.ts`                     | the pitch's ball, shown and heard at the moment its kicker is seen                                              |
-| `heard.ts`                                            | what `mix.ts` knows of a film's sound, a fight's or a Plaza shot's                                              |
-| `plaza-reel.ts`                                       | Reel 4 as data                                                                                                  |
-| `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                  |
-| `repeatable.ts`                                       | a shot's chances from a seed and its clock from a set time, so that it comes out the same each time             |
-| `retake.ts`, `changed.ts`, `covers.ts`                | films a finished Reel again from its kept fights; its cover                                                     |
-| `same.ts`, `differs.ts`                               | proves that a second take is the first but for the fighters whose drawing changed                               |
+| File                                                  | Its job                                                                                                                        |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `plan.ts`                                             | the frame, the filmed page, the folder                                                                                         |
+| `scene.ts`                                            | what a fight is, as data                                                                                                       |
+| `scenes.ts`, `raid-scenes.ts`                         | each fight: who, where, what is cast, the camera                                                                               |
+| `play.ts`                                             | plays one fight; `boss.ts` has a raid boss attack on cue                                                                       |
+| `footwork.ts`                                         | how the filmed fighters move: they stand and face, and take a clear step now and then                                          |
+| `standing.ts`                                         | where one may stand: in sight, clear of the others, their blows and fire                                                       |
+| `turns.ts`                                            | counts how often each one turns; `cast.ts` refuses a fight that is not calm                                                    |
+| `script.ts`                                           | a fight played second by second: who runs, dashes, casts and strikes when                                                      |
+| `skirmish.ts`                                         | how a fighter fights on between its acts: it fires, strafes and runs                                                           |
+| `busy.ts`                                             | how much of a fight one idles, and the party goes without a basic                                                              |
+| `pace.ts`                                             | the time between a boss fight's big moments, and the camera's moves                                                            |
+| `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data; Reels 1, 3, 5 and 6 have files of their own (`roster-…`, `pyranda-…`, `terradon-…`, `sunbara-…`) |
+| `trials.ts`                                           | one shot alone with its sound, to be judged before its Reel is filmed                                                          |
+| `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                                                                      |
+| `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                                                                 |
+| `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                                              |
+| `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                                 |
+| `record.spec.ts`                                      | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                                                         |
+| `throws.ts`, `drawn.spec.ts`                          | finds the hits that push a fighter, and measures how the client draws each push (`HZ=30` or `60`)                              |
+| `lineup-layout.ts`, `lineup.ts`                       | films all 18 champions on the game's rig                                                                                       |
+| `lineup_film.py`                                      | measures those films: feet, reach, how much shows                                                                              |
+| `lineup-picture.py`                                   | one element at a time, snapping on the song's beat                                                                             |
+| `lineup_shadow.py`                                    | the one soft shadow under each                                                                                                 |
+| `beats.ts`                                            | a song's beats in the Reel's frames                                                                                            |
+| `words.ts`, `draw.ts`                                 | the lines, bands and end card, and their pictures                                                                              |
+| `reel.ts`                                             | what a Reel is, and what all six share                                                                                         |
+| `reels.ts`, `champion-reels.ts`                       | the Reels as data: shots, lines, song, end card                                                                                |
+| `quiet.ts`                                            | the filmed fight with only its own move and its boss left to hear (all of a `live` one)                                        |
+| `game-sound.ts`, `sound.spec.ts`                      | plays that through the game's own audio code, and the song                                                                     |
+| `mix.ts`                                              | the song, the fights under their pictures, the few other sounds                                                                |
+| `timing.ts`                                           | when each shot shows                                                                                                           |
+| `overlays.ts`                                         | which words lie over the picture, and when                                                                                     |
+| `named-moves.ts`                                      | which moves a Reel names as they are cast, and for how long                                                                    |
+| `openings.ts`, `opening.ts`                           | what a Reel's opening says and over which film, and draws it: before `edit.ts`, once that film is made                         |
+| `opened.ts`                                           | puts an opening in front of a finished Reel: its film, song, lines and names all start that much later                         |
+| `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                                 |
+| `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)                              |
+| `plaza-ball.ts`, `plaza-heard.ts`                     | the pitch's ball, shown and heard at the moment its kicker is seen                                                             |
+| `heard.ts`                                            | what `mix.ts` knows of a film's sound, a fight's or a Plaza shot's                                                             |
+| `plaza-reel.ts`                                       | Reel 4 as data                                                                                                                 |
+| `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                                 |
+| `repeatable.ts`                                       | a shot's chances from a seed and its clock from a set time, so that it comes out the same each time                            |
+| `retake.ts`, `changed.ts`, `covers.ts`                | films a finished Reel again from its kept fights; its cover                                                                    |
+| `same.ts`, `differs.ts`                               | proves that a second take is the first but for the fighters whose drawing changed                                              |
 
 `openFight`, the words' look and the sound tools are Reel 30's
 (`../launch-reel/`); the sound's level is `../level.ts`.
@@ -183,8 +184,9 @@ and give `cast.ts` a number of seeds to try.
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
-npx tsx scripts/instagram/reels-2-0/cast.ts 1 roster-duel,roster-brawl
-SCENES=roster-duel,roster-brawl npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
+npx tsx scripts/instagram/reels-2-0/cast.ts 1 roster-open,roster-brawl
+SCENES=roster-open,roster-brawl npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
+npx tsx scripts/instagram/reels-2-0/opening.ts 1-roster window
 npx tsx scripts/instagram/reels-2-0/lineup.ts
 npx tsx scripts/instagram/reels-2-0/draw.ts 1-roster
 python3 scripts/instagram/reels-2-0/lineup-picture.py
@@ -193,7 +195,7 @@ npx tsx scripts/instagram/reels-2-0/edit.ts 1-roster
 ```
 
 Any other Reel is the same without its line-up: `cast.ts`, `record.spec.ts`,
-`draw.ts`, `sound.spec.ts`, `edit.ts`.
+`opening.ts` if it has one, `draw.ts`, `sound.spec.ts`, `edit.ts`.
 
 ## Reel 2
 

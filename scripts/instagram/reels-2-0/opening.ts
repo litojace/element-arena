@@ -40,12 +40,14 @@ const TURN = 2.5;
 
 const outlined = (size: number, edge = 0.13) =>
   `font-family:Anton;text-transform:uppercase;letter-spacing:.02em;color:${PAPER};font-size:${size}px;line-height:1.12;white-space:nowrap;-webkit-text-stroke:${Math.round(size * edge)}px ${INK};paint-order:stroke fill;text-shadow:0 ${Math.round(size * 0.05)}px 0 ${INK}`;
-/** How wide our heading font sets a letter and a space, as shares of its size. */
-const WIDE = { letter: 0.53, space: 0.25 };
+/** How wide our heading font sets a letter, an M or W and a space, as shares of
+ * its size. */
+const WIDE = { letter: 0.53, wide: 0.7, space: 0.25 };
+const widthOf = (letter: string) =>
+  letter === " " ? WIDE.space : /[mw]/i.test(letter) ? WIDE.wide : WIDE.letter;
 /** As big as the safe zone lets `text` be, up to `most` (px). */
 const fit = (text: string, most: number) => {
-  const spaces = text.split(" ").length - 1;
-  const wide = spaces * WIDE.space + (text.length - spaces) * WIDE.letter;
+  const wide = [...text].reduce((sum, letter) => sum + widthOf(letter), 0);
   return Math.min(most, Math.floor((KEEP.right - KEEP.left - 40) / wide));
 };
 
@@ -56,6 +58,11 @@ const fitAll = (rows: string[], most: number) =>
 const wordmark = (top: number, height: number) =>
   `<div class="top" style="position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center"><div data-keep="wordmark" style="height:${height}px;width:${(height * 640) / 380}px;filter:drop-shadow(6px 7px 0 ${INK}99)">${WORDMARK}</div></div>`;
 
+/** The name, big, under a small wordmark. */
+const title = (name: string, tilt: number) =>
+  `${wordmark(272, 150)}
+     <div class="top" style="position:absolute;left:0;right:0;top:452px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 220))};transform:rotate(${tilt}deg)">${name}</span></div>`;
+
 /** Which height of the film the window looks at (px), if it doesn't say. */
 const FOCUS = 650;
 export const WINDOW = { x: 96, y: 675, width: 888, height: 706, tilt: -2.2 };
@@ -65,8 +72,7 @@ function windowPage({ name, line, colour }: Opening) {
   return shell(
     `<div id="poster" style="position:absolute;inset:0;overflow:hidden">${raysOn(colour, 800)}</div>
      <div id="window" style="position:absolute;overflow:hidden;box-shadow:0 0 0 12px ${PAPER}, 0 0 0 19px ${INK}, 12px 34px 0 12px ${INK}80"><img id="shot" style="position:absolute;width:${REEL.width}px;height:${REEL.height}px;transform-origin:0 0"></div>
-     ${wordmark(272, 150)}
-     <div class="top" style="position:absolute;left:0;right:0;top:452px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 220))};transform:rotate(${w.tilt}deg)">${name}</span></div>
+     ${name ? title(name, w.tilt) : wordmark(272, 385)}
      <div class="low" style="position:absolute;left:0;right:0;top:${w.y + w.height + 40}px;text-align:center"><span data-keep="line" style="display:inline-block;${outlined(fitAll(line, 72), 0.16)}">${line.join("<br>")}</span></div>`,
     INK,
   );
@@ -75,7 +81,7 @@ function windowPage({ name, line, colour }: Opening) {
 /** The film to every edge, and a slanted banner of the sunburst low across it,
  * under whoever plays; the wordmark stands on the banner's edge. */
 export const BANNER = { y: 1217, height: 440, slant: 70 };
-function bannerPage({ name, line, colour }: Opening) {
+function bannerPage({ name = "", line, colour }: Opening) {
   const { y, height, slant } = BANNER;
   const band = (grow: number, fill: string) =>
     `<div style="position:absolute;left:0;right:0;top:${y - 40}px;height:${height + 80}px;padding-top:40px;clip-path:polygon(0 ${40 + slant - grow}px, 100% ${40 - grow}px, 100% ${40 + height - slant + grow}px, 0 ${40 + height + grow}px);background:${fill}"></div>`;

@@ -7,7 +7,8 @@ import { CHARACTERS } from "../../../packages/shared/src/index";
 import { beatFrames, onBeats, songFrom, type Song } from "./beats";
 import { CHAMPION_FIGHTS } from "./champion-fights";
 import { movesCast } from "./named-moves";
-import { OPENING_FRAMES, openingFilm, type Opening } from "./openings";
+import { opened } from "./opened";
+import type { Opening } from "./openings";
 import { FPS } from "./plan";
 import { PLAY_FREE, type Reel } from "./reel";
 import { elementColour, type Element } from "./words";
@@ -27,7 +28,7 @@ type ChampionReel = {
   song: Song;
   bar: number;
   /** Who it is, in one or two short rows, before the first move. */
-  says?: Opening["line"];
+  says: Opening["line"];
   moves: Move[];
 };
 
@@ -45,36 +46,28 @@ function championReel(
     if (blow === undefined) throw new Error(`${film}: its scene has no blow`);
     const from = blow - (lead * beat) / FPS;
     if (from < 0) throw new Error(`${film}: its film starts after its lead`);
-    return { film, from, seconds: stays[i], cut: i > 0 || !!says, sound: 0 };
+    return { film, from, seconds: stays[i], cut: i > 0, sound: 0 };
   });
   const { name, element } = CHARACTERS[champion];
   const colour = elementColour(element.toLowerCase() as Element);
-  // The opening shows the first film up to where the first shot takes it on.
-  const { film, from } = shots[0];
-  const runs = says ? OPENING_FRAMES : 0;
-  const opensAt = Math.round(from * FPS) - runs;
-  if (opensAt < 0) throw new Error(`${film}: too short before ${from} s`);
-  const first = says ? 1 : 0;
-  return {
-    opening: says && { film, from: opensAt, name, line: says, colour },
-    song: {
-      track: song,
-      from: songFrom(song, bar * 4, runs + Math.round(moves[0].lead * beat)),
+  return opened(
+    reel,
+    {
+      song: {
+        track: song,
+        from: songFrom(song, bar * 4, Math.round(moves[0].lead * beat)),
+      },
+      hits: [PLAY_FREE],
+      shots,
+      lines: moves.map(({ line }, i) => ({ ...line, on: [i, i] })),
+      // The first in each fight is the one the Reel is about.
+      moves: shots.flatMap(({ film, from }, shot) =>
+        movesCast(CHAMPION_FIGHTS[film], 0, { shot, from }),
+      ),
+      end: { colour, seconds: 2.2, cut: true },
     },
-    hits: [PLAY_FREE],
-    shots: says
-      ? [{ film: openingFilm(reel), from: 0, seconds: runs / FPS }, ...shots]
-      : shots,
-    lines: moves.map(({ line }, i) => ({
-      ...line,
-      on: [first + i, first + i],
-    })),
-    // The first in each fight is the one the Reel is about.
-    moves: shots.flatMap(({ film, from }, i) =>
-      movesCast(CHAMPION_FIGHTS[film], 0, { shot: first + i, from }),
-    ),
-    end: { colour, seconds: 2.2, cut: true },
-  };
+    { name, line: says, colour },
+  );
 }
 
 export const CHAMPION_REELS: Record<string, Reel> = {

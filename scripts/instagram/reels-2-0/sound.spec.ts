@@ -15,7 +15,7 @@ import { EDITS } from "./trials";
 import { cutsOf, framesOf } from "./timing";
 
 /** Whose first snapshot a moment sounds on, in a Reel that hears no fight. */
-const ANY_FIGHT = "roster-duel";
+const ANY_FIGHT = "roster-brawl";
 
 for (const name of process.env.REELS?.split(",") ?? Object.keys(EDITS))
   test(name, async ({ page }) => {

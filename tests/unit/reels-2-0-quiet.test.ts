@@ -22,10 +22,10 @@ const SNAP = {
 };
 
 describe("a fight as a Reel hears it", () => {
-  const [heard] = quiet([SNAP], SCENES["roster-duel"]);
+  const [heard] = quiet([SNAP], SCENES["roster-open"]);
 
-  it("keeps the scene's own move and its boss, and drops the rest and the court's wind", () => {
-    expect(heard.events).toEqual([0, 1, 5, 6].map((i) => SNAP.events[i]));
+  it("keeps the scene's own moves and its boss, and drops the rest and the court's wind", () => {
+    expect(heard.events).toEqual([0, 1, 2, 3, 5, 6].map((i) => SNAP.events[i]));
     expect(heard.zones).toEqual([SNAP.zones[0]]);
     expect(heard.projectiles).toEqual([]);
   });

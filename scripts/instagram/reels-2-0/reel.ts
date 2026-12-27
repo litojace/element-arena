@@ -39,8 +39,6 @@ export type Reel = {
     after?: number;
     /** And stays this long (s); its shots' whole time if left out. */
     stays?: number;
-    /** Its film draws it, behind its figures (lineup-picture.py). */
-    behind?: true;
   })[];
   /** The moves whose icon and name show as they are cast. */
   moves?: NamedMove[];

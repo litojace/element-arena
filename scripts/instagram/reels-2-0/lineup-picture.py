@@ -91,8 +91,6 @@ def draw(f):
     # Above the first band and below the last, their neighbours round the end.
     for i in shown:
         im.paste(words(f"band-{PAIRS[i % len(PAIRS)]['element']}"), (0, tops[i]))
-    # The Reel's line lies on the grounds: a face slides over it, never under.
-    im.alpha_composite(LINE)
     for i in shown:
         pair = PAIRS[i % len(PAIRS)]
         feet = tops[i] + BAND["floor"]
@@ -111,7 +109,6 @@ def draw(f):
     return im.convert("RGB")
 
 
-LINE = Image.open(f"{OUT}/words/{plan['line']}.png").convert("RGBA")
 STANDS = [[stand(i, k) for k in (0, 1)] for i in range(len(PAIRS))]
 if STILLS is not None:
     os.makedirs(f"{OUT}/stills/lineup", exist_ok=True)

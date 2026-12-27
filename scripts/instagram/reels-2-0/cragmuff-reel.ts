@@ -16,12 +16,27 @@
  * charge" fix (#1796): cast it on a game that has it, or it runs sideways.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
-import type { Look } from "./scene";
-import { seenFrom, type Fight } from "./scripted";
+import { WARM_UP, type Look } from "./scene";
+import { OPENS } from "./openings";
+import { FPS } from "./plan";
+import type { Act, Place } from "./script";
+import { openedEarly, scripted, seenFrom, type Fight } from "./scripted";
 
 /** Seconds (the film's) at which each charge sets off down its lane. */
 const FIRST = 1.4,
   SECOND = 9.4;
+
+/**
+ * Under the Reel's opening it is at the boss already. The fight was chosen by
+ * eye when it began at the turn that ends this: turning then, it goes on tick
+ * for tick as it was, if its last blow before (`stops`) is over by then and it
+ * looked another way.
+ */
+const warmsUp = ([x, y]: Place, stops = -52 / FPS): Act[] => [
+  { at: -3, strike: "boss" },
+  { at: stops, strike: null },
+  { at: -50 / FPS, look: [x + 100, y] },
+];
 
 const STORY: Omit<Fight, "path"> = {
   on: {
@@ -49,6 +64,8 @@ const STORY: Omit<Fight, "path"> = {
       champion: "halcyra",
       starts: [980, 320],
       acts: [
+        ...warmsUp([980, 320], -60 / FPS),
+        { at: -59 / FPS, look: [980, 420] },
         { at: -1.6, fight: [980, 345], roam: 40 },
         { at: 2.9, run: [965, 285] },
         { at: 3.9, cast: ULT_SLOT, aim: "boss" },
@@ -62,6 +79,7 @@ const STORY: Omit<Fight, "path"> = {
       champion: "glacelle",
       starts: [1180, 640],
       acts: [
+        ...warmsUp([1180, 640]),
         { at: -1.6, fight: [1185, 630], roam: 60 },
         { at: 7.0, run: [1062, 705] },
         { at: 10.4, fight: [1020, 690], roam: 60 },
@@ -73,6 +91,7 @@ const STORY: Omit<Fight, "path"> = {
       champion: "astrabun",
       starts: [1330, 430],
       acts: [
+        ...warmsUp([1330, 430]),
         { at: -1.6, fight: [1300, 425], roam: 70 },
         // Clear of both lanes before the ram sets off.
         { at: 0.9, run: [1270, 450] },
@@ -88,6 +107,7 @@ const STORY: Omit<Fight, "path"> = {
       champion: "wombolder",
       starts: [1375, 425],
       acts: [
+        ...warmsUp([1375, 425]),
         { at: -1.6, fight: [1375, 420], roam: 60 },
         { at: 1.9, fight: [1240, 400], roam: 55 },
         { at: 8.9, run: [1290, 370] },
@@ -97,20 +117,26 @@ const STORY: Omit<Fight, "path"> = {
   ],
 };
 
-/** Its cameras: wide for a charge, in on the ultimates after it. */
-const PATHS: Record<string, Look[]> = {
-  "cragmuff-pillars": [
-    [0, 1160, 420, 930],
-    [2.2, 1160, 420, 930],
-    [2.65, 1090, 350, 720],
-    [6.1, 1090, 350, 720],
-    [6.55, 1130, 500, 880],
-    [10.0, 1130, 500, 880],
-    [10.45, 1085, 510, 760],
-  ],
+/** Its camera: wide for a charge, in on the ultimates after it. */
+const PATH: Look[] = [
+  // Under the opening, all of the boss and the two behind it.
+  [-0.9, 1212, 420, 930],
+  [-0.45, 1180, 420, 930],
+  [2.2, 1180, 420, 930],
+  [2.65, 1090, 350, 720],
+  [6.1, 1090, 350, 720],
+  [6.55, 1130, 500, 880],
+  [10.0, 1130, 500, 880],
+  [10.45, 1085, 510, 760],
+];
+
+export const CRAGMUFF_REEL = {
+  // The Reel's opening shows the moments before the story.
+  "cragmuff-pillars": scripted({
+    ...openedEarly(OPENS, { ...STORY, path: PATH }),
+    warm: WARM_UP,
+  }),
   // The Reel's cover: just before the first charge meets the stone, near, and
   // below the court's wall, which is soft from this near.
-  "cragmuff-cover": [[0, 1128, 384, 690]],
+  ...seenFrom(STORY, { "cragmuff-cover": [[0, 1128, 384, 690]] }),
 };
-
-export const CRAGMUFF_REEL = seenFrom(STORY, PATHS);

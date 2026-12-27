@@ -3,27 +3,40 @@ import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
 import { CRAGMUFF_REEL } from "./cragmuff-reel";
 import { ultimatesCast } from "./named-moves";
+import { opened } from "./opened";
+import { OPENS } from "./openings";
 import { FPS } from "./plan";
 import { PLAY_FREE, type Reel } from "./reel";
 
 const FILM = "cragmuff-pillars";
-const { blow, seconds } = CRAGMUFF_REEL[FILM];
+const SCENE = CRAGMUFF_REEL[FILM];
+const { blow, seconds } = SCENE;
 if (blow === undefined) throw new Error(`${FILM}: its scene has no blow`);
+const colour = token("--mode-raids");
 
 export const CRAGMUFF_EDITS: Record<string, Reel> = {
-  cragmuff: {
-    // The first bonk opens bar 20.
-    song: {
-      track: "raid",
-      from: songFrom("raid", 20 * 4, Math.round(blow * FPS)),
+  cragmuff: opened(
+    "cragmuff",
+    {
+      // The first bonk opens bar 20.
+      song: {
+        track: "raid",
+        from: songFrom("raid", 20 * 4, Math.round((blow - OPENS) * FPS)),
+      },
+      hits: [PLAY_FREE],
+      shots: [{ film: FILM, from: OPENS, seconds: seconds - OPENS, sound: 0 }],
+      lines: [
+        { text: "Hide behind a pillar.", on: [0, 0], stays: 2.2 },
+        { text: "Dizzy? Hit it!", on: [0, 0], after: 2.5, stays: 1.3 },
+      ],
+      moves: ultimatesCast(SCENE, { shot: 0, from: OPENS }),
+      end: { colour, seconds: 2.2 },
     },
-    hits: [PLAY_FREE],
-    shots: [{ film: FILM, from: 0, seconds, sound: 0 }],
-    lines: [
-      { text: "Hide behind a pillar.", on: [0, 0], stays: 2.2 },
-      { text: "Dizzy? Hit it!", on: [0, 0], after: 2.5, stays: 1.3 },
-    ],
-    moves: ultimatesCast(CRAGMUFF_REEL[FILM], { shot: 0, from: 0 }),
-    end: { colour: token("--mode-raids"), seconds: 2.2 },
-  },
+    {
+      name: "Cragmuff",
+      line: ["Raid boss. Four of you.", "Trick it into a pillar."],
+      focus: 780,
+      colour,
+    },
+  ),
 };

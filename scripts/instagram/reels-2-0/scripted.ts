@@ -78,6 +78,17 @@ export function scripted(fight: Fight): Scene {
   };
 }
 
+const cuedLater = (later: number, on: { boss: string; cue: BossCue }) => ({
+  ...on,
+  cue: {
+    ...on.cue,
+    attacks: on.cue.attacks.map((one) => ({
+      ...one,
+      lands: one.lands + later,
+    })),
+  },
+});
+
 /**
  * The same fight filmed from `early` seconds before its own start, for a Reel's
  * opening (opening.ts). What is done and seen in them has times below 0, down
@@ -85,6 +96,7 @@ export function scripted(fight: Fight): Scene {
  */
 export const openedEarly = (early: number, fight: Fight): Fight => ({
   ...fight,
+  on: "boss" in fight.on ? cuedLater(early, fight.on) : fight.on,
   seconds: fight.seconds + early,
   blow: fight.blow + early,
   path: fight.path.map(([at, ...look]) => [at + early, ...look]),

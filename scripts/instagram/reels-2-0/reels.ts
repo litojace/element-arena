@@ -7,14 +7,17 @@ import { token } from "../../tiktok/tokens";
 import { onBeats, songFrom } from "./beats";
 import { CHAMPION_REELS } from "./champion-reels";
 import { STOP_BEATS } from "./lineup-layout";
+import { opened } from "./opened";
 import { FPS } from "./plan";
 import { PLAZA_REEL } from "./plaza-reel";
 import { BLOW, PLAY_FREE, cutsOn, type Reel } from "./reel";
+import { ROSTER_FIGHTS } from "./roster-fights";
 import { ELEMENTS } from "./words";
 
 /** Reel 1: two beats an element. */
 const { until, beats } = cutsOn("pvp-alt");
 const PARADE = ELEMENTS.length * STOP_BEATS;
+const { blow: moonLands } = ROSTER_FIGHTS["roster-open"];
 
 /**
  * Reel 2: each boss's fight from this second of its film, for so many beats.
@@ -43,53 +46,49 @@ const bossSeconds = onBeats(
 );
 
 export const REELS: Record<string, Reel> = {
-  "1-roster": {
-    // The song's second bar opens as the moon lands.
-    song: { track: "pvp-alt", from: songFrom("pvp-alt", 4, BLOW) },
-    hits: [
-      {
-        what: "the line-up comes in",
-        shot: 1,
-        at: 0,
-        sounds: { whoosh: -5 },
-        soft: true,
-      },
-      PLAY_FREE,
-    ],
-    shots: [
-      // Its moon lands on frame 11 of its film, and BLOW into the Reel.
-      {
-        film: "roster-duel",
-        from: (11 - BLOW) / FPS,
-        seconds: until(6),
-        sound: 0,
-      },
-      { film: "lineup", from: 0, seconds: beats(6, 6 + PARADE), cut: true },
-      {
-        film: "roster-brawl",
-        from: 0,
-        seconds: beats(6 + PARADE, 14 + PARADE),
-        cut: true,
-        sound: 0,
-      },
-    ],
-    lines: [
-      {
-        text: "Cute? Yes. Chill? Nope.",
-        on: [0, 0],
-      },
-      {
-        text: "18 of them. Pick yours.",
-        on: [1, 1],
-        behind: true,
-      },
-      {
-        text: "Bring friends. Fight them.",
-        on: [2, 2],
-      },
-    ],
-    end: { colour: token("--el-fire"), seconds: 2.2, cut: true },
-  },
+  "1-roster": opened(
+    "1-roster",
+    {
+      // The song's fourth bar opens as the moon lands.
+      song: { track: "pvp-alt", from: songFrom("pvp-alt", 3 * 4, BLOW) },
+      hits: [
+        {
+          what: "the line-up comes in",
+          shot: 1,
+          at: 0,
+          sounds: { whoosh: -5 },
+          soft: true,
+        },
+        PLAY_FREE,
+      ],
+      shots: [
+        // Its moon lands BLOW into the shot.
+        {
+          film: "roster-open",
+          from: moonLands - BLOW / FPS,
+          seconds: until(6),
+          sound: 0,
+        },
+        { film: "lineup", from: 0, seconds: beats(6, 6 + PARADE), cut: true },
+        {
+          film: "roster-brawl",
+          from: 0,
+          seconds: beats(6 + PARADE, 14 + PARADE),
+          cut: true,
+          sound: 0,
+        },
+      ],
+      lines: [
+        { text: "18 of them. Pick yours.", on: [1, 1] },
+        { text: "Bring friends. Fight them.", on: [2, 2] },
+      ],
+      end: { colour: token("--el-fire"), seconds: 2.1, cut: true },
+    },
+    {
+      line: ["18 fighters. All cute.", "None chill."],
+      colour: token("--el-fire"),
+    },
+  ),
   "2-raid-bosses": {
     // Bar 20 is where the song breaks loose: the ram meets the stone on it,
     // two beats in.
