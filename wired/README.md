@@ -13,3 +13,4 @@ trial at 9ea104dfd6, right claude/story-finale-evening. As Voltkit.
 evening-left-edge: the same rest after Mystowl and Coilemur changed places.
 ears-before-after: 667x375, left 6f59fa7714, right 656d576603: this side (vi), nobody look (es), the bench (ja).
 bench-six-languages: the bench at 6fc0147404, all six languages at 667x375, vi at 852x393, en at 1440x900.
+counters-ko-zh: Korean (one Chinese), 667x375: numbers kept with their counters.
