@@ -9,10 +9,11 @@ import { test, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { openHub, skipTour } from "../../../tests/visual/helpers";
 import { replayPage, startFight } from "../../../tests/visual/replayed-fight";
-import { FIGHT, PLAY_SECONDS, record } from "./settings";
+import { profiled, spentBy } from "./profile-tree";
+import { FIGHT, PLAY_SECONDS, PROFILE, record } from "./settings";
 
 const HZ = 30,
-  SETTLE_SECONDS = 5,
+  SETTLE_SECONDS = Number(process.env.SETTLE_SECONDS ?? 5),
   /** The kernel's clock ticks a second (getconf CLK_TCK). */
   CLOCK_TICKS = 100;
 
@@ -107,7 +108,9 @@ test("live", async ({ browser }) => {
     );
   await page.evaluate(() => ((window as any).__frames.length = 0));
   const [m0, t0] = [await metrics(), threads()];
-  await page.waitForTimeout(PLAY_SECONDS * 1000);
+  const play = () => page.waitForTimeout(PLAY_SECONDS * 1000);
+  // PROFILE=1: where the time goes too. It slows the fight: no pace to keep.
+  const profile = PROFILE ? await profiled(cdp, play) : void (await play());
   const [m1, t1] = [await metrics(), threads()];
   const { frames, fought, quality, size } = await page.evaluate(() => {
     const w = window as any,
@@ -126,6 +129,7 @@ test("live", async ({ browser }) => {
       Object.entries(b).map(([k, v]) => [k, v - (a[k] ?? 0)] as const),
     );
   record({
+    ...(profile && spentBy(profile, frames.length)),
     fought,
     quality,
     size,

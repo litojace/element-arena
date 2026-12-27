@@ -11,11 +11,14 @@ export const TAG = env("TAG", "");
 export const PLAY_SECONDS = Number(env("PLAY_SECONDS", "8"));
 /** Count and paint one frame in this many. */
 export const EVERY = Number(env("EVERY", "12"));
+/** Draw one frame in this many ticks, as a slow machine does; 0: two a tick. */
+export const TICKS_A_FRAME = Number(env("TICKS_A_FRAME", "0"));
 /** Paint each of those this many times; the best one counts. */
 export const REPS = Number(env("REPS", "3"));
 /** More skins for the worn sweep, by id. */
 export const SKINS = env("SKINS", "").split(",").filter(Boolean);
 export const SHOT = process.env.SHOT;
+export const PROFILE = process.env.PROFILE === "1";
 
 const mode = env("MODE", "duel") as ReplayedFight["mode"],
   worn = env("WORN", "none");

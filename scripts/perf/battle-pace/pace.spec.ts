@@ -16,8 +16,17 @@ import {
   settleFight,
   startFight,
   stepFight,
+  stepSlowly,
 } from "../../../tests/visual/replayed-fight";
-import { EVERY, FIGHT, PLAY_SECONDS, record, REPS, SHOT } from "./settings";
+import {
+  EVERY,
+  FIGHT,
+  PLAY_SECONDS,
+  REPS,
+  SHOT,
+  TICKS_A_FRAME,
+  record,
+} from "./settings";
 
 test("pace", async ({ browser }) => {
   const page = await replayPage(browser, FIGHT.level, { perf: true });
@@ -42,7 +51,8 @@ test("pace", async ({ browser }) => {
     frames = (PLAY_SECONDS * 60) / EVERY;
   for (let i = 0; i < frames; i++) {
     await page.evaluate(() => ((window as any).__steps.length = 0));
-    await stepFight(page, EVERY / 2);
+    if (TICKS_A_FRAME) await stepSlowly(page, EVERY / 2, TICKS_A_FRAME);
+    else await stepFight(page, EVERY / 2);
     const steps = await page.evaluate(() => [...(window as any).__steps]);
     rows.push({ ...(await frameCost(page, REPS)), steps });
     if (SHOT && i === Math.floor(frames / 2))
@@ -61,5 +71,5 @@ test("pace", async ({ browser }) => {
         }
     return { fought: w.__fought, textures: [count, (pixels * 4) / 2 ** 20] };
   });
-  record({ rows, ...after });
+  record({ slow: TICKS_A_FRAME, rows, ...after });
 });

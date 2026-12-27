@@ -1,4 +1,4 @@
-import type { Browser, Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import {
   createRoom,
   exposeBattleGame,
@@ -151,7 +151,8 @@ export async function startFight(page: Page, fight: ReplayedFight) {
           return a;
         }),
         people = a.players.filter((p: any) => !p.raidBoss);
-      a.phase = "playing";
+      // A match's countdown, until its effects are rehearsed (rehearsed).
+      a.phase = "countdown";
       a.deadline = a.time + 1e6;
       w.__wear = (p: any, { aura, skin, pet }: any) => {
         p.raidLook = aura && { aura };
@@ -175,6 +176,7 @@ export async function startFight(page: Page, fight: ReplayedFight) {
         if (!i || c.allWear) w.__wear(p, c.wears);
       });
       w.__arena = a;
+      w.__pack = () => m.packSnapshot(a.snapshot());
       let tick = 0,
         seen = a.serial;
       const fought = (w.__fought = {
@@ -247,6 +249,33 @@ export async function startFight(page: Page, fight: ReplayedFight) {
       boss: fight.boss ?? "emberwing",
     },
   );
+  await rehearsed(page);
+  await page.evaluate(() => {
+    (window as any).__arena.phase = "playing";
+  });
+}
+
+/**
+ * Holds the countdown until the match has played its moves once, unseen, as
+ * its loading screen does (docs/match-preload.md, "Effects are rehearsed").
+ * Without it the fight pays for each move's first time as it is counted.
+ */
+async function rehearsed(page: Page) {
+  const show = () =>
+    page.evaluate(() => {
+      const w = window as any,
+        { rehearsal } = w.__battle.scene.getScene("arena");
+      w.__snap = w.__pack();
+      w.__push();
+      // An older build has none.
+      return !rehearsal || (!rehearsal.waiting.length && !rehearsal.on);
+    });
+  await show();
+  // Its frames ask who is still to play; the art comes in meanwhile.
+  await page.waitForTimeout(1500);
+  await expect
+    .poll(show, { message: "the match's effects rehearsed", timeout: 90_000 })
+    .toBe(true);
 }
 
 /** On a page with `page.clock.install()`: plays `ticks` ticks, two frames each. */
@@ -254,6 +283,19 @@ export async function stepFight(page: Page, ticks: number) {
   for (let k = 0; k < ticks; k++) {
     await page.evaluate(() => (window as any).__tick());
     await page.clock.runFor(34);
+  }
+}
+/**
+ * The same on a machine that draws one frame in `perFrame` ticks (30 a
+ * second). Sparks sent out frame by frame thin out there and drawn shapes do
+ * not, so two builds can compare one way at 60 frames a second and another at 8.
+ */
+export async function stepSlowly(page: Page, ticks: number, perFrame: number) {
+  for (let k = 0; k < ticks; k += perFrame) {
+    await page.evaluate((n) => {
+      for (let i = 0; i < n; i++) (window as any).__tick();
+    }, perFrame);
+    await page.clock.fastForward((perFrame * 1000) / 30);
   }
 }
 
