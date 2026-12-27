@@ -16,6 +16,7 @@ import {
 } from "../../packages/shared/src/story/rewards";
 import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
+import { rememberDelays } from "./asked-delays";
 import { expectNoFontFallback } from "./font-fallback";
 import {
   exposeBattleGame,
@@ -58,6 +59,7 @@ async function openStage(
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__storyResultsGame");
+  await rememberDelays(page);
   const errors = await openHub(page);
   await page.evaluate(
     ({ stageId, mode }) => {
@@ -242,7 +244,7 @@ for (const lang of ["es", "vi"] as const)
       expect(look.sameSize).toBe(true);
       expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
       // The goals read on the ink sheet (WCAG AA for their size), met and
-      // not; the stars won come in on their own beat, 150 ms apart.
+      // not; the stars won come in on their own beats.
       const board = await page.evaluate(() => {
         const rgb = (css: string) => {
           const c = document.createElement("canvas").getContext("2d")!;
@@ -270,14 +272,8 @@ for (const lang of ["es", "vi"] as const)
             return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           }),
           delays: Array.from(
-            sheet.querySelectorAll(".story-stars .is-lit"),
-          ).map(
-            (s) =>
-              s
-                .querySelector(".story-star-won")!
-                .getAnimations()[0]
-                ?.effect?.getTiming().delay,
-          ),
+            sheet.querySelectorAll(".story-stars .is-lit .story-star-won"),
+          ).map((star) => (window as any).__askedDelays.get(star)),
         };
       });
       for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
