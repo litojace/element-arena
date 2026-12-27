@@ -232,7 +232,7 @@ const lines: Lines<typeof quips> = {
   "quips.glacelle.icedCocoa": "Ca cao nóng hả? Thôi. Ca cao đá nha.",
   "quips.glacelle.snowGlobe": "Xoay nè! Giờ mình là quả cầu tuyết.",
   "quips.glacelle.trueFreeze": "Chỉ mình đóng băng được thật. Ngầu không?",
-  "quips.glacelle.summerRumor": "Mùa hè chỉ là tin đồn. Cứ lạnh tiếp.",
+  "quips.glacelle.summerRumor": "Mùa hè chỉ là tin đồn. Cứ giữ cái đầu lạnh.",
 
   "quips.halcyra.focus": "Phát Bắn Tập Trung. Đứng yên… đẹp.",
   "quips.halcyra.delicate": "Nhẹ tay! Xương thủy tinh, ngắm kim cương.",

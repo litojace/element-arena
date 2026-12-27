@@ -219,7 +219,7 @@ const lines: Lines<typeof storyC1> = {
     "Cragmuff nói một trận thôi. Vậy mà cả làng ra giao lưu nguyên ngày.",
   "story.ch1.oneNight.slipped":
     "Tới giờ đi ngủ, Tiếng Ngân lại lệch. Cả ngọn núi rung lên.",
-  "story.ch1.oneNight.order": "Lệnh hoàng gia: ai tới giao lưu, miễn vào.",
+  "story.ch1.oneNight.order": "Lệnh hoàng gia: kẻ tới giao lưu, cấm bén mảng.",
   "story.ch1.oneNight.hundredYears":
     "Giếng này cạn cả trăm năm rồi. Sao giờ lại đầy nước biển?",
   "story.ch1.oneNight.whosRoyal": "…Hoàng gia nào vậy?",
