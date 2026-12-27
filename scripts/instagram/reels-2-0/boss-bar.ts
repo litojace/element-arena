@@ -20,8 +20,9 @@ export const BOSS_BAR = {
 /** How far down the words sit in a Reel with the bar. */
 export const UNDER_BAR = KEEP.top + BAR.height;
 
-/** Seconds it takes to come. */
+/** Seconds it takes to come, and to go. */
 const COMES = 0.3;
-/** How much of it shows (0 to 1) at `seconds`, if it comes at `from`. */
-export const barShown = (from: number, seconds: number) =>
-  Math.min(1, Math.max(0, (seconds - from) / COMES));
+/** How much of it shows (0 to 1) at `seconds`, if it comes at `from` and goes at
+ * `until`. */
+export const barShown = (from: number, seconds: number, until = Infinity) =>
+  Math.min(1, Math.max(0, Math.min(seconds - from, until - seconds) / COMES));

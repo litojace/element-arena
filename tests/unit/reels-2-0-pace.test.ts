@@ -24,7 +24,8 @@ const FILMS = [
   {
     film: "inkpurr-yard",
     story: ["split", "radiant-flare"],
-    moves: 1,
+    // Still, for whoever looks for the shadow.
+    moves: 0,
   },
 ];
 

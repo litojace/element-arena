@@ -56,7 +56,10 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       const show = async (f: number) => {
         await showSteered(page, scene.warm + f, camera[scene.warm + f]);
         if (scene.bossBar !== undefined)
-          await showBossBar(page, barShown(scene.bossBar, f / FPS));
+          await showBossBar(
+            page,
+            barShown(scene.bossBar, f / FPS, scene.bossBarUntil),
+          );
       };
       for (let f = -scene.warm; f < 0; f++) {
         await show(f);

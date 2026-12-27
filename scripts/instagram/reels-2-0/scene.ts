@@ -77,6 +77,8 @@ export type Scene = {
   plates?: number;
   /** When its boss's name and health bar come (s); without it, never. */
   bossBar?: number;
+  /** When they are gone again (s): for a picture without them at its end. */
+  bossBarUntil?: number;
   /** The world height the picture shows, at the closest and the widest. */
   camera: {
     closest: number;

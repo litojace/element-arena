@@ -56,3 +56,15 @@ it("keeps the bar in the safe zone, in the middle of the picture", () => {
   expect(right).toBeLessThanOrEqual(KEEP.right);
   expect(left + right).toBe(PART.width * PAGE.scale);
 });
+
+it("comes and goes softly, and stays if nobody says when it goes", () => {
+  expect([0, 0.15, 0.3, 9].map((at) => barShown(0, at))).toEqual([
+    0, 0.5, 1, 1,
+  ]);
+  expect([12, 12.85, 13, 14].map((at) => barShown(0, at, 13))).toEqual([
+    1,
+    expect.closeTo(0.5),
+    0,
+    0,
+  ]);
+});

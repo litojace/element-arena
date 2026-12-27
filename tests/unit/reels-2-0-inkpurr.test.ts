@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { unpackSnapshot } from "../../packages/shared/src/index";
 import { GLOOMSHADE } from "../../packages/shared/src/raid";
+import { track } from "../../scripts/instagram/reels-2-0/camera";
+import { HELD } from "../../scripts/instagram/reels-2-0/held";
 import { INKPURR } from "../../scripts/instagram/reels-2-0/inkpurr-reel";
 import { OPENS } from "../../scripts/instagram/reels-2-0/openings";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
@@ -13,7 +15,8 @@ type Spot = { x: number; y: number };
 
 describe("inkpurr-yard", () => {
   const scene = SCENES["inkpurr-yard"];
-  const { snaps } = play("inkpurr-yard", scene.seed!);
+  const fight = play("inkpurr-yard", scene.seed!);
+  const { snaps } = fight;
   const seen = new Set<number>();
   const ticks = snaps
     .map((wire, i) => ({ ...unpackSnapshot(wire), at: (i - scene.warm) / FPS }))
@@ -94,6 +97,27 @@ describe("inkpurr-yard", () => {
     for (const { at, friends } of ticks)
       if (at >= OPENS)
         for (const { y } of friends) expect(y).toBeLessThanOrEqual(710);
+  });
+
+  it("keeps every cat whole in the picture until it vanishes", () => {
+    /** Half a cat, ears and all (units). */
+    const HALF = 78;
+    const views = track(scene, fight.where).slice(scene.warm);
+    views.forEach((view, i) => {
+      const { at, cats } = ticks[scene.warm + i];
+      if (at < OPENS) return;
+      const half = (scene.camera.widest / view.z) * (9 / 32);
+      for (const { x } of cats)
+        expect(Math.abs(x - view.x)).toBeLessThanOrEqual(half - HALF);
+    });
+  });
+
+  it("is held asleep while its face still shows", () => {
+    const won = ticks.find(({ raid }) => raid.result)!;
+    const asleep = HELD.inkpurr.frame / FPS - won.at;
+    // It shuts its eyes at once and is a puddle 2.2 s on (boss-inkpurr.ts).
+    expect(asleep).toBeGreaterThanOrEqual(0.8);
+    expect(asleep).toBeLessThanOrEqual(1.3);
   });
 
   it("is won before the core closes and it splits again", () => {

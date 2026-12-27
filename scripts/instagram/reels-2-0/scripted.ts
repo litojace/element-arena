@@ -41,6 +41,8 @@ export type Fight = {
   aside?: Scene["aside"];
   /** When its boss's health bar comes (s; scene.ts). */
   bossBar?: number;
+  /** When that is gone again (s; scene.ts). */
+  bossBarUntil?: number;
 };
 
 /** Nobody else is knocked out: health never falls below this share. */
@@ -59,6 +61,7 @@ export function scripted(fight: Fight): Scene {
     quiet,
     aside,
     bossBar,
+    bossBarUntil,
   } = fight;
   const high = path.map((look) => look[3]);
   const cast: Pick<Battle, "level" | "fighters" | "floors" | "starts"> = {
@@ -84,6 +87,7 @@ export function scripted(fight: Fight): Scene {
     quiet,
     aside,
     bossBar,
+    bossBarUntil,
     seconds,
     warm,
     cues: [],
@@ -109,6 +113,9 @@ const cuedLater = (later: number, on: { boss: string; cue: BossCue }) => ({
   },
 });
 
+const later = (at: number | undefined, by: number) =>
+  at === undefined ? undefined : at + by;
+
 /**
  * The same fight filmed from `early` seconds before its own start, for a Reel's
  * opening (opening.ts). What is done and seen in them has times below 0, down
@@ -119,7 +126,8 @@ export const openedEarly = (early: number, fight: Fight): Fight => ({
   on: "boss" in fight.on ? cuedLater(early, fight.on) : fight.on,
   seconds: fight.seconds + early,
   blow: fight.blow + early,
-  bossBar: fight.bossBar === undefined ? undefined : fight.bossBar + early,
+  bossBar: later(fight.bossBar, early),
+  bossBarUntil: later(fight.bossBarUntil, early),
   path: fight.path.map(([at, ...look]) => [at + early, ...look]),
   actors: fight.actors.map((actor) => ({
     ...actor,
