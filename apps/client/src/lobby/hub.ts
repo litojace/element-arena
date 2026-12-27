@@ -280,8 +280,15 @@ function askForTerms(card: HTMLElement) {
       renderMenu();
     },
     logOut: () => void accountsUI().logOut(),
+    ...gateDeletion(),
   });
 }
+/** What a panel on the front door needs to delete the account. */
+const gateDeletion = () => ({
+  guest: accountsUI().guestSession,
+  deleteAccount: (purchasesLost: boolean) =>
+    accountsUI().deleteAccount(purchasesLost),
+});
 /** Start on the title screen: in, under the loading curtain. */
 export function leaveTitle() {
   audio.unlock();
@@ -392,9 +399,7 @@ export function renderGate() {
   if (status === "terms") askForTerms($("gate-auth"));
   if (status === "suspended")
     showSuspendedGate($("gate-auth"), {
-      guest: accountsUI().guestSession,
-      deleteAccount: (purchasesLost) =>
-        accountsUI().deleteAccount(purchasesLost),
+      ...gateDeletion(),
       otherAccount: () => accountsUI().showAuth("login"),
     });
   // Signed out: the panel is right there. Returning players see Log in,

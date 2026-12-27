@@ -488,8 +488,9 @@ On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
 - **Never during a match:** a player with a match to go back to, or one being
   watched, is asked at the next start. An invite link waits for the yes, then
   joins.
-- A small **Delete account** on the panel follows once a suspended player's
-  screen, which has the same form, is on this branch.
+- **Delete account** sits beside Log out, in the same red outline. It opens the
+  form a suspended player's screen has (`screens/gate-deletion.ts`), and Cancel
+  comes back to the panel.
 
 ## 7. Markets to check before launch
 
