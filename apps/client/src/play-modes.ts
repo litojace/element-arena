@@ -253,6 +253,9 @@ const note = (
 ) =>
   `<section class="pm-note" data-note="${kind}"${field ? ` style="--pm-mode:${field}"` : ""}>${kicker ? `<span class="pm-note-kicker">${esc(kicker)}</span>` : ""}<b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
 
+/** Beside the story's card the others are narrower: a "·" stays with the word
+ *  before it, so it never starts a line. */
+const dotsKept = (line: string) => line.replaceAll(" · ", "\u00a0· ");
 /** What one tab lists: the cards, then the row under them. */
 export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
   const party = o.partySize > 1;
@@ -277,7 +280,7 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
       tab,
       o.partySize,
     )
-      .map((c) => bigCard(c, o, tab))
+      .map((c) => bigCard(story ? { ...c, line: dotsKept(c.line) } : c, o, tab))
       .join("")}</section>`;
   // The row: Vs AI first takes the width its three levels need.
   const more = (tiles: string[], bots = false) =>

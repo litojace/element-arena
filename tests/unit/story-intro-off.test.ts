@@ -54,6 +54,8 @@ describe("with story mode off", () => {
         expect(off).not.toMatch(/story/i);
         const withoutCard = on
           .replace(' has-story"', '"')
+          // Beside it the cards are narrower: their dots don't start a line.
+          .replaceAll("\u00a0· ", " · ")
           .replace(/<button[^>]*pm-card is-story.*?<\/button>/s, "");
         expect(withoutCard, `${tab}, a party of ${partySize}`).toBe(off);
       }
