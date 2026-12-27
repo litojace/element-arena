@@ -30,7 +30,6 @@ function tableArt() {
   return `<path d="${side}" fill="#7d5231" ${K} stroke-width="4" stroke-linejoin="round"/>
 <path d="${bark}" fill="none" ${K} stroke-width="3" stroke-opacity=".5" stroke-linecap="round"/>
 <path d="M${x - rx + 4} ${top + 4}C${x - 60} ${top + 26} ${x + 60} ${top + 26} ${x + rx - 4} ${top + 4}V${top + 14}C${x + 60} ${top + 34} ${x - 60} ${top + 34} ${x - rx + 4} ${top + 14}Z" fill="${INK}" opacity=".28"/>
-<path d="M${x - 96} ${foot - 4}c-4-9 6-15 14-10 6-6 16-2 14 6 3 5-2 9-8 9h-14c-3 0-6-2-6-5Z" fill="#6fae5a" ${K} stroke-width="2.5"/>
 <ellipse cx="${x}" cy="${top}" rx="${rx}" ry="${ry}" fill="#d9a566" ${K} stroke-width="4"/>${rings}
 <path d="M${x + 20} ${top + 2}l74 5M${x - 30} ${top + 4}l-40 7" ${K} stroke-width="2" stroke-opacity=".35" stroke-linecap="round"/>`;
 }

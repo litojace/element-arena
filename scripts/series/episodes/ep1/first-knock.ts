@@ -68,6 +68,8 @@ const LINES: readonly Line<CharacterId>[] = [
     text: "Boxes don’t knock!",
     at: 17.1,
     until: 20.2,
+    // Under them, clear of a face that hangs upside down.
+    captionY: 1096,
     // Quick and high, and too loud.
     syllables: [
       say("stop", "ah", 0.17, [0, 2], 0.05, 1, "hiss"),
@@ -124,13 +126,13 @@ export const FIRST_KNOCK: SceneScript = {
     { at: 0, until: 0, view: WIDE },
     // One slow turn in on the box, all the way to the knock.
     { at: 0.3, until: 10.9, view: { x: 599, y: 486, zoom: 3.12 } },
-    // In the dark, back out: nobody sees it move.
-    { at: 13.3, until: 13.3, view: { x: 600, y: 512, zoom: 3 } },
+    // In the dark, slowly back out: the window is all there is to see of it.
+    { at: 12.9, until: 14.4, view: { x: 600, y: 512, zoom: 3.04 } },
     { at: 14.4, until: 16, view: { x: 600, y: 512, zoom: 3.1 } },
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling + 1.1,
-      view: { x: 632, y: 160, zoom: 3.25 },
+      view: { x: 632, y: 178, zoom: 3.25 },
     },
     {
       at: BEATS.toTable,
@@ -145,42 +147,42 @@ export const FIRST_KNOCK: SceneScript = {
       from: BEATS.knock,
       to: BEATS.scream - 0.1,
       y: 430,
-      sound: { x: 540, size: 150, tilt: -0.07 },
+      sound: { x: 540, size: 168, tilt: -0.07 },
     },
     {
       text: "AAAAH!",
       from: BEATS.scream,
       to: BEATS.scream + 1.3,
-      y: 1200,
-      sound: { x: 540, size: 150, tilt: -0.05 },
+      y: 1215,
+      sound: { x: 540, size: 128, tilt: -0.05 },
     },
     {
       text: "knock",
       from: rap1,
       to: rap1 + 1.1,
-      y: 640,
-      sound: { x: 310, size: 84, tilt: -0.12 },
+      y: 650,
+      sound: { x: 330, size: 84, tilt: -0.12 },
     },
     {
       text: "knock",
       from: rap2,
       to: rap2 + 1.1,
-      y: 550,
-      sound: { x: 440, size: 84, tilt: 0.08 },
+      y: 520,
+      sound: { x: 500, size: 84, tilt: 0.08 },
     },
     {
       text: "knock",
       from: answer1,
       to: answer1 + 1.2,
       y: 790,
-      sound: { x: 470, size: 84, tilt: 0.06 },
+      sound: { x: 455, size: 84, tilt: 0.06 },
     },
     {
       text: "knock",
       from: answer2,
       to: answer2 + 1.2,
-      y: 690,
-      sound: { x: 610, size: 84, tilt: -0.08 },
+      y: 660,
+      sound: { x: 630, size: 84, tilt: -0.08 },
     },
   ],
   sounds: [

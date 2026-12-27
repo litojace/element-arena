@@ -1,6 +1,6 @@
 /**
  * Looks at moments of the film without recording it:
- *   npx tsx scripts/series/stills.ts <folder> <second> [<second> …]
+ *   npx tsx scripts/series/stills.mts <folder> <second> [<second> …]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

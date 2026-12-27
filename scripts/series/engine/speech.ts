@@ -38,6 +38,8 @@ export interface Line<Speaker extends string = string> {
   /** When the caption leaves. */
   until: number;
   syllables: readonly Syllable[];
+  /** Where its words stand in the frame, if not in the usual place. */
+  captionY?: number;
   /** How loud the whole line is, 1 as the voice speaks. */
   loud?: number;
 }

@@ -2,32 +2,17 @@
 import type { CharacterId } from "@arena/shared";
 import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import type { FigurePose } from "../../engine/figures";
+import type { Placed, Stage } from "../../engine/stage";
 import { mouthAt } from "../../engine/speech";
 import { bump, ease, jolt, mix } from "../../engine/time";
 import { RAFTER, TABLE } from "../../props/furniture";
 import { BEATS, FIRST_KNOCK, SCREAMS } from "./first-knock";
 
-/** A figure in the room: its feet, its size, and how it is drawn. */
-export interface Placed {
-  id: CharacterId;
-  x: number;
-  y: number;
-  /** The floor line it is as big as: `heightAt` of it. */
-  depth: number;
-  /** Upside down, its feet on what is above. */
-  hangs?: boolean;
-  /** Wound up in its own tail. */
-  wound?: boolean;
-  /** Before the table, or behind it. */
-  before: boolean;
-  /** Its shadow falls at its feet. */
-  shadow: boolean;
-}
 const FEET = 612;
 const [rap1, rap2] = BEATS.raps;
 const [answer1, answer2] = BEATS.answers;
 
-export function placedAt(t: number): Placed[] {
+function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
   const shy = 4 * ease(t, BEATS.knock - 0.9, BEATS.knock - 0.1);
   return [
@@ -84,6 +69,12 @@ const blinks = (t: number, at: readonly number[], slow = 0.16) =>
 
 const speaks = (t: number, id: CharacterId) =>
   mouthAt(t, id, FIRST_KNOCK.lines) ?? mouthAt(t, id, SCREAMS);
+/** How hard they are speaking, 0 to 1, for the body to follow: it swells and
+ *  settles over a few frames where the mouth snaps. */
+const effort = (t: number, id: CharacterId) => {
+  const around = [-0.1, -0.07, -0.035, 0, 0.035, 0.07, 0.1];
+  return around.filter((d) => speaks(t + d, id)).length / around.length;
+};
 
 function voltkit(t: number): FigurePose {
   const hanging = t >= BEATS.hidden;
@@ -107,7 +98,7 @@ function voltkit(t: number): FigurePose {
         p.ears.rotation = Math.sin(t * 13) * 0.05;
         p.tail.rotation = 0.3 + Math.sin(t * 9) * 0.08;
         s.shut(blinks(t, [16.6, 18.9]));
-        const cry = mouth ? 1 : 0;
+        const cry = effort(t, "voltkit");
         s.squash(1 - cry * 0.03, 1 + cry * 0.05);
         return;
       }
@@ -167,11 +158,10 @@ function pyranda(t: number): FigurePose {
 
 function mossloth(t: number): FigurePose {
   const mouth = speaks(t, "mossloth");
-  // Up, then down on the lid: once for each rap.
+  // Up to the side of the box, and down again after the raps.
   const raised = ease(t, 21.1, 21.7) * (1 - ease(t, 22.55, 23.2));
-  const taps = Math.max(
-    ...[rap1, rap2].map((at) => bump(t, at - 0.13, at + 0.13)),
-  );
+  // Draws back from the box, then strikes it on the beat.
+  const drawn = Math.max(...[rap1, rap2].map((at) => bump(t, at - 0.27, at)));
   return {
     facing: "right",
     mood: "normal",
@@ -181,14 +171,14 @@ function mossloth(t: number): FigurePose {
       const p = s.p;
       // It has not moved. It turns its ear to the box, long after the fact.
       const listens = ease(t, 23.3, 23.7) * (1 - ease(t, 24.9, 25.6));
-      s.spin(0.1 * raised + 0.05 * listens);
+      s.spin(0.1 * raised - 0.03 * drawn + 0.05 * listens);
       s.move(4 * raised, 0);
       p.head.x -= 3 * raised;
       p.head.rotation += 0.06 * listens + 0.03 * bump(t, 6.6, 9);
-      p.head.y += mouth ? 0.9 : 0;
+      p.head.y += 0.9 * effort(t, "mossloth");
       for (const arm of [p.armL, p.armR]) {
-        arm.rotation += -mix(0, 1.78, raised) + taps * 0.3;
-        arm.x += 2.5 * raised;
+        arm.rotation += -mix(0, 1.78, raised) - 0.34 * drawn;
+        arm.x += 2.5 * raised - 7 * drawn;
         arm.y -= 5 * raised;
       }
       p.tail.rotation = Math.sin(t * 0.9) * 0.05;
@@ -204,14 +194,14 @@ const ACTORS: Partial<Record<CharacterId, (t: number) => FigurePose>> = {
   pyranda,
   mossloth,
 };
-export function poseAt(t: number, id: CharacterId): FigurePose {
+function poseAt(t: number, id: CharacterId): FigurePose {
   const actor = ACTORS[id];
   if (!actor) throw new Error(`First knock: nobody plays ${id}`);
   return actor(t);
 }
 
 /** The box: how far it has jumped, how it tips, and how its lid stands up. */
-export function boxAt(t: number) {
+function boxAt(t: number) {
   const hits = [
     { at: BEATS.knock, k: 1 },
     { at: answer1, k: 0.55 },
@@ -231,7 +221,7 @@ export function boxAt(t: number) {
   return { hop, tip, lid };
 }
 /** The lamp: how bright, and how far it swings. */
-export const lampAt = (t: number) => ({
+const lampAt = (t: number) => ({
   power:
     t < BEATS.lampOut
       ? 1 - 0.05 * Math.max(0, Math.sin(t * 5.3) * Math.sin(t * 1.9))
@@ -243,15 +233,15 @@ export const lampAt = (t: number) => ({
       Math.sin((t - BEATS.knock) * 4),
 });
 /** The ember in the tail: it comes up slowly and breathes. */
-export const emberAt = (t: number) =>
+const emberAt = (t: number) =>
   ease(t, BEATS.ember, BEATS.ember + 1.5) *
   (1 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7));
 /** The static that holds Voltkit up lights them: it wavers, never flashes. */
-export const staticAt = (t: number) =>
+const staticAt = (t: number) =>
   ease(t, 15.2, 16.4) *
   (0.9 + 0.07 * Math.sin(t * 6.1) + 0.05 * Math.sin(t * 10.3));
 /** The eyes in the dark: from when, to when, and where each pair goes. */
-export function eyesAt(t: number, id: CharacterId) {
+function eyesAt(t: number, id: CharacterId) {
   const shown =
     ease(t, BEATS.lampOut + 0.06, BEATS.lampOut + 0.2) *
     (1 - ease(t, BEATS.ember + 0.2, BEATS.ember + 1));
@@ -270,3 +260,16 @@ export function eyesAt(t: number, id: CharacterId) {
     };
   return { alpha: shown, rise: 0 };
 }
+
+export const STAGE: Stage = {
+  script: FIRST_KNOCK,
+  boxNumber: 10,
+  placedAt,
+  poseAt,
+  boxAt,
+  lampAt,
+  emberAt,
+  staticAt,
+  eyesShow: (t) => t > BEATS.lampOut && t < BEATS.ember + 1,
+  eyesAt,
+};

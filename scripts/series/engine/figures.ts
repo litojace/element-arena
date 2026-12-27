@@ -111,22 +111,6 @@ export async function createFigures(cast: readonly CharacterId[]) {
       }
     ).images;
   const textures = () => game.textures;
-  /** Runs the scene to `now` with some parts out of sight. */
-  const drawWithout = (
-    hides: (id: CharacterId, part: Part) => boolean,
-    now: number,
-    delta: number,
-  ) => {
-    const hidden: Phaser.GameObjects.Image[] = [];
-    for (const id of cast)
-      for (const [part, image] of imagesOf(id))
-        if (image.visible && hides(id, part)) {
-          image.setVisible(false);
-          hidden.push(image);
-        }
-    game.step(now, delta);
-    for (const image of hidden) image.setVisible(true);
-  };
   /** What the rigs draw besides their parts: sparks, glints, trails. */
   const extras = () => {
     const parts = new Set<Phaser.GameObjects.GameObject>(
@@ -142,6 +126,29 @@ export async function createFigures(cast: readonly CharacterId[]) {
     };
     walk(game.scene.scenes[0].children.list);
     return found;
+  };
+  /**
+   * Runs the scene to `now` with some parts out of sight, and without the
+   * rigs' own sparks and glints: those come and go by chance, and a scene
+   * lights and draws what it needs itself.
+   */
+  const drawWithout = (
+    hides: (id: CharacterId, part: Part) => boolean,
+    now: number,
+    delta: number,
+  ) => {
+    const hidden: Phaser.GameObjects.Image[] = [];
+    for (const id of cast)
+      for (const [part, image] of imagesOf(id))
+        if (image.visible && hides(id, part)) {
+          image.setVisible(false);
+          hidden.push(image);
+        }
+    const sparks = extras();
+    for (const it of sparks) it.visible = false;
+    game.step(now, delta);
+    for (const it of sparks) it.visible = true;
+    for (const image of hidden) image.setVisible(true);
   };
   let shown = 0;
   return {
@@ -193,10 +200,7 @@ export async function createFigures(cast: readonly CharacterId[]) {
     },
     /** Draw again what stands, with only these parts: the eyes in the dark. */
     drawOnly(parts: readonly Part[]) {
-      const sparks = extras();
-      for (const it of sparks) it.visible = false;
       drawWithout((_, part) => !parts.includes(part), shown, 0);
-      for (const it of sparks) it.visible = true;
     },
   };
 }

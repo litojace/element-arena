@@ -3,18 +3,6 @@
  * table and the box, who stands before it, then the light over it all, what
  * shines by itself, and the words on top.
  */
-import type { CharacterId } from "@arena/shared";
-import { BEATS, FIRST_KNOCK } from "../episodes/ep1/first-knock";
-import {
-  boxAt,
-  emberAt,
-  eyesAt,
-  lampAt,
-  placedAt,
-  poseAt,
-  staticAt,
-  type Placed,
-} from "../episodes/ep1/first-knock-stage";
 import { paintBox } from "../props/box";
 import { LAMP, paintFurniture, TABLE } from "../props/furniture";
 import { EMBER_AT, paintTailBall } from "../props/tail-ball";
@@ -24,6 +12,7 @@ import { CELL, CELL_SCALE, createFigures } from "./figures";
 import { createLighting, type Light, type Rgb } from "./light";
 import { newCanvas, put } from "./paint";
 import { drawRain } from "./rain";
+import type { Placed, Stage } from "./stage";
 import { heightAt, paintTreehouse, WINDOW } from "./set-treehouse";
 import { mix } from "./time";
 
@@ -36,17 +25,19 @@ const DARK: Rgb = [0.012, 0.014, 0.035];
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
 /** The pale rim round eyes in the dark, in cell pixels. */
 const EYE_RIM = 11;
+/** Where a line's words stand, unless it says otherwise. */
+const CAPTION_Y = 330;
 /** Where the box stands on the table. */
 const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
 
-export async function createFilm(fontUrl: string) {
+export async function createFilm(fontUrl: string, stage: Stage) {
   const font = new FontFace(CAPTION_FONT, `url(${fontUrl})`);
   document.fonts.add(await font.load());
-  const scene = FIRST_KNOCK;
+  const scene = stage.script;
   const [room, furniture, box, tailBall, figures] = [
     await paintTreehouse(),
     await paintFurniture(),
-    await paintBox(10),
+    await paintBox(stage.boxNumber),
     await paintTailBall(),
     await createFigures(scene.cast),
   ];
@@ -58,7 +49,7 @@ export async function createFilm(fontUrl: string) {
       text: l.text,
       from: l.at,
       to: l.until,
-      y: l.who === "voltkit" ? 1096 : 330,
+      y: l.captionY ?? CAPTION_Y,
     })),
     ...scene.soundWords,
   ];
@@ -130,7 +121,7 @@ export async function createFilm(fontUrl: string) {
     c.restore();
   }
   function drawBox(t: number) {
-    const { hop, tip, lid } = boxAt(t);
+    const { hop, tip, lid } = stage.boxAt(t);
     c.save();
     c.translate(BOX_AT.x + 3, BOX_AT.y - 1);
     c.scale(1, 0.1);
@@ -149,8 +140,8 @@ export async function createFilm(fontUrl: string) {
     c.restore();
   }
   function lights(t: number, placed: readonly Placed[]) {
-    const lamp = lampAt(t),
-      ember = emberAt(t);
+    const lamp = stage.lampAt(t),
+      ember = stage.emberAt(t);
     const drop = LAMP.bulb - LAMP.hook;
     const bulb: Light = {
       x: LAMP.x - Math.sin(lamp.swing) * drop,
@@ -192,7 +183,7 @@ export async function createFilm(fontUrl: string) {
       y: hung.y + 90,
       reach: 215,
       color: [0.72, 0.86, 0.95],
-      power: staticAt(t) * 0.86,
+      power: stage.staticAt(t) * 0.86,
     };
     return { lamp, ember, bulb, lampPool, windowPale, emberLight, staticLight };
   }
@@ -200,8 +191,8 @@ export async function createFilm(fontUrl: string) {
   /** Draws the frame at `t` seconds. */
   function draw(t: number) {
     const view = cameraAt(t, scene.camera);
-    const placed = placedAt(t);
-    figures.draw(t, (id) => poseAt(t, id));
+    const placed = stage.placedAt(t);
+    figures.draw(t, (id) => stage.poseAt(t, id));
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     c.fillStyle = "#120c0a";
@@ -240,11 +231,11 @@ export async function createFilm(fontUrl: string) {
     lighting.glow(c, l.bulb, 0.42);
     if (l.emberLight)
       lighting.glow(c, { ...l.emberLight, reach: 74, flat: 1 }, 0.55);
-    if (t > BEATS.lampOut && t < BEATS.ember + 1) {
+    if (stage.eyesShow(t)) {
       figures.drawOnly(["eyes"]);
       litEyes();
       for (const p of placed) {
-        const eyes = eyesAt(t, p.id as CharacterId);
+        const eyes = stage.eyesAt(t, p.id);
         if (eyes.alpha <= 0) continue;
         c.globalAlpha = eyes.alpha;
         drawCell(p, eyes.rise, eyeShine.canvas);
