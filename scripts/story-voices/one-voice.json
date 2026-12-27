@@ -10,7 +10,9 @@
         "nobody",
         "professionally",
         "see-fine",
-        "what-number"
+        "what-number",
+        "scream-voltkit",
+        "scream-trip"
       ]
     },
     "pyranda": {
@@ -22,7 +24,8 @@
         "wait",
         "your-ear",
         "the-number",
-        "counting"
+        "counting",
+        "scream-pyranda"
       ]
     },
     "mossloth": {
@@ -41,75 +44,119 @@
   "lines": {
     "customer": {
       "text": "A customer! A real one!",
-      "acting": "Shouting with joy, thrilled."
+      "acting": "Shouting with joy, thrilled.",
+      "label": "Reo lên vì mừng"
     },
     "last-door": {
       "text": "It says, to the last door. What's the ten?",
-      "acting": "Reading a tag, curious, then puzzled."
+      "acting": "Reading a tag, curious, then puzzled.",
+      "label": "Câu dài, tò mò",
+      "shown": "It says “to the last door.” What’s the ten?"
     },
     "nobody": {
       "text": "Nobody asked, buddy.",
-      "acting": "A dry, cheeky joke, brushing a friend off."
+      "acting": "A dry, cheeky joke, brushing a friend off.",
+      "label": "Đùa khô, phủi đi"
     },
     "professionally": {
       "text": "Professionally.",
-      "acting": "Caught, but smug and dignified about it."
+      "acting": "Caught, but smug and dignified about it.",
+      "label": "Câu rất ngắn"
     },
     "see-fine": {
       "text": "See? It's fine. It loves us.",
-      "acting": "Proud and cheerful, showing off."
+      "acting": "Proud and cheerful, showing off.",
+      "label": "Khoe, vui"
     },
     "what-number": {
       "text": "What number?",
-      "acting": "Just woken up, then suddenly scared, very quiet."
+      "acting": "Just woken up, then suddenly scared, very quiet.",
+      "label": "Sợ, nói nhỏ"
     },
     "sandwich": {
       "text": "We delivered a sandwich.",
-      "acting": "Hopeful, trying to help, a small joke."
+      "acting": "Hopeful, trying to help, a small joke.",
+      "label": "Câu đùa nhỏ"
     },
     "says": {
       "text": "It says do not open.",
-      "acting": "Reading a label, nervous."
+      "acting": "Reading a label, nervous.",
+      "label": "Đọc nhãn, lo lắng"
     },
     "wait": {
       "text": "Wait!",
-      "acting": "Shouting after somebody who is running away."
+      "acting": "Shouting after somebody who is running away.",
+      "label": "Gọi với theo"
     },
     "your-ear": {
       "text": "You've had your ear on it for five minutes.",
-      "acting": "Teasing, amused, matter-of-fact."
+      "acting": "Teasing, amused, matter-of-fact.",
+      "label": "Câu dài, trêu"
     },
     "the-number": {
       "text": "Voltkit. Did you change the number?",
-      "acting": "Uneasy, serious, quiet."
+      "acting": "Uneasy, serious, quiet.",
+      "label": "Nghi ngờ, nghiêm túc"
     },
     "counting": {
       "text": "It's counting down.",
-      "acting": "Whispering, very scared."
+      "acting": "Whispering, very scared.",
+      "label": "Thì thầm, sợ"
     },
     "it-knocked": {
       "text": "It knocked.",
-      "acting": "Slow and flat, as if it were nothing."
+      "acting": "Slow and flat, as if it were nothing.",
+      "label": "Tỉnh bơ",
+      "shown": "…It knocked."
     },
     "it-knocked-again": {
       "text": "It... knocked.",
-      "acting": "Very slow, patient, saying it a second time."
+      "acting": "Very slow, patient, saying it a second time.",
+      "label": "Nhắc lại, chậm rãi",
+      "shown": "…It. Knocked."
     },
-    "polite": { "text": "Polite.", "acting": "Mildly impressed, dry." },
+    "polite": {
+      "text": "Polite.",
+      "acting": "Mildly impressed, dry.",
+      "label": "Câu rất ngắn",
+      "shown": "…Polite."
+    },
     "trial-shout": {
       "text": "Hey! Wait for me!",
       "acting": "Calling out loudly, as fast as a sloth can.",
-      "trial": true
+      "trial": true,
+      "label": "Gọi to",
+      "shown": "Hey! Wait for me!"
     },
     "trial-long": {
       "text": "I was here the whole time. Nobody looked. That's okay. I like it here.",
       "acting": "Calm, content, funny.",
-      "trial": true
+      "trial": true,
+      "label": "Câu dài, đùa"
     },
     "trial-whisper": {
       "text": "Don't move. It's looking at us.",
       "acting": "Whispering, scared.",
-      "trial": true
+      "trial": true,
+      "label": "Thì thầm, sợ"
+    },
+    "scream-voltkit": {
+      "text": "Aaaaaah!",
+      "acting": "One long, high, terrified scream, a sudden fright in the dark.",
+      "wordless": true,
+      "label": "Hét vì giật mình"
+    },
+    "scream-trip": {
+      "text": "Whoa! Aaaah!",
+      "acting": "A yelp, tripping and flying head over heels.",
+      "wordless": true,
+      "label": "Hét lúc vấp ngã"
+    },
+    "scream-pyranda": {
+      "text": "Aaaaaah!",
+      "acting": "One small, high, terrified scream, a sudden fright in the dark.",
+      "wordless": true,
+      "label": "Hét vì giật mình"
     }
   }
 }
