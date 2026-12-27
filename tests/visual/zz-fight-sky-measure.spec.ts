@@ -3,16 +3,19 @@ import { openPlaza, settle } from "./helpers";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 
 /*
- * MEASUREMENT ONLY, never merged (the issue #1911): what CI's renderer does
- * in the second after a fish is hooked at 1366x1024. Each run reads the
- * canvas as the old test did (800 ms of real time after the fight began)
- * and prints what it saw, when the page's animation frames came, and where
- * the main thread was held. It never fails on what it sees.
+ * MEASUREMENT ONLY, never merged (the issue #1911), round 2: where CI's
+ * frameless gaps fall at 1366x1024. The page's animation frames, the
+ * Plaza's drawn frames and the main thread's holds are watched from before
+ * fishing starts. Odd runs bite at once, as the test does; even runs leave
+ * the line out for 2.5 s first, so a gap that belongs to the wait's start
+ * (the close-up's scene being put together) parts from one that belongs to
+ * the bite and the hook. It never fails on what it sees.
  */
 const RUNS = 16;
 for (let run = 1; run <= RUNS; run++)
-  test(`measure the hooked second (${run})`, async ({ browser }) => {
+  test(`measure the frames round a bite (${run})`, async ({ browser }) => {
     test.setTimeout(180_000);
+    const lineOut = run % 2 === 0 ? 2500 : 0;
     const context = await browser.newContext({
       viewport: { width: 1366, height: 1024 },
       isMobile: true,
@@ -33,69 +36,68 @@ for (let run = 1; run <= RUNS; run++)
         w.__plazaBiteHold = true;
         w.__plaza.holdFishLanding(true);
         w.__plazaPosition(x, y);
-      },
-      PLAZA_SPOTS.find((s) => s.id === "fish")!,
-    );
-    await page.locator("#pz-interact").click();
-    const act = page.locator("#pz-fish-act");
-    await act.click();
-    await phaseIs("wait");
-    // Watch: every animation frame the page gets, every time the main
-    // thread was held over 60 ms, every long task, each of the Plaza's
-    // drawn frames with the phase it drew.
-    await page.evaluate(() => {
-      const w = window as any,
-        m = (w.__m = {
+        const m = (w.__m = {
           raf: [] as number[],
           held: [] as number[][],
           long: [] as number[][],
-          drawn: [] as (number | string)[][],
+          phases: [] as (number | string)[][],
+          drawn: [] as number[],
           marks: {} as Record<string, number>,
         });
-      const tick = () => {
-        m.raf.push(Math.round(performance.now()));
-        const d = w.__plaza.health().frames.drawn[0],
-          f = w.__plaza.fishingMode;
-        if (d !== w.__lastDrawn) {
-          w.__lastDrawn = d;
-          m.drawn.push([
-            Math.round(performance.now()),
-            f.phase,
-            Math.round((f.fight?.t ?? -1) * 1000),
-          ]);
-        }
+        let lastDrawn = -1,
+          lastPhase = "";
+        const tick = () => {
+          const now = Math.round(performance.now());
+          m.raf.push(now);
+          const d = w.__plaza.health().frames.drawn[0],
+            phase = w.__plaza.fishingMode.phase;
+          if (d !== lastDrawn) {
+            lastDrawn = d;
+            m.drawn.push(now);
+            if (phase !== lastPhase) m.phases.push([now, (lastPhase = phase)]);
+          }
+          requestAnimationFrame(tick);
+        };
         requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      let last = performance.now();
-      setInterval(() => {
-        const now = performance.now();
-        if (now - last > 60)
-          m.held.push([Math.round(last), Math.round(now - last)]);
-        last = now;
-      }, 10);
-      new PerformanceObserver((list) => {
-        for (const e of list.getEntries())
-          m.long.push([Math.round(e.startTime), Math.round(e.duration)]);
-      }).observe({ entryTypes: ["longtask"] });
-    });
+        let last = performance.now();
+        setInterval(() => {
+          const now = performance.now();
+          if (now - last > 60)
+            m.held.push([Math.round(last), Math.round(now - last)]);
+          last = now;
+        }, 10);
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries())
+            m.long.push([Math.round(e.startTime), Math.round(e.duration)]);
+        }).observe({ entryTypes: ["longtask"] });
+      },
+      PLAZA_SPOTS.find((s) => s.id === "fish")!,
+    );
     const mark = (name: string) =>
       page.evaluate((name) => {
         (window as any).__m.marks[name] = Math.round(performance.now());
       }, name);
+    // A second of the Plaza alone first: its own pace on this runner.
+    await page.waitForTimeout(1000);
+    await mark("enter");
+    await page.locator("#pz-interact").click();
+    const act = page.locator("#pz-fish-act");
+    await act.click();
+    await mark("cast");
+    await phaseIs("wait");
+    await mark("waitSeen");
+    if (lineOut) await page.waitForTimeout(lineOut);
     await page.evaluate(() => {
       (window as any).__m.marks.bite = Math.round(performance.now());
       (window as any).__plazaBiteNow();
     });
     await phaseIs("bite");
-    await mark("biteSeen");
     await act.dispatchEvent("pointerdown");
     await mark("hooked");
     await phaseIs("fight");
-    await mark("fightSeen");
     await settle(page);
-    await mark("settled");
     await page.waitForTimeout(800);
+    await mark("readStarts");
     const seen = await page.evaluate(() => {
       const w = window as any,
         cv = document.getElementById("pz-cv") as HTMLCanvasElement,
@@ -106,40 +108,41 @@ for (let run = 1; run <= RUNS; run++)
       const g = copy.getContext("2d")!;
       g.drawImage(cv, 0, 0);
       const d = g.getImageData(0, 0, cv.width, h).data;
-      let n = 0,
-        x0 = cv.width,
-        x1 = -1,
-        y0 = h,
-        y1 = -1;
+      let n = 0;
       for (let i = 0; i < d.length; i += 4)
-        if (Math.max(d[i], d[i + 1], d[i + 2]) < 40) {
-          const x = (i / 4) % cv.width,
-            y = Math.floor(i / 4 / cv.width);
-          n++;
-          x0 = Math.min(x0, x);
-          x1 = Math.max(x1, x);
-          y0 = Math.min(y0, y);
-          y1 = Math.max(y1, y);
-        }
-      const m = w.__m,
-        from = m.marks.bite - 500,
-        health = w.__plaza.health();
-      m.marks.read = Math.round(performance.now());
-      return {
-        dark: n,
-        box: n ? [x0, y0, x1, y1] : null,
-        fightT: w.__plaza.fishingMode.fight?.t,
-        marks: m.marks,
-        raf: m.raf.filter((t: number) => t >= from),
-        drawn: m.drawn.filter((r: number[]) => r[0] >= from),
-        held: m.held.filter((r: number[]) => r[0] + r[1] >= from),
-        long: m.long.filter((r: number[]) => r[0] + r[1] >= from),
-        frozen: health.frozen,
-        cover: health.cover,
-        low: health.low,
-        frames: health.frames,
-      };
+        if (Math.max(d[i], d[i + 1], d[i + 2]) < 40) n++;
+      const m = w.__m;
+      m.marks.readEnds = Math.round(performance.now());
+      return { dark: n, fightT: w.__plaza.fishingMode.fight?.t, ...m };
     });
-    console.log(`MEASURE ${run} ${JSON.stringify(seen)}`);
+    // Two seconds of the close-up after it: its own pace.
+    await page.waitForTimeout(2000);
+    const after = await page.evaluate(() => {
+      const m = (window as any).__m;
+      return { end: Math.round(performance.now()), drawn: m.drawn };
+    });
+    const b = seen.marks.bite,
+      gaps = (times: number[], over: number) =>
+        times
+          .slice(1)
+          .map((t, i) => [times[i] - b, t - times[i]])
+          .filter(([, g]) => g > over);
+    console.log(
+      `MEASURE2 ${run} ${JSON.stringify({
+        lineOut,
+        dark: seen.dark,
+        fightT: seen.fightT,
+        marks: Object.fromEntries(
+          Object.entries(seen.marks).map(([k, v]) => [k, (v as number) - b]),
+        ),
+        phases: seen.phases.map(([t, p]: any) => [t - b, p]),
+        frames: after.drawn.length,
+        from: after.drawn[0] - b,
+        to: after.end - b,
+        gapsOver120: gaps(after.drawn, 120),
+        held: seen.held.map(([t, d]: number[]) => [t - b, d]),
+        long: seen.long.map(([t, d]: number[]) => [t - b, d]),
+      })}`,
+    );
     await context.close();
   });
