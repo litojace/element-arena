@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 /home/user/element-arena
+
+ ❯ tests/unit/api-problem.test.ts (9 tests | 1 failed) 10314ms
+     × in any sentence written straight into the client's code 10250ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/api-problem.test.ts > no words about the database for players > in any sentence written straight into the client's code
+Error: Test timed out in 10000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/api-problem.test.ts:132:3
+    130|   });
+    131|
+    132|   it("in any sentence written straight into the client's code", () => {
+       |   ^
+    133|     const src = join(__dirname, "../../apps/client/src");
+    134|     const found: string[] = [];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 896 passed (897)
+      Tests  1 failed | 11950 passed | 1 skipped (11952)
+   Start at  09:06:51
+   Duration  1125.90s (transform 87.39s, setup 0ms, import 553.24s, tests 2579.81s, environment 164ms)
+
