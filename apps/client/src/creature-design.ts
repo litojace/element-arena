@@ -1207,6 +1207,9 @@ export function creatureLayers(
       arms === "raised",
       small,
     );
+  // A costume with a face of its own (a hood's) drew its smile just now.
+  if (layers.head && isStoryMood(mood))
+    layers.head = settleMouths(layers.head, mood, { profile });
   // Seen from behind, the paw that holds something is on the other side
   // (REAR_ARMS_MIRRORED): both arms, with all they carry, are mirrored.
   if (back && REAR_ARMS_MIRRORED.has(id))
