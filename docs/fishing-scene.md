@@ -116,6 +116,10 @@ A whole catch as a 30 fps clip, by day and by night, with each frame:
 OUT=/tmp/film npx playwright test --config scripts/fishing-scene/film.config.ts
 ```
 
+(`-g day` for one. `sounds` is three casts for the ear: a common fish, one
+that snaps the line and a Legendary; its `heard.json` is what the game would
+have sounded, [audio/game-sounds.md](audio/game-sounds.md), section 10.)
+
 The landing alone, close up, as strips of frames 0.1 s apart for the
 champions and fish you name:
 
