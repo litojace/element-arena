@@ -8,9 +8,10 @@ import {
   type KeeperNoteId,
   type PlazaNoteHeard,
 } from "../../../../packages/shared/src/keeper-notes.js";
-import type { OwnedMemory } from "../owned-memory.js";
+import { OwnedMemory } from "../owned-memory.js";
 import type { PlazaWorld } from "../plaza.js";
 import { FountainNotes, NotePace } from "../plaza-notes.js";
+import type { StoryService } from "../story/service.js";
 
 /*
  * The Keepers' notes (docs/keeper-notes.md): `plaza-notes` tells you which
@@ -24,8 +25,15 @@ export interface PlazaNotes {
   /** Each Plaza copy's fountain. */
   fountains: Map<number, FountainNotes>;
 }
-export const plazaNotes = (owned: OwnedMemory): PlazaNotes => ({
-  owned,
+/** One server's notes; a failed read goes to the log. */
+export const plazaNotes = (
+  story: Pick<StoryService, "notesOf">,
+  log: (event: string, details: { error: string }) => void,
+): PlazaNotes => ({
+  owned: new OwnedMemory({
+    ownedBy: (id) => story.notesOf(id),
+    failed: (error) => log("keeper-notes-failed", { error }),
+  }),
   pace: new NotePace(),
   fountains: new Map(),
 });
