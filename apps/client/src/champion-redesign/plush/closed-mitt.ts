@@ -8,7 +8,7 @@ import type { Fur, Kit } from "./soft";
  * costumes' hands (skins/tailored/closed-paw.ts) and a champion's own are both
  * this one.
  */
-const MITT =
+export const MITT =
   "M1 -7.2C-5 -7.2 -8 -4 -8 0C-8 4.4 -5 7.6 1 7.6C7 7.6 9.6 4.4 9.6 0C9.6 -4.4 7 -7.2 1 -7.2Z";
 /** Its two creases, seen only where the fingertips are. */
 export const CREASES = "M-6.8 -2.2H-3.2M-6.8 2.6H-3.2";

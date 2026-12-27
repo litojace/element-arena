@@ -1,5 +1,5 @@
 /**
- * Lets a figure of a playing panel fade as one picture. A rig is many
+ * Lets a figure of a playing panel fade, or turn over, as one picture. A rig is many
  * images one over another: each at half strength shows the ones under it
  * through itself (a leg through a body). So what is drawn between this
  * pair's two marks, its effects included, goes to a sheet of its own first
@@ -8,7 +8,7 @@
  * the comic's game uses (comic-rig-game.ts).
  */
 import type Phaser from "phaser";
-import { CanvasSheet } from "../../animation/canvas-sheet";
+import { CanvasSheet, type Turn } from "../../animation/canvas-sheet";
 import { layOver, type Wash } from "./figure-wash";
 
 type CanvasRenderer = Phaser.Renderer.Canvas.CanvasRenderer;
@@ -21,6 +21,8 @@ interface CanvasMark extends Phaser.GameObjects.Extern {
 export class WholeFigure {
   /** How much of the figure shows, 0 to 1. */
   alpha = 1;
+  /** Turned over: by how much (radians), about which of the canvas's pixels. */
+  turned?: Turn;
   private readonly sheet = new CanvasSheet();
   private readonly marks: CanvasMark[];
 
@@ -50,13 +52,13 @@ export class WholeFigure {
   }
 
   private begin(renderer: CanvasRenderer) {
-    if (this.alpha < 1 || this.wash) this.sheet.open(renderer);
+    if (this.alpha < 1 || this.turned || this.wash) this.sheet.open(renderer);
   }
 
   private end(renderer: CanvasRenderer) {
     const { ink } = this.sheet;
     if (ink && this.wash) layOver(ink, this.wash);
-    this.sheet.close(renderer, this.alpha);
+    this.sheet.close(renderer, this.alpha, this.turned);
   }
 
   destroy() {

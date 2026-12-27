@@ -27,6 +27,7 @@ import {
   returnView,
   stopId,
   trailStops,
+  viewAfterComic,
   type RegionCard,
   type WorldTab,
   type WorldView,
@@ -39,6 +40,7 @@ import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { t, type MessageKey } from "../../i18n";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { loadTrailPictures } from "./trail/trail-pictures";
+import { chapterTurned } from "./trail/trail-turns";
 import { mountBookList, type BookList } from "./book-list";
 
 export interface WorldMapHooks {
@@ -276,13 +278,11 @@ export function openWorldMap(
     const first = !comicsRead().has(comicId);
     await hooks.read(comicId).finally(() => (reading = false));
     markComicRead(comicId);
-    // On the trail, what comes after the comic is next to pick.
-    const stops = stopsOfPicked();
-    const at = stops.findIndex((stop) => stopId(stop) === comicId);
-    if (at >= 0 && view.tab === "map") {
-      view.place = "trail";
-      view.stop = stopId(stops[at + 1] ?? stops[at]);
-    }
+    if (view.tab === "map")
+      Object.assign(
+        view,
+        viewAfterComic(comicId, first, view.region, stopsOfPicked(), cards),
+      );
     // Read for the first time: the trail again, its token hopping on.
     if (first) {
       trail?.destroy();
@@ -415,7 +415,10 @@ export function openWorldMap(
     // Each open chapter's trail pictures, decoded while the world shows.
     for (const card of cards)
       if (card.status.kind === "open")
-        void loadTrailPictures(card.status.chapter.id);
+        void loadTrailPictures(
+          card.status.chapter.id,
+          chapterTurned(card.status.state),
+        );
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
     render();
   });

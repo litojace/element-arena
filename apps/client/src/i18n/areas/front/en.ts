@@ -41,6 +41,9 @@ export const front = {
   "front.terms.minors":
     "Under 18? Play and buy only with your parent's or guardian's permission. Read them together.",
   "front.terms.agree": "Agree",
+  "front.suspended.title": "This account is suspended",
+  "front.suspended.text":
+    "You can't play with it. You can still delete it, with everything on it.",
   "front.unavailable": "Sign-in isn't available right now. Try again in a bit.",
   "front.invite":
     "You're invited to room {room}! Log in or create an account to hop in.",

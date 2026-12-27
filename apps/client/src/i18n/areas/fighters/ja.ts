@@ -200,7 +200,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.stars.unlockAt": "{wins}勝で解放",
   "fighters.stars.max": "最高レベル達成！",
   "fighters.stars.clears": "{have}/{need}クリア",
-  "fighters.play.ultimateTitle": "必殺技（ステージIII）",
+  "fighters.play.own": "{slot}：このスキン専用の演出つき。押して見てみよう。",
   "fighters.yourLook": "いつもの服",
   "fighters.yourLook.title": "着ている見た目に戻す",
   "fighters.state.equipped": "装備中",

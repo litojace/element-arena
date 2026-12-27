@@ -31,7 +31,11 @@ export function oldBallClient(): BallClient {
 /** What may look on at today's browser as it draws. */
 export interface BallWatcher {
   /** A frame of `dt` seconds drawn, with the bots where it draws them. */
-  frame?(dt: number, bots: ReturnType<PlazaBallView["bots"]>): void;
+  frame?(
+    dt: number,
+    bots: ReturnType<PlazaBallView["bots"]>,
+    ball: ReturnType<PlazaBallView["moment"]>,
+  ): void;
 }
 /** Today's browser (plaza-scene.ts). */
 export function newBallClient(watcher: BallWatcher = {}): BallClient {
@@ -58,7 +62,7 @@ export function newBallClient(watcher: BallWatcher = {}): BallClient {
     frame(_me, dt, _now, left) {
       view.frame(dt);
       rest = left;
-      watcher.frame?.(dt, view.bots(rest));
+      watcher.frame?.(dt, view.bots(rest), view.moment());
     },
     drawn: () => view.drawn(rest),
   };

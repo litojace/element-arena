@@ -1,74 +1,60 @@
 /**
- * The paw that holds the fishing rod. A 2.0 champion's paw rests at its hip,
- * under a head wide enough for the rod to cross its cheek: it lifts the paw
- * nearer the water and the rod starts in it. Today's champions hold the rod
- * where they always did (plaza-fishing.ts, ROD).
+ * The paw that holds the fishing rod: the one nearer the water, lifted out
+ * from the body so the rod clears the face, and closed round the grip. The
+ * body is drawn, then the rod from its fist (`fistOf`), then the arm and its
+ * paw again over the grip (`drawGrip`), so the rod goes through the paw.
  */
 import type { CharacterId } from "@arena/shared";
-import { risingArms } from "../animation/assets";
-import { redesignOf } from "../champion-redesign/registry";
-import {
-  freePaw,
-  mirroredArm,
-  otherPawHolds,
-  plazaArms,
-  plazaDesign,
-  plazaProp,
-  rodRaise,
-  type Arm,
-  type LowArms,
-} from "./plaza-arms";
-import {
-  knownCharacter,
-  PLAZA_SPRITE_PX,
-  PLAZA_SPRITE_TOP,
-} from "./plaza-cosmetics";
-import { restPose, type EmotePose } from "./plaza-emote-moves";
-import { rigScale } from "./plaza-rig";
+import { rodRaise } from "./plaza-arms";
+import type { EmotePose } from "./plaza-emote-moves";
+import type { FigureLook } from "./plaza-figure";
+import { anglerOf, drawPawOver, pawAt, rodPaw, type Point } from "./plaza-paw";
+import type { PlazaRig } from "./plaza-rig";
 
-/** Which paw is nearer the water for a fighter facing `face`: the free one, or
- *  the other for a robe that is never mirrored (plaza-one-way.ts). */
-export const rodPaw = (rig: { oneWay: boolean }, face: number): Arm =>
-  rig.oneWay && face > 0 ? "armR" : "armL";
+/** The arm goes along with the rod's swing, by this much of it. */
+const ARM_SWING = 0.5;
 
-/** Lift that paw of `pose` to the rod, if this champion does. One that holds
- *  something already stays down with it. */
-export function holdRod(id: CharacterId, pose: EmotePose, paw: Arm) {
-  const redesign = redesignOf(id);
-  if (!redesign) return;
-  if (paw === "armL") pose.armL = rodRaise(id);
-  else if (!otherPawHolds({ id, prop: plazaProp(id, redesign) }))
-    pose.armR = -rodRaise(id);
+/** Give the rod to its paw in `pose`; `swing`: the rod's angle up from its
+ *  rest, null without a rod. */
+export function holdRod(rig: PlazaRig, pose: EmotePose, swing: number | null) {
+  const raise = rodRaise(rig.id);
+  anglerOf(rig, pose).lift =
+    swing === null ? null : raise + (raise ? swing * ARM_SWING : 0);
 }
 
-/** Where that paw is: how far out toward the water and up from the feet
- *  (Plaza px). Null for a champion that holds the rod the old way. `low`: the
- *  paws that hold a costume's thing up, which stay down with the rod too. */
-export function rodHand(character: string, low?: LowArms, paw: Arm = "armL") {
-  const id = knownCharacter(character),
-    redesign = id && plazaDesign(id);
-  if (!id || !redesign) return null;
-  const pose = restPose();
-  holdRod(id, pose, paw);
-  const rising = risingArms(id, "down");
-  const arms = plazaArms(
-    {
-      view: "down",
-      redesign,
-      drawn: { armL: rising.includes("armL"), armR: rising.includes("armR") },
-      holds: !!plazaProp(id, redesign),
-      low,
-      mirrored: false,
-    },
-    pose,
+/** The rod's paw on `look`. (Drawn facing away from the water, it is a robe
+ *  that is never mirrored.) */
+const pawOn = (look: FigureLook, face: number) =>
+  rodPaw({ oneWay: look.face !== face }, face);
+
+/** The middle of the fist of `id`, drawn as `look`, for an angler facing
+ *  `face` (Plaza px). */
+export const fistOf = (id: CharacterId, look: FigureLook, face: number) =>
+  pawAt(id, look, pawOn(look, face));
+
+/** How far a rod's grip reaches back past the fist, where not as far as usual:
+ *  through Glacelle's clear fin its end would show (Plaza px). */
+export const gripBack = (id: CharacterId) =>
+  id === "glacelle" ? 5 : undefined;
+
+/** The handle: its reach along the rod to either side of the fist, and half as
+ *  wide as it is drawn (Plaza px). */
+const HANDLE = { back: 14, out: 7, half: 4 };
+
+/** The arm and its paw over the grip at `fist`; `along`: the rod's way out of
+ *  it (a unit vector). */
+export const drawGrip = (
+  g: CanvasRenderingContext2D,
+  look: FigureLook,
+  fist: Point,
+  along: Point,
+  face: number,
+) =>
+  drawPawOver(
+    g,
+    look,
+    pawOn(look, face),
+    fist,
+    { ...fist, along, ...HANDLE },
+    along,
   );
-  const at = freePaw(
-    id,
-    redesign,
-    paw === "armL" ? arms.armL : mirroredArm(arms.armR),
-  );
-  if (!at) return null;
-  // The art faces left, so its free paw is on that side.
-  const { tx, ty } = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP);
-  return { x: -tx(at.x), y: -ty(at.y) };
-}

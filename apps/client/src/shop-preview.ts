@@ -225,8 +225,6 @@ export function mountShopPreview(
   let drawn = false;
   let clock = 0;
   let cycle = 0;
-  /** The rig and cycle the ultimate preview last cast in. */
-  let ultimateCast: { rig?: FighterRig; cycle: number } = { cycle: -1 };
   /** The move it holds (`hold`), started again on each new rig. */
   let held: AnimationState | undefined;
   const startHeld = () => {
@@ -335,6 +333,8 @@ export function mountShopPreview(
   let redraw = () => {};
   /** The loop slept until the frame now being drawn (previewFrameTime). */
   let woke = false;
+  /** Replayed, and not drawn since: the next frame is the piece's first. */
+  let replayed = false;
   const resizeStage = () => {
     // Scene.create has a ready scale manager/renderer, but Game.start has
     // not set isRunning yet. WebKit can deliver its only initial resize
@@ -492,7 +492,6 @@ export function mountShopPreview(
   const reset = () => {
     clock = 0;
     cycle = -1;
-    ultimateCast = { cycle: -1 };
     dirty = true;
     if (rig && scene) {
       rig.destroy();
@@ -1005,8 +1004,12 @@ export function mountShopPreview(
         return;
       // What really passed since the frame before (frame-time.ts): a slow
       // phone plays a greeting or a move in its own time, not slowed.
-      clock += paused ? 0 : previewFrameTime(delta, woke);
-      woke = false;
+      // A replayed piece starts with the first frame that draws it, so what
+      // passed before that frame isn't counted: up to 250 ms on a slow phone,
+      // by which the wide stage (wide-stage.ts) went back too early, its
+      // scene's last clouds cut at the small stage's edges.
+      clock += paused || replayed ? 0 : previewFrameTime(delta, woke);
+      woke = replayed = false;
       const nextCycle = action === "idle" ? 0 : Math.floor(clock / 4400);
       if (nextCycle !== cycle) {
         rig.controller.reset();
@@ -1014,17 +1017,6 @@ export function mountShopPreview(
         cycle = nextCycle;
       }
       const t = (clock % 4400) / 1000;
-      // A Mythical's ultimate, early in each cycle (its Stage III effect
-      // plays as the cast lands; skin-fx). A rig rebuilt mid-cycle, once its
-      // textures load, casts again.
-      if (
-        action === "ultimate" &&
-        t < 3 &&
-        (ultimateCast.rig !== rig || ultimateCast.cycle !== cycle)
-      ) {
-        rig.trigger("skill3", clock, 1300);
-        ultimateCast = { rig, cycle };
-      }
       // Raised or lowered onto the stage's floor line (fighter-art.ts
       // stageLift), as its still art is: the rig draws an art unit at half
       // the framing's scale.
@@ -1194,7 +1186,7 @@ export function mountShopPreview(
       replay() {
         clock = 0;
         cycle = -1;
-        ultimateCast = { cycle: -1 };
+        replayed = true;
         dirty = true;
         rig?.restart();
         syncLoop();

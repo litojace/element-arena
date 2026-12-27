@@ -9,9 +9,9 @@ import {
   type Player,
 } from "./player-trail";
 
-// The NEW marks (migration 20261224220000): which of the things a player has
+// The NEW marks (migration 20261227100000): which of the things a player has
 // received they haven't looked at yet, kept with the account.
-const MIGRATION = "supabase/migrations/20261224220000_new_marks.sql";
+const MIGRATION = "supabase/migrations/20261227100000_new_marks.sql";
 let db: PGlite;
 let ana: Player;
 let ben: Player;

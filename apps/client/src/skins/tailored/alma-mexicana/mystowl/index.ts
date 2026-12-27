@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { onTheWing } from "../../../carry-strap";
+import { slungProp } from "../../../modern-designs";
 import { sewn, type Drape } from "../../drape";
 import { fabric } from "../../fabric";
 import { seam } from "../../folds";
@@ -81,7 +82,7 @@ const feather =
 const cards = (dir: RedesignView) =>
   onTheWing(
     group(
-      fan() + feather,
+      slungProp("cards", fan() + feather),
       dir === "down"
         ? "translate(54 158) rotate(-10)"
         : dir === "up"
