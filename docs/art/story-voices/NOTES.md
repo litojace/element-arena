@@ -4,16 +4,20 @@ Nothing in the game changed: no code in `apps/client`, no pull request, the
 story switches as they were. **Nobody has listened to any of this yet.** It
 was made and checked by machine only.
 
-| File                   | What it is                                                               | Length |
-| ---------------------- | ------------------------------------------------------------------------ | ------ |
-| `a-good-while-en.mp4`  | "A Good While", pages 1 to 7 of 10: English words, English voices        | 45.2 s |
-| `a-good-while-vi.mp4`  | The same pages: Vietnamese words, the same English voices                | 46.5 s |
-| `casting.mp4`          | Each speaker's picture, name and one other line of theirs from chapter 1 | 20.2 s |
-| `takes/`, `checks.txt` | Each line by itself; what the check found                                |        |
+| File                             | What it is                                                               | Length |
+| -------------------------------- | ------------------------------------------------------------------------ | ------ |
+| `a-good-while-en.mp4`            | "A Good While", pages 1 to 7 of 10: English words, English voices        | 45.2 s |
+| `a-good-while-vi.mp4`            | The same pages: Vietnamese words, the same English voices                | 46.5 s |
+| `a-good-while-en-background.mp4` | Video 1 again, with a new background under the voices                    | 45.2 s |
+| `a-good-while-vi-background.mp4` | The Vietnamese one, with the same background                             | 46.5 s |
+| `casting.mp4`                    | Each speaker's picture, name and one other line of theirs from chapter 1 | 20.2 s |
+| `takes/`, `checks.txt`           | Each line by itself; what the check found                                |        |
 
 The scenes are the game's own comic player, read by its Auto at 852 × 393,
-with its own sounds. **This comic has no song in the game, so the scene has no
-music.** Its sounds dip under a voice. The casting clip has the Lobby's song
+with its own sounds. **This comic has no song in the game, so the first two
+videos have no music.** To compare, play `a-good-while-en.mp4`, then
+`a-good-while-en-background.mp4`: same picture, same voices, same loudness of
+voice; only what is behind them differs. Its sounds dip under a voice. The casting clip has the Lobby's song
 quietly under it, to show a song dipping; that clip is made for this demo and
 is no page of the game (its header still says "A Good While").
 
@@ -30,6 +34,68 @@ None is a voice of the film (Voltkit `af_heart`, Pyranda `bf_isabella`,
 Mossloth `am_michael`), and those three don't speak here. Everything follows
 `scripts/series/VOICES.md` on `claude/series-do-not-open-ep1`.
 Exact numbers: `scripts/story-voices/lines.json`.
+
+## The new background
+
+The rule that courts have no ambience stands. This is one comic, and a demo.
+
+| When (English) | What you should hear behind the voices                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 to 12 s      | The mountain's low, out-of-tune hum, a rumble as the dust falls, open air. No music. A rock lands beside Cragmuff at 10.2 s             |
+| 12 to 21 s     | The hum dies away. Air and two birds. After "Hmph", only a bird answers                                                                 |
+| 21.7 s         | The song comes in, slowly, between "Why didn't you ask for help?" and "A mountain doesn't ask."                                         |
+| 33 to 41 s     | The quiet page: the song has the room to itself. Day air crosses into evening air and crickets; each of the three is heard sitting down |
+| 41.2 s         | The song reaches its home chord exactly as the card page opens, and rings out. A rustle of paper                                        |
+| 42.7 s         | "They drew my horns too small.": no music, only crickets, so the joke stands alone                                                      |
+
+**The song is the owner's own:** seven bars from the middle of the Lobby's
+song (98 to 114 s), where the band stops and one gentle tune is left, played at
+82% speed at the same pitch. It ends on a chord from an earlier bar, because
+the drums come back where the passage ends.
+
+**Left out:** the far-off village. The scene is by the mountain's north wall,
+and I found no CC0 recording that said "village" and nothing else.
+
+Through a phone speaker's range (300 Hz to 9 kHz), where both sound at once,
+the voice is over the song by 16 dB, the new effects by 18 dB, the hum by 24 dB
+and the bed by 26 dB. On the quiet page, with nobody speaking, the song comes up
+to about 5 dB under a voice. The song goes down
+0.6 s before a voice and stays down through short rests, so it doesn't pump.
+Second by second: `scripts/story-voices/layers.py`.
+
+### Sources
+
+Each license was read on the file's own page on 27 Dec 2026. All are CC0 1.0
+except the song.
+
+| Used for              | File                                                                          | Author                       | Source                                                                |
+| --------------------- | ----------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| Song                  | `music/lobby.m4a`                                                             | The owner (made with Gemini) | In the game ([music.md](../../music.md))                              |
+| Day air and birds     | `park_ambience_birds.wav`                                                     | Thimras                      | <https://opengameart.org/content/park-ambiences>                      |
+| Evening air           | `park_ambience_wind.wav`                                                      | Thimras                      | <https://opengameart.org/content/park-ambiences>                      |
+| Crickets              | `crickets_1.mp3`                                                              | Wolfgang\_ (names Ted Kerr)  | <https://opengameart.org/content/crickets-ambient-noise-loopable>     |
+| Three near birds      | `birds-isaiah658_0.ogg`                                                       | isaiah658                    | <https://opengameart.org/content/ambient-bird-sounds>                 |
+| Rock landing, sitting | `Fantozzi-StoneL1`, `-SandL2`, `-SandR1`, `-SandL3` (`Fantozzi-footsteps.7z`) | Fantozzi, sent in by qubodup | <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone> |
+| Cloth                 | `cloth2.ogg`, `cloth4.ogg` (`RPGsounds_Kenney.zip`)                           | Kenney                       | <https://opengameart.org/content/50-rpg-sound-effects>                |
+| Card                  | `Paper Sound - 1.wav` (`sounds_6.zip`)                                        | Luckius                      | <https://opengameart.org/content/various-paper-sound-effects>         |
+| Hum, rumble           | `story-hum.m4a`, `story-rumble.m4a`                                           | In `sounds/CREDITS.md`       | In the game                                                           |
+
+### In the game (a proposal, nothing built)
+
+- **Size:** measured as AAC, the song's passage is 0.29 MB, a 20 s day bed
+  0.13 MB, an evening bed about 0.13 MB, the hum 0.09 MB: about 0.65 MB for
+  this comic. The beds are places, so other comics in the same place reuse
+  them. Decoded, the song's 24 s take about 6 MB and each 20 s bed 2.6 MB
+  (32 kHz), let go when the comic closes.
+- **Loading:** asked for as the comic opens, like its sounds. A bed or song
+  that hasn't arrived stays silent; nothing waits for it.
+- **Sliders:** the song follows Music; the bed, hum and effects follow Sound.
+  Either at 0 is silent.
+- **Reading by hand:** a player may stay on a page. So a bed loops (the repeat
+  crosses over 1 s, no seam), and the song starts on its page, may run out,
+  and never restarts; its ending then can't be timed to the card. A tap on
+  "Next" to the card page fades it over 1 s. The exact landing is Auto's only.
+- A page would name its bed and song as data, as `ComicSong` does today.
 
 ## Finding: the pages are too short for voices
 
@@ -135,10 +201,16 @@ checked, and Cragmuff's, Terradon's and Wombolder's are among them.
   −4.5 dBFS. The biggest jumps between samples are "s" sounds, not clicks.
 - **Picture:** pictures 0.5 s apart looked at in both scenes, and every
   frame's words read by script: none cut, early, late or out of order.
-- **Not checked:** how any voice sounds, whether the acting fits, whether the
+- **With the new background:** the same check on the two new videos. Voices
+  are as loud as in video 1 (within 0.5 dB), highest peak −4.4 dBFS, nothing
+  clipped. One more line is misheard, in the Vietnamese cut only: "Me neither"
+  as "you mean neither". The recognizer slips there with almost any sound
+  behind it, even the air alone, so that take is the least clear one.
+- **Not checked:** how any voice or the background sounds, whether the song's
+  slowing down can be heard, whether the acting fits, whether the
   "s" sounds are harsh, and playing on a real iPhone (the files are H.264 High
   4.0 and AAC, which iPhones play).
 
 Making it again: `make_takes.py` from the film's branch with `lines.json`,
 then `plan.mjs`, `scripts/comic-clip` with `BEFORE` and `BEFORE_WITH`, then
-`mix.py` and `check.py`, all in `scripts/story-voices/`.
+`mix.py` (`--background` with a folder of the files above) and `check.py`, all in `scripts/story-voices/`.

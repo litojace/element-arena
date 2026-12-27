@@ -16,7 +16,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 from scipy.signal import resample_poly
 
-from mix import RATE, decode, loudness
+from sound import RATE, decode, loudness
 
 
 def words_of(text: str) -> list[str]:

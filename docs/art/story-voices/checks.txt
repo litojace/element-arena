@@ -36,3 +36,33 @@ cast-terradon   bubble   9.57 voice   9.67- 14.25 page goes  14.77  -17.1 dB ok 
 cast-cragmuff   bubble  15.60 voice  15.70- 19.37 page goes  20.17  -17.6 dB ok  "I thought it was my fault it's not me it was never me"
 I:         -18.4 LUFS LRA:         2.9 LU Peak:       -5.1 dBFS
 clipped 0, biggest jump 0.329 at 17.48 s
+
+== a-good-while-en-background.mp4: 45.2 s
+humsWrong       bubble   0.70 voice   0.80-  3.92 page goes   8.17  -17.1 dB ok  'The hum is out of tune. It shakes the whole mountain.'
+outOfTune       bubble   4.30 voice   4.40-  7.62 page goes   8.17  -17.3 dB ok  "A mountain can't be out of tune, so I held it still."
+keptAway        bubble   8.70 voice   8.80- 11.65 page goes  12.17  -17.1 dB ok  'Rocks fall near me, so I chased you all away.'
+withYourFace    bubble  12.70 voice  12.80- 17.40 page goes  19.30  -17.0 dB ok  "so you've been holding up a whole mountain alone with your face"
+hmph            bubble  17.80 voice  17.90- 18.45 page goes  19.30  -17.1 dB NOT 'H.U.M.F.'
+whyNot          bubble  19.83 voice  19.93- 21.51 page goes  24.33  -17.0 dB ok  "Why didn't you ask for help?"
+doesntAsk       bubble  21.90 voice  22.00- 23.82 page goes  24.33  -17.1 dB ok  "A mountain doesn't ask."
+meNeither       bubble  24.87 voice  24.97- 26.85 page goes  32.83  -17.5 dB ok  'Yeah, me neither.'
+thenDont        bubble  27.23 voice  27.33- 32.31 page goes  32.83  -17.1 dB ok  "then don't ask we're only sitting down right here on the wobbly bit"
+while           bubble  37.40 voice  37.50- 40.54 page goes  41.17  -17.1 dB ok  'nobody said anything for a while it was a good while'
+horns           bubble  42.60 voice  42.70- 44.57 page goes  45.20  -17.1 dB ok  'They drew my horns too small.'
+I:         -18.3 LUFS LRA:         4.4 LU Peak:       -4.5 dBFS
+clipped 0, biggest jump 0.342 at 7.30 s
+
+== a-good-while-vi-background.mp4: 46.5 s
+humsWrong       bubble   0.70 voice   0.80-  3.92 page goes   8.17  -17.1 dB ok  'the hum is out of tune it shakes the whole mountain'
+outOfTune       bubble   4.30 voice   4.40-  7.62 page goes   8.17  -17.4 dB ok  "A mountain can't be out of tune, so I held it still."
+keptAway        bubble   8.70 voice   8.80- 11.65 page goes  12.43  -17.2 dB ok  'Rocks fall near me, so I chased you all away.'
+withYourFace    bubble  12.97 voice  13.07- 17.67 page goes  19.50  -17.0 dB ok  "so you've been holding up a whole mountain alone with your face"
+hmph            bubble  18.07 voice  18.17- 18.72 page goes  19.50  -16.8 dB NOT 'H.U.M.F.'
+whyNot          bubble  20.03 voice  20.13- 21.71 page goes  24.53  -17.0 dB ok  "Why didn't you ask for help?"
+doesntAsk       bubble  22.10 voice  22.20- 24.02 page goes  24.53  -17.1 dB ok  "A mountain doesn't ask."
+meNeither       bubble  25.07 voice  25.17- 27.05 page goes  33.00  -17.0 dB NOT 'Yeah, you mean neither.'
+thenDont        bubble  27.43 voice  27.53- 32.51 page goes  33.00  -17.1 dB ok  "then don't ask we're only sitting down right here on the wobbly bit"
+while           bubble  37.57 voice  37.67- 40.71 page goes  41.97  -17.1 dB ok  'nobody said anything for a while it was a good while'
+horns           bubble  43.40 voice  43.50- 45.37 page goes  46.47  -17.1 dB ok  'They drew my horns too small.'
+I:         -18.5 LUFS LRA:         5.1 LU Peak:       -4.4 dBFS
+clipped 0, biggest jump 0.333 at 7.30 s
