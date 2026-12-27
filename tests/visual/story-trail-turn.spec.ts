@@ -16,9 +16,9 @@ import { ALL_READ, comicsRead } from "./story-comics-read";
 import { openTrail, pickStop } from "./story-trail-open";
 
 // Some places turn when their Keeper is won (trail-turns.ts): the sea comes
-// back over chapter 2's Flats, chapter 3's lanterns catch. The first time the
-// player comes back after that the new picture fades in over the old one, once
-// (trail-turning.ts). "Dark" here is before, "lit" after.
+// back over chapter 2's Flats, chapter 3's lanterns catch, chapter 5's Glare
+// goes out. The first time the player comes back after that the new picture
+// fades in over the old one, once (trail-turning.ts). "Dark" here is before, "lit" after.
 
 const chapterOf = (id: string) => STORY_CHAPTERS.find((c) => c.id === id)!;
 
@@ -60,6 +60,7 @@ const WON = progress("c3", 3);
 const PLACES = [
   { chapter: "c2", what: "tide", stops: ["ch2.opening", "c2-t4", "c2-t8"] },
   { chapter: "c3", what: "lanterns", stops: ["c3-t1", "c3-t4", "c3-t8"] },
+  { chapter: "c5", what: "evening", stops: ["ch5.opening", "c5-t4", "c5-t8"] },
 ];
 
 const seenBefore = (() => {
