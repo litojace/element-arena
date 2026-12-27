@@ -86,11 +86,14 @@ async function timeFrames(page: Page) {
   });
   return () => page.evaluate(() => (window as any).__longest as number);
 }
-/** Swap the boss in the running fight. */
+/** Swap the boss in the running fight, on the court it is on: a match has one,
+ *  painted before it starts, and painting six in the fight took CI 7 to 9 s. */
 const swapTo = (page: Page, boss: Boss) =>
   page.evaluate((boss) => {
     const w = window as any;
+    const { arena } = w.__snap;
     w.__room("raid", { boss });
+    w.__snap.arena = arena;
     w.__push();
   }, boss);
 /** A charge is on its way across the arena. */

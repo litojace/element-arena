@@ -21,18 +21,22 @@ const pieces = [...LOOK_ITEMS, ...RAID_REWARDS, ...REWARD_ITEMS].filter(
   ),
   ids = pieces.map(({ id }) => id);
 
+/** Up to this alpha a pixel is no part of the thing: a little over the game's
+ *  own 90 (scene-picture.ts GLOW), since a canvas drawn on a GPU, as CI's is,
+ *  can come out a few levels off, and Feather Fall's shadow is at 87. */
+const FAINT = 94;
 /** The thing in a tile's picture (what isn't faint: its glow and the light on
  *  the floor are), as shares of the picture box: its middle, its size, and the
  *  room it takes (not its paint: a cloud is solid, a star's arms are air). */
 const thingIn = (page: Page, id: string) =>
-  page.locator(`[data-ui-item="${id}"] .ui-tile-art`).evaluate((art) => {
+  page.locator(`[data-ui-item="${id}"] .ui-tile-art`).evaluate((art, faint) => {
     const [back] = art.querySelectorAll("canvas"),
       { width: w, height: h } = back,
       { data } = back.getContext("2d")!.getImageData(0, 0, w, h),
       box = { left: w, right: 0, top: h, bottom: 0 };
     let drawn = false;
     for (let i = 0; i < w * h; i++) {
-      if (data[i * 4 + 3] <= 90) continue;
+      if (data[i * 4 + 3] <= faint) continue;
       const x = i % w,
         y = Math.floor(i / w);
       drawn = true;
@@ -51,7 +55,7 @@ const thingIn = (page: Page, id: string) =>
         (back.offsetWidth * back.offsetHeight) /
         ((art as HTMLElement).clientWidth * (art as HTMLElement).clientHeight),
     };
-  });
+  }, FAINT);
 const middle = (of: number[]) =>
   [...of].sort((a, b) => a - b)[Math.floor(of.length / 2)];
 

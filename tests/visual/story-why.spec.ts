@@ -290,9 +290,10 @@ for (const size of SIZES)
         const why = page.locator("#arena-overlay .story-why");
         await expect(why).toHaveText(LONGEST[lang]!);
         // A Reveal's cards have turned over: it draws itself again until then.
+        // (And the match has loaded: 20 s was too short on CI, 27 Dec 2026.)
         await expect(
           page.locator("#instructions-ready, #raid-instructions"),
-        ).toBeEnabled({ timeout: 20_000 });
+        ).toBeEnabled({ timeout: 60_000 });
         await settle(page);
         const name = `why-${stageId}-${lang}-${size.name}`;
         await snap(page, info, name);

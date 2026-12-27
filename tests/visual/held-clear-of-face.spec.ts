@@ -41,6 +41,11 @@ const APPROVED: Record<string, number> = {
   "auralynx-goldmend": 63,
   "lumoth-starweaver": 11,
   "terradon-world-shell": 377,
+  // Cyber's, clear of it at rest (27 Dec: looked at in both ends of a swing).
+  "voltkit-arc-unit": 38,
+  "wombolder-bulldozer": 16,
+  "shadopus-stealth-mk": 151,
+  "mossloth-treehugger": 67,
 };
 
 test("what a Mythical holds up is clear of its face in profile", async ({

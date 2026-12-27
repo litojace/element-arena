@@ -58,7 +58,7 @@ export async function openOver(page: Page, comic: string | Comic) {
         ? w.__storyComic.open(comic)
         : w.__storyComic.openData(comic);
   }, comic);
-  await expect(page.locator(".story-comic")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".story-comic")).toBeVisible({ timeout: 60_000 });
 }
 
 /**

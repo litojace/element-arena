@@ -99,12 +99,12 @@ describe("the marks of a skin's print", () => {
   });
 
   it("change sides with the picture when it faces right", () => {
-    const left = marksOn("auralynx", "auralynx-cherry-blossom", "left", "body");
+    const left = marksOn("auralynx", "auralynx-cherry-blossom", "left", "head");
     const right = marksOn(
       "auralynx",
       "auralynx-cherry-blossom",
       "right",
-      "body",
+      "head",
     );
     expect(left.length).toBeGreaterThan(0);
     expect((right as number[][]).map(([x]) => 200 - x)).toEqual(
