@@ -13,4 +13,4 @@ before 2.0 is out and the owner has approved each Reel.
 | 5, Terradon         | All three skills and the ultimate, with the numbers, ready to review: `5-terradon-6/`            |
 | 6, Sunbara          | All three skills and the ultimate, with the numbers, ready to review: `6-sunbara-6/`             |
 | Cragmuff alone      | Won at the last moment, with the bar and the numbers, ready to review: `cragmuff-10/`            |
-| Tidelotl alone      | With the ultimates' names, no opening yet: `tidelotl-3/`                                         |
+| Tidelotl alone      | Won by the last bolt, with the bar and the numbers, ready to review: `tidelotl-4/`               |
