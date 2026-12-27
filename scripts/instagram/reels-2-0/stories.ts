@@ -14,6 +14,12 @@ import { linePage } from "./words";
 
 /** By Reel, chosen by eye. */
 export const STORIES: Record<string, Still & { line: string }> = {
+  "1-roster": {
+    film: "roster-last",
+    frame: 100,
+    part: { width: 800, x: 140, y: 330 },
+    line: "3% health? Fine.",
+  },
   "3-pyranda": {
     film: "pyranda-mortar",
     frame: 56,
@@ -21,10 +27,10 @@ export const STORIES: Record<string, Still & { line: string }> = {
   },
   "4-plaza": { film: "plaza-pond", frame: 95, line: "Fish? No. Teapot." },
   "5-terradon": {
-    film: "terradon-mountain",
-    frame: 42,
-    part: { width: 800, x: 130, y: 100 },
-    line: "Go on. Poke it.",
+    film: "terradon-wake",
+    frame: 206,
+    part: { width: 800, x: 250, y: 170 },
+    line: "They poked it.",
   },
   "6-sunbara": {
     film: "sunbara-spa",
