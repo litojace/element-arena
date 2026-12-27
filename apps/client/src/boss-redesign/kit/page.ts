@@ -8,7 +8,7 @@ import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster"
 import { keepPrepainted, takePrepainted } from "../../boss-prepaint";
 import { addCanvasTexture } from "../../canvas-texture";
 import { paintAtlas, type Frame, type PieceSpec } from "./atlas";
-import { fetchLate, pictureNow } from "../stand-in/late-page";
+import { fetchLate } from "../stand-in/late-page";
 import type { Splits } from "./split";
 
 /** Where each piece lies on a page. */
@@ -47,19 +47,6 @@ export function queuePage(scene: Phaser.Scene, page: DesignPage) {
   // The loader has its own copy from here: let the kept one go.
   takePrepainted(kept(page), () => undefined);
   scene.load.image(page.key, page.picture.url);
-}
-/**
- * The page's picture for a scene that has no loading screen of its own (a
- * story comic): what it resolves to puts it in the scene, whole from the
- * first frame. A picture that fails is asked for again there.
- */
-export async function pageAtHand(page: DesignPage | undefined) {
-  const { key, picture } = page ?? {};
-  const image = key && picture && (await pictureNow(key, picture.url));
-  return (scene: Phaser.Scene) => {
-    if (image && !scene.textures.exists(key))
-      scene.textures.addImage(key, image);
-  };
 }
 /** What is on each page's texture, once its frames are in. */
 const ready = new WeakMap<Phaser.Textures.Texture, PageMap>();

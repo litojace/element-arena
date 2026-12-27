@@ -17,13 +17,13 @@ import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { buildAtlas } from "./boss-cragmuff-art";
 import {
   keepPage,
-  pageAtHand,
   pageTexture,
   queuePage,
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";

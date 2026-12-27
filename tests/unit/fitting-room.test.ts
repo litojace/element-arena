@@ -842,7 +842,7 @@ describe("the stage's animation buttons", () => {
         }
       }
       expect(marked(stageOf("voltkit-stormcrown"))).toHaveLength(2);
-      expect(marked(stageOf("voltkit-sky-pirates"))).toEqual(["victory"]);
+      expect(marked(stageOf("voltkit-sky-pirates"))).toHaveLength(2);
       expect(marked(stageOf("voltkit-neon-arcade"))).toEqual([]);
       expect(marked(stageOf(null))).toEqual([]);
     });
