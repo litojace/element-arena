@@ -20,7 +20,7 @@ export interface Hairdo {
 export const HAIRDOS: Hairdo[] = [
   { tall: 1, wide: 1, loose: 0 },
   { tall: 0.98, wide: 1.06, loose: 2 },
-  { tall: 0.96, wide: 1.16, loose: 4 },
+  { tall: 0.96, wide: 1.16, loose: 3 },
 ];
 /** How high today's hovers at rest, and how much lower this one does. */
 const HOVER = 150;

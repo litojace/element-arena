@@ -5,6 +5,7 @@ import {
   lumiwickPlacements,
   lumiwickPose,
   type LumiCue,
+  type Placement,
 } from "../../apps/client/src/boss-lumiwick";
 import {
   bossRedesignOf,
@@ -15,7 +16,7 @@ import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/lumiwick-moves";
-import { HAIR_TALL } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/hair-parts";
+import page from "../../apps/client/src/boss-redesign/painted/lumiwick-hairdo.json";
 import {
   HAIRDOS,
   LOWER,
@@ -35,9 +36,19 @@ function frame(asked: Partial<LumiCue> & { gilded?: boolean }, facing = 2) {
 }
 /**
  * How high its hair may reach over the floor (pixels). Ember Rain lifts it the
- * highest, to 292, filmed clear of the raid's words; uncapped, it reached 373.
+ * highest, to 277, filmed clear of the raid's words.
  */
-const UNDER_THE_WORDS = 296;
+const UNDER_THE_WORDS = 280;
+/** How high a piece reaches over its own middle, as painted (units). */
+const reach = (piece: string) =>
+  Math.max(
+    ...Object.entries(page.frames)
+      .filter(([name]) => name.split("~")[0] === piece)
+      .map(([, cell]) => cell.oy),
+  );
+/** The top of a piece over the floor (pixels). */
+const topOf = ({ piece, y, sy, rot }: Placement) =>
+  -y + reach(piece) * sy * Math.cos(rot);
 /** How far today's crown curls over in front of it (`CURL_TIP`), in px. */
 const CURL = 13 * LUMI_SCALE;
 /**
@@ -136,11 +147,11 @@ describe("Lumiwick and its fire hairdo", () => {
               clock: t,
               phase,
             }),
-            hair = placements.find((p) => p.key === "hair");
+            hair = placements.filter((p) => /^(hair|lock)/.test(p.key));
           // A dive tips it over, head first.
-          if (!hair || pose.dive > 0) continue;
+          if (!hair.length || pose.dive > 0) continue;
           expect(
-            -hair.y + hair.sy * HAIR_TALL,
+            Math.max(...hair.map(topOf)),
             `${name}, chapter ${phase}, ${t.toFixed(1)} s`,
           ).toBeLessThan(UNDER_THE_WORDS);
         }

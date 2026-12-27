@@ -33,6 +33,9 @@ export const radiusAt = (y: number) =>
 /** How far from the nearest rib a height is: 0 on it, 1 between two. */
 export const betweenRibs = (y: number) =>
   Math.abs(Math.sin(((y - FOOT) / (TOP - FOOT)) * RIBS * Math.PI));
+/** Which fold of its paper a height is on, from its foot up. */
+export const foldAt = (y: number) =>
+  Math.floor(((y - FOOT) / (TOP - FOOT)) * RIBS);
 /** How far out its paper is at a height, puff and all. */
 export const skinAt = (y: number) =>
   radiusAt(y) * (0.97 + 0.075 * betweenRibs(y) ** 0.6);

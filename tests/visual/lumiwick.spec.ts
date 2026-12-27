@@ -243,7 +243,7 @@ test("each attack winds up from its warning and follows through from its cast", 
     // off it, and it has a furious face
     expect(having(one, /^(burns\d|lock\d|ember\d)$/)).toBe(0);
     expect(three.parts.burns3).toBeTruthy();
-    expect(having(three, /^lock\d$/)).toBeGreaterThanOrEqual(4);
+    expect(having(three, /^lock\d$/)).toBe(3);
     expect(having(three, /^ember\d$/)).toBeGreaterThan(2);
     expect(three.parts.eyes.frame).toMatch(/_furious$/);
   }

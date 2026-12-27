@@ -182,7 +182,7 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 | Tidelotl  | a pout, gills up, darker skin, drops leap    | slit eyes, gills flared, deep blue, its spots lit  |
 | Snoozaku  | one eye opens, tufts along its back          | teeth, its fur on end, a constellation on its coat |
 | Prismell  | a pout, crystal buds, seams alight           | hot colors, the crystal stands on end              |
-| Lumiwick  | brows down, holes singed, two locks stand up | a mane of fire, teeth, its paper burning, embers   |
+| Lumiwick  | brows down, holes singed, two licks stand up | a mane of fire, teeth, its paper burning, embers   |
 | The twins | Fizz stops smiling, Crackle scowls, sparks   | slit eyes, teeth, their clouds on end              |
 
 ### What the owner and the reviews asked, so it isn't undone
@@ -221,6 +221,8 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   Inkpurr's tail and crest turn from ink to molten gold on their way out
   (`paintRunning` in `inkpurr/gilt.ts`); Snoozaku has a cap of cloth of gold
   with violet stars, a gold pompom and gold claws (`snoozaku/gilt.ts`).
+  Lumiwick has every other fold of its paper in gold leaf
+  (`lumiwick-hairdo/gilt.ts`).
 - The twins' little bolts are rooted on the bell's edge and end in one thin
   tip, in three shapes that take turns. Forked and loose in the air, one read
   as a letter.

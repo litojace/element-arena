@@ -20,20 +20,23 @@ interface Lock {
   which: 0 | 1;
   way: 1 | -1;
 }
-/** In the order its temper raises them. */
+/**
+ * In the order its temper raises them. All stand up out of the top of it: one
+ * that leaned out at the side looked like a stick.
+ */
 const LOCKS: Lock[] = [
-  { x: 8, up: 44, lean: 0.12, size: 1.15, which: 0, way: 1 },
-  { x: -30, up: 34, lean: -0.5, size: 1.2, which: 1, way: 1 },
-  { x: 58, up: 14, lean: 0.95, size: 1.15, which: 0, way: -1 },
-  { x: 40, up: 36, lean: 0.52, size: 1.1, which: 1, way: -1 },
-  { x: -62, up: 4, lean: -1.3, size: 1.15, which: 0, way: 1 },
+  { x: 4, up: 38, lean: 0.08, size: 1.05, which: 0, way: 1 },
+  { x: -32, up: 42, lean: -0.42, size: 1.3, which: 1, way: 1 },
+  { x: 42, up: 40, lean: 0.12, size: 1.2, which: 1, way: -1 },
 ];
+/** How much broader they are than they were drawn: licks, never sticks. */
+const STOUT = 1.45;
 /**
  * How high over the floor its hair may stand (units), so it stays under the
  * raid's words as it roars and leaps; and how tall its hair is, stray locks in.
  */
 const CEILING = 296;
-export const HAIR_TALL = 128;
+const HAIR_TALL = 128;
 /** What is left of its height to stay under that. */
 export const roomFor = (rim: number, tall: number) =>
   clamp((CEILING - rim) / (HAIR_TALL * tall), 0.45, 1);
@@ -67,7 +70,7 @@ export function layHair(stage: LumiStage) {
   layLocks(
     stage,
     at,
-    Math.max(of("loose"), burst * 5) * (1 - smooth(0, 0.6, gone)),
+    Math.max(of("loose"), burst * LOCKS.length) * (1 - smooth(0, 0.6, gone)),
     grown,
     room,
   );
@@ -122,7 +125,7 @@ function layLocks(
       at.y - high * SIZE * grown * room,
       flip * lean * (1 + 0.5 * P.dive) + P.curlRot,
       live * Math.min(1, up * 3),
-      flip * way * size * grown * lerp(0.5, 1, up),
+      flip * way * size * STOUT * grown * lerp(0.5, 1, up),
       size * grown * up * room,
     );
   });
