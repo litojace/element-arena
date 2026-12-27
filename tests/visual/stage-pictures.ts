@@ -203,14 +203,15 @@ export const photograph = (
             await until(`${id}'s first frame`, () => !host.ariaBusy);
             reseed();
             preview!.replay();
-            if (stage === "lobby" && slot !== "aura") {
-              // The first frame of a replay forgets any move: ask after it.
-              step(0);
-              if (
-                !preview!.play(slot === "entrance" ? "wave" : "victory", 3000)
-              )
-                throw new Error(`stage "lobby": ${id} was refused`);
-            }
+            // A replay's first frame is its time zero, however late it comes
+            // (shop-preview.ts), and forgets any move: count and ask after it.
+            step(0);
+            if (
+              stage === "lobby" &&
+              slot !== "aura" &&
+              !preview!.play(slot === "entrance" ? "wave" : "victory", 3000)
+            )
+              throw new Error(`stage "lobby": ${id} was refused`);
             let ms = 0;
             for (const moment of moments) {
               for (; ms < moment; ms += FRAME) step(FRAME);
