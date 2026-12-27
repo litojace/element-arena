@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 import { openLobby, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -55,6 +56,13 @@ async function lobby(
   await alreadyTold(page, told);
   return openLobby(page);
 }
+/** Each chapter's title as PLAY names it: its region's name until it is in. */
+const chapterTitles = (lang: Locale) => {
+  const words = MESSAGES[lang] as Record<string, string>;
+  return [1, 2, 3, 4, 5, 6, 7].map(
+    (n) => words[`story.ch${n}.title`] ?? words[`storymap.region.${n}`],
+  );
+};
 const rect = (page: Page, selector: string) =>
   page.locator(selector).evaluate((e) => {
     const { x, y, width, height } = e.getBoundingClientRect();
@@ -286,13 +294,56 @@ test.describe("a phone", () => {
       await snap(page, info, `story-card-667x375-${lang}`);
     });
 
-  for (const still of [false, true])
-    test(`the next lamp ${still ? "stays lit with Reduce motion" : "fades in and out"}`, async ({
+  test("PLAY's picture is fetched before PLAY opens", async ({ page }) => {
+    await lobby(page, NEXT);
+    await expect(page.locator(".story-card")).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          performance
+            .getEntriesByType("resource")
+            .some((file) => file.name.includes("c2-scene.webp")),
+        ),
+      )
+      .toBe(true);
+  });
+
+  // Every chapter's title, today's and the next ones', under "Ch. 1 · Stage 4".
+  for (const lang of Object.keys(MESSAGES) as Locale[])
+    test(`no chapter's title leaves a word alone on PLAY, ${lang}`, async ({
       page,
     }) => {
-      if (still)
-        await page.addInitScript(() =>
-          localStorage.setItem("ea-reduce-motion", "on"),
+      await lobby(page, UNDERWAY, { lang });
+      await openPlayModes(page);
+      await settle(page);
+      const alone = await page
+        .locator(".is-story .pm-line > span")
+        .last()
+        .evaluate((line, titles) => {
+          const bad: string[] = [];
+          for (const title of titles) {
+            line.textContent = title;
+            const range = document.createRange();
+            range.selectNodeContents(line);
+            const widths = [...range.getClientRects()].map((r) => r.width);
+            if (widths.length > 2 || widths.at(-1)! < Math.max(...widths) * 0.4)
+              bad.push(`${title}: ${widths.map(Math.round).join(" / ")} px`);
+          }
+          return bad;
+        }, chapterTitles(lang));
+      expect(alone).toEqual([]);
+    });
+
+  for (const [name, key, value] of [
+    ["fades in and out"],
+    ["stays lit with Reduce motion", "ea-reduce-motion", "on"],
+    ["stays lit on Low", "ea-graphics", "low"],
+  ])
+    test(`the next lamp ${name}`, async ({ page }) => {
+      if (key)
+        await page.addInitScript(
+          ([k, v]) => localStorage.setItem(k, v),
+          [key, value],
         );
       await lobby(page, UNDERWAY);
       const next = page.locator(".story-lamp-light.is-next");
@@ -305,7 +356,7 @@ test.describe("a phone", () => {
         }
         return all;
       });
-      if (still) expect(new Set(seen)).toEqual(new Set([1]));
+      if (key) expect(new Set(seen)).toEqual(new Set([1]));
       else expect(Math.max(...seen) - Math.min(...seen)).toBeGreaterThan(0.5);
     });
 

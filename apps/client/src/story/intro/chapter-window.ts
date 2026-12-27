@@ -21,9 +21,22 @@ type Chapter = StoryNow["chapter"];
 const scenery = (name: string) => {
   const url = PAINTED[`./painted/${name}.webp`];
   return url
-    ? `<img class="sw-scenery" src="${url}" alt="" decoding="async" draggable="false">`
+    ? `<img class="sw-scenery" src="${url}" alt="" decoding="sync" draggable="false">`
     : "";
 };
+const sceneOf = (chapter: Chapter) => `${chapter.id}-scene`;
+/** The ground made ready, kept so the browser doesn't let it go. */
+const ready = new Map<string, HTMLImageElement>();
+/** Fetch a chapter's ground while the Lobby shows, so PLAY opens with it
+ *  instead of a bare field for a moment. */
+export function readyChapterScene(chapter: Chapter) {
+  const name = sceneOf(chapter);
+  const url = PAINTED[`./painted/${name}.webp`];
+  if (!url || ready.has(name)) return;
+  const picture = new Image();
+  picture.src = url;
+  ready.set(name, picture);
+}
 const field = (chapter: Chapter) =>
   `var(--el-${CHARACTERS[chapter.leads[0]].element.toLowerCase()})`;
 /** The whole fighter as one picture, in the game's own look. */
@@ -35,7 +48,7 @@ export const nightPicture = () => scenery("night");
 
 /** Both leads on the chapter's ground, the second in front on the left. */
 export const chapterScene = (chapter: Chapter) =>
-  `<span class="sw-scene" aria-hidden="true" style="--sw-field:${field(chapter)}">${scenery(`${chapter.id}-scene`)}${chapter.leads
+  `<span class="sw-scene" aria-hidden="true" style="--sw-field:${field(chapter)}">${scenery(sceneOf(chapter))}${chapter.leads
     .slice(0, 2)
     .reverse()
     .map((id) => `<span class="sw-lead">${lead(id)}</span>`)

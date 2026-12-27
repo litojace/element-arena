@@ -11,7 +11,7 @@ import { newTag } from "../../new-marks/marks";
 import { esc } from "../../ui/components";
 import { setInner } from "../../ui/patch";
 import { chapterTitle } from "../world/region-words";
-import { nightPicture } from "./chapter-window";
+import { nightPicture, readyChapterScene } from "./chapter-window";
 import { nightLamps } from "./night-lamps";
 import type { StoryNow } from "./story-now";
 
@@ -80,6 +80,7 @@ export function syncStoryCard(
     );
     column.append(card);
   }
+  readyChapterScene(now.chapter);
   const label = storyCardLabel(now);
   if (card.getAttribute("aria-label") !== label) {
     card.setAttribute("aria-label", label);

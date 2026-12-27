@@ -29,6 +29,12 @@ It is the Journey card's, at every screen size and in every state (owner,
 card takes that size, 12 px under it. A party's row stands clear of both
 (`--corner-h`, `lobby-party.css`).
 
+It is the premiere's night (owner, 27 Dec: "uh làm theo C đi"): seven lamps
+on a string, one a chapter (`night-lamps.ts`), lit for each chapter finished.
+The next one fades in and out; with Reduce motion or on Low it stays lit. Under them,
+the story's name, then where you are and your stars. The NEW mark grows
+outward from its top left corner, clear of the first lamp.
+
 The Lobby's card is the short way: it opens the trail of the next stage.
 PLAY's opens the world map.
 
@@ -55,12 +61,12 @@ It gives nothing away: never who the wrong note is, or why.
 
 ## A new chapter
 
-Both cards show the chapter's own leads (`leads` in the shared catalog) over
-its own scenery. Paint its two pictures from the comic's:
+PLAY's card shows the chapter's own leads (`leads` in the shared catalog) over
+its own scenery. Paint that picture from the comic's:
 
 ```bash
 python3 scripts/story-windows/paint.py
 ```
 
 then commit `story/intro/painted/`. `tests/unit/story-now.test.ts` fails for
-a chapter without them.
+a chapter without it.
