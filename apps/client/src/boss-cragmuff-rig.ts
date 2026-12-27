@@ -17,6 +17,7 @@ import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { buildAtlas } from "./boss-cragmuff-art";
 import {
   keepPage,
+  pageAtHand,
   pageTexture,
   queuePage,
   type DesignPage,
@@ -36,7 +37,6 @@ import {
   type CragmuffPose,
   type Phase,
 } from "./boss-cragmuff";
-import { pictureNow } from "./boss-redesign/stand-in/late-page";
 import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export const CRAGMUFF_ATLAS = "cragmuff-atlas";
@@ -139,10 +139,9 @@ export const prepaintAtlas = (look: CragmuffLookId = "raid") => {
 export async function readyAtlas(look: CragmuffLookId) {
   const page = designPage(look);
   if (!page?.picture) prepaintAtlas(look);
-  const image = page?.picture && (await pictureNow(page.key, page.picture.url));
+  const placePicture = await pageAtHand(page);
   return (scene: Phaser.Scene) => {
-    if (image && page && !scene.textures.exists(page.key))
-      scene.textures.addImage(page.key, image);
+    placePicture(scene);
     atlas(scene, look);
   };
 }

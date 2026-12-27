@@ -389,8 +389,8 @@ It is not in the game's build or on the website, and nothing links to it:
 | Some names are turned down; a picture can be removed      | `name-filter.ts`; `arena_admin_avatar_photo`. There is no way to rename a player              |
 | Coins have no expiry and can't be sent or cashed out      | Section 3's table                                                                             |
 | Guests can't buy; one Founder pack per account            | `docs/coin-packs.md`, `docs/founder-pack.md`                                                  |
-| Bonus coins arrive with the rest, and leave with a refund | `coin-packs.ts`; `20261226130000_coin_packs.sql`                                              |
-| A refund takes bought coins only; earned are spent first  | `20261226140000_refund_bought_coins.sql`, for the coin packs and the Founder pack             |
+| Bonus coins arrive with the rest, and leave with a refund | `coin-packs.ts`; `20261227130000_coin_packs.sql`                                              |
+| A refund takes bought coins only; earned are spent first  | `20261227140000_refund_bought_coins.sql`, for the coin packs and the Founder pack             |
 | Chat stops, suspension, deletion                          | `arena_admin_chat_ban`, `arena_admin_set_suspended` (coins stay), `arena_admin_delete_player` |
 | A suspended player can delete the account                 | `server.ts` (`authorize`), in the pull request for suspended players: on main first           |
 | Void Shards are never sold                                | Section 3's table                                                                             |
@@ -479,7 +479,7 @@ On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
 - Between sign-in and the Lobby: the panel with both pages, **Agree** and **Log
   out**. New and existing players, guests too. Once for each `TERMS_VERSION`; a
   small correction to the page keeps the old date and asks nobody.
-- Kept in `arena_terms_agreements` (migration `20261226150000`): player, version
+- Kept in `arena_terms_agreements` (migration `20261227150000`): player, version
   and time. A guest who saves the account keeps it. It goes with the account.
 - **Nobody is ever kept out.** The server only keeps and tells the answer
   (`apps/server/src/legal/terms-routes.ts`): apps 1.0 and 1.1 can't ask and play

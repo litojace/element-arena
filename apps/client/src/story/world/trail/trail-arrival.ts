@@ -1,6 +1,7 @@
 /**
  * What changed since the player last looked at a chapter's trail, played
- * once (owner, 21 Dec): the stars just won fill in, the road draws itself
+ * once (owner, 21 Dec): the stars just won fill in, the place turns if one
+ * of them turns it (its tide comes in), the road draws itself
  * on to the newly opened stop, the champion's token hops along it and the
  * new stop pops in, the view gliding along, then on to the stop whose card
  * is shown if the token went elsewhere. Everything fades and scales
@@ -28,6 +29,8 @@ export interface ArrivalScene {
   pan: TrailPan;
   /** The trail's measured height in pixels. */
   height: () => number;
+  /** The place turns, once the stars that turn it are in (trail-turning.ts). */
+  turn?: () => Promise<void>;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -180,6 +183,7 @@ export async function playArrival(s: ArrivalScene) {
     }, k * 240);
   });
   if (stars.length) await wait(stars.length * 240 + 420);
+  await s.turn?.();
 
   const t = token(s);
   const forward = from >= 0 && s.tokenTo > from;
