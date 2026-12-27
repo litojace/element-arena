@@ -4,7 +4,7 @@ import { countTextures, instrument, label, type Made } from "./made-in-fight";
 import { onceQuiet, openFloorRoom, type FloorRoom } from "./story-floor-room";
 
 /*
- * The finale's rooms played live, start to end, on High (the heaviest): no
+ * The finale's rooms, and chapter 4's mortar, played live, start to end, on High (the heaviest): no
  * frame draws more effects than one champion's kit may
  * (effect-budget.spec.ts), and nothing is made or fetched in the fight
  * (match-nothing-loads.spec.ts).
@@ -19,6 +19,7 @@ const ROOMS: readonly {
   { scene: "octave", until: "hang", seconds: 80 },
   { scene: "tussle", until: "note", seconds: 30 },
   { scene: "shy", seconds: 14 },
+  { scene: "pound", seconds: 14 },
 ];
 
 for (const { scene, until, seconds } of ROOMS)

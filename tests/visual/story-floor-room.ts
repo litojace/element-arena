@@ -1,4 +1,4 @@
-/** A floor game of the finale in the real battle scene, for its specs. */
+/** A floor game of the finale, or a stage with somebody to look after, in the real battle scene, for its specs. */
 import { expect, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import {
@@ -11,7 +11,7 @@ import {
 import { ISLAND, setInsets } from "./ui-measure";
 
 export interface FloorRoom {
-  scene: "shy" | "octave" | "tussle";
+  scene: "shy" | "octave" | "tussle" | "pound";
   /** First Tussle's last page isn't read yet: the press will open it. */
   lastPage?: boolean;
 }

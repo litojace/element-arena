@@ -1,5 +1,6 @@
 /**
- * Local capture fixture: a stage of the finale as the server builds it, run
+ * Local capture fixture: a stage of the finale, or chapter 4's mortar to look
+ * after ("pound"), as the server builds it, run
  * in the page with no accounts or rewards. The client sees its snapshots as
  * it would a real room's. `step` runs the room on, with the hands given;
  * `play` runs it live, frame by frame. After `playAs`, what the client sends
@@ -19,6 +20,7 @@ import {
   FINALE_T4,
   FINALE_T5,
 } from "../../../packages/shared/src/story/chapters/finale";
+import { storyStage } from "../../../packages/shared/src/story/catalog";
 import { storyRoomPlan } from "../../../packages/shared/src/story/room-plan";
 import {
   createStoryRoom,
@@ -40,8 +42,13 @@ export { KEEPER_ROWS } from "../../../apps/client/src/story/octave/keeper-table"
 /** What the player does in a tick; "dance": what the Octave asks. */
 type Hands = Partial<Input> | "dance";
 
-/** The finale's stages a scene is played in. */
-const STAGES = { shy: FINALE_T3, octave: FINALE_T4, tussle: FINALE_T5 };
+/** The stage a scene is played in, and its chapter. */
+const STAGES = {
+  shy: { chapter: FINALE_CHAPTER, stage: FINALE_T3 },
+  octave: { chapter: FINALE_CHAPTER, stage: FINALE_T4 },
+  tussle: { chapter: FINALE_CHAPTER, stage: FINALE_T5 },
+  pound: storyStage("c4-t7")!,
+};
 
 /** Panel 17's page is ready behind First Tussle (its loading screen's work). */
 export const lastPageMade = () => lastPage.made;
@@ -89,7 +96,7 @@ export function createFloorDemo(
   brief = false,
   scene: keyof typeof STAGES = "tussle",
 ) {
-  const stage = STAGES[scene];
+  const { chapter, stage } = STAGES[scene];
   const plan = storyRoomPlan(stage, false, 4242, champion);
   const arena = createStoryRoom("STORY42", plan);
   // The client skips events whose id it has passed (CLAUDE.md).
@@ -100,7 +107,7 @@ export function createFloorDemo(
     {
       accountId: "demo",
       playerId: me.id,
-      chapter: FINALE_CHAPTER,
+      chapter,
       stage,
       plan,
     },
@@ -135,7 +142,7 @@ export function createFloorDemo(
   };
   /** The client's own inputs move you. */
   let sends = false;
-  const saves = savesWin(arena, FINALE_CHAPTER, (event, payload) =>
+  const saves = savesWin(arena, chapter, (event, payload) =>
     w.__sock?.fire(event, payload),
   );
   const tick = (hands?: Hands) => {
