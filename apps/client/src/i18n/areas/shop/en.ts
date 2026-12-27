@@ -349,7 +349,7 @@ export const shop = {
   "shop.skin.lumoth-rainy-day": "Dewdrop",
   "shop.skin.mystowl-rainy-day": "Storm Watcher",
   "shop.skin.terradon-rainy-day": "Lily Pad",
-  "shop.skin.duskveil-rainy-day": "Grey Skies",
+  "shop.skin.duskveil-rainy-day": "Gray Skies",
   "shop.skin.coilemur-rainy-day": "Puddle Skipper",
   "shop.skin.pyranda-rainy-day": "Rubber Ducky",
   "shop.skin.glacelle-rainy-day": "Mizzle",
