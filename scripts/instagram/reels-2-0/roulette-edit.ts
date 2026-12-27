@@ -11,15 +11,17 @@ const beats = (n: number) => Math.round(n * beatFrames("pvp"));
 const dealt = ROUNDS.map((_, i) =>
   beats(ROUNDS.slice(0, i + 1).reduce((a, b) => a + b)),
 );
-/** Over your fighter's head, whoever it is this round (px). */
 const perUnit = REEL.height / VIEW.high;
-const YOU = {
+/** How far your fighter reaches above its spot each round, ears and antennae too. */
+const TALL = [41, 53, 41, 41];
+/** "YOU" right on its head: any higher and it names whoever stands behind. */
+const you = (round: number) => ({
   over: Math.round(REEL.width / 2 + (SPOTS.you[0] - VIEW.x) * perUnit),
   top: Math.round(
-    REEL.height / 2 + (SPOTS.you[1] - 64 - VIEW.y) * perUnit - 78,
+    REEL.height / 2 + (SPOTS.you[1] - TALL[round] - VIEW.y) * perUnit - 98,
   ),
-};
-const TOP = 300;
+});
+const TOP = 272;
 /** Till here in round 3 the mortar has landed (s). */
 const LANDED = 2.95;
 
@@ -44,7 +46,7 @@ export const ROULETTE_EDITS: Record<string, Reel> = {
       ...ROUNDS.map((_, i) => ({
         text: "YOU",
         on: [i, i] as [number, number],
-        ...YOU,
+        ...you(i),
         stays: i === 3 ? 1.6 : 0.75,
       })),
     ],

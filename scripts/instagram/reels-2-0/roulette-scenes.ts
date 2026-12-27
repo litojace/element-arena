@@ -16,11 +16,11 @@ const RIGHT = "p4";
 export const SPOTS: Record<"you" | "rival" | "left" | "right", Place> = {
   you: [806, 368],
   rival: [1000, 340],
-  left: [772, 212],
-  right: [1012, 208],
+  left: [809, 258],
+  right: [975, 258],
 };
 /** What the picture shows: x and y of its middle, and how high it is. */
-export const VIEW = { x: 892, y: 318, high: 480 };
+export const VIEW = { x: 892, y: 308, high: 480 };
 /** Straight down the picture: whoever looks there looks at us. */
 const AT_US: Place = [892, 9000];
 
@@ -34,32 +34,27 @@ const shot = (at: number, aim: Target, whom: Target): Act[] => [
   looks(at + 0.24, whom),
 ];
 
-/** Nobody fires this long (s) before and after the round's blow. */
-const HUSH = 0.55;
+/** Nobody at the back fires this long (s) after the round's blow. */
+const HUSH = 0.62;
 /**
- * The two at the back fight on by themselves: they close in, zigzag, with a
- * shot now and then that passes under the other.
+ * The two at the back fight on by themselves: one shoots over the other's
+ * head, who runs across under it, and they swap sides, each on its own lane.
  */
 function skirmish(seat: "left" | "right", blow: number, seconds: number) {
-  // In a longer round they take their time, or they end under its words.
-  const every = seconds > 4 ? 1.1 : 0.8;
-  const [x, y] = SPOTS[seat];
-  const other = seat === "left" ? RIGHT : LEFT;
-  const inward = seat === "left" ? 1 : -1;
-  const late = seat === "left" ? 0 : 0.22;
+  const left = seat === "left";
+  const [west, east] = [SPOTS.left[0], SPOTS.right[0]];
+  const lane = left ? 252 : 268;
+  const other = left ? RIGHT : LEFT;
+  const over = (x: number): Place => [x, 190];
   const acts: Act[] = [looks(-0.4, other)];
-  // Always closer, never straight up or down: it keeps its side to us.
-  const step = (i: number): Place => [
-    x + 13 * (i + 1) * inward,
-    y + (i % 2 ? 0 : 10),
-  ];
-  for (let i = 0, at = 0.7 + late; at < seconds - 0.2; i++, at += every) {
-    acts.push(runs(at, step(i)));
-    const fires = at + 0.26;
-    // Where the other stands by then, and well below its feet.
-    const past: Place = [2 * VIEW.x - step(i)[0], y + 66];
-    if (i % 2 === 0 && Math.abs(fires + 0.1 - blow) > HUSH + 0.1)
-      acts.push(...shot(fires, past, other));
+  // Left shoots and they swap; right (now in the west) shoots, and so on.
+  const swaps = [0.74, blow + HUSH, blow + HUSH + 1.55];
+  for (const [i, at] of swaps.entries()) {
+    if (at > seconds - 0.2) break;
+    const to: Place = [left === (i % 2 === 0) ? east : west, lane];
+    if (left === (i % 2 === 0))
+      acts.push(...shot(at, over(east), other), runs(at + 0.36, to));
+    else acts.push(runs(at, to));
   }
   return acts;
 }
