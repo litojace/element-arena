@@ -1,5 +1,6 @@
 import { smiling } from "../art/mouths";
 import { mixHex } from "../champion-markings";
+import { commonMarks } from "../skins/common-marks";
 import {
   airLight,
   definitions,
@@ -38,9 +39,11 @@ const BLUSH = "#ff8a72";
 const TOWEL = "#fffdf6";
 
 /** Every tone comes from the palette worn, so a skin recolors all of it. */
-function tonesOf({ palette: p, replaced }: RedesignContext) {
+function tonesOf({ palette: p, replaced, skin }: RedesignContext) {
   return {
     p,
+    /** What the skin says of the fruit, its sun and their light. */
+    sun: commonMarks(skin).sun,
     /** No sun on its head, no sunlight on its fur (a hat in its place). */
     sunless: replaced.includes("flame"),
     lit: mixHex(p.light, "#ffffff", 0.35),
@@ -70,16 +73,22 @@ function sun(k: Kit, t: Tones, dir: RedesignView) {
       [1, t.p.glow, 0],
     ],
   );
+  const [lit, peel, shade] = t.sun?.fruit ?? [
+    "#fff6b8",
+    mixHex(t.p.accent, "#ffffff", 0.12),
+    mixHex(t.p.accent, "#d9560c", 0.6),
+  ];
   const skin = k.radial(
     "yuzu",
     [x - 5, y - 6, 25],
     [
-      [0, "#fff6b8"],
-      [0.42, mixHex(t.p.accent, "#ffffff", 0.12)],
-      [1, mixHex(t.p.accent, "#d9560c", 0.6)],
+      [0, lit],
+      [0.42, peel],
+      [1, shade],
     ],
   );
-  const ray = mixHex(t.p.glow, t.p.accent, 0.3);
+  const pores = t.sun?.pores ?? "#c9600f",
+    ray = t.sun?.rays ?? mixHex(t.p.glow, t.p.accent, 0.3);
   const at = (rad: number, a: number) =>
     `${(x + Math.cos(a) * rad).toFixed(1)} ${(y + Math.sin(a) * rad).toFixed(1)}`;
   const count = 10,
@@ -103,7 +112,7 @@ function sun(k: Kit, t: Tones, dir: RedesignView) {
       [-1, 8],
       [8, -1],
     ]
-      .map(([dx, dy]) => dot(x + dx, y + dy, 0.9, 0.9, "#c9600f", 0.55))
+      .map(([dx, dy]) => dot(x + dx, y + dy, 0.9, 0.9, pores, 0.55))
       .join("") +
     line(
       `M${x - 9} ${y - 2}Q${x - 8} ${y - 9} ${x - 1} ${y - 10}`,
@@ -128,6 +137,17 @@ function sun(k: Kit, t: Tones, dir: RedesignView) {
 }
 /** The sun's light on the coat, falling off with the distance from it. */
 const sunlit = (t: Tones) => mixHex(t.p.glow, "#ffffff", 0.45);
+/** Half clear, so the coat shows through; a skin's own light is laid solid. */
+const crownStops = (t: Tones): [number, string, number][] =>
+  t.sun
+    ? [
+        [0.4, t.sun.fringe[0], 1],
+        [0.85, t.sun.fringe[1], 1],
+      ]
+    : [
+        [0.45, sunlit(t), 0.85],
+        [1, t.p.glow, 0.12],
+      ];
 /**
  * Where it falls on the head: a pool on the crown that ends in locks of fur,
  * and the small dark spot where the fruit sits.
@@ -140,16 +160,12 @@ const crownLight = (k: Kit, t: Tones, x: number) =>
         k.radial(
           "crown",
           [x, 46, 54],
-          [
-            [0, "#ffffff", 0.98],
-            [0.45, sunlit(t), 0.85],
-            [1, t.p.glow, 0.12],
-          ],
+          [[0, "#ffffff", 0.98], ...crownStops(t)],
         ),
       ) + dot(x, 56.5, 11, 3.2, t.ember, 0.55);
 /** Where it catches the shoulders and the rump below. */
 const shoulderLight = (t: Tones, d: string) =>
-  t.sunless ? "" : flat(d, sunlit(t), 0.62);
+  t.sunless ? "" : t.sun ? flat(d, t.sun.fringe[1]) : flat(d, sunlit(t), 0.62);
 /** The coat, from the light at the crown down. */
 const headFur = (k: Kit, t: Tones) =>
   k.linear(

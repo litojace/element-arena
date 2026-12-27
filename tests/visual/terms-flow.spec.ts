@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { settle, snap } from "./helpers";
 
 // When the Terms panel comes on the way in (lobby/hub.ts,
@@ -127,4 +128,56 @@ test("an invite waits for the yes, then joins", async ({ page }) => {
   await expect
     .poll(joins)
     .toEqual([expect.objectContaining({ code: "ABC123" })]);
+});
+
+// Somebody who doesn't agree can still delete the account: the form the
+// suspended screen has (screens/gate-deletion.ts).
+test("no to the Terms: the account can be deleted from the panel", async ({
+  page,
+}) => {
+  const m = MESSAGES.en;
+  await open(page, { agreed: null });
+  await expect(panel(page)).toBeVisible({ timeout: 30_000 });
+  const opener = panel(page).getByRole("button", { name: m["players.delete"] });
+  await opener.click();
+  const card = page.locator("#gate-auth");
+  const input = card.locator("[data-profile-delete-form] input");
+  await expect(input).toBeFocused();
+  await expect(card).toContainText(m["players.delete.account"]);
+  // The form alone: no Agree to press by mistake.
+  await expect(page.locator("[data-terms-agree]")).toHaveCount(0);
+
+  // Cancel goes back to the panel, and Agree still works there.
+  await card.getByRole("button", { name: m["players.cancel"] }).click();
+  await expect(opener).toBeFocused();
+  await expect(page.locator("[data-terms-agree]")).toBeEnabled();
+
+  // Deleted: signed out, at the log-in form, with no yes ever sent.
+  await opener.click();
+  await page.evaluate(() => {
+    (window as any).__suspended = { deletes: [] };
+  });
+  await input.fill("delete");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".auth-panel")).toBeVisible();
+  expect(
+    await page.evaluate(() => (window as any).__suspended.deletes),
+  ).toEqual([{ confirm: true }]);
+  expect(await yes(page)).toEqual([]);
+});
+
+test("back from the delete form, Agree and Log out still work", async ({
+  page,
+}) => {
+  const m = MESSAGES.en;
+  await open(page, { agreed: null });
+  await expect(panel(page)).toBeVisible({ timeout: 30_000 });
+  await panel(page).getByRole("button", { name: m["players.delete"] }).click();
+  await page
+    .locator("#gate-auth")
+    .getByRole("button", { name: m["players.cancel"] })
+    .click();
+  await page.locator("[data-terms-agree]").click();
+  await expect(lobby(page)).toBeVisible({ timeout: 30_000 });
+  expect(await yes(page)).toEqual([{ version: VERSION }]);
 });

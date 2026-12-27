@@ -487,7 +487,7 @@ export const shop = {
   "shop.skin.pangrove-goldmend": "Bloomglaze",
   "shop.skin.mossloth-goldmend": "Lotus Relic",
   "shop.skin.voltkit-midnight": "Midnight",
-  "shop.skin.voltkit-midnight.text": "Navy fur, cyan cheeks",
+  "shop.skin.voltkit-midnight.text": "Navy fur, cyan goggles",
   "shop.skin.voltkit-peach-fizz": "Peach Fizz",
   "shop.skin.voltkit-peach-fizz.text": "Peach and pink",
   "shop.skin.voltkit-mint-static": "Mint Static",
@@ -548,11 +548,11 @@ export const shop = {
   "shop.skin.tidefin-moontide.text":
     "Deep-sea armor with a steel dorsal fin and tide-green runes",
   "shop.skin.auralynx-snowshoe": "Snowshoe",
-  "shop.skin.auralynx-snowshoe.text": "White fur, ice-blue fists",
+  "shop.skin.auralynx-snowshoe.text": "White fur, ice-blue crystals",
   "shop.skin.auralynx-desert": "Desert",
-  "shop.skin.auralynx-desert.text": "Tan fur, amber fists",
+  "shop.skin.auralynx-desert.text": "Tan fur, amber crystals",
   "shop.skin.auralynx-twilight": "Twilight",
-  "shop.skin.auralynx-twilight.text": "Purple fur, rose fists",
+  "shop.skin.auralynx-twilight.text": "Purple fur, rose crystals",
   "shop.skin.auralynx-cherry-blossom": "Cherry Blossom",
   "shop.skin.auralynx-cherry-blossom.text":
     "A blossom-pink robe; petals drift as it dashes",
@@ -572,7 +572,7 @@ export const shop = {
   "shop.skin.lumoth-peachy": "Peachy",
   "shop.skin.lumoth-peachy.text": "Peach and cream",
   "shop.skin.lumoth-dusk": "Dusk",
-  "shop.skin.lumoth-dusk.text": "Lilac and navy",
+  "shop.skin.lumoth-dusk.text": "Lilac with pale fluff",
   "shop.skin.lumoth-rosy-maple": "Rosy Maple",
   "shop.skin.lumoth-rosy-maple.text":
     "Pink and buttery yellow; soft dust puffs",
@@ -634,7 +634,7 @@ export const shop = {
   "shop.skin.duskveil-ghost-white": "Ghost White",
   "shop.skin.duskveil-ghost-white.text": "A pale hood and blue flame",
   "shop.skin.duskveil-teal-spirit": "Teal Spirit",
-  "shop.skin.duskveil-teal-spirit.text": "Teal flame, navy hood",
+  "shop.skin.duskveil-teal-spirit.text": "Teal flame, deep teal hood",
   "shop.skin.duskveil-pumpkin-lantern": "Pumpkin Lantern",
   "shop.skin.duskveil-pumpkin-lantern.text":
     "A round pumpkin tunic and a leafy collar; autumn leaves on dash",
@@ -697,7 +697,7 @@ export const shop = {
   "shop.skin.glacelle-lilac-tide": "Lilac Tide",
   "shop.skin.glacelle-lilac-tide.text": "Lilac and pink",
   "shop.skin.glacelle-seafoam": "Seafoam",
-  "shop.skin.glacelle-seafoam.text": "Mint and white",
+  "shop.skin.glacelle-seafoam.text": "Mint with apricot fins",
   "shop.skin.glacelle-water-lily": "Water Lily",
   "shop.skin.glacelle-water-lily.text":
     "Petal pink with a lotus bloom; dashing scatters petals",
@@ -756,7 +756,7 @@ export const shop = {
   "shop.skin.sunbara-daybreak.text":
     "A black sun with a blade corona where the yuzu sat",
   "shop.skin.astrabun-nightfall": "Nightfall",
-  "shop.skin.astrabun-nightfall.text": "Navy fur, pale gold glow",
+  "shop.skin.astrabun-nightfall.text": "Navy fur, gold moon and stars",
   "shop.skin.astrabun-sakura-mochi": "Sakura Mochi",
   "shop.skin.astrabun-sakura-mochi.text": "Cherry pink and white",
   "shop.skin.astrabun-matcha": "Matcha",
@@ -779,7 +779,7 @@ export const shop = {
   "shop.skin.wombolder-sandy": "Sandy",
   "shop.skin.wombolder-sandy.text": "Pale sand fur",
   "shop.skin.wombolder-coal": "Coal",
-  "shop.skin.wombolder-coal.text": "Coal-gray fur, green glow",
+  "shop.skin.wombolder-coal.text": "Coal-gray fur, bright green moss",
   "shop.skin.wombolder-ochre": "Ochre",
   "shop.skin.wombolder-ochre.text": "Ochre and rust",
   "shop.skin.wombolder-mushroom-hollow": "Mushroom Hollow",
@@ -823,7 +823,7 @@ export const shop = {
   "shop.skin.pangrove-frostleaf": "Frostleaf",
   "shop.skin.pangrove-frostleaf.text": "Frosted silver-blue leaves",
   "shop.skin.pangrove-jade": "Jade",
-  "shop.skin.pangrove-jade.text": "Deep jade with a gold glow",
+  "shop.skin.pangrove-jade.text": "Deep jade with a touch of gold",
   "shop.skin.pangrove-blossom": "Blossom",
   "shop.skin.pangrove-blossom.text":
     "Cherry-blossom scales and a flower crown; dashing scatters petals",

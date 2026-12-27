@@ -2,6 +2,7 @@ import { CHAMPION_OUTLINE } from "../../art-outline";
 import { smiling } from "../../art/mouths";
 import { markGroup } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
+import { commonMarks } from "../../skins/common-marks";
 import { HEAD_MARK } from "../../art/head-mark";
 import { pyrandaSweat } from "../../skins/pyranda-sweat";
 import {
@@ -58,7 +59,7 @@ const BLUSH = "#ff7f6e";
 const LAMP = "#ffc45c";
 const LEATHER = "#8f5a34";
 
-function tonesOf({ palette: p }: RedesignContext) {
+function tonesOf({ palette: p, skin }: RedesignContext) {
   const fur: Fur = {
     lit: mixHex(p.light, p.mid, 0.22),
     coat: mixHex(p.mid, p.light, 0.36),
@@ -73,7 +74,14 @@ function tonesOf({ palette: p }: RedesignContext) {
     deep: mixHex(p.dark, p.mid, 0.22),
     ink: p.dark,
   };
-  return { p, fur, sock, white: p.accent, belly: mixHex(p.light, p.mid, 0.12) };
+  return {
+    p,
+    fur,
+    sock,
+    white: p.accent,
+    belly: mixHex(p.light, p.mid, 0.12),
+    innerEar: commonMarks(skin).innerEar,
+  };
 }
 
 /** How one build is put together. */
@@ -189,7 +197,9 @@ const ear = (
     back ? t.fur.mid : t.white,
     back
       ? line(edge, t.white, 9)
-      : flat(place(b.ear.inner), t.sock.coat) +
+      : t.innerEar
+        ? flat(place(b.ear.inner), t.innerEar)
+        : flat(place(b.ear.inner), t.sock.coat) +
           flat(place(b.ear.inner), BLUSH, 0.25),
     { outline: edge },
   );
