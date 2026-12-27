@@ -978,7 +978,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   ...ARIRANG_SKINS,
   ...HUA_YUN_SKINS,
   ...ALMA_MEXICANA_SKINS,
-  skin("voltkit", "midnight", "Midnight", "common", "Navy fur, cyan cheeks"),
+  skin("voltkit", "midnight", "Midnight", "common", "Navy fur, cyan goggles"),
   skin("voltkit", "peach-fizz", "Peach Fizz", "common", "Peach and pink"),
   skin("voltkit", "mint-static", "Mint Static", "common", "Mint and white"),
   skin(
@@ -1121,10 +1121,16 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowshoe",
     "Snowshoe",
     "common",
-    "White fur, ice-blue fists",
+    "White fur, ice-blue crystals",
   ),
-  skin("auralynx", "desert", "Desert", "common", "Tan fur, amber fists"),
-  skin("auralynx", "twilight", "Twilight", "common", "Purple fur, rose fists"),
+  skin("auralynx", "desert", "Desert", "common", "Tan fur, amber crystals"),
+  skin(
+    "auralynx",
+    "twilight",
+    "Twilight",
+    "common",
+    "Purple fur, rose crystals",
+  ),
   skin(
     "auralynx",
     "cherry-blossom",
@@ -1168,7 +1174,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
 
   skin("lumoth", "lunar", "Lunar", "common", "Silver-white fluff"),
   skin("lumoth", "peachy", "Peachy", "common", "Peach and cream"),
-  skin("lumoth", "dusk", "Dusk", "common", "Lilac and navy"),
+  skin("lumoth", "dusk", "Dusk", "common", "Lilac with pale fluff"),
   skin(
     "lumoth",
     "rosy-maple",
@@ -1317,7 +1323,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "teal-spirit",
     "Teal Spirit",
     "common",
-    "Teal flame, navy hood",
+    "Teal flame, deep teal hood",
   ),
   skin(
     "duskveil",
@@ -1469,7 +1475,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
 
   skin("glacelle", "deep-sea", "Deep Sea", "common", "Navy body, cyan glow"),
   skin("glacelle", "lilac-tide", "Lilac Tide", "common", "Lilac and pink"),
-  skin("glacelle", "seafoam", "Seafoam", "common", "Mint and white"),
+  skin("glacelle", "seafoam", "Seafoam", "common", "Mint with apricot fins"),
   skin(
     "glacelle",
     "water-lily",
@@ -1610,7 +1616,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "nightfall",
     "Nightfall",
     "common",
-    "Navy fur, pale gold glow",
+    "Navy fur, gold moon and stars",
   ),
   skin(
     "astrabun",
@@ -1662,7 +1668,13 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   ),
 
   skin("wombolder", "sandy", "Sandy", "common", "Pale sand fur"),
-  skin("wombolder", "coal", "Coal", "common", "Coal-gray fur, green glow"),
+  skin(
+    "wombolder",
+    "coal",
+    "Coal",
+    "common",
+    "Coal-gray fur, bright green moss",
+  ),
   skin("wombolder", "ochre", "Ochre", "common", "Ochre and rust"),
   skin(
     "wombolder",
@@ -1763,7 +1775,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "common",
     "Frosted silver-blue leaves",
   ),
-  skin("pangrove", "jade", "Jade", "common", "Deep jade with a gold glow"),
+  skin("pangrove", "jade", "Jade", "common", "Deep jade with a touch of gold"),
   skin(
     "pangrove",
     "blossom",

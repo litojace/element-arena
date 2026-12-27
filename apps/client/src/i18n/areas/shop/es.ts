@@ -474,7 +474,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pangrove-goldmend": "Esmalte en Flor",
   "shop.skin.mossloth-goldmend": "Reliquia de Loto",
   "shop.skin.voltkit-midnight": "Medianoche",
-  "shop.skin.voltkit-midnight.text": "Pelaje azul marino, mejillas cian",
+  "shop.skin.voltkit-midnight.text": "Pelaje azul marino, goggles cian",
   "shop.skin.voltkit-peach-fizz": "Durazno Burbujeante",
   "shop.skin.voltkit-peach-fizz.text": "Durazno y rosa",
   "shop.skin.voltkit-mint-static": "Menta Estática",
@@ -537,11 +537,11 @@ const lines: Lines<typeof shop> = {
   "shop.skin.tidefin-moontide.text":
     "Armadura de mar profundo con aleta dorsal de acero y runas verde marea",
   "shop.skin.auralynx-snowshoe": "Raqueta de Nieve",
-  "shop.skin.auralynx-snowshoe.text": "Pelaje blanco, puños azul hielo",
+  "shop.skin.auralynx-snowshoe.text": "Pelaje blanco, cristales azul hielo",
   "shop.skin.auralynx-desert": "Desierto",
-  "shop.skin.auralynx-desert.text": "Pelaje canela, puños ámbar",
+  "shop.skin.auralynx-desert.text": "Pelaje canela, cristales ámbar",
   "shop.skin.auralynx-twilight": "Crepúsculo",
-  "shop.skin.auralynx-twilight.text": "Pelaje morado, puños rosa",
+  "shop.skin.auralynx-twilight.text": "Pelaje morado, cristales rosa",
   "shop.skin.auralynx-cherry-blossom": "Flor de Cerezo",
   "shop.skin.auralynx-cherry-blossom.text":
     "Túnica rosa cerezo; vuelan pétalos con el impulso",
@@ -561,7 +561,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-peachy": "Durazno",
   "shop.skin.lumoth-peachy.text": "Durazno y crema",
   "shop.skin.lumoth-dusk": "Ocaso",
-  "shop.skin.lumoth-dusk.text": "Lila y azul marino",
+  "shop.skin.lumoth-dusk.text": "Lila con pelusa clara",
   "shop.skin.lumoth-rosy-maple": "Arce Rosado",
   "shop.skin.lumoth-rosy-maple.text":
     "Rosa y amarillo mantequilla; nubecitas de polvo suave",
@@ -624,7 +624,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-ghost-white": "Blanco Fantasma",
   "shop.skin.duskveil-ghost-white.text": "Capucha pálida y llama azul",
   "shop.skin.duskveil-teal-spirit": "Espíritu Turquesa",
-  "shop.skin.duskveil-teal-spirit.text": "Llama turquesa, capucha azul marino",
+  "shop.skin.duskveil-teal-spirit.text":
+    "Llama turquesa, capucha azul petróleo",
   "shop.skin.duskveil-pumpkin-lantern": "Farol Calabaza",
   "shop.skin.duskveil-pumpkin-lantern.text":
     "Túnica redonda de calabaza y cuello de hojas; hojas de otoño con el impulso",
@@ -686,7 +687,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.glacelle-lilac-tide": "Marea Lila",
   "shop.skin.glacelle-lilac-tide.text": "Lila y rosa",
   "shop.skin.glacelle-seafoam": "Espuma de Mar",
-  "shop.skin.glacelle-seafoam.text": "Menta y blanco",
+  "shop.skin.glacelle-seafoam.text": "Menta con aletas albaricoque",
   "shop.skin.glacelle-water-lily": "Nenúfar",
   "shop.skin.glacelle-water-lily.text":
     "Rosa pétalo con flor de loto; el impulso esparce pétalos",
@@ -745,7 +746,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-daybreak.text":
     "Un sol negro con corona de hojas donde iba el yuzu",
   "shop.skin.astrabun-nightfall": "Anochecer",
-  "shop.skin.astrabun-nightfall.text": "Pelaje azul marino, brillo oro pálido",
+  "shop.skin.astrabun-nightfall.text":
+    "Pelaje azul marino, luna y estrellas doradas",
   "shop.skin.astrabun-sakura-mochi": "Sakura Mochi",
   "shop.skin.astrabun-sakura-mochi.text": "Rosa cereza y blanco",
   "shop.skin.astrabun-matcha": "Matcha",
@@ -768,7 +770,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.wombolder-sandy": "Arenoso",
   "shop.skin.wombolder-sandy.text": "Pelaje arena pálida",
   "shop.skin.wombolder-coal": "Carbón",
-  "shop.skin.wombolder-coal.text": "Pelaje gris carbón, brillo verde",
+  "shop.skin.wombolder-coal.text": "Pelaje gris carbón, musgo verde vivo",
   "shop.skin.wombolder-ochre": "Ocre",
   "shop.skin.wombolder-ochre.text": "Ocre y óxido",
   "shop.skin.wombolder-mushroom-hollow": "Hueco de Hongos",
@@ -812,7 +814,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pangrove-frostleaf": "Hoja Helada",
   "shop.skin.pangrove-frostleaf.text": "Hojas azul plata escarchadas",
   "shop.skin.pangrove-jade": "Jade",
-  "shop.skin.pangrove-jade.text": "Jade profundo con brillo dorado",
+  "shop.skin.pangrove-jade.text": "Jade profundo con un toque dorado",
   "shop.skin.pangrove-blossom": "Floración",
   "shop.skin.pangrove-blossom.text":
     "Escamas de flor de cerezo y corona de flores; el impulso esparce pétalos",

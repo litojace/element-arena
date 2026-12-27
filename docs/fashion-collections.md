@@ -46,6 +46,13 @@ lightest. Before a wave of new costumes is drawn, put one champion in a skin of
 each rank side by side, at Shop size and at battle size
 (`scripts/costumes-2-0/tier-lineup.ts`), and judge the wave against that.
 
+A Common is its five palette colors (`skin-art.ts`, `birthstone-art.ts`). Where
+one mark needs a color of its own (Mystowl's iris, Lapis's gold sun, Granite's
+speckles), it goes in `COMMON_MARKS` (`skins/common-marks.ts`), never in the
+champion's drawing: that table recolors the picture only, so skills and effects
+keep the palette. Its words name what the picture shows
+(`tests/unit/common-marks.test.ts`).
+
 ## Line weight
 
 Skins are drawn at the usual stroke widths. The game draws every line at
