@@ -65,7 +65,7 @@ export const GOING_HOME: readonly ComicPage[] = [
     7600,
     [
       ...STAYING,
-      keeper("tidelotl", { x: 20, bottom: 12, height: 62 }, "right", {
+      keeper("tidelotl", { x: 17, bottom: 12, height: 57 }, "right", {
         mood: "happy",
       }),
       keeper("lumiwick", { x: 84, bottom: 42, height: 38 }, "left", {
@@ -80,8 +80,8 @@ export const GOING_HOME: readonly ComicPage[] = [
       {
         who: "tidelotl",
         line: "story.finale.byRoyalOrder",
-        left: 28,
-        right: 40,
+        left: 6,
+        right: 58,
         top: 5,
         at: 600,
       },
