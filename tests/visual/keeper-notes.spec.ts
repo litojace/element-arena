@@ -274,12 +274,30 @@ for (const size of SIZES.filter(touched))
       expect(first.x - left, "room for a thumb and its ring").toBeGreaterThan(
         150,
       );
-      const x = () =>
-        page.evaluate(
-          () => (window as any).__plazaWorld.bodyOf("local").x as number,
-        );
-      const from = await x(),
-        touch = await context.newCDPSession(page),
+      // Judged by the page as you have walked 40 px: a slow runner that asked
+      // for your place from here came when you had left the fountain, and the
+      // keys had closed as they should (CI, 27 Dec).
+      const walked = page.evaluate(
+        () =>
+          new Promise((done) => {
+            const w = window as any,
+              x = () => w.__plazaWorld.bodyOf("local").x as number,
+              from = x(),
+              until = performance.now() + 20_000;
+            const look = () => {
+              const far = x() < from - 40;
+              if (!far && performance.now() < until)
+                return requestAnimationFrame(look);
+              done({
+                walked: far,
+                open: !document.querySelector<HTMLElement>(".pz-notes")!.hidden,
+                ringing: w.__plaza.notes().ringing,
+              });
+            };
+            look();
+          }),
+      );
+      const touch = await context.newCDPSession(page),
         finger = (type: string, points: { x: number; y: number }[]) =>
           touch.send("Input.dispatchTouchEvent", {
             type: type as "touchStart",
@@ -287,10 +305,8 @@ for (const size of SIZES.filter(touched))
           });
       await finger("touchStart", [thumb]);
       await finger("touchMove", [{ x: thumb.x - 50, y: thumb.y }]);
-      await expect.poll(x).toBeLessThan(from - 40);
+      expect(await walked).toEqual({ walked: true, open: true, ringing: [] });
       await finger("touchEnd", []);
-      expect((await notes(page)).ringing, "no note by mistake").toEqual([]);
-      await expect(bar).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
