@@ -156,7 +156,7 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
       watchedFrom: [1420, 700],
       moves: [
         { at: -1, on: ["slow", "fast"], zoom: 0.82 },
-        { at: 2, on: [802, 800], zoom: 0.92 },
+        { at: 2, on: [789, 800], zoom: 0.92 },
       ],
     },
   },
@@ -179,7 +179,7 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
         from: before(OUTSIDE, FULL, 4.5 + 0.4),
         deeds: [
           { at: -0.4, lap: OUTSIDE },
-          { at: 4.5, walk: on(-79, OUTSIDE) },
+          { at: 4.5, walk: on(-69, OUTSIDE) },
           { at: 5.5, emote: "👏" },
         ],
       },
@@ -190,7 +190,7 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
         deeds: [
           { at: -0.4, boba: true },
           { at: -0.4, lap: 0.36 },
-          { at: 4.05, walk: on(-60, 0.36) },
+          { at: 4.05, walk: on(-51, 0.36) },
           { at: 4.8, jump: true },
         ],
       },
@@ -200,9 +200,11 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
       moves: [
         { at: -1, on: ["slow", "fast"], zoom: 0.72 },
         { at: 2.3, on: ["slow", "fast"], off: [20, 0], zoom: 0.84 },
-        { at: 3.3, on: ["slow", "fast"], off: [70, -30], zoom: 0.84 },
+        { at: 3.2, on: ["slow", "fast"], off: [90, 60], zoom: 0.84 },
+        // First along, clear of the lap board, then up.
+        { at: 3.65, on: [588, 785], zoom: 0.84 },
         // Low enough for the line of words over the TOP DASH sign.
-        { at: 3.95, on: [570, 684], zoom: 0.84 },
+        { at: 4.05, on: [590, 676], zoom: 0.84 },
       ],
     },
   },

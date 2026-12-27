@@ -110,7 +110,7 @@ BOBA_EDITS["boba-race"] = {
   lines: [
     { text: "TOO SLOW?", on: [1, 1], after: 1.1, stays: 1.6, top: 272 },
     { text: "GRAB A BOBA.", on: [2, 2], after: 0.25, stays: 1.8, top: 272 },
-    { text: "TOO FAST.", on: [3, 3], after: 4.3, stays: 2.1, top: 280 },
+    { text: "TOO FAST.", on: [3, 3], after: 4.55, stays: 2, top: 272 },
   ],
   end: { colour: token("--pz-act"), seconds: 2.2 },
 };
