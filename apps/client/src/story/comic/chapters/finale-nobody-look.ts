@@ -162,11 +162,11 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           },
         ],
         actors: [
-          // (Cindrake and Glacelle would stand under Tidelotl's words, Mystowl
-          // behind Shadopus.)
+          // (Cindrake and Glacelle would stand under Tidelotl's words, Voltkit
+          // and Mystowl behind Shadopus.)
           ...holding("up").filter(
             ({ who }) =>
-              who !== "cindrake" && who !== "glacelle" && who !== "mystowl",
+              !["cindrake", "glacelle", "voltkit", "mystowl"].includes(who),
           ),
           ...TWINS_AWAY,
           {

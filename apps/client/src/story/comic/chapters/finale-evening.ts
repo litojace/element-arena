@@ -195,12 +195,19 @@ const SCENE = {
 /**
  * The same by the bench: near enough that every giant is out of the picture,
  * past its top, and those up in the air with them. You are at its edge, your
- * name past it: no name here.
+ * name past it: no name here. Tidelotl floats a little farther along its pond,
+ * and a little smaller: Terradon's words covered its pearl in Japanese.
  */
 const BY_THE_BENCH = {
   ...SCENE,
   actors: EVERYBODY.filter(({ spot }) => spot.bottom < FEET.giants).map(
-    (actor) => ({ ...actor, tag: false }),
+    (actor) => ({
+      ...actor,
+      tag: false,
+      ...(actor.who === "tidelotl" && {
+        spot: { x: 82.9, bottom: 13, height: 30 },
+      }),
+    }),
   ),
 };
 
@@ -229,8 +236,8 @@ const onTheBenchTheySay: ComicPanel = {
   ms: 6000,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -50.8, y: -47.5, zoom: 2.02 },
-    to: { x: -51, y: -48.5, zoom: 2.06 },
+    from: { x: -50.8, y: -43.5, zoom: 2.02 },
+    to: { x: -51, y: -44.5, zoom: 2.06 },
     ms: 6000,
   },
   bubbles: [

@@ -35,8 +35,8 @@ const WORDS: Record<string, readonly string[]> = {
  * Short phrases a line reads wrong without: a word that leans on the next
  * one, left behind at a line's end (好吧，被 / 你抓到了). Write each long
  * enough that only the lines it is meant for say it: a short one moves
- * other chapters' bubbles. All are chapter 4's; chapter 5 says 什么都看得见
- * and 没人睡着的地方 too.
+ * other chapters' bubbles. All are chapter 4's, but for the finale's
+ * 一百年前说; chapter 5 says 什么都看得见 and 没人睡着的地方 too.
  */
 const PHRASES: Record<string, readonly string[]> = {
   ja: list(`
@@ -48,6 +48,7 @@ const PHRASES: Record<string, readonly string[]> = {
     要做什么 从来没有谁给Snoozaku 可是做麻薯 捣麻薯 就全跑 它就躲 麻薯香
     不用担心 一百只猫 一个音都 让它停下 怎么是大晴天 睡着觉也能
     没人睡着的地方 就是以前切磋
+    一百年前说
   `),
 };
 
