@@ -153,10 +153,13 @@ function atlas(scene: Phaser.Scene): {
   return { key, frames: built.frames };
 }
 
-/** The trail's spots as images: they lie still on the floor as he moves on. */
-const trailPlacements = (spots: Shown[]): Placement[] =>
+/** The trail's spots as images: they lie still on the floor as he moves on,
+ *  whatever `scale` the body they are placed from is drawn at. */
+const trailPlacements = (spots: Shown[], scale: number): Placement[] =>
   spots.map(({ size = 1, ...s }) => ({
     ...s,
+    x: s.x / scale,
+    y: s.y / scale,
     rot: 0,
     sx: size * INK_SCALE,
     sy: size * INK_SCALE,
@@ -193,6 +196,7 @@ export function paintInkpurr(
     P = inkPose(cue);
   build?.temper?.settle(P, cue);
   Object.assign(P, o.pose);
+  const scale = o.scale ?? 1;
   let shadow: { dx: number; dy: number; alpha: number } | undefined;
   if (o.shadow) {
     const dx = o.x - o.shadow.x,
@@ -217,6 +221,7 @@ export function paintInkpurr(
     placed.placements.push(
       ...trailPlacements(
         rig.trail.step(o, o.clock, !(o.crowd || o.reduced || o.dead)),
+        scale,
       ),
     );
 
@@ -224,7 +229,6 @@ export function paintInkpurr(
   rig.root.setData("facing", turn.facing);
   rig.root.setData("view", placed.view);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * clamp(o.alpha));
-  const scale = o.scale ?? 1;
   rig.actor.setPosition(o.x, o.y).setScale(scale);
   rig.glows.setPosition(o.x, o.y).setScale(scale);
   const tint = o.dead

@@ -1,3 +1,4 @@
+import { POPS_OVER } from "./boss-skills/inkpurr/bodies";
 import { drawnAnew } from "./boss-skills/switch";
 import type { HurtCue } from "./boss-life/hurt";
 import { paintInkpurr } from "./boss-inkpurr-rig";
@@ -828,7 +829,7 @@ export function drawGloomshade(
       if (found) {
         m.bursts.push({ x: c.x, y: c.y - 40, t0: m.time, size: 1 });
         m.puff(c.x, c.y - 40, low ? 6 : 12, MOON, reduced);
-      } else if ((c.fade ?? 1) > 0.4)
+      } else if ((c.fade ?? 1) > POPS_OVER)
         m.puff(c.x, c.y - 30, 12, 0x9c7bff, reduced);
   m.copies = now;
   m.exposed = exposed;
