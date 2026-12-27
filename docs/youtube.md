@@ -104,6 +104,15 @@ replies, community posts and other films need the owner's word first.
   itself. Read it back after the upload, and again with `status` once its time
   has passed.
 
+**Catching up** (owner, 27 Dec: "có còn reel nào bữa giờ đăng mà chưa đăng
+trên youtube thì đăng luôn nha"): Reels already on Instagram and missing here
+go up too, one a day. Compared that day by title and length: `27-teams-reel`
+and `26-ffa-reel` were missing and are in the plan. `24-showcase` and
+`08-skins` are missing as well but wait for a word: they show entrances and
+victories that have been redrawn since. The duel (`25-duel-reel-repost`), the
+iPad, the App Store and the Christmas Reels are on the channel, posted by
+hand: never send them again.
+
 ## What the owner does
 
 1. In Google Cloud Console, the project with the YouTube Data API: an OAuth
