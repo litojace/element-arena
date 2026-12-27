@@ -9,8 +9,9 @@ import { settle } from "./helpers";
  * where its words' width sends it: chapter 1's "Plan C worked!" had its tail
  * clear of Pangrove here and across its sprout on CI's Chromium (24 Dec
  * 2026). A page that is right at all three has room for a phone's own.
+ * COMIC_WIDTHS=0.96,0.99,1.01,1.04 tries others, to see how much room it has.
  */
-const WIDTHS = [0.98, 1.02];
+const WIDTHS = (process.env.COMIC_WIDTHS ?? "0.98,1.02").split(",").map(Number);
 
 /**
  * Place the current page's bubbles again with every line measured `width`
