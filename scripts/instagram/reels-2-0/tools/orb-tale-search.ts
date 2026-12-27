@@ -160,6 +160,49 @@ const TALES: Record<string, Tale> = {
       return { at: kicks, worth: close + kicks.length / 10 };
     },
   },
+  // The save and the tries in one take, from the save's own start.
+  both: {
+    seconds: 8,
+    make: () => ({
+      ball: [2311 + r(-12, 12), 1026 + r(-8, 8)],
+      roll: [-589, -169],
+      keeper0: [2059, 857],
+      field0: [r(2200, 2340), r(700, 820)],
+      keeper1: [2544, r(853, 947)],
+      field1: [2359, 1027],
+      from: [2013, 981],
+      go: r(40, 52) / 100,
+      pace: r(78, 95) / 100,
+      shots: Array.from({ length: 5 }, (_, i) => ({
+        aim: [2610, r(850, 950)] as P,
+        carry: i ? r(0, 7) / 10 : r(13, 22) / 10,
+      })),
+    }),
+    judge(_, p) {
+      if (p.goal !== null) return "a goal";
+      const [first] = p.had.filter(([w]) => w === 1);
+      if (!first || first[1] > 1) return "no save";
+      const k = p.kicks.filter((k) => k < 7);
+      if (k.length < 3) return `${k.length} tries`;
+      if (k[0] < 2.2 || k[0] > 3.8) return "when";
+      const gaps = k.slice(1).map((t, i) => t - k[i]);
+      if (Math.min(...gaps.slice(0, 2)) < 0.6 || k[2] - k[0] > 3.4)
+        return "pace";
+      let close = 0;
+      for (const at of k.slice(0, 3)) {
+        const f = p.frames.filter((f) => f.t >= at && f.t <= at + 0.8);
+        if (
+          f.some(({ ball }) => ball[0] > 2505 && Math.abs(ball[1] - 900) < 100)
+        )
+          close++;
+      }
+      if (close < 3) return "not close";
+      if (p.frames.some((f) => f.t < k[2] + 0.5 && f.me[0] > 2545))
+        return "into the net";
+      if (flicks(p, k[2]) < 0.2) return "flicks";
+      return { at: k, worth: -k[2] };
+    },
+  },
   home: {
     seconds: 4,
     // Booted out by the keeper at the other end as the take opens (at a

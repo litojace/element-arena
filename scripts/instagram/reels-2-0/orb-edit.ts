@@ -99,14 +99,16 @@ ORB_EDITS["orb-2jan-long"] = {
 };
 
 /** The story (owner, 26 Dec: "hay hơn nữa thì duyệt"): a save on the line,
- *  everything at the other end for nothing, and home, fed up, a ball in the
- *  back scores for Mystowl in the very net it saved. */
+ *  everything at the other end for nothing, and home, fed up, a ball at the
+ *  heels scores for Mystowl in the very net it saved. */
+const TRIES = 190;
 const WALK = 81;
+const HOME = 188;
 ORB_EDITS["orb-2jan-tale"] = {
   // The goal (orb-home frame 34) on a downbeat.
   song: {
     track: "pvp-alt",
-    from: songFrom("pvp-alt", 12 * 4, 90 + 104 + WALK + 34),
+    from: songFrom("pvp-alt", 12 * 4, TRIES + WALK + 34),
   },
   hits: [],
   shots: [
@@ -114,18 +116,17 @@ ORB_EDITS["orb-2jan-tale"] = {
     {
       film: "orb-save",
       from: OPENING_FRAMES / 30,
-      seconds: (90 - OPENING_FRAMES) / 30,
+      seconds: (TRIES - OPENING_FRAMES) / 30,
       cut: true,
     },
-    { film: "orb-tries", from: 0, seconds: 104 / 30, cut: true },
     // The two are one shot (tools/orb-walk-search.ts).
     { film: "orb-walk", from: 0, seconds: WALK / 30, cut: true },
-    { film: "orb-home", from: 0, seconds: 158 / 30, cut: true },
+    { film: "orb-home", from: 0, seconds: HOME / 30, cut: true },
   ].map((shot) => ({ ...shot, sound: PITCH_OVER_SONG })),
   lines: [
-    { text: "SO CLOSE.", on: [2, 2], after: 1.6, stays: 1.6, top: 1415 },
-    { text: "I GIVE UP.", on: [3, 3], after: 0.5, stays: 1.9, top: 1415 },
-    { text: "...OR NOT.", on: [4, 4], after: 2.9, stays: 2, top: 1415 },
+    { text: "SO CLOSE.", on: [1, 1], after: 1.9, stays: 1.6, top: 1415 },
+    { text: "I GIVE UP.", on: [2, 2], after: 0.4, stays: 1.8, top: 1415 },
+    { text: "...OR NOT.", on: [3, 3], after: 3.7, stays: 2.1, top: 1415 },
   ],
   end: { colour: token("--pz-act"), seconds: 2.4 },
 };

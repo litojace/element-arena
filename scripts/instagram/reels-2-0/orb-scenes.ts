@@ -147,23 +147,24 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
       },
     ],
   },
-  // The story LEAD and the owner asked for (26 Dec: "hay hơn nữa thì duyệt"),
-  // in three takes found with tools/orb-tale-search.ts. First: a bot's shot
-  // is in the air; Mystowl steps into it on the line (0.6 s; without it, a
-  // goal) and is off up the pitch with the ball. 24 of 24 nudges.
+  // The story the owner asked for (26 Dec: "hay hơn nữa thì duyệt"), found with
+  // tools/orb-tale-search.ts. First, in one take: a bot's shot is in the air;
+  // Mystowl steps into it on the line (0.5 s; without it, a goal), runs the
+  // ball up the whole pitch, and shoots four times for nothing (2.1, 3.8,
+  // 5.15 and 5.7 s). 24 of 24 nudges.
   "orb-save": {
-    seconds: 4.4,
+    seconds: 7.2,
     warm: 2,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2311, 1026],
+    ball: [2315, 1021],
     roll: [-589, -169],
     score: [0, 0],
     bots: {
       keeper0: [2059, 857],
-      field0: [2271, 805],
-      keeper1: [2544, 931],
+      field0: [2261, 756],
+      keeper1: [2544, 880],
       field1: [2359, 1027],
     },
     look: {
@@ -181,50 +182,14 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
           {
             at: -0.1,
             orb: {
-              go: 0.46,
-              pace: 0.78,
-              shots: [{ aim: [2610, 922], carry: 99 }],
-            },
-          },
-        ],
-      },
-    ],
-  },
-  // Then everything at the other goal, and nothing goes in: shots at 0.6,
-  // 1.45, 3.05 and 3.7 s. 23 of 24 nudges.
-  "orb-tries": {
-    seconds: 5.2,
-    warm: 2,
-    tod: 0.42,
-    seed: 3,
-    pitch: true,
-    ball: [2347, 857],
-    roll: [108, -14],
-    score: [0, 0],
-    bots: {
-      keeper0: [2016, 908],
-      field0: [2156, 729],
-      keeper1: [2544, 934],
-      field1: [2284, 983],
-    },
-    look: { ball: [0, 10], watchedFrom: [2700 + 430, 500], closer: 1.1 },
-    people: [
-      {
-        id: "Zap",
-        character: "mystowl",
-        from: [2298, 825],
-        deeds: [
-          {
-            at: -0.1,
-            orb: {
-              go: 0.1,
-              pace: 0.84,
+              go: 0.48,
+              pace: 0.82,
               shots: [
-                { aim: [2610, 861], carry: 0.3 },
-                { aim: [2610, 852], carry: 0.3 },
-                { aim: [2610, 945], carry: 0.5 },
-                { aim: [2610, 865], carry: 0.2 },
-                { aim: [2610, 888], carry: 0.2 },
+                { aim: [2610, 894], carry: 1.6 },
+                { aim: [2610, 929], carry: 0.1 },
+                { aim: [2610, 923], carry: 0.2 },
+                { aim: [2610, 861], carry: 0.2 },
+                { aim: [2610, 940], carry: 0.7 },
               ],
             },
           },
@@ -277,7 +242,7 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // rolls in off it (1.1 s): its own goal by the pitch's rules, in the net it
   // saved. 20 of 24 nudges.
   "orb-home": {
-    seconds: 5.6,
+    seconds: 6.6,
     warm: 2,
     tod: 0.42,
     seed: 3,
@@ -301,7 +266,9 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
         { at: -2, on: ["Zap"], off: [0, 0], zoom: 1.35 },
         // Out, to see where the ball goes; in again on whoever scored.
         { at: 0.4, on: [2085, 885], zoom: 0.95 },
-        { at: 2.3, on: [2095, 900], zoom: 1.35 },
+        // Up to the board as it counts, then in on whoever scored.
+        { at: 1.3, on: [2165, 790], zoom: 0.86 },
+        { at: 3.1, on: [2095, 900], zoom: 1.35 },
       ],
       // On from the walk's frame 81, at its speed.
       enters: { at: [2204.7, 892.2], speed: [-108.5, -20.3] },
@@ -324,8 +291,8 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
           },
           // It stops, turns to us, and only then gets it.
           { at: 1.5, walk: [2098, 935] },
-          { at: 2.9, jump: true },
-          { at: 3.6, emote: "💃" },
+          { at: 3.5, jump: true },
+          { at: 4.2, emote: "💃" },
         ],
       },
     ],
