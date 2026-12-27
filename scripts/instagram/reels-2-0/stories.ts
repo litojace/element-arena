@@ -49,7 +49,7 @@ export const STORIES: Record<string, Still & { line: string; top?: number }> = {
   inkpurr: {
     film: "inkpurr-yard",
     frame: 176,
-    line: "Wrong cat.",
+    line: "That was a fake.",
     top: 1440,
   },
 };

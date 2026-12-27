@@ -46,7 +46,7 @@ export const STORM_TWINS_EDITS: Record<string, Reel> = {
         {
           text: "...oh.",
           on: [0, 0],
-          after: TWINS.rises + 0.4 - OPENS,
+          after: TWINS.rises + 0.5 - OPENS,
         },
         { text: "Take two.", on: [1, 1], stays: 1.6 },
         {
