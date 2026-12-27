@@ -575,21 +575,7 @@ it("renders all Storm Twins cosmetic effects", () => {
   expect(drawCollectionEntrance(g, "lightning-strike", 0, 0, 1, 0.6)).toBe(
     true,
   );
-  expect(
-    drawCollectionVictory(
-      g,
-      g,
-      emit,
-      () => false,
-      "twin-spark",
-      0,
-      0,
-      1,
-      1,
-      0.016,
-      false,
-    ),
-  ).toBe(true);
+  expect(drawCollectionVictory(g, "twin-spark", 0, 0, 1, 1)).toBe(true);
 });
 
 describe("Storm Twins AI: smart polarity, aimed rushes and sweeping beams", () => {

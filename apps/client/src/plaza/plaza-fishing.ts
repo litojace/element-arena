@@ -43,6 +43,7 @@ import {
   type Point,
 } from "./plaza-leap";
 import { cradleOf, drawClasp, holdCatch } from "./plaza-catch-hand";
+import type { FishingMoment } from "../game-audio/fishing-tracker";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishRarity } from "./plaza-words";
@@ -175,8 +176,10 @@ export interface FightView {
 export function createFishing(deps: FishingDeps) {
   let active = false,
     phase: FishingPhase = "idle",
-    /** Seconds in the current phase. */
+    /** Seconds in the current phase (a bite's: since it was first drawn). */
     t = 0,
+    /** A bite no frame has drawn yet. */
+    biteUnseen = false,
     busy = false,
     /** Seconds since the mode began (ripples, bobbing). */
     clock = 0,
@@ -269,6 +272,7 @@ export function createFishing(deps: FishingDeps) {
   const set = (p: FishingPhase) => {
     phase = p;
     t = 0;
+    biteUnseen = p === "bite";
     if (p === "wait") {
       nibbleIn = 1 + Math.random() * 1.6;
       nibbleT = -1;
@@ -477,6 +481,19 @@ export function createFishing(deps: FishingDeps) {
         t,
       };
     },
+    /** What there is to hear of it now (game-audio/fishing-tracker.ts). */
+    moment(): FishingMoment {
+      const going = phase === "fight" && fight?.result === "going",
+        fish = active && phase === "leap" ? catchNow() : null;
+      return {
+        phase,
+        thrown: phase === "cast" && t >= WIND_SECONDS,
+        nibbling: phase === "wait" && nibbleT >= 0,
+        thrashing: going && fight!.thrash,
+        reeling: going && holding,
+        caught: fish && { rarity: fish.fish.rarity, held: fish.p.held },
+      };
+    },
     /** The action button: cast, or reel in. */
     act() {
       if (!active || busy) return;
@@ -500,7 +517,11 @@ export function createFishing(deps: FishingDeps) {
       if (leaving && (leaving.t += dt) >= LEAP_GONE) leaving = null;
       if (!active) return;
       clock += dt;
-      t += dt;
+      // The frame that first draws a bite draws its start: the time before
+      // it is mostly from before the bite, and on a phone that draws a frame
+      // a second it used up the sign's whole second, so the "!" never showed.
+      if (biteUnseen) biteUnseen = false;
+      else t += dt;
       if (phase === "fight" && fight) {
         // Steps at the server's pace; the last one's end goes to the server.
         owed += dt * 1000;

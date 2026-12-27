@@ -40,13 +40,13 @@ const lines: Lines<typeof story> = {
   "story.rule.glass": "Cada golpe duele un 50% más.",
   "story.rule.orbs": "Caen el doble de orbes.",
   "story.rule.crown":
-    "Quédate a solas en el círculo central para ganar la ronda.",
+    "Quédate sin rivales en el círculo central para ganar la ronda.",
   "story.rule.random": "¡Sorpresa! Un luchador al azar cada ronda.",
   "story.rule.speed": "Todo el mundo corre mucho más.",
   "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
   "story.rule.rush": "Recoge gemas y llévalas a casa.",
   "story.rule.crown-chase":
-    "Quédate a solas en el círculo móvil para ganar la ronda.",
+    "Quédate sin rivales en el círculo móvil para ganar la ronda.",
   "story.rule.meteor-mayhem":
     "Llueven estrellas. ¡Esquiva los círculos marcados!",
   "story.rule.ultimate-overload":
@@ -62,7 +62,7 @@ const lines: Lines<typeof story> = {
   "story.result.saved": "Estrellas guardadas.",
   "story.result.lostNote": "No pierdes nada. Inténtalo cuando quieras.",
   "story.result.unavailable":
-    "Esta vez no se pudieron guardar tus estrellas. Gánala otra vez para quedártelas.",
+    "Esta vez no se pudieron guardar tus estrellas. Gana la etapa otra vez para tenerlas.",
   "story.result.new": "Nuevo",
   "story.result.time": "Tiempo {time}",
   "story.result.firstClear": "Primera vez",
@@ -76,7 +76,7 @@ const lines: Lines<typeof story> = {
   "story.goal.eachWaveUnder": "Limpia cada oleada en menos de {s} s",
   "story.goal.noDown": "No caigas nunca",
   "story.goal.teamNoDown": "Que nadie de tu lado caiga",
-  "story.goal.allyNoDown": "Que {names} no caiga",
+  "story.goal.allyNoDown": "Mantén en pie a {names}",
   "story.goal.everyRound": "Gana todas las rondas",
   "story.goal.roundAbove": "Gana una ronda con más del {pct}% de vida",
   "story.goal.roundFromBelow": "Gana una ronda tras bajar del {pct}% de vida",
@@ -106,7 +106,7 @@ const lines: Lines<typeof story> = {
     "Resuelve un sueño sin runas equivocadas ni tiempos agotados",
   "story.goal.feat.prismatail": "Rompe el escudo en menos de 8 s, 3 veces",
   "story.goal.feat.emberwing":
-    "Derriba a Lumiwick a menos de 20 s de despegar, 3 veces",
+    "Derriba a Lumiwick en los 20 s tras su despegue, 3 veces",
   "story.goal.feat.storm-twins":
     "Vence a los dos gemelos con 2 s de diferencia como mucho",
   "story.goal.firstTry": "Supera el último truco del Guardián a la primera",

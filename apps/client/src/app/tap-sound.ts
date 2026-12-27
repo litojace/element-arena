@@ -9,8 +9,9 @@ interface TapAudio {
 
 /**
  * Its button, when the player pressed one that sounds as a tap. Battle's
- * touch buttons, and the Plaza's KICK (`data-own-sound`), sound as what they
- * do, and a click the game makes itself (`button.click()`) is nobody's tap.
+ * touch buttons, the Plaza's KICK and its reel in a fight (`data-own-sound`)
+ * sound as what they do, and a click the game makes itself
+ * (`button.click()`) is nobody's tap.
  */
 export function tapped(event: Pick<Event, "target" | "isTrusted">) {
   if (!event.isTrusted) return null;

@@ -1,8 +1,9 @@
 /**
- * Aurora Bloom's curtain of light, its colours in one place: the aura's
- * rays (mythic-fx.ts) and its entrance's rising pass (mythic-entrance.ts)
- * are the same curtain, drawn in the same light; its edge (the canvases,
- * mythic-fx-canvas.ts) is worked out from that light.
+ * Aurora Bloom's curtain of light, its colours in one place: the light of
+ * its aura's rays (mythic-fx.ts), and their edge (the canvases,
+ * mythic-fx-canvas.ts), worked out from that light. The curtain it arrives
+ * in is bigger and deeper, in its skin's own green and violet
+ * (mythic-entrance.ts, mythic/arrival-light.ts).
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { dark, light, unlight } from "./pet-colour";

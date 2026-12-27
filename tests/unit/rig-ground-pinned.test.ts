@@ -61,7 +61,7 @@ vi.mock("../../apps/client/src/skins/collection-fx", async (original) => {
     drawCollectionVictory: (
       ...a: Parameters<typeof real.drawCollectionVictory>
     ) => {
-      seen.floors.push(a[6]);
+      seen.floors.push(a[3]);
       return real.drawCollectionVictory(...a);
     },
   };

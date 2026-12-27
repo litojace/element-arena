@@ -335,9 +335,9 @@ const cantShake: ComicPanel = {
     {
       who: "snoozaku",
       line: "story.ch4.morning.loudWrong",
-      left: 62,
-      right: 14,
-      top: 26,
+      left: 60,
+      right: 16,
+      top: 28,
       at: 2200,
     },
   ],
