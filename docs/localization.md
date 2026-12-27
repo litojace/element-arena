@@ -159,7 +159,11 @@ words: a joke that works in English may become a different joke in Korean.
 
 ### English (en)
 
-US English, talking to the player as **you**, with contractions (you're,
+US English, never British (owner, 27 Dec), in spelling (color, center,
+gray, canceled, armor), in words (soccer, vacation and cookie, not football,
+holiday and biscuit) and in spoken voices.
+`tests/unit/american-english.test.ts` fails on British spelling in the
+game's English. Talking to the player as **you**, with contractions (you're,
 let's, don't). A friend on voice chat: hyped when they win, chill when
 they lose, never smug.
 

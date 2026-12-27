@@ -17,7 +17,7 @@ Free in your browser, on a phone (best in landscape) or a computer, no download.
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays, a Solo | Party switch at the top with Solo picked: four big cards, each in its mode's colour (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids and the Spire (a little tower with an arrow up), each with its mode's colour on its icon.">
+<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays, a Solo | Party switch at the top with Solo picked: four big cards, each in its mode's color (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids and the Spire (a little tower with an arrow up), each with its mode's color on its icon.">
 <br><b>One tap to play</b><br>
 PLAY opens every mode at once, Solo or with your Party. Solo: Quick Match, 2v2 and free-for-all (bots fill empty seats), Roulette, then bots, practice, raids and the Spire. Party: a duel with your friend, 2v2 (just two of you? bots take the other side), free-for-all (two of you get two bots; three choose just you or a bot), Roulette (two or three of you? play it just you, a 1v1 or a three-way brawl, or let bots fill in), raids, the Spire and Rooms. Alone? Invite friends, or Find players: open your party to everyone with what you want to play, a mode, a raid or the Spire, and whoever joins hangs out with you in the Lobby until you hit PLAY. Rooms lists those parties and the rooms players opened: see who hosts, what they play and the free seats, and hop in. Or open a room of your own, with a password if you like.
 </td>
@@ -41,7 +41,7 @@ Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts,
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close, and every health bar wears its team's colour, blue for yours and red for theirs.">
+<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close, and every health bar wears its team's color, blue for yours and red for theirs.">
 <br><b>2v2 teams</b><br>
 Team up with a friend: partners who stick close hit harder. Searching alone? Bots fill the empty seats.
 </td>
