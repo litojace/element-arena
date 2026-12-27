@@ -16,17 +16,12 @@ import { fileURLToPath } from "node:url";
 export const CUT = { cx: 0.5, cy: 0.365, side: 0.78 };
 
 /**
- * Champions (or one look) whose moves need a taller picture:
- * Cindrake's crest flame and Astrabun's ears stand a head above them, and
- * their victory hops put the tips past the top.
+ * Champions whose moves need a taller picture: Cindrake's crest flame and
+ * Astrabun's ears stand a head above them, and their victory hops put the tips past the top.
  */
 export const TALL: Record<string, Partial<typeof CUT>> = {
   cindrake: { cy: 0.315, side: 0.96 },
   astrabun: { cy: 0.331, side: 0.9 },
-  // One look: Sunbara's Mythical raises an eclipse over its head.
-  "sunbara-daybreak": { cy: 0.331, side: 0.9 },
-  // Its victory's white ribbons whirl over its ears.
-  "mystowl-arirang": { cy: 0.315, side: 0.96 },
 };
 
 export type Action = "entrance" | "victory";
@@ -143,10 +138,10 @@ export interface Box {
   width: number;
   height: number;
 }
-/** The cut a clip's champion (or look) has whatever it plays. */
+/** The cut a clip's champion has whatever it plays. */
 export const ownCut = (clip: Clip): typeof CUT => ({
   ...CUT,
-  ...(TALL[clip.name] ?? TALL[clip.champion]),
+  ...TALL[clip.champion],
 });
 /** The cut a clip's loop is recorded with. */
 export const cutOf = (clip: Clip): typeof CUT => ({
