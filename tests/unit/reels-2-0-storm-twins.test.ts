@@ -10,6 +10,7 @@ import { OPENS } from "../../scripts/instagram/reels-2-0/openings";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { play } from "../../scripts/instagram/reels-2-0/play";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
+import { STORM_TWINS_EDITS } from "../../scripts/instagram/reels-2-0/storm-twins-edit";
 import { TWINS } from "../../scripts/instagram/reels-2-0/storm-twins-reel";
 
 const told = (film: string) => {
@@ -51,6 +52,13 @@ describe("twins-late", () => {
     const half = (maxHp / 2) * STORM_TWINS.reviveFraction;
     expect(rises.twins[0].hp).toBeGreaterThan(half * 0.98);
     expect(rises.twins[0].hp).toBeLessThanOrEqual(half);
+  });
+
+  it("has no move's name over that moment", () => {
+    const { shots, moves = [] } = STORM_TWINS_EDITS["storm-twins"];
+    expect(moves).toHaveLength(1);
+    for (const { shot, after, stays } of moves)
+      expect(shots[shot].from + after + stays).toBeLessThan(TWINS.rises);
   });
 
   it("was close: the second one is nearly down by then, and stands", () => {

@@ -15,6 +15,12 @@ const colour = token("--mode-raids");
 /** The first try up to the second (s). */
 const TRY = LATE.seconds - OPENS;
 
+/** Terradon's ultimate: its name is gone before the twin gets up right under it. */
+const NAMED = ultimatesCast(LATE, { shot: 0, from: OPENS }).map((named) => ({
+  ...named,
+  stays: TWINS.rises - 0.1 - OPENS - named.after,
+}));
+
 export const STORM_TWINS_EDITS: Record<string, Reel> = {
   "storm-twins": opened(
     "storm-twins",
@@ -57,7 +63,7 @@ export const STORM_TWINS_EDITS: Record<string, Reel> = {
         },
       ],
       wordsTop: UNDER_TWO_BARS,
-      moves: ultimatesCast(LATE, { shot: 0, from: OPENS }),
+      moves: NAMED,
       end: { colour, seconds: 2.2 },
     },
     {

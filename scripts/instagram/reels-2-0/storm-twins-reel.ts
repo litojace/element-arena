@@ -8,6 +8,7 @@
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
 import type { BossCue } from "./boss";
+import type { Look } from "./scene";
 import type { Act, Place } from "./script";
 import { scripted, type Fight } from "./scripted";
 
@@ -55,14 +56,19 @@ const late = (
   { at: TWINS.rises + 0.95 + after, run: flees },
 ];
 type Fright = { after: number; flees: Place; next?: Place };
-/** It wears `foe` down, and stops for Halcyra's shot. */
-const both = (ground: Place, roam: number, foe: string): Act[] => [
+/** It wears `foe` down, and stops for Halcyra's shot, turned to `sees`: that way
+ * its face is in the picture as they win. */
+const both = (
+  ground: Place,
+  roam: number,
+  { foe, sees }: { foe: string; sees: Place },
+): Act[] => [
   { at: -1.6, fight: ground, roam, foe },
   { at: TWINS.fires - 0.6, fight: null },
-  { at: TWINS.fires - 0.6, look: foe },
+  { at: TWINS.fires - 0.6, look: sees },
 ];
 /** Wide: both twins whole, all four friends, and room for the shot. */
-const path: Fight["path"] = [[0, 820, 450, 1150]];
+const WIDE: Look = [0, 820, 450, 1150];
 
 const LATE: Fight = {
   on: {
@@ -110,7 +116,7 @@ const LATE: Fight = {
       acts: late([1015, 660], 65, { after: 0.24, flees: [1050, 830] }),
     },
   ],
-  path,
+  path: [WIDE],
 };
 
 const BOTH: Fight = {
@@ -140,22 +146,27 @@ const BOTH: Fight = {
       name: "wick",
       champion: "duskveil",
       starts: [700, 620],
-      acts: both([700, 620], 60, FIZZ),
+      acts: both([700, 620], 60, { foe: FIZZ, sees: [500, 620] }),
     },
     {
       name: "moss",
       champion: "terradon",
       starts: [845, 530],
-      acts: both([860, 525], 50, CRACKLE),
+      acts: both([860, 525], 50, { foe: CRACKLE, sees: [575, 500] }),
     },
     {
       name: "sol",
       champion: "sunbara",
       starts: [980, 610],
-      acts: both([980, 610], 60, CRACKLE),
+      acts: both([980, 610], 60, { foe: CRACKLE, sees: [575, 580] }),
     },
   ],
-  path,
+  path: [
+    WIDE,
+    // Their springs lie still: in on the two of them, with everybody.
+    [3.8, 820, 450, 1150],
+    [4.25, 814, 465, 990],
+  ],
 };
 
 export const STORM_TWINS_REEL = {
