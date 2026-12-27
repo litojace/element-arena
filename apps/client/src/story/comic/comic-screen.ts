@@ -21,7 +21,9 @@ import { fitLettering } from "./comic-lettering";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
 import { buildPanel } from "./comic-panel";
-import { ComicStage, type ComicYou } from "./comic-stage";
+import type { ComicStage, ComicYou } from "./comic-stage";
+import { takeStage } from "./comic-ahead";
+import { ComicDropped } from "./pace";
 import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
@@ -44,6 +46,15 @@ export interface ComicResult {
   picked: Readonly<Record<string, string>>;
   /** Ended with Skip rather than read to its end. */
   skipped: boolean;
+}
+
+/** While it is got ready: who waits for it. */
+export interface ComicOpening {
+  /** Ends the wait: the comic never shows, and opening it throws
+   *  ComicDropped. */
+  signal?: AbortSignal;
+  /** It is on the screen. */
+  opened?(): void;
 }
 
 /** How long Skip is held to leave (story.css fills it over the same time). */
@@ -103,10 +114,15 @@ export async function openComic(
   comic: Comic,
   you: ComicYou,
   audio?: ComicAudio,
+  { signal, opened }: ComicOpening = {},
 ): Promise<ComicResult> {
   const stage = await withRecordings(comic, audio, () =>
-    ComicStage.open(comic, you),
+    takeStage(comic, you, signal),
   );
+  if (signal?.aborted) {
+    stage.close();
+    throw new ComicDropped();
+  }
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
   const { layer, pages } = buildLayer(comic, stage);
@@ -301,6 +317,7 @@ export async function openComic(
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
+  opened?.();
   // (The backdrops first: the bubbles keep off whoever stands in one.)
   stage.paintBackdrops(layer);
   const bubbles = new ComicBubbles(comic, pages);
