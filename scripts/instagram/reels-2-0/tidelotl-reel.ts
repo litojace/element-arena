@@ -64,7 +64,7 @@ const STORY: Omit<Fight, "path"> = {
       champion: "mystowl",
       starts: [1000, 585],
       acts: [
-        ...scatters([-1.6, [1065, 550]], [-1.24, [1000, 448.5]]),
+        ...scatters([-1.6, [960, 570]], [-1.34, [1000, 448.5]]),
         { at: -0.1, dash: [955, 640] },
         { at: 0.4, fight: [930, 665], roam: 60 },
         // To the island: it gets there as the ripple closes in.
