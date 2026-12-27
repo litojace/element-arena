@@ -15,6 +15,7 @@ import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { bubbleOverProblems } from "./comic-bubble-over";
 import { bubbleProblems } from "./comic-bubble-problems";
 import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
@@ -74,11 +75,14 @@ export async function openComic(
   {
     musicOff = false,
     before,
-    /** Done in the Lobby, right before the comic opens. */
+    saved = {},
     inLobby,
   }: {
     musicOff?: boolean;
     before?: () => void;
+    /** The phone's saved settings (localStorage) as the game starts. */
+    saved?: Readonly<Record<string, string>>;
+    /** Done in the Lobby, right before the comic opens. */
     inLobby?: (page: Page) => Promise<unknown>;
   } = {},
 ) {
@@ -94,6 +98,10 @@ export async function openComic(
   if (musicOff)
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   if (before) await page.addInitScript(before);
+  await page.addInitScript((settings) => {
+    for (const [key, value] of Object.entries(settings))
+      localStorage.setItem(key, value);
+  }, saved);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await inLobby?.(page);
@@ -264,10 +272,12 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
-      // A soft one never drifts over a face, from where it starts to where
-      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      // A soft one is never over a face, where it stays (the finale's
+      // Japanese "ひっく" ran over Fawnfare's eye, 24 Dec) or from where it
+      // starts to where it is gone (chapter 2's hum went up over Glacelle's,
+      // 22 Dec).
       for (const sfx of panel.querySelectorAll<HTMLElement>(
-        ".sc-sound.is-drift",
+        ".sc-sound:is(.is-soft, .is-drift)",
       )) {
         const path = driftOf(sfx);
         for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
@@ -374,8 +384,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
 /**
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
- * fighter, no skin ring). The feet are found in the picture's own pixels:
- * its sparks and the clear room round it reach further than the body.
+ * fighter, no skin ring), unless the panel says it has none (lying down,
+ * afloat). The feet are found in the picture's own pixels: its sparks and
+ * the clear room round it reach further than the body.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
@@ -509,6 +520,7 @@ async function restingShadows(page: Page) {
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
   ...(await bubbleProblems(page)),
+  ...(await bubbleOverProblems(page)),
   ...(await readingOrderProblems(page)),
   ...(await hiddenOnTheWay(page)),
   ...(await restingShadows(page)),

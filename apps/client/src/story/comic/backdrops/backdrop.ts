@@ -67,7 +67,7 @@ export interface SceneBox {
  * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
  * scene is painted at night already, so only its cast is dimmed.
  */
-export type SceneLight = "late" | "dim" | "night" | "moon";
+export type SceneLight = "late" | "dusk" | "dim" | "night" | "moon";
 
 /**
  * A place's perspective, read off its picture before anyone is placed in it

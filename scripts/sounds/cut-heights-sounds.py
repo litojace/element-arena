@@ -50,8 +50,9 @@ nose = load(f"{CREATURE}/nose.ogg", 0.0, 0.26)
 save("story-sniff", mix(*[(fade(speed(nose, f), 0.02, 0.06), at, g) for at, f, g in ((0.0, 1.3, 0.8), (0.24, 1.4, 0.7), (0.48, 1.15, 1.0))]))
 # A cup of tea, set down.
 save("story-cup", fade(load("cup_on_table_01.ogg"), 0.0, 0.1))
-# In the dark, from inside something: voices, too muffled to be words.
-save("story-muffled", fade(lowpass(shift(load("crowd_shouting.ogg", 1.0, 3.2), -3), 380), 0.5, 0.7))
+# In the dark, from inside something: voices, too muffled to be words, yet
+# with enough above 500 Hz for a phone's speaker to play them.
+save("story-muffled", fade(lowpass(shift(load("crowd_shouting.ogg", 1.0, 3.2), -3), 620), 0.5, 0.7))
 # A breath, drawn in and held.
 save("story-gasp", fade(load("x-80-CC0-creature-sfx-2/breath_02.ogg", 0.0, 0.3), 0.08, 0.03))
 # The Plaza's fountain: its water, falling in its own basin.

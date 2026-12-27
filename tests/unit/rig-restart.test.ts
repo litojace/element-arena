@@ -12,7 +12,56 @@ vi.mock("phaser", () => ({ default: {} }));
 // without its burst (Skyfall's column, borealis-entrance; Rainbow's
 // sparkles).
 
-function stage(entrance: string) {
+/** Just enough of a Phaser image for the rig to pose its parts. */
+class Image {
+  x = 0;
+  y = 0;
+  rotation = 0;
+  scaleX = 1;
+  scaleY = 1;
+  texture = { key: "" };
+  setRotation(value: number) {
+    this.rotation = value;
+    return this;
+  }
+  setAngle(value: number) {
+    return this.setRotation((value * Math.PI) / 180);
+  }
+  setPosition(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+    return this;
+  }
+  setScale(x: number, y = x) {
+    this.scaleX = x;
+    this.scaleY = y;
+    return this;
+  }
+  setTexture(key: string) {
+    this.texture.key = key;
+    return this;
+  }
+  setOrigin() {
+    return this;
+  }
+  setDepth() {
+    return this;
+  }
+  setVisible() {
+    return this;
+  }
+  setAlpha() {
+    return this;
+  }
+  setTint() {
+    return this;
+  }
+  add() {
+    return this;
+  }
+}
+
+function stage(entrance: string, flags: Partial<AnimationPose> = {}) {
   const graphics: any = new Proxy({}, { get: () => () => graphics });
   const scene = {
     time: { now: 0 },
@@ -34,6 +83,7 @@ function stage(entrance: string) {
     look: { entrance },
     ambient: false,
     greet,
+    ...flags,
   });
   let now = 0;
   /** Plays `ms` of the stage, a frame every 16 ms. */
@@ -89,6 +139,20 @@ describe("a replayed entrance bursts again", () => {
     s.play(200);
     s.rig.restart();
     expect((s.rig as any).particles).toHaveLength(0);
+  });
+});
+
+// Two flags once shared the name `plain`: Low graphics (fewer extras) and a
+// story comic's silhouette (none of the skin's effects). Merged, git saw no
+// conflict, and every fighter at Low lost its entrance (22 Dec 2026).
+describe("an entrance at Low", () => {
+  it("still bursts; a silhouette's doesn't", () => {
+    const low = stage(BURSTS, { plain: true });
+    low.play(32);
+    expect(low.burst()).toBeGreaterThan(0);
+    const silhouette = stage(BURSTS, { noEffects: true });
+    silhouette.play(32);
+    expect(silhouette.burst()).toBe(0);
   });
 });
 
