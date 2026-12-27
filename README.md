@@ -12,5 +12,5 @@ before 2.0 is out and the owner has approved each Reel.
 | 4, the Plaza        | Fifth version, with the pond: `4-plaza-5/`                                                                                                                                                     |
 | 5, Terradon         | Approved by the owner on 27 Dec (`5-terradon-6/`, md5 `733fd8c324938ef1aac10f1311d4692a`); the same with the wordmark's corner mended: `5-terradon-7/`, md5 `305df4a5269258c2d6dea00e10a5213b` |
 | 6, Sunbara          | Approved by the owner on 27 Dec (`6-sunbara-6/`, md5 `0f866ff4371a0c60a6a17b4dda712d9e`); the same with the wordmark's corner mended: `6-sunbara-7/`, md5 `e427036406ce621fb40687ff0e9d7886`   |
-| Cragmuff alone      | Won at the last moment, with the bar and the numbers, ready to review: `cragmuff-10/`                                                                                                          |
-| Tidelotl alone      | Won by the last bolt, with the bar and the numbers, ready to review: `tidelotl-4/`                                                                                                             |
+| Cragmuff alone      | The numbers apart, a longer nap, ready to review: `cragmuff-11/`                                                                                                                               |
+| Tidelotl alone      | The numbers apart, "It's getting away!", ready to review: `tidelotl-5/`                                                                                                                        |
