@@ -81,3 +81,5 @@ pages-korean/ at 667x375 with better line ends: no line stops on a word that
 leans on the next. Pages whose words moved: Chinese 4, 5, 8, 13, 15, 19, 23,
 24, 28, 35, 36, 40, 48, 49, 50, 56, 60, 61, 65, 66; Japanese 35, 41, 63; Korean
 8, 17, 26, 54, 55, 59, 62.
+
+- `changed/five-pages-before-after-{en,vi,ja}.jpg`: keep-moving, prove-me-wrong, bring-them-back, home and cant-shake at 667x375, before (86bfebdb6) and with the layouts that stand clear of the bubble limits.
