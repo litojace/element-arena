@@ -27,7 +27,7 @@ const lines: Lines<typeof story> = {
   "story.comic.next": "Tiếp",
   "story.comic.you": "Bạn",
 
-  "story.title.ally": "Đồng minh",
+  "story.title.ally": "Đồng đội",
   "story.escort.mortar": "Cối",
   "story.echo.name": "Echo {name}",
   "story.rule.noUltimate": "Màn này không dùng tuyệt chiêu.",
