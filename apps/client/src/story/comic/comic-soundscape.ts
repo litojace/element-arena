@@ -20,14 +20,19 @@ import type { Stray } from "./soundscapes/soundscape";
 
 /** From one place to another, and into silence or out of it (s). */
 export const CROSS_S = 1.2;
-/** Going quiet for a hush or a note, and coming back (s). */
+/** Going quiet for a hush or a note, and coming back (s): slowly, or the
+ *  place would be heard to swell behind every note. */
 const DOWN_S = 0.4,
-  BACK_S = 1.2;
+  BACK_S = 2.4;
 /** Of the place's level: under a song, and while a plot note sounds. */
 export const UNDER_SONG = 0.5,
-  UNDER_NOTE = 0.12;
+  UNDER_NOTE = 0.06;
 /** The place gives way this long before a plot note (ms). */
 export const NOTE_LEAD_MS = 500;
+
+/** Notes nearer each other than this are one stretch: the place does not
+ *  come up between them only to go down again (ms). */
+const APART_MS = 2500;
 
 /** A stretch of a panel its place gives way for, and how far. */
 interface Quiet {
@@ -49,7 +54,18 @@ export function quietStretches(panel: ComicPanel): Quiet[] {
       ? [{ from: at - NOTE_LEAD_MS, to: at + clear, level: UNDER_NOTE }]
       : [];
   });
-  return [...hushes, ...notes];
+  return [...hushes, ...joined(notes)];
+}
+
+/** Stretches with less than APART_MS between them, made one. */
+function joined(stretches: readonly Quiet[]): Quiet[] {
+  const out: Quiet[] = [];
+  for (const q of [...stretches].sort((a, b) => a.from - b.from)) {
+    const last = out.at(-1);
+    if (last && q.from - last.to < APART_MS) last.to = Math.max(last.to, q.to);
+    else out.push({ ...q });
+  }
+  return out;
 }
 
 /** How loud the place is `at` ms into a panel, of its own level. */

@@ -3,7 +3,7 @@
 // story/comic/soundscapes/ says it, comic-soundscape.ts plays it,
 // docs/audio/story-soundscapes.md has the table and how it was measured.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import type { BedLayer } from "../../apps/client/src/sounds/sound-beds";
 import {
   BED_IDS,
@@ -38,8 +38,6 @@ import {
 } from "../../apps/client/src/story/comic/soundscapes";
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";
 import LEVELS from "../../apps/client/src/story/comic/soundscapes/places.levels.json";
-import COMIC_LEVELS from "../../apps/client/src/sounds/files/story-comic.levels.json";
-import NOTE_LEVELS from "../../apps/client/src/sounds/files/story-notes.levels.json";
 
 const PANELS = COMICS.flatMap((comic) =>
   comic.pages.flatMap((page) =>
@@ -51,6 +49,14 @@ const PANELS = COMICS.flatMap((comic) =>
 );
 const panelOf = (comic: string, page: string): ComicPanel =>
   comicById(comic)!.pages.find((p) => p.id === page)!.panels[0];
+/** Every short sound as measured, at gain 1 (files/<set>.levels.json). */
+const FILES = "apps/client/src/sounds/files";
+const SHORT_LEVELS: Record<string, { phone: number }> = Object.assign(
+  {},
+  ...readdirSync(FILES)
+    .filter((f) => f.endsWith(".levels.json"))
+    .map((f) => JSON.parse(readFileSync(`${FILES}/${f}`, "utf8"))),
+);
 const db = (gain: number) => 20 * Math.log10(gain);
 /** The cues that carry the plot. */
 const PLOT = ["hum", "sour", "mm", "keeperNote"] as const;
@@ -132,14 +138,26 @@ describe("the beds", () => {
       expect(fileSeconds(id), id).toBeGreaterThan(to);
     }
   });
-  it("every place is in range: heard on a phone, well under the words' pops", () => {
+  it("every place is in range: heard on a phone, well under the game's songs", () => {
     expect(Object.keys(LEVELS).sort()).toEqual(Object.keys(PLACES).sort());
     for (const [id, level] of Object.entries(LEVELS)) {
-      expect(level.phone, id).toBeGreaterThan(-54);
-      expect(level.phone, id).toBeLessThan(-45);
-      expect(level.phoneMost, id).toBeLessThan(-36);
-      expect(level.peak, id).toBeLessThan(-20);
+      expect(level.phone, id).toBeGreaterThan(-43.5);
+      expect(level.phone, id).toBeLessThan(-38.5);
+      // (The songs: -36.4 on average, -29 to -24 at their loudest;
+      // docs/music.md.)
+      expect(level.phoneMost, id).toBeLessThan(-31);
+      expect(level.peak, id).toBeLessThan(-15);
     }
+  });
+  it("their own sounds are heard over them, and startle nobody", () => {
+    for (const [id, { strays = [] }] of Object.entries(PLACES))
+      for (const { cue, volume } of strays)
+        for (const sound of cueRecordings(cue)) {
+          const loudest =
+            SHORT_LEVELS[sound].phone + db(SOUND_FILES[sound].gain * volume);
+          expect(loudest, `${id} ${sound}`).toBeGreaterThan(-41);
+          expect(loudest, `${id} ${sound}`).toBeLessThan(-35);
+        }
   });
   it("never more than five in one comic's memory", () => {
     for (const comic of COMICS)
@@ -174,13 +192,19 @@ describe("the Hum stays clear", () => {
             ).toBeLessThanOrEqual(UNDER_NOTE);
     }
   });
+  it("the place stays down between two notes close together", () => {
+    const panel = panelOf("ch1.oneNight", "down-the-well");
+    // Its "mm" is at 700 and clears until 1900, the Hum at 2900.
+    for (let ms = 700; ms < 4900; ms += 100)
+      expect(levelAt(quietStretches(panel), ms), `${ms}`).toBeLessThanOrEqual(
+        UNDER_NOTE,
+      );
+  });
   it("each is 10 dB or more over any place at its loudest", () => {
     const loudest = Math.max(...Object.values(LEVELS).map((l) => l.phoneMost));
-    const notes = { ...COMIC_LEVELS, ...NOTE_LEVELS };
     for (const cue of PLOT) {
       const id = COMIC_CUES[cue].recording;
-      const note =
-        notes[id as keyof typeof notes].phone + db(SOUND_FILES[id].gain);
+      const note = SHORT_LEVELS[id].phone + db(SOUND_FILES[id].gain);
       expect(note - (loudest + db(UNDER_NOTE)), cue).toBeGreaterThan(10);
     }
   });

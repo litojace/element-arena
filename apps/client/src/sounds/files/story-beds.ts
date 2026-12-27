@@ -27,21 +27,21 @@ const loop = (seconds: number, from: number) => ({
 
 export const STORY_BED_SOUNDS = {
   // Waves rolling in and drawing back.
-  "story-bed-surf": { url: surfUrl, gain: 0.2, loop: loop(28, 0.4044) },
+  "story-bed-surf": { url: surfUrl, gain: 0.4, loop: loop(28, 0.4044) },
   // Small water close by, against stone.
-  "story-bed-lap": { url: lapUrl, gain: 0.2, loop: loop(24, 0.2605) },
+  "story-bed-lap": { url: lapUrl, gain: 0.4, loop: loop(24, 0.2605) },
   // Night insects by a river.
-  "story-bed-night": { url: nightUrl, gain: 0.2, loop: loop(24, 0.1216) },
+  "story-bed-night": { url: nightUrl, gain: 0.4, loop: loop(24, 0.1216) },
   // Wind in a wood's leaves.
-  "story-bed-leaves": { url: leavesUrl, gain: 0.2, loop: loop(24, 0.2122) },
+  "story-bed-leaves": { url: leavesUrl, gain: 0.4, loop: loop(24, 0.2122) },
   // Steady rain.
-  "story-bed-rain": { url: rainUrl, gain: 0.2, loop: loop(24, 0.1822) },
+  "story-bed-rain": { url: rainUrl, gain: 0.4, loop: loop(24, 0.1822) },
   // Wind over open stone.
-  "story-bed-wind": { url: windUrl, gain: 0.2, loop: loop(28, 0.2952) },
+  "story-bed-wind": { url: windUrl, gain: 0.4, loop: loop(28, 0.2952) },
   // A meadow by day, small birds all round.
-  "story-bed-meadow": { url: meadowUrl, gain: 0.2, loop: loop(28, 0.1862) },
+  "story-bed-meadow": { url: meadowUrl, gain: 0.4, loop: loop(28, 0.1862) },
   // A hearth, crackling.
-  "story-bed-hearth": { url: hearthUrl, gain: 0.2, loop: loop(24, 0.3019) },
+  "story-bed-hearth": { url: hearthUrl, gain: 0.4, loop: loop(24, 0.3019) },
   // A crowd, a way off.
-  "story-bed-crowd": { url: crowdUrl, gain: 0.2, loop: loop(22, 0.154) },
+  "story-bed-crowd": { url: crowdUrl, gain: 0.4, loop: loop(22, 0.154) },
 } satisfies Record<string, BedFile>;
