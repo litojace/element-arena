@@ -1,6 +1,6 @@
 # The voices: what speaks, and under which license
 
-**To be replaced.** On 27 Dec 2026 another voice was chosen for all three
+**To be replaced.** On 27 Dec 2026 the owner chose ElevenLabs for all three
 characters ([HANDOVER.md](HANDOVER.md), "Takes"). This page tells of the takes
 the film still has.
 

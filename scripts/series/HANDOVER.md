@@ -44,7 +44,7 @@ at and what could not be checked.
 ## State
 
 As of 27 Dec 2026. The picture was last changed in `c2e0d92f`. Nothing is
-being built: this waits on the script and the new voices.
+being built: this waits on the script and the final takes.
 
 - Step 1 (voice test) is approved, voice style `words`. Step 2 (rough cut) is
   `renders/ep1-step2-rough.mp4`, 2:29.1. The film in code is newer, 2:31.6,
@@ -70,15 +70,13 @@ head's lean carries the look.
 
 **Waits on whom:**
 
-- The owner: the edits to the script. The voices are chosen: number 4 of five,
-  made from a description in words, for Voltkit, Pyranda and Mossloth alike.
-  Until the script is agreed: change no word, make no take, film nothing.
-- The voices' session: a way to keep one voice per character over a whole
-  film (each run of that model makes a slightly different one). Its recipe
-  will be in `docs/art/story-voices/film-accent/NOTES.md` on
-  `claude/story-voices-demo`; on 27 Dec it was not there yet.
-- The coordinator: brings the agreed script here. Changes to it go to them
-  first.
+- The owner: the edits to the script. The voices are chosen: ElevenLabs, for
+  Voltkit, Pyranda and Mossloth (this replaces number 4, chosen earlier the
+  same day). Until the script is agreed: change no word, film nothing.
+- The coordinator: has the final lines recorded once the script is agreed,
+  the owner being told the credits first, and brings the files here with the
+  script. Nobody here calls that service or uses the owner's account. Changes
+  to the script go to the coordinator first.
 - Whoever films, then: the list under "Takes", the changed scenes, and the
   gate above from its second step.
 
@@ -143,21 +141,29 @@ made again by the first command.
 
 `episodes/ep1/takes/<line id>.wav` and `takes.json` hold today's voices
 (Kokoro, shaped by `voices/shape.py`). They stay only so that the film still
-runs. Once the script is agreed and the new recipe is there:
+runs. The voices, the lines with their acting tags and the **trial** takes
+(MP3) are in `docs/art/story-voices/film-elevenlabs/` on
+`claude/film-voices-elevenlabs-1798404` (`3df3d200`). Trials are for the ear:
+none goes into the film. Once the coordinator has brought the final files:
 
-1. Replace all 27 takes, the three screams included, and
-   `takes-recipe.json`; `voices/kokoro.py`, `shape.py` and `make_takes.py`
-   give way to the new recipe. The film mixes no old voice with a new one.
-2. Keep what `takes.json` tells the film about each take: its length, its last
-   word and its `mouth`. The lips are filmed to that.
-3. Time every line again: the new ones are longer or shorter (one of Pyranda's
-   went from 2.4 s to 4.0 s). `at` and `until` of the captions, the cuts after
-   them, and what the acting does on a word (a scene's `faces`, and the times
-   in its `x-stage.ts`).
+1. Replace all 27 takes, the three screams included. The film mixes no old
+   voice with a new one. `takes-recipe.json`, `voices/kokoro.py` and
+   `shape.py` go.
+2. Turn the files into the WAV the film reads, and measure them for
+   `takes.json`: length, last word, `mouth`. The lips are filmed to that. The
+   measuring is in `voices/make_takes.py` (`mouth_of`, `level_of`, `evened`,
+   `end_pitch`): move it out, it has nothing to do with Kokoro.
+3. Time every line again to the final takes. In the 18 lines that have a trial
+   take, what is heard grows from 27.1 s to 33.7 s, silence at the ends left
+   out: "It says to the last door" by 1.5 s, "Is it okay?" by 1.2 s. Mossloth's
+   get shorter. So: `at` and `until` of the captions, the cuts after them, and
+   what the acting does on a word (a scene's `faces`, and the times in its
+   `x-stage.ts`). The film stays under 2:50; it is 2:31.6 now.
 4. `voices/hear_takes.py`, the recognizer, on every line. It couldn't make out
    the old "Polite." (Mossloth).
-5. Write the new model, its license and what is known of its training into
-   `VOICES.md`. The model's files stay out of the repo.
+5. Write the new voices into `VOICES.md`: whose they are, and what the
+   service's terms ask for a published film (its plan, a credit). Not looked
+   up yet.
 
 ## Rules the code holds
 
