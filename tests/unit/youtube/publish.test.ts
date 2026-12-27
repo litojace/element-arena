@@ -236,7 +236,9 @@ describe("upload", () => {
     const youtube = fakeYouTube();
     const p = plan(entry({ ...changes, ...yesFor(who) }));
     expect((await run(["upload", "film"], youtube, { plan: p })).code).toBe(0);
-    expect(youtube.inserts()[0].body.status).toMatchObject(changes);
+    const [insert] = youtube.inserts();
+    expect(insert.body.status).toMatchObject(changes);
+    expect(insert.url.searchParams.get("notifySubscribers")).toBe("true");
   });
 
   it("finds it on the list's second page", async () => {

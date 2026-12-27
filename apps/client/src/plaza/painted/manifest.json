@@ -197,7 +197,6 @@
     "flower-arch:70:112:false": {"file":"plaza-flower-arch-70-112-false.webp","w":210,"h":242,"ax":105,"ay":222},
     "flower-arch:80:150:true": {"file":"plaza-flower-arch-80-150-true.webp","w":230,"h":290,"ax":115,"ay":270},
     "fountain-basin:126:80:24": {"file":"plaza-fountain-basin-126-80-24.webp","w":308,"h":224,"ax":150,"ay":92},
-    "fountain-mist": {"file":"plaza-fountain-mist.webp","w":80,"h":80,"ax":40,"ay":40},
     "fountain-tiers": {"file":"plaza-fountain-tiers.webp","w":150,"h":150,"ax":75,"ay":132},
     "house:{\"wall\":\"#d8f5e4\",\"roof\":\"#2a8a7a\",\"shutters\":\"#ffd65b\",\"sd\":3,\"w\":160,\"hgt\":112,\"doorH\":62}": {"file":"plaza-house-wall-d8f5e4-roof-2a8a7a-shutters-ffd65b-sd-3-w-160-hgt.webp","w":230,"h":252,"ax":100,"ay":228,"meta":{"win":[[-63,-87.36,30,31.5],[33,-87.36,30,31.5]],"lamp":[0,-81.5],"chimney":[44.19999999999999,-183]}},
     "house:{\"wall\":\"#e2ecff\",\"roof\":\"#ef7a3a\",\"shutters\":\"#4fae46\",\"sd\":5,\"w\":150,\"hgt\":112,\"doorH\":62}": {"file":"plaza-house-wall-e2ecff-roof-ef7a3a-shutters-4fae46-sd-5-w-150-hgt.webp","w":220,"h":252,"ax":95,"ay":228,"meta":{"win":[[-60,-87.36,30,31.5],[30,-87.36,30,31.5]],"lamp":[0,-81.5],"chimney":[42,-183]}},
