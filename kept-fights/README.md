@@ -14,20 +14,30 @@ done
 cp $PICTURES/kept-fights/cragmuff/*.m4a reels-2-0/sound/
 ```
 
-The other folders work the same way. `3-pyranda/`, `5-terradon/`,
-`6-sunbara/` and `tidelotl/` hold the fights and sound of `../3-pyranda-3/`,
-`../5-terradon-4/`, `../6-sunbara-4/` and `../tidelotl-2/`.
+The other folders work the same way. Each is saved by `keep.ts` from the newest version of its film
+(27 Dec 2026), and was read back and compared with the fights it was filmed from:
 
-`cragmuff/` holds those of `../cragmuff-7/` and of its cover, `1-roster/` those of
-`../1-roster-2/` (seeds 42 and 34).
+| Folder         | Film                | State                                               |
+| -------------- | ------------------- | --------------------------------------------------- |
+| `1-roster/`    | `../1-roster-8/`    | Approved                                            |
+| `3-pyranda/`   | `../3-pyranda-8/`   | Approved                                            |
+| `4-plaza/`     | `../4-plaza-6/`     | Approved                                            |
+| `5-terradon/`  | `../5-terradon-7/`  | Approved                                            |
+| `6-sunbara/`   | `../6-sunbara-7/`   | Approved                                            |
+| `cragmuff/`    | `../cragmuff-11/`   | Approved, to be filmed again on the boss's new look |
+| `tidelotl/`    | `../tidelotl-5/`    | Approved, probably to be filmed again               |
+| `inkpurr/`     | `../inkpurr-3/`     | Held for the boss's new look                        |
+| `storm-twins/` | `../storm-twins-1/` | The story cut only                                  |
 
-`4-plaza/` holds no fights: the Plaza's shots are played, not cast. It has the four
-approved shots of `../4-plaza-4/` as filmed, before words, cuts and sound, so that
-the pond can be cut in without filming them again. They go to `reels-2-0/raw/`,
-`plaza-goal-told.json` to `reels-2-0/told/plaza-goal.json`, and the goal's sound
-to `reels-2-0/sound/plaza-goal.wav` as a plain WAV:
+What earlier versions were made of is in this branch's history.
+
+`4-plaza/` holds no fights: the Plaza's shots are played, not cast. It has the five shots as filmed, before
+words, cuts and sound. They go to `reels-2-0/raw/`, `plaza-goal-told.json` and `plaza-pond-told.json` to
+`reels-2-0/told/plaza-goal.json` and `plaza-pond.json`, and the two sounds to `reels-2-0/sound/` as plain WAVs:
 
 ```bash
-ffmpeg -i plaza-goal.flac -c:a pcm_s16le -fflags +bitexact -flags:a +bitexact \
-  -map_metadata -1 reels-2-0/sound/plaza-goal.wav
+for shot in goal pond; do
+  ffmpeg -i plaza-$shot.flac -c:a pcm_s16le -fflags +bitexact -flags:a +bitexact \
+    -map_metadata -1 reels-2-0/sound/plaza-$shot.wav
+done
 ```

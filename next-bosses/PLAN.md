@@ -23,11 +23,28 @@
 | ----------- | --------------------------------------------------------------------------------------------------- |
 | Inkpurr     | `inkpurr-3/` is held; film the same fight again on the new look                                     |
 | Storm Twins | `storm-twins-1/`, the story cut only; film again with the mend of the twin's rise (it blinked up)   |
-| Lumiwick    | On paper, below                                                                                     |
-| Snoozaku    | On paper, below                                                                                     |
-| Prismell    | On paper, below                                                                                     |
+| Lumiwick    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                          |
+| Snoozaku    | Plan approved by the lead (27 Dec); both views built and tried in stills, `width/`                  |
+| Prismell    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                          |
 | Cragmuff    | `cragmuff-11/` to be filmed again on the new look: same fight, camera and cut, then the owner's yes |
 | Tidelotl    | `tidelotl-5/` probably too                                                                          |
+
+## The picture's width, tried in stills (27 Dec)
+
+With the looks of today, for the camera only: nothing in `width/` is a film. Each fight is the game's own; only
+where they start, when the boss begins its riddle and when somebody moves is set. Scenes: `snoozaku-reel.ts`,
+`prismell-reel.ts` and `lumiwick-reel.ts` on the code branch.
+
+| Boss     | Picture                                                              | Height (units)          | What the stills say                                                                           |
+| -------- | -------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| Snoozaku | `snoozaku-two-views.jpg`: a friend's view above, the Dreamer's below | 1020, still             | Holds the sleeper and both signs. At 930 the friend by the star stands under the Reel's words |
+| Prismell | `prismell-follows.jpg`                                               | 1000, follows the light | Best: lamp, first friend, then the shield bursts                                              |
+| Prismell | `prismell-heart.jpg`                                                 | 1240, still             | Both friends and the boss, but the lamp is out of sight. Even 1420 cuts the lamp in half      |
+| Lumiwick | `lumiwick-fires.jpg`                                                 | 1240, still             | All three fires and the whole boss, ribbons too. At 1100 it is cut at the right               |
+
+The two Snoozaku films are the same fight, tick for tick, but for the code over the Dreamer (a test holds that).
+The game's own plate for the code has two paler upright bands where its ends overlap its middle
+(`snoozaku-plate-zoomed.jpg`, four times its size): a fault of the game's picture, not of the film.
 
 What follows was written before that yes, and before the mend. Rules read in `claude/game-2-0` at 294ce8074
 (`apps/server/src/raid-gloomshade.ts`, `raid-storm-twins.ts`, `packages/shared/src/raid.ts`).
@@ -85,7 +102,7 @@ both. Cragmuff's film ends on one of these two champions' teams already, so look
 | Line         | What                                                                                                              |
 | ------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Idea         | It flies and will not land. Only three fires burning together bring it down                                       |
-| First second | It dives through the party and leaves a road of fire; four friends jump aside                                     |
+| First second | What they need: three dead fires and the boss out of reach. Then it dives through them, a road of fire behind it  |
 | Turn         | Two fires burn. It turns on the friend at the last one: embers fall on half the ring, they step to the other half |
 | Last picture | The third fire catches, it drops between them, one last ultimate; it settles in the middle of the three fires     |
 
@@ -98,8 +115,9 @@ Checked in 2.0's code (`raid-emberwing.ts`, 538db4ec3):
 - While it flies, close blows and ground skills do nothing and most others do half.
 - **It can be seen:** ring, flame and fall need no words. Words: "It won't land." then "Light all three."
 - The last blow must land within 5 s of the third fire (3.5 s in the last chapter), or a fire is out in the last picture.
-- **Risk: the picture's width.** The fires stand 400 apart and it hovers at the right edge. About 1150 units top to
-  bottom, as in the Storm Twins' film, holds all three. Try that first, in stills.
+- The fires' count is the game's own: the ring that fills round each, and the lines that join them when all three burn.
+  We add no counter (the lead).
+- **The picture's width:** 1240 units, tried above.
 - Not Pyranda or Cindrake: each can light a fire from afar, which spoils the rule for a new viewer.
 
 Party: Shadopus (the last lighter), Mossloth, Mystowl, Glacelle; no Overgrowth. Song: `raid`.
@@ -121,33 +139,37 @@ Checked (`raid-somnara.ts`, `raid-somnara-art.ts`, 538db4ec3):
   one, everybody sees it beside them and its pad lights up.
 - Three signs in the first chapter, five later: film the first. A party has 10 s. A wrong sign costs everybody 26, and
   the next code is new AND goes to another friend. Solved, it is open for 6 s.
-- **To build:** the film's fights are kept as everybody sees them. The Dreamer's view has to be kept beside them.
+- **Built:** a fight can be filmed through any one player's eyes (`sees` in `scene.ts`, `dream.ts`), and the Dreamer
+  calls when the film says. Each view needs one line that says whose eyes we look through (the lead).
 - The code comes from the fight's seed, so a short, clear one can be looked for: moon, star, moon uses the two pads on
   the right, 360 apart, one above the other, which suits an upright picture. All four pads need about 1290 units.
+  With this party in this order seed 8 gives it, and the first of them (Auralynx) dreams.
 - The first chapter's end cannot be the raid's end. Either the film stops as it wakes and the big move lands, or the
-  fight starts worn down in the last chapter, with five signs. I would take the first.
+  fight starts worn down in the last chapter, with five signs. The first it is (the lead).
 
 Party: Coilemur (steps wrong), Auralynx (the Dreamer), Tidefin, Terradon. Not Astrabun: its hop lights a pad from beside it. Song: `lobby`, the slowest one.
 
 ## Prismell: pass the sun along
 
-| Line         | What                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------- |
-| Idea         | Their hardest blow does almost nothing, until they pass a sunbeam from friend to friend into its heart        |
-| First second | An ultimate lands on it, huge, with a tiny number. "That's it?"                                               |
-| Turn         | One friend steps into the sunbeam, and it jumps to the next, and the next; lances come for whoever carries it |
-| Last picture | The light reaches the heart, the shield breaks, and the same ultimate lands again with a real number          |
+| Line         | What                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| Idea         | Their hardest blow does almost nothing, until they pass a sunbeam from friend to friend into its heart |
+| First second | An ultimate lands on it, huge, with a tiny number. "That's it?"                                        |
+| Turn         | One friend steps into the sunbeam, and it runs on through the next one into its heart                  |
+| Last picture | The light reaches the heart, the shield breaks, and the same ultimate lands again with a real number   |
 
 Checked (`raid-prismatail.ts`, 538db4ec3; the light traced with the game's own function):
 
 - **True:** with the shield up it takes 12% of a blow. The beam goes to the nearest friend within 300, then to anyone
-  within 300, and into the heart from 260. Two friends are enough and three in a zigzag work; one is not. No mirror
-  has to be turned, so the mirrors stay out of the story.
+  within 300, and into the heart from 260. **Corrected (27 Dec):** one friend is enough. The mirrors stand turned the
+  right way as a raid begins, and take the light on from the first friend; an earlier line here said two were needed.
+  The light goes through a friend by the boss if one stands there, and that straight line is the better picture.
+- So the words must not say that it takes two, or everybody. "Somebody has to stand in the light" is true.
 - It must hold for 1.2 s. Then it is open for 5 s. Whoever carries it loses about 6 health a second, and lances
   are aimed at carriers: holding still costs something, and it shows on the health bars.
 - **It can be seen:** the beam is drawn from friend to friend. Film the first two chapters: the last has two beams.
-- **Risk: the picture's width.** The window's light is 650 to the left of the boss. Either 1240 units, as in Inkpurr's
-  film, or a slow camera that follows the light from the first friend to the heart. I would try the second.
+- **The picture's width:** the lamp is 650 to the left of the boss: a camera that follows the light, tried above.
+- The same ultimate twice, a tiny number and then a real one, is the whole film; everything else is short (the lead).
 - The same ultimate twice needs a long wait for its charge. Two friends' big moves are the honest way if it is too long.
 
 Party: Lumoth, Halcyra, Voltkit, Duskveil. Song: `spire`, or `pvp` if it comes out right after Inkpurr's.
