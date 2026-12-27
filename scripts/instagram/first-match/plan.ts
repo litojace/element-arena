@@ -51,4 +51,8 @@ export const MOMENTS = DUEL.at;
 /** How many ticks around each moment are pictured. */
 /** The result card comes a while after the win. */
 export const AFTER_WIN = 140;
-export const AROUND = { before: 12, after: 60, every: Number(process.env.EVERY ?? 1) };
+export const AROUND = {
+  before: 12,
+  after: 60,
+  every: Number(process.env.EVERY ?? 1),
+};
