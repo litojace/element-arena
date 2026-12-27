@@ -1,19 +1,21 @@
 /**
  * Draws the newcomer posts to instagram/<post>-<n>.jpg.
  *
- *   npx tsx scripts/instagram/newcomer/make.ts [find-your-main]
+ *   npx tsx scripts/instagram/newcomer/make.ts [find-your-main | first-match]
  */
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { assertNoFontFallback } from "../../../tests/visual/font-fallback";
 import { figures } from "./figures";
 import { findYourMain } from "./find-your-main";
+import { firstMatch } from "./first-match";
 import { FEED, ROOT } from "./look";
 
 const OUT = path.join(ROOT, "instagram");
-const POSTS = {
-  "find-your-main": async (page: any) => findYourMain(await figures(page)),
+const POSTS: Record<string, (page: Page) => Promise<string[]>> = {
+  "find-your-main": async (page) => findYourMain(await figures(page)),
+  "first-match": async () => firstMatch(),
 };
 
 mkdirSync(OUT, { recursive: true });

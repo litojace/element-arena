@@ -3,24 +3,50 @@ import { RULES } from "../../../packages/shared/src/index";
 import type { BotLevel } from "../../../apps/server/src/bot";
 
 export const TICKS_A_SECOND = RULES.tick;
-export const OUT = process.env.FIRST_MATCH_OUT ?? "instagram-clips/first-match";
+export const OUT =
+  process.env.FIRST_MATCH_OUT ??
+  `instagram-clips/first-match/${process.env.FIRST_MATCH_DUEL ?? "shadopus"}`;
 
+type Duel = {
+  us: string;
+  foe: string;
+  seed: number;
+  level: BotLevel;
+  /** The tick of each of the post's five moments. */
+  at: Record<"hit" | "dodge" | "orb" | "ult" | "win", number>;
+};
 /**
- * Found by search.ts among 7,650 whole duels between Normal bots, nobody's
- * health touched: 2-2, then this round, won with 6% health left.
+ * Found by search.ts among 18,360 whole duels between Normal bots, nobody's
+ * health touched. FIRST_MATCH_DUEL picks another than Shadopus's.
  */
-export const DUEL = {
-  us: "coilemur",
-  foe: "mystowl",
-  seed: 108616,
-  level: "normal" as BotLevel,
+const DUELS: Record<string, Duel> = {
+  // 2-2, then: dodged with 4% health left, won with 34%.
+  sunbara: {
+    us: "sunbara",
+    foe: "lumoth",
+    seed: 1209011,
+    level: "normal",
+    at: { hit: 9931, dodge: 11227, orb: 11376, ult: 11439, win: 11630 },
+  },
+  shadopus: {
+    us: "shadopus",
+    foe: "voltkit",
+    seed: 1256001,
+    level: "normal",
+    at: { hit: 2578, dodge: 2769, orb: 2819, ult: 3108, win: 3185 },
+  },
+  astrabun: {
+    us: "astrabun",
+    foe: "lumoth",
+    seed: 1226046,
+    level: "normal",
+    at: { hit: 2034, dodge: 2189, orb: 2347, ult: 2473, win: 2534 },
+  },
 };
-/** The ticks search.ts found, and how many around each are pictured. */
-export const MOMENTS = {
-  hit: 3122,
-  dodge: 3262,
-  orb: 3312,
-  ult: 3528,
-  win: 3634,
-};
-export const AROUND = { before: 6, after: 45, every: 3 };
+const chosen = process.env.FIRST_MATCH_DUEL ?? "shadopus";
+export const DUEL = DUELS[chosen];
+export const MOMENTS = DUEL.at;
+/** How many ticks around each moment are pictured. */
+/** The result card comes a while after the win. */
+export const AFTER_WIN = 140;
+export const AROUND = { before: 12, after: 39, every: 3 };

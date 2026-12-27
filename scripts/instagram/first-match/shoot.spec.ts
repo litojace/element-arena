@@ -17,7 +17,7 @@ import {
 } from "../../app-store/preview/battles";
 import { freezeClock, step } from "../../app-store/preview/film";
 import { middayZone, player } from "../../app-store/scenes";
-import { AROUND, DUEL, MOMENTS, OUT } from "./plan";
+import { AFTER_WIN, AROUND, DUEL, MOMENTS, OUT } from "./plan";
 
 /** An iPhone Pro Max held sideways: its safe areas (points). */
 const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
@@ -65,7 +65,11 @@ for (const name of wanted)
       await page.waitForTimeout(2500);
       const folder = `${OUT}/${name}`;
       mkdirSync(folder, { recursive: true });
-      for (let i = first + 5; i <= at + AROUND.after; i++) {
+      for (
+        let i = first + 5;
+        i <= at + (name === "win" ? AFTER_WIN : AROUND.after);
+        i++
+      ) {
         await show(page, i);
         await step(page);
         const k = i - (at - AROUND.before);
