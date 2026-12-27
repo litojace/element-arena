@@ -5,10 +5,11 @@
  * There is no T7: a stage's number on screen is its place on its trail.
  *
  * A draft until chapter 5 ships (types.ts says what may change after). Its
- * stickers and its knockout finish join its rows once they are in the game:
- * a row never names a reward an app can't give.
+ * knockout finish joins its row once it is in the game: a row never names a
+ * reward an app can't give.
  */
 import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
@@ -278,7 +279,13 @@ export const CHAPTER_5: StoryChapter = {
     },
   ],
   chests: [
-    { stars: 6, reward: { coins: 60 } },
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c5").item, since: SINCE }],
+      },
+    },
     {
       stars: 12,
       reward: {
