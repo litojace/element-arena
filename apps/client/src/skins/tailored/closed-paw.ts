@@ -4,6 +4,7 @@ import {
   coatOf,
   middle,
   mittCreases,
+  UNDER_MITT,
   type Knuckles,
 } from "../../champion-redesign/plush/closed-mitt";
 import type { RedesignView } from "../../champion-redesign/registry";
@@ -65,7 +66,9 @@ export const gripOf = ({ dir, arm }: HandOf): Grip => {
   return { knuckles: right ? 1 : -1, tips: dir === "up" ? "hidden" : "shown" };
 };
 /** Between and beside the creases, one claw to each finger. */
-const FINGERS = [-4.4, 0.2, 4.8];
+export const FINGERS = [-4.4, 0.2, 4.8];
+export const clawAt = (y: number) =>
+  `M-6.4 ${n(y - 1.6)}Q-10 ${n(y - 1)} -9.8 ${n(y + 0.8)}Q-8.4 ${n(y + 1.9)} -6.4 ${n(y + 1.6)}Z`;
 const n = (v: number) => +v.toFixed(1);
 /** A paw as it is drawn on its champion. */
 type SizedPaw = ClosedPaw & { size: number };
@@ -108,8 +111,7 @@ const join = (k: Kit, paw: SizedPaw, { knuckles, tips }: Grip) => {
     [wx, wy] = paw.wrist,
     long = Math.hypot(wx - cx, wy - cy) || 1,
     [ux, uy] = [(wx - cx) / long, (wy - cy) / long];
-  const edge = MITT_HALF * paw.size,
-    cuff = k.cuffEnds;
+  const cuff = k.cuffEnds;
   // No further than the hand itself goes, nor past the cuff that lies over it.
   const bare = Math.min(
     long + r * 0.2,
@@ -119,19 +121,11 @@ const join = (k: Kit, paw: SizedPaw, { knuckles, tips }: Grip) => {
         ? (cuff[0] - cx) * ux + (cuff[1] - cy) * uy
         : 0,
   );
-  if (paw.crossed || bare < edge + PAST_LINE + 0.6) return "";
-  // As far as the ring bows out on its long side, short of the cuff.
-  const out = Math.min(edge + 4.4, bare - 0.6),
-    half = r - 1.1;
-  const at = (on: number, side: number) =>
-    `${n(cx + ux * on - uy * side)} ${n(cy + uy * on + ux * side)}`;
-  // The arm's own two sides go on over the thing it holds.
-  const sides = [-r, r].map(
-    (side) => `M${at(edge * 0.8, side)}L${at(out, side)}`,
-  );
+  const shape = paw.crossed ? null : joinOf([cx, cy], r, [ux, uy], bare);
+  if (!shape) return "";
   return (
     path(
-      `M${at(0, -half)}L${at(edge * 0.6, -half)}Q${at(edge, -half - 0.4)} ${at(out, -half)}L${at(out, half)}Q${at(edge, half + 0.4)} ${at(edge * 0.6, half)}L${at(0, half)}Z`,
+      shape.fur,
       k.linear(
         "join",
         [n(cx - r), n(cy - r), n(cx + r), n(cy + r)],
@@ -140,11 +134,32 @@ const join = (k: Kit, paw: SizedPaw, { knuckles, tips }: Grip) => {
       ' stroke="none"',
     ) +
     path(
-      sides.join(""),
+      shape.sides,
       "none",
       ` stroke="${paw.fur.ink}" stroke-width="2.1" stroke-linecap="butt"`,
     )
   );
+};
+/** The fur over the mitt's line and the arm's two sides along it, for a hand
+ *  `r` to either side of its `middle`: `bare` of the arm shows from there on,
+ *  `toWrist`. Null where that is too little. (The Plaza's fishing paws take
+ *  it too: plaza/plaza-mitt.ts.) */
+export const joinOf = ([cx, cy]: Pt, r: number, [ux, uy]: Pt, bare: number) => {
+  const edge = (MITT_HALF * r) / UNDER_MITT;
+  if (bare < edge + PAST_LINE + 0.6) return null;
+  // As far as the ring bows out on its long side, short of the cuff.
+  const out = Math.min(edge + 4.4, bare - 0.6),
+    half = r - 1.1;
+  const at = (on: number, side: number) =>
+    `${n(cx + ux * on - uy * side)} ${n(cy + uy * on + ux * side)}`;
+  return {
+    out,
+    fur: `M${at(0, -half)}L${at(edge * 0.6, -half)}Q${at(edge, -half - 0.4)} ${at(out, -half)}L${at(out, half)}Q${at(edge, half + 0.4)} ${at(edge * 0.6, half)}L${at(0, half)}Z`,
+    // The arm's own two sides go on over the thing it holds.
+    sides: [-r, r]
+      .map((side) => `M${at(edge * 0.8, side)}L${at(out, side)}`)
+      .join(""),
+  };
 };
 /** The mitt over the haft; its fingertips show where it closes toward us. */
 const mitt = (k: Kit, paw: SizedPaw, grip: Grip) => {
@@ -158,11 +173,7 @@ const mitt = (k: Kit, paw: SizedPaw, grip: Grip) => {
       knuckles,
       claws && shown
         ? FINGERS.map((y) =>
-            path(
-              `M-6.4 ${n(y - 1.6)}Q-10 ${n(y - 1)} -9.8 ${n(y + 0.8)}Q-8.4 ${n(y + 1.9)} -6.4 ${n(y + 1.6)}Z`,
-              claws,
-              ' stroke-width="1.5"',
-            ),
+            path(clawAt(y), claws, ' stroke-width="1.5"'),
           ).join("")
         : "",
     ) +

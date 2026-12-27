@@ -305,7 +305,7 @@ export function gestureWithOtherPaw(
  *  an arm that hovers where the drawings change over doesn't flicker. */
 export function plazaArms(
   { view, redesign, drawn, holds, low, mirrored }: ArmsOf,
-  pose: EmotePose,
+  pose: Pick<EmotePose, "armL" | "armR" | "tilt" | "raised">,
 ): Record<Arm, ArmPose> {
   // The battle works a side view out facing right, then mirrors it; the
   // Plaza's side art faces left.

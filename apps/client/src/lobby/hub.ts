@@ -652,6 +652,7 @@ function syncPlaza(want: boolean, hub = want) {
     socket,
     // What the player sees: the Plaza, its cover gone (or going).
     onScreen: () => hubScene === "plaza" && !hubCoverUp(),
+    pitch: audio.pitch,
     character: selected,
     skin,
     aura: accountsUI().raidLook?.aura ?? null,
@@ -739,6 +740,10 @@ function syncPlaza(want: boolean, hub = want) {
     dismissToast,
     toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
+    titles: {
+      worn: () => accountsUI().account?.title ?? null,
+      wear: (name) => accountsUI().wearTitleNamed(name),
+    },
     onClose: (failed) => {
       plaza = undefined;
       if (wantedPlazaClosed) return;

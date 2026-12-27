@@ -9,6 +9,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { onTheWing } from "../../../carry-strap";
+import { slungProp } from "../../../modern-designs";
 import { garment, GOWN, sideOf } from "../../alma-mexicana/garment";
 import { standingRound } from "../../alma-mexicana/props/round-crown";
 import { clothFill, fabric } from "../../fabric";
@@ -220,7 +221,7 @@ const feather =
 const held = (k: Kit, dir: RedesignView) =>
   onTheWing(
     group(
-      torch(k) + feather,
+      slungProp("torch", torch(k) + feather),
       dir === "down"
         ? "translate(44 152) rotate(-14) scale(1.18)"
         : dir === "up"

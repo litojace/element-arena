@@ -21,6 +21,7 @@ import type { Facing } from "../animation/controller";
 import { CREATURE_VIEWBOX, type Flat } from "../creature-design";
 import { fighterFrame, frameViewBox } from "../animation/fighter-frame";
 import { PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
+import { keepOutline, outlineOf, type Outline } from "./plaza-outline";
 
 /** The frame the art's pictures are drawn in (cards and the feed show it). */
 const CARD = CREATURE_VIEWBOX.split(" ").map(Number);
@@ -230,7 +231,7 @@ async function paint(im: CanvasImageSource): Promise<HTMLCanvasElement> {
 const pixels = (c: HTMLCanvasElement) =>
   c
     .getContext("2d", { willReadFrequently: true })!
-    .getImageData(0, 0, c.width, c.height).data;
+    .getImageData(0, 0, c.width, c.height);
 /** A sprite once painted: the canvas, or the bitmap it was handed to. */
 export type BakedSprite = HTMLCanvasElement | ImageBitmap;
 
@@ -250,6 +251,19 @@ export async function handOver(c: HTMLCanvasElement): Promise<BakedSprite> {
   }
 }
 
+/** A painted sprite, handed over; its outline is kept with it. */
+async function finished(c: HTMLCanvasElement): Promise<BakedSprite> {
+  let outline: Outline | null = null;
+  try {
+    outline = outlineOf(pixels(c), c.width / SPRITE_W);
+  } catch {
+    // An unreadable (tainted) canvas has none: it hides no bulb.
+  }
+  const sprite = await handOver(c);
+  if (outline) keepOutline(sprite, outline);
+  return sprite;
+}
+
 /**
  * A fighter's sprite for the canvas: the full drawing when this browser
  * paints it correctly, the flat one when it doesn't. `full` is the image
@@ -265,24 +279,24 @@ export async function bakeSprite(
       full.addEventListener("error", reject, { once: true });
     });
   if (flatOnly)
-    return handOver(await paint(await load(inSpriteFrame(flatUrl))));
+    return finished(await paint(await load(inSpriteFrame(flatUrl))));
   // Painted in the sprite's frame, wider than the card's `full` shows.
   const framed = await load(inSpriteFrame(full.src));
   // No masks left to fail (a fighter with no skin pattern): one paint,
   // nothing to compare.
   if (full.getAttribute("src") === flatUrl)
-    return handOver(await paint(framed));
+    return finished(await paint(framed));
   const fullSprite = await paint(framed);
   let flat: HTMLImageElement;
   try {
     flat = await load(inSpriteFrame(flatUrl));
   } catch {
-    return handOver(fullSprite);
+    return finished(fullSprite);
   }
   const flatSprite = await paint(flat);
   let failed = false;
   try {
-    failed = masksFailed(pixels(fullSprite), pixels(flatSprite));
+    failed = masksFailed(pixels(fullSprite).data, pixels(flatSprite).data);
   } catch {
     // An unreadable (tainted) canvas: keep the full drawing, as before.
   }
@@ -291,7 +305,7 @@ export async function bakeSprite(
     ? [flatSprite, fullSprite]
     : [fullSprite, flatSprite];
   drop.width = drop.height = 0;
-  return handOver(keep);
+  return finished(keep);
 }
 
 /**
@@ -303,5 +317,5 @@ export async function bakeView(
   /** The view's image URL, at a level of Flat. */
   art: (flat: Flat) => string,
 ): Promise<BakedSprite> {
-  return handOver(await paint(await load(inSpriteFrame(art(flatOnly)))));
+  return finished(await paint(await load(inSpriteFrame(art(flatOnly)))));
 }

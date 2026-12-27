@@ -2314,10 +2314,11 @@ export class AccountUI {
     };
   }
   /**
-   * Wear an owned title by its name (Equip all on a pack): its id from the
-   * account, read again once if the grant is newer than our copy.
+   * Wear an owned title by its name (Equip all on a pack, the Plaza's Fish
+   * book): its id from the account, read again once if the grant is newer
+   * than our copy.
    */
-  private async wearTitleNamed(name: string) {
+  async wearTitleNamed(name: string) {
     const find = () => this.account?.ownedTitles.find((x) => x.name === name);
     if (!find()) await this.refresh();
     const title = find();
@@ -3265,7 +3266,9 @@ export function shardsGained(
       t(
         x.have >= MYTHIC_SHARDS.need
           ? "welcome.shards.ready"
-          : "welcome.shards.gained",
+          : x.got === 1
+            ? "welcome.shards.gainedOne"
+            : "welcome.shards.gained",
         {
           got: x.got,
           fighter: CHARACTERS[x.c].name,
