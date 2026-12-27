@@ -45,6 +45,9 @@ opened since the player last opened the world map.
 
 ## The premiere
 
+The owner approved the film as it stands (27 Dec 2026: "Duyệt phim mở màn";
+#1954, #1956). Show them a change to its pictures or sound before it goes in.
+
 It is a comic with three panels (`story/premiere/film.ts`) played by the
 comic's own engine; `film-player.ts` only turns the panels by itself. Its
 sound goes through the comics' (`ComicCues`), so the player's sliders and
