@@ -1,5 +1,10 @@
 # Cragmuff, Tidelotl and Snoozaku, our own way (a demo, not in the game)
 
+**Decided on 27 December.** Tidelotl and Snoozaku keep the look 2.0 has now
+("Thôi giữ 2 boss như cũ"): none of their eight ideas here (two rounds) is
+built. Cragmuff's A was chosen and is built on its own branch. The sheets stay
+as the record.
+
 Asked for on 27 December, after Inkpurr's ([inkpurr-own-design](../inkpurr-own-design/README.md)):
 forget the cover paintings and design each from who the boss is. Every sheet
 sets two ideas beside today's 2.0 drawing: large, on its own court (twice a
