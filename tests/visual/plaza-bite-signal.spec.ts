@@ -17,33 +17,37 @@ test("the bite's sign is as white by night as by day", async ({ page }) => {
     },
     { x: spot.x, y: spot.y },
   );
-  const phase = () =>
-      page.evaluate(() => (window as any).__plaza.fishingMode.phase),
-    /** The most pure white pixels in the Plaza's picture over 0.6 s. */
-    white = () =>
-      page.evaluate(async () => {
-        const cv = [...document.querySelectorAll("canvas")].sort(
-          (a, b) => b.width * b.height - a.width * a.height,
-        )[0];
-        let most = 0;
-        const until = performance.now() + 600;
-        while (performance.now() < until) {
-          await new Promise(requestAnimationFrame);
-          const d = cv
-            .getContext("2d")!
-            .getImageData(0, 0, cv.width, cv.height).data;
-          let n = 0;
-          for (let i = 0; i < d.length; i += 4)
-            if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) n++;
-          most = Math.max(most, n);
-        }
-        return most;
-      });
   await page.locator("#pz-interact").click();
   await page.locator("#pz-fish-act").click({ force: true });
-  await expect.poll(phase, { intervals: [50] }).toBe("wait");
-  const waiting = await white();
-  await page.evaluate(() => (window as any).__plazaBiteNow());
-  await expect.poll(phase, { intervals: [20] }).toBe("bite");
-  expect(await white()).toBeGreaterThan(waiting + 300);
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__plaza.fishingMode.phase))
+    .toBe("wait");
+  // Every frame is read, from before the bite on: a slow runner draws a
+  // frame a second, so the sign can be up for one frame, and a look begun
+  // after the bite can miss it.
+  const { waiting, biting } = await page.evaluate(async (FRAMES) => {
+    const w = window as any,
+      cv = document.getElementById("pz-cv") as HTMLCanvasElement,
+      /** Pure white pixels in the Plaza's picture, a frame on. */
+      white = async () => {
+        await new Promise(requestAnimationFrame);
+        const d = cv
+          .getContext("2d")!
+          .getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4)
+          if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) n++;
+        return n;
+      };
+    let waiting = 0,
+      biting = 0;
+    for (let i = 0; i < FRAMES; i++) waiting = Math.max(waiting, await white());
+    w.__plazaBiteNow();
+    for (let seen = 0; seen < FRAMES;) {
+      biting = Math.max(biting, await white());
+      if (w.__plaza.fishingMode.phase === "bite") seen++;
+    }
+    return { waiting, biting };
+  }, 3);
+  expect(biting).toBeGreaterThan(waiting + 300);
 });
