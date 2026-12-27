@@ -54,7 +54,7 @@ const lines: Lines<typeof quips> = {
   "quips.voltkit.lightningRod": "¡Pararrayos! Cruza la línea, a ver.",
   "quips.voltkit.fluffy": "Día de estática. Soy 80% pelusa.",
   "quips.voltkit.pewPew": "¡Dardo Chispa! Piu piu, desde lejísimos.",
-  "quips.voltkit.fastest": "Lo más rápido de la arena. Creo. No revises.",
+  "quips.voltkit.fastest": "Nadie corre más que yo. Creo. No averigües.",
   "quips.voltkit.thunderstorm": "¡Tormenta Eléctrica! Cuatro rayos. ¡Bum!",
   "quips.voltkit.sugarRush": "Petauro del azúcar, energía de azúcar.",
   "quips.voltkit.nightOwl": "Soy de noche. Esto para mí es la mañana.",
@@ -79,7 +79,7 @@ const lines: Lines<typeof quips> = {
   "quips.cindrake.glowCracks": "Si me enojo, mis grietas brillan. Mira.",
   "quips.cindrake.coldFloor": "¡Piso frío! ¡Piso frío! Listo, lo calenté.",
   "quips.cindrake.crispy": "Punto de cocción: bien crujiente. Perfecto.",
-  "quips.cindrake.tea": "¿Tu té se enfrió? Yo lo caliento.",
+  "quips.cindrake.tea": "¿Se te enfrió el té? Yo te lo caliento.",
 
   "quips.tidefin.splash": "¡Chip! ¡Chap! ¡Ahí va la corriente!",
   "quips.tidefin.hydrated": "Hidrátate. Yo me hidrato por los dos.",
@@ -115,7 +115,7 @@ const lines: Lines<typeof quips> = {
   "quips.auralynx.purr": "Los monjes no ronronean. …No lo hice.",
   "quips.auralynx.sparkle": "Con sol en los puños, todo brilla.",
 
-  "quips.lumoth.lamp": "¡Una lámpara! No. Enfoque. …¡Una lámpara!",
+  "quips.lumoth.lamp": "¡Una lámpara! No, concéntrate… ¡Una lámpara!",
   "quips.lumoth.sparkle": "¡Polvo de Alas! Brillitos gratis para todos.",
   "quips.lumoth.wings": "¡Cuidado con las alas! Son pura pelusa.",
   "quips.lumoth.glow": "Brillo cuando hay alegría. Mira cómo brillo.",

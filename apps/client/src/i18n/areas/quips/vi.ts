@@ -237,7 +237,7 @@ const lines: Lines<typeof quips> = {
 
   "quips.halcyra.focus": "Phát Bắn Tập Trung. Đứng yên… đẹp.",
   "quips.halcyra.delicate": "Nhẹ tay! Xương thủy tinh, ngắm kim cương.",
-  "quips.halcyra.reach": "Tầm xa nhất đấu trường. Biết mà, đỉnh ghê.",
+  "quips.halcyra.reach": "Tầm đánh xa nhất. Huyền thoại, mình biết mà.",
   "quips.halcyra.overThere": "Lông Vũ Hào Quang! Trúng bạn từ tít đằng xa.",
   "quips.halcyra.feathers": "Đợi xíu, chỉnh lông cái. Rồi, chào nha.",
   "quips.halcyra.rewind": "Tua Ngược! Coi như chưa có gì xảy ra.",
