@@ -38,6 +38,8 @@ function paceAt(t: number) {
   return { x, way: 0, walks: false };
 }
 
+/** "You ate the sandwich": Pyranda hugs its bag tighter. */
+const guilty = (t: number) => ease(t, 9.4, 10.2) * (1 - ease(t, 13.2, 14));
 const placedAt = (t: number): Placed[] => [
   {
     id: "voltkit",
@@ -57,12 +59,16 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: 736,
+    x: 725,
     y: FEET,
     tall: tallAt(FEET),
     before: true,
     shadow: true,
-    holds: { what: "chestnuts", x: 0, y: -25, under: ["armL", "armR"] },
+    holds: {
+      ...{ what: "chestnuts", x: 0, y: 9 },
+      squeezed: 0.07 * guilty(t),
+      under: ["armL", "armR"],
+    },
   },
 ];
 /** All three stop breathing at the knock. */
@@ -92,23 +98,29 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
+/** Where the arms and the chin go to leave room for the bag: in rig units,
+ *  and how far the arms open, in radians. */
+const HUG = { out: 1.6, open: 0.34, down: 1, chin: 3 } as const;
 function pyranda(t: number, speaks: Speaks): Acting {
   return {
     facing: "down",
     mouth: speaks(t, "pyranda") ?? (t > SLOW.knock ? "eek" : "shut"),
     act(s) {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
-      // Both arms round the bag; tighter after "you ate the sandwich".
-      const guilty = ease(t, 9.4, 10.2) * (1 - ease(t, 13.2, 14));
-      s.p.armL.rotation = -0.55 - 0.12 * guilty;
-      s.p.armR.rotation = 0.55 + 0.12 * guilty;
-      s.p.armL.x += 3;
-      s.p.armR.x -= 3;
+      // An arm down each side of the bag, a paw round each of its edges.
+      const hugs = guilty(t);
+      s.p.armL.x -= HUG.out;
+      s.p.armR.x += HUG.out;
+      s.p.armL.rotation = HUG.open - 0.05 * hugs;
+      s.p.armR.rotation = -HUG.open + 0.05 * hugs;
+      s.p.armL.y += HUG.down;
+      s.p.armR.y += HUG.down;
+      // Its chin is up, over the nuts.
+      s.p.head.y -= HUG.chin;
       const looks = ease(t, 2.4, 3) * (1 - ease(t, 9.3, 9.8));
-      s.p.head.rotation += -0.07 * looks + 0.12 * guilty;
-      s.p.head.y += 2.2 * guilty;
-      s.p.ears.rotation =
-        0.05 * Math.sin(t * 2) + 0.14 * guilty + 0.15 * held(t);
+      s.p.head.rotation += -0.07 * looks + 0.12 * hugs;
+      s.p.head.y += 1.2 * hugs;
+      s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.14 * hugs + 0.15 * held(t);
       s.p.tail.rotation = Math.sin(t * 1.8) * 0.07;
       s.shut(blinks(t, [1.9, 4.8, 8.1, 10.3, 12.7]));
       const start = jolt(t, SLOW.knock + 0.03, 32, 7);

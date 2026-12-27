@@ -33,8 +33,15 @@ export interface Placed {
   listens?: Listening;
   /** Its shadow falls at its feet. */
   shadow?: boolean;
-  /** Held against its body, under these parts of it. */
-  holds?: { what: "chestnuts"; x: number; y: number; under: readonly Part[] };
+  /** Held against its body, under these parts of it: how far from the
+   *  body's own joint, in rig units, and how much narrower it is squeezed. */
+  holds?: {
+    what: "chestnuts";
+    x: number;
+    y: number;
+    squeezed?: number;
+    under: readonly Part[];
+  };
 }
 /** A scene ready to draw: on its own clock, in whichever place it is. */
 export interface ScenePicture {

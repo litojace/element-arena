@@ -61,8 +61,8 @@ export const SLOW_DAY: SceneScript = {
     ],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 610, y: 396, zoom: 2.56 } },
-    { at: 0, until: 13, view: { x: 608, y: 408, zoom: 2.66 } },
+    { at: 0, until: 0, view: { x: 613, y: 396, zoom: 2.56 } },
+    { at: 0, until: 13, view: { x: 613, y: 408, zoom: 2.66 } },
   ],
   soundWords: [
     {

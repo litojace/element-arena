@@ -3,6 +3,40 @@
 Written for whoever carries on. How the studio works is in
 [README.md](README.md), the voices in [VOICES.md](VOICES.md).
 
+## The gate: nothing reaches the owner before this (episodes 1 to 5)
+
+A mistake is found while it is cheap. In this order, never a full render to
+look for faults:
+
+1. The script is agreed.
+2. One still for each shot, its key pose, all on one sheet. Checked by whoever
+   films, then by the coordinator.
+3. A low-resolution moving cut with voices and music. Checked by both again.
+4. Only then one full-size render. The owner sees this one only, unless a
+   choice is theirs.
+
+Every shot, from the stills on:
+
+- **At a glance.** 300 px high, no sound, no caption: who, doing what, with
+  what. If it needs explaining, draw it again.
+- **Hands.** Which paw holds what; both seen, and apart; arms from the
+  shoulders; no thumb; nothing in a lump; nothing held over a mouth or eyes.
+- **Bodies, at 3x.** Face on the head; neck, shoulders, back, cape and tail
+  join up; no cut ends; the right thing in front.
+- **Things** have thickness, material and a shadow where they stand. The words
+  on them are right.
+- **Over each cut:** sides, direction of travel, what each one holds
+  and wears, the box's number and lid, day or night, the light.
+- **Faces** fit the line. Eyes are on what is talked about.
+- **Captions** are clear of faces and can be read twice. Music ends on its
+  last note.
+- **The scripts** are green on the final film: `check-faces.mts`,
+  `check-tunes.mts`, and no jump between frames but the cuts.
+
+Then a fresh look: the final file from its first frame, as somebody who has
+never seen it. List everything odd before sending it on, with the shots looked
+at and what could not be checked.
+
 ## State
 
 - Step 1 (voice test) is approved, voice style `words`. Step 2 (rough cut) is
@@ -11,7 +45,8 @@ Written for whoever carries on. How the studio works is in
   no word, film no new scene, make no final render.
 - Posted nowhere. Nothing goes to main, no pull request, no game code.
   Commit subjects end with `[skip ci]`.
-- `episodes/ep1/shots.md` still has the rough cut's times.
+- Read no line again: the voices are being chosen elsewhere. The new recipe
+  comes with the agreed script, and the mouths are filmed to it then.
 
 ## Scenes in the film as it is now
 

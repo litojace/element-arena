@@ -17,7 +17,7 @@ import { mix } from "../engine/time";
 import { LAMP, paintFurniture, TABLE } from "../props/furniture";
 import { drawPeek, EMBER_AT, paintTailBall } from "../props/tail-ball";
 import { paintSign, SIGN } from "../props/sign";
-import { paintChestnuts } from "../props/chestnuts";
+import { NUTS_END, paintChestnuts } from "../props/chestnuts";
 import { paintListening } from "../props/listening";
 
 /** Everything a scene in this room decides, moment by moment. */
@@ -88,15 +88,35 @@ export async function openTreehouse(
   }
   /** What someone hugs: over their body, under their arms. */
   function drawHeld(p: Placed) {
-    if (!p.holds) return;
-    const s = studio.sizeOf(p);
+    const { holds } = p;
+    if (!holds) return;
+    const s = studio.sizeOf(p),
+      body = figures.joint(p.id, "body");
+    // It goes where the body goes, and gives a little when it is squeezed.
+    const bag = (above?: number) => {
+      c.save();
+      c.translate(p.x + body.x * s, p.y + body.y * s);
+      c.rotate(body.turn);
+      c.translate(holds.x * s, holds.y * s);
+      c.scale(s * ART_IN_RIG * (1 - (holds.squeezed ?? 0)), s * ART_IN_RIG);
+      if (above !== undefined) {
+        c.beginPath();
+        c.rect(-60, -60, 120, 60 + above);
+        c.clip();
+      }
+      put(c, chestnuts);
+      c.restore();
+    };
+    bag();
+    // The arms throw a small shadow on it: that sets the paws off.
+    figures.drawOnly(holds.under);
     c.save();
-    c.translate(p.x + p.holds.x * s, p.y + p.holds.y * s);
-    c.scale(s * ART_IN_RIG, s * ART_IN_RIG);
-    put(c, chestnuts);
-    c.restore();
-    figures.drawOnly(p.holds.under);
+    c.shadowColor = "rgba(48,20,8,.6)";
+    c.shadowBlur = 7;
+    c.shadowOffsetY = 4;
     studio.drawCell(p);
+    c.restore();
+    bag(NUTS_END);
   }
   function drawBox(t: number) {
     const pose = stage.boxAt(t);
