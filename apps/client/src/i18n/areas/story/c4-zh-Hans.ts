@@ -15,7 +15,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.onTop": "我每次都正好落在别人头上。",
   "story.ch4.opening.awake": "嗨！你醒啦！好几天都没人醒过了。",
   "story.ch4.opening.skye":
-    "那是Skye，睡着觉也能开船。路过的时候把你捞上来了。",
+    "那是Skye，睡着了也能开飞艇。路过的时候把你捞上来了。",
   "story.ch4.opening.logbook": "大家都睡了……我在飞……降落顺利……",
   "story.ch4.opening.meditating":
     "我是Auralynx。我没睡，在冥想。冥想可比你想的要吵。",
@@ -30,7 +30,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.anyway": "不说这个！一眨眼，我就没影了。真的没影哦。",
   "story.ch4.opening.catchMe": "抓到我就告诉你！",
   "story.ch4.roof.title": "漏出来了",
-  "story.ch4.roof.caughtMe": "好吧，被你抓到了。回头再说。我保证。",
+  "story.ch4.roof.caughtMe": "好吧，被你抓到了。回头再告诉你，我保证。",
   "story.ch4.roof.except": "这一切我早就预见了。除了——",
   "story.ch4.roof.myNap": "——我这一觉。呼噜。",
   "story.ch4.roof.strongest": "……最强的……整片天空里……",
@@ -38,7 +38,7 @@ const lines: Lines<typeof storyC4> = {
     "……那是Zest的梦，漏出来了。在里面，谁的大招都是满的。",
   "story.ch4.roof.onTheBridge": "它正好堵在我们的桥上。那就从里面穿过去。",
   "story.ch4.field.title": "又数乱了",
-  "story.ch4.field.popped": "啪！Zest赢了。我是说在梦里。看它笑得多甜。",
+  "story.ch4.field.popped": "啵！Zest赢了。我是说在梦里。看它笑得多甜。",
   "story.ch4.field.counting": "三百一十二，三百一十——",
   "story.ch4.field.lostCount": "——哎呀，又数乱了。",
   "story.ch4.field.taller": "……看呀……我比塔还高……",
@@ -59,7 +59,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.foresee": "我预见到一颗星星。砸中你。三秒后。",
   "story.ch4.dome.isThatWhat": "Mystowl醒着的时候就是这样吗？",
   "story.ch4.dome.theStars":
-    "……不对。那是回响，学会了Snoozaku的落星。别停下脚步！",
+    "……不对。那是回响，学会了Snoozaku的流星雨。别停下脚步！",
   "story.ch4.dome.title": "风景不错",
   "story.ch4.dome.nebulaSlept": "Nebula教授一直在睡，什么都不知道。",
   "story.ch4.dome.niceView": "……哇。风景不错。",
@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.whatDidYouSee": "你在茶里看见了什么？",
   "story.ch4.bridge.zzz": "……呼噜。",
   "story.ch4.bridge.notAsleep": "你没睡着。",
-  "story.ch4.bridge.doItWrong": "……要是告诉了你，你就会做错。我看见过了。",
+  "story.ch4.bridge.doItWrong": "……要是告诉了你，你就会做错。我已经预见到了。",
   "story.ch4.bridge.goAndAsk": "我看不出Astrabun为什么老是跳走。你去问问它吧。",
   "story.ch4.bridge.home": "我说过会解释的。喏，那是我家。在那上面。",
   "story.ch4.bridge.sitStill": "一坐下来，我就想家。所以我不坐下来。",
@@ -103,7 +103,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.gotOut":
     "噩梦都跑出来了。可它们小小的。是我把它们想大了。",
   "story.ch4.morning.tryThis": "尝尝这个，是麻薯。",
-  "story.ch4.morning.justNice": "没别的意思。就是好吃而已。",
+  "story.ch4.morning.justNice": "没什么深意，就是好吃。",
   "story.ch4.morning.firstInWeeks":
     "好几个星期以来，它第一次吃到不是噩梦的东西。",
   "story.ch4.morning.nobodys": "有一个梦，我怎么也甩不掉。它不是任何人的。",
@@ -136,7 +136,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.weFindIt":
     "有什么东西到处跑，把共鸣弄跑调了。那咱们就去把它找出来。",
   "story.ch4.evening.weStopIt": "然后让它停下。",
-  "story.ch4.evening.outThere": "每首歌都有音。外面有一个，是错的。",
+  "story.ch4.evening.outThere":
+    "每首歌都是一个个音连成的。外面有一个，是错的。",
   "story.ch4.evening.theWrongNote": "……错音。",
   "story.ch4.evening.youIn": "Mystowl？你也来吗？",
   "story.ch4.evening.somebodyShould": "……我去。总得有人去。",
@@ -144,9 +145,10 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "从好几个星期没人睡着的地方开始。",
   "story.ch4.evening.midnightSun": "……都半夜了。那边怎么是大晴天？",
   "story.ch4.evening.missedABeat":
-    "而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。",
+    "而在大家的老地方，那个从不出岔子的广场，喷泉却漏了一拍。",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
-  "story.encore.c4-t8": "这里的Snoozaku打人疼将近一倍。没有金币，只有荣耀。",
+  "story.encore.c4-t8":
+    "这里的Snoozaku伤害接近平时的两倍。没有金币，只有荣耀。",
   "story.keeper.dreaming": "{title} · 梦中",
   // The last step of its dream, for a screen reader: a shape no pad has.
   "story.keeper.mochi": "一团麻薯",

@@ -6,7 +6,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.kicker": "4장",
   "story.ch4.title": "꿈 먹는 맥은 무슨 꿈을 꿀까요",
   "story.ch4.before.hum":
-    "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+    "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
   "story.ch4.before.count":
     "지금은 어긋나 있어요. 키퍼 셋이 자기 음을 되찾았는데도 별로 나아지지 않아요.",
   "story.ch4.previously":
@@ -21,7 +21,7 @@ const lines: Lines<typeof storyC4> = {
     "저쪽은 Skye예요. 자면서 날아요. 지나가다가 건져 올렸대요.",
   "story.ch4.opening.logbook": "다들 잤음… 나는 날았음… 착륙 잘함…",
   "story.ch4.opening.meditating":
-    "저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 생각보다 시끄러워요.",
+    "저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 명상도 은근 시끄러워요.",
   "story.ch4.opening.yawned":
     "Snoozaku가 하품했어요. 모두의 악몽을 먹고 있거든요.",
   "story.ch4.opening.tooFull":
@@ -80,7 +80,7 @@ const lines: Lines<typeof storyC4> = {
     "아까 그 에코, 저랑 똑같아요. 뭐든 다 봐요. 제가 봐도 얄밉네요.",
   "story.ch4.dome.proveMeWrong":
     "그쪽이 다음에 뭘 할지도 알아요. 제가 틀렸다는 걸 보여 줘요. 제발요.",
-  "story.ch4.bridge.title": "이건 못 봤어요",
+  "story.ch4.bridge.title": "이건 못 내다봤어요",
   "story.ch4.bridge.lastBridge":
     "그날 밤, Snoozaku의 둥지로 가는 마지막 다리에서.",
   "story.ch4.bridge.didntSee": "그건 못 내다봤어요. 분해요. 근데 멋져요.",
@@ -88,8 +88,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.whatDidYouSee": "찻잔 속에서 뭘 봤어요?",
   "story.ch4.bridge.zzz": "…쿨쿨.",
   "story.ch4.bridge.notAsleep": "안 자잖아요.",
-  "story.ch4.bridge.doItWrong":
-    "…말해 주면 그쪽이 일을 그르쳐요. 제가 봤거든요.",
+  "story.ch4.bridge.doItWrong": "…말해 주면 일을 그르칠 거예요. 제가 봤거든요.",
   "story.ch4.bridge.goAndAsk":
     "Astrabun이 왜 자꾸 뛰어가 버리는지는 안 보여요. 가서 물어봐요.",
   "story.ch4.bridge.home":
@@ -101,7 +100,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.anythingNice":
     "그리고 아무도 Snoozaku한테 좋은 걸 갖다준 적이 없어요.",
   "story.ch4.bridge.guardMortar":
-    "그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요?",
+    "그래서 떡을 만들 거예요. 밤새도록요. 절구 좀 지켜 줄래요?",
   "story.ch4.bridge.nightmares":
     "악몽이 몰려오는 게 보여요. 떡 냄새를 맡았네요. 전부 다요.",
   "story.ch4.bridge.done":
@@ -130,7 +129,7 @@ const lines: Lines<typeof storyC4> = {
     "몇 주 만에 처음으로, 악몽이 아닌 걸 먹었어요.",
   "story.ch4.morning.nobodys":
     "자꾸 맴도는 꿈이 하나 있어요. 누구의 꿈도 아니에요.",
-  "story.ch4.morning.loudWrong": "시끄럽고. 틀렸어요.",
+  "story.ch4.morning.loudWrong": "시끄럽고. 어딘가 틀린 꿈.",
   "story.ch4.morning.itHid": "씹으니까 숨어 버렸어요.",
   "story.ch4.morning.smelledMochi":
     "골짜기까지 떡 냄새가 나더라. 그래서 파고 올라왔지. 아니, 날아서.",
@@ -139,7 +138,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.gotHungry": "비행선을 기다렸어요. 그러다 배가 고파졌고요.",
   "story.ch4.morning.note": "파~",
   "story.ch4.noteBack":
-    "“파”의 키퍼가 자기 음을 되찾았어요. 이제 넷. 셋이 남았어요.",
+    "“파”의 키퍼가 자기 음을 되찾았어요. 이제 넷, 남은 건 셋이에요.",
   "story.ch4.morning.restingEyes":
     "모두 한꺼번에 깼어요. 다들 눈만 잠깐 감고 있었대요.",
   "story.ch4.morning.finishedBoo":
@@ -152,7 +151,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.hidesBetter":
     "Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요.",
   "story.ch4.evening.inMyMouth":
-    "제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠.",
+    "그게 제 입안에 있었어요. 시끄럽고, 어딘가 틀렸고. 그러다 숨었죠.",
   "story.ch4.evening.notAKeeper": "그럼 키퍼들은 아니네. 뭔가 다른 거야.",
   "story.ch4.evening.gettingWorse": "울림이 계속 나빠지면요?",
   "story.ch4.evening.hearNothing":
@@ -170,7 +169,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "몇 주째 아무도 못 잔 곳부터요.",
   "story.ch4.evening.midnightSun": "…지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해?",
   "story.ch4.evening.missedABeat":
-    "모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
+    "한편 우리의 집, 광장. 늘 아무 일 없던 이곳에서 분수가 한 박자를 놓쳤어요.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "여기 Snoozaku는 거의 두 배로 아프게 때려요. 코인은 없고 영광뿐.",
@@ -181,7 +180,8 @@ const lines: Lines<typeof storyC4> = {
   "story.line.c4CantSeeIn": "Mystowl: 저건 혼자만의 꿈이에요. 안이 안 보여요.",
   "story.line.c4Again": "Astrabun: 다시! 더 크게 찧을게요.",
   "story.line.c4WakesUp": "Snoozaku가 눈을 떠요.",
-  "story.line.c4MindMaze": "Mystowl: 봤어요. 왼쪽이 오른쪽, 오른쪽은… 네.",
+  "story.line.c4MindMaze":
+    "Mystowl: 봤어요. 왼쪽이 오른쪽, 오른쪽은… 그 반대요.",
   "story.line.c4MoonHop": "Astrabun: 여기. 저기. 뒤에요.",
   "story.why.c4-t1": "Astrabun이 올라가는 길을 알아요. 먼저 잡아야 하지만요.",
   "story.why.c4-t2": "Zest의 꿈이 다리를 막고 있어요. 뚫고 지나가요.",
@@ -191,7 +191,7 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t5":
     "이 Mystowl은 말똥말똥 깨어 있어요. 게다가 별까지 떨어뜨려요.",
   "story.why.c4-t6": "Mystowl은 내가 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
-  "story.why.c4-t7": "악몽이 떡에 손대지 못하게 해요. 밤새요.",
+  "story.why.c4-t7": "악몽이 떡에 손대지 못하게 해요. 밤새도록요.",
   "story.why.c4-t8": "꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c4-t8":
