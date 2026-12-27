@@ -22,6 +22,7 @@ import type {
   GroundLight,
 } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import type { PaintedPose } from "../../apps/client/src/story/comic/comic-actors";
+import { DAY_SUN } from "../../apps/client/src/story/comic/backdrops/shallows-ground";
 
 /** An open door in the middle of the picture. */
 const DOOR: GroundLight = { from: { x: 1800, up: 24 }, reach: 0.7, dark: 0.5 };
@@ -57,6 +58,18 @@ describe("which way a figure's shadow falls", () => {
     expect(fallOf(DOOR, at(60, { inPicture: true })).x).toBeGreaterThan(
       fallOf(DOOR, at(60)).x,
     );
+  });
+});
+
+// Puddle, by the wreck, had its shadow straight below its feet, as if it hung
+// over the sand, though every painted thing's fell to the right (25 Dec).
+describe("the shallows' afternoon", () => {
+  it("throws shadows to the right, a little toward us, all across", () => {
+    for (const x of [10, 26, 50, 90]) {
+      const fall = fallOf(DAY_SUN, at(x));
+      expect(fall.x, `at ${x} %`).toBeGreaterThan(0.85);
+      expect(fall.down, `at ${x} %`).toBeGreaterThan(0.1);
+    }
   });
 });
 
