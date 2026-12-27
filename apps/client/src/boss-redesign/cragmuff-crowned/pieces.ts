@@ -55,14 +55,14 @@ const QUALITY = {
   /** What breaks out over it. */
   anger: 0.76,
   /** Up on its hind legs, for a moment at a time. */
-  rearing: 0.78,
+  rearing: 0.76,
   rearingAnger: 0.6,
   legs: 1.05,
   leg: 1.05,
   head: 1.12,
-  face: 1.35,
-  horn: 0.98,
-  crown: 0.98,
+  face: 1.3,
+  horn: 0.95,
+  crown: 0.95,
   dim: 0.36,
   loose: 1.12,
   core: 1.6,
