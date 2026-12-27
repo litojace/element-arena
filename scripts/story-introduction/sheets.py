@@ -49,7 +49,7 @@ def sheet(out, title, columns, rows, cell):
             if im:
                 page.paste(im, (side + i * (cell + GAP), y))
         y += height + GAP
-    page.save(out, quality=90)
+    page.save(out, quality=80, optimize=True)
     print(out, page.size)
 
 
@@ -76,7 +76,7 @@ def main(shots: Path, out: Path):
     play = lambda lang, w: [shots / f"play-{lang}-{w}-{m}.png" for m in ("today", "before", "underway")]
     sheet(out / "3-play-picker.jpg", "Màn PLAY: bây giờ và mới",
           ["Bây giờ", "Mới · chưa bắt đầu", "Mới · đang chơi"],
-          [(SIZES[w].replace(" ", "\n", 1), play("en", w)) for w in SIZES]
+          [("\n".join(SIZES[w].rsplit(" ", 1)), play("en", w)) for w in SIZES]
           + [("667×375\ntiếng Việt", play("vi", 667)), ("667×375\nTây Ban Nha", play("es", 667))], 900)
     signs(shots, out)
     frames = [shots / f"premiere-en-852x393-{t}.png" for t in
@@ -93,7 +93,7 @@ def signs(shots, out):
     for name, box in {
         "sign-lobby-en": (500, 60, 1500, 800), "sign-lobby-vi": (330, 60, 1030, 578),
         "sign-lobby-es": (330, 60, 1030, 578), "sign-results-en": (704, 0, 1704, 740),
-        "sign-results-vi": (634, 0, 1334, 518), "sign-results-es": (634, 0, 1334, 518),
+        "sign-results-vi": (634, 60, 1334, 750), "sign-results-es": (634, 60, 1334, 750),
     }.items():
         kept[name] = crops / f"{name}.png"
         Image.open(shots / f"{name}.png").convert("RGB").crop(box).save(kept[name])
