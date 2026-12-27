@@ -1,0 +1,93 @@
+/**
+ * Plays a film: a story comic whose panels turn by themselves, each after
+ * its own time (its `ms`), edge to edge and without the reader's bars. It uses the
+ * comic's own parts (its stage, panels and cues); what is its own is only
+ * the clock.
+ */
+import { ComicCues, withRecordings } from "../comic/comic-cues";
+import { fitLettering } from "../comic/comic-lettering";
+import { keepFitted } from "../comic/comic-fit";
+import { buildPanel } from "../comic/comic-panel";
+import type { ComicAudio } from "../comic/comic-sounds";
+import { ComicStage, type ComicYou } from "../comic/comic-stage";
+import type { Comic } from "../comic/comic-types";
+
+export interface Film {
+  /** The film's panels, to put in the layer that shows it. */
+  readonly pages: HTMLElement;
+  /** Whether it moves (Reduce motion: its panels only fade). */
+  readonly moving: boolean;
+  /** Start it in `layer`, which is in the document; `ended` comes once. */
+  play(layer: HTMLElement, ended: () => void): void;
+  /** Stop its sounds and its clock; the panel on show stays. */
+  stop(): void;
+  /** Let its pictures and rigs go, and give the game its song back. */
+  close(): void;
+}
+
+/** Make the film's pictures and load its sounds: nothing shows yet. */
+export async function makeFilm(
+  comic: Comic,
+  you: ComicYou,
+  audio?: ComicAudio,
+): Promise<Film> {
+  const stage = await withRecordings(comic, audio, () =>
+    ComicStage.open(comic, you),
+  );
+  const panels = comic.pages.flatMap((page) => page.panels);
+  const pages = document.createElement("div");
+  pages.className = "sc-pages";
+  const nodes = panels.map((panel, i) => {
+    const node = buildPanel(
+      panel,
+      { pose: (a) => stage.still(a), prop: (p) => stage.prop(p) },
+      i,
+    );
+    const page = document.createElement("div");
+    page.className = "sc-page";
+    page.append(node);
+    pages.append(page);
+    return { page, node };
+  });
+  let cues: ComicCues | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopFitting: (() => void) | undefined;
+  const show = (i: number, ended: () => void) => {
+    nodes.forEach(({ page, node }, n) => {
+      page.classList.toggle("is-current", n === i);
+      node.classList.toggle("is-shown", n === i);
+      node.classList.toggle("is-playing", n === i);
+      if (n !== i) node.classList.remove("is-live", "is-rigged");
+    });
+    const { node } = nodes[i];
+    node.classList.toggle(
+      "is-rigged",
+      stage.play(panels[i], node, !stage.moving),
+    );
+    cues?.play(panels[i], stage.moving);
+    timer = setTimeout(
+      () => (i + 1 < panels.length ? show(i + 1, ended) : ended()),
+      panels[i].ms,
+    );
+  };
+  return {
+    pages,
+    moving: stage.moving,
+    play(layer, ended) {
+      cues = new ComicCues(audio);
+      stage.paintBackdrops(layer);
+      stopFitting = keepFitted(layer, () => fitLettering(layer));
+      show(0, ended);
+    },
+    stop() {
+      clearTimeout(timer);
+      cues?.stop();
+    },
+    close() {
+      clearTimeout(timer);
+      cues?.close();
+      stopFitting?.();
+      stage.close();
+    },
+  };
+}

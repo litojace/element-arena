@@ -99,6 +99,8 @@ import {
   storyLockedAt,
   storyShown,
 } from "../story/world/story-entry";
+import { myStoryNow } from "../story/intro/my-moment";
+import { storyUntold } from "../story/intro/story-now";
 import type { AccountUI } from "../accounts";
 import type { MenuDeps as Deps } from "../main";
 
@@ -223,6 +225,7 @@ export function lobbyAction(action: LobbyAction) {
   if (action === "fighters") openRosterScreen();
   else if (action === "more-play") homeNavigation.open("play");
   else if (action === "guide") guide.open();
+  else if (action === "story") openStoryFromLobby(myStoryNow()?.stage?.id);
   else if (action === "wardrobe") void accountsUI().showWardrobe();
   else if (action === "shop") void accountsUI().showShop();
   else if (action === "raids") void showRaidBestiary();
@@ -236,6 +239,15 @@ export function lobbyAction(action: LobbyAction) {
   else if (action === "party") showPartySheet();
   else if (action === "party-room") void followPartyRoom(undefined, true);
   else void accountsUI().showFriends();
+}
+/** The story's map over the Lobby, on the trail of `from` (a stage's id). */
+export function openStoryFromLobby(from?: string) {
+  void openStoryMap({
+    api: (path) => accountsUI().api(path),
+    audio,
+    leave: "lobby",
+    from,
+  });
 }
 /**
  * Quick Match (docs/pvp-plan.md, item 1): queue; meet a searching player
@@ -373,7 +385,7 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     tab,
     last: chosenLobbyMode() ?? undefined,
     spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
-    story: storyShown(),
+    story: storyShown() ? (myStoryNow() ?? storyUntold()) : undefined,
     blocked: (choice, tab) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
       if (choice === "story")
@@ -395,6 +407,7 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
           audio,
           leave: "play",
           onLeave: () => playModes(fallback, "solo"),
+          from: myStoryNow()?.stage?.id,
         });
       if (choice === "spire")
         return void accountsUI().showRaids(undefined, undefined, "climb", tab);

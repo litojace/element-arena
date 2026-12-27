@@ -1,8 +1,9 @@
 /**
  * PLAY's mode screen (owner, 5 Dec 2026): a tap on PLAY covers the Lobby
  * with every way to play, big and easy to tap, on a burst of colour rays.
- * The four PvP modes are the big cards; bots, practice, raids, the Spire
- * and the rooms are the row under them. A tap on a mode starts it: Quick
+ * The four PvP modes are the big cards, after the story's on Solo while
+ * story mode is on; bots, practice, raids, the Spire and the rooms are the
+ * row under them. A tap on a mode starts it: Quick
  * Match, 2v2 and Free-for-all go on to the pick room, Roulette goes
  * straight into the match with a random fighter.
  *
@@ -21,6 +22,8 @@ import { t } from "./i18n";
 import { menuIcon } from "./menu-icons";
 import { reducedMotion } from "./reduced-motion";
 import { esc } from "./ui/components";
+import { storyPlayCard } from "./story/intro/play-card";
+import type { StoryNow } from "./story/intro/story-now";
 import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
 
 /** What a tap on the mode screen asks for. */
@@ -49,11 +52,12 @@ export interface PlayModesOptions {
   /** A Spire zone you haven't opened yet (spire-nudge.ts): New on its tile. */
   spireNew?: boolean;
   /**
-   * The story mode's tile on Solo (story/world/story-entry.ts
-   * storyShown()): only while story screens are allowed, so no player sees
-   * it while the mode is off.
+   * The story mode's card on Solo, first and widest, and where you are in
+   * it (story/intro/play-card.ts): only while story screens are allowed
+   * (story/world/story-entry.ts storyShown()), so no player sees it while
+   * the mode is off.
    */
-  story?: boolean;
+  story?: StoryNow;
   /** Why a choice can't be picked now ("Lv 5"…), or undefined. */
   blocked(choice: PlayChoice, tab: PlayTab): string | undefined;
   /** `seats`: Roulette in a party of two or three, as its leader chose. */
@@ -204,7 +208,6 @@ const TILE_FIELD: Partial<Record<PlayChoice, string>> = {
   practice: "var(--mode-practice)",
   raid: "var(--mode-raids)",
   spire: "var(--mode-spire)",
-  story: "var(--mode-story)",
   room: "var(--mode-room)",
 };
 function tile(
@@ -265,8 +268,12 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
     o,
     tab,
   );
+  const story =
+    tab === "solo" && o.story
+      ? storyPlayCard(o.story, o.blocked("story", tab))
+      : "";
   const cards = () =>
-    `<section class="pm-cards" aria-label="${esc(t("hub.modes.pvp"))}">${bigCards(
+    `<section class="pm-cards${story ? " has-story" : ""}" aria-label="${esc(t("hub.modes.pvp"))}">${story}${bigCards(
       tab,
       o.partySize,
     )
@@ -297,18 +304,6 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
         ),
         raid(t("hub.modes.raid.solo")),
         spire(t("hub.modes.spire.line")),
-        ...(o.story
-          ? [
-              tile(
-                "story",
-                "trail",
-                t("storymap.kicker"),
-                t("storymap.title"),
-                o,
-                tab,
-              ),
-            ]
-          : []),
       ],
       true,
     )}`;

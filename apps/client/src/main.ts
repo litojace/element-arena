@@ -152,6 +152,7 @@ import {
   type SnapshotMeta,
   type Reply,
 } from "../../../packages/shared/src/index";
+import { bindStoryIntro, maybeShowPremiere } from "./app/story-intro-wiring";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
 import { socketAuth } from "./networking/client-caps";
@@ -1172,6 +1173,7 @@ const menuDeps = {
 };
 export type MenuDeps = typeof menuDeps;
 bindMenu(menuDeps);
+bindStoryIntro({ audio });
 /**
  * What the match's watch overlay, spectator bar and coach (battle/) use of
  * main.ts, handed over once, here, where their code was: after the coach
@@ -1421,13 +1423,17 @@ $<HTMLDialogElement>("dialog").addEventListener("keydown", (event) => {
 });
 // The guest warning answered (Got it, or Save account and its card closed):
 // the tour, if it is still due.
-window.addEventListener("guest-warning-done", () => maybeStartTour());
+window.addEventListener("guest-warning-done", () => {
+  maybeStartTour();
+  maybeShowPremiere();
+});
 // Save account opens the player card first: the tour once it closes.
 document.addEventListener(PANEL_EVENT, () => {
   if (hubScene === "lobby" && !myId) {
     maybeStartTour();
     maybeShowUnlocks();
     maybeShowGift();
+    maybeShowPremiere();
   }
 });
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {

@@ -1,0 +1,230 @@
+/* The story mode's two cards (story/intro/): in the Lobby's corner, under the
+   Journey's star, and first on PLAY's mode screen. The chapter's picture and
+   its leads carry the color; the words are ink on cream in the Lobby and
+   cream on ink on PLAY, as their neighbors'. */
+
+/* ── the chapter's pictures (chapter-window.ts) ── */
+:root[data-ui="poster"] :is(.sw-window, .sw-scene) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sw-field);
+}
+:root[data-ui="poster"] .sw-scenery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── the Lobby's card ── */
+/* The star's own size, whatever its digits and the text size make it
+   (--star-box-w and --star-box-h: lobby-screen.ts watchStar), its border and its
+   shadow, 12 px under it (owner, 27 Dec 2026: the Journey's size). */
+:root[data-ui="poster"] .lobby-layer.has-story-card {
+  --story-gap: 12px;
+  /* What the party's row keeps clear of: both cards (lobby-party.css). */
+  --corner-h: calc(2 * var(--star-h, var(--lobby-star-h)) + var(--story-gap));
+}
+:root[data-ui="poster"] .lobby-layer.has-story-card .lobby-cards {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: var(--story-gap);
+}
+:root[data-ui="poster"] .lobby-layer .story-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  box-sizing: border-box;
+  width: var(--star-box-w, var(--lobby-star-w));
+  height: var(--star-box-h, var(--lobby-star-h));
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+  pointer-events: auto;
+}
+:root[data-ui="poster"] .lobby-layer .story-card:is(:hover, :focus-visible) {
+  translate: -1px -1px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .story-card:active {
+  translate: 4px 4px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+/* It comes in as the star does, once (lobby-card.ts takes the class off). */
+:root[data-ui="poster"] .lobby-layer .story-card.is-arriving {
+  animation: poster-card-in 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .lobby-layer
+  .story-card.is-arriving,
+:root[data-ui="poster"][data-ui-effects="light"]
+  .lobby-layer
+  .story-card.is-arriving {
+  animation: none;
+}
+/* The lead at the window: the head and shoulders fill it. */
+:root[data-ui="poster"] .story-card .sw-window {
+  position: relative;
+  inset: auto;
+  border-right: 2.5px solid var(--ink);
+}
+:root[data-ui="poster"] .story-card .sw-window .fighter-portrait {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: auto;
+  height: 76px;
+  max-width: none;
+  translate: -50% 0;
+}
+:root[data-ui="poster"] .story-card-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .story-card-words b {
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.3 var(--font-display);
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .story-card-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+:root[data-ui="poster"] .story-card-stars svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  paint-order: stroke;
+  opacity: 1;
+}
+:root[data-ui="poster"] .story-card-stars i {
+  font: 800 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+/* On the picture's corner, never over the words. */
+:root[data-ui="poster"] .story-card > .item-new {
+  position: absolute;
+  z-index: 2;
+  top: -9px;
+  left: -8px;
+}
+@media (min-height: 501px) {
+  :root[data-ui="poster"] .story-card .sw-window .fighter-portrait {
+    top: -17px;
+    height: 92px;
+  }
+  :root[data-ui="poster"] .story-card-words b {
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+}
+
+/* ── PLAY's card: first, and the widest ── */
+:root[data-ui="poster"] .pm-cards.has-story {
+  grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr));
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-card:nth-child(5) {
+  animation-delay: 160ms;
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-name {
+  font-size: clamp(20px, 2.05vw, 30px);
+}
+:root[data-ui="poster"] .pm-cards.has-story .is-story .pm-name {
+  font-size: clamp(26px, 2.8vw, 40px);
+}
+/* Two leads side by side on the ground, as tall as the picture lets them. */
+:root[data-ui="poster"] .sw-lead {
+  --h: min(86cqh, 58cqw);
+  position: absolute;
+  bottom: 4%;
+  left: calc(50% - var(--h) * 0.4);
+  height: var(--h);
+  translate: -50% 0;
+}
+:root[data-ui="poster"] .sw-lead + .sw-lead {
+  left: calc(50% + var(--h) * 0.4);
+}
+:root[data-ui="poster"] .sw-lead::before {
+  content: "";
+  position: absolute;
+  right: 18%;
+  bottom: 1%;
+  left: 18%;
+  height: 11%;
+  border-radius: 50%;
+  background: rgba(13, 13, 15, 0.38);
+}
+:root[data-ui="poster"] .sw-lead > .fighter-portrait {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+:root[data-ui="poster"] .pm-stars {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 2px;
+  background: var(--ink);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .pm-stars svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gold);
+  stroke: none;
+  opacity: 1;
+}
+:root[data-ui="poster"] .pm-stars b {
+  font: 800 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+/* The marks stand on the picture's foot, off the narrower names. */
+:root[data-ui="poster"] .pm-cards.has-story :is(.pm-new, .pm-last) {
+  translate: 0 -88%;
+}
+:root[data-ui="poster"] .pm-card.is-story .item-new {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  translate: 0 -88%;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pm-cards.has-story .pm-name {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  :root[data-ui="poster"] .pm-cards.has-story .is-story .pm-name {
+    font-size: 20px;
+  }
+  /* Five cards: a PvP card keeps its first tag; its line says the rest. */
+  :root[data-ui="poster"]
+    .pm-cards.has-story
+    .pm-card:not(.is-story)
+    .pm-tags
+    i
+    + i {
+    display: none;
+  }
+}
