@@ -45,6 +45,10 @@ The shared brain lives in `apps/server/src/raid.ts` (`RaidArena`) with its pure 
 - **Party pressure.** In a party of three or more, single-target attacks (volley, eruption, lance, dive-bomb, curse, tail splash, static field; Gloomshade adds its lunge, Tidewyrm its bubbles) go at a second raider 0.35 s later.
 - **Less idle time.** Attacks resume 1.2 s into a chapter (was 2), 0.4 s after a stagger (was 1). Bosses that freeze while exposed thrash once halfway (Somnara: one softer lullaby ring; Tidewyrm: a tail sweep round the island as a strand ends).
 
+### Which way a boss looks
+
+Raiders see a boss face the raider its latest attack went for (`apps/server/src/raid-boss-facing.ts`). It turns over a few ticks, lets that raider dodge a step before it follows, and holds still with nobody to face, with its target underfoot or while staggered. In a charge it looks down the lane, and in a story phase it keeps the phase's own pose. This way is only sent to be drawn: the boss's own angle in the simulation still points at the court's middle, and Eyespot Flash (which stuns whoever looks at Lumoth) reads that one.
+
 ### Fair warnings (the honesty rules)
 
 `tests/unit/raid-fairness.test.ts` holds every boss to these, solo and in a party, and the server enforces them as warnings are placed (`settleWarnings`):
