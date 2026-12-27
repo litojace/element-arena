@@ -7,7 +7,7 @@
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { direct, type Shot } from "../../app-store/preview/director";
 import { FPS, PART } from "./plan";
-import type { Keep, Look, Scene } from "./scene";
+import type { Keep, Look, Scene, Span } from "./scene";
 
 /** Room round the fighters in an upright picture, in world units. */
 const ROOM = { side: 70, top: 230, bottom: 150 };
@@ -71,7 +71,7 @@ const KEPT = { side: 60, top: 270, bottom: 130 };
 const LEADS = { x: [0.27, 0.73], y: [0.33, 0.7] } as const;
 /** How long (s) before and after a frame it is evened out over: a fighter's
  * steps to and fro don't shake it. */
-const CALM = 0.7;
+const CALM = 0.9;
 
 /** Its first seat always in the picture, the others as far as the widest view
  * goes. */
@@ -86,10 +86,11 @@ function keeping(
       who,
       closest = nearest,
       reach = KEPT.side,
+      leads,
     } = keeps.filter(({ from }) => from <= (f - warm) / FPS).at(-1) ?? keeps[0];
     const at = who.map((seat) => now.find((s) => s.id === seat)!);
-    const x = side(at, "x", KEPT.side, KEPT.side, reach),
-      y = side(at, "y", KEPT.top, KEPT.bottom);
+    const x = side(at, "x", KEPT.side, KEPT.side, leads?.x ?? LEADS.x, reach),
+      y = side(at, "y", KEPT.top, KEPT.bottom, leads?.y ?? LEADS.y);
     const high = Math.min(
       widest,
       Math.max(closest, y.long, (x.long * PART.height) / PART.width),
@@ -125,12 +126,12 @@ function side(
   k: "x" | "y",
   before: number,
   after: number,
+  [least, most]: Span,
   reach = 0,
 ) {
   const [first] = at,
     from = Math.min(...at.map((s) => s[k] - before), first[k] - reach),
-    to = Math.max(...at.map((s) => s[k] + after), first[k] + reach),
-    [least, most] = LEADS[k];
+    to = Math.max(...at.map((s) => s[k] + after), first[k] + reach);
   return {
     long: to - from,
     middle: (sees: number) =>

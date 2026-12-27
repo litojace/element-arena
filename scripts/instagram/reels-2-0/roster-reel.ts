@@ -43,7 +43,7 @@ export const ROSTER_REEL: Reel = opened(
       // On the bare floor under her: over her stands the water tower.
       {
         text: "3% health.",
-        top: 1390,
+        top: 1430,
         on: [0, 0],
         after: ROUND.sliver + 0.1,
         stays: 1.4,

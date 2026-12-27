@@ -53,3 +53,23 @@ it("leaves the first it keeps room to swing, where a stretch asks for it", () =>
   expect(room()).toBeLessThan(100);
   expect(room(135)).toBeCloseTo(135);
 });
+
+it("keeps the first as high in the picture as a stretch asks for", () => {
+  // Her opponent is far above her: by itself the camera lets her sink.
+  const me = { id: "me", x: 1000, y: 900, alive: true },
+    other = { id: "p4", x: 1050, y: 400, alive: true };
+  const down = (leads?: { y: [number, number] }) => {
+    const camera = {
+      closest: 540,
+      widest: 720,
+      keeps: [{ from: 0, who: ["me", "p4"] as [string, string], leads }],
+    };
+    const still = track(
+      { camera, warm: 0 },
+      Array.from({ length: 3 * FPS }, () => [me, other]),
+    )[FPS];
+    return inPicture(me, still, camera).y;
+  };
+  expect(down()).toBeGreaterThan(0.6);
+  expect(down({ y: [0.33, 0.52] })).toBeCloseTo(0.52);
+});

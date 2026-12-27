@@ -14,6 +14,9 @@ export const WARM_UP = 40;
 /** Where the camera is at a second of the film, and the world height it shows. */
 export type Look = [seconds: number, x: number, y: number, high: number];
 
+/** The least and the most. */
+export type Span = readonly [least: number, most: number];
+
 /** Whom the camera keeps in the picture from a second of the film on. */
 export type Keep = {
   from: number;
@@ -22,6 +25,9 @@ export type Keep = {
   closest?: number;
   /** Room beside the first of them (world units): how far its swing reaches. */
   reach?: number;
+  /** Where in the picture the first of them may be, as shares of it (LEADS in
+   * camera.ts, if left out): the others get what room that leaves. */
+  leads?: { x?: Span; y?: Span };
 };
 
 export type Scene = {
