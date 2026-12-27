@@ -18,13 +18,24 @@ function setup() {
       innerHTML: "",
     } as unknown as HTMLElement;
   let card = false,
-    waiting: (() => void)[] = [];
-  const headline = createHeadline(box, (run) =>
-    card ? waiting.push(run) : run(),
+    waiting: (() => void)[] = [],
+    /** What waits for the next frame. */
+    frames: (() => void)[] = [];
+  const headline = createHeadline(
+    box,
+    (run) => (card ? waiting.push(run) : run()),
+    (run) => {
+      frames.push(run);
+      return () => void (frames = frames.filter((f) => f !== run));
+    },
   );
   return {
     headline,
     up: () => on.has("on"),
+    /** The page draws a frame. */
+    frame() {
+      for (const run of frames.splice(0)) run();
+    },
     cardOpens() {
       card = true;
       headline.stepAside();
@@ -43,8 +54,33 @@ describe("the Plaza's headline", () => {
     const s = setup();
     s.headline.show(SHOWER);
     expect(s.up()).toBe(true);
+    s.frame();
     vi.advanceTimersByTime(HEADLINE_STAYS);
     expect(s.up()).toBe(false);
+  });
+  // Main's full run 52087530298 (shard 1): the page drew no frame for most
+  // of the stay, and the headline went while still fading in.
+  it("stays its whole time from the frame that first draws it", () => {
+    const s = setup();
+    s.headline.show(SHOWER);
+    vi.advanceTimersByTime(HEADLINE_STAYS - 300);
+    expect(s.up()).toBe(true);
+    s.frame();
+    vi.advanceTimersByTime(HEADLINE_STAYS - 1);
+    expect(s.up()).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(s.up()).toBe(false);
+  });
+  it("a card that comes before its first frame still takes its place", () => {
+    const s = setup();
+    s.headline.show(SHOWER);
+    s.cardOpens();
+    expect(s.up()).toBe(false);
+    s.frame();
+    vi.advanceTimersByTime(HEADLINE_STAYS);
+    expect(s.up()).toBe(false);
+    s.cardGoes();
+    expect(s.up()).toBe(true);
   });
   it("waits for a card already there", () => {
     const s = setup();
@@ -57,11 +93,13 @@ describe("the Plaza's headline", () => {
   it("steps aside for a card and comes back once, for its whole time", () => {
     const s = setup();
     s.headline.show(SHOWER);
+    s.frame();
     vi.advanceTimersByTime(HEADLINE_STAYS - 100);
     s.cardOpens();
     s.headline.stepAside();
     expect(s.up()).toBe(false);
     s.cardGoes();
+    s.frame();
     vi.advanceTimersByTime(HEADLINE_STAYS - 1);
     expect(s.up()).toBe(true);
     vi.advanceTimersByTime(1);
