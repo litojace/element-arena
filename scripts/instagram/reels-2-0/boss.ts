@@ -29,6 +29,8 @@ export type BossCue = {
   /** The raid's chapter and tier, held through the shot: from chapter 2 at
    * peril 3 Cragmuff turns a missed charge round (raid.ts chargeBack). */
   chapter?: { phase: number; peril: number };
+  /** The run's own seed: Inkpurr and its copies pick their places by it. */
+  run?: number;
   /** A run without a trait (a real run often has none; raid.ts raidTraitFor). */
   plain?: true;
   /** How far the Storm Twins are worn down as it starts, 0 to 100: at 100 one
@@ -65,9 +67,10 @@ function hold(arena: any, { stands: [x, y] }: BossCue) {
     boss.y = y;
   });
 }
-/** Sets the raid to the scene's chapter, tier and (no) trait. */
-function chapter(arena: any, { chapter: c, plain }: BossCue) {
+/** Sets the raid to the scene's chapter, tier, seed and (no) trait. */
+function chapter(arena: any, { chapter: c, plain, run }: BossCue) {
   if (plain) arena.raid.trait = undefined;
+  if (run !== undefined) arena.raid.seed = run;
   if (!c) return;
   arena.raid.phase = c.phase;
   arena.raid.peril = c.peril;
