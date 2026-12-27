@@ -428,15 +428,30 @@ function panelWith(
       },
     };
   });
+  const width = 640;
+  /** By row: how many px of it are somebody's, up to each. */
+  const rows = new Map<number, number[]>();
+  const rowAt = (y: number) => {
+    let row = rows.get(y);
+    if (!row) {
+      let sum = 0;
+      row = [0];
+      for (let x = 0; x < width; x++)
+        row.push(
+          (sum += figures.some((f) => f.covers({ x: x + 0.5, y })) ? 1 : 0),
+        );
+      rows.set(y, row);
+    }
+    return row;
+  };
+  const inside = (x: number) => Math.min(width, Math.max(0, Math.round(x)));
   return {
-    width: 640,
+    width,
     height: 250,
     figures,
     strip(y, x0, x1) {
-      let sum = 0;
-      for (let x = x0; x < x1; x += 4)
-        if (figures.some((f) => f.covers({ x, y }))) sum += 16;
-      return sum;
+      const row = rowAt(Math.round(y));
+      return (row[inside(x1)] - row[inside(x0)]) * 4;
     },
   };
 }
@@ -816,6 +831,50 @@ describe("where bubbles go", () => {
     };
     // (It was 4 times as bad over heads 3 px lower.)
     expect(cost(96)).toBeLessThan(cost(93) * 1.5);
+  });
+
+  // The surge of chapter 7 in Japanese, 27 Dec: with letters 2% wider the last
+  // was read before the one it hangs from. The heights kept between (above)
+  // had crowded out the start that left it room.
+  it("keeps room for the last of three beside all those heights", () => {
+    /** What the best places cost with letters `wide` times as wide. */
+    const cost = (wide: number) => {
+      const street = panelWith([
+        { who: "you", x: 60, y: 155, r: 26 },
+        { who: "voltkit", x: 141, y: 163, r: 24 },
+        { who: "coilemur", x: 204, y: 163, r: 28 },
+        { who: "coilemur's echo", x: 375, y: 165, r: 22 },
+        { who: "voltkit's echo", x: 470, y: 165, r: 21 },
+        { who: "auralynx's echo", x: 567, y: 165, r: 20 },
+      ]);
+      const says = (who: number, text: string, more: Partial<Speech>) =>
+        speech(street, who, text, {
+          pieces: piecesOf(text, "ja"),
+          measure: (line) => measure(line) * wide,
+          ...more,
+        });
+      const said = [
+        says(1, "毛が逆立ってる。いやな予感。", {
+          wish: { left: 12, right: 263, top: 20 },
+        }),
+        says(
+          2,
+          "電気の波だ！エコーが起きちゃう。手合わせのあとに残る、コピーたちだよ。",
+          { wish: { left: 282, right: 613, top: 20 }, at: 3200 },
+        ),
+        says(2, "全部起きちゃう。しかもフル充電。まわりはみんな敵だよ！", {
+          wish: { left: 282, right: 613, top: 63 },
+          at: 5000,
+          follows: true,
+        }),
+      ];
+      return place(said, street).cost;
+    };
+    // (It was 1.9 to 2.5 times as bad.)
+    for (const wide of [1.01, 1.02, 1.04])
+      expect(cost(wide), `${wide} times as wide`).toBeLessThan(
+        cost(0.98) * 1.6,
+      );
   });
 
   // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line
