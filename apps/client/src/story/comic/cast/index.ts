@@ -67,15 +67,22 @@ export function hasOwnShadow(who: string): boolean {
 
 /** Where someone's face is once their panel has played, unless it is at their
  *  top. */
-export function faceOf(actor: ComicActor): FaceSpot | undefined {
+export const faceOf = (actor: ComicActor) => markedOn(actor, "face");
+/** And what it wears there (Guest.crown), the same way. */
+export const crownOf = (actor: ComicActor) => markedOn(actor, "crown");
+
+function markedOn(
+  actor: ComicActor,
+  what: "face" | "crown",
+): FaceSpot | undefined {
   const { who } = actor;
   const facing = finalFacing(actor);
   if (!isGuest(who) || facing === "up") return undefined;
-  const { face }: Guest = GUESTS[who];
-  if (!face || facing === "down") return face?.front;
-  const { left, right, ...rows } = face.side;
+  const { [what]: spot }: Guest = GUESTS[who];
+  if (!spot || facing === "down") return spot?.front;
+  const { left, right, ...rows } = spot.side;
   return facing === "left"
-    ? face.side
+    ? spot.side
     : { ...rows, left: 1 - right, right: 1 - left };
 }
 

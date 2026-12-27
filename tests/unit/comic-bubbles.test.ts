@@ -38,6 +38,7 @@ import { placing } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
   alongTail,
+  brushes,
   crossings,
   tailsCross,
   tailTo,
@@ -48,6 +49,7 @@ import {
   VOICE_LOOKS,
 } from "../../apps/client/src/story/comic/bubbles/voices";
 import { GUESTS, isKeeper } from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type {
   Comic,
@@ -350,6 +352,15 @@ const said = (who: ComicBubble["who"], more: Partial<ComicBubble> = {}) => ({
   ...more,
 });
 
+describe("where a guest's face is marked", () => {
+  // The finale's bench, 27 Dec: Tidelotl's was marked on its gills, so words
+  // lay over its pearl and nothing kept them off its eye.
+  it("is at its front edge, seen from the side", () => {
+    for (const [id, { face }] of Object.entries<Guest>(GUESTS))
+      if (face) expect(face.side.left, id).toBe(0);
+  });
+});
+
 describe("whose name is lettered", () => {
   const page = (
     id: string,
@@ -405,6 +416,8 @@ function panelWith(
       brow: { x, y: y - r * 0.5 },
       head,
       headBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
+      rim: head,
+      rimBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
       covers: (p) =>
         inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70),
       coversIn: {
@@ -415,15 +428,30 @@ function panelWith(
       },
     };
   });
+  const width = 640;
+  /** By row: how many px of it are somebody's, up to each. */
+  const rows = new Map<number, number[]>();
+  const rowAt = (y: number) => {
+    let row = rows.get(y);
+    if (!row) {
+      let sum = 0;
+      row = [0];
+      for (let x = 0; x < width; x++)
+        row.push(
+          (sum += figures.some((f) => f.covers({ x: x + 0.5, y })) ? 1 : 0),
+        );
+      rows.set(y, row);
+    }
+    return row;
+  };
+  const inside = (x: number) => Math.min(width, Math.max(0, Math.round(x)));
   return {
-    width: 640,
+    width,
     height: 250,
     figures,
     strip(y, x0, x1) {
-      let sum = 0;
-      for (let x = x0; x < x1; x += 4)
-        if (figures.some((f) => f.covers({ x, y }))) sum += 16;
-      return sum;
+      const row = rowAt(Math.round(y));
+      return (row[inside(x1)] - row[inside(x0)]) * 4;
     },
   };
 }
@@ -435,6 +463,7 @@ const speech = (
 ): Speech => ({
   line: text,
   voice: "speech",
+  at: 0,
   pieces: piecesOf(text, "en"),
   measure,
   lineHeight: 15.6,
@@ -562,7 +591,7 @@ describe("where bubbles go", () => {
     const said = speech(map, 0, LINES[0]);
     const [fit] = trialsOf(said);
     const body = { x: 180, y: 150 - 34 - fit.b + 12, a: fit.a, b: fit.b };
-    const cost = aloneCost(body, fit, said, true, map);
+    const cost = aloneCost(body, fit, said, "settled", map);
     const start = { ways: [{ body, fit, cost }], cost };
     const covers = (oval: Oval) =>
       map.figures[0].head.some((p) => holds(oval, p));
@@ -682,7 +711,7 @@ describe("where bubbles go", () => {
     const small = { a: 40, b: 25 };
     const [fit] = trialsOf(said(60));
     const byTheEdge = (name: number) =>
-      aloneCost({ x: 60, y: 120, ...small }, fit, said(name), false, map);
+      aloneCost({ x: 60, y: 120, ...small }, fit, said(name), "none", map);
     expect(byTheEdge(150)).toBeGreaterThan(byTheEdge(60) + 500);
     // Its name level with the middle of the one beside it.
     const first = { x: 300, y: 88, a: 60, b: 40 };
@@ -707,7 +736,7 @@ describe("where bubbles go", () => {
     const said = speech(map, 0, LINES[2], { goals: [{ figure }] });
     const [fit] = trialsOf(said);
     const costAt = (x: number, y: number) =>
-      aloneCost({ x, y, a: 60, b: 25 }, fit, said, true, {
+      aloneCost({ x, y, a: 60, b: 25 }, fit, said, "settled", {
         ...map,
         strip: () => 0,
       });
@@ -743,6 +772,109 @@ describe("where bubbles go", () => {
         });
       });
     }
+  });
+
+  // Halcyra's "You beat my own Echo", chapter 5's court in Spanish, 27 Dec:
+  // for two seconds its tail lay across Lumoth, between them on a column.
+  it("counts whom the first of two joined points across while its tail shows", () => {
+    /** What her two bubbles cost with somebody at `x`, the second said at `at`. */
+    const cost = (x: number, at: number) => {
+      const court = panelWith([
+        // (Too big for a tail to go round.)
+        { who: "lumoth", x, y: 150, r: 40 },
+        { who: "halcyra", x: 580, y: 165 },
+      ]);
+      const said = [
+        speech(court, 1, "You beat my own Echo."),
+        speech(court, 1, "Fine.", { follows: true, at }),
+      ];
+      const ways = said.map((line, i) => {
+        const [fit] = trialsOf(line);
+        const body = { x: [370, 480][i], y: [60, 70][i], a: fit.a, b: fit.b };
+        return { body, fit, cost: 0 };
+      });
+      const { bubbles, cost } = judge({ ways, cost: 0 }, said, court);
+      const [tail] = bubbles[0].tails;
+      const across = alongTail(tail).some(
+        (p) => toHead(p, court.figures[0]) < 2.5,
+      );
+      return { cost, across };
+    };
+    const [inTheWay, aside] = [470, 200];
+    expect(cost(inTheWay, 2000).across).toBe(true);
+    expect(cost(aside, 2000).across).toBe(false);
+    expect(cost(aside, 2000).cost).toBe(cost(aside, 0).cost);
+    // (Said at once, only the second has a tail.)
+    expect(cost(inTheWay, 2000).cost).toBeGreaterThan(
+      cost(inTheWay, 0).cost + 40,
+    );
+  });
+
+  // The Echoes of chapter 1 in Japanese, 27 Dec: with letters 2% wider both
+  // bubbles went half a panel off. The search had dropped the higher row for
+  // the first, the only one the second hangs from clear of every head.
+  it("keeps every height for a bubble the next one hangs from", () => {
+    /** What the best places cost over a row of heads whose middles are at `y`. */
+    const cost = (y: number) => {
+      const who = ["you", "wombolder", "echo", "terradon", "pangrove"];
+      const row = panelWith(who.map((who, i) => ({ who, x: 70 + i * 110, y })));
+      const said = [
+        speech(row, 1, "…Wait, is that me? Handsome."),
+        speech(
+          row,
+          1,
+          "Ah, an Echo. A good match leaves one behind, like a shout does in a valley at night.",
+          { follows: true, at: 1700 },
+        ),
+      ];
+      return place(said, row).cost;
+    };
+    // (It was 4 times as bad over heads 3 px lower.)
+    expect(cost(96)).toBeLessThan(cost(93) * 1.5);
+  });
+
+  // The surge of chapter 7 in Japanese, 27 Dec: with letters 2% wider the last
+  // was read before the one it hangs from. The heights kept between (above)
+  // had crowded out the start that left it room.
+  it("keeps room for the last of three beside all those heights", () => {
+    /** What the best places cost with letters `wide` times as wide. */
+    const cost = (wide: number) => {
+      const street = panelWith([
+        { who: "you", x: 60, y: 155, r: 26 },
+        { who: "voltkit", x: 141, y: 163, r: 24 },
+        { who: "coilemur", x: 204, y: 163, r: 28 },
+        { who: "coilemur's echo", x: 375, y: 165, r: 22 },
+        { who: "voltkit's echo", x: 470, y: 165, r: 21 },
+        { who: "auralynx's echo", x: 567, y: 165, r: 20 },
+      ]);
+      const says = (who: number, text: string, more: Partial<Speech>) =>
+        speech(street, who, text, {
+          pieces: piecesOf(text, "ja"),
+          measure: (line) => measure(line) * wide,
+          ...more,
+        });
+      const said = [
+        says(1, "毛が逆立ってる。いやな予感。", {
+          wish: { left: 12, right: 263, top: 20 },
+        }),
+        says(
+          2,
+          "電気の波だ！エコーが起きちゃう。手合わせのあとに残る、コピーたちだよ。",
+          { wish: { left: 282, right: 613, top: 20 }, at: 3200 },
+        ),
+        says(2, "全部起きちゃう。しかもフル充電。まわりはみんな敵だよ！", {
+          wish: { left: 282, right: 613, top: 63 },
+          at: 5000,
+          follows: true,
+        }),
+      ];
+      return place(said, street).cost;
+    };
+    // (It was 1.9 to 2.5 times as bad.)
+    for (const wide of [1.01, 1.02, 1.04])
+      expect(cost(wide), `${wide} times as wide`).toBeLessThan(
+        cost(0.98) * 1.6,
+      );
   });
 
   // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line
@@ -822,6 +954,25 @@ describe("where bubbles go", () => {
     const look = { ...VOICE_LOOKS.speech.tail, shared: false };
     const tail = tailTo(body, goal, look, 1, behind);
     expect(crossings(tail, goal, behind)).toBe(0);
+  });
+
+  // Lumoth on its column, chapter 5's court, 27 Dec: the tail went down out of
+  // the bubble and swung over to Halcyra through its antennae.
+  it("goes nearly straight over somebody it would swing into", () => {
+    const court = panelWith([
+      { who: "halcyra", x: 540, y: 150 },
+      { who: "lumoth", x: 440, y: 144, r: 14 },
+    ]);
+    const goal = { figure: court.figures[0] };
+    const body = { x: 337, y: 66, a: 100, b: 43 };
+    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
+    const tail = tailTo(body, goal, look, 1, court);
+    expect(brushes(tail, goal, court, 1)).toBe(0);
+    // (With nobody there it swings.)
+    const free = { ...court, figures: [court.figures[0]] };
+    expect(tailTo(body, goal, look, 1, free).bend.y).toBeGreaterThan(
+      tail.bend.y + 10,
+    );
   });
 
   // Voltkit head down on Coilemur's tail, chapter 7, 22 Dec: the tail slid

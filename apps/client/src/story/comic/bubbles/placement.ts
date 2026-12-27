@@ -24,7 +24,7 @@ import {
   type Trial,
   type Way,
 } from "./place-costs";
-import type { Speech } from "./speech";
+import { tailTimeOf, type Speech, type TailTime } from "./speech";
 import { melts } from "./voices";
 
 /** How far one speaker's two bubbles overlap (barely: only its spikes are
@@ -43,6 +43,10 @@ const CRAMPED = { melted: 12, lapped: 250 };
  *  exact spot.) */
 const ACROSS = 10,
   DOWN = 6;
+/** Px down within which two places are nearly the same. Not for a line that
+ *  another joins: the next one hangs from it, and a row higher may be what
+ *  keeps that one off everyone's head. */
+const SAME_ROW = { settled: 8, kept: 12, among: 16 };
 /**
  * How wide the search is: the starts kept after each line, more where the
  * next is joined to it, and the most of them that go on from one start (a
@@ -55,8 +59,10 @@ interface Width {
   fromOne: number;
 }
 const QUICK: Width = { free: 128, carried: 200, fromOne: 8 };
-/** Several times slower: for a panel the quick one finds no good way for. */
-const WIDE: Width = { free: 400, carried: 600, fromOne: 40 };
+/** Several times slower: for a panel the quick one finds no good way for.
+ *  (With fewer carried, a joined line's many heights crowd out the start that
+ *  leaves room for the last.) */
+const WIDE: Width = { free: 400, carried: 1200, fromOne: 60 };
 /** What the whole of a good panel costs at most, by the line. */
 const GOOD = 60;
 
@@ -66,7 +72,7 @@ const FINISHED = 6;
 /** Every place on the panel a line could have, the best of each corner. */
 function* freeWays(
   speech: Speech,
-  hasTail: boolean,
+  tailTime: TailTime,
   map: PanelMap,
 ): Sliced<readonly Way[]> {
   const { unit } = speech;
@@ -76,7 +82,7 @@ function* freeWays(
     const edge = EDGE * unit;
     const add = (x: number, y: number) => {
       const body = { x, y, a, b };
-      const cost = aloneCost(body, fit, speech, hasTail, map) + fit.cost;
+      const cost = aloneCost(body, fit, speech, tailTime, map) + fit.cost;
       ways.push({ body, fit, cost });
     };
     for (let x = a + edge; x <= map.width - a - edge; x += ACROSS * unit) {
@@ -87,11 +93,12 @@ function* freeWays(
     if (!ways.length) add(map.width / 2, Math.max(b + edge, map.height / 3));
   }
   ways.sort((p, q) => p.cost - q.cost);
+  const row = tailTime === "settled" ? SAME_ROW.settled : DOWN * unit;
   const near = differing(
     ways,
-    hasTail ? 120 : 280,
+    tailTime === "settled" ? 120 : 280,
     ({ body, fit }) =>
-      (Math.round(body.x / 14) * 1000 + Math.round(body.y / 8)) * 10 +
+      (Math.round(body.x / 14) * 1000 + Math.round(body.y / row)) * 10 +
       fit.words.lines.length,
   );
   // And the best of every part of the panel: where the bubbles before it
@@ -201,7 +208,7 @@ function jointsTo(
 function carriedWays(
   speech: Speech,
   before: Speech,
-  hasTail: boolean,
+  tailTime: TailTime,
   map: PanelMap,
 ): (from: Way) => Way[] {
   const fits = trialsOf(speech);
@@ -215,7 +222,7 @@ function carriedWays(
       return {
         body,
         fit,
-        cost: aloneCost(body, fit, speech, hasTail, map) + cost,
+        cost: aloneCost(body, fit, speech, tailTime, map) + cost,
       };
     });
   };
@@ -231,16 +238,18 @@ const mostFromOne = (starts: number, carriedOn: boolean, width: Width) =>
   );
 
 /** Which starts to go on from: the best, no two nearly the same, and not
- *  all from the same start. */
-function keepBest(starts: Start[], carriedOn: boolean, width: Width) {
+ *  all from the same start. The next line joins on to them (`joining`: how
+ *  far down their last bubble is another place), or stands by itself. */
+function keepBest(starts: Start[], joining: number | undefined, width: Width) {
   starts.sort((p, q) => p.cost - q.cost);
-  const most = carriedOn ? width.carried : width.free;
+  const most = joining ? width.carried : width.free;
   const kept = differing(starts, most * 4, ({ ways }) => {
-    const [across, down] = ways.length > 1 ? [24, 16] : [18, 12];
-    const places = ways.map(
-      ({ body }) =>
-        `${Math.round(body.x / across)},${Math.round(body.y / down)}`,
-    );
+    const [across, down] =
+      ways.length > 1 ? [24, SAME_ROW.among] : [18, SAME_ROW.kept];
+    const places = ways.map(({ body }, i) => {
+      const row = i === ways.length - 1 ? (joining ?? down) : down;
+      return `${Math.round(body.x / across)},${Math.round(body.y / row)}`;
+    });
     return `${places.join("|")}|${ways.at(-1)!.fit.words.lines.length}`;
   });
   const goneOn = new Map<Way | undefined, number>();
@@ -270,11 +279,11 @@ function* searched(
   let starts: Start[] = [{ ways: [], cost: 0 }];
   for (const [i, speech] of speeches.entries()) {
     const carriedOn = !!speeches[i + 1]?.follows;
-    const hasTail = !carriedOn;
+    const tailTime = tailTimeOf(speech, speeches[i + 1]);
     const waysAfter = speech.follows
-      ? carriedWays(speech, speeches[i - 1], hasTail, map)
+      ? carriedWays(speech, speeches[i - 1], tailTime, map)
       : undefined;
-    const free = waysAfter ? [] : yield* freeWays(speech, hasTail, map);
+    const free = waysAfter ? [] : yield* freeWays(speech, tailTime, map);
     const next: Start[] = [];
     const most = mostFromOne(starts.length, carriedOn, width);
     for (const start of starts) {
@@ -290,7 +299,8 @@ function* searched(
         next.push({ ways: [...start.ways, way], cost });
       yield;
     }
-    starts = keepBest(next, carriedOn, width);
+    const joining = carriedOn ? DOWN * speech.unit : undefined;
+    starts = keepBest(next, joining, width);
     yield;
   }
   // (The best before the last touch is often not the best after it.)
