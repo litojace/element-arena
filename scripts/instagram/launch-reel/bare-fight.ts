@@ -8,24 +8,20 @@ import type { Patches } from "../../app-store/preview/battles";
 /** The numbers that a hit or a healing floats up (battle-numbers.ts). */
 const NUMBER = String.raw`/^[−+][\d.,]+$/`;
 
-/** The first seat (battle-sim.ts, SEATS), which would bring the game server into
- * the film's spec. */
-const LEAD = "me";
-
 /**
- * Whose hits still tell what they took: everybody's, or all but the first
- * seat's, who stands under the film's own words. A healing always tells.
+ * The numbers a film keeps: what every hit took, but for the hits on those in
+ * `quiet` (by seat, battle-sim.ts SEATS), and what every healing gave.
  */
-export type Numbers = "all" | "but-lead";
+export type Numbers = { quiet?: readonly string[] };
 
 /** The fight without words, and without numbers unless `numbers` asks for them. */
 export const bareFight = (numbers?: Numbers): Patches => ({
-  ...(numbers === "but-lead"
+  ...(numbers?.quiet?.length
     ? {
         "battle/scene-events.ts": [
           [
             "const number = battleNumber(event);",
-            `const number = event.kind === "hit" && event.target === "${LEAD}" ? null : battleNumber(event);`,
+            `const number = event.kind === "hit" && ${JSON.stringify(numbers.quiet)}.includes(event.target) ? null : battleNumber(event);`,
             "the number of a hit",
           ],
         ],

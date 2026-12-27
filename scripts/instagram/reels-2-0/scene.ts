@@ -1,6 +1,5 @@
 /** What one fight of a 2.0 Reel is (README.md here): the data of scenes.ts. */
 import type { Battle, Cue } from "../../app-store/preview/battle-sim";
-import type { Numbers } from "../launch-reel/bare-fight";
 import type { BossCue } from "./boss";
 import type { Script } from "./script";
 
@@ -48,8 +47,8 @@ export type Scene = {
   lands?: { ability: string; from: number; to: number };
   /** When its big moment is in the picture (s): a Reel puts it on a beat. */
   blow?: number;
-  /** Whose hits show what they took (bare-fight.ts); without it, everybody's. */
-  numbers?: Numbers;
+  /** Those (by seat) whose hits don't float up a number (bare-fight.ts). */
+  quiet?: readonly string[];
   /** The world height the picture shows, at the closest and the widest. */
   camera: {
     closest: number;

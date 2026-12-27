@@ -35,13 +35,25 @@ export type Fight = {
   warm?: number;
   /** A real fight (scene.ts): every actor needs its ground (`fight`). */
   live?: true;
+  /** Whose hits don't float up a number (scene.ts). */
+  quiet?: readonly string[];
 };
 
 /** Nobody else is knocked out: health never falls below this share. */
 const STANDS = 0.3;
 
 export function scripted(fight: Fight): Scene {
-  const { on, actors, seconds, blow, path, seed = 1, live, warm = 50 } = fight;
+  const {
+    on,
+    actors,
+    seconds,
+    blow,
+    path,
+    seed = 1,
+    live,
+    warm = 50,
+    quiet,
+  } = fight;
   const high = path.map((look) => look[3]);
   const cast: Pick<Battle, "level" | "fighters" | "floors" | "starts"> = {
     level: "easy",
@@ -64,6 +76,7 @@ export function scripted(fight: Fight): Scene {
           },
     boss: "boss" in on ? on.cue : undefined,
     live,
+    quiet,
     seconds,
     warm,
     cues: [],

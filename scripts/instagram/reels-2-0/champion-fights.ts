@@ -78,6 +78,6 @@ const FIGHTS: Record<string, Fight> = {
 export const CHAMPION_FIGHTS: Record<string, Scene> = Object.fromEntries(
   Object.entries(FIGHTS).map(([film, fight]) => [
     film,
-    { ...scripted(fight), numbers: "but-lead" as const },
+    { ...scripted(fight), quiet: ["me", ...(fight.quiet ?? [])] },
   ]),
 );

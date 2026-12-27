@@ -140,8 +140,9 @@ export const SUNBARA_FIGHTS: Record<string, Fight> = {
     warm: 150,
     blow: 1.97,
     path: [
-      [0, 800, 433, 440],
-      [5, 800, 433, 440],
+      // Sunbara far enough down that the zaps never push it into the words.
+      [0, 800, 400, 440],
+      [5, 800, 400, 440],
     ],
     actors: [
       {
@@ -185,6 +186,8 @@ export const SUNBARA_FIGHTS: Record<string, Fight> = {
   // A friend pinned down by two gets the sun, walks through their shots and
   // sends one flying.
   "sunbara-sun": {
+    // Its healing is what counts: what the friend takes would bury it.
+    quiet: ["p2"],
     on: { arena: "ember-forge" },
     seconds: 4.8,
     warm: 150,
