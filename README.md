@@ -9,7 +9,7 @@ before 2.0 is out and the owner has approved each Reel.
 | 1, the 18 champions | One match, the last one standing, then all 18, ready to review: `1-roster-5/`                    |
 | 2, the raid bosses  | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it |
 | 3, Pyranda          | All three skills and the ultimate, with the numbers, ready to review: `3-pyranda-7/`             |
-| 4, the Plaza        | Fourth version, without the pond yet: `4-plaza-4/`                                               |
+| 4, the Plaza        | Fifth version, with the pond: `4-plaza-5/`                                                       |
 | 5, Terradon         | All three skills and the ultimate, with the numbers, ready to review: `5-terradon-6/`            |
 | 6, Sunbara          | All three skills and the ultimate, with the numbers, ready to review: `6-sunbara-6/`             |
 | Cragmuff alone      | Won at the last moment, with the bar and the numbers, ready to review: `cragmuff-10/`            |
