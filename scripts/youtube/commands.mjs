@@ -189,8 +189,8 @@ async function upload(ctx, id) {
     ...ctx,
     headers: api.headers,
     size: bytes.length,
-    // Subscribers hear of a video only when it is public from the start.
-    notify: entry.privacyStatus === "public",
+    // Subscribers hear of a video others will see, never of a private one.
+    notify: entry.privacyStatus === "public" || entry.publishAt !== undefined,
     video: {
       snippet: {
         title: entry.title,
