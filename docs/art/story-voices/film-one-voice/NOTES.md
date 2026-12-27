@@ -120,8 +120,8 @@ are no proposal for the script.
 
 The 19 lines that have a take in the film (three screams with them) last 31.3 s
 today. The new ones last 31.7 s as read, 29.8 s with rests cut to 0.25 s and 8%
-quicker, and 27.6 s at 15% quicker. Voltkit got longer (10.1 to 13.6 s) and
-Mossloth shorter (6.5 to 3.6 s), so scenes need new timing even where the
+quicker, and 27.6 s at 15% quicker. Voltkit got longer (10.1 to 12.6 s) and
+Mossloth shorter (6.5 to 3.5 s), so scenes need new timing even where the
 total agrees. Likeness, melody and words
 hardly changed at either speed; an ear must say if it sounds hurried.
 
