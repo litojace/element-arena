@@ -10,6 +10,7 @@ import {
   snap,
 } from "./helpers";
 import { setInsets } from "./ui-measure";
+import { plazaControls } from "../../apps/client/src/plaza/plaza-screen-size";
 import {
   PLAZA_FISHING,
   PLAZA_PLACES,
@@ -70,6 +71,32 @@ const fromCorner = (page: Page, selector: string) =>
     };
   });
 
+/** Once the Plaza is laid out for `size`. It hears of a new window a moment
+ *  after the window has it; read before that, Jump is where the last size had
+ *  it (CI, 26 Dec 2026: 841x701's place taken for 1133x744's). */
+async function laidOutFor(page: Page, size: Size) {
+  const controls = plazaControls(true, size.width, size.height);
+  await expect
+    .poll(
+      () =>
+        page
+          .locator(".plaza-layer")
+          .evaluate(
+            (layer, names) =>
+              Object.fromEntries(
+                names.map((name) => [
+                  name,
+                  (layer as HTMLElement).style.getPropertyValue(name),
+                ]),
+              ),
+            Object.keys(controls),
+          ),
+      { message: `the Plaza laid out for ${label(size)}` },
+    )
+    .toEqual(controls);
+  await settle(page);
+}
+
 for (const phone of PHONES)
   test(`a phone's Dash and Jump stay in their corner (${label(phone)})`, async ({
     browser,
@@ -117,10 +144,7 @@ test("on tablets and folds the thumb rests in the Plaza where it does in a fight
   const jump = new Map<string, Awaited<ReturnType<typeof fromCorner>>>();
   for (const size of TABLETS) {
     await page.setViewportSize(size);
-    await expect
-      .poll(async () => (await fromCorner(page, "#pz-jump")).right)
-      .toBeGreaterThan(14);
-    await settle(page);
+    await laidOutFor(page, size);
     jump.set(label(size), await fromCorner(page, "#pz-jump"));
   }
   expect(errors).toEqual([]);
@@ -138,17 +162,19 @@ test("on tablets and folds the thumb rests in the Plaza where it does in a fight
   for (const size of TABLETS) {
     await fight.page.setViewportSize(size);
     const plaza = jump.get(label(size))!.middle;
-    for (const side of ["right", "bottom"] as const)
-      await expect
-        .poll(
-          async () =>
-            Math.abs(
-              (await fromCorner(fight.page, ".touch-attack")).middle[side] -
-                plaza[side],
-            ),
-          { message: `${label(size)}: Jump from the basic attack, ${side}` },
-        )
-        .toBeLessThanOrEqual(SAME_PLACE);
+    // Both sides at one moment: the fight, too, hears of its window late.
+    await expect
+      .poll(
+        async () => {
+          const attack = (await fromCorner(fight.page, ".touch-attack")).middle;
+          return Math.max(
+            Math.abs(attack.right - plaza.right),
+            Math.abs(attack.bottom - plaza.bottom),
+          );
+        },
+        { message: `${label(size)}: Jump from the basic attack` },
+      )
+      .toBeLessThanOrEqual(SAME_PLACE);
   }
   await fight.context.close();
 });

@@ -97,6 +97,7 @@ import {
 import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
 import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
+import { EndSlides } from "./end-slide";
 import {
   ARENA_BACKGROUND,
   arenaClock,
@@ -160,6 +161,7 @@ import {
   raidThreatsNear,
   underControls,
 } from "../raid-camera";
+import { keeperHeadroom, keeperPlate } from "../story/keeper-phase";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -185,13 +187,16 @@ import {
 } from "../spire-art";
 import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
-import { escapeAim } from "../touch-escape-aim";
+import { escapeAim, heldEscapeAim, type HeldEscape } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
+import { drawCarriedGems, drawLyingGems } from "./rush-gems";
 import { shownObjects } from "./shown-objects";
-import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
-import { diamond, drawCarriedGems } from "./rush-gems";
+import { hiddenFrom } from "./stealth";
+import { TeamLinks } from "./team-link";
+import { thisScreen } from "./this-screen";
 import { teamColor } from "./team-colors";
+import { drawTether } from "./tethers";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -941,7 +946,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return who && who.hp > 0 ? { x: who.x, y: who.y } : undefined;
   }
   /** An escape pressed on a phone: where, and until when (ms). */
-  private escapeHold?: { at: { x: number; y: number }; until: number };
+  private escapeHold?: HeldEscape & { until: number };
   /**
    * The aim of a skill pressed on a phone with the stick pushed away from
    * the enemy (touch-escape-aim.ts): picked at the press, kept while the
@@ -972,11 +977,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         seedlings,
       );
       this.escapeHold =
-        at && a ? { at, until: aimReadUntil(a, now) } : undefined;
+        at && a
+          ? { from: { x: me.x, y: me.y }, at, until: aimReadUntil(a, now) }
+          : undefined;
     }
-    if (this.escapeHold && now > this.escapeHold.until)
+    const hold = this.escapeHold;
+    if (!hold || now > hold.until) {
       this.escapeHold = undefined;
-    return this.escapeHold?.at;
+      return undefined;
+    }
+    return heldEscapeAim(hold, me);
   }
   /** Reused each frame for the enemies' places on the screen (setCovered). */
   private coverXs: number[] = [];
@@ -1042,6 +1052,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private mossRing = new MossRing();
   /** Orbs grow in when they appear and fade where they were when taken. */
   private orbFades = new PresenceFades(150, 150);
+  private teamLinks = new TeamLinks();
   private orbsShown = new Map<number, Orb>();
   /** The last combo mark's colour per fighter, so it can fade out. */
   private markColor = new Map<string, { color: number; mine: boolean }>();
@@ -1156,6 +1167,73 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   shoveSelf(dx: number, dy: number) {
     this.selfDraw.shove(dx, dy);
   }
+  /** The bodies knocked away by the blow that ended the round (end-slide.ts). */
+  private endSlides = new EndSlides();
+  /** A round ended, or began: `pushes`, whom its last hits knocked away. */
+  endPushes(next: Snapshot, pushes?: ReadonlyMap<string, unknown>) {
+    this.endSlides.clear();
+    for (const p of next.players) {
+      const slides = pushes?.has(p.id) || remoteFrames.pending(p.id),
+        drawn = slides && this.positions.get(p.id);
+      if (drawn) this.endSlides.begin(p.id, drawn, p);
+    }
+  }
+  /** How far a pushed fighter's body has slid, for what rides on it. */
+  slidBy(id: string) {
+    return state?.phase === "playing"
+      ? remoteFrames.slid(id)
+      : this.endSlides.slid(id);
+  }
+  /** What `slidBy` reads once its body is where a new hit struck, at `spot`. */
+  slidAt(id: string, spot: { x: number; y: number }) {
+    return state?.phase === "playing"
+      ? remoteFrames.slidAt(id, spot)
+      : this.endSlides.slidAt(id, spot);
+  }
+  /** Is a push of this fighter being drawn now? */
+  beingPushed(id: string) {
+    return state?.phase === "playing"
+      ? remoteFrames.sliding(id)
+      : this.endSlides.sliding(id);
+  }
+  /** Moves a fighter to where this frame draws it (`positions`). */
+  private place(
+    p: Fighter,
+    stopped: boolean,
+    delta: number,
+    sampledAt: number,
+  ) {
+    const live = state!.phase === "playing";
+    let pos = this.positions.get(p.id);
+    if (!live) pos = this.endSlides.drawn(p.id, p, this.feelClock);
+    else if (!pos) pos = { x: p.x, y: p.y };
+    const interpolated =
+      p.id !== myId && live ? remoteFrames.sample(p.id, sampledAt) : undefined;
+    const predicted =
+      p === local && live ? this.selfDraw.sample(sampledAt) : undefined;
+    if (stopped || !live) {
+      // Hit-stop: hold everyone in place for a few frames. Out of play:
+      // where the snapshot has them, or sliding there.
+    } else if (interpolated) {
+      pos.x = interpolated.x;
+      pos.y = interpolated.y;
+      p.angle = interpolated.angle;
+    } else if (predicted) {
+      pos.x = predicted.x;
+      pos.y = predicted.y;
+    } else {
+      const factor = 1 - Math.exp(-delta / 30);
+      pos.x += (p.x - pos.x) * factor;
+      pos.y += (p.y - pos.y) * factor;
+    }
+    this.positions.set(p.id, pos);
+    if (p.id === myId && live) {
+      drawnSelf.push({ t: sampledAt, x: pos.x, y: pos.y });
+      if (drawnSelf.length > 150) drawnSelf.splice(0, 30);
+    }
+  }
+  /** The way each fighter was last drawn: a pushed one keeps it. */
+  private drawnAngle = new Map<string, number>();
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
   private roundEndShot = new RoundEndShot();
@@ -1399,6 +1477,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (!alive.has(id)) {
         rig.destroy();
         this.rigs.delete(id);
+        this.drawnAngle.delete(id);
       }
     this.syncPets(next);
     for (const p of next.players) {
@@ -1712,8 +1791,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (castPredictor.lastLate !== undefined)
       netMeter.lateEcho(castPredictor.lastLate, skill);
   }
-  effect(event: Snapshot["events"][number]) {
-    return events.effect.call(this, event);
+  effect(event: Snapshot["events"][number], landed?: boolean) {
+    return events.effect.call(this, event, landed);
   }
   hazardBurst(event: Snapshot["events"][number]) {
     return events.hazardBurst.call(this, event);
@@ -1912,7 +1991,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 vy: (follow ?? me)?.vy ?? 0,
               }
             : undefined,
-          raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
+          raidBoss && {
+            ...(this.positions.get(raidBoss.id) ?? raidBoss),
+            headroom: keeperHeadroom(state.raid),
+          },
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
           reducedMotion,
@@ -2444,25 +2526,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
         .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
-    const viewer: Viewer = {
-      id: myId,
-      allied: (p) =>
-        (isTeams() || !!state!.raid) && !p.echo && teamOf(p) === myTeam,
-    };
+    const viewer = thisScreen();
     // 2v2 team-up: a soft link between partners standing close together.
-    if (isTeams() && state.phase === "playing")
+    if (isTeams())
       for (const team of [0, 1]) {
-        const pair = linkedPair(
-          viewer,
-          state.players.filter((p) => teamOf(p) === team),
+        const side = state.players.filter((p) => teamOf(p) === team),
+          playing = state.phase === "playing",
+          link = this.teamLinks.step(team, viewer, side, playing, _time);
+        if (!link) continue;
+        const [a, b] = link.pair;
+        g.lineStyle(4, teamColor(team), 0.35 * link.lit).lineBetween(
+          a.x,
+          a.y + 12,
+          b.x,
+          b.y + 12,
         );
-        if (pair)
-          g.lineStyle(4, teamColor(team), 0.35).lineBetween(
-            pair[0].x,
-            pair[0].y + 12,
-            pair[1].x,
-            pair[1].y + 12,
-          );
       }
     // Orb Rush: goals (in each side's colour) and gems. Those a fighter
     // carries are drawn with it, below.
@@ -2482,13 +2560,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           RUSH.goalRadius,
         );
       });
-      const bob = reducedMotion ? 0 : Math.sin(_time / 200) * 3;
-      for (const gem of state.gems) {
-        const y = gem.y + bob;
-        g.fillStyle(0xc58cff, 0.22).fillCircle(gem.x, y, 22);
-        g.fillStyle(0xb06cff, 1).fillPoints(diamond(gem.x, y, 14), true);
-        g.lineStyle(2, 0xf1e2ff, 0.9).strokePoints(diamond(gem.x, y, 14), true);
-      }
+      drawLyingGems(g, state.gems, state.story?.stageId, _time, reducedMotion);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -2593,37 +2665,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Marks of fighters no longer drawn (gone, or a new match) are dropped.
     this.statusFades.prune(_time - 3000);
     this.mossRing.prune(_time - 3000);
+    // Everyone first: a line to another fighter ends where that one is now.
+    for (const p of state.players)
+      this.place(p.id === myId && local ? local : p, stopped, delta, sampledAt);
     for (const serverPlayer of state.players) {
-      const p = serverPlayer.id === myId && local ? local : serverPlayer;
-      let pos = this.positions.get(p.id);
-      if (!pos || state.phase !== "playing") pos = { x: p.x, y: p.y };
-      const factor = 1 - Math.exp(-delta / 30);
-      const interpolated =
-        p.id !== myId && state.phase === "playing"
-          ? remoteFrames.sample(p.id, sampledAt)
-          : undefined;
-      const predicted =
-        p === local && state.phase === "playing"
-          ? this.selfDraw.sample(sampledAt)
-          : undefined;
-      if (stopped) {
-        // Hit-stop: hold everyone in place for a few frames.
-      } else if (interpolated) {
-        pos.x = interpolated.x;
-        pos.y = interpolated.y;
-        p.angle = interpolated.angle;
-      } else if (predicted) {
-        pos.x = predicted.x;
-        pos.y = predicted.y;
-      } else {
-        pos.x += (p.x - pos.x) * factor;
-        pos.y += (p.y - pos.y) * factor;
-      }
-      this.positions.set(p.id, pos);
-      if (p.id === myId && state.phase === "playing") {
-        drawnSelf.push({ t: sampledAt, x: pos.x, y: pos.y });
-        if (drawnSelf.length > 150) drawnSelf.splice(0, 30);
-      }
+      const p = serverPlayer.id === myId && local ? local : serverPlayer,
+        pos = this.positions.get(p.id)!;
       const x = pos.x,
         y = pos.y,
         c = CHARACTERS[p.character];
@@ -2677,6 +2724,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               : state.phase === "intermission"
                 ? state.roundWinner
                 : null) === p.id;
+      const pushed = this.beingPushed(p.id),
+        speed = live ? Math.hypot(p.vx, p.vy) : 0;
       const pose = {
         hp: p.hp,
         // Spire Echoes: the champion in a dark violet shade (pale on
@@ -2686,7 +2735,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         skin: p.championLooks?.[p.character] ?? null,
         ambient: ambient.has(p.id),
         plain: !kit.fxFor(this).lavish,
-        speed: live ? Math.hypot(p.vx, p.vy) : 0,
+        // Pushed, it slides on still feet, whatever its thumb says.
+        speed: pushed ? 0 : speed,
         angle: p.angle,
         // A glide spreads the glider membranes (the dash pose).
         dash: (live && serverPlayer.dashUntil > state.time) || isGliding,
@@ -2882,12 +2932,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
           pose.charging;
+        const angle = casting
+          ? p.angle
+          : ((pushed ? this.drawnAngle.get(p.id) : undefined) ??
+            (speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle));
+        this.drawnAngle.set(p.id, angle);
         rig.render(
-          {
-            ...pose,
-            angle:
-              pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
-          },
+          { ...pose, angle },
           x,
           y - jump,
           this.feelClock,
@@ -2971,8 +3022,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         pet.update({
           x,
           feetY,
-          angle: pose.speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle,
-          speed: pose.speed,
+          angle: speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle,
+          speed,
           now: this.feelClock,
           delta,
           // Sorted with the fighters and blocks by where it stands itself
@@ -3242,53 +3293,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           live,
         );
       }
-      // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
-      // Sunlink: the ray of sun to the ally it heals.
-      const linked =
-        serverPlayer.tether &&
-        CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
-      const wire = linked?.yank;
-      if (serverPlayer.tether && linked?.ally) {
-        const to =
-          serverPlayer.tether.target === p.id
-            ? { x, y: y - jump }
-            : this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawSunlink(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
-      } else if (serverPlayer.tether && wire) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawLiveWire(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-            Math.hypot(to.x - x, to.y - y) / wire.at,
-          );
-      } else if (serverPlayer.tether) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawSiphon(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
-      }
+      drawTether(this, {
+        viewer,
+        caster: serverPlayer,
+        at: { x, y },
+        lift: jump,
+        now: reducedMotion ? 0 : _time,
+      });
       // Mind Maze: little question marks circling its head while confused.
       if (
         serverPlayer.statuses.some(
@@ -3456,7 +3467,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         drawMossCount(g, counter, stacks);
       }
       if (state.gems && serverPlayer.hp > 0)
-        drawCarriedGems(g, viewer, serverPlayer, counter);
+        drawCarriedGems(g, viewer, serverPlayer, counter, state.story?.stageId);
       let label = this.labels.get(p.id);
       if (!label) {
         label = document.createElement("div");
@@ -3582,12 +3593,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        plateOpacity(
-          p.hp > 0,
-          behindCallout(calloutBox(), plate),
-          // Never while they fight, however late a greeting began.
-          state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
-        ),
+        `${
+          Number(
+            plateOpacity(
+              p.hp > 0,
+              behindCallout(calloutBox(), plate),
+              // Never while they fight, however late a greeting began.
+              state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
+            ),
+          ) * keeperPlate(state, p.id)
+        }`,
       );
     }
     // The raiders' signals over the plates just placed.

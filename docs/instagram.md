@@ -200,7 +200,47 @@ cảnh nhanh quá"): hold each shot long enough to follow, about 4–6 seconds
 a skill (its name on screen first, then the cast and what it does to the
 target), no flash cuts. Look at the Reel at full speed before sending it.
 
-**Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
+**Pace** (owner, 26 Dec, through the lead session: "reel cho nhịp độ chậm
+lại xíu, nhanh quá nên bị rối"). Too much at once is what confuses, so give
+it air, never slow motion:
+
+- one big thing at a time: a move, a goal, a line on screen, not two
+  together;
+- about 1.5 s of calm between two big moments in a fight film;
+- a camera move eases over 0.8 s or more;
+- a line on screen stays about 1.5 s or more, on plain ground, off every
+  player.
+
+**Only what players have** (26 Dec). The apps carry their own copy of the
+game, so what merged after an app's build is only in the browser. Before
+filming, check that the app version players have shows the same thing (`git
+merge-base --is-ancestor <commit> <the app's commit>`). If it doesn't, wait
+for the version that does, or don't say "App Store" in the caption.
+
+The January Reels, a working list: Tuesdays and Saturdays, 5:40 PM PT. Each
+goes into `plan.json` only once the owner has approved that film, and shows
+nothing that 1.2 (build 589, `2e6ad54`, sent to Apple's review on 26 Dec)
+lacks: check it against that commit, not main.
+
+| Day    | Reel                                |
+| ------ | ----------------------------------- |
+| 2 Jan  | Orb Ball                            |
+| 5 Jan  | Volt Boba, then the Dash Track      |
+| 9 Jan  | Orb Shower                          |
+| 12 Jan | Five courts, five tricks (no duels) |
+| 16 Jan | Your den                            |
+| 19 Jan | Roulette reveals                    |
+| 23 Jan | Open                                |
+| 26 Jan | Open                                |
+| 30 Jan | Open                                |
+
+- Orb Ball's kick, save and goal sounds (#1805) came after 1.2 and stay in
+  the film; "App Store" goes in its caption only if 1.2 is out by 1 Jan.
+- Held for a later app version: Reel 29 Goldmend (its scenes, #1768), Gone
+  fishing (the new fish, #1817, and the pond's close-up) and the Photo Spot
+  (nobody steps into the photo, #1753).
+
+**Reel 29, Goldmend** (held 25 Dec, off the plan until it is refilmed on the skins' new Lobby scenes and approved again; first approved 21 Dec for Mon 28 Dec 5:40 PM PT): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
 ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.

@@ -115,6 +115,12 @@ the tabs over the fighter make way, the scene is drawn a little smaller from
 the floor it stands on, and the camera steps back at most to four fifths, so
 the fighter stays large. Its line waits until the scene is over.
 
+**Marks are never letters.** The marks cut in the knights' stone and steel are
+bars, dots, dashes and a small diamond that never touch (`MARKS` in
+`void-stone.ts`). A bend, a chevron or a branch on a stave is a real rune.
+Judge marks at phone size too: a dot whose light bridges two bars reads as H, a
+ring between bars as IOI, and two marks that lean apart as one big "<".
+
 A scene is a `MythicScene` (`scene.ts`): `length`, `still`, `reach`, `draw`
 with its colours; `mythicScene(slot, art)` gives a skin's.
 `tests/unit/mythic-moments.test.ts` holds them clear of every name and health
@@ -209,8 +215,9 @@ longer than the fade out is no reason to go: it would only blink.
 scene: a skin's own stays out while one is worn in that slot, and keeps its
 small signs (its ring, runes, halo and sparks, a Legendary's landing at its
 feet). With nothing worn there, the skin's own plays whole. Each slot decides
-for itself, the same in a match, the Lobby, the Wardrobe, the Shop, on the
-Plaza and with Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`).
+for itself, the same in a match, the Lobby, the Wardrobe, on the Plaza and with
+Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`); only the Shop's
+stage shows a skin tried on with its own (below).
 Until 25 Dec both played, and Goldmend's jar covered the flower it stood in
 (owner, 25 Dec 2026: "Chỉ chạy màn đang đeo").
 
@@ -227,6 +234,18 @@ that brings its own, the "none" choice of that slot is that scene, named
 (`fighters.scene.*`, six languages) and pictured (`art/scene-picture.ts`), and
 plays on the stage when picked; a piece picked instead says whose place it
 takes. A new scene needs its name there.
+
+**The Shop shows what a skin brings** (owner, 26 Dec 2026: "nên có indicator ở
+2 nút đó trong shop để người chơi biết bấm vào xem thử"). The stage's Entrance
+and Victory buttons carry a small play sign in the skin's rarity colour where a
+press plays its own scene (`screens/own-scene-mark.ts`), on every skin
+`ownScene` answers for, so a new one is marked by itself. It glows until that
+scene has been played once on the device: five soft breaths as the skin comes
+on, then a still light. In the Shop a skin tried on
+plays its own scene even for a player who wears a picked piece, since that is
+what they are deciding on; the skin they wear, and the Wardrobe, play the
+picked one, unmarked, as a match does (`stageOutfit`,
+`tests/unit/fitting-room.test.ts`, `tests/visual/own-scene-mark.spec.ts`).
 
 A scene a skin brings of its own (a Mythical's entrance and victory, a
 Legendary collection's victory) is treated as a worn one on every stage:

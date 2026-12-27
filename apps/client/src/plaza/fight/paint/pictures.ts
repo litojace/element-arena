@@ -5,14 +5,7 @@
 import { HY, LAND_FOOT, VIEW } from "../scene-frame";
 import { PIECES } from "../pieces";
 import { asNight, blob, type Ctx } from "./brush";
-import {
-  clouds,
-  daySky,
-  land,
-  nightSky,
-  rowboat,
-  type FarPlan,
-} from "./far-side";
+import { clouds, daySky, land, nightSky, rowboat } from "./far-side";
 import { jetty, lily, nearReeds, nearStones } from "./near-side";
 import { WATER_H, water } from "./water";
 
@@ -58,10 +51,10 @@ function boatMirrored(c: Ctx) {
 }
 
 /** The far side in both lights: sky, land and the water that mirrors them. */
-export function paintFar(plan: FarPlan): Record<string, Canvas> {
+export function paintFar(): Record<string, Canvas> {
   const out: Record<string, Canvas> = {};
   const far = canvas(VIEW.w, HY + LAND_FOOT, (c) => {
-    land(c, plan);
+    land(c);
     rowboat(c, BOAT.x, HY + BOAT.y, BOAT.k);
   });
   for (const time of ["day", "night"] as const) {

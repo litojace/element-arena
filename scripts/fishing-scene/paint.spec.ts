@@ -7,15 +7,12 @@ import { FIGHT_DIR, PAINTED_DIR, inputsHash } from "./inputs.mjs";
 
 test("paint the fishing close-up", async ({ page }) => {
   await page.goto("/");
-  const made = await page.evaluate(
-    async ({ src, plan }) => {
-      const { paintAll } = await import(
-        /* @vite-ignore */ `/@fs${src}paint/build.ts`
-      );
-      return paintAll(plan) as Record<string, string>;
-    },
-    { src: FIGHT_DIR, plan: process.env.PLAN ?? "" },
-  );
+  const made = await page.evaluate(async (src) => {
+    const { paintAll } = await import(
+      /* @vite-ignore */ `/@fs${src}paint/build.ts`
+    );
+    return paintAll() as Record<string, string>;
+  }, FIGHT_DIR);
   rmSync(PAINTED_DIR, { recursive: true, force: true });
   mkdirSync(PAINTED_DIR, { recursive: true });
   let total = 0;

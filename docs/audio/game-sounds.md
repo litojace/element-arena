@@ -529,10 +529,10 @@ there at once, so others' sounds play only near you, quieter, a few at most.
 | Orb lands / you catch one           | `:3286` / `:897`                        | up to 3 a second / 10 a shower | **SILENT** / **ADD** a note                                                 |
 | Runway cheers                       | `:3077`                                 | every 0.6 s                    | **ADD** once as you step on; the rest **SILENT**                            |
 | Quest done                          | `:1018`                                 | up to 6 a day                  | the mission's chime                                                         |
-| Fishing: cast, plop, nibble         | `game-audio/fishing-audio.ts`           | 0.7 s; every 0.9 to 3.1 s      | **MADE**, below: waits for the owner's ear                                  |
-| **Bite**                            | same                                    | 1 s to react                   | **MADE**, below: the loudest of them                                        |
-| Reel, thrash, line straining        | same                                    | up to 25 s                     | **MADE**, below: a ratchet while held, a splash; no creak yet               |
-| Landed, catch card by rarity, lost  | same                                    | 0.45 s                         | **MADE**, below: a splash, a pat, four fanfares, a soft "bloop"             |
+| Fishing: cast, plop, nibble         | `game-audio/fishing-audio.ts`           | 0.7 s; every 0.9 to 3.1 s      | **DONE**, below                                                             |
+| **Bite**                            | same                                    | 1 s to react                   | **DONE**, below: the loudest of them                                        |
+| Reel, thrash, line straining        | same                                    | up to 25 s                     | **DONE**, below: a ratchet while held, a splash; no creak yet               |
+| Landed, catch card by rarity, lost  | same                                    | 0.45 s                         | **DONE**, below: a splash, a pat, four fanfares, a soft "bloop"             |
 | Gift thrown, lands, **bursts open** | `plaza-gifts.ts:334`, `:342`            | 0.75 s, 0.3 s                  | **ADD** whoosh, thud, pop; bigger for golden and rainbow                    |
 | Gift orb, lucky coin                | `plaza-scene.ts:2449`                   | 0 to 20                        | the orb's note; a coin                                                      |
 | Volt Boba drunk / wears off         | `:2522`, `:3130`                        | 30 s                           | **ADD** a slurp / **SILENT**                                                |
@@ -554,7 +554,8 @@ others' in a quarter of a second. KICK itself no longer plays the menus' tap
 as well (`data-own-sound`). To render a filmed game:
 `scripts/game-sfx/plaza.spec.ts`.
 
-**Fishing (26 Dec; not in the game until the owner has heard the clip).** Only
+**Fishing (owner, 26 Dec: "Tiếng câu cá duyệt").** These are the set and the
+levels of the clip the owner heard: another take or level needs their ear. Only
 what you do makes a sound: no water at the pond, and nobody else's fishing
 (the server tells only the angler). `fishing-tracker.ts` reads what happened
 from one frame to the next (`plaza-fishing.ts`, `moment`), so a sound starts

@@ -72,6 +72,15 @@ export const soundedChampions = (s: Snapshot) => [
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
 }
+type Blow = Pick<Snapshot["events"][number], "source" | "owner">;
+/** Who dealt a blow: a hit names them as its source, never as its owner. */
+export const dealerOf = (hit: Blow, fighters: readonly Fighter[] = []) =>
+  fighters.find((p) => p.id === (hit.source ?? hit.owner));
+/** A blow's skill colour, by who dealt it. */
+export function hitSkillColor(hit: Blow, fighters?: readonly Fighter[]) {
+  const by = dealerOf(hit, fighters);
+  return by && skillColorOf(by);
+}
 /** Floors are baked at 2x on dense screens so they stay sharp when zoomed. */
 /**
  * Depth for things standing on the court: a narrow band around the rigs'

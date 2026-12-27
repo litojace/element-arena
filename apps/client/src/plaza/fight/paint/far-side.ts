@@ -1,8 +1,7 @@
 /**
  * The far side of the pond: sky, hazy hills, the woods round the Plaza, the
  * meadow with its trees, bushes, fence and boulders, and the bank's
- * cobbles and cattails at the water. One plan per direction shown to the
- * owner (docs/review/fishing-scene).
+ * cobbles and cattails at the water (docs/fishing-scene.md).
  */
 import { cumulus, ridge, ridgeAt } from "../../../lobby-dens/scenery";
 import { bush, canopy, pine, rock, trunk } from "../../paint/greenery";
@@ -177,8 +176,8 @@ function meadow(c: Ctx) {
 }
 
 type Tree = readonly [x: number, kind: string, size: number, up: number];
-/** A direction's plan: its trees back to front, and how its bank runs. */
-export interface FarPlan {
+/** What stands on the far side: its trees back to front, and how its bank runs. */
+interface FarPlan {
   hills: readonly (readonly [
     number,
     number,
@@ -192,13 +191,13 @@ export interface FarPlan {
   trees: readonly Tree[];
   bushes: readonly (readonly [number, string, number, number])[];
   rocks: readonly (readonly [number, number, number])[];
-  fence?: readonly [number, number];
+  fence: readonly [number, number];
   /** Cattails at the waterline: x and height. */
   reeds: readonly (readonly [number, number])[];
 }
 
 /** The far side as the Plaza's own pond, its trees and stones near. */
-export const PLAZA_POND: FarPlan = {
+const PLAN: FarPlan = {
   hills: [
     [150, 120, 420, 5, POND.hillFar, 0.42, 26],
     [196, 90, 300, 9, POND.hillNear, 0.26, 18],
@@ -273,51 +272,6 @@ export const PLAZA_POND: FarPlan = {
     [2370, 56],
   ],
 };
-/** The wild lake at the woods' edge: pines and birches in the morning mist. */
-export const WOODS_LAKE: FarPlan = {
-  hills: [
-    [92, 170, 520, 31, hex("#8db0c4"), 0.46, 30],
-    [150, 130, 360, 33, hex("#7aa39a"), 0.38, 22],
-    [205, 80, 240, 35, hex("#5f8f6c"), 0.26, 16],
-  ],
-  haze: 0.4,
-  trees: Array.from({ length: 46 }, (_, i): Tree => {
-    const r = rng(i * 13 + 5);
-    const x = (i / 45) * W + (r() - 0.5) * 40,
-      open = Math.abs(x - 1180) < 260 ? 0.62 : 1,
-      kind =
-        r() < 0.66
-          ? "pine"
-          : r() < 0.6
-            ? "deep"
-            : r() < 0.6
-              ? "autumn"
-              : "lime";
-    return [
-      x,
-      kind,
-      (kind === "pine" ? 92 + r() * 48 : 96 + r() * 36) * open,
-      8 + r() * 18,
-    ];
-  }),
-  bushes: [
-    [300, "green", 60, 5],
-    [760, "deep", 58, 5],
-    [1500, "green", 62, 5],
-    [2080, "deep", 60, 5],
-  ],
-  rocks: [
-    [520, 60, 2],
-    [1010, 44, 3],
-    [1300, 52, 2],
-    [1880, 62, 2],
-    [2300, 46, 3],
-  ],
-  reeds: Array.from(
-    { length: 26 },
-    (_, i) => [i * 100 + ((i * 37) % 60), 46 + ((i * 29) % 40)] as const,
-  ),
-};
 
 /** A tree `w` wide with its foot at y 0. */
 function tree(c: Ctx, kind: string, w: number, seed: number) {
@@ -328,10 +282,10 @@ function tree(c: Ctx, kind: string, w: number, seed: number) {
 }
 
 /** Everything over the sky, down to the bank's stones in the water. */
-export function land(c: Ctx, plan: FarPlan) {
-  for (const h of plan.hills) hills(c, ...h);
+export function land(c: Ctx) {
+  for (const h of PLAN.hills) hills(c, ...h);
   // The woods round the Plaza, a dense far row in the haze.
-  far(c, 0.42 + plan.haze * 0.4, POND.haze, (s) => {
+  far(c, 0.42 + PLAN.haze * 0.4, POND.haze, (s) => {
     const r = rng(77);
     for (let x = -20, i = 0; x < W + 20; x += 30 + r() * 26, i++)
       at(s, x, meadowTop(x) + 10, 0.42 + r() * 0.2, () =>
@@ -344,8 +298,8 @@ export function land(c: Ctx, plan: FarPlan) {
       );
   });
   meadow(c);
-  if (plan.fence) fence(c, ...plan.fence, (x) => meadowTop(x) + 9, 17);
-  const stand = plan.trees.map(([x, kind, w, up], i) => ({
+  fence(c, ...PLAN.fence, (x) => meadowTop(x) + 9, 17);
+  const stand = PLAN.trees.map(([x, kind, w, up], i) => ({
     x,
     kind,
     w,
@@ -360,7 +314,7 @@ export function land(c: Ctx, plan: FarPlan) {
         s.ellipse(t.x, t.y + 1, t.w * 0.5, t.w * 0.07, 0, 0, 7);
         s.fill();
       }
-      for (const [x, , w, up] of plan.bushes) {
+      for (const [x, , w, up] of PLAN.bushes) {
         s.beginPath();
         s.ellipse(x, HY - up + 1, w * 0.55, w * 0.09, 0, 0, 7);
         s.fill();
@@ -372,15 +326,15 @@ export function land(c: Ctx, plan: FarPlan) {
   // Back to front; the further up the bank, the more air before it.
   stand.sort((a, b) => a.y - b.y);
   for (const t of stand)
-    far(c, clamp01((HY - t.y - 6) / 70) * (plan.haze * 2.2), POND.haze, (s) =>
+    far(c, clamp01((HY - t.y - 6) / 70) * (PLAN.haze * 2.2), POND.haze, (s) =>
       at(s, t.x, t.y, 1, () => tree(s, t.kind, t.w, 11 + t.i)),
     );
-  for (const [x, w, up] of plan.rocks)
+  for (const [x, w, up] of PLAN.rocks)
     at(c, x, HY - up, 1, () => rock(c, Math.round(x), w));
-  for (const [x, kind, w, up] of plan.bushes)
+  for (const [x, kind, w, up] of PLAN.bushes)
     at(c, x, HY - up, 1, () => bush(c, kind, Math.round(x) % 23, w));
   for (const { x, y } of LAMPS) lampPost(c, W - x, y + LAMP_H * 0.8, LAMP_H);
-  bank(c, plan);
+  bank(c);
 }
 
 /** One of the Plaza's lamps, its panes unlit: slate iron, a glass head. */
@@ -418,7 +372,7 @@ function lampPost(c: Ctx, x: number, base: number, h: number) {
 }
 
 /** The bank's edge: flowers, tufts, the pond's cobbles, cattails. */
-function bank(c: Ctx, plan: FarPlan) {
+function bank(c: Ctx) {
   const r = rng(29);
   const petals = [
     hex("#fff8ee"),
@@ -467,7 +421,7 @@ function bank(c: Ctx, plan: FarPlan) {
   c.restore();
   for (let i = 0; i < 70; i++)
     tuft(c, r() * W, HY + 2 - r() * 5, 9 + r() * 8, 900 + i, 7);
-  for (const [x, h] of plan.reeds)
+  for (const [x, h] of PLAN.reeds)
     cattails(c, x, HY + 9, h * 0.85, h, Math.round(x), 15);
 }
 

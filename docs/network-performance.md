@@ -601,8 +601,8 @@ adds to the first. The shove is what the push did to the spot you are
 drawn at (the replay against the un-pushed replay, `knockback-shove.ts`),
 and only when it goes the push's way and no further than it: a blink, a
 respawn, a dash or a teleport is never shoved and still jumps. Hitboxes,
-the server and every other fighter are unchanged; the camera follows where
-your fighter is drawn, as before, so it slides with the shove. Your own
+the server and every other fighter were unchanged (others slide too since
+26 Dec, below); the camera follows where your fighter is drawn, as before, so it slides with the shove. Your own
 hit's puff of court dust is kicked up at your fighter's drawn feet, not at
 the server's pushed spot ahead of it (`surfaceEffect`); the hit's spark was
 already where the hit landed, and the hurt flash is on the fighter. Filmed
@@ -611,6 +611,62 @@ way): before, the push crossed one frame (19.2 px) or two (about 10 each);
 now three (about 6, 9 and 5 px). `tests/unit/predicted-draw.test.ts` holds
 it (eased over about 100 ms, never back, ending where the steps do; a 400
 px push shoved too; a second push mid-shove; a late step).
+
+**Other fighters' pushes slide too (26 Dec 2026).** Everyone else is drawn on
+a straight line between two snapshots, so a push, one server tick, was a leap:
+Daybreak's 80 px in 2 or 3 frames at 60 a second, Shell Up's 300 px in 3, then
+a dead stop. They seemed to teleport. Now their pushes are shoves as well
+(`battle/shove.ts`, shared with your own fighter's), 100 ms for a small push,
+growing to 175 ms at 250 px and over (`slideMs`). How far a hit pushed is read
+from the snapshot, not worked out: the `hit` event says where the target stood
+before its push, so what lies between it and the next hit, or where the
+fighter ended up less its own step, is the push, whatever gave it
+(`networking/measured-push.ts`). It is taken out of the played-back positions
+(`networking/interpolation.ts`) and drawn apart from the moment the leap would
+have begun. Pulls slide too (Magnet Lash, Live Wire's yank, Electromagnet's tugs),
+and so does Kraken Grasp's drag to the arm; its splash, sound and "wall slam"
+wait for the hurled body to land (`onceThere`). A blink, a swap, a dash, a
+respawn, a fighter held in a grab and raid bosses are drawn as before.
+
+What sits on the body goes with it: name, bar, marks, rings, shadow, the drawn
+part of the hit (`HitShot`), and the damage number and combo word, also those
+of a hit that lands while an earlier push still slides it, ahead of which the
+server already has it (`struckBody`, `battle/ride-slide.ts`). A pet runs after
+its fighter, as before. A wire or tentacle ends on the body it holds, on the
+same frame: `ArenaScene.place` moves everyone before anyone is drawn. Sparks that fly off stay where the hit landed. While
+it slides a fighter keeps the way it faced and its feet are still
+(`ArenaScene.beingPushed`), unless it attacks. The blow that ends a round
+slides its victim too, your own fighter included, once the hit-stop is over
+(`battle/end-slide.ts`).
+
+Drawing only: hits, auto-aim and the target line read the server's position.
+The drawn body is behind it by the whole push at first, as it was before, and
+for longer: 83 ms before against 150 ms now for Daybreak, 83 against 217 ms
+for Shell Up (from the server's push, 40 ms each way), and shrinking all along
+instead of at the end. A shot in flight stops at the drawn body and goes with
+it, always in front: fired a tick apart over 11 ticks around a 300 px push, none
+passed through and every blast played on the body.
+
+World px a drawn frame, steady snapshots (up to 45 ms late: the same slide,
+16 to 33 ms later):
+
+| Push                | Frames a second | Before     | Now                            |
+| ------------------- | --------------- | ---------- | ------------------------------ |
+| Daybreak, 80        | 30              | 61 19      | 42 27 11 0                     |
+|                     | 60              | 27 40 13   | 23 18 16 12 7 4 0              |
+| Shell Up, 300       | 30              | 210 90     | 103 83 59 38 17 1              |
+|                     | 60              | 60 153 86  | 56 47 45 39 31 28 22 16 11 6 1 |
+| Into the edge, 140  | 60              | 28 72 40   | 34 28 25 20 15 11 6 2          |
+| Tide Needle, 20     | 60              | 7 10 3     | 6 5 4 3 2 1                    |
+| Magnet Lash, 296    | 60              | 67 151 79  | 55 46 44 38 31 27 22 16 11 5 1 |
+| Live Wire, 210      | 60              | 58 101 52  | 38 36 32 25 22 18 12 9 4       |
+| Kraken's throw, 360 | 60              | 72 184 105 | 67 60 50 47 40 31 27 20 12 7 1 |
+
+A 120 Hz screen shows the 60 row: a fight draws 60 frames a second at most.
+Measured and filmed with `scripts/push-clip`; held by
+`tests/visual/push-slide.spec.ts` in the real client,
+`tests/unit/measured-push.test.ts` (every pushing ability, against the
+server's own) and `tests/unit/interpolation.test.ts`.
 
 **A taunt by a taunter on the move (22 Dec 2026).** The owner's duel against
 a Wombolder in Tide Pools reported 16.8 "other" corrections a minute, with
@@ -2288,7 +2344,7 @@ that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
 main, which paints none, and no task over 50 ms after stopping
 (`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
 
-**The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
+**The Wardrobe at Low** plays the Entrance and Victory as a still
 moment: a second pair of pictures under and over the worn one
 (`art/still-piece-paint.ts`). An Entrance's or a Victory's button shows only
 while one is worn or the skin brings its own (a Legendary's landing or scene,

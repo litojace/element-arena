@@ -18,7 +18,7 @@ const TAU = Math.PI * 2;
 type Pt = [number, number];
 type Stops = [number, string][];
 
-function rng(s: number) {
+export function rng(s: number) {
   return () => {
     s |= 0;
     s = (s + 0x6d2b79f5) | 0;
@@ -31,11 +31,11 @@ const wob = (a: number, s: number) =>
   Math.sin(a * 3 + s) * 0.5 +
   Math.sin(a * 7 + s * 2.1) * 0.3 +
   Math.sin(a * 13 + s * 3.7) * 0.2;
-const circ = (c: Ctx, x: number, y: number, r: number) => {
+export const circ = (c: Ctx, x: number, y: number, r: number) => {
   c.beginPath();
   c.arc(x, y, r, 0, TAU);
 };
-const rad = (
+export const rad = (
   c: Ctx,
   x: number,
   y: number,
@@ -1020,9 +1020,43 @@ export const ISLAND_RADII = [
   TIDEWYRM.springIslandRadius,
 ];
 
+/** What an island of radius R standing dry is made of. */
+export const islandPieces = (R: number): MapPiece[] => {
+  const B = R + 50,
+    foam = 2 * R + 26;
+  return [
+    // Soft washes (shallows, soaking, the deep hole) at lower density.
+    {
+      name: lagoonName.base(R),
+      w: 2 * B,
+      h: 2 * B,
+      draw: (c) => drawBase(c, R),
+      res: 0.75,
+    },
+    {
+      name: lagoonName.body(R),
+      w: 2 * R + 2,
+      h: 2 * R + 2,
+      draw: (c) => drawBody(c, R),
+    },
+    {
+      name: lagoonName.foamA(R),
+      w: foam,
+      h: foam,
+      draw: (c) => drawFoam(c, R, 11),
+    },
+    {
+      name: lagoonName.foamB(R),
+      w: foam,
+      h: foam,
+      draw: (c) => drawFoam(c, R, 23),
+    },
+  ];
+};
+
 /** The Lagoon Court's pieces for islands of radius R. */
 export function lagoonPieces(R: number): MapPiece[] {
-  const P: MapPiece[] = [];
+  const P = islandPieces(R);
   const add = (
     name: string,
     w: number,
@@ -1031,12 +1065,6 @@ export function lagoonPieces(R: number): MapPiece[] {
     o: { ax?: number; ay?: number; res?: number } = {},
   ) => P.push({ name, w, h, draw, ...o });
   const N = lagoonName;
-  const B = R + 50;
-  // Soft washes (shallows, soaking, the deep hole) at lower density.
-  add(N.base(R), 2 * B, 2 * B, (c) => drawBase(c, R), { res: 0.75 });
-  add(N.body(R), 2 * R + 2, 2 * R + 2, (c) => drawBody(c, R));
-  add(N.foamA(R), 2 * R + 26, 2 * R + 26, (c) => drawFoam(c, R, 11));
-  add(N.foamB(R), 2 * R + 26, 2 * R + 26, (c) => drawFoam(c, R, 23));
   add(N.surf(R), 2 * R + 46, 2 * R + 46, (c) => drawSurf(c, R));
   add(N.soggy(R), 2 * R, 2 * R, (c) => drawSoggy(c, R), { res: 0.5 });
   add(N.sunk(R), 2 * R + 34, 2 * R + 34, (c) => drawSunk(c, R));
