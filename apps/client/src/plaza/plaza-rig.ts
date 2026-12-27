@@ -427,14 +427,35 @@ export function drawPlazaRig(
       if (arm && arm.scaleY !== 1) g.scale(1, arm.scaleY);
       if (p.part === "wings" && pose.flap) g.scale(1 + pose.flap, 1);
     }
-    g.drawImage(
-      im,
-      -(p.jx - p.bx - art.ix) * A,
-      -(p.jy - p.by - art.iy) * Ay,
-      art.iw * A,
-      art.ih * Ay,
-    );
+    const left = -(p.jx - p.bx - art.ix) * A,
+      up = -(p.jy - p.by - art.iy) * Ay,
+      wide = art.iw * A,
+      tall = art.ih * Ay,
+      held = pose.angler?.fish;
+    if (held && p.arm && p.arm !== pose.angler!.rod)
+      clipShoulder(g, left, up, wide, tall, (held * wide) / 2);
+    g.drawImage(im, left, up, wide, tall);
     g.restore();
   }
   g.restore();
+}
+
+/** Round the top of the arm that lies across the belly, over a fish: a sleeve
+ *  is cut straight at the shoulder, which its own place on the body hides, and
+ *  was a square patch there. */
+function clipShoulder(
+  g: CanvasRenderingContext2D,
+  left: number,
+  up: number,
+  wide: number,
+  tall: number,
+  r: number,
+) {
+  g.beginPath();
+  g.arc(left + r, up + r, r, Math.PI, 1.5 * Math.PI);
+  g.arc(left + wide - r, up + r, r, 1.5 * Math.PI, 2 * Math.PI);
+  g.lineTo(left + wide, up + tall);
+  g.lineTo(left, up + tall);
+  g.closePath();
+  g.clip();
 }

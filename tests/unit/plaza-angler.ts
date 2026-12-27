@@ -129,4 +129,6 @@ export function lookOf(
     seen: 1,
   };
 }
-export const nameOf = (call: { args: any[] }) => call.args[0].name as string;
+/** The picture a call drew; "" for an arc. */
+export const nameOf = (call: { args: any[] }): string =>
+  call.args[0].name ?? "";

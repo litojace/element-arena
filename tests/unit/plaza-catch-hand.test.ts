@@ -12,7 +12,7 @@ import {
   leapPose,
 } from "../../apps/client/src/plaza/plaza-leap";
 import { pawAt } from "../../apps/client/src/plaza/plaza-paw";
-import { rigArms } from "../../apps/client/src/plaza/plaza-rig";
+import { drawPlazaRig, rigArms } from "../../apps/client/src/plaza/plaza-rig";
 import { fistOf } from "../../apps/client/src/plaza/plaza-rod-hand";
 import { hasPaw } from "../../apps/client/src/skins/tailored/hand-size";
 import { PLAZA_FISH } from "../../packages/shared/src/plaza";
@@ -158,6 +158,24 @@ describe("the paw that holds a caught fish", () => {
       ["fish", "armR empty", "armR mitt", "armL empty", "armL mitt"],
       [],
     ]);
+  });
+
+  it("rounds the shoulder of the arm across the belly, and no other", () => {
+    // A sleeve is cut straight there: a square patch over the fish.
+    const { rig, pose } = lookOf("voltkit", 1).rig!,
+      corners = (held: number | null) => {
+        holdCatch(rig, pose, held);
+        const { g, calls } = recorder();
+        drawPlazaRig(g, rig, pose, 0, 0, 84, 1, 1);
+        return calls
+          .filter((c) => c.what !== "image" || /^arm/.test(nameOf(c)))
+          .map((c) => (c.what === "arc" ? c.args[2] : nameOf(c)));
+      };
+    expect(corners(null)).toEqual(["armL empty", "armR"]);
+    // As the arm comes in: never in one frame.
+    expect(corners(0)).toEqual(["armL empty", "armR empty"]);
+    expect(corners(0.5)).toEqual(["armL empty", 21, 21, "armR empty"]);
+    expect(corners(1)).toEqual(["armL empty", 42, 42, "armR empty"]);
   });
 
   it("lowers the rod as the card opens, never in one frame", () => {
