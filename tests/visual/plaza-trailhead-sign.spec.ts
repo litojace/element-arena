@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, settle, skipTour, snap } from "./helpers";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { NO_SHOWER, startDateAt } from "./plaza-time";
 
 // The Trailhead's name over the south gate's arch ("Cốt truyện", drawn on
 // the canvas) and the Orb Shower line (#pz-event, HUD over the canvas)
@@ -90,6 +91,8 @@ test.describe("the Trailhead's name over a head", () => {
     page,
   }, info) => {
     test.setTimeout(180_000);
+    // (The name fades under a shower's banner as well.)
+    await startDateAt(page, NO_SHOWER);
     await skipTour(page);
     const errors = await openPlaza(page);
     // Just north of the arch your head is where the name is; in the arch,
