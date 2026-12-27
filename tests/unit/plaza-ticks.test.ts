@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { PlazaWorld } from "../../apps/server/src/plaza";
+import { PLAZA_FISHING, PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 import {
   PLAZA_STARVED_MS,
+  holdBite,
   plazaClock,
   plazaTicker,
 } from "../visual/harness/plaza-ticks";
@@ -94,6 +96,28 @@ describe("the harness's server ticks (plaza-ticks.ts)", () => {
     tickTo(T0);
     tickTo(T0 + 3_600_000);
     expect(steps).toBe(2);
+  });
+
+  it("holds a bite all through a late tick's gap, and lets it go when told", () => {
+    const world = walker(),
+      { x, y } = PLAZA_SPOTS.find((s) => s.id === "fish")!,
+      notes: string[] = [];
+    let held = true;
+    Object.assign(world.bodyOf("me")!, { x, y });
+    const tickTo = plazaTicker(
+      world,
+      (e) => e.type === "fish" && notes.push(e.note.state),
+      (at) => held && holdBite(world, "me", at),
+    );
+    tickTo(T0);
+    expect(world.cast("me", T0).ok).toBe(true);
+    // One late tick: the fish bites in its gap, and its window passes.
+    const gap = PLAZA_FISHING.biteMaxMs + 3_000;
+    tickTo(T0 + gap);
+    expect(notes).toEqual(["bite"]);
+    held = false;
+    tickTo(T0 + gap + 3_000);
+    expect(notes).toEqual(["bite", "gone"]);
   });
 });
 
