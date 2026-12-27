@@ -349,6 +349,7 @@ for (const skin of ["pet-sproutling-worldseed", "pet-sproutling-mint"])
     test(`${skin} stands still until its parts take over${painted ? "" : ", and fidgets if they never do"}`, async ({
       browser,
     }) => {
+      const WAIT = 12;
       const context = await browser.newContext({
         viewport: { width: 844, height: 390 },
       });
@@ -357,31 +358,40 @@ for (const skin of ["pet-sproutling-worldseed", "pet-sproutling-mint"])
         await shopServer(page, { pets: { skins: [], active: null } });
         await openPets(page);
         await page.click('[data-pet-species="quillpup"]');
-        // Painted a second late, or never; what the stage shows each frame
-        // until then, and whether its pet fidgets.
-        await page.evaluate((painted) => {
-          const decode = HTMLImageElement.prototype.decode;
-          HTMLImageElement.prototype.decode = async function () {
-            await new Promise((done) => setTimeout(done, 1000));
-            if (!painted)
-              throw new DOMException("not painted", "EncodingError");
-            return decode.call(this);
-          };
-          const seen = ((window as unknown as { __idle: string[] }).__idle =
-            [] as string[]);
-          const look = () => {
-            const pet = document.querySelector(".pet-stage-show .pet-art");
-            seen.push(
-              [
-                pet?.getAttribute("data-pet-skin"),
-                pet?.classList.contains("is-rigged") ? "rigged" : "svg",
-                pet?.classList.contains("is-fidget") ? "fidget" : "rest",
-              ].join(" "),
-            );
+        // Painted, or given up, only once the svg has stood there for WAIT
+        // frames, not after a set time: CI's slow renderer drew one frame in
+        // a second. What the stage shows each frame until then, and whether
+        // its pet fidgets.
+        await page.evaluate(
+          ([skin, painted, WAIT]) => {
+            let waited = 0;
+            let release = () => {};
+            const stood = new Promise<void>((done) => (release = done));
+            const decode = HTMLImageElement.prototype.decode;
+            HTMLImageElement.prototype.decode = async function () {
+              await stood;
+              if (!painted)
+                throw new DOMException("not painted", "EncodingError");
+              return decode.call(this);
+            };
+            const seen = ((window as unknown as { __idle: string[] }).__idle =
+              [] as string[]);
+            const look = () => {
+              const pet = document.querySelector(".pet-stage-show .pet-art");
+              seen.push(
+                [
+                  pet?.getAttribute("data-pet-skin"),
+                  pet?.classList.contains("is-rigged") ? "rigged" : "svg",
+                  pet?.classList.contains("is-fidget") ? "fidget" : "rest",
+                ].join(" "),
+              );
+              if (seen.at(-1)!.startsWith(skin) && ++waited === WAIT) release();
+              requestAnimationFrame(look);
+            };
             requestAnimationFrame(look);
-          };
-          requestAnimationFrame(look);
-        }, painted);
+          },
+          [skin, painted, WAIT] as const,
+        );
         await page.evaluate((id) => {
           document
             .querySelector<HTMLElement>('[data-pet-species="sproutling"]')!
@@ -404,7 +414,7 @@ for (const skin of ["pet-sproutling-worldseed", "pet-sproutling-mint"])
         const waited = frames
           .slice(0, frames.indexOf(last))
           .filter((f) => f.startsWith(skin));
-        expect(waited.length).toBeGreaterThan(5);
+        expect(waited.length).toBeGreaterThanOrEqual(WAIT);
         expect(waited.filter((f) => f.endsWith(" fidget")).length).toBe(0);
       } finally {
         await context.close();
