@@ -39,6 +39,7 @@ import {
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { fxFor } from "./fx-engine";
+import { drawDawn } from "./boss-skills/inkpurr/dawn";
 import { smoothstep } from "./animation/fade-curves";
 import { dropAtlas, pieceAtlas, stageOn } from "./raid-piece-stage";
 import {
@@ -1078,10 +1079,7 @@ export function drawGloomshade(
       d.size * (1 - d.age / d.life / 2),
     );
   }
-  if (dead) {
-    // Dawn: a warm glow rises where it faded.
-    g.fillStyle(LAMP, 0.18 * fade).fillCircle(boss.x, boss.y - 40, 90 * fade);
-  }
+  if (dead) drawDawn(fxFor(g.scene), boss.x, boss.y, t - m.deathAt);
   return cues;
 }
 
