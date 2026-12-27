@@ -60,3 +60,20 @@ Unit, lint, build; `story-keeper-phase`, `story-results`, `results-*`,
 `sticker*`, chapter 4's comics and trail; Snoozaku's raid; match budgets. Look
 at the Keeper's note on 2.0's results screen in Spanish and Vietnamese at
 667x375. Main adds the migration `20261227010000_later_story_stickers.sql`.
+
+## Story stickers (from the stickers session, 27 Dec, 1:32 PM PT)
+
+Resolved files: `claude/backgrounds-2-0`, commit `ae1f6d61a12955efdc9e6e4a24874f49434eb99e`
+(tried with main 507b2c281 into 2.0 538db4ec3). Never merge that branch; copy from it in the join:
+
+    git checkout ae1f6d61a -- apps/client/src/story/stickers/paint apps/client/src/story/stickers/painted scripts/sticker-paint docs/story-stickers.md
+
+Check first that nobody changed them since: `git log --oneline 507b2c281..origin/main -- <those paths>`
+and `git log --oneline 538db4ec3..origin/claude/game-2-0 -- <those paths>`.
+
+Then run `npx vitest run tests/unit/stickers.test.ts tests/unit/sticker-keepers.test.ts`. Red on a
+champion, a Keeper or "a sticker's drawing changed" (likely Prismell, #1969): paint again with
+`npx playwright test --config scripts/sticker-paint/playwright.config.ts` (about 10 minutes), look at
+the pictures, commit `story/stickers/painted/`.
+
+Not checked by them: the sticker visual specs.
