@@ -271,6 +271,7 @@ async function paintView(
     const pg = probe.getContext("2d", { willReadFrequently: true });
     if (!pg) return undefined;
     pg.drawImage(image, 0, 0, w, h);
+    await rest();
     const data = pg.getImageData(0, 0, w, h).data;
     probe.width = probe.height = 0;
     const out: PetPart[] = [];

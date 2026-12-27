@@ -114,6 +114,7 @@ async function paintParts(
   const sheets = await pace.all(partSheetsInSteps(parts));
   await Promise.all(
     sheets.map(async (sheet) => {
+      await pace.pause();
       const image = await sheetImage(sheet);
       for (const [key, cell] of sheet.cells) {
         await pace.pause();

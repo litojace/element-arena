@@ -514,9 +514,35 @@ a chapter gets them for free:
   pixel changed. A Keeper is added in
   `keeper-art-table.ts` and in its guest's `prepare`.
 
-`prepareComic` can do all of this before the comic is asked for.
+- **A villager is painted only in the views a page shows**
+  (`cast/pet-views.ts`): a pet has five, and most villagers never turn round.
+  A turn passes the views between, so those count too.
+- **It is got ready behind the map** (`comic-ahead.ts`). Once the map or the
+  trail has drawn, the comic it leads to next is painted a little at a time
+  while the page is idle (`pace.ts`: slices of 6 ms, a file at a time), and
+  all at once from the moment it is opened. It is let go when the player goes
+  elsewhere, and leaving while it is still coming calls it off. One comic at
+  a time. New work on opening a comic asks `pace.pause()` before each small
+  piece, or the trail stutters.
+- **While there is still a wait, the map says so** (`world/comic-wait.ts`):
+  bare words, faded in after 0.3 s, where no stop and no line of the Notebook
+  is.
 
-A real phone and Safari have not been measured.
+Measured on 27 Dec 2026 on the harness built as the game is, in one headless
+Chromium at 667 × 375 with nothing else running: from the moment a comic is
+asked for to the moment it shows, before and after. Slowed 4× stands for a
+slow phone.
+
+| Comic                               | as it is      | slowed 4×       |
+| ----------------------------------- | ------------- | --------------- |
+| the first one, map opened 3 s ago   | 0.44 → 0.13 s | 1.6–1.8 → 0.7 s |
+| the first one, trail tapped at once | 0.40 → 0.15 s | 1.5–1.6 → 1.7 s |
+| chapter 1's last, after a win       | 1.2 → 0.2 s   | 5.2 → 1.8–2.6 s |
+
+While the trail plays its arrival meanwhile, no frame takes over 50 ms as it
+is (one in 715 before and after took 33 to 50), and slowed 4× up to ten in
+640, against one to three before. A real phone and Safari have not been
+measured.
 
 ## What stays in memory
 

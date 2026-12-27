@@ -1,0 +1,170 @@
+import { expect, test, type Page } from "@playwright/test";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { LOCALES } from "../../apps/client/src/i18n/all";
+import { settle, snap } from "./helpers";
+import { comicsRead } from "./story-comics-read";
+import { openStoryMap } from "./story-trail-open";
+import { expectMarksWhole } from "./marks-cut";
+import { ISLAND } from "./ui-measure";
+
+// The wait for a story comic (story/world/comic-wait.ts, comic/comic-ahead.ts):
+// it is got ready before it is opened, a line says so while there is still a
+// wait, and leaving calls it off. On a slow phone the trail stood still for
+// seconds with nothing to say a comic was coming, and one opened over the
+// Lobby if the player had left meanwhile (27 Dec 2026).
+
+const FIRST = COMICS[0];
+/** A player who has just opened the story. */
+const NEW = buildStoryState(
+  { stages: [], claims: [] },
+  STORY_CHAPTERS.map((c, i) => ({ chapter: c.id, released: i === 0 })),
+  STORY_CONTENT,
+  STORY_CHAPTERS,
+);
+/** The first comic's scenes, each painted in one picture or more. */
+const SCENES = new Set(
+  FIRST.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+);
+
+/** A comic's own picture, by its address (a trail's sky borrows the comics'
+ *  clouds and birds). */
+const pictureOf = (url: string) => {
+  const name = /\/scenery\/painted\/([^/?]+)\.webp/.exec(url)?.[1];
+  return name && !/clouds|birds/.test(name) ? name : undefined;
+};
+/** The comics' pictures come only once what it returns is called. */
+async function holdPictures(page: Page) {
+  let go!: () => void;
+  const gate = new Promise<void>((resolve) => (go = resolve));
+  await page.route(
+    (url) => !!pictureOf(url.pathname),
+    async (route) => {
+      await gate;
+      await route.continue().catch(() => undefined);
+    },
+  );
+  return go;
+}
+const sign = (page: Page) => page.locator(".wm-wait.is-shown");
+const comic = (page: Page) => page.locator(".story-comic");
+/** Chapter 1's trail, its first comic's card up. */
+async function openTrail(page: Page) {
+  await page.click("[data-wm-trail]");
+  await expect(page.locator(`[data-wm-read="${FIRST.id}"]`)).toBeVisible();
+}
+
+const PHONE = { width: 667, height: 375 };
+test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+
+test("the next comic's pictures are in before its trail is opened", async ({
+  page,
+}) => {
+  const asked = new Set<string>();
+  page.on("requestfinished", (r) => {
+    const name = pictureOf(r.url());
+    if (name) asked.add(name);
+  });
+  await comicsRead(page, [FIRST.id]);
+  await openStoryMap(page, "en", NEW);
+  await expect
+    .poll(() => asked.size, { timeout: 45_000 })
+    .toBeGreaterThanOrEqual(SCENES.size);
+  await expect(comic(page)).toHaveCount(0);
+});
+
+/** A map whose comic's pictures wait for the call it returns. */
+async function openHeld(
+  page: Page,
+  lang: string,
+  options: Parameters<typeof openStoryMap>[3] = {},
+) {
+  let go!: () => void;
+  await comicsRead(page, [FIRST.id]);
+  const errors = await openStoryMap(page, lang, NEW, {
+    ...options,
+    ready: async () => void (go = await holdPictures(page)),
+  });
+  return { go, errors };
+}
+
+test("leaving while a comic is still coming calls it off", async ({ page }) => {
+  const { go, errors } = await openHeld(page, "en");
+  await openTrail(page);
+  // It opens by itself: here, it would.
+  await expect(sign(page)).toBeVisible({ timeout: 20_000 });
+  await page.click("[data-wm-back]");
+  await expect(sign(page)).toHaveCount(0);
+  await expect(page.locator(".wm-region").first()).toBeVisible();
+  go();
+  await page.waitForTimeout(4000);
+  await expect(comic(page)).toHaveCount(0);
+  // And it opens the next time, as ever, the sign gone with the wait.
+  await openTrail(page);
+  await expect(comic(page)).toBeVisible({ timeout: 30_000 });
+  await expect(sign(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+const SIZES = [
+  ...LOCALES.map(({ id }) => ({ lang: id, ...PHONE, name: "667x375" })),
+  {
+    lang: "vi",
+    width: 852,
+    height: 393,
+    name: "852x393-island",
+    inset: ISLAND,
+  },
+  { lang: "es", width: 1440, height: 900, name: "1440x900" },
+];
+for (const { lang, name, inset, ...size } of SIZES)
+  test(`the sign reads whole, over nothing else, in ${lang} at ${name}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(size);
+    const { errors } = await openHeld(page, lang, { inset });
+    /** What the sign lies over, of what is read or pressed there. */
+    const over = () =>
+      page.evaluate(() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(".wm-wait")!);
+        const words = range.getBoundingClientRect();
+        const on = document.querySelectorAll<HTMLElement>(
+          ".wm-card, .wt-chests, .wt-view .wm-stop:not(.is-under), .wm-stamp, .wm-page-block :is(p, li, button, .wm-sub)",
+        );
+        const hit = Array.from(on).filter((el) => {
+          const b = el.getBoundingClientRect();
+          return (
+            b.width > 0 &&
+            b.left < words.right &&
+            b.right > words.left &&
+            b.top < words.bottom &&
+            b.bottom > words.top
+          );
+        });
+        const out =
+          words.left < 0 ||
+          words.top < 0 ||
+          words.right > innerWidth ||
+          words.bottom > innerHeight - 8;
+        return [...hit.map((el) => el.className), ...(out ? ["edge"] : [])];
+      });
+    await openTrail(page);
+    await expect(sign(page)).toBeVisible({ timeout: 20_000 });
+    await settle(page);
+    await snap(page, info, `story-comic-wait-${lang}-${name}`);
+    expect(await over(), "on the trail").toEqual([]);
+    await expectMarksWhole(page, `story-comic-wait-${lang}`);
+
+    await page.click("[data-wm-back]");
+    await page.click('[data-wm-tab="notebook"]');
+    await page.click('.wm-chips [data-wm-region="1"]');
+    await page.locator(".wm-comics [data-wm-read]").first().click();
+    await expect(sign(page)).toBeVisible({ timeout: 20_000 });
+    await settle(page);
+    await snap(page, info, `story-comic-wait-notebook-${lang}-${name}`);
+    expect(await over(), "in the Notebook").toEqual([]);
+    expect(errors).toEqual([]);
+  });
