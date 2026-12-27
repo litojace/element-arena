@@ -126,6 +126,10 @@ The hearth's is one of its crackles, which falls there. In the spectrograms belo
 
 ![The nine beds' spectrograms, each looped once](../art/story-soundscapes/beds-spectrograms.png)
 
+### In the player
+
+[story-soundscapes-en.mp4](../art/story-soundscapes/story-soundscapes-en.mp4) (76 s, English, filmed from the game with `scripts/comic-clip/`): chapter 1's "A Good While" from the silence before its evening, chapter 2's "Alone, Obviously" as the sea comes in, chapter 3's "Still Waiting" at night. Its highest peak is −17 dBFS. In the two that have pops, water and paws in them, each sharp sound (a pop, a chime, a paw on wood) starts within 10 ms of its moment in the page's data; the film's picture and sound stay within two frames of each other.
+
 ### Memory and loading
 
 The nine beds are 1.4 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once decoded. A comic loads only its own, after its effects, behind its cover, and the wait has the cap it had (3 s after the pictures). Most hold two (about 6 MB); the most is `ch1.oneNight`, five (16 MB). They are let go when the comic closes. Nothing is fetched or decoded when due: a bed that isn't ready comes in when it is.
