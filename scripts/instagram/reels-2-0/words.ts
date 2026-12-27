@@ -69,9 +69,25 @@ export const namePage = (id: CharacterId) =>
 export const linePicture = (reel: string, line: number) =>
   `${reel}-line-${line}`;
 
+/** Where the end card's rays meet, and a framed room's behind it (px). */
+const HEART = 700;
+/**
+ * A picture framed on the end card's own rays, one set of them for each of
+ * `colours` (den.spec.ts shows the one its room calls for).
+ */
+export const posterPage = (
+  at: { y: number; width: number; height: number; edge: number },
+  colours: string[],
+) =>
+  shell(
+    `${colours.map((c) => `<div data-colour="${c}" style="position:absolute;inset:0;overflow:hidden">${raysOn(c, HEART)}</div>`).join("")}
+     <img id="room" style="position:absolute;left:0;top:${at.y}px;width:${at.width}px;height:${at.height}px;outline:${at.edge}px solid ${PAPER};box-shadow:0 0 0 ${at.edge + 5}px ${INK}">`,
+    INK,
+  );
+
 /** The end card, on the Reel's own colour. */
 export function endPage(colour: string) {
-  const heart = 700;
+  const heart = HEART;
   const mark = 470;
   return shell(
     `${raysOn(colour, heart)}

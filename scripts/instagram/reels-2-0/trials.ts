@@ -10,6 +10,7 @@ import { CRAGMUFF_EDITS } from "./cragmuff-edit";
 import { FISHING_EDITS } from "./fishing-edit";
 import { BOBA_EDITS } from "./boba-edit";
 import { COURT_EDITS } from "./court-edit";
+import { DEN_EDITS } from "./den-edit";
 import { ORB_EDITS } from "./orb-edit";
 import { SHOWER_EDITS } from "./shower-edit";
 import { FPS } from "./plan";
@@ -82,6 +83,7 @@ export const EDITS: Record<string, Reel> = {
   ...ORB_EDITS,
   ...BOBA_EDITS,
   ...COURT_EDITS,
+  ...DEN_EDITS,
   ...SHOWER_EDITS,
   ...FISHING_EDITS,
 };
