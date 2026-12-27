@@ -13,7 +13,8 @@
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
  * claude/story-design, "The region" and "Main quests"); chapter 2's are
  * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
- * Gardens' (docs/story/chapter-3.md).
+ * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
+ * (docs/story/chapter-4.md there).
  */
 
 /** A place a stop can sit in. */
@@ -73,7 +74,25 @@ export type TrailSceneId =
   /** The way up to the Yard: its wall, copies on it. */
   | "yardWall"
   /** The Keeper's lair: the Lantern Yard's gate, Inkpurr on its roof. */
-  | "lanternYard";
+  | "lanternYard"
+  /** The dock at Pillow Port, the airship moored off it. */
+  | "airDock"
+  /** Pillow Port's street: round houses under pillow roofs. */
+  | "pillowPort"
+  /** A stone out between two rope bridges (Auralynx's perch by it). */
+  | "bridgeStone"
+  /** The Sheep Field: sheep clouds asleep inside their fence. */
+  | "sheepField"
+  /** The shepherds' houses at the field's far end. */
+  | "shepherds"
+  /** The Observatory, its telescope out through the dome. */
+  | "observatory"
+  /** Its garden: a gold star globe, amethysts. */
+  | "starGarden"
+  /** The Nest's foot: the marble steps, Astrabun's mortar. */
+  | "nestFoot"
+  /** The Keeper's lair: Snoozaku's nest on the Cloud Deck. */
+  | "cloudNest";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -105,6 +124,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c3-t5": "teahouse",
   "c3-t7": "yardWall",
   "c3-t8": "lanternYard",
+  "ch4.opening": "airDock",
+  "c4-t1": "pillowPort",
+  "c4-t2": "bridgeStone",
+  "c4-t4": "sheepField",
+  "c4-s1": "shepherds",
+  "c4-t5": "observatory",
+  "c4-t6": "starGarden",
+  "c4-t7": "nestFoot",
+  "c4-t8": "cloudNest",
 };
 
 /** The scene a stop sits in. */

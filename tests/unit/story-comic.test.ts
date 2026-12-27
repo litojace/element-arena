@@ -31,18 +31,25 @@ import {
   actorFrame,
   finalMood,
   moodAt,
+  motionEnds,
   cameraOf,
   panelMs,
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
-import { GUESTS } from "../../apps/client/src/story/comic/cast";
+import { isGuest } from "../../apps/client/src/story/comic/cast";
+import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
-import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import type {
+  ComicActor,
+  ComicPanel,
+} from "../../apps/client/src/story/comic/comic-types";
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
 
+/** A champion, or a guest with a file in cast/. */
+const isSpeaker = (who: string) => who in CHARACTERS || isGuest(who);
 /** The opening's page of this id. */
 const pageOf = (id: string) => comic.pages.find((p) => p.id === id)!;
 
@@ -124,8 +131,6 @@ describe("reading a comic", () => {
 });
 
 describe("the comics' data", () => {
-  /** A champion, or a guest (story/comic/cast/). */
-  const known = (who: string) => who in CHARACTERS || who in GUESTS;
   it("every line is in all six languages and fits three lines of a panel", () => {
     for (const c of COMICS) {
       const keys = [c.kicker, c.title, ...comicLines(c)];
@@ -173,9 +178,11 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(known(a.who), `${c.id} ${page.id} ${a.who}`).toBe(true);
+              expect(isSpeaker(a.who), `${c.id} ${page.id} ${a.who}`).toBe(
+                true,
+              );
           for (const b of panel.bubbles ?? []) {
-            expect(known(b.who), `${c.id} ${b.line}`).toBe(true);
+            expect(isSpeaker(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }
@@ -242,6 +249,32 @@ describe("the comics' data", () => {
 
 describe("a panel playing (motion comic)", () => {
   const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
+  it("whoever stands in the scenery stands in a picture it has, inside it", () => {
+    for (const panel of panels)
+      for (const it of [...panel.actors, ...(panel.props ?? [])]) {
+        if (!("layer" in it) || !it.layer) continue;
+        const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
+        expect(
+          BACKDROPS[panel.backdrop].layers[it.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
+        const { x, bottom, height } = it.spot;
+        expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
+        expect(bottom + height, where).toBeLessThan(100);
+      }
+  });
+  it("a sound that stays by someone in the scenery has a picture to lie in", () => {
+    for (const panel of panels)
+      for (const s of panel.sounds ?? []) {
+        if (!s.layer) continue;
+        const where = `${panel.backdrop}, ${s.layer}: ${JSON.stringify(s.text)}`;
+        expect(
+          BACKDROPS[panel.backdrop].layers[s.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
+        expect(Math.min(s.x, 100 - s.x, s.bottom), where).toBeGreaterThan(0);
+      }
+  });
   it("every camera keeps its panel covered, start and end", () => {
     for (const panel of panels) {
       const cam = cameraOf(panel);
@@ -344,6 +377,78 @@ describe("a panel playing (motion comic)", () => {
       alpha: 1,
       dy: 0,
     });
+  });
+
+  it("drops a figure in from over the panel, faster and faster", () => {
+    const faller: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 30, height: 40 },
+      fall: { at: 1000, ms: 400 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(faller, ms, ms - 16, heldMove, still);
+    expect(at(900).alpha).toBe(0);
+    // Its lowest point starts on the panel's top edge.
+    expect(at(1000)).toMatchObject({ alpha: 1, dy: -(100 - 30) / 40 });
+    // Its shadow knows how high it is: faint at first, whole as it lands.
+    expect(at(1000).aloft).toBe(100 - 30);
+    expect(at(1400).aloft).toBeCloseTo(0);
+    const first = at(1200).dy - at(1000).dy,
+      second = at(1400).dy - at(1200).dy;
+    expect(second).toBeGreaterThan(first * 2);
+    expect(at(1400).dy).toBeCloseTo(0);
+    expect(at(5000).dy).toBeCloseTo(0);
+    // Reduce motion: it is there from its landing on, never on its way.
+    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
+  });
+
+  it("blinks a figure off where it stands, fading, and keeps it with Reduce motion", () => {
+    const hopper: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 20, height: 30 },
+      blinkOff: { at: 1000 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(hopper, ms, ms - 16, heldMove, still);
+    expect(at(999)).toMatchObject({ dx: 0, alpha: 1, speed: 0 });
+    expect(at(1100)).toMatchObject({ dx: 0, alpha: 0.5 });
+    expect(at(1200)).toMatchObject({ dx: 0, alpha: 0 });
+    expect(at(9000)).toMatchObject({ dx: 0, alpha: 0 });
+    // Its words still point at it: it never leaves.
+    expect(at(9000, true)).toMatchObject({ dx: 0, alpha: 1 });
+  });
+
+  it("counts a camera that starts late, and a fall, as motion to wait for", () => {
+    const panel: ComicPanel = {
+      backdrop: "heights-deck",
+      width: 1,
+      ms: 1000,
+      camera: {
+        from: { x: 0, y: 0, zoom: 1 },
+        to: { x: 0, y: 0, zoom: 2 },
+        ms: 1500,
+        at: 2400,
+      },
+      actors: [],
+    };
+    expect(motionEnds(panel)).toBe(3900);
+    expect(
+      motionEnds({
+        ...panel,
+        camera: undefined,
+        actors: [
+          {
+            who: "astrabun",
+            pose: "idle",
+            spot: { x: 50, bottom: 30, height: 40 },
+            fall: { at: 1000, ms: 400 },
+          },
+        ],
+      }),
+    ).toBe(1400);
   });
   it("Auto waits for the words to be read, longer for a longer line", () => {
     expect(readingMs("Bring it.")).toBeLessThan(

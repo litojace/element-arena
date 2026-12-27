@@ -5,7 +5,6 @@
  * mixed as the game plays them.
  */
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
-import { callPitch } from "../../apps/client/src/audio";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SOUND_FILES,
@@ -52,7 +51,7 @@ const recorder: ComicAudio = {
       at: now,
       sound,
       volume: call.volume ?? 1,
-      pitch: callPitch(call),
+      pitch: call.pitch ?? 1,
       cut: call.cut,
     });
   },

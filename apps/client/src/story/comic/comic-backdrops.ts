@@ -43,7 +43,13 @@ const propPicture = (p: ComicProp): string | undefined =>
 export function propPicturesFor(comic: Comic): string[] {
   return comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      (panel.props ?? []).flatMap((p) => propPicture(p) ?? []),
+      (panel.props ?? [])
+        .flatMap((p) => [
+          propPicture(p),
+          "runs" in p ? p.runs?.picture : undefined,
+          "struck" in p ? p.struck?.picture : undefined,
+        ])
+        .filter((name) => name !== undefined),
     ),
   );
 }

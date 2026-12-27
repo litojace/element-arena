@@ -1771,11 +1771,14 @@ function paintCap(ctx: CanvasRenderingContext2D, k: CapKey) {
     drawPart(ctx, { kind: "brim", d });
   drawPart(ctx, { kind: "cone" });
   if (pomBehind) drawPart(ctx, { kind: "pom", d: pom });
-  const cut = unionPath([
-    ...backBrim,
-    ...hiddenCone,
-    ...(pomBehind ? [pom] : []),
-  ]);
+  // A hair wider than what it cuts: along the very same edge, half-covered
+  // pixels stay behind and draw a scratch across the forehead.
+  const cut = unionPath(
+    [...backBrim, ...hiddenCone, ...(pomBehind ? [pom] : [])].map((d) => ({
+      ...d,
+      r: d.r + 1,
+    })),
+  );
   ctx.save();
   const headDisc = new Path2D();
   headDisc.arc(0, 0, HR - 0.5, 0, TAU);
@@ -2151,10 +2154,16 @@ function grainCanvas() {
 /**
  * Paint every piece straight into its packed place in one page. Each piece
  * gets a soft darker outline (its own silhouette, blurred, behind it) and
- * paper grain. Nothing is read back.
+ * paper grain. Nothing is read back. `needs` leaves out the pieces nobody will
+ * see (a comic shows few views, but close: `qScale` 2).
  */
-function buildAtlas(qScale = 1) {
-  const specs = pieceSpecs().map((s) => ({ ...s, q: s.q * qScale }));
+function buildAtlas(
+  qScale = 1,
+  needs: (piece: string) => boolean = () => true,
+) {
+  const specs = pieceSpecs()
+    .filter((s) => needs(s.name))
+    .map((s) => ({ ...s, q: s.q * qScale }));
   const { list, height } = pack(specs);
   const page = document.createElement("canvas");
   page.width = PAGE_W;
