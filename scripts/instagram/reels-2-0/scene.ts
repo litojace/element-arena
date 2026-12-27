@@ -2,6 +2,7 @@
 import type { Battle, Cue } from "../../app-store/preview/battle-sim";
 import type { Aside } from "../launch-reel/boss-numbers";
 import type { BossCue } from "./boss";
+import type { RealRound } from "./round";
 import type { Script } from "./script";
 
 /**
@@ -13,6 +14,9 @@ export const WARM_UP = 40;
 /** Where the camera is at a second of the film, and the world height it shows. */
 export type Look = [seconds: number, x: number, y: number, high: number];
 
+/** From a second of the film on, the seats the camera keeps in the picture. */
+export type Keep = [seconds: number, first: string, ...others: string[]];
+
 export type Scene = {
   /** The bots' seed, once a take is chosen by eye; cast.ts tries many without. */
   seed?: number;
@@ -23,6 +27,9 @@ export type Scene = {
   warm: number;
   /** A cue below 0 s falls in the warm-up: a slow skill lands in the picture. */
   cues: [seconds: number, seat: string, slot: number, at?: Cue["at"]][];
+  /** A real round, joined on its way (round.ts): the cues, the footwork and the
+   * script below are not used, and cast.ts keeps it as it is. */
+  round?: RealRound;
   /** What every fighter does, second by second (script.ts); then the cues and
    * the footwork below are not used. */
   script?: Script;
@@ -53,6 +60,8 @@ export type Scene = {
   /** Where each one's numbers on the boss come up, by seat
    * (launch-reel/boss-numbers.ts). */
   aside?: Aside;
+  /** The fighters' names and health over them, so many times the game's size. */
+  plates?: number;
   /** When its boss's name and health bar come (s); without it, never. */
   bossBar?: number;
   /** The world height the picture shows, at the closest and the widest. */
@@ -64,5 +73,8 @@ export type Scene = {
     over?: [x: number, y: number];
     /** Or it goes from place to place (camera.ts). */
     path?: Look[];
+    /** Or it keeps those seats in the picture, from that second on: the first
+     * one always, the others as far as the widest view goes (camera.ts). */
+    keeps?: Keep[];
   };
 };

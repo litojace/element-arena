@@ -20,6 +20,7 @@ import { inPicture, track } from "./camera";
 import { steady } from "./footwork";
 import { lulls, type Lulls } from "./lull";
 import { markOver } from "./marks";
+import { seenBy, ticksBefore } from "./round";
 import { WARM_UP, type Scene } from "./scene";
 import { playScript } from "./script";
 import { SCENES } from "./scenes";
@@ -119,6 +120,8 @@ export function play(name: string, seed: number): Play {
     const p = arena.players.find((q: any) => q.id === SEATS[i]);
     p.hp *= share;
   });
+  if (scene.round)
+    for (let n = ticksBefore(scene.round, scene.warm); n > 0; n--) tick();
   let frame = -scene.warm;
   const ticks = (s: number) => scene.warm + Math.round(s * FPS);
   if (scene.script) playScript(arena, scene.script, SEATS, () => frame, seed);
@@ -169,8 +172,16 @@ export function play(name: string, seed: number): Play {
         .map(([, seat, slot, at]) => ({ seat, slot, at })),
     );
     boss?.after(arena);
-    const now = spots(arena);
-    snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
+    const as = <T>(what: T) =>
+      scene.round ? seenBy(scene.round.sees, what) : what;
+    const now = as(spots(arena));
+    const sent = as(
+      JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))),
+    ) as WireSnapshot;
+    // Once a round is won its court stands still, shots in the air too, under
+    // the words of the break; a film has none, and they would hang there.
+    if (scene.round && arena.phase !== "playing") sent.projectiles = [];
+    snaps.push(sent);
     where.push(now);
     under.push(!!arena.raid?.submerged);
     for (const [id, d] of hits) if (d > 0) struck.set(id, f);

@@ -15,14 +15,14 @@ const NUMBER = String.raw`/^[−+][\d.,]+$/`;
  */
 export type Numbers = {
   quiet?: readonly string[];
-  /** Where what each one's hits on a raid boss took comes up, by seat, from the
-   * game's own place: apart, off its face, not all in one heap. They keep to
-   * boss-numbers.ts. */
+  /** Given, the numbers keep apart (boss-numbers.ts). By seat: where what its
+   * hits on a raid boss took comes up, from the game's own place, off the
+   * boss's face. */
   aside?: Aside;
 };
 
 /** The patches of where the numbers come from (scene-events.ts). */
-function numbered({ quiet = [], aside = {} }: Numbers): Patches {
+function numbered({ quiet = [], aside }: Numbers): Patches {
   const patches: Patches[string] = [];
   if (quiet.length)
     patches.push([
@@ -30,7 +30,7 @@ function numbered({ quiet = [], aside = {} }: Numbers): Patches {
       `const number = event.kind === "hit" && ${JSON.stringify(quiet)}.includes(event.target) ? null : battleNumber(event);`,
       "the number of a hit",
     ]);
-  if (Object.keys(aside).length) patches.push(...onTheBoss(aside));
+  if (aside) patches.push(...onTheBoss(aside));
   return patches.length ? { "battle/scene-events.ts": patches } : {};
 }
 

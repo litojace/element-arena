@@ -193,16 +193,24 @@ The owner could not make out the champions' moves in the first films. So:
 
 ## Reel 1
 
-One match of four, each for itself (`roster-fights.ts`): who is knocked out by
-whom, and when, is written there second by second, each on a beat of the song
-(`KNOCK_OUTS`). Then all 18 on four steps (`lineup-layout.ts`), one row after
-the other at the best of its win. A row's champions keep their faces clear of
-the row in front: look at `lineup-picture.py 0,20,50,90` after moving one.
+The last seconds of a real round between four of the game's bots, each for itself
+(`roster-fights.ts`, `round.ts`): nobody is placed or told what to do. A search
+through thousands of rounds found it (`tools/last-standing-search.ts`); its seed
+plays it again to the hair, and a test holds the film to it. Only the camera is
+ours: it always has the bunny in it, and as many of those the bunny deals with as fit
+(`camera.keeps`). The film sees the round as the bunny's player would: its plate is
+the player's own. After the win nothing hangs in the air: a round that is over
+stands still in the game, shots and all. The last knock-out falls on a new part of the
+song; nothing else in a real round waits for a beat.
+
+Then all 18 on four steps (`lineup-layout.ts`), one row after the other at the best of
+its win. A row's champions keep their faces clear of the row in front: look at
+`lineup-picture.py 0,20,50,90` after moving one.
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
-npx tsx scripts/instagram/reels-2-0/cast.ts 1 roster-hill
-SCENES=roster-hill npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
+npx tsx scripts/instagram/reels-2-0/cast.ts 1 roster-last
+SCENES=roster-last npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
 npx tsx scripts/instagram/reels-2-0/opening.ts 1-roster window
 npx tsx scripts/instagram/reels-2-0/lineup.ts
 npx tsx scripts/instagram/reels-2-0/draw.ts 1-roster
@@ -299,8 +307,7 @@ one who plays; somebody who watches sees the ball fly before the foot comes.
 `plaza-ball.ts` shows it when its kicker is seen.
 
 The song breaks loose as the ball crosses the line (`blow` of `plaza-goal`: move it
-when the shot changes). Under the Reel's opening the two of them hop about, waiting
-for the ball; that scene starts `OPENS` seconds sooner (`startsEarly`). The kicks and the goal
+when the shot changes). Under the Reel's opening the two of them dance; that scene starts `OPENS` seconds sooner (`startsEarly`). The kicks and the goal
 are the game's own, and so is the fishing: `sound.spec.ts` plays what the film
 told (`OUT/told/`).
 

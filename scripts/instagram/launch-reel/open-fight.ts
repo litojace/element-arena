@@ -33,7 +33,8 @@ const patchesFor = (
     ["const nameText = own ?", "const nameText = false ?", "the YOU line"],
   ],
   // A combo's name or a number starts inside the part of the screen shown,
-  // with room for the camera to move while it floats.
+  // with room for the camera to move while it floats. One of a fighter who is
+  // out of that part would float there with nobody under it: it doesn't show.
   "battle-text.ts": [
     [
       "  if (!metrics) {",
@@ -41,6 +42,7 @@ const patchesFor = (
   const room = (seen.width * ${share} - label.width) / 2 - ${WORD_ROOM};
   if (room > 0)
     label.x = Math.max(seen.centerX - room, Math.min(seen.centerX + room, x));
+  if (Math.abs(x - seen.centerX) > (seen.width * ${share}) / 2) label.setVisible(false);
   if (!metrics) {`,
       "a floating word's place",
     ],
@@ -82,6 +84,18 @@ async function onlyTheFight(page: Page) {
       .reel-stage > :not(.reel-stage, .player-nameplate, [class*="ult-callout"], canvas, style, script) * { visibility: hidden !important; }`,
   });
 }
+
+/** The fighters' names and health bars, this many times their size on a phone
+ * (style.css, `.battle-nameplate`), on the same spots over their heads. */
+const largerPlates = (page: Page, larger: number) => {
+  const px = (n: number) => `${n * larger}px !important`;
+  return page.addStyleTag({
+    content: `.battle-nameplate.battle-nameplate { max-width: none; }
+      .battle-nameplate.battle-nameplate .player-name { font-size: ${px(12)}; }
+      .battle-nameplate.battle-nameplate .fighter-health { width: ${px(64)}; height: ${px(9)}; }
+      .battle-nameplate.battle-nameplate .fighter-low { width: ${px(14)}; height: ${px(14)}; margin-left: ${px(-51)}; font-size: ${px(12)}; }`,
+  });
+};
 
 /** Where the game's own boss bar shows on a film (CSS px of the page), and how
  * many times its size on a phone it is drawn. */
@@ -136,6 +150,9 @@ export type Look = {
   bare?: boolean;
   /** `bare`, but with the numbers of what a hit took and a healing gave. */
   numbers?: Numbers;
+  /** `bare`, but with the fighters' names and health over them, this many times
+   * the game's size. */
+  plates?: number;
   /** The boss's name and health bar, there (default: neither). */
   bossBar?: BossBar;
   /** false: no ultimates' names either. */
@@ -175,8 +192,9 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
     await startBattle(page, pick.battle, dump, dumps);
     await onlyTheFight(page);
     if (look.bossBar) await placeBossBar(page, look.bossBar);
+    if (look.plates) await largerPlates(page, look.plates);
     const hidden = [
-      look.bare && ".player-nameplate",
+      look.bare && !look.plates && ".player-nameplate",
       look.ultNames === false && '[class*="ult-callout"]',
     ].filter((s) => typeof s === "string");
     for (const part of hidden)

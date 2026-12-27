@@ -2,7 +2,7 @@
  * Films the 2.0 Reels' fights (scenes.ts) upright, frame by frame, from the
  * snapshots cast.ts dumped, to OUT/raw/<scene>.mp4 (README.md here).
  *
- *   SCENES=roster-hill npx playwright test \
+ *   SCENES=roster-last npx playwright test \
  *     --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts --trace off
  *
  * STILLS=<n> writes every n-th frame to OUT/stills/<scene>/ instead, and
@@ -38,7 +38,11 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       out: OUT,
       bare: true,
       // A stranger sees who is winning.
-      numbers: { quiet: scene.quiet, aside: scene.aside },
+      numbers: {
+        quiet: scene.quiet,
+        aside: scene.aside ?? (scene.round ? {} : undefined),
+      },
+      plates: scene.plates,
       bossBar: scene.bossBar === undefined ? undefined : BOSS_BAR,
       // They would lie on the Reel's own words.
       ultNames: false,

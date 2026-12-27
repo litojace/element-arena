@@ -12,6 +12,7 @@ import { LULL, type Lulls } from "./lull";
 import { play } from "./play";
 import { OUT } from "./plan";
 import { quiet } from "./quiet";
+import type { Scene } from "./scene";
 import { SCENES } from "./scenes";
 import { calm } from "./turns";
 
@@ -110,20 +111,8 @@ function take(name: string, seed: number): Take {
   };
 }
 
-const seeds = Number(process.argv[2]) || 60;
-const only = process.argv[3]?.split(",") ?? Object.keys(SCENES);
-mkdirSync(`${OUT}/dumps`, { recursive: true });
-for (const name of only) {
-  const scene = SCENES[name];
-  if (!scene)
-    throw new Error(
-      `no scene "${name}": one of ${Object.keys(SCENES).join(", ")}`,
-    );
-  const takes = (
-    scene.seed ? [scene.seed] : Array.from({ length: seeds }, (_, i) => i + 1)
-  )
-    .map((seed) => take(name, seed))
-    .sort((a, b) => b.score - a.score);
+/** Stops at a fight that breaks a rule, even the best of its takes. */
+function mustHold(name: string, scene: Scene, takes: Take[]) {
   const [kept] = takes;
   if (scene.lands && kept.lands === null)
     throw new Error(
@@ -155,6 +144,24 @@ for (const name of only) {
     throw new Error(
       `${name}: its boss hides somebody for ${kept.behind} s in the best of ${takes.length} fights: give them ground beside it or in front`,
     );
+}
+
+const seeds = Number(process.argv[2]) || 60;
+const only = process.argv[3]?.split(",") ?? Object.keys(SCENES);
+mkdirSync(`${OUT}/dumps`, { recursive: true });
+for (const name of only) {
+  const scene = SCENES[name];
+  if (!scene)
+    throw new Error(
+      `no scene "${name}": one of ${Object.keys(SCENES).join(", ")}`,
+    );
+  const takes = (
+    scene.seed ? [scene.seed] : Array.from({ length: seeds }, (_, i) => i + 1)
+  )
+    .map((seed) => take(name, seed))
+    .sort((a, b) => b.score - a.score);
+  const [kept] = takes;
+  if (!scene.round) mustHold(name, scene, takes);
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));
   const { snaps, where, blows } = play(name, kept.seed);

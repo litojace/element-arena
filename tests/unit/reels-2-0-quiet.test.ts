@@ -22,7 +22,25 @@ const SNAP = {
 };
 
 describe("a fight as a Reel hears it", () => {
-  const [heard] = quiet([SNAP], SCENES["roster-hill"]);
+  const [heard] = quiet([SNAP], {
+    ...SCENES["terradon-wake"],
+    battle: {
+      kind: "pvp",
+      fighters: [
+        ["biscuit", "sunbara"],
+        ["pebble", "terradon"],
+        ["mochi_", "astrabun"],
+      ],
+    },
+    script: [
+      [{ at: 1, cast: 0, aim: "p3" }],
+      [],
+      [
+        { at: 0, cast: 0, aim: "me" },
+        { at: 1, strike: "me" },
+      ],
+    ],
+  });
 
   it("keeps the scene's own moves and its boss, and drops the rest and the court's wind", () => {
     expect(heard.events).toEqual([0, 1, 2, 3, 5, 6].map((i) => SNAP.events[i]));
@@ -33,6 +51,10 @@ describe("a fight as a Reel hears it", () => {
   it("leaves the filmed snapshot, and its clock, as they were", () => {
     expect(heard.time).toBe(1);
     expect(SNAP.events).toHaveLength(8);
+  });
+
+  it("keeps all of a real round", () => {
+    expect(quiet([SNAP], SCENES["roster-last"])).toEqual([SNAP]);
   });
 
   it("keeps what a script casts, and the dash it asks for", () => {

@@ -1,4 +1,4 @@
-/** Reel 1, as data (README.md here): one match of four, the last one standing,
+/** Reel 1, as data (README.md here): the last seconds of a real round of four,
  * then all 18 on four steps. */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
@@ -7,18 +7,19 @@ import { opened } from "./opened";
 import { OPENS } from "./openings";
 import { FPS } from "./plan";
 import { PLAY_FREE, cutsOn, type Reel } from "./reel";
-import { KNOCK_OUTS } from "./roster-fights";
+import { ROUND } from "./roster-fights";
 
-/** The first one is out on the song's fourth bar; every cut counts from it. */
-const OUT_ON = Math.round(KNOCK_OUTS[0] * FPS);
-const { until, beats } = cutsOn("pvp-alt", OUT_ON);
-/** The beats from the first knock-out to the line-up. */
-const FIGHT = 15;
+/** The last one falls as a new part of the song begins (its 9th bar), and every
+ * cut counts from there: nothing else in a real round waits for a beat. */
+const WON_ON = Math.round(ROUND.outs[2].at * FPS);
+const { until, beats } = cutsOn("pvp-alt", WON_ON);
+/** How long the winner stands there, in beats. */
+const STANDS = 3;
 
 export const ROSTER_REEL: Reel = opened(
   "1-roster",
   {
-    song: { track: "pvp-alt", from: songFrom("pvp-alt", 3 * 4, OUT_ON) },
+    song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, WON_ON) },
     hits: [
       {
         what: "the line-up comes in",
@@ -30,17 +31,18 @@ export const ROSTER_REEL: Reel = opened(
       PLAY_FREE,
     ],
     shots: [
-      { film: "roster-hill", from: OPENS, seconds: until(FIGHT), sound: 0 },
+      { film: "roster-last", from: OPENS, seconds: until(STANDS), sound: 0 },
       {
         film: "lineup",
         from: 0,
-        seconds: beats(FIGHT, FIGHT + PARADE_BEATS),
+        seconds: beats(STANDS, STANDS + PARADE_BEATS),
         cut: true,
       },
     ],
     lines: [
-      { text: "Last one standing wins.", on: [0, 0], after: 0.5, stays: 2 },
-      { text: "OK. One is chill.", on: [0, 0], after: 6 },
+      { text: "3% health.", on: [0, 0], after: ROUND.sliver + 0.1, stays: 1.4 },
+      // Once the bunny is down from her own ultimate's leap, or it lies on her name.
+      { text: "Still here.", on: [0, 0], after: ROUND.outs[2].at + 0.1 },
       { text: "Pick yours.", on: [1, 1] },
     ],
     end: { colour: token("--el-fire"), seconds: 2.1, cut: true },

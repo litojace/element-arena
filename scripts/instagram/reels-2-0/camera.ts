@@ -7,7 +7,7 @@
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { direct, type Shot } from "../../app-store/preview/director";
 import { FPS, PART } from "./plan";
-import type { Look, Scene } from "./scene";
+import type { Keep, Look, Scene } from "./scene";
 
 /** Room round the fighters in an upright picture, in world units. */
 const ROOM = { side: 70, top: 230, bottom: 150 };
@@ -18,6 +18,7 @@ export function track(
   where: Spot[][],
 ): Shot[] {
   if (camera.path) return along(camera.path, camera, where.length, warm);
+  if (camera.keeps) return keeping(camera.keeps, camera, where, warm);
   if (camera.over) return pushIn(camera.over, camera, where.length);
   return party(camera, where);
 }
@@ -60,6 +61,73 @@ function straight<P extends number[]>(path: P[], seconds: number): P {
   const [a, b] = [path[next - 1], path[next]];
   const share = (seconds - a[0]) / (b[0] - a[0]);
   return a.map((v, i) => v + (b[i] - v) * share) as P;
+}
+
+/** Room round those it keeps in the picture (world units): their names over
+ * them, and the Reel's own words over those. */
+const KEPT = { side: 60, top: 270, bottom: 130 };
+/** Where the first of them always is, as shares of the picture: the viewer's eye
+ * stays with it, clear of the words above and the app's buttons below. */
+const LEADS = { x: [0.27, 0.73], y: [0.33, 0.7] } as const;
+/** How long (s) before and after a frame it is evened out over: a fighter's
+ * steps to and fro don't shake it. */
+const CALM = 0.7;
+
+/** Its first seat always in the picture, the others as far as the widest view
+ * goes. */
+function keeping(
+  keeps: Keep[],
+  { closest, widest }: Scene["camera"],
+  where: Spot[][],
+  warm: number,
+): Shot[] {
+  const wanted = where.map((now, f) => {
+    const [, ...seats] =
+      keeps.filter(([s]) => s <= (f - warm) / FPS).at(-1) ?? keeps[0];
+    const at = seats.map((seat) => now.find((s) => s.id === seat)!);
+    const x = side(at, "x", KEPT.side, KEPT.side),
+      y = side(at, "y", KEPT.top, KEPT.bottom);
+    const high = Math.min(
+      widest,
+      Math.max(closest, y.long, (x.long * PART.height) / PART.width),
+    );
+    return {
+      x: x.middle((high * PART.width) / PART.height),
+      y: y.middle(high),
+      high,
+    };
+  });
+  const reach = Math.round(CALM * FPS);
+  return wanted.map((_, f) => {
+    const calm = (k: "x" | "y" | "high") => {
+      let sum = 0,
+        total = 0;
+      for (let near = -reach; near <= reach; near++) {
+        const weight = 1 + Math.cos((Math.PI * near) / (reach + 1));
+        const of = Math.min(wanted.length - 1, Math.max(0, f + near));
+        sum += weight * wanted[of][k];
+        total += weight;
+      }
+      return sum / total;
+    };
+    return { x: calm("x"), y: calm("y"), z: widest / calm("high") };
+  });
+}
+
+/** One way across those it keeps: how long they are with their room, and the
+ * middle of a view of `sees` that holds them, or at least its first one. */
+function side(at: Spot[], k: "x" | "y", before: number, after: number) {
+  const from = Math.min(...at.map((s) => s[k])) - before,
+    to = Math.max(...at.map((s) => s[k])) + after,
+    [least, most] = LEADS[k];
+  return {
+    long: to - from,
+    middle: (sees: number) =>
+      Math.min(
+        at[0][k] + (0.5 - least) * sees,
+        Math.max(at[0][k] + (0.5 - most) * sees, (from + to) / 2),
+      ),
+  };
 }
 
 /** Still over one spot, slowly closing in all the while. */

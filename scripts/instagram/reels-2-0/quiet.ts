@@ -46,7 +46,7 @@ const dashes = ({ script = [] }: Scene) =>
 
 export function quiet<S extends Heard>(snaps: S[], scene: Scene): S[] {
   // A real fight is heard as it is.
-  if (scene.live) return snaps;
+  if (scene.live || scene.round) return snaps;
   const own = asked(scene);
   const dash = dashes(scene);
   const heard = (thing: Thing) => {
