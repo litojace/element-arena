@@ -66,9 +66,9 @@ fighters, courts, bosses and art are the game's own; the music was made
 with AI (Google Gemini), whose terms allow commercial use (owner
 confirmed, 8 Dec 2026). The fonts
 (Anton, Barlow Condensed, Archivo, DM Sans) are under the SIL Open Font
-License, which allows this; their licences ship in
+License, which allows this; their licenses ship in
 `apps/client/public/assets/fonts/`. **OWNER:** confirm no art or sound
-came from a third party under another licence.
+came from a third party under another license.
 
 ### Copyright
 
@@ -482,9 +482,9 @@ Apple moved regulatory declarations to this page on 16 Nov 2026.
   regions selected". The app itself stays in the EU stores. Which
   status is right is a legal call, not checked here. **OWNER:** settle it
   before anything is sold in the EU again.
-- **China mainland** (ICP, game licence, AI-generated content, Security
+- **China mainland** (ICP, game license, AI-generated content, Security
   Assessment): not needed, because China mainland is left out of
-  availability (section 9). Games there need a Chinese game licence.
+  availability (section 9). Games there need a Chinese game license.
 
 ## 5. App Privacy (the "nutrition label")
 
@@ -610,7 +610,7 @@ the Advertising Identifier (IDFA)?" **No.**
 ## 9. In-app purchases and pricing
 
 - **Price: Free** (tier 0), every territory except **China mainland**
-  (games there need a Chinese game licence).
+  (games there need a Chinese game license).
 - **One In-App Purchase: the Founder Pack** (owner, 15 Dec 2026;
   [founder-pack.md](founder-pack.md)). Non-Consumable, product ID
   `com.litojace.elementarena.founder`, $9.99, once per account: 6,000
