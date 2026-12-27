@@ -47,6 +47,32 @@ try {
           })
           .map((e) => e.className + " " + e.textContent!.slice(0, 40)),
       );
+      // Nobody in the group photo touches a neighbor or the picture's edge.
+      const close = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll(".group .fig")].map((e) =>
+          e.getBoundingClientRect(),
+        );
+        return boxes.flatMap((a, i) =>
+          a.left < 40 ||
+          a.right > innerWidth - 40 ||
+          a.bottom > innerHeight - 40
+            ? [
+                `${i} edge ${Math.round(a.left)}-${Math.round(a.right)}, foot ${Math.round(a.bottom)}`,
+              ]
+            : boxes
+                .slice(i + 1)
+                .flatMap((b, j) =>
+                  a.right + 2 > b.left &&
+                  b.right + 2 > a.left &&
+                  a.bottom + 2 > b.top &&
+                  b.bottom + 2 > a.top
+                    ? [`${i}/${i + 1 + j}`]
+                    : [],
+                ),
+        );
+      });
+      if (close.length)
+        console.warn(`${name} ${i + 1}: too close: ${close.join(", ")}`);
       if (over.length)
         console.warn(`${name} ${i + 1}: out of room: ${over.join(" | ")}`);
       await page.screenshot({
