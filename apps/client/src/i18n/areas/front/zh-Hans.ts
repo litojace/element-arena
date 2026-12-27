@@ -36,6 +36,9 @@ const lines: Lines<typeof front> = {
   "front.terms.minors":
     "未满 18 岁？须经父母或监护人许可才能游玩和购买，请一起阅读。",
   "front.terms.agree": "同意",
+  "front.suspended.title": "这个账号已被停用",
+  "front.suspended.text":
+    "你不能用它玩游戏，但仍可以注销它，里面的一切也会一并删除。",
   "front.unavailable": "暂时无法登录，请稍后再试。",
   "front.invite": "你被邀请进入房间 {room}。登录或注册账号就能加入。",
   "front.lead": "十八位元素英雄。一座热闹的广场。你的下一个对手已经在这儿了。",

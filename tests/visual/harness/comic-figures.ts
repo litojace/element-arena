@@ -1,6 +1,5 @@
 // A comic's figures as it paints them (story/comic/comic-rig-game.ts):
 // where each one's body is round the rig's anchor, in rig units.
-import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
 import {
   poseKey,
@@ -11,9 +10,11 @@ import { figureBox } from "../../../apps/client/src/story/comic/figure-box";
 import { ComicRigGame } from "../../../apps/client/src/story/comic/comic-rig-game";
 
 export interface FigureAsk {
-  who: CharacterId;
+  who: PoseOrder["who"];
   skin: SkinLook | null;
-  pose: "idle" | "sit";
+  pose: PoseOrder["pose"];
+  /** Seconds into its pose (1: seated for good). */
+  at?: number;
 }
 
 /** One painted pose: where the comic takes its body to be, and where the
@@ -23,14 +24,14 @@ export interface FigureSeen {
   solid: PoseBox;
 }
 
-/** Each ask, painted as a comic paints it (seated for good), in turn. */
+/** Each ask, painted as a comic paints it, in turn. */
 export async function comicFigures(
   asks: readonly FigureAsk[],
   zoom = 2,
 ): Promise<FigureSeen[]> {
   const orders = asks.map((a): PoseOrder => ({
-    ...a,
     at: 1,
+    ...a,
     facing: "down",
     shell: false,
   }));

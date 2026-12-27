@@ -139,6 +139,20 @@ describe("the comics' data", () => {
         }
     }
   });
+  it("has a title of its own for each comic of a chapter, in every language", () => {
+    // The Notebook lists a chapter's comics by title: fifteen rows with the
+    // same words can't be told apart.
+    const shared = STORY_CHAPTERS.flatMap(({ id }) => {
+      const comics = COMICS.filter((c) => c.id.startsWith(`ch${id.slice(1)}.`));
+      return LOCALES.flatMap(({ id: lang }) => {
+        const titles = comics.map((c) => MESSAGES[lang][c.title]);
+        return titles
+          .filter((title, i) => titles.indexOf(title) !== i)
+          .map((title) => `${id} ${lang}: "${title}"`);
+      });
+    });
+    expect(shared).toEqual([]);
+  });
   it("is whole: speakers, pages, replies and sizes", () => {
     for (const c of COMICS) {
       expect(new Set(c.pages.map((p) => p.id)).size, c.id).toBe(c.pages.length);
@@ -167,6 +181,23 @@ describe("the comics' data", () => {
       }
     }
   });
+  it("a bubble that names its speaker by place in the cast names the right one", () => {
+    // One more figure in a panel moves the others along, and the tail with it.
+    const wrong = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap((panel) =>
+          (panel.bubbles ?? [])
+            .filter(
+              (b) =>
+                b.from !== undefined && panel.actors?.[b.from]?.who !== b.who,
+            )
+            .map((b) => `${c.id}/${p.id}: ${b.line}`),
+        ),
+      ),
+    );
+    expect(wrong).toEqual([]);
+  });
+
   it("counts a lettered sound written in each language among its lines", () => {
     const panel = {
       ...comic.pages[0].panels[0],

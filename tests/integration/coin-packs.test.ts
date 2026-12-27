@@ -9,7 +9,7 @@ import {
 } from "../../packages/shared/src/coin-packs";
 import { isIapLedgerReason } from "../../packages/shared/src/founder-pack";
 
-// Migration 20261226130000: coin packs credited once per store transaction,
+// Migration 20261227130000: coin packs credited once per store transaction,
 // refunds before and after the coins are spent, refunds reversed, on every
 // migration (docs/coin-packs.md).
 let db: PGlite;
@@ -18,7 +18,7 @@ const ids = {
   ben: "00000000-0000-4000-8000-00000000c0b1",
 };
 let ana: string, ben: string;
-const FILE = "supabase/migrations/20261226130000_coin_packs.sql";
+const FILE = "supabase/migrations/20261227130000_coin_packs.sql";
 const [SMALL, , , , BIG] = COIN_PACKS;
 
 const owner = () => db.exec("reset role");

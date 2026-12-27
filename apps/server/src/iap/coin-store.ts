@@ -21,7 +21,7 @@ const restoredSchema = z.object({
 export type CoinsRestored = z.infer<typeof restoredSchema>;
 
 /**
- * The coin packs' records (migration 20261226130000), with the service role:
+ * The coin packs' records (migration 20261227130000), with the service role:
  * players never call these functions themselves.
  */
 export interface CoinStore {

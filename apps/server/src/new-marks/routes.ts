@@ -6,7 +6,7 @@ import {
 import { authorize, type AccountProvider } from "../accounts.js";
 
 /**
- * The NEW marks (migration 20261224220000_new_marks.sql,
+ * The NEW marks (migration 20261227100000_new_marks.sql,
  * docs/new-marks.md):
  *
  * - GET  /api/new-items    your items you haven't looked at yet;

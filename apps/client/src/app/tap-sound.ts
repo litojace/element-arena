@@ -9,13 +9,15 @@ interface TapAudio {
 
 /**
  * Its button, when the player pressed one that sounds as a tap. Battle's
- * touch buttons sound as what they do, and a click the game makes itself
- * (`button.click()`) is nobody's tap.
+ * touch buttons, and the Plaza's KICK (`data-own-sound`), sound as what they
+ * do, and a click the game makes itself (`button.click()`) is nobody's tap.
  */
 export function tapped(event: Pick<Event, "target" | "isTrusted">) {
   if (!event.isTrusted) return null;
   const button = (event.target as Element | null)?.closest?.("button");
-  return button && !button.closest(".touch-buttons") ? button : null;
+  return button && !button.closest(".touch-buttons, [data-own-sound]")
+    ? button
+    : null;
 }
 export function wireTapSound(page: Document, audio: TapAudio) {
   page.addEventListener("pointerdown", (event) => {

@@ -8,7 +8,7 @@ import { z } from "zod";
  *
  * The prices are never written here: the client shows the store's own
  * localized price string. The database pays what its arena_iap_coin_packs
- * says (migration 20261226130000), the same numbers
+ * says (migration 20261227130000), the same numbers
  * (tests/integration/coin-packs.test.ts). To change what a pack pays, sell a
  * new product id, so a purchase on its way pays what its buyer saw.
  */

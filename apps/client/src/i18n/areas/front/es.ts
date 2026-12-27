@@ -38,6 +38,9 @@ const lines: Lines<typeof front> = {
   "front.terms.minors":
     "¿Menos de 18 años? Juega y compra solo con permiso de tu madre, padre o tutor, y léelos en familia.",
   "front.terms.agree": "Aceptar",
+  "front.suspended.title": "Esta cuenta está suspendida",
+  "front.suspended.text":
+    "No puedes jugar con ella. Aún puedes borrarla, con todo lo que tiene.",
   "front.unavailable":
     "Iniciar sesión no está disponible ahora. Inténtalo más tarde.",
   "front.invite":

@@ -33,7 +33,7 @@ they were.
   no price is a 1.x one: the server calls `arena_buy_item`, which charges the
   1.x list as before.
 - **One body:** both go through `arena_buy_checked`
-  (`20261226120000_shop_price_lists.sql`), so sets, today's deal, a Mythical's
+  (`20261227120000_shop_price_lists.sql`), so sets, today's deal, a Mythical's
   shards, admin test purchases and collection rewards work the same in both.
 - **A new item** is seeded at its 1.x price (`scripts/shop-seed.ts`);
   `arena_new_price` reads its 2.0 price off that, with no extra step. An item
@@ -136,7 +136,7 @@ expire. Ledger reasons are `iap-coins`, `iap-coins-refund` and
   playing always stay. A wallet never goes below zero; the rest is kept as
   `clawback_due`. The Founder pack's 6,000 coins follow the same rule.
 - **Bought or earned** is read from `arena_coin_ledger` at the moment of the
-  refund (`arena_bought_coins`, migration `20261226140000`), line by line, with
+  refund (`arena_bought_coins`, migration `20261227140000`), line by line, with
   earned coins spent first. Reasons that start with `iap-` are bought; every
   other coin is earned, an administrator's included. Nothing is marked in the
   wallet and nothing is shown to the player.
@@ -166,6 +166,10 @@ product.
 `COIN_PACKS_ENABLED=on` on the Render web service puts them on sale. It is off
 by default and apart from the Founder pack's. Purchases already paid for are
 credited while it is off.
+
+The day itself, in order: [coin-packs-launch-day.md](coin-packs-launch-day.md).
+The products in App Store Connect:
+[coin-packs-owner-steps.md](coin-packs-owner-steps.md).
 
 ### The screen
 

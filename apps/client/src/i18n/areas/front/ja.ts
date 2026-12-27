@@ -38,6 +38,9 @@ const lines: Lines<typeof front> = {
   "front.terms.minors":
     "18歳未満の方は、保護者の許可を得てからプレイや購入をしてください。いっしょに読んでね。",
   "front.terms.agree": "同意する",
+  "front.suspended.title": "このアカウントは停止中です",
+  "front.suspended.text":
+    "このアカウントではプレイできません。アカウントと中のデータをすべて削除することはできます。",
   "front.unavailable": "今はログインできません。しばらくしてからまた試してね。",
   "front.invite":
     "部屋{room}に招待されたよ。ログインかアカウント作成で参加しよう。",
