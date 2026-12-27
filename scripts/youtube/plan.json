@@ -1,7 +1,7 @@
 {
   "_": "The YouTube plan (docs/youtube.md). scripts/youtube/publish.mjs uploads an entry only when the owner approved it here, in their own words, and answered whether it is made for kids. An entry without them is a draft, which the script refuses.",
   "channel": {
-    "id": null,
+    "id": "UCliQZEWE5sBX-fNPJeaz5lA",
     "handle": "@tussletails"
   },
   "mediaDir": "apps/site/social",
@@ -25,6 +25,7 @@
       "madeForKids": false,
       "test": true,
       "shows2_0": false,
+      "videoId": "7j8kbjz5cw0",
       "approved": {
         "words": "Cho đăng thử Reel 1.1 riêng tư",
         "at": "2026-12-26T20:33:00-08:00",

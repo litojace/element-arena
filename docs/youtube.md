@@ -11,6 +11,9 @@ kids; 2.0's pictures wait for 2.0.
 What may be said and shown is the same as on Instagram: the rules at the top
 of [instagram.md](instagram.md), and "Reels first" there.
 
+**American English, never British** (owner, 27 Dec), in every title,
+description and caption. If an upload ever states its language, it is `en-US`.
+
 ## Run it
 
 Actions → **YouTube** → Run workflow, on `main`, or:
@@ -88,7 +91,11 @@ before any request.
 
 1. In Google Cloud Console, the project with the YouTube Data API: an OAuth
    client, the app set to **In production**. A refresh token made while it is
-   in "Testing" ends after 7 days.
+   in "Testing" ends after 7 days. Publishing the app needs three things
+   filled in on Google Auth Platform's Branding page: the home page
+   (`https://tussletails.com/`), the privacy policy
+   (`https://tussletails.com/privacy`) and the authorized domain
+   (`tussletails.com`). Leave the logo empty.
 2. Makes a refresh token for the game's channel with the scope
    `https://www.googleapis.com/auth/youtube.force-ssl`.
 3. Saves `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and
@@ -106,13 +113,13 @@ again.
 signed in with the channel's Google account. The refresh token stops working;
 then delete the three secrets in the repository's settings.
 
-## First time
+## Where it stands
 
-1. Run `check`. The channel is
-   [@tussletails](https://youtube.com/@tussletails) (the owner, 26 Dec). While
-   the plan has only this handle, the script takes a channel with the same
-   handle, for private uploads only. Write the id `check` prints in the plan's
-   `channel` before anything others can see.
-2. The private test the owner approved (26 Dec: "Cho đăng thử Reel 1.1 riêng
-   tư"): `upload 31-update-reel`, the Reel on Instagram since 25 Dec. Its
-   `test` mark keeps it private for good.
+- **27 Dec:** `check` signed in to
+  [@tussletails](https://youtube.com/@tussletails), and the plan now holds its
+  id. The private test the owner approved (26 Dec: "Cho đăng thử Reel 1.1
+  riêng tư") went up once as `7j8kbjz5cw0`, read back as private and not made
+  for kids. Its `test` mark keeps it private for good.
+- **Posted by the owner by hand before that**, all public (by their
+  titles and lengths): the duel of Cindrake and Sunbara (14 Dec), the iPad Reel (19 Dec), the App Store Reel
+  (22 Dec), Reel 1.1 and the Christmas Reel (25 Dec). Don't post these again.
