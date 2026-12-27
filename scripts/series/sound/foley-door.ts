@@ -77,17 +77,33 @@ const signCreak = () =>
     ],
     44,
   );
-const knob = () =>
+/** The wind at the door: its planks and its old latch knock in the frame. */
+const doorRattle = (seconds: number) =>
   creak(
-    1.9,
-    (k) => 11 + 26 * k * k,
+    seconds,
+    (k) => 13 + 5 * Math.sin(k * 21),
     [
-      { hz: 1460, dies: 0.011, loud: 0.13 },
-      { hz: 2580, dies: 0.008, loud: 0.09 },
-      { hz: 3900, dies: 0.004, loud: 0.05 },
+      { hz: 138, dies: 0.05, loud: 0.3 },
+      { hz: 296, dies: 0.03, loud: 0.2 },
+      { hz: 1720, dies: 0.016, loud: 0.07 },
+      { hz: 3150, dies: 0.011, loud: 0.05 },
     ],
     45,
   );
+/** The latch's bar jumps out of its keeper: two clicks of worn brass. */
+const latchSlip = () =>
+  sound(0.7, (t) => {
+    const click = (at: number, loud: number) =>
+      t < at
+        ? 0
+        : struck(t - at, [
+            { hz: 1180, dies: 0.03, loud: 0.3 * loud },
+            { hz: 2470, dies: 0.05, loud: 0.2 * loud },
+            { hz: 4130, dies: 0.024, loud: 0.1 * loud },
+            { hz: 330, dies: 0.03, loud: 0.3 * loud },
+          ]);
+    return click(0, 1) + click(0.11, 0.6);
+  });
 const wind = (seconds: number) =>
   breeze(
     seconds,
@@ -137,7 +153,8 @@ export const doorSounds: Makers = {
   "door-knock": doorKnock,
   "door-creak": doorCreak,
   "sign-creak": signCreak,
-  knob,
+  "door-rattle": (s) => doorRattle(s.for ?? 1),
+  "latch-slip": latchSlip,
   wind: (s) => wind(s.for ?? 4),
   thunder,
   stamp,

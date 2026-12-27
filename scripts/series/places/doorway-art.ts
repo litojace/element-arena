@@ -5,7 +5,7 @@
 import { K, rng, thinInk } from "../../../apps/client/src/lobby-dens/kit";
 import { newCanvas, paintProp, type Picture } from "../engine/paint";
 import { seenFrom, type Spot } from "../engine/perspective";
-import { DOOR_SIZE, KNOB_ON } from "../props/door-art";
+import { DOOR_SIZE } from "../props/door-art";
 
 /** The door's opening in the wall's face. */
 export const OPENING = {
@@ -116,7 +116,6 @@ function frameArt() {
       ),
     ].join("");
   };
-  const strikeDown = OPENING.h - KNOB_ON.down;
   return [
     side(
       "#4a2f1d",
@@ -157,14 +156,6 @@ function frameArt() {
     `<path d="M${see([-90, -8, 3]).join(" ")}H${see([84, -8, 3])[0]}M${see([-70, -26, 3]).join(" ")}H${see([96, -26, 3])[0]}" fill="none" ${K} stroke-width="1.7" stroke-opacity=".35"/>`,
     upright(-1, ["#5d3c25", "#94633c", "#6d472c"]),
     upright(1, ["#5d3c25", "#94633c", "#7a5133"]),
-    // Where the latch goes in.
-    side(
-      "#b8924c",
-      [half, -1.5, strikeDown + 24],
-      [half, -stop + 1.5, strikeDown + 24],
-      [half, -stop + 1.5, strikeDown - 24],
-      [half, -1.5, strikeDown - 24],
-    ),
   ].join("");
 }
 /** The step outside: wet boards, and a post of the rail. */

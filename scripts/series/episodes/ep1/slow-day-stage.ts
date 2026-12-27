@@ -14,7 +14,7 @@ import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
-import type { NutPaw } from "../../props/nut-paw";
+import type { Reach } from "../../props/reach";
 import { SLOW } from "./slow-day";
 
 const FEET = 612;
@@ -22,7 +22,7 @@ const FEET = 612;
 const PACES = [
   { from: 0, to: 0.95, x: 588 },
   { from: 1.15, to: 2.15, x: 530 },
-  { from: 2.35, to: 3.5, x: 568 },
+  { from: 2.35, to: 3.5, x: 577 },
 ] as const;
 const START_X = 534;
 function paceAt(t: number) {
@@ -152,18 +152,21 @@ function pyranda(t: number, speaks: Speaks): Acting {
   };
 }
 /** The paw that comes up beside the bag, with one chestnut for Voltkit. */
-function nutPawAt(t: number): NutPaw | undefined {
+function reachesAt(t: number): Reach[] {
   const up =
     ease(t, SLOW.offers, SLOW.offers + 0.45) *
     (1 - ease(t, SLOW.knock, SLOW.knock + 0.12));
-  if (up < 0.02) return undefined;
+  if (up < 0.02) return [];
   const shakes = 0.7 * Math.sin(t * 31) + 0.4 * Math.sin(t * 19);
   const to = { x: mix(690, 660, up) + shakes * 0.6, y: mix(552, 532, up) };
-  return {
-    arm: { from: { x: 694, y: 554 }, bend: { x: 668, y: 556 }, to },
-    nut: { x: to.x - 4, y: to.y - 9 + shakes * 0.3 },
-    turn: -0.55,
-  };
+  return [
+    {
+      who: "pyranda",
+      arm: { from: { x: 694, y: 554 }, bend: { x: 668, y: 556 }, to },
+      nut: { x: to.x - 4, y: to.y - 9 + shakes * 0.3 },
+      turn: -0.55,
+    },
+  ];
 }
 function mossloth(t: number): Acting {
   return {
@@ -214,6 +217,6 @@ export const slowDayFilm = (script: SceneScript): SceneFilm => ({
       boxAt: () => undefined,
       lampAt,
       signAt,
-      nutPawAt,
+      reachesAt,
     }),
 });

@@ -3,7 +3,7 @@
  * the middle of its paper, in the champions' art units. The paper is far
  * lighter than any fur here, so the paws on it can be told apart.
  */
-import { rasterize } from "../engine/paint";
+import { rasterize, type Picture } from "../engine/paint";
 
 /** The champions' own dark line: what is held is drawn with their pen. */
 const K = 'stroke="#3d1a0e"';
@@ -26,3 +26,4 @@ ${nut(-7, -26, -12)}${nut(8, -25.6, 140)}${nut(-12.8, -18.6, -36)}${nut(13, -18.
 export const NUTS_END = -12.2;
 export const paintChestnuts = () =>
   rasterize("chestnuts", art, { x: -30, y: -42, w: 60, h: 66 }, 12);
+export type Chestnuts = Picture;

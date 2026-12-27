@@ -9,6 +9,7 @@
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
+import { drawHeld } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
 import { trace, type Point } from "../engine/perspective";
@@ -20,8 +21,13 @@ import {
   doorsCorner,
   doorShadows,
   drawDoor,
+  drawKeeper,
+  drawKeeperLip,
   type HungDoor,
 } from "../props/door";
+import { drawDust } from "../props/dust";
+import { paintChestnuts } from "../props/chestnuts";
+import { paintReaches, type Reach } from "../props/reach";
 import { paintDoor } from "../props/door-art";
 import { EYE, HINGE, OPENING, paintDoorway, see, THROUGH } from "./doorway-art";
 import { drawRainOutside } from "./doorway-rain";
@@ -34,8 +40,14 @@ export interface DoorwayStage {
   placedAt(t: number): Placed[];
   poseAt(t: number, id: CharacterId): FigurePose;
   boxAt(t: number): BoxPose & { x: number; y: number };
-  /** The door: how far it stands open, and how far its knob is turned. */
-  doorAt(t: number): { open: number; knob: number };
+  /** The door: how far it stands open, how far its latch is up (radians),
+   *  and how the wind shakes it, 1 the hardest knock to either side. */
+  doorAt(t: number): { open: number; latch: number; shakes: number };
+  /** Arms that reach further than the rigs' do, each behind whoever stands
+   *  before the box. */
+  reachesAt?(t: number): readonly Reach[];
+  /** How many seconds ago dust came off the lintel. */
+  dustAt?(t: number): number;
   /** The lamp in the room behind us, and the sky's own light. */
   lampAt(t: number): number;
   lightningAt(t: number): number;
@@ -43,16 +55,22 @@ export interface DoorwayStage {
 
 /** All the way open: a little past square to the wall, clear of the way in. */
 const WIDE_OPEN = (97 * Math.PI) / 180;
+/** How far a shut door gives when the wind shakes it. */
+const LOOSE = { aside: 1.3, turn: 0.012 } as const;
 /** Under this the door is shut: nothing outside shows. */
 const SHUT = 0.001;
 /** Under this the wood outside takes no light from the sky. */
 const HORIZON = 500;
+/** The frame's lower edge over the door: dust falls from there. */
+const LINTEL = { x: OPENING.x, y: OPENING.y, wide: OPENING.w } as const;
 /** How far into the room the night's light falls. */
 const NIGHT_REACH = 210;
 
 const paintParts = async () => ({
   ...(await paintDoorway()),
   door: await paintDoor(),
+  chestnuts: await paintChestnuts(),
+  reaches: await paintReaches(),
 });
 let painted: ReturnType<typeof paintParts> | undefined;
 const NIGHT: Rgb = [0.27, 0.3, 0.5];
@@ -92,8 +110,8 @@ export async function openDoorway(
   stage: DoorwayStage,
 ): Promise<ScenePicture> {
   const { c, lighting } = studio;
-  const { wall, floor, frame, door, step, wood } = await (painted ??=
-    paintParts());
+  const { wall, floor, frame, door, step, wood, chestnuts, reaches } =
+    await (painted ??= paintParts());
   const box = await studio.box(stage.boxNumber);
   const { left, right, top, foot } = THROUGH;
 
@@ -157,11 +175,18 @@ export async function openDoorway(
   }
   function draw(t: number) {
     const view = cameraAt(t, script.camera);
-    const { open, knob } = stage.doorAt(t);
-    const hung: HungDoor = { hinge: HINGE, turn: open * WIDE_OPEN, knob, see };
+    const { open, latch, shakes } = stage.doorAt(t);
+    const hung: HungDoor = {
+      // It is loose in its frame: it knocks to the sides and in toward us.
+      hinge: HINGE + shakes * LOOSE.aside,
+      turn: open * WIDE_OPEN + Math.abs(shakes) * LOOSE.turn,
+      latch,
+      see,
+    };
     const flash = stage.lightningAt(t),
       lamp = stage.lampAt(t);
-    const placed = stage.placedAt(t);
+    const placed = stage.placedAt(t),
+      out = stage.reachesAt?.(t) ?? [];
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = "#120c0a";
     c.fillRect(0, 0, FRAME.width, FRAME.height);
@@ -176,6 +201,7 @@ export async function openDoorway(
       // Through the door, and out over the floor in front of it.
       within(c, [left, top, right - left, OPENING.h + 200], () => {
         for (const p of placed) if (!p.before) figure(p);
+        for (const reach of out) if (!reach.before) reaches.draw(c, reach);
         studio.boxShadow(b.x, b.y, 0.42);
         studio.drawBox(box, b.x, b.y, b);
       });
@@ -184,7 +210,12 @@ export async function openDoorway(
       );
       shadowsOf(hung, open, lamp);
     }
+    drawKeeper(c, door, see, HINGE);
     drawDoor(c, door, hung);
+    drawKeeperLip(c, door, see, HINGE);
+    const dust = stage.dustAt?.(t);
+    if (dust) drawDust(c, dust, LINTEL);
+    for (const reach of out) if (reach.before) reaches.draw(c, reach);
     for (const p of placed) if (p.before) figure(p);
     const night = NIGHT.map((v, i) =>
       mix(v, FLASH[i], flash),
@@ -202,6 +233,7 @@ export async function openDoorway(
   function figure(p: Placed) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
     studio.drawCell(p);
+    drawHeld(studio, chestnuts, p);
   }
   return { poseAt: stage.poseAt, draw };
 }

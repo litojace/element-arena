@@ -32,6 +32,8 @@ export interface Placed {
     x: number;
     y: number;
     squeezed?: number;
+    /** Tipped against the body, radians. */
+    turn?: number;
     under: readonly Part[];
     /** Set down there, its middle on this spot, not held up by the body. */
     rests?: { x: number; y: number };

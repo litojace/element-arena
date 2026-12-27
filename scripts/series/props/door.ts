@@ -1,6 +1,7 @@
 /**
  * The front door as one solid thing: a box of planks turned about its hinge
- * and seen from the set's eye, with its knobs, its latch and its shadows.
+ * and seen from the set's eye, with its knobs, its latch and its shadows. The
+ * knobs are fixed: what lets the door go is the bar inside, out of its keeper.
  *
  * On the door a spot is (along from the hinges, down from the top, out from
  * the inner face): out is more than 0 on our side of it.
@@ -12,9 +13,16 @@ import {
   type See,
   type Spot,
 } from "../engine/perspective";
-import type { Picture } from "../engine/paint";
+import { put, type Picture } from "../engine/paint";
 import { clamp } from "../engine/time";
-import { DOOR_SIZE, KNOB_ON, STRAPS, type DoorArt } from "./door-art";
+import {
+  DOOR_SIZE,
+  KEEPER,
+  KNOB_ON,
+  LATCH,
+  STRAPS,
+  type DoorArt,
+} from "./door-art";
 
 type Ctx = CanvasRenderingContext2D;
 const { wide, high, thick } = DOOR_SIZE;
@@ -29,8 +37,8 @@ export interface HungDoor {
   hinge: number;
   /** How far it has turned toward us, radians. */
   turn: number;
-  /** How far its knob is turned, radians. */
-  knob: number;
+  /** How far the latch's free end is up, radians. */
+  latch: number;
   see: See;
 }
 type OnDoor = (along: number, down: number, out: number) => Spot;
@@ -60,6 +68,23 @@ function shade(c: Ctx, corners: readonly Point[], light: number) {
   c.stroke();
 }
 
+/** Draw on a sheet that stands `out` from a face, at a spot of the door. */
+function onSheet(
+  c: Ctx,
+  on: OnDoor,
+  see: See,
+  [along, down, out]: Spot,
+  draw: () => void,
+) {
+  const [x, y] = see(on(along, down, out)),
+    [ax, ay] = see(on(along + 1, down, out)),
+    [dx, dy] = see(on(along, down + 1, out));
+  c.save();
+  c.transform(ax - x, ay - y, dx - x, dy - y, x, y);
+  draw();
+  c.restore();
+}
+
 /** A round thing standing out of a face, slice by slice. */
 const KNOB_SLICES = [
   // How far out, half its width and half its height, and its brass.
@@ -82,21 +107,12 @@ function drawKnob(
   on: OnDoor,
   see: See,
   art: Picture,
-  turned: number,
   /** Which face it is on, and whether that face is the one we see. */
   { outer, facesUs }: { outer: boolean; facesUs: boolean },
 ) {
-  const { along, down } = KNOB_ON;
-  const plane = (out: number, draw: () => void) => {
-    const at = outer ? -thick - out : out;
-    const [x, y] = see(on(along, down, at)),
-      [ax, ay] = see(on(along + 1, down, at)),
-      [dx, dy] = see(on(along, down + 1, at));
-    c.save();
-    c.transform(ax - x, ay - y, dx - x, dy - y, x, y);
-    c.rotate(turned);
-    draw();
-    c.restore();
+  const sheet = (out: number, draw: () => void) => {
+    const { along, down } = KNOB_ON;
+    onSheet(c, on, see, [along, down, outer ? -thick - out : out], draw);
   };
   const slices = KNOB_SLICES.slice(1).flatMap((to, i) => {
     const from = KNOB_SLICES[i];
@@ -120,41 +136,61 @@ function drawKnob(
   };
   const paint = (grown: number, brass?: string) => {
     for (const s of slices)
-      plane(s.out, () => oval(s.rx + grown, s.ry + grown, brass ?? s.brass));
+      sheet(s.out, () => oval(s.rx + grown, s.ry + grown, brass ?? s.brass));
   };
   paint(0.95, INK);
   paint(0);
-  if (!facesUs) return;
-  plane(15, () => c.drawImage(art.canvas, art.x, art.y, art.w, art.h));
+  if (facesUs) sheet(15, () => put(c, art));
 }
 
-/** The latch's tongue, out of the free edge; the knob draws it in. */
-function drawLatch(c: Ctx, on: OnDoor, see: See, turned: number) {
-  const out = 6.5 * (1 - clamp(turned / 1.1));
-  if (out < 0.3) return;
-  const top = KNOB_ON.down - 7,
-    foot = KNOB_ON.down + 7,
-    near = -3.6,
-    back = -thick + 3.6;
-  const at = (a: number, d: number, o: number) => see(on(a, d, o));
-  const sides = [
-    [at(wide, top, near), at(wide + out, top, back), at(wide, top, back)],
-    [
-      at(wide, top, near),
-      at(wide + out, top, back),
-      at(wide + out, foot, back),
-      at(wide, foot, near),
-    ],
-  ];
-  for (const [i, side] of sides.entries()) {
-    trace(c, side);
-    c.fillStyle = i ? "#d3c7ae" : "#f3ead6";
-    c.fill();
-    c.lineWidth = 0.7;
-    c.strokeStyle = INK;
-    c.stroke();
-  }
+/** How far the latch's bar stands out of the inner face, back and front. */
+const BAR = { from: 1.5, to: 5, slices: 8 } as const;
+function drawBar(
+  c: Ctx,
+  on: OnDoor,
+  see: See,
+  art: Picture,
+  { lift, facesUs }: { lift: number; facesUs: boolean },
+) {
+  const { along, down, back, reach, half } = LATCH;
+  const sheet = (out: number, draw: () => void) =>
+    onSheet(c, on, see, [along, down, out], () => {
+      c.rotate(-lift);
+      draw();
+    });
+  const slab = (grown: number, fill: string) => {
+    for (let i = 0; i <= BAR.slices; i++)
+      sheet(BAR.from + ((BAR.to - BAR.from) * i) / BAR.slices, () => {
+        c.beginPath();
+        c.roundRect(
+          -back - grown,
+          -half - grown,
+          back + reach + grown * 2,
+          (half + grown) * 2,
+          4,
+        );
+        c.fillStyle = fill;
+        c.fill();
+      });
+  };
+  slab(0.8, INK);
+  slab(0, "#8a672f");
+  if (facesUs) sheet(BAR.to, () => put(c, art));
 }
+/** Where the keeper stands on the wall, its lip in front of the bar's end. */
+function keeperAt(c: Ctx, see: See, hinge: number, art: Picture, out: number) {
+  const [x, y] = see([hinge + KEEPER.along, out, high - KEEPER.down]);
+  c.save();
+  c.translate(x, y);
+  put(c, art);
+  c.restore();
+}
+/** The keeper's plate, under the bar: before the door. */
+export const drawKeeper = (c: Ctx, art: DoorArt, see: See, hinge: number) =>
+  keeperAt(c, see, hinge, art.keeper, 0);
+/** The keeper's lip, over the bar's end: after the door. */
+export const drawKeeperLip = (c: Ctx, art: DoorArt, see: See, hinge: number) =>
+  keeperAt(c, see, hinge, art.lip, BAR.to);
 
 /** The barrels it hangs on, and their leaves on the frame. */
 function drawHinges(c: Ctx, { hinge, see }: HungDoor) {
@@ -196,18 +232,21 @@ function showsOuter(on: OnDoor, see: See) {
 }
 
 export function drawDoor(c: Ctx, art: DoorArt, door: HungDoor) {
-  const { see, turn } = door;
+  const { see, turn, latch } = door;
   const on = onDoor(door);
   const outer = showsOuter(on, see);
   const face = outer ? -thick : 0;
   const knob = (outside: boolean) =>
-    drawKnob(c, on, see, art.knob, outside ? -door.knob : door.knob, {
+    drawKnob(c, on, see, art.knob, {
       outer: outside,
       facesUs: outside === outer,
     });
+  const bar = () =>
+    drawBar(c, on, see, art.latch, { lift: latch, facesUs: !outer });
 
   // What is behind the door first, from this side of it.
   if (outer) drawHinges(c, door);
+  if (outer) bar();
   if (turn > 0.02) knob(!outer);
 
   const corners = (at: (a: number, d: number) => Point, w: number) => [
@@ -231,9 +270,9 @@ export function drawDoor(c: Ctx, art: DoorArt, door: HungDoor) {
       see(on(wide, down, -across));
     layOnPanel(c, art.side, { wide: thick, high }, onEdge);
     shade(c, corners(onEdge, thick), litBy([cos, sin], middle));
-    drawLatch(c, on, see, door.knob);
   }
   knob(outer);
+  if (!outer) bar();
   if (!outer) drawHinges(c, door);
 }
 

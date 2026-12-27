@@ -43,6 +43,11 @@ export async function createStudio(
     const cell = figures.cellOf(p.id),
       s = sizeOf(p) / CELL_SCALE;
     c.save();
+    if (p.hiddenBelow !== undefined) {
+      c.beginPath();
+      c.rect(p.x - 4000, p.hiddenBelow - 8000, 8000, 8000);
+      c.clip();
+    }
     c.translate(p.x, p.y - rise);
     if (p.turn) {
       c.translate(0, -p.tall / 2);

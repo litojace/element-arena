@@ -6,6 +6,7 @@
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
+import { drawHeld } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
 import { drawRain } from "../engine/rain";
@@ -17,9 +18,9 @@ import { mix } from "../engine/time";
 import { LAMP, paintFurniture, TABLE } from "../props/furniture";
 import { drawPeek, EMBER_AT, paintTailBall } from "../props/tail-ball";
 import { paintSign, SIGN } from "../props/sign";
-import { NUTS_END, paintChestnuts } from "../props/chestnuts";
+import { paintChestnuts } from "../props/chestnuts";
 import { drawDust } from "../props/dust";
-import { paintNutPaw, type NutPaw } from "../props/nut-paw";
+import { paintReaches, type Reach } from "../props/reach";
 import { paintOverTheLid } from "../props/over-the-lid";
 
 /** Everything a scene in this room decides, moment by moment. */
@@ -43,8 +44,10 @@ export interface TreehouseStage {
   /** The sign: how much further off level it hangs, and how many seconds ago
    *  it was shaken. */
   signAt?(t: number): { tilt: number; shaken: number };
-  /** A paw with a chestnut from someone hidden, and a nut left on the wood. */
-  nutPawAt?(t: number): NutPaw | undefined;
+  /** Arms that reach further than the rigs' do, over the table: behind the
+   *  box, or before it. */
+  reachesAt?(t: number): readonly Reach[];
+  /** A chestnut left on the wood. */
   nutAt?(t: number): { x: number; y: number } | undefined;
   /** Without the table: the floor's middle is free. */
   noTable?: boolean;
@@ -67,7 +70,7 @@ const paintRoom = async () => ({
   sign: await paintSign(),
   chestnuts: await paintChestnuts(),
   overTheLid: await paintOverTheLid(),
-  nutPaw: await paintNutPaw(),
+  reaches: await paintReaches(),
 });
 let painted: ReturnType<typeof paintRoom> | undefined;
 
@@ -76,25 +79,15 @@ export async function openTreehouse(
   script: SceneScript,
   stage: TreehouseStage,
 ): Promise<ScenePicture> {
-  const { c, lighting, figures } = studio;
-  const { room, furniture, tailBall, sign, chestnuts, overTheLid, nutPaw } =
+  const { c, lighting } = studio;
+  const { room, furniture, tailBall, sign, chestnuts, overTheLid, reaches } =
     await (painted ??= paintRoom());
   const box = await studio.box(stage.boxNumber);
 
-  /** Draw only what is over a line, if there is one. */
-  function above(line: number | undefined, draw: () => void) {
-    if (line === undefined) return draw();
-    c.save();
-    c.beginPath();
-    c.rect(-2000, line - 4000, 6000, 4000);
-    c.clip();
-    draw();
-    c.restore();
-  }
   function drawFigure(p: Placed, t: number) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
     if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
-    above(p.hiddenBelow, () => studio.drawCell(p));
+    studio.drawCell(p);
     if (!p.wound) return;
     const s = studio.sizeOf(p) * ART_IN_RIG;
     const breath = 1 + 0.012 * Math.sin(t * 3.4);
@@ -104,43 +97,6 @@ export async function openTreehouse(
     put(c, tailBall);
     drawPeek(c, t, stage.peekAt?.(t) ?? 0);
     c.restore();
-  }
-  /** What someone hugs: over their body, under their arms. */
-  function drawHeld(p: Placed) {
-    const { holds } = p;
-    if (!holds) return;
-    const s = studio.sizeOf(p),
-      body = figures.joint(p.id, "body");
-    const at = holds.rests ?? {
-      x: p.x + (body.x + holds.x) * s,
-      y: p.y + (body.y + holds.y) * s,
-    };
-    // It goes where the body goes, and gives a little when it is squeezed.
-    const bag = (above?: number) => {
-      c.save();
-      c.translate(at.x, at.y);
-      if (!holds.rests) c.rotate(body.turn);
-      c.scale(s * ART_IN_RIG * (1 - (holds.squeezed ?? 0)), s * ART_IN_RIG);
-      if (above !== undefined) {
-        c.beginPath();
-        c.rect(-60, -60, 120, 60 + above);
-        c.clip();
-      }
-      put(c, chestnuts);
-      c.restore();
-    };
-    bag();
-    if (!holds.under.length) return;
-    // The arms throw a small shadow on it: that sets the paws off.
-    figures.drawOnly(holds.under);
-    c.save();
-    c.shadowColor = "rgba(48,20,8,.6)";
-    c.shadowBlur = 7;
-    c.shadowOffsetY = 4;
-    studio.drawCell(p);
-    c.restore();
-    figures.drawAgain();
-    bag(NUTS_END);
   }
   function drawBox(t: number) {
     const pose = stage.boxAt(t);
@@ -233,15 +189,16 @@ export async function openTreehouse(
       put(c, furniture.table);
     }
     const nut = stage.nutAt?.(t),
-      paw = stage.nutPawAt?.(t);
-    if (nut) nutPaw.nut(c, nut);
-    if (paw) nutPaw.paw(c, paw);
+      out = stage.reachesAt?.(t) ?? [];
+    if (nut) reaches.nut(c, nut);
+    for (const reach of out) if (!reach.before) reaches.draw(c, reach);
     drawBox(t);
+    for (const reach of out) if (reach.before) reaches.draw(c, reach);
     for (const p of placed)
       if (p.overLid) overTheLid.before(studio, p, p.overLid);
-    for (const p of placed) if (!p.before) drawHeld(p);
+    for (const p of placed) if (!p.before) drawHeld(studio, chestnuts, p);
     for (const p of placed) if (p.before) drawFigure(p, t);
-    for (const p of placed) if (p.before) drawHeld(p);
+    for (const p of placed) if (p.before) drawHeld(studio, chestnuts, p);
 
     const night = DARK.map((dark, i) =>
       mix(

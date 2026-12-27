@@ -16,9 +16,12 @@ if (!folder || !times.length)
 function secondOf(when: string) {
   const [scene, own] = when.split("@");
   if (own === undefined) return Number(when);
-  const part = EPISODE_1.parts.find((p) => p.scene.name === `ep1-${scene}`);
-  if (!part) throw new Error(`No scene is called "${scene}"`);
-  return part.start - part.from + Number(own);
+  const at = Number(own);
+  const part = EPISODE_1.parts.find(
+    (p) => p.scene.name === `ep1-${scene}` && at >= p.from && at < p.to,
+  );
+  if (!part) throw new Error(`The film never shows "${when}"`);
+  return part.start - part.from + at;
 }
 mkdirSync(folder, { recursive: true });
 await withServer(() =>

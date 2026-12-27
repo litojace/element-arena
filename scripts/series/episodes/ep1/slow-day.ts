@@ -9,6 +9,8 @@ export const SLOW = {
   answers: 9.55,
   /** Pyranda goes down behind the bag, and one paw comes up. */
   sinks: 11.7,
+  /** Cut in on the paw and the one it is held out to. */
+  toNut: 12.4,
   offers: 12.55,
   confesses: 12.75,
   knock: 15.1,
@@ -19,6 +21,7 @@ export const SLOW_DAY: SceneScript = {
   name: "ep1-slow-day",
   seconds: SLOW.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
+  cuts: [SLOW.toNut, SLOW.knock],
   lines: [
     {
       id: "day-thirty",
@@ -74,7 +77,18 @@ export const SLOW_DAY: SceneScript = {
   },
   camera: [
     { at: 0, until: 0, view: { x: 604, y: 396, zoom: 2.56 } },
-    { at: 0, until: 13, view: { x: 604, y: 408, zoom: 2.66 } },
+    { at: 0, until: 12.3, view: { x: 604, y: 408, zoom: 2.66 } },
+    {
+      at: SLOW.toNut,
+      until: SLOW.toNut,
+      view: { x: 657, y: 474, zoom: 4 },
+    },
+    { at: SLOW.toNut, until: 15, view: { x: 657, y: 476, zoom: 4.15 } },
+    {
+      at: SLOW.knock,
+      until: SLOW.knock,
+      view: { x: 604, y: 408, zoom: 2.66 },
+    },
   ],
   soundWords: [],
   sounds: [
