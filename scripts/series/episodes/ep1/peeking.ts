@@ -20,7 +20,7 @@ export const PEEKING: SceneScript = {
   cuts: [PEEK.back, PEEK.close],
   lines: [
     {
-      id: "tiny-bit",
+      id: "breathe",
       who: "pyranda",
       text: "We could open it a tiny bit.",
       at: 1.2,
@@ -34,7 +34,7 @@ export const PEEKING: SceneScript = {
       until: 9.3,
     },
     {
-      id: "your-ear",
+      id: "ear-dry",
       who: "pyranda",
       text: "You’ve had your ear on it for five minutes.",
       at: 9.6,

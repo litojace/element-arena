@@ -18,6 +18,8 @@ import { LAMP, paintFurniture, TABLE } from "../props/furniture";
 import { drawPeek, EMBER_AT, paintTailBall } from "../props/tail-ball";
 import { paintSign, SIGN } from "../props/sign";
 import { NUTS_END, paintChestnuts } from "../props/chestnuts";
+import { drawDust } from "../props/dust";
+import { paintNutPaw, type NutPaw } from "../props/nut-paw";
 import { paintOverTheLid } from "../props/over-the-lid";
 
 /** Everything a scene in this room decides, moment by moment. */
@@ -38,6 +40,12 @@ export interface TreehouseStage {
   /** Whether eyes shine in the dark now, and how each pair does. */
   eyesShow?(t: number): boolean;
   eyesAt?(t: number, id: CharacterId): { alpha: number; rise: number };
+  /** The sign: how much further off level it hangs, and how many seconds ago
+   *  it was shaken. */
+  signAt?(t: number): { tilt: number; shaken: number };
+  /** A paw with a chestnut from someone hidden, and a nut left on the wood. */
+  nutPawAt?(t: number): NutPaw | undefined;
+  nutAt?(t: number): { x: number; y: number } | undefined;
   /** Without the table: the floor's middle is free. */
   noTable?: boolean;
 }
@@ -59,6 +67,7 @@ const paintRoom = async () => ({
   sign: await paintSign(),
   chestnuts: await paintChestnuts(),
   overTheLid: await paintOverTheLid(),
+  nutPaw: await paintNutPaw(),
 });
 let painted: ReturnType<typeof paintRoom> | undefined;
 
@@ -68,14 +77,24 @@ export async function openTreehouse(
   stage: TreehouseStage,
 ): Promise<ScenePicture> {
   const { c, lighting, figures } = studio;
-  const { room, furniture, tailBall, sign, chestnuts, overTheLid } =
+  const { room, furniture, tailBall, sign, chestnuts, overTheLid, nutPaw } =
     await (painted ??= paintRoom());
   const box = await studio.box(stage.boxNumber);
 
+  /** Draw only what is over a line, if there is one. */
+  function above(line: number | undefined, draw: () => void) {
+    if (line === undefined) return draw();
+    c.save();
+    c.beginPath();
+    c.rect(-2000, line - 4000, 6000, 4000);
+    c.clip();
+    draw();
+    c.restore();
+  }
   function drawFigure(p: Placed, t: number) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
     if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
-    studio.drawCell(p);
+    above(p.hiddenBelow, () => studio.drawCell(p));
     if (!p.wound) return;
     const s = studio.sizeOf(p) * ART_IN_RIG;
     const breath = 1 + 0.012 * Math.sin(t * 3.4);
@@ -92,12 +111,15 @@ export async function openTreehouse(
     if (!holds) return;
     const s = studio.sizeOf(p),
       body = figures.joint(p.id, "body");
+    const at = holds.rests ?? {
+      x: p.x + (body.x + holds.x) * s,
+      y: p.y + (body.y + holds.y) * s,
+    };
     // It goes where the body goes, and gives a little when it is squeezed.
     const bag = (above?: number) => {
       c.save();
-      c.translate(p.x + body.x * s, p.y + body.y * s);
-      c.rotate(body.turn);
-      c.translate(holds.x * s, holds.y * s);
+      c.translate(at.x, at.y);
+      if (!holds.rests) c.rotate(body.turn);
       c.scale(s * ART_IN_RIG * (1 - (holds.squeezed ?? 0)), s * ART_IN_RIG);
       if (above !== undefined) {
         c.beginPath();
@@ -108,6 +130,7 @@ export async function openTreehouse(
       c.restore();
     };
     bag();
+    if (!holds.under.length) return;
     // The arms throw a small shadow on it: that sets the paws off.
     figures.drawOnly(holds.under);
     c.save();
@@ -116,6 +139,7 @@ export async function openTreehouse(
     c.shadowOffsetY = 4;
     studio.drawCell(p);
     c.restore();
+    figures.drawAgain();
     bag(NUTS_END);
   }
   function drawBox(t: number) {
@@ -193,19 +217,31 @@ export async function openTreehouse(
     c.restore();
     c.save();
     c.translate(SIGN.x, SIGN.hook);
-    c.rotate(SIGN.crooked + 0.03 * Math.sin(t * 1.15) + 0.4 * l.lamp.swing);
+    const shake = stage.signAt?.(t);
+    c.rotate(
+      SIGN.crooked +
+        0.03 * Math.sin(t * 1.15) +
+        0.4 * l.lamp.swing +
+        (shake?.tilt ?? 0),
+    );
     put(c, sign);
+    if (shake) drawDust(c, shake.shaken, SIGN.edge);
     c.restore();
     for (const p of placed) if (!p.before) drawFigure(p, t);
     if (!stage.noTable) {
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
       put(c, furniture.table);
     }
+    const nut = stage.nutAt?.(t),
+      paw = stage.nutPawAt?.(t);
+    if (nut) nutPaw.nut(c, nut);
+    if (paw) nutPaw.paw(c, paw);
     drawBox(t);
     for (const p of placed)
       if (p.overLid) overTheLid.before(studio, p, p.overLid);
+    for (const p of placed) if (!p.before) drawHeld(p);
     for (const p of placed) if (p.before) drawFigure(p, t);
-    for (const p of placed) drawHeld(p);
+    for (const p of placed) if (p.before) drawHeld(p);
 
     const night = DARK.map((dark, i) =>
       mix(

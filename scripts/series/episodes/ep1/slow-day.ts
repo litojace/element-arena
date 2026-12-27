@@ -1,7 +1,19 @@
 /** Episode 1, the house on a slow night: who they are, then the knock. */
 import type { SceneScript } from "../../engine/scene";
 
-export const SLOW = { musicOut: 13.25, knock: 14.3, seconds: 16.8 } as const;
+export const SLOW = {
+  /** Voltkit stops pacing, and folds its arms. */
+  stops: 3.75,
+  thunder: 4.1,
+  asks: 4.55,
+  answers: 9.55,
+  /** Pyranda goes down behind the bag, and one paw comes up. */
+  sinks: 11.7,
+  offers: 12.55,
+  confesses: 12.75,
+  knock: 15.1,
+  seconds: 17.3,
+} as const;
 
 export const SLOW_DAY: SceneScript = {
   name: "ep1-slow-day",
@@ -11,33 +23,33 @@ export const SLOW_DAY: SceneScript = {
     {
       id: "day-thirty",
       who: "voltkit",
-      text: "Day thirty. Packages delivered: zero.",
-      at: 0.9,
-      until: 4.7,
+      text: "Day thirty. Deliveries: zero.",
+      at: 0.7,
+      until: 3.8,
       captionY: 400,
     },
     {
-      id: "sandwich",
+      id: "um-sandwich",
       who: "pyranda",
-      text: "We delivered a sandwich.",
-      at: 5.1,
-      until: 7.6,
+      text: "Um… we delivered a sandwich.",
+      at: 5,
+      until: 8.5,
       captionY: 400,
     },
     {
-      id: "ate-it",
+      id: "you-ate",
       who: "voltkit",
       text: "You ate the sandwich.",
-      at: 7.8,
-      until: 10,
+      at: SLOW.answers,
+      until: 11.6,
       captionY: 400,
     },
     {
       id: "cold",
       who: "pyranda",
       text: "…It was getting cold.",
-      at: 10.7,
-      until: 13.1,
+      at: SLOW.confesses,
+      until: 14.75,
       captionY: 400,
     },
   ],
@@ -46,39 +58,33 @@ export const SLOW_DAY: SceneScript = {
     voltkit: [
       // Reports like a captain; then hears what it has said.
       { from: 0, mood: "determined" },
-      { from: 3.75, mood: "sad" },
-      { from: 5.55, mood: "listening" },
-      { from: 7.3, mood: "determined" },
-      { from: 10.3, mood: "listening" },
-      { from: SLOW.knock + 0.06, mood: "surprised" },
+      { from: 5.5, mood: "listening" },
+      // Not one word in its face.
+      { from: 8.45, mood: "normal" },
+      { from: 9.1, mood: "normal", gaze: "right" },
+      { from: 12.9, mood: "listening", gaze: "right" },
+      { from: SLOW.knock, mood: "surprised", sudden: true },
     ],
     pyranda: [
-      { from: 0, mood: "listening" },
-      { from: 4.95, mood: "gentle" },
-      { from: 9.2, mood: "ashamed" },
-      { from: 13.35, mood: "listening" },
-      { from: SLOW.knock + 0.1, mood: "surprised" },
+      { from: 0, mood: "worried" },
+      { from: SLOW.thunder + 0.1, mood: "surprised", sudden: true },
+      { from: SLOW.asks, mood: "worried", gaze: "left" },
+      { from: 9.9, mood: "ashamed" },
     ],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 613, y: 396, zoom: 2.56 } },
-    { at: 0, until: 13, view: { x: 613, y: 408, zoom: 2.66 } },
+    { at: 0, until: 0, view: { x: 604, y: 396, zoom: 2.56 } },
+    { at: 0, until: 13, view: { x: 604, y: 408, zoom: 2.66 } },
   ],
-  soundWords: [
-    {
-      text: "KNOCK",
-      from: SLOW.knock,
-      to: SLOW.knock + 1.3,
-      y: 520,
-      sound: { x: 650, size: 150, tilt: 0.07 },
-    },
-  ],
+  soundWords: [],
   sounds: [
     { kind: "rain", at: 0, for: SLOW.seconds },
     { kind: "sign-creak", at: 0.25 },
-    { kind: "sign-creak", at: 6.3, loud: 0.6 },
-    { kind: "thunder", at: 3, loud: 0.45 },
-    { kind: "door-knock", at: SLOW.knock, loud: 1.2 },
+    { kind: "thunder", at: SLOW.thunder - 0.1, loud: 0.5 },
+    { kind: "sign-creak", at: SLOW.knock + 0.25, loud: 0.8 },
   ],
-  music: [{ from: 0.1, to: SLOW.musicOut, piece: "slow-night" }],
+  // Gone just before the knock.
+  music: [
+    { from: 0.1, to: SLOW.knock - 0.15, piece: "slow-night", stops: true },
+  ],
 };

@@ -67,10 +67,11 @@ export function joined(
     of: (scene: SceneScript) => readonly T[],
     move: (it: T, by: number) => T,
     startOf: (it: T) => number,
+    endOf: (it: T) => number,
   ) =>
     placed.flatMap((p) =>
       of(p.scene)
-        .filter((it) => startOf(it) < p.to)
+        .filter((it) => startOf(it) < p.to && endOf(it) > p.from)
         .map((it) => move(it, tidy(p.start - p.from))),
     );
   /** A stretch of time cut to its part, and moved. */
@@ -87,6 +88,7 @@ export function joined(
       (s) => s[of],
       (l, by) => ({ ...l, at: tidy(l.at + by), until: tidy(l.until + by) }),
       (l) => l.at,
+      (l) => l.until,
     );
   const ids = [...said("lines"), ...said("screams")].map((l) => l.id);
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);

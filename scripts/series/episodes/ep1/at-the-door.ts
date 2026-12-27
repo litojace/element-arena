@@ -47,7 +47,7 @@ export const AT_THE_DOOR: SceneScript = {
       until: 15.2,
     },
     {
-      id: "last-door",
+      id: "easy",
       who: "voltkit",
       text: "It says\n“to the last door.”\nWhat’s the ten?",
       at: 15.5,
@@ -61,7 +61,7 @@ export const AT_THE_DOOR: SceneScript = {
       until: 21.65,
     },
     {
-      id: "nobody",
+      id: "cool",
       who: "voltkit",
       text: "Nobody asked, buddy.",
       at: 21.8,

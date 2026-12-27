@@ -35,14 +35,14 @@ export const NIGHT_AND_NINE: SceneScript = {
   cuts: [NINE.toBox, NINE.morning, NINE.toNine, NINE.looks],
   lines: [
     {
-      id: "the-number",
+      id: "volt-number",
       who: "pyranda",
       text: "Voltkit. Did you change the number?",
       at: 7.95,
       until: 11.5,
     },
     {
-      id: "what-number",
+      id: "what-number-sleepy",
       who: "voltkit",
       text: "What number?",
       at: 12.05,

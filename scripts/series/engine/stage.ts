@@ -33,7 +33,11 @@ export interface Placed {
     y: number;
     squeezed?: number;
     under: readonly Part[];
+    /** Set down there, its middle on this spot, not held up by the body. */
+    rests?: { x: number; y: number };
   };
+  /** Nothing of it shows below this line: it is down behind something. */
+  hiddenBelow?: number;
 }
 /** A scene ready to draw: on its own clock, in whichever place it is. */
 export interface ScenePicture {

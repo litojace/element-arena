@@ -48,13 +48,13 @@ export const ON_THE_ROAD: SceneScript = {
   cuts: [ROAD.runs, ROAD.steps, ROAD.looksBack, ROAD.watch, ROAD.fall],
   lines: [
     {
-      id: "fastest",
+      id: "here-we-come",
       who: "voltkit",
       text: "Fastest delivery ever!",
       at: 0.8,
       until: 3.3,
     },
-    { id: "wait", who: "pyranda", text: "Wait!", at: 3.95, until: 5.55 },
+    { id: "root", who: "pyranda", text: "Wait!", at: 3.95, until: 5.55 },
     {
       id: "is-it-okay",
       who: "pyranda",
@@ -70,15 +70,7 @@ export const ON_THE_ROAD: SceneScript = {
       until: 27.4,
     },
   ],
-  screams: [
-    {
-      id: "scream-trip",
-      who: "voltkit",
-      text: "",
-      at: ROAD.trip + 0.04,
-      until: ROAD.trip + 0.8,
-    },
-  ],
+  screams: [],
   faces: {
     mossloth: [
       { from: 0, mood: "normal" },

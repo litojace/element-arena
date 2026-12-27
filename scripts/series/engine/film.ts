@@ -6,12 +6,20 @@
 import type { CharacterId } from "@arena/shared";
 import { CAPTION_FONT, drawCaptions, type Caption } from "./captions";
 import { partAt, type Episode } from "./episode";
+import type { FigurePose } from "./figures";
 import { FPS } from "./scene";
 import type { SceneFilm, ScenePicture } from "./stage";
 import { createStudio } from "./studio";
 
 /** Where a line's words stand, unless it says otherwise. */
 const CAPTION_Y = 330;
+/** Whoever is not in the scene just stands, unseen. */
+const ELSEWHERE: FigurePose = {
+  facing: "down",
+  mood: "normal",
+  mouth: "own",
+  act: () => {},
+};
 /** Frames a rig needs to come to rest in a new pose. */
 const RUN_UP = 45;
 
@@ -38,6 +46,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     if (!scene) opened.set(index, (scene = film.scenes[index].open(studio)));
     return scene;
   };
+  const poseIn = (index: number, scene: ScenePicture) => {
+    const { cast } = film.scenes[index].script;
+    return (t: number, id: CharacterId) =>
+      cast.includes(id) ? scene.poseAt(t, id) : ELSEWHERE;
+  };
   const captions: Caption[] = [
     ...script.lines.map((l) => ({
       text: l.text,
@@ -57,16 +70,17 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   async function comeTo(t: number) {
     const { index, local } = partAt(parts, t + SAME);
     const scene = await sceneOf(index);
+    const poseAt = poseIn(index, scene);
     const at = local - SAME;
     const cut = cutBefore(t);
     if (Math.abs(t - last - 1 / FPS) > SAME || cut > last + SAME)
       for (let i = RUN_UP; i > 0; i--) {
         const clock = t - i / FPS;
         const seen = at + Math.max(clock, cut) - t;
-        figures.pose(clock, (id) => scene.poseAt(seen, id));
+        figures.pose(clock, (id) => poseAt(seen, id));
       }
     last = t;
-    return { scene, at, poseAt: (id: CharacterId) => scene.poseAt(at, id) };
+    return { scene, at, poseAt: (id: CharacterId) => poseAt(at, id) };
   }
   /** Draws the frame at `t` seconds. */
   async function draw(t: number) {

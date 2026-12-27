@@ -18,6 +18,8 @@ import { bump } from "./time";
 export interface FaceMark extends ToldFace {
   /** From when it has this face, until its next one. */
   from: number;
+  /** A shock: it is there at once, with no blink before it. */
+  sudden?: boolean;
 }
 export type FaceTable = Partial<Record<CharacterId, readonly FaceMark[]>>;
 
@@ -34,7 +36,7 @@ export function faceAt(
 ): { face: ToldFace; shut: number } {
   const face = marks.findLast((m) => m.from <= t + 1e-6) ?? EVERYDAY;
   const shut = marks
-    .filter((m) => m.from > 0)
+    .filter((m) => m.from > 0 && !m.sudden)
     .filter((m) => !cuts.some((cut) => Math.abs(cut - m.from) < AT_CUT))
     .map((m) => bump(t, m.from - BLINK / 2, m.from + BLINK / 2));
   return { face, shut: Math.max(0, ...shut) };

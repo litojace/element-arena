@@ -11,13 +11,17 @@ import { CELL, CELL_SCALE } from "../engine/figures";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
-import { clamp } from "../engine/time";
+import { clamp, ease } from "../engine/time";
+import { drawLimb, limbEnds } from "./limb";
 
-interface PawAt {
+export interface PawAt {
   x: number;
   /** How far it is off the lid's edge: up, or down behind the box. */
   up: number;
   before: boolean;
+  /** Lifted off the lid, `up` over it: its elbow leans on the lid's end, and
+   *  the arm bows out by `bow` on the way up. */
+  lifted?: { elbow: number; bow: number };
 }
 /** Where all of it is at one moment, in the room's own units. */
 export interface OverTheLid {
@@ -32,6 +36,13 @@ export interface OverTheLid {
   tail: { sway: number; low: number };
 }
 
+/** A paw that comes up from behind the box at `at` and lands on its lid. */
+export function pawLands(t: number, x: number, at: number): PawAt {
+  const rises = ease(t, at, at + 0.22),
+    lands = ease(t, at + 0.22, at + 0.36);
+  return { x, up: -6 + 28 * rises - 22 * lands, before: t >= at + 0.22 };
+}
+
 const PEN = `stroke="#64431b" stroke-linejoin="round" stroke-linecap="round"`;
 const pawArt = `<defs><linearGradient id="paw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd566"/><stop offset="1" stop-color="#ffefc0"/></linearGradient></defs><path d="M-9 -8C-9 -13.5 9 -13.5 9 -8L8.5 4C8 9.5 -8 9.5 -8.5 4Z" fill="url(#paw)" ${PEN} stroke-width="1.25"/><path d="M-2.7 4.5V7.6M2.7 4.5V7.6" fill="none" ${PEN} stroke-width="1.25" stroke-opacity=".55"/>`;
 const PAW_PAPER = { x: -12, y: -16, w: 24, h: 28 } as const;
@@ -41,6 +52,8 @@ const SHOULDERS_PAPER = { x: -52, y: -6, w: 104, h: 106 } as const;
 
 const HEAD: readonly Part[] = ["head", "eyes", "flame"];
 const EARS: readonly Part[] = ["earFar", "ears"];
+/** The forearms, in its fur and its pen. */
+const ARM = { wide: 11, fill: "#ffd158", pen: "#64431b", edge: 1.25 } as const;
 /** Where the bent ear's base and middle are on the head, from its neck. */
 const BASE = { x: -44.4, y: -28.4 } as const;
 const EAR = { x: -45, y: -50.6, round: 24.6 } as const;
@@ -168,18 +181,25 @@ export async function paintOverTheLid() {
       c.rect(x - 20, LID_BACK - 100, 40, 100);
       c.clip();
     }
-    c.lineCap = "round";
-    for (const [color, wide] of [
-      ["#64431b", 13.5],
-      ["#ffd158", 11],
-    ] as const) {
-      c.strokeStyle = color;
-      c.lineWidth = wide;
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(x, y + 40);
-      c.stroke();
-    }
+    const foot = Math.max(y, LID_BACK - 40) + 40;
+    drawLimb(c, { from: { x, y }, to: { x, y: foot } }, ARM);
+    c.restore();
+  }
+  /** An arm up from its elbow on the lid's end, the paw's end on top. */
+  function drawLifted(
+    c: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    { elbow, bow }: { elbow: number; bow: number },
+  ) {
+    const foot = LID_BACK + 5,
+      bend = { x: (x + elbow) / 2 + bow, y: (y + foot) / 2 };
+    const arm = { from: { x: elbow, y: foot }, bend, to: { x, y } };
+    drawLimb(c, arm, { ...ARM, wide: 12 });
+    c.save();
+    c.translate(x, y);
+    c.rotate(limbEnds(arm));
+    put(c, paw);
     c.restore();
   }
   function drawPaws(studio: Studio, at: OverTheLid, before: boolean) {
@@ -187,6 +207,10 @@ export async function paintOverTheLid() {
     for (const it of at.paws)
       if (it.before === before) {
         const y = 498.5 - it.up;
+        if (it.lifted) {
+          drawLifted(c, it.x, y, it.lifted);
+          continue;
+        }
         drawForearm(c, it.x, y, before);
         c.save();
         c.translate(it.x, y);

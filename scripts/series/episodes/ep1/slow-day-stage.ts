@@ -1,5 +1,5 @@
-/** The slow night: Voltkit paces the table, Pyranda hugs the chestnuts,
- *  Mossloth sits and says nothing. */
+/** The slow night: Voltkit paces the table, Pyranda hides behind the
+ *  chestnuts, Mossloth sits and says nothing. */
 import {
   alive,
   blinks,
@@ -14,18 +14,17 @@ import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
+import type { NutPaw } from "../../props/nut-paw";
 import { SLOW } from "./slow-day";
 
 const FEET = 612;
 /** Voltkit's way along the table: from, to, and the x they go to. */
 const PACES = [
-  { from: 0.2, to: 2.1, x: 624 },
-  { from: 2.6, to: 4.5, x: 570 },
-  { from: 5.9, to: 7.3, x: 598 },
-  { from: 10.2, to: 11.8, x: 572 },
-  { from: 12.2, to: 13.6, x: 606 },
+  { from: 0, to: 0.95, x: 588 },
+  { from: 1.15, to: 2.15, x: 530 },
+  { from: 2.35, to: 3.5, x: 568 },
 ] as const;
-const START_X = 572;
+const START_X = 534;
 function paceAt(t: number) {
   let x: number = START_X;
   for (const p of PACES) {
@@ -38,8 +37,16 @@ function paceAt(t: number) {
   return { x, way: 0, walks: false };
 }
 
-/** "You ate the sandwich": Pyranda hugs its bag tighter. */
-const guilty = (t: number) => ease(t, 9.4, 10.2) * (1 - ease(t, 13.2, 14));
+/** Behind the table's right end: standing there, and down out of sight but
+ *  for the tips of its ears. */
+const PYRANDA = { x: 702, stands: 574, sunk: 722, startled: 742 } as const;
+/** The bag's middle, once it stands on the table. */
+const BAG = { x: 701, y: 549 } as const;
+/** How far Pyranda has sunk behind the bag, 0 to 1. */
+const sunk = (t: number) => ease(t, SLOW.sinks, SLOW.sinks + 0.75);
+/** All three stop breathing at the knock. */
+const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
+
 const placedAt = (t: number): Placed[] => [
   {
     id: "voltkit",
@@ -51,7 +58,7 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "mossloth",
-    x: 486,
+    x: 452,
     y: FEET,
     tall: tallAt(FEET),
     before: true,
@@ -59,38 +66,49 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: 725,
-    y: FEET,
-    tall: tallAt(FEET),
-    before: true,
-    shadow: true,
+    x: PYRANDA.x,
+    y:
+      mix(PYRANDA.stands, PYRANDA.sunk, sunk(t)) +
+      (PYRANDA.startled - PYRANDA.sunk) * held(t),
+    tall: tallAt(590),
+    hiddenBelow: TABLE.top,
     holds: {
       ...{ what: "chestnuts", x: 0, y: 9 },
-      squeezed: 0.07 * guilty(t),
-      under: ["armL", "armR"],
+      rests: BAG,
+      squeezed: 0.05 * bump(t, SLOW.thunder, SLOW.thunder + 1.2),
+      under: sunk(t) > 0 ? [] : ["armL", "armR"],
     },
   },
 ];
-/** All three stop breathing at the knock. */
-const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
 function voltkit(t: number, speaks: Speaks): Acting {
   const { way, walks } = paceAt(t);
-  const toPyranda = t > 7.2 && t < 10.1;
+  const folds = ease(t, SLOW.stops, SLOW.stops + 0.3) * (1 - held(t));
   return {
-    facing: walks ? (way > 0 ? "right" : "left") : toPyranda ? "right" : "down",
-    mouth: speaks(t, "voltkit") ?? (t > SLOW.knock ? "eek" : "shut"),
+    facing: walks ? (way > 0 ? "right" : "left") : "down",
+    mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
       alive(s, t, 3.1, 1 - held(t));
-      if (walks) stride(s, t, 2.6, 0.36);
       const says = effort(speaks, t, "voltkit");
       s.p.head.y -= 1.2 * says;
-      s.p.tail.rotation = Math.sin(t * 3.6) * 0.14 * (1 - held(t));
-      if (!walks) {
-        s.p.armL.rotation += 0.12 + 0.35 * says;
-        s.p.armR.rotation -= 0.12 + 0.35 * says;
+      if (walks) {
+        stride(s, t, 4.4, 0.4);
+        // Both paws behind its back, like the boss.
+        s.p.armL.rotation = s.p.armR.rotation = 0.95 * s.side;
+        s.p.tail.rotation = Math.sin(t * 11) * 0.12;
+      } else {
+        s.p.armL.rotation = -1.18 * folds;
+        s.p.armR.rotation = 1.18 * folds;
+        s.p.tail.rotation = Math.sin(t * 3.6) * 0.12 * (1 - held(t));
       }
-      s.shut(blinks(t, [1.2, 5.2, 8.9, 12.1]));
+      // It comes round to Pyranda as slowly as it can.
+      const turns = ease(t, 8.4, 9.5) * (1 - ease(t, 14.9, 15.1));
+      s.p.head.rotation += 0.1 * turns;
+      s.spin(0.03 * turns);
+      // Half shut, and one twitch.
+      const dead = ease(t, 8.6, 9.3) * (1 - ease(t, 12.6, 12.9));
+      const twitch = bump(t, 9.36, 9.48) + bump(t, 11.62, 11.74);
+      s.shut(Math.max(0.42 * dead + 0.22 * twitch, blinks(t, [1.2, 5.4, 7])));
       const start = jolt(t, SLOW.knock, 30, 7);
       s.move(0, -7 * Math.max(0, start));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
@@ -102,31 +120,49 @@ function voltkit(t: number, speaks: Speaks): Acting {
  *  and how far the arms open, in radians. */
 const HUG = { out: 1.6, open: 0.34, down: 1, chin: 3 } as const;
 function pyranda(t: number, speaks: Speaks): Acting {
+  const asks = ease(t, SLOW.asks, SLOW.asks + 0.4) * (1 - ease(t, 8.7, 9.2));
   return {
     facing: "down",
-    mouth: speaks(t, "pyranda") ?? (t > SLOW.knock ? "eek" : "shut"),
+    mouth: speaks(t, "pyranda") ?? "shut",
     act(s) {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
       // An arm down each side of the bag, a paw round each of its edges.
-      const hugs = guilty(t);
       s.p.armL.x -= HUG.out;
       s.p.armR.x += HUG.out;
-      s.p.armL.rotation = HUG.open - 0.05 * hugs;
-      s.p.armR.rotation = -HUG.open + 0.05 * hugs;
+      // One paw up beside its cheek, like a pupil who isn't sure.
+      const shy = 0.06 * Math.sin(t * 9) * asks;
+      s.p.armL.rotation = HUG.open + (2.25 + shy) * asks;
+      s.p.armR.rotation = -HUG.open;
       s.p.armL.y += HUG.down;
       s.p.armR.y += HUG.down;
       // Its chin is up, over the nuts.
       s.p.head.y -= HUG.chin;
-      const looks = ease(t, 2.4, 3) * (1 - ease(t, 9.3, 9.8));
-      s.p.head.rotation += -0.07 * looks + 0.12 * hugs;
-      s.p.head.y += 1.2 * hugs;
-      s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.14 * hugs + 0.15 * held(t);
-      s.p.tail.rotation = Math.sin(t * 1.8) * 0.07;
-      s.shut(blinks(t, [1.9, 4.8, 8.1, 10.3, 12.7]));
-      const start = jolt(t, SLOW.knock + 0.03, 32, 7);
-      s.move(0, -5 * Math.max(0, start));
-      s.squash(1 - 0.05 * start, 1 + 0.07 * start);
+      const caught = ease(t, 9.9, 10.5);
+      s.p.head.rotation += -0.05 * asks + 0.05 * caught;
+      s.p.head.y += 2.4 * caught;
+      // Flat down: at far thunder, and when it is found out.
+      const thunder = bump(t, SLOW.thunder, SLOW.thunder + 0.9);
+      s.p.ears.rotation =
+        0.04 * Math.sin(t * 2) + 0.24 * Math.max(thunder, caught);
+      const start = jolt(t, SLOW.thunder, 30, 6);
+      s.move(0, -4 * Math.max(0, start));
+      s.squash(1 - 0.04 * start, 1 + 0.06 * start);
+      s.shut(blinks(t, [1.9, 6.2, 8.1, 10.9]));
     },
+  };
+}
+/** The paw that comes up beside the bag, with one chestnut for Voltkit. */
+function nutPawAt(t: number): NutPaw | undefined {
+  const up =
+    ease(t, SLOW.offers, SLOW.offers + 0.45) *
+    (1 - ease(t, SLOW.knock, SLOW.knock + 0.12));
+  if (up < 0.02) return undefined;
+  const shakes = 0.7 * Math.sin(t * 31) + 0.4 * Math.sin(t * 19);
+  const to = { x: mix(690, 660, up) + shakes * 0.6, y: mix(552, 532, up) };
+  return {
+    arm: { from: { x: 694, y: 554 }, bend: { x: 668, y: 556 }, to },
+    nut: { x: to.x - 4, y: to.y - 9 + shakes * 0.3 },
+    turn: -0.55,
   };
 }
 function mossloth(t: number): Acting {
@@ -137,9 +173,9 @@ function mossloth(t: number): Acting {
       seated(s, "mossloth");
       alive(s, t, 1.3, 1 - held(t));
       // Follows the pacing with its head, half a second late.
-      s.p.head.rotation += ((paceAt(t - 0.5).x - 600) / 100) * 0.05;
-      s.p.head.rotation += 0.05 * bump(t, SLOW.knock + 0.5, SLOW.knock + 2);
-      s.shut(blinks(t, [2.7, 6.4, 9.8, 13.1], 0.42));
+      s.p.head.rotation += ((paceAt(t - 0.5).x - 570) / 100) * 0.05;
+      // One slow blink, long after the knock.
+      s.shut(blinks(t, [2.7, 6.4, 10.2, SLOW.knock + 0.75], 0.55));
     },
   };
 }
@@ -148,14 +184,25 @@ const lampAt = (t: number) => ({
   power:
     1 -
     0.04 * Math.max(0, Math.sin(t * 5.3) * Math.sin(t * 1.9)) -
-    0.42 * bump(t, SLOW.knock + 0.1, SLOW.knock + 0.75) -
-    0.26 * bump(t, SLOW.knock + 1, SLOW.knock + 1.6),
+    0.42 * bump(t, SLOW.knock + 0.1, SLOW.knock + 0.8) -
+    0.34 * bump(t, SLOW.knock + 1, SLOW.knock + 1.7),
   swing:
     0.025 * Math.sin(t * 1.5) +
     0.05 *
       (t > SLOW.knock ? Math.exp(-(t - SLOW.knock) * 0.7) : 0) *
       Math.sin((t - SLOW.knock) * 4),
 });
+/** One end of its chain gives: it hangs more crooked than before. */
+const signAt = (t: number) => {
+  const shaken = t - SLOW.knock;
+  return {
+    shaken,
+    tilt:
+      shaken < 0
+        ? 0
+        : 0.1 * (1 - Math.exp(-shaken * 5) * Math.cos(shaken * 11)),
+  };
+};
 
 export const slowDayFilm = (script: SceneScript): SceneFilm => ({
   script,
@@ -166,5 +213,7 @@ export const slowDayFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => undefined,
       lampAt,
+      signAt,
+      nutPawAt,
     }),
 });

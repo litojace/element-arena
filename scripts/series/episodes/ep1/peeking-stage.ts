@@ -5,7 +5,7 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import type { OverTheLid } from "../../props/over-the-lid";
+import { pawLands, type OverTheLid } from "../../props/over-the-lid";
 import { PEEK } from "./peeking";
 
 const FEET = 612;
@@ -47,12 +47,7 @@ function overLid(t: number): OverTheLid {
     -7 * ease(t, 1.3, 1.5) + 14 * ease(t, 2, 2.25) - 7 * ease(t, 2.6, 2.9);
   // Down there its ears are laid together; they spring up as they come out.
   const tucked = 1 - ease(t, 0.38, 0.62);
-  const paw = (x: number, at: number) => {
-    const rises = ease(t, at, at + 0.22),
-      lands = ease(t, at + 0.22, at + 0.36);
-    return { x, up: -6 + 28 * rises - 22 * lands, before: t >= at + 0.22 };
-  };
-  const near = paw(566, UP.paws),
+  const near = pawLands(t, 566, UP.paws),
     steps = ease(t, UP.over + 0.1, UP.before);
   return {
     neck: {
@@ -77,7 +72,7 @@ function overLid(t: number): OverTheLid {
               x: near.x + 11 * steps,
               up: near.up + 5 * bump(t, UP.over + 0.1, UP.before),
             },
-            paw(645, UP.paws + 0.08),
+            pawLands(t, 645, UP.paws + 0.08),
           ],
     // It comes up last, when the coast is clear.
     tail: { sway: 0.07 * Math.sin(t * 1.9), low: 60 * (1 - ease(t, 0.9, 1.6)) },

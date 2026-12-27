@@ -9,7 +9,13 @@ import { RAFTER } from "./furniture";
 
 const DENSE = 8;
 /** Where it hangs, and how far off level. */
-export const SIGN = { x: 474, hook: RAFTER.foot, crooked: 0.085 } as const;
+export const SIGN = {
+  x: 474,
+  hook: RAFTER.foot,
+  crooked: 0.085,
+  /** Its lower edge, from its hook: what shakes loose falls from there. */
+  edge: { x: -74, y: 60, wide: 148 },
+} as const;
 const HALF = 74,
   TOP = 22,
   FOOT = 56;
