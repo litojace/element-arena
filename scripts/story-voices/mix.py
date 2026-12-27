@@ -16,11 +16,14 @@ from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import maximum_filter1d
-from scipy.signal import lfilter, resample_poly
+from scipy.signal import butter, fftconvolve, lfilter, resample_poly, sosfiltfilt
 
 RATE = 48_000
 #: Every line's loudness while it sounds (K-weighted, dB).
 VOICE_DB = -17.0
+#: Hiss ("s", "sh") is held this far under the line's loudest moment, dB:
+#: levelling the takes brought it up.
+HISS_FROM, HISS_UNDER = 5000, 13.0
 #: The game's effects under and between the voices.
 EFFECTS, EFFECTS_DIP = 1.0, 0.45
 #: The song's loudness by itself, and how far it dips.
@@ -60,6 +63,19 @@ def loudness(sound: np.ndarray) -> float:
     return -0.691 + 10 * np.log10(power[power > power.max() / 100].mean())
 
 
+def softened(sound: np.ndarray) -> np.ndarray:
+    """The hiss of a line turned down where it stands out, nothing else."""
+    hiss = sosfiltfilt(butter(2, HISS_FROM, "high", fs=RATE, output="sos"), sound)
+    window = np.hanning(RATE // 50)
+
+    def level(x):
+        power = fftconvolve(x**2, window / window.sum(), "same")
+        return np.sqrt(power.clip(1e-12))
+
+    most = level(sound - hiss).max() * 10 ** (-HISS_UNDER / 20)
+    return sound - hiss * (1 - np.minimum(1, most / level(hiss)))
+
+
 def faded(sound: np.ndarray, seconds=0.008) -> np.ndarray:
     ramp = np.sin(np.linspace(0, np.pi / 2, int(seconds * RATE))) ** 2
     out = sound.copy()
@@ -75,7 +91,7 @@ def limited(sound: np.ndarray) -> np.ndarray:
     window = RATE // 100
     need = maximum_filter1d(np.maximum(1, over / PEAK), 2 * window + 1)
     smooth = np.hanning(window)
-    return sound / np.convolve(need, smooth / smooth.sum(), "same")
+    return sound / fftconvolve(need, smooth / smooth.sum(), "same")
 
 
 def bubble_starts(film: dict, spoken: dict) -> list[dict]:
@@ -103,7 +119,7 @@ def main():
 
     voices, speaking, report = np.zeros(length), np.zeros(length), []
     for line in bubble_starts(film, plan[plan["mode"]]):
-        take = read_take(args.takes / f"{line['id']}.wav")
+        take = softened(read_take(args.takes / f"{line['id']}.wav"))
         take = faded(take * 10 ** ((VOICE_DB - loudness(take)) / 20))
         at = round((line["shows"] + plan["voiceAfter"] / 1000) * RATE)
         end = at + len(take)
@@ -117,7 +133,7 @@ def main():
     down, up = int(DIP_IN * RATE), int(DIP_OUT * RATE)
     held = maximum_filter1d(speaking, 2 * down + 1)
     ramp = np.hanning(up)
-    held = np.convolve(held, ramp / ramp.sum(), "same").clip(0, 1)
+    held = fftconvolve(held, ramp / ramp.sum(), "same").clip(0, 1)
 
     under = np.zeros(length)
     effects = decode(args.clip)[:length]

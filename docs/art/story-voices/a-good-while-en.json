@@ -1,0 +1,216 @@
+{
+  "told": [
+    {
+      "page": "holding-it",
+      "was": 6140,
+      "now": 8170,
+      "over": 8170,
+      "starts": [
+        {
+          "id": "humsWrong",
+          "own": 600,
+          "at": 600
+        },
+        {
+          "id": "outOfTune",
+          "own": 2400,
+          "at": 4200
+        }
+      ]
+    },
+    {
+      "page": "kept-away",
+      "was": 3825,
+      "now": 4000,
+      "over": 4000,
+      "starts": [
+        {
+          "id": "keptAway",
+          "own": 400,
+          "at": 400
+        }
+      ]
+    },
+    {
+      "page": "with-your-face",
+      "was": 4770,
+      "now": 7150,
+      "over": 6780,
+      "starts": [
+        {
+          "id": "withYourFace",
+          "own": 400,
+          "at": 400
+        },
+        {
+          "id": "hmph",
+          "own": 2600,
+          "at": 5480
+        }
+      ]
+    },
+    {
+      "page": "did-not-ask",
+      "was": 4800,
+      "now": 5030,
+      "over": 5030,
+      "starts": [
+        {
+          "id": "whyNot",
+          "own": 400,
+          "at": 400
+        },
+        {
+          "id": "doesntAsk",
+          "own": 1900,
+          "at": 2460
+        }
+      ]
+    },
+    {
+      "page": "then-dont",
+      "was": 6695,
+      "now": 8490,
+      "over": 8490,
+      "starts": [
+        {
+          "id": "meNeither",
+          "own": 400,
+          "at": 400
+        },
+        {
+          "id": "thenDont",
+          "own": 2100,
+          "at": 2760
+        }
+      ]
+    },
+    {
+      "page": "quiet",
+      "was": 8330,
+      "now": 8330,
+      "over": 8290,
+      "starts": [
+        {
+          "id": "while",
+          "own": 4500,
+          "at": 4500
+        }
+      ]
+    },
+    {
+      "page": "horns",
+      "was": 4050,
+      "now": 4050,
+      "over": 3920,
+      "starts": [
+        {
+          "id": "horns",
+          "own": 1300,
+          "at": 1300
+        }
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "humsWrong",
+      "ms": 3120,
+      "page": "holding-it",
+      "shows": 0.7,
+      "goes": 8.166666666666666,
+      "voice": 0.8,
+      "ends": 3.92
+    },
+    {
+      "id": "outOfTune",
+      "ms": 3220,
+      "page": "holding-it",
+      "shows": 4.3,
+      "goes": 8.166666666666666,
+      "voice": 4.4,
+      "ends": 7.62
+    },
+    {
+      "id": "keptAway",
+      "ms": 2850,
+      "page": "kept-away",
+      "shows": 8.7,
+      "goes": 12.166666666666666,
+      "voice": 8.8,
+      "ends": 11.65
+    },
+    {
+      "id": "withYourFace",
+      "ms": 4600,
+      "page": "with-your-face",
+      "shows": 12.7,
+      "goes": 19.3,
+      "voice": 12.8,
+      "ends": 17.4
+    },
+    {
+      "id": "hmph",
+      "ms": 550,
+      "page": "with-your-face",
+      "shows": 17.8,
+      "goes": 19.3,
+      "voice": 17.9,
+      "ends": 18.45
+    },
+    {
+      "id": "whyNot",
+      "ms": 1580,
+      "page": "did-not-ask",
+      "shows": 19.833333333333332,
+      "goes": 24.333333333333332,
+      "voice": 19.933333333333334,
+      "ends": 21.513333333333332
+    },
+    {
+      "id": "doesntAsk",
+      "ms": 1820,
+      "page": "did-not-ask",
+      "shows": 21.9,
+      "goes": 24.333333333333332,
+      "voice": 22.0,
+      "ends": 23.82
+    },
+    {
+      "id": "meNeither",
+      "ms": 1880,
+      "page": "then-dont",
+      "shows": 24.866666666666667,
+      "goes": 32.833333333333336,
+      "voice": 24.966666666666665,
+      "ends": 26.846666666666668
+    },
+    {
+      "id": "thenDont",
+      "ms": 4980,
+      "page": "then-dont",
+      "shows": 27.233333333333334,
+      "goes": 32.833333333333336,
+      "voice": 27.333333333333332,
+      "ends": 32.31333333333333
+    },
+    {
+      "id": "while",
+      "ms": 3040,
+      "page": "quiet",
+      "shows": 37.4,
+      "goes": 41.166666666666664,
+      "voice": 37.5,
+      "ends": 40.54
+    },
+    {
+      "id": "horns",
+      "ms": 1870,
+      "page": "horns",
+      "shows": 42.6,
+      "goes": 45.2,
+      "voice": 42.7,
+      "ends": 44.57
+    }
+  ]
+}
