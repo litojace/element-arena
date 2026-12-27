@@ -5,8 +5,8 @@
  *   SCENES=plaza-pads npx playwright test \
  *     --config scripts/instagram/reels-2-0/playwright.config.ts plaza.spec.ts --trace off
  *
- * A shot of the pitch leaves what its ball would sound like in OUT/told/
- * (plaza-heard.ts).
+ * A shot of the pitch or of somebody fishing leaves what the game would sound
+ * in OUT/told/ (plaza-heard.ts).
  *
  * STILLS=<n> writes every n-th frame to OUT/stills/<scene>/ instead.
  */
@@ -14,6 +14,7 @@ import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { film, step } from "../../app-store/preview/film";
 import { FPS, OUT, PART } from "./plan";
+import { heardFishing } from "./plaza-angler";
 import { ballNow, ballWithThePeople } from "./plaza-ball";
 import { director } from "./plaza-direct";
 import { toldOf } from "./plaza-heard";
@@ -34,7 +35,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
     const { page, context } = await openThePlaza(browser, scene);
     try {
       await gather(page, scene);
-      await everybodyReady(page, scene.people);
+      await everybodyReady(page, scene);
       await stopTheClock(page, scene);
       await ballWithThePeople(page);
       const { frame } = director(scene);
@@ -43,6 +44,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         await live(f);
         await step(page);
       }
+      const opens = await page.evaluate(() => Date.now());
       const folder = `${OUT}/stills/${name}`;
       if (stills) mkdirSync(folder, { recursive: true });
       const seen: Parameters<typeof toldOf>[0] = [];
@@ -64,9 +66,12 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         },
         PART,
       );
-      if (scene.ball) {
+      const told = scene.angler
+        ? await heardFishing(page, opens)
+        : toldOf(seen);
+      if (told.length) {
         mkdirSync(`${OUT}/told`, { recursive: true });
-        writeFileSync(`${OUT}/told/${name}.json`, JSON.stringify(toldOf(seen)));
+        writeFileSync(`${OUT}/told/${name}.json`, JSON.stringify(told));
       }
       console.log(`${name}: ${frames} frames`);
     } finally {

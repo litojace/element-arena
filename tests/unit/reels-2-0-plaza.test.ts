@@ -1,3 +1,9 @@
+import {
+  PLAZA_FISHING,
+  plazaFishFor,
+  plazaIsNight,
+} from "../../packages/shared/src/plaza";
+import { LEAP_SECONDS } from "../../apps/client/src/plaza/plaza-leap";
 import { describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
@@ -93,6 +99,26 @@ describe("Reel 4", () => {
     const total = shots.reduce((sum, s) => sum + s.seconds, end.seconds);
     expect(total).toBeGreaterThan(10);
     expect(total).toBeLessThan(20);
+  });
+});
+
+describe("the pond", () => {
+  const { angler, warm, tod } = PLAZA_SCENES["plaza-pond"];
+  const { fish, casts, bites, reels } = angler!;
+  const shown = PLAZA_REEL.shots.find((s) => s.film === "plaza-pond")!;
+
+  it("opens with the line already in the water", () => {
+    expect(casts).toBeGreaterThan(-warm);
+    expect(casts).toBeLessThan(-1);
+  });
+  it("reels in while the float is under", () => {
+    expect(reels).toBeGreaterThan(bites);
+    expect((reels - bites) * 1000).toBeLessThan(PLAZA_FISHING.windowMs);
+  });
+  it("catches what bites at that hour, and shows it held", () => {
+    const biting = plazaFishFor(plazaIsNight(tod)).map((f) => f.id);
+    expect(biting).toContain(fish);
+    expect(shown.seconds - reels).toBeGreaterThan(LEAP_SECONDS + 1);
   });
 });
 

@@ -9,6 +9,13 @@ import { openPlaza } from "../../../tests/visual/helpers";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
 import { player } from "../../app-store/scenes";
 import { PAGE } from "./plan";
+import {
+  DOCK,
+  FISHING_FILMED,
+  baitTheHook,
+  listen,
+  playsAs,
+} from "./plaza-angler";
 import { BALL_FILMED } from "./plaza-ball";
 import type { PlazaScene, Visitor } from "./plaza-scene";
 import { seeded, stopClockAt } from "./repeatable";
@@ -34,6 +41,11 @@ const FILMED: Patches = {
       "cam.y += (want.y - cam.y) * camK(5);",
       "if (!window.__plazaLook) cam.y += (want.y - cam.y) * camK(5);",
       "the camera's y",
+    ],
+    [
+      "const fzWant = frame ? frame.z / zBase : 1;",
+      "const fzWant = window.__plazaCloser ?? 1; fz = fzWant; Z = zBase * fz;",
+      "the zoom fishing puts on top, out to the whole pond",
     ],
     [
       "const tagA = photo ? 1 :",
@@ -95,7 +107,8 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await seeded(page, scene.seed);
   await player(page);
-  await steerCamera(page, FILMED, BALL_FILMED);
+  if (scene.angler) await playsAs(page, scene.angler);
+  await steerCamera(page, FILMED, BALL_FILMED, FISHING_FILMED);
   await page.clock.install({ time: clockAt(scene) - 120_000 });
   await openPlaza(page);
   await page.addStyleTag({
@@ -113,7 +126,7 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
 export async function gather(page: Page, scene: PlazaScene) {
   const [x, y] =
     "over" in scene.look ? scene.look.over : scene.look.watchedFrom;
-  const watch = [x - ASIDE, y];
+  const watch = scene.angler ? DOCK : [x - ASIDE, y];
   await page.evaluate(
     ({ people, watch, tod, ball, seed, rules }) => {
       const w = window as any,
@@ -158,13 +171,16 @@ export async function gather(page: Page, scene: PlazaScene) {
       rules: PLAZA_BALL_RULES,
     },
   );
+  if (!scene.angler) return;
+  await baitTheHook(page, scene.angler);
+  await listen(page);
 }
 
 /**
  * Waits until everybody's legs are painted from every side (asking has them
  * painted), so that nobody turns into a picture without legs mid-shot.
  */
-export const everybodyReady = (page: Page, people: Visitor[]) =>
+export const everybodyReady = (page: Page, { people, angler }: PlazaScene) =>
   expect
     .poll(
       () =>
@@ -177,10 +193,13 @@ export const everybodyReady = (page: Page, people: Visitor[]) =>
               ),
             );
           },
-          people.map(({ character, skin }) => ({
-            character,
-            skin: skin ? { skin } : null,
-          })),
+          [
+            ...people.map(({ character, skin }) => ({
+              character,
+              skin: skin ? { skin } : null,
+            })),
+            ...(angler ? [{ character: angler.character, skin: null }] : []),
+          ],
         ),
       { timeout: 300_000 },
     )

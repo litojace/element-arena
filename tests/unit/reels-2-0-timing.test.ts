@@ -12,10 +12,11 @@ import {
 } from "../../scripts/instagram/reels-2-0/timing";
 
 /** The seconds a Reel may run, where not 18: seven bosses need more, and so
- * does a champion's whole kit. */
+ * do a champion's whole kit and the five corners of the Plaza. */
 const LONGEST: Record<string, number> = {
   "2-raid-bosses": 25,
   "3-pyranda": 22,
+  "4-plaza": 20,
   "5-terradon": 22,
   "6-sunbara": 22,
 };

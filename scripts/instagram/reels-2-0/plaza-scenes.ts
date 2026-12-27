@@ -155,6 +155,34 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       watchedFrom: [250, 930],
     },
   },
+  // Whoever lost the last orb sits by the water instead: a nibble, a bite, and
+  // it is no fish. The reeling in is left out (plaza-angler.ts).
+  "plaza-pond": {
+    seconds: 4.8,
+    warm: 3,
+    tod: 0.42,
+    seed: 1,
+    people: [],
+    angler: {
+      character: "pyranda",
+      fish: "teapot-hermit",
+      casts: -1.7,
+      bites: 1.68,
+      reels: 2.23,
+    },
+    zoom: 2,
+    look: {
+      path: [
+        [2.2, 2104, 1376],
+        [3.2, 2038, 1372],
+      ],
+      watchedFrom: [2104, 1376],
+    },
+    closer: [
+      [2.4, 1],
+      [3.3, 1.5],
+    ],
+  },
   // One runner to watch: the first orb, the second, and the last one, which
   // comes down right in front of somebody else's nose.
   "plaza-orbs": {

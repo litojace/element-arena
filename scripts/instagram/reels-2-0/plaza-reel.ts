@@ -1,6 +1,6 @@
 /**
  * Reel 4: a day off in the Plaza (plaza-scenes.ts), from noon to night, to the
- * Lobby's song. The pitch is heard as the game plays it (plaza-heard.ts).
+ * Lobby's song. The pitch and the pond are heard as the game plays them (plaza-heard.ts).
  */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
@@ -19,13 +19,22 @@ export const PLAZA_REEL: Reel = {
     { film: "plaza-goal", from: 0, seconds: until(2), sound: 0 },
     { film: "plaza-race", from: 0, seconds: beats(2, 9), cut: true },
     { film: "plaza-orbs", from: 0, seconds: beats(9, 15), cut: true },
-    { film: "plaza-dance", from: 0, seconds: beats(15, 21), cut: true },
+    {
+      film: "plaza-pond",
+      from: 0,
+      seconds: beats(15, 23),
+      cut: true,
+      sound: 0,
+    },
+    { film: "plaza-dance", from: 0, seconds: beats(23, 29), cut: true },
   ],
   lines: [
     { text: "Fighters. On their day off.", on: [0, 0], stays: 2.1 },
     { text: "Race you!", on: [1, 1], stays: 1.2 },
     { text: "Last orb? Run!", on: [2, 2], stays: 1.1 },
-    { text: "Dance till the next fight.", on: [3, 3], stays: 2.4 },
+    { text: "Or just fish.", on: [3, 3], stays: 1.5 },
+    { text: "Is that a teapot?", on: [3, 3], after: 2.9, stays: 1.6 },
+    { text: "Dance till the next fight.", on: [4, 4], stays: 2.4 },
   ],
   end: { colour: token("--el-nature"), seconds: 2.2 },
 };

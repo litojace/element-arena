@@ -50,6 +50,8 @@ export type PlazaScene = {
    * picture and nobody knows whom to watch. None if left out. */
   orbs?: Orb[];
   people: Visitor[];
+  /** Somebody fishes from the dock (plaza-angler.ts). */
+  angler?: Angler;
   /** The middle of the picture. `follow`: this far from the middle of its
    * people, a little behind them, as the game's own camera is; the player who
    * watches stands clear of it, left of `watchedFrom`. `path`: from place to
@@ -58,6 +60,8 @@ export type PlazaScene = {
     | { over: Place }
     | { follow: Place; watchedFrom: Place }
     | { path: Step[]; watchedFrom: Place };
+  /** How many times nearer than `zoom`, by the second, eased as a path is. */
+  closer?: [at: number, times: number][];
   /** How many points of the filmed page a step of the Plaza takes, 2 at most
    * (the ground turns soft): the picture is 540 / zoom by 960 / zoom. */
   zoom: number;
@@ -67,8 +71,26 @@ export type PlazaScene = {
   seed: number;
 };
 
+/** Whoever fishes, in its default look: what it catches (a PLAZA_FISH id), and
+ * when its line goes out, a fish bites, and it reels (s into the shot). */
+export type Angler = {
+  character: CharacterId;
+  fish: string;
+  casts: number;
+  bites: number;
+  reels: number;
+};
+
+/** On the frame nearest its second, and on that one only. */
+export const isDue = (at: number, t: number, dt: number) =>
+  Math.round((t - at) / dt) === 0;
+
 /** An orb that starts to fall `at` seconds into the shot (before it: < 0). */
 export type Orb = [at: number, x: number, y: number];
+
+/** How many times nearer the picture is, `seconds` in. */
+export const closerNow = ({ closer }: PlazaScene, seconds: number) =>
+  closer ? eased(closer, seconds)[1] : 1;
 
 /** The share of the way to its people a following picture goes each frame. */
 const KEEP_UP = 0.12;

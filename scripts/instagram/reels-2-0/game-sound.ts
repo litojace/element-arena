@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkWire } from "../../skill-sfx/wire-check";
 import { FPS, OUT } from "./plan";
+import type { Told } from "./plaza-heard";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -48,6 +49,9 @@ async function render(page: Page, file: string, snaps: Snap[], cues: Cue[]) {
     },
     { root: ROOT, snaps, cues },
   );
+  save(file, wav);
+}
+function save(file: string, wav: string | null) {
   if (!wav) throw new Error(`game-sound: ${file} is silent`);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, Buffer.from(wav, "base64"));
@@ -63,6 +67,33 @@ const readSnaps = (scene: string): Snap[] => {
 /** A scene's own moves, from its warm-up on (cast.ts, the -quiet dump). */
 export const renderScene = (page: Page, file: string, scene: string) =>
   render(page, file, readSnaps(scene), []);
+
+/** A Plaza shot's ball or fishing, as its film told it (plaza.spec.ts). */
+export async function renderPlaza(page: Page, scene: string, seconds: number) {
+  const told: Told[] = JSON.parse(
+    readFileSync(`${OUT}/told/${scene}.json`, "utf8"),
+  );
+  const wav = await page.evaluate(
+    async ({ root, told, seconds }) => {
+      const src = (f: string) => `/@fs${root}/${f}`;
+      const { playPlaza } = await import(
+        src("scripts/game-sfx/plaza-offline.ts")
+      );
+      const { seedRandom, wavBase64 } = await import(
+        src("tests/visual/sfx-measure.ts")
+      );
+      seedRandom();
+      const { buffer, played } = await playPlaza(told, seconds, {
+        music: false,
+        effects: true,
+      });
+      if (!played.length) return null;
+      return wavBase64(buffer) as string;
+    },
+    { root: ROOT, told, seconds },
+  );
+  save(`${OUT}/sound/${scene}.wav`, wav);
+}
 
 /** One moment alone, on a scene's first snapshot standing still. */
 export function renderMoment(

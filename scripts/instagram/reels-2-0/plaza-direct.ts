@@ -11,7 +11,10 @@ import {
   trackPoint,
   trackPolar,
 } from "../../../packages/shared/src/plaza";
+import { fishOn } from "./plaza-angler";
 import {
+  closerNow,
+  isDue,
   lookNext,
   type Area,
   type Deed,
@@ -71,13 +74,20 @@ const state = (page: Page, ids: string[]): Promise<Now> =>
     };
   }, ids);
 
-const send = (page: Page, presses: Press[], over: Place, fall: Orb[]) =>
+const send = (
+  page: Page,
+  presses: Press[],
+  over: Place,
+  closer: number,
+  fall: Orb[],
+) =>
   page.evaluate(
-    ({ presses, over, fall }) => {
+    ({ presses, over, closer, fall }) => {
       const w = window as any,
         world = w.__plazaWorld,
         now = Date.now();
       w.__plazaLook = over;
+      w.__plazaCloser = closer;
       const [copy] = world.copies.values();
       for (const [, x, y] of fall) {
         const id = world.nextOrb++;
@@ -108,16 +118,13 @@ const send = (page: Page, presses: Press[], over: Place, fall: Orb[]) =>
         }
       }
     },
-    { presses, over, fall },
+    { presses, over, closer, fall },
   );
 
 /** Directs one shot's people; `frame` is called once before every frame,
  * and gives the middle of its picture. */
-export function director({
-  people,
-  look,
-  orbs = [],
-}: Pick<PlazaScene, "people" | "look" | "orbs">) {
+export function director(scene: PlazaScene) {
+  const { people, look, orbs = [], angler } = scene;
   /** The orb each one runs for, and the hurdles each has come to. */
   const wants = new Map<string, number>();
   let over: Place | null = null;
@@ -171,8 +178,7 @@ export function director({
         people.map((p) => p.id),
       );
       over = lookNext(look, t, Object.values(now.bodies), over);
-      // On the frame nearest its second, and on that one only.
-      const due = ({ at }: { at: number }) => Math.round((t - at) / dt) === 0;
+      const due = ({ at }: { at: number }) => isDue(at, t, dt);
       const presses = people.map(({ id, deeds = [] }): Press => {
         const pressed = deeds.filter(due);
         const going = deeds
@@ -208,7 +214,8 @@ export function director({
         throw new Error(`${id}: nothing walks it at ${t} s`);
       });
       const fall = orbs.filter(([at]) => due({ at }));
-      await send(page, presses, over, fall);
+      await send(page, presses, over, closerNow(scene, t), fall);
+      if (angler) await fishOn(page, angler, t, dt);
       return over;
     },
   };

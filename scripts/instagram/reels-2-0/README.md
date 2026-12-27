@@ -48,9 +48,10 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `named-moves.ts`                                      | which moves a Reel names as they are cast, and for how long                                                                    |
 | `openings.ts`, `opening.ts`                           | what a Reel's opening says and over which film, and draws it: before `edit.ts`, once that film is made                         |
 | `opened.ts`                                           | puts an opening in front of a finished Reel: its film, song, lines and names all start that much later                         |
-| `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                                 |
+| `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's five                                                                                 |
 | `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)                              |
 | `plaza-ball.ts`, `plaza-heard.ts`                     | the pitch's ball, shown and heard at the moment its kicker is seen                                                             |
+| `plaza-angler.ts`                                     | the one who fishes: the button, the bite, the catch, and what is heard of it                                                   |
 | `heard.ts`                                            | what `mix.ts` knows of a film's sound, a fight's or a Plaza shot's                                                             |
 | `plaza-reel.ts`                                       | Reel 4 as data                                                                                                                 |
 | `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                                 |
@@ -295,14 +296,14 @@ one who plays; somebody who watches sees the ball fly before the foot comes.
 
 The song breaks loose as the ball crosses the line (`GOAL` in `plaza-reel.ts`,
 a frame of `plaza-goal`: move it when the shot changes). The kicks and the goal
-are the game's own (#1805), told what the film's ball did
-(`OUT/told/plaza-goal.json`). Until 2.0 has them, run this in a checkout of
-main, and copy `sounds.wav` to `OUT/sound/plaza-goal.wav` before `sound.spec.ts`:
+are the game's own, and so is the fishing: `sound.spec.ts` plays what the film
+told (`OUT/told/`).
 
-```bash
-TOLD=<OUT>/told/plaza-goal.json OUT=<folder> SECONDS=3 npx playwright test \
-  --config scripts/game-sfx/playwright.config.ts pitch.spec.ts --trace off
-```
+At the pond `plaza-angler.ts` presses the game's button for the one who plays,
+since only that one can fish. The bite comes when the scene says, and the catch
+is the scene's (`fish`). Left out: the reeling in, which is a screen of its own,
+and the catch's card; it is held up longer than the game does (0.4 s), to be
+seen. Take a champion whose arm leaves the catch in sight (Mossloth's doesn't).
 
 ## Reels 3, 5 and 6
 
