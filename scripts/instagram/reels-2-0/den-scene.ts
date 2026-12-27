@@ -44,17 +44,17 @@ export const STAYS: {
   {
     den: "tree",
     at: beat(22),
-    answers: [0.35, "victory"],
+    answers: [0.2, "victory"],
     colour: token("--el-nature"),
   },
 ];
 /** Who moves in, and when (s). */
 export const FRIENDS: { champion: CharacterId; at: number }[] = [
-  { champion: "pyranda", at: beat(28) },
-  { champion: "voltkit", at: beat(29.5) },
-  { champion: "cindrake", at: beat(31) },
+  { champion: "pyranda", at: beat(29) },
+  { champion: "voltkit", at: beat(30.5) },
+  { champion: "cindrake", at: beat(32) },
 ];
-export const SECONDS = beat(36);
+export const SECONDS = beat(37);
 
 /** The room's picture in the Reel (px), the poster round it. */
 export const ROOM = { x: 0, y: 430, width: 1080, height: 980, edge: 8 };

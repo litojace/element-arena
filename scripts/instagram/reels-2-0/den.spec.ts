@@ -128,6 +128,18 @@ test(DEN_FILM, async ({ browser }) => {
   await page.clock.runFor(4000);
   await page.waitForTimeout(500);
   await freezeClock(page);
+  await step(page);
+  // A glide that begins between two frames runs on real time until the next
+  // one stops it, and was half over in its first picture: from zero.
+  await page.evaluate(() => {
+    const w = window as any;
+    const stepOn = w.__stepAnimations;
+    w.__stepAnimations = (ms: number) => {
+      for (const a of document.getAnimations())
+        if (!w.__animStart.has(a)) a.currentTime = 0;
+      stepOn(ms);
+    };
+  });
   const poster = await browser.newPage({ viewport: REEL });
   await poster.setContent(
     posterPage(
