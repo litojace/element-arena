@@ -15,3 +15,4 @@ ears-before-after: 667x375, left 6f59fa7714, right 656d576603: this side (vi), n
 bench-six-languages: the bench at 6fc0147404, all six languages at 667x375, vi at 852x393, en at 1440x900.
 counters-ko-zh: Korean (one Chinese), 667x375: numbers kept with their counters.
 everybody-visits-six-languages: Tidelotl's order over Tidelotl, on the kit's trial 1759a75982, 667x375.
+shh-wave-starts-before-after: Shh's three waves as they appear, 667x375, the test harness: vi before (8a86041386), vi after, en after.
