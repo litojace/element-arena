@@ -15,6 +15,7 @@ import {
   ball,
   curve,
   flow,
+  frontOf,
   limb,
   lumps,
   near,
@@ -100,12 +101,8 @@ const knit = plain({ ramp: DREAM.knit, sheen: 0.22, rim: 0.3, sky: "#bfb4ff" }),
     })),
     3,
   );
-/** Sewn on the front of the wool: where it is at (x, y). */
-const onCap = (x: number, y: number) => {
-  let z = 110;
-  while (cap.field(x, y, z) > 0.5 && z > -40) z -= 0.5;
-  return vec(x, y, z + 3.5);
-};
+/** Sewn on the front of the wool. */
+const onCap = (x: number, y: number) => frontOf(cap.field, x, y, 3.5);
 const CAP_STARS: [Vec, number][] = [
   [onCap(-10, 262), 8],
   [onCap(20, 268), 6.4],

@@ -22,6 +22,10 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   unshorn: { grumblecrag: cragmuffIdea("unshorn") },
   mouthful: { tidewyrm: tidelotlIdea("mouthful") },
   quiff: { tidewyrm: tidelotlIdea("quiff") },
+  bath: { tidewyrm: tidelotlIdea("bath") },
+  diver: { tidewyrm: tidelotlIdea("diver") },
+  alarm: { somnara: snoozakuIdea("alarm") },
+  bed: { somnara: snoozakuIdea("bed") },
   balloon: { somnara: snoozakuIdea("balloon") },
   burrito: { somnara: snoozakuIdea("burrito") },
 };

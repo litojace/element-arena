@@ -1,6 +1,6 @@
 // One boss's sheet: today's drawing beside its two ideas, large, on its own
 // court, and at a phone's real size.
-//   npx tsx scripts/boss-redesign/boss-ideas/sheet.ts <boss> <dir> <out.png>
+//   npx tsx scripts/boss-redesign/boss-ideas/sheet.ts <sheet> <dir> <out.png>
 // `dir` holds now-<boss>.png (stand.ts at zoom 3.2, turned 0, look a),
 // <idea>.png (draw.ts) and court/<boss>-{a,<idea>}.png (raid-shot.ts at 2).
 import { data, saveSheet } from "../sheet-page";
@@ -13,6 +13,7 @@ interface Column {
   story: string;
 }
 interface BossSheet {
+  boss: string;
   title: string;
   ideas: [Column, Column];
   /** An idea's unit in the battle's pixels: the rig's scale by its size. */
@@ -26,8 +27,10 @@ interface BossSheet {
   /** Where its court's picture starts, down the shot (2 pixels to a phone's one). */
   top: number;
 }
+/** By boss, and `-2` for its second round. */
 const SHEETS: Record<string, BossSheet> = {
   grumblecrag: {
+    boss: "grumblecrag",
     title: "Cragmuff: ý tưởng riêng, không theo tranh bìa",
     ideas: [
       {
@@ -50,6 +53,7 @@ const SHEETS: Record<string, BossSheet> = {
     top: 130,
   },
   somnara: {
+    boss: "somnara",
     title: "Snoozaku: ý tưởng riêng, không theo tranh bìa",
     ideas: [
       {
@@ -71,7 +75,51 @@ const SHEETS: Record<string, BossSheet> = {
     high: 640,
     top: 120,
   },
+  "tidewyrm-2": {
+    boss: "tidewyrm",
+    title: "Tidelotl: vòng hai, thêm hai ý tưởng",
+    ideas: [
+      {
+        look: "bath",
+        name: "C. Bồn tắm biết đi",
+        story: "Đang tắm thì bị gọi đi đánh nhau, nên nó đi luôn cả bồn.",
+      },
+      {
+        look: "diver",
+        name: "D. Thợ lặn trên cạn",
+        story: "Lên bờ phải đội mũ lặn đầy nước biển, chỉ sợ rò mất nước.",
+      },
+    ],
+    unit: 0.86 * 0.92,
+    feet: 752,
+    zoom: 1.98,
+    high: 620,
+    top: 97,
+  },
+  "somnara-2": {
+    boss: "somnara",
+    title: "Snoozaku: vòng hai, thêm hai ý tưởng",
+    ideas: [
+      {
+        look: "alarm",
+        name: "C. Đồng hồ báo thức",
+        story: "Hai tai là chuông, reo ầm cả sân mà chính nó vẫn ngủ.",
+      },
+      {
+        look: "bed",
+        name: "D. Đi đâu cũng cõng giường",
+        story:
+          "Khỏi cần về nhà ngủ: giường mọc chân voi, đi tới đâu ngủ tới đó.",
+      },
+    ],
+    unit: 0.8 * 0.9,
+    feet: 750,
+    zoom: 2.3,
+    high: 640,
+    top: 120,
+  },
   tidewyrm: {
+    boss: "tidewyrm",
     title: "Tidelotl: ý tưởng riêng, không theo tranh bìa",
     ideas: [
       {
@@ -94,9 +142,10 @@ const SHEETS: Record<string, BossSheet> = {
     top: 104,
   },
 };
-const [, , boss, dir, out] = process.argv,
-  sheet = SHEETS[boss];
-if (!sheet) throw Error(`no sheet of ideas for the boss "${boss}"`);
+const [, , name, dir, out] = process.argv,
+  sheet = SHEETS[name];
+if (!sheet) throw Error(`no sheet of ideas called "${name}"`);
+const { boss } = sheet;
 
 const COLUMNS: Column[] = [
   { look: "a", name: "Bây giờ (2.0)", story: "Hình đang có trong game." },

@@ -177,3 +177,9 @@ export function lumps(list: Lump[], melt = 3) {
 }
 export { ball, flow, limb };
 export { curve, mirrored, tube, type Field } from "../inkpurr-ideas/field";
+/** Where a solid's front is at (x, y), `out` before it: for what sits on it. */
+export const frontOf = (field: Field, x: number, y: number, out = 0): Vec => {
+  let z = 160;
+  while (field(x, y, z) > 0.4 && z > -120) z -= 0.4;
+  return vec(x, y, z + out);
+};

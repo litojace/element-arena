@@ -91,3 +91,66 @@ belly shows what the next dream will be. Letting its air out is a ready-made
 defeat. It needs a new way to move (it drifts, it doesn't walk), and its shadow
 has to stay on the hit area, since the body is above it. B is cosy and simpler
 to build, but the quilt hides most of its animal.
+
+# Second round: Tidelotl and Snoozaku
+
+The owner turned down A and B of both. What they chose elsewhere is the guide:
+an animal joined with one everyday thing you know at once, a bold outline, a big
+face, few details, colors that stand clear of the floor. No fingers, no thumbs,
+no thin limbs.
+
+## Tidelotl: `tidelotl-2.webp`
+
+**C. The walking bathtub.** It was in the bath when it was called to fight, so it
+brought the bath: elbows on the rim, foam to the chin, its duck on its head.
+
+**D. The diver on dry land.** Ashore it wears a diving helmet full of sea. All it
+fears is a leak, and there is already a sticking plaster on one.
+
+| Skill                 | C starts from                               | D starts from                                 |
+| --------------------- | ------------------------------------------- | --------------------------------------------- |
+| Dive & Surface        | it slides under the foam; the duck stays up | it curls up in its helmet, which rolls under  |
+| Tidal Wave, High Tide | the tub, tipped: the bath slops over        | the window, opened a crack                    |
+| Bubble Barrage        | the foam, slapped with both mitts           | the side portholes, between the gills         |
+| Bubble Prison         | the foam, one big bubble blown off a mitt   | the window, one big bubble                    |
+| Undertow              | the plug, pulled by its chain               | the window: the helmet drinks the sea back in |
+| Its weak spot         | the pearl on its brow, under the duck       | the pearl on the helmet's crown               |
+
+From the side and back: C is a long tub on four feet, its head at one end and its
+tail over the other; D's helmet is round from every side, with the gills out of
+both portholes and a tank for a back.
+
+**Recommended: C.** The tub is the outline, the joke and the source of every
+wave, and white enamel stands clear of the green court. It is also the easier
+rig: the tub is one solid piece on four short feet, and only the head, mitts and
+gills move.
+
+## Snoozaku: `snoozaku-2.webp`
+
+**C. The alarm clock.** Its ears are the bells and its face is the dial. It wakes
+the whole court and sleeps through it itself.
+
+**D. The bed on legs.** It never goes home to sleep: it is tucked into its bed,
+and the bed walks on its own four elephant's feet.
+
+| Skill                                  | C starts from                              | D starts from                      |
+| -------------------------------------- | ------------------------------------------ | ---------------------------------- |
+| Lullaby Rings                          | the bells, humming                         | the trunk's end                    |
+| Trunk Slam                             | the trunk, after slapping the hammer quiet | the trunk, over the blanket's edge |
+| Dream Bubbles                          | the bubble at its trunk's end              | the trunk's end                    |
+| Falling Stars, Thunder Snore           | the bells, ringing; the trunk              | the headboard, shaken; the trunk   |
+| Dream Sequence, Twin Dream, Dream Tide | the whole dial, which lights up            | the blanket, thrown up like a sail |
+| Its weak spot                          | the gold star under the dial               | the gold star on the headboard     |
+
+The dial has plain strokes: no hands, no numbers and none of the raid's runes, so
+it never seems to hint at the order to step them in. The one star is
+the boss's own weak spot, which 2.0 already wears: it never changes, so it tells
+nothing about the order.
+
+From the side and back: C is a deep round tin with the bells on top and a winding
+key behind; D is a whole bed with a back pair of feet, its headboard the back view.
+
+**Recommendation: C.** The two bells and the round dial are a clock even as a
+black shape at phone size, and the brass stands clear of the purple floor. Its
+bells also give every loud skill a clear windup. D has the bigger face and the
+warmer colors, but at phone size its outline can be taken for an armchair.

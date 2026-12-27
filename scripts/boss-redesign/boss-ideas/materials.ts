@@ -57,6 +57,23 @@ export function plain(o: Finish) {
     return c;
   };
 }
+/** Old polished brass, as Tidelotl's and Snoozaku's things are made of. */
+export const BRASS: Ramp = [
+  "#5a2f10",
+  "#98601c",
+  "#d6992e",
+  "#f7cd5c",
+  "#fff0b0",
+  "#fffdee",
+];
+export const BRASS_INK: Rgb = [74, 36, 16];
+export const brass = plain({
+  ramp: BRASS,
+  sheen: 0.6,
+  wet: 0.95,
+  rim: 0.35,
+  sky: "#fff4cf",
+});
 /** Curls of wool: each lump is wound like a snail, one lock over the next. */
 export function wool(
   ramp: Ramp,

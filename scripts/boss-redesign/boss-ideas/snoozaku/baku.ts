@@ -2,6 +2,7 @@
 // round ears, soft paws without a thumb, and a face fast asleep.
 import {
   dot,
+  line,
   type Ctx,
 } from "../../../../apps/client/src/boss-redesign/kit/brush";
 import { DREAM } from "../../../../apps/client/src/boss-redesign/snoozaku/palette";
@@ -164,6 +165,31 @@ export function nostrils(ctx: Ctx, at: Pt, turn: number) {
       "#7a2f62",
       turn,
     );
+}
+/** Fast asleep: a soft round lid line, and three short lashes under it. */
+export function asleep(
+  ctx: Ctx,
+  at: (x: number, y: number) => Pt,
+  side: number,
+) {
+  const on = (x: number, y: number) => at(x * side, y),
+    lid = new Path2D(),
+    [a, b, c] = [on(-16, 6), on(0, -13), on(16, 6)];
+  lid.moveTo(a.x, a.y);
+  lid.quadraticCurveTo(b.x, b.y, c.x, c.y);
+  line(ctx, lid, DREAM.dark, 5);
+  for (const [x, y, dx, dy] of [
+    [13, 1, 7, -3],
+    [7, -3, 5, -6.5],
+    [0, -4.4, 1, -7.5],
+  ]) {
+    const p = new Path2D(),
+      from = on(x, y),
+      to = on(x + dx, y + dy);
+    p.moveTo(from.x, from.y);
+    p.lineTo(to.x, to.y);
+    line(ctx, p, DREAM.dark, 3);
+  }
 }
 /** One eye shut in a deep sleep: a heavy lash line, and its lashes. */
 export function shutEye(ctx: Ctx, at: Pt, side: number, k = 1) {

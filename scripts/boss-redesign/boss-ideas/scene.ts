@@ -89,7 +89,7 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
   const shade = (p: Vec, n: Vec, grain: number) => {
     let sun = 1,
       t = 5;
-    for (let i = 0; i < 18 && t < 130; i++) {
+    for (let i = 0; i < 40 && t < 130; i++) {
       const d = solid(
         p.x + n.x * 2 + sunward.x * t,
         p.y + n.y * 2 + sunward.y * t,
@@ -97,7 +97,7 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
       );
       sun = Math.min(sun, 0.5 + (5.5 * d) / t);
       if (sun <= 0) break;
-      t += Math.max(4, d) * (0.72 + 0.4 * grain);
+      t += Math.max(2, d * 0.8) * (0.85 + 0.3 * grain);
     }
     let shut = 0;
     for (const [r, k] of [
