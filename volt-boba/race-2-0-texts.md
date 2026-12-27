@@ -16,7 +16,7 @@ Free on the App Store and in your browser, link in bio.
 
 ## YouTube
 
-Title: The rabbit did NOT see this coming 🐢💨 | TussleTails #shorts
+Title: The rabbit did NOT see this coming 🐢💨 TussleTails #shorts
 
 Description:
 
