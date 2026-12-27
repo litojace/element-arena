@@ -43,14 +43,14 @@ export const OPENINGS: Record<string, Opening> = {
     film: "shower-open",
     name: "Orb Shower",
     line: ["Orbs rain down.", "Go catch them."],
-    focus: 640,
+    focus: 770,
     colour: token("--pz-act"),
   },
   "courts-12jan": {
     film: "court-open",
     name: "Tricky courts",
     line: ["Watch the floor.", "It fights back."],
-    focus: 960,
+    focus: 930,
     colour: token("--pz-act"),
   },
   // The window shows the room alone; it opens to the room on its poster.
