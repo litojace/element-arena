@@ -35,13 +35,13 @@ type Slide = {
 const SLIDES: Slide[] = [
   {
     title: "You can't<br>outrun this one",
-    shot: { still: "outrun-run/0000", x: 592, y: 1012, width: 860 },
+    shot: { still: "outrun-run/0000", x: 592, y: 1034, width: 850 },
     punch: "Pyranda tries anyway →",
   },
   {
     title: "Step 1: free Volt Boba",
     tall: 822,
-    shot: { still: "outrun-truck/0017", x: 540, y: 950, width: 1080 },
+    shot: { still: "outrun-truck/0017", x: 552, y: 966, width: 1056 },
     line: `${PLAZA.boba.seconds} seconds of speed.`,
     punch: "Still there.",
   },
