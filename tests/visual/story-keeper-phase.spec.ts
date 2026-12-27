@@ -496,7 +496,7 @@ for (const lang of ["es", "vi"] as const)
 // "Pillar! Mine!" in the callout row for a few seconds.
 const ALLY = {
   es: { title: "Aliado", line: MESSAGES.es["story.line.wombolderRams"] },
-  vi: { title: "Đồng minh", line: MESSAGES.vi["story.line.wombolderRams"] },
+  vi: { title: "Đồng đội", line: MESSAGES.vi["story.line.wombolderRams"] },
 };
 /**
  * Waits until the name plates stand still: moved fighters take the camera
