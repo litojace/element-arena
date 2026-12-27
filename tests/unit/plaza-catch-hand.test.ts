@@ -113,9 +113,12 @@ describe("the paw that holds a caught fish", () => {
           { g, calls } = recorder();
         holdCatch(look.rig!.rig, look.rig!.pose, 1);
         drawClasp(g, id, look, true);
-        const mitt = calls.find((c) => nameOf(c).endsWith("mitt"));
-        expect(!!mitt, id).toBe(hasPaw(id));
-        expect(nameOf(calls[0]), id).toBe(oneWay ? "armL empty" : "armR empty");
+        const [first, ...then] = calls.map(nameOf).filter(Boolean);
+        expect(first, id).toBe(oneWay ? "armL empty" : "armR empty");
+        expect(
+          then.some((name) => name.endsWith("mitt")),
+          id,
+        ).toBe(hasPaw(id));
         // Its middle is over the fish, on the side away from the rod.
         const paw = pawAt(id, look, oneWay ? "armL" : "armR").x;
         expect(paw, id).toBeLessThan(cradleOf(look).x + 1);
