@@ -25,12 +25,14 @@ import { ComicStage, type ComicYou } from "./comic-stage";
 import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
+import { ComicSoundscape } from "./comic-soundscape";
 import type { ComicAudio } from "./comic-sounds";
 import {
   canStepBack,
   pick,
   showsReplies,
   startReading,
+  songPage,
   stepBack,
   stepOn,
   waitsForReply,
@@ -108,6 +110,7 @@ export async function openComic(
   );
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
+  const soundscape = new ComicSoundscape(audio);
   const { layer, pages } = buildLayer(comic, stage);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
@@ -144,6 +147,7 @@ export async function openComic(
     node.classList.add("is-playing");
     node.classList.toggle("is-rigged", stage.play(panel, node, !stage.moving));
     cues.play(panel, stage.moving);
+    soundscape.play(panel, songPage(comic, state) !== undefined);
     return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */
@@ -172,6 +176,7 @@ export async function openComic(
     stage.finish();
     cues.stop();
     music.hurry();
+    soundscape.hurry();
     return true;
   };
   /** Next: finish the playing panel's motion first, then step on, unless a
@@ -229,6 +234,7 @@ export async function openComic(
     document.removeEventListener("keydown", onKey, true);
     cues.close();
     music.close();
+    soundscape.close();
     stopFitting();
     bubbles.close();
     // The game goes on at once; the comic fades off what is under it.

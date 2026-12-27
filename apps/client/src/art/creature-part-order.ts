@@ -1,6 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
-import type { CreaturePart, Mood } from "../creature-design";
+import type { CreaturePart, AnyMood } from "../creature-design";
 
 /** A champion's parts, from back to front in the front view. The side and
  * back views' order is `profilePartOrder` (../creature-profile.ts). */
@@ -62,7 +62,7 @@ export const carriedLayer = (id: CharacterId): CreaturePart =>
  */
 export function frontPartOrder(
   id: CharacterId,
-  mood: Mood = "normal",
+  mood: AnyMood = "normal",
 ): CreaturePart[] {
   const order = ownOrder(id);
   return mood === "beaten" ? chinOverScarf(order) : order;

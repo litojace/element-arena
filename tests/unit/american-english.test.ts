@@ -1,21 +1,27 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
-import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import * as shared from "../../packages/shared/src/index";
+import * as raid from "../../packages/shared/src/raid";
+import * as shop from "../../packages/shared/src/shop";
 
 // Players read American English, never British (owner, 27 Dec;
-// docs/localization.md, "English (en)"). Two lines and a skin's name had
-// slipped through.
+// docs/localization.md, "English (en)"). Two lines, two skins' names and a
+// raid trait had slipped through. Spelling only: which word to use (soccer,
+// vacation) is the writer's to know, but for the one that slipped through.
 const BRITISH = new RegExp(
   `\\b(${[
     "(dis)?colou?r(?<=our)(s|ed|ful|less|ing)?",
-    "(favou?r|hono?ur|armo?ur|neighbou?r|behavio?ur|flavou?r|humou?r|harbou?r|rumou?r|savio?ur|vigou?r|parlou?r)(?<=our)(s|ed|ing|ite|ites|hood|y|able)?",
+    "(favou?r|hono?ur|armo?ur|neighbou?r|behavio?ur|flavou?r|humou?r|harbou?r|rumou?r|savio?ur|vigou?r|parlou?r|labou?r|vapou?r|splendou?r|odou?r)(?<=our)(s|ed|ing|ite|ites|hood|y|able)?",
     "gr(ey)(s|er|est|ish)?",
     "(centre|theatre|metre|litre|fibre)(s|d)?",
-    "(real|recogn|organ|apolog|custom|special|summar|memor)is(e|es|ed|ing)",
+    "(real|recogn|organ|apolog|custom|special|summar|memor|personal|maxim|minim|optim|emphas|critic|final|energ|hypnot|mesmer)is(e|es|ed|ing)",
     "practis(e|es|ed|ing)",
-    "(cancell|travell|modell|labell|marvell)(ed|ing|er|ous)",
-    "defence|offence|licence|jewellery|pyjamas|whilst|cosy|cosier|mum",
+    "(cancell|travell|modell|labell|marvell|levell|signall|fuell)(ed|ing|er|ous)",
+    "(snow)?plough(s|ed|ing)?|s?mould(s|y|er|ers|ered|ering)?",
+    "(cheque|storey|tyre|kerb|moustache|aeroplane)s?",
+    "defence|offence|licence|jewellery|pyjamas|whilst|amongst|cosy|cosier|mum",
+    "skilful|fulfil|enrol|learnt|dreamt|spelt|sceptic|sceptical",
     // A soccer field; no line we publish means a sound's pitch.
     "pitch(es)?",
   ].join("|")})\\b`,
@@ -24,6 +30,20 @@ const BRITISH = new RegExp(
 
 const britishIn = (words: string) =>
   words.match(new RegExp(BRITISH, "gi")) ?? [];
+
+/** Every line of words in a shared table, with the way to it. An id or a
+ * key, one word in small letters, is nothing anybody reads. */
+function linesIn(value: unknown, at: string, seen = new Set<unknown>()) {
+  const lines: [string, string][] = [];
+  if (typeof value === "string") {
+    if (/^[A-Z]|\s/.test(value)) lines.push([at, value]);
+  } else if (value && typeof value === "object" && !seen.has(value)) {
+    seen.add(value);
+    for (const [key, inner] of Object.entries(value))
+      lines.push(...linesIn(inner, `${at}.${key}`, seen));
+  }
+  return lines;
+}
 
 /** What a page says: its text, and the words its attributes carry. */
 function pageWords(html: string): string {
@@ -43,9 +63,15 @@ const docWords = (markdown: string) =>
 
 describe("American English", () => {
   it("knows British spelling from American", () => {
-    for (const word of ["colour", "Grey", "centre", "favourite", "cancelled"])
+    for (const word of [
+      ...["colour", "Grey", "centre", "favourite", "cancelled"],
+      ...["Snowplough", "Smouldering", "optimised"],
+    ])
       expect(word).toMatch(BRITISH);
-    for (const word of ["color", "Gray", "center", "favorite", "canceled"])
+    for (const word of [
+      ...["color", "Gray", "center", "favorite", "canceled"],
+      ...["Snowplow", "Smoldering", "optimized", "shoulder", "promise"],
+    ])
       expect(word).not.toMatch(BRITISH);
   });
 
@@ -55,9 +81,14 @@ describe("American English", () => {
     expect(lines.filter(([, line]) => BRITISH.test(line))).toEqual([]);
   });
 
-  it("is what every skin is named in", () => {
-    const names = CHAMPION_SKINS.map((skin) => skin.name);
-    expect(names.filter((name) => BRITISH.test(name))).toEqual([]);
+  it.each([
+    { table: "rules and champions", words: { ...shared } },
+    { table: "raids", words: { ...raid } },
+    { table: "Shop", words: { ...shop } },
+  ])("is what the shared $table are written in", ({ table, words }) => {
+    const lines = linesIn(words, table);
+    expect(lines.length).toBeGreaterThan(100);
+    expect(lines.filter(([, line]) => BRITISH.test(line))).toEqual([]);
   });
 
   it.each([

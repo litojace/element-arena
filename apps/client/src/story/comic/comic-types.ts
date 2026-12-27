@@ -10,13 +10,15 @@
  * land, the parts both sides need move there and this file imports them.
  */
 import type { AnimationState } from "../../animation/controller";
-import type { Mood } from "../../creature-design";
+import type { Gaze } from "../../art/story-faces";
+import type { AnyMood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicBackdrop } from "./backdrops";
 import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
+import type { PanelSound } from "./soundscapes/soundscape";
 import type { BackgroundTheme } from "../../music-files";
 import type { PictureTiming } from "./timed-picture";
 
@@ -107,6 +109,11 @@ export type NoShadow =
   | "hanging"
   /** A shadow lies flat, and what it stands on tips. */
   | "the ground tips"
+  /** One of Inkpurr: its copies have none, and until its own is found (chapter
+   *  3) nobody can tell which it is. */
+  | "a copy"
+  /** Your shadow has left you, and is up on a wall (chapter 3). */
+  | "left behind"
   /** The backdrop or a prop paints its shadow already. */
   | "painted"
   /** So much light that nothing has one (chapter 5's Atrium, all white). */
@@ -133,6 +140,11 @@ export interface ComicActor {
    * skin may hold anything).
    */
   emptyHands?: true;
+  /**
+   * Side on, its arms hang and what it holds points at the ground: at rest, a blade in the paw points ahead, and in a close-up that reads as
+   * an attack. Champions only, "you" too, whatever the skin holds.
+   */
+  armsLow?: true;
   /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
@@ -176,11 +188,19 @@ export interface ComicActor {
    */
   holds?: { at: number; pose: AnimationState }[];
   /**
-   * Its face, if not the one its pose brings (the rig's Mood), and how it
-   * changes in the panel: each from `at` ms on. The still shows the last.
+   * Its face, if not the one its pose brings (the rig's, or one of the
+   * story's: art/story-faces.ts), and how it changes in the panel: each from
+   * `at` ms on, behind a blink. The still shows the last.
    */
-  mood?: Mood;
-  moods?: { at: number; mood: Mood }[];
+  mood?: AnyMood;
+  moods?: { at: number; mood: AnyMood }[];
+  /**
+   * Where its eyes look, on the reader's screen (at who speaks, or at what
+   * is spoken of), if not ahead, or down as its face does; and where they
+   * turn in the panel: each from `at` ms on. The still shows the last.
+   */
+  gaze?: Gaze;
+  gazes?: { at: number; gaze?: Gaze }[];
   /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's
@@ -428,6 +448,12 @@ export interface ComicPanel {
     volume?: number;
     ofMotion?: true;
   } & CueTuning)[];
+  /**
+   * What is heard behind it, when not just its backdrop's place
+   * (soundscapes/). Chapters 1 to 3 have theirs in a sheet beside them,
+   * which fills this in (soundscapes/index.ts, `withSounds`).
+   */
+  sound?: PanelSound;
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of

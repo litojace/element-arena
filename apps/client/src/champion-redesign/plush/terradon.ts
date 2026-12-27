@@ -1,4 +1,4 @@
-import { smiling } from "../../art/mouths";
+import { everydayBrow, smiling } from "../../art/mouths";
 import { backMark, markShift } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -242,6 +242,8 @@ const sprout = (t: Tones, x: number) =>
   dot(x + 1, 31, 5.4, 5.4, PINK) +
   dot(x + 1, 31, 3.2, 3.2, "#fff0a0");
 const brow = (t: Tones, x: number, tilt: number) =>
+  everydayBrow(browLine(t, x, tilt));
+const browLine = (t: Tones, x: number, tilt: number) =>
   line(
     `M${x - 9} ${75 + tilt}Q${x} ${71.4} ${x + 9} ${75 - tilt}`,
     t.p.dark,

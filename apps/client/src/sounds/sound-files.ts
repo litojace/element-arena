@@ -1,9 +1,14 @@
 import { STAR_SOUNDS } from "./files/stars";
+import { STORY_BED_SOUNDS } from "./files/story-beds";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
+import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
+import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
 import { STORY_NOTE_SOUNDS } from "./files/story-notes";
-import type { SoundFile } from "./files/sound-file";
+import { STORY_FOLEY_SOUNDS } from "./files/story-foley";
+import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
+import type { BedFile, SoundFile } from "./files/sound-file";
 import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
@@ -25,6 +30,11 @@ const ALL = {
   ...STAR_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
   ...STORY_NOTE_SOUNDS,
+  ...STORY_GARDENS_SOUNDS,
+  ...STORY_HEIGHTS_SOUNDS,
+  ...STORY_PLAZA_SOUNDS,
+  ...STORY_FOLEY_SOUNDS,
+  ...STORY_BED_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
@@ -33,11 +43,21 @@ export const SOUND_SETS = [
   STAR_SOUNDS,
   STORY_SHALLOWS_SOUNDS,
   STORY_NOTE_SOUNDS,
+  STORY_GARDENS_SOUNDS,
+  STORY_HEIGHTS_SOUNDS,
+  STORY_PLAZA_SOUNDS,
   STORY_CHAPTER_1_SOUNDS,
+  STORY_FOLEY_SOUNDS,
+  STORY_BED_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;
-export const SOUND_FILES: Readonly<Record<SoundId, SoundFile>> = ALL;
+/** One that loops behind a scene (sound-beds.ts), and plays no other way. */
+export type BedId = keyof typeof STORY_BED_SOUNDS;
+export const SOUND_FILES: Readonly<
+  Record<BedId, BedFile> & Record<SoundId, SoundFile>
+> = ALL;
+export const BED_IDS = Object.keys(STORY_BED_SOUNDS) as BedId[];
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */
 export const CUE_SOUNDS: Partial<Record<CueId, SoundId>> = {
@@ -85,6 +105,16 @@ export class SoundLibrary {
         this.failed.has(id),
     );
   }
+  /**
+   * Let these go (a comic's beds, minutes of sound, once it closes): one
+   * still on its way is dropped as it arrives, and asked for again anew.
+   */
+  forget(ids: readonly SoundId[]) {
+    for (const id of ids) {
+      this.buffers.delete(id);
+      this.loading.delete(id);
+    }
+  }
   /** Fetch and decode `ids`; resolves once each is settled. */
   async load(context: BaseAudioContext, ids: readonly SoundId[]) {
     await Promise.all(ids.map((id) => this.loadOne(context, id)));
@@ -96,18 +126,21 @@ export class SoundLibrary {
     if (!fetcher || !url || this.buffers.has(id)) return Promise.resolve();
     const underWay = this.loading.get(id);
     if (underWay) return underWay;
-    const load = fetcher(url)
+    const wanted = () => this.loading.get(id) === load;
+    const load: Promise<void> = fetcher(url)
       .then((bytes) => this.line.run(() => decode(context, bytes)))
       .then((buffer) => {
         this.failed.delete(id);
-        this.buffers.set(id, buffer);
+        if (wanted()) this.buffers.set(id, buffer);
       })
       .catch((error: unknown) => {
         this.failed.add(id);
         // Said in the console (Safari's Web Inspector on an iPhone).
         console.warn(`Sound: ${id} not loaded, its recipe plays`, error);
       })
-      .finally(() => this.loading.delete(id));
+      .finally(() => {
+        if (wanted()) this.loading.delete(id);
+      });
     this.loading.set(id, load);
     return load;
   }

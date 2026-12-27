@@ -26,6 +26,7 @@ import {
   setMatchErrors,
   setRaidCameraHudBottom,
 } from "./battle-state";
+import { clearPlates } from "./clear-plates";
 import { soundedChampions } from "./scene-draw";
 import { matchRecordings } from "./match-recordings";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
@@ -497,12 +498,14 @@ export function ensureBattleRenderer() {
   );
   if (trialAsked()) void startTrial(gameInstance);
 }
-/** The fight's loop sleeps under the results, which hide the whole court. */
+/** The fight's loop sleeps under the results, which hide the whole court. It
+ *  may sleep mid-fade (an Echo's), so the plates go with it. */
 let resting = false;
 function restUnderResults() {
   if (!stageCovers()) return;
   resting = true;
   gameInstance?.loop.sleep();
+  if (scene) clearPlates(scene);
 }
 /** Another round, a rematch or the way out: it goes on from there. */
 onStateChange(() => {

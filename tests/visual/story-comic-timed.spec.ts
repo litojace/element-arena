@@ -263,3 +263,35 @@ test("a scene's piece can stand before who is in its layer", async ({
   ).toEqual(["shallows-dock", "sc-figures", "shallows-roof-boat"]);
   await context.close();
 });
+
+// A place's light grades its cast's colours with a filter; it once took the
+// one that makes a silhouette black, so "you" stood there in full colour
+// wherever the still shows: on Low graphics, and as a page turns.
+test("a shadow on the wall is black in its still too, under moonlight", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    comicOf({
+      backdrop: "gardens-workshop",
+      actors: [
+        {
+          who: "you",
+          pose: "idle",
+          facing: "right",
+          silhouette: true,
+          spot: SPOT,
+        },
+      ],
+    }),
+    "en",
+    PHONE,
+    { before: () => localStorage.setItem("ea-graphics", "low") },
+  );
+  await expect(page.locator(".sc-panel.is-light-moon")).toHaveCount(1);
+  await expect(page.locator(".sc-actor.is-silhouette")).toHaveCSS(
+    "filter",
+    "brightness(0)",
+  );
+  await context.close();
+});

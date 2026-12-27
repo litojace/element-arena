@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC1> = {
     "七片土地，七个音，七只守音兽。我们这儿守的是第一个音：“哆”。",
   "story.ch1.planA.itNaps": "对，就是刚才那块石头。它老爱打盹。",
   "story.ch1.planA.theKeeper":
-    "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。",
+    "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山就不跑调，全村也跟着醒。",
   "story.ch1.planA.thisWeek":
     "可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。",
   "story.ch1.planA.wonky": "共鸣跑调了，Cragmuff还把自己关在斗技场里。",
@@ -166,7 +166,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodWhile.bonkedWrong":
     "我以为是我撞错了。所以躲在这里，谁也没告诉。",
   "story.ch1.goodWhile.stillWrong":
-    "我松开了大山，跟你们一起坐下了。可共鸣还是跑调。",
+    "我不再撑着山，跟你们一起坐下了。可共鸣还是跑调。",
   "story.ch1.goodWhile.neverMe": "我还以为是我的错。原来不是。从来都不是。",
   "story.ch1.goodWhile.tellNoOne": "……哼。不许告诉别人我坐下过。",
   "story.ch1.goodWhile.everyone": "我要告诉全村。",
@@ -183,7 +183,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.hundredYears": "这口井干了一百年，怎么会冒出海水？",
   "story.ch1.oneNight.whosRoyal": "……哪来的王室？",
   "story.ch1.oneNight.downAgain": "那天夜里，小Acorn又对着井哼了起来。",
-  "story.ch1.oneNight.hummedBack": "这一次，井里传来了回应的哼唱声。",
+  "story.ch1.oneNight.hummedBack": "这一次，井也哼着回应了。",
   "story.ch1.goodbye.notOnlyOurs":
     "这边掉石头，那边井里冒海水。看来跑调的，不止我们这一个音。",
   "story.ch1.goodbye.staying":

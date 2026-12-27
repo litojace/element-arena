@@ -64,8 +64,23 @@ export interface Eye {
   fine?: number;
   /** No lid round it: a bead set in smooth skin. */
   bare?: boolean;
+  /** The outline of the head it is in: past it, only the lashes show. */
+  within?: Path2D;
 }
 export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
+  ctx.save();
+  if (eye.within) ctx.clip(eye.within);
+  const { top, tear } = lidsAndBall(ctx, eye, look, m);
+  ctx.restore();
+  lashes(ctx, top, eye, m);
+  if (look.tear) {
+    dot(ctx, tear.x, tear.y + 4, 3.8, 5.4, alpha(m.sky, 0.95));
+    dot(ctx, tear.x - 1.2, tear.y + 2.4, 1.2, 1.7, m.gleam);
+  }
+}
+/** All of an open eye but its lashes. Gives the upper lid's edge, and where a
+ *  tear would hang. */
+function lidsAndBall(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
   const { at, w, h, out, iris, plump, bare, fine = 1 } = eye,
     { lid, tilt, lower = 0, glance = 0, drop = 0, pupil = 1 } = look;
   /** The lids' heights at u, −1 the nose side, 1 the outer corner. */
@@ -234,7 +249,7 @@ export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
       alpha(m.gleam, 0.8),
     );
   });
-  // A wet lower rim, the lash line, and two lashes at the corner.
+  // A wet lower rim, and the line under it.
   if (!bare)
     line(
       ctx,
@@ -243,12 +258,7 @@ export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
       1.7,
     );
   line(ctx, through(low), alpha(m.dark, 0.8), 1.4 * fine);
-  lashes(ctx, top, eye, m);
-  if (look.tear) {
-    const t = { x: x(0.35), y: under(0.35) + 1 };
-    dot(ctx, t.x, t.y + 4, 3.8, 5.4, alpha(m.sky, 0.95));
-    dot(ctx, t.x - 1.2, t.y + 2.4, 1.2, 1.7, m.gleam);
-  }
+  return { top, tear: { x: x(0.35), y: under(0.35) + 1 } };
 }
 /** The lid itself, from its fold to the lashes: a soft mound with the light on it. */
 function plumpLid(ctx: Ctx, fold: Pt[], lash: Pt[], m: EyeColors) {

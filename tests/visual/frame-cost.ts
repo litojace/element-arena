@@ -178,9 +178,14 @@ function installProbe() {
     };
   };
   const paint = () => {
+    // The loop has counted on since this frame was drawn, and a raid boss's
+    // figure only shows in the frame it was posed for.
+    const next = game.loop.frame;
+    game.loop.frame = next - 1;
     r.preRender();
     game.scene.render(r);
     r.postRender();
+    game.loop.frame = next;
   };
   const px = new Uint8Array(4),
     sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);

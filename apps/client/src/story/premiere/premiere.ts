@@ -1,0 +1,109 @@
+/**
+ * The story mode's premiere (owner, 26 Dec 2026: players must be told it is
+ * there): about eight seconds of film (film.ts), then the title with its
+ * two buttons (title.ts). A tap anywhere, or Space, Enter or Esc, goes to
+ * the title at once. When it may play is the app's to say
+ * (app/story-intro-wiring.ts); this file is loaded only then.
+ * Styles: themes/poster/story-premiere.css.
+ */
+import { selected } from "../../app/app-state";
+import { wornSkin } from "../../fighter-selection";
+import { t } from "../../i18n";
+import { esc } from "../../ui/components";
+import { CLOSE_MS } from "../comic/comic-screen";
+import type { ComicAudio } from "../comic/comic-sounds";
+import { loadPictures } from "../comic/scenery/pictures";
+import { PREMIERE_FILM, TITLE_CUES } from "./film";
+import { makeFilm } from "./film-player";
+import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
+
+/**
+ * Make the film, then ask `mayShow` once, right before it shows: the player
+ * may have gone elsewhere meanwhile. Undefined when it didn't show.
+ */
+export async function openPremiere(
+  audio: ComicAudio | undefined,
+  mayShow: () => boolean,
+): Promise<PremiereChoice | undefined> {
+  const [film] = await Promise.all([
+    makeFilm(
+      PREMIERE_FILM,
+      { champion: selected, skin: wornSkin(selected) ?? null },
+      audio,
+      TITLE_CUES,
+    ),
+    loadPictures(TITLE_PICTURES),
+  ]);
+  if (!mayShow()) {
+    film.close();
+    return undefined;
+  }
+  const back = document.activeElement as HTMLElement | null;
+  const layer = document.createElement("section");
+  layer.className = "story-comic is-premiere";
+  layer.classList.toggle("is-moving", film.moving);
+  layer.setAttribute("role", "dialog");
+  layer.setAttribute("aria-modal", "true");
+  layer.setAttribute("aria-label", t("storymap.title"));
+  layer.tabIndex = -1;
+  layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
+  layer.style.setProperty("--el", `var(--el-${PREMIERE_FILM.element})`);
+  layer.innerHTML = `<button type="button" class="sp-skip">${esc(t("storyintro.skip"))}</button>`;
+  layer.prepend(film.pages);
+  document.body.append(layer);
+
+  return new Promise((resolve) => {
+    let titled = false,
+      closed = false;
+    const showTitle = () => {
+      if (titled) return;
+      titled = true;
+      film.toTitle();
+      const title = document.createElement("div");
+      title.className = "sp-title";
+      title.innerHTML = titleMarkup();
+      layer.append(title);
+      layer.classList.add("is-titled");
+      // Tab goes to its buttons from here; none starts with a ring round it.
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    };
+    const close = (choice: PremiereChoice) => {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("keydown", onKey, true);
+      // The Lobby moves again under it from this frame (LOBBY_HIDERS).
+      layer.setAttribute("data-ui-leaving", "");
+      const gone = () => {
+        film.close();
+        layer.remove();
+        resolve(choice);
+      };
+      if (choice === "lobby") back?.focus?.({ preventScroll: true });
+      if (!film.moving) return gone();
+      layer.classList.add("is-closing");
+      setTimeout(gone, CLOSE_MS);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && !titled) event.preventDefault();
+      if (!["Escape", "Enter", " "].includes(event.key)) return;
+      // On the title, Enter and Space press the button that has the focus.
+      if (titled && event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (titled) close("lobby");
+      else showTitle();
+    };
+    layer.addEventListener("click", (event) => {
+      const choice = (event.target as Element).closest<HTMLElement>(
+        "[data-premiere]",
+      )?.dataset.premiere as PremiereChoice | undefined;
+      if (choice) close(choice);
+      else showTitle();
+    });
+    layer.addEventListener("pointerdown", () => audio?.unlock());
+    document.addEventListener("keydown", onKey, true);
+    layer.focus({ preventScroll: true });
+    film.play(layer, showTitle);
+  });
+}
