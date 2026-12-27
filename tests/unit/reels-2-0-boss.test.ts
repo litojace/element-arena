@@ -91,6 +91,20 @@ describe("a boss that attacks on cue", () => {
     expect(arena.players[0]).toMatchObject({ hp: 120 });
   });
 
+  it("leaves each of the twins its own share of its own half", () => {
+    const { arena } = raid();
+    Object.assign(arena.players[1], { raidBoss: true });
+    Object.assign(arena.raid, { maxHp: 1000 });
+    bossOnCue(cue({ health: [0.1, 0.4] }), () => raid().arena).before(arena, 0);
+    expect(arena.players.slice(0, 2)).toMatchObject([{ hp: 50 }, { hp: 200 }]);
+  });
+
+  it("says when the shares are not one for each boss", () => {
+    const { arena } = raid();
+    const boss = bossOnCue(cue({ health: [0.1, 0.4] }), () => raid().arena);
+    expect(() => boss.before(arena, 0)).toThrow("2 shares of health");
+  });
+
   it("says when there are no twins to wear down", () => {
     const { arena } = raid();
     const boss = bossOnCue(cue({ stagger: 90 }), () => raid().arena);

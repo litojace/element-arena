@@ -37,8 +37,9 @@ export type BossCue = {
    * is staggered, its core open. */
   stagger?: number;
   /** The share of its health it has left as the fight starts, 0 to 1. The chapter
-   * must be the one the game gives that share (raid.ts: the last from 33%). */
-  health?: number;
+   * must be the one the game gives that share (raid.ts: the last from 33%). Of
+   * the Storm Twins, one share for each: Fizz's, then Crackle's. */
+  health?: number | [fizz: number, crackle: number];
 };
 
 /** The raid's own rolls (its seed, its picks), the same ones for each seed. */
@@ -91,11 +92,16 @@ function wear(arena: any, { stagger }: BossCue) {
  * minutes, a film has seconds. */
 function hurt(arena: any, { health }: BossCue) {
   if (health === undefined) return;
-  if (arena.raid.twins)
+  const bosses = arena.players.filter((p: any) => p.raidBoss);
+  const shares = [health].flat();
+  if (shares.length !== bosses.length)
     throw new Error(
-      `boss: ${arena.raid.boss} are two, each with its own health`,
+      `boss: ${shares.length} shares of health for ${arena.raid.boss}, who is ${bosses.length}`,
     );
-  arena.players.find((p: any) => p.raidBoss).hp = arena.raid.maxHp * health;
+  const each = arena.raid.maxHp / bosses.length;
+  bosses.forEach((boss: any, i: number) => {
+    boss.hp = each * shares[i];
+  });
 }
 
 /** Whether it comes without a warning: in its last chapter Inkpurr splits at

@@ -37,6 +37,8 @@ it("sets each one's numbers on a raid boss aside, and nobody else's", async () =
   expect(at(B, BOSS)).toEqual([[170, 175], 20]);
   expect(at(A, BOSS)).toEqual([[100, 155], 0]);
   expect(at(B, A)).toEqual([[100, 155], 0]);
+  // The second of two bosses has them on its other side.
+  expect(at(B, "raid-crackle")).toEqual([[30, 175], 20]);
 });
 
 /** A number as the patch knows it, 60 by 30 round where its hit is, and its
@@ -86,6 +88,14 @@ describe("as they come up", () => {
     expect([...rest, newest].map((l) => l.going)).toEqual(
       Array(AT_ONCE).fill(false),
     );
+  });
+
+  it("one shot through both twins leaves its number on each", () => {
+    const on = [hit(A, 25), hit(A, 25, "raid-crackle", 300)];
+    expect(on.map(({ going, shown }) => [going, shown])).toEqual([
+      [false, true],
+      [false, true],
+    ]);
   });
 
   it("a big one stays, and no small one of the same fighter lies on it", () => {

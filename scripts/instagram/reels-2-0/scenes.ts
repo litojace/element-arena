@@ -6,6 +6,7 @@
 import { CHAMPION_FIGHTS } from "./champion-fights";
 import { CRAGMUFF_REEL } from "./cragmuff-reel";
 import { INKPURR_REEL } from "./inkpurr-reel";
+import { STORM_TWINS_REEL } from "./storm-twins-reel";
 import { RAID_FIGHTS } from "./raid-fights";
 import { RAID_SCENES } from "./raid-scenes";
 import type { Scene } from "./scene";
@@ -19,5 +20,6 @@ export const SCENES: Record<string, Scene> = {
   ...CRAGMUFF_REEL,
   ...TIDELOTL_REEL,
   ...INKPURR_REEL,
+  ...STORM_TWINS_REEL,
   ...CHAMPION_FIGHTS,
 };

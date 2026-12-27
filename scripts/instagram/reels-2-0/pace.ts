@@ -32,6 +32,7 @@ const SHOWS: Record<string, number | "stays"> = {
   thunderstorm: "stays",
   // Its lantern burns for two seconds, then bursts into a moth.
   "radiant-flare": 3.3,
+  "mountain-wake": "stays",
 };
 /** How long an attack of the boss still fills the picture after its blow (s):
  * a ram stops at its stone, a dive ends in a column of water, rocks in dust. */
@@ -41,6 +42,8 @@ const AFTER: Partial<Record<BossAttack["kind"], number>> = {
   debris: 0.6,
   // Its blobs land, and the cats stand up out of them.
   split: 0.7,
+  // Its cymbals swing apart and fade.
+  thunderclap: 0.6,
 };
 
 export type Moment = { what: string; from: number; to: number };

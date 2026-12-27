@@ -127,11 +127,21 @@ const TRAIL_FROM_THE_BAR: Patches = {
  */
 async function placeBossBar(page: Page, { left, top, width, larger }: BossBar) {
   const hud = "#raid-hud#raid-hud#raid-hud";
-  const parts = [".raid-boss-heading > b", ".raid-boss-health"];
+  // Over the game's own rules for a raid's HUD, `!important` too.
+  const inFight = `body.battle-raid #battle ${hud}`;
+  const parts = [
+    ".raid-boss-heading > b",
+    ".raid-boss-health",
+    // The Storm Twins' own two, one under the other: beside each other they are
+    // too narrow here for "REVIVES IN 7s".
+    ".raid-twin-health",
+  ];
   const shown = parts.flatMap((part) => [`${hud} ${part}`, `${hud} ${part} *`]);
   await page.addStyleTag({
-    content: `body.battle-raid #battle ${hud} { position: fixed !important; inset: ${top}px auto auto ${left}px !important; width: ${width / larger}px !important; max-width: none !important; margin: 0 !important; padding: 0 !important; transform: scale(${larger}) !important; transform-origin: 0 0 !important; z-index: 9; opacity: var(--film-boss-bar, 0) !important; }
+    content: `${inFight} { position: fixed !important; inset: ${top}px auto auto ${left}px !important; width: ${width / larger}px !important; max-width: none !important; margin: 0 !important; padding: 0 !important; transform: scale(${larger}) !important; transform-origin: 0 0 !important; z-index: 9; opacity: var(--film-boss-bar, 0) !important; }
       ${shown.map((part) => `.reel-stage.reel-stage > ${part}`).join(",\n")} { visibility: visible !important; opacity: 1 !important; }
+      ${inFight} .raid-twin-health { flex-direction: column !important; gap: 4px !important; }
+      ${inFight} .raid-twin-bar { flex: none !important; }
       ${hud} .raid-boss-heading > b { -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }`,
   });
 }

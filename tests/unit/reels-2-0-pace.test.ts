@@ -27,6 +27,8 @@ const FILMS = [
     // Still, for whoever looks for the shadow.
     moves: 0,
   },
+  { film: "twins-late", story: ["thunderclap", "mountain-wake"], moves: 0 },
+  { film: "twins-both", story: [], moves: 0 },
 ];
 
 describe.each(FILMS)("$film leaves the eye time", (told) => {

@@ -33,9 +33,11 @@ export type Act = { at: number } &
     /** Turns to it and keeps looking, without a swing; `null`: it looks where it
      * goes again. */
     | { look: Target | null }
-    /** From then on it fights the boss round this spot, `roam` world units about
-     * it, between whatever else it is told (skirmish.ts). */
-    | { fight: Place; roam?: number }
+    /** From then on it fights its `foe` (the boss) round this spot, `roam` world
+     * units about it, between whatever else it is told (skirmish.ts); `null`:
+     * it stops, and does only what it is told. */
+    | { fight: Place; roam?: number; foe?: Target }
+    | { fight: null }
   );
 /** One list each, in the order of the battle's fighters. */
 export type Script = Act[][];
@@ -72,7 +74,7 @@ class Player {
   private foe: Target | null = null;
   private looks?: Target;
   private rests = 0;
-  private ground?: { at: At; roam: number };
+  private ground?: { at: At; roam: number; foe: Target };
   private cast = -Infinity;
   private readonly skirmisher: Skirmisher;
 
@@ -120,7 +122,13 @@ class Player {
     for (const act of this.acts) {
       if (Math.round(act.at * FPS) !== frame) continue;
       if ("fight" in act)
-        this.ground = { at: at(act.fight), roam: act.roam ?? ROAM };
+        this.ground = act.fight
+          ? {
+              at: at(act.fight),
+              roam: act.roam ?? ROAM,
+              foe: act.foe ?? BOSS,
+            }
+          : undefined;
       if ("run" in act) {
         this.send(act.run, frame);
         this.exactly = !!act.exactly;
@@ -208,11 +216,12 @@ class Player {
     body?: Body,
   ) {
     const { basic } = CHARACTERS[me.character as CharacterId];
-    const { x, y } = placeOf(BOSS, players);
+    const { foe, ...ground } = this.ground!;
+    const { x, y } = placeOf(foe, players);
     const steps = this.skirmisher.move(
       me,
       { x, y, body },
-      { ...this.ground!, reach: basic.range - RULES.radius / 2 },
+      { ...ground, reach: basic.range - RULES.radius / 2 },
       others,
       frame,
       this.ready(frame),

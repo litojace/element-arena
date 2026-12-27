@@ -19,6 +19,8 @@ export const BOSS_BAR = {
 };
 /** How far down the words sit in a Reel with the bar. */
 export const UNDER_BAR = KEEP.top + BAR.height;
+/** The same under two bars, one under the other (the Storm Twins'). */
+export const UNDER_TWO_BARS = UNDER_BAR + 52;
 
 /** Seconds it takes to come, and to go. */
 const COMES = 0.3;

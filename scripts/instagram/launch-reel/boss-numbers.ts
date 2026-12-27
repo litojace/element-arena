@@ -7,6 +7,12 @@
  */
 import type { Patches } from "../../app-store/preview/battles";
 
+/** The second of a boss that is two (raid-storm-twins.ts). It stands to the right
+ * of the first, so its numbers come up on its other side: `right` turned round. */
+const SECOND = "raid-crackle";
+/** Whether a hit is on the boss, as the client asks it. */
+const ON_BOSS = `(event.target?.startsWith("raid-boss") || event.target === "${SECOND}")`;
+
 /** World units right of the game's own place and down from it, by seat. */
 export type Aside = Readonly<
   Record<string, readonly [right: number, down: number]>
@@ -28,10 +34,10 @@ export const RISES = 36;
  * not shown, and any other gives way to the newest.
  */
 export const TAKES_OVER = `{
-      const onBoss = !!event.target?.startsWith("raid-boss");
+      const onBoss = ${ON_BOSS};
       // Where the film wants it: open-fight.ts keeps other words off the edges.
       if (onBoss) label.x = event.x + right;
-      const of = onBoss ? event.source : event.target ?? event.owner;
+      const of = onBoss ? event.source + event.target : event.target ?? event.owner;
       const up = (window.__filmNumbers ?? []).filter((n) => n.label.active);
       const mine = label.getBounds();
       const touches = (n) => {
@@ -60,7 +66,8 @@ export const TAKES_OVER = `{
 export const onTheBoss = (aside: Aside): Patches[string] => [
   [
     "const label = kit.addBattleText(\n      this,\n      event.x,\n      event.y - 45,",
-    `const [right, down] = event.target?.startsWith("raid-boss") ? ${JSON.stringify(aside)}[event.source] ?? [0, 0] : [0, 0];
+    `const [out, down] = ${ON_BOSS} ? ${JSON.stringify(aside)}[event.source] ?? [0, 0] : [0, 0];
+    const right = event.target === "${SECOND}" ? -out : out;
     const label = kit.addBattleText(
       this,
       event.x + right,
