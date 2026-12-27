@@ -2,3 +2,31 @@ c1-hard-5000 sunbara 52.9% of 102 (±4.9)
    coilemur 0 astrabun 0 shadopus 0 auralynx 17 pangrove 17 cindrake 33 mossloth 50 wombolde 50 terradon 50 pyranda 67 glacelle 67 voltkit 83 duskveil 83 halcyra 83 lumoth 100 mystowl 100 tidefin 100
 c1-human-5000 sunbara 58.8% of 102 (±4.9)
    halcyra 0 voltkit 17 shadopus 17 lumoth 33 tidefin 33 coilemur 50 pyranda 50 mossloth 67 glacelle 67 auralynx 67 duskveil 67 mystowl 67 terradon 83 wombolde 83 astrabun 100 pangrove 100 cindrake 100
+main2 duel hard
+170 matches, the healer's side won 51.2%, 10.03 casts a match
+  for itself (1705): hurt, inside 53.6%  healed 10.5 HP a cast (caster 10.5, mates 0.0)  lost 40.4  knocked out 5.5%  crossings 1.41  turns 1.29/s  still 7%
+c1 duel hard
+170 matches, the healer's side won 62.4%, 9.51 casts a match
+  for itself (1616): hurt, inside 82.2%  healed 16.4 HP a cast (caster 16.4, mates 0.0)  lost 30.3  knocked out 3.7%  crossings 0.84  turns 1.07/s  still 4%
+main2 duel normal
+170 matches, the healer's side won 67.1%, 11.96 casts a match
+  for itself (2033): hurt, inside 53.1%  healed 9.7 HP a cast (caster 9.7, mates 0.0)  lost 23.7  knocked out 2.9%  crossings 1.43  turns 1.13/s  still 6%
+c1 duel normal
+170 matches, the healer's side won 67.1%, 14.46 casts a match
+  for itself (2459): hurt, inside 83.8%  healed 15.5 HP a cast (caster 15.5, mates 0.0)  lost 18.5  knocked out 1.3%  crossings 0.90  turns 0.82/s  still 4%
+main2 duel easy
+170 matches, the healer's side won 47.1%, 7.53 casts a match
+  for itself (1280): hurt, inside 50.7%  healed 9.0 HP a cast (caster 9.0, mates 0.0)  lost 19.1  knocked out 3.3%  crossings 1.57  turns 0.89/s  still 5%
+c1 duel easy
+170 matches, the healer's side won 50.0%, 7.15 casts a match
+  for itself (1215): hurt, inside 55.9%  healed 9.9 HP a cast (caster 9.9, mates 0.0)  lost 19.5  knocked out 2.3%  crossings 1.58  turns 0.80/s  still 4%
+main2 duel human
+170 matches, the healer's side won 55.3%, 10.07 casts a match
+  for itself (1712): hurt, inside 52.3%  healed 10.3 HP a cast (caster 10.3, mates 0.0)  lost 42.3  knocked out 5.0%  crossings 1.34  turns 1.43/s  still 6%
+c1 duel human
+170 matches, the healer's side won 65.3%, 9.92 casts a match
+  for itself (1687): hurt, inside 84.6%  healed 16.9 HP a cast (caster 16.9, mates 0.0)  lost 30.6  knocked out 3.2%  crossings 0.73  turns 1.16/s  still 4%
+c1 teams hard
+100 matches, the healer's side won 59.0%, 9.62 casts a match
+  for itself (518): hurt, inside 80.0%  healed 19.6 HP a cast (caster 15.8, mates 3.8)  lost 37.2  knocked out 8.1%  crossings 0.95  turns 1.15/s  still 5%
+  for a teammate (444): hurt, inside 64.1%  healed 30.5 HP a cast (caster 6.0, mates 24.5)  lost 62.2  knocked out 13.3%  crossings 1.59  turns 1.64/s  still 10%
