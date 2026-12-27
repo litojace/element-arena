@@ -135,6 +135,11 @@ export interface ComicActor {
    */
   emptyHands?: true;
   /**
+   * Side on, its arms hang and what it holds points at the ground: at rest, a blade in the paw points ahead, and in a close-up that reads as
+   * an attack. Champions only, "you" too, whatever the skin holds.
+   */
+  armsLow?: true;
+  /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
