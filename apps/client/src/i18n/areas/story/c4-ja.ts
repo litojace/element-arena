@@ -33,12 +33,12 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.explain":
     "上への道なら知ってる！なんでいつも跳ねてるかって？長い話なの。",
   "story.ch4.opening.anyway":
-    "それはさておき！まばたきしたら消えてる。文字どおり。",
+    "それはさておき！まばたきしたら消えてるよ。ほんとに。",
   "story.ch4.opening.catchMe": "つかまえたら教えてあげる！",
   "story.ch4.roof.title": "もれてきた",
   "story.ch4.roof.caughtMe": "うん、つかまった。あとで話すよ。約束。",
-  "story.ch4.roof.except": "全部見えてたよ。ただし—",
-  "story.ch4.roof.myNap": "—この昼寝だけは。ぐう。",
+  "story.ch4.roof.except": "全部見えてたよ。見えなかったのは—",
+  "story.ch4.roof.myNap": "—この昼寝だけ。ぐう。",
   "story.ch4.roof.strongest": "…最強…空でいちばん…",
   "story.ch4.roof.itLeaked":
     "…Zestの夢だ。もれてきてる。あの中なら、誰でも必殺技がすぐ使える。",
@@ -64,7 +64,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.dontLook":
     "下は見ないで。…って言いながら、いつも見ちゃうんだけど。",
   "story.ch4.edge.allFive":
-    "五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。",
+    "五つ全部！これ、わたしの。ちゃんと時間に起きる夢なんだ。",
   "story.ch4.edge.backTitle": "ちゃんと起きる夢",
   "story.ch4.dome.foresee": "星が見える。きみの上に。三秒後。",
   "story.ch4.dome.isThatWhat": "起きてるときのMystowlって、あんな感じ？",
@@ -78,7 +78,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.thatWasMe":
     "あのエコー、わたしにそっくり。何でもお見通し。自分でもうっとうしい。",
   "story.ch4.dome.proveMeWrong":
-    "次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。",
+    "次にきみが何をするかも知ってる。その予想を、裏切ってみせて。お願い。",
   "story.ch4.bridge.title": "これは見えなかった",
   "story.ch4.bridge.lastBridge": "その夜。Snoozakuの巣の手前、最後の橋の上。",
   "story.ch4.bridge.didntSee": "今のは見えなかった。くやしい。すばらしい。",
@@ -147,21 +147,21 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.notMountain": "Cragmuffは、山のせいじゃないって言ってた。",
   "story.ch4.evening.notSea": "Tidelotlは、海のせいじゃないって。",
   "story.ch4.evening.hidesBetter":
-    "Inkpurrが言うには、それは猫百匹より隠れるのがうまい。",
+    "相手は猫百匹より隠れるのがうまいって、Inkpurrが言ってた。",
   "story.ch4.evening.inMyMouth":
-    "口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。",
+    "口の中にあったんだよ。うるさくて、まちがってた。で、隠れたんだ。",
   "story.ch4.evening.notAKeeper": "じゃあ、キーパーの誰でもない。別の何かだ。",
   "story.ch4.evening.gettingWorse": "ひびきのずれが、もっとひどくなったら？",
   "story.ch4.evening.hearNothing":
     "いつか、誰かと手合わせしても、何も聞こえなくなる。",
   "story.ch4.evening.nothingAtAll": "…何も？まったく？",
   "story.ch4.evening.weFindIt":
-    "何かがうろついて、ひびきをずらしてる。だから、見つける。",
-  "story.ch4.evening.weStopIt": "そして、止める。",
+    "何かがうろついて、ひびきをずらしてるんだ。だったら、見つけよう。",
+  "story.ch4.evening.weStopIt": "で、止めよう。",
   "story.ch4.evening.outThere":
     "歌は音の集まり。そのどこかに、まちがった音がひとつ混じってる。",
   "story.ch4.evening.theWrongNote": "…まちがった音。",
-  "story.ch4.evening.youIn": "Mystowl？いっしょに来る？",
+  "story.ch4.evening.youIn": "Mystowl？一緒に来る？",
   "story.ch4.evening.somebodyShould": "…行くよ。誰かが行かないと。",
   "story.ch4.evening.whereStart": "で、どこから始める？",
   "story.ch4.evening.nobodysSlept": "何週間も、誰も眠れてないところから。",
@@ -197,7 +197,7 @@ const lines: Lines<typeof storyC4> = {
   "story.sofar.c4.one":
     "会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。",
   "story.sofar.c4.two":
-    "それを「まちがった音」と呼ぶ。見つけに行く。Mystowlは、黙ってしまった。",
+    "それを「まちがった音」と名づけて、探しに行く。でもMystowlは、黙ってしまった。",
   "story.name.c4-t1": "まばたき",
   "story.name.c4-t2": "強くなる夢",
   "story.name.c4-t4": "大きくなる夢",
