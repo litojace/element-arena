@@ -145,11 +145,12 @@ const face: Field = flow([
   [ball(vec(0, 178, 14), vec(64, 57, 44)), 0.1],
   [ball(vec(0, 164, 36), vec(36, 28, 26)), 14],
 ]);
-const TASSEL = vec(82, 233, 22),
+const CLASP = vec(25, 74, 96),
+  TASSEL = vec(82, 233, 22),
   FALLEN: [Vec, number, number, number][] = [
     [vec(-142, 9, 52), 15, 0.5, -0.95],
     [vec(146, 8, 40), 13, -0.3, -1.05],
-    [vec(112, 7, 118), 8.5, 0.9, -1.05],
+    [vec(130, 8, 116), 9.5, 0.45, -0.8],
   ];
 const PARTS: Part[] = [
   {
@@ -212,6 +213,11 @@ const PARTS: Part[] = [
     "tassel",
     near(TASSEL, 20, posed(TASSEL, { roll: 0.3 }).field(star(14, 6))),
   ),
+  // Its heart: the star that pins the quilt shut.
+  goldStar(
+    "clasp",
+    near(CLASP, 22, posed(CLASP, { roll: -0.15, tip: 0.1 }).field(star(16, 8))),
+  ),
   ...FALLEN.map(([at, r, roll, tip], i) =>
     goldStar(
       `fallen${i}`,
@@ -225,7 +231,7 @@ export function paintBurrito(ctx: Ctx) {
   const at = (x: number, y: number, z: number) => FRONT.at(vec(x, y, z));
   nostrils(ctx, at(-34, 98, 126), -0.2);
   for (const side of [-1, 1] as const) {
-    blush(ctx, at(43 * side, 162, 52), 12, 8, DREAM.blush, 0.6);
+    blush(ctx, at(39 * side, 163, 52), 10, 7.5, DREAM.blush, 0.6);
     openEye(
       ctx,
       {

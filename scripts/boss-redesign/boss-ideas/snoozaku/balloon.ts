@@ -104,7 +104,7 @@ const knit = plain({ ramp: DREAM.knit, sheen: 0.22, rim: 0.3, sky: "#bfb4ff" }),
 const onCap = (x: number, y: number) => {
   let z = 110;
   while (cap.field(x, y, z) > 0.5 && z > -40) z -= 0.5;
-  return vec(x, y, z + 1);
+  return vec(x, y, z + 3.5);
 };
 const CAP_STARS: [Vec, number][] = [
   [onCap(-10, 262), 8],
@@ -234,7 +234,7 @@ const PARTS: Part[] = [
       near(
         at,
         r + 4,
-        posed(at, { roll: i * 0.7, tip: -0.35 }).field(star(r, 4)),
+        posed(at, { roll: i * 0.35 - 0.1, tip: -0.2 }).field(star(r, 4)),
       ),
       0.1,
     ),
@@ -243,6 +243,7 @@ const PARTS: Part[] = [
 export function paintBalloon(ctx: Ctx) {
   // In the air: its shade is small and soft, and lies clear of it.
   floorShade(ctx, 4, 6, 96, 25, "#241a4a", 0.5);
+  floorShade(ctx, 44, 13, 27, 8, "#241a4a", 0.6);
   paintScene(ctx, PARTS, FRONT, false);
   const at = (x: number, y: number, z: number) => FRONT.at(vec(x, y, z));
   // Blown up tight, it shines as a balloon does.

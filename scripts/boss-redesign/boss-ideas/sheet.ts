@@ -49,6 +49,28 @@ const SHEETS: Record<string, BossSheet> = {
     high: 740,
     top: 130,
   },
+  somnara: {
+    title: "Snoozaku: ý tưởng riêng, không theo tranh bìa",
+    ideas: [
+      {
+        look: "balloon",
+        name: "A. Bong bóng no giấc mơ",
+        story:
+          "Ăn nhiều giấc mơ quá nên phồng lên, bay lơ lửng mà vẫn ngủ. Phải cột vào ngôi sao cho khỏi trôi mất.",
+      },
+      {
+        look: "burrito",
+        name: "B. Năm phút nữa thôi",
+        story:
+          "Không chịu ra khỏi giường nên quấn luôn cả bầu trời đêm làm chăn đi đánh nhau, sao rụng đầy sân.",
+      },
+    ],
+    unit: 0.8 * 0.9,
+    feet: 750,
+    zoom: 2.3,
+    high: 640,
+    top: 120,
+  },
   tidewyrm: {
     title: "Tidelotl: ý tưởng riêng, không theo tranh bìa",
     ideas: [

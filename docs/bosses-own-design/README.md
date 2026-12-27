@@ -64,3 +64,30 @@ gills.
 water is kept. The cheeks can swell before a wave and hang empty after it, so the
 body itself tells players what comes next. B has the stronger outline, but its
 hairdo has to vanish and grow back each time it dives or makes a wave.
+
+## Snoozaku: `snoozaku-1.webp`
+
+**A. Full of dreams.** It ate so many that it blew up like a balloon and floated
+off, still asleep. Its knot is tied to a star so that it won't drift away.
+
+**B. Five more minutes.** It wouldn't get out of bed, so it came to the fight
+rolled in the whole night sky, with stars dropping out of its quilt.
+
+| Skill                                  | A starts from                                       | B starts from                              |
+| -------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
+| Lullaby Rings, Thunder Snore           | the trunk's end                                     | the trunk's end                            |
+| Trunk Slam                             | the trunk, swung as it drops to the floor           | the trunk, out of the quilt                |
+| Dream Bubbles                          | the trunk's end, and the belly shrinks a little     | the trunk's end                            |
+| Falling Stars                          | the gold star, yanked up by its string              | the quilt, shaken out                      |
+| Dream Sequence, Twin Dream, Dream Tide | the dreams in its belly, pressing out one at a time | the quilt, thrown open                     |
+| Its weak spot                          | the star it swallowed, on its belly                 | the gold star that pins the quilt together |
+
+From the side: A is a ball with the trunk ahead of it and the string below; B is
+a bell with only the trunk and toes out. From the back: A shows a round back,
+ears and cap; B is all quilt and stars, with the hood's tip hanging over it.
+
+**Recommended: A.** It is asleep in the air, which no other boss is, and its
+belly shows what the next dream will be. Letting its air out is a ready-made
+defeat. It needs a new way to move (it drifts, it doesn't walk), and its shadow
+has to stay on the hit area, since the body is above it. B is cosy and simpler
+to build, but the quilt hides most of its animal.

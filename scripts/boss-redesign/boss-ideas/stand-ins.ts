@@ -41,7 +41,7 @@ export const snoozakuIdea = (idea: string): SnoozakuDesign => ({
   pieces: onePicture({
     paint: IDEAS[idea],
     size: 0.9,
-    floor: 26,
+    floor: 10,
     box: BOX,
     q: 1,
   }),

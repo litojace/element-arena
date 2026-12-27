@@ -38,6 +38,9 @@ export const coat = fur(DREAM.fur, () => vec(0, -0.93, 0.36), 0.06),
   }),
   nail = plain({ ramp: DREAM.nail, sheen: 0.5, wet: 0.5 });
 
+/** Where along it the creases run: not at its root, nor on its soft end. */
+const creased = (way: number) =>
+  smooth(0.12, 0.3, way) * smooth(0.82, 0.7, way);
 /** Its trunk, ringed with soft creases, rosy where it breathes. */
 export function trunk(points: (Vec & { r: number })[], tip: Vec): Part[] {
   const path = tube(curve(points, 9)),
@@ -52,11 +55,11 @@ export function trunk(points: (Vec & { r: number })[], tip: Vec): Part[] {
         const d = path.field(x, y, z);
         if (d > 5) return d - 1;
         const w = path.place(vec(x, y, z)).way;
-        return d - 0.7 * Math.sin(w * 46) * smooth(0.12, 0.3, w);
+        return d - 0.7 * Math.sin(w * 46) * creased(w);
       }),
       paint: (h) => {
         const w = path.place(h.p).way,
-          crease = smooth(-0.55, -1, Math.sin(w * 46)) * smooth(0.12, 0.3, w);
+          crease = smooth(-0.55, -1, Math.sin(w * 46)) * creased(w);
         return blend(coat(h, -0.11 * crease), rosy(h), smooth(0.84, 0.93, w));
       },
       ink: INK,
