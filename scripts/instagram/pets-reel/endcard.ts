@@ -5,7 +5,8 @@
  * Instagram's clear area (nothing above 250 px or below 1580 px), clear of
  * the fighters' heads. Each fades in; nothing blinks.
  */
-import { ease, W, type G } from "../christmas-reel/kit";
+import { ease, picture, W, type G } from "../christmas-reel/kit";
+import badgeUrl from "./app-store-white.svg?url";
 import { END_CARD } from "./story";
 
 const ANTON = "/assets/fonts/anton-latin-400-normal.woff2";
@@ -14,6 +15,18 @@ const INK = "#1b1530";
 const CREAM = "#fff8e6";
 const GOLD = { top: "#ffdc70", foot: "#ffc33c" };
 export const END = END_CARD;
+/**
+ * Apple's own white App Store badge (owner, 28 Dec), its file untouched
+ * (toolbox.marketingtools.apple.com, white, en-us), by Apple's rules: one in
+ * the film, never angled or animated (it only shares the card's fade), clear by
+ * a quarter of its height all round, and Apple credited once.
+ */
+const BADGE = { height: 124, wide: 119.66407 / 40, top: 620 };
+const CREDIT = [
+  "Apple, the Apple logo and App Store are trademarks of Apple Inc.,",
+  "registered in the U.S. and other countries.",
+];
+const CREDIT_AT = { y: 806, line: 32, size: 25 };
 
 /** No font fallback: a letter the font lacks measures as whatever stands behind it. */
 function mustDraw(font: string, text: string) {
@@ -36,7 +49,8 @@ export async function makeEndCard() {
     document.fonts.add(await new FontFace(family, `url(${url})`, desc).load());
   }
   mustDraw("400 100px Anton", "TUSSLETAILS PLAY FREE");
-  mustDraw("600 40px Archivo", "In-App Purchases");
+  mustDraw("600 40px Archivo", "In-App Purchases" + CREDIT.join(""));
+  const badge = await picture(badgeUrl);
 
   const words = (
     g: G,
@@ -95,6 +109,24 @@ export async function makeEndCard() {
         g.fillStyle = fill;
         g.fillText(text, x, 360);
       }
+    }
+    // (Not on the story still: it has the wordmark and PLAY FREE alone.)
+    if (a && !dy) {
+      const { height, wide, top } = BADGE;
+      g.drawImage(badge, (W - height * wide) / 2, top, height * wide, height);
+      g.font = `600 ${CREDIT_AT.size}px Archivo`;
+      g.textAlign = "center";
+      g.lineJoin = "round";
+      g.strokeStyle = INK;
+      g.lineWidth = 5;
+      g.wordSpacing = "3px";
+      g.fillStyle = CREAM;
+      CREDIT.forEach((text, i) => {
+        const y = CREDIT_AT.y + i * CREDIT_AT.line;
+        g.strokeText(text, W / 2, y);
+        g.fillText(text, W / 2, y);
+      });
+      g.wordSpacing = "0px";
     }
     if (b) {
       g.globalAlpha = b;
