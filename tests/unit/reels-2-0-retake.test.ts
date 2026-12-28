@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { changedIn } from "../../scripts/instagram/reels-2-0/changed";
 import { COVERS } from "../../scripts/instagram/reels-2-0/covers";
-import { fightsOf } from "../../scripts/instagram/reels-2-0/kept";
+import { drawnOver, fightsOf } from "../../scripts/instagram/reels-2-0/kept";
 import { filmsHeard, soundsOf } from "../../scripts/instagram/reels-2-0/mix";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
@@ -39,6 +39,19 @@ test("a Reel's fights are those it shows and its cover's, each once", () => {
   // Its opening's window and its line-up are no fights.
   expect(fightsOf("1-roster")).toEqual(["roster-last"]);
   expect(() => fightsOf("7-none")).toThrow('no Reel "7-none"');
+});
+
+// A retake kept the old picture in its opening's window.
+test("a Reel's opening is drawn again over its new film, before its words", () => {
+  expect(drawnOver("snoozaku")).toEqual([
+    ["opening.ts", "snoozaku", "window"],
+    ["draw.ts", "snoozaku"],
+  ]);
+  expect(drawnOver("1-roster")).toEqual([
+    ["lineup.ts"],
+    ["opening.ts", "1-roster", "window"],
+    ["draw.ts", "1-roster"],
+  ]);
 });
 
 test("every cover is a frame its fight has, of a Reel with a first line", () => {

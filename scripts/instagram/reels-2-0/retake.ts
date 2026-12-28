@@ -13,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, renameSync } from "node:fs";
 import { changedIn } from "./changed";
 import { COVERS, makeCover } from "./covers";
-import { fightsOf } from "./kept";
+import { drawnOver, fightsOf } from "./kept";
 import { soundsOf } from "./mix";
 import { OUT } from "./plan";
 import { SCENES } from "./scenes";
@@ -84,8 +84,7 @@ for (const film of fights)
   if (existsSync(raw(film))) renameSync(raw(film), before(film));
 spec("record.spec.ts", { SCENES: fights.join(",") });
 
-if (shown.includes("lineup")) tool("lineup.ts");
-tool("draw.ts", name);
+for (const [file, ...args] of drawnOver(name)) tool(file, ...args);
 if (shown.includes("lineup")) step("python3", [`${HERE}/lineup-picture.py`]);
 tool("edit.ts", name);
 if (existsSync(kept)) layUnder(`${OUT}/${name}.mp4`, kept);
