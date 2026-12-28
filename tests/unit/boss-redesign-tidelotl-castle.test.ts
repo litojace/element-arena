@@ -71,6 +71,14 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
     },
   );
 
+  it("keeps its slit eyes through its attacks in the last chapter", () => {
+    const smug = { 1: 0, 2: 0, 3: 0 };
+    for (const { phase, asked } of moments())
+      if (frame(asked).pose.expr === "smug") smug[phase as 1 | 2 | 3]++;
+    expect(smug[3]).toBe(0);
+    expect(smug[1]).toBeGreaterThan(0);
+  });
+
   it("keeps its arms' lengths in every move", () => {
     for (const { name, phase, asked } of moments()) {
       const bones = bonesOf(frame(asked).pose, phase);

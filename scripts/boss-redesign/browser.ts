@@ -36,6 +36,11 @@ export async function withPage(
       reducedMotion:
         process.env.MOTION === "reduced" ? "reduce" : "no-preference",
     });
+    // GRAPHICS=low plays it at that graphics level (Auto otherwise).
+    await page.addInitScript(
+      (level) => localStorage.setItem("ea-graphics", level),
+      process.env.GRAPHICS ?? "auto",
+    );
     page.on("pageerror", (e) => console.error("page error:", e.message));
     await work(page);
   } finally {
