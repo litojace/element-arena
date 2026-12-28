@@ -4,15 +4,15 @@ The raid's storage IDs stay stable. They are used by clears, run receipts,
 daily schedules, rewards and equipped cosmetics. Renaming a creature does
 not create a second boss or delete the player's progress.
 
-| Storage ID  | Display name / identity           | Arena          | Splash filename |
-| ----------- | --------------------------------- | -------------- | --------------- |
-| grumblecrag | Cragmuff, crystal-horned ram      | Raid Coliseum  | grumblecrag     |
-| tidewyrm    | Tidelotl, pearl-browed axolotl    | Lagoon         | tidewyrm        |
-| gloomshade  | Inkpurr, living ink cat           | Lantern Yard   | gloomshade      |
-| somnara     | Snoozaku, sleepy violet tapir     | Cloud Deck     | somnara         |
-| prismatail  | Prismell, iridescent-shell snail  | Sun Atrium     | prismatail      |
-| emberwing   | Lumiwick, paper sky lantern       | Sky Terrace    | emberwing       |
-| storm-twins | Fizz and Crackle, thunder jellies | Conductor Ring | storm-twins     |
+| Storage ID  | Display name / identity                | Arena          | Splash filename |
+| ----------- | -------------------------------------- | -------------- | --------------- |
+| grumblecrag | Cragmuff, crystal-horned ram           | Raid Coliseum  | grumblecrag     |
+| tidewyrm    | Tidelotl, pearl-browed axolotl         | Lagoon         | tidewyrm        |
+| gloomshade  | Inkpurr, living ink cat                | Lantern Yard   | gloomshade      |
+| somnara     | Snoozaku, sleepy violet tapir          | Cloud Deck     | somnara         |
+| prismatail  | Prismell, iridescent-shell snail       | Sun Atrium     | prismatail      |
+| emberwing   | Lumiwick, paper sky lantern            | Sky Terrace    | emberwing       |
+| storm-twins | Fizz and Crackle, a plug and an outlet | Conductor Ring | storm-twins     |
 
 Splash filenames use the stable storage IDs above, including `emberwing`
 for Lumiwick, `somnara` for Snoozaku and `prismatail` for Prismell.

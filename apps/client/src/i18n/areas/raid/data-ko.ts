@@ -311,7 +311,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz와 Crackle",
   "raid.info.storm-twins.signature": "쌍둥이를 함께 쓰러뜨려요",
   "raid.info.storm-twins.blurb":
-    "지직거리는 리본으로 이어진, 둥둥 떠다니는 번개 해파리 두 마리. 반대 전하로 짝을 짓고, 한쪽이 다른 쪽을 부활시키기 전에 둘 다 쓰러뜨려요.",
+    "통통 튀는 플러그와 뚱한 콘센트, 스파크 튀는 절친 둘. 반대 전하로 짝을 짓고, 한쪽이 다른 쪽을 부활시키기 전에 둘 다 쓰러뜨려요.",
 
   "raid.chapter.grumblecrag.1": "산을 깨워요",
   "raid.chapter.grumblecrag.1.objective":

@@ -328,7 +328,7 @@ export const raidData = {
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":
-    "Two floating thunder-jelly besties tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
+    "A bouncy plug and a grumpy outlet, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
   "raid.chapter.grumblecrag.1": "Wake the mountain",
   "raid.chapter.grumblecrag.1.objective":
     "Bait charges into pillars. Jump the slam.",

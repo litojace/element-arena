@@ -138,6 +138,74 @@ def embers() -> np.ndarray:
     return picture
 
 
+# --- The Storm Twins' weather ------------------------------------------------
+
+
+def zigzag(picture: np.ndarray, points, width: float, color: Color, gain: float = 1) -> np.ndarray:
+    """A cartoon bolt: broad where it starts, a point where it strikes."""
+    path = np.array(points, float)
+    along = np.linspace(1, 0, len(path))[:, None]
+    way = np.gradient(path, axis=0)
+    side = np.stack([-way[:, 1], way[:, 0]], 1) / np.hypot(*way.T)[:, None] * width * along
+    shape = filled(ALL, np.concatenate([path + side, (path - side)[::-1]]))
+    picture = lighten(picture, color, blur(shape, 16) * 0.9 * gain)
+    return lay(picture, np.array(color) * 0.35 + 0.65, shape * gain)
+
+
+def star(picture: np.ndarray, spot: Spot, gain: float = 1) -> np.ndarray:
+    """A four-pointed spark."""
+    x, y = grid(ALL)
+    dx, dy = np.abs(x - spot[0]) / spot[2], np.abs(y - spot[1]) / spot[2]
+    return lighten(picture, (1, 1, 1), blur(np.clip((1 - np.sqrt(dx) - np.sqrt(dy)) * 9, 0, 1), 0.8) * gain)
+
+
+def thunderheads(picture: np.ndarray, puffs, lit: Color, dark: Color) -> np.ndarray:
+    """Heaped clouds, lit from above."""
+    _, y = grid(ALL)
+    for cx, cy, r in puffs:
+        puff = blur(disc(ALL, (cx, cy, r)), 4)
+        shade = np.clip((y - cy + r * 0.7) / (1.5 * r), 0, 1)[..., None]
+        picture = lay(picture, np.array(lit) * (1 - shade) + np.array(dark) * shade, puff * 0.9)
+    return picture
+
+
+HEAPED = ((20, 610, 100), (124, 668, 92), (640, 676, 96), (748, 600, 104), (30, 178, 66), (742, 196, 72), (690, 142, 46), (84, 140, 42))
+
+
+def soft_storm() -> np.ndarray:
+    """A calm blue evening after the rain, clouds far off."""
+    picture = sky((0.32, 0.48, 0.84), (0.56, 0.72, 0.95), (0.16, 0.27, 0.62), 17)
+    far = thunderheads(picture, HEAPED, (0.72, 0.84, 1.0), (0.38, 0.52, 0.86))
+    picture = blur(far, 9)
+    for fx, fy, r, near in scattered(23, 46, 2, 8):
+        picture = lighten(picture, (0.90, 0.96, 1.0), blur(disc(ALL, (fx, fy, r)), 1 + 2.5 * near) * 0.55)
+    return picture
+
+
+def bold_storm() -> np.ndarray:
+    """A comic's storm: hard-edged clouds and two broad bolts."""
+    picture = sky((0.12, 0.30, 0.78), (0.24, 0.52, 0.94), (0.06, 0.15, 0.50), 19)
+    picture = rays(picture, 384, 380, 9, (0.50, 0.78, 1.0), 0.40, 0.2)
+    picture = thunderheads(picture, HEAPED, (0.62, 0.80, 1.0), (0.24, 0.40, 0.84))
+    yellow = (1.0, 0.86, 0.30)
+    picture = zigzag(picture, ((60, 214), (112, 300), (74, 312), (128, 410), (92, 418), (112, 500)), 15, yellow)
+    return zigzag(picture, ((716, 236), (662, 318), (704, 330), (652, 420), (690, 428), (672, 506)), 15, yellow)
+
+
+def two_charges() -> np.ndarray:
+    """Half the storm is Fizz's and half is Crackle's, sparks where they meet."""
+    x, y = grid(ALL)
+    gold = sky((1.0, 0.70, 0.14), (1.0, 0.86, 0.42), (0.86, 0.44, 0.06), 27)
+    blue = sky((0.20, 0.62, 0.96), (0.12, 0.44, 0.90), (0.04, 0.20, 0.62), 28)
+    seam = (x - 384) * 0.80 + (y - 384) * 0.60 + 22 * np.sin((y - x) / 62)
+    share = np.clip(seam / 90 + 0.5, 0, 1)
+    picture = lay(gold, blue, share)
+    picture = lighten(picture, (1.0, 1.0, 0.92), np.exp(-((seam / 46) ** 2)) * 0.75)
+    for spot in ((628, 120, 46), (704, 250, 28), (560, 58, 24), (62, 470, 30), (128, 610, 44), (200, 694, 24), (716, 540, 28), (52, 300, 20)):
+        picture = star(picture, spot)
+    return picture
+
+
 # --- The bath: the water lies behind Sunbara and comes round in front --------
 
 FAR_WATER = 478  # where the water meets the wall

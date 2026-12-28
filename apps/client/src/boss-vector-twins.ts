@@ -160,6 +160,10 @@ export interface TwinCue extends HurtCue, TwinFate {
   stagger: boolean;
   /** Where its falls and rises have brought it (TwinStances); else from its fate alone. */
   stance?: TwinStance;
+  /** From its floor to the other twin's (px), once both are beaten. */
+  partner?: { x: number; y: number };
+  /** The way its body is turned (radians from the camera). */
+  yaw?: number;
   /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
   lavish?: boolean;
 }
@@ -192,6 +196,12 @@ export interface TwinPose {
   stir?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
+  /** A redesign's Fizz is in Crackle's outlet. */
+  plugged?: boolean;
+  /** How far a redesign's body lies on its side, its cords on the floor (0-1). */
+  trails?: number;
+  /** How far a redesign's Fizz has its free arm up, waving (0-1). */
+  wave?: number;
 }
 /** A twin's pose at rest: bobbing, its bell breathing, its face its own. */
 export function twinIdle(

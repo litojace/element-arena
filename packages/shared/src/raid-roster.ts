@@ -112,7 +112,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Beat both twins together",
     blurb:
-      "Two floating thunder-jelly besties tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
+      "A bouncy plug and a grumpy outlet, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
     playable: true,
   },
 };

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Paint library avatars from the game's own drawings: a champion cut out part by
-part (scripts/avatar-art/cut.ts), each part lit as a round form, before a scene
+part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts), each part lit as a round form, before a scene
 (scripts/avatar-art/scenes.py). For the avatars whose painting no longer
 matches a redrawn champion.
 
@@ -26,7 +26,7 @@ from brush import SIZE, Color, blur, disc, filled, grid, lay
 
 Layer = tuple[str, np.ndarray, np.ndarray]  # the rig part, its color, its alpha
 LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
-FLAT = ("eyes", "flame")  # parts with no form of their own, or that shine
+FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap")  # parts with no form of their own, or that shine
 
 
 @dataclass(frozen=True)
@@ -50,6 +50,8 @@ class Avatar:
     outline: int = 0  # extra outline: the anime sets' bold line
     face: Callable[[list[Layer], Body], list[Layer]] | None = None
     front: Callable[[np.ndarray], np.ndarray] | None = None  # what is before it
+    parts: str = ""  # its folder of cutouts, if not the avatar's number
+    behind: "Avatar | None" = None  # one more in the picture, behind it
 
 
 # --- Faces the rig hasn't got ---------------------------------------------
@@ -142,6 +144,8 @@ def scheming(layers: list[Layer], body: Body) -> list[Layer]:
 BODIES = {
     "cindrake": Body(ink=(0.33, 0.12, 0.08), flesh=(0.95, 0.42, 0.22), shade=(0.66, 0.24, 0.26)),
     "glacelle": Body(ink=(0.10, 0.29, 0.48), flesh=(0.74, 0.92, 1.0), shade=(0.40, 0.56, 0.90)),
+    "fizz": Body(ink=(0.36, 0.17, 0.03), flesh=(1.0, 0.80, 0.22), shade=(0.90, 0.50, 0.22)),
+    "crackle": Body(ink=(0.05, 0.12, 0.34), flesh=(0.36, 0.64, 0.98), shade=(0.36, 0.40, 0.82)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
 }
 AVATARS = {
@@ -165,6 +169,18 @@ AVATARS = {
     65: Avatar(
         "sunbara", scenes.bathhouse, 1.36, 188, 20, tilt=4, rim=(1.0, 0.94, 0.66),
         front=scenes.bathwater,
+    ),
+    25: Avatar("fizz", scenes.soft_storm, 0.90, 517, 34, tilt=3, rim=(1.0, 0.94, 0.62)),
+    26: Avatar("crackle", scenes.soft_storm, 0.92, 455, 30, tilt=-3, rim=(0.80, 0.94, 1.0)),
+    51: Avatar("fizz", scenes.bold_storm, 0.90, 520, 36, tilt=6, rim=(1.0, 0.92, 0.50), outline=4),
+    52: Avatar("crackle", scenes.bold_storm, 0.94, 460, 32, tilt=-2, rim=(0.70, 0.94, 1.0), outline=4),
+    77: Avatar(
+        "crackle", scenes.two_charges, 0.60, 312, 230, tilt=-5, rim=(0.62, 0.92, 1.0),
+        outline=2, parts="52",
+        behind=Avatar(
+            "fizz", scenes.two_charges, 0.61, 690, 34, tilt=7, rim=(1.0, 0.90, 0.46),
+            outline=2, parts="51",
+        ),
     ),
 }
 
@@ -250,23 +266,33 @@ def finished(color: np.ndarray, mask: np.ndarray, avatar: Avatar, body: Body) ->
     return 1 - (1 - color) * (1 - 0.62 * edge[..., None] * np.array(avatar.rim))
 
 
-def paint(number: int, cutouts: Path) -> Image.Image:
-    avatar = AVATARS[number]
+def lit(avatar: Avatar, parts: Path) -> tuple[np.ndarray, np.ndarray]:
+    """The champion cut out in this folder, lit and finished: its color, its alpha."""
     body = BODIES[avatar.champion]
-    layers = cutout(cutouts / str(number))
+    layers = cutout(parts)
     if avatar.face:
         layers = avatar.face(layers, body)
     color, mask = figure(avatar, layers, body)
-    color = finished(color, mask, avatar, body)
+    return finished(color, mask, avatar, body), mask
 
-    picture = avatar.scene()
+
+def set_in(picture: np.ndarray, avatar: Avatar, parts: Path) -> np.ndarray:
+    """The champion before what is already painted."""
+    color, mask = lit(avatar, parts)
     # Light round it, so it stands clear of the scene.
     picture = 1 - (1 - picture) * (1 - 0.35 * blur(mask, 30)[..., None] * np.array(avatar.rim))
     if avatar.outline:
         round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * avatar.outline + 1,) * 2)
         grown = cv2.dilate((mask > 0.75).astype(np.float32), round_)
-        picture = lay(picture, body.ink, blur(grown, 0.9))
-    picture = lay(picture, color, mask)
+        picture = lay(picture, BODIES[avatar.champion].ink, blur(grown, 0.9))
+    return lay(picture, color, mask)
+
+
+def paint(number: int, cutouts: Path) -> Image.Image:
+    avatar = AVATARS[number]
+    picture = avatar.scene()
+    for one in filter(None, (avatar.behind, avatar)):
+        picture = set_in(picture, one, cutouts / (one.parts or str(number)))
     if avatar.front:
         picture = avatar.front(picture)
     gray = picture.mean(2, keepdims=True)

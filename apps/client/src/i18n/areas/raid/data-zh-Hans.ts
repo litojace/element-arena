@@ -274,7 +274,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
-    "两只漂浮的雷电水母，被一条噼啪作响的光带连在一起。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
+    "一个蹦蹦跳跳的插头，一个气鼓鼓的插座，一对超来电的好朋友。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
 
   "raid.chapter.grumblecrag.1": "唤醒大山",
   "raid.chapter.grumblecrag.1.objective": "把冲锋引向石柱。重击时跳起来。",

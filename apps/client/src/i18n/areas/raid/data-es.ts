@@ -320,7 +320,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":
-    "Dos medusas de trueno flotantes unidas por una cinta chisporroteante. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
+    "Un enchufe saltarín y un tomacorriente gruñón: mejores amigos con mucha chispa. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
 
   "raid.chapter.grumblecrag.1": "Despierta la montaña",
   "raid.chapter.grumblecrag.1.objective":

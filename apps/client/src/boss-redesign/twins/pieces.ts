@@ -144,7 +144,7 @@ function twinPiecesOf(pre: Pre): PieceSpec[] {
   return pieces;
 }
 /** Today's pieces stand on their own corner: moved so (0, 0) is their place. */
-const todays = (): PieceSpec[] =>
+export const todays = (): PieceSpec[] =>
   todaysPieces(1)
     .filter((p) => p.name in TODAYS)
     .map(({ name, w, h, ox, oy, draw }) => ({
