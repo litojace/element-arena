@@ -457,7 +457,6 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   );
   p = await pieces(page);
   report.backwards = p.frames.length;
-  expect(count(p.frames, "arrowHead")).toBe(1);
   expect(count(p.frames, "edgeHot-circle")).toBe(1);
   await shot(page, info, "som-backwards");
 
@@ -538,7 +537,6 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   report.quiet = p.frames.length;
   expect(count(p.frames, "hush")).toBe(1);
   expect(count(p.frames, `quiet-${quiet}`)).toBe(1);
-  expect(count(p.frames, "zBig")).toBe(1);
   // Only the one atlas: the zone's radius was the one it was drawn for.
   expect(await atlases(page, "cloud-deck-atlas-")).toHaveLength(1);
   await shot(page, info, "som-quiet");

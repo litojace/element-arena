@@ -121,6 +121,22 @@ describe("a badge of marks", () => {
       });
     }
   });
+  it("keeps a Dreamer's wide code over them, up past a close teammate", () => {
+    const mine = { x: 300, bottom: 200, w: 66, h: 30, above: 34 },
+      friend = { ...mine, x: 340, bottom: 190 };
+    const size = layMarks(
+      new Map<Slot, Look>([
+        ["plaque", plaque(["star", "moon", "circle"], true)],
+        ["call", call("star")],
+      ]),
+      MARK_SCALE.phone,
+    );
+    const taken = raiderBoxes(friend),
+      bounds = { top: 78, width: 667, bottom: 375 },
+      spot = pingSpot(mine, taken, bounds, size);
+    expect(spot).toMatchObject({ side: "above", x: mine.x });
+    expect(taken.some((box) => meet(pingBox(spot, size), box))).toBe(false);
+  });
   it("covers no name and no health bar, however two to four raiders crowd", () => {
     const bounds = { top: 78, width: 667, bottom: 375 };
     // The same crowds each run.

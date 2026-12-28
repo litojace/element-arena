@@ -157,7 +157,8 @@ function alongName(
  * that is under the raid's HUD or on something `taken` (another raider,
  * their plate or badge), beside it. Beside, it keeps the side it has (`last`)
  * while that is clear, and goes back above only with PING_RETURN to spare,
- * so it doesn't hop about as raiders move. With no side clear it goes past
+ * so it doesn't hop about as raiders move. One wider than the name goes up
+ * over the crowd rather than beside it. With no side clear it goes past
  * the crowd: over it, under their feet or off to a side; and with no room
  * anywhere, on it.
  */
@@ -187,6 +188,9 @@ export function pingSpot(
   const above = spots[0],
     kept = spots.find((spot) => spot.side === last);
   if (clear(above, last === "above" ? 0 : PING_RETURN)) return above;
+  // One wider than the name would end far off beside it: up a little instead.
+  const over = pastCrowd(above, taken, size);
+  if (sized(size).w > plate.w && inside(over)) return over;
   if (kept && clear(kept)) return kept;
   const past = () =>
     [above, spotAt("below", plate, size, bounds), ...spots.slice(1)]
