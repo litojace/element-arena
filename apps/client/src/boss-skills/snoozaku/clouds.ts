@@ -8,6 +8,7 @@ import { seenFromBehind } from "../kit/facing";
 import type { Point } from "../kit/plain";
 import { LYING, type Put, type Stage } from "../kit/stage";
 import { flight, type Throw } from "../kit/thrown";
+import { breathAt } from "./breath-path";
 import { DREAM } from "./palette";
 
 /** A place on its body: over the body, or behind it on the side turned away. */
@@ -176,6 +177,48 @@ export function drawRising(
       from.up + o.high * u + 5 * Math.sin(u * 9 + s),
       {
         scale: o.scale * (0.35 + 0.65 * smooth(u * 1.6)),
+        turn: 0.18 * Math.sin(u * 7 + s),
+        alpha: smooth(u / 0.15) * smooth((1 - u) / 0.35),
+        clear: true,
+        body: from.body,
+      },
+    );
+  }
+}
+/** Which side it breathes out on: away from its lamp, where its cap hangs. */
+function breathSide(stage: Stage): 1 | -1 {
+  const parts = bossAnchors(stage.fx.scene, "somnara");
+  if (parts) return parts.core.x > parts.head.x ? -1 : 1;
+  return Math.cos(stage.boss.angle ?? 0) < 0 ? -1 : 1;
+}
+/** What it breathes out, one after another: Zs and notes, clear of its eyes (breath-path.ts). */
+export function drawBreath(
+  stage: Stage,
+  age: number,
+  o: {
+    picture: (i: number) => string;
+    count: number;
+    /** How far past its cheek, and how far up, they end (px). */
+    far: number;
+    high: number;
+    life: number;
+    scale: number;
+  },
+) {
+  const from = mouthOf(stage),
+    side = breathSide(stage);
+  for (let i = 0; i < o.count; i++) {
+    const u = (age - (i * o.life * 0.75) / Math.max(1, o.count - 1)) / o.life;
+    if (u <= 0 || u >= 1) continue;
+    const s = i * 7 + 3,
+      at = breathAt(u, o.far * (0.7 + 0.3 * (i % 3)), o.high);
+    stage.put(
+      o.picture(i),
+      from.x + side * at.out,
+      from.ground,
+      from.up + at.up,
+      {
+        scale: o.scale * at.size,
         turn: 0.18 * Math.sin(u * 7 + s),
         alpha: smooth(u / 0.15) * smooth((1 - u) / 0.35),
         clear: true,
