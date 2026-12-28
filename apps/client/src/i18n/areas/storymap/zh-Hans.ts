@@ -70,7 +70,8 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.book.sofar": "前情",
   "storymap.book.stamp": "章节印章",
-  "storymap.book.stamp.got": "到手啦，闪闪的。",
+  "storymap.book.stamp.earned": "到手啦！集齐所有星星就变金色。",
+  "storymap.book.stamp.gold": "到手啦，闪闪的。",
   "storymap.book.stamp.todo": "打败守音兽，给这页盖章",
   "storymap.stamp.list": "剧情印章",
   "storymap.stamp.earned": "{region}：已打败守音兽",
