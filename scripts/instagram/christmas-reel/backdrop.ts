@@ -119,7 +119,7 @@ function window_(g: G, x: number, y: number, w: number, h: number) {
   g.fill();
 }
 
-function sky(g: G) {
+export function sky(g: G) {
   const f = g.createLinearGradient(0, 0, 0, 1000);
   f.addColorStop(0, "#131638");
   f.addColorStop(0.45, "#1f2a63");
@@ -156,7 +156,7 @@ function farPines(g: G) {
     g.fill();
   }
 }
-function ground(g: G) {
+export function ground(g: G) {
   const edge = () => {
     g.beginPath();
     g.moveTo(0, 992);

@@ -17,7 +17,6 @@ import {
   tidefin,
   type Actor,
 } from "./cast";
-import { paintBackdropLayers } from "../christmas-reel/backdrop";
 import {
   canvas,
   bump,
@@ -38,6 +37,7 @@ import { loadFonts, makeTitles } from "../christmas-reel/titles";
 import { burstLight, drawBurst, drawTrail } from "./fireworks";
 import { BURSTS } from "./bursts";
 import { FOUNTAIN, makeFountain, WATER_Y } from "./fountain";
+import { paintVillage } from "./village";
 import { fuse, FUSE_END, partyHorn, rocket, sparkler, splash } from "./props";
 import {
   BACK,
@@ -131,7 +131,7 @@ export async function makeFilm() {
   await loadFonts(WORDS);
   const [rig, backdrop, fountain] = await Promise.all([
     loadCast(),
-    paintBackdropLayers(),
+    paintVillage(),
     makeFountain(),
   ]);
   const titles = makeTitles({
@@ -180,6 +180,11 @@ export async function makeFilm() {
     for (const b of BURSTS)
       drawBurst(g, drop && b.t > LENGTH - 1 ? { ...b, y: b.y + 40 } : b, t);
     putStill(g, backdrop.front);
+    backdrop.live(
+      g,
+      t,
+      BURSTS.map((b) => ({ x: b.x, rgb: b.rgb, k: burstLight(b, t) })),
+    );
     // Each burst lights the roofs, the snow and the water under it, softly.
     for (const b of BURSTS) {
       const l = burstLight(b, t);
