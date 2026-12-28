@@ -2,27 +2,36 @@
  *  (Asked for by the owner on 27 Dec.) */
 import type { SceneScript } from "../../engine/scene";
 
+/** The puddle's ring opens on it, before its own first second. */
+export const OPENS = -0.6;
+const SECONDS = 2.2;
+
 export const SETTING_OUT: SceneScript = {
   name: "ep1-setting-out",
-  seconds: 2.2,
+  seconds: SECONDS,
   cast: ["voltkit", "pyranda", "mossloth"],
   lines: [],
   screams: [],
   faces: {
-    voltkit: [{ from: 0, mood: "happy" }],
-    pyranda: [{ from: 0, mood: "worried" }],
-    mossloth: [{ from: 0, mood: "determined" }],
+    voltkit: [{ from: OPENS, mood: "happy" }],
+    pyranda: [{ from: OPENS, mood: "worried" }],
+    mossloth: [{ from: OPENS, mood: "determined" }],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 540, y: 978, zoom: 1.05 } },
-    { at: 0, until: 2.2, view: { x: 544, y: 960, zoom: 1.01 }, steady: true },
+    { at: OPENS, until: OPENS, view: { x: 540, y: 978, zoom: 1.05 } },
+    {
+      at: OPENS,
+      until: SECONDS,
+      view: { x: 544, y: 960, zoom: 1.01 },
+      steady: true,
+    },
   ],
   soundWords: [],
   sounds: [
-    { kind: "birds", at: 0, for: 2.2, loud: 0.8 },
+    { kind: "birds", at: OPENS, for: SECONDS - OPENS, loud: 0.8 },
     { kind: "steps", at: 0.2, for: 2, every: 0.32, loud: 0.45 },
   ],
-  outdoors: [{ from: 0, to: 2.2 }],
+  outdoors: [{ from: OPENS, to: SECONDS }],
   // The road's own piece: it goes on over the cut (on-the-road.ts).
-  music: [{ from: 0, to: 2.2, piece: "off-we-go", stops: true }],
+  music: [{ from: OPENS, to: SECONDS, piece: "off-we-go", stops: true }],
 };

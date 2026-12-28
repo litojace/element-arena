@@ -7,10 +7,14 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
 import { ease } from "../../engine/time";
+import { LANDS_AT, openMorningDrop } from "../../places/morning-drop";
+import { LYING } from "../../places/puddle";
+import { createRingWipe } from "../../props/ring-wipe";
 import { openLongRoad } from "../../places/long-road";
 import { roadAt, tallAt } from "../../places/long-road-ground";
 import { balancing } from "./balancing";
-import { SETTING_OUT } from "./setting-out";
+import { DROP } from "./last-drop";
+import { OPENS, SETTING_OUT } from "./setting-out";
 
 /** Where each is at first, on the stretch of road that runs across the
  *  picture; how far it gets in a second; and its steps, in rig units. */
@@ -32,7 +36,13 @@ const spotOf = (id: Walker, t: number) => {
 const wayOf = (id: Walker) => {
   const { x, off, goes, step, reach, rises } = WALKS[id];
   return runOver({
-    ...{ from: x, to: x + goes * SETTING_OUT.seconds, step, reach, rises },
+    ...{
+      from: x + goes * OPENS,
+      to: x + goes * SETTING_OUT.seconds,
+      step,
+      reach,
+      rises,
+    },
     size: spotOf(id, 0).tall / RIG_TALL,
     ground: (x) => roadAt(x) + off,
   });
@@ -98,8 +108,11 @@ const mossloth = (t: number): Acting => ({
 
 export const settingOutFilm = (script: SceneScript): SceneFilm => ({
   script,
-  open: (studio) =>
-    openLongRoad(studio, script, {
+  async open(studio) {
+    const { c } = studio;
+    const drawDrop = await openMorningDrop(c, DROP);
+    const wipe = createRingWipe({ at: LANDS_AT, lying: LYING });
+    const road = await openLongRoad(studio, script, {
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, {
@@ -120,5 +133,14 @@ export const settingOutFilm = (script: SceneScript): SceneFilm => ({
         };
       },
       night: [1, 0.975, 0.92],
-    }),
+    });
+    return {
+      ...road,
+      draw(t) {
+        road.draw(t);
+        // The water of the scene before goes on round it.
+        wipe(c, 1 - t / OPENS, () => drawDrop(DROP.seconds + t - OPENS));
+      },
+    };
+  },
 });

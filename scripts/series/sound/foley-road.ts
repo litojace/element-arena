@@ -12,7 +12,7 @@ import {
 import type { Makers } from "./foley";
 
 /** One bird's note: up, or up and over. */
-const chirp = (hz: number, bends: number, seconds: number) => {
+export const chirp = (hz: number, bends: number, seconds: number) => {
   let turns = 0;
   return sound(seconds, (t) => {
     turns += (hz * (1 + bends * Math.sin((Math.PI * t) / seconds))) / RATE;

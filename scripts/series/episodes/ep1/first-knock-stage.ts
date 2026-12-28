@@ -269,6 +269,15 @@ const lampAt = (t: number) => ({
       (t > BEATS.knock ? Math.exp(-(t - BEATS.knock) * 0.7) : 0) *
       Math.sin((t - BEATS.knock) * 4),
 });
+/** The lightning: it swells and dies away, and once more, softer. */
+const flashAt = (t: number) => {
+  const swell = (at: number, dies: number) =>
+    ease(t, at, at + 0.2) * (1 - ease(t, at + 0.2, at + 0.2 + dies));
+  return Math.max(
+    swell(BEATS.flash, 0.5),
+    0.45 * swell(BEATS.flash + 0.55, 0.6),
+  );
+};
 /** The ember in the tail: it comes up slowly and breathes. */
 const emberAt = (t: number) =>
   ease(t, BEATS.ember, BEATS.ember + 1) *
@@ -308,6 +317,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       boxAt,
       lampAt,
       emberAt,
+      flashAt,
       staticAt,
       peekAt: (t) =>
         ease(t, BEATS.peeks, BEATS.peeks + 0.35) +

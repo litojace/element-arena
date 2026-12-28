@@ -8,6 +8,12 @@ import type { Line } from "../../engine/speech";
 
 /** The moments the scene turns on, in seconds. */
 export const BEATS = {
+  /** Before anybody speaks: the window, and what the lightning shows there.
+   *  Then the camera comes down to the three round the box. */
+  opens: -2.4,
+  flash: -1.75,
+  thunder: -0.8,
+  comesDown: [-0.85, 0.95],
   asks: 1.1,
   /** Pyranda's smile, once it has said so: nobody believes it. */
   smiles: [4.5, 6.4],
@@ -32,6 +38,9 @@ export const BEATS = {
   nods: 20.4,
   seconds: 23.4,
 } as const;
+
+/** Close on the window: its glass from edge to edge. */
+const AT_WINDOW = { x: 430, y: 284, zoom: 8 } as const;
 
 const LINES: readonly Line<CharacterId>[] = [
   {
@@ -101,7 +110,7 @@ export const FIRST_KNOCK: SceneScript = {
   screams: SCREAMS,
   faces: {
     voltkit: [
-      { from: 0, mood: "listening", gaze: "down" },
+      { from: BEATS.opens, mood: "listening", gaze: "down" },
       { from: 4.6, mood: "listening", gaze: "right" },
       { from: 6.9, mood: "listening", gaze: "left" },
       { from: 8.7, mood: "listening", gaze: "down" },
@@ -111,16 +120,32 @@ export const FIRST_KNOCK: SceneScript = {
       { from: BEATS.hidden, mood: "surprised", sudden: true },
     ],
     pyranda: [
-      { from: 0, mood: "worried" },
+      { from: BEATS.opens, mood: "worried" },
       { from: BEATS.knock, mood: "surprised", sudden: true },
       { from: BEATS.lampOut + 0.03, mood: "normal", sudden: true },
     ],
   },
   // Everyone is whole in every resting picture, and the rafter is its top.
   camera: [
-    { at: 0, until: 0, view: { x: 614, y: 461, zoom: 2.5 } },
+    {
+      at: BEATS.opens,
+      until: BEATS.opens,
+      view: { ...AT_WINDOW, y: 281, zoom: 7.7 },
+    },
+    { at: BEATS.opens, until: BEATS.comesDown[0], view: AT_WINDOW },
+    // Round by the lamp: the second move takes over while the first goes on.
+    {
+      at: BEATS.comesDown[0],
+      until: 0.4,
+      view: { x: 700, y: 262, zoom: 4.4 },
+    },
+    {
+      at: BEATS.comesDown[0] + 0.45,
+      until: BEATS.comesDown[1],
+      view: { x: 614, y: 461, zoom: 2.5 },
+    },
     // One slow turn in on the box, all the way to the knock.
-    { at: 0.3, until: 9.6, view: { x: 614, y: 446, zoom: 2.7 } },
+    { at: BEATS.asks, until: 9.6, view: { x: 614, y: 446, zoom: 2.7 } },
     // Back out in the dark: the whole room, when the ember comes up.
     { at: BEATS.scream, until: 12, view: { x: 612, y: 440, zoom: 2.62 } },
     {
@@ -185,7 +210,8 @@ export const FIRST_KNOCK: SceneScript = {
     },
   ],
   sounds: [
-    { kind: "rain", at: 0, for: BEATS.seconds },
+    { kind: "rain", at: BEATS.opens, for: BEATS.seconds - BEATS.opens },
+    { kind: "thunder", at: BEATS.thunder, loud: 0.7 },
     { kind: "box-knock", at: BEATS.knock, loud: 1.25 },
     { kind: "lamp-out", at: BEATS.lampOut },
     // Up go two eyes; what they got hold of is heard once the cry is over.

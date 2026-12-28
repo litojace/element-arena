@@ -4,6 +4,7 @@ import { whoosh } from "./air";
 import { campSounds } from "./foley-camp";
 import { comicSounds } from "./foley-comic";
 import { doorSounds } from "./foley-door";
+import { morningSounds } from "./foley-morning";
 import { roadSounds } from "./foley-road";
 import { envelope, filter, randomFrom, RATE, sound, struck } from "./dsp";
 
@@ -121,6 +122,7 @@ export type Makers = Record<string, (s: Sound) => Float32Array>;
 const MAKERS: Makers = {
   ...doorSounds,
   ...roadSounds,
+  ...morningSounds,
   ...campSounds,
   ...comicSounds,
   "box-knock": boxKnock,

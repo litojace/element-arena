@@ -2,13 +2,14 @@
 import { joined, type Part } from "../../engine/episode";
 import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 import { COLD_OPEN } from "./cold-open";
-import { FIRST_KNOCK } from "./first-knock";
+import { BEATS, FIRST_KNOCK } from "./first-knock";
+import { LAST_DROP } from "./last-drop";
 import { NAME_CARD } from "./name-card";
 import { NINE_IT_IS } from "./nine";
 import { ON_THE_ROAD } from "./on-the-road";
 import { PEEKING } from "./peeking";
 import { SECOND_STEP } from "./second-step";
-import { SETTING_OUT } from "./setting-out";
+import { OPENS, SETTING_OUT } from "./setting-out";
 import { SLOTH_TIME } from "./sloth-time";
 import { SLOW, SLOW_DAY } from "./slow-day";
 import { THE_EYE } from "./the-eye";
@@ -28,9 +29,11 @@ const PARTS: readonly Part[] = [
   { scene: AT_THE_DOOR, from: 0, to: AT_DOOR.toLatch },
   { scene: SLOW_DAY, from: SLOW.knock, to: SLOW.seconds },
   { scene: AT_THE_DOOR, from: AT_DOOR.toLatch, to: AT_DOOR.seconds },
-  whole(FIRST_KNOCK),
+  // It begins at the window, before its own first second.
+  { scene: FIRST_KNOCK, from: BEATS.opens, to: BEATS.seconds },
   whole(PEEKING),
-  whole(SETTING_OUT),
+  whole(LAST_DROP),
+  { scene: SETTING_OUT, from: OPENS, to: SETTING_OUT.seconds },
   whole(ON_THE_ROAD),
   whole(SLOTH_TIME),
   whole(SECOND_STEP),

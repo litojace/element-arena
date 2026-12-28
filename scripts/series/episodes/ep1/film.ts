@@ -8,6 +8,7 @@ import { coldOpenFilm } from "./cold-open-stage";
 import { EPISODE_1 } from "./episode";
 import { firstKnockFilm } from "./first-knock-stage";
 import { STAMPED } from "./name-card";
+import { lastDropFilm } from "./last-drop-stage";
 import { nineFilm } from "./nine-stage";
 import { onTheRoadFilm } from "./on-the-road-stage";
 import { peekingFilm } from "./peeking-stage";
@@ -29,6 +30,7 @@ const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
   "ep1-at-the-door": atTheDoorFilm,
   "ep1-first-knock": firstKnockFilm,
   "ep1-peeking": peekingFilm,
+  "ep1-last-drop": lastDropFilm,
   "ep1-setting-out": settingOutFilm,
   "ep1-on-the-road": onTheRoadFilm,
   "ep1-sloth-time": slothTimeFilm,
