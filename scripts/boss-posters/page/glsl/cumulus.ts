@@ -6,7 +6,10 @@ export type Heap = readonly [x: number, y: number, large: number, bank: number];
  * swollen into smaller and smaller lobes, with the sun's light and their own
  * shade on them. The scene names its colors: `CLOUD_SUN` (which way the sun is),
  * `CLOUD_LIT`, `CLOUD_ROSE`, `CLOUD_SHADE`, `CLOUD_DEEP` from the light to the
- * shade, and sets `uHeaps`.
+ * shade, `CLOUD_SHRINK`, how much smaller the lobes of each farther bank are,
+ * `CLOUD_TURN`, how each layer of lobes is turned from the last, `CLOUD_HALO`,
+ * how thick the thin edge round a bank is, `CLOUD_FILL`, if the gaps between
+ * lobes are filled, and sets `uHeaps`.
  */
 export const cumulus = (heaps: number) => /* glsl */ `
 uniform vec4 uHeaps[${heaps}];
@@ -18,6 +21,8 @@ float lobes(vec3 p) {
   }
   return 1.0 - close;
 }
+/** The same with a second set of heads in the gaps of the first, or a gap sinks in like a crater. */
+float filled(vec3 p) { return CLOUD_FILL ? max(lobes(p), lobes(p * 1.13 + vec3(5.5, 2.5, 7.5))) : lobes(p); }
 /** The bank, ten times as large as on the sky. */
 float bankAt(vec3 p, float bank, float fine) {
   float d = 1e3, large = 1.0;
@@ -29,8 +34,8 @@ float bankAt(vec3 p, float bank, float fine) {
     d = smin(d, length(q) - r, 0.42 * r);
   }
   if (d > 1.1) return d - 0.6;
-  float size = 1.0 - 0.28 * (2.0 - bank); vec3 s = p / size + bank * 17.0;
-  d -= size * (0.80 * lobes(s * 0.95) + 0.40 * lobes(s * 2.1 + 4.0) + fine * (0.13 * lobes(s * 4.6 + 9.0) + 0.03 * lobes(s * 10.0)));
+  float size = 1.0 - CLOUD_SHRINK * (2.0 - bank); vec3 s = CLOUD_TURN * p / size + bank * 17.0;
+  d -= size * (0.80 * filled(s * 0.95) + 0.40 * filled(CLOUD_TURN * s * 2.1 + 4.0) + fine * (0.13 * lobes(s * 4.6 + 9.0) + 0.03 * lobes(s * 10.0)));
   return d + 0.95 * size;
 }
 /** The bank's color and cover at a place on the sky. */
@@ -43,7 +48,7 @@ vec4 cumulus(vec2 at, float bank) {
   }
   // Torn, soft edges, softest where the wind takes them.
   float torn = mix(0.03, 0.20, smoothstep(0.45, 0.70, noise2(at * 26.0 + bank * 7.0)));
-  if (!met) return vec4(mix(CLOUD_ROSE, CLOUD_LIT, 0.4), 0.55 * smoothstep(torn, 0.0, close) * smoothstep(0.0, 0.03, torn));
+  if (!met) return vec4(mix(CLOUD_ROSE, CLOUD_LIT, 0.4), CLOUD_HALO * smoothstep(torn, 0.0, close) * smoothstep(0.0, 0.03, torn));
   vec2 e = vec2(0.035, -0.035);
   vec3 n = normalize(e.xyy * bankAt(p + e.xyy, bank, 0.8) + e.yyx * bankAt(p + e.yyx, bank, 0.8) + e.yxy * bankAt(p + e.yxy, bank, 0.8) + e.xxx * bankAt(p + e.xxx, bank, 0.8));
   vec3 sun = normalize(CLOUD_SUN); float open_ = 1.0;

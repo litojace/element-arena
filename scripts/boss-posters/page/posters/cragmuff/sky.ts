@@ -65,6 +65,9 @@ export const skyOf = ([wide, tall]: [number, number]) => ({
 
 export const SKY = /* glsl */ `
 const vec3 CLOUD_SUN = vec3(-0.78, 0.46, -0.42), CLOUD_LIT = vec3(1.0, 0.93, 0.76), CLOUD_ROSE = vec3(0.98, 0.70, 0.55), CLOUD_SHADE = vec3(0.80, 0.62, 0.68), CLOUD_DEEP = vec3(0.60, 0.49, 0.64);
+const float CLOUD_SHRINK = 0.28, CLOUD_HALO = 0.55;
+const bool CLOUD_FILL = false;
+const mat3 CLOUD_TURN = mat3(1.0);
 const vec3 HORIZON = vec3(1.0, 0.80, 0.44), PEACH = vec3(1.0, 0.70, 0.48);
 uniform vec4 uAqueduct;
 ${cumulus(WIDE.length)}

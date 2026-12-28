@@ -8,6 +8,7 @@
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { COLUMNS, LIT, PUFFS, SCENE, STARS } from "./scene";
 import { MOONLIT, jet } from "../breath";
+import { heapsOf } from "./sky";
 import { flew, gust } from "./snore";
 
 const flying = (pose: string, at: Vec, tall: number, tilt: number): Stood => ({
@@ -73,10 +74,11 @@ export const SNOOZAKU: Poster = {
   boss: "somnara",
   scene: SCENE,
   bossLight: LIT,
-  uniforms({ bosses: [{ at }] }) {
+  uniforms({ size, bosses: [{ at }] }) {
     return {
       uAir: 44,
-      uTorn: [at[0] / 14, 0.34, 0.47, 0.5],
+      uTorn: [at[0] / 14, 0.34, 0.47, 0],
+      uHeaps: heapsOf(size),
       uRing: [at[0], at[2]],
       uColumns: STANDING,
       uStars: SHAKEN,
