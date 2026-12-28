@@ -12,7 +12,7 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   without?: string;
   /** A Storm Twin only: where its cords, its face and its cap go. */
   held?: HeldTwin;
-  /** Cragmuff and Prismell: how far down on their feet the poster looks, in degrees. */
+  /** Cragmuff, Prismell and Tidelotl: how far down on their feet the poster looks, in degrees. */
   seen?: number;
 }
 /** 7 times the battle's size: larger than any poster shows a boss. */
@@ -53,6 +53,21 @@ const dream = (name: string, turn: number, view: number): PosterPose => ({
   shown: `^${name}_${view}$`,
   only: `^${name}`,
 });
+/** The poster paints the water it stands in. */
+const TIDELOTL = {
+  boss: "tidewyrm",
+  design: "2.0",
+  finer: FINER,
+  shines: "^pearl",
+  unseen: 0.15,
+  without: "^(moat|eddy|drop)",
+  seen: 6,
+} as const;
+/** What it shows in a view, its left side the mirror of the facing across. */
+const kingShows = (view: number, across: number) =>
+  `^(castle_${view}_calm|(body|head|mouth)_${view}|pearl_${view}$|tower_[${view}${across}]_whole|(leg|hind|claw|thumb)_[${view}${across}]|spade_[${view}${across}]$|upper|fore|cloth)`;
+/** Its first chapter: every tower stands, and it is very pleased with that. */
+const PROUD = { clock: 0.6, reduced: true, phase: 1, windup: 1 };
 /** The breath before Twin Rush: brows down, teeth set, cords drawn in. */
 const ABOUT_TO_RUSH = { windKind: "twin-rush", windup: 0.9 };
 
@@ -81,6 +96,23 @@ export const POSES: Record<string, PosterPose> = {
   inkpurr: {
     ...INKPURR,
     cue: { turn: 0, clock: 0.6, reduced: true },
+  },
+  // Both claws up, its wave called in: the spade is its baton.
+  "tidelotl-leads": {
+    ...TIDELOTL,
+    shown: kingShows(1, 7),
+    cue: { ...PROUD, turn: 35, windKind: "wave" },
+  },
+  // One claw flung out for balance.
+  "tidelotl-rides": {
+    ...TIDELOTL,
+    shown: kingShows(1, 7),
+    cue: { ...PROUD, turn: -35, windKind: "slam" },
+  },
+  "tidelotl-rises": {
+    ...TIDELOTL,
+    shown: kingShows(0, 0),
+    cue: { ...PROUD, turn: 0, windKind: "wave" },
   },
   prismell: {
     boss: "prismatail",

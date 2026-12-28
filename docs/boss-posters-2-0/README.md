@@ -12,6 +12,9 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   3, "Sóng mực" (the ink wave). The scenes of the pictures not chosen, and of
   the earlier one that blows a lamp out, are in the history at `10a630e47`,
   under `scripts/boss-posters/page/posters/inkpurr*`.
+- **Tidelotl:** three drafts in `tidelotl-drafts.webp`, none chosen yet. A: the
+  wave it called curls over its flag. B: it rides the crest at us. C: our eye is
+  at the waterline, its grin just under.
 - **Snoozaku:** draft A of `snoozaku-drafts.webp`, the snore that tears the
   clouds. Final: `snoozaku-final.webp`. Draft B (its net cast over us) is in the
   history at `1d21d6453`.

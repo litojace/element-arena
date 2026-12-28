@@ -9,6 +9,7 @@ import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpu
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
 import { holdCragmuff } from "./hold-cragmuff";
 import { holdPrismell } from "./hold-prismell";
+import { holdTidelotl } from "./hold-tidelotl";
 import { holdTwin } from "./hold-twin";
 
 /** The shade the battle draws under a boss: a poster's scene casts its own. */
@@ -25,6 +26,7 @@ const load = async (url: string) => {
 const SEEN: Record<string, (design: object, down: number) => object> = {
   grumblecrag: (design, down) => holdCragmuff(design as CragmuffDesign, down),
   prismatail: (design, down) => holdPrismell(design as PrismellDesign, down),
+  tidewyrm: holdTidelotl,
 };
 type Reshape = Parameters<typeof cutBoss>[0]["reshape"];
 /** What the pose changes in the boss's design before its rig lays it. */
