@@ -12,18 +12,20 @@ import {
   type Eye,
   type EyeColors,
 } from "../kit/eye";
-import { drawMouth, type MouthColors, type MouthShape } from "../kit/mouth";
+import { drawMouth, type MouthColors } from "../kit/mouth";
 import { vec, type Pt } from "../kit/view";
 import { blush, stroke } from "../sculpt/marks";
 import { HEAD_VIEWS } from "./measures";
 import type { EyeSet } from "./moods";
 import { onSkull } from "./on-skull";
 import type { Stuff } from "./palette";
+import { flatTeeth, puffedCheeks, type RamMouth } from "./ram-mouth";
 
 const EYE = { x: 22.8, y: 1.5, w: 16.4, h: 16 },
   NOSE = -12.5,
   MOUTH = { y: -23.5, half: 16 },
-  FINE = 0.9;
+  FINE = 0.9,
+  LIP = 0.85;
 type Side = 1 | -1;
 
 /** The eyes a view shows, the far one first. */
@@ -142,12 +144,8 @@ function cleft(ctx: Ctx, view: number, down: number, m: Stuff) {
   mark.lineTo(b.x, b.y);
   line(ctx, mark, m.line, 2);
 }
-export function paintMouth(
-  ctx: Ctx,
-  view: number,
-  shape: MouthShape,
-  m: Stuff,
-) {
+export function paintMouth(ctx: Ctx, view: number, shape: RamMouth, m: Stuff) {
+  const on = onLip(view);
   const colors: MouthColors = {
     mouth: m.line,
     tongue: "#e88478",
@@ -155,10 +153,12 @@ export function paintMouth(
     gleam: m.face[5],
     dark: m.ink,
     cream: m.cream,
-    fine: 0.85,
+    fine: LIP,
   };
   cleft(ctx, view, shape.line(0), m);
-  drawMouth(ctx, onLip(view), shape, colors);
+  puffedCheeks(ctx, on, shape, m, LIP);
+  drawMouth(ctx, on, shape, colors);
+  flatTeeth(ctx, on, shape, m, LIP);
 }
 /** One of the story's mouths (art/story-mouth.ts). */
 export function paintStoryMouth(

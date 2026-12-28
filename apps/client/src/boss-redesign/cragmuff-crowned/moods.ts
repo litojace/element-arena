@@ -1,8 +1,9 @@
 // What its face does in each moment: how far its lids are down, how its
 // brows sit, and the line of its mouth. Looks only; features.ts paints them.
 import type { Look } from "../kit/eye";
-import { bow, type MouthShape } from "../kit/mouth";
+import { bow } from "../kit/mouth";
 import type { Expression, Mouth } from "../cragmuff/face";
+import type { RamMouth } from "./ram-mouth";
 import type { StoryMood } from "../../art/story-faces";
 
 /** How high a brow's end by the nose and its outer end are over their place. */
@@ -101,34 +102,70 @@ export const STORY_EYES: Record<StoryMood, EyeSet> = {
 const bump = (u: number, at: number, wide: number) => bow((u - at) / wide);
 /** Its ends hang: it is not amused. */
 const sulk = (u: number, deep: number) => -deep * Math.abs(u) ** 1.7;
-export const MOUTHS: Record<Mouth, MouthShape> = {
+const CALM = {
   // One end pulled up: a sulk that is sure of itself.
-  pout: { half: 1, line: (u) => sulk(u, 6.2) + (u > 0 ? 6 * u ** 1.5 : 0) },
+  pout: {
+    half: 1,
+    line: (u: number) => sulk(u, 6.2) + (u > 0 ? 6 * u ** 1.5 : 0),
+  },
+  wavy: {
+    half: 1,
+    line: (u: number) => 2.6 * Math.sin(u * Math.PI * 1.9) - 1.5,
+  },
+  flat: { half: 0.75, line: () => -1 },
+};
+const CLOSED: Record<Mouth, RamMouth> = {
+  ...CALM,
   sneer: {
-    half: 1.05,
-    line: (u) => sulk(u, 6.4) + 6.5 * bump(u, 0.62, 0.5),
-    gape: (u) => 0.4 + 6.4 * bump(u, 0.6, 0.46),
-    teeth: true,
+    half: 0.95,
+    line: (u) => sulk(u, 6.4) + 2.6 * bump(u, 0.3, 0.7),
+    puff: 0.7,
   },
   snarl: {
-    half: 1.18,
-    line: (u) =>
-      sulk(u, 6) + 3.4 * (bump(u, 0.62, 0.42) + bump(u, -0.62, 0.42)),
-    gape: (u) => 7.6 * bow(u, 0.42),
-    teeth: true,
+    half: 0.9,
+    line: (u) => sulk(u, 7) + 1.3 * Math.cos(u * Math.PI * 2) + 0.6,
+    puff: 1,
+  },
+  grit: {
+    half: 0.95,
+    line: (u) => sulk(u, 2.6) + 1.5 * Math.cos(u * Math.PI * 3),
+    puff: 0.9,
+  },
+  roar: {
+    half: 0.86,
+    line: (u) => 3 - 7 * u ** 2,
+    gape: (u) => 15.5 * bow(u, 0.5),
+  },
+};
+const TOOTHY: Record<Mouth, RamMouth> = {
+  ...CALM,
+  sneer: {
+    half: 1,
+    line: (u) => sulk(u, 6) + 3 * bump(u, 0.4, 0.7),
+    gape: (u) => 5.6 * bow(u, 0.4),
+    row: 0.86,
+  },
+  snarl: {
+    half: 1.05,
+    line: (u) => sulk(u, 6.5) + 3.4,
+    gape: (u) => 8.6 * bow(u, 0.3),
+    row: 0.8,
+    puff: 0.8,
   },
   grit: {
     half: 1.05,
-    line: (u) => sulk(u, 2.4) + 1,
-    gape: (u) => 6 * bow(u, 0.3),
-    teeth: true,
+    line: (u) => sulk(u, 2.4) + 2,
+    gape: (u) => 7.4 * bow(u, 0.3),
+    row: 0.84,
+    puff: 0.6,
   },
   roar: {
-    half: 1.12,
-    line: (u) => 2.4 - 2.4 * Math.abs(u) ** 2,
+    half: 1.05,
+    line: (u) => 3 - 6.5 * u ** 2,
     gape: (u) => 15.5 * bow(u, 0.5),
-    teeth: true,
+    row: 0.33,
   },
-  wavy: { half: 1, line: (u) => 2.6 * Math.sin(u * Math.PI * 1.9) - 1.5 },
-  flat: { half: 0.75, line: () => -1 },
 };
+// Two to choose from (docs/bosses-own-design/cragmuff-mouths.webp): the other goes once one is picked.
+const VARIANT = "closed" as string;
+export const MOUTHS = VARIANT === "closed" ? CLOSED : TOOTHY;
