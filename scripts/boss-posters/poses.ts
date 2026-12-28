@@ -130,7 +130,7 @@ export const POSES: Record<string, PosterPose> = {
     seen: 9,
   },
   // Its marshmallow is done to a turn: held up into the crater's heat.
-  "lumiwick-toasts": {
+  lumiwick: {
     ...LUMIWICK,
     cue: { turn: 35, clock: 5, ...ALIVE },
     puts: {
@@ -139,27 +139,9 @@ export const POSES: Record<string, PosterPose> = {
       arms: "rest",
       fire: -90,
       up: -90,
+      sly: true,
       flagBack: true,
     },
-  },
-  // Reaching right over us for the fire.
-  "lumiwick-reaches": {
-    ...LUMIWICK,
-    cue: { turn: -35, clock: 1, ...ALIVE },
-    puts: {
-      expr: "idle",
-      mouth: "grin",
-      arms: "sweep",
-      fire: 180,
-      up: 180,
-      flagBack: true,
-    },
-  },
-  // Thrown up by the blast, and loving it.
-  "lumiwick-rides": {
-    ...LUMIWICK,
-    cue: { turn: 0, clock: 1, ...ALIVE },
-    puts: { expr: "adore", mouth: "grin", arms: "up", fire: -90, up: -90 },
   },
   fizz: { ...TWINS, cue: { twin: 0, turn: 30, clock: 1, ...ABOUT_TO_RUSH } },
   crackle: {

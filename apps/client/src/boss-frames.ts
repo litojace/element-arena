@@ -34,7 +34,7 @@ export const BOSS_FRAMES: Record<
     zoom: 1.04,
     card: 0.5,
   },
-  emberwing: { body: [0.31, 0.44], face: [0.37, 0.46], zoom: 1.04, card: 0.5 },
+  emberwing: { body: [0.4, 0.46], face: [0.48, 0.425], zoom: 1.04, card: 0.6 },
   "storm-twins": {
     body: [0.49, 0.47],
     face: [0.48, 0.49],

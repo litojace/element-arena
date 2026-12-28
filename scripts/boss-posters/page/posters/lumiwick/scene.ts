@@ -254,7 +254,7 @@ vec3 slabs(vec2 at, float px, out float line) {
   return mix(own, vec3(0.62, 0.32, 0.12), inlay);
 }
 const float EDGE = 27.0;
-Seen terrace(vec3 from, vec3 way) {
+Seen scene(vec3 from, vec3 way) {
   float far = way.y < 0.0 ? -from.y / way.y : 1e4;
   vec3 p = from + way * far;
   vec2 at = p.xz - vec2(uBossAt[0].x * 0.6, 2.0);
@@ -280,13 +280,6 @@ Seen terrace(vec3 from, vec3 way) {
   c = mix(c, c * 0.45, line);
   c = mix(c, HAZE, 0.42 * smoothstep(16.0, 40.0, far));
   return Seen(c, 0.0, vec3(0.0, 1.0, 0.0), far, 20.0);
-}
-/** What its fire leaves behind it as it is thrown up: from where (x, y), how long (0: none), and which way, on a sheet just behind it. */
-uniform vec4 uTrail;
-Seen scene(vec3 from, vec3 way) {
-  Seen s = terrace(from, way); float sheet = (uBossAt[0].z + 0.3 - from.z) / way.z; if (uTrail.z <= 0.0 || s.far < sheet) return s;
-  vec2 q = turn(uTrail.w) * (from.xy + way.xy * sheet - uTrail.xy) / uTrail.z; float heat = tongue(q, 0.46, 0.10, 5.3, 1.1);
-  vec4 f = burning(heat); s.color = mix(s.color, f.rgb, f.a); if (f.a > 0.05) { s.glow = 1.0; s.thing = -1.0; } return s;
 }
 `;
 export const SCENE =

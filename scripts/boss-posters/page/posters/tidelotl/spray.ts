@@ -15,6 +15,23 @@ export interface Spray {
   drops: number;
 }
 const WHITE = "240, 254, 252";
+const FLECK = `rgba(${WHITE}, 0.92)`;
+/** Out of focus: no edge of its own. */
+function mistOf(c: CanvasRenderingContext2D, long: number) {
+  const soft = c.createRadialGradient(0, 0, 0, 0, 0, long);
+  soft.addColorStop(0, `rgba(${WHITE}, 0.75)`);
+  soft.addColorStop(1, `rgba(${WHITE}, 0)`);
+  return soft;
+}
+/** A drop large enough to see into: lit from above, the sea's blue in its body. */
+function water(c: CanvasRenderingContext2D, long: number) {
+  const body = c.createLinearGradient(0, -long, 0, long);
+  body.addColorStop(0.1, `rgba(${WHITE}, 1)`);
+  body.addColorStop(0.5, "rgba(176, 236, 244, 0.95)");
+  body.addColorStop(0.85, "rgba(66, 172, 206, 0.95)");
+  body.addColorStop(1, "rgba(150, 226, 236, 0.95)");
+  return body;
+}
 /** How many places of the crest throw drops. */
 const BURSTS = 6;
 /** An oval lying along a path from one place of the picture to the next. */
@@ -70,7 +87,7 @@ export function spray(
       drips = i % 3 === 0,
       fast = 0.35 + 0.65 * random(i + 40.7),
       steep = 0.9 + 1.5 * random(burst + 60.3) + 1.1 * (random(i + 40.2) - 0.5),
-      flown = drips ? 0 : random(i + 40.3) ** 1.7,
+      flown = drips ? 0 : random(i + 40.3) ** 2.4,
       // Many small ones, a few great; the great ones get the least far.
       great = random(i + 40.9) ** 4 * (1 - flown),
       thick = 0.012 + 0.018 * random(i + 40.5) + 0.05 * great,
@@ -85,6 +102,13 @@ export function spray(
             ),
       from = see(at(flown)),
       to = see(at(flown + 0.03 + 1.1 * thick));
-    along(c, from, to, from.unit * thick, () => `rgba(${WHITE}, 0.92)`);
+    const blurred = random(i + 41.7) < 0.3;
+    along(c, from, to, from.unit * thick * (blurred ? 1.9 : 1), (long) =>
+      blurred
+        ? mistOf(c, long)
+        : thick > 0.026 && !drips
+          ? water(c, long)
+          : FLECK,
+    );
   }
 }

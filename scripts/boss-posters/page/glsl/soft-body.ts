@@ -32,9 +32,11 @@ export const softBody = ({
   stride
     ? /* glsl */ `
 vec4 ${name}On(vec3 from, vec3 way, float far, float start) {
-  const float STRIDE = ${stride.toFixed(3)}; float t = ${near.toFixed(1)}, end = min(far, ${past.toFixed(1)}), clear_ = 1.0; vec3 sum = vec3(0.0);
+  const float STRIDE = ${stride.toFixed(3)}; float t = ${near.toFixed(1)}, end = min(far, ${past.toFixed(1)}), clear_ = 1.0, leapt = 0.0; vec3 sum = vec3(0.0);
   for (int i = 0; i < 420 && clear_ > 0.02 && t < end; i++) {
-    vec3 p = from + way * t; if (p.y < -0.1 && way.y <= 0.0) break; float here = ${thick}(p); if (here <= 0.0) { t += clamp(-0.5 * here, STRIDE, 1.2) * (0.8 + 0.4 * start); continue; }
+    vec3 p = from + way * t; if (p.y < -0.1 && way.y <= 0.0) break; float here = ${thick}(p); if (here <= 0.0) { leapt = clamp(-0.5 * here, STRIDE, 1.2); t += leapt; continue; }
+    // Back to where it went in, or each pixel would start at a depth of its own: grain.
+    if (leapt > 0.0) { float out_ = t - leapt, in_ = t; for (int k = 0; k < 6; k++) { float mid = 0.5 * (out_ + in_); if (${thick}(from + way * mid) > 0.0) in_ = mid; else out_ = mid; } t = in_ + 0.5 * STRIDE; leapt = 0.0; p = from + way * t; here = max(${thick}(p), 0.0); }
     float sunny = exp(-4.6 * max(0.0, ${thick}(p + ${sun} * 0.22)) - 3.0 * max(0.0, ${thick}(p + ${sun} * 0.7)) - 1.8 * max(0.0, ${thick}(p + ${sun} * 1.7))), hides = 1.0 - exp(-smoothstep(0.0, 0.16, here) * STRIDE * 14.0);
     sum += clear_ * hides * mix(${shade}, ${lit}, sunny); clear_ *= 1.0 - hides; t += STRIDE;
   }

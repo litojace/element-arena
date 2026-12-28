@@ -10,6 +10,7 @@ const PROPS = [
   { boss: "tidewyrm", what: "the spade's grip", at: 0.93 },
   { boss: "gloomshade", what: "the moon on the tail", at: 0.1 },
   { boss: "somnara", what: "the star on the rod", at: 0.97 },
+  { boss: "emberwing", what: "the flame on the marshmallow", at: 0.9 },
 ] as const;
 
 // The cards kept the older paintings' zoom, which cut these three off

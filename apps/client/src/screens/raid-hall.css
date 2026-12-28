@@ -69,8 +69,7 @@
   transform-origin: 50% 45%;
   transition: transform var(--dur-3);
 }
-/* The last two older paintings: their silhouettes sit slightly lower. */
-.rh-card[data-raid-card="emberwing"] .rh-card-art img,
+/* The last older painting: its silhouettes sit slightly lower. */
 .rh-card[data-raid-card="storm-twins"] .rh-card-art img {
   object-position: 50% 25%;
 }
@@ -719,9 +718,6 @@ button.rh-reward:focus-visible {
   }
   .rh-card-art img {
     object-position: var(--card-x, 50%) 10%;
-  }
-  .rh-card[data-raid-card="emberwing"] .rh-card-art img {
-    object-position: 50% top;
   }
   .rh-card[data-raid-card="storm-twins"] .rh-card-art img {
     object-position: 50% 25%;

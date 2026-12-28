@@ -43,7 +43,7 @@ float thrown(vec2 q) {
       float h = clamp(dot(q - a, ab) / dot(ab, ab), 0.0, 1.0), d = length(q - a - ab * h); if (d < near) { near = d; at = t - (1.0 - h) * 0.0583; } a = b;
     }
     // Each drop is round ahead and thin behind.
-    float beat = fract(at * (5.5 + 2.0 * hash1(float(i))) + hash1(float(i) + 3.0)), bead = pow(beat, 1.8) * smoothstep(1.0, 0.86, beat), free = smoothstep(0.10, 0.34, at);
+    float beat = fract(at * (5.5 + 2.0 * hash1(float(i))) + hash1(float(i) + 3.0)), ahead = clamp((beat - 0.80) / 0.17, 0.0, 1.0), bead = beat < 0.80 ? pow(beat / 0.80, 2.4) * 0.8 : 0.8 * sqrt(1.0 - ahead * ahead), free = smoothstep(0.10, 0.34, at);
     float r = s.w * mix(0.75, 1.75 * bead * (0.6 + 0.8 * noise2(vec2(at * 9.0, float(i)))), free) * smoothstep(1.05, 0.85, at) + 0.0008;
     hot = max(hot, smoothstep(r, r * 0.25, near) * (0.86 - 0.42 * at)); if (at < 1.0) hot = max(hot, 0.10 * exp(-near * near * 900.0) * (1.0 - at));
   }

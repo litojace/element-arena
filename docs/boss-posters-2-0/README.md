@@ -21,11 +21,13 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
 - **Crabalot** (Tidelotl before 2.0; files and ids keep the old name): the owner
   chose "The tide takes orders", the wave it called curling over its castle.
   It stands tall, all four legs in sight, a beach spade up.
-  Final: `tidelotl-final.webp`; not yet seen by the owner. The other two drafts,
+  The owner asked for more foam on the wave than `tidelotl-final.webp` has: two
+  crests to choose from are in `crabalot-crests.webp`. The other two drafts,
   riding the crest and rising at the waterline, are in the history at `9e1433ec2`.
-- **Lumiwick:** three drafts in `lumiwick-drafts.webp`, waiting for the owner's
-  choice. A: toasting at the crater's edge. B: reaching across for the fire. C:
-  riding the blast up.
+- **Lumiwick:** the owner chose A on 28 December, toasting its marshmallow in
+  the fire of the crater. Final: `lumiwick-final.webp`; not yet seen by the
+  owner. The other two drafts, reaching across for the fire and riding the
+  blast up, are in the history at `150de4c70`.
 - **Snoozaku:** draft A of `snoozaku-drafts.webp`, the snore that tears the
   clouds. Final: `snoozaku-final.webp`. Its sky is one great
   whirl the snore has wound in the clouds; not yet seen by the owner. Draft B (its net cast over us) is in the
