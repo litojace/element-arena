@@ -11,7 +11,6 @@ import {
   NIGHT,
 } from "../../../apps/client/src/boss-redesign/inkpurr/palette";
 import type { PieceSpec } from "../../../apps/client/src/boss-redesign/kit/atlas";
-import { LANTERN } from "../../../apps/client/src/boss-redesign/lumiwick/palette";
 import {
   bossRedesignOf,
   useBossRedesign,
@@ -19,7 +18,6 @@ import {
 } from "../../../apps/client/src/boss-redesign/registry";
 import type { BUILD } from "../../../apps/client/src/boss-redesign/prismell/build";
 import { paintPeekingCat } from "./peek-inkpurr";
-import { paintPeekingLantern } from "./peek-lumiwick";
 import {
   SUNK,
   VIEW,
@@ -114,16 +112,10 @@ const RESTS: {
       ),
     }),
   },
-  // Folded down on itself, the lid lifted to look out.
+  // Folded down on itself, as the fight leaves it, but keeping its colors.
   emberwing: {
     down: false,
     pose: { crumple: 1, h: 56, sy: 0.7, sx: 1, brot: 0, lean: 0, pitch: 0 },
-    pieces: () => ({
-      crumple: {
-        box: [-100, -112, 100, 44],
-        paint: (c) => paintPeekingLantern(c, LANTERN),
-      },
-    }),
   },
 };
 /** Designs that rest otherwise than their boss does above, by `<boss>-<design>`. */

@@ -1,20 +1,19 @@
 # Every picture that shows Lumiwick
 
-For version 2.0's new Lumiwick (look "hairdo": the lantern that combs its
-fire). Started from [pictures-2-0.md](../pictures-2-0.md) and checked against
-the scripts and files on 27 December 2026. Times are rough, for a
+For version 2.0's new Lumiwick (look "balloon": it toasts marshmallows). Started from [pictures-2-0.md](../pictures-2-0.md) and checked against
+the scripts and files on 28 December 2026. Times are rough, for a
 Claude session working alone, renders and looking at the result included; none
 of them was measured. A painting by the owner takes the time they have.
 
 ## Made with the rig: nothing to hand out
 
-| Picture                                                                    | Made by                                             |
-| -------------------------------------------------------------------------- | --------------------------------------------------- |
-| Its page, `boss-redesign/painted/lumiwick-hairdo.*`                        | `scripts/boss-redesign/pictures.ts lumiwick-hairdo` |
-| Raid briefing, `painted/guide/emberwing-hairdo-*` (2), and its outline (1) | `scripts/boss-redesign/guides.ts emberwing-hairdo`  |
-| Raid results, `painted/end/emberwing-hairdo-*` (4)                         | `scripts/boss-redesign/ends.ts emberwing-hairdo`    |
-| Chapter 6 of the story, its fight                                          | Live, by the rig itself; look at its cues           |
-| Stickers of chapter 6                                                      | None painted yet; the painter draws the boss in use |
+| Picture                                                                     | Made by                                              |
+| --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Its page, `boss-redesign/painted/lumiwick-balloon.*`                        | `scripts/boss-redesign/pictures.ts lumiwick-balloon` |
+| Raid briefing, `painted/guide/emberwing-balloon-*` (2), and its outline (1) | `scripts/boss-redesign/guides.ts emberwing-balloon`  |
+| Raid results, `painted/end/emberwing-balloon-*` (4)                         | `scripts/boss-redesign/ends.ts emberwing-balloon`    |
+| Chapter 6 of the story, its fight                                           | Live, by the rig itself; look at its cues            |
+| Stickers of chapter 6                                                       | None painted yet; the painter draws the boss in use  |
 
 ## Made again by a script
 
@@ -28,12 +27,12 @@ of them was measured. A painting by the owner takes the time they have.
 
 ## Painted: a new painting
 
-| Picture                                                        | Files | What contradicts the new body                    | Estimate                                                         |
-| -------------------------------------------------------------- | ----- | ------------------------------------------------ | ---------------------------------------------------------------- |
-| **Raid splash**, `src/art/raid-splash/emberwing*`              | 4     | The old lantern: no burnt roof, no hair, no comb | A painting by the owner, or 30 – 60 min from the rig; cuts 5 min |
-| **Avatars** 24, 50 and 76                                      | 3     | The old lantern in three styles                  | 20 – 30 min each from the rig, as the six champions were         |
-| Website boss card, `apps/site/img/bosses/emberwing.webp`       | 1     | Cut from the splash                              | 5 min, after the splash                                          |
-| Splash reference, `docs/raid-splash-references/emberwing.webp` | 1     | The drawing to paint from                        | 5 min: do it **first**                                           |
+| Picture                                                        | Files | What contradicts the new body                        | Estimate                                                         |
+| -------------------------------------------------------------- | ----- | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| **Raid splash**, `src/art/raid-splash/emberwing*`              | 4     | The old lantern: no balloon, no bowl, no marshmallow | A painting by the owner, or 30 – 60 min from the rig; cuts 5 min |
+| **Avatars** 24, 50 and 76                                      | 3     | The old lantern in three styles                      | 20 – 30 min each from the rig, as the six champions were         |
+| Website boss card, `apps/site/img/bosses/emberwing.webp`       | 1     | Cut from the splash                                  | 5 min, after the splash                                          |
+| Splash reference, `docs/raid-splash-references/emberwing.webp` | 1     | The drawing to paint from                            | 5 min: do it **first**                                           |
 
 ## Left as they are
 

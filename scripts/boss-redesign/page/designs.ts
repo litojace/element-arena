@@ -29,8 +29,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   crowned: { grumblecrag: CRAGMUFF_CROWNED },
   // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
   disco: { prismatail: BOSSES_2_0.prismatail },
-  // Lumiwick as the lantern that combs its fire (docs/bosses-own-design/lumiwick.md).
-  hairdo: { emberwing: BOSSES_2_0.emberwing },
+  // Lumiwick as the balloon that toasts marshmallows (docs/bosses-own-design/lumiwick.md).
+  balloon: { emberwing: BOSSES_2_0.emberwing },
   // Tidelotl as the crab king in a sandcastle (docs/bosses-own-design/).
   castle: { tidewyrm: BOSSES_2_0.tidewyrm },
   // Snoozaku as the moon asleep on its cloud (docs/bosses-own-design/README.md).

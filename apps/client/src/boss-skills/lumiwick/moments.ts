@@ -1,10 +1,11 @@
 // Lumiwick's own moments: scraps knocked off it, flames that go round it when
-// it is dizzy, one more tier of its shade for a new chapter, and the sky
+// it is dizzy, the hot air of its burner for a new chapter, and the sky
 // lanterns it lets go, one by one, when it is beaten.
 import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
+import { drawHotAir } from "./hot-air";
 import { drawFlame, drawScraps, hemOf } from "./lantern";
 import { LANTERN } from "./palette";
 
@@ -14,27 +15,22 @@ export const MOMENT_LIFE: Record<MomentKind, number> = {
   stagger: 1.4,
   beaten: 3.4,
 };
-/** When the tier starts to open, is whole, and folds away (s). */
-const OPENS = 0.15,
-  WHOLE = 0.6,
-  FOLDS = 1.45;
+/** When its burner's roar starts, is at its height, and dies down (s). */
+const ROARS = 0.15,
+  HEIGHT = 0.6,
+  DIES = 1.45;
 
 function chapter(stage: Stage, m: Moment) {
-  const hem = hemOf(stage),
-    up = stage.boss.y - hem.y,
-    out = clamp((m.age - OPENS) / (WHOLE - OPENS)),
-    show = smooth((m.age - OPENS) / 0.1) * (1 - smooth((m.age - FOLDS) / 0.4)),
-    frame = Math.min(3, Math.floor(out * 4)),
-    // Each frame grows into the next.
-    grows = 1 + 0.12 * (out * 4 - frame) * (out < 1 ? 1 : 0);
-  // Behind it whole: its hoop covers the top, and its ribbons fall in front.
-  if (show > 0.01)
-    stage.put(`tier-${frame}`, hem.x, stage.boss.y, up - 8, {
-      scale: 0.8 * grows,
-      alpha: show,
-      depth: stage.behindBoss(),
-    });
-  // A breath of its fire blows the scraps out of the folds.
+  const hem = hemOf(stage);
+  drawHotAir(stage, {
+    x: hem.x,
+    y: stage.boss.y,
+    risen: easeOut(clamp((m.age - ROARS) / (HEIGHT - ROARS))),
+    show: smooth((m.age - ROARS) / 0.2) * (1 - smooth((m.age - DIES) / 0.4)),
+    age: m.age,
+    seed: m.seed,
+  });
+  // It blows scraps of burnt paper about.
   drawScraps(
     stage,
     thrownRound(
@@ -48,7 +44,7 @@ function chapter(stage: Stage, m: Moment) {
     ),
     m.age - 0.4,
     1.3,
-    up,
+    stage.boss.y - hem.y,
   );
 }
 /** Its sky lanterns: the first from round it, the rest from all over the terrace. */
