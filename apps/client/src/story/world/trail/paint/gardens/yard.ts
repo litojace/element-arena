@@ -174,7 +174,7 @@ export function yardGate(c: Ctx, s: Stand) {
   inkCopy(c, s, at(-148, 92), 0.3 * u, 1, "rest");
   inkCopy(c, s, at(148, 92), 0.3 * u, 7, "up");
   inkCopy(c, s, at(-196, 72), 0.24 * u, 1, "rest");
-  inkCopy(c, s, at(0, doorTop + 52), 0.82 * u, 0, "up");
+  inkCopy(c, s, at(0, doorTop + 59), 0.82 * u, 0, "up");
   // Its two great lanterns before the wall.
   for (const side of [-1, 1]) {
     const [x] = at(side * 104, 0);

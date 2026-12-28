@@ -13,7 +13,7 @@
  * - `gardens-note` (after T2): the old gardener's note (gardens-note.ts).
  */
 import { WET } from "../../../../boss-redesign/inkpurr-pot/palette";
-import { bloom, css, hash01, hex, type Ctx } from "./brush";
+import { bloom, css, hash01, hex, pen, type Ctx } from "./brush";
 import { stoneBlock, tileRoof } from "./gardens-build";
 import { cup, lowTable, teapot } from "./gardens-indoors";
 import { NOTE, note } from "./gardens-note";
@@ -141,7 +141,7 @@ function smudge(c: Ctx) {
   c.fillStyle = run;
   c.fill();
   c.strokeStyle = css(line);
-  c.lineWidth = 4;
+  c.lineWidth = pen(3.4);
   c.lineJoin = "round";
   c.stroke();
   c.save();
@@ -160,7 +160,7 @@ function smudge(c: Ctx) {
     c.fillStyle = css(body, alpha);
     c.fill();
     c.strokeStyle = css(line, alpha);
-    c.lineWidth = Math.min(3, r * 0.4);
+    c.lineWidth = pen(r > 7 ? 2.5 : 1.6);
     c.stroke();
     bloom(c, x - r * 0.3, y - r * 0.35, r * 0.4, r * 0.35, sheen, alpha);
   }

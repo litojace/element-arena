@@ -20,14 +20,16 @@ beaten pictures (plain and gilded), and the sticker "Guess which one"
 
 ## Done in the second change (28 Dec)
 
-| What                                       | Files                                                                                      | Script                                                                                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Avatars 21, 47 and 73                      | `apps/client/public/assets/avatars/`                                                       | `scripts/avatar-art/cut_inkpurr.sh`, `paint.py`                                        |
-| The website's raid picture: Shadow Lunge   | `apps/site/img/raids/gloomshade-fight-{960,1440}.{webp,avif}`                              | `scripts/site-clips/` (`boss-gloomshade`), then `apps/site/tools/make-scenes.py raids` |
-| His words, game and website, six languages | `raid-roster.ts`, `i18n/areas/raid/`, `apps/site/i18n/`                                    | `gen-data.ts`, `site-i18n.ts`                                                          |
-| Chapter 2's last card: his shape           | `story/comic/scenery/painted/inkpurr-shape.webp`                                           | `scripts/story-paint/`                                                                 |
-| Chapter 3's copies in the dark garden      | `story/comic/scenery/painted/gardens-copy-1.webp` to `-13.webp`, `gardens-yard-crowd.webp` | `scripts/story-paint/`                                                                 |
-| Chapter 3's smudged copy                   | `story/comic/scenery/painted/gardens-smudge.webp`                                          | `scripts/story-paint/`                                                                 |
+| What                                                                           | Files                                                                                      | Script                                                                                 |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Avatars 21, 47 and 73                                                          | `apps/client/public/assets/avatars/`                                                       | `scripts/avatar-art/cut_inkpurr.sh`, `paint.py`                                        |
+| The website's raid picture: Shadow Lunge                                       | `apps/site/img/raids/gloomshade-fight-{960,1440}.{webp,avif}`                              | `scripts/site-clips/` (`boss-gloomshade`), then `apps/site/tools/make-scenes.py raids` |
+| His words, game and website, six languages                                     | `raid-roster.ts`, `i18n/areas/raid/`, `apps/site/i18n/`                                    | `gen-data.ts`, `site-i18n.ts`                                                          |
+| Chapter 2's last card: his shape                                               | `story/comic/scenery/painted/inkpurr-shape.webp`                                           | `scripts/story-paint/`                                                                 |
+| Chapter 3's copies in the dark garden                                          | `story/comic/scenery/painted/gardens-copy-1.webp` to `-13.webp`, `gardens-yard-crowd.webp` | `scripts/story-paint/`                                                                 |
+| Chapter 3's smudged copy                                                       | `story/comic/scenery/painted/gardens-smudge.webp`                                          | `scripts/story-paint/`                                                                 |
+| The story trail: Inkpurr on the Yard's gate, copies on roofs, hedges and walls | `story/world/trail/painted/trail-c3-ground.webp`, `trail-c3-ground-before.webp`            | `scripts/trail-paint/`                                                                 |
+| Sticker `c3-which`                                                             | `story/stickers/painted/c3-which.webp`                                                     | `scripts/sticker-paint/`                                                               |
 
 In the comics his pot stands where the comic puts it, and a held pose's `h` is
 how far he stands up out of it (`story/comic/cast/inkpurr-rig.ts`): at ease,
