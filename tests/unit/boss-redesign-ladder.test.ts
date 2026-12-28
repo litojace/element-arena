@@ -5,7 +5,7 @@ import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-b
 import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
 import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
-import { TWINS_PLUG } from "../../apps/client/src/boss-redesign/twins-plug/design-plug";
+import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { inkPose } from "../../apps/client/src/boss-inkpurr";
 import { lumiwickPose } from "../../apps/client/src/boss-lumiwick";
 import { prismellPose } from "../../apps/client/src/boss-prismell";
@@ -26,7 +26,7 @@ const BOSSES: Record<string, [any, any, any]> = {
   Snoozaku: [snoozakuPose, SNOOZAKU_A.build.temper, snoozaku.AT_REST],
   Prismell: [prismellPose, PRISMELL_A.build.temper, prismell.AT_REST],
   Lumiwick: [lumiwickPose, LUMIWICK_BALLOON.build.temper, lumiwick.AT_REST],
-  Fizz: [twinPose, TWINS_PLUG.build.temper, twins.AT_REST],
+  Fizz: [twinPose, TWINS_UMBRELLA.build.temper, twins.AT_REST],
 };
 /** Which chapter it is, and how far in: a chapter's own, not its bearing. */
 const CHAPTER = ["phase", "turned", "stir"];

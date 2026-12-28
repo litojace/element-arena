@@ -11,6 +11,7 @@ import {
   twinPose,
   TWINS_SCALE,
   type TwinCue,
+  type TwinPose,
 } from "../../apps/client/src/boss-vector-twins";
 import { bossRedesignOf } from "../../apps/client/src/boss-redesign/registry";
 import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
@@ -48,10 +49,10 @@ const TWINS = [
   { twin: 1, pre: "ck", name: "Crackle" },
 ] as const;
 type Asked = Partial<TwinCue> & { gilded?: boolean };
-/** A twin as it is placed at a moment, its temper settled. */
-function frame(asked: Asked, yaw = 0) {
+/** A twin as it is placed at a moment, its temper settled; `set` as a comic sets its pose. */
+function frame(asked: Asked, yaw = 0, set: Partial<TwinPose> = {}) {
   const cue: TwinCue = { ...AT_REST, clock: 1, lavish: true, yaw, ...asked },
-    pose = twinPose(cue);
+    pose = { ...twinPose(cue), ...set };
   build.temper!.settle(pose, cue);
   return { pose, ...twinPlacements(pose, yaw, cue.twin, undefined, build) };
 }
@@ -364,7 +365,7 @@ describe("the twins as two umbrellas", () => {
 
   it("starts its current at the tip of its rod", () => {
     for (const { twin } of TWINS)
-      expect(build.plug!(twin, 0).y).toBeLessThan(-TWIN_FLOAT * 0.35);
+      expect(build.tip!(twin).y).toBeLessThan(-TWIN_FLOAT * 0.35);
   });
 });
 
@@ -434,5 +435,20 @@ describe("beaten, they lean on each other", () => {
           `${name} at ${t.toFixed(2)} s`,
         ).toBeLessThan(16);
       }
+  });
+});
+
+describe("in a comic", () => {
+  it("takes no puddle, drops or hops up in the air", () => {
+    const wet = (aloft: boolean) =>
+      frame({ twin: 1 }, 0, { aloft }).placements.filter(
+        ({ key }) => key === "puddle" || key.startsWith("drop"),
+      ).length;
+    expect(wet(false)).toBeGreaterThan(1);
+    expect(wet(true)).toBe(0);
+    const hop = (aloft: boolean) =>
+      frame({ twin: 0, clock: 0.4 }, 0, { aloft }).pose.umbrella!.hop;
+    expect(hop(false)).toBeGreaterThan(0);
+    expect(hop(true)).toBe(0);
   });
 });
