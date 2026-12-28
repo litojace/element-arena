@@ -279,7 +279,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               mood: "focus",
               light: 1,
-              spot: { x: 46, bottom: -34, height: 112 },
+              spot: { x: 46, bottom: -12, height: 100 },
             },
           ],
           bubbles: [
