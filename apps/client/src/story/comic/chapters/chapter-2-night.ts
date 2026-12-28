@@ -76,12 +76,12 @@ const AT_THE_BOAT = {
   props: [
     {
       picture: "shallows-boat-night",
-      spot: { x: 17, bottom: 9, height: 33 },
+      spot: { x: 15, bottom: 9, height: 33 },
       front: true,
     },
     {
       picture: "shallows-afloat-night",
-      spot: { x: 41, bottom: -1, height: 15 },
+      spot: { x: 43, bottom: -11, height: 21 },
       front: true,
     },
   ],
@@ -92,18 +92,19 @@ const AT_THE_OARS: ComicActor = {
   facing: "right",
   mood: "normal",
   noShadow: "behind a thing",
-  spot: { x: 15, bottom: 25, height: 35 },
+  spot: { x: 13, bottom: 25, height: 35 },
 };
-/** In to its chin, as small as a king can look. */
+/** In to its chin, as small as a king can look. (The quay's corner is just
+ *  behind it: any further right it would stand on that, not in the water.) */
 const IN_TO_ITS_CHIN: ComicActor = {
   who: "tidelotl",
   pose: "idle",
-  facing: "left",
+  facing: "down",
   mood: "focus",
   light: 0.5,
   noShadow: "in the water",
   on: "the water",
-  spot: { x: 41, bottom: 1, height: 35 },
+  spot: { x: 43, bottom: 1, height: 40 },
 };
 const YOU_ON_THE_DOCK: ComicActor = {
   who: "you",
@@ -546,9 +547,10 @@ export const NIGHT: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.night.comeBack",
-            left: 28,
-            right: 30,
-            top: 16,
+            // Beside it, low: from above, its tail ran down over the flag.
+            left: 18,
+            right: 62,
+            top: 58,
             at: 500,
           },
         ],

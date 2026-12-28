@@ -555,6 +555,16 @@ async function lagoon(page: Page) {
   await pushUntilBattle(page);
   return errors;
 }
+/** What comes and goes with time whatever it does, by its name or its texture's
+ *  frame: its own water, sand falling off its castle at rest, a face fading into
+ *  the next, and the lagoon's glints and ripples. A frame can hold several
+ *  more or fewer of them by chance, so an attack isn't charged for them. */
+const COMES_AND_GOES = [
+  "^vector-part-(r[gr]\\d|pf\\d|fk\\d|tc|f[lc][bh]|wake)",
+  "^vector-part-(crumb|grain|run[RL])$",
+  "^vector-part-.*~\\d+$",
+  "^(glint|ripple)$",
+].join("|");
 /** Change the snapshot, show it, and count what the frame draws. */
 async function stage(page: Page, setup: string, wait = 600) {
   const frame = await page.evaluate((setup) => {
@@ -569,25 +579,25 @@ async function stage(page: Page, setup: string, wait = 600) {
     frame,
   );
   await page.waitForTimeout(wait);
-  return page.evaluate(() => {
-    const scene = (window as any).__mapGame.scene.getScene("arena");
+  return page.evaluate((comesAndGoes) => {
+    const scene = (window as any).__mapGame.scene.getScene("arena"),
+      passing = new RegExp(comesAndGoes);
     let images = 0;
     const walk = (list: any[], shown: boolean) => {
       for (const o of list) {
         const on = shown && o.visible !== false && (o.alpha ?? 1) > 0;
         if (o.list) walk(o.list, on);
-        // (Tidelotl's own water, which comes and goes with time, is not counted)
         else if (
           on &&
           (o.type === "Image" || o.type === "Sprite") &&
-          !/^vector-part-(r[gr]\d|pf\d|fk\d|tc|f[lc][bh]|wake)/.test(o.name)
+          !passing.test(o.name || o.frame?.name)
         )
           images++;
       }
     };
     walk(scene.children.list, true);
     return images;
-  });
+  }, COMES_AND_GOES);
 }
 const lagoonShot = (page: Page, info: TestInfo, name: string) =>
   snap(page, info, `tidelotl-${name}`);

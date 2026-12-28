@@ -48,10 +48,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "Yo me encargo. Por mi cuenta.",
   "story.ch2.opening.keepUpWithMe":
     "¿Quieres venir? Pues vas a tener que seguirme el ritmo.",
-  "story.ch2.opening.related": "¿Tú y Tidelotl son familia?",
+  "story.ch2.opening.related": "¿Así que es tu rey?",
   "story.ch2.opening.fast": "Mi velocidad favorita es “rápido”.",
-  "story.ch2.opening.notRelated": "No somos familia.",
-  "story.ch2.opening.mightBe": "…Puede que seamos familia.",
+  "story.ch2.opening.notRelated": "¿Mi rey? No.",
+  "story.ch2.opening.mightBe": "…Puede que sí sea mi rey.",
   "story.ch2.pearls.landCreature":
     "Bueno. Eres veloz. Para ser de tierra firme.",
   "story.ch2.pearls.hello":
@@ -133,7 +133,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.halt": "¡ALTO! ¡Por orden de la Corona!",
   "story.ch2.idol.out":
     "¡Sus amistosos hicieron temblar todo mi mar! Así que todos: ¡FUERA!",
-  "story.ch2.idol.familiar": "…Tu cara me suena.",
+  "story.ch2.idol.familiar": "…¿Y la reverencia?",
   "story.ch2.idol.tellUs": "No nos vamos. Cuéntanos qué pasa.",
   "story.ch2.idol.myWaves":
     "¿No se van? ¡Pues mis olas los acompañarán a la salida!",

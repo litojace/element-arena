@@ -120,9 +120,6 @@ export interface StickerArt {
   draw(c: Ctx, figures: Figure[], keeperAt: (place: KeeperPlace) => void): void;
 }
 
-/** Tidelotl's tail straight back, hidden by its body: at rest its fin's tip shows beside the gills. */
-const BEHIND_IT = "out";
-
 export const STICKER_ART: Record<string, StickerArt> = {
   /* ---- Chapter 1: the Stonewool Vale ---- */
   "c1-hmph": {
@@ -175,21 +172,17 @@ export const STICKER_ART: Record<string, StickerArt> = {
     keeper: {
       id: "tidewyrm",
       pose: {
+        // Eyes shut, laughing, both claws up: as expected.
         expr: "closed",
         mouth: "grin",
-        legF: "stand",
-        legB: "stand",
-        tail: BEHIND_IT,
-        h: 54,
-        // Chin up, a little to one side.
-        hrot: 0.12,
-        hdy: -10,
+        legF: "up",
+        h: 44,
       },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 126, y: 222, scale: 0.77 });
-      marks.star(c, 196, 62, 20, 0.2);
+      keeperAt({ x: 134, y: 214, scale: 0.8 });
+      marks.star(c, 72, 88, 19, -0.2);
     },
   },
   "c2-oops": {
@@ -203,13 +196,15 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c2-stay": {
     keeper: {
       id: "tidewyrm",
-      pose: { expr: "sad", mouth: "frown", droop: 1, tail: BEHIND_IT },
+      // Its claws hanging.
+      pose: { expr: "sad", mouth: "frown", exposed: 1 },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 128, y: 172, scale: 0.75 });
-      marks.drop(c, 70, 148, 13);
-      marks.drop(c, 186, 148, 13);
+      keeperAt({ x: 131, y: 172, scale: 0.72 });
+      // Beside its eyes.
+      marks.drop(c, 91, 152, 11);
+      marks.drop(c, 171, 152, 11);
     },
   },
 
