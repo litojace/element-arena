@@ -21,3 +21,6 @@ The round of "Your first match" is kept on `claude/instagram-2-0-pictures`,
 - "You can't outrun this one": take `noReeds` out once the Plaza's reeds by the
   dock are mended, so slides 4 and 5 show them. In slide 4 the Quillpup stands
   half a step further from Pyranda's tail: flame and quills don't touch.
+- From ca98fe553 on `claude/game-2-0`, a script that draws champions uses
+  `designInUse`; `REDESIGNS` is gone. These makers call the game's own
+  `creatureSvg` and name neither.
