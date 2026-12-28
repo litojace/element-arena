@@ -138,8 +138,8 @@ changes too. When either merges, these need care:
 
 ## The redesign: how it is put together
 
-The owner chose design A for Cragmuff on 22 December, then approved Cragmuff's
-anger and Inkpurr. Those two looks are frozen: only cost fixes that don't show.
+The owner chose design A for Cragmuff on 22 December (since replaced, below),
+then approved its anger and Inkpurr. Those two looks are frozen: only cost fixes that don't show.
 All seven are in use (`boss-redesign/in-use.ts`, one line a boss; `"classic"` brings
 version 1's back). `useBossRedesign` changes one for a script or a test.
 
@@ -147,6 +147,19 @@ version 1's back). `useBossRedesign` changes one for a script or a test.
   new one from the same cues, so timings can't drift apart. A design brings a
   skeleton (`<boss>/build.ts`: where its pieces hang in each view), its pieces
   (`<boss>/pieces.ts`) and its temper (`<boss>/temper.ts`).
+- **Cragmuff wears the pillar he broke** (`cragmuff-crowned/`, the owner's sheet
+  A, 27 December). He is one model of solids (`model.ts`, measured in
+  `measures.ts`), and every piece is that model lit whole and cut out
+  (`pieces.ts`): parts that only throw shade or hide what is behind them are
+  there as `elsewhere`. `boss-cragmuff.ts` poses him as before; `build.crowned`
+  only says how his head's pieces are stacked: far horn, head and mane, crown,
+  near horn. His crown (`crown.ts`) has three states, one a chapter, and always
+  keeps the part wedged between his horns. His horns and wool turn with it
+  (`anger.ts`): light in the cracks and between the curls, amber on his back,
+  seen from every side. What anger adds to his body is laid over it as pieces
+  of its own that hold only what differs (`laid-over.ts`), with another set for
+  when he rears (`overR`). A page takes minutes to paint, so ask the design
+  scripts for `crowned@shipped` to look at the shipped one.
 - **The kit** (`boss-redesign/kit/`) paints what they share: lit solids
   (`solid.ts`), tubes, fur, crystal, eyes, mouths, floor shade (`ground.ts`).
   `on-skin.ts` finds where a feature of a head shows in each view.
@@ -324,6 +337,11 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
 | Lumiwick  | −0.41   | −0.78   | −0.63   | 5.41 MB    | 5.01 MB  |
 | The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
+
+Cragmuff's row is his first design's. The pillar king, raced against it on 28
+December, the middle of three: +0.06, +0.03 and +0.05 of 2.3 to 3.1 ms, −0.02
+of 3.8 for Ascendant, +0.04 of 2.8 on Low; its page is 5.27 MB, and Ascendant's
+5.31 MB (5.54 before).
 
 Prismell's row is design A's. The mirror ball, raced on 27 December: +0.2 of
 2.2 ms at its angriest, level with version 1 there on Low, 0.2 under it on Low

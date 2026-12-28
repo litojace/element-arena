@@ -127,6 +127,19 @@ export const SCENES: Record<string, Scene> = {
       { at: 7.8, health: 0 },
     ],
   },
+  "cragmuff-crown": {
+    ...CRAGMUFF,
+    words:
+      "A walk and a charge in chapter 1, a slam in chapter 2, then chapter 3",
+    seconds: 10,
+    health: 0.8,
+    beats: [
+      { at: 1.2, attack: "charge" },
+      { at: 4.6, health: 0.55 },
+      { at: 5.8, attack: "slam" },
+      { at: 8, health: 0.3 },
+    ],
+  },
   "cragmuff-anger": { ...CRAGMUFF, ...ANGER, ...OPEN_FLOOR },
   "inkpurr-ink-1": inkRuns("first", 0.9),
   "inkpurr-ink-2": inkRuns("second", 0.55),
