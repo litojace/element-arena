@@ -1,4 +1,5 @@
 {
+  "badge": "Every Reel here gets Apple's white App Store badge on its end card when it is refilmed on 2.0's final head, once the owner has approved the Pets Reel's (28 Dec): scripts/instagram/app-store-badge.ts on claude/instagram-pets-reel; the credit low, about y 1464.",
   "_": "Reels and posts the owner has approved for after update 2.0 is live. Nothing reads this file and nothing here has a day: when 2.0 is out, each moves to plan.json (and scripts/youtube's plan) with its time. If 2.0's final look differs from 'filmedOn', film again and ask the owner again. 'sameAs' is the newest 2.0 build each was compared with and looks the same as. An entry with 'hold' must not go out until its hold is taken off.",
   "reels": [
     {
