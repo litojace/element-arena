@@ -146,14 +146,6 @@ export const POSES: Record<string, PosterPose> = {
       "^(moon|horn|cap|lamp|eyes|mouth)_1(_|$)|^cloud[BF]_1_calm|^net_1_.*_1$|^bob$",
     without: "^(sheep|fish|boat|zed|star|lampglow)",
   },
-  // Seen from ahead, its hammock off its horns: the poster casts it.
-  "snoozaku-cast": {
-    ...SNOOZAKU,
-    finer: FINER,
-    cue: { ...SNOOZAKU.cue, turn: 0 },
-    shown: "^(moon|cap|lamp|eyes|mouth)_0(_|$)|^cloud[BF]_0_calm|^bob$",
-    without: "^(sheep|fish|boat|zed|star|lampglow|net)",
-  },
   "dream-sheep": dream("sheep", 35, 1),
   "dream-fish": dream("fish", 0, 0),
   "dream-boat": dream("boat", 0, 0),

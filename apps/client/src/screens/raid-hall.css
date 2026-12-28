@@ -73,20 +73,6 @@
 .rh-card[data-raid-card="tidewyrm"] {
   --card-zoom: 1.06;
 }
-/* Snoozaku: a little bigger and lower, level with the other bosses (owner,
-   19 Nov); it grows from its top edge (transform-origin below). */
-.rh-card[data-raid-card="somnara"] {
-  --card-zoom: 1.18;
-}
-.rh-card[data-raid-card="somnara"] .rh-card-art {
-  container-type: size;
-}
-.rh-card[data-raid-card="somnara"] .rh-card-art img {
-  /* Full silhouette x=568..1067 in the 1536 px source: center it rather
-     than its face. Account for the covered image width at every card ratio. */
-  object-position: calc(50% - max(100cqw, 150cqh) * 0.0322265625) top;
-  transform-origin: center top;
-}
 /* Balance the space above the name without changing scale or horizontal
    framing. Floating silhouettes sit slightly lower; the twins' tendrils
    get more clearance above the footer. */

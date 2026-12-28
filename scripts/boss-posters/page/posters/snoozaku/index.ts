@@ -1,4 +1,4 @@
-// Snoozaku, draft: asleep on duty, and snoring so hard that its cradle rears
+// Snoozaku: asleep on duty, and snoring so hard that its cradle rears
 // back, the clouds over the deck tear open, its lamp shakes its stars out and
 // the dreams fly out of its net, over our heads.
 //
@@ -7,8 +7,8 @@
 // the boat, the fish, the snore, the sheep.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { COLUMNS, LIT, PUFFS, SCENE, STARS } from "./scene";
-import { castNet } from "./net";
-import { flew, snore } from "./snore";
+import { MOONLIT, jet } from "../breath";
+import { flew, gust } from "./snore";
 
 const flying = (pose: string, at: Vec, tall: number, tilt: number): Stood => ({
   pose,
@@ -41,15 +41,10 @@ const SHAKEN = [
 ] as const;
 /** Torn off its bed and blown along with the snore. */
 const TORN = [
-  [-1.6, 2.0, -0.4, 0.42],
-  [-2.9, 2.75, -0.2, 0.5],
-  [-3.6, 1.45, -1.2, 0.46],
-  [-5.3, 2.4, -1.0, 0.62],
-  [-5.6, 1.0, -2.2, 0.5],
-  [-6.9, 3.4, 0.4, 0.55],
-  [5.7, 2.6, 0.8, 0.36],
-  [-7.4, 1.6, -0.6, 0.66],
-  [-0.4, 1.0, -1.4, 0.3],
+  [-3.9, 1.7, -0.8, 0.4],
+  [-6.6, 1.15, 0.6, 0.62],
+  [-8.3, 2.6, 2.2, 0.8],
+  [7.6, 2.4, 2.4, 0.5],
 ] as const;
 if (
   STANDING.length !== COLUMNS ||
@@ -61,18 +56,18 @@ if (
   );
 /** Its mouth on its cutout: across and down it. */
 const MOUTH = [0.34, 0.77] as const;
-/** The middle of its net on its cutout. */
-const NET = [0.5, 0.36] as const;
+/** How wide the cloud it snores is, against its own height. */
+const SNORE = 0.233;
 const HERO: Picture = {
   size: [1536, 1024],
-  eye: { from: [0, 2.2, -13], to: [0, 4.3, 0], tall: 42, roll: -4 },
+  eye: { from: [0, 2.2, -13], to: [0, 4.45, 0], tall: 44, roll: -4 },
   bosses: [
-    flying("snoozaku", [2.3, 5.0, 0], 7.7, 11),
-    flying("dream-boat", [-2.3, 7.3, -0.8], 1.05, -24),
-    flying("dream-fish", [-3.4, 7.6, -2.6], 1.3, 30),
-    flying("dream-sheep", [-3.0, 4.2, -6], 1.7, -38),
+    flying("snoozaku", [2.4, 5.0, 0], 9.0, 11),
+    flying("dream-boat", [-3.6, 7.5, -1.2], 1.4, -24),
+    flying("dream-fish", [-6.0, 6.35, -1.2], 1.55, 24),
+    flying("dream-sheep", [-4.6, 3.85, -2.6], 2.0, -20),
   ],
-  places: { snored: [-6.2, 1.5, -2.5] },
+  places: { snored: [-2.7, 3.75, -1.5] },
 };
 export const SNOOZAKU: Poster = {
   boss: "somnara",
@@ -88,58 +83,45 @@ export const SNOOZAKU: Poster = {
       uPuffs: TORN,
     };
   },
-  pictures: { hero: HERO },
-  over(c, { places, bosses }, see, on) {
-    const to = see(places.snored),
-      net = see(on(0, ...NET));
-    snore(c, see(on(0, ...MOUTH)), to, to.unit * 1.5);
-    bosses.slice(1).forEach(({ at, tall }) => {
-      const there = see(at);
-      flew(
-        c,
-        net,
-        {
-          x: net.x + (there.x - net.x) * 0.45,
-          y: Math.min(net.y, there.y) - there.unit,
-        },
-        there,
-        tall * there.unit,
-      );
-    });
-  },
-};
-
-/** Its second draft: from straight ahead, its net cast over us with the dreams on it. */
-const TIES = [
-  [0.27, 0.3],
-  [0.8, 0.31],
-] as const;
-export const SNOOZAKU_CASTS: Poster = {
-  ...SNOOZAKU,
-  uniforms: (picture) => ({
-    ...SNOOZAKU.uniforms(picture),
-    uTorn: [0, 0.36, 0.5, 0.5],
-  }),
   pictures: {
-    hero: {
-      size: [1536, 1024],
-      eye: { from: [0, 1.3, -13], to: [0, 4.9, 0], tall: 47, roll: 3 },
+    hero: HERO,
+    lower: { ...HERO, eye: { ...HERO.eye, to: [0, 4.75, 0] } },
+    portrait: {
+      size: [600, 900],
+      eye: { from: [0, 2.2, -13], to: [0, 3.7, 0], tall: 58, roll: -4 },
       bosses: [
-        flying("snoozaku-cast", [-0.5, 4.0, 0.5], 7.0, -8),
-        flying("dream-boat", [2.9, 8.3, -3.4], 1.35, 14),
-        flying("dream-fish", [-2.5, 7.6, -4], 1.5, -24),
-        flying("dream-sheep", [2.75, 4.75, -6.4], 1.45, 24),
+        flying("snoozaku", [1.15, 4.9, 0], 7.6, 9),
+        flying("dream-boat", [-1.9, 9.7, -1.2], 1.25, -24),
+        flying("dream-fish", [-3.1, 8.0, -1.2], 1.35, 24),
+        flying("dream-sheep", [-2.3, 4.75, -3.4], 1.5, -14),
       ],
-      places: { hem: [0.1, 2.3, -9.4] },
+      places: { snored: [-2.0, 2.95, -1.5] },
+    },
+    thumb: {
+      ...HERO,
+      size: [320, 213],
+      eye: { ...HERO.eye, to: [-0.1, 4.7, 0], tall: 41 },
+      pen: 0.45,
     },
   },
-  over(c, { places }, see, on) {
-    const [left, right] = TIES.map(([x, y]) => on(0, x, y));
-    castNet(
-      c,
-      see,
-      { left, right, hem: places.hem, reach: [2.75, 2.15], billow: 3.4 },
-      0.045,
-    );
+  over(c, { places, bosses }, see, on) {
+    const wide = bosses[0].tall * SNORE,
+      to = see(places.snored),
+      mouth = see(on(0, ...MOUTH));
+    for (const { at, tall } of bosses.slice(1)) {
+      const there = see(at),
+        // Out along the gust first, then its own way.
+        over = {
+          x: (mouth.x + to.x) / 2,
+          y: (mouth.y + to.y) / 2 + (there.y - to.y) * 0.3,
+        };
+      flew(c, mouth, over, there, tall * there.unit);
+    }
+    gust(c, mouth, to, wide * 0.62 * to.unit);
+    jet(c, mouth, {
+      way: [(to.x - mouth.x) / mouth.unit, (to.y - mouth.y) / mouth.unit],
+      wide,
+      tones: MOONLIT,
+    });
   },
 };

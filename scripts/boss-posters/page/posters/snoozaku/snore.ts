@@ -1,11 +1,11 @@
-// Snoozaku's snore: a long soft gust out of its mouth, wider as it goes, with a
-// few lines that curl at their ends; and the ways the dreams have come.
+// Snoozaku's snore: the lines of a gust out of its mouth, wider as it goes, that
+// curl at their ends; and the dreams it drives before it.
 type Spot = { x: number; y: number };
 type Pen = CanvasRenderingContext2D;
 const MIST = "226 234 255";
 
 /** From its mouth to where it has got to, `wide` there. */
-export function snore(c: Pen, from: Spot, to: Spot, wide: number) {
+export function gust(c: Pen, from: Spot, to: Spot, wide: number) {
   const dx = to.x - from.x,
     dy = to.y - from.y,
     long = Math.hypot(dx, dy),
@@ -14,24 +14,11 @@ export function snore(c: Pen, from: Spot, to: Spot, wide: number) {
       y: from.y + dy * k + (dx / long) * side * wide * k ** 0.8,
     });
   c.save();
-  for (let i = 0; i < 70; i++) {
-    const k = (i + 1) / 70,
-      side = Math.sin(i * 2.4) * 0.5,
-      { x, y } = at(k, side),
-      r = wide * (0.1 + 0.55 * k),
-      soft = c.createRadialGradient(x, y, 0, x, y, r);
-    soft.addColorStop(0, `rgb(${MIST} / ${0.3 * (1 - k * 0.85)})`);
-    soft.addColorStop(1, `rgb(${MIST} / 0)`);
-    c.fillStyle = soft;
-    c.fillRect(x - r, y - r, r * 2, r * 2);
-  }
   c.lineCap = "round";
   const way = Math.atan2(dy, dx);
   for (const [side, start, end, curl] of [
-    [-0.8, 0.42, 0.78, 1],
-    [-0.3, 0.3, 0.92, 1],
-    [0.28, 0.36, 0.84, -1],
-    [0.8, 0.46, 0.72, -1],
+    [-1.0, 0.56, 1.05, -1],
+    [0.95, 0.4, 0.98, 1],
   ]) {
     const steps = 40,
       r = wide * 0.17,
@@ -52,7 +39,7 @@ export function snore(c: Pen, from: Spot, to: Spot, wide: number) {
   }
   c.restore();
 }
-/** Behind something thrown: three lines along the way it came, thin at their far ends. */
+/** Behind something blown along: three lines along the way it came, thin at their far ends. */
 export function flew(c: Pen, from: Spot, over: Spot, to: Spot, large: number) {
   c.save();
   for (const [side, start] of [

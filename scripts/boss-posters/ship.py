@@ -24,7 +24,6 @@ PICTURES = {
     "lower": ("-lower", (1536, 1024), 340),
     "portrait": ("-portrait", (600, 900), 100),
     "thumb": ("-thumb", (320, 213), 19),
-    "mobile": ("-mobile", (1536, 1024), 297),
 }
 SITE_LIMIT = 40
 QUALITIES = range(92, 59, -2)

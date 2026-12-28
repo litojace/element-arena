@@ -1,11 +1,13 @@
-// The breath he snorts: a thin jet at the nostril that swells into one small
-// cloud past his cheek, round heads lit warm from above, lilac underneath.
+// A boss's breath: a thin jet where it leaves him that swells into one cloud,
+// round heads lit warm from above, lilac underneath. Cragmuff snorts it,
+// Snoozaku snores it.
 type Spot = { x: number; y: number; unit: number };
 export interface Jet {
-  /** From the nostril to the middle of its cloud: across and down. */
+  /** From where it leaves him to the middle of its cloud: across and down. */
   way: readonly [number, number];
   /** How wide the cloud is. */
   wide: number;
+  tones: Tones;
 }
 /** The cloud's heads, about its middle, in its own width: the largest first. */
 const HEADS = [
@@ -19,12 +21,21 @@ const HEADS = [
   [1.04, -0.12, 0.13],
   [0.72, -0.4, 0.12],
 ] as const;
-/** Each layer: its color, how strong, how large its heads are, how far they are moved, how much of each is solid. */
+/** Its colors from its shaded side to its lit heads, as the light where he is makes them. */
+export type Tones = readonly [string, string, string, string];
+export const SUNNY: Tones = [
+    "186 160 186",
+    "232 212 208",
+    "250 236 220",
+    "255 251 242",
+  ],
+  MOONLIT: Tones = ["112 112 206", "184 192 244", "220 228 255", "252 253 255"];
+/** Each color's layer: how strong, how large its heads are, how far they are moved, how much of each is solid. */
 const LAYERS = [
-  ["186 160 186", 0.7, 1.1, 0, 0.05, 0.6],
-  ["232 212 208", 0.95, 1, 0, 0, 0.62],
-  ["250 236 220", 0.85, 0.9, -0.05, -0.12, 0.35],
-  ["255 251 242", 0.8, 0.78, -0.12, -0.26, 0.1],
+  [0.7, 1.1, 0, 0.05, 0.6],
+  [0.95, 1, 0, 0, 0.62],
+  [0.85, 0.9, -0.05, -0.12, 0.35],
+  [0.8, 0.78, -0.12, -0.26, 0.1],
 ] as const;
 const STEPS = 90;
 
@@ -50,14 +61,17 @@ function spot(
 export function jet(
   c: CanvasRenderingContext2D,
   { x, y, unit }: Spot,
-  { way: [dx, dy], wide }: Jet,
+  { way: [dx, dy], wide, tones }: Jet,
 ) {
   c.save();
-  const cloud = wide * unit;
-  for (const [color, strong, large, mx, my, solid] of LAYERS) {
-    for (let i = 0; i < STEPS; i++) {
-      const t = i / (STEPS - 1),
-        // It leaves the nostril level, then falls into its cloud.
+  const cloud = wide * unit,
+    // Its loose heads fly on ahead of it.
+    ahead = Math.sign(dx);
+  for (const [i, [strong, large, mx, my, solid]] of LAYERS.entries()) {
+    const color = tones[i];
+    for (let step = 0; step < STEPS; step++) {
+      const t = step / (STEPS - 1),
+        // It leaves him level, then falls into its cloud.
         r = (0.05 + 0.3 * t ** 1.1) * large * cloud;
       spot(
         c,
@@ -73,7 +87,7 @@ export function jet(
       const r = size * cloud * large;
       spot(
         c,
-        x + dx * unit + hx * cloud + mx * r,
+        x + dx * unit + hx * ahead * cloud + mx * r,
         y + dy * unit + hy * cloud + my * r,
         r,
         color,

@@ -30,7 +30,6 @@ import {
   raidPortraitImage,
   raidSplashImage,
 } from "../raid-splash-art";
-import snoozakuMobile from "../art/raid-splash/somnara-mobile.webp";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { fighterPortrait } from "../fighter-art";
 import { itemPicture } from "../shop-ui";
@@ -248,9 +247,6 @@ const lockIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const fighterChip = (c: CharacterId, size = 26) =>
   avatar(fighterPortrait(c), { element: CHARACTERS[c].element, size });
 
-/** The picture on a boss's card in the hall (Snoozaku's is wider). */
-const cardPicture = (id: RaidBossId) =>
-  id === "somnara" ? snoozakuMobile : RAID_PORTRAIT[id];
 /**
  * Every picture Raids shows, for warmRaidPictures (raid-hall.ts), in two
  * waves: `hall`, what opening Raids shows (the Spire's poster and each
@@ -259,7 +255,10 @@ const cardPicture = (id: RaidBossId) =>
  * trophies). About 1 MB and 2.3 MB.
  */
 export function raidPictures() {
-  const hall = [spirePoster, ...hallBosses("all", null).map(cardPicture)];
+  const hall = [
+    spirePoster,
+    ...hallBosses("all", null).map((id) => RAID_PORTRAIT[id]),
+  ];
   const more = RAID_BOSS_ORDER.flatMap((id) => [
     RAID_SPLASH[id].hero,
     RAID_PORTRAIT[id],
@@ -302,11 +301,7 @@ function bossCard(id: RaidBossId, d: RaidData) {
   });
   // Snoozaku's wider painting keeps its nightcap and body inside the gallery
   // card at both sizes. Room banners still use their portrait assets.
-  const portrait = raidPortraitImage(id);
-  const art =
-    id === "somnara"
-      ? `<img class="raid-splash-image" src="${cardPicture(id)}" alt="" width="1536" height="1024" decoding="async" loading="lazy">`
-      : portrait;
+  const art = raidPortraitImage(id);
   return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color}" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(b.name)}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
 }
 

@@ -1,7 +1,7 @@
 // What a poster is: a scene, and the pictures taken of it, each with a camera
 // and places of its own.
 export type Vec = [number, number, number];
-export type PictureName = "hero" | "lower" | "portrait" | "thumb" | "mobile";
+export type PictureName = "hero" | "lower" | "portrait" | "thumb";
 /** A boss in the picture: its pose (poses.ts), where its middle is, how tall. */
 export interface Stood {
   pose: string;

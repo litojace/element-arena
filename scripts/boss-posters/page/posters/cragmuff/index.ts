@@ -8,7 +8,7 @@
 // lays them), the stones in the air nearest us, sparks of dust.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { dust } from "./dust";
-import { jet, type Jet } from "./steam";
+import { SUNNY, jet, type Jet } from "../breath";
 import { LIT, SCENE, THROWN } from "./scene";
 
 /** The middle between his hind hooves on his cutout, and how far the near one comes toward us. */
@@ -17,7 +17,7 @@ const FOOT = { down: 0.965, deep: 1.5 };
 const STAMP = [-0.75, -0.7] as const;
 /** His nostrils on his cutout, across and down it, and the breath he snorts out of each. */
 const NOSTRILS: { at: [number, number]; jet: Jet }[] = [
-  { at: [0.787, 0.4465], jet: { way: [1.2, 0.62], wide: 0.95 } },
+  { at: [0.787, 0.4465], jet: { way: [1.2, 0.62], wide: 0.95, tones: SUNNY } },
 ];
 const cragmuff = (x: number, z: number, tall: number): Stood => ({
   pose: "cragmuff",

@@ -4,7 +4,7 @@ import { SKY } from "./sky";
 // Snoozaku's lamp, tumbling over it.
 export const COLUMNS = 6,
   STARS = 11,
-  PUFFS = 9;
+  PUFFS = 4;
 
 const PLACES = /* glsl */ `
 /** Columns: x, z, how tall, how much of its top is broken off. */
@@ -132,7 +132,7 @@ vec3 floorSeen(vec3 p, vec3 way, float far) {
   color = mix(color, GOLD * (0.55 + 0.45 * open_) * (1.0 - 0.45 * shade), max(seam * 0.8, inlay));
   // Polished: it holds a little of what stands on it.
   Seen m = looked(p + vec3(0, 0.02, 0), reflect(way, normalize(vec3((noise2(p.xz * 5.0) - 0.5) * 0.02, 1.0, 0.0))), 60); vec3 mirrored = m.color, on = meetBoss(0, p, reflect(way, vec3(0, 1, 0)));
-  if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy); mirrored = mirrored * (1.0 - b.a) + b.rgb; }
+  if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy) * smoothstep(-6.0, -2.0, p.z - uBossAt[0].z); mirrored = mirrored * (1.0 - b.a) + b.rgb; }
   return mix(color, mirrored, 0.05 + 0.42 * pow(1.0 - clamp(-way.y, 0.0, 1.0), 3.0));
 }
 Seen scene(vec3 from, vec3 way) {
