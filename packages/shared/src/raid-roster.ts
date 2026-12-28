@@ -82,13 +82,13 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
   prismatail: {
     id: "prismatail",
     name: "Prismell",
-    epithet: "The prism-shelled snail",
+    epithet: "The mirror ball snail",
     element: "Light",
     color: "#ffe27a",
     stars: 3,
     signature: "Relay the sunbeam to its heart",
     blurb:
-      "A sparkly, main-character snail with a spiral prism-crystal shell that splits light into rainbows. Its heart glows in the coil behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
+      "A sparkly, main-character snail with a mirror ball for a shell, so dazzling it wears heart sunglasses indoors. Its heart glows on the ball behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
     playable: true,
   },
   emberwing: {
@@ -112,7 +112,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Beat both twins together",
     blurb:
-      "Two floating thunder-jelly besties tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
+      "A bouncy plug and a grumpy outlet, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
     playable: true,
   },
 };

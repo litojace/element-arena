@@ -300,10 +300,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "꿈꾸는 자만 보는 룬을 밟아요",
   "raid.info.somnara.blurb":
     "별무늬 수면 모자를 쓴, 통통하고 졸린 맥. 간식은 꿈이에요. 꿈은 한 명만 볼 수 있어요. 팀이 룬을 순서대로 밟아서 깨워요.",
-  "raid.info.prismatail.epithet": "프리즘 껍데기 달팽이",
+  "raid.info.prismatail.epithet": "미러볼 달팽이",
   "raid.info.prismatail.signature": "햇빛을 심장까지 릴레이해요",
   "raid.info.prismatail.blurb":
-    "빛을 무지개로 쪼개는 프리즘 수정 소용돌이 껍데기를 가진, 자존심 세고 반짝이는 달팽이. 심장은 보호막 너머 소용돌이에서 빛나요. 햇빛을 플레이어에서 플레이어로 넘겨 심장에 닿게 하고 보호막을 깨요.",
+    "미러볼을 껍데기로 짊어진, 자존심 세고 반짝이는 달팽이. 너무 눈부셔서 실내에서도 하트 선글라스를 써요. 심장은 보호막 너머 미러볼에서 빛나요. 햇빛을 플레이어에서 플레이어로 넘겨 심장에 닿게 하고 보호막을 깨요.",
   "raid.info.emberwing.epithet": "하늘을 끌어내려요",
   "raid.info.emberwing.signature": "화로 3개를 동시에 켜요",
   "raid.info.emberwing.blurb":
@@ -311,7 +311,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz와 Crackle",
   "raid.info.storm-twins.signature": "쌍둥이를 함께 쓰러뜨려요",
   "raid.info.storm-twins.blurb":
-    "지직거리는 리본으로 이어진, 둥둥 떠다니는 번개 해파리 두 마리. 반대 전하로 짝을 짓고, 한쪽이 다른 쪽을 부활시키기 전에 둘 다 쓰러뜨려요.",
+    "통통 튀는 플러그와 뚱한 콘센트, 스파크 튀는 절친 둘. 반대 전하로 짝을 짓고, 한쪽이 다른 쪽을 부활시키기 전에 둘 다 쓰러뜨려요.",
 
   "raid.chapter.grumblecrag.1": "산을 깨워요",
   "raid.chapter.grumblecrag.1.objective":

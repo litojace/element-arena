@@ -27,7 +27,7 @@ all the ultimates. Two decisions came with it:
 
 - **Name over the caster** (`showUltimateName` in `battle/ult-name/show.ts`,
   drawn by `battle/ult-callout.ts`): in its moves' colour (the champion's or
-  its skin's), it lands hard, settles, holds and fades in about a second. Its
+  its skin's), it lands hard, settles, holds and fades, one second in all. Its
   lettering is below. It is HTML in the name plates' layer, after them, so it is
   drawn over a plate it crosses (in the canvas it went under them, #320), and
   under the score and the touch controls; its place is written every frame
@@ -36,12 +36,16 @@ all the ultimates. Two decisions came with it:
   (`battle/ult-callout-board.ts`), never the scene's, which a slow renderer
   counts short (on CI about twenty names piled up in one fight), and a caster
   shows one name at a time: a new ultimate's replaces the last.
-- **Its place** (`calloutPlace`): centered right above its caster's plate, and
-  it follows the caster while it shows (owner, 26 Dec 2026). It shows for a
-  moment, so it avoids nothing: it only stays whole, on the screen and under
-  the score and its line (it comes down over its own caster's plate there). While its caster's plate is hidden (stealth,
-  off screen) it stays where it last was, so it gives nobody away. Someone
-  else's name is 0.82 of yours (`OTHERS_SCALE`).
+- **Its place** (`overHead` in `show.ts`, `calloutPlace`): right above its
+  caster's plate at the moment of the cast, and it stays at that spot of the
+  court, however the caster moves on (owner, 27 Dec 2026: "T muốn tên chiêu
+  cuối đứng yên ở chỗ tướng bấm chiêu như bản cũ. Hiện 1s thôi"; for a day it
+  had followed the caster). The camera moves past it. It avoids nothing: it
+  only stays whole, on the screen and under the score and its line. A caster
+  who slips into stealth is not given away. Someone else's name is 0.82 of
+  yours (`OTHERS_SCALE`).
+- **One second in all** (`CALLOUT_MS`, the same owner's note): 260 ms in,
+  520 still, 220 out (`ult-callout.css`), for everybody.
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
   arrow follow what is drawn.
@@ -61,7 +65,7 @@ cuts, the colours); `tests/visual/ult-callout.spec.ts` casts
 alone, with others just above, at the court's top, in its corner, near
 either side, beside DASH and four at once in a 3v3, at 667×375, 844×390,
 852×393 and desktop, with the longest Vietnamese, Spanish and Japanese
-names, at Low and with Reduce motion, and walks a caster under its name;
+names, at Low and with Reduce motion, and dashes a caster away from its name;
 `tests/visual/pet-battle.spec.ts` sees it over a caster.
 
 ## The name's lettering

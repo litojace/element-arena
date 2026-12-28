@@ -1268,7 +1268,7 @@ export class AscendantPrismellArena extends AscendantPrismellRules(
 
   protected override finishMessage(won: boolean): string {
     return won
-      ? "The prism shell shatters. The Spire's summit shines for you!"
+      ? "The mirrored shell shatters. The Spire's summit shines for you!"
       : "Ascendant Prismell's light holds. Pass the beam faster and climb again.";
   }
 }

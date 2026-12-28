@@ -154,7 +154,7 @@ RAIDS = {
     "grumblecrag": ("boss-grumblecrag", 62, 0.52, 0.58, 0.44),
     "tidewyrm": ("boss-tidewyrm", 58, 0.50, 0.55, 0.44),
     "emberwing": ("boss-emberwing", 30, 0.50, 0.50, 0.44),
-    "storm-twins": ("boss-storm-twins", 60, 0.50, 0.57, 0.46),
+    "storm-twins": ("boss-storm-twins", 61, 0.50, 0.54, 0.46),
     "somnara": ("boss-somnara", 54, 0.50, 0.51, 0.44),
     "prismatail": ("boss-prismatail", 48, 0.535, 0.48, 0.42),
     # Inkpurr turns its back in its own attack, so its picture is the four
