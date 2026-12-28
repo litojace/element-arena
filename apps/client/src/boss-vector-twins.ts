@@ -164,8 +164,6 @@ export interface TwinCue extends HurtCue, TwinFate {
   stagger: boolean;
   /** Where its falls and rises have brought it (TwinStances); else from its fate alone. */
   stance?: TwinStance;
-  /** Where its end of their beam goes, from it (battle px), if not straight to the other. */
-  bend?: { x: number; y: number };
   /** Seconds since they gave the raiders their polarities. */
   marked?: number;
   /** The way its rush runs on screen (radians, 0 to the right), if it has one. */
@@ -433,6 +431,7 @@ export function twinTurn(
 // ───────────────────────── the body ─────────────────────────
 export interface TwinPlacement extends FacePlacement {
   glow?: boolean;
+  tint?: number;
 }
 /** Where round the rim today's tentacle `j` hangs, the twin turned by `yaw`. */
 const roundRim = (j: number, yaw: number) => (j / TENTACLES) * TAU + 0.3 + yaw;
@@ -555,6 +554,7 @@ export function twinPlacements(
       alpha: (o.alpha ?? 1) * q.alpha,
       z: hz + (o.dz ?? 0),
       glow: !!o.glow,
+      tint: o.tint,
     });
   };
   const stage: TwinStage = { q, twin, yaw: hy, raw };

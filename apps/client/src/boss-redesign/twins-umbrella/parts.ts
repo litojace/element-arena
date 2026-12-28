@@ -14,9 +14,9 @@ import { canopyOf, VEINS } from "./cloth";
 import { faceSpot, PLANS } from "./face";
 import { ARC_ROOTS, DROPS } from "./leaps";
 import { MOODS, type Mood } from "./palette";
-import { clothPiece } from "./pieces";
+import { clothPiece, clothView } from "./pieces";
 import type { Wire } from "./pole";
-import { footOf } from "./stance";
+import { crookOf, footOf } from "./stance";
 import {
   CANOPIES,
   CROWN,
@@ -40,7 +40,8 @@ function viewOf(yaw: number) {
   return { n, way: n % 4 ? side : 1, side, turn };
 }
 /** Lay a part as its chapter has it, over the last chapter's while it turns. */
-function mooded<Look>(
+type Look = ReturnType<typeof clothPiece>;
+function mooded(
   { q }: TwinStage,
   lookIn: (mood: Mood) => Look,
   lay: (look: Look, alpha: number, was: string) => void,
@@ -49,7 +50,8 @@ function mooded<Look>(
     phase = q.phase ?? 1,
     now = lookIn(MOODS[phase - 1]),
     was = lookIn(MOODS[Math.max(0, phase - 2)]),
-    turning = turned < 0.99 && was !== now;
+    turning =
+      turned < 0.99 && (was.piece !== now.piece || was.tint !== now.tint);
   if (turning) lay(was, 1, "Was");
   lay(now, turning ? turned : 1, "");
 }
@@ -143,7 +145,7 @@ function wires(stage: TwinStage) {
     hold = holdIn(stage),
     mood = MOODS[(q.phase ?? 1) - 1],
     { n, way } = viewOf(yaw),
-    view = VIEWS[hold === "own" ? Math.min(n, 3) : 0],
+    view = VIEWS[hold === "own" ? clothView(n, mood) : 0],
     c = canopyOf(pre, hold, mood),
     quiver = q.umbrella?.quiver ?? 0;
   for (let i = 0; i < RIBS; i++) {
@@ -166,31 +168,41 @@ function wires(stage: TwinStage) {
     });
   }
 }
+type Lay = (
+  key: string,
+  piece: string,
+  alpha: number,
+  dz: number,
+  tint?: number,
+) => void;
 function cloth(stage: TwinStage) {
   const { q, twin, yaw, raw } = stage,
     pre = PRE[twin],
     hold = holdIn(stage),
     { n, way } = viewOf(yaw),
     top = onRig(FRONT.at(vec(0, CANOPIES[pre][hold].crown, 0))),
-    lay = (key: string, piece: string, alpha: number, dz: number) =>
+    lay: Lay = (key, piece, alpha, dz, tint) =>
       raw(key, `${pre}_${piece}`, top.x, top.y, {
+        tint,
         sx: hold === "own" ? way : 1,
         alpha,
         dz,
       });
   inside(stage, n, way);
-  if (q.umbrella?.strapped) lay("cloth", "cloth_strapped", 1, 0.006);
-  else
+  if (q.umbrella?.strapped) {
+    lay("cloth", clothPiece(pre, hold, n, "calm").piece, 1, 0.006);
+    lay("strap", "strap", 1, 0.007);
+  } else
     mooded(
       stage,
-      (mood) => clothPiece(hold, n, mood),
-      (piece, alpha, was) => {
-        lay(`cloth${was}`, piece, alpha, was ? 0.005 : 0.006);
+      (mood) => clothPiece(pre, hold, n, mood),
+      ({ piece, tint }, alpha, was) => {
+        lay(`cloth${was}`, piece, alpha, was ? 0.005 : 0.006, tint);
         if (q.gilt)
           lay(`gilt${was}`, `${piece}_gilt`, alpha, was ? 0.0055 : 0.012);
       },
     );
-  if (hold === "own") veins(stage, Math.min(n, 3), lay);
+  if (hold === "own") veins(stage, n < 3 ? n : 0, lay);
   if (hold === "blown") return;
   const rod = onRig(FRONT.at(vec(0, CROWN[pre], 0)));
   raw("rod", `${pre}_rod`, rod.x, rod.y, { ...stiff(stage), dz: 0.014 });
@@ -205,7 +217,7 @@ function inside(stage: TwinStage, view: number, way: number) {
   const top = onRig(FRONT.at(vec(0, CANOPIES.fz[hold].crown, 0)));
   raw(
     "inside",
-    `fz_inside_${hold}_${hold === "own" ? Math.min(view, 3) : 0}`,
+    `fz_inside_${hold}_${hold === "own" ? clothView(view) : 0}`,
     top.x,
     top.y + (q.umbrella?.hop ?? 0) * UNDER,
     { sx: hold === "own" ? way : 1, dz: -2.6 },
@@ -215,11 +227,7 @@ function inside(stage: TwinStage, view: number, way: number) {
 const EVERY = 1.1;
 /** How bright it is, chapter by chapter. */
 const VEINS_LIT = [0, 0.35, 0.95];
-function veins(
-  { q, twin }: TwinStage,
-  view: number,
-  lay: (key: string, piece: string, alpha: number, dz: number) => void,
-) {
+function veins({ q, twin }: TwinStage, view: number, lay: Lay) {
   const phase = q.phase ?? 1,
     lit =
       lerp(
@@ -242,7 +250,7 @@ function veins(
 /** From the side the mouth is seen this much less far round, clear of the edge. */
 const CHEEK = 0.74;
 /** How far a nod slides the face down, per radian. */
-const NOD = 11;
+const NOD = 6;
 /** How far the drawn face is turned in each view. */
 const FACED = [0, 45, 90].map((deg) => deg * DEG);
 function face(stage: TwinStage) {
@@ -400,6 +408,7 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
   shade: CAST,
   plug: (twin) => TIP[twin],
   rim: (twin) => RIMS[twin],
+  crook: crookOf,
   behind(stage) {
     const { q, twin, raw } = stage;
     raw("aura", `${PRE[twin]}_glow`, 0, 0, {

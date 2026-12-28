@@ -2,14 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { caughtAfter } from "../../apps/client/src/boss-life/twin-caught";
 import {
-  bendOf,
   tieAfter,
   twinsTogether,
 } from "../../apps/client/src/boss-life/twin-tie";
-import {
-  stormTwinsPosts,
-  type RaidState,
-} from "../../packages/shared/src/raid";
+import type { RaidState } from "../../packages/shared/src/raid";
 
 const twin = (id: string, exposedUntil = 0) => ({ id, exposedUntil });
 const raid = (more: object = {}) =>
@@ -44,17 +40,6 @@ describe("the twins hold on to each other", () => {
     expect(twinsTogether(raid({ ...link, staggerUntil: 5 }), 1, true)).toBe(
       false,
     );
-  });
-
-  it("knows the post their beam bends round, before it is there and while it is", () => {
-    const posts = stormTwinsPosts(raid());
-    expect(bendOf(raid(link))).toBeUndefined();
-    expect(
-      bendOf(raid({ warnings: [{ kind: "link-beam", beamPost: 1 }] })),
-    ).toEqual(posts[1]);
-    const [a, b, c] = [1, 2, 3].map((x) => ({ x, y: 0 }));
-    expect(bendOf(raid({ stormBeam: { points: [a, b, c] } }))).toEqual(b);
-    expect(bendOf(raid({ stormBeam: { points: [a, c] } }))).toBeUndefined();
   });
 
   it("takes hold and lets go a little at a time, at once under Reduce motion", () => {

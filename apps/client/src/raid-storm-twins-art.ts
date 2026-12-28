@@ -20,7 +20,7 @@ import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { TwinStances } from "./boss-life/twin-stance";
 import { caughtAfter, type Caught } from "./boss-life/twin-caught";
-import { bendOf, tieAfter, twinsTogether } from "./boss-life/twin-tie";
+import { tieAfter, twinsTogether } from "./boss-life/twin-tie";
 import { fxFor } from "./fx-engine";
 import { pieceAtlas, stageOn, type PieceStage } from "./raid-piece-stage";
 import {
@@ -475,8 +475,6 @@ interface Memory {
   deathAt: number;
   /** How far they hold on to each other for an attack. */
   tied: number;
-  /** The post their beam bends round, kept while they let go. */
-  bend?: { x: number; y: number };
   /** When they last gave the raiders their polarities (the fight's clock). */
   markedAt: number;
   /** Since when each is caught out, or not. */
@@ -555,7 +553,6 @@ export function drawStormTwins(
       state.time,
       grounds.every((p) => p && p.hp > 0),
     );
-  if (together) m.bend = bendOf(r);
   m.tied = tieAfter(m.tied, together, passed, reduced);
   for (const [i, meta] of (r.twins ?? []).entries()) {
     const p = grounds[i];
@@ -610,7 +607,6 @@ export function drawStormTwins(
         caught,
         marked: state.time - m.markedAt,
         partner,
-        bend: m.bend && { x: m.bend.x - p.x, y: m.bend.y - p.y },
         tied: m.tied,
         ...fate,
       },

@@ -27,6 +27,8 @@ export interface Colors {
   iris: Ramp;
   blaze: Ramp;
   dark: string;
+  /** Inside its mouth. */
+  mouth: { dark: string; deep: string; tongue: string; shine: string };
 }
 export const COLORS: Record<Pre, Colors> = {
   fz: {
@@ -46,6 +48,12 @@ export const COLORS: Record<Pre, Colors> = {
     iris: ["#6a2408", "#d4601a", "#ffab30", "#ffe9a0"],
     blaze: ["#b01c10", "#ff5a1c", "#ffd23c", "#fffbd0"],
     dark: "#40180c",
+    mouth: {
+      dark: "#2a0c24",
+      deep: "#5c1534",
+      tongue: "#f0607c",
+      shine: "#ffa3b4",
+    },
   },
   ck: {
     cloth: {
@@ -64,7 +72,19 @@ export const COLORS: Record<Pre, Colors> = {
     iris: ["#0c2a5c", "#2c7cc8", "#6cd0f4", "#dcfaff"],
     blaze: ["#0c6ca8", "#28c4f4", "#a4f4ff", "#ffffff"],
     dark: "#10143c",
+    // No red in him: it would be lipstick.
+    mouth: {
+      dark: "#0b0f2c",
+      deep: "#1b2248",
+      tongue: "#5f739c",
+      shine: "#8fa3c8",
+    },
   },
+};
+/** A temper that isn't painted for a way of holding it: the calm cloth, in these. */
+export const TINTS: Record<Pre, Record<Mood, number>> = {
+  fz: { calm: 0xffffff, cross: 0xf8dcbc, storm: 0xeeaa66 },
+  ck: { calm: 0xffffff, cross: 0xcccce3, storm: 0x9994c2 },
 };
 /** Its wires, their knobs and its rod. */
 export const GOLD: Ramp = [

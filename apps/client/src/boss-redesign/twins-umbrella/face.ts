@@ -4,7 +4,6 @@
 import { wash, type Ctx } from "../kit/brush";
 import { alpha, clamp } from "../kit/color";
 import {
-  closedEye,
   dizzyEye,
   openEye,
   squeezedEye,
@@ -31,14 +30,14 @@ interface Plan {
 /** Where its face is, however it holds its cloth. */
 export const PLANS: Record<Pre, Record<Hold, Plan>> = {
   fz: {
-    own: { eyes: 147, mouth: 121, size: 1 },
-    open: { eyes: 151, mouth: 126, size: 1 },
+    own: { eyes: 156, mouth: 129, size: 1 },
+    open: { eyes: 164, mouth: 142, size: 0.82 },
     folded: { eyes: 128, mouth: 106, size: 0.74 },
     blown: { eyes: 174, mouth: 150, size: 0.86 },
   },
   ck: {
     own: { eyes: 126, mouth: 100, size: 1 },
-    open: { eyes: 134, mouth: 107, size: 1 },
+    open: { eyes: 136, mouth: 109, size: 1 },
     folded: { eyes: 128, mouth: 105, size: 0.8 },
     blown: { eyes: 178, mouth: 153, size: 0.88 },
   },
@@ -51,10 +50,10 @@ const EYES: Record<
   fz: { around: 18.5, w: 19, h: 20, cheek: 17 },
   ck: { around: 25, w: 17.5, h: 18.5, cheek: 18 },
 };
-/** Two short lashes at the outer corner. */
+/** Two small flicks at the outer corner. */
 const LASHES: Lash[] = [
-  [0, 0.3, 0.02, 2.4],
-  [2, 0.24, -0.16, 2],
+  [0, 0.17, 0, 2.2],
+  [2, 0.12, -0.1, 1.8],
 ];
 
 type Shut = "squeezed" | "closed" | "dizzy";
@@ -64,7 +63,7 @@ interface Expression {
   brow?: number;
   mood?: Mood;
 }
-const EXPRESSIONS = {
+export const EXPRESSIONS = {
   fz: {
     idle: { eye: { lid: 0, tilt: -0.1, pupil: 0.9 } },
     glare: { eye: { lid: 0.12, tilt: 0.3, pupil: 0.7 }, brow: 5 },
@@ -78,7 +77,7 @@ const EXPRESSIONS = {
       mood: "cross",
     },
     furious: {
-      eye: { lid: 0.08, tilt: 0.42, lit: true },
+      eye: { lid: 0.08, tilt: 0.42, pupil: 0.72 },
       brow: 7,
       mood: "storm",
     },
@@ -97,7 +96,7 @@ const EXPRESSIONS = {
       mood: "cross",
     },
     furious: {
-      eye: { lid: 0.16, tilt: 0.6, lit: true },
+      eye: { lid: 0.16, tilt: 0.6, pupil: 0.72 },
       brow: 10,
       mood: "storm",
     },
@@ -143,7 +142,7 @@ export function paintEyes(ctx: Ctx, pre: Pre, view: number, name: EyesName) {
     const thin = thinAt(view, a),
       at = spotOn(pre, view, a, y),
       it: Eye = { at, w: w * thin, h, out, plump: true, lashes: LASHES };
-    if (eye === "closed") closedEye(ctx, it, colors);
+    if (eye === "closed") shutEye(ctx, it, pen);
     else if (eye === "dizzy")
       dizzyEye(ctx, { ...it, w: it.w * 0.86, h: h * 0.84 }, colors);
     else if (eye === "squeezed") squeezedEye(ctx, it, pen, 4.6);
@@ -151,6 +150,32 @@ export function paintEyes(ctx: Ctx, pre: Pre, view: number, name: EyesName) {
     if (brow !== undefined)
       paintBrow(ctx, { x: at.x, y: at.y - h * 1.12 }, out, it.w, brow, pen);
   }
+}
+/** Shut: one soft line, and the same two flicks. */
+function shutEye(ctx: Ctx, { at, w, h, out }: Eye, pen: string) {
+  const end = { x: at.x + w * 0.9 * out, y: at.y + h * 0.14 };
+  stroke(
+    ctx,
+    [
+      { x: at.x - w * 0.9 * out, y: at.y + h * 0.14 },
+      { x: at.x, y: at.y + h * 0.7 },
+      end,
+    ],
+    4.2,
+    pen,
+    0.5,
+  );
+  for (const [, dx, dy, thick] of LASHES)
+    stroke(
+      ctx,
+      [
+        end,
+        { x: end.x + (dx / 2) * w * out, y: end.y + (dy / 2 + 0.03) * h },
+        { x: end.x + dx * w * out, y: end.y + (dy + 0.12) * h },
+      ],
+      thick,
+      pen,
+    );
 }
 /** One heavy brow; `down`: how far its inner end comes down. */
 function paintBrow(
@@ -183,16 +208,16 @@ type Mouths = Record<
 const SHARED = {
   o: { w: 8, h: 10, corners: 0 },
 } satisfies Partial<Mouths>;
-const MOUTHS: Record<Pre, Mouths> = {
+export const MOUTHS: Record<Pre, Mouths> = {
   fz: {
     ...SHARED,
-    smile: { w: 21, h: 15, corners: 5 },
-    open: { w: 24, h: 18, corners: 6 },
+    smile: { w: 19, h: 13, corners: 5 },
+    open: { w: 20, h: 14, corners: 5 },
     grit: { w: 20, h: 9, corners: 2, teeth: 12 },
     flat: { half: 15, bend: 3 },
     pout: { half: 15, bend: -7 },
-    snarl: { w: 26, h: 14, corners: 7, teeth: 6 },
-    roar: { w: 25, h: 19, corners: 6, teeth: 6 },
+    snarl: { w: 21, h: 12, corners: 5, teeth: 5 },
+    roar: { w: 20, h: 14.5, corners: 5, teeth: 5 },
   },
   ck: {
     ...SHARED,
@@ -215,7 +240,7 @@ export function paintMouth(ctx: Ctx, pre: Pre, view: number, name: MouthName) {
     thin = thinAt(view, 0);
   standing(ctx, at);
   if ("half" in mouth) lips(ctx, at, mouth, thin, COLORS[pre].pen);
-  else openMouth(ctx, at, mouth, thin);
+  else openMouth(ctx, at, mouth, thin, COLORS[pre].mouth);
 }
 /** Where the middle of its face is at a height, turned by `yaw`: on the sheet's screen. */
 export function faceSpot(pre: Pre, hold: Hold, yaw: number, y: number): Pt {

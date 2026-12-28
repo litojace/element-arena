@@ -234,7 +234,7 @@ describe("the rope and the chain on twins that lean", () => {
     { x: 800, y: 450 },
     { x: 1100, y: 450 },
   ];
-  /** The twins' tips this far to a side of each, and Fizz with a rim. */
+  /** The twins' crooks this far to a side of each, and each with a rim. */
   const tipped = (s: Stage, offs: [number, number]) =>
     offs.forEach((off, i) =>
       noteBossAnchors(
@@ -243,7 +243,8 @@ describe("the rope and the chain on twins that lean", () => {
         {
           head: { x: points[i].x, y: 340 },
           core: { x: points[i].x, y: 400 },
-          plug: { x: points[i].x + off, y: 230 },
+          plug: { x: points[i].x, y: 230 },
+          crook: { x: points[i].x + off, y: 445 },
           rim: { x: points[i].x, y: 380, wide: 50 },
           facing: 0,
         },
@@ -260,14 +261,17 @@ describe("the rope and the chain on twins that lean", () => {
       },
     ).placed.filter((p) => /^(rope|bit)-/.test(p.frame));
 
-  it("ties the rope to each tip, wherever it has leant", () => {
-    const [first, last] = [roped([60, -60])[0], roped([60, -60]).at(-1)!];
-    expect(first.x).toBeGreaterThan(points[0].x + 45);
-    expect(last.x).toBeLessThan(points[1].x - 45);
-    expect(first.y).toBeLessThan(300);
+  it("ties the rope to their crooks, low from end to end", () => {
+    const rope = roped([30, -30]);
+    expect(Math.min(...rope.map((p) => p.x))).toBeGreaterThan(points[0].x + 25);
+    expect(Math.max(...rope.map((p) => p.x))).toBeLessThan(points[1].x - 25);
+    for (const p of rope) {
+      expect(450 - p.y).toBeGreaterThanOrEqual(0);
+      expect(450 - p.y).toBeLessThanOrEqual(SHIN + 1);
+    }
   });
-  it("keeps it low between two that are hooked", () => {
-    for (const p of roped([-80, 80])) expect(450 - p.y).toBeCloseTo(SHIN, 0);
+  it("shows no rope, and none of its cut ends, between two that are hooked", () => {
+    expect(roped([146, -146])).toEqual([]);
   });
   it("throws the chain off the rim, on its raider's side", () => {
     const { placed } = shown(false, { calm: true }, (s) => {

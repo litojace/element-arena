@@ -1,6 +1,6 @@
 // How an umbrella carries itself: on its crook, which stays where it stands
 // however the rest leans; and hooked into the other's by theirs.
-import type { TwinCue, TwinIndex, TwinPose } from "../../boss-vector-twins";
+import type { TwinIndex, TwinPose } from "../../boss-vector-twins";
 import { TWIN_FLOAT, TWINS_SCALE } from "../../boss-vector-twins";
 import { clamp } from "../kit/color";
 import { vec, type Pt } from "../kit/view";
@@ -20,7 +20,7 @@ export interface Umbrella {
   hold: Hold;
   /** Buttoned up: it has given up for good. */
   strapped?: boolean;
-  /** Its crook reaches out to its right (1) or left (-1), into the other's. */
+  /** Its crook reaches out to its right (1) or left (-1), for the rope or the other's crook. */
   hooked?: 1 | -1;
   /** Beaten, but awake to be sorry for itself. */
   sorry?: boolean;
@@ -59,6 +59,15 @@ export function standOn(q: TwinPose, twin: TwinIndex) {
 
 /** The middle of the crook's bend, from its middle, on the side it reaches to. */
 const BEND: Pt = { x: CROOK.x * SIZE, y: TWIN_FLOAT - CROOK.y * SIZE };
+/** Where that is now, from its middle: on the side it reaches to, or as it is turned. */
+export const crookOf = (
+  twin: TwinIndex,
+  { umbrella }: TwinPose,
+  yaw: number,
+): Pt => ({
+  x: BEND.x * (umbrella?.hooked ?? HAND[twin ? "ck" : "fz"] * Math.cos(yaw)),
+  y: BEND.y,
+});
 /** How far apart two bends are when one lies in the other. */
 const CAUGHT = 9;
 /** Leaning back this much more keeps their cloths apart. */
@@ -77,19 +86,22 @@ const TALL = (["fz", "ck"] as const).map(
 );
 const reaches = ({ x, y }: Pt) =>
   Math.abs(x) / TWINS_SCALE / 2 <= REACH && Math.abs(y) <= LEVEL;
-/** Too far to hook, it leans its tip in at most this much, and this much is left between the tips for the rope to come down in (rig units). */
+/** How far into holding on its crook has come round to the other. */
+const TURNS = 0.3;
+/** Too far to hook, it leans its tip in at most this much, and this much is left between the tips for their current to jump (rig units). */
 const INWARD = 0.3,
   BETWEEN = 108;
-/** Its tip the way the beam leaves it, so what is tied there hangs clear of its cloth. */
+/** Its tip towards the other's, for the current to jump to. */
 export function leanIn(
   q: TwinPose,
+  u: Umbrella,
   twin: TwinIndex,
-  { partner, bend }: Pick<TwinCue, "partner" | "bend">,
+  partner: Pt,
   k: number,
 ) {
-  const to = bend ?? partner;
-  if (!to || (partner && reaches(partner))) return;
-  const apart = to.x / TWINS_SCALE,
+  if (reaches(partner)) return;
+  if (k > TURNS) u.hooked = partner.x < 0 ? -1 : 1;
+  const apart = partner.x / TWINS_SCALE,
     tall = TWIN_FLOAT + TALL[twin],
     lean = Math.asin(
       clamp((Math.abs(apart) - BETWEEN) / 2 / tall, 0, Math.sin(INWARD)),

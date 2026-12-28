@@ -24,7 +24,7 @@ import {
   paintEyes,
   paintMouth,
 } from "./face";
-import { MOODS, type Mood } from "./palette";
+import { TINTS, type Mood } from "./palette";
 import { poleParts, ringParts, rodParts, wireParts, WIRES } from "./pole";
 import {
   CANOPIES,
@@ -48,8 +48,15 @@ const QUALITY = {
   arc: 1.2,
   water: 1.2,
 };
-/** The views its own way of holding it is drawn in: from behind, one does. */
-export const CLOTH_VIEWS = [0, 1, 2, 3];
+/** The views the light in it is drawn in, and a torn cloth. */
+const CLOTH_VIEWS = [0, 1, 2];
+/**
+ * The drawing of its own way of holding it for a turn. Its panels are alike:
+ * an eighth of a turn, and from behind, it looks as it does in front, unless a
+ * storm has torn it.
+ */
+export const clothView = (n: number, mood: Mood = "calm") =>
+  n === 1 || (n === 2 && mood === "storm") ? n : 0;
 export const POLE_VIEWS: View[] = [0, 45, 90].map((deg, i) =>
   viewAt(deg * DEG, i),
 );
@@ -72,17 +79,25 @@ const paintLit = (ctx: Ctx, { parts, view, joint }: Scene) => {
 };
 /** Its cloth hangs from its crown. */
 const crownOf = (pre: Pre, hold: Hold) => vec(0, CANOPIES[pre][hold].crown, 0);
-/** Which moods a way of holding it is drawn in: blown out, it is only soaked. */
+/** Which moods a way of holding it is painted in: the others are the calm one, tinted. */
 const MOODS_OF: Record<Hold, Mood[]> = {
-  own: [...MOODS],
+  own: ["calm", "storm"],
   open: ["calm", "storm"],
-  folded: ["calm", "storm"],
+  folded: ["calm"],
   blown: ["calm"],
 };
-export const clothPiece = (hold: Hold, view: number, mood: Mood) =>
-  `cloth_${hold}_${hold === "own" ? Math.min(view, 3) : 0}_${
-    MOODS_OF[hold].includes(mood) ? mood : "calm"
-  }`;
+const pieceName = (hold: Hold, view: number, mood: Mood) =>
+  `cloth_${hold}_${view}_${mood}`;
+/** A cloth as it is laid: its drawing, and what turns that into its temper. */
+export function clothPiece(pre: Pre, hold: Hold, n: number, mood: Mood) {
+  const painted = MOODS_OF[hold].includes(mood),
+    as = painted ? mood : "calm";
+  return {
+    piece: pieceName(hold, hold === "own" ? clothView(n, as) : 0, as),
+    // Blown out it is soaked, whatever its temper.
+    tint: TINTS[pre][painted || hold === "blown" ? "calm" : mood],
+  };
+}
 
 export const umbrellaPieces = (): PieceSpec[] => [
   ...PRES.flatMap((pre) =>
@@ -120,12 +135,12 @@ function piecesOf(pre: Pre): PieceSpec[] {
       clothPieces(pre, hold),
     ),
     {
-      name: "cloth_strapped",
+      name: "strap",
       box: CLOTH_BOX,
       q: QUALITY.cloth,
       paint: (c) =>
         paintLit(c, {
-          parts: [...clothParts(pre, "folded", "calm"), ...strap(pre)],
+          parts: strap(pre),
           view: FRONT,
           joint: crownOf(pre, "folded"),
         }),
@@ -152,11 +167,14 @@ function piecesOf(pre: Pre): PieceSpec[] {
     })),
   ];
 }
+/** The views one is painted in. */
+const viewsOf = (hold: Hold, mood: Mood) =>
+  hold === "own" ? CLOTH_VIEWS.filter((v) => clothView(v, mood) === v) : [0];
 function clothPieces(pre: Pre, hold: Hold): PieceSpec[] {
   const joint = crownOf(pre, hold);
-  return (hold === "own" ? CLOTH_VIEWS : [0]).flatMap((v) =>
-    MOODS_OF[hold].flatMap((mood): PieceSpec[] => {
-      const name = clothPiece(hold, v, mood),
+  return MOODS_OF[hold].flatMap((mood) =>
+    viewsOf(hold, mood).flatMap((v): PieceSpec[] => {
+      const name = pieceName(hold, v, mood),
         view = VIEWS[v],
         parts = clothParts(pre, hold, mood);
       return [
@@ -190,7 +208,7 @@ function clothPieces(pre: Pre, hold: Hold): PieceSpec[] {
 }
 const insidePieces = (): PieceSpec[] =>
   (["own", "open"] as const).flatMap((hold) =>
-    (hold === "own" ? CLOTH_VIEWS : [0]).map((v) => ({
+    viewsOf(hold, "calm").map((v) => ({
       name: `inside_${hold}_${v}`,
       box: CLOTH_BOX,
       q: QUALITY.cloth,

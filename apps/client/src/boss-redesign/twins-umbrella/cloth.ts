@@ -74,7 +74,7 @@ export function clothParts(
   // Inside out, the rod stands in the bowl: behind its near side.
   return c.blown ? [...parts, ...rodParts(CROWN[pre])] : parts;
 }
-/** Folded for good, a strap holds it shut, with one gold button in front. */
+/** Folded for good, a strap holds it shut, with one gold button in front: the half of it we see. */
 export function strap(pre: Pre): Part[] {
   const c = CANOPIES[pre].folded,
     y = c.hem + 19,
@@ -84,7 +84,11 @@ export function strap(pre: Pre): Part[] {
     {
       name: "strap",
       field: near(vec(0, y, 0), r + 12, (x, h, z) =>
-        Math.max(Math.abs(Math.hypot(x, z) - r - 1) - 2.6, Math.abs(h - y) - 5),
+        Math.max(
+          Math.abs(Math.hypot(x, z) - r - 1) - 2.6,
+          Math.abs(h - y) - 5,
+          -z,
+        ),
       ),
       paint: plain({ ramp: COLORS[pre].cloth.storm, sheen: 0.4, wet: 0.4 }),
       ink: COLORS[pre].ink,

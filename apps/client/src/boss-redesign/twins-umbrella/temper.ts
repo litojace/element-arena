@@ -50,7 +50,7 @@ export const TEMPER: TwinTemper = {
     caughtOut(q, u, c);
     lift(q, u, c);
     if (c.partner && linking(c))
-      leanIn(q, c.twin, c, smooth(0, 1, c.tied ?? 0));
+      leanIn(q, u, c.twin, c.partner, smooth(0, 1, c.tied ?? 0));
     standOn(q, c.twin);
     dartAlong(q, u, c);
     const k = smooth(0, 1, c.tied ?? 0);

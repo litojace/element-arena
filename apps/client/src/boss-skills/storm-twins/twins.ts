@@ -41,16 +41,6 @@ export function plugOf(stage: Stage, id = stage.boss.id) {
   const plug = heightOf(stage, "plug", id);
   return plug === undefined ? chestOf(stage, id) : plug - TUCKED;
 }
-/** How far to a side of its middle that is, however it leans (px). */
-export function leansOf(stage: Stage, id = stage.boss.id) {
-  const at = bossAnchors(
-      stage.fx.scene,
-      "storm-twins",
-      isBlue(stage, id) ? 1 : 0,
-    ),
-    twin = stage.state.players.find((p) => p.id === id);
-  return at?.plug && twin ? at.plug.x - twin.x : 0;
-}
 /** Its rim, if it has one to swing a chain round: how high, and half its width (px). */
 export function rimOf(stage: Stage, id = stage.boss.id) {
   const seat = isBlue(stage, id) ? 1 : 0,
@@ -74,16 +64,29 @@ export const bellOf = (stage: Stage, id = stage.boss.id) =>
 export const clearOf = (tie: number) => (tie > BELL ? 0.75 * BELL_HALF : 0);
 /** Half its bell (px). */
 export const BELL_HALF = TWIN_A * TWINS_SCALE;
+/** The end of what its current leaves it by, if it says. */
+export const tipOf = (stage: Stage) =>
+  bossAnchors(stage.fx.scene, "storm-twins", isBlue(stage) ? 1 : 0)?.plug;
 /** Where a rope is tied to a twin: how high, and how far to a side of it (px). */
 export interface Tie {
   up: number;
   off: number;
+  /** Held low by its crook, the current leaves it up here. */
+  tip?: Point;
 }
-/** Both of those, Fizz's first. */
+/** Both of those, Fizz's first: at their crooks, or down from their plugs or chests. */
 export const tiesOf = (stage: Stage) =>
   [0, 1].map((i): Tie => {
-    const id = stage.state.raid!.twins?.[i]?.id;
-    return { up: plugOf(stage, id), off: leansOf(stage, id) };
+    const id = stage.state.raid!.twins?.[i]?.id,
+      at = bossAnchors(stage.fx.scene, "storm-twins", i),
+      twin = stage.state.players.find((p) => p.id === id);
+    return at?.crook && twin
+      ? {
+          up: Math.max(0, twin.y - at.crook.y),
+          off: at.crook.x - twin.x,
+          tip: at.plug,
+        }
+      : { up: plugOf(stage, id), off: 0 };
   }) as [Tie, Tie];
 /** What both share (the beam, the fields, a mark) is drawn with the first. */
 export const isFirst = (stage: Stage) => !isBlue(stage);

@@ -9,9 +9,21 @@ import {
 } from "../../apps/client/src/boss-vector-twins";
 import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { FINALE } from "../../apps/client/src/boss-redesign/twins-umbrella/finale";
+import { vec } from "../../apps/client/src/boss-redesign/kit/view";
+import {
+  EXPRESSIONS,
+  MOUTHS,
+  type MouthName,
+} from "../../apps/client/src/boss-redesign/twins-umbrella/face";
+import { lowOf } from "../../apps/client/src/boss-redesign/twins-umbrella/mouth";
+import { COLORS } from "../../apps/client/src/boss-redesign/twins-umbrella/palette";
 import {
   CANOPIES,
+  FRONT,
+  hemAt,
   HOLDS,
+  onCloth,
+  onRig,
   SIZE,
 } from "../../apps/client/src/boss-redesign/twins-umbrella/shape";
 import { footOf } from "../../apps/client/src/boss-redesign/twins-umbrella/stance";
@@ -130,16 +142,75 @@ describe("the twins as two umbrellas", () => {
     // Their rods lean apart.
     expect(link(0).roll).toBeLessThan(-0.4);
     expect(link(1).roll).toBeGreaterThan(0.4);
-    expect(link(0, 400).umbrella!.hooked).toBeUndefined();
+    expect(Math.abs(link(0, 400).roll)).toBeLessThan(0.4);
   });
 
-  it("leans each tip the way its end of the beam goes, if they are far", () => {
-    const roll = (twin: 0 | 1, bend?: { x: number; y: number }) =>
-      frame({ twin, tied: 1, partner: besideIt(twin, 400), bend }).pose.roll;
-    expect(roll(0)).toBeGreaterThan(0.2);
-    expect(roll(1)).toBeLessThan(-0.2);
-    // Round a post on Crackle's far side.
-    expect(roll(1, { x: 300, y: 80 })).toBeGreaterThan(0.1);
+  it("leans their tips together if they are far, each crook held out to the other", () => {
+    const link = (twin: 0 | 1) =>
+      frame({ twin, tied: 1, partner: besideIt(twin, 400) }).pose;
+    expect(link(0).roll).toBeGreaterThan(0.2);
+    expect(link(1).roll).toBeLessThan(-0.2);
+    for (const { twin } of TWINS) {
+      const pose = link(twin),
+        at = build.crook!(twin, pose, 1);
+      expect(Math.sign(at.x)).toBe(twin ? -1 : 1);
+      // Down by the floor, far under any face.
+      expect(at.y).toBeGreaterThan(TWIN_FLOAT * 0.75);
+    }
+  });
+
+  it("keeps each mouth on the cloth, however it is turned, held or squashed", () => {
+    const off: string[] = [];
+    for (const [name, move] of Object.entries(MOVES))
+      for (const { twin, pre } of TWINS)
+        for (const phase of [1, 2, 3])
+          for (const yaw of [0, 0.5, 0.8, 1.4, -0.5, -0.8, -1.4])
+            for (let t = 0; t < move.seconds; t += 0.11) {
+              const { pose, head, placements } = frame(
+                  { ...move.cue(t), twin, clock: t, phase },
+                  yaw,
+                ),
+                mouth = placements.find((p) => p.key === "mouth"),
+                hold = pose.umbrella!.hold,
+                c = CANOPIES[pre][hold];
+              if (!mouth || c.blown) continue;
+              const [cos, sin] = [Math.cos(pose.roll), Math.sin(pose.roll)],
+                [dx, dy] = [mouth.x - head.x, mouth.y - head.y],
+                at = { x: dx * cos + dy * sin, y: -dx * sin + dy * cos },
+                top = onRig(FRONT.at(vec(0, c.crown, 0))).y,
+                looks = mouth.piece.split("_").at(-1) as MouthName,
+                low = at.y + lowOf(MOUTHS[pre][looks]) * SIZE * mouth.sy;
+              // The near hem right under it, as the cloth gives.
+              const hem = Array.from({ length: 81 }, (_, i) => {
+                  const a = ((i - 40) / 40) * (Math.PI / 2),
+                    p = onRig(FRONT.at(onCloth(c, a, hemAt(c, a))));
+                  return {
+                    x: p.x * pose.squash,
+                    y: top + (p.y - top) / pose.squash,
+                  };
+                }).reduce((a, b) =>
+                  Math.abs(b.x - at.x) < Math.abs(a.x - at.x) ? b : a,
+                ),
+                over = low - hem.y;
+              if (over > 0)
+                off.push(
+                  `${name} ${pre} ${hold} ${looks} by ${over.toFixed(1)}`,
+                );
+            }
+    expect([...new Set(off)]).toEqual([]);
+  });
+
+  it("keeps red out of Crackle's mouth, and round pupils in every eye", () => {
+    const { dark, deep, tongue, shine } = COLORS.ck.mouth;
+    for (const color of [dark, deep, tongue, shine]) {
+      const [r, , b] = [1, 3, 5].map((i) =>
+        parseInt(color.slice(i, i + 2), 16),
+      );
+      expect(b, color).toBeGreaterThan(r);
+    }
+    for (const looks of Object.values(EXPRESSIONS))
+      for (const [name, { eye }] of Object.entries(looks))
+        expect(eye, name).not.toHaveProperty("lit");
   });
 
   it("darts tip first along its lane, shut, whichever way that runs", () => {
@@ -245,7 +316,7 @@ describe("beaten, they lean on each other", () => {
     expect(build.stands!(beaten(1, 9)).x).toBe(0);
     for (const { twin, pre } of TWINS)
       expect(frame(beaten(twin, 3)).placements.map((p) => p.piece)).toContain(
-        `${pre}_cloth_strapped`,
+        `${pre}_strap`,
       );
   });
 

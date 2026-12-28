@@ -32,13 +32,16 @@ import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /** How high it is off the floor: a raider's shins (px). */
 export const SHIN = 16;
-/** From a twin's plug or chest, or a post's coil, down to there (px along it). */
+/** From what a twin holds it by, or a post's coil, to there (px along it). */
 const DROPS = 62,
   COIL = 34;
-/** How far their current bows over them (px). */
-const OVER = 34;
-/** From where a rope is tied up to the tip (px). */
-const TIP = 24;
+/** How far their current bows over them, and how thick it is (px). */
+const OVER = 22,
+  THIN = 3;
+/** How often it finds a new way (times a second). */
+const JUMPS = 3;
+/** Between two crooks this near there is no rope to see (px). */
+const NONE = 44;
 /** How long it takes to pull taut, and its ends to fly back (s). */
 const TAUT = 0.2;
 export const SNAPS = 0.55;
@@ -89,46 +92,51 @@ function band(stage: Stage, points: readonly Point[], alpha: number) {
       .lineBetween(a.x - nx, a.y - ny, b.x - nx, b.y - ny);
   }
 }
-/** Tips this far out (px) are leaning away from each other: they hold on lower down. */
-const APART = 24;
-/** Are the two hooked into each other, their tips away on both sides? */
-function hooked(points: readonly Point[], ties: readonly [Tie, Tie]) {
-  const way = Math.sign(points.at(-1)!.x - points[0].x);
-  return ties[0].off * way < -APART && ties[1].off * way > APART;
-}
-/** Where the rope is held: at their tips, or where they are hooked. */
-const heldAt = (points: readonly Point[], ties: [Tie, Tie]): [Tie, Tie] =>
-  hooked(points, ties)
-    ? [
-        { up: SHIN, off: 0 },
-        { up: SHIN, off: 0 },
-      ]
-    : ties;
-/** Hooked, their current also jumps over them from tip to tip. */
+/** The rope's own line on the floor: from where one holds it to where the other does. */
+const heldFrom = (points: readonly Point[], ties: readonly [Tie, Tie]) =>
+  points.map((p, i) => ({
+    x: p.x + (i ? (i === points.length - 1 ? ties[1].off : 0) : ties[0].off),
+    y: p.y,
+  }));
+const isShort = (points: readonly Point[]) => {
+  const [a, b] = [points[0], points.at(-1)!];
+  return points.length === 2 && Math.hypot(b.x - a.x, b.y - a.y) < NONE;
+};
+/** Held by their crooks, their current jumps from tip to tip, thin, over them. */
 function overThem(
   stage: Stage,
   points: readonly Point[],
   ties: [Tie, Tie],
   show: number,
 ) {
-  if (!hooked(points, ties)) return;
-  const [a, b] = [points[0], points.at(-1)!].map((p, i) => ({
-      x: p.x + ties[i].off,
-      y: p.y + TWIN_FEET - ties[i].up - TIP,
-    })),
-    beat = stage.calm ? 1 : Math.floor(stage.sway * 9);
+  const [{ tip: a }, { tip: b }] = ties;
+  if (!a || !b) return;
+  const beat = stage.calm ? 1 : Math.floor(stage.sway * JUMPS);
   stage.stand(Math.max(points[0].y, points.at(-1)!.y) + 16, (g) =>
-    drawJump(g, a, b, beat % 2 > 0, beat, show, 5, OVER),
+    drawJump(g, a, b, beat % 2 > 0, beat, show, THIN, OVER),
   );
 }
+/** Round each crook it is held by it is wound once. */
+function wound(
+  stage: Stage,
+  line: readonly Point[],
+  ties: [Tie, Tie],
+  show: number,
+) {
+  for (const [i, { up, tip }] of ties.entries()) {
+    const p = line[i ? line.length - 1 : 0];
+    if (tip)
+      stage.put("knot-0", p.x, p.y + TWIN_FEET + 2, up + TWIN_FEET + 2, {
+        scale: 0.62,
+        alpha: show,
+        clear: true,
+        body: "over",
+      });
+  }
+}
 /** How far it runs out before it drops. Two near ones don't: a whole turn of it lies as low as it must be jumped. */
-const out = ({ up, off }: Tie, long: number) =>
-  Math.min(
-    Math.max(clearOf(up), LEANT * Math.abs(off)),
-    Math.max(0, long / 2 - DROPS - TURN),
-  );
-/** Tied to a tip that leans, it runs out this much of the lean before it drops. */
-const LEANT = 0.7;
+const out = ({ up }: Tie, long: number) =>
+  Math.min(clearOf(up), Math.max(0, long / 2 - DROPS - TURN));
 /** At a post it is wound round the coil. */
 const POST: Tie = { up: COIL, off: 0 };
 /** The whole rope's nodes: tied to both twins, round the post between. */
@@ -142,11 +150,8 @@ function strung(
     const a = points[i],
       long = Math.hypot(b.x - a.x, b.y - a.y),
       from = i ? POST : ties[0],
-      to = i === points.length - 2 ? ties[1] : POST,
-      /** How much of each lean is left, so far along it. */
-      leant = (far: number, tie: Tie) =>
-        tie.off * (1 - smooth(far / (out(tie, long) + DROPS)));
-    const nodes = nodesBetween(a, b, TURN, (k) => {
+      to = i === points.length - 2 ? ties[1] : POST;
+    return nodesBetween(a, b, TURN, (k) => {
       const down = clamp((k * long - out(from, long)) / DROPS),
         up = clamp(((1 - k) * long - out(to, long)) / DROPS);
       return (
@@ -155,24 +160,21 @@ function strung(
         (to.up - high) * (1 - smooth(up)) +
         Math.sin(k * long * 0.021 + hum) * (hum ? 3 : 0)
       );
-    });
-    return nodes
-      .map((n, j) => {
-        const far = (j / (nodes.length - 1)) * long;
-        return { ...n, x: n.x + leant(far, from) + leant(long - far, to) };
-      })
-      .slice(i ? 1 : 0);
+    }).slice(i ? 1 : 0);
   });
 }
 /** How far its strands have run along it (in quarters of a turn). */
 const running = (sway: number) => Math.floor(sway * 9);
 
 export function ropeWarning(stage: Stage, w: RaidWarning) {
-  const points = stormBeamPoints(
-      w,
-      { x: w.tx, y: w.ty },
-      w.beamPost,
-      stormTwinsPosts(stage.state.raid!),
+  const points = heldFrom(
+      stormBeamPoints(
+        w,
+        { x: w.tx, y: w.ty },
+        w.beamPost,
+        stormTwinsPosts(stage.state.raid!),
+      ),
+      tiesOf(stage),
     ),
     k = stage.progress(w),
     longs = points
@@ -209,17 +211,20 @@ export function drawRope(stage: Stage, rope: Rope) {
     tight = stage.calm ? 1 : overshoot(age / TAUT),
     show = stage.calm ? smooth(age / 0.12) : 1,
     ties = tiesOf(stage),
+    line = heldFrom(rope.points, ties),
     lies = strung(
-      rope.points,
-      heldAt(rope.points, ties),
+      line,
+      ties,
       SHIN * tight,
       stage.calm ? 0 : stage.time * 26 + 1,
     ),
     grand = stage.grand,
-    nodes = grand ? whipped(lies, age) : lies;
+    nodes = grand ? whipped(lies, age, !!ties[0].tip) : lies;
   stage.fx.essential(() => band(stage, rope.points, show));
+  overThem(stage, line, ties, show);
+  if (isShort(line)) return;
   layRope(stage, nodes, running(stage.sway), show);
-  overThem(stage, rope.points, ties, show);
+  wound(stage, line, ties, show);
   if (stage.calm) return;
   // The knot in it runs from one to the other and back.
   const long = nodes.length - 1,
@@ -240,12 +245,14 @@ export function drawRope(stage: Stage, rope: Rope) {
 }
 /** Snapped in its middle: each half flies back to its own twin. */
 export function drawSnapped(stage: Stage, g: Gone & Rope) {
-  const { points, age, seed } = g,
+  const { age, seed } = g,
     left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5)),
-    ties = heldAt(points, tiesOf(stage)),
+    ties = tiesOf(stage),
+    points = heldFrom(g.points, ties),
     edge = edgeLeft(age);
   // It can hurt nobody now: what it hurt goes first.
-  if (edge > 0) band(stage, points, edge);
+  if (edge > 0) band(stage, g.points, edge);
+  if (isShort(points)) return;
   if (stage.calm) {
     layRope(
       stage,
@@ -258,8 +265,7 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
   const back = 1 - easeOut(age / SNAPS),
     whip = Math.sin(age * 34) * 15 * back;
   for (const end of [0, 1]) {
-    const ground = points[end ? points.length - 1 : 0],
-      from = { x: ground.x + ties[end].off, y: ground.y },
+    const from = points[end ? points.length - 1 : 0],
       next = points[end ? points.length - 2 : 1],
       // Bent round a post, it lets go of the post first.
       to = points.length > 2 ? next : between(from, next, 0.5);

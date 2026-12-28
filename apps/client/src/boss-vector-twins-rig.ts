@@ -275,7 +275,9 @@ export function paintVectorTwin(
       .setRotation(p.rot)
       .setScale(p.sx / (piece?.q ?? Q), p.sy / (piece?.q ?? Q))
       .setAlpha(clamp(p.alpha))
-      .setTint(p.glow ? 0xffffff : tintOf(p.piece));
+      .setTint(
+        p.glow ? 0xffffff : through(tintOf(p.piece), p.tint ?? 0xffffff),
+      );
   }
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
@@ -291,7 +293,8 @@ export function paintVectorTwin(
     };
   };
   const plug = build?.plug?.(twin, rig.yaw + P.yaw),
-    rim = build?.rim?.(twin);
+    rim = build?.rim?.(twin),
+    crook = build?.crook?.(twin, P, rig.yaw + P.yaw);
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead && !o.down) {
@@ -317,6 +320,7 @@ export function paintVectorTwin(
       core,
       plug: plug && placeOf(plug),
       rim: rim && { ...placeOf(rim), wide: rim.wide * S },
+      crook: crook && placeOf(crook),
       facing: turn.facing,
     },
     twin,

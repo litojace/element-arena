@@ -13,9 +13,10 @@ export const SIZE = 0.626;
 export const FRONT = viewAt(0, 0);
 /**
  * Which way its cloth is turned in each view: front, three-quarter, side, then
- * from behind. Side on, the face stays a little turned to us, or it is a line.
+ * from behind. Side on, the face stays a little turned to us, or it is a line;
+ * and an eighth of a turn has its wires where they are in front (`clothView`).
  */
-export const VIEWS: View[] = [0, 31, 50, 135, 180].map((deg, i) =>
+export const VIEWS: View[] = [0, 31, 45, 135, 180].map((deg, i) =>
   viewAt(deg * DEG, i),
 );
 /** The height that is the rig's own middle: its crook just reaches the floor. */
