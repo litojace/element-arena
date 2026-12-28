@@ -63,6 +63,8 @@ export const TEMPER: TwinTemper = {
 };
 /** Off the floor by its own hop and its attack's leap, never into it. */
 function lift(q: TwinPose, u: Umbrella, c: TwinCue) {
+  // Up in the air it only bobs: there is no floor to hop on.
+  if (q.aloft) return;
   const sunk = c.stance?.sunk ?? 0,
     bob = twinIdle(c.twin, c.clock, c.phase, c.reduced).dy,
     leap = Math.max(0, q.dy + (c.stance?.depth ?? 0) * sunk - bob * (1 - sunk)),

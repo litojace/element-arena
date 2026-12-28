@@ -202,6 +202,8 @@ export interface TwinPose {
   exposed: number;
   /** It holds on to something at its right (1) or left (-1): TWIN_HOLD, in boss-anchors/twin-hold.ts. */
   holds?: 1 | -1;
+  /** It is up in the air (a comic's), with no floor under it to hop or drip on. */
+  aloft?: boolean;
   /** A redesign's temper: its chapter, how far that shows, and whether its extras move. */
   phase?: number;
   turned?: number;
