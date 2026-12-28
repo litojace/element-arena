@@ -17,6 +17,12 @@ import {
 } from "../arena-courts";
 import { finish } from "../courts/kit";
 import type { Prepare } from "../courts/types";
+import { COURT_ART } from "../courts";
+import {
+  swellFrameAt,
+  waterPictureSize,
+  type CourtWater,
+} from "../courts/court-water";
 import {
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
@@ -58,7 +64,24 @@ export type PaintJob =
       shifting: boolean;
       bake: number;
     }
+  | {
+      kind: "water";
+      /** The court's layout key: its ponds are the layout's own. */
+      layoutKey: string;
+      water: CourtWater;
+    }
   | { kind: "raid-world"; world: RaidWorldId };
+
+/** A court's moving water, painted once per layout (courts/court-water.ts);
+ * undefined for a court without any. */
+export function waterJob(
+  court: CourtId,
+  layoutKey: string,
+  layout: CourtLayout,
+): Extract<PaintJob, { kind: "water" }> | undefined {
+  const water = COURT_ART[court].water?.(layout);
+  return water && { kind: "water", layoutKey, water };
+}
 
 /** The texture a job's picture is added as (the keys arena-scene.ts has always used). */
 export function paintJobKey(job: PaintJob) {
@@ -73,6 +96,8 @@ export function paintJobKey(job: PaintJob) {
       return `court-beyond-${job.court}`;
     case "surround":
       return `court-surround-${job.court}`;
+    case "water":
+      return `court-water-${job.layoutKey}`;
     case "raid-world":
       return `raid-world-${job.world}`;
     case "block":
@@ -89,6 +114,7 @@ export function paintJobDensity(job: PaintJob) {
     case "block":
       return job.bake;
     case "beyond":
+    case "water":
       return 1;
     case "surround":
       return SURROUND_DENSITY;
@@ -114,6 +140,8 @@ export function paintJobSize(job: PaintJob) {
         width: Math.ceil(SURROUND_RECT.w * d),
         height: Math.ceil(SURROUND_RECT.h * d),
       };
+    case "water":
+      return waterPictureSize(job.water);
     case "raid-world":
       return {
         width: Math.round(WORLD.width * d),
@@ -187,6 +215,8 @@ function* prepareJob(job: PaintJob): Prepare {
       return (c) => paintCourtBeyond(c, job.court);
     case "surround":
       return yield* prepareCourtSurround(job.court);
+    case "water":
+      return (c) => paintWater(c, job.water);
     case "floor": {
       const court = courtOfFloor(job.id);
       if (court)
@@ -196,6 +226,17 @@ function* prepareJob(job: PaintJob): Prepare {
     case "block":
       return (c) =>
         paintCourtBlock(c, job.foot, job.index, job.court, job.shifting);
+  }
+}
+
+/** Every frame of a court's moving water, each in its own place. */
+function paintWater(c: CanvasRenderingContext2D, water: CourtWater) {
+  for (let i = 0; i < water.frames; i++) {
+    const { x, y } = swellFrameAt(water, i);
+    c.save();
+    c.translate(x, y);
+    water.paint(c, i);
+    c.restore();
   }
 }
 

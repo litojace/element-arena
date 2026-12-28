@@ -394,6 +394,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   courtBeyond = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Each court's plain ground past its walls and apron (phones look there). */
   courtSurrounds = new Map<CourtId, Phaser.GameObjects.Image[]>();
+  /** The moving water of the court on show (court-water.ts). */
+  courtWater?: InstanceType<typeof kit.CourtWaterRig>;
   /** Grumblecrag's raid plays on the Coliseum court (no stands strip). */
   courtRaid = false;
   /** Its pillars, shadows, rubble and crumbles (raid-grumble-pillars-rig.ts). */
@@ -630,6 +632,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         if (!this.courtStandsMade(court, kind)) jobs.push({ kind, court });
     if (standsOn && court && !this.courtBlocks.has(laid))
       jobs.push(...this.blockJobs(court, layout ?? ARENAS[court]));
+    const water =
+      standsOn && court
+        ? kit.waterJob(court, laid, layout ?? ARENAS[court])
+        : undefined;
+    if (water) jobs.push(water);
     if (!this.ground.ready(jobs)) return;
     this.floorArena = id;
     this.spireView = spire;
@@ -728,6 +735,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
     for (const [cid, imgs] of this.courtSurrounds)
       for (const img of imgs) img.setVisible(standsOn && cid === court);
+    this.courtWater?.show(water?.water, water ? kit.paintJobKey(water) : "");
 
     if (this.courtRaid)
       this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
@@ -1529,6 +1537,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.floor = this.add.image(0, 0, "__DEFAULT").setOrigin(0).setDepth(-10);
     this.floorArena = "";
     $("game").dataset.ground = "";
+    this.courtWater = new kit.CourtWaterRig(this);
     this.ground = new kit.GroundTextures(
       this.textures,
       this.floorScale,
@@ -2294,6 +2303,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (this.petsFor !== state) this.syncPets(state);
     this.pets.forEach((pet) => pet.hide());
     drawArenaLive(g, layoutOf(state), arenaClock(), _time, !!this.activeCourt);
+    this.courtWater?.update(
+      _time,
+      arenaClock(),
+      reducedMotion || battleQuality.current() === "low",
+    );
     // Shots, zone timers and wind-ups are drawn on your timeline: where the
     // server will have them when it runs the inputs it has not answered yet,
     // as your own fighter is (networking/timeline-lead.ts). Then a shot you

@@ -103,4 +103,5 @@ export {
   GroundTextures,
   release as releasePicture,
 } from "./court-paint/ground-textures";
-export { isPaintedFloor } from "./court-paint/jobs";
+export { isPaintedFloor, paintJobKey, waterJob } from "./court-paint/jobs";
+export { CourtWaterRig } from "./battle/court-water";

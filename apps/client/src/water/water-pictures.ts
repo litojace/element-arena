@@ -14,23 +14,30 @@ const FILES = import.meta.glob<string>("./painted/*.webp", {
   import: "default",
 });
 const pieces = new Map<SheetName, HTMLCanvasElement>();
-let ready: Promise<void> | undefined;
+const loading = new Map<SheetName, Promise<void>>();
+const load = pictureLoader();
+
+/** Load a piece (once). Resolves when it settled, loaded or not. */
+export function waterPieceReady(name: SheetName): Promise<void> {
+  const under = loading.get(name) ?? loadPiece(name);
+  loading.set(name, under);
+  return under;
+}
+async function loadPiece(name: SheetName) {
+  const url = FILES[`./painted/water-${name}.webp`],
+    img = url ? await load(url) : null;
+  if (!img) return;
+  const cv = document.createElement("canvas");
+  cv.width = img.naturalWidth;
+  cv.height = img.naturalHeight;
+  canvas2d(cv, `the water's ${name}`).drawImage(img, 0, 0);
+  pieces.set(name, cv);
+}
 
 /** Load every piece (once). Resolves when all settled, loaded or not. */
-export function waterPicturesReady(): Promise<void> {
-  const load = pictureLoader();
-  return (ready ??= Promise.all(
-    (Object.keys(SHEETS) as SheetName[]).map(async (name) => {
-      const url = FILES[`./painted/water-${name}.webp`],
-        img = url ? await load(url) : null;
-      if (!img) return;
-      const cv = document.createElement("canvas");
-      cv.width = img.naturalWidth;
-      cv.height = img.naturalHeight;
-      canvas2d(cv, `the water's ${name}`).drawImage(img, 0, 0);
-      pieces.set(name, cv);
-    }),
-  ).then(() => undefined));
-}
+export const waterPicturesReady = (): Promise<void> =>
+  Promise.all((Object.keys(SHEETS) as SheetName[]).map(waterPieceReady)).then(
+    () => undefined,
+  );
 /** A piece by its name; undefined if it didn't load. */
 export const waterPiece = (name: SheetName) => pieces.get(name);

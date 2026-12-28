@@ -39,6 +39,9 @@ every scene with standing water uses it.
 | `plaza/fight/fight-water.ts`    | The pond from the jetty, packed flat far away         |
 | `water/waves.ts`                | The swell's shape, for painters only                  |
 | `lobby-dens/paint/beach.ts`     | The Beach Hut's sea, painted with the den             |
+| `courts/pond-swell.ts`          | Lily Marsh's ponds, from the layout's own hazards     |
+| `courts/swell-patch.ts`         | Paints one of a court's swells from the pieces        |
+| `battle/court-water.ts`         | Shows a court's swells in the fight                   |
 
 A new place with water writes a file like these: where its pieces go,
 how large, how strong. It never draws a wave of its own. A new shape goes in
@@ -54,6 +57,28 @@ npx playwright test --config scripts/water-paint/paint.config.ts
 
 and commit `water/painted/`. `tests/unit/water.test.ts` fails when the
 pictures are older than the painter, and when a loop would not close.
+
+## On a court
+
+Only Lily Marsh's ponds move. Crystal Hollow's lake was tried and lies
+still: within the cost below, its swells were too few to notice. A court's
+water is quieter than any other: fighters, skills and warnings come first.
+
+- **A few small pictures that rise and sink in turn**, each once every 12 s or
+  more, over the painted water. They are painted behind the loading screen
+  with the court (`court-paint/`, the job "water").
+- **Under everything:** depth -9.9, just over the floor's -10, so every mark,
+  warning and hazard is drawn on top.
+- **The ponds come from the arena's list of hazards**, never from the court's
+  id: a layout without ponds has no moving water.
+- **A pond lies still while it warns and bursts** (`hushed`): those frames are
+  the painted pond's, to the pixel. Its rim never moves: it is the hazard's
+  edge.
+- **High and Medium only.** On Low and with Reduce motion the court is as
+  painted.
+- **At most 0.3 ms a frame** with six fighters casting (drawn on the
+  processor). The cost follows the pixels laid, about 0.01 ms for every
+  thousand, so `tests/unit/court-water.test.ts` holds their number down.
 
 ## What it costs
 
