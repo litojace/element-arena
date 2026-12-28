@@ -56,7 +56,7 @@ const LINES: readonly Line<CharacterId>[] = [
     until: 15.9,
     said: "shouted",
     // Under them, clear of a face that hangs upside down.
-    captionY: 1150,
+    captionY: 1200,
   },
   {
     id: "polite",
@@ -118,20 +118,20 @@ export const FIRST_KNOCK: SceneScript = {
   },
   // Everyone is whole in every resting picture, and the rafter is its top.
   camera: [
-    { at: 0, until: 0, view: { x: 604, y: 461, zoom: 2.55 } },
+    { at: 0, until: 0, view: { x: 614, y: 461, zoom: 2.5 } },
     // One slow turn in on the box, all the way to the knock.
-    { at: 0.3, until: 9.6, view: { x: 604, y: 446, zoom: 2.86 } },
+    { at: 0.3, until: 9.6, view: { x: 614, y: 446, zoom: 2.7 } },
     // Back out in the dark: the whole room, when the ember comes up.
     { at: BEATS.scream, until: 12, view: { x: 612, y: 440, zoom: 2.62 } },
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling,
-      view: { x: 705, y: 254, zoom: 4 },
+      view: { x: 705, y: 220, zoom: 4 },
     },
     {
       at: BEATS.toCeiling,
       until: BEATS.toTable,
-      view: { x: 705, y: 250, zoom: 4.14 },
+      view: { x: 705, y: 223, zoom: 4.14 },
     },
     {
       at: BEATS.toTable,

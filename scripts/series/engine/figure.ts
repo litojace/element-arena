@@ -142,7 +142,8 @@ function drawBody(
   p: Placed,
   parts: readonly Part[],
 ) {
-  const own = (p.arms ?? []).filter((it) => (it.layer ?? "own") === "own"),
+  const layerOf = (it: ArmPose) => it.layer ?? "own",
+    own = (p.arms ?? []).filter((it) => ["own", "belly"].includes(layerOf(it))),
     legs = legsOf(p, studio.figures.facing(p.id));
   drawArms(studio, arms, p, "behind");
   if (!own.length && !legs.length && parts === ALL_PARTS) {
@@ -163,8 +164,8 @@ function drawBody(
   const torso = order.indexOf("body");
   const bent = [
     ...own.map((pose) => ({
-      at: order.indexOf(pose.arm),
-      draw: () => drawArms(studio, arms, { ...p, arms: [pose] }, "own"),
+      at: layerOf(pose) === "belly" ? torso + 0.75 : order.indexOf(pose.arm),
+      draw: () => drawArms(studio, arms, { ...p, arms: [pose] }, layerOf(pose)),
     })),
     // The far leg under the torso; the near one on it, under the near arm.
     ...legs.map((pose) => ({

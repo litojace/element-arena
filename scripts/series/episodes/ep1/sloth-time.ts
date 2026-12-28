@@ -1,4 +1,5 @@
 /** Episode 1, the slowest fall: what goes up comes down in its own time. */
+import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 import { LANDING, LOOK, MOSSLOTH_AT } from "./the-road";
 
@@ -11,9 +12,12 @@ export const SLOTH = {
   /** The other two come running back to the box, and are there. */
   gathers: 5.1,
   here: 6.6,
+  /** Cut in on Pyranda and the box; then on Voltkit behind it. */
+  toPyranda: 6.7,
   asks: 6.8,
   knock: 11.2,
   relief: 11.65,
+  toVoltkit: 12,
   boasts: 12.2,
   seconds: 15.3,
 } as const;
@@ -23,6 +27,7 @@ export const SLOTH_TIME: SceneScript = {
   name: "ep1-sloth-time",
   seconds: SLOTH.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
+  cuts: [SLOTH.toPyranda, SLOTH.toVoltkit],
   lines: [
     {
       id: "is-it-okay",
@@ -61,7 +66,18 @@ export const SLOTH_TIME: SceneScript = {
       until: SLOTH.here,
       view: { x: 1243, y: LOOK, zoom: 2.28 },
     },
-    { at: SLOTH.here, until: 14.5, view: { x: 1241, y: LOOK, zoom: 2.34 } },
+    cut(SLOTH.toPyranda, { x: 1161, y: 606, zoom: 3.48 }),
+    {
+      at: SLOTH.toPyranda,
+      until: SLOTH.toVoltkit,
+      view: { x: 1161, y: 606, zoom: 3.54 },
+    },
+    cut(SLOTH.toVoltkit, { x: 1262, y: 574, zoom: 4.6 }),
+    {
+      at: SLOTH.toVoltkit,
+      until: SLOTH.seconds,
+      view: { x: 1262, y: 574, zoom: 4.75 },
+    },
   ],
   soundWords: [
     {

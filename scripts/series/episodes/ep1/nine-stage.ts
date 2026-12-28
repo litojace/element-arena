@@ -161,7 +161,11 @@ function lookingCast(t: number): Placed[] {
 }
 /** Mossloth is slow to turn to us, and as slow to turn away. */
 const facesUs = (t: number) => together(t) && t < NINE.whispers + 0.25;
-const placedAt = (t: number) => (together(t) ? lookingCast(t) : wakingCast(t));
+const placedAt = (t: number): Placed[] =>
+  (together(t) ? lookingCast(t) : wakingCast(t)).filter(
+    // (Then the picture is in on that one.)
+    (p) => t < NINE.toPyranda || p.id === "pyranda",
+  );
 
 /** Not a grain of chalk on any of the six. */
 const GLINTS: readonly {

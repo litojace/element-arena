@@ -1,5 +1,6 @@
 /** The slow night: Voltkit paces the table, Pyranda hides behind the
  *  chestnuts, Mossloth sits and says nothing. */
+import type { CharacterId } from "@arena/shared";
 import {
   alive,
   blinks,
@@ -21,10 +22,10 @@ const FEET = 612;
 /** Voltkit's way along the table: from, to, and the x they go to. */
 const PACES = [
   { from: 0, to: 0.95, x: 588 },
-  { from: 1.15, to: 2.15, x: 550 },
+  { from: 1.15, to: 2.15, x: 564 },
   { from: 2.35, to: 3.5, x: 577 },
 ] as const;
-const START_X = 550;
+const START_X = 564;
 function paceAt(t: number) {
   let x: number = START_X;
   for (const p of PACES) {
@@ -51,9 +52,9 @@ const BAG = { x: 650, y: 551 } as const;
 /** The cut in on the paw: from here on it is down there, and Voltkit has
  *  gone a step back from it. */
 const isDown = (t: number) => t >= SLOW.toNut;
-const VOLTKIT_BACK = { near: 524, wide: 546 } as const;
-/** Mossloth, on the table's left; out of that nearer picture. */
-const MOSSLOTH = { x: 452, away: 390 } as const;
+const VOLTKIT_BACK = { near: 524, wide: 570 } as const;
+/** Mossloth, on the table's left, its nose clear of whoever paces there. */
+const MOSSLOTH_X = 436;
 /** How far it has edged along behind the table, to be hidden whole. */
 const sidles = (t: number) => ease(t, SLOW.sinks - 0.25, SLOW.sinks + 0.2);
 /** How far Pyranda has sunk behind the bag, 0 to 1. */
@@ -61,8 +62,8 @@ const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
-/** Its shoulder when it is down behind the bag, just under the table's top. */
-const CROUCHED = { x: 636, y: 561 } as const;
+/** Its shoulder when it is down behind the bag: the paper hides it. */
+const CROUCHED = { x: 645, y: 551 } as const;
 /** One paw up beside its cheek; later, out from behind the bag, with one
  *  chestnut for Voltkit. */
 function pyrandasArm(t: number): ArmPose[] {
@@ -71,23 +72,22 @@ function pyrandasArm(t: number): ArmPose[] {
     return [
       {
         arm: "armL",
-        paw: { turn: mix(0.2, -2.15, asks) + 0.05 * Math.sin(t * 9) * asks },
+        paw: { turn: mix(0.2, -2.5, asks) + 0.05 * Math.sin(t * 9) * asks },
         elbow: 1,
         layer: "over",
       },
     ];
-  const up =
-    ease(t, SLOW.offers, SLOW.offers + 0.45) *
-    (1 - ease(t, SLOW.knock, SLOW.knock + 0.12));
-  if (up < 0.02) return [];
+  // (Gone on the cut: at the knock nothing of it is out.)
+  const up = ease(t, SLOW.offers, SLOW.offers + 0.45);
+  if (up < 0.02 || t >= SLOW.knock) return [];
   const shakes = 0.7 * Math.sin(t * 31) + 0.4 * Math.sin(t * 19);
   return [
     {
       arm: "armR",
       from: CROUCHED,
       paw: {
-        x: mix(CROUCHED.x, 613, up) + shakes * 0.6,
-        y: mix(CROUCHED.y, 548, up) + shakes * 0.3,
+        x: mix(CROUCHED.x, 620, up) + shakes * 0.6,
+        y: mix(CROUCHED.y, 547, up) + shakes * 0.3,
       },
       layer: "round",
       nut: true,
@@ -95,13 +95,42 @@ function pyrandasArm(t: number): ArmPose[] {
   ];
 }
 
+/** Voltkit's arms, folded over its belly: each paw past the middle. */
+const folds = (t: number) =>
+  ease(t, SLOW.stops, SLOW.stops + 0.35) * (1 - held(t));
+function voltkitsArms(t: number): ArmPose[] {
+  const k = folds(t);
+  if (paceAt(t).walks || k < 0.02) return [];
+  const fold = (arm: "armL" | "armR", x: number, y: number): ArmPose => {
+    const side = arm === "armL" ? -1 : 1;
+    return {
+      arm,
+      paw: { on: { x: mix(side * 11, x, k), y: mix(-9, y, k) } },
+      elbow: arm === "armL" ? 1 : -1,
+      layer: "belly",
+    };
+  };
+  return [fold("armL", 3.2, -9.6), fold("armR", -3.2, -11.8)];
+}
+
+/** Which of them the picture is in on: the others are out of it. */
+const isPyrandas = (t: number) => t >= SLOW.toPyranda && t < SLOW.toVoltkit;
+const isVoltkits = (t: number) => t >= SLOW.toVoltkit && t < SLOW.toBoth;
+/** Pyranda, a step from the bag in its own picture: its paw clear of it. */
+const CLEAR_X = PYRANDA.x + 16;
 /** A step back from the bag; in the wide picture, clear of Mossloth too. */
 function voltkitsX(t: number) {
   if (!isDown(t)) return paceAt(t).x;
   return t < SLOW.knock ? VOLTKIT_BACK.near : VOLTKIT_BACK.wide;
 }
 
-const placedAt = (t: number): Placed[] => [
+const inOn = (t: number, id: CharacterId) => {
+  if (t < SLOW.toPyranda || t >= SLOW.knock) return true;
+  if (isPyrandas(t)) return id === "pyranda";
+  return isVoltkits(t) ? id === "voltkit" : id !== "mossloth";
+};
+const placedAt = (t: number) => allAt(t).filter((p) => inOn(t, p.id));
+const allAt = (t: number): Placed[] => [
   {
     id: "voltkit",
     x: voltkitsX(t),
@@ -109,10 +138,11 @@ const placedAt = (t: number): Placed[] => [
     tall: tallAt(592),
     before: true,
     shadow: true,
+    arms: voltkitsArms(t),
   },
   {
     id: "mossloth",
-    x: isDown(t) && t < SLOW.knock ? MOSSLOTH.away : MOSSLOTH.x,
+    x: MOSSLOTH_X,
     y: FEET,
     tall: tallAt(FEET),
     before: true,
@@ -121,7 +151,7 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: mix(PYRANDA.x, PYRANDA.hides, sidles(t)),
+    x: isPyrandas(t) ? CLEAR_X : mix(PYRANDA.x, PYRANDA.hides, sidles(t)),
     y:
       mix(PYRANDA.stands, PYRANDA.sunk, sunk(t)) +
       (PYRANDA.startled - PYRANDA.sunk) * held(t),
@@ -140,7 +170,6 @@ const placedAt = (t: number): Placed[] => [
 
 function voltkit(t: number, speaks: Speaks): Acting {
   const { way, walks } = paceAt(t);
-  const folds = ease(t, SLOW.stops, SLOW.stops + 0.3) * (1 - held(t));
   return {
     facing: walks ? (way > 0 ? "right" : "left") : "down",
     mouth: speaks(t, "voltkit") ?? "shut",
@@ -154,8 +183,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
         s.p.armL.rotation = s.p.armR.rotation = 0.95 * s.side;
         s.p.tail.rotation = Math.sin(t * 11) * 0.12;
       } else {
-        s.p.armL.rotation = -1.18 * folds;
-        s.p.armR.rotation = 1.18 * folds;
         s.p.tail.rotation = Math.sin(t * 3.6) * 0.12 * (1 - held(t));
       }
       // It comes round to Pyranda as slowly as it can.

@@ -1,4 +1,5 @@
 /** The slow fall, what the box does when it is down, and who comes running. */
+import type { CharacterId } from "@arena/shared";
 import {
   alive,
   blinks,
@@ -38,7 +39,7 @@ const VOLTKIT = { x: LANDING.x + 16, y: ROAD_Y - 50, tall: 200 } as const;
 const FAR_SIDE = ROAD_Y - 36;
 const BACK_FROM = { voltkit: 340, pyranda: 450 } as const;
 /** Pyranda goes on past the box, round its end, and drops down by it. */
-const PYRANDA_STOPS = LANDING.x - 130;
+const PYRANDA_STOPS = LANDING.x - 144;
 const KNEELS = { from: SLOTH.here - LATE, to: SLOTH.here - LATE + 0.35 };
 function pyrandaAt(t: number) {
   const x = PYRANDA_STOPS + BACK_FROM.pyranda * slowing(comesBack(t, 0));
@@ -59,7 +60,11 @@ function bagOf(t: number): Placed["holds"] {
   };
 }
 const here = (t: number) => t >= SLOTH.gathers;
-const placedAt = (t: number): Placed[] => [
+/** Whom the picture is in on, once it is: the others are out of it whole. */
+const inOn = (t: number, id: CharacterId) =>
+  t < SLOTH.toPyranda || id === (t < SLOTH.toVoltkit ? "pyranda" : "voltkit");
+const placedAt = (t: number) => allAt(t).filter((p) => inOn(t, p.id));
+const allAt = (t: number): Placed[] => [
   {
     id: "mossloth",
     ...MOSSLOTH,

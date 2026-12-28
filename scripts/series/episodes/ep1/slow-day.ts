@@ -1,12 +1,19 @@
 /** Episode 1, the house on a slow night: who they are, then the knock. */
+import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 
 export const SLOW = {
   /** Voltkit stops pacing, and folds its arms. */
   stops: 3.75,
   thunder: 4.1,
+  /** Cut in on Pyranda, one paw up. */
+  toPyranda: 4.5,
   asks: 4.55,
+  /** Cut in on Voltkit, who comes round to that as slowly as it can. */
+  toVoltkit: 8.3,
   answers: 9.55,
+  /** Cut back out: they are two again. */
+  toBoth: 11.4,
   /** Pyranda goes down behind the bag, and one paw comes up. */
   sinks: 11.7,
   /** Cut in on the paw and the one it is held out to. */
@@ -21,7 +28,7 @@ export const SLOW_DAY: SceneScript = {
   name: "ep1-slow-day",
   seconds: SLOW.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [SLOW.toNut, SLOW.knock],
+  cuts: [SLOW.toPyranda, SLOW.toVoltkit, SLOW.toBoth, SLOW.toNut, SLOW.knock],
   lines: [
     {
       id: "day-thirty",
@@ -36,7 +43,7 @@ export const SLOW_DAY: SceneScript = {
       who: "pyranda",
       text: "Um… we delivered a sandwich.",
       at: 5,
-      until: 8.5,
+      until: SLOW.toVoltkit,
       captionY: 400,
     },
     {
@@ -44,7 +51,7 @@ export const SLOW_DAY: SceneScript = {
       who: "voltkit",
       text: "You ate the sandwich.",
       at: SLOW.answers,
-      until: 11.6,
+      until: SLOW.toBoth,
       captionY: 400,
     },
     {
@@ -76,18 +83,31 @@ export const SLOW_DAY: SceneScript = {
     ],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 604, y: 396, zoom: 2.56 } },
-    { at: 0, until: 12.3, view: { x: 604, y: 408, zoom: 2.66 } },
+    { at: 0, until: 0, view: { x: 594, y: 396, zoom: 2.44 } },
+    { at: 0, until: SLOW.toPyranda, view: { x: 594, y: 408, zoom: 2.52 } },
+    cut(SLOW.toPyranda, { x: 722, y: 480, zoom: 4.5 }),
+    {
+      at: SLOW.toPyranda,
+      until: SLOW.toVoltkit,
+      view: { x: 722, y: 480, zoom: 4.65 },
+    },
+    cut(SLOW.toVoltkit, { x: 577, y: 480, zoom: 4.9 }),
+    {
+      at: SLOW.toVoltkit,
+      until: SLOW.toBoth,
+      view: { x: 577, y: 480, zoom: 5.2 },
+    },
+    cut(SLOW.toBoth, { x: 640, y: 470, zoom: 3.4 }),
     {
       at: SLOW.toNut,
       until: SLOW.toNut,
-      view: { x: 599, y: 474, zoom: 4 },
+      view: { x: 586, y: 474, zoom: 3.78 },
     },
-    { at: SLOW.toNut, until: 15, view: { x: 599, y: 476, zoom: 4.1 } },
+    { at: SLOW.toNut, until: 15, view: { x: 586, y: 476, zoom: 3.86 } },
     {
       at: SLOW.knock,
       until: SLOW.knock,
-      view: { x: 604, y: 408, zoom: 2.66 },
+      view: { x: 594, y: 408, zoom: 2.52 },
     },
   ],
   soundWords: [],

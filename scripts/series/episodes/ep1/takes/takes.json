@@ -1,87 +1,86 @@
 {
   "boxes": {
-    "seconds": 1.483,
-    "lead": 0.1062,
-    "phrases": [[0.0, 1.48]],
-    "mouth": "ssssss...sss.....oooss......sooossooos...ss."
+    "seconds": 1.504,
+    "lead": 0.0612,
+    "phrases": [[0.0, 1.5]],
+    "mouth": "sssso....sss......ossss.....ssooooooooss..sss"
   },
   "breathe": {
-    "seconds": 3.041,
-    "lead": 0.2223,
+    "seconds": 2.914,
+    "lead": 0.0624,
     "phrases": [
-      [0.0, 1.05],
-      [1.47, 3.04]
+      [0.0, 1.07],
+      [1.66, 2.91]
     ],
-    "mouth": "ssssssssssssoosss..ssooooossssss............ssssssssssssssssssss..sssooss..ssssoooooossssss"
+    "mouth": "..ssssssssooooossssoooosssss......................sssssoosssssssssssssoosssssssoooossss"
   },
   "cold": {
-    "seconds": 1.794,
-    "lead": 0.1682,
-    "phrases": [[0.0, 1.79]],
-    "mouth": "sssooss..sssssss....ssssoooossssssssooooooooo.sssssss."
+    "seconds": 1.603,
+    "lead": 0.0699,
+    "phrases": [[0.0, 1.6]],
+    "mouth": ".soooss..ssssssssssssssssssoosssssssssssssssss.."
   },
   "cool": {
-    "seconds": 2.572,
-    "lead": 0.0703,
+    "seconds": 2.687,
+    "lead": 0.0543,
     "phrases": [
-      [0.0, 1.05],
-      [1.36, 2.57]
+      [0.0, 1.07],
+      [1.45, 2.69]
     ],
-    "mouth": "..sssoooooos.......sssooossss..................sssoossss....sssssssssooosssss"
+    "mouth": ".sssssssoos.......sssoooossssss...........sss.....sssssssso.....ssssssooooooosss."
   },
   "counting": {
-    "seconds": 1.533,
-    "lead": 0.1155,
-    "phrases": [[0.0, 1.53]],
-    "mouth": ".sssssssssssoossssssssss..sssoooooosssssssssss"
+    "seconds": 1.452,
+    "lead": 0.0661,
+    "phrases": [[0.0, 1.45]],
+    "mouth": "....ssssssssssssssssssss.oossoooossss..sssss"
   },
   "customer": {
-    "seconds": 2.068,
-    "lead": 0.0983,
-    "phrases": [[0.0, 2.07]],
-    "mouth": "ss..ssssoo.....sssooossss.......soos.....ssooosssssooosssssss."
+    "seconds": 1.969,
+    "lead": 0.0625,
+    "phrases": [[0.0, 1.97]],
+    "mouth": "ss...ssooossssssssoosssss.......soos...sssoooooossoosssssss"
   },
   "day-thirty": {
-    "seconds": 2.957,
-    "lead": 0.057,
+    "seconds": 3.053,
+    "lead": 0.0403,
     "phrases": [
-      [0.0, 0.87],
-      [1.23, 2.09],
-      [2.27, 2.96]
+      [0.0, 0.97],
+      [1.32, 3.05]
     ],
-    "mouth": "..sooss....soosssss...ssssss.........sssssssssooooooooossssssss.....ssssssoooooooooooooss"
+    "mouth": "...ssoosss.....oooss......ssss..........sssssoossoooooooooosssss.....ssssssssssssoossssssss."
   },
   "ear-dry": {
-    "seconds": 2.399,
-    "lead": 0.1385,
-    "phrases": [[0.0, 2.4]],
-    "mouth": "ssoossssssssssss..soooooooooos...ssssssssssssoosssoossooossss..sssssssss"
+    "seconds": 2.207,
+    "lead": 0.0612,
+    "phrases": [[0.0, 2.21]],
+    "mouth": "sssoosssssssoooos..ooosssssoo...sss.....sssooossooooooooss..ssssss"
   },
   "easy": {
-    "seconds": 2.944,
-    "lead": 0.0367,
+    "seconds": 2.777,
+    "lead": 0.0626,
     "phrases": [
-      [0.0, 1.0],
-      [1.41, 2.26],
-      [2.49, 2.94]
+      [0.0, 0.92],
+      [1.23, 2.1],
+      [2.29, 2.78]
     ],
-    "mouth": ".sssssoosssssssssssssssssoosss.............sssssssss.osssooosssss..........sssoossssssss"
+    "mouth": ".ssssooosssssssoossssssssssss........sssssssssssssssooss.....ss......ssoooossssssss"
   },
   "here-we-come": {
-    "seconds": 2.012,
-    "lead": 0.154,
-    "phrases": [[0.0, 2.01]],
-    "mouth": "..ssoooo.....ssssssooooss...sssooosssssss.....soooosss......"
+    "seconds": 2.067,
+    "lead": 0.065,
+    "phrases": [[0.0, 2.07]],
+    "mouth": "...ssooooss...sssssssoooosss...ssoooossssss.....ooosssss......"
   },
   "is-it-okay": {
-    "seconds": 3.42,
-    "lead": 0.1734,
+    "seconds": 3.081,
+    "lead": 0.0644,
     "phrases": [
-      [0.0, 0.87],
-      [1.23, 2.16],
-      [2.51, 3.42]
+      [0.0, 0.75],
+      [1.16, 1.98],
+      [2.35, 3.08]
     ],
-    "mouth": ".ssssooooosssssssssoooosss............sssoossss..sooos..soossssss............sssssssssooosssssssooooss."
+    "mouth": "sssoooooooossoooooooss..............ssssssss..soosssssoooss............soooosssoooooooooosss"
   },
   "it-knocked": {
     "seconds": 0.845,
@@ -96,103 +95,103 @@
     "mouth": "s..ooooooosssoosss..sssss"
   },
   "professionally": {
-    "seconds": 1.007,
-    "lead": 0.1094,
-    "phrases": [[0.0, 1.01]],
-    "mouth": ".sss.....soo.sssssssssssssssss"
+    "seconds": 0.937,
+    "lead": 0.063,
+    "phrases": [[0.0, 0.94]],
+    "mouth": ".sss......sssssssssssssss..s"
   },
   "professionals": {
-    "seconds": 3.85,
-    "lead": 0.0435,
+    "seconds": 3.591,
+    "lead": 0.043,
     "phrases": [
-      [0.0, 1.31],
-      [1.61, 2.5],
-      [2.89, 3.85]
+      [0.0, 1.15],
+      [1.41, 2.28],
+      [2.67, 3.59]
     ],
-    "mouth": "sssoooo..ssss.....sssssssssssssssssssss...........sssssssssssssssssss..ssss.............sssssooss.....sssooss...sss"
+    "mouth": "ssooo...ssss..sssssssssss...ssssss........ssoooooooosssooossssssssoos............ssssooss.....ssssssssssssss"
   },
   "root": {
-    "seconds": 1.379,
-    "lead": 0.1014,
+    "seconds": 1.202,
+    "lead": 0.0595,
     "phrases": [
-      [0.0, 0.53],
-      [0.78, 1.38]
+      [0.0, 0.46],
+      [0.69, 1.2]
     ],
-    "mouth": "...sooooossssss.........ssssoooosss..ssss"
+    "mouth": "...ooooosssss.........sssooooosssss."
   },
   "rule-one": {
-    "seconds": 2.652,
-    "lead": 0.1274,
+    "seconds": 2.638,
+    "lead": 0.0617,
     "phrases": [
-      [0.0, 0.98],
-      [1.4, 2.65]
+      [0.0, 0.99],
+      [1.4, 2.64]
     ],
-    "mouth": "ssoooooooos....soooooss....sss............sssoossoossssssss..soos..ooooooooooss."
+    "mouth": ".sssooooooosssssoooooss...ssss............ssoooooooossssssss..ooos..ooooooooss."
   },
   "says": {
-    "seconds": 2.507,
-    "lead": 0.103,
+    "seconds": 2.231,
+    "lead": 0.0613,
     "phrases": [
-      [0.0, 0.96],
-      [1.26, 2.51]
+      [0.0, 1.0],
+      [1.28, 2.23]
     ],
-    "mouth": "..ssssooos..ssssssssooosssss..........ssssoooossssss...oooos...oossoooosss."
+    "mouth": "ssssssss..sss..ssssssssoosssss.........ssssooooooo..sooos..soosssss"
   },
   "scream-pyranda": {
-    "seconds": 1.084,
-    "lead": 0.1746,
-    "phrases": [[0.0, 1.08]],
-    "mouth": "ssooooooooooooooooooooooooosssss."
+    "seconds": 1.155,
+    "lead": 0.0629,
+    "phrases": [[0.0, 1.16]],
+    "mouth": "sssoooooooooooooooooooooooooooooss."
   },
   "scream-voltkit": {
-    "seconds": 1.066,
-    "lead": 0.1201,
-    "phrases": [[0.0, 1.07]],
-    "mouth": ".sssoosssssssooooooooooooooosss."
+    "seconds": 1.091,
+    "lead": 0.0603,
+    "phrases": [[0.0, 1.09]],
+    "mouth": "ssssooooooooooooooooooooooooooss."
   },
   "see-fine": {
-    "seconds": 2.975,
-    "lead": 0.0904,
+    "seconds": 2.928,
+    "lead": 0.0633,
     "phrases": [
-      [0.0, 0.42],
-      [0.67, 1.46],
-      [1.76, 2.98]
+      [0.0, 0.46],
+      [0.65, 1.53],
+      [1.79, 2.93]
     ],
-    "mouth": "ss..ooooooss........oossss...ooosssooossssss.........ooos........sssoo......sssssssssssss"
+    "mouth": ".ssssoossssss......soossss..soooossssooossssss........oooss..sssssssoosssssssss...ssssss"
   },
   "ten-for": {
-    "seconds": 2.862,
-    "lead": 0.1363,
+    "seconds": 2.766,
+    "lead": 0.06,
     "phrases": [
-      [0.0, 0.74],
-      [1.22, 2.86]
+      [0.0, 0.6],
+      [1.3, 2.77]
     ],
-    "mouth": ".ssooooooooooo.sssssssss............ssssssooosssss..sss...ss..ssssooos....sssooossssss"
+    "mouth": "sssssoooooosssssss.............ss.....ssssssssssss..ss..oo......soosssssssssssssss."
   },
   "um-sandwich": {
-    "seconds": 3.379,
-    "lead": 0.1035,
+    "seconds": 3.074,
+    "lead": 0.0596,
     "phrases": [
-      [0.0, 0.81],
-      [1.28, 1.7],
-      [1.9, 3.38]
+      [0.0, 0.74],
+      [1.14, 1.6],
+      [1.76, 3.07]
     ],
-    "mouth": "..soooooooooosssss.....................ssssoooooooo......ssssssoosssooooosssssssssoosssssss...ssssss."
+    "mouth": "....sooooooooooosss...............sssssoooooooos.....ssssssoossoooossssssssssssssssssssssss."
   },
   "volt-number": {
-    "seconds": 2.578,
-    "lead": 0.1866,
+    "seconds": 2.373,
+    "lead": 0.0738,
     "phrases": [
-      [0.0, 0.56],
-      [1.09, 2.58]
+      [0.0, 0.6],
+      [0.96, 2.37]
     ],
-    "mouth": "sooooossssssssss................sssssssssssssssssssssss..oossssssoossssssssss"
+    "mouth": "..ssssssssssss........ss........ssssssoosssssssoosssssssssssssssoooss.."
   },
   "what-number-sleepy": {
-    "seconds": 1.228,
-    "lead": 0.087,
-    "phrases": [[0.0, 1.23]],
-    "mouth": ".....ssssoooossoooooooooooooosssss..."
+    "seconds": 1.258,
+    "lead": 0.0619,
+    "phrases": [[0.0, 1.26]],
+    "mouth": "sssssssssssssoossssoooooossssooss....."
   },
   "wind-doesnt": {
     "seconds": 1.858,
@@ -204,18 +203,18 @@
     "mouth": "..ssssooooossssssss........sooosssoossssssoosssss...ssss"
   },
   "wind": {
-    "seconds": 3.596,
-    "lead": 0.0509,
+    "seconds": 3.481,
+    "lead": 0.053,
     "phrases": [
-      [0.0, 2.6],
-      [2.78, 3.6]
+      [0.0, 2.43],
+      [2.68, 3.48]
     ],
-    "mouth": "sssss..ssss......sssssssssssssssssoosssss..sssssssssssssssssoooooosssss...ssssss.....ssssssssoooooooossssss."
+    "mouth": "os......os.......ssssss..ssssssssssoosss....sssssssssssooooossss.......sssss....ss.oosssss..ssssoossoo.s"
   },
   "you-ate": {
-    "seconds": 1.886,
-    "lead": 0.2013,
-    "phrases": [[0.0, 1.89]],
-    "mouth": "..ssssooooss....oooos....ssssssssooooosssssss..ssssssss.."
+    "seconds": 1.377,
+    "lead": 0.0614,
+    "phrases": [[0.0, 1.38]],
+    "mouth": "sssssoooooooo...ossssssooooossss..ssssss."
   }
 }

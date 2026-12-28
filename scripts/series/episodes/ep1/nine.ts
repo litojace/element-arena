@@ -1,4 +1,5 @@
 /** Episode 1, the morning: a number, and six clean paws. */
+import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 import { CAMP } from "./the-road";
 
@@ -16,6 +17,8 @@ export const NINE = {
   mossloths: 10.7,
   /** They look at each other; the tail sinks. */
   sinks: 11.9,
+  /** Cut in on Pyranda and the number. */
+  toPyranda: 12.2,
   whispers: 12.4,
   seconds: 14.7,
 } as const;
@@ -34,14 +37,16 @@ export const TOPPLED = {
 const OVER_IT = { x: TOPPLED.x + 42, y: 512, zoom: 3.3 } as const;
 /** The box and its number, and nobody's half a face. */
 const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y - 7, zoom: 8.4 } as const;
+/** Pyranda and the box, whole. */
+const NEAR_PYRANDA = { x: 1645, y: 640, zoom: 4.3 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1524, y: 566, zoom: 2.42 } as const;
+export const ALL_THREE = { x: 1513, y: 566, zoom: 2.32 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
   seconds: NINE.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [NINE.toBox, NINE.all],
+  cuts: [NINE.toBox, NINE.all, NINE.toPyranda],
   lines: [
     {
       id: "volt-number",
@@ -84,9 +89,15 @@ export const NINE_IT_IS: SceneScript = {
   camera: [
     { at: 0, until: 0, view: OVER_IT },
     { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.4 } },
-    { at: NINE.toBox, until: NINE.toBox, view: { ...BOX_ONLY, zoom: 8.2 } },
+    cut(NINE.toBox, { ...BOX_ONLY, zoom: 8.2 }),
     { at: NINE.toBox, until: NINE.all, view: BOX_ONLY },
-    { at: NINE.all, until: NINE.all, view: ALL_THREE },
+    cut(NINE.all, ALL_THREE),
+    cut(NINE.toPyranda, NEAR_PYRANDA),
+    {
+      at: NINE.toPyranda,
+      until: NINE.seconds,
+      view: { ...NEAR_PYRANDA, zoom: 4.45 },
+    },
   ],
   soundWords: [],
   sounds: [

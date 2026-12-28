@@ -57,7 +57,7 @@ function pyrandaAt(t: number): Placed {
   if (atTheTen(t))
     return {
       id: "pyranda",
-      x: 746 - 6 * ease(t, 17.8, 18.5),
+      x: 761 - 6 * ease(t, 17.8, 18.5),
       y: 588,
       tall: tallAt(588),
       before: true,
@@ -80,7 +80,7 @@ function pyrandaAt(t: number): Placed {
 /** Mossloth, the last to come right up to it, on the left. */
 function mosslothAt(t: number): Placed {
   const comes = 1 - ease(t, 8.6, 12.4);
-  const away = atTheTen(t) ? 190 : lifts(t) ? 122 : 0;
+  const away = atTheTen(t) ? 190 : lifts(t) ? 122 : onMossloth(t) ? 18 : 0;
   // At the end it stands on this side of the open door's foot.
   const y = lifts(t) ? 670 : FEET;
   return {
@@ -116,6 +116,8 @@ function voltkitAt(t: number): Placed {
 function placedAt(t: number): Placed[] {
   if (t < AT_DOOR.together || during(t, AT_DOOR.toStep, AT_DOOR.toMossloth))
     return [];
+  // (In on the tag there is nobody: no half of a scarf.)
+  if (during(t, AT_DOOR.toTag, AT_DOOR.toVoltkit)) return [];
   if (alone(t)) return [voltkitAt(t)];
   return [voltkitAt(t), mosslothAt(t), pyrandaAt(t)];
 }

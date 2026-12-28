@@ -201,6 +201,17 @@ edit sources while it records, or the page reloads. The stems are
 `<work>/stem-{voice,music,sounds,rain}.wav`; none are in the repo, they are
 made again by the first command.
 
+## Anatomy first: every new pose, in this and later episodes
+
+The owner's standing rule (27 Dec; CLAUDE.md, "Anatomy first"), after the
+sitting pose, hands and feet were approved. The approved poses stay. A new one
+starts from its joints: put down shoulder, elbow and paw, hip, knee and sole
+first (`engine/arms.ts`, `engine/legs.ts`), at the game's own lengths, and draw
+round them. Look at the construction lines at 3x (`stills.mts
+--construction`), then at the motion frame by frame: walks, runs, sitting down,
+turning over. Then run `check-arms.mts`, `check-paws.mts` and
+`check-seats.mts`.
+
 ## Rules the code holds
 
 - A head can't be pushed sideways: its face would stay behind
@@ -247,7 +258,8 @@ Push each finished part at once. Shot numbers are those of
 1. [done] Two small fixes: the line under a sitter is even all along (it was thicker
    from the middle forward); a hint of the thigh's top line shows on Voltkit
    and Pyranda where the arm leaves room.
-2. Arms and legs in every listed shot, by the approved rules. Arms: 13, 14, 16,
+2. [done, sheet: renders/ep1-limbs-before-after.jpg] Arms and legs in every
+   listed shot, by the approved rules. Arms: 13, 14, 16,
    17, 25-28, 35, 36, 39, 40, 42-44, 49, 50, 52-54. Legs: 02, 04, 35-38, 42, 44,
    47, 49, 50, 56-63. Say what each arm jump is that `check-arms.mts` lists.
    Runs, sitting down and the somersault are looked at in motion, frame by
@@ -255,13 +267,13 @@ Push each finished part at once. Shot numbers are those of
 3. The road still: the shot the owner asked for on 27 Dec, first picture of
    "On the road" (`setting-out*`, about 2 s, no words). It needs its line in
    shots.md.
-4. - 47: Pyranda sleeps curled with the face seen, eyes closed, cheek on the
+4. - [done] 47: Pyranda sleeps curled with the face seen, eyes closed, cheek on the
      tail, the small flame in front, still the only light.
-   - 36: the whole body leans and looks at the root, one paw clearly off the
+   - [done] 36: the whole body leans and looks at the root, one paw clearly off the
      bag and up; the root nearer to Voltkit's next step.
-   - 38: both ends of the root sink into the road, the pine's root line leads
+   - [done] 38: both ends of the root sink into the road, the pine's root line leads
      to it.
-   - 37, the trip: a root grows out of the road, the foot is caught, then the
+   - [done] 37, the trip: a root grows out of the road, the foot is caught, then the
      flip.
    - Framing: cut in during 0:06-0:17 (Pyranda with the paw up, then Voltkit's
      slow turn close up); 1:51-2:03 and 2:18-2:24 closer, faces twice as large;

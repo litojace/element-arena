@@ -21,7 +21,7 @@ const [reply1, reply2] = BEATS.replies;
 /** It leans over from there; to rap on the lid it comes a step nearer. */
 const leansOver = (t: number) => ease(t, 16.15, 16.95);
 const mosslothAt = (t: number) => ({
-  x: mix(497, 540, leansOver(t)),
+  x: mix(486, 540, leansOver(t)),
   y: 563,
   tall: tallAt(566),
 });
@@ -58,7 +58,7 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: dark ? 704 : 723,
+      x: dark ? 704 : 738,
       y: FEET,
       tall: tallAt(FEET),
       wound: dark,

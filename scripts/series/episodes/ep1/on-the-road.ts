@@ -1,4 +1,5 @@
 /** Episode 1, the road: one very slow step, and one very fast delivery. */
+import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 import { LOOK, ROOT_X } from "./the-road";
 
@@ -22,11 +23,6 @@ export const ROAD = {
   seconds: 11.7,
 } as const;
 const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
-const cut = (at: number, view: { x: number; y: number; zoom: number }) => ({
-  at,
-  until: at,
-  view,
-});
 /** The camera beside the two of them, when the picture cuts to the root. */
 const AT_ROOT = ROOT_X - 104;
 /** The camera runs along at one speed. */

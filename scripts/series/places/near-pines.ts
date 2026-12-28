@@ -44,8 +44,8 @@ function needles(
 const BOUGHS = [
   [640, 130, 0.6],
   [1010, 90, 0.7],
-  [1640, 220, 0.3],
-  [1780, 330, 0.16],
+  [1730, 220, 0.3],
+  [1840, 330, 0.12],
 ] as const;
 const SOFT = "blur(5px)";
 const PAD = 90;
@@ -90,11 +90,11 @@ export function paintNearPines() {
   };
   return (c: CanvasRenderingContext2D, k: number, lean: Lean) => {
     const out = (1 - k) * 420;
-    side(c, -52 - out, 0, lean);
+    side(c, -112 - out, 0, lean);
     c.save();
     c.translate(FRAME.width, 0);
     c.scale(-1, 1);
-    side(c, -62 - out, 0, (seed) => lean(seed + 9));
+    side(c, -112 - out, 0, (seed) => lean(seed + 9));
     c.restore();
   };
 }

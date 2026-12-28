@@ -14,10 +14,10 @@ export interface Point {
   y: number;
 }
 export type ArmPart = "armL" | "armR";
-/** Where an arm is drawn: with its own body, in the rig's own order; behind
- *  all of it; over it, and over the table or box it stands behind; or over
+/** Where an arm is drawn: with its own body, in the rig's own order; folded
+ *  on its belly, under its scarf and head; behind all of it; over it, and over the table or box it stands behind; or over
  *  those too, but round what it holds from behind (in the treehouse). */
-export type ArmLayer = "own" | "behind" | "over" | "round";
+export type ArmLayer = "own" | "belly" | "behind" | "over" | "round";
 
 export interface ArmPose {
   arm: ArmPart;

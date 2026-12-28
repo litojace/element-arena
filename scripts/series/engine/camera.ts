@@ -17,6 +17,13 @@ export interface CameraMark {
   /** At one speed all the way: the camera runs along with somebody. */
   steady?: boolean;
 }
+/** The picture cuts to `view`. */
+export const cut = (at: number, view: View): CameraMark => ({
+  at,
+  until: at,
+  view,
+});
+
 /** A held camera still breathes by a pixel or two. */
 const DRIFT_PX = 3;
 
