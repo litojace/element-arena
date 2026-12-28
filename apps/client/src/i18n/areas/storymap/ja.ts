@@ -93,6 +93,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.later": "続きは先の章で",
   "storymap.friend.done": "もう大親友。公式認定だよ。",
   "storymap.friend.up": "なかよし度アップ",
+  "storymap.friend.avatarRule": "ストーリーでハート{all}個もらうと使えるよ。",
+  "storymap.friend.avatarLocked":
+    "{name}のこの絵は友だち限定：今ハート{n}/{all}。",
   "storymap.book.empty":
     "まだ何もないよ。この章を解放すると、ページが埋まるよ。",
 

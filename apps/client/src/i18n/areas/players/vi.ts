@@ -75,6 +75,7 @@ const lines: Lines<typeof players> = {
   "players.avatar.style.soft-3d": "3D mềm",
   "players.avatar.style.anime-2d": "Anime 2D",
   "players.avatar.style.expressions": "Biểu cảm",
+  "players.avatar.style.comic": "Truyện tranh",
   "players.avatar.on": "Đã đổi avatar. Mọi người thấy liền nè.",
   "players.photo.needAccount": "Tạo tài khoản để dùng ảnh của chính bạn nha.",
   "players.photo.worn": "Ảnh của bạn, đang dùng",
