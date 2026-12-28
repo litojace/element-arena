@@ -419,7 +419,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.3": "升格之梦",
   "raid.chapter.ascendant.somnara.3.objective": "熬过连招。持续喊出符文。",
   "raid.chapter.ascendant.somnara.3.detail":
-    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，星之心醒来时就打它。",
+    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，等它醒来就打星星灯。",
   "raid.chapter.ascendant.prismatail.1": "日冕黎明",
   "raid.chapter.ascendant.prismatail.1.objective":
     "太阳移动时重建接力。把光传下去。",

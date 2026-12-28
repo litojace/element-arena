@@ -499,7 +499,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.runeCalled":
     "{rune}が伝わった、そのルーンのパッドへ（{step}/{length}）！",
   "raid.cue.listen": "ドリーマーのルーンを聞いて、順番にパッドを踏もう。",
-  "raid.cue.solved": "夢を解いた！Snoozakuの輝く心臓を叩け！",
+  "raid.cue.solved": "夢を解いた！Snoozakuの星のランプを叩け！",
   "raid.cue.lullaby": "子守唄リング、ジャンプ！眠気が3つたまると寝ちゃう。",
   "raid.cue.trunk": "ナイトキャップ叩き！マークされたレーンから出て！",
   "raid.cue.dreamBubbles": "夢の泡を割るか、振り切ろう。",

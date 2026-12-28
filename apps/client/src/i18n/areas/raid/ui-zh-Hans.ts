@@ -470,7 +470,7 @@ const lines: Lines<typeof raidUi> = {
     "梦境已揭晓，要从右往左读，已淡去：靠记忆。喊 1–4，然后踩踏板（{step}/{length}）。",
   "raid.cue.runeCalled": "已喊 {rune}，踩上那个符文踏板（{step}/{length}）！",
   "raid.cue.listen": "听梦主喊符文，然后按顺序踩踏板。",
-  "raid.cue.solved": "梦境破解！攻击 Snoozaku 闪亮的心脏！",
+  "raid.cue.solved": "梦境破解！攻击 Snoozaku 的星星灯！",
   "raid.cue.lullaby": "摇篮曲光环，跳！叠满三层瞌睡就会睡着。",
   "raid.cue.trunk": "睡帽猛击！离开标记路线！",
   "raid.cue.dreamBubbles": "戳破梦泡泡，或者甩开它们。",

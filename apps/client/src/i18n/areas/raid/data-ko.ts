@@ -467,7 +467,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.3.objective":
     "연속 공격을 버텨요. 계속 알려요.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "리듬이 빨라져요. 늘 피하던 곳에 별이 떨어지고, 멈춰서 공격하면 별을 불러와요. 계속 움직이고, 계속 알리고, 별의 심장이 깨어나면 때려요.",
+    "리듬이 빨라져요. 늘 피하던 곳에 별이 떨어지고, 멈춰서 공격하면 별을 불러와요. 계속 움직이고, 계속 알리고, 깨어나면 별 등불을 때려요.",
   "raid.chapter.ascendant.prismatail.1": "코로나의 새벽",
   "raid.chapter.ascendant.prismatail.1.objective":
     "태양이 움직이면 릴레이를 다시 짜요. 빛을 넘겨요.",

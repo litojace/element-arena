@@ -484,7 +484,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.3.objective":
     "Sobrevive a los combos. No dejes de anunciar.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea el corazón estelar cuando despierte.",
+    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea la lámpara de estrella cuando despierte.",
   "raid.chapter.ascendant.prismatail.1": "Amanecer Coronado",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Rehaz el relevo cuando el sol se mueva. Pasa la luz.",

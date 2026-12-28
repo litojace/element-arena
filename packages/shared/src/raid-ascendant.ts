@@ -670,7 +670,7 @@ export const ASCENDANT_SNOOZAKU_CHAPTERS = [
     name: "Ascendant Dream",
     objective: "Survive the combinations. Keep the calls coming.",
     detail:
-      "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star-heart when it wakes.",
+      "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star lamp when it wakes.",
   },
 ] as const;
 

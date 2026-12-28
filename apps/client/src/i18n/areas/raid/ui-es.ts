@@ -558,7 +558,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.listen":
     "Escucha las runas del Soñador y pisa las plataformas en orden.",
   "raid.cue.solved":
-    "¡Sueño resuelto: golpea el corazón brillante de Snoozaku!",
+    "¡Sueño resuelto: golpea la lámpara de estrella de Snoozaku!",
   "raid.cue.lullaby":
     "¡Anillos de Arrullo: salta! Con tres cargas de Modorra te duermes.",
   "raid.cue.trunk": "¡Gorrazo: sal del carril marcado!",

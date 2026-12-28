@@ -492,7 +492,7 @@ export const raidData = {
   "raid.chapter.ascendant.somnara.3.objective":
     "Survive the combinations. Keep the calls coming.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star-heart when it wakes.",
+    "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star lamp when it wakes.",
   "raid.chapter.ascendant.prismatail.1": "Corona Dawn",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Rebuild the relay when the sun moves. Hand the light on.",

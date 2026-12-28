@@ -43,6 +43,13 @@ export async function withPage<Made = void>(
   }
 }
 
+/** The graphics level a tool is asked to draw at (GRAPHICS=low; Auto otherwise). */
+export const setGraphics = (page: Page) =>
+  page.addInitScript(
+    (graphics) => localStorage.setItem("ea-graphics", graphics),
+    process.env.GRAPHICS ?? "auto",
+  );
+
 /** Opens an empty page on the harness's origin, where its modules load. */
 export async function openBlank(page: Page) {
   await page.route("**/boss-stand-page", (r) =>

@@ -13,13 +13,13 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { bossForm } from "./boss-form";
-import { HARNESS, withPage } from "./browser";
+import { HARNESS, setGraphics, withPage } from "./browser";
 
 const [, , out, bosses, scale = "2", look = "", size = "844x390"] =
   process.argv;
 const [width, height] = size.split("x").map(Number);
 const DESKTOP = 1024;
-const { GRAPHICS = "auto", MOTION = "", CALLS = "" } = process.env;
+const { MOTION = "", CALLS = "" } = process.env;
 mkdirSync(out, { recursive: true });
 
 async function shoot(name: string) {
@@ -37,10 +37,7 @@ async function shoot(name: string) {
       // The harness hands this to the game's own switch.
       if (MOTION === "reduced")
         await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.addInitScript(
-        (graphics) => localStorage.setItem("ea-graphics", graphics),
-        GRAPHICS,
-      );
+      await setGraphics(page);
       await openHub(page);
       if (look)
         await page.evaluate(

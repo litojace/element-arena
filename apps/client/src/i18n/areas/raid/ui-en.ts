@@ -550,7 +550,7 @@ export const raidUi = {
     "{rune} called — enter that rune pad ({step}/{length})!",
   "raid.cue.listen":
     "Listen to the Dreamer's rune calls, then enter the pads in order.",
-  "raid.cue.solved": "Dream solved — strike Snoozaku's shining heart!",
+  "raid.cue.solved": "Dream solved — strike Snoozaku's star lamp!",
   "raid.cue.lullaby":
     "Lullaby Rings — jump! Three Drowsy stacks put you to sleep.",
   "raid.cue.trunk": "Nightcap Slam — leave the marked lane!",

@@ -475,7 +475,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.3.objective":
     "Sống sót qua các combo. Cứ báo đều tay.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Nhịp nhanh dần. Sao rơi đúng chỗ bạn hay né, còn đứng yên đánh là kéo sao rơi trúng bạn. Cứ di chuyển, cứ báo, và đánh vào trái tim sao khi nó thức giấc.",
+    "Nhịp nhanh dần. Sao rơi đúng chỗ bạn hay né, còn đứng yên đánh là kéo sao rơi trúng bạn. Cứ di chuyển, cứ báo, và đánh vào đèn ngôi sao khi nó thức giấc.",
   "raid.chapter.ascendant.prismatail.1": "Bình Minh Vầng Hào Quang",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Dựng lại chuỗi chuyền khi mặt trời dời chỗ. Chuyền ánh sáng đi.",

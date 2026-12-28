@@ -52,3 +52,21 @@ The same in every view, only the cap changes its place (`stand.ts`):
 - The long cap goes round the outside of the face (`ROUND` in
   `boss-skills/snoozaku/cap-line.ts`): straight down its lane it hid an eye.
 - A Spire captain that borrows the attack keeps version 1's drawing.
+
+## Cost, and the levels
+
+| At rest                | The baku | The moon |
+| ---------------------- | -------- | -------- |
+| Atlas in memory        | 4.79 MB  | 4.97 MB  |
+| Images (cells) a frame | 38       | 40       |
+| Draw calls             | 3        | 3        |
+| Pixels, chapter 1      | 144k     | 158k     |
+| Pixels, chapter 3      | 144k     | 170k     |
+
+Its body is placed in at most 22 pieces, tested over every move and side
+(`tests/unit/boss-redesign-snoozaku-moon.test.ts`). Low keeps every piece and
+every warning, with fewer puffs, notes and folds. With Reduce motion it holds
+still: its lamp plumb, one bolt lit in its storm, its faces and net as ever.
+
+Its raid-end pictures are brought down by one scale to what a phone's results
+have room for (`scripts/boss-redesign/end-fit.ts`).

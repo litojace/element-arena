@@ -467,7 +467,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.3.objective":
     "連続攻撃を生き延びる。合図を出し続けよう。",
   "raid.chapter.ascendant.somnara.3.detail":
-    "リズムが速くなる。いつもよける場所に星が落ち、止まって攻撃すると星を呼び寄せる。動き続けて、伝え続けて、星の心臓が目覚めたら叩こう。",
+    "リズムが速くなる。いつもよける場所に星が落ち、止まって攻撃すると星を呼び寄せる。動き続けて、伝え続けて、目を覚ましたら星のランプを叩こう。",
   "raid.chapter.ascendant.prismatail.1": "コロナの夜明け",
   "raid.chapter.ascendant.prismatail.1.objective":
     "太陽が動いたらリレーを組み直す。光を渡そう。",
