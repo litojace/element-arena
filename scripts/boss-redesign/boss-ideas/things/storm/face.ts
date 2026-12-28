@@ -102,12 +102,12 @@ export function paintFace(
   const m = at(side ? -PROFILE.mouth : 0, plan.mouth),
     k = plan.size;
   if (typeof face.mouth === "object") {
-    const { w, h, corners, fangs } = face.mouth;
+    const { w, h, corners, teeth } = face.mouth;
     openMouth(ctx, m, {
       w: w * k * (side ? 0.6 : 1),
       h: h * k,
       corners: corners * k,
-      fangs: fangs && fangs * k,
+      teeth: teeth && teeth * k,
     });
   } else
     lips(ctx, mouthLine(m, face.mouth, k * (side ? 0.62 : 1)), colors.pen, 3.6);

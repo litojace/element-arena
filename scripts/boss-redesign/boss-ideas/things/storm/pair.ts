@@ -50,7 +50,7 @@ export const FACES: Record<TwinName, Record<Mood, TwinFace>> = {
       look: { lid: 0.08, tilt: 0.42, lit: true },
       brow: 7,
       cross: true,
-      mouth: { w: 27, h: 15, corners: 7, fangs: 5 },
+      mouth: { w: 27, h: 15, corners: 7, teeth: 6 },
     },
     exposed: { look: "dizzy", mouth: "wobble" },
     beaten: { look: { lid: 0.1, tilt: -0.5, tear: true }, mouth: "wobble" },
@@ -70,7 +70,7 @@ export const FACES: Record<TwinName, Record<Mood, TwinFace>> = {
       look: { lid: 0.16, tilt: 0.6, lit: true },
       brow: 10,
       cross: true,
-      mouth: { w: 24, h: 13, corners: -4, fangs: 6 },
+      mouth: { w: 24, h: 13, corners: -4, teeth: 6 },
     },
     exposed: { look: "dizzy", mouth: "wobble" },
     beaten: {

@@ -320,3 +320,10 @@ In the link, Fizz's crook lies over Crackle's.
 
 Not settled: only front and side are drawn (no ¾, no back), and the ideas'
 faces look straight at us in the court while the game would turn them.
+
+Width, for the rig: at the size drawn in the court, half of Fizz plus half of
+Crackle is about 150 battle pixels in either idea, and at rest their middles
+are about 124 apart. So the pair must be drawn about a fifth smaller, or Fizz's
+canopy (B) or Crackle's wool (A) made narrower, or they overlap at rest. No
+fangs or pointed teeth in any mood (owner): the angry faces have flat, rounded
+teeth.

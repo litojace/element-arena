@@ -102,13 +102,32 @@ export interface MouthLook {
   /** Its corners: up in a grin, down in a snarl. */
   corners: number;
   fangs?: number;
+  /** A row of flat, rounded teeth along its top, this deep. */
+  teeth?: number;
 }
 const MOUTH = { dark: "#2a0c24", deep: "#5c1534", tongue: "#f0607c" };
+/** Teeth side by side, flat below with round corners, hung from above `top`. */
+function teethRow(ctx: Ctx, at: Pt, w: number, top: number, deep: number) {
+  const wide = (w * 1.7) / 6;
+  for (let i = -3; i < 3; i++) {
+    const tooth = new Path2D();
+    tooth.roundRect(
+      at.x + i * wide + 0.6,
+      top - 12,
+      wide - 1.2,
+      deep + 12,
+      2.6,
+    );
+    line(ctx, tooth, MOUTH.dark, 1.4);
+    ctx.fillStyle = "#fffaf0";
+    ctx.fill(tooth);
+  }
+}
 /** A mouth wide open, `at` its middle: a tongue, and fangs if it has them. */
 export function openMouth(
   ctx: Ctx,
   at: Pt,
-  { w, h, corners, fangs = 0 }: MouthLook,
+  { w, h, corners, fangs = 0, teeth = 0 }: MouthLook,
 ) {
   const p = new Path2D(),
     side = at.y - corners;
@@ -130,6 +149,7 @@ export function openMouth(
     dot(ctx, at.x, at.y - h * 0.3, w * 0.8, h * 0.6, MOUTH.dark);
     dot(ctx, at.x, at.y + h * 0.95, w * 0.62, h * 0.5, MOUTH.tongue);
     dot(ctx, at.x - w * 0.15, at.y + h * 0.75, w * 0.2, h * 0.12, "#ffa3b4");
+    if (teeth) teethRow(ctx, at, w, at.y - h * 0.5, teeth);
     if (!fangs) return;
     for (const s of [-1, 1]) {
       const x = at.x + s * w * 0.56,
