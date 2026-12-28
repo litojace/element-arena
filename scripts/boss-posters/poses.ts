@@ -2,6 +2,7 @@
 // (cut.ts), and which of its parts give light: the painter leaves those bright
 // where the rest takes the scene's light.
 import type { CutOrder } from "../boss-redesign/page/cut-boss";
+import type { HeldLumiwick } from "./page/hold-lumiwick";
 import type { HeldTwin } from "./page/hold-twin";
 
 export interface PosterPose extends Omit<CutOrder, "reshape"> {
@@ -12,6 +13,8 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   without?: string;
   /** The names of its parts whose outline must be evened out (page/even-edge.ts). */
   uneven?: string;
+  /** Lumiwick only: the face it puts on, and what its ribbons do. */
+  puts?: HeldLumiwick;
   /** A Storm Twin only: where its cords, its face and its cap go. */
   held?: HeldTwin;
   /** Cragmuff, Prismell and Tidelotl: how far down on their feet the poster looks, in degrees. */
@@ -74,6 +77,17 @@ const PROUD = { clock: 0.6, reduced: true, phase: 1, windup: 1 };
 /** The breath before Twin Rush: brows down, teeth set, cords drawn in. */
 const ABOUT_TO_RUSH = { windKind: "twin-rush", windup: 0.9 };
 
+const LUMIWICK = {
+  boss: "emberwing",
+  design: "2.0",
+  finer: FINER,
+  shines: "^(coals|fire|heart)",
+  shown:
+    "^(cloth|eyes|mouth)_[01]_|^(hold|trail|mallow|fire|pennant)_|^(coals|bowl|chain|eyelet|cap|heart)$",
+} as const;
+/** Its ribbons, flag and fire on the move. */
+const ALIVE = { reduced: false, lavish: true };
+
 export const POSES: Record<string, PosterPose> = {
   cragmuff: {
     boss: "grumblecrag",
@@ -115,15 +129,23 @@ export const POSES: Record<string, PosterPose> = {
     cue: { turn: 35, clock: 0.4, reduced: false },
     seen: 9,
   },
-  lumiwick: {
-    boss: "emberwing",
-    design: "2.0",
-    finer: FINER,
-    shines: "^(coals|fire|heart)",
-    shown:
-      "^(cloth|eyes|mouth)_1_|^(hold|trail|mallow|fire|pennant)_|^(coals|bowl|chain|eyelet|cap|heart)$",
-    // Its marshmallow is done to a turn: held up to be admired.
-    cue: { turn: 35, clock: 5, reduced: false, lavish: true },
+  // Its marshmallow is done to a turn: held up into the crater's heat.
+  "lumiwick-toasts": {
+    ...LUMIWICK,
+    cue: { turn: 35, clock: 5, ...ALIVE },
+    puts: { expr: "adore", mouth: "smirk", arms: "rest" },
+  },
+  // Reaching right over us for the fire.
+  "lumiwick-reaches": {
+    ...LUMIWICK,
+    cue: { turn: -35, clock: 1, ...ALIVE },
+    puts: { expr: "idle", mouth: "grin", arms: "sweep" },
+  },
+  // Thrown up by the blast, and loving it.
+  "lumiwick-rides": {
+    ...LUMIWICK,
+    cue: { turn: 0, clock: 1, ...ALIVE },
+    puts: { expr: "adore", mouth: "grin", arms: "up" },
   },
   fizz: { ...TWINS, cue: { twin: 0, turn: 30, clock: 1, ...ABOUT_TO_RUSH } },
   crackle: {

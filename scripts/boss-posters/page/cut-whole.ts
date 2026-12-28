@@ -6,9 +6,11 @@ import type { TwinsDesign } from "../../../apps/client/src/boss-redesign/twins/d
 import type { PosterPose } from "../poses";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
 import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
+import type { LumiwickDesign } from "../../../apps/client/src/boss-redesign/lumiwick/design";
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
 import { evenEdge } from "./even-edge";
 import { holdCragmuff } from "./hold-cragmuff";
+import { holdLumiwick } from "./hold-lumiwick";
 import { holdPrismell } from "./hold-prismell";
 import { holdTidelotl } from "./hold-tidelotl";
 import { holdTwin } from "./hold-twin";
@@ -31,8 +33,10 @@ const SEEN: Record<string, (design: object, down: number) => object> = {
 };
 type Reshape = Parameters<typeof cutBoss>[0]["reshape"];
 /** What the pose changes in the boss's design before its rig lays it. */
-async function reshapeFor({ boss, held, seen }: PosterPose) {
+async function reshapeFor({ boss, held, seen, puts }: PosterPose) {
   if (held) return (design: object) => holdTwin(design as TwinsDesign, held);
+  if (puts)
+    return (design: object) => holdLumiwick(design as LumiwickDesign, puts);
   if (boss === "gloomshade") {
     // Only when he is cut: his pot is not on every branch yet.
     const { holdInkpurr } = await import("./hold-inkpurr");

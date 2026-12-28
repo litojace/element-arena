@@ -1,5 +1,5 @@
 // Lumiwick: a balloon so vain of its toasting that the whole volcano is its
-// campfire. It holds the marshmallow up right where the crater's fire leans.
+// campfire. Three drafts for the owner to choose from.
 // Far to near: sky, smoke, fire, cone, columns, braziers, Lumiwick, embers.
 import type { Picture, Poster, Vec } from "../../poster";
 import { SCENE, LIT } from "./scene";
@@ -21,78 +21,132 @@ const COLUMNS = [
   [9.6, 19, 1.0, 2.6],
 ] as const;
 
-const lumiwick = (at: Vec, tall: number, tilt: number) => ({
-  pose: "lumiwick",
-  at,
-  tall,
-  tilt,
-});
-const HERO: Picture = {
-  size: [1536, 1024],
-  eye: { from: [0, 0.9, -13], to: [0, 2.5, 0], tall: 40 },
-  bosses: [lumiwick([-3.05, 3.72, 0], 7, 12)],
-  places: {
-    volcano: [11.5, 17, 75],
-    plume: [17.5, 0, 0],
-    brazier0: [-1.3, 0, 8],
-    brazier1: [5.4, 0, 3],
-    brazier2: [3.4, 0, 12],
-  },
-};
-export const LUMIWICK: Poster = {
-  boss: "emberwing",
+/** What a draft of it says. */
+interface Draft {
+  pose: string;
+  at: Vec;
+  tall: number;
+  tilt: number;
+  eye: Picture["eye"];
+  volcano: Vec;
+  /** How large the eruption is, and which way the wind leans it. */
+  plume: number;
+  lean: -1 | 1;
+  /** The way from Lumiwick to the crater's light, on the picture. */
+  fireward: Vec;
+  braziers: [Vec, Vec, Vec];
+  /** The columns that would stand before the crater, moved out of the picture. */
+  without?: number[];
+  /** Embers: where they come from and which way they fly. */
+  from: Vec;
+  wind: Vec;
+}
+const unit = (v: Vec) => v.map((k) => k / Math.hypot(...v)) as Vec;
+const drafted = (id: string, draft: Draft): Poster => ({
+  boss: id,
   scene: SCENE,
   bossLight: LIT,
-  uniforms({ bosses: [{ at, tall }], places }) {
-    const { volcano, plume } = places,
-      beads = plumeBeads(volcano, plume[0]),
-      { heads, tails } = lumpsOver(volcano, plume[0]);
+  uniforms() {
+    const { at, tall, volcano, plume, lean } = draft,
+      smokeWay = lean < 0 ? 1 : -1,
+      { heads, tails } = lumpsOver(volcano, plume, smokeWay);
     return {
       uAir: 150,
       uKey: [at[0], at[1] - tall * COALS, at[2] - 0.6],
       uVolcano: volcano,
-      uPlume: plume[0],
-      uBeads: beads,
+      uPlume: plume,
+      uLean: lean,
+      uFireward: unit(draft.fireward),
+      uBeads: plumeBeads(volcano, plume, smokeWay),
       uLumps: heads,
       uTails: tails,
-      uBrazier: [places.brazier0, places.brazier1, places.brazier2],
-      uColumns: COLUMNS.map((c) => [...c]),
+      uBrazier: draft.braziers,
+      uColumns: COLUMNS.map(([x, ...rest], i) => [
+        draft.without?.includes(i) ? x - 60 : x,
+        ...rest,
+      ]),
     };
   },
   pictures: {
-    hero: HERO,
-    lower: {
-      ...HERO,
-      eye: { from: [0, 0.9, -13], to: [0, 2.95, 0], tall: 40 },
-    },
-    portrait: {
-      size: [600, 900],
-      eye: { from: [0, 0.9, -13], to: [0, 2.6, 0], tall: 46 },
-      bosses: [lumiwick([-0.72, 3.75, 0], 5.5, 10)],
-      places: {
-        volcano: [12.8, 18.5, 75],
-        plume: [17, 0, 0],
-        brazier0: [-4.1, 0, 5.5],
-        brazier1: [3.7, 0, 4],
-        brazier2: [5.6, 0, 13],
-      },
-    },
-    thumb: {
-      size: [320, 213],
-      eye: { from: [0, 0.9, -13], to: [0, 2.9, 0], tall: 35 },
-      bosses: [lumiwick([-2.1, 3.62, 0], 6.5, 12)],
-      places: HERO.places,
-      pen: 0.45,
+    hero: {
+      size: [1536, 1024],
+      eye: draft.eye,
+      bosses: [
+        {
+          pose: draft.pose,
+          at: draft.at,
+          tall: draft.tall,
+          tilt: draft.tilt,
+        },
+      ],
+      places: {},
     },
   },
-  over(c, { places }, see) {
-    // Off the near brazier, clear of its face.
-    const [x, , z] = places.brazier1;
+  over: (c, _picture, see) =>
     embers(c, see, {
-      from: [x + 1.5, 2.2, z],
-      wind: [-1, 0.42, 0],
-      reach: 6,
-      many: 40,
-    });
-  },
-};
+      from: draft.from,
+      wind: draft.wind,
+      reach: 9,
+      many: 70,
+    }),
+});
+/** A: tipped over the crater's edge, its marshmallow in the fire's own tongue. */
+const TOASTS = drafted("emberwing-a", {
+  pose: "lumiwick-toasts",
+  at: [-2.5, 4.35, 0],
+  tall: 8.2,
+  tilt: 15,
+  eye: { from: [0, 0.9, -13], to: [0, 3.7, 0], tall: 43, roll: -5 },
+  volcano: [21, 16.5, 75],
+  plume: 25,
+  lean: -1,
+  fireward: [0.74, 0.36, 0.55],
+  braziers: [
+    [-1.6, 0, 9],
+    [6.8, 0, 3],
+    [3.2, 0, 13],
+  ],
+  from: [6, 2.5, 0],
+  wind: [-0.9, 0.5, 0],
+});
+/** B: huge and near, reaching across the picture for the fire. */
+const REACHES = drafted("emberwing-b", {
+  pose: "lumiwick-reaches",
+  at: [1.7, 4.15, -2],
+  tall: 7.6,
+  tilt: -8,
+  eye: { from: [0, 0.9, -13], to: [0, 3.9, 0], tall: 46, roll: 5 },
+  volcano: [-29, 11, 75],
+  plume: 26,
+  without: [1, 3],
+  lean: 1,
+  fireward: [-0.74, 0.36, 0.55],
+  braziers: [
+    [-2.0, 0, 12],
+    [2.6, 0, 9],
+    [7.4, 0, 6],
+  ],
+  from: [-6, 2.5, 0],
+  wind: [0.9, 0.5, 0],
+});
+/** C: thrown up by the blast itself, arms in the air, the crater right under it. */
+const RIDES = drafted("emberwing-c", {
+  pose: "lumiwick-rides",
+  at: [0.3, 7.2, 0],
+  tall: 8.4,
+  tilt: -9,
+  eye: { from: [0, 0.9, -13], to: [0, 5.3, 0], tall: 50, roll: 4 },
+  volcano: [1.5, 12, 75],
+  plume: 36,
+  without: [3, 4],
+  lean: 1,
+  fireward: [0.1, -0.85, 0.5],
+  braziers: [
+    [-5.6, 0, 5],
+    [5.8, 0, 4],
+    [8, 0, 13],
+  ],
+  from: [0, 3, 0],
+  wind: [0.1, 1, 0],
+});
+export const LUMIWICKS = [TOASTS, REACHES, RIDES];

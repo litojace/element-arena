@@ -1,5 +1,5 @@
-// The volcano erupting: its smoke, as strings of round heads piled over the
-// crater and blown aside, and the lava it throws, each lump with its tail.
+// The volcano erupting: its smoke, as strings of beads the scene swells into
+// soft cloud, over the crater and blown aside, and the lava it throws, each lump with its tail.
 import type { Vec } from "../../poster";
 
 type Lock = [x: number, y: number, z: number, r: number][];
@@ -38,13 +38,18 @@ const LUMPS = [
   [-120, 62, -30, 4, 2.8],
 ] as const;
 export const LUMP_COUNT = LUMPS.length;
-/** Where each lump is and its size, then the end of its tail and that end's. */
-export function lumpsOver([x, y, z]: Vec, size: number) {
+/** `way`: 1 blown to the right, -1 to the left. Where each lump is and its size, then the end of its tail and that end's. */
+export function lumpsOver([x, y, z]: Vec, size: number, way: 1 | -1 = 1) {
   const k = size / 100;
   return {
-    heads: LUMPS.map(([lx, ly, , , r]) => [x + lx * k, y + ly * k, z, r * k]),
+    heads: LUMPS.map(([lx, ly, , , r]) => [
+      x + way * lx * k,
+      y + ly * k,
+      z,
+      r * k,
+    ]),
     tails: LUMPS.map(([lx, ly, vx, vy]) => [
-      x + (lx - vx) * k,
+      x + way * (lx - vx) * k,
       y + (ly - vy) * k,
       z,
       0.2 * k,
@@ -81,11 +86,11 @@ function beadsOf(lock: Lock) {
   return [...out, [...at(lock.length - 1)]];
 }
 /** The plume over a crater at `foot`, `size` for a lantern's hundred. */
-export function plumeBeads([x, y, z]: Vec, size: number) {
+export function plumeBeads([x, y, z]: Vec, size: number, way: 1 | -1 = 1) {
   const k = size / 100,
     all = LOCKS.flatMap((lock) => [
       ...beadsOf(lock).map(([bx, by, bz, r]) => [
-        x + bx * k,
+        x + way * bx * k,
         y + by * k,
         z + bz * k,
         r * k,

@@ -1,6 +1,7 @@
 // The Sky Terrace at dusk (GLSL): polished obsidian, broken basalt columns,
 // three braziers, and over the edge the volcano erupting, its fire leaning to the
 // marshmallow held up over it. Its light is the crater's, and Lumiwick's coals.
+import { softBody } from "../../glsl/soft-body";
 import { BEADS, LUMP_COUNT } from "./plume";
 
 const MANY = { columns: 8, braziers: 3 };
@@ -38,6 +39,8 @@ vec3 sky(vec3 way) {
 const FAR = /* glsl */ `
 uniform vec3 uVolcano;
 uniform float uPlume;
+/** Which way the wind leans the crater's fire: -1 left, 1 right. */
+uniform float uLean;
 uniform vec4 uBeads[${BEADS}];
 uniform vec4 uLumps[${LUMP_COUNT}];
 uniform vec4 uTails[${LUMP_COUNT}];
@@ -56,8 +59,6 @@ float cone(vec3 p) {
   vec3 q = p - vec3(uVolcano.x, 0.0, uVolcano.z);
   return (q.y - coneAt(length(q.xz), atan(q.x, -q.z), 0.40 * uPlume)) * 0.42;
 }
-/** A place in the smoke, for its heads: drawn a little long the way the smoke runs. */
-vec3 combed(vec3 p, vec3 runs) { vec3 q = (p - uVolcano) / uPlume; return q - runs * dot(q, runs) * 0.16; }
 /** The smoke's body, before it piles up in heads: how far along a lock, and which way it runs there. */
 float locks(vec3 p, out float along, out vec3 runs) {
   float d = 1e3; along = 0.0; runs = vec3(0.0001, 0.0, 0.0);
@@ -72,19 +73,28 @@ float locks(vec3 p, out float along, out vec3 runs) {
   runs = normalize(runs);
   return d;
 }
-float plume(vec3 p) {
-  vec3 c = uVolcano + vec3(0.75, 1.3, 0.3) * uPlume;
-  float round_ = box(p - c, vec3(2.4, 1.6, 0.9) * uPlume, 0.0);
-  if (round_ > 0.25 * uPlume) return round_ + 0.1 * uPlume;
-  float along; vec3 runs; float d = locks(p, along, runs);
-  if (d > 0.14 * uPlume) return d - 0.09 * uPlume;
-  float k = 1.0;
-  vec3 q = combed(p, runs);
-  return (d - uPlume * k * (0.125 * heads(q * 3.7) + 0.050 * heads(q * 8.5) + 0.012 * heads(q * 19.0) - 0.085)) * 0.66;
+/** The smoke is worked out this large, whatever the plume's size. */
+const float SMOKE_SIZE = 5.0;
+/** How thick the smoke is, at a place from the crater's middle. */
+float smoky(vec3 q) {
+  vec3 p = uVolcano + q * uPlume / SMOKE_SIZE; if (q.y < 0.3 || q.y > 14.0) return -1.0;
+  float along; vec3 runs; float d = locks(p, along, runs) / uPlume * SMOKE_SIZE; if (d > 1.0) return -1.0;
+  return 0.55 - 1.1 * d + 1.9 * (fbm3(q * 0.62 + 4.0) - 0.5) + 0.35 * (noise3(q * 1.9) - 0.5);
 }
+/** 1 where the crater's fire is close under it. */
+float smokeHeat(vec3 q) { return exp(-dot(q - vec3(0.0, 1.8, 0.0), q - vec3(0.0, 1.8, 0.0)) * 0.085); }
+const vec3 DAYWARD = normalize(vec3(-0.5, 0.75, -0.45));
+${softBody({
+  name: "smoke",
+  thick: "smoky",
+  lit: "mix(SMOKE_LIT, vec3(1.0, 0.74, 0.42), smokeHeat(p))",
+  shade: "mix(SMOKE_SHADE, vec3(0.86, 0.24, 0.12), smokeHeat(p))",
+  sun: "DAYWARD",
+  past: 40,
+})}
 /** The crater's fire: one great tongue and its side ones, all leaning left. */
 float fountain(vec3 p) {
-  vec3 q = (p - uVolcano) / uPlume;
+  vec3 q = (p - uVolcano) / uPlume; q.x *= -uLean;
   if (length(q - vec3(-0.12, 0.5, 0.0)) > 1.3) return (length(q - vec3(-0.12, 0.5, 0.0)) - 1.1) * uPlume;
   float d = 1e3;
   d = smin(d, taper(q, vec3(0.02, -0.25, 0.0), vec3(0.05, 0.15, 0.0), 0.27, 0.23), 0.05);
@@ -117,23 +127,10 @@ vec3 fireColor(vec3 p, vec3 n, vec3 way) {
   float heat = stepped(0.28 + 0.86 * clamp(-dot(n, way), 0.0, 1.0) - 0.62 * high + 0.30 * lick, 7.0);
   return mix(mix(FIRE_DEEP, vec3(1.0, 0.44, 0.11), smoothstep(0.02, 0.30, heat)), FIRE_HOT, smoothstep(0.40, 0.92, heat));
 }
-float far_(vec3 p) { return min(min(cone(p), plume(p)), fire(p)); }
+float far_(vec3 p) { return min(cone(p), fire(p)); }
 vec3 farFacing(vec3 p) {
   vec2 e = vec2(0.11, -0.11);
   return normalize(e.xyy * far_(p + e.xyy) + e.yyx * far_(p + e.yyx) + e.yxy * far_(p + e.yxy) + e.xxx * far_(p + e.xxx));
-}
-vec3 smokeColor(vec3 p, vec3 n) {
-  vec3 mouth = uVolcano + vec3(-0.1, 0.4, -0.1) * uPlume, to = mouth - p;
-  float near = length(to) / uPlume;
-  // The crater's fire on its underside, dying out as it climbs.
-  float under = clamp(dot(n, normalize(to + vec3(0.0, -0.35, -0.25) * uPlume)) * 0.62 + 0.38, 0.0, 1.0) * exp(-near * near * 0.55);
-  float day = clamp(dot(n, normalize(vec3(0.35, 0.8, -0.45))) * 0.6 + 0.4, 0.0, 1.0);
-  vec3 c = mix(SMOKE_SHADE, SMOKE_LIT, mix(day * day * 1.15, stepped(day * day * 1.15, 5.0), 0.45));
-  c = mix(c, vec3(1.0, 0.33, 0.12), clamp(mix(under * 1.75 - 0.14, stepped(under * 1.75 - 0.14, 5.0), 0.45), 0.0, 1.0) * 0.94);
-  c = mix(c, vec3(1.0, 0.72, 0.30), smoothstep(0.46, 0.80, under));
-  float along; vec3 runs; locks(p, along, runs);
-  float crease = heads(combed(p, runs) * 3.7) * 0.6 + heads(combed(p, runs) * 8.5) * 0.4;
-  return c * (0.60 + 0.52 * smoothstep(0.2, 0.75, crease));
 }
 vec3 coneColor(vec3 p, vec3 n, out float glow) {
   vec3 q = p - uVolcano; float r = length(q.xz), a = atan(q.x, -q.z), rim = 0.40 * uPlume;
@@ -240,8 +237,8 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
 }
 `;
 const WORLD = /* glsl */ `
-/** Everything but the floor. */
-Seen world(vec3 from, vec3 way, float start) {
+/** Everything but the floor and the smoke. */
+Seen things(vec3 from, vec3 way, float start) {
   float t = start;
   for (int i = 0; i < 150; i++) {
     vec3 p = from + way * t; vec2 d = near_(p);
@@ -258,18 +255,24 @@ Seen world(vec3 from, vec3 way, float start) {
   }
   t = 48.0;
   for (int i = 0; i < 170; i++) {
-    vec3 p = from + way * t; float a = cone(p), b = plume(p), f = fire(p), d = min(min(a, b), f);
+    vec3 p = from + way * t; float a = cone(p), f = fire(p), d = min(a, f);
     if (d < 0.0007 * t) {
-      vec3 n = farFacing(p); float glow = 0.0; bool smoke = b < a;
-      if (f <= min(a, b)) return Seen(fireColor(p, n, way), 1.0, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, 12.0);
-      vec3 c = smoke ? smokeColor(p, n) : coneColor(p, n, glow);
-      float air = smoke ? 0.04 : mix(0.72, 0.04, smoothstep(-3.0, 11.0, p.y));
-      return Seen(mix(c, HAZE, air * (1.0 - glow)), glow, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, smoke ? 11.0 : 10.0);
+      vec3 n = farFacing(p); float glow = 0.0;
+      if (f <= a) return Seen(fireColor(p, n, way), 1.0, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, 12.0);
+      vec3 c = coneColor(p, n, glow);
+      float air = mix(0.72, 0.04, smoothstep(-3.0, 11.0, p.y));
+      return Seen(mix(c, HAZE, air * (1.0 - glow)), glow, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, 10.0);
     }
     t += d;
     if (t > 170.0) break;
   }
   return Seen(sky(way), 0.0, vec3(0.0), 1000.0, -1.0);
+}
+/** The same with the smoke before it. */
+Seen world(vec3 from, vec3 way, float start) {
+  Seen s = things(from, way, start); if (s.thing == 12.0 || s.far < 48.0) return s;
+  float small = SMOKE_SIZE / uPlume; vec4 b = smokeOn((from - uVolcano) * small, way, s.far * small, 0.35 * hash2(gl_FragCoord.xy));
+  s.color = s.color * (1.0 - b.a) + b.rgb; if (b.a > 0.02) s.glow = max(s.glow * (1.0 - b.a), 0.0); if (b.a > 0.3) s.thing = -1.0; return s;
 }
 /** The floor's slabs: dark lines between them, and two rings of gold let in. */
 vec3 slabs(vec2 at, float px, out float line) {
@@ -317,13 +320,15 @@ export const SCENE =
 
 /** The eruption is its light from the right, its own coals from below; dusk is on its back. */
 export const LIT = /* glsl */ `
+/** The way from it to the eruption, on the picture. */
+uniform vec3 uFireward;
 vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
-  vec3 light = normalize(vec3(0.72, 0.42, 0.55));
+  vec3 light = uFireward;
   float key = stepped(dot(n, light) * 0.5 + 0.5, 6.0);
   vec3 c = own * mix(vec3(0.46, 0.30, 0.56), vec3(1.14, 1.06, 0.96), smoothstep(0.10, 0.78, key));
   float rim = pow(1.0 - n.z, 1.5);
-  c += vec3(1.0, 0.52, 0.22) * rim * max(n.x, 0.0) * 0.8;
-  c += vec3(0.46, 0.22, 0.70) * rim * max(-n.x, 0.0) * 0.55;
+  c += vec3(1.0, 0.52, 0.22) * rim * max(dot(n.xy, normalize(uFireward.xy)), 0.0) * 0.8;
+  c += vec3(0.46, 0.22, 0.70) * rim * max(-dot(n.xy, normalize(uFireward.xy)), 0.0) * 0.55;
   // Its coals under the paper.
   c += vec3(1.0, 0.45, 0.14) * max(-n.y, 0.0) * smoothstep(0.35, 0.6, uv.y) * (1.0 - smoothstep(0.7, 0.8, uv.y)) * 0.3;
   return mix(c, own * 1.06, shines);

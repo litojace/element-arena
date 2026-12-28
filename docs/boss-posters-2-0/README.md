@@ -22,6 +22,9 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   chose "The tide takes orders", the wave it called curling over its castle.
   Final: `tidelotl-final.webp`; not yet seen by the owner. The other two drafts,
   riding the crest and rising at the waterline, are in the history at `9e1433ec2`.
+- **Lumiwick:** three drafts in `lumiwick-drafts.webp`, waiting for the owner's
+  choice. A: toasting at the crater's edge. B: reaching across for the fire. C:
+  riding the blast up.
 - **Snoozaku:** draft A of `snoozaku-drafts.webp`, the snore that tears the
   clouds. Final: `snoozaku-final.webp`. Its sky is one great
   whirl the snore has wound in the clouds; not yet seen by the owner. Draft B (its net cast over us) is in the
