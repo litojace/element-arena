@@ -70,7 +70,8 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "left",
             spot: {
-              x: 80,
+              // (Short of the sand heap at the court's edge.)
+              x: 78,
               bottom: APART,
               height: fartherBack(32, ROW.court, APART),
             },
@@ -100,7 +101,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "left",
             tag: true,
-            spot: { x: 73, bottom: ROW.court, height: 28 },
+            spot: { x: 71, bottom: ROW.court, height: 28 },
           },
         ],
         bubbles: [
