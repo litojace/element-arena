@@ -293,10 +293,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "Una runa equivocada o una secuencia fuera de tiempo explota sobre el equipo. Un nuevo Soñador recibe otra secuencia; escucha las runas que anuncia.",
 
-  "raid.info.grumblecrag.epithet": "El carnero de cuernos de cristal",
+  "raid.info.grumblecrag.epithet": "El rey del pilar roto",
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
-    "Un carnero de montaña gruñón y terco con lana de piedra musgosa y cuernos rizados de cristal ámbar brillante. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
+    "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
   "raid.info.tidewyrm.epithet": "La marea que sube",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":

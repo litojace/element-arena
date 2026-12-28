@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Paint library avatars from the game's own drawings: a champion cut out part by
-part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts), each part lit as a round form, before a scene
+part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts, Cragmuff
+with cut_cragmuff.sh), each part lit as a round form, before a scene
 (scripts/avatar-art/scenes.py). For the avatars whose painting no longer
 matches a redrawn champion.
 
@@ -26,7 +27,7 @@ from brush import SIZE, Color, blur, disc, filled, grid, lay
 
 Layer = tuple[str, np.ndarray, np.ndarray]  # the rig part, its color, its alpha
 LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
-FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap")  # parts with no form of their own, or that shine
+FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap", "whole")  # parts with no form of their own, or that shine; a body modeled and lit in one piece
 
 
 @dataclass(frozen=True)
@@ -146,6 +147,7 @@ BODIES = {
     "glacelle": Body(ink=(0.10, 0.29, 0.48), flesh=(0.74, 0.92, 1.0), shade=(0.40, 0.56, 0.90)),
     "fizz": Body(ink=(0.36, 0.17, 0.03), flesh=(1.0, 0.80, 0.22), shade=(0.90, 0.50, 0.22)),
     "crackle": Body(ink=(0.05, 0.12, 0.34), flesh=(0.36, 0.64, 0.98), shade=(0.36, 0.40, 0.82)),
+    "cragmuff": Body(ink=(0.20, 0.09, 0.06), flesh=(0.96, 0.92, 0.82), shade=(0.62, 0.44, 0.40)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
 }
 AVATARS = {
@@ -170,6 +172,9 @@ AVATARS = {
         "sunbara", scenes.bathhouse, 1.36, 188, 20, tilt=4, rim=(1.0, 0.94, 0.66),
         front=scenes.bathwater,
     ),
+    19: Avatar("cragmuff", scenes.rosy, 1.52, 158, 74, tilt=4, rim=(1.0, 0.90, 0.78)),
+    45: Avatar("cragmuff", scenes.rosy_beams, 1.52, 335, 74, tilt=-4, rim=(1.0, 0.94, 0.84), outline=4),
+    71: Avatar("cragmuff", scenes.gilded, 1.50, 332, 66, tilt=3, rim=(1.0, 0.84, 0.40), outline=1),
     25: Avatar("fizz", scenes.soft_storm, 0.90, 517, 34, tilt=3, rim=(1.0, 0.94, 0.62)),
     26: Avatar("crackle", scenes.soft_storm, 0.92, 455, 30, tilt=-3, rim=(0.80, 0.94, 1.0)),
     51: Avatar("fizz", scenes.bold_storm, 0.90, 520, 36, tilt=6, rim=(1.0, 0.92, 0.50), outline=4),

@@ -117,6 +117,9 @@ keep their strap and plate; only the gem became the stone with a leaf. If 9 and
 
 Mystowl 6, 32 and 58 stay as they are.
 
+Cragmuff's 19, 45 and 71 are painted anew since (28 December), with his crown on
+([cragmuff-pictures.md](bosses-own-design/cragmuff-pictures.md)); his mend is gone.
+
 **Decided by the LEAD earlier that day:** the 62 stay. The nine with one part changed
 stay for 2.0 too, on the list to be painted later with the loading scenes. Six
 are replaced: the five, and 54.

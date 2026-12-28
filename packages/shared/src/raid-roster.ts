@@ -33,13 +33,13 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
   grumblecrag: {
     id: "grumblecrag",
     name: "Cragmuff",
-    epithet: "The crystal-horned ram",
+    epithet: "King of the broken pillar",
     element: "Earth",
     color: "#d9a35b",
     stars: 1,
     signature: "Bait its charge into a pillar",
     blurb:
-      "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
+      "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
     playable: true,
   },
   tidewyrm: {
