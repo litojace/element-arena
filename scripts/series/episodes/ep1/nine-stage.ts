@@ -159,8 +159,11 @@ function lookingCast(t: number): Placed[] {
 const facesUs = (t: number) => together(t) && t < NINE.whispers + 0.25;
 const placedAt = (t: number): Placed[] =>
   (together(t) ? lookingCast(t) : wakingCast(t)).filter(
-    // (Then the picture is in on that one.)
-    (p) => t < NINE.toPyranda || p.id === "pyranda",
+    ({ id }) =>
+      // (Only an ear of it would be at the edge of the other two's picture.)
+      (id !== "mossloth" || !together(t) || t >= NINE.mossloths) &&
+      // (Then the picture is in on that one.)
+      (id === "pyranda" || t < NINE.toPyranda),
   );
 
 /** Not a grain of chalk on any of the six. */
@@ -175,7 +178,6 @@ const GLINTS: readonly {
   { who: "voltkit", arm: "armR", from: NINE.own + 0.35, down: 9 },
   { who: "pyranda", arm: "armL", from: NINE.pyrandas + 0.3 },
   { who: "pyranda", arm: "armR", from: NINE.pyrandas + 0.4 },
-  { who: "mossloth", arm: "armR", from: NINE.mossloths + 0.3 },
   { who: "mossloth", arm: "armL", from: NINE.mossloths + 0.6 },
 ];
 /** How far past the paw, against the forearm: off the mitt, off the claws. */

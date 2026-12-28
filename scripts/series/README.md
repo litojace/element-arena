@@ -30,8 +30,8 @@ changes first.
 | Folder      | Its job                                                             |
 | ----------- | ------------------------------------------------------------------- |
 | `episodes/` | A scene as data: lines, beats, camera, sounds, and who stands where |
-| `engine/`   | Cast, mouths, camera, light, rain, captions; `film.ts` joins them   |
-| `props/`    | The box, the furniture, the tail ball                               |
+| `engine/`   | Cast, mouths, camera, light, captions; `film.ts` joins them         |
+| `props/`    | The box, the furniture, the window, clouds, water                   |
 | `sound/`    | Voices (`voices.ts`: one entry a champion), foley, music, the mix   |
 | `voices/`   | Measures the lines' files (Python) for the mix and the mouths       |
 | `renders/`  | Finished videos, one a step                                         |

@@ -114,7 +114,7 @@ export const SLOW_DAY: SceneScript = {
   sounds: [
     { kind: "rain", at: 0, for: SLOW.seconds },
     { kind: "sign-creak", at: 0.25 },
-    { kind: "thunder", at: SLOW.thunder - 0.1, loud: 0.5 },
+    { kind: "thunder-far", at: SLOW.thunder - 0.1, loud: 0.5 },
     { kind: "duck", at: SLOW.sinks + 0.1 },
     { kind: "sign-creak", at: SLOW.knock + 0.25, loud: 0.8 },
   ],

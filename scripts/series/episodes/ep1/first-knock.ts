@@ -13,7 +13,7 @@ export const BEATS = {
    *  Then the camera comes down to the three round the box. */
   opens: -1.3,
   flash: -0.65,
-  thunder: 0.3,
+  thunder: 0.05,
   comesDown: [0.25, 2.05],
   asks: 2.2,
   /** Pyranda's smile, once it has said so: nobody believes it. */
@@ -222,7 +222,7 @@ export const FIRST_KNOCK: SceneScript = {
   ],
   sounds: [
     { kind: "rain", at: BEATS.opens, for: BEATS.seconds - BEATS.opens },
-    { kind: "thunder", at: BEATS.thunder, loud: 0.7 },
+    { kind: "thunder-near", at: BEATS.thunder, loud: 0.8 },
     { kind: "box-knock", at: BEATS.knock, loud: 1.25 },
     { kind: "lamp-out", at: BEATS.lampOut },
     // Up go two eyes; what they got hold of is heard once the cry is over.

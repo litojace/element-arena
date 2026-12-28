@@ -7,6 +7,7 @@
  * Its units are the comic pictures': 900 tall, the eye line at y 504, the
  * road from 666 to 810. The camera is as high as a champion.
  */
+import { cloudsOverTheVale } from "./vale-clouds";
 import type { CharacterId } from "@arena/shared";
 import { FRAME as VALE_FRAME } from "../../../apps/client/src/story/comic/scenery/vale-frame";
 import {
@@ -24,10 +25,7 @@ import {
   rock,
 } from "../../../apps/client/src/story/comic/scenery/paint/vale-props";
 import { farRange } from "../../../apps/client/src/story/comic/scenery/paint/vale-land";
-import {
-  cottonClouds,
-  skyDome,
-} from "../../../apps/client/src/story/comic/scenery/paint/vale-sky";
+import { skyDome } from "../../../apps/client/src/story/comic/scenery/paint/vale-sky";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
@@ -162,7 +160,7 @@ function paintLand() {
 const paintFar = () =>
   painting(LAND.from, 0, LAND.wide, (c) => {
     skyDome(c);
-    cottonClouds(c);
+    cloudsOverTheVale(c);
     farRange(c);
     hillRow(c, EYE_LINE + 6, hillsOf(9, 5, 90), EYE_LINE + 150, 7, 0.42, 7);
     hillRow(c, EYE_LINE + 40, hillsOf(13, 8, 74), EYE_LINE + 190, 9, 0.24, 9);

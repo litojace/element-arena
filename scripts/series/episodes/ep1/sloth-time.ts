@@ -75,11 +75,11 @@ export const SLOTH_TIME: SceneScript = {
       until: SLOTH.here - 0.65,
       view: { x: 1246, y: LOOK, zoom: 2.215 },
     },
-    cut(SLOTH.toPyranda, { x: 1190, y: 600, zoom: 3.55 }),
+    cut(SLOTH.toPyranda, { x: 1186, y: 601, zoom: 3.68 }),
     {
       at: SLOTH.toPyranda,
       until: SLOTH.toVoltkit,
-      view: { x: 1190, y: 600, zoom: 3.62 },
+      view: { x: 1186, y: 601, zoom: 3.76 },
     },
     cut(SLOTH.toVoltkit, { x: 1262, y: 574, zoom: 4.6 }),
     {

@@ -1,4 +1,4 @@
-/** The house at night: its door, its sign, the weather, and a stamp. */
+/** The house at night: its door, its sign, the wind, and a stamp. */
 import { breeze } from "./air";
 import {
   envelope,
@@ -115,26 +115,6 @@ const wind = (seconds: number) =>
       (0.6 + 0.4 * Math.sin(t * 1.3 + 1)) *
       envelope(t, seconds, seconds * 0.3, seconds * 0.4),
   );
-/** Far off, rolling: no crack to jump at. Its rumble is too low for a phone,
- *  so it grumbles and tears a little higher too. */
-function thunder() {
-  const LASTS = 4.6;
-  const random = randomFrom(47);
-  const deep = filter("low", 130, 0.9),
-    middle = filter("band", 300, 0.7),
-    tears = filter("band", 720, 0.6);
-  return sound(LASTS, (t) => {
-    const n = random() * 2 - 1;
-    const rolls = 0.55 + 0.45 * Math.sin(t * 5.1 + 2 * Math.sin(t * 2.3));
-    const rips = 0.5 + 0.5 * Math.sin(t * 13 + 3 * Math.sin(t * 5.7));
-    return (
-      (deep.run(n) * 3.4 * rolls +
-        middle.run(n) * 1.5 * rolls +
-        tears.run(n) * 0.55 * rolls * rips * Math.exp(-t / 1.3)) *
-      envelope(t, LASTS, 0.2, 4)
-    );
-  });
-}
 function stamp() {
   const random = randomFrom(48);
   const paper = filter("band", 1900, 0.8);
@@ -161,6 +141,5 @@ export const doorSounds: Makers = {
   "door-rattle": (s) => doorRattle(s.for ?? 1),
   "latch-slip": latchSlip,
   wind: (s) => wind(s.for ?? 4),
-  thunder,
   stamp,
 };

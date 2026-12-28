@@ -1,7 +1,7 @@
 /** Their house from low down by the road on the morning after: the sky, the
  *  forest's edge, the great oak with its window. It is only ever seen soft,
  *  in water, or upside down. In frame pixels. */
-import { cumulus } from "../../../apps/client/src/lobby-dens/scenery";
+import { valeCloud } from "./vale-clouds";
 import {
   clamp01,
   css,
@@ -21,12 +21,6 @@ export const FOOT = 1130;
 const PAPER = { x: -70, y: -70, w: 1220, h: 1330 } as const;
 /** The house, from its own units (props/house-front.ts). */
 const HOUSE = { x: 150, foot: 1500, small: 0.62 } as const;
-
-/** [x, y, half as wide, seed]: one stands over the trees, in the puddle. */
-const CLOUDS = [
-  [800, 560, 74, 937],
-  [1010, 330, 60, 974],
-] as const;
 
 function paintMeadow(c: CanvasRenderingContext2D) {
   const top = FOOT - 34;
@@ -53,12 +47,8 @@ export async function paintMorningView(): Promise<Picture> {
   c.scale(0.6, 2.25);
   skyDome(c);
   c.restore();
-  for (const [x, y, size, seed] of CLOUDS)
-    cumulus(c, x, y, size, seed, {
-      lit: VALE.cloudLit,
-      shade: VALE.cloudShade,
-      belly: VALE.cloudBelly,
-    });
+  valeCloud(c, "tall", { x: 850, y: 640, size: 420 });
+  valeCloud(c, "small", { x: 1000, y: 330, size: 330 });
   const luck = rng(19);
   for (const { count, y, tall, far } of [
     { count: 26, y: FOOT - 30, tall: 150, far: 0.55 },

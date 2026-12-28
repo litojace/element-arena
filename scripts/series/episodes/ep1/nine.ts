@@ -36,7 +36,7 @@ const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y - 7, zoom: 8.4 } as const;
 const NEAR_PYRANDA = { x: 1645, y: 640, zoom: 4.3 } as const;
 /** The two that answer at once; then the one that does not. */
 const TWO_PAIRS = { x: 1600, y: 600, zoom: 3.4 } as const;
-const THIRD_PAIR = { x: 1354, y: 614, zoom: 4.9 } as const;
+const THIRD_PAIR = { x: 1338, y: 610, zoom: 4.3 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
 export const ALL_THREE = { x: 1513, y: 566, zoom: 2.32 } as const;
 
@@ -116,11 +116,7 @@ export const NINE_IT_IS: SceneScript = {
     cut(NINE.toBox, { ...BOX_ONLY, zoom: 8.2 }),
     { at: NINE.toBox, until: NINE.all, view: BOX_ONLY },
     cut(NINE.all, TWO_PAIRS),
-    {
-      at: NINE.mossloths - 0.2,
-      until: NINE.mossloths + 0.35,
-      view: THIRD_PAIR,
-    },
+    cut(NINE.mossloths, THIRD_PAIR),
     cut(NINE.toPyranda, NEAR_PYRANDA),
     {
       at: NINE.toPyranda,

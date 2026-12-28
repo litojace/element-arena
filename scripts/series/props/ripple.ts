@@ -7,17 +7,25 @@ export interface Ripple {
   flat: number;
   out: number;
   wide: number;
-  /** How much its slopes bend the picture, across and up. */
-  bends: { x: number; y: number };
+  /** How many waves it is made of. */
+  waves: number;
+  /** How far its steepest slope pushes the picture, in pixels, across and up.
+   *  (Less than a sixth of a wave's width, or the picture folds over.) */
+  pushes: { x: number; y: number };
   /** How strong its light and its shade are, 0 to 1. */
   light: number;
   shade: number;
   /** It thins out toward its outer edge. */
   thins?: boolean;
 }
-const SLICES = 30;
-/** Up on its inner half, down on its outer one. */
-const slopeAt = (share: number) => Math.sin(share * Math.PI * 2);
+const SLICES = 44;
+/** Up on each wave's inner half, down on its outer one, and calm at both
+ *  edges of the ring. */
+const slopeAt = (share: number, waves: number) =>
+  Math.sin(share * Math.PI * 2 * waves) * Math.sin(share * Math.PI);
+
+/** Of the light on it, from its inner edge to its outer one. */
+const STOPS = 40;
 
 export function ovalAt({ at, flat }: Ripple, r: number): Path2D {
   const path = new Path2D(),
@@ -31,7 +39,7 @@ export function drawRipple(
   ripple: Ripple,
   under: () => void,
 ) {
-  const { at, flat, out, wide, bends, thins } = ripple;
+  const { at, flat, out, wide, waves, pushes, thins } = ripple;
   if (out <= 0) return;
   const start = out - wide,
     whole = c.globalAlpha;
@@ -40,14 +48,15 @@ export function drawRipple(
       outer = inner + wide / SLICES;
     if (outer <= 0) continue;
     const share = (i + 0.5) / SLICES,
-      slope = slopeAt(share);
+      slope = slopeAt(share, waves),
+      r = Math.max(wide / 4, (inner + outer) / 2);
     const band = ovalAt(ripple, outer + 0.7);
     band.addPath(ovalAt(ripple, inner));
     c.save();
     c.clip(band, "evenodd");
     c.globalAlpha = whole * (thins ? 1 - share : 1);
     c.translate(at.x, at.y);
-    c.scale(1 + bends.x * slope, 1 + bends.y * slope);
+    c.scale(1 + (pushes.x * slope) / r, 1 + (pushes.y * slope) / (r * flat));
     c.translate(-at.x, -at.y);
     under();
     c.restore();
@@ -58,11 +67,11 @@ export function drawRipple(
   c.scale(1, flat);
   const g = c.createRadialGradient(0, 0, Math.max(0, start), 0, 0, out);
   const from = Math.max(0, -start / wide);
-  for (let i = 0; i <= 16; i++) {
-    const share = from + (i / 16) * (1 - from),
-      slope = slopeAt(share);
+  for (let i = 0; i <= STOPS; i++) {
+    const share = from + (i / STOPS) * (1 - from),
+      slope = slopeAt(share, waves);
     g.addColorStop(
-      i / 16,
+      i / STOPS,
       slope >= 0
         ? `rgba(255,252,236,${ripple.light * slope})`
         : `rgba(44,62,54,${-ripple.shade * slope})`,

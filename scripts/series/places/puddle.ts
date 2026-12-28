@@ -126,7 +126,7 @@ const RINGS = [
   { late: 0.16, strong: 0.45 },
 ] as const;
 const GOES = 640;
-const RING_WIDE = 84;
+const RING_WIDE = 170;
 
 export function paintPuddle(view: Picture) {
   const earth = paintEarth(),
@@ -157,7 +157,8 @@ export function paintPuddle(view: Picture) {
       {
         ...{ at, flat: LYING, wide: RING_WIDE },
         out: GOES * since ** 0.86 + RING_WIDE / 2,
-        bends: { x: 0.05 * power, y: 0.13 * power },
+        waves: 2.5,
+        pushes: { x: 8 * power, y: 2.6 * power },
         light: 0.6 * power,
         shade: 0.44 * power,
       },

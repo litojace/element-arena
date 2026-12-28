@@ -26,7 +26,8 @@ const WALKS = {
   pyranda: { x: 420, off: 2, goes: 38, step: 9.6, reach: 5.7, rises: 0.9 },
 } as const;
 type Walker = keyof typeof WALKS;
-const MOSSLOTH = { x: 802, y: roadAt(802) - 8 } as const;
+/** Clear of the nose that has come up behind it by the end. */
+const MOSSLOTH = { x: 827, y: roadAt(827) - 8 } as const;
 /** The box is as big beside them as it is on the road. */
 const ROAD_TALL = 228;
 

@@ -16,7 +16,7 @@ from the cut before (2:44.2); they are renewed once the new arms are in. What ch
 | The box asked after: nobody has vanished            | 42           | –             |
 | A breath after “It loves us.”                       | 44           | +0.5          |
 | The second step starts on the foot                  | 45–47        | −1.9          |
-| The clean paws closer, then over to Mossloth        | 52–54        | –             |
+| The clean paws closer; cut to Mossloth on its line  | 52–54        | –             |
 
 Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
 the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step
@@ -110,14 +110,14 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 
 ## SLOW TIME
 
-| Time   | 9:16 shot                                          | Action                                                                                                | Words                                         | Music / sound            |
-| ------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------ |
-| 1:54.1 | <img src="shots/39.jpg" width="162" alt="Shot 39"> | Mossloth lifts a paw: the box hangs in slow time.                                                     | –                                             | A bubble, the slow tune. |
-| 1:56.6 | <img src="shots/40.jpg" width="162" alt="Shot 40"> | It lands behind Mossloth, who never looks round.                                                      | Mossloth: …Got it.                            | A soft thud.             |
-| 1:58.5 | <img src="shots/41.jpg" width="162" alt="Shot 41"> | The two come running.                                                                                 | –                                             | Steps.                   |
-| 2:00.0 | <img src="shots/42.jpg" width="162" alt="Shot 42"> | Closer: Pyranda, both paws out, not touching it; Voltkit behind the box, Mossloth’s back at the edge. | Pyranda: Is it okay? Is it broken? Is it mad? | –                        |
-| 2:04.1 | <img src="shots/43.jpg" width="162" alt="Shot 43"> | It knocks.                                                                                            | knock (word)                                  | **Box knock.**           |
-| 2:06.0 | <img src="shots/44.jpg" width="162" alt="Shot 44"> | Voltkit, proud. All is well.                                                                          | Voltkit: See? It’s fine. It loves us.         | –                        |
+| Time   | 9:16 shot                                          | Action                                                                         | Words                                         | Music / sound            |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- | ------------------------ |
+| 1:54.1 | <img src="shots/39.jpg" width="162" alt="Shot 39"> | Mossloth lifts a paw: the box hangs in slow time.                              | –                                             | A bubble, the slow tune. |
+| 1:56.6 | <img src="shots/40.jpg" width="162" alt="Shot 40"> | It lands behind Mossloth, who never looks round.                               | Mossloth: …Got it.                            | A soft thud.             |
+| 1:58.5 | <img src="shots/41.jpg" width="162" alt="Shot 41"> | The two come running.                                                          | –                                             | Steps.                   |
+| 2:00.0 | <img src="shots/42.jpg" width="162" alt="Shot 42"> | Closer: Pyranda, both paws out, not touching it; Voltkit whole behind the box. | Pyranda: Is it okay? Is it broken? Is it mad? | –                        |
+| 2:04.1 | <img src="shots/43.jpg" width="162" alt="Shot 43"> | It knocks.                                                                     | knock (word)                                  | **Box knock.**           |
+| 2:06.0 | <img src="shots/44.jpg" width="162" alt="Shot 44"> | Voltkit, proud. All is well.                                                   | Voltkit: See? It’s fine. It loves us.         | –                        |
 
 ## THE SECOND STEP
 
