@@ -1,4 +1,5 @@
 import type { CDPSession, Page } from "@playwright/test";
+import { answers } from "./in-time";
 import { whereStuck } from "./stuck-page";
 
 /** One finger's event, as the browser's own input takes it. */
@@ -11,32 +12,29 @@ export interface Touch {
  * its machine slowed to a third, every touch of four sweeps stayed under it. */
 const ANSWER_MS = 20_000;
 
-/** The page answers nothing, or draws nothing: a dead screen either way. */
-export class PageFrozen extends Error {}
+/** A touch the browser never answered: nothing after it can be trusted. */
+export class TouchUnanswered extends Error {}
 
-/** Whether `asked` answers in time (its own error passes through). */
-async function answers(asked: Promise<unknown>, ms: number) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<false>((done) => {
-    timer = setTimeout(() => done(false), ms);
-  });
-  try {
-    return await Promise.race([asked.then(() => true as const), late]);
-  } finally {
-    clearTimeout(timer);
-  }
+/** What else the browser is busy with: pages of other tests, left open. */
+function otherPages(page: Page) {
+  const others = (page.context().browser()?.contexts() ?? [])
+    .filter((context) => context !== page.context())
+    .flatMap((context) => context.pages().map((other) => other.url()));
+  return others.length
+    ? ` (left open beside it by another test: ${others.join(", ")})`
+    : "";
 }
 
 /**
  * Sends a touch and waits for the page to take it. The browser gives this no
  * time limit: one that is never answered held a whole test until its budget
- * ran out, fifteen minutes with no word of why (27 Dec 2026, three runs). So it
+ * ran out, fifteen minutes with no word of why (27 Dec 2026, six runs). So it
  * fails here, and says which of three it was:
  * - the page is frozen, and in which function (stuck-page.ts);
- * - its scripts run but the browser draws no more frames. Finger moves wait
- *   for the next frame, so this is how a stopped renderer first shows, and
- *   the page hangs for good at its next change (CI, 28 Dec 2026, twice);
- * - only the touch went unanswered.
+ * - its scripts run but the browser draws no more frames;
+ * - the page runs and draws, and only the touch went unanswered. The page
+ *   may stop drawing at its next change (seen on CI), so this ends a test too.
+ * Those six runs had a battle still being drawn in another test's page.
  */
 export async function sendTouch(
   page: Page,
@@ -49,22 +47,25 @@ export async function sendTouch(
   // Given up on: its late failure, when the page closes, is no news.
   sent.catch(() => undefined);
   const spot = touch.touchPoints[0];
-  const which = `${touch.type}${spot ? ` at ${Math.round(spot.x)},${Math.round(spot.y)}` : ""} got no answer in ${ms / 1000} s`;
-  const runs = await answers(
-    page.evaluate(() => 1),
-    ms,
+  const at = spot ? ` at ${Math.round(spot.x)},${Math.round(spot.y)}` : "";
+  throw new TouchUnanswered(
+    `${touch.type}${at} got no answer in ${ms / 1000} s: ${await stateOf(page, ms)}${otherPages(page)}`,
   );
-  if (!runs)
-    throw new PageFrozen(
-      `${which}: the page is frozen in ${await whereStuck(page)}`,
-    );
-  const draws = await answers(
-    page.evaluate(() => new Promise((next) => requestAnimationFrame(next))),
-    ms,
+}
+
+/** How a page that left a touch unanswered is doing. */
+async function stateOf(page: Page, ms: number) {
+  const runs = page.evaluate(() => 1);
+  if (!(await answers(runs, ms))) {
+    runs.catch(() => undefined);
+    return `the page is frozen in ${await whereStuck(page)}`;
+  }
+  const draws = page.evaluate(
+    () => new Promise((next) => requestAnimationFrame(next)),
   );
-  if (!draws)
-    throw new PageFrozen(
-      `${which}: the page's scripts run, but the browser draws no more frames`,
-    );
-  throw new Error(`${which}: the page runs and draws, only the touch was lost`);
+  if (!(await answers(draws, ms))) {
+    draws.catch(() => undefined);
+    return "the page's scripts run, but the browser draws no more frames";
+  }
+  return "the page runs and draws, only the touch was lost";
 }
