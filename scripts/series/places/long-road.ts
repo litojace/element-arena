@@ -2,6 +2,7 @@
  * Their home and all of the road that leads away from it, through the forest
  * to the far hills: one painted picture, the cast small on its near end.
  */
+import { cloudsOverTheVale } from "./vale-clouds";
 import type { CharacterId } from "@arena/shared";
 import {
   castShade,
@@ -30,10 +31,7 @@ import {
   pineTree,
   rock,
 } from "../../../apps/client/src/story/comic/scenery/paint/vale-props";
-import {
-  cottonClouds,
-  skyDome,
-} from "../../../apps/client/src/story/comic/scenery/paint/vale-sky";
+import { skyDome } from "../../../apps/client/src/story/comic/scenery/paint/vale-sky";
 import type { Point } from "../engine/arms";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
@@ -74,7 +72,7 @@ function paintFarLand(c: CanvasRenderingContext2D) {
   c.translate(EYE.x - 1800 * small, EYE.y + 4 - VALE_EYE_LINE * small);
   c.scale(small, small);
   skyDome(c);
-  cottonClouds(c);
+  cloudsOverTheVale(c);
   farRange(c);
   hillRow(
     c,

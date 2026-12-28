@@ -132,22 +132,24 @@ being made.** The coordinator's word of that hour, in short:
 
 ## Scenes in the film as it is now
 
-2:44.2 in all. `npx tsx` on `episodes/ep1/episode.ts` parts gives the exact times.
+2:52.6 in all, never over 2:55 (`LONGEST` in `check.mts`). `npx tsx` on
+`episodes/ep1/episode.ts` parts gives the exact times.
 
-| Starts | Ends   | Scene                                      | Files in `episodes/ep1/` |
-| ------ | ------ | ------------------------------------------ | ------------------------ |
-| 0:00.0 | 0:04.8 | Cold open                                  | `cold-open*`             |
-| 0:04.8 | 0:05.9 | Name card                                  | `name-card`              |
-| 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)  | `slow-day*`              |
-| 0:21.0 | 0:50.5 | At the door (its knock, then from its 1.3) | `at-the-door*`           |
-| 0:50.5 | 1:13.9 | The first knock                            | `first-knock*`           |
-| 1:13.9 | 1:32.3 | By the ember                               | `peeking*`               |
-| 1:32.3 | 1:34.5 | Setting out                                | `setting-out*`           |
-| 1:34.5 | 1:46.2 | On the road                                | `on-the-road*`           |
-| 1:46.2 | 2:01.5 | Slow time                                  | `sloth-time*`            |
-| 2:01.5 | 2:09.3 | The second step, dusk to night             | `second-step*`           |
-| 2:09.3 | 2:24.0 | Morning, the 9                             | `nine*`, `morning.ts`    |
-| 2:24.0 | 2:44.2 | The eye                                    | `the-eye*`, `morning.ts` |
+| Starts | Ends   | Scene                                            | Files in `episodes/ep1/` |
+| ------ | ------ | ------------------------------------------------ | ------------------------ |
+| 0:00.0 | 0:04.8 | Cold open                                        | `cold-open*`             |
+| 0:04.8 | 0:05.9 | Name card                                        | `name-card`              |
+| 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)        | `slow-day*`              |
+| 0:21.0 | 0:50.8 | At the door (its knock, then from its 1.3)       | `at-the-door*`           |
+| 0:50.8 | 1:15.5 | The rain window (from its -1.3), the first knock | `first-knock*`           |
+| 1:15.5 | 1:33.9 | By the ember                                     | `peeking*`               |
+| 1:33.9 | 1:36.5 | The last drop                                    | `last-drop*`             |
+| 1:36.5 | 1:39.3 | Setting out (from its -0.6, inside the ring)     | `setting-out*`           |
+| 1:39.3 | 1:52.9 | On the road                                      | `on-the-road*`           |
+| 1:52.9 | 2:08.7 | Slow time                                        | `sloth-time*`            |
+| 2:08.7 | 2:16.3 | The second step, dusk to night                   | `second-step*`           |
+| 2:16.3 | 2:32.4 | Morning, the 9                                   | `nine*`, `morning.ts`    |
+| 2:32.4 | 2:52.6 | The eye                                          | `the-eye*`, `morning.ts` |
 
 `x.ts` is what happens and when; `x-stage.ts` is who stands and moves how.
 The road's places (stump, camp, where Mossloth has got to) are all in
@@ -158,25 +160,28 @@ Every shot has a still in [shots.md](episodes/ep1/shots.md).
 
 Left to right as seen. L and R: which way they face; F: to us.
 
-| Shot            | Left                | Middle                | Right                 | Box                 | Time  |
-| --------------- | ------------------- | --------------------- | --------------------- | ------------------- | ----- |
-| Cold open       |                     | Voltkit F, ear on it  |                       | on the table, 10    | night |
-| A slow night    | Mossloth R          | Voltkit F, on table   | Pyranda F, with a bag | none yet            | night |
-| Door, all three | Mossloth R          | Voltkit F, behind it  | Pyranda L, with bag   | on the sill, 10     | night |
-| First knock     | Mossloth R          | Voltkit F, behind it  | Pyranda L, with bag   | on the table, 10    | night |
-| … its end       | Mossloth R          | Voltkit, on the beam  | Pyranda, a ball       | on the table, 10    | night |
-| By the ember    |                     | Voltkit F, ear on it  | Pyranda, a ball       | on the table, 10    | night |
-| Road, a step    |                     | Mossloth R            |                       | with Voltkit        | day   |
-| Road, gliding   |                     | Voltkit R             |                       | on its head, 10     | day   |
-| Road, backwards | Pyranda R, with bag | Voltkit L             |                       | on its head, 10     | day   |
-| Road, the trip  | Pyranda L           | the root              | Voltkit L, sitting    | gone, left          | day   |
-| Slow time       | the box lands       | Mossloth R            | the two run in        | behind Mossloth, 10 | day   |
-| … round it      | Pyranda R, bag down | Voltkit F, behind it  | Mossloth R            | before Voltkit, 10  | day   |
-| Second step     | Mossloth R          | Voltkit R, carries it | Pyranda R, with bag   | in Voltkit's arms   | dusk  |
-| … night         | Mossloth R          | Voltkit R             | Pyranda, a ball       | before them, 10     | night |
-| Morning, close  |                     | Voltkit F, lying down | Pyranda F, over it    | before them, 9      | day   |
-| Morning, wide   | Mossloth R          | Voltkit F             | Pyranda F             | same place, 9       | day   |
-| The eye         | Mossloth R          | Voltkit F             | Pyranda F             | same place, 9       | day   |
+| Shot               | Left                | Middle                 | Right                 | Box                   | Time  |
+| ------------------ | ------------------- | ---------------------- | --------------------- | --------------------- | ----- |
+| Cold open          |                     | Voltkit F, ear on it   |                       | on the table, 10      | night |
+| A slow night       | Mossloth R          | Voltkit F, on table    | Pyranda F, with a bag | none yet              | night |
+| Door, the customer |                     | Voltkit F, behind it   |                       | on the sill, 10       | night |
+| … the label        |                     | Voltkit F, behind it   | Pyranda L, with bag   | on the sill, 10       | night |
+| … the end          | Mossloth R          | Voltkit R, at one side | Pyranda L, with bag   | on the sill, 10       | night |
+| First knock        | Mossloth R          | Voltkit F, behind it   | Pyranda L, with bag   | on the table, 10      | night |
+| … its end          | Mossloth R          | Voltkit, on the beam   | Pyranda, a ball       | on the table, 10      | night |
+| By the ember       |                     | Voltkit F, ear on it   | Pyranda, a ball       | on the table, 10      | night |
+| Setting out        | Pyranda R, with bag | Voltkit R              | Mossloth R, ahead     | on Voltkit’s head, 10 | day   |
+| Road, a step       |                     | Mossloth R             |                       | with Voltkit          | day   |
+| Road, gliding      |                     | Voltkit R              |                       | on its head, 10       | day   |
+| Road, backwards    | Pyranda R, with bag | Voltkit L              |                       | on its head, 10       | day   |
+| Road, the trip     | Pyranda L           | the root               | Voltkit L, sitting    | gone, left            | day   |
+| Slow time          | the box lands       | Mossloth R             | the two run in        | behind Mossloth, 10   | day   |
+| … round it         | Pyranda R, bag down | Voltkit F, behind it   | Mossloth R            | before Voltkit, 10    | day   |
+| Second step        | Mossloth R          | Voltkit R, carries it  | Pyranda R, with bag   | in Voltkit's arms     | dusk  |
+| … night            | Mossloth R          | Voltkit R              | Pyranda, a ball       | before them, 10       | night |
+| Morning, close     |                     | Voltkit F, lying down  | Pyranda F, over it    | before them, 9        | day   |
+| Morning, wide      | Mossloth R          | Voltkit F              | Pyranda F             | same place, 9         | day   |
+| The eye            | Mossloth R          | Voltkit F              | Pyranda F             | same place, 9         | day   |
 
 The bag goes along all the way: down beside the table in the ember scene,
 carried on the road, put down whenever Pyranda needs both paws. One chestnut
@@ -388,3 +393,21 @@ Push each finished part at once. Shot numbers are those of
    new name, looked at frame by frame first, with the longest arm of each
    champion and its time.
 6. The one full render, only after the coordinator's yes.
+
+### 28 Dec: who does what now
+
+- **The arms, legs, faces and poses** are redrawn on
+  `claude/series-ep1-arms-1798453`, for every shot, on the times of
+  [shots.md](episodes/ep1/shots.md). Nobody else edits the `*-stage.ts` files
+  until the two branches are joined.
+- **Camera, order, times, sound and scenery** stay on this branch. Seven more
+  lines are in (`episodes/ep1/takes/takes.json`), and the film may be 2:55.
+- **Scenery added:** the round window at night (`props/night-window.ts`, with
+  `night-forest`, `spruce` and `glass-drops`; it took the place of
+  `engine/rain.ts`), the last drop (`places/morning-drop.ts`, `morning-view.ts`,
+  `puddle.ts`, `props/water-drop.ts`, `wet-leaf.ts`), the ring that opens the road
+  shot (`props/ring-wipe.ts`, `ripple.ts`), and soft clouds
+  (`props/soft-cloud.ts`, `places/vale-clouds.ts`), never heaps of balls.
+- **Next:** join the branches, then the sound, every check over the whole film,
+  and one low-size moving cut to the coordinator. The full render only after
+  their yes.
