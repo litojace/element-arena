@@ -126,17 +126,25 @@ describe("Plaza with Reduce motion", () => {
     expect(least(true)).toBe(1);
   });
 
-  it("draws a Mythical's halo over its own still scene", () => {
+  it.each([
+    ["Mythical's halo", "voltkit-goldmend"],
+    ["Void Knight's seal", "voltkit-stormcrown"],
+  ])("draws a %s over its own still scene", (_, skin) => {
     /** How much is painted before the halo's far side, `ms` into a win. */
     const beforeHalo = (ms: number) => {
-      const b = wearer({ skin: { skin: "voltkit-goldmend", stage: 3 } });
+      const b = wearer({ skin: { skin, stage: 3 } });
       cheerWearer(b, 1000);
       frame(b, 1000);
       const r = recorder(),
         painted: number[] = [];
       const spy = vi
         .spyOn(PlazaHaloMask.prototype, "drawHalo")
-        .mockImplementation(() => void painted.push(r.calls.length));
+        .mockImplementation((_g, _owner, draw) => {
+          painted.push(r.calls.length);
+          const halo = recorder();
+          draw(halo.ctx);
+          expect(halo.calls.length, "the halo's own layer").toBeGreaterThan(0);
+        });
       drawWornBehind(r.ctx, b, { now: 1000 + ms, reduced: true, full: true });
       spy.mockRestore();
       return painted[0];
