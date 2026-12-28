@@ -188,9 +188,9 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.lullaby.summary": "跳过三道柔和的光环。每被打中一次叠一层瞌睡。",
   "raid.attack.lullaby.tip":
     "跳起来躲扩散的光环，或避开它们的路线。叠满三层瞌睡就会睡着；队友打你一下就能叫醒你，不会掉血。",
-  "raid.attack.tail-splash": "长鼻猛击",
-  "raid.attack.tail-splash.summary": "一条宽路线标出长鼻的攻击范围。走出去。",
-  "raid.attack.tail-splash.tip": "在 Snoozaku 的梦之长鼻砸下来前离开标记路线。",
+  "raid.attack.tail-splash": "睡帽猛击",
+  "raid.attack.tail-splash.summary": "一条宽路线标出睡帽的攻击范围。走出去。",
+  "raid.attack.tail-splash.tip": "在 Snoozaku 的超长睡帽砸下来前离开标记路线。",
   "raid.attack.dream-bubbles": "梦泡泡",
   "raid.attack.dream-bubbles.summary": "慢速泡泡会跟着你。戳破或一直移动。",
   "raid.attack.dream-bubbles.tip":
@@ -410,16 +410,16 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1": "辗转难眠",
   "raid.chapter.ascendant.somnara.1.objective": "梦潮来时听队友喊。分担双梦。",
   "raid.chapter.ascendant.somnara.1.detail":
-    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。等 TA 喊出来，大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。长鼻猛击落空会召来流星砸你。",
+    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。等 TA 喊出来，大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。睡帽猛击落空会召来流星砸你。",
   "raid.chapter.ascendant.somnara.2": "清醒深处",
   "raid.chapter.ascendant.somnara.2.objective":
     "喊得又快又清楚。小心会变招的猛击。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "长鼻猛击可能中途变成流星雨：变招后会重新给出完整预警，看清再躲。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会专盯正在复活队友的人。",
+    "睡帽猛击可能中途变成流星雨：变招后会重新给出完整预警，看清再躲。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.somnara.3": "升格之梦",
   "raid.chapter.ascendant.somnara.3.objective": "熬过连招。持续喊出符文。",
   "raid.chapter.ascendant.somnara.3.detail":
-    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，星之心醒来时就打它。",
+    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，等它醒来就打星星灯。",
   "raid.chapter.ascendant.prismatail.1": "日冕黎明",
   "raid.chapter.ascendant.prismatail.1.objective":
     "太阳移动时重建接力。把光传下去。",

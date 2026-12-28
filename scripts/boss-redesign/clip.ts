@@ -6,6 +6,7 @@
 //   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…] [before=]
 // `before`: the look on the left, called Today ("a": 2.0's; none: version 1's).
 // The look "game" is the boss as the game draws it, filmed alone.
+// GRAPHICS=low draws it at a graphics level (Auto otherwise).
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -16,7 +17,7 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { installAnimationSteps } from "../shared/step-animations";
-import { HARNESS, withPage } from "./browser";
+import { HARNESS, setGraphics, withPage } from "./browser";
 import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
@@ -41,6 +42,7 @@ const AS_IN_THE_GAME = "game";
 async function intoTheRaid(page: Page, name: string, look: string) {
   const scene = SCENES[name];
   await page.clock.install();
+  await setGraphics(page);
   await openHub(page);
   if (look !== AS_IN_THE_GAME)
     await page.evaluate(

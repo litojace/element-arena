@@ -12,10 +12,10 @@
  *   team runs there).
  * - Its rhythm tightens by chapter, it slows down less for a dream, and its
  *   dreams grow longer.
- * - Combos (ASCENDANT_SNOOZAKU.combosFrom): a trunk slam that misses calls
+ * - Combos (ASCENDANT_SNOOZAKU.combosFrom): a nightcap slam that misses calls
  *   stars down on its raider; a Nightmare drops stars on whoever stepped
  *   wrong; a Dream Tide that lands rings out lullabies from the awake pad.
- *   Feints: a trunk slam whose lane fades part-way into Falling Stars.
+ *   Feints: a nightcap slam whose lane fades part-way into Falling Stars.
  * - Reads: stars aimed where a raider habitually dodges, stars for a raider
  *   standing still to attack, and the raider kneeling to revive first.
  * - Overlap: its stars may land while rings or bubbles are out; the
@@ -143,9 +143,9 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
     protected snoozeWatched = new WeakSet<RaidWarning>();
     protected snoozeStill = new Map<string, number>();
     protected snoozeHitAt = new Map<string, number>();
-    /** Casts whose trunk slam already called stars down. */
+    /** Casts whose nightcap slam already called stars down. */
     protected snoozeCombos = new Set<number>();
-    /** Trunk slams that will turn into Falling Stars (by cast), and when. */
+    /** Nightcap slams that will turn into Falling Stars (by cast), and when. */
     protected snoozeFeints = new Map<
       number,
       { at: number; target: string; lane: RaidWarning }
@@ -627,7 +627,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
       );
       if (!lane) return;
       lane.targetId = target.id;
-      // A trunk slam on its own may be a feint (shown in full when it turns).
+      // A nightcap slam on its own may be a feint (shown in full when it turns).
       const others = [...before].some((w) => this.harmful(w));
       if (this.smart() && !lane.teach && !others && this.snoozeFeintRoll()) {
         const start = lane.startedAt ?? this.time;
@@ -638,14 +638,14 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
         });
       }
     }
-    /** Is this trunk slam a feint? A seeded roll per chapter. */
+    /** Is this nightcap slam a feint? A seeded roll per chapter. */
     protected snoozeFeintRoll() {
       const r = this.raid;
       const chance = A.feint.chance[Math.max(0, Math.min(2, r.phase - 1))];
       return raidJitter(r.seed ^ 0x5e1f, this.attacks, 13) < chance;
     }
     /**
-     * Part-way through, a feinting trunk slam's lane fades and Falling Stars
+     * Part-way through, a feinting nightcap slam's lane fades and Falling Stars
      * come down round its raider instead, shown in full from that moment
      * (the honesty rules apply to it as to any new attack).
      */
@@ -663,7 +663,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
         this.settleWarnings();
         this.currentCast = 0;
         this.snoozeReads.feints++;
-        r.message = "A feint! The trunk swings up — stars are falling.";
+        r.message = "A feint! The cap swings back up — stars are falling.";
       }
     }
     /**
@@ -883,7 +883,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
         r.exposedUntil > this.time
       )
         return;
-      // A trunk slam that misses calls stars down on its raider.
+      // A nightcap slam that misses calls stars down on its raider.
       const cast = this.currentCast;
       const target = this.heroes().find((p) => p.id === w.targetId && p.hp > 0);
       if (

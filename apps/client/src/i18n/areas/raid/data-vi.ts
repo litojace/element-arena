@@ -220,11 +220,11 @@ const lines: Lines<typeof raidData> = {
     "Nhảy qua ba vòng êm ái. Mỗi lần dính thêm một lớp Buồn Ngủ.",
   "raid.attack.lullaby.tip":
     "Nhảy qua các vòng lan rộng hoặc tránh đường đi của chúng. Ba lớp Buồn Ngủ là ngủ luôn; đồng đội có thể đánh thức bạn mà không làm bạn mất máu.",
-  "raid.attack.tail-splash": "Vòi Đập",
+  "raid.attack.tail-splash": "Mũ Ngủ Đập",
   "raid.attack.tail-splash.summary":
-    "Một làn rộng báo tầm với của vòi. Bước ra ngoài.",
+    "Một làn rộng báo tầm với của chiếc mũ. Bước ra ngoài.",
   "raid.attack.tail-splash.tip":
-    "Rời làn đánh dấu trước khi cái vòi mơ màng của Snoozaku đập xuống.",
+    "Rời làn đánh dấu trước khi chiếc mũ ngủ dài ngoằng của Snoozaku đập xuống.",
   "raid.attack.dream-bubbles": "Bong Bóng Mơ",
   "raid.attack.dream-bubbles.summary":
     "Bong bóng chậm bám theo bạn. Chọc vỡ hoặc cứ chạy.",
@@ -465,17 +465,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "Nghe báo khi Triều Mộng dâng. Chia nhau Mộng Đôi.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "Triều Mộng tràn khắp sàn: chỉ một ô còn thức, và chỉ người bị đánh dấu thấy ô nào. Họ báo; cả đội chạy tới. Trong Mộng Đôi, hai Người Mơ mỗi người thấy nửa số rune: thay phiên báo. Vòi Đập hụt sẽ gọi sao rơi xuống đầu bạn.",
+    "Triều Mộng tràn khắp sàn: chỉ một ô còn thức, và chỉ người bị đánh dấu thấy ô nào. Họ báo; cả đội chạy tới. Trong Mộng Đôi, hai Người Mơ mỗi người thấy nửa số rune: thay phiên báo. Mũ Ngủ Đập hụt sẽ gọi sao rơi xuống đầu bạn.",
   "raid.chapter.ascendant.somnara.2": "Tầng Sâu Tỉnh Mộng",
   "raid.chapter.ascendant.somnara.2.objective":
     "Báo nhanh và rõ. Coi chừng cú đập đổi hướng.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "Vòi Đập có thể giữa chừng đổi thành Sao Rơi: cảnh báo mới hiện đầy đủ, cứ né theo nó. Ác Mộng thả sao xuống ai bước sai, và Triều Mộng đổ xuống thì vòng ru ngủ vang ra từ ô còn thức. Nó săn người đang quỳ hồi sinh.",
+    "Mũ Ngủ Đập có thể giữa chừng đổi thành Sao Rơi: cảnh báo mới hiện đầy đủ, cứ né theo nó. Ác Mộng thả sao xuống ai bước sai, và Triều Mộng đổ xuống thì vòng ru ngủ vang ra từ ô còn thức. Nó săn người đang quỳ hồi sinh.",
   "raid.chapter.ascendant.somnara.3": "Giấc Mơ Thăng Hoa",
   "raid.chapter.ascendant.somnara.3.objective":
     "Sống sót qua các combo. Cứ báo đều tay.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Nhịp nhanh dần. Sao rơi đúng chỗ bạn hay né, còn đứng yên đánh là kéo sao rơi trúng bạn. Cứ di chuyển, cứ báo, và đánh vào trái tim sao khi nó thức giấc.",
+    "Nhịp nhanh dần. Sao rơi đúng chỗ bạn hay né, còn đứng yên đánh là kéo sao rơi trúng bạn. Cứ di chuyển, cứ báo, và đánh vào đèn ngôi sao khi nó thức giấc.",
   "raid.chapter.ascendant.prismatail.1": "Bình Minh Vầng Hào Quang",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Dựng lại chuỗi chuyền khi mặt trời dời chỗ. Chuyền ánh sáng đi.",
