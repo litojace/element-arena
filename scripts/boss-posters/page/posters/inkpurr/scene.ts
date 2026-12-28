@@ -13,8 +13,6 @@ const COLORS = /* glsl */ `
 #define HUNG ${HUNG}
 #define POTS ${POTS}
 #define KNOTS ${KNOTS}
-/** How far the dead lanterns lean, in radians. */
-const float SWING = 0.62;
 /** A paper lantern's ribs. */
 const float RIBS = 26.0;
 const vec3 MIST = vec3(0.60, 0.58, 0.98), NIGHT = vec3(0.075, 0.055, 0.20), DEEP = vec3(0.16, 0.12, 0.42);
@@ -75,9 +73,9 @@ vec2 lamp(vec3 p, vec4 at) {
   d = min(d, length(c - vec3(0, 1.98, 0)) - 0.11);
   return nearer(vec2(d, 5.0), vec2(cage, 6.0));
 }
-/** A paper lantern: 7 paper, 5 its caps and tassel. */
+/** A paper lantern, plumb: no wind blows here. 7 paper, 5 its caps and tassel. */
 vec2 paper(vec3 p, vec4 at) {
-  vec3 q = p - at.xyz; q.xy = turn(at.w < 0.5 ? SWING : 0.0) * q.xy; float out_ = length(q) - 1.4; if (out_ > 0.6) return vec2(out_, 7.0);
+  vec3 q = p - at.xyz; float out_ = length(q) - 1.4; if (out_ > 0.6) return vec2(out_, 7.0);
   float ribs = 0.012 * abs(sin(q.y * RIBS));
   float body = (length(q * vec3(1.0, 1.28, 1.0)) - 0.86 + ribs) * 0.75;
   float caps = min(drum(q - vec3(0, 0.58, 0), 0.34, 0.16, 0.03), drum(q - vec3(0, -0.74, 0), 0.30, 0.14, 0.03));

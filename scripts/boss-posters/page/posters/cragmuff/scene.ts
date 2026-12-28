@@ -1,11 +1,12 @@
-import { CLOUDS } from "./clouds";
+import { RUINS } from "./ruins";
+import { SKY } from "./sky";
 // The Raid Coliseum in the late sun (GLSL): its broken rows and arches, a
 // cracked floor under blown sand, the pillar Cragmuff broke with its top gone
 // and its stone still in the air, and the dust he raised. One late sun, on the
 // left before him.
 const PILLARS = 3;
 /** How many stones are in the air. */
-export const THROWN = 20;
+export const THROWN = 19;
 /** Clusters of amber grown through the floor: x, z, how large, how turned. */
 const AMBER = [
   [-5.0, 2.2, 1.0, 0.4],
@@ -77,12 +78,12 @@ vec2 pillar(vec3 p, vec3 foot, float turned, float seed) {
   float chip = 0.05 * smoothstep(0.55, 0.75, noise3(q * 2.3 + seed));
   float shaft = max(box(q - vec3(0, 5.0, 0), vec3(1.06, 6.0, 1.06), 0.07) + chip, (q.y - foot.y - teeth(q.xz, seed)) * 0.55);
   float joint = abs(fract(q.y / 1.7 - 0.55) - 0.5) * 1.7;
-  shaft += 0.05 * smoothstep(0.06, 0.0, joint);
+  shaft += 0.05 * smoothstep(0.06, 0.0, joint) + carved(q, 1.62) + carved(q, 8.35);
   float base = min(box(q - vec3(0, 0.32, 0), vec3(1.62, 0.34, 1.62), 0.07), box(q - vec3(0, 0.92, 0), vec3(1.34, 0.30, 1.34), 0.07)) + chip;
   vec3 disk = q - vec3(0.0, 2.55, -1.08);
   float gold = max(length(disk.xy) - 0.46, abs(disk.z) - 0.14);
   gold = min(gold, length(vec2(length(disk.xy) - 0.44, disk.z + 0.08)) - 0.10);
-  return nearer(vec2(gold, 2.0), nearer(vec2(shaft, 3.0), vec2(base, 4.0)));
+  return nearer(vec2(ivy(q, 1.06, foot.y, seed), 8.0), nearer(vec2(gold, 2.0), nearer(vec2(shaft, 3.0), vec2(base, 4.0))));
 }
 /** What lay between stump and crown: a length of shaft, and its crumbs. */
 vec2 fallen(vec3 p) {
@@ -134,18 +135,8 @@ vec2 amber(vec3 p) {
   ).join("\n  ")}
   return vec2(d, 5.0);
 }
-/** 6: a torn cloth off the ledge, here and there round the ring. */
-vec2 cloths(vec3 p) {
-  vec3 q = p - MIDDLE; float r = length(q.xz);
-  if (r < ROUND - 3.0) return vec2(ROUND - 1.6 - r, 6.0);
-  float step_ = 6.28318 / 10.0, a = atan(q.x, q.z), across = (mod(a + 0.10, step_) - step_ * 0.5) * ROUND, n = floor((a + 0.10) / step_);
-  if (leftOf(a) < 12.6) return vec2(1.2, 6.0);
-  float foot = 8.1 + 0.7 * abs(across) + 0.35 * sin(across * 7.0 + n);
-  float hang = r - ROUND + 0.95 + 0.10 * sin(across * 4.0 + n * 2.0) * smoothstep(12.2, 9.0, p.y);
-  return vec2(max(max(abs(across) - 0.95, abs(hang) - 0.05), max(p.y - 12.3, foot - p.y)) * 0.6, 6.0);
-}
 vec2 near_(vec3 p) {
-  vec2 d = nearer(stands(p), nearer(fallen(p), nearer(crumbs(p), nearer(thrown(p), nearer(amber(p), cloths(p))))));
+  vec2 d = nearer(stands(p), nearer(fallen(p), nearer(crumbs(p), nearer(thrown(p), nearer(amber(p), banner(p))))));
   for (int i = 0; i < ${PILLARS}; i++) d = nearer(d, pillar(p, uPillars[i], uTurned[i], float(i) * 1.37 + 0.2));
   return d;
 }
@@ -179,15 +170,9 @@ float tucked(vec3 p, vec3 n) {
   for (int i = 1; i < 5; i++) { float h = 0.14 * float(i * i) * 0.5; shut += (h - near_(p + n * h).x) / float(i * i); }
   return clamp(1.0 - 1.1 * shut, 0.0, 1.0);
 }
-vec3 sky(vec3 way) {
-  float high = clamp(way.y * 2.1, 0.0, 1.0);
-  vec3 c = mix(vec3(1.0, 0.80, 0.46), vec3(0.98, 0.72, 0.50), smoothstep(0.0, 0.26, high));
-  c = mix(c, vec3(0.32, 0.62, 0.68), smoothstep(0.22, 0.60, high));
-  c = mix(c, vec3(0.05, 0.30, 0.48), smoothstep(0.50, 1.15, high));
-  return clouded(c, vec2(atan(way.x, way.z), way.y));
-}
 vec3 stoneColor(vec3 p, vec3 n, float thing) {
   float used = worn(p * 0.8);
+  if (thing == 1.5) return vec3(0.34, 0.20, 0.12) * used;
   vec3 c = thing < 1.5 ? HONEY : PALE;
   if (thing == 4.0) c = GREY;
   c *= used;
@@ -207,7 +192,7 @@ vec3 stoneColor(vec3 p, vec3 n, float thing) {
   if (thing == 7.0) green = 0.0;
   return mix(c, MOSS * (0.75 + 0.5 * fbm3(p * 6.0)), green * (thing == 4.0 ? 0.95 : 0.75));
 }
-vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
+vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, float t_, out float glow) {
   glow = 0.0;
   float face = dot(n, normalize(SUN)), open_ = tucked(p, n), sun = face > 0.02 ? sunAt(p + n * 0.09) * smoothstep(0.02, 0.18, face) : 0.0;
   vec3 light = WARM * stepped(clamp(face, 0.0, 1.0) * sun, 5.0) * 1.0 + COOL * (0.55 + 0.45 * n.y) * open_ + vec3(0.42, 0.28, 0.14) * clamp(0.4 - n.y, 0.0, 1.0) * open_;
@@ -220,8 +205,16 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
     vec3 back = reflect(way, n);
     return mix(vec3(0.46, 0.22, 0.05), GOLD, stepped(0.5 + 0.5 * back.y, 4.0)) * (0.45 + 0.6 * light) + vec3(1.0, 0.94, 0.7) * pow(clamp(dot(back, normalize(SUN)), 0.0, 1.0), 14.0) * sun;
   }
-  if (thing == 6.0) return CLOTH * (0.8 + 0.4 * noise2(p.xy * vec2(9.0, 0.8))) * light;
-  return stoneColor(p, n, thing) * light;
+  if (thing == 8.0) { float tone = 0.65 * noise2(p.xy * 2.6) + 0.35 * noise2(p.xy * 9.0); return mix(vec3(0.16, 0.36, 0.13), vec3(0.50, 0.62, 0.20), tone) * (0.35 + 0.95 * light); }
+  if (thing == 9.0) {
+    // Thin cloth: the sun comes through its folds. A pale border along both sides.
+    vec3 q = p - uBanner.xyz; float up = q.y + 0.34 * clamp((q.x - 0.13) / uBanner.w, 0.0, 1.0) - 2.18;
+    vec3 c = mix(CLOTH * 1.35, PALE * 0.95, smoothstep(0.02, 0.0, abs(abs(up) - 0.52) - 0.05)); return c * (0.9 + 0.2 * noise2(p.xy * 9.0)) * (light + 0.22 * WARM);
+  }
+  vec3 c = stoneColor(p, n, thing) * light;
+  // Worn edges catch the sun.
+  float edge = smoothstep(0.012, 0.045, 0.07 + near_(p - n * 0.07).x) * step(t_, 34.0);
+  return c + vec3(1.0, 0.78, 0.44) * edge * (0.10 + 0.34 * sun);
 }
 vec3 hazed(vec3 c, float far) { return mix(c, HAZE, 0.62 * (1.0 - exp(-max(far - 17.0, 0.0) * 0.042))); }
 /** The nearest crack between slabs that have split on their own lines, and which slab it is. */
@@ -259,8 +252,10 @@ vec3 floorColor(vec3 p, float far, out float glow) {
   float split = stamped(p.xz - uStamp.xy, px);
   float cut = max(max(crack, small * 0.35) * (1.0 - 0.75 * drift), split);
   c = mix(c, SAND * (0.90 + 0.18 * noise2(p.xz * vec2(2.0, 7.0))), drift * 0.85);
-  float sun = sunAt(p + vec3(0, 0.03, 0)), open_ = tucked(p, vec3(0, 1, 0));
-  c *= WARM * 0.72 * sun + COOL * 1.05 * open_;
+  // The broken ring lets the low sun in by its gaps: pools of light, the widest round him.
+  float pool = smoothstep(0.40, 0.58, fbm2(turn(0.6) * p.xz * vec2(0.13, 0.30) + 7.0) + 0.30 * smoothstep(9.0, 2.0, length((p.xz - uStamp.xy) * vec2(0.8, 1.2))));
+  float sun = sunAt(p + vec3(0, 0.03, 0)) * mix(0.42, 1.0, pool), open_ = tucked(p, vec3(0, 1, 0));
+  c *= WARM * 0.80 * sun + COOL * 1.05 * open_;
   c = mix(c, vec3(0.22, 0.11, 0.06), min(cut * 1.6, 1.0) * 0.88);
   // The floor split where he put his foot down: amber shines out of the cracks.
   float hot = smoothstep(0.45, 1.0, split);
@@ -287,7 +282,7 @@ Seen before(vec3 from, vec3 way) {
     if (t > floor_ || t > 62.0) break;
     vec2 d = near_(p);
     if (d.x < 0.0006 * t + 0.0012) {
-      vec3 n = nearFacing(p, 0.006 + 0.0006 * t); float glow; vec3 c = nearColor(p, n, way, d.y, glow);
+      vec3 n = nearFacing(p, 0.006 + 0.0006 * t); float glow; vec3 c = nearColor(p, n, way, d.y, t, glow);
       return Seen(hazed(c, t), glow, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, d.y);
     }
     t += d.x * 0.84;
@@ -302,7 +297,7 @@ Seen before(vec3 from, vec3 way) {
 }
 Seen scene(vec3 from, vec3 way) {
   Seen s = before(from, way); vec4 dust = raised(from, way, s.far);
-  s.color = mix(s.color, dust.rgb, dust.a); s.glow = dust.a > 0.02 ? -min(dust.a * 1.12, 1.0) : s.glow;
+  s.color = shafts(mix(s.color, dust.rgb, dust.a), way, s.far); s.glow = dust.a > 0.02 ? -min(dust.a * 1.12, 1.0) : s.glow;
   return s;
 }
 `;
@@ -310,7 +305,7 @@ Seen scene(vec3 from, vec3 way) {
 const HOOVES = /* glsl */ `
 float on_(vec3 way) { vec3 on = meetPlane(0, uEye, way); return on.y - 0.085; }
 `;
-export const SCENE = COLORS + SHAPES + HOOVES + CLOUDS + PAINT;
+export const SCENE = COLORS + RUINS + SHAPES + HOOVES + SKY + PAINT;
 
 /** The late sun from low on the left, the teal sky in his shade, the warm floor from below. */
 export const LIT = /* glsl */ `
