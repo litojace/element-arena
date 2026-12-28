@@ -305,10 +305,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.signature": "Encuentra al que tiene sombra",
   "raid.info.gloomshade.blurb":
     "Un duende redondito de tinta viva con orejas de gato y cola de luna creciente. Mantén los faroles encendidos, encuentra al real entre sus copias y aléjate de los demás cuando avance la maldición.",
-  "raid.info.somnara.epithet": "El baku come-sueños",
+  "raid.info.somnara.epithet": "La luna que se durmió en su turno",
   "raid.info.somnara.signature": "Pisa las runas que solo ve el Soñador",
   "raid.info.somnara.blurb":
-    "Un baku gordito y dormilón con gorro de estrellas que merienda sueños. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarlo.",
+    "Una luna gordita que se quedó frita en pleno turno, con una red llena de los sueños que debía cuidar. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarla.",
   "raid.info.prismatail.epithet": "El caracol bola de disco",
   "raid.info.prismatail.signature": "Lleva el rayo de sol a su corazón",
   "raid.info.prismatail.blurb":

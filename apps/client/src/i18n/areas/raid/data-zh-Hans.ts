@@ -259,10 +259,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.signature": "找出有影子的那个",
   "raid.info.gloomshade.blurb":
     "一只圆滚滚、长着猫耳的活墨水精灵，尾巴是一弯新月。保持灯笼亮着，在分身中找到真身，诅咒蔓延时记得散开。",
-  "raid.info.somnara.epithet": "食梦貘",
+  "raid.info.somnara.epithet": "值班时睡着的月亮",
   "raid.info.somnara.signature": "踩出只有梦主能看到的符文",
   "raid.info.somnara.blurb":
-    "一只胖嘟嘟、困兮兮的貘，戴着星星睡帽，零食是梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
+    "胖嘟嘟的月牙值班时睡着了，网里兜满了它本该看守的梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
   "raid.info.prismatail.epithet": "迪斯科球蜗牛",
   "raid.info.prismatail.signature": "把阳光接力到它的心脏",
   "raid.info.prismatail.blurb":

@@ -293,10 +293,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.signature": "影がある1体を見つけよう",
   "raid.info.gloomshade.blurb":
     "三日月のしっぽを持つ、まるっこい猫耳の生きたインクの精。ランタンを灯し続けて、分身の中から本物を見つけ、呪いが忍び寄ったら散開しよう。",
-  "raid.info.somnara.epithet": "夢を食べるバク",
+  "raid.info.somnara.epithet": "居眠りしちゃったお月さま",
   "raid.info.somnara.signature": "ドリーマーだけに見えるルーンを踏もう",
   "raid.info.somnara.blurb":
-    "星柄のナイトキャップをかぶった、ぽっちゃり眠たげなバク。おやつは夢。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
+    "お仕事中に寝落ちした、ぽっちゃり三日月。見守るはずの夢は、網の中にどっさり。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
   "raid.info.prismatail.epithet": "ミラーボールのカタツムリ",
   "raid.info.prismatail.signature": "陽の光を心臓までリレーしよう",
   "raid.info.prismatail.blurb":

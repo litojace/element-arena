@@ -1,5 +1,5 @@
 /**
- * Ascendant Snoozaku: the evolved dream-eating baku on the Spire's fortieth
+ * Ascendant Snoozaku: the moon that dozed off, restless, on the Spire's fortieth
  * floor (docs/spire: "Ascendant bosses"). The raid's Snoozaku (Somnara's
  * id), pushed further through the same warning, deck and honesty machinery,
  * and built from its own rules (a private dream, runes called aloud, pads
