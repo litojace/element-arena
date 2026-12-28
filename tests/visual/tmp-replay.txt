@@ -1,0 +1,49 @@
+panel-scroll.spec.ts › hub panels scroll to their end at 852x393-island
+item-words-tablet.spec.ts › the Wardrobe's and the Shop's names read in full on a tablet and a desktop (es)
+fighters-languages.spec.ts › fighters and the fitting room in vi fit at 667x375
+ground-pinned.spec.ts › a skin's floor stays on the shadow through a jump at 1440x900
+new-collections.spec.ts › the new Look sets' pieces draw in Collections and play on the stage at 844x390
+match-sheet.spec.ts › raid: the briefing and the results take the whole screen at 1440x900
+battle-performance.spec.ts › profiles the raid4 battle client
+new-collections.spec.ts › arirang skins preview in the Shop at 1440x900
+my-pets.spec.ts › My Pets at 844x390
+cosmetic-review.spec.ts › real cosmetic reviews, consistent Mythical stages and fitted Shop frames at 844x280
+convenience.spec.ts › Settings → Your skills lists the fighter's skills at 1440x900
+arenas.spec.ts › Grumblecrag raid plays on the court with broken pillars
+knockout-pause.spec.ts › a knockout is seen before the round's break at 844x390
+item-preview.spec.ts › every Spire title reads whole in its preview, en at 1280x720
+fighter-prepaint.spec.ts › the room rasterizes the fighters it may see ahead; the briefing loads the hidden one
+lobby-dens.spec.ts › every den's birds perch still
+front-lobby-languages.spec.ts › Solo test's panel in ko at 667x375
+leave-red.spec.ts › 852x393 › Leave raid in Settings is red
+match-badge.spec.ts › the free-for-all round line in en at 852x393-island
+mobile-combat-layout.spec.ts › approved mobile combat arc fits 844x390
+journey.spec.ts › Journey rewards equip through the shared appearance route
+lobby-party-corner.spec.ts › Golden Hour's sticker clears the party ticket and the names (852x393 island)
+lobby.spec.ts › the party stage grows into the room a 844x390 phone has, leaving the Plaza around it, Golden Hour's sticker over PLAY
+battle-trial.spec.ts › fresh vertex buffers paint the same picture
+keeper-notes.spec.ts › what is said while the notes are played covers no control at 667x375 (en)
+lobby-own-scenes.spec.ts › voltkit-sun-dynasty's own victory plays whole in the Lobby
+lobby-ready.spec.ts › measure › phone-4x-slow raids
+lobby-party-corner.spec.ts › Golden Hour's sticker in a party reads whole in es (on, 667x375)
+lobby-dens.spec.ts › the Beach Hut's palm keeps its trunk still and rustles only its crown; its gulls perch
+lobby-rig-edges.spec.ts › no fighter is cut at its canvas's edge while greeting: bubble-entrance, portal-entrance, smoke-entrance
+my-pets.spec.ts › My Pets in vi at 667x375
+lobby-floor-camera.spec.ts › in the dojo den a party of four stands clear of the props
+lobby-ready.spec.ts › every Lobby panel is ready when the curtain lifts › ranks: no wait on a slow connection
+lobby-party-corner.spec.ts › no one in a party reaches the Journey's star (736x414, Golden Hour off)
+lobby-party-corner.spec.ts › PLAY's place for a member: picking, then Rejoin room (zh-Hans, 667x375)
+glass.spec.ts › phone: less scrolling › the player card is four tabs on a phone, each without scrolling
+dialog-outside-tap.spec.ts › a tap outside the dialog closes it at 844x390
+gamepad-poll.spec.ts › no controller, no polling; one connected, the menus poll it
+app-outdated.spec.ts › a browser, or an app that is up to date, says nothing
+front-lobby-languages.spec.ts › the Unlocked sheet, the Plaza's padlock and the Party sheet in ko at 667x375
+ipad-screen-pin.spec.ts › the hub goes back to the top once the keyboard closes
+ipad-landscape-gate.spec.ts › an upright iPad with a trackpad reads the title, and the Lobby asks to turn sideways
+founder-cosmetics.spec.ts › the Founder frame on the player card at 844x390
+login-errors.spec.ts › logging in explains a refusal in vi
+email-links.spec.ts › email-link page in en fits 844x390
+login-errors.spec.ts › signing up, a reset and the guest pass explain a refusal in es
+front-lobby-languages.spec.ts › the Unlocked sheet, the Plaza's padlock and the Party sheet in ja at 667x375
+glass.spec.ts › the hub on a phone › the toast stays off an open panel on a phone
+email-links.spec.ts › a log-in before confirming offers to send the link again

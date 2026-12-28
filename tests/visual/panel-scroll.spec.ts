@@ -13,6 +13,7 @@ import { fingerWorks, scrollSweep } from "./scroll-sweep";
 import { pinShopClock } from "./shop-clock";
 import { watchForStuck } from "./stuck-page";
 import { PageFrozen } from "./touch-answer";
+import { dump } from "./tmp-dump";
 
 // Every panel across the game: when its content is longer than the panel,
 // a finger can scroll to the end of it, and nothing is cut off by a box
@@ -352,6 +353,7 @@ async function closeAll(page: Page) {
 async function sweepScreens(page: Page, screens: Screen[], report: Report) {
   for (const screen of screens) {
     try {
+      if (screen.name === "missions") await dump(page, "before Journey");
       await closeAll(page);
       await screen.open(page);
       await settle(page);

@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from "@playwright/test";
 import { whereStuck } from "./stuck-page";
+import { dump } from "./tmp-dump";
 
 /** One finger's event, as the browser's own input takes it. */
 export interface Touch {
@@ -48,6 +49,7 @@ export async function sendTouch(
   if (await answers(sent, ms)) return;
   // Given up on: its late failure, when the page closes, is no news.
   sent.catch(() => undefined);
+  if (ms === ANSWER_MS) await dump(page, "touch").catch((e) => console.log("DIAG dump failed", String(e)));
   const spot = touch.touchPoints[0];
   const which = `${touch.type}${spot ? ` at ${Math.round(spot.x)},${Math.round(spot.y)}` : ""} got no answer in ${ms / 1000} s`;
   const runs = await answers(
