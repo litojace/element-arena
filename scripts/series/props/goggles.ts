@@ -17,6 +17,9 @@ const GLASSES = 17.6,
 /** How wide a sliver of the band is, and how far it goes on under the next. */
 const SLIVER = 0.25,
   UNDER = 0.12;
+/** They slip about one glass, so far from the brow's middle: the other one
+ *  hangs, and this one hardly rises off the head. */
+const HANGS_FROM = 9;
 /** Beyond all of it, up, down and to the side. */
 const FAR = 60;
 
@@ -24,19 +27,21 @@ const FAR = 60;
 export const turnedAt = (x: number) => 1 - ease(Math.abs(x), GLASSES, EDGE);
 
 type Matrix = [number, number, number, number, number, number];
-/** What a slip by `askew` radians does to the sliver round `x`, about the
- *  brow: a turn as far as the glasses go, nothing at the band's end. */
+/** What a slip by `askew` radians does to the sliver round `x`: a turn as
+ *  far as the glasses go, nothing at the band's end. */
 export function bentAt(x: number, askew: number): Matrix {
   const k = turnedAt(x),
     step = 1e-3,
     grows = (turnedAt(x + step) - turnedAt(x - step)) / (2 * step),
     cos = Math.cos(askew) - 1,
     sin = Math.sin(askew);
-  const [across, up] = [cos * x * grows, sin * x * grows];
+  const about = askew > 0 ? -HANGS_FROM : HANGS_FROM,
+    arm = (x - about) * grows,
+    [across, up] = [cos * arm, sin * arm];
   return [
     ...([1 + k * cos + across, k * sin + up] as const),
     ...([-k * sin, 1 + k * cos] as const),
-    ...([-across * x, -up * x] as const),
+    ...([-across * x - k * cos * about, -up * x - k * sin * about] as const),
   ];
 }
 /** The slivers, left to right: the glasses are one, and each of its ends. */
