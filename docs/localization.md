@@ -33,6 +33,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                                                 | translated |
 | Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`), stickers (`storystickers.*`) | translated |
 | Story mode: the Keepers' notes (`storynotes.*`)                                                                               | translated |
+| Story mode: what a champion says in the Lobby to its friend (`storyquips.*`)                                                  | translated |
 | The age gate's statements, account deletion messages                                                                          | English    |
 | Privacy policy, terms, store listings                                                                                         | English    |
 
