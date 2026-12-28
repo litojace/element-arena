@@ -5,6 +5,7 @@
  * turns and fades them. What each is: ../sheets.ts.
  */
 import { smoothstep } from "../../animation/fade-curves";
+import { faceLight, hump } from "../waves";
 import { COLUMNS, SHEETS, frameAt, type SheetName, type Tone } from "../sheets";
 
 /** The water's light and dark side, by day and by night ("r,g,b"). */
@@ -49,9 +50,6 @@ function pixels(
   g.putImageData(img, 0, 0);
   return cv;
 }
-/** A soft hump: 1 in the middle, 0 from `r` away. */
-const hump = (d: number, r: number) => 1 - smoothstep(0, r, Math.abs(d));
-
 /** Rings of swell, 1 across at the outer one: two ridges, uneven round. */
 const ring = (size: "ring-day" | "ringlet-day", tone: Tone) => {
   const { w, h } = SHEETS[size];
@@ -119,34 +117,6 @@ const inFrame = (x: number, y: number, w: number, h: number) => ({
   v: (y % h) / h,
 });
 
-/** Waves that close on themselves across a tile and round the loop:
- * whole cycles across, down and in time. */
-const CROSSING = [
-  [2, 3, 1, 1],
-  [-1, 4, 1, 0.9],
-  [3, 2, -1, 0.7],
-  [1, -5, 2, 0.75],
-  [-3, 5, 2, 0.6],
-  [4, 5, 1, 0.5],
-  [-2, 7, -2, 0.5],
-  [5, -4, 2, 0.35],
-] as const;
-const SUM = CROSSING.reduce((s, w) => s + w[3], 0);
-const STEPS = 4096;
-const SINE = Float32Array.from({ length: STEPS }, (_, i) =>
-  Math.sin((i / STEPS) * Math.PI * 2),
-);
-/** The tile's height at (u, v) and the loop's moment, each 0..1. */
-export function height(u: number, v: number, t: number) {
-  let h = 0;
-  for (let i = 0; i < CROSSING.length; i++) {
-    const [kx, ky, w, a] = CROSSING[i];
-    const c = kx * u + ky * v - w * t + i * 0.37;
-    h += a * SINE[((c - Math.floor(c)) * STEPS) & (STEPS - 1)];
-  }
-  return h / SUM;
-}
-
 /** The face of the water: crests lit, their backs dark, flat water clear.
  * `melt`: how much of it stands at a height 0..1 of a frame. */
 const face = (
@@ -156,22 +126,8 @@ const face = (
 ) => {
   const { w, h, frames } = SHEETS[name];
   return relief(w * COLUMNS, h * (frames / COLUMNS), tone, (x, y) => {
-    const { f, u, v } = inFrame(x, y, w, h),
-      t = f / frames,
-      up = height(u, v, t),
-      // Up the wave's face, toward the far side: what it shows the sky.
-      slope = height(u, v + 0.012, t) - height(u, v - 0.012, t),
-      s = slope * 3.6,
-      // The thin bright line where the lit face turns over.
-      crest = hump(s - 0.62, 0.2) * smoothstep(0, 0.35, up);
-    return (
-      melt(v) *
-      (s > 0
-        ? smoothstep(0.42, 0.95, s) * 0.5 +
-          smoothstep(0.1, 0.6, s) * 0.1 +
-          crest * 0.22
-        : -smoothstep(0.16, 0.9, -s) * 0.6)
-    );
+    const { f, u, v } = inFrame(x, y, w, h);
+    return melt(v) * faceLight(u, v, f / frames);
   });
 };
 const whole = () => 1;

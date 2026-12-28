@@ -1,12 +1,12 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   PAINTED_DIR,
   WATER_DIR,
   inputsHash,
 } from "../../scripts/water-paint/inputs.mjs";
-import { height } from "../../apps/client/src/water/paint/pieces";
+import { height } from "../../apps/client/src/water/waves";
 import {
   COLUMNS,
   LOOP,
@@ -53,19 +53,27 @@ describe("the water's painted pieces", () => {
 
   it("are never painted by the game", () => {
     const client = join(WATER_DIR, ".."),
-      painters = join(WATER_DIR, "paint"),
-      importers = readdirSync(client, { recursive: true, encoding: "utf8" })
-        .filter((f) => f.endsWith(".ts"))
-        .map((f) => join(client, f))
-        .filter((f) => dirname(f) !== painters)
-        .filter((f) =>
-          [
-            ...readFileSync(f, "utf8").matchAll(
-              /(?:from|import\()\s*["'](\.[^"']+)["']/g,
-            ),
-          ].some(([, to]) => dirname(join(dirname(f), to)) === painters),
-        );
-    expect(importers).toEqual([]);
+      /** The client's files, not themselves painters, that import `what`. */
+      importers = (what: (file: string) => boolean) =>
+        readdirSync(client, { recursive: true, encoding: "utf8" })
+          .filter((f) => f.endsWith(".ts"))
+          .map((f) => join(client, f))
+          .filter((f) => basename(dirname(f)) !== "paint")
+          .filter((f) =>
+            [
+              ...readFileSync(f, "utf8").matchAll(
+                /(?:from|import\()\s*["'](\.[^"']+)["']/g,
+              ),
+            ].some(([, to]) => what(join(dirname(f), to))),
+          );
+    expect(
+      importers((f) => dirname(f) === join(WATER_DIR, "paint")),
+      "the painter",
+    ).toEqual([]);
+    expect(
+      importers((f) => f === join(WATER_DIR, "waves")),
+      "the swell's shape, too slow for a frame",
+    ).toEqual([]);
   });
 
   it("fit a phone's largest texture, in whole rows of frames", () => {
