@@ -7,6 +7,7 @@
  *   npx tsx scripts/loading-art/references.ts            # all of them
  *   npx tsx scripts/loading-art/references.ts skins      # or: welcome, bosses
  *   npx tsx scripts/loading-art/references.ts skins tidefin-hon-viet ...
+ *   npx tsx scripts/loading-art/references.ts bosses prismatail ...
  *
  * - skins: every Legendary and Mythical skin the scenes in
  *   apps/client/src/loading-art.ts use, to docs/loading-art-references/.
@@ -82,23 +83,24 @@ async function drawLooks(looks: [champion: CharacterId, skin?: string][]) {
   });
 }
 
-/** How wide a cell each needs (the battle's pixels), wings and gills in. */
+/** How wide a cell each needs (the battle's pixels): wings, gills and eyes in. */
 const SPAN: Partial<Record<RaidBossId, number>> = {
   emberwing: 380,
   tidewyrm: 360,
   somnara: 290,
+  prismatail: 360,
   "storm-twins": 340,
 };
-/** From the front, ¾, the side and the back, in the 2.0 design ("a"). */
-function drawBosses() {
+/** From the front, ¾, the side and the back, as the game draws them now. */
+function drawBosses(bosses: readonly RaidBossId[]) {
   mkdirSync(BOSSES_OUT, { recursive: true });
-  for (const boss of RAID_BOSS_ORDER) {
+  for (const boss of bosses) {
     const out = `${BOSSES_OUT}/${boss}.png`;
     // The twins get a row each.
     const shown = boss === "storm-twins" ? `${boss}:0,${boss}:1` : boss;
     const span = SPAN[boss] ?? 270;
     const zoom = String(510 / span);
-    const args = [out, shown, zoom, "0,45,90,180", "a", String(span)];
+    const args = [out, shown, zoom, "0,45,90,180", "2.0", String(span)];
     execFileSync("npx", ["tsx", "scripts/boss-redesign/stand.ts", ...args]);
     console.log(out);
   }
@@ -113,4 +115,7 @@ if (!only || only === "skins")
   );
 if (!only || only === "welcome")
   await drawLooks(WELCOME.map((champion) => [champion]));
-if (!only || only === "bosses") drawBosses();
+if (!only || only === "bosses")
+  drawBosses(
+    RAID_BOSS_ORDER.filter((id) => !names.length || names.includes(id)),
+  );

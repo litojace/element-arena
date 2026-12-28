@@ -305,10 +305,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "Bước theo rune chỉ Người Mơ thấy",
   "raid.info.somnara.blurb":
     "Một bé baku mũm mĩm, ngái ngủ, đội mũ ngủ đầy sao và ăn vặt bằng giấc mơ. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
-  "raid.info.prismatail.epithet": "Ốc sên vỏ lăng kính",
+  "raid.info.prismatail.epithet": "Ốc sên cõng quả cầu gương",
   "raid.info.prismatail.signature": "Chuyền tia nắng tới tim nó",
   "raid.info.prismatail.blurb":
-    "Một bé ốc sên kiêu kỳ, lấp lánh, mang vỏ xoắn bằng pha lê lăng kính tách ánh sáng thành cầu vồng. Trái tim nó sáng trong vòng xoắn sau lớp khiên: chuyền tia nắng từ người này sang người khác tới khi chạm tim và phá vỡ khiên.",
+    "Một bé ốc sên kiêu kỳ, lấp lánh, cõng quả cầu gương làm vỏ, chói tới mức ở trong nhà cũng phải đeo kính râm trái tim. Trái tim nó sáng trên quả cầu sau lớp khiên: chuyền tia nắng từ người này sang người khác tới khi chạm tim và phá vỡ khiên.",
   "raid.info.emberwing.epithet": "Kéo trời xuống",
   "raid.info.emberwing.signature": "Thắp ba lư lửa cùng lúc",
   "raid.info.emberwing.blurb":

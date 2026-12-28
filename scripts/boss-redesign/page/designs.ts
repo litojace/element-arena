@@ -8,6 +8,8 @@ import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
+  // What the game draws now, whichever design each boss is on.
+  "2.0": BOSSES_2_0,
   // The first 2.0 pictures; Prismell has a design of our own since.
   a: { ...BOSSES_2_0, prismatail: PRISMELL_A },
   // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).

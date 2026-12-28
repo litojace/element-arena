@@ -264,5 +264,8 @@ its eyes on long stalks, heart sunglasses. Searched on 27 December, on
 | Website raid stage, `img/raids/prismatail-fight-*`                         | Done, with its words in the six languages                                                     |
 | Story chapter 5 and the finale                                             | Given out once the chapters are in 2.0; `cast/prismell-rig.ts` poses feelers it no longer has |
 
+Still the first body: the README's Spire picture (`docs/readme/spire.webp`,
+the Ascendant Prismell on floor 50) and its words there.
+
 Not touched: the README's raid and the website's phone show Lumiwick, and
 `boss-skills/sheets/prismell` holds only crystals.
