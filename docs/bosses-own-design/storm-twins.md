@@ -60,7 +60,9 @@ floor under it.
 
 `npx tsx scripts/boss-redesign/clip.ts <out> <scene> game`, scenes `twins-link-far`,
 `twins-link-near`, `twins-link-bent`, `twins-attacks`, `twins-together`
-(Ascendant), `twins-last-chapter`: `storm-twins-umbrella-*.mp4` here.
+(Ascendant), `twins-last-chapter`, all six in one film: `storm-twins-umbrella-high.mp4`
+and `storm-twins-umbrella-low.mp4`. Stills of them: `storm-twins-umbrella-moments.webp`.
+Every mood, from the front and the side: `storm-twins-umbrella-faces.webp`.
 
 ## The next PR
 
