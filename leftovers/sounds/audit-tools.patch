@@ -1,0 +1,202 @@
+diff --git a/scripts/skill-sfx/captions.ts b/scripts/skill-sfx/captions.ts
+index 3bf86918d..426862695 100644
+--- a/scripts/skill-sfx/captions.ts
++++ b/scripts/skill-sfx/captions.ts
+@@ -27,7 +27,7 @@ const page = ({ title, label, colour }: Caption) => `<!doctype html><style>
+   p { width: max-content; margin: 0 0 8px; padding: 10px 22px;
+       background: ${INK}; line-height: 1.25; }
+ </style><main>
+-  <p style="font-size: 64px; color: ${CREAM}">${title}</p>
++  <p style="font-size: 64px; color: #ffc629">${title}</p>
+   <p style="font-size: 40px; color: ${colour}">${label}</p>
+ </main>`;
+ 
+diff --git a/scripts/skill-sfx/heard.spec.ts b/scripts/skill-sfx/heard.spec.ts
+new file mode 100644
+index 000000000..7efe42279
+--- /dev/null
++++ b/scripts/skill-sfx/heard.spec.ts
+@@ -0,0 +1,77 @@
++// Which recordings start in each dump: HEARD="a.json b.json" OUT=<file>
++import { expect, test } from "@playwright/test";
++import { readFileSync, writeFileSync } from "node:fs";
++import { dirname, resolve, basename } from "node:path";
++import { fileURLToPath } from "node:url";
++import { asSeat } from "../pvp-video/timeline";
++const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
++for (const spec of process.env.HEARD!.split(" ")) {
++  const [file, seatText, beforeFile] = spec.split("@");
++  test(`heard ${basename(file)}`, async ({ page }) => {
++    test.setTimeout(900_000);
++    page.on("console", (m) => {
++      if (m.type() === "error" || m.type() === "warning") console.log(m.text().slice(0, 300));
++    });
++    const dump = JSON.parse(readFileSync(file, "utf8"));
++    const snaps = dump.snaps.map((s: object) => asSeat(s, Number(seatText ?? 0)));
++    const before = beforeFile ? JSON.parse(readFileSync(beforeFile, "utf8")) : undefined;
++    await page.addInitScript(() => {
++      const w = window as any;
++      w.__log = [];
++      const make = OfflineAudioContext.prototype.createBufferSource;
++      OfflineAudioContext.prototype.createBufferSource = function () {
++        const src = make.call(this);
++        const start = src.start;
++        const ctx = this;
++        src.start = function (when = 0, offset = 0, length?: number) {
++          w.__log.push({
++            t: Math.max(when, ctx.currentTime),
++            buf: src.buffer?.duration, 
++            offset: src.loop ? src.loopStart : offset,
++            loop: src.loop,
++          });
++          return length === undefined ? start.call(src, when, offset) : start.call(src, when, offset, length);
++        };
++        return src;
++      };
++    });
++    await page.goto("/");
++    const r = await page.evaluate(
++      async ({ root, snaps, before, cues }) => {
++        const src = (f: string) => `/@fs${root}/${f}`;
++        const game = await import(src("scripts/skill-sfx/offline-game.ts"));
++        const sheets: any = {};
++        const kits: any = await import(src("apps/client/src/skill-audio/kits/index.ts"));
++        for (const c of new Set(snaps[0].players.map((p: any) => p.character)) as any) {
++          const sheet = kits.CHAMPION_SOUNDS[c]?.sheet; if (!sheet) continue;
++          const b = await (await fetch(sheet.url)).arrayBuffer();
++          const x = new OfflineAudioContext(2, 1, 32000);
++          sheets["skill:" + c] = { duration: (await x.decodeAudioData(b)).duration, clips: sheet.clips };
++        }
++        const g = "apps/client/src/sounds/game/";
++        for (const n of ["fight","courts","match","menus","cragmuff","inkpurr","lumiwick","prismell","snoozaku","tidelotl","twins"]) {
++          const m: any = await import(src(`${g}${n}.ts`));
++          const sheet: any = Object.values(m).find((v: any) => v?.clips);
++          const bytes = await (await fetch(sheet.url)).arrayBuffer();
++          const ctx = new OfflineAudioContext(2, 1, 32000);
++          sheets[n] = { duration: (await ctx.decodeAudioData(bytes)).duration, clips: sheet.clips };
++        }
++        const { dropped } = await game.playMatch(snaps, { sounds: "new", music: false, before, cues });
++        return { sheets, log: (window as any).__log, dropped };
++      },
++      { root: ROOT, snaps, before, cues: dump.cues },
++    );
++    const lead = 1 + (before?.seconds ?? 0);
++    const heard: any[] = [];
++    for (const e of r.log) {
++      for (const [name, s] of Object.entries<any>(r.sheets)) {
++        if (Math.abs((e.buf ?? -1) - s.duration) > 1e-3) continue;
++        const clip = Object.keys(s.clips).find((c) => Math.abs(s.clips[c].at - e.offset) < 2e-3);
++        heard.push({ sheet: name, clip: clip ?? `?${e.offset}`, t: +(e.t - lead).toFixed(2) });
++      }
++    }
++    writeFileSync(`${process.env.OUT}/${basename(file)}`, JSON.stringify({ skills: dump.skills, tick: dump.tick, n: snaps.length, heard, total: r.log.length, sheets: Object.fromEntries(Object.entries<any>(r.sheets).map(([k, v]) => [k, { d: v.duration, clips: Object.keys(v.clips) }])) }));
++    expect(heard.length).toBeGreaterThan(0);
++    console.log(basename(file), "heard", heard.length, "of", r.log.length);
++  });
++}
+diff --git a/scripts/skill-sfx/offline-game.ts b/scripts/skill-sfx/offline-game.ts
+index 621516ff2..a29d402fe 100644
+--- a/scripts/skill-sfx/offline-game.ts
++++ b/scripts/skill-sfx/offline-game.ts
+@@ -33,6 +33,8 @@ export interface OfflineOptions {
+   bedLevels?: { yours: number; others: number };
+   /** What the menus play on the way in (game-sfx/intro.spec.ts). */
+   before?: Before;
++  /** What only your own screen plays (AudioManager.cue), and when (s). */
++  cues?: { at: number; id: string }[];
+ }
+ /** The seconds before the first snapshot, and each sound asked for in them. */
+ export interface Before {
+@@ -66,7 +68,14 @@ function runningContext(seconds: number) {
+ 
+ export async function playMatch(
+   snaps: WireSnapshot[],
+-  { sounds, music, bedsOnly = false, bedLevels, before }: OfflineOptions,
++  {
++    sounds,
++    music,
++    bedsOnly = false,
++    bedLevels,
++    before,
++    cues = [],
++  }: OfflineOptions,
+ ) {
+   const start = LEAD + (before?.seconds ?? 0);
+   const seconds = start + snaps.length / RULES.tick + 1;
+@@ -153,11 +162,14 @@ export async function playMatch(
+     });
+   snaps.forEach((snap, i) => {
+     const at = i / RULES.tick;
++    const pressed = cues.filter((cue) => Math.round(cue.at * RULES.tick) === i);
+     void ctx.suspend(start + at).then(async () => {
+       // Sounds that ended meanwhile say so (audio.ts counts its voices).
+       await new Promise((done) => setTimeout(done));
+       snapshotAt = at;
+       hear(snap);
++      for (const { id } of pressed)
++        audio.cue(id as Parameters<AudioManager["cue"]>[0]);
+       await ctx.resume();
+     });
+   });
+diff --git a/scripts/skill-sfx/play-match.spec.ts b/scripts/skill-sfx/play-match.spec.ts
+index c3a862597..1b88c5633 100644
+--- a/scripts/skill-sfx/play-match.spec.ts
++++ b/scripts/skill-sfx/play-match.spec.ts
+@@ -85,6 +85,7 @@ test("the game's sound of a round", async ({ page }) => {
+       music: MUSIC,
+       bedLevels,
+       before,
++      cues: dump.cues,
+     });
+     writeFileSync(join(OUT, `${sounds}.wav`), Buffer.from(wav, "base64"));
+     expect(loudest, `${sounds}.wav is silent`).toBeGreaterThan(0.01);
+diff --git a/scripts/skill-sfx/rare-clip.ts b/scripts/skill-sfx/rare-clip.ts
+new file mode 100644
+index 000000000..796c98991
+--- /dev/null
++++ b/scripts/skill-sfx/rare-clip.ts
+@@ -0,0 +1,44 @@
++// The clip of what was never heard: each cut in its order, old then new or new alone.
++import { execFileSync } from "node:child_process";
++import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { drawCaptions } from "./captions";
++const F = "/tmp/claude-0/s/942005895929/scratchpad/film", OUT = process.argv[2], W = "/tmp/claude-0/s/942005895929/scratchpad/rareclip";
++// dump, scene, has an old sound of its own, number and name
++const LIST: [string, string, boolean, string][] = [
++  ["hits", "miss", true, "1. Your shot misses: ink in your eyes"],
++  ["hits", "ambush", true, "2. Ambush: you hit from hiding"],
++  ["hits", "ex", true, "3. Your EX is ready to go"],
++  ["cragmuff", "down-mate", false, "4. A teammate goes down"],
++  ["cragmuff", "ring", false, "5. The floor starts to close in"],
++  ["twins", "falls", false, "6. Storm Twins: Crackle falls"],
++  ["twins", "up", false, "7. Storm Twins: Crackle gets up"],
++  ["cragmuff", "charge", true, "8. Cragmuff charges, then turns back"],
++  ["inkpurr", "snuff#0", true, "9. Inkpurr's lantern: long warning"],
++  ["inkpurr", "snuff#1", true, "9. In its last chapter: short warning"],
++  ["prismell", "links", false, "10. Prismell's light, 1 to 6"],
++  ["snoozaku", "dream", true, "11. Snoozaku's dream steps, 1 to 6"],
++];
++rmSync(W, { recursive: true, force: true }); mkdirSync(W, { recursive: true });
++const cuts = LIST.flatMap(([d, id, old, title]) => {
++  const [name, n = "0"] = id.split("#");
++  const s = JSON.parse(readFileSync(`${F}/rare-${d}.json`, "utf8")).skills.filter((x: any) => x.id === name)[Number(n)];
++  const one = { d, title, from: s.from as number, to: s.to as number };
++  return [...(old ? [{ ...one, wav: "today", label: "TODAY", colour: "#f6ead0" }] : []), { ...one, wav: "new", label: "NEW", colour: "#ffc629" }];
++});
++// 9: long old, short old, long new, short new, so the pair is heard together.
++const nine = cuts.filter((c) => c.title.startsWith("9.")), at = cuts.indexOf(nine[0]);
++cuts.splice(at, nine.length, ...["today", "new"].flatMap((v) => nine.filter((c) => c.wav === v)));
++const [width, height] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", `${F}/rare-hits/phone-30fps.mp4`], { encoding: "utf8" }).trim().split(",").map(Number);
++const captions = await drawCaptions(cuts, { width, height }, W);
++let t = 0; const table: object[] = [];
++cuts.forEach((c, i) => {
++  const len = c.to - c.from;
++  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${F}/rare-${c.d}/phone-30fps.mp4`, "-ss", `${c.from}`, "-t", `${len}`, "-i", `${F}/rare-${c.d}/${c.wav}.wav`, "-i", captions[i],
++    "-filter_complex", `[0:v]trim=start_frame=${Math.round(c.from * 30)}:end_frame=${Math.round(c.to * 30)},setpts=N/30/TB[f];[f][2:v]overlay=0:0:eof_action=repeat,fps=30[v];[1:a]afade=t=in:d=0.03,afade=t=out:st=${len - 0.12}:d=0.12,asetpts=PTS-STARTPTS[a]`,
++    "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-c:a", "pcm_s16le", `${W}/${i}.mov`], { stdio: "inherit" });
++  table.push({ at: +t.toFixed(3), len: +len.toFixed(3), ...c }); t += len;
++});
++writeFileSync(`${W}/list.txt`, cuts.map((_, i) => `file '${W}/${i}.mov'`).join("\n"));
++writeFileSync(`${W}/table.json`, JSON.stringify(table));
++execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", `${W}/list.txt`, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], { stdio: "inherit" });
++console.log("seconds", t.toFixed(1), "cuts", cuts.length);
