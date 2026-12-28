@@ -91,11 +91,11 @@ export const SLOW_DAY: SceneScript = {
       until: SLOW.toVoltkit,
       view: { x: 730, y: 480, zoom: 4.65 },
     },
-    cut(SLOW.toVoltkit, { x: 577, y: 480, zoom: 4.9 }),
+    cut(SLOW.toVoltkit, { x: 577, y: 471, zoom: 4.9 }),
     {
       at: SLOW.toVoltkit,
       until: SLOW.toBoth,
-      view: { x: 577, y: 480, zoom: 5.2 },
+      view: { x: 577, y: 471, zoom: 5.2 },
     },
     cut(SLOW.toBoth, { x: 640, y: 470, zoom: 3.4 }),
     {

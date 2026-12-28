@@ -204,6 +204,7 @@ npx tsx scripts/series/check-build.mts
 npx tsx scripts/series/check-steps.mts
 npx tsx scripts/series/check-stretches.mts
 npx tsx scripts/series/check-mouths.mts
+npx tsx scripts/series/check-bands.mts
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
@@ -286,6 +287,14 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       the door; whoever speaks opens the mouth (`check-mouths.mts`); no jerk where
       two pages' stretches meet (`check-stretches.mts`); the steps' sound at 1:37.
       It goes to the coordinator first. Nobody has listened to it
+- [x] Gate 2, the fifth cut: `renders/ep1-gate2-moving-cut-5.mp4` (28 Dec, the same
+      length, size and sound): what the coordinator marked in the fourth. The
+      band of slipped goggles stays round the head: only the glasses turn
+      (`props/goggles.ts`, `check-bands.mts`); a wing shows behind the box; a
+      whole mouth at 0:59; captions clear of ears and fur (0:15, 0:38, 1:24,
+      2:01); small puddles on the road after the rain
+      (`props/rain-puddle.ts`). Before and after: `renders/ep1-cut-5-mended.jpg`.
+      Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)

@@ -4,7 +4,7 @@ The whole film as it is in code, 2:52.6 long (at most 2:55), vertical 1080x1920.
 Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
 **28 Dec 2026: the camera, the order and the times are settled here.** The stills are from the
-fourth cut (2:52.6), with the new arms. What changed since the third (2:44.2):
+fifth cut (2:52.6), with the new arms. What changed since the third (2:44.2):
 
 | What                                                | Shots        | Time          |
 | --------------------------------------------------- | ------------ | ------------- |
