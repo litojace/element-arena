@@ -3,12 +3,11 @@
 import { shippedPage } from "../kit/shipped";
 import type { TwinsDesign } from "../twins/design";
 import { BUILD } from "./build";
-import { RUBBER } from "./cords/rubber";
-import { inHalves, plugPieces } from "./pieces";
+import { plugPieces } from "./pieces";
 
 export const TWINS_PLUG: TwinsDesign = {
   name: "plug",
   build: BUILD,
-  pieces: () => plugPieces(inHalves(RUBBER)),
+  pieces: plugPieces,
   picture: shippedPage("twins-plug"),
 };

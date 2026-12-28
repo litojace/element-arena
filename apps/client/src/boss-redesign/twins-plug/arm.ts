@@ -6,8 +6,7 @@ import { clamp } from "../kit/color";
 import { vec, type Pt } from "../kit/view";
 import type { TwinStage } from "../twins/skeleton";
 import type { Pre } from "../twins/shape";
-import { jointAt, tipAt } from "./cord";
-import type { Reach } from "./cords/along";
+import { jointAt, tipAt, type Reach } from "./cord";
 import { FRONT, onRig } from "./shape";
 
 export interface Limb {
@@ -22,7 +21,7 @@ export const LIMBS: Limb[] = [
   { reach: "leg", way: 1 },
 ];
 /** Where they leave the bell: up inside it, behind its hem. */
-export const ROOTS: Record<Pre, Record<Reach, Pt>> = {
+const ROOTS: Record<Pre, Record<Reach, Pt>> = {
   fz: {
     arm: onRig("fz", FRONT.at(vec(43, 111, -8))),
     leg: onRig("fz", FRONT.at(vec(25, 101, 6))),
@@ -43,8 +42,6 @@ const limp = (q: TwinPose) => clamp(q.droop) * clamp(q.gray);
 
 /** Which arm Fizz waves, and how high. */
 const WAVES = { way: -1, up: 1.3, bend: 0.12 };
-/** How far out an arm hangs, for its foot to clear a leg's. */
-const CLEAR = { fz: 0.06, ck: 0.2 };
 /** How a cord hangs: as the pose has it, held to something, or on the floor. */
 export function bendOf(
   stage: Pick<TwinStage, "q" | "twin" | "yaw">,
@@ -75,9 +72,7 @@ function hanging(
     down = limp(q),
     // They stream out behind it as it turns away.
     stream = Math.sin(yaw) * (reach === "leg" ? 0.3 : 0.2) * (1 - down),
-    open =
-      q.spread * (reach === "arm" ? 0.95 : 0.55) +
-      (reach === "arm" ? CLEAR[pre] * (1 - down) : 0),
+    open = q.spread * (reach === "arm" ? 0.95 : 0.55),
     waves = reach === "arm" && !twin && way === WAVES.way ? (q.wave ?? 0) : 0;
   return {
     root,

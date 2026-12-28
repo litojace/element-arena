@@ -7,7 +7,7 @@ import type { TwinBuild, TwinStage } from "../twins/skeleton";
 import type { Pre } from "../twins/shape";
 import { CHAPTERS } from "../twins/temper";
 import { ARCS } from "../twins/veins";
-import { bendOf, LIMBS, reachOf, type Limb } from "./arm";
+import { bendOf, LIMBS, reachOf } from "./arm";
 import { VEINS } from "./bell";
 import { FACELESS } from "./cap";
 import { HALVES } from "./cord";
@@ -16,8 +16,8 @@ import { MOODS, type Mood } from "./palette";
 import { CAP_VIEWS, onRig, slideOf, ZAP } from "./shape";
 import { ZAP_SHAPES } from "./spark";
 
-export const PRE: Pre[] = ["fz", "ck"];
-export const moodIn = (phase: number) => MOODS[phase - 1];
+const PRE: Pre[] = ["fz", "ck"];
+const moodIn = (phase: number) => MOODS[phase - 1];
 /** A cap's drawing: prongs are only ever calm or glowing, a back has no face. */
 export const capPiece = (v: number, mood: Mood, gilt?: boolean) =>
   `cap_${v}_${v > FACELESS ? "calm" : mood}${gilt ? "_gilt" : ""}`;
@@ -28,7 +28,7 @@ export const capMoodOf = (pre: Pre, phase: number): Mood => {
 
 const chapterOf = (phase: number) => CHAPTERS[phase - 1];
 /** Lay a part as its chapter has it, over the last chapter's while it turns. */
-export function mooded<Look>(
+function mooded<Look>(
   { q }: TwinStage,
   lookIn: (phase: number) => Look,
   lay: (look: Look, alpha: number, was: string) => void,
@@ -42,20 +42,12 @@ export function mooded<Look>(
   lay(now, turning ? turned : 1, "");
 }
 
-/**
- * How deep a cord is: all of them hang from inside the bell, behind its hem.
- * Turned, the ones on our side are over the ones on the far side.
- */
-export const depthOf = ({ yaw }: TwinStage, { way }: Limb, j: number) =>
-  -3 + j * 0.01 + (-way * Math.sin(yaw) > 0.3 ? 0.05 : 0);
-
-export function cords(stage: TwinStage) {
+function cords(stage: TwinStage) {
   const { q, twin, raw } = stage,
     pre = PRE[twin];
   LIMBS.forEach((limb, j) => {
     const { reach, way } = limb,
       b = bendOf(stage, pre, limb, j),
-      deep = depthOf(stage, limb, j),
       { elbow } = reachOf(pre, limb, q, b),
       at = {
         root: { ...b.root, rot: b.rot },
@@ -73,7 +65,7 @@ export function cords(stage: TwinStage) {
             rot,
             sx: way,
             alpha,
-            dz: deep + (half === "tail" ? 0.004 : 0),
+            dz: -3 + j * 0.01 + (half === "tail" ? 0.004 : 0),
           },
         );
       }
@@ -224,9 +216,7 @@ export const CORE = 1.06;
 const AURA = 2.75;
 /** How far a nod slides the face down, per radian. */
 const NOD = 13;
-/** How it lays its four limbs, behind its bell. */
-export type LimbsLaid = (stage: TwinStage) => void;
-export const partsWith = (limbs: LimbsLaid): Omit<TwinBuild, "temper"> => ({
+export const PARTS: Omit<TwinBuild, "temper"> = {
   plug: plugAt,
   behind(stage) {
     const { q, twin, raw } = stage,
@@ -238,7 +228,7 @@ export const partsWith = (limbs: LimbsLaid): Omit<TwinBuild, "temper"> => ({
       sy: AURA,
       dz: -9,
     });
-    limbs(stage);
+    cords(stage);
     if (q.exposed > 0.02)
       raw("heart", `${pre}_heart`, 0, CORE * TWIN_A, {
         alpha: q.exposed,
@@ -289,4 +279,4 @@ export const partsWith = (limbs: LimbsLaid): Omit<TwinBuild, "temper"> => ({
     charge(stage);
     arcs(stage);
   },
-});
+};

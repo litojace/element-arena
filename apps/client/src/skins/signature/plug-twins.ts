@@ -1,6 +1,9 @@
 import { vec } from "../../boss-redesign/kit/view";
-import { jointAt, tipAt } from "../../boss-redesign/twins-plug/cord";
-import type { Reach } from "../../boss-redesign/twins-plug/cords/along";
+import {
+  jointAt,
+  tipAt,
+  type Reach,
+} from "../../boss-redesign/twins-plug/cord";
 import type { Pre } from "../../boss-redesign/twins/shape";
 import { mix } from "../fx-timing";
 import { faded } from "./pens";
