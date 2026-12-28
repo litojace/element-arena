@@ -64,6 +64,8 @@ export const storymap = {
   "storymap.kind.waves": "Waves",
   "storymap.kind.elite": "Elite",
   "storymap.kind.keeper": "Keeper",
+  "storymap.kind.medley": "Seven notes",
+  "storymap.kind.first-tussle": "First tussle",
   "storymap.play": "Play",
   "storymap.locked.stage": "Clear the stage before it first",
   "storymap.goals": "Three stars",
@@ -87,6 +89,8 @@ export const storymap = {
   "storymap.stamp.list": "Story stamps",
   "storymap.stamp.earned": "{region}: Keeper beaten",
   "storymap.stamp.gold": "{region}: every star",
+  // The finale has no Keeper to beat.
+  "storymap.book.stamp.todoFinale": "Finish the story to stamp this page",
   "storymap.book.chests": "Star chests",
   "storymap.book.chest": "{n} stars",
   "storymap.book.chest.got": "Opened",

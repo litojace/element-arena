@@ -159,6 +159,7 @@ export const PET_SKIN_PRICES: Record<Rarity, number> = {
 /** Accessories, each made for one species (pet-art.ts draws them). */
 export const PET_ACCESSORIES = {
   sproutling: [
+    "twig-fork",
     "flower-crown",
     "acorn-cap",
     "mushroom-cap",
@@ -315,6 +316,7 @@ export type PetMotif =
   | "reef"
   | "moon"
   | "moss"
+  | "leaf-coat"
   | "stars"
   | "firefly"
   | "frost"
@@ -1304,9 +1306,29 @@ export const PET_CLASSIC_SKINS = Object.fromEntries(
 export const PET_SKINS: readonly PetSkin[] = PET_SPECIES_IDS.flatMap((sp) =>
   SEEDS[sp].skins.map((s) => skinFrom(sp, s)),
 );
+/** Looks only Story mode gives (docs/story-rewards.md): never on sale. */
+export const FIRST_NOTE = skinFrom("sproutling", {
+  ...E(
+    "First Note",
+    "first-note",
+    "A fork of twigs, a coat of new leaves and a tune stuck in its head.",
+    {
+      body: "#dba878",
+      belly: "#fff1dc",
+      accent: "#5fae4c",
+      trim: "#a9e07e",
+    },
+    "twig-fork",
+    "notes",
+  ),
+  motif: "leaf-coat",
+});
+export const STORY_PET_SKINS: readonly PetSkin[] = [FIRST_NOTE];
 export const PET_SKIN_BY_ID: Readonly<Record<string, PetSkin>> =
   Object.fromEntries(
-    [...Object.values(PET_CLASSIC_SKINS), ...PET_SKINS].map((s) => [s.id, s]),
+    [...Object.values(PET_CLASSIC_SKINS), ...PET_SKINS, ...STORY_PET_SKINS].map(
+      (s) => [s.id, s],
+    ),
   );
 export const classicPetSkin = (species: PetSpecies) =>
   PET_CLASSIC_SKINS[species].id;

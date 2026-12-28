@@ -20,7 +20,7 @@ import type {
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
 import { friendColor, friendFace, friendHeartsMarkup } from "../friend-hearts";
-import { stageLabel } from "../stage-label";
+import { finaleLabel, stageLabel } from "../stage-label";
 import { chapterFriends, heartsOf, nextHeart, type NextHeart } from "./friends";
 import { rewardBits } from "./reward-view";
 
@@ -37,9 +37,11 @@ function nextLine(next: NextHeart, champion: CharacterId, page: StoryChapter) {
       ? t("storymap.friend.keeper")
       : t("storymap.friend.keeperIn", { n });
   const stage = stageLabel(next.stage.id, false);
-  return here
-    ? t("storymap.friend.stage", { stage })
-    : t("storymap.friend.stageIn", { stage, n });
+  if (here) return t("storymap.friend.stage", { stage });
+  // The finale goes by its name, never by a number.
+  return next.chapter.keeper
+    ? t("storymap.friend.stageIn", { stage, n })
+    : `${finaleLabel()} · ${t("storymap.friend.stage", { stage })}`;
 }
 
 export function friendsBlock(

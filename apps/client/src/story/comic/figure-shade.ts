@@ -91,7 +91,8 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
 
 /** How far right of the picture's middle, in the panel's heights. */
 const across = ({ spot, share, inPicture }: Stand) =>
-  ((spot.x - 50) / 100) * (inPicture ? FRAME.w / FRAME.h : PAGE_SHAPE * share);
+  ((spot.x - 50) / 100) * (inPicture ? FRAME.w / FRAME.h : PAGE_SHAPE * share) +
+  ((spot.aside ?? 0) * spot.height) / 100;
 
 /** The way from a point on the floor to the figure, as it lies on the floor. */
 function awayFrom(point: GroundPoint, stand: Stand) {
@@ -160,7 +161,7 @@ function contactOf(stance: Stance, stand: Stand, floats: number) {
 
 /** How wide a body its cast is of, in figure heights: a shell or a round
  *  belly over its feet is wider than the whole figure is on average. */
-const bodyWide = ({ figure, stance: { breadth, low } }: PaintedPose) =>
+export const bodyWide = ({ figure, stance: { breadth, low } }: PaintedPose) =>
   Math.max(breadth, low.right - low.left) / (figure.bottom - figure.top);
 
 /** How far across an end lies at `up`: straight on past its last points. */
@@ -223,6 +224,17 @@ function cutAlong(
   return `polygon(${edge.join(", ")})`;
 }
 
+/** How far right of the figure's middle its feet are, in figure heights. */
+export function feetAside(
+  { figure, stance }: PaintedPose,
+  stand: Stand,
+  floats: number,
+) {
+  const tall = figure.bottom - figure.top;
+  const { left, right } = contactOf(stance, stand, floats);
+  return (left + right - figure.left - figure.right) / 2 / tall;
+}
+
 /** The shadow's place and shape, as `.sc-shade`'s style. */
 export function shadeStyle(
   painted: PaintedPose,
@@ -232,7 +244,6 @@ export function shadeStyle(
 ): Record<string, string> {
   const { figure, stance } = painted;
   const tall = figure.bottom - figure.top;
-  const middle = (figure.left + figure.right) / 2;
   const under = contactOf(stance, stand, floats);
   const feet = (under.right - under.left) / tall;
   const wide = stand.up
@@ -240,7 +251,7 @@ export function shadeStyle(
     : Math.max(NARROWEST, feet * PAST_FEET);
   const strip = stand.up && !stand.onDeep;
   const flat = strip ? FLAT_UP : FLAT;
-  const aside = ((under.left + under.right) / 2 - middle) / tall / wide;
+  const aside = feetAside(painted, stand, floats) / wide;
   const cast = castEllipse(
     bodyWide(painted) / 2,
     light ? fallOf(light, stand) : { x: 0, down: 0 },
@@ -261,7 +272,7 @@ export function shadeStyle(
     bottom: `${floor}%`,
     height: `${stand.spot.height * wide * flat}%`,
     "aspect-ratio": `${1 / flat}`,
-    "--aside": percent(aside),
+    "--aside": percent(aside + (stand.spot.aside ?? 0) / wide),
     "--down": percent(strip ? BELOW_FEET_UP : BELOW_FEET),
     // (The cast's own box is one figure height square.)
     "--cast-size": percent(1 / (wide * flat)),

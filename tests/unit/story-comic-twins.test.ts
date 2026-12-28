@@ -196,8 +196,9 @@ describe("the Storm Twins in a comic", () => {
     }
   });
 
-  // Fizz's end of the ribbon is gold and drawn on the left.
-  it("Fizz is on the left of Crackle wherever both are in a panel", () => {
+  // Fizz's end of the ribbon is gold and drawn on the left. (Without it, in
+  // the finale, they stand as each page has them.)
+  it("Fizz is on the left of Crackle wherever they hold the ribbon", () => {
     let together = 0;
     for (const comic of COMICS)
       for (const page of comic.pages)
@@ -206,7 +207,7 @@ describe("the Storm Twins in a comic", () => {
             panel.actors.find((a) => a.who === who)?.spot.x;
           const fizz = x("fizz");
           const crackle = x("crackle");
-          if (fizz === undefined || crackle === undefined) return;
+          if (!x("ribbon") || !fizz || !crackle) return;
           together++;
           expect(fizz, `${comic.id}/${page.id}/${i}`).toBeLessThan(crackle);
         });

@@ -31,6 +31,7 @@ export const DRIFTDOCK = {
   barnacle: captain(TEACUP),
   barnacleAdrift: captain(TEACUP, BUBBLE),
   bosun: villager("Bosun", "water", "pet-shellkin-sailor"),
+  newcomer: villager("Newcomer", "water", "pet-shellkin-classic"),
   coral: villager("Coral", "water", "pet-shellkin-coral"),
   puddle: villager("Puddle", "water", "pet-shellkin-reef"),
   flurry: villager("Flurry", "water", "pet-sproutling-frost"),

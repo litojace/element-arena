@@ -2,19 +2,31 @@ import type { RaidState, RaidWarning } from "../../../packages/shared/src/raid";
 import { arenaViewport, PHONE_PVP_ZOOM } from "./arena-viewport";
 import type { CameraView } from "./follow-camera";
 
+/**
+ * How much further than the court the whole-court view reaches, over it and
+ * under it (world px): who stands by its top edge has a head to show, and a
+ * computer's skill row covers the bottom of the view.
+ */
+export interface CourtSpan {
+  above: number;
+  below: number;
+}
+const COURT_ONLY: CourtSpan = { above: 0, below: 0 };
+
 /** Fit the entire raid below its HUD, uniformly and without following a raider. */
 export function raidCameraView(
   width: number,
   height: number,
   hudBottom = 0,
+  { above, below }: CourtSpan = COURT_ONLY,
 ): CameraView {
   width = Math.max(1, width);
   height = Math.max(1, height);
   const top = Math.max(0, Math.min(height - 1, hudBottom));
-  const zoom = Math.min(width / 1600, (height - top) / 900);
+  const zoom = Math.min(width / 1600, (height - top) / (900 + above + below));
   return {
     x: 800,
-    y: 450 - top / (2 * zoom),
+    y: 450 + (below - above) / 2 - top / (2 * zoom),
     zoomX: zoom,
     zoomY: zoom,
     fighterX: 1,
@@ -29,8 +41,11 @@ const RAIDER_MARGIN = 0.62;
 /** The same up and down, while the boss wears something you must read (headroom). */
 const RAIDER_MARGIN_READING = 0.8;
 type Point = { x: number; y: number };
-/** The boss, and how far over its feet something must stay readable (world px; none: 0). */
-export type RaidCameraBoss = Point & { headroom?: number };
+/**
+ * The boss, how far over its feet something must stay readable (none: 0),
+ * and the room it needs each side of it (CONTROL_PAD by default); world px.
+ */
+export type RaidCameraBoss = Point & { headroom?: number; room?: number };
 const clamp = (n: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, n));
 
@@ -340,7 +355,7 @@ export function raidFollowCentre(
   }
   if (boss) {
     // The boss clear of the controls too, where that keeps the raider clear.
-    const [blo, bhi] = clearBand(boss.x, zoom, width, sides);
+    const [blo, bhi] = clearBand(boss.x, zoom, width, sides, boss.room);
     if (Math.max(lo, blo) <= Math.min(hi, bhi)) vx = clamp(vx, blo, bhi);
   }
   vx = lo <= hi ? clamp(vx, lo, hi) : raider.x;
@@ -410,11 +425,13 @@ export class RaidCamera {
     threats: readonly Point[] = [],
     /** A Keeper's phase holds this in view (raidStageView). */
     stage?: RaidStage,
+    /** What the whole-court view holds besides the court. */
+    span: CourtSpan = COURT_ONLY,
   ): CameraView {
     width = Math.max(1, width);
     height = Math.max(1, height);
     const top = Math.max(0, Math.min(height - 1, hudBottom));
-    const overview = raidCameraView(width, height, top);
+    const overview = raidCameraView(width, height, top, span);
     const fresh = key !== this.identity || this.zoom <= 0;
     const size = `${width}x${height}`;
     if (

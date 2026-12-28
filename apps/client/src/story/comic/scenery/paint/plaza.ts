@@ -35,6 +35,10 @@ const JETS = {
   teal: hex("#2fd3c0"),
   violet: hex("#8d63ff"),
   lilac: hex("#cf9dff"),
+  yellow: hex("#ffe27a"),
+  orange: hex("#ff8a4f"),
+  spark: hex("#ffd65b"),
+  green: hex("#7fcf6a"),
   plain: hex("#a9e4ff"),
 } satisfies Record<string, RGB>;
 
@@ -131,6 +135,10 @@ export const PLAZA_SET = {
     "fountain-jet-teal": { ...JET_BOX, paint: (c) => jet(c, JETS.teal) },
     "fountain-jet-violet": { ...JET_BOX, paint: (c) => jet(c, JETS.violet) },
     "fountain-jet-lilac": { ...JET_BOX, paint: (c) => jet(c, JETS.lilac) },
+    "fountain-jet-yellow": { ...JET_BOX, paint: (c) => jet(c, JETS.yellow) },
+    "fountain-jet-orange": { ...JET_BOX, paint: (c) => jet(c, JETS.orange) },
+    "fountain-jet-spark": { ...JET_BOX, paint: (c) => jet(c, JETS.spark) },
+    "fountain-jet-green": { ...JET_BOX, paint: (c) => jet(c, JETS.green) },
     "fountain-jet-plain": { ...JET_BOX, paint: (c) => jet(c, JETS.plain) },
     "fountain-jet-glints": { ...JET_BOX, paint: jetGlints },
     "fountain-bench": { ...BENCH_BOX, scale: 1, paint: dimmed(bench, 0.3) },

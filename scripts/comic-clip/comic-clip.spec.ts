@@ -9,8 +9,9 @@
  *
  * Options: LANGS=en,vi (default en); SIZE=844x390; STRIP=1 for frames
  * 0.2 s apart on sheets instead of a clip (STRIP=0.1 for closer ones),
- * each frame cut to the comic's page; REPLY=2 picks the second answer to
- * each question (the last one, where it has fewer), whose own page the
+ * each frame cut to the comic's page; YOU=<champion> for who the player is
+ * (somebody the panels don't already show); REPLY=2 picks the second answer
+ * to each question (the last one, where it has fewer), whose own page the
  * first never shows; FFMPEG=<path>.
  *
  * Time is stepped, never real: the page runs on Playwright's clock and its
@@ -35,6 +36,8 @@ const [WIDTH, HEIGHT] = (process.env.SIZE ?? "844x390").split("x").map(Number);
 /** Seconds between a strip's frames, or 0 for a clip. */
 const STRIP =
   Number(process.env.STRIP ?? 0) === 1 ? 0.2 : Number(process.env.STRIP ?? 0);
+/** Who the player is; the harness's own if none is named. */
+const YOU = process.env.YOU;
 const OUT = resolve(process.env.OUT ?? "comic-clips");
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 const FPS = 30;
@@ -72,7 +75,7 @@ async function step(page: Page, frame: number) {
 
 /** The comic open at its first frame, on the stepped clock. */
 async function openStepped(page: Page, id: string) {
-  await call(page, "openFilmed", id);
+  await call(page, "openFilmed", { id, you: YOU });
   const comic = page.locator(".story-comic");
   await expect
     .poll(

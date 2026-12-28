@@ -299,6 +299,11 @@
     align-items: safe center;
     gap: 0 28px;
   }
+  /* A chest's card makes the pay taller than a phone's sheet: beside the
+     middle of it, the last goal would lie under the sheet's end. */
+  :root[data-ui="poster"] .story-sheet .story-cols.has-chest {
+    align-items: start;
+  }
   :root[data-ui="poster"]
     .story-sheet
     .story-cols
@@ -389,4 +394,8 @@
   position: relative;
   width: 34px;
   height: 34px;
+}
+:root[data-ui="poster"] .story-sheet .story-pay .item-pet {
+  width: 44px;
+  height: 44px;
 }

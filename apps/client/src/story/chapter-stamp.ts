@@ -2,12 +2,18 @@
  * A chapter's stamp (docs/story-rewards.md, "The chapter stamp"): its
  * Keeper's note in a ring. One drawing for the World Notebook and the
  * player card; styles: themes/poster/story-stamp.css.
+ *
+ * The finale has no Keeper and its note is DO again, as chapter 1's is: its
+ * own colour, round it once it is gold, tells them apart. It gives the
+ * story's end away: a card shows it only to who has finished it too.
  */
+import { FINALE_CHAPTER } from "../../../../packages/shared/src/story/chapters/finale";
 import type { StoryChapterState } from "../../../../packages/shared/src/story/progress";
 import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
-import { t } from "../i18n";
+import { t, type MessageKey } from "../i18n";
 import { esc } from "../ui/components";
-import { regionColor } from "./world/region-look";
+import { chapterFinished } from "./finished-chapters";
+import { isFinaleRegion, regionColor } from "./world/region-look";
 import { noteOf, regionName } from "./world/region-words";
 
 /**
@@ -40,24 +46,50 @@ export function stampLook(
 }
 
 export function stampMark(order: number, look: StampLook, className = "") {
-  const note = noteOf(order);
+  const won = look !== "empty";
+  const note = noteOf(order, won);
   const classes = [
     "story-stamp",
     LOOK[look],
     WIDE.test(note) ? "is-wide" : "",
     className,
   ].filter(Boolean);
-  return `<span class="${classes.join(" ")}" style="--k:${regionColor(order)}"><b>${esc(note)}</b>${look === "gold" ? STAR : ""}</span>`;
+  return `<span class="${classes.join(" ")}" style="--k:${regionColor(order, won)}"><b>${esc(note)}</b>${look === "gold" ? STAR : ""}</span>`;
 }
+
+/** The line beside it in the Notebook: what it is, or how to get the next. */
+const LINE: Record<StampLook, MessageKey> = {
+  empty: "storymap.book.stamp.todo",
+  earned: "storymap.book.stamp.earned",
+  gold: "storymap.book.stamp.gold",
+};
+export const stampLine = (order: number, look: StampLook) =>
+  t(
+    look === "empty" && isFinaleRegion(order)
+      ? "storymap.book.stamp.todoFinale"
+      : LINE[look],
+  );
+
+/** What a card's stamp says aloud; the finale has no Keeper to have beaten. */
+function stampLabel({ order, gold }: ChapterStamp) {
+  const region = regionName(order, true);
+  if (gold) return t("storymap.stamp.gold", { region });
+  return isFinaleRegion(order)
+    ? region
+    : t("storymap.stamp.earned", { region });
+}
+
+/** Whether this player may see that stamp, on anybody's card. */
+const stampShown = ({ order }: ChapterStamp) =>
+  !isFinaleRegion(order) || chapterFinished(FINALE_CHAPTER.id);
 
 /** The stamps a player earned, on their card; nothing before the first. */
 export function cardStamps(stamps: readonly ChapterStamp[] | undefined) {
-  if (!stamps?.length) return "";
-  const items = stamps
+  const shown = stamps?.filter(stampShown);
+  if (!shown?.length) return "";
+  const items = shown
     .map(({ order, gold }) => {
-      const label = t(gold ? "storymap.stamp.gold" : "storymap.stamp.earned", {
-        region: regionName(order),
-      });
+      const label = stampLabel({ order, gold });
       return `<li title="${esc(label)}" aria-label="${esc(label)}">${stampMark(order, gold ? "gold" : "earned")}</li>`;
     })
     .join("");

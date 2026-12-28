@@ -3,6 +3,7 @@ import { STAR_SOUNDS } from "./files/stars";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import { STORY_FINALE_SOUNDS } from "./files/story-finale";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
@@ -40,6 +41,7 @@ const ALL = {
   ...STORY_PROMENADE_SOUNDS,
   ...STORY_PEAKS_SOUNDS,
   ...STORY_COILWORKS_SOUNDS,
+  ...STORY_FINALE_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
@@ -56,6 +58,7 @@ export const SOUND_SETS = [
   STORY_PEAKS_SOUNDS,
   STORY_CHAPTER_1_SOUNDS,
   STORY_COILWORKS_SOUNDS,
+  STORY_FINALE_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;

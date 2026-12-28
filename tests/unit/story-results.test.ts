@@ -9,6 +9,8 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryStage } from "../../packages/shared/src/story/types";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 import { ANSWERED_MECHANICS } from "../../packages/shared/src/story/goal-fit";
+import { STORY_ESCORTS } from "../../packages/shared/src/story/escort";
+import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { setLocale, t } from "../../apps/client/src/i18n";
@@ -76,6 +78,9 @@ const EVERY_GOAL: StarGoal[] = [
   { kind: "keeper-feat" },
   { kind: "first-try" },
   { kind: "escort-above", health: 0.5 },
+  { kind: "no-note-missed" },
+  { kind: "lands-under", seconds: 45 },
+  { kind: "bump-back", seconds: 0.5 },
 ] as StarGoal[];
 
 /** A stage to say a goal of: a Keeper whose captain borrows, so any goal fits. */
@@ -269,10 +274,16 @@ describe("the server's result", () => {
 });
 
 describe("the sheet", () => {
-  const markup = async (result?: unknown, won = true) => {
+  const markup = async (
+    result?: unknown,
+    won = true,
+    raid?: object,
+    stageId = "c1-t2",
+  ) => {
     const { storyResultsMarkup } = await results();
-    const state = ROOM({ stageId: "c1-t2", encore: false });
+    const state = ROOM({ stageId, encore: false });
     if (!won) state.winner = "p2";
+    if (raid) state.raid = raid as never;
     const html = storyResultsMarkup(state, ME, result as never, true);
     const count = (re: RegExp) => (html.match(re) ?? []).length;
     return { html, count };
@@ -377,6 +388,41 @@ describe("the sheet", () => {
     expect(html).toContain(esc(t("story.result.lostNote")));
     expect(count(/<i class="is-lit/g)).toBe(0);
     expect(html).not.toContain("story-pay");
+  });
+
+  it("after a loss with somebody to look after: a friend's words, not the note", async () => {
+    const lost = {
+      stageId: "c1-t2",
+      encore: false,
+      status: "lost",
+      stars: 0,
+      seconds: 40,
+    };
+    const said = STORY_ESCORTS.fawnfare.lost!;
+    const { html } = await markup(lost, false, { message: said, elapsed: 40 });
+    expect(html).toContain(esc(said));
+    expect(html).not.toContain(esc(t("story.result.lostNote")));
+    // Any other line the fight ended on isn't one.
+    const other = { message: STORY_LINES.finaleDraw, elapsed: 40 };
+    expect((await markup(lost, false, other)).html).toContain(
+      esc(t("story.result.lostNote")),
+    );
+  });
+
+  it("ends First Tussle on its own line: nobody won it", async () => {
+    const tussle = { ...SAVED, stageId: "finale-t5" };
+    const drawn = { message: STORY_LINES.finaleDraw, elapsed: 4 };
+    const { html } = await markup(tussle, true, drawn, "finale-t5");
+    expect(html).toContain(`<h2>${t("story.line.finaleDraw")}</h2>`);
+    expect(html).not.toContain(t("story.result.cleared"));
+    // The Octave has no line of its own; a bark in a fight is no ending.
+    for (const [stageId, message] of [
+      ["finale-t4", ""],
+      ["finale-t3", STORY_LINES.finaleHid],
+    ] as const)
+      expect(
+        (await markup({ ...SAVED, stageId }, true, { message }, stageId)).html,
+      ).toContain(`<h2>${t("story.result.cleared")}</h2>`);
   });
 
   /** The sheet's buttons, first to last: each id and its look. */

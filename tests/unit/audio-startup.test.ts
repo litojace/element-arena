@@ -523,6 +523,21 @@ it("loads the Keepers' notes as the Plaza asks, and plays them, not their recipe
   expect(ctx.oscillators).toHaveLength(oscillators);
   expect(audio.sounds.ready("story-note-sol")).toBeDefined();
 });
+
+it("a floor game's notes are asked for behind its loading screen, not in its fight", () => {
+  const told = (story: object) => matchSounds({ story } as Snapshot);
+  const seven = ["do", "re", "mi", "fa", "sol", "la", "ti"];
+  const octave = told({ octave: {} });
+  for (const note of seven) expect(octave).toContain(`story-held-${note}`);
+  expect(octave).toEqual(
+    expect.arrayContaining(["story-keeper-note", "story-fawn-hum"]),
+  );
+  // Both rooms end on the eighth note, over the seven held.
+  for (const sounds of [octave, told({ tussle: {} })])
+    expect(sounds).toEqual(
+      expect.arrayContaining(["story-seven-held", "story-eighth-note"]),
+    );
+});
 it("loads a comic's own recordings before it opens, and no other", async () => {
   allowed = true;
   const { audio, fetched } = withSounds();

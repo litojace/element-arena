@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { drawnAsChampion } from "../../apps/client/src/battle/scene-draw";
 import { fullHealth } from "../../apps/client/src/battle/full-health";
 import { BODIES } from "../../apps/client/src/story/bodies/bodies";
-import { escortShare } from "../../apps/client/src/story/bodies/escort-bar";
+import { escortBar } from "../../apps/client/src/story/bodies/escort-bar";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { STORY_ESCORTS } from "../../packages/shared/src/story/escort";
 import { openStage } from "../helpers/story-room";
@@ -28,8 +28,8 @@ describe("whoever a stage asks you to look after", () => {
     const full = STORY_ESCORTS[body].health;
     expect(fullHealth(seen, seat)).toBe(full);
     seat.hp = full / 4;
-    expect(escortShare(seen, seat.id)).toBe(0.25);
-    expect(escortShare(seen, "me")).toBeUndefined();
+    expect(escortBar(seen, seat.id, 0)?.share).toBe(0.25);
+    expect(escortBar(seen, "me", 0)).toBeUndefined();
   });
   it("is somebody in chapter 4", () => {
     expect(ESCORTED.map(([id]) => id)).toContain("c4-t7");

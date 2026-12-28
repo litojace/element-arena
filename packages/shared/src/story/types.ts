@@ -32,11 +32,22 @@ export type StoryBotLevel = "easy" | "normal" | "hard";
 /**
  * What a stage is, which decides the room it runs in (04-systems.md,
  * section 3): a duel, a team fight or a free-for-all in `Arena` with bots,
- * waves and an elite in a Spire room, the Keeper in its raid. A stage's
- * rules (below) change any of them.
+ * waves and an elite in a Spire room, the Keeper in its raid, and a floor
+ * game (below) on the Spire's open floor. A stage's rules (below) change
+ * any of them.
  */
 export type StoryStageKind =
-  "duel" | "teams" | "ffa" | "waves" | "elite" | "keeper";
+  "duel" | "teams" | "ffa" | "waves" | "elite" | "keeper" | StoryFloorGameId;
+
+/**
+ * A stage that is one game of its own, with nobody to beat: the finale's
+ * Octave (octave-game.ts) and First Tussle (first-tussle.ts).
+ */
+export const STORY_FLOOR_GAMES = ["medley", "first-tussle"] as const;
+export type StoryFloorGameId = (typeof STORY_FLOOR_GAMES)[number];
+/** The floor game a stage's kind is, if it is one. */
+export const floorGameOf = (kind: StoryStageKind) =>
+  STORY_FLOOR_GAMES.find((g) => g === kind);
 
 /**
  * Where a stage is fought: one of the game's courts, the Spire's court of a

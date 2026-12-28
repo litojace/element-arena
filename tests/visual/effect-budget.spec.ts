@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { LIMITS } from "./effect-limits";
 
 /**
  * Effect budget: no champion's skills may ask the GPU for much more than
@@ -27,7 +28,7 @@ import {
  *
  * If a new kit fails: make its effect lighter (fewer or smaller glows,
  * fewer particles, shorter trails), or, if it really must be heavier, say
- * so in the pull request and raise the limit below on purpose.
+ * so in the pull request and raise the limit in effect-limits.ts on purpose.
  * EFFECT_BUDGET_MEASURE=1 prints every champion's numbers instead.
  *
  * Casts and the fixture's server ticks use unsmoothed rendered-frame
@@ -42,22 +43,6 @@ import {
  * every interval it missed (a local change, not committed): on 18 Nov 2026
  * Cindrake read 1.3 glow and 2.4 smoke that way, against 0.4 and 1.3 here.
  */
-/**
- * About twice the heaviest kit seen in any run on 10 Nov 2026: glow 0.30
- * screens (Sunbara, Pyranda), smoke 0.52 (Cindrake), particles 218
- * (Pyranda). Which frame a run catches varies a cast's peak by up to about
- * 40% (Cindrake's glow measured 0.21 to 0.29), so the margin is wide enough
- * that a faster machine catching the true peak does not fail, and narrow
- * enough that a kit twice as heavy as any we ship does.
- */
-const LIMITS = {
-  /** Additive glow light, in screens. */
-  glowCover: 0.6,
-  /** Soft smoke and flame bodies, in screens. */
-  softCover: 1,
-  /** Live particles (the engine's hard cap is 700). */
-  particles: 450,
-};
 const MEASURE = !!process.env.EFFECT_BUDGET_MEASURE;
 /**
  * A skin collection every caster wears (its id after the champion's, e.g.

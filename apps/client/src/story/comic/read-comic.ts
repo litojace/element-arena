@@ -15,10 +15,10 @@ import type { ComicAudio } from "./comic-sounds";
 import type { Comic } from "./comic-types";
 import type { ComicYou } from "./comic-stage";
 
-/** You, as the comics draw you: your fighter, in the skin it wears. */
-const you = (): ComicYou => ({
-  champion: selected,
-  skin: wornSkin(selected) ?? null,
+/** You in a comic: your fighter (or `champion`), in the skin you wear. */
+export const asYou = (champion = selected): ComicYou => ({
+  champion,
+  skin: wornSkin(champion) ?? null,
 });
 
 /** Open this comic as you; rejects with story screens off. */
@@ -31,7 +31,7 @@ export async function readAsYou(
     return Promise.reject(
       new Error("read-comic: story screens are off in this build"),
     );
-  return openComic(comic, you(), audio, opening);
+  return openComic(comic, asYou(), audio, opening);
 }
 
 /** Open the comic `id`; rejects on an id no comic has, or with story screens off. */
@@ -53,5 +53,5 @@ export async function readComic(
 /** Get the comic `id` ready while the page is idle: it opens sooner. */
 export function prepareComic(id: string) {
   const comic = comicById(id);
-  if (comic && storyScreensAllowed()) prepareStage(comic, you());
+  if (comic && storyScreensAllowed()) prepareStage(comic, asYou());
 }

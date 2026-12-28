@@ -9,6 +9,7 @@ import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { setLocale, t } from "../../apps/client/src/i18n";
+import { itemFacts } from "../../apps/client/src/item-preview";
 import { esc } from "../../apps/client/src/ui/components";
 import {
   prizeSource,
@@ -82,6 +83,20 @@ describe("a reward on a card", () => {
     expect(html).toContain('data-wm-title="Rising Spark"');
     const chest = WITH_PRIZES.chests.find((c) => c.stars === 12)!;
     expect(rewardBits(chest.reward)).toContain('data-wm-item="prism-frame"');
+  });
+
+  it("shows a pet skin as its pet, with its own name, kind and rarity", () => {
+    const html = rewardBits({
+      coins: 5,
+      items: [{ id: "pet-sproutling-first-note", since: 1 }],
+    });
+    expect(html).toContain('data-wm-item="pet-sproutling-first-note"');
+    expect(html).toContain('data-pet-skin="pet-sproutling-first-note"');
+    expect(itemFacts("pet-sproutling-first-note")).toMatchObject({
+      name: "First Note",
+      kind: t("shop.petBadge.pet"),
+      rarity: "epic",
+    });
   });
 
   it("leaves out an item this build can't picture", () => {

@@ -10,8 +10,7 @@ x-<its name without the ending>, and run:
 import sys
 
 import librosa
-import numpy as np
-from sound_cut import SR, Cutter, fade, mix, speed
+from sound_cut import Cutter, fade, mix, speed, straighten
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
@@ -19,18 +18,6 @@ load, save = cut.load, cut.save
 # mm~: a short hum that lifts a little and comes back, by the voice of the
 # Vale's Hum, run 2.2 times as fast so it is somebody very small.
 save("story-mm", fade(speed(load("ghostly_humming.ogg", 1.1, 2.9), 2.2), 0.05, 0.22))
-
-
-
-def straighten(y, hz):
-    """A hummed note held at exactly `hz`: each moment run at its own speed."""
-    hop = 512
-    pitch, voiced, _ = librosa.pyin(y, fmin=90, fmax=500, sr=SR, hop_length=hop)
-    known = np.flatnonzero(voiced)
-    frames = np.arange(len(y)) / hop
-    own = np.interp(frames, known, pitch[known])
-    turns = np.cumsum(own) / hz
-    return np.interp(np.arange(int(turns[-1])), turns, y)
 
 
 # A Keeper's note, at DO (C5; the cue's semitones raise it): a bell, and the

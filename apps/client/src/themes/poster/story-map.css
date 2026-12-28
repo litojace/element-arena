@@ -475,6 +475,13 @@
 :root[data-ui="poster"] .wm-line.is-dim {
   color: var(--head-dim);
 }
+/* What a stop keeps to itself: its question mark beside the word. */
+:root[data-ui="poster"] .wm-line.wm-secret {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper);
+}
 :root[data-ui="poster"] .wm-locked-line {
   display: flex;
   align-items: flex-start;
@@ -558,7 +565,7 @@
   font-style: normal;
 }
 :root[data-ui="poster"] .wm-chip.is-finale {
-  /* The finale's chip: no Keeper colour, a cream "?" on ink. */
+  /* The finale's chip till it is won: a cream "?" on ink, no colour. */
   color: var(--paper);
 }
 /* Locked: the same hue as its medallion's ring (one thing, one colour),
@@ -763,7 +770,7 @@
     flex: none;
   }
 }
-/* A small phone held sideways: seven name plates don't fit round the
+/* A small phone held sideways: eight name plates don't fit round the
    Spire, so each region has one line under its art: the chosen one its
    name (the card beside the map counts its stars), the others their
    stars. The name is set tight, or a long one meets its neighbour's
@@ -778,6 +785,10 @@
     padding-inline: 4px;
     letter-spacing: 0;
     white-space: nowrap;
+  }
+  /* The Plaza's name leaves the finale's the room beside it. */
+  :root[data-ui="poster"] .wm-mark.is-start {
+    transform: translate(-73%, -50%);
   }
 }
 /* A desktop: the same map, larger (mobile landscape is the size it is
@@ -925,6 +936,12 @@
   position: relative;
   width: 34px;
   height: 34px;
+}
+/* A pet fills its button more than an effect does: its picture has its own
+   room round it (a pet skin won in the story). */
+:root[data-ui="poster"] .wm-prize .item-pet {
+  width: 44px;
+  height: 44px;
 }
 /* A frame reaches past its portrait: its ring 20% round it, its crest 29%
    above (collection-frames.css). Drawn smaller and set 1 px low, so the

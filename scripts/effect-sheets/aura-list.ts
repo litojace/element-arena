@@ -1,14 +1,18 @@
 /** Every aura a player can wear: the Shop's, and those earned in raids, by
- *  level and in seasons (README.md, "Auras"). ONLY=<id,id> picks some. */
+ *  level, in seasons and in Story mode (README.md, "Auras"). ONLY=<id,id> picks some. */
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
-import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
+import { JOURNEY_ITEMS, STORY_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_REWARDS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 
 const auraIds = (items: readonly { id: string; slot: string }[]) =>
   items.filter((i) => i.slot === "aura").map((i) => i.id);
 export const SOLD = auraIds(LOOK_ITEMS);
-export const EARNED = [...auraIds(RAID_REWARDS), ...auraIds(JOURNEY_ITEMS)];
+export const EARNED = [
+  ...auraIds(RAID_REWARDS),
+  ...auraIds(JOURNEY_ITEMS),
+  ...auraIds(STORY_ITEMS),
+];
 
 export interface WornAura {
   id: string;

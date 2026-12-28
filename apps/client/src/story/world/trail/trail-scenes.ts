@@ -17,7 +17,8 @@
  * (docs/story/chapter-4.md), chapter 5's Prism Promenade's
  * (docs/story/chapter-5.md), chapter 6's Candlewax Peaks'
  * (docs/story/chapter-6.md), chapter 7's Coilworks'
- * (docs/story/chapter-7.md there).
+ * (docs/story/chapter-7.md there), and the finale's the hall under the
+ * Coliseum (docs/story/finale.md there).
  */
 
 /** A place a stop can sit in. */
@@ -149,7 +150,19 @@ export type TrailSceneId =
   /** The great stair up the Ring, lamps on. */
   | "ringStair"
   /** The Keepers' lair: the Conductor Ring's deck, its coils live. */
-  | "conductorRing";
+  | "conductorRing"
+  /** The road where chapter 1 began, by night. */
+  | "nightRoad"
+  /** The hunt's lamps along it, to Pangrove's hole. */
+  | "hunt"
+  /** The tunnel's end: a bed of moss between roots thick as doors. */
+  | "tunnelEnd"
+  /** The hall's paved floor, four stones standing on it. */
+  | "stones"
+  /** The same floor, open. */
+  | "openFloor"
+  /** The finale's last stop: under the Spire's foot. */
+  | "spireFoot";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -217,6 +230,12 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c7-t6": "yardGate",
   "c7-t7": "ringStair",
   "c7-t8": "conductorRing",
+  "c8.opening": "nightRoad",
+  "finale-t1": "hunt",
+  "finale-t2": "tunnelEnd",
+  "finale-t3": "stones",
+  "finale-t4": "openFloor",
+  "finale-t5": "spireFoot",
 };
 
 /** The scene a stop sits in. */

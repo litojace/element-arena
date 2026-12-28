@@ -7,6 +7,7 @@ import { t } from "../../../i18n";
 import { COILWORKS_RESIDENTS } from "./coilworks-residents";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
+import { FAWNFARE_GUEST } from "./fawnfare";
 import { GARDENS_PEOPLE } from "./gardens-people";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
 import type { FaceSpot, Guest } from "./guest";
@@ -38,6 +39,7 @@ export const GUESTS = {
   ...HEARTHHOLLOW_PEOPLE,
   ...COILWORKS_RESIDENTS,
   ...STORM_TWINS,
+  ...FAWNFARE_GUEST,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */
