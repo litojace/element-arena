@@ -1,7 +1,7 @@
 # Snoozaku alone, first version
 
 `snoozaku.mp4`: 18.37 s, -14.0 LUFS, peak -1.8 dB, md5 `f61dfebe6a2d76318e7fbc7205bdc150`. Song: `lobby`, from the
-end of its bar 46. Filmed in `claude/game-2-0` at 4153baaba (its code plate mended, #1978), High graphics.
+middle of its bar 46. Filmed in `claude/game-2-0` at 4153baaba (its code plate mended, #1978), High graphics.
 
 | When (s)     | What is seen                                                                                               |
 | ------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -19,8 +19,9 @@ end of its bar 46. Filmed in `claude/game-2-0` at 4153baaba (its code plate mend
   it awake for 4.8 s and then it sleeps again, which is a better joke and still true: the raid goes on.
 - The wrong step and the solved code are two fights; the two views are one fight, tick for tick (a test holds it).
 - The opening is heard, the first of ours that is: the lullaby is quiet, and the nightmare is the hook.
-- Every frame was looked at (`30s-*.jpg`, 30 a second from frame 0). The blows, steps and the waking are within 0.07 s
-  of the picture, there is no hole and nothing clips. **Nobody has listened to it.**
+- Every frame was looked at (`30s-*.jpg`, 30 a second from frame 0). The nightmare and the waking sound within 0.02 s of
+  their picture; the steps are too soft under the song to measure to 0.04 s, but come from the same fight. There is no
+  hole and nothing clips. **Nobody has listened to it.**
 - In the game itself, not mended here: the code's plate goes in one frame as it is solved, and the last call's bubble
   stays about 2.5 s after the waking.
 
