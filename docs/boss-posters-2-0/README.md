@@ -21,9 +21,13 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
 - **Crabalot** (Tidelotl before 2.0; files and ids keep the old name): the owner
   chose "The tide takes orders", the wave it called curling over its castle.
   It stands tall, all four legs in sight, a beach spade up.
-  The owner asked for more foam on the wave than `tidelotl-final.webp` has: two
-  crests to choose from are in `crabalot-crests.webp`. The other two drafts,
-  riding the crest and rising at the waterline, are in the history at `9e1433ec2`.
+  The owner asked for more foam on the wave than `tidelotl-final.webp` has: the
+  two crests to choose from are in `crabalot-crests.webp`. **A**, the thick
+  roll, is painted in for now (`crabalot-final.webp`); the owner hasn't chosen yet. To
+  swap in **B**, set `foam` to `CRESTS.wild` in
+  `page/posters/tidelotl/index.ts`, paint and ship. The other two drafts,
+  riding the crest and rising at the waterline, are in the history at
+  `9e1433ec2`.
 - **Lumiwick:** the owner chose A on 28 December, toasting its marshmallow in
   the fire of the crater. Final: `lumiwick-final.webp`; not yet seen by the
   owner. The other two drafts, reaching across for the fire and riding the

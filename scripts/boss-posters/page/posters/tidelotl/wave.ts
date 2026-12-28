@@ -32,7 +32,9 @@ vec3 waveColor(vec3 p, vec3 n, vec3 way) {
   vec3 c = waterLit(n, way, 0.10 + 0.95 * cut.y * (0.65 + 0.6 * streak), streak * 1.2);
   // Light comes through the thin water at the top; the hollow under the lip lies in its shade.
   c += vec3(0.30, 0.42, 0.16) * smoothstep(0.62, 0.86, cut.y) * smoothstep(0.75, 0.30, cut.x) * inner;
-  c *= 1.0 - 0.50 * inner * smoothstep(0.30, 0.02, reach - cut.x) * smoothstep(0.35, 0.60, cut.y);
+  // It runs the lip's whole length, deeper here and shallower there, and the water's own streaks run into it.
+  float drawn = fbm2(vec2(q.z * 2.1 + 1.2 * noise2(vec2(q.z * 0.5, round_ * 1.6)), round_ * 0.7) + 11.0), deep_ = 0.16 + 0.30 * noise2(vec2(q.z * 0.55, 21.0));
+  c *= 1.0 - 0.62 * inner * smoothstep(deep_, 0.0, reach - cut.x + 0.30 * (drawn - 0.5)) * smoothstep(0.30, 0.62, cut.y) * (0.45 + 1.1 * drawn);
   // Foam drawn up the face: a net pulled long, closer and thicker toward the lip.
   vec2 along = vec2(q.z * 1.9 + 0.9 * noise2(vec2(q.z * 0.5, round_ * 1.6)), round_ * 2.4);
   float net = lace(along + 1.1 * (vec2(fbm2(along * 0.8), fbm2(along * 0.8 + 7.0)) - 0.5), 0.06 + 0.60 * high * high) * smoothstep(0.25, 0.65, fbm2(vec2(q.z * 0.35, round_ * 0.9)) + 0.40 * high);

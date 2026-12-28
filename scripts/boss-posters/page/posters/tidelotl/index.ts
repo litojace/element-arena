@@ -109,8 +109,16 @@ const HERO: Picture = {
     column2: [-9.0, 3.4, 1.6],
   },
 };
-const breaking = (boss: string, foam: Foam): Poster => ({
-  boss,
+/** The two ways its crest can break. The owner is choosing (28 Dec 2026). */
+const CRESTS = {
+  /** A: a thick roll of foam along the whole lip. */
+  full: { roll: 1.0, falls: 0.4, torn: 0.35, churn: 1.8 },
+  /** B: torn curtains, thrown far. */
+  wild: { roll: 0.75, falls: 0.74, torn: 0.85, churn: 2.6 },
+} satisfies Record<string, Foam>;
+const foam: Foam = CRESTS.full;
+export const TIDELOTL: Poster = {
+  boss: "tidewyrm",
   scene: SCENE,
   bossLight: LIT,
   uniforms: ({ size: [across, down], places: { wave, ...rest } }) => ({
@@ -156,19 +164,4 @@ const breaking = (boss: string, foam: Foam): Poster => ({
       mist: 90,
       drops: 110 + Math.round(120 * foam.torn),
     }),
-});
-/** Drafts of how its crest breaks. */
-export const TIDELOTLS = [
-  breaking("tidewyrm-full", {
-    roll: 1.0,
-    falls: 0.4,
-    torn: 0.35,
-    churn: 1.8,
-  }),
-  breaking("tidewyrm-wild", {
-    roll: 0.75,
-    falls: 0.74,
-    torn: 0.85,
-    churn: 2.6,
-  }),
-];
+};
