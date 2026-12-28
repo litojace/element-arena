@@ -92,6 +92,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.armsDrawn.length = 0;
     studio.limbsDrawn.length = 0;
     studio.goggles.length = 0;
+    studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
@@ -142,6 +143,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     await draw(t);
     return studio.goggles.map((it) => measureBand(studio, it));
   }
+  /** How far the lid of each box is up at `t`. */
+  async function lids(t: number) {
+    await draw(t);
+    return [...studio.lidsDrawn];
+  }
   /** Whether each arm and leg in the frame at `t` is where it belongs, and who
    *  stands before whom. */
   async function order(t: number) {
@@ -175,6 +181,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       faces,
       joints,
       bands,
+      lids,
       arms,
       order,
       steps,

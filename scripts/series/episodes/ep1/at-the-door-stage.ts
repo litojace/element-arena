@@ -167,7 +167,7 @@ const LEANS = 0.11;
 function voltkit(t: number, speaks: Speaks): Acting {
   if (lifts(t)) return liftsCorner(t, speaks);
   const joy = 1 - ease(t, 10.3, 11);
-  const glances = t < AT_DOOR.toVoltkit ? 0 : 1 - ease(t, 14.4, 14.85);
+  const glances = t < AT_DOOR.toVoltkit ? 0 : 1 - ease(t, 14.85, 15.25);
   const outAt = ease(t, 15.4, 15.65);
   return {
     facing: "down",

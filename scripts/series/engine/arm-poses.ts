@@ -58,6 +58,8 @@ export const SIDE = {
   farHolds: { upper: 4, fore: 50 },
   /** Straight at something, a little below the shoulder. */
   points: { upper: 62, fore: 86 },
+  /** Something on the open paw, held out before it, up a little. */
+  offers: { upper: 46, fore: 84 },
   /** A rap on a box's side, below its own chin. */
   raps: { upper: 58, fore: 94 },
   /** Both out at something, or for balance: the far one higher, so that the

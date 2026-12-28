@@ -424,7 +424,7 @@ function boxAt(
       depth: y + 1,
       tip: side * (0.1 + 0.05 * swing),
       // (It hops a little as each foot takes the weight.)
-      lid: 1.1 * Math.max(0, -rise / BOUNDS.rises),
+      hop: 1.1 * Math.max(0, -rise / BOUNDS.rises),
     };
   }
   // Up, over, and back where they came from.

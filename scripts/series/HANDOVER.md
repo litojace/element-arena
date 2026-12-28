@@ -106,7 +106,7 @@ being made.** The coordinator's word of that hour, in short:
   lines and two screams, in the film's order in `order.json`. No new speech is
   made and no credits are spent. Cut nothing at the ends. Level each line:
   screams and shouts about -20, spoken -23, whispers -25 to -26.
-- Length about 2:40, never over 2:50. Let faces and silences breathe; a walk
+- Length 2:53, never over 2:55 (the owner, 28 Dec: under 3 minutes is fine). Let faces and silences breathe; a walk
   is shortened before a joke is.
 - To look at hardest: the ear on the lid and the knock that throws Voltkit
   out; the sandwich and the one chestnut; the door's loose latch slipping up
@@ -205,6 +205,8 @@ npx tsx scripts/series/check-steps.mts
 npx tsx scripts/series/check-stretches.mts
 npx tsx scripts/series/check-mouths.mts
 npx tsx scripts/series/check-bands.mts
+npx tsx scripts/series/check-lid.mts
+npx tsx scripts/series/check-silence.mts <work folder>
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
@@ -299,6 +301,15 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
 - [x] Gate 2, the sixth cut: `renders/ep1-gate2-moving-cut-6.mp4` (28 Dec):
       the fifth, every frame filmed afresh; only those 17 differ. A frame older than the code can't
       stay in a film any more (`frame-stamps.ts`)
+- [x] Gate 2, the seventh cut: `renders/ep1-gate2-moving-cut-7.mp4` (28 Dec):
+      what was read out of the sixth from its first frame. The box jumps in one
+      piece, shut, with a squash and dust (`props/box-jump.ts`); its lid is up in
+      one place only (`check-lid.mts`). Smell is soft and curls, with no line
+      round it (`props/scent.ts`); a small drop at the lip. Whoever speaks of
+      the number, or reads the tag, looks at it. Each word of a sound is
+      by what makes it. A faint air until the picture freezes, then nothing
+      (`check-silence.mts`). Two arms at the end hang free.
+      Before and after: `renders/ep1-cut-7-mended.jpg`. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -425,8 +436,8 @@ Push each finished part at once. Shot numbers are those of
    `claude/film-voices-elevenlabs-1798404`,
    `docs/art/story-voices/film-elevenlabs/episode-1/` (same names; `order.json`
    has each line's `file` and `seconds`; Voltkit's and Pyranda's are new). Time
-   shots, mouths, captions, cuts and music to them; under 2:46, never over
-   2:50. Then the sound, all checks, and the second low-size moving cut under a
+   shots, mouths, captions, cuts and music to them; under 2:46 then; now never
+   over 2:55. Then the sound, all checks, and the second low-size moving cut under a
    new name, looked at frame by frame first, with the longest arm of each
    champion and its time.
 6. The one full render, only after the coordinator's yes.

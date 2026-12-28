@@ -1,22 +1,32 @@
-/** What smells good, to be seen: two warm wisps that rise from it and bend
- *  toward a nose. */
+/** What smells good, to be seen: two pale wisps that rise from it, curl toward
+ *  a nose, and are gone before they reach it. Air, so no edge and no ink. */
 import type { Point } from "../engine/arms";
 import { mix } from "../engine/time";
 
-const WARM = "#fff3cf",
-  EDGE = "#c9772e";
-/** How many points a wisp is drawn through, and how thick it is midway. */
-const BITS = 24,
-  THICK = 3;
-/** Beside each other: how far, how much later the other one is, and how long
- *  each takes to go by. Each is a piece of the way, going up it. */
-const WISPS = [
-  { aside: -3, late: 0 },
-  { aside: 5, late: 0.5 },
+const WARM = "255,247,224";
+/** Laid over each other, from its soft rim to its middle: how wide, and how
+ *  much is seen of each. */
+const LAYERS = [
+  { wide: 7.5, seen: 0.24 },
+  { wide: 5, seen: 0.32 },
+  { wide: 2.6, seen: 0.52 },
 ] as const;
-const TAKES = 1.6,
-  LONG = 0.62,
-  WAVES = 2.8;
+/** How many points a wisp is drawn through. */
+const BITS = 28;
+/** One over the other: how much higher the other one goes, and how much later.
+ *  Each is a piece of the way, going along it, and `TAKES` that long. */
+const WISPS = [
+  { over: 0, late: 0 },
+  { over: 9, late: 0.5 },
+] as const;
+const TAKES = 2.4,
+  LONG = 0.8;
+/** It curls up and down across its way: how far, and how often on all of it. */
+const CURLS = 3.8,
+  TURNS = 1.7;
+/** How far short of the nose the way ends, and how high it bows on it. */
+const SHORT_OF = 7,
+  BOWS = 4;
 
 export function drawScent(
   c: CanvasRenderingContext2D,
@@ -27,38 +37,50 @@ export function drawScent(
   k: number,
 ) {
   if (k <= 0) return;
+  const away = Math.sign(from.x - nose.x) || 1;
   c.save();
-  c.lineCap = "round";
-  for (const { aside, late } of WISPS) {
+  c.lineCap = c.lineJoin = "round";
+  for (const { over, late } of WISPS) {
     const gone = (t / TAKES + late) % 1,
-      alpha = k * Math.min(1, 1.5 * Math.sin(Math.PI * gone)),
       starts = gone * (1 - LONG);
-    // Up from the thing, and over to the nose at last.
     const at = (bit: number): Point => {
-      const u = starts + bit * LONG;
+      const u = starts + bit * LONG,
+        turned = (u * TURNS - gone * 0.6) * 2 * Math.PI,
+        // Wider the further it is from what it comes off.
+        curl = CURLS * (0.4 + 0.6 * u);
       return {
+        // (Leaning, as a hook does, not an even wave.)
         x:
-          mix(from.x + aside, nose.x + 5 + aside * 0.4, u ** 2) +
-          WAVES * Math.sin(u * 8.5 - gone * 2),
-        y: mix(from.y, nose.y - 2, u),
+          mix(from.x, nose.x + away * SHORT_OF, u) +
+          away * 0.75 * curl * Math.cos(turned),
+        y:
+          mix(from.y, nose.y, u) -
+          over -
+          BOWS * Math.sin(Math.PI * u) +
+          curl * Math.sin(turned),
       };
     };
-    for (const [style, more, share] of [
-      [EDGE, 1.3, 0.75],
-      [WARM, 0, 1],
-    ] as const) {
-      c.strokeStyle = style;
-      for (let i = 0; i < BITS; i++) {
-        const u = i / BITS,
-          a = at(u),
-          b = at((i + 1) / BITS);
-        c.globalAlpha = alpha * share;
-        c.lineWidth = THICK * Math.sin(Math.PI * (u + 0.5 / BITS)) + 0.3 + more;
-        c.beginPath();
-        c.moveTo(a.x, a.y);
-        c.lineTo(b.x, b.y);
-        c.stroke();
+    const tail = at(0),
+      tip = at(1);
+    for (const { wide, seen } of LAYERS) {
+      const alpha = k * seen * Math.sin(Math.PI * gone),
+        fades = c.createLinearGradient(tail.x, tail.y, tip.x, tip.y);
+      for (const [stop, share] of [
+        [0, 0],
+        [0.3, 1],
+        [0.7, 0.85],
+        [1, 0],
+      ] as const)
+        fades.addColorStop(stop, `rgba(${WARM},${alpha * share})`);
+      c.strokeStyle = fades;
+      c.lineWidth = wide;
+      c.beginPath();
+      for (let i = 0; i <= BITS; i++) {
+        const { x, y } = at(i / BITS);
+        if (i) c.lineTo(x, y);
+        else c.moveTo(x, y);
       }
+      c.stroke();
     }
   }
   c.restore();

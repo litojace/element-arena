@@ -6,6 +6,7 @@ import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, jolt } from "../../engine/time";
+import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { CLINGS, type Cling } from "../../props/cling";
 import { BOX_AT, POLE, TABLE } from "../../props/furniture";
 import { openTreehouse, tallAt } from "../../places/treehouse";
@@ -207,26 +208,12 @@ function mossloth(t: number, speaks: Speaks): Acting {
   };
 }
 
-/** The box: how far it has jumped, how it tips, and how its lid stands up. */
-function boxAt(t: number) {
-  const hits = [
-    // Clear off the table; from inside, only the lid, and softly.
-    { at: BEATS.knock, k: 1, leaps: 17, lasts: 0.24 },
-    { at: reply1, k: 0.5, leaps: 0, lasts: 0.15 },
-    { at: reply2, k: 0.45, leaps: 0, lasts: 0.15 },
-  ];
-  let hop = 0,
-    tip = 0,
-    lid = 0;
-  for (const { at, k, leaps, lasts } of hits) {
-    hop += leaps * bump(t, at, at + lasts);
-    if (leaps && t > at + 0.02) tip += 0.045 * jolt(t, at, 30, 8);
-    lid +=
-      9 * k * bump(t, at, at + 0.17) + 2.4 * k * bump(t, at + 0.18, at + 0.28);
-  }
-  for (const at of [rap1, rap2]) lid -= 0.7 * bump(t, at, at + 0.1);
-  return { hop, tip, lid };
-}
+/** The box: clear off the table; then, being polite, two small hops. */
+const JUMPS: readonly Jump[] = [
+  { at: BEATS.knock, high: 17, lasts: 0.24 },
+  { at: reply1, high: 6, lasts: 0.16 },
+  { at: reply2, high: 5, lasts: 0.15 },
+];
 /** The lamp: how bright, and how far it swings. */
 const lampAt = (t: number) => ({
   power:
@@ -284,7 +271,8 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt,
+      boxAt: (t) => jumping(t, JUMPS),
+      dustAt: (t) => jumpDust(t, JUMPS, BOX_AT),
       lampAt,
       emberAt,
       flashAt,

@@ -62,6 +62,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, bands: await film.bands(t) });
         return seen;
       }, times),
+    /** How far the lid of each box in the picture is up, at each of `times`. */
+    lids: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; lids: number[] }[] = [];
+        for (const t of times) seen.push({ t, lids: await film.lids(t) });
+        return seen;
+      }, times),
     /** Every arm in the picture, at each of `times`. */
     arms: (times: number[]) =>
       page.evaluate(async (times) => {

@@ -60,6 +60,16 @@ function ink() {
     return drop * 0.3 + under * envelope(t, 3, 0.9, 1.6);
   });
 }
+/** The air when nothing in it makes a sound: a tone nobody notices until it
+ *  stops. */
+const stillAir = (seconds: number) =>
+  breeze(
+    seconds,
+    260,
+    0.6,
+    98,
+    (t) => 0.028 * (1 + 0.25 * Math.sin(t * 0.9)) * Math.min(1, t / 1.2),
+  );
 /** A wet blink. */
 function eyeOpens() {
   const random = randomFrom(96);
@@ -87,6 +97,7 @@ export const campSounds: Makers = {
   crickets: (s) => crickets(s.for ?? 4),
   "sleep-breath": (s) => sleepers(s.for ?? 6),
   "far-breath": (s) => breaths(s.for ?? 8, 3.7, 520, 95).map((v) => v * 0.55),
+  "still-air": (s) => stillAir(s.for ?? 4),
   ink,
   "eye-opens": eyeOpens,
   "arm-down": armDown,

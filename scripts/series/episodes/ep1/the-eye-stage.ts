@@ -29,14 +29,15 @@ const SMEAR: Smear = {
   x: 690,
   y: 330,
   eye: 118,
-  // The first lies along the branch; the rest go round it.
+  // The first lies along the branch; the next two hang free, their tips curled;
+  // the rest go round it.
   arms: [
     { root: [560, 310], bend: [330, 240], tip: [95, 330], thick: 34, curl: 1 },
-    { root: [560, 395], bend: [480, 520], tip: [415, 310], thick: 30, curl: 1 },
+    { root: [575, 405], bend: [520, 540], tip: [420, 640], thick: 30, curl: 1 },
     {
-      root: [830, 395],
-      bend: [900, 510],
-      tip: [935, 300],
+      root: [820, 405],
+      bend: [880, 520],
+      tip: [960, 600],
       thick: 30,
       curl: -1,
     },

@@ -1,4 +1,4 @@
-/** Voltkit over the lid, an expert: until the lid knocks it off its feet. */
+/** Voltkit over the lid, an expert: until the box knocks it off its feet. */
 import { both, FRONT } from "../../engine/arm-poses";
 import type { Bones } from "../../engine/skeleton";
 import { alive, blinks, type Speaks } from "../../engine/acting";
@@ -6,12 +6,16 @@ import { hangingLegs } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, clamp, ease, jolt, mix } from "../../engine/time";
+import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { hushing, LISTENS, pawLands } from "../../props/lid-poses";
 import { type OverTheLid, type PawAt } from "../../props/over-the-lid";
+import { jumpDust, jumping, type Jump } from "../../props/box-jump";
+import { BOX_AT } from "../../props/furniture";
 import { COLD } from "./cold-open";
 
+/** The knock: the whole box, off the table and down again. */
+const JUMPS: readonly Jump[] = [{ at: COLD.knock, high: 17, lasts: 0.24 }];
 /** Its neck: behind the box, up over it, and with its chin on the lid. */
 const NECK = { low: 520, up: 466, x: 602 } as const;
 const PAWS_AT = COLD.up + 0.2;
@@ -118,14 +122,8 @@ export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit }),
-      boxAt: (t) => ({
-        hop: 6 * bump(t, COLD.knock, COLD.knock + 0.15),
-        tip:
-          0.04 * jolt(t, COLD.knock, 46, 10) * (t > COLD.knock + 0.02 ? 1 : 0),
-        lid:
-          15 * bump(t, COLD.knock, COLD.knock + 0.2) +
-          3 * bump(t, COLD.knock + 0.21, COLD.knock + 0.32),
-      }),
+      boxAt: (t) => jumping(t, JUMPS),
+      dustAt: (t) => jumpDust(t, JUMPS, BOX_AT),
       lampAt: (t) => ({ power: 0.9, swing: 0.02 * Math.sin(t * 1.5) }),
     }),
 });

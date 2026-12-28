@@ -93,8 +93,9 @@ export const SLOTH_TIME: SceneScript = {
       text: "knock",
       from: SLOTH.knock,
       to: SLOTH.knock + 0.95,
-      y: 610,
-      sound: { x: 560, size: 104, tilt: -0.08 },
+      // Under it, on the road: over it there is a face.
+      y: 1625,
+      sound: { x: 780, size: 104, tilt: -0.08 },
     },
   ],
   sounds: [

@@ -24,6 +24,8 @@ npx tsx scripts/series/check-weather.mts <work>          # is the thunder with i
 npx tsx scripts/series/check-stretches.mts               # do the stretches pages film side by side meet
 npx tsx scripts/series/check-mouths.mts                  # does whoever has a line open its mouth
 npx tsx scripts/series/check-bands.mts                   # does slipped goggles' band stay round the head
+npx tsx scripts/series/check-lid.mts                     # is the box shut but where the story lifts its lid
+npx tsx scripts/series/check-silence.mts <work>          # no hole in the sound, and nothing at the freeze
 npx tsx scripts/series/check-blinks.mts                  # does a change of face open shut eyes
 npx tsx scripts/series/check-steps.mts                   # does a foot slide over the ground, a walk leave it, a run stay on it
 ```

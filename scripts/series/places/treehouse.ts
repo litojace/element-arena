@@ -30,6 +30,7 @@ import { drawDust } from "../props/dust";
 import { paintArms } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { paintOverTheLid } from "../props/over-the-lid";
+import { drawPuffs } from "../props/step-dust";
 import { paintCling } from "../props/cling";
 import { paintNightWindow } from "../props/night-window";
 
@@ -60,6 +61,8 @@ export interface TreehouseStage {
   nutAt?(t: number): { x: number; y: number } | undefined;
   /** How much lightning there is outside, 0 to 1. */
   flashAt?(t: number): number;
+  /** Dust round the box, as old as each puff is. */
+  dustAt?(t: number): Parameters<typeof drawPuffs>[1];
   /** Without the table: the floor's middle is free. */
   noTable?: boolean;
 }
@@ -129,6 +132,8 @@ export async function openTreehouse(
     const { x = BOX_AT.x, y = BOX_AT.y } = pose;
     studio.boxShadow(x, y);
     studio.drawBox(box, x, y, pose);
+    const dust = stage.dustAt?.(t);
+    if (dust) drawPuffs(c, dust);
   }
   function lights(t: number, placed: readonly Placed[], flash: number) {
     const lamp = stage.lampAt(t),

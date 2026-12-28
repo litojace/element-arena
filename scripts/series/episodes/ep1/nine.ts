@@ -7,6 +7,12 @@ export const NINE = {
   /** Voltkit opens its eyes, and its head comes up. */
   wakes: 4.05,
   answers: 5.15,
+  /** Pyranda looks at the number; across at Voltkit, from when to when; and at
+   *  the number again each time. */
+  glances: [
+    [0.8, 2.2],
+    [3, 5.55],
+  ],
   /** Cut: the box alone. */
   toBox: 6.8,
   /** Cut: all three awake; then whose paws are looked at from when. */
@@ -25,6 +31,8 @@ export const NINE = {
   /** Cut in on Pyranda and the number. */
   toPyranda: 13.4,
   whispers: 13.8,
+  /** While it says so its eyes are on the number; then they come up. */
+  reads: [13.4, 15.1],
   seconds: 16.1,
 } as const;
 
@@ -102,11 +110,14 @@ export const NINE_IT_IS: SceneScript = {
     // At the number; at who might have done it; at it, and at them again.
     pyranda: [
       { from: 0, mood: "surprised", gaze: "down" },
-      { from: 0.9, mood: "surprised", gaze: "left" },
-      { from: 2.3, mood: "surprised", gaze: "down" },
-      { from: 3.1, mood: "surprised", gaze: "left" },
+      ...NINE.glances.flatMap(([across, down]) => [
+        { from: across, mood: "surprised", gaze: "left" } as const,
+        { from: down, mood: "surprised", gaze: "down" } as const,
+      ]),
       { from: NINE.toBox, mood: "surprised" },
       { from: NINE.sinks, mood: "worried" },
+      { from: NINE.reads[0], mood: "worried", gaze: "down-left" },
+      { from: NINE.reads[1], mood: "worried" },
     ],
     mossloth: [{ from: 0, mood: "normal" }],
   },

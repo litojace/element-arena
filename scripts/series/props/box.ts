@@ -17,7 +17,7 @@ const ROPES = [-43, 43] as const;
 
 const planks = [-58, -39, -20];
 /** What the lid shuts on: the planks' own thickness round a dark inside, the
- *  back plank's inner face just catching the light. Only a jump shows it. */
+ *  back plank's inner face just catching the light. Only a lifted lid shows it. */
 const mouthArt = () => {
   const { half, tall, depth } = BOX;
   const back = half - 5,

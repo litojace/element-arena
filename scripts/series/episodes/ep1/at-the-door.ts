@@ -108,7 +108,7 @@ export const AT_THE_DOOR: SceneScript = {
       // Eyes like stars; then very sure of itself.
       { from: 0, mood: "normal" },
       { from: AT_DOOR.toVoltkit, mood: "determined", gaze: "down" },
-      { from: 14.55, mood: "normal" },
+      { from: 14.95, mood: "normal" },
       { from: 16.4, mood: "happy" },
       { from: AT_DOOR.toLift, mood: "happy" },
     ],
