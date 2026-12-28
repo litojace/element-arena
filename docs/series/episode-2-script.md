@@ -1,7 +1,6 @@
 # DO NOT OPEN · Tập 2: "The Wrong Door"
 
-Bản nháp chờ owner duyệt (27/12/2026), viết theo khuôn tập 1 đã chốt. Khoảng 2
-phút 40 với giọng thật, tối đa 2 phút 50. Lời thoại tiếng Anh Mỹ, dòng nghiêng
+**Kịch bản đã được owner duyệt (27/12/2026)**, viết theo khuôn tập 1 đã chốt. Khoảng 2 phút 45 với giọng thật, tối đa 2 phút 50. Lời thoại tiếng Anh Mỹ, dòng nghiêng
 là nghĩa. Số trên hộp: **9**, cuối tập thành **8**. Nơi chốn: Sweet Kitchen, tối
 cùng ngày với sáng cuối tập 1. Khách mời: **Cindrake**.
 
@@ -15,12 +14,17 @@ hình: cả bếp rượt nhau, còn Mossloth cứ mỗi lần máy quay ngang l
 - Nhạc tắt hẳn mỗi khi hộp gõ. Không máu, không hù sát mặt camera, không ai bị
   thương (cháy sém thì xù lông, bốc khói). Đèn tắt là mờ dần xuống từng cái một,
   không chớp.
+- **Tay chân tự nhiên, không bao giờ kéo dài ra.** Ai với, chụp hay đưa gì thì cả người
+  bước tới hoặc nghiêng tới. Chỉ Shadopus có cánh tay dài.
 - Bàn tay là găng tròn, không ngón. Kính của Voltkit luôn ở trên trán.
 - **Hộp trống từ tập 1. Nắp hộp không bao giờ tự nhúc nhích.** Hộp chỉ gõ khi
   Mossloth đứng sát bên, và chỉ tấm ván **phía Mossloth** rung. Lúc hộp ở xa
   Mossloth thì im hoàn toàn, kể cả khi bị quăng.
 - **Cảnh nào có Mossloth là có hai chiếc lá xanh non trong rêu trên lưng nó.**
   Thấy được nếu tìm; không nhân vật nào nhìn vào.
+- **Sơ đồ bếp, giữ y vậy cả tập:** một cái bàn dài. **Cái lò ở đầu bên trái** bàn, cửa mở
+  toang, lửa cuộn bên trong. Lúc rượt đuổi, **Pyranda đứng một mình ở đầu bên phải**;
+  Mossloth ở dưới sàn, khoảng giữa bàn.
 - Cindrake cầm một cái **muỗng gỗ to**, không đội gì (đầu nó có ngọn lửa).
 
 ## 0:00 · Mở đầu (4 giây)
@@ -87,75 +91,68 @@ Pyranda nắm tay Mossloth. Mossloth nhìn hai bàn tay, để yên.
 **ÂM THANH:** Nhạc bật lại, nhanh, kiểu nhạc chương trình nấu ăn.
 
 > **CINDRAKE:** You're LATE! Is that my butter?
-> _TRỄ RỒI! Bơ của tớ đó hả?_
+> _TRỄ RỒI! Bơ của mình đó hả?_
 
-## 0:38 · Cửa cuối bên trái (22 giây)
+## 0:38 · Cửa cuối bên trái (19 giây)
 
 **HÀNH ĐỘNG & BIỂU CẢM:** Voltkit mắt sáng như sao: có khách nhận hàng!
 
-> **VOLTKIT:** Is this the last door?
-> _Đây là cửa cuối cùng hả?_
+> **VOLTKIT:** Delivery! Where's the last door?
+> _Giao hàng! Cửa cuối cùng ở đâu?_
 
 **HÀNH ĐỘNG:** Cindrake không thèm nhìn, chỉ muỗng dọc dãy tủ.
 
-> **CINDRAKE:** Last door on the left! Now gimme!
-> _Cửa cuối bên trái! Đưa đây!_
+> **CINDRAKE:** Last one on the left! Gimme!
+> _Cái cuối bên trái! Đưa đây!_
 
 **HÀNH ĐỘNG:** Voltkit đặt cái hộp lên bàn cái rụp, ngay cạnh Mossloth vừa lết tới,
-rồi tự đập tay với chính mình.
+mặt cười toe.
 
-> **VOLTKIT:** Delivered!
-> _Giao xong!_
-
-**GÓC MÁY:** Theo bàn tay Pyranda đang đếm cửa: tủ… tủ… tủ… tới cửa cuối cùng bên
-trái: một ô kính đỏ rực, lửa cuộn bên trong.
+**GÓC MÁY:** Từ chỗ ba đứa đứng nhìn vào dãy tủ, theo bàn tay Pyranda đang đếm cửa: tủ…
+tủ… tủ… tới cửa cuối cùng: một cánh cửa mở toang, lửa đỏ rực cuộn bên trong.
 
 > **PYRANDA:** Um… the last door is an oven.
 > _Ờm… cửa cuối cùng là cái lò._
 
-> **CINDRAKE:** Butter goes in the oven. It's called cooking!
-> _Bơ thì bỏ lò. Người ta gọi là nấu ăn!_
+> **CINDRAKE:** Butter goes in the oven. It's called baking!
+> _Bơ thì bỏ lò. Người ta gọi là nướng bánh!_
 
-**HÀNH ĐỘNG:** Cindrake vươn tay tới cái hộp. Nhạc tắt phụt. **KNOCK KNOCK KNOCK
-KNOCK!** Tấm ván phía Mossloth rung liên hồi; nắp hộp nằm im. Cả bốn đứng hình.
+**HÀNH ĐỘNG:** Cindrake bước tới, nghiêng người ôm lấy cái hộp. Nhạc tắt phụt. **KNOCK KNOCK KNOCK
+KNOCK!** Tấm ván phía Mossloth rung bốn lần, hai lần cuối nhanh và nhỏ hơn, như năn nỉ;
+nắp hộp nằm im. Cả bốn đứng hình.
 Cindrake từ từ cúi xuống, mặt sát cái hộp.
 
 > **CINDRAKE:** …Angry butter.
 > _…Bơ này khó tính._
 
-## 1:00 · Rượt đuổi (46 giây)
+## 0:57 · Rượt đuổi (40 giây)
 
 **HÀNH ĐỘNG 1:** Cindrake ôm hộp chạy. Nhạc bung hết tốc lực. Pyranda giật mình
-đánh rơi **một hạt dẻ**; hạt dẻ lăn ra giữa sàn, nằm đó, thấy rõ.
+đánh rơi **một hạt dẻ**; hạt dẻ lăn trên sàn, dừng lại **cách chân Mossloth chừng hai
+bước**, thấy rõ. Pyranda bỏ bịch hạt dẻ lên bàn, chạy về đầu bàn bên phải: hai tay trống.
 
-> **CINDRAKE:** Nobody touches my recipe!
-> _Không ai được đụng công thức của tớ!_
+> **CINDRAKE:** Nobody touches my butter!
+> _Không ai được đụng vào bơ của mình!_
 
 **HÀNH ĐỘNG 2:** Voltkit chống tay, bắn **Spark Dart**. Cindrake cúi đầu né. Tia
 điện trúng bao bột to tướng phía sau: BÙM. Trắng xóa cả khung hình một giây.
 
 **HÀNH ĐỘNG 3, MANH MỐI:** Bột lắng xuống. Sàn trắng tinh như tuyết. Góc máy sát
 sàn: chỗ hạt dẻ lúc nãy giờ chỉ còn một vết tròn. Từ vết tròn đó, **một hàng dấu
-chân bé xíu** đi thẳng tới bàn chân Mossloth rồi **hết**. Giữ 0,9 giây. Không ai
-nhìn. Phía sau, Voltkit trắng bóc từ đầu tới chân, chỉ còn hai con mắt, hắt xì.
+chân bé xíu** đi hai bước tới bàn chân Mossloth rồi **hết**. Chỉ có chiều về: lúc đi ra
+bột còn đang rơi nên lấp mất. Hai chiếc lá trong rêu thấy được ở mép hình. Giữ 0,9 giây.
+Không ai nhìn. Phía sau, Voltkit trắng bóc từ đầu tới chân, chỉ còn hai con mắt, hắt xì.
 
-**HÀNH ĐỘNG 4:** Voltkit đuổi tiếp. Một bếp lò dưới sàn đỏ lên, phụt lửa. Voltkit
-nhảy qua, đáp đất, quay lại chống nạnh khoe.
+**HÀNH ĐỘNG 4:** Voltkit đuổi tiếp, trượt dài trên bột, dừng ngay trên một bếp lò dưới
+sàn. Bếp đỏ lên. Voltkit từ từ nhìn xuống. PHỤT. Số **−14** bay lên. Voltkit chạy tiếp
+với cái đuôi bốc khói.
 
-> **VOLTKIT:** Ha! Missed me!
-> _Ha! Hụt rồi!_
+**HÀNH ĐỘNG 5:** Cindrake dùng **Magma Leap**, đáp xuống giữa bàn, đẩy cái hộp một phát
+thật mạnh **về bên trái**. Hộp trượt trên bàn đầy bột, thẳng tới cửa lò đang mở. Voltkit
+nhảy lên bám đằng sau, gót chân cày bột: đúng cảnh mở phim, nhìn từ góc khác.
 
-**HÀNH ĐỘNG:** Nó đang đứng ngay trên cái bếp thứ hai. Bếp đỏ lên. Voltkit từ từ
-nhìn xuống. PHỤT. Số **−14** bay lên. Voltkit chạy tiếp với cái đuôi bốc khói.
-
-> **VOLTKIT:** Hot! Hot hot hot!
-> _Nóng! Nóng nóng nóng!_
-
-**HÀNH ĐỘNG 5:** Cindrake dùng **Magma Leap** nhảy qua dãy bàn, đáp xuống, đẩy cái
-hộp một phát thật mạnh. Hộp trượt trên bàn đầy bột, thẳng tới cửa lò đang mở.
-Voltkit phóng tới bám đuôi: đúng cảnh mở phim, nhìn từ góc khác.
-
-**GÓC MÁY:** Lia ngang. Mossloth vẫn đang bước tới giữa bếp.
+**GÓC MÁY:** Lia theo cái hộp. Mỗi lần máy ngang qua giữa bàn, Mossloth đã đi thêm đúng
+một bước.
 
 > **VOLTKIT:** Mossloth! Stop the box!
 > _Mossloth! Chặn cái hộp lại!_
@@ -169,34 +166,36 @@ Voltkit phóng tới bám đuôi: đúng cảnh mở phim, nhìn từ góc khác
 > _CÓ MỘT CÁI THÔI!_
 
 **HÀNH ĐỘNG 6:** Mossloth bắt đầu nâng tay lên, chậm khủng khiếp. Không kịp rồi.
-Pyranda đứng một mình ở cuối bếp, run bần bật. Nó nhìn cái hộp. Nhìn cửa lò. Nhắm
-tịt hai mắt, lấy đà, ném **Chestnut Mortar**. Hạt dẻ cháy bay vòng cung qua đầu mọi
-người, nổ ngay trước cửa lò: hộp và Voltkit văng ngược lại, cửa lò đóng sầm. Cái
-hộp xoay hai vòng, rơi gọn vào tay Pyranda. Mắt nó vẫn nhắm.
+Pyranda đứng một mình ở đầu bàn bên phải, run bần bật. Nó nhìn cái hộp. Nhìn cửa lò.
+Nhắm tịt hai mắt, lấy đà, ném **Chestnut Mortar**. Hạt dẻ cháy bay vòng cung qua đầu mọi
+người, nổ ngay trước cửa lò. Cửa lò **đóng sầm, lửa bên trong tắt ngúm**. Cái muỗng văng
+khỏi tay Cindrake, xoay tít lên cao, ra khỏi khung hình. Hộp và Voltkit bay ngược về bên
+phải: Voltkit đáp êm vào đống bột, cái hộp xoay hai vòng, rơi gọn vào lòng Pyranda. Mắt
+nó vẫn nhắm.
 
 **ÂM THANH:** Nhạc cắt ngay tiếng nổ. Im lặng. Tro bay lả tả.
 
-## 1:46 · Vẫn tính (12 giây)
+## 1:37 · Vẫn tính (12 giây)
 
 **HÀNH ĐỘNG & BIỂU CẢM:** Pyranda hé một mắt. Thấy cái hộp. Hé nốt mắt kia.
 
 > **PYRANDA:** Was I brave? My eyes were closed.
 > _Mình có dũng cảm không? Mình nhắm mắt mà._
 
-**HÀNH ĐỘNG:** Mossloth cuối cùng cũng tới nơi, đứng cạnh nó.
+**HÀNH ĐỘNG:** Mossloth cuối cùng cũng lết tới đầu bàn, đứng cạnh nó.
 
 > **MOSSLOTH:** …Still counts.
 > _…Vẫn tính._
 
 **HÀNH ĐỘNG, CÚ CƯỜI:** Bây giờ tay Mossloth mới giơ lên hết cỡ: **Sloth Time!**
-Bong bóng hổ phách hiện ra, trễ mấy giây, bọc lấy cái muỗng Cindrake vừa làm rớt.
-Cái muỗng rơi chậm rì. Cả bốn đứng nhìn cho tới khi nó chạm sàn: cộp.
+Bong bóng hổ phách hiện ra, trễ mấy giây, bọc lấy cái muỗng của Cindrake **giờ mới rơi xuống**. Cái muỗng rơi chậm rì. Cả bốn đứng nhìn cho tới khi nó chạm sàn: cộp.
 
-## 1:58 · Bơ ở đâu (22 giây)
+## 1:49 · Bơ ở đâu (23 giây)
 
 **HÀNH ĐỘNG & BIỂU CẢM:** Cindrake đùng đùng đi tới, lửa trên đầu cao gấp đôi,
 Voltkit và Pyranda lùi lại. Nó nhặt miếng hạt dẻ cháy xém trên sàn, định quát, rồi
-khựng lại. Ngửi. Cắn một miếng. Lửa trên đầu xẹp xuống, mắt long lanh.
+khựng lại. Ngửi. Cắn một miếng. Lửa trên đầu xẹp xuống, mắt long lanh. Nó nhìn hạt dẻ, nhìn ổ bánh, rồi đặt hạt dẻ lên
+chóp bánh như trái cherry.
 
 > **CINDRAKE:** THAT'S what the cake needed!
 > _Cái bánh thiếu đúng món NÀY!_
@@ -205,7 +204,7 @@ khựng lại. Ngửi. Cắn một miếng. Lửa trên đầu xẹp xuống, m�
 > _Vậy… bạn đâu có đặt cái hộp?_
 
 > **CINDRAKE:** I ordered butter. A month ago!
-> _Tớ đặt bơ. Cả tháng trước!_
+> _Mình đặt bơ. Cả tháng trước!_
 
 **HÀNH ĐỘNG & BIỂU CẢM:** Voltkit quay đầu lại cực chậm nhìn Pyranda, y hệt kiểu
 nhìn vụ cái bánh mì ở tập 1. Pyranda tụt dần xuống sau cái hộp, chỉ còn hai cái tai.
@@ -216,21 +215,20 @@ nhìn vụ cái bánh mì ở tập 1. Pyranda tụt dần xuống sau cái hộ
 **HÀNH ĐỘNG:** Pyranda đặt cái hộp lên bàn, sát bên Mossloth. Cindrake vừa nhai
 vừa nói, tỉnh bơ.
 
-> **CINDRAKE:** Funny. The purple guy asked about your box, too.
-> _Ngộ ghê. Cái anh tím tím cũng mới hỏi cái hộp này._
+> **CINDRAKE:** Funny. Some purple guy was looking for a box, too.
+> _Ngộ ghê. Có anh nào tím tím cũng đang tìm một cái hộp._
 
 **ÂM THANH:** Nhạc nền chùng xuống rồi tắt.
 
 > **PYRANDA:** …What purple guy?
 > _…Anh tím nào?_
 
-## 2:20 · Tám dấu tay (20 giây)
+## 2:12 · Tám vệt mực (22 giây)
 
 **HÀNH ĐỘNG:** Cindrake chỉ muỗng ra sau lưng tụi nó. Ba đứa từ từ quay lại.
 
-**GÓC MÁY:** Bức tường dính đầy bột trắng. Trên đó in **tám dấu tay mực tím**, còn
-ướt, nối nhau bò từ trên trần xuống. Dấu cuối cùng ở mép bàn, cách cái hộp đúng
-một gang.
+**GÓC MÁY:** Bức tường dính đầy bột trắng. Trên đó in **tám vệt mực tím dài**, còn ướt, vệt nào cũng có hàng vòng tròn của giác hút,
+bò từ trên trần xuống. Vệt cuối cùng ở mép bàn, sát ngay cái hộp.
 
 **HÀNH ĐỘNG:** Những ngọn đèn còn lại mờ dần và tắt, từng cái một, cho tới ngọn ngay
 trên đầu tụi nó. Tối hẳn. Chỉ còn bốn cặp mắt; cặp của Mossloth nửa nhắm.
@@ -241,14 +239,14 @@ trên đầu tụi nó. Tối hẳn. Chỉ còn bốn cặp mắt; cặp của M
 từ vào cái hộp: số **8**.
 
 > **CINDRAKE (thì thầm):** …I don't want the butter anymore.
-> _…Thôi tớ không cần bơ nữa đâu._
+> _…Thôi mình không cần bơ nữa đâu._
 
-**GÓC MÁY:** Lùi ra: ô kính cửa lò giờ đã nguội và tối. Trong đó, **một con mắt**
+**GÓC MÁY:** Lùi ra: cửa lò vẫn đóng từ lúc nổ, ô kính nguội và tối om. Trong đó, **một con mắt**
 chậm rãi mở, nhìn cái hộp.
 
 **ĐÓNG BĂNG:** Con mắt, số 8, bốn đứa quay lưng lại. Chữ hiện từng nhịp:
 
-**Did you see it? → Not the handprints. → PART 3 →**
+**Did you see it? → Not the ink. → PART 3 →**
 
 **ÂM THANH:** Giai điệu chính, một câu ngắn như câu hỏi, nốt cuối bỏ lửng.
 
@@ -259,10 +257,12 @@ chậm rãi mở, nhìn cái hộp.
 - Bốn tiếng gõ dồn ở 0:50: Pip đang can, vì hai bên sắp bỏ cái hộp vào lửa.
 - Dấu chân: trong đám bột mù, Pip tụt xuống lấy hạt dẻ rồi trèo lại lưng Mossloth.
 - Số 8: Pip viết trong lúc tối; hộp phải nằm sát Mossloth trước khi đèn tắt.
-- Dấu tay và con mắt là của Shadopus. Nó không đụng vào con số; cứ để người xem
+- Vệt mực và con mắt là của Shadopus. Nó không đụng vào con số; cứ để người xem
   nghi cho nó.
 - Trong game: Sweet Kitchen có bốn bếp, phụt từng cặp, đỏ lên trước; sát thương
   14 (kiểm lại số này trong game ngày dựng phim). Spark Dart, Magma Leap, Chestnut
   Mortar, Sloth Time là chiêu thật của bốn tướng.
-- Số câu thoại: 30 (khoảng 140 chữ; tập 1 có 26 câu, khoảng 120 chữ). Nếu quá 2 phút 50 thì bỏ
-  "Ha! Missed me!" và "Hot! Hot hot hot!" trước.
+- Hình phải vẽ mới: bếp nhìn ngang ban đêm với cái bàn dài, cái lò mở và đóng, bột trên
+  sàn, bao bột, muỗng gỗ, bánh kem, vệt mực.
+- Số câu thoại: 27, 133 chữ. Theo nhịp giọng thật của tập 1 thì khoảng 2 phút 45 (ước tính,
+  chưa dựng thử). Còn dài quá 2 phút 50 thì bỏ thêm câu "Nobody touches my butter!".

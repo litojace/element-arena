@@ -1,6 +1,6 @@
 # DO NOT OPEN · Tập 3: "Stuck on You"
 
-Bản nháp chờ owner duyệt (27/12/2026), viết theo khuôn tập 1 đã chốt. Khoảng 2
+**Kịch bản đã được owner duyệt (27/12/2026)**, viết theo khuôn tập 1 đã chốt. Khoảng 2
 phút 40 với giọng thật, tối đa 2 phút 50. Lời thoại tiếng Anh Mỹ, dòng nghiêng
 là nghĩa. Số trên hộp: **8**, cuối tập thành **7**. Nơi chốn: Neon Rooftop, đêm
 mưa hôm sau. Khách mời: **Coilemur**. Shadopus nói câu đầu tiên.
@@ -14,8 +14,11 @@ cũng đón như đón khách quý, mỗi lần chu đáo hơn: khăn lau, ca ca
 - Nhạc tắt hẳn mỗi khi hộp gõ. Không máu, không hù sát mặt camera, không ai bị
   thương. Bảng đèn và đèn phố không chớp quá 3 lần/giây; cả khu phố tắt là tắt từng
   dãy một.
-- Bàn tay là găng tròn, không ngón. Kính của Voltkit luôn ở trên trán: lúc đuôi nam
-  châm hút, hai tay nó giữ chặt kính.
+- **Tay chân tự nhiên, không bao giờ kéo dài ra.** Ai bị giật thì cả người bay theo; ai với
+  thì cả người bước tới. Chỉ Shadopus có cánh tay dài.
+- Bàn tay là găng tròn, không ngón. Kính của Voltkit luôn ở trên trán.
+- **Sợi điện Live Wire tự nhảy ra khỏi đuôi** mỗi khi có người bỏ đi. Coilemur không cố ý:
+  nó ngạc nhiên y như Voltkit, rồi mừng.
 - **Hộp trống. Nắp không bao giờ tự nhúc nhích.** Hộp chỉ gõ khi Mossloth ngồi sát
   bên, và chỉ tấm ván phía Mossloth rung.
 - **Cảnh nào có Mossloth là có hai chiếc lá trong rêu trên lưng nó**, trừ cảnh năm
@@ -76,8 +79,8 @@ cái dù. Rồi cái thìa. Pyranda nhìn mấy món đó, nuốt nước miến
 > _Chịu. Lại gần đây!_
 
 **HÀNH ĐỘNG:** Cái đuôi bắt đầu quay. Xô, dù, thìa, cả cái chuông cửa bay tới dính
-cộp cộp. Đinh sắt trên hộp rung lên, hộp bay khỏi đầu Voltkit. Voltkit chụp lại, thế
-là bay theo luôn. BỤP. Dính cả cụm.
+cộp cộp. Đinh sắt trên hộp rung lên, hộp bay khỏi đầu Voltkit. Voltkit chụp lại, thế là bay theo luôn. BỤP. Dính cả cụm. Kính
+của Voltkit bị hút bật lên; nó đập một tay lên trán giữ lại, từ đó kính nằm yên.
 
 > **VOLTKIT:** Let go!
 > _Thả ra!_
@@ -92,8 +95,8 @@ hiền khô, má đỏ hồng.
 
 **HÀNH ĐỘNG:** Coilemur xoay đuôi tới trước mặt, đọc tấm thẻ buộc bên hông hộp.
 
-> **COILEMUR:** "To the last door." That's me! You'll stay till I open it?
-> _"Gửi cánh cửa cuối cùng." Là mình đó! Mấy bạn ở lại tới lúc mình mở nha?_
+> **COILEMUR:** "To the last door." That's me! So you'll stay till I open it?
+> _"Gửi cánh cửa cuối cùng." Là mình đó! Vậy mấy bạn ở lại tới lúc mình mở nha?_
 
 > **PYRANDA:** It says do not open.
 > _Nó ghi đừng mở mà._
@@ -110,8 +113,12 @@ không ra tiếng, có phụ đề.)
 
 **ÂM THANH:** Nhạc chính bản nhanh nhất, đứt phựt mỗi lần Voltkit bị giật về.
 
+**TRƯỚC KHI CHẠY:** Pyranda đã đứng ở đầu cầu thang, vẫy "đi lẹ!". Mossloth đang trên
+đường tới thang máy. Voltkit là đứa cuối cùng.
+
 **LẦN 1:** Voltkit chống chân lên đuôi, bung ra được, ôm hộp, **Static Glide** lướt
-đi. Một sợi điện xanh từ Coilemur nối vào lưng nó: **Live Wire**. Sợi điện căng ra…
+đi. Một sợi điện xanh **tự nhảy ra** khỏi đuôi Coilemur, nối vào lưng nó: **Live Wire**.
+Coilemur nhìn sợi điện, ngơ ngác. Sợi điện căng ra…
 căng ra… Voltkit chạy tại chỗ… PHỰT, bay ngược về. Coilemur đã cầm sẵn cái khăn, lau
 đầu cho nó.
 
@@ -124,7 +131,7 @@ nóng, có kẹo dẻo.
 > **COILEMUR:** You came BACK!
 > _Bạn quay lại NỮA nè!_
 
-**HÀNH ĐỘNG:** Pyranda rải **Hot Coals** quanh chân Coilemur để cứu bạn. Coilemur nhảy
+**HÀNH ĐỘNG:** Pyranda quay lại, rải **Hot Coals** quanh chân Coilemur để cứu bạn. Coilemur nhảy
 lò cò, đổi chân liên tục, vẫn không buông, vẫn cười.
 
 > **COILEMUR:** Ow! Ow! Best night ever! Ow!
@@ -134,9 +141,9 @@ lò cò, đổi chân liên tục, vẫn không buông, vẫn cười.
 Voltkit thắng gấp, nhìn xuống. XẸT: số **−12** bay lên, lông nó nổ thành một quả
 bóng tròn. PHỰT. Bay về. Coilemur đội cho quả bóng lông cái nón sinh nhật.
 
-**HÀNH ĐỘNG:** Voltkit chịu hết nổi, phóng **Static Lance**. Coilemur vung đuôi đỡ
-cùng lúc. Hai luồng điện chạm nhau giữa trời: một quầng sáng trắng bừng lên rồi dịu
-đi. Yên. Bảng mèo neon tắt. Rồi tòa nhà đối diện. Rồi từng dãy phố, từng dãy phố,
+**HÀNH ĐỘNG:** Voltkit chịu hết nổi, nhắm vào **sợi điện** để cắt nó, phóng **Static Lance**. Sợi điện
+không đứt. Nó dẫn luôn tia sét chạy ngược về cái đuôi, từ cái đuôi nhảy lên bảng mèo neon:
+một quầng sáng trắng bừng lên rồi dịu đi. Sợi điện biến mất. Yên. Bảng mèo neon tắt. Rồi tòa nhà đối diện. Rồi từng dãy phố, từng dãy phố,
 cho tới tận chân trời.
 
 > **VOLTKIT:** …Oops.
@@ -148,8 +155,8 @@ cho tới tận chân trời.
 quanh đốm lửa: Voltkit, Pyranda, Coilemur ôm khư khư cái hộp, Mossloth đứng phía sau.
 
 **MANH MỐI:** Đốm lửa hắt bóng tụi nó lên bức tường gạch. Bốn cái bóng, to và run
-run. Rồi ở mép tường, thêm **một cái nữa**: gầy, cao, trên đầu có hai cái gì nhọn
-nhọn. Nó đứng yên. **Năm cái bóng.** Giữ 1,5 giây. Không ai quay lại nhìn.
+run. Rồi thêm **một cái nữa**: nhỏ hơn, gầy, **đứng cao trên tường**, trên đầu có hai cái gì nhọn
+nhọn. Nó đứng yên. Khung hình chỉ lấy bức tường. **Năm cái bóng.** Giữ 1,5 giây. Không ai quay lại nhìn.
 
 **ÂM THANH:** Tiếng gì ướt át trườn qua ống nước. Ngừng.
 
@@ -180,15 +187,15 @@ nó nhịp nhịp. Nó nhìn ra cầu thang. Nhìn ba đứa. Nhìn ra cầu tha
 > **VOLTKIT:** …Five minutes.
 > _…Năm phút thôi đó._
 
-**CẮT NGAY, CÚ CƯỜI:** Cả bốn dựa vào nhau dưới một cái mền, ngủ say, mưa đã tạnh.
-Voltkit ngáy to nhất, ôm chặt cái đuôi của Coilemur.
+**CẮT NGAY, CÚ CƯỜI:** Cả bốn dựa vào nhau dưới một cái mền, mưa đã tạnh. Voltkit ngáy to nhất, ôm chặt cái đuôi
+của Coilemur. Pyranda ngồi thẳng lưng canh cái hộp… **hai mắt nhắm tịt**, ngáy theo. Giữ
+một nhịp cho người xem kịp thấy.
 
 **ÂM THANH:** Giai điệu chính, đàn hộp nhạc, thật chậm.
 
 ## 2:14 · Số bảy (14 giây)
 
-**HÀNH ĐỘNG:** Trời hửng. Đèn phố sáng lại từng dãy. Cận Pyranda: nó **không** ngủ,
-hai mắt đỏ hoe mở trừng, nhìn chằm chằm vào cái hộp. Trên hộp: số **7**.
+**HÀNH ĐỘNG:** Trời hửng. Đèn phố sáng lại từng dãy. Cận Pyranda: vẫn ngồi thẳng, hai mắt đỏ hoe vừa bật mở, nhìn chằm chằm vào cái hộp. Trên hộp: số **7**.
 
 > **PYRANDA:** I watched it ALL night. I blinked once!
 > _Mình canh nó CẢ đêm. Mình chớp mắt có một cái!_
@@ -204,20 +211,25 @@ thìa, chuông cửa rớt loảng xoảng hết xuống sàn.
 > **COILEMUR:** Come back, okay?
 > _Nhớ quay lại nha?_
 
-> **VOLTKIT:** Fast delivery. Faster visits.
-> _Giao nhanh. Ghé thăm còn nhanh hơn._
+**HÀNH ĐỘNG:** Voltkit nhìn cái nón sinh nhật trong tay, đội lại lên đầu.
+
+> **VOLTKIT:** Next time… ten minutes.
+> _Lần sau… mười phút._
+
+**BIỂU CẢM:** Đuôi Coilemur dựng thẳng đứng vì mừng.
 
 ## 2:28 · Vị khách thứ hai (14 giây)
 
-**HÀNH ĐỘNG:** **Ding.** Cửa thang máy khép lại, ba đứa vẫy tay. Coilemur đứng một mình
+**HÀNH ĐỘNG:** **Ding.** Trong thang máy, Voltkit ôm cái hộp trước ngực, số **7** to rõ giữa hình; ba đứa vẫy tay,
+cửa khép lại. Coilemur đứng một mình
 trên sân thượng, vẫy đuôi. **Keng.** Có cái gì mới dính vào đuôi: một huy hiệu kim
 loại nhỏ, khắc hình **con mắt và tám cánh tay**. Nhạc tắt.
 
 **GÓC MÁY:** Sau bồn nước, một vệt mực loang ra. Một con mắt mở. Một cánh tay chậm rãi
 vươn tới, ngửa ra, chờ.
 
-> **SHADOPUS (trầm, rất lịch sự, rất mệt):** That's mine. So is that box.
-> _Cái đó của tôi. Cái hộp kia cũng vậy._
+> **SHADOPUS (trầm, rất lịch sự, rất mệt):** That's mine. So is their box.
+> _Cái đó của tôi. Cái hộp của tụi nó cũng vậy._
 
 **BIỂU CẢM:** Coilemur nhìn cánh tay. Nhìn con mắt. Mặt nó từ từ sáng bừng lên, y hệt
 lúc nãy.
@@ -231,8 +243,7 @@ bồn nước.
 > **SHADOPUS:** …Oh, no.
 > _…Thôi chết._
 
-**ĐÓNG BĂNG:** Tám cánh tay bám bồn nước ở trên; dưới đường, bé xíu, ba đứa đi khuất
-cùng cái hộp số **7**. Chữ hiện từng nhịp:
+**ĐÓNG BĂNG:** Tám cánh tay bám bồn nước ở trên; dưới đường, bé xíu, ba đứa đi khuất cùng cái hộp. Chữ hiện từng nhịp:
 
 **Did you see it? → Count again. → PART 4 →**
 
@@ -242,8 +253,10 @@ cùng cái hộp số **7**. Chữ hiện từng nhịp:
 
 ## Chỉ dành cho người làm phim
 
-- Cái bóng thứ năm là Pip: nó tụt khỏi lưng Mossloth, đứng gần đốm lửa nên bóng to và
-  cao; hai cái nhọn nhọn là hai chiếc lá. Trong cảnh đó lưng Mossloth **không có** lá,
+- Cái bóng thứ năm là Pip: nó tụt khỏi lưng Mossloth, trèo lên **cục máy lạnh ở một bên**,
+  sau lưng và cao hơn tầm mắt mọi người, không bị ai che đốm lửa. Nó gần tường hơn nên bóng
+  gầy, cao trên tường mà nhỏ hơn bốn cái kia. Hai cái nhọn nhọn là hai chiếc lá, phải nhận
+  ra được khi hình chỉ rộng 300 px. Trong cảnh đó lưng Mossloth **không có** lá,
   và Pip không được lọt vào khung hình. Tới 1:52 hai chiếc lá đã về lại chỗ cũ.
 - Tiếng ướt át là Shadopus đang trườn tới, cho người xem nghi nhầm cái bóng là của nó.
 - Hộp gõ được ở 1:52 vì Mossloth vừa ngồi sát bên. Trước đó, lúc hộp dính trên đuôi,
@@ -254,4 +267,8 @@ cùng cái hộp số **7**. Chữ hiện từng nhịp:
 - Trong game: Neon Rooftop có hai thanh ray điện thay phiên nhau, sáng lên trước, giật
   12 và tê 0,6 giây. Live Wire giật ngược ai chạy quá xa. Static Glide, Static Lance,
   Hot Coals là chiêu thật.
-- Số câu thoại: 28 (khoảng 117 chữ), chưa tính chữ "Run." không ra tiếng.
+- Hình phải vẽ mới: sân thượng nhìn ngang lúc mưa và lúc hửng sáng, cửa cầu thang, thang
+  máy, cửa sắt, dãy phố sáng tắt từng hàng, đồ sắt dính đuôi, khăn, ca cao, nón, mền, huy
+  hiệu, một con mắt và mấy cánh tay của Shadopus trên bồn nước.
+- Số câu thoại: 28, 118 chữ, chưa tính chữ "Run." không ra tiếng. Khoảng 2 phút 40 (ước
+  tính). Dài quá thì bỏ lần chạy thứ hai (ca cao).
