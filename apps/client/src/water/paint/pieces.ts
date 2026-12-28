@@ -136,7 +136,7 @@ const SINE = Float32Array.from({ length: STEPS }, (_, i) =>
   Math.sin((i / STEPS) * Math.PI * 2),
 );
 /** The tile's height at (u, v) and the loop's moment, each 0..1. */
-function height(u: number, v: number, t: number) {
+export function height(u: number, v: number, t: number) {
   let h = 0;
   for (let i = 0; i < CROSSING.length; i++) {
     const [kx, ky, w, a] = CROSSING[i];
@@ -148,8 +148,12 @@ function height(u: number, v: number, t: number) {
 
 /** The face of the water: crests lit, their backs dark, flat water clear.
  * `melt`: how much of it stands at a height 0..1 of a frame. */
-const face = (tone: Tone, melt: (v: number) => number) => {
-  const { w, h, frames } = SHEETS["face-day"];
+const face = (
+  name: "face-day" | "band-day" | "band-night",
+  tone: Tone,
+  melt: (v: number) => number,
+) => {
+  const { w, h, frames } = SHEETS[name];
   return relief(w * COLUMNS, h * (frames / COLUMNS), tone, (x, y) => {
     const { f, u, v } = inFrame(x, y, w, h),
       t = f / frames,
@@ -228,9 +232,9 @@ function caustic(u: number, v: number, t: number) {
 
 /** How each piece is painted. */
 export const PAINT: Record<SheetName, () => HTMLCanvasElement> = {
-  "face-day": () => face("day", whole),
-  "band-day": () => face("day", melting),
-  "band-night": () => face("night", melting),
+  "face-day": () => face("face-day", "day", whole),
+  "band-day": () => face("band-day", "day", melting),
+  "band-night": () => face("band-night", "night", melting),
   "net-rim": () => net("net-rim", 2, rim),
   "net-shore": () => net("net-shore", 1, shore),
   "ring-day": () => ring("day"),

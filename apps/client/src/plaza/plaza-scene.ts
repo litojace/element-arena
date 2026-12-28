@@ -6391,6 +6391,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       probe?.pause();
       layer.style.display = "none";
       kept.release();
+      pondLive.release();
       // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
       // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
       // the Lobby.

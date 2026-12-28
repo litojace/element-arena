@@ -7,6 +7,7 @@
  */
 import { canvas2d } from "../app/canvas2d";
 import { smoothstep } from "../animation/fade-curves";
+import { SHEETS } from "../water/sheets";
 import { swell } from "../water/swell";
 import { createWaterLayer } from "../water/water-layer";
 import {
@@ -54,7 +55,12 @@ const STIR_SECONDS = 2.6;
  * hides one of its two arms. */
 const WAKE_LEAN = 0.1;
 /** A tile of the swell, px: flatter than it is wide, seen from above. */
-const TILE = { w: 220, h: 79 } as const;
+const TILE_WIDE = 220,
+  FACE = SHEETS["face-day"],
+  /** The layer's pixels for one of the world's: a tile is laid at its own
+   * size, so it needs no smoothing (half the cost). */
+  SCALE = FACE.w / TILE_WIDE,
+  TILE = { w: TILE_WIDE, h: FACE.h / SCALE } as const;
 /** How strong the swell stands. */
 const SWELL = 0.6;
 /** How much of the swell is hushed round the bobber, and how slowly. */
@@ -91,7 +97,6 @@ export function createPlazaWater(
   for (let x = px - rx; x < px + rx; x += TILE.w)
     for (let y = py - ry; y < py + ry; y += TILE.h)
       tiles.push([x, y, TILE.w, TILE.h]);
-  let painted = false;
   const clock = (f: WaterFrame) => waterClock(f.time, f.calm);
   /** 0 at the bank .. 1 well inside. */
   const inside = (x: number, y: number) =>
@@ -110,10 +115,11 @@ export function createPlazaWater(
   }
   /** A patch of the bare bed, thinning outward, laid on the swell round the
    * bobber: the swell sinks there, so it and its rings stand out. */
-  const patch = document.createElement("canvas");
+  let patch: HTMLCanvasElement | null = null;
   function paintPatch(spot: Spot) {
     const flat = FLAT * 1.2,
-      { r } = spot;
+      { r } = spot,
+      patch = document.createElement("canvas");
     patch.width = r * 2 * FINE;
     patch.height = Math.ceil(r * 2 * flat * FINE);
     const q = canvas2d(patch, "the calm round the bobber");
@@ -127,9 +133,10 @@ export function createPlazaWater(
     q.globalCompositeOperation = "destination-in";
     q.fillStyle = soft;
     q.fillRect(-r, -r, r * 2, r * 2);
+    return patch;
   }
   function hushed(q: G, { x, y, r }: Spot) {
-    if (!patch.width || hush.k <= 0) return;
+    if (!patch || hush.k <= 0) return;
     const tall = r * FLAT * 1.2;
     q.globalAlpha = HUSH.most * smoothstep(0, 1, hush.k);
     q.drawImage(patch, x - r, y - tall, r * 2, tall * 2);
@@ -152,28 +159,29 @@ export function createPlazaWater(
         1,
         Math.max(0, hush.k + (bobber.out ? dt : -dt) / HUSH.seconds),
       );
-      if (!painted) {
-        paintPatch(bobber);
-        painted = true;
-      }
+      // (Made with the pond's first frame, never as the line goes out.)
+      patch ??= paintPatch(bobber);
       const place = {
         ...box,
-        scale: f.low ? FINE * 0.625 : FINE,
-        rate: f.low ? 4 : 8,
+        scale: f.low ? 1.25 : SCALE,
+        rate: f.low ? 5 : 8,
       };
-      layer.lay(g, place, f.time, (q) => {
-        const t = clock(f);
+      layer.lay(g, place, f.time, (q, { top, end }) => {
+        const t = clock(f),
+          rows = { top: box.y + top, end: box.y + end };
         q.translate(-box.x, -box.y);
         bed(q);
         // On the pond only, never past its edge.
         q.globalCompositeOperation = "source-atop";
         q.globalAlpha = SWELL;
-        drawLoop(q, "face-day", t, tiles);
+        q.imageSmoothingEnabled = f.low;
+        drawLoop(q, "face-day", t, tiles, rows);
+        q.imageSmoothingEnabled = true;
         q.globalAlpha = 1;
         hushed(q, bobber);
         if (!f.low && f.night < 0.9) {
           q.globalAlpha = 0.55 * (1 - f.night);
-          drawLoop(q, "net-rim", t, [[px - rx, py - ry, rx * 2, ry * 2]]);
+          drawLoop(q, "net-rim", t, [[px - rx, py - ry, rx * 2, ry * 2]], rows);
           q.globalAlpha = 1;
         }
         laps(q, f, feet);
@@ -256,6 +264,11 @@ export function createPlazaWater(
     /** How far something afloat at (x, y) is lifted now (px, down is +). */
     lift: (x: number, y: number, f: WaterFrame) =>
       f.low ? 0 : -swell(x, y, clock(f)) * (f.calm ? 0.6 : 2),
-    release: layer.release,
+    /** The Plaza is closed: let its canvases go. */
+    release() {
+      layer.release();
+      if (patch) patch.width = patch.height = 0;
+      patch = null;
+    },
   };
 }

@@ -4,7 +4,7 @@
  * broad and open near your feet.
  */
 import { swell } from "../../water/swell";
-import { createWaterLayer } from "../../water/water-layer";
+import { type Rows, createWaterLayer } from "../../water/water-layer";
 import {
   type Box,
   bothTones,
@@ -47,7 +47,7 @@ const BANDS = [
   [0.48, 1.0, 700, 0.42],
 ] as const;
 /** The whole face of the water, band by band toward the far bank. */
-function face(g: G, s: Scene) {
+function face(g: G, s: Scene, rows: Rows) {
   const { w, h } = s,
     t = clock(s),
     hz = h * HORIZON,
@@ -63,7 +63,7 @@ function face(g: G, s: Scene) {
       boxes.push([x, y, wide, tall]);
     g.globalAlpha = a0 * strong;
     bothTones(g, s.night, (tone) =>
-      drawLoop(g, `band-${tone}`, t + i * 1.9, boxes),
+      drawLoop(g, `band-${tone}`, t + i * 1.9, boxes, rows),
     );
   });
   g.globalAlpha = a0;
@@ -72,7 +72,7 @@ function face(g: G, s: Scene) {
 /** Where the net on the sand starts, of the height. */
 const NET_TOP = 0.8;
 /** The sun gathered on the sand near your feet. */
-function shore(g: G, s: Scene) {
+function shore(g: G, s: Scene, rows: Rows) {
   const { w, h } = s,
     wide = 250 * grown(s),
     boxes: Box[] = [];
@@ -80,7 +80,7 @@ function shore(g: G, s: Scene) {
     boxes.push([x, h * NET_TOP, wide, h * (1 - NET_TOP) * 1.1]);
   const a0 = g.globalAlpha;
   g.globalAlpha = a0 * 0.4 * (1 - s.night);
-  drawLoop(g, "net-shore", clock(s), boxes);
+  drawLoop(g, "net-shore", clock(s), boxes, rows);
   g.globalAlpha = a0;
 }
 
@@ -124,7 +124,7 @@ export interface StillWater {
 export function createFightWater(still: StillWater) {
   const layer = createWaterLayer({
     what: "the fishing close-up's water",
-    stripes: 7,
+    stripes: 6,
     opaque: true,
   });
   /** Its pixels are the screen's and the still picture's, from the row
@@ -141,15 +141,16 @@ export function createFightWater(still: StillWater) {
         w: w + SPARE * 2,
         h: h + SPARE - y,
         scale: ratio,
-        rate: s.low ? 4 : 8,
+        rate: s.low ? 5 : 10,
       },
     };
   }
-  const paint = (s: Scene, top: number, y: number) => (q: G) => {
+  const paint = (s: Scene, top: number, y: number) => (q: G, part: Rows) => {
+    const rows = { top: part.top + y, end: part.end + y };
     still.water(q, s, top);
     q.translate(SPARE, -y);
-    if (!s.low && s.night < 0.9) shore(q, s);
-    face(q, s);
+    if (!s.low && s.night < 0.9) shore(q, s, rows);
+    face(q, s, rows);
     if (!s.low) laps(q, s);
     still.lilies(q, s);
   };

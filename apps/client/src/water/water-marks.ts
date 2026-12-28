@@ -7,6 +7,7 @@
 import { riseThenThin } from "../animation/fade-curves";
 import { hash } from "./swell";
 import { LOOP, SHEETS, frameAt, type SheetName, type Tone } from "./sheets";
+import type { Rows } from "./water-layer";
 import { waterPiece } from "./water-pictures";
 
 type G = CanvasRenderingContext2D;
@@ -40,12 +41,14 @@ function stamp(g: G, cv: HTMLCanvasElement, ...box: Box) {
   g.imageSmoothingQuality = fine;
 }
 
-/** Draw a moment of a loop into each box, one frame melting into the next. */
+/** Draw a moment of a loop into each box, one frame melting into the next.
+ * Boxes that miss `rows` (heights on `g`) are left out. */
 export function drawLoop(
   g: G,
   name: SheetName,
   time: number,
   boxes: readonly Box[],
+  rows: Rows,
 ) {
   const cv = waterPiece(name);
   if (!cv) return;
@@ -53,7 +56,8 @@ export function drawLoop(
     at = ((((time / LOOP) % 1) + 1) % 1) * frames,
     f = Math.floor(at),
     k = at - f,
-    a0 = g.globalAlpha;
+    a0 = g.globalAlpha,
+    seen = boxes.filter(([, y, , tall]) => y < rows.end && y + tall > rows.top);
   for (const [i, a] of [
     [f, 1 - k],
     [(f + 1) % frames, k],
@@ -61,7 +65,7 @@ export function drawLoop(
     if (a < 0.02) continue;
     g.globalAlpha = a0 * a;
     const { column, row } = frameAt(i);
-    for (const box of boxes) g.drawImage(cv, column * w, row * h, w, h, ...box);
+    for (const box of seen) g.drawImage(cv, column * w, row * h, w, h, ...box);
   }
   g.globalAlpha = a0;
 }

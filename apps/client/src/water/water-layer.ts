@@ -1,5 +1,5 @@
 /**
- * Water put together on a canvas of its own, a set number of times a second,
+ * Water put together on canvases of its own, a set number of times a second,
  * and laid on the scene as one picture: a frame then paints the water once,
  * however many pieces and frames of a loop are in it.
  */
@@ -28,87 +28,98 @@ export interface LayerPlace {
   rate: number;
 }
 
+/** The rows a painting is for, in the box's units from its top. */
+export interface Rows {
+  top: number;
+  end: number;
+}
+type Draw = (q: G, rows: Rows) => void;
+
+/** How many rows a scaled layer's parts reach under the next one, so the
+ * scene never shows through where two meet. */
+const LAP = 2;
+
 export function createWaterLayer({
   what,
   stripes,
   opaque = false,
 }: LayerOptions) {
-  /** An opaque layer keeps each stripe on a canvas of its own: a browser
-   * copies a whole canvas when one just shown is painted on, so only the
-   * stripe painted this frame is. (A scaled one would show the seams.) */
-  const canvases = opaque ? stripes : 1,
-    parts: HTMLCanvasElement[] = [];
+  /** Each stripe on a canvas of its own: a browser copies a whole canvas
+   * when one just shown is painted on, so only this frame's stripe is. */
+  const parts: HTMLCanvasElement[] = [],
+    lap = opaque ? 0 : LAP;
   let size = "",
     at = -1,
     next = 0;
-  /** The first pixel row of part `i` of `n`. */
-  const row = (h: number, i: number, n: number) => Math.floor((h * i) / n);
+  /** The first pixel row of stripe `i`. */
+  const row = (h: number, i: number) => Math.floor((h * i) / stripes);
 
-  /** Paint stripe `i` of a layer `w` x `h` pixels large. */
-  function paint(
-    i: number,
-    { w, h }: { w: number; h: number },
-    scale: number,
-    draw: (q: G) => void,
-  ) {
-    const top = row(h, i, stripes),
-      tall = row(h, i + 1, stripes) - top,
-      q = canvas2d(parts[opaque ? i : 0], what, { alpha: !opaque });
+  /** Paint stripe `i` of a layer `h` pixels tall. */
+  function paint(i: number, h: number, scale: number, draw: Draw) {
+    const cv = parts[i],
+      q = canvas2d(cv, what, { alpha: !opaque });
     q.save();
-    if (opaque) q.translate(0, -top);
-    else q.clearRect(0, top, w, tall);
-    q.beginPath();
-    q.rect(0, top, w, tall);
-    q.clip();
+    if (!opaque) q.clearRect(0, 0, cv.width, cv.height);
+    q.translate(0, -row(h, i));
     q.scale(scale, scale);
     q.imageSmoothingQuality = "low";
-    draw(q);
+    const top = row(h, i) / scale;
+    draw(q, { top, end: top + cv.height / scale });
     q.restore();
   }
 
   /** Paint it for this moment if it is due: a stripe, or all of it when it
    * is new or of another size. `draw` works in the box's units, from its
    * top left corner. */
-  function ready(place: LayerPlace, time: number, draw: (q: G) => void) {
+  function ready(place: LayerPlace, time: number, draw: Draw) {
     const w = Math.ceil(place.w * place.scale),
       h = Math.ceil(place.h * place.scale),
       want = `${w}x${h}`,
       fresh = size !== want,
-      stripe = (i: number) => paint(i, { w, h }, place.scale, draw);
-    // A little under the time between two stripes, so a screen's own beat
-    // never skips one.
-    if (!fresh && Math.abs(time - at) < 1 / (place.rate * stripes + 1)) return;
+      stripe = (i: number) => paint(i, h, place.scale, draw);
+    // The stripes that have come due: one a frame at 60 frames a second, two
+    // at 30, so the water goes as smoothly on a slower phone.
+    const beat = 1 / (place.rate * stripes),
+      due = Math.min(stripes, Math.floor(Math.abs(time - at) / beat + 0.3));
+    if (!fresh && !due) return;
     if (fresh) {
-      for (let i = 0; i < canvases; i++) {
+      for (let i = 0; i < stripes; i++) {
         const cv = (parts[i] ??= document.createElement("canvas"));
         cv.width = w;
-        cv.height = row(h, i + 1, canvases) - row(h, i, canvases);
+        cv.height = row(h, i + 1) - row(h, i) + lap;
       }
       for (let i = 0; i < stripes; i++) stripe(i);
       size = want;
-    } else stripe(next);
-    next = (next + 1) % stripes;
+    } else
+      for (let i = 0; i < due; i++) {
+        stripe(next);
+        next = (next + 1) % stripes;
+      }
     at = time;
   }
 
   return {
     ready,
     /** Lay it on `g`, painted first where it is due. */
-    lay(g: G, place: LayerPlace, time: number, draw: (q: G) => void) {
+    lay(g: G, place: LayerPlace, time: number, draw: Draw) {
       ready(place, time, draw);
-      const { x, y, w, h, scale } = place,
+      const { x, y, scale } = place,
         // Water is soft already: plain smoothing looks the same and costs a
         // fraction of the fine one on a picture this big.
         fine = g.imageSmoothingQuality;
       g.imageSmoothingQuality = "low";
       g.imageSmoothingEnabled = !opaque;
-      if (opaque) {
-        let down = y;
-        for (const cv of parts) {
-          g.drawImage(cv, x, down, cv.width / scale, cv.height / scale);
-          down += cv.height / scale;
-        }
-      } else g.drawImage(parts[0], x, y, w, h);
+      let top = 0;
+      for (const cv of parts) {
+        g.drawImage(
+          cv,
+          x,
+          y + top / scale,
+          cv.width / scale,
+          cv.height / scale,
+        );
+        top += cv.height - lap;
+      }
       g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = fine;
     },
