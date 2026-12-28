@@ -1,4 +1,5 @@
 import { billows, boiled, type Billow } from "../../glsl/billows";
+import { softCloud, type Swell } from "../../glsl/soft-cloud";
 import { FAR, SHAFTS, aqueductOf } from "./far";
 // Three skies for Cragmuff (GLSL), each one large shape: the thunderhead, the
 // sunburst and the dust storm. The sun is the scene's own, low on the left.
@@ -140,3 +141,33 @@ vec3 sky(vec3 way) {
   ],
   8,
 );
+
+const TEST: Swell[] = [
+  // The far, tall part.
+  [-0.2, 0.42, 0.13, 0.12],
+  [-0.06, 0.4, 0.12, 0.09],
+  [-0.33, 0.37, 0.1, 0.07],
+  // The middle swell before it.
+  [-0.36, 0.34, 0.12, 0.085],
+  [-0.22, 0.32, 0.1, 0.06],
+  [0.1, 0.33, 0.13, 0.06],
+  // The near, low one.
+  [-0.5, 0.3, 0.12, 0.055],
+  [-0.12, 0.3, 0.13, 0.04],
+];
+/** One plain bank, to try the soft brush on. */
+export const SOFT_TEST: Sky = {
+  glsl: `
+const vec3 HORIZON = vec3(1.0, 0.80, 0.50), PEACH = vec3(1.0, 0.72, 0.52);
+const vec3 CLOUD_LIT = vec3(1.0, 0.95, 0.82), CLOUD_GLOW = vec3(1.0, 0.80, 0.64), CLOUD_SHADE = vec3(0.72, 0.62, 0.76), CLOUD_DEEP = vec3(0.50, 0.50, 0.70);
+const vec2 CLOUD_SUN = vec2(-0.75, 0.66);
+${softCloud(TEST.length)}${FAR}${GROUND}
+vec3 sky(vec3 way) {
+  vec2 at = vec2(atan(way.x, way.z), way.y); vec3 c = mix(HORIZON, vec3(0.80, 0.80, 0.70), smoothstep(0.18, 0.34, at.y)); c = mix(c, vec3(0.30, 0.62, 0.72), smoothstep(0.28, 0.46, at.y)); c = mix(c, vec3(0.08, 0.36, 0.58), smoothstep(0.40, 0.62, at.y));
+  c = mix(c, vec3(1.0, 0.93, 0.82), 0.5 * veil(at, normalize(vec2(1.0, 0.18)), 0.25));
+  vec4 b = softly(at, 0, 3, 0.29); c = mix(c, mix(b.rgb, PEACH, 0.12), b.a);
+  b = softly(at, 3, 6, 0.275); c = mix(c, b.rgb, b.a); b = softly(at, 6, 8, 0.262); c = mix(c, b.rgb, b.a); return grounds(c, at, vec3(1.0));
+}
+${SHAFTS}`,
+  uniforms: (size) => ({ uSwells: TEST, uAqueduct: aqueductOf(size) }),
+};

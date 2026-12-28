@@ -11,7 +11,13 @@ import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { birds } from "./birds";
 import { dust } from "./dust";
 import { SUNNY, jet, type Jet } from "../breath";
-import { DUST_FRONT, SUNBURST, THUNDERHEAD, type Sky } from "./skies";
+import {
+  DUST_FRONT,
+  SOFT_TEST,
+  SUNBURST,
+  THUNDERHEAD,
+  type Sky,
+} from "./skies";
 import { grass } from "./grass";
 import { LIT, THROWN, sceneUnder } from "./scene";
 
@@ -150,4 +156,6 @@ const under = (sky: Sky): Poster => ({
   },
 });
 /** Three skies to choose from. */
-export const CRAGMUFFS = [THUNDERHEAD, SUNBURST, DUST_FRONT].map(under);
+export const CRAGMUFFS = [THUNDERHEAD, SUNBURST, DUST_FRONT, SOFT_TEST].map(
+  under,
+);
