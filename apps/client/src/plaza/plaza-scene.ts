@@ -225,8 +225,8 @@ import {
   stepConfetti,
 } from "./plaza-gifts";
 import { HUB_BUSY_ATTR, HUB_BUSY_EVENT } from "../pwa-policy";
+import { FIGHT_IN_SECONDS } from "./fight/fight-timing";
 import {
-  FIGHT_IN_SECONDS,
   fishingFrame,
   fishingLineZone,
   FISH_SPOT,

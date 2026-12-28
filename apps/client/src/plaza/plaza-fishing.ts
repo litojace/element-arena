@@ -52,7 +52,6 @@ import { smoothstep } from "../animation/fade-curves";
 import { reducedMotion } from "../reduced-motion";
 import { GFX } from "../hub-art/gfx";
 import { drawRings } from "../water/water-marks";
-import { FIGHT_IN_SECONDS } from "./fight/fight-timing";
 import { FLAT } from "./plaza-water";
 import type { CharacterId } from "@arena/shared";
 import type { EmotePose } from "./plaza-emote-moves";
