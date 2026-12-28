@@ -52,6 +52,7 @@ import { smoothstep } from "../animation/fade-curves";
 import { reducedMotion } from "../reduced-motion";
 import { GFX } from "../hub-art/gfx";
 import { drawRings } from "../water/water-marks";
+import { FIGHT_IN_SECONDS } from "./fight/fight-timing";
 import { FLAT } from "./plaza-water";
 import type { CharacterId } from "@arena/shared";
 import type { EmotePose } from "./plaza-emote-moves";
@@ -105,8 +106,6 @@ const FLY_SECONDS = 0.42;
  * shadow darts off across the water and "Missed!" floats up (s). */
 const MISS_SECONDS = 1.1;
 const LINE_IN_SECONDS = 0.45;
-/** The fight's close-up comes in over this long (s). */
-export const FIGHT_IN_SECONDS = 0.35;
 /**
  * Fishing mode's camera: the angler and the whole pond, centred and as big
  * as fit between the HUD's edges (fishing's buttons stand at the sides).
