@@ -127,7 +127,6 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             to: { x: 0, y: 0, zoom: 1.03 },
             ms: 2000,
           },
-          shake: { at: 1550, strength: "light" },
           puffs: [
             {
               of: "dust",
@@ -182,16 +181,6 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               facing: "up",
               spot: { x: 57, bottom: 4.5, height: 46 },
-            },
-          ],
-          sounds: [
-            {
-              text: "SNORT",
-              x: 47,
-              bottom: 52,
-              tilt: 7,
-              size: "loud",
-              at: 1500,
             },
           ],
           bubbles: [
