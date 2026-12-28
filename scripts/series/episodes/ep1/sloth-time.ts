@@ -92,6 +92,12 @@ export const SLOTH_TIME: SceneScript = {
   sounds: [
     { kind: "birds", at: 0, for: SLOTH.seconds, loud: 0.8 },
     { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
+    { kind: "whistle-falling", at: 0, for: SLOTH.bubble },
+    {
+      kind: "whistle-sinking",
+      at: SLOTH.bubble,
+      for: SLOTH.lands - SLOTH.bubble,
+    },
     { kind: "soft-thud", at: SLOTH.lands },
     { kind: "lid-rap", at: SLOTH.shuts - 0.02, loud: 0.5 },
     // From the first of them in the picture until both have stopped.

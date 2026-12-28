@@ -2,35 +2,38 @@
 import type { SceneScript } from "../engine/scene";
 import type { Line } from "../engine/speech";
 import type { CharacterId } from "@arena/shared";
+import { isBed, layBeds } from "./beds";
 import { filter, RATE, samples } from "./dsp";
-import { makeRain, makeSound } from "./foley";
+import { makeSound } from "./foley";
 import { playMusic } from "./music";
 import { panOf } from "./voices";
 
 export type Stereo = readonly [Float32Array, Float32Array];
-export const STEMS = ["voice", "music", "sounds", "rain"] as const;
+export const STEMS = ["voice", "music", "sounds", "beds"] as const;
 export type Stem = (typeof STEMS)[number];
 /** How loud each stem is in the whole. */
 const LEVEL: Record<Stem, number> = {
   voice: 1.5,
   music: 0.8,
   sounds: 0.75,
-  rain: 0.5,
+  beds: 0.75,
 };
 /** How much of each goes into the room: words least, its echo blurs a "t". */
 const ROOM: Record<Stem, number> = {
   voice: 0.08,
   music: 0.22,
   sounds: 0.26,
-  rain: 0,
+  beds: 0,
 };
 
-const RAIN_EDGE = samples(0.03);
 /** Out of doors nothing comes back but a trace. */
 const OUTDOORS = 0.15;
 /** How far the music steps back while somebody talks, and how fast. */
 const GIVES_WAY = 0.55;
 const STEPS_BACK_S = 0.18;
+
+/** Over the weather, the birds or the night the music leaves them room. */
+const OVER_BEDS = 0.8;
 
 /** What speaks a line: its sound, and when that starts. */
 export type Speaker = (line: Line<CharacterId>) => {
@@ -115,23 +118,16 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     lay(stems.voice, sound, at, 1, panOf(line.who));
     talks.push({ from: at, to: at + sound.length / RATE });
   }
-  for (const cue of script.music)
-    lay(stems.music, playMusic(cue).sound, cue.from);
-  giveWay(stems.music, talks);
-  for (const s of script.sounds) {
-    if (s.kind === "rain") {
-      const ears = makeRain(s.for ?? script.seconds - s.at);
-      ears.forEach((ear, side) =>
-        ear.forEach((v, i) => {
-          const to = samples(s.at) + i;
-          if (to >= stems.rain[side].length) return;
-          // No click where it starts or stops.
-          const edge = Math.min(1, Math.min(i, ear.length - i) / RAIN_EDGE);
-          stems.rain[side][to] += v * (s.loud ?? 1) * edge;
-        }),
-      );
-    } else lay(stems.sounds, makeSound(s), s.at, s.loud);
+  for (const cue of script.music) {
+    const hides = script.sounds.some(
+      (s) => isBed(s.kind) && s.at < cue.to && s.at + (s.for ?? 0) > cue.from,
+    );
+    lay(stems.music, playMusic(cue).sound, cue.from, hides ? OVER_BEDS : 1);
   }
+  giveWay(stems.music, talks);
+  layBeds(stems.beds, script, talks);
+  for (const s of script.sounds)
+    if (!isBed(s.kind)) lay(stems.sounds, makeSound(s), s.at, s.loud);
   const whole = blank();
   for (const stem of STEMS) {
     const wetness = ROOM[stem];

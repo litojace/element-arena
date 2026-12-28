@@ -188,6 +188,7 @@ the game.
 ```bash
 npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
+npx tsx scripts/series/check-mix.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-seats.mts
@@ -203,7 +204,7 @@ npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 About five seconds of work for each second of film. Frames stay in
 `<work>/frames` by number (second × 30): delete those a change touches. Don't
 edit sources while it records, or the page reloads. The stems are
-`<work>/stem-{voice,music,sounds,rain}.wav`; none are in the repo, they are
+`<work>/stem-{voice,music,sounds,beds}.wav`; none are in the repo, they are
 made again by the first command.
 
 ## Anatomy first: every new pose, in this and later episodes
@@ -262,6 +263,11 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       the open paw, with its smell, his nose's twitches and the swinging drop
       (`renders/ep1-chestnut-before-after.jpg`); steps at 1:32 and 1:50 sound when
       feet come down (`check-step-sounds.mts`)
+- [x] The owner's notes on the sound (28 Dec): the weather, birds and night louder
+      (`sound/beds.ts`), cartoon sounds in the jokes (`sound/foley-comic.ts`),
+      both held to a voice on a phone's speaker by `check-mix.mts`. Heard with
+      cut 2's picture in `renders/ep1-gate2-moving-cut-3-sound.mp4`
+- [ ] The arms: rebuilt on `claude/series-ep1-arms-1798453`; no drawing here
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)

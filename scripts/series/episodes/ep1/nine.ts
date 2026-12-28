@@ -92,6 +92,7 @@ export const NINE_IT_IS: SceneScript = {
   sounds: [
     { kind: "birds", at: 0, for: NINE.seconds },
     { kind: "sleep-breath", at: 0, for: 3.6, loud: 0.8 },
+    { kind: "startled", at: NINE.wakes + 0.02 },
     // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
     { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
   ],

@@ -188,9 +188,10 @@ export const FIRST_KNOCK: SceneScript = {
     { kind: "rain", at: 0, for: BEATS.seconds },
     { kind: "box-knock", at: BEATS.knock, loud: 1.25 },
     { kind: "lamp-out", at: BEATS.lampOut },
-    { kind: "jump", at: BEATS.scream + 0.1 },
-    { kind: "tail-wrap", at: BEATS.scream + 0.75 },
-    { kind: "ceiling-grab", at: BEATS.hidden - 0.2 },
+    // Up go two eyes; what they got hold of is heard once the cry is over.
+    { kind: "zip", at: BEATS.scream + 0.5 },
+    { kind: "twang", at: BEATS.hidden + 0.1 },
+    { kind: "curl", at: BEATS.hidden + 0.5 },
     { kind: "ember", at: BEATS.ember },
     { kind: "static", at: BEATS.toCeiling, for: 2.3 },
     { kind: "lid-rap", at: rap1 },

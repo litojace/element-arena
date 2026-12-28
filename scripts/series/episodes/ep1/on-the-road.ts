@@ -100,8 +100,14 @@ export const ON_THE_ROAD: SceneScript = {
       every: 0.3,
       loud: 0.7,
     },
-    { kind: "trip", at: ROAD.trip },
-    { kind: "jump", at: ROAD.flies },
+    { kind: "zoom", at: ROAD.whoosh - 0.25 },
+    { kind: "pratfall", at: ROAD.trip },
+    // Its height is the whistle's pitch, over the cut and down to the ground.
+    {
+      kind: "whistle-thrown",
+      at: ROAD.trip,
+      for: ROAD.seconds - ROAD.trip,
+    },
   ],
   outdoors: [{ from: 0, to: ROAD.seconds }],
   music: [{ from: 0, to: ROAD.trip, piece: "off-we-go", stops: true }],

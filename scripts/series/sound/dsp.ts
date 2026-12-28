@@ -3,6 +3,8 @@ export const RATE = 48_000;
 export const samples = (seconds: number) => Math.round(seconds * RATE);
 export const silence = (seconds: number) => new Float32Array(samples(seconds));
 export const semitones = (n: number) => 2 ** (n / 12);
+export const fromDb = (db: number) => 10 ** (db / 20);
+export const toDb = (k: number) => 20 * Math.log10(k + 1e-9);
 
 /** Noise that is the same in every take. */
 export function randomFrom(seed: number) {
@@ -68,6 +70,17 @@ export function sound(seconds: number, at: (t: number, i: number) => number) {
   const out = silence(seconds);
   for (let i = 0; i < out.length; i++) out[i] = at(i / RATE, i);
   return out;
+}
+/** `piece` laid over `out` from `at` on, as loud as `loud`. */
+export function laidOver(
+  out: Float32Array,
+  piece: Float32Array,
+  at: number,
+  loud = 1,
+) {
+  const from = samples(at);
+  for (let i = 0; i < piece.length && from + i < out.length; i++)
+    out[from + i] += piece[i] * loud;
 }
 /** Struck wood or metal: a few tones that ring and die, each at its own pace. */
 export interface Mode {

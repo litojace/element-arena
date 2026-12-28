@@ -59,6 +59,12 @@ export const SECOND_STEP: SceneScript = {
       loud: 0.8,
     },
     {
+      kind: "wind",
+      at: STEP.night,
+      for: STEP.seconds - STEP.night,
+      loud: 0.6,
+    },
+    {
       kind: "fire",
       at: STEP.night,
       for: STEP.black - STEP.night,
