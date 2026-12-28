@@ -17,43 +17,45 @@
   apart, no words over faces, American English, no prices, no "2.0".
 - **On hold (27 Dec, 1:05 PM PT, the lead):** no boss is filmed until its look for 2.0 is final. Chosen: Inkpurr,
   Prismell, Cragmuff, Lumiwick and, since 2:14 PM PT, the Storm Twins, with a second new look for Inkpurr.
-  Tidelotl and Snoozaku still wait for the owner. The fights and timings stay, so fights, cameras and cuts are kept
-  as data. What the looks change in each film: "The new looks", below.
+  The fights and timings stay, so fights, cameras and cuts are kept as data. What the looks change in each film:
+  "The new looks", below.
+- **Decided (27 Dec, 3:39 PM PT, the lead):** the owner keeps **Tidelotl and Snoozaku** exactly as `claude/game-2-0`
+  draws them. `tidelotl-5/` stands, Snoozaku is filmed now. The other five come into `claude/game-2-0` one at a time,
+  Prismell first, then the Storm Twins, Lumiwick, Cragmuff and Inkpurr: each film waits until the lead says its boss
+  is in.
 
 | Boss        | State                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------- |
 | Inkpurr     | `inkpurr-3/` is held; same fight, camera and cut again on the new look; its cover, end and shadow judged anew |
 | Storm Twins | `storm-twins-1/`, the story cut only; film again on the new look, with the mend of the twin's rise            |
 | Lumiwick    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                                    |
-| Snoozaku    | Plan approved by the lead (27 Dec); both views built and tried in stills, `width/`                            |
+| Snoozaku    | `snoozaku-1/`, the first film, for the lead to read                                                           |
 | Prismell    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                                    |
 | Cragmuff    | `cragmuff-11/` to be filmed again on the new look: same fight, camera and cut, then the owner's yes           |
-| Tidelotl    | `tidelotl-5/` probably too                                                                                    |
+| Tidelotl    | `tidelotl-5/` stands: filmed again on the newest head and compared, see its README                            |
 
 ## The new looks, checked against each film (27 Dec)
 
 Read from account 1's sheets and notes (`docs/bosses-own-design/` and `docs/inkpurr-own-design/` on its demo branches).
 They are drawings and first bodies: each line is checked again on the final body before filming.
 
-| Boss        | Its look                                                   | Idea   | First second                                                          | Last picture                                                           |
-| ----------- | ---------------------------------------------------------- | ------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Inkpurr     | A cat in a white ink pot, the lid as its hat               | Stays  | Stays: one bursts, five land. White pots count faster than dark cats  | Changes with how it falls asleep in the pot; the end is timed again    |
-| Storm Twins | Fizz a plug, Crackle an outlet                             | Better | Stays. A stranger sees at once that the two belong together           | Stays: both down side by side, one shot                                |
-| Cragmuff    | A broken pillar stuck between its horns, worn as a crown   | Better | Stays. The crown says what it does to pillars, before any word        | Stays, asleep; the camera a little higher for the crown                |
-| Lumiwick    | A paper lantern with its own fire combed as hair           | Better | Changed: three cold fires, and the only flame is the hair on its head | Changed: the three fires burn and its hair has gone out                |
-| Prismell    | A mirror-ball shell and heart sunglasses                   | Better | Better: a huge blow, a tiny number, and it stands there in sunglasses | Stays: heart open, a real number. Its eyes fold down, the glasses stay |
-| Tidelotl    | Not chosen: the tide in its mouth, or a wave for hair      | Stays  | Stays                                                                 | Its belly landing on the sand: judge it once it has legs               |
-| Snoozaku    | Not chosen: a balloon full of dreams, or a night-sky quilt | Stays  | Stays                                                                 | Stays: awake over the lit signs                                        |
+| Boss        | Its look                                                 | Idea   | First second                                                          | Last picture                                                           |
+| ----------- | -------------------------------------------------------- | ------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Inkpurr     | A cat in a white ink pot, the lid as its hat             | Stays  | Stays: one bursts, five land. White pots count faster than dark cats  | Changes with how it falls asleep in the pot; the end is timed again    |
+| Storm Twins | Fizz a plug, Crackle an outlet                           | Better | Stays. A stranger sees at once that the two belong together           | Stays: both down side by side, one shot                                |
+| Cragmuff    | A broken pillar stuck between its horns, worn as a crown | Better | Stays. The crown says what it does to pillars, before any word        | Stays, asleep; the camera a little higher for the crown                |
+| Lumiwick    | A paper lantern with its own fire combed as hair         | Better | Changed: three cold fires, and the only flame is the hair on its head | Changed: the three fires burn and its hair has gone out                |
+| Prismell    | A mirror-ball shell and heart sunglasses                 | Better | Better: a huge blow, a tiny number, and it stands there in sunglasses | Stays: heart open, a real number. Its eyes fold down, the glasses stay |
+| Tidelotl    | Stays as it is                                           | Stays  | Stays                                                                 | Stays                                                                  |
+| Snoozaku    | Stays as it is                                           | Stays  | Stays                                                                 | Changed in the cut: it nods off again, "...five more minutes."         |
 
-To settle with account 1 before those bodies are final (told to the lead):
+To settle with account 1 before that body is final (told to the lead):
 
-1. **Inkpurr's own shade.** The film and the raid turn on "Only one has a shadow." The sketch stands on a broad dark
-   shade to its right, just where the real one's cat shadow falls. If all five cats have it, five have a shadow, and
-   players lose the sign too. It should sit under the pot, thin, with only the real one casting the long cat.
-2. **Snoozaku's belly** (the balloon). The sheet lets the dreams of Dream Sequence press out of its belly. The code is
-   the Dreamer's secret: a belly that shows it to everybody ends the film's idea and the raid's.
+- **Inkpurr's own shade.** The film and the raid turn on "Only one has a shadow." The sketch stands on a broad dark
+  shade to its right, just where the real one's cat shadow falls. If all five cats have it, five have a shadow, and
+  players lose the sign too. It should sit under the pot, thin, with only the real one casting the long cat.
 
-Words that stay true: all the words in the four finished boss films, if point 1 is settled. To read again on the final bodies: Cragmuff's "Armor
+Words that stay true: all the words in the four finished boss films, if that is settled. To read again on the final bodies: Cragmuff's "Armor
 cracks, the core glows" (the core is now the crystal on its chest), Tidelotl's "lands there on its belly".
 Nothing of ours says lantern cat, jellies or bird. "Lantern light" in Inkpurr's caption is the yard's lanterns: stays.
 
@@ -86,8 +88,9 @@ where they start, when the boss begins its riddle and when somebody moves is set
   come into the moving picture.
 
 The two Snoozaku films are the same fight, tick for tick, but for the code over the Dreamer (a test holds that).
-The game's own plate for the code has two paler upright bands where its ends overlap its middle
-(`snoozaku-plate-zoomed.jpg`, four times its size): a fault of the game's picture, not of the film.
+The game's own plate for the code had two paler upright bands where its ends overlapped its middle
+(`snoozaku-plate-zoomed.jpg`, four times its size). Mended in `claude/game-2-0` (#1978), and looked at again in the
+film: one dark piece with one rim.
 
 What follows was written before that yes, and before the mend. Rules read in `claude/game-2-0` at 294ce8074
 (`apps/server/src/raid-gloomshade.ts`, `raid-storm-twins.ts`, `packages/shared/src/raid.ts`).

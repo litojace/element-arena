@@ -18,3 +18,13 @@ needs a new yes. Posted only after 2.0 is out.
 
 Ready to post beside the film: `cover.jpg`, `story.jpg` (for the day after),
 `caption.txt` (Instagram) and `youtube.txt` (title and description).
+
+## Compared with the newest game
+
+27 Dec 2026, on `claude/game-2-0` at 4153baaba: the kept fight was filmed again and
+measured against this film in all 649 frames; six of them, from the opening to the
+end, were looked at side by side. The fight, the boss, its landing on the sand, the
+court, the health bar and the numbers are the same, and the words still say what
+happens. What differs (0.4% of the picture) is where the four friends are in their
+breathing, a tail's swing or a landing ring, and a few sparks. So this file stands,
+unchanged.
