@@ -16,7 +16,7 @@ const thrownBy = (sent: Promise<void>) =>
     (e: Error) => e,
   );
 
-test("a touch with no answer says whether the page froze or the touch was lost", async ({
+test("a touch with no answer says whether the page froze, stopped drawing or lost the touch", async ({
   browser,
 }) => {
   const page = await browser.newPage({ hasTouch: true });
@@ -30,6 +30,17 @@ test("a touch with no answer says whether the page froze or the touch was lost",
   const lost = await thrownBy(sendTouch(page, deaf, START, 1000));
   expect(lost?.message).toContain("only the touch was lost");
   expect(lost).not.toBeInstanceOf(PageFrozen);
+  // A page whose frames have stopped, its scripts still running.
+  await page.evaluate(() => {
+    (window as any).__frames = window.requestAnimationFrame;
+    window.requestAnimationFrame = () => 0;
+  });
+  const still = await thrownBy(sendTouch(page, deaf, START, 1000));
+  expect(still).toBeInstanceOf(PageFrozen);
+  expect(still?.message).toContain("draws no more frames");
+  await page.evaluate(() => {
+    window.requestAnimationFrame = (window as any).__frames;
+  });
   // A page stuck in its own touch handler, one the browser waits for (as the
   // zoom guard's are in a fight: not passive).
   await cdp.send("Input.dispatchTouchEvent", {
