@@ -5,7 +5,13 @@
  * pure functions: what is open, how many stars, which chests are claimed.
  */
 import { z } from "zod";
-import { contentNeeded, knownChapter, type StoryRelease } from "./releases.js";
+import { friendHearts, storyFriends } from "./friendship.js";
+import {
+  contentNeeded,
+  knownCatalog,
+  knownChapter,
+  type StoryRelease,
+} from "./releases.js";
 import { chestRef, stageRef } from "./rewards.js";
 import { CLEAR_STAR, starCount } from "./star-goals.js";
 import type {
@@ -26,6 +32,8 @@ export const storyProgressSchema = z
           bestSeconds: z.number().nonnegative().nullable(),
           clears: z.number().int().nonnegative(),
           encore: z.boolean(),
+          /** The champions it was won with (absent before the friendship migration). */
+          wonAs: z.array(z.string().max(32)).optional(),
         })
         .strict(),
     ),
@@ -45,6 +53,27 @@ const cleared = (progress: StoryProgress, id: StoryStageId) =>
 /** A chapter's stars, counted over the stages given (all of it on the server). */
 export const chapterStars = (progress: StoryProgress, chapter: StoryChapter) =>
   chapter.stages.reduce((n, s) => n + starCount(stageStars(progress, s.id)), 0);
+
+/** Saved progress with one more win in it: the stage, its stars, the champion. */
+export function progressWith(
+  progress: StoryProgress,
+  won: { stageId: StoryStageId; stars: number; champion: string },
+): StoryProgress {
+  const before = progress.stages.find((s) => s.id === won.stageId);
+  const after = {
+    bestSeconds: null,
+    encore: false,
+    ...before,
+    id: won.stageId,
+    stars: (before?.stars ?? 0) | won.stars,
+    clears: (before?.clears ?? 0) + 1,
+    wonAs: [...new Set([...(before?.wonAs ?? []), won.champion])],
+  };
+  return {
+    ...progress,
+    stages: [...progress.stages.filter((s) => s !== before), after],
+  };
+}
 
 /** Whether a chapter is open: the first, or the one before it finished. */
 export function chapterOpen(
@@ -88,11 +117,18 @@ export interface StoryChapterState {
   stages: StoryStageState[];
   chests: { stars: number; claimed: boolean }[];
 }
+/** A champion met in the story and the hearts it has given (friendship.ts, bits). */
+export interface StoryFriendState {
+  champion: string;
+  hearts: number;
+}
 /** What an app is sent: only what it can draw. */
 export interface StoryState {
   /** The content version the answer was cut to (the app's own). */
   content: number;
   chapters: StoryChapterState[];
+  /** The champions the chapters shown make friends of, in story order. */
+  friends: StoryFriendState[];
   /** Chapters out that this app is too old to show, by number: "needs the new version". */
   needsUpdate: { order: number }[];
   /** Chapters announced but not out yet, by number, with their planned day if set. */
@@ -121,6 +157,13 @@ export function buildStoryState(
     upcoming: catalog
       .filter((c) => rowOf(c) && !rowOf(c)!.released)
       .map((c) => ({ order: c.order, date: rowOf(c)!.date ?? null })),
+    // Hearts count every stage that is out, also those this app can't show.
+    friends: storyFriends(knownCatalog(live.filter(shows), content)).map(
+      (champion) => ({
+        champion,
+        hearts: friendHearts(progress, champion, live),
+      }),
+    ),
     chapters: live.filter(shows).map((whole) => {
       const chapter = knownChapter(whole, content)!;
       return {
