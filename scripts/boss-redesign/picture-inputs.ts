@@ -29,6 +29,7 @@ export interface ShippedPage {
     | "tidelotl"
     | "inkpurr"
     | "snoozaku"
+    | "snoozaku-moon"
     | "prismell"
     | "prismell-disco"
     | "lumiwick"
@@ -103,6 +104,24 @@ export const SHIPPED: ShippedPage[] = [
     boss: "somnara",
     design: "a",
     folder: "snoozaku",
+  },
+  {
+    page: "snoozaku-moon",
+    boss: "somnara",
+    design: "moon",
+    folder: "snoozaku-moon",
+    also: [
+      ...[
+        "field",
+        "marks",
+        "materials",
+        "on-face",
+        "piece",
+        "scene",
+        "shapes",
+      ].map((file) => `sculpt/${file}`),
+      "cragmuff-crowned/place",
+    ].map((file) => `boss-redesign/${file}.ts`),
   },
   {
     page: "prismell-a",

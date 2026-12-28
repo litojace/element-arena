@@ -18,14 +18,14 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { installAnimationSteps } from "../shared/step-animations";
-import { HARNESS, withPage } from "./browser";
+import { HARNESS, setGraphics, withPage } from "./browser";
 import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
 
 const [, , out, asked, look = "a", moments, before = ""] = process.argv;
 const FPS = 30;
-const { GRAPHICS = "auto", PHONE: size = "844x390" } = process.env;
+const { PHONE: size = "844x390" } = process.env;
 const [width, height] = size.split("x").map(Number);
 const PHONE = { width, height };
 const SCALE = 2;
@@ -45,10 +45,7 @@ const AS_IN_THE_GAME = "game";
 async function intoTheRaid(page: Page, name: string, look: string) {
   const scene = SCENES[name];
   await page.clock.install();
-  await page.addInitScript(
-    (graphics) => localStorage.setItem("ea-graphics", graphics),
-    GRAPHICS,
-  );
+  await setGraphics(page);
   await openHub(page);
   if (look !== AS_IN_THE_GAME)
     await page.evaluate(

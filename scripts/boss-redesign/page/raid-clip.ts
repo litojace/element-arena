@@ -12,8 +12,9 @@ import { sameRaid } from "./even";
 export interface Beat {
   /** Seconds in. */
   at: number;
-  /** The boss starts this attack, at the second raider. */
+  /** The boss starts this attack, at the second raider unless told which (0, 1). */
   attack?: RaidAttack;
+  raider?: number;
   /** The boss's health from here on, as a share of its full bar. */
   health?: number;
   /** The Storm Twins': the second falls, and gets up after this many seconds. */
@@ -132,13 +133,19 @@ export function playRaid(scene: Scene) {
         hero.hp = hero.maxHp ?? 100;
       });
       while (left[0]?.at <= seconds) {
-        const { attack, health: next, falls, opens } = left.shift()!;
+        const {
+          attack,
+          raider = 1,
+          health: next,
+          falls,
+          opens,
+        } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
         if (falls) fell(falls);
         if (opens)
           for (const twin of arena.raid.twins)
             twin.exposedUntil = arena.time + opens;
-        if (attack) arena.startAttack(attack, arena.heroes()[1]);
+        if (attack) arena.startAttack(attack, arena.heroes()[raider]);
       }
     }
     arena.tick();

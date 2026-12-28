@@ -1,14 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   snoozakuPlacements,
   snoozakuPose,
   type Phase,
   type SnoozakuCue,
 } from "../../apps/client/src/boss-snoozaku";
-import {
-  bossRedesignOf,
-  useBossRedesign,
-} from "../../apps/client/src/boss-redesign/registry";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
 import { HIP } from "../../apps/client/src/boss-redesign/snoozaku/legs";
 import {
@@ -27,19 +23,20 @@ import {
 
 /** Half its width across the legs and the cheeks, and a cloud's own half. */
 const CLEAR = 90;
+const BAKU = SNOOZAKU_A.build!;
 const STILL = { ...AT_REST, stride: 0, speed: 0, time: 1 };
 /** Snoozaku as the redesign places it at a moment, its temper settled. */
 function frame(asked: Partial<SnoozakuCue> & { gilded?: boolean }, facing = 1) {
   const cue: SnoozakuCue = { ...STILL, lavish: true, ...asked },
     pose = snoozakuPose(cue);
-  SNOOZAKU_A.build.temper?.settle(pose, cue);
+  BAKU.temper?.settle(pose, cue);
   const layout = snoozakuPlacements(
     pose,
     facing,
     cue.phase as Phase,
     cue.time,
     cue.reduced,
-    SNOOZAKU_A.build,
+    BAKU,
   );
   return { pose, ...layout };
 }
@@ -49,13 +46,7 @@ const pieces = ({ images }: ReturnType<typeof frame>) =>
 const sizeOf = ({ images }: ReturnType<typeof frame>) =>
   images.find((p) => p.key === "bristle")?.sx ?? 0;
 
-describe("Snoozaku's redesign", () => {
-  afterEach(() => useBossRedesign("somnara", null));
-
-  it("is what the game draws Snoozaku in", () => {
-    expect(bossRedesignOf("somnara")).toBe(SNOOZAKU_A);
-  });
-
+describe("Snoozaku the baku, as its sticker keeps it", () => {
   it("paints every piece it moves with", () => {
     const painted = new Set(SNOOZAKU_A.pieces().map((p) => p.name)),
       missing = new Set<string>();
@@ -157,7 +148,7 @@ describe("Snoozaku's anger", () => {
   });
 
   it("lets a spark in a cloud fade in and out", () => {
-    const charge = SNOOZAKU_A.build.temper!.charge,
+    const charge = BAKU.temper!.charge,
       at = (t: number) => charge(1, 3, t)?.alpha ?? 0;
     let lit = 0;
     for (let t = 0; t < 6; t += 1 / 60) {

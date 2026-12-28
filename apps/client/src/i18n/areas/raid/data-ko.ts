@@ -214,11 +214,11 @@ const lines: Lines<typeof raidData> = {
     "부드러운 링 3개를 점프해요. 맞을 때마다 졸음이 쌓여요.",
   "raid.attack.lullaby.tip":
     "퍼지는 링을 점프하거나 경로에서 떨어져요. 졸음 3개면 잠들어요. 팀원이 치면 피해 없이 깨워 줘요.",
-  "raid.attack.tail-splash": "코 내려치기",
+  "raid.attack.tail-splash": "수면모자 내려치기",
   "raid.attack.tail-splash.summary":
-    "넓은 레인이 코가 닿는 범위. 밖으로 나가요.",
+    "넓은 레인이 모자가 닿는 범위. 밖으로 나가요.",
   "raid.attack.tail-splash.tip":
-    "Snoozaku의 꿈 코가 내려오기 전에 표시된 레인에서 나가요.",
+    "Snoozaku의 기다란 수면모자가 내려오기 전에 표시된 레인에서 나가요.",
   "raid.attack.dream-bubbles": "꿈 거품",
   "raid.attack.dream-bubbles.summary":
     "느린 거품이 쫓아와요. 터뜨리거나 계속 움직여요.",
@@ -296,10 +296,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.signature": "그림자 있는 하나를 찾아요",
   "raid.info.gloomshade.blurb":
     "고양이 귀에 초승달 꼬리를 단, 동글동글한 살아 있는 잉크 정령. 랜턴을 켜 두고, 분신 사이에서 진짜를 찾고, 저주가 스며들면 흩어져요.",
-  "raid.info.somnara.epithet": "꿈을 먹는 맥",
+  "raid.info.somnara.epithet": "근무 중에 잠든 달",
   "raid.info.somnara.signature": "꿈꾸는 자만 보는 룬을 밟아요",
   "raid.info.somnara.blurb":
-    "별무늬 수면 모자를 쓴, 통통하고 졸린 맥. 간식은 꿈이에요. 꿈은 한 명만 볼 수 있어요. 팀이 룬을 순서대로 밟아서 깨워요.",
+    "근무 중에 깜빡 잠든 통통한 초승달. 지켜야 할 꿈은 그물에 한가득이에요. 꿈은 한 명만 볼 수 있어요. 팀이 룬을 순서대로 밟아서 깨워요.",
   "raid.info.prismatail.epithet": "미러볼 달팽이",
   "raid.info.prismatail.signature": "햇빛을 심장까지 릴레이해요",
   "raid.info.prismatail.blurb":
@@ -457,17 +457,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "꿈의 조수엔 신호를 들어요. 쌍둥이 꿈을 나눠요.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "꿈의 조수가 갑판을 덮어요. 깨어 있는 발판은 하나뿐이고, 어느 건지는 표시된 사람만 알아요. 그 사람이 알리면 모두 거기로 달려요. 쌍둥이 꿈에선 꿈꾸는 자 2명이 룬을 절반씩 보니 번갈아 알려요. 코 내려치기가 빗나가면 별이 나에게 떨어져요.",
+    "꿈의 조수가 갑판을 덮어요. 깨어 있는 발판은 하나뿐이고, 어느 건지는 표시된 사람만 알아요. 그 사람이 알리면 모두 거기로 달려요. 쌍둥이 꿈에선 꿈꾸는 자 2명이 룬을 절반씩 보니 번갈아 알려요. 수면모자 내려치기가 빗나가면 별이 나에게 떨어져요.",
   "raid.chapter.ascendant.somnara.2": "자각몽의 깊이",
   "raid.chapter.ascendant.somnara.2.objective":
-    "빠르고 또렷하게 알려요. 바뀌는 코 내려치기 조심.",
+    "빠르고 또렷하게 알려요. 바뀌는 수면모자 내려치기 조심.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "코 내려치기가 도중에 별똥별로 바뀔 수 있어요. 새 경고는 전부 표시되니, 지금 그려진 걸 보고 반응해요. 악몽은 잘못 밟은 사람에게 별을 떨어뜨리고, 꿈의 조수가 닿으면 깨어 있는 발판에서 자장가가 울려요. 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
+    "수면모자 내려치기가 도중에 별똥별로 바뀔 수 있어요. 새 경고는 전부 표시되니, 지금 그려진 걸 보고 반응해요. 악몽은 잘못 밟은 사람에게 별을 떨어뜨리고, 꿈의 조수가 닿으면 깨어 있는 발판에서 자장가가 울려요. 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "raid.chapter.ascendant.somnara.3": "각성한 꿈",
   "raid.chapter.ascendant.somnara.3.objective":
     "연속 공격을 버텨요. 계속 알려요.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "리듬이 빨라져요. 늘 피하던 곳에 별이 떨어지고, 멈춰서 공격하면 별을 불러와요. 계속 움직이고, 계속 알리고, 별의 심장이 깨어나면 때려요.",
+    "리듬이 빨라져요. 늘 피하던 곳에 별이 떨어지고, 멈춰서 공격하면 별을 불러와요. 계속 움직이고, 계속 알리고, 깨어나면 별 등불을 때려요.",
   "raid.chapter.ascendant.prismatail.1": "코로나의 새벽",
   "raid.chapter.ascendant.prismatail.1.objective":
     "태양이 움직이면 릴레이를 다시 짜요. 빛을 넘겨요.",

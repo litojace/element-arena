@@ -140,21 +140,31 @@ export const RAID_SCENES: Scene[] = [
 }));
 
 /**
- * Where a boss is kept, for the picture. A boss with nothing to aim at looks
- * at the court's middle (attacksStep in the server's raid.ts), so Snoozaku
- * stands just above it to show its face. Lumiwick hovers off to the right:
+ * Where a boss is kept, for the picture. Snoozaku, a crescent, is itself from
+ * in front and thin from the side: it stands above the court's middle, and
+ * whoever it aims at is before it (BOSS_CLIMBERS). Lumiwick hovers off to the right:
  * kept among the climbers, all five fit the narrower stages. Prismell stands
  * between the upper two: no name lies over its sunglasses, and whoever it
  * aims at is beside or below it, so it never turns its back. The Storm Twins
  * chase the same climber, one over the other: kept side by side, both show.
  */
 const BOSS_SPOTS: Record<string, Spot[]> = {
-  somnara: [[835, 405]],
+  somnara: [[800, 400]],
   emberwing: [[815, 420]],
   prismatail: [[810, 310]],
   "storm-twins": [
     [722, 420],
     [882, 420],
+  ],
+};
+
+/** Where the climbers stand, for a boss that has to look a certain way. */
+const BOSS_CLIMBERS: Record<string, Scene["fighters"]> = {
+  somnara: [
+    ["Blaze", "voltkit", 600, 540],
+    ["Frost", "glacelle", 1000, 540],
+    ["Moss", "cindrake", 700, 650],
+    ["Hoot", "halcyra", 900, 650],
   ],
 };
 
@@ -167,6 +177,7 @@ const BOSS_SPOTS: Record<string, Spot[]> = {
 export const BOSS_SKILL_SCENES: Scene[] = RAID_SCENES.map((r) => ({
   ...r,
   name: `boss-${r.boss}`,
+  fighters: BOSS_CLIMBERS[r.boss!] ?? r.fighters,
   bossSpots: BOSS_SPOTS[r.boss!],
   bossAttack: "any",
   frames: 80,
