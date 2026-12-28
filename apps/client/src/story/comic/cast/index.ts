@@ -14,6 +14,8 @@ import { INKPURR_GUESTS } from "./inkpurr";
 import { PRISMELL_GUEST } from "./prismell";
 import { PROMENADE_PEOPLE } from "./promenade-people";
 import { SNOOZAKU_GUEST } from "./snoozaku";
+import { HEARTHHOLLOW_PEOPLE } from "./hearthhollow-people";
+import { LUMIWICK_GUEST } from "./lumiwick";
 import { STORM_TWINS } from "./storm-twins";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
@@ -32,6 +34,8 @@ export const GUESTS = {
   ...VILLAGERS,
   ...PRISMELL_GUEST,
   ...PROMENADE_PEOPLE,
+  ...LUMIWICK_GUEST,
+  ...HEARTHHOLLOW_PEOPLE,
   ...COILWORKS_RESIDENTS,
   ...STORM_TWINS,
 };

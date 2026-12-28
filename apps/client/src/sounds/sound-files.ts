@@ -8,6 +8,7 @@ import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
 import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
+import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
 import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import type { SoundFile } from "./files/sound-file";
 import { DECODES, type DecodeLine } from "../music/decode-line";
@@ -37,6 +38,7 @@ const ALL = {
   ...STORY_HEIGHTS_SOUNDS,
   ...STORY_PLAZA_SOUNDS,
   ...STORY_PROMENADE_SOUNDS,
+  ...STORY_PEAKS_SOUNDS,
   ...STORY_COILWORKS_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
@@ -51,6 +53,7 @@ export const SOUND_SETS = [
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
   STORY_PROMENADE_SOUNDS,
+  STORY_PEAKS_SOUNDS,
   STORY_CHAPTER_1_SOUNDS,
   STORY_COILWORKS_SOUNDS,
 ] as const;

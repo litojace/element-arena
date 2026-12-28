@@ -33,6 +33,7 @@ import {
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
 import type { GrayIsAColorState } from "./story/gray-is-a-color.js";
+import type { PlaceToLandState } from "./story/a-place-to-land.js";
 import type { OneBeatState } from "./story/one-beat.js";
 import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
@@ -2558,6 +2559,8 @@ export interface RaidWarning {
   kind: RaidAttack;
   /** Volley: half-width of the cone, in radians. */
   spread?: number;
+  /** Wing Gust in the story: walking into it holds you, not only a dash. */
+  walkInto?: boolean;
   /** Shared meteor: how many raiders are standing in it. */
   sharers?: number;
   /** Eruption: how many more follow this one. */
@@ -2647,6 +2650,8 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 6's phase, "A Place to Land": who holds which ring. */
+  landing?: PlaceToLandState;
   /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
   rescue?: NobodyLeavesState;
   /** Inkpurr's phase: the one lantern (story/lantern.ts). */

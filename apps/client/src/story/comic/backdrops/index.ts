@@ -6,6 +6,12 @@ import type { Backdrop } from "./backdrop";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
 import { CANYON_BACKDROPS } from "./canyon";
+import { SANDSTORM_BACKDROPS } from "./sandstorm";
+import { HEARTHHOLLOW_BACKDROPS } from "./hearthhollow";
+import { HIGH_STEPS_BACKDROPS } from "./high-steps";
+import { PEAKS_BACKDROPS } from "./peaks";
+import { SKY_TERRACE_BACKDROPS } from "./sky-terrace";
+import { WISH_WALL_BACKDROPS } from "./wish-wall";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { DOZY_HEIGHTS_BACKDROPS } from "./dozy-heights";
 import { GARDENS_BACKDROPS } from "./gardens";
@@ -42,6 +48,12 @@ export const BACKDROP_FILES = [
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
   CANYON_BACKDROPS,
+  SANDSTORM_BACKDROPS,
+  HEARTHHOLLOW_BACKDROPS,
+  HIGH_STEPS_BACKDROPS,
+  PEAKS_BACKDROPS,
+  SKY_TERRACE_BACKDROPS,
+  WISH_WALL_BACKDROPS,
   COLUMNS_BACKDROPS,
   DOZY_HEIGHTS_BACKDROPS,
   GARDENS_BACKDROPS,
@@ -74,6 +86,12 @@ const ALL = {
   ...ARENA_BACKDROPS,
   ...CAMP_BACKDROPS,
   ...CANYON_BACKDROPS,
+  ...SANDSTORM_BACKDROPS,
+  ...HEARTHHOLLOW_BACKDROPS,
+  ...HIGH_STEPS_BACKDROPS,
+  ...PEAKS_BACKDROPS,
+  ...SKY_TERRACE_BACKDROPS,
+  ...WISH_WALL_BACKDROPS,
   ...COLUMNS_BACKDROPS,
   ...DOZY_HEIGHTS_BACKDROPS,
   ...GARDENS_BACKDROPS,

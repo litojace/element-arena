@@ -9,6 +9,7 @@
 import { COILWORKS_SHAPES, type CoilworksKind } from "./coilworks/shapes";
 import { GARDENS_SHAPES, type GardensKind } from "./gardens/shapes";
 import { HEIGHTS_SHAPES, type HeightsKind } from "./heights/shapes";
+import { PEAKS_SHAPES, type PeaksKind } from "./peaks/shapes";
 import { PROMENADE_SHAPES, type PromenadeKind } from "./promenade/shapes";
 import { SHALLOWS_SHAPES, type ShallowsKind } from "./shallows/shapes";
 import { VALE_SHAPES, type ValeKind } from "./vale/shapes";
@@ -19,6 +20,7 @@ export type PropKind =
   | GardensKind
   | HeightsKind
   | PromenadeKind
+  | PeaksKind
   | CoilworksKind;
 
 export interface PropShape {
@@ -61,6 +63,7 @@ export const PLACE_SHAPES = [
   GARDENS_SHAPES,
   HEIGHTS_SHAPES,
   PROMENADE_SHAPES,
+  PEAKS_SHAPES,
   COILWORKS_SHAPES,
 ] as const;
 
