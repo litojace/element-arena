@@ -1,0 +1,13 @@
+# Episode 1: the owner's notes on the arms and the sound, 28 December
+
+On the moving cut at 3478e982. The six pictures are their own crops, named by where they are in the film.
+
+What they said, in English:
+
+- Many faults, mostly in how arms and shoulders are drawn: often in the wrong place, bent where no arm bends so they look crippled, and running into the lines of other things.
+- Worst are Pyranda's: both arms start under his chin or at his neck, not at the shoulder joint. In places one sticks to his face.
+- An arm is mostly drawn BEHIND the torso, not in front of it. They had said this before.
+- Cartoon drawing has its limits, but it has to be professional and right.
+- Voltkit with his paws before his belly: the line of his shoulders behind the blue scarf is missing.
+- Background sound (rain and thunder, birdsong, the night) is still a bit too quiet.
+- Each frame was not checked closely enough.
