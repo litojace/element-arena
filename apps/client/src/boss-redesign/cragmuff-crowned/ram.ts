@@ -100,30 +100,38 @@ export function horn(
 }
 
 const hide = (m: Stuff) => fur(m.face, () => vec(0, -0.9, 0.44), 0.05);
-/** Its head: a broad skull and a blunt, square muzzle, the brow standing out. */
+const cheek = (side: 1 | -1) => ball(vec(29 * side, -21, 14), vec(25, 21, 25)),
+  MUZZLE = { at: vec(0, -19, 34), size: vec(19, 14, 13) };
+/** Its head: broad and short, full cheeks past the jaw, a small round muzzle. */
 export function skull(m: Stuff): Part {
   const head = flow([
-      [ball(vec(0, 0, 0), vec(49, 40, 38)), 0.1],
-      [ball(vec(0, -15, 13), vec(41, 31, 36)), 12],
-      [ball(MUZZLE.at, MUZZLE.size), 12],
-      [limb(vec(-27, 17, 29), vec(27, 17, 29), 8.5, 8.5), 12],
+      [ball(vec(0, 0, 0), vec(50, 40, 38)), 0.1],
+      [ball(vec(0, -14, 13), vec(44, 28, 33)), 12],
+      [cheek(1), 9],
+      [cheek(-1), 9],
+      [ball(MUZZLE.at, MUZZLE.size), 6],
+      [limb(vec(-27, 17, 28), vec(27, 17, 28), 8.5, 8.5), 12],
     ]),
     skin = hide(m),
     pale = plain({ ramp: m.face.slice(1) });
   return {
     name: "skull",
     field: head,
-    // Paler round the nose, dusky toward the crown.
-    paint: (h) =>
-      blend(
+    // Paler on its muzzle alone.
+    paint: (h) => {
+      const off = Math.hypot(
+        (h.p.x - MUZZLE.at.x) / 20,
+        (h.p.y - MUZZLE.at.y) / 14.5,
+      );
+      return blend(
         skin(h, 0.04),
-        pale(h, 0.16),
-        smooth(-6, -22, h.p.y) * smooth(22, 38, h.p.z) * 0.75,
-      ),
+        pale(h, 0.34),
+        smooth(1.12, 0.86, off) * smooth(20, 34, h.p.z) * 0.95,
+      );
+    },
     ink: m.pen,
   };
 }
-export const MUZZLE = { at: vec(0, -23, 29), size: vec(28, 20, 20) };
 
 /** An ear hanging from its root at the origin: a leaf, pink where it opens. */
 export function ear(side: 1 | -1, tip: Vec, m: Stuff): Part {

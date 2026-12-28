@@ -73,9 +73,12 @@ Version 2.0 redraws every champion's body. A champion drawn live follows
 by itself; one painted into a picture would keep the old body.
 
 - **None in the comics' pictures.** Every champion, villager and Tidelotl
-  is a live rig over the painted places. The stone idol is Tidelotl's
-  likeness, drawn by hand in `scenery/paint/shallows-idol.ts`: look at it
-  again if Tidelotl itself is redrawn.
+  is a live rig over the painted places. The stone idol is the crab king's
+  likeness, the raid's own carving (`world-art/crab-idol.ts`), set in the
+  Shallows' stone by `scenery/paint/shallows-idol.ts`; its top is the roof of
+  the keep (`shallows-keep.ts`), and the far king in the column of water is
+  the same shape (`shallows-waves.ts`). After changing the carving, paint the
+  Shallows' places, the trail and the story window again.
 - **Live rigs that hold or wear a painted thing** (the scroll, the bottle)
   sit it in a hand, a belt or under an arm by numbers measured on today's
   bodies: `ORDER_UNDER_ARM` and `ORDER_ON_CHEST` in `chapter-2.ts`, `has`
