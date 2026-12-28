@@ -28,8 +28,8 @@ const ROOTS = {
   fizz: "vector-boss-twin-0",
   crackle: "vector-boss-twin-1",
 } as const;
-/** Tidelotl's eyes: one picture of both in 2.0. */
-const TIDELOTL_EYES = CLASSIC ? "eyen" : "eyes";
+/** Tidelotl's eyes: on its head's own picture in 2.0. */
+const TIDELOTL_EYES = CLASSIC ? "eyen" : "mouth";
 type Rig = keyof typeof ROOTS;
 const ALL = Object.keys(ROOTS) as Rig[];
 /** The name of Prismell's eyes: one piece on its face, or its near stalk's. */
@@ -230,7 +230,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
   const retry = await all(page);
   for (const [id, keys] of [
     ["grumblecrag", ["legs", "body", "head", "eyes"]],
-    ["tidewyrm", ["head", "body", "mouth", "tail"]],
+    ["tidewyrm", ["head", "body", "mouth", CLASSIC ? "tail" : "cloth"]],
     [
       "prismatail",
       ["body", "shell", "head", prismellEyes(start.prismatail!.parts)],
@@ -270,8 +270,8 @@ test("copies, submerging and fades cannot leave stale boss sprites on cleared la
     const r = (window as any).__bossReview;
     r.rows.find((o: any) => o.id === "gloomshade").state.raid.decoys = [];
     r.rows.find((o: any) => o.id === "tidewyrm").state.raid.submerged = true;
-    // (Tidelotl is seen sinking for half a second before only its shadow shows)
-    for (let n = 0; n < 14; n++) r.frame(1, 0.8 + n * 0.05, false);
+    // (Tidelotl blows its bubble, then sinks: 0.85 s before only its shadow shows)
+    for (let n = 0; n < 19; n++) r.frame(1, 0.8 + n * 0.05, false);
   });
   expect(
     (await gloomRoots(page)).find((r) => r.name.endsWith("shade-42"))?.visible,
@@ -486,10 +486,7 @@ test("stranded Tidewyrm is one complete grounded creature in both directions", a
     if (CLASSIC) {
       expect(v.parts.legFL.frame).toMatch(/_F_splay$/);
       expect(v.parts.tail.frame).toMatch(/_flop$/);
-    } else {
-      expect(Math.abs(v.parts.legFL.rotation)).toBeGreaterThan(0.5);
-      expect(v.parts.leaf.y).toBeGreaterThan(v.parts.tail.y);
-    }
+    } else expect(v.parts.head.frame).toMatch(/_dizzy$/);
     expect(v.parts.veilh).toBeUndefined();
     // belly-flat: the head sits lower than when it floats
     expect(v.parts.head.y).toBeGreaterThan(up.parts.head.y - 10);

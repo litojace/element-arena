@@ -10,7 +10,7 @@ import { CLASSIC } from "./cast";
 const HELD = CLASSIC
   ? { tidewyrm: "tidewyrm:1", emberwing: "emberwing" }
   : {
-      tidewyrm: "tidewyrm:lotl-main-a",
+      tidewyrm: "tidewyrm:lotl-main-castle",
       emberwing: "emberwing:lumiwick-atlas-balloon",
     };
 for (const [boss, key] of Object.entries(HELD))

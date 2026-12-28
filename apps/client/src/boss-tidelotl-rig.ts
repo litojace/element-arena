@@ -343,6 +343,8 @@ function roomFor(rings: Sea["rings"], i: number, t: number) {
   const newer = rings[i + CROWD];
   return newer ? 1 - clamp((t - newer.at) / CROWDED_OUT) : 1;
 }
+/** How fast it goes over the water: 0 still, 1 at full tilt. */
+const paceOf = ({ vx, vy }: Sea) => clamp((Math.hypot(vx, vy) - 18) / 70);
 /**
  * The living water round it, beyond what the pose places: ripple rings that
  * spread from where it floats (more often while it swims or attacks), a
@@ -407,8 +409,7 @@ function seaPlacements(
     ring("rr1", water.cx, water.cy, 0.62, 0, 0.3);
     return { back, front };
   }
-  const speed = Math.hypot(S.vx, S.vy),
-    moving = clamp((speed - 18) / 70),
+  const moving = paceOf(S),
     attacking = !!o.windKind || (!!o.castKind && o.castAge < 0.8);
   // a ring when it turns or bursts up; more often while it swims or attacks
   if (o.rise < 0.4 && !S.surfaced) {
@@ -571,6 +572,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   rig.facing = lotlFacing(o.angle, rig.facing);
   // spins: the Undertow winds up and pulls; the tail sweep turns once round
   const spinning =
+    !build?.steady &&
     !o.reduced &&
     !o.dead &&
     (o.windKind === "undertow" || (o.castKind === "undertow" && o.castAge < 3));
@@ -578,14 +580,16 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     rig.spin +=
       dt * 9 * (o.windKind === "undertow" ? clamp(o.windup * 1.4) : 1);
   else rig.spin = Math.round(rig.spin);
+  // the way its crescent of water runs (boss-skills/tidelotl/sweep.ts)
   const sweep =
     !o.reduced && o.castKind === "slam" && o.castAge < 0.6
-      ? 8 * clamp(o.castAge / 0.6) ** 0.8
+      ? 8 * (1 - clamp(o.castAge / 0.6) ** 0.8)
       : 0;
   const facing = rig.facing + (rig.spin % 8) + sweep;
   const fx = fxFor(scene),
     cue: LotlCue = { ...o, lavish: fx.lavish },
     P = { ...tidelotlPose(cue), ...o.pose };
+  P.pace = o.reduced ? 0 : paceOf(rig.sea);
   build?.temper?.settle(P, cue);
   const wet = !o.stranded && o.wet(o.x, o.y);
   const layout = tidelotlPlacements(
@@ -697,9 +701,10 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
         (layout.pearlVisible ? 1 : 0.5) *
         lit(layout.pearl),
     );
-  const gill = at(layout.gillTip);
-  if (phase >= 3 && !o.dead && P.h > -30)
+  if (layout.gillTip && phase >= 3 && !o.dead && P.h > -30) {
+    const gill = at(layout.gillTip);
     fx.glow(gill.x, gill.y, 14 * size, 0xff78b8, 0.45 * lit(layout.gillTip));
+  }
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead) {
@@ -728,6 +733,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     top: at(layout.top),
     pearl,
     mouth,
+    muzzles: layout.muzzles?.map(at),
     /** Which of its eight facings it is drawn in (FACING, boss-tidelotl.ts). */
     facing: shown,
   };
