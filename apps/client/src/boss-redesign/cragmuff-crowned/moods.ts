@@ -131,7 +131,7 @@ const CLENCHED: RamMouth = {
     half: 1.14,
     line: (u) => 5 - 7 * u ** 2,
     gape: (u) => 16 * bow(u, 0.58),
-    teeth: 0.3,
+    teeth: 0.42,
     puff: 0.8,
     flared: true,
   };

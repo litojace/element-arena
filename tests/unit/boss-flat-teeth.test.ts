@@ -51,6 +51,14 @@ describe("a boss's teeth", () => {
         expect(Math.abs(one / long[i] - 1)).toBeLessThan(0.15);
     });
   }
+  it("stand on one band without a gap, so a small row is not dots", () => {
+    const row = rowOn(LIPS.frown);
+    for (const [i, { band }] of row.slice(1).entries()) {
+      const [, right, rightFoot] = row[i].band;
+      expect(apart(band[0], right)).toBeLessThan(1e-6);
+      expect(apart(band[3], rightFoot)).toBeLessThan(1e-6);
+    }
+  });
   it("leave out those a turned head hides", () => {
     const row = flatRow((u, down) => ({ x: u, y: down, facing: 0.3 - u }));
     expect(row.length).toBeGreaterThan(0);
