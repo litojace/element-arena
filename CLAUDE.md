@@ -473,6 +473,17 @@ the side and the back. What is already in the game stays as it is.
   thing held is really gripped.
 - **One body, every view.** Front, side and back have the same lengths, the
   same joint heights and the same parts, the near ones over the far ones.
+- **What is in front, what is behind** (owner, 27 Dec, after a bag's rim cut
+  across the arm hugging it, a scarf's tail lay over a raised arm and a belly
+  showed through a shoulder: "Từ giờ m cũng phải để ý kĩ thứ tự trước sau của
+  mọi vật thể + cơ thể nha"). Before drawing, write down each view's order
+  from far to near, for every body part, piece of clothing and object. From
+  the side: far arm, body, scarf or strap, the thing held, near arm. A thing
+  hugged sits between the two arms; the near arm crosses it in one unbroken
+  shape from the shoulder to the paw. What goes behind a thing comes out
+  again beyond it, in line. Limbs are solid: nothing shows through them, and
+  a soft join changes their colour, never their opacity. Look at every
+  crossing at 3x, and in motion check that the order never flips by itself.
 - **Moving too.** Look at a run, a jump, sitting down and falling frame by
   frame: joints stay on the body, nothing stretches, weight goes to a foot.
 - **Check** at 3x with the construction lines drawn on top, today beside new,
