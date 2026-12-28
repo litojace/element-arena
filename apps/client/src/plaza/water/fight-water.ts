@@ -4,6 +4,7 @@
  * small toward the far bank, broad and open near your feet.
  */
 import { smoothstep } from "../../animation/fade-curves";
+import { SPARE } from "../fight/backdrop";
 import { HORIZON, LIGHT } from "../fight/scene-frame";
 import type { Scene } from "../fight/scene";
 import type { WaterLook } from "./look";
@@ -123,9 +124,10 @@ function face(g: G, s: Scene) {
       y = hz + (h - hz) * from,
       tall = (h - hz) * (to - from),
       // Each band a little on from the last, so none repeats another.
-      x0 = -(((i * 0.37 + 0.02 * Math.sin(t * 0.21 + i)) * wide) % wide) - 8,
+      x0 =
+        -(((i * 0.37 + 0.02 * Math.sin(t * 0.21 + i)) * wide) % wide) - SPARE,
       boxes: [number, number, number, number][] = [];
-    for (let x = x0; x < w + 8; x += wide) boxes.push([x, y, wide, tall]);
+    for (let x = x0; x < w + SPARE; x += wide) boxes.push([x, y, wide, tall]);
     g.globalAlpha = a0 * much;
     bothTones(g, s.night, (tone) => {
       const from = surface(tone);
@@ -146,7 +148,7 @@ function bottom(g: G, s: Scene) {
     a0 = g.globalAlpha,
     wide = 250 * q,
     boxes: [number, number, number, number][] = [];
-  for (let x = -20; x < w; x += wide)
+  for (let x = -SPARE; x < w + SPARE; x += wide)
     boxes.push([x, h * NET_TOP, wide, h * 0.22]);
   g.globalAlpha = a0 * 0.4 * (1 - s.night);
   drawLoop(g, n, clock(s), boxes);
@@ -155,9 +157,11 @@ function bottom(g: G, s: Scene) {
 
 /** The layers' widest, in pixels: water is soft, a desktop needs no more. */
 const WIDEST = 1100;
+/** The widest screen, in pixels, whose water is painted at its own size. */
+const WIDEST_EXACT = 2000;
 export function createFightWater() {
   const net = createWaterLayer("the light on the close-up's sand", 12),
-    skin = createWaterLayer("the fishing close-up's water", 30);
+    skin = createWaterLayer("the fishing close-up's water", 10, 6);
   /** Lay what `draw` paints from `y` down, at `fine` pixels a unit. */
   const lay = (
     layer: typeof net,
@@ -166,23 +170,31 @@ export function createFightWater() {
     y: number,
     fine: number,
     draw: (q: G) => void,
+    exact = false,
   ) =>
     layer.lay(
       g,
-      { x: 0, y, w: s.w, h: s.h - y },
-      Math.min(fine, s.ratio, WIDEST / s.w),
+      // Past each edge, as the backdrop: the scene sways a little.
+      { x: -SPARE, y, w: s.w + SPARE * 2, h: s.h + SPARE - y },
+      exact ? fine : Math.min(fine, s.ratio, WIDEST / s.w),
       s.time,
       `${s.low}:${s.night}`,
       (q) => {
-        q.translate(0, -y);
+        q.translate(SPARE, -y);
         draw(q);
       },
+      exact,
     );
   return {
     draw(g: G, s: Scene, look: WaterLook) {
       if (hasNet(s)) lay(net, g, s, s.h * NET_TOP, 1, (q) => bottom(q, s));
       if (look === "a") ripples(g, s);
-      else lay(skin, g, s, s.h * HORIZON, s.low ? 0.7 : 1.1, (q) => face(q, s));
+      else {
+        // One to one with the screen's pixels where it has few enough.
+        const exact = s.w * s.ratio <= WIDEST_EXACT,
+          y = Math.ceil(s.h * HORIZON * s.ratio) / s.ratio;
+        lay(skin, g, s, y, exact ? s.ratio : 1.1, (q) => face(q, s), exact);
+      }
     },
     release() {
       net.release();

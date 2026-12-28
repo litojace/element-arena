@@ -42,13 +42,15 @@ const REEDS = [
 
 /** How far past the screen's edges the scene reaches (CSS px), so the sway
  * and the jolts of a thrash never show an edge. */
-const SPARE = 12;
+export const SPARE = 12;
 /** The steps night comes on in: small enough not to be seen as steps. */
 const HOURS = 16;
 
 export function createBackdrop() {
   /** Land, water and near things as one picture; its sky see-through. */
   let still: HTMLCanvasElement | null = null,
+    /** Its water alone, with no clear pixel in it: a plain copy. */
+    mirror: HTMLCanvasElement | null = null,
     /** The sky with its sun's light or its moon, as wide. */
     sky: HTMLCanvasElement | null = null,
     key = "";
@@ -145,6 +147,13 @@ export function createBackdrop() {
       g,
     );
     vignette(g, w, h);
+    const top = waterTop(s);
+    mirror ??= document.createElement("canvas");
+    mirror.width = cv.width;
+    mirror.height = cv.height - top;
+    canvas2d(mirror, "the fishing close-up's still water", {
+      alpha: false,
+    }).drawImage(cv, 0, -top);
     key = want;
   }
 
@@ -220,8 +229,14 @@ export function createBackdrop() {
       );
       g.globalAlpha = a;
       if (!still) return;
+      if (!low && mirror && waterLook() !== "now") {
+        g.imageSmoothingEnabled = false; // whole pixels: a plain copy
+        refract(g, still, mirror, s);
+        g.imageSmoothingEnabled = true;
+        return;
+      }
       g.drawImage(still, -SPARE, -SPARE, ...size(still));
-      if (!low) (waterLook() === "now" ? shimmer : refract)(g, still, s);
+      if (!low) shimmer(g, still, s);
     },
     /** The lily pads, riding the swell (still on Low). */
     lilies(g: CanvasRenderingContext2D, s: Scene) {
@@ -266,8 +281,8 @@ export function createBackdrop() {
     },
     /** Let the scene's canvas go (fishing is over). */
     release() {
-      for (const cv of [still, sky]) if (cv) cv.width = cv.height = 0;
-      still = sky = null;
+      for (const cv of [still, mirror, sky]) if (cv) cv.width = cv.height = 0;
+      still = mirror = sky = null;
       key = "";
     },
   };
@@ -357,6 +372,10 @@ function shimmer(
   }
 }
 
+/** The still picture's row where the water starts to stir. */
+const waterTop = ({ w, h, ratio }: Pick<Scene, "w" | "h" | "ratio">) =>
+  Math.round((h * HORIZON + 21 * viewFit(w, h).k + SPARE) * ratio);
+
 /**
  * The land and the water, what the water mirrors bent by the swell: its rows
  * are laid a little to one side, by the slope of the wave that lies there,
@@ -366,44 +385,49 @@ function shimmer(
 function refract(
   g: CanvasRenderingContext2D,
   still: HTMLCanvasElement,
-  { w, h, time, ratio, calm }: Scene,
+  mirror: HTMLCanvasElement,
+  s: Scene,
 ) {
-  const hz = h * HORIZON + 7 * viewFit(w, h).k * 3,
-    deep = h * 0.34,
+  const { h, time, ratio, calm } = s,
+    first = waterTop(s),
+    deep = h * 0.34 * ratio,
     rows = 24,
     t = calm ? time * 0.25 : time,
     much = calm ? 0.4 : 1,
-    wide = still.width / ratio,
-    px = (y: number) => Math.round((y + SPARE) * ratio),
-    copy = (top: number, end: number, off: number) => {
+    row = (a: number) => Math.round(deep * a ** 1.7),
+    /** Rows `top` to `end` of `from`, whose first is the scene's `at`. */
+    copy = (
+      from: HTMLCanvasElement,
+      at: number,
+      top: number,
+      end: number,
+      off: number,
+    ) => {
       if (end > top)
         g.drawImage(
-          still,
+          from,
           0,
           top,
-          still.width,
+          from.width,
           end - top,
           Math.round(off * ratio) / ratio - SPARE,
-          top / ratio - SPARE,
-          wide,
+          (at + top) / ratio - SPARE,
+          from.width / ratio,
           (end - top) / ratio,
         );
     };
-  copy(0, px(hz), 0);
+  copy(still, 0, 0, first, 0);
   for (let i = 0; i < rows; i++) {
     const a = i / rows,
-      b = (i + 1) / rows,
       // Nothing at either end of the stretch, so no seam shows.
       ease = Math.sin(Math.PI * Math.min(1, a * 0.92 + 0.08)),
-      far = 170 / (0.16 + a * 0.7);
-    copy(
-      px(hz + deep * a ** 1.7),
-      px(hz + deep * b ** 1.7),
-      (swell(0, far, t) + swell(90, far * 1.7, t)) *
+      far = 170 / (0.16 + a * 0.7),
+      off =
+        (swell(0, far, t) + swell(90, far * 1.7, t)) *
         (0.8 + a * 2.4) *
         ease *
-        much,
-    );
+        much;
+    copy(mirror, first, row(a), row((i + 1) / rows), off);
   }
-  copy(px(hz + deep), still.height, 0);
+  copy(mirror, first, row(1), mirror.height, 0);
 }

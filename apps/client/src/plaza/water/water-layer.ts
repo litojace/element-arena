@@ -5,10 +5,14 @@
  */
 import { canvas2d } from "../../app/canvas2d";
 
-/** `rate`: how many times a second it is painted anew. */
-export function createWaterLayer(what: string, rate: number) {
+/**
+ * `rate`: how many times a second it is painted anew. `stripes`: in how many
+ * parts, one after another, so no single frame carries a whole painting.
+ */
+export function createWaterLayer(what: string, rate: number, stripes = 1) {
   let cv: HTMLCanvasElement | null = null,
     at = -1,
+    next = 0,
     key = "";
   return {
     /** Lay it on `g` over the box, painted again when it is due. `draw`
@@ -22,23 +26,32 @@ export function createWaterLayer(what: string, rate: number) {
       /** What else it hangs on: painted anew when this changes. */
       of: string,
       draw: (q: CanvasRenderingContext2D) => void,
+      /** Its pixels lie one to one on the screen's: a plain copy. */
+      exact = false,
     ) {
       const w = Math.ceil(box.w * scale),
         h = Math.ceil(box.h * scale),
-        want = `${w}x${h}:${of}`;
+        want = `${w}x${h}:${of}`,
+        fresh = key !== want;
       cv ??= document.createElement("canvas");
-      if (key !== want || Math.abs(time - at) >= 1 / (rate + 1)) {
+      if (fresh || Math.abs(time - at) >= 1 / (rate * stripes + 1)) {
         const q = canvas2d(cv, what);
         if (cv.width !== w || cv.height !== h) {
           cv.width = w;
           cv.height = h;
         }
-        q.setTransform(1, 0, 0, 1, 0, 0);
-        q.clearRect(0, 0, w, h);
-        q.setTransform(w / box.w, 0, 0, h / box.h, 0, 0);
-        q.globalAlpha = 1;
+        const top = fresh ? 0 : Math.floor((h * next) / stripes),
+          end = fresh ? h : Math.floor((h * (next + 1)) / stripes);
+        q.save();
+        q.clearRect(0, top, w, end - top);
+        q.beginPath();
+        q.rect(0, top, w, end - top);
+        q.clip();
+        q.scale(w / box.w, h / box.h);
         q.imageSmoothingQuality = "low";
         draw(q);
+        q.restore();
+        next = (next + 1) % stripes;
         at = time;
         key = want;
       }
@@ -46,7 +59,10 @@ export function createWaterLayer(what: string, rate: number) {
       // fraction of the fine one on a picture this big.
       const fine = g.imageSmoothingQuality;
       g.imageSmoothingQuality = "low";
-      g.drawImage(cv, box.x, box.y, box.w, box.h);
+      g.imageSmoothingEnabled = !exact;
+      if (exact) g.drawImage(cv, box.x, box.y, w / scale, h / scale);
+      else g.drawImage(cv, box.x, box.y, box.w, box.h);
+      g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = fine;
     },
     /** Let its canvas go. */

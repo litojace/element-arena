@@ -43,6 +43,9 @@ interface Stir {
   size: number;
 }
 const STIR_SECONDS = 2.6;
+/** How far a wake turns from level (rad): more, and the duck's own body
+ * hides one of its two arms. */
+const WAKE_LEAN = 0.1;
 const SUN = [255, 252, 236] as const,
   MOON = [214, 226, 255] as const;
 
@@ -251,8 +254,8 @@ export function createPlazaWater(pond: Pond) {
         // Ducks are drawn from the side whatever way they swim: their wake
         // leaves the tail, turned only a little toward where they go.
         const lean = Math.max(
-            -0.5,
-            Math.min(0.5, Math.atan2(dy, Math.abs(dx))),
+            -WAKE_LEAN,
+            Math.min(WAKE_LEAN, Math.atan2(dy, Math.abs(dx))),
           ),
           want = dx < 0 ? Math.PI - lean : lean,
           off = Math.atan2(Math.sin(want - w.angle), Math.cos(want - w.angle));
@@ -267,7 +270,7 @@ export function createPlazaWater(pond: Pond) {
         y,
         w.angle,
         long,
-        FLAT * 1.15,
+        FLAT * 1.5,
         0.85,
       );
     },

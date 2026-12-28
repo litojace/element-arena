@@ -4625,7 +4625,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     );
     pondLive.sun(g, f);
     DUCKS.forEach((d) => {
-      if (d.dab <= 0) pondLive.wake(g, f, d, d.x, d.y + 2, 74);
+      if (d.dab <= 0) pondLive.wake(g, f, d, d.x, d.y, 92);
       if (d.dab > 0 !== d.under) pondLive.stir(d.x, d.y, time, 52);
       d.under = d.dab > 0;
     });
