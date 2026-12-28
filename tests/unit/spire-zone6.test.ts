@@ -7,6 +7,7 @@
  * frailest champion), and the Ascendant Lumiwick on floor 60 in the same
  * room, on the Sky Terrace.
  */
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CHARACTERS,
@@ -816,7 +817,7 @@ describe("the elite (floor 55): Lumiwick's dive", () => {
 describe("the elite's HUD line, on each zone's real elite floor", () => {
   it.each([
     [5, 1, "Cragmuff's eruptions"],
-    [15, 2, "Tidelotl's bubble volleys"],
+    [15, 2, "Crabalot's bubble volleys"],
     [25, 3, "Inkpurr's grasping hands"],
     [35, 4, "Snoozaku's falling stars"],
     [45, 5, "Prismell's prism lances"],
@@ -836,7 +837,7 @@ describe("the elite's HUD line, on each zone's real elite floor", () => {
     a.raid.warnings = [];
     expect(spireCue(snap(a))).toBe(`Echo Captain · it borrowed ${borrowed}`);
     const m = SPIRE_ELITE_MECHANICS[SPIRE_FLOORS[floor].elite!.mechanic];
-    expect(spireBorrowed(m)).toBe(borrowed);
+    expect(shownBossWords(spireBorrowed(m))).toBe(borrowed);
   });
 });
 

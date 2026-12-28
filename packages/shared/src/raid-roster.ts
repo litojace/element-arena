@@ -44,6 +44,8 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
   },
   tidewyrm: {
     id: "tidewyrm",
+    // The name apps 1.x show and the server sends. 2.0 shows Crabalot:
+    // boss-shown-names.ts says why this one stays.
     name: "Tidelotl",
     epithet: "King of the sandcastle",
     element: "Water",

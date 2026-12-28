@@ -205,7 +205,7 @@ describe("the Spire page", () => {
     // Zone 2's floors are locked until then, Tidelotl's Ascendant at the top.
     const floors = page("floors");
     expect(floors).toMatch(/sp-floor is-locked" data-spire-floor="11"/);
-    expect(floors).toContain("Ascendant Tidelotl");
+    expect(floors).toContain("Ascendant Crabalot");
     expect(floors).toContain("Breaker Wall");
     expect(floors).toContain("Tidecaller of the Spire");
   });

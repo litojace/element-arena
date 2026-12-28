@@ -5,6 +5,7 @@
  * (packages/shared) when a line is missing; tests/unit/i18n-raid.test.ts
  * holds every English line to its data.
  */
+import { shownBossWords } from "../../../packages/shared/src/boss-shown-names";
 import { t, translated } from "./i18n";
 import { shownSkillName } from "./skill-words";
 import {
@@ -36,6 +37,9 @@ export const attackSummary = (a: RaidAttack) =>
 export const attackTip = (a: RaidAttack) =>
   translated(`raid.attack.${a}.tip`, RAID_ATTACKS[a].tip);
 
+/** A boss's name as 2.0 shows it (a renamed one's: boss-shown-names.ts). */
+export const bossName = (id: RaidBossId) =>
+  shownBossWords(RAID_BOSSES[id].name);
 export const bossEpithet = (id: RaidBossId) =>
   translated(`raid.info.${id}.epithet`, RAID_BOSSES[id].epithet);
 export const bossSignature = (id: RaidBossId) =>
@@ -51,10 +55,10 @@ export const raidBossTitle = (
   r: Pick<RaidState, "boss" | "variant" | "name">,
 ) =>
   r.variant === "ascendant"
-    ? t("raid.brief.ascendant", { boss: RAID_BOSSES[r.boss].name })
+    ? t("raid.brief.ascendant", { boss: bossName(r.boss) })
     : r.variant
-      ? r.name
-      : RAID_BOSSES[r.boss].name;
+      ? shownBossWords(r.name)
+      : bossName(r.boss);
 
 /** A boss's three chapters, in the player's language. */
 export function raidChapterLines(boss: RaidBossId, variant?: RaidVariant) {

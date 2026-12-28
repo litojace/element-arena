@@ -1164,7 +1164,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "双重神话",
   "shop.title.founder": "创始元老",
   "shop.title.cragmuff-s-bestie": "Cragmuff 的死党",
-  "shop.title.tidelotl-s-bestie": "Tidelotl 的死党",
+  "shop.title.tidelotl-s-bestie": "Crabalot 的死党",
   "shop.title.inkpurr-s-bestie": "Inkpurr 的死党",
   "shop.title.snoozaku-s-bestie": "Snoozaku 的死党",
   "shop.title.prismell-s-bestie": "Prismell 的死党",
