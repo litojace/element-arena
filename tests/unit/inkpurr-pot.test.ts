@@ -7,12 +7,21 @@ import {
   type InkCue,
   type InkPose,
 } from "../../apps/client/src/boss-inkpurr";
-import { potBuild } from "../../apps/client/src/boss-redesign/inkpurr-pot/build";
+import {
+  potBuild,
+  shoulderAt,
+} from "../../apps/client/src/boss-redesign/inkpurr-pot/build";
+import {
+  SIZE,
+  seated,
+} from "../../apps/client/src/boss-redesign/inkpurr-pot/seat";
+import { VIEWS } from "../../apps/client/src/boss-redesign/kit/view";
 import { tuckOf } from "../../apps/client/src/boss-redesign/inkpurr-pot/temper";
 import {
   BODY,
   tailIn,
   armLength,
+  pawAt,
   POSES,
 } from "../../apps/client/src/boss-redesign/inkpurr-pot/solids";
 import { vesselIn } from "../../apps/client/src/boss-redesign/inkpurr-pot/vessel";
@@ -232,5 +241,20 @@ describe("the cat in the ink pot", () => {
     const reach = armLength("up");
     for (const [i, long] of along.entries())
       expect(long, POSES[i]).toBeLessThan(reach * 1.1);
+  });
+
+  it("ends an arm in its paw: no stump of the ink that runs down the pot past it", () => {
+    const { frames, splits } = page as {
+      frames: Record<string, { ox: number; w: number; q: number }>;
+      splits: Record<string, string[]>;
+    };
+    const paw = seated(VIEWS[0], pawAt("wrap", "L")),
+      joint = shoulderAt(0, "L"),
+      arm = "arm_0_L_wrap_0",
+      reach = Math.max(
+        ...[arm, ...(splits[arm] ?? [])].map((cell) => frames[cell].ox),
+      );
+    // The mitt is 19 round, and its outline and a page pixel go past it (the stump: 11 past).
+    expect(reach - (joint.x - paw.x)).toBeLessThan(19 * SIZE + 5);
   });
 });
