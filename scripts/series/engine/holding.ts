@@ -8,6 +8,12 @@ import { ART_IN_RIG, type Studio } from "./studio";
 import { mix } from "./time";
 
 const FRONT_LOWER = 3.6;
+/** Where one that is hugged is, from its body: from the side far enough ahead
+ *  that the near arm's line is clear of the chestnuts. */
+export const HUGGED = {
+  front: { x: 0, y: 9 },
+  side: { x: 13.4, y: 9 },
+} as const;
 /** Where the middle of its paper is, and how it is tipped: it goes where the
  *  body goes. */
 export function bagAt(studio: Studio, p: Placed): Point & { turn: number } {
@@ -61,44 +67,10 @@ function drawBag(
   c.restore();
 }
 
-/** Where the paws go on it, from its middle in rig units, `ahead` the way the
- *  body faces: the far one past its far edge, the near one on its front; from
- *  the front one on each side. */
-const PAWS = {
-  far: { ahead: 12, y: -3.4 },
-  near: { ahead: 2.2, y: 2.6 },
-  front: { out: 4.6, y: 1.8 },
-} as const;
-/** The spot for the paw of that arm. */
-export function pawOnBag(
-  studio: Studio,
-  p: Placed,
-  arm: "armL" | "armR",
-): Point {
-  const s = studio.sizeOf(p),
-    { x, y, turn } = bagAt(studio, p),
-    facing = studio.figures.facing(p.id);
-  const spot =
-    facing === "down"
-      ? { x: PAWS.front.out * (arm === "armL" ? -1 : 1), y: PAWS.front.y }
-      : {
-          x:
-            PAWS[arm === "armL" ? "far" : "near"].ahead *
-            (facing === "right" ? 1 : -1),
-          y: PAWS[arm === "armL" ? "far" : "near"].y,
-        };
-  const cos = Math.cos(turn) * s,
-    sin = Math.sin(turn) * s;
-  return {
-    x: x + spot.x * cos - spot.y * sin,
-    y: y + spot.x * sin + spot.y * cos,
-  };
-}
-
 /** Canvas points the place's units, about: what a blur is given in. */
 const SHARP = 3;
 /** The paper's own edges, from its middle in its art's units. */
-const PAPER = { x: -18.6, y: -13, w: 37.2, h: 26 } as const;
+const PAPER = { x: -19.4, y: -13, w: 38.8, h: 26 } as const;
 /** An arm's soft shadow on the paper, before the arm: that sets it off. */
 export function shadeOnBag(studio: Studio, p: Placed, arm: BentArm) {
   const { c } = studio,

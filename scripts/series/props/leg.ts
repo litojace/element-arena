@@ -17,7 +17,7 @@ import { BODY_ART_IN_RIG } from "../engine/studio";
 import { drawFootsMarks, drawSole, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
 import { drawAsOne, INSET, stretch } from "./one-line";
-import type { SoftArm } from "./soft-arm";
+import type { Lies } from "./limb-fur";
 
 export interface Leg {
   who: Armed;
@@ -28,7 +28,7 @@ export interface Leg {
   paw: Point;
   /** The place's units a rig unit. */
   size: number;
-  lies: SoftArm["lies"];
+  lies: Lies;
   toes: Toes;
   /** How its sole is turned, 0 straight down; along the leg if left out. */
   sole?: number;

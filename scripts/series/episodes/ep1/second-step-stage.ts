@@ -1,8 +1,11 @@
 /** The walk that is one step long, and the night on the same spot. */
 import { alive, asleep, blinks, type Speaks } from "../../engine/acting";
+import { arm, atRest, both, SIDE, turning } from "../../engine/arm-poses";
+import { HUGGED } from "../../engine/holding";
 import { gaitAt, STANDING, stepsOver } from "../../engine/gait";
 import type { ArmPose } from "../../engine/arms";
 import type { Light, Rgb } from "../../engine/light";
+import { HIPS, legsBetween, type LegPose } from "../../engine/legs";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { FRAME } from "../../engine/camera";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -22,6 +25,17 @@ import { dozes } from "./voltkit-asleep";
 const isNight = (t: number) => t >= STEP.night;
 /** The step all three take together, at the pace of the slowest. */
 const stepped = (t: number) => ease(t, STEP.lifts, STEP.down - 0.1);
+/** Mossloth's own: up, and there the foot hangs; then the rest of the way. */
+const HANGS = { from: 0.42, to: 0.54 } as const;
+const slowlyStepped = (t: number) =>
+  mix(
+    mix(0, HANGS.from, ease(t, STEP.lifts, STEP.lifts + 0.55)),
+    1,
+    ((HANGS.to - HANGS.from) / (1 - HANGS.from)) *
+      ease(t, STEP.lifts + 0.55, STEP.hangs) *
+      (1 - ease(t, STEP.hangs, STEP.down)) +
+      ease(t, STEP.hangs, STEP.down),
+  );
 const lifted = (t: number) =>
   ease(t, STEP.lifts, STEP.lifts + 0.5) *
   (1 - ease(t, STEP.down - 0.65, STEP.down - 0.15));
@@ -43,7 +57,11 @@ const WALKS = {
 } as const;
 type Walker = keyof typeof WALKS;
 const walkerX = (id: Walker, t: number) =>
-  mix(WALKS[id].from, WALKS[id].to, stepped(t));
+  mix(
+    WALKS[id].from,
+    WALKS[id].to,
+    id === "mossloth" ? slowlyStepped(t) : stepped(t),
+  );
 const gaitOf = (id: Walker, t: number) => {
   const { way, y, size } = WALKS[id];
   return gaitAt(way, { x: walkerX(id, t), y, size }, "right");
@@ -65,6 +83,32 @@ const SLEEPER: Placed = {
     rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
   },
 };
+/** Its near leg then, out ahead from the hip, in rig units: the whole foot in
+ *  the air before its body, toes up. */
+const UP_AHEAD = {
+  hip: { x: 4, y: HIPS.up },
+  foot: { x: 13, y: -5.4 },
+} as const;
+const TOES_UP = -0.45;
+const mosslothsLegs = (t: number): LegPose[] => {
+  const { legs } = gaitOf("mossloth", t);
+  const k = lifted(t),
+    up = legs.map((leg) =>
+      leg.near
+        ? { ...leg, ...UP_AHEAD, sole: mix(leg.sole ?? 0, TOES_UP, k) }
+        : leg,
+    );
+  return legsBetween(legs, up, k);
+};
+/** On one foot, Mossloth has one arm out ahead and one back, both clear of the
+ *  foot that is up. */
+const BACK = { upper: -46, fore: 6 } as const;
+const balances = (t: number) =>
+  turning(
+    atRest("mossloth", { fromUs: false }),
+    both(SIDE.farReaches, BACK),
+    lifted(t),
+  );
 const placedAt = (t: number): Placed[] => [
   {
     id: "mossloth",
@@ -72,7 +116,9 @@ const placedAt = (t: number): Placed[] => [
     y: ROAD_Y,
     tall: tallAt(ROAD_Y),
     shadow: true,
-    ...stepping("mossloth", t),
+    ...(isNight(t)
+      ? { sits: 1 }
+      : { legs: mosslothsLegs(t), arms: balances(t) }),
   },
   {
     id: "voltkit",
@@ -95,14 +141,14 @@ const placedAt = (t: number): Placed[] => [
         shadow: true,
         ...stepping("pyranda", t),
         holds: {
-          ...{ what: "chestnuts", x: 6.4, y: 6.6, turn: 0.08 },
+          ...{ what: "chestnuts", ...HUGGED.side },
           squeezed: 0.05,
           hugged: true,
         },
       },
 ];
 
-const BOX_AHEAD = 58;
+const BOX_AHEAD = 66;
 /** Carried in both arms, well away from any root; at night, on the road. */
 function boxAt(t: number) {
   const still = { hop: 0, tip: 0, lid: 0 };
@@ -110,7 +156,7 @@ function boxAt(t: number) {
   const { x, y } = carrier(t);
   // (Before all of its carrier, however high that lifts a foot.)
   const depth = CAMP.voltkit.y + 1;
-  return { ...still, x: x + BOX_AHEAD, y: y - 8, depth, tip: -0.03 };
+  return { ...still, x: x + BOX_AHEAD, y, depth, tip: -0.03 };
 }
 const carrier = (t: number) => ({
   x: walkerX("voltkit", t),
@@ -119,13 +165,11 @@ const carrier = (t: number) => ({
 /** Held close: one arm round its front, the other behind it. */
 function roundTheBox(t: number): ArmPose[] {
   if (isNight(t)) return [];
-  const { x, y } = carrier(t);
   return [
-    { arm: "armL", paw: { x: x + 36, y: y - 34 }, elbow: 1 },
+    arm("armL", SIDE.farHolds),
     {
-      ...{ arm: "armR", paw: { x: x + 22, y: y - 31 }, elbow: 1 },
-      layer: "over",
-      overAhead: x + BOX_AHEAD - BOX.half - 2.4,
+      ...{ ...arm("armR", SIDE.holds), layer: "over" },
+      overAhead: carrier(t).x + BOX_AHEAD - BOX.half - 2.4,
     },
   ];
 }
@@ -144,7 +188,9 @@ function voltkit(t: number, speaks: Speaks): Acting {
       alive(s, t, 2.2, 0.8);
       // Chin up: that is today done.
       const proud = ease(t, STEP.praises - 0.1, STEP.praises + 0.2);
-      s.p.head.rotation -= 0.07 * proud;
+      s.p.head.rotation -= 0.05 + 0.13 * proud;
+      // (Over the lid, for its words to be seen.)
+      s.p.head.y -= 3 * proud;
       s.p.ears.rotation += 0.1 * proud;
       s.p.tail.rotation = 0.2 + 0.15 * proud;
       s.move(0, -gaitOf("voltkit", t).rise);
@@ -171,9 +217,8 @@ function pyranda(t: number): Acting {
     mouth: "own",
     act(s) {
       alive(s, t, 2.7, 0.9);
-      s.p.armR.rotation = -0.7;
-      s.p.armL.rotation = -0.6;
-      s.p.tail.rotation = 0.1 + 0.1 * Math.sin(t * 2.4);
+      // (Its tail is off the number behind it.)
+      s.p.tail.rotation = 0.34 + 0.06 * Math.sin(t * 2.4);
       s.move(0, -gaitOf("pyranda", t).rise);
       s.shut(blinks(t, [2.4]));
     },
@@ -188,7 +233,6 @@ const mossloth = (t: number): Acting => ({
     // The second one today.
     const lifts = lifted(t);
     s.move(0, -gaitOf("mossloth", t).rise);
-    s.p.armR.rotation -= 0.24 * lifts;
     s.spin(0.05 * lifts);
     s.shut(blinks(t, [2.6], 0.42));
   },

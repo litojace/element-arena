@@ -8,6 +8,10 @@ import {
   type Speaks,
 } from "../../engine/acting";
 import type { ArmPose } from "../../engine/arms";
+import { arm, atRest, SIDE, strides, turning } from "../../engine/arm-poses";
+import { HUGGED } from "../../engine/holding";
+import { between } from "../../engine/skeleton";
+import { onCrown } from "../../props/box-on-head";
 import { cameraAt } from "../../engine/camera";
 import {
   gaitAt,
@@ -33,7 +37,7 @@ import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
 import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
-import { balancing, balancingToUs } from "./balancing";
+import { ASKS, balancing, balancingToUs, flungToUs } from "./balancing";
 import { AT_TURN, ON_THE_ROAD, ROAD } from "./on-the-road";
 import { rootOver } from "./road-things";
 import { MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
@@ -112,6 +116,7 @@ const aboutItsFoot = (x: number, y: number, tall: number, turn: number) => ({
 const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 178 } as const;
 /** It turns round to the box over it by way of us. */
 const ROUND = { from: STOPS.at + 0.08, to: STOPS.at + 0.2 } as const;
+const turnsBack = (t: number) => t >= ROUND.from;
 const SLOWS_S = STOPS.at - ROAD.turns;
 const stillRuns = (t: number) => clamp((STOPS.at - t) / SLOWS_S);
 const behindAt = (t: number) => cameraX(t) - 143 + 4 * Math.sin(t * 1.3);
@@ -120,6 +125,8 @@ const runnerX = (t: number) =>
     ? behindAt(t)
     : coasts(behindAt(ROAD.turns), STOPS.x, 1 - stillRuns(t), SLOWS_S);
 
+/** How far Voltkit leans the way it goes, in radians. */
+const RUNS_LEANING = 0.13;
 const SIZE = TALL / RIG_TALL;
 /** Voltkit on its static: long bounds, off one foot and on to the other, and
  *  how far such a foot is down, in rig units. */
@@ -178,6 +185,17 @@ const mosslothX = (t: number) =>
 const mosslothGait = (t: number) =>
   gaitAt(ONE_STEP, { x: mosslothX(t), y: ROAD_Y, size: SIZE }, "right");
 
+function voltkitsArms(t: number, swing: number): ArmPose[] {
+  if (turnsRound(t)) return balancingToUs();
+  if (twists(t)) return flungToUs();
+  const sits = balancing(swing, {
+    wave: waves(t),
+    waved: Math.sin(t * 13),
+    flung: ease(t, ROAD.trip, ROAD.trip + 0.12),
+    down: lands(t),
+  });
+  return turning(sits, ASKS, ease(t, ROAD.asksWhere, ROAD.asksWhere + 0.2));
+}
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -190,13 +208,7 @@ function placedAt(t: number): Placed[] {
     // (It turns round in the air.)
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
-    arms: turnsRound(t)
-      ? balancingToUs()
-      : balancing(swing, facesLeft(t) ? -1 : 1, {
-          wave: waves(t),
-          waved: Math.sin(t * 13),
-          down: lands(t),
-        }),
+    arms: voltkitsArms(t, swing),
   };
   if (shot === "steps")
     return [
@@ -207,6 +219,11 @@ function placedAt(t: number): Placed[] {
         tall: TALL,
         shadow: true,
         legs: mosslothGait(t).legs,
+        arms: turning(
+          atRest("mossloth", { fromUs: false }),
+          strides("mossloth", 1),
+          0.6 * lifted(t),
+        ),
       },
       ...(t > ROAD.whoosh - 0.3 ? [voltkit] : []),
     ];
@@ -221,13 +238,12 @@ function placedAt(t: number): Placed[] {
     holds: {
       // Under the near arm: the other is free to point.
       what: "chestnuts",
-      x: 6 - points(t),
-      y: 8 + 1.6 * points(t),
-      turn: 0.06 - 0.1 * points(t),
+      x: mix(HUGGED.side.x, LOWERED.x, points(t)),
+      y: mix(HUGGED.side.y, LOWERED.y, points(t)),
       squeezed: 0.05 + 0.07 * points(t),
       hugged: true,
     },
-    arms: pointingArm(t),
+    arms: turnsBack(t) ? undefined : pyrandasArms(t),
     // (Once it has stopped, the rig's own two stand.)
     ...(stillRuns(t) > 0 && { legs: runs.legs, rise: runs.rise }),
   };
@@ -262,23 +278,31 @@ function placedAt(t: number): Placed[] {
 const WAVE = { from: 5.45, to: 7 } as const;
 const waves = (t: number) =>
   ease(t, WAVE.from, WAVE.from + 0.2) * (1 - ease(t, WAVE.to - 0.2, WAVE.to));
-/** Pyranda's free paw goes out at what is on the ground behind that heel,
- *  under its chin; the other holds the bag lower. All of it leans after. */
+/** Pyranda's far paw goes out at what is on the ground behind that heel, under
+ *  its chin; the near arm holds the bag lower. All of it leans after. */
 const points = (t: number) =>
   ease(t, ROAD.sees, ROAD.sees + 0.18) *
   (1 - ease(t, ROAD.trip + 0.1, STOPS.at + 0.1));
-function pointingArm(t: number): ArmPose[] {
-  const point = points(t);
-  if (point < 0.02) return [];
+/** The bag then, clear of that arm, and the near one round it. */
+const LOWERED = { x: 5, y: 17.5 } as const,
+  ROUND_LOW = { upper: -14, fore: 52 } as const;
+/** Straight out, over the chestnuts. */
+const POINTS = { upper: 80, fore: 96 } as const;
+function pyrandasArms(t: number): ArmPose[] {
+  const point = points(t),
+    shakes = 5 * Math.sin(t * 24) * point,
+    { upper, fore } = between(SIDE.farHolds, POINTS, point);
   return [
-    {
-      arm: "armL",
-      paw: { turn: mix(0.6, 1.5, point) + 0.1 * Math.sin(t * 24) * point },
-      elbow: 1,
-    },
+    arm("armL", { upper: upper + shakes, fore: fore + shakes }),
+    arm("armR", between(SIDE.holds, ROUND_LOW, point)),
   ];
 }
 
+/** From here on both look for the box: up, and slowly along the sky, each a
+ *  little after the other. */
+const SEEKS = 11.4;
+const looksFor = (t: number, later: number) =>
+  0.24 + 0.1 * Math.sin((t - SEEKS - later) * 3.2);
 function voltkit(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
   const says = effort(speaks, t, "voltkit"),
@@ -291,7 +315,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
         (t >= ROAD.looksBack ? "eek" : shot === "steps" ? "open" : "own"),
       act(s) {
         alive(s, t, 4, 0.3);
-        s.spin(turnsRound(t) ? 0.03 : 0.13);
+        s.spin(turnsRound(t) ? 0.03 : RUNS_LEANING);
         s.p.tail.rotation = 0.25 + swing * 0.12;
         s.move(0, -rise);
         s.p.head.y -= says;
@@ -302,15 +326,17 @@ function voltkit(t: number, speaks: Speaks): Acting {
   return {
     // (It turns round while it is over its own head.)
     facing: twists(t) ? "down" : facesLeft(t) ? "left" : "right",
-    mouth: "agape",
+    mouth: speaks(t, "voltkit") ?? (t < SEEKS ? "agape" : "eek"),
     act(s) {
       // The box goes on; so would it, but for one toe.
       if (t < ROAD.flies) return;
       const down = lands(t);
       seated(s, "voltkit", down);
       alive(s, t, 3, 0.8 * down);
-      // Its head goes after the box.
-      s.p.head.rotation += 0.24 * down;
+      // Its head goes after the box; then up and about, where it might be.
+      const looks = ease(t, SEEKS, SEEKS + 0.3);
+      s.p.head.rotation += 0.24 * down * (1 - looks) + looksFor(t, 0) * looks;
+      s.p.head.y -= 1.2 * bump(t, ROAD.asksWhere, ROAD.asksWhere + 0.5);
       s.p.ears.rotation -= 0.1 * down;
       s.shut(blinks(t, [11.1]));
     },
@@ -323,23 +349,25 @@ function pyranda(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "pyranda");
   return {
     // Stops dead, and round after what flies back over it.
-    facing: turned ? "left" : t >= ROUND.from ? "down" : "right",
+    facing: turned ? "left" : turnsBack(t) ? "down" : "right",
     mouth:
       speaks(t, "pyranda") ??
       (t >= ROAD.trip ? "agape" : t >= ROAD.sees ? "eek" : "small"),
     act(s) {
       if (runs > 0) {
-        onItsWay(s, gait, 0.12 + 0.66 * runs);
+        onItsWay(s, gait);
         s.spin(
           0.12 * runs -
             0.1 * bump(t, STOPS.at - 0.4, STOPS.at) +
             0.12 * points(t),
         );
       } else alive(s, t, 4, 1.1);
-      if (turned) s.p.head.rotation += 0.24 * ease(t, STOPS.at, STOPS.at + 0.4);
-      // Hugs the bag as it goes.
-      s.p.armR.rotation = turned ? 0.6 : -0.7 + 0.75 * points(t);
-      s.p.armL.rotation = turned ? 0.7 : -0.6;
+      if (turned)
+        s.p.head.rotation += mix(
+          0.24 * ease(t, STOPS.at, STOPS.at + 0.4),
+          looksFor(t, 0.5),
+          ease(t, SEEKS + 0.2, SEEKS + 0.6),
+        );
       s.p.ears.rotation = -0.14 * runs + 0.08 * gait.swing * runs;
       s.p.tail.rotation = 0.16 + 0.16 * gait.swing * runs;
       s.p.head.y -= 0.8 * says;
@@ -347,18 +375,17 @@ function pyranda(t: number, speaks: Speaks): Acting {
     },
   };
 }
+/** How far Mossloth's foot is up: one step, and it takes its time. */
+const lifted = (t: number) =>
+  ease(t, ROAD.lifts, 1.05) * (1 - ease(t, 1.2, ROAD.steps - 0.2));
 function mossloth(t: number): Acting {
   return {
     facing: "right",
     mouth: "own",
     act(s) {
       alive(s, t, 1.3, 1.1);
-      // One step. It takes its time.
-      const lifts =
-        ease(t, ROAD.lifts, 1.05) * (1 - ease(t, 1.2, ROAD.steps - 0.2));
+      const lifts = lifted(t);
       s.move(0, -mosslothGait(t).rise);
-      s.p.armL.rotation += 0.24 * lifts;
-      s.p.armR.rotation -= 0.24 * lifts;
       s.spin(0.05 * lifts);
       // What goes by takes the leaf on its head along a little.
       const blown = bump(t, ROAD.whoosh + 0.02, ROAD.whoosh + 0.65);
@@ -378,14 +405,17 @@ function boxAt(
   if (shot === "steps" && t < ROAD.whoosh - 0.3) return undefined;
   if (t < ROAD.trip) {
     const { x, y } = gliderAt(t),
+      tall = tallAt(y),
       { rise, swing } = gliderGait(t),
       side = facesLeft(t)
         ? mix(-1, 1, clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)))
         : 1;
     return {
       ...still,
-      x: x + side * TALL * 0.12,
-      y: y - tallAt(y) * 0.86 - (rise * tallAt(y)) / RIG_TALL,
+      ...onCrown(
+        { x, y: y - (rise * tall) / RIG_TALL, tall },
+        side * RUNS_LEANING,
+      ),
       depth: y + 1,
       tip: side * (0.1 + 0.05 * swing),
       // (It hops a little as each foot takes the weight.)
@@ -395,10 +425,11 @@ function boxAt(
   // Up, over, and back where they came from.
   const k = t - ROAD.trip;
   if (k > 1.3) return undefined;
+  const leaves = onCrown({ x: CAUGHT_X, y: ROAD_Y, tall: TALL }, RUNS_LEANING);
   return {
     ...still,
-    x: CAUGHT_X + 27 - 250 * k,
-    y: ROAD_Y - TALL * 0.86 - 330 * k + 95 * k * k,
+    x: leaves.x - 250 * k,
+    y: leaves.y - 330 * k + 95 * k * k,
     depth: 2000,
     turn: -0.1 - 4.6 * k,
   };

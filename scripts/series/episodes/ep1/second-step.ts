@@ -5,6 +5,8 @@ import { BEND_VIEW, CAMP, MOSSLOTH_AT } from "./the-road";
 export const STEP = {
   /** In on one foot: it comes up, and hangs. */
   lifts: 0.25,
+  /** Until here it hangs. */
+  hangs: 1.25,
   /** The picture goes back from it to all three while it comes down. */
   backs: [1.15, 2.05],
   /** All three feet are down: that was today. */
@@ -18,7 +20,7 @@ export const STEP = {
 } as const;
 
 /** Mossloth's foot, and the road under it. */
-const ITS_FOOT = { x: MOSSLOTH_AT.then + 14, y: 742, zoom: 12 } as const;
+const ITS_FOOT = { x: MOSSLOTH_AT.then + 34, y: 738, zoom: 11 } as const;
 
 export const SECOND_STEP: SceneScript = {
   name: "ep1-second-step",

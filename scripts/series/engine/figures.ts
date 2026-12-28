@@ -35,6 +35,7 @@ import {
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, type FaceTable } from "./faces";
 import { withClosedPaws } from "./closed-paws";
+import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -44,7 +45,7 @@ export const CELL_SCALE = 11;
 const START_MS = 5000;
 
 /** What a figure does in one frame. */
-export interface FigurePose {
+export interface FigurePose extends TorsoWays {
   facing: Facing;
   mood: AnyMood;
   /** Where its eyes look, as the viewer sees it, if not where its face does. */
@@ -135,14 +136,15 @@ export async function createFigures(
         const own = withClosedPaws(rigAssets(id, null));
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
-        for (const head of talking.heads) {
+        const torsos = filmTorsos(own);
+        for (const head of [...talking.heads, ...torsos]) {
           artWidths.set(head.key, head.width);
           artOrigins.set(head.key, [head.originX, head.originY]);
         }
         const told = VIEWS.flatMap((view) =>
           toldFaceAssets(id, null, view, facesOf(faces, id)),
         );
-        loadRigTextures(this, [...own, ...talking.heads, ...told]);
+        loadRigTextures(this, [...own, ...torsos, ...talking.heads, ...told]);
       }
     }
     create() {
@@ -271,6 +273,8 @@ export async function createFigures(
         }
         render(now);
         keepsItsFace(id, pose.facing, imagesOf(id));
+        const torso = rigKey(id, pose.facing, "body");
+        imagesOf(id).get("body")!.setTexture(torsoKey(torso, pose));
         if (pose.facing === "up") return;
         if (!isEverydayFace(pose)) {
           const eyes = moodKey(id, pose.facing, pose.mood, "", pose.gaze);
@@ -371,6 +375,9 @@ export async function createFigures(
         0,
       );
     },
+    /** Whether its torso has no line up its sides just now. */
+    torsoIsOpen: (id: CharacterId) =>
+      !!poses.get(id)!.open && poses.get(id)!.facing === "down",
     /** Which way it faces just now. */
     facing: (id: CharacterId) => poses.get(id)!.facing,
     /** Its parts from back to front, as the rig lays them just now. */

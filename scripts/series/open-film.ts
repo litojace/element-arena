@@ -1,11 +1,16 @@
 /** The film in a page: opened once, then asked for one frame at a time. */
 import type { Page } from "playwright";
-import type { createFilm, EpisodeFilm, FontUrls } from "./engine/film";
+import type { createFilm, EpisodeFilm } from "./engine/film";
+import type { FontUrls } from "./engine/fonts";
 import { moduleUrl } from "./page";
 
 type Film = Awaited<ReturnType<typeof createFilm>>;
 const EPISODE = "scripts/series/episodes/ep1/film.ts";
 const FONTS = "apps/client/public/assets/fonts";
+export const FONT_URLS: FontUrls = {
+  Anton: moduleUrl(`${FONTS}/anton-latin-400-normal.woff2`),
+  Archivo: moduleUrl(`${FONTS}/archivo-latin-wght-normal.woff2`),
+};
 
 export async function openFilm(page: Page) {
   await page.evaluate(
@@ -23,10 +28,7 @@ export async function openFilm(page: Page) {
     },
     [
       moduleUrl("scripts/series/engine/film.ts"),
-      {
-        Anton: moduleUrl(`${FONTS}/anton-latin-400-normal.woff2`),
-        Archivo: moduleUrl(`${FONTS}/archivo-latin-wght-normal.woff2`),
-      },
+      FONT_URLS,
       moduleUrl(EPISODE),
     ] as const,
   );
@@ -65,6 +67,15 @@ export async function openFilm(page: Page) {
         const seen: { t: number; who: Awaited<ReturnType<Film["steps"]>> }[] =
           [];
         for (const t of times) seen.push({ t, who: await film.steps(t) });
+        return seen;
+      }, times),
+    /** How everybody is built, at each of `times`. */
+    build: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; build: Awaited<ReturnType<Film["build"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, build: await film.build(t) });
         return seen;
       }, times),
     /** From now on, how each figure is built is drawn over it. */

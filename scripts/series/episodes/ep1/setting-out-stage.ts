@@ -1,6 +1,9 @@
 /** Setting out: Mossloth has gone first, and has got one step ahead; then
  *  Voltkit, the box on its head; then Pyranda. */
 import { alive, onItsWay } from "../../engine/acting";
+import { atRest, strides, turning } from "../../engine/arm-poses";
+import { HUGGED } from "../../engine/holding";
+import { onCrown } from "../../props/box-on-head";
 import { gaitAt, runOver } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -20,10 +23,10 @@ import { OPENS, SETTING_OUT } from "./setting-out";
  *  picture; how far it gets in a second; and its steps, in rig units. */
 const WALKS = {
   voltkit: { x: 560, off: -14, goes: 46, step: 12.4, reach: 7.2, rises: 1.5 },
-  pyranda: { x: 436, off: 2, goes: 38, step: 9.6, reach: 5.7, rises: 0.9 },
+  pyranda: { x: 420, off: 2, goes: 38, step: 9.6, reach: 5.7, rises: 0.9 },
 } as const;
 type Walker = keyof typeof WALKS;
-const MOSSLOTH = { x: 790, y: roadAt(790) - 8 } as const;
+const MOSSLOTH = { x: 802, y: roadAt(802) - 8 } as const;
 /** The box is as big beside them as it is on the road. */
 const ROAD_TALL = 228;
 
@@ -56,15 +59,24 @@ const walker = (id: Walker, t: number): Placed => ({
   ...{ id, ...spotOf(id, t), shadow: true },
   legs: gaitOf(id, t).legs,
 });
+/** How far Mossloth's foot is up. */
+const lifted = (t: number) => ease(t, 0.5, 2.1);
 const placedAt = (t: number): Placed[] => [
   {
     ...walker("voltkit", t),
-    arms: balancing(gaitOf("voltkit", t).swing, 1),
+    arms: balancing(gaitOf("voltkit", t).swing),
   },
-  { id: "mossloth", ...MOSSLOTH, tall: tallAt(MOSSLOTH.y), shadow: true },
+  {
+    ...{ id: "mossloth", ...MOSSLOTH, tall: tallAt(MOSSLOTH.y), shadow: true },
+    arms: turning(
+      atRest("mossloth", { fromUs: false }),
+      strides("mossloth", 1),
+      0.35 * lifted(t),
+    ),
+  },
   {
     ...walker("pyranda", t),
-    holds: { what: "chestnuts", x: 6, y: 7.5, squeezed: 0.05, hugged: true },
+    holds: { what: "chestnuts", ...HUGGED.side, squeezed: 0.05, hugged: true },
   },
 ];
 
@@ -74,7 +86,7 @@ const voltkit = (t: number): Acting => {
     facing: "right",
     mouth: "open",
     act(s) {
-      onItsWay(s, gait, 0.46);
+      onItsWay(s, gait);
       s.p.tail.rotation = 0.2 + 0.14 * gait.swing;
     },
   };
@@ -85,9 +97,7 @@ const pyranda = (t: number): Acting => {
     facing: "right",
     mouth: "own",
     act(s) {
-      onItsWay(s, gait, 0.42);
-      s.p.armR.rotation = -0.7;
-      s.p.armL.rotation = -0.6;
+      onItsWay(s, gait);
       s.p.tail.rotation = 0.12 + 0.1 * gait.swing;
       s.p.ears.rotation = 0.05 * gait.swing;
     },
@@ -99,10 +109,9 @@ const mossloth = (t: number): Acting => ({
   act(s) {
     alive(s, t, 1.3, 1.1);
     // It lifts a foot. It will come down in the next picture.
-    const lifts = ease(t, 0.5, 2.1);
+    const lifts = lifted(t);
     s.p.legR.rotation -= 0.34 * lifts;
     s.p.legR.y -= 1.6 * lifts;
-    s.p.armL.rotation += 0.14 * lifts;
   },
 });
 
@@ -124,8 +133,7 @@ export const settingOutFilm = (script: SceneScript): SceneFilm => ({
         const { x, y, tall } = spotOf("voltkit", t),
           { rise, swing } = gaitOf("voltkit", t);
         return {
-          x: x + tall * 0.12,
-          y: y - tall * 0.86 - (rise * tall) / RIG_TALL,
+          ...onCrown({ x, y: y - (rise * tall) / RIG_TALL, tall }),
           size: tall / ROAD_TALL,
           hop: 0,
           tip: 0.08 + 0.04 * swing,

@@ -8,7 +8,17 @@ import {
   seated,
   type Speaks,
 } from "../../engine/acting";
+import {
+  atRest,
+  both,
+  FRONT,
+  SIDE,
+  strides,
+  turning,
+} from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
+import { HUGGED } from "../../engine/holding";
+import { between } from "../../engine/skeleton";
 import {
   gaitAt,
   pushesOf,
@@ -104,7 +114,7 @@ function bagOf(t: number): Placed["holds"] {
   const at = pyrandaAt(t),
     down = ease(t, PUTS.from, PUTS.to);
   return {
-    ...{ what: "chestnuts", x: 6, y: 7.5, squeezed: 0.05 * (1 - down) },
+    ...{ what: "chestnuts", ...HUGGED.side, squeezed: 0.05 * (1 - down) },
     ...(down < 1 && { hugged: true }),
     ...(down > 0 && { rests: { x: at.x - 40, y: at.y - 6, down } }),
   };
@@ -137,7 +147,7 @@ const allAt = (t: number): Placed[] => [
             rise: voltkitsGait(t).rise,
             skids: skids(t) > 0,
           }),
-          arms: onHips(t),
+          arms: voltkitsArms(t),
         },
         {
           id: "pyranda",
@@ -147,56 +157,54 @@ const allAt = (t: number): Placed[] => [
             legs: pyrandasGait(t).legs,
             rise: pyrandasGait(t).rise,
           }),
-          sits: ease(t, KNEELS.from, KNEELS.to),
+          sits: sitsDown(t),
           holds: bagOf(t),
-          arms: overIt(t),
+          arms: pyrandasArms(t),
         },
       ] as const)
     : []),
 ];
 
-/** Mossloth's arms, both, as if time were its own. */
-function slowArms(t: number): ArmPose[] {
-  const up =
-    ease(t, SLOTH.raises, SLOTH.raises + 0.75) *
-    (1 - ease(t, SLOTH.lands - 0.1, SLOTH.lands + 0.9));
-  return [
-    { arm: "armL", paw: { turn: mix(0.42, 1.36, up) }, elbow: 1 },
-    { arm: "armR", paw: { turn: mix(0.1, 1.02, up) }, elbow: 1 },
-  ];
+/** How far Mossloth's arms are up at the box, as if time were its own. */
+const raised = (t: number) =>
+  ease(t, SLOTH.raises, SLOTH.raises + 0.75) *
+  (1 - ease(t, SLOTH.lands - 0.1, SLOTH.lands + 0.9));
+const HOLDS_BACK = both(SIDE.farReaches, SIDE.reaches);
+const slowArms = (t: number) =>
+  turning(atRest("mossloth", { fromUs: false }), HOLDS_BACK, raised(t));
+
+/** Pyranda's paws, out toward the box: they shake, and dare not touch it. */
+const OVER_IT = both({ upper: 73, fore: 86 }, { upper: 60, fore: 91 });
+/** Kneeling, it leans in to ask; one knock, and it is back; and then it sits. */
+const asksIt = (t: number) =>
+  ease(t, KNEELS.to - 0.1, KNEELS.to + 0.3) *
+  (1 - ease(t, SLOTH.knock, SLOTH.knock + 0.12));
+const sitsDown = (t: number) => ease(t, KNEELS.from, KNEELS.to);
+function pyrandasArms(t: number): ArmPose[] | undefined {
+  // (With the bag in them they go round it: every-arm.ts.)
+  if (t < PUTS.to) return undefined;
+  if (t < TURNS.from) return atRest("pyranda", { fromUs: false });
+  if (t < TURNS.to) return both(FRONT.hangs);
+  const shakes = (seed: number) => 3 * Math.sin(t * 21 + seed),
+    lap = atRest("pyranda", { fromUs: false, sits: sitsDown(t) }),
+    out = OVER_IT.map((it, i) => shaken(it, shakes(2 * i)));
+  return turning(lap, out, asksIt(t));
 }
-/** Kneeling, Pyranda's paws come up beside the lid and dare not touch it:
- *  they shake, and go home when it answers. */
-function overIt(t: number): ArmPose[] {
-  if (t < TURNS.from) return [];
-  if (t < TURNS.to)
-    return [
-      { arm: "armL", paw: { turn: 0.1 }, elbow: 1 },
-      { arm: "armR", paw: { turn: -0.1 }, elbow: -1 },
-    ];
-  const up =
-    ease(t, KNEELS.to - 0.1, KNEELS.to + 0.3) *
-    (1 - ease(t, SLOTH.relief, SLOTH.relief + 0.4));
-  const shakes = (seed: number) => 0.05 * Math.sin(t * 21 + seed) * up;
-  return [
-    { arm: "armL", paw: { turn: mix(0.5, 1.6, up) + shakes(0) }, elbow: 1 },
-    {
-      ...({ arm: "armR", layer: "over", elbow: 1 } as const),
-      paw: { turn: mix(0.5, 1.45, up) + shakes(2) },
-    },
-  ];
-}
-/** Voltkit's paws go to its hips, elbows out. */
+const shaken = ({ bones, ...it }: ArmPose, by: number): ArmPose => ({
+  ...it,
+  ...(bones && { bones: { upper: bones.upper + by, fore: bones.fore + by } }),
+});
+/** Voltkit runs, and thrusts both ahead as it slides; then its paws go to its
+ *  hips, elbows out. */
 const boasts = (t: number) => ease(t, SLOTH.boasts - 0.3, SLOTH.boasts + 0.1);
-function onHips(t: number): ArmPose[] {
-  if (comesBack(t, LATE) > 0) return [];
-  const proud = boasts(t);
-  return ([-1, 1] as const).map((side) => ({
-    arm: side < 0 ? "armL" : "armR",
-    paw: { on: { x: side * mix(15, 11.5, proud), y: mix(-10, -14.5, proud) } },
-    elbow: side < 0 ? 1 : -1,
-  }));
-}
+const voltkitsArms = (t: number): ArmPose[] =>
+  comesBack(t, LATE) > 0
+    ? turning(
+        strides("voltkit", voltkitsGait(t).swing),
+        both(SIDE.points, SIDE.ahead),
+        skids(t),
+      )
+    : both(between(FRONT.hangs, FRONT.hip, boasts(t)));
 
 function voltkit(t: number, speaks: Speaks): Acting {
   const running = comesBack(t, LATE);
@@ -208,8 +216,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
         // Its last steps are a skid: heels down, leaning back.
         const slides = skids(t),
           gait = voltkitsGait(t);
-        onItsWay(s, gait, 0.7);
-        s.spin(0.12 * (1 - slides) - 0.16 * slides * ease(running, 0, 0.12));
+        onItsWay(s, gait);
+        s.spin(-0.12 * (1 - slides) + 0.16 * slides * ease(running, 0, 0.12));
         s.p.tail.rotation = 0.2 + 0.14 * gait.swing;
       },
     };
@@ -223,7 +231,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       (t < SLOTH.here + 2 ? "small" : t < SLOTH.knock ? "shut" : "own"),
     act(s) {
       alive(s, t, mix(3, 9, pants), 1 + 0.6 * pants);
-      // Chest out. (Its paws: onHips.)
+      // Chest out. (Its paws: voltkitsArms.)
       s.squash(1 + 0.03 * proud, 1 + (0.03 + 0.02 * says) * proud);
       s.p.head.y -= 2 * proud;
       s.p.head.rotation +=
@@ -249,14 +257,20 @@ function pyranda(t: number, speaks: Speaks): Acting {
           ? "eek"
           : "own"),
     act(s) {
-      if (comes > 0) onItsWay(s, pyrandasGait(t), 0.6);
-      else {
-        seated(s, "pyranda", ease(t, KNEELS.from, KNEELS.to));
+      if (comes > 0) {
+        onItsWay(s, pyrandasGait(t));
+        s.spin(-0.12 * Math.min(1, 3 * comes));
+      } else {
+        seated(s, "pyranda", sitsDown(t));
         alive(s, t, mix(6, 2.6, relief), 1 + 0.5 * bump(t, 11.6, 12.8));
       }
       // Down to the ground with the bag, and up again.
       s.squash(1 + 0.05 * bends, 1 - 0.1 * bends);
       if (t < TURNS.from) s.spin(-0.24 * bends);
+      // All of it leans in to ask, ears up; and back from the knock.
+      s.spin(
+        0.09 * asksIt(t) - 0.08 * bump(t, SLOTH.knock, SLOTH.relief + 0.3),
+      );
       // One look for each question.
       const { asks } = SLOTH;
       s.p.head.rotation +=
@@ -265,7 +279,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
         0.1 * bump(t, asks + 2.3, asks + 3.5) +
         0.08 * relief;
       s.p.head.y += 2 * relief;
-      s.p.ears.rotation = 0.1 * (1 - relief) + 0.14 * relief;
+      s.p.ears.rotation = mix(0.1, 0.14, relief) - 0.2 * asksIt(t);
       s.p.tail.rotation = Math.sin(t * 2.2) * 0.08;
       const start = jolt(t, SLOTH.knock + 0.03, 32, 7);
       s.move(-2 * Math.max(0, start), -5 * Math.max(0, start));
@@ -279,10 +293,7 @@ const mossloth = (t: number): Acting => ({
   act(s) {
     alive(s, t, 1.3, 1.1);
     // Not a hair of its face moves. (Its arms: slowArms.)
-    const up =
-      ease(t, SLOTH.raises, SLOTH.raises + 0.75) *
-      (1 - ease(t, SLOTH.lands - 0.1, SLOTH.lands + 0.9));
-    s.p.head.rotation -= 0.1 * up;
+    s.p.head.rotation -= 0.1 * raised(t);
     s.shut(blinks(t, [2.4, 5, 8.4, 11.9, 14.4], 0.42));
   },
 });

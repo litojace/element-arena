@@ -194,11 +194,13 @@ the game.
 npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-mix.mts <work>
+npx tsx scripts/series/check-weather.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
+npx tsx scripts/series/check-build.mts
 npx tsx scripts/series/check-steps.mts
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
@@ -272,7 +274,10 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       (`sound/beds.ts`), cartoon sounds in the jokes (`sound/foley-comic.ts`),
       both held to a voice on a phone's speaker by `check-mix.mts`. Heard with
       cut 2's picture in `renders/ep1-gate2-moving-cut-3-sound.mp4`
-- [ ] The arms: rebuilt on `claude/series-ep1-arms-1798453`; no drawing here
+- [x] The arms: rebuilt on `claude/series-ep1-arms-1798453`, every shot
+      (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). Not seen in motion with
+      sound yet. `check-faces.mts` still lists Voltkit asleep at 2:12.3 (its ears
+      1.13 off, 1 is allowed; 1.09 before the arms)
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -290,11 +295,12 @@ every place:
   goes past it.
 - **An arm or a leg is solid.** At its root it takes the color of its own
   body's fur (`props/furs.ts`); it is never faded into it.
-- **A bag is hugged:** `holds.hugged`, with the paws `"hugs"`; it moves with
-  the body, close to the chest: from every side between the torso and the
-  arms, under the chin, below the shoulders. It never covers a shoulder (the
-  owner found that at 1:52, 28 Dec). To put it down, it goes down ahead of
-  the one who holds it, who only then turns away and sits.
+- **A bag is hugged:** `holds.hugged`, its arms round it by themselves
+  (`engine/every-arm.ts`); it moves with the body, close to the chest: from
+  every side between the torso and the arms, under the chin, below the
+  shoulders. It never covers a shoulder (the owner found that at 1:52, 28 Dec).
+  To put it down, it goes down ahead of the one who holds it, who only then
+  turns away and sits.
 - **A limb has its whole line over anything that is not its own fur** (a bag,
   a scarf: `engine/within.ts`), and is open only into its own body. There its
   root is that body's own picture; a pale belly ends at the thigh's line.
@@ -308,6 +314,16 @@ these was seen to fail on the picture it was written for;
 `check-paws.mts` fails when the fur a limb starts in is not its body's.
 Neither sees Voltkit under the box's lid or on the beam: those have their own
 drawing (`props/cling.ts`), looked at by eye.
+
+`check-build.mts` holds each body to `docs/series/arm-guide.md` and
+`leg-guide.md`: `engine/measure-build.ts` measures, `engine/build-rules.ts`
+says what is right. `--poses` runs it on the poses of the sheets. Five of its
+rules fail on the cut of 28 Dec (3478e982): the root on the shoulder's joint,
+the elbow outside, the upper arm under the torso, no arm over a face, and the
+lean of one who runs. "Bag over the scarf" was seen to fail on that cut's code
+with a Voltkit that hugs a bag, which no shot has. That cut keeps the other
+four (far arm, hips, soles, shadow); each was seen to fail with its drawing
+made wrong on purpose.
 
 What stands on the ground shades it, in one place (`engine/ground-shade.ts`):
 a bag on its way down has its shade from the start, faint and wide, then dark
@@ -396,10 +412,9 @@ Push each finished part at once. Shot numbers are those of
 
 ### 28 Dec: who does what now
 
-- **The arms, legs, faces and poses** are redrawn on
-  `claude/series-ep1-arms-1798453`, for every shot, on the times of
-  [shots.md](episodes/ep1/shots.md). Nobody else edits the `*-stage.ts` files
-  until the two branches are joined.
+- **The arms, legs, faces and poses** were redrawn on
+  `claude/series-ep1-arms-1798453` (docs/series/arm-guide.md, leg-guide.md) and
+  are joined here. `props/built-arm.ts` is the one way to draw an arm.
 - **Camera, order, times, sound and scenery** stay on this branch. Seven more
   lines are in (`episodes/ep1/takes/takes.json`), and the film may be 2:55.
 - **Scenery added:** the round window at night (`props/night-window.ts`, with
@@ -413,6 +428,6 @@ Push each finished part at once. Shot numbers are those of
   picks the numbers: change `TAKES`, render the sound, run `check-weather.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
-- **Next:** join the branches, then the sound, every check over the whole film,
+- **Next:** the sound, every check over the whole film,
   and one low-size moving cut to the coordinator. The full render only after
   their yes.

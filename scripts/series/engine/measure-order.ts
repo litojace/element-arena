@@ -8,28 +8,26 @@
 import { paintArms, type Arms } from "../props/arms";
 import { paintChestnuts, type Chestnuts } from "../props/chestnuts";
 import { LIMB_FURS } from "../props/furs";
-import { bendArm, type ArmPose, type BentArm, type Point } from "./arms";
-import { FRAME } from "./camera";
-import type { Built } from "./construction";
 import {
-  armsOnTop,
-  drawArmsOver,
-  drawFigure,
-  drawLegs,
-  layArm,
-  underScarf,
-} from "./figure";
+  ACROSS,
+  along,
+  distance,
+  isNear,
+  liesOver,
+  paintsAlone,
+  rgbOf,
+  SAME_COLOR,
+  type Look,
+} from "./alone";
+import { bendArm, type ArmPose, type BentArm, type Point } from "./arms";
+import type { Built } from "./construction";
+import { armsOnTop, drawArmsOver, drawFigure, drawLegs } from "./figure";
+import { layArm, onItsTorso } from "./lay-arm";
 import { drawHeld, hugged } from "./holding";
 import { wearsScarf } from "./past-the-shoulder";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
 
-/** Points of the canvas a rig unit. */
-const FINE = 10;
-/** How far off a color may be that is still the same one. */
-const SAME_COLOR = 30;
-/** How far from its middle line a limb is looked at, as a share of half. */
-const ACROSS = [-0.55, 0, 0.55] as const;
 /** As good as no paint, of 255; and how near an edge is, in rig units. */
 const NOTHING = 8,
   EDGE = 0.4;
@@ -59,27 +57,8 @@ export interface Order {
   outOfTheBag: boolean;
 }
 type Crossed = (spot: Point) => boolean;
-/** The color at one of the place's spots; none past the canvas. */
-type Look = (spot: Point) => Uint8ClampedArray | undefined;
 let painted: Promise<[Arms, Chestnuts]> | undefined;
 
-/** Spots along that line of joints, from `from` of the first stretch on. */
-function along(joints: readonly Point[], half: number, from: number) {
-  const spots: Point[] = [];
-  joints.slice(1).forEach((b, i) => {
-    const a = joints[i],
-      x = b.x - a.x,
-      y = b.y - a.y,
-      long = Math.hypot(x, y) || 1;
-    for (let k = i ? 0 : from; k <= 1; k += 0.125)
-      for (const side of ACROSS)
-        spots.push({
-          x: a.x + x * k - (y / long) * side * half,
-          y: a.y + y * k + (x / long) * side * half,
-        });
-  });
-  return spots;
-}
 /** Whether what is under a limb drawn alone shows through at that spot. (On its
  *  very edge, or past it, there is no limb to see through.) */
 function seenThrough(alone: Look, spot: Point, edge: number) {
@@ -92,26 +71,21 @@ function seenThrough(alone: Look, spot: Point, edge: number) {
     )
   );
 }
-/** Whether one is what shows at a spot where both have paint. */
-function liesOver(one: Look, spot: Point, other: Look, whole: Look) {
-  const [its, own, now] = [one(spot), other(spot), whole(spot)];
-  if (!its || !own || !now || its[3] < 250 || own[3] < 250) return false;
-  const near = (a: Uint8ClampedArray) =>
-    now.every((value, i) => Math.abs(value - a[i]) <= SAME_COLOR);
-  return near(its) && !near(own);
+/** Whether what shows at that spot is the limb's own fur all the same. */
+function looksSolid(alone: Look, whole: Look, spot: Point) {
+  const own = alone(spot),
+    now = whole(spot);
+  return !!own && !!now && isNear(now, own, SAME_COLOR);
 }
-function distance(p: Point, a: Point, b: Point) {
-  const x = b.x - a.x,
-    y = b.y - a.y,
-    k = ((p.x - a.x) * x + (p.y - a.y) * y) / (x * x + y * y || 1),
-    on = Math.min(1, Math.max(0, k));
-  return Math.hypot(p.x - a.x - x * on, p.y - a.y - y * on);
+/** Whether a spot is in the open shoulder of an arm built on its bones: there
+ *  its fur runs out into its own torso's, which is solid under it. */
+function isOpenShoulder({ from, elbow }: BentArm, torso: Look, spot: Point) {
+  const upper = Math.hypot(elbow.x - from.x, elbow.y - from.y);
+  return (
+    Math.hypot(spot.x - from.x, spot.y - from.y) < upper * UPPER &&
+    torso(spot)?.[3] === 255
+  );
 }
-
-const rgbOf = (hex: string) =>
-  [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
-const isNear = (a: Uint8ClampedArray, b: ArrayLike<number>, by: number) =>
-  [0, 1, 2].every((i) => Math.abs(a[i] - b[i]) <= by);
 /** How often, going out from an arm's middle, its fur meets that `thing` with
  *  no ink between them. */
 function unlined(
@@ -168,25 +142,8 @@ export async function measureOrder(
     paintArms(),
     paintChestnuts(),
   ]));
-  const { c, figures } = studio,
-    { width, height } = c.canvas;
-  /** What `draw` leaves on an empty canvas, asked for by the place's spots. */
-  const picture = (p: Placed, draw: () => void): Look => {
-    const k = FINE / studio.sizeOf(p),
-      left = FRAME.width / 2 - p.x * k,
-      top = FRAME.height / 2 - (p.y - p.tall * 0.2) * k;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, width, height);
-    c.setTransform(k, 0, 0, k, left, top);
-    draw();
-    const { data } = c.getImageData(0, 0, width, height);
-    return ({ x, y }: Point) => {
-      const px = Math.round(x * k + left),
-        py = Math.round(y * k + top);
-      if (px < 0 || py < 0 || px >= width || py >= height) return undefined;
-      return data.subarray((py * width + px) * 4, (py * width + px) * 4 + 4);
-    };
-  };
+  const { figures } = studio,
+    picture = paintsAlone(studio);
   const seen: Order[] = [];
   for (const { p } of built) {
     if (p.clings || p.overLid) continue;
@@ -223,11 +180,9 @@ export async function measureOrder(
       const past = along([arm.elbow, arm.paw], half, 0.25).filter(
         (spot) => !crossed(spot, pose),
       );
-      const scarfs = underScarf(studio, p, pose);
       const bag = p.holds && picture(p, () => drawWhatItHolds(p)),
         scarf =
           wearsScarf(arm.who) &&
-          !scarfs &&
           picture(p, () => {
             figures.drawOnly(["scarf"], { asPosed: true });
             studio.drawCell(p);
@@ -260,7 +215,7 @@ export async function measureOrder(
       // (One put down stands before its body, and before an arm.)
       const stands =
         !p.holds?.hugged && pose.layer !== "over" ? bag : undefined;
-      for (const spot of scarfs ? [] : past) {
+      for (const spot of past) {
         if (stands && (stands(spot)?.[3] ?? 0) > NOTHING) continue;
         const own = alone(spot),
           now = whole(spot);
@@ -271,12 +226,23 @@ export async function measureOrder(
       // A bag it hugs is under all of the arm, the upper one too.
       if (bag && p.holds?.hugged)
         covered += under(along([arm.from, arm.elbow], half, UPPER));
-      const all = along([arm.from, arm.elbow, arm.paw], half, 0);
+      const torso = onItsTorso(studio, p, pose)
+        ? picture(p, () => {
+            figures.drawOnly(["body"], { asPosed: true });
+            studio.drawCell(p);
+          })
+        : undefined;
+      const all = along([arm.from, arm.elbow, arm.paw], half, 0).filter(
+        (spot) => !torso || !isOpenShoulder(arm, torso, spot),
+      );
       seen.push({
         ...{ who: p.id, limb: pose.arm, spots: past.length, covered },
         ...{ unlined: bare, outOfTheBag },
-        seenThrough: all.filter((spot) => seenThrough(alone, spot, edge))
-          .length,
+        // (Over fur of its own color nobody sees where a shoulder runs out.)
+        seenThrough: all.filter(
+          (spot) =>
+            seenThrough(alone, spot, edge) && !looksSolid(alone, whole, spot),
+        ).length,
       });
     }
     studio.limbsDrawn.length = 0;

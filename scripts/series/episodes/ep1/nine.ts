@@ -14,6 +14,12 @@ export const NINE = {
   own: 8.85,
   pyrandas: 9.7,
   mossloths: 11.2,
+  /** Each shakes its head: from when, how many times, and for how long. */
+  shakes: {
+    voltkit: { at: 8.7, times: 2, takes: 0.5 },
+    pyranda: { at: 10.94, times: 3, takes: 0.5 },
+    mossloth: { at: 12.74, times: 1, takes: 0.8 },
+  },
   /** They look at each other; the tail sinks. */
   sinks: 12.9,
   /** Cut in on Pyranda and the number. */
@@ -93,8 +99,13 @@ export const NINE_IT_IS: SceneScript = {
       { from: NINE.all, mood: "surprised" },
       { from: NINE.sinks, mood: "worried" },
     ],
+    // At the number; at who might have done it; at it, and at them again.
     pyranda: [
-      { from: 0, mood: "surprised" },
+      { from: 0, mood: "surprised", gaze: "down" },
+      { from: 0.9, mood: "surprised", gaze: "left" },
+      { from: 2.3, mood: "surprised", gaze: "down" },
+      { from: 3.1, mood: "surprised", gaze: "left" },
+      { from: NINE.toBox, mood: "surprised" },
       { from: NINE.sinks, mood: "worried" },
     ],
     mossloth: [{ from: 0, mood: "normal" }],
@@ -119,9 +130,9 @@ export const NINE_IT_IS: SceneScript = {
     { kind: "sleep-breath", at: 0, for: 3.6, loud: 0.8 },
     { kind: "startled", at: NINE.wakes + 0.02 },
     // Each head shakes in its own way; the slowest comes last.
-    { kind: "shake-quick", at: NINE.all },
-    { kind: "shake-rattle", at: 10.94 },
-    { kind: "shake-creak", at: 12.74 },
+    { kind: "shake-quick", at: NINE.shakes.voltkit.at },
+    { kind: "shake-rattle", at: NINE.shakes.pyranda.at },
+    { kind: "shake-creak", at: NINE.shakes.mossloth.at },
     // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
     { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
   ],

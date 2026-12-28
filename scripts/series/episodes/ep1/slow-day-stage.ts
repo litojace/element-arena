@@ -9,7 +9,9 @@ import {
   seated,
   type Speaks,
 } from "../../engine/acting";
+import { arm, both, FRONT, OFFERED_NUT, strides } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
+import { between } from "../../engine/skeleton";
 import { gaitAt, STANDING, stepsOver, type Gait } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -24,8 +26,9 @@ const FEET = 612;
 /** Voltkit's size there, and one of its steps. */
 const VOLTKIT_SIZE = tallAt(592) / RIG_TALL,
   STEP = STANDING * VOLTKIT_SIZE;
-/** Its way along the table: two steps, two back, and one more. */
-const START_X = 562;
+/** Its way along the table: two steps, two back, and one more. Neither end
+ *  brings its nose near a face. */
+const START_X = 555;
 const PACES = [
   { from: 0, to: 1, x: START_X + 2 * STEP },
   { from: 1.15, to: 2.2, x: START_X },
@@ -59,18 +62,18 @@ function paceAt(t: number): {
 /** Behind the table's right end: standing there, and down behind the bag but
  *  for its ears and the tip of its tail. */
 const PYRANDA = {
-  x: 702,
-  hides: 642,
+  x: 718,
+  hides: 640,
   stands: 574,
   sunk: 682,
   startled: 690,
 } as const;
 /** The bag's middle, once it stands on the table. */
-const BAG = { x: 650, y: 551 } as const;
+const BAG = { x: 657, y: 551 } as const;
 /** The cut in on the paw: from here on it is down there, and Voltkit has
  *  gone a step back from it. */
 const isDown = (t: number) => t >= SLOW.toNut;
-const VOLTKIT_BACK = { near: 524, wide: 570 } as const;
+const VOLTKIT_BACK = { both: 544, near: 521, wide: 570 } as const;
 /** Mossloth, on the table's left, its nose clear of whoever paces there. */
 const MOSSLOTH_X = 436;
 /** How far it has edged along behind the table, to be hidden whole. */
@@ -82,55 +85,38 @@ const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
-/** Its shoulder when it is down behind the bag: the paper hides it. */
-const CROUCHED = { x: 645, y: 551 } as const;
-/** One paw up beside its cheek; later, out from behind the bag, with one
- *  chestnut for Voltkit. */
+/** Its left shoulder when it is down behind the bag, before that arm comes out
+ *  and then: the paper always hides it. */
+const CROUCHED = { tucked: 669, out: 646, y: 546 } as const;
+/** One paw out to the bag, the other on its belly; later, out from behind the
+ *  bag, with one chestnut for Voltkit. */
 function pyrandasArm(t: number): ArmPose[] {
-  const asks = asking(t);
-  if (asks > 0.02)
-    return [
-      {
-        arm: "armL",
-        paw: { turn: mix(0.2, -2.5, asks) + 0.05 * Math.sin(t * 9) * asks },
-        elbow: 1,
-        layer: "over",
-      },
-    ];
+  if (!isDown(t))
+    return both(between(FRONT.belly, FRONT.out, asking(t)), FRONT.belly);
   // (Gone on the cut: at the knock nothing of it is out.)
   const up = ease(t, SLOW.offers, SLOW.offers + 0.45);
   if (up < 0.02 || t >= SLOW.knock) return [];
-  const shakes = 0.7 * Math.sin(t * 31) + 0.4 * Math.sin(t * 19);
+  const shakes = 2 * Math.sin(t * 31) + 1.2 * Math.sin(t * 19),
+    { upper, fore } = between(TUCKED, FRONT.offers, up);
   return [
     {
-      arm: "armR",
-      from: CROUCHED,
-      paw: {
-        x: mix(CROUCHED.x, 620, up) + shakes * 0.6,
-        y: mix(CROUCHED.y, 547, up) + shakes * 0.3,
-      },
-      layer: "round",
-      nut: { big: 1, sunk: 0.18 },
+      ...arm("armL", { upper, fore: fore + shakes }),
+      from: { x: mix(CROUCHED.tucked, CROUCHED.out, up), y: CROUCHED.y },
+      ...{ layer: "round", nut: OFFERED_NUT },
     },
   ];
 }
+/** That arm before it comes out: all of it behind the paper. */
+const TUCKED = { upper: 10, fore: 100 } as const;
 
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
 const folds = (t: number) =>
   ease(t, SLOW.stops, SLOW.stops + 0.35) * (1 - held(t));
 function voltkitsArms(t: number): ArmPose[] {
-  const k = folds(t);
-  if (paceAt(t).gait || k < 0.02) return [];
-  const fold = (arm: "armL" | "armR", x: number, y: number): ArmPose => {
-    const side = arm === "armL" ? -1 : 1;
-    return {
-      arm,
-      paw: { on: { x: mix(side * 11, x, k), y: mix(-9, y, k) } },
-      elbow: arm === "armL" ? 1 : -1,
-      layer: "belly",
-    };
-  };
-  return [fold("armL", 3.2, -9.6), fold("armR", -3.2, -11.8)];
+  const { gait } = paceAt(t);
+  return gait
+    ? strides("voltkit", gait.swing)
+    : both(between(FRONT.hangs, FRONT.belly, folds(t)));
 }
 
 /** Which of them the picture is in on: the others are out of it. */
@@ -140,7 +126,8 @@ const isVoltkits = (t: number) => t >= SLOW.toVoltkit && t < SLOW.toBoth;
 const CLEAR_X = PYRANDA.x + 16;
 /** A step back from the bag; in the wide picture, clear of Mossloth too. */
 function voltkitsX(t: number) {
-  if (!isDown(t)) return paceAt(t).x;
+  if (t < SLOW.toBoth) return paceAt(t).x;
+  if (!isDown(t)) return VOLTKIT_BACK.both;
   return t < SLOW.knock ? VOLTKIT_BACK.near : VOLTKIT_BACK.wide;
 }
 
@@ -183,7 +170,6 @@ const allAt = (t: number): Placed[] => [
       ...{ what: "chestnuts", x: 0, y: 9 },
       rests: BAG,
       squeezed: 0.05 * bump(t, SLOW.thunder, SLOW.thunder + 1.2),
-      hugged: sidles(t) <= 0 && !isPyrandas(t),
     },
     arms: pyrandasArm(t),
   },
@@ -200,8 +186,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.p.head.y -= 1.2 * says;
       if (gait) {
         onItsWay(s, gait);
-        // Both paws behind its back, like the boss.
-        s.p.armL.rotation = s.p.armR.rotation = 0.95 * s.side;
         s.p.tail.rotation = gait.swing * 0.12;
       } else {
         s.p.tail.rotation = Math.sin(t * 3.6) * 0.12 * (1 - held(t));
@@ -221,9 +205,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
-/** Where the arms and the chin go to leave room for the bag: in rig units,
- *  and how far the arms open, in radians. */
-const HUG = { out: 1.6, open: 0.34, down: 1, chin: 3 } as const;
+/** How far up its chin is, over the nuts, in rig units. */
+const CHIN_UP = 3;
 /** One paw up beside its cheek, like a pupil who isn't sure. */
 const asking = (t: number) =>
   ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
@@ -246,17 +229,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
   return {
     facing: "down",
     mouth: speaks(t, "pyranda") ?? "shut",
+    empty: true,
     act(s) {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
-      // An arm down each side of the bag, a paw round each of its edges.
-      s.p.armL.x -= HUG.out;
-      s.p.armR.x += HUG.out;
-      s.p.armL.rotation = HUG.open;
-      s.p.armR.rotation = -HUG.open;
-      s.p.armL.y += HUG.down;
-      s.p.armR.y += HUG.down;
       // Its chin is up, over the nuts.
-      s.p.head.y -= HUG.chin;
+      s.p.head.y -= CHIN_UP;
       // It pulls its tail in first, then it goes.
       const tucked = ease(t, SLOW.sinks - 0.35, SLOW.sinks);
       s.p.tail.rotation = -0.5 * tucked + 0.04 * Math.sin(t * 2.2);

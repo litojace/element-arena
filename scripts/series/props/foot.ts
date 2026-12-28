@@ -64,6 +64,8 @@ const sole = (() => {
 const soleCreases = new Path2D(
   `M-4.8 ${SOLE.toes - 1}v7M4.8 ${SOLE.toes - 1}v7`,
 );
+/** How far in on the belly its shade goes, how soft it is, and how dark. */
+const ITS_SHADE = { in: 1.2, soft: 1.3, dark: 0.5 } as const;
 /** The foot of one who sits with its legs toward us. */
 export function drawSole(
   c: CanvasRenderingContext2D,
@@ -75,11 +77,14 @@ export function drawSole(
   c.translate(at.x, at.y);
   c.rotate(at.turn);
   const { toes, heel } = SOLE;
-  // Its soft shade on the belly behind it.
+  // Its soft shade on the belly behind it: that belly's own color, darker.
   c.save();
-  c.globalAlpha = 0.16;
-  c.fillStyle = fur.ink;
-  c.translate(-2.4 * Math.sign(at.turn), -1.4);
+  const { a, b } = c.getTransform();
+  c.filter = `blur(${(ITS_SHADE.soft * Math.hypot(a, b)).toFixed(1)}px)`;
+  c.globalCompositeOperation = "multiply";
+  c.globalAlpha = ITS_SHADE.dark;
+  c.fillStyle = fur.middle;
+  c.translate(-ITS_SHADE.in * Math.sign(at.turn), 0);
   c.fill(sole);
   c.restore();
   const light = c.createLinearGradient(0, toes, 0, heel);

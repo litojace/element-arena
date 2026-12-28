@@ -4,10 +4,12 @@
  * is asked for out of turn, they run up to it unseen first.
  */
 import type { CharacterId } from "@arena/shared";
-import { CAPTION_FONT, drawCaptions, type Caption } from "./captions";
+import { drawCaptions, type Caption } from "./captions";
 import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
+import { loadFonts, type FontUrls } from "./fonts";
+import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
@@ -27,7 +29,6 @@ const ELSEWHERE: FigurePose = {
 const RUN_UP = 45;
 
 /** Where each font the film writes in is served. */
-export type FontUrls = Record<typeof CAPTION_FONT | "Archivo", string>;
 /** An episode's page module gives these: its script and, part by part, the
  *  scene that draws it. */
 export interface EpisodeFilm {
@@ -36,10 +37,7 @@ export interface EpisodeFilm {
 }
 
 export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
-  for (const [name, url] of Object.entries(fonts))
-    document.fonts.add(
-      await new FontFace(name, `url(${url})`, { weight: "100 900" }).load(),
-    );
+  await loadFonts(fonts);
   const { script, parts } = film.episode;
   const studio = await createStudio(script.cast, script.faces);
   const { canvas, c, figures } = studio;
@@ -147,8 +145,16 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return built.map(({ p }) => feetOf(studio, p));
   }
+  /** How everybody in the frame at `t` is built. */
+  async function build(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    return measureBuild(studio, built);
+  }
   return {
-    ...{ canvas, draw, faces, arms, order, steps, showConstruction },
+    ...{ canvas, draw, faces, arms, order, steps, build, showConstruction },
     seconds: script.seconds,
   };
 }

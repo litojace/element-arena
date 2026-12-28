@@ -100,28 +100,27 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
 
 /** Where a shoulder is on a body: on its side, or on the picture's left or
  *  right of one that looks at us. */
-export type ShoulderAt = "side" | "left" | "right";
+export type ShoulderAt = "side" | FrontShoulder;
+export type FrontShoulder = "left" | "right";
 /** How far down the body from the shoulder's joint each color below is, in rig
  *  units: a body is darker right under its head. */
 export const DOWN_THE_BODY = [-3, 0, 2, 4] as const;
-/** The body's own fur round each shoulder, as its picture has it
- *  (check-paws.mts holds them to it). */
+/** The body's own fur round each shoulder from the front, as its picture has it
+ *  (check-paws.mts holds them to it). From the side an arm is open there, and
+ *  that fur is its body's very own. */
 export const SHOULDER_FURS: Record<
   Armed,
-  Record<ShoulderAt, readonly [string, string, string, string]>
+  Record<FrontShoulder, readonly [string, string, string, string]>
 > = {
   voltkit: {
-    side: ["#f0ca6a", "#f9db89", "#ffe293", "#ffdf89"],
-    left: ["#e7bb53", "#efca6d", "#f5d583", "#fbe097"],
+    left: ["#e7bb53", "#efc865", "#f5d277", "#fcdb86"],
     right: ["#e7b849", "#efc252", "#f5c95a", "#fbcf60"],
   },
   pyranda: {
-    side: ["#cf683f", "#db7c53", "#e48c63", "#ec9b74"],
     left: ["#c85e35", "#d3754f", "#dc8861", "#e79c76"],
     right: ["#c85e35", "#d06639", "#d87043", "#df794d"],
   },
   mossloth: {
-    side: ["#b49c76", "#c1aa85", "#ccb691", "#d4bf9b"],
     left: ["#b29873", "#c0a985", "#cab692", "#d5c19e"],
     right: ["#b09771", "#b79d76", "#bea47c", "#c3aa82"],
   },

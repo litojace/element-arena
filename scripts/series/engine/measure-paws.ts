@@ -4,7 +4,7 @@
  */
 import { rigAssets } from "../../../apps/client/src/animation/assets";
 import { drawBentLeg } from "../props/leg";
-import { drawSoftArm } from "../props/soft-arm";
+import { drawBuiltArm } from "../props/built-arm";
 import { RESTING, type Armed } from "./resting";
 import { withClosedPaws } from "./closed-paws";
 
@@ -67,7 +67,11 @@ export async function measurePaws() {
         ...({ who, size: FINE, lies: "behind" } as const),
         ...{ from: at(0), elbow: at(long / 2), paw: at(long) },
       };
-      if (kind === "arm") drawSoftArm(c, limb);
+      if (kind === "arm")
+        drawBuiltArm(c, {
+          ...{ ...limb, at: "left", lean: 0, curls: 1 },
+          ...{ wide: RESTING[who].wide * FINE, long: 1, short: 0 },
+        });
       else drawBentLeg(c, { ...limb, toes: 0 });
       return { c, end: at(long).y };
     };
