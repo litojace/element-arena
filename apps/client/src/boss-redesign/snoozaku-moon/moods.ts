@@ -1,0 +1,75 @@
+// What its face does in each moment. Looks only; features.ts paints them.
+import type { Look } from "../kit/eye";
+import { bow, type MouthShape } from "../kit/mouth";
+
+/** How much lower a brow's end by the nose is, and how far up the brow is. */
+interface Brow {
+  down: number;
+  up: number;
+}
+type Eye = Look | "asleep" | "hurt" | "dizzy";
+export interface EyeSet {
+  /** The eye on our left, then the other. */
+  eyes: [Eye, Eye];
+  brow?: Brow;
+  /** Its eyes burn. */
+  blaze?: boolean;
+}
+const both = (eye: Eye): [Eye, Eye] => [eye, eye];
+export const EYES = {
+  asleep: { eyes: both("asleep") },
+  /** A bad dream: asleep, and frowning at it. */
+  troubled: { eyes: both("asleep"), brow: { down: 9, up: 3 } },
+  /** One eye open, to see who it is. */
+  peek: {
+    eyes: ["asleep", { lid: 0.34, tilt: 0.3, lower: 0.1, pupil: 0.85 }],
+    brow: { down: 10, up: 2 },
+  },
+  furious: {
+    eyes: both({ lid: 0.1, tilt: 0.56, lit: true }),
+    brow: { down: 13, up: 0 },
+    blaze: true,
+  },
+  wide: {
+    eyes: both({ lid: -0.06, tilt: 0, pupil: 0.55 }),
+    brow: { down: -7, up: 9 },
+  },
+  hurt: { eyes: both("hurt"), brow: { down: 5, up: 2 } },
+  dizzy: { eyes: both("dizzy"), brow: { down: -3, up: 0 } },
+} satisfies Record<string, EyeSet>;
+export type MoonEyes = keyof typeof EYES;
+
+const sulk = (u: number, deep: number) => -deep * Math.abs(u) ** 1.7;
+export const MOUTHS = {
+  /** Pleased with what it dreams, a little higher on one side. */
+  smile: { half: 1, line: (u) => 9 * Math.abs(u) ** 1.8 - 5 + 0.8 * u },
+  frown: { half: 0.86, line: (u) => sulk(u, 8) + 2 },
+  o: {
+    half: 0.42,
+    line: (u) => 5 * bow(u, 0.5),
+    gape: (u) => 13 * bow(u, 0.5),
+  },
+  snore: {
+    half: 1.3,
+    line: (u) => 5 * bow(u, 0.6),
+    gape: (u) => 27 * bow(u, 0.5),
+  },
+  pout: {
+    half: 0.95,
+    line: (u) => sulk(u, 7) + (u > 0 ? 6 * u ** 1.5 : 0),
+  },
+  snarl: {
+    half: 1.45,
+    line: (u) => sulk(u, 8) + 4,
+    gape: (u) => 12 * bow(u, 0.42),
+    teeth: true,
+  },
+  roar: {
+    half: 1.4,
+    line: (u) => 6 * bow(u, 0.7),
+    gape: (u) => 29 * bow(u, 0.5),
+    teeth: true,
+  },
+  droop: { half: 0.8, line: (u) => sulk(u, 11) + 5 },
+} satisfies Record<string, MouthShape>;
+export type MoonMouth = keyof typeof MOUTHS;

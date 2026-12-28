@@ -2,12 +2,42 @@
 // hangs in each view), its joints, and the pieces to paint.
 import type { PieceSpec } from "../kit/atlas";
 import type { PagePicture } from "../kit/page";
+import type { Placement, SnoozakuCue } from "../../boss-snoozaku";
 import type { SnoozakuBuild } from "./skeleton";
+
+type Pt = { x: number; y: number };
+/** The pieces of one frame, and where its parts are for the battle. */
+export interface SnoozakuStand {
+  images: Placement[];
+  glows: Placement[];
+  head: Pt;
+  eyes: Pt[];
+  /** Where its breath comes out, and where the straight slam grows from. */
+  tip: Pt;
+  trunk: Pt;
+  /** Where it can be hurt. */
+  heart: Pt;
+  view: number;
+  mirrored: boolean;
+  /** Its eyes' name, and how far its color has gone (0-1). */
+  expr: string;
+  dim: number;
+}
 
 export interface SnoozakuDesign {
   /** Names its texture. */
   name: string;
-  build: SnoozakuBuild;
+  /** The baku's skeleton, for a design that is still the baku. */
+  build?: SnoozakuBuild;
+  /** A body of its own: how it stands each frame. */
+  stand?(
+    cue: SnoozakuCue & { gilded?: boolean },
+    facing: number,
+  ): SnoozakuStand;
+  /** Its gilded one wears gold of its own: no gold light is laid over it. */
+  ownGold?: boolean;
+  /** Its page has its shade on the floor. */
+  shade?: boolean;
   /** Every piece on its page, painted once before the fight. */
   pieces(): PieceSpec[];
   /** The page it ships as a picture. */

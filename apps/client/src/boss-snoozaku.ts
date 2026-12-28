@@ -420,6 +420,8 @@ export interface Placement {
   alpha: number;
   /** Additive glow (its own layer). */
   glow?: boolean;
+  /** The color this piece alone is seen through (white if left out). */
+  tint?: number;
 }
 /** Decompose a transform into a placement (no skew in the rig's transforms). */
 function place(key: string, piece: string, m: Affine, alpha = 1): Placement {

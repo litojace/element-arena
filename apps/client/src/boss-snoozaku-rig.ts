@@ -21,6 +21,10 @@ import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
+import type {
+  SnoozakuDesign,
+  SnoozakuStand,
+} from "./boss-redesign/snoozaku/design";
 import { fxFor } from "./fx-engine";
 import { nextFacing } from "./boss-vector-grumble";
 import {
@@ -75,7 +79,10 @@ export const prewarmAtlas = (scene: Phaser.Scene, _phase?: Phase) => {
 /** The design it is drawn in, if not today's (boss-redesign/). */
 const design = () => bossRedesignOf("somnara");
 /** Does its own page have the shade on the floor? */
-export const snoozakuCastsShade = () => !!design()?.build.shade;
+export const snoozakuCastsShade = () => {
+  const drawn = design();
+  return !!(drawn?.shade ?? drawn?.build?.shade);
+};
 const designPage = (): DesignPage | undefined => {
   const drawn = design();
   return (
@@ -147,16 +154,20 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   rig.y = o.y;
   rig.clock = o.time;
   const cue: SnoozakuCue = { ...o, stride: rig.stride, speed: rig.speed };
-  const P = snoozakuPose(cue);
-  const build = design()?.build;
-  build?.temper?.settle(P, { ...cue, lavish: fxFor(scene).lavish });
-  const placed = snoozakuPlacements(P, facing, phase, o.time, o.reduced, build);
+  const drawn = design(),
+    build = drawn?.build;
+  const placed = standing(
+    drawn,
+    { ...cue, lavish: fxFor(scene).lavish, gilded: o.gilded },
+    facing,
+    phase,
+  );
   const sheet = atlas(scene);
   const SC = SNOOZAKU_SCALE;
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing);
   rig.root.setData("view", placed.view);
-  rig.root.setData("expr", P.expr);
+  rig.root.setData("expr", placed.expr);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha);
   const fy = o.y + SNOOZAKU_FEET;
   rig.actor.setPosition(o.x, fy);
@@ -164,10 +175,10 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   rig.front.setPosition(o.x, fy).clear();
   // beaten, it greys as it falls asleep
   const tint = o.dead
-    ? lerpColor(0xffffff, 0xb4afc4, P.dim)
+    ? lerpColor(0xffffff, 0xb4afc4, placed.dim)
     : o.hurt > 0.65
       ? 0xffe5ef
-      : o.gilded && !build?.ownGold
+      : o.gilded && !(drawn?.ownGold ?? build?.ownGold)
         ? 0xffe1ad
         : 0xffffff;
   const seen = new Set<string>();
@@ -196,11 +207,11 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
         .setRotation(p.rot)
         .setScale((p.sx * SC) / f.q, (p.sy * SC) / f.q)
         .setAlpha(clamp(p.alpha))
-        .setTint(p.glow ? 0xffffff : tint);
+        .setTint(p.glow ? 0xffffff : through(tint, p.tint));
     }
   };
   show(
-    build?.shade && o.shade
+    snoozakuCastsShade() && o.shade
       ? overShade(
           placed.images,
           { ...o.shade, y: o.shade.y - SNOOZAKU_FEET },
@@ -233,7 +244,7 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   });
   const head = at(placed.head),
     weak = { x: o.x + heart.x, y: fy + heart.y };
-  if (build)
+  if (drawn)
     standIn(rig.root, sheet.key, {
       boss: "somnara",
       x: o.x,
@@ -253,6 +264,29 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     head,
     eyes: placed.eyes.map(at),
   };
+}
+/** The baku in its pose, or a design's own body. */
+function standing(
+  drawn: SnoozakuDesign | undefined,
+  cue: SnoozakuCue & { gilded?: boolean },
+  facing: number,
+  phase: Phase,
+): SnoozakuStand {
+  if (drawn?.stand) return drawn.stand(cue, facing);
+  const P = snoozakuPose(cue),
+    build = drawn?.build;
+  build?.temper?.settle(P, cue);
+  return {
+    ...snoozakuPlacements(P, facing, phase, cue.time, cue.reduced, build),
+    expr: P.expr,
+    dim: P.dim,
+  };
+}
+/** One color seen through another. */
+function through(a: number, b = 0xffffff) {
+  const ch = (s: number) =>
+    Math.round((((a >> s) & 255) * ((b >> s) & 255)) / 255);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 function lerpColor(a: number, b: number, t: number) {
   const k = clamp(t);

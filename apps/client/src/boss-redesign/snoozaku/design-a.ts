@@ -4,8 +4,9 @@ import { shippedPage } from "../kit/shipped";
 import { BUILD } from "./build";
 import type { SnoozakuDesign } from "./design";
 import { snoozakuPieces } from "./pieces";
+import type { SnoozakuBuild } from "./skeleton";
 
-export const SNOOZAKU_A: SnoozakuDesign = {
+export const SNOOZAKU_A: SnoozakuDesign & { build: SnoozakuBuild } = {
   name: "a",
   build: BUILD,
   pieces: snoozakuPieces,
