@@ -21,13 +21,13 @@ export const HOLDS = {
   toast: {
     points: [
       node(0, 0, 7),
-      node(27, -5, 8.6),
-      node(60, 1, 9.6),
-      node(82, 23, 9.6),
-      node(80, 46, 9),
-      node(66, 55, 8.4),
+      node(34, -12, 8.6),
+      node(68, -4, 9.6),
+      node(86, 20, 9.6),
+      node(76, 42, 9),
+      node(56, 36, 8.4),
     ],
-    tip: { x: -75, y: -17 },
+    tip: { x: -76, y: -5 },
   },
   /** Held up beside it, to be looked at. */
   admire: {
@@ -65,29 +65,29 @@ export const HOLDS = {
     ],
     tip: { x: 75, y: 8 },
   },
-  /** Both arms about its brazier. */
+  /** Held close, a hand to either side of its bowl. */
   wrap: {
     points: [
       node(0, 0, 7),
-      node(24, 6, 8.6),
-      node(40, 26, 9.6),
-      node(38, 48, 9.6),
-      node(24, 60, 9),
-      node(8, 62, 8.4),
+      node(34, 2, 8.6),
+      node(54, 24, 9.6),
+      node(50, 50, 9.6),
+      node(34, 66, 9),
+      node(18, 64, 8.4),
     ],
-    tip: { x: 74, y: -16 },
+    tip: { x: 70, y: -28 },
   },
   /** On the floor beside it. */
   slump: {
     points: [
       node(0, 0, 7),
-      node(22, 10, 8.6),
-      node(36, 30, 9.6),
-      node(38, 50, 9.6),
-      node(52, 64, 9),
-      node(66, 64, 8.4),
+      node(34, 2, 8.6),
+      node(56, 22, 9.6),
+      node(46, 46, 9.6),
+      node(58, 64, 9),
+      node(76, 64, 8.4),
     ],
-    tip: { x: 73, y: 10 },
+    tip: { x: 76, y: -5 },
   },
 } satisfies Record<string, Held>;
 /** The other one: free, cut in a fork. */
@@ -118,19 +118,19 @@ export const TRAILS = {
   ],
   wrap: [
     node(0, 0, 7),
-    node(24, 6, 9),
-    node(42, 26, 9.6),
-    node(40, 48, 9.2),
-    node(22, 60, 8.8),
-    node(0, 62, 8.2),
+    node(36, 4, 9),
+    node(58, 26, 9.6),
+    node(54, 54, 9.2),
+    node(38, 72, 8.8),
+    node(20, 70, 8.2),
   ],
   slump: [
     node(0, 0, 7),
-    node(24, 10, 9),
-    node(40, 32, 9.6),
-    node(48, 56, 9.2),
-    node(72, 66, 8.8),
-    node(100, 68, 8.2),
+    node(30, 6, 9),
+    node(52, 28, 9.6),
+    node(48, 54, 9.2),
+    node(74, 66, 8.8),
+    node(106, 68, 8.2),
   ],
 } satisfies Record<string, Node[]>;
 export type HoldName = keyof typeof HOLDS;
@@ -149,28 +149,45 @@ export const WAYS: [from: HoldName, to: HoldName][] = [
 ];
 export const SHARES = [0.25, 0.5, 0.75] as const;
 
-const nodeBetween = (a: Node, b: Node, t: number): Node => ({
-  x: lerp(a.x, b.x, t),
-  y: lerp(a.y, b.y, t),
-  w: lerp(a.w, b.w, t),
-});
+/** How long each ribbon is, and its skewer to the marshmallow, in every pose. */
+export const LONG = { held: 136, trail: 147, skewer: 76 };
+/** Along the ribbon as it is drawn, from its shoulder to its end. */
+export const lengthOf = (points: Node[]) =>
+  smoothRun(points).reduce(
+    (sum, p, i, run) =>
+      i ? sum + Math.hypot(p.x - run[i - 1].x, p.y - run[i - 1].y) : 0,
+    0,
+  );
+/** The way a pose goes, for a ribbon this long: paper doesn't stretch. */
+function kept(points: Node[], long: number): Node[] {
+  const k = long / lengthOf(points);
+  return points.map(({ x, y, w }) => ({ x: x * k, y: y * k, w }));
+}
+const pointsBetween = (from: Node[], to: Node[], t: number, long: number) =>
+  kept(
+    from.map((a, i) => ({
+      x: lerp(a.x, to[i].x, t),
+      y: lerp(a.y, to[i].y, t),
+      w: lerp(a.w, to[i].w, t),
+    })),
+    long,
+  );
 export function heldBetween(from: HoldName, to: HoldName, t: number): Held {
   const [a, b] = [HOLDS[from], HOLDS[to]],
-    // The skewer swings round its hand; it never grows or shrinks.
+    // The skewer swings round its hand.
     way = ({ x, y }: Pt) => Math.atan2(y, x),
     turn = Math.atan2(
       Math.sin(way(b.tip) - way(a.tip)),
       Math.cos(way(b.tip) - way(a.tip)),
     ),
-    at = way(a.tip) + turn * t,
-    long = Math.hypot(a.tip.x, a.tip.y);
+    at = way(a.tip) + turn * t;
   return {
-    points: a.points.map((p, i) => nodeBetween(p, b.points[i], t)),
-    tip: { x: Math.cos(at) * long, y: Math.sin(at) * long },
+    points: pointsBetween(a.points, b.points, t, LONG.held),
+    tip: { x: Math.cos(at) * LONG.skewer, y: Math.sin(at) * LONG.skewer },
   };
 }
 export const trailBetween = (from: TrailName, to: TrailName, t: number) =>
-  TRAILS[from].map((p, i) => nodeBetween(p, TRAILS[to][i], t));
+  pointsBetween(TRAILS[from], TRAILS[to], t, LONG.trail);
 
 /** Where the marshmallow is, from the hoop, and which way its skewer lies. */
 export function mallowOf({ points, tip }: Held) {

@@ -120,7 +120,7 @@ function viewPieces(v: number): PieceSpec[] {
     })),
   ];
 }
-const ARM_BOX: Box = [-30, -160, 180, 90],
+const ARM_BOX: Box = [-40, -170, 196, 116],
   LEAP_BOX: Box = [-34, -64, 40, 24];
 /** Every pose of an arm, and the drawings on the way between them. */
 function armPieces(): PieceSpec[] {

@@ -5,34 +5,48 @@ import { LEAP_BEATS, PACE } from "./flames";
 import { drawingName, drawingOf, holdFor, trailFor } from "./holding";
 import { ROASTS, TURNS } from "./mallow";
 import { heldBetween, mallowOf } from "./ribbons";
-import { HOOP, SIZE, fromBehind, seated } from "./shape";
+import { HOOP, SHOULDERS, SIZE, around, fromBehind, seated } from "./shape";
 import { toastingOf } from "./toasting";
 
 type Spot = { x: number; y: number };
-/** Where each leaves the hoop in a view, to which side, and how long it looks. */
-interface Eye {
-  x: number;
-  way: 1 | -1;
-  long: number;
+/** Which way each goes from the hoop: its left is to our right as it faces us. */
+const wayOf = (view: number, side: Side) =>
+  (side === "L") === fromBehind(view) ? -1 : 1;
+/** Its shoulder: where the ribbon goes through the hoop. */
+export function shoulderAt(view: number, side: Side): Spot {
+  const { across, front } = around(view, SHOULDERS[side]);
+  return seated({ x: across * HOOP.r, y: front * HOOP.dips * 0.5 - HOOP.y });
 }
-const EYES: Record<Side, Eye>[] = [
-  { L: { x: 49, way: 1, long: 1 }, R: { x: -46, way: -1, long: 1 } },
-  { L: { x: 47, way: 1, long: 0.94 }, R: { x: -47, way: -1, long: 0.95 } },
-  { L: { x: 49, way: 1, long: 0.9 }, R: { x: -42, way: -1, long: 0.9 } },
-  { L: { x: -46, way: -1, long: 0.94 }, R: { x: 44, way: 1, long: 0.95 } },
-  { L: { x: -46, way: -1, long: 1 }, R: { x: 46, way: 1, long: 1 } },
-];
-export const holdAt = (view: number, side: Side): Spot =>
-  seated({ x: EYES[view][side].x, y: -HOOP.y });
+/** The brass it goes through, on a shoulder this side of the hoop. */
+const layEyelet = (
+  { view, upright, live, place }: LumiStage,
+  side: Side,
+  at: Spot,
+) =>
+  place(
+    `eyelet${side}`,
+    "eyelet",
+    upright,
+    at.x,
+    at.y,
+    0,
+    live,
+    Math.max(0.5, 0.86 * around(view, SHOULDERS[side]).front ** 0.5 || 0),
+  );
 
 const turned = ({ x, y }: Spot, a: number): Spot => ({
   x: x * Math.cos(a) - y * Math.sin(a),
   y: x * Math.sin(a) + y * Math.cos(a),
 });
-/** Its trailing arm, from behind the hoop. */
-export function layTrail(stage: LumiStage, at: Spot, lift: number) {
+/** Its trailing arm; `near`: its shoulder is on our side of the hoop. */
+export function layTrail(
+  stage: LumiStage,
+  at: Spot,
+  lift: number,
+  near: boolean,
+) {
   const { P, view, upright, live, place } = stage,
-    { way, long } = EYES[view].R,
+    way = wayOf(view, "R"),
     { from, to, share } = P.arms!.R,
     drawing = drawingOf(holdFor(from), holdFor(to), share),
     flutter = (P.flutR - 0.5) * 0.16;
@@ -48,16 +62,22 @@ export function layTrail(stage: LumiStage, at: Spot, lift: number) {
     at.y,
     way * (flutter - lift),
     live,
-    way * long,
+    way,
     1,
   );
+  if (near) layEyelet(stage, "R", at);
 }
 const poseOf = (hold: string) => (hold === "toast" ? "rest" : hold);
 
 /** The arm with the skewer, and the marshmallow on it. */
-export function layToast(stage: LumiStage, at: Spot, lift: number) {
+export function layToast(
+  stage: LumiStage,
+  at: Spot,
+  lift: number,
+  near: boolean,
+) {
   const { P, view, phase, upright, live, place } = stage,
-    { way, long } = EYES[view].L,
+    way = wayOf(view, "L"),
     { from, to, share } = P.arms!.L,
     { raised, turned: round } = toastingOf(P),
     drawing = raised
@@ -67,7 +87,7 @@ export function layToast(stage: LumiStage, at: Spot, lift: number) {
     rot = way * -lift * (to === "rest" ? 0.6 : 1),
     held = heldBetween(drawing.from, drawing.to, drawing.share),
     tip = mallowOf(held),
-    spot = turned({ x: tip.x * SIZE * way * long, y: tip.y * SIZE }, rot),
+    spot = turned({ x: tip.x * SIZE * way, y: tip.y * SIZE }, rot),
     x = at.x + spot.x,
     y = at.y + spot.y;
   place(
@@ -78,11 +98,10 @@ export function layToast(stage: LumiStage, at: Spot, lift: number) {
     at.y,
     rot,
     live,
-    way * long,
+    way,
     1,
   );
-  if (!fromBehind(view))
-    place("eyelet", "eyelet", upright, at.x, at.y, 0, live, 0.8);
+  if (near) layEyelet(stage, "L", at);
   const grown = P.turned ?? 1,
     roast = (chapter: number, alpha: number) => {
       if (alpha < 0.01) return;

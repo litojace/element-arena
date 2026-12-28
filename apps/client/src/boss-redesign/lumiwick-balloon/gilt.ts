@@ -25,7 +25,7 @@ export function paintGilt(ctx: Ctx, view: number, fill: Fill) {
     skin = balloonIn(fill);
   paintField(ctx, skin, VIEWS[view], (hit): Paint => {
     const { y } = hit.p,
-      { turn, gore, off } = goreAt(angleOf(view, fill, hit.p)),
+      { turn, gore, off } = goreAt(angleOf(fill, hit.p)),
       seam = toSeam(turn, off, ridgeAt(fill, y)),
       cord = smooth(3, 1.8, seam),
       leaf =

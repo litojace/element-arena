@@ -8,12 +8,14 @@ import type { Field } from "../own-kit/field";
 /** The battle's units to one of these, and the floor's height in them on screen. */
 export const SIZE = 0.837;
 export const FLOOR = 70;
-/** It is seen level, as its eyes are; only the brazier is looked down into. */
-export const VIEWS: View[] = [0, 45, 90, 135, 180].map((deg, i) =>
+/**
+ * How far all of it turns in each view, so its hoop, ribbons, chains, clasp and
+ * face stay one body: less than the battle's, so more of its face shows. It is
+ * seen level, as its eyes are; only the brazier is looked down into.
+ */
+export const VIEWS: View[] = [0, 33, 57, 147, 180].map((deg, i) =>
   viewAt(deg * DEG, i, 0),
 );
-/** The face turns less than the balloon, so more of it shows. */
-const FACE_YAWS = [0, 33 * DEG, 57 * DEG];
 export const fromBehind = (view: number) => view > 2;
 
 /** A place of these units on the battle's page. */
@@ -106,15 +108,9 @@ export const balloonIn = (fill: Fill): Field => {
     );
   };
 };
-/**
- * Where a point is round the balloon's own, leaning axis, from the middle of
- * its face: the paper's print turns with that, less than the balloon does.
- */
-export const angleOf = (view: number, fill: Fill, { x, y, z }: Vec) => {
-  const lags = VIEWS[view].yaw - (FACE_YAWS[view] ?? VIEWS[view].yaw),
-    a = Math.atan2(x - leanAt(fill, y), z) + lags;
-  return Math.atan2(Math.sin(a), Math.cos(a));
-};
+/** Where a point is round its own, leaning axis, from the middle of its face. */
+export const angleOf = (fill: Fill, { x, y, z }: Vec) =>
+  Math.atan2(x - leanAt(fill, y), z);
 
 /** The hoop at its foot: `dips`, how far its near side shows lower. */
 export const HOOP = { y: FOOT + 2, r: 49, thick: 6, tall: 7, dips: 8 };
@@ -127,7 +123,7 @@ export interface OnFace extends Pt {
 /** `x`: along the paper from the middle of its face, `y`: its height. */
 export function onFace(view: number, x: number, y: number): OnFace {
   const r = ridgeAt("full", y),
-    turn = Math.asin(clamp(x / r, -1, 1)) + FACE_YAWS[view];
+    turn = Math.asin(clamp(x / r, -1, 1)) + VIEWS[view].yaw;
   return {
     x: Math.sin(turn) * r,
     y: -y,
@@ -149,3 +145,10 @@ export const BOWL = { rim: 45, r: 56 };
 export const CHAIN_LONG = HOOP.y - BOWL.rim;
 /** Round it, in degrees from its face to its left, the chains it hangs on. */
 export const CHAINS = [-64, 64, 180];
+/** The same for its ribbons' shoulders: across the hoop from each other. */
+export const SHOULDERS = { L: 60, R: -120 };
+/** Such a place in a view: 1 to our right, and 1 towards us. */
+export function around(view: number, deg: number) {
+  const a = deg * DEG + VIEWS[view].yaw;
+  return { across: Math.sin(a), front: Math.cos(a) };
+}

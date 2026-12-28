@@ -4,7 +4,7 @@ import { clamp, lerp, smooth } from "../kit/color";
 import type { LumiStage } from "../lumiwick/skeleton";
 import { CHAIN, SLACK } from "./brazier";
 import { BEATS, LEAP_BEATS, PACE } from "./flames";
-import { BOWL, CHAINS, CHAIN_LONG, HOOP, SIZE, VIEWS, seated } from "./shape";
+import { BOWL, CHAINS, CHAIN_LONG, HOOP, SIZE, around, seated } from "./shape";
 import { TEMPERS } from "./temper";
 
 type Spot = { x: number; y: number };
@@ -21,14 +21,19 @@ export interface Hung {
   rim: Spot;
   rot: number;
 }
+/** On three chains a bowl swings nearly level with the hoop it hangs from. */
+const SWUNG = 0.35;
+/** How much of its lean towards us tips its frame sideways, view by view. */
+const TIPS = [0, 0.7, 1, 0.7, 0];
 /** Where it hangs in its own frame; `sideways`: how its frame is tipped. */
 export function hungAt({ P, view, sy, hemY }: LumiStage): Hung {
   const from = seated({ x: 0, y: -HOOP.y }),
     hoop = { x: 0, y: hemY + (from.y - hemY) * sy },
     // Its frame turns by these; a weight on chains doesn't.
-    tipped = P.brot + P.lean + P.pitch * Math.abs(Math.sin(VIEWS[view].yaw)),
+    tipped = P.brot + P.lean + P.pitch * TIPS[view],
     swing = clamp(-tipped * 0.8 + P.wickRot * 0.45, -0.5, 0.5) * (1 - P.dive),
-    long = CHAIN_LONG * SIZE,
+    // A hoop spread wider pulls its chains out, and the bowl up: they never stretch.
+    long = (CHAIN_LONG * SIZE) / Math.max(1, P.sx),
     floor = P.h - P.bdy - STANDS,
     y = hoop.y + Math.cos(swing) * long,
     stands = smooth(-6, 2, y - floor);
@@ -38,18 +43,19 @@ export function hungAt({ P, view, sy, hemY }: LumiStage): Hung {
       x: -Math.sin(swing) * long * (1 - stands),
       y: Math.min(y, floor),
     },
-    rot: lerp(swing * 0.8, -tipped, stands),
+    rot: lerp(swing * SWUNG, -tipped, stands),
   };
 }
 const about = (at: Spot, x: number, y: number, rot: number): Spot => ({
   x: at.x + x * Math.cos(rot) - y * Math.sin(rot),
   y: at.y + x * Math.sin(rot) + y * Math.cos(rot),
 });
-function layChains(stage: LumiStage, hung: Hung, near: boolean) {
-  const { P, view, upright, live, place } = stage;
+/** The chains on our side of it, or those on the far side. */
+export function layChains(stage: LumiStage, near: boolean) {
+  const { P, view, upright, live, place } = stage,
+    hung = hungAt(stage);
   CHAINS.forEach((deg, i) => {
-    const a = (deg * Math.PI) / 180 + VIEWS[view].yaw,
-      [across, front] = [Math.sin(a), Math.cos(a)];
+    const { across, front } = around(view, deg);
     if (front > 0 !== near) return;
     const top = {
         x: hung.hoop.x + across * (HOOP.r - 2) * SIZE * P.sx,
@@ -99,7 +105,7 @@ const LEAPS = [
   { x: 41, way: 1, late: 1, size: 0.72 },
   { x: -42, way: -1, late: 3, size: 0.7 },
 ];
-/** What shows behind and in its mouth: a chain, the coals, the fire. */
+/** What burns in its mouth. */
 export function layFire(stage: LumiStage) {
   const { P, phase, live, upright, place } = stage,
     hung = hungAt(stage),
@@ -113,7 +119,6 @@ export function layFire(stage: LumiStage) {
       ),
     beat = Math.floor(P.clock * PACE),
     { x, y } = hung.rim;
-  layChains(stage, hung, false);
   place("coals", "coals", upright, x, y, hung.rot, live);
   const thrown = Math.max(of("leaps"), burst * LEAPS.length);
   LEAPS.forEach((leap, i) => {
@@ -149,5 +154,4 @@ export function layBowl(stage: LumiStage) {
   const { upright, live, place } = stage,
     hung = hungAt(stage);
   place("bowl", "bowl", upright, hung.rim.x, hung.rim.y, hung.rot, live);
-  layChains(stage, hung, true);
 }

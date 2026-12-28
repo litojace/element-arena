@@ -65,7 +65,7 @@ export function paintCloth(ctx: Ctx, view: number, fill: Fill) {
   paintField(ctx, skin, VIEWS[view], (hit) => {
     const lit = litBy(hit, skin),
       { y } = hit.p,
-      { turn, gore, off } = goreAt(angleOf(view, fill, hit.p)),
+      { turn, gore, off } = goreAt(angleOf(fill, hit.p)),
       of = (which: number) =>
         paperAt(isCream(which) ? shades.cream : shades.red, hit, lit, fill),
       next = gore + (Math.sign(off) || 1),

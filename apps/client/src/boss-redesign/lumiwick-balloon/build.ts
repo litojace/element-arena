@@ -3,7 +3,7 @@ import { comesOut } from "../kit/edge";
 import { vec, type Pt } from "../kit/view";
 import { ARM_POSE_NAMES } from "../../boss-lumiwick-shape";
 import { SIDES, TODAY, type LumiBuild } from "../lumiwick/skeleton";
-import { holdAt } from "./arms";
+import { shoulderAt } from "./arms";
 import { topOf } from "./cloth";
 import { eyesAt } from "./eyes";
 import { PARTS } from "./parts";
@@ -38,8 +38,8 @@ export const BUILD: LumiBuild = {
     ...today,
     crown: seated({ x: 0, y: -topOf("full").y }),
     heart: seated({ x: 0, y: -OPEN_HEART }),
-    shL: holdAt(view, "L"),
-    shR: holdAt(view, "R"),
+    shL: shoulderAt(view, "L"),
+    shR: shoulderAt(view, "R"),
   })),
   // The arms work out which way is up themselves.
   lifts: VIEWS.map(() => ({ L: 1, R: 1 })),

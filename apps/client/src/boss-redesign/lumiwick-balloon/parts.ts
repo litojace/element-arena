@@ -2,11 +2,11 @@
 import { clamp, lerp } from "../kit/color";
 import type { LumiParts, LumiStage } from "../lumiwick/skeleton";
 import { layEmbers, laySmoke } from "./air";
-import { holdAt, layToast, layTrail } from "./arms";
+import { layToast, layTrail, shoulderAt } from "./arms";
 import { FLUTTERS, KNOB } from "./cap";
 import { topOf } from "./cloth";
 import { GILT_GLOW } from "./gilt";
-import { layBowl, layFire, hungAt } from "./hanging";
+import { hungAt, layBowl, layChains, layFire } from "./hanging";
 import { CHARM, SIZE, fromBehind, placeIn, seated, type Fill } from "./shape";
 import { slackness } from "./temper";
 
@@ -79,22 +79,52 @@ function layCap(stage: LumiStage, slack: number) {
 }
 const swingOf = ({ P }: LumiStage) =>
   P.wickRot * 1.2 - P.brot * 0.8 - P.lean * 0.6;
-/** The skewer's arm is before it from the front, and behind it from behind. */
-function layHolding(stage: LumiStage) {
-  const { P, view } = stage;
-  layToast(
-    stage,
-    squashed(stage, holdAt(view, "L")),
-    (P.lift + P.liftL) * 0.5 + P.floatL,
-  );
+/** Its things, each laid whole. */
+const LAYERS = {
+  farChains: (stage) => layChains(stage, false),
+  fire: layFire,
+  smoke: laySmoke,
+  cloth: layCloth,
+  bowl: layBowl,
+  nearChains: (stage) => layChains(stage, true),
+  embers: layEmbers,
+  toast(stage, near) {
+    const { P, view } = stage,
+      at = squashed(stage, shoulderAt(view, "L"));
+    layToast(stage, at, (P.lift + P.liftL) * 0.5 + P.floatL, near);
+  },
+  trail(stage, near) {
+    const { P, view } = stage,
+      at = squashed(stage, shoulderAt(view, "R"));
+    layTrail(stage, at, (P.lift + P.liftR) * 0.5 + P.floatR, near);
+  },
+} satisfies Record<string, (stage: LumiStage, near: boolean) => void>;
+export type Layer = keyof typeof LAYERS;
+interface Order {
+  /** From far to near: what its face is over, then what is over its face. */
+  under: Layer[];
+  over: Layer[];
 }
+const FACING_US: Order = {
+    under: ["trail", "farChains", "fire", "smoke", "cloth"],
+    over: ["toast", "bowl", "nearChains", "embers"],
+  },
+  SIDEWAYS: Order = {
+    under: ["farChains", "fire", "toast", "smoke", "cloth"],
+    over: ["bowl", "nearChains", "trail", "embers"],
+  },
+  FROM_BEHIND: Order = {
+    under: ["toast", "farChains", "fire", "smoke", "cloth"],
+    over: ["bowl", "nearChains", "trail", "embers"],
+  };
+/** One order for each view, whatever it does: nothing changes places. */
+export const ORDER = [FACING_US, FACING_US, SIDEWAYS, FROM_BEHIND, FROM_BEHIND];
+const lay = (stage: LumiStage, layers: Layer[], near: boolean) =>
+  layers.forEach((layer) => LAYERS[layer](stage, near));
 
 export const PARTS: LumiParts = {
-  arm(stage, side, at) {
-    const { P, view } = stage;
-    if (side === "R") layTrail(stage, at, (P.lift + P.liftR) * 0.5 + P.floatR);
-    else if (fromBehind(view)) layHolding(stage);
-  },
+  // Its ribbons have their places in the order (ORDER).
+  arm() {},
   // Its fire is in its brazier, laid with that.
   wick() {},
   // Only as its fire flares: at rest the terrace's own light is on it
@@ -119,9 +149,7 @@ export const PARTS: LumiParts = {
     );
   },
   paper(stage) {
-    layFire(stage);
-    laySmoke(stage);
-    layCloth(stage);
+    lay(stage, ORDER[stage.view].under, false);
   },
   crown(stage, at) {
     return { x: at.x, y: at.y - KNOB * SIZE };
@@ -145,8 +173,6 @@ export const PARTS: LumiParts = {
     );
   },
   below(stage) {
-    layBowl(stage);
-    if (!fromBehind(stage.view)) layHolding(stage);
-    layEmbers(stage);
+    lay(stage, ORDER[stage.view].over, true);
   },
 };

@@ -110,7 +110,7 @@ function patchAt(angle: number, y: number, r: number, burned: number) {
 export function paintBurns(ctx: Ctx, view: number, chapter: 2 | 3, fill: Fill) {
   const { soot, hot, seam: spread, holes, patches } = BURNT[chapter];
   paintField(ctx, balloonIn(fill), VIEWS[view], ({ p, seen }): Paint => {
-    const angle = angleOf(view, fill, p),
+    const angle = angleOf(fill, p),
       { turn, off } = goreAt(angle),
       r = ridgeAt(fill, p.y),
       up = p.y - FOOT,
