@@ -401,8 +401,9 @@ export const TIDE_BACK: ComicPage[] = [
         ms: 4200,
         cues: [{ at: 100, cue: "lap", volume: 0.8 }],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.5 },
-          to: { x: 0, y: 0, zoom: 1.54 },
+          // Low enough for all of its face: its castle is over it.
+          from: { x: 0, y: -16, zoom: 1.5 },
+          to: { x: 0, y: -16, zoom: 1.54 },
           ms: 4000,
         },
         actors: [
@@ -477,7 +478,7 @@ export const TIDE_BACK: ComicPage[] = [
             // when the splash falls.
             picture: "shallows-afloat",
             front: true,
-            spot: { x: 90, bottom: 0.5, height: 13.3 },
+            spot: { x: 90, bottom: -4.5, height: 18.5 },
             at: 2450,
             over: 200,
           },
@@ -549,9 +550,9 @@ export const TIDE_BACK: ComicPage[] = [
             beats: [{ at: 1650, pose: "dash" }],
             // Afloat on its belly, looking back at them.
             holds: [{ at: 2300, pose: "sit" }],
-            turns: [{ at: 2700, facing: "left" }],
+            turns: [{ at: 2700, facing: "down" }],
             noShadow: "in the water",
-            spot: { ...IN_THE_WATER, height: 28 },
+            spot: { ...IN_THE_WATER, height: 32 },
           },
         ],
         sounds: [

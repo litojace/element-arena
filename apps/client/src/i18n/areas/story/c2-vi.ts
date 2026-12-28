@@ -48,10 +48,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "Chuyện này để mình lo. Một mình.",
   "story.ch2.opening.keepUpWithMe":
     "Bạn muốn đi cùng hả? Vậy phải theo\u00a0kịp mình đã.",
-  "story.ch2.opening.related": "Bạn với Tidelotl là họ\u00a0hàng hả?",
+  "story.ch2.opening.related": "Vua của bạn đó hả?",
   "story.ch2.opening.fast": "Mình cũng mê tốc độ lắm.",
-  "story.ch2.opening.notRelated": "Không có họ\u00a0hàng gì hết.",
-  "story.ch2.opening.mightBe": "…Ờ, chắc cũng có họ\u00a0hàng.",
+  "story.ch2.opening.notRelated": "Không phải vua của mình.",
+  "story.ch2.opening.mightBe": "…Ờ, chắc cũng là vua mình.",
   "story.ch2.pearls.landCreature": "Được. Bạn nhanh đó. So với dân trên cạn.",
   "story.ch2.pearls.hello":
     "Chào bạn. Mình là Glacelle. Kia là Tidefin. Lúc nào cũng vậy đó.",
@@ -141,7 +141,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.halt": "ĐỨNG LẠI! Lệnh hoàng\u00a0gia!",
   "story.ch2.idol.out":
     "Các ngươi giao\u00a0lưu làm rung cả biển của trẫm! Tất cả: RA NGOÀI!",
-  "story.ch2.idol.familiar": "…Nhìn ngươi quen quen.",
+  "story.ch2.idol.familiar": "…Ngươi cúi chào chưa?",
   "story.ch2.idol.tellUs":
     "Tụi mình không đi đâu hết. Có chuyện gì, kể tụi mình nghe đi.",
   "story.ch2.idol.myWaves":

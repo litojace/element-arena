@@ -47,10 +47,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "제가 처리할게요. 혼자서요.",
   "story.ch2.opening.keepUpWithMe":
     "같이 가고 싶어요? 그럼 저를 따라올 수 있어야 해요.",
-  "story.ch2.opening.related": "Tidelotl이랑 친척이에요?",
+  "story.ch2.opening.related": "그럼 모시는 왕이에요?",
   "story.ch2.opening.fast": "제가 제일 좋아하는 속도네요. “빠르게.”",
-  "story.ch2.opening.notRelated": "친척 아니에요.",
-  "story.ch2.opening.mightBe": "…친척일지도 몰라요.",
+  "story.ch2.opening.notRelated": "제 왕 아니에요.",
+  "story.ch2.opening.mightBe": "…제 왕일지도 몰라요.",
   "story.ch2.pearls.landCreature": "인정. 빠르네요. 육지 생물치고는요.",
   "story.ch2.pearls.hello":
     "안녕하세요. 저는 Glacelle이에요. 쟤는 Tidefin. 늘 저래요.",
@@ -130,7 +130,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.halt": "멈춰라! 왕실의 명이다!",
   "story.ch2.idol.out":
     "너희 대련 때문에 짐의 바다가 온통 흔들렸다! 그러니 모두 나가라!",
-  "story.ch2.idol.familiar": "…어디서 본 얼굴인데.",
+  "story.ch2.idol.familiar": "…절은 했느냐?",
   "story.ch2.idol.tellUs": "우린 안 가요. 무슨 일인지 말해 줘요.",
   "story.ch2.idol.myWaves": "안 가겠다고? 그럼 짐의 파도로 배웅해 주마!",
   "story.ch2.tide.whenOut": "물이 빠지면…",

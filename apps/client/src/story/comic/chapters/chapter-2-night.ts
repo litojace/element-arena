@@ -81,7 +81,7 @@ const AT_THE_BOAT = {
     },
     {
       picture: "shallows-afloat-night",
-      spot: { x: 41, bottom: -1, height: 15 },
+      spot: { x: 41, bottom: -9, height: 21 },
       front: true,
     },
   ],
@@ -98,12 +98,12 @@ const AT_THE_OARS: ComicActor = {
 const IN_TO_ITS_CHIN: ComicActor = {
   who: "tidelotl",
   pose: "idle",
-  facing: "left",
+  facing: "down",
   mood: "focus",
   light: 0.5,
   noShadow: "in the water",
   on: "the water",
-  spot: { x: 41, bottom: 1, height: 35 },
+  spot: { x: 41, bottom: 1, height: 40 },
 };
 const YOU_ON_THE_DOCK: ComicActor = {
   who: "you",
