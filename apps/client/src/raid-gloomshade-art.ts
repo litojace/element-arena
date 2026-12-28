@@ -263,13 +263,6 @@ export function drawLanternYard(
         reduced,
         low,
       );
-    // Stack pips over the head: three makes Haunted.
-    for (let s = 0; s < GLOOMSHADE.curse.haunted; s++)
-      g.fillStyle(s < stacks ? CURSE : 0x0c1b32, 0.95).fillCircle(
-        p.x - 14 + s * 14,
-        p.y - 112,
-        5,
-      );
     // How close is too close: the spread range, in a party.
     if (r.partySize > 1 && !haunted)
       for (let k = 0; k < 24; k += 2) {

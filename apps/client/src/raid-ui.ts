@@ -454,22 +454,7 @@ export function drawRaidArena(
     const danger = 0xff4059,
       edge = 0xff8c99;
     if (w.kind === "charge" || w.kind === "avalanche") {
-      const target = state.players.find((p) => p.id === w.targetId && p.hp > 0);
-      const locked = w.lockAt !== undefined && state.time >= w.lockAt;
-      if (target) {
-        const color = locked ? 0xff4059 : 0xffd982;
-        g.lineStyle(3, color, 1).strokeCircle(target.x, target.y - 75, 16);
-        g.lineStyle(3, color, 1)
-          .lineBetween(
-            target.x - 23,
-            target.y - 75,
-            target.x + 23,
-            target.y - 75,
-          )
-          .lineBetween(target.x, target.y - 98, target.x, target.y - 52);
-        if (locked)
-          g.fillStyle(color, 1).fillCircle(target.x, target.y - 75, 5);
-      }
+      // (Its prey is marked over their name: battle/head-marks/.)
       const dx = w.tx - w.x,
         dy = w.ty - w.y;
       const length = Math.hypot(dx, dy) || 1;
