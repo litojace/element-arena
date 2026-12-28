@@ -68,7 +68,7 @@
 :root[data-ui="poster"] .plaza-layer .pz-guide-words h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: calc(30px * var(--text-scale, 1));
+  font-size: var(--fs-h3);
   font-weight: 400;
   letter-spacing: 0.03em;
   line-height: 1.3;
@@ -208,7 +208,7 @@
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
   pointer-events: auto;
 }
-/* Its name and × head the words' column, so the picture has the height. */
+/* Its title and × head the words' column, so the picture has the height. */
 :root[data-ui="poster"] .plaza-layer .pz-guide-panel header {
   --guide-pic: min(100cqh * 4 / 3, 54cqw);
   position: absolute;
@@ -216,16 +216,23 @@
   top: 14px;
   right: 14px;
   left: calc(14px + var(--guide-pic) + 16px);
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-:root[data-ui="poster"] .plaza-layer .pz-guide-panel header > b {
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel header > h2 {
   min-width: 0;
-  color: var(--ui-dim);
-  font-size: calc(13px * var(--text-scale, 1));
-  font-weight: 700;
+  margin: 0;
+  color: var(--head-ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 :root[data-ui="poster"] .plaza-layer .pz-guide-panel .x {
   width: 44px;
@@ -237,7 +244,7 @@
   height: 18px;
 }
 :root[data-ui="poster"] .plaza-layer .pz-guide-panel .pz-guide-words {
-  padding-top: 52px;
+  padding-top: 56px;
 }
 
 :root[data-ui="poster"]
@@ -275,10 +282,7 @@
   width: calc(100% - var(--guide-pic) - 12px);
 }
 :root[data-ui="poster"] .plaza-layer.phone .pz-guide-panel .pz-guide-words {
-  padding-top: 44px;
-}
-:root[data-ui="poster"] .plaza-layer.phone .pz-guide-words h3 {
-  font-size: calc(19px * var(--text-scale, 1));
+  padding-top: 48px;
 }
 :root[data-ui="poster"] .plaza-layer.phone .pz-guide-words p {
   margin-top: 4px;

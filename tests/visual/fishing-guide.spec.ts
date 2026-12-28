@@ -124,6 +124,33 @@ const problems = (page: Page, guide: string) =>
     return out;
   }, guide);
 
+/** The popup's title is its largest words, whole on one line, level with the
+ * ×; the card's own heading comes second, over the text. */
+const titleProblems = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = [],
+      panel = document.querySelector("#pz-fishguide")!,
+      title = panel.querySelector<HTMLElement>("header h2")!,
+      words = document.createRange(),
+      px = (sel: string) =>
+        parseFloat(getComputedStyle(panel.querySelector(sel)!).fontSize);
+    const sizes = [
+      px("header h2"),
+      px(".pz-guide-card.on h3"),
+      px(".pz-guide-card.on p"),
+    ];
+    if (!(sizes[0] > sizes[1] * 1.2 && sizes[1] > sizes[2] * 1.2))
+      out.push(`title, heading, text: ${sizes.join(", ")} px`);
+    words.selectNodeContents(title);
+    const t = words.getBoundingClientRect(),
+      x = panel.querySelector("[data-guide-close]")!.getBoundingClientRect();
+    if (words.getClientRects().length !== 1) out.push("the title wraps");
+    if (t.right > x.left - 4) out.push("the title runs into the ×");
+    if (Math.abs(t.top + t.height / 2 - (x.top + x.height / 2)) > 1.5)
+      out.push("the title isn't level with the ×");
+    return out;
+  });
+
 for (const [name, langs] of [
   ["small", ["en", "vi", "es", "zh-Hans", "ja", "ko"]],
   ["island", ["en", "vi"]],
@@ -156,6 +183,7 @@ for (const [name, langs] of [
             popup(page).locator(`[data-guide-card="${card}"]`),
           ).toHaveCSS("opacity", "1");
           expect(await problems(page, "#pz-fishguide")).toEqual([]);
+          expect(await titleProblems(page)).toEqual([]);
           // Leave is in plain sight and takes the tap.
           expect(
             await page.evaluate(() => {

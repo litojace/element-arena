@@ -25,7 +25,7 @@ export function createGuidePopup(deps: GuidePopupDeps) {
   let view: GuideView | null = null;
 
   function build() {
-    root.innerHTML = `<section class="pz-guide-panel"><header><b>${t("plaza.fish.guide.name")}</b>${iconButton("cancel", t("plaza.fish.guide.close"), { class: "x", "data-guide-close": true })}</header><div class="pz-guide"></div></section>`;
+    root.innerHTML = `<section class="pz-guide-panel"><header><h2>${t("plaza.fish.guide.name")}</h2>${iconButton("cancel", t("plaza.fish.guide.close"), { class: "x", "data-guide-close": true })}</header><div class="pz-guide"></div></section>`;
     root.querySelector("[data-guide-close]")!.addEventListener("click", close);
     return createGuideView(root.querySelector<HTMLElement>(".pz-guide")!, {
       start: { label: t("plaza.fish.guide.start"), press: close },
