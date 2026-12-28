@@ -166,16 +166,22 @@ describe("the water moving", () => {
 });
 
 describe("the water's layer", () => {
-  /** A page whose canvases only count. */
-  function page() {
+  /** A page whose canvases only count, and note in `laid` how strongly each
+   * picture is laid on them. */
+  function page(laid: number[] = []) {
     let made = 0;
     vi.stubGlobal("document", {
       createElement: () => {
         made++;
-        const quiet: unknown = new Proxy(
-          {},
-          { get: () => () => undefined, set: () => true },
-        );
+        const known: Record<string | symbol, unknown> = {
+          globalAlpha: 1,
+          save: () => void (known.globalAlpha = 1),
+          drawImage: () => void laid.push(known.globalAlpha as number),
+        };
+        const quiet: unknown = new Proxy(known, {
+          get: (t, k) => t[k] ?? (() => undefined),
+          set: (t, k, v) => ((t[k] = v), true),
+        });
         return { width: 0, height: 0, getContext: () => quiet };
       },
     });
@@ -208,7 +214,8 @@ describe("the water's layer", () => {
   });
 
   it("melting: every frame moves a little, and paints a little", () => {
-    page();
+    const mixed: number[] = [];
+    page(mixed);
     const layer = createMeltingLayer({
         what: "test",
         stripes: 10,
@@ -223,13 +230,7 @@ describe("the water's layer", () => {
     for (const fps of [30, 60, 120])
       for (let i = 1; i <= fps * 3; i++) {
         const { g, laid } = noting();
-        Object.assign(g, {
-          save: () => {},
-          beginPath: () => {},
-          clip: () => {},
-          restore: () => {},
-        });
-        parts = rows = 0;
+        mixed.length = parts = rows = 0;
         const time = (last < 0 ? 0 : last) + 1 / fps;
         layer.lay(g, box, time, (_, moment, part) => {
           parts++;
@@ -238,8 +239,11 @@ describe("the water's layer", () => {
           if (last >= 0) expect(moment).toBeGreaterThan(time);
         });
         // The first picture whole, the next one in as far as its time is.
-        expect(laid.map((l) => l.alpha)[0]).toBe(1);
-        expect(laid[1].alpha).toBeCloseTo((time / 0.36) % 1, 6);
+        expect(mixed).toHaveLength(2);
+        expect(mixed[0]).toBe(1);
+        expect(mixed[1]).toBeCloseTo((time / 0.36) % 1, 6);
+        // The scene's own pixels, the dear ones, are laid once.
+        expect(laid.map((l) => l.alpha)).toEqual([1]);
         if (last >= 0) {
           expect(parts).toBeLessThanOrEqual(1);
           expect(rows).toBeLessThanOrEqual(12.1);
@@ -258,12 +262,6 @@ describe("the water's layer", () => {
       }),
       box = { x: 0, y: 0, w: 100, h: 60, scale: 1 },
       { g } = noting();
-    Object.assign(g, {
-      save: () => {},
-      beginPath: () => {},
-      clip: () => {},
-      restore: () => {},
-    });
     layer.lay(g, box, 0, () => {});
     const whole: number[] = [];
     layer.lay(g, box, 100.01, (_, moment, { top, end }) => {

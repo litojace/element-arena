@@ -1,8 +1,9 @@
 /**
  * Water that is a loop of pictures melting into one another, on canvases of
  * its own. Each picture is painted once, a stripe at a time, before its turn
- * comes; then every frame lays two of them, the next one coming in over the
- * last. So the water moves a little in every frame and costs little to paint.
+ * comes; then every frame puts two of them together, the next one coming in
+ * over the last, and lays them as one. So the water moves a little in every
+ * frame and costs little: what is dear is the scene's own pixels, laid once.
  *
  * For what stays in place and changes slowly (the swell, light on the
  * bottom). What travels, like a ring, is drawn over it live.
@@ -42,12 +43,14 @@ export function createMeltingLayer({
   stripes: number;
   /** From one picture to the next. */
   seconds: number;
-  /** The path, on the scene, that the pictures fill: only inside it does one
+  /** The path, in the scene's units, that the pictures fill: only inside it does one
    * melt into the next, or the soft edge would grow and shrink. Left out
    * where they are opaque to their corners. */
   within?: (g: G) => void;
 }) {
-  const pictures: Picture[] = [];
+  const pictures: Picture[] = [],
+    /** This moment's two pictures as one, and which moment that is. */
+    mixed = { cv: null as HTMLCanvasElement | null, of: "" };
   let size = "";
 
   /** Paint picture `p` on until `upTo` of its stripes are there. */
@@ -105,29 +108,53 @@ export function createMeltingLayer({
     return { from, to, k };
   }
 
+  /** This moment's pictures put together, once however often it is laid. */
+  function mix(place: MeltingPlace, time: number, draw: Draw) {
+    const of = `${time} at ${place.scale}`;
+    if (mixed.cv && mixed.of === of) return mixed.cv;
+    const { from, to, k } = ready(place, time, draw),
+      cv = (mixed.cv ??= document.createElement("canvas")),
+      { width: w, height: h } = from.cv;
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
+    const q = canvas2d(cv, what, { alpha: !!within });
+    q.save();
+    if (within) q.clearRect(0, 0, w, h);
+    q.drawImage(from.cv, 0, 0);
+    if (within) {
+      const { x, y, scale } = place;
+      q.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+      q.beginPath();
+      within(q);
+      q.clip();
+      q.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    q.globalAlpha = k;
+    q.drawImage(to.cv, 0, 0);
+    q.restore();
+    mixed.of = of;
+    return cv;
+  }
+
   return {
     /** Lay the water of this moment on `g`. */
     lay(g: G, place: MeltingPlace, time: number, draw: Draw) {
-      const { from, to, k } = ready(place, time, draw),
-        { x, y, w, h } = place;
-      g.save();
+      const { x, y, w, h } = place,
+        quality = g.imageSmoothingQuality;
       // Water is soft already: plain smoothing looks the same and costs a
       // fraction of the fine one on a picture this big.
       g.imageSmoothingQuality = "low";
-      g.drawImage(from.cv, x, y, w, h);
-      if (within) {
-        g.beginPath();
-        within(g);
-        g.clip();
-      }
-      g.globalAlpha *= k;
-      g.drawImage(to.cv, x, y, w, h);
-      g.restore();
+      g.drawImage(mix(place, time, draw), x, y, w, h);
+      g.imageSmoothingQuality = quality;
     },
     /** Let its canvases go. */
     release() {
       for (const { cv } of pictures) cv.width = cv.height = 0;
       pictures.length = 0;
+      if (mixed.cv) mixed.cv.width = mixed.cv.height = 0;
+      mixed.cv = null;
       size = "";
     },
   };

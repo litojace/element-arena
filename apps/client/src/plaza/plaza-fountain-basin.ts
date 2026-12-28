@@ -43,12 +43,12 @@ const FACE = SHEETS["face-day"];
  * basin. */
 const TILE_WIDE = 143;
 /** The water's pixels for one of the world's (a tile at its own size). */
-const SCALE = { full: FACE.w / TILE_WIDE, low: 1.25 } as const;
+const SCALE = { full: FACE.w / TILE_WIDE, low: 1 } as const;
 /** How strong the swell stands. */
 const SWELL = 0.62;
-/** Rings from where the falls land out to the wall: the ellipse's radii,
+/** Rings from where the falls land out to just inside the wall: the ellipse's radii,
  * how many at once and how long each takes. */
-const RINGS = { from: 62, to: 112, flat: 0.62, many: 3, seconds: 4.2 } as const;
+const RINGS = { from: 62, to: 106, flat: 0.62, many: 2, seconds: 4.2 } as const;
 const GLINTS = 7;
 
 /** Coins on the bottom: where each lies. */
@@ -119,10 +119,6 @@ export function createFountainBasin(F: Basin) {
           });
         },
       );
-      g.save();
-      g.beginPath();
-      fill(g);
-      g.clip();
       // Each coin catches the light in turn.
       if (!o.low)
         coinFaces(g, "rgb(255,244,205)", (k) =>
@@ -157,17 +153,12 @@ export function createFountainBasin(F: Basin) {
             up * 0.9,
           );
         }
-      g.restore();
     },
     /** `n` rings at once on bowl `i`'s own water, where the water above
      * lands in it. */
     bowl(g: G, b: Bowl, i: number, t: number, n: number) {
       const rx = b.rx - 7,
         ry = b.ry - 4.5;
-      g.save();
-      g.beginPath();
-      g.ellipse(0, b.by + 1, rx, ry, 0, 0, 7);
-      g.clip();
       for (let k = 0; k < n; k++)
         drawRings(
           g,
@@ -175,11 +166,10 @@ export function createFountainBasin(F: Basin) {
           0,
           b.by + 1,
           rx * 0.25,
-          rx * 1.08,
+          rx * 0.98,
           ry / rx,
           (t * 0.5 + k / n + i * 0.3) % 1,
         );
-      g.restore();
     },
     /** The Plaza is closed: let its canvases go. */
     release: layer.release,

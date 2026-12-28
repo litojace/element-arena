@@ -62,7 +62,7 @@ const TILE_WIDE = 220,
   SCALE = FACE.w / TILE_WIDE,
   TILE = { w: TILE_WIDE, h: FACE.h / SCALE } as const;
 /** The same on Low graphics. */
-const LOW_SCALE = 1.25;
+const LOW_SCALE = 1;
 /** How strong the swell stands. */
 const SWELL = 0.6;
 /** How much of the swell is hushed round the bobber, and how slowly. */

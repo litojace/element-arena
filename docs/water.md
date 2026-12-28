@@ -24,19 +24,23 @@ every scene with standing water uses it.
 
 ## Where things are
 
-| File                         | Its job                                               |
-| ---------------------------- | ----------------------------------------------------- |
-| `water/sheets.ts`            | The painted pieces: what each is, its size and frames |
-| `water/paint/`               | The painter. Only the script loads it                 |
-| `water/water-pictures.ts`    | Loads the pieces, behind a loading screen             |
-| `water/water-marks.ts`       | Draws a moment of a loop, rings, a wake, a sliver     |
-| `water/melting-layer.ts`     | A loop's pictures, each melting into the next         |
-| `water/water-layer.ts`       | Puts the water together, a stripe at a time           |
-| `water/swell.ts`             | How high the water stands at a place and a moment     |
-| `plaza/plaza-water.ts`       | The Plaza's pond, from above                          |
-| `plaza/fight/fight-water.ts` | The pond from the jetty, packed flat far away         |
+| File                            | Its job                                               |
+| ------------------------------- | ----------------------------------------------------- |
+| `water/sheets.ts`               | The painted pieces: what each is, its size and frames |
+| `water/paint/`                  | The painter. Only the script loads it                 |
+| `water/water-pictures.ts`       | Loads the pieces, behind a loading screen             |
+| `water/water-marks.ts`          | Draws a moment of a loop, rings, a wake, a sliver     |
+| `water/melting-layer.ts`        | A loop's pictures, each melting into the next         |
+| `water/water-layer.ts`          | Puts the water together, a stripe at a time           |
+| `water/swell.ts`                | How high the water stands at a place and a moment     |
+| `plaza/plaza-water.ts`          | The Plaza's pond, from above                          |
+| `plaza/plaza-river.ts`          | The river, carried slowly east, and its lamps' light  |
+| `plaza/plaza-fountain-basin.ts` | The fountain's basin and bowls, broken by the falls   |
+| `plaza/fight/fight-water.ts`    | The pond from the jetty, packed flat far away         |
+| `water/waves.ts`                | The swell's shape, for painters only                  |
+| `lobby-dens/paint/beach.ts`     | The Beach Hut's sea, painted with the den             |
 
-A new place with water writes a file like the last two: where its pieces go,
+A new place with water writes a file like these: where its pieces go,
 how large, how strong. It never draws a wave of its own. A new shape goes in
 `sheets.ts` and `paint/pieces.ts`, for every place to use.
 
@@ -58,8 +62,9 @@ number of waves. So a scene's water goes on a layer:
 
 - **From above (the Plaza): `melting-layer.ts`.** The swell is a loop of
   pictures melting into one another, so each is painted once, on the still
-  water, a tenth at a time before its turn. A frame then lays two of them, the
-  next coming in over the last: the water moves a little in **every** frame.
+  water, a tenth at a time before its turn. A frame then puts two of them
+  together on a small canvas, the next coming in over the last, and lays that
+  once: the water moves a little in **every** frame.
   (Painted anew eight times a second instead, it stepped, and the lead saw
   it.) Rings travel, so they are drawn over it live.
 - **From low down (the close-up): `water-layer.ts`.** Its bands each have a
@@ -73,5 +78,16 @@ number of waves. So a scene's water goes on a layer:
 - Rings, wakes and slivers are laid with plain smoothing. With "high", a
   browser makes smaller copies of a piece again at every new size.
 
+- **A long water (the river)** is one stretch laid end to end, 660 px, so its
+  pictures are small. Two sizes of tile close on it (220 and 330), which
+  keeps the repeat from showing. The current carries the stretches; nothing
+  in them slides on its own.
+
+The Beach Hut's sea is a picture in the Lobby, not a canvas. The den's script
+paints four moments of the same swell seen toward the horizon (`waves.ts`),
+and CSS melts one into the next (`.den-swell`): only opacity and a small
+roll, on the compositor. Held still, the first moment stands alone.
+
 Low has the swell, fewer rings and slivers and no light on the bottom. Reduce
-motion runs the same water at a quarter of the pace.
+motion runs the same water at a quarter of the pace (the fountain, whose jet
+holds one moment then, stands still with it).
