@@ -6,6 +6,7 @@ import {
 import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+import { LUMIWICK_BALLOON } from "../../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
@@ -23,6 +24,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   disco: { prismatail: BOSSES_2_0.prismatail },
   // Lumiwick as the lantern that combs its fire (docs/bosses-own-design/lumiwick.md).
   hairdo: { emberwing: BOSSES_2_0.emberwing },
+  // Lumiwick as the balloon that toasts marshmallows, being built.
+  balloon: { emberwing: LUMIWICK_BALLOON },
   // The twins as the plug and its outlet (docs/bosses-own-design/storm-twins.md).
   plug: { "storm-twins": BOSSES_2_0["storm-twins"] },
 };
