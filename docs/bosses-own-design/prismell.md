@@ -31,6 +31,14 @@ Beside the first 2.0 drawing, design A: `prismell-rig-2.webp`.
   A as `a`. `clip.ts <outDir> prismell-attacks disco` films it in a raid beside
   version 1 (`MOTION=reduced` with Reduce motion on).
 
+## Its teeth
+
+Its two moods with teeth, chapter 3 and the roar, had fangs. They have one flat
+row now (owner, 27 Dec: no pointed teeth on any boss), drawn by
+`boss-redesign/kit/flat-teeth.ts`:
+
+![Before and after](prismell-mouths.webp)
+
 ## Its paintings
 
 The raid splash and avatars 023, 049 and 075, before and after, then in the
