@@ -25,7 +25,7 @@ export const LEAF_TIP = { x: LONG, y: ribAt(1) } as const;
 /** Half as wide there. */
 const halfAt = (k: number) => 325 * k ** 0.62 * (1 - k) ** 0.88;
 /** Fine, regular teeth, each a small curve that points on to the tip. */
-const TEETH = { count: 34, high: 7, leans: 9 } as const;
+const TEETH = { count: 34, high: 7, leans: 3 } as const;
 const STEPS = TEETH.count * 14;
 function toothAt(k: number) {
   const along = (k * TEETH.count) % 1,
