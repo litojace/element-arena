@@ -72,7 +72,8 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.book.sofar": "Tóm tắt",
   "storymap.book.stamp": "Con dấu chương",
-  "storymap.book.stamp.got": "Của bạn rồi. Lấp lánh ghê.",
+  "storymap.book.stamp.earned": "Của bạn rồi! Gom đủ mọi sao là lên màu vàng.",
+  "storymap.book.stamp.gold": "Của bạn rồi. Lấp lánh ghê.",
   "storymap.book.stamp.todo": "Hạ Thú Giữ Nốt để đóng dấu trang này",
   "storymap.stamp.list": "Con dấu cốt truyện",
   "storymap.stamp.earned": "{region}: đã hạ Thú Giữ Nốt",

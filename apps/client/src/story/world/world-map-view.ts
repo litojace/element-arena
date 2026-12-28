@@ -33,7 +33,7 @@ import { esc } from "../../ui/components";
 import { elementToken } from "../../ui/element-token";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
-import { stampMark } from "../chapter-stamp";
+import { stampLook, stampMark, type StampLook } from "../chapter-stamp";
 import { stageLabel } from "../stage-label";
 import { stageRuleLines } from "../story-rules";
 import { stageWhy } from "../stage-why";
@@ -296,6 +296,15 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
 
 /* ------------------------------------------------------------ the Notebook */
 
+/** The line beside a chapter's stamp: what it is, or how to get the next. */
+const STAMP_LINE: Record<StampLook, MessageKey> = {
+  empty: "storymap.book.stamp.todo",
+  earned: "storymap.book.stamp.earned",
+  gold: "storymap.book.stamp.gold",
+};
+const stampBlock = (order: number, look: StampLook) =>
+  `<section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span>${stampMark(order, look, "wm-stamp")}<p class="wm-line${look === "empty" ? " is-dim" : ""}">${esc(t(STAMP_LINE[look]))}</p></section>`;
+
 function notebook(
   cards: readonly RegionCard[],
   view: WorldView,
@@ -314,7 +323,7 @@ function notebook(
   const page =
     s.kind !== "open"
       ? `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.book.empty"))}</span></p>`
-      : `<div class="wm-spread"><div class="wm-book-col"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span>${stampMark(picked.region.order, s.state.done ? "gold" : "empty", "wm-stamp")}<p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.comics"))}</span><ul class="wm-comics">${trailStops(
+      : `<div class="wm-spread"><div class="wm-book-col">${stampBlock(picked.region.order, stampLook(s.state))}<section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.comics"))}</span><ul class="wm-comics">${trailStops(
           s.chapter,
           s.state,
           o.read,
