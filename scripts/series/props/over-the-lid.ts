@@ -1,7 +1,7 @@
 /**
  * Voltkit behind the box, over its lid, one ear bent down to the wood. The
  * head, the two round ears and the tail are the rig's own, laid here a piece
- * at a time; only the shoulders and the paws' ends are drawn, in its pen.
+ * at a time (its body: lid-body.ts); only the paws' ends are drawn, in its pen.
  *
  * It comes up behind the box and lays its chin on the lid before it: a piece
  * changes sides only while it is clear above the lid, where neither covers.
@@ -12,10 +12,11 @@ import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
 import { bend, type ArmPart, type BentArm, type Point } from "../engine/arms";
-import { BONES, SHOULDERS, type Bones } from "../engine/skeleton";
+import { BONES, type Bones } from "../engine/skeleton";
 import { BASE, drawBentEar } from "./bent-ear";
 import { drawBuiltArm } from "./built-arm";
 import { layGoggles } from "./goggles";
+import { drawLidBody, hiddenLimb, jointAt, type LidBody } from "./lid-body";
 import { drawLimb } from "./limb";
 
 export interface PawAt {
@@ -38,21 +39,19 @@ export interface OverTheLid {
   /** The other ear, turned about its base. */
   pricked: number;
   paws: readonly PawAt[];
-  /** The arm by the lid's end on its bones (engine/skeleton.ts), from its
-   *  shoulder behind the box; and how far that body is to the side of its
-   *  neck, which leans over to the wood. */
-  farArm: Bones & { aside: number };
-  /** The tail: its sway, and how far it is still down behind the table. */
-  tail: { sway: number; low: number };
+  /** Its body behind the box, bent over to the wood. */
+  body: LidBody;
+  /** The arm by the lid's end on its bones (engine/skeleton.ts), from the
+   *  shoulder of that body. None while it reaches over the lid toward us:
+   *  then all of it is behind its paw. */
+  farArm?: Bones;
+  /** The tail about its root, from how the rig draws it. */
+  tail: { sway: number };
 }
 
 const PEN = `stroke="#64431b" stroke-linejoin="round" stroke-linecap="round"`;
 const pawArt = `<defs><linearGradient id="paw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd566"/><stop offset="1" stop-color="#ffefc0"/></linearGradient></defs><path d="M-9 -8C-9 -13.5 9 -13.5 9 -8L8.5 4C8 9.5 -8 9.5 -8.5 4Z" fill="url(#paw)" ${PEN} stroke-width="1.25"/><path d="M-3.4 1.4V7M3.4 1.4V7" fill="none" ${PEN} stroke-width="1.5" opacity=".55"/>`;
 const PAW_PAPER = { x: -12, y: -16, w: 24, h: 28 } as const;
-/** From its neck, at (0, 0). */
-const backArt = `<defs><linearGradient id="back" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6b13e"/><stop offset="1" stop-color="#c48f30"/></linearGradient></defs><path d="M-24 0C-36 10 -39 34 -38 96L39 96C40 40 38 10 26 0Z" fill="url(#back)" ${PEN} stroke-width="1.25"/>`;
-const BACK_PAPER = { x: -52, y: -6, w: 104, h: 106 } as const;
-
 const HEAD: readonly Part[] = ["head", "eyes"];
 /** The forearms, in its fur and its pen. */
 const ARM = {
@@ -69,16 +68,8 @@ const LID_BACK = 489.5;
 const LID_EDGE = 498.5;
 /** The table hides all below this. */
 const TABLE_TOP = 560;
-/** Its shoulders' joints, from the neck down, in the body's art units. */
-const SHOULDER_DOWN = 8;
-/** The tail's joint, from the neck. */
-const TAIL = { x: 34, y: 49, turn: -0.42 } as const;
-
 export async function paintOverTheLid() {
-  const [paw, back] = await Promise.all([
-    rasterize("paw", pawArt, PAW_PAPER, 12),
-    rasterize("the back", backArt, BACK_PAPER, 8),
-  ]);
+  const paw = await rasterize("paw", pawArt, PAW_PAPER, 12);
 
   function drawHead(studio: Studio, p: Placed, at: OverTheLid) {
     const { c } = studio,
@@ -132,17 +123,12 @@ export async function paintOverTheLid() {
     before: boolean,
     underChin = false,
   ) {
-    const { c, figures } = studio,
-      size = studio.sizeOf(p),
-      neck = figures.joint(p.id, "head");
+    const { c } = studio,
+      size = studio.sizeOf(p);
     at.paws.forEach((it, i) => {
       if (it.before !== before || !!it.underChin !== underChin) return;
       const arm: ArmPart = i ? "armR" : "armL",
-        joint = figures.joint(p.id, arm);
-      const shoulder = {
-        x: at.neck.x + (joint.x - neck.x) * size,
-        y: at.neck.y + (joint.y - neck.y) * size,
-      };
+        shoulder = jointAt(studio, p, at.neck, at.body, arm);
       const bent = bend(
         "voltkit",
         size,
@@ -151,6 +137,7 @@ export async function paintOverTheLid() {
         i ? -1 : 1,
       );
       studio.armsDrawn.push({ ...bent, arm });
+      studio.limbsDrawn.push(hiddenLimb(arm, [shoulder, bent.elbow, bent.paw]));
       if (!underChin) drawForearm(c, bent.paw.x, bent.paw.y, before);
       drawPaw(c, bent.paw);
     });
@@ -159,15 +146,13 @@ export async function paintOverTheLid() {
   function drawFarArm(
     studio: Studio,
     p: Placed,
-    { neck, farArm, paws }: OverTheLid,
+    { neck, body, farArm, paws }: OverTheLid,
   ) {
+    if (!farArm) return;
     const size = studio.sizeOf(p),
       unit = size * BODY_ART_IN_RIG,
       { upper, fore, half } = BONES.voltkit,
-      from = {
-        x: neck.x + farArm.aside + (SHOULDERS.front.x - 100) * unit,
-        y: neck.y + SHOULDER_DOWN * unit,
-      };
+      from = jointAt(studio, p, neck, body, "armR");
     const along = (at: Point, turned: number, bone: number): Point => ({
       x: at.x + Math.sin((turned * Math.PI) / 180) * bone * unit,
       y: at.y + Math.cos((turned * Math.PI) / 180) * bone * unit,
@@ -179,7 +164,10 @@ export async function paintOverTheLid() {
         ...{ from, elbow, paw, wide: 2 * half * unit },
       };
     // (While its mitt is on the lid that one is noted down.)
-    if (paws.length < 2) studio.armsDrawn.push({ ...bent, arm: "armR" });
+    if (paws.length < 2) {
+      studio.armsDrawn.push({ ...bent, arm: "armR" });
+      studio.limbsDrawn.push(hiddenLimb("armR", [from, elbow, paw]));
+    }
     drawBuiltArm(studio.c, { ...bent, lies: "behind", at: "right", lean: 0 });
   }
   return {
@@ -190,20 +178,9 @@ export async function paintOverTheLid() {
       c.beginPath();
       c.rect(at.neck.x - 200, TABLE_TOP - 400, 400, 400);
       c.clip();
-      c.save();
-      c.translate(at.neck.x + TAIL.x, at.neck.y + TAIL.y + at.tail.low);
-      c.rotate(TAIL.turn + at.tail.sway);
-      lay(studio, p, ["tail"], "tail");
-      c.restore();
-      const onBody = (draw: () => void) => {
-        c.save();
-        c.translate(at.neck.x + at.farArm.aside, at.neck.y);
-        draw();
-        c.restore();
-      };
-      onBody(() => lay(studio, p, ["wings"], "head", "right"));
-      drawFarArm(studio, p, at);
-      onBody(() => put(c, back));
+      drawLidBody(studio, p, { ...at, tail: at.tail.sway }, () =>
+        drawFarArm(studio, p, at),
+      );
       if (!at.neck.before) drawHead(studio, p, at);
       drawPaws(studio, p, at, false);
       c.restore();

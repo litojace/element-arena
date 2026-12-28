@@ -212,11 +212,13 @@ export async function openTreehouse(
     put(c, sign);
     if (shake) drawDust(c, shake.shaken, SIGN.edge);
     c.restore();
-    for (const p of placed) if (!p.before) figure(p, t);
+    for (const p of placed) if (!p.before && !p.overLid) figure(p, t);
     if (!stage.noTable) {
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
       put(c, furniture.table);
     }
+    // (On the table with the box, behind it.)
+    for (const p of placed) if (p.overLid) figure(p, t);
     const nut = stage.nutAt?.(t);
     if (nut) arms.nut(c, nut);
     drawBox(t);

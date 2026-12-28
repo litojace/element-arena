@@ -8,7 +8,13 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { hushing, LISTENS, pawLands } from "../../props/lid-poses";
+import {
+  hushing,
+  leaning,
+  LISTENS,
+  pawLands,
+  UPRIGHT,
+} from "../../props/lid-poses";
 import { type OverTheLid, type PawAt } from "../../props/over-the-lid";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { BOX_AT } from "../../props/furniture";
@@ -17,7 +23,7 @@ import { COLD } from "./cold-open";
 /** The knock: the whole box, off the table and down again. */
 const JUMPS: readonly Jump[] = [{ at: COLD.knock, high: 17, lasts: 0.24 }];
 /** Its neck: behind the box, up over it, and with its chin on the lid. */
-const NECK = { low: 520, up: 466, x: 602 } as const;
+const NECK = { low: 520, up: 453, x: 602 } as const;
 const PAWS_AT = COLD.up + 0.2;
 /** How long its arm takes to be up beside its cheek. */
 const HUSHES_IN = 0.42;
@@ -66,10 +72,10 @@ function overLid(t: number): OverTheLid {
     bent: ease(t, COLD.ear[0], COLD.ear[1] + 0.05),
     askew: askew(t),
     pricked: 0.07 * Math.sin(t * 1.7) + 0.14 * bump(t, 2.5, 2.8),
+    body: leaning(UPRIGHT, pose.body, down),
     paws: hush ? pose.paws : pawsOnLid(t, down),
     tail: {
-      sway: pose.tail.sway + 0.07 * Math.sin(t * 1.9),
-      low: 20 * (1 - ease(t, 0.3, 0.9)),
+      sway: pose.tail.sway * down + 0.07 * Math.sin(t * 1.9),
     },
   };
 }

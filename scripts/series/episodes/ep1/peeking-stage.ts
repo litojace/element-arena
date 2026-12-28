@@ -38,7 +38,7 @@ function overLid(t: number): OverTheLid {
     pricked:
       0.07 * Math.sin(t * 1.7) +
       0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
-    tail: { sway: 0.07 * Math.sin(t * 1.9), low: 0 },
+    tail: { sway: LISTENS.tail.sway + 0.07 * Math.sin(t * 1.9) },
   };
 }
 function placedAt(t: number): Placed[] {
