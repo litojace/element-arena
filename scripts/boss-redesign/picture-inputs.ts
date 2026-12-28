@@ -29,6 +29,7 @@ export interface ShippedPage {
     | "tidelotl"
     | "tidelotl-castle"
     | "inkpurr"
+    | "inkpurr-pot"
     | "snoozaku"
     | "snoozaku-moon"
     | "prismell"
@@ -115,6 +116,29 @@ export const SHIPPED: ShippedPage[] = [
     boss: "gloomshade",
     design: "a",
     folder: "inkpurr",
+  },
+  {
+    page: "inkpurr-pot",
+    boss: "gloomshade",
+    design: "pot",
+    folder: "inkpurr-pot",
+    // The solids it is marched from, and the drops, the boiling ink and the
+    // measures it shares with today's.
+    also: [
+      "solids/field",
+      "solids/light",
+      "solids/march",
+      ...[
+        "boil",
+        "drops",
+        "ear",
+        "face",
+        "gilt",
+        "glow",
+        "liquid",
+        "palette",
+      ].map((file) => `inkpurr/${file}`),
+    ].map((file) => `boss-redesign/${file}.ts`),
   },
   {
     page: "snoozaku-a",

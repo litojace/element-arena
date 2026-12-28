@@ -122,6 +122,23 @@ const RESTS: {
 const OWN_RESTS: Record<string, Rest<object>> = {
   // As the fight leaves it: curled up in the dark ball, its sunglasses on that.
   "prismatail-disco": DOWN,
+  // Slumped over the rim, worn out: its lid over one eye, a paw hanging down.
+  "gloomshade-pot": {
+    down: false,
+    cue: { flicker: false },
+    pose: {
+      brot: 0.36,
+      // The pot itself stands level.
+      tilt: -0.125,
+      ears: 0,
+      look: "closed",
+      mouth: "flat",
+      al: "slump",
+      ar: "rest",
+      tail: -1.2,
+      lid: { x: 20, y: 30, turn: 0.36, over: true },
+    },
+  } satisfies Rest<InkPose>,
   // Under its bucket, as the fight leaves it, on a dry floor.
   "tidewyrm-castle": { down: true, cue: { wet: () => false } },
 };

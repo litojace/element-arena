@@ -53,7 +53,7 @@ function callRunes(arena: any, runes: DreamRune[]) {
 }
 
 export async function stageRaid(cast: BossForm) {
-  const { boss, phase, form, copies, places, trait } = cast;
+  const { boss, phase, form, copies, places, trait, turn } = cast;
   const page = window as any;
   const arena: any = createRaidArena("RAID42", boss, {
     variant: form === "ascendant" ? form : undefined,
@@ -98,7 +98,12 @@ export async function stageRaid(cast: BossForm) {
       b.hp = (HEALTH[phase] * arena.raid.maxHp) / bosses.length;
       b.x = x + (bosses.length > 1 ? (i * 2 - 1) * TWIN_STEP : 0);
       b.y = y;
-      b.angle = Math.atan2(y + LOOKS_AT[1] - b.y, x + LOOKS_AT[0] - b.x);
+      b.angle =
+        turn === undefined
+          ? Math.atan2(y + LOOKS_AT[1] - b.y, x + LOOKS_AT[0] - b.x)
+          : ((90 - turn) * Math.PI) / 180;
+      // Held there: left alone, the room shows it turning to its target.
+      arena.facings[b.id] = b.angle;
     });
     if (cast.calls && t === TICKS - 1) callRunes(arena, cast.calls);
     page.__snap = packSnapshot(arena.snapshot());
