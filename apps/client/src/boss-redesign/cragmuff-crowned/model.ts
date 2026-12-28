@@ -15,10 +15,11 @@ import {
   onWool,
   type Hip,
 } from "./measures";
+import { fringe } from "./fringe";
 import type { Stuff } from "./palette";
 import { put } from "./place";
 import { ear, horn, leg, skull } from "./ram";
-import { fleece, mane, topknot } from "./wool";
+import { fleece, mane } from "./wool";
 
 export const LEFT = 1,
   RIGHT = -1;
@@ -47,7 +48,7 @@ export const headParts = (view: number, chapter: Chapter, m: Stuff): Part[] => [
   hornAt(view, RIGHT, m, chapter),
   earAt(LEFT, m),
   earAt(RIGHT, m),
-  topknot(m),
+  ...fringe(m),
 ];
 /** The head's parts as the body has them: for the shade they throw on it. */
 export function headOnBody(view: number, chapter: Chapter, m: Stuff): Part[] {

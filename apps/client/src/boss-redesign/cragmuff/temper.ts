@@ -71,37 +71,42 @@ function settle(P: CragmuffPose, c: CragmuffCue) {
 const FLEECE = /^(body|over_|tuft|tail|flap)/;
 const giltTint = (piece: string) => (FLEECE.test(piece) ? 0xffd260 : 0xffffff);
 
-/** Off which way each nostril's steam blows, per view (front, ¾, side). */
+/** Off which way each nostril's puff blows, per view (front, ¾, side): out
+ *  and down, so it never crosses an eye. */
 const BLOWS: Pt[][] = [
   [
-    { x: -31, y: 9 },
-    { x: 31, y: 9 },
+    { x: -30, y: 22 },
+    { x: 30, y: 22 },
   ],
   [
-    { x: -14, y: 17 },
-    { x: 33, y: 8 },
+    { x: -24, y: 24 },
+    { x: 28, y: 22 },
   ],
-  [{ x: 36, y: 6 }],
+  [{ x: 30, y: 15 }],
 ];
+/** A short puff through the nose: seconds from one to the next, and how
+ *  strong. The angrier he is, the sooner the next one comes. */
+const PUFFS: Record<number, { every: number; strong: number }> = {
+  1: { every: 4.6, strong: 0.7 },
+  2: { every: 2.5, strong: 0.85 },
+  3: { every: 1.3, strong: 0.95 },
+};
+const PUFF_LASTS = 0.8;
 
 /** `nostrils` from the head's middle and `back` from the floor, per view. */
 export function temperOf(nostrils: Pt[][], back: Pt[][]): CragmuffTemper {
   const steam = (view: number, phase: number): CragmuffRiser[] =>
-    (nostrils[view] ?? []).flatMap((from, side) =>
-      // Annoyed, one snort a breath; furious, one after another.
-      Array.from({ length: phase === 3 ? 2 : 1 }, (_, n) => ({
-        key: `steam${side}${n}`,
-        piece: "steam",
-        on: "head" as const,
-        from,
-        drift: BLOWS[view][side],
-        size: phase === 3 ? [0.45, 1.5] : ([0.4, 1.2] as Riser["size"]),
-        strong: phase === 3 ? 0.95 : 0.8,
-        every: phase === 3 ? 1.9 : 3,
-        lasts: phase === 3 ? 1.25 : 1.1,
-        late: n * 0.5 + side * 0.06,
-      })),
-    ) as CragmuffRiser[];
+    (nostrils[view] ?? []).map((from, side) => ({
+      key: `steam${side}`,
+      piece: "steam",
+      on: "head",
+      from,
+      drift: BLOWS[view][side],
+      size: [0.12, 0.72],
+      ...(PUFFS[phase] ?? PUFFS[1]),
+      lasts: PUFF_LASTS,
+      late: 0,
+    }));
   const embers = (view: number): CragmuffRiser[] =>
     back[view].map((from, i) => ({
       key: `ember${i}`,
@@ -120,12 +125,9 @@ export function temperOf(nostrils: Pt[][], back: Pt[][]): CragmuffTemper {
     settle,
     gilt: giltTint,
     // Ascendant, embers rise round him already (raid-boss-art.ts).
-    risers: (view, phase, look) =>
-      phase < 2
-        ? []
-        : [
-            ...steam(view, phase),
-            ...(phase === 3 && look === "raid" ? embers(view) : []),
-          ],
+    risers: (view, phase, look) => [
+      ...steam(view, phase),
+      ...(phase === 3 && look === "raid" ? embers(view) : []),
+    ],
   };
 }

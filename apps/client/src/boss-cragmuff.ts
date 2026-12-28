@@ -295,7 +295,7 @@ export function cragmuffPose(c: CragmuffCue): CragmuffPose {
   }
   if (showsHurt(c, P.expr) && !c.dead) {
     P.expr = "hurt";
-    P.mouth = "roar";
+    P.mouth = "grit";
   }
   // defeat: it sits down heavily, the head droops and the crystals go dark
   if (c.dead) {
