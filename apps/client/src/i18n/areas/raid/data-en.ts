@@ -305,10 +305,10 @@ export const raidData = {
   "raid.info.grumblecrag.signature": "Bait its charge into a pillar",
   "raid.info.grumblecrag.blurb":
     "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
-  "raid.info.tidewyrm.epithet": "The rising tide",
+  "raid.info.tidewyrm.epithet": "King of the sandcastle",
   "raid.info.tidewyrm.signature": "Strand it on an island",
   "raid.info.tidewyrm.blurb":
-    "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+    "A smug hermit crab in a sandcastle who's decided it rules the tides, while the tides keep eating its towers. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
   "raid.info.gloomshade.epithet": "Lights out",
   "raid.info.gloomshade.signature": "Find the one that casts a shadow",
   "raid.info.gloomshade.blurb":
@@ -324,7 +324,7 @@ export const raidData = {
   "raid.info.emberwing.epithet": "Ground the sky",
   "raid.info.emberwing.signature": "Light three braziers at once",
   "raid.info.emberwing.blurb":
-    "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
+    "A smug hot-air balloon far too busy toasting its marshmallow to come down. Light all three braziers together to pull it out of the sky.",
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":
@@ -462,7 +462,7 @@ export const raidData = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Strand it. Survive the combinations.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Its rhythm quickens. As a strand ends it sweeps its tail twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
+    "Its rhythm quickens. As a strand ends it sweeps its big claw twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
   "raid.chapter.ascendant.gloomshade.1": "Eclipsed Yard",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Get into the light before Nightfall. Step out of every pounce.",
@@ -508,7 +508,7 @@ export const raidData = {
     "Two paths, moving suns. Survive the combinations.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Its rhythm quickens. Halos close where you usually dodge, and standing still to attack draws a lance. An Eclipse moves both skylights: split up and rebuild both paths within 3 seconds.",
-  "raid.chapter.ascendant.emberwing.1": "Lantern Rising",
+  "raid.chapter.ascendant.emberwing.1": "Balloon Rising",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Hold the flame when the gale comes. Light bound wicks together.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -518,7 +518,7 @@ export const raidData = {
     "Keep the keepers in place. Watch for a dive that turns.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "A dive may turn into a Snuffing Gale halfway: the new warning is shown in full, so react to what is drawn now. Kindle the wicks and Lumiwick blows at one of the new flames: its keeper must hold. Embers fall on a keeper who held. It hunts whoever kneels to revive.",
-  "raid.chapter.ascendant.emberwing.3": "Ascendant Lantern",
+  "raid.chapter.ascendant.emberwing.3": "Ascendant Balloon",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Three wicks, one breath. Survive the combinations.",
   "raid.chapter.ascendant.emberwing.3.detail":

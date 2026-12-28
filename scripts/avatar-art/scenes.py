@@ -194,6 +194,40 @@ def starlight() -> np.ndarray:
     return picture
 
 
+def bubble(picture: np.ndarray, spot: Spot, gain: float = 1) -> np.ndarray:
+    """A clear bubble: a thin rim, brighter below, and a glint."""
+    x, y, r = spot
+    rim = np.clip(disc(ALL, spot, 1.5) - disc(ALL, (x, y, r * 0.86), r * 0.10), 0, 1)
+    picture = lighten(picture, (0.86, 1.0, 1.0), rim * 0.75 * gain)
+    picture = lighten(picture, (0.70, 0.98, 0.96), disc(ALL, (x + r * 0.16, y + r * 0.30, r * 0.55), r * 0.5) * 0.30 * gain)
+    return lighten(picture, (1, 1, 1), disc(ALL, (x - r * 0.36, y - r * 0.40, r * 0.17), 2) * 0.95 * gain)
+
+
+def lagoon() -> np.ndarray:
+    """A quiet green lagoon, daylight coming down, bubbles far off."""
+    picture = sky((0.30, 0.80, 0.78), (0.10, 0.56, 0.66), (0.03, 0.32, 0.48), 20)
+    picture = lighten(picture, (0.80, 1.0, 0.94), blur(disc(ALL, (330, 60, 210)), 90) * 0.45)
+    for bx, by, r, near in scattered(20, 16, 5, 24):
+        picture = bubble(picture, (bx, by, r), 0.4 + 0.4 * near)
+    return picture
+
+
+def lagoon_beams() -> np.ndarray:
+    """Deep water at high tide, in flat broad beams from behind."""
+    return rays(sky((0.06, 0.46, 0.66), (0.08, 0.56, 0.70), (0.03, 0.20, 0.44), 46), 384, 400, 9, (0.46, 0.92, 0.94), 0.45, 0.3)
+
+
+def lagoon_sparkle() -> np.ndarray:
+    """The lagoon on a bright day, with bubbles and sparks."""
+    picture = sky((0.34, 0.86, 0.80), (0.16, 0.70, 0.74), (0.05, 0.44, 0.58), 72)
+    picture = lighten(picture, (0.94, 1.0, 0.90), blur(disc(ALL, (384, 300, 220)), 80) * 0.45)
+    for spot in ((84, 300, 26), (700, 226, 30), (664, 118, 18), (128, 190, 16), (728, 470, 20)):
+        picture = bubble(picture, spot)
+    for spot in ((170, 92, 28), (610, 60, 24), (60, 430, 22)):
+        picture = star(picture, spot)
+    return picture
+
+
 def star(picture: np.ndarray, spot: Spot, gain: float = 1) -> np.ndarray:
     """A four-pointed spark."""
     x, y = grid(ALL)
@@ -245,6 +279,39 @@ def two_charges() -> np.ndarray:
     picture = lighten(picture, (1.0, 1.0, 0.92), np.exp(-((seam / 46) ** 2)) * 0.75)
     for spot in ((628, 120, 46), (704, 250, 28), (560, 58, 24), (62, 470, 30), (128, 610, 44), (200, 694, 24), (716, 540, 28), (52, 300, 20)):
         picture = star(picture, spot)
+    return picture
+
+
+# --- Lumiwick's: over the clouds, in a temper, at a feast -------------------
+
+
+def cloudtops() -> np.ndarray:
+    """A violet evening high up, soft clouds and sparks off its fire."""
+    picture = sky((0.50, 0.40, 0.78), (0.88, 0.62, 0.80), (0.32, 0.22, 0.58), 31)
+    picture = blur(thunderheads(picture, HEAPED, (0.96, 0.80, 0.90), (0.60, 0.44, 0.76)), 8)
+    return sparked(picture, 32, 30)
+
+
+def temper_beams() -> np.ndarray:
+    """Flat broad beams of hot pink from behind it."""
+    return rays(sky((0.92, 0.46, 0.64), (0.96, 0.60, 0.70), (0.62, 0.20, 0.46), 33), 384, 360, 9, (1.0, 0.82, 0.84), 0.44, 0.3)
+
+
+def feast_night() -> np.ndarray:
+    """A deep plum night, gold light behind it, sparks and stars."""
+    picture = sky((0.44, 0.10, 0.34), (0.60, 0.16, 0.32), (0.24, 0.04, 0.22), 35)
+    picture = lighten(picture, (1.0, 0.62, 0.22), blur(disc(ALL, (384, 360, 200)), 90) * 0.75)
+    picture = sparked(picture, 36, 22)
+    for spot in ((120, 190, 36), (92, 500, 26), (676, 540, 36), (236, 88, 22)):
+        picture = star(picture, spot)
+    return picture
+
+
+def sparked(picture: np.ndarray, seed: int, count: int) -> np.ndarray:
+    """Sparks afloat, the near ones big and out of focus."""
+    for sx, sy, r, near in scattered(seed, count, 2, 8):
+        picture = lighten(picture, (1.0, 0.62, 0.28), blur(disc(ALL, (sx, sy, r * 2.4), r * 2), 3) * 0.45)
+        picture = lighten(picture, (1.0, 0.92, 0.70), blur(disc(ALL, (sx, sy, r)), 0.8 + 2.4 * near) * 0.8)
     return picture
 
 

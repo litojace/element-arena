@@ -1,9 +1,8 @@
 // What its face does in each moment: how far its lids are down, how its
 // brows sit, and the line of its mouth. Looks only; features.ts paints them.
 import type { Look } from "../kit/eye";
-import { bow } from "../kit/mouth";
+import { bow, type MouthShape } from "../kit/mouth";
 import type { Expression, Mouth } from "../cragmuff/face";
-import type { RamMouth } from "./huff";
 import type { StoryMood } from "../../art/story-faces";
 
 /** How high a brow's end by the nose and its outer end are over their place. */
@@ -13,9 +12,6 @@ export interface EyeSet {
   eye: Look | "closed" | "hurt" | "dizzy";
   /** The screen-left brow, then the other: one raised, it looks down on you. */
   brows: [Brow, Brow];
-  /** How thick its brows are (1 unless told), and its cheeks left without their blush. */
-  thick?: number;
-  pale?: boolean;
 }
 const both = (nose: number, outer: number): EyeSet["brows"] => [
   [nose, outer],
@@ -64,17 +60,15 @@ export const EYES: Record<Expression, EyeSet> = {
   },
   fierce: {
     eye: {
-      lid: 0.32,
-      tilt: 0.86,
-      lower: 0.22,
+      lid: 0.26,
+      tilt: 0.7,
+      lower: 0.2,
       drop: 0.04,
-      pupil: 0.56,
+      pupil: 0.8,
       lit: true,
       crease: 0.7,
     },
-    brows: both(-14, 13),
-    thick: 1.6,
-    pale: true,
+    brows: both(-10, 12),
   },
   shut: { eye: "closed", brows: both(-8, 7) },
 };
@@ -103,47 +97,37 @@ export const STORY_EYES: Record<StoryMood, EyeSet> = {
   },
 };
 
+/** A bump round `at`, `wide` to each side. */
+const bump = (u: number, at: number, wide: number) => bow((u - at) / wide);
 /** Its ends hang: it is not amused. */
 const sulk = (u: number, deep: number) => -deep * Math.abs(u) ** 1.7;
-const CALM = {
+export const MOUTHS: Record<Mouth, MouthShape> = {
   // One end pulled up: a sulk that is sure of itself.
-  pout: {
-    half: 1,
-    line: (u: number) => sulk(u, 6.2) + (u > 0 ? 6 * u ** 1.5 : 0),
-  },
-  wavy: {
-    half: 1,
-    line: (u: number) => 2.6 * Math.sin(u * Math.PI * 1.9) - 1.5,
-  },
-  flat: { half: 0.75, line: () => -1 },
-};
-const CLENCHED: RamMouth = {
-    half: 1.3,
-    line: (u) => sulk(u, 7) + 4,
-    gape: (u) => 10 * bow(u, 0.26),
-    teeth: 0.8,
-    puff: 1,
-    flared: true,
-  },
-  BAAA: RamMouth = {
-    half: 1.14,
-    line: (u) => 4 - 7 * u ** 2,
-    gape: (u) => 18 * bow(u, 0.42),
-    teeth: 0.3,
-    puff: 0.8,
-    flared: true,
-  };
-// Two to choose from (docs/bosses-own-design/cragmuff-mouths.webp): the other goes once one is picked.
-const VARIANT = "clenched" as string;
-export const MOUTHS: Record<Mouth, RamMouth> = {
-  ...CALM,
-  // Annoyed: a hard frown, his lips pressed shut.
+  pout: { half: 1, line: (u) => sulk(u, 6.2) + (u > 0 ? 6 * u ** 1.5 : 0) },
   sneer: {
-    half: 0.95,
-    line: (u) => sulk(u, 7) + 1.3 * Math.cos(u * Math.PI * 2) + 0.6,
-    puff: 0.7,
+    half: 1.05,
+    line: (u) => sulk(u, 6.4) + 6.5 * bump(u, 0.62, 0.5),
+    gape: (u) => 0.4 + 6.4 * bump(u, 0.6, 0.46),
+    teeth: true,
   },
-  snarl: VARIANT === "clenched" ? CLENCHED : BAAA,
-  grit: { ...CLENCHED, gape: (u) => 8.4 * bow(u, 0.26) },
-  roar: BAAA,
+  snarl: {
+    half: 1.18,
+    line: (u) => sulk(u, 6) + 2.6,
+    gape: (u) => 7.6 * bow(u, 0.42),
+    teeth: 0.75,
+  },
+  grit: {
+    half: 1.05,
+    line: (u) => sulk(u, 2.4) + 1,
+    gape: (u) => 6 * bow(u, 0.3),
+    teeth: true,
+  },
+  roar: {
+    half: 1.12,
+    line: (u) => 2.4 - 2.4 * Math.abs(u) ** 2,
+    gape: (u) => 15.5 * bow(u, 0.5),
+    teeth: true,
+  },
+  wavy: { half: 1, line: (u) => 2.6 * Math.sin(u * Math.PI * 1.9) - 1.5 },
+  flat: { half: 0.75, line: () => -1 },
 };

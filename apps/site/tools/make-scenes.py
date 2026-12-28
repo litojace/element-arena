@@ -152,10 +152,10 @@ RAIDS = {
     # clearly, using a big skill"): scene "boss-<id>" (BOSS_SKILL_SCENES), a
     # frame of its attack. Picked again on 27 December for the 2.0 bosses,
     # on the 28th Cragmuff, where his crown is clear of the names, and
-    # Snoozaku, a moon now.
+    # Snoozaku, a moon now, and Lumiwick, a balloon with a marshmallow.
     "grumblecrag": ("boss-grumblecrag", 68, 0.52, 0.54, 0.44),
-    "tidewyrm": ("boss-tidewyrm", 58, 0.50, 0.55, 0.44),
-    "emberwing": ("boss-emberwing", 30, 0.50, 0.50, 0.44),
+    "tidewyrm": ("boss-tidewyrm", 68, 0.50, 0.56, 0.45),
+    "emberwing": ("boss-emberwing", 32, 0.50, 0.49, 0.44),
     "storm-twins": ("boss-storm-twins", 61, 0.50, 0.54, 0.46),
     "somnara": ("boss-somnara", 46, 0.50, 0.53, 0.43),
     "prismatail": ("boss-prismatail", 48, 0.535, 0.48, 0.42),

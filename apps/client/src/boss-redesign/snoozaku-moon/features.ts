@@ -158,7 +158,6 @@ export function paintMouth(
     tooth: "#fffaf0",
     gleam: "#fffbe8",
     dark: "#2c1020",
-    cream: m.wool.ramp,
     fine: 1.7,
   };
   drawMouth(

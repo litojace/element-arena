@@ -142,15 +142,15 @@ export const RAID_SCENES: Scene[] = [
 /**
  * Where a boss is kept, for the picture. Snoozaku, a crescent, is itself from
  * in front and thin from the side: it stands above the court's middle, and
- * whoever it aims at is before it (BOSS_CLIMBERS). Lumiwick hovers off to the right:
- * kept among the climbers, all five fit the narrower stages. Prismell stands
+ * whoever it aims at is before it (BOSS_CLIMBERS). Lumiwick hovers high: it
+ * stands above its climbers too, so its face and its marshmallow show. Prismell stands
  * between the upper two: no name lies over its sunglasses, and whoever it
  * aims at is beside or below it, so it never turns its back. The Storm Twins
  * chase the same climber, one over the other: kept side by side, both show.
  */
 const BOSS_SPOTS: Record<string, Spot[]> = {
   somnara: [[800, 400]],
-  emberwing: [[815, 420]],
+  emberwing: [[800, 410]],
   prismatail: [[810, 310]],
   "storm-twins": [
     [722, 420],
@@ -165,6 +165,20 @@ const BOSS_CLIMBERS: Record<string, Scene["fighters"]> = {
     ["Frost", "glacelle", 1000, 540],
     ["Moss", "cindrake", 700, 650],
     ["Hoot", "halcyra", 900, 650],
+  ],
+  // Clear of the braziers, whose fires hid them.
+  emberwing: [
+    ["Blaze", "voltkit", 545, 500],
+    ["Frost", "glacelle", 1055, 500],
+    ["Moss", "cindrake", 706, 655],
+    ["Hoot", "halcyra", 894, 655],
+  ],
+  // The crab king's face is a small part of it beside its castle: all before it.
+  tidewyrm: [
+    ["Blaze", "voltkit", 580, 630],
+    ["Frost", "glacelle", 1020, 630],
+    ["Moss", "cindrake", 690, 730],
+    ["Hoot", "halcyra", 910, 730],
   ],
 };
 

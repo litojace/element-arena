@@ -103,6 +103,16 @@ const from =
   (at: Vec, field: Field): Field =>
   (x, y, z) =>
     field(x + at.x, y + at.y, z + at.z);
+/**
+ * What hides the back of its pearl, by view: from the side the wall's own
+ * outline; from three quarters a flat bed of sand, since there the wall's
+ * ledge would bite a step out of a round pearl.
+ */
+const PEARL_IN: readonly (Field | undefined)[] = [
+  undefined,
+  (_x, _y, z) => z + 6,
+  from(PEARL_AT, KEEP_WALL),
+];
 const fromPart = (at: Vec, part: Part): Part => ({
   ...part,
   field: from(at, part.field),
@@ -287,7 +297,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
             () => [pearl(of, vec(0, 0, 0))],
             {
               pen: 2,
-              behind: v ? from(PEARL_AT, KEEP_WALL) : undefined,
+              behind: PEARL_IN[v],
             },
           ),
         ),
