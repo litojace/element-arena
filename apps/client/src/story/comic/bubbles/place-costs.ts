@@ -127,7 +127,8 @@ const TAIL_UNSEEN = 400;
 /** What each point of a tail that is on somebody else costs. */
 const BRUSHED = 90;
 
-/** What hanging over somebody it doesn't belong to costs a bubble. */
+/** What hanging over somebody it doesn't belong to costs a bubble. (At 25,
+ *  Wick's and Duskveil's words in chapter 3 went back over you.) */
 const NOT_THEIRS = 60;
 
 /** The cost of a body by itself, whatever else is said. */

@@ -1,6 +1,6 @@
 name: Probe (never merged)
-# A throwaway branch's reading of the story comics on CI's own browser: every
-# page's problems are listed. It is deleted once main is green.
+# A throwaway branch's reading of the story comics on CI's own browser, with
+# the bubble change (#2010): what main's full run would read after it.
 on:
   push:
     branches: [claude/probe-comic-kit]
@@ -12,12 +12,24 @@ permissions:
 jobs:
   read:
     runs-on: ubuntu-24.04
-    name: read (${{ matrix.chapter }}, ${{ matrix.where }})
+    name: read (${{ matrix.what }})
     strategy:
       fail-fast: false
+      # The rest is main's full run's.
+      max-parallel: 6
       matrix:
-        chapter: ["ch2's other comics .1 of 5."]
-        where: ["ja at 667"]
+        what:
+          - "ch2's other comics.* in (en|vi|zh-Hans) at"
+          - "ch2's other comics.* in (es|ja|ko) at"
+          - "ch3's other comics.* in (en|vi|zh-Hans) at"
+          - "ch3's other comics.* in (es|ja|ko) at"
+          - "ch1's other comics.* in (en|vi|zh-Hans) at"
+          - "ch1's other comics.* in (es|ja|ko) at"
+          - "ch4's other comics.* in (en|vi|zh-Hans) at"
+          - "ch4's other comics.* in (es|ja|ko) at"
+          - "ch5's other comics.* in (en|vi|zh-Hans) at"
+          - "ch5's other comics.* in (es|ja|ko) at"
+          - "page by page"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,4 +38,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: bash scripts/ci-playwright-install.sh
-      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/story-comics-every.spec.ts --trace off --retries=0 --timeout=2400000 --reporter=line -g "${{ matrix.chapter }}.* in ${{ matrix.where }}"
+      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/story-comics-every.spec.ts tests/visual/story-comic.spec.ts --trace off --retries=0 --timeout=2400000 --reporter=line -g "${{ matrix.what }}"

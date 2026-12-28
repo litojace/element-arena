@@ -31,6 +31,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "エコー残り{n}体",
   "story.hud.echoes.other": "エコー残り{n}体",
   "story.hud.beat": "エコーを全部倒そう！",
+  "story.hud.escort.mortar": "臼を守ろう！",
+  "story.hud.escort.fawnfare": "あの子を守ろう！",
   "story.brief.label": "ステージの説明",
   "story.brief.waves.one":
     "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
