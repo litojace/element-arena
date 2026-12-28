@@ -142,6 +142,22 @@ describe("a figure's legs", () => {
                 ).toBeGreaterThanOrEqual(before.at + before.ms);
             });
   });
+
+  // Its panel over, a figure is its still, at its spot: one whose legs ended
+  // elsewhere would snap back to it. (Unless it is gone by then.)
+  it("end at its spot if it stays, in every comic", () => {
+    for (const comic of COMICS)
+      for (const page of comic.pages)
+        for (const panel of page.panels)
+          for (const a of panel.actors) {
+            if (!a.legs?.length || stillAlpha(a) === 0) continue;
+            const { x, up } = wayAt(a, Infinity);
+            expect(
+              { x, up },
+              `${comic.id}/${page.id}: where ${a.who} ends, off its spot`,
+            ).toEqual({ x: 0, up: 0 });
+          }
+  });
 });
 
 describe("how a figure shows and looks", () => {
