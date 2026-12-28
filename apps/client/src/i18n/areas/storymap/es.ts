@@ -72,7 +72,8 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.book.sofar": "Hasta ahora",
   "storymap.book.stamp": "Sello del capítulo",
-  "storymap.book.stamp.got": "Tuyo. Brillante.",
+  "storymap.book.stamp.earned": "¡Tuyo! Con todas las estrellas, será de oro.",
+  "storymap.book.stamp.gold": "Tuyo. Brillante.",
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",
   "storymap.stamp.list": "Sellos de la historia",
   "storymap.stamp.earned": "{region}: Guardián vencido",

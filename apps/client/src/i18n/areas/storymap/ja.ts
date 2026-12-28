@@ -72,7 +72,8 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.book.sofar": "これまでのお話",
   "storymap.book.stamp": "章のスタンプ",
-  "storymap.book.stamp.got": "ゲット済み。キラキラ。",
+  "storymap.book.stamp.earned": "ゲット！スター全部でゴールドに変身。",
+  "storymap.book.stamp.gold": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",
   "storymap.stamp.list": "ストーリースタンプ",
   "storymap.stamp.earned": "{region}：キーパー撃破",

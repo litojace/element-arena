@@ -13,7 +13,7 @@ import { storyWordIds } from "../helpers/story-words";
 const PREFIX = "story.sofar.";
 
 /** Chapter `order`'s region, as far as "So far" reads it. */
-const card = (order: number, kind: "done" | "open" | "locked") => {
+const card = (order: number, kind: "gold" | "done" | "open" | "locked") => {
   const chapter = {
     ...STORY_CHAPTERS[0],
     id: `c${order}`,
@@ -24,7 +24,17 @@ const card = (order: number, kind: "done" | "open" | "locked") => {
     status:
       kind === "locked"
         ? { kind }
-        : { kind: "open", chapter, state: { done: kind === "done" } },
+        : {
+            kind: "open",
+            chapter,
+            state: {
+              done: kind !== "open",
+              chests: [
+                { stars: 6, claimed: true },
+                { stars: 24, claimed: kind === "gold" },
+              ],
+            },
+          },
   } as unknown as RegionCard;
 };
 const said = (key: string) => (key.includes(".c4.") ? "" : key);
@@ -54,6 +64,10 @@ describe('the Notebook\'s "So far"', () => {
     expect(page.match(/<p>/g)).toHaveLength(2);
     // The same stamp as on the player card, in its Keeper's colour.
     expect(page).toContain(stampMark(1, "earned", "wm-stamp"));
+    // And gold with its star at every star, as there.
+    expect(soFarPage(soFar([card(1, "gold")]), { kick: () => "" })).toContain(
+      stampMark(1, "gold", "wm-stamp"),
+    );
   });
 
   it("has two lines of at most 80 characters for a chapter that has any", () => {

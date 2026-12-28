@@ -71,7 +71,8 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.book.sofar": "지금까지",
   "storymap.book.stamp": "챕터 도장",
-  "storymap.book.stamp.got": "획득! 반짝반짝.",
+  "storymap.book.stamp.earned": "획득! 별을 다 모으면 금색으로 변신.",
+  "storymap.book.stamp.gold": "획득! 반짝반짝.",
   "storymap.book.stamp.todo": "키퍼를 이기면 이 페이지에 도장 쾅",
   "storymap.stamp.list": "스토리 도장",
   "storymap.stamp.earned": "{region}: 키퍼 격파",
