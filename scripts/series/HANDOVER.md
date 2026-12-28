@@ -232,9 +232,52 @@ made again by the first command.
 - [x] Gate 1: the stills, on `episodes/ep1/shots/sheet.jpg`; the coordinator has it
 - [x] The owner's rule on arms, and the coordinator's six points on gate 1:
       every scene redone, the new stills beside the old ones sent
-- [ ] Sitting, redrawn from the body's build: `renders/ep1-sitting-anatomy-trial.jpg`
-      waits for the coordinator and the owner. Nothing else goes on before that.
-      (`renders/ep1-arms-legs-before-after.jpg` is from before it: don't use it)
+- [x] **Final:** the sitting pose, the hands and the feet. Approved by the owner
+      on 27 Dec, about 6:45 PM PT, on `renders/ep1-sitting-anatomy-trial.jpg`
+      (passed on by the coordinator). Don't redesign them.
 - [ ] Gate 2 again: a new moving cut. The first one
       (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't use it
 - [ ] Gate 3: the one render, after the coordinator's yes
+
+### Next, in the coordinator's order (27 Dec, 6:43 PM PT)
+
+Push each finished part at once. Shot numbers are those of
+[shots.md](episodes/ep1/shots.md).
+
+1. [done] Two small fixes: the line under a sitter is even all along (it was thicker
+   from the middle forward); a hint of the thigh's top line shows on Voltkit
+   and Pyranda where the arm leaves room.
+2. Arms and legs in every listed shot, by the approved rules. Arms: 13, 14, 16,
+   17, 25-28, 35, 36, 39, 40, 42-44, 49, 50, 52-54. Legs: 02, 04, 35-38, 42, 44,
+   47, 49, 50, 56-63. Say what each arm jump is that `check-arms.mts` lists.
+   Runs, sitting down and the somersault are looked at in motion, frame by
+   frame. One before/after sheet at 3x, with a shot of the scarf.
+3. The road still: the shot the owner asked for on 27 Dec, first picture of
+   "On the road" (`setting-out*`, about 2 s, no words). It needs its line in
+   shots.md.
+4. - 47: Pyranda sleeps curled with the face seen, eyes closed, cheek on the
+     tail, the small flame in front, still the only light.
+   - 36: the whole body leans and looks at the root, one paw clearly off the
+     bag and up; the root nearer to Voltkit's next step.
+   - 38: both ends of the root sink into the road, the pine's root line leads
+     to it.
+   - 37, the trip: a root grows out of the road, the foot is caught, then the
+     flip.
+   - Framing: cut in during 0:06-0:17 (Pyranda with the paw up, then Voltkit's
+     slow turn close up); 1:51-2:03 and 2:18-2:24 closer, faces twice as large;
+     the last picture closer, the box clear of the bag, its number readable at
+     300 px wide.
+   - A clear gap between noses, cheeks and the box in every shot (5-9, 44, 47-63;
+     somebody close stands at a shoulder, not nose to nose). At 0:18-0:21 Voltkit is whole in the picture, or out.
+   - The moss looks the same in every shot from the fall on.
+   - On the beam the far paws stay fixed to the wood while the body trembles;
+     the caption never touches an ear.
+5. The final voices: commit `0b4a983fe` on
+   `claude/film-voices-elevenlabs-1798404`,
+   `docs/art/story-voices/film-elevenlabs/episode-1/` (same names; `order.json`
+   has each line's `file` and `seconds`; Voltkit's and Pyranda's are new). Time
+   shots, mouths, captions, cuts and music to them; under 2:46, never over
+   2:50. Then the sound, all checks, and the second low-size moving cut under a
+   new name, looked at frame by frame first, with the longest arm of each
+   champion and its time.
+6. The one full render, only after the coordinator's yes.

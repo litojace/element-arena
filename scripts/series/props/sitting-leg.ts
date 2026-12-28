@@ -25,13 +25,14 @@ const THIGH = "C2 -18.6 9 -19.4 14 -16.6",
   UNDER = "L-5 0";
 const FILL = new Path2D(`M-5 -13${THIGH}${FOOT}${HEEL}${UNDER}Z`);
 /** The near one's line has its full weight from here; before it, it swells
- *  from nothing. */
-const LINE = new Path2D(
-  `M6 -18.2C9 -18.6 11.6 -17.8 14 -16.6${FOOT}${HEEL}${UNDER}`,
-);
+ *  from nothing at the back of the hip. */
+const LINE = new Path2D(`M4 -18.1C7.6 -18.8 11 -18 14 -16.6${FOOT}${HEEL}`);
 const SWELL = new Path2D(
-  "M.6 -17.2C2.4 -18.2 4.2 -18.8 6.2 -19L6 -17.4C4 -17.5 2.4 -17.5 .6 -17.2Z",
+  "M-12.6 -7.4C-9.8 -12.6 -4 -17.4 4.2 -18.94L4 -17.26C-2.8 -16 -8.6 -12.4 -12.6 -7.4Z",
 );
+/** Along the ground the body's own line turns into the leg's, between here. */
+const JOINS = { from: -7, to: -3 } as const;
+const SOLE_LINE = new Path2D(`M22.6 0L${JOINS.from} 0`);
 /** Where the foot leaves the leg: a short fold. */
 const FOLD = new Path2D("M14 -16.6C14 -14.4 14.6 -12.8 15.8 -11.6");
 const TOES = new Path2D("M19.4 -29.6l-1.2 6.4M26 -28.8l-1.4 6.4");
@@ -96,6 +97,11 @@ export function drawSittingLeg(c: CanvasRenderingContext2D, leg: SittingLeg) {
   c.stroke(FOLD);
   c.restore();
   c.stroke(LINE);
+  const joins = c.createLinearGradient(JOINS.from, 0, JOINS.to, 0);
+  joins.addColorStop(0, `${fur.ink}00`);
+  joins.addColorStop(1, fur.ink);
+  c.strokeStyle = joins;
+  c.stroke(SOLE_LINE);
   if (near) c.fill(SWELL);
   c.restore();
 }
