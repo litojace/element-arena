@@ -65,6 +65,7 @@ import {
   plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
 import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
+import { createFountainBasin } from "./plaza-fountain-basin";
 import { drawFountainLive } from "./plaza-fountain-water";
 import { createFountainNotes } from "./notes/fountain-notes";
 import { flockSparrow, flyingPigeon } from "./plaza-birds";
@@ -3455,6 +3456,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
   const LAMP_HEAD = 78 * PLAZA_SCALE.lamp;
+  const fountainLive = createFountainBasin(FOUNT);
   function drawFountain(g: CanvasRenderingContext2D, time: number) {
     // The stonework is baked (plaza-fountain-art.ts); the water, the jet
     // and the gem move round it (plaza-fountain-water.ts). As big as bodies
@@ -3468,6 +3470,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       FOUNT,
       time,
       { low, reduced, glints: night() < 0.5 },
+      fountainLive,
       () => GFX.blit(g, fountainTiers(), x, y),
     );
     notes.drawFountain(g);
@@ -6401,6 +6404,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       kept.release();
       pondLive.release();
       riverLive.release();
+      fountainLive.release();
       // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
       // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
       // the Lobby.
