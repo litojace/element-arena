@@ -28,7 +28,11 @@ export async function watchForStuck(page: Page) {
       ),
     );
     const late = new Promise<string>((done) =>
-      setTimeout(done, STOP_MS, "outside our scripts (drawing or layout)"),
+      setTimeout(
+        done,
+        STOP_MS,
+        "outside our scripts (drawing, layout or a canvas read)",
+      ),
     );
     // Neither is answered by a page held outside its scripts.
     cdp.send("Debugger.pause").catch(() => undefined);
