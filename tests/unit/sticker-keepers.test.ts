@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   keeperPieces,
   piecesOf,
+  piecesShown,
   type KeeperWithFigure,
 } from "../../apps/client/src/story/stickers/paint/keeper-figure";
 
@@ -32,5 +33,11 @@ describe("the Keepers of the stickers", () => {
         `facing ${facing}: placed, but not painted`,
       ).toEqual([]);
     }
+  });
+  it.each(KEEPERS)("%s: only what the pose shows is painted", (keeper) => {
+    const placed = keeperPieces({ id: keeper, pose: {}, facing: 1 }),
+      shown = piecesShown(keeper, placed).map(({ name }) => name);
+    expect(new Set(shown)).toEqual(new Set(placed.map((p) => p.piece)));
+    expect(shown.length).toBeLessThan(piecesOf(keeper).length / 2);
   });
 });

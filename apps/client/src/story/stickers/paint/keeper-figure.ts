@@ -264,12 +264,33 @@ export const piecesOf = (keeper: KeeperWithFigure) => KEEPERS[keeper].pieces();
 /** Its pieces this much finer than the fight's: a sticker is drawn closer. */
 const SHARPER = 2;
 type Atlas = ReturnType<typeof paintFiner>;
-const painted = new Map<KeeperWithFigure, Atlas>();
-/** A Keeper's pieces, painted when first asked for. */
-function atlasOf(keeper: KeeperWithFigure) {
-  let atlas = painted.get(keeper);
+const painted = new Map<string, Atlas>();
+/** Page pixels the atlas leaves free round a piece (kit/atlas.ts, PAD). */
+const MARGIN = 8;
+/**
+ * A piece with as much room round it, in its own units, as the fight's page
+ * gives it: soft edges may reach past its box, and finer pixels cover less.
+ */
+function roomy(piece: PieceSpec): PieceSpec {
+  const more = (MARGIN - MARGIN / SHARPER) / piece.q,
+    [left, top, right, bottom] = piece.box;
+  return {
+    ...piece,
+    box: [left - more, top - more, right + more, bottom + more],
+  };
+}
+/** What a pose shows of a Keeper: a modeled one's every mood takes too long to paint. */
+export function piecesShown(keeper: KeeperWithFigure, placed: PlacedPiece[]) {
+  const shown = new Set(placed.map(({ piece }) => piece));
+  return piecesOf(keeper).filter(({ name }) => shown.has(name));
+}
+/** Those pieces, painted when first asked for. */
+function atlasOf(keeper: KeeperWithFigure, placed: PlacedPiece[]) {
+  const pieces = piecesShown(keeper, placed),
+    key = [keeper, ...pieces.map(({ name }) => name)].join();
+  let atlas = painted.get(key);
   if (!atlas)
-    painted.set(keeper, (atlas = paintFiner(piecesOf(keeper), SHARPER)));
+    painted.set(key, (atlas = paintFiner(pieces.map(roomy), SHARPER)));
   return atlas;
 }
 
@@ -296,7 +317,7 @@ export function drawKeeper(
   const pieces = keeperPieces(order).filter(
     ({ piece }) => !without?.test(piece),
   );
-  drawPieces(c, atlasOf(order.id), pieces, { x, y, scale });
+  drawPieces(c, atlasOf(order.id, pieces), pieces, { x, y, scale });
   ctx.save();
   ctx.resetTransform();
   ctx.drawImage(figure, 0, 0);

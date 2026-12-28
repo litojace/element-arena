@@ -17,6 +17,8 @@ export interface Beat {
   raider?: number;
   /** The boss's health from here on, as a share of its full bar. */
   health?: number;
+  /** Its weak point stands open for this many seconds. */
+  exposed?: number;
   /** The second raider, the one it goes for, walks there. */
   walks?: [number, number];
   /** The Storm Twins': the second falls, and gets up after this many seconds. */
@@ -46,6 +48,8 @@ export interface Scene {
   partner?: [number, number];
   /** With `copies`: it drifts there and back between these seconds. */
   drifts?: { to: [number, number]; leaves: number; returns: number };
+  /** It faces the first raider all through (for attacks its heading doesn't aim). */
+  watches?: boolean;
   /** Inkpurr's: these all through, and it stands where it's told too. */
   copies?: [number, number][];
   /** The phone it is filmed on, if not the usual one. */
@@ -117,6 +121,10 @@ export function playRaid(scene: Scene) {
   };
   /** Where the script has them, wherever their own drifting took them. */
   const holdBodies = () => {
+    if (scene.watches) {
+      const [x, y] = scene.raiders[0];
+      boss.angle = Math.atan2(y - boss.y, x - boss.x);
+    }
     if (scene.stays && (scene.stays === true || seconds < scene.stays)) {
       const [x, y] = scene.raiders[0];
       for (const [body, at] of [
@@ -151,10 +159,12 @@ export function playRaid(scene: Scene) {
           attack,
           raider = 1,
           health: next,
+          exposed,
           falls,
           walks,
         } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
+        if (exposed) arena.raid.exposedUntil = arena.time + exposed;
         if (walks) goal = walks;
         if (falls) fell(falls);
         if (attack) arena.startAttack(attack, arena.heroes()[raider]);

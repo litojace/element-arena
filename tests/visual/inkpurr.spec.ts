@@ -38,7 +38,7 @@ const draw = (
       setup: o.setup,
     },
   );
-const ATLAS = CLASSIC ? "inkpurr-atlas" : "inkpurr-atlas-a";
+const ATLAS = CLASSIC ? "inkpurr-atlas" : "inkpurr-atlas-pot";
 /** Every body's rig: its root and visible image parts. */
 const rigs = (page: Page) =>
   page.evaluate(() => {
@@ -342,7 +342,7 @@ test("found, its core opens with the weak point's ring; staggered it is dizzy; a
   expect(
     Object.keys(dizzy.parts).filter((k) => k.startsWith("star")),
   ).toHaveLength(3);
-  // beaten: it melts through two drawn steps into its puddle, which then fades
+  // beaten: it pours into its pot, or melts into its puddle, which then fades
   await draw(page, {
     clock: 4,
     frames: 30,
@@ -350,7 +350,10 @@ test("found, its core opens with the weak point's ring; staggered it is dizzy; a
       "row.state.raid.staggerUntil = 0; row.state.raid.result = 'victory'; boss.hp = 0;",
   });
   const melting = (await rigs(page))["shade-0"];
-  expect(melting.parts.melt1 ?? melting.parts.melt2).toBeTruthy();
+  // The pot's front covers him as he pours in; version 1 has its melt drawn.
+  expect(
+    Object.keys(melting.parts).filter((k) => /^(potFront|melt)/.test(k)),
+  ).not.toEqual([]);
   await draw(page, { clock: 5.5, frames: 50 });
   const gone = (await rigs(page))["shade-0"];
   expect(
@@ -602,7 +605,7 @@ test("a raider's curse follows the fighter as drawn, not the server's last posit
   // spread ring sat beside you (owner, 22 Nov). Here the fighter is drawn
   // 200 px from where the server last had it.
   const errors = await openBossReview(page);
-  const out = await ink<any>(
+  const floor = await ink<any>(
     page,
     INK_SETUP +
       `
@@ -610,24 +613,56 @@ test("a raider's curse follows the fighter as drawn, not the server's last posit
     raid.curses = { [hero.id]: { stacks: 2, hauntedUntil: 0 } };
     raid.partySize = 2;
     const drawn = { x: hero.x + 200, y: hero.y + 30 };
-    /** Whether the buffer holds the first stack pip's centre at (x, y). */
-    const pipAt = (x, y) => {
+    /** Whether the buffer holds the spread ring's centre at (x, y). */
+    const ringAt = ({ x, y }) => {
       const b = [...row.g.commandBuffer];
       for (let i = 0; i + 1 < b.length; i++)
         if (Math.abs(b[i] - x) < 0.01 && Math.abs(b[i + 1] - y) < 0.01) return true;
       return false;
     };
     row.g.clear(); yard(true, (id) => (id === hero.id ? drawn : undefined));
-    const follows = pipAt(drawn.x - 14, drawn.y - 112), leftBehind = pipAt(hero.x - 14, hero.y - 112);
+    const follows = ringAt(drawn), leftBehind = ringAt(hero);
     row.g.clear(); yard(true);
-    const plain = pipAt(hero.x - 14, hero.y - 112);
-    return { follows, leftBehind, plain };
+    return { follows, leftBehind, plain: ringAt(hero) };
   `,
   );
-  expect(out.follows).toBe(true);
-  expect(out.leftBehind).toBe(false);
   // With no drawn positions (the boss review), the server's.
-  expect(out.plain).toBe(true);
+  expect(floor).toEqual({ follows: true, leftBehind: false, plain: true });
+
+  // Its pips stand over the name plate, which goes where the fighter is drawn.
+  const pips = await page.evaluate(async (root) => {
+    const src = `/@fs${root}/apps/client/src/battle`,
+      { HeadMarks } = await import(`${src}/head-marks/head-marks.ts`),
+      { PING_GAP, PING_BOB } = await import(`${src}/over-plates.ts`);
+    const { state } = (window as any).__bossReview.rows.find(
+        (x: any) => x.id === "gloomshade",
+      ),
+      hero = state.players.find((p: any) => !p.raidBoss),
+      marks = new HeadMarks(() => document.body),
+      bounds = { top: 0, width: 900, bottom: 600 };
+    const over = (x: number, bottom: number, now: number) => {
+      const plate = { x, bottom, w: 120, h: 24, above: 60 };
+      marks.update(
+        { state, plates: new Map([[hero.id, plate]]), bounds, phone: true },
+        now,
+      );
+      const [box] = marks.boxes();
+      return {
+        aside: (box.left + box.right) / 2 - x,
+        up: bottom - plate.h - box.bottom - (PING_GAP - PING_BOB),
+      };
+    };
+    const places = [over(300, 200, 16), over(500, 230, 32)];
+    const look = document.querySelector<HTMLElement>(".head-marks > canvas")
+      ?.dataset.look;
+    marks.clear();
+    return { places, look };
+  }, process.cwd());
+  expect(pips.look).toBe("curse-2/3");
+  for (const { aside, up } of pips.places) {
+    expect(Math.abs(aside)).toBeLessThan(0.01);
+    expect(Math.abs(up)).toBeLessThan(0.01);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -794,4 +829,63 @@ test("its effects thin out on Low graphics and hold still with reduced motion", 
   expect(out.low).toBeLessThan(out.high * 0.7);
   expect(out.same).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test("no limb of his is see-through past his body: ears, arms and tail are solid to his edge", async ({
+  page,
+}) => {
+  test.skip(CLASSIC, "version 1's limbs are drawn with him");
+  await openBossReview(page);
+  const poses = [0, 1, 2, 3, 4].flatMap((facing) =>
+    [1, 3].flatMap((phase) =>
+      [
+        {},
+        { exposed: true, stagger: true },
+        ...["lunge", "hands", "snuff", "curse", "split", "pulse"].flatMap(
+          (kind) => [
+            { windKind: kind, windup: 0.4 },
+            { windKind: kind, windup: 0.75 },
+            { castKind: kind, castAge: 0.2 },
+          ],
+        ),
+      ].map((cue) => ({ facing, cue: { ...cue, phase } })),
+    ),
+  );
+  const soft = await page.evaluate(
+    async ({ root, poses }) => {
+      const { softPastHim } = await import(
+        `/@fs${root}/tests/visual/soft-joints.ts`
+      );
+      return softPastHim(poses);
+    },
+    { root: process.cwd(), poses },
+  );
+  // The bend of a line round a drop on his tail comes to about 1.
+  expect(soft.filter(({ units }: { units: number }) => units > 1.5)).toEqual(
+    [],
+  );
+});
+
+test("its shadow, the tell, shows at least as much as the first 2.0 design's, whichever way it falls", async ({
+  page,
+}) => {
+  test.skip(CLASSIC, "version 1 floats and casts its own");
+  await openBossReview(page);
+  const poses = [0, 1, 2, 3, 4].flatMap((facing) =>
+      [1, 3].map((phase) => ({ facing, cue: { phase } })),
+    ),
+    // Right, down, left and up, and between.
+    falling = [0, 45, 90, 135, 180, 225, 270, 315];
+  const seen: { first: number; now: number }[] = await page.evaluate(
+    async ({ root, poses, falling }) => {
+      const { shadowSeen } = await import(
+        `/@fs${root}/tests/visual/shadow-seen.ts`
+      );
+      return shadowSeen(poses, falling);
+    },
+    { root: process.cwd(), poses, falling },
+  );
+  expect(seen).toHaveLength(poses.length * falling.length);
+  if (process.env.SHADOW_SEEN) console.log(JSON.stringify(seen));
+  expect(seen.filter(({ first, now }) => now < first)).toEqual([]);
 });

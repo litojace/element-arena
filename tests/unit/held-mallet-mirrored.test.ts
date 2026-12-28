@@ -38,7 +38,7 @@ function image(key: string) {
 }
 const seat = (it: any) => [it.originX, it.originY, it.flipX];
 
-function mirroredArm() {
+function headOn() {
   for (const key of [KEY, putAwayKey(KEY)])
     artOrigins.set(key, [...LEFT_PIVOT]);
   const arm = image(KEY)
@@ -66,7 +66,7 @@ function mirroredArm() {
 
 describe("a mirrored arm whose mallet is put away", () => {
   it("keeps its pivot and its side through the blow and after it", () => {
-    const { arm, frames } = mirroredArm();
+    const { arm, frames } = headOn();
     frames(true, 10);
     expect(arm.texture.key).toBe(putAwayKey(KEY));
     expect(seat(arm)).toEqual([...MIRRORED_PIVOT, true]);
@@ -76,14 +76,14 @@ describe("a mirrored arm whose mallet is put away", () => {
   });
 
   it("fades its mallet out in the same place", () => {
-    const { made, frames } = mirroredArm();
+    const { made, frames } = headOn();
     frames(true, 2);
     expect(made).toHaveLength(1);
     expect(seat(made[0])).toEqual([...MIRRORED_PIVOT, true]);
   });
 
   it("fades it on the other side once the arm has turned round", () => {
-    const { arm, made, frames } = mirroredArm();
+    const { arm, made, frames } = headOn();
     frames(true, 2);
     arm.setFlipX(false).setOrigin(...LEFT_PIVOT);
     frames(true, 1);
