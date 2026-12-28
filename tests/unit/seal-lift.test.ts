@@ -27,7 +27,8 @@ type Moment = keyof typeof MOMENTS;
 /** A Graphics stand-in that keeps the strength of the line each ellipse is
  *  drawn with: only the seal strokes ellipses on its layer. */
 function noting() {
-  const rings: number[] = [];
+  const rings: number[] = [],
+    points: (number | undefined)[] = [];
   let line = 0;
   const g: any = new Proxy(
     {},
@@ -36,14 +37,18 @@ function noting() {
         (_, method) =>
         (...args: number[]) => {
           if (method === "lineStyle") line = args[2];
-          if (method === "strokeEllipse") rings.push(line);
+          if (method === "strokeEllipse") {
+            rings.push(line);
+            points.push(args[4]);
+          }
           return g;
         },
     },
   );
-  return { g, rings };
+  return { g, rings, points };
 }
-/** The strength of the seal's ring and of its bright line, frame by frame
+/** The strength of the seal's ring and of its bright line, and the points its
+ *  lines are drawn with, frame by frame
  *  through `ms`, its `moment` begun at `from` on the effects' clock. */
 function seal(
   moment: Moment | undefined,
@@ -54,7 +59,7 @@ function seal(
   const wearer = {},
     { g: other } = noting();
   return Array.from({ length: Math.ceil(ms / STEP) }, (_, i) => {
-    const { g, rings } = noting();
+    const { g, rings, points } = noting();
     drawSkinFx(
       {
         wearer,
@@ -86,7 +91,7 @@ function seal(
       SKIN_ART["voltkit-stormcrown"],
       3,
     );
-    return { ring: rings[0], bright: rings[1] };
+    return { ring: rings[0], bright: rings[1], points };
   });
 }
 const RING = 0.7;
@@ -141,6 +146,13 @@ describe("a Void Knight's seal while its moment plays", () => {
     expect(at(0.5).bright).toBeGreaterThan(at().bright);
     expect(at(0.5).bright).toBeLessThan(at(1).bright);
   });
+});
+
+it("is drawn round on a stage, which shows it large, and as before in a fight", () => {
+  const points = (rings?: FxContext["rings"]) =>
+    seal(undefined, STEP, 0, () => ({ rings }))[0].points;
+  expect(points()).toEqual([32, 32, 32]);
+  expect(points(noting().g)).toEqual([72, 72, 72]);
 });
 
 /** How far apart two colors are in lightness (WCAG): 1 is the same. */
