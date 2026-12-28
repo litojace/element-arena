@@ -1,6 +1,7 @@
 import type { Rgb } from "../../boss-redesign/kit/color";
 import { DEG, vec, type Vec } from "../../boss-redesign/kit/view";
-import { EYES, faceSpot, PLANS } from "../../boss-redesign/twins-umbrella/face";
+import { EYES } from "../../boss-redesign/twins-umbrella/eyes";
+import { faceSpot, PLANS } from "../../boss-redesign/twins-umbrella/face";
 import { COLORS, GOLD } from "../../boss-redesign/twins-umbrella/palette";
 import { crookLine } from "../../boss-redesign/twins-umbrella/pole";
 import {

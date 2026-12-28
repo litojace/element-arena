@@ -247,10 +247,9 @@ function veins({ q, twin }: TwinStage, view: number, lay: Lay) {
       lay(key, `veins_${view}_${n % VEINS.length}`, alpha, 0.01 + i * 0.001);
   });
 }
-/** From the side the mouth is seen this much less far round, clear of the edge. */
-const CHEEK = 0.74;
-/** How much of what brings its eyes in brings its mouth in too. */
-const ALONG = 0.8;
+/** The cloth is wider at its mouth, which would slide further round than its
+ *  eyes: this much of that, so it stays under the middle of the two. */
+const ASIDE = 0.25;
 /** How far a nod slides the face down, per radian. */
 const NOD = 6;
 /** How far the drawn face is turned in each view. */
@@ -277,9 +276,8 @@ function face(stage: TwinStage) {
     };
   const eyes = faceSpot(pre, hold, faced, plan.eyes),
     { x, thin } = eyesOnCloth(pre, hold, n, eyes.x, way, q.squash),
-    mouth = faceSpot(pre, hold, faced * (n === 2 ? CHEEK : 1), plan.mouth);
-  // Its mouth comes in with them, so the face stays one.
-  const under = { ...mouth, x: mouth.x + (x - eyes.x) * ALONG };
+    mouth = faceSpot(pre, hold, faced, plan.mouth);
+  const under = { ...mouth, x: x + (mouth.x - eyes.x) * ASIDE };
   lay("eyes", `eyes_${n}_${look}`, { ...eyes, x }, 0.02, thin);
   lay("mouth", `mouth_${n}_${q.mouth}`, under, 0.021);
 }

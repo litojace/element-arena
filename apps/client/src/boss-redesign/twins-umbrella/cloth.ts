@@ -102,10 +102,15 @@ export function strap(pre: Pre): Part[] {
   ];
 }
 
-/** Where it has been mended: degrees round, and how high. */
-const PATCHES: Record<Pre, [around: number, y: number][]> = {
+/** Where it has been mended: degrees round, how high, and the only drawing it
+ *  is in, if not all: a turned face's near eye would cover the one beside it. */
+const PATCHES: Record<
+  Pre,
+  [around: number, y: number, only?: "front" | "turned"][]
+> = {
   fz: [
-    [-60, 158],
+    [-60, 158, "front"],
+    [-86, 158, "turned"],
     [62, 154],
     [172, 150],
   ],
@@ -120,12 +125,18 @@ const CORNERS: Pt[] = [
   { x: 10, y: -9 },
   { x: -8, y: -11 },
 ];
+/** The patches a view shows. */
+const patchesIn = (pre: Pre, view: View) =>
+  PATCHES[pre].filter(
+    ([around, , only]) =>
+      Math.cos(around * DEG + view.yaw) >= 0.25 &&
+      (!only || (only === "front") === (view.yaw === 0)),
+  );
 /** The patches over its tears, sewn on with big stitches. */
 export function paintPatches(ctx: Ctx, pre: Pre, view: View) {
   const c = canopyOf(pre, "own", "storm"),
     { pen, patch } = COLORS[pre];
-  for (const [around, y] of PATCHES[pre]) {
-    if (Math.cos(around * DEG + view.yaw) < 0.25) continue;
+  for (const [around, y] of patchesIn(pre, view)) {
     // As wide on a narrow canopy as on a broad one.
     const wide = 1 / reach(c, y, around * DEG),
       at = ({ x, y: up }: Pt, k = 1) =>
@@ -158,7 +169,9 @@ export function paintPatches(ctx: Ctx, pre: Pre, view: View) {
 
 /** Two drawings of the light in its cloth: one fades into the other. */
 export const VEINS = [0, 1];
-/** Lightning down the panels, clear of its face and of its torn hem. */
+/** A bolt this near a patch (degrees round, and over it) ends there. */
+const MENDED = { around: 12, over: 15 };
+/** Lightning down the panels, clear of its face, its patches and its torn hem. */
 export function paintVeins(ctx: Ctx, pre: Pre, view: View, n: number) {
   const c = CANOPIES[pre].own,
     rand = seeded(17 + n * 31),
@@ -173,6 +186,14 @@ export function paintVeins(ctx: Ctx, pre: Pre, view: View, n: number) {
         p = view.at(onCloth(c, a, y)),
         facing = view.turn(vec(Math.sin(a), 0, Math.cos(a))).z;
       if (facing < 0.12) continue;
+      if (
+        patchesIn(pre, view).some(
+          ([around, at]) =>
+            Math.cos((panel / RIBS) * Math.PI * 2 - around * DEG) >
+              Math.cos(MENDED.around * DEG) && y < at + MENDED.over,
+        )
+      )
+        break;
       if (seen++) path.lineTo(p.x, p.y);
       else path.moveTo(p.x, p.y);
     }
