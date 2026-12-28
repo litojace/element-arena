@@ -53,7 +53,7 @@ const nightcap = () => {
     star(46, 51, 4.6, 30) +
     star(84, 69, 3.6, 8) +
     `<circle cx="99" cy="66" r="7.4" fill="#f0dcc2" stroke="#1d1a4d" stroke-width="2.4"/><circle cx="97" cy="63.6" r="3.6" fill="#fffdf4"/>` +
-    `<path d="M5 13 L20 34" stroke="#1d1a4d" stroke-width="14" stroke-linecap="round"/><path d="M5 13 L20 34" stroke="#f0dcc2" stroke-width="9.4" stroke-linecap="round"/><path d="M4 12 L16 29" stroke="#fffdf4" stroke-width="3.4" stroke-linecap="round"/>`
+    `<path d="M9.5 13 L22 33" stroke="#1d1a4d" stroke-width="14" stroke-linecap="round"/><path d="M9.5 13 L22 33" stroke="#f0dcc2" stroke-width="9.4" stroke-linecap="round"/><path d="M8.5 12 L18.5 28" stroke="#fffdf4" stroke-width="3.4" stroke-linecap="round"/>`
   );
 };
 /** A small raider seen from above and in front (shadow, body, head). */
