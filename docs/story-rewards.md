@@ -161,15 +161,15 @@ themselves. Over the whole story that is 18 × 30 = 540.
 - **What the same time pays elsewhere.** A raid clear pays 6, 8 or 10 shards
   (2 more in a party), at most 50 a day; a match against people 4 for a win
   and 2 for a loss, at most 25 a day. So the 30 are worth three to five raid
-  clears, or a bit more than a day's cap from matches, for one win: worth the detour,
-  and it comes once.
+  clears, or a bit more than a day's cap from matches, for one win: worth the
+  detour, and it comes once.
 - **What farming could get.** Nothing that repeats: it is paid once per
   account, under one claim, and the shards sit on that champion only. The most
   a player in a hurry gets is the 540, beating the quickest Keeper as each
   champion (about 42 minutes of won fights): 4% of each of 18 bars, no
-  Mythical any sooner than that. Beating chapter 1's Keeper
-  as all 18 pays nobody the story hasn't made a friend of. A full bar, or no
-  Mythical left to unlock, gives 0, as every shard source does.
+  Mythical any sooner than that. Beating chapter 1's Keeper as all 18 pays
+  nobody the story hasn't made a friend of. A full bar, or no Mythical left
+  to unlock, gives 0, as every shard source does.
 
 ## How players see the prizes
 
