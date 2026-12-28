@@ -106,44 +106,65 @@ function bolt(
   g.lineStyle(1.8 * sc, 0xffffff, alpha).strokePoints(pts);
 }
 
-export function voidMoments(ctx: FxContext, art: SkinArt, stage: number) {
-  const tone = voidTone(art);
-  if (!tone) return;
-  const { g, under, x, y, sc, now } = ctx,
+/** How far each of a knight's moments is this frame, 0 to 1. Unset: over. */
+export interface VoidPlaying {
+  gate?: number;
+  win?: number;
+  ult?: number;
+  /** Whether one shows: a scene leaves as the fight begins (playScene). */
+  any: boolean;
+}
+
+/** The knight's moments under way, begun or ended by this frame. Call it once
+ *  a frame, then draw them (voidMoments). */
+export function voidPlaying(ctx: FxContext, stage: number): VoidPlaying {
+  const { now } = ctx,
     wearer = wearerKey(ctx);
-  const { rune: color, hot, crest } = tone;
   let m = VOID_MOMENTS.get(wearer);
   if (!m) VOID_MOMENTS.set(wearer, (m = {}));
   if (ctx.greeting && !ctx.sceneOut) m.gate = now;
   if (ctx.celebrating && !ctx.sceneOut) m.win = now;
   if (ctx.ultimate && stage >= 3) m.ult = now;
+  const far = (moment: "gate" | "win" | "ult", ms: number) => {
+      const from = m[moment],
+        k = from === undefined ? -1 : (now - from) / ms;
+      if (k >= 0 && k <= 1) return k;
+      m[moment] = undefined;
+    },
+    gate = far("gate", voidScene("entrance").length * 1000),
+    win = far("win", voidScene("victory").length * 1000),
+    ult = far("ult", ULT_MS),
+    scene = gate ?? win;
+  return {
+    gate,
+    win,
+    ult,
+    any: ult !== undefined || (scene !== undefined && !ctx.fighting),
+  };
+}
+
+export function voidMoments(
+  ctx: FxContext,
+  art: SkinArt,
+  { gate, win, ult }: VoidPlaying,
+) {
+  const tone = voidTone(art);
+  if (!tone) return;
+  const { g, under, x, y, sc, now } = ctx;
+  const { rune: color, hot, crest } = tone;
   const feet = groundY(ctx),
     flat = groundFlat(ctx);
 
   // Entrance: the gate.
-  if (m.gate !== undefined) {
-    const gate = voidScene("entrance"),
-      k = (now - m.gate) / (gate.length * 1000);
-    if (k < 0 || k > 1) m.gate = undefined;
-    else playScene(ctx, gate, k, tone);
-  }
+  if (gate !== undefined) playScene(ctx, voidScene("entrance"), gate, tone);
 
   // Victory: the greatsword.
-  if (m.win !== undefined) {
-    const greatsword = voidScene("victory"),
-      k = (now - m.win) / (greatsword.length * 1000);
-    if (k < 0 || k > 1) m.win = undefined;
-    else playScene(ctx, greatsword, k, tone);
-  }
+  if (win !== undefined) playScene(ctx, voidScene("victory"), win, tone);
 
   // Ultimate (stage III): the rune circle and the knight's own strike.
-  if (m.ult !== undefined) {
-    const k = (now - m.ult) / ULT_MS;
-    if (k < 0 || k > 1) {
-      m.ult = undefined;
-      return;
-    }
-    const fade = 1 - k;
+  if (ult !== undefined) {
+    const k = ult,
+      fade = 1 - k;
     groundRing(ctx, (40 + k * 90) * sc, color, 0.8 * fade, 2.4 * sc);
     groundRing(ctx, (30 + k * 60) * sc, hot, 0.5 * fade, 1.2 * sc);
     switch (crest === "none" ? "blades" : crest) {
