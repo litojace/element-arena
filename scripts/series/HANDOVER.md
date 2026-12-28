@@ -408,6 +408,11 @@ Push each finished part at once. Shot numbers are those of
   `puddle.ts`, `props/water-drop.ts`, `wet-leaf.ts`), the ring that opens the road
   shot (`props/ring-wipe.ts`, `ripple.ts`), and soft clouds
   (`props/soft-cloud.ts`, `places/vale-clouds.ts`), never heaps of balls.
+- **Thunder and rain are recordings** (`sound/recordings/`), cut, leveled and
+  looped by `sound/weather.ts`; its `TAKES` names the ones in use. The owner
+  picks the numbers: change `TAKES`, render the sound, run `check-weather.mts`
+  (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
+  and `check-mix.mts`. Then take the unused recordings out.
 - **Next:** join the branches, then the sound, every check over the whole film,
   and one low-size moving cut to the coordinator. The full render only after
   their yes.

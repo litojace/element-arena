@@ -92,31 +92,6 @@ function staticCling(seconds: number) {
     );
   });
 }
-/** Rain on a roof and a round window; no two moments alike. */
-function rain(seconds: number, seed: number) {
-  const random = randomFrom(seed);
-  const hiss = filter("band", 2300, 0.45),
-    roof = filter("low", 380),
-    glass = filter("band", 2900, 7),
-    sill = filter("band", 1250, 9);
-  let onGlass = 0,
-    onSill = 0;
-  return sound(seconds, (t) => {
-    const n = random() * 2 - 1;
-    const gusts =
-      1 + 0.16 * Math.sin(t * 0.7 + seed) + 0.1 * Math.sin(t * 1.9 + seed * 2);
-    if (random() < 24 / RATE) onGlass += 0.5 + random();
-    if (random() < 7 / RATE) onSill += 0.6 + random();
-    onGlass *= 0.985;
-    onSill *= 0.994;
-    return (
-      (hiss.run(n) * 0.115 + roof.run(n) * 0.1) * gusts +
-      glass.run(n * onGlass) * 0.32 +
-      sill.run(n * onSill) * 0.2
-    );
-  });
-}
-
 /** What makes each kind of sound. */
 export type Makers = Record<string, (s: Sound) => Float32Array>;
 const MAKERS: Makers = {
@@ -137,6 +112,3 @@ export function makeSound(s: Sound): Float32Array {
   if (!make) throw new Error(`No sound called "${s.kind}" (at ${s.at} s)`);
   return make(s);
 }
-/** Rain is all round: one for each ear. */
-export const makeRain = (seconds: number) =>
-  [rain(seconds, 101), rain(seconds, 202)] as const;

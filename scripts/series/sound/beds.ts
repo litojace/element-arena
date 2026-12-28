@@ -5,13 +5,15 @@
  */
 import type { SceneScript, Sound } from "../engine/scene";
 import { fromDb, RATE, samples } from "./dsp";
-import { makeRain, makeSound } from "./foley";
+import { makeSound } from "./foley";
+import { isWeather, weatherSound } from "./weather";
 
 /** How loud each bed is in the whole, in dB over how it is made; and how much
  *  lower round a knock: rain only thins out, birds fall silent. */
 export const BEDS = {
   rain: { loud: 3, hush: 9 },
-  thunder: { loud: 2.8, hush: 8 },
+  "thunder-near": { loud: 3, hush: 8 },
+  "thunder-far": { loud: 3, hush: 8 },
   wind: { loud: 3, hush: 8 },
   birds: { loud: 8.5, hush: 22 },
   crickets: { loud: 11, hush: 22 },
@@ -106,6 +108,12 @@ function loudAt({ at, to, loud }: Run, t: number) {
   const edge = Math.min(t - at, to === undefined ? Infinity : to - t) / EDGE_S;
   return k * Math.max(0, Math.min(1, edge));
 }
+/** A bed as it is, for each ear. */
+function soundOf(kind: Bed, at: number, lasts?: number) {
+  if (isWeather(kind)) return weatherSound(kind, at, lasts);
+  const mono = makeSound({ kind, at, for: lasts });
+  return [mono, mono] as const;
+}
 /** Loudness is worked out this often, and drawn straight between. */
 const STEP = 240;
 
@@ -118,10 +126,7 @@ export function layBeds(
   for (const run of runsOf(script.sounds)) {
     const { kind, at, to } = run;
     const dips = dipsOf(kind, script, talks);
-    const sound = () =>
-      makeSound({ kind, at, for: to === undefined ? undefined : to - at });
-    const mono = kind === "rain" ? undefined : sound();
-    const ears = mono ? [mono, mono] : makeRain(to! - at);
+    const ears = soundOf(kind, at, to === undefined ? undefined : to - at);
     const start = samples(at),
       made = fromDb(BEDS[kind].loud);
     const gainAt = (i: number) => {

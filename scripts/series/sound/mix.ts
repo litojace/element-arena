@@ -18,6 +18,7 @@ const LEVEL: Record<Stem, number> = {
   sounds: 0.75,
   beds: 0.75,
 };
+export const BEDS_LEVEL = LEVEL.beds;
 /** How much of each goes into the room: words least, its echo blurs a "t". */
 const ROOM: Record<Stem, number> = {
   voice: 0.08,
