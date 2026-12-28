@@ -134,9 +134,10 @@ and the finale". For the finale:
 
 ## Checked, and on what
 
-On main `010ccc3832` (chapter 6, #2035) + chapter 7 as in #2037 + the finale:
-typecheck clean, unit and integration 13,216 passed, 1 skipped. The build
-passed just before #2035 came in, which changes tests and scripts only.
+On main `71a17c7f3b` (chapter 6, #2035, #2026) + chapter 7 as in #2037 + the
+finale: typecheck clean, unit and integration 13,219 passed, 1 skipped, build
+passed, and 102 visual tests passed (the Octave, the last note, the prizes and
+every trail).
 
 On main `8ff9aea17a` (with #2019) + chapters 6 and 7 (trials) + the finale,
 28 December:
