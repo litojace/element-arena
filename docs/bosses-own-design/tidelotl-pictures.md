@@ -16,6 +16,9 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 - **Its words** in the raid and on the website, in six languages. It has no
   tail: as a strand ends, it sweeps its big claw.
 
+- **The raid lagoon's carved idol:** the crab king in weathered stone
+  (`world-art/crab-idol.ts`).
+
 ## Still to redo
 
 - **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
@@ -29,10 +32,10 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
   (`story/stickers/paint/sticker-art.ts`) now takes the crab king but poses an
   axolotl, so repainting them needs new poses first. They are left alone until
   that is decided.
-- **The carved axolotl idol:** the raid's lagoon (`world-art/lagoon-parts.ts`),
-  the comics' shallows (`shallows-idol.ts`, painted into five of its places)
-  and the story trail's Idol Steps
-  (`story/world/trail/paint/shallows/draw.ts`).
+- **The carved idol** in the comics' shallows (`shallows-idol.ts`, painted into
+  five of its places) and on the story trail's Idol Steps
+  (`story/world/trail/paint/shallows/draw.ts`): still the axolotl. The raid's
+  lagoon has the new one: see "The carved idol" below.
 - **Posters** (`scripts/posters`) and **Instagram**: each with its next round
   for 2.0.
 
@@ -112,3 +115,21 @@ spade and the big claw change sides.
 
 The eyes are worked out from the rig, the rest from the cells of its page
 (`boss-redesign/painted/tidelotl-castle-raid.json`).
+
+## The carved idol
+
+`crabIdol(c, r, x, y, s, sand?)` in `apps/client/src/world-art/crab-idol.ts`
+draws all of it on any 2D canvas: `(x, y)` is its middle on the sand, `s` about
+half its body's width (64 in the lagoon), `r` places the barnacles and moss, and
+`sand` is the color of the ground it is buried in. Marks from `(x, y)`, in shares
+of `s`, screen right and up positive:
+
+| Mark                      | x              | up            |
+| ------------------------- | -------------- | ------------- |
+| Eyes                      | −0.33 and 0.33 | 0.41          |
+| Mouth                     | 0.02           | 0.10          |
+| Pearl                     | 0              | 0.87          |
+| Keep, its battlements     | −0.29 to 0.29  | 1.46          |
+| Side towers, left, right  | −0.58 and 0.58 | 1.13 and 0.99 |
+| Claws, their tips         | −1.20 to 1.20  | 1.07 and 0.96 |
+| Sand banked over its feet | −1.22 to 1.28  | 0.12 to −0.28 |
