@@ -8,7 +8,6 @@ import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/crag
 import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
 import { holdCragmuff, type CragmuffHold } from "./hold-cragmuff";
-import { holdInkpurr } from "./hold-inkpurr";
 import { holdPrismell } from "./hold-prismell";
 import { holdTwin } from "./hold-twin";
 
@@ -31,18 +30,22 @@ const SEEN: Record<
     holdCragmuff(design as CragmuffDesign, down, hold),
   prismatail: (design, down) => holdPrismell(design as PrismellDesign, down),
 };
+type Reshape = Parameters<typeof cutBoss>[0]["reshape"];
 /** What the pose changes in the boss's design before its rig lays it. */
-function reshapeFor({ boss, held, seen, ram }: PosterPose) {
+async function reshapeFor({ boss, held, seen, ram }: PosterPose) {
   if (held) return (design: object) => holdTwin(design as TwinsDesign, held);
-  if (boss === "gloomshade")
+  if (boss === "gloomshade") {
+    // Only when he is cut: his pot is not on every branch yet.
+    const { holdInkpurr } = await import("./hold-inkpurr");
     return (design: object) => holdInkpurr(design as InkpurrDesign);
+  }
   if (!seen) return undefined;
   const hold = SEEN[boss];
   if (!hold) throw new Error(`${boss}: nothing paints it from ${seen} degrees`);
   return (design: object) => hold(design, seen, ram);
 }
 export async function cutWhole(pose: PosterPose) {
-  const reshape = reshapeFor(pose),
+  const reshape = (await reshapeFor(pose)) as Reshape,
     parts = (await cutBoss({ ...pose, reshape })).filter(
       (p) => !p.glows && p.part !== SHADE && p.part !== HAZE,
     ),

@@ -26,10 +26,11 @@ export function flung(
   c: CanvasRenderingContext2D,
   paw: Spot,
   [wx, wy]: readonly [number, number],
+  many: number,
 ) {
   const long = Math.hypot(wx, wy),
     [x, y] = [wx / long, wy / long];
-  for (const [far, beside, r] of DROPS) {
+  for (const [far, beside, r] of DROPS.slice(0, many)) {
     const at = {
       x: paw.x + paw.unit * (x * far - y * beside),
       y: paw.y + paw.unit * (y * far + x * beside),
