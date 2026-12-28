@@ -13,7 +13,7 @@ export const BOSS_FRAMES: Record<
   { body: [number, number]; face: [number, number]; zoom: number }
 > = {
   grumblecrag: { body: [0.47, 0.52], face: [0.52, 0.47], zoom: 1.04 },
-  tidewyrm: { body: [0.62, 0.48], face: [0.65, 0.418594], zoom: 1.04 },
+  tidewyrm: { body: [0.58, 0.45], face: [0.64, 0.64], zoom: 1.04 },
   gloomshade: { body: [0.53, 0.52], face: [0.53, 0.47], zoom: 1.04 },
   somnara: { body: [0.6, 0.45], face: [0.585, 0.61], zoom: 1.07 },
   prismatail: { body: [0.565, 0.46], face: [0.62, 0.37], zoom: 1.04 },

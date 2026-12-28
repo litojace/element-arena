@@ -1,4 +1,4 @@
-// Drops off a wave (canvas): each a small bead of sea, bright where the sun is.
+// Drops off a wave (canvas): fine white beads with no line of their own.
 import type { See, Vec } from "../../poster";
 
 const random = (seed: number) => {
@@ -22,13 +22,9 @@ export function spray(
         at[2] - 2 * random(i + 0.6),
       ]),
       r = unit * (0.03 + 0.09 * random(i + 0.9) ** 3);
-    c.fillStyle = "rgba(38,120,150,0.85)";
+    c.fillStyle = `rgba(244, 255, 252, ${0.55 + 0.4 * random(i + 0.8)})`;
     c.beginPath();
-    c.arc(x, y, r * 1.25, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = "#eafffa";
-    c.beginPath();
-    c.arc(x + r * 0.12, y - r * 0.12, r, 0, Math.PI * 2);
+    c.arc(x, y, r, 0, Math.PI * 2);
     c.fill();
   }
 }

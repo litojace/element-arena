@@ -10,6 +10,8 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   /** The names of the only parts to cut, or of those to leave out. */
   only?: string;
   without?: string;
+  /** The names of its parts whose outline must be evened out (page/even-edge.ts). */
+  uneven?: string;
   /** A Storm Twin only: where its cords, its face and its cap go. */
   held?: HeldTwin;
   /** Cragmuff, Prismell and Tidelotl: how far down on their feet the poster looks, in degrees. */
@@ -61,6 +63,7 @@ const TIDELOTL = {
   shines: "^pearl",
   unseen: 0.15,
   without: "^(moat|eddy|drop)",
+  uneven: "^(leg|hind|claw|thumb)_",
   seen: 6,
 } as const;
 /** What it shows in a view, its left side the mirror of the facing across. */
@@ -98,21 +101,10 @@ export const POSES: Record<string, PosterPose> = {
     cue: { turn: 0, clock: 0.6, reduced: true },
   },
   // Both claws up, its wave called in: the spade is its baton.
-  "tidelotl-leads": {
+  tidelotl: {
     ...TIDELOTL,
     shown: kingShows(1, 7),
     cue: { ...PROUD, turn: 35, windKind: "wave" },
-  },
-  // One claw flung out for balance.
-  "tidelotl-rides": {
-    ...TIDELOTL,
-    shown: kingShows(1, 7),
-    cue: { ...PROUD, turn: -35, windKind: "slam" },
-  },
-  "tidelotl-rises": {
-    ...TIDELOTL,
-    shown: kingShows(0, 0),
-    cue: { ...PROUD, turn: 0, windKind: "wave" },
   },
   prismell: {
     boss: "prismatail",

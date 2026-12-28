@@ -18,9 +18,10 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   3, "Sóng mực" (the ink wave). The scenes of the pictures not chosen, and of
   the earlier one that blows a lamp out, are in the history at `10a630e47`,
   under `scripts/boss-posters/page/posters/inkpurr*`.
-- **Tidelotl:** three drafts in `tidelotl-drafts.webp`; the owner chose A. A: the
-  wave it called curls over its flag. B: it rides the crest at us. C: our eye is
-  at the waterline, its grin just under.
+- **Crabalot** (Tidelotl before 2.0; files and ids keep the old name): the owner
+  chose "The tide takes orders", the wave it called curling over its castle.
+  Final: `tidelotl-final.webp`; not yet seen by the owner. The other two drafts,
+  riding the crest and rising at the waterline, are in the history at `9e1433ec2`.
 - **Snoozaku:** draft A of `snoozaku-drafts.webp`, the snore that tears the
   clouds. Final: `snoozaku-final.webp`. Its sky is one great
   whirl the snore has wound in the clouds; not yet seen by the owner. Draft B (its net cast over us) is in the

@@ -7,6 +7,7 @@ import type { PosterPose } from "../poses";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
 import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
+import { evenEdge } from "./even-edge";
 import { holdCragmuff } from "./hold-cragmuff";
 import { holdPrismell } from "./hold-prismell";
 import { holdTidelotl } from "./hold-tidelotl";
@@ -75,7 +76,13 @@ export async function cutWhole(pose: PosterPose) {
         !dropped?.test(p.part),
     ),
     shining = new RegExp(pose.shines),
-    images = await Promise.all(parts.map((p) => load(p.url))),
+    uneven = pose.uneven ? new RegExp(pose.uneven) : undefined,
+    images = await Promise.all(
+      parts.map(async (p) => {
+        const image = await load(p.url);
+        return uneven?.test(p.part) ? evenEdge(image) : image;
+      }),
+    ),
     { width, height } = images[0],
     boss = blank(width, height),
     shines = blank(width, height);

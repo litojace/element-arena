@@ -24,8 +24,6 @@ float curling(vec2 q, float fray) {
   vec2 e = vec2(min(u - 0.52, 0.0) / 0.50, (y - 0.42) / (0.43 + 0.10 * u)); float hollow = (length(e) - 1.0) * 0.40;
   return smax(body, -hollow, 0.05);
 }
-/** Foam piled on a lip or a crest: shaded like a cloud, in soft steps. */
-vec3 foamLit(vec3 n) { float key = stepped(clamp(dot(n, SUN) * 0.55 + 0.52, 0.0, 1.0), 4.0); return mix(FOAM_SHADE, FOAM, smoothstep(0.15, 0.8, key)); }
 /** Water with the light behind it: \`thin\` 1 where it is thinnest. */
 vec3 waterLit(vec3 n, vec3 way, float thin, float streak) {
   vec3 c = mix(DEEP, SEA, smoothstep(0.0, 0.35, thin)); c = mix(c, AQUA, smoothstep(0.25, 0.80, thin)); c = mix(c, GLASS, smoothstep(0.75, 1.05, thin) * 0.8);
