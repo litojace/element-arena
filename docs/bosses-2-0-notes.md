@@ -239,6 +239,9 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   changes its height.
 - Its hair's light stays on itself: no light on the floor at rest, and Ember
   Rain's sparks leave to the sides, so neither reads as a warning.
+- The light through its paper as its temper rises is cut to the lantern
+  (`lumiwick-hairdo/warmth.ts`): version 1's, cut for another body, showed as a
+  pale box beside the burnt rim.
 - Every flame thrown for the Flame Ring passes behind it, never across its face
   (`boss-skills/lumiwick/ring-thrown.ts`).
 - What sits on Tidelotl's head (the pearl, the open core's ring, the face) goes
