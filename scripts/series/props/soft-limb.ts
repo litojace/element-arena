@@ -16,7 +16,7 @@ import {
 import type { Armed, Point } from "../engine/arms";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { mix } from "../engine/time";
-import { drawFoot, type Toes } from "./foot";
+import { drawFoot, drawSole, type Toes } from "./foot";
 import { drawClaws, drawCreases } from "./paw-marks";
 import { LIMB_FURS, type LimbFur, type LimbKind } from "./furs";
 
@@ -227,6 +227,12 @@ export function drawSoftLimb(c: CanvasRenderingContext2D, limb: SoftLimb) {
   c.save();
   c.translate(from.x, from.y);
   c.scale(unit, unit);
+  // Straight at us, a leg is all behind its foot.
+  if (limb.toes === "up") {
+    drawSole(c, fur, { ...local(paw), turn: limb.sole ?? 0 }, CHAMPION_OUTLINE);
+    c.restore();
+    return;
+  }
   const claws = who === "mossloth" && kind === "arm";
   if (claws) atEnd(() => drawClaws(c, fur, limb.curls ?? 1));
   c.save();

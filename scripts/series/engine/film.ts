@@ -5,6 +5,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { CAPTION_FONT, drawCaptions, type Caption } from "./captions";
+import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
 import { FPS } from "./scene";
@@ -89,11 +90,15 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
     studio.limbsDrawn.length = 0;
+    if (studio.built) studio.built = [];
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
     scene.draw(at);
+    if (studio.built) drawConstructions(studio, studio.built);
     drawCaptions(c, t, captions);
   }
+  /** From now on, how each figure is built is drawn over it. */
+  const showConstruction = () => void (studio.built = []);
   /** Where each one's face parts sit on its head at `t`, nothing drawn. */
   async function faces(t: number) {
     const { poseAt } = await comeTo(t);
@@ -121,5 +126,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         ),
     };
   }
-  return { canvas, draw, faces, arms, seconds: script.seconds };
+  return {
+    ...{ canvas, draw, faces, arms, showConstruction },
+    seconds: script.seconds,
+  };
 }

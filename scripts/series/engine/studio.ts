@@ -6,6 +6,7 @@ import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
 import { drawSideBoard, paintBox, type Box } from "../props/box";
 import type { ArmPart, BentArm } from "./arms";
+import type { Built } from "./construction";
 import type { DrawnLimb } from "./limb-roots";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
@@ -103,6 +104,9 @@ export async function createStudio(
     armsDrawn: [] as (BentArm & { arm: ArmPart })[],
     /** How each arm and leg a scene bent leaves its body, for the same. */
     limbsDrawn: [] as DrawnLimb[],
+    /** Whoever this frame drew, once somebody asks to see how they are built
+     *  (engine/construction.ts). */
+    built: undefined as Built[] | undefined,
     /** The box with that number, painted once. */
     box(number: number) {
       let box = boxes.get(number);

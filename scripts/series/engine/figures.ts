@@ -67,6 +67,25 @@ const ANGLE: Record<Facing, number> = {
 const VIEWS = ["down", "left", "right"] as const;
 /** What a head carries on parts of their own. */
 const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
+/**
+ * The torso of the three, in rig units from its own joint, as the game draws
+ * it (measured on its pictures): from the front, and from the side toward its
+ * back and its belly.
+ */
+const TORSO = {
+  front: { over: 7.9, under: 16.6, back: 13.1, belly: 13.1 },
+  side: { over: 7.9, under: 16.4, back: 12.6, belly: 11.5 },
+} as const;
+/** Where a torso is, in rig units from its figure's foot: the middle of its
+ *  bottom, how high it is from there, how far its back and its belly are from
+ *  that middle, and how far it leans. */
+export interface Torso {
+  bottom: { x: number; y: number };
+  high: number;
+  back: number;
+  belly: number;
+  turn: number;
+}
 /** How far a head's picture may sit off its neck, in rig units. */
 const OFF_NECK = 0.01;
 /**
@@ -313,6 +332,30 @@ export async function createFigures(
         x: (m.tx - CELL.width * (cast.indexOf(id) + 0.5)) / CELL_SCALE,
         y: (m.ty - CELL.ground) / CELL_SCALE,
         turn: m.rotation,
+      };
+    },
+    /** Its torso just now. */
+    torso(id: CharacterId): Torso {
+      const image = imagesOf(id).get("body")!,
+        m = image.getWorldTransformMatrix(),
+        { x, y, turn } = this.joint(id, "body"),
+        // The game's drawing is as wide as its art says, before any squash.
+        rest =
+          (artWidths.get(image.texture.key)! * CELL_SCALE) / 2 / image.width,
+        wide = Math.abs(m.scaleX) / rest,
+        high = Math.abs(m.scaleY) / rest,
+        facing = poses.get(id)!.facing,
+        { over, under, back, belly } =
+          TORSO[facing === "left" || facing === "right" ? "side" : "front"];
+      return {
+        bottom: {
+          x: x - Math.sin(turn) * under * high,
+          y: y + Math.cos(turn) * under * high,
+        },
+        high: (over + under) * high,
+        back: back * wide,
+        belly: belly * wide,
+        turn,
       };
     },
     /** Draw again all that stands, after `drawOnly`. */

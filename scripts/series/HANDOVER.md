@@ -41,12 +41,31 @@ Every shot, from the stills on:
     it, and the far one is behind everything. Never a closed sausage laid on
     the chest: `check-arms.mts` lists each one as CLOSED and fails;
 - **Legs, the same rule** (owner, 27 Dec). From the hip at the body's bottom,
-  as long and thick as the game's, open or covered at the root, a big round
-  foot (next). Sitting in profile (`sits`): both along the floor, heels down
-  and toes up, one
-  shadow. Running (`runningLegs`): one pushes off behind, the other comes up in
+  hip width apart, the same place on the body in every pose, as long and thick
+  as the game's, open or covered at the root, a big round foot (below).
+  Running (`runningLegs`): one pushes off behind, the other comes up in
   front, the body leans. In the air (`hangingLegs`, `tuckedLegs`): both bent
   the same way. Look at a run frame by frame, not only at a still.
+- **Sitting** (owner, 27 Dec: the legs grew out of the belly; they belong down
+  at the bottom). Drawn from the game's own seat and measured on its bodies
+  ([sitting.jpg](sitting.jpg): each as it is, and how it is built):
+  - the weight is on the bottom: bottom, underside of the thigh and heel are on
+    ONE line, the ground the feet stood on. The body goes down; the legs do not
+    come up;
+  - the hip is in the torso's lowest quarter, by the buttock, under the belly.
+    These legs are half as long as the torso is high and may not grow, so the
+    near hip is about the middle of the bottom, not further back: from there
+    the foot just clears the belly;
+  - from the side: the thigh runs forward along the floor over the body's lower
+    side, in the body's own fur, no ink or color edge across the belly, whose
+    pale patch ends behind it; a short calf, heel down, toes up; the far leg
+    the same, a little ahead and mostly hidden. The arm hangs from the shoulder
+    and rests on the thigh or beside the hip;
+  - from the front: from the bottom's left and right corners toward us and a
+    little outward, so of each leg we see its sole; the belly rests between.
+  - `check-seats.mts` fails if a hip is too high, or bottom, thigh or heel off
+    that line. `stills.mts <folder> --construction <when>` draws the torso, the
+    joints and the ground over any shot.
 - **A foot is not a paw** (owner, 27 Dec: the game's feet are quite big and
   short; hands and feet of one size are wrong). A foot is the game's: a short
   stump and a big low loaf, about twice as long as a paw is wide, its sole flat
@@ -68,7 +87,7 @@ Every shot, from the stills on:
 - **Captions** are clear of faces and can be read twice. Music ends on its
   last note.
 - **The scripts** are green on the final film: `check-faces.mts`,
-  `check-arms.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
+  `check-arms.mts`, `check-seats.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
   frames but the cuts.
 
 Then a fresh look: the final file from its first frame, as somebody who has
@@ -170,6 +189,7 @@ npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
+npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
@@ -212,6 +232,9 @@ made again by the first command.
 - [x] Gate 1: the stills, on `episodes/ep1/shots/sheet.jpg`; the coordinator has it
 - [x] The owner's rule on arms, and the coordinator's six points on gate 1:
       every scene redone, the new stills beside the old ones sent
+- [ ] Sitting, redrawn from the body's build: `renders/ep1-sitting-anatomy-trial.jpg`
+      waits for the coordinator and the owner. Nothing else goes on before that.
+      (`renders/ep1-arms-legs-before-after.jpg` is from before it: don't use it)
 - [ ] Gate 2 again: a new moving cut. The first one
       (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't use it
 - [ ] Gate 3: the one render, after the coordinator's yes

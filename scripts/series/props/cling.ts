@@ -12,6 +12,9 @@ import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { bend, type ArmPart, type Point } from "../engine/arms";
+import type { Torso } from "../engine/figures";
+import { LEG } from "../engine/legs";
+import type { LegPart } from "../engine/limb-roots";
 import { lay } from "../engine/lay-parts";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
@@ -48,6 +51,7 @@ const ARMS = {
   near: { arm: "armL", from: { x: -7, y: 9 }, paw: { x: -8.6, y: -3.4 } },
 } as const satisfies Record<string, { arm: ArmPart; from: Point; paw: Point }>;
 interface Leg {
+  leg: LegPart;
   from: Point;
   knee: Point;
   ankle: Point;
@@ -55,24 +59,38 @@ interface Leg {
 }
 const LEGS = {
   far: {
-    from: { x: 14, y: 7 },
-    knee: { x: 18, y: 3 },
-    ankle: { x: 16.5, y: 0 },
-    toes: { x: 17, y: -2.2 },
+    leg: "legR",
+    from: { x: 16.6, y: 7.2 },
+    knee: { x: 19.8, y: 3.8 },
+    ankle: { x: 19.3, y: 0 },
+    toes: { x: 20.2, y: -2.2 },
   },
   near: {
-    from: { x: 9.4, y: 8.6 },
-    knee: { x: 9, y: 5 },
-    ankle: { x: 8.4, y: 1.2 },
+    leg: "legL",
+    from: { x: 12.2, y: 10 },
+    knee: { x: 12.4, y: 5.8 },
+    ankle: { x: 11.4, y: 1.6 },
     /** Its toes point up over the wood, its sole against it. */
     sole: Math.PI - 0.12,
   },
 } as const satisfies Record<string, Leg & { toes?: Point }>;
+/** A leg from its hip over its knee to its sole, against the game's. */
+const longOf = (...[hip, knee, ankle]: [Point, Point, Point]) =>
+  (Math.hypot(knee.x - hip.x, knee.y - hip.y) +
+    Math.hypot(ankle.x - knee.x, ankle.y - knee.y) +
+    LEG.ankle) /
+  LEG.long;
 /** The far ones' ends over the wood: a paw's and a foot's width. */
 const GRIPS = {
   arm: { half: 7.6, high: 8 },
   leg: { half: FOOT.half, high: 8.6 },
 } as const;
+/** For engine/construction.ts: the same torso as standing, on its back, its
+ *  bottom at the right. */
+const TORSO: Torso = {
+  bottom: { x: 19, y: 15 },
+  ...{ high: 35.5, back: 12.4, belly: 12.4, turn: -Math.PI / 2 },
+};
 const TAIL_ROOT: Point = { x: 17, y: 17 };
 
 export async function paintCling() {
@@ -88,14 +106,29 @@ export async function paintCling() {
       const arm = ({ arm, from, paw }: (typeof ARMS)[keyof typeof ARMS]) => {
         const bent = bend("voltkit", s, own(from), own(paw), 1);
         studio.armsDrawn.push({ ...bent, arm });
+        const joints = [bent.from, bent.elbow, bent.paw] as const;
+        studio.limbsDrawn.push({
+          ...{ who: "voltkit", part: arm, long: bent.long },
+          ...{ lies: "across", overBody: true, joints },
+        });
         drawSoftLimb(c, { ...bent, kind: "arm", lies: "across" });
         return bent;
       };
-      const leg = ({ from, knee, ankle, sole }: Leg) =>
-        drawSoftLimb(c, {
-          ...{ who: "voltkit", kind: "leg", size: s, lies: "across" },
-          ...{ from: own(from), elbow: own(knee), paw: own(ankle), sole },
+      const leg = (
+        { leg, from, knee, ankle, sole }: Leg,
+        lies: "across" | "behind",
+      ) => {
+        const joints = [own(from), own(knee), own(ankle)] as const,
+          [hip, elbow, paw] = joints;
+        studio.limbsDrawn.push({
+          ...{ who: "voltkit", part: leg, long: longOf(from, knee, ankle) },
+          ...{ lies, overBody: lies === "across", joints },
         });
+        drawSoftLimb(c, {
+          ...{ who: "voltkit", kind: "leg", size: s, lies },
+          ...{ from: hip, elbow, paw, sole },
+        });
+      };
       const laid = (
         parts: readonly Part[],
         joint: Part,
@@ -121,7 +154,7 @@ export async function paintCling() {
         drawStaticFur(c, t, { ...body, rx: 19 * s, ry: 14 * s }, p.fluff);
       }
       const farArm = arm(ARMS.far);
-      leg(LEGS.far);
+      leg(LEGS.far, "behind");
       put(c, pole);
       over("arm", farArm.paw);
       over("leg", own(LEGS.far.toes));
@@ -131,7 +164,7 @@ export async function paintCling() {
       c.scale(s, s);
       put(c, body);
       c.restore();
-      leg(LEGS.near);
+      leg(LEGS.near, "across");
       const neck = own(at.neck);
       if (p.fluff) {
         const middle = {
@@ -144,6 +177,7 @@ export async function paintCling() {
       laid(["scarf"], "scarf", at.scarf);
       laid(HEAD, "head", at.neck);
       studio.figures.drawAgain();
+      studio.built?.push({ p, view: c.getTransform(), torso: TORSO });
     },
   };
 }

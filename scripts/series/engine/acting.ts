@@ -43,14 +43,24 @@ export function stride(s: MoveStage, t: number, steps: number, wide = 0.5) {
   s.p.armR.rotation -= swing * wide * 0.9;
   s.move(0, -Math.abs(Math.cos(t * Math.PI * steps)) * wide * 5);
 }
-/** How much further down a body goes for its seat to be on the ground, seen
- *  from the side, in rig units: the game's stands on its turned legs. */
-const SEAT_DROPS = 4.2;
-/** Sits on the ground, `k` of the way down. (From the side its place says
- *  that it `sits` too, for its legs: engine/legs.ts.) */
+/** How much further down a body goes for its bottom to be on the ground its
+ *  feet stood on (GROUND in engine/legs.ts), in rig units: the game's rests on
+ *  its turned legs. */
+const SEAT_DROPS = 3.75;
+/** Mossloth's arms are long: turned out this much further, radians, its claws
+ *  lie on the ground beside it, or on its leg, not in the ground. */
+const LONG_ARMS = { front: 0.32, side: 0.24 } as const;
+/** Sits on the ground, `k` of the way down. (Its place says that it `sits`
+ *  too, for its legs: engine/legs.ts.) */
 export function seated(s: MoveStage, id: CharacterId, k = 1) {
   seatPose(id, s, k);
-  if (s.facing === "left" || s.facing === "right") s.move(0, SEAT_DROPS * k);
+  s.move(0, SEAT_DROPS * k);
+  if (id !== "mossloth") return;
+  const { armL, armR } = s.p;
+  if (s.facing === "down") {
+    armL.rotation += LONG_ARMS.front * k;
+    armR.rotation -= LONG_ARMS.front * k;
+  } else armR.rotation -= LONG_ARMS.side * k;
 }
 /** Asleep where it sits: eyes shut, its head sunk, breath slow and deep. */
 export function asleep(s: MoveStage, id: CharacterId, t: number, pace = 1.1) {

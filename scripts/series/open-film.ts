@@ -49,6 +49,11 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, arms: await film.arms(t) });
         return seen;
       }, times),
+    /** From now on, how each figure is built is drawn over it. */
+    showConstruction: () =>
+      page.evaluate(() =>
+        (window as unknown as { film: Film }).film.showConstruction(),
+      ),
     /** The frame at `t`, encoded. */
     async frame(t: number, type: "image/png" | "image/jpeg"): Promise<Buffer> {
       const url = await page.evaluate(

@@ -7,7 +7,7 @@
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { SoftLimb } from "../props/soft-limb";
-import type { ArmPart, Armed } from "./arms";
+import type { ArmPart, Armed, Point } from "./arms";
 
 export type LegPart = "legL" | "legR";
 export interface DrawnLimb {
@@ -18,6 +18,8 @@ export interface DrawnLimb {
   overBody: boolean;
   /** How long it is from its joint, against the game's own at rest. */
   long: number;
+  /** Its joints in the place's units, for the construction lines. */
+  joints: readonly [root: Point, bend: Point, end: Point];
 }
 /** A line all round it, on its own body: a sausage laid on a belly. */
 export const closedOnItsBody = ({ lies, overBody }: DrawnLimb) =>

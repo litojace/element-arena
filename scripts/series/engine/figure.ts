@@ -4,6 +4,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
+import { drawSittingLeg } from "../props/sitting-leg";
 import { drawSoftLimb } from "../props/soft-limb";
 import {
   bendArm,
@@ -63,7 +64,7 @@ function drawArms(studio: Studio, arms: Arms, p: Placed, layer: ArmLayer) {
       studio.armsDrawn.push({ ...bent, arm: pose.arm });
       studio.limbsDrawn.push({
         ...{ who: bent.who, part: pose.arm, long: bent.long },
-        ...{ lies, overBody },
+        ...{ lies, overBody, joints: [bent.from, bent.elbow, bent.paw] },
       });
     }
 }
@@ -71,10 +72,23 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
   const { long, ...bent } = bendLeg(studio, p, pose),
     overBody = !!pose.near,
     lies = liesWhen(overBody);
-  drawSoftLimb(studio.c, { ...bent, kind: "leg", lies });
+  const { who, from: hip, size } = bent;
+  if (pose.seated && pose.toes !== "up")
+    drawSittingLeg(studio.c, {
+      ...{ who, hip, size, near: overBody },
+      ahead: bent.paw.x > hip.x ? 1 : -1,
+    });
+  else drawSoftLimb(studio.c, { ...bent, kind: "leg", lies });
   studio.limbsDrawn.push({
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
+    joints: [bent.from, bent.elbow, bent.paw],
   });
+}
+/** Its legs alone, the far one first, or only those over its body: for
+ *  engine/measure-seats.ts. */
+export function drawLegs(studio: Studio, p: Placed, which: "all" | "near") {
+  for (const pose of legsOf(p, studio.figures.facing(p.id)))
+    if (which === "all" || pose.near) drawLeg(studio, p, pose);
 }
 /** The middle of what sits on its brow, from its neck, in rig units. */
 export const BROW = { x: 0, y: -31 } as const;
@@ -92,6 +106,7 @@ export function drawFigure(studio: Studio, arms: Arms, p: Placed) {
       : ALL_PARTS,
   );
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
+  studio.built?.push({ p, view: studio.c.getTransform() });
 }
 type Turned = Partial<Record<Part, number>>;
 function browOf(studio: Studio, p: Placed) {
