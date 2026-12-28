@@ -15,6 +15,8 @@ type Pose = Partial<InkPose>;
 
 /** Where the light that gives it a shadow is, from its feet: above, left. */
 const LIGHT = { x: -120, y: -70 };
+/** Turned a little to us from either side: in profile its dark face is lost. */
+const SEEN_FROM = { ...ANGLE, right: Math.PI / 4, left: (3 * Math.PI) / 4 };
 /** Its ink spreads a little in front of it: how far up that puts its foot. */
 const PUDDLE = 9;
 /** How long it takes to go from one held pose to the next. */
@@ -122,12 +124,15 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
         paintInkpurr(layer, copy ? "copy" : "real", {
           x: 0,
           y: 0,
-          angle: ANGLE[order.facing],
+          angle: SEEN_FROM[order.facing],
           clock,
           phase: 1,
           gilded: false,
           alpha: 1,
           cheap: true,
+          // No ink runs off it: a drop would land in the air beside a hedge or
+          // a roof, and dry on the ground as a dark spot at a copy's foot.
+          crowd: true,
           reduced: false,
           windup: 0,
           castAge: 99,

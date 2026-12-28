@@ -218,15 +218,7 @@ export const CHAPTER_3_OPENING: Comic = {
               mood: "happy",
               noShadow: "a copy",
               beats: [{ at: PHFF.at - 280, pose: "skill0" }],
-              spot: { x: 47, bottom: 41, height: 25 },
-            },
-            {
-              who: "inkpurrCopy",
-              pose: "idle",
-              facing: "down",
-              mood: "happy",
-              noShadow: "a copy",
-              spot: { x: 72, bottom: -3, height: 42 },
+              spot: { x: 45.8, bottom: 47.4, height: 25 },
             },
             {
               who: "inkpurrCopy",
@@ -234,7 +226,15 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "left",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x: 89.5, bottom: -3, height: 46 },
+              spot: { x: 66, bottom: -13, height: 43 },
+            },
+            {
+              who: "inkpurrCopy",
+              pose: "idle",
+              facing: "down",
+              mood: "happy",
+              noShadow: "a copy",
+              spot: { x: 85.5, bottom: -13, height: 43 },
             },
             {
               // Over your shoulder: only the top of your head.
@@ -320,7 +320,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x: 7, bottom: 53, height: 21 },
+              spot: { x: 7, bottom: 53, height: 20 },
             },
             {
               who: "duskveil",
@@ -349,7 +349,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x: 20, bottom: 53, height: 19 },
+              spot: { x: 20, bottom: 53, height: 20 },
             },
             {
               who: "you",

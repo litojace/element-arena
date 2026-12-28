@@ -10,7 +10,7 @@
  */
 import { css, hex, rng, tone, type Ctx, type RGB } from "./brush";
 import { duskveilLantern, OWN, OWN_FLAME } from "./duskveil-lantern";
-import { rod, type Pt } from "./gardens-build";
+import { rod, stoneBlock, type Pt } from "./gardens-build";
 import { stoneLantern } from "./gardens-lanterns";
 import { grown, sprigs } from "./gardens-leaves";
 import { GARDEN } from "./gardens-palette";
@@ -26,11 +26,35 @@ import type { ScenePicture } from "./scene-picture";
 
 type Near = Lamps<"near">;
 
+/** Where the lantern stands in its picture, and how tall it is. */
+const STONE = { x: 500, foot: 760, h: 640 };
+
+/**
+ * A flat stone laid on its ridge, over the finial: a copy sits up there, and
+ * its pot needs a top wider than its foot.
+ */
+function capstone(c: Ctx) {
+  const s = STONE.h / 100;
+  /** A course from `y0` to `y1` up the lantern, its half widths there. */
+  const course = (y0: number, y1: number, under: number, over: number): Pt[] =>
+    (
+      [
+        [-over, y1],
+        [over, y1],
+        [under, y0],
+        [-under, y0],
+      ] as const
+    ).map(([x, y]) => [STONE.x + x * s, STONE.foot - y * s]);
+  stoneBlock(c, course(92.4, 98, 9, 11.5), 9, -0.28, 0.04, 2);
+  stoneBlock(c, course(98, 103.5, 14.5, 14), 10, 0.14, 0.14, 2);
+}
+
 const LANTERN: NightScene<"near"> = {
   w: 1000,
   h: 720,
   daylight(c, lamps) {
-    const lamp = stoneLantern(c, 500, 760, 640, 3);
+    const lamp = stoneLantern(c, STONE.x, STONE.foot, STONE.h, 3);
+    capstone(c);
     // (Its light has gone by the picture's edge.)
     lamps.add("near", { ...lamp, reach: 470, halo: 330, pool: undefined });
   },

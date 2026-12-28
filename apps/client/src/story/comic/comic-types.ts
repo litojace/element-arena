@@ -232,6 +232,9 @@ export interface ComicActor {
    * that stays where it stands.
    */
   lamp?: number;
+  /** With a `lamp`: the story is about its shadow, so it is long, dark and
+   *  sharp enough to read (Inkpurr's: only the real one has one). */
+  clearShadow?: true;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.
