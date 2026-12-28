@@ -238,9 +238,8 @@ leaves, and fades. `tests/unit/story-comic-calm.test.ts` lists what each comic
 leaves out, falling stones and the like; a new one goes on its list only if no
 line speaks of it.
 
-**Every comic in the list is read by a test**, in six languages at 667×375,
-in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
-(`tests/visual/story-comics-every.spec.ts`):
+**Every comic in the list is read by a test**, in six languages at 667×375
+and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
 measures them from what is drawn), and the rules above. Ears, crests and
