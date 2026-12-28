@@ -129,7 +129,8 @@ function listTests() {
   return tests.map((t) => testKey(t.file, t.titles));
 }
 
-function readDurations() {
+/** Each test's last measured time on CI, in seconds; {} without the file. */
+export function readDurations() {
   try {
     return JSON.parse(readFileSync(DURATIONS, "utf8"));
   } catch {
