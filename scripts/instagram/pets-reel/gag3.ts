@@ -4,10 +4,19 @@
  * with a quack and the Shellkin tucks into its shell (the pets' own tuck);
  * Terradon looks round for it, one way then the other; the shell peeks out
  * (the tuck's own end) and Terradon laughs. The pond is the Plaza's own:
- * its painted water, lily pads and duck (plaza/painted).
+ * its own water, lily pads and duck, as the game draws them.
  */
 import { PLAZA_POND } from "../../../packages/shared/src/plaza";
-import { ease, lerp, type G } from "../christmas-reel/kit";
+import {
+  createPlazaWater,
+  FLAT,
+} from "../../../apps/client/src/plaza/plaza-water";
+import {
+  drawRings,
+  drawWake,
+} from "../../../apps/client/src/water/water-marks";
+import { waterPicturesReady } from "../../../apps/client/src/water/water-pictures";
+import { ease, H, lerp, W, type G } from "../christmas-reel/kit";
 import { hop } from "../christmas-reel/cast";
 import {
   drawFilmRig,
@@ -32,6 +41,9 @@ const LILIES: [number, number, number][] = [
   [140, -20, 13],
 ];
 
+/** Nobody fishes here: the bobber is out of the picture and never out. */
+const NO_BOBBER = { x: PLAZA_POND.x, y: PLAZA_POND.y, r: 62, out: false };
+
 export async function makeGag3() {
   const [plaza, terradon, terradonFront, shell] = await Promise.all([
     makePlaza(),
@@ -40,6 +52,16 @@ export async function makeGag3() {
     makePet("pet-shellkin-sandy", 5),
   ]);
   const water = await plaza.sprite("pond-water:220:118");
+  await waterPicturesReady();
+  const pond = createPlazaWater(PLAZA_POND, (q) =>
+    q.drawImage(
+      water.im,
+      PLAZA_POND.x - water.s.ax,
+      PLAZA_POND.y - water.s.ay,
+      water.s.w,
+      water.s.h,
+    ),
+  );
   const lilies = await Promise.all(
     LILIES.map(([, , r], i) => plaza.sprite(`lily:${r}:${i % 2 === 0}`)),
   );
@@ -132,7 +154,7 @@ export async function makeGag3() {
     }
     return {
       x: lerp(AWAY.x, NOSE.x, k),
-      y: lerp(AWAY.y, NOSE.y, k) + 2 * Math.sin(t * 4),
+      y: lerp(AWAY.y, NOSE.y, k),
       right: !left,
     };
   };
@@ -141,61 +163,70 @@ export async function makeGag3() {
     length: G3.end,
     frame(g: G, t: number) {
       plaza.ground(g, VIEW);
-      // The water: its painted picture, lily pads bobbing, ripples drifting.
-      const { x, y, rx, ry } = PLAZA_POND;
-      plaza.put(g, VIEW, water, x, y);
-      const c0 = toFilm(VIEW, x, y);
-      g.save();
-      g.beginPath();
-      g.ellipse(c0.x, c0.y, rx * VIEW.scale, ry * VIEW.scale, 0, 0, 7);
-      g.clip();
-      g.strokeStyle = "rgba(255,255,255,.3)";
-      g.lineWidth = 1.5 * VIEW.scale;
-      g.lineCap = "round";
-      g.beginPath();
-      for (let i = 0; i < 18; i++) {
-        const yy = y - ry + 16 + ((i * 37) % (ry * 2 - 30)),
-          xx = x - rx + ((i * 97 + t * (8 + (i % 3) * 3)) % (rx * 2)),
-          w = 14 + (i % 4) * 6;
-        const a = toFilm(VIEW, xx - w, yy),
-          m = toFilm(VIEW, xx, yy - 3 - Math.sin(t * 1.5 + i) * 1.5),
-          b = toFilm(VIEW, xx + w, yy);
-        g.moveTo(a.x, a.y);
-        g.quadraticCurveTo(m.x, m.y, b.x, b.y);
-      }
-      g.stroke();
-      LILIES.forEach(([px, py], i) =>
-        plaza.put(
-          g,
-          VIEW,
-          lilies[i],
-          x + px,
-          y + py + Math.sin(t * 1.2 + i) * 1.5,
-        ),
-      );
+      // The water is the game's own (plaza/plaza-water.ts), laid as
+      // plaza-scene.ts drawPond lays it (the reeds by the bank are left out:
+      // they would hide the Shellkin). The duck's wake fades as it stops.
+      const { x, y, rx, ry } = PLAZA_POND,
+        wet = { time: t + 3, low: false, calm: false, night: 0 },
+        lift = (px: number, py: number) => pond.lift(px, py, wet);
+      const world = (draw: (q: CanvasRenderingContext2D) => void) => {
+        const q = g as CanvasRenderingContext2D;
+        q.save();
+        q.translate(W / 2, H / 2);
+        q.scale(VIEW.scale, VIEW.scale);
+        q.translate(-VIEW.x, -VIEW.y);
+        draw(q);
+        q.restore();
+      };
+      const inPond = (q: CanvasRenderingContext2D) => {
+        q.beginPath();
+        q.ellipse(x, y, rx, ry, 0, 0, 7);
+        q.clip();
+      };
       const d = duck(t);
+      world((q) => pond.draw(q, wet, [], NO_BOBBER));
+      world((q) => {
+        // Rings spread from the duck at each quack.
+        inPond(q);
+        for (const at of [G3.quack, G3.quack2]) {
+          const ring = (t - at) / 1.6;
+          if (ring > 0 && ring < 1)
+            drawRings(q, "day", NOSE.x, NOSE.y + 3, 6, 46, FLAT, ring, 0.95);
+        }
+      });
+      LILIES.forEach(([px, py], i) =>
+        plaza.put(g, VIEW, lilies[i], x + px, y + py + lift(x + px, y + py)),
+      );
+      world((q) => pond.sun(q, wet));
+      const next = duck(t + 0.04),
+        pace = Math.hypot(next.x - d.x, next.y - d.y) / 0.04,
+        floats = d.y + lift(d.x, d.y) * 0.6;
+      world((q) => {
+        inPond(q);
+        const way = d.right ? 0.1 : Math.PI - 0.1,
+          strong = 0.85 * Math.min(1, pace / 45);
+        if (strong > 0.02)
+          drawWake(
+            q,
+            "day",
+            d.x + Math.cos(way) * 14,
+            d.y,
+            way,
+            92,
+            FLAT * 1.5,
+            strong,
+          );
+      });
       // One duck: its picture faces right, mirrored while it paddles left.
       if (!d.right) {
-        const f = toFilm(VIEW, d.x, d.y);
+        const f = toFilm(VIEW, d.x, floats);
         g.save();
         g.translate(f.x, 0);
         g.scale(-1, 1);
         g.translate(-f.x, 0);
-        plaza.put(g, VIEW, duckL, d.x, d.y);
+        plaza.put(g, VIEW, duckL, d.x, floats);
         g.restore();
-      } else plaza.put(g, VIEW, duckL, d.x, d.y);
-      g.restore();
-      // A ring on the water round the duck at each quack.
-      for (const at of [G3.quack, G3.quack2]) {
-        const ring = (t - at) / 0.6;
-        if (ring <= 0 || ring >= 1) continue;
-        const p = toFilm(VIEW, NOSE.x + 4, NOSE.y + 4);
-        g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - ring)})`;
-        g.lineWidth = 6;
-        g.beginPath();
-        g.ellipse(p.x, p.y, 60 + 160 * ring, 22 + 60 * ring, 0, 0, 7);
-        g.stroke();
-      }
+      } else plaza.put(g, VIEW, duckL, d.x, floats);
       const c = champ(t);
       const sx = shellX(t),
         sy = shellY(t);
