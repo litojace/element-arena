@@ -89,7 +89,6 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
     mouth: "#8a2413",
     tongue: "#ff8f7a",
     tooth: "#fffdf4",
-    cream: ["#c98a3a", "#ffe9b8", "#ffffff"],
   },
   ck: {
     glass: {
@@ -143,6 +142,5 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
     mouth: "#243c96",
     tongue: "#8fb0ff",
     tooth: "#f8fcff",
-    cream: ["#5a7cc4", "#d8ecff", "#ffffff"],
   },
 };
