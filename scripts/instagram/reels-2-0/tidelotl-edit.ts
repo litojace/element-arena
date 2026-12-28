@@ -1,4 +1,4 @@
-/** The Tidelotl fight (tidelotl-reel.ts) whole, with its words and song. */
+/** The fight with Crabalot (once Tidelotl; tidelotl-reel.ts) whole, with its words and song. */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
 import { UNDER_BAR } from "./boss-bar";
@@ -50,7 +50,7 @@ export const TIDELOTL_EDITS: Record<string, Reel> = {
       end: { colour, seconds: 2.2 },
     },
     {
-      name: "Tidelotl",
+      name: "Crabalot",
       line: ["Raid boss. Four of you.", "Get it out of the water."],
       focus: 860,
       colour,

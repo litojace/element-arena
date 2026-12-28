@@ -117,7 +117,7 @@ npx tsx scripts/instagram/reels-2-0/edit.ts trial-cragmuff
 ultimates, the last of which wins it;
 `cragmuff-edit.ts` is its cut (`cragmuff`). Cast it on a game with the fix that
 turns Cragmuff down its charge lane (#1796). `tidelotl-reel.ts` and
-`tidelotl-edit.ts` (`tidelotl`) are Tidelotl's: two dives and two ultimates.
+`tidelotl-edit.ts` (`tidelotl`) are Crabalot's, as 2.0 calls Tidelotl (ids and file names stay): two dives and two ultimates.
 
 Each boss's film opens on what only that boss does, and has its own story,
 heroes, song and order of moves.
