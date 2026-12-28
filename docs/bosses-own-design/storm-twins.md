@@ -41,17 +41,23 @@ look aside at rest. From behind neither has a face.
 ## Every picture that shows them
 
 The game draws the pair live in a raid, the raid guide, the results and the
-comics, so those follow by themselves. The rest, on this branch:
+comics, so those follow by themselves. The rest are made again by script, none
+painted by hand (before and after: `storm-twins-pictures.webp`):
 
-| Picture                                                                   | Files                                               | How                                                          | Size of the job                                                                                 |
-| ------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Raid splash, `src/art/raid-splash/storm-twins*`                           | 1 painting, 4 cuts                                  | Painted by hand; cuts by `docs/ui-remodel/tools/boss-art.py` | Large: a new painting                                                                           |
-| Avatars 25, 51 (Fizz), 26, 52 (Crackle), 77 (both)                        | 5                                                   | From the rig, as the six in `scripts/avatar-art`             | Medium: five poses and scenes                                                                   |
-| Website boss card, `img/bosses/storm-twins`                               | 1, in its formats                                   | `make-images.py`, from the splash                            | Small, after the splash                                                                         |
-| Website raid stage, `img/raids/storm-twins-fight-*`                       | 2 sizes, in their formats                           | `scripts/site-clips/scenes.spec.ts`, `make-scenes.py raids`  | Small: one scene, one frame picked by eye                                                       |
-| The Conductor frame a player can own, `src/frames/boss-conductor-frame-*` | 3 of its 12 layers: `jellies`, `curls`, `low-curls` | `scripts/boss-frames/conductor.mjs`                          | Medium: two tiny jellies and their curls, which could take the prongs, the outlet and the cords |
-| Loading painting references, `scripts/loading-art/references.ts`          | 1 reference                                         | From the rig                                                 | Small, only if a painting shows them                                                            |
-| Posters, `scripts/posters`                                                | None of its own                                     | Uses the Twins' splash as its model of style                 | Nothing to do                                                                                   |
+- **Raid splash**, `src/art/raid-splash/storm-twins*` (4 cuts): the arena is the
+  old painting's, the twins are cut from the rig (`scripts/boss-art/`,
+  [raid-boss-splash.md](../raid-boss-splash.md)).
+- **Avatars** 25, 51 (Fizz), 26, 52 (Crackle) and 77 (both):
+  `scripts/avatar-art/paint.py`. Same names, themes and prices.
+- **Website boss card**, `img/bosses/storm-twins`: the splash's portrait.
+- **Website raid stage**, `img/raids/storm-twins-fight-*`: a new take
+  (`scripts/site-clips/scenes.spec.ts`), frame 61 (`make-scenes.py`).
+- **The Conductor frame**, layers `jellies`, `curls` and `low-curls`:
+  `scripts/boss-frames/conductor.mjs`.
+
+Left alone: the loading painting's reference (`scripts/loading-art/references.ts`),
+needed only if a painting shows them, and the posters, which use the splash only
+as a model of style.
 
 Do not show them: the README (its raid is Lumiwick), the painted stickers, and
 the skills' sheet (`boss-skills/sheets/storm-twins.webp`: cymbals, chains,
