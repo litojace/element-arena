@@ -1,6 +1,5 @@
 // The casts a visual run or a review script can ask for by name.
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { REDESIGNS } from "../../../apps/client/src/champion-redesign/index";
 import { POLISHED } from "../../../apps/client/src/champion-redesign/plush/index";
 import {
   useRedesign,
@@ -8,12 +7,11 @@ import {
 } from "../../../apps/client/src/champion-redesign/registry";
 
 /**
- * Version 1's champions, the first sketches, and direction A ("polished"), the
- * game's own. A champion a cast has no design of is drawn as in version 1.
+ * Version 1's champions, and direction A ("polished"), the game's own. A
+ * champion a cast has no design of is drawn as in version 1.
  */
 const CASTS = {
   classic: {},
-  sketch: REDESIGNS,
   polished: POLISHED,
 } satisfies Record<string, Partial<Record<CharacterId, Redesign>>>;
 export type RedesignCast = keyof typeof CASTS;
