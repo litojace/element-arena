@@ -44,7 +44,7 @@ export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
   seconds: NINE.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [NINE.toBox, NINE.all, NINE.toPyranda],
+  cuts: [NINE.toBox, NINE.all, NINE.mossloths, NINE.toPyranda],
   lines: [
     {
       id: "volt-number",
