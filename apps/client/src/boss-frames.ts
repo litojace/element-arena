@@ -18,5 +18,5 @@ export const BOSS_FRAMES: Record<
   somnara: { body: [0.57, 0.4], face: [0.64, 0.3975], zoom: 1.07 },
   prismatail: { body: [0.475, 0.44], face: [0.675, 0.462969], zoom: 1.04 },
   emberwing: { body: [0.42, 0.39], face: [0.508, 0.3775], zoom: 1.04 },
-  "storm-twins": { body: [0.487, 0.43], face: [0.552, 0.456875], zoom: 1.04 },
+  "storm-twins": { body: [0.478, 0.43], face: [0.478, 0.42], zoom: 1.04 },
 };

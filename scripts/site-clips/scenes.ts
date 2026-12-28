@@ -17,6 +17,7 @@ export const CLEAN = `
 `;
 
 export type Fighter = [name: string, id: string, x: number, y: number];
+type Spot = [x: number, y: number];
 export type Scene = {
   name: string;
   room: [kind: "pvp" | "raid" | "spire", options: Record<string, unknown>];
@@ -27,8 +28,8 @@ export type Scene = {
   /** The raid boss fights back from the capture's start (the climbers then
    * only use basics, so nothing covers it). */
   bossAttack?: "any";
-  /** Where the boss is kept. */
-  bossSpot?: [number, number];
+  /** Where the boss is kept: a spot for each of its bodies. */
+  bossSpots?: Spot[];
   /** Frames to capture, and ticks between them (default TICKS, 1). */
   frames?: number;
   every?: number;
@@ -142,11 +143,16 @@ export const RAID_SCENES: Scene[] = [
  * Where a boss is kept, for the picture. A boss with nothing to aim at looks
  * at the court's middle (attacksStep in the server's raid.ts), so Snoozaku
  * stands just above it to show its face. Lumiwick hovers off to the right:
- * kept among the climbers, all five fit the narrower stages.
+ * kept among the climbers, all five fit the narrower stages. The Storm Twins
+ * chase the same climber, one over the other: kept side by side, both show.
  */
-const BOSS_SPOTS: Record<string, [number, number]> = {
-  somnara: [835, 405],
-  emberwing: [815, 420],
+const BOSS_SPOTS: Record<string, Spot[]> = {
+  somnara: [[835, 405]],
+  emberwing: [[815, 420]],
+  "storm-twins": [
+    [722, 420],
+    [882, 420],
+  ],
 };
 
 /**
@@ -158,7 +164,7 @@ const BOSS_SPOTS: Record<string, [number, number]> = {
 export const BOSS_SKILL_SCENES: Scene[] = RAID_SCENES.map((r) => ({
   ...r,
   name: `boss-${r.boss}`,
-  bossSpot: BOSS_SPOTS[r.boss!],
+  bossSpots: BOSS_SPOTS[r.boss!],
   bossAttack: "any",
   frames: 80,
   every: 3,
@@ -224,7 +230,10 @@ export async function stage(page: Page, s: Scene) {
           w.__shot.cast = true;
           a.nextAttack = a.time + 0.2;
         }
-        if (s.bossSpot) [a.boss().x, a.boss().y] = s.bossSpot;
+        const bodies = a.raid.twins ? a.twins() : [a.boss()];
+        s.bossSpots?.forEach(([x, y], i) => {
+          if (bodies[i]) Object.assign(bodies[i], { x, y });
+        });
         // Tidelotl dives as the fight warms up: keep it above the water, so
         // the picture shows the boss (the website's raid stage).
         if (s.boss === "tidewyrm") {
