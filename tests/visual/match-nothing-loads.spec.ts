@@ -47,12 +47,18 @@ import {
  * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
-/** The teams fight: how long everyone is in stealth, then out of it, steps. */
-const VEIL_STEPS = 12;
 /**
- * …and how many figures have to begin to fade in it. A runner that draws two
- * frames a second sees few of them in FIGHT_MS (CI, 27 Dec: 8, then none), so
- * there the fight goes on until they have been drawn, for FADES_MS at most.
+ * The teams fight: everyone is in stealth, then out of it, for this many steps
+ * and drawn frames at least. In steps alone, a slow runner's frames fell in
+ * time with the change and always saw the same half of it: no figure ever
+ * began to fade (CI, 27 Dec: 8, then none). A ghost starts to ease on the
+ * first frame that shows the stealth, so it is half gone on the next.
+ */
+const VEIL_STEPS = 12;
+const VEIL_FRAMES = 3;
+/**
+ * How many figures have to begin to fade in it. Where few frames are drawn in
+ * FIGHT_MS, the fight goes on until they have, for FADES_MS at most.
  */
 const FADES = 9;
 const FADES_MS = 60_000;
@@ -387,7 +393,7 @@ const champions = (page: Page): Promise<string[]> =>
 /** Everyone runs in circles, aims round the court and casts everything. */
 async function fight(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ tickHz, snapshotHz, mode, veilSteps }) => {
+    async ({ tickHz, snapshotHz, mode, veilSteps, veilFrames }) => {
       const w = window as any;
       clearInterval(w.__brief);
       const m = await import("/rooms.ts");
@@ -400,7 +406,10 @@ async function fight(page: Page, mode: Mode) {
         a.phase = "playing";
         a.deadline = a.time + 1e6;
       }
-      let tick = 0;
+      let tick = 0,
+        drawn = 0;
+      w.__perfGame.events.on("poststep", () => drawn++);
+      const veil = { on: false, tick, drawn };
       const step = () => {
         tick++;
         a.players.forEach((p: any, i: number) => {
@@ -459,12 +468,15 @@ async function fight(page: Page, mode: Mode) {
             w.__holdUntil = performance.now() + 400;
         }
         // (After the step: whoever acts in one is out of stealth.)
-        if (mode === "teams")
+        if (mode === "teams") {
+          if (tick - veil.tick >= veilSteps && drawn - veil.drawn >= veilFrames)
+            Object.assign(veil, { on: !veil.on, tick, drawn });
           for (const p of a.players) {
             p.statuses = p.statuses.filter((s: any) => s.kind !== "stealth");
-            if (Math.floor(tick / veilSteps) % 2)
+            if (veil.on)
               p.statuses.push({ kind: "stealth", until: a.time + 1, value: 1 });
           }
+        }
         if (tick % Math.round(tickHz / snapshotHz)) return;
         w.__snap = w.__pack();
         w.__push();
@@ -485,6 +497,7 @@ async function fight(page: Page, mode: Mode) {
       snapshotHz: RULES.snapshot,
       mode,
       veilSteps: VEIL_STEPS,
+      veilFrames: VEIL_FRAMES,
     },
   );
 }
