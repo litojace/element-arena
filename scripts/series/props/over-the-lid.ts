@@ -6,6 +6,7 @@
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { ArmPart, BentArm, Point } from "../engine/arms";
+import { isLeftOut } from "../engine/lay-arm";
 import { EARS, lay, turnAbout } from "../engine/lay-parts";
 import { BONES, type Bones } from "../engine/skeleton";
 import type { Placed } from "../engine/stage";
@@ -97,6 +98,7 @@ export function overTheLid() {
       };
     studio.armsDrawn.push({ ...bent, arm: it.arm });
     studio.limbsDrawn.push(hiddenLimb(it.arm, [from, elbow, paw]));
+    if (isLeftOut(studio, "voltkit", it.arm)) return;
     drawBuiltArm(studio.c, {
       ...bent,
       lies: "behind",

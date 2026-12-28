@@ -12,6 +12,7 @@ import { loadFonts, type FontUrls } from "./fonts";
 import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
+import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
 import type { SceneFilm, ScenePicture } from "./stage";
@@ -158,6 +159,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     const stacked = [...studio.stacked];
     return { limbs: await measureOrder(studio, built), stacked };
   }
+  /** Whether each arm in the frame at `t` comes from a body. */
+  async function roots(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    return measureRoots(studio, built, () => draw(t));
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -184,6 +193,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       lids,
       arms,
       order,
+      roots,
       steps,
       build,
       showConstruction,

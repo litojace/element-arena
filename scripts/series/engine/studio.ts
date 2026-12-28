@@ -120,6 +120,9 @@ export async function createStudio(
     /** Whoever this frame drew, once somebody asks to see how they are built
      *  (engine/construction.ts). */
     built: undefined as Built[] | undefined,
+    /** The one arm a frame is drawn without, to see what of it showed:
+     *  for check-roots.mts. */
+    leftOut: undefined as { who: string; arm: ArmPart } | undefined,
     /** What this frame's place put down, from back to front, of those whose
      *  order it works out itself: for check-order.mts. */
     stacked: [] as Stacked[],

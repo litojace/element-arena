@@ -88,6 +88,15 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, order: await film.order(t) });
         return seen;
       }, times),
+    /** Whether each arm comes from a body, at each of `times`. */
+    roots: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; roots: Awaited<ReturnType<Film["roots"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, roots: await film.roots(t) });
+        return seen;
+      }, times),
     /** Where everybody's feet are on the ground, at each of `times`. */
     steps: (times: number[]) =>
       page.evaluate(async (times) => {

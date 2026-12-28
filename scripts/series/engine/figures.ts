@@ -399,6 +399,8 @@ export async function createFigures(
         .sort(([, a], [, b]) => list.indexOf(a) - list.indexOf(b))
         .map(([part]) => part);
     },
+    /** Whether that part of the rig is in its picture now. */
+    shows: (id: CharacterId, part: Part) => !unseen(id, part),
     /** The rig's own arms that show now, and how long each is drawn: against
      *  the picture's own size, whatever that is. */
     armsShown(id: CharacterId) {
