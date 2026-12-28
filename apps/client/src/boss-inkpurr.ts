@@ -86,9 +86,16 @@ export type InkPose = ReturnType<typeof inkPose> & {
   hop?: number;
   tilt?: number;
   smoke?: number;
+  /** Where the lid on its head has got to, from where it is worn; `over` its eyes, or only its crown. */
+  lid?: { x: number; y: number; turn: number; over?: boolean };
 };
 /** A cat in a pot stretches out of it by this much for each unit another would rise. */
 const STRETCH = 0.0045;
+/**
+ * All the way down in its pot: so much narrower and shorter, so far down
+ * behind the pot's front (body units), whose depth hides even its face.
+ */
+const POURED = { narrower: 0.34, shorter: 0.45, down: 76, front: 1.5 };
 /** How much of a lean its pot rocks with; the rest is the cat's own, over the rim. */
 const ROCK = 0.35;
 
@@ -491,7 +498,10 @@ export function inkPlacements(
   put("puddle", "puddle", W, 0, 0, -100, {
     sx: ps / 0.85,
     sy: ps / 0.85,
-    alpha: 0.9 * (1 - 0.6 * smooth(0.3, 1, P.melt)),
+    // What is left of a cat in a pot spreads over its pool, then the pool goes.
+    alpha:
+      0.9 *
+      (vessel ? 1 - smooth(0.93, 1, P.melt) : 1 - 0.6 * smooth(0.3, 1, P.melt)),
   });
   // 0 all the way out of its pot, 1 poured in and the lid on.
   const tuck = vessel ? clamp(P.tuck ?? 0) : 0;
@@ -552,22 +562,29 @@ export function inkPlacements(
     sm = vessel ? 0 : Math.min(melt, 0.45);
   // What it squashes down to: its lowest point, or its pot's rim.
   const baseY = vessel?.rimY ?? build.baseY;
-  const sx = P.sx * (1 + 0.5 * sm) * (1 - 0.3 * tuck),
+  const sx =
+      P.sx * (1 + 0.5 * sm) * (1 - POURED.narrower * smooth(0, 0.5, tuck)),
     sy =
       P.sy *
-      (1 - 0.9 * tuck) *
+      (1 - POURED.shorter * tuck) *
       (1 - Math.abs(fwd) * 0.14) *
       (1 - 0.6 * sm) *
       (vessel ? 1 + (P.h - HOVER) * STRETCH : 1);
-  const sq = (q: { x: number; y: number }) => ({
+  /** How far it has slid down inside its pot. */
+  const sunk = POURED.down * tuck;
+  const squashed = (q: { x: number; y: number }) => ({
     x: q.x * sx,
     y: baseY + (q.y - baseY) * sy,
   });
+  const sq = (q: { x: number; y: number }) => {
+    const { x, y } = squashed(q);
+    return { x, y: y + sunk };
+  };
   const solid = vessel
       ? 1 - smooth(0.82, 1, tuck)
       : clamp(1 - smooth(0.3, 0.42, melt)),
-    // Its face and arms go under before the rest of it.
-    outside = solid * (1 - smooth(0.25, 0.6, tuck));
+    // What is wider than the pot is drawn in on the way down.
+    outside = solid * (1 - smooth(0.4, 0.65, tuck));
   const out: {
     head: { x: number; y: number };
     body: { x: number; y: number };
@@ -599,8 +616,9 @@ export function inkPlacements(
       Math.sin(P.t * 1.6) * 0.07 * (P.melt ? 0 : 1) -
       0.95 * (vessel ? 0 : melt)) *
     build.tailSign[v];
-  const drawnIn = 1 - 0.7 * tuck,
-    tp = sq(A.tail),
+  const drawnIn = 1 - 0.85 * tuck,
+    // Out over the rim, wherever the rest of it is.
+    tp = squashed(A.tail),
     te = {
       x: (A.tailEnd.x - A.tail.x) * drawnIn,
       y: (A.tailEnd.y - A.tail.y) * drawnIn,
@@ -660,7 +678,10 @@ export function inkPlacements(
       // in profile the near paw at rest tucks against the body (a stub otherwise)
       build.tuckedPaw && v === 2 && side === "R" && pose === "rest"
         ? -500
-        : build.armDepth[v][side + pose],
+        : tuck
+          ? // Drawn in over the lip with the rest of it.
+            Math.min(build.armDepth[v][side + pose], POURED.front - 0.1)
+          : build.armDepth[v][side + pose],
       { rot, flip: mirror, alpha: outside },
     );
     const tip = turnedAbout(build.reach(v, side, pose), rot, sh);
@@ -676,7 +697,7 @@ export function inkPlacements(
       });
   }
   // the body (ears, gloss and rim baked in), the phase's dark, the hanging drips as one strip
-  const bm = mul(mul(mul(m, T(0, baseY)), S(sx, sy)), T(0, -baseY));
+  const bm = mul(mul(mul(m, T(0, baseY + sunk)), S(sx, sy)), T(0, -baseY));
   const turned = P.turned ?? 1,
     // Not until the chapter's dark has come all the way in.
     deepened = turned < 1 ? null : build.deepened?.(v, phase);
@@ -688,18 +709,25 @@ export function inkPlacements(
     put("pot", vessel.piece(v, phase), potted, 0, 0, -0.299, {
       alpha: later ? turned : 1,
     });
+    // On its way in the pot's own front hides it, and its ink off the rim.
+    put("potFront", vessel.front(v, phase), potted, 0, 0, POURED.front, {
+      alpha: smooth(0, 0.1, tuck),
+    });
     const { lid } = vessel,
       on = smooth(0.6, 1, tuck),
+      off = P.lid ?? { x: 0, y: 0, turn: 0 },
       worn = sq(lid.worn[v]);
+    worn.x += off.x;
+    worn.y += off.y;
     put(
       "lid",
       lid.piece(v),
       m,
       lerp(worn.x, lid.shut[v].x, on),
       lerp(worn.y, lid.shut[v].y, on) - 9 * (P.smoke ?? 0),
-      lid.overEars[v] ? 0.0045 : 0.0025,
+      on || off.over ? POURED.front + 0.1 : lid.overEars[v] ? 0.0045 : 0.0025,
       {
-        rot: lid.level[v] * on,
+        rot: lerp(off.turn, lid.level[v], on),
         sx: lerp(1, lid.shutSize, on),
         sy: lerp(1, lid.shutSize, on),
       },
@@ -728,14 +756,22 @@ export function inkPlacements(
     if (!piece) continue;
     const at = pt(S(sx, sy), j.at[v].x, j.at[v].y - baseY),
       twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14;
-    put(j.key, piece, m, at.x, at.y + baseY, j.behind[v] ? -0.5 : 0.003, {
-      rot:
-        j.sway * twitch -
-        j.give * (P.brot + P.pitch * build.pitch[v]) +
-        (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
-      sy: (1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0)) * (1 - 0.7 * tuck),
-      alpha: outside,
-    });
+    put(
+      j.key,
+      piece,
+      m,
+      at.x,
+      at.y + baseY + sunk,
+      j.behind[v] ? -0.5 : 0.003,
+      {
+        rot:
+          j.sway * twitch -
+          j.give * (P.brot + P.pitch * build.pitch[v]) +
+          (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
+        sy: (1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0)) * (1 - 0.4 * tuck),
+        alpha: outside,
+      },
+    );
   }
   const deep =
     deepened || build.evenInk

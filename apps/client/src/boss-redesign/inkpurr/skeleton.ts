@@ -55,6 +55,8 @@ export interface InkRuns {
 /** A pot it lives in, and the pot's lid, which it wears. */
 export interface InkVessel {
   piece(view: number, phase: number): string;
+  /** The same without its open mouth: what hides the cat on its way in. */
+  front(view: number, phase: number): string;
   /** The height of its mouth: the cat squashes and sways about it. */
   rimY: number;
   lid: {

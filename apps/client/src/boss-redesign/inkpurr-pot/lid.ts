@@ -35,11 +35,11 @@ const lid: Field = (x, y, z) => {
   const p = inLid(x, y, z);
   return upright(p.x, p.y, p.z);
 };
-export const paintLid = (ctx: Ctx, view: number) =>
+export const paintLid = (ctx: Ctx, view: number, gilded = false) =>
   paintField(ctx, lid, VIEWS[view], (hit) => {
     const { x, y, z } = inLid(hit.p.x, hit.p.y, hit.p.z);
     if (gold(x, y, z) < dome(x, y, z)) return goldAt(hit);
     const out = Math.hypot(x, z),
       painted = Math.abs(out - 24.5) < 1.4 || Math.abs(out - 20.5) < 0.7;
-    return clayAt(hit, painted ? 1 : 0, 0);
+    return painted && gilded ? goldAt(hit) : clayAt(hit, painted ? 1 : 0, 0);
   });

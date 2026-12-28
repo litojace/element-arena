@@ -172,6 +172,7 @@ export const potBuild: InkBuild = {
   castsFrom: "moon",
   vessel: {
     piece: (view, phase) => `pot_${view}_${phase}`,
+    front: (view, phase) => `front_${view}_${phase}`,
     rimY: RIM_Y,
     lid: {
       piece: (view) => `lid_${view}`,

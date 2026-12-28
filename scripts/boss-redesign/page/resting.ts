@@ -128,11 +128,21 @@ const RESTS: {
 };
 /** By a design's name: one that rests otherwise than its boss's others. */
 const IN_DESIGN: Record<string, Rest<InkPose>> = {
-  // Let down into his pot, ears flat, still with one sly look over the rim.
+  // Slumped over the rim, worn out: his lid over one eye, a paw hanging down.
   pot: {
     down: false,
     cue: { flicker: false },
-    pose: { tuck: 0.25, ears: 1, look: "idle", mouth: "flat", brot: 0.05 },
+    pose: {
+      tuck: 0.2,
+      ears: 1.3,
+      look: "closed",
+      mouth: "flat",
+      brot: 0.2,
+      al: "slump",
+      ar: "wrap",
+      tail: -1.1,
+      lid: { x: 34, y: 26, turn: 0.42, over: true },
+    },
   },
 };
 const restOf = (boss: Boss): Rest<object> =>

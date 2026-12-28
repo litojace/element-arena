@@ -36,7 +36,7 @@ import {
   tailIn,
 } from "./solids";
 import { MOON, paintTail } from "./tail";
-import { paintVessel } from "./vessel";
+import { paintFront, paintVessel } from "./vessel";
 
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
@@ -78,7 +78,7 @@ const CENTER: Pt = { x: 0, y: 0 };
 /** Where an arm melts into his chest: inward of the shoulder, from the arm's joint. */
 function shoulderSeam(view: number, side: InkSide) {
   const at = shoulderAt(view, side),
-    chest = seated(VIEWS[view], vec(0, 132, 14)),
+    chest = seated(VIEWS[view], vec(0, 152, 14)),
     inward = from(at, chest),
     k = 14 / Math.max(14, Math.hypot(inward.x, inward.y));
   return { x: inward.x * k, y: inward.y * k, r: 17 };
@@ -95,20 +95,6 @@ function viewPieces(v: number): PieceSpec[] {
         q: QUALITY.body,
         outline: OUTLINE,
         paint: at(CENTER, (c) => paintBody(c, v)),
-      },
-      ...[1, 2, 3].map((phase) => ({
-        name: `pot_${v}_${phase}`,
-        box: BODY_BOX,
-        q: QUALITY.pot,
-        outline: OUTLINE,
-        paint: at(CENTER, (c) => paintVessel(c, v, phase)),
-      })),
-      {
-        name: `lid_${v}`,
-        box: [-56, -50, 56, 34],
-        q: QUALITY.lid,
-        outline: OUTLINE,
-        paint: at(seated(V, LID.at), (c) => paintLid(c, v)),
       },
     ];
   for (const side of SIDES) {
@@ -179,11 +165,37 @@ function viewPieces(v: number): PieceSpec[] {
   }
   return out;
 }
-/** What runs, boils and pours: again in gold for a gilded one. */
+/** The pot and its lid in a view: plain, or painted and mended in gold. */
+const potPiecesIn = (v: number, gilded: boolean): PieceSpec[] => [
+  ...[1, 2, 3].flatMap((phase): PieceSpec[] =>
+    (
+      [
+        ["pot", paintVessel],
+        ["front", paintFront],
+      ] as const
+    ).map(([name, paint]) => ({
+      name: `${name}_${v}_${phase}`,
+      box: BODY_BOX,
+      q: QUALITY.pot,
+      outline: name === "pot" ? OUTLINE : undefined,
+      paint: (c) => atJoint(c, CENTER, () => paint(c, v, phase, gilded)),
+    })),
+  ),
+  {
+    name: `lid_${v}`,
+    box: [-56, -50, 56, 34],
+    q: QUALITY.lid,
+    outline: OUTLINE,
+    paint: (c) =>
+      atJoint(c, seated(VIEWS[v], LID.at), () => paintLid(c, v, gilded)),
+  },
+];
+/** What runs, boils and pours, and what it lives in: again in gold for a gilded one. */
 function runningPieces(m: Materials): PieceSpec[] {
   const gold = m === WET_GOLD ? m.ink : undefined;
   return [
     ...VIEWS.flatMap((V, v): PieceSpec[] => [
+      ...potPiecesIn(v, !!gold),
       {
         name: `tail_${v}`,
         box: [-168, -236, 78, 56],
@@ -195,7 +207,7 @@ function runningPieces(m: Materials): PieceSpec[] {
       ...[2, 3].flatMap((phase) =>
         (["a", "b"] as const).map((set): PieceSpec => ({
           name: `boil_${v}_${phase}${set}`,
-          box: [-150, -190, 150, 60],
+          box: [-150, -250, 150, 60],
           q: QUALITY.boil,
           outline: OUTLINE,
           paint: (c) => paintBoil(c, v, phase, set, MASSES, BOIL, m),

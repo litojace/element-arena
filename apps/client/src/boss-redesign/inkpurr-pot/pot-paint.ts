@@ -1,6 +1,6 @@
 // What is painted on the pot, all the way round it: crescent moons, stars and
-// curling clouds; and the cracks its temper puts in the glaze, ink seeping out
-// of them. Laid out flat, as wide as the pot is round.
+// curling clouds; the cracks its temper puts in the glaze, violet light in them
+// and ink seeping out; and the gold a gilded one has been mended with. Laid out flat, as wide as the pot is round.
 import { canvas2d } from "../../app/canvas2d";
 import type { Ctx } from "../kit/brush";
 
@@ -121,47 +121,136 @@ const CRACKS: Crack[] = [
   [3, -150, 72, -1],
   [3, 236, 66, 1],
 ];
-function crack(ctx: Ctx, [, at, down, wander]: Crack, seeps: number) {
-  const joints = 5,
-    x = (i: number) => at + wander * (i * 4.4 + (i % 2 ? 6 : -3)) * (i ? 1 : 0),
-    y = (i: number) => 8 + (down * i) / joints;
+/** How wide they gape, by chapter: the dark of the break, and the light in it. */
+const GAPE = {
+  2: { dark: 4.6, light: 1.5, halo: 6 },
+  3: { dark: 10.5, light: 4.4, halo: 12 },
+};
+const crackJoint = ([, at, down, wander]: Crack, i: number) => ({
+  x: at + (i ? wander * (i * 4.4 + (i % 2 ? 6 : -3)) : 0),
+  y: 8 + (down * i) / 5,
+});
+/** Where a crack branches, and ink wells out of it. */
+const wellOf = (c: Crack) => {
+  const { x, y } = crackJoint(c, 2);
+  return { x: x - c[3] * 11, y: y + 17 };
+};
+function crackLine(ctx: Ctx, c: Crack, wide: number) {
+  // Wide at the rim, a hair at its end.
+  for (let i = 0; i < 5; i++) {
+    const a = crackJoint(c, i),
+      b = crackJoint(c, i + 1);
+    ctx.lineWidth = wide * (1 - i * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  const from = crackJoint(c, 2),
+    to = wellOf(c);
+  ctx.lineWidth = wide * 0.6;
   ctx.beginPath();
-  for (let i = 0; i <= joints; i++) ctx.lineTo(x(i), y(i));
-  // It branches once.
-  ctx.moveTo(x(2), y(2));
-  ctx.lineTo(x(2) - wander * 9, y(2) + 9);
-  ctx.lineTo(x(2) - wander * 11, y(2) + 17);
-  ctx.lineWidth = 2;
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(from.x - c[3] * 9, from.y + 9);
+  ctx.lineTo(to.x, to.y);
   ctx.stroke();
-  // Ink wells out of the branch and runs a little way down.
-  const long = 7 + 12 * seeps,
-    sx = x(2) - wander * 11,
-    sy = y(2) + 15;
-  ctx.lineWidth = 3.4 + seeps * 1.6;
+}
+/** Ink wells out of the branch and runs a little way down. */
+function seep(ctx: Ctx, c: Crack, much: number) {
+  const { x, y } = wellOf(c),
+    long = 5 + 12 * much;
+  ctx.lineWidth = 3.4 + much * 1.6;
   ctx.beginPath();
-  ctx.moveTo(sx, sy);
-  ctx.lineTo(sx, sy + long);
+  ctx.moveTo(x, y);
+  ctx.lineTo(x, y + long);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(sx, sy + long, 3 + seeps * 1.5, 0, Math.PI * 2);
+  ctx.arc(x, y + long, 3 + much * 1.5, 0, Math.PI * 2);
   ctx.fill();
+}
+
+/** Where a gilded one's pot was broken once and put together again with gold: right across its round. */
+const SEAMS: [x: number, y: number][][] = [
+  [
+    [-44, 4],
+    [-30, 26],
+    [-47, 44],
+    [-24, 62],
+    [-31, 92],
+  ],
+  [
+    [-30, 26],
+    [2, 17],
+    [26, 30],
+    [58, 20],
+    [70, 4],
+  ],
+  [
+    [26, 30],
+    [40, 54],
+    [27, 72],
+    [38, 92],
+  ],
+  [
+    [40, 54],
+    [78, 49],
+    [104, 60],
+    [126, 92],
+  ],
+];
+function seams(ctx: Ctx) {
+  for (const half of [0, ROUND / 2])
+    for (const seam of SEAMS) {
+      ctx.beginPath();
+      for (const [x, y] of seam) ctx.lineTo(x + half, y);
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      // Gold pools where the pieces meet.
+      for (const [x, y] of seam.slice(1, -1)) {
+        ctx.beginPath();
+        ctx.arc(x + half, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 }
 
 const once = <T>(make: () => T) => {
   let made: T | undefined;
   return () => (made ??= make());
 };
-/** Its night sky in cobalt. */
+/** Its night sky, in cobalt or in gold leaf. */
 export const sky = once(() => wrapped("the ink pot's glaze", nightSky));
-const cracksOf = [2, 3].map((phase) =>
-  once(() =>
-    wrapped(`the ink pot's cracks, chapter ${phase}`, (ctx) =>
-      CRACKS.filter(([from]) => from <= phase).forEach((c) =>
-        crack(ctx, c, phase - 2),
-      ),
-    ),
-  ),
+export const mended = once(() => wrapped("the ink pot's gold seams", seams));
+
+export interface Cracks {
+  /** Light on the glaze beside them, the broken edge, and the light inside. */
+  halo: Cover;
+  dark: Cover;
+  light: Cover;
+}
+const NONE: Cover = () => 0;
+const WHOLE: Cracks = { halo: NONE, dark: NONE, light: NONE };
+const cracksOf = ([2, 3] as const).map((phase) =>
+  once((): Cracks => {
+    const { halo, dark, light } = GAPE[phase],
+      layer = (what: string, draw: (ctx: Ctx, c: Crack) => void) =>
+        wrapped(`the ink pot's cracks, chapter ${phase}: ${what}`, (ctx) =>
+          CRACKS.filter(([from]) => from <= phase).forEach((c) => draw(ctx, c)),
+        );
+    return {
+      halo: layer("halo", (ctx, c) => {
+        ctx.filter = `blur(${halo}px)`;
+        crackLine(ctx, c, halo);
+        ctx.filter = "none";
+      }),
+      dark: layer("dark", (ctx, c) => {
+        crackLine(ctx, c, dark);
+        seep(ctx, c, phase - 2);
+      }),
+      light: layer("light", (ctx, c) => crackLine(ctx, c, light)),
+    };
+  }),
 );
-/** Its cracks and the ink in them, chapter by chapter. */
-export const cracks = (phase: number): Cover =>
-  phase < 2 ? () => 0 : cracksOf[phase - 2]();
+/** Its cracks, chapter by chapter. */
+export const cracks = (phase: number): Cracks =>
+  phase < 2 ? WHOLE : cracksOf[phase - 2]();

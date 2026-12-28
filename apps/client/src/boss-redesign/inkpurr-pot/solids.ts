@@ -160,10 +160,10 @@ export function tailIn(view: number) {
 
 /** The ink that boils up out of the pot behind it in the later chapters, in the battle's units. */
 export const BOIL: Tongue[] = [
-  [2, "a", vec(-46, 40, -34), 40],
-  [2, "b", vec(48, 40, -30), 44],
-  [2, "a", vec(10, 30, -50), 34],
-  [3, "a", vec(58, 30, -44), 36],
-  [3, "b", vec(-30, 30, -40), 40],
-  [3, "b", vec(18, 14, -60), 37],
+  [2, "a", vec(-46, 40, -34), 56],
+  [2, "b", vec(48, 40, -30), 60],
+  [2, "a", vec(10, 30, -50), 62],
+  [3, "a", vec(58, 30, -44), 64],
+  [3, "b", vec(-30, 30, -40), 78],
+  [3, "b", vec(18, 14, -60), 84],
 ];
