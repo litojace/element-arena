@@ -30,7 +30,6 @@
   grid-auto-rows: calc((100cqw - 3 * var(--gap)) / 4 * 1.3);
 }
 .rh-card {
-  --card-zoom: 1;
   position: relative;
   display: grid;
   align-content: end;
@@ -65,49 +64,18 @@
 }
 .rh-card-art img {
   object-fit: cover;
-  object-position: 50% 35%;
-  transform: scale(var(--card-zoom));
+  /* Where a card narrower than its picture looks (BOSS_FRAMES, card). */
+  object-position: var(--card-x, 50%) 35%;
   transform-origin: 50% 45%;
   transition: transform var(--dur-3);
 }
-.rh-card[data-raid-card="tidewyrm"] {
-  --card-zoom: 1.06;
-}
-/* Balance the space above the name without changing scale or horizontal
-   framing. Floating silhouettes sit slightly lower; the twins' tendrils
-   get more clearance above the footer. */
-.rh-card[data-raid-card="tidewyrm"] .rh-card-art img,
-.rh-card[data-raid-card="gloomshade"] .rh-card-art img,
+/* The last two older paintings: their silhouettes sit slightly lower. */
 .rh-card[data-raid-card="emberwing"] .rh-card-art img,
 .rh-card[data-raid-card="storm-twins"] .rh-card-art img {
   object-position: 50% 25%;
 }
-/* The bosses that stood high on their card, with an empty foot under them
-   (owner, 19 Nov; Snoozaku and the Storm Twins already fill theirs): the
-   picture grows from its top edge, so the boss is a little bigger and
-   lower, the top stays covered and the foot fills. */
-.rh-card:is(
-  [data-raid-card="grumblecrag"],
-  [data-raid-card="tidewyrm"],
-  [data-raid-card="gloomshade"]
-) {
-  --card-zoom: 1.2;
-}
-.rh-card:is(
-    [data-raid-card="grumblecrag"],
-    [data-raid-card="tidewyrm"],
-    [data-raid-card="gloomshade"]
-  )
-  .rh-card-art
-  img {
-  transform-origin: 50% 0%;
-}
-/* Cragmuff's horns reach the card's sides: a lighter zoom. */
-.rh-card[data-raid-card="grumblecrag"] {
-  --card-zoom: 1.14;
-}
 .rh-card:hover .rh-card-art img {
-  transform: scale(calc(var(--card-zoom) * 1.03));
+  transform: scale(1.03);
 }
 /* The text sits on a dark foot of the picture. */
 .rh-card::after {
@@ -750,10 +718,8 @@ button.rh-reward:focus-visible {
     padding: 1px 4px;
   }
   .rh-card-art img {
-    object-position: 50% 10%;
+    object-position: var(--card-x, 50%) 10%;
   }
-  .rh-card[data-raid-card="tidewyrm"] .rh-card-art img,
-  .rh-card[data-raid-card="gloomshade"] .rh-card-art img,
   .rh-card[data-raid-card="emberwing"] .rh-card-art img {
     object-position: 50% top;
   }
