@@ -1,0 +1,208 @@
+// The Storm Twins as two living umbrellas (boss-redesign/twins-umbrella/).
+import { describe, expect, it } from "vitest";
+import {
+  TWIN_FLOAT,
+  twinPlacements,
+  twinPose,
+  TWINS_SCALE,
+  type TwinCue,
+} from "../../apps/client/src/boss-vector-twins";
+import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
+import { FINALE } from "../../apps/client/src/boss-redesign/twins-umbrella/finale";
+import {
+  CANOPIES,
+  HOLDS,
+  SIZE,
+} from "../../apps/client/src/boss-redesign/twins-umbrella/shape";
+import { footOf } from "../../apps/client/src/boss-redesign/twins-umbrella/stance";
+import {
+  APART,
+  AT_REST,
+  MOVES,
+} from "../../scripts/boss-redesign/page/twins-moves";
+
+const { build } = TWINS_UMBRELLA;
+const TWINS = [
+  { twin: 0, pre: "fz", name: "Fizz" },
+  { twin: 1, pre: "ck", name: "Crackle" },
+] as const;
+type Asked = Partial<TwinCue> & { gilded?: boolean };
+/** A twin as it is placed at a moment, its temper settled. */
+function frame(asked: Asked, yaw = 0) {
+  const cue: TwinCue = { ...AT_REST, clock: 1, lavish: true, yaw, ...asked },
+    pose = twinPose(cue);
+  build.temper!.settle(pose, cue);
+  return { pose, ...twinPlacements(pose, yaw, cue.twin, undefined, build) };
+}
+const besideIt = (twin: 0 | 1, far = APART * 2) => ({
+  x: twin ? -far : far,
+  y: 0,
+});
+/** Where a point fixed to its pole shows, from the floor under it. */
+function shown(asked: Asked, { x, y }: { x: number; y: number }) {
+  const { pose, head } = frame(asked),
+    [c, s] = [Math.cos(pose.roll), Math.sin(pose.roll)];
+  return { x: head.x + x * c - y * s, y: head.y + x * s + y * c };
+}
+
+describe("the twins as two umbrellas", () => {
+  it("paints every piece they move with, alone or side by side", () => {
+    const painted = new Set(TWINS_UMBRELLA.pieces().map((p) => p.name)),
+      missing = new Set<string>();
+    for (const [name, move] of Object.entries(MOVES))
+      for (const { twin } of TWINS)
+        for (const phase of [1, 2, 3])
+          for (let facing = 0; facing < 8; facing++)
+            for (const gilded of [false, true])
+              for (let t = 0; t < move.seconds; t += 0.17) {
+                const cue = {
+                  ...move.cue(t),
+                  twin,
+                  clock: t,
+                  phase,
+                  gilded,
+                  partner: facing % 2 ? undefined : besideIt(twin),
+                };
+                for (const { piece } of frame(cue, (facing * Math.PI) / 4)
+                  .placements)
+                  if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+              }
+    expect([...missing]).toEqual([]);
+  });
+
+  it.each(TWINS)(
+    "gives $name wires of one length, however it holds its cloth",
+    ({ pre }) => {
+      const long = HOLDS.map((hold) => {
+        const { hem, crown, wide } = CANOPIES[pre][hold],
+          STEPS = 200;
+        let sum = 0;
+        for (let i = 0; i < STEPS; i++)
+          sum += Math.hypot(
+            wide((i + 1) / STEPS) - wide(i / STEPS),
+            (crown - hem) / STEPS,
+          );
+        return sum;
+      });
+      expect(
+        (Math.max(...long) - Math.min(...long)) / Math.max(...long),
+        long.map(Math.round).join(),
+      ).toBeLessThan(0.08);
+    },
+  );
+
+  it("keeps them clear of each other side by side at rest", () => {
+    const KNOB = 5;
+    const half = (pre: "fz" | "ck") =>
+      (CANOPIES[pre].own.wide(0) + KNOB) * SIZE * TWINS_SCALE;
+    expect(half("fz") + half("ck")).toBeLessThan(APART * 2 - 6);
+  });
+
+  it("stands Crackle on his crook whichever way he leans", () => {
+    const foot = footOf(1);
+    for (let clock = 0; clock < 6; clock += 0.13) {
+      const at = shown({ twin: 1, clock }, foot);
+      expect(at.x).toBeCloseTo(foot.x);
+      expect(at.y).toBeCloseTo(0);
+    }
+  });
+
+  it("never puts Fizz's crook through the floor as it hops", () => {
+    const heights = Array.from(
+      { length: 60 },
+      (_, i) => -shown({ twin: 0, clock: i * 0.05 }, footOf(0)).y,
+    );
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(-0.01);
+    expect(Math.max(...heights)).toBeGreaterThan(5);
+  });
+
+  it("catches their crooks in each other for the link, if they are near", () => {
+    const link = (twin: 0 | 1, far?: number) =>
+      frame({
+        twin,
+        windKind: "link-beam",
+        windup: 1,
+        partner: besideIt(twin, far),
+      }).pose;
+    expect(link(0).umbrella!.hooked).toBe(1);
+    expect(link(1).umbrella!.hooked).toBe(-1);
+    // Their rods lean apart.
+    expect(link(0).roll).toBeLessThan(-0.4);
+    expect(link(1).roll).toBeGreaterThan(0.4);
+    expect(link(0, 400).umbrella!.hooked).toBeUndefined();
+  });
+
+  it("starts its current at the tip of its rod", () => {
+    for (const { twin } of TWINS)
+      expect(build.plug!(twin, 0).y).toBeLessThan(-TWIN_FLOAT * 0.35);
+  });
+});
+
+describe("beaten, they lean on each other", () => {
+  const beaten = (twin: 0 | 1, deadAge: number, more: Asked = {}) =>
+      ({
+        ...AT_REST,
+        twin,
+        dead: true,
+        deadAge,
+        clock: deadAge,
+        partner: besideIt(twin, 190),
+        ...more,
+      }) as TwinCue & { x: number; y: number },
+    headAt = (cue: TwinCue & { x: number; y: number }) => {
+      const { head } = frame(cue),
+        floor = build.stands!(cue);
+      return {
+        x: head.x * TWINS_SCALE + floor.x,
+        y: head.y * TWINS_SCALE + floor.y,
+      };
+    };
+
+  it("brings Fizz beside Crackle, who stays, folded and buttoned", () => {
+    expect(build.stands!(beaten(0, 0)).x).toBeCloseTo(0);
+    const there = build.stands!(beaten(0, FINALE.comes)).x;
+    expect(there).toBeGreaterThan(90);
+    expect(there).toBeLessThan(130);
+    expect(build.stands!(beaten(1, 9)).x).toBe(0);
+    for (const { twin, pre } of TWINS)
+      expect(frame(beaten(twin, 3)).placements.map((p) => p.piece)).toContain(
+        `${pre}_cloth_strapped`,
+      );
+  });
+
+  it("leans them towards each other, whichever side Fizz comes from", () => {
+    for (const side of [-1, 1]) {
+      const roll = (twin: 0 | 1) =>
+        frame(
+          beaten(twin, 3, {
+            partner: { x: side * (twin ? -1 : 1) * 190, y: 0 },
+          }),
+        ).pose.roll * side;
+      expect(roll(0)).toBeGreaterThan(0.1);
+      expect(roll(1)).toBeLessThan(-0.1);
+    }
+  });
+
+  it("is in place at once under Reduce motion, and holds still", () => {
+    const places = (age: number) =>
+      frame(beaten(0, age, { reduced: true, clock: 2 })).placements.map(
+        ({ key, x, y, rot }) => ({ key, x, y, rot }),
+      );
+    expect(places(0.4)).toEqual(places(5));
+  });
+
+  it("moves without a jump", () => {
+    const STEP = 1 / 60;
+    for (const { twin, name } of TWINS)
+      for (let t = 0; t < 4; t += STEP) {
+        const [a, b] = [
+          headAt(beaten(twin, t)),
+          headAt(beaten(twin, t + STEP)),
+        ];
+        expect(
+          Math.hypot(a.x - b.x, a.y - b.y),
+          `${name} at ${t.toFixed(2)} s`,
+        ).toBeLessThan(16);
+      }
+  });
+});

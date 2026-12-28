@@ -1,0 +1,179 @@
+// An umbrella's cloth as a lit solid, in each way it is held: the panels, the
+// seams its wires run under, its hem; torn and mended once it rages; edged in
+// gold for a gilded one; strapped shut when it has given up.
+import { line, type Ctx } from "../kit/brush";
+import { alpha, seeded, smooth } from "../kit/color";
+import { DEG, vec, type Pt, type View } from "../kit/view";
+import type { Part } from "../sculpt/scene";
+import { plain } from "../sculpt/materials";
+import { ball, near } from "../sculpt/shapes";
+import type { Pre } from "../twins/shape";
+import { COLORS, GOLD_INK, type Mood } from "./palette";
+import { rodParts } from "./pole";
+import {
+  between,
+  CANOPIES,
+  clothField,
+  CROWN,
+  hemAt,
+  onCloth,
+  reach,
+  RIBS,
+  tornUp,
+  type Canopy,
+  type Hold,
+} from "./shape";
+import { gold, lining, silk } from "./stuff";
+
+/** The cloth as it is held: only spread out does the storm's damage show. */
+export const canopyOf = (pre: Pre, hold: Hold, mood: Mood): Canopy => {
+  const c = CANOPIES[pre][hold];
+  return mood === "storm" && (hold === "own" || hold === "open")
+    ? tornUp(c)
+    : c;
+};
+/** How wide a gilded one's gold is: along its hem, and down its seams. */
+const TRIM = { hem: 8, seam: 0.13 };
+
+export function clothParts(
+  pre: Pre,
+  hold: Hold,
+  mood: Mood,
+  gilt = false,
+): Part[] {
+  const c = canopyOf(pre, hold, mood),
+    colors = COLORS[pre],
+    cloth = silk(pre, c.blown ? "wet" : mood),
+    inside = lining(pre),
+    lift = c.blown ? 0.17 : 0.05,
+    parts: Part[] = [
+      {
+        name: "cloth",
+        field: clothField(c),
+        paint: (h) => {
+          const a = Math.atan2(h.p.x, h.p.z);
+          if (c.blown && h.n.x * h.p.x + h.n.z * h.p.z < 0)
+            return inside(h, 0.02);
+          const seam = between(a),
+            up = Math.abs(h.p.y - hemAt(c, a));
+          if (gilt && (up < TRIM.hem || seam < TRIM.seam)) return gold(h, 0.04);
+          const panel = Math.round((a / (Math.PI * 2)) * RIBS) & 1;
+          return cloth(
+            h,
+            lift -
+              0.07 * panel -
+              0.13 * smooth(0.16, 0.05, seam) +
+              0.16 * smooth(7, 4, up),
+          );
+        },
+        ink: colors.ink,
+        fold: 7,
+        feel: 1.2,
+      },
+    ];
+  // Inside out, the rod stands in the bowl: behind its near side.
+  return c.blown ? [...parts, ...rodParts(CROWN[pre])] : parts;
+}
+/** Folded for good, a strap holds it shut, with one gold button in front. */
+export function strap(pre: Pre): Part[] {
+  const c = CANOPIES[pre].folded,
+    y = c.hem + 27,
+    r = reach(c, y, 0),
+    button = vec(0, y, r + 4);
+  return [
+    {
+      name: "strap",
+      field: near(vec(0, y, 0), r + 12, (x, h, z) =>
+        Math.max(Math.abs(Math.hypot(x, z) - r - 1) - 2.6, Math.abs(h - y) - 5),
+      ),
+      paint: plain({ ramp: COLORS[pre].cloth.storm, sheen: 0.4, wet: 0.4 }),
+      ink: COLORS[pre].ink,
+    },
+    {
+      name: "button",
+      field: near(button, 10, ball(button, vec(7, 7, 4))),
+      paint: (h) => gold(h, 0.08),
+      ink: GOLD_INK,
+    },
+  ];
+}
+
+/** Where it has been mended: degrees round, and how high. */
+const PATCHES: Record<Pre, [around: number, y: number][]> = {
+  fz: [
+    [-60, 158],
+    [62, 154],
+    [172, 150],
+  ],
+  ck: [
+    [-8, 178],
+    [168, 150],
+  ],
+};
+const CORNERS: Pt[] = [
+  { x: -9, y: 11 },
+  { x: 8, y: 13 },
+  { x: 10, y: -9 },
+  { x: -8, y: -11 },
+];
+/** The patches over its tears, sewn on with big stitches. */
+export function paintPatches(ctx: Ctx, pre: Pre, view: View) {
+  const c = canopyOf(pre, "own", "storm"),
+    { pen, patch } = COLORS[pre];
+  for (const [around, y] of PATCHES[pre]) {
+    if (Math.cos(around * DEG + view.yaw) < 0.25) continue;
+    // As wide on a narrow canopy as on a broad one.
+    const wide = 1 / reach(c, y, around * DEG),
+      at = ({ x, y: up }: Pt, k = 1) =>
+        view.at(onCloth(c, around * DEG + x * wide * k, y + up * k)),
+      cloth = new Path2D();
+    for (const corner of CORNERS) {
+      const q = at(corner);
+      cloth.lineTo(q.x, q.y);
+    }
+    cloth.closePath();
+    line(ctx, cloth, pen, 4);
+    ctx.fillStyle = patch;
+    ctx.fill(cloth);
+    CORNERS.forEach((from, i) => {
+      const to = CORNERS[(i + 1) % 4];
+      for (const t of [0.25, 0.75]) {
+        const m = {
+            x: from.x + (to.x - from.x) * t,
+            y: from.y + (to.y - from.y) * t,
+          },
+          [p, q] = [at(m, 0.72), at(m, 1.3)],
+          stitch = new Path2D();
+        stitch.moveTo(p.x, p.y);
+        stitch.lineTo(q.x, q.y);
+        line(ctx, stitch, pen, 2.4);
+      }
+    });
+  }
+}
+
+/** Two drawings of the light in its cloth: one fades into the other. */
+export const VEINS = [0, 1];
+/** Lightning down the panels, clear of its face and of its torn hem. */
+export function paintVeins(ctx: Ctx, pre: Pre, view: View, n: number) {
+  const c = CANOPIES[pre].own,
+    rand = seeded(17 + n * 31),
+    { bolt } = COLORS[pre];
+  for (let panel = 1; panel < RIBS; panel++) {
+    const middle = (panel / RIBS) * Math.PI * 2 + (rand() - 0.5) * 0.24,
+      path = new Path2D();
+    let seen = 0;
+    for (let i = 0; i <= 7; i++) {
+      const y = c.crown - 12 - ((c.crown - c.hem - 50) * i) / 7,
+        a = middle + (i % 2 ? 1 : -1) * (0.09 + rand() * 0.13),
+        p = view.at(onCloth(c, a, y)),
+        facing = view.turn(vec(Math.sin(a), 0, Math.cos(a))).z;
+      if (facing < 0.12) continue;
+      if (seen++) path.lineTo(p.x, p.y);
+      else path.moveTo(p.x, p.y);
+    }
+    if (seen < 2) continue;
+    line(ctx, path, alpha(bolt, 0.3), 7);
+    line(ctx, path, bolt, 2.2);
+  }
+}

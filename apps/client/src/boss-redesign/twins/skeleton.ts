@@ -10,6 +10,7 @@ import type {
   TwinPose,
 } from "../../boss-vector-twins";
 import type { FaceHead, FacePlacement, FaceView } from "../../boss-vector-face";
+import type { overShade } from "../kit/shade";
 import type { TwinTemper } from "./temper";
 
 /** What a twin's parts are laid with, this frame. */
@@ -35,6 +36,8 @@ export interface TwinStage {
     },
   ): void;
 }
+/** How a shade falls on the floor (../kit/shade.ts). */
+export type Cast = NonNullable<Parameters<typeof overShade>[3]>;
 export interface TwinBuild {
   /** Its face on its bell (today's brings the bell too), and the view it is in. */
   face(
@@ -58,6 +61,6 @@ export interface TwinBuild {
   plug?(twin: TwinIndex, yaw: number): { x: number; y: number };
   /** Beaten, it ends up on the other: it is drawn over it. */
   joins?: boolean;
-  /** Their page has their shade on the floor: today's oval is left out. */
-  shade?: boolean;
+  /** Their page has their shade on the floor: today's oval is left out. How it falls, if not as under a floating bell. */
+  shade?: boolean | Cast;
 }

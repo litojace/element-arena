@@ -23,6 +23,7 @@ import {
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
 import { holdingArm } from "./boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
+import type { Umbrella } from "./boss-redesign/twins-umbrella/stance";
 import {
   makeFace,
   type FacePlacement,
@@ -55,6 +56,8 @@ export const TWIN_A = 40;
 const A = TWIN_A;
 const RIM = 0.45 * A, // the rim's height below the bell's centre
   H = 1.25 * A; // crown to rim
+/** World pixels per rig unit: as tall as the painted twins were. */
+export const TWINS_SCALE = 1.15;
 /** How high the bell's centre floats over the floor. */
 export const TWIN_FLOAT = 98;
 /** The bell's half-width at height v: a dome, widest at the rim. */
@@ -160,7 +163,7 @@ export interface TwinCue extends HurtCue, TwinFate {
   stagger: boolean;
   /** Where its falls and rises have brought it (TwinStances); else from its fate alone. */
   stance?: TwinStance;
-  /** From its floor to the other twin's (px), once both are beaten. */
+  /** From its floor to the other twin's (px), while both are drawn. */
   partner?: { x: number; y: number };
   /** The way its body is turned (radians from the camera). */
   yaw?: number;
@@ -202,6 +205,8 @@ export interface TwinPose {
   trails?: number;
   /** How far a redesign's Fizz has its free arm up, waving (0-1). */
   wave?: number;
+  /** How a redesign's umbrella carries itself. */
+  umbrella?: Umbrella;
 }
 /** A twin's pose at rest: bobbing, its bell breathing, its face its own. */
 export function twinIdle(

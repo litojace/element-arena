@@ -31,6 +31,7 @@ import type { FaceView } from "./boss-vector-face";
 import {
   packTwinPieces,
   paintTwinPieces,
+  TWINS_SCALE,
   twinPlacements,
   twinPose,
   twinTurn,
@@ -38,9 +39,8 @@ import {
   type TwinCue,
   type TwinIndex,
 } from "./boss-vector-twins";
+export { TWINS_SCALE };
 
-/** World pixels per rig unit: as tall as the painted twins were. */
-export const TWINS_SCALE = 1.15;
 /** Texture pixels per world pixel: sharp on 2× screens and close cameras. */
 const Q = 2;
 const PX = TWINS_SCALE * Q;
@@ -180,9 +180,9 @@ function dropOtherAtlases(scene: Phaser.Scene, phase: Phase) {
   }
 }
 
-/** From a beaten twin to the other, where both are drawn on one layer. */
+/** From a twin to the other, where both are drawn on one layer. */
 function partnerOn(g: Phaser.GameObjects.Graphics, o: VectorTwinLook) {
-  const other = o.dead && rigs.get(g)?.get(o.twin ? 0 : 1)?.ground;
+  const other = rigs.get(g)?.get(o.twin ? 0 : 1)?.ground;
   return other ? { x: other.x - o.x, y: other.y - o.y } : undefined;
 }
 /**
@@ -243,7 +243,12 @@ export function paintVectorTwin(
   const seen = new Set<string>();
   const images =
     build?.shade && shade
-      ? overShade(placed.placements, shade, 1, FLOATING)
+      ? overShade(
+          placed.placements,
+          shade,
+          1,
+          build.shade === true ? FLOATING : build.shade,
+        )
       : placed.placements;
   for (const p of withCells(images, sheet.splits)) {
     const piece = sheet.find(p.piece);

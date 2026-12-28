@@ -1,0 +1,325 @@
+// How the umbrellas lay each of their parts in a frame, back to front: the far
+// wires' ends, the pole and its crook, the cloth, the rod on it, the face, the
+// near wires' ends.
+import { headView } from "../../boss-vector-face";
+import { TWIN_FLOAT } from "../../boss-vector-twins";
+import { clamp, lerp, smooth } from "../kit/color";
+import { risen, roundOf } from "../kit/riser";
+import { DEG, vec, type Pt } from "../kit/view";
+import type { Cast, TwinBuild, TwinStage } from "../twins/skeleton";
+import type { Pre } from "../twins/shape";
+import { CHAPTERS } from "../twins/temper";
+import { ARCS } from "../twins/veins";
+import { canopyOf, VEINS } from "./cloth";
+import { faceSpot, PLANS } from "./face";
+import { ARC_ROOTS, DROPS } from "./leaps";
+import { MOODS, type Mood } from "./palette";
+import { clothPiece } from "./pieces";
+import type { Wire } from "./pole";
+import { footOf } from "./stance";
+import {
+  CANOPIES,
+  CROWN,
+  FRONT,
+  HAND,
+  onRig,
+  RIBS,
+  RING,
+  ROD,
+  VIEWS,
+  wireEnd,
+} from "./shape";
+
+const PRE: Pre[] = ["fz", "ck"];
+const preOf = ({ q, twin }: TwinStage): Pre => PRE[q.gilt ? 0 : twin];
+/** Which of the five views a turn shows, and mirrored or not. */
+function viewOf(yaw: number) {
+  const { view, side, turn } = headView(yaw),
+    n = { front: 0, tq: 1, side: 2, backtq: 3, back: 4 }[view];
+  return { n, way: n % 4 ? side : 1, side, turn };
+}
+/** Lay a part as its chapter has it, over the last chapter's while it turns. */
+function mooded<Look>(
+  { q }: TwinStage,
+  lookIn: (mood: Mood) => Look,
+  lay: (look: Look, alpha: number, was: string) => void,
+) {
+  const turned = q.turned ?? 1,
+    phase = q.phase ?? 1,
+    now = lookIn(MOODS[phase - 1]),
+    was = lookIn(MOODS[Math.max(0, phase - 2)]),
+    turning = turned < 0.99 && was !== now;
+  if (turning) lay(was, 1, "Was");
+  lay(now, turning ? turned : 1, "");
+}
+const holdIn = ({ q }: TwinStage) => q.umbrella?.hold ?? "own";
+/** Solid things don't give as the cloth does. */
+const stiff = ({ q }: TwinStage) => ({ sx: 1 / q.squash, sy: q.squash });
+/** A place on the cloth, which gives about its crown (rig units from its middle). */
+function hung(stage: TwinStage, pre: Pre, at: Pt): Pt {
+  const { squash } = stage.q,
+    top = onRig(FRONT.at(vec(0, CANOPIES[pre][holdIn(stage)].crown, 0)));
+  return { x: at.x * squash, y: top.y + (at.y - top.y) / squash };
+}
+/** A place under its middle that stays upright, whichever way it leans (y down). */
+function upright({ q }: TwinStage, { x, y }: Pt) {
+  const [c, s] = [Math.cos(q.roll), Math.sin(q.roll)];
+  return { u: x * c + y * s, v: -x * s + y * c, rot: -q.roll };
+}
+
+function pole(stage: TwinStage) {
+  const { q, twin, yaw, raw } = stage,
+    pre = PRE[twin],
+    { turn } = headView(yaw),
+    toBack = Math.cos(yaw) < 0 ? -1 : 1,
+    hooked = q.umbrella?.hooked,
+    v = hooked
+      ? 0
+      : 2 - Math.round((Math.abs(turn - Math.PI / 2) / Math.PI) * 4),
+    way = hooked ? hooked * HAND[pre] : toBack;
+  raw("pole", `${pre}_pole_${v}${q.gilt ? "_gilt" : ""}`, 0, 0, {
+    sx: way / q.squash,
+    sy: q.squash,
+    dz: -2,
+  });
+  const ring = onRig(FRONT.at(vec(0, RING, 0)));
+  raw("ring", `${pre}_ring`, ring.x, ring.y, { ...stiff(stage), dz: -1.9 });
+}
+/**
+ * How a wire's end is by now: more and more of them bent. Only those at its
+ * sides: bent towards us they would look like hands.
+ */
+const WIRES_IN: Record<Mood, Wire[]> = {
+  calm: ["straight"],
+  cross: ["straight", "bent"],
+  storm: ["sprung", "bent"],
+};
+/** How far out it is at a side, of the whole way. */
+const SIDEWAYS = 0.6;
+/** The gold ends of its wires, round the hem: some behind the cloth. */
+function wires(stage: TwinStage) {
+  const { q, twin, yaw, raw } = stage,
+    pre = PRE[twin],
+    hold = holdIn(stage),
+    mood = MOODS[(q.phase ?? 1) - 1],
+    { n, way } = viewOf(yaw),
+    view = VIEWS[hold === "own" ? Math.min(n, 3) : 0],
+    c = canopyOf(pre, hold, mood);
+  for (let i = 0; i < RIBS; i++) {
+    const p = view.at(wireEnd(c, i)),
+      at = hung(stage, pre, onRig(p)),
+      out = Math.sign(p.x) || 1,
+      wire =
+        (hold === "own" || hold === "open") &&
+        Math.abs(p.x) > SIDEWAYS * c.wide(0)
+          ? WIRES_IN[mood][i % WIRES_IN[mood].length]
+          : "straight",
+      swing = Math.sin(q.clock * 2.6 + i * 1.3 + twin) * 0.12 * (1 - q.gray),
+      flung = c.blown ? out * -2.5 : -out * q.spread * 0.4;
+    raw(`wire${i}`, `wire_${wire}`, at.x * way, at.y, {
+      rot: (flung + swing) * way,
+      sx: out * way,
+      dz: p.z < 0 ? -3 : 0.016,
+    });
+  }
+}
+function cloth(stage: TwinStage) {
+  const { q, twin, yaw, raw } = stage,
+    pre = PRE[twin],
+    hold = holdIn(stage),
+    { n, way } = viewOf(yaw),
+    top = onRig(FRONT.at(vec(0, CANOPIES[pre][hold].crown, 0))),
+    lay = (key: string, piece: string, alpha: number, dz: number) =>
+      raw(key, `${pre}_${piece}`, top.x, top.y, {
+        sx: hold === "own" ? way : 1,
+        alpha,
+        dz,
+      });
+  if (q.umbrella?.strapped) lay("cloth", "cloth_strapped", 1, 0.006);
+  else
+    mooded(
+      stage,
+      (mood) => clothPiece(hold, n, mood),
+      (piece, alpha, was) => {
+        lay(`cloth${was}`, piece, alpha, was ? 0.005 : 0.006);
+        if (q.gilt)
+          lay(`gilt${was}`, `${piece}_gilt`, alpha, was ? 0.0055 : 0.012);
+      },
+    );
+  if (hold === "own") veins(stage, Math.min(n, 3), lay);
+  if (hold === "blown") return;
+  const rod = onRig(FRONT.at(vec(0, CROWN[pre], 0)));
+  raw("rod", `${pre}_rod`, rod.x, rod.y, { ...stiff(stage), dz: 0.014 });
+}
+/** Seconds before the light in the cloth finds a new way. */
+const EVERY = 1.1;
+/** How bright it is, chapter by chapter. */
+const VEINS_LIT = [0, 0.35, 0.95];
+function veins(
+  { q, twin }: TwinStage,
+  view: number,
+  lay: (key: string, piece: string, alpha: number, dz: number) => void,
+) {
+  const phase = q.phase ?? 1,
+    lit =
+      lerp(
+        VEINS_LIT[Math.max(0, phase - 2)],
+        VEINS_LIT[phase - 1],
+        q.turned ?? 1,
+      ) *
+      (1 - q.gray),
+    beat = q.clock / EVERY + twin * 0.5,
+    from = Math.floor(beat),
+    next = smooth(0.68, 1, beat - from);
+  [
+    { key: "veins", n: from, alpha: lit * (1 - next) },
+    { key: "veinsNext", n: from + 1, alpha: lit * next },
+  ].forEach(({ key, n, alpha }, i) => {
+    if (alpha > 0.02)
+      lay(key, `veins_${view}_${n % VEINS.length}`, alpha, 0.01 + i * 0.001);
+  });
+}
+/** How far a nod slides the face down, per radian. */
+const NOD = 11;
+/** How far the drawn face is turned in each view. */
+const FACED = [0, 45, 90].map((deg) => deg * DEG);
+function face(stage: TwinStage) {
+  const { q, twin, yaw, raw } = stage,
+    pre = PRE[twin],
+    hold = holdIn(stage),
+    { n, side, turn } = viewOf(yaw);
+  if (n > 2) return;
+  const way = n ? side : 1,
+    plan = PLANS[pre][hold],
+    // As it turns between two views it slides that way.
+    faced = VIEWS[n].yaw * way + (turn * side - FACED[n] * way) * 0.7,
+    look = q.umbrella?.sorry ? "sad" : q.blink ? "closed" : q.look,
+    nod = clamp(q.pitch, -0.45, 0.45) * NOD,
+    lay = (key: string, piece: string, y: number, dz: number) => {
+      const at = hung(stage, pre, onRig(faceSpot(pre, hold, faced, y)));
+      raw(key, `${pre}_${piece}`, at.x, at.y + nod, {
+        sx: (way * plan.size) / q.squash,
+        sy: plan.size * q.squash,
+        dz,
+      });
+    };
+  lay("eyes", `eyes_${n}_${look}`, plan.eyes, 0.02);
+  lay("mouth", `mouth_${n}_${q.mouth}`, plan.mouth, 0.021);
+}
+/** The tip of its rod, where its current leaves it. */
+const TIP = PRE.map((pre) => onRig(FRONT.at(vec(0, CROWN[pre] + ROD, 0))));
+function charge(stage: TwinStage) {
+  const { q, twin, raw } = stage,
+    raging = (q.phase ?? 1) === 3 ? (q.turned ?? 1) : 0,
+    strong = clamp(Math.max(q.spark, raging)) * (1 - q.gray);
+  if (strong < 0.02 || q.exposed > 0.5) return;
+  const { x, y } = TIP[twin];
+  raw("glow", `${preOf(stage)}_glow`, x, y, {
+    glow: true,
+    alpha: strong * 0.6,
+    dz: 2,
+  });
+  raw("spark", "spark", x, y, {
+    rot: Math.sin(q.clock * 3) * 0.2,
+    alpha: strong,
+    dz: 0.03,
+  });
+}
+/** Little bolts that leap off its cloth. */
+function arcs(stage: TwinStage) {
+  const { q, twin, raw } = stage,
+    phase = q.phase ?? 1,
+    now = CHAPTERS[phase - 1].arcs,
+    was = CHAPTERS[Math.max(0, phase - 2)].arcs;
+  if (q.look === "closed" || q.exposed > 0.5) return;
+  ARC_ROOTS[PRE[twin]].forEach((arc, i) => {
+    const steady = q.stir ? lerp(was[i] ?? 0, now[i] ?? 0, q.turned ?? 1) : 0,
+      strong = Math.max(steady, q.spark),
+      clock = q.clock + twin * 0.7,
+      at = strong > 0.02 && risen(arc, clock);
+    if (at)
+      raw(
+        arc.key,
+        `${preOf(stage)}_${arc.piece}_${(roundOf(arc, clock) + i) % ARCS.length}`,
+        arc.from.x,
+        arc.from.y,
+        {
+          rot: arc.rot,
+          sx: at.size,
+          sy: at.size,
+          alpha: at.alpha * strong,
+          glow: true,
+          dz: 3,
+        },
+      );
+  });
+}
+/** Crackle's own puddle, on the floor under him, and what drips into it. */
+function water(stage: TwinStage) {
+  const { q, twin, raw } = stage,
+    wet = q.umbrella?.puddle ?? 0;
+  if (!twin || wet < 0.02) return;
+  const down = TWIN_FLOAT + q.dy,
+    floor = upright(stage, { x: footOf(twin).x * 0.6, y: down + 3 });
+  raw("puddle", "puddle", floor.u, floor.v, {
+    rot: floor.rot,
+    ...stiff(stage),
+    alpha: wet,
+    dz: -60,
+  });
+  if (q.stir === false || holdIn(stage) !== "own") return;
+  const c = CANOPIES.ck.own;
+  for (const { wire, every, late } of DROPS) {
+    const from = hung(stage, "ck", onRig(FRONT.at(wireEnd(c, wire)))),
+      [cos, sin] = [Math.cos(q.roll), Math.sin(q.roll)],
+      hangs = {
+        x: from.x * cos - from.y * sin,
+        y: from.x * sin + from.y * cos,
+      },
+      t = (q.clock / every + late) % 1,
+      fall = t * t * (down - hangs.y - 12),
+      at = upright(stage, { x: hangs.x, y: hangs.y + 5 + fall });
+    raw(`drop${wire}`, "drop", at.u, at.v, {
+      rot: at.rot,
+      alpha: wet * smooth(0, 0.12, t) * smooth(1, 0.88, t),
+      dz: 0.02,
+    });
+  }
+}
+/** Round a crook, not under a whole body. */
+const CAST: Cast = { darker: 1.5, wider: 0.6, deeper: 0.72, nearer: 2 };
+/** How far the light round it reaches. */
+const AURA = 2.75;
+/** Under its hem, where its ring is: where it is hit when it is blown open. */
+export const CORE = 1.06;
+
+export const PARTS: Omit<TwinBuild, "temper"> = {
+  core: CORE,
+  joins: true,
+  shade: CAST,
+  plug: (twin) => TIP[twin],
+  behind(stage) {
+    const { q, twin, raw } = stage;
+    raw("aura", `${PRE[twin]}_glow`, 0, 0, {
+      glow: true,
+      alpha: q.glow * (1 - q.gray),
+      sx: AURA,
+      sy: AURA,
+      dz: -9,
+    });
+    water(stage);
+    pole(stage);
+    cloth(stage);
+  },
+  // Its face is laid with its cloth, which it moves with (`over`).
+  face: (_, head) => ({
+    placements: [],
+    view: headView(head.yaw, head.prevView).view,
+  }),
+  over(stage) {
+    face(stage);
+    wires(stage);
+    charge(stage);
+    arcs(stage);
+  },
+};

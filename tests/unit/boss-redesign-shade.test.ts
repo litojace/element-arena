@@ -88,7 +88,7 @@ describe("The soft shade under a redesigned boss", () => {
       expect(
         readFileSync(`apps/client/src/${rig}`, "utf8"),
         `${id} is in the air`,
-      ).toMatch(/overShade\([^)]*FLOATING\)/);
+      ).toMatch(/overShade\([^)]*FLOATING\b/);
   });
 
   it("is dark to half way out, or the feet on it hide all that shows", () => {
