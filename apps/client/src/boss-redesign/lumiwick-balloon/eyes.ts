@@ -36,6 +36,8 @@ interface Expression {
 const DRAWN = 17,
   GROWN = EYE.w / DRAWN;
 const WIDE = { w: EYE.w * 1.06, h: EYE.h * 1.07 };
+/** A cheek turned further away than this would blush past its edge. */
+const BLUSHES = 0.45;
 const both = (look: Partial<EyeLook>): [EyeLook, EyeLook] => {
   const eye = { w: EYE.w, h: EYE.h, lashes: 2, ...look };
   return [eye, eye];
@@ -265,7 +267,7 @@ export function paintEyes(ctx: Ctx, view: number, name: ExprName) {
   }: Expression = EXPRESSIONS[name];
   for (const { i, side, at } of eyesIn(view)) {
     const cheek = onFace(view, side * CHEEK.x, CHEEK.y);
-    if (cheek.facing > 0.2)
+    if (cheek.facing > BLUSHES)
       blush(ctx, cheek, 15 * cheek.wide, 9, "#ff5a3a", 0.5);
     ctx.save();
     ctx.translate(at.x, at.y);

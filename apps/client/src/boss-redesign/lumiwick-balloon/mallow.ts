@@ -78,21 +78,21 @@ export function paintMallow(ctx: Ctx, roast: Roast, turned: number) {
     }
     // One side of it has seen more of the fire than the other.
     const done = Math.cos(round) * 0.5 + 0.5 + mottled * 0.9,
-      from = roast === "golden" ? 0.52 : 0.06,
+      from = roast === "golden" ? 0.24 : 0.06,
       gold = smooth(from, from + 0.34, done),
-      brown = smooth(from + 0.42, from + 0.62, done),
+      brown = smooth(from + 0.5, from + 0.74, done),
       c = blend(finished(WHITE, lit, soft), finished(GOLD, lit, soft), gold);
     if (roast === "golden")
       return blend(c, finished(BROWN, lit, soft), brown * 0.55);
     // Singed: brown nearly all round, black in patches, with pale blisters.
     const { near, id } = cell({ x: own.x * 1.6, y: own.y, z: own.z }, 4),
       blister = id > 0.62 ? smooth(0.34, 0.2, near) : 0,
-      black = smooth(0.62, 0.78, done);
+      black = smooth(0.72, 0.9, done);
     return blend(
       blend(
         blend(c, finished(BROWN, lit, soft), Math.max(gold * 0.6, brown)),
         finished(BLACK, lit, soft),
-        black * 0.88,
+        black * 0.66,
       ),
       finished(GOLD, lit, soft),
       blister * (1 - black) * 0.7,
