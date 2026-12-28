@@ -6,7 +6,9 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
 - **Cragmuff:** number 2 of `cragmuff-stern.webp` (stern, reared up). The owner
   chose its sky on 28 December: "Mây 2", the sun breaking through beside the
   crown, and no breath from its nose ("bỏ cái thở khói ra luôn đi").
-  Final: `cragmuff-final.webp`. The two skies not chosen (a thunderhead, a wave
+  Final: `cragmuff-final.webp`. His face is the
+  rig's own since the game took it (`cragmuff-rig-face.webp`: the same picture).
+  The two skies not chosen (a thunderhead, a wave
   of dust) are in the history at `0c8e5a7bc`.
 - **Clouds**, for every poster: `page/glsl/soft-cloud.ts`, a few large swells
   laid by hand, feathered edges, soft shade. The owner turned down clouds made
@@ -14,7 +16,8 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   drawn, softer).
 - **Inkpurr:** number 2 of `inkpurr-options.webp`, "Rình trong bóng tối"
   (watching in the dark). Approved by the owner on 28 December
-  (`inkpurr-final.webp`; its dead lanterns hang plumb since). The runner-up is number
+  (`inkpurr-final.webp`; since then its dead lanterns hang plumb, and its fangs
+  are the game's, short and round: `inkpurr-round-fangs.webp`). The runner-up is number
   3, "Sóng mực" (the ink wave). The scenes of the pictures not chosen, and of
   the earlier one that blows a lamp out, are in the history at `10a630e47`,
   under `scripts/boss-posters/page/posters/inkpurr*`.
@@ -38,4 +41,5 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   history at `1d21d6453`.
 - **Storm Twins:** the owner approved draft A's stage. The pair is repainted on
   it as the two umbrellas of 2.0: `storm-twins-final.webp`, the hero and
-  the portrait. All four sizes and the website's card are in. The plug and the outlet are in the history at `316efd2af`.
+  the portrait. Fizz's shade on the floor is thin since the owner asked what the
+  black patch was. All four sizes and the website's card are in. The plug and the outlet are in the history at `316efd2af`.

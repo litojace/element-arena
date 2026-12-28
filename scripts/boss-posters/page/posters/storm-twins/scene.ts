@@ -183,11 +183,9 @@ Seen scene(vec3 from, vec3 way) {
   c += BLUE_LIT * 0.55 * smoothstep(0.075, 0.0, abs(shore)) * (0.5 + 0.5 * smoothstep(0.3, -0.6, tip.y * 20.0));
   c += BLUE_LIT * wet * (0.10 + 0.40 * pow(clamp(ripple, 0.0, 1.0), 3.0) * smoothstep(-0.02, -0.4, shore));
   c *= 1.0 - 0.80 * smoothstep(0.62, 0.12, length(out_ * vec2(1.0, 1.7)));
-  // Fizz is in the air: his shade lies apart from him, soft.
-  vec2 under = (p.xz - uShade.xz) / vec2(3.3, 1.55);
-  float beneath = length(under);
-  c += vec3(0.30, 0.15, 0.03) * smoothstep(1.5, 1.0, beneath) * smoothstep(0.75, 1.0, beneath) * g;
-  c *= 1.0 - 0.88 * smoothstep(1.0, 0.45, beneath);
+  // Fizz is in the air: his shade lies apart from him, thin and soft, the slabs seen through it.
+  vec2 under = (p.xz - uShade.xz) / vec2(3.0, 1.5);
+  c *= mix(vec3(1.0), vec3(0.50, 0.44, 0.50), exp(-1.6 * dot(under, under)));
   c = mix(c, horizon(vec3(way.x, 0.0, way.z)) * 0.8, 0.5 * smoothstep(14.0, 34.0, far));
   return Seen(c, m.glow * shine * 0.5, vec3(0.0, 1.0, 0.0), far, 20.0);
 }
