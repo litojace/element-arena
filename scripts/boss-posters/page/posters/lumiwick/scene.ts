@@ -1,7 +1,7 @@
 // The Sky Terrace at dusk (GLSL): polished obsidian, broken basalt columns,
-// three braziers, and over the edge the volcano with its combed plume. Its
-// light is Lumiwick's own hair, and the crater's under the smoke.
-import { BEADS } from "./plume";
+// three braziers, and over the edge the volcano erupting, its fire leaning to the
+// marshmallow held up over it. Its light is the crater's, and Lumiwick's coals.
+import { BEADS, LUMP_COUNT } from "./plume";
 
 const MANY = { columns: 8, braziers: 3 };
 
@@ -13,13 +13,13 @@ const vec3 FIRE = vec3(1.0, 0.56, 0.18), FIRE_HOT = vec3(1.0, 0.90, 0.52), FIRE_
 const vec3 BASALT = vec3(0.235, 0.145, 0.235), SMOKE_LIT = vec3(0.78, 0.58, 0.74), SMOKE_SHADE = vec3(0.17, 0.09, 0.24);
 `;
 const SKY = /* glsl */ `
-/** The evening sky, its high cloud combed the way the smoke is. */
+/** The evening sky, its high cloud drawn out by the wind. */
 vec3 sky(vec3 way) {
   float up = way.y / length(way.xz);
   vec3 c = mix(DUSK_LOW, DUSK_MID, smoothstep(0.0, 0.13, up));
   c = mix(c, DUSK_HIGH, smoothstep(0.09, 0.27, up));
   c = mix(c, DUSK_TOP, smoothstep(0.24, 0.52, up));
-  // Along the comb's stroke, and across it.
+  // Along the wind, and across it.
   vec2 at = vec2(way.x / way.z, up);
   at.y -= 0.16 * at.x * at.x - 0.12 * at.x;
   float stroke = fbm2(vec2(at.x * 2.2 + 4.0, at.y * 21.0 + noise2(at * 5.0) * 1.4)),
@@ -39,6 +39,8 @@ const FAR = /* glsl */ `
 uniform vec3 uVolcano;
 uniform float uPlume;
 uniform vec4 uBeads[${BEADS}];
+uniform vec4 uLumps[${LUMP_COUNT}];
+uniform vec4 uTails[${LUMP_COUNT}];
 const float FOOT = 34.0;
 
 /** How high the cone is, r from its middle, at this angle round it. */
@@ -54,8 +56,8 @@ float cone(vec3 p) {
   vec3 q = p - vec3(uVolcano.x, 0.0, uVolcano.z);
   return (q.y - coneAt(length(q.xz), atan(q.x, -q.z), 0.40 * uPlume)) * 0.42;
 }
-/** A place in the smoke, for its heads: drawn long the way the lock runs, as if combed. */
-vec3 combed(vec3 p, vec3 runs) { vec3 q = (p - uVolcano) / uPlume; return q - runs * dot(q, runs) * 0.42; }
+/** A place in the smoke, for its heads: drawn a little long the way the smoke runs. */
+vec3 combed(vec3 p, vec3 runs) { vec3 q = (p - uVolcano) / uPlume; return q - runs * dot(q, runs) * 0.16; }
 /** The smoke's body, before it piles up in heads: how far along a lock, and which way it runs there. */
 float locks(vec3 p, out float along, out vec3 runs) {
   float d = 1e3; along = 0.0; runs = vec3(0.0001, 0.0, 0.0);
@@ -71,24 +73,59 @@ float locks(vec3 p, out float along, out vec3 runs) {
   return d;
 }
 float plume(vec3 p) {
-  vec3 c = uVolcano + vec3(-0.18, 0.55, 0.06) * uPlume;
-  float round_ = box(p - c, vec3(1.32, 0.78, 0.62) * uPlume, 0.0);
+  vec3 c = uVolcano + vec3(0.75, 1.3, 0.3) * uPlume;
+  float round_ = box(p - c, vec3(2.4, 1.6, 0.9) * uPlume, 0.0);
   if (round_ > 0.25 * uPlume) return round_ + 0.1 * uPlume;
   float along; vec3 runs; float d = locks(p, along, runs);
   if (d > 0.14 * uPlume) return d - 0.09 * uPlume;
-  float k = 1.0 - 0.80 * clamp(along, 0.0, 1.0);
+  float k = 1.0;
   vec3 q = combed(p, runs);
   return (d - uPlume * k * (0.125 * heads(q * 3.7) + 0.050 * heads(q * 8.5) + 0.012 * heads(q * 19.0) - 0.085)) * 0.66;
 }
-float far_(vec3 p) { return min(cone(p), plume(p)); }
+/** The crater's fire: one great tongue and its side ones, all leaning left. */
+float fountain(vec3 p) {
+  vec3 q = (p - uVolcano) / uPlume;
+  if (length(q - vec3(-0.12, 0.5, 0.0)) > 1.3) return (length(q - vec3(-0.12, 0.5, 0.0)) - 1.1) * uPlume;
+  float d = 1e3;
+  d = smin(d, taper(q, vec3(0.02, -0.25, 0.0), vec3(0.05, 0.15, 0.0), 0.27, 0.23), 0.05);
+  d = smin(d, taper(q, vec3(0.05, 0.15, 0.0), vec3(-0.02, 0.45, 0.0), 0.23, 0.18), 0.05);
+  d = smin(d, taper(q, vec3(-0.02, 0.45, 0.0), vec3(-0.17, 0.72, 0.0), 0.18, 0.12), 0.05);
+  d = smin(d, taper(q, vec3(-0.17, 0.72, 0.0), vec3(-0.4, 0.93, 0.0), 0.12, 0.065), 0.05);
+  d = smin(d, taper(q, vec3(-0.4, 0.93, 0.0), vec3(-0.66, 1.02, 0.0), 0.065, 0.006), 0.05);
+  d = smin(d, taper(q, vec3(-0.16, -0.1, -0.06), vec3(-0.24, 0.18, -0.06), 0.16, 0.13), 0.05);
+  d = smin(d, taper(q, vec3(-0.24, 0.18, -0.06), vec3(-0.42, 0.38, -0.06), 0.13, 0.08), 0.05);
+  d = smin(d, taper(q, vec3(-0.42, 0.38, -0.06), vec3(-0.7, 0.45, -0.06), 0.08, 0.006), 0.05);
+  d = smin(d, taper(q, vec3(0.18, -0.1, -0.06), vec3(0.27, 0.22, -0.06), 0.16, 0.12), 0.05);
+  d = smin(d, taper(q, vec3(0.27, 0.22, -0.06), vec3(0.27, 0.48, -0.06), 0.12, 0.07), 0.05);
+  d = smin(d, taper(q, vec3(0.27, 0.48, -0.06), vec3(0.14, 0.72, -0.06), 0.07, 0.006), 0.05);
+  d = smin(d, taper(q, vec3(0.05, 0.35, 0.04), vec3(0.1, 0.66, 0.04), 0.13, 0.09), 0.05);
+  d = smin(d, taper(q, vec3(0.1, 0.66, 0.04), vec3(0.02, 0.95, 0.04), 0.09, 0.05), 0.05);
+  d = smin(d, taper(q, vec3(0.02, 0.95, 0.04), vec3(-0.16, 1.2, 0.04), 0.05, 0.006), 0.05);
+  return d * uPlume * 0.8;
+}
+float lumps(vec3 p) {
+  float d = 1e3;
+  for (int i = 0; i < ${LUMP_COUNT}; i++) d = min(d, taper(p, uLumps[i].xyz, uTails[i].xyz, uLumps[i].w, uTails[i].w));
+  return d;
+}
+float fire(vec3 p) { return min(fountain(p), lumps(p)); }
+/** Hot low in its heart, orange up its tongues, red at their rims and tips. */
+vec3 fireColor(vec3 p, vec3 n, vec3 way) {
+  vec3 q = (p - uVolcano) / uPlume;
+  float high = clamp(q.y + 0.42 * length(vec2(q.x + 0.12 * q.y, 0.0)), 0.0, 1.2),
+    lick = noise2(vec2(q.x * 7.0 + q.y * 2.0, q.y * 2.6)) - 0.5;
+  float heat = stepped(0.28 + 0.86 * clamp(-dot(n, way), 0.0, 1.0) - 0.62 * high + 0.30 * lick, 7.0);
+  return mix(mix(FIRE_DEEP, vec3(1.0, 0.44, 0.11), smoothstep(0.02, 0.30, heat)), FIRE_HOT, smoothstep(0.40, 0.92, heat));
+}
+float far_(vec3 p) { return min(min(cone(p), plume(p)), fire(p)); }
 vec3 farFacing(vec3 p) {
   vec2 e = vec2(0.11, -0.11);
   return normalize(e.xyy * far_(p + e.xyy) + e.yyx * far_(p + e.yyx) + e.yxy * far_(p + e.yxy) + e.xxx * far_(p + e.xxx));
 }
 vec3 smokeColor(vec3 p, vec3 n) {
-  vec3 mouth = uVolcano + vec3(0.02, -0.04, -0.05) * uPlume, to = mouth - p;
+  vec3 mouth = uVolcano + vec3(-0.1, 0.4, -0.1) * uPlume, to = mouth - p;
   float near = length(to) / uPlume;
-  // The crater's fire on its underside, dying out along the locks.
+  // The crater's fire on its underside, dying out as it climbs.
   float under = clamp(dot(n, normalize(to + vec3(0.0, -0.35, -0.25) * uPlume)) * 0.62 + 0.38, 0.0, 1.0) * exp(-near * near * 0.55);
   float day = clamp(dot(n, normalize(vec3(0.35, 0.8, -0.45))) * 0.6 + 0.4, 0.0, 1.0);
   vec3 c = mix(SMOKE_SHADE, SMOKE_LIT, mix(day * day * 1.15, stepped(day * day * 1.15, 5.0), 0.45));
@@ -139,7 +176,7 @@ float column(vec3 p, float r, float h, float n) {
   return min(body, base) * 0.8;
 }
 float flame(vec3 p, float n) {
-  // Blown the way its hair is.
+  // Blown the way the ribbons are.
   float lick = sin(n * 2.4) * 0.09;
   float d = taper(p, vec3(0.0, 1.52, 0.0), vec3(0.06, 1.95 + lick, 0.0), 0.36, 0.33);
   d = smin(d, taper(p, vec3(0.06, 1.95 + lick, 0.0), vec3(-0.22, 2.36 + lick, 0.0), 0.33, 0.21), 0.16);
@@ -170,7 +207,7 @@ vec3 nearFacing(vec3 p) {
   vec2 e = vec2(0.012, -0.012);
   return normalize(e.xyy * near_(p + e.xyy).x + e.yyx * near_(p + e.yyx).x + e.yxy * near_(p + e.yxy).x + e.xxx * near_(p + e.xxx).x);
 }
-/** Lumiwick's hair and the braziers on something at p. */
+/** Lumiwick's coals and the braziers on something at p. */
 vec3 fires(vec3 p, vec3 n) {
   vec3 to = uKey - p; float far = length(to);
   float key = stepped(clamp(dot(n, to / far), 0.0, 1.0) * 26.0 / (12.0 + far * far), 5.0);
@@ -221,9 +258,10 @@ Seen world(vec3 from, vec3 way, float start) {
   }
   t = 48.0;
   for (int i = 0; i < 170; i++) {
-    vec3 p = from + way * t; float a = cone(p), b = plume(p), d = min(a, b);
+    vec3 p = from + way * t; float a = cone(p), b = plume(p), f = fire(p), d = min(min(a, b), f);
     if (d < 0.0007 * t) {
       vec3 n = farFacing(p); float glow = 0.0; bool smoke = b < a;
+      if (f <= min(a, b)) return Seen(fireColor(p, n, way), 1.0, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, 12.0);
       vec3 c = smoke ? smokeColor(p, n) : coneColor(p, n, glow);
       float air = smoke ? 0.04 : mix(0.72, 0.04, smoothstep(-3.0, 11.0, p.y));
       return Seen(mix(c, HAZE, air * (1.0 - glow)), glow, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, smoke ? 11.0 : 10.0);
@@ -277,18 +315,17 @@ Seen scene(vec3 from, vec3 way) {
 export const SCENE =
   COLORS + SKY + FAR + "float uFold(vec3 p) { return 0.0; }\n" + NEAR + WORLD;
 
-/** Lumiwick lights itself from the top down; the dusk catches its edges. */
+/** The eruption is its light from the right, its own coals from below; dusk is on its back. */
 export const LIT = /* glsl */ `
 vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
-  vec3 light = normalize(vec3(-0.1, 0.9, 0.55));
-  float key = stepped(dot(n, light) * 0.5 + 0.55, 6.0);
-  vec3 c = own * mix(vec3(0.84, 0.62, 0.62), vec3(1.16, 1.12, 1.04), key);
-  // The crater's coral on its right, the violet sky on its left shoulder.
+  vec3 light = normalize(vec3(0.72, 0.42, 0.55));
+  float key = stepped(dot(n, light) * 0.5 + 0.5, 6.0);
+  vec3 c = own * mix(vec3(0.46, 0.30, 0.56), vec3(1.14, 1.06, 0.96), smoothstep(0.10, 0.78, key));
   float rim = pow(1.0 - n.z, 1.5);
-  c += vec3(1.0, 0.36, 0.30) * rim * max(n.x, 0.0) * 0.75;
-  c += vec3(0.50, 0.20, 0.62) * rim * max(-n.x, 0.0) * 0.55;
-  // The floor gives its own light back from below.
-  c += vec3(0.95, 0.36, 0.12) * rim * max(-n.y, 0.0) * 0.45;
-  return mix(c, own * 1.05, shines);
+  c += vec3(1.0, 0.52, 0.22) * rim * max(n.x, 0.0) * 0.8;
+  c += vec3(0.46, 0.22, 0.70) * rim * max(-n.x, 0.0) * 0.55;
+  // Its coals under the paper.
+  c += vec3(1.0, 0.45, 0.14) * max(-n.y, 0.0) * smoothstep(0.35, 0.6, uv.y) * (1.0 - smoothstep(0.7, 0.8, uv.y)) * 0.3;
+  return mix(c, own * 1.06, shines);
 }
 `;

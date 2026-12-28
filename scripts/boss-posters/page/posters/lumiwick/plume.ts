@@ -1,42 +1,56 @@
-// The volcano's smoke, combed: Lumiwick's locks (lumiwick-hairdo/hair.ts, its
-// hair from the ¾) as beads of smoke over the crater.
+// The volcano erupting: its smoke, as strings of round heads piled over the
+// crater and blown aside, and the lava it throws, each lump with its tail.
 import type { Vec } from "../../poster";
 
 type Lock = [x: number, y: number, z: number, r: number][];
-/** Over the hole's middle, in hundredths of a lantern: x, y, z, how thick. */
+/** Over the crater's middle, in hundredths of the plume: x, y, z, how thick. */
 const LOCKS: Lock[] = [
   [
-    [2, 0, 2, 34],
-    [6, 30, 8, 32],
-    [2, 54, 12, 24],
+    [8, 24, 26, 30],
+    [18, 70, 28, 36],
+    [44, 122, 28, 44],
+    [96, 168, 26, 52],
+    [168, 200, 24, 56],
+    [250, 222, 22, 50],
   ],
   [
-    [40, 0, -16, 32],
-    [66, 48, -16, 28],
-    [56, 92, -12, 18],
-    [16, 126, -8, 4],
+    [36, 40, 34, 26],
+    [78, 82, 34, 34],
+    [140, 120, 32, 40],
+    [214, 146, 30, 36],
   ],
   [
-    [50, 2, -6, 26],
-    [82, 32, 0, 21],
-    [94, 58, 4, 12],
-    [82, 78, 4, 3],
-  ],
-  [
-    [-26, 2, -6, 30],
-    [-60, 26, -2, 24],
-    [-104, 28, 2, 15],
-    [-152, 52, 4, 4],
-  ],
-  [
-    [30, 0, 8, 36],
-    [46, 42, 14, 37],
-    [10, 80, 20, 32],
-    [-46, 86, 24, 24],
-    [-100, 78, 26, 14],
-    [-146, 104, 26, 4],
+    [-16, 60, 36, 24],
+    [-14, 112, 36, 32],
+    [14, 168, 34, 40],
+    [66, 214, 32, 42],
   ],
 ];
+/** Lumps of lava in the air, in hundredths of the plume: where, how they fly, how large. */
+const LUMPS = [
+  [-72, 46, -30, -4, 5.4],
+  [-98, 14, -16, -26, 4],
+  [-46, 92, -20, 20, 4.4],
+  [-20, 122, -8, 26, 3.4],
+  [62, 40, 26, 0, 5],
+  [92, 6, 14, -28, 4.2],
+  [40, 88, 20, 20, 3.6],
+  [-120, 62, -30, 4, 2.8],
+] as const;
+export const LUMP_COUNT = LUMPS.length;
+/** Where each lump is and its size, then the end of its tail and that end's. */
+export function lumpsOver([x, y, z]: Vec, size: number) {
+  const k = size / 100;
+  return {
+    heads: LUMPS.map(([lx, ly, , , r]) => [x + lx * k, y + ly * k, z, r * k]),
+    tails: LUMPS.map(([lx, ly, vx, vy]) => [
+      x + (lx - vx) * k,
+      y + (ly - vy) * k,
+      z,
+      0.2 * k,
+    ]),
+  };
+}
 /** Beads along a lock, so it bends smoothly. */
 const BETWEEN = 3;
 /** The scene's shader reads this many (uBeads): a thickness of 0 ends a lock. */

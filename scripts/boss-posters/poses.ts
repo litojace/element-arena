@@ -72,10 +72,11 @@ export const POSES: Record<string, PosterPose> = {
     boss: "emberwing",
     design: "2.0",
     finer: FINER,
-    shines: "^(hair|lock|heart)",
-    shown: "^(paper|hair|eyes|mouth|inside)_1_|^inside_1|^arm_|^heart|^tassel",
-    // The beat where its hair lies cleanest, a lock still standing behind the comb.
-    cue: { turn: 35, clock: 0.16, reduced: false },
+    shines: "^(coals|fire|heart)",
+    shown:
+      "^(cloth|eyes|mouth)_1_|^(hold|trail|mallow|fire|pennant)_|^(coals|bowl|chain|eyelet|cap|heart)$",
+    // Its marshmallow is done to a turn: held up to be admired.
+    cue: { turn: 35, clock: 5, reduced: false, lavish: true },
   },
   fizz: { ...TWINS, cue: { twin: 0, turn: 30, clock: 1, ...ABOUT_TO_RUSH } },
   crackle: {
