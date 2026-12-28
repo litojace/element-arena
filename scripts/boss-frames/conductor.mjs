@@ -38,7 +38,7 @@ const CRACKLE = {
   dark: "#1c62c4",
   ink: "#0b2350",
 };
-/** The brass of their rods, their ribs' ends and their rope's caps. */
+/** The brass of their rods and their ribs' ends. */
 const BRASS = { light: "#fff0b0", mid: "#f2b22e", dark: "#a8650f" };
 /** Crackle's own cloth, a deeper blue than its half of the ring. */
 const RAINY = {
@@ -130,34 +130,10 @@ const terminal = (m, plus) =>
       `<path d='M-4.4 1H4.4${plus ? "M0 -3.4V5.4" : ""}' stroke='${m.ink}' stroke-width='2.7' stroke-linecap='round'/>`,
   );
 const terminals = () => twins(terminal(FIZZ, true), terminal(CRACKLE, false));
-/** An end of their rope: twisted, with a brass cap. */
-const rope = (d, m, w, tip, ribs) =>
-  tube(d, m, w) +
-  `<path d='${ribs}' stroke='${m.dark}' stroke-width='1.1' stroke-linecap='round'/>` +
-  tube(tip, { ...BRASS, ink: m.ink }, w * 1.06);
 /** A crook from behind the ring, bent over outward. */
 const crook = (wood) =>
   tube("M21 -50L24.6 -66C26.6 -76.4 39.4 -74.6 37.6 -65.4", wood, 5.6);
 const crooks = () => twins(crook(WOOD.fizz), crook(WOOD.crackle));
-const ropes = () => {
-  const low = (m) =>
-    rope(
-      "M53 10C60.6 14 65.8 20 64.4 28",
-      m,
-      4.6,
-      "M64.8 25L63.4 30.6",
-      "M56.8 14.6L59 11.2M60.8 18L63.6 15.2M62.4 22.4L66.2 21.4",
-    ) +
-    rope(
-      "M50 26C57 32 60 38 56 44",
-      m,
-      4,
-      "M57.4 41.6L54.4 46",
-      "M53.4 30.8L55.8 28.2M56 34.6L59 33M56.6 38.6L59.8 38.8",
-    );
-  return twins(low(FIZZ), low(CRACKLE));
-};
-
 /** A forked arc: a wide soft light, its color, a white heart. */
 const spark = (d, m, w = 1) =>
   `<g fill='none' stroke-linejoin='round' stroke-linecap='round'><path d='${d}' stroke='${m.mid}' stroke-width='${5.4 * w}' opacity='.45'/><path d='${d}' stroke='${m.ink}' stroke-width='${3.6 * w}'/><path d='${d}' stroke='${m.mid}' stroke-width='${2.6 * w}'/><path d='${d}' stroke='#fff' stroke-width='${1.2 * w}'/></g>`;
@@ -301,7 +277,6 @@ export const conductor = {
     split: picture(splitRing()),
     arcs: picture(arcs()),
     pair: picture(pair()),
-    ropes: picture(ropes()),
     storm: picture(stormCloud()),
     "bolt-fizz": picture(mirror(bolt(FIZZ))),
     "bolt-crackle": picture(bolt(CRACKLE)),
@@ -312,11 +287,11 @@ export const conductor = {
     { still: ["orb", "terminals", "copper"], parts: [ORB, CROOKS] },
     { still: ["orb", "terminals", "split"], parts: [ARCS, CROOKS] },
     {
-      still: ["orb", "pair", "split", "ropes"],
+      still: ["orb", "pair", "split"],
       parts: [{ ...ARCS, behind: true }, ORB],
     },
     {
-      still: ["orb", "pair", "split", "ropes", "storm"],
+      still: ["orb", "pair", "split", "storm"],
       parts: [
         { art: "bolt-fizz", move: "flash", rest: 0.9 },
         { art: "bolt-crackle", move: "flash", rest: 0.9 },

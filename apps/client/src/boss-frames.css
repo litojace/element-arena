@@ -584,8 +584,7 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-conductor-frame-orb.svg"),
     url("./frames/boss-conductor-frame-pair.svg"),
-    url("./frames/boss-conductor-frame-split.svg"),
-    url("./frames/boss-conductor-frame-ropes.svg");
+    url("./frames/boss-conductor-frame-split.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="4"]
   > .frame-part[data-part="1"] {
@@ -621,7 +620,6 @@ body:not(.battle-active)
     url("./frames/boss-conductor-frame-orb.svg"),
     url("./frames/boss-conductor-frame-pair.svg"),
     url("./frames/boss-conductor-frame-split.svg"),
-    url("./frames/boss-conductor-frame-ropes.svg"),
     url("./frames/boss-conductor-frame-storm.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="5"]

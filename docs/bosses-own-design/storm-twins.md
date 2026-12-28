@@ -74,11 +74,16 @@ comics, so those follow by themselves. The rest are made by script:
 - **Avatars** 25, 51 (Fizz), 26, 52 (Crackle) and 77 (both): cut from the rig
   (`scripts/boss-art/cut.ts`), painted by `scripts/avatar-art/paint.py`. Same
   names, themes and prices.
-- **The Conductor frame**, layers `crooks`, `pair` and `ropes`:
+- **The Conductor frame**, layers `crooks` and `pair`:
   `scripts/boss-frames/conductor.mjs`.
 - **Website raid stage**, `img/raids/storm-twins-fight-*`
   (`scripts/site-clips/scenes.spec.ts`, `make-scenes.py`), and their blurb in
   six languages.
+
+Films of the entrance and the victory: `storm-twins-umbrella-entrance.mp4`,
+`storm-twins-umbrella-victory.mp4`; the frame at every star level:
+`storm-twins-umbrella-frame.webp`; the avatars over the plug's:
+`storm-twins-umbrella-avatars.webp`.
 
 Not yet: the raid splash and the website's boss card (the boss poster's
 session), the finale's comics and the stickers.
