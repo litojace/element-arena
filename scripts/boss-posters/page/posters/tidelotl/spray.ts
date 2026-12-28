@@ -15,6 +15,8 @@ export interface Spray {
   drops: number;
 }
 const WHITE = "240, 254, 252";
+/** How many places of the crest throw drops. */
+const BURSTS = 6;
 /** An oval lying along a path from one place of the picture to the next. */
 function along(
   c: CanvasRenderingContext2D,
@@ -61,19 +63,28 @@ export function spray(
     });
   }
   for (let i = 0; i < drops; i++) {
-    const k = random(i + 40),
-      out = 0.15 + 0.7 * random(i + 40.3),
-      // Thrown up, then falling.
-      high = (t: number) =>
-        1.1 * random(i + 40.7) - 0.5 + 0.7 * t - 1.8 * t * t,
-      from = see(place(k, out, high(out))),
-      to = see(place(k, out + 0.07, high(out + 0.07)));
-    along(
-      c,
-      from,
-      to,
-      from.unit * (0.014 + 0.026 * random(i + 40.9) ** 2),
-      () => `rgba(${WHITE}, 0.8)`,
-    );
+    // Torn off in bursts, each from one place of the crest and one way.
+    const burst = Math.floor(BURSTS * random(i + 40)),
+      k = (burst + 0.2 + 0.6 * random(burst + 60)) / BURSTS,
+      // A third drip from the curtains instead, before the water's face.
+      drips = i % 3 === 0,
+      fast = 0.35 + 0.65 * random(i + 40.7),
+      steep = 0.9 + 1.5 * random(burst + 60.3) + 1.1 * (random(i + 40.2) - 0.5),
+      flown = drips ? 0 : random(i + 40.3) ** 1.7,
+      // Many small ones, a few great; the great ones get the least far.
+      great = random(i + 40.9) ** 4 * (1 - flown),
+      thick = 0.012 + 0.018 * random(i + 40.5) + 0.05 * great,
+      start = 0.75 * random(i + 41.4),
+      at = (t: number) =>
+        drips
+          ? place(0.75 * random(i + 41), 0.06, -1.6 - 3.2 * start - t)
+          : place(
+              k,
+              0.9 * fast * t,
+              0.55 + 1.7 * fast * steep * t - 2.2 * t * t,
+            ),
+      from = see(at(flown)),
+      to = see(at(flown + 0.03 + 1.1 * thick));
+    along(c, from, to, from.unit * thick, () => `rgba(${WHITE}, 0.92)`);
   }
 }

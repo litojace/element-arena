@@ -2,7 +2,8 @@ import { softCloud, type Swell } from "../../glsl/soft-cloud";
 import type { Picture, Poster, Stood } from "../../poster";
 import { spray } from "./spray";
 import { COLUMN, MARCH, WATER } from "./water";
-import { FROTH, WAVE } from "./wave";
+import { type Foam, FROTH } from "./foam";
+import { WAVE } from "./wave";
 // "The tide takes orders": the crab king on its drowned terrace, both
 // claws up, conducting. The wave it has called stands over it from the left,
 // the sun shining through, and curls right over its flag.
@@ -100,20 +101,21 @@ const HERO: Picture = {
   eye: { from: [0, 1.5, -13], to: [0, 4.7, 0], tall: 47.5, roll: -4 },
   bosses: [king],
   places: {
-    wave: [-10.2, 13.6, 6.6],
-    crest: [-9.5, 11.6, 3],
-    lip: [-2.6, 10.3, 1],
+    wave: [-10.2, 12.7, 6.6],
+    crest: [-9.5, 10.9, 3],
+    lip: [-3.2, 9.6, 1],
     column0: [13.4, 7.0, 11],
     column1: [19.5, 9.5, 18],
     column2: [-9.0, 3.4, 1.6],
   },
 };
-export const TIDELOTL: Poster = {
-  boss: "tidewyrm",
+const breaking = (boss: string, foam: Foam): Poster => ({
+  boss,
   scene: SCENE,
   bossLight: LIT,
   uniforms: ({ size: [across, down], places: { wave, ...rest } }) => ({
     uAir: 60,
+    uFoam: [foam.roll, foam.falls, foam.torn, foam.churn],
     uSwells: across > down ? WIDE : TALL,
     // A place is across, tall and deep; the scene takes the foot, then how tall.
     uWave: [wave[0], wave[2], 0.62, wave[1]],
@@ -152,6 +154,21 @@ export const TIDELOTL: Poster = {
       crest: [places.crest, places.lip],
       wind: [2.6, 0.5, 0],
       mist: 90,
-      drops: 26,
+      drops: 110 + Math.round(120 * foam.torn),
     }),
-};
+});
+/** Drafts of how its crest breaks. */
+export const TIDELOTLS = [
+  breaking("tidewyrm-full", {
+    roll: 1.0,
+    falls: 0.4,
+    torn: 0.35,
+    churn: 1.8,
+  }),
+  breaking("tidewyrm-wild", {
+    roll: 0.75,
+    falls: 0.74,
+    torn: 0.85,
+    churn: 2.6,
+  }),
+];
