@@ -2,7 +2,7 @@
 import { lumiwickPieces as todaysPieces } from "../../boss-lumiwick-paint";
 import type { PieceSpec } from "../kit/atlas";
 import type { Ctx } from "../kit/brush";
-import { shadePiece } from "../kit/shade";
+import { shadePiece, softOval } from "../kit/shade";
 import { paintBowl, paintChain, paintCoals, paintSlackChain } from "./brazier";
 import { FLUTTERS, paintCap, paintPennant } from "./cap";
 import { paintHeart } from "./charm";
@@ -16,7 +16,7 @@ import {
   paintLeap,
 } from "./flames";
 import { paintGilt } from "./gilt";
-import { paintHeap } from "./heap";
+import { paintHeap, paintTouches } from "./heap";
 import { drawingName } from "./holding";
 import { ROASTS, TURNS, paintMallow } from "./mallow";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
@@ -258,10 +258,16 @@ export const balloonPieces = (): PieceSpec[] => [
   ...sharedPieces(),
   {
     name: "crumple",
-    box: [-152, -128, 152, 38],
+    box: [-190, -128, 152, 38],
     q: QUALITY.full,
     outline: ink,
     paint: loose(paintHeap),
+  },
+  {
+    name: "touches",
+    box: [-192, -20, 172, 40],
+    q: 0.6,
+    paint: paintTouches,
   },
   {
     name: "smoke",
@@ -272,5 +278,6 @@ export const balloonPieces = (): PieceSpec[] => [
   { name: "ember", box: [-9, -9, 9, 9], q: QUALITY.charm, paint: paintEmber },
   { name: "heat", box: WHOLE, q: QUALITY.soft, paint: onIt(paintWarmth) },
   shadePiece("#10192a"),
+  softOval("contact", "#1a0c0c", 150, 26, 0.6, 0.62, 0.45),
   ...todays(),
 ];

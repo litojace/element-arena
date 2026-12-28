@@ -149,6 +149,16 @@ export function layFire(stage: LumiStage) {
     size * (0.97 + 0.03 * P.flick),
   );
 }
+/** The dark where it touches the floor: under its foot, or all along its hem. */
+export function layContact(stage: LumiStage) {
+  const { P, hemY, upright, live, place } = stage,
+    { rim } = hungAt(stage),
+    floor = P.h - P.bdy,
+    stands = smooth(8, 0, floor - STANDS - rim.y);
+  place("contact", "contact", upright, rim.x, floor, 0, stands * live, 0.5);
+  if (P.crumple > 0.01)
+    place("touches", "touches", upright, 0, hemY + 5, 0, P.crumple);
+}
 /** What stands in front of its fire. */
 export function layBowl(stage: LumiStage) {
   const { upright, live, place } = stage,

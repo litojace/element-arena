@@ -2,7 +2,7 @@
 import { dot, inside, line, radial, through, type Ctx } from "../kit/brush";
 import type { Pt } from "../kit/view";
 import { LINE } from "./palette";
-import { MOUTH, onFace } from "./shape";
+import { MOUTH, onFace, ridgeAt } from "./shape";
 
 interface Shape {
   /** Half its width. */
@@ -55,18 +55,32 @@ export type MouthName = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];
 
 const STEPS = 28;
-export const mouthAt = (view: number): Pt => onFace(view, MOUTH.x, MOUTH.y);
+/** Paper turned further away than this has no mouth on it: in profile, half. */
+const ROUND_THE_CHEEK = 0.4;
+/** In profile it sits further round to us, as its near eye does, to be read. */
+const PROFILE = 2,
+  FULL = ridgeAt("full", MOUTH.y),
+  TO_US = 22;
+/** Where a point of it lies, `along` the paper from its middle. */
+const onLips = (view: number, along: number) =>
+  onFace(view, MOUTH.x + along - (view === PROFILE ? TO_US : 0), MOUTH.y);
+export const mouthAt = (view: number): Pt => onLips(view, 0);
 export function paintMouth(ctx: Ctx, view: number, name: MouthName) {
   const { w, lip, open, round = 0.6, fangs = [] }: Shape = MOUTHS[name],
     // Each point of it lies on the paper, so its far half narrows as it turns.
     on = (u: number, down = 0): Pt => {
-      const { x, y } = onFace(view, MOUTH.x + u * w, MOUTH.y);
-      return { x, y: y - lip(u) + down };
+      const { x, y } = onLips(view, u * w),
+        at = y - lip(u) + down;
+      // The paper narrows under it: its lower lip follows that in.
+      return {
+        x: view === PROFILE ? (x * ridgeAt("full", -at)) / FULL : x,
+        y: at,
+      };
     },
     us = Array.from(
       { length: STEPS + 1 },
       (_, i) => -1 + (2 * i) / STEPS,
-    ).filter((u) => onFace(view, MOUTH.x + u * w, MOUTH.y).facing > 0.1),
+    ).filter((u) => onLips(view, u * w).facing > ROUND_THE_CHEEK),
     top = us.map((u) => on(u));
   if (open) {
     const under = us.map((u) => on(u, open * Math.max(0, 1 - u * u) ** round)),

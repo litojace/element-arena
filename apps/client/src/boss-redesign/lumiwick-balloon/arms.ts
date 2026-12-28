@@ -69,6 +69,12 @@ export function layTrail(
 }
 const poseOf = (hold: string) => (hold === "toast" ? "rest" : hold);
 
+/**
+ * How far out it leans what it holds up, view by view: from behind its paper
+ * the marshmallow comes out beyond it, where it can be admired.
+ */
+const LEANS_OUT = [0, 0, 0.5, 0.28, 0];
+
 /** The arm with the skewer, and the marshmallow on it. */
 export function layToast(
   stage: LumiStage,
@@ -84,7 +90,7 @@ export function layToast(
       ? drawingOf("toast", "admire", raised)
       : drawingOf(holdFor(from), holdFor(to), share),
     // Over the fire it keeps its hand still.
-    rot = way * -lift * (to === "rest" ? 0.6 : 1),
+    rot = way * (raised * LEANS_OUT[view] - lift * (to === "rest" ? 0.6 : 1)),
     held = heldBetween(drawing.from, drawing.to, drawing.share),
     tip = mallowOf(held),
     spot = turned({ x: tip.x * SIZE * way, y: tip.y * SIZE }, rot),
@@ -102,6 +108,19 @@ export function layToast(
     1,
   );
   if (near) layEyelet(stage, "L", at);
+  // Dropped, it lies on the floor with its own dark under it.
+  if (to === "slump")
+    place(
+      "contactMallow",
+      "contact",
+      upright,
+      x,
+      y + 12,
+      0,
+      share * live,
+      0.34,
+      0.5,
+    );
   const grown = P.turned ?? 1,
     roast = (chapter: number, alpha: number) => {
       if (alpha < 0.01) return;

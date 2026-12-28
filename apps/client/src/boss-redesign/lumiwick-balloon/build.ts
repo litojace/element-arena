@@ -31,8 +31,8 @@ function paperEdge(): Pt[] {
   return [...side(1), ...side(-1).reverse()];
 }
 const BEHIND = -1;
-/** Brought down, its heart shows on the front of its bowl, under its face. */
-const OPEN_HEART = BOWL.rim - 15;
+/** Brought down, its heart hangs open at the rim, the foot clear under it. */
+const OPEN_HEART = BOWL.rim + 24;
 export const BUILD: LumiBuild = {
   at: TODAY.at.map((today, view) => ({
     ...today,

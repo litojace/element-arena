@@ -1,5 +1,6 @@
 // Beaten: the air has gone out of it. It lies in a soft heap, cap askew, its
 // brazier cold beside it, looking at the skewer somebody ate from.
+import { softOval } from "../kit/shade";
 import { dot, line, through, type Ctx } from "../kit/brush";
 import { clamp, smooth } from "../kit/color";
 import { rough } from "../kit/noise";
@@ -107,14 +108,26 @@ function paintLeftover(ctx: Ctx) {
 }
 /** Its face lies a little squashed on the front of the heap. */
 const FACE = { x: -20, y: -36, wide: 0.86, tall: 0.74 };
-/** Where its brazier has come to rest: the middle of its rim. */
-export const FALLEN = { x: -104, y: -42 };
+/** Its brazier stands beside it, on its foot: the middle of its rim. */
+export const FALLEN = { x: -142, y: -42, size: 0.84 };
+/** The dark where it touches the floor: under the bowl's foot, along the hem. */
+const TOUCHES = [
+  { x: FALLEN.x, y: -3, w: 78, h: 20 },
+  { x: 2, y: 14, w: 330, h: 40 },
+];
+export function paintTouches(ctx: Ctx) {
+  for (const { x, y, w, h } of TOUCHES) {
+    ctx.save();
+    ctx.translate(x, y);
+    softOval("touch", "#1a0c0c", w, h, 1, 0.6, 0.35).paint(ctx);
+    ctx.restore();
+  }
+}
 export function paintHeap(ctx: Ctx) {
   // Behind it, the brazier, and the ribbon that trailed.
   ctx.save();
   ctx.translate(FALLEN.x, FALLEN.y);
-  ctx.rotate(-0.16);
-  ctx.scale(0.92, 0.92);
+  ctx.scale(FALLEN.size, FALLEN.size);
   paintCoals(ctx);
   paintBowl(ctx);
   ctx.restore();

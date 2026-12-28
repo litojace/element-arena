@@ -47,6 +47,12 @@ const WHITE = tones(["#b98a72", "#e8c6a6", "#fff0dc", "#fffaf0", "#ffffff"]),
   BROWN = tones(["#3a160c", "#6e3012", "#a85a24", "#d58d48", "#f3c48a"]),
   BLACK = tones(["#120a0c", "#241519", "#40282a", "#6a4844", "#a48478"]);
 
+/** How far round it is toasted: its least done side, and where it browns. */
+const DONE = {
+  golden: { from: -0.5, browns: 0.5 },
+  singed: { from: 0.06, browns: 0.5 },
+};
+
 export function paintMallow(ctx: Ctx, roast: Roast, turned: number) {
   const form = FORMS[roast],
     spin = turned * Math.PI * 2;
@@ -76,11 +82,11 @@ export function paintMallow(ctx: Ctx, roast: Roast, turned: number) {
         crack * crack * 0.6,
       );
     }
-    // One side of it has seen more of the fire than the other.
+    // Toasted all round, one side of it more than the other.
     const done = Math.cos(round) * 0.5 + 0.5 + mottled * 0.9,
-      from = roast === "golden" ? 0.24 : 0.06,
+      { from, browns } = DONE[roast],
       gold = smooth(from, from + 0.34, done),
-      brown = smooth(from + 0.5, from + 0.74, done),
+      brown = smooth(browns, browns + 0.4, done),
       c = blend(finished(WHITE, lit, soft), finished(GOLD, lit, soft), gold);
     if (roast === "golden")
       return blend(c, finished(BROWN, lit, soft), brown * 0.55);

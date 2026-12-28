@@ -9,11 +9,12 @@ import type { Field } from "../own-kit/field";
 export const SIZE = 0.837;
 export const FLOOR = 70;
 /**
- * How far all of it turns in each view, so its hoop, ribbons, chains, clasp and
- * face stay one body: less than the battle's, so more of its face shows. It is
- * seen level, as its eyes are; only the brazier is looked down into.
+ * How far all of it turns in each view: its hoop, ribbons, chains, clasp, seams
+ * and face go round as one ring. Its side is a hair short of square on, for a
+ * whole near eye. It is seen level, as its eyes are; only the brazier is looked
+ * down into.
  */
-export const VIEWS: View[] = [0, 33, 57, 147, 180].map((deg, i) =>
+export const VIEWS: View[] = [0, 36, 78, 140, 180].map((deg, i) =>
   viewAt(deg * DEG, i, 0),
 );
 export const fromBehind = (view: number) => view > 2;
@@ -128,8 +129,7 @@ export function onFace(view: number, x: number, y: number): OnFace {
     x: Math.sin(turn) * r,
     y: -y,
     facing: Math.cos(turn),
-    // Never as thin as it truly is: a sliver of an eye reads as a mark.
-    wide: Math.max(0.62, Math.cos(turn)) / Math.cos(Math.asin(x / r)),
+    wide: Math.max(0.5, Math.cos(turn)) / Math.cos(Math.asin(x / r)),
   };
 }
 export const EYE = { x: 35, y: 166, w: 21, h: 24.5 };
@@ -146,7 +146,7 @@ export const CHAIN_LONG = HOOP.y - BOWL.rim;
 /** Round it, in degrees from its face to its left, the chains it hangs on. */
 export const CHAINS = [-64, 64, 180];
 /** The same for its ribbons' shoulders: across the hoop from each other. */
-export const SHOULDERS = { L: 60, R: -120 };
+export const SHOULDERS = { L: 88, R: -92 };
 /** Such a place in a view: 1 to our right, and 1 towards us. */
 export function around(view: number, deg: number) {
   const a = deg * DEG + VIEWS[view].yaw;

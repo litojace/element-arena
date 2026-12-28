@@ -165,13 +165,16 @@ export type ExprName = keyof typeof EXPRESSIONS;
 export const EXPR_NAMES = Object.keys(EXPRESSIONS) as ExprName[];
 
 const SIDES = [-1, 1] as const;
+/** How far its lashes stand out from an eye, and a little air. */
+const LASHES = 12;
 /** The eyes a view shows, on the page of its design. */
 const eyesIn = (view: number) =>
-  SIDES.map((side, i) => ({
-    i,
-    side,
-    at: onFace(view, side * EYE.x, EYE.y),
-  })).filter(({ at }) => at.facing > 0.16);
+  SIDES.map((side, i) => {
+    const at = onFace(view, side * EYE.x, EYE.y),
+      // Whole, with its lashes, inside the line of its cheek.
+      room = ridgeAt("full", EYE.y) - LASHES - EYE.w * at.wide;
+    return { i, side, at: { ...at, x: clamp(at.x, -room, room) } };
+  }).filter(({ at }) => at.facing > 0.16);
 export const eyesAt = (view: number): Pt[] =>
   eyesIn(view).map(({ at: { x, y } }) => ({ x, y }));
 
@@ -184,7 +187,7 @@ function paintBrow(
 ) {
   const y = at.y - EYE.h * 1.34,
     // Its outer end stays on the paper as the face turns away.
-    edge = ridgeAt("full", -y) - 4,
+    edge = ridgeAt("full", -y) - 10,
     x = (u: number) => clamp(at.x + side * u * GROWN * at.wide, -edge, edge),
     [a, b, c] = [
       { x: x(-14), y: y - inner * GROWN },

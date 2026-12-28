@@ -123,6 +123,20 @@ export const TEMPER: LumiTemper = {
     keepUnder(P);
   },
 };
+/**
+ * A new chapter: its burner roars up into it and it swells, then lets the
+ * heat go. Reduced, only the light comes and goes.
+ */
+function blast(P: LumiPose, c: LumiCue) {
+  const heat = smooth(0, 0.3, c.roarAge) * (1 - smooth(0.9, 1.8, c.roarAge));
+  if (heat < 0.01) return;
+  P.flare = Math.max(P.flare, heat);
+  P.heat = Math.max(P.heat, heat * 0.8);
+  if (c.reduced) return;
+  P.fl *= 1 + heat * 1.1;
+  P.sx *= 1 + heat * 0.1;
+  P.sy *= 1 + heat * 0.07;
+}
 function anger(P: LumiPose, c: LumiCue, rest: number) {
   const at = POSTURE[P.phase];
   if (!at || c.dead) return;
@@ -132,6 +146,7 @@ function anger(P: LumiPose, c: LumiCue, rest: number) {
   if (c.stagger || c.exposed) return;
   const roar = roaring(ROARS, P.phase, c.roarAge, P.mouth === "grin", ROAR);
   if (roar) [P.expr, P.mouth] = [roar, "roar"];
+  blast(P, c);
   const has = (of: (rung: Posture) => number) =>
       grown(POSTURE, P.phase, P.turned!, of),
     lash = P.stir ? has((p) => p.lash * Math.sin(P.clock * p.speed)) : 0;

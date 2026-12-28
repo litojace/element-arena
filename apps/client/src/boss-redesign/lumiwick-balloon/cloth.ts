@@ -28,6 +28,8 @@ const FIRES: Record<Fill, { carries: number; strong: number; dull: number }> = {
   full: { carries: 58, strong: 1, dull: 0 },
   slack: { carries: 24, strong: 0.55, dull: 0.16 },
 };
+/** Cream paper warms toward its edge, so it reads round on a dark floor. */
+const WARM: Rgb = [226, 134, 66];
 const shades = { red: tones(RED_TONES), cream: tones(CREAM_TONES) };
 /** The paper's color at a point, before its seams. */
 function paperAt(ramp: (light: number) => Rgb, hit: Hit, lit: Lit, fill: Fill) {
@@ -66,8 +68,11 @@ export function paintCloth(ctx: Ctx, view: number, fill: Fill) {
     const lit = litBy(hit, skin),
       { y } = hit.p,
       { turn, gore, off } = goreAt(angleOf(fill, hit.p)),
+      round = smooth(0.8, 0.15, hit.seen.z),
       of = (which: number) =>
-        paperAt(isCream(which) ? shades.cream : shades.red, hit, lit, fill),
+        isCream(which)
+          ? blend(paperAt(shades.cream, hit, lit, fill), WARM, round * 0.42)
+          : paperAt(shades.red, hit, lit, fill),
       next = gore + (Math.sign(off) || 1),
       seam = toSeam(turn, off, ridgeAt(fill, y)),
       edge = y - skirtTo(off);

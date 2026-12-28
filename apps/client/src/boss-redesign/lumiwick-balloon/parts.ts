@@ -6,8 +6,16 @@ import { layToast, layTrail, shoulderAt } from "./arms";
 import { FLUTTERS, KNOB } from "./cap";
 import { topOf } from "./cloth";
 import { GILT_GLOW } from "./gilt";
-import { hungAt, layBowl, layChains, layFire } from "./hanging";
-import { CHARM, SIZE, fromBehind, placeIn, seated, type Fill } from "./shape";
+import { hungAt, layBowl, layChains, layContact, layFire } from "./hanging";
+import {
+  CHARM,
+  around,
+  SIZE,
+  fromBehind,
+  placeIn,
+  seated,
+  type Fill,
+} from "./shape";
 import { slackness } from "./temper";
 
 type Spot = { x: number; y: number };
@@ -79,6 +87,8 @@ function layCap(stage: LumiStage, slack: number) {
 }
 const swingOf = ({ P }: LumiStage) =>
   P.wickRot * 1.2 - P.brot * 0.8 - P.lean * 0.6;
+/** How much larger its heart is once it hangs open. */
+const OPENS = 1.2;
 /** Its things, each laid whole. */
 const LAYERS = {
   farChains: (stage) => layChains(stage, false),
@@ -118,15 +128,16 @@ const FACING_US: Order = {
     over: ["bowl", "nearChains", "trail", "embers"],
   };
 /** One order for each view, whatever it does: nothing changes places. */
-export const ORDER = [FACING_US, FACING_US, SIDEWAYS, FROM_BEHIND, FROM_BEHIND];
+export const ORDER = [FACING_US, SIDEWAYS, SIDEWAYS, FROM_BEHIND, FROM_BEHIND];
 const lay = (stage: LumiStage, layers: Layer[], near: boolean) =>
   layers.forEach((layer) => LAYERS[layer](stage, near));
 
 export const PARTS: LumiParts = {
   // Its ribbons have their places in the order (ORDER).
   arm() {},
-  // Its fire is in its brazier, laid with that.
-  wick() {},
+  // Its fire is in its brazier, laid with that; under all of it, where it
+  // touches the floor, which it does beaten too, when its paper is laid no more.
+  wick: layContact,
   // Only as its fire flares: at rest the terrace's own light is on it
   // (lumiwick-attack-fx.ts), and a second one would cost a third of its pixels.
   halo(stage) {
@@ -160,6 +171,8 @@ export const PARTS: LumiParts = {
     if (fromBehind(view) && P.heart < 0.02) return;
     const clasp = squashed(stage, placeIn(view, CHARM)),
       open = clamp(P.heart),
+      // It goes round with the hoop it clasps; open, it faces us.
+      wide = lerp(Math.max(0.5, around(view, 0).front), 1, open),
       pulse = 1 + Math.sin(P.clock * 5) * 0.06 * open;
     place(
       "heart",
@@ -169,7 +182,8 @@ export const PARTS: LumiParts = {
       lerp(clasp.y, at.y, open),
       swingOf(stage) * 0.2,
       Math.max(live, open),
-      pulse * lerp(1, 1.45, open),
+      wide * pulse * lerp(1, OPENS, open),
+      pulse * lerp(1, OPENS, open),
     );
   },
   below(stage) {
