@@ -100,7 +100,9 @@ const PULSE = 1.1;
 /** The glass, bare: its light swells, and the rain runs off it. */
 function weakPoint(stage: TwinStage, at: Pt) {
   const { q, raw } = stage,
-    beat = q.stir ? 0.5 + 0.5 * Math.sin(q.clock * PULSE * Math.PI * 2) : 0.6;
+    beat = q.umbrella?.pulses
+      ? 0.5 + 0.5 * Math.sin(q.clock * PULSE * Math.PI * 2)
+      : 0.6;
   raw("weakGlow", `${preOf(stage)}_glow`, at.x, at.y, {
     glow: true,
     alpha: 0.45 + 0.5 * beat,

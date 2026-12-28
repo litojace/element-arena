@@ -172,6 +172,24 @@ describe("the twins as two umbrellas", () => {
     expect(at(false, 1.5).umbrella!.quiver).toBe(0);
   });
 
+  it("lights the bare ring in a slow pulse, on Low too, still under Reduce motion", () => {
+    const glow = (more: Asked) =>
+      Array.from(
+        { length: 20 },
+        (_, i) =>
+          frame({
+            exposed: true,
+            caught: { now: true, age: 1 },
+            clock: i * 0.05,
+            ...more,
+          }).placements.find((p) => p.key === "weakGlow")!.alpha!,
+      );
+    const swing = (all: number[]) => Math.max(...all) - Math.min(...all);
+    expect(swing(glow({}))).toBeGreaterThan(0.4);
+    expect(swing(glow({ lavish: false }))).toBeGreaterThan(0.4);
+    expect(swing(glow({ reduced: true, lavish: false }))).toBe(0);
+  });
+
   it("opens one and shuts the other while the raiders are marked", () => {
     const held = (twin: 0 | 1, marked: number) =>
       frame({ twin, marked }).pose.umbrella!.hold;

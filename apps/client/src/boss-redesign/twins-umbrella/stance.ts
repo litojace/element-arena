@@ -34,6 +34,8 @@ export interface Umbrella {
   charged: number;
   /** How far it has turned into a dart, tip first. */
   dart: number;
+  /** Its light may swell and fade: at every graphics level, not under Reduce motion. */
+  pulses: boolean;
   /** Seconds since it shook its drops off. */
   splash: number;
 }

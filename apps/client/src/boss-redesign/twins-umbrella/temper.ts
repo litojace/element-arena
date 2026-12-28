@@ -34,6 +34,7 @@ export const TEMPER: TwinTemper = {
     const u: Umbrella = {
       hold: holdOf(c),
       strapped: c.dead,
+      pulses: !c.reduced,
       hop: 0,
       quiver: 0,
       charged: 0,
