@@ -262,7 +262,7 @@ export const MORTAR_PIECES: readonly MapPiece[] = [
   { name: "dreamMochi", w: 96, h: 90, draw: mochiRound },
 ];
 /** How long the mochi gives under a foot or a knock (s). */
-const MOCHI_GIVES = 0.7;
+export const MOCHI_GIVES = 0.7;
 /** Its size (× each way) this long after: squashed, then springing back to rest. */
 export function mochiGive(since: number) {
   const u = Math.max(0, since / MOCHI_GIVES);
