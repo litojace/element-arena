@@ -149,6 +149,14 @@ async function wholeCourtZoom(page: Page) {
   });
 }
 
+/**
+ * How long a new boss's arena may take to answer. Its floor and world are
+ * painted at once, and the page waits for both (finishPainting,
+ * world-art/index.ts): on CI's emulated GPU it can't answer for up to 12 s
+ * (28 Dec 2026, on Tidelotl's), too near the 20 s a check gets.
+ */
+const ARENA_PAINTED_MS = 60_000;
+
 for (const size of [
   { width: 1440, height: 900 },
   { width: 1280, height: 1024 },
@@ -235,11 +243,14 @@ for (const size of [
           w.__push();
         }, boss);
         await expect
-          .poll(async () => {
-            const frame = await box(page, "#game"),
-              stage = await box(page, ".arena-stage");
-            return Math.abs(frame.height - stage.height);
-          })
+          .poll(
+            async () => {
+              const frame = await box(page, "#game"),
+                stage = await box(page, ".arena-stage");
+              return Math.abs(frame.height - stage.height);
+            },
+            { timeout: ARENA_PAINTED_MS },
+          )
           .toBeLessThanOrEqual(2);
         // Beyond the walls: the arena's painted world (world-art/), as four
         // bands that cover WORLD round the court and never lie under it
