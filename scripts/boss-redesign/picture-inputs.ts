@@ -31,7 +31,8 @@ export interface ShippedPage {
     | "prismell"
     | "prismell-disco"
     | "lumiwick"
-    | "twins";
+    | "twins"
+    | "twins-plug";
   /** Files outside its folder that draw some of it, from the client's src/. */
   also?: readonly string[];
 }
@@ -114,6 +115,16 @@ export const SHIPPED: ShippedPage[] = [
     boss: "storm-twins",
     design: "a",
     folder: "twins",
+  },
+  {
+    page: "twins-plug",
+    boss: "storm-twins",
+    design: "plug",
+    folder: "twins-plug",
+    // The bolts, their colors and version 1's glow it shares with the last pair.
+    also: ["bolt", "palette", "pieces", "veins"].map(
+      (file) => `boss-redesign/twins/${file}.ts`,
+    ),
   },
 ];
 
