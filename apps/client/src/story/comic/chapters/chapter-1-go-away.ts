@@ -150,27 +150,6 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               ms: 2800,
               blow: 14,
             },
-            // Out of its nose, one puff to each side.
-            {
-              of: "steam",
-              x: 27,
-              bottom: 34,
-              size: 13,
-              at: 1500,
-              ms: 1100,
-              blow: -70,
-              front: true,
-            },
-            {
-              of: "steam",
-              x: 33,
-              bottom: 34,
-              size: 13,
-              at: 2300,
-              ms: 1100,
-              blow: 70,
-              front: true,
-            },
           ],
           props: [
             // The pillar it was holding, still behind it.
@@ -255,18 +234,6 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             to: { x: 0, y: -1, zoom: 1.2 },
             ms: 2400,
           },
-          puffs: [
-            {
-              of: "steam",
-              x: 53,
-              bottom: 22,
-              size: 20,
-              at: 400,
-              ms: 1300,
-              blow: 90,
-              front: true,
-            },
-          ],
           props: [
             {
               picture: "arena-pillar",
