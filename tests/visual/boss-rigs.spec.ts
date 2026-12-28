@@ -10,7 +10,7 @@ import {
 import { openBossReview } from "./boss-review-page";
 import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
-import { BODIES, bodyIn, ribbonsIn, ribbonsOf } from "./lumiwick-arms";
+import { BODIES, bodyIn, bodyOf, ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in
@@ -643,7 +643,7 @@ test("all seven bosses turn to each of the four main facings, with no face from 
     if (view === "left" || view === "right") {
       // the side view, mirrored for the left
       expect(e.parts.eyes.frame).toMatch(/^eyes_2_/);
-      expect(Math.sign(e.parts.body.sx * e.parts.body.sy)).toBe(
+      expect(Math.sign(bodyOf(e.parts).sx * bodyOf(e.parts).sy)).toBe(
         view === "right" ? 1 : -1,
       );
     }
@@ -691,9 +691,10 @@ test("lantern back and profile keep fluttering, then sink low facing the same wa
     }, clock);
     const second = (await vector(page, "emberwing"))!;
     expect(second.facing).toBe(facing);
-    // the ribbons drift
-    expect(second.parts.armL.rotation).not.toBeCloseTo(
-      first.parts.armL.rotation,
+    // a ribbon drifts (2.0's other one holds its skewer still)
+    const ribbon = CLASSIC ? "armL" : "trail";
+    expect(second.parts[ribbon].rotation).not.toBeCloseTo(
+      first.parts[ribbon].rotation,
       3,
     );
     await page.evaluate((clock) => {
@@ -703,8 +704,11 @@ test("lantern back and profile keep fluttering, then sink low facing the same wa
     }, clock);
     const grounded = (await vector(page, "emberwing"))!;
     expect(grounded.facing).toBe(facing);
-    // it floats low over the terrace until it flies again
-    expect(grounded.parts.body.y).toBeGreaterThan(second.parts.body.y + 20);
+    // it floats low over the terrace until it flies again (2.0's flies lower,
+    // clear of the raid's words, so it has less far to come down)
+    expect(bodyOf(grounded.parts).y).toBeGreaterThan(
+      bodyOf(second.parts).y + (CLASSIC ? 20 : 15),
+    );
   }
   expect(errors).toEqual([]);
 });

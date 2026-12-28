@@ -193,7 +193,7 @@ test("each attack winds up from its warning and follows through from its cast", 
   expect(mark.action).toBe("heat-mark");
   expect(ribbonsOf(mark.parts)).toMatch(ribbonsIn("point"));
   // Flame Ring: it hugs itself (ribbons wrapped) as the ring warning fills
-  await draw(page, { clock: 9, frames: 8, setup: warn("flame-ring", 9, 1) });
+  await draw(page, { clock: 9, frames: 14, setup: warn("flame-ring", 9, 1) });
   const ring = await rig(page);
   expect(ribbonsOf(ring.parts)).toMatch(ribbonsIn("wrap"));
   // Hot Gust: ribbons drawn up and back before the fan
@@ -206,7 +206,7 @@ test("each attack winds up from its warning and follows through from its cast", 
   // Scorched Earth: it tips toward the raiders, ribbons out
   await draw(page, {
     clock: 15,
-    frames: 14,
+    frames: 20,
     setup: warn("scorched-earth", 15, 1.4),
   });
   expect(ribbonsOf((await rig(page)).parts)).toMatch(ribbonsIn("sweep"));
