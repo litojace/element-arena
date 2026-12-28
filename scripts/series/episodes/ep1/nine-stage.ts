@@ -32,7 +32,7 @@ const rises = (t: number) =>
 /** Voltkit sits asleep where the night left it; Pyranda is up, and leans over
  *  to it. Mossloth sleeps on. */
 const SLEEPER = sitting("voltkit");
-const PYRANDA_LEANS = { x: CAMP.pyranda.x + 4, y: CAMP.pyranda.y } as const;
+const PYRANDA_LEANS = { x: CAMP.pyranda.x, y: CAMP.pyranda.y } as const;
 const wakingCast = (t: number): Placed[] => [
   sitting("mossloth"),
   SLEEPER,
@@ -57,7 +57,7 @@ function shakingArms(t: number): ArmPose[] {
     {
       arm: "armL",
       paw: {
-        x: mix(SLEEPER.x + 72 + 2 * shaking(t), held.x, home),
+        x: mix(SLEEPER.x + 79 + 1.6 * shaking(t), held.x, home),
         y: mix(SLEEPER.y - 44, held.y, home),
       },
       ...({ elbow: 1, layer: "over" } as const),
