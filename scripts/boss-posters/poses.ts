@@ -24,6 +24,16 @@ const TWINS = {
 const ABOUT_TO_RUSH = { windKind: "twin-rush", windup: 0.9 };
 
 export const POSES: Record<string, PosterPose> = {
+  cragmuff: {
+    boss: "grumblecrag",
+    design: "2.0",
+    finer: FINER,
+    shines: "^gem",
+    shown:
+      "^(body|legs4|leg|head|tuft|flap|ear[A-Z]?)_1(_|$)|^(horn\\w*|crown)_1_1$|^eyes_1_idle|^mouth_1_pout|^gem|^rock",
+    unseen: 0.04,
+    cue: { turn: 35, clock: 0.6, reduced: true },
+  },
   prismell: {
     boss: "prismatail",
     design: "2.0",

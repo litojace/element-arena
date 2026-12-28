@@ -29,6 +29,8 @@ export interface CutOrder {
   finer: number;
   /** The names of the pieces this pose shows, if not all are worth painting finer. */
   shown?: string;
+  /** How coarse the rest are painted (UNSEEN): less for a boss that is slow to paint. */
+  unseen?: number;
   /** Its design changed for this cut alone: a poster's own pose. */
   reshape?: (
     design: BossDesigns[keyof BossDesigns],
@@ -54,7 +56,13 @@ const AURA = "aura";
 /** A piece the pose doesn't show is painted this coarse: its page has to hold it. */
 const UNSEEN = 0.4;
 /** Its design with every piece the pose shows painted `finer` times finer. */
-function drawnFiner({ boss, finer, shown = "", reshape }: CutOrder) {
+function drawnFiner({
+  boss,
+  finer,
+  shown = "",
+  unseen = UNSEEN,
+  reshape,
+}: CutOrder) {
   const own = bossRedesignOf(boss)!,
     design = reshape ? reshape(own) : own,
     pieces = design.pieces as (...asked: unknown[]) => PieceSpec[],
@@ -64,7 +72,7 @@ function drawnFiner({ boss, finer, shown = "", reshape }: CutOrder) {
     pieces: (...asked: unknown[]) =>
       pieces(...asked).map((p) => ({
         ...p,
-        q: p.q * (seen.test(p.name) ? finer : UNSEEN),
+        q: p.q * (seen.test(p.name) ? finer : unseen),
       })),
   } as BossDesigns[typeof boss]);
 }
