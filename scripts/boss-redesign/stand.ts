@@ -1,5 +1,5 @@
 // Bosses at rest, from the front, the side and the back, on a plain ground.
-//   npx tsx scripts/boss-redesign/stand.ts <out.png> <boss,boss,…> [zoom] [turns] [look] [span] [ground]
+//   npx tsx scripts/boss-redesign/stand.ts <out.png> <boss,boss,…> [zoom] [turns] [look] [span]
 // `span`: how many of the battle's pixels a cell shows across (300; more for a wide one).
 // A boss is named with its chapter and form (boss-form.ts): "grumblecrag@3gilded".
 import { bossForm } from "./boss-form";
@@ -15,7 +15,6 @@ const [
   turns = "0,45,90,135,180",
   look = "",
   span = "300",
-  ground = "#a9bacb",
 ] = process.argv;
 const facing = turns.split(",").map(Number);
 const cell = Number(span) * Number(zoom);
@@ -28,7 +27,7 @@ const stand: Stand = {
   height: cell,
   zoom: Number(zoom),
   floor: 0.66,
-  background: ground,
+  background: "#a9bacb",
   look,
 };
 const height = Math.ceil(stand.cells.length / stand.columns) * stand.height;

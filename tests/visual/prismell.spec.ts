@@ -69,7 +69,10 @@ const shellIn = (phase: 1 | 3) =>
     : phase === 1
       ? /^shell_\d_calm$/
       : /^shell_\d_blazing$/;
-const ATLAS = CLASSIC ? "prismell-atlas" : "prismell-atlas-a";
+/** Its page: 2.0's is named after the design in use as well. */
+const ATLAS = "prismell-atlas";
+/** Its eyes: both in one piece, or one each at the end of its stalks. */
+const EYES = /^eyes?_/;
 /** The snail's rig this frame: facing, view, expression, visible images, atlas size. */
 const rig = (page: Page) =>
   page.evaluate((atlas) => {
@@ -81,8 +84,8 @@ const rig = (page: Page) =>
       (o: any) => o.type === "Image" && o.visible && o.alpha > 0.01,
     );
     const tex = scenes
-      .map((s: any) => s.textures.get(atlas))
-      .find((t: any) => t && t.key === atlas);
+      .flatMap((s: any) => Object.values(s.textures.list))
+      .find((t: any) => t.key.startsWith(atlas));
     const src = tex?.getSourceImage();
     const part = (name: string) => {
       const o = images.find((i: any) => i.name === `prismell-${name}`);
@@ -162,16 +165,17 @@ test("Prismell stands in eight facings from one atlas, a few images each", async
       seen.push(r.facing);
       expect(r.visible).toBe(true);
       // standing still: body, shell, heart and shield, head, face, antennae (+ a few glows)
-      expect(r.images).toBeLessThanOrEqual(20);
+      // (2.0's large pieces lie in several cells of the page, `body_0~1`, to
+      // leave out what is empty: more images, fewer pixels, the same draw calls)
+      expect(r.images).toBeLessThanOrEqual(CLASSIC ? 20 : 28);
       expect(r.frames.some((f: string) => shellIn(1).test(f))).toBe(true);
       if (r.view <= 2) {
-        expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(true);
+        expect(r.frames.some((f: string) => EYES.test(f))).toBe(true);
         // the head in front of the shell
         expect(r.frames.indexOf(r.head!.frame)).toBeGreaterThan(
           r.frames.indexOf(r.shell!.frame),
         );
-      } else
-        expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(false);
+      } else expect(r.frames.some((f: string) => EYES.test(f))).toBe(false);
       await closeUp(page, 3.2, -70);
       await snap(page, info, `prismell-facing-${i * 45}`);
       if ([0, 1, 2, 7].includes(i)) {
@@ -223,7 +227,7 @@ test("Prismell's attacks have their poses: lance, fan, glare, halo, the open hea
     await run(page, 0.8);
     const lance = await pose("lance-windup", 2.2, -66);
     expect(lance.expr).toBe("glare");
-    expect(lance.frames.some((f: string) => /^eyes_\d_glare$/.test(f))).toBe(
+    expect(lance.frames.some((f: string) => /^eyes?_\d_.*glare$/.test(f))).toBe(
       true,
     );
     await run(page, 0.5);
@@ -300,7 +304,7 @@ test("Prismell's attacks have their poses: lance, fan, glare, halo, the open hea
     await run(page, 3.4);
     const down = await pose("defeat");
     expect(down.frames.some((f: string) => /^shellD_/.test(f))).toBe(true);
-    expect(down.frames.some((f: string) => f.startsWith("eyes_"))).toBe(false);
+    expect(down.frames.some((f: string) => EYES.test(f))).toBe(false);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

@@ -21,7 +21,9 @@ import { beginMapFrame, mapAtlas, raidMapLow } from "./raid-map-atlas";
 import {
   CONSTELLATION,
   NIGHT_RING_RADIUS,
+  PLAQUE_STEP,
   cloudDeckPieces,
+  plaqueWidth,
 } from "./raid-cloud-deck-pieces";
 import { Lingering } from "./lingering";
 type G = Phaser.GameObjects.Graphics;
@@ -401,18 +403,15 @@ export function drawCloudDeck(
   if (r.dream?.partnerId) drawTwinThread(lines, state, reduced);
   if (view && (tide || (r.dream && view.id === r.dream.id)) && dreamer) {
     const n = view.runes.length,
-      width = n * 34 + 16,
+      width = plaqueWidth(n),
       y = dreamer.y - 147;
     const x0 = dreamer.x - width / 2,
       cy = y - 3;
-    // Middle first, a little under the caps, so no seam shows.
-    T.stretch("plaqueM", x0 + 14, cy - 26, width - 28, 52);
-    T.put("plaqueL", x0 + 8, cy);
-    T.put("plaqueR", x0 + width - 8, cy);
+    T.put(`plaque-${n}`, dreamer.x, cy);
     view.runes.forEach((rune, i) =>
       T.put(
         view.hidden?.includes(i) ? "coinT-hidden" : `coinT-${rune}`,
-        dreamer.x + (i - (n - 1) / 2) * 34,
+        dreamer.x + (i - (n - 1) / 2) * PLAQUE_STEP,
         cy,
       ),
     );

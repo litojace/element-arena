@@ -29,6 +29,7 @@ export interface ShippedPage {
     | "inkpurr"
     | "snoozaku"
     | "prismell"
+    | "prismell-disco"
     | "lumiwick"
     | "twins"
     | "twins-plug";
@@ -89,6 +90,19 @@ export const SHIPPED: ShippedPage[] = [
     boss: "prismatail",
     design: "a",
     folder: "prismell",
+  },
+  {
+    page: "prismell-disco",
+    boss: "prismatail",
+    design: "disco",
+    folder: "prismell-disco",
+    // The solids it is marched from, and the joints it shares with today's.
+    also: [
+      "solids/field",
+      "solids/light",
+      "solids/march",
+      "prismell/shape",
+    ].map((file) => `boss-redesign/${file}.ts`),
   },
   {
     page: "lumiwick-a",

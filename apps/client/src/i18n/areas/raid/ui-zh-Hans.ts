@@ -316,7 +316,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.hud.phase": "阶段 {n}/3",
   "raid.hud.phaseLabel": "第 {n} 阶段，共 3 阶段",
   "raid.hud.health": "首领血量",
-  "raid.hud.healthText": "剩余 {n}% 血量。血量 67% 和 33% 时选择秘仪。",
+  "raid.hud.healthText": "剩余 {n}% 血量。血量 67% 和 33% 时进入新的一章。",
   "raid.hud.elapsed": "团本用时",
   "raid.hud.stagger": "硬直",
   "raid.hud.staggerOpen": "硬直 · 核心暴露",
@@ -346,7 +346,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.twinStaggered": "{twin} 硬直了，打它暴露的核心！",
   "raid.cue.twinsFinish":
     "把双子的血量都压低，再一起解决。点 Fizz 或 Crackle 瞄准。",
-  "raid.cue.twinsBalance": "平衡两条血条。合计血量 67% 和 33% 时开启秘仪。",
+  "raid.cue.twinsBalance": "平衡两条血条。合计血量 67% 和 33% 时进入新的一章。",
   "raid.cue.wingsBroken": "翅膀断了，心脏一直暴露！",
   "raid.cue.grounded": "坠地了，大招砸上去！火焰区域缩小了。",
   "raid.cue.heatMark": "热能标记！离每个被标记的队友远点！",
