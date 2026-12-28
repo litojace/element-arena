@@ -339,7 +339,7 @@ function water(stage: TwinStage) {
   const { q, twin, raw } = stage,
     { puddle = 0, dart = 0, charged = 0 } = q.umbrella ?? {},
     wet = puddle * (1 - smooth(0.3, 0.9, dart));
-  if (!twin || wet < 0.02) return;
+  if (!twin || wet < 0.02 || q.aloft) return;
   const down = TWIN_FLOAT + q.dy,
     floor = upright(stage, { x: footOf(twin).x * 0.6, y: down + 3 });
   raw("puddle", "puddle", floor.u, floor.v, {
@@ -411,7 +411,7 @@ export const CORE = 1.06;
 export const PARTS: Omit<TwinBuild, "temper"> = {
   core: CORE,
   shade: CAST,
-  plug: (twin) => TIP[twin],
+  tip: (twin) => TIP[twin],
   rim: (twin) => RIMS[twin],
   crook: crookOf,
   behind(stage) {
