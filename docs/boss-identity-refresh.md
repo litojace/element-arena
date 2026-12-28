@@ -12,7 +12,7 @@ not create a second boss or delete the player's progress.
 | somnara     | Snoozaku, sleepy violet tapir          | Cloud Deck     | somnara         |
 | prismatail  | Prismell, iridescent-shell snail       | Sun Atrium     | prismatail      |
 | emberwing   | Lumiwick, paper sky lantern            | Sky Terrace    | emberwing       |
-| storm-twins | Fizz and Crackle, a plug and an outlet | Conductor Ring | storm-twins     |
+| storm-twins | Fizz and Crackle, two living umbrellas | Conductor Ring | storm-twins     |
 
 Splash filenames use the stable storage IDs above, including `emberwing`
 for Lumiwick, `somnara` for Snoozaku and `prismatail` for Prismell.

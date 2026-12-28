@@ -11,8 +11,8 @@ import { between, type Point } from "./twins";
 /** The whip: up from both ends, met in the middle by now (s), and down again. */
 const MEETS = 0.24,
   DOWN = 0.16;
-/** How high each end's wave is, and how long (px). */
-const WAVE = 46,
+/** How high each end's wave is, lower between two crooks to stay under their cloths, and how long (px). */
+const WAVE = { held: 16, tied: 46 },
   LONG = 62;
 /** Light runs from one twin to the other so often, and takes so long (s). */
 const EVERY = 0.7,
@@ -45,13 +45,16 @@ function along(nodes: readonly Node[], far: readonly number[], at: number) {
   };
 }
 /** The rope with its whip in it, `age` seconds after it pulled taut. */
-export function whipped(nodes: Node[], age: number): Node[] {
+export function whipped(nodes: Node[], age: number, held: boolean): Node[] {
   if (age >= MEETS + DOWN) return nodes;
   const far = lengths(nodes),
     all = far.at(-1)!,
     front = (all / 2) * clamp(age / MEETS),
     // Its two ends stay where the twins hold them.
-    high = WAVE * smooth(age / 0.08) * (1 - smooth((age - MEETS) / DOWN)),
+    high =
+      (held ? WAVE.held : WAVE.tied) *
+      smooth(age / 0.08) *
+      (1 - smooth((age - MEETS) / DOWN)),
     wave = (at: number) => Math.exp(-(((at - front) / LONG) ** 2));
   return nodes.map((n, i) => ({
     ...n,

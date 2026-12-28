@@ -166,10 +166,11 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
         rise: 1,
         deathSink: 0,
       };
-      const rest = tidelotlPose(cue);
-      tidewyrm.build.temper?.settle(rest, cue);
+      // Its claws go where the pose says, not only its face.
+      const posed = { ...tidelotlPose(cue), ...pose };
+      tidewyrm.build.temper?.settle(posed, cue);
       return tidelotlPlacements(
-        { ...rest, ...pose },
+        { ...posed, ...pose },
         facing,
         1,
         false,

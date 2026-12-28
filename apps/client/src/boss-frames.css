@@ -451,7 +451,7 @@
   }
 }
 
-/* Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals and curls, a coil each with an arc between, both jellies and their storm. */
+/* Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals and crooks, a coil each with an arc between, both umbrellas and their storm. */
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"] {
   --frame-a: #ffe45c;
   --frame-b: #fff7c4;
@@ -537,7 +537,7 @@ body:not(.battle-active)
   transform-origin: 50% 22.08%;
   --rest: 1;
   opacity: var(--rest);
-  background-image: url("./frames/boss-conductor-frame-curls.svg");
+  background-image: url("./frames/boss-conductor-frame-crooks.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
@@ -572,7 +572,7 @@ body:not(.battle-active)
   transform-origin: 50% 22.08%;
   --rest: 1;
   opacity: var(--rest);
-  background-image: url("./frames/boss-conductor-frame-curls.svg");
+  background-image: url("./frames/boss-conductor-frame-crooks.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
@@ -583,13 +583,13 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="4"]::before {
   background-image:
     url("./frames/boss-conductor-frame-orb.svg"),
-    url("./frames/boss-conductor-frame-jellies.svg"),
-    url("./frames/boss-conductor-frame-split.svg"),
-    url("./frames/boss-conductor-frame-low-curls.svg");
+    url("./frames/boss-conductor-frame-pair.svg"),
+    url("./frames/boss-conductor-frame-split.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="4"]
   > .frame-part[data-part="1"] {
   display: block;
+  z-index: 0;
 
   --rest: 0.85;
   opacity: var(--rest);
@@ -604,24 +604,22 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="4"]
   > .frame-part[data-part="2"] {
   display: block;
-  z-index: 0;
-  transform-origin: 50% 22.08%;
-  --rest: 1;
+
+  --rest: 0.25;
   opacity: var(--rest);
-  background-image: url("./frames/boss-conductor-frame-curls.svg");
+  background-image: url("./frames/boss-conductor-frame-orb-light.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
   .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="4"]
   > .frame-part[data-part="2"] {
-  animation: frame-wave-2 7.2s ease-in-out 3.6s infinite;
+  animation: frame-breathe-2 7.2s ease-in-out 3.6s infinite;
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="5"]::before {
   background-image:
     url("./frames/boss-conductor-frame-orb.svg"),
-    url("./frames/boss-conductor-frame-jellies.svg"),
+    url("./frames/boss-conductor-frame-pair.svg"),
     url("./frames/boss-conductor-frame-split.svg"),
-    url("./frames/boss-conductor-frame-low-curls.svg"),
     url("./frames/boss-conductor-frame-storm.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="5"]

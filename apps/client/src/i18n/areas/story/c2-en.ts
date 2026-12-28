@@ -57,10 +57,10 @@ export const storyC2 = {
   "story.ch2.opening.alone": "I'm handling it. Alone.",
   "story.ch2.opening.keepUpWithMe":
     "You want to come? Then you'd have to keep up with me.",
-  "story.ch2.opening.related": "Are you two related?",
+  "story.ch2.opening.related": "So that's your king?",
   "story.ch2.opening.fast": "Fast is my favorite speed.",
-  "story.ch2.opening.notRelated": "We're not related.",
-  "story.ch2.opening.mightBe": "…We might be related.",
+  "story.ch2.opening.notRelated": "Not my king.",
+  "story.ch2.opening.mightBe": "…Might be my king.",
   // After T1 (panel 4).
   "story.ch2.pearls.landCreature": "Okay. You're fast. For a land creature.",
   "story.ch2.pearls.hello":
@@ -143,7 +143,7 @@ export const storyC2 = {
   "story.ch2.practice.nobodyLaugh": "Nobody laugh.",
   "story.ch2.idol.halt": "HALT! By royal order!",
   "story.ch2.idol.out": "Your tussling shook my whole sea! So everybody: OUT!",
-  "story.ch2.idol.familiar": "…You look familiar.",
+  "story.ch2.idol.familiar": "…Did you bow?",
   "story.ch2.idol.tellUs": "We're not leaving. Tell us what's wrong.",
   "story.ch2.idol.myWaves": "You won't leave? Then my waves will see you out!",
   // After T8 (panels 11 to 14).

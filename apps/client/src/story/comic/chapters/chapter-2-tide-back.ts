@@ -401,8 +401,9 @@ export const TIDE_BACK: ComicPage[] = [
         ms: 4200,
         cues: [{ at: 100, cue: "lap", volume: 0.8 }],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.5 },
-          to: { x: 0, y: 0, zoom: 1.54 },
+          // Low enough for all of its face: its castle is over it.
+          from: { x: 0, y: -9, zoom: 1.5 },
+          to: { x: 0, y: -9, zoom: 1.54 },
           ms: 4000,
         },
         actors: [
@@ -411,7 +412,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             mood: "listening",
-            spot: { x: 24, bottom: 8, height: 46 },
+            spot: { x: 22, bottom: ROW.island, height: 46 },
           },
           {
             who: "tidelotl",
@@ -420,24 +421,26 @@ export const TIDE_BACK: ComicPage[] = [
             mood: "worried",
             // Still sorry, and worried now.
             light: 0.8,
-            spot: { x: 50, bottom: 8, height: 45 },
+            // Room on its left for both bubbles, clear of its flag and the
+            // idol's face.
+            spot: { x: 60, bottom: ROW.island, height: 45 },
           },
         ],
         bubbles: [
           {
             who: "tidelotl",
             line: "story.ch2.tide.notTheSea",
-            left: 14,
-            right: 14,
-            top: 4,
+            left: 5,
+            right: 70,
+            top: 1,
             at: 500,
           },
           {
             who: "tidelotl",
             line: "story.ch2.tide.everyWave",
-            left: 14,
-            right: 14,
-            top: 18,
+            left: 27,
+            right: 48,
+            top: 34,
             at: 2300,
           },
         ],
@@ -477,7 +480,7 @@ export const TIDE_BACK: ComicPage[] = [
             // when the splash falls.
             picture: "shallows-afloat",
             front: true,
-            spot: { x: 90, bottom: 0.5, height: 13.3 },
+            spot: { x: 90, bottom: -4.5, height: 18.5 },
             at: 2450,
             over: 200,
           },
@@ -549,9 +552,9 @@ export const TIDE_BACK: ComicPage[] = [
             beats: [{ at: 1650, pose: "dash" }],
             // Afloat on its belly, looking back at them.
             holds: [{ at: 2300, pose: "sit" }],
-            turns: [{ at: 2700, facing: "left" }],
+            turns: [{ at: 2700, facing: "down" }],
             noShadow: "in the water",
-            spot: { ...IN_THE_WATER, height: 28 },
+            spot: { ...IN_THE_WATER, height: 32 },
           },
         ],
         sounds: [

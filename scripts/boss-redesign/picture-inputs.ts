@@ -37,7 +37,8 @@ export interface ShippedPage {
     | "lumiwick"
     | "lumiwick-balloon"
     | "twins"
-    | "twins-plug";
+    | "twins-plug"
+    | "twins-umbrella";
   /** Files outside its folder that draw some of it, from the client's src/. */
   also?: readonly string[];
 }
@@ -220,6 +221,22 @@ export const SHIPPED: ShippedPage[] = [
     also: ["bolt", "palette", "pieces", "veins"].map(
       (file) => `boss-redesign/twins/${file}.ts`,
     ),
+  },
+  {
+    page: "twins-umbrella",
+    boss: "storm-twins",
+    design: "umbrella",
+    folder: "twins-umbrella",
+    // The bosses' shared solids, the bolts and version 1's glow.
+    also: [
+      ...["field", "marks", "materials", "scene", "shapes"].map(
+        (file) => `boss-redesign/sculpt/${file}.ts`,
+      ),
+      ...["bolt", "palette", "pieces", "veins"].map(
+        (file) => `boss-redesign/twins/${file}.ts`,
+      ),
+      "boss-redesign/cragmuff-crowned/laid-over.ts",
+    ],
   },
 ];
 
