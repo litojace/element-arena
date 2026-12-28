@@ -11,33 +11,33 @@ import {
   bossRedesignOf,
   useBossRedesign,
 } from "../../apps/client/src/boss-redesign/registry";
-import { LUMIWICK_HAIRDO } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
+import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/lumiwick-moves";
-import page from "../../apps/client/src/boss-redesign/painted/lumiwick-hairdo.json";
+import page from "../../apps/client/src/boss-redesign/painted/lumiwick-balloon.json";
 import {
-  HAIRDOS,
   LOWER,
   LOWER_DOWN,
-} from "../../apps/client/src/boss-redesign/lumiwick-hairdo/temper";
+  TEMPERS,
+} from "../../apps/client/src/boss-redesign/lumiwick-balloon/temper";
 
 const STILL: LumiCue = { ...AT_REST, clock: 1 };
 /** Lumiwick as its design places it at a moment, its temper settled. */
 function frame(asked: Partial<LumiCue> & { gilded?: boolean }, facing = 2) {
   const cue: LumiCue = { ...STILL, lavish: true, ...asked },
     pose = lumiwickPose(cue);
-  LUMIWICK_HAIRDO.build.temper?.settle(pose, cue);
+  LUMIWICK_BALLOON.build.temper?.settle(pose, cue);
   return {
     pose,
-    ...lumiwickPlacements(pose, facing, undefined, LUMIWICK_HAIRDO.build),
+    ...lumiwickPlacements(pose, facing, undefined, LUMIWICK_BALLOON.build),
   };
 }
 /**
- * How high its hair may reach over the floor (pixels). Ember Rain lifts it the
- * highest, for a moment; where it combs all raid long, 844 × 390 has the least
- * room: a lick at 232 touched the raid's words there.
+ * How high its cap and pennant may reach over the floor (pixels). It leaps the
+ * highest for a moment; where it toasts all raid long, 844 × 390 has the least
+ * room: what stood at 232 touched the raid's words there.
  */
 const UNDER_THE_WORDS = { idle: 230, attacks: 280 };
 /** How high a piece reaches over its own middle, as painted (units). */
@@ -50,25 +50,22 @@ const reach = (piece: string) =>
 /** The top of a piece over the floor (pixels). */
 const topOf = ({ piece, y, sy, rot }: Placement) =>
   -y + reach(piece) * sy * Math.cos(rot);
-/** How far today's crown curls over in front of it (`CURL_TIP`), in px. */
+/** How far today's crown leans out in front of it (px); a cap stands straight. */
 const CURL = 13 * LUMI_SCALE;
-/**
- * How far each anchor may move (px). Its hair stands straight up from the
- * middle, where version 1's crown leans out by the curl.
- */
+/** How far each anchor may move (px). */
 const ANCHORS = { head: 3, hem: 3, heart: 3, crest: CURL + 1 };
 const pieces = ({ placements }: ReturnType<typeof frame>) =>
   placements.map((p) => p.piece);
 
-describe("Lumiwick and its fire hairdo", () => {
+describe("Lumiwick the balloon that toasts marshmallows", () => {
   afterEach(() => useBossRedesign("emberwing", null));
 
   it("is what the game draws Lumiwick in", () => {
-    expect(bossRedesignOf("emberwing")).toBe(LUMIWICK_HAIRDO);
+    expect(bossRedesignOf("emberwing")).toBe(LUMIWICK_BALLOON);
   });
 
   it("paints every piece it moves with", () => {
-    const painted = new Set(LUMIWICK_HAIRDO.pieces().map((p) => p.name)),
+    const painted = new Set(LUMIWICK_BALLOON.pieces().map((p) => p.name)),
       missing = new Set<string>();
     for (const [name, move] of Object.entries(MOVES))
       for (const phase of [1, 2, 3])
@@ -127,19 +124,18 @@ describe("Lumiwick and its fire hairdo", () => {
     expect(down).toBeGreaterThan(GROUND_H + 6);
   });
 
-  it("wears its hair wider and wilder as it angers, never higher", () => {
-    const [calm, ...angry] = HAIRDOS;
+  it("burns wider and wilder as it angers", () => {
+    const [calm, ...angry] = TEMPERS;
     let before = calm;
-    for (const hair of angry) {
-      expect(hair.tall).toBeLessThan(before.tall);
-      expect(hair.wide).toBeGreaterThan(before.wide);
-      expect(hair.loose).toBeGreaterThan(before.loose);
-      before = hair;
+    for (const fire of angry) {
+      expect(fire.wide).toBeGreaterThan(before.wide);
+      expect(fire.leaps).toBeGreaterThan(before.leaps);
+      before = fire;
     }
   });
 
-  // 27 Dec 2026: its roar threw its hair over "Updraft, braziers ready in 2s".
-  it("keeps its hair under the raid's words, whatever it does in the air", () => {
+  // 27 Dec 2026: a roar threw what it wears over "Updraft, braziers ready in 2s".
+  it("keeps its pennant under the raid's words, whatever it does in the air", () => {
     for (const [name, move] of Object.entries(MOVES))
       for (const phase of [1, 2, 3])
         for (let t = 0; t < move.seconds; t += 0.1) {
@@ -148,11 +144,11 @@ describe("Lumiwick and its fire hairdo", () => {
               clock: t,
               phase,
             }),
-            hair = placements.filter((p) => /^(hair|lock)/.test(p.key));
+            top = placements.filter((p) => /^(cap|pennant)/.test(p.piece));
           // A dive tips it over, head first.
-          if (!hair.length || pose.dive > 0) continue;
+          if (!top.length || pose.dive > 0) continue;
           expect(
-            Math.max(...hair.map(topOf)),
+            Math.max(...top.map(topOf)),
             `${name}, chapter ${phase}, ${t.toFixed(1)} s`,
           ).toBeLessThan(UNDER_THE_WORDS[name === "idle" ? "idle" : "attacks"]);
         }
@@ -171,14 +167,17 @@ describe("Lumiwick and its fire hairdo", () => {
     expect(eyes(3, blink - 0.2)).toBe("furious");
   });
 
-  it("burns through, each chapter with its own burns and face", () => {
+  it("scorches, each chapter with its own burns, marshmallow and face", () => {
     const [calm, annoyed, furious] = [1, 2, 3].map((phase) =>
       pieces(frame({ phase })).join(" "),
     );
     expect(calm).not.toContain("burns");
+    expect(calm).toContain("mallow_golden");
     expect(annoyed).toMatch(/burns_\d_2/);
+    expect(annoyed).toContain("mallow_singed");
     expect(annoyed).toMatch(/eyes_\d_annoyed.*mouth_\d_pout/);
     expect(furious).toMatch(/burns_\d_3/);
+    expect(furious).toMatch(/mallow_black.*ablaze|ablaze.*mallow_black/);
     expect(furious).toMatch(/eyes_\d_furious.*mouth_\d_snarl/);
     expect(calm + annoyed).not.toContain("ember");
     expect(furious).toContain("ember");
@@ -186,38 +185,50 @@ describe("Lumiwick and its fire hairdo", () => {
       expect(pieces(frame({ phase: 3, ...still }))).not.toContain("ember");
   });
 
-  it("keeps its hair, comb and face on Low and under Reduce motion", () => {
+  it("keeps its fire, marshmallow and face on Low and under Reduce motion", () => {
     for (const phase of [1, 2, 3])
       for (const still of [{ reduced: true }, { lavish: false }]) {
         const shown = pieces(frame({ phase, ...still })).join(" ");
-        for (const part of ["hair_", "arm_comb_comb", "eyes_", "mouth_"])
+        for (const part of ["fire_", "mallow_", "hold_", "eyes_", "mouth_"])
           expect(shown, `chapter ${phase}`).toContain(part);
       }
   });
 
-  it("holds its hair still under Reduce motion, however late it is", () => {
+  it("holds still under Reduce motion, however late it is", () => {
     const at = (clock: number) =>
       frame({ clock, reduced: true })
-        .placements.filter((p) => /^hair|^arm_/.test(p.piece))
+        .placements.filter((p) =>
+          /^(fire|mallow|hold|trail|pennant)_/.test(p.piece),
+        )
         .map(({ piece, x, y, sx, sy }) => ({ piece, x, y, sx, sy }));
     expect(at(3.7)).toEqual(at(1));
   });
 
-  it("loses its hair when it is beaten, down to the last strand", () => {
-    const hairIn = (deadAge: number) =>
-      frame({ dead: true, deadAge }).placements.filter(
-        (p) => /^(hair|last|loose)/.test(p.piece) && p.alpha > 0.05,
-      );
-    expect(hairIn(0.1).length).toBeGreaterThan(0);
-    expect(hairIn(9)).toEqual([]);
+  it("lies down when it is beaten, its fire out", () => {
+    const shown = (deadAge: number) =>
+      frame({ dead: true, deadAge }).placements.filter((p) => p.alpha > 0.05);
+    expect(shown(0.1).some((p) => p.piece.startsWith("fire_"))).toBe(true);
+    const down = shown(9).map((p) => p.piece);
+    expect(down).toContain("crumple");
+    expect(down.filter((p) => /^(fire|cloth|mallow)_/.test(p))).toEqual([]);
   });
 
-  it("has its fire on its head, for its attacks to start from", () => {
+  it("has its fire under its paper, for its attacks to start from", () => {
     for (let facing = 0; facing < 8; facing++) {
       const { fire, head, hem } = frame({}, facing);
-      expect(fire!.y).toBeLessThan(head.y);
       expect(head.y).toBeLessThan(hem.y);
+      expect(fire!.y).toBeGreaterThan(hem.y);
     }
+  });
+
+  // 28 Dec 2026: a new chapter fills it with heat.
+  it("swells with its burner in a new chapter, and only glows when reduced", () => {
+    const at = (roarAge: number, reduced = false) =>
+      frame({ phase: 2, roarAge, reduced }).pose;
+    expect(at(0.5).fl).toBeGreaterThan(at(3).fl * 1.5);
+    expect(at(0.5).flare).toBeGreaterThan(0.9);
+    expect(at(0.5, true).flare).toBeGreaterThan(0.9);
+    expect(at(0.5, true).fl).toBeCloseTo(at(3, true).fl, 6);
   });
 
   it("wears its gold in every chapter and view, and only when it is gilded", () => {

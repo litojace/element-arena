@@ -7,7 +7,7 @@ import { ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 // Lumiwick (Emberwing's id): a sky-lantern spirit painted once into one
 // atlas (boss-lumiwick-paint.ts) and posed every frame from the battle's
 // warnings and casts (boss-lumiwick.ts, boss-lumiwick-rig.ts).
-const ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-hairdo";
+const ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-balloon";
 /** Its lantern seen in a view: 2.0's is lit here, and has another gone out. */
 const lanternIn = (view: number) =>
   CLASSIC ? `body_${view}` : `paper_${view}_lit`;

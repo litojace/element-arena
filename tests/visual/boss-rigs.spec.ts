@@ -366,7 +366,7 @@ for (const mobile of [false, true])
           ),
       );
       expect(textures).toEqual([
-        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-hairdo",
+        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-balloon",
       ]);
       await snap(page, info, `painted-raid-${mobile ? "iphone" : "desktop"}`);
       // Reproduce the real server steering back toward centre while a locked

@@ -42,8 +42,8 @@ import {
   SIZE,
   seated,
   skinAt,
-} from "../../apps/client/src/boss-redesign/lumiwick-hairdo/shape";
-import { LUMIWICK_HAIRDO } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
+} from "../../apps/client/src/boss-redesign/lumiwick-balloon/shape";
+import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
 import {
   HEAD as SNAIL_HEAD,
@@ -180,7 +180,7 @@ describe("Lumiwick's look", () => {
       lumiwickPose({ ...LANTERN, clock: 1 }),
       facing,
       undefined,
-      LUMIWICK_HAIRDO.build,
+      LUMIWICK_BALLOON.build,
     );
 
   it("leaves from between the eyes it shows", () => {
@@ -194,7 +194,7 @@ describe("Lumiwick's look", () => {
   });
 
   it.each(BEHIND)("comes out past the paper from behind: view %i", (view) => {
-    const { x, y } = LUMIWICK_HAIRDO.build.gaze![view]!;
+    const { x, y } = LUMIWICK_BALLOON.build.gaze![view]!;
     // Its outline there: the paper is as wide as at that height, or ends.
     const high = (seated({ x: 0, y: 0 }).y - y) / SIZE;
     if (view === 4) expect(high).toBeGreaterThan(RIM - 2);

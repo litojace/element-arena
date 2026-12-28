@@ -43,11 +43,11 @@ import { paintWarmth } from "./warmth";
 const QUALITY = {
   full: 1.1,
   slack: 0.8,
-  burns: 0.8,
+  burns: 0.7,
   bowl: 1.25,
   fire: 1,
   arm: 1.1,
-  face: 1.36,
+  face: 1.26,
   charm: 1.5,
   soft: 0.5,
 };
