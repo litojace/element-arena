@@ -7,11 +7,12 @@
  * - one with a tail may lean over a neighbour, never over you: you don't speak
  *   in bubbles.
  *
- * A chapter joins by its comics' start in HELD.
+ * A chapter joins by its comics' start in HELD, once its pages keep to it with
+ * letters 2% narrower and wider too (comic-bubble-widths.ts).
  */
 import type { Page } from "@playwright/test";
 
-export const HELD = ["ch2.", "ch4."];
+export const HELD = ["ch2.", "ch4.", "ch5."];
 /** A bubble's middle this near a figure's, in its widths, is over it. */
 const OVER = 0.3;
 

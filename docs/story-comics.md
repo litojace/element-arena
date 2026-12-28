@@ -300,6 +300,15 @@ picture. A pet guest may take other `colors` than its look's
 (Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
 among the panel's actors.
 
+`glasses: { pair: "coral", at: 2600 }` puts painted sunglasses on anyone: a
+champion in any skin, or a pet (`cast/sunglasses.ts`). They sit on the eyes
+that figure's own rig draws, so there is no place to give. With `at` they
+fade on as the panel plays; `slipped: 0.5` has them halfway down the nose,
+`crooked: -12` askew.
+A champion seen from behind shows the ends of its arms at the edges of its
+head; a pet shows none. A Keeper's guest rig that wears a pair answers
+`glassesOn()`.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
@@ -572,7 +581,8 @@ a chapter gets them for free:
 
 - **A villager is painted only in the views a page shows**
   (`cast/pet-views.ts`): a pet has five, and most villagers never turn round.
-  A turn passes the views between, so those count too.
+  A turn passes the views between, so those count too, and sunglasses are
+  measured on the front.
 - **It is got ready behind the map** (`comic-ahead.ts`). Once the map or the
   trail has drawn, the comic it leads to next is painted a little at a time
   while the page is idle (`pace.ts`: slices of 6 ms, a file at a time), and

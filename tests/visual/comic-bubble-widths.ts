@@ -11,15 +11,14 @@ import { settle } from "./helpers";
  * where its words' width sends it: chapter 1's "Plan C worked!" had its tail
  * clear of Pangrove here and across its sprout on CI's Chromium (24 Dec
  * 2026). A page that is right at all three has room for a phone's own.
+ * Chapter 5's dojo had a bubble over you the same way, on CI only (27 Dec).
  * COMIC_WIDTHS=0.96,0.99,1.01,1.04 tries others, to see how much room it has.
  */
 const WIDTHS = (process.env.COMIC_WIDTHS ?? "0.98,1.02").split(",").map(Number);
 
 /**
  * All that is wrong with where the current page's bubbles stand. A rule about
- * their place goes here, so that every width is read by it: "hangs over you"
- * was read at the letters' own width only, and chapter 5's flight passed here
- * and failed on CI (27 Dec 2026).
+ * their place goes here, so that no width is read without it.
  */
 export const bubblePlaceProblems = async (page: Page) => [
   ...(await bubbleProblems(page)),
