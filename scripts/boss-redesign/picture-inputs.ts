@@ -229,6 +229,9 @@ export const SHIPPED: ShippedPage[] = [
   },
 ];
 
+/** The kit's files that put a finished page into the game: they draw nothing of it. */
+const LOADS = new Set(["canvas-cells.ts", "page.ts", "shipped.ts"]);
+
 /** One hash over every file that draws a page. */
 export function inputsHash({ folder, also = [] }: ShippedPage) {
   const hash = createHash("sha256");
@@ -239,7 +242,8 @@ export function inputsHash({ folder, also = [] }: ShippedPage) {
   };
   for (const dir of ["kit", folder])
     for (const file of readdirSync(SOURCE + dir).sort())
-      add(`${dir}/${file}`, `${SOURCE}${dir}/${file}`);
+      if (dir !== "kit" || !LOADS.has(file))
+        add(`${dir}/${file}`, `${SOURCE}${dir}/${file}`);
   for (const file of also) add(file, `${SOURCE}../${file}`);
   return hash.digest("hex");
 }

@@ -10,7 +10,6 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
-import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import type { TidelotlDesign } from "../../../apps/client/src/boss-redesign/tidelotl/design";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { paintVectorTwin } from "../../../apps/client/src/boss-vector-twins-rig";
@@ -142,26 +141,13 @@ export function poseDesign(design: string) {
   if (tidelotl) useBossRedesign("tidewyrm", onItsLegs(tidelotl));
 }
 
-interface Drawing {
-  /** A raid draws on the GPU, a comic on a 2D canvas. */
-  renderer?: "raid" | "comic";
-  /** This many times the battle's size. */
-  drawn?: number;
-}
 /** The boss on an empty board, and where its weak points are on it. */
-export async function drawBoss(
-  boss: keyof BossDesigns,
-  cue: object = {},
-  { renderer = "raid", drawn = DRAWN }: Drawing = {},
-) {
+export async function drawBoss(boss: keyof BossDesigns, cue: object = {}) {
   const { seats, show } = POSED[boss];
   const used = new Set<string>();
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
   await new Promise<void>((ready) => {
     class Board extends Phaser.Scene {
-      preload() {
-        queueBossPage(this, boss);
-      }
       create() {
         scene = this;
         ready();
@@ -171,7 +157,7 @@ export async function drawBoss(
       }
     }
     new Phaser.Game({
-      type: renderer === "comic" ? Phaser.CANVAS : Phaser.WEBGL,
+      type: Phaser.WEBGL,
       width: BOARD.width,
       height: BOARD.height,
       transparent: true,
@@ -186,7 +172,7 @@ export async function drawBoss(
   const g = scene.add
     .graphics()
     .setPosition(BOARD.width / 2, BOARD.floor)
-    .setScale(drawn);
+    .setScale(DRAWN);
   for (let n = 0; n < SETTLE; n++) {
     const time = CLOCK + (n * FRAME_MS) / 1000;
     game.loop.frame++;
@@ -202,8 +188,8 @@ export async function drawBoss(
     const at = bossAnchors(scene, boss, seat);
     if (!at) throw Error(`${boss}: no body "${seat}" drawn`);
     return {
-      x: BOARD.width / 2 + at.core.x * drawn,
-      y: BOARD.floor + at.core.y * drawn,
+      x: BOARD.width / 2 + at.core.x * DRAWN,
+      y: BOARD.floor + at.core.y * DRAWN,
     };
   });
   game.destroy(true);

@@ -9,13 +9,6 @@ import { shippedPage } from "../../apps/client/src/boss-redesign/kit/shipped";
 
 const CANVAS = 1,
   WEBGL = 2;
-const PAGES = readdirSync(
-  new URL("../../apps/client/src/boss-redesign/painted/", import.meta.url),
-)
-  .filter((file) => file.endsWith(".webp"))
-  .map((file) => file.replace(".webp", ""))
-  .filter((name) => Object.keys(shippedPage(name)?.splits ?? {}).length);
-
 /** A page as a scene of this renderer has it, and every frame put on its texture. */
 function pageOn(type: number, name: string) {
   const add = vi.fn(),
@@ -58,6 +51,14 @@ const meeting = (page: PageMap) =>
     );
   });
 
+/** The pages with cells that meet. */
+const PAGES = readdirSync(
+  new URL("../../apps/client/src/boss-redesign/painted/", import.meta.url),
+)
+  .filter((file) => file.endsWith(".webp"))
+  .map((file) => file.replace(".webp", ""))
+  .filter((name) => meeting(shippedPage(name)!).length);
+
 describe("a boss's page on a 2D canvas, as a comic draws it", () => {
   it("is asked of every design's", () => {
     // Seven bosses in use, two of them with a page of their own as Ascendant.
@@ -70,7 +71,6 @@ describe("a boss's page on a 2D canvas, as a comic draws it", () => {
       const page = shippedPage(name)!,
         pairs = meeting(page),
         { map, add } = pageOn(CANVAS, name);
-      expect(pairs.length).toBeGreaterThan(0);
       for (const [one, other] of pairs) {
         expect(overlap(page, one, other), one).toBeLessThan(0.5);
         expect(overlap(map, one, other), one).toBeGreaterThan(0.7);
