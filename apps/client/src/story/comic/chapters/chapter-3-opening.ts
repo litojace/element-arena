@@ -226,7 +226,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "left",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x: 69.5, bottom: -14, height: 46 },
+              spot: { x: 66, bottom: -13, height: 43 },
             },
             {
               who: "inkpurrCopy",
@@ -234,7 +234,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "down",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x: 90, bottom: -14, height: 46 },
+              spot: { x: 85.5, bottom: -13, height: 43 },
             },
             {
               // Over your shoulder: only the top of your head.

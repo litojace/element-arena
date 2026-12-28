@@ -17,5 +17,28 @@ it("no copy casts a shadow, in any comic", () => {
     ),
   );
   expect(copies.some(({ a }) => a.copy)).toBe(true);
-  expect(copies.filter(({ a }) => !a.noShadow).map(({ at }) => at)).toEqual([]);
+  expect(
+    copies
+      .filter(({ a }) => !a.noShadow || a.lamp !== undefined)
+      .map(({ at }) => at),
+  ).toEqual([]);
+});
+
+// Its raid's own shadow piece is him turned round on the floor, not laid down
+// on it: here the lantern throws his shape, as it does his friends'.
+it("the real one's shadow, in the lantern's light, is thrown by it and clear", () => {
+  const shadow = COMICS.find(({ id }) => id === "ch3.shadow")!;
+  const real = shadow.pages.flatMap((page) =>
+    page.panels.flatMap((panel) =>
+      panel.actors
+        .filter((a) => a.who === "inkpurr" && !a.on)
+        .map((a) => ({ at: page.id, a })),
+    ),
+  );
+  expect(real.length).toBeGreaterThan(4);
+  expect(
+    real
+      .filter(({ a }) => a.lamp === undefined || !a.clearShadow || a.light)
+      .map(({ at }) => at),
+  ).toEqual([]);
 });

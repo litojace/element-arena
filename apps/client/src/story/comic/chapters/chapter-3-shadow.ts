@@ -9,17 +9,17 @@ import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
-/** The real one, in the hung lantern's light: the only one with a shadow. */
+/** Where the hung lantern is, percent of the panel: everybody in its light
+ *  has one shadow, away from it. A copy has none. */
+const LANTERN = 32;
+
+/** The real one, in that light: the only cat with a shadow. */
 const inkpurr = {
   who: "inkpurr",
   pose: "sit",
-  light: 0.75,
-  noShadow: "painted",
+  lamp: LANTERN,
+  clearShadow: true,
 } satisfies Partial<ComicActor>;
-
-/** Where that lantern hangs, percent of the panel: everybody else in its
- *  light has one shadow too, away from it. A copy has none. */
-const LANTERN = 32;
 
 /** The two rows of panel 12: the friends round the real one, and the copies
  *  behind them, before the back post's foot. */
@@ -57,8 +57,8 @@ const AT_ITS_FEET = {
   backdrop: "gardens-yard-hung",
   width: 1,
   camera: {
-    from: { x: -2, y: -3, zoom: 1.14 },
-    to: { x: -2, y: -3, zoom: 1.14 },
+    from: { x: -2, y: -6.5, zoom: 1.14 },
+    to: { x: -2, y: -6.5, zoom: 1.14 },
     ms: 4000,
   },
 } satisfies Partial<ComicPanel>;
@@ -172,8 +172,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           ms: 6400,
           camera: {
             // (Near enough that nobody else is in it.)
-            from: { x: 42, y: -33, zoom: 2.15 },
-            to: { x: 42, y: -34, zoom: 2.2 },
+            from: { x: 40, y: -43, zoom: 2.02 },
+            to: { x: 40, y: -44, zoom: 2.06 },
             ms: 6000,
           },
           actors: [
@@ -384,8 +384,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           ms: 4600,
           camera: {
             // (Near enough that nobody else is in it.)
-            from: { x: 6, y: -32, zoom: 1.86 },
-            to: { x: 8, y: -34, zoom: 1.94 },
+            from: { x: 6, y: -39, zoom: 1.84 },
+            to: { x: 8, y: -42, zoom: 1.92 },
             ms: 3600,
           },
           actors: [

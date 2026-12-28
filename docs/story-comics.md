@@ -286,7 +286,10 @@ a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
 for all, so a silhouette of "you" may wave. `lamp` is where a lamp
 behind a figure stands, in percent of the panel: the figure throws a soft
 shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
-that stays where it stands.
+that stays where it stands. `clearShadow` with it makes that shadow longer,
+dark and sharp enough to read: Inkpurr's, by which chapter 3 tells the real
+one from its copies. Leave it room inside the panel
+(`story-clear-shadow.spec.ts`).
 
 A figure that needs more room round it than a champion does (a long cast
 shadow) says so in its guest's `room`: every still is painted on one sheet

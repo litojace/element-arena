@@ -13,11 +13,8 @@ import { TriggeredMove } from "./triggered-move";
 
 type Pose = Partial<InkPose>;
 
-/**
- * Where the light that gives it a shadow is, from its feet: left, a little
- * behind it. The shadow falls aside, long and whole: ears, lid, pot and tail.
- */
-const LIGHT = { x: -120, y: -28 };
+/** Where the light that gives it a shadow is, from its feet: above, left. */
+const LIGHT = { x: -120, y: -70 };
 /** Turned a little to us from either side: in profile its dark face is lost. */
 const SEEN_FROM = { ...ANGLE, right: Math.PI / 4, left: (3 * Math.PI) / 4 };
 /** Its ink spreads a little in front of it: how far up that puts its foot. */
