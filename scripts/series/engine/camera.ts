@@ -16,6 +16,8 @@ export interface CameraMark {
   view: View;
   /** At one speed all the way: the camera runs along with somebody. */
   steady?: boolean;
+  /** And comes to rest there: from that speed down to none. */
+  stops?: boolean;
 }
 /** The picture cuts to `view`. */
 export const cut = (at: number, view: View): CameraMark => ({
@@ -27,16 +29,18 @@ export const cut = (at: number, view: View): CameraMark => ({
 /** A held camera still breathes by a pixel or two. */
 const DRIFT_PX = 3;
 
+/** How much of the way to that mark is behind it, 0 to 1. */
+function shareGone(t: number, { at, until, steady, stops }: CameraMark) {
+  if (until <= at) return 1;
+  if (!steady) return ease(t, at, until);
+  const k = clamp((t - at) / (until - at));
+  return stops ? k * (2 - k) : k;
+}
 export function cameraAt(t: number, marks: readonly CameraMark[]): View {
   let view = marks[0].view;
   for (const mark of marks) {
     if (t < mark.at) break;
-    const k =
-      mark.until <= mark.at
-        ? 1
-        : mark.steady
-          ? clamp((t - mark.at) / (mark.until - mark.at))
-          : ease(t, mark.at, mark.until);
+    const k = shareGone(t, mark);
     view = {
       x: mix(view.x, mark.view.x, k),
       y: mix(view.y, mark.view.y, k),

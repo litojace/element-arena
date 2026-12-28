@@ -22,3 +22,11 @@ export function balancing(
     },
   ];
 }
+/** The same, seen from the front as it turns round: one out to each side. */
+export const balancingToUs = (t: number): ArmPose[] => {
+  const out = 1.2 + 0.07 * Math.sin(t * 9);
+  return [
+    { arm: "armL", elbow: 1, paw: { turn: -out } },
+    { arm: "armR", elbow: -1, paw: { turn: out } },
+  ];
+};

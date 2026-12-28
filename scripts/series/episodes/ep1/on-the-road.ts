@@ -8,23 +8,27 @@ export const ROAD = {
   lifts: 0.5,
   steps: 1.75,
   whoosh: 1.75,
-  /** Cuts: along with Voltkit, along with both, the root. */
+  /** Cuts: along with Voltkit, along with both. */
   glides: 2.6,
   backwards: 5.2,
   sees: 6.95,
   warns: 7.1,
-  toRoot: 8.7,
+  /** Voltkit turns round to where it is going, by way of us. */
+  turns: 8.6,
+  turned: 8.8,
   looksBack: 9.05,
   /** A toe goes in under the root; a moment later the rest flies over it. */
   trip: 9.4,
   flies: 9.62,
   /** How fast the two of them go, looking at each other. */
-  speed: 112,
+  speed: 96,
   seconds: 11.7,
 } as const;
 const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
-/** The camera beside the two of them, when the picture cuts to the root. */
-const AT_ROOT = ROOT_X - 104;
+/** The camera beside the two of them, when Voltkit turns round; and there it
+ *  stays. */
+export const AT_TURN = ROOT_X - 135;
+const STAYS = { at: ROAD.flies + 0.45, x: ROOT_X - 36 } as const;
 /** The camera runs along at one speed. */
 const run = (
   at: number,
@@ -36,7 +40,7 @@ export const ON_THE_ROAD: SceneScript = {
   name: "ep1-on-the-road",
   seconds: ROAD.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [ROAD.glides, ROAD.backwards, ROAD.toRoot],
+  cuts: [ROAD.glides, ROAD.backwards],
   lines: [
     {
       id: "here-we-come",
@@ -78,15 +82,10 @@ export const ON_THE_ROAD: SceneScript = {
     run(ROAD.glides, ROAD.backwards, along(1830, 2.62)),
     cut(
       ROAD.backwards,
-      along(AT_ROOT - ROAD.speed * (ROAD.toRoot - ROAD.backwards), 2.16),
+      along(AT_TURN - ROAD.speed * (ROAD.turns - ROAD.backwards), 2.14),
     ),
-    run(ROAD.backwards, ROAD.toRoot, along(AT_ROOT, 2.16)),
-    cut(ROAD.toRoot, along(ROOT_X - 38, 2.12)),
-    {
-      at: ROAD.flies,
-      until: ROAD.flies + 0.8,
-      view: along(ROOT_X - 32, 2.12),
-    },
+    run(ROAD.backwards, ROAD.turns, along(AT_TURN, 2.14)),
+    { ...run(ROAD.turns, STAYS.at, along(STAYS.x, 2.12)), stops: true },
   ],
   soundWords: [],
   sounds: [

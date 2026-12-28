@@ -24,20 +24,14 @@ import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
-import { balancing } from "./balancing";
+import { balancing, balancingToUs } from "./balancing";
 import { ON_THE_ROAD, ROAD } from "./on-the-road";
 import { rootOver } from "./road-things";
 import { MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
 
-type Shot = "steps" | "glides" | "backwards" | "root";
+type Shot = "steps" | "glides" | "both";
 const shotAt = (t: number): Shot =>
-  t < ROAD.glides
-    ? "steps"
-    : t < ROAD.backwards
-      ? "glides"
-      : t < ROAD.toRoot
-        ? "backwards"
-        : "root";
+  t < ROAD.glides ? "steps" : t < ROAD.backwards ? "glides" : "both";
 const TALL = tallAt(ROAD_Y);
 const cameraX = (t: number) => cameraAt(t, ON_THE_ROAD.camera).x;
 
@@ -54,10 +48,21 @@ function gliderAt(t: number, shot = shotAt(t)) {
     };
   if (shot === "glides")
     return { x: cameraX(t) - 24 + 18 * Math.sin(t * 1.1), y: ROAD_Y };
-  if (shot === "backwards")
-    return { x: cameraX(t) + 58 + 5 * Math.sin(t * 1.6), y: ROAD_Y };
+  if (t < ROAD.turns) return { x: besideAt(t), y: ROAD_Y };
   // The toe meets the root on the beat.
-  return { x: CAUGHT_X - ROAD.speed * (ROAD.trip - t), y: ROAD_Y };
+  const from = besideAt(ROAD.turns);
+  return {
+    x: coasts(from, CAUGHT_X, clamp((t - ROAD.turns) / TO_ROOT_S), TO_ROOT_S),
+    y: ROAD_Y,
+  };
+}
+/** Backwards, a little ahead of the camera. */
+const besideAt = (t: number) => cameraX(t) + 58 + 5 * Math.sin(t * 1.6);
+const TO_ROOT_S = ROAD.trip - ROAD.turns;
+/** On from the speed the two of them go at, over `seconds`, to that spot. */
+function coasts(from: number, to: number, k: number, seconds: number) {
+  const slows = (ROAD.speed * seconds) / (to - from) - 1;
+  return mix(from, to, k * (1 + slows * (1 - k)));
 }
 /** Where it sits down after its somersault. */
 const SEAT_X = ROOT_X + 118;
@@ -69,8 +74,10 @@ const lands = (t: number) => ease(t, ROAD.flies + 0.52, ROAD.flies + 0.72);
  *  the way it came once it has turned over. */
 const facesLeft = (t: number) =>
   t < ROAD.trip
-    ? shotAt(t) === "backwards" && t < ROAD.looksBack
+    ? shotAt(t) === "both" && t < ROAD.turned
     : tumble(t) >= TWISTS.to;
+/** On its way round it is toward us. */
+const turnsRound = (t: number) => t >= ROAD.turns && t < ROAD.turned;
 /** On its head it twists round: from here to there it is toward us. */
 const TWISTS = { from: 0.38, to: 0.56 } as const;
 const twists = (t: number) =>
@@ -98,17 +105,16 @@ const aboutItsFoot = (x: number, y: number, tall: number, turn: number) => ({
   turn,
 });
 /** Pyranda, on its last steps before the two of them stop dead. */
-const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 164 } as const;
+const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 178 } as const;
 /** It turns round to the box over it by way of us. */
 const ROUND = { from: STOPS.at + 0.08, to: STOPS.at + 0.2 } as const;
-const stillRuns = (t: number) =>
-  shotAt(t) === "backwards" ? 1 : clamp((STOPS.at - t) / 1.25);
-function runnerX(t: number) {
-  if (shotAt(t) === "backwards")
-    return cameraX(t) - 152 + 4 * Math.sin(t * 1.3);
-  const left = stillRuns(t);
-  return STOPS.x - 60 * left * (0.5 + 0.5 * left);
-}
+const SLOWS_S = STOPS.at - ROAD.turns;
+const stillRuns = (t: number) => clamp((STOPS.at - t) / SLOWS_S);
+const behindAt = (t: number) => cameraX(t) - 143 + 4 * Math.sin(t * 1.3);
+const runnerX = (t: number) =>
+  t < ROAD.turns
+    ? behindAt(t)
+    : coasts(behindAt(ROAD.turns), STOPS.x, 1 - stillRuns(t), SLOWS_S);
 
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
@@ -118,11 +124,14 @@ function placedAt(t: number): Placed[] {
     ...glider,
     tall: tallAt(glider.y),
     shadow: true,
-    legs: skates(t),
-    arms: balancing(t, facesLeft(t) ? -1 : 1, {
-      wave: waves(t),
-      down: lands(t),
-    }),
+    // (Toward us, it stands on the rig's own two.)
+    legs: turnsRound(t) ? undefined : skates(t),
+    arms: turnsRound(t)
+      ? balancingToUs(t)
+      : balancing(t, facesLeft(t) ? -1 : 1, {
+          wave: waves(t),
+          down: lands(t),
+        }),
   };
   if (shot === "steps")
     return [
@@ -162,7 +171,6 @@ function placedAt(t: number): Placed[] {
         ? runningLegs("right", RUNS * t, 0.35 + 0.65 * stillRuns(t))
         : undefined,
   };
-  if (shot === "backwards") return [pyranda, voltkit];
   if (t < ROAD.trip) return [pyranda, voltkit];
   // By the toe; then off its feet, over, and down on its seat.
   const falls = tumble(t),
@@ -216,18 +224,18 @@ function voltkit(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "voltkit");
   if (t < ROAD.trip)
     return {
-      facing: facesLeft(t) ? "left" : "right",
+      facing: turnsRound(t) ? "down" : facesLeft(t) ? "left" : "right",
       mouth:
         speaks(t, "voltkit") ??
         (t >= ROAD.looksBack ? "eek" : shot === "steps" ? "open" : "own"),
       act(s) {
         alive(s, t, 4, 0.6);
-        s.spin(0.13);
+        s.spin(turnsRound(t) ? 0.03 : 0.13);
         s.p.tail.rotation = 0.25 + Math.sin(t * 7) * 0.12;
         s.move(0, -4 + 1.4 * Math.sin(t * 5.2));
         s.p.head.y -= says;
         // (Seen from the side, one eye shut is a wink.)
-        if (shot === "backwards") s.shut(bump(t, 5.95, 6.45));
+        if (shot === "both") s.shut(bump(t, 5.95, 6.45));
       },
     };
   return {
@@ -310,7 +318,9 @@ function boxAt(
   if (shot === "steps" && t < ROAD.whoosh - 0.3) return undefined;
   if (t < ROAD.trip) {
     const { x, y } = gliderAt(t),
-      side = shot === "steps" || shot === "glides" ? 1 : -1;
+      side = facesLeft(t)
+        ? mix(-1, 1, clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)))
+        : 1;
     return {
       ...still,
       x: x + side * TALL * 0.12,
@@ -340,7 +350,7 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
     const things = (t: number): Thing[] => {
       const shot = shotAt(t);
       return [
-        ...(shot === "root" || shot === "backwards" ? root : []),
+        ...(shot === "both" ? root : []),
         {
           y: 0,
           draw: () =>

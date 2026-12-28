@@ -10,8 +10,8 @@ export const SLOTH = {
   /** The lid is up from the landing until here. */
   shuts: 4.25,
   /** The other two come running back to the box, and are there. */
-  gathers: 5.1,
-  here: 6.6,
+  gathers: 4.85,
+  here: 6.35,
   /** Cut in on Pyranda and the box; then on Voltkit behind it. */
   toPyranda: 6.7,
   asks: 6.8,

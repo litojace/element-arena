@@ -27,7 +27,7 @@ const MOSSLOTH = { x: MOSSLOTH_AT.then, y: ROAD_Y } as const;
 /** Voltkit had to get up first: it skids in after Pyranda. */
 const LATE = 0.3;
 /** Whoever turns round shows its front on the way. */
-const TURNS_S = 0.12;
+const TURNS_S = 0.17;
 /** How far they still have to run, 1 to 0. */
 const comesBack = (t: number, late: number) =>
   1 - clamp((t - SLOTH.gathers - late) / (SLOTH.here - SLOTH.gathers - LATE));
@@ -40,7 +40,7 @@ const FAR_SIDE = ROAD_Y - 36;
 const BACK_FROM = { voltkit: 340, pyranda: 450 } as const;
 /** Pyranda goes on past the box, round its end, and drops down by it. */
 const PYRANDA_STOPS = LANDING.x - 144;
-const KNEELS = { from: SLOTH.here - LATE, to: SLOTH.here - LATE + 0.35 };
+const KNEELS = { from: SLOTH.here - LATE, to: SLOTH.here - LATE + 0.6 };
 function pyrandaAt(t: number) {
   const x = PYRANDA_STOPS + BACK_FROM.pyranda * slowing(comesBack(t, 0));
   const round = 1 - clamp((x - PYRANDA_STOPS) / 50);
