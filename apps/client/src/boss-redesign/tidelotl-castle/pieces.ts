@@ -1,6 +1,6 @@
 // Every piece on the crab king's page. Sand, shell and toys are lit solids
 // (solids/scene.ts); its face is painted on them.
-import type { Ctx } from "../kit/brush";
+import { linear, type Ctx } from "../kit/brush";
 import type { PieceSpec, Spot } from "../kit/atlas";
 import { softOval } from "../kit/shade";
 import { vec, type Vec, type View } from "../kit/view";
@@ -9,10 +9,12 @@ import { waterPieces } from "../tidelotl/water";
 import { paintDrop } from "../tidelotl/drop";
 import { LAGOON as DROPS } from "../tidelotl/palette";
 import { mirrored, type Field } from "../solids/field";
+import { any } from "../solids/placed";
 import { paintScene, type Part, type Scene } from "../solids/scene";
 import type { Ruin } from "./build";
 import {
   KEEP_WALL,
+  MOUND,
   STANDING,
   gate,
   keep,
@@ -20,6 +22,7 @@ import {
   rubble,
   tower,
   type SandState,
+  type TowerState,
 } from "./castle";
 import {
   ARM_PARTS,
@@ -28,8 +31,7 @@ import {
   HOLD,
   armPart,
   body,
-  frontLeg,
-  hindLegs,
+  leg,
   palm,
   eyeballs,
   thumb,
@@ -62,24 +64,34 @@ import {
   CRAB,
   FACED,
   LEVEL,
+  LEGS,
+  LEG_NAMES,
   LIMB_VIEWS,
   MAST,
   PEARL_AT,
+  SIDES,
+  STUCK_AT,
   TOWER_AT,
   TOWER_HIDDEN,
+  onSide,
+  signOf,
+  type Side,
 } from "./shape";
 
 /** Page pixels per unit: the face sharpest, sand least. */
 const Q = {
   castle: 1.05,
+  /** What only its end or its stranding shows. */
+  seldom: 0.95,
   tower: 1.1,
   crab: 1.3,
-  face: 1.5,
+  face: 1.42,
   claw: 1.25,
-  moat: 0.8,
+  moat: 0.72,
 };
 /** The pen round it, and round what is small. */
-const PEN = 2.4;
+const PEN = 2.4,
+  EYE_PEN = 1.6;
 type Box = PieceSpec["box"];
 
 /** Solids of the body as a piece whose joint is at `at` knows them. */
@@ -119,14 +131,23 @@ const scene = (
   },
 });
 
-/** Its castle, but for the side towers and what moves. */
+/** A tower's part where it stands on the castle: made as its right one. */
+function onItsBack(part: Part, side: Side): Part {
+  const s = -signOf(side),
+    at = onSide(TOWER_AT, side),
+    own = (p: Vec) => vec((p.x - at.x) * s, p.y - at.y, p.z - at.z);
+  return {
+    ...part,
+    name: part.name + side,
+    field: (x, y, z) => part.field((x - at.x) * s, y - at.y, z - at.z),
+    paint: (hit, lit) => part.paint({ ...hit, p: own(hit.p) }, lit),
+  };
+}
+/** Its castle but for what moves, and for a tower that may fall alone. */
 function castleOf(m: Materials, ruin: Ruin): Part[] {
   if (ruin === "down") return rubble(m);
-  const worn = ruin === "furious" || ruin === "dry",
-    sand: SandState = {
-      dry: ruin === "dry",
-      wet: ruin === "angry" || ruin === "furious",
-    },
+  const worn = ruin !== "calm",
+    sand: SandState = { dry: ruin === "dry", wet: ruin === "furious" },
     parts = [
       mound(m, sand),
       ...keep(m, worn ? "worn" : "whole", sand),
@@ -136,19 +157,42 @@ function castleOf(m: Materials, ruin: Ruin): Part[] {
     mast(m, worn ? MAST.worn : MAST.whole, worn ? MAST.lean : 0),
     cockle(m, vec(-34, 146, 32), 9, 0.3),
   );
+  if (worn)
+    for (const side of SIDES)
+      for (const part of tower(m, ruin === "dry" ? "chipped" : "stump", sand))
+        parts.push(onItsBack(part, side));
   // Dried out, one of the two has dropped off.
   if (ruin !== "dry") parts.push(cockle(m, vec(34, 142, 33), 8, -0.3));
   return parts;
 }
 /** Its shoulders and hips are one with the body. */
 const JOINT_MELTS: Spot = { x: -2, y: 0, r: 27, core: 0.66 };
-const RUINS: Ruin[] = ["calm", "angry", "furious", "dry", "down"];
+const RUINS: Ruin[] = ["calm", "furious", "dry", "down"];
 const TOWER_STATES = {
-  whole: { state: "whole", sand: {} },
-  chipped: { state: "chipped", sand: {} },
-  stump: { state: "stump", sand: { wet: true } },
-  dry: { state: "chipped", sand: { dry: true } },
-} as const;
+  whole: {},
+  stump: { wet: true },
+} satisfies Partial<Record<TowerState, SandState>>;
+/** Where its eyes melt into its shell, down from between them. */
+const EYES_MELT = [-24, -8] as const;
+function meltEyes(ctx: Ctx) {
+  const [from, to] = EYES_MELT;
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.fillStyle = linear(ctx, { x: 0, y: from }, { x: 0, y: to }, [
+    [0, "rgba(0,0,0,0)"],
+    [1, "rgba(0,0,0,1)"],
+  ]);
+  ctx.fillRect(-100, from, 200, 100);
+  ctx.restore();
+}
+
+/** What its legs grow out from under. */
+const ITS_TRUNK = any(MOUND, BODY);
+/** The sand its spade stands in. */
+const FURIOUS_SAND = any(
+  MOUND,
+  ...castleOf(LAGOON, "furious").map((part) => part.field),
+);
 
 export function castlePieces(look: LotlLook): PieceSpec[] {
   const m = LAGOON,
@@ -162,7 +206,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
         scene(
           `castle_${v}_${ruin}`,
           [-128, -272, 128, 24],
-          Q.castle,
+          ruin === "dry" || ruin === "down" ? Q.seldom : Q.castle,
           view,
           () => castleOf(m, ruin),
           { around: BODY },
@@ -184,9 +228,12 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
           },
         },
       ),
-      scene(`hind_${v}`, [-140, -40, 140, 56], Q.crab, view, () => [
-        hindLegs(m),
-      ]),
+      {
+        name: `moat_${v}`,
+        box: MOAT_BOX,
+        q: Q.moat,
+        paint: (ctx) => paintMoat(ctx, view),
+      },
     );
     if (v < FACING_US) {
       for (const eyes of EYES)
@@ -198,7 +245,11 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
             LEVEL[v],
             () => [eyeballs(m)],
             {
-              over: (ctx) => paintEyes(ctx, v, eyes, m),
+              pen: EYE_PEN,
+              over: (ctx) => {
+                meltEyes(ctx);
+                paintEyes(ctx, v, eyes, m);
+              },
             },
           ),
         );
@@ -236,7 +287,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
       scene(
         `bucket_${v}`,
         [-96, -130, 96, 40],
-        Q.crab,
+        Q.seldom,
         view,
         () => [bucket(m)],
         {
@@ -254,35 +305,41 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
     );
   }
   FACED.forEach((view, f) => {
-    for (const [name, { state, sand }] of f === TOWER_HIDDEN
-      ? []
-      : Object.entries(TOWER_STATES))
+    if (f !== TOWER_HIDDEN)
+      for (const [state, sand] of Object.entries(TOWER_STATES))
+        pieces.push(
+          scene(
+            `tower_${f}_${state}`,
+            [-60, -126, 60, 50],
+            Q.tower,
+            view,
+            () => tower(m, state as TowerState, sand),
+            { behind: from(right, STANDING) },
+          ),
+        );
+    for (const name of LEG_NAMES.filter((leg) => !LEGS[leg].hidden.includes(f)))
       pieces.push(
         scene(
-          `tower_${f}_${name}`,
-          [-60, -126, 60, 34],
-          Q.tower,
+          `${name}_${f}`,
+          [-104, -56, 104, 70],
+          Q.crab,
           view,
-          () => tower(m, state, sand),
-          {
-            behind: from(right, STANDING),
+          // Its right one, but for what its shell and its castle hide of it.
+          () => {
+            const part = leg(m, name);
+            return [{ ...part, field: mirrored(part.field) }];
           },
+          { behind: from(onSide(LEGS[name].hip, "R"), ITS_TRUNK) },
         ),
       );
     pieces.push(
       scene(
-        `leg_${f}`,
-        [-90, -44, 90, 66],
-        Q.crab,
+        `stuck_${f}`,
+        [-50, -120, 50, 60],
+        Q.seldom,
         view,
-        () => [
-          // Its right one.
-          { ...frontLeg(m), field: mirrored(frontLeg(m).field) },
-        ],
-        {
-          // The one view that shows its hip over the body (order.ts).
-          fades: f === 1 ? [JOINT_MELTS] : undefined,
-        },
+        () => [spade(m, true)],
+        { behind: from(STUCK_AT, FURIOUS_SAND) },
       ),
     );
     const own = CLAW_VIEWS[f];
@@ -296,7 +353,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
         thumb(m, HOLD),
         spade(m),
       ]),
-      scene(`truce_${f}`, [-110, -200, 110, 50], Q.claw, own, () => [
+      scene(`truce_${f}`, [-110, -200, 110, 50], Q.seldom, own, () => [
         palm(m),
         thumb(m, HOLD),
         ...truce(m),
@@ -324,7 +381,6 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
     );
   return [
     ...pieces,
-    { name: "moat", box: MOAT_BOX, q: Q.moat, paint: paintMoat },
     {
       name: "drop",
       box: [-9, -12, 9, 11],

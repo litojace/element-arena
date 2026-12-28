@@ -4,56 +4,89 @@
 import type { Side } from "./shape";
 
 export type Layer =
-  | "hind"
   | "castle"
+  | "stuck"
   | "pearl"
   | "cloth"
   | "body"
   | "head"
   | "mouth"
-  | `${"leg" | "arm" | "tower"}${Side}`;
-const ON_ITS_BACK: Layer[] = ["castle", "towerL", "towerR", "pearl", "cloth"];
+  | `${"leg" | "hind" | "arm" | "tower"}${Side}`;
+const ON_ITS_BACK: Layer[] = [
+  "castle",
+  "stuck",
+  "towerL",
+  "towerR",
+  "pearl",
+  "cloth",
+];
+// Its legs are painted without what its shell and its castle hide of them
+// (pieces.ts), so they come after both, the nearer pair last. The
+// front pair is beyond the towers from behind, the far pair beyond the eyes.
 export const ORDER: Layer[][] = [
   // Front: the castle behind it, the arms before all.
   [
-    "hind",
     ...ON_ITS_BACK,
-    "legL",
-    "legR",
     "body",
     "head",
     "mouth",
+    "hindL",
+    "hindR",
+    "legL",
+    "legR",
     "armL",
     "armR",
   ],
-  // Three-quarter front: its left arm and leg are beyond the body.
+  // Three-quarter front: its left arm and legs are beyond the body.
   [
     "armL",
-    "legL",
-    "hind",
     ...ON_ITS_BACK,
+    "hindL",
+    "legL",
     "body",
     "head",
     "mouth",
+    "hindR",
     "legR",
     "armR",
   ],
-  // Side: the castle's skirt lies over the body and the near hip.
+  // Side: the castle's skirt lies over the body.
   [
     "armL",
-    "legL",
-    "hind",
     "body",
     "head",
     "mouth",
-    "legR",
     ...ON_ITS_BACK,
+    "hindL",
+    "legL",
+    "legR",
+    "hindR",
     "armR",
   ],
   // Three-quarter back and back: the castle is nearest; what is ahead of it
   // comes out beyond its edge.
-  ["armL", "legL", "armR", "legR", "body", "head", "hind", ...ON_ITS_BACK],
-  ["armL", "armR", "legL", "legR", "body", "head", "hind", ...ON_ITS_BACK],
+  [
+    "armL",
+    "armR",
+    "legL",
+    "legR",
+    "body",
+    "head",
+    ...ON_ITS_BACK,
+    "hindL",
+    "hindR",
+  ],
+  [
+    "armL",
+    "armR",
+    "legL",
+    "legR",
+    "body",
+    "head",
+    ...ON_ITS_BACK,
+    "hindL",
+    "hindR",
+  ],
 ];
 /** Arms that reach away from us: claw first, shoulder last. */
 const AWAY: Record<Side, boolean>[] = [
@@ -70,7 +103,7 @@ export const orderOf = (view: number, mirrored: boolean): Layer[] =>
     ? ORDER[view].map(
         (layer) =>
           layer.replace(
-            /(?<=^(leg|arm|tower))[LR]$/,
+            /(?<=^(leg|hind|arm|tower))[LR]$/,
             (s) => OTHER[s as Side],
           ) as Layer,
       )

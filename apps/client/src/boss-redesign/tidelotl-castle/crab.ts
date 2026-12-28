@@ -17,7 +17,7 @@ import { any, rolled } from "../solids/placed";
 import type { Part } from "../solids/scene";
 import { creamOf, shellOf } from "./materials";
 import type { Materials } from "./palette";
-import { CRAB, FORE, HIND, HIP, UPPER } from "./shape";
+import { CRAB, FORE, LEGS, UPPER, type Bend, type LegName } from "./shape";
 
 export const BODY: Field = flow([
   [ball(CRAB.at, CRAB.size), 0.1],
@@ -45,8 +45,8 @@ export function body(m: Materials): Part {
 
 // ── its eyes ──
 /** The middle of an eye's ball, from between the stalks, on its left. */
-export const EYE = vec(31, 26, 10);
-export const EYEBALL = vec(27, 25, 20);
+export const EYE = vec(33, 27, 10);
+export const EYEBALL = vec(28, 27, 21);
 /** They sit so low on it that only the balls show of the stalks. */
 export const eyeballs = (m: Materials): Part => {
   const one = ball(EYE, EYEBALL);
@@ -54,46 +54,23 @@ export const eyeballs = (m: Materials): Part => {
 };
 
 // ── its legs, on its left, from the hip ──
-type Bend = [x: number, y: number, z: number, r: number];
-const bent = (joints: Bend[]) =>
+const bent = (joints: readonly Bend[]) =>
   tube(
     curve(
       joints.map(([x, y, z, r]): Bead => ({ x, y, z, r })),
       6,
     ),
   ).field;
-const FRONT_LEG: Bend[] = [
-  [0, 0, 0, 13],
-  [42, 12, 4, 11.5],
-  [57, -10, 14, 8.5],
-  [62, -HIP.y + 3, 20, 3.4],
-];
-/** Its knee and the tip of its foot, from the hip. */
-export const KNEE = vec(42, 12, 4),
-  FOOT = vec(62, -HIP.y, 20);
-/** Low, so the castle's skirt hides its hips from every side. */
-const HIND_LEG: Bend[] = [
-  [0, 0, 0, 11],
-  [40, 1, -4, 10],
-  [62, -4, -8, 8],
-  [74, -HIND.y + 3, -12, 3.4],
-];
-const leg = (m: Materials, field: Field, foot: number): Part => {
-  const [shell, cream] = [shellOf(m), creamOf(m)];
+export function leg(m: Materials, name: LegName): Part {
+  const { hip, bends } = LEGS[name],
+    [shell, cream] = [shellOf(m), creamOf(m)];
   return {
     name: "leg",
-    field,
+    field: bent(bends),
     ink: m.ink.shell,
     paint: ({ p }, lit) =>
-      blend(shell(lit, 0.02), cream(lit), smooth(foot + 20, foot + 10, p.y)),
+      blend(shell(lit, 0.02), cream(lit), smooth(20 - hip.y, 10 - hip.y, p.y)),
   };
-};
-export const frontLeg = (m: Materials) => leg(m, bent(FRONT_LEG), -HIP.y);
-/** The hind pair, about the middle between their hips. */
-export function hindLegs(m: Materials) {
-  const one = bent(HIND_LEG),
-    left: Field = (x, y, z) => one(x - HIND.x, y, z);
-  return leg(m, any(left, mirrored(left)), -HIND.y);
 }
 
 // ── its arms ──

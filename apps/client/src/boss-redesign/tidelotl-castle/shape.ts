@@ -44,7 +44,7 @@ export const MAST = {
   lean: 0.22,
 };
 /** Its towers' heights, of the one they are drawn at. */
-export const TOWER_TALL: Record<Side, number> = { R: 1.04, L: 0.92 };
+export const TOWER_TALL: Record<Side, number> = { R: 1.04, L: 0.94 };
 
 /** An arm's joints on its left, and how long each half is. */
 export const SHOULDER = vec(58, 46, 42);
@@ -71,6 +71,44 @@ export function limbViewOf(shown: number) {
     short: Math.min(1.12, Math.max(0.6, shown / LIMB_VIEWS[name])),
   };
 }
-/** Where a front leg and a hind leg join the body, on its left. */
-export const HIP = vec(50, 34, 30);
-export const HIND = vec(42, 24, -28);
+/** Its two walking legs a side: where each joins the body on its left, and from
+ *  there the knee, the shin and the tip of the foot, with how thick it is. */
+export type Bend = [x: number, y: number, z: number, r: number];
+export interface LegShape {
+  hip: Vec;
+  bends: Bend[];
+  /** The facings, for its right one, that hide it behind the body. */
+  hidden: number[];
+}
+export const LEGS: Record<"leg" | "hind", LegShape> = {
+  leg: {
+    hip: vec(50, 34, 30),
+    bends: [
+      [0, 0, 0, 13],
+      [48, 16, 6, 12],
+      [68, -6, 16, 9],
+      [76, -31, 22, 3.6],
+    ],
+    hidden: [5, 6],
+  },
+  hind: {
+    hip: vec(60, 26, -24),
+    bends: [
+      [0, 0, 0, 12],
+      [54, 5, -8, 11.5],
+      [69, -8, -14, 8.5],
+      [75, -23, -18, 3.6],
+    ],
+    hidden: [6, 7],
+  },
+};
+export type LegName = keyof typeof LEGS;
+export const LEG_NAMES = Object.keys(LEGS) as LegName[];
+/** Where a leg stands on the floor, on its left. */
+export function footOf(name: LegName): Vec {
+  const { hip, bends } = LEGS[name],
+    [x, , z] = bends[bends.length - 1];
+  return vec(hip.x + x, 0, hip.z + z);
+}
+/** Where its spade stands, stuck in what is left of its left tower. */
+export const STUCK_AT = vec(88, 86, -14);

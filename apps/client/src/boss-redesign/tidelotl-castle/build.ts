@@ -20,10 +20,10 @@ import {
   CRAB,
   FACED,
   FORE,
-  HIND,
-  HIP,
+  LEGS,
   MAST,
   PEARL_AT,
+  STUCK_AT,
   TOWER_AT,
   TOWER_HIDDEN,
   TOWER_TALL,
@@ -34,6 +34,7 @@ import {
   signOf,
   turnedOut,
   viewOf,
+  type LegName,
   type Side,
 } from "./shape";
 import { CASTLE_TEMPER } from "./temper";
@@ -71,12 +72,17 @@ export const ruinOf = (P: LotlPose, phase: number): Ruin =>
         : phase > 1
           ? "angry"
           : "calm";
-const TOWERS: Record<Ruin, Record<Side, string> | undefined> = {
-  calm: { R: "whole", L: "chipped" },
-  angry: { R: "whole", L: "stump" },
-  furious: { R: "stump", L: "stump" },
-  dry: { R: "dry", L: "dry" },
-  down: undefined,
+/** What its castle is drawn as, and its towers where those stand apart. */
+const CASTLES: Record<
+  Ruin,
+  { drawn: string; towers?: Record<Side, "whole" | "stump"> }
+> = {
+  calm: { drawn: "calm", towers: { R: "whole", L: "whole" } },
+  // Not the one behind its spade: the gap has to show.
+  angry: { drawn: "calm", towers: { R: "stump", L: "whole" } },
+  furious: { drawn: "furious" },
+  dry: { drawn: "dry" },
+  down: { drawn: "down" },
 };
 /** The flag stands on its turret while there is one. */
 const TURRET_UP: Partial<Record<Ruin, boolean>> = { calm: true, angry: true };
@@ -207,7 +213,7 @@ function layOut(
       part();
   }
   const tower = (side: Side) => {
-      const state = TOWERS[ruin]?.[side];
+      const state = CASTLES[ruin].towers?.[side];
       if (!state) return;
       const v = side === "R" ? f : (8 - f) % 8;
       if (v === TOWER_HIDDEN) return;
@@ -220,12 +226,13 @@ function layOut(
         ),
       );
     },
-    leg = (side: Side) => {
+    leg = (name: LegName, side: Side) => {
       const v = side === "R" ? f : (8 - f) % 8;
+      if (LEGS[name].hidden.includes(v)) return;
       put(
-        `leg${side}`,
-        `leg_${v}`,
-        mul(on(onSide(HIP, side), rise * 0.5), scaled(-signOf(side), 1)),
+        `${name}${side}`,
+        `${name}_${v}`,
+        mul(on(onSide(LEGS[name].hip, side), rise), scaled(-signOf(side), 1)),
       );
     },
     pearlAt =
@@ -242,9 +249,12 @@ function layOut(
     eyes: Eyes = P.expr,
     brow = seen.at(BROW),
     draw: Record<Layer, () => void> = {
-      hind: () => put("hind", `hind_${view}`, mul(on(HIND_AT, 0), flip)),
       castle: () =>
-        put("castle", `castle_${view}_${ruin}`, mul(moved(0, -rise), flip)),
+        put(
+          "castle",
+          `castle_${view}_${CASTLES[ruin].drawn}`,
+          mul(moved(0, -rise), flip),
+        ),
       towerL: () => tower("L"),
       towerR: () => tower("R"),
       pearl: () => {
@@ -259,8 +269,13 @@ function layOut(
           step = Math.floor(P.clock * 9) % FLUTTER;
         put("cloth", `cloth_${step}`, moved(tip.x, tip.y));
       },
-      legL: () => leg("L"),
-      legR: () => leg("R"),
+      stuck: () => {
+        if (ruin === "furious") put("stuck", `stuck_${f}`, on(STUCK_AT));
+      },
+      legL: () => leg("leg", "L"),
+      legR: () => leg("leg", "R"),
+      hindL: () => leg("hind", "L"),
+      hindR: () => leg("hind", "R"),
       body: () => put("body", `body_${view}`, mul(on(CRAB.at), flip)),
       head: () =>
         put(
@@ -285,8 +300,8 @@ function layOut(
     out.push(
       laid(
         "moat",
-        "moat",
-        mul(moved(0, FLOOR), scaled(1)),
+        `moat_${view}`,
+        mul(moved(0, FLOOR), flip),
         P.alpha * (1 - (P.sunk ?? 0)),
       ),
     );
@@ -309,7 +324,4 @@ function layOut(
     water: wet && P.h > -60 ? { cx: 0, cy: FLOOR, rx: 100, ry: 27 } : undefined,
   };
 }
-/** The hind pair is one piece, about the middle between their hips. */
-const HIND_AT = vec(0, HIND.y, HIND.z);
-
 export const CASTLE_BUILD: LotlOwnBody = { layOut, temper: CASTLE_TEMPER };

@@ -24,7 +24,7 @@ const held = (
 ): Held => ({ wrist: vec(x, y, z), lean, gape });
 export const HOLDS = {
   /** The big claw rests by the water; the spade is up by its tower. */
-  rest: { R: held(124, 36, 26, 0.35, 0.6), L: held(122, 62, 28, 0.02, 0) },
+  rest: { R: held(124, 26, 6, 0.42, 0.6), L: held(122, 62, 28, 0.02, 0) },
   /** Claws up: beware. */
   threat: {
     R: held(116, 112, 30, 0.12, 1.5),

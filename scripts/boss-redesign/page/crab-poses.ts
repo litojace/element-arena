@@ -17,17 +17,14 @@ import {
   FLOOR,
   bonesOf,
 } from "../../../apps/client/src/boss-redesign/tidelotl-castle/build";
-import {
-  FOOT,
-  KNEE,
-} from "../../../apps/client/src/boss-redesign/tidelotl-castle/crab";
 import { castlePieces } from "../../../apps/client/src/boss-redesign/tidelotl-castle/pieces";
 import {
   BROW,
   CRAB,
   FACED,
-  HIP,
   KEEP_AT,
+  LEGS,
+  LEG_NAMES,
   SIDES,
   TOWER_AT,
   UNIT,
@@ -158,17 +155,15 @@ function construct(ctx: Ctx, pose: LotlPose, phase: number, facing: number) {
   for (const side of SIDES) {
     const { shoulder, elbow, wrist } = arms[side],
       own = side === "R" ? "#e0126a" : "#1450d8",
-      hip = onSide(HIP, side);
+      legs = LEG_NAMES.map((name) => {
+        const { hip, bends } = LEGS[name];
+        return bends.map(([x, y, z]) => onSide(add(hip, vec(x, y, z)), side));
+      });
     ring(onSide(TOWER_AT, side), 34, 34, "#5a3410");
     path([shoulder, elbow, wrist], own, 3);
-    const leg = [
-      hip,
-      add(hip, onSide(KNEE, side)),
-      add(hip, onSide(FOOT, side)),
-    ];
-    path(leg, own, 2.2);
-    for (const p of [shoulder, elbow, wrist, ...leg]) joint(p, own);
+    for (const leg of legs) path(leg, own, 2.2);
+    for (const p of [shoulder, elbow, wrist, ...legs.flat()]) joint(p, own);
     path([vec(0, CRAB.at.y, CRAB.at.z), shoulder], "#8c1630", 1.4);
-    joint(add(BROW, onSide(vec(31, 26, 10), side)), "#0f7c94");
+    joint(add(BROW, onSide(vec(33, 27, 10), side)), "#0f7c94");
   }
 }

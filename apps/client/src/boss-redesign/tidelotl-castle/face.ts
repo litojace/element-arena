@@ -30,8 +30,8 @@ export const EYES = [
   "dizzy",
 ] as const;
 export type Eyes = (typeof EYES)[number];
-const W = 21,
-  H = 20;
+const W = 23.5,
+  H = 22;
 const LASHES: Lash[] = [
   [0, 0.3, 0.02, 2.4],
   [2, 0.24, -0.16, 2],
@@ -67,6 +67,7 @@ export function paintEyes(ctx: Ctx, view: number, eyes: Eyes, m: Materials) {
           out,
           plump: true,
           lashes: LASHES,
+          fine: 0.8,
           within: ballAt(ball, view),
         },
         gaze,
@@ -153,6 +154,35 @@ export function onShell(x: number, y: number, view: number): Vec {
   }
   return vec(s * r, y, AXIS + c * r);
 }
+/** Its smug grin: a long open curl, higher on its left. */
+function grinning(ctx: Ctx, on: (x: number, y: number) => Pt, m: Materials) {
+  const edge = (points: [number, number][]) =>
+      curve(points.map(([x, y]) => ({ ...on(x, y), z: 0, r: 1 }))),
+    lip = edge([
+      [-30, 48],
+      [-14, 43],
+      [4, 42],
+      [20, 47],
+      [35, 58],
+    ]),
+    chin = edge([
+      [35, 58],
+      [26, 40],
+      [8, 28],
+      [-12, 33],
+      [-30, 48],
+    ]),
+    p = new Path2D();
+  for (const { x, y } of [...lip, ...chin]) p.lineTo(x, y);
+  p.closePath();
+  line(ctx, p, m.lips, 3.6);
+  ctx.fillStyle = "#5c1534";
+  ctx.fill(p);
+  inside(ctx, p, () => {
+    const tongue = on(6, 28);
+    dot(ctx, tongue.x, tongue.y, 17, 6, "#f0607c");
+  });
+}
 export const MOUTHS = [
   "smirk",
   "grin",
@@ -207,14 +237,8 @@ export function paintMouth(
       );
     };
   if (mouth === "smirk") {
-    lips([
-      [-18, 50],
-      [-9, 40],
-      [4, 36],
-      [17, 42],
-      [26, 54],
-    ]);
-    fang(ctx, on(15, 45), m);
+    grinning(ctx, on, m);
+    fang(ctx, on(17, 43), m);
   } else if (mouth === "sad")
     lips([
       [-14, 36],

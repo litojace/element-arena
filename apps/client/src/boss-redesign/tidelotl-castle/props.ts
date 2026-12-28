@@ -87,11 +87,14 @@ const gripped =
       d = z - GRIP.z;
     return field(x - GRIP.x, b * c - d * s, d * c + b * s);
   };
-export const spade = (m: Materials): Part => {
+/** Blade down and a little aslant, its tip under the origin. */
+const upended = rolled(vec(0, 56, 0), Math.PI - 0.24).field;
+/** In its claw, or `stuck` by its blade in the sand at the origin, handle up. */
+export const spade = (m: Materials, stuck = false): Part => {
   const toy = toyOf(m);
   return {
     name: "spade",
-    field: gripped(
+    field: (stuck ? upended : gripped)(
       bounded(
         vec(0, 28, 0),
         72,

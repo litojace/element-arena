@@ -109,13 +109,13 @@ function built(
 
 // ── the mound ──
 /** Its underside is flat, clear of the floor: the legs show under it. */
-const UNDER = 24;
+const UNDER = 13;
 const HEAP = flow([
-  [ball(vec(0, 46, -22), vec(106, 40, 64)), 0.1],
+  [ball(vec(0, 44, -22), vec(108, 42, 64)), 0.1],
   [ball(vec(-66, 40, -8), vec(50, 38, 46)), 12],
   [ball(vec(66, 40, -8), vec(50, 38, 46)), 12],
 ]);
-const MOUND: Field = (x, y, z) => {
+export const MOUND: Field = (x, y, z) => {
   const a = HEAP(x, y, z) + 5,
     b = UNDER - y + 5;
   return (
@@ -132,7 +132,7 @@ export function mound(m: Materials, { dry }: SandState): Part {
       const { x, y, z } = hit.p,
         /** How high the last wave reached, never the same twice round. */
         tide =
-          46 + 5 * Math.sin(x * 0.07 + z * 0.05) + 2.5 * Math.sin(x * 0.19);
+          43 + 5 * Math.sin(x * 0.07 + z * 0.05) + 2.5 * Math.sin(x * 0.19);
       return sand(hit, lit, {
         dry,
         wet: dry ? 0 : 0.95 * smooth(tide + 3, tide - 3, y),
@@ -159,7 +159,12 @@ export const keep = (
   return parts;
 };
 export type TowerState = "whole" | "chipped" | "stump";
-/** The bite out of the chipped one: its outer corner, on its left. */
+/** Where one fell, its sand has slid down the mound, outward and to the front. */
+const SLID = flow([
+  [ball(vec(-12, -4, 14), vec(36, 16, 26)), 0.1],
+  [ball(vec(-26, -20, 22), vec(20, 22, 20)), 12],
+]);
+/** The bite out of a dried one: its corner by the keep. */
 const BITE = { at: vec(24, 88, 14), r: 23 };
 /** One of its two side towers, about its foot. */
 export function tower(
@@ -177,7 +182,15 @@ export function tower(
           Math.hypot(x - at.x, y - at.y, z - at.z) +
           1.6 * Math.sin(x * 0.5 + y * 0.7 + z * 0.6),
       ) * 0.9,
-    parts = [built("tower", t, state === "chipped" ? bitten : whole, m, sand)];
+    fields: Record<TowerState, Field> = {
+      whole,
+      chipped: bitten,
+      stump: flow([
+        [whole, 0.1],
+        [SLID, 6],
+      ]),
+    },
+    parts = [built("tower", t, fields[state], m, sand)];
   if (state !== "stump")
     for (const turn of [0, 1, 2, 3])
       parts.push(windowAt(m, (turn * Math.PI) / 2));
