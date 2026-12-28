@@ -6,6 +6,8 @@ import {
   type LotlCue,
 } from "../../apps/client/src/boss-tidelotl";
 import { bossRedesignOf } from "../../apps/client/src/boss-redesign/registry";
+import { vec } from "../../apps/client/src/boss-redesign/kit/view";
+import { jointsOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/arms";
 import { bonesOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/build";
 import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
 import {
@@ -79,6 +81,15 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
         expect(long(elbow, wrist), name).toBeCloseTo(FORE, 3);
       }
     }
+  });
+
+  it("reaches no farther than its arm is long", () => {
+    const { shoulder, elbow, wrist } = jointsOf("R", vec(-400, 200, 300));
+    for (const [a, b, whole] of [
+      [shoulder, elbow, UPPER],
+      [elbow, wrist, FORE],
+    ] as const)
+      expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeCloseTo(whole, 3);
   });
 
   it("never swaps what is near and far as it moves", () => {
