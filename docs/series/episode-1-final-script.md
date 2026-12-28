@@ -163,7 +163,7 @@ Ghi chú cho người dựng hình
 
 1:21 · Lên đường (13 giây)
 
-**GÓC MÁY:** Sáng hôm sau, trời trong nắng đẹp. Con đường đất nông thôn uốn lượn ven khu rừng cao.
+**GÓC MÁY:** Sáng hôm sau, trời trong nắng đẹp. Mở bằng một cảnh rộng khoảng 2 giây: ba bạn rời nhà cây, trước mặt là con đường rừng dài uốn lượn tới tận chân trời, không có ngôi nhà nào khác, không có biển chỉ đường (thêm ngày 27 tháng 12). Rồi cắt sang con đường đất nông thôn ven khu rừng cao.
 
 **HÀNH ĐỘNG & BIỂU CẢM:** Mở cảnh bằng Mossloth đang tập trung cao độ… nhấc chân bước lên ĐÚNG MỘT BƯỚC cực chậm. Ngay sau đó — VÈO! Voltkit dùng Static Glide trượt điện lướt ngang qua mặt Mossloth, tia điện xanh-vàng bắn tung tóe dưới chân, chiếc hộp đội thăng bằng trên đỉnh đầu, mặt cười hớn hở đầy tự hào.
 
