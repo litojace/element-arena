@@ -131,6 +131,10 @@ describe("the fish table", () => {
     for (const f of PLAZA_FISH) {
       for (const known of [true, false]) {
         const svg = fishArt(f, known);
+        // Again, as when the book and the catch card both show it.
+        ids.push(
+          ...[...fishArt(f, known).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]),
+        );
         expect(svg).toMatch(/^<svg viewBox="[-\d. ]+"[^]*<\/svg>$/);
         expect(svg).not.toMatch(/NaN|undefined/);
         ids.push(...[...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
@@ -139,7 +143,7 @@ describe("the fish table", () => {
           expect([...svg.matchAll(/#[0-9a-f]{3,6}/g)].map((m) => m[0])).toEqual(
             expect.not.arrayContaining([f.color, f.fin]),
           );
-        else looks.add(svg.replaceAll(f.id, ""));
+        else looks.add(svg.replace(/pzf-[\w-]+/g, ""));
       }
     }
     // No two fish look alike.
