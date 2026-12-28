@@ -29,6 +29,8 @@ export interface BossAnchors {
   fists?: Spot[];
   /** Feet or paws, as many as it stands on or holds out. */
   feet?: Spot[];
+  /** Snoozaku's: over the net its dreams lie in. */
+  net?: Spot;
   /** The end of its tail: Inkpurr's moon, Lumiwick's open hem. */
   tail?: Spot;
   /** The top of its back or shell; Lumiwick's: the tip of the flame on its crown. */

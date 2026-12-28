@@ -222,11 +222,11 @@ const lines: Lines<typeof raidData> = {
     "Salta los tres anillos suaves. Cada golpe suma Modorra.",
   "raid.attack.lullaby.tip":
     "Salta los anillos que se expanden o apártate de su camino. Tres cargas de Modorra te duermen; alguien de tu equipo puede despertarte de un golpe sin hacerte daño.",
-  "raid.attack.tail-splash": "Trompazo",
+  "raid.attack.tail-splash": "Gorrazo",
   "raid.attack.tail-splash.summary":
-    "Un carril ancho marca el alcance de la trompa. Sal de él.",
+    "Un carril ancho marca hasta dónde llega el gorro. Sal de él.",
   "raid.attack.tail-splash.tip":
-    "Sal del carril marcado antes de que caiga la trompa soñadora de Snoozaku.",
+    "Sal del carril marcado antes de que caiga el gorro larguísimo de Snoozaku.",
   "raid.attack.dream-bubbles": "Burbujas de Sueño",
   "raid.attack.dream-bubbles.summary":
     "Burbujas lentas te siguen. Reviéntalas o sigue moviéndote.",
@@ -297,18 +297,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
     "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
-  "raid.info.tidewyrm.epithet": "La marea que sube",
+  "raid.info.tidewyrm.epithet": "El rey del castillo de arena",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":
-    "Un ajolote travieso que se cree el señor de las mareas, con una perla en la frente. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
+    "Un cangrejo ermitaño muy creído que vive en un castillo de arena y se cree el señor de las mareas, aunque las olas le van comiendo las torres. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
   "raid.info.gloomshade.epithet": "Se apagan las luces",
   "raid.info.gloomshade.signature": "Encuentra al que tiene sombra",
   "raid.info.gloomshade.blurb":
     "Un duende redondito de tinta viva con orejas de gato y cola de luna creciente. Mantén los faroles encendidos, encuentra al real entre sus copias y aléjate de los demás cuando avance la maldición.",
-  "raid.info.somnara.epithet": "El baku come-sueños",
+  "raid.info.somnara.epithet": "La luna que se durmió en su turno",
   "raid.info.somnara.signature": "Pisa las runas que solo ve el Soñador",
   "raid.info.somnara.blurb":
-    "Un baku gordito y dormilón con gorro de estrellas que merienda sueños. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarlo.",
+    "Una luna gordita que se quedó frita en pleno turno, con una red llena de los sueños que debía cuidar. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarla.",
   "raid.info.prismatail.epithet": "El caracol bola de disco",
   "raid.info.prismatail.signature": "Lleva el rayo de sol a su corazón",
   "raid.info.prismatail.blurb":
@@ -454,7 +454,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Déjalo varado. Sobrevive a los combos.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Su ritmo se acelera. Al acabar una varada barre con la cola dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
+    "Su ritmo se acelera. Al acabar una varada barre con la pinza grande dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
   "raid.chapter.ascendant.gloomshade.1": "Patio Eclipsado",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Llega a la luz antes del Anochecer. Sal de cada zarpazo.",
@@ -474,17 +474,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "Escuchen el aviso cuando suba la Marea Onírica. Compartan el Sueño Doble.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "Una Marea Onírica inunda la cubierta: solo una plataforma sigue despierta y solo el jugador marcado sabe cuál: la anuncia y todos corren allí. En un Sueño Doble, dos Soñadores ven media secuencia cada uno: anuncien por turnos. Un Trompazo fallido te tira estrellas encima.",
+    "Una Marea Onírica inunda la cubierta: solo una plataforma sigue despierta y solo el jugador marcado sabe cuál: la anuncia y todos corren allí. En un Sueño Doble, dos Soñadores ven media secuencia cada uno: anuncien por turnos. Un Gorrazo fallido te tira estrellas encima.",
   "raid.chapter.ascendant.somnara.2": "Profundidad Lúcida",
   "raid.chapter.ascendant.somnara.2.objective":
     "Anuncia rápido y claro. Ojo con el golpe que cambia.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "Un Trompazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar arrullos desde la plataforma despierta. Va por quien se agacha a reanimar.",
+    "Un Gorrazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar arrullos desde la plataforma despierta. Va por quien se agacha a reanimar.",
   "raid.chapter.ascendant.somnara.3": "Sueño Ascendido",
   "raid.chapter.ascendant.somnara.3.objective":
     "Sobrevive a los combos. No dejes de anunciar.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea el corazón estelar cuando despierte.",
+    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea la lámpara de estrella cuando despierte.",
   "raid.chapter.ascendant.prismatail.1": "Amanecer Coronado",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Rehaz el relevo cuando el sol se mueva. Pasa la luz.",

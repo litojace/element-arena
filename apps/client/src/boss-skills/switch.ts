@@ -49,7 +49,7 @@ export const drawnAnew = (raid: Pick<RaidState, "boss" | "spire">) =>
 
 /** An attack that leaves a part of the body out there after it strikes (s). */
 const PART_OUT: Partial<Record<RaidWarning["kind"], number>> = {
-  // Snoozaku's trunk, until it is back in its face.
+  // Snoozaku's nightcap, until it is back on its horn.
   "tail-splash": 0.5,
 };
 /** How long after a strike the body still faces what it struck (s). */

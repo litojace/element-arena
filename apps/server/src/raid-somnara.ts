@@ -141,7 +141,7 @@ export class SomnaraArena extends RaidArena {
   }
   protected override finishMessage(won: boolean): string {
     return won
-      ? "Snoozaku wakes! Its star-heart twinkles over the clouds."
+      ? "Snoozaku wakes! Its star lamp twinkles over the clouds."
       : "The dream drifts on. Listen for the runes and try again.";
   }
   override feat() {
@@ -345,7 +345,7 @@ export class SomnaraArena extends RaidArena {
         S.sequence.expose + (r.trait === "deep-slumber" ? 2 : 0),
       );
       r.exposedUntil = this.time + expose;
-      r.message = "Dream solved! Snoozaku wakes — strike the shining heart!";
+      r.message = "Dream solved! Snoozaku wakes — strike its star lamp!";
       this.nextAttack = Math.max(
         this.nextAttack,
         r.exposedUntil + (this.smart() ? 0.4 : 0.8),

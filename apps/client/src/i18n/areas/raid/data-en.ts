@@ -231,11 +231,11 @@ export const raidData = {
     "Jump the three soft rings. Each hit adds Drowsy.",
   "raid.attack.lullaby.tip":
     "Jump the expanding rings or keep out of their path. Three Drowsy stacks put you to sleep; a teammate can hit you awake without hurting you.",
-  "raid.attack.tail-splash": "Trunk Slam",
+  "raid.attack.tail-splash": "Nightcap Slam",
   "raid.attack.tail-splash.summary":
-    "A wide lane marks the trunk's reach. Step outside it.",
+    "A wide lane marks how far the cap reaches. Step outside it.",
   "raid.attack.tail-splash.tip":
-    "Leave the marked lane before Snoozaku's dream-trunk slams down.",
+    "Leave the marked lane before Snoozaku's long nightcap slams down.",
   "raid.attack.dream-bubbles": "Dream Bubbles",
   "raid.attack.dream-bubbles.summary":
     "Slow bubbles follow you. Pop them or keep moving.",
@@ -305,18 +305,18 @@ export const raidData = {
   "raid.info.grumblecrag.signature": "Bait its charge into a pillar",
   "raid.info.grumblecrag.blurb":
     "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
-  "raid.info.tidewyrm.epithet": "The rising tide",
+  "raid.info.tidewyrm.epithet": "King of the sandcastle",
   "raid.info.tidewyrm.signature": "Strand it on an island",
   "raid.info.tidewyrm.blurb":
-    "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+    "A smug hermit crab in a sandcastle who's decided it rules the tides, while the tides keep eating its towers. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
   "raid.info.gloomshade.epithet": "Lights out",
   "raid.info.gloomshade.signature": "Find the one that casts a shadow",
   "raid.info.gloomshade.blurb":
     "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
-  "raid.info.somnara.epithet": "The dream-eating baku",
+  "raid.info.somnara.epithet": "The moon that dozed off on duty",
   "raid.info.somnara.signature": "Step the runes only the Dreamer sees",
   "raid.info.somnara.blurb":
-    "A chubby, sleepy baku in a starry nightcap whose favorite snack is dreams. One raider sees its dream; the team steps the runes in order to wake it.",
+    "A chubby crescent moon who fell asleep on the job, with a net full of the dreams it was supposed to guard. One raider sees its dream; the team steps the runes in order to wake it.",
   "raid.info.prismatail.epithet": "The mirror ball snail",
   "raid.info.prismatail.signature": "Relay the sunbeam to its heart",
   "raid.info.prismatail.blurb":
@@ -462,7 +462,7 @@ export const raidData = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Strand it. Survive the combinations.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Its rhythm quickens. As a strand ends it sweeps its tail twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
+    "Its rhythm quickens. As a strand ends it sweeps its big claw twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
   "raid.chapter.ascendant.gloomshade.1": "Eclipsed Yard",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Get into the light before Nightfall. Step out of every pounce.",
@@ -482,17 +482,17 @@ export const raidData = {
   "raid.chapter.ascendant.somnara.1.objective":
     "Listen for the call when the Dream Tide rises. Share the Twin Dream.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A trunk slam that misses calls stars down on you.",
+    "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A Nightcap Slam that misses calls stars down on you.",
   "raid.chapter.ascendant.somnara.2": "Lucid Depths",
   "raid.chapter.ascendant.somnara.2.objective":
     "Call fast and clearly. Watch for a slam that turns.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "A trunk slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
+    "A Nightcap Slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
   "raid.chapter.ascendant.somnara.3": "Ascendant Dream",
   "raid.chapter.ascendant.somnara.3.objective":
     "Survive the combinations. Keep the calls coming.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star-heart when it wakes.",
+    "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star lamp when it wakes.",
   "raid.chapter.ascendant.prismatail.1": "Corona Dawn",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Rebuild the relay when the sun moves. Hand the light on.",

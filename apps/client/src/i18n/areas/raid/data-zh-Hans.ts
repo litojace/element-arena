@@ -188,9 +188,9 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.lullaby.summary": "跳过三道柔和的光环。每被打中一次叠一层瞌睡。",
   "raid.attack.lullaby.tip":
     "跳起来躲扩散的光环，或避开它们的路线。叠满三层瞌睡就会睡着；队友打你一下就能叫醒你，不会掉血。",
-  "raid.attack.tail-splash": "长鼻猛击",
-  "raid.attack.tail-splash.summary": "一条宽路线标出长鼻的攻击范围。走出去。",
-  "raid.attack.tail-splash.tip": "在 Snoozaku 的梦之长鼻砸下来前离开标记路线。",
+  "raid.attack.tail-splash": "睡帽猛击",
+  "raid.attack.tail-splash.summary": "一条宽路线标出睡帽的攻击范围。走出去。",
+  "raid.attack.tail-splash.tip": "在 Snoozaku 的超长睡帽砸下来前离开标记路线。",
   "raid.attack.dream-bubbles": "梦泡泡",
   "raid.attack.dream-bubbles.summary": "慢速泡泡会跟着你。戳破或一直移动。",
   "raid.attack.dream-bubbles.tip":
@@ -251,18 +251,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "引它冲锋撞柱",
   "raid.info.grumblecrag.blurb":
     "一只脾气暴躁又倔强的山羊，撞柱子撞得太猛，柱顶卡在了两只角中间，它非说那是王冠。把它的冲锋引向石柱撞晕它，然后攻击它胸口的水晶核心。",
-  "raid.info.tidewyrm.epithet": "涨潮来袭",
+  "raid.info.tidewyrm.epithet": "沙堡之王",
   "raid.info.tidewyrm.signature": "让它搁浅在岛上",
   "raid.info.tidewyrm.blurb":
-    "一只调皮的六角恐龙，自称潮汐之王，额头上嵌着珍珠。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
+    "一只得意洋洋的寄居蟹，背着沙堡自称潮汐之王，塔楼却老被海浪啃掉。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
   "raid.info.gloomshade.epithet": "熄灯时间",
   "raid.info.gloomshade.signature": "找出有影子的那个",
   "raid.info.gloomshade.blurb":
     "一只圆滚滚、长着猫耳的活墨水精灵，尾巴是一弯新月。保持灯笼亮着，在分身中找到真身，诅咒蔓延时记得散开。",
-  "raid.info.somnara.epithet": "食梦貘",
+  "raid.info.somnara.epithet": "值班时睡着的月亮",
   "raid.info.somnara.signature": "踩出只有梦主能看到的符文",
   "raid.info.somnara.blurb":
-    "一只胖嘟嘟、困兮兮的貘，戴着星星睡帽，零食是梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
+    "胖嘟嘟的月牙值班时睡着了，网里兜满了它本该看守的梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
   "raid.info.prismatail.epithet": "迪斯科球蜗牛",
   "raid.info.prismatail.signature": "把阳光接力到它的心脏",
   "raid.info.prismatail.blurb":
@@ -391,7 +391,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3": "升格之潮",
   "raid.chapter.ascendant.tidewyrm.3.objective": "让它搁浅。熬过连招。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "节奏变快。搁浅结束时它会甩尾两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
+    "节奏变快。搁浅结束时它会横扫大钳子两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
   "raid.chapter.ascendant.gloomshade.1": "蚀月庭院",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜幕降临前进入光里。躲开每一次猛扑。",
@@ -410,16 +410,16 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1": "辗转难眠",
   "raid.chapter.ascendant.somnara.1.objective": "梦潮来时听队友喊。分担双梦。",
   "raid.chapter.ascendant.somnara.1.detail":
-    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。等 TA 喊出来，大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。长鼻猛击落空会召来流星砸你。",
+    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。等 TA 喊出来，大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。睡帽猛击落空会召来流星砸你。",
   "raid.chapter.ascendant.somnara.2": "清醒深处",
   "raid.chapter.ascendant.somnara.2.objective":
     "喊得又快又清楚。小心会变招的猛击。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "长鼻猛击可能中途变成流星雨：变招后会重新给出完整预警，看清再躲。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会专盯正在复活队友的人。",
+    "睡帽猛击可能中途变成流星雨：变招后会重新给出完整预警，看清再躲。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.somnara.3": "升格之梦",
   "raid.chapter.ascendant.somnara.3.objective": "熬过连招。持续喊出符文。",
   "raid.chapter.ascendant.somnara.3.detail":
-    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，星之心醒来时就打它。",
+    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，等它醒来就打星星灯。",
   "raid.chapter.ascendant.prismatail.1": "日冕黎明",
   "raid.chapter.ascendant.prismatail.1.objective":
     "太阳移动时重建接力。把光传下去。",

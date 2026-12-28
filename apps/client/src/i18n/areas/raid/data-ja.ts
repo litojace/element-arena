@@ -211,10 +211,11 @@ const lines: Lines<typeof raidData> = {
     "やわらかいリング3つをジャンプ。当たるたびに眠気がたまる。",
   "raid.attack.lullaby.tip":
     "広がるリングをジャンプするか、通り道から離れよう。眠気3つで寝ちゃう。仲間が叩けばダメージなしで起こしてくれる。",
-  "raid.attack.tail-splash": "鼻たたきつけ",
-  "raid.attack.tail-splash.summary": "広いレーンが鼻の届く範囲。外に出よう。",
+  "raid.attack.tail-splash": "ナイトキャップ叩き",
+  "raid.attack.tail-splash.summary":
+    "広いレーンがナイトキャップの届く範囲。外に出よう。",
   "raid.attack.tail-splash.tip":
-    "Snoozakuの夢の鼻が振り下ろされる前に、マークされたレーンから出よう。",
+    "Snoozakuの長いナイトキャップが振り下ろされる前に、マークされたレーンから出よう。",
   "raid.attack.dream-bubbles": "夢の泡",
   "raid.attack.dream-bubbles.summary":
     "ゆっくりの泡が追いかけてくる。割るか動き続けよう。",
@@ -284,18 +285,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "突進を柱に誘導しよう",
   "raid.info.grumblecrag.blurb":
     "気難しくて頑固なヒツジ。柱に激突して、折れたてっぺんが角の間にはさまったまま。本人いわく「王冠」。突進を柱にぶつけてフラフラにさせ、胸の水晶コアを叩こう。",
-  "raid.info.tidewyrm.epithet": "満ちる潮",
+  "raid.info.tidewyrm.epithet": "砂のお城の王さま",
   "raid.info.tidewyrm.signature": "島に座礁させよう",
   "raid.info.tidewyrm.blurb":
-    "額に真珠をつけた、潮の王を名乗るいたずら好きなウーパールーパー。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
+    "砂のお城を背負った、ドヤ顔のヤドカリ。潮の王を名乗るのに、塔はいつも波にかじられている。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
   "raid.info.gloomshade.epithet": "消灯の時間",
   "raid.info.gloomshade.signature": "影がある1体を見つけよう",
   "raid.info.gloomshade.blurb":
     "三日月のしっぽを持つ、まるっこい猫耳の生きたインクの精。ランタンを灯し続けて、分身の中から本物を見つけ、呪いが忍び寄ったら散開しよう。",
-  "raid.info.somnara.epithet": "夢を食べるバク",
+  "raid.info.somnara.epithet": "居眠りしちゃったお月さま",
   "raid.info.somnara.signature": "ドリーマーだけに見えるルーンを踏もう",
   "raid.info.somnara.blurb":
-    "星柄のナイトキャップをかぶった、ぽっちゃり眠たげなバク。おやつは夢。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
+    "お仕事中に寝落ちした、ぽっちゃり三日月。見守るはずの夢は、網の中にどっさり。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
   "raid.info.prismatail.epithet": "ミラーボールのカタツムリ",
   "raid.info.prismatail.signature": "陽の光を心臓までリレーしよう",
   "raid.info.prismatail.blurb":
@@ -436,7 +437,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "座礁させよう。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "リズムが速くなる。座礁が終わるとき、しっぽを2回振る。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
+    "リズムが速くなる。座礁が終わるとき、大きなハサミを2回振り回す。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
   "raid.chapter.ascendant.gloomshade.1": "日食の庭",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜の帳の前に光の中へ。飛びかかりは全部よけよう。",
@@ -456,17 +457,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "夢の潮が来たら合図を聞こう。ツインドリームを分担。",
   "raid.chapter.ascendant.somnara.1.detail":
-    "夢の潮がデッキを満たす。起きているパッドは1つだけで、どれかわかるのはマークされた人だけ。その人が伝えて、全員そこへ走る。ツインドリームではドリーマー2人がそれぞれ半分のルーンを見るので、交互に伝えよう。鼻たたきつけが外れると、星があなたに降ってくる。",
+    "夢の潮がデッキを満たす。起きているパッドは1つだけで、どれかわかるのはマークされた人だけ。その人が伝えて、全員そこへ走る。ツインドリームではドリーマー2人がそれぞれ半分のルーンを見るので、交互に伝えよう。ナイトキャップ叩きが外れると、星があなたに降ってくる。",
   "raid.chapter.ascendant.somnara.2": "明晰の深み",
   "raid.chapter.ascendant.somnara.2.objective":
-    "速く、はっきり伝える。変化する鼻たたきつけに注意。",
+    "速く、はっきり伝える。変化するナイトキャップ叩きに注意。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "鼻たたきつけが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
+    "ナイトキャップ叩きが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.somnara.3": "覚醒の夢",
   "raid.chapter.ascendant.somnara.3.objective":
     "連続攻撃を生き延びる。合図を出し続けよう。",
   "raid.chapter.ascendant.somnara.3.detail":
-    "リズムが速くなる。いつもよける場所に星が落ち、止まって攻撃すると星を呼び寄せる。動き続けて、伝え続けて、星の心臓が目覚めたら叩こう。",
+    "リズムが速くなる。いつもよける場所に星が落ち、止まって攻撃すると星を呼び寄せる。動き続けて、伝え続けて、目を覚ましたら星のランプを叩こう。",
   "raid.chapter.ascendant.prismatail.1": "コロナの夜明け",
   "raid.chapter.ascendant.prismatail.1.objective":
     "太陽が動いたらリレーを組み直す。光を渡そう。",

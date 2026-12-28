@@ -10,8 +10,8 @@ import { CLASSIC } from "./cast";
 const HELD = CLASSIC
   ? { tidewyrm: "tidewyrm:1", emberwing: "emberwing" }
   : {
-      tidewyrm: "tidewyrm:lotl-main-a",
-      emberwing: "emberwing:lumiwick-atlas-hairdo",
+      tidewyrm: "tidewyrm:lotl-main-castle",
+      emberwing: "emberwing:lumiwick-atlas-balloon",
     };
 for (const [boss, key] of Object.entries(HELD))
   test(`the raid room paints ${boss}'s atlas ahead and the battle takes it`, async ({

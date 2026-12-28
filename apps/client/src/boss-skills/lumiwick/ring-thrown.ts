@@ -1,6 +1,6 @@
-// A Lumiwick whose fire is on its head throws its Flame Ring from there: its
-// flames fly out of its hair, behind it so its face stays clear, and come down
-// where the wreath starts to run.
+// A Lumiwick with a fire of its own throws its Flame Ring from there: its flames
+// roll out over the rim, behind it so its face stays clear, and come down where
+// the wreath starts to run.
 import { lumiwickPoints } from "../../lumiwick-attack-fx";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";

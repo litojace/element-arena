@@ -1,4 +1,4 @@
-// Falling Stars: lamps in the shape of stars drop out of the sky, turning,
+// Falling Stars: its lamp throws stars up into the sky; they drop out of the sky, turning,
 // stick in the floor and go out.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clearsAt, leftOf } from "../kit/aftermath";
@@ -6,7 +6,7 @@ import type { Landing } from "../kit/landings";
 import { clamp, hash, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
-import { drawPoof, drawSparks, turning } from "./clouds";
+import { drawPoof, drawSparks, heartOf, turning } from "./clouds";
 import { DREAM } from "./palette";
 
 export const STARS_LIFE = 1.5;
@@ -16,7 +16,29 @@ const FROM = { x: 170, up: 520 };
 
 /** Where it is, `u` of its way down (0 to 1). */
 const falling = (u: number) => ({ x: FROM.x * (1 - u), up: FROM.up * (1 - u) });
+/** How high its lamp throws one, and how far toward its mark (px, and a share). */
+const THROWN = { up: 330, toward: 0.3 };
+/** It leaves the lamp small, and fades as it goes up out of sight. */
+function thrown(stage: Stage, w: RaidWarning) {
+  const u = stage.progress(w) / SEEN;
+  if (u <= 0 || u >= 1) return;
+  const lamp = heartOf(stage),
+    k = 1 - (1 - u) ** 2;
+  stage.put(
+    turning(stage.sway, w.id),
+    mix(lamp.x, w.x, THROWN.toward * k),
+    lamp.ground,
+    lamp.up + THROWN.up * k,
+    {
+      scale: mix(0.25, 0.5, k),
+      alpha: smooth(u / 0.15) * smooth((1 - u) / 0.5),
+      clear: true,
+      body: lamp.body,
+    },
+  );
+}
 export function starWarning(stage: Stage, w: RaidWarning) {
+  thrown(stage, w);
   const u = clamp((stage.progress(w) - SEEN) / (1 - SEEN)) ** 1.7;
   if (u <= 0) return;
   const at = falling(u),

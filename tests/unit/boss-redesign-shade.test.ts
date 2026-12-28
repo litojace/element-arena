@@ -11,7 +11,7 @@ import { paintShade } from "../../apps/client/src/boss-redesign/prismell/body";
 import { HEM } from "../../apps/client/src/boss-redesign/prismell/shape";
 import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
 import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
-import { LUMIWICK_HAIRDO } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
+import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
 import { TWINS_PLUG } from "../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { cragmuffCastsShade } from "../../apps/client/src/boss-cragmuff-rig";
@@ -21,7 +21,7 @@ import { twinsCastShade } from "../../apps/client/src/boss-vector-twins-rig";
 
 const CASTS = [
   { id: "grumblecrag", casts: cragmuffCastsShade, design: CRAGMUFF_CROWNED },
-  { id: "emberwing", casts: lumiwickCastsShade, design: LUMIWICK_HAIRDO },
+  { id: "emberwing", casts: lumiwickCastsShade, design: LUMIWICK_BALLOON },
   { id: "somnara", casts: snoozakuCastsShade, design: SNOOZAKU_A },
   { id: "storm-twins", casts: twinsCastShade, design: TWINS_PLUG },
 ] as const;

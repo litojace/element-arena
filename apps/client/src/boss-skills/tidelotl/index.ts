@@ -33,7 +33,7 @@ import { drawWave } from "./wave";
 
 /** It is drawn as it runs, not when it is cast: its cast shows nothing. */
 const RUNS: Attack["hit"] = () => {};
-/** The bubble at its mouth; its spray is all motion. */
+/** The bubble at each muzzle; its spray is all motion. */
 const BLOWN: Still = { warning: 0.9, hit: false };
 const ATTACKS: Attacks = {
   dive: {
@@ -66,7 +66,7 @@ const ATTACKS: Attacks = {
     warning: undertowWarning,
     hit: RUNS,
   },
-  // Its tail sweep comes as a slam.
+  // Its claw's sweep comes as a slam.
   slam: { life: SWEEP_LIFE, warning: sweepWarning, hit: drawSweep },
   // The Ascendant's.
   geyser: { life: GEYSER_LIFE, warning: geyserWarning, hit: drawGeyser },
