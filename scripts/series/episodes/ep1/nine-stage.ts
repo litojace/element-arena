@@ -181,7 +181,9 @@ function voltkit(t: number, speaks: Speaks): Acting {
         s.squash(1 - breath * 0.012, 1 + breath * 0.016);
         s.p.legL.rotation = 0.16;
         s.p.legR.rotation = -0.3 + 0.02 * breath;
-        s.p.wings.rotation = 0.5;
+        // Folded in, out of the face that leans over it.
+        s.p.wings.rotation = 0;
+        s.p.wings.scaleX *= 0.52;
         // Its cheek goes to its mitt.
         s.p.head.rotation += 0.05 * breath * (1 - woken(t)) + 0.12 * rubs(t);
         s.p.head.y += 1.6 * rubs(t);

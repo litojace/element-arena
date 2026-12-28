@@ -10,10 +10,10 @@ export const PEEK = {
   toEar: 6.6,
   claims: 7.0,
   /** Right out of the tail, for this. */
-  toBoth: 11.75,
+  toBoth: 11.8,
   out: [11.8, 12.05],
   tells: 12.25,
-  toPupils: 15.95,
+  toPupils: 16,
   slide: 16.35,
   says: 16.75,
   seconds: 18.4,

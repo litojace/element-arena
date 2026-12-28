@@ -12,7 +12,7 @@ export const ROAD = {
   backwards: 5.2,
   sees: 6.95,
   warns: 7.1,
-  toRoot: 8.65,
+  toRoot: 8.7,
   looksBack: 9.05,
   /** A toe goes in under the root; a moment later the rest flies over it. */
   trip: 9.4,

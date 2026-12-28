@@ -93,16 +93,25 @@ export function joined(
   const ids = [...said("lines"), ...said("screams")].map((l) => l.id);
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twice) throw new Error(`${name}: two lines are called "${twice}"`);
+  const cuts = placed.flatMap((p) => [
+    p.start,
+    ...(p.scene.cuts ?? [])
+      .filter((t) => t > p.from && t < p.to)
+      .map((t) => tidy(t + p.start - p.from)),
+  ]);
+  // Between two frames, a cut shows one frame of both sides at once.
+  const between = cuts.find(
+    (t) => Math.abs(t * FPS - Math.round(t * FPS)) > 0.01,
+  );
+  if (between !== undefined)
+    throw new Error(
+      `${name}: the cut at ${between} s falls between two frames`,
+    );
   const script: SceneScript = {
     name,
     seconds: at,
     cast: [...new Set(placed.flatMap((p) => p.scene.cast))],
-    cuts: placed.flatMap((p) => [
-      p.start,
-      ...(p.scene.cuts ?? [])
-        .filter((t) => t > p.from && t < p.to)
-        .map((t) => tidy(t + p.start - p.from)),
-    ]),
+    cuts,
     camera: [],
     faces: allFaces(placed),
     lines: said("lines"),

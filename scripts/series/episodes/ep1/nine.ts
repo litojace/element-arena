@@ -8,7 +8,7 @@ export const NINE = {
   rubs: 4.3,
   answers: 5.15,
   /** Cut: the box alone. */
-  toBox: 6.75,
+  toBox: 6.8,
   /** Cut: all three awake; then whose paws are looked at from when. */
   all: 8.7,
   own: 8.9,

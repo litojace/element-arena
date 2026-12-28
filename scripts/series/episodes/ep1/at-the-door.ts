@@ -21,12 +21,12 @@ export const AT_DOOR = {
   down: [5.35, 6.35],
   lightning: 6.55,
   together: 7.9,
-  toTag: 13.05,
+  toTag: 13.1,
   toVoltkit: 14,
   toTen: 17.7,
   toStep: 21.2,
   toMossloth: 22.2,
-  toLift: 24.25,
+  toLift: 24.3,
   seconds: 27,
 } as const;
 

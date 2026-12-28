@@ -8,7 +8,7 @@ export const STEP = {
   shudders: 1.55,
   lifts: 2.2,
   /** Its foot is down, and on that beat it is night. */
-  night: 3.75,
+  night: 3.8,
   pushes: 4.2,
   dims: 5,
   black: 7.1,

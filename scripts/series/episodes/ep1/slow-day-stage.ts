@@ -21,10 +21,10 @@ const FEET = 612;
 /** Voltkit's way along the table: from, to, and the x they go to. */
 const PACES = [
   { from: 0, to: 0.95, x: 588 },
-  { from: 1.15, to: 2.15, x: 530 },
+  { from: 1.15, to: 2.15, x: 550 },
   { from: 2.35, to: 3.5, x: 577 },
 ] as const;
-const START_X = 534;
+const START_X = 550;
 function paceAt(t: number) {
   let x: number = START_X;
   for (const p of PACES) {

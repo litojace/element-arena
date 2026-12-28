@@ -23,7 +23,7 @@ export const BEATS = {
   ember: 12.4,
   toCeiling: 13.6,
   cries: 13.95,
-  toTable: 15.95,
+  toTable: 16,
   raps: [17.45, 17.82],
   /** One eye out of the tail; then the lid answers. */
   peeks: 18.3,
