@@ -8,7 +8,7 @@ import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
-import { snoozakuIdea, tidelotlIdea } from "../boss-ideas/stand-ins";
+import { snoozakuIdea, tidelotlIdea, twinsIdea } from "../boss-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
@@ -44,6 +44,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   burrito: { somnara: snoozakuIdea("burrito") },
   pillow: { somnara: snoozakuIdea("pillow") },
   moon: { somnara: snoozakuIdea("moon") },
+  sheep: { "storm-twins": twinsIdea("sheep") },
+  umbrella: { "storm-twins": twinsIdea("umbrella") },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they

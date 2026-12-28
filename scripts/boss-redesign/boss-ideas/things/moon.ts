@@ -32,7 +32,7 @@ import {
 } from "../shapes";
 import { cream, gold, GOLD_INK } from "../snoozaku/baku";
 import { paintDream, type Dream } from "../snoozaku/vacuum/dreams";
-import { placed } from "../snoozaku/vacuum/placed";
+import { leaning, placed } from "../snoozaku/vacuum/placed";
 import { brows, dizzy, eyes, lips, openMouth, type MouthLook } from "./face";
 import {
   blast,
@@ -43,6 +43,7 @@ import {
   stitched,
   zed,
 } from "./night";
+import { bolt } from "./storm/marks";
 
 const FRONT = viewAt(0, 0);
 const MOON_INK: Rgb = [104, 58, 34];
@@ -312,38 +313,10 @@ interface Mood {
   roll?: number;
   over?: (ctx: Ctx) => void;
 }
-function bolt(ctx: Ctx, x: number, y: number, k: number) {
-  const p = new Path2D();
-  [
-    [4, 0],
-    [-9, 17],
-    [0, 17],
-    [-6, 36],
-    [13, 11],
-    [4, 11],
-    [12, 0],
-  ].forEach(([a, b], i) =>
-    i ? p.lineTo(x + a * k, y + b * k) : p.moveTo(x + a * k, y + b * k),
-  );
-  p.closePath();
-  line(ctx, p, "#4a2410", 5);
-  ctx.fillStyle = "#ffe05a";
-  ctx.fill(p);
-}
 function paintMoon(ctx: Ctx, mood: Mood) {
   const { look, mouth, roll = 0 } = mood,
     foot = vec(0, 60, 0),
-    lean = posed(foot, { roll }),
-    back = posed(vec(0, 0, 0), { roll: -roll }),
-    /** A point of the moon where the moon is, and back. */
-    own = (p: Vec) => {
-      const q = lean.own(p.x, p.y, p.z);
-      return vec(q.x, q.y + foot.y, q.z);
-    },
-    on = (p: Vec) => {
-      const q = back.own(p.x, p.y - foot.y, p.z);
-      return FRONT.at(vec(q.x, q.y + foot.y, q.z));
-    };
+    { own, on } = leaning(foot, roll, FRONT);
   ctx.save();
   // Tipped to the right: all of it in the picture.
   ctx.translate(roll * 62, 0);

@@ -3,6 +3,9 @@ import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/desi
 import type { SnoozakuDesign } from "../../../apps/client/src/boss-redesign/snoozaku/design";
 import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
 import type { TidelotlDesign } from "../../../apps/client/src/boss-redesign/tidelotl/design";
+import { TWINS_PLUG } from "../../../apps/client/src/boss-redesign/twins-plug/design-plug";
+import type { TwinsDesign } from "../../../apps/client/src/boss-redesign/twins/design";
+import { TWIN_FLOAT } from "../../../apps/client/src/boss-vector-twins";
 import { onePicture } from "../one-picture";
 import { IDEAS } from "./ideas";
 
@@ -39,3 +42,30 @@ export const snoozakuIdea = (idea: string): SnoozakuDesign => ({
     q: 1,
   }),
 });
+
+/** Fizz's picture and Crackle's, by their place in the battle's pair. */
+const TWIN_PICTURES = ["fizz", "crackle"] as const;
+/** Each twin its own one picture, its feet on the floor under where today's floats. */
+export const twinsIdea = (idea: string): TwinsDesign => {
+  const { face } = TWINS_PLUG.build;
+  return {
+    name: `${idea}-idea`,
+    build: {
+      face: (...asked) => ({ ...face(...asked), placements: [] }),
+      behind: ({ twin, raw }) =>
+        raw("whole", `${TWIN_PICTURES[twin]}_0`, 0, TWIN_FLOAT),
+      over: () => {},
+    },
+    pieces: () =>
+      TWIN_PICTURES.flatMap((who) =>
+        onePicture({
+          paint: IDEAS[`${idea}-${who}`],
+          size: 0.74,
+          floor: 0,
+          box: [-105, -215, 105, 35],
+          q: 2,
+          as: [who],
+        })().slice(0, 1),
+      ),
+  };
+};

@@ -19,10 +19,12 @@ interface BossSheet {
   boss: string;
   title: string;
   ideas: Column[];
-  /** One idea's other pictures, in a row of their own under a heading. */
-  moods?: { title: string; pictures: Column[] };
+  /** An idea's other pictures, each row under a heading of its own. */
+  moods?: { title: string; pictures: Column[] }[];
   /** An idea's unit in the battle's pixels: the rig's scale by its size (stand-ins.ts). */
   unit: number;
+  /** How its picture was taken, if not as STAND says. */
+  today?: { span: number; zoom: number };
   /** Where today's drawing stands in its picture (stand.ts's own pixels). */
   feet: number;
   /** How large its large row is: 1 is a pixel of the battle's. */
@@ -32,6 +34,19 @@ interface BossSheet {
   /** Where its court's picture starts, down the shot (2 pixels to a phone's one). */
   top: number;
 }
+/** The five other pictures of a pair of twins (things/storm/pair.ts). */
+const twinMoods = (idea: string, stories: string[]): Column[] =>
+  [
+    ["side", "Nhìn ngang"],
+    ["linked", "Nối điện"],
+    ["furious", "Giận mức 3"],
+    ["exposed", "Lộ sơ hở"],
+    ["beaten", "Thua"],
+  ].map(([mood, name], i) => ({
+    look: `${idea}-${mood}`,
+    name,
+    story: stories[i],
+  }));
 /** By boss, and `-2` for its second round. */
 const SHEETS: Record<string, BossSheet> = {
   somnara: {
@@ -111,31 +126,33 @@ const SHEETS: Record<string, BossSheet> = {
           "Con baku ăn giấc mơ: vòi là ống hút bụi, bụng là túi trong đựng giấc mơ vừa hút.",
       },
     ],
-    moods: {
-      title: "E lúc khác nhau",
-      pictures: [
-        {
-          look: "vacuum-angry",
-          name: "Giận",
-          story: "Túi phồng lên, giấc mơ xoay vòng.",
-        },
-        {
-          look: "vacuum-furious",
-          name: "Nổi điên",
-          story: "Túi căng đỏ, đèn đỏ rực, vòi quất lên.",
-        },
-        {
-          look: "vacuum-beaten",
-          name: "Thua",
-          story: "Túi bung ra, giấc mơ bay đi, nó nằm ngủ luôn.",
-        },
-        {
-          look: "vacuum-side",
-          name: "Nhìn nghiêng",
-          story: "Vòi, thùng máy và túi nhìn từ bên cạnh.",
-        },
-      ],
-    },
+    moods: [
+      {
+        title: "E lúc khác nhau",
+        pictures: [
+          {
+            look: "vacuum-angry",
+            name: "Giận",
+            story: "Túi phồng lên, giấc mơ xoay vòng.",
+          },
+          {
+            look: "vacuum-furious",
+            name: "Nổi điên",
+            story: "Túi căng đỏ, đèn đỏ rực, vòi quất lên.",
+          },
+          {
+            look: "vacuum-beaten",
+            name: "Thua",
+            story: "Túi bung ra, giấc mơ bay đi, nó nằm ngủ luôn.",
+          },
+          {
+            look: "vacuum-side",
+            name: "Nhìn nghiêng",
+            story: "Vòi, thùng máy và túi nhìn từ bên cạnh.",
+          },
+        ],
+      },
+    ],
     unit: 0.8 * 0.9,
     feet: 750,
     zoom: 2.3,
@@ -256,6 +273,52 @@ const SHEETS: Record<string, BossSheet> = {
     high: 660,
     top: 100,
   },
+  "storm-twins": {
+    boss: "storm-twins",
+    title: "Storm Twins: cặp mới, không xúc tua, không dây",
+    ideas: [
+      {
+        look: "sheep",
+        name: "A. Hai con cừu giông",
+        story:
+          "Bộ lông chính là đám mây. Fizz tích điện nên lông dựng ngược, Crackle đi tới đâu tự mưa ướt mình tới đó.",
+      },
+      {
+        look: "umbrella",
+        name: "B. Hai cây dù",
+        story:
+          "Fizz bung hết cỡ, nhảy lò cò bằng cán. Crackle khép nửa chừng, nhỏ nước, ai rủ cũng không mở.",
+      },
+    ],
+    moods: [
+      {
+        title: "A. Hai con cừu giông",
+        pictures: twinMoods("sheep", [
+          "Fizz sừng tia chớp, Crackle sừng cuộn.",
+          "Điện nhảy từ sừng qua sừng. Cạ lông là nạp điện.",
+          "Mây phồng to, sẫm lại, chớp chạy trong lông.",
+          "Lông ướt nhẹp, xẹp sát người.",
+          "Bị cạo trụi, ốm nhom, đứng nép vào nhau.",
+        ]),
+      },
+      {
+        title: "B. Hai cây dù",
+        pictures: twinMoods("umbrella", [
+          "Mũi dù là cột thu lôi, cán là chân.",
+          "Hai cán móc vào nhau, điện nối hai mũi dù.",
+          "Gọng cong, vải rách rồi vá, chớp chạy trên vải.",
+          "Gió thổi lật ngược cả dù.",
+          "Gập lại, cài khuy, tựa vai nhau.",
+        ]),
+      },
+    ],
+    unit: 0.74 * 1.15,
+    today: { span: 480, zoom: 2 },
+    feet: 700,
+    zoom: 1.66,
+    high: 620,
+    top: 100,
+  },
   tidewyrm: {
     boss: "tidewyrm",
     title: "Tidelotl: ý tưởng riêng, không theo tranh bìa",
@@ -296,7 +359,7 @@ const GAP = 24,
 const WIDE = wideOf(COLUMNS.length),
   FLOOR = sheet.high - 68;
 /** Today's picture shows this many of the battle's pixels, at this zoom. */
-const STAND = { span: 300, zoom: 3.2 };
+const STAND = sheet.today ?? { span: 300, zoom: 3.2 };
 const large = ({ look }: Column) => {
   const today = look === "a",
     k = sheet.unit * sheet.zoom,
@@ -321,7 +384,6 @@ const words = ({ name, story }: Column) => `<h3>${name}</h3><p>${story}</p>`;
 /** Under each idea, its poses side by side; today's place stays empty. */
 const poses = ({ poses: list = [] }: Column) =>
   `<div class="poses">${list.map((c) => `<div>${mood(c)}<h4>${c.name}</h4><p>${c.story}</p></div>`).join("")}</div>`;
-const { moods } = sheet;
 await saveSheet(
   out,
   1920,
@@ -337,11 +399,12 @@ ${
     ? `<p class="lead">Lúc nổi điên, lúc ra chiêu, lúc thua</p>${row(poses)}`
     : ""
 }
-${
-  moods
-    ? `<p class="lead">${moods.title}</p>${row(words, moods.pictures)}${row(mood, moods.pictures)}`
-    : ""
-}`,
+${(sheet.moods ?? [])
+  .map(
+    ({ title, pictures }) =>
+      `<p class="lead">${title}</p>${row(words, pictures)}${row(mood, pictures)}`,
+  )
+  .join("")}`,
   `.row{display:grid;gap:${GAP}px;margin-top:14px}
 .large{position:relative;overflow:hidden;width:${WIDE}px;height:${sheet.high}px;background:#a9bacb}
 .large img{position:absolute;display:block}.mood{background:#a9bacb}.mood img{display:block;width:100%}.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.poses h4{margin:8px 0 2px;font-size:19px}.poses p{font-size:17px;line-height:1.3}p.lead{margin:22px 0 0}`,

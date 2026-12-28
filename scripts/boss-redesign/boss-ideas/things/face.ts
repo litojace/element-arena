@@ -24,6 +24,16 @@ export interface EyeSize {
   w: number;
   h: number;
 }
+/** One open eye; `out`: which side its outer corner is on. */
+export const eye = (
+  ctx: Ctx,
+  at: Pt,
+  out: 1 | -1,
+  size: EyeSize,
+  look: Look,
+  colors: EyeColors,
+) =>
+  openEye(ctx, { at, ...size, out, plump: true, lashes: LASHES }, look, colors);
 /** Two open eyes, `left` and `right` as we see them. */
 export function eyes(
   ctx: Ctx,
@@ -32,16 +42,8 @@ export function eyes(
   look: Look,
   colors: EyeColors,
 ) {
-  for (const [at, out] of [
-    [left, -1],
-    [right, 1],
-  ] as const)
-    openEye(
-      ctx,
-      { at, ...size, out, plump: true, lashes: LASHES },
-      look,
-      colors,
-    );
+  eye(ctx, left, -1, size, look, colors);
+  eye(ctx, right, 1, size, look, colors);
 }
 /** Seeing stars: a spiral for each eye. */
 export function dizzy(
@@ -61,7 +63,28 @@ export function dizzy(
   }
   line(ctx, p, dark, r * 0.2);
 }
-/** Two heavy brows; `down`: how far their inner ends come down. */
+/** One heavy brow; `down`: how far its inner end comes down. */
+export const brow = (
+  ctx: Ctx,
+  at: Pt,
+  out: 1 | -1,
+  wide: number,
+  down: number,
+  color: string,
+  thick = 7,
+) =>
+  stroke(
+    ctx,
+    [
+      { x: at.x - wide * out, y: at.y + down },
+      { x: at.x, y: at.y - 5 + down * 0.35 },
+      { x: at.x + wide * out, y: at.y - down * 0.4 },
+    ],
+    thick,
+    color,
+    0.4,
+  );
+/** Two of them. */
 export function brows(
   ctx: Ctx,
   [left, right]: [Pt, Pt],
@@ -70,21 +93,8 @@ export function brows(
   color: string,
   thick = 7,
 ) {
-  for (const [at, s] of [
-    [left, -1],
-    [right, 1],
-  ] as const)
-    stroke(
-      ctx,
-      [
-        { x: at.x - wide * s, y: at.y + down },
-        { x: at.x, y: at.y - 5 + down * 0.35 },
-        { x: at.x + wide * s, y: at.y - down * 0.4 },
-      ],
-      thick,
-      color,
-      0.4,
-    );
+  brow(ctx, left, -1, wide, down, color, thick);
+  brow(ctx, right, 1, wide, down, color, thick);
 }
 export interface MouthLook {
   w: number;

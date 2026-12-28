@@ -278,3 +278,45 @@ Seen at 3x on the chosen pictures, to put right in the rigs:
    knot: draw the far edge, and a loop round each horn.
 5. Beaten, the lamp tips over with the moon: its cord must hang straight down.
    A loose dream also covers the lamp's arm.
+
+## Storm Twins: a new pair (28 Dec)
+
+The owner didn't find the plug and the outlet's limbs pretty ("cái vụ xúc tua
+này t thấy ko đẹp"), so this pair starts from zero: no tentacle, cord, bell or
+plug. Two ideas, not chosen yet, both in `storm-twins-1.webp` beside today's.
+Drawn by `scripts/boss-redesign/boss-ideas/things/storm/`; pictures only, no rig.
+
+- **A. Two thundercloud lambs.** The wool is the cloud. Fizz: a round puffball
+  on end with static, horns like bolts. Crackle: a wide ram, curled horns,
+  raining under himself.
+- **B. Two umbrellas.** No limbs. Fizz: flung open, hopping on his crook.
+  Crackle: half shut, tall, dripping. The metal tip is a lightning rod.
+
+How each would play the skills (rules, timings and hit areas stay the server's):
+
+| Moment                   | A. Lambs                                | B. Umbrellas                                    |
+| ------------------------ | --------------------------------------- | ----------------------------------------------- |
+| Link Beam, Short Circuit | horn to horn; rubbing wool charges it   | tip to tip; close by, their crooks catch        |
+| Chain Lightning          | Fizz shakes a bolt off his horns        | Fizz spins and throws it off his ribs' ends     |
+| Static Field             | Crackle's own rain, charged             | the puddle Crackle drips, charged               |
+| Twin Rush                | heads down, a ram's charge              | both fold and dart tip first, then open         |
+| Polarity                 | the wool stands up or lies flat         | one opens, one shuts                            |
+| Thunderclap              | the weaker one stamps                   | the weaker one snaps open: the ring is its hem  |
+| Angrier (chapter 3)      | bigger, darker wool, light in its folds | bent ribs, tears, patches, light down the cloth |
+| Exposed                  | the wool flat and wet                   | blown inside out                                |
+| One down, 7 s to go      | shorn; its wool grows back              | folded; it opens again                          |
+| Both beaten              | two shorn lambs huddled together        | folded and buttoned, leaning on each other      |
+
+**Recommended: B.** One solid each, told apart by silhouette alone, close to the
+same from every side, and little to join in a rig. A's risks: Crackle is a
+curl-horned ram, as Cragmuff is; eight legs to animate; and Snoozaku's moon
+already lies on a cloud. No third idea: none beat B.
+
+Front to back, for a rig of B: the far ribs' ends, the shaft and crook, the
+cloth, the face, the near ribs' ends. The rod runs through the crown into the
+shaft; the crook closes round the shaft's foot; each rib's end sits on the hem
+at a panel's seam. Blown out: the inside, the rod in the middle, then the front.
+In the link, Fizz's crook lies over Crackle's.
+
+Not settled: only front and side are drawn (no ¾, no back), and the ideas'
+faces look straight at us in the court while the game would turn them.

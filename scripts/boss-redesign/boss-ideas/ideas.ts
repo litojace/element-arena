@@ -14,6 +14,8 @@ import { CASTLE } from "./things/castle";
 import { CLAM } from "./things/clam";
 import { MOON } from "./things/moon";
 import { PILLOW } from "./things/pillow";
+import { SHEEP } from "./things/storm/sheep";
+import { UMBRELLA } from "./things/storm/umbrella";
 
 export const IDEAS: Record<string, (ctx: Ctx) => void> = {
   alarm: paintAlarm,
@@ -29,4 +31,6 @@ export const IDEAS: Record<string, (ctx: Ctx) => void> = {
   ...CLAM,
   ...MOON,
   ...PILLOW,
+  ...SHEEP,
+  ...UMBRELLA,
 };
