@@ -40,6 +40,7 @@ import type { BoxPose, Stacked, Studio } from "../engine/studio";
 import { EYE_LINE, LAND, LAND_MIDDLE } from "./woods-ground";
 import { paintChestnuts } from "../props/chestnuts";
 import { paintArms } from "../props/arms";
+import { withClaws } from "../props/road-prints";
 import { paintSprig, type SprigView } from "../props/sprig";
 import { drawCurledTail } from "../props/laid-tail";
 
@@ -138,7 +139,7 @@ function paintLand() {
   const { from, wide } = LAND;
   return painting(from, 0, wide, (c) => {
     plain(c, EYE_LINE);
-    road(c);
+    withClaws(c, road);
     growGrass(c, 822);
     PINES.forEach(([x, foot, tall], i) => {
       pineShade(c, from + x, foot, tall);

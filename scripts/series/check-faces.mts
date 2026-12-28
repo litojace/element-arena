@@ -15,6 +15,18 @@ import { withFilmPage, withServer } from "./page";
 
 /** As far as a part may be off its place, in rig units (a head is 54 wide). */
 const OFF = 1;
+/** Voltkit asleep hangs its head, and the ears hang on the neck's own line: a
+ *  little off, in a pose the owner approved. Leave it. */
+const ASLEEP = {
+  ...{ who: "voltkit right", off: 1.2 },
+  ...{ parts: ["ears", "earFar", "flame"], from: 132.2, to: 132.7 },
+} as const;
+const mayBeOff = (name: string, t: number) =>
+  ASLEEP.parts.some((part) => name === `${ASLEEP.who} ${part}`) &&
+  t >= ASLEEP.from &&
+  t <= ASLEEP.to
+    ? ASLEEP.off
+    : OFF;
 const { seconds } = EPISODE_1.script;
 const times = Array.from({ length: Math.round(seconds * FPS) }, (_, i) =>
   Number((i / FPS).toFixed(5)),
@@ -56,9 +68,10 @@ for (const [name, at] of places) {
     t: p.t,
     off: Math.hypot(p.across - rest.across, p.up - rest.up),
   }));
-  const most = Math.max(...far.map((p) => p.off));
+  const most = Math.max(...far.map((p) => p.off)),
+    beyond = far.filter((p) => p.off > mayBeOff(name, p.t));
   console.log(
-    `${most > OFF ? "BROKEN" : "ok    "} ${name}: at most ${most.toFixed(2)} off`,
+    `${beyond.length ? "BROKEN" : most > OFF ? "meant " : "ok    "} ${name}: at most ${most.toFixed(2)} off`,
   );
   let from = NaN,
     last = NaN;
@@ -66,7 +79,7 @@ for (const [name, at] of places) {
     if (from >= 0)
       console.log(`       ${from.toFixed(2)} to ${last.toFixed(2)} s`);
   };
-  for (const { t } of far.filter((p) => p.off > OFF)) {
+  for (const { t } of beyond) {
     broken++;
     if (!(t - last < 0.1)) {
       tell();

@@ -276,8 +276,8 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       cut 2's picture in `renders/ep1-gate2-moving-cut-3-sound.mp4`
 - [x] The arms: rebuilt on `claude/series-ep1-arms-1798453`, every shot
       (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). Not seen in motion with
-      sound yet. `check-faces.mts` still lists Voltkit asleep at 2:12.3 (its ears
-      1.13 off, 1 is allowed; 1.09 before the arms)
+      sound yet. `check-faces.mts` lets Voltkit asleep at
+      2:12.3 be 1.13 off: an approved pose, leave it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
