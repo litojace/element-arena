@@ -80,7 +80,8 @@ export const storymap = {
   // The World Notebook: one spread a region.
   "storymap.book.sofar": "So far",
   "storymap.book.stamp": "Chapter stamp",
-  "storymap.book.stamp.got": "Yours. Shiny.",
+  "storymap.book.stamp.earned": "Yours! Get every star to turn it gold.",
+  "storymap.book.stamp.gold": "Yours. Shiny.",
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",
   // The stamps on a player's card (story/chapter-stamp.ts), read aloud.
   "storymap.stamp.list": "Story stamps",
