@@ -56,7 +56,8 @@ on these pages, all in `story/comic/chapters/`:
 | `chapter-2-tide-back.ts` | `everybody-leaves`, `send-them-away`, `nobody-left`, `sorry`, `what-is-it`, `not-the-sea`, `one-more-go` |
 | `chapter-2-night.ts`     | `on-time`, `who-stays`, `come-back`, `coming`                                                            |
 
-Mended for the new body:
+Mended for the new body ([before and after](tidelotl-chapter-2.webp), with the
+stickers; "before" in English at 667x375):
 
 - **`not-the-sea`** (the close-up) shows its whole face. Both sit on the island's
   row now, as on the pages round it: at 8 their shadow was cut at its edge.
@@ -102,6 +103,8 @@ The eyes are worked out from the rig, the rest from the cells of its page
 (`boss-redesign/painted/tidelotl-castle-raid.json`).
 
 ## The carved idol
+
+In the lagoon, [before and after](tidelotl-idol.webp).
 
 `crabIdol(c, r, x, y, s, sand?)` in `apps/client/src/world-art/crab-idol.ts`
 draws all of it on any 2D canvas: `(x, y)` is its middle on the sand, `s` about
