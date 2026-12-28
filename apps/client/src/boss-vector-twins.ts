@@ -163,6 +163,8 @@ export interface TwinCue extends HurtCue, TwinFate {
   stagger: boolean;
   /** Where its falls and rises have brought it (TwinStances); else from its fate alone. */
   stance?: TwinStance;
+  /** How far the two hold on to each other for an attack (0 to 1). */
+  tied?: number;
   /** From its floor to the other twin's (px), while both are drawn. */
   partner?: { x: number; y: number };
   /** The way its body is turned (radians from the camera). */

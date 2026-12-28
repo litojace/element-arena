@@ -36,6 +36,11 @@ export interface TwinStage {
     },
   ): void;
 }
+/** What tells whether the two are on each other. */
+export type JoinCue = Pick<
+  TwinCue,
+  "dead" | "down" | "exposed" | "stagger" | "tied" | "partner"
+>;
 /** How a shade falls on the floor (../kit/shade.ts). */
 export type Cast = NonNullable<Parameters<typeof overShade>[3]>;
 export interface TwinBuild {
@@ -59,8 +64,8 @@ export interface TwinBuild {
   };
   /** Where its current leaves it, from its bell's middle, if not its core. */
   plug?(twin: TwinIndex, yaw: number): { x: number; y: number };
-  /** Beaten, it ends up on the other: it is drawn over it. */
-  joins?: boolean;
+  /** When Fizz is on Crackle, and so drawn over him: once beaten, or as told. */
+  joins?: boolean | ((cue: JoinCue) => boolean);
   /** Their page has their shade on the floor: today's oval is left out. How it falls, if not as under a floating bell. */
   shade?: boolean | Cast;
 }

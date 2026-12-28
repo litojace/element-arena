@@ -33,7 +33,7 @@ export const PLANS: Record<Pre, Record<Hold, Plan>> = {
   fz: {
     own: { eyes: 147, mouth: 121, size: 1 },
     open: { eyes: 151, mouth: 126, size: 1 },
-    folded: { eyes: 124, mouth: 101, size: 0.74 },
+    folded: { eyes: 128, mouth: 106, size: 0.74 },
     blown: { eyes: 174, mouth: 150, size: 0.86 },
   },
   ck: {

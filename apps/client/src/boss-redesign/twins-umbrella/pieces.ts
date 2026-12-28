@@ -37,7 +37,6 @@ const QUALITY = {
   pole: 1.5,
   small: 1.8,
   face: 1.9,
-  gilt: 1.2,
   veins: 1,
   arc: 1.2,
   water: 1.2,
@@ -166,7 +165,8 @@ function clothPieces(pre: Pre, hold: Hold): PieceSpec[] {
         {
           name: `${name}_gilt`,
           box: CLOTH_BOX,
-          q: QUALITY.gilt,
+          // Pixel for pixel over the cloth, or its thin seams break up.
+          q: QUALITY.cloth,
           paint(c) {
             standing(c, view.at(joint));
             paintChange(

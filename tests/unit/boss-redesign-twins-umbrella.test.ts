@@ -122,6 +122,7 @@ describe("the twins as two umbrellas", () => {
         twin,
         windKind: "link-beam",
         windup: 1,
+        tied: 1,
         partner: besideIt(twin, far),
       }).pose;
     expect(link(0).umbrella!.hooked).toBe(1);

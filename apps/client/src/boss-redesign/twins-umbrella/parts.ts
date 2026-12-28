@@ -179,6 +179,8 @@ function veins(
       lay(key, `veins_${view}_${n % VEINS.length}`, alpha, 0.01 + i * 0.001);
   });
 }
+/** From the side the mouth is seen this much less far round, clear of the edge. */
+const CHEEK = 0.74;
 /** How far a nod slides the face down, per radian. */
 const NOD = 11;
 /** How far the drawn face is turned in each view. */
@@ -195,8 +197,8 @@ function face(stage: TwinStage) {
     faced = VIEWS[n].yaw * way + (turn * side - FACED[n] * way) * 0.7,
     look = q.umbrella?.sorry ? "sad" : q.blink ? "closed" : q.look,
     nod = clamp(q.pitch, -0.45, 0.45) * NOD,
-    lay = (key: string, piece: string, y: number, dz: number) => {
-      const at = hung(stage, pre, onRig(faceSpot(pre, hold, faced, y)));
+    lay = (key: string, piece: string, y: number, dz: number, round = 1) => {
+      const at = hung(stage, pre, onRig(faceSpot(pre, hold, faced * round, y)));
       raw(key, `${pre}_${piece}`, at.x, at.y + nod, {
         sx: (way * plan.size) / q.squash,
         sy: plan.size * q.squash,
@@ -204,7 +206,7 @@ function face(stage: TwinStage) {
       });
     };
   lay("eyes", `eyes_${n}_${look}`, plan.eyes, 0.02);
-  lay("mouth", `mouth_${n}_${q.mouth}`, plan.mouth, 0.021);
+  lay("mouth", `mouth_${n}_${q.mouth}`, plan.mouth, 0.021, n === 2 ? CHEEK : 1);
 }
 /** The tip of its rod, where its current leaves it. */
 const TIP = PRE.map((pre) => onRig(FRONT.at(vec(0, CROWN[pre] + ROD, 0))));
@@ -295,7 +297,6 @@ export const CORE = 1.06;
 
 export const PARTS: Omit<TwinBuild, "temper"> = {
   core: CORE,
-  joins: true,
   shade: CAST,
   plug: (twin) => TIP[twin],
   behind(stage) {

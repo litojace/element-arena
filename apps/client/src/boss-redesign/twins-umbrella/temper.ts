@@ -1,13 +1,9 @@
 // The umbrellas' anger is the one the twins have had (../twins/temper.ts), and
 // how each stands: Fizz hops on her crook, Crackle keeps his in his puddle.
-import {
-  twinIdle,
-  TWINS_SCALE,
-  type TwinCue,
-  type TwinPose,
-} from "../../boss-vector-twins";
-import { clamp } from "../kit/color";
+import { twinIdle, type TwinCue, type TwinPose } from "../../boss-vector-twins";
+import { smooth } from "../kit/color";
 import { TEMPER as KEPT, type TwinTemper } from "../twins/temper";
+import type { JoinCue } from "../twins/skeleton";
 import { leanTogether } from "./finale";
 import { hookInto, standOn, type Umbrella } from "./stance";
 
@@ -18,22 +14,14 @@ const WHITE = 0xffffff,
 const WHOLE = 0.5;
 /** How high Fizz hops, how often (rad/s), and what an angry one adds. */
 const HOPS = { high: 9, pace: 4.2, angry: 1.25 };
-/** The attacks that go from one of them to the other. */
-const LINKS = new Set(["link-beam", "short-circuit"]);
 /** How far into reaching for her he snaps shut. */
 const SHUTS = 0.3;
-/** Seconds after the cast that they still hang on to each other. */
-const LETS_GO = 0.8;
 
 const holdOf = (c: TwinCue): Umbrella["hold"] =>
   c.dead || c.down ? "folded" : c.exposed || c.stagger ? "blown" : "own";
-const linking = (c: TwinCue) =>
-  !c.dead &&
-  !c.down &&
-  !c.exposed &&
-  !c.stagger &&
-  ((!!c.windKind && LINKS.has(c.windKind)) ||
-    (!!c.castKind && LINKS.has(c.castKind) && c.castAge < LETS_GO));
+/** Are they holding on to each other for an attack? */
+export const linking = (c: JoinCue) =>
+  !c.dead && !c.down && !c.exposed && !c.stagger && (c.tied ?? 0) > 0;
 
 export const TEMPER: TwinTemper = {
   ...KEPT,
@@ -52,16 +40,12 @@ export const TEMPER: TwinTemper = {
     if (u.hold === "blown" && q.look !== "hurt")
       [q.look, q.mouth] = ["dizzy", "pout"];
     lift(q, c);
-    if (c.partner && linking(c)) {
-      const apart = c.partner.x / TWINS_SCALE;
-      const k = clamp(c.windup || 1);
-      if (hookInto(q, u, apart, k)) {
-        // Crackle shuts for it: two open cloths would lie on each other.
-        if (c.twin && k > SHUTS) u.hold = "folded";
-        return;
-      }
-    }
     standOn(q, c.twin);
+    const k = smooth(0, 1, c.tied ?? 0);
+    if (c.partner && linking(c) && hookInto(q, u, c.partner, k)) {
+      // Crackle shuts for it: two open cloths would lie on each other.
+      if (c.twin && k > SHUTS) u.hold = "folded";
+    }
     leanTogether(q, u, c);
   },
 };

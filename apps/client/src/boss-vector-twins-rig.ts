@@ -28,6 +28,7 @@ import { mixed, through } from "./boss-redesign/kit/tint";
 import { fxFor } from "./fx-engine";
 import type { Phase } from "./boss-vector-grumble";
 import type { FaceView } from "./boss-vector-face";
+import type { JoinCue } from "./boss-redesign/twins/skeleton";
 import {
   packTwinPieces,
   paintTwinPieces,
@@ -89,8 +90,12 @@ export const prewarmAtlas = (scene: Phaser.Scene, phase: Phase) => {
 const design = () => bossRedesignOf("storm-twins");
 /** Does their own page have the shade on the floor? */
 export const twinsCastShade = () => !!design()?.build.shade;
-/** Beaten, a redesign's Fizz ends up on Crackle, and is drawn over it. */
-export const twinsJoin = () => !!design()?.build.joins;
+/** Is a redesign's Fizz on Crackle now, and so drawn over him? */
+export function twinsJoin(cue: JoinCue) {
+  const joins = design()?.build.joins;
+  if (!cue.partner || !joins) return false;
+  return joins === true ? cue.dead : joins(cue);
+}
 const designPage = (): DesignPage | undefined => {
   const drawn = design();
   return (
@@ -201,8 +206,7 @@ export function paintVectorTwin(
   const rig = rigs.get(g)?.get(twin) ?? createRig(g, twin);
   rig.ground = { x: look.x, y: look.y };
   const o = { ...look, partner: look.partner ?? partnerOn(g, look) },
-    // Beaten, a Fizz that ends up on Crackle is over it.
-    lift = !twin && o.partner && twinsJoin() ? 0.0005 : 0;
+    lift = !twin && twinsJoin(o) ? 0.0005 : 0;
   const dt = clamp(o.clock - rig.clock, 0, 0.1);
   const first = rig.facing === undefined;
   const turn = twinTurn(o.angle, rig.facing, rig.yaw, dt, first || o.reduced);

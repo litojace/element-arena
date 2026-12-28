@@ -77,7 +77,7 @@ export function clothParts(
 /** Folded for good, a strap holds it shut, with one gold button in front. */
 export function strap(pre: Pre): Part[] {
   const c = CANOPIES[pre].folded,
-    y = c.hem + 27,
+    y = c.hem + 19,
     r = reach(c, y, 0),
     button = vec(0, y, r + 4);
   return [

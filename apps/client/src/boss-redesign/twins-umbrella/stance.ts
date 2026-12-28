@@ -1,7 +1,7 @@
 // How an umbrella carries itself: on its crook, which stays where it stands
 // however the rest leans; and hooked into the other's by theirs.
 import type { TwinIndex, TwinPose } from "../../boss-vector-twins";
-import { TWIN_FLOAT } from "../../boss-vector-twins";
+import { TWIN_FLOAT, TWINS_SCALE } from "../../boss-vector-twins";
 import { clamp } from "../kit/color";
 import type { Pt } from "../kit/view";
 import { CROOK, HAND, SIZE, type Hold } from "./shape";
@@ -48,11 +48,14 @@ const HELD = 15;
 const LEANS = 0.72;
 /** Farther apart than this they can't reach (rig units from its floor to the middle). */
 const REACH = 66;
-/** Hooked into the other, `apart` rig units to its side; false if it is too far. */
-export function hookInto(q: TwinPose, u: Umbrella, apart: number, k = 1) {
+/** Nor if the other's floor is this much higher or lower. */
+const LEVEL = 30;
+/** Hooked into the other, that far off (battle px); false if it is too far. */
+export function hookInto(q: TwinPose, u: Umbrella, other: Pt, k = 1) {
+  const apart = other.x / TWINS_SCALE;
   const way = apart < 0 ? -1 : 1,
     out = Math.abs(apart) / 2;
-  if (out > REACH) return false;
+  if (out > REACH || Math.abs(other.y) > LEVEL) return false;
   const long = Math.hypot(BEND.x, BEND.y),
     lean = clamp(
       Math.asin(clamp((out + CAUGHT / 2) / long)) -

@@ -6,11 +6,16 @@ import type { TwinsDesign } from "../twins/design";
 import { standsAt } from "./finale";
 import { PARTS } from "./parts";
 import { umbrellaPieces } from "./pieces";
-import { TEMPER } from "./temper";
+import { linking, TEMPER } from "./temper";
 
 export const TWINS_UMBRELLA: TwinsDesign = {
   name: "umbrella",
-  build: { ...PARTS, temper: TEMPER, stands: standsAt },
+  build: {
+    ...PARTS,
+    temper: TEMPER,
+    stands: standsAt,
+    joins: (cue) => cue.dead || linking(cue),
+  },
   pieces: umbrellaPieces,
   picture: shippedPage("twins-umbrella"),
 };
