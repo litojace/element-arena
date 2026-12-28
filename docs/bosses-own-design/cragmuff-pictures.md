@@ -21,7 +21,8 @@ On 28 December, after his rig came into 2.0:
 
 The same day, for his stern face (brows on the lids, mouth pulled down, no
 breath of steam): his three pages, the briefing and end pictures, avatars 019,
-045 and 071, and the website raid stage (frame 68 again) were made anew. A
+045 and 071, his two stickers (`c1-hmph` without its steam, his crown whole)
+and the website raid stage (frame 68 again) were made anew. A
 sheet of him: [sheet.webp](cragmuff-stern/sheet.webp).
 
 ## Still to redo
