@@ -269,7 +269,7 @@ Seen terrace(vec3 from, vec3 way) {
   Seen m = world(p + vec3(0.0, 0.02, 0.0), back, 0.05);
   vec3 mirrored = m.color;
   vec3 on = meetBoss(0, p, back);
-  if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy); mirrored = mirrored * (1.0 - b.a) + b.rgb * 1.04; }
+  if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy); b *= 0.22; mirrored = mirrored * (1.0 - b.a) + b.rgb; }
   float shine = mix(0.30, 0.74, pow(1.0 - clamp(-way.y, 0.0, 1.0), 5.0));
   vec3 c = own + mirrored * shine * mix(vec3(0.80, 0.56, 0.68), vec3(1.0), 0.3);
   // Its own light pools under it, and its body's shade in the middle of the pool.
@@ -285,7 +285,7 @@ Seen terrace(vec3 from, vec3 way) {
 uniform vec4 uTrail;
 Seen scene(vec3 from, vec3 way) {
   Seen s = terrace(from, way); float sheet = (uBossAt[0].z + 0.3 - from.z) / way.z; if (uTrail.z <= 0.0 || s.far < sheet) return s;
-  vec2 q = turn(uTrail.w) * (from.xy + way.xy * sheet - uTrail.xy) / uTrail.z; float heat = max(tongue(q, 0.38, 0.0, 5.3), 0.85 * tongue((q - vec2(0.16, 0.0)) / 0.7, 0.22, 0.12, 21.7));
+  vec2 q = turn(uTrail.w) * (from.xy + way.xy * sheet - uTrail.xy) / uTrail.z; float heat = tongue(q, 0.46, 0.10, 5.3, 1.1);
   vec4 f = burning(heat); s.color = mix(s.color, f.rgb, f.a); if (f.a > 0.05) { s.glow = 1.0; s.thing = -1.0; } return s;
 }
 `;

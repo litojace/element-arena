@@ -40,7 +40,7 @@ function caught(p: PieceSpec, { fire, up }: HeldLumiwick): PieceSpec {
       lit.setTransform(a * 0.62, 0, 0, a * 0.62, FLAME * a, FLAME * a);
       paintAblaze(lit, 1);
       ctx.save();
-      ctx.translate(x * 0.6, y * 0.6);
+      ctx.translate(x * 0.95, y * 0.95);
       ctx.rotate(up * DEG);
       ctx.drawImage(flame, -FLAME, -FLAME, FLAME * 2, FLAME * 2);
       ctx.restore();
