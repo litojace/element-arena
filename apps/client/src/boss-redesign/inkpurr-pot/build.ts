@@ -30,7 +30,7 @@ const ofFace = ({ x, y }: Pt): Pt => ({ x: x * SIZE, y: y * SIZE + HOVER });
 const nearSide = (view: number, side: InkSide) =>
   side === "R" && view > 0 && view < 4;
 
-export const mirroredArm = (view: number) => view === 0 || view === 4;
+export const headOn = (view: number) => view === 0 || view === 4;
 export const shoulderAt = (view: number, side: InkSide) =>
   seated(VIEWS[view], onSide(SHOULDER, side));
 /** An arm behind his body in a view: the far one, and from the back whatever is held before him. */
@@ -186,5 +186,5 @@ export const potBuild: InkBuild = {
       overEars: VIEWS.map((_, v) => v === 0 || v === 4),
     },
   },
-  spread: 0.7,
+  spread: 0.55,
 };

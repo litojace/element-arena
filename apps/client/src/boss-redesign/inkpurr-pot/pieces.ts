@@ -14,7 +14,7 @@ import { paintAmberGlow, paintGoldGlow } from "../inkpurr/glow";
 import type { Materials } from "../inkpurr/palette";
 import type { InkSide } from "../inkpurr/skeleton";
 import { paintArm, paintBody, paintEar, paintShape } from "./body";
-import { armBehind, mirroredArm, shoulderAt, whiskerAt } from "./build";
+import { armBehind, headOn, shoulderAt, whiskerAt } from "./build";
 import { crescentOf } from "./crescent";
 import { paintEyes } from "./eyes";
 import { paintHeart } from "./heart";
@@ -60,6 +60,8 @@ const QUALITY = {
   star: 1.5,
   glow: 0.75,
 };
+// The pot, and he from the front and back, are round enough to fill their boxes:
+// cut in cells they would only be more images to place (`whole`).
 /** Every outline, through the bosses' shared pen. */
 const OUTLINE = { color: LINE, width: 2.1 };
 const SIDES: InkSide[] = ["L", "R"];
@@ -96,6 +98,7 @@ function viewPieces(v: number): PieceSpec[] {
         box: BODY_BOX,
         q: QUALITY.body,
         outline: OUTLINE,
+        whole: headOn(v),
         paint: at(CENTER, (c) => paintBody(c, v)),
       },
     ];
@@ -132,7 +135,7 @@ function viewPieces(v: number): PieceSpec[] {
         },
       });
     // Front and back: the right paw is the left one mirrored.
-    if (mirroredArm(v) && side === "R") continue;
+    if (headOn(v) && side === "R") continue;
     const shoulder = shoulderAt(v, side);
     for (const pose of POSES) {
       const behind = armBehind(v, pose, side),
@@ -180,6 +183,7 @@ const potPiecesIn = (v: number, gilded: boolean): PieceSpec[] => [
       box: BODY_BOX,
       q: QUALITY[name],
       outline: name === "pot" ? OUTLINE : undefined,
+      whole: true,
       paint: (c) => atJoint(c, CENTER, () => paint(c, v, phase, gilded)),
     })),
   ),
