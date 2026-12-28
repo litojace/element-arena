@@ -8,6 +8,7 @@ combing it. Its code is `apps/client/src/boss-redesign/lumiwick-hairdo/`. The
 - [A raid, in motion](lumiwick-raid.mp4): combing, Ember Rain, Flame Ring, a
   new chapter
 - [Beside the look before it](lumiwick-beside-today.webp)
+- [Its paintings, before and after](lumiwick-paintings.webp)
 - [Every picture that shows it](lumiwick-pictures.md)
 
 ## Its marks, for the comics

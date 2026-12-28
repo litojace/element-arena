@@ -307,7 +307,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "하늘을 끌어내려요",
   "raid.info.emberwing.signature": "화로 3개를 동시에 켜요",
   "raid.info.emberwing.blurb":
-    "내려올 생각이 1도 없는, 우쭐한 하늘 랜턴 정령. 화로 3개를 동시에 켜서 하늘에서 끌어내려요.",
+    "제 지붕을 홀랑 태워 놓고 새 헤어스타일이라 우기는, 우쭐한 하늘 랜턴. 화로 3개를 동시에 켜서 하늘에서 끌어내려요.",
   "raid.info.storm-twins.epithet": "Fizz와 Crackle",
   "raid.info.storm-twins.signature": "쌍둥이를 함께 쓰러뜨려요",
   "raid.info.storm-twins.blurb":

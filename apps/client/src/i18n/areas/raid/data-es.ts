@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Baja el cielo",
   "raid.info.emberwing.signature": "Enciende tres braseros a la vez",
   "raid.info.emberwing.blurb":
-    "Un espíritu farol del cielo muy creído que se niega a bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
+    "Un farol del cielo muy creído que se quemó el techo y jura que el fuego es su nuevo peinado. Enciende los tres braseros a la vez para sacarlo del cielo.",
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":

@@ -303,7 +303,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "空を引きずり下ろせ",
   "raid.info.emberwing.signature": "かがり火3つを同時に灯そう",
   "raid.info.emberwing.blurb":
-    "降りてくる気ゼロの、ドヤ顔なスカイランタンの精。3つのかがり火を同時に灯して空から引きずり下ろそう。",
+    "自分の屋根を燃やしておいて「新しい髪型」と言い張る、ドヤ顔なスカイランタン。3つのかがり火を同時に灯して空から引きずり下ろそう。",
   "raid.info.storm-twins.epithet": "FizzとCrackle",
   "raid.info.storm-twins.signature": "双子を一緒に倒そう",
   "raid.info.storm-twins.blurb":

@@ -206,6 +206,41 @@ def two_charges() -> np.ndarray:
     return picture
 
 
+# --- Lumiwick's: a dusk, a stage and a feast -------------------------------
+
+
+def lantern_dusk() -> np.ndarray:
+    """A violet evening, soft clouds, sparks off its hair floating by."""
+    picture = sky((0.52, 0.38, 0.70), (0.90, 0.58, 0.72), (0.34, 0.20, 0.52), 31)
+    picture = blur(thunderheads(picture, HEAPED, (0.95, 0.74, 0.84), (0.56, 0.38, 0.70)), 10)
+    return sparked(picture, 32, 34, (1.0, 0.62, 0.30))
+
+
+def limelight() -> np.ndarray:
+    """A comic's hot pink burst, for a star who is not amused."""
+    picture = sky((0.93, 0.40, 0.58), (0.98, 0.56, 0.62), (0.62, 0.14, 0.42), 33)
+    return rays(picture, 384, 360, 11, (1.0, 0.80, 0.78), 0.46, 0.15)
+
+
+def feast_night() -> np.ndarray:
+    """Festival red, gold light behind and stars in it."""
+    x, y = grid(ALL)
+    picture = sky((0.78, 0.10, 0.09), (0.86, 0.20, 0.08), (0.44, 0.03, 0.07), 35)
+    picture = lighten(picture, (1.0, 0.56, 0.14), np.clip(1 - np.hypot(x - 384, y - 360) / 430, 0, 1) ** 1.2 * 0.85)
+    picture = sparked(picture, 36, 22, (1.0, 0.70, 0.26))
+    for spot in ((112, 214, 42), (662, 176, 34), (92, 520, 26), (690, 560, 40), (180, 96, 24)):
+        picture = star(picture, spot)
+    return picture
+
+
+def sparked(picture: np.ndarray, seed: int, count: int, color: Color) -> np.ndarray:
+    """Sparks afloat, the near ones big and out of focus."""
+    for sx, sy, r, near in scattered(seed, count, 2, 9):
+        picture = lighten(picture, color, blur(disc(ALL, (sx, sy, r * 2.4), r * 2), 3) * 0.45)
+        picture = lighten(picture, (1.0, 0.92, 0.70), blur(disc(ALL, (sx, sy, r)), 0.8 + 2.4 * near) * 0.8)
+    return picture
+
+
 # --- The bath: the water lies behind Sunbara and comes round in front --------
 
 FAR_WATER = 478  # where the water meets the wall

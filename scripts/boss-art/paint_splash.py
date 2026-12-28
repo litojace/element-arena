@@ -26,6 +26,8 @@ sys.path.insert(0, str(HERE.parent / "avatar-art"))
 from brush import SIZE, Color, blur, lay, lighten  # noqa: E402
 from paint import Avatar, lit  # noqa: E402
 
+import terrace  # noqa: E402
+
 W, H = 1536, 1024
 MEETS = 14  # rows over which the boss page's sky fades into the painting
 
@@ -46,6 +48,7 @@ class Figure:
 
 # Back to front.
 SPLASHES: dict[str, list[Figure]] = {
+    "emberwing": [Figure("splash-lumiwick", "lumiwick", (672, 318), 572, 0, terrace.FLAME, 90)],
     "storm-twins": [
         Figure("splash-fizz", "fizz", (612, 234), 436, 7, (1.0, 0.76, 0.26), 120, (
             ((726, 218), (790, 262), (852, 256)),  # into the storm's own loop
@@ -176,14 +179,21 @@ def rain(picture: np.ndarray) -> np.ndarray:
     return lighten(picture, (0.80, 0.88, 1.0), blur(drops / 255, 0.6) * 0.5)
 
 
+# How a body is set in each arena, and the weather before it all, if any.
+ARENAS = {"emberwing": (terrace.set_in, None), "storm-twins": (set_in, rain)}
+
+
 def splash(boss: str, cutouts: Path) -> Image.Image:
     if boss not in SPLASHES:
         raise SystemExit(f"no splash in SPLASHES for {boss}: {', '.join(SPLASHES)}")
     plate = Image.open(HERE / "plates" / f"{boss}.webp").convert("RGB")
     picture = np.asarray(plate).astype(np.float32) / 255
+    place, weather = ARENAS[boss]
     for figure in SPLASHES[boss]:
-        picture = set_in(picture, figure, *standing(figure, cutouts))
-    return Image.fromarray((rain(picture).clip(0, 1) * 255).round().astype(np.uint8))
+        picture = place(picture, figure, *standing(figure, cutouts))
+    if weather:
+        picture = weather(picture)
+    return Image.fromarray((picture.clip(0, 1) * 255).round().astype(np.uint8))
 
 
 def lower(painting: Image.Image, sky: Image.Image) -> Image.Image:

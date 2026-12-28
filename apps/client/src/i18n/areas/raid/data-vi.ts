@@ -312,7 +312,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Kéo trời xuống",
   "raid.info.emberwing.signature": "Thắp ba lư lửa cùng lúc",
   "raid.info.emberwing.blurb":
-    "Một tinh linh đèn trời tự mãn, nhất quyết không chịu xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
+    "Chiếc đèn trời tự mãn, đốt thủng cả nóc nhà mình mà cứ khoe lửa là kiểu tóc mới. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":

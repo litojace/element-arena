@@ -270,7 +270,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "把天空拉下来",
   "raid.info.emberwing.signature": "同时点燃三个火盆",
   "raid.info.emberwing.blurb":
-    "一只得意洋洋的孔明灯精灵，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
+    "一只得意洋洋的孔明灯，把自己的顶烧穿了，还硬说火苗是新发型。同时点燃三个火盆，把它从天上拽下来。",
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":

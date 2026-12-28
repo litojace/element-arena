@@ -324,7 +324,7 @@ export const raidData = {
   "raid.info.emberwing.epithet": "Ground the sky",
   "raid.info.emberwing.signature": "Light three braziers at once",
   "raid.info.emberwing.blurb":
-    "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
+    "A smug sky lantern that burned through its own roof and calls the fire a new hairdo. Light all three braziers together to pull it out of the sky.",
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":

@@ -129,6 +129,9 @@ it. All six are in the library.
 **The Storm Twins** (25, 26, 51, 52, 77) are painted the same way since they
 became the plug and the outlet: `scripts/boss-art/cut.ts` cuts them out.
 
+**Lumiwick** (24, 50, 76), the lantern that combs its fire, too: pleased with
+itself, beside itself, and at a feast.
+
 **The third set fills its circle:** 53 to 77 were cut small and off center (up
 to 12 px clear of 128), so a dark crescent showed beside the picture on the
 badge, the player card and in rooms. `scripts/avatar-art/recenter.py` moved and
@@ -270,5 +273,6 @@ its eyes on long stalks, heart sunglasses. Searched on 27 December, on
 Still the first body: the README's Spire picture (`docs/readme/spire.webp`,
 the Ascendant Prismell on floor 50) and its words there.
 
-Not touched: the README's raid and the website's phone show Lumiwick, and
+Not touched: the README's raid and the website's phone show Lumiwick (done with
+its own pictures, [lumiwick-pictures.md](bosses-own-design/lumiwick-pictures.md)), and
 `boss-skills/sheets/prismell` holds only crystals.
