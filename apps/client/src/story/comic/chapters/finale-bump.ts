@@ -1,8 +1,7 @@
 /**
  * The finale's panel 17 (docs/story/finale.md on claude/story-design,
  * "After T5"): the bump, landed, and what comes of it (finale-name.ts,
- * finale-aura.ts). It
- * takes its place in comics.ts once the finale's stages are in the catalog. Until then only the harness and the clips open it.
+ * finale-aura.ts).
  *
  * Fawnfare comes up to you, bows and lays its brow on you; you lean down to
  * it. Out of the fight it opens on the touch, the instant of the player's
