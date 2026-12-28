@@ -4,11 +4,10 @@ import { cutBoss } from "../../boss-redesign/page/cut-boss";
 import { blank, context } from "../../boss-redesign/page/posed-boss";
 import type { TwinsDesign } from "../../../apps/client/src/boss-redesign/twins/design";
 import type { PosterPose } from "../poses";
-import type { Face } from "./ram-faces";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
 import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
-import { holdCragmuff } from "./hold-cragmuff";
+import { holdCragmuff, type CragmuffHold } from "./hold-cragmuff";
 import { holdInkpurr } from "./hold-inkpurr";
 import { holdPrismell } from "./hold-prismell";
 import { holdTwin } from "./hold-twin";
@@ -26,21 +25,21 @@ const load = async (url: string) => {
 /** A boss whose floor is painted into it, seen from the poster's own height. */
 const SEEN: Record<
   string,
-  (design: object, down: number, face?: Face) => object
+  (design: object, down: number, hold?: CragmuffHold) => object
 > = {
-  grumblecrag: (design, down, face) =>
-    holdCragmuff(design as CragmuffDesign, down, face),
+  grumblecrag: (design, down, hold) =>
+    holdCragmuff(design as CragmuffDesign, down, hold),
   prismatail: (design, down) => holdPrismell(design as PrismellDesign, down),
 };
 /** What the pose changes in the boss's design before its rig lays it. */
-function reshapeFor({ boss, held, seen, face }: PosterPose) {
+function reshapeFor({ boss, held, seen, ram }: PosterPose) {
   if (held) return (design: object) => holdTwin(design as TwinsDesign, held);
   if (boss === "gloomshade")
     return (design: object) => holdInkpurr(design as InkpurrDesign);
   if (!seen) return undefined;
   const hold = SEEN[boss];
   if (!hold) throw new Error(`${boss}: nothing paints it from ${seen} degrees`);
-  return (design: object) => hold(design, seen, face);
+  return (design: object) => hold(design, seen, ram);
 }
 export async function cutWhole(pose: PosterPose) {
   const reshape = reshapeFor(pose),

@@ -11,21 +11,34 @@ import { dust } from "./dust";
 import { jet, type Jet } from "./steam";
 import { LIT, SCENE, THROWN } from "./scene";
 
-/** Between his two hind hooves on his cutout, and how far the near one comes toward us. */
-const HOOVES = { down: 0.965, deep: 1.5 };
-/** His near hind hoof, from his own middle on the floor: the floor split there. */
-const STAMP = [-0.75, -0.7];
+/** How he stands on his cutout, and what follows from it. */
+interface Stance {
+  /** The middle between his hooves on the floor, and how far the near one comes toward us. */
+  foot: { down: number; deep: number };
+  /** The hoof the floor split under, from his own middle. */
+  stamp: [number, number];
+  /** His cutout's height against the reared one's. */
+  tall: number;
+}
+const REARED: Stance = {
+  foot: { down: 0.965, deep: 1.5 },
+  stamp: [-0.75, -0.7],
+  tall: 1,
+};
+const PLANTED: Stance = {
+  foot: { down: 0.955, deep: 2.2 },
+  stamp: [-0.2, -1.5],
+  tall: 0.94,
+};
+const STANCE = REARED;
 /** His nostrils on his cutout, across and down it, and the steam from each. */
-const NOSTRILS: { at: [number, number]; jet: Jet }[] = [
-  { at: [0.747, 0.4605], jet: { side: -1, long: 0.5, sink: 0.78 } },
-  { at: [0.786, 0.4575], jet: { side: 1, long: 0.95, sink: 0.2 } },
-];
+const NOSTRILS: { at: [number, number]; jet: Jet }[] = [];
 const cragmuff = (x: number, z: number, tall: number): Stood => ({
   pose: "cragmuff",
   at: [x, 0, z],
-  tall,
+  tall: tall * STANCE.tall,
   tilt: 0,
-  stands: { floor: 0, foot: HOOVES },
+  stands: { floor: 0, foot: STANCE.foot },
 });
 /** A stone in the air: from the stump (or from him), and how large. */
 type Stone = readonly [x: number, y: number, z: number, size: number];
@@ -49,7 +62,7 @@ const FROM_FLOOR: Stone[] = [
   [3.5, 5.0, 0.2, 0.2],
   [4.6, 7.0, 0.6, 0.27],
   [-2.8, 0.5, -2.2, 0.13],
-  [3.4, 7.9, 0.8, 0.13],
+  [4.4, 8.3, 0.8, 0.13],
 ];
 const about = ([x, y, z]: Vec, stones: Stone[]) =>
   stones.map(([a, b, c, size]) => [x + a, y + b, z + c, size]);
@@ -86,7 +99,7 @@ export const CRAGMUFF: Poster = {
       uAir: 60,
       uPillars: [stump, whole0, whole1],
       uTurned: [0.34, -0.3, 0.5],
-      uStamp: [at[0] + STAMP[0], at[2] + STAMP[1]],
+      uStamp: [at[0] + STANCE.stamp[0], at[2] + STANCE.stamp[1]],
       uThrown: thrown,
       uDust: size[0] > size[1] ? 1.25 : 0.8,
       uFallen: [...fallen, 0.42],

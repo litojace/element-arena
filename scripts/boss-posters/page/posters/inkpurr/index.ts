@@ -133,6 +133,6 @@ export const INKPURR: Poster = {
     ]);
     dying(c, mouth, wick);
     breath(c, mouth, wick);
-    for (const { at, way } of PAWS) flung(c, see(on(0, ...at)), way);
+    for (const { at, way } of PAWS) flung(c, see(on(0, at[0], at[1])), way);
   },
 };

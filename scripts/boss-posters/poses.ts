@@ -3,7 +3,7 @@
 // where the rest takes the scene's light.
 import type { CutOrder } from "../boss-redesign/page/cut-boss";
 import type { HeldTwin } from "./page/hold-twin";
-import type { Face } from "./page/ram-faces";
+import type { CragmuffHold } from "./page/hold-cragmuff";
 
 export interface PosterPose extends Omit<CutOrder, "reshape"> {
   /** The names of its parts that shine by themselves. */
@@ -12,8 +12,8 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   held?: HeldTwin;
   /** Cragmuff and Prismell: how far down on their feet the poster looks, in degrees. */
   seen?: number;
-  /** Cragmuff: one of the four faces to choose from. */
-  face?: Face;
+  /** Cragmuff: how he differs from his rig. */
+  ram?: CragmuffHold;
 }
 /** 7 times the battle's size: larger than any poster shows a boss. */
 const FINER = 2.4;
@@ -120,6 +120,17 @@ export const POSES: Record<string, PosterPose> = {
     },
   },
 };
-// Drafts: his poster with each of the four faces.
-for (const face of ["puffed", "gritted", "tantrum", "glower"] as const)
-  POSES[`cragmuff-${face}`] = { ...POSES.cragmuff, face };
+// Drafts: his poster with the stern head, reared up and with all hooves down.
+POSES["cragmuff-stern"] = { ...POSES.cragmuff, ram: { stern: true } };
+POSES["cragmuff-planted"] = {
+  ...POSES.cragmuff,
+  shown:
+    "^(body|legs4|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_fierce|^mouth_1_roar|^gem",
+  cue: {
+    turn: 35,
+    clock: 0.6,
+    reduced: true,
+    pose: { expr: "fierce", mouth: "roar" },
+  },
+  ram: { stern: true, planted: true },
+};
