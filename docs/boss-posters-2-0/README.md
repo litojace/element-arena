@@ -32,3 +32,6 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   clouds. Final: `snoozaku-final.webp`. Its sky is one great
   whirl the snore has wound in the clouds; not yet seen by the owner. Draft B (its net cast over us) is in the
   history at `1d21d6453`.
+- **Storm Twins:** the owner approved draft A's stage. The pair is repainted on
+  it as the two umbrellas of 2.0: `storm-twins-rough.webp`, a rough of the hero
+  only. The plug and the outlet are in the history at `316efd2af`.

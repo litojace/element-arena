@@ -1,5 +1,5 @@
 // The Conductor Ring in the storm (GLSL): a wheel of cloud, half of it gold
-// and half blue, turning round the spark between plug and outlet; wet slate
+// and half blue, turning round the current between the two tips; wet slate
 // under it, copper let into the stone, and four conductors drawing lightning.
 import { JOINTS } from "./bolts";
 
@@ -10,11 +10,11 @@ const vec3 GOLD_LIT = vec3(1.0, 0.76, 0.30), GOLD_MID = vec3(0.70, 0.41, 0.10), 
 const vec3 BLUE_LIT = vec3(0.42, 0.74, 1.0), BLUE_MID = vec3(0.13, 0.32, 0.74), BLUE_DEEP = vec3(0.045, 0.075, 0.23);
 const vec3 WHITE_HOT = vec3(1.0, 0.985, 0.90);
 const vec3 SLATE = vec3(0.25, 0.27, 0.34), COPPER = vec3(0.80, 0.42, 0.24);
-/** Where plug and outlet are about to meet. */
+/** The middle of the current between the two tips. */
 uniform vec3 uGap;
 uniform vec3 uWheel;
-/** How far the halves of the storm bite into each other, and how live the ring is. */
-uniform float uBite, uLive;
+/** On the floor: the middle of Fizz's shade, and of Crackle's puddle. */
+uniform vec3 uShade, uPuddle;
 vec3 sided(float g, vec3 gold, vec3 blue) { return mix(blue, gold, g); }
 `;
 const BOLTS = /* glsl */ `
@@ -65,9 +65,8 @@ vec3 stormFacing(vec3 p) {
 float gilt(vec3 p) {
   vec2 to = round_(p);
   float a = to.y + 1.25 * log((to.x + 1.5) / 13.0) - 0.10;
-  float torn = 0.16 * (heads(p * 0.24) - 0.4) + uBite * (1.9 * (heads(p * 0.13 + 5.0) - 0.60) + 0.6 * (heads(p * 0.42) - 0.45));
-  float soft = 0.10 + 0.16 * uBite;
-  return smoothstep(soft, -soft, cos(a) + torn);
+  float torn = 0.16 * (heads(p * 0.24) - 0.4);
+  return smoothstep(0.10, -0.10, cos(a) + torn);
 }
 vec3 stormColor(vec3 p, vec3 n) {
   float g = gilt(p); vec2 to = p.xy - uWheel.xy; float r = length(to);
@@ -204,13 +203,16 @@ Seen scene(vec3 from, vec3 way) {
   float copper = min(min(abs(r - 6.3), abs(r - 7.0)), abs(r - 14.2) - 0.05);
   copper = min(copper, max(abs(abs(at.x) - abs(at.y)) * 0.707 - 0.03, 7.0 - r));
   copper = min(copper, max(abs(r - 6.65) - 0.2, (abs(fract(a * 5.7296) - 0.5) - 0.12) * r * 0.17));
-  copper -= 0.05 * uLive;
-  float inlay = smoothstep(0.07 + px, 0.04, copper) * min(1.0, (0.09 + 0.05 * uLive) / px);
+  float inlay = smoothstep(0.07 + px, 0.04, copper) * min(1.0, 0.09 / px);
   float pool = smoothstep(0.47, 0.53, fbm2(p.xz * 0.34 + 3.0));
+  vec2 out_ = (p.xz - uPuddle.xz) * vec2(1.0, 1.35);
+  float shore = length(out_) - 2.05 - 0.55 * (fbm2(p.xz * 0.9 + 6.0) - 0.5), wet = smoothstep(0.05, -0.05, shore);
+  float ripple = 0.5 + 0.5 * sin(length(out_) * 11.0);
+  pool = max(pool, wet);
   float g = smoothstep(1.6, -1.6, p.x + 0.8 * (fbm2(p.zz * 0.6) - 0.5));
-  vec3 own = SLATE * 0.62 * (0.7 + 0.5 * hash2(vec2(row, floor(a / 6.28318 * many + row * 0.5)))) * (0.8 + 0.4 * fbm2(p.xz * 2.5));
+  vec3 own = SLATE * 0.62 * (0.7 + 0.5 * hash2(vec2(row, mod(floor(a / 6.28318 * many + row * 0.5), many)))) * (0.8 + 0.4 * fbm2(p.xz * 2.5));
   own = mix(own, COPPER * 0.8, inlay);
-  vec2 tip = rings(p.xz) * 0.035 * pool + (vec2(noise2(p.xz * 3.0), noise2(p.xz * 3.0 + 9.0)) - 0.5) * mix(0.16, 0.012, pool);
+  vec2 tip = rings(p.xz) * 0.035 * pool + normalize(out_ + 1e-4) * cos(length(out_) * 11.0) * 0.05 * wet + (vec2(noise2(p.xz * 3.0), noise2(p.xz * 3.0 + 9.0)) - 0.5) * mix(0.16, 0.012, pool);
   vec3 n = normalize(vec3(tip.x, 1.0, tip.y)), back = reflect(way, n); back.y = abs(back.y);
   Seen m = world(p + vec3(0, 0.02, 0), back, 0.05);
   vec3 mirrored = m.color;
@@ -219,14 +221,17 @@ Seen scene(vec3 from, vec3 way) {
     if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(i, on.xy); mirrored = mirrored * (1.0 - b.a) + b.rgb; }
   }
   vec3 to = uGap - p; float near = length(to);
-  vec3 c = own * (sided(g, vec3(0.95, 0.62, 0.30), vec3(0.26, 0.42, 0.90)) + WHITE_HOT * 1.5 * 16.0 / (10.0 + near * near));
-  float shine = mix(0.20, 0.78, pool) * mix(0.75, 1.0, pow(1.0 + way.y, 4.0));
+  vec3 c = own * (sided(g, vec3(0.95, 0.62, 0.30), vec3(0.26, 0.42, 0.90)) + mix(WHITE_HOT, sided(g, GOLD_LIT, BLUE_LIT), 0.5) * 4.6 * 26.0 / (12.0 + near * near));
+  float shine = mix(0.16, 0.66, pool) * mix(0.75, 1.0, pow(1.0 + way.y, 4.0));
   c = mix(c, mirrored * 0.92, shine);
   c = mix(c, c * 0.4, line * (1.0 - 0.6 * pool));
-  // The ring carries both currents: it shows through the water.
-  float live = uLive * smoothstep(13.0, 9.0, r);
-  c = mix(c, sided(g, vec3(1.0, 0.66, 0.26), vec3(0.46, 0.74, 1.0)), 0.72 * live * inlay);
-  c += sided(g, GOLD_MID, BLUE_MID) * 0.45 * live * exp(-max(copper, 0.0) * 3.2);
+  // His own puddle: bluer than the rest, a bright lip round it, rings where he drips.
+  c = mix(c, c * 0.55 + vec3(0.07, 0.26, 0.62), 0.55 * wet);
+  c += BLUE_LIT * 0.55 * smoothstep(0.075, 0.0, abs(shore)) * (0.5 + 0.5 * smoothstep(0.3, -0.6, tip.y * 20.0));
+  c += BLUE_LIT * wet * (0.10 + 0.40 * pow(clamp(ripple, 0.0, 1.0), 3.0) * smoothstep(-0.02, -0.4, shore));
+  // Fizz is in the air: his shade lies apart from him, soft.
+  vec2 under = (p.xz - uShade.xz) / vec2(2.9, 1.3);
+  c *= 1.0 - 0.72 * smoothstep(1.0, 0.35, length(under));
   c = mix(c, horizon(vec3(way.x, 0.0, way.z)) * 0.8, 0.5 * smoothstep(14.0, 34.0, far));
   return Seen(c, m.glow * shine * 0.5, vec3(0.0, 1.0, 0.0), far, 20.0);
 }
@@ -243,8 +248,8 @@ vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
   float toward = dot(n, normalize(vec3(onPicture, 1.6)));
   float key = clamp(toward * 0.5 + 0.5, 0.0, 1.0) * (0.62 + 0.5 * exp(-far * 0.38));
   bool gold = i == 0;
-  vec3 shade = gold ? vec3(0.84, 0.64, 0.50) : vec3(0.50, 0.52, 0.82);
-  vec3 c = own * mix(shade, vec3(1.12, 1.10, 1.06), stepped(key * 1.25, 7.0));
+  vec3 shade = gold ? vec3(0.84, 0.64, 0.50) : vec3(0.62, 0.68, 0.94);
+  vec3 c = own * mix(shade, (gold ? vec3(1.12, 1.10, 1.06) : vec3(1.30, 1.28, 1.16)), stepped(key * 1.25, 7.0));
   float rim = pow(1.0 - n.z, 1.4);
   c += vec3(0.30, 0.62, 1.0) * rim * clamp(gold ? -n.y * 0.8 + n.x * 0.5 : n.x, 0.0, 1.0) * 0.62;
   c += vec3(1.0, 0.70, 0.26) * rim * clamp(gold ? -n.x * 0.9 : -n.x * 0.4 - n.y * 0.7, 0.0, 1.0) * 0.6;

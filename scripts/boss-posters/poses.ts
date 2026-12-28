@@ -3,7 +3,7 @@
 // where the rest takes the scene's light.
 import type { CutOrder } from "../boss-redesign/page/cut-boss";
 import type { HeldLumiwick } from "./page/hold-lumiwick";
-import type { HeldTwin } from "./page/hold-twin";
+import type { HeldUmbrella } from "./page/hold-umbrella";
 
 export interface PosterPose extends Omit<CutOrder, "reshape"> {
   /** The names of its parts that shine by themselves. */
@@ -15,8 +15,8 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   uneven?: string;
   /** Lumiwick only: the face it puts on, and what its ribbons do. */
   puts?: HeldLumiwick;
-  /** A Storm Twin only: where its cords, its face and its cap go. */
-  held?: HeldTwin;
+  /** A Storm Twin only: the face it puts on. */
+  held?: HeldUmbrella;
   /** Cragmuff, Prismell and Tidelotl: how far down on their feet the poster looks, in degrees. */
   seen?: number;
 }
@@ -26,7 +26,12 @@ const TWINS = {
   boss: "storm-twins",
   design: "2.0",
   finer: FINER,
-  shines: "^(veins|zap)",
+  shines: "^(veins|ring)",
+  // The poster paints the puddle, the drops and the current.
+  without: "^(puddle|drop|fly|spark)",
+  shown:
+    "^(fz|ck)_(cloth_own_1_calm$|inside_own_1$|pole_1$|ring$|rod$|(eyes|mouth)_1_)|^wire_straight$",
+  unseen: 0.04,
 } as const;
 const INKPURR = {
   boss: "gloomshade",
@@ -74,8 +79,6 @@ const kingShows = (view: number, across: number) =>
   `^(castle_${view}_calm|(body|head|mouth)_${view}|pearl_${view}$|tower_[${view}${across}]_whole|(leg|hind|claw|thumb)_[${view}${across}]|spade_[${view}${across}]$|upper|fore|cloth)`;
 /** Its first chapter: every tower stands, and it is very pleased with that. */
 const PROUD = { clock: 0.6, reduced: true, phase: 1, windup: 1 };
-/** The breath before Twin Rush: brows down, teeth set, cords drawn in. */
-const ABOUT_TO_RUSH = { windKind: "twin-rush", windup: 0.9 };
 
 const LUMIWICK = {
   boss: "emberwing",
@@ -142,43 +145,16 @@ export const POSES: Record<string, PosterPose> = {
       flagBack: true,
     },
   },
-  fizz: { ...TWINS, cue: { twin: 0, turn: 30, clock: 1, ...ABOUT_TO_RUSH } },
+  // The show-off, and the grump who has had enough of it.
+  fizz: {
+    ...TWINS,
+    cue: { twin: 0, turn: 30, clock: 1 },
+    held: { look: "glare", mouth: "roar" },
+  },
   crackle: {
     ...TWINS,
-    cue: { twin: 1, turn: -30, clock: 1, ...ABOUT_TO_RUSH },
-  },
-  // The same two for the tall picture: more upright, so the arch is narrow.
-  "fizz-steep": {
-    ...TWINS,
-    cue: { twin: 0, turn: 24, clock: 1 },
-    held: {
-      leans: 30,
-      cords: [
-        [-118, -10],
-        [52, -14],
-        [130, 10],
-        [112, 8],
-      ],
-      face: { turn: 14, roll: -8, tip: 12 },
-      look: { look: "glare", mouth: "open" },
-      cap: 14,
-    },
-  },
-  "crackle-steep": {
-    ...TWINS,
-    cue: { twin: 1, turn: -24, clock: 1 },
-    held: {
-      leans: -28,
-      cords: [
-        [112, -10],
-        [-66, 0],
-        [78, 8],
-        [54, 8],
-      ],
-      face: { turn: -14, roll: 8, tip: 20 },
-      look: { look: "annoyed", mouth: "pout" },
-      cap: -16,
-    },
+    cue: { twin: 1, turn: -30, clock: 1 },
+    held: { look: "glare", mouth: "pout" },
   },
   snoozaku: {
     ...SNOOZAKU,

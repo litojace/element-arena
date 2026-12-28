@@ -14,7 +14,7 @@ import { holdCragmuff } from "./hold-cragmuff";
 import { holdLumiwick } from "./hold-lumiwick";
 import { holdPrismell } from "./hold-prismell";
 import { holdTidelotl } from "./hold-tidelotl";
-import { holdTwin } from "./hold-twin";
+import { holdUmbrella } from "./hold-umbrella";
 
 /** The shade the battle draws under a boss: a poster's scene casts its own. */
 const SHADE = "ground";
@@ -35,7 +35,8 @@ const SEEN: Record<string, (design: object, down: number) => object> = {
 type Reshape = Parameters<typeof cutBoss>[0]["reshape"];
 /** What the pose changes in the boss's design before its rig lays it. */
 async function reshapeFor({ boss, held, seen, puts }: PosterPose) {
-  if (held) return (design: object) => holdTwin(design as TwinsDesign, held);
+  if (held)
+    return (design: object) => holdUmbrella(design as TwinsDesign, held);
   if (puts)
     return (design: object) => holdLumiwick(design as LumiwickDesign, puts);
   if (boss === "gloomshade") {
