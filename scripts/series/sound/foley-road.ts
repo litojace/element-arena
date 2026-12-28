@@ -79,7 +79,8 @@ function pat(seed: number, heavy: number) {
   });
 }
 /** Paws on the road, one `every` so often: as quick as the picture's. */
-function steps(seconds: number, every = 0.186) {
+export const STEPS_EVERY = 0.186;
+function steps(seconds: number, every = STEPS_EVERY) {
   const out = silence(seconds);
   for (let n = 0, at = 0.02; at < seconds; n++, at += every)
     add(out, pat(70 + n, 0.7), at, n % 2 ? 0.8 : 0.95);

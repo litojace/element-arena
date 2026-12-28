@@ -195,6 +195,7 @@ npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
 npx tsx scripts/series/check-steps.mts
 npx tsx scripts/series/check-blinks.mts
+npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -257,6 +258,10 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       the one full render only after their yes. The first one
       (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't use it. Nobody has
       heard the sound; it is only measured
+- [x] After that cut, not in it yet: the nut that wakes Voltkit is bigger and on
+      the open paw, with its smell, his nose's twitches and the swinging drop
+      (`renders/ep1-chestnut-before-after.jpg`); steps at 1:32 and 1:50 sound when
+      feet come down (`check-step-sounds.mts`)
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)

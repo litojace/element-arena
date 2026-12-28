@@ -25,7 +25,13 @@ const MOMENTS: readonly Moment[] = [
   { at: 6.75, label: "Đi qua đi lại", x: 0.18, y: 0.92, wide: 0.56 },
   { at: 11.75, label: "Pyranda bên túi hạt dẻ", x: 0.16, y: 0.82, wide: 0.72 },
   { at: 14.75, label: "Hai tay trước bụng", x: 0.18, y: 0.92, wide: 0.64 },
-  { at: 130.75, label: "Pyranda ôm hạt dẻ", x: 0.24, y: 1, wide: 0.62 },
+  {
+    at: 130.75,
+    label: "Pyranda đưa hạt dẻ cho Voltkit ngửi",
+    x: 0.24,
+    y: 1,
+    wide: 0.62,
+  },
   { at: 138.75, label: "Khoe hai tay sạch", x: 0.02, y: 0.6, wide: 0.96 },
 ];
 const SIZE = 460;

@@ -19,6 +19,8 @@ export const FRONT = {
   lid: { upper: 62, fore: -20 },
   /** Out to its side: an offer, a point. */
   out: { upper: 72, fore: 88 },
+  /** The same with something on the open paw, held up a little. */
+  offers: { upper: 60, fore: 90 },
   /** Up beside the head, clear of it: a wave, a cheer, two clean paws. */
   up: { upper: 62, fore: 128 },
   /** Startled: both flung out. */

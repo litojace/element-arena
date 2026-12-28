@@ -25,6 +25,16 @@ export type ArmPart = "armL" | "armR";
  *  table or box it stands behind; or over those, but under what it holds. */
 export type ArmLayer = "own" | "belly" | "behind" | "over" | "round";
 
+export interface HeldNut {
+  /** 1 as those in the bag. */
+  big: number;
+  /** How deep it sits in the paw, as a share of the arm's thickness. */
+  sunk: number;
+  /** How far it is out past the paw's middle, in the picture's units. */
+  out?: number;
+  /** On the open paw, before it: all of the nut is seen. */
+  before?: boolean;
+}
 export interface ArmPose {
   arm: ArmPart;
   /** How its two bones are turned (arm-poses.ts has the ways there are). All
@@ -52,7 +62,7 @@ export interface ArmPose {
    *  it that is ahead of this line, in the place's units, lies over that. */
   overAhead?: number;
   /** It holds up one chestnut. */
-  nut?: boolean;
+  nut?: HeldNut;
   /** The shoulder, when the body itself is out of sight, wound in its tail or
    *  crouched behind something: where that body has it. */
   from?: Point;
