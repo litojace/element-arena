@@ -342,6 +342,24 @@ export const SCENES: Record<string, Scene> = {
       { at: 12, attack: "twin-rush" },
     ],
   },
+  "twins-fight": {
+    ...TWINS,
+    words: "Link Beam, the last chapter begins, one falls and gets up",
+    seconds: 10,
+    health: 0.6,
+    beats: [
+      { at: 0.2, attack: "link-beam" },
+      { at: 4, health: 0.3 },
+      { at: 7.2, falls: 1.4 },
+    ],
+  },
+  "twins-defeat": {
+    ...TWINS,
+    words: "Beaten: what the two of them do then",
+    seconds: 3.4,
+    health: 0.3,
+    beats: [{ at: 0.5, health: 0 }],
+  },
   "twins-last-chapter": {
     ...TWINS,
     words: "The last chapter: polarity, a thunderclap, and their defeat",

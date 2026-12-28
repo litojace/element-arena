@@ -6,7 +6,7 @@ import {
   stormTwinsPosts,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
-import { easeOut, hash, mix, overshoot, smooth } from "../kit/motion";
+import { clamp, easeOut, hash, mix, overshoot, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
 import type { Gone, Thing } from "../kit/vanished";
@@ -14,12 +14,12 @@ import { drawCord, drawSparks, nodesBetween, type Node } from "./current";
 import { STORM } from "./palette";
 import { layRope, TURN } from "./rope-lay";
 import { drawRopeShow, drawSnap, whipped } from "./rope-show";
-import { between, chestsOf, type Point } from "./twins";
+import { between, clearOf, plugsOf, type Point } from "./twins";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /** How high it is off the floor: a raider's shins (px). */
 export const SHIN = 16;
-/** From a twin's chest, or a post's coil, down to there (px along it). */
+/** From a twin's plug or chest, or a post's coil, down to there (px along it). */
 const DROPS = 62,
   COIL = 34;
 /** How long it takes to pull taut, and its ends to fly back (s). */
@@ -72,21 +72,24 @@ function band(stage: Stage, points: readonly Point[], alpha: number) {
       .lineBetween(a.x - nx, a.y - ny, b.x - nx, b.y - ny);
   }
 }
-/** The whole rope's nodes: tied at both chests, round the post between. */
+/** How far it runs out before it drops. Two near ones don't: a whole turn of it lies as low as it must be jumped. */
+const out = (tie: number, long: number) =>
+  Math.min(clearOf(tie), Math.max(0, long / 2 - DROPS - TURN));
+/** The whole rope's nodes: tied to both twins, round the post between. */
 function strung(
   points: readonly Point[],
-  chests: readonly [number, number],
+  ties: readonly [number, number],
   high: number,
   hum: number,
 ): Node[] {
   return points.slice(1).flatMap((b, i) => {
     const a = points[i],
       long = Math.hypot(b.x - a.x, b.y - a.y),
-      from = i ? COIL : chests[0],
-      to = i === points.length - 2 ? chests[1] : COIL;
+      from = i ? COIL : ties[0],
+      to = i === points.length - 2 ? ties[1] : COIL;
     return nodesBetween(a, b, TURN, (k) => {
-      const down = Math.min(1, (k * long) / DROPS),
-        up = Math.min(1, ((1 - k) * long) / DROPS);
+      const down = clamp((k * long - out(from, long)) / DROPS),
+        up = clamp(((1 - k) * long - out(to, long)) / DROPS);
       return (
         high +
         (from - high) * (1 - smooth(down)) +
@@ -142,7 +145,7 @@ export function drawRope(stage: Stage, rope: Rope) {
     show = stage.calm ? smooth(age / 0.12) : 1,
     lies = strung(
       rope.points,
-      chestsOf(stage),
+      plugsOf(stage),
       SHIN * tight,
       stage.calm ? 0 : stage.time * 26 + 1,
     ),
@@ -172,14 +175,14 @@ export function drawRope(stage: Stage, rope: Rope) {
 export function drawSnapped(stage: Stage, g: Gone & Rope) {
   const { points, age, seed } = g,
     left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5)),
-    chests = chestsOf(stage),
+    ties = plugsOf(stage),
     edge = edgeLeft(age);
   // It can hurt nobody now: what it hurt goes first.
   if (edge > 0) band(stage, points, edge);
   if (stage.calm) {
     layRope(
       stage,
-      strung(points, chests, SHIN, 0),
+      strung(points, ties, SHIN, 0),
       0,
       1 - smooth(age / (SNAPS * 0.8)),
     );
@@ -198,7 +201,7 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
       between(from, to, back),
       TURN,
       (k) =>
-        mix(chests[end], SHIN, smooth(k * 2)) +
+        mix(ties[end], SHIN, smooth(k * 2)) +
         Math.sin(k * 5) * whip +
         30 * k * (1 - back),
     );

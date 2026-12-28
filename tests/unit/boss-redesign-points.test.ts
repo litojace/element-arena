@@ -55,7 +55,7 @@ import {
   HEAD_VIEWS as BAKU_VIEWS,
 } from "../../apps/client/src/boss-redesign/snoozaku/shape";
 import { TRUNK_POSES } from "../../apps/client/src/boss-redesign/snoozaku/trunk";
-import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { TWINS_PLUG } from "../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { MOUTH } from "../../apps/client/src/boss-redesign/twins/face";
 import { onFace } from "../../apps/client/src/boss-redesign/twins/shape";
 import { AT_REST as RAM } from "../../scripts/boss-redesign/page/cragmuff-moves";
@@ -292,7 +292,7 @@ describe("the twins' cores", () => {
       0,
       twin,
       undefined,
-      TWINS_A.build,
+      TWINS_PLUG.build,
     );
     const lips = onFace(pre, 0, 0, MOUTH.y);
     expect(core.y - head.y - RING).toBeGreaterThan(lips.y);

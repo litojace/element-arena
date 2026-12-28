@@ -33,6 +33,8 @@ export interface BossAnchors {
   tail?: Spot;
   /** The top of its back or shell; Lumiwick's: the tip of the flame on its crown. */
   back?: Spot;
+  /** The Storm Twins': where their current leaves them, Fizz's prongs and Crackle's outlet. */
+  plug?: Spot;
   /** The way it faces, 0..7 (45° steps, 0 = towards the camera, 2 = right). */
   facing: number;
 }

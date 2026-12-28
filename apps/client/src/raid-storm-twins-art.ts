@@ -1,4 +1,8 @@
-import { paintVectorTwin, twinsCastShade } from "./boss-vector-twins-rig";
+import {
+  paintVectorTwin,
+  twinsCastShade,
+  twinsJoin,
+} from "./boss-vector-twins-rig";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
@@ -526,9 +530,15 @@ export function drawStormTwins(
   m.phase = r.phase;
   const dead = r.result === "victory";
   if (dead && m.deathAt < 0) m.deathAt = t;
+  const grounds = (r.twins ?? []).map(({ id }) =>
+    state.players.find((p) => p.id === id),
+  );
   for (const [i, meta] of (r.twins ?? []).entries()) {
-    const p = state.players.find((p) => p.id === meta.id);
+    const p = grounds[i];
     if (!p) continue;
+    const other = grounds[1 - i],
+      partner =
+        dead && other ? { x: other.x - p.x, y: other.y - p.y } : undefined;
     const old = m.hp.get(p.id);
     if (old !== undefined && p.hp < old) {
       cues.push(
@@ -539,7 +549,9 @@ export function drawStormTwins(
     m.hp.set(p.id, p.hp);
     const life = bossLife(memory, state, p, clock, reduced);
     // Each twin draws on its own layer, sorted with the raiders by where it stands.
-    const g = at ? at(`twin-${i}`, p.y + 13) : memory;
+    // Beaten, a Fizz that ends up on Crackle is drawn just over it.
+    const over = !i && partner && twinsJoin() ? Math.max(0, partner.y) + 1 : 0,
+      g = at ? at(`twin-${i}`, p.y + 13 + over) : memory;
     const down = p.hp <= 0 && !dead;
     const fate = {
       down,
@@ -591,6 +603,7 @@ export function drawStormTwins(
       hurtFace: life.hurtFace,
       ...fate,
       stance,
+      partner,
     });
     if (twin && !down && !dead)
       paintBossAura(g, "storm-twins", twin.core.x, twin.core.y, life, 1, !!i);

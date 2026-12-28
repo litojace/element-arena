@@ -30,3 +30,10 @@ Beside the first 2.0 drawing, design A: `prismell-rig-2.webp`.
 - The tools in `scripts/boss-redesign/` show it as the look `disco` and design
   A as `a`. `clip.ts <outDir> prismell-attacks disco` films it in a raid beside
   version 1 (`MOTION=reduced` with Reduce motion on).
+
+## Its paintings
+
+The raid splash and avatars 023, 049 and 075, before and after, then in the
+game's own screens (`scripts/prismell-art/`):
+
+![Before and after](prismell-paintings.webp)
