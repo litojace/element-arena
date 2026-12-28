@@ -28,3 +28,7 @@ const COMES = 0.3;
  * `until`. */
 export const barShown = (from: number, seconds: number, until = Infinity) =>
   Math.min(1, Math.max(0, Math.min(seconds - from, until - seconds) / COMES));
+
+/** Where a line goes when a boss's fight fills the picture under its bar: on
+ * the bare floor below, of one size (px). */
+export const ON_FLOOR = { top: 1470, most: 80 };

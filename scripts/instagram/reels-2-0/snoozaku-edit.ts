@@ -2,7 +2,7 @@
  * pairs of eyes, with their words and song. */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
-import { UNDER_BAR } from "./boss-bar";
+import { ON_FLOOR, UNDER_BAR } from "./boss-bar";
 import { ultimatesCast } from "./named-moves";
 import { opened } from "./opened";
 import { OPENS } from "./openings";
@@ -20,10 +20,6 @@ const SHOWS = {
   wrong: SNOOZAKU_REEL[WRONG_FILM].seconds - OPENS,
   friend: SNOOZAKU.opensOut,
 };
-/** Every line is on the bare floor below: over the fight, the stars of a solved
- * code and Tidefin are behind it. */
-const FLOOR = { top: 1470, most: 80 };
-
 export const SNOOZAKU_EDITS: Record<string, Reel> = {
   snoozaku: opened(
     "snoozaku",
@@ -57,32 +53,33 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
           sound: 0,
         },
       ],
+      // Not over the fight: the stars of a solved code and Tidefin are there.
       lines: [
-        { text: "Wrong sign. Everybody pays.", ...FLOOR, on: [0, 0] },
-        { text: "What three of you see", ...FLOOR, on: [1, 1] },
+        { text: "Wrong sign. Everybody pays.", ...ON_FLOOR, on: [0, 0] },
+        { text: "What three of you see", ...ON_FLOOR, on: [1, 1] },
         {
           text: "What one of you sees",
-          ...FLOOR,
+          ...ON_FLOOR,
           on: [2, 2],
           stays: SNOOZAKU.opensOut,
         },
         {
           text: "So talk to each other!",
-          ...FLOOR,
+          ...ON_FLOOR,
           on: [2, 2],
           after: SNOOZAKU.calls[0] + 0.1,
           stays: SNOOZAKU.wakes - SNOOZAKU.calls[0] - 0.3,
         },
         {
           text: "Good morning!",
-          ...FLOOR,
+          ...ON_FLOOR,
           on: [2, 2],
           after: SNOOZAKU.wakes,
           stays: 1,
         },
         {
           text: "...five more minutes.",
-          ...FLOOR,
+          ...ON_FLOOR,
           on: [2, 2],
           after: SNOOZAKU.dozes + 0.25,
         },

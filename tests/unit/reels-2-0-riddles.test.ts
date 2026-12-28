@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { callsOnCue, secretsOf } from "../../scripts/instagram/reels-2-0/dream";
 import { LUMIWICK } from "../../scripts/instagram/reels-2-0/lumiwick-reel";
 import { play } from "../../scripts/instagram/reels-2-0/play";
-import { PRISMELL } from "../../scripts/instagram/reels-2-0/prismell-reel";
+import {
+  PRISMELL,
+  SHIELD,
+  TAKES,
+} from "../../scripts/instagram/reels-2-0/prismell-reel";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { seenBy } from "../../scripts/instagram/reels-2-0/round";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
@@ -87,10 +91,32 @@ describe("Snoozaku's code", () => {
 
 describe("the other bosses' riddles", () => {
   it("Prismell's shield bursts once somebody has carried the light", () => {
-    const { first } = kept("prismell-heart");
-    const bursts = first((s) => s.raid.exposedUntil > s.time);
-    expect(bursts).toBeGreaterThan(PRISMELL.carries);
-    expect(bursts).toBeLessThan(PRISMELL.carries + 2);
+    const { first } = kept("prismell-light");
+    expect(first((s) => s.raid.lightLinks?.length > 1)).toBeCloseTo(
+      PRISMELL.carries,
+      1,
+    );
+    expect(first((s) => s.raid.exposedUntil > s.time)).toBeCloseTo(
+      PRISMELL.bursts,
+      1,
+    );
+  });
+
+  it("the same lance takes next to nothing off the shield, and all its worth once it has burst", () => {
+    const lance = (name: string) => {
+      const { snaps, first } = kept(name);
+      const struck = (s: any) =>
+        s.events.find(
+          (e: any) => e.kind === "hit" && e.abilityId === "skyline-lance",
+        );
+      return { at: first(struck), takes: struck(snaps.find(struck)).value };
+    };
+    const shielded = lance("prismell-shield");
+    expect(shielded.at).toBeCloseTo(SHIELD.lands, 1);
+    expect(shielded.takes).toBe(TAKES.shielded);
+    const open = lance("prismell-light");
+    expect(open.at).toBeCloseTo(PRISMELL.lands, 1);
+    expect(open.takes).toBe(TAKES.open);
   });
 
   it("Lumiwick flies, and comes down when all three fires burn", () => {
