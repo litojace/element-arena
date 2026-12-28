@@ -202,7 +202,6 @@ their new bodies still draw points of their own; they are listed in
 
 | Boss      | Annoyed                                      | Furious                                            |
 | --------- | -------------------------------------------- | -------------------------------------------------- |
-| Cragmuff  | a shut frown, brows down, steam              | clenched flat teeth, thick brows, wide nostrils    |
 | Tidelotl  | a pout, gills up, darker skin, drops leap    | slit eyes, gills flared, deep blue, its spots lit  |
 | Snoozaku  | one eye opens, tufts along its back          | teeth, its fur on end, a constellation on its coat |
 | Prismell  | a pout, loose mirrors, seams alight          | hot colors, teeth, its mirrors stand on end        |

@@ -47,8 +47,6 @@ function settle(P: CragmuffPose, c: CragmuffCue) {
   const phase = Math.round(c.phase);
   P.expr = FACES[phase]?.[P.expr] ?? P.expr;
   P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
-  // He runs at you shouting, in every chapter.
-  if (c.charging) P.mouth = "roar";
   const at = POSTURE[phase];
   if (!at || c.stagger || c.dazed) return;
   // An attack's own pose takes over from the moment it winds up.
@@ -76,14 +74,14 @@ const giltTint = (piece: string) => (FLEECE.test(piece) ? 0xffd260 : 0xffffff);
 /** Off which way each nostril's steam blows, per view (front, ¾, side). */
 const BLOWS: Pt[][] = [
   [
-    { x: -36, y: -2 },
-    { x: 36, y: -2 },
+    { x: -31, y: 9 },
+    { x: 31, y: 9 },
   ],
   [
-    { x: -24, y: 9 },
-    { x: 36, y: -1 },
+    { x: -14, y: 17 },
+    { x: 33, y: 8 },
   ],
-  [{ x: 38, y: 1 }],
+  [{ x: 36, y: 6 }],
 ];
 
 /** `nostrils` from the head's middle and `back` from the floor, per view. */

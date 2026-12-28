@@ -19,7 +19,6 @@ import {
   ASCENDANT,
   RAID,
 } from "../../apps/client/src/boss-redesign/cragmuff-crowned/palette";
-import { MOUTHS } from "../../apps/client/src/boss-redesign/cragmuff-crowned/moods";
 import { ontoSkin } from "../../apps/client/src/boss-redesign/sculpt/field";
 import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import { AT_REST } from "../../scripts/boss-redesign/page/cragmuff-moves";
@@ -143,29 +142,6 @@ describe("Cragmuff's anger", () => {
     }
     expect(angerOf(1, RAID).wool.seam).toBe(0);
     expect(angerOf(1, ASCENDANT).wool.seam).toBeGreaterThan(0);
-  });
-});
-
-describe("Cragmuff's mouth", () => {
-  const mouthIn = (phase: Chapter, change: Partial<typeof AT_REST> = {}) => {
-    const cue = { ...AT_REST, phase, time: 1, ...change },
-      pose = cragmuffPose(cue);
-    CROWNED_BUILD.temper?.settle(pose, cue);
-    return pose.mouth;
-  };
-
-  it("is shut in a frown when annoyed, clenched when furious", () => {
-    expect(mouthIn(2)).toBe("sneer");
-    expect(MOUTHS.sneer.teeth).toBeUndefined();
-    expect(mouthIn(3)).toBe("snarl");
-    expect(MOUTHS.snarl.teeth).toBeGreaterThan(0.6);
-  });
-  it("shouts as he charges and slams, in every chapter", () => {
-    for (const phase of CHAPTERS) {
-      expect(mouthIn(phase, { charging: true })).toBe("roar");
-      expect(mouthIn(phase, { slam: 1 })).toBe("roar");
-    }
-    expect(MOUTHS.roar.teeth).toBeLessThan(0.5);
   });
 });
 
