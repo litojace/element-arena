@@ -1,24 +1,25 @@
 /**
- * What lives on the pond in the close-up, over the painted scene: light on
- * the water, ripples, a duck about its day, dragonflies by day, fireflies
- * and the far lamps by night. None of it on Low but the lamps; all of it
- * calmer with Reduce motion. Everything fades in and out.
+ * What lives on the pond in the close-up, over the painted scene: the
+ * moving water and the light on it, a duck about its day, dragonflies by day,
+ * fireflies and the far lamps by night. On Low only the water, its light and
+ * the lamps; all of it calmer with Reduce motion. Everything fades in and out.
  */
-import { fadeInOut, riseThenThin } from "../../animation/fade-curves";
-import { LILIES } from "./backdrop";
 import { dragonflies, duck } from "./creatures";
-import { HORIZON, LAMPS, LIGHT, nearScale, viewFit } from "./scene-frame";
-import { PIECES } from "./pieces";
+import { HORIZON, LAMPS, viewFit } from "./scene-frame";
 import { glow, wrap, type Scene } from "./scene";
+import { type createFightWater, drawLightPath } from "./fight-water";
 
 type G = CanvasRenderingContext2D;
 
-export function drawLife(g: G, s: Scene) {
+export function drawLife(
+  g: G,
+  s: Scene,
+  water: ReturnType<typeof createFightWater>,
+) {
+  water.draw(g, s);
   if (s.night > 0) lampLight(g, s);
+  drawLightPath(g, s);
   if (s.low) return;
-  ripples(g, s);
-  glints(g, s);
-  lilyRings(g, s);
   duck(g, s);
   if (s.night < 0.5) dragonflies(g, s);
   else fireflies(g, s);
@@ -55,96 +56,6 @@ function lampLight(g: G, { w, h, time, night, low, calm }: Scene) {
       );
     }
   }
-  g.globalAlpha = a0;
-}
-
-/** Ripples: soft arcs coming nearer, wider and further apart near you. */
-function ripples(g: G, { w, h, time, night, calm }: Scene) {
-  const t = calm ? time * 0.4 : time,
-    hz = h * HORIZON,
-    q = Math.max(1, Math.min(w, h) / 390),
-    a0 = g.globalAlpha,
-    turned = Math.floor(t * 0.3),
-    ROWS = 11;
-  g.strokeStyle = night > 0.5 ? "#a9c4f4" : "#f2fcff";
-  g.lineCap = "round";
-  // Each arc keeps its place as it comes nearer: it is keyed on its own row
-  // (`id`), not the slot it sits in, so rows never jump when slots turn over.
-  for (let row = 0; row < ROWS; row++) {
-    const d = (row + wrap(t * 0.3)) / ROWS,
-      id = row - turned,
-      y = hz + 8 + (h - hz) * d * d,
-      len = (10 + d * 60) * q;
-    g.globalAlpha = a0 * 0.34 * fadeInOut(d, 0.12, 0.12);
-    g.lineWidth = (0.7 + d * 0.9) * q;
-    g.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const x =
-        wrap(i * 0.19 + id * 0.37 + Math.sin(id * 1.7) * 0.1) * w +
-        Math.sin(t * 0.8 + id + i) * 10;
-      g.moveTo(x - len / 2, y);
-      g.quadraticCurveTo(
-        x - len * 0.1,
-        y - 1.6 - d * 3.4 * q,
-        x + len / 2,
-        y + d,
-      );
-    }
-    g.stroke();
-  }
-  g.globalAlpha = a0;
-}
-
-/** The sun's or the moon's glints, in a path on the water under it. */
-function glints(g: G, { w, h, time, night, calm }: Scene) {
-  const t = calm ? time * 0.35 : time,
-    hz = h * HORIZON,
-    gx = w * LIGHT.x,
-    q = Math.max(1, Math.min(w, h) / 390),
-    a0 = g.globalAlpha;
-  g.fillStyle = night > 0.5 ? "#e3ebff" : "#fffbe8";
-  for (let i = 0; i < 64; i++) {
-    const d = wrap(i * 0.618) ** 1.5,
-      y = hz + (10 + (h - hz) * 0.72 * d) * 1,
-      x = gx + Math.sin(i * 12.9898) * (10 + d * 92) * q,
-      a = Math.sin(t * (1.6 + (i % 5) * 0.5) + i * 1.7);
-    if (a <= 0) continue;
-    const half = (1.6 + d * 8) * q * (0.6 + a * 0.4),
-      thick = (0.5 + d * 1.1) * q;
-    // A sliver of light, pointed at both ends.
-    g.globalAlpha = a0 * a * a * (0.95 - d * 0.45);
-    g.beginPath();
-    g.moveTo(x - half, y);
-    g.quadraticCurveTo(x, y - thick, x + half, y);
-    g.quadraticCurveTo(x, y + thick, x - half, y);
-    g.fill();
-  }
-  g.globalAlpha = a0;
-}
-
-/** Rings spreading from the near lilies, now and then. */
-function lilyRings(g: G, { w, h, time, calm }: Scene) {
-  const nk = nearScale(w, h),
-    a0 = g.globalAlpha;
-  g.strokeStyle = "#f2fcff";
-  g.lineWidth = 1.4;
-  LILIES.forEach(([lx, ly, size, id], i) => {
-    if (size < 0.6) return;
-    const a = wrap(time * (calm ? 0.12 : 0.28) + i * 0.37),
-      r = PIECES[id].w * 0.5 * size * nk;
-    g.globalAlpha = a0 * 0.4 * riseThenThin(a);
-    g.beginPath();
-    g.ellipse(
-      lx * w,
-      ly * h + r * 0.06,
-      r * (1 + a * 0.6),
-      r * (0.36 + a * 0.2),
-      0,
-      0,
-      7,
-    );
-    g.stroke();
-  });
   g.globalAlpha = a0;
 }
 
