@@ -8,12 +8,18 @@
 // lays them), the stones in the air nearest us, sparks of dust.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { dust } from "./dust";
+import { jet } from "./steam";
 import { LIT, SCENE, THROWN } from "./scene";
 
 /** Between his two hind hooves on his cutout, and how far the near one comes toward us. */
-const HOOVES = { down: 0.966, deep: 1.5 };
+const HOOVES = { down: 0.965, deep: 1.5 };
 /** His near hind hoof, from his own middle on the floor: the floor split there. */
 const STAMP = [-0.75, -0.7];
+/** His nostrils on his cutout, the near one first: across and down it. */
+const NOSTRILS = [
+  [0.747, 0.4605],
+  [0.786, 0.4575],
+] as const;
 const cragmuff = (x: number, z: number, tall: number): Stood => ({
   pose: "cragmuff",
   at: [x, 0, z],
@@ -53,7 +59,7 @@ const EYE: Vec = [0, 1.6, -13];
 const HERO: Picture = {
   size: [1536, 1024],
   eye: { from: EYE, to: [0, 4.25, 0], tall: 43.5, roll: 4 },
-  bosses: [cragmuff(-0.7, 0, 9.1)],
+  bosses: [cragmuff(-0.7, 0, 8.92)],
   places: {
     stump: [-6.3, 3.4, 3.6],
     whole0: [9.6, 11, 9],
@@ -92,7 +98,7 @@ export const CRAGMUFF: Poster = {
     portrait: {
       size: [600, 900],
       eye: { from: EYE, to: [0, 3.0, 0], tall: 53, roll: 4 },
-      bosses: [cragmuff(-0.45, 0, 8.7)],
+      bosses: [cragmuff(-0.45, 0, 8.53)],
       places: {
         stump: [-4.0, 3.4, 5.2],
         whole0: [5.6, 11, 12],
@@ -107,7 +113,16 @@ export const CRAGMUFF: Poster = {
       pen: 0.45,
     },
   },
-  over(c, { bosses: [{ at }] }, see) {
+  over(c, { bosses: [{ at }] }, see, on) {
     dust(c, see, at);
+    NOSTRILS.forEach((nostril, i) =>
+      jet(
+        c,
+        see(on(0, ...nostril)),
+        i ? 1 : -1,
+        i ? 0.86 : 0.42,
+        i ? 0.18 : 0.5,
+      ),
+    );
   },
 };

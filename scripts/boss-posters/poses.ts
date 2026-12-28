@@ -30,16 +30,16 @@ export const POSES: Record<string, PosterPose> = {
     finer: FINER,
     shines: "^gem",
     shown:
-      "^(bodyR|leg|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_idle|^mouth_1_pout|^gem",
+      "^(bodyR|leg|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_fierce|^mouth_1_roar|^gem",
     unseen: 0.04,
-    // The top of his slam, before he comes down, with the sulk he wears at rest:
-    // roaring, his fangs were too fierce (owner, 27 December).
+    // The top of his slam, before he comes down: furious, and funny with it, with
+    // no pointed tooth (owner, 27 December).
     cue: {
       turn: 35,
       clock: 0.6,
       reduced: true,
       slam: 0.95,
-      pose: { expr: "idle", mouth: "pout" },
+      pose: { expr: "fierce", mouth: "roar" },
     },
     seen: 7,
   },

@@ -17,7 +17,9 @@ import { paintFine } from "../../../apps/client/src/boss-redesign/sculpt/scene";
 
 /** The three-quarter view his pose shows. */
 const VIEW = 1,
-  YAW = 45 * DEG;
+  YAW = 45 * DEG,
+  /** His head pushed at us: a little forward, a little lower. */
+  THRUST = { x: 5, y: 7 };
 
 /** `down`: how many degrees the poster looks down on the floor he is on. */
 export function holdCragmuff(
@@ -36,7 +38,11 @@ export function holdCragmuff(
         v === VIEW
           ? {
               ...anchors,
-              headR: { ...anchors.headR, y: anchors.headR.y + risen },
+              headR: {
+                ...anchors.headR,
+                x: anchors.headR.x + THRUST.x,
+                y: anchors.headR.y + risen + THRUST.y,
+              },
             }
           : anchors,
       ),
