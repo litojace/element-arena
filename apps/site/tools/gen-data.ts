@@ -155,7 +155,7 @@ const RAID_ART: Record<
   "storm-twins": {
     side: "right",
     face: 52,
-    alt: "The Storm Twins hurl a chain of lightning at two climbers in glowing circles",
+    alt: "The Storm Twins, two living umbrellas, stretch a rope of lightning between their crooks",
   },
 };
 const lineup = RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id]);

@@ -328,7 +328,7 @@ export const raidData = {
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":
-    "A bouncy plug and a grumpy outlet, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
+    "A giddy umbrella and a grumpy, soggy one, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
   "raid.chapter.grumblecrag.1": "Wake the mountain",
   "raid.chapter.grumblecrag.1.objective":
     "Bait charges into pillars. Jump the slam.",
@@ -667,7 +667,7 @@ export const raidData = {
     "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
   "raid.reward.twin-spark": "Twin Spark",
   "raid.reward.twin-spark.description":
-    "A plug finally meets its outlet, and sparks fly everywhere",
+    "Two umbrellas touch tips, and sparks fly everywhere",
   "raid.reward.twin-spark.goal":
     "Feat: defeat both twins within 2 seconds of each other",
   "raid.reward.flashpoint": "Flashpoint",

@@ -308,7 +308,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "FizzとCrackle",
   "raid.info.storm-twins.signature": "双子を一緒に倒そう",
   "raid.info.storm-twins.blurb":
-    "はしゃぎ屋のプラグとムスッとしたコンセント、火花を散らす大親友。反対の電荷でペアを組んで、片方がもう片方を復活させる前に2体とも倒そう。",
+    "はしゃぎ屋の傘と、ずぶ濡れでムスッとした傘、火花を散らす大親友。反対の電荷でペアを組んで、片方がもう片方を復活させる前に2体とも倒そう。",
 
   "raid.chapter.grumblecrag.1": "山を起こせ",
   "raid.chapter.grumblecrag.1.objective": "突進を柱へ誘導。スラムはジャンプ。",
@@ -636,7 +636,7 @@ const lines: Lines<typeof raidData> = {
     "もこもこの雷雲の上に立つ。金と青のいなずまがゆっくり回る",
   "raid.reward.twin-spark": "ツインスパーク",
   "raid.reward.twin-spark.description":
-    "プラグがついにコンセントと出会って、火花がバチバチ飛び散る",
+    "傘の先と先がふれて、火花がバチバチ飛び散る",
   "raid.reward.twin-spark.goal": "偉業：双子を2秒以内に続けて倒す",
   "raid.reward.flashpoint": "引火点",
   "raid.reward.lone-conductor": "孤高のコンダクター",

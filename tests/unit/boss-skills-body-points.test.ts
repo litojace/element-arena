@@ -21,7 +21,7 @@ import {
 } from "../../apps/client/src/boss-skills/snoozaku/clouds";
 import {
   chestOf,
-  plugsOf,
+  tiesOf,
   TWIN_FEET,
 } from "../../apps/client/src/boss-skills/storm-twins/twins";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
@@ -136,7 +136,7 @@ describe("where an attack leaves the body", () => {
         { id: "crackle", raidBoss: true, hp: 1, x: 900, y: 430 },
       ],
       check = (stage: Stage) => {
-        expect(plugsOf(stage)).toEqual([64, 64]);
+        expect(tiesOf(stage).map(({ up }) => up)).toEqual([64, 64]);
         for (const [seat, up] of [50, 80].entries())
           noteBossAnchors(
             stage.fx.scene,
@@ -144,7 +144,7 @@ describe("where an attack leaves the body", () => {
             body({ core: { x: 0, y: twins[seat].y + TWIN_FEET - up } }),
             seat,
           );
-        expect(plugsOf(stage)).toEqual([50, 80]);
+        expect(tiesOf(stage).map(({ up }) => up)).toEqual([50, 80]);
         expect(chestOf(stage)).toBe(50);
       };
     pictured(
