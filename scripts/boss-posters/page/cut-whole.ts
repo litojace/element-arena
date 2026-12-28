@@ -1,0 +1,37 @@
+// In the harness page: a boss's parts laid back together as one picture, and
+// a second one of where it gives off light.
+import { cutBoss } from "../../boss-redesign/page/cut-boss";
+import { blank, context } from "../../boss-redesign/page/posed-boss";
+import type { PosterPose } from "../poses";
+
+const load = async (url: string) => {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+};
+export async function cutWhole(pose: PosterPose) {
+  const parts = (await cutBoss(pose)).filter((p) => !p.glows),
+    shining = new RegExp(pose.shines),
+    images = await Promise.all(parts.map((p) => load(p.url))),
+    { width, height } = images[0],
+    boss = blank(width, height),
+    shines = blank(width, height);
+  context(shines).fillRect(0, 0, width, height);
+  images.forEach((image, i) => {
+    context(boss).drawImage(image, 0, 0);
+    // A part in front darkens the mask where it hides one that shines.
+    const own = blank(width, height),
+      c = context(own);
+    c.drawImage(image, 0, 0);
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = shining.test(parts[i].part) ? "#fff" : "#000";
+    c.fillRect(0, 0, width, height);
+    context(shines).drawImage(own, 0, 0);
+  });
+  return {
+    boss: boss.toDataURL(),
+    shines: shines.toDataURL(),
+    size: [width, height],
+  };
+}
