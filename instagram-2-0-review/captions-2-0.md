@@ -13,7 +13,7 @@ Check every name and line again against main on the day 2.0 goes out. No coin am
 
 ## 31 Raid bosses (feed, story)
 
-**Parked: the pictures are out of date.** The three `31-raid-bosses-*.jpg` still say Tidelotl and show its old look; it is Crabalot in 2.0 (owner, 28 Dec). Redraw them once all seven bosses' looks are final, and check its epithet and tip against the 2.0 code then.
+**Parked: the pictures are out of date.** The three `31-raid-bosses-*.jpg` still say Tidelotl; it is Crabalot in 2.0 (owner, 28 Dec), and its look may change too. Redraw them once all seven bosses' looks are final, and check its epithet and tip against the 2.0 code then.
 
 ```
 7 raid bosses. All new looks. 👀✨
