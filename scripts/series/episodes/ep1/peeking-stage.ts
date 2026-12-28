@@ -9,7 +9,7 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { LISTENS } from "../../props/lid-poses";
+import { LISTENS, POST_AT } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { PEEK } from "./peeking";
 
@@ -161,12 +161,13 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ hop: 0, tip: 0, lid: 0 }),
+      boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
       emberAt: (t) =>
         1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7),
       peekAt: (t) => (t < PEEK.toBoth ? 1 : 0),
       nutAt,
+      postAt: POST_AT,
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []

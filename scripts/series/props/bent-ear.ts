@@ -17,8 +17,9 @@ const EAR = { x: -45, y: -50.6, round: 24.6 } as const;
 const BENDS = -2;
 /** The wood under that ear, about the middle of the lid's depth. */
 const WOOD = 494;
-/** The lid's end there: past it that ear has nothing under it. */
-const LID_LEFT = 547.5;
+/** The lid's end there, from the box's middle: past it that ear has nothing
+ *  under it. */
+const LID_END = -52.5;
 /** How far down it hangs past that end, how far from the end it is lowest, how
  *  far on the wood its line leaves it, and how far on the wood its fur is
  *  drawn out by that. It begins to when so much of it is flat past the end,
@@ -38,7 +39,8 @@ const edgeOf = ({ x, y }: Point, at: number) =>
 /** `at.neck` says where its head is, in the room's units. */
 export function drawBentEar(studio: Studio, p: Placed, at: OverTheLid) {
   const { c } = studio,
-    { neck, bent } = at;
+    { neck, bent } = at,
+    lidLeft = at.box + LID_END;
   const middle = new DOMMatrix()
     .translate(neck.x, neck.y)
     .rotate((neck.turn * 180) / Math.PI)
@@ -53,25 +55,25 @@ export function drawBentEar(studio: Studio, p: Placed, at: OverTheLid) {
     lay({ ...studio, c: on }, p, EARS, "head", "left");
     on.restore();
   };
-  const deep = neck.before ? middle.y + EAR.round - WOOD : -Infinity,
+  const deep = at.onLid ? middle.y + EAR.round - WOOD : -Infinity,
     near = clamp(1 + deep / 10);
-  if (near) shadeWood(studio, middle.x, near);
+  if (near) shadeWood(studio, middle.x, near, lidLeft);
   if (deep <= 0) return layIt(c);
   const flat = Math.sqrt(EAR.round ** 2 - (EAR.round - deep) ** 2),
-    past = LID_LEFT - (middle.x - flat),
+    past = lidLeft - (middle.x - flat),
     hangs = ease(past, HANGS.begins, HANGS.wholly),
     left = middle.x - EAR.round,
-    lowest = LID_LEFT - HANGS.lowest,
+    lowest = lidLeft - HANGS.lowest,
     low = mix(WOOD, edgeOf(middle, lowest) + HANGS.down, hangs);
   /** Its lowest line, from the right end of what lies on the wood. */
   const underside = new Path2D();
   underside.moveTo(middle.x + flat - 2.2, WOOD);
   if (!hangs) underside.lineTo(middle.x - flat + 1, WOOD);
   else {
-    underside.lineTo(LID_LEFT + HANGS.leaves, WOOD);
+    underside.lineTo(lidLeft + HANGS.leaves, WOOD);
     underside.bezierCurveTo(
-      ...([LID_LEFT - 0.5, WOOD] as const),
-      ...([LID_LEFT - 1.5, low] as const),
+      ...([lidLeft - 0.5, WOOD] as const),
+      ...([lidLeft - 1.5, low] as const),
       ...([lowest, low] as const),
     );
   }
@@ -106,10 +108,15 @@ export function drawBentEar(studio: Studio, p: Placed, at: OverTheLid) {
   c.stroke(underside);
 }
 /** Its shadow gathers as it comes down on the wood, and is only there. */
-function shadeWood({ c, contactShadow }: Studio, x: number, near: number) {
+function shadeWood(
+  { c, contactShadow }: Studio,
+  x: number,
+  near: number,
+  lidLeft: number,
+) {
   c.save();
   c.beginPath();
-  c.rect(LID_LEFT, WOOD - 40, 120, 80);
+  c.rect(lidLeft, WOOD - 40, 120, 80);
   c.clip();
   contactShadow(x + 1, WOOD + 0.6, 15 * near, 0.8 * near);
   c.restore();

@@ -1,19 +1,45 @@
-/** A paw that comes up behind the box for its lid stays under the face over it. */
 import { describe, expect, it } from "vitest";
-import { pawLands } from "../../scripts/series/props/lid-poses";
+import {
+  HUSHES,
+  LISTENS,
+  onItsWay,
+  UP,
+} from "../../scripts/series/props/lid-poses";
 
-/** Over the lid's edge, in the place's units: higher is on a cheek or an eye. */
-const FACE = 17;
+/** Sharper than this an elbow cannot be drawn whole (props/arm-outline.ts). */
+const SHARPEST = 145;
+const POSES = { UP, LISTENS, HUSHES };
+const WAYS = [
+  [UP, LISTENS],
+  [LISTENS, HUSHES],
+] as const;
+const steps = Array.from({ length: 21 }, (_, i) => i / 20);
 
-describe("a paw that lands on the lid", () => {
-  const ups = Array.from({ length: 61 }, (_, i) => pawLands(i / 60, 600, 0.2));
-
-  it("never rises over the face behind it", () => {
-    expect(Math.max(...ups.map(({ up }) => up))).toBeLessThan(FACE);
+describe("Voltkit at the lid", () => {
+  it.each(Object.entries(POSES))("has both arms, each whole: %s", (_, at) => {
+    expect(at.arms.map(({ arm }) => arm)).toEqual(["armL", "armR"]);
+    for (const { bones } of at.arms)
+      expect(Math.abs(bones.fore - bones.upper)).toBeLessThan(SHARPEST);
   });
-  it("begins behind the lid, and ends on its edge", () => {
-    expect(ups[0]).toMatchObject({ up: -6, before: false });
-    expect(ups.at(-1)).toMatchObject({ before: true });
-    expect(ups.at(-1)!.up).toBeCloseTo(0);
+
+  it("keeps the box and what it stands on where they are", () => {
+    for (const at of [LISTENS, HUSHES]) {
+      expect(at.box).toBe(UP.box);
+      expect(at.side).toBe(UP.side);
+      expect(at.body.legs).toEqual(UP.body.legs);
+    }
+  });
+
+  it.each(WAYS)("goes from one pose to the next without a jump", (a, b) => {
+    const way = steps.map((k) => onItsWay(a, b, k));
+    expect(way[0].neck).toEqual(a.neck);
+    expect(way.at(-1)!.neck).toEqual(b.neck);
+    way.slice(1).forEach((at, i) =>
+      at.arms.forEach(({ bones }, j) => {
+        const before = way[i].arms[j].bones;
+        expect(Math.abs(bones.upper - before.upper)).toBeLessThan(15);
+        expect(Math.abs(bones.fore - before.fore)).toBeLessThan(15);
+      }),
+    );
   });
 });
