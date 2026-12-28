@@ -92,7 +92,8 @@ const SHOWS = CLASSIC
       windup: { eyes: "peek", pieces: [/^cap_\d_blown$/, /^mouth_\d_snarl$/] },
       slam: { eyes: "wide", pieces: [/^mouth_\d_roar$/] },
       bubbles: { pieces: [/^mouth_\d_o$/] },
-      stars: { eyes: "asleep", pieces: [/^glow_gold$/] },
+      // (Asleep still; now and then, troubled by a bad dream.)
+      stars: { pieces: [/^eyes_\d_(asleep|troubled)$/, /^glow_gold$/] },
       snore: { eyes: "asleep", pieces: [/^mouth_\d_snore$/, /^zed$/] },
       dream: { eyes: "asleep", pieces: [/^zed$/, /^glow_gold$/] },
       woken: { eyes: "wide", pieces: [/^mouth_\d_o$/, /^glow_gold$/] },
@@ -110,15 +111,18 @@ const SHOWS = CLASSIC
 type Moment = keyof typeof SHOWS;
 function showsMoment(
   at: Moment,
-  { expr, frames }: Awaited<ReturnType<typeof rig>>,
+  { expr, frames, view }: Awaited<ReturnType<typeof rig>>,
 ) {
   const { eyes, pieces }: { eyes?: string; pieces: RegExp[] } = SHOWS[at];
   if (eyes) expect(expr, at).toBe(eyes);
-  for (const piece of pieces)
+  for (const piece of pieces) {
+    // Turned from us, its face is out of sight.
+    if (view > 2 && /mouth|eyes|trunk/.test(piece.source)) continue;
     expect(
       frames.filter((f) => piece.test(f)).length,
       `${at}: ${piece}`,
     ).toBeGreaterThan(0);
+  }
 }
 /** The boss's rig this frame: facing, view, expression, visible images, atlas size. */
 const rig = (page: Page) =>
