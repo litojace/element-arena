@@ -315,6 +315,28 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.new": "MỚI",
   "plaza.fish.firstCatch": "Lần đầu câu được!",
   "plaza.fish.youCaught": "Bạn câu được",
+  "plaza.fish.guide.name": "Cách câu cá",
+  "plaza.fish.guide.tab": "Cách câu",
+  "plaza.fish.guide.back": "Quay lại",
+  "plaza.fish.guide.next": "Tiếp",
+  "plaza.fish.guide.start": "Câu thôi",
+  "plaza.fish.guide.close": "Đóng hướng dẫn",
+  "plaza.fish.guide.step": "Thẻ {n} trên {max}",
+  "plaza.fish.guide.cast.title": "Quăng câu rồi chill",
+  "plaza.fish.guide.cast.text":
+    "Chạm {cast} rồi canh cái phao. Cá rỉa nhẹ chưa tính đâu nha: kéo sớm quá là cá bơi mất.",
+  "plaza.fish.guide.bite.title": "Phao chìm? Chạm liền!",
+  "plaza.fish.guide.bite.text":
+    "Phao chìm xuống và dấu ! đỏ hiện lên là cá cắn câu rồi. Chạm nhanh nha, chỉ có khoảng {seconds}\u00a0giây thôi!",
+  "plaza.fish.guide.fight.title": "Giữ trong vùng xanh",
+  "plaza.fish.guide.fight.text":
+    "Giữ để kéo, thả tay để nới dây. Thanh bên cạnh cho biết cá đã gần tới đâu: đầy thanh là cá về tay bạn!",
+  "plaza.fish.guide.fight.tight": "Căng quá: đứt dây",
+  "plaza.fish.guide.fight.green": "Vừa đẹp",
+  "plaza.fish.guide.fight.loose": "Chùng quá: cá bơi mất",
+  "plaza.fish.guide.day.title": "Mỗi ngày tính {max} con",
+  "plaza.fish.guide.day.text":
+    "{max} con đầu tiên mỗi ngày được tính quà, nhiệm vụ và vào Sổ. Sau đó chỉ loài mới toanh mới được tính. Đếm lại từ đầu lúc 0 giờ, giờ Pacific.",
   "plaza.fish.tabFish": "Cá",
   "plaza.fish.filterAll": "Tất cả",
   "plaza.fish.note":

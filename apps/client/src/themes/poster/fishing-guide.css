@@ -1,0 +1,285 @@
+/* Poster: the fishing guide (plaza/fishing-guide/), the popup of a player's
+   first time at the pond and the Fish book's third tab. One layout for both:
+   the picture on the left with the fishing screen's own buttons and gauge
+   live over it, the words and the row of buttons on the right. */
+:root[data-ui="poster"] .plaza-layer .pz-guide {
+  /* The picture is 4:3 and as tall as the guide. */
+  --guide-pic: min(100cqh * 4 / 3, 54cqw);
+  height: calc(var(--guide-pic) * 3 / 4);
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide[hidden] {
+  display: none;
+}
+/* Every card lies in the same place, so nothing jumps between them; the one
+   shown fades in over the one before. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-cards {
+  display: contents;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-card {
+  grid-area: 1 / 1 / 3 / 2;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--guide-pic) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-card.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic {
+  position: relative;
+  container-type: size;
+  width: var(--guide-pic);
+  aspect-ratio: 4 / 3;
+  align-self: center;
+  overflow: hidden;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The words: only read, on the panel's ink. They end over the buttons. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-words {
+  min-width: 0;
+  padding-bottom: 52px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(30px * var(--text-scale, 1));
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words p {
+  margin: 8px 0 0;
+  color: var(--paper);
+  font-size: calc(18px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Back, where you are, Next (on the last card the gold start in its place).
+   A button with nothing to do keeps its room and isn't there. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-foot {
+  grid-area: 2 / 1;
+  z-index: 1;
+  justify-self: end;
+  width: calc(100% - var(--guide-pic) - 16px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-foot .ui-btn {
+  min-height: 44px;
+  min-width: 0;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-foot .ui-btn.off {
+  visibility: hidden;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-guide-foot
+  :is([data-guide="next"], [data-guide="start"]) {
+  grid-area: 1 / 3;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-step {
+  grid-area: 1 / 2;
+  text-align: center;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What lies over the pictures, sized by the picture: the round button as it
+   is on the fishing screen, the day's count, the gauge and its words. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic .pz-fish-act[data-kind] {
+  right: 3cqw;
+  bottom: 4cqw;
+  width: 23cqw;
+  height: 23cqw;
+  font-size: 4.2cqw;
+}
+/* The count in its own look (plaza.css), larger. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-day {
+  --text-scale: 2.6;
+  --count-tall: 1.5;
+  position: absolute;
+  right: 7cqw;
+  bottom: 8cqw;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-day {
+  --text-scale: 1.9;
+  --count-tall: 1.1;
+}
+/* As wide as its words ("Hôm nay"), or they hang out of the picture. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-day .pz-round {
+  width: max-content;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Beside the gauge, each at the height it speaks of (gauge-demo.ts, GAUGE). */
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic .pz-guide-over > i {
+  position: absolute;
+  left: 23cqw;
+  max-width: 46cqw;
+  text-wrap: balance;
+  transform: translateY(-50%);
+  color: var(--bare-ink);
+  font-size: max(11px, 3.9cqw);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic .pz-guide-over > .tight {
+  top: 32%;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic .pz-guide-over > .green {
+  top: 56%;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-pic .pz-guide-over > .loose {
+  top: 81%;
+  /* Clear of the reel. */
+  max-width: 36cqw;
+}
+
+/* ── The popup ── In the fishing HUD, between the header's row and Leave,
+   which stays in use under it. The rest of the HUD waits: there is no line
+   out, and one gold button at a time. */
+:root[data-ui="poster"] .plaza-layer .pz-fishguide {
+  position: absolute;
+  top: var(--hud-row2);
+  right: var(--hud-x-r);
+  /* Leave's height (plaza.css .pz-fish-exit), its shadow and air. */
+  bottom: calc(var(--hud-y-b) + 3em + 14px);
+  left: var(--hud-x-l);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: pz-fadein 0.25s;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishguide {
+  bottom: calc(var(--hud-y-b) + 40px + 12px);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishguide[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel {
+  position: relative;
+  box-sizing: border-box;
+  container-type: size;
+  width: min(900px, 100%);
+  /* As tall as its picture at that width. */
+  height: min(381px, 100%);
+  padding: 14px;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+}
+/* Its name and × head the words' column, so the picture has the height. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel header {
+  --guide-pic: min(100cqh * 4 / 3, 54cqw);
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+  left: calc(14px + var(--guide-pic) + 16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel header > b {
+  min-width: 0;
+  color: var(--ui-dim);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 700;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel .x {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel .x svg {
+  width: 18px;
+  height: 18px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel .pz-guide-words {
+  padding-top: 52px;
+}
+
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-fishhud[data-guide]
+  > :is(.pz-fish-hint, .pz-fish-side, .pz-fish-act) {
+  display: none;
+}
+
+/* ── The Fish book's tab ── */
+:root[data-ui="poster"] .plaza-layer [data-tab="guide"] .pz-fishbook-body {
+  container-type: size;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+/* Phones: smaller words, less air. */
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-panel {
+  padding: 10px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-panel header {
+  top: 10px;
+  right: 10px;
+  left: calc(10px + var(--guide-pic) + 12px);
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-card {
+  column-gap: 12px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-foot {
+  width: calc(100% - var(--guide-pic) - 12px);
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-panel .pz-guide-words {
+  padding-top: 44px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-words h3 {
+  font-size: calc(19px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-words p {
+  margin-top: 4px;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.36;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-foot .ui-btn {
+  font-size: calc(13px * var(--text-scale, 1));
+}

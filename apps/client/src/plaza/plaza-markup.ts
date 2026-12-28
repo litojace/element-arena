@@ -11,6 +11,7 @@ import { stickerMarkup, stickerName } from "../story/stickers/sticker-view";
 import { t } from "../i18n";
 import { hubIcon as I } from "../hub-art/icons";
 import { esc, iconButton } from "../ui/components";
+import { ROD_ICON } from "./fish-hud-parts";
 import { ALBUM_LIMIT } from "./plaza-album";
 
 /** The emotes on the wheel, in order (keys 1-8 send them). */
@@ -71,7 +72,8 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
         <span class="pz-round pz-fish-today" id="pz-fish-today" role="status" aria-label="${t("plaza.fish.todayAria")}"></span>
         <button type="button" class="pz-round" id="pz-fish-book2" aria-label="${t("plaza.fish.book")}">${I("fish")}<small>${t("plaza.fish.bookButton")}</small></button>
       </div>
-      <button type="button" class="pz-fish-act" id="pz-fish-act"><svg class="ico-rod" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 25 5" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="23" r="3.2" fill="#3a2a1a"/><path d="M25 5q4 9 0 17" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="25" cy="23.5" r="2.6" fill="#ef4f61" stroke="#fff" stroke-width="1"/></svg><b></b><kbd>E</kbd></button>
+      <button type="button" class="pz-fish-act" id="pz-fish-act">${ROD_ICON}<b></b><kbd>E</kbd></button>
+      <div class="pz-fishguide" id="pz-fishguide" role="dialog" aria-label="${t("plaza.fish.guide.name")}" hidden></div>
     </div>
     <div class="pz-fishbook" id="pz-fishbook" role="dialog" aria-modal="true" aria-label="${t("plaza.fish.book")}" hidden>
       <section class="pz-fishbook-panel">
@@ -79,6 +81,7 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
         <div class="pz-fishbook-body">
           <div class="pz-fishbook-rail" id="pz-fishbook-rail" role="group" aria-label="${t("plaza.fish.book")}"></div>
           <ul class="pz-fishbook-list" id="pz-fishbook-list"></ul>
+          <div class="pz-guide" id="pz-fishbook-guide" hidden></div>
         </div>
       </section>
     </div>

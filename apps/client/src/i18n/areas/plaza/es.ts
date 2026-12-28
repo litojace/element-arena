@@ -317,6 +317,28 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.new": "NUEVO",
   "plaza.fish.firstCatch": "¡Primera pesca!",
   "plaza.fish.youCaught": "Pescaste",
+  "plaza.fish.guide.name": "Cómo pescar",
+  "plaza.fish.guide.tab": "Cómo",
+  "plaza.fish.guide.back": "Atrás",
+  "plaza.fish.guide.next": "Siguiente",
+  "plaza.fish.guide.start": "A pescar",
+  "plaza.fish.guide.close": "Cerrar la guía",
+  "plaza.fish.guide.step": "Tarjeta {n} de {max}",
+  "plaza.fish.guide.cast.title": "Lanza y relájate",
+  "plaza.fish.guide.cast.text":
+    "Toca {cast} y mira el flotador. Un mordisquito no cuenta: si jalas muy pronto, el pez se va nadando.",
+  "plaza.fish.guide.bite.title": "¿Se hunde? ¡Toca!",
+  "plaza.fish.guide.bite.text":
+    "Picó cuando el flotador se hunde y sale el ! rojo. Toca rápido: ¡tienes como {seconds}\u00a0seg!",
+  "plaza.fish.guide.fight.title": "Quédate en lo verde",
+  "plaza.fish.guide.fight.text":
+    "Mantén para recoger, suelta para aflojar. La barra de al lado muestra qué tan cerca está el pez: ¡llénala y es tuyo!",
+  "plaza.fish.guide.fight.tight": "Muy tenso: se rompe",
+  "plaza.fish.guide.fight.green": "Perfecto",
+  "plaza.fish.guide.fight.loose": "Muy flojo: se escapa",
+  "plaza.fish.guide.day.title": "Cuentan {max} peces al día",
+  "plaza.fish.guide.day.text":
+    "Tus primeros {max} del día cuentan para premios, la misión y tu Libro. Después, solo cuenta una especie nueva. Se reinicia a medianoche, hora del Pacífico.",
   "plaza.fish.tabFish": "Peces",
   "plaza.fish.filterAll": "Todos",
   "plaza.fish.note":
