@@ -3,7 +3,6 @@
 // where the rest takes the scene's light.
 import type { CutOrder } from "../boss-redesign/page/cut-boss";
 import type { HeldTwin } from "./page/hold-twin";
-import type { CragmuffHold } from "./page/hold-cragmuff";
 import type { CatHold } from "./page/hold-inkpurr";
 
 export interface PosterPose extends Omit<CutOrder, "reshape"> {
@@ -16,8 +15,6 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   held?: HeldTwin;
   /** Cragmuff and Prismell: how far down on their feet the poster looks, in degrees. */
   seen?: number;
-  /** Cragmuff: how he differs from his rig. */
-  ram?: CragmuffHold;
   /** Inkpurr: how he differs from his rig. */
   cat?: CatHold;
 }
@@ -79,8 +76,8 @@ export const POSES: Record<string, PosterPose> = {
     shown:
       "^(bodyR|leg|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_fierce|^mouth_1_roar|^gem",
     unseen: 0.04,
-    // The top of his slam, before he comes down: furious, and funny with it, with
-    // no pointed tooth (owner, 27 December).
+    // The top of his slam, before he comes down. The rig still lays the parts of
+    // its roar: hold-cragmuff.ts paints the stern face on them.
     cue: {
       turn: 35,
       clock: 0.6,
@@ -177,20 +174,6 @@ export const POSES: Record<string, PosterPose> = {
   "dream-sheep": dream("sheep", 35, 1),
   "dream-fish": dream("fish", 0, 0),
   "dream-boat": dream("boat", 0, 0),
-};
-// Drafts: his poster with the stern head, reared up and with all hooves down.
-POSES["cragmuff-stern"] = { ...POSES.cragmuff, ram: { stern: true } };
-POSES["cragmuff-planted"] = {
-  ...POSES.cragmuff,
-  shown:
-    "^(body|legs4|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_fierce|^mouth_1_roar|^gem",
-  cue: {
-    turn: 35,
-    clock: 0.6,
-    reduced: true,
-    pose: { expr: "fierce", mouth: "roar" },
-  },
-  ram: { stern: true, planted: true },
 };
 // Drafts: four more pictures of Inkpurr to choose from.
 Object.assign(POSES, {

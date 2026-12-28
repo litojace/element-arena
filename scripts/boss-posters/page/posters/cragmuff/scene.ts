@@ -5,7 +5,7 @@ import { CLOUDS } from "./clouds";
 // left before him.
 const PILLARS = 3;
 /** How many stones are in the air. */
-export const THROWN = 16;
+export const THROWN = 20;
 /** Clusters of amber grown through the floor: x, z, how large, how turned. */
 const AMBER = [
   [-5.0, 2.2, 1.0, 0.4],
@@ -233,13 +233,19 @@ vec3 slabs(vec2 at) {
   }
   return vec3(sqrt(best.y) - sqrt(best.x), mine);
 }
-/** Cracks that run out from where he stamped, forking as they go. */
+/** How far a crack has strayed from its straight way out: a new corner every step. */
+float jag(float r, float which) {
+  float step_ = r * 1.3 + 7.0 * hash1(which), i = floor(step_);
+  return mix(hash1(i + which * 13.0), hash1(i + 1.0 + which * 13.0), fract(step_)) - 0.5;
+}
+/** Cracks that run out from where he stamped, each on its own jagged way. */
 float stamped(vec2 at, float px) {
-  float r = length(at), a = atan(at.y, at.x) + 0.55 * (noise2(at * 1.1 + 3.0) - 0.5) + 0.22 * (noise2(at * 4.0) - 0.5);
-  float ways = r < 1.9 ? 7.0 : 14.0, one = a / 6.28318 * ways, reach = 3.6 + 4.6 * hash1(floor(one + 0.5) + 2.0);
-  float off = (0.5 - abs(fract(one) - 0.5)) / ways * 6.28318 * r;
+  const float WAYS = 11.0;
+  float r = length(at), one = atan(at.y, at.x) / 6.28318 * WAYS, which = mod(floor(one), WAYS) + 1.0;
+  float reach = 4.2 + 5.4 * hash1(which + 2.0), middle = 0.5 + 0.62 * jag(r, which) * smoothstep(0.0, 1.2, r);
+  float off = abs(fract(one) - middle) / WAYS * 6.28318 * r;
   // Seen this low a thin one falls between pixels: it is drawn wider and paler.
-  float wide = 0.30 * (1.0 - r / reach), least = px * 5.0, drawn = max(wide, least);
+  float wide = 0.34 * (1.0 - r / reach), least = px * 3.6, drawn = max(wide, least);
   return smoothstep(drawn, 0.0, off) * clamp(wide / least, 0.0, 1.0) * smoothstep(reach, reach * 0.8, r);
 }
 vec3 floorColor(vec3 p, float far, out float glow) {
@@ -257,7 +263,7 @@ vec3 floorColor(vec3 p, float far, out float glow) {
   c *= WARM * 0.72 * sun + COOL * 1.05 * open_;
   c = mix(c, vec3(0.22, 0.11, 0.06), min(cut * 1.6, 1.0) * 0.88);
   // The floor split where he put his foot down: amber shines out of the cracks.
-  float hot = split;
+  float hot = smoothstep(0.45, 1.0, split);
   glow = smoothstep(0.35, 0.85, hot) * 0.9; c = mix(c, vec3(1.0, 0.66, 0.18), smoothstep(0.30, 0.75, hot) * 0.95);
   return c + AMBER * 0.16 * smoothstep(5.5, 0.5, near) * open_;
 }

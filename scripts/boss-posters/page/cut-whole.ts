@@ -7,7 +7,7 @@ import type { PosterPose } from "../poses";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
 import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
-import { holdCragmuff, type CragmuffHold } from "./hold-cragmuff";
+import { holdCragmuff } from "./hold-cragmuff";
 import { holdPrismell } from "./hold-prismell";
 import { holdTwin } from "./hold-twin";
 
@@ -22,17 +22,13 @@ const load = async (url: string) => {
   return image;
 };
 /** A boss whose floor is painted into it, seen from the poster's own height. */
-const SEEN: Record<
-  string,
-  (design: object, down: number, hold?: CragmuffHold) => object
-> = {
-  grumblecrag: (design, down, hold) =>
-    holdCragmuff(design as CragmuffDesign, down, hold),
+const SEEN: Record<string, (design: object, down: number) => object> = {
+  grumblecrag: (design, down) => holdCragmuff(design as CragmuffDesign, down),
   prismatail: (design, down) => holdPrismell(design as PrismellDesign, down),
 };
 type Reshape = Parameters<typeof cutBoss>[0]["reshape"];
 /** What the pose changes in the boss's design before its rig lays it. */
-async function reshapeFor({ boss, held, seen, ram, cat, cue }: PosterPose) {
+async function reshapeFor({ boss, held, seen, cat, cue }: PosterPose) {
   if (held) return (design: object) => holdTwin(design as TwinsDesign, held);
   if (cat) {
     // Only when he is cut: his pot is not on every branch yet.
@@ -43,7 +39,7 @@ async function reshapeFor({ boss, held, seen, ram, cat, cue }: PosterPose) {
   if (!seen) return undefined;
   const hold = SEEN[boss];
   if (!hold) throw new Error(`${boss}: nothing paints it from ${seen} degrees`);
-  return (design: object) => hold(design, seen, ram);
+  return (design: object) => hold(design, seen);
 }
 /** Two pictures of one size, cut to where the first is painted. */
 function trimmed(painted: HTMLCanvasElement, other: HTMLCanvasElement) {
