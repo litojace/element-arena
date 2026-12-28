@@ -411,6 +411,7 @@ function panelWith(
       who,
       actor,
       echo: false,
+      stands: { x, y: y + 18, width: r * 2 },
       faceless: false,
       mouth: { x, y: y + r * 0.4 },
       brow: { x, y: y - r * 0.5 },
@@ -875,6 +876,35 @@ describe("where bubbles go", () => {
       expect(cost(wide), `${wide} times as wide`).toBeLessThan(
         cost(0.98) * 1.6,
       );
+  });
+
+  // Chapter 5's dojo in Spanish on CI and three pages of chapters 2 and 4,
+  // 27 Dec: only the tail kept to its speaker, not the words.
+  it("counts whom a bubble hangs over as if it were theirs", () => {
+    /** What a line of the one on the right costs over `who`, on the left. */
+    const cost = (
+      who: string,
+      { named = false, last = true, aside = 0 } = {},
+    ) => {
+      const dock = panelWith([
+        { who, x: 200, y: 190 },
+        { who: "tidefin", x: 420, y: 190 },
+      ]);
+      const said = speech(dock, 1, "We're not related.", { named });
+      const [fit] = trialsOf(said);
+      const body = { x: 200 + aside, y: 80, a: fit.a, b: fit.b };
+      return aloneCost(body, fit, said, last ? "settled" : "none", dock);
+    };
+    const theirs = (over: string, how: Parameters<typeof cost>[1]) =>
+      cost(over, how) - cost("tidefin", how) > 40;
+    // The first of two joined has no tail: only a name says whose it is.
+    expect(theirs("dewfin", { last: false })).toBe(true);
+    expect(theirs("dewfin", { last: false, named: true })).toBe(false);
+    expect(theirs("dewfin", { last: false, aside: 30 })).toBe(false);
+    // One with a tail may lean over a neighbour, but you never speak.
+    expect(theirs("dewfin", {})).toBe(false);
+    expect(theirs("you", {})).toBe(true);
+    expect(theirs("you", { named: true })).toBe(true);
   });
 
   // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line

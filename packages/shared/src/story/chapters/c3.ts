@@ -282,4 +282,12 @@ export const CHAPTER_3: StoryChapter = {
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],
+  // The leads' first hearts are the Keeper's stage. Duskveil's second is the
+  // one stage where it is itself, not an Echo.
+  friends: [
+    { champion: "duskveil", deed: 1, stage: "c3-t8" },
+    { champion: "duskveil", deed: 2, stage: "c3-t1" },
+    { champion: "shadopus", deed: 1, stage: "c3-t8" },
+    { champion: "shadopus", deed: 2, stage: "c3-s2" },
+  ],
 };

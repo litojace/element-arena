@@ -52,6 +52,8 @@ export interface Figure {
   mouth: Point;
   /** High on its head: where a tail goes when someone is before its mouth. */
   brow: Point;
+  /** The middle of its picture and how wide that is, px. */
+  stands: Point & { width: number };
   /** A thing: covering it, or crossing it with a tail, hides nobody. */
   faceless: boolean;
   /** Its head's squares, by their middles. */
@@ -391,6 +393,11 @@ function figureOf(
         ? undefined
         : Number(canvas.dataset.actor),
     echo: canvas.dataset.echo !== undefined,
+    stands: {
+      x: at.left + at.width / 2,
+      y: at.top + at.height / 2,
+      width: at.width,
+    },
     faceless,
     mouth: middleOf(share(0.5), box.mouth),
     brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
