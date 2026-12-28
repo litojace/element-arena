@@ -13,8 +13,8 @@ bodies. Same scenes, same skins, same composition: only the creatures change. No
 **The cute look comes first.** If a painting is grand but its creatures are
 less cute than their references, ask again.
 
-The 7 raid splashes stay as they are: each already shows its 2.0 boss (same
-creature, marks and colors).
+The 7 raid posters are painted from the game's rigs, not in ChatGPT
+([raid-boss-splash.md](raid-boss-splash.md)).
 
 ## The ready folders
 

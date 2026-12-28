@@ -85,8 +85,9 @@ Films of the entrance and the victory: `storm-twins-umbrella-entrance.mp4`,
 `storm-twins-umbrella-frame.webp`; the avatars over the plug's:
 `storm-twins-umbrella-avatars.webp`.
 
-Not yet: the raid splash and the website's boss card (the boss poster's
-session), the finale's comics and the stickers.
+The raid poster and the website's boss card show them too
+([raid-boss-splash.md](../raid-boss-splash.md)). Not yet: the finale's comics and
+the stickers.
 
 # The plug and its outlet, before them
 
@@ -136,9 +137,9 @@ The game draws the twins live in a raid, the raid guide, the results and the
 comics, so those follow by themselves. The rest were made again by script, none
 painted by hand (before and after: `storm-twins-pictures.webp`):
 
-- **Raid splash**, `src/art/raid-splash/storm-twins*` (4 cuts): the arena is the
-  old painting's, the twins are cut from the rig (`scripts/boss-art/`,
-  [raid-boss-splash.md](../raid-boss-splash.md)).
+- **Raid splash**, `src/art/raid-splash/storm-twins*` (4 pictures): a new poster
+  with the umbrellas, painted by `scripts/boss-posters/`
+  ([raid-boss-splash.md](../raid-boss-splash.md)).
 - **Avatars** 25, 51 (Fizz), 26, 52 (Crackle) and 77 (both):
   `scripts/avatar-art/paint.py`. Same names, themes and prices.
 - **Website boss card**, `img/bosses/storm-twins`: the splash's portrait.

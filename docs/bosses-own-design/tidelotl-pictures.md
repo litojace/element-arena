@@ -24,8 +24,8 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 
 ## Still to redo
 
-- **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
-  seven new boss posters.
+- **Raid splash** (4 pictures) and the **website's boss card** from it: a new
+  poster, done ([raid-boss-splash.md](../raid-boss-splash.md)).
 - **Chapter 1's teaser card** (the last page of `chapter-1-one-night.ts`, picture
   `tidelotl-shape`): still the axolotl's shape.
 
