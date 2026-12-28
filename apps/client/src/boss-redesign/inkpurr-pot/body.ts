@@ -5,7 +5,7 @@ import { VIEWS, type Vec } from "../kit/view";
 import type { InkPaw, InkSide } from "../inkpurr/skeleton";
 import { flow, type Field } from "../solids/field";
 import { paintField, type Hit } from "../solids/march";
-import { BODY, armField, earField, pawAt } from "./solids";
+import { BODY, TRUNK, armField, earField, pawAt } from "./solids";
 import { vesselIn } from "./vessel";
 import { INK, wetInk } from "./wet-ink";
 
@@ -18,9 +18,9 @@ export const paintBody = (ctx: Ctx, view: number) =>
   );
 /** What of a whole stands clear of his own skin (so the fine edge round it doesn't count). */
 const risesOver =
-  (whole: Field) =>
+  (whole: Field, skin = BODY) =>
   ({ p }: Hit) =>
-    smooth(0.15, 2.2, BODY(p.x, p.y, p.z) - whole(p.x, p.y, p.z));
+    smooth(0.15, 2.2, skin(p.x, p.y, p.z) - whole(p.x, p.y, p.z));
 /** Inside an ear the ink is thin and lets the sky through. */
 function earLight({ p, n }: Hit, base: Rgb): Rgb {
   const side = Math.abs(p.x),
@@ -56,10 +56,14 @@ export function paintEar(
   );
 }
 
-/** In front of him: grown out of his chest, and only what rises over his own skin. */
+/**
+ * In front of him: grown out of his chest, and only what rises over his own
+ * skin. Not out of the ink that runs down his pot: a run beside a paw swelled
+ * into a stump at its end.
+ */
 function armOver(ctx: Ctx, view: number, arm: Field, paw: Vec) {
   const both = flow([
-    [BODY, 0.1],
+    [TRUNK, 0.1],
     [arm, 15],
   ]);
   paintField(
@@ -75,7 +79,7 @@ function armOver(ctx: Ctx, view: number, arm: Field, paw: Vec) {
           Math.hypot(hit.p.x - paw.x, hit.p.y - paw.y, hit.p.z - paw.z),
         ),
       }),
-    { shows: risesOver(both) },
+    { shows: risesOver(both, TRUNK) },
   );
 }
 export function paintArm(

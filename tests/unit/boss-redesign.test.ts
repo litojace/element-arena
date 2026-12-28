@@ -201,8 +201,6 @@ describe("Cragmuff's anger", () => {
     expect(faces(atRest(1))).toContain("idle");
     expect(faces(atRest(2))).toContain("annoyed");
     expect(faces(atRest(3))).toContain("fierce");
-    expect(drawn(atRest(1))).not.toContain("steam");
-    expect(drawn(atRest(2))).toContain("steam");
     expect(drawn(atRest(2))).not.toContain("ember");
     expect(drawn(atRest(3))).toContain("ember");
   });
@@ -214,7 +212,6 @@ describe("Cragmuff's anger", () => {
     const frames = atRest(3, asked);
     expect(faces(frames)).toContain("fierce");
     expect(drawn(frames)).toContain("crown_1_3");
-    expect(drawn(frames)).not.toContain("steam");
     expect(drawn(frames)).not.toContain("ember");
   });
 
@@ -398,7 +395,7 @@ describe("what leaves an angry boss", () => {
   it("fades in and out, never blinks", () => {
     const puff = {
       key: "puff",
-      piece: "steam",
+      piece: "ember",
       from: { x: 0, y: 0 },
       drift: { x: 30, y: 0 },
       size: [0.4, 1.2] as [number, number],

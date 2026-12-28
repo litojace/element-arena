@@ -2,7 +2,7 @@
 """
 Paint library avatars from the game's own drawings: a champion cut out part by
 part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts, Cragmuff,
-Snoozaku, Lumiwick and Tidelotl with cut_<name>.sh), each part lit as a round form, before a scene
+Snoozaku, Lumiwick, Tidelotl and Inkpurr with cut_<name>.sh), each part lit as a round form, before a scene
 (scripts/avatar-art/scenes.py). For the avatars whose painting no longer
 matches a redrawn champion.
 
@@ -23,7 +23,7 @@ import numpy as np
 from PIL import Image
 
 import scenes
-from brush import SIZE, Color, blur, disc, filled, grid, lay
+from brush import SIZE, Color, blur, disc, filled, grid, lay, lighten
 
 Layer = tuple[str, np.ndarray, np.ndarray]  # the rig part, its color, its alpha
 LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
@@ -37,6 +37,7 @@ class Body:
     ink: Color  # its outline's color
     flesh: Color | None  # what is behind its see-through parts; None: it has none
     shade: Color  # what a turned-away side is multiplied by
+    glint: Color | None = None  # a thin light on a dark body's lit edge, top left
 
 
 @dataclass(frozen=True)
@@ -151,8 +152,16 @@ BODIES = {
     "snoozaku": Body(ink=(0.16, 0.10, 0.33), flesh=(0.98, 0.90, 0.66), shade=(0.62, 0.54, 0.82)),
     "lumiwick": Body(ink=(0.23, 0.05, 0.04), flesh=(1.0, 0.90, 0.70), shade=(0.78, 0.42, 0.40)),
     "tidelotl": Body(ink=(0.30, 0.05, 0.12), flesh=(1.0, 0.52, 0.42), shade=(0.66, 0.42, 0.56)),
+    "inkpurr": Body(ink=(0.05, 0.02, 0.10), flesh=(0.22, 0.14, 0.48), shade=(0.50, 0.40, 0.80), glint=(0.74, 0.62, 1.0)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
 }
+def ink_tail(number: int, scene: Callable[[], np.ndarray], outline: int = 0) -> Avatar:
+    """Inkpurr's tail, brought in close behind its ear with its moon whole in the round frame."""
+    return Avatar(
+        "inkpurr", scene, 1.35, 256, 38, rim=(0.40, 0.28, 0.62), outline=outline, parts=f"{number}-tail"
+    )
+
+
 AVATARS = {
     11: Avatar(
         "glacelle", scenes.snowfall, 1.62, 176, 30, tilt=3, rim=(0.86, 0.96, 1.0),
@@ -181,6 +190,18 @@ AVATARS = {
     20: Avatar("tidelotl", scenes.lagoon, 1.12, 400, 14, rim=(1.0, 0.94, 0.78)),
     46: Avatar("tidelotl", scenes.lagoon_beams, 1.16, 378, 112, rim=(1.0, 0.92, 0.74), outline=4),
     72: Avatar("tidelotl", scenes.lagoon_sparkle, 1.06, 414, 34, rim=(1.0, 0.94, 0.72), outline=1),
+    21: Avatar(
+        "inkpurr", scenes.lantern_dusk, 2.1, 160, 122, tilt=3, rim=(0.40, 0.28, 0.62),
+        behind=ink_tail(21, scenes.lantern_dusk),
+    ),
+    47: Avatar(
+        "inkpurr", scenes.lilac_beams, 2.0, 184, 122, tilt=-3, rim=(0.40, 0.28, 0.62), outline=4,
+        behind=ink_tail(47, scenes.lilac_beams, outline=4),
+    ),
+    73: Avatar(
+        "inkpurr", scenes.lanterns_lit, 2.05, 172, 84, tilt=5, rim=(0.52, 0.34, 0.26), outline=1,
+        behind=ink_tail(73, scenes.lanterns_lit, outline=1),
+    ),
     22: Avatar("snoozaku", scenes.night, 0.95, 338, 78, rim=(1.0, 0.94, 0.72)),
     48: Avatar("snoozaku", scenes.night_beams, 0.88, 392, 92, rim=(1.0, 0.94, 0.72), outline=4),
     74: Avatar("snoozaku", scenes.starlight, 0.95, 338, 78, rim=(1.0, 0.92, 0.62), outline=1),
@@ -296,7 +317,20 @@ def finished(color: np.ndarray, mask: np.ndarray, avatar: Avatar, body: Body) ->
     there = (mask > 0.6).astype(np.uint8)
     inside = cv2.erode(there, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))).astype(np.float32)
     edge = blur(inside * (1 - moved(inside, -13, 5)), 3.5) * blur(inside, 1.5)
-    return 1 - (1 - color) * (1 - 0.62 * edge[..., None] * np.array(avatar.rim))
+    color = 1 - (1 - color) * (1 - 0.62 * edge[..., None] * np.array(avatar.rim))
+    return glinted(color, mask, body.glint) if body.glint else color
+
+
+def glinted(color: np.ndarray, mask: np.ndarray, glint: Color) -> np.ndarray:
+    """A thin light along the edge of what is dark, where the light comes from:
+    a black body stands clear of a picture its own color, at badge size too."""
+    there = (mask > 0.6).astype(np.float32)
+    dark = blur(np.clip(1 - color.max(2) / 0.55, 0, 1), 2)
+    # The soft light on its form, then the thin one on its very edge.
+    form = blur(there * (1 - moved(there, 46, 40)), 20) * there
+    color = lighten(color, np.array(glint) * (0.55, 0.45, 0.8), form * dark * 0.6)
+    edge = blur(there * (1 - moved(there, 10, 8)), 1.2)
+    return lay(color, glint, edge * dark)
 
 
 def lit(avatar: Avatar, parts: Path) -> tuple[np.ndarray, np.ndarray]:

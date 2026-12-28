@@ -1,7 +1,7 @@
 /**
  * Inkpurr's copies in the dark garden: the raid boss's own 2.0 pieces and
- * pose (stickers/paint/keeper-figure.ts), painted by moonlight. The ink body
- * goes violet and dim, a thin moonlit rim keeps it off the dark behind it,
+ * pose (stickers/paint/keeper-figure.ts), painted by moonlight. The ink cat
+ * and its pot go violet and dim, a thin moonlit rim keeps them off the dark,
  * and the eyes and the grin glow as they are.
  */
 import { keeperPieces, piecesOf } from "../../../stickers/paint/keeper-figure";
@@ -12,16 +12,16 @@ import { GARDEN } from "./gardens-palette";
 import { moonlit } from "./night";
 import { RUNNING_INK } from "./running-ink";
 
-/** How far off its perch it hovers: nearly sitting (the raid's is 94). */
-const PERCHED = 62;
+/** Its middle, the pot and the cat, above its foot: one that tips turns about it. */
+const MIDDLE = 62;
 
 const isFace = ({ piece }: PlacedPiece) => /^(eyes|mouth)_/.test(piece);
 
-/** Its pieces at rest in the raid, perched, grinning. Seated, it drips none. */
+/** Its pieces at rest in the raid, grinning. Held still, it drips none. */
 const pieces = ({ facing, paws }: CopyPlace) =>
   keeperPieces({
     id: "gloomshade",
-    pose: { h: PERCHED, look: "idle", mouth: "grin", al: paws, ar: paws },
+    pose: { look: "idle", mouth: "grin", al: paws, ar: paws },
     facing,
   }).filter(({ piece }) => !RUNNING_INK.test(piece));
 
@@ -84,7 +84,7 @@ function inked(
   const draw = (g: Ctx, some: PlacedPiece[], dx = 0, dy = 0) => {
     g.save();
     // Tipped about its middle, not its foot.
-    const [mx, my] = [place.x - x, place.y - y - PERCHED * place.size];
+    const [mx, my] = [place.x - x, place.y - y - MIDDLE * place.size];
     g.translate(mx, my);
     g.rotate(place.tilt ?? 0);
     g.translate(-mx, -my);

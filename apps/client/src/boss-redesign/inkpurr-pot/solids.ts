@@ -33,7 +33,8 @@ const cheek: Field = flow([
   // A tuft of fluff, to a point.
   [limb(vec(62, 144, 14), vec(95, 134, 4), 13, 1.6), 12],
 ]);
-export const BODY: Field = flow([
+/** All of him but the ink that runs down his pot. */
+export const TRUNK: Field = flow([
   // Swelled out over the rim, as dough does.
   [ball(vec(0, 112, 1), vec(72, 17, 62)), 0.1],
   [ball(CHEST.at, CHEST.size), 14],
@@ -41,6 +42,9 @@ export const BODY: Field = flow([
   [cheek, 12],
   [mirrored(cheek), 12],
   [ball(vec(0, 141, 60), vec(24, 14, 12)), 14],
+]);
+export const BODY: Field = flow([
+  [TRUNK, 0.1],
   // Runs all the way round, no two alike.
   ...run(0.1, 80, 4.6),
   ...run(-0.22, 88, 3.4),

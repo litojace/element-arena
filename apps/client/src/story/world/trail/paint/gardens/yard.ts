@@ -23,7 +23,7 @@ import {
   niche,
 } from "../../../../comic/scenery/paint/gardens-yard";
 import type { Stand } from "../stand";
-import { inkCopy } from "./lit-art";
+import { inkCopy, inkpurrHimself } from "./lit-art";
 
 const rect = (x0: number, y0: number, x1: number, y1: number): Pt[] => [
   [x0, y0],
@@ -173,8 +173,13 @@ export function yardGate(c: Ctx, s: Stand) {
   // Copies along the wall; Inkpurr itself up on the ridge.
   inkCopy(c, s, at(-148, 92), 0.3 * u, 1, "rest");
   inkCopy(c, s, at(148, 92), 0.3 * u, 7, "up");
-  inkCopy(c, s, at(-196, 72), 0.24 * u, 1, "rest");
-  inkCopy(c, s, at(0, doorTop + 52), 0.82 * u, 0, "up");
+  inkCopy(c, s, at(-184, 72), 0.24 * u, 1, "rest");
+  inkpurrHimself(c, s, at(0, doorTop + 59), 0.82 * u, [
+    at(-72, doorTop + 53),
+    at(72, doorTop + 53),
+    at(94, doorTop + 10),
+    at(-94, doorTop + 10),
+  ]);
   // Its two great lanterns before the wall.
   for (const side of [-1, 1]) {
     const [x] = at(side * 104, 0);

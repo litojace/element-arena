@@ -15,7 +15,6 @@ export type Footing = "feet" | "point" | "air";
 /** Every other look stands on its feet. */
 const FOOTINGS: Readonly<Record<string, Footing>> = {
   "storm-twins-a": "air",
-  "storm-twins-plug": "air",
   // On their crooks.
   "storm-twins-umbrella": "point",
 };

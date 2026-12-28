@@ -13,23 +13,23 @@ In a raid room Every human readies up, confirms the illustrated boss introductio
 
 Every raid runs at Peril 3 (since migration 030). A boss's stars (`RAID_BOSSES[boss].stars`) pick one row of `RAID_TIERS` (`packages/shared/src/raid.ts`), so one table tunes every boss:
 
-| Setting | ★ Grumblecrag | ★★ Tidewyrm, Gloomshade, Somnara | ★★★ Prismatail, Emberwing, Storm Twins |
-|---|---|---|---|
-| Boss health × (on top of the Peril 3 formula) | 1.15 | 1.25 | 1.35 |
-| Boss damage × (replaces Peril 3's 1.5) | 1.75 | 1.95 | 2.15 |
-| Time between attacks × | 0.85 | 0.88 | 0.90 |
-| Most damaging attacks live at once, chapters 1 / 2 / 3 | 1 / 2 / 2 | 1 / 2 / 2 | 2 / 2 / 2 |
-| Telegraphs of 1.4 s or more × (never under 0.9 s) | 0.95 | 0.92 | 0.88 |
-| Predictive aim: share of a run led / most it leads | 55% / 110 px | 70% / 140 px | 80% / 160 px |
-| Exposure, strand and grounded windows × | 0.90 | 0.80 | 0.72 |
-| Soft enrage from (seconds of combat) | 270 | 300 | 330 |
-| Solo self-revive | 8 s, 30% health | 8 s, 25% health | none |
-| Revive time / immunity after it | 3.5 s / 1.5 s | 4 s / 1.25 s | 4.5 s / 1 s |
-| Party pressure (3+ raiders) | chapter 2+ | chapter 2+ | every chapter |
+| Setting                                                | ★ Grumblecrag   | ★★ Tidewyrm, Gloomshade, Somnara | ★★★ Prismatail, Emberwing, Storm Twins |
+| ------------------------------------------------------ | --------------- | -------------------------------- | -------------------------------------- |
+| Boss health × (on top of the Peril 3 formula)          | 1.15            | 1.25                             | 1.35                                   |
+| Boss damage × (replaces Peril 3's 1.5)                 | 1.75            | 1.95                             | 2.15                                   |
+| Time between attacks ×                                 | 0.85            | 0.88                             | 0.90                                   |
+| Most damaging attacks live at once, chapters 1 / 2 / 3 | 1 / 2 / 2       | 1 / 2 / 2                        | 2 / 2 / 2                              |
+| Telegraphs of 1.4 s or more × (never under 0.9 s)      | 0.95            | 0.92                             | 0.88                                   |
+| Predictive aim: share of a run led / most it leads     | 55% / 110 px    | 70% / 140 px                     | 80% / 160 px                           |
+| Exposure, strand and grounded windows ×                | 0.90            | 0.80                             | 0.72                                   |
+| Soft enrage from (seconds of combat)                   | 270             | 300                              | 330                                    |
+| Solo self-revive                                       | 8 s, 30% health | 8 s, 25% health                  | none                                   |
+| Revive time / immunity after it                        | 3.5 s / 1.5 s   | 4 s / 1.25 s                     | 4.5 s / 1 s                            |
+| Party pressure (3+ raiders)                            | chapter 2+      | chapter 2+                       | every chapter                          |
 
 The ★★ and ★★★ rows were slowed on 24 Nov 2026 (owner: they cast so fast the phone camera kept zooming in and out with no time to breathe; health and damage stayed). Their own base rhythms are already quicker than Grumblecrag's, so ★★ still attacks about every 4.2–4.4 s and ★★★ about every 4.0–4.1 s solo (Prismell Glare’s wind-up also went from 1 s to 1.8 s, about 1.6 s on ★★★).
 
-Parties also face a quicker rhythm: the time between attacks × (1 − 0.05 per raider after the first), so four raiders get ×0.85. Past the enrage time the boss **grows furious** (announced in the callout line, and *FURIOUS* in the boss bar): every 30 s, up to four times, it attacks 6% faster and hits 8% harder. Telegraphs never get shorter for it.
+Parties also face a quicker rhythm: the time between attacks × (1 − 0.05 per raider after the first), so four raiders get ×0.85. Past the enrage time the boss **grows furious** (announced in the callout line, and _FURIOUS_ in the boss bar): every 30 s, up to four times, it attacks 6% faster and hits 8% harder. Telegraphs never get shorter for it.
 
 Peril 1 and 2 still exist for tests and the old rules (the boss keeps a fixed attack rotation there, and solo always gets a 6 s self-revive), but players never reach them.
 
@@ -163,7 +163,7 @@ The other bosses' tricks are listed in their sections above and in [raid-roster-
 
 ## Teamwork tools
 
-- **Team signals:** *Stack on me*, *Revive me* and *Bait here*, from the buttons on the left of the arena or the **Z**, **X** and **C** keys (when those keys aren't bound to anything). A marker appears over your head for a few seconds and teammates see it in the callout line. One signal per second.
+- **Team signals:** _Stack on me_, _Revive me_ and _Bait here_, from the buttons on the left of the arena or the **Z**, **X** and **C** keys (when those keys aren't bound to anything). A marker appears over your head for a few seconds and teammates see it in the callout line. One signal per second.
 - **What downed you:** the downed banner names the attack that downed you and how to avoid it. A lost run's result screen gives the tip for the attack that downed the team most.
 - **Stand-ins:** if a raider disconnects mid-run while at least one other player is still connected, an AI plays their champion at Hard (`FILL_BOT_LEVEL`, since 7 Dec 2026; it was Normal, and the Spire keeps Normal) (dodging telegraphs, stacking for meteors, reviving allies) until they reconnect, instead of pausing everyone. A solo raid still pauses. If they don't return in time, their seat is dropped as before.
 
@@ -171,21 +171,21 @@ The other bosses' tricks are listed in their sections above and in [raid-roster-
 
 Rewards are defined as rules (`RAID_REWARDS` in `packages/shared/src/raid.ts`, seeded identically into `arena_raid_rewards` by migration 009; a test keeps them in step). The database decides what you've earned from your saved runs. Grumblecrag's ladder:
 
-| Goal | Reward |
-|---|---|
-| First clear | **Cragbreaker** title |
-| 5 clears | **Cragbound** colors (skin) |
-| 10 clears | **Cragstone** skin |
-| Clear Peril 2 | **Mountainborn** entrance |
-| Clear Peril 3 | **Mountain Conqueror** title + **Conqueror** frame |
-| Peril 3, no downs | **Mountain aura** |
-| Feat: every charge in a run hits a pillar (3 or more charges) | **Rockslide Flex** victory |
-| Peril 2 solo in under 3:30 | **Avalanche** title |
-| Peril 3 solo (no self-revive) | **Lone Mountain** title |
-| Rare Gilded clear | **Gilded Cragbreaker** title |
-| 25 pillars baited (wins and losses) | **Pillar Breaker** title |
-| 20 revives helped (wins and losses) | **Mountain Guardian** title |
-| 100 clears across every boss | **Boss Hunter** title |
+| Goal                                                          | Reward                                             |
+| ------------------------------------------------------------- | -------------------------------------------------- |
+| First clear                                                   | **Cragbreaker** title                              |
+| 5 clears                                                      | **Cragbound** colors (skin)                        |
+| 10 clears                                                     | **Cragstone** skin                                 |
+| Clear Peril 2                                                 | **Mountainborn** entrance                          |
+| Clear Peril 3                                                 | **Mountain Conqueror** title + **Conqueror** frame |
+| Peril 3, no downs                                             | **Mountain aura**                                  |
+| Feat: every charge in a run hits a pillar (3 or more charges) | **Rockslide Flex** victory                         |
+| Peril 2 solo in under 3:30                                    | **Avalanche** title                                |
+| Peril 3 solo (no self-revive)                                 | **Lone Mountain** title                            |
+| Rare Gilded clear                                             | **Gilded Cragbreaker** title                       |
+| 25 pillars baited (wins and losses)                           | **Pillar Breaker** title                           |
+| 20 revives helped (wins and losses)                           | **Mountain Guardian** title                        |
+| 100 clears across every boss                                  | **Boss Hunter** title                              |
 
 Solo Peril 3 clears from before migration 009 (when a self-revive was still possible) count for Lone Mountain only if nobody went down.
 
@@ -201,15 +201,15 @@ unchanged). On 23 Dec they became scenes of one named object each
 ([signature-effects.md](signature-effects.md); `skins/signature/`, and
 `raid-entrance-fx.ts` for Shadowstep):
 
-| Boss | Entrance | What plays |
-| --- | --- | --- |
-| Storm Twins | Lightning-strike | Fizz the plug and Crackle the outlet turn a skipping rope of lightning behind the fighter, three times |
-| Lumiwick | Firefall | A lantern of phoenix feathers opens beside the fighter; the feathers fall and lie glowing on the floor |
-| Prismell | Sunburst | A glass prism lands; a sunbeam enters it and fans out over the floor, gold, then in all its colours |
-| Cragmuff | Mountainborn | A stone hand breaks out of the floor, opens on its pebbles, waves and goes down |
-| Tidelotl | Riptide | The fighter lands in a pool; the splash stands up round it as a crown, then falls back |
-| Inkpurr | Shadowstep | A drop of ink splats into a pool; two posts of ink hold up lanterns, a little ink cat with a crescent-moon tail peeks out and sinks back |
-| Snoozaku | Dreamdrift | A sleepy cloud in a nightcap carries the fighter in, dreaming, and wakes |
+| Boss        | Entrance         | What plays                                                                                                                               |
+| ----------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Storm Twins | Lightning-strike | Two umbrellas, Fizz and Crackle, turn a skipping rope of lightning behind the fighter, three times                                       |
+| Lumiwick    | Firefall         | A lantern of phoenix feathers opens beside the fighter; the feathers fall and lie glowing on the floor                                   |
+| Prismell    | Sunburst         | A glass prism lands; a sunbeam enters it and fans out over the floor, gold, then in all its colours                                      |
+| Cragmuff    | Mountainborn     | A stone hand breaks out of the floor, opens on its pebbles, waves and goes down                                                          |
+| Tidelotl    | Riptide          | The fighter lands in a pool; the splash stands up round it as a crown, then falls back                                                   |
+| Inkpurr     | Shadowstep       | A drop of ink splats into a pool; two posts of ink hold up lanterns, a little ink cat with a crescent-moon tail peeks out and sinks back |
+| Snoozaku    | Dreamdrift       | A sleepy cloud in a nightcap carries the fighter in, dreaming, and wakes                                                                 |
 
 In a match the fighter's name and health bar sit about 100 to 140 units over the
 floor and 65 either side, and hide what settles there on a phone: what stays (a
@@ -229,15 +229,15 @@ Each of the seven is a scene of its own out of its keeper's raid, a file each in
 Ids, names and feats are unchanged, as the database seeds the names; the
 descriptions of Sweet Dreams and Crescent Bow say what the new scenes show.
 
-| Boss | Victory | What it is |
-| --- | --- | --- |
-| Storm Twins | Twin Spark | Fizz and Crackle swim in from both sides and bump heads at the winner's shoulder, plug in outlet, in one fat spark; they pop apart, seeing stars, a thread of lightning between them |
-| Lumiwick | Feather Fall | A low, wide train of burning feathers snaps out from behind, comes loose, and glows on the floor until it burns out |
-| Inkpurr | Crescent Bow | A moon on its back rises out of a pool of ink, Inkpurr sitting on one arm and lanterns hanging from the horns, and tips over in a bow |
-| Tidelotl | Splashdown | A breaker rears up at the left, folds over behind the winner and crashes at the right; its wash leaves the pearl |
-| Snoozaku | Sweet Dreams | The baku sleeps on a cloud full of stars, a bubble on the end of its trunk swelling with each breath |
-| Cragmuff | Rockslide Flex | Slabs of rock shove up under the winner and at both sides, amber growing in the cracks; the rig lifts the winner by the pile's height, to flex on top |
-| Prismell | Rainbow Fan | Seven cut crystals, red to violet, click open like a hand of cards out of a broken stone foot |
+| Boss        | Victory        | What it is                                                                                                                                            |
+| ----------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storm Twins | Twin Spark     | Two umbrellas, Fizz and Crackle, touch tips beside the winner, spark, and are blown inside out, dizzy                                                 |
+| Lumiwick    | Feather Fall   | A low, wide train of burning feathers snaps out from behind, comes loose, and glows on the floor until it burns out                                   |
+| Inkpurr     | Crescent Bow   | A moon on its back rises out of a pool of ink, Inkpurr sitting on one arm and lanterns hanging from the horns, and tips over in a bow                 |
+| Tidelotl    | Splashdown     | A breaker rears up at the left, folds over behind the winner and crashes at the right; its wash leaves the pearl                                      |
+| Snoozaku    | Sweet Dreams   | The baku sleeps on a cloud full of stars, a bubble on the end of its trunk swelling with each breath                                                  |
+| Cragmuff    | Rockslide Flex | Slabs of rock shove up under the winner and at both sides, amber growing in the cracks; the rig lifts the winner by the pile's height, to flex on top |
+| Prismell    | Rainbow Fan    | Seven cut crystals, red to violet, click open like a hand of cards out of a broken stone foot                                                         |
 
 On a phone the winner's name and health bar stand over its head, and nothing of a
 finale settles there (`tests/unit/raid-victory.test.ts`). A phone's Wardrobe has a

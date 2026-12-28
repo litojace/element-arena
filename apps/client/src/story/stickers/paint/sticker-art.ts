@@ -129,8 +129,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 1,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 86, y: 247, scale: 0.86, round: true });
-      marks.steam(c, 188, 194, 22, 0.35);
+      keeperAt({ x: 107, y: 247, scale: 0.8, round: true });
     },
   },
   "c1-nap": {

@@ -92,7 +92,7 @@ facing forward, symmetrical. ` and then the character's line.
 | ea-avatar-042 | ea-avatar-042 | Shadopus, a midnight octopus that vanishes in its own ink (Shadow, deep purple)                | Sly: a sideways smirk, one eye hidden behind its bandana                                      |
 | ea-avatar-043 | ea-avatar-043 | Pangrove, a pangolin whose scales are living leaves (Nature, leaf green)                       | Cheerful: a wide toothy beam                                                                  |
 | ea-avatar-044 | ea-avatar-044 | Mossloth, a three-toed sloth with a moss garden on its back (Nature, moss green)               | Dreamy: a slow, lazy, half-asleep smile                                                       |
-| ea-avatar-045 | ea-avatar-045 | Cragmuff, a stone ram with curled horns (Earth, raid boss)                                     | Angry: a snort with puffs of steam from its nostrils                                          |
+| ea-avatar-045 | ea-avatar-045 | Cragmuff, a stone ram with curled horns (Earth, raid boss)                                     | Stern: brows low, cheeks red, its mouth pulled down                                           |
 | ea-avatar-046 | ea-avatar-046 | Tidelotl, a giant axolotl with feathery gills (Water, raid boss)                               | Goofy surprise: jaw dropped, eyes wide                                                        |
 | ea-avatar-047 | ea-avatar-047 | Inkpurr, a shadow cat with a crescent moon (Shadow, raid boss)                                 | Smug: a wide cat grin, half-lidded eyes                                                       |
 | ea-avatar-048 | ea-avatar-048 | Snoozaku, a sleepy dream creature in a starry nightcap (Psychic, raid boss)                    | Fast asleep: eyes closed, a little snot bubble, a floating "z" drawn as a shape, not a letter |
@@ -147,8 +147,8 @@ Each angle is used once, so the set reads as varied side by side.
 ## Avatars painted from the game
 
 Avatars 11, 13, 37, 39, 54 and 65 (Glacelle, Sunbara, Cindrake) and, for 2.0,
-25, 26, 51, 52 and 77 (the Storm Twins), 24, 50 and 76 (Lumiwick) are not
-ChatGPT paintings.
+25, 26, 51, 52 and 77 (the Storm Twins), 24, 50 and 76 (Lumiwick), 21, 47 and 73
+(Inkpurr) are not ChatGPT paintings.
 They are made from the game's own drawings, each a row of `AVATARS` in
 `scripts/avatar-art/paint.py`. To make them again after a champion changes:
 
@@ -157,6 +157,7 @@ npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
 npx tsx scripts/avatar-art/cut.ts <cutouts>   # the champions
 npx tsx scripts/boss-art/cut.ts <cutouts>     # the Storm Twins
 scripts/avatar-art/cut_lumiwick.sh <cutouts>  # Lumiwick
+scripts/avatar-art/cut_inkpurr.sh <cutouts>   # Inkpurr
 python3 scripts/avatar-art/paint.py <cutouts> <out>
 python3 scripts/import-avatars.py <out>
 ```
