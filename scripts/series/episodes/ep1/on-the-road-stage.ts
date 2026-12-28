@@ -352,7 +352,12 @@ function pyranda(t: number, speaks: Speaks): Acting {
     facing: turned ? "left" : turnsBack(t) ? "down" : "right",
     mouth:
       speaks(t, "pyranda") ??
-      (t >= ROAD.trip ? "agape" : t >= ROAD.sees ? "eek" : "small"),
+      // (Shut again for Voltkit's words: only the one who speaks has it open.)
+      (t < ROAD.sees || t >= ROAD.ow
+        ? "small"
+        : t < ROAD.trip
+          ? "eek"
+          : "agape"),
     act(s) {
       if (runs > 0) {
         onItsWay(s, gait);

@@ -1,5 +1,6 @@
 /** Who plays whom: each champion's acting in a scene, by its id, with the
- *  face the scene's table gives it and the mouth its lines do. */
+ *  face the scene's table gives it and the mouth its lines do: whoever has a
+ *  line says it, whatever its actor does with its mouth (check-mouths.mts). */
 import type { CharacterId } from "@arena/shared";
 import type { MoveStage } from "../../../apps/client/src/animation/champion-moves";
 import { isStoryMood } from "../../../apps/client/src/art/story-faces";
@@ -34,11 +35,12 @@ export function playedBy(
     if (!actor) throw new Error(`${script.name}: nobody plays ${id}`);
     const acting = actor(t, speaks);
     const { face, shut } = faceAt(t, script.faces?.[id], script.cuts);
-    const faceOwn = isStoryMood(face.mood) && !speaks(t, id);
+    const said = speaks(t, id);
+    const faceOwn = isStoryMood(face.mood) && RESTING.includes(acting.mouth);
     return {
       ...acting,
       ...face,
-      mouth: faceOwn && RESTING.includes(acting.mouth) ? "own" : acting.mouth,
+      mouth: said ?? (faceOwn ? "own" : acting.mouth),
       act: (s) => acting.act(shut > 0 ? alsoShut(s, shut) : s),
     };
   };

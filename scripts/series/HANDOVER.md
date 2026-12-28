@@ -202,6 +202,7 @@ npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
 npx tsx scripts/series/check-build.mts
 npx tsx scripts/series/check-steps.mts
+npx tsx scripts/series/check-mouths.mts
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
