@@ -28,7 +28,8 @@ import {
 import { friendShadow, roundShadow } from "../christmas-reel/shadows";
 import { BALL, makePet, type PetCue } from "./pet";
 import { makePlaza, type View } from "./plaza";
-import { G1 } from "./story";
+import { G1, OPENS } from "./story";
+import { PET_MOVES } from "../../../apps/client/src/pets/pet-rig";
 
 const VIEW: View = { x: 1350, y: 1000, scale: 4.4 };
 /** Where they walk: the paving in front of the fountain (film px). */
@@ -38,11 +39,48 @@ const PET = 360;
 /** Coilemur's run: in from the right, braking to a stop here. */
 const RUN = { from: 705, to: 400 };
 
+/** The run up to it (runUp): how far off the camera is, how much of the way
+ * ahead of the pair it looks, how long it takes to come to rest (s). */
+const FAR = 0.74;
+const ASIDE = 190;
+const REST = 0.38;
+/** The Quillpup's pace in the gag, in its own lengths a second. */
+const PUP_SPEED = 2.6;
+/** Coilemur's pace as the gag begins, and how it gets there: a trot (px a
+ * second) that quickens between two moments before it (s). They keep to the
+ * paving: further out lie the shades of trees this film doesn't draw. */
+const SPEED = (RUN.from - RUN.to) / (G1.brake + (G1.stop - G1.brake) / 2);
+const TROT = { pace: 270, from: 0.95, to: 0.4 };
+/** Its pace `s` seconds before the gag, 1 as the gag begins. */
+const pace = (s: number) =>
+  lerp(SPEED, TROT.pace, ease(s, TROT.to, TROT.from)) / SPEED;
+/** How far it runs in the last `s` seconds before the gag. */
+const ranBefore = (s: number) => {
+  let ran = 0;
+  for (let at = 0; at < s; at += 1 / 240) {
+    const step = Math.min(1 / 240, s - at);
+    ran += step * SPEED * pace(at + step / 2);
+  }
+  return ran;
+};
+/** How long before the gag the Quillpup's own clock starts (s): from the
+ * opening's start at the least, and a whole number of its strides, so its
+ * feet are where the gag finds them. */
+const RUN_UP = (() => {
+  const strides = (s: number) =>
+    (ranBefore(s) / SPEED) * (PUP_SPEED / PET_MOVES.quillpup.stride);
+  let s = OPENS;
+  const whole = Math.ceil(strides(OPENS));
+  while (strides(s) < whole) s += 1 / 240;
+  return s;
+})();
+
 export async function makeGag1() {
-  const [plaza, side, front, pup] = await Promise.all([
+  const [plaza, side, front, pup, runner] = await Promise.all([
     makePlaza(),
     filmRig("coilemur", "left", ["normal", "happy", "focus", "hurt"]),
     filmRig("coilemur", "down", ["normal", "happy", "focus", "hurt"]),
+    makePet("pet-quillpup-cocoa", 7),
     makePet("pet-quillpup-cocoa", 7),
   ]);
   const heart = hubIconImage("heart");
@@ -50,7 +88,8 @@ export async function makeGag1() {
   /** Coilemur's x: a run that brakes hard into a stop. */
   const champX = (t: number) => {
     if (t >= G1.stop) return RUN.to;
-    const speed0 = (RUN.from - RUN.to) / (G1.brake + (G1.stop - G1.brake) / 2);
+    const speed0 = SPEED;
+    if (t < 0) return RUN.from + ranBefore(-t);
     if (t < G1.brake) return RUN.from - speed0 * t;
     const s = t - G1.brake,
       d = G1.stop - G1.brake;
@@ -61,7 +100,15 @@ export async function makeGag1() {
     const p: FilmPose = filmPose();
     const walk = 1 - ease(t, G1.brake - 0.05, G1.stop);
     gaitPose(
-      { time: t, phase: 0.3, walk, ground: 1, view: "left", id: "coilemur" },
+      {
+        // Its steps go with the ground it covers: slower in the run-up.
+        time: t < 0 ? -ranBefore(-t) / SPEED : t,
+        phase: 0.3,
+        walk,
+        ground: 1,
+        view: "left",
+        id: "coilemur",
+      },
       p,
     );
     // The brake: it leans back, its tail flung forward.
@@ -139,7 +186,7 @@ export async function makeGag1() {
     const running = t < G1.bonk;
     const curlEnd = G1.shake;
     return {
-      speed: running ? 2.6 : 0,
+      speed: running ? PUP_SPEED * (t < 0 ? pace(-t) : 1) : 0,
       flip: false,
       view: running ? "side" : "front",
       trick:
@@ -171,6 +218,30 @@ export async function makeGag1() {
   function frame(g: G, t: number) {
     look(g, t);
     plaza.ground(g, VIEW);
+    scene(g, t, () => pup);
+  }
+  /**
+   * The run up to the fountain, before the gag's first moment (t < 0), for
+   * the Reel's opening: the camera goes along with them, a little further
+   * off, and comes to rest exactly where the gag begins.
+   */
+  function runUp(g: G, t: number) {
+    const ran = ranBefore(-t);
+    // Along with them, then slower and slower over the last moments.
+    const u = clamp01(-t / REST);
+    const along = t < -REST ? ran - (SPEED * REST) / 2 : (ran * u) / 2;
+    const cx = W / 2 + along + ASIDE * ease(-t, 0, 1.6);
+    const z = lerp(1, FAR, ease(-t, 0, 1.4));
+    const cy = H / 2;
+    plaza.ground(g, {
+      x: VIEW.x + (cx - W / 2) / VIEW.scale,
+      y: VIEW.y + (cy - H / 2) / VIEW.scale,
+      scale: VIEW.scale * z,
+    });
+    g.setTransform(z, 0, 0, z, W / 2 - cx * z, H / 2 - cy * z);
+    scene(g, t, () => runner, RUN_UP);
+  }
+  function scene(g: G, t: number, pet: () => typeof pup, before = 0) {
     plaza.fountain(g, VIEW, t);
     const c = coilemur(t);
     const px = pupX(t);
@@ -193,7 +264,7 @@ export async function makeGag1() {
     friendShadow(g, { at: c.at, pose: c.pose } as never);
     drawFilmRig(g, c.rig, c.pose, c.at);
     const sq = pupSquash(t);
-    pup.draw(g, t, pupCue, px, FLOOR, PET, {
+    pet().draw(g, t + before, (at) => pupCue(at - before), px, FLOOR, PET, {
       rot: pupRot(t),
       hop: pupHop(t),
       ...sq,
@@ -221,7 +292,7 @@ export async function makeGag1() {
       g.globalAlpha = 1;
     }
   }
-  return { length: G1.end, frame };
+  return { length: G1.end, frame, runUp };
 }
 
 /** A little gold star, `a` its alpha (the bonk's; gag 2's dizzy stars). */

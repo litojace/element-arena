@@ -3,6 +3,9 @@
  * the film).
  */
 export const FPS = 30;
+/** The opening before the film's 0 (s): the 2.0 Reels' own, 73 frames
+ * (scripts/instagram/reels-2-0/openings.ts OPENS, on its branch). */
+export const OPENS = 73 / FPS;
 /**
  * Gag 1, the fountain (LEAD, 25 Dec): both already running; Coilemur brakes
  * hard, the Quillpup can't stop and bonks into its tail, bounces back and
@@ -99,5 +102,7 @@ export const GAGS = ORDER.map((k) => BY_NAME[k].end);
 /** The end card over the last gag's scene (endcard.ts END). */
 export const END_CARD = 2.1;
 export const LENGTH = GAGS.reduce((a, b) => a + b, 0) + END_CARD;
-/** Seconds into the rendered song (music.spec.ts, MUSIC_SONG=lobby). */
+/** Seconds into the lobby song (music.spec.ts SONGS.lobby) at the film's 0;
+ * the opening plays what comes before it. */
+export const SONG_AT = 36.56;
 export const SONG_FROM = 0;

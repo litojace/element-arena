@@ -18,7 +18,10 @@ const jpeg = async (c: HTMLCanvasElement, quality = 0.95) => {
     text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return "," + btoa(text);
 };
-export const frame = async (t: number) => jpeg((await ready()).frame(t));
+export const frame = async (t: number) => {
+  const film = await ready();
+  return jpeg(t < 0 ? film.runUp(t) : film.frame(t));
+};
 /** The 9:16 story still: the last frame, its words lowered under the story's top bar. */
 export const story = async (t: number) => jpeg((await ready()).frame(t, 60));
 /** Moments side by side: `box` (x, y, w, h) of each frame at `scale`. */
@@ -40,7 +43,17 @@ export async function strip(o: {
   o.times.forEach((t, i) => {
     const px = (i % o.across) * cw,
       py = Math.floor(i / o.across) * ch;
-    g.drawImage(f.frame(t), x, y, w, h, px, py, cw - 3, ch - 3);
+    g.drawImage(
+      t < 0 ? f.runUp(t) : f.frame(t),
+      x,
+      y,
+      w,
+      h,
+      px,
+      py,
+      cw - 3,
+      ch - 3,
+    );
     g.fillStyle = "#000";
     g.fillRect(px, py, 66, 24);
     g.fillStyle = "#fff";

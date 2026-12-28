@@ -50,5 +50,12 @@ export async function makeFilm() {
     }
     return out.c;
   }
-  return { frame };
+  /** Before the film's first frame (t < 0): what the opening shows. */
+  function runUp(t: number) {
+    out.g.setTransform(1, 0, 0, 1, 0, 0);
+    made[0].runUp(out.g, t);
+    out.g.setTransform(1, 0, 0, 1, 0, 0);
+    return out.c;
+  }
+  return { frame, runUp };
 }
