@@ -10,7 +10,7 @@ import { temperOf } from "../cragmuff/temper";
 import { comesOut } from "../kit/edge";
 import { rim } from "../kit/mass";
 import { add, unit, vec, type Pt, type Vec, type View } from "../kit/view";
-import { eyesIn, nostrilsIn } from "./features";
+import { eyesIn } from "./features";
 import {
   BODY,
   BODY_VIEWS,
@@ -27,7 +27,6 @@ import {
 import { EAR, LEFT, RIGHT, type Side } from "./model";
 import { earName, EARS_SEEN, KNOT, KNOT_SEEN } from "./pieces";
 import { hoofUp, rearedAt } from "./rearing";
-import { driftOf, snortName, snortsIn } from "./snort";
 
 /** Stones stuck in the wool while the volley winds up: which way, and which. */
 const LODGED: [Vec, number][] = [
@@ -95,16 +94,7 @@ const back = BODY_VIEWS.map((V) =>
     on(V, inBody(vec(i % 2 ? 0.5 : -0.5, 0.8, z), WOOL * 0.5)),
   ),
 );
-const temper = temperOf(
-  [0, 1, 2].map((v) =>
-    nostrilsIn(v).map((at, n) => ({
-      piece: snortName(v, n),
-      from: big(at),
-      drift: driftOf(snortsIn(v)[n]),
-    })),
-  ),
-  back,
-);
+const temper = temperOf(back);
 
 export const CROWNED_BUILD: CragmuffBuild = {
   crowned: true,

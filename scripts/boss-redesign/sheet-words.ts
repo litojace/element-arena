@@ -25,7 +25,7 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       "Cream wool in curled locks, amber spiral horns, a heavy brow, a woolly topknot, split hooves. The crescent on its chest stays where it is.",
     ladder: {
       1: "Neat wool, amber horns.",
-      2: "Brow down, one corner of the mouth up. The seams in its rock wake and it snorts steam.",
+      2: "Brow down, one corner of the mouth up. The seams in its rock wake.",
       3: "Teeth bared, wool on end, horns cracked through with embers, molten seams.",
       "3gilded": "The same temper in golden fleece.",
       "3ascendant": "The same temper in the Ascendant's fight, with its ring.",

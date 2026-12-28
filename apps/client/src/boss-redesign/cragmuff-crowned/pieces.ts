@@ -43,7 +43,6 @@ import { ASCENDANT, goneOut, RAID, type Stuff } from "./palette";
 import { elsewhere } from "./place";
 import { leg } from "./ram";
 import { rearedParts } from "./rearing";
-import { paintSnort, snortName, snortsIn } from "./snort";
 import { flap, tail } from "./wool";
 
 type Box = PieceSpec["box"];
@@ -423,14 +422,6 @@ function loosePieces(m: Stuff): PieceSpec[] {
       q: QUALITY.glow,
       paint: (c: Ctx) => paintGlow(c, m.glow[glow]),
     })),
-    ...[0, 1, 2].flatMap((view) =>
-      snortsIn(view).map((snort, n) => ({
-        name: snortName(view, n),
-        box: [-70, -20, 70, 50] as Box,
-        q: QUALITY.head,
-        paint: (c: Ctx) => paintSnort(c, snort, ...m.steam),
-      })),
-    ),
     {
       name: "ember",
       box: [-7, -7, 7, 7],

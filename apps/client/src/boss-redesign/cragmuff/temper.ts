@@ -11,16 +11,11 @@ import type {
 } from "../../boss-cragmuff";
 
 /** A riser and the part of him it leaves. */
-export interface CragmuffRiser extends Riser {
-  on: "head" | "body";
-  /** Only while he has his wits: not with stars round his head. */
-  awake?: boolean;
-}
 export interface CragmuffTemper {
   /** Brings a calm pose to the chapter's temper. */
   settle(pose: CragmuffPose, cue: CragmuffCue): void;
   /** What leaves him in a view, by chapter. */
-  risers(view: number, phase: number, look: CragmuffLookId): CragmuffRiser[];
+  risers(view: number, phase: number, look: CragmuffLookId): Riser[];
   /** The color a gilded one's piece is seen through. */
   gilt(piece: string): number;
 }
@@ -73,40 +68,12 @@ function settle(P: CragmuffPose, c: CragmuffCue) {
 const FLEECE = /^(body|over_|tuft|tail|flap)/;
 const giltTint = (piece: string) => (FLEECE.test(piece) ? 0xffd260 : 0xffffff);
 
-/** One nostril's puff in a view: its piece, where it leaves the head, and how
- *  it drifts on. */
-export interface Puff {
-  piece: string;
-  from: Pt;
-  drift: Pt;
-}
-/** A short puff through the nose: seconds from one to the next, and how
- *  strong. The angrier he is, the sooner the next one comes. */
-const PUFFS: Record<number, { every: number; strong: number }> = {
-  1: { every: 4.6, strong: 0.7 },
-  2: { every: 2.5, strong: 0.85 },
-  3: { every: 1.3, strong: 0.95 },
-};
-const PUFF_LASTS = 0.75;
-/** `puffs` from the head's middle and `back` from the floor, per view. */
-export function temperOf(puffs: Puff[][], back: Pt[][]): CragmuffTemper {
-  const steam = (view: number, phase: number): CragmuffRiser[] =>
-    (puffs[view] ?? []).map((puff) => ({
-      ...puff,
-      key: puff.piece,
-      on: "head",
-      // It grows out of his nostril.
-      size: [0.3, 1],
-      ...(PUFFS[phase] ?? PUFFS[1]),
-      lasts: PUFF_LASTS,
-      late: 0,
-      awake: true,
-    }));
-  const embers = (view: number): CragmuffRiser[] =>
+/** `back` from the floor, per view: where embers leave him. */
+export function temperOf(back: Pt[][]): CragmuffTemper {
+  const embers = (view: number): Riser[] =>
     back[view].map((from, i) => ({
       key: `ember${i}`,
       piece: "ember",
-      on: "body",
       from,
       drift: { x: (i % 2 ? 1 : -1) * (7 + i * 2), y: -46 - (i % 3) * 9 },
       size: [1, 0.55],
@@ -120,9 +87,7 @@ export function temperOf(puffs: Puff[][], back: Pt[][]): CragmuffTemper {
     settle,
     gilt: giltTint,
     // Ascendant, embers rise round him already (raid-boss-art.ts).
-    risers: (view, phase, look) => [
-      ...steam(view, phase),
-      ...(phase === 3 && look === "raid" ? embers(view) : []),
-    ],
+    risers: (view, phase, look) =>
+      phase === 3 && look === "raid" ? embers(view) : [],
   };
 }

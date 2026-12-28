@@ -682,8 +682,8 @@ export function cragmuffPlacements(
   if (build.temper && stir > 0.01)
     for (const r of build.temper.risers(v, phase, look)) {
       const now = risen(r, clock);
-      if (!now || (r.glow && rearOn) || (r.awake && P.stars)) continue;
-      const at = ap(r.on === "head" ? head : body, r.from.x, r.from.y),
+      if (!now || (r.glow && rearOn)) continue;
+      const at = ap(body, r.from.x, r.from.y),
         blow = 1 + 0.6 * (P.surge ?? 0),
         size = now.size * blow;
       (r.glow ? glows : out).push({
