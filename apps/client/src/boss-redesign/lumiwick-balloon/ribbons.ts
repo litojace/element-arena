@@ -29,6 +29,18 @@ export const HOLDS = {
     ],
     tip: { x: -76, y: -5 },
   },
+  /** On its way up: as far out as it reaches, its marshmallow past the face. */
+  out: {
+    points: [
+      node(0, 0, 7),
+      node(28, 6, 8.6),
+      node(62, 14, 9.6),
+      node(94, 16, 9.6),
+      node(116, 6, 9),
+      node(112, -8, 8.4),
+    ],
+    tip: { x: -72, y: -24 },
+  },
   /** Held up beside it, to be looked at. */
   admire: {
     points: [
@@ -136,18 +148,29 @@ export const TRAILS = {
 export type HoldName = keyof typeof HOLDS;
 export type TrailName = keyof typeof TRAILS;
 
-/** The changes its battle makes, each drawn at these shares of the way. */
-export const WAYS: [from: HoldName, to: HoldName][] = [
-  ["toast", "admire"],
-  ["toast", "up"],
-  ["toast", "sweep"],
-  ["toast", "wrap"],
-  ["toast", "slump"],
-  ["up", "sweep"],
-  ["wrap", "up"],
-  ["slump", "up"],
+interface Way {
+  from: HoldName;
+  to: HoldName;
+  /** What it goes by: straight there, it would cross its own face. */
+  by?: HoldName;
+  /** How far along it has a drawing. */
+  shares: number[];
+}
+const QUARTERS = [0.25, 0.5, 0.75],
+  SIXTHS = [1, 2, 3, 4, 5].map((n) => n / 6);
+/** The changes its battle makes. */
+export const WAYS: Way[] = [
+  { from: "toast", to: "admire", by: "out", shares: SIXTHS },
+  { from: "toast", to: "up", by: "out", shares: QUARTERS },
+  { from: "toast", to: "sweep", shares: QUARTERS },
+  { from: "toast", to: "wrap", by: "out", shares: QUARTERS },
+  { from: "toast", to: "slump", shares: QUARTERS },
+  { from: "up", to: "sweep", shares: QUARTERS },
+  { from: "wrap", to: "up", shares: QUARTERS },
+  { from: "slump", to: "up", shares: QUARTERS },
 ];
-export const SHARES = [0.25, 0.5, 0.75] as const;
+export const wayFrom = (from: HoldName, to: HoldName) =>
+  WAYS.find((way) => way.from === from && way.to === to);
 
 /** How long each ribbon is, and its skewer to the marshmallow, in every pose. */
 export const LONG = { held: 136, trail: 147, skewer: 76 };
@@ -173,6 +196,11 @@ const pointsBetween = (from: Node[], to: Node[], t: number, long: number) =>
     long,
   );
 export function heldBetween(from: HoldName, to: HoldName, t: number): Held {
+  const by = wayFrom(from, to)?.by;
+  if (!by) return straight(from, to, t);
+  return t < 0.5 ? straight(from, by, t * 2) : straight(by, to, t * 2 - 1);
+}
+function straight(from: HoldName, to: HoldName, t: number): Held {
   const [a, b] = [HOLDS[from], HOLDS[to]],
     // The skewer swings round its hand.
     way = ({ x, y }: Pt) => Math.atan2(y, x),

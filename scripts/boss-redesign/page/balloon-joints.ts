@@ -21,7 +21,7 @@ import { smoothRun } from "../../../apps/client/src/boss-redesign/lumiwick-ballo
 
 export type Spot = { x: number; y: number };
 /** A point of a piece, in its page's units, where the frame puts it. */
-const put = ({ x, y, rot, sx, sy }: Placement, at: Spot): Spot => ({
+export const put = ({ x, y, rot, sx, sy }: Placement, at: Spot): Spot => ({
   x: x + at.x * sx * Math.cos(rot) - at.y * sy * Math.sin(rot),
   y: y + at.x * sx * Math.sin(rot) + at.y * sy * Math.cos(rot),
 });

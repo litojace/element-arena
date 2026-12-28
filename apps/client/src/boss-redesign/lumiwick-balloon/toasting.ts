@@ -16,7 +16,7 @@ const HABITS: Habit[] = [
   { over: 6, up: 0, turn: 6 },
 ];
 /** Seconds the way up or down takes. */
-const LIFT = 0.55;
+const LIFT = 0.7;
 export function toastingOf({ action, clock, phase, stars }: LumiPose) {
   const { over, up, turn } = HABITS[phase - 1],
     turned = (clock / turn) % 1;

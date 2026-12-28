@@ -9,7 +9,7 @@ import {
 } from "../../boss-lumiwick";
 import { smooth } from "../kit/color";
 import type { Side } from "../lumiwick/skeleton";
-import { SHARES, WAYS, type HoldName, type TrailName } from "./ribbons";
+import { wayFrom, type HoldName, type TrailName } from "./ribbons";
 
 /** Seconds of its table an arm takes to follow. */
 const FOLLOWS = 0.24;
@@ -44,10 +44,17 @@ const HELD: Record<string, HoldName> = {
   slump: "slump",
 };
 export const holdFor = (pose: string) => HELD[pose];
-export const trailFor = (pose: string): TrailName => {
-  const hold = HELD[pose];
-  return hold === "toast" || hold === "admire" ? "trail" : hold;
+/** What its other ribbon does meanwhile: over the fire, or on the way up, it only trails. */
+const TRAILS_BY: Record<HoldName, TrailName> = {
+  toast: "trail",
+  out: "trail",
+  admire: "trail",
+  up: "up",
+  sweep: "sweep",
+  wrap: "wrap",
+  slump: "slump",
 };
+export const trailFor = (pose: string) => TRAILS_BY[HELD[pose]];
 /** A drawing of an arm: a pose, or one between two, this far along. */
 export interface Drawn<Name> {
   from: Name;
@@ -60,17 +67,19 @@ export function drawingOf(
   to: HoldName,
   share: number,
 ): Drawn<HoldName> {
-  const steps = SHARES.length + 1,
-    step = Math.round(share * steps),
-    still = (at: HoldName) => ({ from: at, to: at, share: 0 });
-  if (from === to || step === steps) return still(to);
-  const ahead = WAYS.some(([a, b]) => a === from && b === to),
-    back = WAYS.some(([a, b]) => a === to && b === from);
-  if (!ahead && !back) return still(to);
+  const still = (at: HoldName) => ({ from: at, to: at, share: 0 }),
+    ahead = wayFrom(from, to),
+    way = ahead ?? wayFrom(to, from);
+  if (from === to || !way) return still(to);
+  const steps = way.shares.length + 1,
+    step = Math.round(share * steps);
+  if (step === steps) return still(to);
   if (!step) return still(from);
-  return ahead
-    ? { from, to, share: SHARES[step - 1] }
-    : { from: to, to: from, share: SHARES[steps - step - 1] };
+  return {
+    from: way.from,
+    to: way.to,
+    share: way.shares[(ahead ? step : steps - step) - 1],
+  };
 }
 export const drawingName = ({ from, to, share }: Drawn<string>) =>
   share ? `${from}_${to}_${Math.round(share * 100)}` : from;

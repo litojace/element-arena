@@ -7,7 +7,7 @@ import { clamp, lerp, smooth } from "../kit/color";
 import { grown, roaring } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import type { LumiTemper } from "../lumiwick/temper";
-import { KNOB, POST } from "./cap";
+import { KNOB, POLE } from "./cap";
 import type { ExprName } from "./eyes";
 import { giltTint } from "./gilt";
 import { armsAt } from "./holding";
@@ -36,8 +36,8 @@ export const LOWER_DOWN = 22;
  * How high over the floor its pennant may stand (units), so it stays under the
  * raid's words as it roars and leaps; and how far over its middle that is.
  */
-const CEILING = 318;
-const TALL = -seated({ x: 0, y: -(SKINS.full.top + KNOB + POST + 4) }).y;
+const CEILING = 314;
+const TALL = -seated({ x: 0, y: -(SKINS.full.top + KNOB + POLE + 4) }).y;
 /** It is squashed and stretched about this height, as today's is (hemY). */
 const HEM = 66;
 

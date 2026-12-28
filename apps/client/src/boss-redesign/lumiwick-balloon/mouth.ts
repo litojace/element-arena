@@ -1,5 +1,7 @@
-// Its mouth: a crooked smile clear of its eyes, two small fangs in it.
+// Its mouth: a crooked smile clear of its eyes, its tongue in it; angry, one
+// flat row of teeth. No boss has a pointed one (the owner, 27 Dec 2026).
 import { dot, inside, line, radial, through, type Ctx } from "../kit/brush";
+import { paintFlatRow } from "../kit/flat-teeth";
 import type { Pt } from "../kit/view";
 import { LINE } from "./palette";
 import { MOUTH, onFace, ridgeAt } from "./shape";
@@ -13,8 +15,8 @@ interface Shape {
   open?: number;
   /** How round it opens: 0.5 round, 1 a half moon. */
   round?: number;
-  /** Fangs hang from the upper lip here. */
-  fangs?: number[];
+  /** How long its row of teeth is. */
+  teeth?: number;
 }
 const smile = (u: number, deep: number) => deep * (u * u - 0.6);
 const MOUTHS = {
@@ -23,14 +25,12 @@ const MOUTHS = {
     lip: (u) => smile(u, 7) + u * 1.6,
     open: 12,
     round: 0.8,
-    fangs: [-0.46, 0.46],
   },
   grin: {
     w: 25,
     lip: (u) => smile(u, 8) + u,
     open: 17,
     round: 0.7,
-    fangs: [-0.45, 0.45],
   },
   o: { w: 10, lip: (u) => 6 * Math.sqrt(1 - u * u), open: 13, round: 0.5 },
   wavy: { w: 19, lip: (u) => Math.sin(u * 8) * 2.6 },
@@ -41,14 +41,14 @@ const MOUTHS = {
     lip: (u) => 5 - 9 * u * u + Math.sin(u * 7) * 1.2,
     open: 15,
     round: 0.55,
-    fangs: [-0.52, 0.52],
+    teeth: 6,
   },
   roar: {
     w: 26,
     lip: (u) => 9 - 11 * u * u,
     open: 30,
     round: 0.48,
-    fangs: [-0.5, 0.5],
+    teeth: 8,
   },
 } satisfies Record<string, Shape>;
 export type MouthName = keyof typeof MOUTHS;
@@ -66,7 +66,7 @@ const onLips = (view: number, along: number) =>
   onFace(view, MOUTH.x + along - (view === PROFILE ? TO_US : 0), MOUTH.y);
 export const mouthAt = (view: number): Pt => onLips(view, 0);
 export function paintMouth(ctx: Ctx, view: number, name: MouthName) {
-  const { w, lip, open, round = 0.6, fangs = [] }: Shape = MOUTHS[name],
+  const { w, lip, open, round = 0.6, teeth }: Shape = MOUTHS[name],
     // Each point of it lies on the paper, so its far half narrows as it turns.
     on = (u: number, down = 0): Pt => {
       const { x, y } = onLips(view, u * w),
@@ -102,19 +102,18 @@ export function paintMouth(ctx: Ctx, view: number, name: MouthName) {
         "#ff8f98",
       ),
     );
+    if (teeth)
+      inside(ctx, shape, () =>
+        paintFlatRow(
+          ctx,
+          (u, down) => ({
+            ...on(u, down * teeth),
+            facing: onLips(view, u * w).facing - ROUND_THE_CHEEK,
+          }),
+          { tooth: "#fffdf4", seam: LINE, fine: 1 },
+        ),
+      );
     line(ctx, shape, LINE, 2.8);
-    for (const u of fangs) {
-      if (u > us[us.length - 1]) continue;
-      const fang = through([
-        on(u - 0.16, 0.6),
-        on(u, open * 0.58),
-        on(u + 0.16, 0.6),
-      ]);
-      fang.closePath();
-      ctx.fillStyle = "#fffdf4";
-      ctx.fill(fang);
-      line(ctx, fang, LINE, 1.3);
-    }
   }
   line(ctx, through(top), LINE, open ? 3 : 3.8);
 }

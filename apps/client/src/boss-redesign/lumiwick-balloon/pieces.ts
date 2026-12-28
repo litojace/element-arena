@@ -23,7 +23,6 @@ import { MOUTH_NAMES, paintMouth } from "./mouth";
 import { FIRE_LINE, LINE } from "./palette";
 import {
   HOLDS,
-  SHARES,
   TRAILS,
   WAYS,
   heldBetween,
@@ -124,15 +123,14 @@ const ARM_BOX: Box = [-40, -170, 196, 116],
   LEAP_BOX: Box = [-34, -64, 40, 24];
 /** Every pose of an arm, and the drawings on the way between them. */
 function armPieces(): PieceSpec[] {
-  const between = WAYS.flatMap(([from, to]) =>
-      SHARES.map((share) => ({ from, to, share })),
+  const between = WAYS.flatMap(({ from, to, shares }) =>
+      shares.map((share) => ({ from, to, share })),
     ),
     holds = [
-      ...(Object.keys(HOLDS) as HoldName[]).map((at) => ({
-        from: at,
-        to: at,
-        share: 0,
-      })),
+      // Only gone by, it is never held there.
+      ...(Object.keys(HOLDS) as HoldName[])
+        .filter((at) => at !== "out")
+        .map((at) => ({ from: at, to: at, share: 0 })),
       ...between,
     ],
     asTrail = (at: HoldName): TrailName =>
@@ -242,7 +240,7 @@ const sharedPieces = (): PieceSpec[] => [
   },
   ...times(FLUTTERS).map((beat): PieceSpec => ({
     name: `pennant_${beat}`,
-    box: [-10, -34, 46, 10],
+    box: [-10, -42, 50, 10],
     q: QUALITY.face,
     paint: loose((c) => paintPennant(c, beat)),
   })),
