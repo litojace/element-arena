@@ -11,4 +11,5 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   the earlier one that blows a lamp out, are in the history at `10a630e47`,
   under `scripts/boss-posters/page/posters/inkpurr*`.
 - **Snoozaku:** draft A of `snoozaku-drafts.webp`, the snore that tears the
-  clouds.
+  clouds. Final: `snoozaku-final.webp`. Draft B (its net cast over us) is in the
+  history at `1d21d6453`.
