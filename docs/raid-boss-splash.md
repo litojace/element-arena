@@ -47,8 +47,9 @@ python3 scripts/boss-posters/ship.py <painted> <boss>
   of a rig's hold, so the rig itself stays as it is.
 - `page/posters/<boss>/`: its scene, its light, and its four pictures.
 - `page/glsl/`: what the scenes share: the light, the finish, soft clouds.
-- `ship.py` writes the game's four files and the website's card, none heavier
-  than the set before.
+- `ship.py` writes the game's four files and the website's card, each under a
+  limit: no heavier than the heaviest of the set before. All 35 together weigh
+  3.9 MB, where the old ones weighed 5.1.
 
 After a boss's rig changes, cut and paint its poster again.
 
