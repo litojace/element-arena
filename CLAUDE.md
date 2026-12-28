@@ -780,9 +780,10 @@ slow on one machine: the config runs **one worker** on purpose, and the
 shards of about equal running time (`.github/workflows/ci.yml`,
 `scripts/visual-shards.mjs`, from each test's CI time in
 `tests/visual/durations.json`). When the shards drift apart (new or slower
-tests), download the `visual-durations` artifact of a green main run over
-that file and commit it; `node scripts/visual-shards.mjs --plan 30` shows the
-split. Locally, don't run all of it: run what the change touches, in
+tests), run `node scripts/visual-durations-from-logs.mjs <run id>` on a green
+full run of main and commit that file (or download the run's
+`visual-durations` artifact over it); `node scripts/visual-shards.mjs --plan 30`
+shows the split. Locally, don't run all of it: run what the change touches, in
 parallel, in the background.
 
 **1. Unit and integration tests first** (about 2–3 minutes for all):
