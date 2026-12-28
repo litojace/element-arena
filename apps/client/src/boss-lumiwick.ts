@@ -676,6 +676,8 @@ export interface LumiPose extends Keys {
   stir?: boolean;
   /** 0-1: at rest high in the air, where a redesigned one hovers lower. */
   aloft?: number;
+  /** Its eyes are shut for a blink, not by what it is doing. */
+  blinks?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
 }
@@ -772,8 +774,10 @@ export function lumiwickPose(c: LumiCue): LumiPose {
     P.sx *= 1 + 0.08 * c.hurt;
     P.brot -= 0.1 * c.hurt;
   }
-  if (live && (P.expr === "idle" || P.expr === "glare") && clock % 3.3 > 3.18)
+  if (live && (P.expr === "idle" || P.expr === "glare") && clock % 3.3 > 3.18) {
     P.expr = "closed";
+    P.blinks = true;
+  }
   return P;
 }
 /** The facing shown (eight ways, with hysteresis), from where it faces on screen. */

@@ -158,6 +158,19 @@ describe("Lumiwick and its fire hairdo", () => {
         }
   });
 
+  // 28 Dec 2026: each blink put its calm brows on for a moment.
+  it("keeps its temper while it blinks, and only then", () => {
+    const eyes = (phase: number, clock: number) =>
+        pieces(frame({ phase, clock }))
+          .find((p) => p.startsWith("eyes_"))!
+          .replace(/^eyes_\d_/, ""),
+      blink = 3.25;
+    expect(eyes(1, blink)).toBe("closed");
+    expect(eyes(2, blink)).toBe("annoyedBlink");
+    expect(eyes(3, blink)).toBe("furiousBlink");
+    expect(eyes(3, blink - 0.2)).toBe("furious");
+  });
+
   it("burns through, each chapter with its own burns and face", () => {
     const [calm, annoyed, furious] = [1, 2, 3].map((phase) =>
       pieces(frame({ phase })).join(" "),

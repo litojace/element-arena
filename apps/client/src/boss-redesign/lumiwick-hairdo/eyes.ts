@@ -51,6 +51,22 @@ const uneven = (
 };
 const CALM: Brow = [-3, 4, -3],
   RAISED: Brow = [4, 15, 3];
+/** Its brows as its temper goes: they stay so while it blinks. */
+const PUT_OUT = {
+  brows: [
+    [-13, -4, 2],
+    [-7, 6, 7],
+  ],
+  thick: 4.4,
+} satisfies Partial<Expression>;
+const ENRAGED = {
+  brows: [
+    [-15, -1, 11],
+    [-15, -1, 11],
+  ],
+  thick: 5.8,
+  glow: "#ff9a2e",
+} satisfies Partial<Expression>;
 const EXPRESSIONS = {
   /** Pleased with itself. */
   idle: {
@@ -120,27 +136,20 @@ const EXPRESSIONS = {
   closed: { eyes: "closed", brows: [CALM, [1, 9, 0]] },
   /** Somebody touched its hair. */
   annoyed: {
+    ...PUT_OUT,
     eyes: uneven(
       { slant: 0.2, look: { x: 0.1, y: 0.05 }, pupil: 0.54 },
       { lid: 0.46 },
       { lid: 0.34 },
     ),
-    brows: [
-      [-13, -4, 2],
-      [-7, 6, 7],
-    ],
-    thick: 4.4,
   },
+  annoyedBlink: { ...PUT_OUT, eyes: "closed" },
   furious: {
+    ...ENRAGED,
     eyes: both({ w: 18, h: 20, lid: 0.2, slant: 0.52, pupil: 0.36 }),
-    brows: [
-      [-15, -1, 11],
-      [-15, -1, 11],
-    ],
-    thick: 5.8,
-    glow: "#ff9a2e",
     colors: COALS,
   },
+  furiousBlink: { ...ENRAGED, eyes: "closed" },
 } satisfies Record<string, Expression>;
 export type ExprName = keyof typeof EXPRESSIONS;
 export const EXPR_NAMES = Object.keys(EXPRESSIONS) as ExprName[];

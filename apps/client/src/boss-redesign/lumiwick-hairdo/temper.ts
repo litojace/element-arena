@@ -31,6 +31,10 @@ const FACES: Record<number, Partial<Record<string, ExprName>>> = {
   2: { idle: "annoyed" },
   3: { idle: "furious", glare: "furious" },
 };
+const BLINKS: Record<number, ExprName> = {
+  2: "annoyedBlink",
+  3: "furiousBlink",
+};
 const MOUTHS: Record<number, Partial<Record<string, MouthName>>> = {
   2: { smirk: "pout" },
   3: { smirk: "snarl" },
@@ -84,7 +88,7 @@ export const TEMPER: LumiTemper = {
     const at = POSTURE[P.phase];
     if (!at || c.dead) return;
     P.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);
-    P.expr = FACES[P.phase][P.expr] ?? P.expr;
+    P.expr = P.blinks ? BLINKS[P.phase] : (FACES[P.phase][P.expr] ?? P.expr);
     P.mouth = MOUTHS[P.phase][P.mouth] ?? P.mouth;
     if (c.stagger || c.exposed) return;
     const roar = roaring(ROARS, P.phase, c.roarAge, P.mouth === "grin", ROAR);
