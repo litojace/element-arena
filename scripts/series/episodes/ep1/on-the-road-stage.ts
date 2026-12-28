@@ -158,7 +158,7 @@ function placedAt(t: number): Placed[] {
     holds: {
       // Under the near arm: the other is free to point.
       what: "chestnuts",
-      x: 6 - 2 * points(t),
+      x: 6 - points(t),
       y: 8 + 1.6 * points(t),
       turn: 0.06 - 0.1 * points(t),
       squeezed: 0.05 + 0.07 * points(t),

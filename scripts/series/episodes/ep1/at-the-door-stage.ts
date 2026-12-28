@@ -63,7 +63,7 @@ function pyrandaAt(t: number): Placed {
       before: true,
       shadow: true,
       // Under the near arm: the other is free to point.
-      holds: { ...bag, x: 4, squeezed: 0.12, hugged: true },
+      holds: { ...bag, x: 5.4, squeezed: 0.12, hugged: true },
       arms: [toTheTen(t)],
     };
   const comes = 1 - ease(t, 8, 10.1);

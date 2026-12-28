@@ -18,7 +18,7 @@ function hugging(arm: ArmPart, facing: FigurePose["facing"]): ArmPose {
   const fromUs = facing === "down",
     left = arm === "armL";
   return {
-    ...{ arm, paw: "hugs", layer: fromUs ? "over" : "own" },
+    ...{ arm, paw: "hugs", layer: fromUs ? "belly" : "own" },
     elbow: fromUs ? (left ? 1 : -1) : facing === "right" ? 1 : -1,
   };
 }

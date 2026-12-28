@@ -115,7 +115,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
 }
 /** Round the pole, stiff with fright; its head hangs back and shivers. */
 const clingsAt = (t: number): Cling => ({
-  neck: { x: -21, y: 22, turn: -1.95 + Math.sin(t * 2.1) * 0.05 },
+  neck: { x: -20.6, y: 25.8, turn: -1.95 + Math.sin(t * 2.1) * 0.05 },
   scarf: { x: -10.5, y: 15, turn: -1.85 },
   tail: 1.5 + Math.sin(t * 9) * 0.05,
 });

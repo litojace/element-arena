@@ -45,8 +45,9 @@ export interface Placed {
     turn?: number;
     /** Both arms the scene doesn't bend are round it (every-arm.ts). */
     hugged?: boolean;
-    /** Set down there, its middle on this spot, not held up by the body. */
-    rests?: { x: number; y: number };
+    /** Set down there, its middle on this spot, not held up by the body; or
+     *  so far on its way `down` from its arms, 0 to 1. */
+    rests?: { x: number; y: number; down?: number };
   };
   /** Parts turned further than the rig lets them, in radians: goggles that
    *  have slipped (headwear never moves there), a tail that lies about. */

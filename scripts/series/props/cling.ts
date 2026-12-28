@@ -19,10 +19,11 @@ import { lay } from "../engine/lay-parts";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
+import { drawWithin } from "../engine/within";
 import { FOOT } from "./foot";
 import { LIMB_FURS } from "./furs";
 import { drawGrip } from "./paw-marks";
-import { drawBentLeg } from "./leg";
+import { drawBentLeg, drawStillBody } from "./leg";
 import { drawSoftArm } from "./soft-arm";
 import { drawStaticFur } from "./static-fur";
 
@@ -48,9 +49,23 @@ const HEAD: readonly Part[] = [
 
 /** Each arm and leg: where it leaves the body, and where it holds on. */
 const ARMS = {
-  far: { arm: "armR", from: { x: -9, y: 6 }, paw: { x: -16.5, y: -3.6 } },
-  near: { arm: "armL", from: { x: -7, y: 9 }, paw: { x: -8.6, y: -3.4 } },
-} as const satisfies Record<string, { arm: ArmPart; from: Point; paw: Point }>;
+  far: {
+    arm: "armR",
+    from: { x: -11, y: 7.4 },
+    paw: { x: -14.8, y: -3.6 },
+    /** Out from behind its head, where it can be seen. */
+    elbow: -1,
+  },
+  near: {
+    arm: "armL",
+    from: { x: -7, y: 9 },
+    paw: { x: -6.6, y: -3.4 },
+    elbow: 1,
+  },
+} as const satisfies Record<
+  string,
+  { arm: ArmPart; from: Point; paw: Point; elbow: 1 | -1 }
+>;
 interface Leg {
   leg: LegPart;
   from: Point;
@@ -106,8 +121,13 @@ export async function paintCling() {
         x: p.x + x * s,
         y: p.y + y * s,
       });
-      const arm = ({ arm, from, paw }: (typeof ARMS)[keyof typeof ARMS]) => {
-        const bent = bend("voltkit", s, own(from), own(paw), 1);
+      const arm = ({
+        arm,
+        from,
+        paw,
+        elbow,
+      }: (typeof ARMS)[keyof typeof ARMS]) => {
+        const bent = bend("voltkit", s, own(from), own(paw), elbow);
         studio.armsDrawn.push({ ...bent, arm });
         const joints = [bent.from, bent.elbow, bent.paw] as const;
         studio.limbsDrawn.push({
@@ -127,10 +147,18 @@ export async function paintCling() {
           ...{ who: "voltkit", part: leg, long: longOf(from, knee, ankle) },
           ...{ lies, overBody: lies === "across", joints },
         });
-        drawBentLeg(c, {
-          ...{ who: "voltkit", size: s, lies, toes: 0 },
+        const bent = {
+          ...({ who: "voltkit", size: s, lies, toes: 0 } as const),
           ...{ from: hip, elbow, paw, sole, out: UP },
-        });
+        };
+        drawBentLeg(c, bent);
+        if (lies === "across")
+          drawWithin(
+            c,
+            drawTorso,
+            (on) => drawBentLeg(on, bent),
+            (on) => drawStillBody(on, bent),
+          );
       };
       const laid = (
         parts: readonly Part[],
@@ -143,6 +171,13 @@ export async function paintCling() {
         c.rotate(at.turn);
         lay(studio, p, parts, joint);
         c.restore();
+      };
+      const drawTorso = (on: CanvasRenderingContext2D) => {
+        on.save();
+        on.translate(p.x, p.y);
+        on.scale(s, s);
+        put(on, body);
+        on.restore();
       };
       /** What comes over the wood from behind: only its round end shows. */
       const over = (kind: "arm" | "leg", to: Point) => {
@@ -162,11 +197,7 @@ export async function paintCling() {
       over("arm", farArm.paw);
       over("leg", own(LEGS.far.toes));
       laid(["tail"], "tail", { ...TAIL_ROOT, turn: at.tail });
-      c.save();
-      c.translate(p.x, p.y);
-      c.scale(s, s);
-      put(c, body);
-      c.restore();
+      drawTorso(c);
       leg(LEGS.near, "across");
       const neck = own(at.neck);
       if (p.fluff) {

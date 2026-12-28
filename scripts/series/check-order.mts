@@ -4,7 +4,8 @@
  *   npx tsx scripts/series/check-order.mts [from to]
  * Several times a second, each figure is drawn alone. Fails where its own
  * scarf, strap, bag or belly lies over a near arm past the elbow, or where
- * anything shows through an arm or a leg.
+ * anything shows through an arm or a leg; where an arm has no line over a bag
+ * or a scarf, or comes out of the bag it holds.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
@@ -38,12 +39,14 @@ const seen = (
 let limbs = 0,
   wrong = 0;
 for (const { t, order } of seen)
-  for (const { who, limb, spots, covered, seenThrough } of order) {
+  for (const limbSeen of order) {
+    const { who, limb, spots, covered, seenThrough } = limbSeen,
+      { unlined, outOfTheBag } = limbSeen;
     limbs++;
-    if (!covered && !seenThrough) continue;
+    if (!covered && !seenThrough && unlined < 2 && !outOfTheBag) continue;
     wrong++;
     console.log(
-      `WRONG ${t.toFixed(2)} s, ${who} ${limb}: ${covered} of ${spots} spots covered, ${seenThrough} seen through`,
+      `WRONG ${t.toFixed(2)} s, ${who} ${limb}: ${covered} of ${spots} spots covered, ${seenThrough} seen through, ${unlined} of its edge without a line${outOfTheBag ? ", its shoulder on the bag" : ""}`,
     );
   }
 console.log(`${seen.length} frames, ${limbs} limbs, ${wrong} wrong`);

@@ -52,23 +52,23 @@ export async function createStudio(
 
   /** Set units a rig unit, for that figure. */
   const sizeOf = (p: Placed) => p.tall / RIG_TALL;
-  function drawCell(p: Placed, rise = 0, from = figures.canvas) {
+  function drawCell(p: Placed, rise = 0, from = figures.canvas, on = c) {
     const cell = figures.cellOf(p.id),
       s = sizeOf(p) / CELL_SCALE;
-    c.save();
+    on.save();
     if (p.hiddenBelow !== undefined) {
-      c.beginPath();
-      c.rect(p.x - 4000, p.hiddenBelow - 8000, 8000, 8000);
-      c.clip();
+      on.beginPath();
+      on.rect(p.x - 4000, p.hiddenBelow - 8000, 8000, 8000);
+      on.clip();
     }
-    c.translate(p.x, p.y - rise);
+    on.translate(p.x, p.y - rise);
     if (p.turn) {
-      c.translate(0, -p.tall / 2);
-      c.rotate(p.turn);
-      c.translate(0, p.tall / 2);
+      on.translate(0, -p.tall / 2);
+      on.rotate(p.turn);
+      on.translate(0, p.tall / 2);
     }
-    c.scale(s, s);
-    c.drawImage(
+    on.scale(s, s);
+    on.drawImage(
       from,
       cell.x,
       cell.y,
@@ -79,7 +79,7 @@ export async function createStudio(
       cell.width,
       cell.height,
     );
-    c.restore();
+    on.restore();
   }
   function contactShadow(x: number, y: number, wide: number, dark: number) {
     c.save();

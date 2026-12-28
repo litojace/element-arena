@@ -64,7 +64,7 @@ export const SLOTH_TIME: SceneScript = {
     {
       at: SLOTH.gathers - 0.3,
       until: SLOTH.here,
-      view: { x: 1243, y: LOOK, zoom: 2.28 },
+      view: { x: 1247, y: LOOK, zoom: 2.22 },
     },
     cut(SLOTH.toPyranda, { x: 1161, y: 606, zoom: 3.48 }),
     {

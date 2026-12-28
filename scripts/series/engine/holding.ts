@@ -5,36 +5,52 @@ import type { BentArm, Point } from "./arms";
 import { put } from "./paint";
 import type { Placed } from "./stage";
 import { ART_IN_RIG, type Studio } from "./studio";
+import { mix } from "./time";
 
+const FRONT_LOWER = 3.6;
 /** Where the middle of its paper is, and how it is tipped: it goes where the
  *  body goes. */
 export function bagAt(studio: Studio, p: Placed): Point & { turn: number } {
   const { holds } = p;
   if (!holds) throw new Error(`${p.id} holds nothing`);
-  if (holds.rests) return { ...holds.rests, turn: 0 };
+  const { rests } = holds,
+    down = rests ? (rests.down ?? 1) : 0;
+  if (rests && down === 1) return { x: rests.x, y: rests.y, turn: 0 };
   const s = studio.sizeOf(p),
     body = studio.figures.joint(p.id, "body"),
-    ahead = studio.figures.facing(p.id) === "left" ? -1 : 1;
-  return {
+    // (From the front it is in the middle, and lower: under both shoulders.)
+    facing = studio.figures.facing(p.id),
+    ahead = { left: -1, right: 1, down: 0, up: 0 }[facing],
+    lower = facing === "down" ? FRONT_LOWER : 0;
+  const held = {
     x: p.x + (body.x + ahead * holds.x) * s,
-    y: p.y + (body.y + holds.y) * s,
+    y: p.y + (body.y + holds.y + lower) * s,
     turn: body.turn + ahead * (holds.turn ?? 0),
   };
+  if (!rests) return held;
+  return {
+    x: mix(held.x, rests.x, down),
+    y: mix(held.y, rests.y, down),
+    turn: mix(held.turn, 0, down),
+  };
 }
-/** Whether its body has it between the torso and the near arm, under the chin:
- *  hugged, seen from the side. */
-const betweenArms = ({ figures }: Studio, { id, holds }: Placed) =>
-  !!holds?.hugged && figures.facing(id) !== "down";
-/** One that stands before its body: hugged from the front, or put down. */
+/** One that stands before its body: put down, or not in its arms. */
 export function drawHeld(studio: Studio, chestnuts: Chestnuts, p: Placed) {
-  if (p.holds && !betweenArms(studio, p)) drawBag(studio, chestnuts, p);
+  if (p.holds && !p.holds.hugged) drawBag(studio, chestnuts, p);
 }
-/** What figure.ts draws under the near arm, if there is anything. */
+/** Hugged, it is between its torso and its arms, under its chin: what
+ *  figure.ts draws there, if there is anything. */
 export const hugged = (studio: Studio, chestnuts: Chestnuts, p: Placed) =>
-  betweenArms(studio, p) ? () => drawBag(studio, chestnuts, p) : undefined;
-function drawBag(studio: Studio, chestnuts: Chestnuts, p: Placed) {
-  const { c } = studio,
-    s = studio.sizeOf(p) * ART_IN_RIG,
+  p.holds?.hugged
+    ? (c = studio.c) => drawBag(studio, chestnuts, p, c)
+    : undefined;
+function drawBag(
+  studio: Studio,
+  chestnuts: Chestnuts,
+  p: Placed,
+  c = studio.c,
+) {
+  const s = studio.sizeOf(p) * ART_IN_RIG,
     { x, y, turn } = bagAt(studio, p);
   c.save();
   c.translate(x, y);

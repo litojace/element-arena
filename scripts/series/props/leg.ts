@@ -93,6 +93,24 @@ function lineOf(
   return line;
 }
 
+/** Before its line begins an open one is still its body: laid as paint there,
+ *  from all of it to nothing where the line has its full weight. */
+export function drawStillBody(c: CanvasRenderingContext2D, leg: Leg) {
+  const { from, elbow, size } = leg,
+    unit = size * BODY_ART_IN_RIG,
+    knee = { x: (elbow.x - from.x) / unit, y: (elbow.y - from.y) / unit },
+    [starts, full] = OPENS.line,
+    fades = between(c, slantOf(knee, leg.out ?? DOWN), starts, full),
+    far = HALVES[0] * 3;
+  fades.addColorStop(0, "#000");
+  fades.addColorStop(1, "#0000");
+  c.save();
+  c.translate(from.x, from.y);
+  c.scale(unit, unit);
+  c.fillStyle = fades;
+  c.fillRect(-far, -far, far * 2, far * 2);
+  c.restore();
+}
 export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
   const { who, from, elbow, paw, size, lies, toes } = leg,
     unit = size * BODY_ART_IN_RIG,

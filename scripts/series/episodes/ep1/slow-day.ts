@@ -11,7 +11,7 @@ export const SLOW = {
   asks: 4.55,
   /** Cut in on Voltkit, who comes round to that as slowly as it can. */
   toVoltkit: 8.3,
-  answers: 9.55,
+  answers: 9.5,
   /** Cut back out: they are two again. */
   toBoth: 11.4,
   /** Pyranda goes down behind the bag, and one paw comes up. */

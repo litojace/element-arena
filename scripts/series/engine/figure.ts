@@ -4,7 +4,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
-import { drawBentLeg } from "../props/leg";
+import { drawBentLeg, drawStillBody } from "../props/leg";
 import { drawStrap } from "../props/strap";
 import { drawSittingLeg } from "../props/sitting-leg";
 import {
@@ -15,11 +15,17 @@ import {
   type Point,
 } from "./arms";
 import type { FigurePose } from "./figures";
+import { drawWithin } from "./within";
 import { shadeOnBag } from "./holding";
 import { bendLeg, legsOf, type LegPose } from "./legs";
 import { liesWhen, overTorso } from "./limb-roots";
 import { ALL_PARTS } from "./parts-shown";
-import { clipPastShoulder, wearsScarf } from "./past-the-shoulder";
+import {
+  bandsEdge,
+  clipPastShoulder,
+  drawBandsEdge,
+  wearsScarf,
+} from "./past-the-shoulder";
 import type { Armed } from "./resting";
 import type { Placed, ScenePicture } from "./stage";
 import type { Studio } from "./studio";
@@ -59,12 +65,31 @@ function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
   return layer !== "own" || overTorso(figures.order(p.id), pose.arm);
 }
 /** The arm alone, nothing noted down. */
-export function layArm(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
+export function layArm(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  pose: ArmPose,
+  { on = studio.c, inked = false } = {},
+) {
   const bent = bendArm(studio, p, pose),
     lies = liesWhen(onItsTorso(studio, p, pose));
-  arms.draw(studio.c, bent, lies, pose.nut);
+  arms.draw(on, bent, lies, pose.nut, inked);
   return bent;
 }
+/** Its whole line where it lies over what `things` draws. */
+const inkOver = (
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  pose: ArmPose,
+  things: (c: CanvasRenderingContext2D) => void,
+) =>
+  drawWithin(
+    studio.c,
+    (on) => layArm(studio, arms, p, pose, { on, inked: true }),
+    things,
+  );
 /** Those of its arms that nothing of its own may cover past the elbow. */
 export const armsOnTop = (studio: Studio, p: Placed) =>
   (p.arms ?? []).filter((pose) => !pose.from && onItsTorso(studio, p, pose));
@@ -96,9 +121,23 @@ function drawPast(
 ) {
   const { c } = studio;
   c.save();
-  clipPastShoulder(studio, p, bendArm(studio, p, pose), overThings);
+  const bent = bendArm(studio, p, pose),
+    edge = bandsEdge(studio, p, bent);
+  const scarf = (on: CanvasRenderingContext2D) => {
+    studio.figures.drawOnly(["scarf"], { asPosed: true });
+    studio.drawCell(p, 0, undefined, on);
+  };
+  clipPastShoulder(studio, p, bent, overThings);
   layArm(studio, arms, p, pose);
+  if (edge) inkOver(studio, arms, p, pose, scarf);
   c.restore();
+  if (edge)
+    drawWithin(
+      c,
+      (on) => drawBandsEdge(on, bent, edge),
+      scarf,
+      (on) => layArm(studio, arms, p, pose, { on }),
+    );
 }
 const inLayer = (p: Placed, layer: ArmLayer) =>
   (p.arms ?? []).filter((it) => (it.layer ?? "own") === layer);
@@ -115,7 +154,6 @@ function drawLaidOver(
       drawWhole(studio, arms, p, pose);
       continue;
     }
-    if (pose.paw === "hugs") shadeOnBag(studio, p, bendArm(studio, p, pose));
     drawPast(studio, arms, p, pose, true);
   }
 }
@@ -129,7 +167,20 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
       ...{ who, hip, size, near: overBody },
       ahead: bent.paw.x > hip.x ? 1 : -1,
     });
-  else drawBentLeg(studio.c, { ...bent, lies });
+  else {
+    const leg = { ...bent, lies };
+    drawBentLeg(studio.c, leg);
+    if (overBody)
+      drawWithin(
+        studio.c,
+        (on) => {
+          studio.figures.drawOnly(["body"], { asPosed: true });
+          studio.drawCell(p, 0, undefined, on);
+        },
+        (on) => drawBentLeg(on, leg),
+        (on) => drawStillBody(on, leg),
+      );
+  }
   studio.limbsDrawn.push({
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],
@@ -149,7 +200,7 @@ export function drawFigure(
   arms: Arms,
   p: Placed,
   /** Draws what it hugs, under its near arm (engine/holding.ts). */
-  hugs?: () => void,
+  hugs?: Hugs,
 ) {
   const { flame, tail } = p.turned ?? {};
   if (tail)
@@ -166,6 +217,8 @@ export function drawFigure(
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
   studio.built?.push({ p, view: studio.c.getTransform() });
 }
+/** Draws what it hugs, on the film's canvas or another. */
+type Hugs = (c?: CanvasRenderingContext2D) => void;
 type Turned = Partial<Record<Part, number>>;
 function browOf(studio: Studio, p: Placed) {
   const neck = studio.figures.joint(p.id, "head");
@@ -205,7 +258,7 @@ function drawBody(
   arms: Arms,
   p: Placed,
   parts: readonly Part[],
-  hugs?: () => void,
+  hugs?: Hugs,
 ) {
   const { figures } = studio,
     own = (p.arms ?? []).filter((it) => it.layer !== "behind" && !it.from),
@@ -233,11 +286,12 @@ function drawBody(
         if (hugs && near.includes(pose))
           shadeOnBag(studio, p, bendArm(studio, p, pose));
         const bent = drawWhole(studio, arms, p, pose);
+        if (hugs && near.includes(pose)) inkOver(studio, arms, p, pose, hugs);
         if (p.id === "pyranda" && pose.arm === "armL")
           drawStrap(studio, p, bent);
       },
     })),
-    ...(hugs ? [{ at: torso + 0.7, draw: hugs }] : []),
+    ...(hugs ? [{ at: torso + 0.7, draw: () => hugs() }] : []),
     // The far leg under the torso; the near one on it, under the near arm.
     ...legs.map((pose) => ({
       at: torso + (pose.near ? 0.5 : -0.5),

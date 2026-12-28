@@ -42,9 +42,10 @@ export async function paintArms() {
       bent: BentArm,
       lies: SoftArm["lies"],
       nut = false,
+      inked = false,
     ) {
       if (nut) drawNut(c, { x: bent.paw.x, y: bent.paw.y - bent.wide * 0.32 });
-      drawSoftArm(c, { ...bent, lies });
+      drawSoftArm(c, { ...bent, lies, inked });
     },
   };
 }

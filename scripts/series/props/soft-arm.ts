@@ -44,6 +44,9 @@ export interface SoftArm {
   /** The side its paw closes to, 1 to the picture's right of one that
    *  hangs. */
   curls?: 1 | -1;
+  /** Its whole line, up to the shoulder too: over what is not its own fur
+   *  (engine/within.ts). */
+  inked?: boolean;
 }
 
 /** Half as wide as it is, from the root to the paw, as the game writes its
@@ -222,7 +225,11 @@ export function drawSoftArm(c: CanvasRenderingContext2D, arm: SoftArm) {
     0,
   );
   const [front, back] = STARTS[who].map((past) => (ROOT[lies] + past) / runs);
-  const { fill, edge, crease } = armShape(spine, lies, [front, back]);
+  const { fill, edge, crease } = armShape(
+    spine,
+    lies,
+    arm.inked ? [0, 0] : [front, back],
+  );
   const inside = new Path2D(fill);
   const last = line[STEPS],
     before = line[STEPS - 1],
