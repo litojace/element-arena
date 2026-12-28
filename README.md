@@ -14,4 +14,4 @@ before 2.0 is out and the owner has approved each Reel.
 | 6, Sunbara          | Approved by the owner on 27 Dec (`6-sunbara-6/`, md5 `0f866ff4371a0c60a6a17b4dda712d9e`); the same with the wordmark's corner mended: `6-sunbara-7/`, md5 `e427036406ce621fb40687ff0e9d7886`   |
 | Cragmuff alone      | Approved by the owner on 27 Dec: `cragmuff-11/`, md5 `7aaca1d32a33cf957c0374dc4ba5fabe`; to be filmed again on its new look, then the owner says yes again                                     |
 | Tidelotl alone      | Approved by the owner on 27 Dec: `tidelotl-5/`, md5 `fa0350fdea14257d983a256016d99b28`; compared with the newest game the same day and still true. **Ready for after 2.0**, no date            |
-| Snoozaku alone      | `snoozaku-1/`, the first film, for the lead to read                                                                                                                                            |
+| Snoozaku alone      | `snoozaku-1/`, md5 `f61dfebe6a2d76318e7fbc7205bdc150`, the first film, for the lead to read                                                                                                    |
