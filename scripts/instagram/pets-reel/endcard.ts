@@ -37,11 +37,11 @@ export async function makeEndCard() {
   }
   mustDraw("400 100px Anton", "TUSSLETAILS PLAY FREE");
   mustDraw("600 40px Archivo", "In-App Purchases" + CREDIT_LETTERS);
-  // Under the words; its credit low on the paving, above the apps' captions.
+  // Under the words; its credit at the very bottom (owner, 28 Dec).
   const badge = await makeAppStoreBadge({
     top: 620,
     height: 124,
-    credit: 1490,
+    credit: 1868,
   });
 
   const words = (

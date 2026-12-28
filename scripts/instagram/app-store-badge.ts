@@ -15,8 +15,8 @@ const CREDIT =
 /** What the font must draw (no fallback). */
 export const CREDIT_LETTERS = CREDIT;
 
-/** Draws the badge at its top and height, and the credit's line low in the
- * frame, out of the content's way (left out: no credit). At the canvas's own
+/** Draws the badge at its top and height, and the credit's line at the
+ * very bottom of the frame (left out: no credit). At the canvas's own
  * alpha. Archivo is loaded by whoever calls. */
 export async function makeAppStoreBadge(at: {
   top: number;
