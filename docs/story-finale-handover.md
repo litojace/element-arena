@@ -30,6 +30,10 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
    - `tests/visual/story-comics-every.spec.ts`: #2035 adds the 844x390 runs
      there. Keep **the finale's side whole**: they are already in `COMIC_RUNS`
      (`comic-reading.ts`), and one list is enough.
+   - `tests/visual/story-trail.spec.ts`, "its sky reaches the right edge": keep
+     **the finale's side**. #2037 lowers the limit to 45, and the finale's
+     painted sky goes down to 24, so that limit would fail on it; ours looks
+     for one big flat color instead.
    - `tests/unit/friends-met.test.ts`: #2037 carries the same fix; main's wins.
    - `scripts/sounds/cut-shared-notes.py`, `struck_bar.py`, `sound_cut.py`: if
      #2026 is on main, main's side whole.
@@ -85,7 +89,8 @@ and "DO!", the Octave entrance's sound, and Fawnfare's hum. So:
 - **The entrance's sound isn't in the finale's PR.** The game plays no sound
   with any entrance yet, so it is a small PR of its own after it
   (`scripts/sounds/make-octave-entrance.py` makes it; its line in CREDITS says
-  "made").
+  "made"). It is built and tested on `claude/story-octave-sound`: join main
+  into it once the finale is there.
 
 ## In 2.0, once main's finale is joined there
 
