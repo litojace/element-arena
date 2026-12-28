@@ -156,3 +156,7 @@ npx tsx scripts/avatar-art/cut.ts <cutouts> glacelle sunbara sunbara:happy
 python3 scripts/avatar-art/paint.py <cutouts> <out>
 python3 scripts/import-avatars.py <out>
 ```
+
+Prismell's three (023, 049 and 075) are painted from its own rig by
+`scripts/prismell-art/avatars.py`, which says how to run it, not from the lines
+above: they describe its first body.
