@@ -1,0 +1,78 @@
+{
+  "about": "Way D as the film draws it at 0:03 (props/lid-poses.ts, LEANING.hushes), its spots put as deep as its notes say.",
+  "place": "treehouse",
+  "camera": {
+    "x": 605.1,
+    "y": 478.5,
+    "zoom": 5.27
+  },
+  "things": [
+    {
+      "is": "stump"
+    },
+    {
+      "is": "box",
+      "film": [562, 568],
+      "depth": -24
+    },
+    {
+      "is": "letters",
+      "film": [656, 571],
+      "depth": -42
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 2.016,
+    "neck": {
+      "film": [620, 466],
+      "depth": -17
+    },
+    "body": {
+      "lean": -26.9
+    },
+    "head": {
+      "at": {
+        "film": [612, 474.5],
+        "depth": -17
+      },
+      "lean": -24.1
+    },
+    "paws": {
+      "L": {
+        "film": [593.2, 511.8],
+        "depth": -30,
+        "elbow": [0, 0, 1]
+      },
+      "R": {
+        "film": [662.2, 471],
+        "depth": -17,
+        "elbow": [1, 0, -1]
+      }
+    },
+    "feet": {
+      "L": {
+        "film": [638.7, 543.1],
+        "depth": -17
+      },
+      "R": {
+        "film": [665, 543.1],
+        "depth": -17
+      }
+    },
+    "ears": {
+      "L": {
+        "bent": -114.6
+      }
+    },
+    "tail": {
+      "turn": 20
+    }
+  },
+  "touches": [
+    ["earL", "lid"],
+    ["forearmL", "lid"],
+    ["footL", "letters"],
+    ["footR", "letters"]
+  ]
+}
