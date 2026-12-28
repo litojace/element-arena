@@ -14,7 +14,8 @@ import { ISLAND } from "./ui-measure";
 // Every story comic but chapter 1's opening (story-comic.spec.ts), read to
 // its end and checked box by box: a comic added to COMICS is read here with
 // nothing to add. In all six languages at the smallest phone, then in the
-// two longest headings' languages on a phone with an island and a desktop.
+// two longest headings' languages at 844x390, on a phone with an island and
+// on a desktop.
 const CHAPTERS = new Map<string, string[]>();
 for (const { id } of COMICS) {
   if (id === "ch1.opening") continue;
@@ -22,11 +23,15 @@ for (const { id } of COMICS) {
   CHAPTERS.set(chapter, [...(CHAPTERS.get(chapter) ?? []), id]);
 }
 const SMALLEST: Size = { width: 667, height: 375, phone: true };
+/** Its panel is a little wider for its height than the others': figures and
+ *  bubbles stand elsewhere on the scene (28 Dec: three pages, only here). */
+const MIDDLE: Size = { width: 844, height: 390, phone: true };
 const RUNS: { lang: Locale; size: Size }[] = [
   ...(["en", "vi", "es", "zh-Hans", "ja", "ko"] as const).map((lang) => ({
     lang,
     size: SMALLEST,
   })),
+  ...(["vi", "es"] as const).map((lang) => ({ lang, size: MIDDLE })),
   { lang: "vi", size: { width: 852, height: 393, phone: true, inset: ISLAND } },
   { lang: "es", size: { width: 1440, height: 900, phone: false } },
 ];

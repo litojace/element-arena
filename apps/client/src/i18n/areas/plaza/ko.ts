@@ -315,6 +315,28 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.new": "NEW",
   "plaza.fish.firstCatch": "첫 낚시!",
   "plaza.fish.youCaught": "낚았어요",
+  "plaza.fish.guide.name": "낚시하는 법",
+  "plaza.fish.guide.tab": "가이드",
+  "plaza.fish.guide.back": "이전",
+  "plaza.fish.guide.next": "다음",
+  "plaza.fish.guide.start": "낚시 시작",
+  "plaza.fish.guide.close": "안내 닫기",
+  "plaza.fish.guide.step": "{max}장 중 {n}번째",
+  "plaza.fish.guide.cast.title": "[cast]던지고[/cast] 느긋하게",
+  "plaza.fish.guide.cast.text":
+    "[cast]{cast}[/cast]를 탭하고 찌를 지켜봐요. 톡톡 건드리는 건 아직이에요. 너무 빨리 당기면 [warn]물고기가 도망가요[/warn].",
+  "plaza.fish.guide.bite.title": "찌가 쏙? [hot]바로 탭![/hot]",
+  "plaza.fish.guide.bite.text":
+    "찌가 가라앉고 빨간 [hot]![/hot]가 뜨면 입질이에요. 약 [hot]{seconds}초[/hot]뿐이니 [hot]얼른 탭[/hot]해요!",
+  "plaza.fish.guide.fight.title": "[ok]초록색 안에[/ok] 유지해요",
+  "plaza.fish.guide.fight.text":
+    "누르면 감기고, 떼면 느슨해져요. 옆의 얇은 막대는 물고기가 얼마나 가까운지 보여줘요. [ok]꽉 차면 잡아요![/ok]",
+  "plaza.fish.guide.fight.tight": "너무 팽팽: 줄이 끊어져요",
+  "plaza.fish.guide.fight.green": "딱 좋아요",
+  "plaza.fish.guide.fight.loose": "너무 느슨: 도망가요",
+  "plaza.fish.guide.day.title": "하루 [coin]{max}마리[/coin]까지 인정",
+  "plaza.fish.guide.day.text":
+    "하루 첫 {max}마리는 [coin]보상[/coin], 퀘스트, 도감에 들어가요. 그다음엔 [new]처음 잡는 종[/new]만 인정돼요. 태평양 시간 자정에 초기화돼요.",
   "plaza.fish.tabFish": "물고기",
   "plaza.fish.filterAll": "전체",
   "plaza.fish.note": "하루에 처음 {max}마리까지만 인정 · 오늘 {n}마리",

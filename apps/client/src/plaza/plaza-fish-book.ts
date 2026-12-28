@@ -3,7 +3,8 @@
  * shadow), sorted by rarity on its rail, and the titles fishing earns, each
  * with how far along you are and a button to wear it. What is caught and
  * earned comes with the player's progress from the server; this only shows
- * it. plaza-scene.ts opens and closes it (the Book button, B) and hands on
+ * it. A third tab is the fishing guide (fishing-guide/), to look at again.
+ * plaza-scene.ts opens and closes it (the Book button, B) and hands on
  * its keys. Styled in themes/poster/fish-book.css.
  */
 import {
@@ -26,9 +27,11 @@ import { setInner } from "../ui/patch";
 import { titleTag } from "../title-tag";
 import { titleTierChip } from "../tier-chip";
 import { fishArt } from "./plaza-fish-art";
+import { createGuideView, type GuideView } from "./fishing-guide/guide-view";
 import { fishElement, fishGoal, fishName, fishRarity } from "./plaza-words";
 
-type Tab = "fish" | "titles";
+const TABS = ["fish", "titles", "guide"] as const;
+type Tab = (typeof TABS)[number];
 type Filter = "all" | PlazaFishRarity;
 const RARITIES = Object.keys(PLAZA_FISH_RARITY) as PlazaFishRarity[];
 
@@ -121,11 +124,14 @@ export function createFishBook(deps: FishBookDeps) {
   const head = part(".pz-fishbook-tabs"),
     shards = part("#pz-fishbook-shards"),
     rail = part("#pz-fishbook-rail"),
-    list = part("#pz-fishbook-list");
+    list = part("#pz-fishbook-list"),
+    guideRoot = part("#pz-fishbook-guide");
   let tab: Tab = "fish",
     filter: Filter = "all",
     /** A title on its way to being worn: one ask at a time. */
-    wearing = false;
+    wearing = false,
+    /** Built the first time its tab opens. */
+    guide: GuideView | null = null;
 
   /** `fresh`: another tab or filter, so its list starts at the top. */
   function render(fresh = false) {
@@ -148,6 +154,11 @@ export function createFishBook(deps: FishBookDeps) {
             selected: tab === "titles",
             count: `${PLAZA_FISH_TITLES.filter((x) => held.includes(x.name)).length}/${PLAZA_FISH_TITLES.length}`,
           },
+          {
+            id: "guide",
+            label: t("plaza.fish.guide.tab"),
+            selected: tab === "guide",
+          },
         ],
         t("plaza.fish.book"),
         "fishbook",
@@ -156,6 +167,13 @@ export function createFishBook(deps: FishBookDeps) {
     setInner(shards, shardsToday(p));
     deps.root.dataset.tab = tab;
     rail.hidden = tab !== "fish";
+    list.hidden = tab === "guide";
+    guideRoot.hidden = tab !== "guide";
+    if (tab === "guide") {
+      // Drawn once; new progress changes nothing in it.
+      if (fresh) (guide ??= createGuideView(guideRoot)).open();
+      return;
+    }
     if (tab === "fish") setInner(rail, filterRail(p, filter));
     const worn = deps.wornTitle?.() ?? null;
     setInner(
@@ -177,6 +195,7 @@ export function createFishBook(deps: FishBookDeps) {
   }
   function openTab(next: Tab, focus = false) {
     if (tab !== next) {
+      if (tab === "guide") guide?.close();
       tab = next;
       render(true);
     }
@@ -205,6 +224,7 @@ export function createFishBook(deps: FishBookDeps) {
   }
   function hide() {
     deps.root.hidden = true;
+    guide?.close();
     // Its pictures go with it: a catch's card draws the same fish, and a
     // page shouldn't hold two copies of one gradient's id.
     setInner(list, "", true);
@@ -232,15 +252,17 @@ export function createFishBook(deps: FishBookDeps) {
     /** The progress or the title worn changed: drawn again if it is open. */
     render: () => render(),
     /** A key while it is open: Escape closes it, Tab stays in it, the arrows
-     * go between its tabs. */
+     * go between its tabs, and elsewhere in the guide between its cards. */
     key(e: KeyboardEvent) {
+      const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (e.key === "Escape") hide();
       else if (e.key === "Tab") keepTabIn(deps.root, e);
-      else if (
-        (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
-        document.activeElement?.matches("[data-ui-fishbook]")
-      )
-        openTab(tab === "fish" ? "titles" : "fish", true);
+      else if (by && document.activeElement?.matches("[data-ui-fishbook]"))
+        openTab(
+          TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length],
+          true,
+        );
+      else if (by && tab === "guide") guide?.turn(by);
     },
   };
 }
