@@ -61,8 +61,13 @@ const STEPS = 10;
 /** Steps its fur changes tone in. */
 const SHADES = 60;
 /** So far past the shoulder's joint the two lines of an open one have their
- *  full weight, the front one and the back one. */
-const STARTS = [2, 1] as const;
+ *  full weight, the front one and the back one. (Voltkit's comes out from
+ *  under its scarf.) */
+const STARTS: Record<Armed, readonly [front: number, back: number]> = {
+  voltkit: [-2, -1],
+  pyranda: [2, 1],
+  mossloth: [2, 1],
+};
 /** How much of it, from the root, is laid in one stroke. */
 const UPPER = 0.6;
 
@@ -216,7 +221,7 @@ export function drawSoftArm(c: CanvasRenderingContext2D, arm: SoftArm) {
     (sum, at, i) => sum + (i ? apart(line[i - 1], at) : 0),
     0,
   );
-  const [front, back] = STARTS.map((past) => (ROOT[lies] + past) / runs);
+  const [front, back] = STARTS[who].map((past) => (ROOT[lies] + past) / runs);
   const { fill, edge, crease } = armShape(spine, lies, [front, back]);
   const inside = new Path2D(fill);
   const last = line[STEPS],

@@ -191,6 +191,7 @@ npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
+npx tsx scripts/series/check-order.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -250,6 +251,30 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't use it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
+### One order (28 Dec)
+
+Every body is put down in one order, in `drawBody` (`engine/figure.ts`), in
+every place:
+
+- **From the side:** far arm, far leg, torso, near leg, the bag it hugs, the
+  near arm; the head and the scarf over its shoulder; then the near arm once
+  more past the shoulder, over the scarf's tail, the strap and the bag. It
+  never changes as the arm goes up or down.
+- **From the front:** an arm lies on the belly, over the bag and the strap.
+  **Voltkit's scarf hangs before its folded arms, whole** (the owner, 28 Dec:
+  "ở góc front thì cho khăn choàng của volkit nằm trước cũng đc"). A raised arm
+  goes past it.
+- **An arm or a leg is solid.** At its root it takes the color of its own
+  body's fur (`props/furs.ts`); it is never faded into it.
+- **A bag is hugged:** `holds.hugged`, with the paws `"hugs"`; it moves with
+  the body, close to the chest.
+
+`check-order.mts` draws each figure alone, several times a second, and fails
+when something of its own lies over a near arm or shows through a limb;
+`check-paws.mts` fails when the fur a limb starts in is not its body's.
+Neither sees Voltkit under the box's lid or on the beam: those have their own
+drawing (`props/cling.ts`), looked at by eye.
+
 ### Next, in the coordinator's order (27 Dec, 6:43 PM PT)
 
 Push each finished part at once. Shot numbers are those of
@@ -275,16 +300,16 @@ Push each finished part at once. Shot numbers are those of
      to it.
    - [done] 37, the trip: a root grows out of the road, the foot is caught, then the
      flip.
-   - Framing: cut in during 0:06-0:17 (Pyranda with the paw up, then Voltkit's
+   - [done] Framing: cut in during 0:06-0:17 (Pyranda with the paw up, then Voltkit's
      slow turn close up); 1:51-2:03 and 2:18-2:24 closer, faces twice as large;
      the last picture closer, the box clear of the bag, its number readable at
      300 px wide.
-   - A clear gap between noses, cheeks and the box in every shot (5-9, 44, 47-63;
+   - [done, to be looked at in motion] A clear gap between noses, cheeks and the box in every shot (5-9, 44, 47-63;
      somebody close stands at a shoulder, not nose to nose). At 0:18-0:21 Voltkit is whole in the picture, or out.
    - The moss looks the same in every shot from the fall on.
    - On the beam the far paws stay fixed to the wood while the body trembles;
      the caption never touches an ear.
-5. The final voices: commit `0b4a983fe` on
+5. [voices in; sound, checks and the cut to come] The final voices: commit `0b4a983fe` on
    `claude/film-voices-elevenlabs-1798404`,
    `docs/art/story-voices/film-elevenlabs/episode-1/` (same names; `order.json`
    has each line's `file` and `seconds`; Voltkit's and Pyranda's are new). Time

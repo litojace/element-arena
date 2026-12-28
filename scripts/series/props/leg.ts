@@ -42,7 +42,7 @@ const HALVES = [10, 10.8, 11.8] as const;
 /** An open one comes out of its body along a slant, halfway between the
  *  way out of that body and its thigh: how far along that its fur is still the body's own,
  *  and its line comes from nothing. */
-const OPENS = { fur: [-5, 2], line: [-6, 1] } as const;
+const OPENS = { fur: [-5, 2], line: [-7.5, -4.5] } as const;
 /** How far from the hip its fur is the leg's own, and the foot's. */
 const TONES = { middle: 15, tip: 23 } as const;
 /** The way it comes out of its body, one long. */

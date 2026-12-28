@@ -14,6 +14,7 @@ import {
   drawFigure,
   drawLegs,
   layArm,
+  underScarf,
 } from "./figure";
 import { drawHeld, hugged } from "./holding";
 import type { Placed } from "./stage";
@@ -139,7 +140,8 @@ export async function measureOrder(
       const past = along([arm.elbow, arm.paw], half, 0.25).filter(
         (spot) => !crossed(spot, pose),
       );
-      for (const spot of past) {
+      const scarfs = underScarf(studio, p, pose);
+      for (const spot of scarfs ? [] : past) {
         const own = alone(spot),
           now = whole(spot);
         if (!own || !now) continue;

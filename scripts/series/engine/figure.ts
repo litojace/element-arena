@@ -19,7 +19,8 @@ import { shadeOnBag } from "./holding";
 import { bendLeg, legsOf, type LegPose } from "./legs";
 import { liesWhen, overTorso } from "./limb-roots";
 import { ALL_PARTS } from "./parts-shown";
-import { clipPastShoulder } from "./past-the-shoulder";
+import { clipPastShoulder, wearsScarf } from "./past-the-shoulder";
+import type { Armed } from "./resting";
 import type { Placed, ScenePicture } from "./stage";
 import type { Studio } from "./studio";
 
@@ -67,6 +68,12 @@ export function layArm(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
 /** Those of its arms that nothing of its own may cover past the elbow. */
 export const armsOnTop = (studio: Studio, p: Placed) =>
   (p.arms ?? []).filter((pose) => !pose.from && onItsTorso(studio, p, pose));
+/** Folded on its belly under the scarf it wears: from the front a scarf hangs
+ *  before its arms (asked by the owner on 28 Dec). A raised one goes past it. */
+export const underScarf = ({ figures }: Studio, p: Placed, pose: ArmPose) =>
+  pose.layer === "belly" &&
+  figures.facing(p.id) === "down" &&
+  wearsScarf(p.id as Armed);
 /** An arm where its body has it, and noted down for check-arms.mts. */
 function drawWhole(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
   const bent = layArm(studio, arms, p, pose),
@@ -191,7 +198,7 @@ function drawTurned(
  * film. From the side: the far arm, the far leg, the torso, the near leg, the
  * bag it hugs, the near arm; the head and the scarf over its shoulder; then
  * that arm again past the shoulder, over the scarf. From the front an arm is
- * under the torso, or as the near one.
+ * under the torso, or as the near one; folded on the belly, under the scarf.
  */
 function drawBody(
   studio: Studio,
@@ -243,7 +250,8 @@ function drawBody(
     draw();
   }
   upTo(order.length);
-  for (const pose of near) drawPast(studio, arms, p, pose);
+  for (const pose of near)
+    if (!underScarf(studio, p, pose)) drawPast(studio, arms, p, pose);
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table

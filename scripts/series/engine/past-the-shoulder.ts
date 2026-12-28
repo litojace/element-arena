@@ -2,7 +2,8 @@
  * The near arm lies over everything its body wears, but its shoulder is tucked
  * under the cheek and the scarf's band. So it is drawn on the body first, under
  * those, and then once more over them, past the shoulder: from the elbow on
- * wherever it goes, and, of one with a scarf, all that is below its band.
+ * wherever it goes, and, from the side, of one with a scarf, all that is below
+ * its band. (From the front the scarf hangs before the arms; figure.ts.)
  */
 import type { BentArm, Point } from "./arms";
 import type { Armed } from "./resting";
@@ -10,11 +11,10 @@ import type { Placed } from "./stage";
 import type { Studio } from "./studio";
 import { mix } from "./time";
 
-/** Where that band ends, from the shoulder's joint down, in rig units: from
- *  the side, and from the front. */
-const BAND: Partial<Record<Armed, { side: number; front: number }>> = {
-  voltkit: { side: 0.8, front: 2.9 },
-};
+/** Where that band ends from the side, from the shoulder's joint down, in rig
+ *  units. */
+const BAND: Partial<Record<Armed, number>> = { voltkit: 0.8 };
+export const wearsScarf = (who: Armed) => BAND[who] !== undefined;
 /** Beyond any picture, in rig units. */
 const FAR = 400;
 
@@ -43,7 +43,7 @@ export function clipPastShoulder(
     lean = turn + (p.turn ?? 0),
     down = { x: -Math.sin(lean), y: Math.cos(lean) },
     far = FAR * arm.size,
-    band = BAND[arm.who]?.[figures.facing(p.id) === "down" ? "front" : "side"];
+    band = figures.facing(p.id) === "down" ? undefined : BAND[arm.who];
   const past = new Path2D();
   if (band !== undefined) {
     const drop = band * arm.size;
