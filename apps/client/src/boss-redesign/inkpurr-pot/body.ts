@@ -35,7 +35,7 @@ function earLight({ p, n }: Hit, base: Rgb): Rgb {
     thin = [inner[0] + 50, inner[1] - 4, inner[2] - 14];
   return base.map((v, i) => v + (thin[i] - v) * k * 0.85) as Rgb;
 }
-/** `behind`: the far one, whole; the near one grows out of the skull. */
+/** `behind` the skull it is whole; before it, it grows out of it. */
 export function paintEar(
   ctx: Ctx,
   view: number,

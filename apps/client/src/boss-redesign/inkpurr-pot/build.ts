@@ -40,6 +40,13 @@ export const armBehind = (view: number, pose: InkPaw, side: InkSide) =>
     : fromBehind(view)
       ? !(view === 3 && side === "R" && (pose === "up" || pose === "slump"))
       : !nearSide(view, side);
+/**
+ * An ear stands behind the dome of his head, which covers its foot: solid,
+ * line and all, however it swings. Only in profile is the near one before it,
+ * well inside his outline.
+ */
+export const earBehind = (view: number, side: InkSide) =>
+  view !== 2 || farEar(view, side);
 export function earAt(view: number, side: InkSide): Pt {
   const { x, y } = earRoot(
     {
@@ -132,7 +139,7 @@ export const potBuild: InkBuild = {
       key: `ear${side}`,
       piece: (v: number) => `ear_${v}_${side}`,
       at: VIEWS.map((_, v) => earAt(v, side)),
-      behind: VIEWS.map((_, v) => farEar(v, side)),
+      behind: VIEWS.map((_, v) => earBehind(v, side)),
       sway: side === "L" ? 0.16 : -0.16,
       give: 0.25,
       // Cross, not flat: his ears are most of what says cat.

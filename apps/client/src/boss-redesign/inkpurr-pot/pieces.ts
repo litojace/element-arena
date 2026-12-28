@@ -7,14 +7,13 @@ import { paintStar } from "../kit/star";
 import { VIEWS, vec, type Pt } from "../kit/view";
 import { paintBead, paintBoil } from "../inkpurr/boil";
 import { dropPieces } from "../inkpurr/drops";
-import { farEar } from "../inkpurr/ear";
 import { EXPRESSIONS, MOUTHS } from "../inkpurr/face";
 import { goldPieces } from "../inkpurr/gilt";
 import { paintAmberGlow, paintGoldGlow } from "../inkpurr/glow";
 import type { Materials } from "../inkpurr/palette";
 import type { InkSide } from "../inkpurr/skeleton";
 import { paintArm, paintBody, paintEar, paintShape } from "./body";
-import { armBehind, headOn, shoulderAt, whiskerAt } from "./build";
+import { armBehind, earBehind, headOn, shoulderAt, whiskerAt } from "./build";
 import { crescentOf } from "./crescent";
 import { paintEyes } from "./eyes";
 import { paintHeart } from "./heart";
@@ -103,17 +102,17 @@ function viewPieces(v: number): PieceSpec[] {
       },
     ];
   for (const side of SIDES) {
-    const far = farEar(v, side);
+    const behind = earBehind(v, side);
     out.push({
       name: `ear_${v}_${side}`,
       box: [-62, -76, 62, 40],
       q: QUALITY.ear,
       outline: OUTLINE,
       paint: at(seated(V, onSide(EAR.root, side)), (c) =>
-        paintEar(c, v, side, far),
+        paintEar(c, v, side, behind),
       ),
-      // It grows out of the skull along its foot; the far one stands behind it.
-      fades: far
+      // Before the skull, it grows out of it along its foot.
+      fades: behind
         ? undefined
         : EAR_SEAM.map((p) => onSide(p, side))
             // Only its near half shows.

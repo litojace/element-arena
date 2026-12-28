@@ -798,3 +798,38 @@ test("its effects thin out on Low graphics and hold still with reduced motion", 
   expect(out.same).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("no limb of his is see-through past his body: ears, arms and tail are solid to his edge", async ({
+  page,
+}) => {
+  test.skip(CLASSIC, "version 1's limbs are drawn with him");
+  await openBossReview(page);
+  const poses = [0, 1, 2, 3, 4].flatMap((facing) =>
+    [1, 3].flatMap((phase) =>
+      [
+        {},
+        { exposed: true, stagger: true },
+        ...["lunge", "hands", "snuff", "curse", "split", "pulse"].flatMap(
+          (kind) => [
+            { windKind: kind, windup: 0.4 },
+            { windKind: kind, windup: 0.75 },
+            { castKind: kind, castAge: 0.2 },
+          ],
+        ),
+      ].map((cue) => ({ facing, cue: { ...cue, phase } })),
+    ),
+  );
+  const soft = await page.evaluate(
+    async ({ root, poses }) => {
+      const { softPastHim } = await import(
+        `/@fs${root}/tests/visual/soft-joints.ts`
+      );
+      return softPastHim(poses);
+    },
+    { root: process.cwd(), poses },
+  );
+  // The bend of a line round a drop on his tail comes to about 1.
+  expect(soft.filter(({ units }: { units: number }) => units > 1.5)).toEqual(
+    [],
+  );
+});

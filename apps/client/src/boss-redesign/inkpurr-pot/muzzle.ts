@@ -66,8 +66,6 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
     lips.bezierCurveTo(-21, 15, -6, 17, 0, 9.4);
     lips.bezierCurveTo(7, 17.6, 25, 14.6, 28, 2.2);
     line(ctx, lips, LINE, 3.4);
-    fang(ctx, 11.5, 12.6, 1);
-    fang(ctx, -9, 12.8, 0.72);
   },
   // All of it, from ear to ear.
   grin(ctx) {
@@ -79,8 +77,6 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
       p.bezierCurveTo(-10, 30, -23, 24, -26, 6);
     });
     open(ctx, gap, [0, 30, 14, 9]);
-    fang(ctx, 13.5, 12, 1.15);
-    fang(ctx, -14, 12, 1.15);
   },
   // A gulp.
   o(ctx) {
@@ -109,9 +105,8 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
       }),
     );
   },
-  // One corner lifted off its fang.
+  // One corner lifted.
   sneer(ctx) {
-    fang(ctx, 13, 9.6, 1.2);
     shut(
       ctx,
       path((p) => {
@@ -121,23 +116,39 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
       }),
     );
   },
-  // Lips drawn up, all four fangs out.
+  // A small mouth thrown wide open, its cheeks puffed, spitting ink.
   hiss(ctx) {
+    for (const side of [-1, 1])
+      shut(
+        ctx,
+        path((p) => {
+          p.moveTo(side * 20, 6);
+          p.quadraticCurveTo(side * 28, 13, side * 22, 22);
+        }),
+      );
     const gap = path((p) => {
-      p.moveTo(-25, 11);
-      p.bezierCurveTo(-18, 5, -8, 5.4, 0, 8.4);
-      p.bezierCurveTo(8, 5.4, 18, 5, 25, 11);
-      p.bezierCurveTo(23, 27, 11, 33, 0, 33);
-      p.bezierCurveTo(-11, 33, -23, 27, -25, 11);
+      p.moveTo(-15, 10);
+      p.bezierCurveTo(-11, 6, -5, 6.4, 0, 9.4);
+      p.bezierCurveTo(5, 6.4, 11, 6, 15, 10);
+      p.bezierCurveTo(19, 24, 9, 34, 0, 34);
+      p.bezierCurveTo(-9, 34, -19, 24, -15, 10);
     });
-    open(ctx, gap, [0, 32, 11.5, 8]);
-    fang(ctx, 13, 7.4, 1.35);
-    fang(ctx, -13.6, 7.4, 1.35);
-    ctx.save();
-    ctx.scale(1, -1);
-    fang(ctx, 9, -30.4, 0.7);
-    fang(ctx, -9.4, -30.4, 0.7);
-    ctx.restore();
+    open(ctx, gap, [0, 32, 9.5, 11]);
+    line(
+      ctx,
+      path((p) => {
+        p.moveTo(0, 25);
+        p.lineTo(0, 31);
+      }),
+      "#d9607a",
+      1.6,
+    );
+    for (const { x, y, r } of [
+      { x: -25, y: 33, r: 3.4 },
+      { x: 24, y: 36, r: 2.8 },
+      { x: 31, y: 28, r: 2 },
+    ])
+      paintDrop(ctx, { x, y }, r, 0.7);
   },
 };
 export function paintMuzzle(ctx: Ctx, view: number, mouth: Mouth) {
@@ -149,16 +160,6 @@ export function paintMuzzle(ctx: Ctx, view: number, mouth: Mouth) {
   paintNose(ctx);
   MOUTHS[mouth](ctx);
   ctx.restore();
-}
-function fang(ctx: Ctx, x: number, y: number, k: number) {
-  const p = new Path2D();
-  p.moveTo(x - 3.4 * k, y - 0.6);
-  p.quadraticCurveTo(x - 1.4 * k, y + 6 * k, x + 0.4 * k, y + 8.4 * k);
-  p.quadraticCurveTo(x + 2.8 * k, y + 5 * k, x + 3.6 * k, y - 1.2);
-  p.closePath();
-  ctx.fillStyle = "#fffdf4";
-  ctx.fill(p);
-  line(ctx, p, LINE, 1.3);
 }
 /** A thread of ink from the cheek, with a bead run to its end. */
 function paintWhisker(ctx: Ctx, a: Pt, b: Pt, c: Pt, bead: number) {
