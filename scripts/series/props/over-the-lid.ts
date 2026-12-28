@@ -11,7 +11,6 @@ import { EARS, lay, turnAbout } from "../engine/lay-parts";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
-import { ease } from "../engine/time";
 import { bend, type ArmPart, type BentArm, type Point } from "../engine/arms";
 import { BONES, SHOULDERS, type Bones } from "../engine/skeleton";
 import { BASE, drawBentEar } from "./bent-ear";
@@ -45,13 +44,6 @@ export interface OverTheLid {
   farArm: Bones & { aside: number };
   /** The tail: its sway, and how far it is still down behind the table. */
   tail: { sway: number; low: number };
-}
-
-/** A paw that comes up from behind the box at `at` and lands on its lid. */
-export function pawLands(t: number, x: number, at: number): PawAt {
-  const rises = ease(t, at, at + 0.22),
-    lands = ease(t, at + 0.22, at + 0.36);
-  return { x, up: -6 + 28 * rises - 22 * lands, before: t >= at + 0.22 };
 }
 
 const PEN = `stroke="#64431b" stroke-linejoin="round" stroke-linecap="round"`;

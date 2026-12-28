@@ -17,5 +17,5 @@ On the first pose sheet, the same day: a bag of chestnuts hugged before the ches
 Then, on the line between torso and upper arm: it should fade out where it nears the chin, the way Mossloth is drawn.
 
 - `shot-list.md`: every shot with an arm in it, right or wrong.
-- `sheets/`: the pose library of each champion beside the game's own body (`-plain`), the same with its joints (`-lines`), and the owner's six crops before and after (`compare`), and the fading shoulder line and soft elbow against the first sheet's (`pair`). The sheets and `compare` are made by `scripts/series/pose-sheet.mts` and `compare-sheet.mts`.
+- `sheets/`: the pose library of each champion beside the game's own body (`-plain`), the same with its joints (`-lines`), and the owner's six crops before and after (`compare`), a still from each shot (`shots`), and the fading shoulder line and soft elbow against the first sheet's (`pair`). The sheets and `compare` are made by `scripts/series/pose-sheet.mts` and `compare-sheet.mts`.
 - `walk-trial.mp4`: the walk at 1:36.5 as it is, beside a trial of it lowest just after contact and highest just after passing. A trial only: the film's walks are unchanged.

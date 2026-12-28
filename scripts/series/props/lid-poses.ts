@@ -1,12 +1,19 @@
 /** How Voltkit lies on a lid: its ear on the wood; and one arm up from there
  *  for "hush". A scene takes one of these, or is on its way between two. */
 import { between } from "../engine/skeleton";
-import { mix } from "../engine/time";
+import { ease, mix } from "../engine/time";
 import type { OverTheLid, PawAt } from "./over-the-lid";
 
 const mitt = (x: number): PawAt => ({
   ...{ x, up: -5, before: true, underChin: true },
 });
+/** A paw that comes up from behind the box at `at` and lands on its lid: only
+ *  just over the far edge, or it would cross its own face. */
+export function pawLands(t: number, x: number, at: number): PawAt {
+  const rises = ease(t, at, at + 0.22),
+    lands = ease(t, at + 0.22, at + 0.36);
+  return { x, up: -6 + 22 * rises - 16 * lands, before: t >= at + 0.22 };
+}
 /** Its ear on the wood and its chin beside it, over both its mitts. */
 export const LISTENS = {
   neck: { x: 618, y: 474.5, turn: -0.26, before: true },

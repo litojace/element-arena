@@ -8,12 +8,8 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { hushing, LISTENS } from "../../props/lid-poses";
-import {
-  pawLands,
-  type OverTheLid,
-  type PawAt,
-} from "../../props/over-the-lid";
+import { hushing, LISTENS, pawLands } from "../../props/lid-poses";
+import { type OverTheLid, type PawAt } from "../../props/over-the-lid";
 import { COLD } from "./cold-open";
 
 /** Its neck: behind the box, up over it, and with its chin on the lid. */
@@ -31,12 +27,19 @@ function askew(t: number) {
     0.13 * (1 - ease(t, hops, hops + 0.14)) - 0.05 * bump(t, hops + 0.1, to)
   );
 }
-/** Both land on the lid, then lie over its edge under the chin. */
+/** Where they land: one on each side of its muzzle. */
+const LANDS_AT = [2 * NECK.x - LISTENS.paws[1].x, LISTENS.paws[1].x] as const;
+/** Both land on the lid, then lie over its edge under the chin: the first one
+ *  steps in as the ear comes down. */
 function pawsOnLid(t: number, down: number): PawAt[] {
   return LISTENS.paws.map((mitt, i) => {
-    const lands = pawLands(t, mitt.x, PAWS_AT + 0.06 * (1 - i));
+    const lands = pawLands(t, LANDS_AT[i], PAWS_AT + 0.06 * (1 - i));
     if (t < COLD.ear[0]) return lands;
-    return { ...mitt, up: mix(lands.up, mitt.up, down) };
+    return {
+      ...mitt,
+      x: mix(lands.x, mitt.x, down),
+      up: mix(lands.up, mitt.up, down),
+    };
   });
 }
 function overLid(t: number): OverTheLid {
