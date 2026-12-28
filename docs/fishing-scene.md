@@ -20,8 +20,8 @@ comic's backdrops are ([scenery-style.md](scenery-style.md)).
   lamps are lit live and lie on the water. Dusk blends the two in sixteen
   small steps.
 - **One light**, the sun or the moon, upper right.
-- **What moves** is drawn live: clouds, the reflection stirring, ripples,
-  glints, a duck, dragonflies by day, fireflies by night, cattails.
+- **What moves** is drawn live: clouds, the water ([water.md](water.md)) and
+  the reflection in it, lilies on its swell, a duck, dragonflies by day, fireflies by night, cattails.
 - **The rod** is the Plaza's brown rod with its cork grip, close up. The grip
   runs down out of the picture to your hands, the reel hangs under it, and
   the line runs from the reel through the rings to the tip. The reel's
@@ -43,8 +43,9 @@ drawn. Its parts are in `plaza/fight/`:
 | `scene-frame.ts`    | The picture's size, horizon, light and lamps; the fit       |
 | `pieces.ts`         | The near pieces and their sizes                             |
 | `fight-pictures.ts` | Loads the pictures, with the Plaza's own                    |
-| `backdrop.ts`       | Lays them out for a screen and an hour; clouds and shimmer  |
-| `life.ts`           | Lamp light, ripples, glints, fireflies                      |
+| `backdrop.ts`       | Lays them out for a screen and an hour; clouds, lilies      |
+| `fight-water.ts`    | The moving water, on the still one; the sun's, moon's path  |
+| `life.ts`           | Lamp light, fireflies; the order of what lives on the pond  |
 | `creatures.ts`      | The duck, in the hour's light, and the dragonflies          |
 | `fish-pose.ts`      | Where the fish is, its facing, a leap's timeline, its mouth |
 | `fish.ts`           | Draws the fish under the water and out of it                |
@@ -87,7 +88,7 @@ taken from the scene before this one. If it fails after a repaint, change
 the paint, not the floor.
 
 Low graphics keeps the painted scene, the fish, the line, the splash's
-crown, the rod, the lamps and the gauge; what stirs is still. Reduce motion
+crown, the rod, the lamps, the gauge and a lighter water; what else stirs is still. Reduce motion
 is slower and calmer, never empty.
 
 ## Nothing blinks

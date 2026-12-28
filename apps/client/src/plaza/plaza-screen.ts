@@ -10,6 +10,7 @@ import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
 import { PLAZA_FISH_KNOWN } from "../../../../packages/shared/src/plaza-fish";
 import { fightPicturesReady } from "./fight/fight-pictures";
 import { guidePicturesReady } from "./fishing-guide/guide-pictures";
+import { waterPicturesReady } from "../water/water-pictures";
 import { plazaPaintReady as plazaWorldReady } from "./plaza-painted";
 import type { FishingAudio } from "../game-audio/fishing-audio";
 import type { PitchAudio } from "../game-audio/pitch-audio";
@@ -217,13 +218,14 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     keptPainted: () => scene.keptPainted(),
   };
 }
-/** The Plaza's painted pictures, the fishing close-up's and the fishing
- * guide's, loaded before it opens (hub-worlds.ts). */
+/** The Plaza's painted pictures, the fishing close-up's, the fishing guide's
+ * and the water, loaded before it opens (hub-worlds.ts). */
 export const plazaPaintReady = () =>
   Promise.all([
     plazaWorldReady(),
     fightPicturesReady(),
     guidePicturesReady(),
+    waterPicturesReady(),
   ]).then(() => undefined);
 /** The Plaza's sprite cache (released before a battle). */
 export { GFX as hubGfx } from "../hub-art/gfx";

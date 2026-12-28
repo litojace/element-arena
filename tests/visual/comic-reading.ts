@@ -15,12 +15,11 @@ import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
-import { bubbleOverProblems } from "./comic-bubble-over";
-import { bubbleProblems } from "./comic-bubble-problems";
-import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
+import {
+  bubblePlaceProblems,
+  bubbleProblemsAtOtherWidths,
+} from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
-import { hiddenOnTheWay } from "./comic-on-the-way";
-import { readingOrderProblems } from "./comic-reading-order";
 
 export type Size = {
   width: number;
@@ -519,10 +518,7 @@ async function restingShadows(page: Page) {
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await bubbleProblems(page)),
-  ...(await bubbleOverProblems(page)),
-  ...(await readingOrderProblems(page)),
-  ...(await hiddenOnTheWay(page)),
+  ...(await bubblePlaceProblems(page)),
   ...(await restingShadows(page)),
   ...(await feetProblems(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),

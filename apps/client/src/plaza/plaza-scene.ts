@@ -70,6 +70,7 @@ import { createFountainNotes } from "./notes/fountain-notes";
 import { flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
+import { createPlazaWater } from "./plaza-water";
 import { drawPhotoCamera } from "./plaza-photo-camera";
 import { flowerArch, signWords } from "./plaza-props-art";
 import {
@@ -224,13 +225,14 @@ import {
   stepConfetti,
 } from "./plaza-gifts";
 import { HUB_BUSY_ATTR, HUB_BUSY_EVENT } from "../pwa-policy";
+import { FIGHT_IN_SECONDS } from "./fight/fight-timing";
 import {
-  FIGHT_IN_SECONDS,
   fishingFrame,
   fishingLineZone,
   FISH_SPOT,
   createFishing,
   type FightView,
+  DOCK_POSTS,
 } from "./plaza-fishing";
 import { createGuidePopup } from "./fishing-guide/guide-popup";
 import { todayCount } from "./fish-hud-parts";
@@ -781,6 +783,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     y: 0,
     face: 1,
     dab: 0,
+    /** Head under when last drawn. */
+    under: false,
   }));
   const FISH = [0, 1, 2].map(
     (
@@ -793,6 +797,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       jump: number;
       c: string;
       ang?: number;
+      /** In the air when last drawn. */
+      out?: boolean;
     } => ({
       a: i * 2,
       x: POND.x,
@@ -4577,107 +4583,75 @@ export function openPlaza(options: PlazaScreenOptions) {
     [-60, 55, 20],
     [140, -20, 13],
   ];
-  /** Where rings spread on the pond now and then (a fish rising). */
-  const POND_RINGS = [
-    [-40, 10],
-    [70, -30],
-    [-130, 20],
-    [120, 60],
+  const pondLive = createPlazaWater(POND, (q) =>
+    GFX.blit(q, pondWater(POND.rx, POND.ry), POND.x, POND.y),
+  );
+  /** What stands in the pond's water, its rings lapping round it. */
+  const IN_POND = [
+    ...PLAZA_DECOR.filter((d) => d.kind === "reeds").map((d) => ({
+      x: d.x,
+      y: d.y + 4,
+      r: 24,
+    })),
+    ...DOCK_POSTS.map((p) => ({ ...p, r: 9 })),
   ];
   function drawPond(g: CanvasRenderingContext2D, time: number) {
-    const { x, y, rx, ry } = POND;
-    // What lies under the water and the light on it (baked).
-    GFX.blit(g, pondWater(rx, ry), x, y);
-    g.save();
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, 0, 7);
-    g.clip();
+    const { x, y, rx, ry } = POND,
+      f = { time, low, calm: reduced, night: night() };
+    const inPond = (draw: () => void) => {
+      g.save();
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, 0, 0, 7);
+      g.clip();
+      draw();
+      g.restore();
+    };
+    pondLive.draw(g, f, IN_POND, {
+      ...PLAZA_FISHING.bobber,
+      r: 62,
+      out: fishing.phase === "wait" || fishing.phase === "bite",
+    });
     // Fish under the water: half seen, and a little blue with the depth.
-    g.globalAlpha = 0.82;
-    FISH.forEach((f) => {
-      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang as number, f.c);
+    inPond(() => {
+      g.globalAlpha = 0.72;
+      FISH.forEach((fish) => {
+        if (!fish.jump)
+          GFX.fish(g, time, fish.x, fish.y, fish.ang as number, fish.c);
+        // It broke the water, or fell back into it.
+        if (!!fish.jump !== !!fish.out)
+          pondLive.stir(fish.x, fish.y, time, fish.jump ? 40 : 56);
+        fish.out = !!fish.jump;
+      });
     });
-    g.globalAlpha = 1;
-    if (!low) {
-      // Sunlight wavering on the bottom: pale shapes that drift and breathe.
-      g.fillStyle = "rgba(210,255,255,.1)";
-      for (let i = 0; i < 9; i++) {
-        const px = x + Math.sin(time * 0.3 + i * 2.3) * rx * 0.6,
-          py = y + Math.cos(time * 0.25 + i * 1.9) * ry * 0.55,
-          s = 1 + 0.3 * Math.sin(time * 1.3 + i);
-        g.beginPath();
-        g.ellipse(px, py, 16 * s, 6 * s, Math.sin(time * 0.4 + i) * 0.4, 0, 7);
-        g.fill();
-      }
-      // Rings spreading where a fish rose, one after another.
-      for (let i = 0; i < POND_RINGS.length; i++) {
-        const k = (time * 0.35 + i * 0.27) % 1,
-          [ox, oy] = POND_RINGS[i];
-        if (k > 0.75) continue;
-        g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(k / 0.75)})`;
-        g.lineWidth = 1.4;
-        g.beginPath();
-        g.ellipse(x + ox, y + oy, 4 + k * 40, 2 + k * 16, 0, 0, 7);
-        g.stroke();
-      }
-    }
-    // Ripples: short broken arcs drifting across, not lines edge to edge.
-    g.strokeStyle = "rgba(255,255,255,.3)";
-    g.lineWidth = 1.5;
-    g.lineCap = "round";
-    g.beginPath();
-    for (let i = 0; i < 18; i++) {
-      const yy = y - ry + 16 + ((i * 37) % (ry * 2 - 30)),
-        xx = x - rx + ((i * 97 + time * (8 + (i % 3) * 3)) % (rx * 2)),
-        w = 14 + (i % 4) * 6;
-      g.moveTo(xx - w, yy);
-      g.quadraticCurveTo(
-        xx,
-        yy - 3 - Math.sin(time * 1.5 + i) * 1.5,
-        xx + w,
-        yy,
-      );
-    }
-    g.stroke();
-    // The lily pads, bobbing.
-    LILIES.forEach(([px, py, r], i) => {
-      const b = low ? 0 : Math.sin(time * 1.2 + i) * 1.5;
-      GFX.blit(g, lilyPad(r, i % 2 === 0), x + px, y + py + b);
-    });
-    // Glints of sun on the surface, coming and going (by day).
-    if (!low && night() < 0.5) {
-      g.fillStyle = "#ffffff";
-      for (let i = 0; i < 8; i++) {
-        const tw = Math.sin(time * 2.6 + i * 2.1);
-        if (tw < 0.55) continue;
-        const gx = x - rx * 0.7 + ((i * 61) % (rx * 1.4)),
-          gy = y - ry * 0.6 + ((i * 43) % (ry * 1.2));
-        g.globalAlpha = (tw - 0.55) * 2;
-        g.fillRect(gx - 3.5, gy - 0.6, 7, 1.2);
-        g.fillRect(gx - 0.6, gy - 2.2, 1.2, 4.4);
-      }
-      g.globalAlpha = 1;
-    }
-    g.restore();
-    FISH.forEach((f) => {
-      if (f.jump) {
+    inPond(() => pondLive.rings(g, f));
+    // The lily pads ride the swell.
+    LILIES.forEach(([px, py, r], i) =>
+      GFX.blit(
+        g,
+        lilyPad(r, i % 2 === 0),
+        x + px,
+        y + py + pondLive.lift(x + px, y + py, f),
+      ),
+    );
+    pondLive.sun(g, f);
+    inPond(() =>
+      DUCKS.forEach((d) => {
+        if (d.dab <= 0) pondLive.wake(g, d, d.x, d.y, 92);
+        if (d.dab > 0 !== d.under) pondLive.stir(d.x, d.y, time, 52);
+        d.under = d.dab > 0;
+      }),
+    );
+    FISH.forEach((fish) => {
+      if (fish.jump)
         GFX.fish(
           g,
           time,
-          f.x,
-          f.y,
-          f.ang as number,
-          f.c,
-          Math.sin(f.jump * Math.PI) * 50,
+          fish.x,
+          fish.y,
+          fish.ang as number,
+          fish.c,
+          Math.sin(fish.jump * Math.PI) * 50,
         );
-        if (f.jump > 0.9) {
-          g.strokeStyle = "rgba(255,255,255,.7)";
-          g.lineWidth = 2;
-          g.beginPath();
-          g.ellipse(f.x, f.y, 16, 6, 0, 0, 7);
-          g.stroke();
-        }
-      }
     });
     DUCKS.forEach((d) =>
       GFX.duck(
@@ -4686,10 +4660,11 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.dab > 0 ? "dabble" : "swim",
         time + d.a,
         d.x,
-        d.y,
+        d.y + pondLive.lift(d.x, d.y, f) * 0.6,
         1.25,
         d.face,
         true,
+        false,
       ),
     );
   }
@@ -5748,6 +5723,12 @@ export function openPlaza(options: PlazaScreenOptions) {
             0.7 * n,
           );
       if (!low && vy0 < 0) drawRiverLights(g, time, n, vx0, vx1);
+      if (inSeen(seen, POND.x, POND.y, pondReach(POND.rx, POND.ry)))
+        pondLive.moon(g, { time, low, calm: reduced, night: n }, [
+          ...LILIES.map(([x, y, r]) => ({ x: POND.x + x, y: POND.y + y, r })),
+          // (A duck stands up from the water: its middle is above its feet.)
+          ...DUCKS.map((d) => ({ x: d.x, y: d.y - 12, r: 24 })),
+        ]);
       for (let i = 0; i < 40; i++) {
         const t = TREES[i % TREES.length];
         const x = t.x + Math.sin(time * 0.7 + i * 3.1) * 70,
@@ -6420,6 +6401,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       probe?.pause();
       layer.style.display = "none";
       kept.release();
+      pondLive.release();
       // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
       // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
       // the Lobby.
