@@ -240,4 +240,13 @@ export const CHAPTER_2: StoryChapter = {
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],
+  // The leads' first hearts are the Keeper's stage. Mossloth's second comes
+  // with the finale.
+  friends: [
+    { champion: "tidefin", deed: 1, stage: "c2-t8" },
+    { champion: "tidefin", deed: 2, stage: "c2-t5" },
+    { champion: "glacelle", deed: 1, stage: "c2-t8" },
+    { champion: "glacelle", deed: 2, stage: "c2-t2" },
+    { champion: "mossloth", deed: 1, stage: "c2-s1" },
+  ],
 };
