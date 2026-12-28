@@ -234,6 +234,8 @@ import {
   type FightView,
   DOCK_POSTS,
 } from "./plaza-fishing";
+import { createGuidePopup } from "./fishing-guide/guide-popup";
+import { todayCount } from "./fish-hud-parts";
 import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
 import { createHeadline } from "./plaza-headline";
@@ -1345,10 +1347,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     const k = e.key.toLowerCase();
     const albumOpen = !need("pz-album").hidden,
       photoOpen = !need("pz-photo").hidden;
-    // Over the album, a polaroid or the Fish book, Space and Enter press the
-    // focused button.
+    // Over the album, a polaroid, the Fish book or the fishing guide, Space
+    // and Enter press the focused button.
     const onButton =
-      (albumOpen || photoOpen || fishBook.open) &&
+      (albumOpen || photoOpen || fishBook.open || fishingGuide.open) &&
       e.target instanceof Element &&
       e.target.closest("button, a[href]");
     if (
@@ -1378,6 +1380,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       return;
     }
     if (fishBook.open) return fishBook.key(e);
+    if (fishingGuide.open) return fishingGuide.key(e);
     // Fishing mode: its own keys. E, Space or Enter casts and reels; Esc
     // or a step leaves.
     if (fishing.active) {
@@ -1485,8 +1488,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     screen.focus({ preventScroll: true });
   });
   onPress(need("pz-interact"), () => {
-    interact();
+    // First, so what the press opens can take the focus (the fishing guide).
     screen.focus({ preventScroll: true });
+    interact();
   });
   onPress(need("pz-treat"), () => {
     start();
@@ -2325,6 +2329,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const S = PLAZA_DOCK.stand;
     if (Math.hypot(P.x - S.x, P.y - S.y) > 6) walkTo({ x: S.x, y: S.y });
     screen.focus({ preventScroll: true });
+    fishingGuide.enterFishing();
   }
   function exitFishing() {
     fishing.exit();
@@ -2367,6 +2372,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     layer.classList.toggle("fish-fight", on && fishing.phase === "fight");
     need("pz-fishhud").hidden = !on;
     if (!on) {
+      fishingGuide.close();
       fightView.release();
       return;
     }
@@ -2401,8 +2407,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       today = `${caught}/${PLAZA_FISHING.perDay}`;
     if (need("pz-fish-today").dataset.n !== today) {
       need("pz-fish-today").dataset.n = today;
-      need("pz-fish-today").innerHTML =
-        `<b>${caught}<i>/${PLAZA_FISHING.perDay}</i></b><small>${t("plaza.fish.today")}</small>`;
+      need("pz-fish-today").innerHTML = todayCount(caught);
     }
   }
   onPress(need("pz-fish-act"), () => {
@@ -2437,6 +2442,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     wornTitle: options.titles?.worn,
     wearTitle: options.titles?.wear,
     toast: pzToast,
+    closed: () => screen.focus({ preventScroll: true }),
+  });
+  const fishingGuide = createGuidePopup({
+    root: need("pz-fishguide"),
+    progress: () => progress,
     closed: () => screen.focus({ preventScroll: true }),
   });
   function showFishBook() {
@@ -6895,6 +6905,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** The pond's ducks (live: a test may turn them round their path)
        * and the fishing line's run (tests). */
       ducks: () => DUCKS,
+      /** The dragonflies over it (live: scripts/fishing-guide). */
+      dragonflies: () => drawDragonflies.flies,
       lineZone: LINE_ZONE,
       /** A fight that is over waits to land while held (tests judge its
        * clock past the fish's escape: plaza-fishing.spec.ts). */

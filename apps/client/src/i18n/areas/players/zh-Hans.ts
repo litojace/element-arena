@@ -74,6 +74,7 @@ const lines: Lines<typeof players> = {
   "players.avatar.style.soft-3d": "软萌 3D",
   "players.avatar.style.anime-2d": "二次元",
   "players.avatar.style.expressions": "表情",
+  "players.avatar.style.comic": "漫画",
   "players.avatar.on": "头像已换上，大家马上就能看到。",
   "players.photo.needAccount": "注册账号就能用自己的照片啦。",
   "players.photo.worn": "你的照片，正在使用",

@@ -58,6 +58,12 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   won it is a soft evening (`evening-land.ts`): the lamps on, a rainbow with
   one gray band on the hall.
   `tests/unit/story-trail-promenade.test.ts` keeps everything on the paving.
+- `trail/paint/peaks/`: Candlewax Peaks (chapter 6), at dusk: `zones.ts`
+  says where each stop's own land runs, so the ground (`cover.ts`), the
+  road and what rises behind them (`slopes.ts`, `wish-wall.ts`) all change
+  at the same places; `high-steps.ts` and `terrace.ts` are its built things.
+- `trail/paint/corner-steps.ts`: the steps up to a raised deck that a trail
+  ends on, cut into its west corner so they face the player.
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
@@ -158,6 +164,9 @@ In the Shallows the picture from before is the low tide. With the tide in
 every prop keeps its place: what stood on the sand wades, what lay on it is
 under, and the boats are down off the roofs
 (`tests/unit/story-trail-high-tide.test.ts`).
+On the Peaks the five braziers of the Terrace and its stair are cold until
+Lumiwick is won, then burn (`peaks/fires.ts`); those on the parapet stay
+cold, as in the comic.
 `tests/unit/story-trail-turns.test.ts` and
 `tests/visual/story-trail-turn.spec.ts` hold it.
 

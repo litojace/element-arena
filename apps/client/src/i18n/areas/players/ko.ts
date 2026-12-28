@@ -74,6 +74,7 @@ const lines: Lines<typeof players> = {
   "players.avatar.style.soft-3d": "말랑 3D",
   "players.avatar.style.anime-2d": "애니 2D",
   "players.avatar.style.expressions": "표정",
+  "players.avatar.style.comic": "코믹",
   "players.avatar.on": "아바타 장착! 이제 다들 볼 수 있어요.",
   "players.photo.needAccount": "계정을 만들면 내 사진을 쓸 수 있어요.",
   "players.photo.worn": "내 사진, 사용 중",

@@ -5,6 +5,7 @@ import c2 from "./c2-es";
 import c3 from "./c3-es";
 import c4 from "./c4-es";
 import c5 from "./c5-es";
+import c6 from "./c6-es";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -13,6 +14,7 @@ const lines: Lines<typeof story> = {
   ...c3,
   ...c4,
   ...c5,
+  ...c6,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",

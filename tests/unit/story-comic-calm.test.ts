@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CHAPTER_4_MORNING } from "../../apps/client/src/story/comic/chapters/chapter-4-morning";
+import { CHAPTER_6_CANYON } from "../../apps/client/src/story/comic/chapters/chapter-6-canyon";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 
@@ -53,6 +54,20 @@ describe("a comic in the calmer settings", () => {
       "ch4.morning/got-out: heights-nightmare-small",
       "ch4.morning/got-out: heights-nightmare-small",
       "ch4.morning/got-out: heights-nightmare-small",
+      // Embers on their way down: two that landed glow on, on both canyon
+      // pages; no line speaks of them on the other two.
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/two-echoes: festival-ember",
+      "ch6.canyon/two-echoes: festival-ember",
+      "ch6.wall/say-that: festival-ember",
+      "ch6.wall/say-that: festival-ember",
+      "ch6.square/first-hearth: festival-ember",
+      // The last of the Echo Captain, gone before a word.
+      "ch6.steps/proper-tussle: high-steps-bubble",
     ]);
   });
 
@@ -65,6 +80,19 @@ describe("a comic in the calmer settings", () => {
         p.until === undefined,
     );
     expect(stay).toHaveLength(2);
+  });
+
+  it("keeps embers on the pages that say Lumiwick drops them", () => {
+    for (const id of ["ember-rain", "two-echoes"]) {
+      const [page] = CHAPTER_6_CANYON.pages.filter((p) => p.id === id);
+      const stay = page!.panels[0]!.props!.filter(
+        (p) =>
+          "picture" in p &&
+          p.picture === "festival-ember-landed" &&
+          p.until === undefined,
+      );
+      expect(stay, id).toHaveLength(2);
+    }
   });
 
   it("on Low graphics, leaves out no figure that a line speaks of", () => {
@@ -86,6 +114,8 @@ describe("a comic in the calmer settings", () => {
       "ch3.shadow/one-inkpurr: inkpurrCopy",
       "ch3.shadow/one-inkpurr: inkpurrCopy",
       "ch3.shadow/one-inkpurr: inkpurrCopy",
+      // Zip runs across the square and off; no line speaks of them.
+      "ch6.square/first-hearth: zip",
     ]);
   });
 });
