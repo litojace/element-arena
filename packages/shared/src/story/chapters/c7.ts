@@ -309,4 +309,13 @@ export const CHAPTER_7: StoryChapter = {
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],
+  // Both leads' first heart is the Keepers' stage; the second, where each
+  // is the one beside you. (Auralynx, here only as an Echo, gives its
+  // second in the finale.)
+  friends: [
+    { champion: "coilemur", deed: 1, stage: "c7-t8" },
+    { champion: "coilemur", deed: 2, stage: "c7-t6" },
+    { champion: "voltkit", deed: 1, stage: "c7-t8" },
+    { champion: "voltkit", deed: 2, stage: "c7-t5" },
+  ],
 };
