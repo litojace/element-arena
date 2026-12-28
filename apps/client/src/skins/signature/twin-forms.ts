@@ -73,6 +73,8 @@ export interface TwinPen {
   /** How long a unit of it is on the screen. */
   u: number;
   plain: boolean;
+  /** Large enough for the thinnest lines: smaller, they only muddy it. */
+  fine: boolean;
   t: number;
 }
 

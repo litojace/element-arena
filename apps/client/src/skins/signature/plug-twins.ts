@@ -59,6 +59,8 @@ export interface Pose {
   /** What its inner arm's copper end is on, in the scene's units. */
   holds?: Pt;
 }
+/** How long a unit is on the screen for its thinnest lines to read. */
+const FINE = 0.75;
 /** Where a twin's own points are in the scene, and back. */
 function bodyOf(o: Twin, { at, size, lean, hit }: Pose, t: number) {
   const swim = Math.sin(t * 7 + o.way),
@@ -100,6 +102,7 @@ export function plugTwin(
       u: s.u * size,
       t,
       plain,
+      fine: !plain && s.u * size > FINE,
     },
     held = holds && body.back(holds),
     heart = pen.at({ x: 0, y: 0 });
@@ -161,7 +164,7 @@ function lineOf(
   });
 }
 /** Rubber with a ring every so often, a brass cuff and a bare copper end. */
-function cord({ g, at, u, plain }: TwinPen, o: Twin, line: Pt[]) {
+function cord({ g, at, u, plain, fine }: TwinPen, o: Twin, line: Pt[]) {
   const part = (a: number, b: number, w: number, n: number, off = 0) =>
       limb(
         Array.from({ length: 5 }, (_, i) => curveAt(line, mix(a, b, i / 4))),
@@ -185,6 +188,7 @@ function cord({ g, at, u, plain }: TwinPen, o: Twin, line: Pt[]) {
     true,
   );
   g.fillStyle(o.lit, 0.75).fillPoints(part(0.12, 0.66, 0.3, 5, 0.9), true);
+  if (!fine) return;
   g.lineStyle(1.1 * u, o.shade);
   for (const k of [0.28, 0.42, 0.56]) across(g, at, line, k, 2.7);
 }
@@ -231,7 +235,7 @@ const FORKS = [
   ],
 ];
 /** Clear jelly: lit from the upper left, darker to its right and at its hem. */
-function bell({ g, at, u, plain, t }: TwinPen, o: Twin) {
+function bell({ g, at, u, plain, fine, t }: TwinPen, o: Twin) {
   const { dome, hem, notches } = bellForm(o.pre, plain),
     half = Math.floor(dome.length / 2),
     right = dome.slice(half),
@@ -259,7 +263,7 @@ function bell({ g, at, u, plain, t }: TwinPen, o: Twin) {
     })),
     true,
   );
-  if (plain) return;
+  if (!fine) return;
   // Its folds, up from where two scallops meet.
   g.lineStyle(1.2 * u, o.shade);
   for (const p of notches)
@@ -308,7 +312,7 @@ function plug(pen: TwinPen, o: Twin, sunk: number) {
 }
 /** Crackle's: porcelain with a brass ring let in, two slots, a round hole. */
 function outlet(pen: TwinPen, o: Twin) {
-  const { g, at, u, plain } = pen,
+  const { g, at, u, plain, fine } = pen,
     { ivory, brass } = METAL,
     { on, face } = CAPS.ck;
   plate(pen, o, ivory);
@@ -318,7 +322,7 @@ function outlet(pen: TwinPen, o: Twin) {
       .map(at),
     true,
   );
-  if (!plain)
+  if (fine)
     g.lineStyle(1.2 * u, brass.base).strokePoints(
       face(22, RING).map(at),
       true,

@@ -11,6 +11,10 @@ and warnings are the server's, and none of its files changed.
   gets up) and `storm-twins-ending.mp4`. Made with
   `npx tsx scripts/boss-redesign/clip.ts <out> twins-fight plug` and
   `twins-defeat plug` (`a` draws the earlier pair).
+- `storm-twins-effects-light.mp4`, `storm-twins-effects-dark.mp4` and
+  `storm-twins-effects.webp`: the pair's entrance (Lightning-strike) and
+  victory (Twin Spark) in a match, before and after, then on High, Low and
+  with Reduce motion (`scripts/effect-sheets/`).
 
 ## The joke that pays off
 

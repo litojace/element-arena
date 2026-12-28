@@ -12,8 +12,8 @@ import { hex, sheet, small, type Twin, type TwinPen } from "./twin-forms";
 export type Mood = "ready" | "glad" | "dizzy";
 
 /** How far an iris looks aside, and how far Crackle's lids are down. */
-const LOOK = 0.3;
-const LID = { fz: 0, ck: 0.42 };
+const LOOK = 0.4;
+const LID = { fz: 0, ck: 0.36 };
 const WHITE = 0xfffdf8;
 
 export function twinFace(pen: TwinPen, o: Twin, mood: Mood) {
@@ -27,7 +27,7 @@ export function twinFace(pen: TwinPen, o: Twin, mood: Mood) {
       .fillStyle(hex(INKS[o.pre].blush), cheek.strong)
       .fillEllipse(warm.x, warm.y, 6 * pen.u, 4 * pen.u, 10);
     eyeAt(pen, o, on(eye.side * side, eye.y), size, side, mood);
-    if (!pen.plain) browAt(pen, o, on(brow.side * side, brow.y), side);
+    if (pen.fine) browAt(pen, o, on(brow.side * side, brow.y), side);
   }
   mouthAt(pen, o, on(0, mouth.y), mood);
 }
@@ -82,7 +82,7 @@ function eyeAt(
     return;
   }
   const c = { x: p.x - o.way * LOOK * w * 0.5, y: p.y + 0.4 },
-    r = w * 0.8;
+    r = w * 0.72;
   g.fillStyle(hex(iris[0])).fillPoints(round(c, r, h * 0.84), true);
   g.fillStyle(hex(iris[1])).fillPoints(
     round({ x: c.x, y: c.y + h * 0.12 }, r * 0.88, h * 0.68),
