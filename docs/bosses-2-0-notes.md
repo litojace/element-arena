@@ -404,7 +404,7 @@ measure from a boss's middle.
 | Cragmuff (`grumblecrag`)      | `core` its gem, `horns` (2), `fists` its front hooves, left then right, also held up, `feet`                                                  |
 | Tidelotl (`tidewyrm`)         | `core` its pearl, `mouth`                                                                                                                     |
 | Inkpurr (`gloomshade`)        | seats `"shade-0"` (the real one), `"shade-1"`…: `gem` on its brow, `gaze` between its eyes, `mouth`, `tail` its moon, `feet` its paws, `core` |
-| Snoozaku (`somnara`)          | `mouth` its mouth, `net` over its dreams, `core` its lamp's star                                                                                                |
+| Snoozaku (`somnara`)          | `mouth` its mouth, `net` over its dreams, `core` its lamp's star                                                                              |
 | Prismell (`prismatail`)       | `core` its heart, `back` the top of its shell, `mouth` (left out from behind; nothing uses it). Its mirrors are the arena's: `raid.mirrors`   |
 | Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` its crown, inside its hair, `tail` its hem                                                  |
 | Fizz, Crackle (`storm-twins`) | seats 0 and 1: `core` in the frill under the bell, clear of the mouth, `head`                                                                 |
