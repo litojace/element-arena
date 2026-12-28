@@ -43,6 +43,22 @@ export const POSES: Record<string, PosterPose> = {
     },
     seen: 7,
   },
+  // Up out of his pot with both paws, about to blow your lanterns out.
+  inkpurr: {
+    boss: "gloomshade",
+    design: "2.0",
+    finer: FINER,
+    shines: "^moon",
+    shown: "_0(_|$)|^(moon$|bead|puddle|run|drop)",
+    unseen: 0.04,
+    cue: {
+      turn: 0,
+      clock: 0.6,
+      reduced: true,
+      windKind: "hands",
+      windup: 0.75,
+    },
+  },
   prismell: {
     boss: "prismatail",
     design: "2.0",

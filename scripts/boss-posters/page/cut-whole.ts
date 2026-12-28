@@ -5,13 +5,17 @@ import { blank, context } from "../../boss-redesign/page/posed-boss";
 import type { TwinsDesign } from "../../../apps/client/src/boss-redesign/twins/design";
 import type { PosterPose } from "../poses";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
+import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
 import { holdCragmuff } from "./hold-cragmuff";
+import { holdInkpurr } from "./hold-inkpurr";
 import { holdPrismell } from "./hold-prismell";
 import { holdTwin } from "./hold-twin";
 
 /** The shade the battle draws under a boss: a poster's scene casts its own. */
 const SHADE = "ground";
+/** The haze round Inkpurr's moon: a poster's own light glows for it. */
+const HAZE = "moonGlow";
 const load = async (url: string) => {
   const image = new Image();
   image.src = url;
@@ -26,6 +30,8 @@ const SEEN: Record<string, (design: object, down: number) => object> = {
 /** What the pose changes in the boss's design before its rig lays it. */
 function reshapeFor({ boss, held, seen }: PosterPose) {
   if (held) return (design: object) => holdTwin(design as TwinsDesign, held);
+  if (boss === "gloomshade")
+    return (design: object) => holdInkpurr(design as InkpurrDesign);
   if (!seen) return undefined;
   const hold = SEEN[boss];
   if (!hold) throw new Error(`${boss}: nothing paints it from ${seen} degrees`);
@@ -34,7 +40,7 @@ function reshapeFor({ boss, held, seen }: PosterPose) {
 export async function cutWhole(pose: PosterPose) {
   const reshape = reshapeFor(pose),
     parts = (await cutBoss({ ...pose, reshape })).filter(
-      (p) => !p.glows && p.part !== SHADE,
+      (p) => !p.glows && p.part !== SHADE && p.part !== HAZE,
     ),
     shining = new RegExp(pose.shines),
     images = await Promise.all(parts.map((p) => load(p.url))),
