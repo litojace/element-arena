@@ -62,7 +62,7 @@ lantern filled in, and a piece of the back wall mirrored where the tassel hung:
 
 ```bash
 python3 scripts/boss-art/paint_splash.py <cutouts> emberwing <hero.png>
-python3 docs/ui-remodel/tools/boss-art.py emberwing <hero>-lower.webp 420 -70 925 666 1.12 668
+python3 docs/ui-remodel/tools/boss-art.py emberwing <hero>-lower.webp 420 -70 925 666 1.2 680
 cp apps/client/src/art/raid-splash/emberwing-portrait.webp <card.webp>
 python3 docs/ui-remodel/tools/boss-art.py emberwing <hero.png> 420 32 925 602 1.1 748
 cp <card.webp> apps/client/src/art/raid-splash/emberwing-portrait.webp
