@@ -121,10 +121,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
           backdrop: "arena-day",
           width: 1,
           ms: 4000,
-          cues: [
-            { at: 200, cue: "settle" },
-            { at: 1450, cue: "snort" },
-          ],
+          cues: [{ at: 200, cue: "settle" }],
           camera: {
             from: { x: 8, y: 7, zoom: 1.5 },
             to: { x: 0, y: 0, zoom: 1.03 },
@@ -228,7 +225,6 @@ export const CHAPTER_1_GO_AWAY: Comic = {
           backdrop: "arena-day",
           width: 1,
           ms: 2400,
-          cues: [{ at: 350, cue: "snort", volume: 0.6 }],
           camera: {
             from: { x: 0, y: -1, zoom: 1.12 },
             to: { x: 0, y: -1, zoom: 1.2 },
