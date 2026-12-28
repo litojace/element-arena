@@ -193,6 +193,7 @@ npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
 npx tsx scripts/series/check-steps.mts
+npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -326,7 +327,8 @@ the head sunk forward (`asleep` in `engine/acting.ts`); Voltkit is the same at
 night and in the morning (`episodes/ep1/voltkit-asleep.ts`). Never turn a
 standing figure on its side to lay it down: a lying pose has to be drawn for
 its camera, all its weight on one ground line. What hangs, hangs straight
-down.
+down. Whoever wakes one holds something out: an arm is shorter than a head is
+wide, so a paw on the sleeper puts one face over the other.
 
 ### Next, in the coordinator's order (27 Dec, 6:43 PM PT)
 

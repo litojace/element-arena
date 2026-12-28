@@ -22,8 +22,8 @@ export const NINE = {
   seconds: 14.7,
 } as const;
 
-/** The two of them whole, side by side. */
-const OVER_IT = { x: 1594, y: 534, zoom: 3.2 } as const;
+/** The two of them whole, side by side; Mossloth is out of the picture. */
+const OVER_IT = { x: 1641, y: 534, zoom: 3 } as const;
 /** The box and its number, and nobody's half a face. */
 const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y - 7, zoom: 8.4 } as const;
 /** Pyranda and the box, whole. */
@@ -77,7 +77,7 @@ export const NINE_IT_IS: SceneScript = {
   },
   camera: [
     { at: 0, until: 0, view: OVER_IT },
-    { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.3 } },
+    { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.06 } },
     cut(NINE.toBox, { ...BOX_ONLY, zoom: 8.2 }),
     { at: NINE.toBox, until: NINE.all, view: BOX_ONLY },
     cut(NINE.all, ALL_THREE),
@@ -92,6 +92,8 @@ export const NINE_IT_IS: SceneScript = {
   sounds: [
     { kind: "birds", at: 0, for: NINE.seconds },
     { kind: "sleep-breath", at: 0, for: 3.6, loud: 0.8 },
+    // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
+    { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
   ],
   outdoors: [{ from: 0, to: NINE.seconds }],
   music: [],

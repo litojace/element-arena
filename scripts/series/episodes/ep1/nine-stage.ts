@@ -6,12 +6,12 @@ import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import type { Studio } from "../../engine/studio";
+import { RIG_TALL, type Studio } from "../../engine/studio";
 import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
-import { MORNING, morningThings, sitting } from "./morning";
+import { MORNING, morningThings, SITS, sitting } from "./morning";
 import { NINE } from "./nine";
 import { stumpBy } from "./road-things";
 import { CAMP } from "./the-road";
@@ -29,37 +29,59 @@ const woken = (t: number) => ease(t, NINE.wakes, NINE.wakes + 0.5);
 const rises = (t: number) =>
   ease(t, NINE.wakes + 0.2, NINE.wakes + 0.9) * (1 - 0.2 * bump(t, 5, 5.6));
 
-/** Voltkit sits asleep where the night left it; Pyranda is up, and leans over
- *  to it. Mossloth sleeps on. */
-const SLEEPER = sitting("voltkit");
-const PYRANDA_LEANS = { x: CAMP.pyranda.x, y: CAMP.pyranda.y } as const;
+/** Voltkit sits asleep where the night left it; Pyranda is up, and stands
+ *  by it. Mossloth sleeps on. */
+const SLEEPER: Placed = { ...sitting("voltkit"), x: SITS.voltkit.x + 12 };
+/** How deep it sleeps by now: its head is half up, clear of Pyranda's. */
+const DEEP = 0.35;
+/** Pyranda stands where the nut in its paw is under that nose; once the eyes open it hops back,
+ *  to have a clear look. */
+const PYRANDA_STANDS = { x: SLEEPER.x + 140, y: CAMP.pyranda.y } as const,
+  HOPS = { from: NINE.wakes + 0.1, to: NINE.wakes + 0.42, back: 20, high: 5 };
+const hopped = (t: number) => ease(t, HOPS.from, HOPS.to);
+const hops = (t: number) => HOPS.high * bump(t, HOPS.from, HOPS.to);
+const pyrandaAt = (t: number) => ({
+  x: PYRANDA_STANDS.x + HOPS.back * hopped(t),
+  y: PYRANDA_STANDS.y,
+});
+/** Its bag, nearer to us here: its feet are seen. */
+const BAG_BY_IT: Placed["holds"] = {
+  ...{ what: "chestnuts", x: 0, y: 0 },
+  rests: { x: CAMP.bag.x + 14, y: CAMP.bag.y + 6 },
+};
 const wakingCast = (t: number): Placed[] => [
   sitting("mossloth"),
   SLEEPER,
   {
     ...sitting("pyranda"),
-    ...PYRANDA_LEANS,
+    ...pyrandaAt(t),
     sits: 0,
-    tall: tallAt(PYRANDA_LEANS.y),
-    arms: shakingArms(t),
+    tall: tallAt(PYRANDA_STANDS.y),
+    rise: hops(t),
+    holds: BAG_BY_IT,
+    arms: offeringArms(t),
   },
 ];
-/** One paw at Voltkit's nose, shaking it, the other held at its own chest; both
- *  there once it wakes. */
-function shakingArms(t: number): ArmPose[] {
+/** A chestnut held out under Voltkit's nose, and shaken; the other paw at its
+ *  own chest, and both there once it wakes. (An arm is shorter than a head is
+ *  wide: a paw on Voltkit would put one face over the other.) */
+const SIZE = tallAt(PYRANDA_STANDS.y) / RIG_TALL;
+function offeringArms(t: number): ArmPose[] {
   const home = woken(t),
     own = (x: number, y: number) => ({
-      x: PYRANDA_LEANS.x + x,
-      y: PYRANDA_LEANS.y + y,
+      x: pyrandaAt(t).x + x,
+      y: pyrandaAt(t).y + y - hops(t) * SIZE,
     }),
-    held = own(-26, -35);
+    offered = own(-46, -44),
+    held = own(-30, -33);
   return [
     {
       arm: "armL",
       paw: {
-        x: mix(SLEEPER.x + 79 + 1.6 * shaking(t), held.x, home),
-        y: mix(SLEEPER.y - 44, held.y, home),
+        x: mix(offered.x + shaking(t), held.x, home),
+        y: mix(offered.y + 1.8 * shaking(t), held.y, home),
       },
+      nut: true,
       ...({ elbow: 1, layer: "over" } as const),
     },
     {
@@ -162,7 +184,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       facing: "right",
       mouth: speaks(t, "voltkit") ?? (t < NINE.wakes ? "small" : "own"),
       act(s) {
-        dozes(s, t, 1 - rises(t));
+        dozes(s, t, DEEP * (1 - rises(t)));
         s.spin(0.03 * shaking(t));
         s.shut(
           t < NINE.wakes
@@ -198,8 +220,9 @@ function pyranda(t: number, speaks: Speaks): Acting {
       mouth: speaks(t, "pyranda") ?? "eek",
       act(s) {
         alive(s, t, 4, 0.8);
-        // Leans over it, and up again when it wakes.
-        s.spin(-0.04 + 0.08 * woken(t) - 0.02 * says + 0.02 * shaking(t));
+        // Holds its face well away from it.
+        s.move(0, -hops(t));
+        s.spin(0.06 - 0.01 * says + 0.015 * shaking(t));
         s.p.head.rotation -= 0.06;
         s.p.head.y -= 0.8 * says;
         s.p.tail.rotation = 0.06 * Math.sin(t * 6);

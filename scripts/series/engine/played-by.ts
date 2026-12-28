@@ -1,6 +1,7 @@
 /** Who plays whom: each champion's acting in a scene, by its id, with the
  *  face the scene's table gives it and the mouth its lines do. */
 import type { CharacterId } from "@arena/shared";
+import type { MoveStage } from "../../../apps/client/src/animation/champion-moves";
 import { isStoryMood } from "../../../apps/client/src/art/story-faces";
 import { speaking, type Speaks } from "./acting";
 import { faceAt } from "./faces";
@@ -13,6 +14,15 @@ export type Actor = (t: number, speaks: Speaks) => Acting;
 
 /** Mouths that only rest: a story face brings its own in their place. */
 const RESTING: readonly FigurePose["mouth"][] = ["shut", "eek", "own"];
+
+/** The same stage, on which eyes are at least so `shut`: the blink a face
+ *  changes in never opens those of one asleep (check-blinks.mts). */
+function alsoShut(s: MoveStage, shut: number): MoveStage {
+  s.shut(shut);
+  return Object.assign(Object.create(s) as MoveStage, {
+    shut: (amount: number) => s.shut(Math.max(amount, shut)),
+  });
+}
 
 export function playedBy(
   script: SceneScript,
@@ -29,10 +39,7 @@ export function playedBy(
       ...acting,
       ...face,
       mouth: faceOwn && RESTING.includes(acting.mouth) ? "own" : acting.mouth,
-      act(s) {
-        acting.act(s);
-        if (shut > 0) s.shut(shut);
-      },
+      act: (s) => acting.act(shut > 0 ? alsoShut(s, shut) : s),
     };
   };
 }
