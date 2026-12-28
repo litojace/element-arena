@@ -15,7 +15,8 @@
  * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
  * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
  * (docs/story/chapter-4.md), chapter 5's Prism Promenade's
- * (docs/story/chapter-5.md there).
+ * (docs/story/chapter-5.md), chapter 6's Candlewax Peaks'
+ * (docs/story/chapter-6.md there).
  */
 
 /** A place a stop can sit in. */
@@ -111,7 +112,25 @@ export type TrailSceneId =
   /** Trinket's glasshouse, with a light on. */
   | "trinkets"
   /** The Keeper's lair: the Sun Atrium, its bronze doors ajar. */
-  | "sunAtrium";
+  | "sunAtrium"
+  /** Hearthhollow, its hearths out. */
+  | "hearthhollow"
+  /** Sandstorm Canyon's stacked pillars. */
+  | "redCanyon"
+  /** The same canyon under a rain of embers. */
+  | "emberRain"
+  /** The Wish Wall, hung with paper lanterns. */
+  | "wishWall"
+  /** The village square, its first hearth alight. */
+  | "firstHearth"
+  /** The chestnut grove, the count laid out in rows. */
+  | "chestnutGrove"
+  /** The festival's old fire ring on the High Steps. */
+  | "brazierRing"
+  /** The broad stair under the Terrace. */
+  | "terraceStair"
+  /** The Keeper's lair: the Sky Terrace, its three braziers cold. */
+  | "skyTerrace";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -161,6 +180,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c5-t6": "longColonnade",
   "c5-s2": "trinkets",
   "c5-t8": "sunAtrium",
+  "ch6.opening": "hearthhollow",
+  "c6-t1": "redCanyon",
+  "c6-t2": "emberRain",
+  "c6-s1": "wishWall",
+  "c6-t4": "firstHearth",
+  "c6-s2": "chestnutGrove",
+  "c6-t5": "brazierRing",
+  "c6-t7": "terraceStair",
+  "c6-t8": "skyTerrace",
 };
 
 /** The scene a stop sits in. */

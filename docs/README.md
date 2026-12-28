@@ -73,6 +73,7 @@ past work.
 - [Pets](pets.md): companions that follow your champion, their powers (bots, bosses and the Spire only), plans, skins, the Shop's Pets tab and My Pets beside the Wardrobe.
 - [Orb Ball](orb-ball.md): the pitch: one ball on both sides of the network, KICK, the four bots and their kits, and people on nobody's side.
 - [Plaza rewards](plaza-economy.md): the Plaza's daily quests and gift boxes.
+- [The fishing guide](fishing-guide.md): the cards that teach fishing, when they open, and taking their pictures again.
 - [Mission audit](mission-audit.md): every daily mission checked end to end.
 - [New player funnel](player-funnel.md): how many new accounts play and come back.
 - [Hub redesign](hub-redesign/README.md): the Lobby, Plaza and Journey design handoff.

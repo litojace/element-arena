@@ -1,6 +1,6 @@
 /* Poster: the Plaza's Fish book (plaza/plaza-fish-book.ts). An ink panel
    over the Plaza, inside the safe area and under the header's row: its name,
-   the two tabs (Fish, Titles) and Close on top; under them the fish, sorted
+   the three tabs (Fish, Titles, the fishing guide) and Close on top; under them the fish, sorted
    by the rail on the left, or the titles in two columns. Only the list
    scrolls. */
 :root[data-ui="poster"] .plaza-layer .pz-fishbook {
@@ -82,9 +82,12 @@
   width: 18px;
   height: 18px;
 }
-/* The tabs: the chosen one is the cream block, as on every masthead. */
+/* The tabs: one size, the widest one's; the chosen one is the cream block,
+   as on every masthead. */
 :root[data-ui="poster"] .plaza-layer .pz-fishbook-tabs .ui-tabs {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 4px;
   border: 0;
   overflow: visible;
@@ -92,6 +95,7 @@
 :root[data-ui="poster"] .plaza-layer .pz-fishbook-tabs button {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5em;
   min-height: 44px;
   margin: 0;
@@ -172,6 +176,9 @@
 }
 
 /* The list, fish or titles. */
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-list[hidden] {
+  display: none;
+}
 :root[data-ui="poster"] .plaza-layer .pz-fishbook-list {
   min-height: 0;
   margin: 0;
