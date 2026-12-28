@@ -110,15 +110,15 @@ and Shorts all leave free. `shots/sheet.jpg` has them all on one sheet.
 
 ## NINE
 
-| Time   | 9:16 shot                                          | Action                                                              | Words                                     | Music / sound |
-| ------ | -------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------- | ------------- |
-| 2:11.3 | <img src="shots/49.jpg" width="162" alt="Shot 49"> | Hard cut: morning. Pyranda leans over Voltkit and shakes him awake. | Pyranda: Volt… did you change the number? | Birds.        |
-| 2:15.0 | <img src="shots/50.jpg" width="162" alt="Shot 50"> | One eye opens.                                                      | Voltkit: What number?                     | –             |
-| 2:17.1 | <img src="shots/51.jpg" width="162" alt="Shot 51"> | Down to the box: 9.                                                 | –                                         | –             |
-| 2:18.8 | <img src="shots/52.jpg" width="162" alt="Shot 52"> | Voltkit holds up his own paws: clean.                               | –                                         | A glint.      |
-| 2:19.7 | <img src="shots/53.jpg" width="162" alt="Shot 53"> | Then Pyranda's.                                                     | –                                         | –             |
-| 2:20.9 | <img src="shots/54.jpg" width="162" alt="Shot 54"> | Then Mossloth's: six clean paws.                                    | –                                         | –             |
-| 2:22.3 | <img src="shots/55.jpg" width="162" alt="Shot 55"> | The tail sinks, the flame shrinks.                                  | Pyranda: It’s counting down.              | –             |
+| Time   | 9:16 shot                                          | Action                                                                   | Words                                     | Music / sound |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- | ------------- |
+| 2:11.3 | <img src="shots/49.jpg" width="162" alt="Shot 49"> | Hard cut: morning. Pyranda wakes Voltkit with a chestnut under his nose. | Pyranda: Volt… did you change the number? | Birds.        |
+| 2:15.0 | <img src="shots/50.jpg" width="162" alt="Shot 50"> | One eye opens.                                                           | Voltkit: What number?                     | –             |
+| 2:17.1 | <img src="shots/51.jpg" width="162" alt="Shot 51"> | Down to the box: 9.                                                      | –                                         | –             |
+| 2:18.8 | <img src="shots/52.jpg" width="162" alt="Shot 52"> | Voltkit holds up his own paws: clean.                                    | –                                         | A glint.      |
+| 2:19.7 | <img src="shots/53.jpg" width="162" alt="Shot 53"> | Then Pyranda's.                                                          | –                                         | –             |
+| 2:20.9 | <img src="shots/54.jpg" width="162" alt="Shot 54"> | Then Mossloth's: six clean paws.                                         | –                                         | –             |
+| 2:22.3 | <img src="shots/55.jpg" width="162" alt="Shot 55"> | The tail sinks, the flame shrinks.                                       | Pyranda: It’s counting down.              | –             |
 
 ## THE EYE
 

@@ -132,21 +132,22 @@ being made.** The coordinator's word of that hour, in short:
 
 ## Scenes in the film as it is now
 
-2:41.7 in all. `npx tsx` on `episodes/ep1/episode.ts` parts gives the exact times.
+2:44.2 in all. `npx tsx` on `episodes/ep1/episode.ts` parts gives the exact times.
 
 | Starts | Ends   | Scene                                      | Files in `episodes/ep1/` |
 | ------ | ------ | ------------------------------------------ | ------------------------ |
 | 0:00.0 | 0:04.8 | Cold open                                  | `cold-open*`             |
 | 0:04.8 | 0:05.9 | Name card                                  | `name-card`              |
 | 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)  | `slow-day*`              |
-| 0:21.0 | 0:50.2 | At the door (its knock, then from its 1.3) | `at-the-door*`           |
-| 0:50.2 | 1:13.6 | The first knock                            | `first-knock*`           |
-| 1:13.6 | 1:32.0 | By the ember                               | `peeking*`               |
-| 1:32.0 | 1:43.7 | On the road                                | `on-the-road*`           |
-| 1:43.7 | 1:59.0 | Slow time                                  | `sloth-time*`            |
-| 1:59.0 | 2:06.8 | The second step, dusk to night             | `second-step*`           |
-| 2:06.8 | 2:21.5 | Morning, the 9                             | `nine*`, `morning.ts`    |
-| 2:21.5 | 2:41.7 | The eye                                    | `the-eye*`, `morning.ts` |
+| 0:21.0 | 0:50.5 | At the door (its knock, then from its 1.3) | `at-the-door*`           |
+| 0:50.5 | 1:13.9 | The first knock                            | `first-knock*`           |
+| 1:13.9 | 1:32.3 | By the ember                               | `peeking*`               |
+| 1:32.3 | 1:34.5 | Setting out                                | `setting-out*`           |
+| 1:34.5 | 1:46.2 | On the road                                | `on-the-road*`           |
+| 1:46.2 | 2:01.5 | Slow time                                  | `sloth-time*`            |
+| 2:01.5 | 2:09.3 | The second step, dusk to night             | `second-step*`           |
+| 2:09.3 | 2:24.0 | Morning, the 9                             | `nine*`, `morning.ts`    |
+| 2:24.0 | 2:44.2 | The eye                                    | `the-eye*`, `morning.ts` |
 
 `x.ts` is what happens and when; `x-stage.ts` is who stands and moves how.
 The road's places (stump, camp, where Mossloth has got to) are all in
@@ -249,11 +250,13 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
 - [x] **Final:** the sitting pose, the hands and the feet. Approved by the owner
       on 27 Dec, about 6:45 PM PT, on `renders/ep1-sitting-anatomy-trial.jpg`
       (passed on by the coordinator). Don't redesign them.
-- [x] Gate 2 again: `renders/ep1-gate2-moving-cut-2.mp4` (28 Dec, 540 by 960,
-      with sound), the coordinator's four points of 28 Dec in it. It goes to the owner
-      to see and hear; the one full render only after their yes. The
-      first one (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't
-      use it. Nobody has heard the sound; it is only measured
+- [x] Gate 2, the third cut: `renders/ep1-gate2-moving-cut-2.mp4` (28 Dec, 540 by
+      960, with sound). In it: steps that belong to the ground and sound at their own
+      pace (1:32.3 to 1:34.5, 1:39.7 to 1:44.1), Voltkit asleep sitting, and the
+      chestnut that wakes him (2:09.3 to 2:16). It goes to the owner to see and hear;
+      the one full render only after their yes. The first one
+      (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't use it. Nobody has
+      heard the sound; it is only measured
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -323,8 +326,9 @@ the ground, or when a run never does.
 The owner found the lying Voltkit wrong for the camera ("tư thế ngủ của
 voltkit bị hơi sai perspective"), and chose the simplest: "dễ nhất là cho nó
 ngủ ngồi". So **they sleep sitting**, on the ground line of the sitting pose,
-the head sunk forward (`asleep` in `engine/acting.ts`); Voltkit is the same at
-night and in the morning (`episodes/ep1/voltkit-asleep.ts`). Never turn a
+the head sunk forward (`asleep` in `engine/acting.ts`); Voltkit's is in
+`episodes/ep1/voltkit-asleep.ts`, for the night and, his head half up already, for
+the morning. Never turn a
 standing figure on its side to lay it down: a lying pose has to be drawn for
 its camera, all its weight on one ground line. What hangs, hangs straight
 down. Whoever wakes one holds something out: an arm is shorter than a head is
