@@ -283,7 +283,8 @@ Seen at 3x on the chosen pictures, to put right in the rigs:
 
 The owner didn't find the plug and the outlet's limbs pretty ("cái vụ xúc tua
 này t thấy ko đẹp"), so this pair starts from zero: no tentacle, cord, bell or
-plug. Two ideas, not chosen yet, both in `storm-twins-1.webp` beside today's.
+plug. Two ideas, both in
+`storm-twins-1.webp` beside today's; the owner chose **B, the umbrellas**.
 Drawn by `scripts/boss-redesign/boss-ideas/things/storm/`; pictures only, no rig.
 
 - **A. Two thundercloud lambs.** The wool is the cloud. Fizz: a round puffball
