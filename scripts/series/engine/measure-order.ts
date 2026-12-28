@@ -28,7 +28,7 @@ import {
   drawLegs,
   underScarf,
 } from "./figure";
-import { layArm } from "./lay-arm";
+import { layArm, onItsTorso } from "./lay-arm";
 import { drawHeld, hugged } from "./holding";
 import { wearsScarf } from "./past-the-shoulder";
 import type { Placed } from "./stage";
@@ -75,6 +75,15 @@ function seenThrough(alone: Look, spot: Point, edge: number) {
     [solid(0, 0), solid(1, 0), solid(-1, 0), solid(0, 1), solid(0, -1)].every(
       (alpha) => alpha > NOTHING,
     )
+  );
+}
+/** Whether a spot is in the open shoulder of an arm built on its bones: there
+ *  its fur runs out into its own torso's, which is solid under it. */
+function isOpenShoulder({ from, elbow }: BentArm, torso: Look, spot: Point) {
+  const upper = Math.hypot(elbow.x - from.x, elbow.y - from.y);
+  return (
+    Math.hypot(spot.x - from.x, spot.y - from.y) < upper * UPPER &&
+    torso(spot)?.[3] === 255
   );
 }
 /** How often, going out from an arm's middle, its fur meets that `thing` with
@@ -219,7 +228,16 @@ export async function measureOrder(
       // A bag it hugs is under all of the arm, the upper one too.
       if (bag && p.holds?.hugged)
         covered += under(along([arm.from, arm.elbow], half, UPPER));
-      const all = along([arm.from, arm.elbow, arm.paw], half, 0);
+      const torso =
+        pose.bones && onItsTorso(studio, p, pose)
+          ? picture(p, () => {
+              figures.drawOnly(["body"], { asPosed: true });
+              studio.drawCell(p);
+            })
+          : undefined;
+      const all = along([arm.from, arm.elbow, arm.paw], half, 0).filter(
+        (spot) => !torso || !isOpenShoulder(arm, torso, spot),
+      );
       seen.push({
         ...{ who: p.id, limb: pose.arm, spots: past.length, covered },
         ...{ unlined: bare, outOfTheBag },
