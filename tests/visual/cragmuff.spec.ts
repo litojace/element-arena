@@ -141,8 +141,9 @@ test("Cragmuff stands in eight facings from one atlas, a few images each", async
       seen.push(r.facing);
       expect(r.visible).toBe(true);
       // standing still: legs, fleece, horns behind, head, eyes, mouth, horns in front (+ glows)
-      // (2.0: its shadow, its crown, its forelock and its ears are pieces of their own)
-      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 11 : 13);
+      // (2.0: its shadow, crown, forelock, chest amber and each ear are pieces of
+      // their own; it is about 2% of a frame over the design before, cost.ts)
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 11 : 14);
       if (!CLASSIC) expect(r.frames).toContain(`crown_${r.view}_1`);
       expect(r.images).toBeLessThanOrEqual(CLASSIC ? 11 : 22);
       if (r.view <= 2)

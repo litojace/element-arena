@@ -168,7 +168,8 @@ test("Ascendant Cragmuff stands in eight facings from its own atlas, crest and v
       ])
         expect(r.frames).toContain(worn);
       // legs, fleece, veins, horns behind, head, eyes, mouth, horns, crest (+ glows)
-      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 13 : 14);
+      // (2.0: the raid's fourteen and the veins)
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 13 : 15);
       expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(
         r.view <= 2,
       );
