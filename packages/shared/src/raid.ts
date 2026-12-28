@@ -797,7 +797,7 @@ export const TIDEWYRM = {
     damage: 22,
     secondGap: 2.3,
   },
-  /** Live raids: as a strand ends it sweeps its tail round the island (jump it). */
+  /** Live raids: as a strand ends it sweeps its big claw round the island (jump it). */
   tailSweep: { radius: 130, delay: 1, damage: 16 },
   bubbles: {
     delay: 0.9,
