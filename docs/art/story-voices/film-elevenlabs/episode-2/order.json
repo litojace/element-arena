@@ -1,0 +1,158 @@
+[
+ {
+  "file": "ep2-01-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "Not that door! NOT THAT DOOR!",
+  "prompt": "[panicked] [shouting] Not that door! [screaming] NOT THAT DOOR!"
+ },
+ {
+  "file": "ep2-02-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "Find a building. Count the doors. Last one's it. Easy!",
+  "prompt": "[cocky tour guide, breezy] Find a building. Count the doors. [smug] Last one's it. Easy!"
+ },
+ {
+  "file": "ep2-03-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "What happens when it gets to zero?",
+  "prompt": "[uneasy, small voice] What happens when it gets to zero?"
+ },
+ {
+  "file": "ep2-04-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "We'll be done by eight.",
+  "prompt": "[casual, waving it off] We'll be done by eight."
+ },
+ {
+  "file": "ep2-05-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "Eight o'clock... or number eight?",
+  "prompt": "[worried] Eight o'clock... [suspicious] or number eight?"
+ },
+ {
+  "file": "ep2-06-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "...Yes.",
+  "prompt": "[caught off guard] [stiff, clearly bluffing] ...Yes."
+ },
+ {
+  "file": "ep2-07-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "That's an axe.",
+  "prompt": "[whispers] [trembling, terrified] That's an axe."
+ },
+ {
+  "file": "ep2-08-mossloth.mp3",
+  "who": "Mossloth",
+  "text": "...Spoon.",
+  "prompt": "[deadpan] [slow, completely calm] ...Spoon."
+ },
+ {
+  "file": "ep2-09-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "You're LATE! Is that my butter?",
+  "prompt": "[indignant, shouting] You're LATE! [suddenly eager] Is that my butter?"
+ },
+ {
+  "file": "ep2-10-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "Delivery! Where's the last door?",
+  "prompt": "[proud, thrilled] Delivery! [businesslike] Where's the last door?"
+ },
+ {
+  "file": "ep2-11-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "Last one on the left! Gimme!",
+  "prompt": "[impatient, bossy] Last one on the left! [greedy] Gimme!"
+ },
+ {
+  "file": "ep2-12-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "Um... the last door is an oven.",
+  "prompt": "[timid] Um... [dread creeping in] the last door is an oven."
+ },
+ {
+  "file": "ep2-13-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "Butter goes in the oven. It's called BAKING!",
+  "prompt": "[exasperated] Butter goes in the oven. [dramatic] It's called BAKING!"
+ },
+ {
+  "file": "ep2-14-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "...Angry butter.",
+  "prompt": "[low, suspicious, squinting] ...Angry butter."
+ },
+ {
+  "file": "ep2-15-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "Mossloth! Stop the box!",
+  "prompt": "[straining, panicked] [shouting] Mossloth! Stop the box!"
+ },
+ {
+  "file": "ep2-16-mossloth.mp3",
+  "who": "Mossloth",
+  "text": "...Which one?",
+  "prompt": "[calm, honestly wondering] [slow] ...Which one?"
+ },
+ {
+  "file": "ep2-17-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "THERE'S ONLY ONE!",
+  "prompt": "[shrill, desperate, voice cracking] [screaming] THERE'S ONLY ONE!"
+ },
+ {
+  "file": "ep2-18-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "Was I brave? My eyes were closed.",
+  "prompt": "[breathless, hopeful] Was I brave? [sheepish] My eyes were closed."
+ },
+ {
+  "file": "ep2-19-mossloth.mp3",
+  "who": "Mossloth",
+  "text": "...Still counts.",
+  "prompt": "[warm, gentle] [slow] ...Still counts."
+ },
+ {
+  "file": "ep2-20-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "THAT'S what the cake needed!",
+  "prompt": "[overjoyed, loud] THAT'S what the cake needed!"
+ },
+ {
+  "file": "ep2-21-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "So... you didn't order a box?",
+  "prompt": "[tired, slowly working it out] So... you didn't order a box?"
+ },
+ {
+  "file": "ep2-22-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "I ordered butter. A MONTH ago!",
+  "prompt": "[grumpy] I ordered butter. [outraged] A MONTH ago!"
+ },
+ {
+  "file": "ep2-23-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "...It was melting.",
+  "prompt": "[embarrassed] [very quiet, guilty] ...It was melting."
+ },
+ {
+  "file": "ep2-24-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "Funny. Some shady guy was looking for a box, too.",
+  "prompt": "[casual, mouth half full] Funny. Some shady guy was looking for a box, too."
+ },
+ {
+  "file": "ep2-25-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "...What shady guy?",
+  "prompt": "[voice dropping, scared] ...What shady guy?"
+ },
+ {
+  "file": "ep2-26-cindrake.mp3",
+  "who": "Cindrake",
+  "text": "...I don't want the butter anymore.",
+  "prompt": "[whispers] [frightened, tiny] ...I don't want the butter anymore."
+ }
+]
