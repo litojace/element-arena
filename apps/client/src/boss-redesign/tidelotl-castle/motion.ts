@@ -73,7 +73,7 @@ function falling(
       ),
       size,
       turn: u * 4 * Math.sign(from.x || 1),
-      alpha: span(u, 0, 0.12, 0.8, 1),
+      alpha: span(u, 0, 0.2, 0.76, 1),
     },
   ];
 }
@@ -237,7 +237,15 @@ export function actOf(P: LotlPose, c: LotlCue): KingAct {
       { R, L } = HOLDS.beaten;
     hold = { R, L: { ...L, lean: L.lean + 0.2 * wave } };
   }
-  if (!calm && rest.mood && !c.windKind && c.castAge > 1 && c.hurt <= 0) {
+  const itself = P.expr === "idle" || P.expr === "annoyed";
+  if (
+    !calm &&
+    itself &&
+    rest.mood &&
+    !c.windKind &&
+    c.castAge > 1 &&
+    c.hurt <= 0
+  ) {
     if (rest.mood === "minds") P.mouth = "o";
     else [P.expr, P.mouth] = [P.expr === "idle" ? "smug" : P.expr, "grin"];
   }

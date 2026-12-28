@@ -374,7 +374,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
       scene(`truce_${f}`, [-110, -200, 110, 50], Q.seldom, own, () => [
         palm(m),
         thumb(m, HOLD),
-        ...truce(m),
+        ...truce(m, own),
       ]),
     );
   });

@@ -18,16 +18,24 @@ import {
 } from "./posed-boss";
 import { layToRest, restingCue } from "./resting";
 
-/** The pieces are painted this many times finer than for a fight. */
+/** The pieces it shows are painted this many times finer than for a fight. */
 const FINER = 2;
-/** The boss's own design, each piece painted finer. */
-function drawnFiner<Id extends keyof BossDesigns>(boss: Id) {
+/** The others, hardly: some take seconds each. */
+const UNSEEN = 0.1;
+/** The boss's own design, each piece it `shows` painted finer. */
+function drawnFiner<Id extends keyof BossDesigns>(
+  boss: Id,
+  shows: Set<string>,
+) {
   const design = bossRedesignOf(boss)!,
     pieces = design.pieces as (...asked: unknown[]) => PieceSpec[];
   useBossRedesign(boss, {
     ...design,
     pieces: (...asked: unknown[]) =>
-      pieces(...asked).map((p) => ({ ...p, q: p.q * FINER })),
+      pieces(...asked).map((p) => ({
+        ...p,
+        q: p.q * (shows.has(p.name) ? FINER : UNSEEN),
+      })),
   } as BossDesigns[Id]);
 }
 
@@ -106,11 +114,12 @@ export async function paintEnd(
 ) {
   poseDesign(design);
   if (beaten) layToRest(boss, gilded);
-  drawnFiner(boss);
-  const { board } = await drawBoss(boss, {
-      gilded,
-      ...(beaten ? restingCue(boss) : POSED[boss].calm),
-    }),
+  const cue = {
+    gilded,
+    ...(beaten ? restingCue(boss) : POSED[boss].calm),
+  };
+  drawnFiner(boss, (await drawBoss(boss, cue)).used);
+  const { board } = await drawBoss(boss, cue),
     seen = seenOn(board),
     foot = seen.y + seen.height,
     hovers = END_FLOOR.hovering.includes(boss),

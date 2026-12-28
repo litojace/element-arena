@@ -2,7 +2,7 @@
 // and, once beaten, its own bucket on its head and a white flag.
 import { smooth } from "../kit/color";
 import { blend } from "../kit/solid";
-import { vec, type Vec } from "../kit/view";
+import { vec, type Vec, type View } from "../kit/view";
 import { ball, flow, limb, type Field } from "../solids/field";
 import { bounded, box, rolled } from "../solids/placed";
 import type { Part } from "../solids/scene";
@@ -33,7 +33,7 @@ export function cockle(m: Materials, at: Vec, r: number, roll: number): Part {
 }
 
 // ── its flag ──
-export const MAST_TALL = 54;
+export const MAST_TALL = 50;
 export const mast = (m: Materials, foot: Vec, lean = 0): Part => {
   const cream = creamOf(m);
   return {
@@ -116,9 +116,18 @@ export const spade = (m: Materials, stuck = false): Part => {
     paint: (_, lit) => toy(lit, -0.24),
   };
 };
+/** Which way round its pole a cloth is spread to the eye, never edge-on. */
+function spreadTo(view: View) {
+  const across = view.turn(vec(1, 0, 0)).x,
+    ahead = view.turn(vec(0, 0, 1)).x,
+    side = across < 0 ? -1 : 1,
+    long = Math.hypot(across, ahead);
+  return { c: (side * across) / long, s: (side * ahead) / long };
+}
 /** The white flag: it gives in. */
-export function truce(m: Materials): Part[] {
+export function truce(m: Materials, view: View): Part[] {
   const [cream, linen] = [creamOf(m), stuff(m.linen, { soft: 0.2 })],
+    { c, s } = spreadTo(view),
     wave = (u: number) => Math.sin(u * 5.4) * 5;
   return [
     {
@@ -129,8 +138,10 @@ export function truce(m: Materials): Part[] {
     },
     {
       name: "truce",
-      field: gripped((x, y, z) => {
-        const w = wave(-x / 58);
+      field: gripped((px, y, pz) => {
+        const x = px * c + pz * s,
+          z = pz * c - px * s,
+          w = wave(-x / 58);
         return (
           (Math.max(
             Math.abs(y - 80 + w * 0.7) - 20,
