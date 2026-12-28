@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
+import { bubbleOverProblems } from "./comic-bubble-over";
 import { bubbleProblems } from "./comic-bubble-problems";
+import { hiddenOnTheWay } from "./comic-on-the-way";
 import { readingOrderProblems } from "./comic-reading-order";
 import { settle } from "./helpers";
 
@@ -9,9 +11,21 @@ import { settle } from "./helpers";
  * where its words' width sends it: chapter 1's "Plan C worked!" had its tail
  * clear of Pangrove here and across its sprout on CI's Chromium (24 Dec
  * 2026). A page that is right at all three has room for a phone's own.
+ * Chapter 5's dojo had a bubble over you the same way, on CI only (27 Dec).
  * COMIC_WIDTHS=0.96,0.99,1.01,1.04 tries others, to see how much room it has.
  */
 const WIDTHS = (process.env.COMIC_WIDTHS ?? "0.98,1.02").split(",").map(Number);
+
+/**
+ * All that is wrong with where the current page's bubbles stand. A rule about
+ * their place goes here, so that no width is read without it.
+ */
+export const bubblePlaceProblems = async (page: Page) => [
+  ...(await bubbleProblems(page)),
+  ...(await bubbleOverProblems(page)),
+  ...(await readingOrderProblems(page)),
+  ...(await hiddenOnTheWay(page)),
+];
 
 /**
  * Place the current page's bubbles again with every line measured `width`
@@ -40,10 +54,7 @@ export async function bubbleProblemsAtOtherWidths(page: Page) {
   for (const width of WIDTHS) {
     await placeAt(page, width);
     await settle(page);
-    for (const problem of [
-      ...(await bubbleProblems(page)),
-      ...(await readingOrderProblems(page)),
-    ])
+    for (const problem of await bubblePlaceProblems(page))
       out.push(`letters ${width} times as wide: ${problem}`);
   }
   await placeAt(page, 1);

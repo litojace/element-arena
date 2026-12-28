@@ -15,12 +15,8 @@ import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
-import { bubbleOverProblems } from "./comic-bubble-over";
-import { bubbleProblems } from "./comic-bubble-problems";
-import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
+import { bubblePlaceProblems, bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
-import { hiddenOnTheWay } from "./comic-on-the-way";
-import { readingOrderProblems } from "./comic-reading-order";
 
 export type Size = {
   width: number;
@@ -519,10 +515,7 @@ async function restingShadows(page: Page) {
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await bubbleProblems(page)),
-  ...(await bubbleOverProblems(page)),
-  ...(await readingOrderProblems(page)),
-  ...(await hiddenOnTheWay(page)),
+  ...(await bubblePlaceProblems(page)),
   ...(await restingShadows(page)),
   ...(await feetProblems(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
@@ -544,13 +537,13 @@ export async function checkEveryPage(
     await showWholePage(page);
     const id = await page.locator(".story-comic").getAttribute("data-page");
     pages.push(id!);
-    expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
+    expect.soft(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
     // (On a desktop a bubble has room to spare, and there this would take
     // CI 2.5 to 4.5 s a page.)
     if (size.phone)
-      expect(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
+      expect.soft(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
         [],
       );
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
