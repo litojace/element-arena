@@ -19,12 +19,12 @@ import {
   filmRig,
   type FilmPose,
 } from "../christmas-reel/rig";
-import { friendShadow, roundShadow } from "../christmas-reel/shadows";
+import { friendShadow, roundShadow } from "./shadows";
 import { makePet, type PetCue } from "./pet";
 import { makePlaza, toFilm, type View } from "./plaza";
 import { G4 } from "./story";
 
-const VIEW: View = { x: 1000, y: 440, scale: 4.5 };
+export const VIEW: View = { x: 1000, y: 440, scale: 4.5 };
 const CHAMP = 740;
 const PET = 380;
 /** The top of her head between the ears, from her feet (film px, share of CHAMP). */

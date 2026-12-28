@@ -25,13 +25,13 @@ import {
   filmRig,
   type FilmPose,
 } from "../christmas-reel/rig";
-import { friendShadow, roundShadow } from "../christmas-reel/shadows";
+import { friendShadow, roundShadow } from "./shadows";
 import { BALL, makePet, type PetCue } from "./pet";
 import { makePlaza, type View } from "./plaza";
 import { G1, OPENS } from "./story";
 import { PET_MOVES } from "../../../apps/client/src/pets/pet-rig";
 
-const VIEW: View = { x: 1350, y: 1000, scale: 4.4 };
+export const VIEW: View = { x: 1350, y: 1000, scale: 4.4 };
 /** Where they walk: the paving in front of the fountain (film px). */
 const FLOOR = 1500;
 const CHAMP = 640;

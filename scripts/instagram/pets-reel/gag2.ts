@@ -14,7 +14,7 @@ import {
   filmRig,
   type FilmPose,
 } from "../christmas-reel/rig";
-import { friendShadow, roundShadow } from "../christmas-reel/shadows";
+import { friendShadow, roundShadow } from "./shadows";
 import { makePet, type PetCue } from "./pet";
 import { PET_FLIGHT } from "../../../apps/client/src/pets/pet-gait";
 import { star } from "./gag1";
@@ -22,7 +22,7 @@ import { makePlaza, type View } from "./plaza";
 import { G2 } from "./story";
 
 const LED = { x0: 1130, y0: 150, x1: 1570, y1: 300 };
-const VIEW: View = { x: 1350, y: 379, scale: 5.7 };
+export const VIEW: View = { x: 1350, y: 379, scale: 5.7 };
 /** The stage's boards under their feet (world y 430). */
 const FLOOR = 960 + (430 - 379) * 5.7;
 const CHAMP = 830;
@@ -169,7 +169,13 @@ export async function makeGag2() {
       const c = champ(t);
       const sp = sproutAt(t);
       friendShadow(g, { at: c.at, pose: c.pose } as never);
-      roundShadow(g, sp.x, FLOOR + 2, PET * (0.26 + 0.08 * sp.down), 0.7);
+      roundShadow(
+        g,
+        sp.x,
+        FLOOR + 2,
+        PET * (0.24 + 0.08 * sp.down),
+        0.8 + 0.2 * sp.down,
+      );
       drawFilmRig(g, c.rig, c.pose, c.at);
       sprout.draw(g, t, cue, sp.x, sp.y, PET, { rot: sp.rot });
       // Dizzy: three little stars circling over it, fading in and out.

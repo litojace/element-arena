@@ -15,13 +15,13 @@ import {
   filmRig,
   type FilmPose,
 } from "../christmas-reel/rig";
-import { friendShadow, roundShadow } from "../christmas-reel/shadows";
+import { roundShadow } from "./shadows";
 import { makePet, type PetCue } from "./pet";
 import { makePlaza, toFilm, type View } from "./plaza";
 import { G5 } from "./story";
 
 const [PX, PY] = PLAZA_PADS[0];
-const VIEW: View = { x: PX - 18, y: PY - 76, scale: 3.8 };
+export const VIEW: View = { x: PX - 18, y: PY - 76, scale: 3.8 };
 const CHAMP = 520;
 const PET = 350;
 /** A throw's flight as the game flies it: up and down in PLAZA.pad.seconds. */
@@ -147,17 +147,15 @@ export async function makeGag5() {
         g,
         c.at.x,
         Math.max(c.at.y, pad.y),
-        CHAMP * 0.2 * (1 - 0.5 * up),
-        0.4 * (1 - 0.6 * up),
+        CHAMP * 0.27 * (1 - 0.5 * up),
+        1 - 0.6 * up,
       );
       const px = pupX(t),
         py = pupY(t),
         h = pupHop(t);
-      roundShadow(g, px, py + 2, PET * 0.3 * (1 - h / 600), 0.4);
+      roundShadow(g, px, py + 2, PET * 0.3 * (1 - h / 600), 1 - h / 500);
       // Whoever stands lower on the screen is nearer, drawn last.
       const drawChamp = () => {
-        if (c.at.y >= pad.y - 1)
-          friendShadow(g, { at: c.at, pose: c.pose } as never);
         drawFilmRig(g, c.rig, c.pose, c.at);
       };
       const drawPup = () => pup.draw(g, t, cue, px, py, PET, { hop: h });

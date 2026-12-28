@@ -24,12 +24,12 @@ import {
   filmRig,
   type FilmPose,
 } from "../christmas-reel/rig";
-import { friendShadow, roundShadow } from "../christmas-reel/shadows";
+import { friendShadow, roundShadow } from "./shadows";
 import { makePet, type PetCue } from "./pet";
 import { makePlaza, toFilm, type View } from "./plaza";
 import { G3 } from "./story";
 
-const VIEW: View = { x: 2170, y: 1326, scale: 6.4 };
+export const VIEW: View = { x: 2170, y: 1326, scale: 6.4 };
 const CHAMP = 680;
 const PET = 480;
 /** The Plaza's lily pads round the pond's middle: x, y, radius (plaza-scene.ts LILIES). */

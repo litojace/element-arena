@@ -1,29 +1,15 @@
 /**
- * The Plaza by day, as the game paints it: its painted ground (one picture,
- * 1 px a world unit, world (0, 0) at (300, 300): plaza-scene-layout.ts) cut
- * round a spot and scaled to the film, and its painted sprites (the
- * fountain's basin and tiers, with the fountain's own live water:
- * plaza/plaza-fountain-water.ts).
+ * The Plaza by day, painted large for this film by the game's own painters
+ * (large.mjs, vite.config.ts): its ground round each gag, cut and scaled to
+ * the film, and its sprites, on their own anchors (the fountain with its own
+ * live water: plaza/plaza-fountain-water.ts).
  */
 import manifest from "../../../apps/client/src/plaza/painted/manifest.json";
 import { PLAZA_FOUNTAIN } from "../../../packages/shared/src/plaza";
 import { drawFountainLive } from "../../../apps/client/src/plaza/plaza-fountain-water";
-import { canvas, H, picture, W, type G } from "../christmas-reel/kit";
+import { H, picture, W, type G } from "../christmas-reel/kit";
+import { groundFile, grounds as views, spriteFile } from "./large-views";
 
-const FILES = import.meta.glob(
-  "../../../apps/client/src/plaza/painted/*.webp",
-  {
-    eager: true,
-    query: "?url",
-    import: "default",
-  },
-) as Record<string, string>;
-const url = (file: string) => {
-  const hit = Object.entries(FILES).find(([k]) => k.endsWith(`/${file}`));
-  if (!hit) throw new Error(`no painted Plaza picture ${file}`);
-  return hit[1];
-};
-const MARGIN = 300;
 type Sprite = { file: string; w: number; h: number; ax: number; ay: number };
 const SPRITES = manifest.sprites as Record<string, Sprite>;
 
@@ -35,11 +21,16 @@ export const toFilm = (v: View, wx: number, wy: number) => ({
 });
 
 export async function makePlaza() {
-  const ground = await picture(url(manifest.ground.file));
+  const grounds = await Promise.all(
+    views().map(async (v) => ({
+      ...v,
+      im: await picture(`/plaza-large/${groundFile(v)}`),
+    })),
+  );
   const sprite = async (key: string) => {
     const s = SPRITES[key];
     if (!s) throw new Error(`no painted Plaza sprite ${key}`);
-    return { s, im: await picture(url(s.file)) };
+    return { s, im: await picture(`/plaza-large/${spriteFile(key)}`) };
   };
   const basinKey = Object.keys(SPRITES).find((k) =>
     k.startsWith("fountain-basin"),
@@ -80,12 +71,23 @@ export async function makePlaza() {
       const w = W / v.scale,
         h = H / v.scale;
       g.imageSmoothingQuality = "high";
+      const l = v.x - w / 2,
+        t = v.y - h / 2,
+        on = grounds.find(
+          (q) =>
+            q.x0 <= l + 0.01 &&
+            q.y0 <= t + 0.01 &&
+            q.x1 >= l + w - 0.01 &&
+            q.y1 >= t + h - 0.01,
+        );
+      if (!on) throw new Error(`no ground painted for ${[l, t, l + w, t + h]}`);
+      const k = on.scale;
       g.drawImage(
-        ground,
-        v.x - w / 2 + MARGIN,
-        v.y - h / 2 + MARGIN,
-        w,
-        h,
+        on.im,
+        (l - on.x0) * k,
+        (t - on.y0) * k,
+        w * k,
+        h * k,
         0,
         0,
         W,
@@ -114,4 +116,3 @@ export async function makePlaza() {
     },
   };
 }
-void canvas;
