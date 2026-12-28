@@ -122,7 +122,7 @@ const arm = (side: 1 | -1, up: number, turned: number): ArmPose => ({
   elbow: side < 0 ? 1 : -1,
 });
 /** Beside a cheek; and out to the next one's paw. */
-const UP = 2.25,
+const UP = 1.96,
   OUT = 1.72,
   LIFTS = 1.5;
 /** Voltkit looks at its own two; then lifts Pyranda's; then Mossloth's. */

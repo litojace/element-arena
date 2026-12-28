@@ -178,7 +178,7 @@ function paintNear(c: CanvasRenderingContext2D) {
     [40, 1860, 90],
   ])
     bush(c, x, y, s, x);
-  rock(c, 420, 1690, 34, 8);
+  rock(c, 372, 1652, 34, 8);
   rock(c, 1016, 1500, 24, 5);
   const luck = rng(77);
   const road = new Path2D();

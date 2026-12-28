@@ -14,19 +14,18 @@ const FEET = 628;
 const LID_BACK = BOX.y - 79;
 /** Pyranda's paw goes out beside the ten, shaking, and stops short of it. */
 const toTheTen = (t: number): ArmPose => ({
-  arm: "armR",
+  arm: "armL",
   paw: {
-    turn: -1.45 + 0.05 * Math.sin(t * 29) + 0.03 * Math.sin(t * 17),
-    out: mix(0.55, 1, ease(t, 17.85, 18.6)),
+    turn: -1.52 + 0.05 * Math.sin(t * 29) + 0.03 * Math.sin(t * 17),
+    out: mix(0.55, 0.97, ease(t, 17.85, 18.6)),
   },
-  elbow: 1,
-  layer: "over",
+  elbow: -1,
 });
 /** Voltkit's arm up on that side (-1 is the picture's left), `up` from its
  *  rest on the lid's end. */
 const armUp = (side: 1 | -1, up: number, wave = 0): ArmPose => ({
   arm: side > 0 ? "armR" : "armL",
-  paw: { turn: side * mix(0.9, 2.35, up) + 0.35 * wave },
+  paw: { turn: side * mix(0.9, 1.95, up) + 0.35 * wave },
   overFrom: LID_BACK,
 });
 function voltkitsArms(t: number): ArmPose[] {
@@ -63,7 +62,8 @@ function pyrandaAt(t: number): Placed {
       tall: tallAt(588),
       before: true,
       shadow: true,
-      holds: { ...bag, x: 4, squeezed: 0.06, under: [] },
+      // Under the near arm: the other is free to point.
+      holds: { ...bag, x: -3.5, squeezed: 0.06, under: ["armR"] },
       arms: [toTheTen(t)],
     };
   const comes = 1 - ease(t, 8, 10.1);

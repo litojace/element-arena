@@ -54,7 +54,7 @@ const voltkit = (t: number): Acting => ({
 });
 const pyranda = (t: number): Acting => ({
   facing: "right",
-  mouth: "small",
+  mouth: "own",
   act(s) {
     stride(s, t, STEPS.pyranda, 0.42);
     s.p.armR.rotation = -0.7;

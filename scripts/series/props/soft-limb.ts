@@ -64,10 +64,8 @@ const STARTS: Record<LimbKind, readonly [number, number]> = {
 /** An open root's fur comes from nothing where its lines do, so long before
  *  their full weight (arm-shape.ts). */
 const SWELLS = 9;
-/** How much of it, from the root, is laid in one stroke, and how far back over
- *  that the round start of the next one reaches. */
-const UPPER = 0.6,
-  ROUND = 0.2;
+/** How much of it, from the root, is laid in one stroke. */
+const UPPER = 0.6;
 
 type At = { x: number; y: number };
 const between = (a: At, b: At, k: number): At => ({
@@ -153,7 +151,7 @@ function layFur(
       ? mixHex(fur.root, fur.middle, k / 0.55)
       : mixHex(fur.middle, fur.tip, (k - 0.55) / 0.45);
   const last = SHADES,
-    fine = Array.from({ length: SHADES + 1 }, (_, i) => {
+    fine: At[] = Array.from({ length: SHADES + 1 }, (_, i) => {
       const at = (i / SHADES) * (line.length - 1),
         j = Math.min(line.length - 2, Math.floor(at));
       return between(line[j], line[j + 1], at - j);
@@ -172,22 +170,26 @@ function layFur(
     fine[upper].x,
     fine[upper].y,
   );
-  // All its own before the forearm's round start lies over it: no ring there.
-  const own = 1 - ROUND / UPPER;
   if (opens !== undefined)
-    shade.addColorStop(Math.min(opens / UPPER, own * 0.8), `${fur.root}00`);
+    shade.addColorStop(Math.min(opens / UPPER, 0.6), `${fur.root}00`);
   else shade.addColorStop(0, mixHex(fur.root, fur.shade, 0.7));
-  shade.addColorStop(own, tones(UPPER));
+  shade.addColorStop(0.9, tones(UPPER));
   c.lineWidth = wide * 1.5;
   c.lineJoin = "round";
   c.lineCap = "butt";
   c.strokeStyle = shade;
   along(0, upper);
-  c.lineCap = "round";
-  for (let i = upper; i < last; i++) {
-    c.strokeStyle = tones((i + 0.5) / last);
-    c.lineWidth = wide * 1.2;
-    along(i, i + 1);
+  // Then on past the paw's middle, over its round end. (Flat ends: a round one
+  // would lie back over the stretch before it, and show as a ring.)
+  const [near, end] = [fine[last - 1], fine[last]];
+  const past = wide / (apart(near, end) || 1);
+  fine.push({
+    x: end.x + (end.x - near.x) * past,
+    y: end.y + (end.y - near.y) * past,
+  });
+  for (let i = upper; i <= last; i++) {
+    c.strokeStyle = tones(Math.min(1, (i + 0.5) / last));
+    along(i - 3, i + 1);
   }
 }
 

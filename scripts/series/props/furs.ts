@@ -57,7 +57,7 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       ink: dark,
     },
     leg: {
-      root: sock.mid,
+      root: orange,
       shade: mixHex(dark, mid, 0.22),
       middle: sock.coat,
       tip: sock.coat,
