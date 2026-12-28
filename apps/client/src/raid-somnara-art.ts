@@ -26,6 +26,7 @@ import {
   plaqueWidth,
 } from "./raid-cloud-deck-pieces";
 import { Lingering } from "./lingering";
+import { DreamMarks } from "./somnara-dream-marks";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 const star = (
@@ -158,6 +159,14 @@ function quietOf(g: G) {
   let quiet = quiets.get(g);
   if (!quiet) quiets.set(g, (quiet = new Lingering(QUIET_GOES)));
   return quiet;
+}
+
+/** The plaque and the calls over the raiders on each pen's court. */
+const dreamMarks = new WeakMap<G, DreamMarks>();
+function marksOf(g: G) {
+  let marks = dreamMarks.get(g);
+  if (!marks) dreamMarks.set(g, (marks = new DreamMarks()));
+  return marks;
 }
 
 /**
@@ -363,6 +372,7 @@ export function drawCloudDeck(
     });
     T.put("bubble", b.x, b.y, { sx: 1 + wob, sy: 1 - wob });
   }
+  const marks = marksOf(g);
   // Overhead markers: drowsy pips, the sleep Z, rune calls.
   for (const p of state.players) {
     if (p.raidBoss || p.hp <= 0) continue;
@@ -378,46 +388,32 @@ export function drawCloudDeck(
         });
       }
     }
-    const call = [...(r.runeCalls ?? [])]
-      .reverse()
-      .find((c) => c.playerId === p.id && c.until > state.time);
+    const call = marks.followCall(state, p.id, clock);
     if (call) {
-      T.put("callTile", p.x + 47, p.y - 92);
-      T.put(`coinS-${call.rune}`, p.x + 47, p.y - 92);
+      T.put("callTile", p.x + 47, p.y - 92, { a: call.left });
+      T.put(`coinS-${call.it}`, p.x + 47, p.y - 92, { a: call.left });
     }
   }
-  // The Dreamer's sequence plaque (only the Dreamer's client knows the
-  // runes). Ascendant Snoozaku: over the second Dreamer when it is their
-  // view (the first rune hidden), with "?" for runes this raider can't see;
-  // a Dream Tide's Seer, its one awake rune.
-  const view = state.raidDream;
-  const tide = r.warnings.find(
-    (w) => w.kind === "dream-tide" && view?.tide && view.id === w.id,
-  );
-  const second = !!r.dream?.partnerId && !!view?.hidden?.includes(0);
-  const dreamer = state.players.find(
-    (p) =>
-      p.id ===
-      (tide ? tide.targetId : second ? r.dream?.partnerId : r.dream?.dreamerId),
-  );
   if (r.dream?.partnerId) drawTwinThread(lines, state, reduced);
-  if (view && (tide || (r.dream && view.id === r.dream.id)) && dreamer) {
-    const n = view.runes.length,
+  const plaque = marks.followPlaque(state, clock),
+    dreamer = state.players.find((p) => p.id === plaque?.it.playerId);
+  if (plaque && dreamer) {
+    const { runes, backwards } = plaque.it,
+      a = plaque.left,
+      n = runes.length,
       width = plaqueWidth(n),
-      y = dreamer.y - 147;
-    const x0 = dreamer.x - width / 2,
+      y = dreamer.y - 147,
+      x0 = dreamer.x - width / 2,
       cy = y - 3;
-    T.put(`plaque-${n}`, dreamer.x, cy);
-    view.runes.forEach((rune, i) =>
-      T.put(
-        view.hidden?.includes(i) ? "coinT-hidden" : `coinT-${rune}`,
-        dreamer.x + (i - (n - 1) / 2) * PLAQUE_STEP,
-        cy,
-      ),
+    T.put(`plaque-${n}`, dreamer.x, cy, { a });
+    runes.forEach((rune, i) =>
+      T.put(`coinT-${rune}`, dreamer.x + (i - (n - 1) / 2) * PLAQUE_STEP, cy, {
+        a,
+      }),
     );
-    if (view.backwards) {
-      T.stretch("arrowShaft", x0 + 12, y - 37, width - 20, 8);
-      T.put("arrowHead", x0 + 10, y - 33);
+    if (backwards) {
+      T.stretch("arrowShaft", x0 + 12, y - 37, width - 20, 8, { a });
+      T.put("arrowHead", x0 + 10, y - 33, { a });
     }
   }
   // The Nightmare's shockwave: radius 500 at the baku, growing to 625 in 0.4 s.
