@@ -105,12 +105,13 @@ const docsOnly = (f) => /^docs\//.test(f) || /\.md$/i.test(f);
 const siteAsset = (f) =>
   /^apps\/site\/(.*\.(webp|avif|png|jpe?g|svg|ico|mp4)|fonts\/.*)$/i.test(f);
 
-/** "a.spec.ts 12 min, b.spec.ts 9 min (not measured yet: a guess)" */
+/** "a.spec.ts 12 min, b.spec.ts time not known yet" */
 const listTimes = (times) =>
   times
-    .map(
-      ({ spec, minutes, measured }) =>
-        `${spec} ${Math.round(minutes)} min${measured ? "" : " (not measured yet: a guess)"}`,
+    .map(({ spec, minutes }) =>
+      minutes === null
+        ? `${spec} time not known yet`
+        : `${spec} ${Math.round(minutes)} min`,
     )
     .join(", ");
 
@@ -132,7 +133,8 @@ export function mergeLane(files, times = []) {
     reasons.push(
       `${counted.length} files change (more than ${MAX_FAST_FILES} to check by hand)`,
     );
-  const minutes = times.reduce((sum, t) => sum + t.minutes, 0);
+  // A spec not measured yet counts as short; listTimes says it isn't known.
+  const minutes = times.reduce((sum, t) => sum + (t.minutes ?? 0), 0);
   if (minutes > MAX_TOUCHED_MINUTES)
     reasons.push(
       `the visual specs it changes take ${Math.ceil(minutes)} min on one runner, more than ${MAX_TOUCHED_MINUTES} (${listTimes(times)})`,

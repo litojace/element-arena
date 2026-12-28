@@ -208,22 +208,19 @@ describe("changed specs too long for one runner", () => {
     ]);
   });
 
-  it("one not measured yet counts as a long one and is named, never as nothing", () => {
-    const measured = Object.fromEntries(
-      Array.from({ length: 20 }, (_, i) => [`m${i}.spec.ts › one`, i * 60]),
+  it("one not measured yet counts as short, and is said not to be known", () => {
+    expect(lane({ "a.spec.ts › one": limit }).lane).toBe("FAST");
+    const r = lane({ "a.spec.ts › one": limit + 60 });
+    expect(r.reasons[0]).toContain(
+      "(a.spec.ts 61 min, b.spec.ts time not known yet)",
     );
-    const times = specTimes(["tests/visual/new.spec.ts"], measured);
-    expect(times).toEqual([
-      { spec: "new.spec.ts", minutes: 18, measured: false },
-    ]);
-    // On top of a spec just under the limit, it tips the branch over.
-    const r = lane({ ...measured, "a.spec.ts › one": limit - 60 });
-    expect(r.lane).toBe("FULL");
-    expect(r.reasons[0]).toContain("b.spec.ts 18 min (not measured yet");
   });
 
-  it("without any measured time, every spec counts as ten minutes", () => {
-    expect(specTimes(SPECS, {}).map((t) => t.minutes)).toEqual([10, 10]);
+  it("without any measured time, no spec has one", () => {
+    expect(specTimes(SPECS, {})).toEqual([
+      { spec: "a.spec.ts", minutes: null },
+      { spec: "b.spec.ts", minutes: null },
+    ]);
   });
 });
 
