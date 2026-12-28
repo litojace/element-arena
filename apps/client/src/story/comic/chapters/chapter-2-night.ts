@@ -529,7 +529,7 @@ export const NIGHT: ComicPage[] = [
         cues: [{ at: 300, cue: "longBubble", volume: 0.6 }],
         camera: {
           from: { x: 3.1, y: 0, zoom: 1.085 },
-          to: { x: 2.7, y: 0, zoom: 1.095 },
+          to: { x: 2.7, y: -0.5, zoom: 1.095 },
           ms: 2400,
         },
         actors: [
@@ -568,7 +568,7 @@ export const NIGHT: ComicPage[] = [
         ...AT_THE_BOAT,
         ms: 3000,
         camera: {
-          from: { x: 2.7, y: 0, zoom: 1.095 },
+          from: { x: 2.7, y: -0.5, zoom: 1.095 },
           to: { x: 2.2, y: -3, zoom: 1.105 },
           ms: 2400,
         },
