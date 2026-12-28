@@ -24,20 +24,19 @@ export const SHIELD = {
   bolt: 0.13,
   /** The lance; the other three stop and look at what it did. */
   lands: 2.93,
-  ends: 3.93,
+  ends: 4.33,
 };
 /** When (s) things happen in the fight that breaks it. */
 export const PRISMELL = {
-  lit: 0.2,
+  lit: -0.2,
   /** Halcyra is in the light, and has to carry it for 1.2 s. */
-  carries: 1.4,
-  bursts: 2.6,
-  /** A friend's storm; then the same lance again, cast and landing. */
-  storm: 2.75,
-  lance: 5.2,
-  lands: 5.83,
+  carries: 1,
+  bursts: 2.2,
+  /** A friend's storm; after its last bolt the same lance again, on a beat. */
+  storm: 2.35,
+  lands: 5.8,
   /** Before the game closes the shield, 5 s after it burst. */
-  ends: 7.4,
+  ends: 7.1,
 };
 /** Its place; the lamp stands at (350, 450) and reaches 300. */
 const HOME: Place = [1000, 450];
@@ -53,9 +52,10 @@ const on: { boss: string; cue: BossCue } = {
     plain: true,
   },
 };
-/** Off its face: the game itself puts them all on one spot there. */
+/** Off its face: the game itself puts them all on one spot there. The lance's
+ * number is the point: on the bare side, off the lance itself. */
 const aside: Fight["aside"] = {
-  me: [-118, 45],
+  me: [125, -15],
   p2: [-118, -40],
   p3: [118, -40],
   p4: [118, 45],
@@ -66,8 +66,22 @@ const ultimate = (at: number): Act => ({ at, cast: ULT_SLOT, aim: "boss" });
 /** From its cast to its first bolt, and from the lance's to its landing (s). */
 const STORM_TAKES = 1.02;
 const LANCE_TAKES = 0.63;
-/** They hold their fire, their last shots already in. */
-const STARES: Act = { at: SHIELD.lands - 0.35, strike: null };
+/** The storm, between two blows: in the middle of one the game does not hear the
+ * cast. */
+const storm = (at: number): Act[] => [
+  { at: at - 0.3, strike: null },
+  ultimate(at),
+  { at: at + 0.3, strike: "boss" },
+];
+/** They hold their fire as the lance comes, their last shots already in. */
+const holds = (lands: number): Act => ({ at: lands - 0.35, strike: null });
+const STARES = holds(SHIELD.lands);
+/** The second time they hop for joy, one after the other. */
+const cheers = (after: number): Act[] => [
+  holds(PRISMELL.lands),
+  { at: PRISMELL.lands + 0.25 + after, jump: true },
+  { at: PRISMELL.lands + 0.85 + after, jump: true },
+];
 type Part = { starts: Place; acts: Act[] };
 /** The party: who carries the light, who passes it on, and the two in front. */
 const party = (sky: Part, lumi: Part, zappy: Act[], boo = STRIKES): Actor[] => [
@@ -81,8 +95,7 @@ const party = (sky: Part, lumi: Part, zappy: Act[], boo = STRIKES): Actor[] => [
 export const PRISMELL_REEL = {
   "prismell-shield": scripted({
     on,
-    // The lance's number is the point: on the bare side, off the lance itself.
-    aside: { ...aside, me: [125, -15] },
+    aside,
     bossBar: 0,
     seconds: SHIELD.ends,
     blow: SHIELD.bolt,
@@ -95,7 +108,7 @@ export const PRISMELL_REEL = {
         ],
       },
       { starts: [800, 330], acts: [...STRIKES, STARES] },
-      [...STRIKES, ultimate(SHIELD.bolt - STORM_TAKES), STARES],
+      [...storm(SHIELD.bolt - STORM_TAKES), STARES],
       [...STRIKES, STARES],
     ),
     path: [[0, 890, 470, 1000]],
@@ -110,21 +123,27 @@ export const PRISMELL_REEL = {
     blow: PRISMELL.bursts,
     actors: party(
       {
-        starts: [690, 640],
+        // Already on its way as the picture opens.
+        starts: [858, 696],
         acts: [
-          { at: PRISMELL.carries - 0.43, run: IN_THE_LIGHT },
+          { at: -0.12, run: IN_THE_LIGHT },
           { at: PRISMELL.carries + 0.3, look: "boss" },
           { at: PRISMELL.bursts + 0.05, run: [700, 480] },
-          ultimate(PRISMELL.lance),
-          { at: PRISMELL.lands + 0.3, strike: "boss" },
+          ultimate(PRISMELL.lands - LANCE_TAKES),
+          { at: PRISMELL.lands + 0.5, jump: true },
         ],
       },
       // Out of the lance's way once the light is through.
       {
         starts: [820, 480],
-        acts: [...STRIKES, { at: PRISMELL.bursts + 0.1, run: [830, 330] }],
+        acts: [
+          ...STRIKES,
+          { at: PRISMELL.bursts + 0.1, run: [830, 330] },
+          ...cheers(0),
+        ],
       },
-      [...STRIKES, ultimate(PRISMELL.storm)],
+      [...STRIKES, ...storm(PRISMELL.storm), ...cheers(0.2)],
+      [...STRIKES, ...cheers(0.1)],
     ),
     path: [
       [0, 570, 470, 1000],

@@ -3,16 +3,26 @@
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
 import { ON_FLOOR, UNDER_BAR } from "./boss-bar";
+import { movesCast } from "./named-moves";
 import { opened } from "./opened";
 import { OPENS } from "./openings";
 import { FPS } from "./plan";
-import { PRISMELL, SHIELD } from "./prismell-reel";
+import { PRISMELL, PRISMELL_REEL, SHIELD } from "./prismell-reel";
 import { PLAY_FREE, type Reel } from "./reel";
 
 const colour = token("--mode-raids");
 /** How long (s) the first fight goes on after the opening: its storm's first
  * bolt falls four bars before the shield bursts, its lance on a beat between. */
 const SHIELD_SHOWS = SHIELD.ends - OPENS;
+/** When (s) "Same shot" is said, before the second lance. */
+const AGAIN = PRISMELL.lands - 1.6;
+/** Whose storm it is, by seat. Only the second is named, and till "Same shot":
+ * the lance is that shot. */
+const ZAPPY = 2;
+const STORM = movesCast(PRISMELL_REEL["prismell-light"], ZAPPY, {
+  shot: 1,
+  from: 0,
+}).map((named) => ({ ...named, stays: AGAIN - 0.1 - named.after }));
 
 export const PRISMELL_EDITS: Record<string, Reel> = {
   prismell: opened(
@@ -60,7 +70,7 @@ export const PRISMELL_EDITS: Record<string, Reel> = {
           text: "Same shot. Again!",
           ...ON_FLOOR,
           on: [1, 1],
-          after: PRISMELL.lance - 1,
+          after: AGAIN,
           stays: 1.45,
         },
         {
@@ -71,6 +81,7 @@ export const PRISMELL_EDITS: Record<string, Reel> = {
         },
       ],
       wordsTop: UNDER_BAR,
+      moves: STORM,
       end: { colour, seconds: 2.2 },
     },
     {
