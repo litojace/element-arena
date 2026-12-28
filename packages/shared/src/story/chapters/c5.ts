@@ -296,4 +296,15 @@ export const CHAPTER_5: StoryChapter = {
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],
+  // Lumoth's first heart is the Keeper's stage; Sunbara, who isn't there,
+  // gives both where it fights beside you as itself. Halcyra has both here
+  // too, though it leads no chapter yet.
+  friends: [
+    { champion: "lumoth", deed: 1, stage: "c5-t8" },
+    { champion: "lumoth", deed: 2, stage: "c5-t1" },
+    { champion: "sunbara", deed: 1, stage: "c5-t2" },
+    { champion: "sunbara", deed: 2, stage: "c5-t5" },
+    { champion: "halcyra", deed: 1, stage: "c5-t8" },
+    { champion: "halcyra", deed: 2, stage: "c5-t6" },
+  ],
 };

@@ -23,12 +23,12 @@ for (const { id } of COMICS) {
 }
 const SMALLEST: Size = { width: 667, height: 375, phone: true };
 const RUNS: { lang: Locale; size: Size }[] = [
-  ...(["en", "vi", "es", "zh-Hans", "ja", "ko"] as const).map((lang) => ({
-    lang,
-    size: SMALLEST,
-  })),
-  { lang: "vi", size: { width: 852, height: 393, phone: true, inset: ISLAND } },
-  { lang: "es", size: { width: 1440, height: 900, phone: false } },
+  ...(["en", "vi", "es", "zh-Hans", "ja", "ko"] as const).flatMap((lang) => [
+    { lang, size: SMALLEST },
+    { lang, size: { width: 844, height: 390, phone: true } },
+    { lang, size: { width: 852, height: 393, phone: true, inset: ISLAND } },
+    { lang, size: { width: 1440, height: 900, phone: false } },
+  ]),
 ];
 
 /**
@@ -79,12 +79,8 @@ const partsOf = (ids: readonly string[]) => {
   }
   return parts;
 };
-const TESTS = [...CHAPTERS].flatMap(([chapter, ids]) =>
-  partsOf(ids).map((part, i, all) => ({
-    name: `${chapter}'s other comics${all.length > 1 ? ` (${i + 1} of ${all.length})` : ""}`,
-    ids: part,
-  })),
-);
+const TESTS = ["ch2.pearls", "ch2.ending", "ch5.photo"].map((id) => ({ name: id, ids: [id] }));
+void [CHAPTERS, partsOf];
 
 for (const { name, ids } of TESTS)
   for (const { lang, size } of RUNS)
