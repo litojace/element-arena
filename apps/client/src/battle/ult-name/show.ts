@@ -5,6 +5,7 @@ import type {
 import { fighterPack } from "../../animation/pack-config";
 import { myId, reducedMotion, state } from "../../app/app-state";
 import type { ArenaScene } from "../arena-scene";
+import type { CameraView } from "../../follow-camera";
 import { badgeClear, raidCameraHudBottom } from "../battle-state";
 import { $, battleQuality } from "../scene-deps";
 import {
@@ -28,11 +29,24 @@ export const topHud = (width: number, css: number): TopHud[] =>
     ? [{ left: 0, right: width, bottom: raidCameraHudBottom * css }]
     : (badgeClear?.parts ?? []);
 
+/** The top of the caster's plate, on the court, as the last frame drew it.
+ * A plate that is hidden (stealth, off screen) or not drawn yet: about where
+ * it would be. */
+function overHead(scene: ArenaScene, view: CameraView, caster: Fighter) {
+  const stage = scene.scale,
+    plate = scene.plates.get(caster.id);
+  if (plate && plate.w > 0)
+    return toWorld(plate.x, plate.bottom - plate.h, view, stage);
+  const cast = scene.positions.get(caster.id) ?? caster,
+    foot = toPage(cast.x, cast.y - plateAbove(caster.character), view, stage);
+  return toWorld(foot.x, foot.y - PLATE_HEIGHT, view, stage);
+}
+
 /**
  * Show an ultimate's name over its caster's head (ult-callout.ts), in its
- * moves' colour. It follows the caster's plate, which the frame has just
- * placed; while that plate is hidden (stealth, off screen) the name stays
- * where it last was on the court, so it gives nobody away.
+ * moves' colour. Its spot on the court is taken once, at the cast, and it
+ * stays there however the caster moves on (owner, 27 Dec): the camera moves
+ * past it, and a caster who slips into stealth is not given away.
  */
 export function showUltimateName(
   scene: ArenaScene,
@@ -41,6 +55,7 @@ export function showUltimateName(
   color: number,
 ) {
   if (!scene.aimView) return;
+  const spot = overHead(scene, scene.aimView, owner);
   const callout = new UltCallout($("game").parentElement!, {
     name,
     champion: owner.character,
@@ -49,25 +64,15 @@ export function showUltimateName(
     plain: battleQuality.current() === "low",
     still: reducedMotion,
   });
-  const cast = scene.positions.get(owner.id) ?? owner;
-  /** The top of the caster's plate, on the court. */
-  let over = { x: cast.x, y: cast.y - plateAbove(owner.character) };
-  let plateSeen = false;
   scene.callouts.show(owner.id, {
     lifeMs: callout.lifeMs,
     place: () => {
       const view = scene.aimView,
-        stage = scene.scale,
-        plate = scene.plates.get(owner.id);
+        stage = scene.scale;
       if (!view) return;
-      if (plate && plate.w > 0) {
-        plateSeen = true;
-        over = toWorld(plate.x, plate.bottom - plate.h, view, stage);
-      }
-      const scale = view.zoomY * stage.zoom,
-        at = toPage(over.x, over.y, view, stage);
+      const scale = view.zoomY * stage.zoom;
       const { x, y } = calloutPlace(
-        { x: at.x, y: at.y - (plateSeen ? 0 : PLATE_HEIGHT) },
+        toPage(spot.x, spot.y, view, stage),
         {
           width: callout.size.width * scale,
           height: callout.size.height * scale,

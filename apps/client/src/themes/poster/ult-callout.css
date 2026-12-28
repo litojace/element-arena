@@ -8,7 +8,8 @@
    Drawn like a title (docs/ultimate-moment.md, "The name's lettering"): the
    words four times, one on another: an ink edge, a solid side, a cream face
    and a foot in the champion's colour. No strip behind them. It hits, settles
-   and fades out (CLAUDE.md, "Effects fade in and out"). Only transform and
+   and fades out (CLAUDE.md, "Effects fade in and out"), gone at one second
+   (CALLOUT_MS): 260 ms in, 520 still, 220 out. Only transform and
    opacity move, so the words are painted once. Static rules on classes only,
    no :has() (battle-style-budget). */
 :root[data-ui="poster"] .ult-callout {
@@ -21,7 +22,7 @@
   will-change: transform;
 }
 :root[data-ui="poster"] .ult-callout-box {
-  animation: ult-callout-away 260ms cubic-bezier(0.4, 0, 1, 1) 920ms both;
+  animation: ult-callout-away 220ms cubic-bezier(0.4, 0, 1, 1) 780ms both;
 }
 :root[data-ui="poster"] .ult-callout-title {
   position: absolute;
