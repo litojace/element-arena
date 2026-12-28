@@ -125,8 +125,3 @@
     opacity: var(--to);
   }
 }
-/* A caption in the dark: cream, with ink round it. */
-:root[data-ui="poster"] .story-comic .sc-panel.is-dark .sc-caption {
-  color: var(--paper);
-  text-shadow: var(--bare-word-edge);
-}

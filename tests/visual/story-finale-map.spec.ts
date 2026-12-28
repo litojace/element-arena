@@ -116,7 +116,8 @@ for (const { id: lang } of LOCALES)
     await expect(page.locator(".wm-book-page > .wm-card-title")).toHaveText(
       words["story.finale.title"],
     );
-    await expect(page.locator(".wm-stamp.is-gold")).toHaveText(
+    // Won, but not every star: in its own colour.
+    await expect(page.locator(".wm-stamp.is-earned")).toHaveText(
       words["storymap.note.1"],
     );
     await expect(page.locator(".wm-comics li > span")).toHaveText(

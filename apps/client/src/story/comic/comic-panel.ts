@@ -333,10 +333,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
   if (light && !LIGHTS_CAST.has(light)) shot.append(el("div", "sc-light"));
-  if (place.lamp) {
-    figure.classList.add("is-dark");
-    shot.append(lampNode(place, place.lamp));
-  }
+  if (place.lamp) shot.append(lampNode(place, place.lamp));
   shake.append(shot);
   figure.append(shake);
   if (panel.engulf)
