@@ -1,5 +1,4 @@
 import type Phaser from "phaser";
-import type { TrialRound } from "./asked";
 
 /** A scene object, as far as a switch looks at it. */
 export interface Drawn {
@@ -14,38 +13,20 @@ export interface TrialSwitch {
   label: string;
   /** Court objects left undrawn. */
   hides?: (object: Drawn) => boolean;
-  /** Page elements over the canvas drawn another way, or not (battle-trial.ts,
-   * PAGE_RULES). */
-  page?: "all" | "blurred" | "sweeps" | "names";
+  /** Page elements over the canvas left undrawn (battle-trial.ts, PAGE_RULES). */
+  page?: "names" | "all";
   /** Canvas pixels per CSS pixel. */
   density?: number;
   freshBuffers?: boolean;
-  /** The floor marks as pictures (fx-floor-marks/). */
-  markPictures?: boolean;
 }
 
 /** Glows, smoke and an ultimate's dimming (fx-engine.ts). */
 const LIGHT = new Set(["fx-glow", "fx-vignette"]);
 
-/** Mends that look the same, alone and together, against the whole page over
- * the canvas gone: what the owner's Moto left in question on 25 Dec 2026. */
-const MENDS: readonly TrialSwitch[] = [
-  { id: "page", label: "no page over canvas", page: "all" },
-  {
-    id: "canvas",
-    label: "fresh buffers + marks",
-    freshBuffers: true,
-    markPictures: true,
-  },
-  // As they were before 25 Dec 2026: each plate a render pass in every frame.
-  { id: "blurred", label: "plates blurred as before", page: "blurred" },
+/** The likeliest first: a short match may not reach the last. */
+export const TRIAL_SWITCHES: readonly TrialSwitch[] = [
   { id: "buffers", label: "fresh vertex buffers", freshBuffers: true },
-  { id: "marks", label: "floor marks as pictures", markPictures: true },
-];
-/** Whole parts of the battle left out. */
-const PARTS: readonly TrialSwitch[] = [
-  // A cooling button paints the touch controls again at every tick.
-  { id: "sweeps", label: "no cooldown sweeps", page: "sweeps" },
+  { id: "page", label: "no page over canvas", page: "all" },
   { id: "density", label: "density 1", density: 1 },
   { id: "fighters", label: "no fighters, pets", hides: isFighter },
   {
@@ -67,9 +48,6 @@ const PARTS: readonly TrialSwitch[] = [
   },
   { id: "empty", label: "nothing on the canvas", hides: () => true },
 ];
-
-export const switchesFor = (round: TrialRound): readonly TrialSwitch[] =>
-  round === "all" ? [...MENDS, ...PARTS] : MENDS;
 
 function isFighter(o: Drawn) {
   return o.type === "Container" || !!o.texture?.key.startsWith("pet-art-");

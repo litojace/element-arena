@@ -1,6 +1,6 @@
 import { locale } from "../../i18n";
 import type { Pace, TrialSchedule } from "./schedule";
-import { switchesFor } from "./switches";
+import { TRIAL_SWITCHES } from "./switches";
 
 /** The read-outs' look (perf-overlay.ts), over everything. */
 const PANEL: Partial<CSSStyleDeclaration> = {
@@ -27,30 +27,25 @@ function gained(gains: readonly number[]) {
   return `${signed(mean)} (${signed(Math.min(...gains))} to ${signed(Math.max(...gains))}, ${gains.length}×)`;
 }
 
-/** At this pace the screen holds the frames back, not the phone: rows here
- * can't be ranked against each other. */
-const AT_THE_CAP = 59;
-
 /** The whole table as text: one line a switch, the normal pace beside it. */
 export function trialTable(run: TrialSchedule, about: string) {
   const lines = [
     about,
     `${"".padEnd(WIDE)}  fps stut  work | normal beside it | gain`,
   ];
-  for (const { standing, pace, each } of run.byStanding())
+  for (const { standing, times, pace } of run.byStanding())
     lines.push(
-      `${`normal, ${standing} standing`.padEnd(WIDE)}${columns(pace)}   (${each[0]!.toFixed(1)} to ${each.at(-1)!.toFixed(1)}, ${each.length}×)`,
+      `${`normal, ${standing} standing`.padEnd(WIDE)}${columns(pace)}   (${times}×)`,
     );
   const verdicts = new Map(run.verdicts().map((v) => [v.id, v]));
-  for (const { id, label } of switchesFor("all")) {
-    if (!run.ids.includes(id)) continue;
+  for (const { id, label } of TRIAL_SWITCHES) {
     const v = verdicts.get(id);
     if (!v) {
       lines.push(`${label.padEnd(WIDE)}  not reached`);
       continue;
     }
     lines.push(
-      `${label.padEnd(WIDE)}${columns(v.off)} |${columns(v.normal)} | ${gained(v.gains)}${v.off.fps >= AT_THE_CAP ? " at the cap" : ""}`,
+      `${label.padEnd(WIDE)}${columns(v.off)} |${columns(v.normal)} | ${gained(v.gains)}`,
     );
   }
   return lines.join("\n");

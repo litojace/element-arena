@@ -2970,22 +2970,16 @@ least 24.
 
 **Which of these the phone is slow at, only the phone can say:** open the
 game with `?perf=1&try=1` and play a match against bots
-(`apps/client/src/perf/trial/`). Every three seconds it draws one thing
-another way, with a normal stretch before and after each: two mends that look
-the same (fresh vertex buffers, the floor marks as pictures), each alone and
-together; the name plates blurred as they were before ("A name plate's shade is
-its words'", below); and everything of the page over the canvas left out. Each
-comes round twice in a minute. `try=all` adds density 1 and whole parts left
-out: the cooldown sweeps, names, glows, fighters, particles, the court, all of
-it. When the match ends a table says what each was worth against the normal
-stretches beside it, and how far apart the normal ones were: a gain within that
-spread may be chance. A row "at the cap" (59 fps and more) is held back by the
-screen, so two of them can't be ranked. A second match adds to the first. The
-two read-outs `?perf=1` shows stay hidden while it measures, being page over
-the canvas themselves. It sends no match report, saves nothing and leaves
-Auto's level alone.
+(`apps/client/src/perf/trial/`). Every three seconds it leaves one thing
+undrawn (the names, everything of the page over the canvas, glows, rings and
+auras, fighters, particles, the court, or all of it), or draws at density 1,
+or sends its vertices another way, with a normal stretch before and after
+each. When the match ends a table says what each was worth against the
+normal stretches beside it; a second match adds to it. Gains that differ much
+from one time to the next are chance. It sends no match report, saves
+nothing and leaves Auto's level alone. A round takes a minute.
 
-**What the owner's Moto said (25 Dec 2026, 015fdad, 2v2s at Low, several
+**What a Moto G Stylus 2025 said (25 Dec 2026, 015fdad, 2v2s at Low, several
 matches added up).** The normal stretches ran at 50.8 fps with four standing,
 46.9 with three and 49.3 with two.
 
@@ -3005,17 +2999,25 @@ matches added up).** The normal stretches ran at 50.8 fps with four standing,
 Only the first three gained every time, and they stand at the screen's 60, so
 which is worth most can't be told. Filling the canvas is not what this phone
 is slow at. What is left: the shapes' geometry and the page over the canvas.
-Not proven yet; the mends above are there to say.
+**Never proven:** the phone is no longer there to test on (28 Dec), and no
+other mid-range phone is. The mends here (the rings, the name plates) stand on
+what they save, counted, and on looking the same; none is claimed to bring
+back a frame rate.
+
+**Kept for the next slow phone** (commit 2fdbda92, in the history
+of `claude/low-battle-pace`): a round of the trial that tries mends instead of
+leaving parts out, and the marks skills leave on the floor drawn as pictures
+(`apps/client/src/fx-floor-marks/`). Take them up when a match report shows a
+slow phone; the Android app's reports carry its model.
 
 **What the shapes are** (the seeded 2v2 at Low, four up, one dressed: 13,726
 triangles a frame, 97% of them shapes): the dressed fighter's skin 16% of
 them all, pet 8% and aura 3%; the marks skills leave on the floor 17%; skills,
 swings, warnings and team rings the rest. (In this fight every ultimate is
 always ready and everyone casts every two seconds: a heavy moment.) As pictures
-(`fx-floor-marks/pictures.ts`) the marks took 22% off the triangles and
-the bytes sent in a stretch of that fight with more of them (10,740 → 8,400
-triangles, 881 → 689 KB), for one more draw. Their cracks come in four
-patterns then, not a new one each time.
+(in that commit, not in the game) the marks took 22% off the triangles and the
+bytes sent in a stretch of that fight with more of them (10,740 → 8,400
+triangles, 881 → 689 KB), for one more draw.
 
 **A Goldmend's rings are no answer to a slow fight.** At rest in a fight on a
 phone its halo takes 64 pieces a ring, not 96, and its two floor rings (and
@@ -3080,7 +3082,7 @@ pixel moved by more than 7 of 255, but for a gap 2 px wide between your own
 low-health mark and its bar, a little darker. So: **never a `filter` on what
 has `will-change: transform` and moves in a fight**
 (`tests/visual/plate-shade.spec.ts`). How much a slow phone gains is not
-measured yet.
+known: not checked on a real mid-range phone.
 
 ## Heat: what a resting screen costs (25 Dec 2026)
 
