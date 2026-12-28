@@ -1,5 +1,7 @@
 /** At the door: nobody, then the three of them round the box. */
+import { FRONT } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
+import { between } from "../../engine/skeleton";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { gaitAt, STANDING, stepsOver, type Gait } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -23,13 +25,16 @@ const toTheTen = (t: number): ArmPose => ({
   },
   elbow: -1,
 });
-/** Voltkit's arm up on that side (-1 is the picture's left), `up` from its
- *  rest on the lid's end. */
-const armUp = (side: 1 | -1, up: number, wave = 0): ArmPose => ({
-  arm: side > 0 ? "armR" : "armL",
-  paw: { turn: side * mix(0.9, 1.95, up) + 0.35 * wave },
-  overFrom: LID_BACK,
-});
+/** Voltkit's arm on that side (-1 is the picture's left): its paw on the lid,
+ *  or so far `up` from there beside its head, and waved out and back. */
+const armUp = (side: 1 | -1, up: number, wave = 0) => {
+  const { upper, fore } = between(FRONT.lid, FRONT.up, up);
+  return {
+    arm: side > 0 ? "armR" : "armL",
+    bones: { upper, fore: fore + 20 * wave },
+    overFrom: LID_BACK,
+  } satisfies ArmPose;
+};
 function voltkitsArms(t: number): ArmPose[] {
   if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
     const cheers = 1 - ease(t, 10.3, 10.8),
@@ -38,9 +43,15 @@ function voltkitsArms(t: number): ArmPose[] {
   }
   if (!during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen)) return [];
   // Waves the tag off, then points out at the road.
-  const up = ease(t, 14.65, 14.9);
-  const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5);
-  return [armUp(-1, 0), armUp(1, up * 0.85, waves)];
+  const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5),
+    waving = armUp(1, ease(t, 14.65, 14.9), 0.6 * waves);
+  return [
+    armUp(-1, 0),
+    {
+      ...waving,
+      bones: between(waving.bones, FRONT.out, ease(t, 15.5, 15.9)),
+    },
+  ];
 }
 /** Whether the shot from `from` to `to` is on. */
 const during = (t: number, from: number, to: number) => t >= from && t < to;

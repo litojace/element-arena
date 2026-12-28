@@ -1,12 +1,14 @@
 /** The morning after: who shakes whom, and whose paws are clean. */
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
+import { FRONT } from "../../engine/arm-poses";
 import type { ArmPart, ArmPose } from "../../engine/arms";
+import { between } from "../../engine/skeleton";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { RIG_TALL, type Studio } from "../../engine/studio";
+import type { Studio } from "../../engine/studio";
 import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
@@ -59,38 +61,15 @@ const wakingCast = (t: number): Placed[] => [
     tall: tallAt(PYRANDA_STANDS.y),
     rise: hops(t),
     holds: BAG_BY_IT,
-    arms: offeringArms(t),
+    arms: HOLDS_NUT,
   },
 ];
-/** A chestnut held out under Voltkit's nose, and shaken; the other paw at its
- *  own chest, and both there once it wakes. (An arm is shorter than a head is
- *  wide: a paw on Voltkit would put one face over the other.) */
-const SIZE = tallAt(PYRANDA_STANDS.y) / RIG_TALL;
-function offeringArms(t: number): ArmPose[] {
-  const home = woken(t),
-    own = (x: number, y: number) => ({
-      x: pyrandaAt(t).x + x,
-      y: pyrandaAt(t).y + y - hops(t) * SIZE,
-    }),
-    offered = own(-46, -44),
-    held = own(-30, -33);
-  return [
-    {
-      arm: "armL",
-      paw: {
-        x: mix(offered.x + shaking(t), held.x, home),
-        y: mix(offered.y + 1.8 * shaking(t), held.y, home),
-      },
-      nut: true,
-      ...({ elbow: 1, layer: "over" } as const),
-    },
-    {
-      arm: "armR",
-      paw: own(-14, -32),
-      ...({ elbow: -1, layer: "over" } as const),
-    },
-  ];
-}
+/** Its chestnut in both paws, on its belly: it is the body that leans in under
+ *  Voltkit's nose, and shakes. (An arm is shorter than a head is wide.) */
+const HOLDS_NUT: readonly ArmPose[] = [
+  { arm: "armL", bones: FRONT.belly },
+  { arm: "armR", bones: FRONT.belly },
+];
 
 /** How far each pair of paws is held up to be looked at. */
 const shown = (t: number, from: number, to: number, takes = 0.22) =>
@@ -102,49 +81,29 @@ const mosslothsUp = (t: number) => shown(t, NINE.mossloths, NINE.sinks);
 const otherUp = (t: number) =>
   shown(t, NINE.mossloths + 0.25, NINE.sinks, 0.55);
 
-/** An arm at rest beside a lap, or `up` to where it is `turned`, its paw as
- *  far `out` as a share of its reach; `side` is the picture's: -1 the left. */
-const arm = (
-  side: 1 | -1,
-  up: number,
-  turned: number,
-  out = 0.94,
-): ArmPose => ({
+/** An arm on the lap, or so far `up` beside its head; `side` is the picture's:
+ *  -1 the left. */
+const arm = (side: 1 | -1, up: number): ArmPose => ({
   arm: side < 0 ? "armL" : "armR",
-  paw: { turn: side * mix(0.42, turned, up), out: mix(0.92, out, up) },
-  elbow: side < 0 ? 1 : -1,
+  bones: between(FRONT.hangs, FRONT.up, up),
 });
-/** Beside a cheek; and out to the next one's paw. */
-const UP = 1.96,
-  OUT = 1.72,
-  LIFTS = 1.5;
-/** Mossloth's own is bent more: its claws stay in the picture. */
-const BENT = 0.7;
-/** Voltkit looks at its own two; then lifts Pyranda's; then Mossloth's. */
+/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth. */
 function lookingCast(t: number): Placed[] {
   const own = ownUp(t),
-    theirs = pyrandasUp(t),
-    slow = mosslothsUp(t);
-  const pyrandasLifted = theirs * (1 - slow);
+    theirs = pyrandasUp(t);
   return [
     {
       ...sitting("mossloth"),
       arms: facesUs(t)
-        ? [arm(-1, otherUp(t), 2.2, BENT), arm(1, slow, OUT)]
+        ? [arm(-1, otherUp(t)), arm(1, mosslothsUp(t))]
         : undefined,
     },
     {
       ...sitting("voltkit"),
       turned: { flame: 0.08 },
-      arms: [
-        arm(-1, Math.max(own, slow), mix(UP, LIFTS, slow)),
-        arm(1, Math.max(own, pyrandasLifted), mix(UP, LIFTS, theirs)),
-      ],
+      arms: [arm(-1, own), arm(1, own)],
     },
-    {
-      ...sitting("pyranda"),
-      arms: [arm(-1, theirs, mix(OUT, UP, slow)), arm(1, theirs, UP)],
-    },
+    { ...sitting("pyranda"), arms: [arm(-1, theirs), arm(1, theirs)] },
   ];
 }
 /** Mossloth is slow to turn to us, and as slow to turn away. */
@@ -157,7 +116,7 @@ const placedAt = (t: number): Placed[] =>
 
 /** Not a grain of chalk on any of the six. */
 const GLINTS: readonly {
-  who: Placed["id"];
+  who: "voltkit" | "pyranda" | "mossloth";
   arm: ArmPart;
   from: number;
 }[] = [
@@ -168,13 +127,24 @@ const GLINTS: readonly {
   { who: "mossloth", arm: "armR", from: NINE.mossloths + 0.3 },
   { who: "mossloth", arm: "armL", from: NINE.mossloths + 0.6 },
 ];
+/** How far past the paw, against the forearm: off the mitt, off the claws. */
+const PAST: Record<(typeof GLINTS)[number]["who"], number> = {
+  voltkit: 1.95,
+  pyranda: 1.95,
+  mossloth: 2.5,
+};
 function drawGlints(c: CanvasRenderingContext2D, t: number, studio: Studio) {
   if (!together(t)) return;
   for (const { who, arm, from } of GLINTS) {
     const bent = studio.armsDrawn.find(
       (it) => it.who === who && it.arm === arm,
     );
-    if (bent) drawGlint(c, t, from, { x: bent.paw.x, y: bent.paw.y - 14 });
+    // (Past the paw, off its cheek.)
+    if (bent)
+      drawGlint(c, t, from, {
+        x: mix(bent.elbow.x, bent.paw.x, PAST[who]),
+        y: mix(bent.elbow.y, bent.paw.y, PAST[who]),
+      });
   }
 }
 
@@ -233,6 +203,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
   return {
     facing: "down",
     mouth: speaks(t, "pyranda") ?? "eek",
+    empty: true,
     // (Its tail: laid-tail.ts.)
     only: ALL_PARTS.filter((part) => part !== "tail"),
     act(s) {

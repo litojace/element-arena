@@ -34,7 +34,7 @@ import {
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, type FaceTable } from "./faces";
-import { withClosedPaws } from "./closed-paws";
+import { emptied, holdsNut, withClosedPaws, withoutNut } from "./closed-paws";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -51,6 +51,9 @@ export interface FigurePose {
   gaze?: Gaze;
   /** Its mouth, or its own as the game draws it. */
   mouth: Mouth | "own";
+  /** From the front: nothing in its paws, though the game's drawing has a
+   *  chestnut there (closed-paws.ts). */
+  empty?: boolean;
   /** Only these parts of it: the rest is hidden behind something. */
   only?: readonly Part[];
   /** Its body, on the rig's own stage: called once a frame. */
@@ -135,14 +138,15 @@ export async function createFigures(
         const own = withClosedPaws(rigAssets(id, null));
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
-        for (const head of talking.heads) {
+        const bare = withoutNut(own);
+        for (const head of [...talking.heads, ...bare]) {
           artWidths.set(head.key, head.width);
           artOrigins.set(head.key, [head.originX, head.originY]);
         }
         const told = VIEWS.flatMap((view) =>
           toldFaceAssets(id, null, view, facesOf(faces, id)),
         );
-        loadRigTextures(this, [...own, ...talking.heads, ...told]);
+        loadRigTextures(this, [...own, ...bare, ...talking.heads, ...told]);
       }
     }
     create() {
@@ -271,6 +275,11 @@ export async function createFigures(
         }
         render(now);
         keepsItsFace(id, pose.facing, imagesOf(id));
+        const torso = rigKey(id, pose.facing, "body");
+        if (holdsNut(torso))
+          imagesOf(id)
+            .get("body")!
+            .setTexture(pose.empty ? emptied(torso) : torso);
         if (pose.facing === "up") return;
         if (!isEverydayFace(pose)) {
           const eyes = moodKey(id, pose.facing, pose.mood, "", pose.gaze);

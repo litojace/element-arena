@@ -9,8 +9,10 @@ import type { CharacterId } from "@arena/shared";
 import { pawOnBag } from "./holding";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
+import { onTorso } from "./on-torso";
+import { BONES, SHOULDERS, type Bones } from "./skeleton";
 import type { Placed } from "./stage";
-import type { Studio } from "./studio";
+import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { mix } from "./time";
 
 export interface Point {
@@ -25,11 +27,14 @@ export type ArmLayer = "own" | "belly" | "behind" | "over" | "round";
 
 export interface ArmPose {
   arm: ArmPart;
+  /** How its two bones are turned (arm-poses.ts has the ways there are). All
+   *  that is under here but `nut` and `overFrom` is of the arms before them. */
+  bones?: Bones;
   /** Where the middle of its paw goes, in the place's units; `on` its own
    *  body, in rig units from its foot; or how the whole arm is turned in the
    *  picture, 0 straight down and up at PI, more than 0 to the picture's
    *  right, and how far it is out, 1 at its full length. */
-  paw:
+  paw?:
     | Point
     | { on: Point }
     | { turn: number; out?: number }
@@ -186,6 +191,44 @@ function restOf({ figures }: Studio, id: Armed, arm: ArmPart) {
     { turn, out } = AT_REST;
   return { turn: turn * ahead - figures.joint(id, arm).turn, out };
 }
+/** An arm on its bones: from its one shoulder, whatever the shot. */
+function builtArm(
+  studio: Studio,
+  p: Placed,
+  id: Armed,
+  arm: ArmPart,
+  { upper, fore }: Bones,
+): BentArm {
+  const { figures } = studio,
+    size = studio.sizeOf(p),
+    facing = figures.facing(p.id),
+    fromUs = facing === "down",
+    own = SHOULDERS[fromUs ? "front" : arm === "armR" ? "near" : "far"],
+    // (On the viewer's left the front's is the right one, mirrored.)
+    at = fromUs && arm === "armL" ? { x: 200 - own.x, y: own.y } : own,
+    out = (fromUs ? arm === "armR" : facing === "right") ? 1 : -1,
+    lean = figures.joint(id, "body").turn + (p.turn ?? 0),
+    { half, ...long } = BONES[id],
+    unit = size * BODY_ART_IN_RIG;
+  const along = (from: Point, turned: number, bone: number): Point => {
+    const turn = lean - (out * turned * Math.PI) / 180;
+    return {
+      x: from.x - Math.sin(turn) * bone * unit,
+      y: from.y + Math.cos(turn) * bone * unit,
+    };
+  };
+  const from = placeOf(studio, p, onTorso(figures, id, at)),
+    elbow = along(from, upper, long.upper),
+    paw = along(elbow, fore, long.fore);
+  return {
+    ...{ who: id, from, elbow, paw, size },
+    wide: 2 * half * unit,
+    long:
+      ((long.upper + long.fore + half) * BODY_ART_IN_RIG) / RESTING[id].long,
+    curls: out,
+    short: 0,
+  };
+}
 /** Bends one arm of whoever stands at `p`, posed already. */
 export function bendArm(studio: Studio, p: Placed, pose: ArmPose) {
   const { figures } = studio,
@@ -202,6 +245,9 @@ function bentArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
   const { id } = p,
     size = studio.sizeOf(p);
   if (!isArmed(id)) throw new Error(`${id}: no arm of its own is measured`);
+  if (pose.bones) return builtArm(studio, p, id, pose.arm, pose.bones);
+  if (!pose.paw)
+    throw new Error(`${id}'s ${pose.arm}: neither bones nor a paw`);
   const from = pose.from ?? shoulderOf(studio, p, id, pose);
   if (pose.paw === "hugs") {
     const spot = pawOnBag(studio, p, pose.arm);

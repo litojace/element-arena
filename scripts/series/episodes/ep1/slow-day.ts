@@ -85,11 +85,11 @@ export const SLOW_DAY: SceneScript = {
   camera: [
     { at: 0, until: 0, view: { x: 594, y: 396, zoom: 2.44 } },
     { at: 0, until: SLOW.toPyranda, view: { x: 594, y: 408, zoom: 2.52 } },
-    cut(SLOW.toPyranda, { x: 722, y: 480, zoom: 4.5 }),
+    cut(SLOW.toPyranda, { x: 730, y: 480, zoom: 4.5 }),
     {
       at: SLOW.toPyranda,
       until: SLOW.toVoltkit,
-      view: { x: 722, y: 480, zoom: 4.65 },
+      view: { x: 730, y: 480, zoom: 4.65 },
     },
     cut(SLOW.toVoltkit, { x: 577, y: 480, zoom: 4.9 }),
     {

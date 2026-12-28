@@ -29,6 +29,27 @@ function creasesOf(key: string) {
       : mirrored(crease(FOLDED.down));
   return key === "rig-pyranda-left-armR" ? crease(FOLDED.side) : "";
 }
+/** From the front the chestnut Pyranda holds is drawn on its torso: with its paws
+ *  elsewhere it would be left there like a brooch. So the film has a torso
+ *  without it, under a name of its own. */
+const HELD = /<g data-held="1">.*?<\/g>/s;
+const NUT_ON = "rig-pyranda-down-body";
+export const emptied = (key: string) => `${key}-empty`;
+export const holdsNut = (key: string) => key === NUT_ON;
+export function withoutNut(assets: readonly RigAsset[]): RigAsset[] {
+  const asset = assets.find(({ key }) => holdsNut(key));
+  if (!asset) return [];
+  const drawing = atob(asset.url.slice(SVG.length));
+  if (!HELD.test(drawing))
+    throw new Error(`${asset.key}: its chestnut is drawn another way now`);
+  return [
+    {
+      ...asset,
+      key: emptied(asset.key),
+      url: SVG + btoa(drawing.replace(HELD, "")),
+    },
+  ];
+}
 /** The end of the body's own group, inside the picture's outer one. */
 const GROUP_END = "</g></g></svg>";
 

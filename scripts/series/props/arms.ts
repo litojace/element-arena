@@ -5,6 +5,7 @@
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import type { BentArm, Point } from "../engine/arms";
 import { put, rasterize } from "../engine/paint";
+import { drawBuiltArm } from "./built-arm";
 import { drawSoftArm, type SoftArm } from "./soft-arm";
 
 /** The nut alone, its foot's middle at (0, 0). */
@@ -43,11 +44,23 @@ export async function paintArms() {
       lies: SoftArm["lies"],
       {
         nut,
+        built,
+        forearm,
         ...more
-      }: { nut?: boolean } & Pick<SoftArm, "inked" | "itsBody"> = {},
+      }: {
+        nut?: boolean;
+        /** On its bones; and only from the elbow on. */
+        built?: { far: boolean };
+        forearm?: boolean;
+      } & Pick<SoftArm, "inked" | "itsBody"> = {},
     ) {
       if (nut) drawNut(c, { x: bent.paw.x, y: bent.paw.y - bent.wide * 0.32 });
-      drawSoftArm(c, { ...bent, lies, ...more });
+      if (built)
+        drawBuiltArm(c, {
+          ...{ ...bent, ...built, lies, forearm },
+          inked: more.inked,
+        });
+      else drawSoftArm(c, { ...bent, lies, ...more });
     },
   };
 }

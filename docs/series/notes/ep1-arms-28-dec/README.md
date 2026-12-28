@@ -11,3 +11,8 @@ What they said, in English:
 - Voltkit with his paws before his belly: the line of his shoulders behind the blue scarf is missing.
 - Background sound (rain and thunder, birdsong, the night) is still a bit too quiet.
 - Each frame was not checked closely enough.
+
+On the first pose sheet, the same day: a bag of chestnuts hugged before the chest is over the scarf, not under it.
+
+- `shot-list.md`: every shot with an arm in it, right or wrong.
+- `sheets/`: the pose library of each champion beside the game's own body (`-plain`), the same with its joints (`-lines`), and the owner's six crops before and after (`compare`). Made by `scripts/series/pose-sheet.mts` and `compare-sheet.mts`.

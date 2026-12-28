@@ -4,6 +4,8 @@
  * claws (plush/mossloth.ts). In the body's own art units, from the middle of
  * the paw's round end: `x` across the arm, `y` on past its end.
  */
+import type { Point } from "../engine/arms";
+import { mix } from "../engine/time";
 import type { LimbFur } from "./furs";
 
 /** The creases: how far across the paw, from where on, and how long. */
@@ -75,5 +77,35 @@ export function drawClaws(
     c.lineWidth = wide;
     c.stroke(CLAWS);
   }
+  c.restore();
+}
+
+/** Mossloth's two tufts, one on each half of an arm: as the game marks them
+ *  (plush/mossloth.ts), along the arm and a little off its middle. */
+const TUFTS = { along: [0.74, 0.5], off: 1.6, long: 6.4, wide: 1.9, ink: 0.42 };
+export function drawTufts(
+  c: CanvasRenderingContext2D,
+  { ink }: LimbFur,
+  { shoulder, elbow, paw }: { shoulder: Point; elbow: Point; paw: Point },
+) {
+  const { along, off, long, wide } = TUFTS;
+  c.save();
+  c.globalAlpha *= TUFTS.ink;
+  c.strokeStyle = ink;
+  c.lineWidth = wide;
+  c.lineCap = "round";
+  [
+    [shoulder, elbow],
+    [elbow, paw],
+  ].forEach(([a, b], i) => {
+    c.save();
+    c.translate(mix(a.x, b.x, along[i]), mix(a.y, b.y, along[i]));
+    c.rotate(Math.atan2(a.x - b.x, b.y - a.y));
+    c.beginPath();
+    c.moveTo(off, -long / 2);
+    c.quadraticCurveTo(-off, 0, -off, long / 2);
+    c.stroke();
+    c.restore();
+  });
   c.restore();
 }

@@ -9,7 +9,9 @@ import {
   seated,
   type Speaks,
 } from "../../engine/acting";
+import { FRONT, SIDE } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
+import { between, type Bones } from "../../engine/skeleton";
 import { gaitAt, STANDING, stepsOver, type Gait } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -84,18 +86,14 @@ const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
 /** Its shoulder when it is down behind the bag: the paper hides it. */
 const CROUCHED = { x: 645, y: 551 } as const;
-/** One paw up beside its cheek; later, out from behind the bag, with one
- *  chestnut for Voltkit. */
+/** One paw out to the bag, the other on its belly; later, out from behind the
+ *  bag, with one chestnut for Voltkit. */
 function pyrandasArm(t: number): ArmPose[] {
   const asks = asking(t);
-  if (asks > 0.02)
+  if (isPyrandas(t))
     return [
-      {
-        arm: "armL",
-        paw: { turn: mix(0.2, -2.5, asks) + 0.05 * Math.sin(t * 9) * asks },
-        elbow: 1,
-        layer: "over",
-      },
+      { arm: "armL", bones: between(FRONT.belly, FRONT.out, asks) },
+      { arm: "armR", bones: FRONT.belly },
     ];
   // (Gone on the cut: at the knock nothing of it is out.)
   const up = ease(t, SLOW.offers, SLOW.offers + 0.45);
@@ -118,26 +116,25 @@ function pyrandasArm(t: number): ArmPose[] {
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
 const folds = (t: number) =>
   ease(t, SLOW.stops, SLOW.stops + 0.35) * (1 - held(t));
+const both = (bones: Bones): ArmPose[] =>
+  (["armL", "armR"] as const).map((arm) => ({ arm, bones }));
 function voltkitsArms(t: number): ArmPose[] {
-  const k = folds(t);
-  if (paceAt(t).gait || k < 0.02) return [];
-  const fold = (arm: "armL" | "armR", x: number, y: number): ArmPose => {
-    const side = arm === "armL" ? -1 : 1;
-    return {
-      arm,
-      paw: { on: { x: mix(side * 11, x, k), y: mix(-9, y, k) } },
-      elbow: arm === "armL" ? 1 : -1,
-      layer: "belly",
-    };
-  };
-  return [fold("armL", 3.2, -9.6), fold("armR", -3.2, -11.8)];
+  const { gait } = paceAt(t);
+  if (!gait) return both(between(FRONT.hangs, FRONT.belly, folds(t)));
+  // The near arm goes with the far leg, and the other way round.
+  const swung = (behind: Bones, ahead: Bones, k: number) =>
+    between(behind, ahead, 0.5 + 0.5 * k);
+  return [
+    { arm: "armL", bones: swung(SIDE.farBehind, SIDE.farAhead, gait.swing) },
+    { arm: "armR", bones: swung(SIDE.behind, SIDE.ahead, -gait.swing) },
+  ];
 }
 
 /** Which of them the picture is in on: the others are out of it. */
 const isPyrandas = (t: number) => t >= SLOW.toPyranda && t < SLOW.toVoltkit;
 const isVoltkits = (t: number) => t >= SLOW.toVoltkit && t < SLOW.toBoth;
 /** Pyranda, a step from the bag in its own picture: its paw clear of it. */
-const CLEAR_X = PYRANDA.x + 16;
+const CLEAR_X = PYRANDA.x + 32;
 /** A step back from the bag; in the wide picture, clear of Mossloth too. */
 function voltkitsX(t: number) {
   if (!isDown(t)) return paceAt(t).x;
@@ -200,8 +197,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.p.head.y -= 1.2 * says;
       if (gait) {
         onItsWay(s, gait);
-        // Both paws behind its back, like the boss.
-        s.p.armL.rotation = s.p.armR.rotation = 0.95 * s.side;
         s.p.tail.rotation = gait.swing * 0.12;
       } else {
         s.p.tail.rotation = Math.sin(t * 3.6) * 0.12 * (1 - held(t));
@@ -246,6 +241,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
   return {
     facing: "down",
     mouth: speaks(t, "pyranda") ?? "shut",
+    empty: isPyrandas(t),
     act(s) {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
       // An arm down each side of the bag, a paw round each of its edges.

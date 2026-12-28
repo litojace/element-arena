@@ -6,7 +6,7 @@ import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
 import { drawBentLeg, drawStillBody } from "../props/leg";
 import { drawStrap } from "../props/strap";
-import { drawSittingLeg } from "../props/sitting-leg";
+import { drawSittingLeg, thighBegins } from "../props/sitting-leg";
 import {
   bendArm,
   placeOf,
@@ -19,6 +19,8 @@ import { drawWithin } from "./within";
 import { shadeOnBag } from "./holding";
 import { bendLeg, legsOf, type LegPose } from "./legs";
 import { liesWhen, overTorso } from "./limb-roots";
+import { onTorso } from "./on-torso";
+import { liesBefore } from "./skeleton";
 import { ALL_PARTS } from "./parts-shown";
 import {
   bandsEdge,
@@ -29,6 +31,7 @@ import {
 import type { Armed } from "./resting";
 import type { Placed, ScenePicture } from "./stage";
 import type { Studio } from "./studio";
+import { clamp } from "./time";
 
 /** What a place tells the film of its cast: the rig's own arm is out of sight
  *  while the scene bends one in its stead. */
@@ -62,6 +65,7 @@ function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
     facing = figures.facing(p.id);
   if (pose.from || layer === "behind") return false;
   if (facing === "left" || facing === "right") return pose.arm === "armR";
+  if (pose.bones) return false;
   return layer !== "own" || overTorso(figures.order(p.id), pose.arm);
 }
 /** Its body alone, for the root of a limb that grows out of it. */
@@ -77,13 +81,18 @@ export function layArm(
   arms: Arms,
   p: Placed,
   pose: ArmPose,
-  { on = studio.c, inked = false } = {},
+  { on = studio.c, inked = false, forearm = false } = {},
 ) {
   const bent = bendArm(studio, p, pose),
     lies = liesWhen(onItsTorso(studio, p, pose)),
     // (Pyranda's has its strap on it, which goes under the arm.)
     itsBody = p.id === "pyranda" ? undefined : drawsTorso(studio, p);
-  arms.draw(on, bent, lies, { nut: pose.nut, inked, itsBody });
+  arms.draw(on, bent, lies, {
+    ...{ nut: pose.nut, inked, itsBody, forearm },
+    built: pose.bones && {
+      far: bent.at === "side" && pose.arm === "armL",
+    },
+  });
   return bent;
 }
 /** Its whole line where it lies over what `things` draws. */
@@ -167,6 +176,93 @@ function drawAhead(
   drawWithin(c, (on) => layArm(studio, arms, p, pose, { on, inked: true }));
   c.restore();
 }
+/** From the front, the forearm that comes before its own body: the same one
+ *  again, only where `things` draws, that body and what it holds. The upper arm
+ *  stays under the torso, and the two part at the elbow, out past its edge. */
+function drawForearm(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  pose: ArmPose,
+  ...things: readonly Hugs[]
+) {
+  drawWithin(
+    studio.c,
+    (on) => layArm(studio, arms, p, pose, { on, forearm: true }),
+    (on) => grown(on, () => things.forEach((draw) => draw(on))),
+  );
+}
+/** A picture a little larger all round: two edges as soft as each other, one
+ *  over the other, would leave a hairline between them. */
+const GROWS = 1.5;
+function grown(c: CanvasRenderingContext2D, draw: () => void) {
+  const view = c.getTransform();
+  for (const [x, y] of [
+    [GROWS, 0],
+    [-GROWS, 0],
+    [0, GROWS],
+    [0, -GROWS],
+  ]) {
+    c.setTransform(new DOMMatrix([1, 0, 0, 1, x, y]).multiply(view));
+    draw();
+  }
+  c.setTransform(view);
+}
+/** From the side, the near arm on its bones, over the scarf's end that hangs on
+ *  its chest: its shoulder is under the scarf's band, whose edge stays whole. */
+function drawOverScarf(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
+  if (!wearsScarf(p.id as Armed)) return;
+  const { c, figures } = studio,
+    [a, b] = SCARF_BAND.map((at) =>
+      placeOf(studio, p, onTorso(figures, p.id, at)),
+    ),
+    way = { x: a.y - b.y, y: b.x - a.x },
+    side = figures.facing(p.id) === "right" ? -1 : 1,
+    far = 40;
+  c.save();
+  c.beginPath();
+  c.moveTo(a.x, a.y);
+  c.lineTo(b.x, b.y);
+  c.lineTo(b.x + way.x * side * far, b.y + way.y * side * far);
+  c.lineTo(a.x + way.x * side * far, a.y + way.y * side * far);
+  c.clip();
+  const scarf = drawsScarf(studio, p);
+  inkOver(studio, arms, p, pose, scarf);
+  c.restore();
+  drawWithin(
+    c,
+    (on) => drawBandsEdge(on, bendArm(studio, p, pose), { from: a, to: b }),
+    scarf,
+    (on) => layArm(studio, arms, p, pose, { on, inked: true }),
+  );
+}
+const drawsScarf =
+  (studio: Studio, p: Placed) => (on: CanvasRenderingContext2D) => {
+    studio.figures.drawOnly(["scarf"], { asPosed: true });
+    grown(on, () => studio.drawCell(p, 0, undefined, on));
+    studio.figures.drawAgain();
+  };
+/** What it hugs is before its chest, so before the scarf that hangs there too
+ *  (asked by the owner on 28 Dec); the forearms round it are before both. */
+function drawHugOverScarf(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  hugs: Hugs,
+  forearms: readonly ArmPose[],
+) {
+  if (!wearsScarf(p.id as Armed)) return;
+  drawWithin(studio.c, hugs, drawsScarf(studio, p));
+  // (Masked by the bag alone: the scarf's edge would leave a hairline.)
+  for (const pose of forearms) drawForearm(studio, arms, p, pose, hugs);
+}
+/** Under that band, from its chest to its back, in the body's own art units. */
+const SCARF_BAND = [
+  { x: 60, y: 137.8 },
+  { x: 140, y: 123.2 },
+] as const;
+/** What a forearm may lie on of its own body. */
+const UNDER_ARMS: readonly Part[] = ["body", "legL", "legR"];
 const inLayer = (p: Placed, layer: ArmLayer) =>
   (p.arms ?? []).filter((it) => (it.layer ?? "own") === layer);
 /** Those laid over what is before their body. (One whose shoulder is out of
@@ -186,17 +282,38 @@ function drawLaidOver(
     else drawAhead(studio, arms, p, pose, pose.overAhead);
   }
 }
+/** So near its middle, against how thick it is, an arm hides the tapered end
+ *  of a line that begins there. */
+const COVERS = 0.75;
+/** Whether an arm on its bones lies over that place, from its elbow to its
+ *  paw. */
+function armLiesOver(studio: Studio, p: Placed, at: Point) {
+  return (p.arms ?? []).some((pose) => {
+    if (!pose.bones || !onItsTorso(studio, p, pose)) return false;
+    const { elbow, paw, wide } = bendArm(studio, p, pose),
+      way = { x: paw.x - elbow.x, y: paw.y - elbow.y },
+      along =
+        ((at.x - elbow.x) * way.x + (at.y - elbow.y) * way.y) /
+        (way.x ** 2 + way.y ** 2),
+      k = clamp(along);
+    return (
+      Math.hypot(at.x - elbow.x - way.x * k, at.y - elbow.y - way.y * k) <
+      wide * COVERS
+    );
+  });
+}
 function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
   const { long, ...bent } = bendLeg(studio, p, pose),
     overBody = !!pose.near,
     lies = liesWhen(overBody);
   const { who, from: hip, size } = bent;
-  if (pose.seated && pose.toes !== "up")
+  if (pose.seated && pose.toes !== "up") {
+    const ahead = bent.paw.x > hip.x ? 1 : -1;
     drawSittingLeg(studio.c, {
-      ...{ who, hip, size, near: overBody },
-      ahead: bent.paw.x > hip.x ? 1 : -1,
+      ...{ who, hip, size, ahead, near: overBody },
+      covered: armLiesOver(studio, p, thighBegins({ hip, size, ahead })),
     });
-  else {
+  } else {
     const facing = studio.figures.facing(p.id),
       ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
       leg = { ...bent, lies, ahead };
@@ -306,18 +423,45 @@ function drawBody(
     studio.drawCell(p);
     from = end;
   };
-  const near = own.filter((pose) => onItsTorso(studio, p, pose));
+  const near = own.filter((pose) => onItsTorso(studio, p, pose)),
+    fromUs = figures.facing(p.id) === "down",
+    before = own.filter(
+      ({ bones }) => fromUs && bones !== undefined && liesBefore(bones),
+    );
+  /** Pyranda's rig has its arms over its body; one on its bones never is. */
+  const rankOf = (pose: ArmPose) => {
+    if (near.includes(pose)) return torso + 0.75;
+    const own = order.indexOf(pose.arm);
+    return pose.bones ? Math.min(own, torso - 0.4) : own;
+  };
   const bent = [
     ...own.map((pose) => ({
-      at: near.includes(pose) ? torso + 0.75 : order.indexOf(pose.arm),
+      at: rankOf(pose),
       draw: () => {
         if (hugs && near.includes(pose))
           shadeOnBag(studio, p, bendArm(studio, p, pose));
         const bent = drawWhole(studio, arms, p, pose);
         if (hugs && near.includes(pose)) inkOver(studio, arms, p, pose, hugs);
-        if (p.id === "pyranda" && pose.arm === "armL")
+        if (p.id === "pyranda" && pose.arm === "armL" && !pose.bones)
           drawStrap(studio, p, bent);
       },
+    })),
+    ...before.map((pose) => ({
+      // (The legs of one who sits are before its torso, and under its arms.)
+      at: Math.max(...UNDER_ARMS.map((part) => order.indexOf(part))) + 0.8,
+      draw: () =>
+        drawForearm(
+          studio,
+          arms,
+          p,
+          pose,
+          (on) => {
+            figures.drawOnly(UNDER_ARMS, { asPosed: true });
+            studio.drawCell(p, 0, undefined, on);
+            figures.drawAgain();
+          },
+          ...(hugs ? [hugs] : []),
+        ),
     })),
     ...(hugs ? [{ at: torso + 0.7, draw: () => hugs() }] : []),
     // The far leg under the torso; the near one on it, under the near arm.
@@ -332,8 +476,10 @@ function drawBody(
     draw();
   }
   upTo(order.length);
+  if (hugs) drawHugOverScarf(studio, arms, p, hugs, before);
   for (const pose of near)
-    if (!underScarf(studio, p, pose)) drawPast(studio, arms, p, pose);
+    if (pose.bones) drawOverScarf(studio, arms, p, pose);
+    else if (!underScarf(studio, p, pose)) drawPast(studio, arms, p, pose);
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table
@@ -344,12 +490,16 @@ export function drawArmsOver(studio: Studio, arms: Arms, p: Placed) {
   const { c } = studio;
   for (const pose of p.arms ?? [])
     if (pose.overFrom !== undefined) {
-      const { x } = bendArm(studio, p, pose).from;
+      const { from, paw } = bendArm(studio, p, pose),
+        { x } = from;
+      // Raised off that thing, all of it is behind it again.
+      if (pose.bones && paw.y < pose.overFrom) continue;
       c.save();
       c.beginPath();
-      c.rect(x < p.x ? x - 8000 : x, pose.overFrom, 8000, 8000);
+      // (From a little above that edge: two that met on it leave a hairline.)
+      c.rect(x < p.x ? x - 8000 : x, pose.overFrom - 1.5, 8000, 8000);
       c.clip();
-      layArm(studio, arms, p, pose);
+      layArm(studio, arms, p, pose, { forearm: !!pose.bones });
       c.restore();
     }
 }

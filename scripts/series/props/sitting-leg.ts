@@ -56,7 +56,18 @@ export interface SittingLeg {
   ahead: 1 | -1;
   /** Over its own body; the far one is under it. */
   near: boolean;
+  /** An arm lies over where its line begins: none of that comes out behind. */
+  covered?: boolean;
 }
+/** Where the line over its thigh has its full weight, in the place's units. */
+export const thighBegins = ({
+  hip,
+  size,
+  ahead,
+}: Pick<SittingLeg, "hip" | "size" | "ahead">): Point => ({
+  x: hip.x + 4 * ahead * size * BODY_ART_IN_RIG,
+  y: hip.y + (SEATED_LEG.hip + SINKS - 18.1) * size * BODY_ART_IN_RIG,
+});
 export function drawSittingLeg(c: CanvasRenderingContext2D, leg: SittingLeg) {
   const { who, hip, size, ahead, near } = leg,
     fur = LIMB_FURS[who].leg,
@@ -111,6 +122,6 @@ export function drawSittingLeg(c: CanvasRenderingContext2D, leg: SittingLeg) {
   joins.addColorStop(1, fur.ink);
   c.strokeStyle = joins;
   c.stroke(SOLE_LINE);
-  if (near) c.fill(SWELL);
+  if (near && !leg.covered) c.fill(SWELL);
   c.restore();
 }

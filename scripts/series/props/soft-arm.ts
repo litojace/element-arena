@@ -146,7 +146,7 @@ function bodysFur(
 }
 /** The fur along the middle line, each stretch over the one before it, so a
  *  forearm folded back lies over its own upper arm. */
-function layFur(
+export function layFur(
   c: CanvasRenderingContext2D,
   line: readonly At[],
   wide: number,
