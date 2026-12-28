@@ -1,0 +1,14 @@
+# Boss posters 2.0: drafts and choices
+
+What the owner chose, and what the choices were. The posters themselves are
+painted by `scripts/boss-posters/`; only the chosen pictures are in it.
+
+- **Cragmuff:** number 2 of `cragmuff-stern.webp` (stern, reared up, one snort
+  of breath). Final: `cragmuff-final.webp`.
+- **Inkpurr:** number 2 of `inkpurr-options.webp`, "Rình trong bóng tối"
+  (watching in the dark). Final: `inkpurr-final.webp`. The runner-up is number
+  3, "Sóng mực" (the ink wave). The scenes of the pictures not chosen, and of
+  the earlier one that blows a lamp out, are in the history at `10a630e47`,
+  under `scripts/boss-posters/page/posters/inkpurr*`.
+- **Snoozaku:** draft A of `snoozaku-drafts.webp`, the snore that tears the
+  clouds.

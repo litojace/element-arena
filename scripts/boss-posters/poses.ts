@@ -3,7 +3,6 @@
 // where the rest takes the scene's light.
 import type { CutOrder } from "../boss-redesign/page/cut-boss";
 import type { HeldTwin } from "./page/hold-twin";
-import type { CatHold } from "./page/hold-inkpurr";
 
 export interface PosterPose extends Omit<CutOrder, "reshape"> {
   /** The names of its parts that shine by themselves. */
@@ -15,8 +14,6 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   held?: HeldTwin;
   /** Cragmuff and Prismell: how far down on their feet the poster looks, in degrees. */
   seen?: number;
-  /** Inkpurr: how he differs from his rig. */
-  cat?: CatHold;
 }
 /** 7 times the battle's size: larger than any poster shows a boss. */
 const FINER = 2.4;
@@ -32,16 +29,8 @@ const INKPURR = {
   finer: FINER,
   shines: "^moon",
   unseen: 0.04,
-  shown: "_1(_|$)|^(moon$|bead|puddle|run|drop)",
+  shown: "_0(_|$)|^(moon$|bead|puddle|run|drop)",
 } as const;
-/** Both paws thrown up. */
-const PAWS_UP = {
-  turn: 35,
-  clock: 0.6,
-  reduced: true,
-  windKind: "hands",
-  windup: 0.75,
-};
 /** Asleep, and snoring so hard that its cradle rocks. */
 const SNOOZAKU = {
   boss: "somnara",
@@ -88,16 +77,10 @@ export const POSES: Record<string, PosterPose> = {
     seen: 7,
   },
   // Up out of his pot with both paws, about to blow your lanterns out.
+  // Up over his rim right at us, his paws hooked on it.
   inkpurr: {
     ...INKPURR,
-    cue: PAWS_UP,
-    cat: {
-      look: "glare",
-      mouth: "o",
-      blows: true,
-      // His far paw is thrown wide of his head.
-      arms: { L: { as: "up", elbow: [98, 119, 48], paw: [118, 170, 78] } },
-    },
+    cue: { turn: 0, clock: 0.6, reduced: true },
   },
   prismell: {
     boss: "prismatail",
@@ -175,68 +158,3 @@ export const POSES: Record<string, PosterPose> = {
   "dream-fish": dream("fish", 0, 0),
   "dream-boat": dream("boat", 0, 0),
 };
-// Drafts: four more pictures of Inkpurr to choose from.
-Object.assign(POSES, {
-  // Poured long out of his pot after the moon: he, and the pot, cut apart.
-  "ink-hunt": {
-    ...INKPURR,
-    // His long body, painted whole, has to fit one page.
-    finer: 2.1,
-    cue: PAWS_UP,
-    cat: {
-      look: "wide",
-      mouth: "grin",
-      arms: {
-        L: { as: "up", elbow: [118, 140, 60], paw: [196, 196, 96] },
-        R: { as: "up", elbow: [84, 96, 50], paw: [128, 92, 60] },
-      },
-      poured: [
-        [0, 120, 46],
-        [-44, 72, 37],
-        [-112, 28, 30],
-        [-196, 6, 26],
-        [-276, -22, 27],
-        [-326, -70, 30],
-        [-344, -112, 31],
-      ],
-    },
-    only: "^(body|ear|paw|eyes|mouth|whisker|lid)",
-  },
-  "ink-hunt-pot": {
-    ...INKPURR,
-    // His long body, painted whole, has to fit one page.
-    finer: 2.1,
-    cue: PAWS_UP,
-    cat: { look: "wide", mouth: "grin" },
-    only: "^(pot|tail|moon|rising)",
-  },
-  // Up over his rim right at us, his paws hooked on it.
-  "ink-stalk": {
-    ...INKPURR,
-    shown: "_0(_|$)|^(moon$|bead|puddle|run|drop)",
-    cue: { turn: 0, clock: 0.6, reduced: true },
-    cat: { look: "glare", mouth: "smirk" },
-  },
-  "ink-ride": {
-    ...INKPURR,
-    cue: PAWS_UP,
-    cat: {
-      look: "wide",
-      mouth: "grin",
-      arms: {
-        L: { as: "up", elbow: [102, 124, 40], paw: [150, 156, 60] },
-        R: { as: "up", elbow: [100, 122, 20], paw: [138, 172, 20] },
-      },
-    },
-    without: "^puddle",
-  },
-  "ink-paint": {
-    ...INKPURR,
-    cue: PAWS_UP,
-    cat: {
-      look: "idle",
-      mouth: "grin",
-      arms: { L: { as: "up", elbow: [98, 116, 48], paw: [140, 138, 90] } },
-    },
-  },
-} satisfies Record<string, PosterPose>);

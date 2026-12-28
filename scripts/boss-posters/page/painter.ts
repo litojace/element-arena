@@ -199,10 +199,7 @@ export async function paintPoster(
       return at.map(
         (v, k) => v + right[k] * (across * 2 - 1) + up[k] * (1 - down * 2),
       ) as Vec;
-    },
-    behind = blank(w, h);
-  poster.under?.(context(behind), picture, see, onBoss);
-  const under = pictureTexture(gl, behind);
+    };
   const ready = (made: WebGLProgram) => {
     gl.useProgram(made);
     const put = (name: string, texture: WebGLTexture, unit: number) => {
@@ -218,7 +215,6 @@ export async function paintPoster(
     if (made === finish) {
       put("uColor", color, MOST * 2);
       put("uThing", thing, MOST * 2 + 1);
-      put("uUnder", under, MOST * 2 + 2);
     }
     gl.uniform1i(gl.getUniformLocation(made, "uBosses"), sheets.length);
     setUniforms(gl, made, {

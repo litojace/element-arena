@@ -6,7 +6,6 @@ export const FINISH = /* glsl */ `
 out vec4 oPixel;
 uniform sampler2D uColor, uThing;
 /** What the poster paints on the scene, behind the bosses. */
-uniform sampler2D uUnder;
 /** The pen's width in pixels, and how far off it is at its thinnest. */
 uniform float uPen, uAir;
 /** 0: the picture; 1: only what glows, for the bloom; 2: only the boss. */
@@ -42,8 +41,6 @@ void main() {
   float boss = 0.0, glow = max(seen.a, 0.0), veil = max(-seen.a, 0.0), far = texelFetch(uThing, px, 0).z, near;
   float line = penAt(px, near) * mix(0.88, 0.4, smoothstep(6.0, uAir, near)) * (1.0 - glow * 0.75) * (1.0 - veil);
   color = mix(color, mix(INK, color * 0.3, 0.45), line);
-  vec4 under = texture(uUnder, vUv);
-  color = color * (1.0 - under.a) + under.rgb; glow *= 1.0 - under.a;
   vec3 way = rayAt(vUv);
   for (int i = 0; i < uBosses; i++) {
     vec3 on = meetBoss(i, uEye, way);

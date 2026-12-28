@@ -1,6 +1,6 @@
 // Snoozaku's snore: a long soft gust out of its mouth, wider as it goes, with a
 // few lines that curl at their ends; and the ways the dreams have come.
-import type { Spot } from "../inkpurr/smoke";
+type Spot = { x: number; y: number };
 type Pen = CanvasRenderingContext2D;
 const MIST = "226 234 255";
 

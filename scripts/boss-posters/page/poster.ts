@@ -54,13 +54,6 @@ export interface Poster {
     number | readonly number[] | readonly (readonly number[])[]
   >;
   pictures: Partial<Record<PictureName, Picture>>;
-  /** Painted on the scene, behind the bosses. */
-  under?(
-    c: CanvasRenderingContext2D,
-    picture: Picture,
-    see: See,
-    on: OnBoss,
-  ): void;
   /** Small lights over everything: sparks, embers, rain. */
   over?(
     c: CanvasRenderingContext2D,
