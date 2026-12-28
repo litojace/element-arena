@@ -24,3 +24,6 @@ The round of "Your first match" is kept on `claude/instagram-2-0-pictures`,
 - From ca98fe553 on `claude/game-2-0`, a script that draws champions uses
   `designInUse`; `REDESIGNS` is gone. These makers call the game's own
   `creatureSvg` and name neither.
+- Anything newly drawn here with a body follows the anatomy rule (#1998,
+  `CLAUDE.md`). These posts draw no body of their own.
+- No boss in any of them until all seven bosses' looks are final.
