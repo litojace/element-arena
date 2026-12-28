@@ -50,7 +50,7 @@ function* moments(step = 0.13) {
         yield { name, phase, asked: { ...move.cue(t), clock: t, phase } };
 }
 /** What only comes and goes: sand, water and foam. */
-const PASSING = /^(crumb|grain|run|dry|splash|whirl)/;
+const PASSING = /^(crumb|grain|run|dry|splash|whirl|froth)/;
 const bodyOf = (layout: ReturnType<typeof frame>) =>
   layout.placements.filter((p) => !PASSING.test(p.key));
 
@@ -75,12 +75,49 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
     },
   );
 
-  it("keeps its slit eyes through its attacks in the last chapter", () => {
+  it("keeps its burning eyes through its attacks in the last chapter", () => {
     const smug = { 1: 0, 2: 0, 3: 0 };
     for (const { phase, asked } of moments())
       if (frame(asked).pose.expr === "smug") smug[phase as 1 | 2 | 3]++;
     expect(smug[3]).toBe(0);
     expect(smug[1]).toBeGreaterThan(0);
+  });
+
+  it("foams at the mouth when furious: two still bubbles where little moves", () => {
+    /** Each bubble, from the middle of its mouth. */
+    const froth = (asked: Asked) => {
+      const { placements } = frame(asked),
+        mouth = placements.find((p) => p.key === "mouth")!;
+      return placements
+        .filter((p) => p.key.startsWith("froth"))
+        .map(({ key, alpha, x, y }) => ({
+          key,
+          alpha,
+          x: Math.round((x - mouth.x) * 100),
+          y: Math.round((y - mouth.y) * 100),
+        }));
+    };
+    for (const phase of [1, 2]) expect(froth({ phase })).toEqual([]);
+    for (const quiet of [{ lavish: false }, { reduced: true }]) {
+      const early = froth({ phase: 3, clock: 1, ...quiet });
+      expect(early).toHaveLength(2);
+      expect(froth({ phase: 3, clock: 1.6, ...quiet })).toEqual(early);
+    }
+    // One that has popped is blown at its lip again: unseen by then.
+    let last = new Map<string, { y: number; alpha: number }>(),
+      blown = 0;
+    for (let clock = 0; clock < 4.5; clock += 1 / 60) {
+      const now = new Map(froth({ phase: 3, clock }).map((p) => [p.key, p]));
+      for (const [key, { y, alpha }] of now) {
+        const before = last.get(key);
+        if (before && y - before.y < 500) continue;
+        if (clock) blown++;
+        if (clock) expect(alpha).toBeLessThan(0.2);
+        if (before) expect(before.alpha).toBeLessThan(0.2);
+      }
+      last = now;
+    }
+    expect(blown).toBeGreaterThan(2);
   });
 
   it("blows a bubble over its castle before it sinks, and bursts it once up", () => {
@@ -249,11 +286,12 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
           full = pieces({});
         expect(pieces({ lavish: false })).toEqual(full);
         expect(pieces({ reduced: true })).toEqual(full);
-        // Nothing hangs in the air when it is held still.
+        // Nothing hangs in the air when it is held still: what it foams with
+        // sits at its lip.
         expect(
-          frame({ phase, reduced: true }, facing).placements.filter((p) =>
-            PASSING.test(p.key),
-          ),
+          frame({ phase, reduced: true }, facing)
+            .placements.map((p) => p.key)
+            .filter((key) => PASSING.test(key) && !key.startsWith("froth")),
         ).toEqual([]);
       }
   });

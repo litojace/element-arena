@@ -6,6 +6,7 @@ import type { Side } from "./shape";
 export type Layer =
   | "domeFar"
   | "domeNear"
+  | "froth"
   | "castle"
   | "stuck"
   | "pearl"
@@ -35,6 +36,7 @@ export const ORDER: Layer[][] = [
     "body",
     "head",
     "mouth",
+    "froth",
     "hindL",
     "hindR",
     "legL",
@@ -51,6 +53,7 @@ export const ORDER: Layer[][] = [
     "body",
     "head",
     "mouth",
+    "froth",
     "hindR",
     "legR",
     "armR",
@@ -61,6 +64,7 @@ export const ORDER: Layer[][] = [
     "body",
     "head",
     "mouth",
+    "froth",
     ...ON_ITS_BACK,
     "hindL",
     "legL",

@@ -4,7 +4,7 @@ import type { LotlTemper } from "../tidelotl/temper";
 import { TEMPER } from "../tidelotl/temper";
 import { actOf } from "./motion";
 
-/** The chapter whose slit eyes stay through its attacks: no smug look then. */
+/** The chapter whose burning eyes stay through its attacks: no smug look then. */
 const FURIOUS = 3;
 
 export const CASTLE_TEMPER: LotlTemper = {

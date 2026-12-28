@@ -7,6 +7,7 @@
 // `before`: the look on the left, called Today ("a": 2.0's; none: version 1's).
 // The look "game" is the boss as the game draws it, filmed alone.
 // GRAPHICS=low and MOTION=reduced play it so (browser.ts).
+// WHOLE=1 films the whole phone, controls and all, not only the fight.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -29,6 +30,7 @@ const SCALE = 2;
 const NEAR = 3;
 /** The part of the phone's screen the fight is in, clear of the controls. */
 const CUT = { x: 60, y: 30, width: 480, height: 335 };
+const whole = process.env.WHOLE === "1";
 /** Seconds of the arena at rest first, for the camera to arrive. */
 const SETTLE = 1.5;
 const stills = moments
@@ -109,7 +111,10 @@ async function film(name: string, look: string) {
         if (stills && !stills.includes(f)) continue;
         writeFileSync(
           `${dir}/${String(f).padStart(4, "0")}.png`,
-          await page.screenshot({ animations: "allow", clip: CUT }),
+          await page.screenshot({
+            animations: "allow",
+            clip: whole ? undefined : CUT,
+          }),
         );
       }
     },

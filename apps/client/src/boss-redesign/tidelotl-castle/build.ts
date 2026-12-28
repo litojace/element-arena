@@ -9,8 +9,9 @@ import { add, vec, type Pt, type Vec } from "../kit/view";
 import type { LotlOwnBody } from "../tidelotl/skeleton";
 import { HOLDS, jointsOf } from "./arms";
 import { HINGE } from "./crab";
+import { frothOf } from "./froth";
 import { DOME, domeWide } from "./dome";
-import { FACING_US, type Eyes, type Mouth } from "./face";
+import { FACING_US, MOUTH_HALF, mouthAt, type Eyes, type Mouth } from "./face";
 import { laid } from "./lay";
 import { muzzlesOf, type Bit, type KingAct } from "./motion";
 import { orderOf, reachesAway, type Layer } from "./order";
@@ -118,6 +119,7 @@ const still = (P: LotlPose, phase: number): KingAct => ({
   fallen: 1,
   dried: 1,
   dome: { size: 1, alpha: 0, patted: 0, burst: 0 },
+  froth: phase > 2 && !P.beaten && P.exposed <= 0.5 ? frothOf(0, false) : [],
   step: () => ({ lift: 0, swing: 0 }),
 });
 const actIn = (P: LotlPose, phase: number) => P.king ?? still(P, phase);
@@ -383,6 +385,28 @@ function layOut(
           `mouth_${view}_${P.beaten ? "sad" : MOUTH_OF[P.mouth]}`,
           mul(on(CRAB.at), flip),
         ),
+      froth: () => {
+        const mouth = mouthAt(view),
+          shell = FACED[view].at(CRAB.at);
+        act.froth.forEach(({ out, x, y, size, alpha }, i) =>
+          put(
+            `froth${i}`,
+            "froth",
+            mul(
+              mul(
+                on(CRAB.at),
+                moved(
+                  (mouth.x - shell.x + out * (MOUTH_HALF * mouth.narrow + x)) *
+                    (mirrored ? -1 : 1),
+                  mouth.y - shell.y - y,
+                ),
+              ),
+              scaled(size),
+            ),
+            alpha * act.fallen,
+          ),
+        );
+      },
       armL: () => arm("L"),
       armR: () => arm("R"),
     };

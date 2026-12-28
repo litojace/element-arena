@@ -6,6 +6,8 @@ import { clamp, lerp, smooth } from "../kit/color";
 import { vec, type Vec } from "../kit/view";
 import { HOLDS, between, type Held, type Hold } from "./arms";
 import { DOME, domeOf, driedAt, type Dome } from "./dome";
+import { span } from "./timing";
+import { frothOf, type Froth } from "./froth";
 import { KEEP_AT, TOWER_AT, onSide, type LegName, type Side } from "./shape";
 
 /** A small thing in the air: sand off a tower, or water its claws threw up. */
@@ -32,12 +34,11 @@ export interface KingAct {
   dried: number;
   /** The bubble over its castle as it dives and comes up. */
   dome: Dome;
+  /** The bubbles at its mouth. */
+  froth: Froth[];
   step(name: LegName, side: Side): { lift: number; swing: number };
 }
 
-/** Up to 1 from `a` to `b`, and back to 0 from `c` to `d`. */
-const span = (t: number, a: number, b: number, c: number, d: number) =>
-  smooth(a, b, t) * (1 - smooth(c, d, t));
 const TAU = Math.PI * 2;
 
 // ── at rest: a crumb falls, it minds, it pats it back, and is pleased ──
@@ -342,6 +343,7 @@ export function actOf(P: LotlPose, c: LotlCue): KingAct {
     fallen: P.turned ?? 1,
     dried: driedAt(c),
     dome,
+    froth: phase > 2 && !calm ? frothOf(clock, full) : [],
     step(name, side) {
       const t =
         P.clock * 12 + ((name === "leg") === (side === "L") ? 0 : Math.PI);

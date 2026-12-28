@@ -49,6 +49,7 @@ import {
   paintMouth,
 } from "./face";
 import { DOME_PIECES } from "./dome-art";
+import { FROTH_PIECE } from "./froth";
 import { MOAT_BOX, paintEddy, paintMoat } from "./moat";
 import { ABYSS, GILDED, LAGOON, type Materials } from "./palette";
 import {
@@ -402,6 +403,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
   return [
     ...pieces,
     ...DOME_PIECES,
+    FROTH_PIECE,
     ...(["crumb", "crumb_wet"] as const).map((name) =>
       scene(
         name,

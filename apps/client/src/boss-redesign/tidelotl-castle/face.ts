@@ -2,6 +2,7 @@
 // of it is painted on the body's own solids, so it turns with them.
 import { dot, inside, line, ribbon, wash, type Ctx } from "../kit/brush";
 import { alpha } from "../kit/color";
+import { paintFlatRow, type Stretch } from "../kit/flat-teeth";
 import { openEye, type EyeColors, type Lash, type Look } from "../kit/eye";
 import { DEG, vec, type Pt, type Vec, type View } from "../kit/view";
 import { curve } from "../solids/field";
@@ -13,6 +14,8 @@ import { FACED, LEVEL } from "./shape";
 interface Gaze extends Look {
   /** How far its brows' inner ends come down. */
   brow: number;
+  /** Its eyes burn gold: round pupils still, its brows are what is stern. */
+  burns?: boolean;
 }
 const GAZES = {
   idle: { lid: 0.3, tilt: 0.12, glance: 0.1, brow: 2 },
@@ -22,7 +25,7 @@ const GAZES = {
   sad: { lid: 0.24, tilt: -0.34, drop: 0.12, brow: -7 },
   hurt: { lid: 0.52, tilt: 0.3, brow: 10, lower: 0.3 },
   annoyed: { lid: 0.34, tilt: 0.34, brow: 8, pupil: 0.8 },
-  furious: { lid: 0.14, tilt: 0.55, brow: 12, lit: true },
+  furious: { lid: 0.14, tilt: 0.55, brow: 12, burns: true, pupil: 0.66 },
 } satisfies Record<string, Gaze>;
 export const EYES = [
   ...(Object.keys(GAZES) as (keyof typeof GAZES)[]),
@@ -53,7 +56,7 @@ export function paintEyes(ctx: Ctx, view: number, eyes: Eyes, m: Materials) {
       const gaze: Gaze = GAZES[eyes],
         colors: EyeColors = {
           skin: m.shell,
-          iris: gaze.lit ? m.rage : m.iris,
+          iris: gaze.burns ? m.rage : m.iris,
           gleam: "#ffffff",
           dark: m.dark,
           sky: "#d8fbff",
@@ -179,9 +182,7 @@ function grinning(ctx: Ctx, on: (x: number, y: number) => Pt, m: Materials) {
   ctx.fillStyle = "#5c1534";
   ctx.fill(p);
   inside(ctx, p, () => {
-    // Clear of the corners, which would cut a tooth to a point.
-    const corner = Math.round(lip.length * 0.17);
-    pearls(ctx, lip.slice(corner, -corner));
+    teethUnder(ctx, lip, m.lips, SMIRK_ROW);
     const tongue = on(6, 28);
     dot(ctx, tongue.x, tongue.y, 17, 6, "#f0607c");
   });
@@ -218,6 +219,17 @@ export function paintCheeks(ctx: Ctx, view: View, m: Materials) {
     );
   }
 }
+/** The middle of its mouth from a view, and how much it narrows there. */
+export function mouthAt(index: number) {
+  const view = FACED[index],
+    turned = SLIPPED[index] * DEG + view.yaw;
+  return {
+    ...view.at(onShell(0, 45, index)),
+    narrow: Math.cos(turned) * (index === 2 ? 0.8 : 1),
+  };
+}
+/** Half its open mouth, corner to middle. */
+export const MOUTH_HALF = 27;
 export function paintMouth(
   ctx: Ctx,
   index: number,
@@ -257,11 +269,10 @@ export function paintMouth(
       [20, 42],
     ]);
   else {
-    const at = on(0, 45),
-      a = SLIPPED[index] * DEG + view.yaw;
+    const { x, y, narrow } = mouthAt(index);
     ctx.save();
-    ctx.translate(at.x, at.y);
-    ctx.scale(Math.cos(a) * (index === 2 ? 0.8 : 1), 1);
+    ctx.translate(x, y);
+    ctx.scale(narrow, 1);
     openMouth(ctx, OPEN[mouth]);
     ctx.restore();
   }
@@ -273,17 +284,15 @@ interface Open {
   corners: number;
   /** Its upper row of teeth shows. */
   teeth?: boolean;
-  /** It foams at the corners, as a cross crab does. */
-  foams?: boolean;
 }
 const OPEN: Record<Exclude<Mouth, "smirk" | "sad" | "wavy">, Open> = {
   grin: { w: 24, h: 13, corners: 8, teeth: true },
-  snarl: { w: 26, h: 12, corners: -4, foams: true },
-  roar: { w: 28, h: 19, corners: 2, foams: true },
+  snarl: { w: 26, h: 12, corners: -4 },
+  roar: { w: 28, h: 19, corners: 2 },
   o: { w: 12, h: 14, corners: 1 },
 };
-/** A mouth wide open, its middle at the origin: a tongue, and its teeth or its foam. */
-function openMouth(ctx: Ctx, { w, h, corners, teeth, foams }: Open) {
+/** A mouth wide open, its middle at the origin: a tongue, and its teeth. */
+function openMouth(ctx: Ctx, { w, h, corners, teeth }: Open) {
   const p = new Path2D();
   p.moveTo(-w, -corners);
   p.quadraticCurveTo(0, -h * 0.75 + corners * 0.6, w, -corners);
@@ -296,51 +305,44 @@ function openMouth(ctx: Ctx, { w, h, corners, teeth, foams }: Open) {
     dot(ctx, 0, -h * 0.3, w * 0.8, h * 0.6, "#2a0c24");
     dot(ctx, 0, h * 0.95, w * 0.62, h * 0.5, "#f0607c");
     dot(ctx, -w * 0.15, h * 0.75, w * 0.2, h * 0.12, "#ffa3b4");
-    if (teeth) {
-      const top = -h * 0.75 + corners * 0.6;
-      pearls(
+    if (teeth)
+      teethUnder(
         ctx,
         Array.from({ length: 21 }, (_, i) => {
-          const t = 0.1 + (i / 20) * 0.8;
+          const t = i / 20;
           return {
             x: w * (2 * t - 1),
-            y: -corners * (1 - 2 * t + 2 * t * t) + 2 * t * (1 - t) * top,
+            y:
+              -corners * (1 - 2 * t + 2 * t * t) +
+              2 * t * (1 - t) * (-h * 0.75 + corners * 0.6),
           };
         }),
+        "#2a0c24",
       );
-    }
   });
-  if (foams) for (const s of [-1, 1]) foam(ctx, s * w, -corners, s);
 }
-/** A flat row of little round teeth, like pearls, hung from a lip. None where
- *  it curls up steeply: the lip would cut one there to a point. */
-const TOOTH = 7,
-  STEEP = 0.75;
-function pearls(ctx: Ctx, lip: Pt[]) {
-  let since = TOOTH / 2;
-  for (let i = 1; i < lip.length; i++) {
-    const dx = lip[i].x - lip[i - 1].x,
-      dy = lip[i].y - lip[i - 1].y;
-    since += Math.hypot(dx, dy);
-    if (since < TOOTH || Math.abs(dy) > Math.abs(dx) * STEEP) continue;
-    since = 0;
-    const { x, y } = lip[i];
-    dot(ctx, x, y + 2.2, TOOTH * 0.52, 4.6, "#c9a0ac");
-    dot(ctx, x, y + 1.8, TOOTH * 0.45, 4, "#fffaf0");
-  }
-}
-/** Bubbles at a corner of its mouth, `out` to that side. */
-const FOAM: [x: number, y: number, r: number][] = [
-  [1, 3, 4.6],
-  [6, 8, 3.4],
-  [-1, 10, 2.8],
-  [8, 1, 2.4],
-];
-function foam(ctx: Ctx, x: number, y: number, out: number) {
-  for (const [dx, dy, r] of FOAM) {
-    const at = { x: x + dx * out, y: y + dy };
-    dot(ctx, at.x, at.y, r + 0.9, r + 0.9, "#3f8fae");
-    dot(ctx, at.x, at.y, r, r, "#e6fbff");
-    dot(ctx, at.x - r * 0.3, at.y - r * 0.35, r * 0.35, r * 0.35, "#ffffff");
-  }
-}
+
+// ── its teeth ──
+const TOOTH = { long: 6.6, color: "#fff3dc", fine: 0.9 },
+  /** Its row: clear of the corners, which would cut a tooth to a sliver. */
+  ROW: Stretch = { from: -0.74, to: 0.74, count: 6 },
+  /** Its smirk's stops before the lip curls up its cheek. */
+  SMIRK_ROW: Stretch = { from: -0.7, to: 0.42, count: 5 };
+/** A place on the row that hangs from a lip (kit/flat-teeth.ts). */
+export const rowUnder = (lip: Pt[]) => (u: number, down: number) => {
+  const t = ((u + 1) / 2) * (lip.length - 1),
+    i = Math.min(lip.length - 2, Math.max(0, Math.floor(t))),
+    [a, b] = [lip[i], lip[i + 1]],
+    k = t - i;
+  return {
+    x: a.x + (b.x - a.x) * k,
+    y: a.y + (b.y - a.y) * k + down * TOOTH.long,
+  };
+};
+const teethUnder = (ctx: Ctx, lip: Pt[], seam: string, row = ROW) =>
+  paintFlatRow(
+    ctx,
+    rowUnder(lip),
+    { tooth: TOOTH.color, seam, fine: TOOTH.fine },
+    row,
+  );
