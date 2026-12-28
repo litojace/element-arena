@@ -128,7 +128,8 @@ function paintOpenEye(ctx: Ctx, at: Pt, side: number, e: Lids) {
           return {
             x: u * u * a.x + 2 * u * t * b.x + t * t * c.x,
             y: u * u * a.y + 2 * u * t * b.y + t * t * c.y,
-            w: thick * (1 - t) + 0.25,
+            // Thin at its root too: no flat end pokes into the eye.
+            w: thick * (1 - t) * Math.min(1, t * 3) + 0.25,
           };
         }),
       ),
@@ -233,6 +234,9 @@ export function onFace(view: number, turn: number, y: number) {
     p = V.at(vec(ROUND.x * Math.sin(turn), y, ROUND.z * Math.cos(turn)));
   return { x: p.x, y: p.y, facing: Math.cos(turn + YAWS[view]) };
 }
+/** How far out his face reaches in a view. */
+const edgeOf = (view: number) =>
+  Math.hypot(ROUND.x * Math.cos(YAWS[view]), ROUND.z * Math.sin(YAWS[view]));
 /** The eyes a view shows. `side`: −1 the one on our left, 1 on our right. */
 export const eyesAt = (view: number) =>
   [-1, 1]
@@ -244,13 +248,15 @@ export function paintEyes(ctx: Ctx, view: number, expression: Expression) {
     const w = SIZE_OF.w * Math.min(1, 0.36 + 0.72 * facing),
       h = SIZE_OF.h,
       cheek = onFace(view, side * 0.74, 143),
-      narrow = Math.max(0.25, Math.min(1, 0.2 + cheek.facing));
+      blush = 15 * Math.max(0.25, Math.min(1, 0.2 + cheek.facing)),
+      // All of it on his cheek: the far one would run off its edge.
+      rosy = Math.min(Math.abs(cheek.x), edgeOf(view) - blush - 3);
     if (cheek.facing > 0.12)
       wash(
         ctx,
-        cheek.x,
+        Math.sign(cheek.x) * rosy,
         cheek.y,
-        15 * narrow,
+        blush,
         8.5,
         alpha("#ff5f93", 0.5),
         alpha("#ff5f93", 0),

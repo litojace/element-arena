@@ -18,11 +18,10 @@ warnings are the server's.
 ## Telling the real one
 
 Two things only, as before: the flicker of its moon, and its long shadow in
-lantern light. Every pot has the same small, light
-and shining lip of ink round its foot, the same on every side, so that it never
-passes for a shadow. A cat in a pot stands
-on the floor and would hide a shadow that falls straight behind it, so there the
-shadow falls to the nearer side of him (`besideHim` in `boss-inkpurr.ts`).
+lantern light. Every pot has the same small, light and shining lip of ink round its
+foot, the same on every side, so that it never passes for a shadow. A cat in a
+pot stands on the floor and would hide a shadow that falls straight behind it, so
+there the shadow falls to its nearer side (`besideHim` in `boss-inkpurr.ts`).
 `scripts/boss-redesign/shadow-tell.ts` measures what of it shows.
 `inkpurr.spec.ts` holds it to at least what the first 2.0 drawing showed,
 whichever way it falls. It may not be much longer: it would reach the next
@@ -33,8 +32,10 @@ anything only the copies lack would give it away.
 
 ## Its mouth and ears
 
-No fangs in any mood (no boss has pointed teeth, 28 Dec): the hiss is a small
-mouth thrown wide open, cheeks puffed, spitting ink. The ears stand whole behind
+Of all the bosses only this one, a cat, has pointed teeth (owner, 28 Dec): two
+small, short fangs on the upper lip, set apart, the same size in every view,
+and no others. They show when the mouth opens; at rest one tip peeks out. The
+hiss is a small mouth thrown wide open, cheeks puffed, spitting ink. The ears stand whole behind
 the dome of its head; `soft-joints.ts` measures that no limb is see-through past
 the body.
 
@@ -61,4 +62,4 @@ shows Inkpurr.
   Low, and the results, with the first 2.0 drawing for comparison.
 - `pot-raid.mp4`: every attack, the last chapter and the defeat, the whole
   screen of an 844 × 390 phone.
-- `pot-mouths.webp`: its mouths before and after the fangs went.
+- `pot-mouths.webp`: its mouths with the long fangs it had and with the small ones now.

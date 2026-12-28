@@ -48,8 +48,36 @@ const shut = (ctx: Ctx, mark: Path2D) => {
   line(ctx, mark, LIP, 2.3);
 };
 
-const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
-  smirk(ctx) {
+/** How narrow a view shows his mouth. */
+const SQUEEZE = [1, 0.84, 0.5];
+/**
+ * A cat's little fang, short and round at the tip, its root under the lip at
+ * (x, y). As wide in every view, however narrow his mouth is there.
+ */
+function fang(ctx: Ctx, x: number, y: number, squeeze: number, size = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / squeeze, size);
+  const tooth = path((p) => {
+    p.moveTo(-3, 0);
+    p.bezierCurveTo(-2.5, 3.6, -1.1, 7.8, 0, 7.8);
+    p.bezierCurveTo(1.1, 7.8, 2.5, 3.6, 3, 0);
+    p.closePath();
+  });
+  line(ctx, tooth, LINE, 1.8);
+  ctx.fillStyle = "#fffdf4";
+  ctx.fill(tooth);
+  ctx.restore();
+}
+/** Two of them, set apart on the upper lip: all the teeth he has. */
+function fangs(ctx: Ctx, apart: number, y: number, squeeze: number) {
+  // In profile too there is room between them.
+  const out = Math.max(apart, 5.2 / squeeze);
+  for (const side of [-1, 1]) fang(ctx, side * out, y, squeeze);
+}
+
+const MOUTHS: Record<Mouth, (ctx: Ctx, squeeze: number) => void> = {
+  smirk(ctx, squeeze) {
     // Wide, higher on one side, very pleased with itself.
     const gap = new Path2D(),
       lips = new Path2D();
@@ -62,13 +90,15 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
     ctx.fill(gap);
     inside(ctx, gap, () => dot(ctx, 3, 22, 9, 5.4, TONGUE));
     line(ctx, gap, LINE, 2.2);
+    // One tiny tip peeks out under his lip.
+    fang(ctx, 13.5, 13, squeeze, 0.85);
     lips.moveTo(-24, 5.4);
     lips.bezierCurveTo(-21, 15, -6, 17, 0, 9.4);
     lips.bezierCurveTo(7, 17.6, 25, 14.6, 28, 2.2);
     line(ctx, lips, LINE, 3.4);
   },
   // All of it, from ear to ear.
-  grin(ctx) {
+  grin(ctx, squeeze) {
     const gap = path((p) => {
       p.moveTo(-26, 6);
       p.bezierCurveTo(-19, 14, -6, 14.6, 0, 9);
@@ -77,6 +107,7 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
       p.bezierCurveTo(-10, 30, -23, 24, -26, 6);
     });
     open(ctx, gap, [0, 30, 14, 9]);
+    fangs(ctx, 11, 12.4, squeeze);
   },
   // A gulp.
   o(ctx) {
@@ -117,7 +148,7 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
     );
   },
   // A small mouth thrown wide open, its cheeks puffed, spitting ink.
-  hiss(ctx) {
+  hiss(ctx, squeeze) {
     for (const side of [-1, 1])
       shut(
         ctx,
@@ -134,6 +165,7 @@ const MOUTHS: Record<Mouth, (ctx: Ctx) => void> = {
       p.bezierCurveTo(-9, 34, -19, 24, -15, 10);
     });
     open(ctx, gap, [0, 32, 9.5, 11]);
+    fangs(ctx, 8.6, 8.2, squeeze);
     line(
       ctx,
       path((p) => {
@@ -156,9 +188,9 @@ export function paintMuzzle(ctx: Ctx, view: number, mouth: Mouth) {
   ctx.save();
   ctx.translate(at.x, at.y);
   // Turned from us, it shows narrower.
-  ctx.scale([1, 0.84, 0.5][view], 1);
+  ctx.scale(SQUEEZE[view], 1);
   paintNose(ctx);
-  MOUTHS[mouth](ctx);
+  MOUTHS[mouth](ctx, SQUEEZE[view]);
   ctx.restore();
 }
 /** A thread of ink from the cheek, with a bead run to its end. */
