@@ -40,6 +40,10 @@ const RADIUS = 36;
  *  (tests/unit/seal-lift.test.ts). */
 export const BRIGHT_LINE = { rest: 0.5, moment: 0.95 };
 
+/** Points round a line: a stage shows the seal large enough to see the
+ *  corners of a fight's (`rings` is set on a stage, unset in a fight). */
+const pointsRound = ({ rings }: Pick<FxContext, "rings">) => (rings ? 72 : 32);
+
 /** The side of the fighter its seal is drawn on: over a back that faces us. */
 export const sealSide = ({ angle }: Pick<FxContext, "angle">) =>
   Math.sin(angle) < -0.2 ? "front" : "behind";
@@ -71,21 +75,22 @@ export function runeSeal(ctx: FxContext, color: number, hot: number, lift = 0) {
     cy = ctx.headY + SEAL_BELOW_HEAD_TOP * sc,
     pulse =
       mix(0.75 + Math.sin(now / 600) * 0.25, 1, lift) * (inFront ? 0.6 : 1);
-  const ellipse = (r: number) => [cx, cy, r * sc * 2 * kx, r * sc * 2] as const;
+  const round = pointsRound(ctx),
+    ellipse = (r: number) => [cx, cy, r * sc * 2 * kx, r * sc * 2] as const;
   layer.fillStyle(color, 0.1 * pulse).fillEllipse(...ellipse(RADIUS + 6));
   layer
     .lineStyle(2.2 * sc, color, 0.7 * pulse)
-    .strokeEllipse(...ellipse(RADIUS));
+    .strokeEllipse(...ellipse(RADIUS), round);
   layer
     .lineStyle(
       1.2 * sc,
       hot,
       mix(BRIGHT_LINE.rest, BRIGHT_LINE.moment, lift) * pulse,
     )
-    .strokeEllipse(...ellipse(RADIUS - 5));
+    .strokeEllipse(...ellipse(RADIUS - 5), round);
   layer
     .lineStyle(1 * sc, color, 0.45 * pulse)
-    .strokeEllipse(...ellipse(RADIUS * 0.55));
+    .strokeEllipse(...ellipse(RADIUS * 0.55), round);
   for (let i = 0; i < COUNT; i++) {
     const a = now / 3000 + (i / COUNT) * Math.PI * 2,
       cos = Math.cos(a),
