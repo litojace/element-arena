@@ -1,6 +1,7 @@
 /**
  * The get-well card the children of Pillarfoot made (chapter 1): Cragmuff
- * in crayon on a folded sheet, a bandage on one horn, the horns too small.
+ * in crayon on a folded sheet, his broken pillar for a crown, a bandage on one
+ * horn, the horns too small.
  * No words on it. A thing someone holds out, stood against a snapped
  * column (`acorn-card-propped`), and later pinned on a wall.
  */
@@ -48,6 +49,7 @@ function line(c: Ctx, col: RGB, w: number, a = 0.95) {
 const BROWN: RGB = [120, 84, 60],
   WOOL: RGB = [206, 170, 126],
   FACE: RGB = [158, 116, 88],
+  STONE: RGB = [186, 178, 164],
   AMBER: RGB = [240, 160, 40],
   PINK: RGB = [232, 128, 140],
   GREEN: RGB = [112, 164, 84],
@@ -152,6 +154,30 @@ function heart(c: Ctx, x: number, y: number, s: number) {
   wax(c, [214, 74, 74]);
 }
 
+/** The pillar on his head, the way a child draws a crown: a band and five points. */
+function crown(c: Ctx, x: number, foot: number) {
+  const band = foot - 28,
+    outline = () => {
+      c.beginPath();
+      c.moveTo(x - 40, foot);
+      [-46, -36, -25, -13, -2, 11, 21, 33, 45].forEach((d, i) => {
+        const height = i % 2 ? 18 : i === 4 ? 62 : 48;
+        c.lineTo(x + d, band - height);
+      });
+      c.lineTo(x + 41, foot + 2);
+      c.closePath();
+    };
+  outline();
+  wax(c, STONE);
+  outline();
+  line(c, BROWN, 7);
+  // Moss along the band, in one scribble.
+  c.beginPath();
+  c.moveTo(x - 32, band + 14);
+  for (let i = 0; i < 7; i++) c.lineTo(x - 26 + i * 9, band + (i % 2 ? 18 : 6));
+  line(c, GREEN, 8);
+}
+
 /** Cragmuff, as someone six years old sees it. */
 function ram(c: Ctx, x: number, y: number) {
   // Four legs like table legs.
@@ -212,6 +238,7 @@ function ram(c: Ctx, x: number, y: number) {
   c.moveTo(x - 20, fy + 30);
   c.quadraticCurveTo(x, fy + 22, x + 20, fy + 32);
   line(c, [54, 36, 30], 7);
+  crown(c, x, fy - 58);
   // The bandage on its horn: two strips across.
   const bx = x + 78,
     by = fy - 74;
