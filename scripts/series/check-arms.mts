@@ -1,13 +1,17 @@
 /**
- * Looks for an arm that is stretched, over the whole film:
- *   npx tsx scripts/series/check-arms.mts
+ * Looks for an arm or a leg that is stretched, or laid on its own body like a
+ * sausage, over the whole film or from one second of it to another:
+ *   npx tsx scripts/series/check-arms.mts [from to]
  * In every frame, each arm in the picture is measured from shoulder to paw
- * against the same champion's arm at rest in the game. Lists each stretch of
- * frames where one is longer than allowed, and fails if there is any. It also
+ * against the same champion's arm at rest in the game, and each leg a scene
+ * bends from hip to foot. Lists each stretch of frames where one is longer
+ * than allowed, or closed all round where it should come out of its body
+ * (engine/limb-roots.ts), and fails if there is any. It also
  * tells (without failing) where a paw jumps from one frame to the next, and
  * where one was sent too far away to get there: look at those.
  */
 import { RESTING } from "./engine/arms";
+import { closedOnItsBody } from "./engine/limb-roots";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
@@ -21,8 +25,10 @@ const JUMPS = 6;
 const TOO_FAR = 4;
 
 const { seconds } = EPISODE_1.script;
-const times = Array.from({ length: Math.round(seconds * FPS) }, (_, i) =>
-  Number((i / FPS).toFixed(5)),
+const [from = 0, to = seconds] = process.argv.slice(2).map(Number);
+const first = Math.round(from * FPS);
+const times = Array.from({ length: Math.round(to * FPS) - first }, (_, i) =>
+  Number(((first + i) / FPS).toFixed(5)),
 );
 /** Each page takes a stretch of the film. */
 const PAGES = 3;
@@ -50,6 +56,7 @@ const lengths = new Map<string, { t: number; long: number }[]>();
 const rigs = new Map<string, { t: number; scale: number }[]>();
 const jumps = new Map<string, { t: number }[]>();
 const tooFar = new Map<string, { t: number }[]>();
+const closed = new Map<string, { t: number }[]>();
 let before = new Map<string, { x: number; y: number }>();
 for (const { t, arms } of seen) {
   const now: typeof before = new Map();
@@ -68,6 +75,12 @@ for (const { t, arms } of seen) {
     now.set(name, paw);
   }
   before = now;
+  for (const limb of arms.limbs) {
+    const name = `${limb.who} ${limb.part}`;
+    if (closedOnItsBody(limb)) push(closed, name, { t });
+    if (limb.part === "legL" || limb.part === "legR")
+      push(lengths, `${name}, bent by the scene`, { t, long: limb.long });
+  }
   for (const it of arms.own)
     push(rigs, `${it.id} ${it.arm}, the rig's own, ${it.facing}`, {
       t,
@@ -102,6 +115,12 @@ for (const [name, at] of [...lengths].sort()) {
   );
   tell(over);
 }
+let sausages = 0;
+for (const [name, at] of closed) {
+  sausages += at.length;
+  console.log(`CLOSED   ${name} lies on its own body with a line all round it`);
+  tell(at);
+}
 for (const [what, found] of [
   ["jumps", jumps],
   ["is sent too far", tooFar],
@@ -110,5 +129,7 @@ for (const [what, found] of [
     console.log(`look at: ${name} ${what}`);
     tell(at);
   }
-console.log(`${seen.length} frames, ${stretched} with an arm too long`);
-if (stretched) process.exitCode = 1;
+console.log(
+  `${seen.length} frames, ${stretched} limbs too long, ${sausages} closed on their own body`,
+);
+if (stretched || sausages) process.exitCode = 1;

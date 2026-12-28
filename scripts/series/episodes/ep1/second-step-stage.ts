@@ -42,6 +42,7 @@ const placedAt = (t: number): Placed[] => [
     y: ROAD_Y,
     tall: tallAt(ROAD_Y),
     shadow: true,
+    sits: isNight(t) ? 1 : 0,
   },
   {
     id: "voltkit",
@@ -49,6 +50,7 @@ const placedAt = (t: number): Placed[] => [
     y: CAMP.voltkit.y,
     tall: tallAt(CAMP.voltkit.y),
     shadow: true,
+    sits: isNight(t) ? 1 : 0,
     arms: roundTheBox(t),
     armsAt: CAMP.voltkit.y + 2,
   },

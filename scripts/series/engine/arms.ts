@@ -30,6 +30,9 @@ export interface ArmPose {
    *  picture's left of an arm that hangs. */
   elbow?: 1 | -1;
   layer?: ArmLayer;
+  /** From this line down, in the place's units, it also lies over what its
+   *  body stands behind: a lid. (With an arm of its own body's order.) */
+  overFrom?: number;
   /** It holds up one chestnut. */
   nut?: boolean;
   /** The shoulder, when the body itself is out of sight, wound in its tail or
@@ -54,6 +57,18 @@ const FAR_SHOULDER: Partial<Record<Armed, Point>> = {
   pyranda: { x: 7, y: -0.6 },
   mossloth: { x: 7.4, y: -0.8 },
 };
+/** From the side Voltkit's near arm lies clear of its scarf: this much from
+ *  the joint its own turns about, which the scarf covers. */
+const NEAR_SHOULDER: Partial<Record<Armed, Point>> = {
+  voltkit: { x: 2, y: 2.6 },
+};
+/** From the front Pyranda's arms turn about a point on its chest, where the
+ *  game's two, hugging a nut, start: its shoulders are this much further out,
+ *  at the body's sides, as everyone's are. */
+const SHOULDER_OUT: Partial<Record<Armed, number>> = { pyranda: 1.6 };
+/** How far an arm that is turned some way is out, if its pose doesn't say:
+ *  never quite straight. */
+const HARDLY_BENT = 0.91;
 const isArmed = (id: CharacterId): id is Armed => id in RESTING;
 
 /** Where a spot on a figure, in rig units from its foot, is in its place. */
@@ -71,6 +86,28 @@ export function placeOf(studio: Studio, p: Placed, at: Point): Point {
   };
 }
 
+/** Two bones of one length from `from` toward `sent`, `reach` together: the
+ *  elbow stands off the line between the ends. */
+export function twoBones(
+  from: Point,
+  sent: Point,
+  reach: number,
+  elbow: 1 | -1 = 1,
+) {
+  const far = Math.hypot(sent.x - from.x, sent.y - from.y) || 0.001,
+    goes = Math.min(far, reach),
+    along = { x: (sent.x - from.x) / far, y: (sent.y - from.y) / far };
+  const off = Math.sqrt((reach / 2) ** 2 - (goes / 2) ** 2) * elbow;
+  return {
+    far,
+    goes,
+    elbow: {
+      x: from.x + (along.x * goes) / 2 - along.y * off,
+      y: from.y + (along.y * goes) / 2 + along.x * off,
+    },
+    paw: { x: from.x + along.x * goes, y: from.y + along.y * goes },
+  };
+}
 /** An arm from a shoulder toward `sent`, of whoever is drawn at `size` (the
  *  place's units a rig unit): as far as it goes, and no further. */
 export function bend(
@@ -82,20 +119,14 @@ export function bend(
 ) {
   const { long, wide } = RESTING[who];
   const reach = reachOf(who, size);
-  const far = Math.hypot(sent.x - from.x, sent.y - from.y) || 0.001,
-    goes = Math.min(far, reach),
-    along = { x: (sent.x - from.x) / far, y: (sent.y - from.y) / far };
-  // Two bones of one length: the elbow stands off the line between the ends.
-  const off = Math.sqrt((reach / 2) ** 2 - (goes / 2) ** 2) * elbow;
+  const { far, goes, ...ends } = twoBones(from, sent, reach, elbow);
   return {
     who,
     from,
-    elbow: {
-      x: from.x + (along.x * goes) / 2 - along.y * off,
-      y: from.y + (along.y * goes) / 2 + along.x * off,
-    },
-    paw: { x: from.x + along.x * goes, y: from.y + along.y * goes },
+    ...ends,
     wide: wide * size,
+    /** The place's units a rig unit, where it is. */
+    size,
     /** From the shoulder to the paw's far end, against the game's resting
      *  arm: 1 is as long. */
     long: (goes / size + wide / 2) / long,
@@ -113,11 +144,15 @@ function shoulderOf(studio: Studio, p: Placed, id: Armed, arm: ArmPart) {
   const { figures } = studio,
     at = figures.joint(id, arm),
     facing = figures.facing(id),
-    // From the side the far arm is the one ahead of the other.
     ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
-    far = arm === (ahead > 0 ? "armL" : "armR") ? FAR_SHOULDER[id] : undefined;
-  if (!ahead || !far) return placeOf(studio, p, at);
-  return placeOf(studio, p, { x: at.x + ahead * far.x, y: at.y + far.y });
+    // From either side the rig's armR is the near one, over the body.
+    off = (arm === "armL" ? FAR_SHOULDER : NEAR_SHOULDER)[id];
+  if (!ahead) {
+    const out = (SHOULDER_OUT[id] ?? 0) * (arm === "armR" ? 1 : -1);
+    return placeOf(studio, p, { x: at.x + out, y: at.y });
+  }
+  if (!off) return placeOf(studio, p, at);
+  return placeOf(studio, p, { x: at.x + ahead * off.x, y: at.y + off.y });
 }
 /** Bends one arm of whoever stands at `p`, posed already. */
 export function bendArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
@@ -129,7 +164,7 @@ export function bendArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
   if ("on" in paw)
     return bend(id, size, from, placeOf(studio, p, paw.on), pose.elbow);
   if (!("turn" in paw)) return bend(id, size, from, paw, pose.elbow);
-  const goes = reachOf(id, size) * (paw.out ?? 1);
+  const goes = reachOf(id, size) * (paw.out ?? HARDLY_BENT);
   const sent = {
     x: from.x + Math.sin(paw.turn) * goes,
     y: from.y + Math.cos(paw.turn) * goes,

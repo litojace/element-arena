@@ -10,6 +10,8 @@ import { AT_DOOR } from "./at-the-door";
 
 const BOX = { x: 630, y: 567, half: 50 } as const;
 const FEET = 628;
+/** The far edge of its lid: from there down an arm lies on it. */
+const LID_BACK = BOX.y - 79;
 /** Pyranda's paw goes out beside the ten, shaking, and stops short of it. */
 const toTheTen = (t: number): ArmPose => ({
   arm: "armR",
@@ -25,7 +27,7 @@ const toTheTen = (t: number): ArmPose => ({
 const armUp = (side: 1 | -1, up: number, wave = 0): ArmPose => ({
   arm: side > 0 ? "armR" : "armL",
   paw: { turn: side * mix(0.9, 2.35, up) + 0.35 * wave },
-  layer: "over",
+  overFrom: LID_BACK,
 });
 function voltkitsArms(t: number): ArmPose[] {
   if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
@@ -105,7 +107,7 @@ function voltkitAt(t: number): Placed {
   return {
     id: "voltkit",
     x: atTheTen(t) ? 616 : 631,
-    y: mix(620, 527, up),
+    y: mix(620, 519, up),
     tall: tallAt(592),
     hiddenBelow: BOX.y,
     arms: voltkitsArms(t),

@@ -80,6 +80,7 @@ const placedAt = (t: number): Placed[] => [
           id: "pyranda",
           ...pyrandaAt(t),
           shadow: true,
+          sits: ease(t, KNEELS.from, KNEELS.to),
           holds: bagOf(t),
           arms: overIt(t),
         },
@@ -119,7 +120,6 @@ function onHips(t: number): ArmPose[] {
     arm: side < 0 ? "armL" : "armR",
     paw: { on: { x: side * mix(15, 11.5, proud), y: mix(-10, -14.5, proud) } },
     elbow: side < 0 ? 1 : -1,
-    layer: "over",
   }));
 }
 

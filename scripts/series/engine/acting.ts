@@ -43,9 +43,15 @@ export function stride(s: MoveStage, t: number, steps: number, wide = 0.5) {
   s.p.armR.rotation -= swing * wide * 0.9;
   s.move(0, -Math.abs(Math.cos(t * Math.PI * steps)) * wide * 5);
 }
-/** Sits on the ground, `k` of the way down. */
-export const seated = (s: MoveStage, id: CharacterId, k = 1) =>
+/** How much further down a body goes for its seat to be on the ground, seen
+ *  from the side, in rig units: the game's stands on its turned legs. */
+const SEAT_DROPS = 4.2;
+/** Sits on the ground, `k` of the way down. (From the side its place says
+ *  that it `sits` too, for its legs: engine/legs.ts.) */
+export function seated(s: MoveStage, id: CharacterId, k = 1) {
   seatPose(id, s, k);
+  if (s.facing === "left" || s.facing === "right") s.move(0, SEAT_DROPS * k);
+}
 /** Asleep where it sits: eyes shut, its head sunk, breath slow and deep. */
 export function asleep(s: MoveStage, id: CharacterId, t: number, pace = 1.1) {
   seated(s, id);

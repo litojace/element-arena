@@ -117,6 +117,7 @@ const placedAt = (t: number): Placed[] => [
     tall: tallAt(FEET),
     before: true,
     shadow: true,
+    sits: 1,
   },
   {
     id: "pyranda",

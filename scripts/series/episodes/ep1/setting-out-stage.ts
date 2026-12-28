@@ -1,12 +1,14 @@
 /** Setting out: Voltkit first, the box on its head; Pyranda after; Mossloth
  *  one step off the porch. */
 import { alive, stride } from "../../engine/acting";
+import { runningLegs } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { ease } from "../../engine/time";
 import { openLongRoad } from "../../places/long-road";
 import { tallAt } from "../../places/long-road-ground";
+import { balancing } from "./balancing";
 
 /** Where each is at first, and how far it gets in a second. */
 const WALKS = {
@@ -27,10 +29,15 @@ const placed = (id: keyof typeof WALKS, t: number): Placed => {
   return { id, ...spot, tall: tallAt(spot.y), shadow: true };
 };
 const placedAt = (t: number): Placed[] => [
-  placed("voltkit", t),
+  {
+    ...placed("voltkit", t),
+    arms: balancing(t, 1),
+    legs: runningLegs("right", Math.PI * STEPS.voltkit * t, 0.75),
+  },
   placed("mossloth", t),
   {
     ...placed("pyranda", t),
+    legs: runningLegs("right", Math.PI * STEPS.pyranda * t, 0.7),
     holds: { what: "chestnuts", x: -4, y: 8, squeezed: 0.05, under: ["armR"] },
   },
 ];
@@ -42,9 +49,6 @@ const voltkit = (t: number): Acting => ({
   mouth: "open",
   act(s) {
     stride(s, t, STEPS.voltkit, 0.46);
-    // Both paws up at the box.
-    s.p.armL.rotation = -2.3 + 0.04 * Math.sin(t * 9);
-    s.p.armR.rotation = -2.3 - 0.04 * Math.sin(t * 9);
     s.p.tail.rotation = 0.2 + 0.12 * Math.sin(t * 8);
   },
 });

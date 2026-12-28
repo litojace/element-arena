@@ -1,5 +1,6 @@
 /** Voltkit over the lid, an expert: until the lid knocks it off its feet. */
 import { alive, blinks, type Speaks } from "../../engine/acting";
+import { hangingLegs } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
@@ -57,6 +58,8 @@ function overLid(t: number): OverTheLid {
     tail: { sway: 0.07 * Math.sin(t * 1.9), low: 20 * (1 - ease(t, 0.3, 0.9)) },
   };
 }
+/** Its arms and legs in the air, -1 to 1. */
+const flails = (t: number) => Math.sin((t - COLD.knock) * 22);
 /** Off its feet, up and away over the right edge. */
 function flung(t: number): Placed {
   const k = clamp((t - COLD.knock) / 0.55);
@@ -66,6 +69,7 @@ function flung(t: number): Placed {
     y: 552 - 330 * k + 130 * k * k,
     tall: tallAt(578),
     turn: 0.1 + 2.9 * k,
+    legs: hangingLegs(flails(t)),
   };
 }
 const placedAt = (t: number): Placed[] => {
@@ -87,11 +91,8 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
     s.shut(blinks(t, [0.62, 1.95]));
     if (t < COLD.knock) return;
     alive(s, t, 4, 0.5);
-    const flails = Math.sin((t - COLD.knock) * 22) * 0.35;
-    s.p.armL.rotation = 1.9 + flails;
-    s.p.armR.rotation = -1.9 + flails;
-    s.p.legL.rotation = 0.6 - flails;
-    s.p.legR.rotation = -0.6 - flails;
+    s.p.armL.rotation = 1.9 + 0.35 * flails(t);
+    s.p.armR.rotation = -1.9 + 0.35 * flails(t);
   },
 });
 

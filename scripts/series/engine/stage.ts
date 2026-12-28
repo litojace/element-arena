@@ -2,6 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { ArmPose } from "./arms";
+import type { LegPose } from "./legs";
 import type { FigurePose } from "./figures";
 import type { Cling } from "../props/cling";
 import type { OverTheLid } from "../props/over-the-lid";
@@ -50,6 +51,11 @@ export interface Placed {
   turned?: { readonly flame?: number; readonly tail?: number };
   /** Arms the scene bends itself: the rig's own stay out of sight. */
   arms?: readonly ArmPose[];
+  /** And its legs, both or none, as the arms (engine/legs.ts). */
+  legs?: readonly LegPose[];
+  /** How far down on its seat it is, 0 to 1: from the side its legs then lie
+   *  along the ground. (Its body: `seated` in acting.ts.) */
+  sits?: number;
   /** Out of doors: how deep those that go over it are, if not where it is. */
   armsAt?: number;
   /** Nothing of it shows below this line: it is down behind something. */

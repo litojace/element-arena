@@ -88,6 +88,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     const { scene, at, poseAt } = await comeTo(t);
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
+    studio.limbsDrawn.length = 0;
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
     scene.draw(at);
@@ -110,6 +111,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     const inPicture = new Set(scene.castAt(at));
     return {
       bent: [...studio.armsDrawn],
+      limbs: [...studio.limbsDrawn],
       own: script.cast
         .filter((id) => inPicture.has(id))
         .flatMap((id) =>

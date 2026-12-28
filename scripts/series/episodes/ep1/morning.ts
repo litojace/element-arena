@@ -26,6 +26,7 @@ export const sitting = (id: keyof typeof SITS): Placed => ({
   ...SITS[id],
   tall: tallAt(SITS[id].y),
   shadow: true,
+  sits: 1,
   ...(id === "pyranda" && { holds: BAG }),
 });
 export const morningCast = () =>

@@ -4,14 +4,17 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
+import { drawSoftLimb } from "../props/soft-limb";
 import {
   bendArm,
   placeOf,
   type ArmLayer,
-  type ArmPart,
+  type ArmPose,
   type Point,
 } from "./arms";
 import type { FigurePose } from "./figures";
+import { bendLeg, legsOf, type LegPose } from "./legs";
+import { liesWhen, overTorso } from "./limb-roots";
 import { ALL_PARTS } from "./parts-shown";
 import type { Placed, ScenePicture } from "./stage";
 import type { Studio } from "./studio";
@@ -25,24 +28,53 @@ export const castOf = (stage: {
   castAt: (t) => stage.placedAt(t).map((p) => p.id),
   poseAt(t, id) {
     const pose = stage.poseAt(t, id),
-      arms = stage.placedAt(t).find((p) => p.id === id)?.arms;
-    if (!arms?.length) return pose;
+      placed = stage.placedAt(t).find((p) => p.id === id);
+    const bent: readonly Part[] = placed
+      ? [
+          ...(placed.arms ?? []).map((it) => it.arm),
+          ...legsOf(placed, pose.facing).map((it) => it.leg),
+        ]
+      : [];
+    if (!bent.length) return pose;
     return {
       ...pose,
-      only: (pose.only ?? ALL_PARTS).filter(
-        (part) => !arms.some((it) => it.arm === part),
-      ),
+      only: (pose.only ?? ALL_PARTS).filter((part) => !bent.includes(part)),
     };
   },
 });
 
+function drawArm(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
+  const bent = bendArm(studio, p, pose),
+    layer = pose.layer ?? "own";
+  // (A shoulder the scene gives is out of sight: there is no body to lie on.)
+  const overBody =
+    !pose.from &&
+    (layer === "own"
+      ? overTorso(studio.figures.order(p.id), pose.arm)
+      : layer !== "behind");
+  const lies = liesWhen(overBody);
+  arms.draw(studio.c, bent, lies, pose.nut);
+  return { ...bent, lies, overBody };
+}
 function drawArms(studio: Studio, arms: Arms, p: Placed, layer: ArmLayer) {
   for (const pose of p.arms ?? [])
     if ((pose.layer ?? "own") === layer) {
-      const bent = bendArm(studio, p, pose);
+      const { lies, overBody, ...bent } = drawArm(studio, arms, p, pose);
       studio.armsDrawn.push({ ...bent, arm: pose.arm });
-      arms.draw(studio.c, bent, pose.nut);
+      studio.limbsDrawn.push({
+        ...{ who: bent.who, part: pose.arm, long: bent.long },
+        ...{ lies, overBody },
+      });
     }
+}
+function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
+  const { long, ...bent } = bendLeg(studio, p, pose),
+    overBody = !!pose.near,
+    lies = liesWhen(overBody);
+  drawSoftLimb(studio.c, { ...bent, kind: "leg", lies });
+  studio.limbsDrawn.push({
+    ...{ who: bent.who, part: pose.leg, long, lies, overBody },
+  });
 }
 /** The middle of what sits on its brow, from its neck, in rig units. */
 export const BROW = { x: 0, y: -31 } as const;
@@ -95,9 +127,10 @@ function drawBody(
   p: Placed,
   parts: readonly Part[],
 ) {
-  const own = (p.arms ?? []).filter((it) => (it.layer ?? "own") === "own");
+  const own = (p.arms ?? []).filter((it) => (it.layer ?? "own") === "own"),
+    legs = legsOf(p, studio.figures.facing(p.id));
   drawArms(studio, arms, p, "behind");
-  if (!own.length && parts === ALL_PARTS) {
+  if (!own.length && !legs.length && parts === ALL_PARTS) {
     studio.drawCell(p);
     return;
   }
@@ -112,18 +145,42 @@ function drawBody(
     studio.drawCell(p);
     from = end;
   };
-  const at = (arm: ArmPart) => order.indexOf(arm);
-  for (const pose of [...own].sort((a, b) => at(a.arm) - at(b.arm))) {
-    upTo(at(pose.arm));
-    drawArms(studio, arms, { ...p, arms: [pose] }, "own");
+  const torso = order.indexOf("body");
+  const bent = [
+    ...own.map((pose) => ({
+      at: order.indexOf(pose.arm),
+      draw: () => drawArms(studio, arms, { ...p, arms: [pose] }, "own"),
+    })),
+    // The far leg under the torso; the near one on it, under the near arm.
+    ...legs.map((pose) => ({
+      at: torso + (pose.near ? 0.5 : -0.5),
+      draw: () => drawLeg(studio, p, pose),
+    })),
+  ];
+  for (const { at, draw } of bent.sort((a, b) => a.at - b.at)) {
+    upTo(Math.ceil(at));
+    draw();
   }
   upTo(order.length);
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table
- *  it stands behind. */
-export const drawArmsOver = (studio: Studio, arms: Arms, p: Placed) =>
+ *  it stands behind. Of one that comes out from under its torso only what is
+ *  past the shoulder, and over that thing's edge, is drawn again. */
+export function drawArmsOver(studio: Studio, arms: Arms, p: Placed) {
   drawArms(studio, arms, p, "over");
+  const { c } = studio;
+  for (const pose of p.arms ?? [])
+    if (pose.overFrom !== undefined) {
+      const { x } = bendArm(studio, p, pose).from;
+      c.save();
+      c.beginPath();
+      c.rect(x < p.x ? x - 8000 : x, pose.overFrom, 8000, 8000);
+      c.clip();
+      drawArm(studio, arms, p, pose);
+      c.restore();
+    }
+}
 /** Those that come out from behind the bag. */
 export const drawArmsRound = (studio: Studio, arms: Arms, p: Placed) =>
   drawArms(studio, arms, p, "round");

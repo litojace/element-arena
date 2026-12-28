@@ -35,6 +35,17 @@ Every shot, from the stills on:
     alike. None across another's face, none from where no shoulder is;
   - so place the bodies first: these arms reach about a head's half past the
     belly. `check-arms.mts` measures every frame and must list none.
+  - it grows OUT of its body, as the game's own does (docs/champion-style-2-0.md,
+    "arms"): from the front and from behind its root is under the torso; in
+    profile the near one lies on the body, open at the shoulder, no ink across
+    it, and the far one is behind everything. Never a closed sausage laid on
+    the chest: `check-arms.mts` lists each one as CLOSED and fails;
+- **Legs, the same rule** (owner, 27 Dec). From the hip at the body's bottom,
+  as long and thick as the game's, open or covered at the root, a round plain
+  foot. Sitting in profile (`sits`): both along the floor, heels down, one
+  shadow. Running (`runningLegs`): one pushes off behind, the other comes up in
+  front, the body leans. In the air (`hangingLegs`, `tuckedLegs`): both bent
+  the same way. Look at a run frame by frame, not only at a still.
 - **Bodies, at 3x.** Face on the head; neck, shoulders, back, cape and tail
   join up; no cut ends; the right thing in front.
 - **Things** have thickness, material and a shadow where they stand. The words

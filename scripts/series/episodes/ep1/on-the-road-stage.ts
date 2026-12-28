@@ -9,6 +9,12 @@ import {
 } from "../../engine/acting";
 import type { ArmPose } from "../../engine/arms";
 import { cameraAt } from "../../engine/camera";
+import {
+  legsBetween,
+  runningLegs,
+  sittingLegs,
+  tuckedLegs,
+} from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
@@ -17,6 +23,7 @@ import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
+import { balancing } from "./balancing";
 import { ON_THE_ROAD, ROAD } from "./on-the-road";
 import { rootOver } from "./road-things";
 import { MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
@@ -55,6 +62,26 @@ function gliderAt(t: number, shot = shotAt(t)) {
 const SEAT_X = ROOT_X + 118;
 const TUMBLES_S = 0.66;
 const tumble = (t: number) => clamp((t - ROAD.flies) / TUMBLES_S);
+/** How far down on its seat it is. */
+const lands = (t: number) => ease(t, ROAD.flies + 0.52, ROAD.flies + 0.72);
+/** Which way Voltkit faces: back at the others while it runs backwards, and
+ *  the way it came once it has turned over. */
+const facesLeft = (t: number) =>
+  t < ROAD.trip
+    ? shotAt(t) === "backwards" && t < ROAD.looksBack
+    : tumble(t) >= 0.45;
+/** Pyranda's legs, both once around, in radians a second. */
+const RUNS = Math.PI * 5.4;
+/** Voltkit skates on its static: long, slow pushes. The last one lands its
+ *  far toe under the root. */
+const PUSHES = Math.PI * 3;
+const skates = (t: number) => {
+  const backwards = t < ROAD.trip && facesLeft(t);
+  return runningLegs(
+    backwards ? "left" : "right",
+    (backwards ? -1 : 1) * PUSHES * (t - ROAD.trip),
+  );
+};
 /** Caught by the toe, it goes on without its foot: so far over, radians. */
 const TIPS = 0.5;
 const tips = (t: number) =>
@@ -84,6 +111,11 @@ function placedAt(t: number): Placed[] {
     ...glider,
     tall: tallAt(glider.y),
     shadow: true,
+    legs: skates(t),
+    arms: balancing(t, facesLeft(t) ? -1 : 1, {
+      wave: waves(t),
+      down: lands(t),
+    }),
   };
   if (shot === "steps")
     return [
@@ -114,9 +146,13 @@ function placedAt(t: number): Placed[] {
       under: ["armR"],
     },
     arms: pointingArm(t),
+    // (Once it has stopped, the rig's own two stand.)
+    legs:
+      stillRuns(t) > 0.04
+        ? runningLegs("right", RUNS * t, 0.35 + 0.65 * stillRuns(t))
+        : undefined,
   };
-  if (shot === "backwards")
-    return [pyranda, { ...voltkit, arms: wavingArm(t) }];
+  if (shot === "backwards") return [pyranda, voltkit];
   if (t < ROAD.trip) return [pyranda, voltkit];
   // By the toe; then off its feet, over, and down on its seat.
   const falls = tumble(t),
@@ -129,6 +165,14 @@ function placedAt(t: number): Placed[] {
       y: mix(leaves.y, ROAD_Y, falls) - 62 * Math.sin(Math.PI * falls),
       turn: mix(leaves.turn, Math.PI * 2, ease(falls, 0, 1)),
       shadow: falls === 0 || falls === 1,
+      legs:
+        falls === 0
+          ? skates(ROAD.trip)
+          : legsBetween(
+              tuckedLegs(facesLeft(t) ? "left" : "right"),
+              sittingLegs("left", 1),
+              lands(t),
+            ),
     },
   ];
 }
@@ -141,18 +185,6 @@ const waves = (t: number) =>
 const points = (t: number) =>
   ease(t, ROAD.sees, ROAD.sees + 0.18) *
   (1 - ease(t, ROAD.trip + 0.1, STOPS.at + 0.1));
-function wavingArm(t: number): ArmPose[] {
-  const wave = waves(t);
-  if (wave < 0.02) return [];
-  // The far one, out past its own chest, up and down.
-  return [
-    {
-      arm: "armR",
-      paw: { turn: -mix(0.6, 1.62 + 0.42 * Math.sin(t * 13), wave) },
-      elbow: -1,
-    },
-  ];
-}
 function pointingArm(t: number): ArmPose[] {
   const point = points(t);
   if (point < 0.02) return [];
@@ -167,29 +199,18 @@ function pointingArm(t: number): ArmPose[] {
 
 function voltkit(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
-  const falls = tumble(t);
   const says = effort(speaks, t, "voltkit");
   if (t < ROAD.trip)
     return {
-      // Round to face the others, and on backwards.
-      facing:
-        shot === "steps" || shot === "glides"
-          ? "right"
-          : t < ROAD.looksBack
-            ? "left"
-            : "right",
+      facing: facesLeft(t) ? "left" : "right",
       mouth:
         speaks(t, "voltkit") ??
         (t >= ROAD.looksBack ? "eek" : shot === "steps" ? "open" : "own"),
       act(s) {
         alive(s, t, 4, 0.6);
         s.spin(0.13);
-        s.p.legL.rotation = -0.34;
-        s.p.legR.rotation = 0.3;
-        s.p.armL.rotation = -2.3 + 0.05 * Math.sin(t * 9);
-        s.p.armR.rotation = -2.3 - 0.05 * Math.sin(t * 9);
         s.p.tail.rotation = 0.25 + Math.sin(t * 7) * 0.12;
-        s.move(0, -2 + 1.4 * Math.sin(t * 5.2));
+        s.move(0, -4 + 1.4 * Math.sin(t * 5.2));
         s.p.head.y -= says;
         // (Seen from the side, one eye shut is a wink.)
         if (shot === "backwards") s.shut(bump(t, 5.95, 6.45));
@@ -197,24 +218,12 @@ function voltkit(t: number, speaks: Speaks): Acting {
     };
   return {
     // (It turns round while it is over its own head.)
-    facing: falls < 0.45 ? "right" : "left",
+    facing: facesLeft(t) ? "left" : "right",
     mouth: "agape",
     act(s) {
-      if (t < ROAD.flies) {
-        // The box goes on; so would it, but for one toe.
-        s.p.armL.rotation = -2.2;
-        s.p.armR.rotation = -1.9;
-        s.p.legL.rotation = 0.5;
-        s.p.legR.rotation = -0.1;
-        return;
-      }
-      if (falls < 1) {
-        s.p.armL.rotation = -1.4;
-        s.p.armR.rotation = 1.2;
-        s.p.legL.rotation = -0.5 * (1 - falls);
-        s.p.legR.rotation = 0.5 * (1 - falls);
-      }
-      const down = ease(t, ROAD.flies + 0.52, ROAD.flies + 0.72);
+      // The box goes on; so would it, but for one toe.
+      if (t < ROAD.flies) return;
+      const down = lands(t);
       seated(s, "voltkit", down);
       alive(s, t, 3, 0.8 * down);
       // Its head goes after the box.

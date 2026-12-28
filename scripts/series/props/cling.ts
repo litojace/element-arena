@@ -10,12 +10,12 @@
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
-import { bend, RESTING, type ArmPart, type Point } from "../engine/arms";
+import { bend, type ArmPart, type Point } from "../engine/arms";
 import { lay } from "../engine/lay-parts";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
-import { drawSleeve } from "./arms";
+import { drawSoftLimb } from "./soft-limb";
 import { drawStaticFur } from "./static-fur";
 
 /** How it holds on, at one moment. */
@@ -55,7 +55,6 @@ const LEGS = {
     foot: { x: 6.6, y: -3.4 },
   },
 } as const;
-const LEG_WIDE = 8.4;
 const TAIL_ROOT: Point = { x: 17, y: 17 };
 
 export async function paintCling() {
@@ -71,21 +70,14 @@ export async function paintCling() {
       const arm = ({ arm, from, paw }: (typeof ARMS)[keyof typeof ARMS]) => {
         const bent = bend("voltkit", s, own(from), own(paw), 1);
         studio.armsDrawn.push({ ...bent, arm });
-        drawSleeve(c, bent, { grown: true });
+        drawSoftLimb(c, { ...bent, kind: "arm", lies: "across" });
         return bent;
       };
       const leg = ({ from, knee, foot }: (typeof LEGS)[keyof typeof LEGS]) =>
-        drawSleeve(
-          c,
-          {
-            who: "voltkit",
-            from: own(from),
-            elbow: own(knee),
-            paw: own(foot),
-            wide: LEG_WIDE * s,
-          },
-          { grown: true },
-        );
+        drawSoftLimb(c, {
+          ...{ who: "voltkit", kind: "leg", size: s, lies: "across" },
+          ...{ from: own(from), elbow: own(knee), paw: own(foot) },
+        });
       const laid = (
         parts: readonly Part[],
         joint: Part,
@@ -99,13 +91,12 @@ export async function paintCling() {
         c.restore();
       };
       /** A mitt that comes over the wood from behind. */
-      const over = (to: Point, wide: number) =>
-        drawSleeve(c, {
-          who: "voltkit",
-          from: { x: to.x, y: to.y + 0.6 * s },
-          elbow: to,
+      const over = (to: Point, kind: "arm" | "leg") =>
+        drawSoftLimb(c, {
+          ...{ who: "voltkit", kind, size: s, lies: "behind", capped: true },
+          from: to,
+          elbow: { x: to.x, y: to.y + s },
           paw: { x: to.x, y: to.y + 2 * s },
-          wide,
         });
       if (p.fluff) {
         const body = own({ x: 2, y: 15 });
@@ -114,8 +105,8 @@ export async function paintCling() {
       const farArm = arm(ARMS.far);
       leg(LEGS.far);
       put(c, pole);
-      over(farArm.paw, RESTING.voltkit.wide * s);
-      over(own(LEGS.far.foot), LEG_WIDE * s);
+      over(farArm.paw, "arm");
+      over(own(LEGS.far.foot), "leg");
       laid(["tail"], "tail", { ...TAIL_ROOT, turn: at.tail });
       c.save();
       c.translate(p.x, p.y);

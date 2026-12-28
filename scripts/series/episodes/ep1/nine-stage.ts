@@ -2,6 +2,7 @@
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
 import type { ArmPart, ArmPose } from "../../engine/arms";
+import { hangingLegs } from "../../engine/legs";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -43,18 +44,20 @@ function wakingCast(t: number): Placed[] {
       // Slept on; its tail on the ground, out of the face that leans over it.
       turned: { flame: 0.16, tail: 1.95 },
       arms: rubbingArm(t),
+      legs: hangingLegs(0.1 * Math.sin(t * 1.3), 1.4),
     },
     {
       ...sitting("pyranda"),
-      x: TOPPLED.x + 112,
-      y: TOPPLED.y - 26,
+      x: TOPPLED.x + 122,
+      y: TOPPLED.y - 42,
       tall: tallAt(TOPPLED.y - 26),
       arms: shakingArms(t),
       armsAt: TOPPLED.y + 62,
     },
   ];
 }
-/** Both of Pyranda's paws on the arm that is uppermost. */
+/** Both of Pyranda's paws on the arm that is uppermost; they stay there,
+ *  still, once it wakes. */
 function shakingArms(t: number): ArmPose[] {
   const home = woken(t),
     x = TOPPLED.x + 74 + 3 * shaking(t),
@@ -62,35 +65,41 @@ function shakingArms(t: number): ArmPose[] {
   return [
     {
       arm: "armL",
-      paw: { x: mix(x - 6, TOPPLED.x + 100, home), y: mix(y, y + 10, home) },
+      paw: { x: x + 7, y: y + 5 * home },
       elbow: 1,
       layer: "over",
     },
     {
       arm: "armR",
-      paw: { x: mix(x + 32, TOPPLED.x + 122, home), y: y + 8 + 2 * home },
+      paw: { x: x + 47, y: y + 6 + 5 * home },
       elbow: -1,
       layer: "over",
     },
   ];
 }
+/** Voltkit's upper shoulder as it lies, in rig units from its foot. */
+const SHOULDER = { x: 9.5, y: -24 } as const;
 /** Its mitt goes round and round on the cheek it did not sleep on. */
 const rubs = (t: number) =>
   ease(t, NINE.rubs - 0.1, NINE.rubs + 0.15) *
   (1 - ease(t, NINE.answers - 0.3, NINE.answers));
 function rubbingArm(t: number): ArmPose[] {
   const up = rubs(t);
+  // Round its shoulder, out from the body: never folded up on the way.
+  const turn = mix(0.24, 2.23 + 0.13 * Math.cos(t * 19) * up, up),
+    out = mix(12, 9.6 + 1.2 * Math.sin(t * 19), up);
   return [
     {
       arm: "armR",
       paw: {
         on: {
-          x: mix(13, 14 + 1.4 * Math.cos(t * 19), up),
-          y: mix(-9.5, -30.5 + 1.4 * Math.sin(t * 19), up),
+          x: SHOULDER.x + out * Math.sin(turn),
+          y: SHOULDER.y + out * Math.cos(turn),
         },
       },
       elbow: -1,
-      layer: "over",
+      // (Out beside its cheek already when it comes over it.)
+      layer: up > 0.45 ? "over" : "own",
     },
   ];
 }
@@ -109,9 +118,8 @@ const otherUp = (t: number) =>
  *  the picture's: -1 the left. */
 const arm = (side: 1 | -1, up: number, turned: number): ArmPose => ({
   arm: side < 0 ? "armL" : "armR",
-  paw: { turn: side * mix(0.42, turned, up), out: mix(0.92, 1, up) },
+  paw: { turn: side * mix(0.42, turned, up), out: mix(0.92, 0.94, up) },
   elbow: side < 0 ? 1 : -1,
-  layer: "over",
 });
 /** Beside a cheek; and out to the next one's paw. */
 const UP = 2.25,
@@ -179,8 +187,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       act(s) {
         const breath = Math.sin(t * 1.3);
         s.squash(1 - breath * 0.012, 1 + breath * 0.016);
-        s.p.legL.rotation = 0.16;
-        s.p.legR.rotation = -0.3 + 0.02 * breath;
         // Folded in, out of the face that leans over it.
         s.p.wings.rotation = 0;
         s.p.wings.scaleX *= 0.52;
@@ -222,7 +228,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
         s.p.head.rotation -= 0.06;
         s.p.head.y -= 0.8 * says;
         s.p.tail.rotation = 0.06 * Math.sin(t * 6);
-        s.shut(blinks(t, [2.95, 5.6]));
+        s.shut(blinks(t, [2.95, 4.6]));
       },
     };
   const sunk = sinks(t);
