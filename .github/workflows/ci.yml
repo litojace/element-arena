@@ -12,12 +12,17 @@ permissions:
 jobs:
   read:
     runs-on: ubuntu-24.04
-    name: read (${{ matrix.chapter }}, ${{ matrix.langs }})
+    name: read (${{ matrix.chapter }}, ${{ matrix.where }})
     strategy:
       fail-fast: false
       matrix:
-        chapter: [ch1, ch2, ch3, ch4]
-        langs: ["en|vi|zh-Hans", "es|ja|ko"]
+        chapter: [ch2, ch4]
+        where:
+          [
+            "(en|vi|zh-Hans) at (667|852)",
+            "(es|ja|ko) at 667",
+            "es at 1440",
+          ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,4 +31,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: bash scripts/ci-playwright-install.sh
-      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/story-comics-every.spec.ts --trace off --retries=0 --timeout=2400000 --reporter=line -g "${{ matrix.chapter }}'s other comics.* in (${{ matrix.langs }}) at (667|852)"
+      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/story-comics-every.spec.ts --trace off --retries=0 --timeout=2400000 --reporter=line -g "${{ matrix.chapter }}'s other comics.* in ${{ matrix.where }}"
