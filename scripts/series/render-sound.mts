@@ -10,7 +10,7 @@ import { EPISODE_1 } from "./episodes/ep1/episode";
 import { fileURLToPath } from "node:url";
 import { speakerFrom } from "./sound/takes";
 import { RATE } from "./sound/dsp";
-import { loudnessOf, raiseOf } from "./sound/loudness";
+import { loudnessOf, RAISED_DB, TARGET } from "./sound/loudness";
 import { mixScene, STEMS } from "./sound/mix";
 import { writeWav } from "./sound/wav";
 
@@ -28,7 +28,6 @@ for (const stem of STEMS)
 const raw = join(folder, "raw.wav");
 writeWav(raw, whole);
 
-const gain = raiseOf(raw);
 const out = join(folder, "sound.wav");
 execFileSync("ffmpeg", [
   "-v",
@@ -38,7 +37,7 @@ execFileSync("ffmpeg", [
   raw,
   "-af",
   [
-    `volume=${gain.toFixed(2)}dB`,
+    `volume=${RAISED_DB}dB`,
     // Limited four times as fine, so no peak hides between two samples.
     `aresample=${RATE * 4}`,
     `alimiter=limit=${CEILING_DB}dB:attack=2:release=60:level=false`,
@@ -48,4 +47,9 @@ execFileSync("ffmpeg", [
   "pcm_f32le",
   out,
 ]);
-console.log(`${out}: ${loudnessOf(out)} LUFS (raised ${gain.toFixed(1)} dB)`);
+const lufs = loudnessOf(out);
+console.log(`${out}: ${lufs} LUFS (raised ${RAISED_DB} dB)`);
+if (Math.abs(lufs - TARGET.lufs) > TARGET.within)
+  throw new Error(
+    `${out}: ${lufs} LUFS, to be ${TARGET.lufs}: change RAISED_DB in sound/loudness.ts`,
+  );

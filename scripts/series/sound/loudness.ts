@@ -1,8 +1,11 @@
-/** How loud the film is as a whole, by ffmpeg's measure, and is to be. */
+/** How loud the film is as a whole: by ffmpeg's measure, and as it is to be. */
 import { spawnSync } from "node:child_process";
 
-/** Loudness of the whole (LUFS): a phone's feed. */
-const TARGET_LUFS = -16;
+/** Loudness of the whole (LUFS): a phone's feed, about. */
+export const TARGET = { lufs: -16, within: 1 } as const;
+/** What the mix is raised by to be that loud, in dB. The same for every cut,
+ *  so that a voice stays as loud as it was when what is behind it changes. */
+export const RAISED_DB = 1;
 
 export function loudnessOf(file: string) {
   const { stderr } = spawnSync(
@@ -16,5 +19,3 @@ export function loudnessOf(file: string) {
   if (!lufs) throw new Error(`${file}: ffmpeg measured no loudness`);
   return Number(lufs);
 }
-/** What a mix is raised by to be as loud as it should, in dB. */
-export const raiseOf = (file: string) => TARGET_LUFS - loudnessOf(file);

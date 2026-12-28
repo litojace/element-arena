@@ -16,7 +16,7 @@ import { takeOf } from "./engine/speech";
 import { layBeds } from "./sound/beds";
 import { filter, RATE, toDb } from "./sound/dsp";
 import { onPhone, together, windows } from "./sound/heard";
-import { raiseOf } from "./sound/loudness";
+import { RAISED_DB } from "./sound/loudness";
 import { BEDS_LEVEL, type Stereo } from "./sound/mix";
 import { type Weather, weatherFrom } from "./sound/weather";
 import { readWav } from "./sound/wav";
@@ -77,11 +77,12 @@ const FLASHES = [
 ];
 /** From a flash to its clap, in seconds. */
 const LAG = { least: 0.5, most: 1 } as const;
-/** A clap's loudest against the voices, in dB on a phone. */
-const CLAP = { least: -6, most: 6 } as const;
+/** A clap's loudest against the voices, in dB on a phone: it came down with the
+ *  beds (28 Dec), and is still a moment of the story. */
+const CLAP = { least: -9, most: -1 } as const;
 /** How long the clap itself lasts, before it rolls away. */
 const CLAPS_S = 0.4;
-const raised = raiseOf(join(work, "raw.wav"));
+const raised = RAISED_DB;
 const phone = (sound: Stereo) => sound.map(onPhone) as unknown as Stereo;
 const heardVoice = windows(
   phone(readWav(join(work, "stem-voice.wav"))),

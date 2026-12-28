@@ -279,6 +279,13 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       (`sound/beds.ts`), cartoon sounds in the jokes (`sound/foley-comic.ts`),
       both held to a voice on a phone's speaker by `check-mix.mts`. Heard with
       cut 2's picture in `renders/ep1-gate2-moving-cut-3-sound.mp4`
+- [ ] The owner takes that back (28 Dec, after cut 6): the weather, birds and night
+      as quiet as they were before `c56544da4`, thunder down by the same step
+      (`BEDS` in `sound/beds.ts`). They and the music step back under a line by
+      one rule with slow ramps (`sound/give-way.ts`); `check-mix.mts` holds them
+      under a ceiling, alone, under words and at 1-4 kHz, and `RAISED_DB` in
+      `sound/loudness.ts` keeps the voices as loud from cut to cut. Sample, cut 6
+      then the new mix, 0:05-0:35: `renders/ep1-sound-cut-6-then-new.mp3`
 - [x] The arms: rebuilt on `claude/series-ep1-arms-1798453`, every shot
       (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). `check-faces.mts` lets
       Voltkit asleep (2:12.2 to 2:16.4) be 1.25 off: an approved pose, leave it
