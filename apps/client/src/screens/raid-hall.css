@@ -73,9 +73,6 @@
 .rh-card[data-raid-card="tidewyrm"] {
   --card-zoom: 1.06;
 }
-.rh-card[data-raid-card="emberwing"] {
-  --card-zoom: 1.08;
-}
 /* Snoozaku: a little bigger and lower, level with the other bosses (owner,
    19 Nov); it grows from its top edge (transform-origin below). */
 .rh-card[data-raid-card="somnara"] {
@@ -90,19 +87,14 @@
   object-position: calc(50% - max(100cqw, 150cqh) * 0.0322265625) top;
   transform-origin: center top;
 }
-.rh-card[data-raid-card="emberwing"] .rh-card-art img {
-  transform-origin: center top;
-}
 /* Balance the space above the name without changing scale or horizontal
    framing. Floating silhouettes sit slightly lower; the twins' tendrils
    get more clearance above the footer. */
 .rh-card[data-raid-card="tidewyrm"] .rh-card-art img,
 .rh-card[data-raid-card="gloomshade"] .rh-card-art img,
-.rh-card[data-raid-card="emberwing"] .rh-card-art img {
-  object-position: 50% 25%;
-}
+.rh-card[data-raid-card="emberwing"] .rh-card-art img,
 .rh-card[data-raid-card="storm-twins"] .rh-card-art img {
-  object-position: 50% 45%;
+  object-position: 50% 25%;
 }
 /* The bosses that stood high on their card, with an empty foot under them
    (owner, 19 Nov; Snoozaku and the Storm Twins already fill theirs): the
@@ -112,8 +104,7 @@
   [data-raid-card="grumblecrag"],
   [data-raid-card="tidewyrm"],
   [data-raid-card="gloomshade"],
-  [data-raid-card="prismatail"],
-  [data-raid-card="emberwing"]
+  [data-raid-card="prismatail"]
 ) {
   --card-zoom: 1.2;
 }
@@ -121,8 +112,7 @@
     [data-raid-card="grumblecrag"],
     [data-raid-card="tidewyrm"],
     [data-raid-card="gloomshade"],
-    [data-raid-card="prismatail"],
-    [data-raid-card="emberwing"]
+    [data-raid-card="prismatail"]
   )
   .rh-card-art
   img {

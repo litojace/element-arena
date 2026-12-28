@@ -1,6 +1,6 @@
 // The volcano's smoke, combed: Lumiwick's locks (lumiwick-hairdo/hair.ts, its
 // hair from the ¾) as beads of smoke over the crater.
-import type { Vec } from "../poster";
+import type { Vec } from "../../poster";
 
 type Lock = [x: number, y: number, z: number, r: number][];
 /** Over the hole's middle, in hundredths of a lantern: x, y, z, how thick. */
@@ -13,8 +13,8 @@ const LOCKS: Lock[] = [
   [
     [40, 0, -16, 32],
     [66, 48, -16, 28],
-    [54, 86, -12, 18],
-    [22, 116, -8, 3],
+    [56, 92, -12, 18],
+    [16, 126, -8, 4],
   ],
   [
     [50, 2, -6, 26],
@@ -23,18 +23,18 @@ const LOCKS: Lock[] = [
     [82, 78, 4, 3],
   ],
   [
-    [-26, 2, -6, 32],
-    [-58, 30, -2, 25],
-    [-96, 36, 2, 14],
-    [-134, 56, 4, 2.6],
+    [-26, 2, -6, 30],
+    [-60, 26, -2, 24],
+    [-104, 28, 2, 15],
+    [-152, 52, 4, 4],
   ],
   [
-    [30, 0, 8, 38],
-    [44, 40, 14, 38],
-    [8, 74, 20, 32],
-    [-46, 80, 24, 23],
-    [-94, 70, 26, 13],
-    [-130, 90, 26, 2.6],
+    [30, 0, 8, 36],
+    [46, 42, 14, 37],
+    [10, 80, 20, 32],
+    [-46, 86, 24, 24],
+    [-100, 78, 26, 14],
+    [-146, 104, 26, 4],
   ],
 ];
 /** Beads along a lock, so it bends smoothly. */
@@ -80,5 +80,8 @@ export function plumeBeads([x, y, z]: Vec, size: number) {
     ]);
   if (all.length > BEADS)
     throw Error(`plumeBeads: ${all.length} beads, the scene reads ${BEADS}`);
-  return [...all, ...Array.from({ length: BEADS - all.length }, () => [0, 0, 0, 0])];
+  return [
+    ...all,
+    ...Array.from({ length: BEADS - all.length }, () => [0, 0, 0, 0]),
+  ];
 }

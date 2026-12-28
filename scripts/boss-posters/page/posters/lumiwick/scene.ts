@@ -1,36 +1,36 @@
 // The Sky Terrace at dusk (GLSL): polished obsidian, broken basalt columns,
 // three braziers, and over the edge the volcano with its combed plume. Its
 // light is Lumiwick's own hair, and the crater's under the smoke.
-import { BEADS } from "./lumiwick-plume";
+import { BEADS } from "./plume";
 
 const MANY = { columns: 8, braziers: 3 };
 
 /** Colors as they show, not as light adds. */
 const COLORS = /* glsl */ `
-const vec3 DUSK_TOP = vec3(0.17, 0.07, 0.24), DUSK_HIGH = vec3(0.40, 0.10, 0.30), DUSK_MID = vec3(0.80, 0.22, 0.27),
-  DUSK_LOW = vec3(1.0, 0.52, 0.27), HAZE = vec3(0.86, 0.34, 0.30);
+const vec3 DUSK_TOP = vec3(0.10, 0.045, 0.17), DUSK_HIGH = vec3(0.27, 0.065, 0.23), DUSK_MID = vec3(0.70, 0.15, 0.21),
+  DUSK_LOW = vec3(1.0, 0.50, 0.22), HAZE = vec3(0.80, 0.27, 0.23);
 const vec3 FIRE = vec3(1.0, 0.56, 0.18), FIRE_HOT = vec3(1.0, 0.90, 0.52), FIRE_DEEP = vec3(0.88, 0.22, 0.10);
-const vec3 BASALT = vec3(0.30, 0.20, 0.30), SMOKE = vec3(0.42, 0.23, 0.34);
+const vec3 BASALT = vec3(0.235, 0.145, 0.235), SMOKE_LIT = vec3(0.78, 0.58, 0.74), SMOKE_SHADE = vec3(0.17, 0.09, 0.24);
 `;
 const SKY = /* glsl */ `
 /** The evening sky, its high cloud combed the way the smoke is. */
 vec3 sky(vec3 way) {
   float up = way.y / length(way.xz);
-  vec3 c = mix(DUSK_LOW, DUSK_MID, smoothstep(0.0, 0.17, up));
-  c = mix(c, DUSK_HIGH, smoothstep(0.12, 0.36, up));
-  c = mix(c, DUSK_TOP, smoothstep(0.3, 0.62, up));
+  vec3 c = mix(DUSK_LOW, DUSK_MID, smoothstep(0.0, 0.13, up));
+  c = mix(c, DUSK_HIGH, smoothstep(0.09, 0.27, up));
+  c = mix(c, DUSK_TOP, smoothstep(0.24, 0.52, up));
   // Along the comb's stroke, and across it.
   vec2 at = vec2(way.x / way.z, up);
   at.y -= 0.16 * at.x * at.x - 0.12 * at.x;
   float stroke = fbm2(vec2(at.x * 2.2 + 4.0, at.y * 21.0 + noise2(at * 5.0) * 1.4)),
     thick = smoothstep(0.42, 0.72, stroke) * smoothstep(0.07, 0.2, up);
-  c = mix(c, mix(vec3(1.0, 0.50, 0.38), vec3(0.62, 0.17, 0.36), smoothstep(0.12, 0.46, up)), thick * 0.62);
+  c = mix(c, mix(vec3(1.0, 0.44, 0.28), vec3(0.50, 0.11, 0.27), smoothstep(0.10, 0.36, up)), thick * 0.7);
   // Two ridges far off, the nearer one darker.
   float a = way.x / way.z;
   for (int i = 0; i < 2; i++) {
     float n = float(i), ridge = 0.085 - 0.03 * n + (fbm2(vec2(a * (4.0 + 3.0 * n) + 11.0 * n, 2.0 + n)) - 0.5) * 0.13;
     float in_ = smoothstep(ridge + 0.0025, ridge - 0.0025, up);
-    c = mix(c, mix(vec3(0.78, 0.27, 0.32), vec3(0.50, 0.15, 0.29), n) + 0.22 * smoothstep(ridge, ridge - 0.1, up) * vec3(1.0, 0.5, 0.2), in_);
+    c = mix(c, mix(vec3(0.62, 0.17, 0.25), vec3(0.36, 0.09, 0.21), n) + 0.22 * smoothstep(ridge, ridge - 0.1, up) * vec3(1.0, 0.5, 0.2), in_);
   }
   return c;
 }
@@ -54,51 +54,54 @@ float cone(vec3 p) {
   vec3 q = p - vec3(uVolcano.x, 0.0, uVolcano.z);
   return (q.y - coneAt(length(q.xz), atan(q.x, -q.z), 0.40 * uPlume)) * 0.42;
 }
-/** The smoke's body, before it piles up in heads. Along a lock in along. */
-float locks(vec3 p, out float along) {
-  float d = 1e3; along = 0.0;
+/** A place in the smoke, for its heads: drawn long the way the lock runs, as if combed. */
+vec3 combed(vec3 p, vec3 runs) { vec3 q = (p - uVolcano) / uPlume; return q - runs * dot(q, runs) * 0.42; }
+/** The smoke's body, before it piles up in heads: how far along a lock, and which way it runs there. */
+float locks(vec3 p, out float along, out vec3 runs) {
+  float d = 1e3; along = 0.0; runs = vec3(0.0001, 0.0, 0.0);
   for (int i = 0; i < ${BEADS} - 1; i++) {
     vec4 a = uBeads[i], b = uBeads[i + 1];
     if (a.w <= 0.0 || b.w <= 0.0) continue;
     float one = taper(p, a.xyz, b.xyz, a.w, b.w);
-    if (one < d) along = 1.0 - a.w / (0.38 * uPlume);
-    d = smin(d, one, 0.05 * uPlume);
+    if (one < d) along = 1.0 - mix(a.w, b.w, along_(p, a.xyz, b.xyz)) / (0.38 * uPlume);
+    d = smin(d, one, 0.022 * uPlume);
+    runs += normalize(b.xyz - a.xyz) * exp(-14.0 * one / uPlume);
   }
+  runs = normalize(runs);
   return d;
 }
 float plume(vec3 p) {
   vec3 c = uVolcano + vec3(-0.18, 0.55, 0.06) * uPlume;
   float round_ = box(p - c, vec3(1.32, 0.78, 0.62) * uPlume, 0.0);
   if (round_ > 0.25 * uPlume) return round_ + 0.1 * uPlume;
-  float along, d = locks(p, along);
+  float along; vec3 runs; float d = locks(p, along, runs);
   if (d > 0.14 * uPlume) return d - 0.09 * uPlume;
-  float k = 1.0 - 0.72 * clamp(along, 0.0, 1.0);
-  vec3 q = p / uPlume;
-  // Combed: the heads are long along the stroke.
-  q.x *= mix(0.62, 0.95, k);
-  return (d - uPlume * k * (0.085 * heads(q * 4.6) + 0.030 * heads(q * 11.0) - 0.035)) * 0.72;
+  float k = 1.0 - 0.80 * clamp(along, 0.0, 1.0);
+  vec3 q = combed(p, runs);
+  return (d - uPlume * k * (0.125 * heads(q * 3.7) + 0.050 * heads(q * 8.5) + 0.012 * heads(q * 19.0) - 0.085)) * 0.66;
 }
 float far_(vec3 p) { return min(cone(p), plume(p)); }
 vec3 farFacing(vec3 p) {
-  vec2 e = vec2(0.07, -0.07);
+  vec2 e = vec2(0.11, -0.11);
   return normalize(e.xyy * far_(p + e.xyy) + e.yyx * far_(p + e.yyx) + e.yxy * far_(p + e.yxy) + e.xxx * far_(p + e.xxx));
 }
 vec3 smokeColor(vec3 p, vec3 n) {
   vec3 mouth = uVolcano + vec3(0.02, -0.04, -0.05) * uPlume, to = mouth - p;
   float near = length(to) / uPlume;
   // The crater's fire on its underside, dying out along the locks.
-  float under = clamp(dot(n, normalize(to + vec3(0.0, -0.35, -0.25) * uPlume)) * 0.62 + 0.38, 0.0, 1.0) * exp(-near * near * 0.62);
+  float under = clamp(dot(n, normalize(to + vec3(0.0, -0.35, -0.25) * uPlume)) * 0.62 + 0.38, 0.0, 1.0) * exp(-near * near * 0.55);
   float day = clamp(dot(n, normalize(vec3(0.35, 0.8, -0.45))) * 0.6 + 0.4, 0.0, 1.0);
-  vec3 c = mix(vec3(0.24, 0.10, 0.25), vec3(0.72, 0.36, 0.44), stepped(day, 5.0));
-  c = mix(c, vec3(0.96, 0.40, 0.24), stepped(under * 1.5, 6.0) * 0.92);
-  c = mix(c, vec3(1.0, 0.78, 0.40), smoothstep(0.52, 0.85, under));
-  float crease = heads(vec3(p.x * 0.78, p.y, p.z) / uPlume * 4.6);
-  return c * (0.72 + 0.38 * smoothstep(0.1, 0.75, crease));
+  vec3 c = mix(SMOKE_SHADE, SMOKE_LIT, mix(day * day * 1.15, stepped(day * day * 1.15, 5.0), 0.45));
+  c = mix(c, vec3(1.0, 0.33, 0.12), clamp(mix(under * 1.75 - 0.14, stepped(under * 1.75 - 0.14, 5.0), 0.45), 0.0, 1.0) * 0.94);
+  c = mix(c, vec3(1.0, 0.72, 0.30), smoothstep(0.46, 0.80, under));
+  float along; vec3 runs; locks(p, along, runs);
+  float crease = heads(combed(p, runs) * 3.7) * 0.6 + heads(combed(p, runs) * 8.5) * 0.4;
+  return c * (0.60 + 0.52 * smoothstep(0.2, 0.75, crease));
 }
 vec3 coneColor(vec3 p, vec3 n, out float glow) {
   vec3 q = p - uVolcano; float r = length(q.xz), a = atan(q.x, -q.z), rim = 0.40 * uPlume;
   float side = clamp(dot(n, normalize(vec3(-0.55, 0.55, -0.45))), 0.0, 1.0);
-  vec3 c = mix(vec3(0.26, 0.10, 0.24), vec3(0.66, 0.27, 0.33), stepped(side, 4.0));
+  vec3 c = mix(vec3(0.12, 0.045, 0.15), vec3(0.40, 0.15, 0.25), stepped(side, 4.0));
   c *= 0.82 + 0.36 * fbm2(vec2(a * 14.0, r * 0.35));
   float below = max(uVolcano.y - p.y, 0.0);
   c += vec3(0.75, 0.24, 0.06) * exp(-below * 0.42) * 0.75;
@@ -187,7 +190,7 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
     float heat = stepped(0.25 + 0.8 * thick - 0.5 * high, 5.0);
     return mix(mix(FIRE_DEEP, FIRE, smoothstep(0.0, 0.5, heat)), FIRE_HOT, smoothstep(0.45, 1.0, heat));
   }
-  vec3 own = thing > 2.5 ? vec3(0.20, 0.12, 0.17) : BASALT * (0.75 + 0.6 * fbm3(p * 1.6));
+  vec3 own = thing > 2.5 ? vec3(0.20, 0.12, 0.17) : BASALT * worn(p);
   // The sky's rose from above, the horizon's coral from behind.
   float above = n.y * 0.5 + 0.5, behind = clamp(dot(n, normalize(vec3(0.5, 0.15, 0.9))), 0.0, 1.0);
   vec3 c = own * mix(vec3(0.62, 0.42, 0.72), vec3(1.35, 0.72, 0.88), stepped(above, 4.0));
@@ -207,6 +210,8 @@ Seen world(vec3 from, vec3 way, float start) {
     vec3 p = from + way * t; vec2 d = near_(p);
     if (d.x < 0.0008 * t + 0.0015) {
       vec3 n = nearFacing(p); float glow; vec3 c = nearColor(p, n, way, d.y, glow);
+      // What stands nearest is a dark frame.
+      c *= mix(0.50, 1.0, max(smoothstep(9.0, 17.0, t), glow));
       // Air between: rose, and most at the foot.
       float air = (1.0 - exp(-max(t - 12.0, 0.0) * 0.028)) * (1.0 - glow);
       return Seen(mix(c, HAZE, air * mix(0.95, 0.55, clamp(p.y / 7.0, 0.0, 1.0))), glow, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, d.y + uFold(p));
@@ -220,7 +225,7 @@ Seen world(vec3 from, vec3 way, float start) {
     if (d < 0.0007 * t) {
       vec3 n = farFacing(p); float glow = 0.0; bool smoke = b < a;
       vec3 c = smoke ? smokeColor(p, n) : coneColor(p, n, glow);
-      float air = smoke ? 0.10 : mix(0.80, 0.12, smoothstep(-6.0, 13.0, p.y));
+      float air = smoke ? 0.04 : mix(0.72, 0.04, smoothstep(-3.0, 11.0, p.y));
       return Seen(mix(c, HAZE, air * (1.0 - glow)), glow, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, smoke ? 11.0 : 10.0);
     }
     t += d;
@@ -229,15 +234,15 @@ Seen world(vec3 from, vec3 way, float start) {
   return Seen(sky(way), 0.0, vec3(0.0), 1000.0, -1.0);
 }
 /** The floor's slabs: dark lines between them, and two rings of gold let in. */
-vec3 slabs(vec2 at, out float line) {
+vec3 slabs(vec2 at, float px, out float line) {
   float r = length(at), a = atan(at.x, at.y), row = floor(r / 2.7), many = 8.0 + 4.0 * row;
   float across = abs(fract(a / 6.28318 * many + row * 0.5) - 0.5) / many * 6.28318 * r, along = abs(fract(r / 2.7) - 0.5) * 2.7;
   float gap = min(6.28318 * r / many * 0.5 - across, 1.35 - along);
-  line = smoothstep(0.035, 0.012, gap);
+  line = smoothstep(0.035 + px, 0.012, gap) * min(1.0, 0.03 / px);
   float gold = min(abs(r - 5.4), abs(r - 6.0));
   float tooth = abs(r - 5.7) - 0.17 * abs(fract(a * 7.639) - 0.5) * 2.0;
-  float inlay = max(smoothstep(0.055, 0.03, gold), smoothstep(0.02, -0.01, tooth));
-  vec3 own = vec3(0.10, 0.045, 0.10) * (0.8 + 0.5 * hash2(vec2(row, floor(a / 6.28318 * many + row * 0.5))));
+  float inlay = max(smoothstep(0.05 + px, 0.03, gold), smoothstep(0.01 + px, -0.01, tooth)) * min(1.0, 0.05 / px);
+  vec3 own = vec3(0.045, 0.02, 0.055) * (0.8 + 0.5 * hash2(vec2(row, floor(a / 6.28318 * many + row * 0.5))));
   return mix(own, vec3(0.62, 0.32, 0.12), inlay);
 }
 const float EDGE = 27.0;
@@ -248,7 +253,7 @@ Seen scene(vec3 from, vec3 way) {
   bool onFloor = far < 1e3 && length(at) < EDGE;
   Seen s = world(from, way, 1.0);
   if (!onFloor || s.far < far) return s;
-  float line; vec3 own = slabs(at, line);
+  float line; vec3 own = slabs(at, far * 0.0012 / max(-way.y, 0.02) * 0.4, line);
   // Hand polished: the mirror waves a little, more further off.
   vec2 wave = vec2(noise2(p.xz * vec2(1.3, 0.5)) - 0.5, noise2(p.xz * vec2(1.1, 0.6) + 9.0) - 0.5) * 0.028;
   vec3 n = normalize(vec3(wave.x, 1.0, wave.y)), back = reflect(way, n);
@@ -257,26 +262,27 @@ Seen scene(vec3 from, vec3 way) {
   vec3 mirrored = m.color;
   vec3 on = meetBoss(0, p, back);
   if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy); mirrored = mirrored * (1.0 - b.a) + b.rgb * 1.04; }
-  float shine = mix(0.42, 0.86, pow(1.0 - clamp(-way.y, 0.0, 1.0), 4.0));
+  float shine = mix(0.30, 0.74, pow(1.0 - clamp(-way.y, 0.0, 1.0), 5.0));
   vec3 c = own + mirrored * shine * mix(vec3(0.80, 0.56, 0.68), vec3(1.0), 0.3);
   // Its own light pools under it, and its body's shade in the middle of the pool.
   vec2 under = p.xz - uBossAt[0].xz; float r = length(under * vec2(1.0, 0.8));
   c += FIRE * 0.42 * exp(-r * r * 0.055) * vec3(1.0, 0.72, 0.6);
-  c *= 1.0 - 0.55 * exp(-r * r * 0.55);
+  c *= 1.0 - 0.30 * exp(-r * r * 0.5);
   for (int i = 0; i < ${MANY.braziers}; i++) { float b = length(p.xz - uBrazier[i].xz); c += FIRE * 0.34 * exp(-b * b * 0.35); }
-  c = mix(c, c * 0.3, line);
-  c = mix(c, HAZE, 0.55 * smoothstep(14.0, 38.0, far));
+  c = mix(c, c * 0.45, line);
+  c = mix(c, HAZE, 0.42 * smoothstep(16.0, 40.0, far));
   return Seen(c, 0.0, vec3(0.0, 1.0, 0.0), far, 20.0);
 }
 `;
-export const SCENE = COLORS + SKY + FAR + "float uFold(vec3 p) { return 0.0; }\n" + NEAR + WORLD;
+export const SCENE =
+  COLORS + SKY + FAR + "float uFold(vec3 p) { return 0.0; }\n" + NEAR + WORLD;
 
 /** Lumiwick lights itself from the top down; the dusk catches its edges. */
 export const LIT = /* glsl */ `
 vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
   vec3 light = normalize(vec3(-0.1, 0.9, 0.55));
   float key = stepped(dot(n, light) * 0.5 + 0.55, 6.0);
-  vec3 c = own * mix(vec3(0.58, 0.36, 0.52), vec3(1.04, 1.0, 0.96), key);
+  vec3 c = own * mix(vec3(0.84, 0.62, 0.62), vec3(1.16, 1.12, 1.04), key);
   // The crater's coral on its right, the violet sky on its left shoulder.
   float rim = pow(1.0 - n.z, 1.5);
   c += vec3(1.0, 0.36, 0.30) * rim * max(n.x, 0.0) * 0.75;

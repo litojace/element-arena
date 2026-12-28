@@ -33,11 +33,12 @@ float fbm3(vec3 p) {
 /** Round heads packed together, as smoke and storm clouds pile up: 1 on a head, 0 in the creases. */
 float heads(vec3 p) {
   vec3 i = floor(p), f = fract(p);
-  float near = 9.0;
+  float sum = 0.0;
   for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
     vec3 cell = vec3(x, y, z), to = cell + 0.15 + 0.7 * hash33(i + cell) - f;
-    near = min(near, dot(to, to));
+    sum += exp(-20.0 * dot(to, to));
   }
-  return 1.0 - clamp(near * 1.15, 0.0, 1.0);
+  // Melted together, or the creases would be cut like a gem's facets.
+  return 1.0 - clamp(-log(sum) / 20.0 * 1.35 + 0.05, 0.0, 1.0);
 }
 `;

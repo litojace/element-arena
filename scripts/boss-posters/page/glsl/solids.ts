@@ -15,5 +15,7 @@ float taper(vec3 p, vec3 a, vec3 b, float ra, float rb) {
   vec3 ab = b - a; float k = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0);
   return length(p - a - ab * k) - mix(ra, rb, k);
 }
+/** How far along the line from a (0) to b (1) is nearest p. */
+float along_(vec3 p, vec3 a, vec3 b) { vec3 ab = b - a; return clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0); }
 float hexagon(vec2 p, float r) { p = abs(p); return max(p.x * 0.866 + p.y * 0.5, p.y) - r; }
 `;

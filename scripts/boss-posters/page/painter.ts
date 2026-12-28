@@ -7,7 +7,14 @@ import { LIGHT } from "./glsl/light";
 import { NOISE } from "./glsl/noise";
 import { SOLIDS } from "./glsl/solids";
 import { blank, context } from "./canvas";
-import { eyeOf, seer, type Eye, type Picture, type Poster } from "./poster";
+import {
+  eyeOf,
+  seer,
+  type Eye,
+  type Picture,
+  type Poster,
+  type Vec,
+} from "./poster";
 import { bossSheets, type Sheet } from "./sheets";
 
 const HEAD = `#version 300 es
@@ -44,6 +51,9 @@ const BLOOM = [
   [0.03, 0.4],
   [0.09, 0.4],
 ] as const;
+
+/** How much of the boss stays out of that light. */
+const CLEAR = 0.86;
 
 type GL = WebGL2RenderingContext;
 function program(gl: GL, name: string, fragment: string) {
@@ -82,7 +92,11 @@ function pictureTexture(gl: GL, source: TexImageSource) {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    gl.LINEAR_MIPMAP_LINEAR,
+  );
   for (const way of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
     gl.texParameteri(gl.TEXTURE_2D, way, gl.CLAMP_TO_EDGE);
   return texture;
@@ -105,9 +119,9 @@ function setUniforms(gl: GL, made: WebGLProgram, all: Record<string, Uniform>) {
     }
   }
 }
-/** The bosses' places, as the shaders read them: always two. */
-function bossUniforms(picture: Picture, sheets: Sheet[], eye: Eye) {
-  const stood = picture.bosses.map((b, i) => {
+/** Each boss's middle, and the ways to its right and top edges. */
+function stand(picture: Picture, sheets: Sheet[], eye: Eye) {
+  return picture.bosses.map((b, i) => {
     const { width, height } = sheets[i].boss,
       up = b.tall / 2,
       right = (up * width) / height,
@@ -122,6 +136,10 @@ function bossUniforms(picture: Picture, sheets: Sheet[], eye: Eye) {
       up: flat.map((v, k) => (v * s + high[k] * c) * up),
     };
   });
+}
+/** The bosses' places, as the shaders read them: always two. */
+function bossUniforms(picture: Picture, sheets: Sheet[], eye: Eye) {
+  const stood = stand(picture, sheets, eye);
   const two = <T>(list: T[]) => [list[0], list[1] ?? list[0]];
   return {
     uBossAt: two(stood.map((b) => b.at)),
@@ -170,13 +188,29 @@ export async function paintPoster(
     thing = floatTexture(gl, w, h),
     into = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, into);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, thing, 0);
+  gl.framebufferTexture2D(
+    gl.FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT0,
+    gl.TEXTURE_2D,
+    color,
+    0,
+  );
+  gl.framebufferTexture2D(
+    gl.FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT1,
+    gl.TEXTURE_2D,
+    thing,
+    0,
+  );
   gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
 
   const triangle = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, triangle);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.viewport(0, 0, w, h);
@@ -225,8 +259,8 @@ export async function paintPoster(
   gl.disable(gl.SCISSOR_TEST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   ready(finish);
-  const drawn = (glowOnly: number) => {
-    gl.uniform1f(gl.getUniformLocation(finish, "uGlowOnly"), glowOnly);
+  const drawn = (show: number) => {
+    gl.uniform1f(gl.getUniformLocation(finish, "uShow"), show);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.finish();
     const copy = blank(w, h);
@@ -236,15 +270,25 @@ export async function paintPoster(
   const whole = drawn(0),
     c = context(whole);
   c.globalCompositeOperation = "screen";
-  const shining = drawn(1);
+  // The glow lies on the scene; on the boss itself it would fog its ink.
+  const shining = drawn(1),
+    calm = drawn(2);
   for (const [reach, strength] of BLOOM) {
     c.filter = `blur(${reach * h}px)`;
     c.globalAlpha = strength;
     c.drawImage(shining, 0, 0);
   }
   c.filter = "none";
-  c.globalAlpha = 1;
   c.globalCompositeOperation = "source-over";
-  poster.over?.(c, picture, seer(picture, eye, w, h));
+  c.globalAlpha = CLEAR;
+  c.drawImage(calm, 0, 0);
+  c.globalAlpha = 1;
+  const stood = stand(picture, sheets, eye);
+  poster.over?.(c, picture, seer(picture, eye, w, h), (i, across, down) => {
+    const { at, right, up } = stood[i];
+    return at.map(
+      (v, k) => v + right[k] * (across * 2 - 1) + up[k] * (1 - down * 2),
+    ) as Vec;
+  });
   return whole;
 }

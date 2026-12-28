@@ -15,7 +15,9 @@ import type { PictureName } from "./page/poster";
 
 const [cuts, out, boss, ...asked] = process.argv.slice(2);
 if (!boss) throw Error("Usage: paint.ts <cuts> <out> <boss> [<picture> ...]");
-const names = (asked.length ? asked : ["hero", "portrait", "thumb"]) as PictureName[],
+const names = (
+    asked.length ? asked : ["hero", "portrait", "thumb"]
+  ) as PictureName[],
   scale = Number(process.env.SCALE ?? 1),
   finer = Number(process.env.FINER ?? 2),
   here = (file: string) => `/@fs${new URL(file, import.meta.url).pathname}`;

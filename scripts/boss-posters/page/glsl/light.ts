@@ -7,6 +7,11 @@ float stepped(float v, float k) {
   return (at + smoothstep(0.28, 0.72, v - at)) / k;
 }
 vec3 screened(vec3 a, vec3 b) { return 1.0 - (1.0 - clamp(a, 0.0, 1.0)) * (1.0 - clamp(b, 0.0, 1.0)); }
-/** Bright colors roll off to a warm white, never clip. */
-vec3 rolled(vec3 c) { vec3 over = max(c - 0.8, 0.0); return min(c, 0.8) + 0.2 * (1.0 - exp(-over * 3.2)) + vec3(0.03, 0.03, 0.02) * dot(over, vec3(1.0)) * 0.6; }
+/** Bright colors roll off softly under white, never clip. */
+vec3 rolled(vec3 c) { vec3 over = max(c - 0.9, 0.0); return min(c, 0.9) + 0.1 * (1.0 - exp(-over * 10.0)); }
+/** Worn stone: broad stains, then chips and scratches a brush would leave. */
+float worn(vec3 p) {
+  float chips = fbm3(p * 5.5), scratch = noise3(p * vec3(3.0, 19.0, 3.0) + 5.0);
+  return 0.72 + 0.5 * fbm3(p * 1.4) + 0.16 * smoothstep(0.52, 0.62, chips) - 0.16 * smoothstep(0.42, 0.34, chips) + 0.08 * (scratch - 0.5);
+}
 `;

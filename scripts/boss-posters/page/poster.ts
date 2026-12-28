@@ -26,6 +26,8 @@ export interface Picture {
   /** The pen's width against the hero's. */
   pen?: number;
 }
+/** Where a spot of boss i's cutout is in the scene: across and down it, 0 to 1. */
+export type OnBoss = (i: number, across: number, down: number) => Vec;
 export interface Poster {
   boss: string;
   /** GLSL: Seen scene(vec3 from, vec3 way). */
@@ -34,10 +36,18 @@ export interface Poster {
   bossLight: string;
   uniforms(
     picture: Picture,
-  ): Record<string, number | readonly number[] | readonly (readonly number[])[]>;
+  ): Record<
+    string,
+    number | readonly number[] | readonly (readonly number[])[]
+  >;
   pictures: Partial<Record<PictureName, Picture>>;
   /** Small lights over everything: sparks, embers, rain. */
-  over?(c: CanvasRenderingContext2D, picture: Picture, see: See): void;
+  over?(
+    c: CanvasRenderingContext2D,
+    picture: Picture,
+    see: See,
+    on: OnBoss,
+  ): void;
 }
 
 const minus = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],

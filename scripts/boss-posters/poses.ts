@@ -25,8 +25,12 @@ export const POSES: Record<string, PosterPose> = {
     finer: FINER,
     shines: "^(hair|lock|heart)",
     shown: "^(paper|hair|eyes|mouth|inside)_1_|^inside_1|^arm_|^heart|^tassel",
-    cue: { turn: 35, clock: 0.3, reduced: false },
+    // The beat where its hair lies cleanest, a lock still standing behind the comb.
+    cue: { turn: 35, clock: 0.16, reduced: false },
   },
   fizz: { ...TWINS, cue: { twin: 0, turn: 30, clock: 1, ...ABOUT_TO_RUSH } },
-  crackle: { ...TWINS, cue: { twin: 1, turn: -30, clock: 1, ...ABOUT_TO_RUSH } },
+  crackle: {
+    ...TWINS,
+    cue: { twin: 1, turn: -30, clock: 1, ...ABOUT_TO_RUSH },
+  },
 };
