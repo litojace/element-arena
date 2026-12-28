@@ -194,6 +194,40 @@ def starlight() -> np.ndarray:
     return picture
 
 
+def bubble(picture: np.ndarray, spot: Spot, gain: float = 1) -> np.ndarray:
+    """A clear bubble: a thin rim, brighter below, and a glint."""
+    x, y, r = spot
+    rim = np.clip(disc(ALL, spot, 1.5) - disc(ALL, (x, y, r * 0.86), r * 0.10), 0, 1)
+    picture = lighten(picture, (0.86, 1.0, 1.0), rim * 0.75 * gain)
+    picture = lighten(picture, (0.70, 0.98, 0.96), disc(ALL, (x + r * 0.16, y + r * 0.30, r * 0.55), r * 0.5) * 0.30 * gain)
+    return lighten(picture, (1, 1, 1), disc(ALL, (x - r * 0.36, y - r * 0.40, r * 0.17), 2) * 0.95 * gain)
+
+
+def lagoon() -> np.ndarray:
+    """A quiet green lagoon, daylight coming down, bubbles far off."""
+    picture = sky((0.30, 0.80, 0.78), (0.10, 0.56, 0.66), (0.03, 0.32, 0.48), 20)
+    picture = lighten(picture, (0.80, 1.0, 0.94), blur(disc(ALL, (330, 60, 210)), 90) * 0.45)
+    for bx, by, r, near in scattered(20, 16, 5, 24):
+        picture = bubble(picture, (bx, by, r), 0.4 + 0.4 * near)
+    return picture
+
+
+def lagoon_beams() -> np.ndarray:
+    """Deep water at high tide, in flat broad beams from behind."""
+    return rays(sky((0.06, 0.46, 0.66), (0.08, 0.56, 0.70), (0.03, 0.20, 0.44), 46), 384, 400, 9, (0.46, 0.92, 0.94), 0.45, 0.3)
+
+
+def lagoon_sparkle() -> np.ndarray:
+    """The lagoon on a bright day, with bubbles and sparks."""
+    picture = sky((0.34, 0.86, 0.80), (0.16, 0.70, 0.74), (0.05, 0.44, 0.58), 72)
+    picture = lighten(picture, (0.94, 1.0, 0.90), blur(disc(ALL, (384, 300, 220)), 80) * 0.45)
+    for spot in ((84, 300, 26), (700, 226, 30), (664, 118, 18), (128, 190, 16), (728, 470, 20)):
+        picture = bubble(picture, spot)
+    for spot in ((170, 92, 28), (610, 60, 24), (60, 430, 22)):
+        picture = star(picture, spot)
+    return picture
+
+
 def star(picture: np.ndarray, spot: Spot, gain: float = 1) -> np.ndarray:
     """A four-pointed spark."""
     x, y = grid(ALL)

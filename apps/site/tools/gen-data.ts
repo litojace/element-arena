@@ -129,7 +129,7 @@ const RAID_ART: Record<
   tidewyrm: {
     side: "left",
     face: 30,
-    alt: "Tidelotl blows bubbles from the pool in the middle of the court and aims its cone of water",
+    alt: "Tidelotl, a coral hermit crab with a sandcastle on its back, throws up a ring of water in the middle of the court while its bubbles fly",
   },
   gloomshade: {
     side: "right",
