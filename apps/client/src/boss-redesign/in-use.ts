@@ -1,6 +1,6 @@
 import { CRAGMUFF_CROWNED } from "./cragmuff-crowned/design";
 import { INKPURR_A } from "./inkpurr/design-a";
-import { LUMIWICK_HAIRDO } from "./lumiwick-hairdo/design";
+import { LUMIWICK_BALLOON } from "./lumiwick-balloon/design";
 import { PRISMELL_DISCO } from "./prismell-disco/design";
 import type { BossDesigns } from "./registry";
 import { SNOOZAKU_MOON } from "./snoozaku-moon/design";
@@ -14,7 +14,7 @@ export const BOSSES_2_0: Readonly<BossDesigns> = {
   gloomshade: INKPURR_A,
   somnara: SNOOZAKU_MOON,
   prismatail: PRISMELL_DISCO,
-  emberwing: LUMIWICK_HAIRDO,
+  emberwing: LUMIWICK_BALLOON,
   "storm-twins": TWINS_PLUG,
 };
 /**
