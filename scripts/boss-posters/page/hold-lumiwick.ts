@@ -8,11 +8,6 @@ import type { LumiwickDesign } from "../../../apps/client/src/boss-redesign/lumi
 import type { PieceSpec } from "../../../apps/client/src/boss-redesign/kit/atlas";
 import { DEG } from "../../../apps/client/src/boss-redesign/kit/view";
 import { paintAblaze } from "../../../apps/client/src/boss-redesign/lumiwick-balloon/flames";
-import {
-  SIZE,
-  seated,
-} from "../../../apps/client/src/boss-redesign/lumiwick-balloon/shape";
-import { paintSlyEyes } from "./sly-eyes";
 import { blank, context } from "../../boss-redesign/page/posed-boss";
 
 export interface HeldLumiwick {
@@ -23,8 +18,6 @@ export interface HeldLumiwick {
   /** Which way the fire is from its marshmallow, and up, in degrees round from its skewer's own. */
   fire: number;
   up: number;
-  /** Its own eyes give way to a greedy look at its marshmallow. */
-  sly?: boolean;
   /** The wind takes its flag the other way. */
   flagBack?: boolean;
 }
@@ -76,22 +69,10 @@ const flagBack = (p: PieceSpec): PieceSpec => ({
     p.paint(ctx);
   },
 });
-/** Its eyes, half shut and all on its marshmallow. */
-const sly = (p: PieceSpec): PieceSpec => ({
-  ...p,
-  paint(ctx) {
-    const { x, y } = seated({ x: 0, y: 0 });
-    ctx.translate(x, y);
-    ctx.scale(SIZE, SIZE);
-    paintSlyEyes(ctx, Number(p.name.split("_")[1]));
-  },
-});
 /** What the poster makes of one of its pieces. */
 function put(p: PieceSpec, puts: HeldLumiwick): PieceSpec {
   if (p.name.startsWith("mallow_")) return caught(p, puts);
   if (puts.flagBack && p.name.startsWith("pennant_")) return flagBack(p);
-  // Only the views its face is seen in; its others are never cut.
-  if (puts.sly && /^eyes_[01]_/.test(p.name)) return sly(p);
   return p;
 }
 export function holdLumiwick(

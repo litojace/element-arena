@@ -139,7 +139,6 @@ export const POSES: Record<string, PosterPose> = {
       arms: "rest",
       fire: -90,
       up: -90,
-      sly: true,
       flagBack: true,
     },
   },

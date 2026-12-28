@@ -6,7 +6,6 @@ import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { SCENE, LIT } from "./scene";
 import { plumeBeads } from "./plume";
 import { embers } from "./embers";
-import { splash } from "./splash";
 
 /** Its coals are this far under the middle of its cutout, of its height. */
 const COALS = 0.3;
@@ -47,8 +46,6 @@ const HERO: Picture = {
     brazier0: [-1.6, 0, 9],
     brazier1: [6.8, 0, 3],
     brazier2: [3.2, 0, 13],
-    // Where a clot of lava comes down.
-    landing: [2.6, 0, -1.5],
   },
 };
 export const LUMIWICK: Poster = {
@@ -83,19 +80,16 @@ export const LUMIWICK: Poster = {
         brazier0: [-5.6, 0, 9],
         brazier1: [3.3, 0, 4],
         brazier2: [1.2, 0, 13],
-        landing: [-0.9, 0, -1],
       },
     },
     thumb: {
       ...HERO,
       size: [320, 213],
-      places: { ...HERO.places, landing: [2.9, 0, 4] },
       eye: { ...HERO.eye, to: [0.2, 4.1, 0], tall: 38 },
       pen: 0.45,
     },
   },
-  over(c, { places }, see) {
-    splash(c, see, { at: places.landing, wide: 0.42 });
+  over(c, _picture, see) {
     embers(c, see, {
       from: [6, 2.5, 0],
       wind: [0.9 * WIND, 0.5, 0],
