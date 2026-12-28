@@ -13,6 +13,7 @@ import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import {
   drawLullaby,
+  drawRings,
   LULLABY_LIFE,
   lullabyWarning,
 } from "../../apps/client/src/boss-skills/snoozaku/lullaby";
@@ -113,6 +114,20 @@ const BREATHS: Record<
     seconds: LULLABY_LIFE,
     cue: (u) => ({ castKind: "lullaby", castAge: u * LULLABY_LIFE }),
     draw: (stage, age) => drawLullaby(stage, landed(age)),
+  },
+  "the notes that ride a new ring": {
+    seconds: LULLABY_LIFE,
+    cue: (u) => ({ castKind: "lullaby", castAge: u * LULLABY_LIFE }),
+    draw: (stage, age) => {
+      // (Each ring turns its own way, by its id.)
+      stage.state.raid!.dreamRings = [1, 2, 3, 4].map((id) => ({
+        id,
+        ...BOSS,
+        radius: age * SOMNARA.lullaby.speed,
+        startedAt: START,
+      })) as never;
+      drawRings(stage);
+    },
   },
 };
 

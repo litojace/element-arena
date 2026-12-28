@@ -163,7 +163,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
     drawBreath(stage, t - n * BREATH, {
       picture: (i) => `zee-${(i + n) % 2}`,
       count: stage.low ? 2 : 3,
-      far: 70,
+      far: 125,
       high: 150,
       life: 1.3,
       scale: 1.15,
