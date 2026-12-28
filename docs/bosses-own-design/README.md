@@ -3,8 +3,8 @@
 **Decided on 27 December.** Tidelotl and Snoozaku keep the look 2.0 has now
 ("Thôi giữ 2 boss như cũ"): none of their eight ideas in the first two rounds is
 built. Cragmuff's A was chosen and is built on its own branch. The sheets stay
-as the record. A fifth idea for Snoozaku, E, was asked for
-afterwards and is still open ("Snoozaku, a fifth idea", at the end).
+as the record. A fifth idea for Snoozaku, E, was drawn afterwards; today's was
+kept over it too ("Snoozaku, a fifth idea", at the end).
 
 Asked for on 27 December, after Inkpurr's ([inkpurr-own-design](../inkpurr-own-design/README.md)):
 forget the cover paintings and design each from who the boss is. Every sheet
@@ -162,6 +162,9 @@ bells also give every loud skill a clear windup. D has the bigger face and the
 warmer colors, but at phone size its outline can be taken for an armchair.
 
 ## Snoozaku, a fifth idea: the dream vacuum cleaner
+
+**Decided: today's Snoozaku stays** ("Giữ con cũ cho snoozaku"). E is not
+built; its sheet is the record.
 
 ![Snoozaku E, beside today's](snoozaku-3.webp)
 
