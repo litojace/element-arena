@@ -14,6 +14,8 @@ interface Look {
   tall: number;
   /** How far it reaches toward the viewer. */
   length: number;
+  /** How far behind the feet's line it starts: under a round foot. */
+  under: number;
   /** Percent of the panel's width beside the lamp at which it falls as far
    *  to the side as the figure is tall: more, the further back the lamp is. */
   aside: number;
@@ -26,6 +28,7 @@ interface Look {
 const SOFT: Look = {
   tall: 150,
   length: 0.36,
+  under: 0,
   aside: 9,
   spread: 0.06,
   dark: [0.7, 0.3],
@@ -34,6 +37,7 @@ const SOFT: Look = {
 const CLEAR: Look = {
   tall: 320,
   length: 0.72,
+  under: 0.05,
   aside: 18,
   spread: 0.012,
   dark: [0.88, 0.72],
@@ -99,7 +103,7 @@ export function castShadow(
     ((figure.left + figure.right) / 2 - picture.left) * perUnit;
   const node = el("canvas", "sc-cast", {
     left: `${spot.x}%`,
-    bottom: `${spot.bottom}%`,
+    bottom: `${spot.bottom + look.under * spot.height}%`,
     height: `${(spot.height * tall) / (figure.bottom - figure.top)}%`,
     translate: `${(-100 * middle) / width}% 0`,
     "--lean": shadowLean(spot.x, lamp, look.aside).toFixed(3),

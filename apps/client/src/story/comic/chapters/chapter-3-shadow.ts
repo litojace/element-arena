@@ -19,6 +19,8 @@ const inkpurr = {
   pose: "sit",
   lamp: LANTERN,
   clearShadow: true,
+  // (That one starts at its foot: a second would lie on its lit side.)
+  noShadow: "painted",
 } satisfies Partial<ComicActor>;
 
 /** The two rows of panel 12: the friends round the real one, and the copies
