@@ -26,6 +26,7 @@ import {
   opensTorso,
 } from "./front-arms";
 import { drawsTorso, layArm, onItsTorso } from "./lay-arm";
+import { EARS, laySpreadEars } from "./lay-parts";
 import { liesWhen } from "./limb-roots";
 import { onTorso } from "./on-torso";
 import { ALL_PARTS } from "./parts-shown";
@@ -78,6 +79,10 @@ const inkOver = (
     (on) => layArm(studio, arms, p, pose, { on, inked: true }),
     things,
   );
+const wider =
+  (draw: Draw): Draw =>
+  (on) =>
+    grown(on, () => draw(on));
 /** Those of its arms that nothing of its own may cover past the elbow. */
 export const armsOnTop = (studio: Studio, p: Placed) =>
   (p.arms ?? []).filter((pose) => !pose.from && onItsTorso(studio, p, pose));
@@ -189,13 +194,14 @@ function drawHugOverScarf(
   arms: Arms,
   p: Placed,
   hugs: Draw,
-  forearms: readonly ArmPose[],
+  { forearms, near }: Record<"forearms" | "near", readonly ArmPose[]>,
 ) {
   if (!wearsScarf(p.id as Armed)) return;
   drawWithin(studio.c, hugs, drawsScarf(studio, p));
   // (Masked by the bag alone: the scarf's edge would leave a hairline.)
   for (const pose of forearms)
     drawFrontForearm(studio, arms, p, pose, { on: [hugs], within: true });
+  for (const pose of near) inkOver(studio, arms, p, pose, hugs);
 }
 /** Under that band, from its chest to its back, in the body's own art units. */
 const SCARF_BAND = [
@@ -259,7 +265,8 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
       ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
       leg = { ...bent, lies, ahead };
     drawBentLeg(studio.c, leg);
-    if (overBody)
+    // (A sole toward us has its line all round: it grows out of nothing.)
+    if (overBody && pose.toes !== "up")
       drawWithin(
         studio.c,
         drawsTorso(studio, p),
@@ -288,22 +295,39 @@ export function drawFigure(
   /** Draws what it hugs, under its near arm (engine/holding.ts). */
   hugs?: Draw,
 ) {
-  const { flame, tail } = p.turned ?? {};
+  const { flame, tail, ears } = p.turned ?? {};
   if (tail)
     drawTurned(studio, p, "tail", studio.figures.joint(p.id, "tail"), tail);
+  if (ears) drawEarsOut(studio, p, ears);
+  const turned: readonly Part[] = [
+    ...(tail ? (["tail"] as const) : []),
+    ...(flame ? (["flame"] as const) : []),
+    ...(ears ? EARS : []),
+  ];
   drawBody(
     studio,
     arms,
     p,
-    p.turned
-      ? ALL_PARTS.filter((part) => !(p.turned as Turned)[part])
+    turned.length
+      ? ALL_PARTS.filter((part) => !turned.includes(part))
       : ALL_PARTS,
     hugs,
   );
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
   studio.built?.push({ p, view: studio.c.getTransform() });
 }
-type Turned = Partial<Record<Part, number>>;
+/** Behind its head, as they are. */
+function drawEarsOut(studio: Studio, p: Placed, by: number) {
+  const { c, figures } = studio,
+    neck = figures.joint(p.id, "head"),
+    at = placeOf(studio, p, neck);
+  c.save();
+  c.translate(at.x, at.y);
+  c.rotate(neck.turn);
+  laySpreadEars(studio, p, by);
+  c.restore();
+  figures.drawAgain();
+}
 function browOf(studio: Studio, p: Placed) {
   const neck = studio.figures.joint(p.id, "head");
   return {
@@ -379,7 +403,7 @@ function drawBody(
           shadeOnBag(studio, p, bendArm(studio, p, pose));
         const bent = drawWhole(studio, arms, p, pose);
         if (hugs && near.includes(pose))
-          inkOver(studio, arms, p, pose, (on) => grown(on, () => hugs(on)));
+          inkOver(studio, arms, p, pose, wider(hugs));
         if (p.id === "pyranda" && pose.arm === "armL" && !pose.bones)
           drawStrap(studio, p, bent);
       },
@@ -414,7 +438,7 @@ function drawBody(
     draw();
   }
   upTo(order.length);
-  if (hugs) drawHugOverScarf(studio, arms, p, hugs, before);
+  if (hugs) drawHugOverScarf(studio, arms, p, hugs, { forearms: before, near });
   for (const pose of near)
     if (pose.bones) drawOverScarf(studio, arms, p, pose);
     else if (!underScarf(studio, p, pose)) drawPast(studio, arms, p, pose);

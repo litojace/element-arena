@@ -32,22 +32,31 @@ export function drawCreases(
 }
 
 /** The end of an arm or a leg that comes over something from behind it: low
- *  and round, nothing marked on it. Its middle is at (0, 0). */
+ *  and round, a paw's two creases down to its edge if it is `creased`. Its
+ *  middle is at (0, 0). */
 export function drawGrip(
   c: CanvasRenderingContext2D,
-  { middle, sole, ink }: LimbFur,
+  fur: LimbFur,
   /** Half as wide as it is, and half as high. */
-  { half, high }: { half: number; high: number },
+  { half, high, creased }: { half: number; high: number; creased?: boolean },
   outline: number,
 ) {
+  const { ink } = fur,
+    [top, under] = creased ? [fur.tip, fur.middle] : [fur.middle, fur.sole];
   const shape = new Path2D(
     `M${-half} ${0.1 * high}Q${-half} ${-high} 0 ${-high}Q${half} ${-high} ${half} ${0.1 * high}Q${half} ${high} 0 ${high}Q${-half} ${high} ${-half} ${0.1 * high}Z`,
   );
   const light = c.createLinearGradient(0, -high, 0, high);
-  light.addColorStop(0, middle);
-  light.addColorStop(1, sole);
+  light.addColorStop(0, top);
+  light.addColorStop(1, under);
   c.fillStyle = light;
   c.fill(shape);
+  if (creased) {
+    c.save();
+    c.clip(shape);
+    drawCreases(c, fur, half);
+    c.restore();
+  }
   c.strokeStyle = ink;
   c.lineWidth = outline;
   c.lineJoin = "round";

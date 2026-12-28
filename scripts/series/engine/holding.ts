@@ -8,6 +8,12 @@ import { ART_IN_RIG, type Studio } from "./studio";
 import { mix } from "./time";
 
 const FRONT_LOWER = 3.6;
+/** Where one that is hugged is, from its body: from the side far enough ahead
+ *  that the near arm's line is clear of the chestnuts. */
+export const HUGGED = {
+  front: { x: 0, y: 9 },
+  side: { x: 13.4, y: 9 },
+} as const;
 /** Where the middle of its paper is, and how it is tipped: it goes where the
  *  body goes. */
 export function bagAt(studio: Studio, p: Placed): Point & { turn: number } {
@@ -98,7 +104,7 @@ export function pawOnBag(
 /** Canvas points the place's units, about: what a blur is given in. */
 const SHARP = 3;
 /** The paper's own edges, from its middle in its art's units. */
-const PAPER = { x: -18.6, y: -13, w: 37.2, h: 26 } as const;
+const PAPER = { x: -19.4, y: -13, w: 38.8, h: 26 } as const;
 /** An arm's soft shadow on the paper, before the arm: that sets it off. */
 export function shadeOnBag(studio: Studio, p: Placed, arm: BentArm) {
   const { c } = studio,

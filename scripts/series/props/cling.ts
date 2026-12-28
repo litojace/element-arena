@@ -10,6 +10,7 @@
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { Part } from "../../../apps/client/src/animation/assets";
+import { mixHex } from "../../../apps/client/src/champion-markings";
 import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import {
   bend,
@@ -53,7 +54,13 @@ const BELLY = "#fff6da";
 const PEN = `stroke="${dark}" stroke-width=".68" stroke-linejoin="round" stroke-linecap="round"`;
 /** From the side, belly up: flat where the wood presses it. */
 const bodyArt = `<defs><linearGradient id="cling-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc78"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="#d49a33"/></linearGradient></defs><path d="M-16 9C-15 4.6 -10 2.8 -4 2.7C3 2.6 10 2.6 14.5 4.6C20 7.4 20.6 16 17 21.6C13 27.4 3 28.6 -5 27C-13 25.4 -17.6 17 -16 9Z" fill="url(#cling-coat)" ${PEN}/><path d="M-7 3C-6.6 9.4 -2.8 13.4 2.2 13.4C7.2 13.4 11 9.6 11.4 3.6C7 2.7 -1 2.7 -7 3Z" fill="${BELLY}"/>`;
+/** The scarf round a neck that lies along the wood, for one on its bones: its
+ *  end hangs straight down, as the tail does. Its own cloth and bolt. */
+const { accent } = voltkitPolished.palette!;
+const scarfArt = `<defs><linearGradient id="cling-cloth" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="31"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="${mixHex(accent, dark, 0.5)}"/></linearGradient></defs><path d="M-14.3 3.4L-10.3 2.6C-9.4 11 -7 18.6 -3.6 24.4L-7 25.6C-10.8 19 -13.4 11.4 -14.3 3.4Z" fill="url(#cling-cloth)" ${PEN}/><path d="M-9.4 11.4C-3 12.6 2.2 20 -.4 33.4C-4.6 31 -8 27.4 -9.6 22Z" fill="url(#cling-cloth)" ${PEN}/><path d="M3 -8.5L-4.4 .5H-.6L-3 8.5L4.8 -1.5H1Z" transform="translate(-3.5 22.4) scale(.36)" fill="#ffd24a" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
 const BODY_PAPER = { x: -19, y: 0, w: 42, h: 32 } as const;
+/** Its scarf hangs lower than its belly. */
+const SCARF_PAPER = { ...BODY_PAPER, h: 37 } as const;
 const HEAD: readonly Part[] = [
   ...(["earFar", "head", "ears", "eyes", "flame"] as const),
 ];
@@ -80,7 +87,7 @@ const ARMS = {
 /** The same two on their bones: the far one shows between the cheek and the
  *  near one, which leaves the body well past the scarf. */
 const BUILT_ARMS = {
-  far: { ...ARMS.far, from: { x: -10.4, y: 8.6 }, paw: { x: -14.2, y: -3.4 } },
+  far: { ...ARMS.far, from: { x: -10.4, y: 8.6 }, paw: { x: -16, y: -3.4 } },
   near: { ...ARMS.near, from: { x: -7.4, y: 10.2 }, paw: { x: -3.6, y: -3.2 } },
 } as const;
 interface Leg {
@@ -115,7 +122,7 @@ const longOf = (...[hip, knee, ankle]: [Point, Point, Point]) =>
   LEG.long;
 /** The far ones' ends over the wood: a paw's and a foot's width. */
 const GRIPS = {
-  arm: { half: 7.6, high: 8 },
+  arm: { half: 7.6, high: 8, creased: true },
   leg: { half: FOOT.half, high: 8.6 },
 } as const;
 /** For engine/construction.ts: the same torso as standing, on its back, its
@@ -129,7 +136,10 @@ const UP: Point = { x: 0, y: -1 };
 const TAIL_ROOT: Point = { x: 17, y: 17 };
 
 export async function paintCling() {
-  const body = await rasterize("the body that clings", bodyArt, BODY_PAPER, 24);
+  const [body, scarf] = await Promise.all([
+    rasterize("the body that clings", bodyArt, BODY_PAPER, 24),
+    rasterize("the scarf that hangs", scarfArt, SCARF_PAPER, 24),
+  ]);
   return {
     draw(studio: Studio, p: Placed, at: Cling, t: number, pole: Picture) {
       const { c } = studio,
@@ -192,13 +202,14 @@ export async function paintCling() {
         lay(studio, p, parts, joint);
         c.restore();
       };
-      const drawTorso = (on: CanvasRenderingContext2D) => {
+      const onBody = (picture: Picture) => (on: CanvasRenderingContext2D) => {
         on.save();
         on.translate(p.x, p.y);
         on.scale(s, s);
-        put(on, body);
+        put(on, picture);
         on.restore();
       };
+      const drawTorso = onBody(body);
       /** What comes over the wood from behind: only its round end shows. */
       const over = (kind: "arm" | "leg", to: Point) => {
         c.save();
@@ -235,7 +246,7 @@ export async function paintCling() {
           ...{ who: "voltkit", part: arm, long: bent.long, joints },
           ...{ lies, overBody: way === "near" },
         });
-        drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0 });
+        drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0, bare: true });
         return bent;
       };
       const farArm = at.onBones ? builtArm("far") : arm(ARMS.far);
@@ -254,9 +265,13 @@ export async function paintCling() {
         };
         drawStaticFur(c, t + 3, { ...middle, rx: 27 * s, ry: 24 * s }, p.fluff);
       }
-      if (at.onBones) builtArm("near");
-      else arm(ARMS.near);
-      laid(["scarf"], "scarf", at.scarf);
+      if (at.onBones) {
+        builtArm("near");
+        onBody(scarf)(c);
+      } else {
+        arm(ARMS.near);
+        laid(["scarf"], "scarf", at.scarf);
+      }
       laid(HEAD, "head", at.neck);
       studio.figures.drawAgain();
       studio.built?.push({ p, view: c.getTransform(), torso: TORSO });

@@ -7,7 +7,7 @@
  * changes sides only while it is clear above the lid, where neither covers.
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
-import { lay } from "../engine/lay-parts";
+import { EARS, lay, turnAbout } from "../engine/lay-parts";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
@@ -69,7 +69,6 @@ const backArt = shouldersArt.replace(/<path d="M10 6C24.*$/, "");
 const SHOULDERS_PAPER = { x: -52, y: -6, w: 104, h: 106 } as const;
 
 const HEAD: readonly Part[] = ["head", "eyes"];
-const EARS: readonly Part[] = ["earFar", "ears"];
 /** The forearms, in its fur and its pen. */
 const ARM = {
   wide: 10.5,
@@ -107,16 +106,6 @@ export async function paintOverTheLid() {
     rasterize("the back", backArt, SHOULDERS_PAPER, 8),
   ]);
 
-  /** Turn the pen by `angle` about a point `at`. */
-  function turnAbout(
-    c: CanvasRenderingContext2D,
-    at: { x: number; y: number },
-    angle: number,
-  ) {
-    c.translate(at.x, at.y);
-    c.rotate(angle);
-    c.translate(-at.x, -at.y);
-  }
   /** The ear by the lid's end: it stops at the wood, a little flat there. */
   function drawBentEar(studio: Studio, p: Placed, at: OverTheLid) {
     const { c } = studio,

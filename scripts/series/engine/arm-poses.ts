@@ -52,7 +52,7 @@ export const SIDE = {
   /** The far one there: behind its body and its legs. */
   farLap: { upper: -14, fore: 74 },
   /** Round a bag or a box it holds against its body. */
-  holds: { upper: 4, fore: 80 },
+  holds: { upper: 4, fore: 71 },
   /** The far one there, all of it behind the bag. */
   farHolds: { upper: 4, fore: 50 },
   /** Straight at something, a little below the shoulder. */

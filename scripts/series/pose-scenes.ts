@@ -71,6 +71,10 @@ const HUSHES: OverTheLid = {
   tail: { sway: 0.4, low: 0 },
   farArm: { upper: 100, fore: 168, aside: 22 },
 };
+/** How high on it a box on its crown stands, just above its goggles, against
+ *  how tall it is; and how far that presses its ears outward. */
+const ON_CROWN = 0.755,
+  EARS_OUT = 0.95;
 const STILL = { hop: 0, tip: 0, lid: 0 } as const;
 
 export async function paintPoseScenes(studio: Studio) {
@@ -102,8 +106,8 @@ export async function paintPoseScenes(studio: Studio) {
         pole,
       ),
     boxOnHead(p, arms) {
-      drawFigure(studio, arms, p);
-      boxAt(p.x, p.y - p.tall * 0.86);
+      drawFigure(studio, arms, { ...p, turned: { ears: EARS_OUT } });
+      boxAt(p.x, p.y - p.tall * ON_CROWN);
     },
     raps(p, arms) {
       boxAt(BOX_AT.x, BOX_AT.y);

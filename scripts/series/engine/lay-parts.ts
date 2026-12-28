@@ -31,3 +31,37 @@ export function lay(
   );
   c.restore();
 }
+
+/** Turn the pen by `angle` about a point `at`. */
+export function turnAbout(
+  c: CanvasRenderingContext2D,
+  at: { x: number; y: number },
+  angle: number,
+) {
+  c.translate(at.x, at.y);
+  c.rotate(angle);
+  c.translate(-at.x, -at.y);
+}
+/** The two parts that ears are, whichever way one faces. */
+export const EARS: readonly Part[] = ["earFar", "ears"];
+/** Where Voltkit's ears bend from the front, from its neck, in rig units. */
+const EAR_ROOT = { x: 21.4, y: -13.7 } as const;
+/** Both of Voltkit's ears from the front, pressed outward `by` radians by what
+ *  is on its head. The pen is at its neck. */
+export function laySpreadEars(studio: Studio, p: Placed, by: number) {
+  const { c } = studio,
+    size = studio.sizeOf(p);
+  for (const [half, side] of [
+    ["left", -1],
+    ["right", 1],
+  ] as const) {
+    c.save();
+    turnAbout(
+      c,
+      { x: side * EAR_ROOT.x * size, y: EAR_ROOT.y * size },
+      side * by,
+    );
+    lay(studio, p, EARS, "head", half);
+    c.restore();
+  }
+}

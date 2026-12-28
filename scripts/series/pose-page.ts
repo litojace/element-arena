@@ -9,7 +9,7 @@ import { drawFigure } from "./engine/figure";
 import { opensTorso } from "./engine/front-arms";
 import type { FigurePose } from "./engine/figures";
 import { loadFonts, type FontUrls } from "./engine/fonts";
-import { hugged } from "./engine/holding";
+import { hugged, HUGGED } from "./engine/holding";
 import { ALL_PARTS } from "./engine/parts-shown";
 import type { Placed } from "./engine/stage";
 import { createStudio } from "./engine/studio";
@@ -60,9 +60,7 @@ export async function openPosePage(fonts: FontUrls) {
           holds: shown.bag
             ? {
                 ...{ what: "chestnuts", hugged: true },
-                ...(shown.facing === "down"
-                  ? { x: 0, y: 9 }
-                  : { x: 10.6, y: 9 }),
+                ...HUGGED[shown.facing === "down" ? "front" : "side"],
               }
             : undefined,
         };

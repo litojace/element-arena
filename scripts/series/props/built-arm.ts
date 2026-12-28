@@ -37,6 +37,8 @@ export interface BuiltArm extends BentArm {
   /** Only its forearm, or its crook: over the torso. Or only what of that
    *  torso's side is below the two, under them. */
   only?: "forearm" | "crook" | "flank";
+  /** Nothing it wears covers its shoulder, as a scarf else does. */
+  bare?: boolean;
   /** Its whole line, up to the shoulder too: over what is not its own fur. */
   inked?: boolean;
 }
@@ -46,11 +48,12 @@ const ROOT = { behind: 10, far: 3, across: 2 } as const;
 /** So far past the joint (less than 0) the two lines of an open one begin, the
  *  one inside the elbow and the other; and how long they take to their full
  *  weight. (Voltkit's come out from under its scarf as they are.) */
+const BARE = { inside: 0.5, outside: 2, thins: 10 } as const;
 const OPEN: Record<Armed, { inside: number; outside: number; thins: number }> =
   {
     voltkit: { inside: -2.5, outside: -1.5, thins: 0 },
-    pyranda: { inside: 0.5, outside: 2, thins: 10 },
-    mossloth: { inside: 0.5, outside: 2, thins: 10 },
+    pyranda: BARE,
+    mossloth: BARE,
   };
 /** Steps of one length along its middle: the fur's tones go by them. */
 const STEPS = 40;
@@ -137,7 +140,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
         : wholeArm(jointed, runsOn);
     inFur(pathOf(only === "forearm" && crook ? forearm(jointed) : shape));
     if (lies === "across" && !arm.inked && !only) {
-      const { inside, outside, thins } = OPEN[who],
+      const { inside, outside, thins } = arm.bare ? BARE : OPEN[who],
         into = edgeOf(jointed, "inner", inside),
         round = roundPaw(jointed),
         back = edgeOf(jointed, "outer", outside);

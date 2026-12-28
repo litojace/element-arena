@@ -50,8 +50,13 @@ export interface Placed {
     rests?: { x: number; y: number; down?: number };
   };
   /** Parts turned further than the rig lets them, in radians: goggles that
-   *  have slipped (headwear never moves there), a tail that lies about. */
-  turned?: { readonly flame?: number; readonly tail?: number };
+   *  have slipped (headwear never moves there), a tail that lies about, both
+   *  ears from the front pressed outward by what is on its head. */
+  turned?: {
+    readonly flame?: number;
+    readonly tail?: number;
+    readonly ears?: number;
+  };
   /** Arms the scene bends itself: the rig's own stay out of sight. */
   arms?: readonly ArmPose[];
   /** And its legs, both or none, as the arms (engine/legs.ts). */
