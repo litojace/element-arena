@@ -260,10 +260,9 @@ import {
 import {
   RIVER_LAMPS,
   drawFieldLife,
-  drawRiver,
-  drawRiverLights,
   liveDrawables,
 } from "./plaza-surround-art";
+import { drawRiver, drawRiverLights } from "./plaza-river";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
