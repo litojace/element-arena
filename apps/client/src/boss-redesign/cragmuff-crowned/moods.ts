@@ -23,10 +23,10 @@ const both = (nose: number, outer: number): EyeSet["brows"] => [
   [nose, outer],
 ];
 /** Stern, but at ease. */
-const EASY = both(6, -2);
+const EASY = both(9, -1);
 export const EYES: Record<Expression, EyeSet> = {
   idle: {
-    eye: { lid: 0.36, tilt: 0.42, lower: 0.06, drop: 0.08, pupil: 0.9 },
+    eye: { lid: 0.3, tilt: 0.34, lower: 0.06, drop: 0.06, pupil: 0.9 },
     brows: EASY,
   },
   closed: { eye: "closed", brows: EASY },
