@@ -8,6 +8,7 @@ instead, and fell asleep over them. Its code is
 
 - [The sheet the lead approved](snoozaku-moon-2.webp), and
   [the first round](snoozaku-moon-1.webp)
+- [Every picture that shows it](snoozaku-pictures.md)
 - Its raid, in motion: [High](snoozaku-raid-high.mp4), [Low](snoozaku-raid-low.mp4)
 
 ## Far to near
@@ -52,6 +53,32 @@ The same in every view, only the cap changes its place (`stand.ts`):
 - The long cap goes round the outside of the face (`ROUND` in
   `boss-skills/snoozaku/cap-line.ts`): straight down its lane it hid an eye.
 - A Spire captain that borrows the attack keeps version 1's drawing.
+
+## Its marks, for the comics
+
+In the battle's pixels at scale 1, held still at rest. `x` is from its middle,
+screen right positive; "up" is above the point on the floor under it. Side is
+facing screen right: facing left mirrors all of it, so the cap and the lamp
+change sides.
+
+| View           | Eyes                | Mouth       | Lamp's star    | Cap's brim, its bob           | All of it                |
+| -------------- | ------------------- | ----------- | -------------- | ----------------------------- | ------------------------ |
+| Front          | x −42 and 42, up 84 | x 0, up 47  | x −145, up 191 | x 70, up 205; x 123, up 218   | x −151 to 147, up to 275 |
+| Three-quarters | x −13 and 54, up 84 | x 26, up 47 | x −131, up 169 | x 57, up 215; x 104, up 235   | x −137 to 126, up to 288 |
+| Side           | x 12, up 84 (one)   | x 37, up 47 | x −84, up 156  | x 31, up 220; x 60, up 245    | x −98 to 102, up to 295  |
+| Behind         | none                | none        | x 145, up 180  | x −70, up 205; x −123, up 221 | x −146 to 151, up to 276 |
+
+- An eye is 58 wide in front, 51 at three-quarters and 38 from the side.
+- "All of it" is its cloud, moon and cap; the lamp's star reaches about 20
+  further out. The Zs rise out of the hollow to about 270.
+- The net hangs between the horns, x 0, up 177: the sheep on the lamp's side,
+  the goldfish in the middle, the boat on the cap's side. Torn, the goldfish
+  floats highest, up 260.
+- Its face is low, under the hollow: a bubble's tail aims at the mouth from the
+  side, never down through the net.
+
+Eyes, mouth, brim, lamp and net are worked out from the rig (`stand.ts`), the
+whole from its painted pieces.
 
 ## Cost, and the levels
 
