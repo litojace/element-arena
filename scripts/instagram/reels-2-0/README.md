@@ -202,7 +202,7 @@ The owner, on a fight with a big moment every second: "reel cho nhịp độ ch�
 xíu, nhanh quá nên bị rối". The game keeps its own speed; there is less in the
 film, and more air (`pace.ts`, `tests/unit/reels-2-0-pace.test.ts`):
 
-- Four or five big moments in about 18 s, two of them the boss's. Between two of them (from the
+- Four or five big moments in a film, two of them the boss's. Between two of them (from the
   last piece of one to the warning or the cast of the next) at least 1.5 s of
   plain fighting.
 - The camera goes from one picture to the next in 0.8 to 1 s, between two big
