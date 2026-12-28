@@ -841,13 +841,8 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
         reduced ? 0 : Math.sin(t * 5) * 0.04,
         true,
       );
-    // Pips for teammate hits, and a bar for the mash (solo) and time left.
-    for (let i = 0; i < TIDEWYRM.prison.hits; i++)
-      g.fillStyle(i < prison.hits ? 0xffd65b : 0x0c1b32, 1).fillCircle(
-        prison.x - 18 + i * 18,
-        prison.y - 72,
-        6,
-      );
+    // A bar for the mash (solo) and time left; teammates' hits are pips over
+    // the name (battle/head-marks/).
     // In a story's phase a friend waits for you: no mashing out, no clock.
     if (r.story?.rescue) continue;
     g.fillStyle(0x0c1b32, 0.9).fillRect(prison.x - 36, prison.y + 40, 72, 7);

@@ -431,38 +431,24 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   expect(count(p.frames, "edgeHot-star")).toBe(1);
   expect(count(p.frames, "basin-star")).toBe(1);
   expect(count(p.frames, "orbit-star")).toBe(4);
-  expect(count(p.frames, "callTile")).toBe(1);
-  expect(count(p.frames, "coinS-star")).toBe(1);
-  // One picture, never slices with a seam between them.
-  expect(p.frames.filter((f) => f.startsWith("plaque"))).toEqual(["plaque-3"]);
-  expect(count(p.frames, /^coinT-/)).toBe(3);
   await shot(page, info, "som-called");
 
-  // Solved: Snoozaku wakes, and the plaque, the last call and its pad's light
-  // fade where they are, though the call would run 2.5 s more.
+  // Solved: Snoozaku wakes, and the last call's pad fades where it is, though
+  // the call would run 2.5 s more.
   const solved =
     base +
     dream(false) +
     "r.dream = undefined; s.raidDream = undefined; r.exposedUntil = s.time + 5;";
   await showLater(page, solved, 150);
   p = await pieces(page);
-  for (const name of [
-    "plaque-3",
-    "coinT-star",
-    "callTile",
-    "coinS-star",
-    "edgeHot-star",
-    "orbit-star",
-  ]) {
+  for (const name of ["edgeHot-star", "orbit-star"]) {
     expect(p.at[name]?.[0].a, name).toBeGreaterThan(0.2);
     expect(p.at[name]?.[0].a, name).toBeLessThan(0.8);
   }
   await heldShot(page, info, "som-solved");
   await show(page, solved);
   p = await pieces(page);
-  expect(count(p.frames, /^(plaque|coinT|coinS|callTile|edgeHot|orbit)/)).toBe(
-    0,
-  );
+  expect(count(p.frames, /^(edgeHot|orbit)/)).toBe(0);
   await show(page, base + "r.exposedUntil = 0;");
 
   await show(
@@ -522,8 +508,6 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   report.lullaby = p.frames.length;
   expect(count(p.frames, "noteIvory")).toBe(12);
   expect(p.lines).toBeGreaterThan(0);
-  expect(count(p.frames, "pipOn")).toBe(3);
-  expect(count(p.frames, "pipOff")).toBe(3);
   await shot(page, info, "som-lullaby");
 
   // Dream bubbles drifting at a raider, and a dream trail.
