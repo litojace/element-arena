@@ -30,6 +30,8 @@ interface Expression {
   eyes: [EyeLook, EyeLook] | Shut;
   brows: [Brow, Brow];
   thick?: number;
+  /** What glows along its brows, where dark ones would be lost on the soot. */
+  glow?: string;
   colors?: EyeColors;
 }
 const both = (look: Partial<EyeLook>): [EyeLook, EyeLook] => {
@@ -135,7 +137,8 @@ const EXPRESSIONS = {
       [-15, -1, 11],
       [-15, -1, 11],
     ],
-    thick: 5.4,
+    thick: 5.8,
+    glow: "#ff9a2e",
     colors: COALS,
   },
 } satisfies Record<string, Expression>;
@@ -159,6 +162,7 @@ function paintBrow(
   side: number,
   [inner, middle, outer]: Brow,
   thick: number,
+  glow?: string,
 ) {
   const y = at.y - 26,
     // Its outer end stays on the paper as the face turns away.
@@ -179,6 +183,7 @@ function paintBrow(
       };
     }),
     brow = ribbon(nodes);
+  if (glow) line(ctx, brow, glow, 5);
   ctx.fillStyle = LINE;
   ctx.fill(brow);
   line(ctx, brow, LINE, 1.2);
@@ -241,6 +246,7 @@ export function paintEyes(ctx: Ctx, view: number, name: ExprName) {
     eyes,
     brows,
     thick = 3.4,
+    glow,
     colors = HONEY,
   }: Expression = EXPRESSIONS[name];
   for (const { i, side, at } of eyesIn(view)) {
@@ -254,6 +260,6 @@ export function paintEyes(ctx: Ctx, view: number, name: ExprName) {
     else paintEye(ctx, { x: 0, y: 0 }, side, colors, eyes[i]);
     ctx.restore();
     // Round the corner of its face it would only be a speck.
-    if (at.facing > 0.3) paintBrow(ctx, at, side, brows[i], thick);
+    if (at.facing > 0.3) paintBrow(ctx, at, side, brows[i], thick, glow);
   }
 }
