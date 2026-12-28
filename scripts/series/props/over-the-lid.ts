@@ -17,19 +17,13 @@ import { BONES, SHOULDERS, type Bones } from "../engine/skeleton";
 import { BASE, drawBentEar } from "./bent-ear";
 import { drawBuiltArm } from "./built-arm";
 import { BROW } from "../engine/figure";
-import { LIMB_FURS } from "./furs";
 import { drawLimb } from "./limb";
-import { drawAsOne, INSET, stretch } from "./one-line";
-import { drawCreases } from "./paw-marks";
 
 export interface PawAt {
   x: number;
   /** How far it is off the lid's edge: up, or down behind the box. */
   up: number;
   before: boolean;
-  /** Off the lid, `up` over it, the forearm before the face's edge: its
-   *  elbow leans on the lid's end. */
-  lifted?: boolean;
   /** Over the lid's front edge under the chin, which lies on it: that line
    *  stays whole. */
   underChin?: boolean;
@@ -48,7 +42,7 @@ export interface OverTheLid {
   /** The arm by the lid's end on its bones (engine/skeleton.ts), from its
    *  shoulder behind the box; and how far that body is to the side of its
    *  neck, which leans over to the wood. */
-  farArm?: Bones & { aside: number };
+  farArm: Bones & { aside: number };
   /** The tail: its sway, and how far it is still down behind the table. */
   tail: { sway: number; low: number };
 }
@@ -63,11 +57,9 @@ export function pawLands(t: number, x: number, at: number): PawAt {
 const PEN = `stroke="#64431b" stroke-linejoin="round" stroke-linecap="round"`;
 const pawArt = `<defs><linearGradient id="paw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd566"/><stop offset="1" stop-color="#ffefc0"/></linearGradient></defs><path d="M-9 -8C-9 -13.5 9 -13.5 9 -8L8.5 4C8 9.5 -8 9.5 -8.5 4Z" fill="url(#paw)" ${PEN} stroke-width="1.25"/><path d="M-3.4 1.4V7M3.4 1.4V7" fill="none" ${PEN} stroke-width="1.5" opacity=".55"/>`;
 const PAW_PAPER = { x: -12, y: -16, w: 24, h: 28 } as const;
-/** From its neck, at (0, 0): the back, and the arm bent round the box. */
-const shouldersArt = `<defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ffcb47"/><stop offset="1" stop-color="#cf9a34"/></linearGradient><linearGradient id="back" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6b13e"/><stop offset="1" stop-color="#c48f30"/></linearGradient></defs><path d="M-24 0C-36 10 -39 34 -38 96L39 96C40 40 38 10 26 0Z" fill="url(#back)" ${PEN} stroke-width="1.25"/><path d="M10 6C24 -4 40 2 46 16C51 28 52 40 45 45C37 50 24 46 14 42Z" fill="url(#fur)" ${PEN} stroke-width="1.25"/>`;
-/** The back alone, where that arm is on its bones. */
-const backArt = shouldersArt.replace(/<path d="M10 6C24.*$/, "");
-const SHOULDERS_PAPER = { x: -52, y: -6, w: 104, h: 106 } as const;
+/** From its neck, at (0, 0). */
+const backArt = `<defs><linearGradient id="back" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6b13e"/><stop offset="1" stop-color="#c48f30"/></linearGradient></defs><path d="M-24 0C-36 10 -39 34 -38 96L39 96C40 40 38 10 26 0Z" fill="url(#back)" ${PEN} stroke-width="1.25"/>`;
+const BACK_PAPER = { x: -52, y: -6, w: 104, h: 106 } as const;
 
 const HEAD: readonly Part[] = ["head", "eyes"];
 /** The forearms, in its fur and its pen. */
@@ -77,9 +69,6 @@ const ARM = {
   pen: "#64431b",
   edge: 1.25,
 } as const;
-/** The one propped on its elbow, as the game's arms are (soft-arm.ts): half as
- *  wide as it is at the elbow, and at the paw. In the body's art units. */
-const FOREARM = { half: 7.6, tip: 7 } as const;
 /** The paws' ends, against the drawing above: as wide as the game's arms. */
 const PAW_SIZE = 0.82;
 /** The far edge of the lid: what is behind the box ends there. */
@@ -94,10 +83,9 @@ const SHOULDER_DOWN = 8;
 const TAIL = { x: 34, y: 49, turn: -0.42 } as const;
 
 export async function paintOverTheLid() {
-  const [paw, shoulders, back] = await Promise.all([
+  const [paw, back] = await Promise.all([
     rasterize("paw", pawArt, PAW_PAPER, 12),
-    rasterize("shoulders", shouldersArt, SHOULDERS_PAPER, 8),
-    rasterize("the back", backArt, SHOULDERS_PAPER, 8),
+    rasterize("the back", backArt, BACK_PAPER, 8),
   ]);
 
   function drawHead(studio: Studio, p: Placed, at: OverTheLid) {
@@ -136,34 +124,6 @@ export async function paintOverTheLid() {
     drawLimb(c, { from: { x, y }, to: { x, y: foot } }, ARM);
     c.restore();
   }
-  /** A forearm up from its elbow on the lid: both of its ends are round. */
-  function drawPropped(
-    c: CanvasRenderingContext2D,
-    elbow: Point,
-    paw: Point,
-    size: number,
-  ) {
-    const unit = size * BODY_ART_IN_RIG,
-      fur = LIMB_FURS.voltkit.arm,
-      long = Math.hypot(paw.x - elbow.x, paw.y - elbow.y) / unit,
-      { half, tip } = FOREARM;
-    c.save();
-    c.translate(elbow.x, elbow.y);
-    c.rotate(Math.atan2(elbow.x - paw.x, paw.y - elbow.y));
-    c.scale(unit, unit);
-    const coat = c.createLinearGradient(0, -half, 0, long);
-    coat.addColorStop(0, fur.root);
-    coat.addColorStop(1, fur.tip);
-    const shape = stretch(
-      ...([{ x: 0, y: 0 }, half - INSET] as const),
-      ...([{ x: 0, y: long }, tip - INSET] as const),
-    );
-    drawAsOne(c, [shape], fur.ink, coat);
-    c.clip(shape);
-    c.translate(0, long);
-    drawCreases(c, fur, tip);
-    c.restore();
-  }
   function drawPaw(c: CanvasRenderingContext2D, at: { x: number; y: number }) {
     c.save();
     c.translate(at.x, at.y);
@@ -199,18 +159,12 @@ export async function paintOverTheLid() {
         i ? -1 : 1,
       );
       studio.armsDrawn.push({ ...bent, arm });
-      if (it.lifted) {
-        // The shoulder is behind the cheek: the forearm is what shows.
-        drawPropped(c, bent.elbow, bent.paw, size);
-        return;
-      }
       if (!underChin) drawForearm(c, bent.paw.x, bent.paw.y, before);
       drawPaw(c, bent.paw);
     });
   }
   /** One arm from behind the box, out to its side and up. */
   function drawFarArm(studio: Studio, p: Placed, { neck, farArm }: OverTheLid) {
-    if (!farArm) return;
     const size = studio.sizeOf(p),
       unit = size * BODY_ART_IN_RIG,
       { upper, fore, half } = BONES.voltkit,
@@ -246,8 +200,8 @@ export async function paintOverTheLid() {
       c.restore();
       drawFarArm(studio, p, at);
       c.save();
-      c.translate(at.neck.x + (at.farArm?.aside ?? 0), at.neck.y);
-      put(c, at.farArm ? back : shoulders);
+      c.translate(at.neck.x + at.farArm.aside, at.neck.y);
+      put(c, back);
       c.restore();
       if (!at.neck.before) drawHead(studio, p, at);
       drawPaws(studio, p, at, false);

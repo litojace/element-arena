@@ -8,6 +8,7 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
+import { LISTENS } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { PEEK } from "./peeking";
 
@@ -26,23 +27,16 @@ const ballX = (t: number) => (t < PEEK.toEar ? 757 : 776);
 function overLid(t: number): OverTheLid {
   const stops = bump(t, 9.6, 10.2);
   return {
+    ...LISTENS,
     neck: {
-      x: 620,
-      y: 474.5 + 0.4 * Math.sin(t * 2.6) + 1.5 * stops,
-      turn: -0.26 + 0.02 * stops,
-      before: true,
+      ...LISTENS.neck,
+      y: LISTENS.neck.y + 0.4 * Math.sin(t * 2.6) + 1.5 * stops,
+      turn: LISTENS.neck.turn + 0.02 * stops,
     },
-    bent: 1,
-    // Hung upside down, they slipped a little.
-    askew: 0.12,
     // It twitches at what it hears.
     pricked:
       0.07 * Math.sin(t * 1.7) +
       0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
-    paws: [
-      { x: 584, up: 0, before: true },
-      { x: 650, up: 0, before: true },
-    ],
     tail: { sway: 0.07 * Math.sin(t * 1.9), low: 0 },
   };
 }

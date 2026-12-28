@@ -6,6 +6,7 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
+import { hushing, LISTENS } from "../../props/lid-poses";
 import {
   pawLands,
   type OverTheLid,
@@ -14,21 +15,11 @@ import {
 import { COLD } from "./cold-open";
 
 /** Its neck: behind the box, up over it, and with its chin on the lid. */
-const NECK = { low: 520, up: 466, down: 474.5 } as const;
+const NECK = { low: 520, up: 466, x: 602 } as const;
 const PAWS_AT = COLD.up + 0.2;
+/** How long its arm takes to be up beside its cheek. */
+const HUSHES_IN = 0.42;
 
-/** The free paw: on the lid, then up beside its mouth for "hush". */
-function freePaw(t: number): PawAt {
-  const hushes = ease(t, COLD.hush, COLD.hush + 0.24),
-    lies = pawLands(t, 622, PAWS_AT);
-  if (hushes < 0.02) return lies;
-  return {
-    x: mix(lies.x, 627, hushes),
-    up: (18 + 0.8 * Math.sin(t * 5)) * hushes,
-    before: true,
-    lifted: true,
-  };
-}
 /** A nod, and the goggles hop straight: no paw of its is that long. */
 const nods = (t: number) => bump(t, ...COLD.goggles);
 function askew(t: number) {
@@ -38,24 +29,39 @@ function askew(t: number) {
     0.13 * (1 - ease(t, hops, hops + 0.14)) - 0.05 * bump(t, hops + 0.1, to)
   );
 }
+/** Both land on the lid, then lie over its edge under the chin. */
+function pawsOnLid(t: number, down: number): PawAt[] {
+  return LISTENS.paws.map((mitt, i) => {
+    const lands = pawLands(t, mitt.x, PAWS_AT + 0.06 * (1 - i));
+    if (t < COLD.ear[0]) return lands;
+    return { ...mitt, up: mix(lands.up, mitt.up, down) };
+  });
+}
 function overLid(t: number): OverTheLid {
-  const down = ease(t, ...COLD.ear);
+  const down = ease(t, ...COLD.ear),
+    hush = ease(t, COLD.hush, COLD.hush + HUSHES_IN),
+    pose = hushing(hush),
+    { neck } = pose;
   return {
+    ...pose,
     neck: {
-      x: 602 + 16 * down,
+      x: mix(NECK.x, neck.x, down),
       y:
         mix(NECK.low, NECK.up, ease(t, COLD.up, COLD.up + 0.35)) +
-        (NECK.down - NECK.up) * down +
+        (neck.y - NECK.up) * down +
         6 * nods(t) +
         0.4 * Math.sin(t * 2.6),
-      turn: -0.26 * down,
+      turn: neck.turn * down,
       before: t >= COLD.ear[0],
     },
     bent: ease(t, COLD.ear[0], COLD.ear[1] + 0.05),
     askew: askew(t),
     pricked: 0.07 * Math.sin(t * 1.7) + 0.14 * bump(t, 2.5, 2.8),
-    paws: [pawLands(t, 584, PAWS_AT + 0.06), freePaw(t)],
-    tail: { sway: 0.07 * Math.sin(t * 1.9), low: 20 * (1 - ease(t, 0.3, 0.9)) },
+    paws: hush ? pose.paws : pawsOnLid(t, down),
+    tail: {
+      sway: pose.tail.sway + 0.07 * Math.sin(t * 1.9),
+      low: 20 * (1 - ease(t, 0.3, 0.9)),
+    },
   };
 }
 /** Its arms and legs in the air, -1 to 1. */

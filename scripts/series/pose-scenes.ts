@@ -13,6 +13,7 @@ import { dozes } from "./episodes/ep1/voltkit-asleep";
 import type { Shown } from "./pose-page";
 import { paintCling } from "./props/cling";
 import { paintFurniture, POLE, TABLE } from "./props/furniture";
+import { HUSHES, LISTENS } from "./props/lid-poses";
 import { paintOverTheLid, type OverTheLid } from "./props/over-the-lid";
 
 export type PoseScene =
@@ -51,25 +52,6 @@ const FRIEND: FigurePose = {
     dozes(s, 0, 0.35);
     s.shut(1);
   },
-};
-/** Its ear on the wood and its chin beside it, over both its mitts. */
-const LISTENS: OverTheLid = {
-  neck: { x: 610, y: 474.5, turn: -0.26, before: true },
-  ...{ bent: 1, askew: 0.12, pricked: 0 },
-  paws: [
-    { x: 582, up: -5, before: true, underChin: true },
-    { x: 640, up: -5, before: true, underChin: true },
-  ],
-  tail: { sway: 0, low: 0 },
-  farArm: { upper: 40, fore: -60, aside: 8 },
-};
-/** The same, one arm up beside its cheek, clear of it. */
-const HUSHES: OverTheLid = {
-  ...LISTENS,
-  neck: { ...LISTENS.neck, x: 602 },
-  paws: [LISTENS.paws[0]],
-  tail: { sway: 0.4, low: 0 },
-  farArm: { upper: 100, fore: 168, aside: 22 },
 };
 /** How high on it a box on its crown stands, just above its goggles, against
  *  how tall it is; and how far that presses its ears outward. */
