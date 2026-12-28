@@ -19,8 +19,8 @@ import {
   LIGHT,
   SPARE,
   WATER_FROM,
-  waterRow,
   nearScale,
+  waterRow,
 } from "./scene-frame";
 import { LILIES } from "./backdrop";
 import { PIECES } from "./pieces";
@@ -117,9 +117,8 @@ export interface StillWater {
 }
 
 /**
- * The water as one opaque picture, the painted water with the swell on it,
- * with the lilies and their
- * rings, so laying it is a plain copy.
+ * The water as one opaque picture: the painted water with the swell on it,
+ * the lilies and their rings. So laying it is a plain copy.
  */
 export function createFightWater(still: StillWater) {
   const layer = createWaterLayer({

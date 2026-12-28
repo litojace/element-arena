@@ -92,6 +92,7 @@ function noting() {
     g = {
       globalAlpha: 1,
       imageSmoothingQuality: "high",
+      getTransform: () => ({ a: 1 }),
       drawImage: (_: unknown, ...at: number[]) =>
         void laid.push({
           alpha: g.globalAlpha,

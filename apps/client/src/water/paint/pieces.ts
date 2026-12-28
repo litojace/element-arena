@@ -52,12 +52,12 @@ function pixels(
 /** A soft hump: 1 in the middle, 0 from `r` away. */
 const hump = (d: number, r: number) => 1 - smoothstep(0, r, Math.abs(d));
 
-const RING = SHEETS["ring-day"].w;
 /** Rings of swell, 1 across at the outer one: two ridges, uneven round. */
-const ring = (tone: Tone) =>
-  relief(RING, RING, tone, (px, py) => {
-    const x = (px / RING) * 2 - 1,
-      y = (py / RING) * 2 - 1,
+const ring = (size: "ring-day" | "ringlet-day", tone: Tone) => {
+  const { w, h } = SHEETS[size];
+  return relief(w, h, tone, (px, py) => {
+    const x = ((px + 0.5) / w) * 2 - 1,
+      y = ((py + 0.5) / h) * 2 - 1,
       r = Math.hypot(x, y),
       a = Math.atan2(y, x),
       wob = 0.014 * Math.sin(a * 3 + 1) + 0.01 * Math.sin(a * 5),
@@ -74,6 +74,7 @@ const ring = (tone: Tone) =>
     // Its far side shows the sky, its near side its own shade.
     return v * even * (v > 0 ? 0.8 - y * 0.25 : 0.8 + y * 0.3);
   });
+};
 
 const WAKE = SHEETS["wake-day"];
 /** The wake of what swims toward +x, its bow at the right edge's middle. */
@@ -237,8 +238,10 @@ export const PAINT: Record<SheetName, () => HTMLCanvasElement> = {
   "band-night": () => face("band-night", "night", melting),
   "net-rim": () => net("net-rim", 2, rim),
   "net-shore": () => net("net-shore", 1, shore),
-  "ring-day": () => ring("day"),
-  "ring-night": () => ring("night"),
+  "ring-day": () => ring("ring-day", "day"),
+  "ring-night": () => ring("ring-day", "night"),
+  "ringlet-day": () => ring("ringlet-day", "day"),
+  "ringlet-night": () => ring("ringlet-day", "night"),
   "wake-day": () => wake("day"),
   "wake-night": () => wake("night"),
   "glint-sun": () => glint([255, 252, 236]),

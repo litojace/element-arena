@@ -70,6 +70,8 @@ export function drawLoop(
   g.globalAlpha = a0;
 }
 
+/** Pixels across under which a ring is the one painted small. */
+const SMALL_RING = 150;
 /**
  * Rings spreading from something in the water, `k` 0..1 through their life:
  * quick at first, then slower, thinning until they are gone.
@@ -85,11 +87,13 @@ export function drawRings(
   k: number,
   strong = 1,
 ) {
-  const cv = waterPiece(`ring-${tone}`);
-  if (!cv || k <= 0 || k >= 1) return;
+  if (k <= 0 || k >= 1) return;
   const out = 1 - (1 - k) ** 1.8,
     r = from + (to - from) * out,
-    a0 = g.globalAlpha;
+    a0 = g.globalAlpha,
+    small = r * 2 * g.getTransform().a < SMALL_RING,
+    cv = waterPiece(`${small ? "ringlet" : "ring"}-${tone}`);
+  if (!cv) return;
   g.globalAlpha = Math.min(1, a0 * strong * riseThenThin(k, 0.12) ** 0.85);
   stamp(g, cv, x - r, y - r * flat, r * 2, r * 2 * flat);
   g.globalAlpha = a0;

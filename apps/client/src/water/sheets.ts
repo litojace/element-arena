@@ -30,9 +30,12 @@ export const SHEETS = {
   /** Light on the bottom: round a pond's rim, and a strip of shore. */
   "net-rim": { w: 330, h: 177, frames: 16 },
   "net-shore": { w: 256, h: 96, frames: 16 },
-  /** The swell sent out by what rises or floats. */
-  "ring-day": { w: 256, h: 256, frames: 1 },
-  "ring-night": { w: 256, h: 256, frames: 1 },
+  /** The swell sent out by what rises or floats, seen flat, and the same
+   * painted small: a big one shrunk breaks into dots. */
+  "ring-day": { w: 256, h: 96, frames: 1 },
+  "ring-night": { w: 256, h: 96, frames: 1 },
+  "ringlet-day": { w: 96, h: 32, frames: 1 },
+  "ringlet-night": { w: 96, h: 32, frames: 1 },
   /** The two arms behind a swimmer, its bow at the right edge's middle. */
   "wake-day": { w: 224, h: 112, frames: 1 },
   "wake-night": { w: 224, h: 112, frames: 1 },
