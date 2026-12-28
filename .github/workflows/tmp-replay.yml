@@ -1,0 +1,28 @@
+# Temporary, on this branch only: the sequence before the hub sweep's hang.
+name: Replay mended
+on:
+  push:
+    branches: [claude/diag-mended-sweep]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/ci-playwright-install.sh
+      - run: |
+          for n in 1 2 3 4; do
+            echo "=== replay $n $(date -u +%T)"
+            npx playwright test --config tests/visual/playwright.config.ts --test-list tests/visual/tmp-replay.txt --trace off --reporter=list --retries=0 || true
+          done
