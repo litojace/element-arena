@@ -116,7 +116,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
       p.tail.rotation = Math.sin(t * 4.4) * 0.16 * (1 - waits * 0.8);
       s.shut(blinks(t, [2.5, 4.7, 9.1]));
       const start = jolt(t, BEATS.knock, 30, 7);
-      s.move(0, -7 * Math.max(0, start));
+      // (Up with the box it leans on: its lid never covers a chin.)
+      s.move(0, -Math.max(7 * start, THROWN * jumping(t, JUMPS).hop));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
     },
   };
@@ -214,6 +215,8 @@ const JUMPS: readonly Jump[] = [
   { at: reply1, high: 6, lasts: 0.16 },
   { at: reply2, high: 5, lasts: 0.15 },
 ];
+/** As a share of the first, how far Voltkit goes up with it. */
+const THROWN = 1.1;
 /** The lamp: how bright, and how far it swings. */
 const lampAt = (t: number) => ({
   power:

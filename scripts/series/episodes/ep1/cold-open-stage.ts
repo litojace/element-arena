@@ -86,7 +86,8 @@ function flung(t: number): Placed {
   return {
     id: "voltkit",
     x: 612 + 230 * k ** 1.6,
-    y: 552 - 330 * k + 130 * k * k,
+    // (From where its mouth is over the lid.)
+    y: 534 - 312 * k + 130 * k * k,
     tall: tallAt(578),
     turn: 0.1 + 2.9 * k,
     legs: hangingLegs(flails(t)),
