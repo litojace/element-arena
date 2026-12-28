@@ -4,6 +4,25 @@ Pictures and films only; never merged, nothing here is posted. The code is on
 `claude/instagram-2-0-reels` (`scripts/instagram/reels-2-0/`). Nothing goes out
 before 2.0 is out and the owner has approved each Reel.
 
+## Boss Reels are on hold (27 Dec, 7 PM PT)
+
+The owner may change the designs of the remaining bosses, and finds the Reels a bit too fast: "Khoan làm reel boss đã vì
+t đang tính đổi thiết kế những con boss còn lại, với t thấy reel hơi nhanh, chắc phải quay tầm trên 20s ... chừng nào chốt
+hết boss rồi quay sau cũng được ko gấp".
+
+- No boss is filmed, planned, tried in stills or taken again until the lead writes that **all** the bosses' looks are final.
+  Word that one boss is in is not enough.
+- The boss films below are drafts to learn from. Their fights, scripts and films are kept.
+- When they are filmed again, they follow the pace below.
+
+## The pace of every new Reel
+
+- **Over 20 s of story**, the end card not counted.
+- **Slower:** each line and each turn stays longer, with a breath between them.
+- Never by slowing the picture down, and never with filler.
+
+The approved Reels (1, 3, 4, 5 and 6) stay as they are.
+
 | Reel                | State                                                                                                                                                                                          |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1, the 18 champions | Approved by the owner on 27 Dec: `1-roster-8/`, md5 `4c9702b1b8302c3c0bb7fa7606491857`                                                                                                         |
@@ -12,19 +31,18 @@ before 2.0 is out and the owner has approved each Reel.
 | 4, the Plaza        | Approved by the owner on 27 Dec: `4-plaza-6/`, md5 `97dbdf42ce1304c9276916ccc42fce61`                                                                                                          |
 | 5, Terradon         | Approved by the owner on 27 Dec (`5-terradon-6/`, md5 `733fd8c324938ef1aac10f1311d4692a`); the same with the wordmark's corner mended: `5-terradon-7/`, md5 `305df4a5269258c2d6dea00e10a5213b` |
 | 6, Sunbara          | Approved by the owner on 27 Dec (`6-sunbara-6/`, md5 `0f866ff4371a0c60a6a17b4dda712d9e`); the same with the wordmark's corner mended: `6-sunbara-7/`, md5 `e427036406ce621fb40687ff0e9d7886`   |
-| Cragmuff alone      | Approved by the owner on 27 Dec: `cragmuff-11/`, md5 `7aaca1d32a33cf957c0374dc4ba5fabe`; to be filmed again on its new look, then the owner says yes again                                     |
-| Tidelotl alone      | Approved by the owner on 27 Dec: `tidelotl-5/`, md5 `fa0350fdea14257d983a256016d99b28`; compared with the newest game the same day and still true. **Ready for after 2.0**, no date            |
-| Snoozaku alone      | `snoozaku-3/`, md5 `3fc19e961293c7957dd32527a3cf840e`: `snoozaku-2/` taken again as it is, with the mended fades (#1986)                                                                       |
-| Prismell alone      | `prismell-1/`, md5 `7ccd0bbba11783654a7dd708e6f004a8`, read by the lead, with the owner                                                                                                        |
-| Storm Twins alone   | `storm-twins-3/`, md5 `862cbab30ed21447927794aeb37da517`, on their new bodies, the pair in the middle at the end                                                                               |
+| Cragmuff alone      | **On hold with the other bosses**: `cragmuff-11/`, md5 `7aaca1d32a33cf957c0374dc4ba5fabe`. The owner had said yes on 27 Dec, for its old look                                                  |
+| Tidelotl alone      | **On hold with the other bosses**: `tidelotl-5/`, md5 `fa0350fdea14257d983a256016d99b28`. The owner had said yes on 27 Dec, before the hold                                                    |
+| Snoozaku alone      | **Draft, not approved, on hold**: `snoozaku-3/`, md5 `3fc19e961293c7957dd32527a3cf840e`                                                                                                        |
+| Prismell alone      | **Draft, not approved, on hold**: `prismell-1/`, md5 `7ccd0bbba11783654a7dd708e6f004a8`                                                                                                        |
+| Storm Twins alone   | **Draft, not approved, on hold**: `storm-twins-3/`, md5 `862cbab30ed21447927794aeb37da517`                                                                                                     |
 
 ## To film again before 2.0 is out
 
-Same fights, cameras and cuts (`kept-fights/`, `retake.ts`); each needs the owner's yes again.
+From its kept fight (`kept-fights/`, `retake.ts`); it needs the owner's yes again.
 
 - **The Plaza, the fishing shot only** (about 12 to 16 s): it shows the pond's old reeds. They were redrawn and moved on
   main (#1982). When 2.0's look is final: the same events, camera and cut; everything else stays as approved.
-- **Cragmuff**, on its new look.
 
 ## Words changed after the owner said yes
 

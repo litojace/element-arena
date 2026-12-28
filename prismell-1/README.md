@@ -1,5 +1,7 @@
 # Prismell alone, first version
 
+**On hold (27 Dec), not to be posted:** all boss Reels are filmed again, slower and over 20 s, once every boss's look is final.
+
 `prismell.mp4`: 13.43 s, -14.1 LUFS, peak -1.9 dB, md5 `7ccd0bbba11783654a7dd708e6f004a8`. Song: `spire`; the shield
 bursts as its bar 20 opens and the cymbals come in. Filmed in `claude/game-2-0` at 5fdfe26d9, High graphics.
 

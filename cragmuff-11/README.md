@@ -1,5 +1,7 @@
 # Cragmuff alone, eleventh version
 
+**On hold (27 Dec), not to be posted:** all boss Reels are filmed again, slower and over 20 s, once every boss's look is final.
+
 `cragmuff.mp4`: 22.53 s, -14.0 LUFS, peak -1.8 dB. After the coordinator's notes on `cragmuff-10/`:
 
 - The numbers on the ram stand apart, off its face: each fighter's has a place of its own, three at once at most, and none is laid over another. When a new one takes a place, the old one is gone in two frames.

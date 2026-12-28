@@ -1,5 +1,7 @@
 # Snoozaku alone, third version: the game's mended fades
 
+**On hold (27 Dec), not to be posted:** all boss Reels are filmed again, slower and over 20 s, once every boss's look is final.
+
 `snoozaku.mp4`: 18.37 s, -14.0 LUFS, peak -1.9 dB, md5 `3fc19e961293c7957dd32527a3cf840e`. Song: `lobby`, from the
 middle of its bar 46. Filmed in `claude/game-2-0` at bfe8b8ea2, High graphics.
 

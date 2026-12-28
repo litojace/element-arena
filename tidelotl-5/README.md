@@ -1,5 +1,7 @@
 # Tidelotl alone, fifth version
 
+**On hold (27 Dec), not to be posted:** all boss Reels are filmed again, slower and over 20 s, once every boss's look is final.
+
 `tidelotl.mp4`: 23.63 s, -14.1 LUFS, peak -1.9 dB. After the coordinator's notes on `tidelotl-4/`:
 
 - The numbers stand apart, on both sides of the boss.

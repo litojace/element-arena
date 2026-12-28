@@ -1,5 +1,9 @@
 # The next five bosses
 
+**On hold since 27 Dec, 7 PM PT, by the owner's word: no boss is filmed, planned or taken again until the lead writes that
+all the bosses' looks are final.** All the films named here are drafts. The next ones are slower and over 20 s: "The pace of
+every new Reel" in `../README.md`. What follows is kept as it was before the hold.
+
 ## Orders and state (27 Dec, 10 AM PT)
 
 - The owner said yes to all five, as the lead passed it on: "Làm reel năm boss". One at a time, after

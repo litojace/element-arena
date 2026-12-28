@@ -1,5 +1,7 @@
 # The Storm Twins alone, on their new bodies
 
+**On hold (27 Dec), not to be posted:** all boss Reels are filmed again, slower and over 20 s, once every boss's look is final.
+
 `storm-twins.mp4`: 18.00 s, -14.0 LUFS, peak -1.9 dB, md5 `862cbab30ed21447927794aeb37da517`. Song: `pvp-alt`, from its bar 28 on,
 a part no other Reel plays. Filmed in `claude/game-2-0` at bfe8b8ea2, High graphics. It replaces `../storm-twins-2/`:
 only the camera of the last picture is new (the lead).
