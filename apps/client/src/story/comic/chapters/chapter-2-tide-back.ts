@@ -402,8 +402,8 @@ export const TIDE_BACK: ComicPage[] = [
         cues: [{ at: 100, cue: "lap", volume: 0.8 }],
         camera: {
           // Low enough for all of its face: its castle is over it.
-          from: { x: 0, y: -16, zoom: 1.5 },
-          to: { x: 0, y: -16, zoom: 1.54 },
+          from: { x: 0, y: -9, zoom: 1.5 },
+          to: { x: 0, y: -9, zoom: 1.54 },
           ms: 4000,
         },
         actors: [
@@ -412,7 +412,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             mood: "listening",
-            spot: { x: 24, bottom: 8, height: 46 },
+            spot: { x: 24, bottom: ROW.island, height: 46 },
           },
           {
             who: "tidelotl",
@@ -421,7 +421,7 @@ export const TIDE_BACK: ComicPage[] = [
             mood: "worried",
             // Still sorry, and worried now.
             light: 0.8,
-            spot: { x: 50, bottom: 8, height: 45 },
+            spot: { x: 50, bottom: ROW.island, height: 45 },
           },
         ],
         bubbles: [

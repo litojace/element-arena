@@ -18,6 +18,9 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 
 - **The raid lagoon's carved idol:** the crab king in weathered stone
   (`world-art/crab-idol.ts`).
+- **Chapter 2's comic**, its pages with the king: see below.
+- **Stickers `c2-royal`** (laughing, claws up, a star) **and `c2-stay`** (sad, claws
+  hanging, its castle dry, two tears).
 
 ## Still to redo
 
@@ -25,19 +28,6 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
   seven new boss posters.
 - **Chapter 1's teaser card** (the last page of `chapter-1-one-night.ts`, picture
   `tidelotl-shape`): still the axolotl's shape.
-- **Chapter 2's comic:** it takes the raid's rig, so it already draws the crab
-  king, on a page laid out for the axolotl. See "Chapter 2's comic" below.
-- **Stickers `c2-royal`** (eyes shut, laughing, a star) **and `c2-stay`** (sad, two
-  tears): the painted pictures are the axolotl. Their drawing
-  (`story/stickers/paint/sticker-art.ts`) now takes the crab king but poses an
-  axolotl, so repainting them needs new poses first. They are left alone until
-  that is decided.
-- **The carved idol** in the comics' shallows (`shallows-idol.ts`, painted into
-  five of its places) and on the story trail's Idol Steps
-  (`story/world/trail/paint/shallows/draw.ts`): still the axolotl. The raid's
-  lagoon has the new one: see "The carved idol" below.
-- **Posters** (`scripts/posters`) and **Instagram**: each with its next round
-  for 2.0.
 
 ## Stays as it is
 
@@ -66,26 +56,21 @@ on these pages, all in `story/comic/chapters/`:
 | `chapter-2-tide-back.ts` | `everybody-leaves`, `send-them-away`, `nobody-left`, `sorry`, `what-is-it`, `not-the-sea`, `one-more-go` |
 | `chapter-2-night.ts`     | `on-time`, `who-stays`, `come-back`, `coming`                                                            |
 
-What the new body breaks there:
+Mended for the new body:
 
-- **`not-the-sea`** (the close-up) cuts it off under the eyes: no mouth, half the
-  picture is castle. The first to fix.
-- **Bubble tails** stop at the towers or the flag on every page where it speaks.
-  `FACE` in `story/comic/cast/tidelotl.ts` still says "gills to chin".
-- **`familiar` and `not-related`**, and the opening's "Are you two related?",
-  joke about Tidefin and Tidelotl looking alike. They no longer do: the story's
-  words need a look, not only the pictures.
-- **The idol** behind it is still a carved axolotl.
-- **`one-more-go`, `come-back`, `who-stays`, `coming`:** small and from the side,
-  its castle is most of it and its face is hard to find.
-- Its poses (sitting, arms up, sliding, frills hanging) in `tidelotl-rig.ts` were
-  written for paws, a tail and frills. The crab king has none of them.
+- **`not-the-sea`** (the close-up) shows its whole face. Both sit on the island's
+  row now, as on the pages round it: at 8 their shadow was cut at its edge.
+- **`one-more-go`, `who-stays`, `come-back`, `coming`:** it faces us, a little
+  bigger, in water wide enough for its legs and under its mouth.
+- **Bubble tails** end at its face: `FRONT` and `SIDE` in `story/comic/cast/tidelotl.ts`.
+- **The jokes** about it and Tidefin looking alike are king jokes now, in six
+  languages (`story.ch2.opening.related`, `notRelated`, `mightBe`,
+  `story.ch2.idol.familiar`).
 
-As shares of its drawn box, from the table below, the crab's head is left 0.32,
-right 0.77, top 0.59, bottom 0.98 from the front, and left 0, right 0.41, top 0.58,
-bottom 0.98 from the side, looking left. These are for `FACE`; not tried in the
-game yet. A tail aims halfway down that box, which is its nose: its mouth is at
-0.92 from the front and 0.86 from the side.
+Left: the carved idol behind it, still an axolotl there (the comic's own
+drawing), and "the tide's return" pages. Its poses in `tidelotl-rig.ts` (sitting,
+arms up, sliding) were written for paws and a tail; the king takes from them only
+its face, its height and its tilt.
 
 ## Its marks, for the comics
 

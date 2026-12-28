@@ -81,7 +81,7 @@ const AT_THE_BOAT = {
     },
     {
       picture: "shallows-afloat-night",
-      spot: { x: 41, bottom: -9, height: 21 },
+      spot: { x: 41, bottom: -11, height: 21 },
       front: true,
     },
   ],
