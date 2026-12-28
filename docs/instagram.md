@@ -212,31 +212,36 @@ it air, never slow motion:
 - a line on screen stays about 1.5 s or more, on plain ground, off every
   player.
 
+**Over 20 seconds, and calmer** (owner, 27 Dec evening PT, through the lead
+session): a new Reel runs longer than 20 s, and the added time goes to air
+round the moments, not to more of them. Reels approved before that stay as they
+are.
+
+**No bosses for now** (owner, 27 Dec evening PT, through the lead session): no
+boss Reel, and no boss in a post, cover or story, until the looks of all seven
+are final. The approved boss films are then filmed again, slower and over 20 s
+each, and shown to the owner again. The seven raid splashes are being painted
+again too.
+
+**American English** in everything published (owner, 27 Dec: "chúng ta dùng
+tiếng anh mỹ chứ ko phải anh anh nha"): color, center, soccer. Voltkit and
+Pyranda are "he" (owner, 27 Dec); for any other champion write its name.
+
+**Who sees it first:** a film or a set of slides goes to the lead session, which
+shows it to the owner. A new idea goes there as four lines before anything is
+filmed.
+
 **Only what players have** (26 Dec). The apps carry their own copy of the
 game, so what merged after an app's build is only in the browser. Before
 filming, check that the app version players have shows the same thing (`git
 merge-base --is-ancestor <commit> <the app's commit>`). If it doesn't, wait
 for the version that does, or don't say "App Store" in the caption.
 
-The January Reels, a working list: Tuesdays and Saturdays, 5:40 PM PT. Each
-goes into `plan.json` only once the owner has approved that film, and shows
-nothing that 1.2 (build 589, `2e6ad54`, sent to Apple's review on 26 Dec)
-lacks: check it against that commit, not main.
+What is approved and waits for update 2.0 is in
+`scripts/instagram/after-2-0.json`, with captions and YouTube texts. Nothing
+reads that file and nothing in it has a day: each entry moves to `plan.json`
+once 2.0 is live, and one with `hold` not before its hold is taken off.
 
-| Day    | Reel                                |
-| ------ | ----------------------------------- |
-| 2 Jan  | Orb Ball                            |
-| 5 Jan  | Volt Boba, then the Dash Track      |
-| 9 Jan  | Orb Shower                          |
-| 12 Jan | Five courts, five tricks (no duels) |
-| 16 Jan | Your den                            |
-| 19 Jan | Roulette reveals                    |
-| 23 Jan | Open                                |
-| 26 Jan | Open                                |
-| 30 Jan | Open                                |
-
-- Orb Ball's kick, save and goal sounds (#1805) came after 1.2 and stay in
-  the film; "App Store" goes in its caption only if 1.2 is out by 1 Jan.
 - Held for a later app version: Reel 29 Goldmend (its scenes, #1768), Gone
   fishing (the new fish, #1817, and the pond's close-up) and the Photo Spot
   (nobody steps into the photo, #1753).
