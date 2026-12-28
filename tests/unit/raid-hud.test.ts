@@ -135,7 +135,7 @@ describe("raid boss HUD", () => {
     expect(hud.part("pct").textContent).toBe("50%");
     expect(hud.part("health").attrs.get("aria-valuenow")).toBe("50");
     expect(hud.part("health").attrs.get("aria-valuetext")).toBe(
-      "50% health. Rite choices open at 67% and 33% health.",
+      "50% health. A new chapter starts at 67% and 33% health.",
     );
     // The damage trail holds above the bar for a moment.
     expect(parseFloat(hud.part("trail").style.width)).toBeGreaterThan(50);

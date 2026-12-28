@@ -364,7 +364,7 @@ export const raidUi = {
   "raid.hud.phaseLabel": "Phase {n} of 3",
   "raid.hud.health": "Boss health",
   "raid.hud.healthText":
-    "{n}% health. Rite choices open at 67% and 33% health.",
+    "{n}% health. A new chapter starts at 67% and 33% health.",
   "raid.hud.elapsed": "Raid elapsed time",
   "raid.hud.stagger": "STAGGER",
   "raid.hud.staggerOpen": "STAGGER · CORE EXPOSED",
@@ -398,7 +398,7 @@ export const raidUi = {
   "raid.cue.twinsFinish":
     "Keep both low, then finish together. Tap Fizz or Crackle to aim.",
   "raid.cue.twinsBalance":
-    "Balance both health bars. Rites open at 67% and 33% combined health.",
+    "Balance both health bars. New chapters start at 67% and 33% combined health.",
   "raid.cue.wingsBroken": "Wings broken — the heart stays exposed!",
   "raid.cue.grounded":
     "Grounded — unleash your ultimates! Fire patches have shrunk.",
