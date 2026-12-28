@@ -123,6 +123,9 @@ Cragmuff's 19, 45 and 71 are painted anew since (28 December), with his crown on
 Lumiwick's 24, 50 and 76 are painted anew too (28 December), from its balloon
 ([lumiwick-pictures.md](bosses-own-design/lumiwick-pictures.md)).
 
+Inkpurr's 21, 47 and 73 are painted anew too (28 December), from its cat in
+the ink pot ([repaint-list.md](inkpurr-own-design/repaint-list.md)).
+
 **Decided by the LEAD earlier that day:** the 62 stay. The nine with one part changed
 stay for 2.0 too, on the list to be painted later with the loading scenes. Six
 are replaced: the five, and 54.
@@ -150,8 +153,9 @@ fills its circle") fails on the old ones.
   languages. The website's duel stands its player on open floor
   (`WEBSITE_SCENES`), and Snoozaku stands just above the court's middle, since
   a boss with nothing to aim at looks at the middle and showed its back
-  (`BOSS_SPOTS`). Inkpurr's picture is the climbers' ultimates for the same
-  reason.
+  (`BOSS_SPOTS`). Inkpurr's was the climbers' ultimates for the same
+  reason; since 28 December it is its own Shadow Lunge, its climbers before it
+  (`BOSS_CLIMBERS`), so its face and its pot show.
 - **The website's phone:** taken again (`make-images.py shots`), its raid, Plaza and
   2v2 from the README's new pictures.
 

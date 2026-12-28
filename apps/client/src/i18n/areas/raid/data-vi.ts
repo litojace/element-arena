@@ -300,7 +300,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.epithet": "Tắt đèn",
   "raid.info.gloomshade.signature": "Tìm con có bóng",
   "raid.info.gloomshade.blurb":
-    "Một tinh linh mực tròn vo, tai mèo, đuôi hình trăng khuyết. Giữ đèn lồng sáng, tìm con thật giữa đám bản sao, và tản ra khi lời nguyền lan.",
+    "Bé mèo bằng mực sống chui vô hũ mực ở luôn, lấy nắp hũ làm nón. Giữ đèn lồng sáng, tìm con thật giữa đám bản sao, và tản ra khi lời nguyền lan.",
   "raid.info.somnara.epithet": "Mặt trăng ngủ gật giờ trực",
   "raid.info.somnara.signature": "Bước theo rune chỉ Người Mơ thấy",
   "raid.info.somnara.blurb":

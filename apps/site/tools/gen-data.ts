@@ -133,8 +133,8 @@ const RAID_ART: Record<
   },
   gloomshade: {
     side: "right",
-    face: 50,
-    alt: "Inkpurr stands in a pillar of fire and a ring of ice as four climbers unleash their ultimates",
+    face: 40,
+    alt: "Inkpurr, the cat in the ink pot, sends a wave of ink with claws and eyes racing across the floor at the climbers",
   },
   somnara: {
     side: "left",

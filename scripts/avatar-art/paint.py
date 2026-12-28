@@ -2,7 +2,7 @@
 """
 Paint library avatars from the game's own drawings: a champion cut out part by
 part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts, Cragmuff,
-Snoozaku, Lumiwick and Tidelotl with cut_<name>.sh), each part lit as a round form, before a scene
+Snoozaku, Lumiwick, Tidelotl and Inkpurr with cut_<name>.sh), each part lit as a round form, before a scene
 (scripts/avatar-art/scenes.py). For the avatars whose painting no longer
 matches a redrawn champion.
 
@@ -151,6 +151,7 @@ BODIES = {
     "snoozaku": Body(ink=(0.16, 0.10, 0.33), flesh=(0.98, 0.90, 0.66), shade=(0.62, 0.54, 0.82)),
     "lumiwick": Body(ink=(0.23, 0.05, 0.04), flesh=(1.0, 0.90, 0.70), shade=(0.78, 0.42, 0.40)),
     "tidelotl": Body(ink=(0.30, 0.05, 0.12), flesh=(1.0, 0.52, 0.42), shade=(0.66, 0.42, 0.56)),
+    "inkpurr": Body(ink=(0.05, 0.02, 0.10), flesh=(0.22, 0.14, 0.48), shade=(0.50, 0.40, 0.80)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
 }
 AVATARS = {
@@ -181,6 +182,9 @@ AVATARS = {
     20: Avatar("tidelotl", scenes.lagoon, 1.12, 400, 14, rim=(1.0, 0.94, 0.78)),
     46: Avatar("tidelotl", scenes.lagoon_beams, 1.16, 378, 112, rim=(1.0, 0.92, 0.74), outline=4),
     72: Avatar("tidelotl", scenes.lagoon_sparkle, 1.06, 414, 34, rim=(1.0, 0.94, 0.72), outline=1),
+    21: Avatar("inkpurr", scenes.lantern_dusk, 1.52, 205, 20, tilt=3, rim=(0.40, 0.28, 0.62)),
+    47: Avatar("inkpurr", scenes.lilac_beams, 1.52, 215, 20, tilt=-3, rim=(0.40, 0.28, 0.62), outline=4),
+    73: Avatar("inkpurr", scenes.lanterns_lit, 1.52, 205, 20, tilt=5, rim=(0.52, 0.34, 0.26), outline=1),
     22: Avatar("snoozaku", scenes.night, 0.95, 338, 78, rim=(1.0, 0.94, 0.72)),
     48: Avatar("snoozaku", scenes.night_beams, 0.88, 392, 92, rim=(1.0, 0.94, 0.72), outline=4),
     74: Avatar("snoozaku", scenes.starlight, 0.95, 338, 78, rim=(1.0, 0.92, 0.62), outline=1),
