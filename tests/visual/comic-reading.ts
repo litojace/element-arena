@@ -49,6 +49,10 @@ export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
     lang,
     size: SMALLEST,
   })),
+  ...(["vi", "es"] as const).map((lang) => ({
+    lang,
+    size: { width: 844, height: 390, phone: true },
+  })),
   { lang: "vi", size: { width: 852, height: 393, phone: true, inset: ISLAND } },
   { lang: "es", size: { width: 1440, height: 900, phone: false } },
 ];

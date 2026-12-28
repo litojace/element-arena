@@ -882,13 +882,11 @@ for (const size of SIZES)
 // note, with the friendships it raised under them (friend-ups.ts). At the
 // most, that is both leads' third hearts, each with its shards (one won as
 // it now, the other in an earlier chapter): the smallest phone shows the
-// row whole, in every chapter that ends with a Keeper, with nothing to
-// scroll to.
-const KEEPER_ENDS = STORY_CHAPTERS.filter(
-  ({ finale }) => storyStage(finale)!.stage.kind === "keeper",
-);
+// row whole, in every chapter, with nothing to scroll to. (The finale ends
+// with no Keeper, but a level still owed is paid at the next win, whichever
+// stage that is: friendship.ts, friendPayoutsDue.)
 for (const lang of ["es", "vi"] as const)
-  for (const { id, finale, leads } of KEEPER_ENDS)
+  for (const { id, finale, leads } of STORY_CHAPTERS)
     test(`${id}'s Keeper raises its leads' friendships, in sight (${lang})`, async ({
       browser,
     }, info) => {
