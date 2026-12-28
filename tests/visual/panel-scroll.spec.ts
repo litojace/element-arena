@@ -11,6 +11,7 @@ import {
 import { ISLAND, setInsets } from "./ui-measure";
 import { fingerWorks, scrollSweep } from "./scroll-sweep";
 import { pinShopClock } from "./shop-clock";
+import { watchForStuck } from "./stuck-page";
 import { PageFrozen } from "./touch-answer";
 
 // Every panel across the game: when its content is longer than the panel,
@@ -395,6 +396,7 @@ async function start(
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
+  await watchForStuck(page);
   // The Shop's Today tab is as long as its "New in the Shop" row, which
   // shrinks as arrivals age on the wall clock (#1200): sweep it at one time.
   await pinShopClock(page);

@@ -766,11 +766,12 @@ for (const size of SIZES)
     const card = page.locator("#arena-overlay .story-pay.is-chest");
     await expect(card).toHaveCount(1);
     // Its beat comes after all three stars' glow: every fade timed later.
-    const timing = await card.evaluate((c) =>
-      c
-        .getAnimations({ subtree: true })
-        .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
-    );
+    const timing = await card.evaluate((c) => {
+      const asked: WeakMap<Element, number> = (window as any).__askedDelays;
+      return [c, ...c.querySelectorAll("*")]
+        .filter((e) => asked.has(e))
+        .map((e) => asked.get(e)!);
+    });
     expect(timing.length).toBeGreaterThanOrEqual(4);
     expect(Math.min(...timing)).toBeGreaterThan(1500);
     await expect

@@ -1,4 +1,5 @@
 import type { CDPSession, Page } from "@playwright/test";
+import { whereStuck } from "./stuck-page";
 
 /** One finger's event, as the browser's own input takes it. */
 export interface Touch {
@@ -6,8 +7,8 @@ export interface Touch {
   touchPoints: { x: number; y: number }[];
 }
 
-/** How long a touch or the page may take to answer (ms). A slow CI runner
- * takes well under a second. */
+/** How long a touch or the page may take to answer (ms). On CI's browser with
+ * its machine slowed to a third, every touch of four sweeps stayed under it. */
 const ANSWER_MS = 20_000;
 
 /** The page answers nothing at all: a player would meet a dead screen. */
@@ -29,9 +30,10 @@ async function answers(asked: Promise<unknown>, ms: number) {
 /**
  * Sends a touch and waits for the page to take it. The browser gives this no
  * time limit: one that is never answered held a whole test until its budget
- * ran out, fifteen minutes with no word of why (27 Dec 2026, twice). So it
+ * ran out, fifteen minutes with no word of why (27 Dec 2026, three runs). So it
  * fails here, and says whether the page itself froze, which a player would
- * meet too, or only the touch went unanswered.
+ * meet too, and in which function (stuck-page.ts), or only the touch went
+ * unanswered.
  */
 export async function sendTouch(
   page: Page,
@@ -51,5 +53,7 @@ export async function sendTouch(
   const which = `${touch.type}${spot ? ` at ${Math.round(spot.x)},${Math.round(spot.y)}` : ""} got no answer in ${ms / 1000} s`;
   throw alive
     ? new Error(`${which}: the page still answers, only the touch was lost`)
-    : new PageFrozen(`${which}: the page is frozen`);
+    : new PageFrozen(
+        `${which}: the page is frozen in ${await whereStuck(page)}`,
+      );
 }

@@ -1,9 +1,11 @@
 import { expect, test, type CDPSession } from "@playwright/test";
 import { rememberDelays } from "./asked-delays";
+import { watchForStuck } from "./stuck-page";
 import { PageFrozen, sendTouch } from "./touch-answer";
 
-// Two helpers that say what they saw instead of hanging or finding nothing
-// (main's full run of 27 Dec 2026): touch-answer.ts and asked-delays.ts.
+// Helpers that say what they saw instead of hanging or finding nothing
+// (main's full run of 27 Dec 2026): touch-answer.ts, stuck-page.ts and
+// asked-delays.ts.
 const START = {
   type: "touchStart" as const,
   touchPoints: [{ x: 40, y: 40 }],
@@ -19,6 +21,7 @@ test("a touch with no answer says whether the page froze or the touch was lost",
 }) => {
   const page = await browser.newPage({ hasTouch: true });
   await page.setContent("<body style='height:400px'></body>");
+  await watchForStuck(page);
   const cdp = await page.context().newCDPSession(page);
   // Taken: nothing to say.
   expect(await thrownBy(sendTouch(page, cdp, START))).toBeUndefined();
@@ -36,8 +39,8 @@ test("a touch with no answer says whether the page froze or the touch was lost",
   await page.evaluate(() =>
     addEventListener(
       "touchstart",
-      () => {
-        const until = performance.now() + 6000;
+      function heldUp() {
+        const until = performance.now() + 8000;
         while (performance.now() < until);
       },
       { passive: false },
@@ -46,6 +49,7 @@ test("a touch with no answer says whether the page froze or the touch was lost",
   const froze = await thrownBy(sendTouch(page, cdp, START, 1000));
   expect(froze).toBeInstanceOf(PageFrozen);
   expect(froze?.message).toContain("touchStart at 40,40");
+  expect(froze?.message).toContain("frozen in heldUp (");
   await page.close();
 });
 
