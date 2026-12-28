@@ -110,9 +110,12 @@ function bagOf(t: number): Placed["holds"] {
   };
 }
 const here = (t: number) => t >= SLOTH.gathers - EARLY;
-/** In on Voltkit the others are out of the picture whole. */
+/** In on the two at the box Mossloth is past the picture's edge; in on Voltkit
+ *  both others are out of it whole. */
 const inOn = (t: number, id: CharacterId) =>
-  t < SLOTH.toVoltkit || id === "voltkit";
+  t < SLOTH.toPyranda ||
+  id === "voltkit" ||
+  (id === "pyranda" && t < SLOTH.toVoltkit);
 const placedAt = (t: number) => allAt(t).filter((p) => inOn(t, p.id));
 const allAt = (t: number): Placed[] => [
   {

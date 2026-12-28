@@ -11,6 +11,7 @@ import {
   tone,
   trace,
   type Ctx,
+  type RGB,
 } from "../../../apps/client/src/story/comic/scenery/paint/brush";
 import { VALE } from "../../../apps/client/src/story/comic/scenery/paint/palette";
 import { newCanvas, type Picture } from "../engine/paint";
@@ -21,18 +22,28 @@ const BOX = { x: -190, y: -250, w: 1000, h: 540 } as const;
 /** Its middle rib: up a little from the twig, then down under its own weight. */
 const ribAt = (k: number) => -70 * 2 * k * (1 - k) + 130 * k ** 2.2;
 export const LEAF_TIP = { x: LONG, y: ribAt(1) } as const;
-/** Half as wide there, with its shallow teeth. */
-function halfAt(k: number) {
-  const plain = 335 * k ** 0.62 * (1 - k) ** 0.88;
-  const tooth = 1 - ((k * 13) % 1);
-  return plain * (0.95 + 0.07 * tooth);
+/** Half as wide there. */
+const halfAt = (k: number) => 325 * k ** 0.62 * (1 - k) ** 0.88;
+/** Fine, regular teeth, each a small curve that points on to the tip. */
+const TEETH = { count: 34, high: 7, leans: 9 } as const;
+const STEPS = TEETH.count * 14;
+function toothAt(k: number) {
+  const along = (k * TEETH.count) % 1,
+    back = 0.8;
+  const high =
+    along < back
+      ? Math.sin((along / back) * (Math.PI / 2)) ** 1.4
+      : 1 - clamp01((along - back) / (1 - back));
+  // None at the stalk, and none at the very tip.
+  const sized = clamp01(k * 7) * clamp01((1 - k) * 7);
+  return { up: TEETH.high * high * sized, on: TEETH.leans * high ** 2 * sized };
 }
 function outline() {
-  const steps = 260;
   const side = (s: number) =>
-    Array.from({ length: steps + 1 }, (_, i) => {
-      const k = i / steps;
-      return [k * LONG, ribAt(k) + s * halfAt(k)] as const;
+    Array.from({ length: STEPS + 1 }, (_, i) => {
+      const k = i / STEPS,
+        { up, on } = toothAt(k);
+      return [k * LONG + on, ribAt(k) + s * (halfAt(k) + up)] as const;
     });
   return [...side(-1), ...side(1).reverse()];
 }
@@ -50,7 +61,29 @@ function veinPath(c: Ctx, k: number, s: number) {
   );
 }
 
-function paintBlade(c: Ctx) {
+/** What color it is in its own light. */
+export interface LeafTones {
+  deep: RGB;
+  mid: RGB;
+  lit: RGB;
+  vein: RGB;
+  /** What lies along its upper edge, and how strong. */
+  edge: RGB;
+  edgeStrong: number;
+  /** How strong its veins stand out, 0 to 1. */
+  veined: number;
+}
+const MORNING: LeafTones = {
+  deep: tone(VALE.leafDeep, -0.12),
+  mid: VALE.leaf,
+  lit: VALE.leafLit,
+  vein: mix(VALE.leafLit, VALE.cloudLit, 0.3),
+  edge: VALE.sunGlow,
+  edgeStrong: 0.6,
+  veined: 1,
+};
+
+function paintBlade(c: Ctx, tones: LeafTones) {
   const edge = outline();
   trace(c, edge);
   grain(c, BOX, 2, (x, y) => {
@@ -69,8 +102,8 @@ function paintBlade(c: Ctx) {
     );
     const col =
       light < 0.5
-        ? mix(tone(VALE.leafDeep, -0.12), VALE.leaf, light * 2)
-        : mix(VALE.leaf, VALE.leafLit, (light - 0.5) * 2);
+        ? mix(tones.deep, tones.mid, light * 2)
+        : mix(tones.mid, tones.lit, (light - 0.5) * 2);
     return [...col, 255] as [number, number, number, number];
   });
   // Nothing drawn on it goes past its edge.
@@ -82,11 +115,11 @@ function paintBlade(c: Ctx) {
     for (const k of VEINS) {
       veinPath(c, k, s);
       c.lineWidth = 7;
-      c.strokeStyle = css(tone(VALE.leafDeep, -0.2), 0.34);
+      c.strokeStyle = css(tone(tones.deep, -0.1), 0.34 * tones.veined);
       c.stroke();
       veinPath(c, k, s);
       c.lineWidth = 3.2;
-      c.strokeStyle = css(mix(VALE.leafLit, VALE.cloudLit, 0.3), 0.85);
+      c.strokeStyle = css(tones.vein, 0.85 * tones.veined);
       c.stroke();
     }
   const rib = () => {
@@ -94,8 +127,8 @@ function paintBlade(c: Ctx) {
     for (let i = 0; i <= 60; i++) c.lineTo((i / 60) * LONG, ribAt(i / 60));
   };
   for (const [wide, color] of [
-    [13, css(tone(VALE.leafDeep, -0.25), 0.7)],
-    [7, css(mix(VALE.leafLit, VALE.cloudLit, 0.35))],
+    [13, css(tone(tones.deep, -0.15), 0.7)],
+    [7, css(tones.vein, 0.4 + 0.6 * tones.veined)],
   ] as const) {
     rib();
     c.lineWidth = wide;
@@ -104,9 +137,10 @@ function paintBlade(c: Ctx) {
   }
   // The sun along its upper edge.
   c.beginPath();
-  edge.slice(0, 261).forEach(([x, y]) => c.lineTo(x, y + 3));
+  for (let i = 0; i <= 90; i++)
+    c.lineTo((i / 90) * LONG, ribAt(i / 90) - halfAt(i / 90));
   c.lineWidth = 11;
-  c.strokeStyle = css(VALE.sunGlow, 0.6);
+  c.strokeStyle = css(tones.edge, tones.edgeStrong);
   c.stroke();
   c.restore();
   trace(c, edge);
@@ -125,6 +159,13 @@ const BEADS = [
   [0.8, -0.3, 9],
 ] as const;
 
+/** The same leaf alone, in another light: its base at 0, 0. */
+export function paintLeafIn(tones: LeafTones): Picture {
+  const { canvas, c } = newCanvas(BOX.w, BOX.h);
+  c.translate(-BOX.x, -BOX.y);
+  paintBlade(c, tones);
+  return { canvas, ...BOX };
+}
 export function paintWetLeaf(lens: Lens): Picture {
   const { canvas, c } = newCanvas(BOX.w, BOX.h);
   c.translate(-BOX.x, -BOX.y);
@@ -139,7 +180,7 @@ export function paintWetLeaf(lens: Lens): Picture {
   c.lineWidth = 14;
   c.strokeStyle = css(mix(VALE.leaf, VALE.barkLit, 0.45));
   c.stroke();
-  paintBlade(c);
+  paintBlade(c, MORNING);
   const luck = rng(8);
   for (const [k, v, r] of BEADS) {
     const x = k * LONG,
