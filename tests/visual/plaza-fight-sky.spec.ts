@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, settle, snap } from "./helpers";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
-import { FIGHT_IN_SECONDS } from "../../apps/client/src/plaza/plaza-fishing";
+import { FIGHT_IN_SECONDS } from "../../apps/client/src/plaza/fight/fight-timing";
 
 /*
  * A hooked fish's close-up (plaza/plaza-fight-view.ts) is painted whole: the
