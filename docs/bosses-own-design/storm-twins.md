@@ -1,9 +1,79 @@
 # The Storm Twins, as built
 
-Sheet B, the plug and the outlet, is what the game draws on this branch
-(`apps/client/src/boss-redesign/twins-plug/`, chosen in
+**Two living umbrellas** are what the game draws on this branch
+(`apps/client/src/boss-redesign/twins-umbrella/`, chosen in
 `boss-redesign/in-use.ts`). The fight is unchanged: hit areas, timings, damage
-and warnings are the server's, and none of its files changed.
+and warnings are the server's, and none of its files changed. They replace the
+plug and its outlet, described below: the entrance, the victory, the avatars
+and the website still show that pair until the next PR.
+
+- **Fizz** is yellow, flung open and hopping on its crook, giddy.
+  **Crackle** is blue, half shut, tall and dripping, sulking in a puddle. Each
+  is told by outline alone.
+- Look `umbrella` in the boss scripts draws them from the code,
+  `umbrella@shipped` from the shipped picture.
+
+## Their anatomy
+
+- The crook carries the weight. The pole is one straight line from the tip to
+  the crook in every pose, and a side's eight ribs are one length.
+- The whole face stays on the cloth, however it is turned or squashed. No
+  pointed teeth in any mood, and no red in Crackle's mouth.
+- `tests/unit/boss-redesign-twins-umbrella.test.ts` holds all of it.
+
+## What the fight does with them
+
+| Moment          | What they do                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Link Beam, far  | Their tips lean together and each crook comes round to the other. The rope is tied to the crooks and runs low along the lane that hurts, round a post too. A thin current jumps from tip to tip, about 3 a second |
+| Link Beam, near | They hook their crooks together and lean out. No rope is drawn between them, only the current over them                                                                                                           |
+| Polarity        | Fizz is flung open and Crackle folds, for as long as the raiders are marked                                                                                                                                       |
+| Anger           | Ribs bend, then patches and light come into the cloth                                                                                                                                                             |
+| Exposed         | Blown inside out                                                                                                                                                                                                  |
+| Beaten          | Rain, a bent rib and a cap come off them, with one last little spark. Then they lean on each other, folded and buttoned                                                                                           |
+
+With Reduce motion they strike no attack poses; the warnings and hits still show.
+
+## The page
+
+2048 × 593 px, 4.6 MB in memory (the first take was 7.0 MB). What it shares:
+
+- An angry cloth that isn't torn is the calm one, tinted (`TINTS`, `palette.ts`).
+- An eighth of a turn, and the back, show the front's cloth (`clothView`,
+  `pieces.ts`): eight panels look alike there.
+- The strap is a piece of its own over the folded cloth.
+
+## Their marks, for the comics
+
+In the battle's pixels at scale 1, calm and at rest, about: Fizz hops. `x` is
+from the twin's middle, screen right positive; "up" is above the point on the
+floor under it.
+
+| Twin, view     | Between the eyes | Mouth       | Tip    |
+| -------------- | ---------------- | ----------- | ------ |
+| Fizz, front    | x 10, up 105     | x 10, up 84 | up 168 |
+| Fizz, side     | x 40, up 104     | x 36, up 83 | up 168 |
+| Crackle, front | x 2, up 78       | x 2, up 58  | up 169 |
+| Crackle, side  | x 22, up 78      | x 19, up 58 | up 169 |
+
+## Their films
+
+`npx tsx scripts/boss-redesign/clip.ts <out> <scene> game`, scenes `twins-link-far`,
+`twins-link-near`, `twins-link-bent`, `twins-attacks`, `twins-together`
+(Ascendant), `twins-last-chapter`: `storm-twins-umbrella-*.mp4` here.
+
+## The next PR
+
+Everything else that shows the pair takes the umbrellas: the entrance and the
+victory, avatars 25, 26, 51, 52 and 77, the Conductor frame if their faces are
+on it, the website's raid stage, and their blurb and epithet in six languages.
+The splash and the website's boss card belong to the boss poster's session; the
+finale's comics and the stickers come later.
+
+# The plug and its outlet, before them
+
+Sheet B, the plug and the outlet
+(`apps/client/src/boss-redesign/twins-plug/`), look `plug`.
 
 - `storm-twins-new.webp`: three chapters, five turns, beside 2.0's earlier
   pair, then the same moments of a raid.
@@ -44,8 +114,8 @@ look aside at rest. From behind neither has a face.
 
 ## Every picture that shows them
 
-The game draws the pair live in a raid, the raid guide, the results and the
-comics, so those follow by themselves. The rest are made again by script, none
+The game draws the twins live in a raid, the raid guide, the results and the
+comics, so those follow by themselves. The rest were made again by script, none
 painted by hand (before and after: `storm-twins-pictures.webp`):
 
 - **Raid splash**, `src/art/raid-splash/storm-twins*` (4 cuts): the arena is the

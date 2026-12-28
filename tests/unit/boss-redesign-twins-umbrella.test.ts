@@ -7,6 +7,7 @@ import {
   TWINS_SCALE,
   type TwinCue,
 } from "../../apps/client/src/boss-vector-twins";
+import { bossRedesignOf } from "../../apps/client/src/boss-redesign/registry";
 import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { FINALE } from "../../apps/client/src/boss-redesign/twins-umbrella/finale";
 import { vec } from "../../apps/client/src/boss-redesign/kit/view";
@@ -58,6 +59,10 @@ function shown(asked: Asked, { x, y }: { x: number; y: number }) {
 }
 
 describe("the twins as two umbrellas", () => {
+  it("is what the game draws the twins in", () => {
+    expect(bossRedesignOf("storm-twins")).toBe(TWINS_UMBRELLA);
+  });
+
   it("paints every piece they move with, alone or side by side", () => {
     const painted = new Set(TWINS_UMBRELLA.pieces().map((p) => p.name)),
       missing = new Set<string>();

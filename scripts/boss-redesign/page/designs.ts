@@ -8,6 +8,7 @@ import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
+import { TWINS_PLUG } from "../../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { TWINS_UMBRELLA } from "../../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
@@ -29,7 +30,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   // Lumiwick as the lantern that combs its fire (docs/bosses-own-design/lumiwick.md).
   hairdo: { emberwing: BOSSES_2_0.emberwing },
   // The twins as the plug and its outlet (docs/bosses-own-design/storm-twins.md).
-  plug: { "storm-twins": BOSSES_2_0["storm-twins"] },
+  plug: { "storm-twins": TWINS_PLUG },
   // The twins as two living umbrellas (docs/bosses-own-design/README.md, B).
   umbrella: { ...BOSSES_2_0, "storm-twins": TWINS_UMBRELLA },
 };
