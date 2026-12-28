@@ -217,8 +217,9 @@ too much.
 **Words over somebody else are read as theirs** (`bubbles/hangs-over.ts`, and
 `tests/visual/comic-bubble-over.ts`): a bubble with a tail may lean over a
 neighbour, one with neither a tail nor a name over nobody but its speaker,
-and none over you, who never speak in bubbles. The bubbles keep to it by
-themselves where there is room.
+and none over you, who never speak in bubbles. Past somebody, seen from its
+speaker, is no better. The bubbles keep to it by themselves where there is
+room.
 
 **Bubbles are placed by where everyone ends up.** Somebody who walks in late
 may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head

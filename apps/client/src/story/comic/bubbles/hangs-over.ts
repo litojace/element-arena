@@ -15,10 +15,17 @@ const OVER = 0.32;
 const isOver = ({ x, y }: Oval, { stands }: Figure) =>
   Math.abs(x - stands.x) < stands.width * OVER && y < stands.y;
 
+/** Whether it is past somebody, seen from its speaker: its words are further
+ *  from who says them than over that one's head. */
+const isPast = ({ x, y }: Oval, { stands }: Figure, speaker: Figure) => {
+  const side = Math.sign(stands.x - speaker.stands.x);
+  return (x - stands.x) * side > 0 && y < stands.y;
+};
+
 /**
- * Whether a bubble hangs over somebody it doesn't belong to: over you, who
- * never speak in bubbles, or over anyone at all where neither a tail nor a
- * name says better. Over its own speaker too, it is theirs.
+ * Whether a bubble hangs over somebody it doesn't belong to, or past them:
+ * over you, who never speak in bubbles, or over anyone at all where neither a
+ * tail nor a name says better. Over its own speaker too, it is theirs.
  */
 export function hangsOverAnother(
   body: Oval,
@@ -26,11 +33,18 @@ export function hangsOverAnother(
   tailTime: TailTime,
   { figures }: PanelMap,
 ): boolean {
-  const under = figures.filter((figure) => isOver(body, figure));
-  const speaks = ({ who }: Figure) =>
-    goals.some((goal) => "figure" in goal && goal.figure.who === who);
-  if (!under.length || under.some(speaks)) return false;
-  return (
-    (tailTime !== "settled" && !named) || under.some((f) => f.who === "you")
+  const speakers = goals.flatMap((goal) =>
+    "figure" in goal ? [goal.figure] : [],
+  );
+  const speaks = ({ who }: Figure) => speakers.some((s) => s.who === who);
+  if (figures.some((figure) => speaks(figure) && isOver(body, figure)))
+    return false;
+  const unmarked = tailTime !== "settled" && !named;
+  return figures.some(
+    (figure) =>
+      !speaks(figure) &&
+      (unmarked || figure.who === "you") &&
+      (isOver(body, figure) ||
+        (speakers.length === 1 && isPast(body, figure, speakers[0]))),
   );
 }

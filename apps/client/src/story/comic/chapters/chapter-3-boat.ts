@@ -63,7 +63,7 @@ const asking: ComicActor[] = [
     who: "you",
     pose: "idle",
     facing: "left",
-    spot: { x: 45, bottom: 12, height: 22 },
+    spot: { x: 47, bottom: 12, height: 22 },
   },
 ];
 /** The other one, for as long as anybody took it for an oar. */
