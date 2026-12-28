@@ -438,22 +438,31 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   expect(count(p.frames, /^coinT-/)).toBe(3);
   await shot(page, info, "som-called");
 
-  // Solved: Snoozaku wakes, and the plaque and the last call fade where they
-  // are, though the call would run 2.5 s more.
+  // Solved: Snoozaku wakes, and the plaque, the last call and its pad's light
+  // fade where they are, though the call would run 2.5 s more.
   const solved =
     base +
     dream(false) +
     "r.dream = undefined; s.raidDream = undefined; r.exposedUntil = s.time + 5;";
   await showLater(page, solved, 150);
   p = await pieces(page);
-  for (const name of ["plaque-3", "coinT-star", "callTile", "coinS-star"]) {
+  for (const name of [
+    "plaque-3",
+    "coinT-star",
+    "callTile",
+    "coinS-star",
+    "edgeHot-star",
+    "orbit-star",
+  ]) {
     expect(p.at[name]?.[0].a, name).toBeGreaterThan(0.2);
     expect(p.at[name]?.[0].a, name).toBeLessThan(0.8);
   }
   await heldShot(page, info, "som-solved");
   await show(page, solved);
   p = await pieces(page);
-  expect(count(p.frames, /^(plaque|coinT|coinS|callTile)/)).toBe(0);
+  expect(count(p.frames, /^(plaque|coinT|coinS|callTile|edgeHot|orbit)/)).toBe(
+    0,
+  );
   await show(page, base + "r.exposedUntil = 0;");
 
   await show(
@@ -563,7 +572,8 @@ test("on Low graphics the arenas keep every gameplay piece and drop decorative g
   const errors = await raid(page, "somnara");
   await show(
     page,
-    "r.runeCalls = [{ id: 5, playerId: 'me', rune: 'star', step: 0, until: s.time + 3 }];",
+    "r.dream = { id: 77, dreamerId: 'me', step: 0, length: 3, until: s.time + 20, startedAt: s.time - 1 };" +
+      "r.runeCalls = [{ id: 5, playerId: 'me', rune: 'star', step: 0, until: s.time + 3 }];",
     900,
   );
   const p = await pieces(page);

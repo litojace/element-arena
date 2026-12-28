@@ -5,7 +5,7 @@ import {
   DreamMarks,
   callNow,
   plaqueNow,
-} from "../../apps/client/src/somnara-dream-marks";
+} from "../../apps/client/src/battle/somnara-dream-marks";
 
 const FRAME = 1 / 60;
 const dream = { id: 7, dreamerId: "me", step: 2, length: 3 };
@@ -54,6 +54,22 @@ describe("what a dream shows over the raiders' heads", () => {
     });
     expectSoft(goes((t) => marks.followCall(deck(10 + t), "me", 50 + t)?.left));
     expect(call.until).toBeGreaterThan(10 + DREAM_MARK_GOES * 2);
+  });
+  it("fades the pad called last with it, and lights no other", () => {
+    const marks = new DreamMarks();
+    expect(marks.followPad(dreaming, "circle", 50)).toBe(1);
+    expect(marks.followPad(dreaming, "star", 50)).toBe(0);
+    expectSoft(goes((t) => marks.followPad(deck(10 + t), "circle", 50 + t)));
+  });
+  it("lights the next pad at once while the one before it fades", () => {
+    const marks = new DreamMarks(),
+      next = { ...call, id: 2, playerId: "p2", rune: "wave" },
+      after = deck(10.1, { dream, runeCalls: [call, next] }, view);
+    marks.followPad(dreaming, "circle", 50);
+    expect(marks.followPad(after, "wave", 50.1)).toBe(1);
+    const left = marks.followPad(after, "circle", 50.1);
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThan(1);
   });
   it("goes even when the fight ends in a dream, and its time stands still", () => {
     const marks = new DreamMarks();

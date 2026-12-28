@@ -26,7 +26,7 @@ import {
   plaqueWidth,
 } from "./raid-cloud-deck-pieces";
 import { Lingering } from "./lingering";
-import { DreamMarks } from "./somnara-dream-marks";
+import { DreamMarks } from "./battle/somnara-dream-marks";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 const star = (
@@ -149,6 +149,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 /** How much of the hush shows (0 to 1): it fades in at once and out by the end. */
 const hushShows = (zone: { startedAt: number; until: number }, time: number) =>
   clamp01((time - zone.startedAt) / 0.2) * clamp01((zone.until - time) / 0.2);
+const mix = (from: number, to: number, k: number) => from + (to - from) * k;
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
 /** The Quiet Zone on each pen's court, and how long it takes to go (s). */
@@ -245,28 +246,25 @@ export function drawCloudDeck(
         );
       }
   }
-  const called = [...(r.runeCalls ?? [])]
-    .reverse()
-    .find((c) => c.until > state.time);
+  const marks = marksOf(g);
   const pads = somnaraPads(r.variant);
   for (const pad of pads) U.put("padShadow", pad.x + 5, pad.y + 9);
   for (const pad of pads) {
     const rune = pad.rune,
-      hot = called?.rune === rune;
+      // Called: 1, going to 0 once it no longer is.
+      heat = marks.followPad(state, rune, clock);
     const fx = deckFx.pads.filter((f) => f.rune === rune).at(-1);
     const age = fx ? clock - fx.at! : 0;
     const breathe = 0.5 + 0.5 * Math.sin(t * 1.6 + pad.x * 0.01);
     // The pad's light on the marble: normal blending (additive turns white here).
-    if (hot || !low)
-      U.put(`floor-${rune}`, pad.x, pad.y, {
-        a: hot ? 0.75 + 0.2 * breathe : 0.22 + 0.08 * breathe,
-      });
+    U.put(`floor-${rune}`, pad.x, pad.y, {
+      a: mix(low ? 0 : 0.22 + 0.08 * breathe, 0.75 + 0.2 * breathe, heat),
+    });
     U.put(`stone-${rune}`, pad.x, pad.y);
-    if (hot)
-      U.put(`basin-${rune}`, pad.x, pad.y, {
-        add: true,
-        a: 0.4 + 0.2 * breathe,
-      });
+    U.put(`basin-${rune}`, pad.x, pad.y, {
+      add: true,
+      a: (0.4 + 0.2 * breathe) * heat,
+    });
     if (fx?.kind === "ok") {
       const f = 1 - clamp01(age / 0.9);
       U.put("basin-mint", pad.x, pad.y, { add: true, a: f * 0.45 });
@@ -280,18 +278,18 @@ export function drawCloudDeck(
       U.put("rim-rose", pad.x, pad.y, { a: 1 - clamp01(age / 0.9) });
     }
     U.put(`glyph-${rune}`, pad.x, pad.y);
-    if (hot || !low)
-      U.put(`glyphGlow-${rune}`, pad.x, pad.y, {
-        add: true,
-        a: hot ? 0.45 + 0.15 * breathe : 0.22 + 0.08 * breathe,
-      });
-    if (hot && !low)
-      U.put(`rim-${rune}`, pad.x, pad.y, { a: 0.35 + 0.25 * breathe });
-    // The exact entry edge at the pad's radius, and its dashed ring at +9.
-    U.put(hot ? `edgeHot-${rune}` : `edge-${rune}`, pad.x, pad.y, {
-      a: hot ? 1 : 0.62,
+    U.put(`glyphGlow-${rune}`, pad.x, pad.y, {
+      add: true,
+      a: mix(low ? 0 : 0.22 + 0.08 * breathe, 0.45 + 0.15 * breathe, heat),
     });
-    if (hot)
+    if (!low)
+      U.put(`rim-${rune}`, pad.x, pad.y, {
+        a: (0.35 + 0.25 * breathe) * heat,
+      });
+    // The exact entry edge at the pad's radius, and its dashed ring at +9.
+    U.put(`edge-${rune}`, pad.x, pad.y, { a: 0.62 * (1 - heat) });
+    U.put(`edgeHot-${rune}`, pad.x, pad.y, { a: heat });
+    if (heat)
       for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2 + t;
         U.put(
@@ -301,6 +299,7 @@ export function drawCloudDeck(
           {
             rot: t * 1.5,
             s: 0.9 + 0.15 * Math.sin(t * 5 + i),
+            a: heat,
           },
         );
       }
@@ -372,7 +371,6 @@ export function drawCloudDeck(
     });
     T.put("bubble", b.x, b.y, { sx: 1 + wob, sy: 1 - wob });
   }
-  const marks = marksOf(g);
   // Overhead markers: drowsy pips, the sleep Z, rune calls.
   for (const p of state.players) {
     if (p.raidBoss || p.hp <= 0) continue;
