@@ -17,8 +17,9 @@ import { drawGoldmendFx } from "./goldmend-fx";
 import { crowdBurst } from "./crowd-burst";
 import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
-import { runeSeal, sealSide } from "./rune-seal";
-import { voidMoments } from "./void-moments-fx";
+import { backLayer, runeSeal, sealSide } from "./rune-seal";
+import { sealLift } from "./seal-lift";
+import { voidMoments, voidPlaying } from "./void-moments-fx";
 import { lerpColor } from "./fx-timing";
 
 /**
@@ -111,7 +112,8 @@ export interface FxContext {
    */
   halo?: Phaser.GameObjects.Graphics;
   /**
-   * A back halo's layer behind the fighter, its far side and soft light.
+   * A back halo's layer behind the fighter, its far side and soft light, and
+   * a Void Knight's seal.
    * Falls back to `under`. The Plaza records both halo layers apart, to
    * keep them off a pet (plaza/halo-mask.ts).
    */
@@ -217,6 +219,9 @@ export interface FxContext {
   /** How much of its own name and bar shows this frame, 0 to 1, for a scene
    *  that stands past them. Not called: they show whole. */
   showPlate?: (seen: number) => void;
+  /** How much of the still scene its skin brings shows this frame, 0 to 1,
+   *  where one moment is `held` (animation/still-moment.ts). Unset: none. */
+  stillScene?: number;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;
@@ -444,10 +449,12 @@ function voidKnight(ctx: FxContext, art: SkinArt, stage: number) {
   if (!knight) return;
   const color = art.skill ?? 0xffffff,
     hot = hexToNumber(knight.hot);
+  const playing = voidPlaying(ctx, stage),
+    lift = stage >= 3 ? sealLift(ctx, playing.any) : 0;
   knightFloor(ctx, stage, color, hot);
-  if (stage >= 3) sealAndShards(ctx, "front", color, hot);
-  voidMoments(ctx, art, stage);
-  if (stage >= 3) sealAndShards(ctx, "behind", color, hot);
+  if (stage >= 3) sealAndShards(ctx, "front", color, hot, lift);
+  voidMoments(ctx, art, playing);
+  if (stage >= 3) sealAndShards(ctx, "behind", color, hot, lift);
 }
 
 /**
@@ -528,10 +535,11 @@ function sealAndShards(
   side: "behind" | "front",
   color: number,
   hot: number,
+  lift: number,
 ) {
   const { sc } = ctx,
-    layer = side === "front" ? ctx.g : ctx.under;
-  if (sealSide(ctx) === side) runeSeal(ctx, color, hot);
+    layer = side === "front" ? ctx.g : backLayer(ctx);
+  if (sealSide(ctx) === side) runeSeal(ctx, color, hot, lift);
   // Three rune shards orbit at the hips, clear of the chin.
   for (let i = 0; i < 3; i++) {
     const o = orbit(ctx, i, 3, 1100, 32, 6, SHARDS_UP);

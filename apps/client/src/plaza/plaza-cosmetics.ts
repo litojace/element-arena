@@ -64,6 +64,7 @@ import type { SceneOut } from "../skins/own-scene";
 import {
   drawPlazaMoment,
   heldShed,
+  ownSceneSeen,
   stillPieceOver,
   type MomentSide,
   type PlazaMoment,
@@ -426,6 +427,18 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   }
   // The view drawn, not the step's heading (plaza-view.ts).
   const angle = plazaFxAngle(b.shown ?? b.view ?? "down", shownFace(b));
+  if (o.reduced)
+    stepHeldMoment(
+      b,
+      o,
+      s,
+      { x, y: floor, sc },
+      {
+        standing: standing(b) / sc,
+        headX: (head.x - x) / sc,
+        angle,
+      },
+    );
   const drawSkin = (
     art: SkinArt,
     now: number,
@@ -462,6 +475,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         ultimate: false,
         ambient: extras,
         held: !!o.reduced,
+        stillScene: s.moment && ownSceneSeen(s.moment),
         mount: (_part: CreaturePart, ax: number, ay: number) =>
           artPoint(b, ax, ay),
         // The view the Plaza draws (plaza-view.ts): marks on the art sit
@@ -515,20 +529,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     );
   }
   s.halo = recorded(s.haloBack) || recorded(s.haloFront);
-  if (o.reduced) {
-    stepHeldMoment(
-      b,
-      o,
-      s,
-      { x, y: floor, sc },
-      {
-        standing: standing(b) / sc,
-        headX: (head.x - x) / sc,
-        angle,
-      },
-    );
-    heldMomentSide(g, o, s, "behindHalo");
-  }
+  if (o.reduced) heldMomentSide(g, o, s, "behindHalo");
   // Its far side and soft light, behind the fighter as the rest of `back`.
   plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
   if (o.reduced) {

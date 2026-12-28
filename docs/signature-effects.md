@@ -216,6 +216,10 @@ nearer than the scene behind it (owner, 27 Dec 2026: the greatsword lay over
 the halo). Behind the fighter, from far to near: the ring on the floor, the
 scene or the ultimate's strike, then the back's own light (`voidKnight` in
 `skin-fx.ts`, `drawGoldmendFx`; `tests/unit/mythic-back-light.test.ts`).
+While a knight's moment plays its seal leaves its slow pulse for its strongest,
+over 0.3 s and back, and the thin bright line in it is raised: a ring of the
+rune's own color is about as light as the lit face of a blade
+(`skins/seal-lift.ts`, `tests/unit/seal-lift.test.ts`).
 
 **In the Shop and the Wardrobe** a phone's stage is about 200 px wide. A scene
 wider than it (a Legendary's too) plays on the whole panel: the stage grows

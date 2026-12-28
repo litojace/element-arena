@@ -16,15 +16,25 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
  */
 type Layer = FxContext["g"];
 type Call = { layer: string; call: string };
+/** What sets a pen, and how many of its values aren't its strength. */
+const PENS: Record<string, number> = { fillStyle: 1, lineStyle: 2 };
 /** A Graphics stand-in that notes each call in `log` as `layer`'s. */
 function noting(log: Call[], layer: string): Layer {
   const g: Layer = new Proxy({} as Layer, {
     get:
       (_, method) =>
-      (...args: unknown[]) => (
-        log.push({ layer, call: `${String(method)} ${JSON.stringify(args)}` }),
-        g
-      ),
+      (...args: unknown[]) =>
+        // Not how strong a line or a fill is: a moment lifts the seal's
+        // (seal-lift.test.ts).
+        (
+          log.push({
+            layer,
+            call: `${String(method)} ${JSON.stringify(
+              args.slice(0, PENS[String(method)]),
+            )}`,
+          }),
+          g
+        ),
   });
   return g;
 }

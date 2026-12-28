@@ -1,3 +1,4 @@
+import { mix } from "./fx-timing";
 import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 
@@ -33,18 +34,30 @@ const HALF = { across: 2.6, out: 3.6 },
 /** The seal's radius. */
 const RADIUS = 36;
 
+/** How strong the thin bright line inside the ring is: at rest, and while a
+ *  moment plays. A ring of the rune's own color is about as light as the lit
+ *  face of a knight's blade and sinks into it; this line stands out from it
+ *  (tests/unit/seal-lift.test.ts). */
+export const BRIGHT_LINE = { rest: 0.5, moment: 0.95 };
+
 /** The side of the fighter its seal is drawn on: over a back that faces us. */
 export const sealSide = ({ angle }: Pick<FxContext, "angle">) =>
   Math.sin(angle) < -0.2 ? "front" : "behind";
+
+/** The layer of what its back wears, behind the fighter and over the scene
+ *  there: a halo's, where the frame keeps one apart (the Plaza). */
+export const backLayer = (ctx: Pick<FxContext, "haloBehind" | "under">) =>
+  ctx.haloBehind ?? ctx.under;
 
 /**
  * Stage III: a ring of runes on the knight's back, turning slowly. It is a
  * circle in the plane of the back, so it turns with the fighter: whole and
  * behind them from the front, narrowing to an edge-on ellipse behind the
  * back in profile, and in front of them (over the back, lighter) when they
- * face away.
+ * face away. It pulses slowly; `lift` (0 to 1) holds it at its strongest
+ * (seal-lift.ts).
  */
-export function runeSeal(ctx: FxContext, color: number, hot: number) {
+export function runeSeal(ctx: FxContext, color: number, hot: number, lift = 0) {
   const { sc, now } = ctx;
   // Facing: x across the screen, y toward the camera (angle π/2 = facing it).
   const fx = Math.cos(ctx.angle),
@@ -52,18 +65,23 @@ export function runeSeal(ctx: FxContext, color: number, hot: number) {
   // The seal's width foreshortens with the turn (kept readable edge-on).
   const kx = Math.max(0.34, Math.abs(fy));
   const inFront = sealSide(ctx) === "front",
-    layer = inFront ? ctx.g : ctx.under;
+    layer = inFront ? ctx.g : backLayer(ctx);
   // It sits a little behind the back: off to the side in profile.
   const cx = ctx.headX - fx * sealAcross(ctx) * sc,
     cy = ctx.headY + SEAL_BELOW_HEAD_TOP * sc,
-    pulse = (0.75 + Math.sin(now / 600) * 0.25) * (inFront ? 0.6 : 1);
+    pulse =
+      mix(0.75 + Math.sin(now / 600) * 0.25, 1, lift) * (inFront ? 0.6 : 1);
   const ellipse = (r: number) => [cx, cy, r * sc * 2 * kx, r * sc * 2] as const;
   layer.fillStyle(color, 0.1 * pulse).fillEllipse(...ellipse(RADIUS + 6));
   layer
     .lineStyle(2.2 * sc, color, 0.7 * pulse)
     .strokeEllipse(...ellipse(RADIUS));
   layer
-    .lineStyle(1.2 * sc, hot, 0.5 * pulse)
+    .lineStyle(
+      1.2 * sc,
+      hot,
+      mix(BRIGHT_LINE.rest, BRIGHT_LINE.moment, lift) * pulse,
+    )
     .strokeEllipse(...ellipse(RADIUS - 5));
   layer
     .lineStyle(1 * sc, color, 0.45 * pulse)
