@@ -144,16 +144,51 @@ function bodysFur(
   );
   return fur;
 }
+/** Fur that begins as its body's own at that shoulder, so where no line parts
+ *  the two nobody sees where one ends (from the front, props/crook.ts). */
+interface Grows {
+  who: Armed;
+  at: ShoulderAt;
+  lean: number;
+  /** How far behind its joint the middle line begins. */
+  root: number;
+}
+/** So far past the joint, in the body's art units, the body's own fur goes on
+ *  into the arm; from there it turns to the arm's all the way to the elbow. */
+const BODYS_TO = 1;
+/** What the body's own fur is that far down it from the shoulder, in the
+ *  body's art units. */
+function bodysAt({ who, at }: Grows, down: number) {
+  const colors = SHOULDER_FURS[who][at],
+    rig = down * BODY_ART_IN_RIG,
+    next = DOWN_THE_BODY.findIndex((it) => it >= rig);
+  if (next === 0) return colors[0];
+  if (next < 0) return colors[colors.length - 1];
+  const from = DOWN_THE_BODY[next - 1];
+  return mixHex(
+    colors[next - 1],
+    colors[next],
+    (rig - from) / (DOWN_THE_BODY[next] - from),
+  );
+}
 /** The fur along the middle line, each stretch over the one before it, so a
  *  forearm folded back lies over its own upper arm. */
 export function layFur(
   c: CanvasRenderingContext2D,
   line: readonly At[],
   wide: number,
-  fur: LimbFur,
-  lies: SoftArm["lies"],
-  /** How far along it, 0 to 1, an open one is still its body's fur. */
-  joint: number,
+  {
+    fur,
+    lies,
+    joint,
+    grows,
+  }: {
+    fur: LimbFur;
+    lies: SoftArm["lies"];
+    /** How far along it, 0 to 1, an open one is still its body's fur. */
+    joint: number;
+    grows?: Grows;
+  },
 ) {
   const tones = (k: number) =>
     k < 0.55
@@ -173,19 +208,31 @@ export function layFur(
     for (let i = from + 1; i <= to; i++) c.lineTo(fine[i].x, fine[i].y);
     c.stroke();
   };
-  const shade = c.createLinearGradient(
-    fine[0].x,
-    fine[0].y,
-    fine[upper].x,
-    fine[upper].y,
-  );
+  const long = line.reduce(
+      (sum, it, i) => sum + (i ? apart(line[i - 1], it) : 0),
+      0,
+    ),
+    [begins, next] = line,
+    // (Straight along the upper arm, for one whose fur is its body's there.)
+    ends = grows
+      ? between(begins, next, (long * UPPER) / (apart(begins, next) || 1))
+      : fine[upper];
+  const shade = c.createLinearGradient(begins.x, begins.y, ends.x, ends.y);
   if (lies === "across") {
     // (Nothing, over its body's fur, which is under it already.)
     shade.addColorStop(0, `${fur.middle}00`);
     shade.addColorStop(Math.min(joint / UPPER, 0.4), `${fur.middle}00`);
     shade.addColorStop(Math.min((joint * 3) / UPPER, 0.8), tones(joint * 3));
+  } else if (grows) {
+    const down =
+        (Math.cos(grows.lean) * (next.y - begins.y) -
+          Math.sin(grows.lean) * (next.x - begins.x)) /
+        (apart(begins, next) || 1),
+      stop = (past: number) => (grows.root + past) / (long * UPPER);
+    for (const past of [-grows.root, -5, 0, BODYS_TO])
+      shade.addColorStop(stop(past), bodysAt(grows, past * down));
   } else shade.addColorStop(0, mixHex(fur.root, fur.shade, 0.7));
-  shade.addColorStop(0.9, tones(UPPER));
+  shade.addColorStop(grows ? 0.8 : 0.9, tones(UPPER));
   c.lineWidth = wide * 1.5;
   c.lineJoin = "round";
   c.lineCap = "butt";
@@ -271,7 +318,7 @@ export function drawSoftArm(c: CanvasRenderingContext2D, arm: SoftArm) {
   }
   c.save();
   c.clip(inside);
-  layFur(c, line, Math.max(...halves) * 2, fur, lies, front);
+  layFur(c, line, Math.max(...halves) * 2, { fur, lies, joint: front });
   if (!claws) atEnd(() => drawCreases(c, fur, halves[halves.length - 1]));
   c.restore();
   c.strokeStyle = fur.ink;

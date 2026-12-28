@@ -1,75 +1,61 @@
 /**
  * An arm built on the champion's bones (engine/skeleton.ts), in the game's own
  * fur and line. Under its torso it is whole; `across` its body, from the side,
- * it is open at the shoulder, and that body's fur runs on into it; `forearm` is
- * what of a whole one is laid again over the body before it.
+ * it is open at the shoulder, and that body's fur runs on into it. From the
+ * front one that folds in before its torso is drawn in three: whole under it,
+ * its forearm over it, and the crook that joins them (crook.ts).
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { BentArm, Point } from "../engine/arms";
 import type { Armed } from "../engine/resting";
 import { BONES } from "../engine/skeleton";
 import { BODY_ART_IN_RIG } from "../engine/studio";
-import { forearm, thinEnds, wholeArm, type Jointed } from "./arm-outline";
-import { LIMB_FURS } from "./furs";
+import {
+  edgeOf,
+  forearm,
+  middleOf,
+  roundPaw,
+  wholeArm,
+  type Jointed,
+} from "./arm-outline";
+import { crookOf } from "./crook";
+import { LIMB_FURS, type ShoulderAt } from "./furs";
 import { drawClaws, drawCreases, drawTufts } from "./paw-marks";
+import { drawFadingIn, part, pathOf, runOf } from "./polyline";
 import { layFur } from "./soft-arm";
 
 export interface BuiltArm extends BentArm {
   lies: "behind" | "across";
+  /** Where on its body its shoulder is, and how that body leans. */
+  at: ShoulderAt;
+  lean: number;
   /** From the side, the far one: its body is narrow there. */
   far?: boolean;
-  /** Only from the elbow on. */
-  forearm?: boolean;
+  /** Folded in before its torso: that torso's side, from its flank up, in the
+   *  place's units (torso-edge.ts). */
+  side?: readonly Point[];
+  /** Only its forearm, or its crook: over the torso. Or only what of that
+   *  torso's side is below the two, under them. */
+  only?: "forearm" | "crook" | "flank";
   /** Its whole line, up to the shoulder too: over what is not its own fur. */
   inked?: boolean;
 }
 /** So far behind its joint a hidden shoulder goes on, under the torso; and an
  *  open one, on it. */
 const ROOT = { behind: 10, far: 3, across: 2 } as const;
-/** So far past the joint the two lines of an open one have their full weight,
- *  less than 0 of `wholeArm`'s root: the one inside the elbow, and the other;
- *  and how long they are on their way there. (Voltkit's come out from under its
- *  scarf as they are.) */
+/** So far past the joint (less than 0) the two lines of an open one begin, the
+ *  one inside the elbow and the other; and how long they take to their full
+ *  weight. (Voltkit's come out from under its scarf as they are.) */
 const OPEN: Record<Armed, { inside: number; outside: number; thins: number }> =
   {
     voltkit: { inside: -2.5, outside: -1.5, thins: 0 },
-    pyranda: { inside: -5, outside: -3, thins: 6 },
-    mossloth: { inside: -5, outside: -3, thins: 6 },
+    pyranda: { inside: 0.5, outside: 2, thins: 10 },
+    mossloth: { inside: 0.5, outside: 2, thins: 10 },
   };
-/** Steps the elbow's bend is drawn in, for the fur along it. */
-const BEND = 8;
-
+/** Steps of one length along its middle: the fur's tones go by them. */
 const STEPS = 40;
-
-const part = (a: Point, b: Point, k: number): Point => ({
-  x: a.x + (b.x - a.x) * k,
-  y: a.y + (b.y - a.y) * k,
-});
-/** Its middle, the elbow a little rounded. */
-function middle({ shoulder, elbow, paw, half }: Jointed, root: Point) {
-  const near = (end: Point) =>
-    part(
-      elbow,
-      end,
-      Math.min(0.6, half / Math.hypot(end.x - elbow.x, end.y - elbow.y)),
-    );
-  const into = near(shoulder),
-    out = near(paw),
-    line = [root, shoulder];
-  for (let i = 0; i <= BEND; i++) {
-    const k = i / BEND;
-    line.push(part(part(into, elbow, k), part(elbow, out, k), k));
-  }
-  return evenly([...line, paw]);
-}
-/** The same line in steps of one length: the fur's tones go by them. */
 function evenly(line: readonly Point[]): Point[] {
-  const run = [0];
-  for (let i = 1; i < line.length; i++)
-    run.push(
-      run[i - 1] +
-        Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y),
-    );
+  const run = runOf(line);
   return Array.from({ length: STEPS + 1 }, (_, i) => {
     const at = (run[run.length - 1] * i) / STEPS,
       next = Math.max(
@@ -80,29 +66,29 @@ function evenly(line: readonly Point[]): Point[] {
     return part(line[next - 1], line[next], k);
   });
 }
+/** Wide enough for a crook's corner too; all of it is clipped to its shape. */
+const FUR_WIDE = 2.7;
 
 export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
-  const { who, size, lies } = arm,
+  const { who, size, lies, only } = arm,
     unit = size * BODY_ART_IN_RIG,
     fur = LIMB_FURS[who].arm,
     { half, upper, fore } = BONES[who],
-    runsOn = ROOT[arm.far ? "far" : lies];
+    runsOn = ROOT[arm.far ? "far" : lies],
+    claws = who === "mossloth",
+    pen = { ink: fur.ink, wide: CHAMPION_OUTLINE };
   const local = (p: Point): Point => ({
     x: (p.x - arm.from.x) / unit,
     y: (p.y - arm.from.y) / unit,
   });
   const jointed: Jointed = {
-    shoulder: { x: 0, y: 0 },
-    elbow: local(arm.elbow),
-    paw: local(arm.paw),
-    half,
-  };
-  const { elbow, paw } = jointed,
-    root = {
-      x: (-elbow.x / upper) * runsOn,
-      y: (-elbow.y / upper) * runsOn,
+      shoulder: { x: 0, y: 0 },
+      elbow: local(arm.elbow),
+      paw: local(arm.paw),
+      half,
     },
-    inside = arm.forearm ? forearm(jointed) : wholeArm(jointed, runsOn);
+    { elbow, paw } = jointed,
+    crook = arm.side && crookOf(jointed, arm.side.map(local));
   const atPaw = (draw: () => void) => {
     c.save();
     c.translate(paw.x, paw.y);
@@ -110,37 +96,61 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     draw();
     c.restore();
   };
+  // Over other things than its body it is solid, all the way up.
+  const solid = arm.inked && lies === "across",
+    middle = evenly(middleOf(jointed, runsOn));
+  const inFur = (shape: Path2D) => {
+    c.save();
+    c.clip(shape);
+    layFur(c, middle, half * FUR_WIDE, {
+      fur: solid ? { ...fur, shade: fur.root } : fur,
+      lies: solid ? "behind" : lies,
+      joint: (runsOn + 0.5) / (runsOn + upper + fore),
+      grows:
+        arm.at === "side" || solid
+          ? undefined
+          : { who, at: arm.at, lean: arm.lean, root: runsOn },
+    });
+    if (claws) drawTufts(c, fur, jointed);
+    else atPaw(() => drawCreases(c, fur, half));
+    c.restore();
+  };
+  const ink = (line: readonly Point[]) => {
+    c.strokeStyle = pen.ink;
+    c.lineWidth = pen.wide;
+    c.lineJoin = c.lineCap = "round";
+    c.stroke(pathOf(line));
+  };
   c.save();
   c.translate(arm.from.x, arm.from.y);
   c.scale(unit, unit);
-  const claws = who === "mossloth";
-  if (claws) atPaw(() => drawClaws(c, fur, arm.curls));
-  c.save();
-  c.clip(inside);
-  // Over other things than its body it is solid, all the way up.
-  const solid = arm.inked && lies === "across",
-    laid = solid ? "behind" : lies;
-  const open = (runsOn + 0.5) / (runsOn + upper + fore);
-  layFur(
-    c,
-    middle(jointed, root),
-    half * 2,
-    solid ? { ...fur, shade: fur.root } : fur,
-    laid,
-    open,
-  );
-  if (claws) drawTufts(c, fur, jointed);
-  else atPaw(() => drawCreases(c, fur, half));
-  c.restore();
-  c.strokeStyle = c.fillStyle = fur.ink;
-  c.lineWidth = CHAMPION_OUTLINE;
-  c.lineJoin = c.lineCap = "round";
-  if (lies === "across" && !arm.inked && !arm.forearm) {
-    c.lineCap = "butt";
-    const open = OPEN[who];
-    c.stroke(wholeArm(jointed, open.inside, open.outside));
-    if (open.thins)
-      c.fill(thinEnds(jointed, open, open.thins, CHAMPION_OUTLINE));
-  } else c.stroke(inside);
+  if (only === "flank" && crook) drawFadingIn(c, crook.below, 0, pen);
+  else if (only === "crook" && crook) {
+    inFur(pathOf(crook.corner));
+    drawFadingIn(c, crook.line, crook.thins, pen);
+  } else {
+    if (claws) atPaw(() => drawClaws(c, fur, arm.curls));
+    if (crook && !only) inFur(pathOf(crook.web));
+    const shape =
+      only === "forearm"
+        ? forearm(jointed, crook?.joins)
+        : wholeArm(jointed, runsOn);
+    inFur(pathOf(only === "forearm" && crook ? forearm(jointed) : shape));
+    if (lies === "across" && !arm.inked && !only) {
+      const { inside, outside, thins } = OPEN[who],
+        into = edgeOf(jointed, "inner", inside),
+        round = roundPaw(jointed),
+        back = edgeOf(jointed, "outer", outside);
+      drawFadingIn(c, into, thins, pen);
+      drawFadingIn(c, back, thins, pen);
+      ink([into.at(-1)!, ...round, back.at(-1)!]);
+    } else if (crook && !only)
+      // (Its inner edge is the crook's, over the torso.)
+      ink([
+        ...roundPaw(jointed),
+        ...edgeOf(jointed, "outer", runsOn).reverse(),
+      ]);
+    else ink(shape);
+  }
   c.restore();
 }

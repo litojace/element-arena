@@ -11,7 +11,15 @@
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
-import { bend, type ArmPart, type Point } from "../engine/arms";
+import {
+  bend,
+  twoBones,
+  type ArmPart,
+  type BentArm,
+  type Point,
+} from "../engine/arms";
+import { BONES } from "../engine/skeleton";
+import { drawBuiltArm } from "./built-arm";
 import type { Torso } from "../engine/figures";
 import { LEG } from "../engine/legs";
 import type { LegPart } from "../engine/limb-roots";
@@ -33,6 +41,9 @@ export interface Cling {
   neck: Point & { turn: number };
   /** The scarf round it, laid on the body the same way. */
   scarf: Point & { turn: number };
+  /** Its arms on their bones, both from one shoulder's height and both to be
+   *  seen: the new way, for the sheets until the shots take it. */
+  onBones?: boolean;
   /** The tail about its root, from how the rig draws it. */
   tail: number;
 }
@@ -66,6 +77,12 @@ const ARMS = {
   string,
   { arm: ArmPart; from: Point; paw: Point; elbow: 1 | -1 }
 >;
+/** The same two on their bones: the far one shows between the cheek and the
+ *  near one, which leaves the body well past the scarf. */
+const BUILT_ARMS = {
+  far: { ...ARMS.far, from: { x: -10.4, y: 8.6 }, paw: { x: -14.2, y: -3.4 } },
+  near: { ...ARMS.near, from: { x: -7.4, y: 10.2 }, paw: { x: -3.6, y: -3.2 } },
+} as const;
 interface Leg {
   leg: LegPart;
   from: Point;
@@ -194,7 +211,34 @@ export async function paintCling() {
         const body = own({ x: 2, y: 15 });
         drawStaticFur(c, t, { ...body, rx: 19 * s, ry: 14 * s }, p.fluff);
       }
-      const farArm = arm(ARMS.far);
+      /** From its shoulder over the wood, neither bone ever longer. */
+      const builtArm = (way: keyof typeof BUILT_ARMS) => {
+        const { arm, from, paw, elbow } = BUILT_ARMS[way],
+          { upper, fore, half } = BONES.voltkit,
+          joint = own(from),
+          ends = twoBones(
+            joint,
+            own(paw),
+            (upper + fore) * BODY_ART_IN_RIG * s,
+            elbow,
+          ),
+          joints = [joint, ends.elbow, ends.paw] as const,
+          lies = way === "near" ? "across" : "behind";
+        const bent: BentArm = {
+          ...({ who: "voltkit", size: s, short: 0, curls: elbow } as const),
+          ...{ from: joint, elbow: ends.elbow, paw: ends.paw },
+          wide: 2 * half * BODY_ART_IN_RIG * s,
+          long: 1,
+        };
+        studio.armsDrawn.push({ ...bent, arm });
+        studio.limbsDrawn.push({
+          ...{ who: "voltkit", part: arm, long: bent.long, joints },
+          ...{ lies, overBody: way === "near" },
+        });
+        drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0 });
+        return bent;
+      };
+      const farArm = at.onBones ? builtArm("far") : arm(ARMS.far);
       leg(LEGS.far, "behind");
       put(c, pole);
       over("arm", farArm.paw);
@@ -210,7 +254,8 @@ export async function paintCling() {
         };
         drawStaticFur(c, t + 3, { ...middle, rx: 27 * s, ry: 24 * s }, p.fluff);
       }
-      arm(ARMS.near);
+      if (at.onBones) builtArm("near");
+      else arm(ARMS.near);
       laid(["scarf"], "scarf", at.scarf);
       laid(HEAD, "head", at.neck);
       studio.figures.drawAgain();

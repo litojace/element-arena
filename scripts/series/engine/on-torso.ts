@@ -7,6 +7,10 @@ import { TORSO, type Figures } from "./figures";
 
 /** The torso's joint, in the finished picture's units (animation/assets.ts). */
 const JOINT = { x: 100, y: 135.9 } as const;
+/** The body's own art in those units: `framed` rounds to a tenth, and a line of
+ *  many points would wobble, so its scale is read off two far ones. */
+const FEET = { x: 100, y: 172 } as const,
+  FRAMED = (framed(FEET.x + 1000, FEET.y)[0] - FEET.x) / 1000;
 /** Rig units one of those. (`ART_IN_RIG` in studio.ts, which imports this.) */
 const IN_RIG = 0.5;
 
@@ -20,7 +24,8 @@ export function onTorso(figures: Figures, id: CharacterId, at: Point): Point {
     rest = TORSO[fromUs ? "front" : "side"],
     wide = (back + belly) / (rest.back + rest.belly),
     tall = high / (rest.over + rest.under),
-    [fx, fy] = framed(at.x, at.y),
+    fx = FEET.x + (at.x - FEET.x) * FRAMED,
+    fy = FEET.y + (at.y - FEET.y) * FRAMED,
     x = (fx - JOINT.x) * IN_RIG * wide * (facing === "right" ? -1 : 1),
     y = (fy - JOINT.y) * IN_RIG * tall,
     body = figures.joint(id, "body"),

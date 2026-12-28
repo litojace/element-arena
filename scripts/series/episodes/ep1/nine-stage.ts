@@ -1,7 +1,7 @@
 /** The morning after: who shakes whom, and whose paws are clean. */
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
-import { FRONT } from "../../engine/arm-poses";
+import { FRONT, OFFERED_NUT } from "../../engine/arm-poses";
 import {
   bendArm,
   type ArmPart,
@@ -75,7 +75,7 @@ const BAG_BY_IT: Placed["holds"] = {
   ...{ what: "chestnuts", x: 0, y: 0 },
   rests: { x: CAMP.bag.x + 14, y: CAMP.bag.y + 6 },
 };
-const wakingCast = (t: number): Placed[] => [
+export const wakingCast = (t: number): Placed[] => [
   sitting("mossloth"),
   SLEEPER,
   {
@@ -91,7 +91,6 @@ const wakingCast = (t: number): Placed[] => [
 /** A chestnut on its open paw, held out under Voltkit's nose; and kept, a
  *  little lower, once it wakes. The other arm hangs. (An arm is shorter than a
  *  head is wide: a paw on Voltkit would put one face over the other.) */
-const NUT = { big: 1.6, sunk: 0.42, out: -5, before: true } as const;
 /** How far its forearm goes up and down with a wave, in degrees. */
 const WAVES = 5;
 function offeringArm(t: number): ArmPose {
@@ -99,7 +98,7 @@ function offeringArm(t: number): ArmPose {
   return {
     arm: "armL",
     bones: { upper, fore: fore + WAVES * waving(t) * (1 - woken(t)) },
-    nut: NUT,
+    nut: OFFERED_NUT,
   };
 }
 const offeringArms = (t: number): ArmPose[] => [

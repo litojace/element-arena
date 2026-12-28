@@ -14,5 +14,7 @@ What they said, in English:
 
 On the first pose sheet, the same day: a bag of chestnuts hugged before the chest is over the scarf, not under it.
 
+Then, on the line between torso and upper arm: it should fade out where it nears the chin, the way Mossloth is drawn.
+
 - `shot-list.md`: every shot with an arm in it, right or wrong.
-- `sheets/`: the pose library of each champion beside the game's own body (`-plain`), the same with its joints (`-lines`), and the owner's six crops before and after (`compare`). Made by `scripts/series/pose-sheet.mts` and `compare-sheet.mts`.
+- `sheets/`: the pose library of each champion beside the game's own body (`-plain`), the same with its joints (`-lines`), and the owner's six crops before and after (`compare`), and the fading shoulder line and soft elbow against the first sheet's (`pair`). The sheets and `compare` are made by `scripts/series/pose-sheet.mts` and `compare-sheet.mts`.

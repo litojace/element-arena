@@ -1,133 +1,171 @@
 /**
- * The outline of an arm of two bones, as thick all along but plush: its
- * shoulder is full, its elbow a soft bend, its paw round. And of its
- * forearm alone, which has the very same edges: so the forearm may be laid over
- * a body again, and the two join where nobody sees it, at the elbow.
+ * The two edges of an arm of two bones, plush as the game's: a full shoulder,
+ * a soft bend at the elbow, a forearm with a little belly and a wrist, a round
+ * paw. As lines of short steps from the shoulder to the paw, in the body's own
+ * art units; whoever draws it says where they begin.
  */
 import type { Point } from "../engine/arms";
-
-const add = (a: Point, b: Point, k = 1): Point => ({
-  x: a.x + b.x * k,
-  y: a.y + b.y * k,
-});
-const toward = (a: Point, b: Point): Point => {
-  const long = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  return { x: (b.x - a.x) / long, y: (b.y - a.y) / long };
-};
-const angle = (v: Point) => Math.atan2(v.y, v.x);
+import { add, dot, part, roundInto, toward } from "./polyline";
 
 export interface Jointed {
   shoulder: Point;
   elbow: Point;
   paw: Point;
+  /** Half as thick as it is. */
   half: number;
 }
-/** How soft the bend is: inside the elbow, and outside it, against half the
- *  arm's thickness. */
-const HOLLOW = 9,
-  ROUND = 1.9;
-/** The upper arm's outer edge swells this much, against the same: a shoulder. */
-const FULL = 0.34;
-/** The forearm's own edge runs on so far behind the elbow. */
-const RUNS_ON = 4;
+/** The side it bends to, and the other. */
+type Side = "inner" | "outer";
 
-/** And its outer edge so far up the upper arm, as a share of that. */
-const PARTS = 0.6;
+/** How round the crease inside the elbow is, against half its thickness: a
+ *  third of the whole. */
+const CREASE = 0.67;
+/** So near half its thickness is the skin of the elbow from its joint. */
+const ELBOW = 0.97;
+/** How much fuller a shoulder is outside, a forearm before its middle, and how
+ *  much slimmer a wrist, all against half its thickness. */
+const FULL = 0.12,
+  BELLY = 0.05,
+  WRIST = 0.035;
+/** Along the forearm: where the belly ends, and the wrist's middle. */
+const BELLY_ENDS = 0.62,
+  WRIST_AT = 0.76,
+  WRIST_LONG = 0.2;
+/** Of a bone, at most so much is bent. */
+const MOST = 0.85;
+/** Art units a step. */
+const STEP = 0.8;
 
-/** The two ways its edges lie from it: on the side it bends to, and the other. */
-function sides({ shoulder, elbow, paw }: Jointed) {
+const upperHalf = (k: number, side: Side) =>
+  side === "inner"
+    ? 1
+    : 1 + FULL * Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 2;
+const foreHalf = (k: number) =>
+  1 +
+  BELLY * Math.sin(Math.PI * Math.min(1, Math.max(0, k) / BELLY_ENDS)) ** 2 -
+  WRIST * Math.exp(-(((k - WRIST_AT) / WRIST_LONG) ** 2));
+
+const bonesOf = ({ shoulder, elbow, paw }: Jointed) => {
   const upper = toward(shoulder, elbow),
-    fore = toward(elbow, paw),
-    turns = upper.x * fore.y - upper.y * fore.x >= 0 ? 1 : -1;
-  const across = (d: Point, way: number): Point => ({
-    x: -d.y * turns * way,
-    y: d.x * turns * way,
-  });
+    fore = toward(elbow, paw);
   return {
-    ...{ upper, fore, turns },
-    inner: { upper: across(upper, 1), fore: across(fore, 1) },
-    outer: { upper: across(upper, -1), fore: across(fore, -1) },
+    ...{ upper, fore },
+    turns: upper.x * fore.y - upper.y * fore.x >= 0 ? 1 : -1,
+    upperLong: Math.hypot(elbow.x - shoulder.x, elbow.y - shoulder.y),
+    foreLong: Math.hypot(paw.x - elbow.x, paw.y - elbow.y),
+    bend: Math.acos(Math.max(-1, Math.min(1, dot(upper, fore)))),
+  };
+};
+/** Square to a bone, toward that side. */
+const across = (way: Point, turns: number, side: Side): Point => {
+  const k = side === "inner" ? turns : -turns;
+  return { x: -way.y * k, y: way.x * k };
+};
+/** One edge of the forearm, `at` from the elbow. */
+export function foreEdge(arm: Jointed, side: Side) {
+  const { fore, foreLong, turns } = bonesOf(arm),
+    out = across(fore, turns, side);
+  return {
+    long: foreLong,
+    way: fore,
+    out,
+    at: (at: number) =>
+      add(add(arm.elbow, fore, at), out, arm.half * foreHalf(at / foreLong)),
   };
 }
-type Sides = ReturnType<typeof sides>;
-/** Round the paw, from the inner edge to the outer one. */
-const roundPaw = (path: Path2D, { paw, half }: Jointed, s: Sides) =>
-  path.arc(
-    paw.x,
-    paw.y,
-    half,
-    angle(s.inner.fore),
-    angle(s.outer.fore),
-    s.turns > 0,
+const stepped = (from: number, to: number, at: (k: number) => Point) => {
+  const steps = Math.max(1, Math.ceil(Math.abs(to - from) / STEP));
+  return Array.from({ length: steps + 1 }, (_, i) =>
+    at(from + ((to - from) * i) / steps),
   );
-/** Where its two edges on one side meet; past a sharp bend that is far off. */
-function cornerOf(
-  { elbow, half }: Jointed,
-  { upper, fore }: Sides,
-  side: Point,
-) {
-  const bend = upper.x * fore.x + upper.y * fore.y,
-    back = half * Math.sqrt((1 - bend) / (1 + bend)),
-    inner = side.x * fore.x + side.y * fore.y > 0;
-  return add(add(elbow, upper, inner ? -back : back), side, half);
-}
-/** Back from the paw round the outside of the elbow, and up the shoulder. */
-function outerEdge(path: Path2D, arm: Jointed, s: Sides, root: number) {
-  const { shoulder, half } = arm,
-    corner = cornerOf(arm, s, s.outer.upper),
-    end = add(add(shoulder, s.upper, -root), s.outer.upper, half),
-    middle = { x: (corner.x + end.x) / 2, y: (corner.y + end.y) / 2 },
-    swell = add(middle, s.outer.upper, half * FULL);
-  path.arcTo(corner.x, corner.y, swell.x, swell.y, half * ROUND);
-  path.quadraticCurveTo(swell.x, swell.y, end.x, end.y);
-}
-
-/** All of it, from `root` behind the shoulder's joint (less than 0: past it):
- *  a line that is open there. The two edges may begin apart. */
-export function wholeArm(arm: Jointed, inside: number, outside = inside) {
-  const s = sides(arm),
-    { shoulder, paw, half } = arm,
-    path = new Path2D(),
-    start = add(add(shoulder, s.upper, -inside), s.inner.upper, half),
-    corner = cornerOf(arm, s, s.inner.upper),
-    end = add(paw, s.inner.fore, half);
-  path.moveTo(start.x, start.y);
-  path.arcTo(corner.x, corner.y, end.x, end.y, HOLLOW);
-  path.lineTo(end.x, end.y);
-  roundPaw(path, arm, s);
-  outerEdge(path, arm, s, outside);
-  return path;
-}
-/** From the elbow on. */
-export function forearm(arm: Jointed) {
-  const s = sides(arm),
-    { elbow, half } = arm,
-    path = new Path2D(),
-    start = add(add(elbow, s.fore, -RUNS_ON), s.inner.fore, half);
-  path.moveTo(start.x, start.y);
-  roundPaw(path, arm, s);
-  outerEdge(path, arm, s, -Math.hypot(elbow.x, elbow.y) * PARTS);
-  return path;
-}
-/** Where each edge of an open shoulder thins to nothing on its way up. */
-export function thinEnds(
-  arm: Jointed,
-  { inside, outside }: { inside: number; outside: number },
-  long: number,
-  wide: number,
-) {
-  const s = sides(arm),
-    path = new Path2D();
-  for (const [from, side] of [
-    [inside, s.inner.upper],
-    [outside, s.outer.upper],
-  ] as const) {
-    const foot = add(add(arm.shoulder, s.upper, -from), side, arm.half),
-      tip = add(add(foot, s.upper, -long), side, -long * 0.16);
-    path.moveTo(foot.x + (side.x * wide) / 2, foot.y + (side.y * wide) / 2);
-    path.lineTo(tip.x, tip.y);
-    path.lineTo(foot.x - (side.x * wide) / 2, foot.y - (side.y * wide) / 2);
-    path.closePath();
+};
+/** How far from the elbow, on each bone, its edge leaves the straight. */
+function cuts({ half }: Jointed, bend: number, side: Side) {
+  const slope = Math.tan(bend / 2);
+  if (side === "inner") {
+    const cut = half * (1 + CREASE) * slope + 1;
+    return { upper: cut, fore: cut };
   }
-  return path;
+  // The corner out there is `slope * half` past the joint; so rounded that the
+  // elbow keeps its thickness.
+  const off = half / Math.cos(bend / 2) - half * ELBOW,
+    cut = (2 * off) / Math.max(0.12, Math.sin(bend / 2)) - half * slope;
+  return { upper: Math.max(1.5, cut), fore: Math.max(1.5, cut) };
+}
+/** One whole edge, from `root` behind the shoulder's joint (less than 0: past
+ *  it) to the paw. */
+export function edgeOf(arm: Jointed, side: Side, root: number): Point[] {
+  const { upper, upperLong, turns, bend } = bonesOf(arm),
+    out = across(upper, turns, side),
+    fore = foreEdge(arm, side),
+    cut = cuts(arm, bend, side),
+    leaves = upperLong - Math.min(cut.upper, upperLong * MOST),
+    joins = Math.min(cut.fore, fore.long * MOST);
+  const onUpper = (at: number) =>
+    add(
+      add(arm.shoulder, upper, at),
+      out,
+      arm.half * upperHalf(at / upperLong, side),
+    );
+  const NEAR = 0.2,
+    begins = Math.min(-root, leaves - NEAR);
+  return [
+    ...stepped(begins, leaves, onUpper),
+    ...roundInto(
+      {
+        at: onUpper(leaves),
+        way: toward(onUpper(leaves - NEAR), onUpper(leaves)),
+      },
+      {
+        at: fore.at(joins),
+        way: toward(fore.at(joins), fore.at(joins + NEAR)),
+      },
+    ),
+    ...stepped(joins, fore.long, fore.at),
+  ];
+}
+/** Round the paw, from its inner edge to its outer one. */
+export function roundPaw(arm: Jointed): Point[] {
+  const { turns } = bonesOf(arm),
+    { out } = foreEdge(arm, "inner"),
+    from = Math.atan2(out.y, out.x),
+    r = arm.half * foreHalf(1),
+    STEPS = 24;
+  return Array.from({ length: STEPS + 1 }, (_, i) => {
+    const at = from - (turns * Math.PI * i) / STEPS;
+    return add(arm.paw, { x: Math.cos(at), y: Math.sin(at) }, r);
+  });
+}
+/** All round it: down its inner edge, round the paw, and back up. */
+export const wholeArm = (arm: Jointed, inside: number, outside = inside) => [
+  ...edgeOf(arm, "inner", inside),
+  ...roundPaw(arm),
+  ...edgeOf(arm, "outer", outside).reverse(),
+];
+/** The forearm's own edge runs on so far behind the elbow, and its outer edge
+ *  so far up the upper arm, as a share of that. */
+const RUNS_ON = 4,
+  PARTS = 0.6;
+/** From the elbow on, its inner edge from `from` past it. */
+export function forearm(arm: Jointed, from = -RUNS_ON) {
+  const inner = foreEdge(arm, "inner"),
+    { upperLong } = bonesOf(arm);
+  return [
+    ...stepped(from, inner.long, inner.at),
+    ...roundPaw(arm),
+    ...edgeOf(arm, "outer", -upperLong * PARTS).reverse(),
+  ];
+}
+/** Its middle, from `root` behind the shoulder, the elbow a little rounded. */
+export function middleOf(arm: Jointed, root: number): Point[] {
+  const { upper, fore, upperLong, foreLong } = bonesOf(arm),
+    near = (long: number) => Math.min(long * 0.6, arm.half),
+    into = add(arm.elbow, upper, -near(upperLong)),
+    out = add(arm.elbow, fore, near(foreLong));
+  return [
+    add(arm.shoulder, upper, -root),
+    part(arm.shoulder, into, 0.5),
+    ...roundInto({ at: into, way: upper }, { at: out, way: fore }),
+    arm.paw,
+  ];
 }

@@ -16,9 +16,9 @@ import {
   drawArmsOver,
   drawFigure,
   drawLegs,
-  layArm,
   underScarf,
 } from "./figure";
+import { layArm } from "./lay-arm";
 import { drawHeld, hugged } from "./holding";
 import { wearsScarf } from "./past-the-shoulder";
 import type { Placed } from "./stage";

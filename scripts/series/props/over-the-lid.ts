@@ -12,7 +12,9 @@ import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
 import { clamp, ease } from "../engine/time";
-import { bend, type ArmPart, type Point } from "../engine/arms";
+import { bend, type ArmPart, type BentArm, type Point } from "../engine/arms";
+import { BONES, SHOULDERS, type Bones } from "../engine/skeleton";
+import { drawBuiltArm } from "./built-arm";
 import { BROW } from "../engine/figure";
 import { LIMB_FURS } from "./furs";
 import { drawLimb } from "./limb";
@@ -27,6 +29,9 @@ export interface PawAt {
   /** Off the lid, `up` over it, the forearm before the face's edge: its
    *  elbow leans on the lid's end. */
   lifted?: boolean;
+  /** Over the lid's front edge under the chin, which lies on it: that line
+   *  stays whole. */
+  underChin?: boolean;
 }
 /** Where all of it is at one moment, in the room's own units. */
 export interface OverTheLid {
@@ -39,6 +44,10 @@ export interface OverTheLid {
   /** The other ear, turned about its base. */
   pricked: number;
   paws: readonly PawAt[];
+  /** The arm by the lid's end on its bones (engine/skeleton.ts), from its
+   *  shoulder behind the box; and how far that body is to the side of its
+   *  neck, which leans over to the wood. */
+  farArm?: Bones & { aside: number };
   /** The tail: its sway, and how far it is still down behind the table. */
   tail: { sway: number; low: number };
 }
@@ -55,6 +64,8 @@ const pawArt = `<defs><linearGradient id="paw" x1="0" y1="0" x2="0" y2="1"><stop
 const PAW_PAPER = { x: -12, y: -16, w: 24, h: 28 } as const;
 /** From its neck, at (0, 0): the back, and the arm bent round the box. */
 const shouldersArt = `<defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ffcb47"/><stop offset="1" stop-color="#cf9a34"/></linearGradient><linearGradient id="back" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6b13e"/><stop offset="1" stop-color="#c48f30"/></linearGradient></defs><path d="M-24 0C-36 10 -39 34 -38 96L39 96C40 40 38 10 26 0Z" fill="url(#back)" ${PEN} stroke-width="1.25"/><path d="M10 6C24 -4 40 2 46 16C51 28 52 40 45 45C37 50 24 46 14 42Z" fill="url(#fur)" ${PEN} stroke-width="1.25"/>`;
+/** The back alone, where that arm is on its bones. */
+const backArt = shouldersArt.replace(/<path d="M10 6C24.*$/, "");
 const SHOULDERS_PAPER = { x: -52, y: -6, w: 104, h: 106 } as const;
 
 const HEAD: readonly Part[] = ["head", "eyes"];
@@ -84,13 +95,16 @@ const LID_BACK = 489.5;
 const LID_EDGE = 498.5;
 /** The table hides all below this. */
 const TABLE_TOP = 560;
+/** Its shoulders' joints, from the neck down, in the body's art units. */
+const SHOULDER_DOWN = 8;
 /** The tail's joint, from the neck. */
 const TAIL = { x: 34, y: 49, turn: -0.42 } as const;
 
 export async function paintOverTheLid() {
-  const [paw, shoulders] = await Promise.all([
+  const [paw, shoulders, back] = await Promise.all([
     rasterize("paw", pawArt, PAW_PAPER, 12),
     rasterize("shoulders", shouldersArt, SHOULDERS_PAPER, 8),
+    rasterize("the back", backArt, SHOULDERS_PAPER, 8),
   ]);
 
   /** Turn the pen by `angle` about a point `at`. */
@@ -223,12 +237,13 @@ export async function paintOverTheLid() {
     p: Placed,
     at: OverTheLid,
     before: boolean,
+    underChin = false,
   ) {
     const { c, figures } = studio,
       size = studio.sizeOf(p),
       neck = figures.joint(p.id, "head");
     at.paws.forEach((it, i) => {
-      if (it.before !== before) return;
+      if (it.before !== before || !!it.underChin !== underChin) return;
       const arm: ArmPart = i ? "armR" : "armL",
         joint = figures.joint(p.id, arm);
       const shoulder = {
@@ -248,9 +263,32 @@ export async function paintOverTheLid() {
         drawPropped(c, bent.elbow, bent.paw, size);
         return;
       }
-      drawForearm(c, bent.paw.x, bent.paw.y, before);
+      if (!underChin) drawForearm(c, bent.paw.x, bent.paw.y, before);
       drawPaw(c, bent.paw);
     });
+  }
+  /** One arm from behind the box, out to its side and up. */
+  function drawFarArm(studio: Studio, p: Placed, { neck, farArm }: OverTheLid) {
+    if (!farArm) return;
+    const size = studio.sizeOf(p),
+      unit = size * BODY_ART_IN_RIG,
+      { upper, fore, half } = BONES.voltkit,
+      from = {
+        x: neck.x + farArm.aside + (SHOULDERS.front.x - 100) * unit,
+        y: neck.y + SHOULDER_DOWN * unit,
+      };
+    const along = (at: Point, turned: number, bone: number): Point => ({
+      x: at.x + Math.sin((turned * Math.PI) / 180) * bone * unit,
+      y: at.y + Math.cos((turned * Math.PI) / 180) * bone * unit,
+    });
+    const elbow = along(from, farArm.upper, upper),
+      paw = along(elbow, farArm.fore, fore),
+      bent: BentArm = {
+        ...({ who: "voltkit", size, short: 0, curls: 1, long: 1 } as const),
+        ...{ from, elbow, paw, wide: 2 * half * unit },
+      };
+    studio.armsDrawn.push({ ...bent, arm: "armR" });
+    drawBuiltArm(studio.c, { ...bent, lies: "behind", at: "right", lean: 0 });
   }
   return {
     /** All that the box, and the table, stand before. */
@@ -265,9 +303,10 @@ export async function paintOverTheLid() {
       c.rotate(TAIL.turn + at.tail.sway);
       lay(studio, p, ["tail"], "tail");
       c.restore();
+      drawFarArm(studio, p, at);
       c.save();
-      c.translate(at.neck.x, at.neck.y);
-      put(c, shoulders);
+      c.translate(at.neck.x + (at.farArm?.aside ?? 0), at.neck.y);
+      put(c, at.farArm ? back : shoulders);
       c.restore();
       if (!at.neck.before) drawHead(studio, p, at);
       drawPaws(studio, p, at, false);
@@ -276,6 +315,7 @@ export async function paintOverTheLid() {
     },
     /** What lies over the lid and its edge. */
     before(studio: Studio, p: Placed, at: OverTheLid) {
+      drawPaws(studio, p, at, true, true);
       if (at.neck.before) drawHead(studio, p, at);
       drawPaws(studio, p, at, true);
       studio.figures.drawAgain();

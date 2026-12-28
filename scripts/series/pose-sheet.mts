@@ -7,6 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { saveSheet } from "../champion-redesign/sheet";
 import { withFilmPage, withServer, moduleUrl } from "./page";
+import { FONT_URLS } from "./open-film";
 import { entriesOf, type Entry } from "./pose-list";
 import type { Shown } from "./pose-page";
 
@@ -33,26 +34,30 @@ const figure = ({ entry, url }: { entry: Entry; url: string }) =>
 await withServer(() =>
   withFilmPage(async (page) => {
     const shots = await page.evaluateHandle(
-      async (url) =>
-        ((await import(url)) as typeof import("./pose-page")).openPosePage(),
-      moduleUrl("scripts/series/pose-page.ts"),
+      async ([url, fonts]) =>
+        ((await import(url)) as typeof import("./pose-page")).openPosePage(
+          fonts,
+        ),
+      [moduleUrl("scripts/series/pose-page.ts"), FONT_URLS] as const,
     );
     const sheet = async (id: Who, kind: keyof typeof TEXT) => {
       const drawn: { entry: Entry; url: string }[] = [];
       for (const entry of entriesOf(id)) {
+        // (A scene has a view of its own, and no lines are drawn in it.)
+        if (kind === "lines" && entry.shown.scene) continue;
         const shown: Shown = { ...entry.shown, construction: kind === "lines" };
         const url = await shots.evaluate((shot, it) => shot(it), shown);
         drawn.push({ entry, url });
       }
-      const of = (view: string) =>
-        `<div class="poses">${drawn
-          .filter(({ entry }) => entry.name.startsWith(view))
-          .map(figure)
-          .join("")}</div>`;
+      const of = (view: string, heading: string) => {
+        const shown = drawn.filter(({ entry }) => entry.name.startsWith(view));
+        if (!shown.length) return "";
+        return `<h2>${heading}</h2><div class="poses">${shown.map(figure).join("")}</div>`;
+      };
       const title = `${NAMES[id]}: ${kind === "plain" ? "các tư thế tay" : "khớp vai và khuỷu"}`;
       await saveSheet(
         join(folder, `${id}-${kind}.png`),
-        `<h1>${title}</h1><p>${TEXT[kind]}</p><h2>Nhìn trước</h2>${of("front")}<h2>Nhìn ngang</h2>${of("side")}`,
+        `<h1>${title}</h1><p>${TEXT[kind]}</p>${of("front", "Nhìn trước")}${of("side", "Nhìn ngang")}${of("scene", "Trong cảnh phim")}`,
         CSS,
       );
     };

@@ -7,12 +7,24 @@
 import type { Armed } from "./resting";
 import type { Bones } from "./skeleton";
 
+/** The chestnut on that open paw, as big as it is offered. */
+export const OFFERED_NUT = {
+  big: 1.6,
+  sunk: 0.42,
+  out: -5,
+  before: true,
+} as const;
+
 /** Seen from the front: both the same, each on its own side. */
 export const FRONT = {
   /** Beside the body, as the game has them. */
   hangs: { upper: 45, fore: 5 },
   /** Both paws on the belly, a gap between them. */
   belly: { upper: 34, fore: -64 },
+  /** Round a chestnut before the belly: both paws a little over its sides. */
+  nut: { upper: 28, fore: -66 },
+  /** On the thigh of one who sits: its toes' marks are under the arm. */
+  lap: { upper: 40, fore: -30 },
   /** One paw on the hip. */
   hip: { upper: 66, fore: -46 },
   /** Down on the lid of a box it stands behind. */
@@ -23,6 +35,8 @@ export const FRONT = {
   offers: { upper: 60, fore: 90 },
   /** Up beside the head, clear of it: a wave, a cheer, two clean paws. */
   up: { upper: 62, fore: 128 },
+  /** A box on its head: both out for balance, none reaches it. */
+  balances: { upper: 74, fore: 112 },
   /** Startled: both flung out. */
   startled: { upper: 84, fore: 106 },
 } as const satisfies Record<string, Bones>;
@@ -43,6 +57,8 @@ export const SIDE = {
   farHolds: { upper: 4, fore: 50 },
   /** Straight at something, a little below the shoulder. */
   points: { upper: 62, fore: 86 },
+  /** A rap on a box's side, below its own chin. */
+  raps: { upper: 58, fore: 94 },
   /** The two ends of a step's swing. */
   ahead: { upper: 18, fore: 52 },
   /** The far one's: its whole paw past the chest. */
@@ -61,7 +77,11 @@ interface Poses {
 /** Mossloth's own, where its long claws need room: clear of each other on the
  *  belly, and off the ground. */
 const CLAWED: Poses = {
-  front: { ...FRONT, belly: { upper: 56, fore: -40 } },
+  front: {
+    ...FRONT,
+    belly: { upper: 56, fore: -40 },
+    lap: { upper: 56, fore: -40 },
+  },
   side: {
     ...SIDE,
     hangs: { upper: -12, fore: 44 },
