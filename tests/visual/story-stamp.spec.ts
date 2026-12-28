@@ -117,7 +117,7 @@ for (const size of SIZES)
         1,
       );
       await expect(page.locator(".friend-card-panel .story-stamp")).toHaveClass(
-        /is-full/,
+        /is-gold/,
       );
       await settled(page, ".friend-card-panel");
       expect(await layoutProblems(page, looks(size))).toEqual([]);
