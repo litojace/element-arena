@@ -22,7 +22,7 @@ import { heightAt, paintTreehouse, WINDOW } from "../engine/set-treehouse";
 import type { Placed, ScenePicture } from "../engine/stage";
 import type { BoxPose, Studio } from "../engine/studio";
 import { mix } from "../engine/time";
-import { LAMP, paintFurniture, TABLE } from "../props/furniture";
+import { LAMP, BOX_AT, paintFurniture, TABLE } from "../props/furniture";
 import { drawTailBall, emberOf, paintTailBall } from "../props/tail-ball";
 import { paintSign, SIGN } from "../props/sign";
 import { paintChestnuts } from "../props/chestnuts";
@@ -70,8 +70,6 @@ const DARK: Rgb = [0.012, 0.014, 0.035];
 const PALE: Rgb = [0.34, 0.42, 0.72],
   FLASH: Rgb = [0.78, 0.86, 1];
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
-/** Where the box stands on the table. */
-const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
 /** The ball its fur makes when it is full of static: round all of it, or,
  *  over the lid, round what shows of it. */
 const furBall = ({ x, y, tall, overLid }: Placed) =>

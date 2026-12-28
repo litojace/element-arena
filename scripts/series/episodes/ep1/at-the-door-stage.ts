@@ -1,7 +1,7 @@
 /** At the door: nobody, then the three of them round the box. */
-import { arm, both, FRONT, SIDE } from "../../engine/arm-poses";
+import { arm, both, FRONT, onLid, SIDE } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
-import { between } from "../../engine/skeleton";
+import { between, type Bones } from "../../engine/skeleton";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { gaitAt, STANDING, stepsOver, type Gait } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -15,8 +15,6 @@ import { AT_DOOR } from "./at-the-door";
 
 const BOX = { x: 630, y: 567, half: 50 } as const;
 const FEET = 628;
-/** The far edge of its lid: from there down an arm lies on it. */
-const LID_BACK = BOX.y - 79;
 const points = (t: number) => ease(t, 17.85, 18.5);
 /** Pyranda's far paw goes out to the ten, shaking, and stops short of it. */
 function toTheTen(t: number): ArmPose {
@@ -24,34 +22,25 @@ function toTheTen(t: number): ArmPose {
   const shakes = 3 * Math.sin(t * 29) + 1.7 * Math.sin(t * 17);
   return arm("armL", { upper, fore: fore + shakes });
 }
-/** Voltkit's arm on that side (-1 is the picture's left): its paw on the lid,
- *  or so far `up` from there beside its head, and waved out and back. */
-const armUp = (side: 1 | -1, up: number, wave = 0) => {
+/** Voltkit's arms: each paw on the lid, or so far `up` from there beside its
+ *  head, and waved out and back. */
+const lidBones = (up: number, wave = 0) => {
   const { upper, fore } = between(FRONT.lid, FRONT.up, up);
-  return {
-    arm: side > 0 ? "armR" : "armL",
-    bones: { upper, fore: fore + 20 * wave },
-    overFrom: LID_BACK,
-  } satisfies ArmPose;
+  return { upper, fore: fore + 20 * wave };
 };
 function voltkitsArms(t: number): ArmPose[] {
+  const atLid = (left: Bones, right = left) =>
+    both(left, right).map((it) => onLid(it, BOX.y));
   if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
     const cheers = 1 - ease(t, 10.3, 10.8),
       pumps = 0.1 * Math.sin((t - AT_DOOR.together) * 12.8) * cheers;
-    return [armUp(1, cheers + pumps), armUp(-1, cheers + pumps)];
+    return atLid(lidBones(cheers + pumps));
   }
-  if (!during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen))
-    return [armUp(1, 0), armUp(-1, 0)];
+  if (!during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen)) return atLid(FRONT.lid);
   // Waves the tag off, then points out at the road.
   const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5),
-    waving = armUp(1, ease(t, 14.65, 14.9), 0.6 * waves);
-  return [
-    armUp(-1, 0),
-    {
-      ...waving,
-      bones: between(waving.bones, FRONT.out, ease(t, 15.5, 15.9)),
-    },
-  ];
+    waving = lidBones(ease(t, 14.65, 14.9), 0.6 * waves);
+  return atLid(FRONT.lid, between(waving, FRONT.out, ease(t, 15.5, 15.9)));
 }
 /** Both on the box's corner: one low under it, one on its side. */
 const ON_CORNER = both({ upper: 62, fore: 92 }, { upper: 30, fore: 62 });

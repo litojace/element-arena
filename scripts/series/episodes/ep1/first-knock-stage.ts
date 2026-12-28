@@ -1,12 +1,13 @@
 /** Where everyone stands in the first knock, and what they do. */
 import type { CharacterId } from "@arena/shared";
 import type { ArmPose } from "../../engine/arms";
-import { gaitAt, STANDING, stepsOver } from "../../engine/gait";
+import { arm, both, FRONT, onLid, posesOf } from "../../engine/arm-poses";
+import { HUGGED } from "../../engine/holding";
+import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { RIG_TALL } from "../../engine/studio";
-import { bump, ease, jolt, mix } from "../../engine/time";
-import type { Cling } from "../../props/cling";
-import { POLE, TABLE } from "../../props/furniture";
+import { bump, ease, jolt } from "../../engine/time";
+import { CLINGS, type Cling } from "../../props/cling";
+import { BOX_AT, POLE, TABLE } from "../../props/furniture";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { BEATS } from "./first-knock";
@@ -20,28 +21,15 @@ const HUNG = 712;
 const [rap1, rap2] = BEATS.raps;
 const [reply1, reply2] = BEATS.replies;
 
-/** To rap on the lid Mossloth comes nearer, by steps of its own. */
-const COMES = { from: 16.05, to: 17, x: 540, steps: 2 } as const;
-const MOSSLOTH = { y: 563, tall: tallAt(566) } as const;
-const MOSSLOTH_SIZE = MOSSLOTH.tall / RIG_TALL,
-  MOSSLOTH_WAITS = COMES.x - COMES.steps * STANDING * MOSSLOTH_SIZE;
-const NEARER = stepsOver({
-  ...{ from: MOSSLOTH_WAITS, to: COMES.x, size: MOSSLOTH_SIZE },
-  lifts: 1.8,
-});
-const mosslothAt = (t: number) => ({
-  ...MOSSLOTH,
-  x: mix(MOSSLOTH_WAITS, COMES.x, ease(t, COMES.from, COMES.to)),
-});
-/** Its steps while it is on its way. */
-const mosslothsGait = (t: number) =>
-  t >= COMES.from && t < COMES.to
-    ? gaitAt(
-        NEARER,
-        { x: mosslothAt(t).x, y: MOSSLOTH.y, size: MOSSLOTH_SIZE },
-        "right",
-      )
-    : undefined;
+/** Mossloth, on the floor behind the table's left end: its mouth is clear
+ *  of the box, whose side is in reach when it leans in. */
+const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
+/** Voltkit's paws are on the lid, till it jumps under them. */
+function voltkitsArms(t: number): ArmPose[] {
+  if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, BOX_AT.y));
+  const starts = ease(t, BEATS.knock, BEATS.knock + 0.12);
+  return both(between(FRONT.lid, FRONT.startled, starts));
+}
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
   return [
@@ -60,19 +48,18 @@ function placedAt(t: number): Placed[] {
           // On a stump behind the table, to see over the box.
           id: "voltkit",
           x: 622,
-          y: TABLE.top - 30,
+          y: TABLE.top - 43,
           tall: tallAt(578),
           before: false,
           shadow: false,
+          arms: voltkitsArms(t),
         },
     {
-      // On the floor behind the table's left end: the lid is in reach.
       id: "mossloth",
-      ...mosslothAt(t),
+      ...MOSSLOTH,
       before: false,
       shadow: true,
       arms: mosslothsArms(t),
-      legs: mosslothsGait(t)?.legs,
     },
     {
       id: "pyranda",
@@ -85,7 +72,7 @@ function placedAt(t: number): Placed[] {
       holds: dark
         ? undefined
         : {
-            ...{ what: "chestnuts", x: 6.4, y: 7, turn: 0.1 },
+            ...{ what: "chestnuts", ...HUGGED.side },
             squeezed: 0.06 + 0.06 * Math.max(0, Math.sin(t * 2.3)),
             hugged: true,
           },
@@ -122,8 +109,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.spin(toPyranda * 0.05 - toMossloth * 0.05);
       p.ears.rotation = Math.sin(t * 2.6) * 0.05 + waits * 0.1;
       p.tail.rotation = Math.sin(t * 4.4) * 0.16 * (1 - waits * 0.8);
-      p.armL.rotation = 0.12 + waits * 0.24;
-      p.armR.rotation = -0.12 - waits * 0.24;
       s.shut(blinks(t, [2.5, 4.7, 9.1]));
       const start = jolt(t, BEATS.knock, 30, 7);
       s.move(0, -7 * Math.max(0, start));
@@ -133,43 +118,30 @@ function voltkit(t: number, speaks: Speaks): Acting {
 }
 /** Round the pole, stiff with fright; its head hangs back and shivers. */
 const clingsAt = (t: number): Cling => ({
-  neck: { x: -20.6, y: 25.8, turn: -1.95 + Math.sin(t * 2.1) * 0.05 },
-  scarf: { x: -10.5, y: 15, turn: -1.85 },
-  tail: 1.5 + Math.sin(t * 9) * 0.05,
+  neck: { ...CLINGS.neck, turn: CLINGS.neck.turn + Math.sin(t * 2.1) * 0.05 },
+  tail: CLINGS.tail + Math.sin(t * 9) * 0.05,
 });
 /** How far Mossloth's paw is up at the box, and out on the lid. */
 const pointsAt = (t: number) =>
   ease(t, ...BEATS.points) * (1 - ease(t, ...BEATS.lowers));
 const rapsAt = (t: number) => ease(t, 16.6, 17.2) * (1 - ease(t, 18.75, 19.45));
-/** The lid's left end: what it raps on. */
-const LID = { x: 558, y: 507 } as const;
+/** How far a paw that raps is drawn back from the wood, in degrees. */
+const DRAWN = { upper: -24, fore: -18 } as const;
+/** Its far arm points straight at the box, and raps on it: that one reaches. */
 function mosslothsArms(t: number): ArmPose[] {
-  const points = pointsAt(t),
-    raps = rapsAt(t);
-  // The far arm points: past its body, straight at the box.
-  const far: ArmPose = {
-    arm: "armL",
-    paw: { turn: mix(0.1, 1.62, points) },
-    elbow: 1,
-  };
-  if (raps < 0.02) return [far];
-  // Drawn back from the lid, then down on it, on the beat.
+  const { side } = posesOf("mossloth"),
+    out = Math.max(pointsAt(t), rapsAt(t)),
+    { upper, fore } = between(side.farHangs, side.points, out);
+  // Drawn back, then on the wood, on the beat.
   const drawn =
     t > rap2
       ? 0
       : Math.max(...[rap1, rap2].map((at) => bump(t, at - 0.27, at)));
-  const rests = { x: mosslothAt(t).x + 4, y: 545 };
   return [
-    far,
-    {
-      arm: "armR",
-      paw: {
-        x: mix(rests.x, LID.x, raps) - 3 * drawn,
-        y: mix(rests.y, LID.y, raps) - 9 * drawn,
-      },
-      elbow: 1,
-      layer: "over",
-    },
+    arm("armL", {
+      upper: upper + DRAWN.upper * drawn,
+      fore: fore + DRAWN.fore * drawn,
+    }),
   ];
 }
 
@@ -202,9 +174,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
       p.head.y += 1.4 * fears;
       p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.18 * fears;
       p.tail.rotation = Math.sin(t * 1.9) * 0.08 + 0.12 * fears;
-      // Hugs the bag for all it is worth.
-      p.armL.rotation = 0.72 + 0.05 * Math.sin(t * 2.3);
-      p.armR.rotation = 0.6;
       s.shut(blinks(t, [1.8, 4.3, 6.05]));
       const start = jolt(t, BEATS.knock + 0.03, 32, 7);
       s.move(3 * Math.max(0, start), -6 * Math.max(0, start));
@@ -214,19 +183,16 @@ function pyranda(t: number, speaks: Speaks): Acting {
 }
 
 function mossloth(t: number, speaks: Speaks): Acting {
-  // Straight at the box, and down again.
-  const points = pointsAt(t),
-    raps = rapsAt(t);
+  const raps = rapsAt(t);
   return {
     facing: "right",
     mouth: speaks(t, "mossloth") ?? "own",
     act(s) {
       alive(s, t, 1.35, 1.1);
-      s.move(0, -(mosslothsGait(t)?.rise ?? 0));
       const p = s.p;
       // It has not moved. It turns its ear to the box, long after the fact.
       const listens = ease(t, 18.8, 19.1) * (1 - ease(t, 20.1, 20.4));
-      s.spin(0.05 * points + 0.06 * raps + 0.05 * listens);
+      s.spin(0.06 * raps + 0.05 * listens * (1 - raps));
       p.head.rotation += 0.06 * listens;
       p.head.y += 0.9 * effort(speaks, t, "mossloth");
       p.tail.rotation = Math.sin(t * 0.9) * 0.05;

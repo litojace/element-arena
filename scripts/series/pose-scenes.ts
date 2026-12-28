@@ -11,8 +11,8 @@ import type { FigurePose } from "./engine/figures";
 import { wakingCast } from "./episodes/ep1/nine-stage";
 import { dozes } from "./episodes/ep1/voltkit-asleep";
 import type { Shown } from "./pose-page";
-import { paintCling } from "./props/cling";
-import { paintFurniture, POLE, TABLE } from "./props/furniture";
+import { CLINGS, paintCling } from "./props/cling";
+import { BOX_AT, paintFurniture, POLE } from "./props/furniture";
 import { HUSHES, LISTENS } from "./props/lid-poses";
 import { paintOverTheLid, type OverTheLid } from "./props/over-the-lid";
 
@@ -20,7 +20,6 @@ export type PoseScene =
   "offers" | "earOnLid" | "hush" | "clings" | "boxOnHead" | "raps";
 /** The room's units, as in places/treehouse.ts. */
 const FEET = 578;
-const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
 const WHERE: Record<Exclude<PoseScene, "offers">, { x: number; y: number }> = {
   earOnLid: { x: 600, y: FEET },
   hush: { x: 600, y: FEET },
@@ -75,18 +74,7 @@ export async function paintPoseScenes(studio: Studio) {
     },
     earOnLid: (p) => overLid(p, LISTENS),
     hush: (p) => overLid(p, HUSHES),
-    clings: (p) =>
-      cling.draw(
-        studio,
-        p,
-        {
-          neck: { x: -20.6, y: 25.8, turn: -1.95 },
-          scarf: { x: -10.5, y: 15, turn: -1.85 },
-          ...{ tail: 1.5, onBones: true },
-        },
-        0,
-        pole,
-      ),
+    clings: (p) => cling.draw(studio, p, CLINGS, 0, pole),
     boxOnHead(p, arms) {
       drawFigure(studio, arms, { ...p, turned: { ears: EARS_OUT } });
       boxAt(p.x, p.y - p.tall * ON_CROWN);

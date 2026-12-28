@@ -9,6 +9,8 @@ import { paintProp } from "../engine/paint";
 const DENSE = 7;
 /** The table: its middle, its foot on the floor and its top. */
 export const TABLE = { x: 600, foot: 612, top: 564, rx: 112, ry: 15 } as const;
+/** The foot of the box on it. */
+export const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
 /** The room's own top beam. What hangs in the room hangs from under it. */
 export const RAFTER = { foot: BEAM_BOTTOM } as const;
 /** A round pole on two iron hooks under that beam, for wet coats: its middle

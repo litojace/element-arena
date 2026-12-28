@@ -111,6 +111,13 @@ export const turning = (from: ArmPose[], to: ArmPose[], k: number): ArmPose[] =>
       throw new Error(`turning: no bones to turn in ${it.arm}, ${to[i].arm}`);
     return { ...it, bones: between(a, b, k) };
   });
+/** How far a box's far upper edge is over its foot, in the place's units. */
+const LID_BACK = 79;
+/** One behind a box whose foot is at `foot`, from the front: from that edge
+ *  down the paws lie over the lid. */
+export const onLid = (pose: ArmPose, foot: number): ArmPose => ({
+  ...{ ...pose, overFrom: foot - LID_BACK },
+});
 /** On its way, from the side: the near arm goes with the far leg, and the other
  *  way round. `swing` is a gait's (engine/gait.ts), or as much of it. */
 export function strides(who: Armed, swing: number): ArmPose[] {
