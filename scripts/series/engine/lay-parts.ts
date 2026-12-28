@@ -13,13 +13,22 @@ export function lay(
   joint: Part,
   half?: "left" | "right",
 ) {
+  studio.figures.drawOnly(parts);
+  layDrawn(studio, p, joint, half);
+}
+/** The same, of the parts that were drawn last: to lay them more than once. */
+export function layDrawn(
+  studio: Studio,
+  p: Placed,
+  joint: Part,
+  half?: "left" | "right",
+) {
   const { c, figures } = studio,
     cell = figures.cellOf(p.id),
     from = figures.joint(p.id, joint),
     s = studio.sizeOf(p) / CELL_SCALE,
     wide = half ? cell.width / 2 : cell.width,
     skip = half === "right" ? wide : 0;
-  figures.drawOnly(parts);
   c.save();
   c.rotate(-from.turn);
   c.scale(s, s);

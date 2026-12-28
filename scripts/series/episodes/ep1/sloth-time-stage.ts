@@ -38,6 +38,7 @@ import { drawSlowBubble } from "../../props/skills";
 import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { paintSprig } from "../../props/sprig";
 import { SLOTH } from "./sloth-time";
+import { puddles } from "./road-things";
 import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 
 const TALL = tallAt(ROAD_Y);
@@ -377,6 +378,8 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
       // In the air its shadow waits for it on the road.
       const near = clamp((box.y - 420) / (LANDING.y - 420));
       const out: Thing[] = [
+        // (The sun has been at them.)
+        puddles(c, 0.62),
         { y: FAR_SIDE - 20, draw: () => drawPuffs(c, dust(t)) },
         {
           y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,

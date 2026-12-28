@@ -106,6 +106,8 @@ export async function createStudio(
     contactShadow,
     /** Every arm a scene bent in this frame, for check-arms.mts. */
     armsDrawn: [] as (BentArm & { arm: ArmPart })[],
+    /** Every pair of goggles a scene laid itself in this frame, for check-bands.mts. */
+    goggles: [] as { p: Placed; askew: number }[],
     /** How each arm and leg a scene bent leaves its body, for the same. */
     limbsDrawn: [] as DrawnLimb[],
     /** Whoever this frame drew, once somebody asks to see how they are built

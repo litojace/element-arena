@@ -1,0 +1,46 @@
+/**
+ * Looks for goggles whose band comes off the head it goes round:
+ *   npx tsx scripts/series/check-bands.mts
+ * In every frame where a scene lays them itself, slipped or not, both ends of
+ * the band must be at the head's edge, where they are when it sits straight.
+ * Fails if one sticks out past it or stops short of it.
+ */
+import { FPS } from "./engine/scene";
+import { EPISODE_1 } from "./episodes/ep1/episode";
+import { openFilm } from "./open-film";
+import { withFilmPage, withServer } from "./page";
+
+/** As far as an end may be off, in rig units (a head is 54 wide). */
+const OFF = 0.4;
+/** The scenes that lay a head over a lid. */
+const SCENES = ["ep1-cold-open", "ep1-peeking"];
+const parts = EPISODE_1.parts.filter((it) => SCENES.includes(it.scene.name));
+if (parts.length < SCENES.length)
+  throw new Error(`The film has not all of these: ${SCENES.join(", ")}`);
+const times = parts.flatMap(({ start, from, to }) =>
+  Array.from({ length: Math.round((to - from) * FPS) }, (_, i) =>
+    Number((start + i / FPS).toFixed(5)),
+  ),
+);
+const seen = await withServer(() =>
+  withFilmPage(async (page) => (await openFilm(page)).bands(times)),
+);
+let slipped = 0,
+  wrong = 0,
+  most = 0;
+for (const { t, bands } of seen)
+  for (const { who, askew, left, right } of bands) {
+    if (askew) slipped++;
+    const off = Math.max(Math.abs(left), Math.abs(right));
+    most = Math.max(most, off);
+    if (off <= OFF) continue;
+    wrong++;
+    console.log(
+      `BROKEN ${t.toFixed(2)} s: ${who}'s band, ${left.toFixed(2)} left and ${right.toFixed(2)} right of its place`,
+    );
+  }
+if (!slipped) throw new Error("No goggles slip in these scenes any more");
+console.log(
+  `${wrong} of ${slipped} frames with slipped goggles have a band off the head, at most ${most.toFixed(2)} off`,
+);
+process.exit(wrong ? 1 : 0);

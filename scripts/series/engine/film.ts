@@ -9,6 +9,7 @@ import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
 import { loadFonts, type FontUrls } from "./fonts";
+import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
 import { feetOf } from "./measure-steps";
@@ -90,6 +91,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
     studio.limbsDrawn.length = 0;
+    studio.goggles.length = 0;
     studio.stacked.length = 0;
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
@@ -135,6 +137,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         ),
     };
   }
+  /** Where the band ends, of goggles that a scene lays itself, at `t`. */
+  async function bands(t: number) {
+    await draw(t);
+    return studio.goggles.map((it) => measureBand(studio, it));
+  }
   /** Whether each arm and leg in the frame at `t` is where it belongs, and who
    *  stands before whom. */
   async function order(t: number) {
@@ -167,6 +174,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       draw,
       faces,
       joints,
+      bands,
       arms,
       order,
       steps,

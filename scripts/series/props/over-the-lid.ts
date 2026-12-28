@@ -15,7 +15,7 @@ import { bend, type ArmPart, type BentArm, type Point } from "../engine/arms";
 import { BONES, SHOULDERS, type Bones } from "../engine/skeleton";
 import { BASE, drawBentEar } from "./bent-ear";
 import { drawBuiltArm } from "./built-arm";
-import { BROW } from "../engine/figure";
+import { layGoggles } from "./goggles";
 import { drawLimb } from "./limb";
 
 export interface PawAt {
@@ -94,9 +94,9 @@ export async function paintOverTheLid() {
     c.translate(neck.x, neck.y);
     c.rotate(neck.turn);
     lay(studio, p, HEAD, "head");
-    const size = studio.sizeOf(p);
-    turnAbout(c, { x: BROW.x * size, y: BROW.y * size }, at.askew ?? 0);
-    lay(studio, p, ["flame"], "head");
+    const askew = at.askew ?? 0;
+    studio.goggles.push({ p, askew });
+    layGoggles(studio, p, askew);
     c.restore();
   }
   /** From a lifted paw down behind the lid's far edge. */
@@ -195,11 +195,15 @@ export async function paintOverTheLid() {
       c.rotate(TAIL.turn + at.tail.sway);
       lay(studio, p, ["tail"], "tail");
       c.restore();
+      const onBody = (draw: () => void) => {
+        c.save();
+        c.translate(at.neck.x + at.farArm.aside, at.neck.y);
+        draw();
+        c.restore();
+      };
+      onBody(() => lay(studio, p, ["wings"], "head", "right"));
       drawFarArm(studio, p, at);
-      c.save();
-      c.translate(at.neck.x + at.farArm.aside, at.neck.y);
-      put(c, back);
-      c.restore();
+      onBody(() => put(c, back));
       if (!at.neck.before) drawHead(studio, p, at);
       drawPaws(studio, p, at, false);
       c.restore();

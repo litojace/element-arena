@@ -53,6 +53,15 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, joints: await film.joints(t) });
         return seen;
       }, times),
+    /** Where the bands end of goggles laid by a scene, at each of `times`. */
+    bands: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; bands: Awaited<ReturnType<Film["bands"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, bands: await film.bands(t) });
+        return seen;
+      }, times),
     /** Every arm in the picture, at each of `times`. */
     arms: (times: number[]) =>
       page.evaluate(async (times) => {

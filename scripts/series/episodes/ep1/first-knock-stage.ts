@@ -24,6 +24,10 @@ const [reply1, reply2] = BEATS.replies;
 /** Mossloth, on the floor behind the table's left end: its mouth is clear
  *  of the box, whose side is in reach when it leans in. */
 const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
+/** A little further from it while we are close and it speaks: its whole mouth
+ *  is clear. (Between two cuts; from there its paw would not reach.) */
+const mosslothsX = (t: number) =>
+  t >= BEATS.toMossloth && t < BEATS.toWide ? MOSSLOTH.x - 11 : MOSSLOTH.x;
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
   if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, BOX_AT.y));
@@ -56,7 +60,7 @@ function placedAt(t: number): Placed[] {
         },
     {
       id: "mossloth",
-      ...MOSSLOTH,
+      ...{ ...MOSSLOTH, x: mosslothsX(t) },
       before: false,
       shadow: true,
       arms: mosslothsArms(t),

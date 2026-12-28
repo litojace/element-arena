@@ -1,6 +1,7 @@
 /** What stands by that road whoever is on it. */
 import { put } from "../../engine/paint";
 import type { Thing } from "../../places/woods";
+import { drawRainPuddle, type RainPuddle } from "../../props/rain-puddle";
 import { paintRoot } from "../../props/root";
 import { paintStump } from "../../props/stump";
 import { ROAD_Y, ROOT_X, STUMP } from "./the-road";
@@ -34,3 +35,20 @@ export async function rootOver(c: CanvasRenderingContext2D): Promise<Thing[]> {
     },
   }));
 }
+/** The night's rain, along both edges: nobody's feet go there. */
+const PUDDLES: readonly RainPuddle[] = [
+  { x: 1236, y: 784, wide: 25, turned: 0.4 },
+  { x: 1474, y: 698, wide: 19, turned: 2.6 },
+  { x: 1452, y: 790, wide: 14, turned: 4.1 },
+  { x: 1640, y: 782, wide: 22, turned: 1.5 },
+  { x: 1812, y: 696, wide: 18, turned: 3.3 },
+  { x: 1948, y: 786, wide: 24, turned: 5.2 },
+  { x: 2098, y: 698, wide: 17, turned: 0.9 },
+];
+/** As full as they are just then: under everything else on the road. */
+export const puddles = (c: CanvasRenderingContext2D, full: number): Thing => ({
+  y: 0,
+  draw() {
+    for (const it of PUDDLES) drawRainPuddle(c, it, full);
+  },
+});

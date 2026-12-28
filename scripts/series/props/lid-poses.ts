@@ -17,7 +17,7 @@ export function pawLands(t: number, x: number, at: number): PawAt {
 /** Its ear on the wood and its chin beside it, over both its mitts. */
 export const LISTENS = {
   neck: { x: 618, y: 474.5, turn: -0.26, before: true },
-  ...{ bent: 1, askew: 0.12, pricked: 0 },
+  ...{ bent: 1, askew: 0.09, pricked: 0 },
   paws: [mitt(588), mitt(642)],
   tail: { sway: 0, low: 0 },
   farArm: { upper: 40, fore: -60, aside: 8 },

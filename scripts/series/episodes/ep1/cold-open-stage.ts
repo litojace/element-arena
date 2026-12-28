@@ -24,7 +24,7 @@ function askew(t: number) {
   const [from, to] = COLD.goggles,
     hops = mix(from, to, 0.5);
   return (
-    0.13 * (1 - ease(t, hops, hops + 0.14)) - 0.05 * bump(t, hops + 0.1, to)
+    0.1 * (1 - ease(t, hops, hops + 0.14)) - 0.04 * bump(t, hops + 0.1, to)
   );
 }
 /** Where they land: one on each side of its muzzle. */

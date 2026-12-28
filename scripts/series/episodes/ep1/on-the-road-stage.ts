@@ -39,7 +39,7 @@ import { drawStaticTrail } from "../../props/skills";
 import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { ASKS, balancing, balancingToUs, flungToUs } from "./balancing";
 import { AT_TURN, ON_THE_ROAD, ROAD } from "./on-the-road";
-import { rootOver } from "./road-things";
+import { puddles, rootOver } from "./road-things";
 import { MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
 
 type Shot = "steps" | "glides" | "both";
@@ -448,6 +448,7 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
     const things = (t: number): Thing[] => {
       const shot = shotAt(t);
       return [
+        puddles(c, 1),
         ...(shot === "both" ? root : []),
         {
           y: 0,
