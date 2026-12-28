@@ -168,9 +168,9 @@
 :root[data-ui="poster"] .plaza-layer .pz-guide-for {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  font-size: calc(26px * var(--text-scale, 1));
+  gap: 16px;
+  margin-top: 14px;
+  font-size: calc(39px * var(--text-scale, 1));
 }
 :root[data-ui="poster"] .plaza-layer .pz-guide-for svg {
   flex: none;
@@ -264,10 +264,12 @@
   font-style: normal;
   font-weight: 800;
   line-height: 1.2;
-  text-shadow: var(--bare-word-edge);
+  /* Colored words over water and stones: the wider ink edge. */
+  text-shadow: var(--bare-word-rim);
 }
 :root[data-ui="poster"] .plaza-layer .pz-guide-pic .pz-guide-over > .tight {
-  top: 32%;
+  /* On the water, clear of the shore's stones. */
+  top: 34.5%;
 }
 :root[data-ui="poster"] .plaza-layer .pz-guide-pic .pz-guide-over > .green {
   top: 56%;
@@ -405,7 +407,15 @@
   font-size: calc(13px * var(--text-scale, 1));
 }
 :root[data-ui="poster"] .plaza-layer.phone .pz-guide-for {
-  gap: 9px;
-  margin-top: 4px;
-  font-size: calc(18px * var(--text-scale, 1));
+  gap: 12px;
+  margin-top: 7px;
+  font-size: calc(27px * var(--text-scale, 1));
+}
+/* A small phone's popup, where the longest language takes four lines. */
+@media (max-width: 799px) {
+  :root[data-ui="poster"] .plaza-layer.phone .pz-fishguide .pz-guide-for {
+    gap: 9px;
+    margin-top: 4px;
+    font-size: calc(18px * var(--text-scale, 1));
+  }
 }
