@@ -7,6 +7,8 @@ import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { seenBy } from "../../scripts/instagram/reels-2-0/round";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import {
+  DREAMER,
+  FRIEND,
   SNOOZAKU,
   WRONG,
 } from "../../scripts/instagram/reels-2-0/snoozaku-reel";
@@ -29,7 +31,7 @@ describe("Snoozaku's code", () => {
     expect(codes.length).toBeGreaterThan(5 * FPS);
     for (const code of codes)
       expect(code).toMatchObject({
-        runes: ["moon", "star", "moon"],
+        runes: ["star", "moon", "star"],
         full: true,
       });
     expect(friend.snaps.some((s) => "raidDream" in s)).toBe(false);
@@ -37,7 +39,7 @@ describe("Snoozaku's code", () => {
 
   it("is the same fight through both pairs of eyes", () => {
     const shared = dreamer.snaps.map(({ raidDream: _, ...rest }) => rest);
-    expect(seenBy("p2", friend.snaps)).toEqual(shared);
+    expect(seenBy(FRIEND, friend.snaps)).toEqual(seenBy(DREAMER, shared));
   });
 
   it("is called when the scene says, and solved without a mistake", () => {
@@ -52,6 +54,15 @@ describe("Snoozaku's code", () => {
       SNOOZAKU.calls[2],
     );
     expect(snaps.at(-1).raid.dreamMistakes ?? 0).toBe(0);
+  });
+
+  it("does not begin with the sign that was wrong just before", () => {
+    const { snaps } = kept("snoozaku-wrong");
+    const wrong = snaps.findIndex((s) => s.raid.dreamMistakes);
+    const lemur = snaps[wrong].players.find((p: any) => p.id === "me");
+    expect(Math.hypot(lemur.x - 1100, lemur.y - 630)).toBeLessThan(70);
+    const code = dreamer.snaps.find((s) => s.raidDream)!.raidDream;
+    expect(code.runes[0]).not.toBe("moon");
   });
 
   it("costs all four when one of them steps on the wrong sign", () => {

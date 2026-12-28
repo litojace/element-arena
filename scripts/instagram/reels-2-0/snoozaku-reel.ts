@@ -32,8 +32,11 @@ export const SNOOZAKU = {
   dozes: 9.73,
   ends: 11.15,
 };
-/** One of the friends who don't see the code: the first of them dreams. */
-const FRIEND = "p2";
+/** Whose eyes the films are seen through: one who sees the code, and one who
+ * doesn't. In these dice the last seat's codes begin with the star, and the
+ * first's with the moon, always. */
+export const DREAMER = "p4",
+  FRIEND = "p2";
 /** Its place, and the two signs of the code: one above the other. */
 const HOME: Place = [800, 450];
 const STAR: Place = [1100, 270],
@@ -50,19 +53,28 @@ const on = (...dreams: number[]): { boss: string; cue: BossCue } => ({
   },
 });
 
-/** The party, where each of them stands as a dream begins (the turtle beside
- * the Reel's words), and what it does. */
+/** The party, where each of them stands as a dream begins, and what it does. */
 const party = (
-  lemur: Place,
-  frost: Act[],
+  starts: Record<"pebble" | "biscuit" | "bubbles", Place>,
+  pebble: Act[],
   biscuit: Act[],
   bubbles: Act[],
-  pebble: Act[],
+  frost: Act[],
 ): Actor[] => [
+  { name: "pebble", champion: "terradon", starts: starts.pebble, acts: pebble },
+  {
+    name: "biscuit",
+    champion: "coilemur",
+    starts: starts.biscuit,
+    acts: biscuit,
+  },
+  {
+    name: "bubbles",
+    champion: "tidefin",
+    starts: starts.bubbles,
+    acts: bubbles,
+  },
   { name: "frost", champion: "auralynx", starts: [960, 480], acts: frost },
-  { name: "biscuit", champion: "coilemur", starts: lemur, acts: biscuit },
-  { name: "bubbles", champion: "tidefin", starts: [980, 240], acts: bubbles },
-  { name: "pebble", champion: "terradon", starts: [1140, 800], acts: pebble },
 ];
 
 /** It is awake: each goes for it on its own ground, jumps its ring as that
@@ -77,24 +89,25 @@ const wakes = (ground: Place, roam: number, ring: number): Act[] => [
 /** Over the sleeper and both signs; closer, and the friend at the star stands
  * under the Reel's words. */
 const WIDE = [888, 470, 1020] as const;
-/** On the Dreamer and what stands over its head: a stranger reads the code
- * there on a phone. */
-const NEAR = [1000, 385, 460] as const;
+/** On the Dreamer and what stands over its head, with the star beside it: a
+ * stranger reads the code there on a phone. */
+const NEAR = [1018, 385, 520] as const;
 
 const GUESS: Fight = {
   on: on(-1.2),
   seconds: 3.8,
   blow: WRONG,
   sees: FRIEND,
-  // With these dice the code does not begin with the moon, and neither this one
-  // nor the next is the lemur's to see.
+  // With these dice the code does not begin with the moon, no more than the one
+  // the film shows after it, and neither this one nor the next is the lemur's.
   seed: 3,
   calls: [],
   actors: party(
-    [800, 650],
+    // The axolotl whole in the opening's window, the turtle beside the words.
+    { pebble: [1140, 800], biscuit: [800, 650], bubbles: [1020, 375] },
     [
       { at: -1.6, look: MOON },
-      { at: WRONG + 0.6, look: "p2" },
+      { at: WRONG + 0.9, look: "p2" },
     ],
     // Nobody has told it which: it sneaks past the sleeper to the nearest,
     // from the first frame.
@@ -108,7 +121,7 @@ const GUESS: Fight = {
     ],
     [
       { at: -1.6, look: MOON },
-      { at: WRONG + 0.9, look: "p2" },
+      { at: WRONG + 0.6, look: "p2" },
     ],
   ),
   path: [[0, ...WIDE]],
@@ -118,9 +131,9 @@ const CODE: Omit<Fight, "path"> = {
   on: on(SNOOZAKU.dreams, SNOOZAKU.dozes + 0.1),
   seconds: SNOOZAKU.ends,
   blow: SNOOZAKU.wakes,
-  // The game's dice pick who dreams, and the code: with these it is the first
-  // of them, and moon, star, moon.
-  seed: 8,
+  // The game's dice pick who dreams, and the code: with these it is Auralynx,
+  // and star, moon, star: the moon was the wrong sign to begin with.
+  seed: 3,
   calls: SNOOZAKU.calls,
   // Beside its face, two on each side.
   aside: {
@@ -131,29 +144,30 @@ const CODE: Omit<Fight, "path"> = {
   },
   bossBar: SNOOZAKU.opensOut + 0.7,
   actors: party(
-    [960, 660],
+    { pebble: [1110, 448], biscuit: [965, 692], bubbles: [980, 240] },
     [
-      { at: -1.6, look: MOON },
-      { at: SNOOZAKU.calls[0], jump: true },
-      { at: SNOOZAKU.calls[1] - 0.1, look: STAR },
-      { at: SNOOZAKU.calls[2] - 0.1, look: MOON },
-      { at: SNOOZAKU.calls[2], jump: true },
-      ...wakes([935, 455], 25, 0),
-    ],
-    [
-      { at: SNOOZAKU.calls[0] + 0.3, run: MOON },
-      // Off it again: the next one has to step onto it.
-      { at: SNOOZAKU.calls[1] + 0.4, run: [1000, 560] },
+      { at: SNOOZAKU.calls[2] + 0.3, run: STAR },
       ...wakes([865, 575], 30, 0.05),
     ],
+    // The one that got it wrong gets it right.
     [
-      { at: SNOOZAKU.calls[1] + 0.3, run: STAR },
+      { at: SNOOZAKU.calls[1] + 0.3, run: MOON },
+      ...wakes([715, 565], 30, 0.05),
+    ],
+    [
+      { at: SNOOZAKU.calls[0] + 0.3, run: STAR },
+      // Off it again: the next one has to step onto it.
+      { at: SNOOZAKU.calls[1] + 0.4, run: [990, 235] },
       ...wakes([1010, 330], 50, 0.5),
       { at: SNOOZAKU.wave, cast: ULT_SLOT, aim: "boss" },
     ],
     [
-      { at: SNOOZAKU.calls[2] + 0.3, run: MOON },
-      ...wakes([715, 565], 30, 0.05),
+      { at: -1.6, look: STAR },
+      { at: SNOOZAKU.calls[0], jump: true },
+      { at: SNOOZAKU.calls[1] - 0.1, look: MOON },
+      { at: SNOOZAKU.calls[2] - 0.1, look: STAR },
+      { at: SNOOZAKU.calls[2], jump: true },
+      ...wakes([935, 455], 25, 0),
     ],
   ),
 };
@@ -173,5 +187,9 @@ export const SNOOZAKU_REEL = {
     path: [[0, ...NEAR]],
     sees: FRIEND,
   }),
-  "snoozaku-dreamer-sees": scripted({ ...CODE, path: OPENS_OUT }),
+  "snoozaku-dreamer-sees": scripted({
+    ...CODE,
+    path: OPENS_OUT,
+    sees: DREAMER,
+  }),
 };
