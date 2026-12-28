@@ -1,7 +1,7 @@
 // Its mouth: a crooked smile clear of its eyes, its tongue in it; angry, one
 // flat row of teeth. No boss has a pointed one (the owner, 27 Dec 2026).
 import { dot, inside, line, radial, through, type Ctx } from "../kit/brush";
-import { paintFlatRow } from "../kit/flat-teeth";
+import { paintFlatRow } from "./flat-teeth";
 import type { Pt } from "../kit/view";
 import { LINE } from "./palette";
 import { MOUTH, onFace, ridgeAt } from "./shape";

@@ -1,9 +1,11 @@
+// Cragmuff's own (claude/boss-cragmuff-own, kit/flat-teeth.ts), word for word:
+// when that file is in the kit, import it in mouth.ts and delete this one.
 // The only teeth a boss shows: one flat row under its upper lip, each as long as
 // its neighbors, with its two lower corners rounded. Never a point (tested by
 // tests/unit/boss-flat-teeth.test.ts).
-import { line, type Ctx } from "./brush";
-import { alpha } from "./color";
-import type { Pt } from "./view";
+import { line, type Ctx } from "../kit/brush";
+import { alpha } from "../kit/color";
+import type { Pt } from "../kit/view";
 
 /**
  * A place on the row: along the lip (-1 to 1), and down a tooth (0 its root, 1
