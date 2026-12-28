@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { bubbleOverProblems } from "./comic-bubble-over";
+import { bubbleOverProblems, HELD_AT_WIDTHS } from "./comic-bubble-over";
 import { bubbleProblems } from "./comic-bubble-problems";
 import { readingOrderProblems } from "./comic-reading-order";
 import { settle } from "./helpers";
@@ -44,7 +44,7 @@ export async function bubbleProblemsAtOtherWidths(page: Page) {
     await settle(page);
     for (const problem of [
       ...(await bubbleProblems(page)),
-      ...(await bubbleOverProblems(page)),
+      ...(await bubbleOverProblems(page, HELD_AT_WIDTHS)),
       ...(await readingOrderProblems(page)),
     ])
       out.push(`letters ${width} times as wide: ${problem}`);
