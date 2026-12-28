@@ -26,12 +26,18 @@ The same in every view, only the cap changes its place (`stand.ts`):
 
 ## Its temper
 
-| Chapter | Face                         | Net and dreams                   | Cloud                          |
-| ------- | ---------------------------- | -------------------------------- | ------------------------------ |
-| 1       | asleep, a frown now and then | whole, three dreams in it        | white                          |
-| 2       | one eye open, a pout         | frayed                           | darker                         |
-| 3       | both eyes slits, teeth       | torn, the dreams float beside it | a storm, small sparks under it |
-| Beaten  | dizzy, on its side           | the dreams rise and fade: home   | as it was                      |
+It is a child woken from its nap, never a beast: round pupils, heavy lids with
+one lower than the other, and no teeth in any mood (the owner, 27 December).
+What it breathes out leaves by the side of its mouth and rises outside its cap,
+never over an eye (`boss-skills/snoozaku/breath-path.ts`). Before and after:
+[its face and its breath](snoozaku-face-and-breath.webp).
+
+| Chapter | Face                          | Net and dreams                   | Cloud                          |
+| ------- | ----------------------------- | -------------------------------- | ------------------------------ |
+| 1       | asleep, a frown now and then  | whole, three dreams in it        | white                          |
+| 2       | one eye open, a pout          | frayed                           | darker                         |
+| 3       | both eyes open, a grumpy pout | torn, the dreams float beside it | a storm, small sparks under it |
+| Beaten  | dizzy, on its side            | the dreams rise and fade: home   | as it was                      |
 
 ## What each attack comes from
 
