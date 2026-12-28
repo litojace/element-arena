@@ -59,6 +59,15 @@ const phaseIs = (page: Page, phase: string) =>
 const press = (page: Page) =>
   page.locator("#pz-fish-act").dispatchEvent("pointerdown", { button: 0 });
 
+/** The hooked fish seen from the side: clear of the gauge the guide lays over the
+ * left, swimming toward the rod (its way is a sine of the Plaza's clock:
+ * fish-pose.ts). Where it turns it is a narrow blob. */
+const fishSideOn = (page: Page) =>
+  page.waitForFunction(() => {
+    const way = (performance.now() / 1000) * 1.3;
+    return Math.cos(way) > 0.9 && Math.sin(way) > 0;
+  });
+
 /** Save a cut of the canvas as it is now, or of a picture kept in the page. */
 async function save(page: Page, name: Name, kept?: string) {
   const base64 = await page.evaluate(
@@ -171,6 +180,7 @@ test("the fishing guide's pictures", async ({ browser }) => {
   await phaseIs(page, "fight");
   await page.evaluate((v) => (window as any).__plaza.holdFight(v), FIGHT);
   await page.waitForTimeout(1500);
+  await fishSideOn(page);
   await save(page, "fight");
   await page.evaluate(() => {
     const { __plaza } = window as any;
