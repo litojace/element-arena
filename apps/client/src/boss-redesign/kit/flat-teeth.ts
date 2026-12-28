@@ -18,6 +18,8 @@ export interface Stretch {
 }
 /** A tooth's outline: its root's corners, and its foot's, each rounded from one point to another. */
 export interface FlatTooth {
+  /** The band behind it, edge to edge with its neighbors': small, the row stays one. */
+  band: [Pt, Pt, Pt, Pt];
   roots: [Pt, Pt];
   /** Left corner, then right: where it starts to round, the corner itself, where it ends. */
   feet: [[Pt, Pt, Pt], [Pt, Pt, Pt]];
@@ -45,6 +47,12 @@ export function flatRow(
     .map((u) => {
       const [l, r] = [u + gap, u + wide - gap];
       return {
+        band: [
+          at(u, ROOT),
+          at(u + wide, ROOT),
+          at(u + wide, SIDE),
+          at(u, SIDE),
+        ],
         roots: [at(l, ROOT), at(r, ROOT)],
         feet: [
           [at(l, SIDE), at(l, 1), at(l + round, 1)],
@@ -59,7 +67,15 @@ export function paintFlatRow(
   { tooth, seam, fine }: { tooth: string; seam: string; fine: number },
   stretch?: Stretch,
 ) {
-  for (const { roots, feet } of flatRow(at, stretch)) {
+  const row = flatRow(at, stretch);
+  ctx.fillStyle = tooth;
+  for (const { band } of row) {
+    const shape = new Path2D();
+    for (const p of band) shape.lineTo(p.x, p.y);
+    shape.closePath();
+    ctx.fill(shape);
+  }
+  for (const { roots, feet } of row) {
     const shape = new Path2D();
     shape.moveTo(roots[0].x, roots[0].y);
     for (const [from, corner, to] of feet) {
@@ -70,6 +86,6 @@ export function paintFlatRow(
     shape.closePath();
     ctx.fillStyle = tooth;
     ctx.fill(shape);
-    line(ctx, shape, alpha(seam, 0.7), 1.1 * fine);
+    line(ctx, shape, alpha(seam, 0.38), 0.9 * fine);
   }
 }

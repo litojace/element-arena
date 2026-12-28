@@ -27,6 +27,7 @@ export interface ShippedPage {
     | "cragmuff"
     | "cragmuff-crowned"
     | "tidelotl"
+    | "tidelotl-castle"
     | "inkpurr"
     | "snoozaku"
     | "snoozaku-moon"
@@ -92,6 +93,23 @@ export const SHIPPED: ShippedPage[] = [
     look: "ascendant",
     folder: "tidelotl",
   },
+  ...(["raid", "ascendant"] as const).map((look): ShippedPage => ({
+    page: `tidelotl-castle-${look}`,
+    boss: "tidewyrm",
+    design: "castle",
+    look,
+    folder: "tidelotl-castle",
+    // Its solids, and the water it shares with the axolotl.
+    also: [
+      ...["field", "light", "march", "placed", "scene"].map(
+        (file) => `boss-redesign/solids/${file}.ts`,
+      ),
+      ...["drop", "palette", "water"].map(
+        (file) => `boss-redesign/tidelotl/${file}.ts`,
+      ),
+      "boss-tidelotl-paint.ts",
+    ],
+  })),
   {
     page: "inkpurr-a",
     boss: "gloomshade",

@@ -18,9 +18,10 @@ const LIPS: Record<string, (u: number) => number> = {
   grin: (u) => -6.5 * u * u,
   lopsided: (u) => 4 * u - 4 * u * u,
 };
-/** Drawings with points of their own still, each its session's to redraw: this list only shrinks. */
+/** A cat has fangs (owner, 28 December): Inkpurr keeps two small upper ones, for good. */
+const CAT = /^inkpurr(-pot)?\//;
+/** Drawings with points of their own still, of designs being replaced; each goes with its design: this list only shrinks. */
 const OWN_POINTS = [
-  "inkpurr/face.ts",
   "lumiwick-hairdo/mouth.ts",
   "lumiwick/face.ts",
   "own-kit/face.ts",
@@ -51,12 +52,20 @@ describe("a boss's teeth", () => {
         expect(Math.abs(one / long[i] - 1)).toBeLessThan(0.15);
     });
   }
+  it("stand on one band without a gap, so a small row is not dots", () => {
+    const row = rowOn(LIPS.frown);
+    for (const [i, { band }] of row.slice(1).entries()) {
+      const [, right, rightFoot] = row[i].band;
+      expect(apart(band[0], right)).toBeLessThan(1e-6);
+      expect(apart(band[3], rightFoot)).toBeLessThan(1e-6);
+    }
+  });
   it("leave out those a turned head hides", () => {
     const row = flatRow((u, down) => ({ x: u, y: down, facing: 0.3 - u }));
     expect(row.length).toBeGreaterThan(0);
     expect(row.length).toBeLessThan(6);
   });
-  it("are drawn by no boss for itself", () => {
+  it("are drawn by no boss for itself, but the cat", () => {
     const own = readdirSync(REDESIGN, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".ts") && !file.startsWith("kit/"))
       .filter((file) =>
@@ -64,6 +73,8 @@ describe("a boss's teeth", () => {
           readFileSync(REDESIGN + file, "utf8"),
         ),
       );
-    expect(own.filter((file) => !OWN_POINTS.includes(file))).toEqual([]);
+    expect(
+      own.filter((file) => !CAT.test(file) && !OWN_POINTS.includes(file)),
+    ).toEqual([]);
   });
 });

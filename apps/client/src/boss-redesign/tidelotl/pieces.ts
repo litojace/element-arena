@@ -1,7 +1,4 @@
-// Every piece on Tidelotl's page. The water round it (veil, foam, ripples,
-// wake) is today's own, painted by boss-tidelotl-paint.ts.
-import { tidelotlPieces } from "../../boss-tidelotl";
-import { paintingDensity } from "../../boss-tidelotl-paint";
+// Every piece on Tidelotl's page.
 import type { PieceSpec } from "../kit/atlas";
 import { softOval } from "../kit/shade";
 import { stain, stained } from "../kit/stain";
@@ -22,6 +19,7 @@ import { ABYSS, GILDED, LAGOON, type LotlLook } from "./palette";
 import { PEARL_BOX, paintPearl } from "./pearl";
 import { pearlLie } from "./place";
 import { FURY, litHead } from "./temper";
+import { waterPieces } from "./water";
 import { LEAF_BOX, STALK_BOX, STALK_ROOT, paintLeaf, paintStalk } from "./tail";
 
 /** Page pixels per unit: the face sharpest, what moves or lies in water less. */
@@ -42,20 +40,6 @@ const GILLS = ([0, 1, 2] as const).flatMap((i) =>
   [false, true].map((hot) => [i, hot] as const),
 );
 const HEAD_BOX: PieceSpec["box"] = [-108, -96, 108, 96];
-
-const WATER = /^(veil|foam|lace|ripple|wake|swirl)/;
-const water = (): PieceSpec[] =>
-  tidelotlPieces()
-    .filter((p) => WATER.test(p.name))
-    .map(({ name, box, q, paint }) => ({
-      name,
-      box,
-      q,
-      paint(ctx) {
-        paintingDensity(q);
-        paint(ctx);
-      },
-    }));
 
 export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
   const m = look === "ascendant" ? ABYSS : LAGOON,
@@ -196,6 +180,6 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
     ...pieces,
     softOval("shadow", "#021e28", 126, 60, 0.8, 0.7, 0.45),
     softOval("deep", "#052f43", 120, 48, 0.8, 0.95),
-    ...water(),
+    ...waterPieces(),
   ];
 }

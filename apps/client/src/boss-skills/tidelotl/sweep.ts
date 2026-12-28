@@ -1,4 +1,4 @@
-// The tail sweep as a strand ends: its tail draws back, then throws a
+// The sweep as a strand ends: its big claw draws back, then throws a
 // crescent of water once round it, all the way out to what it hits.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clearsAt, leftOf } from "../kit/aftermath";
@@ -13,14 +13,14 @@ export const SWEEP_LIFE = 1.2;
 const RUNS = 0.5,
   CRESCENT = 2.7;
 const HIGH = 36;
-/** How far back the tail is drawn before it swings (radians). */
+/** How far back the claw is drawn before it swings (radians). */
 const DRAWN = 0.7;
 
 /** Highest just behind its head, nothing at its end. */
 const crescent = (along: number) =>
   smooth(along / 0.8) * (1 - 0.45 * smooth((along - 0.9) / 0.1));
-/** Where its tail is: behind it, whichever way it looks. */
-const tailOf = (stage: Stage) => stage.boss.angle + Math.PI;
+/** Where its big claw is: on its right, whichever way it looks. */
+const clawOf = (stage: Stage) => stage.boss.angle + Math.PI / 2;
 
 export function sweepWarning(stage: Stage, w: RaidWarning) {
   const progress = stage.progress(w),
@@ -32,7 +32,7 @@ export function sweepWarning(stage: Stage, w: RaidWarning) {
       y: w.y,
       radius: w.radius * 0.9,
       high: 14 * u,
-      head: tailOf(stage) - DRAWN * u,
+      head: clawOf(stage) - DRAWN * u,
       arc: 1.3 * u,
       shape: crescent,
       seed: w.id,
@@ -46,7 +46,7 @@ export function drawSweep(stage: Stage, hit: Landing<{ from: number }>) {
     left = leftOf(age, clearsAt(hit, stage.state)),
     u = age / RUNS,
     sheet = 1 - smooth(age / 0.4);
-  kept.from ??= tailOf(stage) - DRAWN;
+  kept.from ??= clawOf(stage) - DRAWN;
   // The whole of its circle is wet at once.
   if (sheet > 0.01)
     stage.fx.floorSolid
