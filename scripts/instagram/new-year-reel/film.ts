@@ -146,7 +146,7 @@ export async function makeFilm() {
     lightIn: true,
   });
   // The App Store badge in the clear sky under the wordmark, between the last
-  // fireworks; its credit on the snow below everyone's feet.
+  // fireworks; its credit at the very bottom (owner, 28 Dec).
   const archivo = await new FontFace(
     "Archivo",
     "url(/assets/fonts/archivo-latin-wght-normal.woff2)",
@@ -155,7 +155,7 @@ export async function makeFilm() {
   document.fonts.add(archivo);
   if (!document.fonts.check("600 22px Archivo", CREDIT_LETTERS))
     throw new Error("the badge's credit has no font");
-  const badge = await makeAppStoreBadge({ top: 478, height: 92, credit: 1716 });
+  const badge = await makeAppStoreBadge({ top: 478, height: 92, credit: 1868 });
   const out = canvas(W, H);
   const cast = canvas(W, H);
   const shape = canvas(W, H);
