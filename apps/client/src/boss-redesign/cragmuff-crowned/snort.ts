@@ -15,24 +15,24 @@ interface Snort {
  *  Each goes under the eye and over the corner of the mouth. */
 const SNORTS: Snort[][] = [
   [
-    { down: 27, out: -1, long: 56 },
-    { down: 27, out: 1, long: 56 },
+    { down: 27, out: -1, long: 60 },
+    { down: 27, out: 1, long: 60 },
   ],
   [
-    { down: 28, out: -1, long: 54 },
-    { down: 28, out: 1, long: 50 },
+    { down: 28, out: -1, long: 58 },
+    { down: 28, out: 1, long: 52 },
   ],
   [{ down: 16, out: 1, long: 52 }],
 ];
 /** Its lumps: how far along, how far to its lower side, how round (of its length). */
 const CLOUD = [
-  [0.62, 0, 0.09],
-  [0.74, -0.035, 0.125],
-  [0.76, 0.05, 0.12],
-  [0.89, 0.005, 0.15],
+  [0.5, 0.01, 0.1],
+  [0.64, -0.035, 0.145],
+  [0.67, 0.08, 0.14],
+  [0.83, 0.02, 0.19],
 ];
 /** Half as wide as this at the nostril and where it opens. */
-const JET = { from: 0.9, to: 3.6, ends: 0.72 };
+const JET = { from: 1.1, to: 4.6, ends: 0.6 };
 
 export const snortName = (view: number, nostril: number) =>
   `steam_${view}_${nostril}`;
@@ -78,8 +78,8 @@ export function paintSnort(
   jet.closePath();
   const end = JET.ends * snort.long;
   ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, end, [
-    [0, alpha(light, 0.95)],
-    [0.7, alpha(light, 0.8)],
+    [0, alpha(light, 0.85)],
+    [0.6, alpha(light, 0.6)],
     [1, alpha(light, 0)],
   ]);
   ctx.fill(jet);
@@ -89,7 +89,7 @@ export function paintSnort(
         round = r * snort.long;
       ctx.fillStyle = radial(ctx, { x, y: y + lower }, round, [
         [0, alpha(color, strong)],
-        [0.6, alpha(color, strong * 0.85)],
+        [0.7, alpha(color, strong * 0.9)],
         [1, alpha(color, 0)],
       ]);
       ctx.beginPath();
@@ -98,5 +98,5 @@ export function paintSnort(
     }
   };
   cloud(shade, 1.6, 0.4);
-  cloud(light, 0, 0.85);
+  cloud(light, 0, 0.95);
 }

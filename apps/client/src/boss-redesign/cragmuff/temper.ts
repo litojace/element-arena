@@ -13,6 +13,8 @@ import type {
 /** A riser and the part of him it leaves. */
 export interface CragmuffRiser extends Riser {
   on: "head" | "body";
+  /** Only while he has his wits: not with stars round his head. */
+  awake?: boolean;
 }
 export interface CragmuffTemper {
   /** Brings a calm pose to the chapter's temper. */
@@ -98,6 +100,7 @@ export function temperOf(puffs: Puff[][], back: Pt[][]): CragmuffTemper {
       ...(PUFFS[phase] ?? PUFFS[1]),
       lasts: PUFF_LASTS,
       late: 0,
+      awake: true,
     }));
   const embers = (view: number): CragmuffRiser[] =>
     back[view].map((from, i) => ({

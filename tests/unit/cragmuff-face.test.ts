@@ -128,7 +128,7 @@ describe("Cragmuff's stern face", () => {
     },
   );
 
-  it("puffs in a fight, and holds still with Reduce motion and on Low", () => {
+  it("puffs in a fight, but not dizzy, with Reduce motion or on Low", () => {
     const puffsIn = (cue: object) => {
       const at = { ...AT_REST, phase: 1, time: 0.3, lavish: true, ...cue },
         pose = cragmuffPose(at);
@@ -144,6 +144,8 @@ describe("Cragmuff's stern face", () => {
       ).images.filter(({ piece }) => piece.startsWith("steam")).length;
     };
     expect(puffsIn({})).toBe(2);
+    expect(puffsIn({ dazed: true })).toBe(0);
+    expect(puffsIn({ stagger: true })).toBe(0);
     expect(puffsIn({ reduced: true })).toBe(0);
     expect(puffsIn({ lavish: false })).toBe(0);
   });
