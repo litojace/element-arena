@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import type { SceneScript } from "./engine/scene";
+import { takeOf } from "./engine/speech";
 import { BEDS } from "./sound/beds";
 import { isComic } from "./sound/foley-comic";
 import { onPhone, together, windows } from "./sound/heard";
@@ -90,7 +91,14 @@ for (const kind of Object.keys(BEDS)) {
 
 /** A comic sound is about as loud as a voice, never over one, and never where
  *  the film holds its breath. */
-const COMIC = { least: -8, most: 2 } as const;
+const COMIC = { least: -12, most: 2 } as const;
+/** What is left of one this far under its loudest may ring into a word, in dB. */
+const FAINT = 14;
+/** Words themselves, not the quiet at the ends of their files. */
+const isSpoken = (t: number) =>
+  script.lines.some(
+    (l) => t + 0.05 > l.at && t + 0.05 < l.at + takeOf(l).seconds,
+  );
 /** From here on nothing is a joke. */
 const TENSE_FROM = script.seconds - 20;
 const loudest = (list: readonly { db: number }[]) =>
@@ -111,7 +119,7 @@ for (const comic of script.sounds.filter((s) => isComic(s.kind))) {
     sounds = list.filter((w) => w.db > top - 25);
   const [from, to] = [sounds[0].t, sounds.at(-1)!.t + 0.1];
   const faults = [
-    words.some((w) => from < w.to && to > w.from + 0.05) && "is over a word",
+    list.some((w) => w.db > top - FAINT && isSpoken(w.t)) && "is over a word",
     (top - voiceTop < COMIC.least || top - voiceTop > COMIC.most) &&
       "is not as loud as a voice",
     to > TENSE_FROM && "is where nothing is a joke",

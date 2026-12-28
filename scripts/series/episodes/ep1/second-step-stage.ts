@@ -21,10 +21,10 @@ import { dozes } from "./voltkit-asleep";
 
 const isNight = (t: number) => t >= STEP.night;
 /** The step all three take together, at the pace of the slowest. */
-const stepped = (t: number) => ease(t, STEP.lifts, STEP.night - 0.1);
+const stepped = (t: number) => ease(t, STEP.lifts, STEP.down - 0.1);
 const lifted = (t: number) =>
   ease(t, STEP.lifts, STEP.lifts + 0.5) *
-  (1 - ease(t, STEP.night - 0.65, STEP.night - 0.15));
+  (1 - ease(t, STEP.down - 0.65, STEP.down - 0.15));
 
 /** Pyranda, a little ahead: there is a box to carry behind it. */
 const AHEAD_X = CAMP.pyranda.x + 48;

@@ -7,12 +7,14 @@ export const STEP = {
   looksAhead: 1,
   shudders: 1.55,
   lifts: 2.2,
-  /** Its foot is down, and on that beat it is night. */
-  night: 3.8,
-  pushes: 4.2,
-  dims: 5,
-  black: 7.1,
-  seconds: 7.8,
+  /** All three feet are down: that was today. */
+  down: 3.8,
+  praises: 3.8,
+  night: 5.4,
+  pushes: 5.8,
+  dims: 6.6,
+  black: 8.7,
+  seconds: 9.4,
 } as const;
 
 export const SECOND_STEP: SceneScript = {
@@ -21,7 +23,15 @@ export const SECOND_STEP: SceneScript = {
   cast: ["voltkit", "pyranda", "mossloth"],
   // The same picture on both sides of the cut: only the hour changes.
   cuts: [STEP.night],
-  lines: [],
+  lines: [
+    {
+      id: "great-pace",
+      who: "voltkit",
+      text: "Great pace, team!",
+      at: STEP.praises,
+      until: STEP.night - 0.03,
+    },
+  ],
   screams: [],
   faces: {
     voltkit: [
@@ -51,7 +61,7 @@ export const SECOND_STEP: SceneScript = {
   soundWords: [],
   sounds: [
     { kind: "birds", at: 0, for: STEP.night, loud: 0.45 },
-    { kind: "slow-step", at: STEP.night - 0.3 },
+    { kind: "slow-step", at: STEP.down - 0.3 },
     {
       kind: "crickets",
       at: STEP.night,

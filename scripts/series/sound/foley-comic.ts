@@ -14,6 +14,7 @@ import {
   sound,
   struck,
 } from "./dsp";
+import { creak } from "./foley-door";
 import type { Makers } from "./foley";
 
 /** A tone whose pitch moves: `hz` at each moment, a little octave for body.
@@ -204,16 +205,32 @@ function whistle(
  *  goes slow round it, and on the ground. */
 const PITCH = { head: 430, top: 1180, slow: 760, ground: 285 } as const;
 /** Thrown: up and up, wobbling as it turns over at the top (seconds in). */
-const TOP = { from: 0.75, at: 1.74 } as const;
+const TOP = { from: 0.6, at: 2.2 } as const;
+/** How much longer it takes to come down as far as it went up. */
+const FLOATS = 1.7;
 const wobble = (t: number) =>
   1 + 0.13 * eased((t - TOP.from) / 0.45) * Math.sin(2 * Math.PI * 4.6 * t);
 const flownHz = (t: number) => {
   // As a thrown thing's height: quick at first, slower to the top, and back.
-  const k = 1 - ((TOP.at - t) / TOP.at) ** 2;
+  const off = (t - TOP.at) / TOP.at;
+  const k = 1 - (off > 0 ? off / FLOATS : off) ** 2;
   return glide(PITCH.head, PITCH.top, k);
 };
 /** It is thrown for so long before the picture cuts to where it comes down. */
-const THROWN_S = 2.3;
+const THROWN_S = 4.2;
+/** Heard as it goes up; for a moment far up there, as it turns over; and as it
+ *  comes near again. Between those somebody speaks. */
+const HEARD = [
+  { from: -0.05, to: 1.15, loud: 1 },
+  { from: 1.88, to: 2.56, loud: 0.55 },
+  { from: 3.72, to: Infinity, loud: 1 },
+] as const;
+const heardAt = (t: number) =>
+  HEARD.reduce(
+    (sum, { from, to, loud }) =>
+      sum + loud * eased((t - from) / 0.14) * eased((to - t) / 0.14),
+    0,
+  );
 const WHISTLES = 0.36;
 const thrownHz = (t: number) => flownHz(t) * wobble(t);
 /** Coming down, all the way to where it is caught. */
@@ -228,7 +245,7 @@ const thrown = (seconds: number) =>
   whistle(
     seconds,
     thrownHz,
-    (t) => WHISTLES * eased(t / 0.12) * (0.55 + 0.45 * eased(t / 0.9)),
+    (t) => WHISTLES * heardAt(t) * (0.55 + 0.45 * eased(t / 0.9)),
   );
 const falling = (seconds: number) =>
   whistle(
@@ -267,7 +284,58 @@ function startled() {
   return out;
 }
 
+/** A small quick head, there and back: twice. */
+function shakesQuick() {
+  const out = silence(0.24);
+  for (const at of [0, 0.11])
+    laidOver(
+      out,
+      sings(
+        0.1,
+        (t) => 520 + 380 * Math.sin((Math.PI * t) / 0.1),
+        (t) => 0.3 * envelope(t, 0.1, 0.015, 0.05),
+      ),
+      at,
+    );
+  return out;
+}
+/** A nervous one: every chestnut in the bag. */
+function shakesRattle() {
+  const out = silence(0.42),
+    random = randomFrom(116);
+  for (let at = 0; at < 0.33; at += 0.028 + random() * 0.014) {
+    const hz = 620 + 380 * random();
+    laidOver(
+      out,
+      sound(0.06, (t) =>
+        struck(t, [
+          { hz, dies: 0.012, loud: 0.5 },
+          { hz: hz * 2.1, dies: 0.006, loud: 0.25 },
+        ]),
+      ),
+      at,
+      0.85 + 0.45 * random(),
+    );
+  }
+  return out;
+}
+/** And one slow, like an old door that would rather not. */
+const shakesCreak = () =>
+  creak(
+    0.6,
+    (k) => 24 + 34 * Math.sin(Math.PI * k),
+    [
+      { hz: 330, dies: 0.016, loud: 0.42 },
+      { hz: 640, dies: 0.012, loud: 0.3 },
+      { hz: 1080, dies: 0.007, loud: 0.16 },
+    ],
+    117,
+  );
+
 export const comicSounds: Makers = {
+  "shake-quick": shakesQuick,
+  "shake-rattle": shakesRattle,
+  "shake-creak": shakesCreak,
   duck,
   zip,
   twang,

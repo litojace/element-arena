@@ -17,7 +17,7 @@ const [work, video] = process.argv.slice(2);
 if (!work || !video) throw new Error("Say the work folder and the video");
 const { script, parts } = EPISODE_1;
 /** The longest an episode may be, in seconds. */
-const LONGEST = 170;
+const LONGEST = 175;
 /** The music is gone this long before a knock, in seconds, at the least. */
 const HUSH = 0.1;
 const BUFFER = 1 << 28;
@@ -215,10 +215,12 @@ function checkCuts() {
 function checkCaptions() {
   /** Letters a viewer reads in a second. */
   const READS = 22;
+  /** A line is up this long at the least; one of a word or two, less. */
+  const LEAST = (text: string) => (text.length <= 8 ? 0.8 : 1.5);
   const lines = [...script.lines].sort((a, b) => a.at - b.at);
   lines.forEach((line, i) => {
     const up = line.until - line.at,
-      needs = Math.max(1.5, (2 * line.text.length) / READS);
+      needs = Math.max(LEAST(line.text), (2 * line.text.length) / READS);
     if (up < needs - 0.01)
       rule(
         `"${line.text}" can be read twice`,

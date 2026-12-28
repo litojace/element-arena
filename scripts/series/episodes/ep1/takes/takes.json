@@ -66,6 +66,18 @@
     ],
     "mouth": ".ssssooosssssssoossssssssssss........sssssssssssssssooss.....ss......ssoooossssssss"
   },
+  "got-it": {
+    "seconds": 0.867,
+    "lead": 0.0555,
+    "phrases": [[0.0, 0.87]],
+    "mouth": "....soooooss..ss.....sssss"
+  },
+  "great-pace": {
+    "seconds": 1.336,
+    "lead": 0.0584,
+    "phrases": [[0.0, 1.34]],
+    "mouth": "...sssoosss....soosssssssssssooooossssss"
+  },
   "here-we-come": {
     "seconds": 2.067,
     "lead": 0.065,
@@ -87,6 +99,30 @@
     "lead": 0.1473,
     "phrases": [[0.0, 0.84]],
     "mouth": "soosssooooossssssssssssss"
+  },
+  "not-me-mossloth": {
+    "seconds": 1.363,
+    "lead": 0.0562,
+    "phrases": [[0.0, 1.36]],
+    "mouth": "ssssooooooooossss....sooooooossssssssssss"
+  },
+  "not-me-pyranda": {
+    "seconds": 1.043,
+    "lead": 0.0785,
+    "phrases": [[0.0, 1.04]],
+    "mouth": "..sssooosssssssssssssssooooo..."
+  },
+  "not-me-voltkit": {
+    "seconds": 0.765,
+    "lead": 0.0224,
+    "phrases": [[0.0, 0.76]],
+    "mouth": "..ssooosssssssssssssss."
+  },
+  "ow": {
+    "seconds": 0.67,
+    "lead": 0.0604,
+    "phrases": [[0.0, 0.67]],
+    "mouth": ".ssssssooossssssssss"
   },
   "polite": {
     "seconds": 0.846,
@@ -193,14 +229,11 @@
     "phrases": [[0.0, 1.26]],
     "mouth": "sssssssssssssoossssoooooossssooss....."
   },
-  "wind-doesnt": {
-    "seconds": 1.858,
-    "lead": 0.1391,
-    "phrases": [
-      [0.0, 0.65],
-      [0.9, 1.86]
-    ],
-    "mouth": "..ssssooooossssssss........sooosssoossssssoosssss...ssss"
+  "wheres-box": {
+    "seconds": 1.085,
+    "lead": 0.0536,
+    "phrases": [[0.0, 1.08]],
+    "mouth": "s..ssooss..so...ssssoosss..ssssss"
   },
   "wind": {
     "seconds": 3.481,
@@ -210,6 +243,21 @@
       [2.68, 3.48]
     ],
     "mouth": "os......os.......ssssss..ssssssssssoosss....sssssssssssooooossss.......sssss....ss.oosssss..ssssoossoo.s"
+  },
+  "wind-doesnt": {
+    "seconds": 1.858,
+    "lead": 0.1391,
+    "phrases": [
+      [0.0, 0.65],
+      [0.9, 1.86]
+    ],
+    "mouth": "..ssssooooossssssss........sooosssoossssssoosssss...ssss"
+  },
+  "yelp-trip": {
+    "seconds": 0.484,
+    "lead": 0.0614,
+    "phrases": [[0.0, 0.48]],
+    "mouth": "ssoooossss....."
   },
   "you-ate": {
     "seconds": 1.377,

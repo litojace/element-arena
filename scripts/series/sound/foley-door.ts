@@ -34,7 +34,7 @@ function doorKnock() {
   );
 }
 /** Wood or metal that sticks and slips: each slip rings the piece. */
-function creak(
+export function creak(
   seconds: number,
   rate: (k: number) => number,
   rings: readonly Mode[],

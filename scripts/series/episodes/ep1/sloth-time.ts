@@ -9,6 +9,7 @@ export const SLOTH = {
   lands: 3.7,
   /** The lid is up from the landing until here. */
   shuts: 4.25,
+  gotIt: 4.3,
   /** The other two come running back to the box, and are there. */
   gathers: 4.85,
   here: 6.35,
@@ -29,6 +30,13 @@ export const SLOTH_TIME: SceneScript = {
   cast: ["voltkit", "pyranda", "mossloth"],
   cuts: [SLOTH.toPyranda, SLOTH.toVoltkit],
   lines: [
+    {
+      id: "got-it",
+      who: "mossloth",
+      text: "…Got it.",
+      at: SLOTH.gotIt,
+      until: 5.9,
+    },
     {
       id: "is-it-okay",
       who: "pyranda",
