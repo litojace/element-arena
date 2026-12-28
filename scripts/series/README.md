@@ -29,8 +29,10 @@ npx tsx scripts/series/check-steps.mts                   # does a foot slide ove
 ```
 
 `record.mts` keeps the frames it has made in `<work>/frames`: a stopped run
-goes on where it was. After changing the picture, delete the frames it
-changes first.
+goes on where it was. Each frame carries the stamp of the code that drew it
+(`frame-stamps.ts`, `<work>/stamps.json`): change anything that draws and the
+whole film is filmed again, and `check.mts` fails on a frame older than the
+code. Never copy frames from another work folder.
 
 | Folder      | Its job                                                             |
 | ----------- | ------------------------------------------------------------------- |
