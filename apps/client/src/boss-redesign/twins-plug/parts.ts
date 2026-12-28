@@ -16,8 +16,8 @@ import { MOODS, type Mood } from "./palette";
 import { CAP_VIEWS, onRig, slideOf, ZAP } from "./shape";
 import { ZAP_SHAPES } from "./spark";
 
-const PRE: Pre[] = ["fz", "ck"];
-const moodIn = (phase: number) => MOODS[phase - 1];
+export const PRE: Pre[] = ["fz", "ck"];
+export const moodIn = (phase: number) => MOODS[phase - 1];
 /** A cap's drawing: prongs are only ever calm or glowing, a back has no face. */
 export const capPiece = (v: number, mood: Mood, gilt?: boolean) =>
   `cap_${v}_${v > FACELESS ? "calm" : mood}${gilt ? "_gilt" : ""}`;
@@ -28,7 +28,7 @@ export const capMoodOf = (pre: Pre, phase: number): Mood => {
 
 const chapterOf = (phase: number) => CHAPTERS[phase - 1];
 /** Lay a part as its chapter has it, over the last chapter's while it turns. */
-function mooded<Look>(
+export function mooded<Look>(
   { q }: TwinStage,
   lookIn: (phase: number) => Look,
   lay: (look: Look, alpha: number, was: string) => void,
@@ -46,10 +46,10 @@ function mooded<Look>(
  * How deep a cord is: all of them hang from inside the bell, behind its hem.
  * Turned, the ones on our side are over the ones on the far side.
  */
-const depthOf = ({ yaw }: TwinStage, { way }: Limb, j: number) =>
+export const depthOf = ({ yaw }: TwinStage, { way }: Limb, j: number) =>
   -3 + j * 0.01 + (-way * Math.sin(yaw) > 0.3 ? 0.05 : 0);
 
-function cords(stage: TwinStage) {
+export function cords(stage: TwinStage) {
   const { q, twin, raw } = stage,
     pre = PRE[twin];
   LIMBS.forEach((limb, j) => {
@@ -224,7 +224,9 @@ export const CORE = 1.06;
 const AURA = 2.75;
 /** How far a nod slides the face down, per radian. */
 const NOD = 13;
-export const PARTS: Omit<TwinBuild, "temper"> = {
+/** How it lays its four limbs, behind its bell. */
+export type LimbsLaid = (stage: TwinStage) => void;
+export const partsWith = (limbs: LimbsLaid): Omit<TwinBuild, "temper"> => ({
   plug: plugAt,
   behind(stage) {
     const { q, twin, raw } = stage,
@@ -236,7 +238,7 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
       sy: AURA,
       dz: -9,
     });
-    cords(stage);
+    limbs(stage);
     if (q.exposed > 0.02)
       raw("heart", `${pre}_heart`, 0, CORE * TWIN_A, {
         alpha: q.exposed,
@@ -287,4 +289,4 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
     charge(stage);
     arcs(stage);
   },
-};
+});

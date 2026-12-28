@@ -2,7 +2,7 @@
 // copper end.
 import { smooth } from "../../kit/color";
 import { blend } from "../../kit/solid";
-import type { CordLook } from "../cord";
+import type { CordLook } from "./along";
 import { added, finished, metal } from "../light";
 import { BRASS, COPPER, INKS } from "../palette";
 

@@ -7,14 +7,8 @@ import type { Pre } from "../twins/shape";
 import { ARC_BOX, ARCS, paintArc } from "../twins/veins";
 import { paintBell, paintTrim, paintVeins, VEINS } from "./bell";
 import { paintCap, paintCollar } from "./cap";
-import {
-  CORD_BOX,
-  HALVES,
-  paintCord,
-  REACHES,
-  seamOf,
-  type CordLook,
-} from "./cord";
+import { CORD_BOX, HALVES, paintCord, seamOf } from "./cord";
+import { REACHES, type CordLook } from "./cords/along";
 import {
   EYES_BOX,
   EYES_NAMES,
@@ -23,7 +17,7 @@ import {
   paintEyes,
   paintTwinMouth,
 } from "./face";
-import { GOLD_LINE, INKS, MOODS } from "./palette";
+import { GOLD_LINE, INKS, MOODS, type Mood } from "./palette";
 import { capMoodOf, capPiece } from "./parts";
 import { CAP_VIEWS, FACE_VIEWS, SIZE } from "./shape";
 import { HEART_BOX, paintHeart, paintZap, ZAP_BOX, ZAP_SHAPES } from "./spark";
@@ -44,9 +38,26 @@ const PEN = 2.1 * SIZE;
 const BELL_BOX: PieceSpec["box"] = [-50, -46, 50, 46],
   CAP_BOX: PieceSpec["box"] = [-46, -78, 46, 0];
 
-export const plugPieces = (cord: CordLook): PieceSpec[] => [
-  ...piecesOf("fz", cord),
-  ...piecesOf("ck", cord),
+/** The pieces a twin's limbs are painted as, in a temper. */
+export type LimbsPainted = (
+  pre: Pre,
+  mood: Mood,
+) => Pick<PieceSpec, "name" | "box" | "fades" | "paint">[];
+/** Four cords, each in two halves. */
+export const inHalves =
+  (cord: CordLook): LimbsPainted =>
+  (pre, mood) =>
+    REACHES.flatMap((reach) =>
+      HALVES.map((half) => ({
+        name: `tent_${reach}_${half}_${mood}`,
+        box: CORD_BOX,
+        fades: [seamOf(pre, reach, half, cord.thick)],
+        paint: (c) => paintCord(c, cord, pre, reach, half, mood),
+      })),
+    );
+export const plugPieces = (limbs: LimbsPainted): PieceSpec[] => [
+  ...piecesOf("fz", limbs),
+  ...piecesOf("ck", limbs),
   ...ZAP_SHAPES.map((n) => ({
     name: `fz_zap_${n}`,
     box: ZAP_BOX,
@@ -63,7 +74,7 @@ export const plugPieces = (cord: CordLook): PieceSpec[] => [
   shadePiece("#0e1a30"),
   ...todays(),
 ];
-function piecesOf(pre: Pre, cord: CordLook): PieceSpec[] {
+function piecesOf(pre: Pre, limbs: LimbsPainted): PieceSpec[] {
   const pieces: PieceSpec[] = [],
     add = (p: PieceSpec) => pieces.push({ ...p, name: `${pre}_${p.name}` }),
     { line } = INKS[pre];
@@ -76,16 +87,8 @@ function piecesOf(pre: Pre, cord: CordLook): PieceSpec[] {
       outline,
       paint: (c) => paintBell(c, pre, mood),
     });
-    for (const reach of REACHES)
-      for (const half of HALVES)
-        add({
-          name: `tent_${reach}_${half}_${mood}`,
-          box: CORD_BOX,
-          q: QUALITY.cord,
-          outline,
-          fades: [seamOf(pre, reach, half, cord.thick)],
-          paint: (c) => paintCord(c, cord, pre, reach, half, mood),
-        });
+    for (const limb of limbs(pre, mood))
+      add({ q: QUALITY.cord, outline, ...limb });
   }
   add({
     name: "rim",

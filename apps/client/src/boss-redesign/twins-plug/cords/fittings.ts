@@ -3,7 +3,7 @@
 import { clamp, lerp, smooth, type Rgb } from "../../kit/color";
 import { tones } from "../../kit/solid";
 import type { Pre } from "../../twins/shape";
-import type { Reach } from "../cord";
+import type { Reach } from "./along";
 import { finished, type Lit, type Tone } from "../light";
 
 /** The molded rubber of its cone and boots: darker than its bell. */

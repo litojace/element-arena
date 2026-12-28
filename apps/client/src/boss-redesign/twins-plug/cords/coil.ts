@@ -1,7 +1,7 @@
 // B: a telephone's cord. A real spring of shaded turns, a ridged rubber cone at
 // the hem, and a chubby jack to stand on: a rubber grip and a brass tip.
 import { lerp, smooth } from "../../kit/color";
-import type { Beside, CordLook, Reach } from "../cord";
+import type { Beside, CordLook, Reach } from "./along";
 import { finished, metal } from "../light";
 import { BRASS, INKS } from "../palette";
 import { coneAt, inCone, moldedAt } from "./fittings";

@@ -6,7 +6,8 @@ import { clamp } from "../kit/color";
 import { vec, type Pt } from "../kit/view";
 import type { TwinStage } from "../twins/skeleton";
 import type { Pre } from "../twins/shape";
-import { jointAt, tipAt, type Reach } from "./cord";
+import { jointAt, tipAt } from "./cord";
+import type { Reach } from "./cords/along";
 import { FRONT, onRig } from "./shape";
 
 export interface Limb {
@@ -21,7 +22,7 @@ export const LIMBS: Limb[] = [
   { reach: "leg", way: 1 },
 ];
 /** Where they leave the bell: up inside it, behind its hem. */
-const ROOTS: Record<Pre, Record<Reach, Pt>> = {
+export const ROOTS: Record<Pre, Record<Reach, Pt>> = {
   fz: {
     arm: onRig("fz", FRONT.at(vec(43, 111, -8))),
     leg: onRig("fz", FRONT.at(vec(25, 101, 6))),
