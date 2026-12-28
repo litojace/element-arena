@@ -143,6 +143,34 @@ about 660 coins. With picking, the comic and the result screens it is an
 estimated 30 minutes (not measured), so some 22 coins a minute, against
 about 5 in a match against people.
 
+## Friendship: 30 Void Shards a champion
+
+A champion's third heart (docs/story-server.md, "Friendship") pays 30 Void
+Shards to that champion, once per account; the first two pay nothing by
+themselves. Over the whole story that is 18 × 30 = 540.
+
+- **What it buys.** 4% of the 750 a Mythical costs, for the champion you just
+  proved you can play: a nudge towards its Mythical, not a shortcut.
+- **What it asks.** The two stages are on the way through the story, so the
+  third heart is one Keeper win as the champion. The Normal bot, one try with
+  each champion (`npx tsx scripts/balance/story-stages.ts normal 18 c1-t8`,
+  and c2 to c5, 27 Dec), won chapter 1's 13 times in 18 at 140 seconds a win,
+  chapter 2's 17 at 168, chapter 3's 18 at 140, chapter 4's 18 at 156 and
+  chapter 5's 18 at 229. So 18 hearts are 42 to 69 minutes of won fights, on top of the story itself,
+  whose first chapter alone is an estimated 20 minutes.
+- **What the same time pays elsewhere.** A raid clear pays 6, 8 or 10 shards
+  (2 more in a party), at most 50 a day; a match against people 4 for a win
+  and 2 for a loss, at most 25 a day. So the 30 are worth three to five raid
+  clears, or a bit more than a day's cap from matches, for one win: worth the
+  detour, and it comes once.
+- **What farming could get.** Nothing that repeats: it is paid once per
+  account, under one claim, and the shards sit on that champion only. The most
+  a player in a hurry gets is the 540, beating the quickest Keeper as each
+  champion (about 42 minutes of won fights): 4% of each of 18 bars, no
+  Mythical any sooner than that. Beating chapter 1's Keeper as all 18 pays
+  nobody the story hasn't made a friend of. A full bar, or no Mythical left
+  to unlock, gives 0, as every shard source does.
+
 ## How players see the prizes
 
 - **On the trail** (`story/world/chest-bar.ts`): a bar in the sky, fixed
@@ -157,6 +185,11 @@ about 5 in a match against people.
   ready, its glow and rays grow as it lifts, it opens (no tap), and what it
   held comes in one by one. Reduce motion or low graphics show it open at
   once.
+- **In the World Notebook** (`story/world/friends-view.ts`): a chapter's
+  friends, their hearts in their element's colour, one line on what wins the
+  next, and what three hearts pay. On the result screen (`story/friend-ups.ts`), the
+  friendships the win raised, in one short row under the pay: face, hearts
+  and the shards when the third heart is in.
 
 ## The chests
 
