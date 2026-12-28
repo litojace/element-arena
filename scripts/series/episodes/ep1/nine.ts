@@ -7,6 +7,7 @@ export const NINE = {
   wakes: 4.05,
   rubs: 4.3,
   answers: 5.15,
+  /** Cut: the box alone. */
   toBox: 6.75,
   /** Cut: all three awake; then whose paws are looked at from when. */
   all: 8.7,
@@ -32,7 +33,7 @@ export const TOPPLED = {
 /** The two of them whole, one over the other. */
 const OVER_IT = { x: TOPPLED.x + 42, y: 512, zoom: 3.3 } as const;
 /** The box and its number, and nobody's half a face. */
-const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y + 8, zoom: 7 } as const;
+const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y - 7, zoom: 8.4 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
 export const ALL_THREE = { x: 1524, y: 566, zoom: 2.42 } as const;
 
@@ -40,7 +41,7 @@ export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
   seconds: NINE.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [NINE.all],
+  cuts: [NINE.toBox, NINE.all],
   lines: [
     {
       id: "volt-number",
@@ -83,8 +84,8 @@ export const NINE_IT_IS: SceneScript = {
   camera: [
     { at: 0, until: 0, view: OVER_IT },
     { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.4 } },
-    // Down in one quick sweep.
-    { at: NINE.toBox, until: NINE.toBox + 0.4, view: BOX_ONLY },
+    { at: NINE.toBox, until: NINE.toBox, view: { ...BOX_ONLY, zoom: 8.2 } },
+    { at: NINE.toBox, until: NINE.all, view: BOX_ONLY },
     { at: NINE.all, until: NINE.all, view: ALL_THREE },
   ],
   soundWords: [],

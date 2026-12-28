@@ -24,9 +24,20 @@ const { seconds } = EPISODE_1.script;
 const times = Array.from({ length: Math.round(seconds * FPS) }, (_, i) =>
   Number((i / FPS).toFixed(5)),
 );
-const seen = await withServer(() =>
-  withFilmPage(async (page) => (await openFilm(page)).arms(times)),
-);
+/** Each page takes a stretch of the film. */
+const PAGES = 3;
+const each = Math.ceil(times.length / PAGES);
+const seen = (
+  await withServer(() =>
+    Promise.all(
+      Array.from({ length: PAGES }, (_, i) =>
+        withFilmPage(async (page) =>
+          (await openFilm(page)).arms(times.slice(i * each, (i + 1) * each)),
+        ),
+      ),
+    ),
+  )
+).flat();
 
 const middle = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];

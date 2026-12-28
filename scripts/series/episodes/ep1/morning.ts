@@ -11,7 +11,7 @@ export const MORNING: Rgb = [1, 0.98, 0.94];
 /** Where each of them sits: near enough to lift the next one's paw. */
 export const SITS = {
   voltkit: { x: 1524, y: CAMP.voltkit.y },
-  pyranda: { x: 1642, y: CAMP.pyranda.y },
+  pyranda: { x: 1648, y: CAMP.pyranda.y },
   mossloth: { x: MOSSLOTH_AT.second - 16, y: ROAD_Y },
 } as const;
 

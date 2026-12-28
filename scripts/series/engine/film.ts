@@ -72,7 +72,9 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     const scene = await sceneOf(index);
     const poseAt = poseIn(index, scene);
     const cut = cutBefore(t);
-    if (Math.abs(t - last - 1 / FPS) > SAME || cut > last + SAME)
+    const here = Math.abs(t - last) < SAME,
+      next = Math.abs(t - last - 1 / FPS) < SAME && cut < last + SAME;
+    if (!here && !next)
       for (let i = RUN_UP; i > 0; i--) {
         const clock = t - i / FPS;
         const seen = at + Math.max(clock, cut) - t;

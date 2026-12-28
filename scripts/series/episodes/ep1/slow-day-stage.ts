@@ -51,7 +51,7 @@ const BAG = { x: 650, y: 551 } as const;
 /** The cut in on the paw: from here on it is down there, and Voltkit has
  *  gone a step back from it. */
 const isDown = (t: number) => t >= SLOW.toNut;
-const VOLTKIT_BACK = 524;
+const VOLTKIT_BACK = { near: 524, wide: 546 } as const;
 /** Mossloth, on the table's left; out of that nearer picture. */
 const MOSSLOTH = { x: 452, away: 390 } as const;
 /** How far it has edged along behind the table, to be hidden whole. */
@@ -95,10 +95,16 @@ function pyrandasArm(t: number): ArmPose[] {
   ];
 }
 
+/** A step back from the bag; in the wide picture, clear of Mossloth too. */
+function voltkitsX(t: number) {
+  if (!isDown(t)) return paceAt(t).x;
+  return t < SLOW.knock ? VOLTKIT_BACK.near : VOLTKIT_BACK.wide;
+}
+
 const placedAt = (t: number): Placed[] => [
   {
     id: "voltkit",
-    x: isDown(t) ? VOLTKIT_BACK : paceAt(t).x,
+    x: voltkitsX(t),
     y: TABLE.top + 5,
     tall: tallAt(592),
     before: true,

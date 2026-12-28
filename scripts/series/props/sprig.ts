@@ -16,7 +16,7 @@ const TUCKED: Record<
   SprigView,
   { part: Part; x: number; y: number; turn: number; behind: boolean }
 > = {
-  front: { part: "body", x: 21, y: -17, turn: 0.62, behind: true },
+  front: { part: "body", x: 22.5, y: -1, turn: 0.95, behind: true },
   left: { part: "body", x: 27, y: -5, turn: 0.75, behind: true },
   right: { part: "body", x: -30, y: -9, turn: -0.55, behind: true },
   back: { part: "body", x: 12, y: -14, turn: 0.3, behind: false },

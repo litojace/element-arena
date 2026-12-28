@@ -17,7 +17,8 @@ import { NINE, TOPPLED } from "./nine";
 import { stumpBy } from "./road-things";
 import { CAMP } from "./the-road";
 
-const together = (t: number) => t >= NINE.all;
+/** All three sit up, from the cut to the box on. */
+const together = (t: number) => t >= NINE.toBox;
 
 /** Pyranda shakes, asks, and shakes again. */
 const shaking = (t: number) =>
@@ -95,13 +96,14 @@ function rubbingArm(t: number): ArmPose[] {
 }
 
 /** How far each pair of paws is held up to be looked at. */
-const shown = (t: number, from: number, to: number) =>
-  ease(t, from, from + 0.22) * (1 - ease(t, to, to + 0.3));
+const shown = (t: number, from: number, to: number, takes = 0.22) =>
+  ease(t, from, from + takes) * (1 - ease(t, to, to + 0.3));
 const ownUp = (t: number) => shown(t, NINE.own, NINE.pyrandas - 0.1);
 const pyrandasUp = (t: number) => shown(t, NINE.pyrandas, NINE.sinks);
 const mosslothsUp = (t: number) => shown(t, NINE.mossloths, NINE.sinks);
 /** Mossloth's other one comes up by itself, in its own time. */
-const otherUp = (t: number) => shown(t, NINE.mossloths + 0.35, NINE.sinks);
+const otherUp = (t: number) =>
+  shown(t, NINE.mossloths + 0.25, NINE.sinks, 0.55);
 
 /** An arm at rest beside a lap, or `up` to where it is `turned`; `side` is
  *  the picture's: -1 the left. */
@@ -196,7 +198,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       alive(s, t, 5, 1);
       s.p.head.rotation += 0.1 * looksRight - 0.1 * looksLeft;
       // The whole of it leans over to lift a paw.
-      s.move(4 * looksRight - 7 * looksLeft, 0);
+      s.move(2 * looksRight - 7 * looksLeft, 0);
       s.spin(0.06 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       s.shut(blinks(t, [9.6, 10.55, 12.2, 13.6]));

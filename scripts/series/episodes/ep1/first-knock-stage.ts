@@ -21,7 +21,7 @@ const [reply1, reply2] = BEATS.replies;
 const leansOver = (t: number) => ease(t, 16.15, 16.95);
 const mosslothAt = (t: number) => ({
   x: mix(497, 540, leansOver(t)),
-  y: 558,
+  y: 563,
   tall: tallAt(566),
 });
 function placedAt(t: number): Placed[] {
@@ -50,11 +50,11 @@ function placedAt(t: number): Placed[] {
           shadow: false,
         },
     {
-      // On a stump of its own at the table's left end: the lid is in reach.
+      // On the floor behind the table's left end: the lid is in reach.
       id: "mossloth",
       ...mosslothAt(t),
       before: false,
-      shadow: false,
+      shadow: true,
       arms: mosslothsArms(t),
     },
     {

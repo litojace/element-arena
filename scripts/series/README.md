@@ -12,6 +12,7 @@ npx tsx scripts/series/record.mts <work> <out.mp4> # film it (about 10 min)
 npx tsx scripts/series/check.mts <work> <out.mp4> # measure it
 npx tsx scripts/series/check-tunes.mts <work>            # does each tune end
 npx tsx scripts/series/check-faces.mts                   # does a face come apart
+npx tsx scripts/series/check-arms.mts                    # is an arm stretched
 ```
 
 `record.mts` keeps the frames it has made in `<work>/frames`: a stopped run

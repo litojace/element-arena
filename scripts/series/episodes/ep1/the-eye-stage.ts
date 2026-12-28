@@ -93,7 +93,7 @@ const voltkit = (t: number): Acting => ({
     seated(s, "voltkit");
     alive(s, t, 3, 1);
     s.p.head.rotation += 0.1 * bump(t, 0.4, 2.4) - 0.1 * bump(t, 2.6, 4.6);
-    s.shut(blinks(t, [0.9, 3, 6.4, 9.1, 12.4]));
+    s.shut(blinks(t, [0.9, 3, 6.4, 9.1, 13.5]));
   },
 });
 const pyranda = (t: number): Acting => ({
@@ -137,9 +137,9 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
         shown: 1,
         // Once, and hardly.
         quiver:
-          0.26 *
-          bump(t, EYE.atMoss + 0.3, EYE.atMoss + 0.75) *
-          Math.sin((t - EYE.atMoss - 0.3) * 28),
+          0.42 *
+          bump(t, EYE.atMoss + 0.3, EYE.atMoss + 0.95) *
+          Math.sin((t - EYE.atMoss - 0.3) * 20),
       }),
       lightAt: () => ({ night: MORNING, lights: [] }),
       over(c, t) {

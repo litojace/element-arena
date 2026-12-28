@@ -214,27 +214,38 @@ export async function createFigures(
     pose(t: number, at: (id: CharacterId) => FigurePose) {
       const now = START_MS + t * 1000;
       cast.forEach((id, i) => {
-        const pose = at(id);
+        const pose = at(id),
+          turns = poses.get(id)?.facing !== pose.facing;
         poses.set(id, pose);
         const rig = rigs.get(id)!;
         rig.root.setScale(CELL_SCALE);
-        rig.render(
-          {
-            hp: CHARACTERS[id].health,
-            speed: 0,
-            angle: ANGLE[pose.facing],
-            dash: false,
-            jump: false,
-            greet: true,
-            mood: pose.mood,
-            gaze: pose.gaze,
-            // (True would play the plain wave in place of the film's acting.)
-            noEffects: false,
-          },
-          CELL.width * (i + 0.5),
-          CELL.ground - WORLD_ART.fighterFeet * CELL_SCALE,
-          now,
-        );
+        const render = (now: number) =>
+          rig.render(
+            {
+              hp: CHARACTERS[id].health,
+              speed: 0,
+              angle: ANGLE[pose.facing],
+              dash: false,
+              jump: false,
+              greet: true,
+              mood: pose.mood,
+              gaze: pose.gaze,
+              // (True would play the plain wave in place of the film's acting.)
+              noEffects: false,
+            },
+            CELL.width * (i + 0.5),
+            CELL.ground - WORLD_ART.fighterFeet * CELL_SCALE,
+            now,
+          );
+        // A rig eases its parts on from where they were. When it turns, its
+        // arms start from rest instead, not from how they were on the side it
+        // showed before; and that first frame is not for the picture.
+        if (turns) {
+          for (const arm of ["armL", "armR"] as const)
+            imagesOf(id).get(arm)?.setRotation(0);
+          render(now - 1);
+        }
+        render(now);
         keepsItsFace(id, pose.facing, imagesOf(id));
         if (pose.facing === "up") return;
         if (!isEverydayFace(pose)) {

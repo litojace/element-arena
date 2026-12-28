@@ -47,6 +47,9 @@ const lifts = (t: number) => t >= AT_DOOR.toLift;
 /** The shots that leave the other two out. */
 const alone = (t: number) => during(t, AT_DOOR.toTag, AT_DOOR.toTen);
 
+/** Close on Mossloth: Pyranda is further off, out of the picture. */
+const onMossloth = (t: number) => during(t, AT_DOOR.toMossloth, AT_DOOR.toLift);
+
 /** Pyranda creeps up on the right; for the ten, right up beside it. */
 function pyrandaAt(t: number): Placed {
   const bag = { what: "chestnuts", x: -11, y: 8, turn: -0.12 } as const;
@@ -64,7 +67,7 @@ function pyrandaAt(t: number): Placed {
   const comes = 1 - ease(t, 8, 10.1);
   return {
     id: "pyranda",
-    x: lifts(t) ? 764 : 752 + 20 * comes,
+    x: lifts(t) ? 764 : onMossloth(t) ? 792 : 752 + 20 * comes,
     y: FEET,
     tall: tallAt(622),
     before: true,
