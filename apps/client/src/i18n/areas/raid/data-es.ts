@@ -297,18 +297,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
     "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
-  "raid.info.tidewyrm.epithet": "La marea que sube",
+  "raid.info.tidewyrm.epithet": "El rey del castillo de arena",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":
-    "Un ajolote travieso que se cree el señor de las mareas, con una perla en la frente. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
+    "Un cangrejo ermitaño muy creído que vive en un castillo de arena y se cree el señor de las mareas, aunque las olas le van comiendo las torres. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
   "raid.info.gloomshade.epithet": "Se apagan las luces",
   "raid.info.gloomshade.signature": "Encuentra al que tiene sombra",
   "raid.info.gloomshade.blurb":
     "Un duende redondito de tinta viva con orejas de gato y cola de luna creciente. Mantén los faroles encendidos, encuentra al real entre sus copias y aléjate de los demás cuando avance la maldición.",
-  "raid.info.somnara.epithet": "El baku come-sueños",
+  "raid.info.somnara.epithet": "La luna que se durmió en su turno",
   "raid.info.somnara.signature": "Pisa las runas que solo ve el Soñador",
   "raid.info.somnara.blurb":
-    "Un baku gordito y dormilón con gorro de estrellas que merienda sueños. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarlo.",
+    "Una luna gordita que se quedó frita en pleno turno, con una red llena de los sueños que debía cuidar. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarla.",
   "raid.info.prismatail.epithet": "El caracol bola de disco",
   "raid.info.prismatail.signature": "Lleva el rayo de sol a su corazón",
   "raid.info.prismatail.blurb":
@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Baja el cielo",
   "raid.info.emberwing.signature": "Enciende tres braseros a la vez",
   "raid.info.emberwing.blurb":
-    "Un espíritu farol del cielo muy creído que se niega a bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
+    "Un globo aerostático muy creído, demasiado ocupado tostando su malvavisco como para bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":
@@ -454,7 +454,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Déjalo varado. Sobrevive a los combos.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Su ritmo se acelera. Al acabar una varada barre con la cola dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
+    "Su ritmo se acelera. Al acabar una varada barre con la pinza grande dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
   "raid.chapter.ascendant.gloomshade.1": "Patio Eclipsado",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Llega a la luz antes del Anochecer. Sal de cada zarpazo.",
@@ -500,7 +500,7 @@ const lines: Lines<typeof raidData> = {
     "Dos rutas, soles que se mueven. Sobrevive a los combos.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Su ritmo se acelera. Los halos se cierran donde sueles esquivar, y atacar sin moverte atrae una lanza. Un Eclipse mueve los dos tragaluces: sepárense y rehagan las dos rutas en 3 segundos.",
-  "raid.chapter.ascendant.emberwing.1": "Farol Ascendente",
+  "raid.chapter.ascendant.emberwing.1": "Globo en Ascenso",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Protejan la llama cuando llegue el vendaval. Enciendan juntos las mechas unidas.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -510,7 +510,7 @@ const lines: Lines<typeof raidData> = {
     "Que los guardianes no se muevan. Ojo con la picada que cambia.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "Una picada puede convertirse a medio camino en un Vendaval Apagavelas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Enciendan las mechas y Lumiwick sopla sobre una de las llamas nuevas: su guardián debe aguantar. Caen brasas sobre el guardián que aguantó. Va por quien se agacha a reanimar.",
-  "raid.chapter.ascendant.emberwing.3": "Farol Ascendido",
+  "raid.chapter.ascendant.emberwing.3": "Globo Ascendido",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Tres mechas, un soplo. Sobrevive a los combos.",
   "raid.chapter.ascendant.emberwing.3.detail":

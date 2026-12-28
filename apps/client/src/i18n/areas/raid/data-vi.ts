@@ -293,18 +293,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "Dụ cú húc vào cột",
   "raid.info.grumblecrag.blurb":
     "Chú cừu cục cằn, lì lợm, húc cột mạnh tới nỗi đầu cột kẹt luôn giữa cặp sừng. Nó bảo đó là vương miện. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
-  "raid.info.tidewyrm.epithet": "Thủy triều dâng",
+  "raid.info.tidewyrm.epithet": "Vua lâu đài cát",
   "raid.info.tidewyrm.signature": "Cho nó mắc cạn trên đảo",
   "raid.info.tidewyrm.blurb":
-    "Bé kỳ giông nghịch ngợm tự xưng chúa tể thủy triều, trên trán có viên ngọc trai. Dụ cú lặn của nó lên cạn, chia đảo khi nước dâng, và chọc bạn bè ra khỏi bong bóng.",
+    "Bé cua ẩn sĩ mặt vênh, cõng lâu đài cát, tự xưng chúa tể thủy triều dù sóng cứ gặm mất tháp của nó. Dụ cú lặn của nó lên cạn, chia đảo khi nước dâng, và chọc bạn bè ra khỏi bong bóng.",
   "raid.info.gloomshade.epithet": "Tắt đèn",
   "raid.info.gloomshade.signature": "Tìm con có bóng",
   "raid.info.gloomshade.blurb":
     "Một tinh linh mực tròn vo, tai mèo, đuôi hình trăng khuyết. Giữ đèn lồng sáng, tìm con thật giữa đám bản sao, và tản ra khi lời nguyền lan.",
-  "raid.info.somnara.epithet": "Mộng thú ăn giấc mơ",
+  "raid.info.somnara.epithet": "Mặt trăng ngủ gật giờ trực",
   "raid.info.somnara.signature": "Bước theo rune chỉ Người Mơ thấy",
   "raid.info.somnara.blurb":
-    "Một bé baku mũm mĩm, ngái ngủ, đội mũ ngủ đầy sao và ăn vặt bằng giấc mơ. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
+    "Một bé trăng khuyết mũm mĩm ngủ quên giữa ca trực, bên tấm lưới đầy ắp những giấc mơ nó phải canh. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
   "raid.info.prismatail.epithet": "Ốc sên cõng quả cầu gương",
   "raid.info.prismatail.signature": "Chuyền tia nắng tới tim nó",
   "raid.info.prismatail.blurb":
@@ -312,7 +312,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Kéo trời xuống",
   "raid.info.emberwing.signature": "Thắp ba lư lửa cùng lúc",
   "raid.info.emberwing.blurb":
-    "Một tinh linh đèn trời tự mãn, nhất quyết không chịu xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
+    "Một chiếc khinh khí cầu tự mãn, mải mê nướng kẹo marshmallow nên chẳng thèm xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":
@@ -445,7 +445,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Cho nó mắc cạn. Sống sót qua các combo.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Nhịp nhanh dần. Lúc hết mắc cạn, nó quẫy đuôi hai lần, vòng sau rộng hơn. Triều Cường nối vào cú lặn, Xoáy Ngầm nối vào sóng.",
+    "Nhịp nhanh dần. Lúc hết mắc cạn, nó quét càng lớn hai lần, vòng sau rộng hơn. Triều Cường nối vào cú lặn, Xoáy Ngầm nối vào sóng.",
   "raid.chapter.ascendant.gloomshade.1": "Sân Nhật Thực",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Vào chỗ sáng trước Màn Đêm. Bước khỏi mọi cú vồ.",
@@ -491,7 +491,7 @@ const lines: Lines<typeof raidData> = {
     "Hai đường sáng, mặt trời di động. Sống sót qua các combo.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Nhịp nhanh dần. Vòng hào quang khép đúng chỗ bạn hay né, còn đứng yên đánh là ăn giáo. Nhật Thực dời cả hai giếng trời: chia nhau ra và dựng lại cả hai đường trong 3 giây.",
-  "raid.chapter.ascendant.emberwing.1": "Đèn Trời Bay Lên",
+  "raid.chapter.ascendant.emberwing.1": "Khinh Khí Cầu Bay Lên",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Giữ lửa khi gió tới. Thắp chung các lư bị nối bấc.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -501,7 +501,7 @@ const lines: Lines<typeof raidData> = {
     "Người giữ lửa cứ đứng yên. Coi chừng cú bổ nhào đổi hướng.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "Cú bổ nhào có thể giữa chừng đổi thành Gió Dập Lửa: cảnh báo mới hiện đầy đủ, cứ né theo nó. Nhóm bấc lên là Lumiwick thổi vào một ngọn lửa mới: người giữ lửa phải trụ lại. Than rơi xuống người đã trụ được. Nó săn người đang quỳ hồi sinh.",
-  "raid.chapter.ascendant.emberwing.3": "Đèn Trời Thăng Hoa",
+  "raid.chapter.ascendant.emberwing.3": "Khinh Khí Cầu Thăng Hoa",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Ba sợi bấc, một hơi thở. Sống sót qua các combo.",
   "raid.chapter.ascendant.emberwing.3.detail":

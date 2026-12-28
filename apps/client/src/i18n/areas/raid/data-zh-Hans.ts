@@ -251,18 +251,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "引它冲锋撞柱",
   "raid.info.grumblecrag.blurb":
     "一只脾气暴躁又倔强的山羊，撞柱子撞得太猛，柱顶卡在了两只角中间，它非说那是王冠。把它的冲锋引向石柱撞晕它，然后攻击它胸口的水晶核心。",
-  "raid.info.tidewyrm.epithet": "涨潮来袭",
+  "raid.info.tidewyrm.epithet": "沙堡之王",
   "raid.info.tidewyrm.signature": "让它搁浅在岛上",
   "raid.info.tidewyrm.blurb":
-    "一只调皮的六角恐龙，自称潮汐之王，额头上嵌着珍珠。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
+    "一只得意洋洋的寄居蟹，背着沙堡自称潮汐之王，塔楼却老被海浪啃掉。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
   "raid.info.gloomshade.epithet": "熄灯时间",
   "raid.info.gloomshade.signature": "找出有影子的那个",
   "raid.info.gloomshade.blurb":
     "一只圆滚滚、长着猫耳的活墨水精灵，尾巴是一弯新月。保持灯笼亮着，在分身中找到真身，诅咒蔓延时记得散开。",
-  "raid.info.somnara.epithet": "食梦貘",
+  "raid.info.somnara.epithet": "值班时睡着的月亮",
   "raid.info.somnara.signature": "踩出只有梦主能看到的符文",
   "raid.info.somnara.blurb":
-    "一只胖嘟嘟、困兮兮的貘，戴着星星睡帽，零食是梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
+    "胖嘟嘟的月牙值班时睡着了，网里兜满了它本该看守的梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
   "raid.info.prismatail.epithet": "迪斯科球蜗牛",
   "raid.info.prismatail.signature": "把阳光接力到它的心脏",
   "raid.info.prismatail.blurb":
@@ -270,7 +270,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "把天空拉下来",
   "raid.info.emberwing.signature": "同时点燃三个火盆",
   "raid.info.emberwing.blurb":
-    "一只得意洋洋的孔明灯精灵，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
+    "一只得意洋洋的热气球，光顾着烤棉花糖，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
@@ -391,7 +391,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3": "升格之潮",
   "raid.chapter.ascendant.tidewyrm.3.objective": "让它搁浅。熬过连招。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "节奏变快。搁浅结束时它会甩尾两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
+    "节奏变快。搁浅结束时它会横扫大钳子两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
   "raid.chapter.ascendant.gloomshade.1": "蚀月庭院",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜幕降临前进入光里。躲开每一次猛扑。",
@@ -435,7 +435,7 @@ const lines: Lines<typeof raidData> = {
     "两条光路，移动的太阳。熬过连招。",
   "raid.chapter.ascendant.prismatail.3.detail":
     "节奏变快。光环在你常躲的地方收拢，站着不动输出会招来光枪。日蚀会移动两个天窗：分头行动，3 秒内重建两条路线。",
-  "raid.chapter.ascendant.emberwing.1": "孔明灯升空",
+  "raid.chapter.ascendant.emberwing.1": "热气球升空",
   "raid.chapter.ascendant.emberwing.1.objective":
     "狂风来时守住火焰。一起点燃连结灯芯。",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -445,7 +445,7 @@ const lines: Lines<typeof raidData> = {
     "守火人别乱动。小心会变招的俯冲。",
   "raid.chapter.ascendant.emberwing.2.detail":
     "俯冲可能中途变成熄焰狂风：变招后会重新给出完整预警，看清再躲。点燃灯芯后，Lumiwick 会朝其中一团新火吹：守火人必须顶住。顶住的守火人头上会落下余烬。它会专盯正在复活队友的人。",
-  "raid.chapter.ascendant.emberwing.3": "升格孔明灯",
+  "raid.chapter.ascendant.emberwing.3": "升格热气球",
   "raid.chapter.ascendant.emberwing.3.objective":
     "三根灯芯，一口气。熬过连招。",
   "raid.chapter.ascendant.emberwing.3.detail":

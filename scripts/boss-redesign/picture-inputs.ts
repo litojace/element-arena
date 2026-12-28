@@ -27,6 +27,7 @@ export interface ShippedPage {
     | "cragmuff"
     | "cragmuff-crowned"
     | "tidelotl"
+    | "tidelotl-castle"
     | "inkpurr"
     | "inkpurr-pot"
     | "snoozaku"
@@ -34,7 +35,7 @@ export interface ShippedPage {
     | "prismell"
     | "prismell-disco"
     | "lumiwick"
-    | "lumiwick-hairdo"
+    | "lumiwick-balloon"
     | "twins"
     | "twins-plug";
   /** Files outside its folder that draw some of it, from the client's src/. */
@@ -93,6 +94,23 @@ export const SHIPPED: ShippedPage[] = [
     look: "ascendant",
     folder: "tidelotl",
   },
+  ...(["raid", "ascendant"] as const).map((look): ShippedPage => ({
+    page: `tidelotl-castle-${look}`,
+    boss: "tidewyrm",
+    design: "castle",
+    look,
+    folder: "tidelotl-castle",
+    // Its solids, and the water it shares with the axolotl.
+    also: [
+      ...["field", "light", "march", "placed", "scene"].map(
+        (file) => `boss-redesign/solids/${file}.ts`,
+      ),
+      ...["drop", "palette", "water"].map(
+        (file) => `boss-redesign/tidelotl/${file}.ts`,
+      ),
+      "boss-tidelotl-paint.ts",
+    ],
+  })),
   {
     page: "inkpurr-a",
     boss: "gloomshade",
@@ -172,16 +190,17 @@ export const SHIPPED: ShippedPage[] = [
     folder: "lumiwick",
   },
   {
-    page: "lumiwick-hairdo",
+    page: "lumiwick-balloon",
     boss: "emberwing",
-    design: "hairdo",
-    folder: "lumiwick-hairdo",
+    design: "balloon",
+    folder: "lumiwick-balloon",
     also: [
       ...["face", "field", "light", "march"].map(
         (file) => `boss-redesign/own-kit/${file}.ts`,
       ),
       // The measures and the glows it shares with today's.
       "boss-redesign/lumiwick/skeleton.ts",
+      "boss-redesign/lumiwick/temper.ts",
       "boss-lumiwick-paint.ts",
       "boss-lumiwick-shape.ts",
     ],

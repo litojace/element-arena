@@ -270,7 +270,7 @@ export const ASCENDANT_TIDELOTL = {
   habit: { samples: 3, consistency: 0.55, offset: 0.5 },
   /** Standing still to attack: seconds still, and seconds since the last hit. */
   anchor: { still: 1.2, hit: 1.0, speed: 40 },
-  /** As a strand ends it sweeps its tail twice: a wider second ring. */
+  /** As a strand ends it sweeps its big claw twice: a wider second ring. */
   secondSweep: { radius: 175 },
   /**
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
@@ -346,7 +346,7 @@ export const ASCENDANT_TIDELOTL_CHAPTERS = [
     name: "Ascendant Tide",
     objective: "Strand it. Survive the combinations.",
     detail:
-      "Its rhythm quickens. As a strand ends it sweeps its tail twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
+      "Its rhythm quickens. As a strand ends it sweeps its big claw twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
   },
 ] as const;
 
@@ -866,7 +866,7 @@ export const ASCENDANT_PRISMELL_CHAPTERS = [
  * Ascendant Lumiwick's own numbers (damage before the tier multiplier), the
  * Spire's sixtieth floor (Emberwing's id). Its ordinary attacks keep
  * EMBERWING's numbers, and its raid's rule holds: only all three braziers
- * burning at once pull the smug sky-lantern out of the sky.
+ * burning at once pull the smug balloon out of the sky.
  */
 export const ASCENDANT_LUMIWICK = {
   name: "Ascendant Lumiwick",
@@ -1033,7 +1033,7 @@ export function ascendantLumiwickPattern(
 /** Ascendant Lumiwick's three chapters. */
 export const ASCENDANT_LUMIWICK_CHAPTERS = [
   {
-    name: "Lantern Rising",
+    name: "Balloon Rising",
     objective:
       "Hold the flame when the gale comes. Light bound wicks together.",
     detail:
@@ -1046,7 +1046,7 @@ export const ASCENDANT_LUMIWICK_CHAPTERS = [
       "A dive may turn into a Snuffing Gale halfway: the new warning is shown in full, so react to what is drawn now. Kindle the wicks and Lumiwick blows at one of the new flames: its keeper must hold. Embers fall on a keeper who held. It hunts whoever kneels to revive.",
   },
   {
-    name: "Ascendant Lantern",
+    name: "Ascendant Balloon",
     objective: "Three wicks, one breath. Survive the combinations.",
     detail:
       "Its rhythm quickens. With three raiders up, the wick binds all three braziers: everyone in a ring at once. Embers fall where you usually dodge, and standing still to attack draws a dive.",

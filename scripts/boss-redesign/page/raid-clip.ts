@@ -19,6 +19,8 @@ export interface Beat {
   health?: number;
   /** Its weak point stands open for this many seconds. */
   exposed?: number;
+  /** The second raider, the one it goes for, walks there. */
+  walks?: [number, number];
   /** The Storm Twins': the second falls, and gets up after this many seconds. */
   falls?: number;
 }
@@ -56,6 +58,8 @@ export interface Scene {
   near?: { x: number; y: number; width: number; height: number };
 }
 
+/** Units a second a raider walks at. */
+const WALK = 290;
 /** Units a second it drifts at. */
 const DRIFT = 110;
 function drifted({ from, drifts }: Scene, seconds: number): [number, number] {
@@ -87,6 +91,18 @@ export function playRaid(scene: Scene) {
   [boss.x, boss.y] = scene.from;
   const left = [...scene.beats].sort((a, b) => a.at - b.at);
   const attacks = left.some(({ attack }) => attack);
+  /** Where its raiders stand, and where the second is walking to. */
+  const stand = scene.raiders.map(([x, y]) => ({ x, y }));
+  let goal: [number, number] | undefined;
+  const walk = (elapsed: number) => {
+    if (!goal) return;
+    const [x, y] = goal,
+      at = stand[1],
+      left = Math.hypot(x - at.x, y - at.y),
+      part = left ? Math.min(1, (WALK * elapsed) / left) : 1;
+    at.x += (x - at.x) * part;
+    at.y += (y - at.y) * part;
+  };
   let health = scene.health,
     seconds = -Infinity;
   /** Sets the bar: the Storm Twins' is one half each. */
@@ -135,7 +151,7 @@ export function playRaid(scene: Scene) {
       holdBodies();
       if (scene.awake) arena.raid.dream = undefined;
       arena.heroes().forEach((hero: any, i: number) => {
-        [hero.x, hero.y] = scene.raiders[i];
+        ({ x: hero.x, y: hero.y } = stand[i]);
         hero.hp = hero.maxHp ?? 100;
       });
       while (left[0]?.at <= seconds) {
@@ -145,9 +161,11 @@ export function playRaid(scene: Scene) {
           health: next,
           exposed,
           falls,
+          walks,
         } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
         if (exposed) arena.raid.exposedUntil = arena.time + exposed;
+        if (walks) goal = walks;
         if (falls) fell(falls);
         if (attack) arena.startAttack(attack, arena.heroes()[raider]);
       }
@@ -161,6 +179,7 @@ export function playRaid(scene: Scene) {
     /** Before the clip: the arena runs, nothing happens. */
     settle: tick,
     step(at: number) {
+      if (Number.isFinite(seconds)) walk(at - seconds);
       seconds = at;
       tick();
     },

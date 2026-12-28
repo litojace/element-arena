@@ -6,8 +6,8 @@
 //   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…] [before=]
 // `before`: the look on the left, called Today ("a": 2.0's; none: version 1's).
 // The look "game" is the boss as the game draws it, filmed alone.
-// With WHOLE=1 the frames are the whole screen, controls and all.
-// GRAPHICS=low draws it at a graphics level (Auto otherwise).
+// GRAPHICS=low and MOTION=reduced play it so (browser.ts).
+// WHOLE=1 films the whole phone, controls and all, not only the fight.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -18,7 +18,7 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { installAnimationSteps } from "../shared/step-animations";
-import { HARNESS, setGraphics, withPage } from "./browser";
+import { HARNESS, withPage } from "./browser";
 import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
@@ -29,8 +29,8 @@ const PHONE = { width: 844, height: 390 };
 const SCALE = 2;
 const NEAR = 3;
 /** The part of the phone's screen the fight is in, clear of the controls. */
-const FIGHT = { x: 60, y: 30, width: 480, height: 335 };
-const CUT = process.env.WHOLE ? { x: 0, y: 0, ...PHONE } : FIGHT;
+const CUT = { x: 60, y: 30, width: 480, height: 335 };
+const whole = process.env.WHOLE === "1";
 /** Seconds of the arena at rest first, for the camera to arrive. */
 const SETTLE = 1.5;
 const stills = moments
@@ -44,7 +44,6 @@ const AS_IN_THE_GAME = "game";
 async function intoTheRaid(page: Page, name: string, look: string) {
   const scene = SCENES[name];
   await page.clock.install();
-  await setGraphics(page);
   await openHub(page);
   if (look !== AS_IN_THE_GAME)
     await page.evaluate(
@@ -112,7 +111,10 @@ async function film(name: string, look: string) {
         if (stills && !stills.includes(f)) continue;
         writeFileSync(
           `${dir}/${String(f).padStart(4, "0")}.png`,
-          await page.screenshot({ animations: "allow", clip: CUT }),
+          await page.screenshot({
+            animations: "allow",
+            clip: whole ? undefined : CUT,
+          }),
         );
       }
     },

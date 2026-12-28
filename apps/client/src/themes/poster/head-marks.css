@@ -1,0 +1,17 @@
+/* What the fight puts over a raider's head (battle/head-marks/): in the
+   plates' layer and after them, as the raiders' signals (raid-pings.css), so
+   no name or health bar covers it, and under the touch controls. The script
+   writes its place and its fades. */
+:root[data-ui="poster"] .head-marks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 19;
+  pointer-events: none;
+  will-change: transform;
+}
+:root[data-ui="poster"] .head-marks > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}

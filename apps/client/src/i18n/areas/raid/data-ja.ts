@@ -285,18 +285,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "突進を柱に誘導しよう",
   "raid.info.grumblecrag.blurb":
     "気難しくて頑固なヒツジ。柱に激突して、折れたてっぺんが角の間にはさまったまま。本人いわく「王冠」。突進を柱にぶつけてフラフラにさせ、胸の水晶コアを叩こう。",
-  "raid.info.tidewyrm.epithet": "満ちる潮",
+  "raid.info.tidewyrm.epithet": "砂のお城の王さま",
   "raid.info.tidewyrm.signature": "島に座礁させよう",
   "raid.info.tidewyrm.blurb":
-    "額に真珠をつけた、潮の王を名乗るいたずら好きなウーパールーパー。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
+    "砂のお城を背負った、ドヤ顔のヤドカリ。潮の王を名乗るのに、塔はいつも波にかじられている。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
   "raid.info.gloomshade.epithet": "消灯の時間",
   "raid.info.gloomshade.signature": "影がある1体を見つけよう",
   "raid.info.gloomshade.blurb":
     "三日月のしっぽを持つ、まるっこい猫耳の生きたインクの精。ランタンを灯し続けて、分身の中から本物を見つけ、呪いが忍び寄ったら散開しよう。",
-  "raid.info.somnara.epithet": "夢を食べるバク",
+  "raid.info.somnara.epithet": "居眠りしちゃったお月さま",
   "raid.info.somnara.signature": "ドリーマーだけに見えるルーンを踏もう",
   "raid.info.somnara.blurb":
-    "星柄のナイトキャップをかぶった、ぽっちゃり眠たげなバク。おやつは夢。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
+    "お仕事中に寝落ちした、ぽっちゃり三日月。見守るはずの夢は、網の中にどっさり。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
   "raid.info.prismatail.epithet": "ミラーボールのカタツムリ",
   "raid.info.prismatail.signature": "陽の光を心臓までリレーしよう",
   "raid.info.prismatail.blurb":
@@ -304,7 +304,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "空を引きずり下ろせ",
   "raid.info.emberwing.signature": "かがり火3つを同時に灯そう",
   "raid.info.emberwing.blurb":
-    "降りてくる気ゼロの、ドヤ顔なスカイランタンの精。3つのかがり火を同時に灯して空から引きずり下ろそう。",
+    "マシュマロを焼くのに夢中で、降りてくる気ゼロのドヤ顔な気球。3つのかがり火を同時に灯して空から引きずり下ろそう。",
   "raid.info.storm-twins.epithet": "FizzとCrackle",
   "raid.info.storm-twins.signature": "双子を一緒に倒そう",
   "raid.info.storm-twins.blurb":
@@ -437,7 +437,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "座礁させよう。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "リズムが速くなる。座礁が終わるとき、しっぽを2回振る。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
+    "リズムが速くなる。座礁が終わるとき、大きなハサミを2回振り回す。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
   "raid.chapter.ascendant.gloomshade.1": "日食の庭",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜の帳の前に光の中へ。飛びかかりは全部よけよう。",
@@ -483,7 +483,7 @@ const lines: Lines<typeof raidData> = {
     "2本のルート、動く太陽。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.prismatail.3.detail":
     "リズムが速くなる。いつもよける場所で光輪が閉じ、止まって攻撃するとランスが飛んでくる。日食で天窓が両方動くので、手分けして3秒以内に2本とも組み直そう。",
-  "raid.chapter.ascendant.emberwing.1": "昇るランタン",
+  "raid.chapter.ascendant.emberwing.1": "昇る気球",
   "raid.chapter.ascendant.emberwing.1.objective":
     "風が来たら炎を守る。結ばれた芯は一緒に灯そう。",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -493,7 +493,7 @@ const lines: Lines<typeof raidData> = {
     "火の番はその場をキープ。途中で変わる急降下に注意。",
   "raid.chapter.ascendant.emberwing.2.detail":
     "急降下が途中で消し風に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。芯に火をつけると、Lumiwickが新しい炎の1つに吹きかける。火の番は耐えて。耐えた火の番には火の粉が降る。復活のためにかがんだ人を狙ってくる。",
-  "raid.chapter.ascendant.emberwing.3": "覚醒のランタン",
+  "raid.chapter.ascendant.emberwing.3": "覚醒の気球",
   "raid.chapter.ascendant.emberwing.3.objective":
     "3本の芯、ひと呼吸。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.emberwing.3.detail":

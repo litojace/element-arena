@@ -605,7 +605,7 @@ test("a raider's curse follows the fighter as drawn, not the server's last posit
   // spread ring sat beside you (owner, 22 Nov). Here the fighter is drawn
   // 200 px from where the server last had it.
   const errors = await openBossReview(page);
-  const out = await ink<any>(
+  const floor = await ink<any>(
     page,
     INK_SETUP +
       `
@@ -613,24 +613,56 @@ test("a raider's curse follows the fighter as drawn, not the server's last posit
     raid.curses = { [hero.id]: { stacks: 2, hauntedUntil: 0 } };
     raid.partySize = 2;
     const drawn = { x: hero.x + 200, y: hero.y + 30 };
-    /** Whether the buffer holds the first stack pip's centre at (x, y). */
-    const pipAt = (x, y) => {
+    /** Whether the buffer holds the spread ring's centre at (x, y). */
+    const ringAt = ({ x, y }) => {
       const b = [...row.g.commandBuffer];
       for (let i = 0; i + 1 < b.length; i++)
         if (Math.abs(b[i] - x) < 0.01 && Math.abs(b[i + 1] - y) < 0.01) return true;
       return false;
     };
     row.g.clear(); yard(true, (id) => (id === hero.id ? drawn : undefined));
-    const follows = pipAt(drawn.x - 14, drawn.y - 112), leftBehind = pipAt(hero.x - 14, hero.y - 112);
+    const follows = ringAt(drawn), leftBehind = ringAt(hero);
     row.g.clear(); yard(true);
-    const plain = pipAt(hero.x - 14, hero.y - 112);
-    return { follows, leftBehind, plain };
+    return { follows, leftBehind, plain: ringAt(hero) };
   `,
   );
-  expect(out.follows).toBe(true);
-  expect(out.leftBehind).toBe(false);
   // With no drawn positions (the boss review), the server's.
-  expect(out.plain).toBe(true);
+  expect(floor).toEqual({ follows: true, leftBehind: false, plain: true });
+
+  // Its pips stand over the name plate, which goes where the fighter is drawn.
+  const pips = await page.evaluate(async (root) => {
+    const src = `/@fs${root}/apps/client/src/battle`,
+      { HeadMarks } = await import(`${src}/head-marks/head-marks.ts`),
+      { PING_GAP, PING_BOB } = await import(`${src}/over-plates.ts`);
+    const { state } = (window as any).__bossReview.rows.find(
+        (x: any) => x.id === "gloomshade",
+      ),
+      hero = state.players.find((p: any) => !p.raidBoss),
+      marks = new HeadMarks(() => document.body),
+      bounds = { top: 0, width: 900, bottom: 600 };
+    const over = (x: number, bottom: number, now: number) => {
+      const plate = { x, bottom, w: 120, h: 24, above: 60 };
+      marks.update(
+        { state, plates: new Map([[hero.id, plate]]), bounds, phone: true },
+        now,
+      );
+      const [box] = marks.boxes();
+      return {
+        aside: (box.left + box.right) / 2 - x,
+        up: bottom - plate.h - box.bottom - (PING_GAP - PING_BOB),
+      };
+    };
+    const places = [over(300, 200, 16), over(500, 230, 32)];
+    const look = document.querySelector<HTMLElement>(".head-marks > canvas")
+      ?.dataset.look;
+    marks.clear();
+    return { places, look };
+  }, process.cwd());
+  expect(pips.look).toBe("curse-2/3");
+  for (const { aside, up } of pips.places) {
+    expect(Math.abs(aside)).toBeLessThan(0.01);
+    expect(Math.abs(up)).toBeLessThan(0.01);
+  }
   expect(errors).toEqual([]);
 });
 
