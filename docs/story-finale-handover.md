@@ -16,21 +16,21 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
   when the finale's stamp is shown, the three friendship rows (Pangrove
   finale-t1, Mossloth finale-t2, Auralynx finale-t3) and the Keeper's note at
   the end of the coins' row.
-- The PR opens on LEAD's word, after chapter 6 (#2027) and chapter 7
-  (`claude/story-chapter-7-pr`) are on main. Story stays off: neither
+- Chapter 6 is on main (#2027, `f6aeaa6e5e`). The PR waits for chapter 7
+  (#2037), then is cut as a **draft** without asking again, and LEAD gets its
+  head. Story stays off: neither
   `STORY_MODE_ON` nor `STORY_ENABLED`, and no finale row in `STORY_RELEASES`.
 
 ## Onto main, in order
 
-1. Check that no "Main is red" issue is open and that LEAD has called it.
+1. Check that no "Main is red" issue is open and that #2037 is on main.
 2. Fetch main. In a worktree on `claude/story-finale-join`, merge main. Chapters
    6 and 7 are there as trials, so take **main's side** wherever a file is
    theirs, and join by hand where the finale changed the same file. Expected:
-   - `tests/visual/comic-reading.ts` and `story-comics-every.spec.ts`: the
-     844x390 runs in Vietnamese and Spanish are also in
-     `claude/story-comics-844-test`. Keep one list, `COMIC_RUNS`.
-   - `tests/unit/friends-met.test.ts`: chapter 7 needs the same change
-     (`voltkit` to `pangrove`); main's wins.
+   - `tests/visual/story-comics-every.spec.ts`: #2035 adds the 844x390 runs
+     there. Keep **the finale's side whole**: they are already in `COMIC_RUNS`
+     (`comic-reading.ts`), and one list is enough.
+   - `tests/unit/friends-met.test.ts`: #2037 carries the same fix; main's wins.
    - `scripts/sounds/cut-shared-notes.py`, `struck_bar.py`, `sound_cut.py`: if
      #2026 is on main, main's side whole.
    - Lists that every chapter adds a line to (cues, comics, courts, floors,
@@ -71,6 +71,32 @@ The owner's page, private to them, with a yes or no for each sound:
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The Octave entrance's | Wire it in a small PR (`scripts/sounds/make-octave-entrance.py` makes it) and add its line in CREDITS ("made") | Nothing to do: the game doesn't play or ship it                                                                                                                                                                                                                             |
 | "DO!"                 | Merge the join as it is                                                                                        | Merge `claude/story-finale-heard-only`'s commit with it: all ten of the finale's own recordings stay out (the eighth note, the seven held notes, Fawnfare's hum), "DO!" is the Keepers' note an octave up, the waits are silent. Reverting that one commit brings them back |
+
+The page asks about the seven held notes together with "DO!", about the
+entrance, and about Fawnfare's hum. If the answer is partly yes, bring back
+only what was approved. "DO!" alone means a recut: its recording has the seven
+softly under it.
+
+## In 2.0, once main's finale is joined there
+
+Nothing here changes main. #2036 (into `claude/game-2-0`) removes the plug
+pair and makes the Storm Twins umbrellas that can act in comics. Its numbers
+are in `docs/bosses-own-design/storm-twins-pictures.md`, "Chapter 7's comics
+and the finale". For the finale:
+
+- The Twins are drawn live in `finale-seven-land.ts`, `finale-seed.ts`
+  (`sang-along`), `finale-nobody-look.ts`, `finale-name.ts`, `finale-home.ts`
+  and `finale-evening.ts`. Await `readyAtlas()` before the first frame, and
+  give `aloft: true` to a twin in the air, or a puddle hangs under Crackle and
+  it shrinks. Both go in the shared rig, `cast/storm-twins-rig.ts`.
+- **Ribbons.** Each end has to move to the umbrella's rim, where the wire ends:
+  0.30 `h` out and 0.32 `h` up for Fizz, 0.22 `h` and 0.20 `h` for Crackle.
+  As of 28 Dec every comic panel with a `ribbon` is chapter 7's; the finale's
+  have the Twins without it. The finale's one ribbon is in the Octave's TI
+  (`story/octave/note-cues.ts`, `RIBBON`), a drawing of its own between the
+  two: look at its ends there.
+- Look again at the seven-Keeper pages with all the new looks (the story kit
+  reads them), and at who stands in front of whom.
 
 ## What the PR's description must list
 
