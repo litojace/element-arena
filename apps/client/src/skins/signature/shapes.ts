@@ -1,5 +1,7 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { smoothstep } from "../../animation/fade-curves";
+import { mix } from "../fx-timing";
 
 /**
  * Tools the signature effects are drawn with (docs/signature-effects.md):
@@ -86,6 +88,67 @@ export function limb(line: Pt[], half: (k: number) => number, n = 12): Pt[] {
   return [...side(1), ...side(-1).reverse()];
 }
 
+/** The outline of a line drawn `half(k)` wide to each side, `k` along it. */
+export function ribbon(pts: Pt[], half: (k: number) => number): Pt[] {
+  const last = pts.length - 1,
+    side = (way: number) =>
+      pts.map((p, i) => {
+        const a = pts[Math.max(0, i - 1)],
+          b = pts[Math.min(last, i + 1)],
+          l = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+          w = half(i / last) * way;
+        return {
+          x: p.x + ((b.y - a.y) / l) * w,
+          y: p.y - ((b.x - a.x) / l) * w,
+        };
+      });
+  return [...side(1), ...side(-1).reverse()];
+}
+/** A line `wide` that runs out to a point at both ends, over `ends` of it. */
+export const tapered = (pts: Pt[], wide: number, ends = 0.14): Pt[] =>
+  ribbon(pts, (k) => (wide / 2) * smoothstep(0, ends, Math.min(k, 1 - k)));
+
+/**
+ * The same line with fewer corners: leaves out each point that lies within
+ * `off` of the straight line past it. Sample a curve finely enough for its
+ * points and notches, then draw only the corners it needs.
+ */
+export function fewer(pts: Pt[], off: number): Pt[] {
+  if (pts.length < 3) return pts;
+  const kept = [pts[0]];
+  let from = 0;
+  for (let i = 2; i < pts.length; i++) {
+    const a = pts[from],
+      dx = pts[i].x - a.x,
+      dy = pts[i].y - a.y,
+      far = off * Math.hypot(dx, dy);
+    for (let j = from + 1; j < i; j++) {
+      const p = pts[j],
+        // Past either end of the stretch, a point is a turn back, not on it.
+        on = (p.x - a.x) * dx + (p.y - a.y) * dy;
+      if (
+        Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) <= far &&
+        on >= 0 &&
+        on <= dx * dx + dy * dy
+      )
+        continue;
+      kept.push(pts[i - 1]);
+      from = i - 1;
+      break;
+    }
+  }
+  kept.push(pts[pts.length - 1]);
+  return kept;
+}
+
+/** The same stage drawn `size` as big round `o`: how a thing leaves for the
+ *  distance, or into another. */
+export const sized = (s: Stage, o: Pt, size: number): Stage => ({
+  ...s,
+  u: s.u * size,
+  at: (p) => s.at({ x: mix(o.x, p.x, size), y: mix(o.y, p.y, size) }),
+});
+
 /** A solid shape with its ink outline round it, `line` wide outside it. */
 export function solidShape(
   g: G,
@@ -159,7 +222,14 @@ export function softPool(
   g.fillStyle(color, alpha / steps);
   for (let i = 0; i < steps; i++) {
     const wide = w * s.u * (1 - i / (steps + 1));
-    g.fillEllipse(p.x, p.y, wide, wide * flat, 24);
+    // As many corners as its size needs: a small ring needs few.
+    g.fillEllipse(
+      p.x,
+      p.y,
+      wide,
+      wide * flat,
+      Math.round(Math.max(12, Math.min(24, 8 + 0.08 * wide))),
+    );
   }
 }
 

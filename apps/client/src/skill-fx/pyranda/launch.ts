@@ -3,7 +3,10 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import type { Follow, Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
-import { fireTones, flameTail, flare } from "../../ultimate-fx/flames";
+import { HAIR } from "../../fire/burning";
+import { SMOKE } from "../../fire/smoke";
+import { fireTones } from "../../fire/tones";
+import { flameTail, flare } from "../../ultimate-fx/flames";
 import type { Pt } from "../../ultimate-fx/solids";
 
 const FLARES = 240;
@@ -22,7 +25,7 @@ export function tailKindles(
   at?: Follow,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "coals"),
     way = flicked(angle);
   shot(FLARES, (k) => {
     const tip = tailTip(at, x, y),
@@ -31,18 +34,17 @@ export function tailKindles(
       { tall, alpha } = flare(k, 0.2, 0.4),
       left = smoothstep(0, 0.12, k) * alpha;
     fx.glow(tip.x, tip.y - 8, 26, tones.gold, 0.7 * left);
-    for (const side of [-1, 1]) {
-      const far = 5 + 13 * k;
-      for (const [grow, tone] of [
-        [1.8, 0x4a3b3c],
-        [0, 0xb9a8a2],
-      ])
-        g.fillStyle(tone, 0.75 * left).fillCircle(
-          tip.x + side * far,
-          tip.y - 5 - 12 * k,
-          2.5 + 3.5 * k + grow,
-        );
-    }
+    for (const side of [-1, 1])
+      fx.soft(
+        tip.x + side * (5 + 13 * k),
+        tip.y - 5 - 12 * k,
+        13 + 17 * k,
+        SMOKE[0],
+        0.85 * left,
+        1,
+        // Behind her flame.
+        g.depth - HAIR,
+      );
     flameTail(
       g,
       tip.x,

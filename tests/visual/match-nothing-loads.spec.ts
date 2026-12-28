@@ -632,6 +632,8 @@ for (const [mode, repaired] of [
       expect(
         await sheetsAwaited(page, [
           "menus",
+          "pitch",
+          "fishing",
           "fight",
           "courts",
           "match",

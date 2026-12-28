@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, type Ability, type Zone } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { terradonFx } from "../../apps/client/src/skill-fx/terradon";
-import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import type { Pt } from "../../apps/client/src/ultimate-fx/solids";
 import { fakeScene } from "./ultimate-scene";
 
 /**
@@ -20,8 +20,7 @@ const LOOKS = {
   "Reduce motion": { reduced: true },
 };
 /** How far out of the caster on the floor, from the height it is drawn at. */
-const away = (p: Pt, foot = 0) =>
-  Math.hypot(p.x - AT.x, (p.y - AT.y - foot) / SQ);
+const away = (p: Pt, foot = 0) => Math.hypot(p.x - AT.x, p.y - AT.y - foot);
 /** Runs a shot at the moments given, as the scene's tweens would. */
 const shotAt =
   (...moments: number[]) =>
@@ -148,9 +147,7 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (name, look) => {
     // The furrow is the longest outline drawn.
     const furrow = outlines.reduce((p, q) => (q.length > p.length ? q : p)),
       foot = 13,
-      ways = furrow.map((p) =>
-        Math.atan2((p.y - AT.y - foot) / SQ, p.x - AT.x),
-      );
+      ways = furrow.map((p) => Math.atan2(p.y - AT.y - foot, p.x - AT.x));
     expect(Math.min(...ways)).toBeCloseTo(-Math.PI / 2, 1);
     expect(Math.max(...ways)).toBeCloseTo(Math.PI / 2, 1);
     for (const p of furrow) expect(away(p, foot)).toBeLessThan(a.range);

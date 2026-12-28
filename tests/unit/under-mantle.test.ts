@@ -4,9 +4,13 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { OVER_CLOTHES } from "../../apps/client/src/champion-redesign/over-clothes";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic } from "./classic-cast";
 
 drawClassic();
+// The 2.0 champions wear tailored costumes instead: this is the drawing from before.
+for (const id of ["voltkit", "glacelle", "terradon"] as const)
+  previewUntailored(`${id}-astral-court`, true);
 afterEach(() => {
   for (const id of ["voltkit", "glacelle", "terradon"] as const)
     useRedesign(id, null);
@@ -54,6 +58,11 @@ describe("an arm in the Astral Court", () => {
       );
     },
   );
+  it("is whole in the tailored costume, which has no mantle", () => {
+    previewUntailored("voltkit-astral-court", false);
+    expect(arm("astral-court", "down", "rest")).not.toContain("under-mantle");
+    previewUntailored("voltkit-astral-court", true);
+  });
   it("wears a stone of its own on the mantle, not half under it", () => {
     // On a layer of its own (shoulder-piece.test.ts), over the arm that is cut.
     expect(arm("astral-court", "left", "rest", "terradon")).toContain(

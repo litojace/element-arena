@@ -11,6 +11,8 @@ import { goneAtTheEnd } from "../results/end/left-early";
 import { pvpEnd } from "../results/end/pvp-end";
 import { bindEndActions } from "../results/screen/end-actions";
 import { showResults } from "../results/screen/results-screen";
+import { storyNoteFor } from "../story/intro/my-moment";
+import { t } from "../i18n";
 import { seatTeam } from "../room/pick-room-data";
 import type { BattleHudDeps as Deps } from "../main";
 import { resultSerial } from "./battle-state";
@@ -62,6 +64,7 @@ export function renderMatchEnd(overlay: HTMLElement, s: Snapshot, me: Fighter) {
       masteryMatches: masteryNow(s, me),
       coins: deps.matchCoins(),
       gift: deps.giftNote() || undefined,
+      story: storyNoteFor(key) ? t("storyintro.results") : undefined,
       botLosses,
       gone: goneAtTheEnd(s, key),
     }),

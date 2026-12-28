@@ -71,7 +71,7 @@ function swipe(
       const a1 = way(t),
         q = onRing(x, foot, r, a1),
         tx = -Math.sin(a1) * turn,
-        ty = Math.cos(a1) * turn * SQ,
+        ty = Math.cos(a1) * turn,
         gone = 1 - smoothstep(RAKES + 20, RAKES + 110, ms);
       plate(
         fx.stand(q.y + 3),

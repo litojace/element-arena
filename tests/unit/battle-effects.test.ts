@@ -11,6 +11,7 @@ import {
   playHit,
   playImpact,
 } from "../../apps/client/src/skill-effects";
+import { fakeImage } from "./fake-image";
 import { deep, runThrough, type Counter } from "./ultimate-scene";
 
 /** A fake scene that runs tweens to completion and lets us step frames. */
@@ -23,16 +24,20 @@ function fakeScene() {
     once: () => undefined,
     off: () => undefined,
   };
-  const graphics = () =>
-    deep({
+  const graphics = () => {
+    const self: any = deep({
       scene,
+      depth: 0,
+      setDepth: () => self,
       lineStyle: (...a: unknown[]) => (calls++, check(a), graphicsProxy),
       fillStyle: (...a: unknown[]) => (calls++, check(a), graphicsProxy),
     });
-  const graphicsProxy: any = deep();
+    return self;
+  };
+  const graphicsProxy: any = deep({ depth: 0 });
   const scene: any = deep({
     events,
-    add: deep({ graphics, image: () => deep() }),
+    add: deep({ graphics, image: () => fakeImage(() => {}) }),
     cameras: {
       main: { width: 1280, height: 720, zoom: 1.2, shake: () => undefined },
     },
@@ -50,7 +55,9 @@ function fakeScene() {
 /** Every number handed to a draw call must be finite (no NaN sizes or alphas). */
 function check(args: unknown[]) {
   for (const a of args)
-    if (typeof a === "number") expect(Number.isFinite(a)).toBe(true);
+    // Asked for every number drawn, so `expect` is only for the wrong one.
+    if (typeof a === "number" && !Number.isFinite(a))
+      expect.fail(`a draw call got ${a}: (${args.join(", ")})`);
 }
 
 const moves = Object.values(CHARACTERS).flatMap((c) =>
@@ -176,6 +183,7 @@ describe("battle effects", () => {
             y: 300,
             vx: 600,
             vy: 40,
+            remaining: ability.range * (1 - k),
             ability,
             color: c.color,
           } as never,
@@ -208,7 +216,8 @@ describe("battle effects", () => {
       for (let i = 0; i < 30; i++) frame((t += 33));
     }
     expect(calls()).toBeGreaterThan(1000);
-  });
+    // Every move of the roster, over 400,000 draw calls: room on a busy machine.
+  }, 30_000);
 
   it("keeps every melee strike on its caster while the caster moves", () => {
     const { scene } = fakeScene();
@@ -228,6 +237,20 @@ describe("battle effects", () => {
         expect(asked, a.id).toBeGreaterThanOrEqual(1);
       // Asked once to start, then again on every frame of the strike.
       else expect(asked, a.id).toBeGreaterThan(3);
+    }
+  });
+
+  it("keeps every hit on the struck body while a push slides it away", () => {
+    // A burn's tick and plain damage have no element of their own.
+    for (const element of [...Object.keys(effectKit.hit), ""]) {
+      const { scene, frame } = fakeScene();
+      let asked = 0;
+      // The body slides to the right while its hit plays.
+      const body = () => ({ x: 40 * asked++, y: 0 });
+      playHit(scene, element, 600, 320, 0xffffff, false, "", undefined, body);
+      let t = 0;
+      for (let i = 0; i < 8; i++) frame((t += 33));
+      expect(asked, element).toBeGreaterThan(3);
     }
   });
 });

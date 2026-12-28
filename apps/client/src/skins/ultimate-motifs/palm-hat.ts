@@ -1,4 +1,4 @@
-import type { Frame } from "../epic-signature-fx";
+import type { Frame } from "../legend-shapes";
 
 /**
  * Mystowl's ultimate in Hồn Việt: the singer's nón ba tầm, tossed up, spins

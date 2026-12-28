@@ -5,7 +5,7 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { ease, hash, TAU, type Follow, type Shot } from "../../fx-kits";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import type { Pt } from "../../ultimate-fx/lightning";
-import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
+import { footShade, onRing } from "../../ultimate-fx/solids";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import {
   INK,
@@ -48,7 +48,7 @@ function pop(
       fx.floorSolid
         // Warm and faint: any more turns a dark court grey.
         .fillStyle(tones.body, 0.045 * shows)
-        .fillEllipse(x, y, r * 2, r * 2 * SQ, 56);
+        .fillEllipse(x, y, r * 2, r * 2, 56);
       floorEdge(fx, x, y, r, { width: 3, color, ink: INK }, 0.9 * shows);
     });
     standingRing(fx, x, y, r, k, tones);
@@ -85,7 +85,7 @@ function runningLight(
   ] as const)
     fx.floorSolid
       .lineStyle(wide, tone, light * alpha)
-      .strokeEllipse(x, y, reach * 2, reach * 2 * SQ, 56);
+      .strokeEllipse(x, y, reach * 2, reach * 2, 56);
 }
 
 /** Arcs from the middle of one bolt to the next, a few pairs at a time. */

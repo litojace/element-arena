@@ -1,7 +1,8 @@
-import { smiling } from "../../art/mouths";
+import { everydayBrow, smiling } from "../../art/mouths";
 import { backMark, markShift } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
+import { commonMarks } from "../../skins/common-marks";
 import { definitions, dot, flat, line, onItsSide, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
 import { OVER_CLOTHES } from "../over-clothes";
@@ -15,6 +16,7 @@ import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { stoneMarks } from "./terradon-stone";
 import { RAISED_NAILS, raisedArms } from "./raised-arm";
 import { roundClaws } from "./arm-rest";
 
@@ -25,8 +27,10 @@ import { roundClaws } from "./arm-rest";
 const BLUSH = "#ff9a86";
 const PINK = "#ff9cc4";
 type Tones = ReturnType<typeof tonesOf>;
-const tonesOf = (p: Redesign["palette"]) => ({
+const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
   p,
+  /** What its hide and shell are made of, if a skin says. */
+  stone: commonMarks(skin).stone,
   fur: furOf(p, 0.34),
   belly: mixHex(p.light, "#ffffff", 0.3),
   shell: mixHex(p.mid, p.dark, 0.42),
@@ -41,6 +45,13 @@ const tonesOf = (p: Redesign["palette"]) => ({
     vein: mixHex(p.glow, p.dark, 0.5),
   },
 });
+
+/** The marks of a skin's stone, in the tones of the shell or of the hide. */
+const grain = (t: Tones, place: "head" | "shell", dir: RedesignView) =>
+  stoneMarks(t.stone, place, dir, {
+    dark: place === "shell" ? t.shellDark : t.shell,
+    light: place === "shell" ? t.rim : t.p.light,
+  });
 
 // --------------------------------------------------------------------- Garden
 const mushroom = (k: Kit, t: Tones, x: number, y: number) =>
@@ -182,7 +193,8 @@ const shell = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
         [0.5, t.shell],
         [1, t.shellDark],
       ]),
-      mark(line(s.plates, t.shellDark, 4.4, 0.85), "seam") +
+      grain(t, "shell", dir) +
+        mark(line(s.plates, t.shellDark, 4.4, 0.85), "seam") +
         line(s.lit, t.p.light, 2.2, 0.55) +
         line(s.rim, t.shellDark, 11, 0.6) +
         line(s.rim, t.rim, 7) +
@@ -230,6 +242,8 @@ const sprout = (t: Tones, x: number) =>
   dot(x + 1, 31, 5.4, 5.4, PINK) +
   dot(x + 1, 31, 3.2, 3.2, "#fff0a0");
 const brow = (t: Tones, x: number, tilt: number) =>
+  everydayBrow(browLine(t, x, tilt));
+const browLine = (t: Tones, x: number, tilt: number) =>
   line(
     `M${x - 9} ${75 + tilt}Q${x} ${71.4} ${x + 9} ${75 - tilt}`,
     t.p.dark,
@@ -248,14 +262,15 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
       k,
       t.fur,
       "front",
-      [
-        [82, 76, 5],
-        [94, 70, 3.6],
-        [118, 80, 4.4],
-        [107, 74, 2.8],
-      ]
-        .map(([x, y, r]) => dot(x, y, r, r * 0.8, t.fur.deep, 0.4))
-        .join(""),
+      grain(t, "head", dir) +
+        [
+          [82, 76, 5],
+          [94, 70, 3.6],
+          [118, 80, 4.4],
+          [107, 74, 2.8],
+        ]
+          .map(([x, y, r]) => dot(x, y, r, r * 0.8, t.fur.deep, 0.4))
+          .join(""),
     );
   const nose = (x: number) => dot(x, 102, 1.4, 1.1, t.p.dark, 0.65);
   if (dir === "left")
@@ -264,7 +279,8 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
         k,
         t.fur,
         "muzzle",
-        dot(62, 114, 24, 12, t.belly, 0.7) +
+        grain(t, "head", dir) +
+          dot(62, 114, 24, 12, t.belly, 0.7) +
           brow(t, 79, 1) +
           blush(k, [[101, 107]], BLUSH, [10, 6.4]),
       ) +
@@ -276,7 +292,8 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
       k,
       t.fur,
       "front",
-      dot(100, 116, 28, 12, t.belly, 0.7) +
+      grain(t, "head", dir) +
+        dot(100, 116, 28, 12, t.belly, 0.7) +
         brow(t, 79, 1) +
         brow(t, 121, -1) +
         blush(
@@ -321,7 +338,7 @@ export const terradonPolished: Redesign = {
     sleeveless,
   }) {
     const k = definitions(prefix),
-      t = tonesOf(palette),
+      t = tonesOf(palette, skin),
       side = dir === "left",
       back = dir === "up";
     const plastron = (x: number) =>

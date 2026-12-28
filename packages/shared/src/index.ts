@@ -1641,7 +1641,7 @@ export const MUTATORS = {
   crown: {
     name: "Crown Hill",
     description:
-      "Hold the centre circle alone for 12 seconds to win the round.",
+      "Hold the center circle alone for 12 seconds to win the round.",
   },
   random: {
     name: "Fighter roulette",
@@ -2143,6 +2143,10 @@ export interface Reply {
   code?: string;
   /** "party-ask" into an open party: you joined it at once. */
   joined?: boolean;
+  /** "plaza-fish" landed: the fish, and this catch's receipt (the prize
+   * paid with it comes with the progress: PlazaProgress.fishPrize). */
+  fish?: string;
+  receipt?: string;
   /** Plaza joins: your walker id in it. */
   me?: number;
   /** Plaza joins: which Plaza copy (with `me`). */

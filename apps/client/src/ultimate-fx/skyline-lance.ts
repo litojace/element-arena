@@ -1,3 +1,4 @@
+import { CRACKED } from "../floor-marks/looks/stone";
 import type Phaser from "phaser";
 import { RULES, type Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
@@ -500,7 +501,7 @@ export function skylineLance(
 /** The floor it hit: chips of crystal, a little dust, a crack. */
 function strikes(fx: Fx, foot: Pt, dir: number, color: number) {
   const at = { x: foot.x, y: foot.y };
-  fx.decal({ kind: "crack", ...at, r: 40, color: INK, life: 3 });
+  fx.mark({ look: CRACKED, ...at, r: 40, life: 3 });
   fx.burst({
     ...at,
     z: 4,

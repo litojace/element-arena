@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CHARACTERS } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
@@ -78,23 +78,26 @@ describe("Plaza: a skin's effects, entrances and victories", () => {
   // once, as it looks at every stage. Running all three for all 504 skins
   // (170,000 frames) took 5.5 to 7.8 s on CI and past the 10 s limit on a
   // slow runner (18 Dec); "draws the same at every stage" below keeps the
-  // shortcut honest. The rest is real drawing (the 36 Mythicals' three
-  // stages are most of it): 2.1 s in the cloud container, so about 6.5 s on
-  // the slowest CI runner seen (3x slower), and its budget is twice that.
+  // shortcut honest. The rest is real drawing, and grows with each scene a
+  // skin gets of its own: a test for each champion, so that none is near its
+  // limit (all in one took 15 s on a slow runner, 25 Dec).
   const stagesOf = (skin: string) =>
     isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1];
 
-  it("every champion skin draws at every stage, within the particle cap", () => {
+  const skinsOf = (champion: string) =>
+    Object.keys(SKIN_ART).filter((skin) => championOf(skin) === champion);
+
+  it("every skin is a champion's, so the tests below run them all", () => {
     const skins = Object.keys(SKIN_ART);
     expect(skins.length).toBeGreaterThan(50);
-    let unowned = 0,
-      withFx = 0;
+    expect(skins.filter((skin) => !championOf(skin))).toEqual([]);
+  });
+
+  const champions = Object.keys(CHARACTERS) as CharacterId[];
+  it.each(champions)("every skin of %s draws, within the cap", (character) => {
+    const skins = skinsOf(character);
+    let withFx = 0;
     for (const skin of skins) {
-      const character = championOf(skin);
-      if (!character) {
-        unowned++;
-        continue;
-      }
       const stages = stagesOf(skin);
       for (const stage of stages) {
         const b: Wearer = {
@@ -110,10 +113,9 @@ describe("Plaza: a skin's effects, entrances and victories", () => {
         if (stage === stages.at(-1) && r.painted > 0) withFx++;
       }
     }
-    expect(unowned).toBe(0);
     // Most skins have something to show (Rare and up: a trail at least).
     expect(withFx).toBeGreaterThan(skins.length / 2);
-  }, 15_000);
+  });
 
   // A skin of each other kind (an Epic signature, a vanguard, plain detail)
   // paints the same frames at stage 1 and stage 3, with the same dice.

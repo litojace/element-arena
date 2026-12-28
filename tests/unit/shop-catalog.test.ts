@@ -10,10 +10,11 @@ import {
   MISSIONS,
   SHOP_BUNDLES,
   SKIN_BUNDLES,
-  SKIN_PRICES,
+  lookPrice,
   shopPrice,
   awakeningStage,
 } from "../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 
 /**
  * 010 seeds the first catalog; 053 and 054 add the second eight champions'
@@ -92,12 +93,13 @@ describe("shop catalog", () => {
       ].map(([, rarity, price, id]) => [id, { rarity, price: Number(price) }]),
     );
     const names = new Map(
-      [
-        ...readFileSync(
-          "supabase/migrations/032_colors_spelling.sql",
-          "utf8",
-        ).matchAll(/set name = '([^']+)' where id = '([a-z-]+)';/g),
-      ].map(([, name, id]) => [id, name]),
+      ["032_colors_spelling.sql", "20261227000500_american_spelling.sql"]
+        .flatMap((file) => [
+          ...readFileSync(`supabase/migrations/${file}`, "utf8").matchAll(
+            /set name = '([^']+)' where id = '([a-z-]+)';/g,
+          ),
+        ])
+        .map(([, name, id]) => [id, name]),
     );
     // 067 turns every Mythical into a Void Knight in place (same id, new
     // name and collection).
@@ -148,16 +150,20 @@ describe("shop catalog", () => {
         expect(migration).toContain(`('${knight}', 'champion'`);
         continue;
       }
-      const id = line.match(/^ {2}\('([a-z-]+)', 'look'/)?.[1];
+      const id = line.match(/^ {2}\('([a-z-]+)', '(?:look|champion)'/)?.[1];
       const change = id ? updated.get(id) : undefined;
-      // 032 renames the Colors pieces (American spelling) in place.
+      // 032 and 20261227000500 give American spellings in place.
       const renamed = id ? names.get(id) : undefined;
       const seedLine = renamed
         ? line.replace(
             `'${renamed}'`,
-            `'${renamed.replace(" colors", " colours")}'`,
+            `'${renamed
+              .replace(" colors", " colours")
+              .replace("Gray ", "Grey ")
+              .replace("Snowplow", "Snowplough")}'`,
           )
         : line;
+      if (renamed) expect(line).toContain(`'${renamed}'`);
       if (!change) {
         // The last row of a migration's insert has no trailing comma.
         expect(migration).toContain(seedLine.replace(/,$/, ""));
@@ -270,23 +276,25 @@ describe("shop catalog", () => {
     expect(LOOK_ITEMS.filter((i) => i.slot === "skin")).toEqual([]);
     expect(SHOP_BUNDLES).toHaveLength(9);
     // The singles: two of each kind, never in a set, priced like
-    // a set's piece of their slot and tier (LOOK_SLOTS x 1, 1.6 or 2.5).
+    // a set's piece of their slot and tier (shop-prices.ts).
     const singles = LOOK_ITEMS.filter((i) => i.collection === "singles");
-    expect(singles.map((i) => [i.id, i.slot, i.rarity, i.price])).toEqual([
-      ["firefly-aura", "aura", "rare", 900],
-      ["crystal-aura", "aura", "epic", 1440],
-      ["bubble-entrance", "entrance", "rare", 1000],
-      ["portal-entrance", "entrance", "epic", 1600],
-      ["laurel-frame", "frame", "rare", 800],
-      ["crown-frame", "frame", "epic", 1280],
-      ["trophy-victory", "victory", "epic", 1800],
-      ["meteor-victory", "victory", "mythical", 4500],
-      ["music-aura", "aura", "rare", 900],
-      ["rune-aura", "aura", "epic", 1440],
-      ["smoke-entrance", "entrance", "rare", 1000],
-      ["rainbow-entrance", "entrance", "epic", 1600],
-      ["balloon-victory", "victory", "epic", 1800],
-      ["disco-victory", "victory", "epic", 2880],
+    expect(
+      singles.map((i) => [i.id, i.slot, i.rarity, lookPrice(i, SHOP_PRICES)]),
+    ).toEqual([
+      ["firefly-aura", "aura", "rare", 1000],
+      ["crystal-aura", "aura", "epic", 1700],
+      ["bubble-entrance", "entrance", "rare", 1200],
+      ["portal-entrance", "entrance", "epic", 1900],
+      ["laurel-frame", "frame", "rare", 900],
+      ["crown-frame", "frame", "epic", 1400],
+      ["trophy-victory", "victory", "epic", 2100],
+      ["meteor-victory", "victory", "mythical", 5400],
+      ["music-aura", "aura", "rare", 1000],
+      ["rune-aura", "aura", "epic", 1700],
+      ["smoke-entrance", "entrance", "rare", 1200],
+      ["rainbow-entrance", "entrance", "epic", 1900],
+      ["balloon-victory", "victory", "epic", 2100],
+      ["disco-victory", "victory", "epic", 3400],
     ]);
     for (const b of ALL_BUNDLES)
       for (const id of singles.map((i) => i.id))
@@ -300,10 +308,10 @@ describe("shop catalog", () => {
   });
 
   it("prices rarities so harder skins take longer", () => {
-    expect(SKIN_PRICES.common).toBeLessThan(SKIN_PRICES.rare);
-    expect(SKIN_PRICES.rare).toBeLessThan(SKIN_PRICES.epic);
-    expect(SKIN_PRICES.epic).toBeLessThan(SKIN_PRICES.legendary);
-    expect(SKIN_PRICES.legendary).toBeLessThan(SKIN_PRICES.mythical);
+    expect(SHOP_PRICES.skin.common).toBeLessThan(SHOP_PRICES.skin.rare);
+    expect(SHOP_PRICES.skin.rare).toBeLessThan(SHOP_PRICES.skin.epic);
+    expect(SHOP_PRICES.skin.epic).toBeLessThan(SHOP_PRICES.skin.legendary);
+    expect(SHOP_PRICES.skin.legendary).toBeLessThan(SHOP_PRICES.skin.mythical);
   });
 
   it("sells full-roster skin sets: one design, one rarity, every champion, never a Mythical", () => {
@@ -349,15 +357,19 @@ describe("shop catalog", () => {
   it("prices a skin set at 80% of the skins you don't own, as the database does", () => {
     const wayfarer = SKIN_BUNDLES.find((b) => b.id === "wayfarer-skins")!;
     const nova = SKIN_BUNDLES.find((b) => b.id === "nova-vanguard-skins")!;
-    expect(shopPrice(wayfarer.id, [], null)).toBe(18 * 1500 * 0.8);
-    expect(shopPrice(nova.id, [], null)).toBe(18 * 5500 * 0.8);
+    expect(shopPrice(wayfarer.id, [], null, SHOP_PRICES)).toBe(18 * 1700 * 0.8);
+    expect(shopPrice(nova.id, [], null, SHOP_PRICES)).toBe(18 * 6000 * 0.8);
     // Pieces you own come off; a complete set has no price.
-    expect(shopPrice(wayfarer.id, wayfarer.items.slice(0, 5), null)).toBe(
-      13 * 1500 * 0.8,
-    );
-    expect(shopPrice(wayfarer.id, wayfarer.items, null)).toBeNull();
+    expect(
+      shopPrice(wayfarer.id, wayfarer.items.slice(0, 5), null, SHOP_PRICES),
+    ).toBe(13 * 1700 * 0.8);
+    expect(
+      shopPrice(wayfarer.id, wayfarer.items, null, SHOP_PRICES),
+    ).toBeNull();
     // Today's deal never stacks on a set.
-    expect(shopPrice(wayfarer.id, [], wayfarer.id)).toBe(18 * 1500 * 0.8);
+    expect(shopPrice(wayfarer.id, [], wayfarer.id, SHOP_PRICES)).toBe(
+      18 * 1700 * 0.8,
+    );
   });
 
   it("offers missions in every tier, with valid champion filters", () => {

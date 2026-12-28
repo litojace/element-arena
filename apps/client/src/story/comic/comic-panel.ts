@@ -13,7 +13,7 @@
  * Reduce motion turns it off in one place.
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, isFaceless } from "./cast";
+import { faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
@@ -28,7 +28,13 @@ import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { shadeStyle, standOf } from "./figure-shade";
 import { layOver, washOf } from "./figure-wash";
-import { el, fadeStill, placedFigure, restShade } from "./panel-nodes";
+import {
+  el,
+  fadeStill,
+  feetShare,
+  placedFigure,
+  restShade,
+} from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type { ComicActor, ComicPanel, ComicSound } from "./comic-types";
 
@@ -86,7 +92,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
     const face = faceOf(a);
@@ -98,6 +104,10 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
+    // (Its picture's lowest part may be a skin's cape or boots, or a shadow
+    // it draws itself, not the feet it stands on.)
+    if (a.who === "you" || (a.light && hasOwnShadow(a.who)))
+      figure.dataset.feet = String(feetShare(painted));
     figure.style.opacity = String(alphaAt(a, Infinity));
     if (a.leaves?.inStills)
       fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));

@@ -5,15 +5,22 @@
  * data, so the screen, the live rigs and the unit test agree.
  */
 import type { AnimationState } from "../../animation/controller";
-import type { Mood } from "../../creature-design";
-import { panelCaption } from "./comic-caption";
+import {
+  facesOnce,
+  isEverydayFace,
+  type Gaze,
+  type ToldFace,
+} from "../../art/story-faces";
+import type { AnyMood } from "../../creature-design";
 import { BACKDROPS } from "./backdrops";
+import { panelCaption } from "./comic-caption";
 import type {
   ActorLeg,
   CameraShot,
   ComicActor,
   ComicPanel,
   Facing,
+  ThingInHand,
 } from "./comic-types";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
@@ -92,6 +99,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
       if (s) ends.push(s.at + s.ms);
     for (const t of a.turns ?? []) ends.push(t.at);
+    if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
@@ -99,7 +107,8 @@ export function motionEnds(panel: ComicPanel) {
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.until ?? b.at ?? 0) + 340);
+  for (const b of panel.bubbles ?? [])
+    ends.push((b.until ?? b.at ?? 0) + BUBBLE_MS);
   if (panel.caption || panel.nextChapter)
     ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
@@ -137,6 +146,23 @@ export function shadeLeft(aloft: number, alpha: number, hop = 0) {
   };
 }
 
+/** How soon the shadow in a Keeper's own drawing is gone as it leaves the
+ *  ground, ms. */
+const OFF_GROUND_MS = 130;
+
+/**
+ * How much there is at `ms` of the shadow a Keeper's own drawing has under
+ * it. One without a shadow where it ends (in the water) has it only while it
+ * still stands where it `begins`: on its way over ice and through the air it
+ * would hang there, level with its feet (Tidelotl, 25 Dec).
+ */
+export function ownShadeAt(a: ComicActor, ms: number) {
+  if (!a.noShadow) return 1;
+  const leaves = a.begins && a.legs?.[0]?.at;
+  if (leaves === undefined) return 0;
+  return Math.min(1, Math.max(0, 1 - (ms - leaves) / OFF_GROUND_MS));
+}
+
 /** Where a live actor is `ms` into its panel. */
 export interface ActorFrame {
   /** The move it plays from its pose flags now (idle, wave, victory, walk). */
@@ -148,12 +174,15 @@ export interface ActorFrame {
   dy: number;
   /** How high off the ground it is on its way, in percent of the panel. */
   aloft: number;
+  /** How much there is of its own drawing's shadow (ownShadeAt). */
+  ownShade: number;
   alpha: number;
   facing: Facing;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
-  mood?: Mood;
+  mood?: AnyMood;
+  gaze?: Gaze;
   /** Its eyes are closed in sleep. */
   asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
@@ -192,10 +221,26 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
 }
 
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
-export function moodAt(a: ComicActor, ms: number): Mood | undefined {
+export function moodAt(a: ComicActor, ms: number): AnyMood | undefined {
   let mood = a.mood;
   for (const m of a.moods ?? []) if (m.at <= ms) mood = m.mood;
   return mood;
+}
+
+/** Where an actor's eyes look at `ms`, or undefined for where its face does. */
+export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
+  let gaze = a.gaze;
+  for (const g of a.gazes ?? []) if (g.at <= ms) gaze = g.gaze;
+  return gaze;
+}
+
+/** Every face an actor has in its panel that not every rig has loaded. */
+export function toldFaces(a: ComicActor): ToldFace[] {
+  const changes = [...(a.moods ?? []), ...(a.gazes ?? [])].map(({ at }) => at);
+  const faces = [-1, ...changes]
+    .map((ms) => ({ mood: moodAt(a, ms) ?? "normal", gaze: gazeAt(a, ms) }))
+    .filter((face) => !isEverydayFace(face));
+  return facesOnce(faces);
 }
 
 /** Whether an actor sleeps at `ms`: all along, or since it nodded off. */
@@ -208,6 +253,10 @@ export function heldAt(a: ComicActor, ms: number): AnimationState {
   for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
   return pose;
 }
+
+/** Whether a thing is in its hands `ms` into the panel (it may be handed on). */
+export const inHand = ({ from = 0, until }: ThingInHand, ms = Infinity) =>
+  ms >= from && (until === undefined || ms < until);
 
 /** Which way an actor looks at `ms`: its last turn by then, or its first way. */
 export function facingAt(a: ComicActor, ms: number): Facing {
@@ -279,6 +328,8 @@ export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
 
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
+/** Where its eyes look then. */
+export const finalGaze = (a: ComicActor) => gazeAt(a, Infinity);
 
 /** Rig units a second a walk and a run play their cycles at. */
 const SPEED = { walk: 180, run: 320 };
@@ -305,10 +356,12 @@ export function actorFrame(
     dx: 0,
     dy: 0,
     aloft: a.floats ?? 0,
+    ownShade: ownShadeAt(a, still ? Infinity : ms),
     alpha: alphaAt(a, ms),
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
+    gaze: gazeAt(a, ms),
     asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
     bears: bearsAt(a, still ? Infinity : ms),

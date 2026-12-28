@@ -8,7 +8,7 @@
  * the automatic aim.
  *
  * Pure: arena-scene.ts calls `escapeAim` when a skill is pressed and keeps
- * the answer while the cast can still read the aim.
+ * the answer while the cast can still read the aim (`heldEscapeAim`).
  */
 import type { Ability } from "@arena/shared";
 
@@ -81,4 +81,33 @@ export function escapeAim(
   // dash or rush reads only the direction.
   const reach = a.kind === "counter" ? (a.lunge ?? a.range) : a.range;
   return { x: me.x + ux * reach, y: me.y + uy * reach };
+}
+
+/** A held escape: where it was pressed, and the spot it aims at. */
+export interface HeldEscape {
+  from: Point;
+  at: Point;
+}
+/** An aim this near its caster's feet points anywhere (px). */
+const AT_ITS_FEET = 24;
+
+/**
+ * The aim of a held escape with its caster at `me`: its spot, until the
+ * caster lands there. The spot is under its own feet then, and Moon Hop
+ * turned its caster up, back and round again in four pictures (26 Dec 2026).
+ * So from there the aim lies a step back along its way, the side the enemy is
+ * on. Still the same way for a server that has yet to cast it, and no more
+ * than that step short.
+ */
+export function heldEscapeAim({ from, at }: HeldEscape, me: Point): Point {
+  const x = at.x - from.x,
+    y = at.y - from.y,
+    far = Math.hypot(x, y);
+  if (!far) return at;
+  const past = ((me.x - at.x) * x + (me.y - at.y) * y) / far;
+  if (Math.abs(past) >= AT_ITS_FEET) return at;
+  return {
+    x: me.x - (x / far) * AT_ITS_FEET,
+    y: me.y - (y / far) * AT_ITS_FEET,
+  };
 }

@@ -63,7 +63,8 @@
      stands in the screen's middle, half the row and --stage-side from the
      right edge; the star, its width and --lobby-cards-r from it). Under
      it: the drawing, which starts 11.2% down its frame (the frame's empty
-     top band), starts under the star and its 4 px drop. So a party of two
+     top band), starts under the star and its 4 px drop
+     (--corner-h: with the story's card under the star, under that). So a party of two
      on a wide phone keeps the height it had, and a row of four that
      Golden Hour's band lifts (below) gets a little smaller, not a head
      behind the star. */
@@ -78,7 +79,8 @@
     (
         100cqh - var(--tag-room) -
           (
-            var(--lobby-top) + var(--star-h, var(--lobby-star-h)) + 4px -
+            var(--lobby-top) +
+              var(--corner-h, var(--star-h, var(--lobby-star-h))) + 4px -
               var(--stage-top)
           )
       ) /

@@ -1,6 +1,6 @@
 // Dive: Lumiwick folds itself into a paper dart, shoots down its lane and
 // lands nose first in a crown of hot wax, which slumps and sets.
-import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import { type RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { BossCast } from "../../boss-performance";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";

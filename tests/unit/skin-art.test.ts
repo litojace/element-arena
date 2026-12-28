@@ -21,6 +21,7 @@ import {
   putAwayKey,
   rigAssets,
   skinSuffix,
+  partsFor,
 } from "../../apps/client/src/animation/assets";
 import {
   DRAWN_ENTRANCES,
@@ -33,6 +34,7 @@ import { recorder } from "./fx-recorder";
 import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
 import { drawClassic, drawInUse } from "./classic-cast";
 import { allParts, borrowedParts, emptyParts } from "./shown-parts";
+import { tailoredSkins } from "../../apps/client/src/skins/tailored/preview";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
@@ -49,23 +51,26 @@ it("loads a complete front preview with the same textures used in battle", () =>
   for (const look of looks) {
     const all = rigAssets("voltkit", look);
     const front = rigAssets("voltkit", look, ["down"]);
-    // 14 parts in 4 views (one for what it carries behind its arms), and 12
-    // faces: 4 of them from the front. A part with nothing on it has no
+    // Its parts in 4 views (one for what it carries behind its arms, one for
+    // a costume's shoulders), and 12 faces: 4 of them from the front. A part with nothing on it has no
     // texture (empty-layers.test.ts).
     // The light of what a Mythical holds has a layer beside its part's
     // (tailored-layers.test.ts counts them).
-    const empty = emptyParts("voltkit", look),
+    const parts = partsFor("voltkit").length,
+      empty = emptyParts("voltkit", look),
       lights = (assets: typeof all) =>
         assets.filter(({ key }) => key.includes("~lume-")).length;
     expect(all).toHaveLength(
-      68 +
+      parts * 4 +
+        12 +
         lights(all) +
         RAISED.length -
         borrowedParts("voltkit", look).length -
         empty.length,
     );
     expect(front).toHaveLength(
-      18 +
+      parts +
+        4 +
         lights(front) +
         RAISED.filter((key) => key.startsWith("down")).length -
         empty.filter(({ key }) => key.includes("-down-")).length,
@@ -92,12 +97,15 @@ describe("champion skin art", () => {
   });
 
   it("gives each rarity what the design promises", () => {
+    const tailored = new Set(tailoredSkins());
     for (const s of CHAMPION_SKINS) {
       const art = SKIN_ART[s.id];
       const extras = !!(
         art.pattern ||
         art.accessories?.length ||
-        art.stageAccessories?.length
+        art.stageAccessories?.length ||
+        // A costume cut for the 2.0 body.
+        tailored.has(s.id)
       );
       if (s.rarity === "common")
         expect([extras, !!art.trail, art.skill, art.mythic], s.id).toEqual([
@@ -114,8 +122,9 @@ describe("champion skin art", () => {
         ]);
       if (s.rarity === "epic")
         expect(
-          // An animated detail, the new collections' own signature, or
-          // costume pieces that light up in play (lume layers).
+          // An animated detail, the new collections' own signature, costume
+          // pieces that light up in play (lume layers), or a light a tailored
+          // one carries that stays on.
           [
             extras,
             !!art.trail,
@@ -124,8 +133,18 @@ describe("champion skin art", () => {
               art.detail ||
               art.signature ||
               rigAssets(s.champion, { skin: s.id, stage: 1 }, ["down"]).some(
-                (a) => a.key.includes("~lume-"),
-              )
+                (a) =>
+                  a.key.includes("~lume-") ||
+                  atob(a.url.split(",")[1]).includes("data-glow"),
+              ) ||
+              creatureSvg(s.champion, "down", undefined, undefined, "normal", {
+                skin: s.id,
+                stage: 1,
+              }).includes('data-light="1"') ||
+              creatureSvg(s.champion, "left", undefined, undefined, "normal", {
+                skin: s.id,
+                stage: 1,
+              }).includes('class="soft-glow"')
             ),
             art.mythic,
           ],
@@ -140,36 +159,42 @@ describe("champion skin art", () => {
     }
   });
 
-  it("draws every skin in every facing as well-formed SVG with its own palette", () => {
-    for (const s of CHAMPION_SKINS)
-      for (const dir of DIRS)
-        for (const stage of isMythicArt(SKIN_ART[s.id]) ||
-        SKIN_ART[s.id].stageAccessories?.length
-          ? [1, 2, 3]
-          : [1]) {
-          const svg = creatureSvg(
-            s.champion,
-            dir,
-            undefined,
-            undefined,
-            "normal",
-            { skin: s.id, stage },
-          );
-          expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
-            /NaN|undefined|Infinity/,
-          );
-          expect(svg).toContain(`="${s.champion}-${dir}-${s.id}-`);
-          expect(svg).toContain(
-            `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
-          );
-          // Every mask or filter id is defined once per drawing.
-          const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-          expect(new Set(defined).size).toBe(defined.length);
-          for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
-            expect(defined, `${s.id} ${dir}`).toContain(ref);
-        }
-    // Every skin in three facings: about 5 s alone, 11 s beside other runs.
-  }, 30_000);
+  // A test for each champion: all in one took 5.2 of its 10 s on a slow
+  // runner (25 Dec).
+  it.each(ids)(
+    "draws every skin of %s in every facing as well-formed SVG with its own palette",
+    (champion) => {
+      for (const s of CHAMPION_SKINS.filter((s) => s.champion === champion))
+        for (const dir of DIRS)
+          for (const stage of isMythicArt(SKIN_ART[s.id]) ||
+          SKIN_ART[s.id].stageAccessories?.length
+            ? [1, 2, 3]
+            : [1]) {
+            const svg = creatureSvg(
+              s.champion,
+              dir,
+              undefined,
+              undefined,
+              "normal",
+              { skin: s.id, stage },
+            );
+            expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
+              /NaN|undefined|Infinity/,
+            );
+            expect(svg).toContain(`="${s.champion}-${dir}-${s.id}-`);
+            expect(svg).toContain(
+              `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
+            );
+            // Every mask or filter id is defined once per drawing.
+            const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map(
+              (m) => m[1],
+            );
+            expect(new Set(defined).size).toBe(defined.length);
+            for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
+              expect(defined, `${s.id} ${dir}`).toContain(ref);
+          }
+    },
+  );
 
   it("recolours version 1's Pyranda's markings with a skin and keeps them without one", () => {
     drawClassic(["pyranda"]);
@@ -306,8 +331,9 @@ describe("champion skin art", () => {
         // (A borrowed picture's pivot goes with the view: mirrored-art.ts.)
         if (!noTexture.has(a.key))
           expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
-        const plain = base.find((b) => b.key === a.key.split("~")[0])!;
-        if (a.originY !== plain.originY) moved++;
+        // (A part only costumes dress, Tidefin's shoulders, has no plain one.)
+        const plain = base.find((b) => b.key === a.key.split("~")[0]);
+        if (plain && a.originY !== plain.originY) moved++;
       }
       // The costume really does crop some parts wider (the case this guards).
       expect(moved, id).toBeGreaterThan(0);
@@ -417,22 +443,9 @@ describe("collection pieces", () => {
         expect(emitted.length + own.calls.length).toBeGreaterThan(0);
       }
       if (item.slot === "victory")
-        expect(
-          drawCollectionVictory(
-            g,
-            g,
-            emit,
-            () => true,
-            item.id,
-            0,
-            0,
-            1,
-            0.5,
-            0.016,
-            true,
-          ),
-          item.id,
-        ).toBe(true);
+        expect(drawCollectionVictory(g, item.id, 0, 0, 1, 0.5), item.id).toBe(
+          true,
+        );
       if (item.slot === "frame")
         expect(css, item.id).toContain(`[data-raid-cosmetic~="${item.id}"]`);
       if (item.slot !== "frame")
@@ -463,22 +476,7 @@ describe("raid cosmetics", () => {
         expect(emitted, r.id).toEqual([]);
       }
       if (r.slot === "victory")
-        expect(
-          drawCollectionVictory(
-            g,
-            g,
-            emit,
-            () => true,
-            r.id,
-            0,
-            0,
-            1,
-            1,
-            0.2,
-            true,
-          ),
-          r.id,
-        ).toBe(true);
+        expect(drawCollectionVictory(g, r.id, 0, 0, 1, 1), r.id).toBe(true);
       // Boss frames draw a ring of their own SVG pictures at every star level
       // (scripts/boss-frames/; the files: scripts/frame-files.mjs).
       if (r.slot === "frame") {

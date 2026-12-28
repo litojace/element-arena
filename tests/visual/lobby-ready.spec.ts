@@ -70,7 +70,9 @@ async function prepare(page: Page, delay: number) {
       } catch {
         /* No storage. */
       }
-      performance.setResourceTimingBufferSize(5000);
+      // The browser stops listing what loads once the list is full: the dev
+      // server's modules alone are about 4,900 (2.0, 27 Dec 2026).
+      performance.setResourceTimingBufferSize(20_000);
       const w = window as any;
       // A player with raid records and a Spire climb (the Spire card shows),
       // as on a server with raid storage (the harness has none by default).

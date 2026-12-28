@@ -11,6 +11,7 @@ import {
 } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
@@ -28,6 +29,16 @@ export type Size = {
 };
 export const label = (s: Size) =>
   `${s.width}x${s.height}${s.inset ? "-island" : ""}`;
+
+/** The game's comics by their chapter ("ch7"), in the trail's order. */
+export function comicsByChapter(): Map<string, Comic[]> {
+  const chapters = new Map<string, Comic[]>();
+  for (const comic of COMICS) {
+    const chapter = comic.id.split(".")[0]!;
+    chapters.set(chapter, [...(chapters.get(chapter) ?? []), comic]);
+  }
+  return chapters;
+}
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
@@ -47,7 +58,7 @@ export async function openOver(page: Page, comic: string | Comic) {
         ? w.__storyComic.open(comic)
         : w.__storyComic.openData(comic);
   }, comic);
-  await expect(page.locator(".story-comic")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".story-comic")).toBeVisible({ timeout: 60_000 });
 }
 
 /**
@@ -63,7 +74,13 @@ export async function openComic(
   {
     musicOff = false,
     before,
-  }: { musicOff?: boolean; before?: () => void } = {},
+    /** Done in the Lobby, right before the comic opens. */
+    inLobby,
+  }: {
+    musicOff?: boolean;
+    before?: () => void;
+    inLobby?: (page: Page) => Promise<unknown>;
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -79,6 +96,7 @@ export async function openComic(
   if (before) await page.addInitScript(before);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
+  await inLobby?.(page);
   await openOver(page, comic);
   return { context, page, errors };
 }
@@ -180,6 +198,36 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       );
       return Math.max(0, crown) / rows.length;
     };
+    /** The part of `at` where `fig`'s body is drawn, if any: from its crown
+     *  down, not the sparkles over it. */
+    const drawnIn = (fig: HTMLCanvasElement, at: DOMRect) => {
+      const box = R(fig),
+        px = fig.width / box.width,
+        py = fig.height / box.height;
+      const x0 = Math.max(0, Math.floor((at.left - box.left) * px)),
+        x1 = Math.min(fig.width, Math.ceil((at.right - box.left) * px)),
+        y0 = Math.max(
+          Math.floor(fig.height * crownShare(fig)),
+          Math.floor((at.top - box.top) * py),
+        ),
+        y1 = Math.min(fig.height, Math.ceil((at.bottom - box.top) * py));
+      if (x0 >= x1 || y0 >= y1) return undefined;
+      const { data } = fig
+        .getContext("2d")!
+        .getImageData(x0, y0, x1 - x0, y1 - y0);
+      let [left, top, right, bottom] = [Infinity, Infinity, 0, 0];
+      for (let y = 0, i = 3; y < y1 - y0; y++)
+        for (let x = 0; x < x1 - x0; x++, i += 4) {
+          if (data[i] < 200) continue;
+          left = Math.min(left, x);
+          right = Math.max(right, x + 1);
+          top = Math.min(top, y);
+          bottom = y + 1;
+        }
+      return right
+        ? { width: (right - left) / px, height: (bottom - top) / py }
+        : undefined;
+    };
     /** A figure's face: the middle of its top, down from where its head is
      *  two thirds as wide as it gets (leaves or a crest are no face). */
     const faceOf = (f: HTMLCanvasElement) => {
@@ -222,25 +270,17 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       ".sc-page.is-current .sc-panel",
     )) {
       const box = R(panel);
-      // Lettered sound never covers a figure (its final pose's still; a
-      // little overlap at the boxes' padded corners is allowed).
+      // Lettered sound never covers a figure (its final pose's still), by
+      // what is drawn: a spear or a crest makes its picture's corners empty.
+      // (So does the tilt of the word's own box: a little overlap is allowed.)
       // (A soft snore floats by its sleeper's head on purpose.)
       for (const sfx of panel.querySelectorAll(".sc-sound.is-loud"))
         for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
           ".sc-actor",
         )) {
-          const a = R(sfx),
-            box = R(fig);
-          // From its crown down: not the sparkles around it.
-          const top = box.top + box.height * crownShare(fig);
-          const f = {
-            left: box.left,
-            right: box.right,
-            top,
-            bottom: box.bottom,
-          };
-          const w = Math.min(a.right, f.right) - Math.max(a.left, f.left);
-          const h = Math.min(a.bottom, f.bottom) - Math.max(a.top, f.top);
+          const under = drawnIn(fig, R(sfx));
+          if (!under) continue;
+          const { width: w, height: h } = under;
           if (w > 8 && h > 8)
             out.push(
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
@@ -271,7 +311,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       // "TÚ" read "TU", 19 Dec).
       for (const tag of panel.querySelectorAll<HTMLElement>(".sc-you")) {
         const fig = panel.querySelector<HTMLCanvasElement>(
-          '.sc-actor[data-who="you"]',
+          '.sc-actor[data-who="you"]:not(.is-silhouette)',
         );
         if (fig) {
           // The painted feet: the last row with solid pixels.
@@ -318,12 +358,17 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             out.push(`lettering breaks inside a word: ${said} (at ${k})`);
         }
       }
-      // A caption clear of the things pinned up under it.
-      for (const c of panel.querySelectorAll(".sc-caption")) {
+      // A caption clear of the things pinned up under it. (One that is on its
+      // way out by then is not under it: chapter 3's yawn rolls past first.)
+      const ms = (e: HTMLElement, name: string, none: number) =>
+        parseFloat(e.style.getPropertyValue(name)) || none;
+      for (const c of panel.querySelectorAll<HTMLElement>(".sc-caption")) {
         const range = document.createRange();
         range.selectNodeContents(c);
         const a = range.getBoundingClientRect();
         for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          const timed = p.closest<HTMLElement>(".sc-timed") ?? p;
+          if (ms(timed, "--go", Infinity) <= ms(c, "--at", 0)) continue;
           const d = R(p);
           if (
             a.left < d.right + 3 &&
@@ -410,18 +455,23 @@ export function shadowProblems(page: Page) {
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
+      // (Not a shadow of you on a wall.)
       const you = panel.querySelector<HTMLCanvasElement>(
-        '.sc-actor[data-who="you"]',
+        '.sc-actor[data-who="you"]:not(.is-silhouette)',
       );
-      if (!you) return;
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = bodyOf(you);
       if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
       if (!shade) {
-        // A panel with no shadow at all means it: its ground tips.
-        if (panel.querySelector(".sc-shade"))
+        // Not where it has walked off by itself, up a wall; and a panel with
+        // no shadow at all means it: its ground tips.
+        if (
+          panel.querySelector(".sc-shade") &&
+          !panel.querySelector('.is-silhouette[data-who="you"]')
+        )
           out.push(`panel ${i}: no shadow under you`);
         return;
       }

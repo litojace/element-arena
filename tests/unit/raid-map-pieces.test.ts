@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SOMNARA, TIDEWYRM } from "../../packages/shared/src/raid";
+import { ASCENDANT_SNOOZAKU } from "../../packages/shared/src/raid-ascendant";
+import { somnaraSequenceLength } from "../../packages/shared/src/raid-somnara";
 import type { Snapshot } from "../../packages/shared/src/index";
 import { packMapPieces } from "../../apps/client/src/raid-map-atlas";
 import {
@@ -7,7 +9,10 @@ import {
   crackBox,
   lagoonPieces,
 } from "../../apps/client/src/raid-lagoon-pieces";
-import { cloudDeckPieces } from "../../apps/client/src/raid-cloud-deck-pieces";
+import {
+  cloudDeckPieces,
+  plaqueWidth,
+} from "../../apps/client/src/raid-cloud-deck-pieces";
 import {
   correctStepPad,
   isNightmare,
@@ -135,5 +140,23 @@ describe("arena atlases", () => {
     expect(deck.get("quiet-175")!.w / 2).toBeGreaterThan(175 + 2.5);
     expect(deck.get("bubble")!.w / 2).toBeGreaterThan(SOMNARA.bubbles.radius);
     expect(deck.get("mist")!.w / 2).toBeGreaterThan(45);
+  });
+  it("paints the Dreamer's plaque whole for every length a dream can have", () => {
+    const deck = new Map(cloudDeckPieces(175).map((p) => [p.name, p]));
+    // A Dream Tide shows one rune; an Ascendant Twin Dream adds its own.
+    const lengths = new Set([1]);
+    for (const phase of [1, 2, 3])
+      for (const peril of [1, 2, 3])
+        for (const party of [1, 2, 4])
+          for (const trait of [undefined, "deep-slumber", "restless-dream"]) {
+            const runes = somnaraSequenceLength(phase, peril, party, trait);
+            for (const more of [0, ...ASCENDANT_SNOOZAKU.longerDreams])
+              for (const twin of [0, ASCENDANT_SNOOZAKU.twin.extra])
+                lengths.add(runes + more + twin);
+          }
+    for (const n of lengths)
+      expect(deck.get(`plaque-${n}`)?.w, `${n} runes`).toBeGreaterThan(
+        plaqueWidth(n),
+      );
   });
 });

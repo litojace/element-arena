@@ -252,7 +252,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.levelKicker": "Quà cấp độ · {source}",
   "progress.journey.preview.seasonKicker": "Quà mùa · Bậc {tier}",
   "progress.journey.preview.seasonKickerOld": "Quà mùa · {source}",
-  "progress.journey.preview.whatItIs": "Là gì",
+  "progress.journey.preview.whatItIs": "Đây là gì",
   "progress.journey.preview.howToEarn": "Cách nhận",
   "progress.journey.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "progress.journey.preview.titleWhere": "Đeo ở đâu",

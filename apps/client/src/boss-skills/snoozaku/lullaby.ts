@@ -10,6 +10,7 @@ import { hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { drawPuff, drawRising, trunkOf } from "./clouds";
 import { DREAM } from "./palette";
+import type { Gone, Thing } from "../kit/vanished";
 
 export const LULLABY_LIFE = 1.3;
 const WIDE = SOMNARA.lullaby.width;
@@ -71,13 +72,34 @@ function bar(
     .lineStyle(2, DREAM.cloud[2], 0.7 * a)
     .lineBetween(x + c * inner, y + s * inner, x + c * outer, y + s * outer);
 }
+/** How strong a ring is `r` px out: it thins as it comes to its end. */
+const strengthAt = (r: number) =>
+  1 - 0.5 * smooth((r - SOMNARA.lullaby.radius + 60) / 60);
+/** The rings out now, to tell when one is spent. */
+export const ringsNow = (stage: Stage): Thing[] =>
+  (stage.state.raid!.dreamRings ?? []).map(({ id, x, y, radius }) => ({
+    key: `ring-${id}`,
+    kind: "ring",
+    x,
+    y,
+    radius,
+  }));
+/** How long a spent ring takes to go (s). */
+export const RING_GONE = 0.3;
+/** Spent: the ribbon fades where it stopped. */
+export const drawRingGone = (stage: Stage, g: Gone) =>
+  ribbon(
+    stage,
+    g.x,
+    g.y,
+    g.radius,
+    strengthAt(g.radius) * (1 - smooth(g.age / RING_GONE)),
+  );
 export function drawRings(stage: Stage) {
   for (const ring of stage.state.raid!.dreamRings ?? []) {
     if (ring.startedAt > stage.time) continue;
     const { x, y, radius: r } = ring,
-      show =
-        smooth((stage.time - ring.startedAt) / 0.1) *
-        (1 - 0.5 * smooth((r - SOMNARA.lullaby.radius + 60) / 60));
+      show = smooth((stage.time - ring.startedAt) / 0.1) * strengthAt(r);
     ribbon(stage, x, y, r, show);
     if (r < 40) continue;
     const count = Math.min(

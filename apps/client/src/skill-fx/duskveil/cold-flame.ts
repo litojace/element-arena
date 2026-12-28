@@ -1,9 +1,10 @@
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { flameTrail, HAIR } from "../../fire/burning";
+import type { FireTones } from "../../fire/tones";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
-import { leaf, type Pt } from "../../ultimate-fx/solids";
 import { WRAITH } from "../../ultimate-fx/wraith-figure";
 import type { MoveFx } from "../move";
 
@@ -22,7 +23,27 @@ export const coldOf = (color: number): ColdTones => ({
   bone: WRAITH.bone,
 });
 
-/** Three tongues of flame with an edge, streaming off (x, y) along `dir`. */
+/** One for each color, as its flames ask for it every frame. */
+const known = new Map<number, FireTones>();
+/** Those tones as fire (fire/tones.ts). */
+export function coldFire(color: number) {
+  let fire = known.get(color);
+  if (!fire) {
+    const { ink, flame, light, bone } = coldOf(color);
+    fire = {
+      burns: "ghost",
+      ink: mixColour(ink, flame, 0.18),
+      deep: mixColour(flame, ink, 0.35),
+      body: flame,
+      gold: light,
+      pale: mixColour(light, bone, 0.7),
+    };
+    known.set(color, fire);
+  }
+  return fire;
+}
+
+/** A cold flame of size `r`, streaming off (x, y) along `dir`. */
 export function coldFlame(
   g: G,
   x: number,
@@ -30,34 +51,23 @@ export function coldFlame(
   r: number,
   dir: number,
   seconds: number,
-  tones: ColdTones,
+  color: number,
   alpha = 1,
+  /** Under what is drawn on `g`, or over it. */
+  lies: "under" | "over" = "under",
 ) {
-  const tongues = [-0.62, 0.62, 0].map((side, i) => {
-      const lick = Math.sin(seconds * 13 + i * 2.1),
-        a = dir + side * 0.5 + lick * 0.14,
-        long = r * (i === 2 ? 2.5 : 1.7) * (1 + 0.14 * lick);
-      return {
-        base: {
-          x: x - Math.sin(dir) * side * r * 0.6,
-          y: y + Math.cos(dir) * side * r * 0.6,
-        },
-        tip: { x: x + Math.cos(a) * long, y: y + Math.sin(a) * long },
-        half: r * (i === 2 ? 0.86 : 0.6),
-      };
-    }),
-    layer = (grow: number, share: number, color: number) => {
-      for (const t of tongues) {
-        const tip: Pt = {
-          x: t.base.x + (t.tip.x - t.base.x) * share,
-          y: t.base.y + (t.tip.y - t.base.y) * share,
-        };
-        leaf(g, t.base, tip, t.half * share + grow, color, alpha, 1);
-      }
-    };
-  layer(1.8, 1.08, tones.ink);
-  layer(0, 1, tones.flame);
-  layer(0, 0.6, tones.light);
+  flameTrail(fxFor(g.scene), {
+    x,
+    y,
+    wide: r * 2.5,
+    tall: r * 3.6,
+    seed: 0,
+    time: seconds * 1000,
+    tones: coldFire(color),
+    alpha,
+    turn: dir + Math.PI / 2,
+    depth: g.depth + (lies === "over" ? HAIR : -HAIR),
+  });
 }
 
 /** A flame going out: soot curls off it, and that is all that is left. */
@@ -84,8 +94,7 @@ const LICKS = 240,
 export const letOut =
   (size: number): NonNullable<MoveFx["cast"]> =>
   (scene, _a, x, y, angle, color, shot, at) => {
-    const fx = fxFor(scene),
-      tones = coldOf(color);
+    const fx = fxFor(scene);
     shot(LICKS, (k) => {
       const from = landmark(at, "duskveil", "lantern") ?? at?.() ?? { x, y };
       coldFlame(
@@ -95,7 +104,7 @@ export const letOut =
         size * (1 - 0.55 * k),
         angle,
         k * 0.24,
-        tones,
+        color,
         1 - smoothstep(0.3, 1, k),
       );
     });

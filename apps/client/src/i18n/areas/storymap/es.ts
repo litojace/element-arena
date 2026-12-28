@@ -4,7 +4,7 @@ import type { storymap } from "./en";
 
 const lines: Lines<typeof storymap> = {
   "storymap.kicker": "Historia",
-  "storymap.title": "La Octava Nota",
+  "storymap.title": "La octava nota",
   "storymap.tab.map": "Mapa",
   "storymap.tab.notebook": "Cuaderno",
   "storymap.tabs": "Mapa o Cuaderno",
@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "Seguir",
   "storymap.stages": "Etapas",
   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
+  "storymap.doneAll": "Capítulo superado y con todas las estrellas. Qué nivel.",
   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
   "storymap.locked.soon": "Muy pronto",
   // A comic's last page: the chapter that comes next.
@@ -57,11 +58,11 @@ const lines: Lines<typeof storymap> = {
   "storymap.kind.elite": "Élite",
   "storymap.kind.keeper": "Guardián",
   "storymap.play": "Jugar",
-  "storymap.locked.stage": "Supera antes la etapa anterior",
+  "storymap.locked.stage": "Primero supera la etapa anterior",
   "storymap.goals": "Tres estrellas",
   "storymap.encore": "Encore",
   "storymap.encore.play": "Encore",
-  "storymap.encore.opens": "Encore con 3 estrellas",
+  "storymap.encore.opens": "3 estrellas abren el Encore",
   "storymap.encore.won": "Encore · superado",
   "storymap.encore.line":
     "La misma etapa, mucho más difícil. Sin monedas, pura gloria.",
@@ -82,14 +83,17 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.empty":
     "Nada aún. Abre este capítulo para llenar sus páginas.",
 
-  "storymap.chest.label": "Cofre de estrellas a las {n} estrellas",
-  "storymap.chest.opened": "Cofre de estrellas a las {n} estrellas, abierto",
+  "storymap.chest.label": "Cofre de {n} estrellas",
+  "storymap.chest.opened": "Cofre de {n} estrellas, abierto",
+  "storymap.chest.ready": "Cofre de {n} estrellas, listo para abrir",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "Cofre de {n} estrellas",
   "storymap.chest.toGo": "Estrellas que faltan: {n}",
+  "storymap.chest.next":
+    "¡Ya es tuyo! Supera cualquier etapa de aquí y se abre. Los Encores no cuentan.",
   "storymap.chest.got": "Abierto. Todo tuyo.",
   "storymap.chest.holds": "Dentro",
-  "storymap.chest.opening": "Cofre abierto · {n} estrellas",
+  "storymap.chest.opening": "Cofre abierto\n{n}\u00a0estrellas",
   "storymap.prize.see": "Ver {name}",
   "storymap.prize.how": "Cómo conseguirlo",
   "storymap.prize.howStage": "Supera {stage} por primera vez",

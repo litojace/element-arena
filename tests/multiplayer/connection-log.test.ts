@@ -32,6 +32,9 @@ async function setup() {
     connectionLog: (event, details) => log.push({ event, details }),
   });
   await new Promise<void>((r) => server!.http.listen(0, "127.0.0.1", r));
+  // What the server says as it starts (when the new Shop prices begin) is not
+  // about anybody's connection: the log is read from here on.
+  log.length = 0;
   const { port } = server.http.address() as { port: number };
   const connect = async (token: string) => {
     const socket = io(`http://127.0.0.1:${port}`, {

@@ -353,7 +353,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "盯住两条血条。跳起来躲连线光束，连锁闪电时散开。",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时开启秘仪；最终一击在超级雷暴阶段解锁。跳起来躲连线光束，离开双子冲锋的两条路线。",
+    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时进入新的一章，你的秘仪会变强；最终一击在超级雷暴阶段解锁。跳起来躲连线光束，离开双子冲锋的两条路线。",
   "raid.chapter.storm-twins.2": "风暴",
   "raid.chapter.storm-twins.2.objective": "相反符号配对。跟着光束绕过铜柱。",
   "raid.chapter.storm-twins.2.detail":

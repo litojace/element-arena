@@ -16,7 +16,14 @@ import {
   SOUND_WAIT_MS,
   withRecordings,
 } from "../../apps/client/src/story/comic/comic-cues";
-import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
+import {
+  comicBeds,
+  strayRecordings,
+} from "../../apps/client/src/story/comic/comic-recordings";
+import {
+  comicCall,
+  type ComicAudio,
+} from "../../apps/client/src/story/comic/comic-sounds";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
 import type { Snapshot } from "@arena/shared";
@@ -508,12 +515,26 @@ it("loads a comic's own recordings before it opens, and no other", async () => {
   audio.start();
   await flush();
   const comic = COMICS[0]!;
-  const own = comicRecordings(comic);
+  // (Its cues', and what its places have behind them.)
+  const own = [
+    ...new Set([
+      ...comicRecordings(comic),
+      ...strayRecordings(comic),
+      ...comicBeds(comic),
+    ]),
+  ];
+  expect(own).toContain("story-bed-meadow");
   expect(audio.soundsPrepared(own)).toBe(false);
   await withRecordings(comic, audio, async () => {});
   expect(audio.soundsPrepared(own)).toBe(true);
   expect(audio.sounds.decoded().sort()).toEqual([...own].sort());
   expect(fetched).toHaveLength(own.length);
+  // A comic that closed lets its long ones go, and asks again next time.
+  audio.releaseSounds(comicBeds(comic));
+  expect(audio.sounds.decoded()).not.toContain("story-bed-meadow");
+  expect(audio.sounds.decoded()).toContain("story-turn");
+  await withRecordings(comic, audio, async () => {});
+  expect(audio.sounds.decoded()).toContain("story-bed-meadow");
 });
 it.each(COMICS.map((comic) => [comic.id, comic] as const))(
   "%s asks for every recording its panels play",
@@ -572,6 +593,36 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   // A cue with no recording keeps its recipe.
   audio.cue("dash");
   expect(ctx.oscillators.length).toBeGreaterThan(oscillators);
+});
+it("plays a comic's cue at its own pitch, and cut off where the page says", async () => {
+  allowed = true;
+  const { audio } = withSounds();
+  audio.start();
+  const ctx = contexts[0];
+  await flush();
+  const { recording } = COMIC_CUES.keeperNote;
+  await audio.prepareSounds([recording]);
+  ctx.currentTime = 5;
+  const gates = ctx.gains.length;
+  audio.sfx(
+    comicCall("keeperNote", 1, { semitones: 12, cutAfter: 400 }),
+    recording,
+  );
+  const note = ctx.sources.at(-1)!;
+  expect(note.buffer?.theme).toContain(recording);
+  expect(note.playbackRate.value).toBe(2);
+  const cuts = ctx.gains
+    .slice(gates)
+    .filter((g) =>
+      g.gain.linearRampToValueAtTime.mock.calls.some(
+        ([to, at]) => to === 0 && at > 5.4 && at < 5.5,
+      ),
+    );
+  expect(cuts).toHaveLength(1);
+  // Whole, and at its own pitch, without them.
+  ctx.currentTime = 10;
+  audio.sfx(comicCall("keeperNote"), recording);
+  expect(ctx.sources.at(-1)!.playbackRate.value).toBe(1);
 });
 it("leaves the recordings alone with the effects off, and fetches those asked for when they come up", async () => {
   vi.stubGlobal("localStorage", {

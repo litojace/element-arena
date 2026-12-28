@@ -14,14 +14,13 @@ import {
 } from "../../fx-kits";
 import { burr, huskQuarter } from "../../ultimate-fx/burr";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import {
-  fireTones,
-  flameTongue,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
+import { SCORCH } from "../../floor-marks/looks/fire";
+import { leftBurnt } from "../../fire/left-burnt";
+import { fireRing } from "../../fire/ring";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTongue, flare } from "../../ultimate-fx/flames";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
+import { footShade, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 import { flicked, tailKindles, tailTip } from "./launch";
@@ -36,7 +35,9 @@ const SIZE = 16,
   HIGH = 380,
   /** After it lands: the fire is out in the first, all gone in the second (s). */
   BURNS = 0.42,
-  LIES = 1.05;
+  LIES = 1.05,
+  /** How far out it scorches the floor, of its radius. */
+  BURNT = 0.84;
 
 /** Up off her tail and off the screen's top. */
 const RISES = 340;
@@ -80,14 +81,14 @@ function mark(fx: Fx, z: Zone, k: number, tones: FireTones, alpha: number) {
       z.x,
       z.y,
       r * 2,
-      r * 2 * SQ,
+      r * 2,
       48,
     );
     g.fillStyle(tones.body, 0.2 * alpha).fillEllipse(
       z.x,
       z.y,
       r * 2 * k,
-      r * 2 * k * SQ,
+      r * 2 * k,
       48,
     );
     floorEdge(
@@ -120,18 +121,36 @@ function falling(fx: Fx, z: Zone, k: number, tones: FireTones) {
       tall,
       fx.reduced ? off : k * 16 + off,
       1,
-      { tones },
+      { tones, seed: off },
     );
   burr(g, x, y, SIZE, z.id + (fx.reduced ? 0 : k * 7), 0.25 + 0.5 * k);
 }
 
+/** One ring of fire, out to the edge and gone (`burn`: 0 to 1). */
+function ringRunsOut(fx: Fx, z: Zone, burn: number, tones: FireTones) {
+  const { tall, alpha } = flare(burn, 0.12, 0.45);
+  fireRing(fx, {
+    x: z.x,
+    y: z.y,
+    // Reduce motion: it stands at the edge and fades.
+    r: z.radius * (fx.reduced ? 0.92 : 0.3 + 0.62 * ease(burn)),
+    tall: 46,
+    high: tall,
+    apart: fx.lavish ? 40 : 60,
+    seed: z.id,
+    time: fx.reduced ? 0 : burn * BURNS * 1000,
+    tones,
+    alpha,
+  });
+}
+
 function land(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
-    tones = fireTones(z.color),
+    tones = fireTones(z.color, "coals"),
     r = z.radius,
-    split = (hash(z.id) - 0.5) * 0.7,
-    runs = fx.lavish ? 11 : 7;
+    split = (hash(z.id) - 0.5) * 0.7;
   fx.shake(150, 0.004);
+  leftBurnt(fx, SCORCH, tones, { x: z.x, y: z.y, r: r * BURNT });
   fx.burst({
     x: z.x,
     y: z.y,
@@ -149,25 +168,9 @@ function land(scene: Phaser.Scene, z: Zone) {
     const t = k * LIES,
       burn = Math.min(1, t / BURNS),
       left = 1 - smoothstep(0.62, 1, k);
-    mark(fx, z, 1, tones, 1 - smoothstep(0.35, 0.9, burn));
+    mark(fx, z, 1, tones, struckEdge(t));
     fx.glow(z.x, z.y - 6, r * 0.6, tones.gold, 0.6 * (1 - burn), true);
-    // The ring of fire runs out to the edge and is gone.
-    if (burn < 1)
-      for (let i = 0; i < runs; i++) {
-        const way = ((i + 0.6 * hash(z.id + i)) / runs) * TAU,
-          p = onRing(z.x, z.y, r * (0.24 + 0.62 * ease(burn)), way),
-          { tall, alpha } = flare(burn, 0.12, 0.45);
-        flameTongue(
-          fx.stand(p.y),
-          p.x,
-          p.y + 4,
-          11 * tall + 1,
-          (34 + 18 * hash(z.id + i * 3)) * tall,
-          fx.reduced ? i : burn * 6 + i * 1.7,
-          alpha,
-          { tones, blown: Math.cos(way) * 14 * tall },
-        );
-      }
+    if (burn < 1) ringRunsOut(fx, z, burn, tones);
     // The burr in two, falling open to either side.
     const opens = fx.reduced ? 1 : smoothstep(0, 0.24, t),
       ash = smoothstep(0.35, 0.8, t);
@@ -226,7 +229,7 @@ function coming(g: G, z: Zone, progress: number) {
     land(scene, z);
     return;
   }
-  const tones = fireTones(z.color);
+  const tones = fireTones(z.color, "coals");
   mark(fx, z, k, tones, smoothstep(0, 0.1, k));
   falling(fx, z, k, tones);
 }
@@ -234,5 +237,5 @@ function coming(g: G, z: Zone, progress: number) {
 export const chestnutMortar: MoveFx = {
   cast: lobbed,
   zone: coming,
-  hit: scorched(3),
+  hit: scorched(3, "coals"),
 };

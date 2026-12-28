@@ -1,4 +1,4 @@
-import type { Mood } from "../creature-design";
+import type { AnyMood, Mood } from "../creature-design";
 import type { AnimationPose, AnimationState } from "./controller";
 
 /** Which expression the face shows for an animation state. */
@@ -22,7 +22,7 @@ export function expressionFor(
   dir: string,
   state: AnimationState,
   pose: Pick<AnimationPose, "ultReady" | "charging" | "mood">,
-): Mood {
+): AnyMood {
   if (dir === "up") return "normal";
   return pose.mood ?? moodFor(state, pose);
 }

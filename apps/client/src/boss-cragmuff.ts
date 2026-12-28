@@ -293,7 +293,7 @@ export function cragmuffPose(c: CragmuffCue): CragmuffPose {
     P.sy *= 1 - 0.08 * h;
     P.sx *= 1 + 0.06 * h;
   }
-  if (showsHurt(c) && !c.dead) {
+  if (showsHurt(c, P.expr) && !c.dead) {
     P.expr = "hurt";
     P.mouth = "roar";
   }

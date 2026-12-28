@@ -2,6 +2,13 @@ import type Phaser from "phaser";
 
 type CanvasRenderer = Phaser.Renderer.Canvas.CanvasRenderer;
 
+/** A turn: by how much (radians), about which of the canvas's pixels. */
+export interface Turn {
+  by: number;
+  x: number;
+  y: number;
+}
+
 /**
  * A sheet that takes, for a while, what Phaser's canvas renderer draws, and
  * is then laid on the canvas as one picture: how many images one over
@@ -32,14 +39,21 @@ export class CanvasSheet {
     return this.under && this.sheet.getContext("2d");
   }
 
-  /** Lay the sheet on the canvas at `alpha`; the renderer goes on there. */
-  close(renderer: CanvasRenderer, alpha: number) {
+  /** Lay the sheet on the canvas at `alpha`, `turned` or as it is; the
+   *  renderer goes on there. */
+  close(renderer: CanvasRenderer, alpha: number, turned?: Turn) {
     const { under } = this;
     if (!under) return;
     this.under = undefined;
     renderer.currentContext = under;
     under.save();
     under.setTransform(1, 0, 0, 1, 0, 0);
+    if (turned) {
+      const { by, x, y } = turned;
+      under.translate(x, y);
+      under.rotate(by);
+      under.translate(-x, -y);
+    }
     under.globalAlpha = alpha;
     under.globalCompositeOperation = "source-over";
     under.drawImage(this.sheet, 0, 0);

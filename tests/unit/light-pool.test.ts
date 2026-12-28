@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { lightPool } from "../../apps/client/src/fx-bits/light-pool";
 import type { G } from "../../apps/client/src/fx-kits";
 import { BandShape } from "../../apps/client/src/graphics-list/band-shape";
-import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import type { Pt } from "../../apps/client/src/ultimate-fx/solids";
 
 /**
- * A pool of light looks as ellipses laid one on the other do, painted once.
+ * A pool of light looks as circles laid one on the other do, painted once.
  * On a screen it is 1 or 2 levels of 255 from them: each layer laid down is
  * rounded, and there is one now in place of three. Nobody sees that.
  */
@@ -61,7 +61,7 @@ const rounds = STEPS.map(({ r, alpha }) => ({
   alpha,
   corners: Array.from({ length: 32 }, (_, i) => ({
     x: AT.x + r * Math.cos((i / 32) * Math.PI * 2),
-    y: AT.y + r * SQ * Math.sin((i / 32) * Math.PI * 2),
+    y: AT.y + r * Math.sin((i / 32) * Math.PI * 2),
   })),
 }));
 const strengthAt = (shapes: ReturnType<typeof painted>, p: Pt) =>
@@ -71,7 +71,7 @@ const strengthAt = (shapes: ReturnType<typeof painted>, p: Pt) =>
     .reduce((through, { alpha }) => through * (1 - alpha), 1);
 
 describe("lightPool", () => {
-  it("is as strong everywhere as the ellipses it stands for", () => {
+  it("is as strong everywhere as the circles it stands for", () => {
     const shapes = painted();
     for (let x = 50.3; x < 750; x += 13.7)
       for (let y = 10.1; y < 590; y += 11.3)
@@ -83,6 +83,6 @@ describe("lightPool", () => {
 
   it("paints each spot about once", () => {
     const area = painted().reduce((sum, t) => sum + areaOf(t.corners), 0);
-    expect(area).toBeLessThan(Math.PI * 330 * 330 * SQ * 1.03);
+    expect(area).toBeLessThan(Math.PI * 330 * 330 * 1.03);
   });
 });

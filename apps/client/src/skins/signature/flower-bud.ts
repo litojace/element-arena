@@ -6,14 +6,16 @@ import type { DrawnEntrance } from "../raid-entrance-fx";
 import { aboveFloor, faded } from "./pens";
 import {
   contactShadow,
+  curveAt,
   disc,
+  fewer,
+  type G,
   limb,
+  type Pt,
   softPool,
   solidShape,
-  stageAt,
-  type G,
-  type Pt,
   type Stage,
+  stageAt,
 } from "./shapes";
 
 /**
@@ -114,6 +116,19 @@ function spine(p: Petal, o: number, flat: number): Pt[] {
   }));
 }
 
+/**
+ * How far along a petal that hangs over toward us its crest is: what lies
+ * behind it is hidden by the rest. 0 when it doesn't hang over itself.
+ */
+function crestOf(line: Pt[]): number {
+  const down = line[3].y - line[0].y;
+  if (Math.abs(line[3].x - line[0].x) >= 0.2 * down) return 0;
+  let best = 0;
+  for (let k = 0; k <= 0.7; k += 0.05)
+    if (curveAt(line, k).y < curveAt(line, best).y) best = k;
+  return best;
+}
+
 function petal(
   g: G,
   s: Stage,
@@ -122,19 +137,31 @@ function petal(
   flat: number,
   plain: boolean,
 ) {
-  const line = spine(p, o, flat).map(s.at),
+  const bent = spine(p, o, flat).map(s.at),
+    crest = crestOf(bent),
+    line =
+      crest > 0
+        ? Array.from({ length: 5 }, (_, i) =>
+            curveAt(bent, mix(crest, 1, i / 4)),
+          )
+        : bent,
     n = plain ? 8 : 14,
     // Broad past the middle, a soft point at its tip; edge on it is narrow.
     side = mix(1, 0.72 + 0.28 * Math.abs(Math.sin(p.a)), o),
-    half = (k: number) =>
+    width = (k: number) =>
       p.wide *
       side *
       s.u *
       Math.sin(Math.PI * Math.min(1, 0.1 + 0.9 * k) ** 1.18) ** 0.72,
+    // From its crest on it starts round, not from the foot.
+    half = (k: number) =>
+      width(mix(crest, 1, k)) *
+      (crest > 0 ? Math.sqrt(1 - (1 - Math.min(1, k / 0.3)) ** 2) : 1),
     // Its back shows till it leans out past upright; a near one's for longer.
     face = smoothstep(0.12, 0.45, o),
     base = mixColour(PETAL.out, PETAL.in, face),
     shade = mixColour(PETAL.outShade, PETAL.inShade, face),
+    lean = (pts: Pt[]) => fewer(pts, 0.16 * s.u),
     all = limb(line, half, n),
     edge = all.slice(0, n + 1),
     far = all.slice(n + 1).reverse(),
@@ -152,9 +179,9 @@ function petal(
             ? []
             : [{ x: mix(q.x, far[i].x, f(k)), y: mix(q.y, far[i].y, f(k)) }];
         });
-      return [...at(a), ...at(b).reverse()];
+      return [...lean(at(a)), ...lean(at(b).reverse())];
     };
-  solidShape(g, all, base, PETAL.ink, 1.8 * s.u);
+  solidShape(g, lean(all), base, PETAL.ink, 1.8 * s.u);
   // The side turned from the light (upper left).
   const lee = edge[n >> 1].x + edge[n >> 1].y > far[n >> 1].x + far[n >> 1].y;
   g.fillStyle(shade).fillPoints(
@@ -189,7 +216,7 @@ function petal(
             m = mix(0.5, v, Math.min(1, (i + 1) / 5));
           return { x: mix(q.x, f.x, m), y: mix(q.y, f.y, m) };
         });
-      g.strokePoints(vein);
+      g.strokePoints(lean(vein));
     }
   }
 }
@@ -218,7 +245,7 @@ function leaves(g: G, s: Stage, o: number, plain: boolean) {
         x: (q.x + all[all.length - 1 - i].x) / 2,
         y: (q.y + all[all.length - 1 - i].y) / 2,
       }));
-    solidShape(g, all, GREEN.base, GREEN.ink, 1.7 * s.u);
+    solidShape(g, fewer(all, 0.16 * s.u), GREEN.base, GREEN.ink, 1.7 * s.u);
     g.fillStyle(way < 0 ? GREEN.shade : GREEN.lit, 0.75).fillPoints(
       [...all.slice(0, n + 1), ...mid.slice().reverse()],
       true,

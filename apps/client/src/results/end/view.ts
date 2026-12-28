@@ -10,6 +10,7 @@
 import type { CharacterId, Fighter } from "@arena/shared";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid";
 import type { StoryPayout } from "../../../../../packages/shared/src/story/rewards";
+import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
 import type { IconName } from "../../menu-icons";
 
 /** How it ended for you: a place in a free-for-all is neither. */
@@ -101,6 +102,8 @@ export interface StoryPart {
   goals: StarGoal[];
   /** Cosmetics the first clear gave (their ids). */
   items: readonly string[];
+  /** The stage's chapter: its chests' looks. */
+  chapter?: StoryChapter;
   /** Star chests this fight opened, what was in each, and its titles' names. */
   chests: { stars: number; paid: StoryPayout; titles: string[] }[];
 }

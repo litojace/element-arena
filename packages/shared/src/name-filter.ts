@@ -15,7 +15,8 @@
  *   "therapist", "Nazir") stay allowed.
  *
  * It catches the common cases, not every spelling; players can still
- * report a name, and admins rename players.
+ * report a name. The admin panel can't rename a player: only the database
+ * can (arena_admin_update_player, which this filter checks too).
  */
 
 /** Refused anywhere in the name once spaces and symbols are removed. */

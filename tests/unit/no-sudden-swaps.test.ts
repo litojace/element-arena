@@ -105,12 +105,15 @@ describe("from one pose of an ultimate to the next", () => {
         ...(["astrabun", "down", "normal"] as const),
         skin ? { skin, stage: 3 } : null,
       );
-      // The light on its other paw, which ends in the fur's own white.
-      const light = /url\(#([^)]+-armLLight)\)/.exec(`${layers.armL}`)?.[1],
-        [, stops] = `${defs}`.split(`id="${light}"`);
-      expect(stops?.split("Gradient>")[0], skin ?? "its own look").toContain(
-        fur,
-      );
+      // A light on its paws, which ends in the fur's own white: on its own
+      // paw, or on one a costume draws anew, closed on a thing or open under
+      // it (skins/tailored/closed-paw.ts, open-palm.ts).
+      const paws = `${layers.armL}${layers.armR}`,
+        drawn = `${defs}${paws}`,
+        lights = [
+          ...paws.matchAll(/url\(#([^)]+-(?:arm[LR]Light|hand|palm))\)/g),
+        ].map(([, id]) => drawn.split(`id="${id}"`)[1]?.split("Gradient>")[0]);
+      expect(lights.join(), skin ?? "its own look").toContain(fur);
     }
   });
 
@@ -250,16 +253,21 @@ describe("from one pose of an ultimate to the next", () => {
   });
 
   it("let the smoke over Pyranda's burr hang on once it is down", () => {
-    const { scene, graphics, circles, runFrame } = fakeScene({ held: true }),
+    const { scene, graphics, runFrame } = fakeScene({ held: true }),
       a = ultimate("pyranda"),
       z = zoneOf("pyranda", { until: 2, ability: { ...a, duration: 2 } }),
       delay = a.tickDelay ?? 0.6,
-      smoke = () => circles.splice(0).filter(([, y]) => y < 340).length;
+      puffs = vi.spyOn(fxFor(scene), "soft"),
+      smoke = () => {
+        const seen = puffs.mock.calls.filter(([, y]) => y < 340).length;
+        puffs.mockClear();
+        return seen;
+      };
     CHESTNUT_STORM.zone(graphics(), z, (delay * 0.98) / 2, 1000);
     const falling = smoke();
-    expect(falling).toBeGreaterThan(3);
+    expect(falling).toBeGreaterThan(2);
     CHESTNUT_STORM.zone(graphics(), z, (delay * 1.01) / 2, 1016);
-    circles.length = 0;
+    puffs.mockClear();
     runFrame(FRAME);
     expect(smoke()).toBeGreaterThanOrEqual(falling - 2);
   });

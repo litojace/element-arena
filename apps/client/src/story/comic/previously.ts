@@ -17,8 +17,10 @@ import {
   alphaAt,
   cameraOf,
   finalFacing,
+  finalGaze,
   finalMood,
   finalPose,
+  inHand,
   wayAt,
 } from "./comic-timing";
 
@@ -31,6 +33,12 @@ export interface Recap {
   cue?: ComicCue;
   /** Which panel of the page, if it has more than one. */
   panel?: number;
+  /** The words written on a thing in it stay (the royal order's). */
+  written?: true;
+  /** A picture of the panel that would hang under the caption: left out. */
+  without?: string;
+  /** The same place with another sky, if its lines would lie on the moon. */
+  backdrop?: ComicPanel["backdrop"];
 }
 
 const MS = 3000;
@@ -44,15 +52,27 @@ const LINE_MS = 1800;
  * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
-    actor;
-  const { begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
+  const {
+    beats,
+    holds,
+    moods,
+    gazes,
+    walkIn,
+    rise,
+    tag,
+    crest,
+    bears,
+    ...rest
+  } = actor;
+  const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
   const { x, up } = wayAt(actor, Infinity);
   const { spot } = actor;
   return {
     ...stays,
+    has: has && inHand(has) ? { ...has, from: undefined } : undefined,
     pose: finalPose(actor),
     mood: finalMood(actor),
+    gaze: finalGaze(actor),
     facing: finalFacing(actor),
     spot: { ...spot, x: spot.x + x, bottom: spot.bottom + up },
     asleep: asleep && true,
@@ -68,16 +88,22 @@ const stayed = (actor: ComicActor) => alphaAt(actor, Infinity) > 0;
 const lasted = (prop: ComicProp) =>
   !("picture" in prop) || prop.until === undefined;
 
-/** A thing in the panel at rest, with nothing written on it. */
-function atRest(prop: ComicProp): ComicProp {
+/** A thing in the panel at rest; what is written on it goes, or was there
+ *  all along. */
+function atRest(prop: ComicProp, written: boolean): ComicProp {
   if (!("picture" in prop)) return prop;
   const { picture, spot, tilt, soft, front } = prop;
-  return { picture, spot, tilt, soft, front };
+  const words = written && prop.words && { ...prop.words, at: 0 };
+  return { picture, spot, tilt, soft, front, ...(words && { words }) };
 }
 
-/** `panel` as it ended: no words, no lettering, no sound, nothing moving. */
-function memoryOf(panel: ComicPanel): ComicPanel {
-  const { backdrop, element } = panel;
+/** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
+function memoryOf(
+  panel: ComicPanel,
+  recap: Pick<Recap, "written" | "without" | "backdrop">,
+): ComicPanel {
+  const { written, without, backdrop = panel.backdrop } = recap;
+  const { element } = panel;
   const { to } = cameraOf(panel);
   return {
     backdrop,
@@ -86,7 +112,10 @@ function memoryOf(panel: ComicPanel): ComicPanel {
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },
-    props: panel.props?.filter(lasted).map(atRest),
+    props: panel.props
+      ?.filter(lasted)
+      .filter((prop) => !("picture" in prop) || prop.picture !== without)
+      .map((prop) => atRest(prop, written === true)),
     actors: panel.actors.filter(stayed).map(ended),
   };
 }
@@ -103,11 +132,19 @@ export function previously(
     throw new Error(
       `previously: ${comic.id} has no panel ${recap.panel ?? 0} on a page "${page}"`,
     );
+  const { without } = recap;
+  if (
+    without &&
+    !panel.props?.some((p) => "picture" in p && p.picture === without)
+  )
+    throw new Error(
+      `previously: ${comic.id}'s page "${page}" has no picture "${without}" to leave out`,
+    );
   return {
     id: "previously",
     panels: [
       {
-        ...memoryOf(panel),
+        ...memoryOf(panel, recap),
         caption: recap.caption,
         captionAt: CAPTION_AT,
         captionThen: recap.then?.map((line, i) => ({

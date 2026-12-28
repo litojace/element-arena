@@ -14,7 +14,7 @@ import {
 } from "../../apps/client/src/skins/tailored/waiting";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { GROUPS } from "../../scripts/costumes-2-0/groups";
-import { REDRAWN } from "./redrawn-mythicals";
+import { isMythical, REDRAWN } from "./redrawn-mythicals";
 
 /**
  * What every Mythical drawn anew for 2.0 keeps to: the rules its pieces from
@@ -72,8 +72,15 @@ const meets = (a: Box, b: Box) =>
 const all = (layers: Record<CreaturePart, string>) =>
   Object.values(layers).join("");
 
+/** The mark of the "runes" pattern (pattern-marks.ts `runeMark`), as it is
+ * laid on a champion: its dark edge. */
+const RUNE_PRINT = /stroke="#14101f" stroke-width="3\.3"/;
+
 // The ones waiting for a yes are held to the same: the game's skins first.
-const SKINS = [...REDRAWN.map(({ id }) => id), ...Object.keys(WAITING)];
+const SKINS = [
+  ...REDRAWN.map(({ id }) => id),
+  ...Object.keys(WAITING).filter(isMythical),
+];
 offerWaiting();
 
 describe.each(SKINS)("%s", (skin) => {
@@ -115,9 +122,11 @@ describe.each(SKINS)("%s", (skin) => {
       };
       // Not what stands behind the head from the front (a veil, a crest):
       // from behind it is one with the helm or the hood.
-      const front = dressed("down").filter((part) => part !== "earFar");
+      const front = dressed("down").filter(
+        (part) => part !== "earFar" && !ON_THE_FACE[skin]?.includes(part),
+      );
       expect(dressed("up"), `stage ${stage}`).toEqual(
-        expect.arrayContaining(front),
+        expect.arrayContaining(front.map((part) => fromBehind(id, part))),
       );
     }
   });
@@ -164,6 +173,14 @@ describe.each(SKINS)("%s", (skin) => {
   });
 
   // The stages differ in outline: what the front draws, not its colors.
+  // The marks of that print could come out as letters of a real script.
+  it("wears no mark of the old rune print, from any side at any stage", () => {
+    for (const dir of VIEWS)
+      for (const stage of STAGES)
+        expect(all(layersOf(skin, dir, stage)), `${dir} ${stage}`).not.toMatch(
+          RUNE_PRINT,
+        );
+  });
   it("draws something new at each stage", () => {
     const outlines = STAGES.map((stage) =>
       [...all(layersOf(skin, "down", stage)).matchAll(/ d="([^"]+)"/g)]
@@ -181,3 +198,19 @@ it("halos are marked, or the test of them would be empty", () => {
   );
   expect(halos.length).toBeGreaterThan(0);
 });
+
+/**
+ * Where what a layer shows in front is from behind. The rig draws no shoulder
+ * layer there: it is one with the collar (chest.ts). Halcyra's wings are its
+ * arms, on the wings' layer from behind.
+ */
+const fromBehind = (id: CharacterId, part: CreaturePart): CreaturePart =>
+  part === "shoulder"
+    ? "scarf"
+    : id === "halcyra" && part.startsWith("arm")
+      ? "wings"
+      : part;
+/** Worn over the face, which nobody sees from behind: a scope over one eye. */
+const ON_THE_FACE: Record<string, readonly CreaturePart[]> = {
+  "halcyra-starfletch": ["flame"],
+};

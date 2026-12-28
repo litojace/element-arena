@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import { drawOlder } from "./older-drawing";
 
 afterEach(() => useRedesign("astrabun", null));
+drawOlder("astrabun-nova-vanguard");
 
 const VIEWS = ["down", "left", "up"] as const;
 const arm = (skin: string | null, view: (typeof VIEWS)[number]) =>
@@ -14,12 +16,7 @@ const arm = (skin: string | null, view: (typeof VIEWS)[number]) =>
     skin ? { skin: `astrabun-${skin}` } : null,
   )("armR");
 /** Skins that draw a piece of their own over the mallet's head. */
-const COVERED = [
-  "nova-vanguard",
-  "sky-pirates",
-  "stars-stripes",
-  "sun-dynasty",
-];
+const COVERED = ["nova-vanguard"];
 
 describe("the redesigned Astrabun's mallet under a skin's own piece", () => {
   it.each(VIEWS)("has a head of its own to take off, seen from %s", (view) => {
@@ -33,7 +30,7 @@ describe("the redesigned Astrabun's mallet under a skin's own piece", () => {
       expect(arm(skin, view)).not.toContain('data-held="head"');
     }
   });
-  it.each(["arirang", "hon-viet"])(
+  it.each(["arirang", "hon-viet", "sun-dynasty"])(
     "%s: its piece has its own handle, and no bit of the mallet",
     (skin) => {
       useRedesign("astrabun", POLISHED.astrabun!);

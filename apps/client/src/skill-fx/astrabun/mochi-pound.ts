@@ -7,6 +7,7 @@ import { aimedAway } from "../../fx-bits/aimed";
 import type { MoveFx } from "../move";
 import { FEET, flour, flouredFan, lump, stretch } from "./dough";
 import { BARREL, flourTrail, grip, heldEnd, mallet } from "./mallet";
+import { FLOURED } from "../../floor-marks/looks/settled";
 
 /**
  * Mochi Pound: "Three mallet pounds. The third stuns and knocks back." The
@@ -26,6 +27,8 @@ const RAISED = 1.3,
 const TURNS = 22;
 /** The dough's half width at each pound (px). */
 const DOUGH = [23, 30, 39];
+/** How far out it leaves flour, of that. */
+const DUSTED = 1.35;
 
 /**
  * Which pound of the chain this is, for its size alone. The server's own
@@ -102,6 +105,8 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     if (!once.landed) {
       once.landed = true;
       fx.shake(110 + 30 * step, 0.003 + 0.001 * step);
+      // Flour knocked out of the dough stays on the floor when that has gone.
+      fx.mark({ look: FLOURED, x: foot.x, y: foot.y, r: half * DUSTED });
     }
     flouredFan(
       fx,

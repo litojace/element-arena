@@ -28,7 +28,13 @@ export interface SleeveCut {
   /** How much wider than the arm: at the shoulder, the elbow and the hem. */
   ease: readonly [number, number, number];
   /** The cuff's cloth and how much of the sleeve it takes (0 to 1). */
-  cuff?: { fabric: Fabric; share: number; line?: string };
+  cuff?: {
+    fabric: Fabric;
+    share: number;
+    line?: string;
+    /** On the cuff itself, by where it ends. */
+    worn?: (end: SpinePoint) => string;
+  };
   /** Drawn on the cloth, inside it, by where it is on the arm. */
   worn?: (spots: readonly SpinePoint[]) => string;
   /** How far the open end bows toward the paw. */
@@ -38,6 +44,8 @@ export interface SleeveCut {
 }
 const LIGHT: Pt = [-0.55, -0.84];
 const PLACES = 11;
+/** How far an open end bows toward the paw, unless its cut says so. */
+const BOW = 3;
 
 type Side = 1 | -1;
 const beside = ({ x, y, half, dx, dy }: SpinePoint, way: number): Pt => [
@@ -60,7 +68,7 @@ function sleeve(
   k: Kit,
   name: string,
   arm: Pick<RestingArm, "spine" | "wrist">,
-  { fabric, ink, ease, cuff, worn, bow = 3, crush = 0.75 }: SleeveCut,
+  { fabric, ink, ease, cuff, worn, bow = BOW, crush = 0.75 }: SleeveCut,
   sewn: Sewn,
 ) {
   const [root, elbow, hem] = ease;
@@ -148,7 +156,8 @@ function sleeve(
           +ey.toFixed(1),
         ]),
       ) +
-      line(rim, cuff.line ?? cuff.fabric.light, 1.3, 0.95);
+      line(rim, cuff.line ?? cuff.fabric.light, 1.3, 0.95) +
+      (cuff.worn?.(end) ?? "");
   }
   // Its shade on the paw keeps inside the paw, which is narrower.
   const paw = { ...end, half: end.half - hem - 0.8 };
@@ -198,6 +207,17 @@ export const pawOf = (arm: Pick<RestingArm, "spine" | "wrist">) => {
     `${(x + dx * on - dy * out).toFixed(1)} ${(y + dy * on + dx * out).toFixed(1)}`;
   return `M${at(0, far)}L${at(far, far)}L${at(far, -far)}L${at(0, -far)}Z`;
 };
+/** Where the lip of its sleeve is, in the middle of the arm. */
+const lipOf = (
+  arm: Pick<RestingArm, "spine" | "wrist">,
+  { bow = BOW }: SleeveCut,
+): Pt => {
+  const [{ x, y, dx, dy }] = alongSpine(arm.spine as Spine, 1, [
+    arm.wrist,
+    arm.wrist,
+  ]);
+  return [x + dx * bow, y + dy * bow];
+};
 /** An arm in its sleeve, for a costume's layers. */
 export const sleeved = (
   name: string,
@@ -207,6 +227,7 @@ export const sleeved = (
 ): TailoredLayer => ({
   keep: pawOf(arm),
   over: (k) => sleeve(k, name, arm, cut, sewn),
+  cuffEnds: lipOf(arm, cut),
 });
 
 /** A raised arm's spine, from the shoulder at (0, 0) down to the wrist. */
@@ -221,12 +242,14 @@ const RAISED: Spine = [
  * That arm where the champion holds it: turned by `turn` degrees at `at`, or
  * mirrored. `reach`: how much further back its sleeve begins, to lie on the
  * cloth it is sewn to (less than 0: further down the arm, clear of bare fur).
+ * `size`: how large its body draws it (plush/raised-arm.ts).
  */
 export const raisedArm = (
   [x, y]: Pt,
   turn = 0,
   way: Side = 1,
   reach = 0,
+  size = 1,
 ): Pick<RestingArm, "spine" | "wrist"> => {
   const a = (turn * Math.PI) / 180,
     [[, root, wide], , ...rest] = RAISED,
@@ -239,9 +262,9 @@ export const raisedArm = (
   return {
     wrist: 0.7,
     spine: spine.map(([lx, ly, half]) => [
-      x + way * (lx * Math.cos(a) - ly * Math.sin(a)),
-      y + lx * Math.sin(a) + ly * Math.cos(a),
-      half,
+      x + way * size * (lx * Math.cos(a) - ly * Math.sin(a)),
+      y + size * (lx * Math.sin(a) + ly * Math.cos(a)),
+      half * size,
     ]),
   };
 };

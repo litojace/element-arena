@@ -1,12 +1,15 @@
 /**
  * The show of a story stage's end: each star won comes in on its beat with
  * its sound (story/star-reveal.ts), then each chest opens
- * (story/chest-reveal.ts). The words are written again as the save answers:
+ * (story/chest/chest-reveal.ts). The words are written again as the save answers:
  * each part goes on from where it was, by when it first showed.
  */
 import { lowGraphics } from "../../graphics-quality";
 import { reducedMotion } from "../../reduced-motion";
-import { animateChestReveal, chestRevealStart } from "../../story/chest-reveal";
+import {
+  animateChestReveal,
+  chestRevealStart,
+} from "../../story/chest/chest-reveal";
 import {
   animateStarReveal,
   playStarChimes,

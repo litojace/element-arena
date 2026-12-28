@@ -32,12 +32,13 @@ const POLE: Record<RedesignView, CarryingPole> = {
 };
 /**
  * It rests on both shoulders behind the neck: the body hides its middle in
- * front, and from behind it lies over the back.
+ * front, and from behind it lies over the back, under the ends of the scarf. It goes on layers its rig
+ * draws in a match: a `backpiece` it would not (animation/assets.ts, partsFor).
  */
 const PLACE: Record<RedesignView, [CreaturePart, "under" | "over"]> = {
-  down: ["backpiece", "under"],
+  down: ["body", "under"],
   left: ["body", "over"],
-  up: ["scarf", "over"],
+  up: ["body", "over"],
 };
 export const load = ({ dir }: TailorView): TailoredLayers => ({
   [PLACE[dir][0]]: {

@@ -24,6 +24,8 @@ export interface ShopServer {
   cleared?: string[];
   /** Skins worn over the default harness equipment, by champion. */
   looks?: Record<string, { skin: string; stage: number }>;
+  /** When the new prices start (null: not set). Unset: they have started. */
+  newPricesFrom?: string | null;
   /** Coins a purchase takes (the real server prices it; tests pick a number). */
   cost?: number;
   /** Raid progress: earned cosmetics and boss clears. */
@@ -105,6 +107,7 @@ const shopEconomy = async () => {
   Object.assign(body.looks, s.looks);
   for (const c of s.cleared) delete body.looks[c];
   if (s.season) body.journey.season.id = s.season;
+  if (s.newPricesFrom !== undefined) body.newPricesFrom = s.newPricesFrom;
   if (s.unlimitedCoins) body.unlimitedCoins = true;
   if (s.mythicTesting) body.mythicTesting = true;
   return body;
@@ -118,7 +121,7 @@ window.fetch = async (input, init) => {
   const path = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href).pathname;
   const body = init?.body ? JSON.parse(init.body) : undefined;
   if (path === "/api/shop/buy") {
-    s.calls.push(["buy", body.item]);
+    s.calls.push(["buy", body.item, body.price]);
     if (s.refuse) { const error = s.refuse; s.refuse = null; return Response.json({ error }, { status: 400 }); }
     s.owned.push(body.item);
     if (!s.unlimitedCoins) s.balance -= s.cost;

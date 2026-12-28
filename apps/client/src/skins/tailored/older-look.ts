@@ -8,15 +8,17 @@ import type { TailoredCostume } from "./types";
 /**
  * The parts a skin takes off its champion. An older drawing puts its hat in
  * the crest's own place; a tailored one that keeps the crest
- * (TailoredCostume.ownCrest) is worn round it.
+ * (TailoredCostume.ownCrest) is worn round it, and one may take off more
+ * (TailoredCostume.takesOff).
  */
 export const takenOffBy = (
   skin: string | undefined,
   parts: readonly CreaturePart[] = [],
-): readonly CreaturePart[] =>
-  tailoredFor(skin)?.ownCrest
-    ? parts.filter((part) => part !== "flame")
-    : parts;
+): readonly CreaturePart[] => {
+  const costume = tailoredFor(skin),
+    off = costume?.ownCrest ? parts.filter((part) => part !== "flame") : parts;
+  return [...new Set([...off, ...(costume?.takesOff ?? [])])];
+};
 
 /**
  * What the older drawing puts on. A costume that is the whole look
@@ -29,3 +31,10 @@ export const olderLook = (
   costume?.whole
     ? { ...art, pattern: undefined, mythic: undefined, goldmend: undefined }
     : art;
+
+/**
+ * Whether a costume takes off what the champion wears on its wrists
+ * (TailoredCostume.bareWrists), which would stick out under long sleeves.
+ */
+export const baresWrists = (skin: string | null | undefined) =>
+  !!tailoredFor(skin)?.bareWrists;

@@ -2,8 +2,16 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import es from "../../apps/client/src/i18n/areas/story/es";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
-import { storyStage } from "../../packages/shared/src/story/catalog";
-import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
+import {
+  chestRef,
+  payoutOf,
+  stageRef,
+} from "../../packages/shared/src/story/rewards";
+import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { expectNoFontFallback } from "./font-fallback";
 import {
@@ -163,6 +171,70 @@ test("a won stage says its goals, then what the server saved", async ({
   // The first showed with the win: its run has gone on since.
   expect(delays[0]).toBeLessThanOrEqual(500);
   await snap(page, info, "story-results-won-es-667x375");
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+/** Everything the toast says while a story stage's results are up. */
+const watchToast = (page: Page) =>
+  page.evaluate(() => {
+    const said: string[] = ((window as any).__saidOverSheet = []);
+    const toast = document.getElementById("toast")!;
+    new MutationObserver(() => {
+      if (
+        toast.classList.contains("show") &&
+        document.querySelector("#arena-overlay .rx")?.getClientRects().length
+      )
+        said.push(toast.textContent ?? "");
+    }).observe(toast, { attributes: true, childList: true });
+  });
+
+// On a small phone the shards' toast lay over "Stars saved" for its 4.5 s
+// (24 Dec 2026). The results list them; a Mythical ready to unlock is told
+// once they are left.
+test("no toast lies on a stage's results", async ({ browser }, info) => {
+  const page = await browser.newPage({ viewport: SMALL });
+  const errors = await openStage(page, "vi", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await expect(page.locator("#arena-overlay .rx")).toHaveCount(1);
+  await watchToast(page);
+  await tell(page, {
+    stageId: "c1-t2",
+    encore: false,
+    status: "saved",
+    stars: 0b111,
+    seconds: 13,
+    recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
+  });
+  /** The coins and shards now, as the server says them after the save. */
+  const paid = async (balance: number, shards: object) => {
+    await page.evaluate(
+      ({ balance, shards }) => {
+        const w = window as any;
+        w.__economyPatch = { balance, shards };
+        w.__sock.fire("economy-changed");
+      },
+      { balance, shards },
+    );
+    await expect(page.locator("#account-coins")).toContainText(
+      balance.toLocaleString("en-US"),
+    );
+  };
+  const { need } = MYTHIC_SHARDS;
+  await paid(2390, { lumoth: need, cindrake: 122 });
+  await paid(2391, { lumoth: need, cindrake: need });
+  await settle(page);
+  await snap(page, info, "story-results-no-toast-vi-667x375");
+  expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
+    [],
+  );
+  await page.locator("#story-continue").click();
+  const toast = page.locator("#toast");
+  await expect(toast).toHaveClass(/\bshow\b/);
+  await expect(toast).toContainText(`Cindrake ${need}/${need}`);
+  expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
+    [],
+  );
   expect(errors).toEqual([]);
   await page.close();
 });
@@ -388,7 +460,7 @@ test("Play again asks for the same stage, after leaving its room", async ({
 });
 
 // A star chest this win opened gets its own card and beat after the stars
-// (chest-reveal.ts; docs/story-rewards.md): its card fades up, the closed
+// (chest-reveal.ts; docs/story-rewards.md): its card fades up, the ready
 // chest fades into the open one, its prizes come in; nothing blinks, and
 // at the end only the open chest shows.
 test("a chest opened by the win gets its own beat", async ({
@@ -397,7 +469,10 @@ test("a chest opened by the win gets its own beat", async ({
   const page = await browser.newPage({ viewport: SMALL });
   const errors = await openStage(page, "vi", "c1-t2", "ffa");
   await push(page, `s.phase = "finished"; s.winner = "me";`);
-  const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
+  // The chapter's first chest, with what it really holds.
+  const [chapter] = STORY_CHAPTERS;
+  const [first] = chapter.chests;
+  const chest = payoutOf(chestRef(chapter.id, first.stars), first.reward);
   await tell(page, {
     stageId: "c1-t2",
     encore: false,
@@ -425,10 +500,10 @@ test("a chest opened by the win gets its own beat", async ({
   expect(
     await card.evaluate((c) => ({
       card: getComputedStyle(c).opacity,
-      closed: getComputedStyle(c.querySelector(".story-chest-closed")!).opacity,
-      open: getComputedStyle(c.querySelector(".story-chest-open")!).opacity,
+      ready: getComputedStyle(c.querySelector(".chest-art.is-ready")!).opacity,
+      open: getComputedStyle(c.querySelector(".chest-art.is-open")!).opacity,
     })),
-  ).toEqual({ card: "1", closed: "0", open: "1" });
+  ).toEqual({ card: "1", ready: "0", open: "1" });
   await snap(page, info, "story-results-chest-vi-667x375");
   expect(errors).toEqual([]);
   await page.close();

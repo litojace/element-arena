@@ -24,18 +24,14 @@ for (const skin of WORN.skins)
       });
       const page = await context.newPage();
       page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
-      await ask(page, version);
-      await page.addInitScript(
-        ([champion, crops]) => {
-          Object.assign(window, {
-            __savedFighter: champion,
-            __redesign: "polished",
-            __redesignCrops: crops,
-          });
-          localStorage.setItem("ea-graphics", "high");
-        },
-        [id, crops] as const,
-      );
+      await ask(page, version, crops);
+      await page.addInitScript((champion) => {
+        Object.assign(window, {
+          __savedFighter: champion,
+          __redesign: "polished",
+        });
+        localStorage.setItem("ea-graphics", "high");
+      }, id);
       await shopServer(page, {
         looks: { [id]: { skin, stage: STAGE } },
         owned: [skin],

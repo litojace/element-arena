@@ -7,8 +7,9 @@ import { TAU, hash, type G } from "../fx-kits";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
 import { faded } from "../boss-skills/kit/calm";
 import { hold, type Moment } from "./held";
-import { SQ, floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
+import { floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
+import { CRACKED } from "../floor-marks/looks/stone";
 
 /**
  * Coilemur · Electromagnet: a horseshoe magnet as tall as two fighters comes
@@ -35,6 +36,10 @@ const GOES = 0.75;
 
 /* The horseshoe: a bend with a straight leg either side (world units). */
 const SPAN = 52;
+/** How far the floor is broken round it, of its half width, and how long that
+ * stays once it has gone under (s). */
+const BROKEN = 1.25,
+  STAYS = 1.9;
 const THICK = 31;
 const LEG = 64;
 /** How far behind Coilemur it stands: past where a pull stops. */
@@ -226,8 +231,6 @@ export function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
     strip(g, at, sunk, [u - 0.004, u + 0.004], [-half, half], INK);
 }
 
-/** Under this size a bit's ink thins with it: the last of it is no black dot. */
-const INKED = 5;
 /** A bit of scrap: a nut, a bolt, a cog or a plate, turned by `turn`. */
 export function scrap(
   g: G,
@@ -237,8 +240,7 @@ export function scrap(
   turn: number,
   a = 1,
 ) {
-  if (size < 0.4) return;
-  const ink = Math.min(1, size / INKED);
+  if (a <= 0) return;
   const round = (n: number, r: (i: number) => number) =>
       Array.from({ length: n }, (_, i) => ({
         x: p.x + Math.cos(turn + (i * TAU) / n) * r(i),
@@ -262,7 +264,7 @@ export function scrap(
       teeth
         ? round(16, (i) => (i % 4 < 2 ? 1.12 : 0.82) * size + grow)
         : round(6, () => size + grow);
-    g.fillStyle(INK, a).fillPoints(shape(2 * ink), true);
+    g.fillStyle(INK, a).fillPoints(shape(2), true);
     g.fillStyle(teeth ? 0xc99a4e : STEEL, a).fillPoints(shape(0), true);
     g.fillStyle(teeth ? 0xe9c57f : pale, a).fillCircle(
       p.x - size * 0.12,
@@ -279,7 +281,7 @@ export function scrap(
   for (const part of parts)
     g.fillStyle(INK, a)
       .fillPoints(part, true)
-      .lineStyle(3.4 * ink, INK, a)
+      .lineStyle(3.4, INK, a)
       .strokePoints([...part, part[0]]);
   for (const part of parts) g.fillStyle(STEEL, a).fillPoints(part, true);
   g.fillStyle(kind === 1 ? dark : pale, a).fillPoints(
@@ -354,9 +356,9 @@ function drawBits(
           y: fall.y + (floor - fall.y) * easeIn(clamp01(t / 0.5)) - hop,
         },
         b.kind,
-        // Heaped up, they would be seen through one another in a fade.
-        b.size * (1 - smoothstep(0.7, 1, t)),
+        b.size,
         b.turn + t * 5,
+        1 - smoothstep(0.7, 1, t),
       );
       continue;
     }
@@ -379,8 +381,9 @@ function drawBits(
       leap > 0 ? g : fx.floorSolid,
       p,
       b.kind,
-      b.size * Math.min(begun, k * 6),
+      b.size,
       b.turn + k * 7,
+      Math.min(begun, k * 6),
     );
   }
 }
@@ -404,7 +407,7 @@ function field(
       return {
         x: from.x - Math.cos(th) * (SPAN + d * 0.9),
         // From the poles' feet, out round Coilemur.
-        y: from.y - BACK * Math.cos(th) ** 2 + side * Math.sin(th) * d * SQ,
+        y: from.y - BACK * Math.cos(th) ** 2 + side * Math.sin(th) * d,
       };
     };
   for (const size of loops)
@@ -454,7 +457,7 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
     sunk = BEDDED + (TALL - BEDDED) * Math.max(1 - up, under),
     // Reduce motion: it stands there, and fades in.
     come = fx.reduced ? comesIn(m.age) : 1,
-    g = (come < 1 ? faded(fx, come) : fx).stand(z.y - z.radius * SQ),
+    g = (come < 1 ? faded(fx, come) : fx).stand(z.y - z.radius),
     shown = (1 - smoothstep(0, 0.4, m.gone)) * Math.min(1, m.age / 0.12);
   if (shown > 0) {
     fx.essential(() => {
@@ -462,7 +465,7 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
         half = Math.PI / 2;
       ring
         .fillStyle(z.color, 0.1 * shown)
-        .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2 * SQ, 64);
+        .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2, 64);
       floorRing(ring, z, z.radius, 8, INK, 0.45 * shown);
       floorArc(ring, z.x, z.y, z.radius, half, half * 3, 4.5, RED, shown);
       floorArc(ring, z.x, z.y, z.radius, -half, half, 4.5, BLUE, shown);
@@ -533,6 +536,14 @@ export function electromagnet(g: G, z: Zone) {
   fx.trail(`magnet${z.id}`, 999, () => {
     fx.ultimate(z.color, 850);
     fx.shake(220, 0.005);
+    // Broken where it came through, and still so when it has gone under.
+    fx.mark({
+      look: CRACKED,
+      x: z.x,
+      y: z.y + 3 - BACK,
+      r: SPAN * BROKEN,
+      life: (z.ability.duration ?? 0) + STAYS,
+    });
     for (const side of [-1, 1])
       fx.burst({
         x: z.x + side * SPAN,

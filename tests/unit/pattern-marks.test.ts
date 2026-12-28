@@ -13,12 +13,13 @@ import {
   marksSvg,
 } from "../../apps/client/src/skins/pattern-marks";
 import { PATTERN_PARTS, SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawOlder } from "./older-drawing";
 import { isRedrawn } from "./redrawn-mythicals";
 
 // The small marks of the skins' prints have a place each on the 2.0 bodies
 // (docs/pattern-marks.md); tests/visual/pattern-marks.spec.ts looks at the
 // finished pictures.
-// A Mythical drawn anew is dressed all over and shows no print: no marks.
+// A skin drawn anew as a whole costume is dressed all over and shows no print: no marks.
 const champions = Object.keys(CHARACTERS) as CharacterId[];
 const printed = champions.flatMap((id) =>
   Object.keys(SKIN_ART).flatMap((skin) => {
@@ -98,12 +99,13 @@ describe("the marks of a skin's print", () => {
   });
 
   it("change sides with the picture when it faces right", () => {
-    const left = marksOn("auralynx", "auralynx-cherry-blossom", "left", "body");
+    // Its petals are on the head: a gown covers the body.
+    const left = marksOn("auralynx", "auralynx-cherry-blossom", "left", "head");
     const right = marksOn(
       "auralynx",
       "auralynx-cherry-blossom",
       "right",
-      "body",
+      "head",
     );
     expect(left.length).toBeGreaterThan(0);
     expect((right as number[][]).map(([x]) => 200 - x)).toEqual(
@@ -113,6 +115,9 @@ describe("the marks of a skin's print", () => {
 });
 
 describe("armor plating", () => {
+  // The game draws these two as tailored costumes, without a print.
+  drawOlder("voltkit-arc-unit", "glacelle-cryo-unit");
+
   it("has no seams on paws, toes, or Glacelle's flakes in the air", () => {
     const seams = (
       id: CharacterId,

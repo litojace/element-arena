@@ -15,7 +15,7 @@ import {
   playBeam,
   playImpact,
 } from "../../apps/client/src/skill-effects";
-import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import type { Pt } from "../../apps/client/src/ultimate-fx/solids";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { solidAt } from "../../apps/client/src/ultimate-fx/sunlink";
 import { SNOW } from "../../apps/client/src/ultimate-fx/storm-shapes";
@@ -53,6 +53,11 @@ interface Tween {
   duration: number;
   onUpdate: (tween: { getValue(): number }) => void;
 }
+/** A point of an edge, by how far off the area's middle it is. */
+const from = (dx: number, dy: number) => ({
+  r: Math.hypot(dx, dy),
+  angle: Math.atan2(dy, dx),
+});
 function fakeScene() {
   const tweens: Tween[] = [];
   const drawn: Drawn = { edges: [], white: [], walls: [], lines: [], snow: [] };
@@ -75,7 +80,12 @@ function fakeScene() {
                   });
                 if (key === "strokeEllipse" && line >= 0.5)
                   for (const angle of ALL_ROUND)
-                    drawn.edges.push({ r: a[2] / 2, angle });
+                    drawn.edges.push(
+                      from(
+                        (Math.cos(angle) * a[2]) / 2,
+                        (Math.sin(angle) * a[3]) / 2,
+                      ),
+                    );
                 if (key === "fillPoints") {
                   const outline = a[0] as unknown as Pt[],
                     [, b, top] = outline;
@@ -83,14 +93,8 @@ function fakeScene() {
                   if (b.x === top.x) drawn.walls.push(b.y - top.y);
                 }
                 if (key === "strokePoints" && line >= 0.5)
-                  for (const p of a[0] as unknown as Pt[]) {
-                    const dx = p.x - AT.x,
-                      dy = (p.y - AT.y) / SQ;
-                    drawn.edges.push({
-                      r: Math.hypot(dx, dy),
-                      angle: Math.atan2(dy, dx),
-                    });
-                  }
+                  for (const p of a[0] as unknown as Pt[])
+                    drawn.edges.push(from(p.x - AT.x, p.y - AT.y));
                 if (
                   (key === "fillEllipse" || key === "fillCircle") &&
                   fill.color === 0xffffff

@@ -1,7 +1,9 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { closedOn, gripOf, raisedWrist } from "../../closed-paw";
 import { leafHat, lotusStem, type LeafHat } from "../../props/lotus-pond";
 import type { TailoredLayers, TailorView } from "../../types";
+import { PAW } from "./cloth";
 
 /** A child of the lotus fields: the leaf for the sun, a flower to take home. */
 const HAT: Record<RedesignView, LeafHat> = {
@@ -81,14 +83,63 @@ const HAT: Record<RedesignView, LeafHat> = {
     ],
   },
 };
-const FLOWER: Record<RedesignView, { foot: Pt; tip: Pt }> = {
-  down: { foot: [138.6, 165], tip: [168, 116] },
-  left: { foot: [104, 160], tip: [38, 134] },
-  up: { foot: [61.4, 165], tip: [32, 116] },
+/** The flower it takes home, in the paw on the viewer's right. */
+interface Picked {
+  foot: Pt;
+  tip: Pt;
+  /** Where the paw closes on the stem, and how the stem leans there. */
+  at: Pt;
+  lean: number;
+}
+const REST: Picked = {
+  foot: [134.3, 159.7],
+  tip: [166.9, 107.1],
+  at: [138.5, 149.7],
+  lean: 24,
 };
-export const lotus = ({ dir }: TailorView): TailoredLayers => ({
-  flame: { over: (k) => leafHat(k, HAT[dir]) },
-  [dir === "up" ? "armL" : "armR"]: {
-    under: (k: never) => lotusStem(k, FLOWER[dir].foot, FLOWER[dir].tip, 1.05),
+/** A raised arm is drawn hanging: held level there it stands up beside it. */
+const RAISED: Picked = {
+  foot: [104, 152],
+  tip: [170, 150],
+  at: [118, 151],
+  lean: 86,
+};
+const PROFILE: Record<TailorView["arms"], Picked> = {
+  rest: {
+    foot: [109.6, 153.7],
+    tip: [41.6, 127.7],
+    at: [99, 149.7],
+    lean: -69,
   },
+  raised: { foot: [97, 140], tip: [74, 199], at: [92, 153], lean: -159 },
+};
+const SIZE = 1.05;
+const mirrored = ({ foot, tip, at, lean }: Picked): Picked => {
+  const over = ([x, y]: Pt): Pt => [200 - x, y];
+  return { foot: over(foot), tip: over(tip), at: over(at), lean: -lean };
+};
+export const flower = ({ dir, arms }: TailorView): TailoredLayers => {
+  const raised = arms === "raised",
+    front = raised ? RAISED : REST,
+    { foot, tip, at, lean } =
+      dir === "left" ? PROFILE[arms] : dir === "up" ? mirrored(front) : front,
+    arm = dir === "up" ? "armL" : "armR",
+    { knuckles } = gripOf({ dir, arm });
+  return {
+    [arm]: closedOn(
+      { dir, arm },
+      {
+        ...PAW,
+        at,
+        lean,
+        wrist: raised
+          ? raisedWrist({ dir, arm }, at)
+          : [at[0] - knuckles * 3, at[1] - 12],
+      },
+      (k) => lotusStem(k, foot, tip, SIZE),
+    ),
+  };
+};
+export const leaf = ({ dir }: TailorView): TailoredLayers => ({
+  flame: { over: (k) => leafHat(k, HAT[dir]) },
 });

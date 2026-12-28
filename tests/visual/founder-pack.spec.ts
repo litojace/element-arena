@@ -1,7 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { sellCoins } from "./coin-fakes";
 import { openLobby, settle, snap } from "./helpers";
 import { fakeStore, founderServer } from "./founder-fakes";
+import { guestAccount, savesAndComesBack } from "./guest-saves";
+import { expectLicense, publishTerms } from "./license-line";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
@@ -22,6 +25,7 @@ const label = (s: Size) => `${s.width}x${s.height}${s.island ? "-island" : ""}`;
 
 async function openShop(page: Page, size: Size, lang: Locale) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+  await publishTerms(page);
   await shopServer(page, {});
   const errors = await openLobby(page);
   if (size.island) await setInsets(page, ISLAND);
@@ -130,6 +134,7 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         expect(await crestProblems(card)).toEqual([]);
         await expect(buy).toContainText("$9.99");
         await expect(buy).toHaveClass(/is-primary/);
+        await expectLicense(card, lang);
         const restore = card.locator("[data-founder-restore]");
         // Neighbours one height, 44 px touch targets, labels on one line.
         const [b, r] = [
@@ -315,20 +320,24 @@ test("no card while the server's switch is off, or without a store", async ({
 });
 
 for (const [lang, size] of [
-  ["en", SIZES[0]],
-  ["vi", SIZES[1]],
+  ["vi", SIZES[0]],
+  ["es", SIZES[0]],
+  ["en", SIZES[1]],
+  ["vi", SIZES[2]],
+  ["en", SIZES[3]],
 ] as const)
-  test(`a guest sees why they can't buy yet, and Restore (${lang} at ${label(size)})`, async ({
+  test(`a guest sees why they can't buy yet, a way to save the account, and Restore (${lang} at ${label(size)})`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
-      isMobile: true,
-      hasTouch: true,
+      isMobile: size.phone,
+      hasTouch: size.phone,
     });
     try {
       const page = await context.newPage();
-      await fakeStore(page);
+      // With the coin packs on sale too, so there is another tab to miss.
+      await sellCoins(page, { guest: true });
       await page.addInitScript(() => {
         (window as any).__founder = {
           enabled: true,
@@ -337,15 +346,21 @@ for (const [lang, size] of [
           accountToken: null,
         };
       });
+      await guestAccount(page);
       await openShop(page, size, lang);
       const card = page.locator(".founder-card");
       await expect(card.locator(".founder-guest")).toBeVisible();
       await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
       await expect(card.locator("[data-founder-restore]")).toBeVisible();
-      await card.scrollIntoViewIfNeeded();
+      const save = card.locator("[data-save-account]");
+      await save.scrollIntoViewIfNeeded();
       await settle(page);
-      expect(await layoutProblems(page, { phone: true })).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `founder-${lang}-guest-${label(size)}`);
+      await savesAndComesBack(page, save, card);
+      await expect(
+        page.locator('.fit-room [data-ui-section="today"]'),
+      ).toHaveAttribute("aria-selected", "true");
     } finally {
       await context.close();
     }
@@ -440,7 +455,7 @@ test("no price from the store: an owner still sees the pack is theirs", async ({
 
 // One store account, two game accounts (TestFlight, 18 Dec): the store hands
 // back a purchase made for another game account, and the server answers 409
-// in English (iap/routes.ts), shown in the player's language. The card tells
+// in English (iap/founder-routes.ts), shown in the player's language. The card tells
 // the player where the pack is, never "unlocked"; no thank-you, Buy and
 // Restore stay.
 for (const [lang, size, words] of [

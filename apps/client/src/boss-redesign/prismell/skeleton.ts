@@ -41,6 +41,23 @@ export interface ShellPart {
   behind?: boolean;
   /** Its own light: Fan Display doesn't color it. */
   own?: boolean;
+  /** From the shell's middle, and how it is turned. */
+  x?: number;
+  y?: number;
+  rot?: number;
+  /** Before everything, the head too. */
+  over?: boolean;
+  /** It stays when the shell's light goes. */
+  undimmed?: boolean;
+}
+/** A piece on the head, moving with it: from its middle, `z` before it. */
+export interface HeadPart extends Pt {
+  key: string;
+  piece: string;
+  z: number;
+  rot: number;
+  /** Of its painted size. */
+  size?: number;
 }
 export interface PrismellBuild {
   at: PrismellAnchors[];
@@ -58,12 +75,18 @@ export interface PrismellBuild {
   heartShielded?: boolean;
   /** The ring round its shut shell passes behind its head; today, over all of it. */
   ringBehindHead?: boolean;
+  /** That ring, about the shell's middle: half its width and its height. */
+  ring?: { y: number; across: number; up: number };
   /** Its beads and its shut heart shine in their own pictures: no glow is laid on them at rest. */
   ownShine?: boolean;
   /** The head with its light gone. */
   headDim(view: number): string;
   /** What else is on the shell; today, nothing. */
   onShell?(view: number, P: PrismellPose, phase: Phase): ShellPart[];
+  /** What stands on its head, eyes and all, in place of the two feelers and the painted eyes. */
+  onHead?(view: number, P: PrismellPose, phase: Phase): HeadPart[];
+  /** What its dizzy stars go round, from its head's middle, by view; today, just over it. */
+  stars?: Pt[];
   /** Its gilded one wears gold of its own: no gold light is laid over it. */
   ownGold?: boolean;
   /** How it shows its anger. */

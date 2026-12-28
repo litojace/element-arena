@@ -22,6 +22,7 @@ import {
 } from "../../apps/client/src/story/comic/cast/champion";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
+import { drawOlder } from "./older-drawing";
 
 vi.mock("phaser", () => ({ default: {} }));
 drawClassic();
@@ -78,8 +79,12 @@ describe("a weapon on the back", () => {
     }
   });
 
-  it("has a texture for each view where a costume puts its own there", () => {
-    expect(bladesOf("nova-vanguard")).toHaveLength(4);
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("tidefin-sky-pirates");
+
+    it("has a texture for each view where it puts its own there", () => {
+      expect(bladesOf("sky-pirates")).toHaveLength(4);
+    });
   });
 
   it("has its own texture when the view it mirrors isn't asked for", () => {
@@ -129,10 +134,20 @@ describe("the parts behind a body, from the right", () => {
     },
   );
 
-  it("are its own where a costume's pattern isn't mirrored", () => {
+  it("are lent under a tailored costume, print and all", () => {
     useRedesign("cindrake", POLISHED.cindrake!);
-    expect(borrowed("cindrake", "cindrake-astral-court")).not.toContain("tail");
+    expect(borrowed("cindrake", "cindrake-blue-flame")).toContain("tail");
     useRedesign("cindrake", null);
+  });
+
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("cindrake-blue-flame");
+
+    it("are its own where a costume's pattern isn't mirrored", () => {
+      useRedesign("cindrake", POLISHED.cindrake!);
+      expect(borrowed("cindrake", "cindrake-blue-flame")).not.toContain("tail");
+      useRedesign("cindrake", null);
+    });
   });
 });
 

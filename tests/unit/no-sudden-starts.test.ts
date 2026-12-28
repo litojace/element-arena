@@ -59,7 +59,8 @@ describe("an ultimate's parts, as they begin and end", () => {
       .mocked(solids.leaf)
       .mock.calls.filter(([, a]) => apart(a, z) < 0.01)
       .map(([, a, b]) => apart(a, b));
-    expect(needles.length).toBe(7);
+    // A snowflake has six arms.
+    expect(needles.length).toBe(6);
     expect(Math.max(...needles)).toBeLessThan(12);
   });
 
@@ -78,7 +79,7 @@ describe("an ultimate's parts, as they begin and end", () => {
         if ((falls !== 5 && falls !== 6) || alpha <= 0.02) continue;
         shown++;
         expect(stem).toBe(0);
-        const off = Math.hypot(tail.x - z.x, (tail.y - z.y) / 0.82) / z.radius;
+        const off = Math.hypot(tail.x - z.x, tail.y - z.y) / z.radius;
         expect(off).toBeLessThan(1.05);
       }
     }
@@ -378,9 +379,12 @@ describe("an ultimate's parts, as they begin and end", () => {
     }
     expect(Math.max(...frames.flat().map((c) => c[2]))).toBeGreaterThan(9);
     frames.slice(1).forEach((now, i) => {
-      for (const [x, y, wide] of frames[i])
+      // Small, or faded, or some of each.
+      for (const [x, y, wide, , strong] of frames[i])
         if (!now.some((c) => apart({ x, y }, { x: c[0], y: c[1] }) < 14))
-          expect(wide, `at ${Math.round(x)}, frame ${i}`).toBeLessThan(4);
+          expect(wide * strong, `at ${Math.round(x)}, frame ${i}`).toBeLessThan(
+            4,
+          );
     });
   });
 

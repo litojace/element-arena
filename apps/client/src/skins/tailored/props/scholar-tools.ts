@@ -1,16 +1,16 @@
 import {
   dot,
-  flat,
   group,
   line,
   path,
   type Pt,
 } from "../../../champion-redesign/kit";
 import type { Kit } from "../types";
+import { LONG_LIFE } from "./long-life";
 
 /**
  * What a village scholar (ông đồ) writes New Year wishes with: a big brush
- * with a bamboo handle, and red paper on two rods with one word on it.
+ * with a bamboo handle, and red paper on two rods with one round word on it.
  */
 const INK = "#1c1526",
   RED = { lit: "#ff6a4c", base: "#dc2a2a", deep: "#8f1220" },
@@ -27,7 +27,7 @@ export function writingBrush(k: Kit, foot: Pt, tip: Pt) {
     .join("");
   return group(
     // The loop it is hung up by.
-    line("M0 0Q-7 -4 -9 1Q-8 5 0 0", "#c4242a", 1.6) +
+    line("M0 0Q-5.4 -3.4 -6.8 .8Q-6 4 0 0", "#c4242a", 1.6) +
       path(
         `M0 -2.6H${neck.toFixed(1)}V2.6H0Q-1.8 0 0 -2.6Z`,
         k.linear(
@@ -72,10 +72,6 @@ export function writingBrush(k: Kit, foot: Pt, tip: Pt) {
   );
 }
 
-/** "Tâm" (heart), the word asked for most, in four sweeps of the brush. */
-const TAM =
-  "M-7.4 -5Q-3 -7.6 1.6 -6M-3.4 -6Q-5.6 0 -4 3.4Q-3 5 -1.6 3.4M3 0Q-.4 -1.4 -.8 1.8Q0 4.4 2.8 1.6L3.2 .2Q2.8 3.6 4.4 3.4M.2 -2.8L1.8 -5L3.6 -2.8M5 3.4L5.4 .6Q6.6 -.6 6.8 3M6.8 1.2Q8.2 -.8 8.4 3Q8.6 -1 10 1Q10 3.6 11.6 2.8";
-
 export interface HangingWord {
   /** The middle of its upper rod. */
   from: Pt;
@@ -86,6 +82,19 @@ export interface HangingWord {
   back?: boolean;
   small: boolean;
 }
+/**
+ * The word, its middle at 0: long life in the round, the one that is the same
+ * from either side, since a view may be another one mirrored.
+ */
+const word = ({ tall, back, small }: Omit<HangingWord, "from">) => {
+  const ink = back ? RED.deep : INK,
+    faint = back ? 0.5 : 1;
+  return group(
+    line(LONG_LIFE, ink, small ? 1.9 : 1.5, faint) +
+      `<circle r="8.6" fill="none" stroke="${ink}" stroke-width="1.3" opacity="${faint}"/>`,
+    `translate(0 ${tall / 2}) scale(.86)`,
+  );
+};
 export function hangingWord(
   k: Kit,
   { from, tall, seen = 1, back, small }: HangingWord,
@@ -117,17 +126,7 @@ export function hangingWord(
           GOLD,
           1,
           0.9,
-        ) +
-          group(
-            back
-              ? group(
-                  line(TAM, RED.deep, 2.2, 0.5),
-                  "translate(3 0) scale(-1 1)",
-                )
-              : line(TAM, INK, small ? 2.8 : 2.2),
-            `translate(-1.4 ${tall * 0.46}) scale(.9 1.1)`,
-          ) +
-          (small || back ? "" : flat(`M5 ${tall - 9.6}h3.6v3.6h-3.6Z`, GOLD)),
+        ) + word({ tall, back, small }),
       ) +
       rod(0) +
       rod(tall),

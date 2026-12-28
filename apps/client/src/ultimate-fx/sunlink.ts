@@ -8,14 +8,14 @@ import { TAU, ease, hash, type G } from "../fx-kits";
 import { CREAM, GOLD, glitter, healPlus } from "../fx-bits/light";
 import { clamp01, pop } from "../skins/fx-timing";
 import { hold, type Moment } from "./held";
-import { SQ, floorArc, leaf, type Pt } from "./solids";
+import { SQ, leaf, discArc, type Pt } from "./solids";
 
 /**
  * Sunbara · Sunlink: "Link your sun to the ally nearest your aim." A slim
  * ribbon of sunlight rolls out from the yuzu on Sunbara's head to the ally's
  * feet, little suns roll along it, and where it lands a sunflower opens and
  * turns under the ally while it heals. When the link ends the ribbon rolls
- * itself up toward the ally and the flower closes.
+ * itself up toward the ally, and it and the flower fade: nothing shrinks.
  *
  * battle/arena-scene.ts says each frame who is linked (`holdSunlink`); a
  * ribbon no longer held rolls up where it last hung (held.ts).
@@ -64,11 +64,12 @@ function drawRibbon(fx: Fx, { held, age, gone: rolled }: Moment<Ends>) {
     now = fx.reduced ? 0 : fx.time,
     out = fx.reduced ? 1 : ease(clamp01(age / OUT)),
     self = Math.hypot(held.tx - held.x, held.ty - held.y) < 4,
-    open =
-      pop(clamp01(self ? age / 0.3 : (age - OUT * 0.8) / 0.3)) *
-      (1 - smoothstep(0.5, 1, rolled));
-  sunflower(fx, at, fx.reduced ? 1 - rolled : open, now / 2400);
-  if (self) sunsRound(fx, at, open, now);
+    open = fx.reduced
+      ? 1
+      : pop(clamp01(self ? age / 0.3 : (age - OUT * 0.8) / 0.3)),
+    shown = fx.reduced ? 1 - rolled : 1 - smoothstep(0.5, 1, rolled);
+  sunflower(fx, at, open, now / 2400, shown);
+  if (self) sunsRound(fx, at, open, now, shown);
   else {
     const path = pathOf(r, len);
     // It lets go slowly: its roll grows as it comes away from the yuzu.
@@ -118,10 +119,12 @@ function band(
   b: number,
   now: number,
 ) {
-  if (b - a < 0.002) return;
+  if (b - a < 0.002 || a >= 0.8) return;
   // Behind both of them, so it never covers a face.
   const g = fx.stand(Math.min(r.y, r.ty) + WORLD_ART.fighterFeet - 16),
     n = 26,
+    // It fades while there is still a good length of it.
+    shown = 1 - smoothstep(0.45, 0.8, a),
     // The last of it as it rolls up goes thin, not as a splinter.
     last = Math.min(1, (b - a) / 0.3),
     // A slow wave runs along it from Sunbara to the ally, still at its ends.
@@ -170,7 +173,7 @@ function band(
       return { x: p.x - (r.ty - r.y) * d, y: p.y + (r.tx - r.x) * d };
     });
   fx.floorSolid
-    .fillStyle(0x3a2412, 0.13)
+    .fillStyle(0x3a2412, 0.13 * shown)
     .fillPoints([...shadeEdge(-1), ...shadeEdge(1).reverse()], true);
   // Strip by strip, none over another, so what is behind shows evenly.
   const strip = (
@@ -184,7 +187,7 @@ function band(
       g.fillStyle(
         // Lit where it turns up to the sky, deeper where it turns away.
         color(0.5 + 0.5 * Math.cos(wave(t))),
-        alpha * solidAt(t),
+        alpha * solidAt(t) * shown,
       ).fillPoints([up[i], up[i + 1], down[i + 1], down[i]], true);
     }
   };
@@ -207,35 +210,35 @@ function band(
   strip(shade, low, (turn) => mixColour(0xff9420, 0xffb52e, turn));
   // The last of a roll goes as it runs out: small, then nothing.
   const small = (left: number) => Math.min(1, left / 0.12);
-  if (b < 1) roll(g, at(b), (4.5 + 4 * (1 - b)) * small(1 - b), now);
-  if (a > 0) roll(g, at(a), (4.5 + 3.5 * a) * small(a) * small(1 - a), -now);
+  if (b < 1) roll(g, at(b), (4.5 + 4 * (1 - b)) * small(1 - b), now, shown);
+  if (a > 0) roll(g, at(a), (4.5 + 3.5 * a) * small(a), -now, shown);
   // The suns ride its upper edge from Sunbara to the ally, rolling.
   const count = fx.lavish ? 4 : 2;
   for (let i = 0; i < count; i++) {
     const t = (now / 1300 + (i + 0.5) / count) % 1,
       // Small where it comes and goes, also at an end that rolls up or out.
-      shown =
-        last * smoothstep(0, 0.2, t - a) * (1 - smoothstep(-0.1, 0, t - b));
-    if (shown <= 0) continue;
+      big = last * smoothstep(0, 0.2, t - a) * (1 - smoothstep(-0.1, 0, t - b));
+    if (big <= 0) continue;
     const p = at(t);
     littleSun(
       g,
-      { x: p.x, y: p.y - HALF * widthAt(t) - 4 * shown },
-      5.5 * shown,
+      { x: p.x, y: p.y - HALF * widthAt(t) - 4 * big },
+      5.5 * big,
       t * 14,
+      shown,
     );
   }
   // One is its clasp: what it holds on to the flower with.
   const clasp = smoothstep(0.9, 1, b) * last;
-  littleSun(g, at(b), 5 * clasp, now / 900);
+  littleSun(g, at(b), 5 * clasp, now / 900, shown);
 }
 
 /** The part still rolled up: the end of a roll of ribbon. */
-function roll(g: G, p: Pt, r: number, turn: number) {
+function roll(g: G, p: Pt, r: number, turn: number, alpha: number) {
   if (r < 0.5) return;
-  g.fillStyle(INK, 1).fillCircle(p.x, p.y, r + 1.4);
-  g.fillStyle(YELLOW, 1).fillCircle(p.x, p.y, r);
-  g.lineStyle(1.5, ORANGE, 1).strokePoints(
+  g.fillStyle(INK, alpha).fillCircle(p.x, p.y, r + 1.4);
+  g.fillStyle(YELLOW, alpha).fillCircle(p.x, p.y, r);
+  g.lineStyle(1.5, ORANGE, alpha).strokePoints(
     Array.from({ length: 18 }, (_, i) => {
       const a = turn / 40 + i * 0.62,
         d = r * (1 - i / 18);
@@ -245,30 +248,30 @@ function roll(g: G, p: Pt, r: number, turn: number) {
 }
 
 /** A small sun: a face of light and eight rays, turned by `turn`. */
-function littleSun(g: G, p: Pt, r: number, turn: number) {
-  if (r < 1) return;
+function littleSun(g: G, p: Pt, r: number, turn: number, alpha: number) {
+  if (r < 1 || alpha <= 0) return;
   const star = (d: number, dent: number) =>
     Array.from({ length: 16 }, (_, i) => {
       const a = turn + (i * TAU) / 16,
         k = i % 2 ? dent : d;
       return { x: p.x + Math.cos(a) * k, y: p.y + Math.sin(a) * k };
     });
-  g.fillStyle(INK, 1).fillPoints(star(r * 1.75, r * 1.15), true);
-  g.fillStyle(ORANGE, 1).fillPoints(star(r * 1.48, r * 0.92), true);
-  g.fillStyle(YELLOW, 1).fillCircle(p.x, p.y, r * 0.92);
-  g.fillStyle(CREAM, 1).fillCircle(p.x - r * 0.2, p.y - r * 0.24, r * 0.5);
+  g.fillStyle(INK, alpha).fillPoints(star(r * 1.75, r * 1.15), true);
+  g.fillStyle(ORANGE, alpha).fillPoints(star(r * 1.48, r * 0.92), true);
+  g.fillStyle(YELLOW, alpha).fillCircle(p.x, p.y, r * 0.92);
+  g.fillStyle(CREAM, alpha).fillCircle(p.x - r * 0.2, p.y - r * 0.24, r * 0.5);
 }
 
-/** A sunflower lying open on the floor, `open` 0 to 1. */
-function sunflower(fx: Fx, at: Pt, open: number, turn: number) {
-  if (open <= 0.03) return;
+/** A sunflower lying on the floor: `open` 0 to 1, and `shown` as it goes. */
+function sunflower(fx: Fx, at: Pt, open: number, turn: number, shown: number) {
+  if (open <= 0.03 || shown <= 0) return;
   const g = fx.ground,
     petals = 13,
     point = (a: number, d: number): Pt => ({
       x: at.x + Math.cos(a) * d * open,
       y: at.y + Math.sin(a) * d * open * SQ,
     });
-  g.fillStyle(0x3a2412, 0.24).fillEllipse(
+  g.fillStyle(0x3a2412, 0.24 * shown).fillEllipse(
     at.x + 3,
     at.y + 4,
     96 * open,
@@ -281,40 +284,47 @@ function sunflower(fx: Fx, at: Pt, open: number, turn: number) {
   ])
     for (let i = 0; i < petals; i++) {
       const a = turn + ((i + shift) * TAU) / petals;
-      leaf(g, point(a, 10), point(a, long + 2.5), (half + 2) * open, INK, 1);
-      leaf(g, point(a, 10), point(a, long), half * open, color, 1);
+      leaf(
+        g,
+        point(a, 10),
+        point(a, long + 2.5),
+        (half + 2) * open,
+        INK,
+        shown,
+      );
+      leaf(g, point(a, 10), point(a, long), half * open, color, shown);
     }
   for (const [d, color] of [
     [19, INK],
     [17, BROWN],
     [11, mixColour(BROWN, 0x000000, 0.3)],
   ])
-    g.fillStyle(color, 1).fillEllipse(
+    g.fillStyle(color, shown).fillEllipse(
       at.x,
       at.y,
       d * 2 * open,
       d * 2 * SQ * open,
       28,
     );
-  g.fillStyle(ORANGE, 0.9);
+  g.fillStyle(ORANGE, 0.9 * shown);
   for (let i = 0; i < 12; i++) {
     const p = point(turn + i * 2.4, 3.6 * Math.sqrt(i + 1.5));
     g.fillCircle(p.x, p.y, 1.4 * open);
   }
   // Its warmth on the floor round it.
-  fx.glow(at.x, at.y, 58 * open, GOLD, 0.22, true);
+  fx.glow(at.x, at.y, 58 * open, GOLD, 0.22 * shown, true);
 }
 
 /** Linked to itself: the little suns roll round the flower instead. */
-function sunsRound(fx: Fx, at: Pt, open: number, now: number) {
+function sunsRound(fx: Fx, at: Pt, open: number, now: number, shown: number) {
   if (open <= 0.1) return;
-  floorArc(fx.ground, at.x, at.y, 58, 0, TAU, 3, ORANGE, 0.5 * open);
+  discArc(fx.ground, at.x, at.y, 58, 0, TAU, 3, ORANGE, 0.5 * open * shown);
   const suns = [0, 1, 2]
     .map((i) => now / 700 + (i * TAU) / 3)
     .sort((p, q) => Math.sin(p) - Math.sin(q));
   for (const a of suns) {
     const p = { x: at.x + Math.cos(a) * 58, y: at.y + Math.sin(a) * 58 * SQ };
-    littleSun(fx.stand(p.y), { x: p.x, y: p.y - 8 }, 7.5 * open, a * 6);
+    littleSun(fx.stand(p.y), { x: p.x, y: p.y - 8 }, 7.5 * open, a * 6, shown);
   }
 }
 

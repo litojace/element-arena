@@ -14,6 +14,7 @@ import {
   ARMPIT,
   openAtArmpits,
 } from "../../apps/client/src/skins/garment-line";
+import { drawOlder } from "./older-drawing";
 
 const numbers = (d: string) => (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
 const heights = (d: string) => numbers(d).filter((_, i) => i % 2);
@@ -51,16 +52,24 @@ describe("a garment's line, its sleeves coming out from under it", () => {
       }).layers.body,
       PLUSH_CUT[dir],
     );
-  it("no line parts a shirt from its own sleeves", () => {
-    expect(worn("voltkit-arirang", "down")).toEqual([]);
-    expect(worn("voltkit-arirang", "up")).toEqual([]);
+  describe("on a jersey from before the tailored costumes", () => {
+    drawOlder("voltkit-grand-prix");
+
+    it("no line parts a shirt from its own sleeves", () => {
+      expect(worn("voltkit-grand-prix", "down")).toEqual([]);
+      expect(worn("voltkit-grand-prix", "up")).toEqual([]);
+    });
+
+    it("one goes all the way round a shirt in profile", () => {
+      expect(worn("voltkit-grand-prix", "left").length).toBeGreaterThan(0);
+    });
   });
-  it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
-    expect(worn("shadopus-arirang", "up").length).toBeGreaterThan(0);
-  });
-  it("one goes all the way round a jersey, and round a shirt in profile", () => {
-    expect(worn("terradon-neon-campus", "down").length).toBeGreaterThan(0);
-    expect(worn("voltkit-arirang", "left").length).toBeGreaterThan(0);
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("shadopus-rainy-day");
+
+    it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
+      expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
+    });
   });
 
   it.each(Object.keys(CHAMPION_SKIN_BY_ID))(

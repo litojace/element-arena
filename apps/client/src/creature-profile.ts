@@ -1,6 +1,6 @@
 import { creaturePalette } from "./creature-palette";
 import type { CharacterId } from "@arena/shared";
-import type { CreaturePart, Mood } from "./creature-design";
+import type { AnyMood, CreaturePart } from "./creature-design";
 import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
@@ -17,6 +17,14 @@ export const PROFILE_FACE_PARTS: CreaturePart[] = [
   "flame",
   "hat",
 ];
+/** Draw a profile's face parts that much wider, about the middle. */
+export function widenProfileFace(layers: Record<CreaturePart, string>) {
+  const shift = +(100 - 100 * PROFILE_HEAD_WIDTH).toFixed(3);
+  for (const part of PROFILE_FACE_PARTS)
+    if (layers[part])
+      layers[part] =
+        `<g transform="matrix(${PROFILE_HEAD_WIDTH} 0 0 1 ${shift} 0)">${layers[part]}</g>`;
+}
 /** The drawing and particle landmarks share this side-head width. */
 function profileArtX(dir: string, part: CreaturePart, x: number) {
   return (dir === "left" || dir === "right") &&
@@ -92,7 +100,8 @@ export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
 const TAIL_UNDER_BACK = new Set<CharacterId>(["terradon", "wombolder"]);
 /**
  * Champions that wear their weapon on their back (champion-redesign's
- * BackWeapon): from behind it goes over a cape (`scarf`).
+ * BackWeapon): from behind it goes over a cape (`scarf`), and under what a
+ * costume carries it by (`shoulder`), which stays when a paw draws it.
  */
 const WEAPON_ON_BACK = new Set<CharacterId>(["tidefin"]);
 export function profilePartOrder(
@@ -144,7 +153,16 @@ export function profilePartOrder(
       : ["backpiece", "wings"];
   const under: CreaturePart[] = ring ? ["wings"] : [];
   if (WEAPON_ON_BACK.has(id))
-    return [...lower, ...face, "hat", "wings", "scarf", "backpiece", "tail"];
+    return [
+      ...lower,
+      ...face,
+      "hat",
+      "wings",
+      "scarf",
+      "backpiece",
+      "shoulder",
+      "tail",
+    ];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
     : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];
@@ -153,7 +171,7 @@ export function profilePartOrder(
 interface ProfileDrawing {
   palette: Palette;
   prefix: string;
-  mood: Mood;
+  mood: AnyMood;
   eye: (x: number, ring: string, width: number, height: number) => string;
   /** A Mythical's finish over a glowing eye (Duskveil's, Shadopus's). */
   eyeFinish: (x: number, y: number) => string;

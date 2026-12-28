@@ -1,5 +1,6 @@
 import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
+import { commonMarks } from "../../skins/common-marks";
 import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { laidAlong } from "../back-weapon";
@@ -22,12 +23,12 @@ import { raisedArms } from "./raised-arm";
 const BLUSH = "#ff86ab";
 const SHELL = "#ffdfae";
 type Tones = ReturnType<typeof tonesOf>;
-const tonesOf = (p: Redesign["palette"]) => ({
+const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
   p,
   fur: furOf(p, 0.3),
   belly: mixHex(p.light, "#ffffff", 0.35),
   coral: p.glow,
-  coralDeep: mixHex(p.glow, "#a8265f", 0.5),
+  coralDeep: commonMarks(skin).gillShade ?? mixHex(p.glow, "#a8265f", 0.5),
   coralLit: mixHex(p.glow, "#ffffff", 0.6),
 });
 
@@ -358,6 +359,7 @@ const wornBlade = (k: Kit, t: Tones, dir: RedesignView): string => {
 };
 
 export const tidefinPolished: Redesign = {
+  overBrow: "always",
   palette: {
     light: "#dcfbff",
     mid: "#45cbdf",
@@ -375,9 +377,19 @@ export const tidefinPolished: Redesign = {
   crestStretch: 1.06,
   lowLid: 3,
   groundDrop: 5.2,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, sleeveless }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    skin,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+  }) {
     const k = definitions(prefix),
-      t = tonesOf(palette),
+      t = tonesOf(palette, skin),
       side = dir === "left",
       back = dir === "up";
     const pair = (gills: typeof topGill) =>

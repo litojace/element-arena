@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import { fxFor, type Fx } from "./fx-engine";
-import { ease, type FxKit, type Shot } from "./fx-kits";
+import { ease, type FxKit, type HitShot } from "./fx-kits";
 import { whiteout, whiteoutWindup } from "./ultimate-fx/whiteout";
 /**
  * What a hit of water throws off: droplets that splash and fall. Glacelle's
@@ -51,12 +51,12 @@ function waterHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   splash(fx, x, y, color, 10, 0.9);
-  shot(fx.reduced ? 140 : 340, (k) => {
-    fx.glow(x, y - 18, 34 * (1 - k * 0.4), color, 0.45 * (1 - k));
+  shot(fx.reduced ? 140 : 340, (k, bodyX, bodyY) => {
+    fx.glow(bodyX, bodyY - 18, 34 * (1 - k * 0.4), color, 0.45 * (1 - k));
     fx.shockwave(x, y, 40 * ease(k), k, FOAM, 5);
   });
 }

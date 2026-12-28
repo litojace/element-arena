@@ -13,6 +13,8 @@ export interface Landing<Extra = object> {
   /** Its warning as it last stood, for what a cast doesn't carry. */
   warning?: RaidWarning;
   age: number;
+  /** How long it is drawn at all (s): what it leaves is gone by then. */
+  life?: number;
   landed: number;
   /** What its effect keeps between frames (its broken shapes, its trail). */
   kept: Partial<Extra>;
@@ -49,6 +51,7 @@ export class Landings {
           cast: { ...cast },
           warning: this.warnings.get(cast.id),
           age: cast.age,
+          life: life(cast.kind),
           landed: state.time - cast.age,
           kept: {},
         });

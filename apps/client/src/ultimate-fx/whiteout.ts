@@ -11,6 +11,7 @@ import { warnedAt } from "./floor-edge";
 import { hold, type Moment } from "./held";
 import { keepFew } from "./keep-few";
 import { laidOver } from "./laid-over";
+import { settling } from "./settling";
 import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
 import {
   DRIFT_SIZES,
@@ -43,9 +44,15 @@ const MELTS = 0.8;
 const stills = new StillDrawings<string>(100);
 const HERE: Pt = { x: 0, y: 0 };
 
-/** How big a thing standing on the edge is by now, 0 to 1, and how strong. */
+/**
+ * How big a thing standing on the edge has grown, 0 to 1, how much wider and
+ * higher that is than whole, and as it melts, the share of its height it keeps
+ * and how strong it is (settling.ts).
+ */
 interface Grown {
   share: number;
+  wider: number;
+  height: number;
   alpha: number;
 }
 /** One of them: its drawing, and its picture (storm-pictures.ts). */
@@ -57,20 +64,21 @@ interface Standing {
 /**
  * A drift or a flower as big as it has grown. Once it stands as it will it is
  * a picture. One that grows is drawn anew, but on Low stretched; one that
- * fades is drawn, since a picture would not fade shape by shape as it does.
+ * melts is flattened, never narrower, and drawn, since a picture would not
+ * fade shape by shape as it does.
  */
 function standAt(
   fx: Fx,
   { name, draw, put }: Standing,
   foot: Pt,
-  { share, alpha }: Grown,
-  wider: number,
+  { share, wider, height, alpha }: Grown,
 ) {
   const g = fx.stand(foot.y);
   if (share <= 0.02 || alpha <= 0) return;
-  if (fx.lavish && (share !== 1 || alpha !== 1))
-    return draw(g, foot, share, alpha);
-  if (alpha === 1 && stormPictures.fits(g)) return put(g, foot, share);
+  if (height === 1 && alpha === 1) {
+    if (fx.lavish && share !== 1) return draw(g, foot, share, alpha);
+    if (stormPictures.fits(g)) return put(g, foot, share);
+  }
   stills.put(
     g,
     name,
@@ -78,7 +86,7 @@ function standAt(
     foot.y,
     alpha,
     (g, alpha) => draw(g, HERE, 1, alpha),
-    { wider, higher: share },
+    { wider, higher: share * height },
   );
 }
 
@@ -131,13 +139,7 @@ export function snowfield(g: G, at: Pt, z: Zone, cover: number) {
       p.y += lower;
       return p;
     };
-  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(
-    at.x,
-    at.y,
-    r * 2,
-    r * 2 * SQ,
-    64,
-  );
+  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(at.x, at.y, r * 2, r * 2, 64);
   snow.begin();
   rimShade.begin();
   for (let i = 0; i <= RIM; i++) {
@@ -179,7 +181,7 @@ function ribbon(
       heading = slant + 0.3 * Math.sin(u * 4.4 + seed) - curl * over ** 1.4,
       // Shorter steps as it curls: a tight hook, not a wide loop.
       step = (long / n) * (1 - 0.45 * over),
-      off = Math.hypot(x - z.x, (y - z.y) / SQ) / z.radius,
+      off = Math.hypot(x - z.x, y - z.y) / z.radius,
       half =
         (thick / 2) *
         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
@@ -227,7 +229,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
         fx,
         fighters,
         z,
-        { x: z.x + front * z.radius - long, y: z.y + v * z.radius * SQ },
+        { x: z.x + front * z.radius - long, y: z.y + v * z.radius },
         long,
         4.5 + 10 * hash(s + 6) ** 1.6,
         s,
@@ -265,10 +267,10 @@ function driven(
       k = (now / (620 + 460 * far) + hash(seed + i * 7.3)) % 1,
       x = at.x + (k * 2 - 1) * wide * r,
       // Each on its own wavering way, as light things fly.
-      y = at.y + v * r * SQ - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
+      y = at.y + v * r - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
       long = i % 4 ? 0 : 14 + 20 * far,
       // Only over the storm's own ground, the whole length of it.
-      off = Math.hypot(x - long - at.x, (y - at.y) / SQ) / r,
+      off = Math.hypot(x - long - at.x, y - at.y) / r,
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
         clamp01((1 - off) / 0.12) *
@@ -306,7 +308,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
       wide = Math.sqrt(1 - v * v),
       // Its front bows out where nothing slows it.
       x = z.x + (k * 2 - 1 - 0.18 * v * v) * wide * z.radius,
-      y = z.y + v * z.radius * SQ - 8;
+      y = z.y + v * z.radius - 8;
     fx.soft(
       x,
       y,
@@ -323,7 +325,7 @@ function edge(fx: Fx, at: Pt, r: number, color: number, shown: number) {
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(color, 0.12 * shown)
-      .fillEllipse(at.x, at.y, r * 2, r * 2 * SQ, 64);
+      .fillEllipse(at.x, at.y, r * 2, r * 2, 64);
     floorRing(fx.floorSolid, at, r, 7, DEEP, 0.6 * shown);
     floorRing(fx.floorSolid, at, r, 3, mixColour(color, WHITE, 0.6), shown);
   });
@@ -368,12 +370,6 @@ interface Storm {
   frozen: number;
   left: number;
 }
-/**
- * How solid what stands there is with `left` of it: it melts down solid, or
- * what lies under and behind it would show through, and only the last of it
- * fades, or it would end as specks.
- */
-const solidity = (left: number) => smoothstep(0, 0.35, left);
 /** One thing on the edge or at the middle: where it is from there. */
 interface Thing {
   off: Pt;
@@ -410,14 +406,8 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     things.push({
       off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
       draw: (fx, foot, { piled, left }) => {
-        const share = piled * left;
-        standAt(
-          fx,
-          thing,
-          foot,
-          { share, alpha: solidity(left) },
-          spread(share),
-        );
+        const wider = spread(piled);
+        standAt(fx, thing, foot, { share: piled, wider, ...settling(left) });
       },
     });
   });
@@ -438,9 +428,11 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     things.push({
       off,
       draw: (fx, foot, storm) => {
-        const share = grown(storm) * storm.left,
-          alpha = solidity(storm.left);
-        standAt(fx, thing, foot, { share, alpha }, share);
+        const share = grown(storm);
+        standAt(fx, thing, foot, {
+          ...{ share, wider: share },
+          ...settling(storm.left),
+        });
       },
     });
   };
@@ -467,9 +459,11 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
 /** Frost running out over the floor from the middle as it freezes. */
 function frost(fx: Fx, z: Zone, k: number, alpha: number) {
   if (k <= 0 || alpha <= 0) return;
-  const g = fx.floorSolid;
-  for (let i = 0; i < 7; i++) {
-    const a = ((i + 0.4 * hash(z.id + i)) / 7) * TAU,
+  const g = fx.floorSolid,
+    turned = hash(z.id);
+  // Six arms, evenly apart: it is a snowflake.
+  for (let i = 0; i < 6; i++) {
+    const a = ((i + turned) / 6) * TAU,
       // From nothing: how far out it has run, and how far it will.
       out = ease(k),
       // Short of the snow piled up along the edge.
@@ -482,7 +476,7 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
       for (const side of [-1, 1]) {
         const to = {
           x: from.x + Math.cos(a + side * 0.8) * 24 * (1.1 - share) * k,
-          y: from.y + Math.sin(a + side * 0.8) * 24 * (1.1 - share) * k * SQ,
+          y: from.y + Math.sin(a + side * 0.8) * 24 * (1.1 - share) * k,
         };
         leaf(g, from, to, 1.6, WHITE, 0.8 * alpha);
       }

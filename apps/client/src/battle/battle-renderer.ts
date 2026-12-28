@@ -20,11 +20,13 @@ import {
 } from "../battle-perf";
 import { ArenaScene, Ph, scene, setScene } from "./arena-scene";
 import {
+  frameWork,
   matchErrors,
   setFrameWork,
   setMatchErrors,
   setRaidCameraHudBottom,
 } from "./battle-state";
+import { clearPlates } from "./clear-plates";
 import { soundedChampions } from "./scene-draw";
 import { matchRecordings } from "./match-recordings";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
@@ -32,6 +34,7 @@ import { capGameFrames, type FrameCap, screenHz } from "../frame-cap";
 import { softwareRendering } from "../gpu-check";
 import { graphicsSetting } from "../graphics-quality";
 import { nativeDeviceInfo, nativePlatform } from "../native";
+import { trialAsked } from "../perf/trial/asked";
 import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
 import {
@@ -101,6 +104,7 @@ export function floorBake() {
  * iPhones get at every level.
  */
 export function renderScale() {
+  if (heldDensity !== undefined) return heldDensity;
   const density = Math.min(rendererDensity(), battleQuality.knobs().density);
   // Drawn by the processor (gpu-check.ts) at Low: every pixel costs CPU
   // time, so a large monitor draws the court a little softer rather than
@@ -115,6 +119,8 @@ export function renderScale() {
  * draws at 0.8 (measured: 9.4 → 11.4 fps on a CPU-drawn 1920×1080 browser).
  */
 const SOFTWARE_BATTLE_PIXELS = 1_100_000;
+/** A density held whatever the level says (perf/trial), else undefined. */
+let heldDensity: number | undefined;
 /** The arena box's CSS area, measured when the renderer is sized (never per frame). */
 let arenaCssArea = 0;
 /**
@@ -311,6 +317,8 @@ export function reportBattlePerf() {
   setMatchErrors(0);
   drawnSelf.length = 0;
   if (summary.seconds < PERF_MIN_SECONDS || !myId || !connected) return;
+  // A trial's battle had parts missing: its pace says nothing of the game's.
+  if (trialAsked()) return;
   const nav = navigator as Navigator & { deviceMemory?: number };
   socket.emit("battle-perf", {
     ...summary,
@@ -488,13 +496,16 @@ export function ensureBattleRenderer() {
     () => !$("battle").hidden,
     fitRenderer,
   );
+  if (trialAsked()) void startTrial(gameInstance);
 }
-/** The fight's loop sleeps under the results, which hide the whole court. */
+/** The fight's loop sleeps under the results, which hide the whole court. It
+ *  may sleep mid-fade (an Echo's), so the plates go with it. */
 let resting = false;
 function restUnderResults() {
   if (!stageCovers()) return;
   resting = true;
   gameInstance?.loop.sleep();
+  if (scene) clearPlates(scene);
 }
 /** Another round, a rematch or the way out: it goes on from there. */
 onStateChange(() => {
@@ -502,6 +513,22 @@ onStateChange(() => {
   resting = false;
   syncBattleLoop();
 });
+/** `?perf=1&try=1`: switch parts of the drawing off in turn (perf/trial). */
+async function startTrial(game: Phaser.Game) {
+  const { tryBattle } = await import("../perf/trial/battle-trial");
+  if (game !== gameInstance) return;
+  tryBattle(game, {
+    state: () => state,
+    work: () => frameWork ?? 0,
+    holdDensity: (density) => {
+      heldDensity = density;
+      fitRenderer();
+    },
+    holdLevel: () => battleQuality.pause(),
+    about: () =>
+      `${BUILD} · ${battleQuality.current()} ${renderScale()}× · ${$("game").clientWidth}×${$("game").clientHeight}@${window.devicePixelRatio.toFixed(2)} · ${screenHz(battleFrames) ?? "?"} Hz`,
+  });
+}
 /** A hidden battle canvas must not compete with the menu or Shop preview. */
 export function syncBattleLoop() {
   if (!gameInstance) return;

@@ -13,20 +13,15 @@ import {
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { freePaw } from "../../apps/client/src/skins/free-paw";
-import { RAIN } from "../../apps/client/src/skins/modern-rain";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
+import { HELD_OVERHEAD, KEEPS_DRY as IDS, type KeepsDry } from "./keeps-dry";
 
 vi.mock("phaser", () => ({ default: {} }));
 drawClassic();
 
-/** Champions that keep dry under something on a stick (Rainy Day). */
-const IDS = (Object.keys(RAIN) as CharacterId[]).filter((id) =>
-  ["umbrella", "leaf", "toadstool"].includes(RAIN[id].keep),
-);
 const VIEWS = ["down", "left", "right", "up"] as const;
 type View = (typeof VIEWS)[number];
-const STICK = 'stroke="#7a5a3a"';
 const drawn = (id: CharacterId, dir: View, part: CreaturePart) =>
   creatureSvgRenderer(id, dir, "normal", { skin: `${id}-rainy-day` })(part);
 const sideOf = (dir: View) => ({
@@ -37,45 +32,31 @@ const sideOf = (dir: View) => ({
 beforeEach(() => IDS.forEach((id) => useRedesign(id, POLISHED[id]!)));
 afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
 
-/** The stick's two ends in the picture, its butt last. */
-function stickOf(svg: string) {
-  const [, turn, cx, cy, x, top, foot] =
-    /rotate\((-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\)"><path d="M(-?[\d.]+) (-?[\d.]+)V(-?[\d.]+)"/
-      .exec(svg)!
-      .map(Number);
-  const a = (turn * Math.PI) / 180;
-  const at = (y: number) =>
-    [
-      cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a),
-      cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a),
-    ] as const;
-  return { top: at(top), butt: at(foot) };
-}
+/**
+ * The layer it is on: the free arm's, but Duskveil's far sleeve in profile
+ * goes with its robe, and so does the hand in it.
+ */
+const layerOf = (id: KeepsDry, dir: View) =>
+  id === "duskveil" && (dir === "left" || dir === "right")
+    ? "body"
+    : freePaw({ id, ...sideOf(dir) }).arm;
 
 describe("an umbrella, a leaf or a toadstool on a stick", () => {
   // It was slung on the back: with a paw up in a cheer nothing held it.
   it.each(IDS)("%s holds it in its free paw in every view", (id) => {
-    for (const dir of VIEWS) {
-      const { arm, at } = freePaw({ id, ...sideOf(dir) });
-      for (const other of ["body", "wings", "scarf", "backpiece"] as const)
-        expect(drawn(id, dir, other), `${dir} ${other}`).not.toContain(STICK);
-      const svg = drawn(id, dir, arm);
-      expect(svg, dir).toContain(STICK);
-      const { top, butt } = stickOf(svg),
-        long = Math.hypot(top[0] - butt[0], top[1] - butt[1]),
-        across = (p: readonly [number, number]) =>
-          ((top[0] - butt[0]) * (p[1] - butt[1]) -
-            (top[1] - butt[1]) * (p[0] - butt[0])) /
-          long;
-      // Through the fist, its butt out below it.
-      expect(Math.abs(across(at)), dir).toBeLessThan(1);
-      expect(butt[1] - at[1], dir).toBeGreaterThan(3);
-    }
+    const held = `data-prop="${HELD_OVERHEAD[id]}"`,
+      parts = ["armL", "armR", "body", "wings", "scarf", "backpiece"] as const;
+    for (const dir of VIEWS)
+      expect(
+        parts.filter((part) => drawn(id, dir, part).includes(held)),
+        dir,
+      ).toEqual([layerOf(id, dir)]);
   });
 
   it.each(IDS)("%s: that arm has no raised drawing, the other does", (id) => {
     for (const dir of ["down", "left"] as const) {
-      const { arm } = freePaw({ id, ...sideOf(dir) });
+      const arm = layerOf(id, dir);
+      if (arm === "body") continue;
       expect(raisedArmFits(id, dir, arm, drawn(id, dir, arm))).toBe(false);
     }
     expect(raisedArmFits(id, "down", "armR", "")).toBe(true);
@@ -122,7 +103,9 @@ describe("what it is held up by", () => {
         const bare = most(id, angle, move),
           held = most(id, angle, move, `${id}-rainy-day`),
           at = `${view} ${move}`;
-        expect(held.armL, at).toBeLessThan(0.25);
+        // With the robe, it stays where that is.
+        if (view === "front" || layerOf(id, "left") === "armL")
+          expect(held.armL, at).toBeLessThan(0.25);
         expect(held.armR, at).toBeCloseTo(bare.armR, 1);
         // The strike swung it wide: what it held would have tipped over.
         if (move === "basic") expect(bare.armL, at).toBeGreaterThan(0.4);
@@ -131,22 +114,6 @@ describe("what it is held up by", () => {
 });
 
 describe("the far arm in profile", () => {
-  // With the far arm furthest back, the blade on the far hip lay over its paw.
-  it("closes over the machete on Pangrove's far hip", () => {
-    const BLADE = 'fill="#c9d0da"';
-    useRedesign("pangrove", POLISHED.pangrove!);
-    const render = creatureSvgRenderer("pangrove", "left", "normal", {
-      skin: "pangrove-sky-pirates",
-    });
-    const claws = /<path d="([^"]+)" fill="none"/.exec(
-      creatureSvgRenderer("pangrove", "left", "normal", null)("armL"),
-    )![1];
-    expect(render("wings")).not.toContain(BLADE);
-    const arm = render("armL");
-    expect(arm).toContain(BLADE);
-    expect(arm.indexOf(claws)).toBeGreaterThan(arm.indexOf(BLADE));
-  });
-
   // The stick lay over Terradon's shell and Lumoth's near wing.
   it("is behind what is on the back, but in front of a ring round it", () => {
     const under = (id: CharacterId, part: CreaturePart) => {

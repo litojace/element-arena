@@ -1,7 +1,7 @@
 import type { BackWeapon } from "./back-weapon";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
-import type { CreaturePart, Mood } from "../creature-design";
+import type { AnyMood, CreaturePart } from "../creature-design";
 import type { Palette } from "../creature-palette";
 import { REAR_ARMS_MIRRORED } from "../creature-profile";
 import { designInUse } from "./in-use";
@@ -39,12 +39,13 @@ export interface RedesignContext {
   palette: Palette;
   /** Prefix for every gradient and clip id the drawing defines. */
   prefix: string;
-  mood: Mood;
+  mood: AnyMood;
   /** An eye in the champion's own style, centered on (x, 93). */
   eye: (x: number, ring: string, w: number, h: number) => string;
   /** The brow of a fighting face (mood "focus"): `eye` draws its own. */
   brow: (x: number, w: number, h: number, ink?: string) => string;
-  /** An eye of light as it fights: cut along a lid, a brow of light over it. */
+  /** An eye of light as it fights, or with a story face (art/story-faces.ts):
+   *  cut along a lid, a brow of light over it. */
   lidded: (
     open: string,
     x: number,
@@ -70,13 +71,16 @@ export interface RedesignContext {
   crowned: boolean;
   /** In profile the near ear is drawn over the hat too (skins/ear-and-hat.ts). */
   nearEarInFront: boolean;
-  /** False only in a right view, which shows the champion's right side. */
+  /** False in a right view, which shows the champion's right side, and in a
+   * costume that hides what tells the two apart (TailoredCostume.sidesAlike). */
   leftNear: boolean;
   arms: ArmPose;
   /** What the costume worn puts on the arms (skins/sleeves.ts). */
   sleeve: Sleeve | null;
   /** The cloth its bare arms come out of: a jersey's. Null on the bare body. */
   sleeveless: string | null;
+  /** Its tailored costume draws its arms: their sleeves and their paws. */
+  tailoredArms: boolean;
 }
 /**
  * A costume's sleeve: its cloth, its cuff's color (none where the champion's
@@ -158,6 +162,12 @@ export interface Redesign {
   lowBrow?: number;
   /** How much lower its fighting lid comes, and the brow with it, under a strap (art units). */
   lowLid?: number;
+  /**
+   * What it wears lies right over its brow (goggles, a lens, a brow gem), or
+   * does so seen from the side: a story face's brow keeps under it
+   * (art/story-eye.ts).
+   */
+  overBrow?: "always" | "side";
   /** Where it casts from, if not a soft build's paw: its fin, wing or grip. */
   castHand?: Record<RedesignView, CastHand>;
   /** The most it swings up (radians), for one whose end would hide behind the wings. */

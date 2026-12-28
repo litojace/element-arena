@@ -282,6 +282,8 @@ test("what a scene throws in front of the fighter goes on past the fighter's can
   }, ART);
   expect(across.rows).toBeGreaterThan(20);
   const told = across.light.join(" ");
+  // For the record: how far the edge is from its limit on this machine.
+  console.log("SCENE_SEAM", across.light.slice(56, 65).join(" "));
   // White at half over black, on both sides. At the edge itself a pixel or
   // two may mix the two canvases' samples, never as a gap or a bright line.
   for (const [i, v] of across.light.entries())

@@ -74,12 +74,13 @@ export const soundedChampions = (s: Snapshot) => [
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
 }
-/** The same for a blow, by who dealt it: a hit names them as its source. */
-export function hitSkillColor(
-  hit: Pick<Snapshot["events"][number], "source" | "owner">,
-  fighters: readonly Fighter[] = [],
-) {
-  const by = fighters.find((p) => p.id === (hit.source ?? hit.owner));
+type Blow = Pick<Snapshot["events"][number], "source" | "owner">;
+/** Who dealt a blow: a hit names them as its source, never as its owner. */
+export const dealerOf = (hit: Blow, fighters: readonly Fighter[] = []) =>
+  fighters.find((p) => p.id === (hit.source ?? hit.owner));
+/** A blow's skill colour, by who dealt it. */
+export function hitSkillColor(hit: Blow, fighters?: readonly Fighter[]) {
+  const by = dealerOf(hit, fighters);
   return by && skillColorOf(by);
 }
 /** What all its moves are drawn in: that colour, or its champion's own. */
@@ -119,7 +120,7 @@ export function fighterDepth(y: number) {
 }
 /**
  * Floor (and court block) pixels per world pixel: the battle canvas's own
- * density, in quarter steps. A phone's camera zooms in at most 1.65× on a
+ * density, in quarter steps. A phone's camera zooms in at most 1.2× (PHONE_PVP_ZOOM) on a
  * screen at most ~930 CSS px wide, so the court never needs more texels than
  * that; a flat 2× cost an iPhone two 23 MB copies of a 3200×1800 floor.
  */

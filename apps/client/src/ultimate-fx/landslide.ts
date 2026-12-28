@@ -1,19 +1,29 @@
+import { CRACKED } from "../floor-marks/looks/stone";
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import { dashPath } from "../battle/dash-path";
+import {
+  alongLegs,
+  comesWithin,
+  dashPath,
+  headingAt,
+  onward,
+  type DashLeg,
+} from "../battle/dash-path";
 import { chargeRun, startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
 import { RUN_LATE } from "../fx-bits/run";
 import { SOIL_TONES, heap } from "../fx-bits/soil";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
+import { fillBetween } from "../graphics-list/band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
 import { chargeArrows, chargeLane } from "./charge-lane";
 import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
+import { settling } from "./settling";
 import { comesIn } from "./still-fade";
 
 /**
@@ -32,6 +42,8 @@ const DRY = 0xc2aa8a;
 const FEET = WORLD_ART.fighterFeet;
 /** Half the furrow. */
 const FURROW = 21;
+/** How far to each side of a corner the furrow and the wave turn in. */
+const TURNS = 36;
 /** Seconds the furrow lies open, and the wave takes to settle unbroken. */
 const HEALS = 1.3;
 const SETTLES = 0.35;
@@ -51,10 +63,6 @@ const rolledBy = (fx: Fx, t: number) =>
 const shownAt = (fx: Fx, t: number) => (fx.reduced ? comesIn(t) : 1);
 /** How far out that is, over a blast of `r`. */
 const crestAt = (r: number, rolled: number) => r * (0.2 + 0.74 * rolled);
-
-/** The width of a heap, `up` 0 to 1 of its height: as it rises out of the
- * ground or sinks into it, it is narrow too, and nothing at the last. */
-const narrowed = (up: number) => clamp01(up * 1.8);
 
 /** A boulder, turned by `turn` as it rolls; the light stays where it is. */
 function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
@@ -142,7 +150,8 @@ export function landslideWindup(
 
 /**
  * The wave Wombolder shoves, round the front of whoever runs at `at`:
- * `grown` 0 to 1 of its size, `up` 1 rearing to 0 sunk back.
+ * `grown` 0 to 1 of its size, `risen` 0 to 1 out of the ground, and `left` 1
+ * to 0 as it settles and goes.
  */
 function wave(
   fx: Fx,
@@ -150,9 +159,11 @@ function wave(
   angle: number,
   grown: number,
   now: number,
-  up: number,
+  risen: number,
+  left = 1,
 ) {
-  if (grown <= 0.02 || up <= 0.02) return;
+  const { height, alpha } = settling(Math.min(risen, left));
+  if (grown <= 0.02 || alpha <= 0) return;
   const cos = Math.cos(angle),
     n = fx.lavish ? 7 : 5,
     size = 0.45 + 0.55 * grown,
@@ -163,11 +174,10 @@ function wave(
       foot = onRing(at.x, at.y, 24 + 22 * size, a),
       // It churns: each heap swells and sinks out of step with the next.
       swell = 1 + 0.16 * Math.sin(now / 55 + i * 2.1),
-      h = 46 * size * (1 - 0.45 * t * t) * swell * up;
+      h = 46 * size * (1 - 0.45 * t * t) * swell * height;
     things.push({
       y: foot.y,
-      draw: (g) =>
-        heap(g, foot, 60 * size * narrowed(up), h, cos * 14 * size, i * 5),
+      draw: (g) => heap(g, foot, 60 * size, h, cos * 14 * size, i * 5, alpha),
     });
   }
   const stones = fx.lavish ? 5 : 3;
@@ -178,29 +188,28 @@ function wave(
       t = hash(i * 7 + 2) * 1.4 - 0.7,
       over = Math.sin(run * Math.PI),
       foot = onRing(at.x, at.y, 38 + 22 * run * size, angle + t),
-      r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over) * up;
+      r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over);
     things.push({
       y: foot.y + 4,
       draw: (g) =>
         boulder(
           g,
-          { x: foot.x, y: foot.y - over * 44 * size * up },
+          { x: foot.x, y: foot.y - over * 44 * size * height },
           r,
           (now / 130 + i) * (cos < 0 ? -1 : 1),
-          Math.min(1, over * 3),
+          Math.min(1, over * 3) * alpha,
         ),
     });
   }
   things.sort((p, q) => p.y - q.y);
-  footShade(fx, at.x + cos * 26, at.y + 2, 84 * size, 0.8 * up);
+  footShade(fx, at.x + cos * 26, at.y + 2, 84 * size, 0.8 * alpha);
   for (const { y, draw } of things) draw(fx.stand(y));
 }
 
 /** The furrow behind it: torn earth, a bank thrown up along each side. */
 function furrow(
   fx: Fx,
-  from: Pt,
-  angle: number,
+  way: readonly DashLeg[],
   long: number,
   alpha: number,
   settled: number,
@@ -208,22 +217,22 @@ function furrow(
   // It comes in as it grows, not whole under a foot.
   alpha *= smoothstep(12, 48, long);
   if (alpha <= 0.01) return;
-  const cos = Math.cos(angle),
-    sin = Math.sin(angle),
-    // Always in the same places on the floor: it grows, it doesn't stir.
+  const // Always in the same places on the floor: it grows, it doesn't stir.
     step = 12,
     n = Math.max(2, Math.ceil(long / step)),
     along = (i: number) => Math.min(long, i * step),
     /** How far it is from the nearer of its two ends. */
     inside = (i: number) => Math.min(along(i), long - along(i)),
-    at = (i: number, o: number, up = 0): Pt => {
-      const d = along(i);
-      return {
-        x: from.x + cos * d - sin * o,
-        y: from.y + sin * d + cos * o * SQ - up,
-      };
-    },
     spots = Array.from({ length: n + 1 }, (_, i) => i),
+    line = spots.map((i) => {
+      const { x, y } = alongLegs(way, along(i)) ?? way[0].from,
+        angle = headingAt(way, along(i), TURNS);
+      return { x, y, cos: Math.cos(angle), sin: Math.sin(angle) };
+    }),
+    at = (i: number, o: number): Pt => {
+      const { x, y, cos, sin } = line[i];
+      return { x: x - sin * o, y: y + FEET - 3 + cos * o * SQ };
+    },
     // Banks and all, it comes to a point where it dug in and where it stops:
     // no end is cut off square.
     taper = (i: number) => smoothstep(0, 40, inside(i)),
@@ -236,17 +245,13 @@ function furrow(
     [1, DEEP],
     [0.62, INK],
   ])
-    fx.ground
-      .fillStyle(c, 0.9 * alpha)
-      .fillPoints(
-        [
-          ...spots.map((i) => at(i, half(i, 0) * k)),
-          ...spots.map((i) => at(i, -half(i, 1) * k)).reverse(),
-        ],
-        true,
-      );
+    fillBetween(
+      fx.ground.fillStyle(c, 0.9 * alpha),
+      spots.map((i) => at(i, half(i, 0) * k)),
+      spots.map((i) => at(i, -half(i, 1) * k)),
+    );
   // The banks, the far one first.
-  for (const side of cos * SQ > 0 ? [-1, 1] : [1, -1]) {
+  for (const side of line[n].x > line[0].x ? [-1, 1] : [1, -1]) {
     const high = (i: number) =>
         (5 + 8 * hash(i * 5 + side)) * taper(i) * (1 - 0.45 * settled),
       foot = (i: number, o: number) =>
@@ -256,17 +261,14 @@ function furrow(
         const p = foot(i, 5 + o);
         return { x: p.x, y: p.y - high(i) * lift };
       });
-    const near = spots.map((i) => foot(i, -1)).reverse(),
-      far = spots.map((i) => foot(i, 11)).reverse();
-    floor.fillStyle(INK, alpha);
-    for (const rim of [near, far])
-      floor.fillPoints([...ridge(1 + 0.22, 0), ...rim], true);
-    floor.fillStyle(SOIL, alpha);
-    for (const rim of [near, far])
-      floor.fillPoints([...ridge(1, 0), ...rim], true);
-    floor
-      .fillStyle(CLAY, alpha)
-      .fillPoints([...ridge(1, 0), ...ridge(0.35, -1).reverse()], true);
+    const rims = [-1, 11].map((o) => spots.map((i) => foot(i, o)));
+    for (const [color, lift] of [
+      [INK, 1.22],
+      [SOIL, 1],
+    ])
+      for (const rim of rims)
+        fillBetween(floor.fillStyle(color, alpha), ridge(lift, 0), rim);
+    fillBetween(floor.fillStyle(CLAY, alpha), ridge(1, 0), ridge(0.35, -1));
   }
 }
 
@@ -282,10 +284,10 @@ export function landslideRuns(
   follow?: Follow,
 ) {
   const fx = fxFor(scene),
-    cos = Math.cos(angle),
-    sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
-    path = dashPath({ x, y }, angle, a),
+    { path, legs } = charge,
+    // It is torn up under the front of whoever runs, too.
+    way = onward(legs, 14),
     run = chargeRun(charge, a, follow),
     lasts = a.range / Math.max(1, a.speed) + RUN_LATE + HEALS,
     back = { angle: angle + Math.PI, spread: 0.9 };
@@ -303,7 +305,9 @@ export function landslideRuns(
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
       { head, after: since } = run(t),
-      at = { x: x + cos * head, y: y + sin * head + FEET };
+      heading = headingAt(legs, head, TURNS),
+      ran = alongLegs(legs, head) ?? legs[0].from,
+      at = { x: ran.x, y: ran.y + FEET };
     if (charge.hit) brokeAt ??= t;
     // Its warning goes with a fade once it runs.
     if (t < UNMARKS) {
@@ -313,18 +317,19 @@ export function landslideRuns(
     }
     const broken = brokeAt === undefined ? 0 : t - brokeAt,
       // The crest rolls back over the end of the furrow.
-      buried =
-        charge.metAt === undefined
-          ? Infinity
-          : charge.metAt -
+      buried = charge.met
+        ? comesWithin(
+            way,
+            charge.met,
             // On under its rim: no gap between them as that sinks.
             0.85 *
               crestAt(a.explosion ?? BLAST, rolledBy(fx, broken)) *
-              shownAt(fx, broken);
+              shownAt(fx, broken),
+          )
+        : Infinity;
     furrow(
       fx,
-      { x, y: y + FEET - 3 },
-      angle,
+      way,
       Math.min(head + 14, buried),
       1 - smoothstep(HEALS * 0.55, HEALS, since),
       smoothstep(0, 0.5, since),
@@ -333,25 +338,25 @@ export function landslideRuns(
     wave(
       fx,
       at,
-      angle,
+      heading,
       0.5 + 0.5 * smoothstep(0, 0.6, head / a.range),
       fx.reduced ? 0 : t * 1000,
-      shownAt(fx, t) *
-        (brokeAt === undefined
-          ? 1 - smoothstep(0, SETTLES, since)
-          : 1 - smoothstep(0, BROKEN, broken)),
+      shownAt(fx, t),
+      brokeAt === undefined
+        ? 1 - smoothstep(0, SETTLES, since)
+        : 1 - smoothstep(0, BROKEN, broken),
     );
     if (since > 0 || fx.reduced) return;
     fx.trail(`ls${charge.born}`, 0.03, () => {
       for (const side of [-1, 1])
         rocks(
           fx,
-          at.x - sin * side * 26,
-          at.y - FEET + cos * side * 20,
+          at.x - Math.sin(heading) * side * 26,
+          at.y - FEET + Math.cos(heading) * side * 20,
           1,
           [60, 170],
           [130, 300],
-          { angle: angle + side * 1.9, spread: 0.5, size: [2, 4.5] },
+          { angle: heading + side * 1.9, spread: 0.5, size: [2, 4.5] },
         );
       dust(fx, at.x, at.y - FEET, 1, [20, 60], { size: [10, 16] });
     });
@@ -359,14 +364,14 @@ export function landslideRuns(
 }
 
 /**
- * What is left of the break at `k` of its time: the crest round it sinks
- * first, solid to the last, then the floor it buried goes, so the court never
- * shows through inside a rim that still stands.
+ * What is left of the break at `k` of its time: the crest round it settles and
+ * goes (`rim`, how solid it is, and `height`), the floor it buried never before
+ * it, so the court doesn't show through inside a rim that still stands.
  */
-export const heals = (k: number) => ({
-  rim: 1 - smoothstep(0.55, 0.84, k),
-  buried: 1 - smoothstep(0.8, 1, k),
-});
+export const heals = (k: number) => {
+  const { height, alpha } = settling(1 - smoothstep(0.55, 1, k));
+  return { rim: alpha, height, buried: 1 - smoothstep(0.85, 1, k) };
+};
 
 /** The hit: the wave breaks over the server's whole blast. */
 export function landslideBreaks(
@@ -384,7 +389,8 @@ export function landslideBreaks(
     // It keeps going the way it came: higher and further ahead.
     ahead = (angle: number) =>
       way === undefined ? 0.5 : 0.5 + 0.5 * Math.cos(angle - way);
-  fx.decal({ kind: "crack", x, y, r: r * 0.9, color: INK, life: 4 });
+  // From under the feet of whoever stands there, not from behind its head.
+  fx.mark({ look: CRACKED, x, y: y + FEET, r: r * 0.9, life: 4 });
   fx.shake(300, 0.009);
   rocks(fx, x, y, fx.lavish ? 20 : 10, [r * 0.8, r * 2.6], [220, 520], {
     size: [2.5, 5.5],
@@ -424,7 +430,10 @@ export function landslideBreaks(
       rolled = rolledBy(fx, t),
       shown = shownAt(fx, t),
       left = shown * (1 - smoothstep(0.55, 1, k)),
-      { rim, buried } = heals(k),
+      { rim, height, buried } = heals(k),
+      // It rears as it starts, out of the wave that was there.
+      rears = fx.reduced ? 1 : smoothstep(-0.01, 0.1, t),
+      up = shown * settling(rears).alpha,
       spread = crestAt(r, rolled);
     // The floor it buries: dark and torn at its rim, and dry and pale in the
     // middle, where it is spread thin, so Wombolder stands out on it.
@@ -434,7 +443,7 @@ export function landslideBreaks(
       [0.76, mixColour(SOIL, DRY, 0.5), 0.85],
       [0.64, DRY, 0.85],
     ])
-      fx.ground.fillStyle(c, alpha * buried * shown).fillPoints(
+      fx.ground.fillStyle(c, alpha * buried * up).fillPoints(
         Array.from({ length: 36 }, (_, i) =>
           onRing(
             x,
@@ -456,20 +465,22 @@ export function landslideBreaks(
       // Seen end on at the sides: narrow there, so none lies past the edge.
       const broad = 0.45 + 0.55 * Math.abs(Math.sin(h.a)),
         foot = onRing(x, y, spread * (0.85 + 0.15 * broad), h.a),
-        // Rears as it starts, breaks lower as it widens, then sinks.
-        up = (fx.reduced ? 1 : pop(smoothstep(-0.01, 0.1, t))) * rim,
-        high = (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) * up;
+        // Breaks lower as it widens, then settles.
+        high =
+          (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) *
+          pop(rears) *
+          height;
       things.push({
         y: foot.y,
         draw: (g) =>
           heap(
             g,
             foot,
-            h.w * broad * (0.35 + 0.65 * (spread / r)) * narrowed(up),
+            h.w * broad * (0.35 + 0.65 * (spread / r)),
             high,
             Math.cos(h.a) * (4 + 14 * (1 - rolled)),
             h.seed,
-            shown,
+            up * rim,
           ),
       });
     }

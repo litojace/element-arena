@@ -15,7 +15,7 @@ import {
 import { landmark } from "../../fx-bits/landmarks";
 import { healPlus } from "../../fx-bits/light";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import { SQ, floorArc, onRing, type Pt } from "../../ultimate-fx/solids";
+import { floorArc, onRing, discArc, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { fruitTones, yuzu } from "./yuzu";
 
@@ -28,7 +28,11 @@ const RIM = 30,
   /** The pebbles are down and the water is in by then (s). */
   LAID = 0.3,
   FILLS = 0.42,
-  SINKS = 560;
+  SINKS = 560,
+  /** How long it is there if its data doesn't say (s). */
+  LASTS = 3.5,
+  /** The moment its steam stands at under Reduce motion (s). */
+  STILL = 0.4;
 const WATER = {
     ink: 0x1d4d49,
     deep: 0x4fae9d,
@@ -107,12 +111,12 @@ function water(
     disc = (d: number, dy: number, tone: number, strength: number) =>
       g
         .fillStyle(tone, strength * alpha)
-        .fillEllipse(z.x, z.y + dy, 2 * d, 2 * d * SQ, 56);
+        .fillEllipse(z.x, z.y + dy, 2 * d, 2 * d, 56);
   g.lineStyle(2.4, WATER.ink, 0.6 * alpha).strokeEllipse(
     z.x,
     z.y,
     2 * r,
-    2 * r * SQ,
+    2 * r,
     56,
   );
   // The stones show through it by the shore, where it is shallow.
@@ -170,7 +174,7 @@ function floating(fx: Fx, z: Zone, time: number, full: number, alpha: number) {
       tones,
       alpha,
     );
-    floorArc(
+    discArc(
       g,
       p.x,
       p.y + size * 0.55,
@@ -221,13 +225,16 @@ const springs = drawnMemory<Zone, Stone[]>(
       stones(fx.ground, z, rim, () => 1, left);
       water(fx, z, 1 - 0.14 * ease(k), 0, 0, left);
       floating(fx, z, fx.reduced ? 0 : z.ability.duration, 1, left);
+      // What steam is up thins out where it is.
+      const ends = z.ability.duration || LASTS;
+      steam(fx, z, fx.reduced ? STILL : ends + (k * SINKS) / 1000, left);
     }),
 );
 
 function bath(g: G, z: Zone, progress: number) {
   const fx = fxFor(g.scene),
     a = z.ability,
-    age = progress * (a.duration || 3.5),
+    age = progress * (a.duration || LASTS),
     time = fx.reduced ? 0 : age,
     rim = springs.of(g.scene, z),
     since = age - (a.tickDelay ?? 0.25),
@@ -249,7 +256,7 @@ function bath(g: G, z: Zone, progress: number) {
     water(fx, z, full, beat, time, shows);
   });
   floating(fx, z, time, full, shows);
-  steam(fx, z, fx.reduced ? 0.4 : age, full);
+  steam(fx, z, fx.reduced ? STILL : age, full);
   if (since >= 0) healing(fx, z, Math.floor(since / every), beat);
 }
 

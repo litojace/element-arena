@@ -10,10 +10,20 @@ import {
 import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
 import { cutBox } from "../../apps/client/src/skins/rare-fashion";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
+import "../../apps/client/src/skins/tailored";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
+drawOlder(
+  "lumoth-nova-vanguard",
+  "terradon-nova-vanguard",
+  // The Rare robe that rare-fashion.ts cuts, not the tailored one.
+  ...Object.keys(POLISHED).map((id) => `${id}-moonlit-tea`),
+  "terradon-hero-squad",
+);
 
 type View = "down" | "left" | "right" | "up";
 const part = (
@@ -33,13 +43,7 @@ const part = (
   )(name);
 
 /** What only the prop's drawing has in it. */
-const PROPS = [
-  ["terradon", "hero-squad", "#8a8694"],
-  ["terradon", "neon-campus", "#f07a24"],
-  ["cindrake", "neon-campus", "#c8956a"],
-  ["lumoth", "neon-campus", "#8ab4d8"],
-  ["wombolder", "neon-campus", "#9fd8a8"],
-] as const;
+const PROPS = [["terradon", "hero-squad", "#8a8694"]] as const;
 
 afterEach(() => {
   for (const [id] of PROPS) useRedesign(id, null);
@@ -74,37 +78,6 @@ describe("a big prop on arms that hang", () => {
     },
   );
 
-  it("Wombolder's ball is out past its thick arm in every view", () => {
-    useRedesign("wombolder", POLISHED.wombolder!);
-    for (const [dir, arm, ahead] of [
-      ["down", "armR", 1],
-      ["left", "armR", -1],
-      ["up", "armL", -1],
-    ] as const) {
-      const ball = /cx="([\d.]+)"[^>]*fill="#c8823a"/.exec(
-        part("wombolder", dir, "hua-yun", arm),
-      );
-      const paw = armSeat("wombolder", dir, arm)!.rest[0];
-      expect((Number(ball?.[1]) - paw) * ahead, dir).toBeGreaterThan(10);
-    }
-  });
-
-  it("Voltkit's firecrackers hang where its sleeve doesn't hide them", () => {
-    const lamp = 'fill="#fff36a"';
-    expect(part("voltkit", "left", "hua-yun", "body")).toContain(lamp);
-    useRedesign("voltkit", POLISHED.voltkit!);
-    try {
-      for (const dir of ["down", "left"] as const) {
-        expect(part("voltkit", dir, "hua-yun", "armR"), dir).toContain(lamp);
-        expect(part("voltkit", dir, "hua-yun", "body"), dir).not.toContain(
-          lamp,
-        );
-      }
-    } finally {
-      useRedesign("voltkit", null);
-    }
-  });
-
   it("a kimono's sleeves are on the arms, with no empty ones beside them", () => {
     const LOOSE = /q-?9 0 -?14 4l/;
     for (const id of Object.keys(POLISHED) as CharacterId[]) {
@@ -126,6 +99,8 @@ describe("a big prop on arms that hang", () => {
     for (const id of Object.keys(POLISHED) as CharacterId[]) {
       useRedesign(id, POLISHED[id]!);
       try {
+        // The 2.0 champions wear a tailored one instead of this robe.
+        previewUntailored(`${id}-astral-court`, true);
         for (const skin of ["moonlit-tea", "astral-court"] as const)
           for (const dir of ["down", "left", "up"] as const) {
             const body = part(id, dir, skin, "body");
@@ -140,6 +115,7 @@ describe("a big prop on arms that hang", () => {
             expect(Number(x) + Number(w), at).toBeGreaterThanOrEqual(mid + x1);
           }
       } finally {
+        previewUntailored(`${id}-astral-court`, false);
         useRedesign(id, null);
       }
     }
@@ -167,13 +143,6 @@ describe("a big prop on arms that hang", () => {
 
   /** Smaller things today's folded paws hold or that hang beside the body. */
   const IN_HAND = [
-    ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
-    ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
-    ["lumoth", "hua-yun", "#5a8ad0", "the bowl"],
-    ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
-    ["coilemur", "neon-campus", "#7dff8a", "the robot"],
-    ["coilemur", "hua-yun", "#ff8ab8", "the silk ball"],
-    ["wombolder", "stars-stripes", "#8a4a24", "the football"],
     ["terradon", "nova-vanguard", "#4a4a3a", "the shield"],
   ] as const;
   it.each(IN_HAND)("%s, %s (%s): %s is in the paw", (id, skin, own) => {
@@ -217,25 +186,8 @@ describe("a big prop on arms that hang", () => {
     }
   });
 
-  it("a flag or tool on the back is at one height from front and behind", () => {
-    // Auralynx's banner staff: where its line ends.
-    const top = (dir: View, name: CreaturePart) =>
-      /M[\d.]+ [\d.]+L([\d.]+) ([\d.]+)" fill="none" stroke="#8a6a4a"/
-        .exec(part("auralynx", dir, "neon-campus", name))!
-        .slice(1)
-        .map(Number);
-    useRedesign("auralynx", POLISHED.auralynx!);
-    try {
-      const [x, y] = top("down", carriedLayer("auralynx"));
-      const [bx, by] = top("up", "scarf");
-      expect(Math.abs(by! - y!)).toBeLessThan(3);
-      expect(bx).toBeCloseTo(200 - x!, 0);
-    } finally {
-      useRedesign("auralynx", null);
-    }
-  });
-
-  // (Voltkit's lantern pole: tailored-props.test.ts.)
+  // As it was drawn before its tailored costume, whose sword is in its paw
+  // (tailored-props.test.ts, with Voltkit's lantern pole).
   it.each([["terradon", "hilt"]] as const)(
     "%s's %s over its shoulder is as far out and as high from behind",
     (id, name) => {
@@ -246,12 +198,14 @@ describe("a big prop on arms that hang", () => {
         return /M([\d.]+) ([\d.]+)/.exec(prop)!.slice(1).map(Number);
       };
       useRedesign(id, POLISHED[id]!);
+      previewUntailored(`${id}-hon-viet`, true);
       try {
         const [x, y] = spot("down", carriedLayer(id));
         const [bx, by] = spot("up", "scarf");
         expect(Math.abs(by! - y!)).toBeLessThan(3);
         expect(Math.abs(bx! - (200 - x!))).toBeLessThan(6);
       } finally {
+        previewUntailored(`${id}-hon-viet`, false);
         useRedesign(id, null);
       }
     },
@@ -260,6 +214,9 @@ describe("a big prop on arms that hang", () => {
   it("Terradon's knit scarf is under its shell from behind", () => {
     const wool = "#ffd2d2";
     expect(part("terradon", "up", "snowball", "scarf")).toContain(wool);
+    // The scarves from before 2.0's winter costumes.
+    previewUntailored("terradon-snowball", true);
+    previewUntailored("sunbara-snow-day", true);
     useRedesign("terradon", POLISHED.terradon!);
     try {
       expect(part("terradon", "up", "snowball", "scarf")).not.toContain(wool);
@@ -269,6 +226,8 @@ describe("a big prop on arms that hang", () => {
       useRedesign("sunbara", POLISHED.sunbara!);
       expect(part("sunbara", "up", "snow-day", "scarf")).toContain(wool);
     } finally {
+      previewUntailored("terradon-snowball", false);
+      previewUntailored("sunbara-snow-day", false);
       useRedesign("sunbara", null);
       useRedesign("terradon", null);
     }

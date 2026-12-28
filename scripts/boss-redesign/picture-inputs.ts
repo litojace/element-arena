@@ -29,8 +29,12 @@ export interface ShippedPage {
     | "inkpurr"
     | "snoozaku"
     | "prismell"
+    | "prismell-disco"
     | "lumiwick"
-    | "twins";
+    | "twins"
+    | "twins-plug";
+  /** Files outside its folder that draw some of it, from the client's src/. */
+  also?: readonly string[];
 }
 export const SHIPPED: ShippedPage[] = [
   {
@@ -53,6 +57,7 @@ export const SHIPPED: ShippedPage[] = [
     design: "a",
     look: "story",
     folder: "cragmuff",
+    also: ["art/story-faces.ts", "art/story-mouth.ts"],
   },
   {
     page: "tidelotl-a-raid",
@@ -87,6 +92,19 @@ export const SHIPPED: ShippedPage[] = [
     folder: "prismell",
   },
   {
+    page: "prismell-disco",
+    boss: "prismatail",
+    design: "disco",
+    folder: "prismell-disco",
+    // The solids it is marched from, and the joints it shares with today's.
+    also: [
+      "solids/field",
+      "solids/light",
+      "solids/march",
+      "prismell/shape",
+    ].map((file) => `boss-redesign/${file}.ts`),
+  },
+  {
     page: "lumiwick-a",
     boss: "emberwing",
     design: "a",
@@ -98,19 +116,30 @@ export const SHIPPED: ShippedPage[] = [
     design: "a",
     folder: "twins",
   },
+  {
+    page: "twins-plug",
+    boss: "storm-twins",
+    design: "plug",
+    folder: "twins-plug",
+    // The bolts, their colors and version 1's glow it shares with the last pair.
+    also: ["bolt", "palette", "pieces", "veins"].map(
+      (file) => `boss-redesign/twins/${file}.ts`,
+    ),
+  },
 ];
 
 /** One hash over every file that draws a page. */
-export function inputsHash({ folder }: ShippedPage) {
+export function inputsHash({ folder, also = [] }: ShippedPage) {
   const hash = createHash("sha256");
+  const add = (name: string, path: string) => {
+    hash.update(`${name}\0`);
+    hash.update(readFileSync(path, "utf8").replace(/\r\n/g, "\n"));
+    hash.update("\0");
+  };
   for (const dir of ["kit", folder])
-    for (const file of readdirSync(SOURCE + dir).sort()) {
-      hash.update(`${dir}/${file}\0`);
-      hash.update(
-        readFileSync(`${SOURCE}${dir}/${file}`, "utf8").replace(/\r\n/g, "\n"),
-      );
-      hash.update("\0");
-    }
+    for (const file of readdirSync(SOURCE + dir).sort())
+      add(`${dir}/${file}`, `${SOURCE}${dir}/${file}`);
+  for (const file of also) add(file, `${SOURCE}../${file}`);
   return hash.digest("hex");
 }
 /** Each page's inputs as they were when it was painted. */

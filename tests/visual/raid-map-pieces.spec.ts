@@ -402,7 +402,8 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   expect(count(p.frames, "orbit-star")).toBe(4);
   expect(count(p.frames, "callTile")).toBe(1);
   expect(count(p.frames, "coinS-star")).toBe(1);
-  expect(count(p.frames, /^plaque[LMR]$/)).toBe(3);
+  // One picture, never slices with a seam between them.
+  expect(p.frames.filter((f) => f.startsWith("plaque"))).toEqual(["plaque-3"]);
   expect(count(p.frames, /^coinT-/)).toBe(3);
   await shot(page, info, "som-called");
 

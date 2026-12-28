@@ -1,3 +1,4 @@
+import { holding } from "../../holding";
 import type { TailoredCostume } from "../../types";
 import { armor } from "./armor";
 import { bamboo } from "./bamboo";
@@ -10,20 +11,9 @@ import { sleeves } from "./sleeves";
  * when his iron weapon broke.
  */
 export const CINDRAKE: TailoredCostume = {
-  dress(view) {
-    const worn = sleeves(view),
-      held = bamboo(view);
-    return {
-      ...headwear(view),
-      ...worn,
-      ...(view.arms === "rest" &&
-        Object.fromEntries(
-          Object.entries(held).map(([arm, { under }]) => [
-            arm,
-            { ...worn[arm as "armL" | "armR"], under },
-          ]),
-        )),
-      body: { over: armor(view.dir) },
-    };
-  },
+  dress: (view) => ({
+    ...headwear(view),
+    ...holding(sleeves(view), bamboo(view)),
+    body: { over: armor(view.dir) },
+  }),
 };

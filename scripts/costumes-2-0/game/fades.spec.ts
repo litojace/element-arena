@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { showAskedCast } from "../../../tests/visual/cast";
 import { withFight } from "../../champion-redesign/court/arena-page";
-import { COSTUMED } from "../champions";
+import { COLLECTION, COSTUMED, costumeOf } from "../champions";
 import { onFixedClock } from "./fixed-clock";
 import { ask, cropsOf } from "./versions";
 
@@ -27,7 +27,8 @@ const FRAMES = 72,
 
 for (const id of COSTUMED)
   for (const [name, floor] of Object.entries(FLOORS))
-    test(`fade ${id} ${name}`, async ({ page }) => {
+    test(`fade ${id} ${name}`, async ({ browser, page }) => {
+      await ask(page, "pick", await cropsOf(browser, "pick"));
       await page.setViewportSize({ width: 800, height: 460 });
       await page.route("**/faded-figures", (r) =>
         r.fulfill({
@@ -38,16 +39,22 @@ for (const id of COSTUMED)
       await page.goto("/faded-figures");
       await showAskedCast(page);
       await page.evaluate(
-        async ({ id, floor, strengths }) => {
+        async ({ id, skin, floor, strengths }) => {
+          // Shows what the page was asked for.
+          await import("/redesign.ts" as string);
           const { fadedFigures } = await import("/faded-figures.ts" as string);
-          const skin = { skin: `${id}-hon-viet`, stage: 3 };
           const stage = await fadedFigures(
             strengths.map((_, i) => ({ id, skin, x: 200 + i * 200, y: 260 })),
             { floor },
           );
           stage.pixels(strengths);
         },
-        { id, floor, strengths: STRENGTHS },
+        {
+          id,
+          skin: { skin: costumeOf(id), stage: 3 },
+          floor,
+          strengths: STRENGTHS,
+        },
       );
       await page.screenshot({ path: join(OUT, `fade-${id}-${name}.png`) });
     });
@@ -60,7 +67,7 @@ for (const id of COSTUMED)
         mode: "duel",
         court: "lantern-yard",
         cast: [id, "voltkit"],
-        skins: { name: "hon-viet", ids: [`${id}-hon-viet`] },
+        skins: { name: COLLECTION, ids: [costumeOf(id)] },
         standing: { x: 700, y: 640 },
       },
       "polished",

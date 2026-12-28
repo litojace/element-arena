@@ -1,4 +1,4 @@
-import type { Frame } from "../epic-signature-fx";
+import type { Frame } from "../legend-shapes";
 
 /**
  * Astrabun's ultimate in Hồn Việt: what the jade rabbit does in the moon. A

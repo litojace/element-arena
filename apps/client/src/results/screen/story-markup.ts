@@ -5,7 +5,7 @@
  */
 import { cosmeticPicture } from "../../cosmetic-picture";
 import { t } from "../../i18n";
-import { chestArt } from "../../story/chest-art";
+import { chestArt, type ChestState } from "../../story/chest/chest-art";
 import { esc, price, shardPrice, tag } from "../../ui/components";
 import type { StarGoal, StoryPart } from "../end/view";
 import { num } from "../end/progress";
@@ -33,8 +33,20 @@ const pictures = (items: readonly string[]) =>
   items.length
     ? `<span class="rx-items">${items.map((id) => cosmeticPicture(id)).join("")}</span>`
     : "";
-const chest = ({ stars, paid, titles }: StoryPart["chests"][number]) =>
-  `<li class="rx-chest"><span class="rx-chest-art">${chestArt(false, " story-chest-closed")}${chestArt(true, " story-chest-open")}</span><b>${esc(t("storymap.chest.opening", { n: stars }))}</b><p class="rx-chest-prizes">${[
+/** What happened and its stars, two lines in the string, on the row's one. */
+const chestTitle = (stars: number) =>
+  t("storymap.chest.opening", { n: stars }).replace("\n", " · ");
+/** A chest drawn ready and open, one over the other (chest-reveal.ts). */
+const chestPictures = (chapter: StoryPart["chapter"], stars: number) => {
+  const art = (state: ChestState) =>
+    chapter ? chestArt({ chapter, stars, state, place: "result" }) : "";
+  return `<span class="rx-chest-art">${art("ready")}${art("open")}</span>`;
+};
+const chest = (
+  chapter: StoryPart["chapter"],
+  { stars, paid, titles }: StoryPart["chests"][number],
+) =>
+  `<li class="rx-chest">${chestPictures(chapter, stars)}<b>${esc(chestTitle(stars))}</b><p class="rx-chest-prizes">${[
     paid.coins ? price(paid.coins) : "",
     paid.shards ? shardPrice(paid.shards) : "",
     paid.xp
@@ -45,5 +57,5 @@ const chest = ({ stars, paid, titles }: StoryPart["chests"][number]) =>
   ].join("")}</p></li>`;
 
 /** The first clear's cosmetics, then each chest this win opened. */
-export const prizesMarkup = ({ items, chests }: StoryPart) =>
-  `${pictures(items)}${chests.length ? `<ul class="rx-chests">${chests.map(chest).join("")}</ul>` : ""}`;
+export const prizesMarkup = ({ items, chapter, chests }: StoryPart) =>
+  `${pictures(items)}${chests.length ? `<ul class="rx-chests">${chests.map((c) => chest(chapter, c)).join("")}</ul>` : ""}`;

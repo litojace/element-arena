@@ -3,6 +3,8 @@ import {
   type Snapshot,
   type Vec,
 } from "../../../../packages/shared/src/index";
+import { Shoves, slideMs } from "../battle/shove";
+import type { Push } from "./measured-push";
 type Pose = Vec & { angle: number };
 type Frame = {
   time: number;
@@ -47,11 +49,28 @@ export const INTERPOLATION = {
   /** Seconds to close a playhead error at the rate limits above. */
   settle: 0.25,
   resync: 0.5,
+  /**
+   * A step this long between two snapshots, pushes aside, is a blink or a
+   * swap (px): the pushes before it don't follow the fighter there. A dash
+   * covers about 30.
+   */
+  leap: 90,
 };
 
-/** Render remote positions slightly behind the server timeline to absorb jitter. */
+/**
+ * Render remote positions slightly behind the server timeline to absorb jitter.
+ *
+ * A push moves a fighter in one server tick, so between two snapshots it
+ * would be drawn as a leap of a frame or two (Shell Up's 300 px, 26 Dec
+ * 2026). The frames keep the positions without their pushes, and each push is
+ * drawn apart as a slide (Shoves), from the moment the leap would have begun.
+ */
 export class InterpolationBuffer {
+  /** The snapshots to play, positions without their pushes (`shoves`). */
   frames: Frame[] = [];
+  private shoves = new Map<string, Shoves>();
+  /** The newest snapshot's pushes: what was `due` before each. */
+  private newest = new Map<string, { due: Vec; start: Vec }>();
   /** received - time·1000 for recent arrivals (ms). */
   private arrivals: number[] = [];
   private offset = 0;
@@ -68,16 +87,23 @@ export class InterpolationBuffer {
   }
   clear() {
     this.frames = [];
+    this.shoves.clear();
+    this.newest.clear();
     this.arrivals = [];
     this.offset = 0;
     this.playhead = -Infinity;
     this.clock = -Infinity;
     this.target = INTERPOLATION.initial;
   }
-  add(state: Snapshot, received: number) {
+  /** `pushes`: how far this snapshot's hits pushed whom (measured-push.ts). */
+  add(state: Snapshot, received: number, pushes?: ReadonlyMap<string, Push>) {
+    const last = this.frames.at(-1);
+    this.newest.clear();
     const players: Frame["players"] = {};
-    for (const p of state.players)
-      players[p.id] = { x: p.x, y: p.y, angle: p.angle, vx: p.vx, vy: p.vy };
+    for (const p of state.players) {
+      const { x, y } = this.withoutPushes(p, last, pushes?.get(p.id));
+      players[p.id] = { x, y, angle: p.angle, vx: p.vx, vy: p.vy };
+    }
     this.frames.push({ time: state.time, received, players });
     // About 0.8 s of history at 30 snapshots a second.
     if (this.frames.length > 24) this.frames.shift();
@@ -110,6 +136,46 @@ export class InterpolationBuffer {
       );
     }
   }
+  /** A fighter's new position, its new push taken out to be drawn apart. */
+  private withoutPushes(p: Vec & { id: string }, last?: Frame, push?: Push) {
+    const was = last?.players[p.id];
+    let shoves = this.shoves.get(p.id);
+    if (last && was && push) {
+      if (!shoves) this.shoves.set(p.id, (shoves = new Shoves()));
+      this.newest.set(p.id, { due: shoves.due, start: push.start });
+      const ms = slideMs(Math.hypot(push.x, push.y));
+      shoves.add(push.x, push.y, last.time, ms);
+    }
+    if (!shoves) return p;
+    const at = shoves.without(p);
+    if (last && was)
+      if (Math.hypot(at.x - was.x, at.y - was.y) > INTERPOLATION.leap)
+        shoves.cut(last.time);
+    return at;
+  }
+  /** How far a fighter's pushes have been drawn, all told (Shoves.slid). */
+  slid(id: string): Vec | undefined {
+    return this.shoves.get(id)?.slid;
+  }
+  /**
+   * What `slid` reads once the body is drawn where a hit of the newest
+   * snapshot struck it, at `spot`: not yet, while an earlier push (or the
+   * throw that landed there) is still being drawn.
+   */
+  slidAt(id: string, spot: Vec): Vec | undefined {
+    const pushed = this.newest.get(id);
+    if (!pushed) return this.shoves.get(id)?.due;
+    const { due, start } = pushed;
+    return { x: due.x + spot.x - start.x, y: due.y + spot.y - start.y };
+  }
+  /** Is some push of this fighter not drawn in full yet (Shoves.pending)? */
+  pending(id: string) {
+    return this.shoves.get(id)?.pending ?? false;
+  }
+  /** Is a push of this fighter being drawn now (Shoves.sliding)? */
+  sliding(id: string) {
+    return this.shoves.get(id)?.sliding ?? false;
+  }
   /** Advance the playhead once per distinct clock reading. */
   private advance(now: number, delay: number) {
     const last = this.frames.at(-1)!;
@@ -137,6 +203,13 @@ export class InterpolationBuffer {
     return this.playhead;
   }
   sample(id: string, now: number, delay = this.target): Pose | undefined {
+    const pose = this.unpushed(id, now, delay);
+    const shoves = pose && this.shoves.get(id);
+    if (!shoves) return pose;
+    return { ...shoves.drawn(pose, this.playhead, now), angle: pose.angle };
+  }
+  /** Where a fighter is at the playhead, its pushes aside. */
+  private unpushed(id: string, now: number, delay: number): Pose | undefined {
     const last = this.frames.at(-1);
     if (!last) return;
     const target = this.advance(now, delay);

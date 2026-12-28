@@ -95,33 +95,54 @@ export const renderRecording = (
   bus: number,
 ) => renderRecordings([{ recording, level, at: 0 }], bus);
 
-/** A recording to play `at` s, tuned and cut off as the game would (audio.ts). */
-interface Play {
+/** One recorded sound of a mix, as the game's effects play it. */
+export interface PlayedRecording {
   recording: AudioBuffer;
   level: number;
+  /** When it plays, s. */
   at: number;
+  /** The ratio it plays at (audio.ts callPitch). */
   pitch?: number;
+  /** Cut short this long after it began, s. */
   cut?: number;
 }
 
-/** Render recorded sounds, each `at` s, through one effects bus. */
-export async function renderRecordings(plays: readonly Play[], bus: number) {
-  const ends = plays.map((p) => p.at + p.recording.duration / (p.pitch ?? 1));
+/** Something else that plays into the bus, its times `lead` s later. */
+export type Behind = (
+  ctx: OfflineAudioContext,
+  out: AudioNode,
+  lead: number,
+) => void;
+
+/**
+ * Render recorded sounds, each `at` s, through one effects bus, with what
+ * goes on `behind` them (a comic's place), for `seconds` at least.
+ */
+export async function renderRecordings(
+  plays: readonly PlayedRecording[],
+  bus: number,
+  { behind, seconds = 0 }: { behind?: Behind; seconds?: number } = {},
+) {
+  const ends = plays.map(
+    (p) => p.at + p.recording.duration / Math.min(1, p.pitch ?? 1),
+  );
   const ctx = new OfflineAudioContext(
     1,
-    Math.ceil(RATE * (LEAD + Math.max(0, ...ends) + 0.15)),
+    Math.ceil(RATE * (LEAD + Math.max(seconds, ...ends) + 0.15)),
     RATE,
   );
   const out = outputOf(ctx, bus);
+  behind?.(ctx, out, LEAD);
   for (const p of plays) {
     const source = ctx.createBufferSource();
     source.buffer = p.recording;
+    source.playbackRate.value = p.pitch ?? 1;
     const gain = ctx.createGain();
     gain.gain.value = p.level;
-    source.playbackRate.value = p.pitch ?? 1;
-    const at = LEAD + p.at;
-    source.connect(gain).connect(p.cut ? cutShort(ctx, out, at + p.cut) : out);
-    source.start(at);
+    source
+      .connect(gain)
+      .connect(p.cut ? cutShort(ctx, out, LEAD + p.at + p.cut) : out);
+    source.start(LEAD + p.at);
   }
   return withoutLead(await ctx.startRendering());
 }
@@ -169,11 +190,8 @@ function loudest50(data: Float32Array) {
   }
   return loudest;
 }
-/**
- * Loudest 50 ms through 300 Hz – 9 kHz and in full (dBFS RMS; in full, its
- * first channel), and the peak (dBFS).
- */
-export async function measure(buffer: AudioBuffer) {
+/** `buffer` as a phone's speaker lets it through: 300 Hz to 9 kHz. */
+async function throughAPhone(buffer: AudioBuffer) {
   const ctx = new OfflineAudioContext(1, buffer.length, RATE);
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -191,15 +209,46 @@ export async function measure(buffer: AudioBuffer) {
   }
   node.connect(ctx.destination);
   source.start();
-  const phone = (await ctx.startRendering()).getChannelData(0);
+  return (await ctx.startRendering()).getChannelData(0);
+}
+/** Its highest peak, dBFS. */
+function peakOf(buffer: AudioBuffer) {
   let peak = 0;
   for (let ch = 0; ch < buffer.numberOfChannels; ch++)
     for (const v of buffer.getChannelData(ch))
       peak = Math.max(peak, Math.abs(v));
+  return db(peak * peak);
+}
+/**
+ * Loudest 50 ms through 300 Hz – 9 kHz and in full (dBFS RMS; in full, its
+ * first channel), and the peak (dBFS).
+ */
+export async function measure(buffer: AudioBuffer) {
   return {
-    phoneDb: db(loudest50(phone)),
+    phoneDb: db(loudest50(await throughAPhone(buffer))),
     fullDb: db(loudest50(buffer.getChannelData(0))),
-    peakDb: db(peak * peak),
+    peakDb: peakOf(buffer),
+  };
+}
+
+/** The 50 ms of `data` in the middle of them all, by loudness, as power. */
+function median50(data: Float32Array) {
+  const win = Math.round(RATE * 0.05),
+    powers: number[] = [];
+  for (let at = 0; at + win <= data.length; at += win)
+    powers.push(
+      data.subarray(at, at + win).reduce((sum, v) => sum + v * v, 0) / win,
+    );
+  return powers.sort((a, b) => a - b)[powers.length >> 1];
+}
+/** A sound that goes on (a story's bed): as it mostly is, and at its most. */
+export async function measureSteady(buffer: AudioBuffer) {
+  const phone = await throughAPhone(buffer);
+  return {
+    phone: db(median50(phone)),
+    phoneMost: db(loudest50(phone)),
+    full: db(median50(buffer.getChannelData(0))),
+    peak: peakOf(buffer),
   };
 }
 

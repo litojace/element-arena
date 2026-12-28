@@ -2,7 +2,9 @@
 // lane onto a cushion of cloud. The down is still coming down when the next
 // one lands.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
-import { clearsAt, leftOf } from "../kit/aftermath";
+import { CRACKED } from "../../floor-marks/looks/stone";
+import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
+import { drawMark } from "../kit/floor-mark";
 import type { BossCast } from "../../boss-performance";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
@@ -12,7 +14,11 @@ import { DREAM } from "./palette";
 import { drawTrunk } from "./trunk";
 import type { Lane } from "./trunk-line";
 
-export const SLAM_LIFE = 1.4;
+export const SLAM_LIFE = AFTERMATH;
+/** How far the floor splits, of the lane it struck: how wide, and from where to where. */
+const SPLIT = { wide: 0.85, from: 0.16, to: 0.98 };
+/** How long the down thrown up takes to come down (s). */
+const DOWN_LIFE = 1.2;
 /** The share of its warning when it starts to come down. */
 const FALLS = 0.92;
 
@@ -42,6 +48,20 @@ function struck({ fx }: Stage, c: Lane, alpha: number) {
     .fillCircle(c.x, c.y, c.radius)
     .fillCircle(c.tx, c.ty, c.radius);
 }
+/** The tiles under it, split down the middle of the lane. */
+function split(stage: Stage, hit: Landing) {
+  const { x, y, tx, ty, radius } = hit.cast,
+    { wide, from, to } = SPLIT;
+  drawMark(stage, hit, {
+    look: CRACKED,
+    dark: DREAM.fur[0],
+    x: mix(x, tx, from),
+    y: mix(y, ty, from),
+    r: radius * wide,
+    angle: Math.atan2(ty - y, tx - x),
+    long: Math.hypot(tx - x, ty - y) * (to - from),
+  });
+}
 /** The cushion of cloud it lands on, squeezed out on both sides of it. */
 function cushion(stage: Stage, c: BossCast, age: number, left: number) {
   const pairs = stage.low ? 3 : 6,
@@ -70,6 +90,7 @@ function cushion(stage: Stage, c: BossCast, age: number, left: number) {
 export function drawSlam(stage: Stage, hit: Landing) {
   const { cast: c, age } = hit,
     left = leftOf(age, clearsAt(hit, stage.state));
+  split(stage, hit);
   struck(stage, c, 1 - smooth((age - 0.05) / 0.35));
   cushion(stage, c, age, left);
   // It lies a moment, and draws back into its face.
@@ -85,7 +106,7 @@ export function drawSlam(stage: Stage, hit: Landing) {
       age - 0.06 - i * 0.05,
       stage.low ? 2 : 5,
       c.id + i * 40,
-      SLAM_LIFE - 0.2,
+      DOWN_LIFE,
     );
   }
 }

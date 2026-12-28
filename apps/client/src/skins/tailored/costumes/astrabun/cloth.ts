@@ -2,6 +2,13 @@ import { fabric } from "../../fabric";
 
 /** Astrabun's outline in this skin. */
 export const INK = "#23573f";
+/** Its own white paw. */
+export const PAW = {
+  lit: "#ffffff",
+  mid: "#f6faf6",
+  deep: "#c2e8d6",
+  ink: INK,
+};
 /** The robe: white silk, violet in the shade like the moon's own light. */
 export const MOON = fabric("silk", "#f4f0f8", {
     light: "#ffffff",

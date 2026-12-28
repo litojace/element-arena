@@ -81,7 +81,7 @@ export const CRAGMUFF_A: CragmuffDesign = {
   build: buildOf(MEASURES, vec(0, 128, 88), vec(0, 102, -98)),
   pieces: (look) =>
     look === "story"
-      ? storyPieces(cragmuffPieces(MEASURES))
+      ? storyPieces(cragmuffPieces(MEASURES), MEASURES)
       : cragmuffPieces(
           look === "ascendant"
             ? { ...MEASURES, materials: ASCENDANT }

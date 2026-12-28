@@ -23,7 +23,7 @@ import { comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 
 // The story mode's world map (apps/client/src/story/world/; docs/story/
-// 04-systems.md on claude/story-design, sections 6–8): PLAY's Story tile
+// 04-systems.md on claude/story-design, sections 6–8): PLAY's story card
 // opens it; the eight regions round the Spire, chapter 1's card with
 // Continue, its trail of stops, a stop's card with Play, and the World
 // Notebook. The harness is a development build, so story screens are
@@ -118,7 +118,7 @@ function shapeProblems(page: Page) {
     // counts, the trail's stops and pips, the marks and the total.
     const pieces = [
       ...screen.querySelectorAll<HTMLElement>(
-        ".wm-disc, .wm-name, .wm-region .wm-count, .wm-total, .wm-mark, .wm-dot, .wm-pips, .wm-stop-name",
+        ".wm-disc, .wm-name, .wm-note, .wm-region .wm-count, .wm-total, .wm-mark, .wm-dot, .wm-pips, .wm-stop-name",
       ),
     ].map((e) => ({ e, r: e.getBoundingClientRect() }));
     pieces.forEach((a, i) =>
@@ -386,6 +386,75 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       expect(errors).toEqual([]);
     });
   });
+
+/** What stands beside the chosen region's name with under 1 px between: a
+ *  renderer that draws letters a hair wider lays one on the other. */
+const nameNeighbours = (page: Page) =>
+  page.evaluate(() => {
+    const name = document.querySelector(".wm-region.is-picked .wm-name")!,
+      a = name.getBoundingClientRect();
+    return [
+      ...document.querySelectorAll<HTMLElement>(
+        ".wm-region:not(.is-picked) :is(.wm-count, .wm-note)",
+      ),
+    ].flatMap((e) => {
+      const b = e.getBoundingClientRect(),
+        across = Math.max(b.left - a.right, a.left - b.right),
+        down = Math.max(b.top - a.bottom, a.top - b.bottom);
+      return b.width && across < 1 && down < 0
+        ? [`"${name.textContent}" / "${e.textContent}": ${across.toFixed(2)}`]
+        : [];
+    });
+  });
+
+/** The map once every chapter is out: seven open regions, `picked` chosen. */
+async function openEveryRegion(page: Page, picked: number) {
+  await page.evaluate((picked) => {
+    const regions = [
+      ...document.querySelectorAll<HTMLElement>(".wm-region"),
+    ].filter((r) => r.dataset.wmRegion !== "8");
+    const count = document.querySelector(".wm-region .wm-count")!;
+    for (const r of regions) {
+      r.classList.remove("is-locked");
+      r.classList.toggle("is-picked", r.dataset.wmRegion === String(picked));
+      r.querySelector(".wm-lock")?.remove();
+      if (!r.querySelector(".wm-count")) r.append(count.cloneNode(true));
+      r.querySelector(".wm-count")!.lastChild!.textContent = "24 / 24";
+    }
+  }, picked);
+}
+// Chapter 2's two-line name pushed its stars under chapter 1's medallion
+// (22 Dec), and seven names don't fit a phone: every region's name and stars
+// fit the smallest phone with every chapter out, whichever one is chosen.
+for (const size of SIZES)
+  for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
+    test.describe(`every region open at ${size.name} in ${lang}`, () => {
+      test.use({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      test("no name or star count covers another", async ({ page }, info) => {
+        await start(page, size, lang);
+        await openMap(page);
+        for (let picked = 1; picked <= 7; picked++) {
+          await openEveryRegion(page, picked);
+          if (picked === 2)
+            await snap(page, info, `story-map-all-${size.name}-${lang}`);
+          expect(
+            (await shapeProblems(page)).map((p) => `${picked} picked: ${p}`),
+          ).toEqual([]);
+          expect(await nameNeighbours(page)).toEqual([]);
+          expect(
+            await layoutProblems(page, {
+              inset: size.inset,
+              phone: size.phone,
+            }),
+          ).toEqual([]);
+        }
+        await expectMarksWhole(page, `story-map-all-${size.name}-${lang}`);
+      });
+    });
 
 // The Plaza's south gate is the Trailhead while story screens are allowed:
 // "Story" over the flower arch, and the interact button opens the world

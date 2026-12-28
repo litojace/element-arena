@@ -26,16 +26,21 @@ const EARED = [
 ] as const;
 /** A full crown the ears grow out of at the top: the hat keeps its shape. */
 const FULL_CROWNS = [
+  "astrabun-sky-pirates",
   "voltkit-sky-pirates",
   "glacelle-sky-pirates",
   "auralynx-alma-mexicana",
   "auralynx-rainy-day",
   "glacelle-rainy-day",
+  "glacelle-alma-mexicana",
+  // Wide brims: both ears stand up behind the crown.
+  "astrabun-alma-mexicana",
+  "pyranda-alma-mexicana",
+  "astrabun-stars-stripes",
+  "auralynx-stars-stripes",
 ];
 drawClassic();
-afterEach(() =>
-  [...EARED, "cindrake" as const].forEach((id) => useRedesign(id, null)),
-);
+afterEach(() => EARED.forEach((id) => useRedesign(id, null)));
 
 const drawn = (id: CharacterId, dir: Facing, skin?: string) => {
   useRedesign(id, POLISHED[id]!);
@@ -62,11 +67,7 @@ describe("the near ear and a hat", () => {
 
   it.each([
     ...collection("grand-prix"),
-    ["astrabun", "astrabun-sky-pirates"] as const,
-    ["astrabun", "astrabun-stars-stripes"] as const,
     ["voltkit", "voltkit-rainy-day"] as const,
-    ["auralynx", "auralynx-stars-stripes"] as const,
-    ["glacelle", "glacelle-alma-mexicana"] as const,
     ["coilemur", "coilemur-hon-viet"] as const,
     ["pyranda", "pyranda-chestnut-grove"] as const,
     ["voltkit", "voltkit-goldmend"] as const,
@@ -100,26 +101,6 @@ describe("the near ear and a hat", () => {
     expect(drawn(id, "left", skin).ears).toBe("");
   });
 
-  it("leaves Voltkit's long white ribbon over the ear", () => {
-    const { ears, flame } = drawn("voltkit", "left", "voltkit-arirang");
-    expect(ears.indexOf("data-over-ear")).toBeGreaterThan(
-      ears.indexOf("near-ear"),
-    );
-    expect(flame).not.toContain("data-over-ear");
-  });
-
-  // Cindrake's horn grows from the side of its head: every other band and
-  // helmet went round under it already.
-  it("puts Cindrake's racing helmet on under its near horn", () => {
-    const { head, hat, flame } = drawn(
-      "cindrake",
-      "left",
-      "cindrake-grand-prix",
-    );
-    expect(head).toContain("skin-modern-racing");
-    expect(hat + flame).not.toContain("skin-modern-racing");
-  });
-
   // It leant back off the head as it cheered, and the skull's line showed
   // twice at its root.
   it("holds an ear that comes out of a hat at its root", () => {
@@ -138,7 +119,7 @@ describe("the near ear and a hat", () => {
       }
       return most;
     };
-    expect(swing("astrabun-sky-pirates")).toBeLessThanOrEqual(0.04);
+    expect(swing("astrabun-grand-prix")).toBeLessThanOrEqual(0.04);
     // A bare head's go on as they did.
     expect(swing()).toBeGreaterThan(0.1);
   });

@@ -2,7 +2,8 @@ import type { TailoredCostume } from "../../types";
 import { gown } from "./gown";
 import { headwear } from "./headwear";
 import { sashes } from "./sashes";
-import { wingCaps } from "./wing-caps";
+import { wingCaps } from "../../wing-caps";
+import { SLEEVES } from "./wing-caps";
 
 /**
  * Mystowl "Liền Chị Quan Họ": a singer of Bắc Ninh's love duets in three
@@ -14,7 +15,7 @@ export const MYSTOWL: TailoredCostume = {
     const { dir } = view;
     return {
       ...headwear(view),
-      wings: { over: wingCaps(dir) },
+      wings: { over: wingCaps(dir, SLEEVES) },
       body: { over: (k) => gown[dir](k) + sashes(dir)(k) },
     };
   },

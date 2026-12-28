@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { REWARD_ITEMS } from "../../packages/shared/src/journey";
-import { openLobby } from "./helpers";
+import { REWARD_ITEMS, STORY_FRAMES } from "../../packages/shared/src/journey";
+import { openLobby, openWardrobe, settle, snap } from "./helpers";
 
 // How far each portrait frame reaches beyond its portrait (ring, crest,
 // ornaments), as a share of the portrait's width. The player card keeps that much room around your avatar whatever you wear
@@ -99,3 +99,58 @@ test("every portrait frame fits the room the player card keeps for it", async ({
   expect(over).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+// The Wardrobe's Frame slot is the smallest box that shows a worn frame, and
+// it cuts what hangs past it: the Coilworks tram lost its roof there.
+for (const size of [
+  { width: 667, height: 375 },
+  { width: 1440, height: 900 },
+])
+  test(`the Wardrobe's Frame slot shows a worn frame whole at ${size.width}x${size.height}`, async ({
+    browser,
+  }, info) => {
+    const phone = size.width < 1000;
+    const context = await browser.newContext({
+      viewport: size,
+      isMobile: phone,
+      hasTouch: phone,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript((frame) => {
+        (window as any).__raids = {
+          loadout: { frame },
+          bosses: {},
+          clears: 0,
+          highestPeril: 0,
+          bestSeconds: null,
+          titles: [],
+          cosmetics: [frame],
+        };
+      }, STORY_FRAMES.c7.id);
+      const errors = await openLobby(page);
+      await openWardrobe(page);
+      const slot = page.locator('[data-fit-slot="frame"] .fit-slot-art');
+      const portrait = slot.locator(".portrait-frame");
+      await expect(portrait).toBeVisible();
+      await settle(page);
+      await snap(page, info, `frame-slot-${size.width}x${size.height}`);
+      const room = await portrait.evaluate((el) => {
+        const p = el.getBoundingClientRect();
+        const b = el.closest(".fit-slot-art")!.getBoundingClientRect();
+        return {
+          top: (p.top - b.top) / p.width,
+          bottom: (b.bottom - p.bottom) / p.width,
+          left: (p.left - b.left) / p.width,
+          right: (b.right - p.right) / p.width,
+        };
+      });
+      for (const side of Object.keys(ROOM) as (keyof typeof ROOM)[])
+        expect(room[side], `room ${side} of the slot's portrait`)
+          // Half a pixel of a 15 px portrait.
+          .toBeGreaterThanOrEqual(ROOM[side] - 0.03);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

@@ -1,11 +1,12 @@
 // What makes the Flame Ring Lumiwick's great one, on High and Medium: it draws
-// embers in before it goes, a crown of fire leaps up under it, and the wreath
+// embers in before it goes, its fire leaps up under it, and the wreath
 // lights the floor and lets embers up behind it as it runs.
 import { EMBERWING as E } from "../../../../../packages/shared/src/raid";
-import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import { clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
-import { drawFlame, drawScraps, FOOT } from "./lantern";
+import { placesRound } from "../../fire/ring";
+import { drawScraps, FOOT } from "./lantern";
 import { LANTERN } from "./palette";
 
 interface Round {
@@ -19,11 +20,8 @@ const IN = 14,
 /** How long an ember behind it is seen (s), and how high it gets (px). */
 const EMBER = 0.8,
   RISES = 95;
-/** The crown: its flames, how tall, and how long it stands (s). */
-const CROWN = 10,
-  TALL = 3,
-  STANDS = 0.5;
-export const CROWN_LIFE = 1.1;
+/** How long what it throws up is seen (s). */
+export const BURST_LIFE = 1.1;
 
 /** Half as wide as a drop of hot wax is painted (px): an ember is a small one. */
 const BEAD = 7;
@@ -70,37 +68,20 @@ export function drawBreath(stage: Stage, x: number, y: number, k: number) {
     true,
   );
 }
-/** It breathes out: a crown of tall flames, thrown open. */
-export function drawCrown(
+/** It breathes out: a flash of light, and scraps of burning paper. */
+export function drawBurst(
   stage: Stage,
   { x, y, id }: { x: number; y: number; id: number },
   age: number,
 ) {
-  const high =
-      smooth(age / 0.08) * (1 - smooth((age - 0.16) / (STANDS - 0.16))),
-    r = 46 + 95 * easeOut(age / STANDS);
-  if (high > 0.02) {
-    for (let i = 0; i < CROWN; i++) {
-      const a = ((i + 0.4 * hash(id + i)) / CROWN) * TAU;
-      drawFlame(
-        stage,
-        x + Math.cos(a) * r,
-        y + FOOT + Math.sin(a) * r * 0.7,
-        0,
-        {
-          size: TALL * (0.7 + 0.4 * hash(id + i * 3)) * high,
-          lean: Math.cos(a) * 0.5,
-          seed: i,
-        },
-      );
-    }
+  const high = smooth(age / 0.08) * (1 - smooth((age - 0.16) / 0.34));
+  if (high > 0.02)
     stage.glow(x, y + FOOT, 165, LANTERN.flame[1], 0.78 * high, true);
-  }
   drawScraps(
     stage,
     thrownRound(x, y + FOOT, 40, 14, [150, 380], [140, 330], id),
     age,
-    CROWN_LIFE,
+    BURST_LIFE,
     20,
   );
 }
@@ -109,18 +90,21 @@ export function drawCrown(
  * flames and the smaller their light, so it covers no more of the screen.
  */
 export const spreadOf = (radius: number) => smooth((radius - 170) / 230);
+/** How far apart its lights lie on the floor, at least (px). */
+const LIT = 130;
 /** The light of its flames on the floor. */
 export function lightWreath(
   stage: Stage,
-  flames: readonly { x: number; y: number; size: number; seed: number }[],
+  { x, y, radius }: Round,
   high: number,
   spread: number,
 ) {
   const r = mix(66, 42, spread);
-  // The same ones as long as it runs, so its light never jumps.
-  for (const f of flames)
-    if (hash(f.seed * 3) < 0.3)
-      stage.glow(f.x, f.y, r, LANTERN.flame[1], 0.42 * f.size * high, true);
+  for (const { a, grown } of placesRound(radius, LIT).spots) {
+    const at = { x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius };
+    if (stage.sees(at.x, at.y, r))
+      stage.glow(at.x, at.y, r, LANTERN.flame[1], 0.42 * grown * high, true);
+  }
 }
 /** Embers let up where it ran, each staying where it was dropped. */
 export function drawWake(stage: Stage, { x, y, radius }: Round) {

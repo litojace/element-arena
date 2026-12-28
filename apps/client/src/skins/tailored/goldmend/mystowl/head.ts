@@ -5,7 +5,8 @@ import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
 import { beads, gloss, goldLine, tile } from "../../vestment/porcelain";
 import { stone } from "../../vestment/stone";
-import { constellation, INK, moon, NIGHT, spark, WARE } from "./ware";
+import { constellation, spark } from "../../vestment/stars";
+import { INK, moon, NIGHT, WARE } from "./ware";
 
 /**
  * The oracle's hood: night silk drawn close over the head, open round the

@@ -25,29 +25,33 @@ const HELD =
 
 const made = new WeakMap<RigAsset[], RigAsset[]>();
 
+/** A part with nothing in its hands, under a name of its own; `foundHeld` is
+ *  told of each piece it held. */
+export function emptied(a: RigAsset, foundHeld?: () => void): RigAsset {
+  const svg = atob(a.url.slice(SVG.length)).replace(HELD, () => {
+    foundHeld?.();
+    return "";
+  });
+  const key = a.key + EMPTY;
+  artWidths.set(key, a.width);
+  artOrigins.set(key, [a.originX, a.originY]);
+  return { ...a, key, url: SVG + btoa(svg) };
+}
+
 /** The champion's own look, empty-handed: every facing's textures. */
 export function emptyHandedAssets(champion: CharacterId): RigAsset[] {
   const own = rigAssets(champion);
   const known = made.get(own);
   if (known) return known;
   let held = 0;
-  const assets = own.map((a) => {
-    const svg = atob(a.url.slice(SVG.length)).replace(HELD, () => {
-      held++;
-      return "";
-    });
-    const key = a.key + EMPTY;
-    artWidths.set(key, a.width);
-    artOrigins.set(key, [a.originX, a.originY]);
-    return { ...a, key, url: SVG + btoa(svg) };
-  });
+  const assets = own.map((a) => emptied(a, () => held++));
   if (!held)
     throw new Error(`empty-hands: ${champion}'s art marks nothing it holds`);
-  const emptied = (key: string) => key + EMPTY,
+  const renamed = (key: string) => key + EMPTY,
     ownLook = (key: string) =>
       key.startsWith(`rig-${champion}-`) && !key.includes("~");
-  renameMirrored(own, emptied);
-  renameEmpty(ownLook, emptied);
+  renameMirrored(own, renamed);
+  renameEmpty(ownLook, renamed);
   made.set(own, assets);
   return assets;
 }

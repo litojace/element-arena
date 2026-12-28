@@ -109,7 +109,7 @@ export async function openMatch(
   const context = await browser.newContext({
     ...(baseURL ? { baseURL } : {}),
     viewport: VIEW,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: Number(process.env.DSF) || 2,
     isMobile: true,
     hasTouch: true,
   });
@@ -127,7 +127,7 @@ export async function openMatch(
   await page.addInitScript(() => {
     (window as any).__realNow = performance.now.bind(performance);
     // A browser remembers 250 loads unless told to; the harness makes more.
-    performance.setResourceTimingBufferSize(5000);
+    performance.setResourceTimingBufferSize(20_000);
     (window as any).__loaded = () =>
       real("resource").map((r: PerformanceEntry) => r.name);
     const real = performance.getEntriesByType.bind(performance);
@@ -250,6 +250,15 @@ export async function seat(
       const emit = w.__emit;
       w.__emit = (ev: string, data: any) => {
         if (ev === "input") w.__sentSeq = data?.seq ?? w.__sentSeq;
+        // A seat kept turned one way aims that way too: the client turns your
+        // own fighter from its own input, at the foe, and the two would take
+        // turns, picture by picture.
+        const held = facing[seats[0]!.facing!];
+        if (ev === "input" && held !== undefined) {
+          const { x, y } = a.players[0];
+          data.aimX = x + Math.cos(held) * 200;
+          data.aimY = y + Math.sin(held) * 200;
+        }
         emit?.(ev, data);
       };
       let strolled = 0;
@@ -332,6 +341,19 @@ export const cast = (page: Page, slot: Slot) =>
     slot,
   );
 export const castUltimate = (page: Page) => cast(page, ULT_SLOT);
+
+/** Which way each fighter is drawn at this moment, by its id. */
+export const drawnFacings = (
+  page: Page,
+): Promise<Record<string, string | undefined>> =>
+  page.evaluate(() => {
+    const scene = (window as any).__battle.scene.scenes.find(
+      (s: any) => s.positions,
+    );
+    return Object.fromEntries(
+      [...scene.positions].map(([id, at]: [string, any]) => [id, at.looks]),
+    );
+  });
 
 /** Where a fighter's feet are on the page, and page pixels per world unit. */
 export const onPage = (page: Page, id: string) =>

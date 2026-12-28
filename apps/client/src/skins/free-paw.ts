@@ -49,4 +49,7 @@ const HELD_UP = 'data-held-up="1"';
  * wave or a strike (animation/assets.ts `holdsUp`), or it would tip over.
  */
 export const heldUp = (svg: string) => `<g ${HELD_UP}>${svg}</g>`;
+/** An arm drawn with the body it plays before: it lets go with the paws
+ *  (plaza/plaza-empty-paw.ts). */
+export const playing = (svg: string) => `<g data-playing="1">${svg}</g>`;
 export const isHeldUp = (svg: string) => svg.includes(HELD_UP);

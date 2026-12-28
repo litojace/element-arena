@@ -72,23 +72,65 @@ for (const name of ["duel-win", "raid-four"])
   test(`${name}: a live victory scene stands around its winner, behind it`, async ({
     page,
   }) => {
-    await playOut(page, end(name), { ...PHONE, victory: "meteor-finale" });
-    const place = page.locator(".rx-actor > .stage-scene-place");
-    await expect(place).toBeVisible();
-    const { scene, box, fighter, over } = await place.evaluate((el) => {
-      const actor = el.parentElement!,
-        size = (e: Element) => {
-          const { width, height } = e.getBoundingClientRect();
-          return { width, height };
-        },
-        z = (e: Element) => Number(getComputedStyle(e).zIndex);
-      return {
-        scene: size(el.querySelector("canvas")!),
-        box: size(el),
-        fighter: size(actor),
-        over: z(actor.querySelector(".lobby-fighter-art")!) > z(el),
+    // Measured in the page in every frame it shows: on a slow machine it is
+    // over before the end has been played out (CI, 27 Dec 2026).
+    await page.addInitScript(() => {
+      const size = (e: Element) => {
+        const { width, height } = e.getBoundingClientRect();
+        return { width, height };
       };
+      const z = (e: Element) => Number(getComputedStyle(e).zIndex);
+      // What the stage and its winner did, each change with its time: why no
+      // scene came.
+      const story: string[] = ((window as any).__winnerStory = []);
+      let last = "";
+      const note = () => {
+        const stage = document.querySelector(".rx-stage");
+        const winner = stage?.querySelector(".rx-actor[data-mood='win']");
+        const art = winner?.querySelector<HTMLElement>(".fighter-rig-stage");
+        const place = winner?.querySelector(":scope > .stage-scene-place");
+        const now = [
+          stage?.className ?? "no stage",
+          winner?.className ?? "no winner",
+          `wears ${decodeURIComponent(art?.dataset.previewLook ?? "")}`,
+          `rig ${art?.dataset.rigState} ${art?.className}`,
+          `drawing ${art?.dataset.rendering}`,
+          `scene ${place ? (place.checkVisibility() ? "shown" : "hidden") : "none"}`,
+        ].join(" | ");
+        if (now !== last)
+          story.push(`${Math.round(performance.now())}: ${now}`);
+        last = now;
+      };
+      const look = () => {
+        requestAnimationFrame(look);
+        note();
+        const el = document.querySelector(".rx-actor > .stage-scene-place");
+        if (!el?.checkVisibility()) return;
+        const actor = el.parentElement!;
+        (window as any).__winnerScene = {
+          scene: size(el.querySelector("canvas")!),
+          box: size(el),
+          fighter: size(actor),
+          over: z(actor.querySelector(".lobby-fighter-art")!) > z(el),
+        };
+      };
+      requestAnimationFrame(look);
     });
+    await playOut(page, end(name), { ...PHONE, victory: "meteor-finale" });
+    await page
+      .waitForFunction(() => (window as any).__winnerScene, null, {
+        timeout: 20_000,
+      })
+      .catch(() => {});
+    const { seen, story } = await page.evaluate(() => ({
+      seen: (window as any).__winnerScene,
+      story: [
+        `graphics ${localStorage.getItem("ea-graphics")}, motion ${document.documentElement.dataset.motion ?? "full"}`,
+        ...((window as any).__winnerStory as string[]),
+      ],
+    }));
+    expect(seen, `no scene:\n${story.join("\n")}`).toBeTruthy();
+    const { scene, box, fighter, over } = seen;
     expect(box).toEqual(fighter);
     expect(scene.height).toBeGreaterThan(fighter.height);
     expect(scene.width).toBeGreaterThan(fighter.width);

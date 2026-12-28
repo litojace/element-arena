@@ -13,6 +13,8 @@ import {
   type MoveStage,
 } from "../../apps/client/src/animation/champion-moves";
 
+import { plainWave } from "../../apps/client/src/animation/plain-wave";
+
 /**
  * Each champion's own entrance and victory (champion-moves.ts) keeps the
  * rules written at the top of that file. The rig clamps the head and a
@@ -48,7 +50,7 @@ function play(move: Move, t: number, calm = false, before = -1) {
       return [name, part];
     }),
   ) as Record<MovePartName, MovePart>;
-  const out = { dx: 0, dy: 0, sx: 1, sy: 1, spin: 0, accents: 0, p };
+  const out = { dx: 0, dy: 0, sx: 1, sy: 1, spin: 0, accents: 0, seen: 1, p };
   const stage: MoveStage = {
     t,
     calm,
@@ -68,7 +70,9 @@ function play(move: Move, t: number, calm = false, before = -1) {
     },
     mood: () => {},
     shut: () => {},
-    fade: () => {},
+    fade: (alpha) => {
+      out.seen *= alpha;
+    },
     sway: (speed, phase = 0) => (calm ? 0 : Math.sin(t * speed + phase)),
     passed: (at) => !calm && before < at && t >= at,
     accent: (_kind, count) => {
@@ -175,6 +179,16 @@ describe("champion moves", () => {
       expect(total).toBeLessThanOrEqual(16);
     });
   }
+  it("keeps the winner in sight while a victory's scene stands tallest", () => {
+    // A Mythical's sword or plate is at its height from about 1.2 s
+    // (skins/mythic-moments/): Duskveil had blinked out of it.
+    for (const [id, move] of Object.entries(VICTORIES))
+      for (let t = 1.2; t <= 3; t += 1 / 60)
+        expect(
+          play(move!, t).seen,
+          `${id} at ${t.toFixed(2)}s`,
+        ).toBeGreaterThan(0.95);
+  });
   it("keeps the head its own size while the body squashes", () => {
     const part = (x: number, y: number) => {
       const q: MovePart = {
@@ -212,5 +226,23 @@ describe("champion moves", () => {
       Object.keys(VICTORIES).sort(),
     );
     expect(Object.keys(ENTRANCES)).toHaveLength(18);
+  });
+});
+
+describe("the plain wave (a shadow's, in a story comic)", () => {
+  it("begins standing, swings a raised arm both ways, and only leans", () => {
+    expect(play(plainWave, 0).p.armR.rotation).toBeCloseTo(0);
+    const arms: number[] = [];
+    for (let t = 0.3; t < 2; t += 0.02) {
+      const at = play(plainWave, t);
+      arms.push(at.p.armR.rotation);
+      expect(Math.abs(at.spin)).toBeLessThan(MAX_TURN);
+      expect([at.dx, at.dy, at.accents]).toEqual([0, 0, 0]);
+    }
+    expect(Math.max(...arms)).toBeLessThan(-1.3);
+    expect(Math.max(...arms) - Math.min(...arms)).toBeGreaterThan(0.7);
+    // Reduce motion: raised, and still.
+    const [a, b] = [1, 1.3].map((t) => play(plainWave, t, true));
+    expect(a.p.armR.rotation).toBeCloseTo(b.p.armR.rotation);
   });
 });

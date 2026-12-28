@@ -280,7 +280,11 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
   a.add("me", "tester", o.character ?? "voltkit");
   a.add("target-ABC123", "Training target");
   a.resetPractice();
-  if (o.arena) a.arenaId = o.arena;
+  // Another court than practice's own: drawn from the page's copy of it.
+  if (o.arena) {
+    a.arenaId = o.arena;
+    a.practiceCourt = a.courtSent = undefined;
+  }
   if (o.pos)
     [a.players[0].x, a.players[0].y, a.players[1].x, a.players[1].y] = o.pos;
   const me = a.players[0],

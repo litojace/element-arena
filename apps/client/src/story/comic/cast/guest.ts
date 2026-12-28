@@ -9,7 +9,8 @@
  */
 import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
-import type { Mood } from "../../../creature-design";
+import type { Gaze } from "../../../art/story-faces";
+import type { AnyMood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Room } from "../still-sheet";
@@ -23,13 +24,22 @@ export interface RigFrame {
   /** Rig units a second, 0 standing. */
   speed: number;
   /** Its face, or undefined for the one its move brings. */
-  mood: Mood | undefined;
+  mood: AnyMood | undefined;
+  /** Where its eyes look on the reader's screen, if not where its face does. */
+  gaze?: Gaze;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
+  /** How high it is over the ground on its way, percent of the panel. */
+  aloft?: number;
+  /** How much is left of the shadow a Keeper's own drawing has under it, 0
+   *  to 1 (comic-timing.ts ownShadeAt). */
+  ownShade?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
@@ -111,9 +121,14 @@ export interface Guest {
   keeper?: true;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
-   * a long shadow.
+   * a long shadow, a wide body.
    */
   room?: Partial<Room>;
+  /**
+   * In a `light` it draws its shadow itself: it is sized and stood by its
+   * body, measured in none (comic-actors.ts inOwnLook).
+   */
+  ownShadow?: true;
   /** The painted pictures it always has with it (carried.ts). */
   pictures?: readonly string[];
   /** What it carries, and where on it (carried.ts). */

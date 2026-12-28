@@ -1,14 +1,9 @@
-import {
-  dot,
-  flat,
-  line,
-  smooth,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { bodice } from "../../bodice";
 import { drape, type Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
+import { buttons, placket, standCollar } from "../../five-panel";
 import { fading, fold, headShade, seam } from "../../folds";
 import type { Kit } from "../../types";
 import { GAUZE, GOLD, INK, SHADE, WHITE } from "./cloth";
@@ -127,49 +122,7 @@ const rims = (on: Drape) =>
 /** A gauze edge: its turned hem, twice as dark, and the light on its fold. */
 const edge = (d: string) =>
   line(d, GAUZE.deep, 5) + line(d, GAUZE.light, 1, 0.8);
-/**
- * The low collar, and from in front the white one standing a little past it.
- * In profile the hood lifts off the neck, so there it reaches higher.
- */
-const collar = (k: Kit, side: boolean) => {
-  const [l, r, top] = side ? [84, 114, 98] : [85, 115, 113],
-    mid = (l + r) / 2,
-    lip = `M${l} ${top}Q${mid} ${top + 9} ${r} ${top}`;
-  return k.form(
-    `${lip}L${r + 1.6} 121Q${mid} 131 ${l - 1.6} 121Z`,
-    clothFill(k, "collar", GAUZE, [l, 114, r, 122]),
-    side ? "" : line(lip, WHITE.deep, 8) + line(lip, WHITE.base, 6.6),
-  );
-};
-const button = ([x, y]: Pt) =>
-  dot(x + 0.5, y + 0.9, 2.4, 2.4, GAUZE.deep, 0.8) +
-  dot(x, y, 2.3, 2.3, INK) +
-  dot(x, y, 1.7, 1.7, GOLD) +
-  dot(x - 0.5, y - 0.6, 0.7, 0.7, "#ffffff", 0.95);
-/** From the collar's foot out to the armpit, then down the side. */
-const CLOSING: readonly Pt[] = [
-  [100, 127.6],
-  [92, 133],
-  [80.6, 137.6],
-  [71.6, 142],
-];
-/** One at the collar's foot, one on the crossing, three down the side. */
-const BUTTONS: Record<"front" | "side", readonly Pt[]> = {
-  front: [
-    [100, 128],
-    [86.6, 135.4],
-    [72.6, 141.4],
-    [69, 149],
-    [64.4, 154.6],
-  ],
-  side: [
-    [84, 126],
-    [80.6, 134],
-  ],
-};
-const placket = () =>
-  seam(CLOSING, GAUZE, 1.6) +
-  line(smooth(CLOSING, false), GAUZE.light, 0.7, 0.6);
+const CLOSED = { metal: GOLD, ink: INK, shade: GAUZE.deep };
 
 const front = (k: Kit) => {
   const { gown, on } = FRONT;
@@ -187,13 +140,13 @@ const front = (k: Kit) => {
         sewnOn:
           figured(on, FLOWERS) +
           fading(k, "far", on.down(0.99, 122, 160), 12, GAUZE.deep, 0.6, true) +
-          placket() +
+          placket(GAUZE) +
           rims(on) +
           edge(on.level(154.8)),
       },
     ) +
-    collar(k, false) +
-    BUTTONS.front.map(button).join("")
+    standCollar(k, GAUZE, WHITE, false) +
+    buttons("down", CLOSED)
   );
 };
 const profile = (k: Kit) => {
@@ -226,8 +179,8 @@ const profile = (k: Kit) => {
         ) +
         headShade(k, GAUZE, SHADE),
     ) +
-    collar(k, true) +
-    BUTTONS.side.map(button).join("")
+    standCollar(k, GAUZE, WHITE, true) +
+    buttons("left", CLOSED)
   );
 };
 const back = (k: Kit) => {
@@ -252,7 +205,7 @@ const back = (k: Kit) => {
           edge(on.level(154.8)),
       },
     ) +
-    collar(k, false)
+    standCollar(k, GAUZE, WHITE, false)
   );
 };
 export const gown: Record<RedesignView, (k: Kit) => string> = {

@@ -6,6 +6,7 @@ import {
   SHOP_BUNDLES,
   type Economy,
 } from "../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 import type { RaidProgress } from "../../packages/shared/src/raid";
 import { isNewArrival, NEW_DAYS } from "../../apps/client/src/shop-arrivals";
 import {
@@ -29,12 +30,15 @@ import {
   type FitData,
   type FitView,
 } from "../../apps/client/src/screens/fitting-room-view";
+import { ownScene, ownSceneKey } from "../../apps/client/src/skins/own-scene";
 
 // The fitting room (UI remodel step 2): Shop + Wardrobe in one screen. These
 // cover what the old shop-ui and wardrobe-ui tests covered, on the new
 // markup, plus the confirmation's numbers and the Wardrobe's pending changes.
 const economy = (extra: Partial<Economy> = {}): Economy => ({
   balance: 2000,
+  // Version 2.0's prices have started (price-list.test.ts: before and at).
+  newPricesFrom: "2026-01-01T00:00:00.000Z",
   owned: [],
   picks: {
     day: "2026-10-17",
@@ -118,19 +122,19 @@ describe("prices and the purchase confirmation", () => {
   it("shows the server's price rules: today's 20% off, sets at 80% of what you don't own", () => {
     const e = economy();
     expect(purchase("voltkit-snowcap", e)).toMatchObject({
-      price: 1200,
-      was: 1500,
+      price: 1360,
+      pays: 1360,
+      was: 1700,
       balance: 2000,
-      after: 800,
+      after: 640,
       short: 0,
       unlimited: false,
       locked: false,
     });
-    // The database charges 2,880 for a Candy set when the aura is owned
-    // (colors-off-sale.test.ts).
+    // The database charges the same (shop-price-lists.test.ts).
     const set = purchase("candy-set", economy({ owned: ["candy-aura"] }))!;
-    expect(set.price).toBe(2880);
-    expect(set.was).toBe(3600);
+    expect(set.price).toBe(3360);
+    expect(set.was).toBe(4200);
     // Owned items and complete sets have nothing to buy.
     expect(
       purchase("voltkit-snowcap", economy({ owned: ["voltkit-snowcap"] })),
@@ -138,9 +142,15 @@ describe("prices and the purchase confirmation", () => {
     const all = SHOP_BUNDLES.find((b) => b.id === "candy-set")!.items;
     expect(purchase("candy-set", economy({ owned: all }))).toBeNull();
   });
+  it("sends the server a Mythical's Void Shards, not the coins that rank it", () => {
+    const mythical = CHAMPION_SKINS.find((s) => s.rarity === "mythical")!;
+    const p = purchase(mythical.id, economy());
+    // The database compares it with the same (shop-price-lists.test.ts).
+    expect(p).toMatchObject({ pays: MYTHIC_SHARDS.need });
+  });
   it("says how many coins are missing, and testers with unlimited coins never are", () => {
     expect(purchase("voltkit-snowcap", economy({ balance: 100 }))!.short).toBe(
-      1100,
+      1260,
     );
     const free = purchase(
       "voltkit-snowcap",
@@ -156,13 +166,13 @@ describe("prices and the purchase confirmation", () => {
     const foot = fittingRoomParts(view, data()).foot;
     expect(foot).toMatch(/data-fit-buy="voltkit-snowcap"/);
     expect(foot).not.toMatch(/data-fit-buy="voltkit-snowcap"[^>]*disabled/);
-    expect(foot).toContain("1,200");
+    expect(foot).toContain("1,360");
     expect(foot).toContain("Try-ons are free");
     const short = fittingRoomParts(view, data(economy({ balance: 100 }))).foot;
     expect(short).toMatch(
       /<button[^>]*disabled[^>]*data-fit-buy="voltkit-snowcap"/,
     );
-    expect(short).toContain("You need 1,100 more coins");
+    expect(short).toContain("You need 1,260 more coins");
     // Earn coins sits beside Buy, the same size (one action group).
     expect(short).toContain("data-fit-missions");
     expect(short.match(/class="ui-actions"/g)).toHaveLength(1);
@@ -336,7 +346,7 @@ describe("the Shop's catalogue", () => {
     );
     expect(body).toMatch(/class="fit-deal"[^>]*data-ui-item="voltkit-snowcap"/);
     expect(body).toMatch(
-      /<s><span class="sr-only">was <\/span>1,500<\/s><span>1,200/,
+      /<s><span class="sr-only">was <\/span>1,700<\/s><span>1,360/,
     );
     expect(body).toContain("Ends in");
     expect(body).toContain("New picks in");
@@ -768,38 +778,152 @@ describe("a fighter with no skins in the Shop yet", () => {
 });
 
 describe("the stage's animation buttons", () => {
-  it("offers a Mythical's ultimate, and says which animation is playing", () => {
-    const mythic = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-stormcrown" }, action: "ultimate" }),
-      data(),
+  const stageOf = (
+    champion: string | null,
+    extra: Partial<FitView> = {},
+    more: Partial<FitData> = {},
+  ) =>
+    fittingRoomParts(
+      shop({ ...(champion ? { tryOn: { champion } } : {}), ...extra }),
+      data(economy(), more),
     ).stage;
-    expect(mythic).toMatch(/data-fit-play="ultimate"[^>]*aria-pressed="true"/);
-    expect(mythic).toMatch(/data-fit-play="entrance"[^>]*aria-pressed="false"/);
-    // Another rarity has no ultimate of its own to show.
-    const epic = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-neon-arcade" }, action: "victory" }),
-      data(),
-    ).stage;
-    expect(epic).not.toContain('data-fit-play="ultimate"');
-    expect(epic).toMatch(/data-fit-play="victory"[^>]*aria-pressed="true"/);
+  const buttonFor = (html: string, slot: string) =>
+    html.match(
+      new RegExp(`<button [^>]*data-fit-play="${slot}".*?</button>`),
+    )![0];
+
+  it("says which animation is playing", () => {
+    const html = stageOf("voltkit-neon-arcade", { action: "victory" });
+    expect(buttonFor(html, "victory")).toContain('aria-pressed="true"');
+    expect(buttonFor(html, "entrance")).toContain('aria-pressed="false"');
   });
 
-  it("offers a Legendary's ultimate (its champion's motif), titled without a Stage", () => {
-    const legendary = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-sky-pirates" }, action: "ultimate" }),
-      data(),
-    ).stage;
-    expect(legendary).toMatch(
-      /data-fit-play="ultimate"[^>]*aria-pressed="true"[^>]*title="Ultimate"/,
-    );
-    // A Mythical's keeps "Ultimate (Stage III)".
-    const mythic = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-stormcrown" } }),
-      data(),
-    ).stage;
-    expect(mythic).toMatch(
-      /data-fit-play="ultimate"[^>]*title="Ultimate \(Stage III\)"/,
-    );
+  // Owner, 26 Dec: "bỏ nút ultimate đi": the Shop sells none, so its stage
+  // shows none, whatever the rarity.
+  it("has an Entrance and a Victory, and no Ultimate", () => {
+    for (const skin of [
+      "voltkit-stormcrown",
+      "voltkit-sky-pirates",
+      "voltkit-neon-arcade",
+    ])
+      expect(
+        [...stageOf(skin).matchAll(/data-fit-play="(\w+)"/g)].map((m) => m[1]),
+        skin,
+      ).toEqual(["entrance", "victory"]);
+  });
+
+  // Owner, 26 Dec: "nên có indicator ở 2 nút đó trong shop để người chơi
+  // biết bấm vào xem thử" (screens/own-scene-mark.ts).
+  describe("the mark for a scene the skin brings", () => {
+    const marked = (html: string) =>
+      ["entrance", "victory"].filter((slot) =>
+        buttonFor(html, slot).includes("fit-own-mark"),
+      );
+
+    it("is on every button that plays a skin's own scene, and on no other", () => {
+      for (const { id, champion, rarity } of CHAMPION_SKINS) {
+        const html = fittingRoomParts(
+          fitView("shop", champion, { tryOn: { champion: id } }),
+          data(),
+        ).stage;
+        const own = (["entrance", "victory"] as const).filter((slot) =>
+          ownScene(slot, id),
+        );
+        expect(marked(html), id).toEqual(own);
+        for (const slot of own) {
+          const button = buttonFor(html, slot);
+          expect(button, id).toContain(`data-rarity="${rarity}"`);
+          // Heard too, and starting with the word that is seen.
+          expect(button, id).toMatch(
+            slot === "entrance"
+              ? /aria-label="Entrance: this skin brings its own/
+              : /aria-label="Victory: this skin brings its own/,
+          );
+        }
+      }
+      expect(marked(stageOf("voltkit-stormcrown"))).toHaveLength(2);
+      expect(marked(stageOf("voltkit-sky-pirates"))).toHaveLength(2);
+      expect(marked(stageOf("voltkit-neon-arcade"))).toEqual([]);
+      expect(marked(stageOf(null))).toEqual([]);
+    });
+
+    // A player who wears a picked Victory is the one who buys skins: the
+    // Shop shows them what the skin they try on brings.
+    describe("for a player who wears a Victory of their own", () => {
+      const skin = "voltkit-stormcrown",
+        look = { victory: "winter-victory" } as const,
+        plays = (view: FitView, d: FitData) =>
+          stageOutfit(view, d).look.victory,
+        wearing = data(
+          economy({ owned: [skin], looks: { voltkit: { skin, stage: 1 } } }),
+          { look },
+        );
+
+      it("a skin tried on in the Shop plays its own, marked", () => {
+        const view = shop({ selected: skin, tryOn: { champion: skin } }),
+          d = data(economy(), { look });
+        expect(plays(view, d)).toBeUndefined();
+        expect(marked(fittingRoomParts(view, d).stage)).toEqual([
+          "entrance",
+          "victory",
+        ]);
+        // A skin with none of its own there plays what they wear.
+        const plain = shop({ tryOn: { champion: "voltkit-neon-arcade" } });
+        expect(plays(plain, d)).toBe("winter-victory");
+      });
+
+      it("the skin they wear, and the Wardrobe, play the picked one, unmarked", () => {
+        for (const [view, d] of [
+          [shop(), wearing],
+          [wardrobe(), wearing],
+          [
+            wardrobe({ selected: skin, tryOn: { champion: skin } }),
+            data(economy({ owned: [skin] }), { look }),
+          ],
+        ] as const) {
+          expect(plays(view, d)).toBe("winter-victory");
+          const html = fittingRoomParts(view, d).stage;
+          expect(marked(html)).toEqual(["entrance"]);
+          expect(buttonFor(html, "victory")).not.toContain("aria-label");
+        }
+      });
+
+      it("a Victory they tap to see plays, also with a skin tried on", () => {
+        const view = shop({
+          selected: "winter-victory",
+          tryOn: { champion: skin, victory: "winter-victory" },
+        });
+        expect(plays(view, data())).toBe("winter-victory");
+        expect(marked(fittingRoomParts(view, data()).stage)).toEqual([
+          "entrance",
+        ]);
+        // Back on the skin: its own again.
+        expect(plays({ ...view, selected: skin }, data())).toBeUndefined();
+      });
+    });
+
+    it("glows until that skin's scene has been played", () => {
+      const fresh = (watched: string[]) => {
+        const html = stageOf(
+          "voltkit-stormcrown",
+          {},
+          { watched: new Set(watched) },
+        );
+        return ["entrance", "victory"].map((slot) =>
+          buttonFor(html, slot).includes("data-fresh"),
+        );
+      };
+      expect(fresh([])).toEqual([true, true]);
+      expect(fresh([ownSceneKey("victory", "voltkit-stormcrown")])).toEqual([
+        true,
+        false,
+      ]);
+      // Another skin's scene is another scene to see.
+      expect(fresh([ownSceneKey("victory", "voltkit-goldmend")])).toEqual([
+        true,
+        true,
+      ]);
+    });
   });
 
   // Owner, 15 Dec: a Legendary's fighter stood left of the stage's middle,
@@ -808,12 +932,8 @@ describe("the stage's animation buttons", () => {
   // (has-tall-rail; themes/poster/shop-stage.css), so a Legendary stands in
   // the middle like a plain look.
   it("moves the fighter aside only for the stage picker, never for a Legendary", () => {
-    const stageOf = (champion: string | null) =>
-      fittingRoomParts(shop(champion ? { tryOn: { champion } } : {}), data())
-        .stage;
     const section = (html: string) => html.match(/<section [^>]*>/)![0];
     const legendary = stageOf("voltkit-sky-pirates");
-    expect(legendary).toContain('data-fit-play="ultimate"');
     expect(legendary).not.toContain("fit-awaken");
     expect(section(legendary)).not.toContain("has-tall-rail");
     const mythic = stageOf("voltkit-stormcrown");
@@ -976,6 +1096,7 @@ describe("rarity and order in the catalogue", () => {
     const sorted = sortSkins(
       skins,
       "rarity",
+      SHOP_PRICES,
       (id) => id === "voltkit-stars-stripes",
     ).map((s) => s.id);
     const legendary = sorted.filter(
@@ -1106,7 +1227,7 @@ describe("the cart", () => {
     const lines = cartLines(view, data());
     expect(lines.map((l) => l.id)).toEqual(["voltkit-snowcap", "galaxy-aura"]);
     // Today's deal at its deal price, the old one beside it.
-    expect(lines[0]).toMatchObject({ price: 1200, was: 1500 });
+    expect(lines[0]).toMatchObject({ price: 1360, was: 1700 });
     const bill = cartBill(view, data());
     expect(bill.total).toBe(lines[0].price + lines[1].price);
     expect(bill.after).toBe(2000 - bill.total);

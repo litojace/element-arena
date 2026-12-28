@@ -101,7 +101,8 @@ export const nicks = (s: Steel, d: string) => line(d, s.edge, 1.1, 0.75);
 /**
  * A line of rune light cut in the steel: its halo, its light, its core. It is
  * painted hot but doesn't pulse: a costume's one living light is its weapon's
- * (`livingLight`, glow.ts).
+ * (`livingLight`, glow.ts). It is a crack, a seam or a plain bar, never a
+ * letter: real runes are letters, and some belong to extremist groups now.
  */
 export const rune = (s: Steel, d: string, width = 1.4) =>
   line(d, "#05060b", width + 2.6) +

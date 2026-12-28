@@ -1,4 +1,4 @@
-import type { Frame } from "../epic-signature-fx";
+import type { Frame } from "../legend-shapes";
 
 /**
  * Cindrake's ultimate in Hồn Việt: the golden bamboo Thánh Gióng fought on

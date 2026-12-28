@@ -8,7 +8,16 @@ import { thrownRound } from "../kit/thrown";
 import { dot } from "../kit/round";
 import { drawSparks, layAlong, type Node, nodesBetween } from "./current";
 import { STORM } from "./palette";
-import { between, chestOf, feetOf, isBlue, type Point } from "./twins";
+import {
+  between,
+  feetOf,
+  isBlue,
+  plugOf,
+  SWING,
+  swingOf,
+  type Point,
+} from "./twins";
+import { struckEdge } from "../../ultimate-fx/floor-edge";
 
 export const CHAIN_LIFE = 1.15;
 /** A link as painted, end to end, and how far apart they hang (px). */
@@ -37,7 +46,7 @@ export function chainWarning(stage: Stage, w: RaidWarning) {
     { x, y } = stage.boss,
     links = Math.round((stage.low ? 6 : 9) * smooth(k / 0.6)),
     thrown = clamp((k - LEAVES) / (1 - LEAVES));
-  // Swung round it at the chest, faster and faster.
+  // Swung round it, faster and faster.
   const turn = stage.sway * (6 + 5 * k);
   if (thrown < 0.5)
     for (let i = 0; i < links; i++) {
@@ -46,10 +55,10 @@ export function chainWarning(stage: Stage, w: RaidWarning) {
         linkOf(blue)(i),
         x + Math.cos(a) * 60,
         y + 13,
-        chestOf(stage) - Math.sin(a) * 17,
+        swingOf(stage) - Math.sin(a) * SWING,
         {
           scale: 0.86,
-          turn: Math.atan2(Math.cos(a) * 17, -Math.sin(a) * 60),
+          turn: Math.atan2(Math.cos(a) * SWING, -Math.sin(a) * 60),
           alpha: smooth(k * 6) * (1 - smooth(thrown * 2)),
           depth: Math.sin(a) > 0 ? stage.beforeBoss() : stage.behindBoss(),
         },
@@ -61,11 +70,18 @@ export function chainWarning(stage: Stage, w: RaidWarning) {
     throwLinks(stage, [from, between(from, to, thrown)], blue);
   }
 }
+/** How much of a chain's length lies along the floor, when it also comes down this far: its links are as long either way. */
+function lying(a: Point, b: Point, down: number) {
+  const seen = Math.hypot(b.x - a.x, b.y - a.y + down);
+  return seen > 1 ? Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / seen) : 1;
+}
 function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
-  const chest = chestOf(stage);
+  const plug = plugOf(stage);
   layAlong(
     stage,
-    nodesBetween(from, to, PITCH * 1.35, (k) => mix(chest, HIGH, k)),
+    nodesBetween(from, to, PITCH * 1.35 * lying(from, to, plug - HIGH), (k) =>
+      mix(plug, HIGH, k),
+    ),
     REACH,
     linkOf(blue),
     {},
@@ -73,7 +89,7 @@ function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
 }
 /** Still there as it lands: anyone inside was near enough to be next. */
 function drawReach(stage: Stage, c: Landing["cast"], age: number) {
-  const show = 1 - smooth((age - 0.3) / 0.25);
+  const show = struckEdge(age);
   if (show <= 0) return;
   stage.fx.essential(() => {
     for (const [width, color, alpha] of [
@@ -123,12 +139,12 @@ export function drawChain(stage: Stage, hit: Landing<{ through: Point[] }>) {
     const came =
       stage.calm || i === 1 ? 1 : clamp((age - (i - 2) * JUMPS) / JUMPS + 0.15);
     if (came <= 0) break;
-    const from = i === 1 ? chestOf(stage) : HIGH,
+    const from = i === 1 ? plugOf(stage) : HIGH,
       shake = (1 - dark) * (stage.calm ? 0 : 3.4),
       nodes: Node[] = nodesBetween(
         through[i - 1],
         between(through[i - 1], through[i], came),
-        pitch,
+        pitch * lying(through[i - 1], through[i], from - HIGH),
         (k) =>
           Math.max(
             4,

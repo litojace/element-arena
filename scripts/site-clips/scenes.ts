@@ -27,6 +27,8 @@ export type Scene = {
   /** The raid boss fights back from the capture's start (the climbers then
    * only use basics, so nothing covers it). */
   bossAttack?: "any";
+  /** Where the boss is kept. */
+  bossSpot?: [number, number];
   /** Frames to capture, and ticks between them (default TICKS, 1). */
   frames?: number;
   every?: number;
@@ -93,6 +95,23 @@ export const SCENES: Scene[] = [
 ];
 
 /**
+ * The website's modes: SCENES, with the duel's player on open floor. From
+ * where Instagram's scenes stand it, a planter hides it. (SCENES itself stays:
+ * Instagram's and the PvP video's framings are measured on it.)
+ */
+export const WEBSITE_SCENES: Scene[] = SCENES.map((s) =>
+  s.name === "duels"
+    ? {
+        ...s,
+        fighters: [
+          ["Blaze", "halcyra", 660, 490],
+          ["Frost", "coilemur", 860, 580],
+        ],
+      }
+    : s,
+);
+
+/**
  * One raid per boss, for the website's raid stage (owner, 4 Dec: "real,
  * higher-resolution pictures for the raids"), in the Raid Hub's order. Four
  * climbers round the boss, every ultimate going off. Kept apart from SCENES,
@@ -120,6 +139,20 @@ export const RAID_SCENES: Scene[] = [
 }));
 
 /**
+ * Where a boss is kept, for the picture. A boss with nothing to aim at looks
+ * at the court's middle (attacksStep in the server's raid.ts), so Snoozaku
+ * stands just above it to show its face. Lumiwick hovers off to the right:
+ * kept among the climbers, all five fit the narrower stages. Prismell stands
+ * between the upper two: no name lies over its sunglasses, and whoever it
+ * aims at is beside or below it, so it never turns its back.
+ */
+const BOSS_SPOTS: Record<string, [number, number]> = {
+  somnara: [835, 405],
+  emberwing: [815, 420],
+  prismatail: [810, 310],
+};
+
+/**
  * The raid bosses fighting back, for picking the raid stage's pictures
  * (owner, 4 Dec: "pictures where the boss shows clearly, using a big
  * skill"): the boss attacks on its own rhythm while the climbers use only
@@ -128,6 +161,7 @@ export const RAID_SCENES: Scene[] = [
 export const BOSS_SKILL_SCENES: Scene[] = RAID_SCENES.map((r) => ({
   ...r,
   name: `boss-${r.boss}`,
+  bossSpot: BOSS_SPOTS[r.boss!],
   bossAttack: "any",
   frames: 80,
   every: 3,
@@ -193,6 +227,7 @@ export async function stage(page: Page, s: Scene) {
           w.__shot.cast = true;
           a.nextAttack = a.time + 0.2;
         }
+        if (s.bossSpot) [a.boss().x, a.boss().y] = s.bossSpot;
         // Tidelotl dives as the fight warms up: keep it above the water, so
         // the picture shows the boss (the website's raid stage).
         if (s.boss === "tidewyrm") {

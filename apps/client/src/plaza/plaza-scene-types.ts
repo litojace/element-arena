@@ -6,6 +6,7 @@
 import type { PlazaView, PlazaViewState } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Wearer } from "./plaza-cosmetics";
+import type { Facing } from "../animation/controller";
 import type { SkinLook } from "../creature-design";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { PlazaTitleArt } from "./plaza-title-art";
@@ -84,7 +85,7 @@ export interface PavedSegment {
  * the bitmap the canvas draws once painted, and its other views. */
 export interface FighterImage extends HTMLImageElement {
   sprite: BakedSprite | null;
-  views: Map<PlazaView, { sprite: BakedSprite | null }>;
+  views: Map<Facing, { sprite: BakedSprite | null }>;
   look: [string, SkinLook | null];
 }
 /** A dash trail's ghost. */

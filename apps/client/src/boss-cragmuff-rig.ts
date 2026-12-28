@@ -23,6 +23,7 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
@@ -36,7 +37,6 @@ import {
   type CragmuffPose,
   type Phase,
 } from "./boss-cragmuff";
-import { pictureNow } from "./boss-redesign/stand-in/late-page";
 import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export const CRAGMUFF_ATLAS = "cragmuff-atlas";
@@ -139,10 +139,9 @@ export const prepaintAtlas = (look: CragmuffLookId = "raid") => {
 export async function readyAtlas(look: CragmuffLookId) {
   const page = designPage(look);
   if (!page?.picture) prepaintAtlas(look);
-  const image = page?.picture && (await pictureNow(page.key, page.picture.url));
+  const placePicture = await pageAtHand(page);
   return (scene: Phaser.Scene) => {
-    if (image && page && !scene.textures.exists(page.key))
-      scene.textures.addImage(page.key, image);
+    placePicture(scene);
     atlas(scene, look);
   };
 }

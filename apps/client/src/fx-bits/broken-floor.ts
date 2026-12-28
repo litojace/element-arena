@@ -48,11 +48,7 @@ export function platesNear(x: number, y: number, r: number): Plate[] {
   const high = PLATE * 1.5 * SQ,
     wide = PLATE * Math.sqrt(3),
     near: Plate[] = [];
-  for (
-    let row = Math.ceil((y - r * SQ) / high);
-    row <= (y + r * SQ) / high;
-    row++
-  )
+  for (let row = Math.ceil((y - r) / high); row <= (y + r) / high; row++)
     for (let col = Math.floor((x - r) / wide); col <= (x + r) / wide; col++)
       near.push(plateAt(row, col));
   return near;
@@ -65,10 +61,10 @@ export interface Corner extends Pt {
 export function cutAtEdge(corners: Pt[], from: Pt, r: number): Corner[] {
   return corners.map((q) => {
     const dx = q.x - from.x,
-      dy = (q.y - from.y) / SQ,
+      dy = q.y - from.y,
       d = Math.hypot(dx, dy) / r;
     return d <= 1
       ? { ...q, cut: false }
-      : { x: from.x + dx / d, y: from.y + (dy / d) * SQ, cut: true };
+      : { x: from.x + dx / d, y: from.y + dy / d, cut: true };
   });
 }

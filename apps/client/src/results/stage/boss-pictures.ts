@@ -4,6 +4,7 @@
  * (scripts/boss-redesign/ends.ts makes them), loaded before the fight ends.
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid";
+import { pictureReady } from "../../art/picture-ready";
 import { bossRedesignOf } from "../../boss-redesign/registry";
 
 const urls = import.meta.glob<string>(
@@ -43,8 +44,7 @@ export class BossPictures {
       image.src = url;
       this.waiting++;
       // A picture that can't load leaves the team on its court.
-      void image
-        .decode()
+      void pictureReady(image)
         // All bosses are drawn at one scale: theirs is the picture's.
         .then(() =>
           image.style.setProperty("--wide", String(image.naturalWidth)),

@@ -35,19 +35,26 @@ export async function withHarness(work: () => Promise<void>) {
   }
 }
 
-/** A blank page on the harness; `cast` draws the redesigned champions. */
+/**
+ * A blank page on the harness; `cast` draws the redesigned champions, `prepare`
+ * is done before it loads.
+ */
 export const withRigPage = <T>(
   cast: RedesignCast | null,
   work: (page: Page) => Promise<T>,
+  prepare?: (page: Page) => Promise<void>,
 ) =>
   withPage({ width: 1600, height: 1200 }, async (page) => {
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
     await page.route(`${ORIGIN}/blank`, (route) =>
       route.fulfill({ contentType: "text/html", body: "<body></body>" }),
     );
+    await prepare?.(page);
     await page.goto(`${ORIGIN}/blank`);
     await page.evaluate(async (cast) => {
       (window as any).__redesign = cast;
+      // The costumes that wait for a yes too (tests/visual/harness/tailored.ts).
+      (window as any).__tailored = "pick";
       await import("/redesign.ts" as string);
     }, cast);
     return work(page);

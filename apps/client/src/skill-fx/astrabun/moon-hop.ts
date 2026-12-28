@@ -13,6 +13,7 @@ import {
 } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { FEET, flour, flourKnocked } from "./dough";
+import { struckEdge } from "../../ultimate-fx/floor-edge";
 
 /**
  * Moon Hop: "Teleport toward your aim, with a small burst where you land."
@@ -115,7 +116,7 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
           x + dx,
           y + dy,
           r * 2 * share * out,
-          r * 2 * 0.82 * share * out,
+          r * 2 * share * out,
           48,
         );
     g.fillStyle(ground, 0.8 * face);
@@ -149,16 +150,11 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
     }
     // Up to where it stands, clear of its own feet.
     prints(g, { x, y: y + 48 }, -Math.PI / 2, color, 0.85 * alpha);
+    // The edge goes first: what is left is only the moon it stands on.
+    const edge = alpha * struckEdge(t);
     fx.essential(() => {
-      floorRing(
-        fx.floorSolid,
-        { x, y },
-        r * out,
-        4.6,
-        MOONLIT.ink,
-        0.6 * alpha,
-      );
-      floorRing(fx.floorSolid, { x, y }, r * out, 2.4, MOONLIT.cream, alpha);
+      floorRing(fx.floorSolid, { x, y }, r * out, 4.6, MOONLIT.ink, 0.6 * edge);
+      floorRing(fx.floorSolid, { x, y }, r * out, 2.4, MOONLIT.cream, edge);
       floorArc(
         fx.floorSolid,
         x,
@@ -168,7 +164,7 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
         1.5 * Math.PI,
         2.4,
         0xffffff,
-        alpha,
+        edge,
       );
     });
     if (!fx.reduced)

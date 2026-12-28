@@ -44,13 +44,14 @@ export function drawInkpurrSkills(
       },
       snuff: {
         life: SNUFF_LIFE,
-        still: { warning: 0.95, hit: 0.2 },
+        // `over`, here and below: the line at its edge has gone.
+        still: { warning: 0.95, hit: 0.2, over: 0.34 },
         warning: snuffWarning,
         hit: drawSnuff,
       },
       curse: {
         life: CURSE_LIFE,
-        still: { warning: 0.8 },
+        still: { warning: 0.8, over: 0.8 },
         warning: (s, w) => curseWarning(s, w, bodies.now),
         hit: drawCurse,
       },
@@ -64,7 +65,7 @@ export function drawInkpurrSkills(
       pulse: {
         life: PULSE_LIFE,
         // Out at its edge.
-        still: { hit: 0.42 },
+        still: { hit: 0.42, over: 0.62 },
         warning: (s, w) => pulseWarning(s, w, bodies.now),
         hit: (s, hit) => drawPulse(s, hit, bodies.now),
       },
@@ -77,7 +78,7 @@ export function drawInkpurrSkills(
       },
       pounce: {
         life: POUNCE_LIFE,
-        still: { warning: 0.9, hit: 0.2 },
+        still: { warning: 0.9, hit: 0.2, over: 0.6 },
         warning: pounceWarning,
         hit: drawPounce,
       },

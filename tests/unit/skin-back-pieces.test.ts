@@ -9,6 +9,7 @@ import {
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { isOnTheWing } from "../../apps/client/src/skins/carry-strap";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawOlder } from "./older-drawing";
 
 // A skin's back piece (a cape, a pack, a fan of swords) is worn on the back
 // (CLAUDE.md, "Layer each piece by where it really is in each view"): behind
@@ -42,6 +43,9 @@ const LOOKS = CHAMPION_SKINS.flatMap((s) => {
 });
 
 describe("a skin's back pieces", () => {
+  // Its tailored costume has no pack.
+  drawOlder("mystowl-psi-core");
+
   it("are behind the body from the front and the side, over it from behind", () => {
     let checked = 0;
     for (const [id, skin, stage] of LOOKS)

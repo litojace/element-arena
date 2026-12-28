@@ -88,7 +88,8 @@ function storyPart(
   added: number,
   paid: readonly StoryPayout[],
 ): StoryPart {
-  const stage = storyStage(stageId)?.stage,
+  const at = storyStage(stageId),
+    stage = at?.stage,
     has = (stars: number, i: number) => ((stars >> i) & 1) === 1;
   return {
     goals: (stage?.goals ?? []).map((goal, i) => ({
@@ -97,6 +98,7 @@ function storyPart(
       isNew: has(added, i),
     })),
     items: paidFor(paid, "stage").flatMap((p) => p.items),
+    chapter: at?.chapter,
     chests: paidFor(paid, "chest").map((p) => ({
       stars: chestStars(p.ref),
       paid: p,

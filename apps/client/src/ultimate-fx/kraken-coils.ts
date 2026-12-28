@@ -20,9 +20,9 @@ const ROOT = -1.2,
 const LAPS = 0.12;
 const PARTS = {
   behind: [
-    [ROOT, 0],
-    [Math.PI, Math.PI * 2],
-    [Math.PI * 3, TIP],
+    [ROOT, LAPS],
+    [Math.PI - LAPS, Math.PI * 2 + LAPS],
+    [Math.PI * 3 - LAPS, TIP],
   ],
   before: [
     [-LAPS, Math.PI + LAPS],

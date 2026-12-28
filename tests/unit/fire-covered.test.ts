@@ -1,34 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  burntPath,
-  walked,
-  type BurntSpot,
-} from "../../apps/client/src/ultimate-fx/burnt-path";
-import { fireColumn } from "../../apps/client/src/ultimate-fx/fire-column";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
+import { SQ, onDisc } from "../../apps/client/src/ultimate-fx/solids";
 import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
 import { hash } from "../../apps/client/src/fx-kits";
+import { area, paper, type Pt } from "./flat-shapes";
 
-type Pt = { x: number; y: number };
-/** A layer that keeps each shape filled on it in one tone, and its colour. */
-function paper() {
-  const shapes: { color: number; points: Pt[] }[] = [];
-  let color = 0,
-    oneTone = true;
-  const g: any = {
-    fillStyle: (c: number) => ((color = c), (oneTone = true), g),
-    fillGradientStyle: () => ((oneTone = false), g),
-    fillPoints: (points: Pt[]) => {
-      if (oneTone) shapes.push({ color, points });
-      return g;
-    },
-    save: () => g,
-    restore: () => g,
-    translateCanvas: () => g,
-    scaleCanvas: () => g,
-  };
-  return { g, shapes };
-}
 function inside({ x, y }: Pt, points: Pt[]) {
   let is = false;
   points.forEach((p, i) => {
@@ -41,13 +17,6 @@ function inside({ x, y }: Pt, points: Pt[]) {
   });
   return is;
 }
-const area = (points: Pt[]) =>
-  Math.abs(
-    points.reduce((sum, p, i) => {
-      const q = points[(i + 1) % points.length];
-      return sum + p.x * q.y - q.x * p.y;
-    }, 0) / 2,
-  );
 type Shapes = ReturnType<typeof paper>["shapes"];
 const covered = (shapes: Shapes) =>
   shapes.reduce((sum, { points }) => sum + area(points), 0);
@@ -62,23 +31,25 @@ function seen(shapes: Shapes, w: number, h: number) {
 /** So nearly solid that it looks it, but drawn tone over tone. */
 const ALMOST = 1 - 1e-9;
 
-describe("fire that isn't painted under other fire", () => {
-  it.each([
-    [38, true, 0],
-    [38, false, 700],
-    [12, true, 333],
-    [5, false, 1210],
-  ])("shows the same column, %d wide", (wide, rich, time) => {
-    const draw = (alpha: number) => {
-      const { g, shapes } = paper();
-      fireColumn(g, { x: 0, foot: 150, top: -150, wide, time, rich }, alpha);
-      return shapes;
-    };
-    const [solid, laid] = [draw(1), draw(ALMOST)];
-    expect(seen(solid, 80, 190)).toEqual(seen(laid, 80, 190));
-    expect(covered(solid)).toBeLessThan(covered(laid) * 0.85);
+describe("melted floor", () => {
+  const tallness = (at?: typeof onDisc) => {
+    const { g, shapes } = paper(),
+      fx = { floorSolid: g, lavish: true };
+    lavaFloor(fx as any, 0, 0, 90, 1, ALMOST, 3, at && { round: at });
+    const all = shapes[0].points,
+      across = (of: "x" | "y") =>
+        Math.max(...all.map((p) => p[of])) - Math.min(...all.map((p) => p[of]));
+    return across("y") / across("x");
+  };
+  it("is as high as wide where it fills what burns, as the hit is", () => {
+    expect(tallness()).toBeGreaterThan(0.95);
   });
+  it("lies flat as a hole", () => {
+    expect(tallness(onDisc) / tallness()).toBeCloseTo(SQ, 1);
+  });
+});
 
+describe("fire that isn't painted under other fire", () => {
   it.each([1, 0.6, 0.2, 0])("shows the same lava, %d hot", (hot) => {
     for (const seed of [3, 11, 40]) {
       const draw = (alpha: number) => {
@@ -91,6 +62,13 @@ describe("fire that isn't painted under other fire", () => {
       expect(seen(solid, 95, 60)).toEqual(seen(laid, 95, 60));
       expect(covered(solid)).toBeLessThan(covered(laid) * 0.85);
     }
+  });
+  it("is one dark tone once it has gone out, not pools in steps", () => {
+    const { g, shapes } = paper(),
+      fx = { floorSolid: g, lavish: true };
+    lavaFloor(fx as any, 0, 0, 90, 0, 1, 3, { crust: 0 });
+    expect(shapes.length).toBeGreaterThan(1);
+    expect(new Set(shapes.map((s) => s.color)).size).toBe(1);
   });
 });
 
@@ -133,29 +111,5 @@ describe("an outline without the points nobody misses", () => {
       { x: 0, y: 9 },
     ];
     expect(thinned(three, 0.2)).toEqual(three);
-  });
-});
-
-describe("the burns a pillar leaves", () => {
-  // The middle of its soot and two edges that glow, for six tears of each of
-  // two sizes.
-  const all = (1 + 2) * 6 * 2;
-  /** The edges drawn by a pillar that burns `spots` spots in a row. */
-  function edgesOf(spots: number, id: number) {
-    const { g, shapes } = paper(),
-      fx: any = { floorSolid: g, time: 5000 },
-      path: BurntSpot[] = [];
-    for (let i = 0; i < spots; i++) {
-      walked(path, { id, x: i * 50, y: 0, radius: 90 } as any, fx.time);
-      burntPath(fx, path, 90, id);
-      fx.time += 200;
-    }
-    return new Set(shapes.map((s) => s.points)).size;
-  }
-  it.each([1, 7, 23, 104])("use every tear within six spots (%d)", (id) => {
-    expect(edgesOf(6, id)).toBe(all);
-  });
-  it("are never torn anew after that, however far it walks", () => {
-    expect(edgesOf(400, 7)).toBe(all);
   });
 });

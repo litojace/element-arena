@@ -5,15 +5,23 @@
  * mixed as the game plays them.
  */
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { callPitch } from "../../apps/client/src/audio";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
+  SoundBeds,
+  type BedPlayer,
+} from "../../apps/client/src/sounds/sound-beds";
+import {
+  BED_IDS,
   SOUND_FILES,
+  type BedId,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
 import {
   RATE,
   renderRecordings,
   SFX_GAIN,
+  type Behind,
 } from "../../tests/visual/sfx-measure";
 
 /** The Effects slider as a new player has it (audio.ts `effects`). */
@@ -32,13 +40,23 @@ interface Heard {
 const heard: Heard[] = [];
 const last = new Map<string, number>();
 
-/** Writes down each sound the comic plays (a comic's song is left out). */
+/** What the comic asked of its place's beds, and when (the page's clock). */
+const asked: { at: number; ask: (beds: BedPlayer) => void }[] = [];
+const ask = (what: (beds: BedPlayer) => void) =>
+  void asked.push({ at: performance.now(), ask: what });
+
+/** Writes down each sound the comic plays (its song is left out). */
 const recorder: ComicAudio = {
   unlock() {},
   holdMusic() {},
   prepare() {},
   // The soundtrack decodes what it needs itself.
   prepareSounds: async () => {},
+  releaseSounds() {},
+  beds: {
+    play: (layers, seconds) => ask((beds) => beds.play(layers, seconds)),
+    level: (level, seconds) => ask((beds) => beds.level(level, seconds)),
+  },
   cueSong: () => false,
   endSong() {},
   sfx(call, sound) {
@@ -51,7 +69,7 @@ const recorder: ComicAudio = {
       at: now,
       sound,
       volume: call.volume ?? 1,
-      pitch: call.pitch ?? 1,
+      pitch: callPitch(call),
       cut: call.cut,
     });
   },
@@ -75,22 +93,58 @@ export function stepAnimations(ms: number) {
   }
 }
 
+/**
+ * The comic's place as the game plays it: the same bed player, asked the
+ * same things at the same moments of the mix as on the page.
+ */
+async function placeBehind(from: number): Promise<Behind> {
+  const buffers = new Map<BedId, AudioBuffer>();
+  for (const id of BED_IDS) buffers.set(id, await decoded(id));
+  return (ctx, out, lead) => {
+    const beds = new SoundBeds(
+      () => ({ ctx, bus: out }),
+      (bed) => buffers.get(bed),
+    );
+    // (An offline context stops only where a block of samples ends, and
+    // once in each.)
+    const byBlock = new Map<number, typeof asked>();
+    for (const a of asked) {
+      const at = lead + Math.max(0, a.at - from) / 1000;
+      const block = Math.ceil((at * RATE) / 128);
+      byBlock.set(block, [...(byBlock.get(block) ?? []), a]);
+    }
+    for (const [block, asks] of byBlock) {
+      const at = (block * 128) / RATE;
+      if (at * RATE >= ctx.length) continue;
+      void ctx.suspend(at).then(() => {
+        for (const a of asks) a.ask(beds);
+        return ctx.resume();
+      });
+    }
+  };
+}
+
+const decoded = async (id: SoundId) =>
+  new OfflineAudioContext(1, 1, RATE).decodeAudioData(
+    await (await fetch(SOUND_FILES[id].url)).arrayBuffer(),
+  );
+
 /** The sounds from page time `from` on, as 16-bit samples in base64. */
 export async function soundtrack(from: number) {
-  const decoder = new OfflineAudioContext(1, 1, RATE);
   const plays = await Promise.all(
     heard.map(async (h) => ({
       at: Math.max(0, h.at - from) / 1000,
       level: SOUND_FILES[h.sound].gain * h.volume,
       pitch: h.pitch,
       cut: h.cut,
-      recording: await decoder.decodeAudioData(
-        await (await fetch(SOUND_FILES[h.sound].url)).arrayBuffer(),
-      ),
+      recording: await decoded(h.sound),
     })),
   );
   const mix = (
-    await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN)
+    await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN, {
+      behind: await placeBehind(from),
+      seconds: (performance.now() - from) / 1000,
+    })
   ).getChannelData(0);
   const pcm = Int16Array.from(mix, (v) =>
     Math.round(Math.max(-1, Math.min(1, v)) * 32767),

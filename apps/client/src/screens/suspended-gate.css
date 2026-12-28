@@ -1,0 +1,14 @@
+/* The suspended account's panel on the welcome screen (suspended-gate.ts):
+   its two buttons one width. */
+:root[data-ui="poster"] .gate-suspended {
+  padding: 8px 0;
+  color: var(--paper);
+  line-height: 1.4;
+}
+.gate-suspended h2 {
+  margin: 0;
+}
+:root[data-ui="poster"] .gate-suspended > p {
+  line-height: 1.4;
+  text-wrap: balance;
+}

@@ -18,12 +18,12 @@ import {
   type PetParts,
 } from "../../../pets/pet-paint";
 import {
+  IDENTITY,
   PET_TRICK_SECONDS,
   PetAnimator,
   decompose,
   mul,
   partsInOrder,
-  trickPose,
   type Mat,
   type PetBone,
   type PetTrick,
@@ -34,7 +34,14 @@ import { canvasOf } from "../scenery/picture-canvas";
 import { loadPictures } from "../scenery/pictures";
 import type { Carried } from "./carried";
 import { closedEyes, type Closed } from "./closed-eyes";
+import {
+  footShade,
+  footShadeImage,
+  fourLegs,
+  layFootShade,
+} from "./foot-shades";
 import type { ComicRig, RigMaker, RigPart } from "./guest";
+import { STANDING, petStance, waveOnItsFeet } from "./pet-stance";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -74,12 +81,17 @@ class PetGuest implements ComicRig {
     asleep: new Map<GuestPart, Phaser.GameObjects.Image>(),
     smiling: new Map<GuestPart, Phaser.GameObjects.Image>(),
   } satisfies Record<Closed, unknown>;
+  /** The shade under each foot of one on four legs (foot-shades.ts). */
+  private readonly shades: Phaser.GameObjects.Image[] = [];
   /** What its textures are named by: its look and what it carries. */
   private readonly look: string;
   private readonly root: Phaser.GameObjects.Container;
   private readonly anim: PetAnimator;
+  private readonly species: PetSkin["species"];
   private readonly move = new TriggeredMove();
   private readonly mats: Partial<Record<PetBone, Mat>> = {};
+  /** Where the whole of it lies, as last placed. */
+  private base: Mat = IDENTITY;
   private readonly order: GuestPart[] = [];
   private last = 0;
   lift = 0;
@@ -96,6 +108,7 @@ class PetGuest implements ComicRig {
     private readonly carries: readonly Carried[],
   ) {
     this.anim = new PetAnimator(skin);
+    this.species = skin.species;
     this.floats = carries.some((c) => !c.on);
     this.root = scene.add.container(0, 0).setDepth(depth);
     // (Two villagers of one look may carry different things.)
@@ -104,6 +117,9 @@ class PetGuest implements ComicRig {
       painted[view].forEach((part, i) =>
         this.images.set(part, this.image(part, `${view}-${i}-${part.layer}`)),
       );
+    const legs = Math.max(...PET_VIEWS.map((v) => fourLegs(painted[v]).length));
+    for (let i = 0; i < legs; i++) this.shades.push(footShadeImage(scene));
+    this.root.add(this.shades);
   }
   /** A part's image, its texture made once however many panels show it. */
   private image(part: GuestPart, name: string) {
@@ -148,7 +164,9 @@ class PetGuest implements ComicRig {
       held,
       speed,
       mood,
+      ms,
       asleep = false,
+      aloft = 0,
     }: Parameters<ComicRig["render"]>[0],
     x: number,
     y: number,
@@ -165,13 +183,15 @@ class PetGuest implements ComicRig {
       this.lastHeld = held;
       this.heldSince = now;
     }
-    const { move, k } = this.move.at(now, held);
+    const { move, k, seconds: played } = this.move.at(now, held);
     const trick = TRICKS[move] ?? null;
     // A held wave or cheer goes round again; a triggered one plays once.
+    const goesOn = move === held;
+    const seconds = goesOn ? (now - this.heldSince) / 1000 : played;
     const p = !trick
       ? 0
-      : move === held
-        ? ((now - this.heldSince) / 1000 / PET_TRICK_SECONDS[trick]) % 1
+      : goesOn
+        ? (seconds / PET_TRICK_SECONDS[trick]) % 1
         : k;
     this.anim.step({
       dt,
@@ -184,6 +204,8 @@ class PetGuest implements ComicRig {
       view,
       look: 0,
     });
+    if (trick === "cheer" && seconds >= PET_TRICK_SECONDS.cheer)
+      waveOnItsFeet(this.anim.pose, this.species, p);
     const closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
     if (closed) this.anim.pose.eyes.sy = 1;
     if (this.floats)
@@ -193,10 +215,15 @@ class PetGuest implements ComicRig {
       });
     for (const { on, held } of this.carries)
       if (on && held) Object.assign(this.anim.pose[on], held);
-    const pose = trick
-      ? trickPose(trick, p, now / 1000)
-      : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+    // A still stands on the ground as it does the trick: the panel stands
+    // the figure by it, and one measured in the air would come down as far
+    // under its spot when it lands (23 Dec: Coral waved off the boardwalk).
+    const pose =
+      trick && ms !== undefined
+        ? petStance(this.species, trick, seconds, p)
+        : STANDING;
     this.place(pose, closed);
+    this.shadeFeet(order.onFloor ? aloft : Infinity);
     this.lift = pose.lift;
     const adrift = this.floats
       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
@@ -227,7 +254,9 @@ class PetGuest implements ComicRig {
     for (const image of this.images.values()) image.setVisible(false);
     for (const made of Object.values(this.lids))
       for (const image of made.values()) image.setVisible(false);
-    let index = 0;
+    this.base = base;
+    // (Over its feet's shades.)
+    let index = this.shades.length;
     for (const part of partsInOrder(
       this.painted[this.anim.view],
       this.anim,
@@ -246,6 +275,21 @@ class PetGuest implements ComicRig {
         .setScale(d.sx, d.sy);
       this.root.moveTo(image, index++);
     }
+  }
+  /** The shade under each foot, `aloft` over the ground (Infinity: none). */
+  private shadeFeet(aloft: number) {
+    const legs = fourLegs(this.painted[this.anim.view]);
+    this.shades.forEach((image, i) => {
+      const leg = legs[i];
+      const bone = leg && this.mats[leg.layer];
+      if (!leg || this.floats) {
+        image.setVisible(false);
+        return;
+      }
+      const now = bone ? mul(this.base, bone) : this.base;
+      layFootShade(image, footShade(leg, now, FEET.y, aloft));
+      this.root.moveTo(image, i);
+    });
   }
   destroy() {
     this.root.destroy(true);

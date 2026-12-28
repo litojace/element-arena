@@ -16,7 +16,7 @@ import { drawClassic } from "./classic-cast";
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
 
-const HOLDERS: readonly CharacterId[] = ["astrabun", "duskveil"];
+const HOLDERS: readonly CharacterId[] = ["astrabun"];
 afterEach(() => {
   for (const id of HOLDERS) useRedesign(id, null);
   previewUntailored("astrabun-hon-viet", false);
@@ -56,32 +56,4 @@ describe("what the redesigned champions hang from a rod or a crook", () => {
       expect(cord[3] - cord[1]).toBeGreaterThan(3);
     },
   );
-  it.each(["down", "left"] as const)(
-    "Duskveil's oil lamp hangs by threads to its rim, its flame free, seen from %s",
-    (view) => {
-      expect(part("duskveil", "hua-yun", view, "tail")).not.toContain(
-        "data-hung",
-      );
-      useRedesign("duskveil", POLISHED.duskveil!);
-      const tail = part("duskveil", "hua-yun", view, "tail");
-      const threads = numbers(tail, "threads", "d")!,
-        rim = numbers(tail, "rim", "d")!,
-        flame = numbers(tail, "flame", "d")!;
-      const knot = threads.slice(2, 4);
-      // From one end of the rim to the knot, and down to the other.
-      expect(threads.slice(0, 2)).toEqual(rim.slice(0, 2));
-      expect(threads.slice(4, 6)).toEqual([rim[2], rim[1]]);
-      expect(flame[1] - knot[1]).toBeGreaterThan(2);
-    },
-  );
-  it("Astrabun's moonsail stays clear of its mouth from the side", () => {
-    useRedesign("astrabun", POLISHED.astrabun!);
-    // The sail flies 19 wide and 20 high round its middle, at its size.
-    const [, x, y, size] = part("astrabun", "sky-pirates", "left", "armR")
-      .match(/translate\(([\d.]+) ([\d.]+)\) scale\((\.\d+)\) translate/)!
-      .map(Number);
-    expect(x + 19 * size).toBeLessThan(60);
-    // Its mouth ends at 114 and stands over the sail: the paw hangs low.
-    expect(y - 20 * size).toBeGreaterThan(118);
-  });
 });

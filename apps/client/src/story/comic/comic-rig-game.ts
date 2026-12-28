@@ -25,6 +25,7 @@ import {
   TRIGGER_MS,
   heldMove,
   holdStill,
+  hasMoreOn,
   inOwnLook,
   liveDensity,
   partShare,
@@ -97,7 +98,7 @@ interface Playing {
   still: boolean;
 }
 
-/** Px a rig unit the own looks that skins are sized by are painted at. */
+/** Px a rig unit the poses others are measured by are painted at. */
 const OWN_LOOK_ZOOM = 2;
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
@@ -164,7 +165,7 @@ export class ComicRigGame {
     private readonly cap: FrameCap,
     private readonly scene: PhaserLib.Scene,
     private readonly unique: PoseOrder[],
-    /** The poses in a skin, in their champion's own look. */
+    /** What the poses that hold more than a body are measured by. */
     private readonly ownLooks: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
     private readonly things: ReadonlyMap<string, HTMLCanvasElement>,
@@ -182,7 +183,7 @@ export class ComicRigGame {
     const Phaser: typeof PhaserLib = await loadPhaser();
     const unique = uniquePoses(orders);
     const sizes = paintedSizes(orders, zoom);
-    const ownLooks = uniquePoses(unique.filter((o) => o.skin).map(inOwnLook));
+    const ownLooks = uniquePoses(unique.filter(hasMoreOn).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -258,9 +259,10 @@ export class ComicRigGame {
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 
-  /** Lets the figure at `index` fade as one, if it ever isn't whole. */
+  /** Lets the figure at `index` fade or turn over as one, if it ever does. */
   private whole(a: ComicActor, index: number) {
-    if (!a.comes && !a.leaves && alphaAt(a, Infinity) === 1) return undefined;
+    const own = !a.comes && !a.leaves && !a.turned;
+    if (own && alphaAt(a, Infinity) === 1) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
     return new WholeFigure(this.scene, middle - half, middle + half, washOf(a));
@@ -279,7 +281,7 @@ export class ComicRigGame {
       ]),
     );
     for (const o of this.unique)
-      if (o.skin) {
+      if (hasMoreOn(o)) {
         const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
         Object.assign(stills.get(poseKey(o))!, { figure, stance });
       }
@@ -481,10 +483,14 @@ export class ComicRigGame {
           held: f.held,
           speed: f.speed,
           mood: f.mood,
+          gaze: f.gaze,
           crest: f.crest,
+          ms,
           wide,
           bears: f.bears,
           asleep: f.asleep,
+          aloft: f.aloft,
+          ownShade: f.ownShade,
         },
         x,
         y,
@@ -492,7 +498,17 @@ export class ComicRigGame {
         scale,
         c.whole ? 1 : f.alpha,
       );
-      if (c.whole) c.whole.alpha = f.alpha;
+      if (c.whole) {
+        c.whole.alpha = f.alpha;
+        const { turned } = c.actor;
+        if (turned)
+          c.whole.turned = {
+            by: (turned * Math.PI) / 180,
+            // Its middle: where its still turns too (panel-nodes.ts).
+            x: (x + (scale * (figure.left + figure.right)) / 2) * this.density,
+            y: (y + (scale * (figure.top + figure.bottom)) / 2) * this.density,
+          };
+      }
       if (c.shade)
         followShade(
           c.shade,

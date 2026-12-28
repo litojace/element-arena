@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import { isOperatorText, serverText } from "../i18n/server-text";
+import { SUSPENDED_CODE } from "../../../../packages/shared/src/accounts";
 
 /*
  * What a failed request to the server's /api says to the player. The raw
@@ -20,11 +21,17 @@ export class ApiProblem extends Error {
     readonly specific: boolean,
     /** The server's HTTP status, when the server itself answered. */
     readonly status?: number,
+    /** What the server refused, for the game to act on (SUSPENDED_CODE). */
+    readonly code?: string,
   ) {
     super(message);
     this.name = "ApiProblem";
   }
 }
+
+/** The server refused because the account is suspended. */
+export const isSuspended = (error: unknown) =>
+  error instanceof ApiProblem && error.code === SUSPENDED_CODE;
 
 const ID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
 const EMAIL = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g;
@@ -48,10 +55,20 @@ export function unreadable(path: string, httpStatus: number) {
   return new ApiProblem(t("server.any.wentWrong"), false);
 }
 
-/** The server said no, with its reason (`error`) if it gave one. */
-export function refused(path: string, status: number, said?: unknown) {
+/** The server said no, with its reason (`error`) and `code` if it gave any. */
+export function refused(
+  path: string,
+  status: number,
+  said?: unknown,
+  code?: unknown,
+) {
   if (typeof said === "string" && said && !isOperatorText(said))
-    return new ApiProblem(serverText(said), true, status);
+    return new ApiProblem(
+      serverText(said),
+      true,
+      status,
+      typeof code === "string" ? code : undefined,
+    );
   console.warn(
     `[api] ${forLog(path)}: HTTP ${status} (${said || "no reason"})`,
   );

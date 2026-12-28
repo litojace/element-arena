@@ -114,6 +114,8 @@ export interface Held {
   /** Its head, when a skin's own piece can cover it (SkinArt.weapon.covered). */
   head?: string;
   transform?: string;
+  /** How the arm at rest and what it holds go together; the arm lies over it. */
+  closed?: (parts: { arm: string; held: string }) => string;
 }
 export interface BodyDesign {
   fur: Fur;
@@ -197,6 +199,8 @@ export function bodyOf(
         held.transform ?? "",
       )
     : "";
+  const holding = (arm: string) =>
+    held?.closed?.({ arm, held: inHand }) ?? inHand + arm;
   const shade = underHead(k, fur.deep);
   if (dir === "left")
     return {
@@ -213,9 +217,7 @@ export function bodyOf(
           (onArm.far ?? ""),
       }),
       armR:
-        inHand +
-        (underArm.side ?? "") +
-        limb(arm.side, "armR") +
+        holding((underArm.side ?? "") + limb(arm.side, "armR")) +
         (onArm.side ?? ""),
     };
   const onFront =
@@ -237,9 +239,7 @@ export function bodyOf(
       limb(sided(-1)(arm.front), "armL") +
       (onArm.left ?? ""),
     armR:
-      inHand +
-      (underArm.right ?? "") +
-      limb(arm.front, "armR") +
+      holding((underArm.right ?? "") + limb(arm.front, "armR")) +
       (onArm.right ?? ""),
   };
 }

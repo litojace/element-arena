@@ -151,8 +151,15 @@ const tearShape = (x: number, y: number, w: number, h: number): Pt[] =>
     };
   });
 
-/** A tear in the floor with cold light in it, `open` 0 to 1. */
-function slit(fx: Fx, x: number, y: number, wide: number, open: number) {
+/** A tear in the floor, `open` 0 to 1, with `lit` of its cold light in it. */
+function slit(
+  fx: Fx,
+  x: number,
+  y: number,
+  wide: number,
+  open: number,
+  lit = open,
+) {
   if (open <= 0.02) return;
   const g = fx.floorSolid,
     lay = (color: number, alpha: number, w: number, h: number) =>
@@ -160,24 +167,31 @@ function slit(fx: Fx, x: number, y: number, wide: number, open: number) {
         .fillStyle(color, alpha)
         .fillPoints(tearShape(x, y, wide * w, h * open), true);
   lay(WRAITH.ink, 0.55 * open, 1.2, TEAR.ink);
-  lay(WRAITH.cold, open, 1, TEAR.cold);
-  lay(0xffffff, open, 0.86, TEAR.white);
+  lay(WRAITH.cold, lit, 1, TEAR.cold);
+  lay(0xffffff, lit, 0.86, TEAR.white);
   lay(WRAITH.hollow, open, 0.78, TEAR.hollow);
 }
 /**
  * The near lip of that tear, over whatever goes down into it: its hem sinks
  * behind the lip's curve, never cut off straight.
  */
-function lip(g: Pen, x: number, y: number, wide: number, open: number) {
+function lip(
+  g: Pen,
+  x: number,
+  y: number,
+  wide: number,
+  open: number,
+  lit = open,
+) {
   if (open <= 0.02) return;
   const near = (w: number, h: number) =>
       tearShape(x, y, wide * w, h * open).slice(0, SIDES / 2 + 1),
     inner = near(0.78, TEAR.hollow).reverse();
-  g.fillStyle(WRAITH.cold, open).fillPoints(
+  g.fillStyle(WRAITH.cold, lit).fillPoints(
     [...near(1, TEAR.cold), ...inner],
     true,
   );
-  g.fillStyle(0xffffff, open).fillPoints(
+  g.fillStyle(0xffffff, lit).fillPoints(
     [...near(0.86, TEAR.white), ...inner],
     true,
   );
@@ -244,7 +258,7 @@ function reach(fx: Fx, z: Zone, shown: number) {
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(WRAITH.hollow, 0.36 * shown)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 32);
+      .fillEllipse(z.x, z.y, r * 2, r * 2, 32);
     floorEdge(
       fx,
       z.x,
@@ -395,7 +409,7 @@ interface Armed {
  * whoever it passes in front of, behind whoever stands nearer still.
  */
 const sweptAt = (z: Pt, r: number, angle: number) =>
-  z.y + r * Math.sin(angle) * SQ + NEARER;
+  z.y + r * Math.sin(angle) + NEARER;
 /** A little nearer, or the row under a fighter's feet would be a toss-up. */
 const NEARER = 8;
 
@@ -493,7 +507,9 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       return;
     }
     const open = smoothstep(0, 0.16, k) * (1 - smoothstep(0.76, 1, k));
-    slit(fx, z.x, floor, 50, open);
+    // Its light goes out with the wraith; then the dark tear shuts.
+    const lit = open * (1 - smoothstep(0.6, 0.82, k));
+    slit(fx, z.x, floor, 50, open, lit);
     // Its hem reaches for the slit first: it never hangs loose over it.
     p.long += 26 * smoothstep(0.02, 0.18, k);
     const sunk = DEEP * smoothstep(0.12, 0.88, k) ** 1.5;
@@ -506,8 +522,8 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       // As deep as the tear is open, behind its near lip.
       floor: floor + TEAR.hollow * open,
     });
-    lip(fx.stand(rear), z.x, floor, 50, open);
-    fx.glow(z.x, floor - 6, 26, WRAITH.cold, 0.3 * Math.sin(Math.PI * k));
+    lip(fx.stand(rear), z.x, floor, 50, open, lit);
+    fx.glow(z.x, floor - 6, 26, WRAITH.cold, 0.3 * lit * Math.sin(Math.PI * k));
   });
 }
 

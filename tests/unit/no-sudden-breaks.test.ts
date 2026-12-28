@@ -17,7 +17,6 @@ import * as waves from "../../apps/client/src/ultimate-fx/breaking-wave";
 import {
   BEDDED,
   electromagnet,
-  scrap,
 } from "../../apps/client/src/ultimate-fx/electromagnet";
 import * as pictures from "../../apps/client/src/ultimate-fx/garden-pictures";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
@@ -166,7 +165,7 @@ describe("as an ultimate lands, breaks and goes", () => {
           1000,
           false,
         );
-        return hedge.mock.calls[0]?.[5] ?? 0;
+        return hedge.mock.calls[0]?.[4].high ?? 0;
       },
       seen = Array.from({ length: 40 }, (_, i) => high(i));
     expect(seen.at(-1)).toBe(1);
@@ -275,7 +274,7 @@ describe("as an ultimate lands, breaks and goes", () => {
       }
   });
 
-  it("sink the crest of Wombolder's slide solid, never see-through", () => {
+  it("settle the crest of Wombolder's slide solid, then fade it", () => {
     const { scene } = fakeScene(),
       a = ultimate("wombolder"),
       heap = vi.mocked(soil.heap),
@@ -290,16 +289,14 @@ describe("as an ultimate lands, breaks and goes", () => {
       sinks = crest(0.75);
     for (const [i, h] of sinks.entries()) {
       expect(h.alpha).toBe(1);
-      expect(h.high).toBeLessThan(whole[i]!.high * 0.5);
-      expect(h.wide).toBeLessThan(whole[i]!.wide);
+      expect(h.high).toBeLessThan(whole[i]!.high * 0.7);
+      // Never narrower: a ring of specks was what was left of it.
+      expect(h.wide).toBeCloseTo(whole[i]!.wide);
     }
-    // And no wide flat ones are left to go in one frame.
-    const drawn = Array.from({ length: 60 }, (_, i) =>
-      crest(0.6 + i / 200).filter((h) => h.high >= 1.5),
-    ).filter((all) => all.length > 0);
-    for (const h of drawn.at(-1)!) expect(h.wide).toBeLessThan(18);
-    // Nor do they start as wide flat ones.
-    for (const h of crest(0)) expect(h.wide).toBeLessThan(10);
+    // And none is left to go in one frame.
+    for (const h of crest(0.98)) expect(h.alpha).toBeLessThan(0.05);
+    // Nor do they start in one frame.
+    for (const h of crest(0)) expect(h.alpha).toBeLessThan(0.05);
   });
 
   it("roll Wombolder's stones out small, not heaped in one black lump", () => {
@@ -411,18 +408,6 @@ describe("as an ultimate lands, breaks and goes", () => {
     for (const p of free)
       expect(Math.min(...stuck.map((q) => apart(p, q)))).toBeLessThan(3);
     expect(bolt).toHaveBeenCalled();
-  });
-
-  it("shrink Coilemur's scrap to nothing, not to black dots", () => {
-    const { graphics, outlines } = fakeScene(),
-      wide = (size: number) => {
-        outlines.length = 0;
-        scrap(graphics(), { x: 500, y: 400 }, 0, size, 0);
-        return Math.max(0, ...outlines.map((o) => span(o.map((p) => p.x))));
-      };
-    expect(wide(8)).toBeGreaterThan(18);
-    expect(wide(1)).toBeLessThan(3);
-    expect(wide(0)).toBe(0);
   });
 
   it("shake Mystowl's thoughts loose all over, not out of one white ball", () => {

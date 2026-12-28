@@ -271,7 +271,7 @@ export function inkPose(c: InkCue) {
     P.brot += c.reduced ? 0.06 : Math.sin(c.clock * 3.2) * 0.1;
     P.lean += c.reduced ? 0 : Math.sin(c.clock * 2.1) * 0.05;
   }
-  if (showsHurt(c) && !c.dead && !c.reduced) {
+  if (showsHurt(c, P.look) && !c.dead && !c.reduced) {
     P.look = "hurt";
     P.mouth = "o";
   }

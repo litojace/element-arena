@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { Frame } from "../../apps/client/src/skins/epic-signature-fx";
+import type { Frame } from "../../apps/client/src/skins/legend-shapes";
 import { commandFlagsMotif } from "../../apps/client/src/skins/ultimate-motifs/command-flags";
 import { goldenBambooMotif } from "../../apps/client/src/skins/ultimate-motifs/golden-bamboo";
 import { jadeMortarMotif } from "../../apps/client/src/skins/ultimate-motifs/jade-mortar";
 import { marchingHorsemenMotif } from "../../apps/client/src/skins/ultimate-motifs/marching-horsemen";
+import { lacBirdsMotif } from "../../apps/client/src/skins/ultimate-motifs/lac-birds";
+import { maiBloomMotif } from "../../apps/client/src/skins/ultimate-motifs/mai-bloom";
 import { palmHatMotif } from "../../apps/client/src/skins/ultimate-motifs/palm-hat";
+import { returnedSwordMotif } from "../../apps/client/src/skins/ultimate-motifs/returned-sword";
 import { silkLanternsMotif } from "../../apps/client/src/skins/ultimate-motifs/silk-lanterns";
 
 const MOTIFS = {
@@ -13,6 +16,7 @@ const MOTIFS = {
   "command flags": commandFlagsMotif,
   "silk lanterns": silkLanternsMotif,
   "jade mortar": jadeMortarMotif,
+  "mai in bloom": maiBloomMotif,
 };
 /**
  * Shapes a frame, most: well under the heaviest motifs other Legendary skins
@@ -90,9 +94,29 @@ describe("Hồn Việt's motifs drawn from the tailored costumes", () => {
     },
   );
 
-  it("the lantern's panes pass in front too, within the same budget", () => {
+  it.each([
+    ["the lantern's panes", marchingHorsemenMotif],
+    ["the Lạc birds", lacBirdsMotif],
+    ["the returned sword", returnedSwordMotif],
+  ])("%s pass in front too, within the same budget", (_, motif) => {
     for (const t of [0, 333, 2900])
-      expectWithin(marchingHorsemenMotif, { t, boost: 1.7 }, true);
+      expectWithin(motif, { t, boost: 1.7 }, true);
+  });
+
+  it("the sword rises away from the paw that holds one", () => {
+    const at = (fy: number) =>
+      drawn(returnedSwordMotif, { fy }, true).find(
+        ([n]) => n === "fillEllipse",
+      )![1];
+    expect(at(1)).toBeLessThan(200);
+    expect(at(-1)).toBeGreaterThan(200);
+    // In profile the paw is ahead of it.
+    const beside = (fx: number) =>
+      drawn(returnedSwordMotif, { fx, fy: 0 }, true).find(
+        ([n]) => n === "fillEllipse",
+      )![1];
+    expect(beside(1)).toBeLessThan(200);
+    expect(beside(-1)).toBeGreaterThan(200);
   });
 
   it("the four flags change sides from behind", () => {

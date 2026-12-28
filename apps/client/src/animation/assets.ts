@@ -3,6 +3,13 @@ import { holdsMallet, withoutHeld } from "../art/held-piece";
 import { armSeat } from "../skins/arm-seat";
 import { isHeldUp } from "../skins/free-paw";
 import { isNearEar } from "../champion-redesign/near-ear";
+import {
+  faceName,
+  isEverydayFace,
+  isStoryMood,
+  type Gaze,
+  type ToldFace,
+} from "../art/story-faces";
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
@@ -13,8 +20,8 @@ import {
   proportioned,
   MOODS,
   lookFor,
+  type AnyMood,
   type CreaturePart,
-  type Mood,
   type SkinLook,
 } from "../creature-design";
 import { SKIN_ART, isMythicArt } from "../skins/skin-art";
@@ -94,20 +101,26 @@ export function rigKey(id: CharacterId, dir: Facing, part: Part, suffix = "") {
   return `rig-${id}-${dir}-${part}${suffix}`;
 }
 /** The eyes texture for an expression ("normal" is the plain eyes part). */
-export function moodKey(id: CharacterId, dir: Facing, mood: Mood, suffix = "") {
-  return mood === "normal"
+export function moodKey(
+  id: CharacterId,
+  dir: Facing,
+  mood: AnyMood,
+  suffix = "",
+  gaze?: Gaze,
+) {
+  return mood === "normal" && !gaze
     ? rigKey(id, dir, "eyes", suffix)
-    : `${rigKey(id, dir, "eyes")}-${mood}${suffix}`;
+    : `${rigKey(id, dir, "eyes")}-${faceName({ mood, gaze })}${suffix}`;
 }
-/** The head with its mouth for a mood (art/mouths.ts): only a beaten one has
- *  a drawing of its own. */
+/** The head with its mouth for a mood (art/mouths.ts): only a beaten one and
+ *  the story's have a drawing of their own. */
 export const headKey = (
   id: CharacterId,
   dir: Facing,
-  mood: Mood,
+  mood: AnyMood,
   suffix = "",
 ) =>
-  mood === "beaten"
+  mood === "beaten" || isStoryMood(mood)
     ? `${rigKey(id, dir, "head")}-${mood}${suffix}`
     : rigKey(id, dir, "head", suffix);
 /** The texture of a redesigned champion's arm drawn to be raised. */
@@ -259,21 +272,50 @@ export const wornLayers = new Set<string>();
 export const holdsUp = new Set<string>();
 /** The ears, by texture key, that come out in front of a hat. */
 export const earsOverHat = new Set<string>();
+/** What the rig must know of a layer, read from its drawing. */
+function noteLayer(key: string, svg: string) {
+  if (WORN.test(svg)) wornLayers.add(key);
+  if (isHeldUp(svg)) holdsUp.add(key);
+  if (isNearEar(svg)) earsOverHat.add(key);
+}
+/** Room (art units) round the everyday eyes for a story face's: its brow goes
+ *  higher than what their crop was measured on. */
+const BROW_ROOM = { side: 6, above: 16, below: 4 };
+function withBrowRoom(layout: ReturnType<typeof partLayout>) {
+  const [x, y, w, h] = layout.box,
+    { side, above, below } = BROW_ROOM;
+  const box = [x - side, y - above, w + side * 2, h + above + below];
+  return {
+    ...layout,
+    box,
+    originX: (layout.originX * w + side) / box[2],
+    originY: (layout.originY * h + above) / box[3],
+  };
+}
 /** The drawing behind the asset just made (for its light layers). */
 let lastSvg = "";
 function asset(
   id: CharacterId,
   dir: Facing,
   part: Part,
-  mood: Mood = "normal",
+  mood: AnyMood = "normal",
   look: SkinLook | null = null,
   render = creatureSvgRenderer(id, dir, mood, look),
+  gaze?: Gaze,
 ): RigAsset {
   const suffix = skinSuffix(id, look);
-  const { box: b, originX, originY, x, y } = partLayout(id, part, dir, look);
+  const layout = partLayout(id, part, dir, look),
+    told = part === "eyes" && !isEverydayFace({ mood, gaze });
+  const {
+    box: b,
+    originX,
+    originY,
+    x,
+    y,
+  } = told ? withBrowRoom(layout) : layout;
   const key =
     part === "eyes"
-      ? moodKey(id, dir, mood, suffix)
+      ? moodKey(id, dir, mood, suffix, gaze)
       : part === "head"
         ? headKey(id, dir, mood, suffix)
         : rigKey(id, dir, part, suffix);
@@ -281,9 +323,7 @@ function asset(
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
   lastSvg = svg;
-  if (WORN.test(svg)) wornLayers.add(key);
-  if (isHeldUp(svg)) holdsUp.add(key);
-  if (isNearEar(svg)) earsOverHat.add(key);
+  noteLayer(key, svg);
   return {
     key,
     url: "data:image/svg+xml;base64," + btoa(svg),
@@ -604,6 +644,37 @@ export function beatenAssets(
     asset(id, dir, part, "beaten", look, render),
   );
 }
+/** Drawn once each: every pose of a comic asks for its own. */
+const toldFaces = new Map<string, RigAsset[]>();
+/** The story's faces of a look in one view: only its comics ask. */
+export const toldFaceAssets = (
+  id: CharacterId,
+  look: SkinLook | null,
+  dir: Facing,
+  faces: readonly ToldFace[],
+): RigAsset[] =>
+  faces
+    .filter((face) => dir !== "up" && !isEverydayFace(face))
+    .flatMap((face) => {
+      const key = moodKey(id, dir, face.mood, skinSuffix(id, look), face.gaze);
+      const assets = toldFaces.get(key) ?? drawToldFace(id, look, dir, face);
+      toldFaces.set(key, assets);
+      return assets;
+    });
+function drawToldFace(
+  id: CharacterId,
+  look: SkinLook | null,
+  dir: Facing,
+  { mood, gaze }: ToldFace,
+): RigAsset[] {
+  const whole = [false, "rest", false] as const;
+  const render = creatureSvgRenderer(id, dir, mood, look, ...whole, gaze);
+  const parts: Part[] = isStoryMood(mood) ? ["head", "eyes"] : ["eyes"];
+  return parts.flatMap((part) => {
+    const face = asset(id, dir, part, mood, look, render, gaze);
+    return [face, ...lumeAssets(face, lastSvg)];
+  });
+}
 /**
  * Whether a view shows a part as another view's picture mirrored
  * (mirrored-art.ts), which it then notes down: only a redesigned champion's,
@@ -630,7 +701,8 @@ function borrows(
     { box: b } = partLayout(id, part, other, look),
     { x, y } = partLayout(id, part, dir, look),
     ownKey = rigKey(id, dir, part, suffix);
-  if (worn) wornLayers.add(ownKey);
+  // It has no picture of its own, but the rig asks about it all the same.
+  noteLayer(ownKey, own);
   mirroredArt.set(ownKey, {
     key: rigKey(id, other, part, suffix),
     width: b[2],

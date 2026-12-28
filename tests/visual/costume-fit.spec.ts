@@ -27,8 +27,33 @@ import {
 //   any view (owner, 9 Dec: a sombrero sat halfway down the head in profile,
 //   bare scalp between its narrow crown and its brim).
 
+/** Longest wait for one picture: they take milliseconds, on any runner. */
+const PICTURE_MS = 60_000;
+
+/** The page's own wait for a picture (`open` adds it). */
+type PictureWindow = Window & {
+  pictureReady(im: HTMLImageElement, key: string): Promise<void>;
+};
+
 /** `cast` names the champions drawn; without it, the ones the run asks for. */
 async function open(page: Page, cast?: "polished") {
+  // A decode the browser never answers fails here by name. It used to hold
+  // the test for its whole ten minutes, with no word of which picture (full
+  // run 51648778574, once).
+  await page.addInitScript((ms) => {
+    (window as unknown as PictureWindow).pictureReady = (im, key) => {
+      let timer = 0;
+      const late = new Promise<never>((_, reject) => {
+        timer = window.setTimeout(
+          () => reject(new Error(`${key}: not decoded in ${ms} ms`)),
+          ms,
+        );
+      });
+      return Promise.race([im.decode(), late]).finally(() =>
+        clearTimeout(timer),
+      );
+    };
+  }, PICTURE_MS);
   await page.route("**/costume-fit-page", (r) =>
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
@@ -62,7 +87,7 @@ const edgeBatch = (page: Page, items: { key: string; url: string }[]) =>
     for (const it of items) {
       const im = new Image();
       im.src = it.url;
-      await im.decode();
+      await (window as unknown as PictureWindow).pictureReady(im, it.key);
       const W = im.naturalWidth,
         H = im.naturalHeight;
       c.width = W;
@@ -210,8 +235,6 @@ test("headwear sits clear of the eyes", async ({ page }) => {
   }, art);
   // Eyewear, worn over the eyes on purpose.
   const EYEWEAR = new Set([
-    "sunbara-stars-stripes", // Fourth of July: star sunglasses
-    "halcyra-hero-squad", // Skysight: a targeting lens
     "mossloth-hon-viet", // Ông Đồ: round spectacles
     "mystowl-neon-campus", // Library Prefect: round glasses
   ]);
@@ -257,14 +280,17 @@ test("the head outline table matches each champion's art", async ({ page }) => {
   expect(off).toEqual([]);
 });
 
-/** Every hat the designs draw through hatOn, coneOn or fullHeadwear, in all four views. */
-async function measureHats(page: Page) {
+/**
+ * Every hat the designs draw through hatOn, coneOn or fullHeadwear, in all four
+ * views; those of `older` skins as before their tailored costumes.
+ */
+async function measureHats(page: Page, older: string[] = []) {
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
-  const art: HeadwearArt[] = await page.evaluate(async () => {
+  const art: HeadwearArt[] = await page.evaluate(async (older) => {
     const { hatArt } = await import("/costume-audit.ts");
-    return hatArt();
-  });
+    return hatArt(older);
+  }, older);
   expect(new Set(art.map((a) => a.key.split("/")[0])).size).toBeGreaterThan(30);
   expect(art.length % 4).toBe(0);
   const fit: Awaited<ReturnType<typeof measureHeadwear>> = {};
@@ -284,22 +310,18 @@ test("a full helmet covers the back of a redesigned skull", async ({
 }) => {
   test.setTimeout(600_000);
   await open(page, "polished");
-  const { art, fit } = await measureHats(page);
+  // The older drawings: the game wears tailored costumes in their place now.
+  const deep = Object.entries(RACERS)
+    .filter(([, racer]) => racer.head === "helmet")
+    .map(([id]) => `${id}-grand-prix`);
+  const { art, fit } = await measureHats(page, deep);
   const full = art.filter((a) => a.full && a.facing);
   const bad = full
     .filter((a) => fit[a.key].rear < 0.65)
     .map((a) => `${a.key}: covers ${fit[a.key].rear} of the skull's back`);
   expect(bad).toEqual([]);
-  const helmets = Object.entries(RACERS)
-    .filter(([, racer]) => racer.head === "helmet")
-    .map(([id]) => `${id}-grand-prix`);
-  const deep = [
-    ...helmets,
-    "coilemur-sun-dynasty",
-    "lumoth-sun-dynasty",
-    "coilemur-alma-mexicana",
-  ];
   const drawn = new Set(full.map((a) => a.key.split("/")[0]));
+  expect(deep.length).toBeGreaterThan(0);
   expect(deep.filter((skin) => !drawn.has(skin))).toEqual([]);
 });
 

@@ -343,6 +343,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
 };
 
 export const voltkitPolished: Redesign = {
+  overBrow: "always",
   palette: {
     light: "#fff5d2",
     mid: "#ffcb47",

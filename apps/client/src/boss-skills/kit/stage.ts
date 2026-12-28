@@ -120,6 +120,11 @@ export class Stage {
   readonly show: number = 1;
   /** Where a part of the boss's own body is drawn: it may fade less (kit/calm.ts). */
   body: Stage = this;
+  /**
+   * The floor's own layer, as it is on a still stage too: a mark is kept as a
+   * drawing, which a pen that draws fainter can't lay (kit/floor-mark.ts).
+   */
+  readonly marks: Fx["ground"];
   /** How many pictures it has put up this frame (shared with its still ones). */
   private readonly placed = { count: 0 };
   constructor(
@@ -138,6 +143,7 @@ export class Stage {
     readonly low: boolean,
     private readonly at: Phaser.GameObjects.Components.TransformMatrix,
   ) {
+    this.marks = fx.ground;
     this.raiders = state.players.filter((p) => p.hp > 0 && !p.raidBoss);
   }
   /**
@@ -232,6 +238,18 @@ export class Stage {
     draw(layer);
     layer.restore();
   }
+  /** The depth of what stands at `y`, by whether that is behind the boss. */
+  depthOf(y: number) {
+    const stands = this.fx.standDepth(y);
+    return y < this.boss.y
+      ? Math.min(stands, this.behindBoss())
+      : // Over what the boss paints on its floor; its body sorts by its feet.
+        Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK);
+  }
+  /** The raiders on their feet: none is lost behind what is drawn. */
+  get people(): Iterable<{ x: number; y: number }> {
+    return this.raiders;
+  }
   /** Stands a picture's ground point on (x, y), `up` px off the floor. */
   put(name: string, x: number, y: number, up: number, o: Put = {}) {
     const { texture, cell, across, down } = pictureOf(this.sheet, name),
@@ -244,10 +262,9 @@ export class Stage {
         o.depth ??
         (o.body === "over"
           ? Math.max(stands, this.beforeBoss())
-          : o.body === "behind" || y < this.boss.y
+          : o.body === "behind"
             ? Math.min(stands, this.behindBoss())
-            : // Over what the boss paints on its floor; its body sorts by its feet.
-              Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK));
+            : this.depthOf(y));
     const seen = o.clear
       ? 1
       : solidity(

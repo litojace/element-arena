@@ -174,7 +174,8 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot) => {
         const d = start + ((i + 0.5) / pieces) * (tip - start);
         if (d > crack && whole) continue;
         const own = hash(seed + i * 1.7),
-          age = Math.max(0, t - STANDS - 0.09 * (d / tip)),
+          // Fired at someone touching her, it has no length to share out.
+          age = Math.max(0, t - STANDS - 0.09 * (d / (tip || 1))),
           falls = Math.min(LIFT + FEET - 3, 26 * age + 260 * age * age),
           p = at(d, (own - 0.5) * 60 * age);
         shard(

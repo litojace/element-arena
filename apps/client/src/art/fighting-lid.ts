@@ -16,7 +16,7 @@ export interface FightingEye {
  * nose), when the eye is not an oval. `box`: where the eye itself is, when it
  * is not the whole of its place.
  */
-interface LidCut {
+export interface LidCut {
   out: number;
   inward: number;
   squash: number;
@@ -72,7 +72,18 @@ export function fightingLid(
   low = 0,
 ) {
   const cut = LIDS[style] === undefined ? OPEN : LIDS[style];
-  if (!cut) return null;
+  return cut && cutLid(open, eye, cut, low);
+}
+
+/** Where an eye of this style is, when it is smaller than its place. */
+export const eyeBox = (style: EyeStyle) => LIDS[style]?.box;
+
+/** Whether an eye of this style is an oval, open: no lid of its own to clear. */
+export const isOpenOval = (style: EyeStyle) =>
+  LIDS[style] === undefined || !!eyeBox(style);
+
+/** The same eye under a lid lowered as `cut` says. */
+export function cutLid(open: string, eye: FightingEye, cut: LidCut, low = 0) {
   const { x, toNose } = eye,
     y = eye.y + (cut.box?.dy ?? 0),
     w = eye.w * (cut.box?.w ?? 1),
@@ -101,5 +112,7 @@ export function fightingLid(
     edge: `<path d="M${edge}" stroke-width="${LID_EDGE.weight}" stroke-linecap="round" fill="none"/>`,
     /** The lid's height at `u` of the eye's half width, out (−1) to the nose. */
     heightAt: (u: number) => y + h * (slope * u - mid - LID_EDGE.bow / 2),
+    /** Where the lid meets the eye's edge, at its outer end. */
+    outerEnd: { x: x + toNose * w * a, y: y + h * (slope * a - mid) },
   };
 }

@@ -32,7 +32,7 @@ import {
 } from "../../../../packages/shared/src/index";
 import { type CastAction } from "../cast-prediction";
 import { KO_FEEL, hitFeel, hitStrength, rumble } from "../game-feel";
-import { showUltimateName } from "./ult-name/show";
+import { showUltimateName, topHud } from "./ult-name/show";
 import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
 import {
@@ -44,12 +44,20 @@ import {
 import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
-import { legendCast, legendHit } from "./legend-fx";
+import { legendBlow, legendCast } from "./legend-fx";
 import { playToldLanding } from "./landings";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
+import {
+  flyingTo,
+  onceThere,
+  rideSlide,
+  strikes,
+  struckBody,
+} from "./ride-slide";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { showsHidden } from "./stealth";
+import { struckAt, wordOverPlate } from "./word-over-plate";
 import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
@@ -84,7 +92,20 @@ export function predictedEcho(
   return shown;
 }
 
-export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
+/** Shows an event. `landed`: its thrown fighter is there already. */
+export function effect(
+  this: ArenaScene,
+  event: Snapshot["events"][number],
+  landed = false,
+) {
+  // A hurled fighter's landing waits for the body to get there.
+  const flying = landed
+    ? undefined
+    : flyingTo(this, event, state?.events ?? []);
+  if (flying !== undefined) {
+    onceThere(this, flying, event, () => this.effect(event, true));
+    return;
+  }
   // Effects pose only fighters whose art has loaded (readyRig); sounds,
   // impacts and the other fighters' poses play as usual meanwhile.
   // Somnara's correct steps and Nightmare are drawn with its arena's pieces.
@@ -292,7 +313,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.step >= 3 ? t("battle.float.pound") : `×${event.step}`,
     );
   if (event.kind === "burst" && event.slam) {
-    this.comboText(event, t("battle.float.wallSlam"));
+    this.comboText(event, t("battle.float.wallSlam"), true);
     if (!reducedMotion) pushCamera(this.cameras.main, 140, 0.004);
   }
   if (
@@ -327,22 +348,25 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
     playToldLanding(this, ability, event, reducedMotion);
   if (event.kind === "hit" && event.target) this.feelHit(event);
   this.surfaceEffect(event);
-  if (event.kind === "hit")
+  if (event.kind === "hit") {
+    const body = strikes(event) ? struckBody(this.places, event) : undefined,
+      { x, y } = body?.() ?? event;
     kit.playHit(
       this,
       ability?.element ?? "",
-      event.x,
-      event.y,
+      x,
+      y,
       hitSkillColor(event, state?.players) ??
         (ability && abilityColor.get(ability.id)) ??
         event.color,
       reducedMotion,
       ability?.id,
       event.target ? kit.fxFor(this).follow(event.target) : undefined,
+      body,
     );
-  // A Legendary's own pieces (skins/legend-touch.ts).
-  if (event.kind === "hit" && !reducedMotion)
-    legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
+    // A Legendary's own pieces (skins/legend-touch.ts), where the body is.
+    legendBlow(kit.fxFor(this), { ...event, x, y }, state?.players);
+  }
   if (
     !reducedMotion &&
     (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
@@ -398,6 +422,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       )
       .setOrigin(0.5)
       .setDepth(45);
+    if (strikes(event)) rideSlide(this, event, label);
     this.tweens.add({
       targets: label,
       y: reducedMotion ? event.y - 45 : event.y - 95,
@@ -487,11 +512,15 @@ export function hazardBurst(
     pushCamera(this.cameras.main, 140, 0.004);
 }
 
-/** "SOAKED!" over a combo payoff, at most once per fighter per moment. */
+/**
+ * "SOAKED!" over a combo payoff, at most once per fighter per moment.
+ * `overPlate`: above the struck fighter's plate, which would cover it.
+ */
 export function comboText(
   this: ArenaScene,
   event: Snapshot["events"][number],
   text?: string,
+  overPlate = false,
 ) {
   const key = `${event.source ?? event.owner}:${text ?? event.combo}`;
   const now = performance.now();
@@ -515,6 +544,20 @@ export function comboText(
     )
     .setOrigin(0.5)
     .setDepth(40);
+  const struck = overPlate
+      ? struckAt(state?.players ?? [], event, event.owner)
+      : undefined,
+    clear =
+      struck &&
+      wordOverPlate(
+        this,
+        struck,
+        { width: label.displayWidth, height: label.displayHeight },
+        topHud(this.scale.width * this.scale.zoom, this.scale.zoom),
+      );
+  if (clear) label.setPosition(clear.x, clear.y);
+  const rises = label.y - 45;
+  if (strikes(event)) rideSlide(this, event, label);
   if (reducedMotion) {
     this.time.delayedCall(800, () => label.destroy());
     return;
@@ -528,7 +571,7 @@ export function comboText(
   });
   this.tweens.add({
     targets: label,
-    y: event.y - 120,
+    y: rises,
     alpha: 0,
     delay: 450,
     duration: 500,
@@ -667,12 +710,10 @@ export function surfaceEffect(
     const target = state?.players.find((p) => p.id === event.target);
     // Bosses are big; their hits don't need a puff at their feet.
     if (!target || target.raidBoss) return;
-    // Your own fighter's puff is at its feet as drawn: its knockback is
-    // drawn as a shove (predicted-draw.ts), so the server's spot, already
-    // pushed, would kick dust up ahead of it.
-    ({ x, y } =
-      (target.id === myId ? this.positions.get(target.id) : undefined) ??
-      target);
+    // The puff is at its feet as drawn: a knockback is drawn as a shove
+    // (shove.ts), so the server's spot, already pushed, would kick dust up
+    // ahead of it.
+    ({ x, y } = this.positions.get(target.id) ?? target);
     kind = event.ko ? "ko" : "hit";
   } else if (event.kind === "land") kind = "land";
   else if (event.kind === "dash") kind = "dash";

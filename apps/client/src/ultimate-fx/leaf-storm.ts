@@ -6,6 +6,7 @@ import { TAU, ease, hash, type FxKit, type G } from "../fx-kits";
 import { fillBetween } from "../graphics-list/band-shape";
 import { LEAF, broadLeaf } from "./broad-leaf";
 import { floorEdge } from "./floor-edge";
+import { fallenBy, falling } from "./leaf-fall";
 import { SQ, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
 
@@ -14,7 +15,8 @@ import { comesIn } from "./still-fade";
  * lift off and lock into great blades, each a rib of overlapping leaves
  * tilted like a propeller's; they sweep the wind round with them. At the end
  * the blades break into their leaves, which fly out to the true edge, stick
- * in the floor there, tremble, turn brown and crumble.
+ * in the floor there, tremble, turn brown, tip over one after another and lie
+ * flat as they fade.
  *
  * What players must read is in `fx.essential`: the blades' reach, and the
  * burst's edge. The blades are where the server swings them.
@@ -100,7 +102,7 @@ function spoke(x: number, y: number, angle: number) {
     // Out along the spoke, on across it (the way it turns), up off the floor.
     way = (out: number, on: number, high: number): Pt => ({
       x: c * out - s * on,
-      y: (s * out + c * on) * SQ - high,
+      y: s * out + c * on - high,
     });
   return {
     way,
@@ -116,7 +118,7 @@ const spanOf = (reach: number) => reach - ROOT - 34;
 const bendAt = (out: number) => 7 - 17 * out ** 2;
 
 /** One leaf as it is drawn. */
-interface LeafPose {
+export interface LeafPose {
   /** Its stem, the way to its tip, and to its widest half. */
   stem: Pt;
   along: Pt;
@@ -334,7 +336,7 @@ function stormEdge(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(LEAF.mid, (0.1 + 0.1 * soon) * shown)
-      .fillEllipse(x, floor, reach * 2, reach * 2 * SQ, 48);
+      .fillEllipse(x, floor, reach * 2, reach * 2, 48);
     // Brighter as the burst nears.
     floorEdge(
       fx,
@@ -502,7 +504,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
           locked: onBlade(x, y, from, reach, slot, 1, a.duration, 1),
           start: ROOT + spanOf(reach) * slot.t,
           land,
-          reach: Math.hypot(land.x - x, (land.y - floor) / SQ),
+          reach: Math.hypot(land.x - x, land.y - floor),
           long: 27 + 11 * hash(n + 3),
           late: 0.06 * hash(n + 5),
           lean: 0.55 * (hash(n + 7) - 0.5) + Math.cos(to) * 0.5,
@@ -596,7 +598,7 @@ function flying(
     p = onRing(x, y + FEET, r, ang),
     high = 24 * (1 - f) + 18 * Math.sin(Math.PI * f),
     c = Math.cos(ang),
-    s = Math.sin(ang) * SQ,
+    s = Math.sin(ang),
     roll = Math.sin(f * 9 + l.n),
     out: LeafPose = {
       stem: {
@@ -659,34 +661,23 @@ function standing(
     light: 0.75,
   };
 }
-/** Stuck in the floor by its tip: it trembles, dries, and crumbles. */
+/** Stuck in the floor by its tip: it trembles, dries and falls over. */
 function stuck(fx: Fx, l: Flown, since: number, t: number, gone: number) {
-  const age = smoothstep(GREEN, BROWN, t + 0.1 * hash(l.n)),
-    crumble = smoothstep(OVER - 0.5 + 0.2 * hash(l.n + 1), OVER, t),
+  const { n, land: foot, long } = l,
+    age = smoothstep(GREEN, BROWN, t + 0.1 * hash(n)),
     shiver = 0.3 * Math.sin(since * 46) * Math.exp(-since * 7),
     lean = l.lean * (1 + 0.5 * age) + shiver,
-    long = l.long * (1 - 0.75 * crumble),
-    foot = l.land;
+    // Reduce motion: it stays as it stands, and fades.
+    down = fx.reduced ? 0 : fallenBy(n, t),
+    { pose, shade } = falling(
+      { n, foot, lean, long, pose: standing(l, lean, long, age) },
+      down,
+    );
   fx.floorSolid
     .fillStyle(LEAF.ink, 0.3 * gone)
-    .fillEllipse(foot.x + 5, foot.y + 1, 22 * (1 - crumble), 8, 10);
-  drawLeaf(fx.stand(foot.y), standing(l, lean, long, age), gone, age);
-  if (fx.lavish && crumble > 0.1 && crumble < 0.9)
-    fx.trail(`leaf-dust${l.n}`, 0.16, () =>
-      fx.burst({
-        x: foot.x,
-        y: foot.y,
-        z: long * 0.5,
-        count: 1,
-        kind: "debris",
-        color: [LEAF.brown, LEAF.dry],
-        speed: [6, 26],
-        up: [8, 40],
-        life: [0.3, 0.45],
-        size: [1.2, 2.2],
-        grav: 220,
-      }),
-    );
+    .fillEllipse(shade.x, shade.y, shade.wide, 8, 10);
+  // Down, it is on the floor: under whoever walks there.
+  drawLeaf(down < 1 ? fx.stand(foot.y) : fx.floorSolid, pose, gone, age);
 }
 /** The wind let go: crescents of air rushing out along the floor. */
 function gale(

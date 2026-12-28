@@ -315,13 +315,16 @@ describe("the end of a stage", () => {
     const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
     const { html, count, view } = await drawn(paid(T2_PAY, chest));
     expect(count(/class="rx-chest"/g)).toBe(1);
-    expect(html).toContain(t("storymap.chest.opening", { n: 6 }));
+    // Its two lines stand on the row's one.
+    expect(html).toContain(
+      plain(t("storymap.chest.opening", { n: 6 })).replace("\n", " · "),
+    );
     // The chest's coins in its own row, not summed into the first clear.
     expect(view.rewards[0]!.gain).toBe(`+${T2_PAY.coins}`);
     expect(html.slice(html.indexOf('class="rx-chest"'))).toContain(">60<");
-    // Drawn closed and open, one over the other.
-    expect(count(/story-chest-closed/g)).toBe(1);
-    expect(count(/story-chest-open/g)).toBe(1);
+    // Drawn ready and open, one over the other.
+    expect(count(/class="chest-art is-ready"/g)).toBe(1);
+    expect(count(/class="chest-art is-open"/g)).toBe(1);
   });
 
   it("names a title won in the player's language", async () => {
@@ -389,16 +392,23 @@ describe("the end of a stage", () => {
   it("a win goes on along the road; a loss is tried again or left", async () => {
     const { footMarkup } =
       await import("../../apps/client/src/results/screen/words-markup");
-    const buttons = async (won: boolean) => {
-      const { view } = await drawn(won ? SAVED : undefined, won),
+    const buttons = async (won: boolean, result?: unknown) => {
+      const { view } = await drawn(result, won),
         foot = footMarkup(view, false);
       return (id: string) =>
         foot.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`))?.[0] ?? "";
     };
-    const won = await buttons(true);
-    expect(won("story-continue")).toContain("is-primary");
-    expect(won("story-again")).not.toMatch(/^$|is-primary|is-leave/);
-    expect(won("story-leave")).toBe("");
+    // Saving, saved, or not saved at all: a win is never a way out in red.
+    for (const result of [
+      undefined,
+      SAVED,
+      { ...SAVED, status: "unavailable" },
+    ]) {
+      const won = await buttons(true, result);
+      expect(won("story-continue")).toContain("is-primary");
+      expect(won("story-again")).not.toMatch(/^$|is-primary|is-leave/);
+      expect(won("story-leave")).toBe("");
+    }
     const lost = await buttons(false);
     expect(lost("story-continue")).toBe("");
     expect(lost("story-again")).toContain("is-primary");

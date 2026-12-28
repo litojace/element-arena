@@ -1,6 +1,7 @@
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
+import { commonMarks } from "../../skins/common-marks";
 import { definitions, flat, group, line, mirrored, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
@@ -15,6 +16,7 @@ import { jointsOf } from "./joints";
  * like a cloak, and the cloak is lined with a night sky.
  */
 const BLUSH = "#ff5fa8";
+const IRIS = "#c86bff";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"]) => ({
   p,
@@ -258,6 +260,7 @@ const tail = (t: Tones, x: number, turn: number) =>
     .join("");
 
 export const mystowlPolished: Redesign = {
+  overBrow: "side",
   palette: {
     light: "#ffe9f7",
     mid: "#ff85d3",
@@ -283,7 +286,8 @@ export const mystowlPolished: Redesign = {
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
-    const look = (x: number) => eye(x, "#c86bff", 9.4, 11);
+    const iris = commonMarks(skin).iris?.color ?? IRIS;
+    const look = (x: number) => eye(x, iris, 9.4, 11);
     const bib = (x: number) =>
       line(
         `M${x - 12} 140q4 5 8 0q4 5 8 0q4 5 8 0M${x - 8} 149q4 5 8 0q4 5 8 0M${x - 4} 158q4 5 8 0`,

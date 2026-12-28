@@ -414,7 +414,17 @@ export type EmotePose = Record<Channel, number> & {
   mood: Mood;
   /** Which arms show their raised drawing, kept between frames (plaza-arms.ts). */
   raised?: RaisedArms;
+  /** The paws of somebody who fishes (plaza-paw.ts). */
+  angler?: AnglerPose;
 };
+/** Which arm holds the fishing rod and how far it lifts (radians; null: no
+ *  rod), and how far in the other has come for a caught fish, 0 to 1 (null: no
+ *  fish). */
+export interface AnglerPose {
+  rod: "armL" | "armR";
+  lift: number | null;
+  fish: number | null;
+}
 
 /** Under Reduce motion: this much of each gesture, at this speed, no hops. */
 export const CALM_SIZE = 0.4;

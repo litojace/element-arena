@@ -1,7 +1,7 @@
 import type { Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { INK } from "../../fx-bits/current";
-import { footShade, onRing } from "../../ultimate-fx/solids";
+import { footShade, onDisc } from "../../ultimate-fx/solids";
 
 /** Lightning Rod's rod: copper, on three legs, with rings of white china. */
 const COPPER = { body: 0xcf7a3e, lit: 0xf6bd85, shade: 0x82401f },
@@ -48,7 +48,7 @@ export function drawRod(
 function legs(g: G, x: number, y: number, alpha: number) {
   // The leg behind first; then the two in front, the left one in the light.
   const feet = [-Math.PI / 2, Math.PI * 0.83, Math.PI * 0.17].map((a) =>
-      onRing(x, y, LEGS, a),
+      onDisc(x, y, LEGS, a),
     ),
     tones = [COPPER.shade, COPPER.lit, COPPER.body];
   for (const foot of feet) {

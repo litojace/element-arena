@@ -1,3 +1,4 @@
+import { WET_PATCH } from "../floor-marks/looks/water";
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
@@ -306,9 +307,12 @@ const waves = drawnMemory(
   },
   (scene, z) => {
     const fx = fxFor(scene),
-      l = laneOf(z);
-    shotOn(scene)(WET * 1000, (k) =>
-      wake(fx, l, z, z.ability.range + z.ability.speed * WET * k),
+      l = laneOf(z),
+      { range, speed } = z.ability,
+      // The last floor it left, a wall's depth behind its front, dries too.
+      dries = WET + DEEP / speed;
+    shotOn(scene)(dries * 1000, (k) =>
+      wake(fx, l, z, range + speed * dries * k),
     );
   },
 );
@@ -530,7 +534,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
     size: [1.6, 3],
     grav: 1100,
   });
-  fx.decal({ kind: "wet", x, y: y + 10, r: 60, color, life: 3 });
+  fx.mark({ look: WET_PATCH, x, y: y + 10, r: 60 });
   fx.shake(160, 0.005);
   shot(fx.reduced ? 200 : 480, (k) => {
     const up = Math.sin(Math.PI * Math.min(1, 0.16 + k * 0.9)),

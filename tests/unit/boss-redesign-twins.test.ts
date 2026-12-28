@@ -1,14 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   TWIN_FLOAT,
   twinPlacements,
   twinPose,
   type TwinCue,
 } from "../../apps/client/src/boss-vector-twins";
-import {
-  bossRedesignOf,
-  useBossRedesign,
-} from "../../apps/client/src/boss-redesign/registry";
 import {
   bellOf,
   onFace,
@@ -45,13 +41,7 @@ function frame(asked: Partial<TwinCue> & { gilded?: boolean }, yaw = 0) {
 const pieces = ({ placements }: ReturnType<typeof frame>) =>
   placements.map((p) => p.piece);
 
-describe("the twins' redesign", () => {
-  afterEach(() => useBossRedesign("storm-twins", null));
-
-  it("is what the game draws the twins in", () => {
-    expect(bossRedesignOf("storm-twins")).toBe(TWINS_A);
-  });
-
+describe("the twins' first redesign", () => {
   it("paints every piece they move with", () => {
     const painted = new Set(TWINS_A.pieces().map((p) => p.name)),
       missing = new Set<string>();

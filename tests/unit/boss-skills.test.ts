@@ -303,6 +303,19 @@ describe("a boss's own moments", () => {
       moments.follow(at(1.2, 2, {}, { staggerUntil: 5 }), boss(55), 1.2, life),
     ).toHaveLength(3);
   });
+  // It is let out, or steps into the light: never beaten down.
+  it("sees no fall when a story Keeper's phase is won", () => {
+    const moments = new Moments(),
+      story = { holding: true, tries: 1 };
+    moments.follow(at(1, 3, {}, { story }), boss(40), 1, life);
+    const won = at(
+      1.03,
+      3,
+      { phase: "finished" },
+      { story, result: "victory" },
+    );
+    expect(moments.follow(won, boss(40), 1.03, life)).toEqual([]);
+  });
   it("lets go of a new chapter when it falls in the middle of it", () => {
     const moments = new Moments();
     moments.follow(at(30, 2), boss(5), 1, life);
@@ -448,6 +461,15 @@ describe("the aftermath", () => {
     expect(leftOf(0.5, clears)).toBe(1);
     expect(leftOf(AFTERMATH, clears)).toBe(0);
     expect(leftOf(1.4 + AFTERMATH, clearsAt(hit(2), warnings(), 1.4))).toBe(0);
+  });
+  it("is gone before the hit is no longer drawn, however short that is", () => {
+    for (const life of [1.1, 1.25, 1.4]) {
+      const landings = new Landings(),
+        [landed] = landings.follow(state(10), [cast("curse")], 10, () => life),
+        clears = clearsAt(landed, warnings());
+      expect(leftOf(0.5, clears)).toBe(1);
+      expect(leftOf(life - 1 / 60, clears)).toBeLessThan(0.02);
+    }
   });
   it("goes early for the next warning, not for the one landing now", () => {
     expect(warned(warnings(9.98, 10))).toBe(false);

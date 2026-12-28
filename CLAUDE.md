@@ -339,7 +339,12 @@ which screens are done). **English included** (owner, 4 Dec): every new or
 changed English line, in the game and on the website, is written in that
 voice from the start, by the rules in docs/localization.md, "English (en)":
 plain buttons, the fun in notes, toasts, rewards and flavour, warnings
-exact, legal wording untouched. On a translated screen (most are: its table) every word
+exact, legal wording untouched. **American English, never British** (owner, 27 Dec:
+"ghi nhớ dùm t là chúng ta dùng tiếng anh mỹ chứ ko phải anh anh nha"), in
+everything players, viewers or readers get: the game, the website, stores,
+posts, films and captions (color, gray, center, canceled), and every
+recorded or generated voice speaks with an American accent, in the story, a
+film or a Reel. On a translated screen (most are: its table) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
 languages of its area folder (`i18n/areas/<area>/`) in the same change; look at the longest
 languages (Spanish, Vietnamese) at 667×375 too. Vietnamese headings are
@@ -680,7 +685,7 @@ PR (owner, 4 Dec):
   ([docs/pvp-rewards.md](docs/pvp-rewards.md),
   [docs/economy-review.md](docs/economy-review.md)). A reward that pays less
   than the matches that earn it reads as "a bit extra", not a goal.
-- **What it buys.** Its share of a Shop price (a Legendary skin is 5,500
+- **What it buys.** Its share of a Shop price (a Legendary skin is 6,000
   coins) and of a player's day.
 - **Who gets it, and how often:** with today's few players, nearly everyone
   who plays places; a new player and a veteran should both find it worth
@@ -801,6 +806,11 @@ Other notes:
   (`tests/visual/helpers.ts`; `box()` and `layoutProblems` call it). Their
   open animations scale them, and CI's slow renderer can still be at the
   first frame, so a 44 px control reads short (#703, #715, #719).
+- After `setViewportSize` on an open screen, wait for what the screen itself
+  sets for the new size before measuring. It hears of the window a moment
+  later, and a wait that already held at the old size reads the old layout on
+  a slow runner (`laidOutFor` in `tests/visual/plaza-control-place.spec.ts`,
+  26 Dec).
 - A visual test's time budget is the suite's 90 s or more
   (`tests/visual/playwright.config.ts`). Write `test.setTimeout` only to
   give a long test more room, about twice its slowest time on CI: CI runs a

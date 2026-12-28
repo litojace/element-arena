@@ -16,18 +16,15 @@ import { fileURLToPath } from "node:url";
 export const CUT = { cx: 0.5, cy: 0.365, side: 0.78 };
 
 /**
- * Champions (or one look) whose moves need a taller picture:
- * Cindrake's crest flame and Astrabun's ears stand a head above them, and
- * their victory hops put the tips past the top.
+ * Champions whose moves need a taller picture: Cindrake's crest flame and
+ * Astrabun's ears stand a head above them, and their victory hops put the tips past the top.
  */
 export const TALL: Record<string, Partial<typeof CUT>> = {
   cindrake: { cy: 0.315, side: 0.96 },
   astrabun: { cy: 0.331, side: 0.9 },
-  // One look: Sunbara's Mythical raises an eclipse over its head.
-  "sunbara-daybreak": { cy: 0.331, side: 0.9 },
 };
 
-export type Action = "entrance" | "victory" | "ultimate";
+export type Action = "entrance" | "victory";
 export interface Clip {
   /** File name on the website. */
   name: string;
@@ -41,6 +38,10 @@ export interface Clip {
   /** Another cut (a victory that fills the sky above the fighter). */
   cut?: Partial<typeof CUT>;
 }
+/** Every skin's own victory (skins/legend-moments/, a Mythical's scene) is
+ *  wider than the fighter's square: nearly the stage's whole width, inside
+ *  its coloured border. */
+const WIDE: Partial<typeof CUT> = { cy: 0.38, side: 0.99 };
 
 /** Every champion's Classic look and featured skins (data/champions.json). */
 const champions = JSON.parse(
@@ -52,8 +53,6 @@ const champions = JSON.parse(
     "utf8",
   ),
 ) as { id: string; skins: { id: string; rarity: string }[] }[];
-const actionsFor = (rarity: string): Action[] =>
-  rarity === "mythical" ? ["ultimate"] : ["victory"];
 
 /**
  * The heritage sets' figures on the website (gen-data.ts HERITAGE), picked
@@ -77,6 +76,7 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     champion: "sunbara",
     item: "sunbara-sun-dynasty",
     actions: ["victory"],
+    cut: WIDE,
   },
   // The five heritage sets (owner, 4 Dec: promote what's new), one figure
   // each in the Shop's "Make it yours" stage.
@@ -85,16 +85,17 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     champion: item.split("-")[0],
     item,
     actions: ["victory"] as Action[],
+    cut: WIDE,
   })),
-  // A victory for every fighter, shown on Voltkit: it fills the sky above
-  // the fighter, so its square is cut wider and higher.
+  // A victory for every fighter, shown on Voltkit: a lake under the northern
+  // lights as wide as the stage, so its square is cut just inside its border.
   {
     name: "borealis-victory",
     champion: "voltkit",
     item: "borealis-victory",
     section: "collections",
     actions: ["victory"],
-    cut: { cy: 0.33, side: 1 },
+    cut: { ...WIDE, cy: 0.33 },
   },
 ];
 
@@ -112,8 +113,36 @@ export const CLIPS: Clip[] = [
       name: s.id,
       champion: c.id,
       item: s.id,
-      actions: actionsFor(s.rarity),
+      actions: ["victory"] as Action[],
+      cut: WIDE,
     })),
   ]),
   ...SPOTLIGHT_EXTRA,
 ].filter((c, i, all) => all.findIndex((o) => o.name === c.name) === i);
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+/** The cut a clip's champion has whatever it plays. */
+export const ownCut = (clip: Clip): typeof CUT => ({
+  ...CUT,
+  ...TALL[clip.champion],
+});
+/** The cut a clip's loop is recorded with. */
+export const cutOf = (clip: Clip): typeof CUT => ({
+  ...ownCut(clip),
+  ...clip.cut,
+});
+/** A cut on the stage, in whole CSS pixels. */
+export function squareOn(stage: Box, { cx, cy, side: share }: typeof CUT): Box {
+  const side = Math.round(stage.width * share);
+  return {
+    x: Math.round(stage.x + stage.width * cx - side / 2),
+    y: Math.round(stage.y + stage.height * cy - side / 2),
+    width: side,
+    height: side,
+  };
+}

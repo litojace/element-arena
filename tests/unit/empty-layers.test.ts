@@ -105,7 +105,7 @@ describe("a layer with nothing in it", () => {
   });
 
   it("comes back with a skin that fills it, and goes again without", () => {
-    const skin = { skin: "voltkit-wayfarer" };
+    const skin = { skin: "voltkit-hon-viet" };
     expect(
       creatureLayers("voltkit", "down", "normal", skin).layers.backpiece,
     ).not.toBe("");
@@ -116,7 +116,7 @@ describe("a layer with nothing in it", () => {
     frame(1_016, { skin });
     expect(pack.visible).toBe(true);
     expect(pack.texture.key).toBe(
-      rigKey("voltkit", "down", "backpiece", "~voltkit-wayfarer"),
+      rigKey("voltkit", "down", "backpiece", "~voltkit-hon-viet"),
     );
     frame(1_032);
     expect(pack.visible).toBe(false);

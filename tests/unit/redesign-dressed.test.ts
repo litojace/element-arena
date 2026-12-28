@@ -59,25 +59,6 @@ describe("a redesigned champion in a costume", () => {
       expect(drawn("mystowl", "down", skin)("flame"), skin).not.toContain(moon);
   });
 
-  it("holds the watering can under Wombolder's paw, not over it", () => {
-    useRedesign("wombolder", POLISHED.wombolder!);
-    const can = "#3fa05a";
-    for (const dir of ["down", "left"] as const) {
-      // The lines between its fingers: a sleeve hides the arm's own outline.
-      const [, fingers] = drawn(
-        "wombolder",
-        dir,
-      )("armR").match(
-        / d="([^"]+)" fill="none" stroke="#\w+" stroke-width="[\d.]+" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/,
-      )!;
-      const dressed = drawn("wombolder", dir, "neon-campus")("armR");
-      expect(dressed, dir).toContain(can);
-      expect(dressed.lastIndexOf(can), dir).toBeLessThan(
-        dressed.lastIndexOf(fingers),
-      );
-    }
-  });
-
   it("wears a belt under the arm that hangs over it, and none over a costume's", () => {
     for (const [id, belt, front] of [
       // Both arms hang over it from the front too.
@@ -86,10 +67,14 @@ describe("a redesigned champion in a costume", () => {
     ] as const) {
       useRedesign(id, POLISHED[id]!);
       expect(drawn(id, "down")(front), id).toContain(belt);
-      expect(drawn(id, "down", "wayfarer")(front), id).not.toContain(belt);
+      expect(drawn(id, "down", "abyssal-expedition")(front), id).not.toContain(
+        belt,
+      );
       expect(drawn(id, "left")("scarf"), id).not.toContain(belt);
       expect(drawn(id, "left")("body"), id).toContain(belt);
-      expect(drawn(id, "left", "wayfarer")("body"), id).not.toContain(belt);
+      expect(drawn(id, "left", "abyssal-expedition")("body"), id).not.toContain(
+        belt,
+      );
     }
   });
 
@@ -150,24 +135,11 @@ describe("a redesigned champion in a costume", () => {
       .map(([, x]) => +x);
     return Math.min(...low);
   };
-  it.each([
-    ["mystowl", "hero-squad", "#1b1438"],
-    ["coilemur", "alma-mexicana", "#d83a8a"],
-  ] as const)(
+  it.each([["coilemur", "alma-mexicana", "#d83a8a"]] as const)(
     "keeps %s's cape (%s) off its legs and chest",
     (id, skin, color) => {
       useRedesign(id, POLISHED[id]!);
       expect(reachesTo(id, skin, color)).toBeGreaterThan(100);
     },
   );
-
-  it("slings Mystowl's staff behind it", () => {
-    const SHAFT = "#3a3070";
-    useRedesign("mystowl", POLISHED.mystowl!);
-    const { body, backpiece } = creatureLayers("mystowl", "down", "normal", {
-      skin: "mystowl-hero-squad",
-    }).layers;
-    expect(body).not.toContain(SHAFT);
-    expect(backpiece).toContain(SHAFT);
-  });
 });

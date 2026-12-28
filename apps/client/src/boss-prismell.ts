@@ -31,10 +31,12 @@ import {
   turned,
   type Affine,
 } from "./boss-redesign/kit/affine";
+import type { DiscoMoves } from "./boss-redesign/prismell-disco/moves";
 import {
   TODAY,
   type Phase,
   type PrismellBuild,
+  type ShellPart,
 } from "./boss-redesign/prismell/skeleton";
 
 const TAU = Math.PI * 2;
@@ -48,6 +50,8 @@ const smooth = (a: number, b: number, x: number) => {
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
 
+/** Nearer than its head (20) and all it wears. */
+const OVER_ALL = 25;
 /** World pixels per rig px: Prismell's size in battle. */
 export const PRISMELL_SCALE = 0.86;
 
@@ -108,6 +112,8 @@ export type PrismellPose = ReturnType<typeof prismellPose> & {
   gilt?: boolean;
   rage?: number;
   stir?: boolean;
+  /** What only the one with the mirror ball does. */
+  disco?: DiscoMoves;
 };
 
 export function prismellPose(c: PrismellCue) {
@@ -285,7 +291,7 @@ export function prismellPose(c: PrismellCue) {
     P.halo = 0;
     P.blink = false;
   }
-  if (showsHurt(c) && !c.dead && !c.reduced) {
+  if (showsHurt(c, P.look) && !c.dead && !c.reduced) {
     P.look = "hurt";
     P.mouth = "wavy";
     P.blink = false;
@@ -421,7 +427,9 @@ export function prismellPlacements(
   const sc = sq(A.shell);
   const srot = P.srot * (v === 0 || v === 4 ? 0.35 : 1);
   const shellM = mul(mul(m, moved(sc.x, sc.y - P.lift)), turned(srot));
-  const shellZ = 10;
+  const shellZ = 10,
+    zOnShell = (p: ShellPart) =>
+      p.over ? OVER_ALL : shellZ + (p.behind ? -0.02 : 0.05);
   // ── the head: rides on the body (moved by its squash, never squashed) ──
   const hBase = sq(A.head);
   const headAt = {
@@ -459,20 +467,28 @@ export function prismellPlacements(
     });
   };
   // which antenna is nearer: the one on the side turned to the camera
-  const nearAnt = A.ants[0].z > A.ants[1].z ? 0 : 1;
-  ant(1 - nearAnt, headZ - 0.5);
+  const nearAnt = A.ants[0]?.z > A.ants[1]?.z ? 0 : 1;
+  if (!build.onHead) ant(1 - nearAnt, headZ - 0.5);
+  for (const p of build.onHead?.(v, P, phase) ?? [])
+    put(p.key, p.piece, headM, p.x, p.y, headZ + p.z, {
+      rot: p.rot,
+      sx: p.size,
+      sy: p.size,
+      alpha: headAlpha,
+    });
   put("head", tuck > 0.5 ? build.headDim(v) : `head_${v}`, headM, 0, 0, headZ, {
     alpha: headAlpha,
   });
   if (!back && headAlpha > 0.02) {
-    put("eyes", `eyes_${v}_${P.look}`, headM, 0, 0, headZ + 0.2, {
-      alpha: headAlpha,
-    });
+    if (!build.onHead)
+      put("eyes", `eyes_${v}_${P.look}`, headM, 0, 0, headZ + 0.2, {
+        alpha: headAlpha,
+      });
     put("mouth", `mouth_${v}_${P.mouth}`, headM, 0, 0, headZ + 0.3, {
       alpha: headAlpha,
     });
   }
-  ant(nearAnt, back ? headZ - 0.4 : headZ + 0.5);
+  if (!build.onHead) ant(nearAnt, back ? headZ - 0.4 : headZ + 0.5);
   // the neck over the shell (front views) or the tail over it (back views)
   if (!back) put("neck", `neck_${v}`, body, 0, 0, 15, { alpha: 1 - P.dim });
   else put("tail", `tail_${v}`, body, 0, 0, 15, { alpha: 1 - P.dim });
@@ -494,8 +510,9 @@ export function prismellPlacements(
     tint: hotTint,
   });
   for (const p of build.onShell?.(v, P, phase) ?? [])
-    put(p.key, p.piece, shellM, 0, 0, shellZ + (p.behind ? -0.02 : 0.05), {
-      alpha: p.alpha * (1 - P.dim),
+    put(p.key, p.piece, shellM, p.x ?? 0, p.y ?? 0, zOnShell(p), {
+      rot: p.rot,
+      alpha: p.alpha * (p.undimmed ? 1 : 1 - P.dim),
       tint: p.own ? undefined : hotTint,
       sx: p.size ?? 1,
       sy: p.size ?? 1,
@@ -625,7 +642,10 @@ export function prismellPlacements(
       glow(`bead${i}`, tip, 5 + 1.5 * phase, 0.22 + 0.06 * phase, 0xffd8f4);
   }
   // dizzy stars round the head
-  const headPt = pt(headM, 0, 0);
+  const headPt = pt(headM, 0, 0),
+    dizzy = build.stars
+      ? pt(headM, build.stars[v].x, build.stars[v].y)
+      : { x: headPt.x, y: headPt.y - 44 * PRISMELL_SCALE };
   if (P.stars > 0.5)
     for (let i = 0; i < 3; i++) {
       const a = P.t * 3 + (i * TAU) / 3;
@@ -633,8 +653,8 @@ export function prismellPlacements(
         `star${i}`,
         "star",
         scaled(1),
-        headPt.x + Math.cos(a) * 42 * PRISMELL_SCALE,
-        headPt.y - 44 * PRISMELL_SCALE + Math.sin(a) * 9,
+        dizzy.x + Math.cos(a) * 42 * PRISMELL_SCALE,
+        dizzy.y + Math.sin(a) * 9,
         40,
         { rot: a },
       );
@@ -654,12 +674,25 @@ export function prismellPlacements(
     shellTop: pt(shellM, 0, A.shellTop),
     /** Where the shut shell's ring goes among the images: over the shell, under the neck and head. */
     ringZ: build.ringBehindHead ? shellZ + 1 : undefined,
+    /** And how big it is round the shell's middle. */
+    ring: ringRound(build, shellMid),
     beads,
     eyes: face
       ? (build.eyes[v] ?? []).map((e) => pt(headM, e.x, e.y))
       : ([] as Pt[]),
     mouth: face ? pt(headM, build.mouth[v].x, build.mouth[v].y) : undefined,
     scale: G,
+  };
+}
+
+/** The ring that stands over the shell while its heart is shut (world px). */
+function ringRound({ ring }: PrismellBuild, middle: Pt) {
+  const { y, across, up } = ring ?? { y: 0, across: 75, up: 80 };
+  return {
+    x: middle.x,
+    y: middle.y + y * PRISMELL_SCALE,
+    w: across * 2 * PRISMELL_SCALE,
+    h: up * 2 * PRISMELL_SCALE,
   };
 }
 
