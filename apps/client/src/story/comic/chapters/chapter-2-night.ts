@@ -69,7 +69,10 @@ const EVERYBODY: ComicActor[] = [
   spot: { x, bottom: ROW.dock, height },
 }));
 
-/** The dock at night (after 16): Tidefin in its boat, the king in the water. */
+/** The dock at night (after 16): Tidefin in its boat, the king in the water.
+ *  The camera nears with the shot's right side held still, where the idol's
+ *  claw is: whole enough to read on a wide phone, outside on a small one,
+ *  never a sliver (story-c2-frames.test.ts). */
 const AT_THE_BOAT = {
   backdrop: "shallows-night-boat",
   width: 1,
@@ -489,8 +492,8 @@ export const NIGHT: ComicPage[] = [
         ms: 3600,
         cues: [{ at: 200, cue: "lap", volume: 0.8 }],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 1, y: 0, zoom: 1.05 },
+          from: { x: 5.9, y: 0, zoom: 1.02 },
+          to: { x: 4.7, y: 0, zoom: 1.05 },
           ms: 3000,
         },
         actors: [
@@ -525,8 +528,8 @@ export const NIGHT: ComicPage[] = [
         ms: 3000,
         cues: [{ at: 300, cue: "longBubble", volume: 0.6 }],
         camera: {
-          from: { x: 1, y: 0, zoom: 1.05 },
-          to: { x: 2, y: 0, zoom: 1.08 },
+          from: { x: 4.7, y: 0, zoom: 1.05 },
+          to: { x: 3.4, y: 0, zoom: 1.08 },
           ms: 2400,
         },
         actors: [
@@ -565,8 +568,8 @@ export const NIGHT: ComicPage[] = [
         ...AT_THE_BOAT,
         ms: 3000,
         camera: {
-          from: { x: 2, y: 0, zoom: 1.08 },
-          to: { x: 5, y: -3, zoom: 1.12 },
+          from: { x: 3.4, y: 0, zoom: 1.08 },
+          to: { x: 2.5, y: -3, zoom: 1.1 },
           ms: 2400,
         },
         actors: [

@@ -7,6 +7,7 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 
 ## Done
 
+- **Chapter 1's teaser card,** picture `tidelotl-shape`: the crab king's shape.
 - **Avatars 020, 046, 072:** smug at three-quarters, furious with its claws up,
   and pleased. `scripts/avatar-art/cut_tidelotl.sh`, then
   `scripts/avatar-art/paint.py` (its rows 20, 46 and 72).
@@ -26,14 +27,15 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 
 - **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
   seven new boss posters.
-- **Chapter 1's teaser card** (the last page of `chapter-1-one-night.ts`, picture
-  `tidelotl-shape`): still the axolotl's shape.
 
 ## Stays as it is
 
 - **The Tidal aura with two baby axolotls:** players own it, so it keeps its
-  drawing and its words. The axolotl's drawing code (`boss-redesign/tidelotl/`)
-  stays too: chapter 1's teaser card is painted with it.
+  drawing and its words.
+- **The axolotl's folder, `boss-redesign/tidelotl/`:** the crab king is built on
+  parts of it (the skeleton, water, drops, tempers and waterline). Its own body
+  (`design-a.ts`) is drawn only by the design pages (`scripts/boss-redesign/`)
+  and its tests; no picture in the game uses it.
 
 ## Follow by themselves
 

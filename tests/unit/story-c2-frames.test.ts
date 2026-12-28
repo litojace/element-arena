@@ -6,6 +6,7 @@ import {
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import type { CameraShot } from "../../apps/client/src/story/comic/comic-types";
+import { SHALLOWS_BACKDROPS } from "../../apps/client/src/story/comic/backdrops/shallows";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 
 /** A page's width over its height, measured on phones, tablets and desktops
@@ -52,24 +53,55 @@ describe("the broken road: everybody whole in the shot", () => {
   });
 });
 
+/** How much of a part of a backdrop's picture is in the shot: under 0 it is
+ *  past the right side, over 1 all of it shows. `part` is its left and right
+ *  edge over the picture's width, `boxX` where the picture starts. */
+const shownOf = (
+  part: readonly [number, number],
+  boxX: number,
+  shape: number,
+  shot: CameraShot,
+) => {
+  const size = { width: FRAME.h * shape, height: FRAME.h };
+  const [left, right] = part.map(
+    (x) =>
+      throughCamera(
+        { x: boxX + (x - 0.5) * FRAME.w + size.width / 2, y: 0 },
+        size,
+        shot,
+      ).x,
+  ) as [number, number];
+  return (size.width - left) / (right - left);
+};
+
 // The shot's side cut the idol's second eye in half on a small phone (25 Dec).
 describe("the bottle: the idol's second eye is in the shot or outside it", () => {
-  /** Where shallows-idol-steps.webp has it: its left and right edge, as
-   *  parts of the picture's width. */
+  /** Where shallows-idol-steps.webp has it, of its 2880 px. */
   const EYE = [1866 / 2880, 1915 / 2880] as const;
   const { to } = cameraOf(panelOf("ch2.ending", "bottle"));
 
   it.each(SHAPES)("on a page %f as wide as high", (shape) => {
-    const size = { width: FRAME.h * shape, height: FRAME.h };
-    const [left, right] = EYE.map(
-      (x) =>
-        throughCamera(
-          { x: (x - 0.5) * FRAME.w + size.width / 2, y: 0 },
-          size,
-          to,
-        ).x,
-    ) as [number, number];
-    const shown = (size.width - left) / (right - left);
+    const shown = shownOf(EYE, 0, shape, to);
     expect(shown < 0.05 || shown > 0.8, `${shown} of it shows`).toBe(true);
   });
 });
+
+// A sliver of the claw stood alone at the shot's side (28 Dec).
+describe.each(["who-stays", "come-back", "coming"])(
+  "the boat at night, %s: the idol's claw reads, or is outside the shot",
+  (page) => {
+    /** Where shallows-idol-steps.webp has its left claw, of its 2880 px. */
+    const CLAW = [1645 / 2880, 1732 / 2880] as const;
+    const panel = panelOf("ch2.ending", page);
+    const boxX = SHALLOWS_BACKDROPS["shallows-night-boat"].layers.mid[0]!.box.x;
+    const { from, to } = cameraOf(panel);
+
+    // (852x393 with the Dynamic Island is 2.87.)
+    it.each([...SHAPES, 2.87])("on a page %f as wide as high", (shape) => {
+      for (const shot of [from, to]) {
+        const shown = shownOf(CLAW, boxX, shape, shot);
+        expect(shown < 0.05 || shown > 0.55, `${shown} of it shows`).toBe(true);
+      }
+    });
+  },
+);
