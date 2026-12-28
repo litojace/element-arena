@@ -2,7 +2,9 @@
 // a second one of where it gives off light.
 import { cutBoss } from "../../boss-redesign/page/cut-boss";
 import { blank, context } from "../../boss-redesign/page/posed-boss";
+import type { TwinsDesign } from "../../../apps/client/src/boss-redesign/twins/design";
 import type { PosterPose } from "../poses";
+import { holdTwin } from "./hold-twin";
 
 /** The shade the battle draws under a boss: a poster's scene casts its own. */
 const SHADE = "ground";
@@ -13,7 +15,10 @@ const load = async (url: string) => {
   return image;
 };
 export async function cutWhole(pose: PosterPose) {
-  const parts = (await cutBoss(pose)).filter(
+  const { held } = pose,
+    reshape =
+      held && ((design: object) => holdTwin(design as TwinsDesign, held)),
+    parts = (await cutBoss({ ...pose, reshape })).filter(
       (p) => !p.glows && p.part !== SHADE,
     ),
     shining = new RegExp(pose.shines),

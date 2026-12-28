@@ -2,10 +2,13 @@
 // (cut.ts), and which of its parts give light: the painter leaves those bright
 // where the rest takes the scene's light.
 import type { CutOrder } from "../boss-redesign/page/cut-boss";
+import type { HeldTwin } from "./page/hold-twin";
 
-export interface PosterPose extends CutOrder {
+export interface PosterPose extends Omit<CutOrder, "reshape"> {
   /** The names of its parts that shine by themselves. */
   shines: string;
+  /** A Storm Twin only: where its cords, its face and its cap go. */
+  held?: HeldTwin;
 }
 /** 7 times the battle's size: larger than any poster shows a boss. */
 const FINER = 2.4;
@@ -40,5 +43,71 @@ export const POSES: Record<string, PosterPose> = {
   crackle: {
     ...TWINS,
     cue: { twin: 1, turn: -30, clock: 1, ...ABOUT_TO_RUSH },
+  },
+  // Version B: Fizz charges in off one leg, Crackle digs its front feet in.
+  "fizz-arch": {
+    ...TWINS,
+    cue: { twin: 0, turn: 24, clock: 1 },
+    held: {
+      leans: 48,
+      cords: [
+        [-128, -10],
+        [12, -14],
+        [142, 10],
+        [118, 8],
+      ],
+      face: { turn: 14, roll: -14, tip: 12 },
+      look: { look: "glare", mouth: "open" },
+      cap: 8,
+    },
+  },
+  "crackle-arch": {
+    ...TWINS,
+    cue: { twin: 1, turn: -24, clock: 1 },
+    held: {
+      leans: -46,
+      cords: [
+        [122, -10],
+        [-42, 0],
+        [66, 8],
+        [38, 8],
+      ],
+      face: { turn: -14, roll: 14, tip: 20 },
+      look: { look: "annoyed", mouth: "pout" },
+      cap: -12,
+    },
+  },
+  // The same two for the tall picture: more upright, so the arch is narrow.
+  "fizz-steep": {
+    ...TWINS,
+    cue: { twin: 0, turn: 24, clock: 1 },
+    held: {
+      leans: 30,
+      cords: [
+        [-118, -10],
+        [52, -14],
+        [130, 10],
+        [112, 8],
+      ],
+      face: { turn: 14, roll: -8, tip: 12 },
+      look: { look: "glare", mouth: "open" },
+      cap: 14,
+    },
+  },
+  "crackle-steep": {
+    ...TWINS,
+    cue: { twin: 1, turn: -24, clock: 1 },
+    held: {
+      leans: -28,
+      cords: [
+        [112, -10],
+        [-66, 0],
+        [78, 8],
+        [54, 8],
+      ],
+      face: { turn: -14, roll: 8, tip: 20 },
+      look: { look: "annoyed", mouth: "pout" },
+      cap: -16,
+    },
   },
 };

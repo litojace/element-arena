@@ -2,10 +2,7 @@
 // Crackle braces, and the storm's gold half and blue half wheel round the gap
 // between them.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
-import { boltJoints, type Bolt } from "./bolts";
-import { rain } from "./rain";
-import { LIT, SCENE } from "./scene";
-import { spark } from "./spark";
+import { meeting } from "./meeting";
 
 const fizz = (at: Vec, tall: number, tilt: number): Stood => ({
     pose: "fizz",
@@ -29,10 +26,6 @@ const PRONGS = [
     [0.535, 0.15],
     [0.41, 0.15],
   ] as const;
-/** A conductor's ball, over its foot. */
-const BALL = 8.05;
-const ball = ([x, , z]: Vec): Vec => [x, BALL, z];
-
 const HERO: Picture = {
   size: [1536, 1024],
   eye: { from: [0, 1.0, -13], to: [0, 3.2, 0], tall: 41 },
@@ -46,64 +39,10 @@ const HERO: Picture = {
     pylon3: [6.6, 0, 17],
   },
 };
-/** From the cloud to each conductor, gold on the left, blue on the right. */
-function boltsOf({ places: p }: Picture): Bolt[] {
-  const sky = ([x, , z]: Vec, over: number): Vec => [
-    x + over,
-    z > 10 ? 16.5 : 13.5,
-    z + 1,
-  ];
-  return [
-    {
-      from: sky(p.pylon0, 1.4),
-      to: ball(p.pylon0),
-      side: 1,
-      wide: 0.2,
-      seed: 3,
-      branches: 2,
-    },
-    {
-      from: sky(p.pylon1, -1.2),
-      to: ball(p.pylon1),
-      side: -1,
-      wide: 0.2,
-      seed: 8,
-      branches: 2,
-    },
-    {
-      from: sky(p.pylon2, -2),
-      to: ball(p.pylon2),
-      side: 1,
-      wide: 0.18,
-      seed: 5,
-      branches: 1,
-    },
-    {
-      from: sky(p.pylon3, 2),
-      to: ball(p.pylon3),
-      side: -1,
-      wide: 0.18,
-      seed: 12,
-      branches: 1,
-    },
-  ];
-}
-export const STORM_TWINS: Poster = {
-  boss: "storm-twins",
-  scene: SCENE,
-  bossLight: LIT,
-  uniforms(picture) {
-    const { places } = picture,
-      { joints, sides } = boltJoints(boltsOf(picture));
-    return {
-      uAir: 55,
-      uGap: places.gap,
-      uWheel: places.wheel,
-      uPylons: [places.pylon0, places.pylon1, places.pylon2, places.pylon3],
-      uJoints: joints,
-      uSides: sides,
-    };
-  },
+export const STORM_TWINS: Poster = meeting({
+  meets: () => [PRONGS, SLOTS],
+  bite: 0,
+  live: 0,
   pictures: {
     hero: HERO,
     lower: { ...HERO, eye: { ...HERO.eye, to: [0, 3.7, 0] } },
@@ -130,15 +69,4 @@ export const STORM_TWINS: Poster = {
       pen: 0.45,
     },
   },
-  over(c, picture, see, on) {
-    rain(c, picture.size);
-    spark(
-      c,
-      see,
-      PRONGS.map(([across, down], i) => [
-        on(0, across, down),
-        on(1, ...SLOTS[i]),
-      ]),
-    );
-  },
-};
+});

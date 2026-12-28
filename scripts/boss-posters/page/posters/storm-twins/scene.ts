@@ -13,6 +13,8 @@ const vec3 SLATE = vec3(0.25, 0.27, 0.34), COPPER = vec3(0.80, 0.42, 0.24);
 /** Where plug and outlet are about to meet. */
 uniform vec3 uGap;
 uniform vec3 uWheel;
+/** How far the halves of the storm bite into each other, and how live the ring is. */
+uniform float uBite, uLive;
 vec3 sided(float g, vec3 gold, vec3 blue) { return mix(blue, gold, g); }
 `;
 const BOLTS = /* glsl */ `
@@ -63,7 +65,9 @@ vec3 stormFacing(vec3 p) {
 float gilt(vec3 p) {
   vec2 to = round_(p);
   float a = to.y + 1.25 * log((to.x + 1.5) / 13.0) - 0.10;
-  return smoothstep(0.10, -0.10, cos(a) + 0.16 * (heads(p * 0.24) - 0.4));
+  float torn = 0.16 * (heads(p * 0.24) - 0.4) + uBite * (1.9 * (heads(p * 0.13 + 5.0) - 0.60) + 0.6 * (heads(p * 0.42) - 0.45));
+  float soft = 0.10 + 0.16 * uBite;
+  return smoothstep(soft, -soft, cos(a) + torn);
 }
 vec3 stormColor(vec3 p, vec3 n) {
   float g = gilt(p); vec2 to = p.xy - uWheel.xy; float r = length(to);
@@ -200,7 +204,8 @@ Seen scene(vec3 from, vec3 way) {
   float copper = min(min(abs(r - 6.3), abs(r - 7.0)), abs(r - 14.2) - 0.05);
   copper = min(copper, max(abs(abs(at.x) - abs(at.y)) * 0.707 - 0.03, 7.0 - r));
   copper = min(copper, max(abs(r - 6.65) - 0.2, (abs(fract(a * 5.7296) - 0.5) - 0.12) * r * 0.17));
-  float inlay = smoothstep(0.07 + px, 0.04, copper) * min(1.0, 0.09 / px);
+  copper -= 0.05 * uLive;
+  float inlay = smoothstep(0.07 + px, 0.04, copper) * min(1.0, (0.09 + 0.05 * uLive) / px);
   float pool = smoothstep(0.47, 0.53, fbm2(p.xz * 0.34 + 3.0));
   float g = smoothstep(1.6, -1.6, p.x + 0.8 * (fbm2(p.zz * 0.6) - 0.5));
   vec3 own = SLATE * 0.62 * (0.7 + 0.5 * hash2(vec2(row, floor(a / 6.28318 * many + row * 0.5)))) * (0.8 + 0.4 * fbm2(p.xz * 2.5));
@@ -218,6 +223,10 @@ Seen scene(vec3 from, vec3 way) {
   float shine = mix(0.20, 0.78, pool) * mix(0.75, 1.0, pow(1.0 + way.y, 4.0));
   c = mix(c, mirrored * 0.92, shine);
   c = mix(c, c * 0.4, line * (1.0 - 0.6 * pool));
+  // The ring carries both currents: it shows through the water.
+  float live = uLive * smoothstep(13.0, 9.0, r);
+  c = mix(c, sided(g, vec3(1.0, 0.66, 0.26), vec3(0.46, 0.74, 1.0)), 0.72 * live * inlay);
+  c += sided(g, GOLD_MID, BLUE_MID) * 0.45 * live * exp(-max(copper, 0.0) * 3.2);
   c = mix(c, horizon(vec3(way.x, 0.0, way.z)) * 0.8, 0.5 * smoothstep(14.0, 34.0, far));
   return Seen(c, m.glow * shine * 0.5, vec3(0.0, 1.0, 0.0), far, 20.0);
 }
