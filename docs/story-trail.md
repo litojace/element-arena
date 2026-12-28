@@ -58,6 +58,15 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   won it is a soft evening (`evening-land.ts`): the lamps on, a rainbow with
   one gray band on the hall.
   `tests/unit/story-trail-promenade.test.ts` keeps everything on the paving.
+- `trail/paint/coilworks/`: Coilworks (chapter 7), one night under the
+  split storm: `town.ts` the sky, the Conductor Ring far off and the rows of
+  houses (lit, dark after the surge, lit again); `built.ts` the depot roof's
+  parapet, the tram's track and the works hall; `yard.ts`, `ring-wall.ts`
+  and `deck.ts` the Magnet Yard, the Ring's wall with its stair, and its
+  deck. West is blue and east yellow, as in the comic (`zones.ts`).
+- `trail/paint/zones.ts`, `laid-ground.ts`, `courses.ts`: where each stop's
+  own land runs, the ground laid over it, and how flags and setts lie, for
+  any place whose ground changes from stop to stop (chapter 7).
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'

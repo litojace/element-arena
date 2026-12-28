@@ -271,7 +271,17 @@ export interface ComicActor {
    * its shadow lies that far under it, smaller and paler.
    */
   floats?: number;
-  walkIn?: { from: number; ms: number };
+  /**
+   * Coming in from `from` percent of the panel to the side, `ms` long from
+   * `at` (0: at once): on foot, at a run, or `pulled` in the pose it holds
+   * (dragged by a tail).
+   */
+  walkIn?: {
+    from: number;
+    ms: number;
+    at?: number;
+    how?: "walk" | "run" | "pulled";
+  };
   rise?: { at: number; ms: number };
   /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
   fall?: { at: number; ms: number };
@@ -424,6 +434,7 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, pebbles hop on ground that
    * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble at a nose swells and shrinks with its breath,
+   * a tram arrives from the right,
    * a whirl lying flat turns, a lost dream sinks, sparks fade
    * out, a far light brightens and stays, a jet of water dips low and rises again,
    * falling water thins out and runs again, a pencil writes by itself
@@ -441,6 +452,7 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "tip"
       | "stir"
       | "snooze"
+      | "arrive"
       | "whirl"
       | "sink"
       | "seep"

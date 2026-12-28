@@ -431,6 +431,18 @@
     transform: none;
   }
 }
+/* A tram rolls in from the right and brakes. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-arrive {
+  animation: sc-prop-arrive 1.1s cubic-bezier(0.16, 0.8, 0.3, 1) var(--at) both;
+}
+@keyframes sc-prop-arrive {
+  from {
+    transform: translateX(160%);
+  }
+}
 /* Pebbles on a road that hums: three hops, each lower. */
 :root[data-ui="poster"]
   .story-comic.is-moving

@@ -4,6 +4,7 @@
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { t } from "../../../i18n";
+import { COILWORKS_RESIDENTS } from "./coilworks-residents";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
 import { GARDENS_PEOPLE } from "./gardens-people";
@@ -13,6 +14,7 @@ import { INKPURR_GUESTS } from "./inkpurr";
 import { PRISMELL_GUEST } from "./prismell";
 import { PROMENADE_PEOPLE } from "./promenade-people";
 import { SNOOZAKU_GUEST } from "./snoozaku";
+import { STORM_TWINS } from "./storm-twins";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import { finalFacing } from "../comic-timing";
@@ -30,6 +32,8 @@ export const GUESTS = {
   ...VILLAGERS,
   ...PRISMELL_GUEST,
   ...PROMENADE_PEOPLE,
+  ...COILWORKS_RESIDENTS,
+  ...STORM_TWINS,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */
@@ -49,6 +53,13 @@ export function isKeeper(who: string): boolean {
   if (!isGuest(who)) return false;
   const { keeper }: Guest = GUESTS[who];
   return keeper === true;
+}
+
+/** The shortest someone is drawn, in rig units, if they say (cast/guest.ts). */
+export function shortestOf(who: string): number | undefined {
+  if (!isGuest(who)) return undefined;
+  const { shortest }: Guest = GUESTS[who];
+  return shortest;
 }
 
 /** Whether someone is a thing, with no face (cast/guest.ts). */

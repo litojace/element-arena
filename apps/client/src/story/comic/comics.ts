@@ -78,6 +78,18 @@ import { CHAPTER_5_POND } from "./chapters/chapter-5-pond";
 import { CHAPTER_5_ATRIUM } from "./chapters/chapter-5-atrium";
 import { CHAPTER_5_COURT } from "./chapters/chapter-5-court";
 import { CHAPTER_5_SHADE } from "./chapters/chapter-5-shade";
+import { CHAPTER_7_OPENING } from "./chapters/chapter-7-opening";
+import { CHAPTER_7_ROOF } from "./chapters/chapter-7-roof";
+import { CHAPTER_7_LAST_NOTE } from "./chapters/chapter-7-last-note";
+import { CHAPTER_7_LISTEN } from "./chapters/chapter-7-listen";
+import { CHAPTER_7_TRAM } from "./chapters/chapter-7-tram";
+import { CHAPTER_7_MARKS } from "./chapters/chapter-7-marks";
+import { CHAPTER_7_BAND } from "./chapters/chapter-7-band";
+import { CHAPTER_7_BAND_AFTER } from "./chapters/chapter-7-band-after";
+import { CHAPTER_7_YARD } from "./chapters/chapter-7-yard";
+import { CHAPTER_7_BEAT } from "./chapters/chapter-7-beat";
+import { CHAPTER_7_RING } from "./chapters/chapter-7-ring";
+import { CHAPTER_7_ANSWER } from "./chapters/chapter-7-answer";
 
 export const COMICS: readonly Comic[] = [
   CHAPTER_1_OPENING,
@@ -153,6 +165,18 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_5_GRAY,
   CHAPTER_5_DUSK,
   CHAPTER_5_NIGHT,
+  CHAPTER_7_OPENING,
+  CHAPTER_7_ROOF,
+  CHAPTER_7_LISTEN,
+  CHAPTER_7_TRAM,
+  CHAPTER_7_MARKS,
+  CHAPTER_7_BAND,
+  CHAPTER_7_BAND_AFTER,
+  CHAPTER_7_YARD,
+  CHAPTER_7_BEAT,
+  CHAPTER_7_RING,
+  CHAPTER_7_ANSWER,
+  CHAPTER_7_LAST_NOTE,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

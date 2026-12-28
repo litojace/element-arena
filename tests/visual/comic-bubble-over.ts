@@ -13,11 +13,11 @@
  */
 import type { Page } from "@playwright/test";
 
-export const HELD = ["ch2.", "ch4.", "ch5."];
+export const HELD = ["ch2.", "ch4.", "ch5.", "ch7."];
 /** Chapters 2 and 4 come in once three pages have more room: ch2.idol's
  *  not-related (Vietnamese), ch2.ending's sorry and ch4.captain's keep-moving
  *  (both Japanese). */
-export const HELD_AT_WIDTHS = ["ch5."];
+export const HELD_AT_WIDTHS = ["ch5.", "ch7."];
 /** A bubble's middle this near a figure's, in its widths, is over it. */
 const OVER = 0.3;
 

@@ -20,6 +20,7 @@ import {
   type StoryStage,
   type StoryStageId,
 } from "./types.js";
+import { CHAPTER_7 } from "./chapters/c7.js";
 
 export const STORY_CHAPTERS: StoryCatalog = [
   CHAPTER_1,
@@ -27,6 +28,7 @@ export const STORY_CHAPTERS: StoryCatalog = [
   CHAPTER_3,
   CHAPTER_4,
   CHAPTER_5,
+  CHAPTER_7,
 ];
 
 /** A chapter by id, or undefined. */

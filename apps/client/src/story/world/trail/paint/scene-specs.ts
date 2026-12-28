@@ -3,6 +3,7 @@
  * (scene-item.ts says how an item is laid along the road).
  */
 import type { TrailSceneId } from "../trail-scenes";
+import { COILWORKS_SCENES } from "./coilworks/scenes";
 import { GARDENS_SCENES } from "./gardens/scenes";
 import { HEIGHTS_SCENES } from "./heights/scenes";
 import { PROMENADE_SCENES } from "./promenade/scenes";
@@ -17,4 +18,5 @@ export const SCENE_SPECS: Readonly<Record<TrailSceneId, readonly SceneItem[]>> =
     ...GARDENS_SCENES,
     ...HEIGHTS_SCENES,
     ...PROMENADE_SCENES,
+    ...COILWORKS_SCENES,
   };

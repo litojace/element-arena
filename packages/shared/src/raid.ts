@@ -33,6 +33,7 @@ import {
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
 import type { GrayIsAColorState } from "./story/gray-is-a-color.js";
+import type { OneBeatState } from "./story/one-beat.js";
 import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
@@ -2652,6 +2653,8 @@ export interface RaidStoryState {
   lantern?: StoryLantern;
   /** Chapter 5's phase, "Gray Is a Color": the light you carry to the glass. */
   glass?: GrayIsAColorState;
+  /** Chapter 7's phase, "One Beat": the ribbon's beat and its swing. */
+  beat?: OneBeatState;
 }
 export interface RaidState {
   /**

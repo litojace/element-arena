@@ -10,6 +10,7 @@ import { INKPURR } from "./inkpurr.js";
 import type { StoryKeeper } from "./keeper.js";
 import { PRISMELL } from "./prismell.js";
 import { SNOOZAKU } from "./snoozaku.js";
+import { STORM_TWINS_KEEPER } from "./storm-twins.js";
 import { TIDELOTL } from "./tidelotl.js";
 
 export const STORY_KEEPERS: Partial<Record<RaidBossId, StoryKeeper>> = {
@@ -18,4 +19,5 @@ export const STORY_KEEPERS: Partial<Record<RaidBossId, StoryKeeper>> = {
   gloomshade: INKPURR,
   somnara: SNOOZAKU,
   prismatail: PRISMELL,
+  "storm-twins": STORM_TWINS_KEEPER,
 };
