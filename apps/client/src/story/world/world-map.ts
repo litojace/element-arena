@@ -256,7 +256,8 @@ export function openWorldMap(
   /**
    * The first time the trail leads to a comic it opens by itself, once the
    * token stands there; from then on its marker is there to read it again.
-   * Not over something the player opened or picked meanwhile.
+   * Not over something the player opened or picked meanwhile, nor while it
+   * is still on its way (comicWait's callOff).
    */
   async function openReached(mount: TrailMount) {
     await mount.settled;
@@ -331,6 +332,7 @@ export function openWorldMap(
 
   /** A story prize's large preview: the item playing, how to win it. */
   const showPrize = (prize: { item: string } | { title: string }) => {
+    wait.callOff();
     const c = picked()?.status;
     if (c?.kind !== "open") return;
     const id = "item" in prize ? prize.item : prize.title;
@@ -375,6 +377,7 @@ export function openWorldMap(
     if (hit("data-wm-back") !== null) return goBack();
     const tab = hit("data-wm-tab");
     if (tab) {
+      wait.callOff();
       view.tab = tab as WorldTab;
       return render();
     }
@@ -409,11 +412,13 @@ export function openWorldMap(
     if (title) return showPrize({ title });
     const chest = hit("data-wm-chest");
     if (chest) {
+      wait.callOff();
       view.stop = chestPick(Number(chest));
       return render();
     }
     const stop = hit("data-wm-stop");
     if (stop) {
+      wait.callOff(stop);
       view.stop = stop;
       return render();
     }

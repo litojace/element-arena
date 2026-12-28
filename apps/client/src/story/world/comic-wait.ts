@@ -1,7 +1,7 @@
 /**
  * The wait for a comic on the world map: from the moment it is asked for to
  * the moment it shows, a line of bare words says it is coming, and leaving
- * the map calls it off.
+ * the map or picking something else on it calls it off.
  */
 import { t } from "../../i18n";
 import type { ComicOpening } from "../comic/comic-screen";
@@ -16,18 +16,22 @@ export interface ComicWait {
    * closed or called off: whether it showed (one that failed to counts).
    */
   open(id: string, from: WorldTab): Promise<boolean>;
-  /** The player goes elsewhere: a comic not on the screen yet won't show. */
-  callOff(): void;
+  /**
+   * The player goes elsewhere: a comic not on the screen yet won't show
+   * (unless it is `picked`, the very stop the player went to).
+   */
+  callOff(picked?: string): void;
 }
 
 export function comicWait(
   layer: HTMLElement,
   read: (id: string, opening: ComicOpening) => Promise<unknown>,
 ): ComicWait {
-  let waiting: AbortController | undefined;
+  let waiting: { id: string; stop: AbortController } | undefined;
   return {
     async open(id, from) {
-      const wait = (waiting = new AbortController());
+      const stop = new AbortController();
+      const wait = (waiting = { id, stop });
       const sign = document.createElement("p");
       sign.className = "wm-wait";
       sign.classList.toggle("is-book", from === "notebook");
@@ -44,18 +48,20 @@ export function comicWait(
       };
       // (At once: what was being got ready may take a moment to stop.)
       const calledOff = new Promise<void>((done) =>
-        wait.signal.addEventListener("abort", () => done()),
+        stop.signal.addEventListener("abort", () => done()),
       );
       try {
         await Promise.race([
-          read(id, { signal: wait.signal, opened: over }),
+          read(id, { signal: stop.signal, opened: over }),
           calledOff,
         ]);
-        return !wait.signal.aborted;
+        return !stop.signal.aborted;
       } finally {
         over();
       }
     },
-    callOff: () => waiting?.abort(),
+    callOff(picked) {
+      if (waiting && waiting.id !== picked) waiting.stop.abort();
+    },
   };
 }
