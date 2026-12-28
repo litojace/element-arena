@@ -1,4 +1,5 @@
-/** Voltkit's arms with the box on its head: out ahead of it, bobbing. */
+/** Voltkit's arms with the box on its head: out ahead of it, bobbing. From the
+ *  side the near one stays under the band of its scarf, which would cut it. */
 import { arm, both, FRONT, SIDE } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { between, type Bones } from "../../engine/skeleton";
@@ -8,12 +9,12 @@ const OUT = {
   far: { upper: 60, fore: 102 },
   near: { upper: 26, fore: 74 },
 } as const;
-/** The near one up to wave, below its own chin. */
-const WAVES = { upper: 64, fore: 98 } as const;
+/** The far one up to wave, below its own chin. */
+const WAVES = { upper: 60, fore: 98 } as const;
 /** Both flung out as it falls. */
 const FLUNG = {
   far: { upper: 78, fore: 100 },
-  near: { upper: 58, fore: 88 },
+  near: { upper: 36, fore: 70 },
 } as const;
 /** Both open before it, sitting: where is it? */
 export const ASKS = both({ upper: 66, fore: 76 }, { upper: 34, fore: 60 });
@@ -23,7 +24,7 @@ const BOBS = 6,
   WAVED = 18;
 
 /** `swing` is how far its legs are apart (engine/gait.ts): its arms bob with
- *  them. `wave` lifts the near one to wave, with `waved` the wave's own -1 to
+ *  them. `wave` lifts the far one to wave, with `waved` the wave's own -1 to
  *  1; `flung` throws both out, and `down` lays both in its lap, each 0 to 1. */
 export function balancing(
   swing: number,
@@ -34,8 +35,8 @@ export function balancing(
     fore: fore + by,
   });
   const waving = { ...WAVES, fore: WAVES.fore + WAVED * waved },
-    near = between(bobs(OUT.near, -BOBS * swing), waving, wave),
-    far = bobs(OUT.far, BOBS * swing);
+    near = bobs(OUT.near, -BOBS * swing),
+    far = between(bobs(OUT.far, BOBS * swing), waving, wave);
   return [
     arm("armL", between(between(far, FLUNG.far, flung), SIDE.farLap, down)),
     arm("armR", between(between(near, FLUNG.near, flung), SIDE.lap, down)),

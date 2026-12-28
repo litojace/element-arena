@@ -5,7 +5,7 @@
  *   npx tsx scripts/series/compare-sheet.mts <before> <after> <out.png>
  *
  * Both folders hold whole frames named by their second (006.75.jpg): <before>
- * of the cut at 3478e982, <after> of this one.
+ * of the cut at 3478e982, <after> of this one, by its own clock.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,12 +13,16 @@ import { saveSheet } from "../champion-redesign/sheet";
 
 /** What of a frame to show: its left top corner and its width, in shares of
  *  the frame's width. Every picture is as tall as it is wide. */
-interface Moment {
+interface Crop {
   at: number;
-  label: string;
   x: number;
   y: number;
   wide: number;
+}
+interface Moment extends Crop {
+  label: string;
+  /** Where that moment is now, if the film has moved it. */
+  now?: Partial<Crop>;
 }
 const MOMENTS: readonly Moment[] = [
   { at: 37.25, label: "Đặt tay lên nắp thùng", x: 0.16, y: 0.78, wide: 0.62 },
@@ -31,8 +35,16 @@ const MOMENTS: readonly Moment[] = [
     x: 0.24,
     y: 1,
     wide: 0.62,
+    now: { at: 137.75 },
   },
-  { at: 138.75, label: "Khoe hai tay sạch", x: 0.02, y: 0.6, wide: 0.96 },
+  {
+    at: 138.75,
+    label: "Khoe hai tay sạch",
+    x: 0.02,
+    y: 0.6,
+    wide: 0.96,
+    now: { at: 145.85, y: 0.62 },
+  },
 ];
 const SIZE = 460;
 const CSS = `.pairs{display:grid;grid-template-columns:repeat(3,max-content);gap:26px 30px}
@@ -44,14 +56,14 @@ if (!out) throw new Error("Say <before> <after> <out.png>");
 
 const clock = (at: number) =>
   `${Math.floor(at / 60)}:${(at % 60).toFixed(2).padStart(5, "0")}`;
-function shot(folder: string, { at, x, y, wide }: Moment) {
+function shot(folder: string, { at, x, y, wide }: Crop) {
   const file = join(folder, `${at.toFixed(2).padStart(6, "0")}.jpg`),
     whole = SIZE / wide,
     data = readFileSync(file).toString("base64");
   return `<div class="shot" style="background-image:url(data:image/jpeg;base64,${data});background-size:${whole}px auto;background-position:${-x * whole}px ${-y * whole}px"></div>`;
 }
 const pair = (moment: Moment) =>
-  `<div class="pair"><b>${clock(moment.at)} · ${moment.label}</b>${shot(before, moment)}${shot(after, moment)}<span>Trước</span><span>Sau</span></div>`;
+  `<div class="pair"><b>${clock(moment.at)} · ${moment.label}</b>${shot(before, moment)}${shot(after, { ...moment, ...moment.now })}<span>Trước</span><span>Sau</span></div>`;
 
 await saveSheet(
   out,

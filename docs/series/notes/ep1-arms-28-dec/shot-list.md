@@ -41,3 +41,21 @@ Judged by eye on crops at about 3x of stills half a second apart, 28 December. "
 | 2:18–2:21   | the three, sitting                | paws at the cheeks                       | wrong (crop 6), trial                                      |
 | 2:22–2:28   | Pyranda, sitting                  | arms inside its torso                    | wrong                                                      |
 | 2:28–2:44   | the three, sitting                | on the lap; Pyranda's nut in both paws   | right, but a stray tick by Mossloth's elbow                |
+
+## Now, on the new arms
+
+The same day, by the film's new clock (172.6 s). Every shot was looked at in stills at its start, middle, end and each change of pose, shoulders at about 3x; each turn frame by frame. `check-build.mts` finds nothing broken on the film or the sheets (it finds five rules broken at 3478e982).
+
+| Time        | Who              | What changed                                                                                                  |
+| ----------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:04   | Voltkit          | ear on the lid; "hush" is one arm up beside its cheek, clear of its mouth; flung up with both arms out        |
+| 0:06–0:21   | the three        | pacing on bones, noses apart; Pyranda's paw out to the bag; Voltkit's two paws on its belly, not crossed      |
+| 0:24.5–0:52 | the three        | both paws on the lid, a wave from behind it, Pyranda's bag over its strap, Mossloth turned to the box         |
+| 0:52–1:15.5 | the three        | paws on the lid until the knock, then startled; round the pole with both arms; the far arm points and raps    |
+| 1:15.5–1:34 | Pyranda, Voltkit | Pyranda's paw is seen pushing the nut (it was never drawn); Voltkit's ear on the lid over both mitts          |
+| 1:36.5–1:39 | the three        | the box on Voltkit's head, both arms out for balance                                                          |
+| 1:39–1:53   | the three        | the far arm waves, the near one stays under the scarf's band; Pyranda points, its bag lowered                 |
+| 1:53–2:08.7 | the three        | runs with its elbows back and leans that way; "Is it mad?": both paws out to the box; hands on hips           |
+| 2:08.7–2:16 | the three        | Mossloth's foot hangs clear of its hands; Voltkit's arms round the box, its words seen over the lid           |
+| 2:16–2:32   | the three        | the nut on an open paw; Pyranda looks at the number, then at Voltkit; each shows two paws and shakes its head |
+| 2:32–2:52.6 | the three        | on the lap; the nut in both of Pyranda's paws                                                                 |

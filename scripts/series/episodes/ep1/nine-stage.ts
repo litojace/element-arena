@@ -168,9 +168,11 @@ const GLINTS: readonly {
   who: "voltkit" | "pyranda" | "mossloth";
   arm: ArmPart;
   from: number;
+  /** So much further down: off a cheek beside it. */
+  down?: number;
 }[] = [
   { who: "voltkit", arm: "armL", from: NINE.own + 0.25 },
-  { who: "voltkit", arm: "armR", from: NINE.own + 0.35 },
+  { who: "voltkit", arm: "armR", from: NINE.own + 0.35, down: 9 },
   { who: "pyranda", arm: "armL", from: NINE.pyrandas + 0.3 },
   { who: "pyranda", arm: "armR", from: NINE.pyrandas + 0.4 },
   { who: "mossloth", arm: "armR", from: NINE.mossloths + 0.3 },
@@ -184,7 +186,7 @@ const PAST: Record<(typeof GLINTS)[number]["who"], number> = {
 };
 function drawGlints(c: CanvasRenderingContext2D, t: number, studio: Studio) {
   if (!together(t)) return;
-  for (const { who, arm, from } of GLINTS) {
+  for (const { who, arm, from, down = 0 } of GLINTS) {
     const bent = studio.armsDrawn.find(
       (it) => it.who === who && it.arm === arm,
     );
@@ -192,7 +194,7 @@ function drawGlints(c: CanvasRenderingContext2D, t: number, studio: Studio) {
     if (bent)
       drawGlint(c, t, from, {
         x: mix(bent.elbow.x, bent.paw.x, PAST[who]),
-        y: mix(bent.elbow.y, bent.paw.y, PAST[who]),
+        y: mix(bent.elbow.y, bent.paw.y, PAST[who]) + down,
       });
   }
 }

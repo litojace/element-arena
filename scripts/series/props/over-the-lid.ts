@@ -164,7 +164,11 @@ export async function paintOverTheLid() {
     });
   }
   /** One arm from behind the box, out to its side and up. */
-  function drawFarArm(studio: Studio, p: Placed, { neck, farArm }: OverTheLid) {
+  function drawFarArm(
+    studio: Studio,
+    p: Placed,
+    { neck, farArm, paws }: OverTheLid,
+  ) {
     const size = studio.sizeOf(p),
       unit = size * BODY_ART_IN_RIG,
       { upper, fore, half } = BONES.voltkit,
@@ -182,7 +186,8 @@ export async function paintOverTheLid() {
         ...({ who: "voltkit", size, short: 0, curls: 1, long: 1 } as const),
         ...{ from, elbow, paw, wide: 2 * half * unit },
       };
-    studio.armsDrawn.push({ ...bent, arm: "armR" });
+    // (While its mitt is on the lid that one is noted down.)
+    if (paws.length < 2) studio.armsDrawn.push({ ...bent, arm: "armR" });
     drawBuiltArm(studio.c, { ...bent, lies: "behind", at: "right", lean: 0 });
   }
   return {

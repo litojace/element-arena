@@ -171,7 +171,7 @@ const slowArms = (t: number) =>
   turning(atRest("mossloth", { fromUs: false }), HOLDS_BACK, raised(t));
 
 /** Pyranda's paws, out toward the box: they shake, and dare not touch it. */
-const OVER_IT = both({ upper: 78, fore: 96 }, { upper: 60, fore: 91 });
+const OVER_IT = both({ upper: 73, fore: 86 }, { upper: 60, fore: 91 });
 /** Kneeling, it leans in to ask; one knock, and it is back; and then it sits. */
 const asksIt = (t: number) =>
   ease(t, KNEELS.to - 0.1, KNEELS.to + 0.3) *

@@ -77,6 +77,12 @@ function seenThrough(alone: Look, spot: Point, edge: number) {
     )
   );
 }
+/** Whether what shows at that spot is the limb's own fur all the same. */
+function looksSolid(alone: Look, whole: Look, spot: Point) {
+  const own = alone(spot),
+    now = whole(spot);
+  return !!own && !!now && isNear(now, own, SAME_COLOR);
+}
 /** Whether a spot is in the open shoulder of an arm built on its bones: there
  *  its fur runs out into its own torso's, which is solid under it. */
 function isOpenShoulder({ from, elbow }: BentArm, torso: Look, spot: Point) {
@@ -241,8 +247,11 @@ export async function measureOrder(
       seen.push({
         ...{ who: p.id, limb: pose.arm, spots: past.length, covered },
         ...{ unlined: bare, outOfTheBag },
-        seenThrough: all.filter((spot) => seenThrough(alone, spot, edge))
-          .length,
+        // (Over fur of its own color nobody sees where a shoulder runs out.)
+        seenThrough: all.filter(
+          (spot) =>
+            seenThrough(alone, spot, edge) && !looksSolid(alone, whole, spot),
+        ).length,
       });
     }
     studio.limbsDrawn.length = 0;
