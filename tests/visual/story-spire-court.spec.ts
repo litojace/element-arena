@@ -47,6 +47,23 @@ const run = (page: Page, seconds: number) =>
     w.__snap = { ...w.__stage.run(s), code: w.__snap.code };
     w.__push();
   }, seconds);
+/**
+ * The game has drawn what it was last sent. By its own frames, not by the
+ * clock: with a new wave's art to paint, CI's renderer can go seconds without
+ * a frame, and every look in that time sees the same old one.
+ */
+const drawn = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const { loop } = (window as any).__storyGame;
+        // The frame under way may have begun before the news.
+        const enough = loop.frame + 2;
+        const look = () =>
+          loop.frame >= enough ? done() : void setTimeout(look, 10);
+        look();
+      }),
+  );
 /** A stage's fight, just begun. */
 async function fight(page: Page, stageId: string) {
   await exposeBattleGame(page, "__storyGame");
@@ -103,11 +120,11 @@ for (const reduced of [false, true])
     const tilts: number[] = [],
       heights: number[] = [];
     for (let i = 0; i < 12; i++) {
+      await drawn(page);
       const [t, m] = await pieces(page);
       tilts.push(Math.abs(t!.rotation));
       heights.push(m!.scaleY / mochi!.scaleY);
       await run(page, 1 / 15);
-      await page.waitForTimeout(60);
     }
     const seen = `tilts ${tilts} heights ${heights}`;
     if (reduced) {
