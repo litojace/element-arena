@@ -167,10 +167,9 @@ for (const size of [
   test(`raid choices are centred and the mobile court clears the HUD at ${size.width}x${size.height}`, async ({
     browser,
   }, info) => {
-    // Seven bosses, then the rites: on software rendering (about 14 fps
-    // on a desktop-size canvas) the desktop sizes took 1.5 to 1.9 minutes,
-    // over the 90 s default (CI's machines take 20 to 30 s).
-    test.setTimeout(180_000);
+    // Seven bosses, then the rites: up to 2.2 minutes on CI (844x390,
+    // durations.json), and room for two arenas slow to paint.
+    test.setTimeout(300_000);
     const mobile = size.width < 1200;
     const context = await browser.newContext({
       viewport: size,
