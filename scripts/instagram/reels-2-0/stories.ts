@@ -66,6 +66,13 @@ export const STORIES: Record<string, Still & { line: string; top?: number }> = {
     line: "Disco's open.",
     top: 1455,
   },
+  "storm-twins": {
+    film: "twins-both",
+    frame: 160,
+    part: { width: 830, x: 225, y: 430 },
+    line: "Do not unplug.",
+    top: 1455,
+  },
 };
 
 async function makeStories(reels: string[]) {

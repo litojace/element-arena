@@ -4,7 +4,9 @@
  * `twins-late`: Fizz falls under the Reel's opening, and its bar counts down
  * till it gets up. They all turn to Crackle, jump its clap, and are too slow.
  * `twins-both`: another try, both nearly beaten. Halcyra steps back until they
- * stand in one line, and one Focus Shot goes through the two of them.
+ * stand in one line, and one Focus Shot goes through the two of them. Beaten,
+ * the plug dives into its outlet, both light up, and they doze off (the game's
+ * own ending, boss-redesign/twins-plug/finale.ts).
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
 import type { BossCue } from "./boss";
@@ -20,8 +22,8 @@ const FIZZ = "raid-boss",
 const FOCUS_SHOT = 1;
 
 /** When (s) Crackle claps and Fizz gets up, in the first try; when Halcyra
- * fires, in the second. */
-export const TWINS = { claps: 4.6, rises: 8.3, fires: 2.8 };
+ * fires and the plug clicks in, in the second. */
+export const TWINS = { claps: 4.6, rises: 8.3, fires: 2.8, clicks: 3.93 };
 
 const cue: Omit<BossCue, "attacks" | "health"> = {
   stands: STANDS,
@@ -124,7 +126,8 @@ const BOTH: Fight = {
     boss: "storm-twins",
     cue: { ...cue, attacks: [], health: [0.055, 0.036] },
   },
-  seconds: 5.4,
+  // Asleep for a good second.
+  seconds: 6,
   blow: TWINS.fires,
   // There from the cut on, as it was before it.
   bossBar: -1,
@@ -163,9 +166,10 @@ const BOTH: Fight = {
   ],
   path: [
     WIDE,
-    // Their springs lie still: in on the two of them, with everybody.
+    // The game holds everybody still once it is won: the camera moves instead,
+    // in on the plug as it clicks into its outlet, with all four round it.
     [3.8, 820, 450, 1150],
-    [4.25, 814, 465, 990],
+    [4.25, 790, 460, 950],
   ],
 };
 

@@ -32,6 +32,7 @@ export const COVERS: Record<string, Still> = {
     part: { width: 1000, x: 62, y: 0 },
   },
   prismell: { film: "prismell-shield", frame: 96 },
+  "storm-twins": { film: "twins-late", frame: 112 },
 };
 
 /** Writes OUT/<file> from the still's frame, with a picture of words over it. */

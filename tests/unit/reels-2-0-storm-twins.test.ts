@@ -1,6 +1,7 @@
 /** The Storm Twins' film tells their one rule: they must fall together
  * (storm-twins-reel.ts). */
 import { describe, expect, it } from "vitest";
+import { FINALE } from "../../apps/client/src/boss-redesign/twins-plug/finale";
 import { unpackSnapshot } from "../../packages/shared/src/index";
 import {
   STORM_TWINS,
@@ -84,5 +85,10 @@ describe("twins-both", () => {
     for (const { at, twins } of ticks)
       if (at < won.at)
         for (const { hp } of twins) expect(hp).toBeGreaterThan(0);
+  });
+
+  it("knows when the plug clicks in, and stays till they have dozed a second", () => {
+    expect(won.at + FINALE.clicks).toBeCloseTo(TWINS.clicks, 1);
+    expect(ticks.at(-1)!.at).toBeGreaterThan(won.at + FINALE.dozes + 1);
   });
 });

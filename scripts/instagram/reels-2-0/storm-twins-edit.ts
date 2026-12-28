@@ -1,7 +1,7 @@
 /** The Storm Twins (storm-twins-reel.ts): two tries, their words and song. */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
-import { UNDER_TWO_BARS } from "./boss-bar";
+import { ON_FLOOR, UNDER_TWO_BARS } from "./boss-bar";
 import { ultimatesCast } from "./named-moves";
 import { opened } from "./opened";
 import { OPENS } from "./openings";
@@ -54,12 +54,20 @@ export const STORM_TWINS_EDITS: Record<string, Reel> = {
           on: [0, 0],
           after: TWINS.rises + 0.5 - OPENS,
         },
-        { text: "Take two.", on: [1, 1], stays: 1.6 },
+        // On the floor here: the plug goes in the other way up, high.
+        { text: "Take two.", ...ON_FLOOR, on: [1, 1], stays: 1.6 },
         {
           text: "Both at once!",
+          ...ON_FLOOR,
           on: [1, 1],
-          after: TWINS.fires + 0.5,
-          stays: 2,
+          after: TWINS.fires + 0.2,
+          stays: 1.1,
+        },
+        {
+          text: "Aww. Besties.",
+          ...ON_FLOOR,
+          on: [1, 1],
+          after: TWINS.clicks + 0.4,
         },
       ],
       wordsTop: UNDER_TWO_BARS,
@@ -68,8 +76,10 @@ export const STORM_TWINS_EDITS: Record<string, Reel> = {
     },
     {
       name: "Storm Twins",
-      line: ["Raid boss. Four of you.", "Beat them together."],
+      // Not a word of how: that is what the first try finds out.
+      line: ["Raid boss. Two of them.", "Four of you. Easy."],
       focus: 830,
+      sound: 0,
       colour,
     },
   ),
