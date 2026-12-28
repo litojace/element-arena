@@ -34,7 +34,7 @@ Beside the first 2.0 drawing, design A: `prismell-rig-2.webp`.
 ## Its teeth
 
 Its two moods with teeth, chapter 3 and the roar, had fangs. They have one flat
-row now (owner, 27 Dec: no pointed teeth on any boss), drawn by
+row now (owner, 27 Dec: no pointed teeth on a boss, the cat aside), drawn by
 `boss-redesign/kit/flat-teeth.ts`:
 
 ![Before and after](prismell-mouths.webp)
