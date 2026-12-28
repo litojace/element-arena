@@ -51,9 +51,8 @@ import { canvasDisplay } from "../canvas-fonts";
 import { smoothstep } from "../animation/fade-curves";
 import { reducedMotion } from "../reduced-motion";
 import { GFX } from "../hub-art/gfx";
-import { drawRings } from "./water/moves";
-import { FLAT } from "./water/plaza-water";
-import { waterLook } from "./water/look";
+import { drawRings } from "../water/water-marks";
+import { FLAT } from "./plaza-water";
 import type { CharacterId } from "@arena/shared";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { FigureLook } from "./plaza-figure";
@@ -606,62 +605,26 @@ export function createFishing(deps: FishingDeps) {
         g.lineTo(sx - 21, sy + 5 + Math.sin(k * 40) * 2);
         g.closePath();
         g.fill();
-        if (waterLook() !== "now")
-          drawRings(g, "day", B.x, B.y + 2, 6, 48, FLAT, k);
-        else if (!low) {
-          g.strokeStyle = `rgba(255,255,255,${0.75 * (1 - k)})`;
-          g.lineWidth = 2;
-          g.beginPath();
-          g.ellipse(B.x, B.y + 2, 8 + e * 34, 3 + e * 12, 0, 0, 7);
-          g.stroke();
-        }
+        drawRings(g, "day", B.x, B.y + 2, 6, 48, FLAT, k);
         return;
       }
-      if (waterLook() !== "now") {
-        // Calm rings while waiting; one on a nibble; a big one on the bite.
-        for (let i = 0; i < 2; i++)
-          drawRings(
-            g,
-            "day",
-            B.x,
-            B.y + 2,
-            4,
-            30,
-            FLAT,
-            (((clock / 3 + i / 2) % 1) + 1) % 1,
-            0.8,
-          );
-        if (nib) drawRings(g, "day", B.x, B.y + 2, 5, 24, FLAT, nibbleT / 0.32);
-        if (dip) {
-          drawRings(g, "day", B.x, B.y + 2, 8, 58, FLAT, Math.min(1, t / 0.8));
-          if (!low) biteDrops(g, Math.min(1, t / 0.5));
-        }
-      } else if (!low) {
-        g.lineWidth = 1.5;
-        // Calm rings while waiting; a small one on a nibble; a splash on the bite.
-        for (let i = 0; i < 2; i++) {
-          const k = (((clock / 1.6 + i / 2) % 1) + 1) % 1;
-          g.strokeStyle = `rgba(255,255,255,${0.4 * (1 - k)})`;
-          g.beginPath();
-          g.ellipse(B.x, B.y + 2, 6 + k * 22, 2.5 + k * 8, 0, 0, 7);
-          g.stroke();
-        }
-        if (nib) {
-          const k = nibbleT / 0.32;
-          g.strokeStyle = `rgba(255,255,255,${0.7 * (1 - k)})`;
-          g.beginPath();
-          g.ellipse(B.x, B.y + 2, 8 + k * 14, 3 + k * 5, 0, 0, 7);
-          g.stroke();
-        }
-        if (dip) {
-          const k = Math.min(1, t / 0.5);
-          g.strokeStyle = `rgba(255,255,255,${0.85 * (1 - k)})`;
-          g.lineWidth = 3;
-          g.beginPath();
-          g.ellipse(B.x, B.y + 2, 10 + k * 40, 4 + k * 14, 0, 0, 7);
-          g.stroke();
-          biteDrops(g, k);
-        }
+      // Calm rings while waiting; one on a nibble; a big one on the bite.
+      for (let i = 0; i < 2; i++)
+        drawRings(
+          g,
+          "day",
+          B.x,
+          B.y + 2,
+          4,
+          30,
+          FLAT,
+          (((clock / 3 + i / 2) % 1) + 1) % 1,
+          0.8,
+        );
+      if (nib) drawRings(g, "day", B.x, B.y + 2, 5, 24, FLAT, nibbleT / 0.32);
+      if (dip) {
+        drawRings(g, "day", B.x, B.y + 2, 8, 58, FLAT, Math.min(1, t / 0.8));
+        if (!low) biteDrops(g, Math.min(1, t / 0.5));
       }
       drawBobber(g, B.x, y, dip);
     },

@@ -5,9 +5,8 @@
 import { canvas2d } from "../../app/canvas2d";
 import { GFX } from "../../hub-art/gfx";
 import { HORIZON, viewFit } from "./scene-frame";
-import { drawWake } from "../water/moves";
-import { bothTones, flatAt } from "../water/fight-water";
-import { waterLook } from "../water/look";
+import { bothTones, drawWake } from "../../water/water-marks";
+import { flatAt } from "./fight-water";
 import { mix, tackleScale, wrap, type Scene } from "./scene";
 
 type G = CanvasRenderingContext2D;
@@ -25,23 +24,21 @@ export function duck(g: G, { w, h, time, night, calm, ratio }: Scene) {
     size = 1.15 * k,
     x = -40 + (out ? run : 2 - run) * (w + 80),
     y = h * HORIZON + 58 * k,
-    face = out ? 1 : -1,
-    old = waterLook() === "now";
-  if (!old)
-    bothTones(g, night, (tone) =>
-      drawWake(
-        g,
-        tone,
-        x + face * 12 * size,
-        y + size,
-        out ? 0 : Math.PI,
-        96 * size,
-        flatAt(0.06) * 2,
-        0.8,
-      ),
-    );
+    face = out ? 1 : -1;
+  bothTones(g, night, (tone) =>
+    drawWake(
+      g,
+      tone,
+      x + face * 12 * size,
+      y + size,
+      out ? 0 : Math.PI,
+      96 * size,
+      flatAt(y, h) * 2,
+      0.8,
+    ),
+  );
   if (night <= 0) {
-    GFX.duck(g, "drake", "swim", time, x, y, size, face, true, old);
+    GFX.duck(g, "drake", "swim", time, x, y, size, face, true, false);
     return;
   }
   const across = DUCK.w * 2 * size,
@@ -65,7 +62,7 @@ export function duck(g: G, { w, h, time, night, calm, ratio }: Scene) {
     (across / 2) * ratio,
     DUCK.up * size * ratio,
   );
-  GFX.duck(q, "drake", "swim", time, 0, 0, size, face, true, old);
+  GFX.duck(q, "drake", "swim", time, 0, 0, size, face, true, false);
   q.setTransform(1, 0, 0, 1, 0, 0);
   q.globalCompositeOperation = "source-atop";
   q.fillStyle = `rgba(18,34,88,${0.66 * night})`;

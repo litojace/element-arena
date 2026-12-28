@@ -11,11 +11,12 @@
  *
  * It stands in for the Plaza's drawing while it is up (one scene to paint,
  * not two). Low graphics keeps the painted scene, the fish, the line, the
- * rod and the gauge, and drops the shimmer, glints, creatures and spray.
+ * rod and the gauge, and drops the shimmer, creatures and spray.
  */
 import { PLAZA_FISH_RARITY } from "../../../../packages/shared/src/plaza";
 import { smoothstep } from "../animation/fade-curves";
 import { createBackdrop } from "./fight/backdrop";
+import { createFightWater } from "./fight/fight-water";
 import { drawOut, drawSunk, drawUnder } from "./fight/fish";
 import { drawGauge, type FightRoom } from "./fight/gauge";
 import { drawLife } from "./fight/life";
@@ -23,7 +24,6 @@ import { drawLine, drawLineEnd, lineBehind, drawRod } from "./fight/rod";
 import type { Scene } from "./fight/scene";
 import { createFishPose } from "./fight/fish-pose";
 import { clipAtWater, createSplash } from "./fight/splash";
-import { createFightWater } from "./water/fight-water";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
 import type { FightView } from "./plaza-fishing";
 

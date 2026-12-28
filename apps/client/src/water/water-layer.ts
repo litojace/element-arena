@@ -3,7 +3,7 @@
  * second, and laid on the scene as one picture: a frame then paints the
  * water once, however many pieces and frames of a loop are in it.
  */
-import { canvas2d } from "../../app/canvas2d";
+import { canvas2d } from "../app/canvas2d";
 
 /**
  * `rate`: how many times a second it is painted anew. `stripes`: in how many

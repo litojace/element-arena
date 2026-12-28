@@ -41,3 +41,7 @@ export const LAMPS = [
   { x: 1592, y: HY - 12 - LAMP_H * 0.8 },
   { x: 2050, y: HY - 12 - LAMP_H * 0.8 },
 ] as const;
+
+/** How far past the screen's edges the scene reaches (CSS px), so the sway
+ * and the jolts of a thrash never show an edge. */
+export const SPARE = 12;
