@@ -4,7 +4,6 @@ import type { CragmuffLookId } from "../../boss-cragmuff";
 import type { PieceSpec } from "../kit/atlas";
 import { dot, radial, wash, type Ctx } from "../kit/brush";
 import { alpha } from "../kit/color";
-import { paintPuff } from "../kit/puff";
 import { shadePiece } from "../kit/shade";
 import { paintStar } from "../kit/star";
 import { vec, type Vec, type View } from "../kit/view";
@@ -44,6 +43,7 @@ import { ASCENDANT, goneOut, RAID, type Stuff } from "./palette";
 import { elsewhere } from "./place";
 import { leg } from "./ram";
 import { rearedParts } from "./rearing";
+import { paintSnort } from "./snort";
 import { flap, tail } from "./wool";
 
 type Box = PieceSpec["box"];
@@ -423,7 +423,7 @@ function loosePieces(m: Stuff): PieceSpec[] {
       name: "steam",
       box: [-20, -20, 20, 20],
       q: QUALITY.glow,
-      paint: (c) => paintPuff(c, ...m.steam),
+      paint: (c) => paintSnort(c, ...m.steam),
     },
     {
       name: "ember",

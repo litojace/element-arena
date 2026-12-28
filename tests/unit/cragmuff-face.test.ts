@@ -15,13 +15,12 @@ import {
   EYES,
   MOUTHS,
 } from "../../apps/client/src/boss-redesign/cragmuff-crowned/moods";
+import { SNORT } from "../../apps/client/src/boss-redesign/cragmuff-crowned/snort";
 import { onSkull } from "../../apps/client/src/boss-redesign/cragmuff-crowned/on-skull";
 import { MOUTHS as MOUTH_NAMES } from "../../apps/client/src/boss-redesign/cragmuff/face";
 import { AT_REST } from "../../scripts/boss-redesign/page/cragmuff-moves";
 
 const PHASES = [1, 2, 3];
-/** The radius of the puff's piece: its lumps' reach (kit/puff.ts). */
-const PUFF = 14;
 
 describe("Cragmuff's stern face", () => {
   it("opens his mouth, with a flat row, only for the roar", () => {
@@ -68,12 +67,12 @@ describe("Cragmuff's stern face", () => {
         for (const puff of puffs)
           // Blown harder as he roars.
           for (const blow of [1, 1.6])
-            for (let clock = 0; clock < puff.lasts; clock += 0.02) {
+            for (let clock = 0; clock < puff.every; clock += 0.02) {
               const now = risen(puff, clock);
               if (!now || now.alpha < 0.03) continue;
               const x = puff.from.x + now.x * blow,
                 y = puff.from.y + now.y * blow,
-                r = now.size * blow * PUFF * 0.8;
+                r = now.size * blow * SNORT * 0.8;
               for (const eye of eyesIn(view)) {
                 const w = eye.w * SIZE,
                   h = eye.h * SIZE,
@@ -109,7 +108,7 @@ describe("Cragmuff's stern face", () => {
         CROWNED_BUILD,
       ).images.filter(({ piece }) => piece === "steam").length;
     };
-    expect(puffsIn({})).toBe(2);
+    expect(puffsIn({})).toBe(6);
     expect(puffsIn({ reduced: true })).toBe(0);
     expect(puffsIn({ lavish: false })).toBe(0);
   });

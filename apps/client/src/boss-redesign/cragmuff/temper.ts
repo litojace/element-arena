@@ -80,7 +80,7 @@ const BLOWS: Pt[][] = [
   ],
   [
     { x: -24, y: 24 },
-    { x: 28, y: 22 },
+    { x: 28, y: 25 },
   ],
   [{ x: 30, y: 15 }],
 ];
@@ -91,22 +91,31 @@ const PUFFS: Record<number, { every: number; strong: number }> = {
   2: { every: 2.5, strong: 0.85 },
   3: { every: 1.3, strong: 0.95 },
 };
-const PUFF_LASTS = 0.8;
+const PUFF_LASTS = 0.75;
+/** A puff is a few breaths, one close behind another (seconds), so it runs
+ *  from the nostril out to its cloud. */
+const BREATHS = [0, 0.09, 0.2];
 
 /** `nostrils` from the head's middle and `back` from the floor, per view. */
 export function temperOf(nostrils: Pt[][], back: Pt[][]): CragmuffTemper {
-  const steam = (view: number, phase: number): CragmuffRiser[] =>
-    (nostrils[view] ?? []).map((from, side) => ({
-      key: `steam${side}`,
-      piece: "steam",
-      on: "head",
-      from,
-      drift: BLOWS[view][side],
-      size: [0.12, 0.72],
-      ...(PUFFS[phase] ?? PUFFS[1]),
-      lasts: PUFF_LASTS,
-      late: 0,
-    }));
+  const steam = (
+    view: number,
+    phase: number,
+    puff = PUFFS[phase] ?? PUFFS[1],
+  ): CragmuffRiser[] =>
+    (nostrils[view] ?? []).flatMap((from, side) =>
+      BREATHS.map((behind, n) => ({
+        key: `steam${side}${n}`,
+        piece: "steam",
+        on: "head",
+        from,
+        drift: BLOWS[view][side],
+        size: [0.1, 0.78],
+        ...puff,
+        lasts: PUFF_LASTS,
+        late: 1 - behind / puff.every,
+      })),
+    );
   const embers = (view: number): CragmuffRiser[] =>
     back[view].map((from, i) => ({
       key: `ember${i}`,
