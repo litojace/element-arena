@@ -285,12 +285,15 @@ test("copies, submerging and fades cannot leave stale boss sprites on cleared la
     s.players.find((p: any) => p.raidBoss).hp = 0;
     for (let n = 1; n <= 40; n++) r.frame(1, 0.8 + n * 0.05, false);
   });
-  // beaten, Snoozaku (Somnara's id) curls up asleep, whole: paws tucked, eyes shut
+  // beaten, Snoozaku (Somnara's id) is whole: version 1 curled up asleep, paws
+  // tucked; the moon on its side, dizzy, its lamp still hanging from it
   const asleep = (await vector(page, "somnara"))!;
   expect(asleep.visible).toBe(true);
-  expect(asleep.parts.eyes.frame).toMatch(/^eyes_\d_closed$/);
-  expect(asleep.parts.paws).toBeTruthy();
-  expect(asleep.parts.head.alpha).toBe(1);
+  expect(asleep.parts.eyes.frame).toMatch(
+    CLASSIC ? /^eyes_\d_closed$/ : /^eyes_\d_dizzy$/,
+  );
+  expect(asleep.parts[CLASSIC ? "paws" : "lamp"]).toBeTruthy();
+  expect(asleep.parts[CLASSIC ? "head" : "moon"].alpha).toBe(1);
   await page.evaluate(() => {
     const r = (window as any).__bossReview;
     r.game.loop.frame += 121;

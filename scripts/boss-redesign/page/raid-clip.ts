@@ -12,8 +12,9 @@ import { sameRaid } from "./even";
 export interface Beat {
   /** Seconds in. */
   at: number;
-  /** The boss starts this attack, at the second raider. */
+  /** The boss starts this attack, at the second raider unless told which (0, 1). */
   attack?: RaidAttack;
+  raider?: number;
   /** The boss's health from here on, as a share of its full bar. */
   health?: number;
   /** The second raider, the one it goes for, walks there. */
@@ -146,11 +147,17 @@ export function playRaid(scene: Scene) {
         hero.hp = hero.maxHp ?? 100;
       });
       while (left[0]?.at <= seconds) {
-        const { attack, health: next, falls, walks } = left.shift()!;
+        const {
+          attack,
+          raider = 1,
+          health: next,
+          falls,
+          walks,
+        } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
         if (walks) goal = walks;
         if (falls) fell(falls);
-        if (attack) arena.startAttack(attack, arena.heroes()[1]);
+        if (attack) arena.startAttack(attack, arena.heroes()[raider]);
       }
     }
     arena.tick();

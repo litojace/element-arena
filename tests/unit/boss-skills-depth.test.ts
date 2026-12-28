@@ -9,7 +9,7 @@ import {
   RIG_OVER,
   type Stage,
 } from "../../apps/client/src/boss-skills/kit/stage";
-import { drawTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk";
+import { drawLimb } from "../../apps/client/src/boss-skills/snoozaku/slam-limb";
 import { depthAt, pictured } from "./boss-skills-stage";
 
 const SRC = "apps/client/src";
@@ -83,7 +83,7 @@ describe("in front of the boss", () => {
       const stand = vi.spyOn(stage, "stand"),
         { x, y } = stage.boss,
         lane = { x, y, tx: x + 400, ty: y + 200, radius: 60 };
-      drawTrunk(stage, lane, 0.8, 0.2);
+      drawLimb(stage, lane, 0.8, 0.2);
       expect(standDepth(stand.mock.calls[0][0]), at).toBeGreaterThan(body);
     });
   });

@@ -26,20 +26,15 @@ import {
   SNOOZAKU_TIP_LIGHT,
   SNOOZAKU_TRUNK,
 } from "../../apps/client/src/boss-snoozaku-rig";
-import { DREAM } from "../../apps/client/src/boss-skills/snoozaku/palette";
 import {
   billowPicture,
   HIGH,
   LENGTHS,
 } from "../../apps/client/src/boss-skills/snoozaku/billow-form";
 import SHEET from "../../apps/client/src/boss-skills/sheets/snoozaku.json";
-import { drawTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk";
-import { paintFurryTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk-fur";
-import {
-  NODES,
-  ON_TODAY,
-  trunkLine,
-} from "../../apps/client/src/boss-skills/snoozaku/trunk-line";
+import { drawLimb } from "../../apps/client/src/boss-skills/snoozaku/slam-limb";
+import { NODES } from "../../apps/client/src/boss-skills/snoozaku/limb";
+import { trunkLine } from "../../apps/client/src/boss-skills/snoozaku/trunk-line";
 import {
   drawTide,
   tideWarning,
@@ -101,7 +96,7 @@ it("has every picture its attacks ask for", () => {
       expect(pictureOf(boss, `${name}-${i}`).cell).toHaveLength(7);
 });
 
-describe("Trunk Slam", () => {
+describe("the slam of version 1's body, its trunk", () => {
   const lane = { x: 600, y: 450, tx: 940, ty: 450, radius: 62 };
   const face = { x: 640, y: 380 },
     line = (grown: number, fallen: number) =>
@@ -127,98 +122,7 @@ describe("Trunk Slam", () => {
     const root = line(1, 1)[0];
     expect(root.y - root.r).toBeGreaterThan(face.y - 22);
   });
-  it("grows as its body says: thinner, lower and furry on the redrawn one", () => {
-    const grows = { root: 20, tip: 15, lower: 29, furry: true },
-      // From the front, where it could cover both.
-      front = { ...face, faces: Math.PI / 2 },
-      [today] = trunkLine(front, lane, 1, 1),
-      nodes = trunkLine(front, lane, 1, 1, 0, grows);
-    expect(nodes[0].r).toBe(20);
-    expect(nodes[nodes.length - 1].r).toBe(15);
-    // Its top edge is under both eyes, which are level with its root.
-    expect(nodes[0].y - nodes[0].r).toBeGreaterThan(face.y + 8);
-    expect(nodes[0].y - nodes[0].r).toBeGreaterThan(today.y - today.r);
-    // Its fur comes up out of the face's shade: no end of it to see there.
-    const alphas: number[] = [],
-      pen: object = new Proxy(
-        {},
-        {
-          get: (_, name) =>
-            name === "fillGradientStyle"
-              ? (...at: number[]) => (alphas.push(at[4]), pen)
-              : () => pen,
-        },
-      );
-    paintFurryTrunk(pen as never, nodes, false);
-    expect(alphas[0]).toBe(0);
-    expect(Math.max(...alphas)).toBe(1);
-  });
-  it("closes its underside where it hangs past the chin in profile", () => {
-    const grows = { root: 20, tip: 15, lower: 29, furry: true },
-      /** How solid its ink is, at its root: under it, and over it. */
-      inked = (faces: number, tx: number, ty: number) => {
-        const nodes = trunkLine(
-            { ...face, faces },
-            { ...lane, tx, ty },
-            1,
-            1,
-            0,
-            grows,
-          ),
-          [root] = nodes,
-          seen = { under: [] as number[], over: [] as number[] },
-          asked: { color: number[]; alpha: number[] } = {
-            color: [],
-            alpha: [],
-          },
-          pen: object = new Proxy(
-            {},
-            {
-              get:
-                (_t, name) =>
-                (...a: number[]) => {
-                  if (name === "fillGradientStyle") {
-                    asked.color = a.slice(0, 4);
-                    asked.alpha = a.slice(4);
-                  }
-                  if (name === "fillTriangle" && asked.color.length)
-                    [0, 1, 2].forEach((k) => {
-                      const [x, y] = [a[2 * k], a[2 * k + 1]];
-                      // Only what lies behind its first node: inside the face.
-                      if (
-                        asked.color[k] === DREAM.line &&
-                        (x - root.x) * Math.cos(faces) +
-                          (y - root.y) * Math.sin(faces) <
-                          -4
-                      )
-                        seen[y > root.y ? "under" : "over"].push(
-                          asked.alpha[k],
-                        );
-                    });
-                  if (name === "fillStyle") asked.color = [];
-                  return pen;
-                },
-            },
-          );
-        paintFurryTrunk(pen as never, nodes, false);
-        return seen;
-      };
-    for (const [faces, tx] of [
-      [0, 940],
-      [Math.PI, 260],
-    ]) {
-      const { under, over } = inked(faces, tx, 450);
-      expect(Math.min(...under)).toBeGreaterThan(0.8);
-      expect(Math.max(...over)).toBeLessThan(0.05);
-    }
-    // From the front both its sides melt into the cheeks.
-    const { under, over } = inked(Math.PI / 2, 600, 800);
-    expect(Math.max(0, ...under, ...over)).toBeLessThan(0.3);
-  });
-  describe.each([
-    ["today's", ON_TODAY],
-    ["the redrawn", { root: 20, tip: 15, lower: 29, furry: true }],
-  ])("on %s body, whichever way it faces", (_, grows) => {
+  describe("whichever way it faces", () => {
     const middle = { x: 600, y: 390 },
       /** How far its face is ahead of its head's middle, and half its head (px). */
       [ahead, head] = [40, 46],
@@ -240,7 +144,7 @@ describe("Trunk Slam", () => {
             ty: 450 + Math.sin(to) * 340,
             radius: 57.5,
           };
-        return { aim, nodes: trunkLine(root, aim, grown, fallen, 0, grows) };
+        return { aim, nodes: trunkLine(root, aim, grown, fallen) };
       };
     it.each(ways)(
       "bends, and never folds over itself (%i°, %f)",
@@ -345,9 +249,9 @@ describe("Trunk Slam", () => {
     const stubs = (calm: boolean) => {
       const flat: Flat = { circles: [], boxes: [], shapes: [], triangles: [] };
       pictured(false, { boss, flat, calm }, (stage) => {
-        drawTrunk(stage, lane, 1, 1);
+        drawLimb(stage, lane, 1, 1);
         flat.circles = flat.shapes = flat.triangles = [];
-        drawTrunk(stage, lane, 0, 1);
+        drawLimb(stage, lane, 0, 1);
       });
       return flat.circles.length + flat.shapes!.length + flat.triangles!.length;
     };

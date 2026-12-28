@@ -1,5 +1,5 @@
 // The Dream Sequence as a constellation: each right step sends a star to its
-// place on the ring round Snoozaku. Solved, they all rush to its heart; a
+// place on the ring round Snoozaku. Solved, they all rush to its lamp; a
 // wrong step puts them out, and the Nightmare breaks over the court.
 import { somnaraPads } from "../../../../../packages/shared/src/raid";
 import type { Fx } from "../../fx-engine";
@@ -9,7 +9,14 @@ import { play } from "../kit/calm";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
-import { drawRollOut, drawSparks, heartOf, turning } from "./clouds";
+import {
+  drawPuff,
+  drawRollOut,
+  drawSparks,
+  heartOf,
+  netOf,
+  turning,
+} from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
 
@@ -183,7 +190,7 @@ function sofar(stage: Stage, { stars, length }: Dreams) {
       );
   }
 }
-/** Solved: they rush in to the heart, and it wakes in a burst of cloud and light. */
+/** Solved: they rush in to the lamp, and it wakes in a burst of cloud and light. */
 function solved(
   stage: Stage,
   { age, stars, length }: NonNullable<Dreams["ending"]>,
@@ -259,6 +266,31 @@ function wisp(
       });
   return [...side(-1), ...side(1).reverse()];
 }
+/** The bad dream itself: dark cloud boiling up out of its net. */
+function boilsOver(stage: Stage, age: number) {
+  const net = netOf(stage),
+    count = stage.low ? 3 : 6;
+  for (let i = 0; i < count; i++) {
+    const u = (stage.calm ? 0.45 : age / 0.9) - i * 0.05,
+      seed = 90 + i * 7,
+      way = ((i + 0.5) / count - 0.5) * 2;
+    if (u <= 0 || u >= 1) continue;
+    drawPuff(
+      stage,
+      net.x + way * mix(14, 70, easeOut(u)),
+      net.ground + 1,
+      net.up + mix(-8, 62 - 40 * way * way, easeOut(u)),
+      seed,
+      {
+        scale: mix(0.3, 0.72 + 0.2 * hash(seed + 2), easeOut(u)),
+        alpha: smooth(u / 0.12) * smooth((1 - u) / 0.5),
+        tint: DREAM.ash[1],
+        clear: true,
+        body: net.body,
+      },
+    );
+  }
+}
 /** The stars go out and fall; a black cloud breaks out of it over everyone. */
 function nightmare(
   stage: Stage,
@@ -282,6 +314,7 @@ function nightmare(
       },
     );
   }
+  boilsOver(stage, age);
   if (u >= 1) return;
   // Held still, it is out at its edge.
   const r = stage.calm
