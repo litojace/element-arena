@@ -295,7 +295,7 @@ export function cragmuffPose(c: CragmuffCue): CragmuffPose {
   }
   if (showsHurt(c, P.expr) && !c.dead) {
     P.expr = "hurt";
-    P.mouth = "roar";
+    P.mouth = "grit";
   }
   // defeat: it sits down heavily, the head droops and the crystals go dark
   if (c.dead) {
@@ -683,7 +683,7 @@ export function cragmuffPlacements(
     for (const r of build.temper.risers(v, phase, look)) {
       const now = risen(r, clock);
       if (!now || (r.glow && rearOn)) continue;
-      const at = ap(r.on === "head" ? head : body, r.from.x, r.from.y),
+      const at = ap(body, r.from.x, r.from.y),
         blow = 1 + 0.6 * (P.surge ?? 0),
         size = now.size * blow;
       (r.glow ? glows : out).push({

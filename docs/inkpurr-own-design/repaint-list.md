@@ -36,7 +36,8 @@ how far he stands up out of it (`story/comic/cast/inkpurr-rig.ts`): at ease,
 sunk low and hugging himself, or stretched up. In the opening's "last flame"
 the two near copies turned, so their tails don't cross.
 
-Pictures: `pictures-1.webp` (avatars, website), `chapters-1.webp`. The small
+Pictures: `avatars-2.webp`, `pictures-1.webp` (website), `chapters-1.webp`,
+`trail-arms.webp`. The small
 crest this list named is gone from 2.0 (`raid-crests.ts` was deleted).
 
 ## Another session's
