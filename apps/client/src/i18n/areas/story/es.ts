@@ -90,7 +90,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "Que la trampa le dé al rival ×{n}",
   "story.goal.dodgeBorrowed": "Que no te dé el golpe prestado del capitán",
   "story.goal.pillars.grumblecrag": "Atrae la embestida a {n} pilares",
-  "story.goal.pillars.tidewyrm": "Deja varado a Tidelotl en una isla ×{n}",
+  "story.goal.pillars.tidewyrm": "Deja varado a Crabalot en una isla ×{n}",
   "story.goal.pillars.gloomshade": "Enciende tú los faroles ×{n}",
   "story.goal.pillars.somnara": "Pisa tú las runas correctas ×{n}",
   "story.goal.pillars.prismatail": "Pasa el rayo que rompe el escudo ×{n}",
@@ -98,7 +98,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "Anula tu marca de polaridad ×{n}",
   "story.goal.feat.grumblecrag":
     "Todas las embestidas chocan con un pilar (3 o más)",
-  "story.goal.feat.tidewyrm": "Deja varado a Tidelotl 4 veces",
+  "story.goal.feat.tidewyrm": "Deja varado a Crabalot 4 veces",
   "story.goal.feat.gloomshade": "No golpees tú ninguna copia",
   "story.goal.feat.somnara":
     "Resuelve un sueño sin runas equivocadas ni tiempos agotados",

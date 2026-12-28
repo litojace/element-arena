@@ -1,3 +1,4 @@
+import { shownBossWords } from "../../../packages/shared/src/boss-shown-names";
 import { CHARACTERS } from "@arena/shared";
 import {
   MISSION_BY_ID,
@@ -58,7 +59,9 @@ export function missionFeatExamples(id: string) {
   return MISSION_BY_ID[id]?.metric === "feat"
     ? RAID_REWARDS.filter((item) => item.boss && item.rule.kind === "feat").map(
         (item) =>
-          `${RAID_BOSSES[item.boss!].name}: ${item.goal.replace(/^Feat:\s*/i, "")}.`,
+          shownBossWords(
+            `${RAID_BOSSES[item.boss!].name}: ${item.goal.replace(/^Feat:\s*/i, "")}.`,
+          ),
       )
     : [];
 }

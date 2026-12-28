@@ -10,6 +10,8 @@
  * and raid rewards. A guest saves their account here. Share card draws the
  * card as a picture (screens/profile.ts). Every number is the server's.
  */
+import { bossName } from "../raid-words";
+import { shownBossWords } from "../../../../packages/shared/src/boss-shown-names";
 import { founderState } from "../iap/founder-purchase";
 import {
   CHARACTERS,
@@ -316,7 +318,7 @@ function avatarPicker(d: ProfileData, view: ProfileView) {
     .map((a) => {
       const on = a.id === current;
       const busy = view.avatarBusy === a.id;
-      return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${esc(a.name)}" title="${esc(a.name)}" data-profile-avatar="${a.id}"${view.avatarBusy !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${avatarImage(a.id)}</button>`;
+      return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${esc(shownBossWords(a.name))}" title="${esc(shownBossWords(a.name))}" data-profile-avatar="${a.id}"${view.avatarBusy !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${avatarImage(a.id)}</button>`;
     })
     .join("");
   return `${photoRow(d, view)}${styles}<div class="pf-avatars" role="group" aria-labelledby="pf-avatar-h">${tiles}</div><p class="ui-note pf-avatar-status" role="status">${esc(view.avatarStatus)}</p>`;
@@ -391,7 +393,7 @@ function summaries(d: ProfileData) {
 function trophies(d: ProfileData) {
   return `<ul class="pf-trophies">${RAID_BOSS_ORDER.map((b: RaidBossId) => {
     const clears = d.raids?.bosses?.[b]?.clears ?? 0;
-    return `<li><button type="button" class="pf-trophy${clears ? "" : " is-none"}" style="--boss:${RAID_BOSSES[b].color}" data-profile-boss="${b}" aria-label="${esc(t(clears === 1 ? "players.trophy.label.one" : "players.trophy.label.other", { boss: RAID_BOSSES[b].name, n: clears }))}">${raidSplashImage(b)}<span class="pf-trophy-name">${esc(RAID_BOSSES[b].name)}</span><b class="ui-num">${num(clears)}</b></button></li>`;
+    return `<li><button type="button" class="pf-trophy${clears ? "" : " is-none"}" style="--boss:${RAID_BOSSES[b].color}" data-profile-boss="${b}" aria-label="${esc(t(clears === 1 ? "players.trophy.label.one" : "players.trophy.label.other", { boss: bossName(b), n: clears }))}">${raidSplashImage(b)}<span class="pf-trophy-name">${esc(bossName(b))}</span><b class="ui-num">${num(clears)}</b></button></li>`;
   }).join("")}</ul>`;
 }
 
@@ -402,7 +404,7 @@ function achievements(d: ProfileData) {
   return `${section(t("players.achievements"), t("players.achievements.note", { earned, total: list.length }), "pf-ach-h")}<ul class="pf-achievements" aria-labelledby="pf-ach-h">${list
     .map(
       (a) =>
-        `<li class="${a.earnedAt ? "is-earned" : ""}"><b>${esc(a.name)}</b><small>${esc(a.description)}</small></li>`,
+        `<li class="${a.earnedAt ? "is-earned" : ""}"><b>${esc(shownBossWords(a.name))}</b><small>${esc(shownBossWords(a.description))}</small></li>`,
     )
     .join("")}</ul>`;
 }

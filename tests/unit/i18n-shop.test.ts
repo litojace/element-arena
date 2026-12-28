@@ -1,3 +1,4 @@
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
 import { setLocale } from "../../apps/client/src/i18n";
@@ -117,8 +118,8 @@ describe("shop lines follow the shared data", () => {
       const key = titleKey(r.name);
       expect(seen.get(key) ?? r.name, `${key} is two titles`).toBe(r.name);
       seen.set(key, r.name);
-      expect(en[key], r.name).toBe(r.name);
-      expect(titleName(r.name)).toBe(r.name);
+      expect(en[key], r.name).toBe(shownBossWords(r.name));
+      expect(titleName(r.name)).toBe(shownBossWords(r.name));
     }
     for (const r of TITLE_TIER_ROWS.filter((r) => r.source === "mastery"))
       expect(titleName(r.name), r.name).toBe(r.name);
