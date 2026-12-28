@@ -215,7 +215,7 @@ export function arenaLoading(s: Snapshot) {
         scene.loadMark(s),
         audio.prepared(matchMusic(s)),
         audio.idle,
-        audio.soundsPrepared(matchSounds(s)),
+        audio.soundsPrepared(matchSounds(s, myId)),
         audio.bossPrepared(s.raid?.boss),
         audio.skillsPrepared(soundedChampions(s)),
       ].join(" ");
@@ -242,7 +242,7 @@ function matchWarm(s: Snapshot) {
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
   // Then every recorded sound it plays.
-  const recorded = matchRecordings(audio, s);
+  const recorded = matchRecordings(audio, s, myId);
   if (!scene.petsReady() || !scene.bodiesReady(s)) return false;
   if (scene.floorWaitsFor(s) > 0) return false;
   // The page First Tussle's last press opens.

@@ -19,6 +19,10 @@ import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
 
 const DIR = "apps/client/src/sounds";
 const file = (id: SoundId) => `${DIR}/${id}.m4a`;
+/** Made by a script of the game's own, and which (the Keepers' notes too). */
+const MADE: Partial<Record<SoundId, string>> = {
+  "story-octave-entrance": "make-octave-entrance.py",
+};
 /** The star reveal's cues (story/star-reveal.ts, sfx-recipes.ts). */
 const STAR_CUES = ["star-1", "star-2", "star-3", "star-fly", "stars-all"];
 
@@ -92,10 +96,12 @@ describe("the story's recorded sounds", () => {
       const row = credits.split("\n").find((l) => l.includes(`${id}.m4a`));
       expect(row, `${id} in CREDITS.md`).toBeDefined();
       // Made by a script of the game's own: nobody's recording in it.
-      if (id.startsWith("story-note-")) {
-        expect(row, id).toMatch(
-          /make-keeper-notes\.py.*\| the game's own +\|$/,
-        );
+      const script = id.startsWith("story-note-")
+        ? "make-keeper-notes.py"
+        : MADE[id];
+      if (script) {
+        expect(row, id).toContain(script);
+        expect(row, id).toMatch(/\| the game's own +\|$/);
         continue;
       }
       expect(row, id).toMatch(/https:\/\/opengameart\.org\/content\//);

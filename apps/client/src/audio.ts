@@ -41,6 +41,7 @@ import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { HazardAudio } from "./game-audio/hazard-audio";
 import { MatchAudio } from "./game-audio/match-audio";
+import { EntranceAudio } from "./battle/entrance-audio";
 import { FishingAudio } from "./game-audio/fishing-audio";
 import { PitchAudio } from "./game-audio/pitch-audio";
 import { RaidAudio } from "./game-audio/raid-audio";
@@ -169,9 +170,13 @@ export class AudioManager {
   });
   /**
    * What else is heard from the snapshots: the court's hazards before they
-   * strike, and a match's own moments.
+   * strike, a match's own moments, and the entrance you wear.
    */
-  private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
+  private moments = [
+    new HazardAudio(this.game),
+    new MatchAudio(this.game),
+    new EntranceAudio((call, sound) => this.sfx(call, sound)),
+  ];
   /** Orb Ball on the Plaza (plaza/orb-ball.ts says what the ball does). */
   readonly pitch = new PitchAudio(this.game);
   /** Your fishing on the Plaza (plaza/plaza-fishing.ts `moment`). */
