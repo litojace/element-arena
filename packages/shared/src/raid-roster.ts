@@ -70,13 +70,13 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
   somnara: {
     id: "somnara",
     name: "Snoozaku",
-    epithet: "The dream-eating baku",
+    epithet: "The moon that dozed off on duty",
     element: "Psychic",
     color: "#c9a3ff",
     stars: 2,
     signature: "Step the runes only the Dreamer sees",
     blurb:
-      "A chubby, sleepy baku in a starry nightcap whose favorite snack is dreams. One raider sees its dream; the team steps the runes in order to wake it.",
+      "A chubby crescent moon who fell asleep on the job, with a net full of the dreams it was supposed to guard. One raider sees its dream; the team steps the runes in order to wake it.",
     playable: true,
   },
   prismatail: {

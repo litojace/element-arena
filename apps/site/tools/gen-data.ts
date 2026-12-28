@@ -139,7 +139,7 @@ const RAID_ART: Record<
   somnara: {
     side: "left",
     face: 30,
-    alt: "Snoozaku, the sleepy baku, snores out a ring of clouds and stars",
+    alt: "Snoozaku, the moon that dozed off, opens one eye and roars out a ring of dream clouds",
   },
   prismatail: {
     side: "right",

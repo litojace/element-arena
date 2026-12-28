@@ -26,7 +26,7 @@ export const MOVES: Record<string, Move<SnoozakuLook>> = {
   idle: { seconds: 3.2, cue: () => ({}) },
   walk: { seconds: 1.6, speed: 60, cue: () => ({}) },
   lullaby: { seconds: 2.2, cue: (t) => windUp("lullaby", t, 1.4) },
-  "trunk slam": { seconds: 1.8, cue: (t) => windUp("tail-splash", t, 1.1) },
+  "nightcap slam": { seconds: 1.8, cue: (t) => windUp("tail-splash", t, 1.1) },
   bubbles: { seconds: 1.9, cue: (t) => windUp("dream-bubbles", t, 1.1) },
   "falling stars": {
     seconds: 1.9,
