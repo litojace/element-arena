@@ -4,8 +4,8 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
 
 ## Where it is
 
-- **`claude/story-finale-join`**: the finale on main `010ccc3832` (chapter 6,
-  the fishing guide, #2035) plus chapter 7 as its PR has it (#2037, `66408ee9ae`). Tag of its base: `finale-base`
+- **`claude/story-finale-join`**: the finale on main `71a17c7f3b` (chapter 6,
+  the fishing guide, #2035, the approved Keeper's note) plus chapter 7 as its PR has it (#2037, `66408ee9ae`). Tag of its base: `finale-base`
   (`0ee7c3fdd8`, only in the session's own clone: chapter 6's head, main
   `93248e58e5`, chapter 7's trial).
 - **`claude/story-finale-heard-only`**: the same without the ten recordings.
@@ -35,8 +35,6 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
      painted sky goes down to 24, so that limit would fail on it; ours looks
      for one big flat color instead.
    - `tests/unit/friends-met.test.ts`: #2037 carries the same fix; main's wins.
-   - `scripts/sounds/cut-shared-notes.py`, `struck_bar.py`, `sound_cut.py`: if
-     #2026 is on main, main's side whole.
    - Lists that every chapter adds a line to (cues, comics, courts, floors,
      friendships, `styles`, `story-sounds.test.ts`): both sides.
 
