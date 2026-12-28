@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { closeContexts } from "./close-context";
 import {
   filledArea,
   frameCost,
@@ -47,6 +48,8 @@ const megapixels = (cost: FrameCost) =>
   (filledArea(cost) * cost.w * cost.h) / 1e6;
 const mean = (numbers: number[]) =>
   numbers.reduce((sum, n) => sum + n, 0) / numbers.length;
+
+test.afterEach(({ browser }) => closeContexts(browser));
 
 for (const mode of ["teams", "ffa"] as const)
   test(`four dressed fighters at Low stay light to draw: ${mode}`, async ({

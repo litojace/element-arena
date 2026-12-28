@@ -34,6 +34,8 @@ for (const [name, night] of [
         const load = (p: string) => import(/* @vite-ignore */ `/@fs${dir}${p}`);
         const pictures = await load("fight/fight-pictures.ts");
         await pictures.fightPicturesReady();
+        const water = await load("../water/water-pictures.ts");
+        await water.waterPicturesReady();
         const { createFightView } = await load("plaza-fight-view.ts"),
           { createFishPose, mouthOf } = await load("fight/fish-pose.ts");
         const w = 844,

@@ -288,4 +288,12 @@ export const CHAPTER_6: StoryChapter = {
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],
+  // The leads' first hearts are the Keeper's stage, with both beside you.
+  // Pyranda's second is "Embers Home": S2 has only its Echoes.
+  friends: [
+    { champion: "pyranda", deed: 1, stage: "c6-t8" },
+    { champion: "pyranda", deed: 2, stage: "c6-t4" },
+    { champion: "cindrake", deed: 1, stage: "c6-t8" },
+    { champion: "cindrake", deed: 2, stage: "c6-t2" },
+  ],
 };

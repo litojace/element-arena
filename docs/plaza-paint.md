@@ -82,6 +82,7 @@ where it was; only the paint changed.
 
 The close-up of the pond while a fish fights is painted the same way:
 [fishing-scene.md](fishing-scene.md).
+The pond's moving water is the game's: [water.md](water.md).
 
 ## Pens
 
