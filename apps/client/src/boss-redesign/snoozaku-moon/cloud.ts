@@ -1,6 +1,6 @@
-// The cloud it lies in: one ring of round lumps, heaped higher as it turns to
+// The cloud it lies in: big and small billows, heaped higher as it turns to
 // storm. The moon is set down into it, so it is laid in two halves.
-import { seeded } from "../kit/color";
+import type { Field } from "../sculpt/field";
 import { vec, type View } from "../kit/view";
 import type { Part } from "../sculpt/scene";
 import { lumps, type Lump } from "../sculpt/shapes";
@@ -11,49 +11,68 @@ export const CHAPTERS: Chapter[] = [1, 2, 3];
 /** The cloud is calm, and darkens, till it heaps up into a storm. */
 export type Weather = "calm" | "storm";
 export const WEATHERS: Weather[] = ["calm", "storm"];
-/** How far out it reaches, to its sides and to us. */
-const WIDE = 120,
-  DEEP = 72;
-/** Its rings, from the rim in: how many lumps, how far out, how much larger,
- * how much higher. */
-const RINGS: [count: number, out: number, more: number, up: number][] = [
-  [17, 1, 0, 0],
-  [15, 0.8, 1, 13],
-  [9, 0.4, 3, 8],
+type Billow = [x: number, y: number, z: number, r: number];
+/** A few big billows, smaller ones caught between them, no two alike. */
+const BILLOWS: Billow[] = [
+  // Before the moon, low: its mouth is over them.
+  [-82, 23, 42, 31],
+  [-47, 13, 62, 19],
+  [-10, 18, 62, 28],
+  [24, 10, 70, 15],
+  [47, 14, 58, 21],
+  [84, 25, 38, 34],
+  // Its two ends.
+  [-120, 18, 6, 24],
+  [-128, 12, -12, 16],
+  [-106, 40, -8, 23],
+  [122, 14, 10, 19],
+  [135, 10, -4, 14],
+  [108, 38, -10, 26],
+  // Behind.
+  [-66, 32, -42, 32],
+  [-22, 24, -58, 24],
+  [28, 32, -54, 34],
+  [74, 24, -44, 24],
+  // What it lies on.
+  [-52, 16, 2, 40],
+  [0, 14, 0, 42],
+  [54, 16, 2, 40],
 ];
-/** How the storm heaps it: how much higher at its ends, how much larger. */
-const HEAPED: Record<Weather, { rise: number; swell: number }> = {
-  calm: { rise: 0, swell: 0 },
-  storm: { rise: 20, swell: 3 },
-};
-function heap(weather: Weather): Lump[] {
-  const rand = seeded(11),
-    { rise, swell } = HEAPED[weather];
-  return RINGS.flatMap(([count, out, more, up], ring) =>
-    Array.from({ length: count }, (_, i): Lump => {
-      const a = ((i + ring * 0.5) / count) * Math.PI * 2,
-        end = Math.abs(Math.cos(a)) ** 3 * out,
-        high = rand(),
-        size = rand();
-      return {
-        at: vec(
-          Math.cos(a) * WIDE * out,
-          13 + up + high * 7 + (17 + rise * (i % 2 ? 1 : 0.35)) * end,
-          Math.sin(a) * DEEP * out,
-        ),
-        r: 14 + size * 11 + more + swell,
-        id: ring * 100 + i,
-      };
+/** What the storm heaps on top, at its ends. */
+const HEAPED: Billow[] = [
+  [-126, 46, -4, 21],
+  [-100, 60, -16, 17],
+  [126, 40, -2, 18],
+  [106, 64, -14, 22],
+];
+/** The storm's billows are this much larger. */
+const SWOLLEN = 1.07;
+const heap = (weather: Weather): Lump[] =>
+  (weather === "storm" ? [...BILLOWS, ...HEAPED] : BILLOWS).map(
+    ([x, y, z, r], id) => ({
+      at: vec(x, y, z),
+      r: weather === "storm" ? r * SWOLLEN : r,
+      id,
     }),
   );
-}
+/** It lies flat on the floor, rounded where it meets it. */
+const FLAT = 6,
+  EDGE = 12;
+const flattened =
+  (field: Field): Field =>
+  (x, y, z) => {
+    const d = field(x, y, z),
+      under = FLAT - y,
+      h = Math.max(EDGE - Math.abs(d - under), 0) / EDGE;
+    return Math.max(d, under) + h * h * EDGE * 0.25;
+  };
 const MELT = 7;
 const part = (list: Lump[], weather: Weather, m: Stuff): Part => {
   const finish = finishes(m).cloud[weather];
   return {
     // One name: no pen between its halves.
     name: "cloud",
-    field: lumps(list, MELT).field,
+    field: flattened(lumps(list, MELT).field),
     paint: (h) => finish(h, 0.05),
     ink: m.nightPen,
     fold: 6,

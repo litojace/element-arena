@@ -13,7 +13,7 @@ import { vec, type Pt } from "../kit/view";
 import { blush, stroke } from "../sculpt/marks";
 import { onFace } from "../sculpt/on-face";
 import { crescent } from "./crescent";
-import { BELLY, FACE_VIEWS, MOON_VIEWS } from "./measures";
+import { FACE_VIEWS, MOON_VIEWS, SPINE } from "./measures";
 import type { EyeSet } from "./moods";
 import type { Stuff } from "./palette";
 
@@ -23,9 +23,9 @@ export const onMoon = onFace({
   front: 90,
   edge: 4,
 });
-const EYE = { x: 40, y: 101, w: 27, h: 25 },
-  CHEEK = { x: 71, y: 82 },
-  MOUTH = { y: 68, half: 21 },
+const EYE = { x: 43, y: 100, w: 30, h: 27.5 },
+  CHEEK = { x: 77, y: 79 },
+  MOUTH = { y: 66, half: 23 },
   /** A feature nearer its edge than this is round the corner. */
   SEEN = 0.16;
 type Side = 1 | -1;
@@ -78,31 +78,20 @@ function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
       0.3,
     );
 }
-/** Its belly's outline as a view shows it: nothing of its face hangs over it. */
+/** The moon's outline as a view shows it: nothing of its face hangs over it. */
 const edgeOf = (view: number): Path2D => {
   const V = MOON_VIEWS[view],
-    { at, size } = BELLY,
-    [i, j, k] = [vec(1, 0, 0), vec(0, 1, 0), vec(0, 0, 1)].map(V.turn),
     edge = new Path2D();
-  for (let n = 0; n < 60; n++) {
-    const a = (n / 60) * Math.PI * 2,
-      [c, s] = [Math.cos(a), Math.sin(a)],
-      // That way across the screen, in the body's own space.
-      way = vec(i.x * c + i.y * s, j.x * c + j.y * s, k.x * c + k.y * s),
-      far = Math.hypot(way.x * size.x, way.y * size.y, way.z * size.z),
-      p = V.at(
-        vec(
-          at.x + (way.x * size.x ** 2) / far,
-          at.y + (way.y * size.y ** 2) / far,
-          at.z + (way.z * size.z ** 2) / far,
-        ),
-      );
-    if (n) edge.lineTo(p.x, p.y);
-    else edge.moveTo(p.x, p.y);
-  }
-  edge.closePath();
+  for (const { x, y, z, r } of SPINE)
+    for (const side of [1, -1]) {
+      const p = V.at(vec(x * side, y, z));
+      edge.moveTo(p.x + r, p.y);
+      edge.arc(p.x, p.y, r, 0, Math.PI * 2);
+    }
   return edge;
 };
+/** In profile its brow keeps under the edge of the hollow. */
+const LOWER = [0, 0, 6];
 function brow(
   ctx: Ctx,
   view: number,
@@ -111,15 +100,15 @@ function brow(
   color: string,
 ) {
   const at = (out: number, over: number) => {
-    const p = onCheek(view, out * side, EYE.y + over);
+    const p = onCheek(view, out * side, EYE.y + over - LOWER[view]);
     return { x: p.x, y: p.y };
   };
   stroke(
     ctx,
     [
-      at(17, 25 + up - down),
-      at(41, 31 + up - down * 0.3),
-      at(64, 24 + up + down * 0.4),
+      at(view === 2 ? 30 : 18, 25 + up - down),
+      at(44, 31 + up - down * 0.3),
+      at(69, 24 + up + down * 0.4),
     ],
     7,
     color,

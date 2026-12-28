@@ -1,77 +1,64 @@
-// The moon itself: one round body with a hollow cut through its top, its two
-// horns running on up and in. The same solid from every side.
+// The moon itself: a crescent on its back, thick below, its two horns running
+// up and in to their points. The same solid from every side.
 import { smooth } from "../kit/color";
 import { vec, type Vec } from "../kit/view";
 import { ball, outOf, tube, type Field } from "../sculpt/field";
 import type { Part } from "../sculpt/scene";
 import { hoop, near, posed } from "../sculpt/shapes";
-import { ARM, BELLY, HOLLOW, HORN, hornAt, TIED } from "./measures";
+import { ARM, BRIM, HOLLOW, hornAt, OUTER, SPINE, TIED } from "./measures";
 import { finishes, type Stuff } from "./palette";
 
-const whole = ball(BELLY.at, BELLY.size),
-  spine = tube(HORN).field;
-/** One horn; far from it, only that it is far. */
-const horn: Field = (x, y, z) => {
-  const far = Math.hypot(x - 82, y - 196, z) - 92;
-  return far > MELT * 1.5 ? far : spine(x, y, z);
-};
-/** Over how many units belly, hollow and horns run together. */
-const MELT = 26;
-/** Two solids as one (or one less the other), rounded where they meet. */
-const round = (a: number, b: number) => {
-  const h = Math.max(MELT - Math.abs(a - b), 0) / MELT;
-  return h * h * MELT * 0.25;
-};
+/** How far its points are rounded off. */
+const BLUNT = 2.8;
+/**
+ * Between the two rounds, and round through and through: from the side, a slice
+ * of melon. `off` is how far a place is outside its middle line, `thick` how
+ * far the skin is from that line there.
+ */
 export const crescent: Field = (x, y, z) => {
-  const belly = whole(x, y, z),
-    hollow = HOLLOW.r - Math.hypot(x, y - HOLLOW.y),
-    cut = Math.max(belly, hollow) + round(belly, hollow),
-    spike = horn(Math.abs(x), y, z);
-  return (Math.min(cut, spike) - round(cut, spike)) * 0.9;
+  const out = Math.hypot(x, y - OUTER.y),
+    within = Math.hypot(x, y - HOLLOW.y),
+    off = (out + within - OUTER.r - HOLLOW.r) / 2,
+    thick = (OUTER.r - out + within - HOLLOW.r) / 2;
+  return (Math.hypot(off, z) - thick - BLUNT) * 0.72;
 };
 
-/** Which way a crater lies from the middle of its belly, and how wide it is. */
-const CRATERS: [toward: Vec, r: number][] = [
+/** About where each crater's middle is on its skin, and how wide it is. */
+const CRATERS: [about: Vec, r: number][] = [
   // Its face's side: clear of the eyes, the cheeks and the mouth.
-  [vec(-88, 0, 44), 14],
-  [vec(-90, 36, 26), 8],
-  [vec(-62, -80, 36), 15],
-  [vec(86, -2, 46), 12],
-  [vec(66, -82, 34), 11],
-  [vec(98, 40, 20), 9],
-  [vec(28, -96, 34), 8],
+  [vec(-94, 146, 24), 12],
+  [vec(-94, 176, 12), 6.5],
+  [vec(-86, 66, 30), 13],
+  [vec(97, 134, 26), 11],
+  [vec(82, 62, 34), 10],
+  [vec(92, 174, 12), 7],
   // Its two ends.
-  [vec(-108, -28, -14), 12],
-  [vec(108, -36, -8), 13],
+  [vec(-116, 110, -14), 11],
+  [vec(114, 104, -8), 12],
   // Its back, where nothing else is.
-  [vec(-34, -8, -60), 21],
-  [vec(26, -48, -52), 15],
-  [vec(50, 4, -52), 11],
-  [vec(-2, -30, -64), 8],
-  [vec(-74, -44, -40), 12],
-  [vec(-80, 18, -40), 9],
-  [vec(82, -30, -40), 10],
-  [vec(-18, -74, -46), 10],
+  [vec(-34, 96, -60), 20],
+  [vec(28, 64, -58), 15],
+  [vec(52, 104, -50), 11],
+  [vec(2, 108, -54), 8],
+  [vec(-74, 70, -44), 12],
+  [vec(-92, 128, -30), 9],
+  [vec(90, 128, -30), 10],
+  [vec(-22, 36, -44), 10],
 ];
-/** The skin's own point out from the belly's middle. */
-function skinToward(d: Vec): Vec {
-  const l = Math.hypot(d.x, d.y, d.z),
-    at = (t: number) =>
-      vec(
-        BELLY.at.x + (d.x / l) * t,
-        BELLY.at.y + (d.y / l) * t,
-        BELLY.at.z + (d.z / l) * t,
-      );
-  let [inner, outer] = [20, 170];
-  for (let i = 0; i < 18; i++) {
-    const mid = (inner + outer) / 2,
-      p = at(mid);
-    if (crescent(p.x, p.y, p.z) < 0) inner = mid;
-    else outer = mid;
-  }
-  return at(inner);
+/** The skin's own point nearest to one about it: straight out from its middle line. */
+function skinAt(p: Vec): Vec {
+  const side = Math.sign(p.x) || 1,
+    from = SPINE.reduce((best, b) =>
+      Math.hypot(b.x * side - p.x, b.y - p.y) - b.r <
+      Math.hypot(best.x * side - p.x, best.y - p.y) - best.r
+        ? b
+        : best,
+    ),
+    [x, y] = [p.x - from.x * side, p.y - from.y],
+    k = from.r / Math.hypot(x, y, p.z);
+  return vec(from.x * side + x * k, from.y + y * k, p.z * k);
 }
-const PITS = CRATERS.map(([toward, r]) => ({ at: skinToward(toward), r }));
+const PITS = CRATERS.map(([about, r]) => ({ at: skinAt(about), r }));
 /** How far out from the nearest crater's middle, of its radius. */
 function pitOut(x: number, y: number, z: number) {
   let out = 9;
@@ -79,10 +66,12 @@ function pitOut(x: number, y: number, z: number) {
     out = Math.min(out, Math.hypot(x - at.x, y - at.y, z - at.z) / r);
   return out;
 }
-const DEEP = 4,
+const DEEP = 3.6,
   LIP = 1.5;
+/** The horn in the cap ends inside it: its point would come out of the cloth. */
+const inCap = (x: number, y: number) => (x > 20 ? y - BRIM.y - 8 : -99);
 const pitted: Field = (x, y, z) => {
-  const d = crescent(x, y, z);
+  const d = Math.max(crescent(x, y, z), inCap(x, y));
   if (d > 8) return d;
   const out = pitOut(x, y, z);
   return (
@@ -114,10 +103,10 @@ function lashing(side: 1 | -1, m: Stuff): Part {
   const rope = finishes(m).rope,
     at = vec(TIED.x * side, TIED.y, TIED.z),
     turned = posed(at, { roll: -LEAN * side, tip: Math.PI / 2 }),
-    ring = hoop({ x: TIED.r + 2, y: TIED.r + 2 }, 2.6),
-    knot = ball(vec(-(TIED.r + 3) * side, 0, 0), vec(6, 6, 5.4));
+    ring = hoop({ x: TIED.r + 2, y: TIED.r + 2 }, 2.4),
+    knot = ball(vec(-(TIED.r + 3) * side, 0, 0), vec(5.4, 5.4, 5));
   const coil = turned.field((x, y, z) =>
-    Math.min(ring(x, y, z - 2.7), ring(x, y, z + 2.7), knot(x, y, z)),
+    Math.min(ring(x, y, z - 2.5), ring(x, y, z + 2.5), knot(x, y, z)),
   );
   return {
     name: `lashing${side}`,
@@ -131,7 +120,7 @@ function lashing(side: 1 | -1, m: Stuff): Part {
 }
 const arm = (m: Stuff): Part => ({
   name: "arm",
-  field: near(vec(-114, 256, -12), 62, tube(ARM).field),
+  field: near(vec(-106, 248, -12), 62, tube(ARM).field),
   paint: (h) => finishes(m).gold(h),
   ink: m.goldPen,
 });

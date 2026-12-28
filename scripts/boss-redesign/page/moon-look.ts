@@ -10,7 +10,7 @@ import {
   BRIM,
   HOLLOW,
   HOOK,
-  HORN,
+  SPINE,
   MOON_VIEWS,
   SIZE,
   TIED,
@@ -86,7 +86,7 @@ function constructionLines(
   ctx.lineWidth = 1.6;
   for (const horn of [1, -1]) {
     ctx.beginPath();
-    HORN.forEach(({ x, y, z }, i) => {
+    SPINE.forEach(({ x, y, z }, i) => {
       const p = V.at(vec(x * horn, y, z));
       if (i) ctx.lineTo(p.x * side, p.y);
       else ctx.moveTo(p.x * side, p.y);

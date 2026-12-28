@@ -32,7 +32,7 @@ export const EYES = {
   },
   wide: {
     eyes: both({ lid: -0.06, tilt: 0, pupil: 0.55 }),
-    brow: { down: -6, up: 2 },
+    brow: { down: -6, up: -3 },
   },
   hurt: { eyes: both("hurt"), brow: { down: 5, up: 2 } },
   dizzy: { eyes: both("dizzy") },

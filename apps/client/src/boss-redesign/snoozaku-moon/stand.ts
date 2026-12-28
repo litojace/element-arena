@@ -58,9 +58,9 @@ const CAUGHT: Record<Dream, { u: number; up: number; turn: number }> = {
 };
 /** Where it drifts once the net is torn, and which way home it goes. */
 const LOOSE: Record<Dream, { at: Vec; turn: number; home: Pt }> = {
-  sheep: { at: vec(-16, 222, 6), turn: -0.4, home: { x: 24, y: -88 } },
-  fish: { at: vec(4, 248, -18), turn: 0.6, home: { x: 34, y: -118 } },
-  boat: { at: vec(30, 192, 30), turn: 0.4, home: { x: 30, y: -100 } },
+  sheep: { at: vec(-20, 206, 6), turn: -0.4, home: { x: 56, y: -84 } },
+  fish: { at: vec(-14, 238, -18), turn: 0.6, home: { x: 34, y: -118 } },
+  boat: { at: vec(26, 176, 30), turn: 0.4, home: { x: 14, y: -84 } },
 };
 /** The calm cloud's color, from white to as dark as it gets. */
 const darkened = (k: number) =>
@@ -71,7 +71,7 @@ const darkened = (k: number) =>
   );
 /** Where its Zs rise: out of the hollow; in profile, over the near horn. */
 const zedsFrom = (view: number) =>
-  view === 2 ? { x: -36, y: -248, drift: -18 } : { x: -18, y: -212, drift: 40 };
+  view === 2 ? { x: -36, y: -248, drift: -18 } : { x: -18, y: -222, drift: 40 };
 /** How much larger its star burns while it can be hurt. */
 const OPEN = 0.14;
 

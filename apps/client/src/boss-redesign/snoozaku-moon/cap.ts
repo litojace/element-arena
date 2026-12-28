@@ -18,18 +18,18 @@ const bead = (x: number, y: number, z: number, r: number): Bead => ({
 /** The middle of its cloth, from inside the brim to its tip. */
 const CLOTH: Record<CapWay, Bead[]> = {
   hanging: [
-    bead(87, 224, 0, 27),
-    bead(80, 252, 0, 30),
-    bead(108, 274, 2, 19),
-    bead(137, 262, 5, 11.5),
-    bead(145, 234, 7, 6),
+    bead(68, 222, 0, 25),
+    bead(63, 250, 0, 28),
+    bead(91, 272, 2, 18),
+    bead(119, 260, 5, 11),
+    bead(127, 233, 7, 6),
   ],
   blown: [
-    bead(87, 224, 0, 27),
-    bead(80, 251, 0, 29),
-    bead(106, 272, -3, 18),
-    bead(136, 277, -7, 11.5),
-    bead(162, 268, -10, 6),
+    bead(68, 222, 0, 25),
+    bead(63, 249, 0, 27),
+    bead(89, 270, -3, 17.5),
+    bead(119, 275, -7, 11),
+    bead(145, 266, -10, 6),
   ],
 };
 /** The cloth's tip: what the bob swings from. */
@@ -37,7 +37,7 @@ export const TIP: Record<CapWay, Vec> = {
   hanging: CLOTH.hanging[4],
   blown: CLOTH.blown[4],
 };
-const MIDDLE = vec(114, 252, 0),
+const MIDDLE = vec(98, 250, 0),
   FOOT = BRIM.y - 4;
 /** The front of its cloth over a place: where a star is sewn on. */
 function clothAt(
@@ -54,12 +54,12 @@ function clothAt(
 /** Sewn on both of its sides: along the cloth, and how big. */
 const SEWN: Record<CapWay, [x: number, y: number, r: number][]> = {
   hanging: [
-    [84, 251, 9.5],
-    [114, 270, 7],
+    [67, 249, 9],
+    [97, 268, 6.6],
   ],
   blown: [
-    [84, 251, 9.5],
-    [112, 271, 7],
+    [67, 249, 9],
+    [95, 269, 6.6],
   ],
 };
 export function cap(way: CapWay, m: Stuff): Part[] {
@@ -71,7 +71,7 @@ export function cap(way: CapWay, m: Stuff): Part[] {
       name: "cap",
       field: near(MIDDLE, 74, (x, y, z) =>
         // Open at its foot, inside the brim.
-        Math.max(cloth.field(x, y, z), x > 116 ? -9 : FOOT - y),
+        Math.max(cloth.field(x, y, z), x > 100 ? -9 : FOOT - y),
       ),
       paint: (h) => night(h, 0.03),
       ink: m.nightPen,
@@ -80,7 +80,7 @@ export function cap(way: CapWay, m: Stuff): Part[] {
     },
     {
       name: "brim",
-      field: near(BRIM, 42, ring.field(hoop({ x: 24, y: 24 }, 9.4))),
+      field: near(BRIM, 42, ring.field(hoop({ x: 22, y: 22 }, 9))),
       paint: (h) =>
         wool(h, 0.08 + 0.05 * Math.sin(Math.atan2(h.p.z, h.p.x - BRIM.x) * 18)),
       ink: m.nightPen,
