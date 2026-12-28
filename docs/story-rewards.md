@@ -106,7 +106,7 @@ fits its stamp, clear of the star, in the six languages.
 ### Finishing the story
 
 Paid by the finale's last stage (`story/chapters/finale.ts`, `FINALE_T5`),
-once. The rows are in migration `20261228090000_story_finale_prizes.sql`;
+once. The rows are in migration `20261229090000_story_finale_prizes.sql`;
 nothing gives them before the finale opens.
 
 | Prize                        | Tier      | What it is                                                                                                                                                                                      |

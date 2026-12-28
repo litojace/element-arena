@@ -21,7 +21,7 @@ import { petsBody } from "../../apps/client/src/screens/pets-view";
 import { rewardBits } from "../../apps/client/src/story/world/reward-view";
 
 const MIGRATION = readFileSync(
-  "supabase/migrations/20261228090000_story_finale_prizes.sql",
+  "supabase/migrations/20261229090000_story_finale_prizes.sql",
   "utf8",
 );
 const { items = [], titles = [] } = FINALE_T5.firstClear;
