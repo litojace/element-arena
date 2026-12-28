@@ -10,7 +10,7 @@
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { birds } from "./birds";
 import { dust } from "./dust";
-import { SUNNY, jet, type Jet } from "../breath";
+import { SUNNY, breathe, type Breath } from "../breath";
 import { DUST_WAVE, SUNBURST, THUNDERHEAD, type Sky } from "./skies";
 import { grass } from "./grass";
 import { LIT, THROWN, sceneUnder } from "./scene";
@@ -19,10 +19,19 @@ import { LIT, THROWN, sceneUnder } from "./scene";
 const FOOT = { down: 0.965, deep: 1.5 };
 /** The hoof the floor split under, from his own middle. */
 const STAMP = [-0.75, -0.7] as const;
-/** His nostrils on his cutout, across and down it, and the breath he snorts out of each. */
-const NOSTRILS: { at: [number, number]; jet: Jet }[] = [
-  { at: [0.787, 0.4465], jet: { way: [1.2, 0.62], wide: 0.95, tones: SUNNY } },
+/** His nostrils on his cutout, across and down it, the far one first, and the breath he snorts out of them. */
+const NOSTRILS: [number, number][] = [
+  [0.7765, 0.4505],
+  [0.744, 0.459],
 ];
+const SNORT: Breath = {
+  way: [1.45, 0.5],
+  wide: 1.0,
+  light: [-0.7, -0.75],
+  // Light: the owner wants a wisp of it, not a cloud.
+  strong: 0.55,
+  tones: SUNNY,
+};
 const cragmuff = (x: number, z: number, tall: number): Stood => ({
   pose: "cragmuff",
   at: [x, 0, z],
@@ -143,8 +152,11 @@ const under = (sky: Sky): Poster => ({
       const root: Vec = [places.stump[0] + x, 0, places.stump[2] + z];
       if (Math.abs(root[0] - at[0]) > CLEAR_OF_HIM) grass(c, see, root, tall);
     }
-    for (const { at: nostril, jet: order } of NOSTRILS)
-      jet(c, see(on(0, ...nostril)), order);
+    breathe(
+      c,
+      NOSTRILS.map((nostril) => see(on(0, ...nostril))),
+      SNORT,
+    );
   },
 });
 /** Three skies to choose from. */

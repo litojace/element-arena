@@ -30,7 +30,7 @@ float thick(vec2 at, int from, int to, float base, float detail) {
   vec2 bent = at + 0.022 * vec2(flow(at * 7.0), flow(at * 7.0 + 31.0)) + 0.008 * vec2(flow(at * 19.0), flow(at * 19.0 + 11.0)); float d = -1.0;
   for (int i = from; i < to; i++) { vec4 s = uSwells[i]; vec2 q = (bent - s.xy) / s.zw; float own = (1.0 - length(q)) * min(s.z, s.w); float h = clamp(0.5 + 0.5 * (own - d) / 0.05, 0.0, 1.0); d = mix(d, own, h) + 0.05 * h * (1.0 - h); }
   float up = at.y - base + 0.010 * flow(vec2(at.x * 16.0, at.y * 40.0)); d = min(d, up * 0.9);
-  return d + detail * 0.034 * puffs(at * 11.0) * smoothstep(-0.05, 0.03, d);
+  return d + detail * 0.034 * puffs(at * 11.0) * smoothstep(-0.015, 0.05, d);
 }
 /** Four tones, each running softly into the next. */
 vec3 softTone(float key) {
@@ -44,7 +44,7 @@ vec4 softly(vec2 at, int from, int to, float base, vec2 sun, float dusk) {
   float high = clamp((at.y - base) / 0.20, 0.0, 1.0), fine = 1.0 - 0.55 * high, here = thick(at, from, to, base, fine); if (here < -0.04) return vec4(0.0);
   // What the sun must come through: near folds first, then the whole mass.
   float through = 0.0, beside = 0.0;
-  for (int k = 1; k <= 7; k++) { float next = thick(at + sun * 0.0045 * pow(1.62, float(k)), from, to, base, k < 4 ? fine : fine * 0.45); if (k == 3) beside = next; through += max(0.0, next - here * 0.62) * (1.0 / pow(1.36, float(k))); }
+  for (int k = 1; k <= 7; k++) { float next = thick(at + sun * 0.0045 * pow(1.62, float(k)), from, to, base, k < 4 ? fine : fine * 0.45); if (k == 3) beside = next; through += max(0.0, next - here * 0.72) * (1.0 / pow(1.36, float(k))); }
   float open_ = exp(-through * 15.0), key = 0.74 * open_ + 0.30 * high - 0.02;
   // Thin edges let the light through; the belly takes some back from the ground.
   key += 0.22 * exp(-max(here, 0.0) * 90.0) * open_ * (1.0 - dusk); key = mix(key, 0.10 + 0.34 * key, dusk) + 0.03 * flow(at * vec2(60.0, 90.0));

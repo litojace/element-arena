@@ -51,7 +51,7 @@ vec3 sky(vec3 way) {
   vec2 at = onSky(way); vec3 c = mix(HORIZON, vec3(0.88, 0.78, 0.66), smoothstep(0.18, 0.34, at.y)); c = mix(c, vec3(0.32, 0.54, 0.68), smoothstep(0.28, 0.45, at.y)); c = mix(c, vec3(0.09, 0.26, 0.46), smoothstep(0.40, 0.60, at.y));
   // The anvil: its top flat, its lower edge sagging, frayed along the wind.
   float along = (at.x + 0.30) / 0.95, sway = 0.012 * flow(at * vec2(5.0, 9.0)), wide = 0.062 * smoothstep(0.0, 0.22, along) * (1.0 - 0.72 * smoothstep(0.3, 1.0, along)), up = (at.y - 0.530 + 0.050 * along + sway) / max(wide, 0.002);
-  float fray = flow(at * vec2(5.0, 42.0)) * 0.6 + 0.4 * flow(at * vec2(11.0, 95.0)), sheet = smoothstep(1.05, 0.25, abs(up) + fray * (0.25 + 0.9 * along)) * smoothstep(1.0, 0.72, along) * smoothstep(0.05, 0.22, along);
+  float fray = flow(at * vec2(5.0, 42.0)) * 0.6 + 0.4 * flow(at * vec2(11.0, 95.0)), sheet = smoothstep(1.05, 0.25, abs(up) + fray * (0.08 + 1.1 * along)) * smoothstep(1.0, 0.72, along) * smoothstep(0.04, 0.30, along);
   c = mix(c, softTone(0.50 + 0.34 * up - 0.50 * smoothstep(0.1, 0.8, along) + 0.12 * fray), sheet * 0.95);
   float dusk = dusked(at);
   vec4 b = softly(at, 0, 4, 0.29, SUNWARD, dusk); c = mix(c, b.rgb, b.a); b = softly(at, 4, 7, 0.275, SUNWARD, dusk); c = mix(c, b.rgb, b.a);
@@ -91,9 +91,9 @@ vec3 sky(vec3 way) {
   vec3 c = mix(HORIZON, vec3(0.42, 0.68, 0.76), smoothstep(0.22, 0.42, at.y)); c = mix(c, vec3(0.06, 0.34, 0.56), smoothstep(0.36, 0.58, at.y));
   c = mix(c, vec3(1.0, 0.84, 0.70), 0.8 * exp(-r * r * 26.0)); c = mix(c, vec3(1.0, 0.86, 0.54), 0.95 * exp(-r * r * 70.0)); c += vec3(0.35, 0.28, 0.16) * exp(-r * r * 320.0);
   c = mix(c, vec3(1.0, 0.92, 0.78), 0.45 * veil(at, normalize(vec2(1.0, 0.12)), 0.18) * smoothstep(0.1, 0.3, r));
-  float dusk = clamp(0.95 * smoothstep(1.2, 0.4, length((at - vec2(0.0, 0.42)) / vec2(0.17, 0.17))) + 0.30 * smoothstep(0.35, 0.70, r), 0.0, 1.0);
+  float dusk = clamp(0.95 * smoothstep(1.2, 0.4, length((at - vec2(0.0, 0.42)) / vec2(0.17, 0.17))) + 0.30 * smoothstep(0.35, 0.70, r) + 0.45 * smoothstep(0.30, 0.42, at.x), 0.0, 1.0);
   vec4 b = softly(at, 0, 3, 0.31, sun, dusk); c = mix(c, b.rgb, b.a);
-  b = softly(at, 3, 6, 0.28, sun, dusk); c = mix(c, b.rgb, b.a); b = softly(at, 6, 9, 0.27, sun, 0.12); c = mix(c, b.rgb, b.a);
+  b = softly(at, 3, 6, 0.28, sun, dusk); c = mix(c, b.rgb, b.a); b = softly(at, 6, 9, 0.27, sun, 0.05); c = mix(c, b.rgb, b.a);
   // A few broad rays, no two alike.
   float ray = smoothstep(0.05, 0.75, flow(vec2(a * 1.9 + 0.7, 2.0)) + 0.35 * flow(vec2(a * 4.6, 6.0))); c += vec3(1.0, 0.76, 0.40) * ray * 0.30 * exp(-r * 3.2) * smoothstep(0.02, 0.12, r);
   return grounds(c, at, vec3(0.86, 0.82, 0.92));
@@ -111,9 +111,9 @@ vec3 sky(vec3 way) {
       [0.52, 0.38, 0.15, 0.1],
     ],
     [
-      [-0.6, 0.42, 0.11, 0.09],
-      [-0.49, 0.36, 0.1, 0.065],
-      [-0.36, 0.32, 0.1, 0.05],
+      [-0.62, 0.43, 0.09, 0.085],
+      [-0.49, 0.385, 0.075, 0.07],
+      [-0.38, 0.32, 0.1, 0.045],
     ],
   ],
   [8.6, 20.2, 20],
@@ -130,24 +130,25 @@ vec3 sky(vec3 way) {
   vec2 at = onSky(way); vec3 c = mix(HORIZON, vec3(0.66, 0.80, 0.76), smoothstep(0.22, 0.40, at.y)); c = mix(c, vec3(0.10, 0.44, 0.64), smoothstep(0.36, 0.58, at.y));
   c = mix(c, vec3(1.0, 0.92, 0.78), 0.45 * veil(at, normalize(vec2(1.0, 0.18)), 0.2));
   // Under the crest the wave's face falls back into shade, and thins to the open sky.
-  float hollow = 0.29 + 0.13 * smoothstep(0.08, 0.22, at.x) - 0.05 * smoothstep(0.25, 0.36, at.x), dusk = dusked(at) * smoothstep(0.50, 0.44, at.y);
+  float hollow = 0.29 + 0.12 * smoothstep(0.08, 0.20, at.x) - 0.11 * smoothstep(0.23, 0.29, at.x), dusk = dusked(at) * smoothstep(0.50, 0.44, at.y);
   vec4 b = softly(at, 0, 3, 0.27, SUNWARD, 1.0); c = mix(c, mix(b.rgb, PEACH, 0.18), b.a);
-  b = softly(at, 3, 9, hollow, SUNWARD, dusk * 0.85); c = mix(c, b.rgb, b.a); b = softly(at, 9, 12, 0.265, SUNWARD, 0.5 * dusk); c = mix(c, b.rgb, b.a); return grounds(c, at, vec3(0.80, 0.68, 0.76));
+  b = softly(at, 3, 10, hollow, SUNWARD, dusk * 0.85); c = mix(c, b.rgb, b.a); b = softly(at, 10, 13, 0.265, SUNWARD, 0.5 * dusk); c = mix(c, b.rgb, b.a); return grounds(c, at, vec3(0.80, 0.68, 0.76));
 }
 `,
   [
     [
       [0.04, 0.37, 0.15, 0.1],
-      [0.15, 0.34, 0.12, 0.07],
-      [0.27, 0.31, 0.11, 0.045],
+      [0.12, 0.33, 0.1, 0.07],
+      [0.2, 0.3, 0.12, 0.035],
     ],
     [
       [-0.4, 0.33, 0.13, 0.07],
       [-0.26, 0.38, 0.12, 0.08],
       [-0.1, 0.425, 0.13, 0.085],
       [0.06, 0.455, 0.13, 0.07],
-      [0.2, 0.45, 0.1, 0.055],
-      [0.3, 0.405, 0.06, 0.05],
+      [0.19, 0.455, 0.1, 0.06],
+      [0.285, 0.425, 0.065, 0.06],
+      [0.315, 0.375, 0.035, 0.045],
     ],
     [
       [-0.54, 0.3, 0.13, 0.055],

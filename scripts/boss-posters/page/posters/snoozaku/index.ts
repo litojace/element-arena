@@ -7,7 +7,7 @@
 // the boat, the fish, the snore, the sheep.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { COLUMNS, LIT, PUFFS, SCENE, STARS } from "./scene";
-import { MOONLIT, jet } from "../breath";
+import { MOONLIT, breathe } from "../breath";
 import { heapsOf } from "./sky";
 import { flew, gust } from "./snore";
 
@@ -120,9 +120,11 @@ export const SNOOZAKU: Poster = {
       flew(c, mouth, over, there, tall * there.unit);
     }
     gust(c, mouth, to, wide * 0.62 * to.unit);
-    jet(c, mouth, {
+    breathe(c, [mouth], {
       way: [(to.x - mouth.x) / mouth.unit, (to.y - mouth.y) / mouth.unit],
       wide,
+      light: [0.4, -0.9],
+      strong: 0.9,
       tones: MOONLIT,
     });
   },
