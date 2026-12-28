@@ -35,7 +35,7 @@ On a landscape phone (touch, at most 600 CSS px tall; tablets keep the overview)
   844×390 from zoom 0.53 to 0.37. The attacks whose answer may lie anywhere
   keep `view: "court"` in `RAID_ATTACKS` (`packages/shared/src/raid.ts`):
   they are the candidates for an off-screen marker (below).
-- **Snoozaku's dreams are the one exception** (`raidDreaming`: a running
+- **Snoozaku's dreams are the raids' one exception** (`raidDreaming`: a running
   dream, or a Dream Sequence, Twin Dream or Dream Tide warning). For the 9
   to 13 s a dream lasts the phone shows the whole court, gliding out once and
   back in once (about 2 s each, `DREAM_GLIDE_MS`): the rune pads, the eclipse icon and the dream panel were laid
@@ -43,6 +43,13 @@ On a landscape phone (touch, at most 600 CSS px tall; tablets keep the overview)
   (`tests/visual/ascendant-snoozaku.spec.ts`). Leaning the steady view toward
   the pads still put the eclipse icon off screen at 844×390 and a pad's ring
   under the joystick at 667×375.
+- **A story Keeper's phase may hold its stage in view** (`stage` in its view,
+  `apps/client/src/story/keepers/`; Lumiwick's three rings are the only one).
+  `raidStageView` puts that part of the court, whole, in the middle of what
+  the HUD and the touch controls leave clear, at the steady zoom or as far
+  out as it needs, with room over it for an ally's name tag (`STAGE_TAG`).
+  A raider blown up to 220 px out of it stays in the same view; past that
+  the view follows them. It glides there and back like a dream's.
 - **What the steady view shows, measured.** Bots played every boss (the
   balance simulator's stand-ins, two runs each alone and in a party of four,
   sampled every quarter second), and each warning that reached the followed

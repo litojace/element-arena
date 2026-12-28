@@ -19,6 +19,7 @@ import {
   lumiwickPose,
   type LumiCue,
   type LumiFrame,
+  type LumiPose,
 } from "./boss-lumiwick";
 
 export const LUMI_ATLAS = "lumiwick-atlas";
@@ -36,6 +37,10 @@ export interface LumiwickLook extends Omit<LumiCue, "clock"> {
   angle: number;
   clock: number;
   gilded: boolean;
+  /** How much of it shows (1 unless it fades). */
+  alpha?: number;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<LumiPose>;
 }
 type Img = Phaser.GameObjects.Image;
 interface Rig {
@@ -82,12 +87,12 @@ export function paintLumiwick(
   const rig = rigs.get(g) ?? createRig(g);
   const facing = lumiwickFacing(o.angle, rig.facing);
   rig.facing = facing;
-  const P = lumiwickPose(o);
+  const P = { ...lumiwickPose(o), ...o.pose };
   const dir = { x: Math.cos(o.angle), y: Math.sin(o.angle) };
   const placed = lumiwickPlacements(P, facing, dir);
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing).setData("action", P.action);
-  rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha);
+  rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * (o.alpha ?? 1));
   rig.actor.setPosition(o.x, o.y);
   const tint = o.dead
     ? 0xb8b0a8

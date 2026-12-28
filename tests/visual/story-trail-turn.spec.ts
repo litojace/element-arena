@@ -60,6 +60,7 @@ const PLACES = [
   { chapter: "c2", what: "tide", stops: ["ch2.opening", "c2-t4", "c2-t8"] },
   { chapter: "c3", what: "lanterns", stops: ["c3-t1", "c3-t4", "c3-t8"] },
   { chapter: "c5", what: "evening", stops: ["ch5.opening", "c5-t4", "c5-t8"] },
+  { chapter: "c6", what: "braziers", stops: ["c6-t7", "c6-t8"] },
 ];
 
 /** What the player saw of a chapter's trail just before its Keeper's win. */

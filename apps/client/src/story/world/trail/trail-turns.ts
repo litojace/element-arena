@@ -17,6 +17,8 @@ export const TRAIL_TURNS: Readonly<Record<string, string>> = {
   c3: "c3-t8",
   // The Glare lies on the Promenade until Prismell is won.
   c5: "c5-t8",
+  // The Terrace's braziers are cold until Lumiwick lands.
+  c6: "c6-t8",
 };
 
 /** What the name of a picture from before ends in. */
