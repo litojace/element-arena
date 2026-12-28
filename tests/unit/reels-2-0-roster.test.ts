@@ -1,33 +1,50 @@
-/** Reel 1: the last seconds of a real round of four, then all 18. */
+/**
+ * Reel 1: the last seconds of a real round of four, then all 18.
+ *
+ * The round is the one that was filmed, not one played now: it was bots', and
+ * bots learn new things (healing zones, 27 Dec), so its seed plays another
+ * round today. roster-last-round.json is the kept fight (`kept-fights/1-roster/`
+ * on the pictures branch), each tick as the number of shots in the air, then
+ * x, y and health of each fighter. Another round filmed: write it anew.
+ */
 import { describe, expect, it } from "vitest";
 import {
   CHARACTERS,
   MODE_SIZE,
-  fullHealthOf,
-  unpackSnapshot,
+  maxHealth,
+  type CharacterId,
 } from "../../packages/shared/src/index";
 import { inPicture, track } from "../../scripts/instagram/reels-2-0/camera";
 import { ROWS } from "../../scripts/instagram/reels-2-0/lineup-layout";
 import { OPENS } from "../../scripts/instagram/reels-2-0/openings";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
-import { play } from "../../scripts/instagram/reels-2-0/play";
 import { ROUND } from "../../scripts/instagram/reels-2-0/roster-fights";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import { roundOf } from "../../scripts/instagram/reels-2-0/tools/last-standing-search";
+import round from "./roster-last-round.json";
+
+/** The filmed round, a tick at a time. */
+const TICKS = round.ticks.map(([shots, ...rest]) => ({
+  shots,
+  fighters: round.fighters.map(([id, champion], i) => {
+    const [x, y, hp] = rest.slice(3 * i);
+    return { id, champion: champion as CharacterId, x, y, hp };
+  }),
+}));
 
 describe("roster-last", () => {
   const scene = SCENES["roster-last"];
-  const { snaps: packed, where } = play("roster-last", scene.seed!);
-  const snaps = packed.map(unpackSnapshot);
   /** Seconds after the opening. */
   const at = (i: number) => (i - scene.warm) / FPS - OPENS;
   const frame = (s: number) => Math.round((s + OPENS) * FPS) + scene.warm;
   const bunny = (s: number) =>
-    snaps[frame(s)].players.find((p) => p.id === "me")!;
+    TICKS[frame(s)].fighters.find((p) => p.id === "me")!;
   /** The bunny's share of its health, in percent. */
   const left = (s: number) => {
     const me = bunny(s);
-    return Math.round((100 * me.hp) / fullHealthOf(me, "ffa", MODE_SIZE.ffa));
+    return Math.round(
+      (100 * me.hp) / maxHealth(me.champion, "ffa", MODE_SIZE.ffa),
+    );
   };
 
   it("is the round its seed plays: nobody chosen, placed or told what to do", () => {
@@ -47,16 +64,19 @@ describe("roster-last", () => {
   });
 
   it("shows the bunny as the player's own", () => {
-    expect(bunny(0).character).toBe("astrabun");
+    expect(bunny(0).champion).toBe("astrabun");
+    expect(round.fighters.map(([, champion]) => champion).toSorted()).toEqual(
+      scene.battle.fighters.map(([, champion]) => champion).toSorted(),
+    );
   });
 
   it("knocks out the three others when the Reel says so", () => {
-    const outs = snaps.flatMap((snap, i) =>
-      snap.players
+    const outs = TICKS.flatMap(({ fighters }, i) =>
+      fighters
         .filter(
           (p) =>
             p.hp <= 0 &&
-            snaps[i - 1]?.players.some((q) => q.id === p.id && q.hp > 0),
+            TICKS[i - 1]?.fighters.some((q) => q.id === p.id && q.hp > 0),
         )
         .map((p) => ({ who: p.id, at: at(i) })),
     );
@@ -75,12 +95,15 @@ describe("roster-last", () => {
 
   it("leaves no shot hanging in the air once it is won", () => {
     const won = frame(ROUND.outs[2].at);
-    expect(snaps[won - 3].projectiles.length).toBeGreaterThan(0);
-    for (const snap of snaps.slice(won + 2))
-      expect(snap.projectiles).toEqual([]);
+    expect(TICKS[won - 3].shots).toBeGreaterThan(0);
+    for (const { shots } of TICKS.slice(won + 2)) expect(shots).toBe(0);
   });
 
   it("keeps the bunny in the middle of the picture all through", () => {
+    const where = TICKS.map(({ fighters }) =>
+      fighters.map((p) => ({ ...p, alive: p.hp > 0, boss: false })),
+    );
+    expect(where).toHaveLength(scene.warm + scene.seconds * FPS);
     const shots = track(scene, where);
     for (let i = scene.warm; i < where.length; i++) {
       const me = where[i].find((s) => s.id === "me")!;

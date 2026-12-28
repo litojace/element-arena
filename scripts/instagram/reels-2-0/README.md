@@ -293,6 +293,10 @@ approves, as nobody else has a copy. Unpack them into `OUT/dumps/` and `OUT/soun
 npx tsx scripts/instagram/reels-2-0/retake.ts cragmuff mochi
 ```
 
+`roster-last` can only be filmed from its kept fight: bots played that round, and
+bots have learned new things since, so casting its seed again gives another
+round. Its test judges the kept one (`tests/unit/roster-last-round.json`).
+
 It films, draws the words, cuts, lays the approved sound track under the new
 picture (or renders the sound, if none is kept), makes the cover (`covers.ts`),
 and compares each
