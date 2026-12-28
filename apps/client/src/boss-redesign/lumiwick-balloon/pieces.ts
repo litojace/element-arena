@@ -93,6 +93,8 @@ function viewPieces(v: number): PieceSpec[] {
       name: `burns_${v}_${chapter}_${fill}`,
       box: WHOLE,
       q: QUALITY.burns,
+      // See-through at its edges: cut in cells, a faint seam showed.
+      whole: true,
       paint: onIt((c) => paintBurns(c, v, chapter, fill)),
     })),
     {
@@ -274,7 +276,14 @@ export const balloonPieces = (): PieceSpec[] => [
     paint: loose(paintSmoke),
   },
   { name: "ember", box: [-9, -9, 9, 9], q: QUALITY.charm, paint: paintEmber },
-  { name: "heat", box: WHOLE, q: QUALITY.soft, paint: onIt(paintWarmth) },
+  // Added light: cut in cells, a fine line crossed its paper where they met.
+  {
+    name: "heat",
+    box: WHOLE,
+    q: QUALITY.soft,
+    whole: true,
+    paint: onIt(paintWarmth),
+  },
   shadePiece("#10192a"),
   softOval("contact", "#1a0c0c", 150, 26, 0.6, 0.62, 0.45),
   ...todays(),

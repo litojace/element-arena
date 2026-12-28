@@ -206,4 +206,25 @@ describe("the balloon Lumiwick's anatomy", () => {
     expect(mouth).not.toMatch(/fang/i);
     expect(mouth.match(/paintFlatRow\(/g)).toHaveLength(1);
   });
+  // 28 Dec 2026: its firelight, cut in two, drew a line across its paper; its
+  // scorch marks a fainter one.
+  it("keeps added light and scorch marks in one picture each", () => {
+    const { splits } = JSON.parse(
+      readFileSync(
+        "apps/client/src/boss-redesign/painted/lumiwick-balloon.json",
+        "utf8",
+      ),
+    ) as { splits: Record<string, string[]> };
+    const lights = new Set(
+      FRAMES.flatMap(({ placements }) =>
+        placements.filter((p) => p.add).map(({ piece }) => piece),
+      ),
+    );
+    expect(lights).toContain("heat");
+    expect(
+      Object.keys(splits).filter(
+        (p) => lights.has(p) || p.startsWith("burns_"),
+      ),
+    ).toEqual([]);
+  });
 });
