@@ -124,7 +124,6 @@ export function createFightWater(still: StillWater) {
   const layer = createWaterLayer({
     what: "the fishing close-up's water",
     stripes: 6,
-    opaque: true,
   });
   /** Its pixels are the screen's and the still picture's, from the row
    * where the swell starts, and it reaches as far past each edge. */

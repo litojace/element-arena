@@ -30,6 +30,7 @@ every scene with standing water uses it.
 | `water/paint/`               | The painter. Only the script loads it                 |
 | `water/water-pictures.ts`    | Loads the pieces, behind a loading screen             |
 | `water/water-marks.ts`       | Draws a moment of a loop, rings, a wake, a sliver     |
+| `water/melting-layer.ts`     | A loop's pictures, each melting into the next         |
 | `water/water-layer.ts`       | Puts the water together, a stripe at a time           |
 | `water/swell.ts`             | How high the water stands at a place and a moment     |
 | `plaza/plaza-water.ts`       | The Plaza's pond, from above                          |
@@ -55,15 +56,20 @@ pictures are older than the painter, and when a loop would not close.
 Laying a large see-through picture over a scene is the dear part, not the
 number of waves. So a scene's water goes on a layer:
 
-- The still water and all that moves on it are put together as **one
-  picture**, ten times a second (five on Low), and a frame lays that one
-  picture instead of two.
-- It is painted **a sixth at a time**, so no frame carries it all. The parts
-  come due by the clock, not by the frame: a phone at 30 frames a second sees
-  the same water.
-- Each part has its own canvas: a browser copies a whole canvas when one just
-  shown is painted on. Where the pixels are the screen's own (the close-up),
-  they are also **opaque**: a plain copy.
+- **From above (the Plaza): `melting-layer.ts`.** The swell is a loop of
+  pictures melting into one another, so each is painted once, on the still
+  water, a tenth at a time before its turn. A frame then lays two of them, the
+  next coming in over the last: the water moves a little in **every** frame.
+  (Painted anew eight times a second instead, it stepped, and the lead saw
+  it.) Rings travel, so they are drawn over it live.
+- **From low down (the close-up): `water-layer.ts`.** Its bands each have a
+  moment of their own, so the water is put together ten times a second (five
+  on Low), a sixth at a time. The parts come due by the clock, not by the
+  frame. Its pixels are the screen's own, so it is **opaque**, a plain copy,
+  and each part has its own canvas: a browser copies a whole canvas when one
+  just shown is painted on.
+- A piece seen flat is painted tall and **shrunk by the painter**
+  (`flatFace`): painted small, its crests came out hard and bright.
 - Rings, wakes and slivers are laid with plain smoothing. With "high", a
   browser makes smaller copies of a piece again at every new size.
 

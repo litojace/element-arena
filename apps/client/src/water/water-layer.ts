@@ -1,7 +1,8 @@
 /**
  * Water put together on canvases of its own, a set number of times a second,
  * and laid on the scene as one picture: a frame then paints the water once,
- * however many pieces and frames of a loop are in it.
+ * however many pieces and frames of a loop are in it. It has no clear pixel,
+ * and its pixels are the screen's own: laying it is a plain copy.
  */
 import { canvas2d } from "../app/canvas2d";
 
@@ -12,9 +13,6 @@ interface LayerOptions {
   /** In how many parts, one after another, so no single frame carries a
    * whole painting. */
   stripes: number;
-  /** No clear pixel in it, and its pixels lie one to one on the screen's:
-   * laying it is a plain copy, not a blend. */
-  opaque?: boolean;
 }
 /** Where it lies on the scene and how finely it is painted. */
 export interface LayerPlace {
@@ -35,19 +33,10 @@ export interface Rows {
 }
 type Draw = (q: G, rows: Rows) => void;
 
-/** How many rows a scaled layer's parts reach under the next one, so the
- * scene never shows through where two meet. */
-const LAP = 2;
-
-export function createWaterLayer({
-  what,
-  stripes,
-  opaque = false,
-}: LayerOptions) {
+export function createWaterLayer({ what, stripes }: LayerOptions) {
   /** Each stripe on a canvas of its own: a browser copies a whole canvas
    * when one just shown is painted on, so only this frame's stripe is. */
-  const parts: HTMLCanvasElement[] = [],
-    lap = opaque ? 0 : LAP;
+  const parts: HTMLCanvasElement[] = [];
   let size = "",
     at = -1,
     next = 0;
@@ -57,9 +46,8 @@ export function createWaterLayer({
   /** Paint stripe `i` of a layer `h` pixels tall. */
   function paint(i: number, h: number, scale: number, draw: Draw) {
     const cv = parts[i],
-      q = canvas2d(cv, what, { alpha: !opaque });
+      q = canvas2d(cv, what, { alpha: false });
     q.save();
-    if (!opaque) q.clearRect(0, 0, cv.width, cv.height);
     q.translate(0, -row(h, i));
     q.scale(scale, scale);
     q.imageSmoothingQuality = "low";
@@ -86,7 +74,7 @@ export function createWaterLayer({
       for (let i = 0; i < stripes; i++) {
         const cv = (parts[i] ??= document.createElement("canvas"));
         cv.width = w;
-        cv.height = row(h, i + 1) - row(h, i) + lap;
+        cv.height = row(h, i + 1) - row(h, i);
       }
       for (let i = 0; i < stripes; i++) stripe(i);
       size = want;
@@ -103,12 +91,8 @@ export function createWaterLayer({
     /** Lay it on `g`, painted first where it is due. */
     lay(g: G, place: LayerPlace, time: number, draw: Draw) {
       ready(place, time, draw);
-      const { x, y, scale } = place,
-        // Water is soft already: plain smoothing looks the same and costs a
-        // fraction of the fine one on a picture this big.
-        fine = g.imageSmoothingQuality;
-      g.imageSmoothingQuality = "low";
-      g.imageSmoothingEnabled = !opaque;
+      const { x, y, scale } = place;
+      g.imageSmoothingEnabled = false;
       let top = 0;
       for (const cv of parts) {
         g.drawImage(
@@ -118,10 +102,9 @@ export function createWaterLayer({
           cv.width / scale,
           cv.height / scale,
         );
-        top += cv.height - lap;
+        top += cv.height;
       }
       g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = fine;
     },
     /** Let its canvases go. */
     release() {

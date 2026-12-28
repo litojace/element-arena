@@ -5,7 +5,7 @@
  * turns and fades them. What each is: ../sheets.ts.
  */
 import { smoothstep } from "../../animation/fade-curves";
-import { COLUMNS, SHEETS, type SheetName, type Tone } from "../sheets";
+import { COLUMNS, SHEETS, frameAt, type SheetName, type Tone } from "../sheets";
 
 /** The water's light and dark side, by day and by night ("r,g,b"). */
 const TONES = {
@@ -150,7 +150,7 @@ export function height(u: number, v: number, t: number) {
 /** The face of the water: crests lit, their backs dark, flat water clear.
  * `melt`: how much of it stands at a height 0..1 of a frame. */
 const face = (
-  name: "face-day" | "band-day" | "band-night",
+  name: "band-day" | "band-night",
   tone: Tone,
   melt: (v: number) => number,
 ) => {
@@ -175,6 +175,33 @@ const face = (
   });
 };
 const whole = () => 1;
+/** The face as large as a band, brought down to its own flat size: shrunk,
+ * its crests come out soft, where painted small they are hard and bright. */
+const flatFace = () => {
+  const { w, h, frames } = SHEETS["face-day"],
+    from = SHEETS["band-day"],
+    large = face("band-day", "day", whole),
+    cv = document.createElement("canvas"),
+    g = cv.getContext("2d")!;
+  cv.width = w * COLUMNS;
+  cv.height = h * (frames / COLUMNS);
+  g.imageSmoothingQuality = "low";
+  for (let i = 0; i < frames; i++) {
+    const { column, row } = frameAt(i);
+    g.drawImage(
+      large,
+      column * from.w,
+      row * from.h,
+      from.w,
+      from.h,
+      column * w,
+      row * h,
+      w,
+      h,
+    );
+  }
+  return cv;
+};
 const melting = (v: number) => Math.min(1, v / 0.3, (1 - v) / 0.3);
 
 /** Light gathered by the swell into a net on the bottom (`mask`: how much
@@ -233,7 +260,7 @@ function caustic(u: number, v: number, t: number) {
 
 /** How each piece is painted. */
 export const PAINT: Record<SheetName, () => HTMLCanvasElement> = {
-  "face-day": () => face("face-day", "day", whole),
+  "face-day": flatFace,
   "band-day": () => face("band-day", "day", melting),
   "band-night": () => face("band-night", "night", melting),
   "net-rim": () => net("net-rim", 2, rim),

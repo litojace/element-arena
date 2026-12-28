@@ -14,6 +14,7 @@ import {
   type SheetName,
 } from "../../apps/client/src/water/sheets";
 import { swell } from "../../apps/client/src/water/swell";
+import { createMeltingLayer } from "../../apps/client/src/water/melting-layer";
 import { createWaterLayer } from "../../apps/client/src/water/water-layer";
 import {
   drawLoop,
@@ -189,12 +190,77 @@ describe("the water's layer", () => {
 
   it("made ready ahead, makes no canvas when it is first shown", () => {
     const made = page(),
-      layer = createWaterLayer({ what: "test", stripes: 6, opaque: true }),
+      layer = createWaterLayer({ what: "test", stripes: 6 }),
       { g } = noting();
     layer.ready(place, 0, () => {});
     const before = made();
     expect(before).toBe(6);
     for (let i = 0; i < 60; i++) layer.lay(g, place, i / 60, () => {});
     expect(made()).toBe(before);
+  });
+
+  it("melting: every frame moves a little, and paints a little", () => {
+    page();
+    const layer = createMeltingLayer({
+        what: "test",
+        stripes: 10,
+        seconds: 0.36,
+        within: () => {},
+      }),
+      box = { x: 0, y: 0, w: 100, h: 60, scale: 1 };
+    let last = -1,
+      parts = 0,
+      rows = 0;
+    // A slow phone, a common one and a fast one, one after another.
+    for (const fps of [30, 60, 120])
+      for (let i = 1; i <= fps * 3; i++) {
+        const { g, laid } = noting();
+        Object.assign(g, {
+          save: () => {},
+          beginPath: () => {},
+          clip: () => {},
+          restore: () => {},
+        });
+        parts = rows = 0;
+        const time = (last < 0 ? 0 : last) + 1 / fps;
+        layer.lay(g, box, time, (_, moment, part) => {
+          parts++;
+          rows += part.end - part.top;
+          // Always for a moment still to come, once it runs.
+          if (last >= 0) expect(moment).toBeGreaterThan(time);
+        });
+        // The first picture whole, the next one in as far as its time is.
+        expect(laid.map((l) => l.alpha)[0]).toBe(1);
+        expect(laid[1].alpha).toBeCloseTo((time / 0.36) % 1, 6);
+        if (last >= 0) {
+          expect(parts).toBeLessThanOrEqual(1);
+          expect(rows).toBeLessThanOrEqual(12.1);
+        }
+        last = time;
+      }
+  });
+
+  it("melting: after a long pause, all it shows is there at once", () => {
+    page();
+    const layer = createMeltingLayer({
+        what: "test",
+        stripes: 10,
+        seconds: 0.36,
+        within: () => {},
+      }),
+      box = { x: 0, y: 0, w: 100, h: 60, scale: 1 },
+      { g } = noting();
+    Object.assign(g, {
+      save: () => {},
+      beginPath: () => {},
+      clip: () => {},
+      restore: () => {},
+    });
+    layer.lay(g, box, 0, () => {});
+    const whole: number[] = [];
+    layer.lay(g, box, 100.01, (_, moment, { top, end }) => {
+      if (top === 0 && end === 60) whole.push(Math.round(moment / 0.36));
+    });
+    expect(whole).toEqual([277, 278]);
   });
 });

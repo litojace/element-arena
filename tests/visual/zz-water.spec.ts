@@ -89,6 +89,12 @@ for (const look of list(env.LOOKS, "now,a,b"))
             );
             await page.clock.runFor(900);
           }
+          // Every film starts at one moment of the water's loop.
+          await page.clock.runFor(
+            await page.evaluate(() =>
+              Math.round(7200 - (performance.now() % 7200)),
+            ),
+          );
           const id = `${scene}-${look}-${tod}-${gfx}`,
             dir = `${OUT}/${id}`;
           mkdirSync(dir, { recursive: true });

@@ -7,9 +7,9 @@
  */
 import { canvas2d } from "../app/canvas2d";
 import { smoothstep } from "../animation/fade-curves";
-import { SHEETS } from "../water/sheets";
+import { createMeltingLayer } from "../water/melting-layer";
+import { LOOP, SHEETS } from "../water/sheets";
 import { swell } from "../water/swell";
-import { createWaterLayer } from "../water/water-layer";
 import {
   type Box,
   drawLoop,
@@ -61,6 +61,8 @@ const TILE_WIDE = 220,
    * size, so it needs no smoothing (half the cost). */
   SCALE = FACE.w / TILE_WIDE,
   TILE = { w: TILE_WIDE, h: FACE.h / SCALE } as const;
+/** The same on Low graphics. */
+const LOW_SCALE = 1.25;
 /** How strong the swell stands. */
 const SWELL = 0.6;
 /** How much of the swell is hushed round the bobber, and how slowly. */
@@ -76,11 +78,13 @@ export function createPlazaWater(
   /** The painted pond, at its place in the world. */
   bed: (q: G) => void,
 ) {
-  const layer = createWaterLayer({
+  const { x: px, y: py, rx, ry } = pond,
+    layer = createMeltingLayer({
       what: "the Plaza pond's water",
-      stripes: 7,
+      stripes: 10,
+      seconds: LOOP / FACE.frames,
+      within: (g) => g.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2),
     }),
-    { x: px, y: py, rx, ry } = pond,
     /** As large as the painted pond, its edge and all. */
     box = {
       x: px - rx - EDGE,
@@ -138,9 +142,10 @@ export function createPlazaWater(
   function hushed(q: G, { x, y, r }: Spot) {
     if (!patch || hush.k <= 0) return;
     const tall = r * FLAT * 1.2;
-    q.globalAlpha = HUSH.most * smoothstep(0, 1, hush.k);
+    const a0 = q.globalAlpha;
+    q.globalAlpha = a0 * HUSH.most * smoothstep(0, 1, hush.k);
     q.drawImage(patch, x - r, y - tall, r * 2, tall * 2);
-    q.globalAlpha = 1;
+    q.globalAlpha = a0;
   }
 
   return {
@@ -161,14 +166,9 @@ export function createPlazaWater(
       );
       // (Made with the pond's first frame, never as the line goes out.)
       patch ??= paintPatch(bobber);
-      const place = {
-        ...box,
-        scale: f.low ? 1.25 : SCALE,
-        rate: f.low ? 5 : 8,
-      };
-      layer.lay(g, place, f.time, (q, { top, end }) => {
-        const t = clock(f),
-          rows = { top: box.y + top, end: box.y + end };
+      const place = { ...box, scale: f.low ? LOW_SCALE : SCALE };
+      layer.lay(g, place, clock(f), (q, t, { top, end }) => {
+        const rows = { top: box.y + top, end: box.y + end };
         q.translate(-box.x, -box.y);
         bed(q);
         // On the pond only, never past its edge.
@@ -177,15 +177,12 @@ export function createPlazaWater(
         q.imageSmoothingEnabled = f.low;
         drawLoop(q, "face-day", t, tiles, rows);
         q.imageSmoothingEnabled = true;
-        q.globalAlpha = 1;
-        hushed(q, bobber);
-        if (!f.low && f.night < 0.9) {
-          q.globalAlpha = 0.55 * (1 - f.night);
-          drawLoop(q, "net-rim", t, [[px - rx, py - ry, rx * 2, ry * 2]], rows);
-          q.globalAlpha = 1;
-        }
-        laps(q, f, feet);
+        if (f.low || f.night >= 0.9) return;
+        q.globalAlpha = 0.55 * (1 - f.night);
+        drawLoop(q, "net-rim", t, [[px - rx, py - ry, rx * 2, ry * 2]], rows);
       });
+      hushed(g, bobber);
+      laps(g, f, feet);
     },
     /** The rings of what rose or fell, clipped by the caller to the pond. */
     rings(g: G, f: WaterFrame) {

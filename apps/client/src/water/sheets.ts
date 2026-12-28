@@ -22,7 +22,7 @@ export const frameAt = (i: number) => ({
 export const SHEETS = {
   /** The whole face of the water from above: a tile that closes on every
    * side, at the very size the Plaza's pond lays it. */
-  "face-day": { w: 320, h: 115, frames: 20 },
+  "face-day": { w: 286, h: 103, frames: 20 },
   /** The same from low down, its top and bottom melting, for bands laid
    * one over another. */
   "band-day": { w: 320, h: 208, frames: 20 },
