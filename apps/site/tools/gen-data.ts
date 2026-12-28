@@ -144,7 +144,7 @@ const RAID_ART: Record<
   prismatail: {
     side: "right",
     face: 40,
-    alt: "Prismell, the crystal snail, flashes its shell inside a ring of rainbow crystals",
+    alt: "Prismell, the mirror ball snail, flashes its shell inside a ring of rainbow crystals",
   },
   emberwing: {
     side: "left",
