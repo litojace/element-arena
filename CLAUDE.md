@@ -1070,7 +1070,8 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   than the cloud container's (a test that passes locally can fail there).
 - **FULL** (a migration, dependencies, CI, the build or deploy, the visual
   harness, the shared UI in `apps/client/src/ui/` and `style.css`, the
-  battle, the game server's rooms, the shared rules, or more than 25 files):
+  battle, the game server's rooms, the shared rules, changed visual specs
+  that together take over an hour on one runner, or more than 25 files):
   wait for the PR's whole run (verify and the 30 shards) to be green.
 - **Main's full check is scheduled**, every three hours on main's latest
   commit (also Actions → Arena checks → Run workflow on `main`). A push to

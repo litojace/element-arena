@@ -19,13 +19,24 @@
 // visual specs the branch changes: a FAST pull request runs those on one
 // runner (the `visual-touched` job), so a new or changed visual test meets
 // CI's slow renderer before main does (#382 merged a jump test that only
-// main's full run found unsteady; #384 and #385 then fixed it).
+// main's full run found unsteady; #384 and #385 then fixed it). Specs too
+// long for one runner (MAX_TOUCHED_MINUTES) make the branch FULL: its 30
+// shards read them side by side.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { specTimes } from "./spec-time.mjs";
+import { readDurations } from "./visual-shards.mjs";
 
 /** More files than this is too much to check by hand: FULL. */
 export const MAX_FAST_FILES = 25;
+
+/**
+ * Changed visual specs that take longer than this, together, on one runner:
+ * FULL. The story comics' spec alone takes over four hours, and GitHub stops
+ * a job at six; the 30 shards read the whole suite in about one.
+ */
+export const MAX_TOUCHED_MINUTES = 60;
 
 /**
  * Paths that need the full run, and why. First match names the reason.
@@ -94,11 +105,21 @@ const docsOnly = (f) => /^docs\//.test(f) || /\.md$/i.test(f);
 const siteAsset = (f) =>
   /^apps\/site\/(.*\.(webp|avif|png|jpe?g|svg|ico|mp4)|fonts\/.*)$/i.test(f);
 
+/** "a.spec.ts 12 min, b.spec.ts 9 min (not measured yet: a guess)" */
+const listTimes = (times) =>
+  times
+    .map(
+      ({ spec, minutes, measured }) =>
+        `${spec} ${Math.round(minutes)} min${measured ? "" : " (not measured yet: a guess)"}`,
+    )
+    .join(", ");
+
 /**
  * The lane for these changed files: FAST, or FULL with every reason found
- * (one line per rule, naming the first file that matched it).
+ * (one line per rule, naming the first file that matched it). `times`: how
+ * long the visual specs among them take (specTimes).
  */
-export function mergeLane(files) {
+export function mergeLane(files, times = []) {
   const changed = files.map((f) => f.trim()).filter(Boolean);
   const checked = changed.filter((f) => !docsOnly(f));
   const reasons = [];
@@ -110,6 +131,11 @@ export function mergeLane(files) {
   if (counted.length > MAX_FAST_FILES)
     reasons.push(
       `${counted.length} files change (more than ${MAX_FAST_FILES} to check by hand)`,
+    );
+  const minutes = times.reduce((sum, t) => sum + t.minutes, 0);
+  if (minutes > MAX_TOUCHED_MINUTES)
+    reasons.push(
+      `the visual specs it changes take ${Math.ceil(minutes)} min on one runner, more than ${MAX_TOUCHED_MINUTES} (${listTimes(times)})`,
     );
   return {
     lane: reasons.length ? "FULL" : "FAST",
@@ -140,11 +166,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const files = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], {
     encoding: "utf8",
   }).split("\n");
-  const r = mergeLane(files);
+  const specs = touchedSpecs(files);
+  const times = specTimes(specs, readDurations());
+  const r = mergeLane(files, times);
   console.log(`${r.lane} lane (${r.files} files changed against ${base})`);
   if (r.docsOnly) console.log("- docs and Markdown only: CI runs nothing");
   for (const why of r.reasons) console.log(`- ${why}`);
-  const specs = touchedSpecs(files);
   if (process.env.GITHUB_OUTPUT)
     appendFileSync(
       process.env.GITHUB_OUTPUT,
@@ -153,7 +180,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   if (r.lane === "FAST") {
     if (specs.length)
       console.log(
-        `CI also runs the visual specs this changes (visual-touched): ${specs.join(", ")}`,
+        `CI also runs the visual specs this changes (visual-touched): ${listTimes(times)}`,
       );
     console.log(
       specs.length
