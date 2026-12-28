@@ -15,6 +15,9 @@ export type Opening = {
   name: string;
   /** What you do there, in plain words: one or two short rows. */
   line: string[];
+  /** Where our mark stands and how tall it is (px), if not just over the
+   * name: inside Instagram's 4:5 crop and clear above its square one. */
+  mark?: { top: number; height: number };
   /** The Reel's colour, as its end card's. */
   colour: string;
   /** Which height of the film its window looks at (px; else FOCUS), or from
@@ -118,5 +121,15 @@ export const OPENINGS: Record<string, Opening> = {
     line: ["Grab one free.", "Run 30% faster."],
     focus: 1035,
     colour: token("--pz-act"),
+  },
+  // The run up to its first gag, from scripts/instagram/pets-reel
+  // (OPENING=1 render.mjs, on claude/instagram-pets-reel).
+  pets: {
+    film: "pets-runup",
+    name: "Pets",
+    line: ["They copy you. Mostly."],
+    mark: { top: 291, height: 120 },
+    focus: 1035,
+    colour: token("--el-nature"),
   },
 };
