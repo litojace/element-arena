@@ -1,0 +1,43 @@
+/** Vietnamese: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storyquips } from "./en";
+
+const lines: Lines<typeof storyquips> = {
+  "storyquips.voltkit.one": "Bạn vô danh sách sạc ké của mình rồi đó.",
+  "storyquips.voltkit.two": "Ôm hông? Bạn thân thì mình giật nhẹ thôi.",
+  "storyquips.cindrake.one": "Bạn thân ngồi bên ấm nha. Bên kia cháy á.",
+  "storyquips.cindrake.two": "Mình nướng kẹo cho bạn nè. Cháy có chút xíu.",
+  "storyquips.tidefin.one": "Mình toàn đi trước. Mà có đợi bạn á nha.",
+  "storyquips.tidefin.two": "Đua ra sông hông? Ai thua bao đồ ăn.",
+  "storyquips.auralynx.one": "Mình thiền một mình. Bạn thì ngồi ké được.",
+  "storyquips.auralynx.two": "Nghe tiếng chân bạn rồi. Có chừa gối nè.",
+  "storyquips.lumoth.one": "Mình mê bạn hơn mê đèn. Đừng mách nó nha.",
+  "storyquips.lumoth.two": "Mình để đèn sáng cho bạn dễ kiếm nè.",
+  "storyquips.mystowl.one": "Thấy trước tụi mình thân rồi. Đợi lâu ghê.",
+  "storyquips.mystowl.two": "Biết bí mật của bạn rồi. Ba mắt, kín miệng.",
+  "storyquips.terradon.one": "Hôm qua mình đi gặp bạn. Nay tới rồi nè!",
+  "storyquips.terradon.two": "Ngủ ké bên mai mình đi. Chỗ xịn nhất đó.",
+  "storyquips.duskveil.one": "Mình chỉ ám người mình quý. Nên… chào nha.",
+  "storyquips.duskveil.two": "Lồng đèn này thắp cho bạn. Hơi ám xíu thôi.",
+  "storyquips.coilemur.one": "Giờ dính nhau luôn rồi. Nam châm tình bạn á.",
+  "storyquips.coilemur.two": "Chừa bạn nửa phần ăn. Dính trên đuôi nè.",
+  "storyquips.pyranda.one": "B-bạn quay lại nè! Mình tập chào nãy giờ á!",
+  "storyquips.pyranda.two": "Có bạn mình bớt sợ. Chút xíu. À, nhiều lắm.",
+  "storyquips.glacelle.one": "Bạn làm mình ấm lòng. Tan có chút xíu thôi.",
+  "storyquips.glacelle.two": "Tặng bạn bông tuyết nè. Độc nhất, như bạn á.",
+  "storyquips.halcyra.one": "Bạn được đứng gần. Hẳn hai ô luôn đó.",
+  "storyquips.halcyra.two": "Tặng bạn một cọng lông. Hiếm lắm đó nha.",
+  "storyquips.sunbara.one": "Mình chừa bạn chỗ ấm nhất trong suối nè.",
+  "storyquips.sunbara.two": "Mấy con vịt hỏi thăm bạn. Tụi nó duyệt rồi.",
+  "storyquips.astrabun.one": "Cái mochi cuối chia bạn nè. Một nửa thôi á.",
+  "storyquips.astrabun.two": "Lên trăng ghé mình nha. Nhà là cái hố đó.",
+  "storyquips.wombolder.one": "Tui hổng nhờ ai hết. Mà nhờ bạn đó. Nhớ nha.",
+  "storyquips.wombolder.two": "Tui đào cho bạn một phòng. Có cái kệ luôn.",
+  "storyquips.shadopus.one": "Mình ôm được tám cái một lần á. Chơi hông?",
+  "storyquips.shadopus.two": "Trốn mà bạn cũng thấy. Bạn thân có khác.",
+  "storyquips.pangrove.one": "Để dành bạn chiếc lá bóng nhất. Bén đó nha.",
+  "storyquips.pangrove.two": "Gặp bạn mình mới chịu duỗi ra á. Ưu tiên đó.",
+  "storyquips.mossloth.one": "Tụi mình… là bạn… quyết… tuần trước… rồi…",
+  "storyquips.mossloth.two": "Trồng cho bạn cái cây rồi. Mùa xuân ghé nha.",
+};
+export default lines;

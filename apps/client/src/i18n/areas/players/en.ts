@@ -84,6 +84,7 @@ export const players = {
   "players.avatar.style.soft-3d": "Soft 3D",
   "players.avatar.style.anime-2d": "Anime 2D",
   "players.avatar.style.expressions": "Expressions",
+  "players.avatar.style.comic": "Comic",
   "players.avatar.on": "Avatar on. Everyone sees it now.",
   "players.photo.needAccount": "Make an account to use your own picture.",
   "players.photo.worn": "Your picture, worn now",
