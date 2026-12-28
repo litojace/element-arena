@@ -1,5 +1,9 @@
 # Chapter 6: notes for its PR
 
+**Now (28 Dec): the PR branch is `claude/story-chapter-6-pr`, head 7c17c864c0,
+on main bc7996b59.** Its state is in the last section, "On main"; the PR's
+text is `PR.md`. What is between is the record of how it got there.
+
 For whoever opens or reviews the PR of `claude/story-chapter-6`. Written on
 23 Dec 2026, at `dd7525d5e` (main is in, through chapter 1's branch
 `9db53b2ba`). This branch is data only and is never merged.
@@ -440,3 +444,41 @@ nothing to repaint. If Lumiwick's drawing or pose changes after that head, no
 test on main says so: with main in the branch, run
 `npx playwright test --config scripts/sticker-paint/playwright.config.ts`, look
 at c6-hah, and commit `story/stickers/painted/` if it changed.
+
+## On main (28 Dec): `claude/story-chapter-6-pr`, head 7c17c864c0
+
+In it: chapter 6's files, the two "Previously" pages, the trail that lights
+(20ee6c7c0's), the prizes, and chapter 7's 25 sounds as its own commit
+(7095c1d5d). #1951's face marks and flame are in. Nothing of the table "Must be
+green" is red any more.
+
+| Checked                                                   | Result                                     |
+| --------------------------------------------------------- | ------------------------------------------ |
+| Typecheck, build, lint                                    | clean                                      |
+| Unit and integration                                      | 12,576 pass, 1 skipped                     |
+| Chapter 6's comics read whole, 6 languages, 8 runs        | 48 pass at the game's own letter widths    |
+| Its rigs, captions, figures, feet, shadows, briefing      | 112 pass                                   |
+| Map, trail, turn, Keeper's phase, results, Encore, book   | 299 pass, 1 failed once (below)            |
+| `story-why`, chapter 6's stages                           | 24 pass                                    |
+| Raids (Lumiwick, Ascendant, callouts, guide, HUD)         | 67 pass                                    |
+| `match-nothing-loads`, `battle-style-budget`, one worker  | 14 pass                                    |
+
+The comics, the Encores, the phase and the raids ran on 6426b247d; the merge
+after it brought only CLAUDE.md and chapter 4's mortar rocks.
+
+One Japanese page (`wishesSafe / all-safe`, 667x375) fails only when letters
+are made 4% narrower than they are (`COMIC_WIDTHS=0.96`), which CI doesn't do.
+
+**The one that failed once:** `story-trail-comic`, "a stop the player picked
+first is not covered by the comic". Not chapter 6's: the map's code is main's.
+A stop picked while the comic was still loading was covered by it. Mended with
+a test on its own branch from main, `claude/story-comic-over-pick`
+(66d4da98a, FAST lane), not in this one.
+
+**Encores** (human-like bot, 72 games each; goal 55 to 70% won): c6-t1 61%,
+c6-t2 64%, c6-s1 63%, c6-t4 60%, c6-s2 63%, c6-t5 65%, c6-t7 67%, c6-t8 61%.
+The bot never earns c6-s1's third star, "win without your ultimate": it always
+uses it.
+
+Pictures, from the game: `on-main/` (the trail before and after, the landing
+in Vietnamese at 667x375, the last two comics at 852x393, six crops at 3x).
