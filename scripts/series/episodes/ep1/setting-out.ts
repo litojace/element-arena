@@ -20,7 +20,7 @@ export const SETTING_OUT: SceneScript = {
   soundWords: [],
   sounds: [
     { kind: "birds", at: 0, for: 2.2, loud: 0.8 },
-    { kind: "steps", at: 0, for: 2.2, every: 0.28, loud: 0.45 },
+    { kind: "steps", at: 0.2, for: 2, every: 0.32, loud: 0.45 },
   ],
   outdoors: [{ from: 0, to: 2.2 }],
   // The road's own piece: it goes on over the cut (on-the-road.ts).

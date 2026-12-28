@@ -94,7 +94,12 @@ export const SLOTH_TIME: SceneScript = {
     { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
     { kind: "soft-thud", at: SLOTH.lands },
     { kind: "lid-rap", at: SLOTH.shuts - 0.02, loud: 0.5 },
-    { kind: "steps", at: SLOTH.gathers, for: SLOTH.here - SLOTH.gathers },
+    // From the first of them in the picture until both have stopped.
+    {
+      kind: "steps",
+      at: SLOTH.gathers - 0.4,
+      for: SLOTH.here - SLOTH.gathers + 0.05,
+    },
     { kind: "box-knock", at: SLOTH.knock, loud: 0.95 },
   ],
   outdoors: [{ from: 0, to: SLOTH.seconds }],

@@ -5,11 +5,14 @@ export function drawDrool(
   { x, y }: { x: number; y: number },
   /** How much of it hangs there, 0 to 1. */
   k = 1,
+  /** How far it swings from straight down, in radians. */
+  swing = 0,
 ) {
   const long = 9 + 3 * Math.sin(t * 1.3);
   if (k <= 0) return;
   c.save();
   c.translate(x, y);
+  c.rotate(swing);
   c.scale(k, k);
   c.beginPath();
   c.moveTo(-1.6, 0);

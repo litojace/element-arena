@@ -110,7 +110,7 @@ function pyrandasArm(t: number): ArmPose[] {
         y: mix(CROUCHED.y, 547, up) + shakes * 0.3,
       },
       layer: "round",
-      nut: true,
+      nut: { big: 1, sunk: 0.18 },
     },
   ];
 }

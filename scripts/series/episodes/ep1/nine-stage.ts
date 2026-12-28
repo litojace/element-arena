@@ -1,7 +1,7 @@
 /** The morning after: who shakes whom, and whose paws are clean. */
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
-import type { ArmPart, ArmPose } from "../../engine/arms";
+import type { ArmPart, ArmPose, Point } from "../../engine/arms";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -11,18 +11,37 @@ import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
+import { drawScent } from "../../props/scent";
 import { MORNING, morningThings, SITS, sitting } from "./morning";
 import { NINE } from "./nine";
 import { stumpBy } from "./road-things";
 import { CAMP } from "./the-road";
-import { dozes, drawItsDrool } from "./voltkit-asleep";
+import { dozes, drawItsDrool, drawItsNose, itsNose } from "./voltkit-asleep";
 
 /** All three sit up, from the cut to the box on. */
 const together = (t: number) => t >= NINE.toBox;
 
-/** Pyranda shakes, asks, and shakes again. */
-const shaking = (t: number) =>
-  Math.max(bump(t, 0.15, 1), bump(t, 3.35, 4.1)) * Math.sin(t * 25);
+/** Pyranda waves the nut a little, asks, and waves it again. */
+const waving = (t: number) =>
+  Math.max(bump(t, 0.15, 1), bump(t, 2.95, 3.7)) * Math.sin(t * 16);
+/** Voltkit smells it: once in its sleep, then quicker, and it wakes. */
+const SNIFFS = [1.5, 2.9, 3.2, 3.5, 3.72].map((from) => ({
+  from,
+  to: from + 0.24,
+}));
+const sniffs = (t: number) =>
+  Math.max(...SNIFFS.map(({ from, to }) => bump(t, from, to)));
+/** What hangs at its mouth goes on swinging after each. */
+const swinging = (t: number) =>
+  SNIFFS.filter(({ from }) => t >= from).reduce(
+    (sum, { from }) =>
+      sum + Math.exp(-(t - from) * 3) * Math.sin((t - from) * 11),
+    0,
+  );
+const DROOL_SWINGS = 0.4;
+/** It is in the air from its first wave, and gone before Pyranda hops back. */
+const smells = (t: number) =>
+  ease(t, 0.3, 0.8) * (1 - ease(t, NINE.wakes - 0.15, HOPS.from));
 const woken = (t: number) => ease(t, NINE.wakes, NINE.wakes + 0.5);
 
 /** How far its head is up; it sinks a little again while it thinks. */
@@ -62,35 +81,40 @@ const wakingCast = (t: number): Placed[] => [
     arms: offeringArms(t),
   },
 ];
-/** A chestnut held out under Voltkit's nose, and shaken; the other paw at its
- *  own chest, and both there once it wakes. (An arm is shorter than a head is
- *  wide: a paw on Voltkit would put one face over the other.) */
+/** A chestnut held out under Voltkit's nose; and kept, a little nearer, once
+ *  it wakes. The other arm hangs. (An arm is shorter than a head is wide: a paw
+ *  on Voltkit would put one face over the other.) */
 const SIZE = tallAt(PYRANDA_STANDS.y) / RIG_TALL;
-function offeringArms(t: number): ArmPose[] {
+const NUT = { big: 1.6, sunk: 0.42, out: -5, before: true } as const;
+const OFFERED: Point = { x: -35, y: -36 },
+  KEPT: Point = { x: -34, y: -36 };
+function pawAt(t: number): Point {
   const home = woken(t),
-    own = (x: number, y: number) => ({
-      x: pyrandaAt(t).x + x,
-      y: pyrandaAt(t).y + y - hops(t) * SIZE,
-    }),
-    offered = own(-46, -44),
-    held = own(-30, -33);
-  return [
-    {
-      arm: "armL",
-      paw: {
-        x: mix(offered.x + shaking(t), held.x, home),
-        y: mix(offered.y + 1.8 * shaking(t), held.y, home),
-      },
-      nut: true,
-      ...({ elbow: 1, layer: "over" } as const),
-    },
-    {
-      arm: "armR",
-      paw: own(-14, -32),
-      ...({ elbow: -1, layer: "over" } as const),
-    },
-  ];
+    waved = waving(t) * (1 - home),
+    { x, y } = pyrandaAt(t);
+  return {
+    x: x + mix(OFFERED.x, KEPT.x, home) + waved,
+    y: y + mix(OFFERED.y, KEPT.y, home) + 1.4 * waved - hops(t) * SIZE,
+  };
 }
+const offeringArms = (t: number): ArmPose[] => [
+  {
+    ...{ arm: "armL", paw: pawAt(t), nut: NUT },
+    ...({ elbow: 1, layer: "over" } as const),
+  },
+];
+/** Where its smell starts, from that paw: behind the nut, on the nose's side. */
+const SMELLS_FROM: Point = { x: -20, y: -13 };
+const drawItsSmell = (studio: Studio, t: number) => {
+  const { x, y } = pawAt(t);
+  drawScent(
+    studio.c,
+    t,
+    { x: x + SMELLS_FROM.x, y: y + SMELLS_FROM.y },
+    itsNose(studio, SLEEPER),
+    smells(t),
+  );
+};
 
 /** How far each pair of paws is held up to be looked at. */
 const shown = (t: number, from: number, to: number, takes = 0.22) =>
@@ -185,7 +209,9 @@ function voltkit(t: number, speaks: Speaks): Acting {
       mouth: speaks(t, "voltkit") ?? (t < NINE.wakes ? "small" : "own"),
       act(s) {
         dozes(s, t, DEEP * (1 - rises(t)));
-        s.spin(0.03 * shaking(t));
+        // Its nose goes up after the smell.
+        s.p.head.rotation -= 0.05 * s.side * sniffs(t);
+        s.p.head.y -= 0.7 * sniffs(t);
         s.shut(
           t < NINE.wakes
             ? 1
@@ -222,7 +248,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
         alive(s, t, 4, 0.8);
         // Holds its face well away from it.
         s.move(0, -hops(t));
-        s.spin(0.06 - 0.01 * says + 0.015 * shaking(t));
+        s.spin(0.06 - 0.01 * says);
         s.p.head.rotation -= 0.06;
         s.p.head.y -= 0.8 * says;
         s.p.tail.rotation = 0.06 * Math.sin(t * 6);
@@ -277,13 +303,14 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
           : [
               {
                 y: SLEEPER.y + 0.1,
-                draw: () =>
-                  drawItsDrool(
-                    studio,
-                    SLEEPER,
-                    t,
-                    1 - ease(t, NINE.wakes - 0.3, NINE.wakes),
-                  ),
+                draw() {
+                  drawItsDrool(studio, SLEEPER, t, {
+                    k: 1 - ease(t, NINE.wakes - 0.12, NINE.wakes + 0.1),
+                    swing: DROOL_SWINGS * swinging(t),
+                  });
+                  drawItsNose(studio, SLEEPER, sniffs(t));
+                  drawItsSmell(studio, t);
+                },
               },
             ]),
       ],
