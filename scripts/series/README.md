@@ -2,8 +2,9 @@
 
 Makes the vertical episodes (1080x1920, 30 fps) from the game's own rigs and
 rooms. Nothing here is part of the game, and nothing in the game is changed.
-The sounds and music are made by code: no recordings, no services. The voices
-are finished files the owner chose ([VOICES.md](VOICES.md)).
+The sounds and music are made by code, but for the thunder and the rain, which
+are recordings (`sound/recordings/`). The voices are finished files the owner
+chose ([VOICES.md](VOICES.md)).
 
 ```bash
 npx tsx scripts/series/stills.mts <folder> 7.4 11.8      # look at moments
@@ -19,6 +20,7 @@ npx tsx scripts/series/check-order.mts                   # does anything lie ove
 npx tsx scripts/series/check-build.mts                   # is each arm, leg, shadow and torso built right (--poses: on the sheets)
 npx tsx scripts/series/check-step-sounds.mts             # do steps sound when feet come down
 npx tsx scripts/series/check-mix.mts <work>              # beds and cartoon sounds against the voices
+npx tsx scripts/series/check-weather.mts <work>          # is the thunder with its flash, off the words, not too loud
 npx tsx scripts/series/check-blinks.mts                  # does a change of face open shut eyes
 npx tsx scripts/series/check-steps.mts                   # does a foot slide over the ground, a walk leave it, a run stay on it
 ```

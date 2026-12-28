@@ -160,13 +160,13 @@ const facesUs = (t: number) => together(t) && t < NINE.whispers + 0.25;
 const placedAt = (t: number): Placed[] =>
   (together(t) ? lookingCast(t) : wakingCast(t)).filter(
     ({ id }) =>
-      // (Only an ear of it would be at the edge of the other two's picture.)
-      (id !== "mossloth" || !together(t) || t >= NINE.mossloths) &&
-      // (Then the picture is in on that one.)
-      (id === "pyranda" || t < NINE.toPyranda),
+      // (In on that one.)
+      (t < NINE.toPyranda || id === "pyranda") &&
+      // (The first two answer: the third is past the picture's edge.)
+      (id !== "mossloth" || !together(t) || t >= NINE.mossloths),
   );
 
-/** Not a grain of chalk on any of the six. */
+/** Not a grain of chalk on any of them. */
 const GLINTS: readonly {
   who: "voltkit" | "pyranda" | "mossloth";
   arm: ArmPart;

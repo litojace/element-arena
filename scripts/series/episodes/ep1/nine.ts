@@ -130,9 +130,9 @@ export const NINE_IT_IS: SceneScript = {
     { kind: "sleep-breath", at: 0, for: 3.6, loud: 0.8 },
     { kind: "startled", at: NINE.wakes + 0.02 },
     // Each head shakes in its own way; the slowest comes last.
-    { kind: "shake-quick", at: NINE.all },
-    { kind: "shake-rattle", at: 10.94 },
-    { kind: "shake-creak", at: 12.74 },
+    { kind: "shake-quick", at: NINE.shakes.voltkit.at },
+    { kind: "shake-rattle", at: NINE.shakes.pyranda.at },
+    { kind: "shake-creak", at: NINE.shakes.mossloth.at },
     // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
     { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
   ],

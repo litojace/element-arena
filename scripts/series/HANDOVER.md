@@ -194,6 +194,7 @@ the game.
 npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-mix.mts <work>
+npx tsx scripts/series/check-weather.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-seats.mts
@@ -411,10 +412,9 @@ Push each finished part at once. Shot numbers are those of
 
 ### 28 Dec: who does what now
 
-- **The arms, legs, faces and poses** are redrawn on
-  `claude/series-ep1-arms-1798453`, for every shot, on the times of
-  [shots.md](episodes/ep1/shots.md). Nobody else edits the `*-stage.ts` files
-  until the two branches are joined.
+- **The arms, legs, faces and poses** were redrawn on
+  `claude/series-ep1-arms-1798453` (docs/series/arm-guide.md, leg-guide.md) and
+  are joined here. `props/built-arm.ts` is the one way to draw an arm.
 - **Camera, order, times, sound and scenery** stay on this branch. Seven more
   lines are in (`episodes/ep1/takes/takes.json`), and the film may be 2:55.
 - **Scenery added:** the round window at night (`props/night-window.ts`, with
@@ -428,6 +428,6 @@ Push each finished part at once. Shot numbers are those of
   picks the numbers: change `TAKES`, render the sound, run `check-weather.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
-- **Next:** join the branches, then the sound, every check over the whole film,
+- **Next:** the sound, every check over the whole film,
   and one low-size moving cut to the coordinator. The full render only after
   their yes.
