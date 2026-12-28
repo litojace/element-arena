@@ -16,7 +16,7 @@ import { newCanvas, put } from "./paint";
 import type { Placed } from "./stage";
 
 /** A champion's height in rig units. */
-const RIG_TALL = 85;
+export const RIG_TALL = 85;
 /** Rig units an art unit: what is drawn in the champions' own art units. */
 export const ART_IN_RIG = 0.5;
 /** And one of the body's own art, which the finished picture draws smaller

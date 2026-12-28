@@ -1,7 +1,9 @@
 /** Where everyone stands in the first knock, and what they do. */
 import type { CharacterId } from "@arena/shared";
 import type { ArmPose } from "../../engine/arms";
+import { gaitAt, STANDING, stepsOver } from "../../engine/gait";
 import type { Placed, SceneFilm } from "../../engine/stage";
+import { RIG_TALL } from "../../engine/studio";
 import { bump, ease, jolt, mix } from "../../engine/time";
 import type { Cling } from "../../props/cling";
 import { POLE, TABLE } from "../../props/furniture";
@@ -18,13 +20,28 @@ const HUNG = 712;
 const [rap1, rap2] = BEATS.raps;
 const [reply1, reply2] = BEATS.replies;
 
-/** It leans over from there; to rap on the lid it comes a step nearer. */
-const leansOver = (t: number) => ease(t, 16.15, 16.95);
-const mosslothAt = (t: number) => ({
-  x: mix(486, 540, leansOver(t)),
-  y: 563,
-  tall: tallAt(566),
+/** To rap on the lid Mossloth comes nearer, by steps of its own. */
+const COMES = { from: 16.05, to: 17, x: 540, steps: 2 } as const;
+const MOSSLOTH = { y: 563, tall: tallAt(566) } as const;
+const MOSSLOTH_SIZE = MOSSLOTH.tall / RIG_TALL,
+  MOSSLOTH_WAITS = COMES.x - COMES.steps * STANDING * MOSSLOTH_SIZE;
+const NEARER = stepsOver({
+  ...{ from: MOSSLOTH_WAITS, to: COMES.x, size: MOSSLOTH_SIZE },
+  lifts: 1.8,
 });
+const mosslothAt = (t: number) => ({
+  ...MOSSLOTH,
+  x: mix(MOSSLOTH_WAITS, COMES.x, ease(t, COMES.from, COMES.to)),
+});
+/** Its steps while it is on its way. */
+const mosslothsGait = (t: number) =>
+  t >= COMES.from && t < COMES.to
+    ? gaitAt(
+        NEARER,
+        { x: mosslothAt(t).x, y: MOSSLOTH.y, size: MOSSLOTH_SIZE },
+        "right",
+      )
+    : undefined;
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
   return [
@@ -55,6 +72,7 @@ function placedAt(t: number): Placed[] {
       before: false,
       shadow: true,
       arms: mosslothsArms(t),
+      legs: mosslothsGait(t)?.legs,
     },
     {
       id: "pyranda",
@@ -204,6 +222,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
     mouth: speaks(t, "mossloth") ?? "own",
     act(s) {
       alive(s, t, 1.35, 1.1);
+      s.move(0, -(mosslothsGait(t)?.rise ?? 0));
       const p = s.p;
       // It has not moved. It turns its ear to the box, long after the fact.
       const listens = ease(t, 18.8, 19.1) * (1 - ease(t, 20.1, 20.4));

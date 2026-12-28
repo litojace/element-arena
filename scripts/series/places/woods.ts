@@ -108,7 +108,7 @@ const PINES = [
   [30, 622, 430],
   [470, 610, 380],
   [860, 618, 420],
-  [1130, 612, 390],
+  [1348, 612, 390],
 ] as const;
 
 /** The grass from `y` to the pictures' foot, over and over below it, every
@@ -149,7 +149,7 @@ function paintLand() {
     for (const [x, y, s] of [
       [260, 640, 24],
       [690, 636, 20],
-      [1290, 644, 26],
+      [1170, 644, 26],
     ])
       bush(c, from + x, y, s, x);
     rock(c, from + 610, 846, 26, 8);

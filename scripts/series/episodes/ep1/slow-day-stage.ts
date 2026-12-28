@@ -5,37 +5,55 @@ import {
   alive,
   blinks,
   effort,
+  onItsWay,
   seated,
-  stride,
   type Speaks,
 } from "../../engine/acting";
 import type { ArmPose } from "../../engine/arms";
+import { gaitAt, STANDING, stepsOver, type Gait } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
+import { RIG_TALL } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
 import { SLOW } from "./slow-day";
 
 const FEET = 612;
-/** Voltkit's way along the table: from, to, and the x they go to. */
+/** Voltkit's size there, and one of its steps. */
+const VOLTKIT_SIZE = tallAt(592) / RIG_TALL,
+  STEP = STANDING * VOLTKIT_SIZE;
+/** Its way along the table: two steps, two back, and one more. */
+const START_X = 562;
 const PACES = [
-  { from: 0, to: 0.95, x: 588 },
-  { from: 1.15, to: 2.15, x: 564 },
-  { from: 2.35, to: 3.5, x: 577 },
-] as const;
-const START_X = 564;
-function paceAt(t: number) {
+  { from: 0, to: 1, x: START_X + 2 * STEP },
+  { from: 1.15, to: 2.2, x: START_X },
+  { from: 2.35, to: 3.2, x: START_X + STEP },
+].map((pace, i, all) => ({
+  ...pace,
+  way: stepsOver({
+    ...{ from: all[i - 1]?.x ?? START_X, to: pace.x, size: VOLTKIT_SIZE },
+  }),
+}));
+function paceAt(t: number): {
+  x: number;
+  facing: "left" | "right" | "down";
+  gait?: Gait;
+} {
   let x: number = START_X;
   for (const p of PACES) {
     if (t < p.from) break;
     const k = clamp((t - p.from) / (p.to - p.from));
-    if (k < 1)
-      return { x: mix(x, p.x, k), way: Math.sign(p.x - x), walks: true };
+    if (k < 1) {
+      const at = mix(x, p.x, k),
+        facing = p.x > x ? "right" : "left";
+      const here = { x: at, y: TABLE.top + 5, size: VOLTKIT_SIZE };
+      return { x: at, facing, gait: gaitAt(p.way, here, facing) };
+    }
     x = p.x;
   }
-  return { x, way: 0, walks: false };
+  return { x, facing: "down" };
 }
 
 /** Behind the table's right end: standing there, and down behind the bag but
@@ -57,6 +75,8 @@ const VOLTKIT_BACK = { near: 524, wide: 570 } as const;
 const MOSSLOTH_X = 436;
 /** How far it has edged along behind the table, to be hidden whole. */
 const sidles = (t: number) => ease(t, SLOW.sinks - 0.25, SLOW.sinks + 0.2);
+/** One hop sideways, and how high it is off the floor, in rig units. */
+const hops = (t: number) => 26 * sidles(t) * (1 - sidles(t));
 /** How far Pyranda has sunk behind the bag, 0 to 1. */
 const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
@@ -100,7 +120,7 @@ const folds = (t: number) =>
   ease(t, SLOW.stops, SLOW.stops + 0.35) * (1 - held(t));
 function voltkitsArms(t: number): ArmPose[] {
   const k = folds(t);
-  if (paceAt(t).walks || k < 0.02) return [];
+  if (paceAt(t).gait || k < 0.02) return [];
   const fold = (arm: "armL" | "armR", x: number, y: number): ArmPose => {
     const side = arm === "armL" ? -1 : 1;
     return {
@@ -139,6 +159,7 @@ const allAt = (t: number): Placed[] => [
     before: true,
     shadow: true,
     arms: voltkitsArms(t),
+    legs: isDown(t) ? undefined : paceAt(t).gait?.legs,
   },
   {
     id: "mossloth",
@@ -156,6 +177,7 @@ const allAt = (t: number): Placed[] => [
       mix(PYRANDA.stands, PYRANDA.sunk, sunk(t)) +
       (PYRANDA.startled - PYRANDA.sunk) * held(t),
     tall: tallAt(590),
+    rise: hops(t),
     hiddenBelow: sunk(t) > 0 ? TABLE.top : undefined,
     holds: {
       ...{ what: "chestnuts", x: 0, y: 9 },
@@ -168,19 +190,19 @@ const allAt = (t: number): Placed[] => [
 ];
 
 function voltkit(t: number, speaks: Speaks): Acting {
-  const { way, walks } = paceAt(t);
+  const { facing, gait } = paceAt(t);
   return {
-    facing: walks ? (way > 0 ? "right" : "left") : "down",
+    facing,
     mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
       alive(s, t, 3.1, 1 - held(t));
       const says = effort(speaks, t, "voltkit");
       s.p.head.y -= 1.2 * says;
-      if (walks) {
-        stride(s, t, 4.4, 0.4);
+      if (gait) {
+        onItsWay(s, gait);
         // Both paws behind its back, like the boss.
         s.p.armL.rotation = s.p.armR.rotation = 0.95 * s.side;
-        s.p.tail.rotation = Math.sin(t * 11) * 0.12;
+        s.p.tail.rotation = gait.swing * 0.12;
       } else {
         s.p.tail.rotation = Math.sin(t * 3.6) * 0.12 * (1 - held(t));
       }
@@ -247,7 +269,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.p.ears.rotation =
         0.04 * Math.sin(t * 2) + 0.24 * Math.max(thunder, caught);
       const start = jolt(t, SLOW.thunder, 30, 6);
-      s.move(0, -4 * Math.max(0, start));
+      s.move(0, -4 * Math.max(0, start) - hops(t));
       s.squash(1 - 0.04 * start, 1 + 0.06 * start);
       s.shut(blinks(t, [1.9, 6.2, 8.1, 10.9]));
     },

@@ -56,6 +56,11 @@ export interface Placed {
   arms?: readonly ArmPose[];
   /** And its legs, both or none, as the arms (engine/legs.ts). */
   legs?: readonly LegPose[];
+  /** How high it is over the ground on its way, in rig units: its shadow stays
+   *  there, and shrinks. */
+  rise?: number;
+  /** Its feet slide on the ground, and raise its dust: a stop. */
+  skids?: boolean;
   /** How far down on its seat it is, 0 to 1: from the side its legs then lie
    *  along the ground. (Its body: `seated` in acting.ts.) */
   sits?: number;

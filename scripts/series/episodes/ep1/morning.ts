@@ -12,7 +12,7 @@ export const MORNING: Rgb = [1, 0.98, 0.94];
 export const SITS = {
   voltkit: { x: 1529, y: CAMP.voltkit.y },
   pyranda: { x: 1652, y: CAMP.pyranda.y },
-  mossloth: { x: MOSSLOTH_AT.second - 22, y: ROAD_Y },
+  mossloth: { x: MOSSLOTH_AT.second - 26, y: ROAD_Y },
 } as const;
 
 /** The bag of chestnuts, on the road by the box. */

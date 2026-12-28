@@ -2,6 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { MoveStage } from "../../../apps/client/src/animation/champion-moves";
 import { seatPose } from "../../../apps/client/src/animation/champion-sits";
+import type { Gait } from "./gait";
 import type { SceneScript } from "./scene";
 import { mouthAt } from "./speech";
 import type { Mouth } from "./talking-heads";
@@ -34,14 +35,12 @@ export const speaking =
   (t, id) =>
     mouthAt(t, id, script.lines) ?? mouthAt(t, id, script.screams);
 
-/** One step after another: `steps` a second, `wide` as the legs swing. */
-export function stride(s: MoveStage, t: number, steps: number, wide = 0.5) {
-  const swing = Math.sin(t * Math.PI * steps);
-  s.p.legL.rotation = -swing * wide;
-  s.p.legR.rotation = swing * wide;
+/** On its way: up and down with its steps, its arms against its legs, `wide`
+ *  as they swing. (Its legs: the way's own, engine/gait.ts.) */
+export function onItsWay(s: MoveStage, { rise, swing }: Gait, wide = 0.5) {
   s.p.armL.rotation += swing * wide * 0.9;
   s.p.armR.rotation -= swing * wide * 0.9;
-  s.move(0, -Math.abs(Math.cos(t * Math.PI * steps)) * wide * 5);
+  s.move(0, -rise);
 }
 /** How much further down a body goes for its bottom to be on the ground its
  *  feet stood on (GROUND in engine/legs.ts), in rig units: the game's rests on

@@ -1,9 +1,11 @@
 /** At the door: nobody, then the three of them round the box. */
 import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
+import { gaitAt, STANDING, stepsOver, type Gait } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
+import { RIG_TALL } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR } from "./at-the-door";
@@ -51,6 +53,29 @@ const alone = (t: number) => during(t, AT_DOOR.toTag, AT_DOOR.toTen);
 /** Close on Mossloth: Pyranda is further off, out of the picture. */
 const onMossloth = (t: number) => during(t, AT_DOOR.toMossloth, AT_DOOR.toLift);
 
+/** The two that come right up to it: from when to when, and where to; Pyranda
+ *  in two small steps, Mossloth in one of its own. */
+const COMING_SIZE = tallAt(622) / RIG_TALL;
+const coming = (from: number, to: number, x: number, start: number) => ({
+  ...{ from, to, x, start },
+  way: stepsOver({ from: start, to: x, size: COMING_SIZE, lifts: 1.8 }),
+});
+const COMES = {
+  pyranda: coming(8, 10.1, 752, 752 + 2 * STANDING * COMING_SIZE),
+  mossloth: coming(8.6, 12.4, 512, 512 - STANDING * COMING_SIZE),
+} as const;
+type Comer = keyof typeof COMES;
+const comerX = (id: Comer, t: number) => {
+  const { from, to, x, start } = COMES[id];
+  return mix(start, x, ease(t, from, to));
+};
+/** Its steps while it is on its way. */
+function comerGait(id: Comer, t: number): Gait | undefined {
+  const { from, to, way } = COMES[id];
+  if (!during(t, from, to)) return undefined;
+  const at = { x: comerX(id, t), y: FEET, size: COMING_SIZE };
+  return gaitAt(way, at, id === "pyranda" ? "left" : "right");
+}
 /** Pyranda creeps up on the right; for the ten, right up beside it. */
 function pyrandaAt(t: number): Placed {
   const bag = { what: "chestnuts", x: 6.4, y: 8, turn: 0.1 } as const;
@@ -66,30 +91,30 @@ function pyrandaAt(t: number): Placed {
       holds: { ...bag, x: 5.4, squeezed: 0.12, hugged: true },
       arms: [toTheTen(t)],
     };
-  const comes = 1 - ease(t, 8, 10.1);
   return {
     id: "pyranda",
-    x: lifts(t) ? 764 : onMossloth(t) ? 792 : 752 + 20 * comes,
+    x: lifts(t) ? 764 : onMossloth(t) ? 792 : comerX("pyranda", t),
     y: FEET,
     tall: tallAt(622),
     before: true,
     shadow: true,
     holds: { ...bag, squeezed: 0.06, hugged: true },
+    legs: comerGait("pyranda", t)?.legs,
   };
 }
 /** Mossloth, the last to come right up to it, on the left. */
 function mosslothAt(t: number): Placed {
-  const comes = 1 - ease(t, 8.6, 12.4);
   const away = atTheTen(t) ? 190 : lifts(t) ? 122 : onMossloth(t) ? 18 : 0;
   // At the end it stands on this side of the open door's foot.
   const y = lifts(t) ? 670 : FEET;
   return {
     id: "mossloth",
-    x: 512 - 22 * comes - away,
+    x: comerX("mossloth", t) - away,
     y,
     tall: tallAt(y),
     before: true,
     shadow: true,
+    legs: comerGait("mossloth", t)?.legs,
   };
 }
 /** Voltkit, up from behind the box; at the end, at its left corner. */
@@ -171,7 +196,6 @@ function liftsCorner(t: number, speaks: Speaks): Acting {
   };
 }
 function pyranda(t: number, speaks: Speaks): Acting {
-  const walks = during(t, 8, 10.1);
   const reads = ease(t, 10.1, 10.6) * (1 - ease(t, 12.8, 13));
   const reaches = atTheTen(t) ? ease(t, 17.85, 18.5) : 0;
   return {
@@ -179,9 +203,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
     mouth: speaks(t, "pyranda") ?? "own",
     act(s) {
       alive(s, t, 3, 0.9);
-      const creeps = walks ? Math.sin(t * Math.PI * 3.4) * 0.3 : 0;
-      s.p.legL.rotation = creeps;
-      s.p.legR.rotation = -creeps;
+      s.move(0, -(comerGait("pyranda", t)?.rise ?? 0));
       s.spin(-0.09 * reads - 0.04 * reaches);
       s.p.head.y += 1.6 * reads;
       // Ears back, tail stiff and shaking.
@@ -195,7 +217,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
   };
 }
 function mossloth(t: number, speaks: Speaks): Acting {
-  const walks = during(t, 8.6, 12.4);
   // Out at the step; then, as slowly, down to the box.
   const looksOut = 1 - ease(t, 22.25, 22.65);
   return {
@@ -203,9 +224,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
     mouth: speaks(t, "mossloth") ?? "own",
     act(s) {
       alive(s, t, 1.35, 1.1);
-      const step = walks ? Math.sin(t * Math.PI * 1.1) * 0.22 : 0;
-      s.p.legL.rotation = step;
-      s.p.legR.rotation = -step;
+      s.move(0, -(comerGait("mossloth", t)?.rise ?? 0));
       if (t >= AT_DOOR.toMossloth) {
         s.p.head.rotation += -0.12 * looksOut + 0.1 * (1 - looksOut);
         s.p.head.y += 1.6 * (1 - looksOut);

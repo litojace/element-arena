@@ -4,19 +4,28 @@ import {
   alive,
   blinks,
   effort,
+  onItsWay,
   seated,
-  stride,
   type Speaks,
 } from "../../engine/acting";
 import type { ArmPose } from "../../engine/arms";
+import {
+  gaitAt,
+  pushesOf,
+  runOver,
+  skiddingLegs,
+  type Gait,
+} from "../../engine/gait";
+import { legsBetween } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import type { BoxPose } from "../../engine/studio";
+import { RIG_TALL, type BoxPose } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawSlowBubble } from "../../props/skills";
+import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { paintSprig } from "../../props/sprig";
 import { SLOTH } from "./sloth-time";
 import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
@@ -25,14 +34,15 @@ const TALL = tallAt(ROAD_Y);
 const MOSSLOTH = { x: MOSSLOTH_AT.then, y: ROAD_Y } as const;
 
 /** Voltkit had to get up first: it skids in after Pyranda. */
-const LATE = 0.3;
+const LATE = 0.22;
 /** Whoever turns round shows its front on the way. */
 const TURNS_S = 0.17;
-/** How far they still have to run, 1 to 0. */
-const comesBack = (t: number, late: number) =>
-  1 - clamp((t - SLOTH.gathers - late) / (SLOTH.here - SLOTH.gathers - LATE));
+/** How far they still have to run, 1 to 0, and how long that takes. */
+const RUNS_S = SLOTH.here - SLOTH.gathers - LATE;
+const comesBack = (t: number, late: number, takes = RUNS_S) =>
+  1 - clamp((t - SLOTH.gathers - late) / takes);
 /** Running, and slowing down over the last steps. */
-const slowing = (left: number) => left * (0.55 + 0.45 * left);
+const slowing = (left: number) => left * (0.3 + 0.7 * left);
 /** Where Voltkit stands, behind the box: high enough to show its chest. */
 const VOLTKIT = { x: LANDING.x + 16, y: ROAD_Y - 50, tall: 200 } as const;
 /** They come back up the road's far side, behind Mossloth and the box. */
@@ -42,15 +52,52 @@ const BACK_FROM = { voltkit: 340, pyranda: 450 } as const;
  *  its feet, turns round to the box and drops down by it. */
 const PYRANDA_STOPS = LANDING.x - 144;
 /** It was off first. */
-const EARLY = 0.32;
-const PUTS = { from: SLOTH.here - LATE - EARLY - 0.1, to: SLOTH.here - 0.36 };
+const EARLY = 0.5;
+const pyrandasLeft = (t: number) =>
+  comesBack(t, -EARLY, SLOTH.here - 0.6 - SLOTH.gathers + EARLY);
+const PUTS = { from: SLOTH.here - 0.68, to: SLOTH.here - 0.36 };
 const TURNS = { from: PUTS.to + 0.04, to: PUTS.to + 0.04 + TURNS_S };
 const KNEELS = { from: TURNS.from + 0.05, to: SLOTH.here + 0.32 };
 function pyrandaAt(t: number) {
-  const x = PYRANDA_STOPS + BACK_FROM.pyranda * slowing(comesBack(t, -EARLY));
-  const round = 1 - clamp((x - PYRANDA_STOPS) / 50);
-  const y = mix(FAR_SIDE, ROAD_Y + 4, ease(round, 0, 1));
+  const x = PYRANDA_STOPS + BACK_FROM.pyranda * slowing(pyrandasLeft(t)),
+    y = roundTheEnd(x);
   return { x, y, tall: tallAt(y) };
+}
+/** Along the road's far side, and to this one round the box's end. */
+const roundTheEnd = (x: number) =>
+  mix(ROAD_Y + 4, FAR_SIDE, ease((x - PYRANDA_STOPS) / 190, 0, 1));
+/** Quick steps, shorter and shorter, until it stands there. */
+const PYRANDAS_WAY = runOver({
+  ...{ from: PYRANDA_STOPS + BACK_FROM.pyranda + 200, to: PYRANDA_STOPS },
+  ...{ size: TALL / RIG_TALL, step: 27, reach: 7, rises: 2.6, stops: true },
+  ground: roundTheEnd,
+});
+const pyrandasGait = (t: number) => {
+  const { x, y, tall } = pyrandaAt(t);
+  return gaitAt(PYRANDAS_WAY, { x, y, size: tall / RIG_TALL }, "left");
+};
+const voltkitsX = (t: number) =>
+  VOLTKIT.x + BACK_FROM.voltkit * slowing(comesBack(t, LATE));
+/** The last of its way it slides, heels ahead of it. */
+const SKIDS_FROM = VOLTKIT.x + 62;
+const skids = (t: number) =>
+  ease((SKIDS_FROM - voltkitsX(t)) / 14, 0, 1) *
+  (comesBack(t, LATE) > 0 ? 1 : 0);
+const VOLTKITS_WAY = runOver({
+  ...{ from: VOLTKIT.x + BACK_FROM.voltkit + 200, to: SKIDS_FROM - 60 },
+  ...{ size: VOLTKIT.tall / RIG_TALL, step: 27, reach: 7.6, rises: 3 },
+});
+function voltkitsGait(t: number): Gait {
+  const at = { x: voltkitsX(t), y: VOLTKIT.y, size: VOLTKIT.tall / RIG_TALL },
+    gait = gaitAt(VOLTKITS_WAY, at, "left"),
+    k = skids(t);
+  if (!k) return gait;
+  return {
+    ...gait,
+    rise: gait.rise * (1 - k),
+    swing: gait.swing * (1 - k),
+    legs: legsBetween(gait.legs, skiddingLegs("left"), k),
+  };
 }
 /** The bag comes along in both arms, and is put down before it turns. */
 function bagOf(t: number): Placed["holds"] {
@@ -80,14 +127,23 @@ const allAt = (t: number): Placed[] => [
         {
           id: "voltkit",
           ...VOLTKIT,
-          x: VOLTKIT.x + BACK_FROM.voltkit * slowing(comesBack(t, LATE)),
+          x: voltkitsX(t),
           shadow: true,
+          ...(comesBack(t, LATE) > 0 && {
+            legs: voltkitsGait(t).legs,
+            rise: voltkitsGait(t).rise,
+            skids: skids(t) > 0,
+          }),
           arms: onHips(t),
         },
         {
           id: "pyranda",
           ...pyrandaAt(t),
           shadow: true,
+          ...(t < TURNS.from && {
+            legs: pyrandasGait(t).legs,
+            rise: pyrandasGait(t).rise,
+          }),
           sits: ease(t, KNEELS.from, KNEELS.to),
           holds: bagOf(t),
           arms: overIt(t),
@@ -147,12 +203,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
       mouth: "agape",
       act(s) {
         // Its last steps are a skid: heels down, leaning back.
-        const skids = 1 - ease(running, 0.12, 0.34);
-        stride(s, t, 6, (0.2 + 0.6 * running) * (1 - skids));
-        s.p.legL.rotation -= 0.4 * skids;
-        s.p.legR.rotation -= 0.25 * skids;
-        s.spin(0.12 * running * (1 - skids) - 0.13 * skids);
-        s.p.tail.rotation = 0.2 + 0.14 * Math.sin(t * 9);
+        const slides = skids(t),
+          gait = voltkitsGait(t);
+        onItsWay(s, gait, 0.7);
+        s.spin(0.12 * (1 - slides) - 0.16 * slides * ease(running, 0, 0.12));
+        s.p.tail.rotation = 0.2 + 0.14 * gait.swing;
       },
     };
   const says = effort(speaks, t, "voltkit"),
@@ -178,7 +233,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
   };
 }
 function pyranda(t: number, speaks: Speaks): Acting {
-  const comes = comesBack(t, -EARLY),
+  const comes = pyrandasLeft(t),
     bends = ease(t, PUTS.from, PUTS.to) * (1 - ease(t, PUTS.to, TURNS.to)),
     relief = ease(t, SLOTH.relief, SLOTH.relief + 0.5);
   return {
@@ -191,7 +246,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
           ? "eek"
           : "own"),
     act(s) {
-      if (comes > 0) stride(s, t, 5.4, 0.15 + 0.63 * comes);
+      if (comes > 0) onItsWay(s, pyrandasGait(t), 0.6);
       else {
         seated(s, "pyranda", ease(t, KNEELS.from, KNEELS.to));
         alive(s, t, mix(6, 2.6, relief), 1 + 0.5 * bump(t, 11.6, 12.8));
@@ -275,6 +330,16 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   };
 }
 
+/** A puff at its heels every so often while it slides, left behind. */
+function slideDust(t: number) {
+  const EVERY = 0.05;
+  return Array.from(
+    { length: Math.ceil(PUFF_LASTS / EVERY) },
+    (_, i) => (Math.floor(t / EVERY) - i) * EVERY,
+  )
+    .filter((at) => skids(at) > 0.5)
+    .map((at) => ({ x: voltkitsX(at) - 14, y: VOLTKIT.y + 2, age: t - at }));
+}
 /** A bit of green on its way from the lid's edge to the moss. */
 const SLIPS = { from: SLOTH.lands + 0.1, to: SLOTH.lands + 0.82 } as const;
 
@@ -283,11 +348,22 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
   async open(studio) {
     const sprig = await paintSprig();
     const { c } = studio;
+    /** What their feet raise, and what Voltkit's slide does. */
+    const dust = (t: number) => [
+      ...pushesOf(PYRANDAS_WAY, t, PUFF_LASTS, (at) =>
+        here(at) ? pyrandaAt(at).x : undefined,
+      ),
+      ...pushesOf(VOLTKITS_WAY, t, PUFF_LASTS, (at) =>
+        here(at) && !skids(at) ? voltkitsX(at) : undefined,
+      ).map((it) => ({ ...it, y: VOLTKIT.y })),
+      ...slideDust(t),
+    ];
     const things = (t: number): Thing[] => {
       const box = boxAt(t);
       // In the air its shadow waits for it on the road.
       const near = clamp((box.y - 420) / (LANDING.y - 420));
       const out: Thing[] = [
+        { y: FAR_SIDE - 20, draw: () => drawPuffs(c, dust(t)) },
         {
           y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,
           draw: () =>

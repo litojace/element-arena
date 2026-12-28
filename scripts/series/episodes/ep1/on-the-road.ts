@@ -21,13 +21,13 @@ export const ROAD = {
   trip: 9.4,
   flies: 9.62,
   /** How fast the two of them go, looking at each other. */
-  speed: 96,
+  speed: 160,
   seconds: 11.7,
 } as const;
 const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
 /** The camera beside the two of them, when Voltkit turns round; and there it
  *  stays. */
-export const AT_TURN = ROOT_X - 135;
+export const AT_TURN = ROOT_X - 158;
 const STAYS = { at: ROAD.flies + 0.45, x: ROOT_X - 36 } as const;
 /** The camera runs along at one speed. */
 const run = (

@@ -4,11 +4,11 @@
 export const ROAD_Y = 732;
 export const LOOK = 566;
 /** The root over the road, from the foot of a big pine further on. */
-export const ROOT_X = 2022;
+export const ROOT_X = 2240;
 /** The stump's foot, by the road's far edge, where the day ends. */
 export const STUMP = { x: 1742, y: 690 } as const;
 /** Mossloth's whole day: before its first step, after it, after its second. */
-export const MOSSLOTH_AT = { first: 1346, then: 1370, second: 1394 } as const;
+export const MOSSLOTH_AT = { first: 1342, then: 1370, second: 1398 } as const;
 /** Where the box comes down, right behind Mossloth's back. */
 export const LANDING = { x: 1248, y: ROAD_Y + 6 } as const;
 /** Where the day ends: they sleep there, and wake there. */

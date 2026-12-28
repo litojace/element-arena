@@ -7,9 +7,15 @@ import { mix } from "./time";
  *  wide the shade is once it does, and while it is still held. */
 const BAG = { foot: 7.4, standing: 17, held: 23, dark: 0.3 } as const;
 
+/** How much of a shadow goes with each rig unit its owner is off the ground. */
+const FADES = 0.06;
+
 /** Under whoever stands there, and under the bag it puts down. */
 export function shadeGround(studio: Studio, p: Placed, dark: number) {
-  if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, dark);
+  if (p.shadow) {
+    const up = 1 - FADES * Math.max(0, p.rise ?? 0);
+    studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34 * up, dark * up);
+  }
   shadeUnderBag(studio, p);
 }
 /** Faint and wide as soon as the bag starts down, dark and small when it is

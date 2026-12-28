@@ -79,6 +79,16 @@ function smooth(points: readonly Point[]): Point[] {
 }
 export const MIDDLE = smooth(BENDS);
 
+/** How high in the picture the road's middle is, on the stretch that runs
+ *  across it before the door: whoever walks there goes along it. */
+export function roadAt(x: number) {
+  const next = MIDDLE.findIndex((it) => it.x >= x),
+    b = MIDDLE[next],
+    a = MIDDLE[next - 1];
+  if (!a || !b) throw new Error(`The road does not run across at x ${x}`);
+  return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1);
+}
+
 /** The road between two lines, each so far off its middle: -1 its left edge,
  *  1 its right one. */
 export function strip(from: number, to: number): Point[] {

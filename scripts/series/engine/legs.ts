@@ -31,6 +31,8 @@ export interface LegPose {
   sole?: number;
   /** Over its own body; the rest go under it. */
   near?: boolean;
+  /** On the ground, where it stays (engine/gait.ts). */
+  down?: boolean;
   /** Down on its seat: it goes where the body's bottom goes. */
   seated?: boolean;
 }
@@ -86,9 +88,9 @@ export function bendLeg(studio: Studio, p: Placed, pose: LegPose) {
 export const GROUND = 2.2;
 /** Where the game hangs its legs, standing: from the side the far one ahead,
  *  from the front one on each side (animation/assets.ts, the pivots). */
-const HIPS = { side: 5.2, front: 7.3, up: -8.8 } as const;
+export const HIPS = { side: 5.2, front: 7.3, up: -8.8 } as const;
 /** An ankle over a sole that is flat on the ground. */
-const FLAT = GROUND - LEG.ankle;
+export const ANKLE_FLAT = GROUND - LEG.ankle;
 
 /** How far a sitter's toes lean away from its body. */
 const TOES_OUT = 0.3;
@@ -120,7 +122,7 @@ export function sittingLegs(facing: "left" | "right", k: number): LegPose[] {
       },
       foot: {
         x: ahead * mix(stands, sits.ahead + THIGH, k),
-        y: mix(FLAT, GROUND - sits.up - HEEL_UP, k),
+        y: mix(ANKLE_FLAT, GROUND - sits.up - HEEL_UP, k),
       },
       knee: ahead > 0 ? -1 : 1,
       toes: ahead,
@@ -152,42 +154,6 @@ export const sittingLegsToUs = (): LegPose[] =>
     };
   });
 
-/** Seen from the side, how far the hips of one who runs swing along with its
- *  legs. */
-const SWINGS = 3.8;
-/** How far a foot goes to the front and to the back of its hip, how high it
- *  comes on its way forward and at its last push, and how far its sole tips:
- *  heel first in front, on its toes behind. */
-const STRIDES = { long: 5.4, lifts: 2.4, pushes: 1.6, heel: 0.5 } as const;
-/** Running, seen from the side: one foot pushes off behind while the other
- *  comes up in front. At `phase` 0 the far foot lands ahead; 2 PI is both of
- *  them once, and it goes down for one who runs backwards. */
-export function runningLegs(
-  facing: "left" | "right",
-  phase: number,
-  wide = 1,
-): LegPose[] {
-  const ahead = facing === "right" ? 1 : -1;
-  return (["far", "near"] as const).map((which) => {
-    const at = phase + (which === "far" ? 0 : Math.PI),
-      along = Math.cos(at) * wide;
-    return {
-      leg: (which === "near") === ahead > 0 ? "legR" : "legL",
-      hip: { x: ahead * SWINGS * along, y: HIPS.up },
-      foot: {
-        x: ahead * (SWINGS + STRIDES.long) * along,
-        y:
-          FLAT -
-          STRIDES.lifts * wide * Math.max(0, -Math.sin(at)) -
-          STRIDES.pushes * Math.max(0, -along),
-      },
-      knee: ahead > 0 ? -1 : 1,
-      toes: ahead,
-      sole: -ahead * STRIDES.heel * along,
-      near: which === "near",
-    };
-  });
-}
 /** Off the ground, seen from the front: both hang from the hips, bent the
  *  same way, `kicks` one up and the other down. */
 export const hangingLegs = (kicks = 0, wide = 3): LegPose[] =>

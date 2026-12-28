@@ -3,29 +3,38 @@ import {
   alive,
   blinks,
   effort,
+  onItsWay,
   seated,
-  stride,
   type Speaks,
 } from "../../engine/acting";
 import type { ArmPose } from "../../engine/arms";
 import { cameraAt } from "../../engine/camera";
 import {
+  gaitAt,
+  pushesOf,
+  runOver,
+  stepsOver,
+  type Gait,
+  type Way,
+} from "../../engine/gait";
+import {
   hangingLegs,
   legsBetween,
-  runningLegs,
   sittingLegs,
   tuckedLegs,
+  type LegPose,
 } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import type { BoxPose } from "../../engine/studio";
+import { RIG_TALL, type BoxPose } from "../../engine/studio";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
+import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { balancing, balancingToUs } from "./balancing";
-import { ON_THE_ROAD, ROAD } from "./on-the-road";
+import { AT_TURN, ON_THE_ROAD, ROAD } from "./on-the-road";
 import { rootOver } from "./road-things";
 import { MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
 
@@ -82,18 +91,13 @@ const turnsRound = (t: number) => t >= ROAD.turns && t < ROAD.turned;
 const TWISTS = { from: 0.38, to: 0.56 } as const;
 const twists = (t: number) =>
   t >= ROAD.trip && tumble(t) >= TWISTS.from && !facesLeft(t);
-/** Pyranda's legs, both once around, in radians a second. */
-const RUNS = Math.PI * 5.4;
-/** Voltkit skates on its static: long, slow pushes. The last one lands its
- *  far toe under the root. */
-const PUSHES = Math.PI * 3;
-const skates = (t: number) => {
-  const backwards = t < ROAD.trip && facesLeft(t);
-  return runningLegs(
-    backwards ? "left" : "right",
-    (backwards ? -1 : 1) * PUSHES * (t - ROAD.trip),
-  );
-};
+/** Those legs under a body that is so high up. */
+const raised = (legs: readonly LegPose[], up: number) =>
+  legs.map((leg) => ({
+    ...leg,
+    hip: { ...leg.hip, y: leg.hip.y - up },
+    foot: { ...leg.foot, y: leg.foot.y - up },
+  }));
 /** Caught by the toe, it goes on without its foot: so far over, radians. */
 const TIPS = 0.5;
 const tips = (t: number) =>
@@ -116,20 +120,81 @@ const runnerX = (t: number) =>
     ? behindAt(t)
     : coasts(behindAt(ROAD.turns), STOPS.x, 1 - stillRuns(t), SLOWS_S);
 
+const SIZE = TALL / RIG_TALL;
+/** Voltkit on its static: long bounds, off one foot and on to the other, and
+ *  how far such a foot is down, in rig units. */
+const BOUNDS = { size: SIZE, step: 27, reach: 8.6, rises: 3.2 } as const;
+/** Past Mossloth it hardly touches the road. */
+const PAST = runOver({
+  ...{ from: MOSSLOTH_AT.then - 700, to: MOSSLOTH_AT.then + 900 },
+  ...{ ...BOUNDS, size: tallAt(NEAR_SIDE) / RIG_TALL, step: 110 },
+});
+const ALONG = runOver({ from: 1000, to: 2000, ...BOUNDS });
+/** Backwards; and from its last push that way it goes round in the air, comes
+ *  down on one foot, and puts the other under the root. */
+const TURNS_X = besideAt(ROAD.turns),
+  REACH = BOUNDS.reach * SIZE;
+const BACKWARDS = runOver({
+  ...{ ...BOUNDS, from: AT_TURN - 600, backwards: true },
+  to: TURNS_X - (2 * BOUNDS.reach + BOUNDS.step) * SIZE,
+});
+const TO_THE_ROOT: Way = {
+  ...{ goes: 1, reach: REACH, rises: 5, lifts: 3 },
+  prints: [
+    { at: TURNS_X - REACH - 40, far: true },
+    { at: TURNS_X - REACH, far: false },
+    { at: CAUGHT_X - REACH, far: false },
+    { at: CAUGHT_X + REACH, far: true },
+  ],
+};
+/** The way Voltkit is on. */
+function wayAt(t: number, shot = shotAt(t)): Way {
+  if (shot === "steps") return PAST;
+  if (shot === "glides") return ALONG;
+  return t < ROAD.turns ? BACKWARDS : TO_THE_ROOT;
+}
+const gliderGait = (t: number): Gait => {
+  const { x, y } = gliderAt(t);
+  return gaitAt(
+    wayAt(t),
+    { x, y, size: tallAt(y) / RIG_TALL },
+    t < ROAD.trip && facesLeft(t) ? "left" : "right",
+  );
+};
+/** Pyranda after it: short legs, quick steps, shorter and shorter at the end. */
+const AFTER_IT = runOver({
+  ...{ from: AT_TURN - 800, to: STOPS.x, stops: true },
+  ...{ size: SIZE, step: 18, reach: 6.5 },
+});
+const runnerGait = (t: number) =>
+  gaitAt(AFTER_IT, { x: runnerX(t), y: ROAD_Y - 1, size: SIZE }, "right");
+/** Mossloth's one step takes it on by just that. */
+const ONE_STEP = stepsOver({
+  ...{ from: MOSSLOTH_AT.first, to: MOSSLOTH_AT.then },
+  ...{ size: SIZE, lifts: 4 },
+});
+const mosslothX = (t: number) =>
+  mix(MOSSLOTH_AT.first, MOSSLOTH_AT.then, ease(t, ROAD.lifts, ROAD.steps));
+const mosslothGait = (t: number) =>
+  gaitAt(ONE_STEP, { x: mosslothX(t), y: ROAD_Y, size: SIZE }, "right");
+
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
-  const glider = gliderAt(t);
+  const glider = gliderAt(t),
+    { legs, rise, swing } = gliderGait(t);
   const voltkit: Placed = {
     id: "voltkit",
     ...glider,
     tall: tallAt(glider.y),
     shadow: true,
-    // (Toward us, it stands on the rig's own two.)
-    legs: turnsRound(t) ? undefined : skates(t),
+    // (It turns round in the air.)
+    legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
+    rise,
     arms: turnsRound(t)
-      ? balancingToUs(t)
-      : balancing(t, facesLeft(t) ? -1 : 1, {
+      ? balancingToUs()
+      : balancing(swing, facesLeft(t) ? -1 : 1, {
           wave: waves(t),
+          waved: Math.sin(t * 13),
           down: lands(t),
         }),
   };
@@ -137,18 +202,16 @@ function placedAt(t: number): Placed[] {
     return [
       {
         id: "mossloth",
-        x: mix(
-          MOSSLOTH_AT.first,
-          MOSSLOTH_AT.then,
-          ease(t, ROAD.lifts, ROAD.steps),
-        ),
+        x: mosslothX(t),
         y: ROAD_Y,
         tall: TALL,
         shadow: true,
+        legs: mosslothGait(t).legs,
       },
       ...(t > ROAD.whoosh - 0.3 ? [voltkit] : []),
     ];
   if (shot === "glides") return [voltkit];
+  const runs = runnerGait(t);
   const pyranda: Placed = {
     id: "pyranda",
     x: runnerX(t),
@@ -166,10 +229,7 @@ function placedAt(t: number): Placed[] {
     },
     arms: pointingArm(t),
     // (Once it has stopped, the rig's own two stand.)
-    legs:
-      stillRuns(t) > 0.04
-        ? runningLegs("right", RUNS * t, 0.35 + 0.65 * stillRuns(t))
-        : undefined,
+    ...(stillRuns(t) > 0 && { legs: runs.legs, rise: runs.rise }),
   };
   if (t < ROAD.trip) return [pyranda, voltkit];
   // By the toe; then off its feet, over, and down on its seat.
@@ -185,7 +245,7 @@ function placedAt(t: number): Placed[] {
       shadow: falls === 0 || falls === 1,
       legs:
         falls === 0
-          ? skates(ROAD.trip)
+          ? legs
           : twists(t)
             ? hangingLegs(0, 1)
             : legsBetween(
@@ -221,7 +281,8 @@ function pointingArm(t: number): ArmPose[] {
 
 function voltkit(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
-  const says = effort(speaks, t, "voltkit");
+  const says = effort(speaks, t, "voltkit"),
+    { rise, swing } = gliderGait(t);
   if (t < ROAD.trip)
     return {
       facing: turnsRound(t) ? "down" : facesLeft(t) ? "left" : "right",
@@ -229,10 +290,10 @@ function voltkit(t: number, speaks: Speaks): Acting {
         speaks(t, "voltkit") ??
         (t >= ROAD.looksBack ? "eek" : shot === "steps" ? "open" : "own"),
       act(s) {
-        alive(s, t, 4, 0.6);
+        alive(s, t, 4, 0.3);
         s.spin(turnsRound(t) ? 0.03 : 0.13);
-        s.p.tail.rotation = 0.25 + Math.sin(t * 7) * 0.12;
-        s.move(0, -4 + 1.4 * Math.sin(t * 5.2));
+        s.p.tail.rotation = 0.25 + swing * 0.12;
+        s.move(0, -rise);
         s.p.head.y -= says;
         // (Seen from the side, one eye shut is a wink.)
         if (shot === "both") s.shut(bump(t, 5.95, 6.45));
@@ -256,7 +317,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
   };
 }
 function pyranda(t: number, speaks: Speaks): Acting {
-  const runs = stillRuns(t);
+  const runs = stillRuns(t),
+    gait = runnerGait(t);
   const turned = t >= ROUND.to;
   const says = effort(speaks, t, "pyranda");
   return {
@@ -267,7 +329,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       (t >= ROAD.trip ? "agape" : t >= ROAD.sees ? "eek" : "small"),
     act(s) {
       if (runs > 0) {
-        stride(s, t, 5.4, 0.12 + 0.66 * runs);
+        onItsWay(s, gait, 0.12 + 0.66 * runs);
         s.spin(
           0.12 * runs -
             0.1 * bump(t, STOPS.at - 0.4, STOPS.at) +
@@ -278,8 +340,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
       // Hugs the bag as it goes.
       s.p.armR.rotation = turned ? 0.6 : -0.7 + 0.75 * points(t);
       s.p.armL.rotation = turned ? 0.7 : -0.6;
-      s.p.ears.rotation = -0.14 * runs + 0.08 * Math.sin(t * 17) * runs;
-      s.p.tail.rotation = 0.16 + 0.16 * Math.sin(t * 8.5) * runs;
+      s.p.ears.rotation = -0.14 * runs + 0.08 * gait.swing * runs;
+      s.p.tail.rotation = 0.16 + 0.16 * gait.swing * runs;
       s.p.head.y -= 0.8 * says;
       s.shut(blinks(t, [6.1, 11.3]));
     },
@@ -294,9 +356,7 @@ function mossloth(t: number): Acting {
       // One step. It takes its time.
       const lifts =
         ease(t, ROAD.lifts, 1.05) * (1 - ease(t, 1.2, ROAD.steps - 0.2));
-      s.p.legR.rotation -= 0.62 * lifts;
-      s.p.legR.y -= 3 * lifts;
-      s.p.legL.rotation += 0.2 * lifts;
+      s.move(0, -mosslothGait(t).rise);
       s.p.armL.rotation += 0.24 * lifts;
       s.p.armR.rotation -= 0.24 * lifts;
       s.spin(0.05 * lifts);
@@ -318,16 +378,18 @@ function boxAt(
   if (shot === "steps" && t < ROAD.whoosh - 0.3) return undefined;
   if (t < ROAD.trip) {
     const { x, y } = gliderAt(t),
+      { rise, swing } = gliderGait(t),
       side = facesLeft(t)
         ? mix(-1, 1, clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)))
         : 1;
     return {
       ...still,
       x: x + side * TALL * 0.12,
-      y: y - tallAt(y) * 0.86 - 2 * Math.sin(t * 5.2),
+      y: y - tallAt(y) * 0.86 - (rise * tallAt(y)) / RIG_TALL,
       depth: y + 1,
-      tip: side * (0.1 + 0.05 * Math.sin(t * 4.1)),
-      lid: 0.8 * Math.max(0, Math.sin(t * 10.4)),
+      tip: side * (0.1 + 0.05 * swing),
+      // (It hops a little as each foot takes the weight.)
+      lid: 1.1 * Math.max(0, -rise / BOUNDS.rises),
     };
   }
   // Up, over, and back where they came from.
@@ -357,9 +419,23 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
             drawStaticTrail(c, t, (at) =>
               at < ROAD.whoosh - 0.3 || at > ROAD.trip || shotAt(at) !== shot
                 ? undefined
-                : gliderAt(at, shot),
+                : { ...gliderAt(at, shot), from: gliderGait(at).behind },
             ),
         },
+        ...(shot === "both"
+          ? [
+              {
+                y: ROAD_Y - 2,
+                draw: () =>
+                  drawPuffs(
+                    c,
+                    pushesOf(AFTER_IT, t, PUFF_LASTS, (at) =>
+                      at > ROAD.backwards ? runnerX(at) : undefined,
+                    ).map((it) => ({ ...it, y: ROAD_Y })),
+                  ),
+              },
+            ]
+          : []),
       ];
     };
     return openWoods(studio, script, {

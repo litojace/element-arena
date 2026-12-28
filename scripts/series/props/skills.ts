@@ -5,6 +5,7 @@
  */
 import { rng } from "../../../apps/client/src/lobby-dens/kit";
 
+type Point = { readonly x: number; readonly y: number };
 const INK = "#3b2a08";
 /** One small bolt, standing about (x, y). */
 export function bolt(
@@ -44,27 +45,29 @@ export function bolt(
   c.fill();
   c.restore();
 }
-/** Static dropping off a glider: `at` says where its feet were at any time. */
+/** Static off a glider's feet: `at` says where they were at any time, and the
+ *  print it pushed off `from`. The sparks jump there, and stay behind. */
 export function drawStaticTrail(
   c: CanvasRenderingContext2D,
   t: number,
-  at: (t: number) => { x: number; y: number } | undefined,
+  at: (t: number) => (Point & { from: Point }) | undefined,
 ) {
   const EVERY = 0.075,
     LASTS = 0.6;
   for (let i = Math.floor(t / EVERY); i > (t - LASTS) / EVERY; i--) {
     const born = i * EVERY,
-      from = at(born);
+      from = at(born)?.from;
     if (!from) continue;
     const luck = rng(i * 13 + 5);
     const age = (t - born) / LASTS,
-      down = Math.min(1, age / 0.5) ** 2;
+      k = Math.min(1, age / 0.55),
+      hops = 4 * k * (1 - k);
     bolt(
       c,
-      from.x + (luck() - 0.5) * 60,
-      from.y - 34 * (1 - down) - 6 + (luck() - 0.5) * 10,
+      from.x + (luck() - 0.5) * (12 + 44 * k),
+      from.y - 8 - (16 + 18 * luck()) * hops + (luck() - 0.5) * 8,
       0.7 + luck() * 0.8,
-      luck() * 6 + down * 2,
+      luck() * 6 + k * 2,
       Math.min(1, age * 8) * Math.min(1, (1 - age) * 3),
     );
   }

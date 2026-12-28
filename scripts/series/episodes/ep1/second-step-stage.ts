@@ -1,5 +1,6 @@
 /** The walk that is one step long, and the night on the same spot. */
 import { alive, asleep, blinks } from "../../engine/acting";
+import { gaitAt, STANDING, stepsOver } from "../../engine/gait";
 import type { ArmPose } from "../../engine/arms";
 import type { Light, Rgb } from "../../engine/light";
 import { ALL_PARTS } from "../../engine/parts-shown";
@@ -7,6 +8,7 @@ import { FRAME } from "../../engine/camera";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
+import { RIG_TALL } from "../../engine/studio";
 import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
@@ -22,10 +24,32 @@ const stepped = (t: number) => ease(t, STEP.lifts, STEP.night - 0.1);
 const lifted = (t: number) =>
   ease(t, STEP.lifts, STEP.lifts + 0.5) *
   (1 - ease(t, STEP.night - 0.65, STEP.night - 0.15));
-const walkerX = (at: number, t: number) => at - 22 * (1 - stepped(t));
 
 /** Pyranda, a little ahead: there is a box to carry behind it. */
 const AHEAD_X = CAMP.pyranda.x + 48;
+/** One step each, and it takes them on by just that. */
+const stepTo = (to: number, y: number) => {
+  const size = tallAt(y) / RIG_TALL;
+  return {
+    ...{ y, size, from: to - STANDING * size, to },
+    way: stepsOver({ from: to - STANDING * size, to, size, lifts: 3.6 }),
+  };
+};
+const WALKS = {
+  voltkit: stepTo(CAMP.voltkit.x, CAMP.voltkit.y),
+  pyranda: stepTo(AHEAD_X, CAMP.pyranda.y),
+  mossloth: stepTo(MOSSLOTH_AT.second, ROAD_Y),
+} as const;
+type Walker = keyof typeof WALKS;
+const walkerX = (id: Walker, t: number) =>
+  mix(WALKS[id].from, WALKS[id].to, stepped(t));
+const gaitOf = (id: Walker, t: number) => {
+  const { way, y, size } = WALKS[id];
+  return gaitAt(way, { x: walkerX(id, t), y, size }, "right");
+};
+/** Its legs on that step; at night it sits on them. */
+const stepping = (id: Walker, t: number) =>
+  isNight(t) ? { sits: 1 } : { legs: gaitOf(id, t).legs };
 /** Curled up in its own tail, cheek on it: the flame at its tip is the only
  *  light there is. */
 const SLEEPER: Placed = {
@@ -43,20 +67,20 @@ const SLEEPER: Placed = {
 const placedAt = (t: number): Placed[] => [
   {
     id: "mossloth",
-    x: mix(MOSSLOTH_AT.then, MOSSLOTH_AT.second, stepped(t)),
+    x: walkerX("mossloth", t),
     y: ROAD_Y,
     tall: tallAt(ROAD_Y),
     shadow: true,
-    sits: isNight(t) ? 1 : 0,
+    ...stepping("mossloth", t),
   },
   {
     id: "voltkit",
     // (Sat down clear of the nose behind it.)
-    x: walkerX(CAMP.voltkit.x, t) + (isNight(t) ? 14 : 0),
+    x: walkerX("voltkit", t) + (isNight(t) ? 14 : 0),
     y: CAMP.voltkit.y,
     tall: tallAt(CAMP.voltkit.y),
     shadow: true,
-    sits: isNight(t) ? 1 : 0,
+    ...stepping("voltkit", t),
     arms: roundTheBox(t),
     armsAt: CAMP.voltkit.y + 2,
   },
@@ -64,10 +88,11 @@ const placedAt = (t: number): Placed[] => [
     ? SLEEPER
     : {
         id: "pyranda",
-        x: walkerX(AHEAD_X, t),
+        x: walkerX("pyranda", t),
         y: CAMP.pyranda.y,
         tall: tallAt(CAMP.pyranda.y),
         shadow: true,
+        ...stepping("pyranda", t),
         holds: {
           ...{ what: "chestnuts", x: 6.4, y: 6.6, turn: 0.08 },
           squeezed: 0.05,
@@ -89,8 +114,8 @@ function boxAt(t: number) {
   return { ...still, x: x + BOX_AHEAD, y: y - 8, depth, tip: -0.03 };
 }
 const carrier = (t: number) => ({
-  x: walkerX(CAMP.voltkit.x, t) + 1.4 * shudders(t),
-  y: CAMP.voltkit.y - 1.2 * lifted(t),
+  x: walkerX("voltkit", t) + 1.4 * shudders(t),
+  y: CAMP.voltkit.y - gaitOf("voltkit", t).rise * WALKS.voltkit.size,
 });
 /** Held close: one arm round its front, the other behind it. */
 function roundTheBox(t: number): ArmPose[] {
@@ -124,9 +149,7 @@ function voltkit(t: number): Acting {
       s.p.head.rotation += 0.13 * down - 0.05 * ahead + 0.09 * shudders(t);
       s.p.ears.rotation += 0.12 * ahead + 0.1 * shudders(t);
       s.p.tail.rotation = 0.35 * ahead + 0.12 * shudders(t);
-      s.move(1.2 * shudders(t), 0);
-      s.p.legR.rotation = -0.4 * lifted(t);
-      s.p.legR.y -= 2 * lifted(t);
+      s.move(1.2 * shudders(t), -gaitOf("voltkit", t).rise);
       s.shut(Math.max(blinks(t, [0.8, 3.1]), 0.9 * bump(t, 1.7, 2.3)));
     },
   };
@@ -153,8 +176,7 @@ function pyranda(t: number): Acting {
       s.p.armR.rotation = -0.7;
       s.p.armL.rotation = -0.6;
       s.p.tail.rotation = 0.1 + 0.1 * Math.sin(t * 2.4);
-      s.p.legR.rotation = -0.4 * lifted(t);
-      s.p.legR.y -= 2 * lifted(t);
+      s.move(0, -gaitOf("pyranda", t).rise);
       s.shut(blinks(t, [1.3, 2.9]));
     },
   };
@@ -167,9 +189,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1.1);
     // The second one today.
     const lifts = lifted(t);
-    s.p.legR.rotation -= 0.62 * lifts;
-    s.p.legR.y -= 3 * lifts;
-    s.p.legL.rotation += 0.2 * lifts;
+    s.move(0, -gaitOf("mossloth", t).rise);
     s.p.armR.rotation -= 0.24 * lifts;
     s.spin(0.05 * lifts);
     s.shut(blinks(t, [0.9], 0.42));
