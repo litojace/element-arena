@@ -1,5 +1,5 @@
 {
-  "_": "Reels and posts the owner has approved for after update 2.0 is live. Nothing reads this file and nothing here has a day: when 2.0 is out, each moves to plan.json (and scripts/youtube's plan) with its time. If 2.0's final look differs from 'filmedOn', film again and ask the owner again. 'sameAs' is the newest 2.0 build each was compared with and looks the same as.",
+  "_": "Reels and posts the owner has approved for after update 2.0 is live. Nothing reads this file and nothing here has a day: when 2.0 is out, each moves to plan.json (and scripts/youtube's plan) with its time. If 2.0's final look differs from 'filmedOn', film again and ask the owner again. 'sameAs' is the newest 2.0 build each was compared with and looks the same as. An entry with 'hold' must not go out until its hold is taken off.",
   "reels": [
     {
       "id": "35-volt-boba-reel",
@@ -127,6 +127,7 @@
     },
     {
       "id": "41-plaza-reel",
+      "hold": "One shot to refilm (reeds): the fishing shot, on 2.0's final commit, same events, camera and cut. Not to be posted before the owner has seen the new film.",
       "kind": "reel",
       "video": "41-plaza-reel.mp4",
       "cover": "41-plaza-reel-cover.jpg",
