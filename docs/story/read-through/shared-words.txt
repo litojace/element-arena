@@ -394,6 +394,13 @@ es: {stage} · Encore
 zh: {stage} · 返场
 ja: {stage} · アンコール
 ko: {stage} · 앙코르
+= story.rule.ultimate-overload | shared
+en: Ultimates charge four times faster.
+vi: Tuyệt chiêu nạp nhanh gấp bốn.
+es: La definitiva carga 4 veces más rápido.
+zh: 大招充能快四倍。
+ja: 必殺技が4倍速くたまる。
+ko: 궁극기가 네 배 빨리 차요.
 = story.rule.turbo | shared
 en: Skills come back twice as fast.
 vi: Chiêu hồi nhanh gấp đôi.
