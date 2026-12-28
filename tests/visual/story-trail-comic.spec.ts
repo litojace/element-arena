@@ -164,24 +164,23 @@ test("a stop the player picked first is not covered by the comic", async ({
   await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
 });
 
-/** Tap the stop `id` in the moment between the comic being asked for and it
+const stopOf = (id: string) => `[data-wm-stop="${id}"]`;
+/** Tap `selector` in the moment between the comic being asked for and it
  *  showing. */
-const pickWhileItComes = (page: Page, id: string) =>
+const tapWhileItComes = (page: Page, selector: string) =>
   page.evaluate(
-    (stop) =>
+    (tapped) =>
       new Promise<void>((done, fail) => {
         const look = () => {
           if (document.querySelector(".story-comic"))
             return fail(new Error("the comic showed before the tap"));
           if (!document.querySelector(".wm-wait")) return void setTimeout(look);
-          document
-            .querySelector<HTMLElement>(`[data-wm-stop="${stop}"]`)!
-            .click();
+          document.querySelector<HTMLElement>(tapped)!.click();
           done();
         };
         look();
       }),
-    id,
+    selector,
   );
 
 // The map looked for a pick only before it asked for the comic: one made
@@ -190,7 +189,7 @@ test("a stop picked while the comic is on its way calls it off", async ({
   page,
 }) => {
   await openTrail(page, MAIN.length, LAST);
-  await pickWhileItComes(page, KEEPER);
+  await tapWhileItComes(page, stopOf(KEEPER));
   await expect(page.locator(".wm-wait")).toHaveCount(0);
   await expect(page.locator(`[data-wm-play="${KEEPER}"]`)).toBeVisible();
   await page.waitForTimeout(3000);
@@ -202,11 +201,26 @@ test("a stop picked while the comic is on its way calls it off", async ({
   await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
 });
 
+for (const [what, selector] of [
+  ["the Notebook", '[data-wm-tab="notebook"]'],
+  ["a chest", "[data-wm-chest]"],
+] as const)
+  test(`${what} opened while the comic is on its way calls it off`, async ({
+    page,
+  }) => {
+    await openTrail(page, MAIN.length, LAST);
+    await tapWhileItComes(page, selector);
+    await expect(page.locator(".wm-wait")).toHaveCount(0);
+    await page.waitForTimeout(3000);
+    await expect(comic(page)).toHaveCount(0);
+    expect(await markedRead(page)).not.toContain(LAST[0]);
+  });
+
 test("the comic's own stop picked while it is on its way still opens it", async ({
   page,
 }) => {
   await openTrail(page, MAIN.length, LAST);
-  await pickWhileItComes(page, LAST[0]!);
+  await tapWhileItComes(page, stopOf(LAST[0]!));
   await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
 });
 
