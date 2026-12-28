@@ -85,7 +85,7 @@ import {
 const Q = {
   castle: 1.05,
   /** What only its end, its stranding or a gilded one shows. */
-  seldom: 0.88,
+  seldom: 0.85,
   tower: 1.1,
   crab: 1.3,
   face: 1.42,

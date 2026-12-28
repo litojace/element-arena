@@ -270,8 +270,8 @@ test("copies, submerging and fades cannot leave stale boss sprites on cleared la
     const r = (window as any).__bossReview;
     r.rows.find((o: any) => o.id === "gloomshade").state.raid.decoys = [];
     r.rows.find((o: any) => o.id === "tidewyrm").state.raid.submerged = true;
-    // (Tidelotl is seen sinking for half a second before only its shadow shows)
-    for (let n = 0; n < 14; n++) r.frame(1, 0.8 + n * 0.05, false);
+    // (Tidelotl blows its bubble, then sinks: 0.85 s before only its shadow shows)
+    for (let n = 0; n < 19; n++) r.frame(1, 0.8 + n * 0.05, false);
   });
   expect(
     (await gloomRoots(page)).find((r) => r.name.endsWith("shade-42"))?.visible,
