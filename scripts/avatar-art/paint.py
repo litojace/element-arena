@@ -35,7 +35,7 @@ class Body:
     """What painting one champion needs to know of it."""
 
     ink: Color  # its outline's color
-    flesh: Color  # what is behind its see-through parts
+    flesh: Color | None  # what is behind its see-through parts; None: it has none
     shade: Color  # what a turned-away side is multiplied by
 
 
@@ -145,8 +145,8 @@ def scheming(layers: list[Layer], body: Body) -> list[Layer]:
 BODIES = {
     "cindrake": Body(ink=(0.33, 0.12, 0.08), flesh=(0.95, 0.42, 0.22), shade=(0.66, 0.24, 0.26)),
     "glacelle": Body(ink=(0.10, 0.29, 0.48), flesh=(0.74, 0.92, 1.0), shade=(0.40, 0.56, 0.90)),
-    "fizz": Body(ink=(0.36, 0.17, 0.03), flesh=(1.0, 0.80, 0.22), shade=(0.90, 0.50, 0.22)),
-    "crackle": Body(ink=(0.05, 0.12, 0.34), flesh=(0.36, 0.64, 0.98), shade=(0.36, 0.40, 0.82)),
+    "fizz": Body(ink=(0.36, 0.17, 0.03), flesh=None, shade=(0.90, 0.50, 0.22)),
+    "crackle": Body(ink=(0.05, 0.12, 0.34), flesh=None, shade=(0.36, 0.40, 0.82)),
     "cragmuff": Body(ink=(0.20, 0.09, 0.06), flesh=(0.96, 0.92, 0.82), shade=(0.62, 0.44, 0.40)),
     "snoozaku": Body(ink=(0.16, 0.10, 0.33), flesh=(0.98, 0.90, 0.66), shade=(0.62, 0.54, 0.82)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
@@ -179,15 +179,15 @@ AVATARS = {
     22: Avatar("snoozaku", scenes.night, 0.95, 338, 78, rim=(1.0, 0.94, 0.72)),
     48: Avatar("snoozaku", scenes.night_beams, 0.88, 392, 92, rim=(1.0, 0.94, 0.72), outline=4),
     74: Avatar("snoozaku", scenes.starlight, 0.95, 338, 78, rim=(1.0, 0.92, 0.62), outline=1),
-    25: Avatar("fizz", scenes.soft_storm, 0.90, 517, 34, tilt=3, rim=(1.0, 0.94, 0.62)),
-    26: Avatar("crackle", scenes.soft_storm, 0.92, 455, 30, tilt=-3, rim=(0.80, 0.94, 1.0)),
-    51: Avatar("fizz", scenes.bold_storm, 0.90, 520, 36, tilt=6, rim=(1.0, 0.92, 0.50), outline=4),
-    52: Avatar("crackle", scenes.bold_storm, 0.94, 460, 32, tilt=-2, rim=(0.70, 0.94, 1.0), outline=4),
+    25: Avatar("fizz", scenes.soft_storm, 0.82, 382, 44, tilt=3, rim=(1.0, 0.94, 0.62)),
+    26: Avatar("crackle", scenes.pale_storm, 0.74, 306, 34, tilt=-4, rim=(0.80, 0.94, 1.0)),
+    51: Avatar("fizz", scenes.bold_storm, 0.80, 405, 44, tilt=9, rim=(1.0, 0.92, 0.50), outline=4),
+    52: Avatar("crackle", scenes.golden_storm, 0.76, 306, 34, tilt=-6, rim=(0.70, 0.94, 1.0), outline=4),
     77: Avatar(
-        "crackle", scenes.two_charges, 0.60, 312, 230, tilt=-5, rim=(0.62, 0.92, 1.0),
+        "crackle", scenes.two_charges, 0.62, 138, 154, tilt=-8, rim=(0.62, 0.92, 1.0),
         outline=2, parts="52",
         behind=Avatar(
-            "fizz", scenes.two_charges, 0.61, 690, 34, tilt=7, rim=(1.0, 0.90, 0.46),
+            "fizz", scenes.two_charges, 0.60, 640, 70, tilt=9, rim=(1.0, 0.90, 0.46),
             outline=2, parts="51",
         ),
     ),
@@ -205,7 +205,23 @@ def cutout(folder: Path) -> list[Layer]:
     for file in files:
         art = np.asarray(Image.open(file).convert("RGBA")).astype(np.float32) / 255
         layers.append((file.stem.split("-", 1)[1], art[..., :3], art[..., 3]))
-    return layers
+    return joined(layers)
+
+
+def joined(layers: list[Layer]) -> list[Layer]:
+    """A part the rig draws in pieces ("cloth", then "cloth~1") as one: lit
+    piece by piece, it would show a seam. The pieces meet edge to edge, so
+    where both are half there, together they are whole."""
+    whole: list[Layer] = []
+    for part, color, alpha in layers:
+        if whole and part.split("~")[0] == whole[-1][0].split("~")[0]:
+            name, under, mask = whole.pop()
+            rest = np.minimum(mask, 1 - alpha)
+            mixed = color * alpha[..., None] + under * rest[..., None]
+            whole.append((name, mixed / np.maximum(alpha + rest, 1e-3)[..., None], alpha + rest))
+        else:
+            whole.append((part, color, alpha))
+    return whole
 
 
 def solid(color: np.ndarray, mask: np.ndarray, form: np.ndarray, flesh: Color) -> tuple[np.ndarray, np.ndarray]:
@@ -261,7 +277,7 @@ def figure(avatar: Avatar, layers: list[Layer], body: Body) -> tuple[np.ndarray,
         whole = over + mask * (1 - over)
         color = (own * over[..., None] + color * (mask * (1 - over))[..., None]) / np.maximum(whole, 1e-3)[..., None]
         mask = whole
-    return solid(color, mask, form, body.flesh)
+    return (color, mask) if body.flesh is None else solid(color, mask, form, body.flesh)
 
 
 def finished(color: np.ndarray, mask: np.ndarray, avatar: Avatar, body: Body) -> np.ndarray:
