@@ -43,8 +43,9 @@ export function createMeltingLayer({
   /** From one picture to the next. */
   seconds: number;
   /** The path, on the scene, that the pictures fill: only inside it does one
-   * melt into the next, or the soft edge would grow and shrink. */
-  within: (g: G) => void;
+   * melt into the next, or the soft edge would grow and shrink. Left out
+   * where they are opaque to their corners. */
+  within?: (g: G) => void;
 }) {
   const pictures: Picture[] = [];
   let size = "";
@@ -114,9 +115,11 @@ export function createMeltingLayer({
       // fraction of the fine one on a picture this big.
       g.imageSmoothingQuality = "low";
       g.drawImage(from.cv, x, y, w, h);
-      g.beginPath();
-      within(g);
-      g.clip();
+      if (within) {
+        g.beginPath();
+        within(g);
+        g.clip();
+      }
       g.globalAlpha *= k;
       g.drawImage(to.cv, x, y, w, h);
       g.restore();

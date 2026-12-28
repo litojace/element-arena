@@ -17,7 +17,6 @@ import {
   BAKED,
   KITES,
   LIVE,
-  RIVER_LAMPS,
   PARK,
   PLAZA_MARGIN,
   PLAZA_SCALE,
@@ -787,7 +786,6 @@ export function drawFieldLife(
       drawKite(g, k, t, reduced);
 }
 /** The props drawn live, as depth-sorted drawables. */
-export { RIVER_LAMPS };
 export function liveDrawables(
   g: Ctx,
   time: number,

@@ -255,14 +255,12 @@ import {
   plazaCamClamp,
   plazaZoomAt,
   plazaZoomRange,
+  RIVER,
+  RIVER_LAMPS,
   plazaZoomable,
 } from "./plaza-surround";
-import {
-  RIVER_LAMPS,
-  drawFieldLife,
-  liveDrawables,
-} from "./plaza-surround-art";
-import { drawRiver, drawRiverLights } from "./plaza-river";
+import { drawFieldLife, liveDrawables } from "./plaza-surround-art";
+import { createPlazaRiver } from "./plaza-river";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
@@ -4575,6 +4573,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   const pondLive = createPlazaWater(POND, (q) =>
     GFX.blit(q, pondWater(POND.rx, POND.ry), POND.x, POND.y),
   );
+  const riverLive = createPlazaRiver();
   /** What stands in the pond's water, its rings lapping round it. */
   const IN_POND = [
     ...PLAZA_DECOR.filter((d) => d.kind === "reeds").map((d) => ({
@@ -5105,7 +5104,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     {
       // The river's water first, under the meadow's hole for it; then the
       // meadow (the Plaza and the world around it, one picture).
-      if (vy0 < 0) drawRiver(g, time, night(), low, vx0, vy0, vx1);
+      if (vy0 < RIVER.y1)
+        riverLive.draw(
+          g,
+          { time, low, calm: reduced, night: night() },
+          { x0: vx0, x1: vx1 },
+        );
       const bx0 = Math.max(-GM, vx0),
         by0 = Math.max(-GM, vy0),
         bx1 = Math.min(W + GM, vx1),
@@ -5711,7 +5715,12 @@ export function openPlaza(options: PlazaScreenOptions) {
             "255,214,140",
             0.7 * n,
           );
-      if (!low && vy0 < 0) drawRiverLights(g, time, n, vx0, vx1);
+      if (vy0 < RIVER.y1)
+        riverLive.lights(
+          g,
+          { time, low, calm: reduced, night: n },
+          { x0: vx0, x1: vx1 },
+        );
       if (inSeen(seen, POND.x, POND.y, pondReach(POND.rx, POND.ry)))
         pondLive.moon(g, { time, low, calm: reduced, night: n }, [
           ...LILIES.map(([x, y, r]) => ({ x: POND.x + x, y: POND.y + y, r })),
@@ -6391,6 +6400,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       layer.style.display = "none";
       kept.release();
       pondLive.release();
+      riverLive.release();
       // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
       // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
       // the Lobby.

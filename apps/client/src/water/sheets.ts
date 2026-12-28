@@ -42,5 +42,6 @@ export const SHEETS = {
   /** A sliver of light, pointed at both ends. */
   "glint-sun": { w: 64, h: 16, frames: 1 },
   "glint-moon": { w: 64, h: 16, frames: 1 },
+  "glint-lamp": { w: 64, h: 16, frames: 1 },
 } as const;
 export type SheetName = keyof typeof SHEETS;

@@ -135,10 +135,10 @@ export function sliverAt(i: number, time: number) {
     up: Math.sin(Math.PI * (p - life)) ** 2,
   };
 }
-/** Draw a sliver of the sun's or the moon's light, `wide` px each way. */
+/** Draw a sliver of the sun's, the moon's or a lamp's light, `wide` px each way. */
 export function drawSliver(
   g: G,
-  light: "sun" | "moon",
+  light: "sun" | "moon" | "lamp",
   x: number,
   y: number,
   wide: number,

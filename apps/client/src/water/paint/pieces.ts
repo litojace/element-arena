@@ -273,4 +273,5 @@ export const PAINT: Record<SheetName, () => HTMLCanvasElement> = {
   "wake-night": () => wake("night"),
   "glint-sun": () => glint([255, 252, 236]),
   "glint-moon": () => glint([214, 226, 255]),
+  "glint-lamp": () => glint([255, 184, 92]),
 };
