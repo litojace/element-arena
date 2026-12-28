@@ -182,7 +182,7 @@ const potPiecesIn = (v: number, gilded: boolean): PieceSpec[] => [
       box: BODY_BOX,
       q: QUALITY[name],
       outline: name === "pot" ? OUTLINE : undefined,
-      whole: true,
+      whole: name === "front",
       paint: (c) => atJoint(c, CENTER, () => paint(c, v, phase, gilded)),
     })),
   ),
@@ -237,19 +237,25 @@ function runningPieces(m: Materials): PieceSpec[] {
     },
   ];
 }
-/** The real one's shadow in lantern light: himself, laid along the floor (+x). */
+/** The real one's shadow in lantern light: himself, ears, tail and moon, laid along the floor (+x). */
 function paintCastShadow(ctx: Ctx) {
   // The solid can only be painted upright: painted apart, then laid down.
   const upright = document.createElement("canvas");
-  upright.width = upright.height = 260;
+  upright.width = 400;
+  upright.height = 300;
   const own = upright.getContext("2d");
   if (!own) throw Error("Inkpurr's cast shadow: no canvas to paint it on");
-  own.translate(130, 230);
+  own.translate(200, 280);
+  paintTail(own, 0);
   paintShape(own, 0, rgb(WET.dark));
+  // One dark shape, the tail and its moon too.
+  own.globalCompositeOperation = "source-in";
+  own.fillStyle = WET.dark;
+  own.fillRect(-200, -280, 400, 300);
   ctx.save();
   ctx.rotate(Math.PI / 2);
   ctx.scale(SHADOW, SHADOW);
-  ctx.drawImage(upright, -130, -230);
+  ctx.drawImage(upright, -200, -280);
   ctx.restore();
 }
 const plainPieces = (): PieceSpec[] => [
@@ -291,7 +297,7 @@ const plainPieces = (): PieceSpec[] => [
   },
   {
     name: "castShadow",
-    box: [-40, -110, 240, 110],
+    box: [-40, -150, 240, 100],
     q: QUALITY.shadow,
     whole: true,
     paint: paintCastShadow,

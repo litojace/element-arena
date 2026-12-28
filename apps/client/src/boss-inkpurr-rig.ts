@@ -231,6 +231,7 @@ export function paintInkpurr(
       clock: o.clock,
       cheap: o.cheap,
       crowd: o.crowd,
+      light: fxFor(scene).density < 0.5,
       still: o.reduced,
       shadow,
     },

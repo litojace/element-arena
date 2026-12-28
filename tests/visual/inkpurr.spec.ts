@@ -833,3 +833,27 @@ test("no limb of his is see-through past his body: ears, arms and tail are solid
     [],
   );
 });
+
+test("its shadow, the tell, shows at least as much as the first 2.0 design's, whichever way it falls", async ({
+  page,
+}) => {
+  test.skip(CLASSIC, "version 1 floats and casts its own");
+  await openBossReview(page);
+  const poses = [0, 1, 2, 3, 4].flatMap((facing) =>
+      [1, 3].map((phase) => ({ facing, cue: { phase } })),
+    ),
+    // Right, down, left and up, and between.
+    falling = [0, 45, 90, 135, 180, 225, 270, 315];
+  const seen: { first: number; now: number }[] = await page.evaluate(
+    async ({ root, poses, falling }) => {
+      const { shadowSeen } = await import(
+        `/@fs${root}/tests/visual/shadow-seen.ts`
+      );
+      return shadowSeen(poses, falling);
+    },
+    { root: process.cwd(), poses, falling },
+  );
+  expect(seen).toHaveLength(poses.length * falling.length);
+  if (process.env.SHADOW_SEEN) console.log(JSON.stringify(seen));
+  expect(seen.filter(({ first, now }) => now < first)).toEqual([]);
+});

@@ -453,6 +453,8 @@ export interface InkLookOpts {
   cheap?: boolean;
   /** His copies are out: ink that runs does so alike on every body. */
   crowd?: boolean;
+  /** Low graphics: with his copies out every body, he too, leaves off what only adorns it. */
+  light?: boolean;
   /** Nothing moves (Reduce motion). */
   still?: boolean;
   /** The real one in light: the floor direction away from the light, and how strong. */
@@ -520,7 +522,8 @@ export function inkPlacements(
   // ── the floor: the puddle (every body), the melt, and the real one's shadow in lantern light ──
   const vessel = build.vessel;
   const ps =
-    (0.82 + 0.1 * phase) *
+    // A pot's pool keeps to its foot, however cross he is.
+    (vessel ? 0.95 : 0.82 + 0.1 * phase) *
     (1 + (build.spread ?? 0.9) * P.melt) *
     (P.sx * 0.5 + 0.5);
   put("puddle", "puddle", W, 0, 0, -100, {
@@ -563,7 +566,7 @@ export function inkPlacements(
     const long = vessel ? 1 + 0.4 * Math.max(0, -Math.sin(a)) ** 2 : 1;
     put("shadow", "castShadow", W, 0, 6, -99.5, {
       rot: Math.atan2(0.62 * Math.sin(a), Math.cos(a)),
-      sx: 1.25 * k * long,
+      sx: (vessel ? 1.35 : 1.25) * k * long,
       sy: (0.62 / k) * 1.1,
       alpha: o.shadow.alpha * (1 - P.melt),
     });
@@ -824,7 +827,7 @@ export function inkPlacements(
     put("deep", `deep_${v}`, bm, 0, 0, 0.001, { alpha: deep * solid });
   if (!o.cheap && !build.runs)
     put("hangs", `hangs_${v}_${phase}`, bm, 0, 0, 0.002, { alpha: solid });
-  if (build.temper && phase >= 2) {
+  if (build.temper && phase >= 2 && !(o.light && o.crowd)) {
     const well = build.temper.well[v];
     boiling(P, o.clock, phase).forEach(({ set, of, size }) => {
       if (size > SUNK + 0.01)

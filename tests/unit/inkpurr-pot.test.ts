@@ -208,6 +208,25 @@ describe("the cat in the ink pot", () => {
     );
   });
 
+  it("on Low leaves its boiling ink off while its copies are out, him and copies alike", () => {
+    const keys = (o: { crowd: boolean; light: boolean; cheap: boolean }) => {
+      const P = inkPose(cueOf({ phase: 3 }));
+      potBuild.temper!.settle(P, cueOf({ phase: 3 }));
+      return inkPlacements(
+        P,
+        { facing: 0, phase: 3, clock: 2, ...o },
+        potBuild,
+      ).placements.map((p) => p.key);
+    };
+    const boils = (list: string[]) => list.some((key) => /^boil/.test(key)),
+      him = keys({ crowd: true, light: true, cheap: false });
+    expect(boils(him)).toBe(false);
+    expect(keys({ crowd: true, light: true, cheap: true })).toEqual(him);
+    // Alone, or on High, his anger shows whole.
+    expect(boils(keys({ crowd: false, light: true, cheap: false }))).toBe(true);
+    expect(boils(keys({ crowd: true, light: false, cheap: false }))).toBe(true);
+  });
+
   it("keeps its arms one length: folded short, never longer", () => {
     const along = POSES.map((pose) => armLength(pose));
     const reach = armLength("up");
