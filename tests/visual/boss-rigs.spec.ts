@@ -10,6 +10,7 @@ import {
 import { openBossReview } from "./boss-review-page";
 import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
+import { ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in
@@ -166,8 +167,8 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
   expect(prismellEye(gathered.prismatail!.parts).frame).toMatch(/_closed$/);
   expect(gathered.prismatail!.parts.hot).toBeTruthy();
   // Flame Ring: Lumiwick (Emberwing's id) hugs itself, ribbons wrapped.
-  expect(start.emberwing!.parts.armL.frame).toMatch(/_rest_/);
-  expect(gathered.emberwing!.parts.armL.frame).toMatch(/_wrap_/);
+  expect(ribbonsOf(start.emberwing!.parts)).toMatch(ribbonsIn("rest"));
+  expect(ribbonsOf(gathered.emberwing!.parts)).toMatch(ribbonsIn("wrap"));
   await page.evaluate(() => {
     const r = (window as any).__bossReview;
     for (const row of r.rows) row.state.raid.warnings = [];
@@ -234,7 +235,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
       "prismatail",
       ["body", "shell", "head", prismellEyes(start.prismatail!.parts)],
     ],
-    ["emberwing", ["body", "eyes", CLASSIC ? "curl" : "flame"]],
+    ["emberwing", ["body", "eyes", CLASSIC ? "curl" : "hair"]],
   ] as const)
     for (const k of keys) {
       expect(retry[id]!.parts[k].x, `${id} ${k}`).toBeCloseTo(
@@ -365,7 +366,7 @@ for (const mobile of [false, true])
           ),
       );
       expect(textures).toEqual([
-        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-a",
+        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-hairdo",
       ]);
       await snap(page, info, `painted-raid-${mobile ? "iphone" : "desktop"}`);
       // Reproduce the real server steering back toward centre while a locked
@@ -423,12 +424,12 @@ for (const mobile of [false, true])
               ([n]: [string]) => n === "vector-part-body",
             )?.[1],
         )
-        .toMatch(/^body_4(_calm)?$/);
+        .toMatch(/^(body_4|paper_4_lit)$/);
       const locked = await read();
       expect(locked.facing).toBe(4);
       expect(
         locked.parts.find(([n]: [string]) => n === "vector-part-body")?.[1],
-      ).toMatch(/^body_4(_calm)?$/);
+      ).toMatch(/^(body_4|paper_4_lit)$/);
       expect(
         locked.parts.some(([n]: [string]) => n.startsWith("vector-part-eyes")),
       ).toBe(false);

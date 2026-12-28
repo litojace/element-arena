@@ -7,18 +7,26 @@ import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/desi
 import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
+import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
   // What the game draws now, whichever design each boss is on.
   "2.0": BOSSES_2_0,
-  // The first 2.0 pictures; Prismell, the twins and Cragmuff have designs of
-  // our own since (Cragmuff's first is gone from the code).
-  a: { ...BOSSES_2_0, prismatail: PRISMELL_A, "storm-twins": TWINS_A },
+  // The first 2.0 pictures; these three and Cragmuff have designs of our
+  // own since (Cragmuff's first is gone from the code).
+  a: {
+    ...BOSSES_2_0,
+    prismatail: PRISMELL_A,
+    emberwing: LUMIWICK_A,
+    "storm-twins": TWINS_A,
+  },
   // Cragmuff in the pillar he broke (docs/bosses-own-design/README.md).
   crowned: { grumblecrag: CRAGMUFF_CROWNED },
   // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
   disco: { prismatail: BOSSES_2_0.prismatail },
+  // Lumiwick as the lantern that combs its fire (docs/bosses-own-design/lumiwick.md).
+  hairdo: { emberwing: BOSSES_2_0.emberwing },
   // The twins as the plug and its outlet (docs/bosses-own-design/storm-twins.md).
   plug: { "storm-twins": BOSSES_2_0["storm-twins"] },
 };

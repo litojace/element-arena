@@ -648,7 +648,7 @@ const lines: Lines<typeof raidData> = {
     "Đứng trên đám mây giông bồng bềnh, một tia sét vàng và một tia sét xanh lượn quanh",
   "raid.reward.twin-spark": "Song Tia Lửa",
   "raid.reward.twin-spark.description":
-    "Hai bé sứa sấm gặp nhau giữa cơn mưa tia lửa",
+    "Phích cắm gặp đúng ổ điện, tia lửa bắn tung tóe",
   "raid.reward.twin-spark.goal":
     "Kỳ tích: hạ cả hai đứa cách nhau không quá 2 giây",
   "raid.reward.flashpoint": "Điểm Bùng Nổ",

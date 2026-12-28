@@ -668,7 +668,7 @@ const lines: Lines<typeof raidData> = {
     "Pisas una nube de tormenta esponjosa, con un rayo dorado y otro azul a su alrededor",
   "raid.reward.twin-spark": "Chispa Gemela",
   "raid.reward.twin-spark.description":
-    "Dos medusitas de trueno se encuentran en una lluvia de chispas",
+    "El enchufe por fin encuentra su tomacorriente y saltan chispas por todas partes",
   "raid.reward.twin-spark.goal":
     "Hazaña: derrota a los dos gemelos con menos de 2 segundos de diferencia",
   "raid.reward.flashpoint": "Punto de Ignición",

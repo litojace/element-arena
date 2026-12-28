@@ -67,34 +67,44 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){vec3 q=facing(p,0.);float h=-q.y/.9;
  return vec4(c,1.);}`,
 };
 
-/** One more tier of its shade, pleated, as it unfolds; far half and near half. */
-const tierHalf = (name: string, side: string): Sculpture => ({
-  name,
+/**
+ * One more tier of its shade, as it unfolds: the same puffed folds as its
+ * body's, each wider than the one over it, down to a brass wire and a singed
+ * edge. It hangs behind Lumiwick, so its top is up under the hoop.
+ */
+export const tier: Sculpture = {
+  name: "tier",
   width: 268,
-  height: 212,
+  height: 256,
   ax: 134,
   ay: 116,
   ink: LINE,
   inkWidth: 1.3,
   frames: [0.12, 0.35, 0.65, 1].map((t) => ({ t, seed: 1 })),
   form: `${LANTERN}
-const float IN=44.;
-float map(vec3 p){vec2 e=p.xy*vec2(1.,1.35);float r=length(e),a=atan(e.y,e.x);
- float far=mix(8.,84.,uT),k=clamp((r-IN)/far,0.,1.);
- // Up and down round it, deeper the less it has opened.
- float fold=abs(fract(a/TURN*18.)-.5)*4.-1.;
- float top=mix(34.,30.,uT),z=top-k*far*.26+fold*mix(3.,7.,k)*mix(1.4,.8,uT);gId=1.;
- float d=max(abs(p.z-z)-1.3,max(IN-r,r-IN-far-fold*2.));
- return d*.36;}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- if(p.y*(${side})<0.)return vec4(0.,0.,0.,-1.);
- vec2 e=p.xy*vec2(1.,1.35);float r=length(e),far=mix(8.,84.,uT),k=(r-IN)/far;
- vec3 c=paper(n,p,.4*(1.-k));
- c=mix(c,mix(RIBBON0,RIBBON2,lightOn(n)),smoothstep(.84,.88,k));
- c=mix(c,PAPER4,smoothstep(.02,.01,abs(k-.8)));
- return vec4(c,1.);}`,
-});
-export const tiers = [tierHalf("tier-far", "-1."), tierHalf("tier-near", "1.")];
+const float IN=22.,FOLDS=4.;
+float far(){return mix(26.,104.,uT);}
+/** How far out from the hoop (0) to the edge (1) a point is. */
+float out_(vec3 p){return (length(p.xy*vec2(1.,1.2))-IN)/far();}
+/** How far the burnt edge is eaten in, round it. */
+float eaten(vec3 p){vec2 way=normalize(p.xy);return .012+.05*smoothstep(.45,.75,noise(vec3(way*3.4,3.)))+.012*noise(vec3(way*15.,7.));}
+float puff(float k){return pow(abs(sin(k*FOLDS*3.14159)),.55);}
+float map(vec3 p){float k=out_(p),c=clamp(k,0.,1.);
+ float z=38.-c*far()*mix(.3,.62,c)+puff(c)*mix(7.,12.,uT);gId=1.;
+ float d=max(abs(p.z-z)-1.4,max(-k,k-1.+eaten(p))*far());
+ float wire=length(vec2((k-.9)*far(),p.z-z-1.))-mix(2.2,3.2,uT);
+ if(wire<d){d=wire;gId=2.;}
+ return d*.32;}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){float k=out_(p);
+ if(id>1.5)return vec4(metal(n,v,BRASS0,BRASS1,BRASS2,BRASS3),1.);
+ float l=lightOn(n)*.8+.3*puff(k)-.24+(noise(p*vec3(.5,.12,.5))-.5)*.04;
+ vec3 c=shaded(clamp(l,0.,.999),PAPER0,PAPER1,PAPER2,PAPER3);
+ c=mix(c,PAPER0*.75,smoothstep(.42,.2,puff(k)));
+ float edge=(1.-eaten(p)-k)*far(),burn=smoothstep(7.,2.,edge+5.*(noise(p*.22)-.5));
+ c=mix(c,PAPER0*.8,burn*.7);
+ c=mix(c,SOOT,smoothstep(.45,.85,burn));
+ return vec4(mix(c,FLAME1,smoothstep(1.4,.6,edge)*.45),1.);}`,
+};
 
 /** A scrap of its paper with a burning edge, turning over (three). */
 export const scrap: Sculpture = {

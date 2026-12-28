@@ -667,7 +667,7 @@ export const raidData = {
     "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
   "raid.reward.twin-spark": "Twin Spark",
   "raid.reward.twin-spark.description":
-    "Two little thunder-jellies meet in a shower of sparks",
+    "A plug finally meets its outlet, and sparks fly everywhere",
   "raid.reward.twin-spark.goal":
     "Feat: defeat both twins within 2 seconds of each other",
   "raid.reward.flashpoint": "Flashpoint",

@@ -1637,7 +1637,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "victory",
     name: "Twin Spark",
-    description: "Two little thunder-jellies meet in a shower of sparks",
+    description: "A plug finally meets its outlet, and sparks fly everywhere",
     goal: "Feat: defeat both twins within 2 seconds of each other",
     rule: { kind: "feat" },
   },
