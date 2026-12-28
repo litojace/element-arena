@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { openPlaza } from "../../tests/visual/helpers";
 import { GUIDE_FISH } from "../../apps/client/src/plaza/fishing-guide/guide-icons";
-import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
+import { PLAZA_POND, PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 
 const OUT =
   process.env.OUT ??
@@ -75,6 +75,27 @@ const ducksStayUp = (page: Page) =>
     for (const duck of (window as any).__plaza.ducks())
       Object.defineProperty(duck, "dab", { get: () => 0, set: () => {} });
   });
+
+/** The ducks where one is whole in the picture and the other outside it (they
+ * go round together, so the first one's angle places both). */
+const placeDucks = (page: Page) =>
+  page.evaluate(() => {
+    (window as any).__plaza.ducks()[0].a = 0.5;
+  });
+
+/** The dragonflies hover by the pond's east end, past every picture's edge:
+ * small as a phone shows them, one by the duck reads as the duck's feet. */
+const dragonfliesAside = (page: Page) =>
+  page.evaluate(
+    ({ x, y }) => {
+      for (const [i, fly] of (window as any).__plaza.dragonflies().entries()) {
+        fly.x = fly.tx = x;
+        fly.y = fly.ty = y + i * 25;
+        fly.wait = Infinity;
+      }
+    },
+    { x: PLAZA_POND.x + PLAZA_POND.rx - 40, y: PLAZA_POND.y - 25 },
+  );
 
 /** Save a cut of the canvas as it is now, or of a picture kept in the page. */
 async function save(page: Page, name: Name, kept?: string) {
@@ -163,6 +184,7 @@ test("the fishing guide's pictures", async ({ browser }) => {
   );
   await openPlaza(page);
   await ducksStayUp(page);
+  await dragonfliesAside(page);
   const spot = PLAZA_SPOTS.find((s) => s.id === "fish")!;
   await page.evaluate(({ x, y }) => {
     const w = window as any;
@@ -176,6 +198,7 @@ test("the fishing guide's pictures", async ({ browser }) => {
   // In close, and walked out onto the dock.
   await page.waitForTimeout(4000);
 
+  await placeDucks(page);
   await cast(page);
   await page.waitForTimeout(1500);
   await save(page, "cast");

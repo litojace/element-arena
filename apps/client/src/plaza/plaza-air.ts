@@ -72,7 +72,8 @@ export function fallingLeaves(trees: readonly FallingTree[]) {
  * their line, and a caught fish (54 px long) from the bobber to the paw, by
  * half that fish and a dragonfly's own length. */
 export const FLY_WEST = PLAZA_FISHING.bobber.x + 42;
-/** Dragonflies over the pond: they hover, then dart to a new spot. */
+/** Dragonflies over the pond: they hover, then dart to a new spot. Call it to
+ * draw them; `flies` are where they are. */
 export function dragonflies() {
   const flies = [0, 1, 2].map(
     (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
@@ -85,7 +86,7 @@ export function dragonflies() {
     }),
   );
   let last = 0;
-  return (g: CanvasRenderingContext2D, time: number, seen: SeenBox) => {
+  const draw = (g: CanvasRenderingContext2D, time: number, seen: SeenBox) => {
     const dt = Math.min(0.05, Math.max(0, time - last));
     last = time;
     for (const d of flies) {
@@ -110,6 +111,7 @@ export function dragonflies() {
       GFX.dragonfly(g, time, hx, hy, face, d.c);
     }
   };
+  return Object.assign(draw, { flies });
 }
 
 /** The daytime's small plain butterflies, fluttering about the trees. */

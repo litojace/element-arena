@@ -6905,6 +6905,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** The pond's ducks (live: a test may turn them round their path)
        * and the fishing line's run (tests). */
       ducks: () => DUCKS,
+      /** The dragonflies over it (live: scripts/fishing-guide). */
+      dragonflies: () => drawDragonflies.flies,
       lineZone: LINE_ZONE,
       /** A fight that is over waits to land while held (tests judge its
        * clock past the fish's escape: plaza-fishing.spec.ts). */
