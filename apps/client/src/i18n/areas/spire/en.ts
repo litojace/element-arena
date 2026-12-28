@@ -343,7 +343,7 @@ export const spire = {
   "spire.zone.4.bossLead":
     "Snoozaku, evolved. Its raid's rules still hold (the Dreamer calls the runes, step the pads in order, jump the lullaby rings, wake whoever falls asleep), pushed further: two Dreamers who each see half the runes, a Dream Tide only the Seer can read (they call the one awake pad), combos and fewer openings.",
   "spire.zone.4.bossReads":
-    "Stars land where you usually dodge, standing still to attack draws stars, a Trunk Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
+    "Stars land where you usually dodge, standing still to attack draws stars, a Nightcap Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.5.name": "Sun Atrium",
   "spire.zone.5.ascendant": "Ascendant Prismell",
   "spire.zone.5.guide": "Prismell's raid, step by step",

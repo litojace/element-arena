@@ -4,6 +4,7 @@ import {
   createRaidArena,
   packSnapshot,
 } from "../../../tests/visual/harness/rooms";
+import type { DreamRune } from "../../../packages/shared/src/raid-somnara";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import type { BossForm } from "../boss-form";
 import { sameRaid } from "./even";
@@ -38,6 +39,18 @@ const LOOKS_AT = [130, 130];
 const HEALTH = { 1: 1, 2: 0.55, 3: 0.28 };
 /** Until the camera has arrived, and a new chapter's roar is over. */
 const TICKS = 90;
+
+/** A dream on, and each climber's rune in a tile over its head. */
+function callRunes(arena: any, runes: DreamRune[]) {
+  arena.beginDream();
+  arena.raid.runeCalls = arena.heroes().map((hero: any, i: number) => ({
+    id: ++arena.serial,
+    playerId: hero.id,
+    rune: runes[i % runes.length],
+    step: 0,
+    until: arena.time + 3.5,
+  }));
+}
 
 export async function stageRaid(cast: BossForm) {
   const { boss, phase, form, copies, places, trait, turn } = cast;
@@ -92,6 +105,7 @@ export async function stageRaid(cast: BossForm) {
       // Held there: left alone, the room shows it turning to its target.
       arena.facings[b.id] = b.angle;
     });
+    if (cast.calls && t === TICKS - 1) callRunes(arena, cast.calls);
     page.__snap = packSnapshot(arena.snapshot());
     page.__push();
     await new Promise((r) => requestAnimationFrame(r));

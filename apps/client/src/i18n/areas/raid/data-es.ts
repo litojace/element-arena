@@ -222,11 +222,11 @@ const lines: Lines<typeof raidData> = {
     "Salta los tres anillos suaves. Cada golpe suma Modorra.",
   "raid.attack.lullaby.tip":
     "Salta los anillos que se expanden o apártate de su camino. Tres cargas de Modorra te duermen; alguien de tu equipo puede despertarte de un golpe sin hacerte daño.",
-  "raid.attack.tail-splash": "Trompazo",
+  "raid.attack.tail-splash": "Gorrazo",
   "raid.attack.tail-splash.summary":
-    "Un carril ancho marca el alcance de la trompa. Sal de él.",
+    "Un carril ancho marca hasta dónde llega el gorro. Sal de él.",
   "raid.attack.tail-splash.tip":
-    "Sal del carril marcado antes de que caiga la trompa soñadora de Snoozaku.",
+    "Sal del carril marcado antes de que caiga el gorro larguísimo de Snoozaku.",
   "raid.attack.dream-bubbles": "Burbujas de Sueño",
   "raid.attack.dream-bubbles.summary":
     "Burbujas lentas te siguen. Reviéntalas o sigue moviéndote.",
@@ -474,17 +474,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "Escuchen el aviso cuando suba la Marea Onírica. Compartan el Sueño Doble.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "Una Marea Onírica inunda la cubierta: solo una plataforma sigue despierta y solo el jugador marcado sabe cuál: la anuncia y todos corren allí. En un Sueño Doble, dos Soñadores ven media secuencia cada uno: anuncien por turnos. Un Trompazo fallido te tira estrellas encima.",
+    "Una Marea Onírica inunda la cubierta: solo una plataforma sigue despierta y solo el jugador marcado sabe cuál: la anuncia y todos corren allí. En un Sueño Doble, dos Soñadores ven media secuencia cada uno: anuncien por turnos. Un Gorrazo fallido te tira estrellas encima.",
   "raid.chapter.ascendant.somnara.2": "Profundidad Lúcida",
   "raid.chapter.ascendant.somnara.2.objective":
     "Anuncia rápido y claro. Ojo con el golpe que cambia.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "Un Trompazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar arrullos desde la plataforma despierta. Va por quien se agacha a reanimar.",
+    "Un Gorrazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar arrullos desde la plataforma despierta. Va por quien se agacha a reanimar.",
   "raid.chapter.ascendant.somnara.3": "Sueño Ascendido",
   "raid.chapter.ascendant.somnara.3.objective":
     "Sobrevive a los combos. No dejes de anunciar.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea el corazón estelar cuando despierte.",
+    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea la lámpara de estrella cuando despierte.",
   "raid.chapter.ascendant.prismatail.1": "Amanecer Coronado",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Rehaz el relevo cuando el sol se mueva. Pasa la luz.",

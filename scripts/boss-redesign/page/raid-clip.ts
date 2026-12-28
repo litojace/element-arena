@@ -12,8 +12,9 @@ import { sameRaid } from "./even";
 export interface Beat {
   /** Seconds in. */
   at: number;
-  /** The boss starts this attack, at the second raider. */
+  /** The boss starts this attack, at the second raider unless told which (0, 1). */
   attack?: RaidAttack;
+  raider?: number;
   /** The boss's health from here on, as a share of its full bar. */
   health?: number;
   /** Its weak point stands open for this many seconds. */
@@ -138,11 +139,17 @@ export function playRaid(scene: Scene) {
         hero.hp = hero.maxHp ?? 100;
       });
       while (left[0]?.at <= seconds) {
-        const { attack, health: next, exposed, falls } = left.shift()!;
+        const {
+          attack,
+          raider = 1,
+          health: next,
+          exposed,
+          falls,
+        } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
         if (exposed) arena.raid.exposedUntil = arena.time + exposed;
         if (falls) fell(falls);
-        if (attack) arena.startAttack(attack, arena.heroes()[1]);
+        if (attack) arena.startAttack(attack, arena.heroes()[raider]);
       }
     }
     arena.tick();

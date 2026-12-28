@@ -257,7 +257,7 @@ export const SCENES: Record<string, Scene> = {
   "snoozaku-anger": { ...SNOOZAKU, ...ANGER, awake: true, ...FACE_TO_FACE },
   "snoozaku-attacks": {
     ...SNOOZAKU,
-    words: "A lullaby, a trunk slam, dream bubbles, falling stars",
+    words: "A lullaby, a nightcap slam, dream bubbles, falling stars",
     seconds: 12.5,
     health: 1,
     awake: true,
@@ -266,6 +266,31 @@ export const SCENES: Record<string, Scene> = {
       { at: 3.6, attack: "tail-splash" },
       { at: 6.4, attack: "dream-bubbles" },
       { at: 9.4, attack: "falling-stars" },
+    ],
+  },
+  "snoozaku-slams": {
+    ...SNOOZAKU,
+    words: "The nightcap slam to its left, then away from us",
+    seconds: 6,
+    health: 0.6,
+    awake: true,
+    raiders: [
+      [560, 560],
+      [900, 330],
+    ],
+    beats: [
+      { at: 0.4, attack: "tail-splash", raider: 0 },
+      { at: 3.4, attack: "tail-splash", raider: 1 },
+    ],
+  },
+  "snoozaku-nightmare": {
+    ...SNOOZAKU,
+    words: "A dream, stepped wrong: the nightmare out of its net",
+    seconds: 6.5,
+    health: 0.6,
+    beats: [
+      { at: 0.4, attack: "dream-sequence" },
+      { at: 4, attack: "nightmare" },
     ],
   },
   "snoozaku-last-chapter": {
