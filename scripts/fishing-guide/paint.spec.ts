@@ -59,13 +59,21 @@ const phaseIs = (page: Page, phase: string) =>
 const press = (page: Page) =>
   page.locator("#pz-fish-act").dispatchEvent("pointerdown", { button: 0 });
 
-/** The hooked fish seen from the side: clear of the gauge the guide lays over the
- * left, swimming toward the rod (its way is a sine of the Plaza's clock:
+/** The hooked fish seen from the side: clear of the gauge the guide lays over
+ * the left, swimming toward the rod (its way is a sine of the Plaza's clock:
  * fish-pose.ts). Where it turns it is a narrow blob. */
 const fishSideOn = (page: Page) =>
   page.waitForFunction(() => {
     const way = (performance.now() / 1000) * 1.3;
     return Math.cos(way) > 0.9 && Math.sin(way) > 0;
+  });
+
+/** The ducks only swim: they upend at random moments, and a still picture of
+ * feet in the air reads as a duck in trouble. */
+const ducksStayUp = (page: Page) =>
+  page.evaluate(() => {
+    for (const duck of (window as any).__plaza.ducks())
+      Object.defineProperty(duck, "dab", { get: () => 0, set: () => {} });
   });
 
 /** Save a cut of the canvas as it is now, or of a picture kept in the page. */
@@ -154,6 +162,7 @@ test("the fishing guide's pictures", async ({ browser }) => {
     ANGLER,
   );
   await openPlaza(page);
+  await ducksStayUp(page);
   const spot = PLAZA_SPOTS.find((s) => s.id === "fish")!;
   await page.evaluate(({ x, y }) => {
     const w = window as any;
