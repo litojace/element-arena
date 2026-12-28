@@ -10,6 +10,7 @@ import { opensTorso } from "./engine/front-arms";
 import type { FigurePose } from "./engine/figures";
 import { loadFonts, type FontUrls } from "./engine/fonts";
 import { hugged, HUGGED } from "./engine/holding";
+import { measureBuild } from "./engine/measure-build";
 import { ALL_PARTS } from "./engine/parts-shown";
 import type { Placed } from "./engine/stage";
 import { createStudio } from "./engine/studio";
@@ -49,8 +50,8 @@ export async function openPosePage(fonts: FontUrls) {
   ]);
   const cut = document.createElement("canvas");
   Object.assign(cut, { width: CUT.width, height: CUT.height });
-  return (shown: Shown): string => {
-    const { c, figures, canvas } = studio;
+  const { c, figures, canvas } = studio;
+  function draw(shown: Shown) {
     const p: Placed = shown.scene
       ? drawScene.placed(shown)
       : {
@@ -95,7 +96,20 @@ export async function openPosePage(fonts: FontUrls) {
     if (shown.scene) drawScene.draw(shown.scene, p, arms, CUT);
     else drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
     if (shown.construction) drawConstruction(studio, p);
-    cut.getContext("2d")!.drawImage(canvas, -CUT.x, -CUT.y);
-    return cut.toDataURL("image/png");
+  }
+  return {
+    picture(shown: Shown) {
+      draw(shown);
+      cut.getContext("2d")!.drawImage(canvas, -CUT.x, -CUT.y);
+      return cut.toDataURL("image/png");
+    },
+    /** How everybody in it is built, for check-build.mts. */
+    build(shown: Shown) {
+      studio.built = [];
+      draw(shown);
+      const { built } = studio;
+      studio.built = undefined;
+      return measureBuild(studio, built);
+    },
   };
 }

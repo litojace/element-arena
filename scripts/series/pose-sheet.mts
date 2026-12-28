@@ -6,12 +6,11 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { saveSheet } from "../champion-redesign/sheet";
-import { withFilmPage, withServer, moduleUrl } from "./page";
-import { FONT_URLS } from "./open-film";
-import { entriesOf, type Entry } from "./pose-list";
+import { openPoses } from "./open-poses";
+import { withFilmPage, withServer } from "./page";
+import { CAST, entriesOf, type Entry } from "./pose-list";
 import type { Shown } from "./pose-page";
 
-const CAST = ["voltkit", "pyranda", "mossloth"] as const;
 type Who = (typeof CAST)[number];
 const NAMES = { voltkit: "Voltkit", pyranda: "Pyranda", mossloth: "Mossloth" };
 const [folder, ...asked] = process.argv.slice(2);
@@ -33,21 +32,14 @@ const figure = ({ entry, url }: { entry: Entry; url: string }) =>
 
 await withServer(() =>
   withFilmPage(async (page) => {
-    const shots = await page.evaluateHandle(
-      async ([url, fonts]) =>
-        ((await import(url)) as typeof import("./pose-page")).openPosePage(
-          fonts,
-        ),
-      [moduleUrl("scripts/series/pose-page.ts"), FONT_URLS] as const,
-    );
+    const poses = await openPoses(page);
     const sheet = async (id: Who, kind: keyof typeof TEXT) => {
       const drawn: { entry: Entry; url: string }[] = [];
       for (const entry of entriesOf(id)) {
         // (A scene has a view of its own, and no lines are drawn in it.)
         if (kind === "lines" && entry.shown.scene) continue;
         const shown: Shown = { ...entry.shown, construction: kind === "lines" };
-        const url = await shots.evaluate((shot, it) => shot(it), shown);
-        drawn.push({ entry, url });
+        drawn.push({ entry, url: await poses.picture(shown) });
       }
       const of = (view: string, heading: string) => {
         const shown = drawn.filter(({ entry }) => entry.name.startsWith(view));

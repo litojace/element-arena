@@ -9,8 +9,8 @@ import type { CharacterId } from "@arena/shared";
 import { pawOnBag } from "./holding";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
-import { onTorso } from "./on-torso";
-import { BONES, SHOULDERS, type Bones } from "./skeleton";
+import { shoulderOn } from "./shoulder";
+import { BONES, type Bones } from "./skeleton";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { mix } from "./time";
@@ -213,9 +213,6 @@ function builtArm(
     size = studio.sizeOf(p),
     facing = figures.facing(p.id),
     fromUs = facing === "down",
-    own = SHOULDERS[fromUs ? "front" : arm === "armR" ? "near" : "far"],
-    // (On the viewer's left the front's is the right one, mirrored.)
-    at = fromUs && arm === "armL" ? { x: 200 - own.x, y: own.y } : own,
     out = (fromUs ? arm === "armR" : facing === "right") ? 1 : -1,
     lean = figures.joint(id, "body").turn + (p.turn ?? 0),
     { half, ...long } = BONES[id],
@@ -227,7 +224,7 @@ function builtArm(
       y: from.y + Math.cos(turn) * bone * unit,
     };
   };
-  const from = placeOf(studio, p, onTorso(figures, id, at)),
+  const from = placeOf(studio, p, shoulderOn(figures, id, arm)),
     elbow = along(from, upper, long.upper),
     paw = along(elbow, fore, long.fore);
   return {

@@ -9,6 +9,7 @@ import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
 import { loadFonts, type FontUrls } from "./fonts";
+import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
@@ -144,8 +145,16 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return built.map(({ p }) => feetOf(studio, p));
   }
+  /** How everybody in the frame at `t` is built. */
+  async function build(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    return measureBuild(studio, built);
+  }
   return {
-    ...{ canvas, draw, faces, arms, order, steps, showConstruction },
+    ...{ canvas, draw, faces, arms, order, steps, build, showConstruction },
     seconds: script.seconds,
   };
 }

@@ -7,6 +7,7 @@ import type { Bones } from "./engine/skeleton";
 import type { Shown } from "./pose-page";
 import type { PoseScene } from "./pose-scenes";
 
+export const CAST = ["voltkit", "pyranda", "mossloth"] as const;
 export interface Entry {
   /** Its file's name. */
   name: string;

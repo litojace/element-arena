@@ -69,6 +69,15 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, who: await film.steps(t) });
         return seen;
       }, times),
+    /** How everybody is built, at each of `times`. */
+    build: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; build: Awaited<ReturnType<Film["build"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, build: await film.build(t) });
+        return seen;
+      }, times),
     /** From now on, how each figure is built is drawn over it. */
     showConstruction: () =>
       page.evaluate(() =>

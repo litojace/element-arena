@@ -193,6 +193,7 @@ npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
+npx tsx scripts/series/check-build.mts
 npx tsx scripts/series/check-steps.mts
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
@@ -297,6 +298,16 @@ these was seen to fail on the picture it was written for;
 `check-paws.mts` fails when the fur a limb starts in is not its body's.
 Neither sees Voltkit under the box's lid or on the beam: those have their own
 drawing (`props/cling.ts`), looked at by eye.
+
+`check-build.mts` holds each body to `docs/series/arm-guide.md` and
+`leg-guide.md`: `engine/measure-build.ts` measures, `engine/build-rules.ts`
+says what is right. `--poses` runs it on the poses of the sheets. Five of its
+rules fail on the cut of 28 Dec (3478e982): the root on the shoulder's joint,
+the elbow outside, the upper arm under the torso, no arm over a face, and the
+lean of one who runs. "Bag over the scarf" was seen to fail on that cut's code
+with a Voltkit that hugs a bag, which no shot has. That cut keeps the other
+four (far arm, hips, soles, shadow); each was seen to fail with its drawing
+made wrong on purpose.
 
 What stands on the ground shades it, in one place (`engine/ground-shade.ts`):
 a bag on its way down has its shade from the start, faint and wide, then dark
