@@ -1,4 +1,3 @@
-import { KEEPER_NOTE_SOUNDS } from "./files/keeper-notes";
 import { STAR_SOUNDS } from "./files/stars";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
@@ -29,7 +28,6 @@ const ALL = {
   ...STORY_COMIC_SOUNDS,
   ...STORY_CHAPTER_1_SOUNDS,
   ...STAR_SOUNDS,
-  ...KEEPER_NOTE_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
   ...STORY_NOTE_SOUNDS,
   ...STORY_GARDENS_SOUNDS,
@@ -42,7 +40,6 @@ const ALL = {
 export const SOUND_SETS = [
   STORY_COMIC_SOUNDS,
   STAR_SOUNDS,
-  KEEPER_NOTE_SOUNDS,
   STORY_SHALLOWS_SOUNDS,
   STORY_NOTE_SOUNDS,
   STORY_GARDENS_SOUNDS,

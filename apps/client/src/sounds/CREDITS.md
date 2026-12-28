@@ -1,6 +1,6 @@
 # Recorded sounds: sources and licences
 
-Every file here but the Keepers' notes, which the game made itself, is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
+Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here. A struck bar, where a row names one, is the game's own, made by `scripts/sounds/struck_bar.py` with no recording in it.
 
 Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 5, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
@@ -26,7 +26,6 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `star-1.m4a`, `star-2.m4a`, `star-3.m4a` | A story star landing, C6, E6 and G6 | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.12 s on, sped up from its own C4 (266 Hz, measured) to each note; within 1 cent | StarNinjas (credit "appreciated") | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `stars-all.m4a` | All three stars: the tings' bell running C, E, G and the octave | The same `ding.1.ogg`, as the three tings 70 ms apart, the octave (C7) shifted up from the C6 ting so it rings as long | StarNinjas | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `star-fly.m4a` | A star flying into its slot | `swishes/swish-9.wav` (from `swishes.zip`) | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
-| `story-note-do.m4a`, `story-note-re.m4a`, `story-note-mi.m4a`, `story-note-fa.m4a`, `story-note-sol.m4a`, `story-note-la.m4a`, `story-note-ti.m4a`, `story-note-high-do.m4a` | The Keepers' notes at the Plaza's fountain, C5 to C6 | None: a struck metal bar computed by `scripts/sounds/make-keeper-notes.py` | Element Arena | (made for the game) | the game's own |
 | `story-lap.m4a` | Small waves lapping (chapter 2) | `wave_02_cc0-11505__transitking__wavesound.flac`, 0.1–2.7 s, without its rumble | qubodup (page); transitking (recording, by its file name) | <https://opengameart.org/content/water-waves> | CC0 |
 | `story-wave.m4a` | A long wave rushing in | `wave_02_cc0-18363__jasinski__alkaibeach.flac`, without its rumble | qubodup (page); jasinski (recording, by its file name) | <https://opengameart.org/content/beach-ocean-waves> | CC0 |
 | `story-slide.m4a` | Down an ice slide | `wave_03_cc0-18363__jasinski__alkaibeach.flac`, run 2.4 times as fast | qubodup (page); jasinski (recording, by its file name) | <https://opengameart.org/content/beach-ocean-waves> | CC0 |
@@ -51,7 +50,7 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-chime.m4a` | Glacelle's chime | `bell_ding2.wav`, run 3 and 4 times as fast, with `ding.1.ogg` (from `ding_-_starninjas.zip`) ringing on under it | PWL; StarNinjas | <https://opengameart.org/content/bell-dingschimes>, <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 1 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
-| `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-keeper-note.m4a` | The clean note a Keeper gives back, in the comics and at the Plaza's fountain (DO; each note tunes it) | A struck bar at C5, made by the game's own script (`struck_bar.py`), over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | Nocturnal_Vanguard (voice) | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-oars.m4a` | Tidefin's oars | `wood_hit_05.ogg` (from `100-CC0-wood-metal-SFX.zip`), `splash_08.ogg` and `splash_02.ogg` (from `water-splash-slime-sfx.zip`), run at 0.9, 0.7 and 0.6 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
 | `story-copy-giggle.m4a` | A copy of Inkpurr, giggling | `group_giggling.ogg`, 0.1–1.3 s, 5 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/group-giggling> | CC0 |
 | `story-puff.m4a` | A lantern blown out | `ghostbreath.flac`, 1–1.45 s | qubodup | <https://opengameart.org/content/ghost-breath> | CC0 |
@@ -122,7 +121,5 @@ Two exceptions:
 PR #1505 has the numbers.
 
 The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
-
-The Keepers' notes have a script of their own, `scripts/sounds/make-keeper-notes.py`, which makes them from nothing (docs/keeper-notes.md, "The sound").
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

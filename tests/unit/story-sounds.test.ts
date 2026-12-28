@@ -91,13 +91,6 @@ describe("the story's recorded sounds", () => {
       // Its row in the credits: the file, a source page and CC0.
       const row = credits.split("\n").find((l) => l.includes(`${id}.m4a`));
       expect(row, `${id} in CREDITS.md`).toBeDefined();
-      // Made by a script of the game's own: nobody's recording in it.
-      if (id.startsWith("story-note-")) {
-        expect(row, id).toMatch(
-          /make-keeper-notes\.py.*\| the game's own +\|$/,
-        );
-        continue;
-      }
       expect(row, id).toMatch(/https:\/\/opengameart\.org\/content\//);
       expect(row, id).toMatch(/\| CC0 +\|$/);
     }
