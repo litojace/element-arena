@@ -414,7 +414,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "Vigilen las dos barras. Salten el enlace y sepárense por las cadenas.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz y Crackle tienen vida y aturdimiento separados. Reparte tu daño entre los dos. Su vida combinada abre ritos al 67% y al 33%; los golpes finales se desbloquean en Supercélula. Salta el Rayo Enlace y sal de los dos carriles de la Carga Gemela.",
+    "Fizz y Crackle tienen vida y aturdimiento separados. Reparte tu daño entre los dos. Al 67% y al 33% de vida combinada empieza otro capítulo y tus ritos se fortalecen; los golpes finales se desbloquean en Supercélula. Salta el Rayo Enlace y sal de los dos carriles de la Carga Gemela.",
   "raid.chapter.storm-twins.2": "Tormenta",
   "raid.chapter.storm-twins.2.objective":
     "Junten signos opuestos. Sigan el rayo por los postes de cobre.",

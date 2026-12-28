@@ -32,6 +32,11 @@ const ROOTS = {
 const TIDELOTL_EYES = CLASSIC ? "eyen" : "eyes";
 type Rig = keyof typeof ROOTS;
 const ALL = Object.keys(ROOTS) as Rig[];
+/** The name of Prismell's eyes: one piece on its face, or its near stalk's. */
+const prismellEyes = (parts: Record<string, any>) =>
+  parts.eyes ? "eyes" : "eye-1";
+/** Prismell's eyes, if it shows them. */
+const prismellEye = (parts: Record<string, any>) => parts[prismellEyes(parts)];
 /** A rig's root and its visible image parts (null when it has none). */
 const vector = (page: Page, id: Rig = "grumblecrag") =>
   page.evaluate((name) => {
@@ -159,7 +164,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
   expect(gathered.prismatail!.parts.shell.y).toBeLessThan(
     start.prismatail!.parts.shell.y,
   );
-  expect(gathered.prismatail!.parts.eyes.frame).toMatch(/_closed$/);
+  expect(prismellEye(gathered.prismatail!.parts).frame).toMatch(/_closed$/);
   expect(gathered.prismatail!.parts.hot).toBeTruthy();
   // Flame Ring: Lumiwick (Emberwing's id) hugs itself, ribbons wrapped.
   expect(ribbonsOf(start.emberwing!.parts)).toMatch(ribbonsIn("rest"));
@@ -226,7 +231,10 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
   for (const [id, keys] of [
     ["grumblecrag", ["legs", "body", "head", "eyes"]],
     ["tidewyrm", ["head", "body", "mouth", "tail"]],
-    ["prismatail", ["body", "shell", "head", "eyes"]],
+    [
+      "prismatail",
+      ["body", "shell", "head", prismellEyes(start.prismatail!.parts)],
+    ],
     ["emberwing", ["body", "eyes", CLASSIC ? "curl" : "hair"]],
   ] as const)
     for (const k of keys) {
@@ -619,9 +627,10 @@ test("all seven bosses turn to each of the four main facings, with no face from 
     }
     // Prismell (Prismatail's look): its face rides on its head
     const pr = rigs.prismatail!;
-    if (view === "front") expect(pr.parts.eyes.frame).toMatch(/^eyes_0_/);
+    if (view === "front")
+      expect(prismellEye(pr.parts).frame).toMatch(/^eyes?_0_/);
     if (view === "back")
-      expect(pr.parts.eyes ?? pr.parts.mouth).toBeUndefined();
+      expect(prismellEye(pr.parts) ?? pr.parts.mouth).toBeUndefined();
     if (view === "left" || view === "right")
       expect(Math.sign(pr.parts.head.x - pr.parts.shell.x)).toBe(
         view === "right" ? 1 : -1,

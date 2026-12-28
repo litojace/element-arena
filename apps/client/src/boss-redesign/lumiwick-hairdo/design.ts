@@ -1,4 +1,4 @@
-// Lumiwick as we drew it ourselves (docs/bosses-own-design/lumiwick-1.webp):
+// Lumiwick as we drew it ourselves (docs/bosses-own-design/lumiwick-beside-today.webp):
 // a paper lantern that burned through its own roof, thinks the fire is a
 // hairdo and won't stop combing it.
 import { shippedPage } from "../kit/shipped";

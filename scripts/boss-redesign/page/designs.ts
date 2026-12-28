@@ -3,22 +3,18 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
-import { OWN_LOOKS } from "../own-ideas/stand-ins";
+import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
-import { LUMIWICK_HAIRDO } from "../../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
-import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  // The first redesign of each: the one 2.0 draws, but for Lumiwick.
-  a: { ...BOSSES_2_0, emberwing: LUMIWICK_A },
-  ...OWN_LOOKS,
-  // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
-  lantern: { gloomshade: LANTERN_IDEA },
-  // Our own Lumiwick, the one 2.0 draws (docs/bosses-own-design/).
-  hairdo: { emberwing: LUMIWICK_HAIRDO },
-  well: { gloomshade: INKWELL_IDEA },
+  // The first 2.0 pictures; Prismell and Lumiwick have designs of our own since.
+  a: { ...BOSSES_2_0, prismatail: PRISMELL_A, emberwing: LUMIWICK_A },
+  // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
+  disco: { prismatail: BOSSES_2_0.prismatail },
+  // Lumiwick as the lantern that combs its fire (docs/bosses-2-0-notes.md).
+  hairdo: { emberwing: BOSSES_2_0.emberwing },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they

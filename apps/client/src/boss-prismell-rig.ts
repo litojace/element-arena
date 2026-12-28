@@ -22,7 +22,6 @@ import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
 import {
-  PRISMELL_SCALE,
   paintPrismellAtlas,
   prismellFacing,
   prismellPlacements,
@@ -190,10 +189,10 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
       ring
         .lineStyle(2, 0xb4e8ff, 0.4)
         .strokeEllipse(
-          placed.shell.x,
-          placed.shell.y,
-          150 * PRISMELL_SCALE,
-          160 * PRISMELL_SCALE,
+          placed.ring.x,
+          placed.ring.y,
+          placed.ring.w,
+          placed.ring.h,
         );
     }
   }

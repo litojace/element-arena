@@ -1,17 +1,19 @@
 // What each boss costs, today's against its redesigns, turn about so a busy
 // machine slows all alike.
-//   npx tsx scripts/boss-redesign/cost.ts <boss,boss,…> [rounds] [phase[:ascendant][:low][:4copies][:wind-up]] [look=a]
+//   npx tsx scripts/boss-redesign/cost.ts <boss,boss,…> [rounds] [phase[:ascendant][:low][:4copies][:wind-up]] [look,look,…]
 // e.g. "3" for the last chapter, "2:slam" winding up a slam in the second.
 import { openBlank, withPage } from "./browser";
 import { momentOf } from "./moment";
 import type { Cost } from "./page/cost";
 
-const [, , bosses, rounds = "3", when = "1", design = "a"] = process.argv;
+const [, , bosses, rounds = "3", when = "1", looks = "a"] = process.argv;
 const moment = momentOf(when);
-/** Each way of drawing it: today's, or the design from the picture it ships as. */
+/** Each way of drawing it: today's, or a design from the picture it ships as. */
 const WAYS = [
   { name: "today", look: "" },
-  { name: `${design}, as a picture`, look: design, shipped: true },
+  ...looks
+    .split(",")
+    .map((look) => ({ name: `${look}, as a picture`, look, shipped: true })),
 ];
 const middle = (values: number[]) =>
   [...values].sort((a, b) => a - b)[values.length >> 1];
