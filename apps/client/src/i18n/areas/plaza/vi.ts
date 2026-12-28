@@ -330,13 +330,13 @@ const lines: Lines<typeof plaza> = {
     "Phao chìm xuống và dấu ! đỏ hiện lên là cá cắn câu rồi. Chạm nhanh nha, chỉ có khoảng {seconds}\u00a0giây thôi!",
   "plaza.fish.guide.fight.title": "Giữ trong vùng xanh",
   "plaza.fish.guide.fight.text":
-    "Giữ để kéo, thả tay để nới dây. Thanh bên cạnh cho biết cá đã gần tới đâu: đầy thanh là cá về tay bạn!",
+    "Giữ để kéo, thả tay để nới dây. Thanh mỏng cho biết cá đã gần tới đâu: đầy thanh là cá về tay bạn!",
   "plaza.fish.guide.fight.tight": "Căng quá: đứt dây",
   "plaza.fish.guide.fight.green": "Vừa đẹp",
   "plaza.fish.guide.fight.loose": "Chùng quá: cá bơi mất",
   "plaza.fish.guide.day.title": "Mỗi ngày tính {max} con",
   "plaza.fish.guide.day.text":
-    "{max} con đầu tiên mỗi ngày được tính quà, nhiệm vụ và vào Sổ. Sau đó chỉ loài mới toanh mới được tính. Đếm lại từ đầu lúc 0 giờ, giờ Pacific.",
+    "{max}\u00a0con đầu tiên mỗi ngày được tính quà, nhiệm vụ và vào Sổ. Sau đó chỉ loài mới toanh mới được tính. Qua nửa đêm (giờ Pacific) là đếm lại từ đầu.",
   "plaza.fish.tabFish": "Cá",
   "plaza.fish.filterAll": "Tất cả",
   "plaza.fish.note":

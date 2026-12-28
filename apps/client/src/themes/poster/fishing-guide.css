@@ -253,6 +253,11 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
 }
+/* The book is taller than the popup on a big screen: a larger picture. On a
+   phone its height has the last word. */
+:root[data-ui="poster"] .plaza-layer .pz-fishbook .pz-guide {
+  --guide-pic: min(100cqh * 4 / 3, 62cqw);
+}
 
 /* Phones: smaller words, less air. */
 :root[data-ui="poster"] .plaza-layer.phone .pz-guide-panel {

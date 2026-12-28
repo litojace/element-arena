@@ -320,16 +320,16 @@ const lines: Lines<typeof plaza> = {
     "点{cast}，盯住浮漂。轻轻啄一下不算哦：提早了，鱼就游走啦。",
   "plaza.fish.guide.bite.title": "浮漂沉了？快点！",
   "plaza.fish.guide.bite.text":
-    "浮漂沉下去、红色 ! 冒出来，就是咬钩啦。手要快：只有大约 {seconds} 秒！",
+    "浮漂沉下去、红色 ! 冒出来，就是咬钩啦。手要快：只有大约 {seconds}\u00a0秒！",
   "plaza.fish.guide.fight.title": "保持在绿色区域",
   "plaza.fish.guide.fight.text":
-    "按住收线，松手放线。旁边的长条显示鱼离你多近：装满就钓到啦！",
+    "按住收线，松手放线。旁边的细条显示鱼离你多近：装满就钓到啦！",
   "plaza.fish.guide.fight.tight": "太紧：鱼线会断",
   "plaza.fish.guide.fight.green": "刚刚好",
   "plaza.fish.guide.fight.loose": "太松：鱼会游走",
   "plaza.fish.guide.day.title": "每天算 {max} 条",
   "plaza.fish.guide.day.text":
-    "每天前 {max} 条计入奖励、任务和图鉴。之后只有没钓过的新鱼才算。太平洋时间午夜重置。",
+    "每天前 {max}\u00a0条计入奖励、任务和图鉴。之后只有没钓过的新鱼才算。太平洋时间午夜重置。",
   "plaza.fish.tabFish": "鱼",
   "plaza.fish.filterAll": "全部",
   "plaza.fish.note": "每天只算前 {max} 条 · 今天已钓 {n} 条",

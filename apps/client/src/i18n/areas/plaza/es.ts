@@ -318,7 +318,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.firstCatch": "¡Primera pesca!",
   "plaza.fish.youCaught": "Pescaste",
   "plaza.fish.guide.name": "Cómo pescar",
-  "plaza.fish.guide.tab": "Cómo",
+  "plaza.fish.guide.tab": "Guía",
   "plaza.fish.guide.back": "Atrás",
   "plaza.fish.guide.next": "Siguiente",
   "plaza.fish.guide.start": "A pescar",
@@ -332,7 +332,7 @@ const lines: Lines<typeof plaza> = {
     "Picó cuando el flotador se hunde y sale el ! rojo. Toca rápido: ¡tienes como {seconds}\u00a0seg!",
   "plaza.fish.guide.fight.title": "Quédate en lo verde",
   "plaza.fish.guide.fight.text":
-    "Mantén para recoger, suelta para aflojar. La barra de al lado muestra qué tan cerca está el pez: ¡llénala y es tuyo!",
+    "Mantén para recoger, suelta para aflojar. La barra fina muestra qué tan cerca está el pez: ¡llénala y es tuyo!",
   "plaza.fish.guide.fight.tight": "Muy tenso: se rompe",
   "plaza.fish.guide.fight.green": "Perfecto",
   "plaza.fish.guide.fight.loose": "Muy flojo: se escapa",

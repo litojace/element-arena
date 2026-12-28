@@ -316,7 +316,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.firstCatch": "첫 낚시!",
   "plaza.fish.youCaught": "낚았어요",
   "plaza.fish.guide.name": "낚시하는 법",
-  "plaza.fish.guide.tab": "방법",
+  "plaza.fish.guide.tab": "가이드",
   "plaza.fish.guide.back": "이전",
   "plaza.fish.guide.next": "다음",
   "plaza.fish.guide.start": "낚시 시작",
@@ -330,7 +330,7 @@ const lines: Lines<typeof plaza> = {
     "찌가 가라앉고 빨간 !가 뜨면 입질이에요. 약 {seconds}초뿐이니 얼른 탭해요!",
   "plaza.fish.guide.fight.title": "초록색 안에 유지해요",
   "plaza.fish.guide.fight.text":
-    "누르면 감기고, 떼면 느슨해져요. 옆의 막대는 물고기가 얼마나 가까운지 보여줘요. 꽉 차면 잡아요!",
+    "누르면 감기고, 떼면 느슨해져요. 옆의 얇은 막대는 물고기가 얼마나 가까운지 보여줘요. 꽉 차면 잡아요!",
   "plaza.fish.guide.fight.tight": "너무 팽팽: 줄이 끊어져요",
   "plaza.fish.guide.fight.green": "딱 좋아요",
   "plaza.fish.guide.fight.loose": "너무 느슨: 도망가요",

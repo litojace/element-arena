@@ -329,16 +329,16 @@ const lines: Lines<typeof plaza> = {
     "「{cast}」をタップして、ウキを見守ろう。ツンツンつつくだけはまだ。早すぎると魚が逃げちゃうよ。",
   "plaza.fish.guide.bite.title": "ウキが沈んだらタップ！",
   "plaza.fish.guide.bite.text":
-    "ウキが沈んで赤い「!」が出たらアタリ！チャンスは約{seconds}秒、すばやくね！",
+    "ウキが沈んで赤い「!」が出たらアタリ！チャンスは約{seconds}\u2060秒、すばやくね！",
   "plaza.fish.guide.fight.title": "みどりの中をキープ",
   "plaza.fish.guide.fight.text":
-    "長押しで巻いて、はなすとゆるむよ。となりのバーは魚との近さ。いっぱいになったらゲット！",
+    "長押しで巻いて、はなすとゆるむよ。となりの細いバーは魚との近さ。いっぱいになったらゲット！",
   "plaza.fish.guide.fight.tight": "強すぎ：糸が切れる",
   "plaza.fish.guide.fight.green": "いい感じ",
   "plaza.fish.guide.fight.loose": "ゆるすぎ：逃げられる",
   "plaza.fish.guide.day.title": "カウントは1日{max}匹",
   "plaza.fish.guide.day.text":
-    "1日の最初の{max}匹が、ごほうび・ミッション・図鑑のカウントに入るよ。そのあとは初めての魚だけ。太平洋時間の午前0時にリセット。",
+    "1日の最初の{max}\u2060匹が、ごほうび・ミッション・図鑑のカウントに入るよ。そのあとは初めての魚だけ。太平洋時間の午前0\u2060時にリセット。",
   "plaza.fish.tabFish": "さかな",
   "plaza.fish.filterAll": "すべて",
   "plaza.fish.note": "カウントされるのは1日{max}匹まで · 今日は{n}匹",

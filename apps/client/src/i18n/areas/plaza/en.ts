@@ -379,7 +379,7 @@ export const plaza = {
   "plaza.fish.firstCatch": "First catch!",
   "plaza.fish.youCaught": "You caught",
   "plaza.fish.guide.name": "How to fish",
-  "plaza.fish.guide.tab": "How to",
+  "plaza.fish.guide.tab": "Guide",
   "plaza.fish.guide.back": "Back",
   "plaza.fish.guide.next": "Next",
   "plaza.fish.guide.start": "Start fishing",
@@ -393,7 +393,7 @@ export const plaza = {
     "It's a bite when the bobber goes under and the red ! pops up. Tap fast: you have about {seconds}\u00a0sec!",
   "plaza.fish.guide.fight.title": "Stay in the green",
   "plaza.fish.guide.fight.text":
-    "Hold to reel, let go to ease off. The bar beside it shows how close the fish is: fill it up and it's yours!",
+    "Hold to reel, let go to ease off. The thin bar shows how close the fish is: fill it up and it's yours!",
   "plaza.fish.guide.fight.tight": "Too tight: the line snaps",
   "plaza.fish.guide.fight.green": "Just right",
   "plaza.fish.guide.fight.loose": "Too loose: it swims off",
