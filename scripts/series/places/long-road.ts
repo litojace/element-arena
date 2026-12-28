@@ -37,8 +37,9 @@ import {
 import type { Point } from "../engine/arms";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
+import { withEveryArm } from "../engine/every-arm";
 import type { FigurePose } from "../engine/figures";
-import { drawHeld } from "../engine/holding";
+import { drawHeld, hugged } from "../engine/holding";
 import type { Rgb } from "../engine/light";
 import { newCanvas, put, type Picture } from "../engine/paint";
 import type { SceneScript } from "../engine/scene";
@@ -270,8 +271,9 @@ let painted: Promise<Picture> | undefined;
 export async function openLongRoad(
   studio: Studio,
   script: SceneScript,
-  stage: LongRoadStage,
+  asked: LongRoadStage,
 ): Promise<ScenePicture> {
+  const stage = withEveryArm(asked);
   const { c, lighting } = studio;
   const [land, arms, chestnuts, box] = await Promise.all([
     (painted ??= paintAll()),
@@ -290,7 +292,7 @@ export async function openLongRoad(
     const placed = stage.placedAt(t);
     for (const p of placed) {
       if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.5);
-      drawFigure(studio, arms, p);
+      drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
       drawHeld(studio, chestnuts, p);
       drawArmsOver(studio, arms, p);
     }

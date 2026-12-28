@@ -7,7 +7,8 @@
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { SoftArm } from "../props/soft-arm";
-import type { ArmPart, Armed, Point } from "./arms";
+import type { ArmPart, Point } from "./arms";
+import type { Armed } from "./resting";
 
 export type LegPart = "legL" | "legR";
 export interface DrawnLimb {

@@ -47,16 +47,28 @@ function pyrandaAt(t: number) {
   const y = mix(FAR_SIDE, ROAD_Y + 4, ease(round, 0, 1));
   return { x, y, tall: tallAt(y) };
 }
-/** The bag comes along, and is put down as Pyranda kneels. */
+/** On its way down Pyranda has turned to the box; the bag is on the ground a
+ *  moment after its own bottom is. */
+const TURNED = KNEELS.from + TURNS_S;
+const PUTS = { from: TURNED, to: KNEELS.to + 0.08 };
+/** The bag comes along in both arms, and is put down beside it. */
 function bagOf(t: number): Placed["holds"] {
+  const chestnuts = { what: "chestnuts" } as const;
+  if (t < TURNED) {
+    const running = comesBack(t, 0) > 0;
+    return {
+      ...{ ...chestnuts, x: running ? 6 : 0, y: 7.5 },
+      ...{ squeezed: 0.05, hugged: true },
+    };
+  }
   const at = pyrandaAt(t),
-    k = ease(t, KNEELS.from, KNEELS.to);
-  const hugged = { x: at.x - 14, y: at.y - at.tall * 0.19 },
-    down = { x: at.x - 40, y: at.y - 6 };
+    k = ease(t, PUTS.from, PUTS.to);
   return {
-    ...{ what: "chestnuts", x: 0, y: 0 },
-    under: k > 0 ? [] : ["armL"],
-    rests: { x: mix(hugged.x, down.x, k), y: mix(hugged.y, down.y, k) },
+    ...{ ...chestnuts, x: 0, y: 0 },
+    rests: {
+      x: at.x - mix(6, 40, k),
+      y: at.y - mix(at.tall * 0.19, 6, k),
+    },
   };
 }
 const here = (t: number) => t >= SLOTH.gathers;
@@ -106,14 +118,22 @@ function slowArms(t: number): ArmPose[] {
 /** Kneeling, Pyranda's paws come up beside the lid and dare not touch it:
  *  they shake, and go home when it answers. */
 function overIt(t: number): ArmPose[] {
-  if (t < KNEELS.from + TURNS_S) return [];
+  if (t < TURNED) return [];
   const up =
-    ease(t, KNEELS.to, KNEELS.to + 0.3) *
+    ease(t, PUTS.to, PUTS.to + 0.32) *
     (1 - ease(t, SLOTH.relief, SLOTH.relief + 0.4));
+  const puts = ease(t, PUTS.from, PUTS.to),
+    lets = ease(t, PUTS.to, PUTS.to + 0.32);
   const shakes = (seed: number) => 0.05 * Math.sin(t * 21 + seed) * up;
   return [
-    { arm: "armL", paw: { turn: mix(0.5, 1.4, up) + shakes(0) }, elbow: 1 },
-    { arm: "armR", paw: { turn: mix(0.5, 1.85, up) + shakes(2) }, elbow: 1 },
+    { arm: "armL", paw: { turn: mix(0.5, 1.6, up) + shakes(0) }, elbow: 1 },
+    {
+      ...({ arm: "armR", layer: "over", elbow: 1 } as const),
+      // Down with the bag, and up from it.
+      paw: {
+        turn: mix(mix(0.5, -0.7, puts), mix(0.5, 1.45, up), lets) + shakes(2),
+      },
+    },
   ];
 }
 /** Voltkit's paws go to its hips, elbows out. */
@@ -168,10 +188,9 @@ function voltkit(t: number, speaks: Speaks): Acting {
 }
 function pyranda(t: number, speaks: Speaks): Acting {
   const comes = comesBack(t, 0),
-    turned = KNEELS.from + TURNS_S,
     relief = ease(t, SLOTH.relief, SLOTH.relief + 0.5);
   return {
-    facing: comes > 0 ? "left" : t < turned ? "down" : "right",
+    facing: comes > 0 ? "left" : t < TURNED ? "down" : "right",
     mouth:
       speaks(t, "pyranda") ??
       (t < SLOTH.asks

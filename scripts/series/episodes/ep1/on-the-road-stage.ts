@@ -149,11 +149,11 @@ function placedAt(t: number): Placed[] {
     holds: {
       // Under the near arm: the other is free to point.
       what: "chestnuts",
-      x: -4 - 4 * points(t),
-      y: 8 + 2 * points(t),
-      turn: 0.02 - 0.1 * points(t),
-      squeezed: 0.05,
-      under: ["armR"],
+      x: 6 - 2 * points(t),
+      y: 8 + 1.6 * points(t),
+      turn: 0.06 - 0.1 * points(t),
+      squeezed: 0.05 + 0.07 * points(t),
+      hugged: true,
     },
     arms: pointingArm(t),
     // (Once it has stopped, the rig's own two stand.)
@@ -205,7 +205,7 @@ function pointingArm(t: number): ArmPose[] {
   return [
     {
       arm: "armL",
-      paw: { turn: mix(0.6, 1.36, point) + 0.1 * Math.sin(t * 24) * point },
+      paw: { turn: mix(0.6, 1.5, point) + 0.1 * Math.sin(t * 24) * point },
       elbow: 1,
     },
   ];

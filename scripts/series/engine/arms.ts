@@ -6,17 +6,21 @@
  * frame).
  */
 import type { CharacterId } from "@arena/shared";
+import { pawOnBag } from "./holding";
+import { RESTING, type Armed } from "./resting";
+import type { ShoulderAt } from "../props/furs";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
+import { mix } from "./time";
 
 export interface Point {
   x: number;
   y: number;
 }
 export type ArmPart = "armL" | "armR";
-/** Where an arm is drawn: with its own body, in the rig's own order; folded
- *  on its belly, under its scarf and head; behind all of it; over it, and over the table or box it stands behind; or over
- *  those too, but round what it holds from behind (in the treehouse). */
+/** Where an arm is drawn: with its own body, from the front under the torso as
+ *  the rig's; on its belly; behind all of it; over what it holds, and the
+ *  table or box it stands behind; or over those, but under what it holds. */
 export type ArmLayer = "own" | "belly" | "behind" | "over" | "round";
 
 export interface ArmPose {
@@ -25,7 +29,13 @@ export interface ArmPose {
    *  body, in rig units from its foot; or how the whole arm is turned in the
    *  picture, 0 straight down and up at PI, more than 0 to the picture's
    *  right, and how far it is out, 1 at its full length. */
-  paw: Point | { on: Point } | { turn: number; out?: number };
+  paw:
+    | Point
+    | { on: Point }
+    | { turn: number; out?: number }
+    // Or as the rig turns its own one just now; or on the bag it hugs.
+    | "rests"
+    | "hugs";
   /** Which way its elbow goes, seen from the shoulder to the paw: 1 to the
    *  picture's left of an arm that hangs. */
   elbow?: 1 | -1;
@@ -40,17 +50,6 @@ export interface ArmPose {
   from?: Point;
 }
 
-/**
- * The game's own arms at rest, in rig units: straight from the shoulder's
- * joint to the paw's far end, and how thick. Measured on the everyday
- * drawings, without the nut Pyranda holds.
- */
-export const RESTING = {
-  voltkit: { long: 16.3, wide: 7 },
-  pyranda: { long: 15.6, wide: 7.4 },
-  mossloth: { long: 19.5, wide: 7.6 },
-} as const satisfies Partial<Record<CharacterId, object>>;
-export type Armed = keyof typeof RESTING;
 /** The far shoulder of those the game draws with one arm from the side, in
  *  rig units from the near one: where Voltkit's is. */
 const FAR_SHOULDER: Partial<Record<Armed, Point>> = {
@@ -62,13 +61,20 @@ const FAR_SHOULDER: Partial<Record<Armed, Point>> = {
 const NEAR_SHOULDER: Partial<Record<Armed, Point>> = {
   voltkit: { x: 2, y: 2.6 },
 };
-/** From the front Pyranda's arms turn about a point on its chest, where the
- *  game's two, hugging a nut, start: its shoulders are this much further out,
- *  at the body's sides, as everyone's are. */
-const SHOULDER_OUT: Partial<Record<Armed, number>> = { pyranda: 1.6 };
+/** From the front an arm laid over the torso leaves it this much further in
+ *  than the rig's own turns: all of its round shoulder is on the body. */
+const SHOULDER_IN: Partial<Record<Armed, Point>> = {
+  pyranda: { x: 1.6, y: -2.4 },
+  voltkit: { x: 2.2, y: 0 },
+};
 /** How far an arm that is turned some way is out, if its pose doesn't say:
  *  never quite straight. */
 const HARDLY_BENT = 0.91;
+/** The near one at rest from the side, in the game: how far forward from
+ *  straight down, and how far out. */
+const AT_REST = { turn: 0.32, out: 0.94 } as const;
+/** How far out an arm is that hugs, at most: 1 is straight. */
+const HUGS_OUT = 0.92;
 const isArmed = (id: CharacterId): id is Armed => id in RESTING;
 
 /** Where a spot on a figure, in rig units from its foot, is in its place. */
@@ -142,7 +148,12 @@ export type BentArm = ReturnType<typeof bend>;
 const reachOf = (who: Armed, size: number) =>
   (RESTING[who].long - RESTING[who].wide / 2) * size;
 
-function shoulderOf(studio: Studio, p: Placed, id: Armed, arm: ArmPart) {
+function shoulderOf(
+  studio: Studio,
+  p: Placed,
+  id: Armed,
+  { arm, layer = "own" }: ArmPose,
+) {
   const { figures } = studio,
     at = figures.joint(id, arm),
     facing = figures.facing(id),
@@ -150,19 +161,50 @@ function shoulderOf(studio: Studio, p: Placed, id: Armed, arm: ArmPart) {
     // From either side the rig's armR is the near one, over the body.
     off = (arm === "armL" ? FAR_SHOULDER : NEAR_SHOULDER)[id];
   if (!ahead) {
-    const out = (SHOULDER_OUT[id] ?? 0) * (arm === "armR" ? 1 : -1);
-    return placeOf(studio, p, { x: at.x + out, y: at.y });
+    // (Pyranda's are always over it.)
+    const over = layer !== "behind" && (layer !== "own" || id === "pyranda"),
+      inward = (over && SHOULDER_IN[id]) || { x: 0, y: 0 };
+    return placeOf(studio, p, {
+      x: at.x - inward.x * (arm === "armR" ? 1 : -1),
+      y: at.y + inward.y,
+    });
   }
   if (!off) return placeOf(studio, p, at);
   return placeOf(studio, p, { x: at.x + ahead * off.x, y: at.y + off.y });
 }
+/** As far as that spot, but never at full stretch: a hug keeps its elbow. */
+function softly(from: Point, spot: Point, id: Armed, size: number): Point {
+  const far = Math.hypot(spot.x - from.x, spot.y - from.y) || 1,
+    k = Math.min(1, (reachOf(id, size) * HUGS_OUT) / far);
+  return { x: mix(from.x, spot.x, k), y: mix(from.y, spot.y, k) };
+}
+function restOf({ figures }: Studio, id: Armed, arm: ArmPart) {
+  const ahead = figures.facing(id) === "right" ? 1 : -1,
+    { turn, out } = AT_REST;
+  return { turn: turn * ahead - figures.joint(id, arm).turn, out };
+}
 /** Bends one arm of whoever stands at `p`, posed already. */
-export function bendArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
+export function bendArm(studio: Studio, p: Placed, pose: ArmPose) {
+  const { figures } = studio,
+    fromUs = figures.facing(p.id) === "down";
+  const at: ShoulderAt = !fromUs
+    ? "side"
+    : pose.arm === "armL"
+      ? "left"
+      : "right";
+  const lean = figures.joint(p.id, "body").turn + (p.turn ?? 0);
+  return { ...bentArm(studio, p, pose), at, lean };
+}
+function bentArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
   const { id } = p,
     size = studio.sizeOf(p);
   if (!isArmed(id)) throw new Error(`${id}: no arm of its own is measured`);
-  const from = pose.from ?? shoulderOf(studio, p, id, pose.arm);
-  const { paw } = pose;
+  const from = pose.from ?? shoulderOf(studio, p, id, pose);
+  if (pose.paw === "hugs") {
+    const spot = pawOnBag(studio, p, pose.arm);
+    return bend(id, size, from, softly(from, spot, id, size), pose.elbow);
+  }
+  const paw = pose.paw === "rests" ? restOf(studio, id, pose.arm) : pose.paw;
   if ("on" in paw)
     return bend(id, size, from, placeOf(studio, p, paw.on), pose.elbow);
   if (!("turn" in paw)) return bend(id, size, from, paw, pose.elbow);

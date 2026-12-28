@@ -4,7 +4,7 @@
  */
 import { paintArms } from "../props/arms";
 import { alive, seated } from "./acting";
-import { RESTING, type Armed } from "./arms";
+import { RESTING, type Armed } from "./resting";
 import { drawConstruction } from "./construction";
 import { drawFigure, drawLegs } from "./figure";
 import type { FigurePose } from "./figures";

@@ -40,7 +40,7 @@ const { mid, dark } = voltkitPolished.palette!;
 const BELLY = "#fff6da";
 const PEN = `stroke="${dark}" stroke-width=".68" stroke-linejoin="round" stroke-linecap="round"`;
 /** From the side, belly up: flat where the wood presses it. */
-const bodyArt = `<defs><linearGradient id="cling-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc78"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="#d49a33"/></linearGradient></defs><path d="M-16 9C-15 4.6 -10 2.8 -4 2.7C3 2.6 10 2.6 14.5 4.6C20 7.4 20.6 16 17 21.6C13 27.4 3 28.6 -5 27C-13 25.4 -17.6 17 -16 9Z" fill="url(#cling-coat)" ${PEN}/><path d="M-15.2 9.4C-14.2 5.4 -9.6 3.4 -4 3.2C3 3 9.8 3 14 5C16.4 6.2 17.6 8 18 10.4C10 8.4 -7 9.4 -15.2 9.4Z" fill="${BELLY}"/>`;
+const bodyArt = `<defs><linearGradient id="cling-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc78"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="#d49a33"/></linearGradient></defs><path d="M-16 9C-15 4.6 -10 2.8 -4 2.7C3 2.6 10 2.6 14.5 4.6C20 7.4 20.6 16 17 21.6C13 27.4 3 28.6 -5 27C-13 25.4 -17.6 17 -16 9Z" fill="url(#cling-coat)" ${PEN}/><path d="M-7 3C-6.6 9.4 -2.8 13.4 2.2 13.4C7.2 13.4 11 9.6 11.4 3.6C7 2.7 -1 2.7 -7 3Z" fill="${BELLY}"/>`;
 const BODY_PAPER = { x: -19, y: 0, w: 42, h: 32 } as const;
 const HEAD: readonly Part[] = [
   ...(["earFar", "head", "ears", "eyes", "flame"] as const),
@@ -114,7 +114,7 @@ export async function paintCling() {
           ...{ who: "voltkit", part: arm, long: bent.long },
           ...{ lies: "across", overBody: true, joints },
         });
-        drawSoftArm(c, { ...bent, lies: "across" });
+        drawSoftArm(c, { ...bent, lies: "across", lean: Math.PI });
         return bent;
       };
       const leg = (

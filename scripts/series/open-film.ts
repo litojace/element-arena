@@ -49,6 +49,15 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, arms: await film.arms(t) });
         return seen;
       }, times),
+    /** Whether its limbs are drawn in order, and solid, at each of `times`. */
+    order: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; order: Awaited<ReturnType<Film["order"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, order: await film.order(t) });
+        return seen;
+      }, times),
     /** From now on, how each figure is built is drawn over it. */
     showConstruction: () =>
       page.evaluate(() =>

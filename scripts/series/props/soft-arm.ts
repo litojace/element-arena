@@ -1,9 +1,10 @@
 /**
  * An arm a scene bends itself, in the game's own shape for one
- * (plush/arm-shape.ts): softly tapering, bent once, round at the paw. One
- * that lies `across` its own body is open where it leaves it, with no line
- * there and the body's fur running on into it; one `behind` its body is
- * whole, its root out of sight under the torso.
+ * (plush/arm-shape.ts): softly tapering, bent once, round at the paw. Solid
+ * all along: nothing under it shows through. One that lies `across` its own
+ * body is open where it leaves it: no line there, and its fur is the body's
+ * own at that spot; one `behind` its body is whole, its root out of sight
+ * under the torso.
  *
  * Drawn in the body's own art units (champion-redesign/frame.ts).
  */
@@ -13,11 +14,18 @@ import {
   armShape,
   type ArmLies,
 } from "../../../apps/client/src/champion-redesign/plush/arm-shape";
-import type { Armed, Point } from "../engine/arms";
+import type { Point } from "../engine/arms";
+import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { mix } from "../engine/time";
 import { drawClaws, drawCreases } from "./paw-marks";
-import { LIMB_FURS, type LimbFur } from "./furs";
+import {
+  DOWN_THE_BODY,
+  LIMB_FURS,
+  SHOULDER_FURS,
+  type LimbFur,
+  type ShoulderAt,
+} from "./furs";
 
 export interface SoftArm {
   who: Armed;
@@ -29,6 +37,10 @@ export interface SoftArm {
   /** The place's units a rig unit. */
   size: number;
   lies: Exclude<ArmLies, "grown">;
+  /** Where on its body its shoulder is, for one `across` it; and how that
+   *  body leans, 0 upright. */
+  at?: ShoulderAt;
+  lean?: number;
   /** The side its paw closes to, 1 to the picture's right of one that
    *  hangs. */
   curls?: 1 | -1;
@@ -43,16 +55,14 @@ const HALVES: Record<Armed, readonly number[]> = {
 };
 /** How far it runs on past its joint: into the body it comes out from under;
  *  of one on its body only so far that its lines stay on that body. */
-const ROOT: Record<SoftArm["lies"], number> = { behind: 9, across: 4 };
+const ROOT: Record<SoftArm["lies"], number> = { behind: 9, across: 3 };
 /** Points its middle line is drawn through. */
 const STEPS = 10;
 /** Steps its fur changes tone in. */
 const SHADES = 60;
-/** Where the two lines of an open one have their full weight, along it. */
-const STARTS = [0.36, 0.3] as const;
-/** An open root's fur comes from nothing where its lines do, so long before
- *  their full weight (arm-shape.ts). */
-const SWELLS = 9;
+/** So far past the shoulder's joint the two lines of an open one have their
+ *  full weight, the front one and the back one. */
+const STARTS = [2, 1] as const;
 /** How much of it, from the root, is laid in one stroke. */
 const UPPER = 0.6;
 
@@ -105,6 +115,23 @@ const halfAt = (halves: readonly number[], k: number) => {
   return mix(halves[i], halves[i + 1], at - i);
 };
 
+/** The fur its body has round that shoulder, down the body. */
+function bodysFur(
+  c: CanvasRenderingContext2D,
+  who: Armed,
+  at: ShoulderAt,
+  lean: number,
+) {
+  const [from] = DOWN_THE_BODY,
+    to = DOWN_THE_BODY[DOWN_THE_BODY.length - 1],
+    x = -Math.sin(lean) / BODY_ART_IN_RIG,
+    y = Math.cos(lean) / BODY_ART_IN_RIG;
+  const fur = c.createLinearGradient(x * from, y * from, x * to, y * to);
+  SHOULDER_FURS[who][at].forEach((color, i) =>
+    fur.addColorStop((DOWN_THE_BODY[i] - from) / (to - from), color),
+  );
+  return fur;
+}
 /** The fur along the middle line, each stretch over the one before it, so a
  *  forearm folded back lies over its own upper arm. */
 function layFur(
@@ -112,8 +139,9 @@ function layFur(
   line: readonly At[],
   wide: number,
   fur: LimbFur,
-  /** Where an open one's fur begins, 0 to 1 along it; none of a whole one. */
-  opens: number | undefined,
+  lies: SoftArm["lies"],
+  /** How far along it, 0 to 1, an open one is still its body's fur. */
+  joint: number,
 ) {
   const tones = (k: number) =>
     k < 0.55
@@ -139,9 +167,12 @@ function layFur(
     fine[upper].x,
     fine[upper].y,
   );
-  if (opens !== undefined)
-    shade.addColorStop(Math.min(opens / UPPER, 0.6), `${fur.root}00`);
-  else shade.addColorStop(0, mixHex(fur.root, fur.shade, 0.7));
+  if (lies === "across") {
+    // (Nothing, over its body's fur, which is under it already.)
+    shade.addColorStop(0, `${fur.middle}00`);
+    shade.addColorStop(Math.min(joint / UPPER, 0.4), `${fur.middle}00`);
+    shade.addColorStop(Math.min((joint * 3) / UPPER, 0.8), tones(joint * 3));
+  } else shade.addColorStop(0, mixHex(fur.root, fur.shade, 0.7));
   shade.addColorStop(0.9, tones(UPPER));
   c.lineWidth = wide * 1.5;
   c.lineJoin = "round";
@@ -181,16 +212,13 @@ export function drawSoftArm(c: CanvasRenderingContext2D, arm: SoftArm) {
   const spine = line.map(
     ({ x, y }, i) => [x, y, halfAt(halves, i / STEPS)] as const,
   );
-  const { fill, edge, crease } = armShape(spine, lies, STARTS);
-  const inside = new Path2D(fill);
   const runs = line.reduce(
     (sum, at, i) => sum + (i ? apart(line[i - 1], at) : 0),
     0,
   );
-  const opens =
-    lies === "across"
-      ? Math.max(0.02, Math.max(...STARTS) - SWELLS / runs)
-      : undefined;
+  const [front, back] = STARTS.map((past) => (ROOT[lies] + past) / runs);
+  const { fill, edge, crease } = armShape(spine, lies, [front, back]);
+  const inside = new Path2D(fill);
   const last = line[STEPS],
     before = line[STEPS - 1],
     /** Which way it ends: 0 straight down. */
@@ -207,9 +235,17 @@ export function drawSoftArm(c: CanvasRenderingContext2D, arm: SoftArm) {
   c.scale(unit, unit);
   const claws = who === "mossloth";
   if (claws) atEnd(() => drawClaws(c, fur, arm.curls ?? 1));
+  if (lies === "across") {
+    // The shoulder's round top and the arm under its own fur, solid.
+    c.fillStyle = bodysFur(c, who, arm.at ?? "side", arm.lean ?? 0);
+    c.beginPath();
+    c.arc(line[0].x, line[0].y, halves[0] - 0.6, 0, Math.PI * 2);
+    c.fill();
+    c.fill(inside);
+  }
   c.save();
   c.clip(inside);
-  layFur(c, line, Math.max(...halves) * 2, fur, opens);
+  layFur(c, line, Math.max(...halves) * 2, fur, lies, front);
   if (!claws) atEnd(() => drawCreases(c, fur, halves[halves.length - 1]));
   c.restore();
   c.strokeStyle = fur.ink;

@@ -161,8 +161,7 @@ const allAt = (t: number): Placed[] => [
       ...{ what: "chestnuts", x: 0, y: 9 },
       rests: BAG,
       squeezed: 0.05 * bump(t, SLOW.thunder, SLOW.thunder + 1.2),
-      under:
-        sidles(t) > 0 ? [] : asking(t) > 0.02 ? ["armR"] : ["armL", "armR"],
+      hugged: sidles(t) <= 0 && !isPyrandas(t),
     },
     arms: pyrandasArm(t),
   },

@@ -67,9 +67,9 @@ function placedAt(t: number): Placed[] {
       holds: dark
         ? undefined
         : {
-            ...{ what: "chestnuts", x: -10, y: 7, turn: -0.1 },
+            ...{ what: "chestnuts", x: 6.4, y: 7, turn: 0.1 },
             squeezed: 0.06 + 0.06 * Math.max(0, Math.sin(t * 2.3)),
-            under: ["armL"],
+            hugged: true,
           },
     },
   ];

@@ -10,7 +10,8 @@ import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
-import { drawHeld } from "../engine/holding";
+import { withEveryArm } from "../engine/every-arm";
+import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
 import { trace, type Point } from "../engine/perspective";
@@ -105,8 +106,9 @@ function within(
 export async function openDoorway(
   studio: Studio,
   script: SceneScript,
-  stage: DoorwayStage,
+  asked: DoorwayStage,
 ): Promise<ScenePicture> {
+  const stage = withEveryArm(asked);
   const { c, lighting } = studio;
   const { wall, floor, frame, door, step, wood, chestnuts, arms } =
     await (painted ??= paintParts());
@@ -232,7 +234,7 @@ export async function openDoorway(
   }
   function figure(p: Placed) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
-    drawFigure(studio, arms, p);
+    drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
     drawHeld(studio, chestnuts, p);
   }
   return { ...castOf(stage), draw };

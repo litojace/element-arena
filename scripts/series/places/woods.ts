@@ -31,7 +31,8 @@ import {
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
-import { drawHeld } from "../engine/holding";
+import { withEveryArm } from "../engine/every-arm";
+import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { newCanvas, put, type Picture } from "../engine/paint";
 import type { SceneScript } from "../engine/scene";
@@ -173,8 +174,9 @@ const once = (name: string, paint: () => Picture) => {
 export async function openWoods(
   studio: Studio,
   script: SceneScript,
-  stage: WoodsStage,
+  asked: WoodsStage,
 ): Promise<ScenePicture> {
+  const stage = withEveryArm(asked);
   const { c, lighting } = studio;
   const far = once("far", paintFar),
     land = once("land", paintLand);
@@ -206,7 +208,7 @@ export async function openWoods(
     const wear = () =>
       worn && sprig.draw(c, t, studio, p, worn.view, worn.shown, worn.quiver);
     if (worn && sprig.behind(worn.view)) wear();
-    drawFigure(studio, arms, p);
+    drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
     if (p.curled) drawCurledTail(c, studio, p);
     drawHeld(studio, chestnuts, p);
     if (worn && !sprig.behind(worn.view)) wear();

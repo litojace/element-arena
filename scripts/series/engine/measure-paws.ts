@@ -5,7 +5,7 @@
 import { rigAssets } from "../../../apps/client/src/animation/assets";
 import { drawBentLeg } from "../props/leg";
 import { drawSoftArm } from "../props/soft-arm";
-import { RESTING, type Armed } from "./arms";
+import { RESTING, type Armed } from "./resting";
 import { withClosedPaws } from "./closed-paws";
 
 /** Points a rig unit. */

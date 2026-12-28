@@ -35,7 +35,7 @@ const SLEEPER: Placed = {
   curled: true,
   shadow: true,
   holds: {
-    ...{ what: "chestnuts", x: 0, y: 0, under: [] },
+    ...{ what: "chestnuts", x: 0, y: 0 },
     rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
   },
 };
@@ -68,9 +68,9 @@ const placedAt = (t: number): Placed[] => [
         tall: tallAt(CAMP.pyranda.y),
         shadow: true,
         holds: {
-          ...{ what: "chestnuts", x: 9, y: 6, turn: 0.08 },
+          ...{ what: "chestnuts", x: 6.4, y: 6.6, turn: 0.08 },
           squeezed: 0.05,
-          under: ["armR"],
+          hugged: true,
         },
       },
 ];

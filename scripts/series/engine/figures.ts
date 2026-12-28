@@ -72,7 +72,7 @@ const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
  * it (measured on its pictures): from the front, and from the side toward its
  * back and its belly.
  */
-const TORSO = {
+export const TORSO = {
   front: { over: 7.9, under: 16.6, back: 13.1, belly: 13.1 },
   side: { over: 7.9, under: 16.4, back: 12.6, belly: 11.5 },
 } as const;

@@ -8,6 +8,7 @@ import { CAPTION_FONT, drawCaptions, type Caption } from "./captions";
 import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
+import { measureOrder } from "./measure-order";
 import { FPS } from "./scene";
 import type { SceneFilm, ScenePicture } from "./stage";
 import { createStudio } from "./studio";
@@ -126,8 +127,16 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         ),
     };
   }
+  /** Whether each arm and leg in the frame at `t` is where it belongs. */
+  async function order(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    return measureOrder(studio, built);
+  }
   return {
-    ...{ canvas, draw, faces, arms, showConstruction },
+    ...{ canvas, draw, faces, arms, order, showConstruction },
     seconds: script.seconds,
   };
 }

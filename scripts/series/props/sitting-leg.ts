@@ -9,9 +9,10 @@
  * `x` ahead, `y` down.
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
-import type { Armed, Point } from "../engine/arms";
+import type { Point } from "../engine/arms";
+import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
-import { LIMB_FURS } from "./furs";
+import { DOWN_FROM_HIP, HIP_FURS, LIMB_FURS } from "./furs";
 
 /** The hip's joint over the ground, and how far ahead of it the ankle and the
  *  sole are. */
@@ -31,14 +32,16 @@ const SWELL = new Path2D(
   "M-12.6 -7.4C-9.8 -12.6 -4 -17.4 4.2 -18.94L4 -17.26C-2.8 -16 -8.6 -12.4 -12.6 -7.4Z",
 );
 /** Along the ground the body's own line turns into the leg's, between here. */
-const JOINS = { from: -7, to: -3 } as const;
+const JOINS = { from: -13, to: -6 } as const;
 const SOLE_LINE = new Path2D(`M22.6 0L${JOINS.from} 0`);
 /** Where the foot leaves the leg: a short fold. */
 const FOLD = new Path2D("M14 -16.6C14 -14.4 14.6 -12.8 15.8 -11.6");
 const TOES = new Path2D("M19.4 -29.6l-1.2 6.4M26 -28.8l-1.4 6.4");
-/** Its body's fur comes from nothing at the hip, is solid from here on, and
- *  turns to the foot's by the ankle. */
-const FUR = { from: -6, solid: 1.5, turns: 9, foot: 17, to: 32 } as const;
+/** Its body's own fur at the hip turns to the foot's round the ankle: so far
+ *  from the middle of the foot it is all the foot's, and all the body's. */
+const FUR = { x: 25, y: -13, foot: 6.5, body: 22 } as const;
+/** So far under the hip, in rig units, in the leg's own. */
+const inLeg = (down: number) => down / BODY_ART_IN_RIG - SEATED_LEG.hip - SINKS;
 /** Its line on the ground lies in the bottom's own. */
 const SINKS = -0.25;
 /** How much darker the far one is. */
@@ -62,14 +65,20 @@ export function drawSittingLeg(c: CanvasRenderingContext2D, leg: SittingLeg) {
   c.translate(hip.x, hip.y);
   c.scale(unit * ahead, unit);
   c.translate(0, SEATED_LEG.hip + SINKS);
-  const { from, solid, turns, foot, to } = FUR,
-    at = (x: number) => (x - from) / (to - from);
-  const coat = c.createLinearGradient(from, 0, to, 0);
-  coat.addColorStop(0, near ? `${fur.thigh}00` : fur.thigh);
-  coat.addColorStop(at(solid), fur.thigh);
-  coat.addColorStop(at(turns), fur.thigh);
-  coat.addColorStop(at(foot), fur.middle);
-  coat.addColorStop(1, fur.tip);
+  // Its body's own fur, solid; over it the foot's, from nothing at the hip.
+  const [high, low] = [DOWN_FROM_HIP[0], DOWN_FROM_HIP[2]],
+    hipsFur = c.createLinearGradient(0, inLeg(high), 0, inLeg(low));
+  HIP_FURS[who].forEach((color, i) =>
+    hipsFur.addColorStop((DOWN_FROM_HIP[i] - high) / (low - high), color),
+  );
+  c.fillStyle = hipsFur;
+  c.fill(FILL);
+  const coat = c.createRadialGradient(
+    ...([FUR.x, FUR.y, FUR.foot, FUR.x, FUR.y, FUR.body] as const),
+  );
+  coat.addColorStop(0, fur.tip);
+  coat.addColorStop(0.42, fur.middle);
+  coat.addColorStop(1, `${fur.middle}00`);
   c.fillStyle = coat;
   c.fill(FILL);
   // Less light under the heel, and on the far one.
@@ -79,7 +88,7 @@ export function drawSittingLeg(c: CanvasRenderingContext2D, leg: SittingLeg) {
   c.save();
   c.clip(FILL);
   c.fillStyle = shade;
-  c.fillRect(from, -30, 60, 40);
+  c.fillRect(-6, -30, 60, 40);
   if (!near) {
     c.globalAlpha = FAR_SHADE;
     c.fillStyle = fur.ink;

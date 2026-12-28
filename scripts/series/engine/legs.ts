@@ -8,7 +8,8 @@
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
-import { placeOf, twoBones, type Armed, type Point } from "./arms";
+import { placeOf, twoBones, type Point } from "./arms";
+import { type Armed } from "./resting";
 import { mix } from "./time";
 import type { LegPart } from "./limb-roots";
 import { FOOT, type Toes } from "../props/foot";

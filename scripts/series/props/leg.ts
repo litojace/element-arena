@@ -11,7 +11,8 @@
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import { mixHex } from "../../../apps/client/src/champion-markings";
-import type { Armed, Point } from "../engine/arms";
+import type { Point } from "../engine/arms";
+import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { drawFootsMarks, drawSole, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
@@ -39,9 +40,9 @@ const DOWN: Point = { x: 0, y: 1 };
 /** Half as wide as it is at the hip, the knee and the ankle. */
 const HALVES = [10, 10.8, 11.8] as const;
 /** An open one comes out of its body along a slant, halfway between the
- *  way out of that body and its thigh: how far along that its fur comes from nothing and is
- *  solid, and the same of its line. */
-const OPENS = { fur: [-5, 2], line: [-2, 7] } as const;
+ *  way out of that body and its thigh: how far along that its fur is still the body's own,
+ *  and its line comes from nothing. */
+const OPENS = { fur: [-5, 2], line: [-6, 1] } as const;
 /** How far from the hip its fur is the leg's own, and the foot's. */
 const TONES = { middle: 15, tip: 23 } as const;
 /** The way it comes out of its body, one long. */
@@ -69,7 +70,7 @@ function coatOf(
     coat = between(c, way, from, TONES.tip),
     at = (far: number) => (far - from) / (TONES.tip - from);
   if (open) {
-    coat.addColorStop(0, `${fur.thigh}00`);
+    coat.addColorStop(0, fur.thigh);
     coat.addColorStop(at(to), fur.thigh);
   } else {
     coat.addColorStop(0, mixHex(fur.root, fur.shade, 0.7));

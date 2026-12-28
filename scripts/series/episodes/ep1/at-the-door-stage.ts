@@ -53,7 +53,7 @@ const onMossloth = (t: number) => during(t, AT_DOOR.toMossloth, AT_DOOR.toLift);
 
 /** Pyranda creeps up on the right; for the ten, right up beside it. */
 function pyrandaAt(t: number): Placed {
-  const bag = { what: "chestnuts", x: -11, y: 8, turn: -0.12 } as const;
+  const bag = { what: "chestnuts", x: 6.4, y: 8, turn: 0.1 } as const;
   if (atTheTen(t))
     return {
       id: "pyranda",
@@ -63,7 +63,7 @@ function pyrandaAt(t: number): Placed {
       before: true,
       shadow: true,
       // Under the near arm: the other is free to point.
-      holds: { ...bag, x: -3.5, squeezed: 0.06, under: ["armR"] },
+      holds: { ...bag, x: 4, squeezed: 0.12, hugged: true },
       arms: [toTheTen(t)],
     };
   const comes = 1 - ease(t, 8, 10.1);
@@ -74,7 +74,7 @@ function pyrandaAt(t: number): Placed {
     tall: tallAt(622),
     before: true,
     shadow: true,
-    holds: { ...bag, squeezed: 0.06, under: ["armR"] },
+    holds: { ...bag, squeezed: 0.06, hugged: true },
   };
 }
 /** Mossloth, the last to come right up to it, on the left. */

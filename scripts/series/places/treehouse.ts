@@ -12,7 +12,8 @@ import {
   drawArmsRound,
   drawFigure,
 } from "../engine/figure";
-import { drawHeld } from "../engine/holding";
+import { withEveryArm } from "../engine/every-arm";
+import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
 import { drawRain } from "../engine/rain";
@@ -99,8 +100,9 @@ let painted: ReturnType<typeof paintRoom> | undefined;
 export async function openTreehouse(
   studio: Studio,
   script: SceneScript,
-  stage: TreehouseStage,
+  asked: TreehouseStage,
 ): Promise<ScenePicture> {
+  const stage = withEveryArm(asked);
   const { c, lighting } = studio;
   const { room, furniture, tailBall, sign, chestnuts, ...drawn } =
     await (painted ??= paintRoom());
@@ -112,7 +114,7 @@ export async function openTreehouse(
     if (p.clings) return cling.draw(studio, p, p.clings, t, furniture.pole);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
     if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
-    drawFigure(studio, arms, p);
+    drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
     if (!p.wound) return;
     drawTailBall(c, tailBall, t, studio, p, { peek: stage.peekAt?.(t) });
   }

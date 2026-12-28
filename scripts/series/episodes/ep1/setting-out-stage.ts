@@ -38,7 +38,7 @@ const placedAt = (t: number): Placed[] => [
   {
     ...placed("pyranda", t),
     legs: runningLegs("right", Math.PI * STEPS.pyranda * t, 0.7),
-    holds: { what: "chestnuts", x: -4, y: 8, squeezed: 0.05, under: ["armR"] },
+    holds: { what: "chestnuts", x: 6, y: 7.5, squeezed: 0.05, hugged: true },
   },
 ];
 const bobs = (t: number) =>

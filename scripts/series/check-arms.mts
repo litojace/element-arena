@@ -10,7 +10,7 @@
  * tells (without failing) where a paw jumps from one frame to the next within
  * a shot, and where one was sent too far away to get there: look at those.
  */
-import { RESTING } from "./engine/arms";
+import { RESTING } from "./engine/resting";
 import { closedOnItsBody } from "./engine/limb-roots";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";

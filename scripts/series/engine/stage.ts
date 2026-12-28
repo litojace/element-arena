@@ -1,6 +1,5 @@
 /** What a scene hands the film: its script, and the picture of any moment. */
 import type { CharacterId } from "@arena/shared";
-import type { Part } from "../../../apps/client/src/animation/assets";
 import type { ArmPose } from "./arms";
 import type { LegPose } from "./legs";
 import type { FigurePose } from "./figures";
@@ -35,7 +34,7 @@ export interface Placed {
   overLid?: OverTheLid;
   /** Its shadow falls at its feet. */
   shadow?: boolean;
-  /** Held against its body, under these parts of it: how far from the
+  /** Held in front of its body: how far from the
    *  body's own joint, in rig units, and how much narrower it is squeezed. */
   holds?: {
     what: "chestnuts";
@@ -44,7 +43,8 @@ export interface Placed {
     squeezed?: number;
     /** Tipped against the body, radians. */
     turn?: number;
-    under: readonly Part[];
+    /** Both arms the scene doesn't bend are round it (every-arm.ts). */
+    hugged?: boolean;
     /** Set down there, its middle on this spot, not held up by the body. */
     rests?: { x: number; y: number };
   };

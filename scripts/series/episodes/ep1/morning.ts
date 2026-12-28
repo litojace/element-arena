@@ -17,7 +17,7 @@ export const SITS = {
 
 /** The bag of chestnuts, on the road by the box. */
 const BAG: Placed["holds"] = {
-  ...{ what: "chestnuts", x: 0, y: 0, under: [] },
+  ...{ what: "chestnuts", x: 0, y: 0 },
   rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
 };
 /** One of them, sitting there. */
