@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   mergeLane,
   MAX_FAST_FILES,
+  MAX_TOUCHED_MINUTES,
   touchedSpecs,
 } from "../../scripts/merge-lane.mjs";
+import { specTimes } from "../../scripts/spec-time.mjs";
 
 // The lane a branch takes to main (CLAUDE.md, "Merging to main").
 describe("mergeLane", () => {
@@ -174,6 +176,51 @@ describe("mergeLane", () => {
     expect(mergeLane(["", " ", "apps/client/src/screens/a.ts\n"]).files).toBe(
       1,
     );
+  });
+});
+
+describe("changed specs too long for one runner", () => {
+  const SPECS = ["tests/visual/a.spec.ts", "tests/visual/b.spec.ts"];
+  const limit = MAX_TOUCHED_MINUTES * 60;
+  /** The lane of a branch that changes both, whose tests take this long. */
+  const lane = (durations: Record<string, number>) =>
+    mergeLane(SPECS, specTimes(SPECS, durations));
+
+  it("are fast up to the limit, together", () => {
+    const r = lane({
+      "a.spec.ts › one": limit / 2,
+      "a.spec.ts › group › two": limit / 4,
+      "b.spec.ts › one": limit / 4,
+      "another.spec.ts › one": limit * 9,
+    });
+    expect(r).toMatchObject({ lane: "FAST", reasons: [] });
+  });
+
+  it("are full just over it, and the reason says the minutes", () => {
+    const r = lane({
+      "a.spec.ts › one": limit / 2,
+      "a.spec.ts › group › two": limit / 4,
+      "b.spec.ts › one": limit / 4 + 1,
+    });
+    expect(r.lane).toBe("FULL");
+    expect(r.reasons).toEqual([
+      `the visual specs it changes take ${MAX_TOUCHED_MINUTES + 1} min on one runner, more than ${MAX_TOUCHED_MINUTES} (a.spec.ts 45 min, b.spec.ts 15 min)`,
+    ]);
+  });
+
+  it("one not measured yet counts as short, and is said not to be known", () => {
+    expect(lane({ "a.spec.ts › one": limit }).lane).toBe("FAST");
+    const r = lane({ "a.spec.ts › one": limit + 60 });
+    expect(r.reasons[0]).toContain(
+      "(a.spec.ts 61 min, b.spec.ts time not known yet)",
+    );
+  });
+
+  it("without any measured time, no spec has one", () => {
+    expect(specTimes(SPECS, {})).toEqual([
+      { spec: "a.spec.ts", minutes: null },
+      { spec: "b.spec.ts", minutes: null },
+    ]);
   });
 });
 
