@@ -1,6 +1,14 @@
 # To do when chapter 7 next takes main in, or for its pull request
 
-- **The pull request's branch exists: `claude/story-chapter-7-pr` (28 Dec, 254cf1c94), final files on main a37457ada; newer than every note below.**
+- **Joined with chapter 6 on a trial branch, 28 Dec: `claude/story-chapter-7-with-6`** (chapter 6's 6426b247d merged into `claude/story-chapter-7-pr`; never merge it, use it to see how each file was settled). Newer than every note below.
+  - All 25 conflicts were lists, both kept, c6 before c7: `plan/tools/join67.py` settles them. `STORY_CONTENT` stays 7; `previously.ts` keeps chapter 6's `Recap.camera` and our `Recap.id`.
+  - Then `plan/tools/peaks-on-shared-zones.patch` (`git apply -3`): chapter 6's road uses the shared `trail/paint/zones.ts`, `laid-ground.ts` and `trail-camera.ts`'s `planeAt`, in place of its own copies. `terrace.ts` conflicts in its imports: keep `planeAt` from `../trail-camera`, no `Placement`. `tests/unit/story-trail-peaks.test.ts` as at 0d4e309ba. The road's pictures repaint to the byte.
+  - Repaint `conductor-ring` and `gardens` (`PLACES=`): only their hashes change.
+  - Main's bubble check found eight pages with a bubble over someone else; mended in 63c1eb6f9. All 48 readings pass at `COMIC_WIDTHS=0.96,0.98,1.02`. Known: `yard/last-switch` in Japanese fails at 1.03, past what the suite tries.
+  - Spanish `story.rule.ultimate-overload` is shorter, so c7-t2's card fits at 667x375.
+  - Visual specs run there: `plan/tools/` has the scripts; what was run is in the report to the LEAD (28 Dec).
+  - Left, once chapter 6 is on main: main's newer commits, the same join, chapter 6's own specs, the lane.
+- **The pull request's branch exists: `claude/story-chapter-7-pr` (28 Dec, 254cf1c94), final files on main a37457ada; newer than the notes below it.**
   - Sounds: chapter 6's pull request carries them, as 7095c1d5d (`claude/story-ch7-sounds-final`, 25 recordings). The two older sounds branches are superseded.
   - Done there: shared files settled by hand (main's text plus our lines only), prizes in `c7.ts`, the c7-t7 note, `"ch7."` in `HELD` and `HELD_AT_WIDTHS`, `mark-plus` in `story-comic-calm.test.ts`, One Beat's spec on the shared `openKeeper`.
   - It does not compile without chapter 6: `chapter-7-opening.ts` and `chapter-7-last-note.ts` look back at `CHAPTER_6_LANDING` and `CHAPTER_6_PROMISE`; `trail-camera.ts` and `coilworks/deck.ts` use its `floor-plane.ts`. Nothing else failed in types; in the unit suite every failure was that import, or the missing chapter 6 in the catalog.

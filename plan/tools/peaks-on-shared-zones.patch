@@ -1,0 +1,319 @@
+diff --git a/apps/client/src/story/world/trail/paint/peaks/cover.ts b/apps/client/src/story/world/trail/paint/peaks/cover.ts
+index b6f59864f..696e6f380 100644
+--- a/apps/client/src/story/world/trail/paint/peaks/cover.ts
++++ b/apps/client/src/story/world/trail/paint/peaks/cover.ts
+@@ -7,13 +7,10 @@
+ import {
+   clamp01,
+   fbm,
+-  grain,
+   hash01,
+   hex,
+   mix,
+-  trace,
+   valueNoise,
+-  type Ctx,
+   type RGB,
+ } from "../../../../comic/scenery/paint/brush";
+ import {
+@@ -22,33 +19,19 @@ import {
+   aired,
+ } from "../../../../comic/scenery/paint/peaks-light";
+ import { HORIZON_Y, hazeAt, nearness } from "../trail-camera";
+-import { TRAIL_H } from "../trail-frame";
+-import { BACK_Y, coversAt, type Cover, type Zone } from "./zones";
++import { flagAt, type FlagCut } from "../courses";
++import { laidAt } from "../zones";
++import { BACK_Y, type Cover, type Zone } from "./zones";
+ 
+ /** The canyon court's sand (sandstorm.ts). */
+ export const SAND = hex("#c08d64");
+ export const DRIFT = hex("#d8bd99");
+ 
++const FLAGS: FlagCut = { rows: 21, wide: 0.13, least: 6, seed: 31 };
++
+ /** Fitted basalt flags in rows, bigger toward the eye, ash in the joints. */
+ function flagsAt(x: number, y: number): RGB {
+-  const deep = y - HORIZON_Y;
+-  const wander = (fbm(x / 60, y / 18, 31, 2) - 0.5) * 0.24;
+-  const rows = Math.log(deep) * 21 + wander;
+-  const row = Math.floor(rows),
+-    v = rows - row;
+-  // One width to a row: a flag's sides stand square to the road.
+-  const wide = 6 + 0.13 * Math.exp((row + 0.5) / 21);
+-  const run = x / wide + hash01(row, 32) * 7 + wander * 0.6;
+-  const cell = Math.floor(run);
+-  const joint = (n: number) => n + (hash01(n * 1.9, row + 33) - 0.5) * 0.44;
+-  const own =
+-    run < joint(cell) ? cell - 1 : run >= joint(cell + 1) ? cell + 1 : cell;
+-  const edge = Math.min(
+-    run - joint(own),
+-    joint(own + 1) - run,
+-    v * 0.6,
+-    (1 - v) * 0.6,
+-  );
++  const { row, own, edge } = flagAt(x, y, FLAGS);
+   const ashy = clamp01((fbm(x / 90, y / 26, 35, 3) - 0.52) * 5);
+   const k =
+     0.1 +
+@@ -106,9 +89,7 @@ const LAID: Readonly<Record<Cover, (x: number, y: number) => RGB>> = {
+ 
+ /** The ground's colour at a point, whatever it is laid with there. */
+ export function groundAt(zones: readonly Zone[], x: number, y: number): RGB {
+-  const [[first, a], next] = coversAt(zones, x, y);
+-  let col = LAID[first](x, y);
+-  if (next) col = mix(col, LAID[next[0]](x, y), 1 - a);
++  let col = laidAt(zones, x, y, (cover) => LAID[cover](x, y));
+   // The back of it lies in the shade of what stands there.
+   const back = clamp01(1 - (y - BACK_Y) / 26) * 0.26;
+   col = mix(col, DUSK.shade, back);
+@@ -116,17 +97,3 @@ export function groundAt(zones: readonly Zone[], x: number, y: number): RGB {
+   const grit = (valueNoise(x / 1.7, y / 1.4, 823) - 0.5) * 0.12;
+   return mix(col, grit > 0 ? DUSK.sun : DUSK.shade, Math.abs(grit));
+ }
+-
+-/** The ground from the foot of what rises behind it down, as far as `x1`. */
+-export function layGround(c: Ctx, zones: readonly Zone[], x1: number) {
+-  const rim: [number, number][] = [];
+-  for (let x = 0; x <= x1; x += 6)
+-    rim.push([x, BACK_Y + (fbm(x / 70, 4, 821, 3) - 0.5) * 18]);
+-  trace(c, [...rim, [x1, BACK_Y], [x1, TRAIL_H], [0, TRAIL_H]]);
+-  grain(
+-    c,
+-    { x: 0, y: BACK_Y - 12, w: x1, h: TRAIL_H - BACK_Y + 12 },
+-    1.5,
+-    (x, y) => [...groundAt(zones, x, y), 255],
+-  );
+-}
+diff --git a/apps/client/src/story/world/trail/paint/peaks/high-steps.ts b/apps/client/src/story/world/trail/paint/peaks/high-steps.ts
+index fd756af84..d6f08f128 100644
+--- a/apps/client/src/story/world/trail/paint/peaks/high-steps.ts
++++ b/apps/client/src/story/world/trail/paint/peaks/high-steps.ts
+@@ -17,11 +17,7 @@ import {
+   broadStep,
+   type BroadStair,
+ } from "../../../../comic/scenery/paint/broad-steps";
+-import {
+-  circleOn,
+-  onFloor,
+-  type FloorPlane,
+-} from "../../../../comic/scenery/paint/floor-plane";
++import { circleOn, onFloor } from "../../../../comic/scenery/paint/floor-plane";
+ import {
+   DUSK,
+   PEAKS,
+@@ -36,15 +32,9 @@ import {
+   type RoundFloor,
+ } from "../../../../comic/scenery/paint/round-floor";
+ import { CLIFF_Y, RING_BENCH_Y } from "./slopes";
++import { planeAt } from "../trail-camera";
+ import { BACK_Y, type Zone } from "./zones";
+ 
+-/** The trail's camera over a round floor whose middle is (x, y). */
+-export const planeAt = (x: number, y: number): FloorPlane => ({
+-  cx: x,
+-  horizon: y - 330,
+-  eye: 330,
+-  lens: 1080,
+-});
+ const R = 0.21;
+ /** The ring's flags: rounds of stones about one round stone. */
+ const FLAGS: RoundFloor = {
+diff --git a/apps/client/src/story/world/trail/paint/peaks/land.ts b/apps/client/src/story/world/trail/paint/peaks/land.ts
+index 219eac743..ec46306de 100644
+--- a/apps/client/src/story/world/trail/paint/peaks/land.ts
++++ b/apps/client/src/story/world/trail/paint/peaks/land.ts
+@@ -23,14 +23,16 @@ import { HORIZON_Y } from "../trail-camera";
+ import { SHOWN_H, TRAIL_H, type TrailFrame } from "../trail-frame";
+ import { placeScenes } from "../trail-placement";
+ import { road } from "../trail-road";
+-import { layGround } from "./cover";
++import { layGround } from "../laid-ground";
++import { groundAt } from "./cover";
+ import { emberRain } from "./embers";
+ import { festivalRing, shutFlight, terraceStair } from "./high-steps";
+ import { peaksRoad } from "./road-look";
+ import { farSlope, slopes, wallShade } from "./slopes";
+ import { skyTerrace, stepsX } from "./terrace";
+ import { wishWall } from "./wish-wall";
+-import { coversAt, zoneOf, zonesOf, type Cover } from "./zones";
++import { coversAt, zoneOf } from "../zones";
++import { BACK_Y, peaksZones, type Cover } from "./zones";
+ 
+ /** Thin smoke over the dusk: across, down, how long, how thick. */
+ const SMOKE = [
+@@ -79,7 +81,7 @@ const LYING: Readonly<
+ function ground(c: Ctx, frame: TrailFrame) {
+   const { layout, w } = frame;
+   const { placements } = placeScenes(frame);
+-  const zones = zonesOf(frame);
++  const zones = peaksZones(frame);
+   const wall = zoneOf(zones, "wishWall"),
+     ring = zoneOf(zones, "brazierRing"),
+     stair = zoneOf(zones, "terraceStair"),
+@@ -89,13 +91,14 @@ function ground(c: Ctx, frame: TrailFrame) {
+   farSlope(c, edge - 40);
+   slopes(c, zones);
+   if (wall) wishWall(c, wall);
+-  layGround(c, zones, edge);
++  const laid = (x: number, y: number) => groundAt(zones, x, y);
++  layGround(c, BACK_Y, edge, laid);
+   if (deck) {
+     c.save();
+     c.beginPath();
+     c.rect(0, deck.y + 60, w, TRAIL_H);
+     c.clip();
+-    layGround(c, zones, w);
++    layGround(c, BACK_Y, w, laid);
+     c.restore();
+   }
+   for (const z of [wall, stair]) if (z) wallShade(c, z.x0 + 26, z.x1 - 26);
+diff --git a/apps/client/src/story/world/trail/paint/peaks/road-look.ts b/apps/client/src/story/world/trail/paint/peaks/road-look.ts
+index b926667e6..af1b1bedd 100644
+--- a/apps/client/src/story/world/trail/paint/peaks/road-look.ts
++++ b/apps/client/src/story/world/trail/paint/peaks/road-look.ts
+@@ -18,18 +18,13 @@ import {
+ import { boulder } from "../../../../comic/scenery/paint/peaks-rock";
+ import type { RoadLook } from "../trail-road";
+ import { DRIFT, SAND } from "./cover";
+-import { coversAt, type Cover, type Zone } from "./zones";
+-
+-const SETT = 17;
+-const COURSES = 6;
++import { settAt } from "../courses";
++import { laidAt } from "../zones";
++import type { Cover, Zone } from "./zones";
+ 
+ /** Basalt setts, six courses across, polished down the middle by feet. */
+ function settsAt(s: number, x: number, y: number): RGB {
+-  const v = ((s + 1) / 2) * COURSES + (fbm(x / 70, s, 51, 2) - 0.5) * 0.3;
+-  const row = Math.floor(v);
+-  const u = x / SETT + (row % 2) * 0.5 + (hash01(row, 52) - 0.5) * 0.3;
+-  const n = Math.floor(u);
+-  const edge = Math.min((u - n) * 1.5, (n + 1 - u) * 1.5, v - row, row + 1 - v);
++  const { n, row, edge } = settAt(s, x);
+   const k =
+     0.16 +
+     (hash01(n, row + 53) - 0.5) * 0.3 +
+@@ -70,9 +65,7 @@ export const peaksRoad = (zones: readonly Zone[]): RoadLook => ({
+   shade: PEAKS.basaltDeep,
+   wear: 9,
+   at(s, x, y) {
+-    const [[first, a], next] = coversAt(zones, x, y);
+-    let col = TRODDEN[first](s, x, y);
+-    if (next) col = mix(col, TRODDEN[next[0]](s, x, y), 1 - a);
++    const col = laidAt(zones, x, y, (cover) => TRODDEN[cover](s, x, y));
+     const grit = (valueNoise(x / 1.6, y / 1.6, 58) - 0.5) * 0.14;
+     return mix(col, grit > 0 ? DUSK.sun : DUSK.shade, Math.abs(grit));
+   },
+diff --git a/apps/client/src/story/world/trail/paint/peaks/slopes.ts b/apps/client/src/story/world/trail/paint/peaks/slopes.ts
+index 92a23f42e..7c623f50b 100644
+--- a/apps/client/src/story/world/trail/paint/peaks/slopes.ts
++++ b/apps/client/src/story/world/trail/paint/peaks/slopes.ts
+@@ -36,7 +36,8 @@ import {
+   type Mass,
+ } from "../../../../comic/scenery/paint/sandstorm-rock";
+ import { HORIZON_Y } from "../trail-camera";
+-import { BACK_Y, zoneOf, type Zone } from "./zones";
++import { zoneOf } from "../zones";
++import { BACK_Y, type Zone } from "./zones";
+ 
+ type Pt = readonly [number, number];
+ 
+diff --git a/apps/client/src/story/world/trail/paint/peaks/terrace.ts b/apps/client/src/story/world/trail/paint/peaks/terrace.ts
+index 3fe233fd3..2a49a1312 100644
+--- a/apps/client/src/story/world/trail/paint/peaks/terrace.ts
++++ b/apps/client/src/story/world/trail/paint/peaks/terrace.ts
+@@ -34,7 +34,7 @@ import {
+ } from "../../../../comic/scenery/paint/round-floor";
+ import type { TrailFrame } from "../trail-frame";
+ import type { Placement } from "../trail-placement";
+-import { planeAt } from "./high-steps";
++import { planeAt } from "../trail-camera";
+ import type { Zone } from "./zones";
+ 
+ const BRONZE: RGB = hex("#b98a4e");
+diff --git a/apps/client/src/story/world/trail/paint/peaks/zones.ts b/apps/client/src/story/world/trail/paint/peaks/zones.ts
+index d62610f2c..10fb45f22 100644
+--- a/apps/client/src/story/world/trail/paint/peaks/zones.ts
++++ b/apps/client/src/story/world/trail/paint/peaks/zones.ts
+@@ -1,11 +1,10 @@
+ /**
+- * Which stretch of the Peaks' trail is which (chapter 6): each stop's
+- * scene, where it stands and how far its own land runs, so the ground, the
+- * road and what rises behind them all change at the same places.
++ * What each stretch of the Peaks' trail (chapter 6) is laid with
++ * (../zones.ts says how the stretches meet).
+  */
+-import { clamp01, fbm } from "../../../../comic/scenery/paint/brush";
+-import { sceneOf, type TrailSceneId } from "../../trail-scenes";
+-import { toUnits, type TrailFrame } from "../trail-frame";
++import type { TrailSceneId } from "../../trail-scenes";
++import type { TrailFrame } from "../trail-frame";
++import { zonesOf, type Zone as AnyZone } from "../zones";
+ 
+ /** Where the ground behind the road meets what rises over it. */
+ export const BACK_Y = 440;
+@@ -20,60 +19,5 @@ const COVER: Partial<Record<TrailSceneId, Cover>> = {
+   chestnutGrove: "leaves",
+ };
+ 
+-export interface Zone {
+-  scene: TrailSceneId;
+-  /** Its stop, in painting units. */
+-  x: number;
+-  y: number;
+-  /** Its land: halfway to its neighbours. */
+-  x0: number;
+-  x1: number;
+-  cover: Cover;
+-}
+-
+-export function zonesOf(frame: TrailFrame): Zone[] {
+-  const spots = frame.layout.spots.map((at) => toUnits(at));
+-  return frame.ids.map((id, i) => {
+-    const scene = sceneOf(id);
+-    const [x, y] = spots[i];
+-    return {
+-      scene,
+-      x,
+-      y,
+-      x0: i ? (spots[i - 1][0] + x) / 2 : 0,
+-      x1: i < spots.length - 1 ? (x + spots[i + 1][0]) / 2 : frame.w,
+-      cover: COVER[scene] ?? "ash",
+-    };
+-  });
+-}
+-
+-/** The first zone of `scene`; a chapter without it paints none of it. */
+-export const zoneOf = (zones: readonly Zone[], scene: TrailSceneId) =>
+-  zones.find((z) => z.scene === scene);
+-
+-/** How far one cover runs into the next, in painting units. */
+-const MIX = 46;
+-
+-/**
+- * The covers at (x, y) and how much of each: one, or two where they meet,
+- * along a line that wanders.
+- */
+-export function coversAt(zones: readonly Zone[], x: number, y: number) {
+-  const at =
+-    x +
+-    (fbm(x / 90, y / 34, 611, 3) - 0.5) * 170 +
+-    (fbm(x / 15, y / 9, 612, 3) - 0.5) * 46;
+-  const i = Math.max(
+-    0,
+-    zones.findIndex((z) => at < z.x1),
+-  );
+-  const own = zones[i],
+-    next = zones[i + 1];
+-  const into = next ? clamp01((at - own.x1 + MIX) / MIX) : 0;
+-  return !next || next.cover === own.cover || !into
+-    ? ([[own.cover, 1]] as const)
+-    : ([
+-        [own.cover, 1 - into],
+-        [next.cover, into],
+-      ] as const);
+-}
++export type Zone = AnyZone<Cover>;
++export const peaksZones = (frame: TrailFrame) => zonesOf(frame, COVER, "ash");

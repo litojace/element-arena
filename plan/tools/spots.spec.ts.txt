@@ -1,0 +1,35 @@
+import { test } from "@playwright/test";
+import { appendFileSync } from "node:fs";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { openComic, showWholePage, stepOnce, pageProblems, label } from "./comic-reading";
+import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
+import { ISLAND } from "./ui-measure";
+const S = { width: 667, height: 375, phone: true };
+const RUNS: any[] = [...["en", "vi", "es", "zh-Hans", "ja", "ko"].map((lang) => ({ lang, size: S })), { lang: "vi", size: { width: 852, height: 393, phone: true, inset: ISLAND } }, { lang: "es", size: { width: 1440, height: 900, phone: false } }];
+const PAGES = process.env.C7_PAGES!.split(",").map((p) => p.split("/"));
+for (const { lang, size } of RUNS)
+  test(`spots ${lang} ${label(size)}`, async ({ browser }) => {
+    test.setTimeout(900_000);
+    const log = (s: string) => appendFileSync(process.env.C7_LOG!, `${lang}-${size.width} ${s}\n`);
+    const ids = [...new Set(PAGES.map(([c]) => c))];
+    for (const id of ids) {
+      const { context, page } = await openComic(browser, id, lang, size);
+      const left = new Set(PAGES.filter(([c]) => c === id).map(([, p]) => p));
+      for (;;) {
+        const at = (await page.locator(".story-comic").getAttribute("data-page"))!;
+        await showWholePage(page);
+        if (left.delete(at)) {
+          const m = await page.evaluate(() => [...document.querySelectorAll(".sc-page.is-current .sc-panel")].map((p) => { const f = p.getBoundingClientRect(); const x = (e: Element) => { const r = e.getBoundingClientRect(); return `${(((r.x + r.width / 2 - f.x) / f.width) * 100).toFixed(1)}(${((r.width / f.width) * 100).toFixed(0)})`; }; return [...p.querySelectorAll<HTMLElement>(".sc-bubble")].map((b) => `B:${b.dataset.who} ${x(b)}`).join(" ") + " | " + [...p.querySelectorAll<HTMLElement>(".sc-actor")].map((b) => `${b.dataset.who} ${x(b)}`).join(" "); }).join(" || "));
+          log(`${id}/${at} ${m}`);
+          const wrong = [...(await pageProblems(page, size)), ...(size.phone ? await bubbleProblemsAtOtherWidths(page) : [])];
+          for (const w of wrong) log(`${id}/${at} WRONG ${w}`);
+          await page.screenshot({ path: `${process.env.C7_LOG}-${lang}-${size.width}-${at}.png` });
+        }
+        if (!left.size) break;
+        const r = page.locator(".story-comic .sc-reply");
+        if (await r.count()) await r.first().click();
+        else await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+      }
+      await context.close();
+    }
+  });
