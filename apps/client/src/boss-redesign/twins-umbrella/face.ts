@@ -43,7 +43,7 @@ export const PLANS: Record<Pre, Record<Hold, Plan>> = {
   },
 };
 /** Its eyes: how far round from its middle, their size, and its cheeks. */
-const EYES: Record<
+export const EYES: Record<
   Pre,
   { around: number; w: number; h: number; cheek: number }
 > = {
