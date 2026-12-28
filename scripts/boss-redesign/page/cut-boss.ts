@@ -39,8 +39,9 @@ export interface CutPart {
 
 /** drawBoss eases a rig into its pose up to 0.95 s; from here on it is there. */
 const SETTLED = 0.93;
-/** What a rig names its images: this, then the part. */
-const PART = "vector-part-";
+/** What a rig names its images: one of these, then the part. */
+const PART = /^(vector-part|prismell|snoozaku|cragmuff)-/;
+const partOf = (image: string) => image.replace(PART, "");
 /** Phaser's own number for a picture that isn't a light. */
 const NORMAL = 0;
 /** The light round a body: painted plainly, but a light all the same. */
@@ -75,7 +76,7 @@ function partsOf(scene: Phaser.Scene) {
     };
   walk(scene.children.list);
   return found.filter(
-    (image) => image.name.startsWith(PART) && image.visible && image.alpha > 0,
+    (image) => PART.test(image.name) && image.visible && image.alpha > 0,
   );
 }
 /** A part as the battle places it, drawn from its own painted pixels. */
@@ -155,7 +156,7 @@ export async function cutBoss(order: CutOrder): Promise<CutPart[]> {
       if (time < SETTLED) return;
       boards = partsOf(g.scene).map((image) => ({
         image: image.name,
-        glows: image.blendMode !== NORMAL || image.name === PART + AURA,
+        glows: image.blendMode !== NORMAL || partOf(image.name) === AURA,
         board: drawPart(image, finer),
       }));
     },
@@ -173,6 +174,6 @@ export async function cutBoss(order: CutOrder): Promise<CutPart[]> {
   return boards.map(({ image, glows, board }) => {
     const cut = blank(width, height);
     context(cut).drawImage(board, -x, -y);
-    return { part: image.slice(PART.length), glows, url: cut.toDataURL() };
+    return { part: partOf(image), glows, url: cut.toDataURL() };
   });
 }

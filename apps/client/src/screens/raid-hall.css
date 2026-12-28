@@ -103,32 +103,22 @@
 .rh-card:is(
   [data-raid-card="grumblecrag"],
   [data-raid-card="tidewyrm"],
-  [data-raid-card="gloomshade"],
-  [data-raid-card="prismatail"]
+  [data-raid-card="gloomshade"]
 ) {
   --card-zoom: 1.2;
 }
 .rh-card:is(
     [data-raid-card="grumblecrag"],
     [data-raid-card="tidewyrm"],
-    [data-raid-card="gloomshade"],
-    [data-raid-card="prismatail"]
+    [data-raid-card="gloomshade"]
   )
   .rh-card-art
   img {
   transform-origin: 50% 0%;
 }
-/* Cragmuff's horns reach the card's sides: a lighter zoom. Prismell's face
-   is at the picture's right: it grows from the top right corner, so the
-   face and antennae stay in. */
+/* Cragmuff's horns reach the card's sides: a lighter zoom. */
 .rh-card[data-raid-card="grumblecrag"] {
   --card-zoom: 1.14;
-}
-.rh-card[data-raid-card="prismatail"] {
-  --card-zoom: 1.16;
-}
-.rh-card[data-raid-card="prismatail"] .rh-card-art img {
-  transform-origin: 100% 0%;
 }
 .rh-card:hover .rh-card-art img {
   transform: scale(calc(var(--card-zoom) * 1.03));

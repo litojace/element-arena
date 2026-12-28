@@ -4,6 +4,8 @@ import { cutBoss } from "../../boss-redesign/page/cut-boss";
 import { blank, context } from "../../boss-redesign/page/posed-boss";
 import type { PosterPose } from "../poses";
 
+/** The shade the battle draws under a boss: a poster's scene casts its own. */
+const SHADE = "ground";
 const load = async (url: string) => {
   const image = new Image();
   image.src = url;
@@ -11,7 +13,9 @@ const load = async (url: string) => {
   return image;
 };
 export async function cutWhole(pose: PosterPose) {
-  const parts = (await cutBoss(pose)).filter((p) => !p.glows),
+  const parts = (await cutBoss(pose)).filter(
+      (p) => !p.glows && p.part !== SHADE,
+    ),
     shining = new RegExp(pose.shines),
     images = await Promise.all(parts.map((p) => load(p.url))),
     { width, height } = images[0],

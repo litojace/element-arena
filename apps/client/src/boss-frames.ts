@@ -16,7 +16,7 @@ export const BOSS_FRAMES: Record<
   tidewyrm: { body: [0.62, 0.48], face: [0.65, 0.418594], zoom: 1.04 },
   gloomshade: { body: [0.54, 0.44], face: [0.62, 0.3625], zoom: 1.04 },
   somnara: { body: [0.57, 0.4], face: [0.64, 0.3975], zoom: 1.07 },
-  prismatail: { body: [0.5, 0.436], face: [0.595, 0.344], zoom: 1.04 },
+  prismatail: { body: [0.485, 0.46], face: [0.57, 0.37], zoom: 1.04 },
   emberwing: { body: [0.31, 0.44], face: [0.37, 0.46], zoom: 1.04 },
   "storm-twins": { body: [0.49, 0.47], face: [0.48, 0.49], zoom: 1.04 },
 };

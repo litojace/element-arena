@@ -19,6 +19,14 @@ const TWINS = {
 const ABOUT_TO_RUSH = { windKind: "twin-rush", windup: 0.9 };
 
 export const POSES: Record<string, PosterPose> = {
+  prismell: {
+    boss: "prismatail",
+    design: "2.0",
+    finer: FINER,
+    shines: "^heart",
+    shown: "_1(_|$)|^heart",
+    cue: { turn: 35, clock: 0.4, reduced: false },
+  },
   lumiwick: {
     boss: "emberwing",
     design: "2.0",
