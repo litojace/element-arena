@@ -185,6 +185,17 @@ health than a party wears down in a film. One twin falls and comes back after th
 game's own seven seconds; then one shot goes through both. Each twin has a health
 bar and a share of health of its own (`health` in its cue).
 
+## The pace of every new Reel
+
+The owner (27 Dec) finds the Reels a bit too fast: "t thấy reel hơi nhanh, chắc phải quay tầm trên 20s". So, for boss Reels
+and every new one:
+
+- Over 20 s of story, the end card not counted.
+- Each line and each turn stays longer, with a breath between them.
+- Never by slowing the picture down, and never with filler.
+
+Those approved before (1, 3, 4, 5 and 6) stay as they are.
+
 ## One thing at a time
 
 The owner, on a fight with a big moment every second: "reel cho nhịp độ chậm lại
