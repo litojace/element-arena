@@ -41,7 +41,7 @@ export interface FightFrame extends Scene {
 export function createFightView() {
   const backdrop = createBackdrop(),
     splash = createSplash(),
-    water = createFightWater(),
+    water = createFightWater(backdrop),
     pose = createFishPose();
   let last = 0,
     /** The fight as last drawn, for the way out. */
@@ -75,7 +75,7 @@ export function createFightView() {
       );
     }
     backdrop.draw(g, frame);
-    drawLife(g, frame, backdrop.lilies, water);
+    drawLife(g, frame, water);
     backdrop.reeds(g, frame);
     const f = pose.step(v, frame, time, dt),
       behind = f.out > 0 && lineBehind(v, f, frame);
@@ -110,7 +110,10 @@ export function createFightView() {
 
   return {
     /** Put the scene together ahead of a fight (as fishing starts). */
-    prepare: backdrop.prepare,
+    prepare(frame: Scene) {
+      backdrop.prepare(frame);
+      water.prepare(frame);
+    },
     draw(g: CanvasRenderingContext2D, v: FightView, frame: FightFrame) {
       shown = { ...v };
       shownAt = frame.time;

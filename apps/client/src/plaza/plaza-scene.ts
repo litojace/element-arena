@@ -4573,7 +4573,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     [-60, 55, 20],
     [140, -20, 13],
   ];
-  const pondLive = createPlazaWater(POND);
+  const pondLive = createPlazaWater(POND, (q) =>
+    GFX.blit(q, pondWater(POND.rx, POND.ry), POND.x, POND.y),
+  );
   /** What stands in the pond's water, its rings lapping round it. */
   const IN_POND = [
     ...PLAZA_DECOR.filter((d) => d.kind === "reeds").map((d) => ({
@@ -4586,28 +4588,32 @@ export function openPlaza(options: PlazaScreenOptions) {
   function drawPond(g: CanvasRenderingContext2D, time: number) {
     const { x, y, rx, ry } = POND,
       f = { time, low, calm: reduced, night: night() };
-    // What lies under the water (baked).
-    GFX.blit(g, pondWater(rx, ry), x, y);
-    g.save();
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, 0, 7);
-    g.clip();
-    // Fish under the water: half seen, and a little blue with the depth.
-    g.globalAlpha = 0.82;
-    FISH.forEach((fish) => {
-      if (!fish.jump)
-        GFX.fish(g, time, fish.x, fish.y, fish.ang as number, fish.c);
-      // It broke the water, or fell back into it.
-      if (!!fish.jump !== !!fish.out)
-        pondLive.stir(fish.x, fish.y, time, fish.jump ? 40 : 56);
-      fish.out = !!fish.jump;
-    });
-    g.globalAlpha = 1;
+    const inPond = (draw: () => void) => {
+      g.save();
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, 0, 0, 7);
+      g.clip();
+      draw();
+      g.restore();
+    };
     pondLive.draw(g, f, IN_POND, {
       ...PLAZA_FISHING.bobber,
       r: 62,
       out: fishing.phase === "wait" || fishing.phase === "bite",
     });
+    // Fish under the water: half seen, and a little blue with the depth.
+    inPond(() => {
+      g.globalAlpha = 0.72;
+      FISH.forEach((fish) => {
+        if (!fish.jump)
+          GFX.fish(g, time, fish.x, fish.y, fish.ang as number, fish.c);
+        // It broke the water, or fell back into it.
+        if (!!fish.jump !== !!fish.out)
+          pondLive.stir(fish.x, fish.y, time, fish.jump ? 40 : 56);
+        fish.out = !!fish.jump;
+      });
+    });
+    inPond(() => pondLive.rings(g, f));
     // The lily pads ride the swell.
     LILIES.forEach(([px, py, r], i) =>
       GFX.blit(
@@ -4618,12 +4624,13 @@ export function openPlaza(options: PlazaScreenOptions) {
       ),
     );
     pondLive.sun(g, f);
-    DUCKS.forEach((d) => {
-      if (d.dab <= 0) pondLive.wake(g, d, d.x, d.y, 92);
-      if (d.dab > 0 !== d.under) pondLive.stir(d.x, d.y, time, 52);
-      d.under = d.dab > 0;
-    });
-    g.restore();
+    inPond(() =>
+      DUCKS.forEach((d) => {
+        if (d.dab <= 0) pondLive.wake(g, d, d.x, d.y, 92);
+        if (d.dab > 0 !== d.under) pondLive.stir(d.x, d.y, time, 52);
+        d.under = d.dab > 0;
+      }),
+    );
     FISH.forEach((fish) => {
       if (fish.jump)
         GFX.fish(

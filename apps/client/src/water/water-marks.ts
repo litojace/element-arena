@@ -31,6 +31,15 @@ export function bothTones(g: G, night: number, draw: (tone: Tone) => void) {
   g.globalAlpha = a0;
 }
 
+/** Lay a piece with plain smoothing: it is soft, and with the fine one a
+ * browser makes smaller copies of a piece again at each new size. */
+function stamp(g: G, cv: HTMLCanvasElement, ...box: Box) {
+  const fine = g.imageSmoothingQuality;
+  g.imageSmoothingQuality = "low";
+  g.drawImage(cv, ...box);
+  g.imageSmoothingQuality = fine;
+}
+
 /** Draw a moment of a loop into each box, one frame melting into the next. */
 export function drawLoop(
   g: G,
@@ -78,7 +87,7 @@ export function drawRings(
     r = from + (to - from) * out,
     a0 = g.globalAlpha;
   g.globalAlpha = Math.min(1, a0 * strong * riseThenThin(k, 0.12) ** 0.85);
-  g.drawImage(cv, x - r, y - r * flat, r * 2, r * 2 * flat);
+  stamp(g, cv, x - r, y - r * flat, r * 2, r * 2 * flat);
   g.globalAlpha = a0;
 }
 
@@ -103,7 +112,7 @@ export function drawWake(
   g.translate(x, y);
   g.scale(1, flat);
   g.rotate(angle);
-  g.drawImage(cv, -long, -wide / 2, long, wide);
+  stamp(g, cv, -long, -wide / 2, long, wide);
   g.restore();
 }
 
@@ -132,6 +141,6 @@ export function drawSliver(
   if (!cv || strong < 0.02) return;
   const a0 = g.globalAlpha;
   g.globalAlpha = Math.min(1, a0 * strong);
-  g.drawImage(cv, x - wide, y - tall / 2, wide * 2, tall);
+  stamp(g, cv, x - wide, y - tall / 2, wide * 2, tall);
   g.globalAlpha = a0;
 }

@@ -150,9 +150,9 @@ for (let round = 0; round < Number(env.ROUNDS ?? 2); round++)
               );
               const res: any = { base };
               for (const [k, v] of keys) {
-                const m = run(k);
-                if (Math.abs(base - m) > 0.4)
-                  res[k + " n" + (v / 40).toFixed(1)] = +(base - m).toFixed(2);
+                const ds = [0, 1, 2].map(() => run("") - run(k)).sort((a, b) => a - b);
+                if (ds[1] > 0.12)
+                  res[k + " n" + (v / 40).toFixed(1)] = +ds[1].toFixed(2);
               }
               P.drawImage = d0;
               out.cost = res;

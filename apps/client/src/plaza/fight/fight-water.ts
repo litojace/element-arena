@@ -14,7 +14,16 @@ import {
   sliverAt,
   waterClock,
 } from "../../water/water-marks";
-import { HORIZON, LIGHT, SPARE } from "./scene-frame";
+import {
+  HORIZON,
+  LIGHT,
+  SPARE,
+  WATER_FROM,
+  waterRow,
+  nearScale,
+} from "./scene-frame";
+import { LILIES } from "./backdrop";
+import { PIECES } from "./pieces";
 import type { Scene } from "./scene";
 
 type G = CanvasRenderingContext2D;
@@ -31,7 +40,7 @@ export const flatAt = (y: number, h: number) => 0.13 + 0.17 * depthAt(y, h);
 /** The bands the swell is laid in: how deep each starts and ends, a tile's
  * width in it (of a phone's 390 px of height) and how strong it stands. */
 const BANDS = [
-  [0.02, 0.1, 120, 0.55],
+  [WATER_FROM, 0.1, 120, 0.55],
   [0.07, 0.2, 190, 0.6],
   [0.15, 0.36, 300, 0.6],
   [0.28, 0.6, 460, 0.55],
@@ -75,30 +84,84 @@ function shore(g: G, s: Scene) {
   g.globalAlpha = a0;
 }
 
-/** The widest screen, in pixels, whose water is painted at its own size: a
- * plain copy. On a wider one it is painted smaller and stretched. */
-const WIDEST = 2000;
-const STRETCHED = 1100;
-export function createFightWater() {
-  const layer = createWaterLayer("the fishing close-up's water", 10, 6);
-  return {
-    draw(g: G, s: Scene) {
-      const exact = s.w * s.ratio <= WIDEST,
-        // From a whole pixel, and past each edge: the scene sways a little.
-        y = Math.ceil(s.h * HORIZON * s.ratio) / s.ratio;
-      layer.lay(
+/** Rings lapping out from the near lilies, one after another. */
+function laps(g: G, s: Scene) {
+  const k = clock(s);
+  LILIES.forEach(([lx, ly, size, id], i) => {
+    if (size < 0.6) return;
+    const r = PIECES[id].w * 0.5 * size * nearScale(s.w, s.h),
+      y = ly * s.h + r * 0.04,
+      out = (((k / (4.6 + (i % 3)) + i * 0.37) % 1) + 1) % 1;
+    bothTones(g, s.night, (tone) =>
+      drawRings(
         g,
-        { x: -SPARE, y, w: s.w + SPARE * 2, h: s.h + SPARE - y },
-        exact ? s.ratio : STRETCHED / s.w,
-        s.time,
-        `${s.low}:${s.night}`,
-        (q) => {
-          q.translate(SPARE, -y);
-          if (!s.low && s.night < 0.9) shore(q, s);
-          face(q, s);
-        },
-        exact,
-      );
+        tone,
+        lx * s.w,
+        y,
+        r * 0.85,
+        r * 1.75,
+        flatAt(y, s.h),
+        out,
+        0.6,
+      ),
+    );
+  });
+}
+
+/** What lies in the still water: the backdrop's part of the layer. */
+export interface StillWater {
+  /** The mirrored water, from the still picture's pixel row `top` down. */
+  water(q: G, s: Scene, top: number): void;
+  /** The lily pads. */
+  lilies(g: G, s: Scene): void;
+}
+
+/**
+ * The water as one opaque picture, the painted water with the swell on it,
+ * with the lilies and their
+ * rings, so laying it is a plain copy.
+ */
+export function createFightWater(still: StillWater) {
+  const layer = createWaterLayer({
+    what: "the fishing close-up's water",
+    stripes: 7,
+    opaque: true,
+  });
+  /** Its pixels are the screen's and the still picture's, from the row
+   * where the swell starts, and it reaches as far past each edge. */
+  function place(s: Scene) {
+    const { w, h, ratio } = s,
+      top = waterRow(s),
+      y = top / ratio - SPARE;
+    return {
+      top,
+      box: {
+        x: -SPARE,
+        y,
+        w: w + SPARE * 2,
+        h: h + SPARE - y,
+        scale: ratio,
+        rate: s.low ? 4 : 8,
+      },
+    };
+  }
+  const paint = (s: Scene, top: number, y: number) => (q: G) => {
+    still.water(q, s, top);
+    q.translate(SPARE, -y);
+    if (!s.low && s.night < 0.9) shore(q, s);
+    face(q, s);
+    if (!s.low) laps(q, s);
+    still.lilies(q, s);
+  };
+  return {
+    /** Have it painted ahead of a fight. */
+    prepare(s: Scene) {
+      const { top, box } = place(s);
+      layer.ready(box, s.time, paint(s, top, box.y));
+    },
+    draw(g: G, s: Scene) {
+      const { top, box } = place(s);
+      layer.lay(g, box, s.time, paint(s, top, box.y));
     },
     release: layer.release,
   };
@@ -134,19 +197,4 @@ export function drawLightPath(g: G, s: Scene) {
         (0.65 + 0.35 * swell(x, y, t)),
     );
   }
-}
-
-/** Rings lapping out from thing `i` afloat, one after another. */
-export function drawLaps(
-  g: G,
-  s: Scene,
-  i: number,
-  x: number,
-  y: number,
-  r: number,
-) {
-  const k = (((clock(s) / (4.6 + (i % 3)) + i * 0.37) % 1) + 1) % 1;
-  bothTones(g, s.night, (tone) =>
-    drawRings(g, tone, x, y, r * 0.85, r * 1.75, flatAt(y, s.h), k, 0.6),
-  );
 }

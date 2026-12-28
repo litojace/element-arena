@@ -4,30 +4,20 @@
  * fireflies and the far lamps by night. On Low only the water, its light and
  * the lamps; all of it calmer with Reduce motion. Everything fades in and out.
  */
-import { LILIES } from "./backdrop";
 import { dragonflies, duck } from "./creatures";
-import { HORIZON, LAMPS, nearScale, viewFit } from "./scene-frame";
-import { PIECES } from "./pieces";
+import { HORIZON, LAMPS, viewFit } from "./scene-frame";
 import { glow, wrap, type Scene } from "./scene";
-import { type createFightWater, drawLaps, drawLightPath } from "./fight-water";
+import { type createFightWater, drawLightPath } from "./fight-water";
 
 type G = CanvasRenderingContext2D;
 
 export function drawLife(
   g: G,
   s: Scene,
-  lilies: (g: G, s: Scene) => void,
   water: ReturnType<typeof createFightWater>,
 ) {
   water.draw(g, s);
   if (s.night > 0) lampLight(g, s);
-  if (!s.low)
-    LILIES.forEach(([lx, ly, size, id], i) => {
-      if (size < 0.6) return;
-      const r = PIECES[id].w * 0.5 * size * nearScale(s.w, s.h);
-      drawLaps(g, s, i, lx * s.w, ly * s.h + r * 0.04, r);
-    });
-  lilies(g, s);
   drawLightPath(g, s);
   if (s.low) return;
   duck(g, s);

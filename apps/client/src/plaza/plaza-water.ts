@@ -2,9 +2,10 @@
  * The pond's moving water on the Plaza, seen from above: the light on its
  * bottom, its swell, the rings of what stands in it or stirs it, and the
  * sun's or the moon's light on top. The pieces are the game's water
- * (../water); this says where they go. plaza-scene.ts lays it between the
- * painted pond (plaza-pond-art.ts) and the lily pads.
+ * (../water); this says where they go, on the painted pond
+ * (plaza-pond-art.ts). plaza-scene.ts lays it under the fish and the lilies.
  */
+import { canvas2d } from "../app/canvas2d";
 import { smoothstep } from "../animation/fade-curves";
 import { swell } from "../water/swell";
 import { createWaterLayer } from "../water/water-layer";
@@ -59,18 +60,38 @@ const SWELL = 0.6;
 /** How much of the swell is hushed round the bobber, and how slowly. */
 const HUSH = { most: 0.55, seconds: 0.8 } as const;
 
-export function createPlazaWater(pond: Pond) {
-  const layer = createWaterLayer("the Plaza pond's water", 15, 4),
+/** The painted pond's rim past its radii, px (plaza-pond-art.ts). */
+const EDGE = 2;
+/** The painted pond's own pixels for one of the world's. */
+const FINE = 2;
+
+export function createPlazaWater(
+  pond: Pond,
+  /** The painted pond, at its place in the world. */
+  bed: (q: G) => void,
+) {
+  const layer = createWaterLayer({
+      what: "the Plaza pond's water",
+      stripes: 7,
+    }),
     { x: px, y: py, rx, ry } = pond,
-    box = { x: px - rx, y: py - ry, w: rx * 2, h: ry * 2 },
+    /** As large as the painted pond, its edge and all. */
+    box = {
+      x: px - rx - EDGE,
+      y: py - ry - EDGE,
+      w: (rx + EDGE) * 2,
+      h: (ry + EDGE) * 2,
+    },
     tiles: Box[] = [],
     stirs: Stir[] = [],
     /** The way each swimmer goes, turned toward smoothly. */
     ways = new Map<object, { x: number; y: number; angle: number }>(),
     /** The calm round the bobber: how much of it is there. */
     hush = { k: 0, at: 0 };
-  for (let x = 0; x < box.w; x += TILE.w)
-    for (let y = 0; y < box.h; y += TILE.h) tiles.push([x, y, TILE.w, TILE.h]);
+  for (let x = px - rx; x < px + rx; x += TILE.w)
+    for (let y = py - ry; y < py + ry; y += TILE.h)
+      tiles.push([x, y, TILE.w, TILE.h]);
+  let painted = false;
   const clock = (f: WaterFrame) => waterClock(f.time, f.calm);
   /** 0 at the bank .. 1 well inside. */
   const inside = (x: number, y: number) =>
@@ -87,23 +108,36 @@ export function createPlazaWater(pond: Pond) {
       drawRings(g, "day", p.x, p.y, p.r * 0.75, p.r * 1.9, FLAT, k, strong);
     });
   }
-  /** The swell sinks round the bobber, so it and its rings stand out. */
-  function hushed(q: G, spot: Spot) {
-    if (hush.k <= 0) return;
-    q.save();
-    q.translate(spot.x - box.x, spot.y - box.y);
-    q.scale(1, FLAT * 1.2);
-    const soft = q.createRadialGradient(0, 0, spot.r * 0.3, 0, 0, spot.r);
-    soft.addColorStop(0, `rgba(0,0,0,${HUSH.most * smoothstep(0, 1, hush.k)})`);
+  /** A patch of the bare bed, thinning outward, laid on the swell round the
+   * bobber: the swell sinks there, so it and its rings stand out. */
+  const patch = document.createElement("canvas");
+  function paintPatch(spot: Spot) {
+    const flat = FLAT * 1.2,
+      { r } = spot;
+    patch.width = r * 2 * FINE;
+    patch.height = Math.ceil(r * 2 * flat * FINE);
+    const q = canvas2d(patch, "the calm round the bobber");
+    q.scale(FINE, FINE);
+    q.translate(r - spot.x, r * flat - spot.y);
+    bed(q);
+    q.setTransform(FINE, 0, 0, FINE * flat, r * FINE, r * flat * FINE);
+    const soft = q.createRadialGradient(0, 0, r * 0.3, 0, 0, r);
+    soft.addColorStop(0, "rgba(0,0,0,1)");
     soft.addColorStop(1, "rgba(0,0,0,0)");
-    q.globalCompositeOperation = "destination-out";
+    q.globalCompositeOperation = "destination-in";
     q.fillStyle = soft;
-    q.fillRect(-spot.r, -spot.r, spot.r * 2, spot.r * 2);
-    q.restore();
+    q.fillRect(-r, -r, r * 2, r * 2);
+  }
+  function hushed(q: G, { x, y, r }: Spot) {
+    if (!patch.width || hush.k <= 0) return;
+    const tall = r * FLAT * 1.2;
+    q.globalAlpha = HUSH.most * smoothstep(0, 1, hush.k);
+    q.drawImage(patch, x - r, y - tall, r * 2, tall * 2);
+    q.globalAlpha = 1;
   }
 
   return {
-    /** The light on the bottom, the swell, and the rings on it. */
+    /** The pond: its bed, the light on it, the swell and the lapping rings. */
     draw(
       g: G,
       f: WaterFrame,
@@ -118,20 +152,35 @@ export function createPlazaWater(pond: Pond) {
         1,
         Math.max(0, hush.k + (bobber.out ? dt : -dt) / HUSH.seconds),
       );
-      layer.lay(g, box, f.low ? 0.8 : 1.3, f.time, "", (q) => {
+      if (!painted) {
+        paintPatch(bobber);
+        painted = true;
+      }
+      const place = {
+        ...box,
+        scale: f.low ? FINE * 0.625 : FINE,
+        rate: f.low ? 4 : 8,
+      };
+      layer.lay(g, place, f.time, (q) => {
         const t = clock(f);
+        q.translate(-box.x, -box.y);
+        bed(q);
+        // On the pond only, never past its edge.
+        q.globalCompositeOperation = "source-atop";
         q.globalAlpha = SWELL;
         drawLoop(q, "face-day", t, tiles);
         q.globalAlpha = 1;
         hushed(q, bobber);
         if (!f.low && f.night < 0.9) {
           q.globalAlpha = 0.55 * (1 - f.night);
-          drawLoop(q, "net-rim", t, [[0, 0, box.w, box.h]]);
+          drawLoop(q, "net-rim", t, [[px - rx, py - ry, rx * 2, ry * 2]]);
           q.globalAlpha = 1;
         }
-        q.translate(-box.x, -box.y);
         laps(q, f, feet);
       });
+    },
+    /** The rings of what rose or fell, clipped by the caller to the pond. */
+    rings(g: G, f: WaterFrame) {
       for (let i = stirs.length - 1; i >= 0; i--) {
         const s = stirs[i],
           k = (f.time - s.at) / STIR_SECONDS;

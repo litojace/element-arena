@@ -17,6 +17,7 @@ import {
   VIEW,
   nearScale,
   viewFit,
+  waterRow,
 } from "./scene-frame";
 import { glow, type Scene } from "./scene";
 import { swell } from "../../water/swell";
@@ -47,8 +48,6 @@ const HOURS = 16;
 export function createBackdrop() {
   /** Land, water and near things as one picture; its sky see-through. */
   let still: HTMLCanvasElement | null = null,
-    /** Its water alone, with no clear pixel in it: a plain copy. */
-    mirror: HTMLCanvasElement | null = null,
     /** The sky with its sun's light or its moon, as wide. */
     sky: HTMLCanvasElement | null = null,
     key = "";
@@ -135,13 +134,6 @@ export function createBackdrop() {
       g,
     );
     vignette(g, w, h);
-    const top = waterTop(s);
-    mirror ??= document.createElement("canvas");
-    mirror.width = cv.width;
-    mirror.height = cv.height - top;
-    canvas2d(mirror, "the fishing close-up's still water", {
-      alpha: false,
-    }).drawImage(cv, 0, -top);
     key = want;
   }
 
@@ -217,13 +209,35 @@ export function createBackdrop() {
       );
       g.globalAlpha = a;
       if (!still) return;
-      if (low || !mirror) {
-        g.drawImage(still, -SPARE, -SPARE, ...size(still));
-        return;
-      }
+      // Down to where the moving water lies (fight-water.ts).
+      const wide = still.width,
+        tall = waterRow(s);
       g.imageSmoothingEnabled = false; // whole pixels: a plain copy
-      refract(g, still, mirror, s);
+      g.drawImage(
+        still,
+        0,
+        0,
+        wide,
+        tall,
+        -SPARE,
+        -SPARE,
+        wide / ratio,
+        tall / ratio,
+      );
       g.imageSmoothingEnabled = true;
+    },
+    /** The still picture's water, from its pixel row `top` down, stirring
+     * (still on Low). Laid pixel on pixel: `q` is scaled to
+     * the screen's. */
+    water(q: CanvasRenderingContext2D, s: Scene, top: number) {
+      if (!still) return;
+      q.save();
+      q.scale(1 / s.ratio, 1 / s.ratio);
+      q.translate(0, -top);
+      q.imageSmoothingEnabled = false;
+      if (s.low) q.drawImage(still, 0, 0);
+      else refract(q, still, s);
+      q.restore();
     },
     /** The lily pads, riding the swell (still on Low). */
     lilies(g: CanvasRenderingContext2D, s: Scene) {
@@ -267,8 +281,8 @@ export function createBackdrop() {
     },
     /** Let the scene's canvas go (fishing is over). */
     release() {
-      for (const cv of [still, mirror, sky]) if (cv) cv.width = cv.height = 0;
-      still = mirror = sky = null;
+      for (const cv of [still, sky]) if (cv) cv.width = cv.height = 0;
+      still = sky = null;
       key = "";
     },
   };
@@ -320,15 +334,13 @@ const waterTop = ({ w, h, ratio }: Pick<Scene, "w" | "h" | "ratio">) =>
   Math.round((h * HORIZON + 21 * viewFit(w, h).k + SPARE) * ratio);
 
 /**
- * The land and the water, what the water mirrors bent by the swell: its rows
- * are laid a little to one side, by the slope of the wave that lies there,
- * the rest as it is. Rows and waves pack closer toward the far bank. Every
- * part of the picture is copied once, whole rows of pixels.
+ * The still picture, what its water mirrors bent by the swell: rows are laid
+ * a little to one side, by the slope of the wave that lies there, the rest
+ * as it is. Rows and waves pack closer toward the far bank.
  */
 function refract(
-  g: CanvasRenderingContext2D,
+  q: CanvasRenderingContext2D,
   still: HTMLCanvasElement,
-  mirror: HTMLCanvasElement,
   s: Scene,
 ) {
   const { h, time, ratio, calm } = s,
@@ -337,29 +349,13 @@ function refract(
     rows = 24,
     t = waterClock(time, calm),
     much = calm ? 0.4 : 1,
-    row = (a: number) => Math.round(deep * a ** 1.7),
-    /** Rows `top` to `end` of `from`, whose first is the scene's `at`. */
-    copy = (
-      from: HTMLCanvasElement,
-      at: number,
-      top: number,
-      end: number,
-      off: number,
-    ) => {
-      if (end > top)
-        g.drawImage(
-          from,
-          0,
-          top,
-          from.width,
-          end - top,
-          Math.round(off * ratio) / ratio - SPARE,
-          (at + top) / ratio - SPARE,
-          from.width / ratio,
-          (end - top) / ratio,
-        );
+    row = (a: number) => first + Math.round(deep * a ** 1.7),
+    copy = (top: number, end: number, off: number) => {
+      const w = still.width,
+        tall = end - top;
+      if (tall > 0) q.drawImage(still, 0, top, w, tall, off, top, w, tall);
     };
-  copy(still, 0, 0, first, 0);
+  copy(0, first, 0);
   for (let i = 0; i < rows; i++) {
     const a = i / rows,
       // Nothing at either end of the stretch, so no seam shows.
@@ -370,7 +366,7 @@ function refract(
         (0.8 + a * 2.4) *
         ease *
         much;
-    copy(mirror, first, row(a), row((i + 1) / rows), off);
+    copy(row(a), row((i + 1) / rows), Math.round(off * ratio));
   }
-  copy(mirror, first, row(1), mirror.height, 0);
+  copy(row(1), still.height, 0);
 }

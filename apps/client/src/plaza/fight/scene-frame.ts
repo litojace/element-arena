@@ -45,3 +45,10 @@ export const LAMPS = [
 /** How far past the screen's edges the scene reaches (CSS px), so the sway
  * and the jolts of a thrash never show an edge. */
 export const SPARE = 12;
+
+/** How deep into the water the moving water starts, of its height. */
+export const WATER_FROM = 0.02;
+/** The first pixel row, counted from `SPARE` above the screen, of the moving
+ * water: the still picture is laid down to it, the water from it. */
+export const waterRow = ({ h, ratio }: { h: number; ratio: number }) =>
+  Math.ceil((h * (HORIZON + (1 - HORIZON) * WATER_FROM) + SPARE) * ratio);
