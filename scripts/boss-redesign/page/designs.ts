@@ -3,30 +3,19 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
+import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
-import {
-  cragmuffIdea,
-  snoozakuIdea,
-  tidelotlIdea,
-} from "../boss-ideas/stand-ins";
-import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  // Version 2.0's, all seven.
-  a: BOSSES_2_0,
-  // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
-  lantern: { gloomshade: LANTERN_IDEA },
-  well: { gloomshade: INKWELL_IDEA },
-  // Cragmuff in the pillar he broke, as 2.0 draws him.
+  // The first 2.0 pictures; Prismell and Cragmuff have designs of our own
+  // since (Cragmuff's first is gone from the code).
+  a: { ...BOSSES_2_0, prismatail: PRISMELL_A },
+  // Cragmuff in the pillar he broke (docs/bosses-own-design/README.md).
   crowned: { grumblecrag: CRAGMUFF_CROWNED },
-  // The other three's own ideas (boss-ideas/).
-  unshorn: { grumblecrag: cragmuffIdea("unshorn") },
-  mouthful: { tidewyrm: tidelotlIdea("mouthful") },
-  quiff: { tidewyrm: tidelotlIdea("quiff") },
-  balloon: { somnara: snoozakuIdea("balloon") },
-  blanket: { somnara: snoozakuIdea("blanket") },
+  // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
+  disco: { prismatail: BOSSES_2_0.prismatail },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they

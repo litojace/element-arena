@@ -32,6 +32,9 @@ export async function withPage(
       isMobile: size.phone ?? false,
       hasTouch: size.phone ?? false,
       baseURL: size.base,
+      // MOTION=reduced plays it as Settings → Reduce motion does.
+      reducedMotion:
+        process.env.MOTION === "reduced" ? "reduce" : "no-preference",
     });
     page.on("pageerror", (e) => console.error("page error:", e.message));
     await work(page);

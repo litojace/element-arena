@@ -30,6 +30,11 @@ these names, anchors and sizes drops into the story as it is.
 
 ## Prismell (`prismatail`), chapter 5
 
+Written for design A. The game draws the mirror ball now
+([bosses-own-design/prismell.md](bosses-own-design/prismell.md)), on the same
+pose and anchors; its eyes and glasses are on the stalks (`eye_*`, `sunglasses_*`),
+so chapter 5's curl has to be looked at again on it.
+
 The fight only; there is no Prismell in the chapter's comic yet.
 
 | What the story uses      | What must keep working                                           |
@@ -190,7 +195,7 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 | --------- | ------------------------------------------- | -------------------------------------------------- |
 | Tidelotl  | a pout, gills up, darker skin, drops leap   | slit eyes, gills flared, deep blue, its spots lit  |
 | Snoozaku  | one eye opens, tufts along its back         | teeth, its fur on end, a constellation on its coat |
-| Prismell  | a pout, crystal buds, seams alight          | hot colors, the crystal stands on end              |
+| Prismell  | a pout, loose mirrors, seams alight         | hot colors, teeth, its mirrors stand on end        |
 | Lumiwick  | brows down, its paper singed, a wider flame | burned through, a low crown of fire, embers        |
 | The twins | Fizz stops smiling, Crackle scowls, sparks  | slit eyes, teeth, their clouds on end              |
 
@@ -310,6 +315,10 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
 | Lumiwick  | −0.19   | −0.56   | −0.45   | 5.41 MB    | 5.00 MB  |
 | The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
+
+Prismell's row is design A's. The mirror ball, raced on 27 December: +0.2 of
+2.2 ms at its angriest, level with version 1 there on Low, 0.2 under it on Low
+in phase 1; its page is 5.15 MB.
 
 Raced again on 23 December, after the last changes to them, on a machine about
 four times slower that day (so its differences read larger too): Inkpurr +0.22,

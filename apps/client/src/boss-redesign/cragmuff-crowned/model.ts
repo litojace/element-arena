@@ -62,7 +62,7 @@ const CRUMBS: [toward: Vec, r: number, turn: number][] = [
   [vec(0.66, 0.42, -0.62), 11, 0.9],
 ];
 /** How far a crumb stands out of the wool: most of it is seen. */
-const CAUGHT = 18;
+const CAUGHT = 21;
 export const coatParts = (m: Stuff, anger?: Anger): Part[] => [
   fleece(m, anger?.wool),
   ...CRUMBS.map(([toward, r, turn], i) =>

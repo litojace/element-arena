@@ -1,4 +1,4 @@
-// More solids for the bosses' own ideas, beside inkpurr-ideas/field.ts.
+// More solids for the bosses' bodies, beside field.ts.
 import { vec, type Vec } from "../kit/view";
 import { ball, flow, limb, type Field } from "./field";
 

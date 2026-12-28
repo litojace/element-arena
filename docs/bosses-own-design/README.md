@@ -5,16 +5,15 @@ forget the cover paintings and design each from who the boss is. Every sheet
 sets two ideas beside today's 2.0 drawing: large, on its own court (twice a
 phone's size), and at a phone's real size.
 
-Code: `scripts/boss-redesign/boss-ideas/`. `draw.ts` paints the ideas large,
-`raid-shot.ts` puts one in its raid (looks `unshorn`, `quiff`, …), `sheet.ts`
-lays a sheet out. On the court an idea is one still picture from the front in
-place of the body; the rig, the hit area and the fight are today's.
+The sketches' code (`scripts/boss-redesign/boss-ideas/`) stays on the branch
+`claude/bosses-own-design-1`: only a chosen design comes into the game. On the
+court an idea was one still picture from the front in place of the body.
 
 ## Cragmuff: `cragmuff-1.webp`
 
 **The owner chose A.** It is his 2.0 rig now
-(`apps/client/src/boss-redesign/cragmuff-crowned/`), so its sketch is gone from
-`boss-ideas/`. The rig beside the design before it: `cragmuff-build-2.webp`; in a
+(`apps/client/src/boss-redesign/cragmuff-crowned/`), and its look in
+the boss scripts is `crowned`. The rig beside the design before it: `cragmuff-build-2.webp`; in a
 raid: `cragmuff-raid.mp4`. The pictures still to redo:
 [cragmuff-pictures.md](cragmuff-pictures.md).
 
