@@ -7,6 +7,9 @@
   - Main's bubble check found eight pages with a bubble over someone else; mended in 63c1eb6f9. All 48 readings pass at `COMIC_WIDTHS=0.96,0.98,1.02`. Known: `yard/last-switch` in Japanese fails at 1.03, past what the suite tries.
   - Spanish `story.rule.ultimate-overload` is shorter, so c7-t2's card fits at 667x375.
   - Visual specs run there: `plan/tools/` has the scripts; what was run is in the report to the LEAD (28 Dec).
+  - Main up to c4f944141 (friendship, #1552) is in `claude/story-chapter-7-pr` (cd08be0ae) and in the trial. `StoryChapter.friends` is required now: chapter 7's four rows are in; chapter 6's four are on the trial for the test only, chapter 6 adds its own. With both: types clean, 1,429 story and language tests, and 152 visual tests (Notebook, map, results, items, Spire court, One Beat). The full unit suite and the build ran just before friendship came in (12,687 passed).
+  - `lost-lines.py` on the trial, both chapters: only joined lists and the Peaks code that moved to the shared helpers.
+  - Looked at: the pages that look back at chapter 6 (English, Vietnamese, 667x375), the Keepers' results with both friendships paid (Spanish, Vietnamese), the frame and title on the profile.
   - Left, once chapter 6 is on main: main's newer commits, the same join, chapter 6's own specs, the lane.
 - **The pull request's branch exists: `claude/story-chapter-7-pr` (28 Dec, 254cf1c94), final files on main a37457ada; newer than the notes below it.**
   - Sounds: chapter 6's pull request carries them, as 7095c1d5d (`claude/story-ch7-sounds-final`, 25 recordings). The two older sounds branches are superseded.
