@@ -412,7 +412,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             mood: "listening",
-            spot: { x: 24, bottom: ROW.island, height: 46 },
+            spot: { x: 22, bottom: ROW.island, height: 46 },
           },
           {
             who: "tidelotl",
@@ -421,24 +421,26 @@ export const TIDE_BACK: ComicPage[] = [
             mood: "worried",
             // Still sorry, and worried now.
             light: 0.8,
-            spot: { x: 50, bottom: ROW.island, height: 45 },
+            // Room on its left for both bubbles, clear of its flag and the
+            // idol's face.
+            spot: { x: 60, bottom: ROW.island, height: 45 },
           },
         ],
         bubbles: [
           {
             who: "tidelotl",
             line: "story.ch2.tide.notTheSea",
-            left: 14,
-            right: 14,
-            top: 4,
+            left: 5,
+            right: 70,
+            top: 1,
             at: 500,
           },
           {
             who: "tidelotl",
             line: "story.ch2.tide.everyWave",
-            left: 14,
-            right: 14,
-            top: 18,
+            left: 27,
+            right: 48,
+            top: 34,
             at: 2300,
           },
         ],

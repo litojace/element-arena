@@ -61,6 +61,10 @@ stickers; "before" in English at 667x375):
 
 - **`not-the-sea`** (the close-up) shows its whole face. Both sit on the island's
   row now, as on the pages round it: at 8 their shadow was cut at its edge.
+  It sits right of the middle, so its bubbles leave its flag and the stone
+  idol's face behind it clear.
+- **`come-back`:** the bubble is beside it, not over it: its tail ran down over
+  the flag. The boat and the king moved 2 apart for that.
 - **`one-more-go`, `who-stays`, `come-back`, `coming`:** it faces us, a little
   bigger, in water wide enough for its legs and under its mouth.
 - **Bubble tails** end at its face: `FRONT` and `SIDE` in `story/comic/cast/tidelotl.ts`.
@@ -68,8 +72,8 @@ stickers; "before" in English at 667x375):
   languages (`story.ch2.opening.related`, `notRelated`, `mightBe`,
   `story.ch2.idol.familiar`).
 
-Left: the carved idol behind it, still an axolotl there (the comic's own
-drawing), and "the tide's return" pages. Its poses in `tidelotl-rig.ts` (sitting,
+Left on purpose: the big stone axolotl behind the quay and on the tower (the
+comic's own drawing), which chapter 2's own session redraws with `crabIdol`, and "the tide's return" pages. Its poses in `tidelotl-rig.ts` (sitting,
 arms up, sliding) were written for paws and a tail; the king takes from them only
 its face, its height and its tilt.
 
