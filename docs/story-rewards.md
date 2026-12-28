@@ -154,9 +154,9 @@ themselves. Over the whole story that is 18 × 30 = 540.
 - **What it asks.** The two stages are on the way through the story, so the
   third heart is one Keeper win as the champion. The Normal bot, one try with
   each champion (`npx tsx scripts/balance/story-stages.ts normal 18 c1-t8`,
-  and c2 to c4, 27 Dec), won chapter 1's 13 times in 18 at 140 seconds a win,
-  chapter 2's 17 at 168, chapter 3's 18 at 140 and chapter 4's 18 at 156. So
-  18 hearts are 42 to 50 minutes of won fights, on top of the story itself,
+  and c2 to c5, 27 Dec), won chapter 1's 13 times in 18 at 140 seconds a win,
+  chapter 2's 17 at 168, chapter 3's 18 at 140, chapter 4's 18 at 156 and
+  chapter 5's 18 at 229. So 18 hearts are 42 to 69 minutes of won fights, on top of the story itself,
   whose first chapter alone is an estimated 20 minutes.
 - **What the same time pays elsewhere.** A raid clear pays 6, 8 or 10 shards
   (2 more in a party), at most 50 a day; a match against people 4 for a win

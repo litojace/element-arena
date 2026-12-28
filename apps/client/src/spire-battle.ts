@@ -30,6 +30,7 @@ import {
 } from "./spire-words";
 import {
   storyFloor,
+  storyFloorAim,
   storyFloorLine,
   type StoryFloor,
 } from "./story/story-floor";
@@ -150,14 +151,14 @@ function waveCue(s: SpireState) {
   return undefined;
 }
 /** A story stage's callout: its own lines first (story/story-floor.ts). */
-function storyCue(state: Snapshot, { captain }: StoryFloor) {
+function storyCue(state: Snapshot, floor: StoryFloor) {
   const r = state.raid!,
     s = r.spire!;
   const said = recentStoryLine(r.message ?? "", state.time);
   if (said) return said;
   if (s.clearedAt !== undefined) return t("story.result.cleared");
-  if (captain) return captainCue(r, state.time, captain.borrows);
-  return (s.wave && waveCue(s)) || t("story.hud.beat");
+  if (floor.captain) return captainCue(r, state.time, floor.captain.borrows);
+  return (s.wave && waveCue(s)) || storyFloorAim(floor);
 }
 /** The callout under the Spire's HUD. */
 export function spireCue(state: Snapshot) {

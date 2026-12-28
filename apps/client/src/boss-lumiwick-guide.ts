@@ -49,28 +49,33 @@ const guidePose = (exposed: boolean) =>
     roarAge: 99,
   });
 
-/** Paint one look: from the battle atlas if it is still in memory, else only the pieces this pose uses. */
-function paintGuide(exposed: boolean) {
+/** Where a look is drawn: its foot in the picture, and its size. */
+interface Place {
+  x: number;
+  y: number;
+  k: number;
+  /** Texture pixels to one of its units. */
+  density: number;
+}
+
+/** Draw one look: from the battle atlas if given, else painting the pieces this pose uses. */
+function drawLook(
+  ctx: CanvasRenderingContext2D,
+  exposed: boolean,
+  { x, y, k, density }: Place,
+  sheet?: ReturnType<typeof paintedLumiwickAtlas>,
+) {
   const placed = lumiwickPlacements(guidePose(exposed), 1);
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const sheet = paintedLumiwickAtlas();
-  // a CPU canvas unless it copies from the battle atlas (a GPU one)
-  const ctx = canvas.getContext(
-    "2d",
-    sheet ? undefined : { willReadFrequently: true },
-  )!;
   specs ??= new Map(lumiwickPieces().map((p) => [p.name, p]));
   for (const p of placed.placements) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
     if (p.add) ctx.globalCompositeOperation = "lighter";
-    ctx.translate(CX + p.x * K, CY + p.y * K);
+    ctx.translate(x + p.x * k, y + p.y * k);
     ctx.rotate(p.rot);
     const f = sheet?.frames[p.piece];
     if (sheet && f) {
-      ctx.scale((p.sx * K) / f.q, (p.sy * K) / f.q);
+      ctx.scale((p.sx * k) / f.q, (p.sy * k) / f.q);
       ctx.drawImage(
         sheet.canvas,
         f.x,
@@ -85,14 +90,36 @@ function paintGuide(exposed: boolean) {
     } else if (!sheet) {
       const spec = specs.get(p.piece);
       if (spec) {
-        const pc = paintLumiwickPiece(spec, 1, true);
+        const pc = paintLumiwickPiece(spec, density, true);
         lumiwickGuideStats.pieces++;
-        ctx.scale((p.sx * K) / pc.q, (p.sy * K) / pc.q);
+        ctx.scale((p.sx * k) / pc.q, (p.sy * k) / pc.q);
         ctx.drawImage(pc.canvas, -pc.ox, -pc.oy);
       }
     }
     ctx.restore();
   }
+}
+
+/** It floating, its foot at (x, y), `k` pixels to a unit: a picture's painter draws it (story/comic/scenery/paint). */
+export const drawLumiwickStill = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  k: number,
+) => drawLook(ctx, false, { x, y, k, density: Math.ceil(k) });
+
+/** One look as a picture's URL. */
+function paintGuide(exposed: boolean) {
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const sheet = paintedLumiwickAtlas();
+  // a CPU canvas unless it copies from the battle atlas (a GPU one)
+  const ctx = canvas.getContext(
+    "2d",
+    sheet ? undefined : { willReadFrequently: true },
+  )!;
+  drawLook(ctx, exposed, { x: CX, y: CY, k: K, density: 1 }, sheet);
   return canvas.toDataURL("image/png");
 }
 

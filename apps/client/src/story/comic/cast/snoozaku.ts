@@ -13,6 +13,10 @@ export const SNOOZAKU_GUEST = {
       front: { left: 0.2, right: 0.98, top: 0.3, bottom: 0.76 },
       side: { left: 0, right: 0.58, top: 0.3, bottom: 0.7 },
     },
+    crown: {
+      front: { left: 0, right: 0.95, top: 0, bottom: 0.3 },
+      side: { left: 0.2, right: 0.6, top: 0, bottom: 0.3 },
+    },
     prepare: async () =>
       (
         await withKeeperArt("snoozaku", import("./snoozaku-rig"))

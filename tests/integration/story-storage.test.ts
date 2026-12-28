@@ -41,7 +41,7 @@ import { titleKnown } from "../../packages/shared/src/title-tier";
 // is won again, with whichever champion. Only the game server writes; a
 // player reads only their own progress.
 const MIGRATION = "20261218120000_story_progress.sql";
-const FRIENDSHIP = "20261222120000_story_friendship.sql";
+const FRIENDSHIP = "20261228070000_story_friendship.sql";
 let db: PGlite;
 let mythic: CharacterId;
 let other: CharacterId;

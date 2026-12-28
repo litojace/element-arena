@@ -7,16 +7,24 @@
  * - one with a tail may lean over a neighbour, never over you: you don't speak
  *   in bubbles.
  *
- * A chapter joins by its comics' start in HELD, which also holds the tail its
- * first bubble has until the next one comes (comic-bubble-problems.ts).
+ * A chapter joins by its comics' start in HELD, and in HELD_AT_WIDTHS once its
+ * pages keep to it with letters 2% narrower and wider too
+ * (comic-bubble-widths.ts).
  */
 import type { Page } from "@playwright/test";
 
-export const HELD = ["ch2.", "ch4."];
+export const HELD = ["ch2.", "ch4.", "ch5."];
+/** Chapters 2 and 4 come in once three pages have more room: ch2.idol's
+ *  not-related (Vietnamese), ch2.ending's sorry and ch4.captain's keep-moving
+ *  (both Japanese). */
+export const HELD_AT_WIDTHS = ["ch5."];
 /** A bubble's middle this near a figure's, in its widths, is over it. */
 const OVER = 0.3;
 
-export function bubbleOverProblems(page: Page) {
+export function bubbleOverProblems(
+  page: Page,
+  chapters: readonly string[] = HELD,
+) {
   return page.evaluate(
     ({ held, over }) => {
       const comic = document.querySelector<HTMLElement>(".story-comic")!;
@@ -57,6 +65,6 @@ export function bubbleOverProblems(page: Page) {
       }
       return out;
     },
-    { held: HELD, over: OVER },
+    { held: chapters, over: OVER },
   );
 }

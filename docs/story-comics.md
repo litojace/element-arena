@@ -158,7 +158,8 @@ speaker's first line in the comic, and again wherever the tail alone can't
 say it (someone small in front of someone big, a voice from outside). A
 screen reader hears the name on every line. Two lines in a row by one
 speaker are joined into one outline, and the tail passes to the second as it
-comes in.
+comes in. Till then the first bubble has a tail of its own, which keeps off
+everybody just as the second's does.
 
 All of these are optional:
 
@@ -180,7 +181,9 @@ whose lines would cross its face.
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,
-`cast/pet-face.ts`); `faceless: true` for a thing.
+`cast/pet-face.ts`), and `crown` with it for what it wears there (Tidelotl's
+pearl, Snoozaku's nightcap), which words keep off as off a champion's ears;
+`faceless: true` for a thing.
 
 Bubbles are placed before their page shows: the first page's as the comic
 opens, the others' one panel at a time while it is read, in slices of about
@@ -233,13 +236,15 @@ line speaks of it.
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
-measures them from what is drawn), and the two rules above.
+measures them from what is drawn), and the two rules above. Ears, crests and
+other tips count too: no bubble covers more than a twentieth of a listener's.
 On the phones every page's bubbles are placed again with the letters 2%
 narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
 is its browser's to say, and one that rounds letters to whole pixels (CI's)
 sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
 0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
-it has room.
+it has room. `COMIC_WIDTHS=0.96,1.04` in front of the run tries other widths, to
+see how much room a page has.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.
@@ -293,6 +298,15 @@ picture. A pet guest may take other `colors` than its look's
 (`villagers.ts`). Where one guest stands in a panel more than once
 (Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
 among the panel's actors.
+
+`glasses: { pair: "coral", at: 2600 }` puts painted sunglasses on anyone: a
+champion in any skin, or a pet (`cast/sunglasses.ts`). They sit on the eyes
+that figure's own rig draws, so there is no place to give. With `at` they
+fade on as the panel plays; `slipped: 0.5` has them halfway down the nose,
+`crooked: -12` askew.
+A champion seen from behind shows the ends of its arms at the edges of its
+head; a pet shows none. A Keeper's guest rig that wears a pair answers
+`glassesOn()`.
 
 ## Things in a panel
 
@@ -566,7 +580,8 @@ a chapter gets them for free:
 
 - **A villager is painted only in the views a page shows**
   (`cast/pet-views.ts`): a pet has five, and most villagers never turn round.
-  A turn passes the views between, so those count too.
+  A turn passes the views between, so those count too, and sunglasses are
+  measured on the front.
 - **It is got ready behind the map** (`comic-ahead.ts`). Once the map or the
   trail has drawn, the comic it leads to next is painted a little at a time
   while the page is idle (`pace.ts`: slices of 6 ms, a file at a time), and

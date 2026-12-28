@@ -21,6 +21,7 @@ import {
 } from "../../packages/shared/src/story/rewards";
 import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
+import { rememberDelays } from "./asked-delays";
 import { expectNoFontFallback } from "./font-fallback";
 import {
   exposeBattleGame,
@@ -63,6 +64,7 @@ async function openStage(
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__storyResultsGame");
+  await rememberDelays(page);
   const errors = await openHub(page);
   await page.evaluate(
     ({ stageId, mode }) => {
@@ -247,7 +249,7 @@ for (const lang of ["es", "vi"] as const)
       expect(look.sameSize).toBe(true);
       expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
       // The goals read on the ink sheet (WCAG AA for their size), met and
-      // not; the stars won come in on their own beat, 150 ms apart.
+      // not; the stars won come in on their own beats.
       const board = await page.evaluate(() => {
         const rgb = (css: string) => {
           const c = document.createElement("canvas").getContext("2d")!;
@@ -275,14 +277,8 @@ for (const lang of ["es", "vi"] as const)
             return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           }),
           delays: Array.from(
-            sheet.querySelectorAll(".story-stars .is-lit"),
-          ).map(
-            (s) =>
-              s
-                .querySelector(".story-star-won")!
-                .getAnimations()[0]
-                ?.effect?.getTiming().delay,
-          ),
+            sheet.querySelectorAll(".story-stars .is-lit .story-star-won"),
+          ).map((star) => (window as any).__askedDelays.get(star)),
         };
       });
       for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
@@ -775,11 +771,12 @@ for (const size of SIZES)
     const card = page.locator("#arena-overlay .story-pay.is-chest");
     await expect(card).toHaveCount(1);
     // Its beat comes after all three stars' glow: every fade timed later.
-    const timing = await card.evaluate((c) =>
-      c
-        .getAnimations({ subtree: true })
-        .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
-    );
+    const timing = await card.evaluate((c) => {
+      const asked: WeakMap<Element, number> = (window as any).__askedDelays;
+      return [c, ...c.querySelectorAll("*")]
+        .filter((e) => asked.has(e))
+        .map((e) => asked.get(e)!);
+    });
     expect(timing.length).toBeGreaterThanOrEqual(4);
     expect(Math.min(...timing)).toBeGreaterThan(1500);
     await expect

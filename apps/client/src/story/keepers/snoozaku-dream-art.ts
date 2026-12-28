@@ -17,16 +17,13 @@ import { smoothstep } from "../../animation/fade-curves";
 import { CONSTELLATION } from "../../raid-cloud-deck-pieces";
 import type { MapLayers } from "../../raid-map-atlas";
 import { padAt, storySleep } from "./snoozaku";
-import { MOON_RADIUS } from "./snoozaku-dream-pieces";
+import { MOON_RADIUS, mochiGive } from "./snoozaku-dream-pieces";
 
-const TAU = Math.PI * 2;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** Reduce motion: the moon's steps from full to dark. */
 const MOON_STEPS = 6;
 /** The dark part of the moon, as deep as the night round it. */
 const MOON_DARK = 0x1c1748;
-/** The squish: how long the mochi takes to give under a foot and come back (s). */
-const SQUISH = 0.7;
 
 /** Stars where the deck's gold seams run: rings round the middle, out to its corners. */
 const STARS = Array.from({ length: 34 }, (_, i) => {
@@ -181,11 +178,8 @@ function drawStood(layers: MapLayers, state: Snapshot, alpha: number) {
 function drawMortar(layers: MapLayers, m: Memo, clock: number, alpha: number) {
   const { x, y } = ITS_DREAM.mortar;
   layers.over.put("dreamMortar", x, y, { a: alpha });
-  const u = m.squishedAt === undefined ? 1 : (clock - m.squishedAt) / SQUISH;
-  const give = u >= 1 ? 0 : Math.sin(clamp(u) * TAU * 1.25) * (1 - u) * 0.42;
   layers.over.put("dreamMochi", x, y + 3, {
     a: alpha,
-    sx: 1 + give * 0.5,
-    sy: 1 - give,
+    ...mochiGive(clock - (m.squishedAt ?? -Infinity)),
   });
 }

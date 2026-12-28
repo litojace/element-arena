@@ -13,7 +13,12 @@ import { actions, esc } from "../ui/components";
 import { briefingKicker } from "./stage-label";
 import { stageStars } from "./stage-stars";
 import { stageWhy } from "./stage-why";
-import { storyCaptainName, storyFloor, type StoryFloor } from "./story-floor";
+import {
+  storyCaptainName,
+  storyFloor,
+  storyFloorAim,
+  type StoryFloor,
+} from "./story-floor";
 import { stageRuleLines } from "./story-rules";
 
 /** What comes: the captain and its borrowed move, or how many waves. */
@@ -47,7 +52,7 @@ export function storyFloorCard(
   if (!floor) return undefined;
   const kicker = briefingKicker(state.story!.stageId, state.story!.encore);
   const name = storyCaptainName(floor, me.character);
-  const heading = esc(name ?? t("story.hud.beat"));
+  const heading = esc(name ?? storyFloorAim(floor));
   if (state.phase === "countdown")
     return {
       kicker,

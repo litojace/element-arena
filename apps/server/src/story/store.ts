@@ -1,7 +1,7 @@
 /**
  * Story progress in the database (migration
  * 20261218120000_story_progress.sql, with the champions each stage was won
- * with since 20261222120000_story_friendship.sql), through the service role: a
+ * with since 20261228070000_story_friendship.sql), through the service role: a
  * player's progress, read to check a stage is open, a won stage, saved
  * and paid once, and the claims a player card's stamps are read from
  * (migration 20261223230000_story_stamps.sql). Players read their own

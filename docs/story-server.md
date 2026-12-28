@@ -333,7 +333,7 @@ A player reads only their own progress, through `arena_story_state`
 (`GET /api/story`); the tables are closed to players. Both tables cascade
 from `arena_profiles`, so deleting an account removes them.
 
-## Friendship (migration `20261222120000_story_friendship.sql`)
+## Friendship (migration `20261228070000_story_friendship.sql`)
 
 Each champion met in the story has three hearts; its friendship level is how
 many are won, in any order (`packages/shared/src/story/friendship.ts`):

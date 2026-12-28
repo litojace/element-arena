@@ -13,7 +13,7 @@
  * Reduce motion turns it off in one place.
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, hasOwnShadow, isFaceless } from "./cast";
+import { crownOf, faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
@@ -106,6 +106,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
+    const crown = crownOf(a);
+    if (crown) figure.dataset.crown = JSON.stringify(crown);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     // (Not the real one: a bubble's tail goes to that one first.)
     if (a.echo || a.copy) figure.dataset.echo = "";
@@ -118,6 +120,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     // (Its picture's lowest part is its shadow, not its feet.)
     if (a.light && hasOwnShadow(a.who))
       figure.dataset.feet = String(feetShare(painted));
+    if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.style.opacity = String(alphaAt(a, Infinity));
     if (a.leaves?.inStills)
       fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
@@ -219,6 +222,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
+  figure.classList.toggle("is-photo", !!panel.photo);
   if (light) figure.classList.add(`is-light-${light}`);
   if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
