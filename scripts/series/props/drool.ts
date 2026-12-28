@@ -3,10 +3,14 @@ export function drawDrool(
   c: CanvasRenderingContext2D,
   t: number,
   { x, y }: { x: number; y: number },
+  /** How much of it hangs there, 0 to 1. */
+  k = 1,
 ) {
   const long = 9 + 3 * Math.sin(t * 1.3);
+  if (k <= 0) return;
   c.save();
   c.translate(x, y);
+  c.scale(k, k);
   c.beginPath();
   c.moveTo(-1.6, 0);
   c.quadraticCurveTo(-1.2, long * 0.6, -2.6, long);

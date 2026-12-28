@@ -17,6 +17,7 @@ import { curledEmberOf } from "../../props/laid-tail";
 import { stumpBy } from "./road-things";
 import { STEP } from "./second-step";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
+import { dozes } from "./voltkit-asleep";
 
 const isNight = (t: number) => t >= STEP.night;
 /** The step all three take together, at the pace of the slowest. */
@@ -136,7 +137,7 @@ function voltkit(t: number): Acting {
     return {
       facing: "right",
       mouth: "small",
-      act: (s) => asleep(s, "voltkit", t, 1.3),
+      act: (s) => dozes(s, t),
     };
   return {
     facing: "right",

@@ -1,8 +1,9 @@
 /** Where a figure's feet are on the ground, for check-steps.mts: measured on
  *  its legs as they are drawn, not taken from what its scene says of them. */
-import { bendLeg, ANKLE_FLAT, legsOf } from "./legs";
+import { lowestOf } from "../props/foot";
+import { ANKLE_FLAT, bendLeg, GROUND, legsOf } from "./legs";
 import type { Placed } from "./stage";
-import type { Studio } from "./studio";
+import { BODY_ART_IN_RIG, type Studio } from "./studio";
 
 /** This near the ground, in rig units, a foot is on it. */
 const ON_GROUND = 0.45;
@@ -18,11 +19,20 @@ export interface Feet {
   stands: boolean;
   /** A slide it means to make. */
   skids: boolean;
+  /** On its way at a run, which its place in the air tells: a walk has none. */
+  runs: boolean;
   /** On the rig's own two legs, or down on its seat: all of it is down,
    *  unless it hops. */
   whole: boolean;
-  /** Each leg its scene bends: where its foot is, and whether on the ground. */
-  feet: { leg: string; x: number; y: number; down: boolean }[];
+  /** Each leg its scene bends: where its foot is; whether it is flat on the
+   *  ground, and whether it touches it at all, on its toes or its heel. */
+  feet: {
+    leg: string;
+    x: number;
+    y: number;
+    down: boolean;
+    touches: boolean;
+  }[];
 }
 export function feetOf(studio: Studio, p: Placed): Feet {
   const size = studio.sizeOf(p),
@@ -36,14 +46,18 @@ export function feetOf(studio: Studio, p: Placed): Feet {
       !p.overLid &&
       p.hiddenBelow === undefined,
     skids: !!p.skids,
+    runs: p.rise !== undefined,
     whole: !legs.length && !((p.rise ?? 0) > ON_GROUND),
     feet: legs.map((pose) => {
-      const { paw } = bendLeg(studio, p, pose);
+      const { paw } = bendLeg(studio, p, pose),
+        ankle = (paw.y - p.y) / size,
+        sole = ankle + lowestOf(pose.sole ?? 0) * BODY_ART_IN_RIG;
       return {
         leg: pose.leg,
         x: paw.x,
         y: paw.y,
-        down: (paw.y - p.y) / size >= ANKLE_FLAT - ON_GROUND,
+        down: ankle >= ANKLE_FLAT - ON_GROUND,
+        touches: sole >= GROUND - ON_GROUND,
       };
     }),
   };

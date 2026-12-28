@@ -4,9 +4,8 @@ import type { SceneScript } from "../../engine/scene";
 import { CAMP } from "./the-road";
 
 export const NINE = {
-  /** Voltkit opens an eye, and rubs it. */
+  /** Voltkit opens its eyes, and its head comes up. */
   wakes: 4.05,
-  rubs: 4.3,
   answers: 5.15,
   /** Cut: the box alone. */
   toBox: 6.8,
@@ -23,18 +22,8 @@ export const NINE = {
   seconds: 14.7,
 } as const;
 
-/** Voltkit, over on its side in its sleep: its middle, and the ground it
- *  lies on; how high that middle is, as a share of its height; how it is
- *  turned, its head to the left; and the corner of its mouth. */
-export const TOPPLED = {
-  x: 1540,
-  y: 730,
-  lies: 0.34,
-  turn: -1.32,
-  drools: { x: 1512, y: 672 },
-} as const;
-/** The two of them whole, one over the other. */
-const OVER_IT = { x: TOPPLED.x + 42, y: 512, zoom: 3.3 } as const;
+/** The two of them whole, side by side. */
+const OVER_IT = { x: 1594, y: 534, zoom: 3.2 } as const;
 /** The box and its number, and nobody's half a face. */
 const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y - 7, zoom: 8.4 } as const;
 /** Pyranda and the box, whole. */
@@ -88,7 +77,7 @@ export const NINE_IT_IS: SceneScript = {
   },
   camera: [
     { at: 0, until: 0, view: OVER_IT },
-    { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.4 } },
+    { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.3 } },
     cut(NINE.toBox, { ...BOX_ONLY, zoom: 8.2 }),
     { at: NINE.toBox, until: NINE.all, view: BOX_ONLY },
     cut(NINE.all, ALL_THREE),

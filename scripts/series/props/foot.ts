@@ -14,6 +14,15 @@ export const FOOT = { deep: 11.5, half: 15 } as const;
 /** From the side: how much further its toes are than its heel. */
 const FORWARD = 3;
 
+/** How round the ends of its sole are. */
+const ROUND = 6;
+/** How far under its ankle its lowest point is, with its sole turned so: on
+ *  its toes or on its heel. */
+export const lowestOf = (turn: number) =>
+  ROUND +
+  (FOOT.deep - ROUND) * Math.cos(turn) +
+  (FOOT.half + FORWARD - ROUND) * Math.abs(Math.sin(turn));
+
 /** Which way a foot points: its toes, as the viewer sees them, 1 or -1 along
  *  the ground of a leg that stands; 0 toward us; "up" with its sole to us. */
 export type Toes = -1 | 0 | 1 | "up";

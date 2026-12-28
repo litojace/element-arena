@@ -56,8 +56,8 @@ export interface Placed {
   arms?: readonly ArmPose[];
   /** And its legs, both or none, as the arms (engine/legs.ts). */
   legs?: readonly LegPose[];
-  /** How high it is over the ground on its way, in rig units: its shadow stays
-   *  there, and shrinks. */
+  /** How high one who runs or hops is over the ground, in rig units: its shadow
+   *  stays there, and shrinks. (One who walks has none.) */
   rise?: number;
   /** Its feet slide on the ground, and raise its dust: a stop. */
   skids?: boolean;

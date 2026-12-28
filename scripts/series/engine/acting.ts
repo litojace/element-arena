@@ -61,13 +61,20 @@ export function seated(s: MoveStage, id: CharacterId, k = 1) {
     armR.rotation -= LONG_ARMS.front * k;
   } else armR.rotation -= LONG_ARMS.side * k;
 }
-/** Asleep where it sits: eyes shut, its head sunk, breath slow and deep. */
-export function asleep(s: MoveStage, id: CharacterId, t: number, pace = 1.1) {
+/** Asleep where it sits: eyes shut, its head sunk, breath slow and deep;
+ *  `deep` goes from 1 to 0 as its head comes up. */
+export function asleep(
+  s: MoveStage,
+  id: CharacterId,
+  t: number,
+  pace = 1.1,
+  deep = 1,
+) {
   seated(s, id);
   const breath = Math.sin(t * pace);
   s.shut(1);
-  s.p.head.y += 3.2 + breath * 1.1;
-  s.p.head.rotation += 0.12 * s.side + breath * 0.015;
-  s.p.ears.rotation += 0.1;
+  s.p.head.y += (3.2 + breath * 1.1) * deep;
+  s.p.head.rotation += (0.12 * s.side + breath * 0.015) * deep;
+  s.p.ears.rotation += 0.1 * deep;
   s.squash(1 - breath * 0.014, 1 + breath * 0.018);
 }

@@ -14,6 +14,8 @@ export interface Sound<Kind extends string = string> {
   loud?: number;
   /** A sound that goes on: how long. */
   for?: number;
+  /** One that comes again and again: every so many seconds. */
+  every?: number;
 }
 /** A piece of music. It ends in its own time: its last note has died away by
  *  `to`, which may be a moment into the next scene. */

@@ -3,10 +3,10 @@
  * film or from one second of it to another:
  *   npx tsx scripts/series/check-steps.mts [from to]
  * Every frame. Fails where a foot that is down drifts over the ground, or a
- * body does on feet that do not step; where a walk leaves the ground, or a
- * run never does; and where a step is heard that nobody takes. It lists the
- * slides that are meant.
+ * body does on feet that do not step; and where a walk leaves the ground, or
+ * a run never does. It lists the slides that are meant.
  */
+import type { Feet } from "./engine/measure-steps";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
@@ -46,6 +46,7 @@ interface Down {
 const downs = new Map<string, Down>();
 let worst = 0,
   count = 0,
+  ways = 0,
   wrong = 0;
 const slides = new Map<string, Down>();
 function ends(name: string) {
@@ -75,17 +76,67 @@ function goesOn(
   down.x = [Math.min(down.x[0], x), Math.max(down.x[1], x)];
   down.y = [Math.min(down.y[0], y), Math.max(down.y[1], y)];
 }
+function everythingEnds() {
+  for (const name of [...downs.keys()]) ends(name);
+  for (const who of [...goings.keys()]) arrives(who);
+}
+/** One of them stepping, from its first step to its last: how much of it with
+ *  no foot on the ground, not even its toes. */
+interface Going {
+  from: number;
+  to: number;
+  runs: boolean;
+  frames: number;
+  flies: number;
+}
+/** A run is judged from so many frames on: two steps of it. */
+const TWO_STEPS = 20;
+const goings = new Map<string, Going>();
+function arrives(who: string) {
+  const going = goings.get(who);
+  if (!going) return;
+  goings.delete(who);
+  const { runs, frames, flies } = going;
+  ways++;
+  const says = runs
+    ? frames >= TWO_STEPS && !flies && "runs, and never leaves the ground"
+    : flies && `walks, off the ground for ${flies} frames`;
+  if (!says) return;
+  wrong++;
+  console.log(
+    `WRONG ${going.from.toFixed(2)}-${going.to.toFixed(2)} s, ${who}: ${says}`,
+  );
+}
+function steps(t: number, { who, runs, feet }: Feet) {
+  if (goings.get(who)?.runs !== runs) arrives(who);
+  const going = goings.get(who) ?? {
+    from: t,
+    to: t,
+    runs,
+    frames: 0,
+    flies: 0,
+  };
+  going.to = t;
+  going.frames++;
+  if (!feet.some((foot) => foot.touches)) going.flies++;
+  goings.set(who, going);
+}
 const cuts = EPISODE_1.script.cuts ?? [];
 seen.forEach(({ t, who }, i) => {
   const before = seen[i - 1]?.t ?? -1;
   if (cuts.some((cut) => cut > before + 1e-6 && cut <= t + 0.5 / FPS))
-    for (const name of [...downs.keys()]) ends(name);
-  const now = new Set<string>();
+    everythingEnds();
+  const now = new Set<string>(),
+    stepping = new Set<string>();
   for (const it of who) {
     if (!it.stands) continue;
     if (it.skids) {
       goesOn(slides, it.who, t, it);
       continue;
+    }
+    if (it.feet.length) {
+      stepping.add(it.who);
+      steps(t, it);
     }
     const on = it.whole
       ? [{ name: `${it.who}'s body`, x: it.x, y: it.y }]
@@ -98,13 +149,14 @@ seen.forEach(({ t, who }, i) => {
     }
   }
   for (const name of [...downs.keys()]) if (!now.has(name)) ends(name);
+  for (const who of [...goings.keys()]) if (!stepping.has(who)) arrives(who);
 });
-for (const name of [...downs.keys()]) ends(name);
+everythingEnds();
 for (const [who, { from, to, x }] of slides)
   console.log(
     `meant ${from.toFixed(2)}-${to.toFixed(2)} s: ${who} slides ${(x[1] - x[0]).toFixed(0)} to a stop`,
   );
 console.log(
-  `${seen.length} frames, ${count} times down, the most drift ${(worst * 100).toFixed(1)}%, ${wrong} wrong`,
+  `${seen.length} frames, ${count} times down on ${ways} ways, the most drift ${(worst * 100).toFixed(1)}%, ${wrong} wrong`,
 );
 if (wrong || !count) process.exitCode = 1;

@@ -192,6 +192,7 @@ npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
+npx tsx scripts/series/check-steps.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -291,6 +292,41 @@ drawing (`props/cling.ts`), looked at by eye.
 What stands on the ground shades it, in one place (`engine/ground-shade.ts`):
 a bag on its way down has its shade from the start, faint and wide, then dark
 and small.
+
+### Steps (28 Dec, every episode)
+
+The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý với con
+đường/mặt đất nha." Whoever walks or runs belongs to the ground:
+
+- **Steps come from the way covered, never from the clock.** A way is a row of
+  footprints (`engine/gait.ts`: `stepsOver` from standing to standing,
+  `runOver` for a run). A foot that is down stays on its print; body, arms and
+  bob come from the same place along the way. Too slow or too frantic: change
+  the ground's speed or the stride, not only the step rate.
+- **A run** pushes off, has both feet off the ground, and lands. **A walk**
+  always has a foot on the ground.
+- They go the way the road goes where they stand, on its surface, the body
+  turned that way. A side view keeps to a stretch that runs sideways.
+- The shadow stays on the ground and shrinks in the air. Dust and sparks start
+  at the print that was left, and stay there (`props/step-dust.ts`).
+- A stop: a slide with dust, leaning back, then still (`skids`).
+- The sound of steps goes at the picture's rate (`every` in a scene's
+  `sounds`).
+
+`check-steps.mts` measures the feet as drawn, in every frame, and fails when
+one that is down drifts more than 5% of its owner's height, when a walk leaves
+the ground, or when a run never does.
+
+### Asleep (28 Dec, every episode)
+
+The owner found the lying Voltkit wrong for the camera ("tư thế ngủ của
+voltkit bị hơi sai perspective"), and chose the simplest: "dễ nhất là cho nó
+ngủ ngồi". So **they sleep sitting**, on the ground line of the sitting pose,
+the head sunk forward (`asleep` in `engine/acting.ts`); Voltkit is the same at
+night and in the morning (`episodes/ep1/voltkit-asleep.ts`). Never turn a
+standing figure on its side to lay it down: a lying pose has to be drawn for
+its camera, all its weight on one ground line. What hangs, hangs straight
+down.
 
 ### Next, in the coordinator's order (27 Dec, 6:43 PM PT)
 

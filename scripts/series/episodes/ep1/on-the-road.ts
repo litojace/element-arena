@@ -97,6 +97,7 @@ export const ON_THE_ROAD: SceneScript = {
       kind: "steps",
       at: ROAD.backwards,
       for: ROAD.trip + 0.2 - ROAD.backwards,
+      every: 0.3,
       loud: 0.7,
     },
     { kind: "trip", at: ROAD.trip },

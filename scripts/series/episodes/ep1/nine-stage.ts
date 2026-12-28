@@ -2,7 +2,6 @@
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
 import type { ArmPart, ArmPose } from "../../engine/arms";
-import { hangingLegs } from "../../engine/legs";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -11,12 +10,12 @@ import type { Studio } from "../../engine/studio";
 import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import { drawDrool } from "../../props/drool";
 import { drawGlint } from "../../props/glint";
 import { MORNING, morningThings, sitting } from "./morning";
-import { NINE, TOPPLED } from "./nine";
+import { NINE } from "./nine";
 import { stumpBy } from "./road-things";
 import { CAMP } from "./the-road";
+import { dozes, drawItsDrool } from "./voltkit-asleep";
 
 /** All three sit up, from the cut to the box on. */
 const together = (t: number) => t >= NINE.toBox;
@@ -26,80 +25,47 @@ const shaking = (t: number) =>
   Math.max(bump(t, 0.15, 1), bump(t, 3.35, 4.1)) * Math.sin(t * 25);
 const woken = (t: number) => ease(t, NINE.wakes, NINE.wakes + 0.5);
 
-/** Voltkit has toppled over in its sleep, its face to us; Pyranda stands
- *  behind it and leans over. Mossloth sleeps on, further off. */
-function wakingCast(t: number): Placed[] {
-  const tall = tallAt(CAMP.voltkit.y),
-    rocks = shaking(t);
-  const mossloth = sitting("mossloth");
-  return [
-    { ...mossloth, x: mossloth.x - 96 },
-    {
-      id: "voltkit",
-      x: TOPPLED.x + 2.4 * rocks,
-      // It lies on its cheek: its middle is a cheek's height off the ground.
-      y: TOPPLED.y - TOPPLED.lies * tall + tall / 2,
-      tall,
-      turn: TOPPLED.turn + 0.03 * rocks,
-      // Slept on; its tail on the ground, out of the face that leans over it.
-      turned: { flame: 0.16, tail: 1.95 },
-      arms: rubbingArm(t),
-      legs: hangingLegs(0.1 * Math.sin(t * 1.3), 1.4),
-    },
-    {
-      ...sitting("pyranda"),
-      x: TOPPLED.x + 122,
-      y: TOPPLED.y - 42,
-      tall: tallAt(TOPPLED.y - 26),
-      arms: shakingArms(t),
-      armsAt: TOPPLED.y + 62,
-    },
-  ];
-}
-/** Both of Pyranda's paws on the arm that is uppermost; they stay there,
- *  still, once it wakes. */
+/** How far its head is up; it sinks a little again while it thinks. */
+const rises = (t: number) =>
+  ease(t, NINE.wakes + 0.2, NINE.wakes + 0.9) * (1 - 0.2 * bump(t, 5, 5.6));
+
+/** Voltkit sits asleep where the night left it; Pyranda is up, and leans over
+ *  to it. Mossloth sleeps on. */
+const SLEEPER = sitting("voltkit");
+const PYRANDA_LEANS = { x: CAMP.pyranda.x + 4, y: CAMP.pyranda.y } as const;
+const wakingCast = (t: number): Placed[] => [
+  sitting("mossloth"),
+  SLEEPER,
+  {
+    ...sitting("pyranda"),
+    ...PYRANDA_LEANS,
+    sits: 0,
+    tall: tallAt(PYRANDA_LEANS.y),
+    arms: shakingArms(t),
+  },
+];
+/** One paw at Voltkit's nose, shaking it, the other held at its own chest; both
+ *  there once it wakes. */
 function shakingArms(t: number): ArmPose[] {
   const home = woken(t),
-    x = TOPPLED.x + 74 + 3 * shaking(t),
-    y = TOPPLED.y - 74;
+    own = (x: number, y: number) => ({
+      x: PYRANDA_LEANS.x + x,
+      y: PYRANDA_LEANS.y + y,
+    }),
+    held = own(-26, -35);
   return [
     {
       arm: "armL",
-      paw: { x: x + 7, y: y + 5 * home },
-      elbow: 1,
-      layer: "over",
-    },
-    {
-      arm: "armR",
-      paw: { x: x + 47, y: y + 6 + 5 * home },
-      elbow: -1,
-      layer: "over",
-    },
-  ];
-}
-/** Voltkit's upper shoulder as it lies, in rig units from its foot. */
-const SHOULDER = { x: 9.5, y: -24 } as const;
-/** Its mitt goes round and round on the cheek it did not sleep on. */
-const rubs = (t: number) =>
-  ease(t, NINE.rubs - 0.1, NINE.rubs + 0.15) *
-  (1 - ease(t, NINE.answers - 0.3, NINE.answers));
-function rubbingArm(t: number): ArmPose[] {
-  const up = rubs(t);
-  // Round its shoulder, out from the body: never folded up on the way.
-  const turn = mix(0.24, 2.23 + 0.13 * Math.cos(t * 19) * up, up),
-    out = mix(12, 9.6 + 1.2 * Math.sin(t * 19), up);
-  return [
-    {
-      arm: "armR",
       paw: {
-        on: {
-          x: SHOULDER.x + out * Math.sin(turn),
-          y: SHOULDER.y + out * Math.cos(turn),
-        },
+        x: mix(SLEEPER.x + 72 + 2 * shaking(t), held.x, home),
+        y: mix(SLEEPER.y - 44, held.y, home),
       },
-      elbow: -1,
-      // (Out beside its cheek already when it comes over it.)
-      layer: up > 0.45 ? "over" : "own",
+      ...({ elbow: 1, layer: "over" } as const),
+    },
+    {
+      arm: "armR",
+      paw: own(-14, -32),
+      ...({ elbow: -1, layer: "over" } as const),
     },
   ];
 }
@@ -193,18 +159,16 @@ function drawGlints(c: CanvasRenderingContext2D, t: number, studio: Studio) {
 function voltkit(t: number, speaks: Speaks): Acting {
   if (!together(t))
     return {
-      facing: "down",
+      facing: "right",
       mouth: speaks(t, "voltkit") ?? (t < NINE.wakes ? "small" : "own"),
       act(s) {
-        const breath = Math.sin(t * 1.3);
-        s.squash(1 - breath * 0.012, 1 + breath * 0.016);
-        // Folded in, out of the face that leans over it.
-        s.p.wings.rotation = 0;
-        s.p.wings.scaleX *= 0.52;
-        // Its cheek goes to its mitt.
-        s.p.head.rotation += 0.05 * breath * (1 - woken(t)) + 0.12 * rubs(t);
-        s.p.head.y += 1.6 * rubs(t);
-        s.shut(t < NINE.wakes ? 1 : 1 - 0.72 * woken(t));
+        dozes(s, t, 1 - rises(t));
+        s.spin(0.03 * shaking(t));
+        s.shut(
+          t < NINE.wakes
+            ? 1
+            : Math.max(1 - 0.78 * woken(t), blinks(t, [4.85, 6.1])),
+        );
       },
     };
   const looksRight = pyrandasUp(t) * (1 - mosslothsUp(t)),
@@ -234,8 +198,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
       mouth: speaks(t, "pyranda") ?? "eek",
       act(s) {
         alive(s, t, 4, 0.8);
-        // Leans over it.
-        s.spin(-0.05 - 0.02 * says + 0.03 * shaking(t));
+        // Leans over it, and up again when it wakes.
+        s.spin(-0.04 + 0.08 * woken(t) - 0.02 * says + 0.02 * shaking(t));
         s.p.head.rotation -= 0.06;
         s.p.head.y -= 0.8 * says;
         s.p.tail.rotation = 0.06 * Math.sin(t * 6);
@@ -289,14 +253,14 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
           ? []
           : [
               {
-                y: TOPPLED.y - 27,
+                y: SLEEPER.y + 0.1,
                 draw: () =>
-                  studio.contactShadow(TOPPLED.x, TOPPLED.y - 2, 108, 0.55),
-              },
-              {
-                y: TOPPLED.y + 60,
-                draw: (c: CanvasRenderingContext2D) =>
-                  t < NINE.wakes && drawDrool(c, t, TOPPLED.drools),
+                  drawItsDrool(
+                    studio,
+                    SLEEPER,
+                    t,
+                    1 - ease(t, NINE.wakes - 0.3, NINE.wakes),
+                  ),
               },
             ]),
       ],

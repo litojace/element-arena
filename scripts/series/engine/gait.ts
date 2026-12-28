@@ -216,8 +216,7 @@ function riseOf(
   return -GIVES * rises * (1 - Math.min(1, off) ** 2);
 }
 
-/** Sliding to a stop: heels down ahead of it, `k` of the way into that from
- *  what its legs did. */
+/** Sliding to a stop: heels down ahead of it. */
 export function skiddingLegs(facing: "left" | "right"): LegPose[] {
   const ahead = facing === "right" ? 1 : -1;
   return (["far", "near"] as const).map((which) => ({

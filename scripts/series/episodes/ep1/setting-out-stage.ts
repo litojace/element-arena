@@ -15,8 +15,8 @@ import { SETTING_OUT } from "./setting-out";
 /** Where each is at first, on the stretch of road that runs across the
  *  picture; how far it gets in a second; and its steps, in rig units. */
 const WALKS = {
-  voltkit: { x: 694, off: -14, goes: 62, step: 12.4, reach: 7.2, rises: 1.5 },
-  pyranda: { x: 566, off: 2, goes: 52, step: 9.6, reach: 5.7, rises: 0.9 },
+  voltkit: { x: 694, off: -14, goes: 46, step: 12.4, reach: 7.2, rises: 1.5 },
+  pyranda: { x: 566, off: 2, goes: 38, step: 9.6, reach: 5.7, rises: 0.9 },
 } as const;
 type Walker = keyof typeof WALKS;
 const MOSSLOTH = { x: 430, y: roadAt(430) - 8 } as const;
@@ -42,10 +42,10 @@ const gaitOf = (id: Walker, t: number) => {
   const { tall, ...at } = spotOf(id, t);
   return gaitAt(WAYS[id], { ...at, size: tall / RIG_TALL }, "right");
 };
-const walker = (id: Walker, t: number): Placed => {
-  const { legs, rise } = gaitOf(id, t);
-  return { id, ...spotOf(id, t), shadow: true, legs, rise };
-};
+const walker = (id: Walker, t: number): Placed => ({
+  ...{ id, ...spotOf(id, t), shadow: true },
+  legs: gaitOf(id, t).legs,
+});
 const placedAt = (t: number): Placed[] => [
   {
     ...walker("voltkit", t),
