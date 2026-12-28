@@ -112,10 +112,9 @@ export const MOUTHS: Record<Mouth, MouthShape> = {
   },
   snarl: {
     half: 1.18,
-    line: (u) =>
-      sulk(u, 6) + 3.4 * (bump(u, 0.62, 0.42) + bump(u, -0.62, 0.42)),
+    line: (u) => sulk(u, 6) + 2.6,
     gape: (u) => 7.6 * bow(u, 0.42),
-    teeth: true,
+    teeth: 0.75,
   },
   grit: {
     half: 1.05,
