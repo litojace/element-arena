@@ -8,10 +8,8 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
   the fishing guide) plus chapter 7 as its PR has it (#2037, `66408ee9ae`). Tag of its base: `finale-base`
   (`0ee7c3fdd8`, only in the session's own clone: chapter 6's head, main
   `93248e58e5`, chapter 7's trial).
-- **`claude/story-finale-heard-only`**: the same and one commit that takes out
-  the sounds the owner hasn't heard ("If the owner hasn't answered", below).
-  **The PR is cut from this one** unless the owner says yes. Both branches
-  move together: merge the join into it after each change.
+- **`claude/story-finale-heard-only`**: the same without the ten recordings.
+  Not needed since the owner said yes to them ("The sounds", below).
 - **`claude/story-finale-pictures`**: films and pictures, never merged.
 - The script and its panels are approved; no word changes. LEAD has approved
   the prizes, the stage card, the result sheet, the stamp's gold and green,
@@ -69,20 +67,25 @@ moment it merges.** Chapters 6 and 7 come first, so look again after each:
 3. `node scripts/check-migrations.mjs <file>` (it runs twice on an empty
    database). Once it is on main it is never edited or renamed.
 
-## If the owner hasn't answered
+## The sounds: the owner said yes
 
-The owner's page, private to them, with a yes or no for each sound:
-<https://claude.ai/artifact/Dgv5paZ8qpvSuRKfpBagSz>.
+On 28 December, about 12:50 PM PT (LEAD passed it on), to all three questions
+on <https://claude.ai/artifact/Dgv5paZ8qpvSuRKfpBagSz>: the seven held notes
+and "DO!", the Octave entrance's sound, and Fawnfare's hum. So:
 
-| Sound                 | Yes                                                                                                            | No, or no answer                                                                                                                                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Octave entrance's | Wire it in a small PR (`scripts/sounds/make-octave-entrance.py` makes it) and add its line in CREDITS ("made") | Nothing to do: the game doesn't play or ship it                                                                                                                                                                                                                             |
-| "DO!"                 | Merge the join as it is                                                                                        | Merge `claude/story-finale-heard-only`'s commit with it: all ten of the finale's own recordings stay out (the eighth note, the seven held notes, Fawnfare's hum), "DO!" is the Keepers' note an octave up, the waits are silent. Reverting that one commit brings them back |
-
-The page asks about the seven held notes together with "DO!", about the
-entrance, and about Fawnfare's hum. If the answer is partly yes, bring back
-only what was approved. "DO!" alone means a recut: its recording has the seven
-softly under it.
+- **The PR is cut from `claude/story-finale-join`**, with its ten recordings.
+  `claude/story-finale-heard-only` is no longer needed.
+- The clips hold their sound mixed and encoded, so no checksum can match a
+  file in the branch. Compared by their waves instead (1 is the same):
+  `story-seven-held` 1.00; `story-eighth-note` with the seven fading under it
+  leaves 31 dB less than the clip; `story-fawn-hum` 0.9999; the entrance's
+  0.9999. The seven single `story-held-*` are the same notes cut one by one
+  for the Octave: the page says so in words, its clip has only the seven
+  together.
+- **The entrance's sound isn't in the finale's PR.** The game plays no sound
+  with any entrance yet, so it is a small PR of its own after it
+  (`scripts/sounds/make-octave-entrance.py` makes it; its line in CREDITS says
+  "made").
 
 ## In 2.0, once main's finale is joined there
 
