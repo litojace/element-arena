@@ -397,7 +397,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "체력 바 2개를 봐요. 링크는 점프, 연쇄엔 흩어져요.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz와 Crackle은 체력과 그로기가 따로예요. 피해를 둘에게 나눠요. 합계 체력 67%와 33%에서 의식이 열리고, 마무리는 슈퍼셀에서 풀려요. 링크 빔은 점프, 쌍둥이 돌격의 레인 2개에서는 나가요.",
+    "Fizz와 Crackle은 체력과 그로기가 따로예요. 피해를 둘에게 나눠요. 합계 체력 67%와 33%에서 새 장이 시작되고 의식이 강해져요. 마무리는 슈퍼셀에서 풀려요. 링크 빔은 점프, 쌍둥이 돌격의 레인 2개에서는 나가요.",
   "raid.chapter.storm-twins.2": "폭풍",
   "raid.chapter.storm-twins.2.objective":
     "반대 기호와 짝. 구리 기둥을 도는 광선을 따라가요.",

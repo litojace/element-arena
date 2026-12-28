@@ -141,9 +141,10 @@ export function prismellPieces(): PieceSpec[] {
         if (!open) paintShield(c, m);
       },
     });
-  return [...pieces, ...todays()];
+  return [...pieces, ...todaysLights()];
 }
-const todays = (): PieceSpec[] =>
+/** Its glow, twinkle, ray and dizzy star, for any design of it. */
+export const todaysLights = (): PieceSpec[] =>
   prismellPieceSpecs()
     .filter((p) => TODAYS.includes(p.name))
     .map(({ name, box, q, draw, k }) => ({

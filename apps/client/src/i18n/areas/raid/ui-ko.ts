@@ -336,7 +336,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.hud.phase": "페이즈 {n}/3",
   "raid.hud.phaseLabel": "페이즈 {n}/3",
   "raid.hud.health": "보스 체력",
-  "raid.hud.healthText": "체력 {n}%. 체력 67%와 33%에서 의식을 골라요.",
+  "raid.hud.healthText": "체력 {n}%. 체력 67%와 33%에서 새 장이 시작돼요.",
   "raid.hud.elapsed": "레이드 경과 시간",
   "raid.hud.stagger": "그로기",
   "raid.hud.staggerOpen": "그로기 · 코어 노출",
@@ -367,7 +367,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.twinsFinish":
     "둘 다 깎은 다음 같이 마무리해요. Fizz나 Crackle을 눌러 조준.",
   "raid.cue.twinsBalance":
-    "체력 바 균형을 맞춰요. 합계 체력 67%와 33%에서 의식이 열려요.",
+    "체력 바 균형을 맞춰요. 합계 체력 67%와 33%에서 새 장이 시작돼요.",
   "raid.cue.wingsBroken": "날개가 부러졌어요, 심장이 계속 드러나 있어요!",
   "raid.cue.grounded": "추락! 궁극기 쏟아부어요! 불바닥이 줄었어요.",
   "raid.cue.heatMark": "열기 표식! 표시된 팀원 모두에게서 떨어져요!",

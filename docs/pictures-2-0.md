@@ -250,3 +250,22 @@ turned their see-through peach gray.
 [pictures-2-0-paintings.md](pictures-2-0-paintings.md): the 13 loading scenes'
 prompts, with references of the 32 skins they show. `docs/raid-splash-references`
 holds the 7 bosses the same way, to compare the splashes and avatars with.
+
+## Prismell with the mirror ball
+
+Its own body for 2.0 (`boss-redesign/prismell-disco/`; the choice is in
+[bosses-own-design](bosses-own-design/prismell.md)): a mirror ball for a shell,
+its eyes on long stalks, heart sunglasses. Searched on 27 December, on
+`claude/game-2-0` and the story branches.
+
+| Picture                                                                    | What it needs                                                                                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| The game's page, the briefing's and the results' (`boss-redesign/painted`) | Done                                                                                             |
+| Raid splash, `prismatail` in 4 cuts                                        | Drawn from the rig, in today's framing                                                           |
+| Avatars 23, 49 and 75                                                      | The same: all three show the old shell and feelers, and the eyes on its face; the ids stay       |
+| Website boss card, `img/bosses/prismatail`                                 | `make-images.py`, after the splash                                                               |
+| Website raid stage, `img/raids/prismatail-fight-*`                         | `scenes.spec.ts`, then `make-scenes.py raids`; read its "the crystal snail" in the six languages |
+| Story chapter 5 and the finale                                             | Given out once the chapters are in 2.0; `cast/prismell-rig.ts` poses feelers it no longer has    |
+
+Not touched: the README's raid and the website's phone show Lumiwick, and
+`boss-skills/sheets/prismell` holds only crystals.
