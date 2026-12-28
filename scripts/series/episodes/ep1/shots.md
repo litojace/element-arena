@@ -16,7 +16,7 @@ from the cut before (2:44.2); they are renewed once the new arms are in. What ch
 | The box asked after: nobody has vanished            | 42           | –             |
 | A breath after “It loves us.”                       | 44           | +0.5          |
 | The second step starts on the foot                  | 45–47        | −1.9          |
-| The clean paws closer, then over to Mossloth        | 52–54        | –             |
+| The clean paws closer; cut to Mossloth on its line  | 52–54        | –             |
 
 Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
 the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step

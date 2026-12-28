@@ -105,11 +105,7 @@ export const NINE_IT_IS: SceneScript = {
     cut(NINE.toBox, { ...BOX_ONLY, zoom: 8.2 }),
     { at: NINE.toBox, until: NINE.all, view: BOX_ONLY },
     cut(NINE.all, TWO_PAIRS),
-    {
-      at: NINE.mossloths - 0.2,
-      until: NINE.mossloths + 0.35,
-      view: THIRD_PAIR,
-    },
+    cut(NINE.mossloths, THIRD_PAIR),
     cut(NINE.toPyranda, NEAR_PYRANDA),
     {
       at: NINE.toPyranda,
