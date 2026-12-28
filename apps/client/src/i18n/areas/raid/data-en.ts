@@ -305,10 +305,10 @@ export const raidData = {
   "raid.info.grumblecrag.signature": "Bait its charge into a pillar",
   "raid.info.grumblecrag.blurb":
     "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
-  "raid.info.tidewyrm.epithet": "The rising tide",
+  "raid.info.tidewyrm.epithet": "King of the sandcastle",
   "raid.info.tidewyrm.signature": "Strand it on an island",
   "raid.info.tidewyrm.blurb":
-    "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+    "A smug hermit crab in a sandcastle who's decided it rules the tides, while the tides keep eating its towers. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
   "raid.info.gloomshade.epithet": "Lights out",
   "raid.info.gloomshade.signature": "Find the one that casts a shadow",
   "raid.info.gloomshade.blurb":
@@ -462,7 +462,7 @@ export const raidData = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Strand it. Survive the combinations.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Its rhythm quickens. As a strand ends it sweeps its tail twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
+    "Its rhythm quickens. As a strand ends it sweeps its big claw twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
   "raid.chapter.ascendant.gloomshade.1": "Eclipsed Yard",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Get into the light before Nightfall. Step out of every pounce.",

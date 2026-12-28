@@ -49,7 +49,7 @@ export interface BubblePop {
 }
 
 /**
- * Tidewyrm, "The Rising Tide" (docs/raid-roster-design.md §5.1). It shares
+ * Tidewyrm, "King of the Sandcastle" (docs/raid-roster-design.md §5.1). It shares
  * the raid core (chapters, rites, downs, stagger, stand-ins) and
  * brings its own arena: the Lagoon Court with four raised islands.
  *
@@ -641,7 +641,7 @@ export class TidewyrmArena extends RaidArena {
   // ------------------------------------------------------------ Every tick
   protected override bossStep(dt: number, boss: Fighter) {
     const r = this.raid;
-    // Live raids: as the strand runs out it sweeps its tail round the island.
+    // Live raids: as the strand runs out it sweeps its big claw round the island.
     if (
       this.smart() &&
       this.strandedOn >= 0 &&

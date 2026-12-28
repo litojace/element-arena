@@ -1,5 +1,5 @@
 /**
- * Ascendant Tidelotl: the evolved axolotl on the Spire's twentieth floor
+ * Ascendant Tidelotl: the crab king, evolved, on the Spire's twentieth floor
  * (docs/spire: "Ascendant bosses"). The raid's Tidelotl (Tidewyrm's id),
  * pushed further through the same warning, deck and honesty machinery:
  *
@@ -10,7 +10,7 @@
  * - Combos (ASCENDANT_TIDELOTL.combosFrom): bubble fans and dives that
  *   surface in the water chain into geysers; from chapter 2 a
  *   Breaker Wall that has crossed is followed by geysers, and a strand ends
- *   with two tail sweeps (the second ring wider, a jump cooldown later).
+ *   with two claw sweeps (the second ring wider, a jump cooldown later).
  * - Fewer openings: the Ascendant tier's windows (strands and staggers).
  * - Reads: geysers aimed where a raider habitually dodges, the calm lanes
  *   laid away from where raiders stand (always within reach), a Geyser Line
