@@ -11,6 +11,7 @@ import type { FigurePose } from "./engine/figures";
 import { wakingCast } from "./episodes/ep1/nine-stage";
 import { dozes } from "./episodes/ep1/voltkit-asleep";
 import type { Shown } from "./pose-page";
+import { EARS_OUT, onCrown } from "./props/box-on-head";
 import { CLINGS, paintCling } from "./props/cling";
 import { BOX_AT, paintFurniture, POLE } from "./props/furniture";
 import { HUSHES, LISTENS } from "./props/lid-poses";
@@ -52,10 +53,6 @@ const FRIEND: FigurePose = {
     s.shut(1);
   },
 };
-/** How high on it a box on its crown stands, just above its goggles, against
- *  how tall it is; and how far that presses its ears outward. */
-const ON_CROWN = 0.755,
-  EARS_OUT = 0.95;
 const STILL = { hop: 0, tip: 0, lid: 0 } as const;
 
 export async function paintPoseScenes(studio: Studio) {
@@ -77,7 +74,8 @@ export async function paintPoseScenes(studio: Studio) {
     clings: (p) => cling.draw(studio, p, CLINGS, 0, pole),
     boxOnHead(p, arms) {
       drawFigure(studio, arms, { ...p, turned: { ears: EARS_OUT } });
-      boxAt(p.x, p.y - p.tall * ON_CROWN);
+      const { x, y } = onCrown(p);
+      boxAt(x, y);
     },
     raps(p, arms) {
       boxAt(BOX_AT.x, BOX_AT.y);
