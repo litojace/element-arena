@@ -10,7 +10,7 @@ import {
 import { openBossReview } from "./boss-review-page";
 import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
-import { ribbonsIn, ribbonsOf } from "./lumiwick-arms";
+import { BODIES, bodyIn, ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in
@@ -235,7 +235,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
       "prismatail",
       ["body", "shell", "head", prismellEyes(start.prismatail!.parts)],
     ],
-    ["emberwing", ["body", "eyes", CLASSIC ? "curl" : "hair"]],
+    ["emberwing", [BODIES[0], "eyes", CLASSIC ? "curl" : "fire"]],
   ] as const)
     for (const k of keys) {
       expect(retry[id]!.parts[k].x, `${id} ${k}`).toBeCloseTo(
@@ -421,15 +421,17 @@ for (const mobile of [false, true])
         .poll(
           async () =>
             (await read()).parts.find(
-              ([n]: [string]) => n === "vector-part-body",
+              ([n]: [string]) => n === `vector-part-${BODIES[0]}`,
             )?.[1],
         )
-        .toMatch(/^(body_4|paper_4_lit)$/);
+        .toBe(bodyIn(4));
       const locked = await read();
       expect(locked.facing).toBe(4);
       expect(
-        locked.parts.find(([n]: [string]) => n === "vector-part-body")?.[1],
-      ).toMatch(/^(body_4|paper_4_lit)$/);
+        locked.parts.find(
+          ([n]: [string]) => n === `vector-part-${BODIES[0]}`,
+        )?.[1],
+      ).toBe(bodyIn(4));
       expect(
         locked.parts.some(([n]: [string]) => n.startsWith("vector-part-eyes")),
       ).toBe(false);

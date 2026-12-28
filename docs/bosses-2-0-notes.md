@@ -336,7 +336,7 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.96 MB  |
 | Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.79 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
-| Lumiwick  | −0.41   | −0.78   | −0.63   | 5.41 MB    | 5.01 MB  |
+| Lumiwick  | −0.36   | −0.67   | −0.54   | 5.41 MB    | 5.34 MB  |
 | The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
 
 Cragmuff's row is his first design's. The pillar king, raced against it on 28
@@ -361,9 +361,9 @@ Raced on 24 December, after the fixes to Tidelotl, Lumiwick and Cragmuff
 where its larger shadow shows (`1:stranded`): +0.05, −0.04 and −0.04 of about
 3.5 ms; the same design raced against itself read between −0.03 and +0.07.
 
-Lumiwick's row is its fire hairdo's, raced on 28 December. Against 2.0's
-Lumiwick before it (`1`, `3`, `1:low`, `3:low`): −0.26, −0.04, −0.27 and −0.06
-of about 2.4 ms.
+Lumiwick's row is the balloon's, raced on 28 December; on Low it is −0.41 and
+−0.70 in phases 1 and 3. Against 2.0's Lumiwick before it (`1`, `3`, `1:low`,
+`3:low`): −0.21, −0.02, −0.19 and −0.02 of about 2.3 ms.
 
 Snoozaku's legs as they are now, against the ones before (`1`, `3`, `1:low`,
 `3:low`, the middle of three races of each against version 1's rig, of about
