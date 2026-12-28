@@ -4,8 +4,9 @@ import { twinIdle, type TwinCue, type TwinPose } from "../../boss-vector-twins";
 import { smooth } from "../kit/color";
 import { TEMPER as KEPT, type TwinTemper } from "../twins/temper";
 import type { JoinCue } from "../twins/skeleton";
+import { act, caughtOut, dartAlong } from "./attacks";
 import { leanTogether } from "./finale";
-import { hookInto, standOn, type Umbrella } from "./stance";
+import { hookInto, leanIn, standOn, type Umbrella } from "./stance";
 
 const WHITE = 0xffffff,
   /** Honey under gold turns deeper, for the gold to stand out on it. */
@@ -33,14 +34,24 @@ export const TEMPER: TwinTemper = {
     const u: Umbrella = {
       hold: holdOf(c),
       strapped: c.dead,
+      hop: 0,
+      quiver: 0,
+      charged: 0,
+      dart: 0,
+      splash: Infinity,
       puddle: c.twin ? 1 - (c.stance?.sunk ?? (c.dead || c.down ? 1 : 0)) : 0,
     };
     q.umbrella = u;
     q.alpha = Math.min(1, q.alpha / WHOLE);
     if (u.hold === "blown" && q.look !== "hurt")
       [q.look, q.mouth] = ["dizzy", "pout"];
-    lift(q, c);
+    act(q, u, c);
+    caughtOut(q, u, c);
+    lift(q, u, c);
+    if (c.partner && linking(c))
+      leanIn(q, c.twin, c, smooth(0, 1, c.tied ?? 0));
     standOn(q, c.twin);
+    dartAlong(q, u, c);
     const k = smooth(0, 1, c.tied ?? 0);
     if (c.partner && linking(c) && hookInto(q, u, c.partner, k)) {
       // Crackle shuts for it: two open cloths would lie on each other.
@@ -50,7 +61,7 @@ export const TEMPER: TwinTemper = {
   },
 };
 /** Off the floor by its own hop and its attack's leap, never into it. */
-function lift(q: TwinPose, c: TwinCue) {
+function lift(q: TwinPose, u: Umbrella, c: TwinCue) {
   const sunk = c.stance?.sunk ?? 0,
     bob = twinIdle(c.twin, c.clock, c.phase, c.reduced).dy,
     leap = Math.max(0, q.dy + (c.stance?.depth ?? 0) * sunk - bob * (1 - sunk)),
@@ -61,5 +72,6 @@ function lift(q: TwinPose, c: TwinCue) {
         : HOPS.high *
           (q.phase === 3 ? HOPS.angry : 1) *
           Math.abs(Math.sin(c.clock * HOPS.pace));
+  u.hop = hop;
   q.dy = q.gray > 0.5 ? 0 : leap + hop;
 }

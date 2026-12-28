@@ -45,6 +45,8 @@ import {
   ropeNow,
   SHIN,
 } from "../../apps/client/src/boss-skills/storm-twins/rope";
+import { noteBossAnchors } from "../../apps/client/src/boss-anchors/boss-anchors";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { crossing } from "../../apps/client/src/boss-skills/storm-twins/rush";
 import {
   BELL_HALF,
@@ -227,6 +229,56 @@ describe("the rope", () => {
   });
 });
 
+describe("the rope and the chain on twins that lean", () => {
+  const points = [
+    { x: 800, y: 450 },
+    { x: 1100, y: 450 },
+  ];
+  /** The twins' tips this far to a side of each, and Fizz with a rim. */
+  const tipped = (s: Stage, offs: [number, number]) =>
+    offs.forEach((off, i) =>
+      noteBossAnchors(
+        s.fx.scene,
+        "storm-twins",
+        {
+          head: { x: points[i].x, y: 340 },
+          core: { x: points[i].x, y: 400 },
+          plug: { x: points[i].x + off, y: 230 },
+          rim: { x: points[i].x, y: 380, wide: 50 },
+          facing: 0,
+        },
+        i,
+      ),
+    );
+  const roped = (offs: [number, number]) =>
+    shown(
+      false,
+      { calm: true, raid: { stormBeam: { points, until: 11 } } },
+      (s) => {
+        tipped(s, offs);
+        drawRope(s, ropeNow(s)[0]);
+      },
+    ).placed.filter((p) => /^(rope|bit)-/.test(p.frame));
+
+  it("ties the rope to each tip, wherever it has leant", () => {
+    const [first, last] = [roped([60, -60])[0], roped([60, -60]).at(-1)!];
+    expect(first.x).toBeGreaterThan(points[0].x + 45);
+    expect(last.x).toBeLessThan(points[1].x - 45);
+    expect(first.y).toBeLessThan(300);
+  });
+  it("keeps it low between two that are hooked", () => {
+    for (const p of roped([-80, 80])) expect(450 - p.y).toBeCloseTo(SHIN, 0);
+  });
+  it("throws the chain off the rim, on its raider's side", () => {
+    const { placed } = shown(false, { calm: true }, (s) => {
+        tipped(s, [0, 0]);
+        drawChain(s, landed("chain-lightning", 0.05, { x: 1000, y: 450 }));
+      }),
+      link = placed.find((p) => p.frame.startsWith("link-"))!;
+    expect(link.x).toBeGreaterThan(points[0].x + 50);
+    expect(link.y).toBeGreaterThan(370);
+  });
+});
 describe("the rope as it starts", () => {
   const y = 450,
     points = [

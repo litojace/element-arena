@@ -6,6 +6,8 @@
 //   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…] [before=]
 // `before`: the look on the left, called Today ("a": 2.0's; none: version 1's).
 // The look "game" is the boss as the game draws it, filmed alone.
+// GRAPHICS=low films it at a graphics level, MOTION=reduced with Reduce motion on,
+// PHONE=667x375 on a phone of that size.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -23,7 +25,9 @@ import type { playRaid, Scene } from "./page/raid-clip";
 
 const [, , out, asked, look = "a", moments, before = ""] = process.argv;
 const FPS = 30;
-const PHONE = { width: 844, height: 390 };
+const { GRAPHICS = "auto", PHONE: size = "844x390" } = process.env;
+const [width, height] = size.split("x").map(Number);
+const PHONE = { width, height };
 const SCALE = 2;
 const NEAR = 3;
 /** The part of the phone's screen the fight is in, clear of the controls. */
@@ -41,6 +45,10 @@ const AS_IN_THE_GAME = "game";
 async function intoTheRaid(page: Page, name: string, look: string) {
   const scene = SCENES[name];
   await page.clock.install();
+  await page.addInitScript(
+    (graphics) => localStorage.setItem("ea-graphics", graphics),
+    GRAPHICS,
+  );
   await openHub(page);
   if (look !== AS_IN_THE_GAME)
     await page.evaluate(

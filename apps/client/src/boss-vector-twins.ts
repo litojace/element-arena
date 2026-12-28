@@ -23,6 +23,7 @@ import {
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
 import { holdingArm } from "./boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
+import type { Caught } from "./boss-life/twin-caught";
 import type { Umbrella } from "./boss-redesign/twins-umbrella/stance";
 import {
   makeFace,
@@ -163,6 +164,12 @@ export interface TwinCue extends HurtCue, TwinFate {
   stagger: boolean;
   /** Where its falls and rises have brought it (TwinStances); else from its fate alone. */
   stance?: TwinStance;
+  /** Where its end of their beam goes, from it (battle px), if not straight to the other. */
+  bend?: { x: number; y: number };
+  /** The way its rush runs on screen (radians, 0 to the right), if it has one. */
+  lane?: number;
+  /** How long it has been caught out, or back on its guard. */
+  caught?: Caught;
   /** How far the two hold on to each other for an attack (0 to 1). */
   tied?: number;
   /** From its floor to the other twin's (px), while both are drawn. */

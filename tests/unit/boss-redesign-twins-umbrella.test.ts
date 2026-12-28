@@ -133,6 +133,56 @@ describe("the twins as two umbrellas", () => {
     expect(link(0, 400).umbrella!.hooked).toBeUndefined();
   });
 
+  it("leans each tip the way its end of the beam goes, if they are far", () => {
+    const roll = (twin: 0 | 1, bend?: { x: number; y: number }) =>
+      frame({ twin, tied: 1, partner: besideIt(twin, 400), bend }).pose.roll;
+    expect(roll(0)).toBeGreaterThan(0.2);
+    expect(roll(1)).toBeLessThan(-0.2);
+    // Round a post on Crackle's far side.
+    expect(roll(1, { x: 300, y: 80 })).toBeGreaterThan(0.1);
+  });
+
+  it("darts tip first along its lane, shut, whichever way that runs", () => {
+    for (const { twin } of TWINS)
+      for (let lane = -3; lane < 3.1; lane += 0.5) {
+        const { pose } = frame({
+          twin,
+          castKind: "twin-rush",
+          castAge: 0.2,
+          lane,
+        });
+        expect(pose.umbrella!.hold).toBe("folded");
+        expect(Math.sin(pose.roll)).toBeCloseTo(Math.cos(lane));
+        expect(-Math.cos(pose.roll)).toBeCloseTo(Math.sin(lane));
+      }
+  });
+
+  it("is blown inside out by a gust, not from one frame to the next", () => {
+    const at = (now: boolean, age: number) =>
+      frame({ exposed: now, caught: { now, age } }).pose;
+    expect(at(true, 0.05).umbrella!.hold).toBe("open");
+    expect(at(true, 0.05).exposed).toBe(0);
+    expect(at(true, 0.3).umbrella!.hold).toBe("blown");
+    expect(at(true, 0.3).exposed).toBe(1);
+    expect(at(true, 0.3).umbrella!.quiver).toBeGreaterThan(0.5);
+    // It snaps back, shakes the drops off, and is itself again.
+    expect(at(false, 0.05).umbrella!.hold).toBe("open");
+    expect(at(false, 0.3).umbrella!.splash).toBeCloseTo(0.3);
+    expect(at(false, 1.5).umbrella!.hold).toBe("own");
+    expect(at(false, 1.5).umbrella!.quiver).toBe(0);
+  });
+
+  it("only changes how it is held under Reduce motion", () => {
+    for (const kind of ["twin-rush", "thunderclap", "chain-lightning"])
+      expect(
+        frame({ reduced: true, windKind: kind, windup: 1 }).pose.umbrella,
+      ).toMatchObject({ hold: "own", dart: 0, quiver: 0 });
+    expect(
+      frame({ reduced: true, exposed: true, caught: { now: true, age: 0 } })
+        .pose.umbrella!.hold,
+    ).toBe("blown");
+  });
+
   it("starts its current at the tip of its rod", () => {
     for (const { twin } of TWINS)
       expect(build.plug!(twin, 0).y).toBeLessThan(-TWIN_FLOAT * 0.35);

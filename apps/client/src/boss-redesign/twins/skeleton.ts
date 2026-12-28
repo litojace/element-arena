@@ -64,6 +64,8 @@ export interface TwinBuild {
   };
   /** Where its current leaves it, from its bell's middle, if not its core. */
   plug?(twin: TwinIndex, yaw: number): { x: number; y: number };
+  /** The rim it swings and throws a chain off: its middle, from its bell's, and half its width. */
+  rim?(twin: TwinIndex): { x: number; y: number; wide: number };
   /** When Fizz is on Crackle, and so drawn over him: once beaten, or as told. */
   joins?: boolean | ((cue: JoinCue) => boolean);
   /** Their page has their shade on the floor: today's oval is left out. How it falls, if not as under a floating bell. */

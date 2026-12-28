@@ -1,10 +1,19 @@
 // How an umbrella carries itself: on its crook, which stays where it stands
 // however the rest leans; and hooked into the other's by theirs.
-import type { TwinIndex, TwinPose } from "../../boss-vector-twins";
+import type { TwinCue, TwinIndex, TwinPose } from "../../boss-vector-twins";
 import { TWIN_FLOAT, TWINS_SCALE } from "../../boss-vector-twins";
 import { clamp } from "../kit/color";
-import type { Pt } from "../kit/view";
-import { CROOK, HAND, SIZE, type Hold } from "./shape";
+import { vec, type Pt } from "../kit/view";
+import {
+  CROOK,
+  CROWN,
+  FRONT,
+  HAND,
+  onRig,
+  ROD,
+  SIZE,
+  type Hold,
+} from "./shape";
 
 /** What only an umbrella's pose has. */
 export interface Umbrella {
@@ -17,6 +26,16 @@ export interface Umbrella {
   sorry?: boolean;
   /** How much of Crackle's puddle is there. */
   puddle: number;
+  /** How far off the floor its own hop has it (rig units). */
+  hop: number;
+  /** How hard its wires shake. */
+  quiver: number;
+  /** How charged the puddle is. */
+  charged: number;
+  /** How far it has turned into a dart, tip first. */
+  dart: number;
+  /** Seconds since it shook its drops off. */
+  splash: number;
 }
 
 const turned = ({ x, y }: Pt, by: number): Pt => ({
@@ -50,12 +69,37 @@ const LEANS = 0.72;
 const REACH = 66;
 /** Nor if the other's floor is this much higher or lower. */
 const LEVEL = 30;
+/** From its middle up to its rod's tip (rig units). */
+const TALL = (["fz", "ck"] as const).map(
+  (pre) => -onRig(FRONT.at(vec(0, CROWN[pre] + ROD, 0))).y,
+);
+const reaches = ({ x, y }: Pt) =>
+  Math.abs(x) / TWINS_SCALE / 2 <= REACH && Math.abs(y) <= LEVEL;
+/** Too far to hook, it leans its tip in at most this much, and this much is left between the tips for the rope to come down in (rig units). */
+const INWARD = 0.3,
+  BETWEEN = 108;
+/** Its tip the way the beam leaves it, so what is tied there hangs clear of its cloth. */
+export function leanIn(
+  q: TwinPose,
+  twin: TwinIndex,
+  { partner, bend }: Pick<TwinCue, "partner" | "bend">,
+  k: number,
+) {
+  const to = bend ?? partner;
+  if (!to || (partner && reaches(partner))) return;
+  const apart = to.x / TWINS_SCALE,
+    tall = TWIN_FLOAT + TALL[twin],
+    lean = Math.asin(
+      clamp((Math.abs(apart) - BETWEEN) / 2 / tall, 0, Math.sin(INWARD)),
+    );
+  q.roll += (Math.sign(apart) * lean - q.roll) * k;
+}
 /** Hooked into the other, that far off (battle px); false if it is too far. */
 export function hookInto(q: TwinPose, u: Umbrella, other: Pt, k = 1) {
   const apart = other.x / TWINS_SCALE;
   const way = apart < 0 ? -1 : 1,
     out = Math.abs(apart) / 2;
-  if (out > REACH || Math.abs(other.y) > LEVEL) return false;
+  if (!reaches(other)) return false;
   const long = Math.hypot(BEND.x, BEND.y),
     lean = clamp(
       Math.asin(clamp((out + CAUGHT / 2) / long)) -

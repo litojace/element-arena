@@ -177,3 +177,36 @@ export function paintVeins(ctx: Ctx, pre: Pre, view: View, n: number) {
     line(ctx, path, bolt, 2.2);
   }
 }
+
+/** How dark her inside is, from the hem up into the canopy. */
+const INSIDE = { hem: "#b06a14", deep: "#5e2c0c" };
+/** How far round it is drawn, each way of the middle, and how far in it lies. */
+const FAR = { round: 82 * DEG, in: 0.95 };
+/**
+ * The far side of an open canopy, seen under the near hem: its edge hangs a
+ * little higher, its wires where the near ones' gaps are.
+ */
+export function paintInside(ctx: Ctx, pre: Pre, hold: Hold, view: View) {
+  const c = CANOPIES[pre][hold],
+    { pen } = COLORS[pre],
+    edge = Array.from({ length: 61 }, (_, i): Pt => {
+      const a = (i / 30 - 1) * FAR.round,
+        lift = c.scallop * (0.12 + 0.42 * (1 - between(a - view.yaw)));
+      const p = view.at(onCloth(c, a - view.yaw, c.hem + 14));
+      return { x: p.x * FAR.in, y: p.y + 14 - lift };
+    }),
+    path = new Path2D();
+  for (const p of edge) path.lineTo(p.x, p.y);
+  for (const p of [...edge].reverse()) path.lineTo(p.x * 0.96, p.y - 26);
+  path.closePath();
+  line(ctx, path, pen, 4);
+  const [top, low] = [
+      Math.min(...edge.map((p) => p.y)) - 14,
+      Math.max(...edge.map((p) => p.y)),
+    ],
+    shade = ctx.createLinearGradient(0, top, 0, low);
+  shade.addColorStop(0, INSIDE.deep);
+  shade.addColorStop(1, INSIDE.hem);
+  ctx.fillStyle = shade;
+  ctx.fill(path);
+}

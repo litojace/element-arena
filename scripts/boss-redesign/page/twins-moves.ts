@@ -50,8 +50,18 @@ export const MOVES: Record<string, Move<VectorTwinLook>> = {
   mirror: attack("mirror-charge"),
   short: together("short-circuit"),
   "new phase": { seconds: 1.8, cue: (t) => ({ roarAge: t }) },
-  exposed: { seconds: 2, cue: () => ({ exposed: true }) },
-  stagger: { seconds: 2, cue: () => ({ stagger: true }) },
+  // Caught out, and back on its guard.
+  exposed: {
+    seconds: 2,
+    cue: (t) =>
+      t < 1.5
+        ? { exposed: true, caught: { now: true, age: t } }
+        : { caught: { now: false, age: t - 1.5 } },
+  },
+  stagger: {
+    seconds: 2,
+    cue: (t) => ({ stagger: true, caught: { now: true, age: t } }),
+  },
   hurt: { seconds: 0.5, cue: (t) => ({ hurt: 1 - share(t, 0, 0.5) }) },
   down: { seconds: 2, cue: (t) => ({ down: true, downAge: t }) },
   defeat: { seconds: 3, cue: (t) => ({ dead: true, deadAge: t }) },

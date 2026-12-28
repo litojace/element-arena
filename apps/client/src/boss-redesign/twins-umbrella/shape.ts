@@ -91,7 +91,7 @@ export const CANOPIES: Record<Pre, Record<Hold, Canopy>> = {
   },
   ck: {
     own: { hem: 58, crown: 214, wide: slack(55), scallop: 16, pleat: 0.13 },
-    open: { hem: 84, crown: 214, wide: dome(88), scallop: 15, pleat: 0.06 },
+    open: { hem: 70, crown: 214, wide: dome(74), scallop: 15, pleat: 0.06 },
     folded: { hem: 58, crown: 214, wide: rolled(36), scallop: 12, pleat: 0.13 },
     blown: {
       hem: 248,

@@ -1,6 +1,9 @@
 // How far the Storm Twins hold on to each other for an attack they make
 // together. The server names one of them as its caster; both take part.
-import type { RaidState } from "../../../../packages/shared/src/raid";
+import {
+  stormTwinsPosts,
+  type RaidState,
+} from "../../../../packages/shared/src/raid";
 
 const TOGETHER = new Set(["link-beam", "short-circuit"]);
 /** Seconds to take hold, and to let go. */
@@ -20,6 +23,13 @@ export function twinsTogether(
     !caught &&
     (!!r.stormBeam || r.warnings.some((w) => TOGETHER.has(w.kind)))
   );
+}
+/** The post their beam is, or will be, bent round: none if it runs straight. */
+export function bendOf(r: RaidState): { x: number; y: number } | undefined {
+  const { stormBeam: beam } = r;
+  if (beam) return beam.points.length > 2 ? beam.points[1] : undefined;
+  const post = r.warnings.find((w) => w.kind === "link-beam")?.beamPost;
+  return post === undefined ? undefined : stormTwinsPosts(r)[post];
 }
 /** From how far they held on (0 to 1) to how far they do a moment later. */
 export const tieAfter = (

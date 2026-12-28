@@ -282,16 +282,16 @@ export function paintVectorTwin(
   rig.actor.sort("vz");
   const head = { x: at.x + placed.head.x * S, y: at.y + placed.head.y * S },
     core = { x: at.x + placed.core.x * S, y: at.y + placed.core.y * S };
-  /** Where its current leaves it, turned and tilted with its bell. */
-  const plugOf = () => {
-    const from = build?.plug?.(twin, rig.yaw + P.yaw);
-    if (!from) return undefined;
+  /** A place on it, given from its bell's middle, turned and tilted with it. */
+  const placeOf = (from: { x: number; y: number }) => {
     const [c, s] = [Math.cos(P.roll) * S, Math.sin(P.roll) * S];
     return {
       x: head.x + from.x * c - from.y * s,
       y: head.y + from.x * s + from.y * c,
     };
   };
+  const plug = build?.plug?.(twin, rig.yaw + P.yaw),
+    rim = build?.rim?.(twin);
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead && !o.down) {
@@ -312,7 +312,13 @@ export function paintVectorTwin(
   noteBossAnchors(
     scene,
     "storm-twins",
-    { head, core, plug: plugOf(), facing: turn.facing },
+    {
+      head,
+      core,
+      plug: plug && placeOf(plug),
+      rim: rim && { ...placeOf(rim), wide: rim.wide * S },
+      facing: turn.facing,
+    },
     twin,
   );
   return { head, core };

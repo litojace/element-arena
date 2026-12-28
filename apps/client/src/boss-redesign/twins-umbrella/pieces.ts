@@ -9,7 +9,14 @@ import { paintFine, type Part } from "../sculpt/scene";
 import { todays } from "../twins/pieces";
 import type { Pre } from "../twins/shape";
 import { ARC_BOX, ARCS, paintArc } from "../twins/veins";
-import { clothParts, paintPatches, paintVeins, strap, VEINS } from "./cloth";
+import {
+  clothParts,
+  paintInside,
+  paintPatches,
+  paintVeins,
+  strap,
+  VEINS,
+} from "./cloth";
 import {
   EYES_NAMES,
   FACE_VIEWS,
@@ -124,6 +131,7 @@ function piecesOf(pre: Pre): PieceSpec[] {
         }),
     },
     ...polePieces(pre),
+    ...(pre === "fz" ? insidePieces() : []),
     ...facePieces(pre),
     ...VEINS.flatMap((n) =>
       CLOTH_VIEWS.map((v) => ({
@@ -180,6 +188,18 @@ function clothPieces(pre: Pre, hold: Hold): PieceSpec[] {
     }),
   );
 }
+const insidePieces = (): PieceSpec[] =>
+  (["own", "open"] as const).flatMap((hold) =>
+    (hold === "own" ? CLOTH_VIEWS : [0]).map((v) => ({
+      name: `inside_${hold}_${v}`,
+      box: CLOTH_BOX,
+      q: QUALITY.cloth,
+      paint(c: Ctx) {
+        standing(c, VIEWS[v].at(crownOf("fz", hold)));
+        paintInside(c, "fz", hold, VIEWS[v]);
+      },
+    })),
+  );
 function polePieces(pre: Pre): PieceSpec[] {
   const middle = vec(0, MIDDLE, 0);
   return [

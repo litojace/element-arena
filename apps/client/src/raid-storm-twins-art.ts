@@ -19,7 +19,8 @@ import { drawnAnew } from "./boss-skills/switch";
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { TwinStances } from "./boss-life/twin-stance";
-import { tieAfter, twinsTogether } from "./boss-life/twin-tie";
+import { caughtAfter, type Caught } from "./boss-life/twin-caught";
+import { bendOf, tieAfter, twinsTogether } from "./boss-life/twin-tie";
 import { fxFor } from "./fx-engine";
 import { pieceAtlas, stageOn, type PieceStage } from "./raid-piece-stage";
 import {
@@ -474,6 +475,10 @@ interface Memory {
   deathAt: number;
   /** How far they hold on to each other for an attack. */
   tied: number;
+  /** The post their beam bends round, kept while they let go. */
+  bend?: { x: number; y: number };
+  /** Since when each is caught out, or not. */
+  caught: Map<string, Caught>;
   result: unknown;
 }
 /** The fight jumped further than this (s): what happened in between was not seen. */
@@ -514,6 +519,7 @@ export function drawStormTwins(
       phase: r.phase,
       roarAt: -10,
       tied: 0,
+      caught: new Map(),
       deathAt: -1,
       result: r.result,
     };
@@ -537,17 +543,15 @@ export function drawStormTwins(
   const grounds = (r.twins ?? []).map(({ id }) =>
     state.players.find((p) => p.id === id),
   );
-  m.tied = tieAfter(
-    m.tied,
+  const together =
     live &&
-      twinsTogether(
-        r,
-        state.time,
-        grounds.every((p) => p && p.hp > 0),
-      ),
-    passed,
-    reduced,
-  );
+    twinsTogether(
+      r,
+      state.time,
+      grounds.every((p) => p && p.hp > 0),
+    );
+  if (together) m.bend = bendOf(r);
+  m.tied = tieAfter(m.tied, together, passed, reduced);
   for (const [i, meta] of (r.twins ?? []).entries()) {
     const p = grounds[i];
     if (!p) continue;
@@ -581,13 +585,26 @@ export function drawStormTwins(
     );
     const cast = life.action.casts[life.action.casts.length - 1];
     const exposed = meta.exposedUntil > state.time;
+    const open = exposed && !down,
+      staggered = r.staggerUntil > state.time && !down && !dead,
+      caught = caughtAfter(
+        m.caught.get(p.id),
+        open || staggered,
+        passed,
+        missed,
+      );
+    m.caught.set(p.id, caught);
+    const rush = [wind, cast].find((a) => a?.kind === "twin-rush");
     const cue = {
         windKind: wind?.kind,
         castKind: cast?.kind,
         castAge: cast?.age ?? 99,
-        exposed: exposed && !down,
-        stagger: r.staggerUntil > state.time && !down && !dead,
+        lane: rush && Math.atan2(rush.ty - rush.y, rush.tx - rush.x),
+        exposed: open,
+        stagger: staggered,
+        caught,
         partner,
+        bend: m.bend && { x: m.bend.x - p.x, y: m.bend.y - p.y },
         tied: m.tied,
         ...fate,
       },

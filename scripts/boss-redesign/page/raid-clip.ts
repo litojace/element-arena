@@ -18,6 +18,8 @@ export interface Beat {
   health?: number;
   /** The Storm Twins': the second falls, and gets up after this many seconds. */
   falls?: number;
+  /** The Storm Twins': both are caught out, for this many seconds. */
+  opens?: number;
 }
 export interface Scene {
   boss: RaidBossId;
@@ -130,9 +132,12 @@ export function playRaid(scene: Scene) {
         hero.hp = hero.maxHp ?? 100;
       });
       while (left[0]?.at <= seconds) {
-        const { attack, health: next, falls } = left.shift()!;
+        const { attack, health: next, falls, opens } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
         if (falls) fell(falls);
+        if (opens)
+          for (const twin of arena.raid.twins)
+            twin.exposedUntil = arena.time + opens;
         if (attack) arena.startAttack(attack, arena.heroes()[1]);
       }
     }

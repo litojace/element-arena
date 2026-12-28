@@ -26,6 +26,7 @@ import {
   RIBS,
   RING,
   ROD,
+  SIZE,
   VIEWS,
   wireEnd,
 } from "./shape";
@@ -82,8 +83,45 @@ function pole(stage: TwinStage) {
     sy: q.squash,
     dz: -2,
   });
-  const ring = onRig(FRONT.at(vec(0, RING, 0)));
-  raw("ring", `${pre}_ring`, ring.x, ring.y, { ...stiff(stage), dz: -1.9 });
+  const at = onRig(FRONT.at(vec(0, RING, 0))),
+    open = holdIn(stage) === "blown",
+    big = open ? BARE : 1;
+  raw("ring", `${pre}_ring`, at.x, at.y, {
+    sx: big / q.squash,
+    sy: big * q.squash,
+    dz: -1.9,
+  });
+  if (open) weakPoint(stage, at);
+}
+/** How much larger the ring is when it is what to hit. */
+const BARE = 1.4;
+/** Its light swells this often a second. */
+const PULSE = 1.1;
+/** The glass, bare: its light swells, and the rain runs off it. */
+function weakPoint(stage: TwinStage, at: Pt) {
+  const { q, raw } = stage,
+    beat = q.stir ? 0.5 + 0.5 * Math.sin(q.clock * PULSE * Math.PI * 2) : 0.6;
+  raw("weakGlow", `${preOf(stage)}_glow`, at.x, at.y, {
+    glow: true,
+    alpha: 0.45 + 0.5 * beat,
+    sx: 0.7 + 0.35 * beat,
+    sy: 0.7 + 0.35 * beat,
+    dz: 2,
+  });
+  raw("weakSpark", "spark", at.x, at.y, {
+    alpha: 0.25 + 0.6 * beat,
+    sx: 0.5 + 0.35 * beat,
+    sy: 0.5 + 0.35 * beat,
+    dz: 0.03,
+  });
+  if (!q.stir) return;
+  for (const [i, side] of [-1, 1].entries()) {
+    const t = (q.clock / 0.8 + i / 2) % 1;
+    raw(`run${i}`, "drop", at.x + side * 7, at.y + 6 + 40 * t * t, {
+      alpha: smooth(0, 0.15, t) * smooth(1, 0.8, t),
+      dz: 0.02,
+    });
+  }
 }
 /**
  * How a wire's end is by now: more and more of them bent. Only those at its
@@ -104,7 +142,8 @@ function wires(stage: TwinStage) {
     mood = MOODS[(q.phase ?? 1) - 1],
     { n, way } = viewOf(yaw),
     view = VIEWS[hold === "own" ? Math.min(n, 3) : 0],
-    c = canopyOf(pre, hold, mood);
+    c = canopyOf(pre, hold, mood),
+    quiver = q.umbrella?.quiver ?? 0;
   for (let i = 0; i < RIBS; i++) {
     const p = view.at(wireEnd(c, i)),
       at = hung(stage, pre, onRig(p)),
@@ -114,7 +153,9 @@ function wires(stage: TwinStage) {
         Math.abs(p.x) > SIDEWAYS * c.wide(0)
           ? WIRES_IN[mood][i % WIRES_IN[mood].length]
           : "straight",
-      swing = Math.sin(q.clock * 2.6 + i * 1.3 + twin) * 0.12 * (1 - q.gray),
+      swing =
+        Math.sin(q.clock * 2.6 + i * 1.3 + twin) * 0.12 * (1 - q.gray) +
+        Math.sin(q.clock * 38 + i * 2.1) * 0.4 * quiver,
       flung = c.blown ? out * -2.5 : -out * q.spread * 0.4;
     raw(`wire${i}`, `wire_${wire}`, at.x * way, at.y, {
       rot: (flung + swing) * way,
@@ -135,6 +176,7 @@ function cloth(stage: TwinStage) {
         alpha,
         dz,
       });
+  inside(stage, n, way);
   if (q.umbrella?.strapped) lay("cloth", "cloth_strapped", 1, 0.006);
   else
     mooded(
@@ -150,6 +192,22 @@ function cloth(stage: TwinStage) {
   if (hold === "blown") return;
   const rod = onRig(FRONT.at(vec(0, CROWN[pre], 0)));
   raw("rod", `${pre}_rod`, rod.x, rod.y, { ...stiff(stage), dz: 0.014 });
+}
+/** How far the far hem comes down into sight as it hops, of the hop. */
+const UNDER = 0.45;
+/** What shows of Fizz's far side, under her near hem. */
+function inside(stage: TwinStage, view: number, way: number) {
+  const { q, twin, raw } = stage,
+    hold = holdIn(stage);
+  if (twin || (hold !== "own" && hold !== "open")) return;
+  const top = onRig(FRONT.at(vec(0, CANOPIES.fz[hold].crown, 0)));
+  raw(
+    "inside",
+    `fz_inside_${hold}_${hold === "own" ? Math.min(view, 3) : 0}`,
+    top.x,
+    top.y + (q.umbrella?.hop ?? 0) * UNDER,
+    { sx: hold === "own" ? way : 1, dz: -2.6 },
+  );
 }
 /** Seconds before the light in the cloth finds a new way. */
 const EVERY = 1.1;
@@ -210,6 +268,11 @@ function face(stage: TwinStage) {
 }
 /** The tip of its rod, where its current leaves it. */
 const TIP = PRE.map((pre) => onRig(FRONT.at(vec(0, CROWN[pre] + ROD, 0))));
+/** Its wires' ends, all round. */
+const RIMS = PRE.map((pre) => {
+  const { hem, wide } = CANOPIES[pre].own;
+  return { ...onRig(FRONT.at(vec(0, hem, 0))), wide: wide(0) * SIZE };
+});
 function charge(stage: TwinStage) {
   const { q, twin, raw } = stage,
     raging = (q.phase ?? 1) === 3 ? (q.turned ?? 1) : 0,
@@ -259,16 +322,27 @@ function arcs(stage: TwinStage) {
 /** Crackle's own puddle, on the floor under him, and what drips into it. */
 function water(stage: TwinStage) {
   const { q, twin, raw } = stage,
-    wet = q.umbrella?.puddle ?? 0;
+    { puddle = 0, dart = 0, charged = 0 } = q.umbrella ?? {},
+    wet = puddle * (1 - smooth(0.3, 0.9, dart));
   if (!twin || wet < 0.02) return;
   const down = TWIN_FLOAT + q.dy,
     floor = upright(stage, { x: footOf(twin).x * 0.6, y: down + 3 });
   raw("puddle", "puddle", floor.u, floor.v, {
     rot: floor.rot,
-    ...stiff(stage),
+    sx: (1 + 0.22 * charged) / q.squash,
+    sy: (1 + 0.22 * charged) * q.squash,
     alpha: wet,
     dz: -60,
   });
+  if (charged > 0.05)
+    raw("puddleGlow", "ck_glow", floor.u, floor.v, {
+      rot: floor.rot,
+      glow: true,
+      sx: 1.5,
+      sy: 0.42,
+      alpha: 0.8 * charged * wet,
+      dz: -8,
+    });
   if (q.stir === false || holdIn(stage) !== "own") return;
   const c = CANOPIES.ck.own;
   for (const { wire, every, late } of DROPS) {
@@ -290,6 +364,30 @@ function water(stage: TwinStage) {
 }
 /** Round a crook, not under a whole body. */
 const CAST: Cast = { darker: 1.5, wider: 0.6, deeper: 0.72, nearer: 2 };
+/** How many drops fly off it at a snap, for how long (s). */
+const FLIES = { drops: 9, lasts: 0.6 };
+/** Shaken off its hem to both sides, clear of its face: up, out and down again. */
+function splash(stage: TwinStage) {
+  const { q, twin, raw } = stage,
+    age = q.umbrella?.splash ?? Infinity;
+  if (q.stir === false || age > FLIES.lasts) return;
+  const t = age / FLIES.lasts,
+    c = CANOPIES[PRE[twin]][holdIn(stage)],
+    hem = hung(stage, PRE[twin], onRig(FRONT.at(vec(0, c.hem, 0))));
+  for (let i = 0; i < FLIES.drops; i++) {
+    // Each its own way, from the edge out, so none crosses its face.
+    const own = (n: number) => (Math.sin(i * 12.9 + n * 78.2) * 437.6) % 1,
+      out = (i % 2 ? 1 : -1) * (0.98 + 0.06 * own(1)),
+      throws = 0.9 + 0.6 * own(2),
+      x = out * (c.wide(0) * SIZE + 62 * t * throws),
+      y = hem.y - 6 + 12 * own(3) - 78 * (1 + 0.5 * own(4)) * t + 105 * t * t;
+    raw(`fly${i}`, "drop", x, y, {
+      rot: -out * 0.9 * (1 - t),
+      alpha: smooth(0, 0.1, t) * smooth(1, 0.7, t),
+      dz: 0.04,
+    });
+  }
+}
 /** How far the light round it reaches. */
 const AURA = 2.75;
 /** Under its hem, where its ring is: where it is hit when it is blown open. */
@@ -299,6 +397,7 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
   core: CORE,
   shade: CAST,
   plug: (twin) => TIP[twin],
+  rim: (twin) => RIMS[twin],
   behind(stage) {
     const { q, twin, raw } = stage;
     raw("aura", `${PRE[twin]}_glow`, 0, 0, {
@@ -321,6 +420,7 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
     face(stage);
     wires(stage);
     charge(stage);
+    splash(stage);
     arcs(stage);
   },
 };

@@ -41,6 +41,25 @@ export function plugOf(stage: Stage, id = stage.boss.id) {
   const plug = heightOf(stage, "plug", id);
   return plug === undefined ? chestOf(stage, id) : plug - TUCKED;
 }
+/** How far to a side of its middle that is, however it leans (px). */
+export function leansOf(stage: Stage, id = stage.boss.id) {
+  const at = bossAnchors(
+      stage.fx.scene,
+      "storm-twins",
+      isBlue(stage, id) ? 1 : 0,
+    ),
+    twin = stage.state.players.find((p) => p.id === id);
+  return at?.plug && twin ? at.plug.x - twin.x : 0;
+}
+/** Its rim, if it has one to swing a chain round: how high, and half its width (px). */
+export function rimOf(stage: Stage, id = stage.boss.id) {
+  const seat = isBlue(stage, id) ? 1 : 0,
+    rim = bossAnchors(stage.fx.scene, "storm-twins", seat)?.rim,
+    twin = stage.state.players.find((p) => p.id === id);
+  return rim && twin
+    ? { up: twin.y + TWIN_FEET - rim.y, wide: rim.wide }
+    : undefined;
+}
 /** Where it swings its current round it: over its plug or outlet, clear of both faces, or at its chest. */
 export function swingOf(stage: Stage, id = stage.boss.id) {
   const plug = heightOf(stage, "plug", id);
@@ -55,12 +74,17 @@ export const bellOf = (stage: Stage, id = stage.boss.id) =>
 export const clearOf = (tie: number) => (tie > BELL ? 0.75 * BELL_HALF : 0);
 /** Half its bell (px). */
 export const BELL_HALF = TWIN_A * TWINS_SCALE;
+/** Where a rope is tied to a twin: how high, and how far to a side of it (px). */
+export interface Tie {
+  up: number;
+  off: number;
+}
 /** Both of those, Fizz's first. */
-export const plugsOf = (stage: Stage) =>
-  [0, 1].map((i) => plugOf(stage, stage.state.raid!.twins?.[i]?.id)) as [
-    number,
-    number,
-  ];
+export const tiesOf = (stage: Stage) =>
+  [0, 1].map((i): Tie => {
+    const id = stage.state.raid!.twins?.[i]?.id;
+    return { up: plugOf(stage, id), off: leansOf(stage, id) };
+  }) as [Tie, Tie];
 /** What both share (the beam, the fields, a mark) is drawn with the first. */
 export const isFirst = (stage: Stage) => !isBlue(stage);
 export const ownColors = (stage: Stage) => currentOf(isBlue(stage));
