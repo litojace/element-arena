@@ -23,7 +23,7 @@ import {
 } from "./brush";
 import { DUSK, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { dryCourt, island, islands, returned } from "./shallows-lagoon";
-import { idolHead } from "./shallows-idol";
+import { idolKing } from "./shallows-idol";
 import { onLayer, relight } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
 import {
@@ -90,7 +90,7 @@ function throne(c: Ctx) {
     (s) => {
       stair(s, PLINTH);
       const [h, z] = stairTop(PLINTH);
-      idolHead(s, ...project(PLINTH.x, h, z), 176, 0);
+      idolKing(s, ...project(PLINTH.x, h, z), 176, 0);
     },
     SHALLOWS.backShade,
   );
