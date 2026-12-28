@@ -19,15 +19,21 @@ import {
   type FawnLook,
 } from "../fawnfare/fawnfare-rig";
 import { drawShyLight } from "../fawnfare/shy-look";
-import { careLook, careStep, type CareStep } from "../fawnfare/escort-look";
+import {
+  SCARED_SECONDS,
+  careLook,
+  careStep,
+  type CareStep,
+} from "../fawnfare/escort-look";
 import { HeelLook } from "../fawnfare/heel-look";
 import { StepLine, type StepPose } from "../fawnfare/step-line";
-import { tussleLook } from "../fawnfare/tussle-look";
+import { GIGGLE_SECONDS, tussleLook } from "../fawnfare/tussle-look";
 import type { Facing } from "../fawnfare/placement";
 import { drawTussle } from "../fawnfare/tussle-fx";
 import { EIGHTH_COLOUR } from "../octave/note-colours";
 import { prepareNotePictures } from "../octave/note-pictures";
 import type { BodyDrawing, BodyFrame } from "./body-drawing";
+import { Knocks } from "./knocks";
 
 /** A champion's rig in a fight is this much of its drawing (arena-scene.ts). */
 const FIGHT_SCALE = 0.7;
@@ -44,8 +50,10 @@ interface Memo {
   care: StepLine<CareStep>;
   heel: HeelLook;
   facing: Facing;
+  /** The hits it still shows, from you or from the Echoes. */
+  knocks: Knocks;
   /** When you last hit it (the room's time), and the last event read. */
-  hitAt: number;
+  hitAt?: number;
   lastEvent: number;
 }
 const memos = new WeakMap<Fx, Memo>();
@@ -73,9 +81,13 @@ export const FAWNFARE_BODY: BodyDrawing = {
   draw(frame) {
     const memo = remember(frame);
     const { tussle, shy, escort } = frame.state.story ?? {};
+    const hits = memo.knocks.since(
+      tussle ? memo.hitAt : escort?.hitAt,
+      frame.time,
+    );
     const look = tussle
-      ? tussleLook(memo.tussle, frame.time, memo.hitAt)
-      : { ...careLook(memo.care, frame.time, escort?.hitAt), coat: 0 };
+      ? tussleLook(memo.tussle, frame.time, hits)
+      : { ...careLook(memo.care, frame.time, hits), coat: 0 };
     drawGround(frame);
     const anchors = paint(frame, memo.facing, look);
     if (tussle) drawTussle(frame, memo.tussle, anchors);
@@ -93,7 +105,7 @@ function remember(frame: BodyFrame) {
       care: new StepLine(),
       heel: new HeelLook(),
       facing: facingFor(angle),
-      hitAt: -Infinity,
+      knocks: new Knocks(Math.max(SCARED_SECONDS, GIGGLE_SECONDS)),
       lastEvent,
     };
     memos.set(fx, memo);
