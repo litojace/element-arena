@@ -26,6 +26,7 @@ import {
   plaqueWidth,
 } from "./raid-cloud-deck-pieces";
 import { Lingering } from "./lingering";
+import { DreamMarks } from "./battle/somnara-dream-marks";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 const star = (
@@ -148,6 +149,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 /** How much of the hush shows (0 to 1): it fades in at once and out by the end. */
 const hushShows = (zone: { startedAt: number; until: number }, time: number) =>
   clamp01((time - zone.startedAt) / 0.2) * clamp01((zone.until - time) / 0.2);
+const mix = (from: number, to: number, k: number) => from + (to - from) * k;
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
 /** The Quiet Zone on each pen's court, and how long it takes to go (s). */
@@ -158,6 +160,14 @@ function quietOf(g: G) {
   let quiet = quiets.get(g);
   if (!quiet) quiets.set(g, (quiet = new Lingering(QUIET_GOES)));
   return quiet;
+}
+
+/** The plaque and the calls over the raiders on each pen's court. */
+const dreamMarks = new WeakMap<G, DreamMarks>();
+function marksOf(g: G) {
+  let marks = dreamMarks.get(g);
+  if (!marks) dreamMarks.set(g, (marks = new DreamMarks()));
+  return marks;
 }
 
 /**
@@ -236,28 +246,25 @@ export function drawCloudDeck(
         );
       }
   }
-  const called = [...(r.runeCalls ?? [])]
-    .reverse()
-    .find((c) => c.until > state.time);
+  const marks = marksOf(g);
   const pads = somnaraPads(r.variant);
   for (const pad of pads) U.put("padShadow", pad.x + 5, pad.y + 9);
   for (const pad of pads) {
     const rune = pad.rune,
-      hot = called?.rune === rune;
+      // Called: 1, going to 0 once it no longer is.
+      heat = marks.followPad(state, rune, clock);
     const fx = deckFx.pads.filter((f) => f.rune === rune).at(-1);
     const age = fx ? clock - fx.at! : 0;
     const breathe = 0.5 + 0.5 * Math.sin(t * 1.6 + pad.x * 0.01);
     // The pad's light on the marble: normal blending (additive turns white here).
-    if (hot || !low)
-      U.put(`floor-${rune}`, pad.x, pad.y, {
-        a: hot ? 0.75 + 0.2 * breathe : 0.22 + 0.08 * breathe,
-      });
+    U.put(`floor-${rune}`, pad.x, pad.y, {
+      a: mix(low ? 0 : 0.22 + 0.08 * breathe, 0.75 + 0.2 * breathe, heat),
+    });
     U.put(`stone-${rune}`, pad.x, pad.y);
-    if (hot)
-      U.put(`basin-${rune}`, pad.x, pad.y, {
-        add: true,
-        a: 0.4 + 0.2 * breathe,
-      });
+    U.put(`basin-${rune}`, pad.x, pad.y, {
+      add: true,
+      a: (0.4 + 0.2 * breathe) * heat,
+    });
     if (fx?.kind === "ok") {
       const f = 1 - clamp01(age / 0.9);
       U.put("basin-mint", pad.x, pad.y, { add: true, a: f * 0.45 });
@@ -271,18 +278,18 @@ export function drawCloudDeck(
       U.put("rim-rose", pad.x, pad.y, { a: 1 - clamp01(age / 0.9) });
     }
     U.put(`glyph-${rune}`, pad.x, pad.y);
-    if (hot || !low)
-      U.put(`glyphGlow-${rune}`, pad.x, pad.y, {
-        add: true,
-        a: hot ? 0.45 + 0.15 * breathe : 0.22 + 0.08 * breathe,
-      });
-    if (hot && !low)
-      U.put(`rim-${rune}`, pad.x, pad.y, { a: 0.35 + 0.25 * breathe });
-    // The exact entry edge at the pad's radius, and its dashed ring at +9.
-    U.put(hot ? `edgeHot-${rune}` : `edge-${rune}`, pad.x, pad.y, {
-      a: hot ? 1 : 0.62,
+    U.put(`glyphGlow-${rune}`, pad.x, pad.y, {
+      add: true,
+      a: mix(low ? 0 : 0.22 + 0.08 * breathe, 0.45 + 0.15 * breathe, heat),
     });
-    if (hot)
+    if (!low)
+      U.put(`rim-${rune}`, pad.x, pad.y, {
+        a: (0.35 + 0.25 * breathe) * heat,
+      });
+    // The exact entry edge at the pad's radius, and its dashed ring at +9.
+    U.put(`edge-${rune}`, pad.x, pad.y, { a: 0.62 * (1 - heat) });
+    U.put(`edgeHot-${rune}`, pad.x, pad.y, { a: heat });
+    if (heat)
       for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2 + t;
         U.put(
@@ -292,6 +299,7 @@ export function drawCloudDeck(
           {
             rot: t * 1.5,
             s: 0.9 + 0.15 * Math.sin(t * 5 + i),
+            a: heat,
           },
         );
       }
@@ -378,46 +386,32 @@ export function drawCloudDeck(
         });
       }
     }
-    const call = [...(r.runeCalls ?? [])]
-      .reverse()
-      .find((c) => c.playerId === p.id && c.until > state.time);
+    const call = marks.followCall(state, p.id, clock);
     if (call) {
-      T.put("callTile", p.x + 47, p.y - 92);
-      T.put(`coinS-${call.rune}`, p.x + 47, p.y - 92);
+      T.put("callTile", p.x + 47, p.y - 92, { a: call.left });
+      T.put(`coinS-${call.it}`, p.x + 47, p.y - 92, { a: call.left });
     }
   }
-  // The Dreamer's sequence plaque (only the Dreamer's client knows the
-  // runes). Ascendant Snoozaku: over the second Dreamer when it is their
-  // view (the first rune hidden), with "?" for runes this raider can't see;
-  // a Dream Tide's Seer, its one awake rune.
-  const view = state.raidDream;
-  const tide = r.warnings.find(
-    (w) => w.kind === "dream-tide" && view?.tide && view.id === w.id,
-  );
-  const second = !!r.dream?.partnerId && !!view?.hidden?.includes(0);
-  const dreamer = state.players.find(
-    (p) =>
-      p.id ===
-      (tide ? tide.targetId : second ? r.dream?.partnerId : r.dream?.dreamerId),
-  );
   if (r.dream?.partnerId) drawTwinThread(lines, state, reduced);
-  if (view && (tide || (r.dream && view.id === r.dream.id)) && dreamer) {
-    const n = view.runes.length,
+  const plaque = marks.followPlaque(state, clock),
+    dreamer = state.players.find((p) => p.id === plaque?.it.playerId);
+  if (plaque && dreamer) {
+    const { runes, backwards } = plaque.it,
+      a = plaque.left,
+      n = runes.length,
       width = plaqueWidth(n),
-      y = dreamer.y - 147;
-    const x0 = dreamer.x - width / 2,
+      y = dreamer.y - 147,
+      x0 = dreamer.x - width / 2,
       cy = y - 3;
-    T.put(`plaque-${n}`, dreamer.x, cy);
-    view.runes.forEach((rune, i) =>
-      T.put(
-        view.hidden?.includes(i) ? "coinT-hidden" : `coinT-${rune}`,
-        dreamer.x + (i - (n - 1) / 2) * PLAQUE_STEP,
-        cy,
-      ),
+    T.put(`plaque-${n}`, dreamer.x, cy, { a });
+    runes.forEach((rune, i) =>
+      T.put(`coinT-${rune}`, dreamer.x + (i - (n - 1) / 2) * PLAQUE_STEP, cy, {
+        a,
+      }),
     );
-    if (view.backwards) {
-      T.stretch("arrowShaft", x0 + 12, y - 37, width - 20, 8);
-      T.put("arrowHead", x0 + 10, y - 33);
+    if (backwards) {
+      T.stretch("arrowShaft", x0 + 12, y - 37, width - 20, 8, { a });
+      T.put("arrowHead", x0 + 10, y - 33, { a });
     }
   }
   // The Nightmare's shockwave: radius 500 at the baku, growing to 625 in 0.4 s.

@@ -12,7 +12,7 @@ import {
  * a slow renderer counts short: on CI about twenty names piled up in one
  * fight (match-flow-budget, the page grew by 100 elements; #1415's run).
  */
-const LIFE = 1180;
+const LIFE = 1000;
 
 function callout() {
   const log = { placed: 0, removed: 0 };

@@ -563,7 +563,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.spark-aura.description":
     "站在蓬松的雷雨云上，一金一蓝两道闪电绕着你飘",
   "raid.reward.twin-spark": "双子火花",
-  "raid.reward.twin-spark.description": "两只小雷电水母在火花雨中相遇",
+  "raid.reward.twin-spark.description": "插头终于等到了它的插座，火花四溅",
   "raid.reward.twin-spark.goal": "壮举：2 秒内先后击败双子",
   "raid.reward.flashpoint": "燃点",
   "raid.reward.lone-conductor": "孤独导体",
