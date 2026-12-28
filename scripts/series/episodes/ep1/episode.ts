@@ -8,6 +8,7 @@ import { NINE_IT_IS } from "./nine";
 import { ON_THE_ROAD } from "./on-the-road";
 import { PEEKING } from "./peeking";
 import { SECOND_STEP } from "./second-step";
+import { SETTING_OUT } from "./setting-out";
 import { SLOTH_TIME } from "./sloth-time";
 import { SLOW, SLOW_DAY } from "./slow-day";
 import { THE_EYE } from "./the-eye";
@@ -29,6 +30,7 @@ const PARTS: readonly Part[] = [
   { scene: AT_THE_DOOR, from: AT_DOOR.toLatch, to: AT_DOOR.seconds },
   whole(FIRST_KNOCK),
   whole(PEEKING),
+  whole(SETTING_OUT),
   whole(ON_THE_ROAD),
   whole(SLOTH_TIME),
   whole(SECOND_STEP),

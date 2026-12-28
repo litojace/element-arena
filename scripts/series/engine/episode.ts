@@ -4,7 +4,7 @@
  * checks read like any other.
  */
 import type { FaceTable } from "./faces";
-import { FPS, type SceneScript } from "./scene";
+import { FPS, type MusicCue, type SceneScript } from "./scene";
 import { withTake, type Take } from "./speech";
 
 /** A scene, and the piece of it the episode shows. */
@@ -50,6 +50,16 @@ const spoken = (
   lines: scene.lines.map((line) => withTake(line, takes)),
   screams: scene.screams.map((line) => withTake(line, takes)),
 });
+
+/** A piece one scene breaks off and the next takes up on the cut is one: it
+ *  plays on. */
+const playedOn = (cues: readonly MusicCue[]) =>
+  cues.reduce<MusicCue[]>((all, cue) => {
+    const last = all.at(-1);
+    if (last?.stops && last.piece === cue.piece && last.to === cue.from)
+      return [...all.slice(0, -1), { ...cue, from: last.from }];
+    return [...all, cue];
+  }, []);
 
 export function joined(
   name: string,
@@ -133,14 +143,16 @@ export function joined(
     outdoors: placed.flatMap((p) =>
       (p.scene.outdoors ?? []).map((o) => stretch(p, o)),
     ),
-    music: placed.flatMap((p) =>
-      p.scene.music
-        .filter((m) => m.to > p.from && m.from < p.to)
-        // A last note may ring on over the cut.
-        .map((m) => ({
-          ...stretch(p, m),
-          ...(m.stops ? {} : { to: tidy(m.to + p.start - p.from) }),
-        })),
+    music: playedOn(
+      placed.flatMap((p) =>
+        p.scene.music
+          .filter((m) => m.to > p.from && m.from < p.to)
+          // A last note may ring on over the cut.
+          .map((m) => ({
+            ...stretch(p, m),
+            ...(m.stops ? {} : { to: tidy(m.to + p.start - p.from) }),
+          })),
+      ),
     ),
   };
   return { script, parts: placed };

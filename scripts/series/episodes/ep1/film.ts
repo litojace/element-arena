@@ -12,6 +12,7 @@ import { nineFilm } from "./nine-stage";
 import { onTheRoadFilm } from "./on-the-road-stage";
 import { peekingFilm } from "./peeking-stage";
 import { secondStepFilm } from "./second-step-stage";
+import { settingOutFilm } from "./setting-out-stage";
 import { slothTimeFilm } from "./sloth-time-stage";
 import { slowDayFilm } from "./slow-day-stage";
 import { theEyeFilm } from "./the-eye-stage";
@@ -28,6 +29,7 @@ const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
   "ep1-at-the-door": atTheDoorFilm,
   "ep1-first-knock": firstKnockFilm,
   "ep1-peeking": peekingFilm,
+  "ep1-setting-out": settingOutFilm,
   "ep1-on-the-road": onTheRoadFilm,
   "ep1-sloth-time": slothTimeFilm,
   "ep1-second-step": secondStepFilm,
