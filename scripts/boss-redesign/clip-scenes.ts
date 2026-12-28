@@ -268,6 +268,16 @@ export const SCENES: Record<string, Scene> = {
       { at: 3.4, attack: "tail-splash", raider: 1 },
     ],
   },
+  "snoozaku-nightmare": {
+    ...SNOOZAKU,
+    words: "A dream, stepped wrong: the nightmare out of its net",
+    seconds: 6.5,
+    health: 0.6,
+    beats: [
+      { at: 0.4, attack: "dream-sequence" },
+      { at: 4, attack: "nightmare" },
+    ],
+  },
   "snoozaku-last-chapter": {
     ...SNOOZAKU,
     words: "The last chapter: falling stars, a thunder snore, and its defeat",

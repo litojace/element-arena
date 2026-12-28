@@ -30,11 +30,9 @@ export const EYES = {
     brow: { down: 13, up: 0 },
     blaze: true,
   },
-  wide: {
-    eyes: both({ lid: -0.06, tilt: 0, pupil: 0.55 }),
-    brow: { down: -6, up: -3 },
-  },
-  hurt: { eyes: both("hurt"), brow: { down: 5, up: 2 } },
+  /** Startled. (Raised, a brow would run into the hollow.) */
+  wide: { eyes: both({ lid: -0.06, tilt: 0, pupil: 0.55 }) },
+  hurt: { eyes: both("hurt"), brow: { down: 5, up: 1 } },
   dizzy: { eyes: both("dizzy") },
 } satisfies Record<string, EyeSet>;
 export type MoonEyes = keyof typeof EYES;

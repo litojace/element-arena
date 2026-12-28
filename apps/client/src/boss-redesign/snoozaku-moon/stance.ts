@@ -111,6 +111,8 @@ export function moonStance(c: SnoozakuCue & { gilded?: boolean }): MoonStance {
     S.eyes = "wide";
     S.mouth = "frown";
     S.rock += Math.sin(c.time * 17) * 0.05 * jolt;
+    S.snores *=
+      1 - smooth(0, 0.15, c.nightmareAge) * smooth(1, 0.7, c.nightmareAge);
     S.stir += 2 * jolt;
   }
   if (c.exposed && !c.stagger) {

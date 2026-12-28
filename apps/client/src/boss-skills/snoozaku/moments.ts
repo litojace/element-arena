@@ -12,6 +12,7 @@ import {
   drawRollOut,
   drawSparks,
   mouthOf,
+  netOf,
 } from "./clouds";
 import { DREAM } from "./palette";
 
@@ -56,14 +57,15 @@ function chapter(stage: Stage, m: Moment) {
     tint: stage.chapter > 2 ? DREAM.storm : undefined,
     seed: m.seed,
   });
-  drawRising(stage, mouth, out, {
+  // Up and away behind it, clear of the face it wakes with.
+  drawRising(stage, netOf(stage), out, {
     picture: (i) => (i % 3 ? `zee-${i % 2}` : "star-2"),
     count: stage.low ? 4 : 7,
-    high: 150,
-    out: 190,
+    high: 90,
+    out: 80,
     life: 1.15,
     scale: 0.9,
-    way: stage.boss.angle ?? Math.PI / 2,
+    way: -Math.PI / 2,
   });
   drawSparks(
     stage,

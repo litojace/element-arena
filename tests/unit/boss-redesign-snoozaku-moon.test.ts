@@ -9,6 +9,16 @@ import {
   useBossRedesign,
 } from "../../apps/client/src/boss-redesign/registry";
 import { SNOOZAKU_MOON } from "../../apps/client/src/boss-redesign/snoozaku-moon/design";
+import {
+  BROW_WIDE,
+  browLine,
+  eyesIn,
+  isOnMoon,
+} from "../../apps/client/src/boss-redesign/snoozaku-moon/features";
+import {
+  EYES,
+  type EyeSet,
+} from "../../apps/client/src/boss-redesign/snoozaku-moon/moods";
 import page from "../../apps/client/src/boss-redesign/painted/snoozaku-moon.json";
 import { DREAMS } from "../../apps/client/src/boss-redesign/snoozaku-moon/dreams";
 import {
@@ -86,6 +96,26 @@ describe("Snoozaku, the moon that dozed off", () => {
           );
           expect(pieces(now).some((p) => p.startsWith("cloudF_"))).toBe(true);
         }
+  });
+
+  // 27 Dec 2026: startled, it raised a brow into the hollow, which cut it short.
+  it("keeps its brows whole, on the moon", () => {
+    const cut: string[] = [];
+    for (const [mood, { brow }] of Object.entries<EyeSet>(EYES))
+      for (const view of brow ? [0, 1, 2] : [])
+        for (const { side } of eyesIn(view)) {
+          const [from, over, to] = browLine(view, side, brow!),
+            on = (axis: "x" | "y", u: number) =>
+              (1 - u) ** 2 * from[axis] +
+              2 * u * (1 - u) * over[axis] +
+              u ** 2 * to[axis];
+          for (let u = 0; u <= 1; u += 0.1) {
+            const wide = BROW_WIDE * Math.min(1, u / 0.4, (1 - u) / 0.6);
+            if (!isOnMoon(view, { x: on("x", u), y: on("y", u) }, wide))
+              cut.push(`${mood}, view ${view}, ${side}, at ${u.toFixed(1)}`);
+          }
+        }
+    expect(cut).toEqual([]);
   });
 
   it("rocks and breathes at rest without a jump", () => {

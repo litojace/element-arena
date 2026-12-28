@@ -78,42 +78,46 @@ function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
       0.3,
     );
 }
-/** The moon's outline as a view shows it: nothing of its face hangs over it. */
+/** The rounds that make up the moon as a view shows it. */
+const roundsOf = (view: number) =>
+  SPINE.flatMap(({ x, y, z, r }) =>
+    [1, -1].map((side) => {
+      const p = MOON_VIEWS[view].at(vec(x * side, y, z));
+      return { x: p.x, y: p.y, r };
+    }),
+  );
+/** Its outline: nothing of its face hangs over it. */
 const edgeOf = (view: number): Path2D => {
-  const V = MOON_VIEWS[view],
-    edge = new Path2D();
-  for (const { x, y, z, r } of SPINE)
-    for (const side of [1, -1]) {
-      const p = V.at(vec(x * side, y, z));
-      edge.moveTo(p.x + r, p.y);
-      edge.arc(p.x, p.y, r, 0, Math.PI * 2);
-    }
+  const edge = new Path2D();
+  for (const { x, y, r } of roundsOf(view)) {
+    edge.moveTo(x + r, y);
+    edge.arc(x, y, r, 0, Math.PI * 2);
+  }
   return edge;
 };
-/** In profile its brow keeps under the edge of the hollow. */
-const LOWER = [0, 0, 6];
-function brow(
-  ctx: Ctx,
+/** Whether a view's moon is under all of a spot this wide. */
+export const isOnMoon = (view: number, at: Pt, wide = 0) =>
+  roundsOf(view).some(
+    ({ x, y, r }) => Math.hypot(at.x - x, at.y - y) + wide / 2 <= r,
+  );
+/** Turned, its brows keep under the edge of the hollow. */
+const LOWER = [0, 5, 6];
+export const BROW_WIDE = 7;
+/** Where a brow runs, from the nose out. */
+export function browLine(
   view: number,
   side: Side,
   { down, up }: NonNullable<EyeSet["brow"]>,
-  color: string,
-) {
+): [Pt, Pt, Pt] {
   const at = (out: number, over: number) => {
     const p = onCheek(view, out * side, EYE.y + over - LOWER[view]);
     return { x: p.x, y: p.y };
   };
-  stroke(
-    ctx,
-    [
-      at(view === 2 ? 30 : 18, 25 + up - down),
-      at(44, 31 + up - down * 0.3),
-      at(69, 24 + up + down * 0.4),
-    ],
-    7,
-    color,
-    0.4,
-  );
+  return [
+    at(view === 2 ? 30 : 18, 25 + up - down),
+    at(44, 31 + up - down * 0.3),
+    at(69, 24 + up + down * 0.4),
+  ];
 }
 export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
   const colors: EyeColors = set.blaze ? { ...m.eyes, iris: m.blaze } : m.eyes;
@@ -134,7 +138,8 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
       dizzyEye(ctx, { ...eye, w: eye.w * 0.8, h: eye.h * 0.8 }, colors);
     } else if (look === "hurt") squeezedEye(ctx, eye, m.line, 5);
     else openEye(ctx, eye, look, colors);
-    if (set.brow) brow(ctx, view, eye.side, set.brow, m.brow);
+    if (set.brow)
+      stroke(ctx, browLine(view, eye.side, set.brow), BROW_WIDE, m.brow, 0.4);
   }
   ctx.restore();
 }
