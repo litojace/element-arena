@@ -21,7 +21,11 @@ import {
   inputsHash,
 } from "../../scripts/sticker-paint/inputs.mjs";
 import { championHashes } from "../../scripts/sticker-paint/champion-art";
-import { keeperHashes } from "../../scripts/sticker-paint/keeper-art";
+import {
+  keeperHashes,
+  keeperPages,
+} from "../../scripts/sticker-paint/keeper-art";
+import { BOSSES_2_0 } from "../../apps/client/src/boss-redesign/in-use";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   STICKER_ART,
@@ -147,6 +151,14 @@ describe("the pictures", () => {
       "These Keepers were redrawn: look whether each sticker's pose still fits (story/stickers/paint/sticker-art.ts), paint with `npx playwright test --config scripts/sticker-paint/playwright.config.ts`, look at the pictures, and commit story/stickers/painted/",
     ).toEqual([]);
     expect(Object.keys(keepers).sort()).toEqual(Object.keys(now).sort());
+  });
+
+  // It once took a boss's first page, a retired design's: a Keeper redrawn in
+  // the design players see went unnoticed.
+  it("watch each Keeper in the design the game draws, not a retired one", () => {
+    for (const keeper of keepersShown().keys())
+      for (const page of keeperPages(keeper))
+        expect(page.design, keeper).toBe(BOSSES_2_0[page.boss].name);
   });
 
   it("are never drawn by the game itself", () => {
