@@ -14,6 +14,7 @@ npx tsx scripts/series/check.mts <work> <out.mp4> # measure it
 npx tsx scripts/series/check-tunes.mts <work>            # does each tune end
 npx tsx scripts/series/check-faces.mts                   # does a face come apart
 npx tsx scripts/series/check-arms.mts                    # is an arm stretched
+npx tsx scripts/series/check-roots.mts                   # does every arm come from its own shoulder, or from behind something solid
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag

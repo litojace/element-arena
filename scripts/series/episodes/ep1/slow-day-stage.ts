@@ -59,13 +59,16 @@ function paceAt(t: number): {
   return { x, facing: "down" };
 }
 
-/** Behind the table's right end: standing there, and down behind the bag but
- *  for its ears and the tip of its tail. */
+/** Behind the table's right end: standing there; ducked behind the bag, eyes
+ *  over it, its shoulders just over the table's edge, or no arm of its could
+ *  come round the bag; and at the knock all the way down, but for its ears and
+ *  the tip of its tail. */
 const PYRANDA = {
   x: 718,
-  hides: 640,
+  hides: 661,
+  gone: 640,
   stands: 574,
-  sunk: 682,
+  ducks: 588,
   startled: 690,
 } as const;
 /** The bag's middle, once it stands on the table. */
@@ -76,38 +79,37 @@ const isDown = (t: number) => t >= SLOW.toNut;
 const VOLTKIT_BACK = { both: 544, near: 521, wide: 570 } as const;
 /** Mossloth, on the table's left, its nose clear of whoever paces there. */
 const MOSSLOTH_X = 436;
-/** How far it has edged along behind the table, to be hidden whole. */
+/** How far it has edged along behind the table, to be behind the bag. */
 const sidles = (t: number) => ease(t, SLOW.sinks - 0.25, SLOW.sinks + 0.2);
 /** One hop sideways, and how high it is off the floor, in rig units. */
 const hops = (t: number) => 26 * sidles(t) * (1 - sidles(t));
-/** How far Pyranda has sunk behind the bag, 0 to 1. */
+/** How far Pyranda has ducked behind the bag, 0 to 1. */
 const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
-/** Its left shoulder when it is down behind the bag, before that arm comes out
- *  and then: the paper always hides it. */
-const CROUCHED = { tucked: 669, out: 646, y: 546 } as const;
 /** One paw out to the bag, the other on its belly; later, out from behind the
  *  bag, with one chestnut for Voltkit. */
 function pyrandasArm(t: number): ArmPose[] {
   if (!isDown(t))
     return both(between(FRONT.belly, FRONT.out, asking(t)), FRONT.belly);
   // (Gone on the cut: at the knock nothing of it is out.)
+  if (t >= SLOW.knock) return both(FRONT.belly);
   const up = ease(t, SLOW.offers, SLOW.offers + 0.45);
-  if (up < 0.02 || t >= SLOW.knock) return [];
   const shakes = 2 * Math.sin(t * 31) + 1.2 * Math.sin(t * 19),
     { upper, fore } = between(TUCKED, FRONT.offers, up);
   return [
     {
       ...arm("armL", { upper, fore: fore + shakes }),
-      from: { x: mix(CROUCHED.tucked, CROUCHED.out, up), y: CROUCHED.y },
+      // (Over the table's edge, from behind the bag.)
       ...{ layer: "round", nut: OFFERED_NUT },
     },
+    arm("armR", FRONT.belly),
   ];
 }
-/** That arm before it comes out: all of it behind the paper. */
-const TUCKED = { upper: 10, fore: 100 } as const;
+
+/** That arm before it comes out: up its own chest, all of it behind the bag. */
+const TUCKED = { upper: 2, fore: 138 } as const;
 
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
 const folds = (t: number) =>
@@ -159,10 +161,13 @@ const allAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: isPyrandas(t) ? CLEAR_X : mix(PYRANDA.x, PYRANDA.hides, sidles(t)),
+    x: isPyrandas(t)
+      ? CLEAR_X
+      : mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
+        (PYRANDA.gone - PYRANDA.hides) * held(t),
     y:
-      mix(PYRANDA.stands, PYRANDA.sunk, sunk(t)) +
-      (PYRANDA.startled - PYRANDA.sunk) * held(t),
+      mix(PYRANDA.stands, PYRANDA.ducks, sunk(t)) +
+      (PYRANDA.startled - PYRANDA.ducks) * held(t),
     tall: tallAt(590),
     rise: hops(t),
     hiddenBelow: sunk(t) > 0 ? TABLE.top : undefined,
@@ -205,27 +210,30 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
+/** Its tail, pulled in behind its back: how far round, and up. */
+const TUCKED_IN = { turn: 0.5, up: 9 } as const;
+/** How much lower its ears hang while it owns up. */
+const SHAMED = 0.14;
 /** How far up its chin is, over the nuts, in rig units. */
 const CHIN_UP = 3;
 /** One paw up beside its cheek, like a pupil who isn't sure. */
 const asking = (t: number) =>
   ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
-/** Two ears over the bag, low with shame and shaking a little, and the lit
- *  tip of a tail it could not find room for. */
+/** Gone at the knock: two ears over the table's edge, shaking a little, and the
+ *  lit tip of a tail it could not find room for. */
 const hidden = (t: number): Acting => ({
   facing: "down",
-  mouth: "shut",
-  only: ["head", "ears", "earFar", "tail"],
+  mouth: "eek",
   act(s) {
     s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.02 * Math.sin(t * 31);
-    s.p.tail.x -= 8;
-    s.p.tail.y -= 26 + 0.6 * Math.sin(t * 2.6);
-    s.p.tail.rotation = 0.05 * Math.sin(t * 1.9);
+    s.p.tail.x -= 8 * held(t);
+    s.p.tail.y -= mix(TUCKED_IN.up, 26 + 0.6 * Math.sin(t * 2.6), held(t));
+    s.p.tail.rotation = mix(-TUCKED_IN.turn, 0.05 * Math.sin(t * 1.9), held(t));
   },
 });
 function pyranda(t: number, speaks: Speaks): Acting {
   const asks = asking(t);
-  if (isDown(t)) return hidden(t);
+  if (t >= SLOW.knock) return hidden(t);
   return {
     facing: "down",
     mouth: speaks(t, "pyranda") ?? "shut",
@@ -236,15 +244,17 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.p.head.y -= CHIN_UP;
       // It pulls its tail in first, then it goes.
       const tucked = ease(t, SLOW.sinks - 0.35, SLOW.sinks);
-      s.p.tail.rotation = -0.5 * tucked + 0.04 * Math.sin(t * 2.2);
-      s.p.tail.y -= 9 * tucked;
+      s.p.tail.rotation = -TUCKED_IN.turn * tucked + 0.04 * Math.sin(t * 2.2);
+      s.p.tail.y -= TUCKED_IN.up * tucked;
       const caught = ease(t, 9.9, 10.5);
       s.p.head.rotation += -0.05 * asks + 0.05 * caught;
       s.p.head.y += 2.4 * caught;
       // Flat down: at far thunder, and when it is found out.
       const thunder = bump(t, SLOW.thunder, SLOW.thunder + 0.9);
       s.p.ears.rotation =
-        0.04 * Math.sin(t * 2) + 0.24 * Math.max(thunder, caught);
+        0.04 * Math.sin(t * 2) +
+        0.24 * Math.max(thunder, caught) +
+        (isDown(t) ? SHAMED : 0);
       const start = jolt(t, SLOW.thunder, 30, 6);
       s.move(0, -4 * Math.max(0, start) - hops(t));
       s.squash(1 - 0.04 * start, 1 + 0.06 * start);

@@ -153,7 +153,7 @@ export const AT_THE_DOOR: SceneScript = {
       until: AT_DOOR.toMossloth,
       view: { x: 536, y: 579, zoom: 13.3 },
     },
-    cut(AT_DOOR.toMossloth, { x: 578, y: 486, zoom: 3.75 }),
+    cut(AT_DOOR.toMossloth, { x: 571, y: 486, zoom: 3.75 }),
     cut(AT_DOOR.toLift, LIFT),
     { at: AT_DOOR.toLift + 0.7, until: AT_DOOR.toLift + 2.3, view: GRAB },
   ],

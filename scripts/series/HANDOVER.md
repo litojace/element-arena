@@ -40,6 +40,24 @@ Every shot, from the stills on:
     profile the near one lies on the body, open at the shoulder, no ink across
     it, and the far one is behind everything. Never a closed sausage laid on
     the chest: `check-arms.mts` lists each one as CLOSED and fails;
+- **Whose hand is that?** (owner and coordinator, 28 Dec.) No paw without an
+  arm: a paw is drawn only as the end of an arm whose elbow and shoulder are
+  given. Look at each picture for ten seconds and ask only that, and where the
+  rest of the arm is.
+  - `check-roots.mts` follows every arm to its shoulder: on its own torso, or
+    behind something solid that really lies between. It lists the hidden ones.
+    Then ask of each: could that body be there? A head under the table's edge
+    has no shoulder over it.
+  - The table of bodies ([episodes/ep1/bodies.md](episodes/ep1/bodies.md)):
+    for every shot one full-size still, and for every figure in it where the
+    head, neck, shoulders, torso, hip, arms, legs and tail are: seen, or hidden
+    by what. What is seen joins the piece before it; a part neither seen nor
+    hidden is a fault. Fill it again for every cut.
+  - Whoever is half behind something gets the whole body drawn once, to prove
+    the pose: `stills.mts <folder> --construction <when>`.
+  - In profile an arm is shorter than the snout is long: what it holds out is
+    under its own chin. To offer something, face us and reach to the side.
+  - Nobody's ear, nose or flame alone at the picture's edge: move the camera.
 - **Legs, the same rule** (owner, 27 Dec). From the hip at the body's bottom,
   hip width apart, the same place on the body in every pose, as long and thick
   as the game's, open or covered at the root, a big round foot (below).
@@ -87,7 +105,7 @@ Every shot, from the stills on:
 - **Captions** are clear of faces and can be read twice. Music ends on its
   last note.
 - **The scripts** are green on the final film: `check-faces.mts`,
-  `check-arms.mts`, `check-seats.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
+  `check-arms.mts`, `check-roots.mts`, `check-seats.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
   frames but the cuts.
 
 Then a fresh look: the final file from its first frame, as somebody who has

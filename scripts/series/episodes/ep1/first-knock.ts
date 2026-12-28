@@ -149,11 +149,11 @@ export const FIRST_KNOCK: SceneScript = {
       view: { x: 614, y: 461, zoom: 2.5 },
     },
     { at: BEATS.asks, until: 6.1, view: { x: 614, y: 452, zoom: 2.6 } },
-    cut(BEATS.toMossloth, { x: 553, y: 462, zoom: 4.6 }),
+    cut(BEATS.toMossloth, { x: 547, y: 462, zoom: 4.6 }),
     {
       at: BEATS.toMossloth,
       until: BEATS.toWide,
-      view: { x: 553, y: 462, zoom: 4.75 },
+      view: { x: 547, y: 462, zoom: 4.75 },
     },
     // Wide again, and nothing moves: then it knocks.
     cut(BEATS.toWide, { x: 614, y: 446, zoom: 2.7 }),

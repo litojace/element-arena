@@ -69,8 +69,8 @@ export const PEEKING: SceneScript = {
   camera: [
     { at: 0, until: 0, view: { x: 700, y: 526, zoom: 3.32 } },
     { at: 0, until: PEEK.toEar, view: { x: 700, y: 528, zoom: 3.42 } },
-    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 587, y: 463, zoom: 4.68 } },
-    { at: PEEK.toEar, until: 11.7, view: { x: 587, y: 463, zoom: 4.8 } },
+    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 583, y: 463, zoom: 5 } },
+    { at: PEEK.toEar, until: 11.7, view: { x: 583, y: 463, zoom: 5.1 } },
     {
       at: PEEK.toBoth,
       until: PEEK.toBoth,
@@ -79,9 +79,9 @@ export const PEEKING: SceneScript = {
     {
       at: PEEK.toPupils,
       until: PEEK.toPupils,
-      view: { x: 602, y: 480, zoom: 5.2 },
+      view: { x: 575, y: 480, zoom: 5.38 },
     },
-    { at: PEEK.toPupils, until: 18.4, view: { x: 602, y: 479, zoom: 5.3 } },
+    { at: PEEK.toPupils, until: 18.4, view: { x: 575, y: 479, zoom: 5.46 } },
   ],
   soundWords: [],
   sounds: [
