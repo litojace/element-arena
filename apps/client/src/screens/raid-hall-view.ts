@@ -28,7 +28,6 @@ import {
   RAID_PORTRAIT,
   RAID_SPLASH,
   raidPortraitImage,
-  raidSplashImage,
 } from "../raid-splash-art";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { fighterPortrait } from "../fighter-art";
@@ -252,7 +251,7 @@ const fighterChip = (c: CharacterId, size = 26) =>
  * Every picture Raids shows, for warmRaidPictures (raid-hall.ts), in two
  * waves: `hall`, what opening Raids shows (the Spire's poster and each
  * boss's card, in the hall's order), then `more`, a tap further in (each
- * boss's painting on its page, a room's banner, the player card's
+ * boss's painting in the raid pick room, a room's banner, the player card's
  * trophies). About 1 MB and 2.3 MB.
  */
 export function raidPictures() {
@@ -369,16 +368,14 @@ function rewardTotal(p: RaidProgress) {
 
 /* -------------------------------------------------------- boss page */
 
-export { BOSS_FRAMES } from "../boss-frames";
 /**
- * The stage: the boss's painting framed vertically on the boss (a poster),
- * its name and how to win over the foot of it. The face stays safely inside the frame.
+ * The stage: the boss's vertical picture (a poster), its name and how to win
+ * over the foot of it.
  */
 function stage(id: RaidBossId) {
   const b = RAID_BOSSES[id];
-  const f = BOSS_FRAMES[id];
-  const art = raidSplashImage(id, true);
-  const vars = `--el:${b.color};--cx:${f.body[0]};--cy:${f.body[1]};--fx:${f.face[0]};--fy:${f.face[1]};--fz:${f.zoom}`;
+  const art = raidPortraitImage(id, true);
+  const vars = `--el:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%`;
   return `<section class="ui-split-stage rh-stage" style="${vars}" aria-label="${esc(bossName(b.id))}"><span class="rh-poster">${art}</span><div class="rh-stage-info"><span class="rh-row">${elementTag(b.element)}${stars(b.stars)}</span><b class="rh-stage-name">${esc(bossName(b.id))}</b><small class="ui-note rh-stage-line">${esc(bossEpithet(id))}</small><p class="rh-win"><span class="ui-kicker">${esc(t("raid.stage.howToWin"))}</span><b>${esc(bossSignature(id))}</b></p></div></section>`;
 }
 function seat(s: RaidSeat, i: number) {

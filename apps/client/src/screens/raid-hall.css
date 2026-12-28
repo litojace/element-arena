@@ -69,10 +69,6 @@
   transform-origin: 50% 45%;
   transition: transform var(--dur-3);
 }
-/* The last older painting: its silhouettes sit slightly lower. */
-.rh-card[data-raid-card="storm-twins"] .rh-card-art img {
-  object-position: 50% 25%;
-}
 .rh-card:hover .rh-card-art img {
   transform: scale(1.03);
 }
@@ -179,40 +175,22 @@
 }
 
 /* -------------------------------------------------------- boss page */
-/* Frame the whole creature with minimal zoom. Keep the face safely inside
-   the image without forcing it into the center or enlarging the painting. */
 .rh-stage {
   container-type: size;
   background: var(--fill-well);
-  --z: var(--fz);
-  --px: var(--cx);
-  --py: var(--cy);
-  --at-y: 45cqh;
 }
 .rh-poster {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
+/* The vertical picture fills it. A wider stage loses a little sky and the
+   floor under the name; a narrower one looks where the hall's card does. */
 .rh-poster img {
-  --h: max(calc(100cqh * var(--z)), calc(100cqw / 1.5));
-  position: absolute;
-  max-width: none;
-  height: var(--h);
-  width: calc(var(--h) * 1.5);
-  left: clamp(
-    max(
-      calc(100cqw - var(--h) * 1.5),
-      calc(20cqw - var(--fx) * var(--h) * 1.5)
-    ),
-    calc(50cqw - var(--px) * var(--h) * 1.5),
-    min(0px, calc(80cqw - var(--fx) * var(--h) * 1.5))
-  );
-  top: clamp(
-    calc(100cqh - var(--h)),
-    calc(var(--at-y) - var(--py) * var(--h)),
-    0px
-  );
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--card-x, 50%) 15%;
 }
 .rh-stage::after {
   content: "";
@@ -719,9 +697,6 @@ button.rh-reward:focus-visible {
   .rh-card-art img {
     object-position: var(--card-x, 50%) 10%;
   }
-  .rh-card[data-raid-card="storm-twins"] .rh-card-art img {
-    object-position: 50% 25%;
-  }
   .rh-card-text {
     padding: 10px;
     gap: 2px;
@@ -734,10 +709,6 @@ button.rh-reward:focus-visible {
   .rh-card-line,
   .rh-card-foot {
     display: none;
-  }
-  /* Phones keep the same wider framing and safe face position. */
-  .rh-stage {
-    --z: var(--fz);
   }
   .rh-stage-info {
     left: 8px;
