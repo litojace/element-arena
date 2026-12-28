@@ -10,7 +10,7 @@ import {
 import { openBossReview } from "./boss-review-page";
 import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
-import { ribbonsIn, ribbonsOf } from "./lumiwick-arms";
+import { BODIES, bodyIn, bodyOf, ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in
@@ -235,7 +235,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
       "prismatail",
       ["body", "shell", "head", prismellEyes(start.prismatail!.parts)],
     ],
-    ["emberwing", ["body", "eyes", CLASSIC ? "curl" : "hair"]],
+    ["emberwing", [BODIES[0], "eyes", CLASSIC ? "curl" : "fire"]],
   ] as const)
     for (const k of keys) {
       expect(retry[id]!.parts[k].x, `${id} ${k}`).toBeCloseTo(
@@ -369,7 +369,7 @@ for (const mobile of [false, true])
           ),
       );
       expect(textures).toEqual([
-        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-hairdo",
+        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-balloon",
       ]);
       await snap(page, info, `painted-raid-${mobile ? "iphone" : "desktop"}`);
       // Reproduce the real server steering back toward centre while a locked
@@ -424,15 +424,17 @@ for (const mobile of [false, true])
         .poll(
           async () =>
             (await read()).parts.find(
-              ([n]: [string]) => n === "vector-part-body",
+              ([n]: [string]) => n === `vector-part-${BODIES[0]}`,
             )?.[1],
         )
-        .toMatch(/^(body_4|paper_4_lit)$/);
+        .toBe(bodyIn(4));
       const locked = await read();
       expect(locked.facing).toBe(4);
       expect(
-        locked.parts.find(([n]: [string]) => n === "vector-part-body")?.[1],
-      ).toMatch(/^(body_4|paper_4_lit)$/);
+        locked.parts.find(
+          ([n]: [string]) => n === `vector-part-${BODIES[0]}`,
+        )?.[1],
+      ).toBe(bodyIn(4));
       expect(
         locked.parts.some(([n]: [string]) => n.startsWith("vector-part-eyes")),
       ).toBe(false);
@@ -641,7 +643,7 @@ test("all seven bosses turn to each of the four main facings, with no face from 
     if (view === "left" || view === "right") {
       // the side view, mirrored for the left
       expect(e.parts.eyes.frame).toMatch(/^eyes_2_/);
-      expect(Math.sign(e.parts.body.sx * e.parts.body.sy)).toBe(
+      expect(Math.sign(bodyOf(e.parts).sx * bodyOf(e.parts).sy)).toBe(
         view === "right" ? 1 : -1,
       );
     }
@@ -689,9 +691,10 @@ test("lantern back and profile keep fluttering, then sink low facing the same wa
     }, clock);
     const second = (await vector(page, "emberwing"))!;
     expect(second.facing).toBe(facing);
-    // the ribbons drift
-    expect(second.parts.armL.rotation).not.toBeCloseTo(
-      first.parts.armL.rotation,
+    // a ribbon drifts (2.0's other one holds its skewer still)
+    const ribbon = CLASSIC ? "armL" : "trail";
+    expect(second.parts[ribbon].rotation).not.toBeCloseTo(
+      first.parts[ribbon].rotation,
       3,
     );
     await page.evaluate((clock) => {
@@ -701,8 +704,11 @@ test("lantern back and profile keep fluttering, then sink low facing the same wa
     }, clock);
     const grounded = (await vector(page, "emberwing"))!;
     expect(grounded.facing).toBe(facing);
-    // it floats low over the terrace until it flies again
-    expect(grounded.parts.body.y).toBeGreaterThan(second.parts.body.y + 20);
+    // it floats low over the terrace until it flies again (2.0's flies lower,
+    // clear of the raid's words, so it has less far to come down)
+    expect(bodyOf(grounded.parts).y).toBeGreaterThan(
+      bodyOf(second.parts).y + (CLASSIC ? 20 : 15),
+    );
   }
   expect(errors).toEqual([]);
 });

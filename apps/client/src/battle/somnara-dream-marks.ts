@@ -1,12 +1,12 @@
 // What a dream shows on the Cloud Deck: the Dreamer's plaque of runes, the rune
 // each raider called last over their head, and the light on the pad called
-// last. None ever cuts: each fades where it is, the plaque once the code is
-// solved, a call and its pad once it has run out or Snoozaku has woken.
+// last. The first two are drawn by head-marks/; a pad's light fades here once
+// its call has run out or Snoozaku has woken, and never cuts.
 import type { Snapshot } from "@arena/shared";
 import type { DreamRune } from "../../../../packages/shared/src/raid";
 import { Lingering } from "../lingering";
 
-/** How long a plaque, a call or its pad's light takes to go (s). */
+/** How long a plaque, called pad's light takes to go (s). */
 export const DREAM_MARK_GOES = 0.3;
 
 export interface Plaque {
@@ -64,22 +64,9 @@ function keptFor<K, T>(kept: Map<K, Lingering<T>>, key: K) {
   if (!one) kept.set(key, (one = new Lingering(DREAM_MARK_GOES)));
   return one;
 }
-/** The marks on one pen's court, frame by frame. */
+/** The lights on one pen's court, frame by frame. */
 export class DreamMarks {
-  private readonly plaque = new Lingering<Plaque>(DREAM_MARK_GOES);
-  private readonly calls = new Map<string, Lingering<DreamRune>>();
   private readonly pads = new Map<DreamRune, Lingering<true>>();
-  /** The plaque to draw, and how much of it is `left`. */
-  followPlaque(state: Snapshot, clock: number) {
-    return this.plaque.follow(plaqueNow(state), clock);
-  }
-  /** A raider's call to draw, and how much of it is `left`. */
-  followCall(state: Snapshot, playerId: string, clock: number) {
-    return keptFor(this.calls, playerId).follow(
-      callNow(state, playerId),
-      clock,
-    );
-  }
   /** How much of a pad's light is on: 1 while it is the one called last. */
   followPad(state: Snapshot, rune: DreamRune, clock: number) {
     const called = callNow(state) === rune || undefined;

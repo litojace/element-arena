@@ -22,7 +22,6 @@ const LIPS: Record<string, (u: number) => number> = {
 const CAT = /^inkpurr(-pot)?\//;
 /** Drawings with points of their own still, of designs being replaced; each goes with its design: this list only shrinks. */
 const OWN_POINTS = [
-  "lumiwick-hairdo/mouth.ts",
   "lumiwick/face.ts",
   "own-kit/face.ts",
   "twins-plug/face.ts",

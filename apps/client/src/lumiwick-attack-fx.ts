@@ -177,11 +177,11 @@ interface Fountain {
 }
 /**
  * How Ember Rain's sparks leave it: high out of a hem; out to the sides from a
- * head of hair, which already stands just under the raid's own words.
+ * fire of its own, so they fly clear of its face and of the raid's words.
  */
 const FOUNTAIN = {
   hem: { count: 6, speed: [40, 140], up: [260, 420] },
-  hair: { count: 2, speed: [150, 300], up: [60, 170] },
+  fire: { count: 2, speed: [150, 300], up: [60, 170] },
 } satisfies Record<string, Fountain>;
 /** Ember Rain's fountain: sparks flung up out of its fire. */
 function rainFountain(
@@ -267,7 +267,7 @@ export function drawLumiwickKept(
         w.id,
         p.fire ?? p.hem,
         low,
-        p.fire ? FOUNTAIN.hair : FOUNTAIN.hem,
+        p.fire ? FOUNTAIN.fire : FOUNTAIN.hem,
       );
   }
   for (const c of casts)
