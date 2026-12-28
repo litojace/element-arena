@@ -35,3 +35,14 @@ export function viewsSeen(orders: readonly PoseOrder[]): Set<PetView> {
   }
   return seen;
 }
+
+/**
+ * Every view to paint for the poses `orders`: those they show, and the front
+ * of one who wears sunglasses, whose width is its eyes' seen from there
+ * (PetGuest.glassesOn).
+ */
+export function viewsToPaint(orders: readonly PoseOrder[]): Set<PetView> {
+  const views = viewsSeen(orders);
+  if (orders.some((order) => order.glasses)) views.add("front");
+  return views;
+}

@@ -10,6 +10,7 @@ import { CHAPTER_1 } from "./chapters/c1.js";
 import { CHAPTER_2 } from "./chapters/c2.js";
 import { CHAPTER_3 } from "./chapters/c3.js";
 import { CHAPTER_4 } from "./chapters/c4.js";
+import { CHAPTER_5 } from "./chapters/c5.js";
 import { goalProblems } from "./goal-fit.js";
 import {
   STORY_YOU,
@@ -25,6 +26,7 @@ export const STORY_CHAPTERS: StoryCatalog = [
   CHAPTER_2,
   CHAPTER_3,
   CHAPTER_4,
+  CHAPTER_5,
 ];
 
 /** A chapter by id, or undefined. */

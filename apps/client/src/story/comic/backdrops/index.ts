@@ -20,6 +20,15 @@ import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
+import { ATRIUM_DOORS_BACKDROPS } from "./atrium-doors";
+import { ATRIUM_FRONT_BACKDROPS } from "./atrium-front";
+import { DOJO_BACKDROPS } from "./dojo";
+import { LANCERS_COURT_BACKDROPS } from "./lancers-court";
+import { MIRROR_GARDEN_BACKDROPS } from "./mirror-garden";
+import { PLAZA_NIGHT_BACKDROPS } from "./plaza-night";
+import { PROMENADE_BACKDROPS } from "./promenade";
+import { SHADE_BACKDROPS } from "./shade";
+import { SUN_ATRIUM_BACKDROPS } from "./sun-atrium";
 
 /** The files, apart, so a test can see no two use one name. */
 export const BACKDROP_FILES = [
@@ -40,6 +49,15 @@ export const BACKDROP_FILES = [
   VALE_BACKDROPS,
   SHALLOWS_BACKDROPS,
   WELL_BACKDROPS,
+  ATRIUM_DOORS_BACKDROPS,
+  ATRIUM_FRONT_BACKDROPS,
+  DOJO_BACKDROPS,
+  LANCERS_COURT_BACKDROPS,
+  MIRROR_GARDEN_BACKDROPS,
+  PLAZA_NIGHT_BACKDROPS,
+  PROMENADE_BACKDROPS,
+  SHADE_BACKDROPS,
+  SUN_ATRIUM_BACKDROPS,
 ] as const;
 
 const ALL = {
@@ -60,6 +78,15 @@ const ALL = {
   ...VALE_BACKDROPS,
   ...SHALLOWS_BACKDROPS,
   ...WELL_BACKDROPS,
+  ...ATRIUM_DOORS_BACKDROPS,
+  ...ATRIUM_FRONT_BACKDROPS,
+  ...DOJO_BACKDROPS,
+  ...LANCERS_COURT_BACKDROPS,
+  ...MIRROR_GARDEN_BACKDROPS,
+  ...PLAZA_NIGHT_BACKDROPS,
+  ...PROMENADE_BACKDROPS,
+  ...SHADE_BACKDROPS,
+  ...SUN_ATRIUM_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;
