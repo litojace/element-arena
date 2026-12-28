@@ -19,6 +19,8 @@ import { drawnAnew } from "./boss-skills/switch";
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { TwinStances } from "./boss-life/twin-stance";
+import { caughtAfter, type Caught } from "./boss-life/twin-caught";
+import { tieAfter, twinsTogether } from "./boss-life/twin-tie";
 import { fxFor } from "./fx-engine";
 import { pieceAtlas, stageOn, type PieceStage } from "./raid-piece-stage";
 import {
@@ -471,6 +473,12 @@ interface Memory {
   phase: number;
   roarAt: number;
   deathAt: number;
+  /** How far they hold on to each other for an attack. */
+  tied: number;
+  /** When they last gave the raiders their polarities (the fight's clock). */
+  markedAt: number;
+  /** Since when each is caught out, or not. */
+  caught: Map<string, Caught>;
   result: unknown;
 }
 /** The fight jumped further than this (s): what happened in between was not seen. */
@@ -510,6 +518,9 @@ export function drawStormTwins(
       stances: new Map(),
       phase: r.phase,
       roarAt: -10,
+      tied: 0,
+      markedAt: -Infinity,
+      caught: new Map(),
       deathAt: -1,
       result: r.result,
     };
@@ -530,15 +541,24 @@ export function drawStormTwins(
   m.phase = r.phase;
   const dead = r.result === "victory";
   if (dead && m.deathAt < 0) m.deathAt = t;
+  const mark = r.polarities?.[0];
+  if (mark) m.markedAt = mark.until - S.polarity.seconds;
   const grounds = (r.twins ?? []).map(({ id }) =>
     state.players.find((p) => p.id === id),
   );
+  const together =
+    live &&
+    twinsTogether(
+      r,
+      state.time,
+      grounds.every((p) => p && p.hp > 0),
+    );
+  m.tied = tieAfter(m.tied, together, passed, reduced);
   for (const [i, meta] of (r.twins ?? []).entries()) {
     const p = grounds[i];
     if (!p) continue;
     const other = grounds[1 - i],
-      partner =
-        dead && other ? { x: other.x - p.x, y: other.y - p.y } : undefined;
+      partner = other && { x: other.x - p.x, y: other.y - p.y };
     const old = m.hp.get(p.id);
     if (old !== undefined && p.hp < old) {
       cues.push(
@@ -548,10 +568,6 @@ export function drawStormTwins(
     if (old === 0 && p.hp > 0) cues.push("awaken");
     m.hp.set(p.id, p.hp);
     const life = bossLife(memory, state, p, clock, reduced);
-    // Each twin draws on its own layer, sorted with the raiders by where it stands.
-    // Beaten, a Fizz that ends up on Crackle is drawn just over it.
-    const over = !i && partner && twinsJoin() ? Math.max(0, partner.y) + 1 : 0,
-      g = at ? at(`twin-${i}`, p.y + 13 + over) : memory;
     const down = p.hp <= 0 && !dead;
     const fate = {
       down,
@@ -562,6 +578,42 @@ export function drawStormTwins(
       dead,
       deadAge: dead ? t - m.deathAt : 0,
     };
+    // its own attack being wound up (its warning) and its last cast
+    const wind = r.warnings.find(
+      (w) =>
+        (!w.casterId || w.casterId === p.id) &&
+        w.at >= state.time &&
+        (w.startedAt ?? w.at - 1.5) <= state.time,
+    );
+    const cast = life.action.casts[life.action.casts.length - 1];
+    const exposed = meta.exposedUntil > state.time;
+    const open = exposed && !down,
+      staggered = r.staggerUntil > state.time && !down && !dead,
+      caught = caughtAfter(
+        m.caught.get(p.id),
+        open || staggered,
+        passed,
+        missed,
+      );
+    m.caught.set(p.id, caught);
+    const rush = [wind, cast].find((a) => a?.kind === "twin-rush");
+    const cue = {
+        windKind: wind?.kind,
+        castKind: cast?.kind,
+        castAge: cast?.age ?? 99,
+        lane: rush && Math.atan2(rush.ty - rush.y, rush.tx - rush.x),
+        exposed: open,
+        stagger: staggered,
+        caught,
+        marked: state.time - m.markedAt,
+        partner,
+        tied: m.tied,
+        ...fate,
+      },
+      // Each twin draws on its own layer, sorted with the raiders by where it
+      // stands; a Fizz that is on Crackle is drawn just over him.
+      over = !i && partner && twinsJoin(cue) ? Math.max(0, partner.y) + 1 : 0,
+      g = at ? at(`twin-${i}`, p.y + 13 + over) : memory;
     const stances = m.stances.get(p.id) ?? new TwinStances();
     m.stances.set(p.id, stances);
     const stance = stances.follow(fate, passed, reduced, missed);
@@ -573,15 +625,6 @@ export function drawStormTwins(
         shade.w,
         shade.h,
       );
-    // its own attack being wound up (its warning) and its last cast
-    const wind = r.warnings.find(
-      (w) =>
-        (!w.casterId || w.casterId === p.id) &&
-        w.at >= state.time &&
-        (w.startedAt ?? w.at - 1.5) <= state.time,
-    );
-    const cast = life.action.casts[life.action.casts.length - 1];
-    const exposed = meta.exposedUntil > state.time;
     const twin = paintVectorTwin(g, {
       shade,
       twin: i ? 1 : 0,
@@ -592,18 +635,12 @@ export function drawStormTwins(
       phase: r.phase,
       reduced,
       gilded: !!r.gilded,
-      windKind: wind?.kind,
       windup: life.windup,
-      castKind: cast?.kind,
-      castAge: cast?.age ?? 99,
       roarAge: t - m.roarAt,
-      exposed: exposed && !down,
-      stagger: r.staggerUntil > state.time && !down && !dead,
       hurt: life.hurt,
       hurtFace: life.hurtFace,
-      ...fate,
+      ...cue,
       stance,
-      partner,
     });
     if (twin && !down && !dead)
       paintBossAura(g, "storm-twins", twin.core.x, twin.core.y, life, 1, !!i);

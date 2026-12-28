@@ -1,7 +1,7 @@
 // The Storm Twins' frame: the Conductor. A copper coil and its orb, then the
-// two jellies, Fizz in yellow and Crackle in blue, star by star: their
-// terminals, their cords, a coil each with an arc between, the twins
-// themselves (Fizz the plug, Crackle the outlet), and at five stars their storm.
+// two umbrellas, Fizz in yellow and Crackle in blue, star by star: their
+// terminals, their crooks, a coil each with an arc between, the twins
+// themselves, holding on by their crooks, and at five stars their storm.
 import {
   arc,
   at,
@@ -38,9 +38,26 @@ const CRACKLE = {
   dark: "#1c62c4",
   ink: "#0b2350",
 };
-/** The metal at the end of each cord, and the outlet's porcelain. */
-const TIP = { light: "#ffd2b0", mid: "#e0713c", dark: "#97401c" };
-const PORCELAIN = { light: "#fffdf6", mid: "#e9e3f2", dark: "#aaa2cb" };
+/** The brass of their rods and their ribs' ends. */
+const BRASS = { light: "#fff0b0", mid: "#f2b22e", dark: "#a8650f" };
+/** Crackle's own cloth, a deeper blue than its half of the ring. */
+const RAINY = {
+  light: "#9cc0ff",
+  mid: "#3f78e0",
+  dark: "#1f4099",
+  ink: "#0b2350",
+};
+/** Their irises, and the wood of their handles. */
+const IRIS = { fizz: "#f08a1c", crackle: "#59d2ff" };
+const WOOD = {
+  fizz: { light: "#ffc48a", mid: "#e58a3c", dark: "#a04f16", ink: "#4d2b04" },
+  crackle: {
+    light: "#c9b3f2",
+    mid: "#8a6cc8",
+    dark: "#513a8c",
+    ink: "#0b2350",
+  },
+};
 const STORM = {
   light: "#b7c4ea",
   mid: "#6f7db8",
@@ -113,102 +130,98 @@ const terminal = (m, plus) =>
       `<path d='M-4.4 1H4.4${plus ? "M0 -3.4V5.4" : ""}' stroke='${m.ink}' stroke-width='2.7' stroke-linecap='round'/>`,
   );
 const terminals = () => twins(terminal(FIZZ, true), terminal(CRACKLE, false));
-/** One of their cords: ribbed, with a metal cap at its free end. */
-const cord = (d, m, w, tip, ribs) =>
-  tube(d, m, w) +
-  `<path d='${ribs}' stroke='${m.dark}' stroke-width='1.1' stroke-linecap='round'/>` +
-  tube(tip, { ...TIP, ink: m.ink }, w * 1.06);
-/** From behind the ring, its tip bent over. */
-const curl = (m) =>
-  cord(
-    "M20 -50C16 -60 18 -71 25 -75C30 -77.6 34 -76 35.6 -72.6",
-    m,
-    5.6,
-    "M34.4 -75L36.4 -70.4",
-    "M16.4 -61.6L20.8 -61M17.4 -67.4L21.6 -65.8M20.6 -72.6L24 -69.6M25.6 -76.4L27 -72.4",
-  );
-const curls = () => twins(curl(FIZZ), curl(CRACKLE));
-const lowCurls = () => {
-  const low = (m) =>
-    cord(
-      "M53 10C60.6 14 65.8 20 64.4 28",
-      m,
-      4.6,
-      "M64.8 25L63.4 30.6",
-      "M56.8 14.6L59 11.2M60.8 18L63.6 15.2M62.4 22.4L66.2 21.4",
-    ) +
-    cord(
-      "M50 26C57 32 60 38 56 44",
-      m,
-      4,
-      "M57.4 41.6L54.4 46",
-      "M53.4 30.8L55.8 28.2M56 34.6L59 33M56.6 38.6L59.8 38.8",
-    );
-  return twins(low(FIZZ), low(CRACKLE));
-};
-
+/** A crook from behind the ring, bent over outward. */
+const crook = (wood) =>
+  tube("M21 -50L24.6 -66C26.6 -76.4 39.4 -74.6 37.6 -65.4", wood, 5.6);
+const crooks = () => twins(crook(WOOD.fizz), crook(WOOD.crackle));
 /** A forked arc: a wide soft light, its color, a white heart. */
 const spark = (d, m, w = 1) =>
   `<g fill='none' stroke-linejoin='round' stroke-linecap='round'><path d='${d}' stroke='${m.mid}' stroke-width='${5.4 * w}' opacity='.45'/><path d='${d}' stroke='${m.ink}' stroke-width='${3.6 * w}'/><path d='${d}' stroke='${m.mid}' stroke-width='${2.6 * w}'/><path d='${d}' stroke='#fff' stroke-width='${1.2 * w}'/></g>`;
 const ARC = "M9 -66L16 -59L22 -65L29 -55.6L34 -60L41 -51";
 const arcs = () => twins(spark(ARC, FIZZ), spark(ARC, CRACKLE));
 
-const BELL =
-  "M-13.6 6C-14.6 -1 -11.6 -8.6 0 -8.6C11.6 -8.6 14.6 -1 13.6 6Q10.4 9.6 7 6.6Q3.6 10 0 7Q-3.6 10 -7 6.6Q-10.4 9.6 -13.6 6Z";
-/** A twin's body: three cords below, a bell with a scalloped hem. */
-const body = (m) =>
-  [
-    ["M-7 5C-8 10 -11 11 -11.4 13", "M-11 12L-12 15.4"],
-    ["M0 6C-1 11 1 13 .8 14.6", "M.9 13.6L.6 17"],
-    ["M7 5C8 10 11 10.6 11.4 12.6", "M11 11.6L12 15"],
-  ]
-    .map(
-      ([leg, tip]) =>
-        tube(leg, m, 3.4) + tube(tip, { ...TIP, ink: m.ink }, 3.4),
-    )
-    .join("") +
-  `<path d='${BELL}' fill='${m.mid}' stroke='${m.ink}' stroke-width='1.8' stroke-linejoin='round'/>` +
-  `<path d='M-11.6 1.6C-11.4 -4 -7 -7 -1 -7.2C-6 -5.4 -9.6 -2.6 -10.4 3Z' fill='${m.light}'/><path d='M-12.8 5.6C-7 3.8 7 3.8 12.8 5.6Q10.4 8 7 5.2Q3.6 8.4 0 5.4Q-3.6 8.4 -7 5.2Q-10.4 8 -12.8 5.6Z' fill='${m.dark}'/>`;
+const knob = (x, y, m, r = 1.7) =>
+  at(x, y, 0, bead({ ...BRASS, ink: m.ink }, r));
+/** The rod on its crown, a bead on its end. */
+const rod = (y, m) =>
+  `<path d='M-1.5 ${y + 2}L-1 ${y - 4}H1L1.5 ${y + 2}Z' fill='${BRASS.mid}' stroke='${m.ink}' stroke-width='1.2' stroke-linejoin='round'/>` +
+  knob(0, y - 5.4, m, 2.1);
 /** A round eye, its color low in it, a light high in it. */
-const eye = (x, m) =>
-  `<circle cx='${x}' cy='-1' r='3.9' fill='#fff' stroke='${m.ink}' stroke-width='1'/><circle cx='${x}' cy='-.4' r='2.8' fill='${m.ink}'/><circle cx='${x}' cy='.7' r='1.5' fill='${m.mid}'/><circle cx='${f(x - 1)}' cy='-1.4' r='1' fill='#fff'/>`;
-/** On Crackle's bell in the frame: tilted as it always is. */
-const CAP = { x: 0.6, y: -13, tilt: 8 };
+const eye = (x, y, m, iris) =>
+  `<circle cx='${x}' cy='${y}' r='4' fill='#fff' stroke='${m.ink}' stroke-width='1'/><circle cx='${x}' cy='${f(y + 0.4)}' r='2.9' fill='${m.ink}'/><circle cx='${x}' cy='${f(y + 1.5)}' r='1.7' fill='${iris}'/><circle cx='${f(x - 1)}' cy='${f(y - 0.8)}' r='1.1' fill='#fff'/>`;
+/**
+ * A twin: its handle, the cloth with its seams, its light side and its shaded
+ * one, the ribs' ends along its hem, the rod, and what is on its face.
+ */
+const umbrella = (m, wood, { cloth, seams, light, shade, ends, crown }, face) =>
+  tube("M0 4V13.4C0 20 8.4 20 8.4 14", wood, 3.4) +
+  rod(crown, m) +
+  `<path d='${cloth}' fill='${m.mid}' stroke='${m.ink}' stroke-width='1.8' stroke-linejoin='round'/>` +
+  `<path d='${light}' fill='${m.light}'/><path d='${shade}' fill='${m.dark}' opacity='.62'/>` +
+  `<path d='${seams}' fill='none' stroke='${m.dark}' stroke-width='.9' stroke-linecap='round'/>` +
+  ends.map(([x, y]) => knob(x, y, m)).join("") +
+  face;
 
-/** Fizz: two brass prongs on its cap, and wide awake. */
+/** Fizz: flung open, wide awake, grinning. */
 const fizz = () =>
-  body(FIZZ) +
-  [-4.2, 4.2]
-    .map(
-      (x) =>
-        `<path d='M${x - 1.9} -11V-20.4Q${x - 1.9} -21.4 ${f(x - 0.9)} -21.4H${f(x + 0.9)}Q${f(x + 1.9)} -21.4 ${f(x + 1.9)} -20.4V-11Z' fill='${FIZZ.mid}' stroke='${FIZZ.ink}' stroke-width='1.5' stroke-linejoin='round'/><path d='M${f(x - 0.9)} -12V-20.2' stroke='${FIZZ.light}' stroke-width='1.2'/><circle cx='${f(x + 0.4)}' cy='-18.4' r='.9' fill='${FIZZ.ink}'/>`,
-    )
-    .join("") +
-  `<path d='M-8.6 -10.6V-8.4C-8.6 -5.6 8.6 -5.6 8.6 -8.4V-10.6Z' fill='${FIZZ.dark}' stroke='${FIZZ.ink}' stroke-width='1.5' stroke-linejoin='round'/><ellipse cy='-10.8' rx='8.6' ry='2.7' fill='${FIZZ.mid}' stroke='${FIZZ.ink}' stroke-width='1.3'/><path d='M-6.6 -11.2C-4 -12.6 2 -12.8 5 -12.2' stroke='${FIZZ.light}' stroke-width='1.1' fill='none' stroke-linecap='round'/>` +
-  [-4.6, 4.6].map((x) => eye(x, FIZZ)).join("") +
-  `<path d='M-2.4 2.6H2.4Q1.8 5.2 0 5.2Q-1.8 5.2 -2.4 2.6Z' fill='#7a1f2a' stroke='${FIZZ.ink}' stroke-width='.9' stroke-linejoin='round'/>`;
+  umbrella(
+    FIZZ,
+    WOOD.fizz,
+    {
+      cloth:
+        "M-16.4 4.4C-16.4 -9 -9.4 -15.4 0 -15.4C9.4 -15.4 16.4 -9 16.4 4.4Q12.4 1.4 8.4 5.4Q4.2 2 0 6Q-4.2 2 -8.4 5.4Q-12.4 1.4 -16.4 4.4Z",
+      light:
+        "M-14.6 .4C-13.6 -8.6 -8.4 -13.2 -2.4 -14C-7.4 -11.4 -10.6 -6.8 -11.4 .6Z",
+      shade:
+        "M6.4 -13.4C12.4 -10.4 15 -4.6 15.5 2.6Q12.4 .4 8.4 4.2C11.4 -3 10.4 -9 6.4 -13.4Z",
+      seams: "M-3 -14.6C-7.4 -9.8 -9 -3 -8.4 4M3 -14.6C7.4 -9.8 9 -3 8.4 4",
+      ends: [
+        [-16.4, 5],
+        [-8.4, 6.2],
+        [0, 6.8],
+        [8.4, 6.2],
+        [16.4, 5],
+      ],
+      crown: -15.4,
+    },
+    [-4.7, 4.7].map((x) => eye(x, -5.4, FIZZ, IRIS.fizz)).join("") +
+      `<path d='M-3 -.4H3Q2.4 3.6 0 3.6Q-2.4 3.6 -3 -.4Z' fill='#7a1f2a' stroke='${FIZZ.ink}' stroke-width='1' stroke-linejoin='round'/>`,
+  );
 
-/** Crackle: the outlet it wears, and lids at half mast. */
+/** Crackle: half shut, dripping, its lids at half mast. */
 const crackle = () =>
-  body(CRACKLE) +
-  at(
-    CAP.x,
-    CAP.y,
-    CAP.tilt,
-    `<ellipse cy='1.7' rx='9.6' ry='8' fill='${PORCELAIN.dark}' stroke='${CRACKLE.ink}' stroke-width='1.6'/><ellipse rx='9.4' ry='7.4' fill='${PORCELAIN.light}'/><path d='M-9 1.6A9.4 7.4 0 0 0 9 1.6A9.2 6.4 0 0 1 -9 1.6Z' fill='${PORCELAIN.mid}'/><ellipse rx='7.2' ry='5.5' fill='none' stroke='${FIZZ.mid}' stroke-width='1.1'/>` +
-      `<path d='M-3 -3.4V.4M3 -3.4V.4' stroke='${CRACKLE.ink}' stroke-width='1.9'/><circle cy='2.6' r='1.35' fill='${CRACKLE.ink}'/>`,
-  ) +
-  [-4.6, 4.6]
-    .map(
-      (x) =>
-        eye(x, CRACKLE) +
-        `<path d='M${f(x - 3.8)} -1.9A3.9 3.9 0 0 1 ${f(x + 3.8)} -1.9Z' fill='${CRACKLE.light}' stroke='${CRACKLE.ink}' stroke-width='1.1' stroke-linejoin='round'/>`,
-    )
-    .join("") +
-  `<path d='M-1.9 5Q0 3.2 1.9 5' fill='none' stroke='${CRACKLE.ink}' stroke-width='1.2' stroke-linecap='round'/>`;
+  umbrella(
+    RAINY,
+    WOOD.crackle,
+    {
+      cloth:
+        "M0 -19C5.4 -18 8 -6 12.4 5.4Q9 3.4 6.4 6.8Q3 3.6 0 7.4Q-3 3.6 -6.4 6.8Q-9 3.4 -12.4 5.4C-8 -6 -5.4 -18 0 -19Z",
+      light: "M-10.4 3.4C-7.4 -5 -5.6 -14 -1.6 -17.4C-4.4 -11 -5.6 -4 -7.4 3Z",
+      shade:
+        "M2.6 -16.8C6 -12 8 -3 11.2 4Q8.6 3 6.4 5.4C6.6 -2 5.4 -11 2.6 -16.8Z",
+      seams: "M-1.4 -17.4C-4 -10 -6 -2 -6.4 5.4M1.4 -17.4C4 -10 6 -2 6.4 5.4",
+      ends: [
+        [-12.4, 6],
+        [-6.4, 7.6],
+        [0, 8.2],
+        [6.4, 7.6],
+        [12.4, 6],
+      ],
+      crown: -19,
+    },
+    [-4.1, 4.1]
+      .map(
+        (x) =>
+          eye(x, -3.4, RAINY, IRIS.crackle) +
+          `<path d='M${f(x - 3.9)} -4.1A4 4 0 0 1 ${f(x + 3.9)} -4.1Z' fill='${RAINY.mid}' stroke='${RAINY.ink}' stroke-width='1.5' stroke-linejoin='round'/>`,
+      )
+      .join("") +
+      `<path d='M-1.9 3.4Q0 1.6 1.9 3.4' fill='none' stroke='${RAINY.ink}' stroke-width='1.2' stroke-linecap='round'/>`,
+  );
+/** On its shoulder of the ring, its crook round the coil. */
 const onRing = (twin) =>
-  at(49.8, -52.4, 24, `<g transform='scale(1.24)'>${twin}</g>`);
-const jellies = () => twins(onRing(fizz()), onRing(crackle()));
+  at(50.6, -53, 24, `<g transform='scale(1.14)'>${twin}</g>`);
+const pair = () => twins(onRing(fizz()), onRing(crackle()));
 
 /** The storm over the crown, lit from inside by both of them. */
 const stormCloud = () =>
@@ -242,8 +255,8 @@ const bolt = (m) => {
 
 const ARCS = { art: "arcs", move: "flash", rest: 0.85 };
 const ORB = { art: "orb-light", move: "breathe", rest: 0.25 };
-const CURLS = {
-  art: "curls",
+const CROOKS = {
+  art: "crooks",
   move: "wave",
   behind: true,
   origin: originAt(0, -50),
@@ -251,7 +264,7 @@ const CURLS = {
 
 export const conductor = {
   id: "conductor-frame",
-  note: "Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals and curls, a coil each with an arc between, both jellies and their storm.",
+  note: "Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals and crooks, a coil each with an arc between, both umbrellas and their storm.",
   tier: ["#ffe45c", "#fff7c4", "#2fb8ff", "#e8fbff"],
   glow: "#8fe3ffaa",
   disc: "radial-gradient(circle at 30% 40%, #3b3a1c, transparent 60%), radial-gradient(circle at 70% 60%, #123b52, transparent 60%), #141b2c",
@@ -260,11 +273,10 @@ export const conductor = {
     orb: picture(orb()),
     "orb-light": picture(glow("w", 0, -67, 17, "#fff", 0.95)),
     terminals: picture(terminals()),
-    curls: picture(curls()),
+    crooks: picture(crooks()),
     split: picture(splitRing()),
     arcs: picture(arcs()),
-    jellies: picture(jellies()),
-    "low-curls": picture(lowCurls()),
+    pair: picture(pair()),
     storm: picture(stormCloud()),
     "bolt-fizz": picture(mirror(bolt(FIZZ))),
     "bolt-crackle": picture(bolt(CRACKLE)),
@@ -272,14 +284,14 @@ export const conductor = {
   levels: [
     { still: ["orb", "copper"], parts: [ORB] },
     { still: ["orb", "terminals", "copper"], parts: [ORB] },
-    { still: ["orb", "terminals", "copper"], parts: [ORB, CURLS] },
-    { still: ["orb", "terminals", "split"], parts: [ARCS, CURLS] },
+    { still: ["orb", "terminals", "copper"], parts: [ORB, CROOKS] },
+    { still: ["orb", "terminals", "split"], parts: [ARCS, CROOKS] },
     {
-      still: ["orb", "jellies", "split", "low-curls"],
-      parts: [ARCS, CURLS],
+      still: ["orb", "pair", "split"],
+      parts: [{ ...ARCS, behind: true }, ORB],
     },
     {
-      still: ["orb", "jellies", "split", "low-curls", "storm"],
+      still: ["orb", "pair", "split", "storm"],
       parts: [
         { art: "bolt-fizz", move: "flash", rest: 0.9 },
         { art: "bolt-crackle", move: "flash", rest: 0.9 },

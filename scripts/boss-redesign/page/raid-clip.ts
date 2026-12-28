@@ -23,6 +23,8 @@ export interface Beat {
   walks?: [number, number];
   /** The Storm Twins': the second falls, and gets up after this many seconds. */
   falls?: number;
+  /** The Storm Twins': both are caught out, for this many seconds. */
+  opens?: number;
 }
 export interface Scene {
   boss: RaidBossId;
@@ -161,12 +163,16 @@ export function playRaid(scene: Scene) {
           health: next,
           exposed,
           falls,
+          opens,
           walks,
         } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
         if (exposed) arena.raid.exposedUntil = arena.time + exposed;
         if (walks) goal = walks;
         if (falls) fell(falls);
+        if (opens)
+          for (const twin of arena.raid.twins)
+            twin.exposedUntil = arena.time + opens;
         if (attack) arena.startAttack(attack, arena.heroes()[raider]);
       }
     }

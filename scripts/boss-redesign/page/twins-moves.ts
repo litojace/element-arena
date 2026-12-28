@@ -31,19 +31,37 @@ const attack = (kind: string, seconds = 2.2): Move<VectorTwinLook> => ({
   seconds,
   cue: (t) => windUp(kind, t, 1.2),
 });
+/** An attack they hold on to each other for. */
+const together = (kind: string): Move<VectorTwinLook> => {
+  const alone = attack(kind);
+  return {
+    ...alone,
+    cue: (t) => ({ ...alone.cue(t), tied: share(t, 0, 0.5) }),
+  };
+};
 export const MOVES: Record<string, Move<VectorTwinLook>> = {
   idle: { seconds: 3.2, cue: () => ({}) },
-  link: attack("link-beam"),
+  link: together("link-beam"),
   chain: attack("chain-lightning"),
   static: attack("static-field"),
   rush: attack("twin-rush"),
-  polarity: attack("polarity"),
+  polarity: { seconds: 5, cue: (t) => ({ marked: t }) },
   thunderclap: attack("thunderclap"),
   mirror: attack("mirror-charge"),
-  short: attack("short-circuit"),
+  short: together("short-circuit"),
   "new phase": { seconds: 1.8, cue: (t) => ({ roarAge: t }) },
-  exposed: { seconds: 2, cue: () => ({ exposed: true }) },
-  stagger: { seconds: 2, cue: () => ({ stagger: true }) },
+  // Caught out, and back on its guard.
+  exposed: {
+    seconds: 2,
+    cue: (t) =>
+      t < 1.5
+        ? { exposed: true, caught: { now: true, age: t } }
+        : { caught: { now: false, age: t - 1.5 } },
+  },
+  stagger: {
+    seconds: 2,
+    cue: (t) => ({ stagger: true, caught: { now: true, age: t } }),
+  },
   hurt: { seconds: 0.5, cue: (t) => ({ hurt: 1 - share(t, 0, 0.5) }) },
   down: { seconds: 2, cue: (t) => ({ down: true, downAge: t }) },
   defeat: { seconds: 3, cue: (t) => ({ dead: true, deadAge: t }) },

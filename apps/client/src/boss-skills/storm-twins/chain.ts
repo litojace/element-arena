@@ -13,6 +13,7 @@ import {
   feetOf,
   isBlue,
   plugOf,
+  rimOf,
   SWING,
   swingOf,
   type Point,
@@ -40,12 +41,34 @@ const linkOf = (blue: boolean) => (i: number) =>
 /** Each link reaches a little into the next. */
 const REACH = LINK - 12;
 
+/** Past the rim's wires (px). */
+const PAST = 6;
+/** The ring it is swung in: how high its middle is, and half its width (px). */
+function ringOf(stage: Stage) {
+  const rim = rimOf(stage);
+  return rim
+    ? { up: rim.up, wide: rim.wide + PAST }
+    : { up: swingOf(stage), wide: 60 };
+}
+/** Where a throw towards `to` leaves the twin at `at`: off its rim, on that side. */
+function leaves(stage: Stage, at: Point, to: Point): Node {
+  const rim = rimOf(stage),
+    way = Math.atan2(to.y - at.y, to.x - at.x);
+  return rim
+    ? {
+        x: at.x + Math.cos(way) * (rim.wide + PAST),
+        y: at.y + Math.max(0, Math.sin(way)) * SWING,
+        up: rim.up,
+      }
+    : { ...at, up: plugOf(stage) };
+}
 export function chainWarning(stage: Stage, w: RaidWarning) {
   const k = stage.progress(w),
     blue = isBlue(stage),
     { x, y } = stage.boss,
     links = Math.round((stage.low ? 6 : 9) * smooth(k / 0.6)),
-    thrown = clamp((k - LEAVES) / (1 - LEAVES));
+    thrown = clamp((k - LEAVES) / (1 - LEAVES)),
+    ring = ringOf(stage);
   // Swung round it, faster and faster.
   const turn = stage.sway * (6 + 5 * k);
   if (thrown < 0.5)
@@ -53,20 +76,20 @@ export function chainWarning(stage: Stage, w: RaidWarning) {
       const a = turn - i * 0.5;
       stage.put(
         linkOf(blue)(i),
-        x + Math.cos(a) * 60,
+        x + Math.cos(a) * ring.wide,
         y + 13,
-        swingOf(stage) - Math.sin(a) * SWING,
+        ring.up - Math.sin(a) * SWING,
         {
           scale: 0.86,
-          turn: Math.atan2(Math.cos(a) * SWING, -Math.sin(a) * 60),
+          turn: Math.atan2(Math.cos(a) * SWING, -Math.sin(a) * ring.wide),
           alpha: smooth(k * 6) * (1 - smooth(thrown * 2)),
           depth: Math.sin(a) > 0 ? stage.beforeBoss() : stage.behindBoss(),
         },
       );
     }
   if (thrown > 0) {
-    const from = { x, y: y + 13 },
-      to = feetOf(w);
+    const to = feetOf(w),
+      from = leaves(stage, { x, y: y + 13 }, to);
     throwLinks(stage, [from, between(from, to, thrown)], blue);
   }
 }
@@ -75,8 +98,8 @@ function lying(a: Point, b: Point, down: number) {
   const seen = Math.hypot(b.x - a.x, b.y - a.y + down);
   return seen > 1 ? Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / seen) : 1;
 }
-function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
-  const plug = plugOf(stage);
+function throwLinks(stage: Stage, [from, to]: [Node, Point], blue: boolean) {
+  const plug = from.up;
   layAlong(
     stage,
     nodesBetween(from, to, PITCH * 1.35 * lying(from, to, plug - HIGH), (k) =>
@@ -139,12 +162,16 @@ export function drawChain(stage: Stage, hit: Landing<{ through: Point[] }>) {
     const came =
       stage.calm || i === 1 ? 1 : clamp((age - (i - 2) * JUMPS) / JUMPS + 0.15);
     if (came <= 0) break;
-    const from = i === 1 ? plugOf(stage) : HIGH,
+    const start =
+        i === 1
+          ? leaves(stage, through[0], through[1])
+          : { ...through[i - 1], up: HIGH },
+      from = start.up,
       shake = (1 - dark) * (stage.calm ? 0 : 3.4),
       nodes: Node[] = nodesBetween(
-        through[i - 1],
-        between(through[i - 1], through[i], came),
-        pitch * lying(through[i - 1], through[i], from - HIGH),
+        start,
+        between(start, through[i], came),
+        pitch * lying(start, through[i], from - HIGH),
         (k) =>
           Math.max(
             4,
@@ -152,12 +179,12 @@ export function drawChain(stage: Stage, hit: Landing<{ through: Point[] }>) {
               Math.sin(k * 9 + age * 60) * shake,
           ),
       ),
-      start = first;
+      before = first;
     layAlong(
       stage,
       nodes,
       Math.min(REACH, pitch),
-      (n) => linkOf(blue)(start + n),
+      (n) => linkOf(blue)(before + n),
       {
         alpha: left,
         tint,
