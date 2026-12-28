@@ -5,6 +5,10 @@ import {
 } from "../../../apps/client/src/boss-redesign/registry";
 import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
+import {
+  TWINS_BRAID,
+  TWINS_COIL,
+} from "../../../apps/client/src/boss-redesign/twins-plug/cords/proposed";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
@@ -29,6 +33,9 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   hairdo: { emberwing: BOSSES_2_0.emberwing },
   // The twins as the plug and its outlet (docs/bosses-own-design/storm-twins.md).
   plug: { "storm-twins": BOSSES_2_0["storm-twins"] },
+  // Their cords, as a lamp's woven one or a telephone's coiled one.
+  braid: { "storm-twins": TWINS_BRAID },
+  coil: { "storm-twins": TWINS_COIL },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they

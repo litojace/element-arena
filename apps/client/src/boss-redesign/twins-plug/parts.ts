@@ -7,7 +7,7 @@ import type { TwinBuild, TwinStage } from "../twins/skeleton";
 import type { Pre } from "../twins/shape";
 import { CHAPTERS } from "../twins/temper";
 import { ARCS } from "../twins/veins";
-import { bendOf, LIMBS, reachOf } from "./arm";
+import { bendOf, LIMBS, reachOf, type Limb } from "./arm";
 import { VEINS } from "./bell";
 import { FACELESS } from "./cap";
 import { HALVES } from "./cord";
@@ -42,12 +42,20 @@ function mooded<Look>(
   lay(now, turning ? turned : 1, "");
 }
 
+/**
+ * How deep a cord is: all of them hang from inside the bell, behind its hem.
+ * Turned, the ones on our side are over the ones on the far side.
+ */
+const depthOf = ({ yaw }: TwinStage, { way }: Limb, j: number) =>
+  -3 + j * 0.01 + (-way * Math.sin(yaw) > 0.3 ? 0.05 : 0);
+
 function cords(stage: TwinStage) {
   const { q, twin, raw } = stage,
     pre = PRE[twin];
   LIMBS.forEach((limb, j) => {
     const { reach, way } = limb,
       b = bendOf(stage, pre, limb, j),
+      deep = depthOf(stage, limb, j),
       { elbow } = reachOf(pre, limb, q, b),
       at = {
         root: { ...b.root, rot: b.rot },
@@ -65,7 +73,7 @@ function cords(stage: TwinStage) {
             rot,
             sx: way,
             alpha,
-            dz: -3 + j * 0.01 + (half === "tail" ? 0.004 : 0),
+            dz: deep + (half === "tail" ? 0.004 : 0),
           },
         );
       }

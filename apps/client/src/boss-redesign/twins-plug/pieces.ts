@@ -7,7 +7,14 @@ import type { Pre } from "../twins/shape";
 import { ARC_BOX, ARCS, paintArc } from "../twins/veins";
 import { paintBell, paintTrim, paintVeins, VEINS } from "./bell";
 import { paintCap, paintCollar } from "./cap";
-import { CORD_BOX, HALVES, paintCord, REACHES, seamOf } from "./cord";
+import {
+  CORD_BOX,
+  HALVES,
+  paintCord,
+  REACHES,
+  seamOf,
+  type CordLook,
+} from "./cord";
 import {
   EYES_BOX,
   EYES_NAMES,
@@ -37,9 +44,9 @@ const PEN = 2.1 * SIZE;
 const BELL_BOX: PieceSpec["box"] = [-50, -46, 50, 46],
   CAP_BOX: PieceSpec["box"] = [-46, -78, 46, 0];
 
-export const plugPieces = (): PieceSpec[] => [
-  ...piecesOf("fz"),
-  ...piecesOf("ck"),
+export const plugPieces = (cord: CordLook): PieceSpec[] => [
+  ...piecesOf("fz", cord),
+  ...piecesOf("ck", cord),
   ...ZAP_SHAPES.map((n) => ({
     name: `fz_zap_${n}`,
     box: ZAP_BOX,
@@ -56,7 +63,7 @@ export const plugPieces = (): PieceSpec[] => [
   shadePiece("#0e1a30"),
   ...todays(),
 ];
-function piecesOf(pre: Pre): PieceSpec[] {
+function piecesOf(pre: Pre, cord: CordLook): PieceSpec[] {
   const pieces: PieceSpec[] = [],
     add = (p: PieceSpec) => pieces.push({ ...p, name: `${pre}_${p.name}` }),
     { line } = INKS[pre];
@@ -76,8 +83,8 @@ function piecesOf(pre: Pre): PieceSpec[] {
           box: CORD_BOX,
           q: QUALITY.cord,
           outline,
-          fades: [seamOf(pre, reach, half)],
-          paint: (c) => paintCord(c, pre, reach, half, mood),
+          fades: [seamOf(pre, reach, half, cord.thick)],
+          paint: (c) => paintCord(c, cord, pre, reach, half, mood),
         });
   }
   add({

@@ -42,6 +42,8 @@ const limp = (q: TwinPose) => clamp(q.droop) * clamp(q.gray);
 
 /** Which arm Fizz waves, and how high. */
 const WAVES = { way: -1, up: 1.3, bend: 0.12 };
+/** How far out an arm hangs, for its foot to clear a leg's. */
+const CLEAR = { fz: 0.06, ck: 0.2 };
 /** How a cord hangs: as the pose has it, held to something, or on the floor. */
 export function bendOf(
   stage: Pick<TwinStage, "q" | "twin" | "yaw">,
@@ -72,7 +74,9 @@ function hanging(
     down = limp(q),
     // They stream out behind it as it turns away.
     stream = Math.sin(yaw) * (reach === "leg" ? 0.3 : 0.2) * (1 - down),
-    open = q.spread * (reach === "arm" ? 0.95 : 0.55),
+    open =
+      q.spread * (reach === "arm" ? 0.95 : 0.55) +
+      (reach === "arm" ? CLEAR[pre] * (1 - down) : 0),
     waves = reach === "arm" && !twin && way === WAVES.way ? (q.wave ?? 0) : 0;
   return {
     root,
