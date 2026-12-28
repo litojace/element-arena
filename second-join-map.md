@@ -77,3 +77,9 @@ champion, a Keeper or "a sticker's drawing changed" (likely Prismell, #1969): pa
 the pictures, commit `story/stickers/painted/`.
 
 Not checked by them: the sticker visual specs.
+
+## story-results.spec.ts and #1974 (LEAD, 27 Dec, 6 PM PT)
+
+#1974 is on main (c20f64695). In the join, 2.0's `tests/visual/story-results.spec.ts` needs `rememberDelays(page)` before the page opens, and `window.__askedDelays.get(star)` in place of `getAnimations()[0]`. Do it in the join itself; the stickers session makes no PR for it.
+
+Already on 2.0: #1977, #1991 and #1994 (`match-nothing-loads.spec.ts`, `results-read.ts`, `results-stage.spec.ts`, `picture-sheet.spec.ts`, chapter 3's roof). Keep 2.0's side of those. #1951 (on main) cures chapter 3's boat page in Vietnamese: run `story-comics-every` for chapter 3 after the join.
