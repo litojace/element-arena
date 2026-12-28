@@ -1,6 +1,6 @@
 /**
  * Gag 3, the lily pond (story.ts G3): Terradon by the water; its Sandy
- * Shellkin plods to the edge and sniffs; one of the Plaza's ducks paddles up
+ * Shellkin plods to the edge and sniffs; one of the Plaza's ducks paddles by
  * with a quack and the Shellkin tucks into its shell (the pets' own tuck);
  * Terradon looks round for it, one way then the other; the shell peeks out
  * (the tuck's own end) and Terradon laughs. The pond is the Plaza's own:
@@ -136,26 +136,22 @@ export async function makeGag3() {
       trickP: Math.min(0.5, (t - G3.tuck2) / 1.8),
     };
   };
-  /** The duck: up under its nose, off out of the picture, back for more. */
-  // (Under its nose on open water, clear of the lily pad at 2240, 1390.)
-  const NOSE = { x: 2215, y: 1362 },
-    AWAY = { x: 2305, y: 1415 };
+  /** The duck swims one way, from right to left, and never leaves the
+   * picture (owner, 28 Dec: it swam off a bit too fast): it glides up under
+   * the Shellkin's nose, quacks, paddles calmly on and quacks again right in
+   * front of its shell. Clear of the lily pads at 2100, 1395 and 2240, 1390. */
+  const FROM = 2231,
+    NOSE = 2218,
+    SHELL = 2188;
   const duck = (t: number) => {
-    let k: number, left: boolean;
-    if (t < G3.tuck + 0.15) {
-      k = ease(t, 0, G3.quack);
-      left = true;
-    } else if (t < G3.back) {
-      k = 1 - ease(t, G3.tuck + 0.15, G3.tuck + 0.95);
-      left = false;
-    } else {
-      k = ease(t, G3.back, G3.quack2);
-      left = true;
-    }
+    // Gliding in, slower and slower; then off again and to rest, both eased.
+    const k = Math.min(1, t / G3.quack);
     return {
-      x: lerp(AWAY.x, NOSE.x, k),
-      y: lerp(AWAY.y, NOSE.y, k),
-      right: !left,
+      x:
+        FROM +
+        (NOSE - FROM) * (1 - (1 - k) ** 2) +
+        (SHELL - NOSE) * ease(t, G3.paddle, G3.quack2 + 0.1),
+      y: 1362 + 2 * ease(t, G3.paddle, G3.quack2),
     };
   };
 
@@ -186,12 +182,17 @@ export async function makeGag3() {
       const d = duck(t);
       world((q) => pond.draw(q, wet, [], NO_BOBBER));
       world((q) => {
-        // Rings spread from the duck at each quack.
+        // Rings spread from the duck at each quack and as it paddles off.
         inPond(q);
-        for (const at of [G3.quack, G3.quack2]) {
-          const ring = (t - at) / 1.6;
+        for (const [at, size] of [
+          [G3.quack, 46],
+          [G3.paddle, 34],
+          [G3.quack2, 46],
+        ]) {
+          const ring = (t - at) / 1.6,
+            from = duck(at);
           if (ring > 0 && ring < 1)
-            drawRings(q, "day", NOSE.x, NOSE.y + 3, 6, 46, FLAT, ring, 0.95);
+            drawRings(q, "day", from.x, from.y + 3, 6, size, FLAT, ring, 0.95);
         }
       });
       LILIES.forEach(([px, py], i) =>
@@ -203,8 +204,8 @@ export async function makeGag3() {
         floats = d.y + lift(d.x, d.y) * 0.6;
       world((q) => {
         inPond(q);
-        const way = d.right ? 0.1 : Math.PI - 0.1,
-          strong = 0.85 * Math.min(1, pace / 45);
+        const way = Math.PI,
+          strong = 0.85 * Math.min(1, pace / 24);
         if (strong > 0.02)
           drawWake(
             q,
@@ -217,16 +218,14 @@ export async function makeGag3() {
             strong,
           );
       });
-      // One duck: its picture faces right, mirrored while it paddles left.
-      if (!d.right) {
-        const f = toFilm(VIEW, d.x, floats);
-        g.save();
-        g.translate(f.x, 0);
-        g.scale(-1, 1);
-        g.translate(-f.x, 0);
-        plaza.put(g, VIEW, duckL, d.x, floats);
-        g.restore();
-      } else plaza.put(g, VIEW, duckL, d.x, floats);
+      // Its picture faces right: mirrored, it swims left.
+      const f = toFilm(VIEW, d.x, floats);
+      g.save();
+      g.translate(f.x, 0);
+      g.scale(-1, 1);
+      g.translate(-f.x, 0);
+      plaza.put(g, VIEW, duckL, d.x, floats);
+      g.restore();
       const c = champ(t);
       const sx = shellX(t),
         sy = shellY(t);

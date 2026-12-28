@@ -44,7 +44,7 @@ export const G2 = {
  * Gag 3, the lily pond (LEAD, 26 Dec): close on the bank. The Shellkin
  * sniffs at the edge; a duck paddles up right under its nose and quacks; it
  * flinches back into its shell, and Terradon jumps too; Terradon looks round
- * for it; the shell peeks out; the duck comes back with a second quack and
+ * for it; the shell peeks out; the duck, paddling calmly by, quacks again and
  * it tucks in again; Terradon laughs.
  */
 export const G3 = {
@@ -52,8 +52,8 @@ export const G3 = {
   quack: 0.8,
   tuck: 0.85,
   look: 1.25,
+  paddle: 1.05,
   peek: 2.05,
-  back: 2.3,
   quack2: 2.55,
   tuck2: 2.6,
   laugh: 2.7,
