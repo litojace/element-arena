@@ -172,8 +172,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           ms: 6400,
           camera: {
             // (Near enough that nobody else is in it.)
-            from: { x: 42, y: -29, zoom: 2.15 },
-            to: { x: 42, y: -30, zoom: 2.2 },
+            from: { x: 42, y: -33, zoom: 2.15 },
+            to: { x: 42, y: -34, zoom: 2.2 },
             ms: 6000,
           },
           actors: [
@@ -384,8 +384,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           ms: 4600,
           camera: {
             // (Near enough that nobody else is in it.)
-            from: { x: 6, y: -29, zoom: 2 },
-            to: { x: 8, y: -31, zoom: 2.1 },
+            from: { x: 6, y: -33, zoom: 2 },
+            to: { x: 8, y: -36, zoom: 2.1 },
             ms: 3600,
           },
           actors: [
@@ -454,7 +454,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               // (No `light`: that shadow lies on a floor, and would run down
               // the wall's face.)
               on: "the garden's wall",
-              spot: { x: 35, bottom: 72, height: 14 },
+              spot: { x: 21.5, bottom: 72, height: 14 },
             },
           ],
           sounds: [
