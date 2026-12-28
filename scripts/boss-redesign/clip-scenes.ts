@@ -355,6 +355,17 @@ export const SCENES: Record<string, Scene> = {
       { at: 12, attack: "twin-rush" },
     ],
   },
+  "twins-together": {
+    ...TWINS,
+    words: "What the two do at once: a mirrored charge, a short circuit",
+    seconds: 16,
+    variant: "ascendant",
+    health: 0.3,
+    beats: [
+      { at: 0.4, attack: "mirror-charge" },
+      { at: 8, attack: "short-circuit" },
+    ],
+  },
   "twins-link-near": {
     ...TWINS,
     from: [765, 510],
