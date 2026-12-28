@@ -13,8 +13,8 @@ const WHITE = 0xffffff,
   AMBER = 0xffc987;
 /** A twin that is down is half gone; a solid thing would show its pole, so it is whole by then. */
 const WHOLE = 0.5;
-/** How high Fizz hops, how often (rad/s), and what an angry one adds. */
-const HOPS = { high: 9, pace: 4.2, angry: 1.25 };
+/** How high Fizz hops, how often (rad/s), and how much higher in the last chapter, as it turns. */
+const HOPS = { high: 9, pace: 4.2, angry: 0.25 };
 /** How far into reaching for her he snaps shut. */
 const SHUTS = 0.3;
 
@@ -71,7 +71,7 @@ function lift(q: TwinPose, u: Umbrella, c: TwinCue) {
       c.twin || c.reduced || !awake
         ? 0
         : HOPS.high *
-          (q.phase === 3 ? HOPS.angry : 1) *
+          (1 + (q.phase === 3 ? HOPS.angry * q.turned! : 0)) *
           Math.abs(Math.sin(c.clock * HOPS.pace));
   u.hop = hop;
   q.dy = q.gray > 0.5 ? 0 : leap + hop;
