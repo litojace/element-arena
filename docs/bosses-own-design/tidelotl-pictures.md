@@ -20,19 +20,27 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 
 - **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
   seven new boss posters.
-- **The comics:** chapter 1's teaser card (`tidelotl-shape`) and every panel
-  with the boss draw the axolotl. The marks below are for them.
-- **The carved axolotl idol** in the lagoon's art (`world-art/lagoon-parts.ts`) and in
-  the comics' shallows (`shallows-idol.ts`): Tidelotl's idol, still the old
-  body.
+- **Chapter 1's teaser card** (the last page of `chapter-1-one-night.ts`, picture
+  `tidelotl-shape`): still the axolotl's shape.
+- **Chapter 2's comic:** it takes the raid's rig, so it already draws the crab
+  king, on a page laid out for the axolotl. See "Chapter 2's comic" below.
+- **Stickers `c2-royal`** (eyes shut, laughing, a star) **and `c2-stay`** (sad, two
+  tears): the painted pictures are the axolotl. Their drawing
+  (`story/stickers/paint/sticker-art.ts`) now takes the crab king but poses an
+  axolotl, so repainting them needs new poses first. They are left alone until
+  that is decided.
+- **The carved axolotl idol:** the raid's lagoon (`world-art/lagoon-parts.ts`),
+  the comics' shallows (`shallows-idol.ts`, painted into five of its places)
+  and the story trail's Idol Steps
+  (`story/world/trail/paint/shallows/draw.ts`).
 - **Posters** (`scripts/posters`) and **Instagram**: each with its next round
   for 2.0.
 
 ## Stays as it is
 
-- **Its stickers, and the Tidal aura with two baby axolotls:** players own
-  them, so they keep their drawing and their words. The axolotl's drawing code
-  (`boss-redesign/tidelotl/`) stays for them and for the comics.
+- **The Tidal aura with two baby axolotls:** players own it, so it keeps its
+  drawing and its words. The axolotl's drawing code (`boss-redesign/tidelotl/`)
+  stays too: chapter 1's teaser card is painted with it.
 
 ## Follow by themselves
 
@@ -43,7 +51,42 @@ pictures (`boss-redesign/painted/`), all painted with the rig.
 
 The README (its raid is Lumiwick).
 
+## Chapter 2's comic
+
+Looked at page by page on 28 December, in English at 667 × 375. The crab king is
+on these pages, all in `story/comic/chapters/`:
+
+| File                     | Pages with it                                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `chapter-2-practice.ts`  | `far-below`, `deeper`                                                                                    |
+| `chapter-2-idol.ts`      | `halt`, `familiar`, `not-related`, `my-waves`                                                            |
+| `chapter-2-tide-back.ts` | `everybody-leaves`, `send-them-away`, `nobody-left`, `sorry`, `what-is-it`, `not-the-sea`, `one-more-go` |
+| `chapter-2-night.ts`     | `on-time`, `who-stays`, `come-back`, `coming`                                                            |
+
+What the new body breaks there:
+
+- **`not-the-sea`** (the close-up) cuts it off under the eyes: no mouth, half the
+  picture is castle. The first to fix.
+- **Bubble tails** stop at the towers or the flag on every page where it speaks.
+  `FACE` in `story/comic/cast/tidelotl.ts` still says "gills to chin".
+- **`familiar` and `not-related`**, and the opening's "Are you two related?",
+  joke about Tidefin and Tidelotl looking alike. They no longer do: the story's
+  words need a look, not only the pictures.
+- **The idol** behind it is still a carved axolotl.
+- **`one-more-go`, `come-back`, `who-stays`, `coming`:** small and from the side,
+  its castle is most of it and its face is hard to find.
+- Its poses (sitting, arms up, sliding, frills hanging) in `tidelotl-rig.ts` were
+  written for paws, a tail and frills. The crab king has none of them.
+
+As shares of its drawn box, from the table below, the crab's head is left 0.32,
+right 0.77, top 0.59, bottom 0.98 from the front, and left 0, right 0.41, top 0.58,
+bottom 0.98 from the side, looking left. These are for `FACE`; not tried in the
+game yet. A tail aims halfway down that box, which is its nose: its mouth is at
+0.92 from the front and 0.86 from the side.
+
 ## Its marks, for the comics
+
+A comic draws it at 0.62 of these, times the figure's own scale.
 
 In the battle's pixels at scale 1, held still at rest, its castle whole. `x` is
 from its middle, screen right positive; "up" is above the point on the floor
