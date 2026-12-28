@@ -132,4 +132,14 @@ export const OPENINGS: Record<string, Opening> = {
     focus: 1035,
     colour: token("--el-nature"),
   },
+  // The moments before its first, from scripts/instagram/new-year-reel
+  // (OPENING=1 render.mjs, on claude/instagram-new-year), on its own night.
+  "new-year": {
+    film: "new-year-runup",
+    name: "Happy New Year",
+    line: ["From everyone at the Plaza."],
+    mark: { top: 418, height: 124 },
+    focus: 1090,
+    colour: "#4b62c4",
+  },
 };
