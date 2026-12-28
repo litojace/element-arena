@@ -12,7 +12,7 @@ import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
 import { iconLabel, menuIcon } from "./menu-icons";
 import { t, type MessageKey } from "./i18n";
-import { rewardGoal, rewardName } from "./raid-words";
+import { bossName, rewardGoal, rewardName } from "./raid-words";
 import "./reward-reveal.css";
 
 /**
@@ -109,7 +109,7 @@ export function raidRevealItem(r: RaidReward): RevealItem {
     id: r.id,
     slot: r.slot,
     name: rewardName(r),
-    source: `${boss ? boss.name : t("results.reveal.bossRaids")} · ${rewardGoal(r)}`,
+    source: `${boss ? bossName(boss.id) : t("results.reveal.bossRaids")} · ${rewardGoal(r)}`,
     color: boss?.color,
     title: r.slot === "title" ? r.name : undefined,
   };

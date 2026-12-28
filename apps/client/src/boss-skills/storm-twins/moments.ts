@@ -1,17 +1,17 @@
 // The twins' own moments: a high five for a new chapter, sparks knocked off
-// them, and a flat battery with its springs out when one goes down.
+// them, and what comes off an umbrella when one goes down.
 import { STAND_STEP } from "../../fx-engine";
 import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { flight, thrownRound } from "../kit/thrown";
 import { drawSparks, drawStar } from "./current";
-import { STORM } from "./palette";
 import {
   chestOf,
   isBlue,
   isFirst,
   type Point,
+  tipOf,
   TWIN_FEET,
   twinAt,
 } from "./twins";
@@ -89,67 +89,71 @@ function chapter(stage: Stage, m: Moment) {
     up,
   );
 }
-function beaten(stage: Stage, m: Moment) {
-  const x = m.x,
-    y = m.y + TWIN_FEET,
-    left = 1 - smooth((m.age - 2) / 0.55),
-    [cell, ...springs] = thrownRound(
-      x,
-      y,
-      26,
-      stage.low ? 3 : 5,
-      [60, 150],
-      [210, 330],
-      m.seed,
-    );
-  for (const [i, t] of springs.entries()) {
-    const now = flight(t, m.age);
-    stage.put(now.landed ? "spring-0" : "spring-1", now.x, now.y, now.up, {
-      scale: 0.85 + 0.1 * (i % 3),
-      turn: now.still ? 1.4 : now.turn,
-      alpha: left,
+/** What comes off a beaten umbrella (scripts/boss-skills/paint/umbrella.ts). */
+const OFF_IT = { rib: "wreck-0", cap: "wreck-1", drop: "wreck-2" };
+/** Each of the two falls apart its own way. */
+const seedOf = (stage: Stage, m: Moment) => m.seed + (isBlue(stage) ? 71 : 0);
+/** The rain it was full of: gone where it lands. */
+function drops(stage: Stage, m: Moment) {
+  const { x, y, age } = m;
+  const count = stage.low ? 5 : 12;
+  for (const [i, t] of thrownRound(
+    x,
+    y + TWIN_FEET,
+    30,
+    count,
+    [70, 190],
+    [190, 340],
+    seedOf(stage, m) + 9,
+  ).entries()) {
+    const now = flight(t, age),
+      was = flight(t, Math.max(0, age - 0.03));
+    if (now.landed) continue;
+    stage.put(OFF_IT.drop, now.x, now.y, now.up + 30, {
+      scale: 0.5 + 0.12 * (i % 3),
+      // Its point trails behind it.
+      turn:
+        Math.atan2(now.y - now.up - was.y + was.up, now.x - was.x) - TAU / 4,
+      alpha: smooth(age / 0.08),
     });
   }
-  // The flat battery drops out and lies there.
-  const now = flight(cell, m.age);
-  stage.put("battery-2", now.x, now.y, now.up + 8, {
-    scale: 0.84,
-    turn: mix(0, TAU / 4 + 0.16, clamp(m.age / 0.7)),
-    tint: 0x8390a8,
-    alpha: left,
-    depth: now.still ? LYING + 0.004 : undefined,
-  });
-  // One last curl of smoke from it.
-  const smoke = m.age - 0.75;
-  if (smoke > 0 && !stage.calm) {
-    const g = stage.fx.solid,
-      points = Array.from({ length: 12 }, (_, i) => {
-        const h = i * 6 * smooth(smoke / 0.5);
-        return {
-          x: now.x + Math.sin(i * 0.62 - smoke * 3) * (2 + i * 0.8),
-          y: now.y - 10 - h - smoke * 10,
-        };
-      }),
-      show = smooth(smoke / 0.3) * (1 - smooth((smoke - 0.7) / 0.7));
-    g.lineStyle(7, STORM.rubber[2], 0.5 * show).strokePoints(points);
-    g.lineStyle(3, STORM.dust, 0.75 * show).strokePoints(points);
-  }
-  drawSparks(
-    stage,
-    thrownRound(
-      x,
-      y,
-      30,
-      stage.low ? 6 : 14,
-      [90, 260],
-      [120, 300],
-      m.seed + 9,
-    ),
-    m.age,
-    0.8,
-    isBlue(stage),
-    chestOf(stage),
+}
+/** One last little spark, off the end of its rod. */
+function lastSpark(stage: Stage, m: Moment) {
+  const show = smooth(m.age / 0.08) * (1 - smooth((m.age - 0.16) / 0.3));
+  if (show <= 0.01) return;
+  const tip = tipOf(stage) ?? { x: m.x, y: m.y - chestOf(stage) * 2 };
+  drawStar(
+    stage.fx.solid,
+    tip.x,
+    tip.y,
+    mix(8, 22, easeOut(m.age / 0.2)),
+    show,
   );
+}
+/** It is done: a rib springs out of it bent, a cap pops off another, the rain falls out. */
+function beaten(stage: Stage, m: Moment) {
+  const left = 1 - smooth((m.age - 2) / 0.55),
+    [cap, ...ribs] = thrownRound(
+      m.x,
+      m.y + TWIN_FEET,
+      26,
+      stage.low ? 2 : 3,
+      [70, 150],
+      [210, 330],
+      seedOf(stage, m),
+    );
+  for (const [i, t] of [cap, ...ribs].entries()) {
+    const now = flight(t, m.age);
+    stage.put(i ? OFF_IT.rib : OFF_IT.cap, now.x, now.y, now.up + 5, {
+      scale: i ? 0.95 : 0.85,
+      turn: now.still && !i ? TAU / 4 : now.turn,
+      alpha: left,
+      depth: now.still ? LYING + 0.004 : undefined,
+    });
+  }
+  drops(stage, m);
+  lastSpark(stage, m);
 }
 export function drawMoment(stage: Stage, m: Moment) {
   if (m.kind === "chapter") return chapter(stage, m);

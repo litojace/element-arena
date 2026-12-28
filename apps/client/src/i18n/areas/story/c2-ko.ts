@@ -39,9 +39,9 @@ const lines: Lines<typeof storyC2> = {
     "게다가 바다가 자꾸 흔들려요. 차가 다 쏟아지네요.",
   "story.ch2.opening.decree": "왕실의 명이다!\n밀물. 지금 당장.",
   "story.ch2.opening.sameSeal":
-    "그거 Tidelotl 도장이에요. 이런 걸 우물마다 다 보내요.",
+    "그거 Crabalot 도장이에요. 이런 걸 우물마다 다 보내요.",
   "story.ch2.opening.keeper":
-    "Tidelotl이 여기 키퍼예요. 우리 음, “레”를 지키죠.",
+    "Crabalot이 여기 키퍼예요. 우리 음, “레”를 지키죠.",
   "story.ch2.opening.sulks":
     "걔가 삐치면 바다가 통째로 삐쳐요. 이번 주엔 스스로 왕이 됐고요.",
   "story.ch2.opening.alone": "제가 처리할게요. 혼자서요.",
@@ -64,7 +64,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.allOfThem":
     "하나도 빠짐없이 다 있어요! 정말 보물 같은 분이네요. 차 마시고 가요, 꼭.",
   "story.ch2.pearls.offAlone":
-    "진주는 끝! 이제 Tidelotl 만나러 갈게요. 혼자서요!",
+    "진주는 끝! 이제 Crabalot 만나러 갈게요. 혼자서요!",
   "story.ch2.wreck.theScroll":
     "저 바깥은 물살이 세더라고요. 돌아온 건, 음… 두루마리 때문이에요.",
   "story.ch2.wreck.youHaveIt": "두루마리는 들고 있잖아요.",
@@ -90,12 +90,12 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.together":
     "좋은 대련이었어요. 같이 타요. Puddle한테는 비밀이에요.",
   "story.ch2.ice.theWayDown":
-    "미끄럼틀은 갈대밭까지 이어졌어요. Tidelotl의 신전 근처였죠.",
-  "story.ch2.ice.notMean": "Tidelotl은 나쁜 애가 아니에요.",
+    "미끄럼틀은 갈대밭까지 이어졌어요. Crabalot의 신전 근처였죠.",
+  "story.ch2.ice.notMean": "Crabalot은 나쁜 애가 아니에요.",
   "story.ch2.ice.floods":
     "그런데 자꾸 해변을 물바다로 만들어서 아무도 못 있어요.",
   "story.ch2.ice.alone":
-    "그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 그건 너무 춥잖아요.",
+    "그래서 다들 떠났어요. 이제 Crabalot 혼자예요. 그건 너무 춥잖아요.",
   "story.ch2.reeds.snoring": "잠깐만요. 이 이끼… 코 골고 있어요?",
   "story.ch2.reeds.theNote":
     "이끼에 쪽지가 꽂혀 있네요. “나한테 대련 한판 빚졌네. Terradon.”",
@@ -108,7 +108,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.bubbles.myFace":
     "저건 제 얼굴이에요. 아주 무례한 애한테 붙어 있네요.",
   "story.ch2.bubbles.learned":
-    "Tidelotl 옆에 너무 오래 있어서 거품 기술을 배웠나 봐요.",
+    "Crabalot 옆에 너무 오래 있어서 거품 기술을 배웠나 봐요.",
   "story.ch2.bubbles.watch": "저쪽은 저네요. 근데 제가 더 빨라요. 잘 봐요.",
   "story.ch2.bubbles.littleHelp": "…알았어요. 좀 도와줄래요?",
   "story.ch2.marsh.poppedThose": "저한테 날아오던 거품, 다 터뜨려 줬죠.",
@@ -121,9 +121,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.nowTwo": "…잠깐. 왜 둘이 됐죠?",
   "story.ch2.marsh.see": "봤느냐?\n너희 때문에 더 심해졌다.",
   "story.ch2.marsh.leftTwo":
-    "대련을 하면 에코가 남아요. 이번엔 둘이요. Tidelotl 말이 반은 맞네요.",
+    "대련을 하면 에코가 남아요. 이번엔 둘이요. Crabalot 말이 반은 맞네요.",
   "story.ch2.practice.iceRoad":
-    "Glacelle이 물 위에 얼음길을 만들었어요. Tidelotl의 신전까지요.",
+    "Glacelle이 물 위에 얼음길을 만들었어요. Crabalot의 신전까지요.",
   "story.ch2.practice.halt": "멈춰라! …아니야. 멈춰라! …더 굵게. 멈춰라.",
   "story.ch2.practice.itsPracticing": "…연습하고 있네요.",
   "story.ch2.practice.nobodyLaugh": "아무도 웃지 마요.",
@@ -166,14 +166,14 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "물 건너 잉크병 정원의 등불이 하나씩 꺼졌어요. 그러더니 깜깜해졌어요.",
   "story.ch2.night.longerSlide":
-    "둘이 다녀와요. 누군가는 Tidelotl한테 더 긴 미끄럼틀을 만들어 줘야죠.",
+    "둘이 다녀와요. 누군가는 Crabalot한테 더 긴 미끄럼틀을 만들어 줘야죠.",
   "story.ch2.night.comeBack": "왕실의 명이다. 꼭 돌아와라! …제발.",
   "story.ch2.night.coming": "…같이 갈래요?",
   "story.keeper.panicking": "{title} · 패닉 중",
   "story.keeper.atPeace": "{title} · 이제 안심",
-  "story.encore.c2-t8": "Tidelotl의 공격이 50% 더 아파요.",
+  "story.encore.c2-t8": "Crabalot의 공격이 50% 더 아파요.",
   "story.win.c2-t8":
-    "Tidelotl을 섬으로 유인해 좌초시켜요. 그다음 친구들과 왕이 갇힌 거품을 터뜨려요.",
+    "Crabalot을 섬으로 유인해 좌초시켜요. 그다음 친구들과 왕이 갇힌 거품을 터뜨려요.",
   "story.keeper.kingsBubble": "왕의 거품 터뜨리기: 한 명당 세 번씩!",
   "story.line.c2TidefinHoldStill": "Tidefin: 공격을 계속 연타해요! 지금 가요!",
   "story.line.c2GlacelleHoldStill":
@@ -184,7 +184,7 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2TidefinOut": "Tidefin: 나왔다! 고마워요!",
   "story.line.c2GlacelleOut": "Glacelle: 안이 춥네요. 고마워요.",
   "story.line.c2Again": "Tidefin: 다시요. 더 빠르게.",
-  "story.line.c2TideBack": "Tidelotl이 바닷물을 돌아오게 해 줬어요.",
+  "story.line.c2TideBack": "Crabalot이 바닷물을 돌아오게 해 줬어요.",
   "story.name.c2-t1": "안녕, 빠르네",
   "story.name.c2-t2": "밀물보다 먼저, 진주",
   "story.name.c2-t3": "거센 물살",
@@ -205,7 +205,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t5": "Tidefin이 갇혔어요. 그쪽으로 날아가는 거품을 터뜨려요.",
   "story.why.c2-t8": "왕은 모두 나가래요. 남아서 무슨 일인지 알아봐요.",
   "story.sofar.c2.one":
-    "Tidelotl은 다들 떠날까 봐 물로 먼저 내쫓았어요. 우리는 남았어요.",
+    "Crabalot은 다들 떠날까 봐 물로 먼저 내쫓았어요. 우리는 남았어요.",
   "story.sofar.c2.two":
     "흔들림은 바다에서 온 게 아니에요. 옛 쪽지엔 “정원사에게 물어볼 것”.",
 };

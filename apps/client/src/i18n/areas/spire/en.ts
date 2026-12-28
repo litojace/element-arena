@@ -324,10 +324,10 @@ export const spire = {
   "spire.zone.1.bossReads":
     "Eruptions land where you usually dodge, standing still to attack draws a stomp, a slam may turn into another attack halfway (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.2.name": "Lagoon",
-  "spire.zone.2.ascendant": "Ascendant Tidelotl",
-  "spire.zone.2.guide": "Tidelotl's raid, step by step",
+  "spire.zone.2.ascendant": "Ascendant Crabalot",
+  "spire.zone.2.guide": "Crabalot's raid, step by step",
   "spire.zone.2.bossLead":
-    "Tidelotl, evolved. Its raid's rules still hold (lure its dive onto an island, share the islands when the tide rises, pop bubbles), pushed further: new attacks, combos and fewer openings.",
+    "Crabalot, evolved. Its raid's rules still hold (lure its dive onto an island, share the islands when the tide rises, pop bubbles), pushed further: new attacks, combos and fewer openings.",
   "spire.zone.2.bossReads":
     "Geysers rise where you usually dodge, standing still to attack draws a Geyser Line, a dive may sink away and become geysers (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.3.name": "Lantern Yard",
@@ -498,7 +498,7 @@ export const spire = {
   "spire.mechanic.eruption.borrowed": "Cragmuff's eruptions",
   "spire.mechanic.eruption.hint": "they chase you: keep moving",
   "spire.mechanic.eruption.cue": "Eruptions chase you — keep moving!",
-  "spire.mechanic.bubbles.borrowed": "Tidelotl's bubble volleys",
+  "spire.mechanic.bubbles.borrowed": "Crabalot's bubble volleys",
   "spire.mechanic.bubbles.hint":
     "weave between the slow bubbles or pop them: a hit roots you",
   "spire.mechanic.bubbles.cue": "Bubbles coming — weave through or pop them!",

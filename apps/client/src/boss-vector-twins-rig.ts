@@ -28,9 +28,11 @@ import { mixed, through } from "./boss-redesign/kit/tint";
 import { fxFor } from "./fx-engine";
 import type { Phase } from "./boss-vector-grumble";
 import type { FaceView } from "./boss-vector-face";
+import type { JoinCue } from "./boss-redesign/twins/skeleton";
 import {
   packTwinPieces,
   paintTwinPieces,
+  TWINS_SCALE,
   twinPlacements,
   twinPose,
   twinTurn,
@@ -38,9 +40,8 @@ import {
   type TwinCue,
   type TwinIndex,
 } from "./boss-vector-twins";
+export { TWINS_SCALE };
 
-/** World pixels per rig unit: as tall as the painted twins were. */
-export const TWINS_SCALE = 1.15;
 /** Texture pixels per world pixel: sharp on 2× screens and close cameras. */
 const Q = 2;
 const PX = TWINS_SCALE * Q;
@@ -89,8 +90,12 @@ export const prewarmAtlas = (scene: Phaser.Scene, phase: Phase) => {
 const design = () => bossRedesignOf("storm-twins");
 /** Does their own page have the shade on the floor? */
 export const twinsCastShade = () => !!design()?.build.shade;
-/** Beaten, a redesign's Fizz ends up on Crackle, and is drawn over it. */
-export const twinsJoin = () => !!design()?.build.joins;
+/** Is a redesign's Fizz on Crackle now, and so drawn over him? */
+export function twinsJoin(cue: JoinCue) {
+  const joins = design()?.build.joins;
+  if (!cue.partner || !joins) return false;
+  return joins === true ? cue.dead : joins(cue);
+}
 const designPage = (): DesignPage | undefined => {
   const drawn = design();
   return (
@@ -180,9 +185,9 @@ function dropOtherAtlases(scene: Phaser.Scene, phase: Phase) {
   }
 }
 
-/** From a beaten twin to the other, where both are drawn on one layer. */
+/** From a twin to the other, where both are drawn on one layer. */
 function partnerOn(g: Phaser.GameObjects.Graphics, o: VectorTwinLook) {
-  const other = o.dead && rigs.get(g)?.get(o.twin ? 0 : 1)?.ground;
+  const other = rigs.get(g)?.get(o.twin ? 0 : 1)?.ground;
   return other ? { x: other.x - o.x, y: other.y - o.y } : undefined;
 }
 /**
@@ -201,8 +206,7 @@ export function paintVectorTwin(
   const rig = rigs.get(g)?.get(twin) ?? createRig(g, twin);
   rig.ground = { x: look.x, y: look.y };
   const o = { ...look, partner: look.partner ?? partnerOn(g, look) },
-    // Beaten, a Fizz that ends up on Crackle is over it.
-    lift = !twin && o.partner && twinsJoin() ? 0.0005 : 0;
+    lift = !twin && twinsJoin(o) ? 0.0005 : 0;
   const dt = clamp(o.clock - rig.clock, 0, 0.1);
   const first = rig.facing === undefined;
   const turn = twinTurn(o.angle, rig.facing, rig.yaw, dt, first || o.reduced);
@@ -243,7 +247,12 @@ export function paintVectorTwin(
   const seen = new Set<string>();
   const images =
     build?.shade && shade
-      ? overShade(placed.placements, shade, 1, FLOATING)
+      ? overShade(
+          placed.placements,
+          shade,
+          1,
+          build.shade === true ? FLOATING : build.shade,
+        )
       : placed.placements;
   for (const p of withCells(images, sheet.splits)) {
     const piece = sheet.find(p.piece);
@@ -266,23 +275,26 @@ export function paintVectorTwin(
       .setRotation(p.rot)
       .setScale(p.sx / (piece?.q ?? Q), p.sy / (piece?.q ?? Q))
       .setAlpha(clamp(p.alpha))
-      .setTint(p.glow ? 0xffffff : tintOf(p.piece));
+      .setTint(
+        p.glow ? 0xffffff : through(tintOf(p.piece), p.tint ?? 0xffffff),
+      );
   }
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
   rig.actor.sort("vz");
   const head = { x: at.x + placed.head.x * S, y: at.y + placed.head.y * S },
     core = { x: at.x + placed.core.x * S, y: at.y + placed.core.y * S };
-  /** Where its current leaves it, turned and tilted with its bell. */
-  const plugOf = () => {
-    const from = build?.plug?.(twin, rig.yaw + P.yaw);
-    if (!from) return undefined;
+  /** A place on it, given from its bell's middle, turned and tilted with it. */
+  const placeOf = (from: { x: number; y: number }) => {
     const [c, s] = [Math.cos(P.roll) * S, Math.sin(P.roll) * S];
     return {
       x: head.x + from.x * c - from.y * s,
       y: head.y + from.x * s + from.y * c,
     };
   };
+  const plug = build?.plug?.(twin, rig.yaw + P.yaw),
+    rim = build?.rim?.(twin),
+    crook = build?.crook?.(twin, P, rig.yaw + P.yaw);
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead && !o.down) {
@@ -303,7 +315,14 @@ export function paintVectorTwin(
   noteBossAnchors(
     scene,
     "storm-twins",
-    { head, core, plug: plugOf(), facing: turn.facing },
+    {
+      head,
+      core,
+      plug: plug && placeOf(plug),
+      rim: rim && { ...placeOf(rim), wide: rim.wide * S },
+      crook: crook && placeOf(crook),
+      facing: turn.facing,
+    },
     twin,
   );
   return { head, core };

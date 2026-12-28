@@ -1215,7 +1215,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "더블 신화",
   "shop.title.founder": "창립 멤버",
   "shop.title.cragmuff-s-bestie": "Cragmuff의 베프",
-  "shop.title.tidelotl-s-bestie": "Tidelotl의 베프",
+  "shop.title.tidelotl-s-bestie": "Crabalot의 베프",
   "shop.title.inkpurr-s-bestie": "Inkpurr의 베프",
   "shop.title.snoozaku-s-bestie": "Snoozaku의 베프",
   "shop.title.prismell-s-bestie": "Prismell의 베프",

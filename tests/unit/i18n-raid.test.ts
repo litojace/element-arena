@@ -1,3 +1,4 @@
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { afterEach, describe, expect, it } from "vitest";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { raidData } from "../../apps/client/src/i18n/areas/raid/data-en";
@@ -22,7 +23,7 @@ import { meters } from "../../packages/shared/src/units";
 import { setLocale } from "../../apps/client/src/i18n";
 import { raidGuideScene } from "../../apps/client/src/raid-guide-art";
 import { raidRiteBuffPicture } from "../../apps/client/src/raid-rite-art";
-import { raidPerk } from "../../apps/client/src/raid-words";
+import { bossName, raidPerk } from "../../apps/client/src/raid-words";
 import {
   DREAM_RUNE_NAMES,
   SOMNARA,
@@ -74,9 +75,9 @@ describe("raid lines follow the shared data", () => {
     ]);
     expect(keys("raid.attack.").sort()).toEqual(want.sort());
     for (const [id, a] of Object.entries(RAID_ATTACKS)) {
-      expect(en[`raid.attack.${id}`]).toBe(a.name);
-      expect(en[`raid.attack.${id}.summary`]).toBe(a.summary);
-      expect(en[`raid.attack.${id}.tip`]).toBe(a.tip);
+      expect(en[`raid.attack.${id}`]).toBe(shownBossWords(a.name));
+      expect(en[`raid.attack.${id}.summary`]).toBe(shownBossWords(a.summary));
+      expect(en[`raid.attack.${id}.tip`]).toBe(shownBossWords(a.tip));
     }
   });
 
@@ -84,9 +85,9 @@ describe("raid lines follow the shared data", () => {
     expect(keys("raid.info.")).toHaveLength(RAID_BOSS_ORDER.length * 3);
     for (const id of RAID_BOSS_ORDER) {
       const b = RAID_BOSSES[id];
-      expect(en[`raid.info.${id}.epithet`]).toBe(b.epithet);
-      expect(en[`raid.info.${id}.signature`]).toBe(b.signature);
-      expect(en[`raid.info.${id}.blurb`]).toBe(b.blurb);
+      expect(en[`raid.info.${id}.epithet`]).toBe(shownBossWords(b.epithet));
+      expect(en[`raid.info.${id}.signature`]).toBe(shownBossWords(b.signature));
+      expect(en[`raid.info.${id}.blurb`]).toBe(shownBossWords(b.blurb));
     }
   });
 
@@ -100,9 +101,9 @@ describe("raid lines follow the shared data", () => {
         raidChapters(id, variant).forEach((c, i) => {
           const k = `${base}.${i + 1}`;
           want.push(k, `${k}.objective`, `${k}.detail`);
-          expect(en[k], k).toBe(c.name);
-          expect(en[`${k}.objective`], k).toBe(c.objective);
-          expect(en[`${k}.detail`], k).toBe(c.detail);
+          expect(en[k], k).toBe(shownBossWords(c.name));
+          expect(en[`${k}.objective`], k).toBe(shownBossWords(c.objective));
+          expect(en[`${k}.detail`], k).toBe(shownBossWords(c.detail));
         });
       }
     expect(keys("raid.chapter.").sort()).toEqual(want.sort());
@@ -115,7 +116,9 @@ describe("raid lines follow the shared data", () => {
       for (const [fighter, perk] of Object.entries(raidPerksOf(id))) {
         if (!perk) continue;
         perks.push(`raid.perk.${id}.${fighter}`);
-        expect(en[`raid.perk.${id}.${fighter}`]).toBe(perk.text);
+        expect(en[`raid.perk.${id}.${fighter}`]).toBe(
+          shownBossWords(perk.text),
+        );
         skills.add(perk.skill);
       }
     expect(keys("raid.perk.").sort()).toEqual(perks.sort());
@@ -141,15 +144,19 @@ describe("raid lines follow the shared data", () => {
       expect(en[`raid.reward.${r.id}`]).toBe(r.name);
       if (r.slot !== "title") {
         want.push(`raid.reward.${r.id}.description`);
-        expect(en[`raid.reward.${r.id}.description`]).toBe(r.description);
+        expect(en[`raid.reward.${r.id}.description`]).toBe(
+          shownBossWords(r.description),
+        );
       }
       const shared = SHARED_GOALS.find(([shape]) => shape.test(r.goal));
       if (shared) {
         const m = shared[0].exec(r.goal)!;
-        expect(fill(en[shared[1]], { ...m.groups }), r.id).toBe(r.goal);
+        expect(fill(en[shared[1]], { ...m.groups }), r.id).toBe(
+          shownBossWords(r.goal),
+        );
       } else {
         want.push(`raid.reward.${r.id}.goal`);
-        expect(en[`raid.reward.${r.id}.goal`]).toBe(r.goal);
+        expect(en[`raid.reward.${r.id}.goal`]).toBe(shownBossWords(r.goal));
       }
     }
     expect(keys("raid.reward.").sort()).toEqual(want.sort());
@@ -206,9 +213,9 @@ describe("raid lines follow the shared data", () => {
       "storm-twins": ASCENDANT_STORM_TWINS,
     } as const;
     for (const id of RAID_BOSS_ORDER)
-      expect(
-        fill(en["raid.brief.ascendant"], { boss: RAID_BOSSES[id].name }),
-      ).toBe(forms[id].name);
+      expect(fill(en["raid.brief.ascendant"], { boss: bossName(id) })).toBe(
+        shownBossWords(forms[id].name),
+      );
   });
 
   it("tells a lone raider the dream's real seconds", () => {

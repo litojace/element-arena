@@ -1,3 +1,4 @@
+import { raidBossTitle } from "../raid-words";
 import { MASTERY_TIERS } from "../../../../packages/shared/src/accounts";
 import {
   type Ability,
@@ -2124,7 +2125,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         opponent.raidBoss && state?.raid
           ? state.raid.boss === "storm-twins"
             ? opponent.name
-            : state.raid.name
+            : raidBossTitle(state.raid)
           : CHARACTERS[opponent.character].name,
       );
       const css = this.scale.zoom;

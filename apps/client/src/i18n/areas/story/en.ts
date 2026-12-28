@@ -109,7 +109,7 @@ export const story = {
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
   "story.goal.dodgeBorrowed": "Never get hit by the captain's borrowed move",
   "story.goal.pillars.grumblecrag": "Bait the charge into {n} pillars",
-  "story.goal.pillars.tidewyrm": "Strand Tidelotl on an island ×{n}",
+  "story.goal.pillars.tidewyrm": "Strand Crabalot on an island ×{n}",
   "story.goal.pillars.gloomshade": "Relight lanterns yourself ×{n}",
   "story.goal.pillars.somnara": "Step the right runes yourself ×{n}",
   "story.goal.pillars.prismatail":
@@ -117,7 +117,7 @@ export const story = {
   "story.goal.pillars.emberwing": "Light braziers yourself ×{n}",
   "story.goal.pillars.storm-twins": "Cancel your polarity mark ×{n}",
   "story.goal.feat.grumblecrag": "Every charge hits a pillar (3+ charges)",
-  "story.goal.feat.tidewyrm": "Strand Tidelotl 4 times",
+  "story.goal.feat.tidewyrm": "Strand Crabalot 4 times",
   "story.goal.feat.gloomshade": "Never hit a copy yourself",
   "story.goal.feat.somnara": "Solve a dream with no wrong runes or timeouts",
   "story.goal.feat.prismatail": "Shatter the shield within 8s, 3 times",

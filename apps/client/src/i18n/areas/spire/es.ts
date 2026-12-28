@@ -271,10 +271,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "Las erupciones caen donde sueles esquivar, atacar sin moverte atrae un pisotón, un golpe puede volverse otro ataque a la mitad (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.2.name": "Laguna",
-  "spire.zone.2.ascendant": "Tidelotl Ascendido",
-  "spire.zone.2.guide": "El raid de Tidelotl, paso a paso",
+  "spire.zone.2.ascendant": "Crabalot Ascendido",
+  "spire.zone.2.guide": "El raid de Crabalot, paso a paso",
   "spire.zone.2.bossLead":
-    "Tidelotl, evolucionado. Las reglas de su raid siguen igual (atrae su zambullida a una isla, compartan las islas cuando sube la marea, revienta las burbujas), pero más intensas: ataques nuevos, combos y menos oportunidades de atacar.",
+    "Crabalot, evolucionado. Las reglas de su raid siguen igual (atrae su zambullida a una isla, compartan las islas cuando sube la marea, revienta las burbujas), pero más intensas: ataques nuevos, combos y menos oportunidades de atacar.",
   "spire.zone.2.bossReads":
     "Los géiseres brotan donde sueles esquivar, atacar sin moverte atrae una Fila de Géiseres, una zambullida puede hundirse y volverse géiseres (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.3.name": "Patio de Faroles",
@@ -437,7 +437,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.hint": "te persiguen: no dejes de moverte",
   "spire.mechanic.eruption.cue":
     "¡Las erupciones te persiguen, no te detengas!",
-  "spire.mechanic.bubbles.borrowed": "los bombardeos de burbujas de Tidelotl",
+  "spire.mechanic.bubbles.borrowed": "los bombardeos de burbujas de Crabalot",
   "spire.mechanic.bubbles.hint":
     "esquiva las burbujas lentas o reviéntalas: si te pegan, te inmovilizan",
   "spire.mechanic.bubbles.cue": "¡Vienen burbujas, esquívalas o reviéntalas!",

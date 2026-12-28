@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":
-    "Bé phích cắm tăng động và bé ổ điện quạu quọ, bạn thân cứ gặp là xẹt lửa. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
+    "Bé dù tăng động và bé dù ướt nhẹp quạu quọ, bạn thân cứ gặp là xẹt lửa. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
 
   "raid.chapter.grumblecrag.1": "Đánh thức ngọn núi",
   "raid.chapter.grumblecrag.1.objective": "Dụ cú húc vào cột. Nhảy qua cú dậm.",
@@ -335,7 +335,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1.objective":
     "Dắt cú lặn lên đảo. Nhảy qua sóng thấp.",
   "raid.chapter.tidewyrm.1.detail":
-    "Khi gợn sóng bám theo, dắt nó lên đảo rồi bước ra: Tidelotl trồi lên mắc cạn trên đất khô, mở toang cho bạn đánh. Nhảy qua sóng thấp và luồn qua bong bóng.",
+    "Khi gợn sóng bám theo, dắt nó lên đảo rồi bước ra: Crabalot trồi lên mắc cạn trên đất khô, mở toang cho bạn đánh. Nhảy qua sóng thấp và luồn qua bong bóng.",
   "raid.chapter.tidewyrm.2": "Triều Đổi",
   "raid.chapter.tidewyrm.2.objective":
     "Chia nhau đảo. Chọc bạn bè ra khỏi bong bóng.",
@@ -540,7 +540,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.pangrove":
     "Khi ở dưới đất (Đào Hầm), Mưa Đá bay qua đầu bạn.",
   "raid.perk.tidewyrm.voltkit":
-    "Đòn đánh lên Tidelotl đang mắc cạn cộng thêm choáng.",
+    "Đòn đánh lên Crabalot đang mắc cạn cộng thêm choáng.",
   "raid.perk.tidewyrm.cindrake":
     "Đáp cạnh Ngục Bong Bóng là chọc vỡ nó một phát.",
   "raid.perk.tidewyrm.tidefin":
@@ -551,11 +551,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "Chọc vỡ mọi bong bóng nơi vụ nổ đáp xuống, kể cả Ngục Bong Bóng.",
   "raid.perk.tidewyrm.glacelle":
-    "Nở hoa trên Tidelotl đang mắc cạn là đóng băng nó ở đó lâu thêm 2 giây.",
+    "Nở hoa trên Crabalot đang mắc cạn là đóng băng nó ở đó lâu thêm 2 giây.",
   "raid.perk.tidewyrm.pangrove":
-    "Bám vào Tidelotl đang mắc cạn cộng thêm choáng.",
+    "Bám vào Crabalot đang mắc cạn cộng thêm choáng.",
   "raid.perk.tidewyrm.mossloth":
-    "Mầm Cây nổ cạnh Tidelotl đang mắc cạn giữ nó mắc cạn thêm 1 giây.",
+    "Mầm Cây nổ cạnh Crabalot đang mắc cạn giữ nó mắc cạn thêm 1 giây.",
   "raid.perk.gloomshade.voltkit":
     "Thắp sáng mặt đất quanh cây cột, lộ ra bóng thật.",
   "raid.perk.gloomshade.lumoth":
@@ -648,7 +648,7 @@ const lines: Lines<typeof raidData> = {
     "Đứng trên đám mây giông bồng bềnh, một tia sét vàng và một tia sét xanh lượn quanh",
   "raid.reward.twin-spark": "Song Tia Lửa",
   "raid.reward.twin-spark.description":
-    "Phích cắm gặp đúng ổ điện, tia lửa bắn tung tóe",
+    "Hai cây dù chạm mũi, tia lửa bắn tung tóe",
   "raid.reward.twin-spark.goal":
     "Kỳ tích: hạ cả hai đứa cách nhau không quá 2 giây",
   "raid.reward.flashpoint": "Điểm Bùng Nổ",
@@ -742,12 +742,12 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.splashdown.description":
     "Con sóng dâng lên rồi vỡ tung bọt nước sau lưng bạn",
   "raid.reward.splashdown.goal":
-    "Kỳ tích: cho Tidelotl mắc cạn 4 lần trong một trận",
+    "Kỳ tích: cho Crabalot mắc cạn 4 lần trong một trận",
   "raid.reward.flash-flood": "Lũ Quét",
   "raid.reward.lone-current": "Dòng Chảy Cô Độc",
   "raid.reward.shipwright": "Thợ Đóng Tàu",
   "raid.reward.shipwright.goal":
-    "Cho Tidelotl mắc cạn 30 lần (thắng hay thua đều tính)",
+    "Cho Crabalot mắc cạn 30 lần (thắng hay thua đều tính)",
   "raid.reward.lightbringer": "Người Mang Ánh Sáng",
   "raid.reward.dusk-colors": "Kẻ Dạo Hoàng Hôn",
   "raid.reward.moonlit-skin": "Lữ Khách Ánh Trăng",

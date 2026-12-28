@@ -5,7 +5,6 @@ import {
   twinPose,
   type TwinCue,
 } from "../../apps/client/src/boss-vector-twins";
-import { bossRedesignOf } from "../../apps/client/src/boss-redesign/registry";
 import { TWINS_PLUG } from "../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { FINALE } from "../../apps/client/src/boss-redesign/twins-plug/finale";
 import { AT_REST, MOVES } from "../../scripts/boss-redesign/page/twins-moves";
@@ -42,10 +41,6 @@ const beaten = (twin: 0 | 1, deadAge: number, more: Asked = {}): Asked => ({
 });
 
 describe("the twins as a plug and its outlet", () => {
-  it("is what the game draws the twins in", () => {
-    expect(bossRedesignOf("storm-twins")).toBe(TWINS_PLUG);
-  });
-
   it("paints every piece they move with, plugged in or not", () => {
     const painted = new Set(TWINS_PLUG.pieces().map((p) => p.name)),
       missing = new Set<string>();

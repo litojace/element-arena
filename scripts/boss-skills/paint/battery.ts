@@ -1,5 +1,5 @@
 // The twins' batteries: a + half and a − half that snap into a whole one, the
-// dock that holds a half's other, and the spring out of a flat one.
+// dock that holds a half's other.
 import type { Sculpture } from "./sculptor";
 import { LINE, STORM } from "./storm";
 
@@ -63,22 +63,4 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){float l=lightOn(n);
  vec3 c=shaded(l*.8,RUBBER0,RUBBER1,RUBBER2,RUBBER3);
  float s=signOn(p.xy,19.,5.6,1.-uT);
  return vec4(s>1.5?NIGHT:s>.5?own(.8,uT):c,1.);}`,
-};
-
-/** The spring out of a flat battery: pressed, then sprung. */
-export const spring: Sculpture = {
-  name: "spring",
-  width: 48,
-  height: 70,
-  ax: 24,
-  ay: 58,
-  ink: LINE,
-  inkWidth: 1.2,
-  frames: [16, 44].map((t) => ({ t, seed: 1 })),
-  form: `${STORM}
-float map(vec3 p){vec3 q=facing(p,0.);q.yz=rot(-.42)*q.yz;float h=-q.y,a=atan(q.z,q.x)/TURN,pitch=uT/4.5,d=1e3;gId=1.;
- float k=clamp(round(h/pitch-a),0.,4.);
- for(int i=-1;i<=1;i++){float at=clamp((k+float(i)+a)*pitch,0.,uT);d=min(d,length(vec2(length(q.xz)-10.+3.*at/uT,h-at)));}
- return (d-2.3)*.75;}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(metal(n,v,IRON0,IRON1,IRON2,IRON3),1.);}`,
 };
