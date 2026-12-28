@@ -94,7 +94,7 @@ function slowArms(t: number): ArmPose[] {
     ease(t, SLOTH.raises, SLOTH.raises + 0.75) *
     (1 - ease(t, SLOTH.lands - 0.1, SLOTH.lands + 0.9));
   return [
-    { arm: "armL", paw: { turn: mix(0.1, 1.95, up) }, elbow: 1 },
+    { arm: "armL", paw: { turn: mix(0.42, 1.95, up) }, elbow: 1 },
     { arm: "armR", paw: { turn: mix(0.1, 1.62, up) }, elbow: 1 },
   ];
 }

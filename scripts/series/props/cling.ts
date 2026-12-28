@@ -8,13 +8,17 @@
  * Drawn in rig units: (0, 0) is on the pole's middle line over the body's
  * middle, its head toward the left.
  */
+import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { bend, type ArmPart, type Point } from "../engine/arms";
 import { lay } from "../engine/lay-parts";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
-import type { Studio } from "../engine/studio";
+import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
+import { FOOT } from "./foot";
+import { LIMB_FURS } from "./furs";
+import { drawGrip } from "./paw-marks";
 import { drawSoftLimb } from "./soft-limb";
 import { drawStaticFur } from "./static-fur";
 
@@ -43,17 +47,31 @@ const ARMS = {
   far: { arm: "armR", from: { x: -9, y: 6 }, paw: { x: -16.5, y: -3.6 } },
   near: { arm: "armL", from: { x: -7, y: 9 }, paw: { x: -8.6, y: -3.4 } },
 } as const satisfies Record<string, { arm: ArmPart; from: Point; paw: Point }>;
+interface Leg {
+  from: Point;
+  knee: Point;
+  ankle: Point;
+  sole?: number;
+}
 const LEGS = {
   far: {
-    from: { x: 12, y: 8 },
-    knee: { x: 18, y: 4 },
-    foot: { x: 15, y: -3.6 },
+    from: { x: 14, y: 7 },
+    knee: { x: 18, y: 3 },
+    ankle: { x: 16.5, y: 0 },
+    toes: { x: 17, y: -2.2 },
   },
   near: {
-    from: { x: 11, y: 12 },
-    knee: { x: 14, y: 4 },
-    foot: { x: 6.6, y: -3.4 },
+    from: { x: 9.4, y: 8.6 },
+    knee: { x: 9, y: 5 },
+    ankle: { x: 8.4, y: 1.2 },
+    /** Its toes point up over the wood, its sole against it. */
+    sole: Math.PI - 0.12,
   },
+} as const satisfies Record<string, Leg & { toes?: Point }>;
+/** The far ones' ends over the wood: a paw's and a foot's width. */
+const GRIPS = {
+  arm: { half: 7.6, high: 8 },
+  leg: { half: FOOT.half, high: 8.6 },
 } as const;
 const TAIL_ROOT: Point = { x: 17, y: 17 };
 
@@ -73,10 +91,10 @@ export async function paintCling() {
         drawSoftLimb(c, { ...bent, kind: "arm", lies: "across" });
         return bent;
       };
-      const leg = ({ from, knee, foot }: (typeof LEGS)[keyof typeof LEGS]) =>
+      const leg = ({ from, knee, ankle, sole }: Leg) =>
         drawSoftLimb(c, {
           ...{ who: "voltkit", kind: "leg", size: s, lies: "across" },
-          ...{ from: own(from), elbow: own(knee), paw: own(foot) },
+          ...{ from: own(from), elbow: own(knee), paw: own(ankle), sole },
         });
       const laid = (
         parts: readonly Part[],
@@ -90,14 +108,14 @@ export async function paintCling() {
         lay(studio, p, parts, joint);
         c.restore();
       };
-      /** A mitt that comes over the wood from behind. */
-      const over = (to: Point, kind: "arm" | "leg") =>
-        drawSoftLimb(c, {
-          ...{ who: "voltkit", kind, size: s, lies: "behind", capped: true },
-          from: to,
-          elbow: { x: to.x, y: to.y + s },
-          paw: { x: to.x, y: to.y + 2 * s },
-        });
+      /** What comes over the wood from behind: only its round end shows. */
+      const over = (kind: "arm" | "leg", to: Point) => {
+        c.save();
+        c.translate(to.x, to.y);
+        c.scale(s * BODY_ART_IN_RIG, s * BODY_ART_IN_RIG);
+        drawGrip(c, LIMB_FURS.voltkit[kind], GRIPS[kind], CHAMPION_OUTLINE);
+        c.restore();
+      };
       if (p.fluff) {
         const body = own({ x: 2, y: 15 });
         drawStaticFur(c, t, { ...body, rx: 19 * s, ry: 14 * s }, p.fluff);
@@ -105,8 +123,8 @@ export async function paintCling() {
       const farArm = arm(ARMS.far);
       leg(LEGS.far);
       put(c, pole);
-      over(farArm.paw, "arm");
-      over(own(LEGS.far.foot), "leg");
+      over("arm", farArm.paw);
+      over("leg", own(LEGS.far.toes));
       laid(["tail"], "tail", { ...TAIL_ROOT, turn: at.tail });
       c.save();
       c.translate(p.x, p.y);

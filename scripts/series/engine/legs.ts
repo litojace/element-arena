@@ -6,29 +6,34 @@
  */
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import type { Placed } from "./stage";
-import type { Studio } from "./studio";
+import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { placeOf, twoBones, type Armed, type Point } from "./arms";
 import { mix } from "./time";
 import type { LegPart } from "./limb-roots";
+import { FOOT, type Toes } from "../props/foot";
 
 export interface LegPose {
   leg: LegPart;
-  /** The hip, and the middle of its foot, on its own body: in rig units from
+  /** The hip, and the ankle in the middle of its foot, on its own body: in rig units from
    *  its foot's line, x to the picture's right. */
   hip: Point;
   foot: Point;
   /** Which way its knee goes, from the hip to the foot: 1 to the picture's
    *  left of a leg that hangs. */
   knee?: 1 | -1;
+  /** Where its toes point: ahead from the side, 0 toward us. */
+  toes: Toes;
+  /** How its sole is turned, 0 flat on the ground; along the leg if left out. */
+  sole?: number;
   /** The near one, over its own body; the rest go under it. */
   near?: boolean;
 }
 
-/** The game's leg at rest, from its hip's joint to the ground, and half as
- *  thick as its foot, in rig units (plush/soft.ts, `stub`). */
-export const LEG = { long: 12.25, foot: 5.5 } as const;
-/** As far as a foot's middle may be from its hip: no leg grows. */
-const REACH = LEG.long - LEG.foot * 0.82;
+/** The game's leg at rest, from its hip's joint to the ground, and its ankle
+ *  over its sole, in rig units (plush/soft.ts, `stub`). */
+export const LEG = { long: 12.25, ankle: FOOT.deep * BODY_ART_IN_RIG } as const;
+/** As far as an ankle may be from its hip: no leg grows. */
+const REACH = LEG.long - LEG.ankle;
 
 /** How much of the bend between its two bones shows. */
 const BENDS = 0.45;
@@ -48,14 +53,18 @@ export function bendLeg(studio: Studio, p: Placed, pose: LegPose) {
       y: mix(middle.y, elbow.y, BENDS),
     },
     paw,
+    toes: pose.toes,
+    sole: pose.sole,
     size,
-    long: (goes / size + LEG.foot * 0.82) / LEG.long,
+    long: (goes / size + LEG.ankle) / LEG.long,
   };
 }
 
-/** How high a hip and a foot's middle are over the ground they rest on. */
+/** How high a hip and an ankle are over the ground they rest on. */
 const LOW = 5.4;
-/** Where a leg's hip and foot are, from standing to sitting: x ahead. */
+/** How far a sitter's toes lean away from its body. */
+const TOES_OUT = 0.16;
+/** Where a leg's hip and ankle are, from standing to sitting: x ahead. */
 const SITS = {
   far: {
     hip: [
@@ -91,6 +100,9 @@ export function sittingLegs(facing: "left" | "right", k: number): LegPose[] {
     hip: on(SITS[which].hip),
     foot: on(SITS[which].foot),
     knee: ahead > 0 ? -1 : 1,
+    toes: ahead,
+    // Toes up at the end of a leg along the floor, a little relaxed.
+    sole: -ahead * (Math.PI / 2 - TOES_OUT) * k,
     near: which === "near",
   }));
 }
@@ -98,8 +110,9 @@ export function sittingLegs(facing: "left" | "right", k: number): LegPose[] {
  *  legs, and how high they are. */
 const HIPS = { apart: 3.8, up: -13.4 } as const;
 /** How far a foot goes to the front and to the back of its hip, and how high
- *  it comes on its way forward. */
-const STRIDES = { long: 6.4, lifts: 3.6 } as const;
+ *  it comes on its way forward, and how far its sole tips: heel first in front,
+ *  on its toes behind. */
+const STRIDES = { long: 6.4, lifts: 3.6, heel: 0.5 } as const;
 /** Running, seen from the side: one foot pushes off behind while the other
  *  comes up in front. At `phase` 0 the far foot lands ahead; 2 PI is both of
  *  them once, and it goes down for one who runs backwards. */
@@ -120,6 +133,8 @@ export function runningLegs(
         y: -LOW - STRIDES.lifts * wide * Math.max(0, -Math.sin(at)),
       },
       knee: ahead > 0 ? -1 : 1,
+      toes: ahead,
+      sole: -ahead * STRIDES.heel * wide * Math.cos(at),
       near: which === "near",
     };
   });
@@ -132,6 +147,7 @@ export const hangingLegs = (kicks = 0, wide = 3): LegPose[] =>
     hip: { x: 5.4 * side, y: -9.4 },
     foot: { x: (5.4 + wide) * side, y: -2.6 - 1.6 * kicks * side },
     knee: side < 0 ? 1 : -1,
+    toes: 0,
   }));
 /** Drawn up in the air, seen from the side: a somersault. */
 export function tuckedLegs(facing: "left" | "right"): LegPose[] {

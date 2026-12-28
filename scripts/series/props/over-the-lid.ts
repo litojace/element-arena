@@ -49,7 +49,7 @@ export function pawLands(t: number, x: number, at: number): PawAt {
 }
 
 const PEN = `stroke="#64431b" stroke-linejoin="round" stroke-linecap="round"`;
-const pawArt = `<defs><linearGradient id="paw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd566"/><stop offset="1" stop-color="#ffefc0"/></linearGradient></defs><path d="M-9 -8C-9 -13.5 9 -13.5 9 -8L8.5 4C8 9.5 -8 9.5 -8.5 4Z" fill="url(#paw)" ${PEN} stroke-width="1.25"/>`;
+const pawArt = `<defs><linearGradient id="paw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd566"/><stop offset="1" stop-color="#ffefc0"/></linearGradient></defs><path d="M-9 -8C-9 -13.5 9 -13.5 9 -8L8.5 4C8 9.5 -8 9.5 -8.5 4Z" fill="url(#paw)" ${PEN} stroke-width="1.25"/><path d="M-3.4 1.4V7M3.4 1.4V7" fill="none" ${PEN} stroke-width="1.5" opacity=".55"/>`;
 const PAW_PAPER = { x: -12, y: -16, w: 24, h: 28 } as const;
 /** From its neck, at (0, 0): the back, and the arm bent round the box. */
 const shouldersArt = `<defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ffcb47"/><stop offset="1" stop-color="#cf9a34"/></linearGradient><linearGradient id="back" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6b13e"/><stop offset="1" stop-color="#c48f30"/></linearGradient></defs><path d="M-24 0C-36 10 -39 34 -38 96L39 96C40 40 38 10 26 0Z" fill="url(#back)" ${PEN} stroke-width="1.25"/><path d="M10 6C24 -4 40 2 46 16C51 28 52 40 45 45C37 50 24 46 14 42Z" fill="url(#fur)" ${PEN} stroke-width="1.25"/>`;

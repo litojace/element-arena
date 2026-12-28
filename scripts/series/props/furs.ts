@@ -17,6 +17,8 @@ export interface LimbFur {
   /** Halfway along, and at the paw's end. */
   middle: string;
   tip: string;
+  /** Under a foot, turned away from the light. */
+  sole: string;
   ink: string;
 }
 export type LimbKind = "arm" | "leg";
@@ -38,6 +40,7 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       shade: voltkit.deep,
       middle: voltkit.coat,
       tip: voltkit.lit,
+      sole: voltkit.mid,
       ink: voltkit.ink,
     },
     leg: {
@@ -45,6 +48,7 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       shade: voltkit.deep,
       middle: voltkit.coat,
       tip: voltkit.coat,
+      sole: voltkit.mid,
       ink: voltkit.ink,
     },
   },
@@ -54,6 +58,7 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       shade: mixHex(mid, dark, 0.3),
       middle: mixHex(orange, sock.coat, 0.55),
       tip: sock.coat,
+      sole: sock.mid,
       ink: dark,
     },
     leg: {
@@ -61,6 +66,7 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       shade: mixHex(dark, mid, 0.22),
       middle: sock.coat,
       tip: sock.coat,
+      sole: sock.mid,
       ink: dark,
     },
   },
@@ -70,6 +76,7 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       shade: mossloth.deep,
       middle: mossloth.coat,
       tip: mossloth.mid,
+      sole: mossloth.mid,
       ink: mossloth.ink,
     },
     leg: {
@@ -77,6 +84,7 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       shade: mossloth.deep,
       middle: mossloth.coat,
       tip: mossloth.coat,
+      sole: mossloth.mid,
       ink: mossloth.ink,
     },
   },

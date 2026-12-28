@@ -41,11 +41,23 @@ Every shot, from the stills on:
     it, and the far one is behind everything. Never a closed sausage laid on
     the chest: `check-arms.mts` lists each one as CLOSED and fails;
 - **Legs, the same rule** (owner, 27 Dec). From the hip at the body's bottom,
-  as long and thick as the game's, open or covered at the root, a round plain
-  foot. Sitting in profile (`sits`): both along the floor, heels down, one
+  as long and thick as the game's, open or covered at the root, a big round
+  foot (next). Sitting in profile (`sits`): both along the floor, heels down
+  and toes up, one
   shadow. Running (`runningLegs`): one pushes off behind, the other comes up in
   front, the body leans. In the air (`hangingLegs`, `tuckedLegs`): both bent
   the same way. Look at a run frame by frame, not only at a still.
+- **A foot is not a paw** (owner, 27 Dec: the game's feet are quite big and
+  short; hands and feet of one size are wrong). A foot is the game's: a short
+  stump and a big low loaf, about twice as long as a paw is wide, its sole flat
+  where it stands or presses (`props/foot.ts`).
+- **Fingers and toes are two short creases**, on every paw and foot of Voltkit
+  and Pyranda and every foot of Mossloth, on the side we see; none on a grip
+  seen from behind. No thumb.
+- **Mossloth keeps the long pale claws**, three a hand, in every shot: the
+  game's shape, length and color. Over an edge they hook toward us, never into
+  the thing. `check-paws.mts` measures feet, paws, creases and claws against
+  the game's own drawings and fails if one is off or missing.
 - **Bodies, at 3x.** Face on the head; neck, shoulders, back, cape and tail
   join up; no cut ends; the right thing in front.
 - **Things** have thickness, material and a shadow where they stand. The words
@@ -56,7 +68,8 @@ Every shot, from the stills on:
 - **Captions** are clear of faces and can be read twice. Music ends on its
   last note.
 - **The scripts** are green on the final film: `check-faces.mts`,
-  `check-arms.mts`, `check-tunes.mts`, and no jump between frames but the cuts.
+  `check-arms.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
+  frames but the cuts.
 
 Then a fresh look: the final file from its first frame, as somebody who has
 never seen it. List everything odd before sending it on, with the shots looked
@@ -87,8 +100,9 @@ being made.** The coordinator's word of that hour, in short:
   about a second each.
 - End words, one at a time, each long enough to read twice: "Did you see it?",
   "Not the eye.", "PART 2 →". Nothing else may point at anything.
-- The stamp stays smeared beyond reading, even paused. Paws are mitts, never a
-  finger. Goggles stay on the forehead. One sweat drop on Pyranda's temple.
+- The stamp stays smeared beyond reading, even paused. Paws have two
+  creases and no thumb; Mossloth has claws. Goggles stay on the forehead. One
+  sweat drop on Pyranda's temple.
 - The gate above holds: (1) one still a shot, checked at 3x and at 300 px,
   then one contact sheet to the coordinator; (2) a low-resolution moving cut
   with voices, music and sounds to them; (3) one full-size render after their
@@ -156,6 +170,7 @@ npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
+npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -171,8 +186,9 @@ made again by the first command.
 - A head can't be pushed sideways: its face would stay behind
   (`engine/figures.ts`). Voltkit's head on the
   box is laid there whole, by `props/over-the-lid.ts`.
-- Paws are mitts: `engine/plain-paws.ts` leaves out toes, claws and the game's
-  open raised hand. An arm a scene bends is an `ArmPose` in its cast
+- `engine/closed-paws.ts` leaves out the game's open raised hand (it has a
+  thumb) and adds Pyranda's finger creases to the rig's copy.
+  An arm a scene bends is an `ArmPose` in its cast
   (`engine/arms.ts` has each one's length and elbow, `props/arms.ts` draws
   it); it can't be sent further than it reaches, and the rig's own is then
   left away (`engine/figure.ts`).

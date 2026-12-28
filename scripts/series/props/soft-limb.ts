@@ -5,7 +5,7 @@
  * there and the body's fur running on into it; one `behind` its body is
  * whole, its root out of sight under the torso.
  *
- * Drawn in the champions' art units, two to a rig unit.
+ * Drawn in the body's own art units (champion-redesign/frame.ts).
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import { mixHex } from "../../../apps/client/src/champion-markings";
@@ -14,8 +14,10 @@ import {
   type ArmLies,
 } from "../../../apps/client/src/champion-redesign/plush/arm-shape";
 import type { Armed, Point } from "../engine/arms";
-import { ART_IN_RIG } from "../engine/studio";
+import { BODY_ART_IN_RIG } from "../engine/studio";
 import { mix } from "../engine/time";
+import { drawFoot, type Toes } from "./foot";
+import { drawClaws, drawCreases } from "./paw-marks";
 import { LIMB_FURS, type LimbFur, type LimbKind } from "./furs";
 
 export interface SoftLimb {
@@ -29,11 +31,17 @@ export interface SoftLimb {
   /** The place's units a rig unit. */
   size: number;
   lies: Exclude<ArmLies, "grown">;
-  /** Round at its root too: a mitt that comes over something from behind. */
-  capped?: boolean;
+  /** An arm: the side its paw closes to, 1 to the picture's right of one that
+   *  hangs. */
+  curls?: 1 | -1;
+  /** A leg: where its toes point. */
+  toes?: Toes;
+  /** A leg: how its sole is turned, 0 straight down; along it if left out. */
+  sole?: number;
 }
 
-/** Half as wide as it is, from the root to the paw, in art units. */
+/** Half as wide as it is, from the root to the paw, as the game writes its
+ *  arms (plush/arm-poses.ts) and its legs over the foot. */
 const HALVES: Record<LimbKind, Record<Armed, readonly number[]>> = {
   arm: {
     voltkit: [6.8, 7.4, 7, 7.4, 7],
@@ -41,9 +49,9 @@ const HALVES: Record<LimbKind, Record<Armed, readonly number[]>> = {
     mossloth: [6.8, 7.9, 8.2, 8.7, 8.4],
   },
   leg: {
-    voltkit: [10, 10.4, 10.6, 11.2, 11],
-    pyranda: [10, 10.4, 10.6, 11.2, 11],
-    mossloth: [10, 10.4, 10.6, 11.2, 11],
+    voltkit: [10, 10.4, 10.8, 11.4, 12],
+    pyranda: [10, 10.4, 10.8, 11.4, 12],
+    mossloth: [10, 10.4, 10.8, 11.4, 12],
   },
 };
 /** How far it runs on past its joint: into the body it comes out from under;
@@ -52,6 +60,8 @@ const ROOT: Record<LimbKind, Record<SoftLimb["lies"], number>> = {
   arm: { behind: 9, across: 4 },
   leg: { behind: 5, across: 5 },
 };
+/** From the ankle: down to here the leg lies over the foot's own top. */
+const FOOT_TOP = 2;
 /** Points its middle line is drawn through. */
 const STEPS = 10;
 /** Steps its fur changes tone in. */
@@ -116,26 +126,6 @@ const halfAt = (halves: readonly number[], k: number) => {
   return mix(halves[i], halves[i + 1], at - i);
 };
 
-/** A round end before the first point, as armShape rounds the last one. */
-function roundRoot(run: readonly (readonly [number, number, number])[]) {
-  const [[x, y, half], [nx, ny]] = run,
-    long = Math.hypot(nx - x, ny - y) || 1;
-  return (
-    [
-      [0.82, 0.16],
-      [0.68, 0.58],
-      [0.4, 0.88],
-    ] as const
-  ).map(
-    ([out, wide]) =>
-      [
-        x - ((nx - x) / long) * out * half,
-        y - ((ny - y) / long) * out * half,
-        half * wide,
-      ] as const,
-  );
-}
-
 /** The fur along the middle line, each stretch over the one before it, so a
  *  forearm folded back lies over its own upper arm. */
 function layFur(
@@ -193,11 +183,9 @@ function layFur(
   }
 }
 
-export function drawSoftLimb(
-  c: CanvasRenderingContext2D,
-  { who, kind, from, elbow, paw, size, lies, capped }: SoftLimb,
-) {
-  const unit = size * ART_IN_RIG;
+export function drawSoftLimb(c: CanvasRenderingContext2D, limb: SoftLimb) {
+  const { who, kind, from, elbow, paw, size, lies } = limb;
+  const unit = size * BODY_ART_IN_RIG;
   const local = (p: Point): At => ({
     x: (p.x - from.x) / unit,
     y: (p.y - from.y) / unit,
@@ -211,17 +199,11 @@ export function drawSoftLimb(
     y: (-bent.y / long) * ROOT[kind][lies],
   };
   const line = middleLine(root, bent, local(paw), halves[2]);
-  const run = line.map(
+  const spine = line.map(
     ({ x, y }, i) => [x, y, halfAt(halves, i / STEPS)] as const,
   );
-  const spine = capped ? [...roundRoot(run), ...run] : run;
   const { fill, edge, crease } = armShape(spine, lies, STARTS[kind]);
   const inside = new Path2D(fill);
-  c.save();
-  c.translate(from.x, from.y);
-  c.scale(unit, unit);
-  c.save();
-  c.clip(inside);
   const runs = line.reduce(
     (sum, at, i) => sum + (i ? apart(line[i - 1], at) : 0),
     0,
@@ -230,7 +212,28 @@ export function drawSoftLimb(
     lies === "across"
       ? Math.max(0.02, Math.max(...STARTS[kind]) - SWELLS / runs)
       : undefined;
-  layFur(c, line, Math.max(...halves) * 2, fur, opens);
+  const last = line[STEPS],
+    before = line[STEPS - 1],
+    /** Which way it ends: 0 straight down. */
+    ends = Math.atan2(before.x - last.x, last.y - before.y);
+  const atEnd = (draw: () => void) => {
+    c.save();
+    c.translate(last.x, last.y);
+    c.rotate(ends);
+    draw();
+    c.restore();
+  };
+  const covered = () => layFur(c, line, Math.max(...halves) * 2, fur, opens);
+  c.save();
+  c.translate(from.x, from.y);
+  c.scale(unit, unit);
+  const claws = who === "mossloth" && kind === "arm";
+  if (claws) atEnd(() => drawClaws(c, fur, limb.curls ?? 1));
+  c.save();
+  c.clip(inside);
+  covered();
+  if (kind === "arm" && !claws)
+    atEnd(() => drawCreases(c, fur, halves[halves.length - 1]));
   c.restore();
   c.strokeStyle = fur.ink;
   c.lineWidth = CHAMPION_OUTLINE;
@@ -238,5 +241,25 @@ export function drawSoftLimb(
   c.stroke(new Path2D(edge));
   c.fillStyle = fur.ink;
   if (crease) c.fill(new Path2D(crease));
+  if (kind === "leg")
+    drawFoot(
+      c,
+      fur,
+      { ...last, turn: limb.sole ?? ends, toes: limb.toes ?? 0 },
+      CHAMPION_OUTLINE,
+      () => {
+        // Between the leg's own two lines, down into the foot.
+        const inner = spine.map(
+          ([x, y, half]) => [x, y, half - CHAMPION_OUTLINE / 2] as const,
+        );
+        const overTop = new Path2D();
+        overTop.rect(-100, -100, 200, 100 + FOOT_TOP);
+        c.save();
+        c.clip(new Path2D(armShape(inner, "behind").fill));
+        atEnd(() => c.clip(overTop));
+        covered();
+        c.restore();
+      },
+    );
   c.restore();
 }

@@ -130,6 +130,8 @@ export function bend(
     /** From the shoulder to the paw's far end, against the game's resting
      *  arm: 1 is as long. */
     long: (goes / size + wide / 2) / long,
+    /** The side its paw closes to, seen along the arm. */
+    curls: elbow,
     /** How far the paw stays short of where it was sent, in rig units. */
     short: (far - goes) / size,
   };

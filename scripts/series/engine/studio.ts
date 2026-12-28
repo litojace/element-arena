@@ -2,6 +2,7 @@
  * What every scene draws with, whatever its place: the canvas, the cast on
  * its rigs, the light, and how a figure, a shadow and the box are put down.
  */
+import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
 import { drawSideBoard, paintBox, type Box } from "../props/box";
 import type { ArmPart, BentArm } from "./arms";
@@ -17,6 +18,10 @@ import type { Placed } from "./stage";
 const RIG_TALL = 85;
 /** Rig units an art unit: what is drawn in the champions' own art units. */
 export const ART_IN_RIG = 0.5;
+/** And one of the body's own art, which the finished picture draws smaller
+ *  (champion-redesign/frame.ts). */
+export const BODY_ART_IN_RIG =
+  (ART_IN_RIG * (framed(200, 0)[0] - framed(100, 0)[0])) / 100;
 /** The pale rim round eyes in the dark, in cell pixels. */
 const EYE_RIM = 11;
 

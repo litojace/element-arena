@@ -34,7 +34,7 @@ import {
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, type FaceTable } from "./faces";
-import { withPlainPaws } from "./plain-paws";
+import { withClosedPaws } from "./closed-paws";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -109,7 +109,7 @@ export async function createFigures(
       // Art units are half a rig unit on the rig, so this is one to one.
       setRigTextureScale(this, CELL_SCALE / 2);
       for (const id of cast) {
-        const own = withPlainPaws(rigAssets(id, null));
+        const own = withClosedPaws(rigAssets(id, null));
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
         for (const head of talking.heads) {
@@ -129,7 +129,7 @@ export async function createFigures(
         const rig = new FighterRig(
           this,
           id,
-          withPlainPaws(rigAssets(id, null)),
+          withClosedPaws(rigAssets(id, null)),
         );
         rig.root.setScale(CELL_SCALE);
         rigs.set(id, rig);
