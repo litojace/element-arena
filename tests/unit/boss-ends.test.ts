@@ -1,5 +1,6 @@
 // Each boss as a raid's results show it, beaten or still standing: drawn by
 // its battle rig ahead of time (scripts/boss-redesign/ends.ts).
+import { TALLEST } from "../../scripts/boss-redesign/end-fit";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,12 +15,6 @@ import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 
 const RUN = "npx tsx scripts/boss-redesign/ends.ts";
 
-/**
- * How tall a picture may be before its boss is cut off at the top of a phone:
- * at 844 × 390 its foot is 269 px down, at 0.384 px for each of its own
- * (themes/poster/results.css, .rx-boss).
- */
-const TALLEST = 700;
 /** How tall a WebP with alpha is, from its header (VP8X). */
 function heightOf(file: string) {
   const head = readFileSync(file).subarray(0, 30),
