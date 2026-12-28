@@ -635,7 +635,7 @@ const lines: Lines<typeof raidData> = {
     "もこもこの雷雲の上に立つ。金と青のいなずまがゆっくり回る",
   "raid.reward.twin-spark": "ツインスパーク",
   "raid.reward.twin-spark.description":
-    "小さなカミナリクラゲ2匹が火花のシャワーの中で出会う",
+    "プラグがついにコンセントと出会って、火花がバチバチ飛び散る",
   "raid.reward.twin-spark.goal": "偉業：双子を2秒以内に続けて倒す",
   "raid.reward.flashpoint": "引火点",
   "raid.reward.lone-conductor": "孤高のコンダクター",
