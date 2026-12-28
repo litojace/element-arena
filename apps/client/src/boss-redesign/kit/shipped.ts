@@ -14,7 +14,7 @@ const maps = import.meta.glob<PageMap>("../painted/*.json", {
   import: "default",
 });
 
-/** A page's picture, if it has been made ("cragmuff-crowned-raid"). */
+/** A page's picture, if it has been made ("cragmuff-a-raid"). */
 export function shippedPage(page: string): PagePicture | undefined {
   const url = urls[`../painted/${page}.webp`],
     map = maps[`../painted/${page}.json`];

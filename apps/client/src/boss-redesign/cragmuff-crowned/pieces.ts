@@ -63,12 +63,18 @@ const QUALITY = {
   face: 1.3,
   horn: 0.95,
   crown: 0.95,
-  dim: 0.36,
+  /** Its horns and crown gone out: it lies still with them. */
+  dim: 0.6,
+  dimAnger: 0.36,
   loose: 1.12,
   core: 1.6,
   glow: 0.8,
   small: 1.4,
 };
+
+/** Its horns go out when it falls, in the last chapter, and in the picture of a
+ * raid's end, which shows it calm. */
+const GONE_OUT_IN: readonly Chapter[] = [1, 3];
 
 /** One lit scene as a piece: `parts` as `view` turns them, its joint at `at`. */
 interface Scene {
@@ -144,10 +150,10 @@ function headPieces(view: number, m: Stuff): PieceSpec[] {
         view: V,
         parts: [...horns(stuff, far, chapter), ...rest],
       });
-    return CHAPTERS.flatMap((chapter) => [
-      scene(chapter, m, "", QUALITY.horn),
-      scene(chapter, dark, "d", QUALITY.dim),
-    ]);
+    return [
+      ...CHAPTERS.map((chapter) => scene(chapter, m, "", QUALITY.horn)),
+      ...GONE_OUT_IN.map((chapter) => scene(chapter, dark, "d", QUALITY.dim)),
+    ];
   };
   const crownPiece = (
     chapter: Chapter,
@@ -376,7 +382,7 @@ function angerPieces(view: number, m: Stuff): PieceSpec[] {
       piece(c, "over", QUALITY.anger, standing),
       piece(c, "overR", QUALITY.rearingAnger, rearedParts),
     ]),
-    piece(3, "overd", QUALITY.dim, standing, goneOut(m)),
+    piece(3, "overd", QUALITY.dimAnger, standing, goneOut(m)),
   ];
 }
 

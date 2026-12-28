@@ -29,7 +29,7 @@ import {
 
 const FACINGS = [0, 1, 2, 3, 4, 5, 6, 7];
 /** Cragmuff's head on or from behind: neither horn is the far one. */
-const EMPTY = /^hornsBd?_[04]$/;
+const EMPTY = /^hornsBd?_[04]_[123]$/;
 /** Inkpurr as the redesign places him at a moment, his temper settled. */
 function inkFrame(
   asked: Partial<InkCue> & { cheap?: boolean; crowd?: boolean },
