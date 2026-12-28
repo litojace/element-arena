@@ -317,14 +317,18 @@ export class ComicRigGame {
     const own = new Map<string, PaintedPose>(),
       stills = new Map<string, PaintedPose>();
     await this.paint(this.ownLooks, OWN_LOOK_ZOOM, own, pace);
-    // Those painted the same size, together.
+    // Those painted the same size, together. One look's figures share its art,
+    // and an edge is in the art: those with one, in sheets of their own.
     for (const size of new Set(this.sizes.values()))
-      await this.paint(
-        this.unique.filter((o) => this.sizes.get(o.who) === size),
-        size,
-        stills,
-        pace,
-      );
+      for (const edged of [undefined, true])
+        await this.paint(
+          this.unique.filter(
+            (o) => this.sizes.get(o.who) === size && o.edged === edged,
+          ),
+          size,
+          stills,
+          pace,
+        );
     for (const o of this.unique)
       if (hasMoreOn(o)) {
         const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
@@ -364,6 +368,7 @@ export class ComicRigGame {
     const rigs = unique.map((o, i) => this.rig(o, i));
     let last = 0;
     unique.forEach((o, i) => {
+      if (o.edged) for (const part of rigs[i].parts ?? []) part.setShare(1);
       const { x, y, left, top } = cells[i];
       last = Math.max(last, holdStill(rigs[i], o, x + left, y + top));
     });

@@ -9,6 +9,7 @@ import { GARDENS_CUES } from "./gardens";
 import { HEIGHTS_CUES } from "./heights";
 import { NOTE_CUES } from "./notes";
 import { PLAZA_CUES } from "./plaza";
+import { PEAKS_CUES } from "./peaks";
 import { PROMENADE_CUES } from "./promenade";
 import { SCREEN_CUES } from "./screen";
 import { SHALLOWS_CUES } from "./shallows";
@@ -25,6 +26,7 @@ export const CUE_FILES = [
   PLAZA_CUES,
   CHAPTER_1_CUES,
   PROMENADE_CUES,
+  PEAKS_CUES,
   COILWORKS_CUES,
 ] as const;
 
@@ -38,6 +40,7 @@ const ALL = {
   ...PLAZA_CUES,
   ...CHAPTER_1_CUES,
   ...PROMENADE_CUES,
+  ...PEAKS_CUES,
   ...COILWORKS_CUES,
 } satisfies Record<string, CueSpec>;
 

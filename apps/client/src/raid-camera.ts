@@ -204,6 +204,104 @@ export function raidDreaming(
   );
 }
 
+/** The camera centres (world x) that keep the raider in the view's middle share, clear of the controls. */
+function raiderBand(
+  x: number,
+  zoom: number,
+  width: number,
+  sides: ControlSides,
+  room?: number,
+): [number, number] {
+  const reach = (width / zoom / 2) * RAIDER_MARGIN;
+  const [lo, hi] = clearBand(x, zoom, width, sides, room);
+  return [Math.max(lo, x - reach), Math.min(hi, x + reach)];
+}
+/** And up and down: `vy` as near as keeps them in the middle share. */
+const nearRaider = (
+  vy: number,
+  y: number,
+  halfVis: number,
+  margin = RAIDER_MARGIN,
+) => clamp(vy, y - halfVis * margin, y + halfVis * margin);
+
+/** A still stage lets the raider go this near the view's top and foot. */
+const STAGE_MARGIN = 0.85;
+/** And this near the controls (world px): the far side of the stage needs the room. */
+const STAGE_PAD = 20;
+/** How far out of the stage the view still holds you and all of it together (world px): a gust's whole push. Further off, it follows you. */
+const STAGE_REACH = 220;
+/** Room over a stage for the name tag of an ally at its top (CSS px): two lines and their health bar, less the ring they stand in. */
+export const STAGE_TAG = 64;
+
+/**
+ * A part of the court a Keeper's phase plays on, to be seen whole (world
+ * px; story/keepers/), with room over it for the name tag of whoever stands
+ * at its top (`tag`, game px).
+ */
+export interface RaidStage {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  tag: number;
+}
+
+/**
+ * A phase's stage whole, in the middle of what the HUD and the touch
+ * controls leave clear, at the steady zoom or as far out as it needs: with
+ * a raider blown out of it (STAGE_REACH) too. One who walks away from it is
+ * still kept in sight, as ever.
+ */
+export function raidStageView(
+  width: number,
+  height: number,
+  top: number,
+  steadyZoom: number,
+  stage: RaidStage,
+  raider: Point,
+  sides: ControlSides = NO_SIDES,
+): Point & { zoomX: number } {
+  const wide = width - sides.left - sides.right,
+    tall = height - top - stage.tag;
+  const from = clamp(
+      raider.x - STAGE_PAD,
+      stage.left - STAGE_REACH,
+      stage.left,
+    ),
+    to = clamp(raider.x + STAGE_PAD, stage.right, stage.right + STAGE_REACH);
+  const zoom = Math.max(
+    raidCameraView(width, height, top).zoomX,
+    Math.min(steadyZoom, wide / (to - from), tall / (stage.bottom - stage.top)),
+  );
+  // The stage's middle on the clear part's: how far that is off the screen's.
+  const asideX = (sides.left - sides.right) / 2 / zoom,
+    asideY = (top + stage.tag) / 2 / zoom,
+    lift = top / zoom / 2;
+  const [lo, hi] = raiderBand(raider.x, zoom, width, sides, STAGE_PAD);
+  const x = (stage.left + stage.right) / 2 - asideX,
+    y = (stage.top + stage.bottom) / 2 - asideY;
+  return {
+    ...clampCentre(
+      {
+        x: lo <= hi ? clamp(x, lo, hi) : raider.x,
+        y:
+          nearRaider(
+            y + lift,
+            raider.y,
+            (height - top) / zoom / 2,
+            STAGE_MARGIN,
+          ) - lift,
+      },
+      zoom,
+      width,
+      height,
+      top,
+      apronFor(sides, zoom),
+    ),
+    zoomX: zoom,
+  };
+}
+
 /**
  * Where the follow camera aims: the raider (and where they're heading),
  * leaning toward the boss, but never so far that the raider nears the edge.
@@ -224,16 +322,13 @@ export function raidFollowCentre(
   threats: readonly Point[] = [],
 ): Point {
   const lift = top / zoom / 2;
-  const halfW = width / zoom / 2,
-    halfVis = (height - top) / zoom / 2;
+  const halfVis = (height - top) / zoom / 2;
   const fx = raider.x + ahead.x,
     fy = raider.y + ahead.y;
   // The point the visible area (below the HUD) centres on.
   let vx = boss ? fx + (boss.x - fx) * RAID_BOSS_PULL : fx;
   let vy = boss ? fy + (boss.y - fy) * RAID_BOSS_PULL : fy;
-  let [lo, hi] = clearBand(raider.x, zoom, width, sides);
-  lo = Math.max(lo, raider.x - halfW * RAIDER_MARGIN);
-  hi = Math.min(hi, raider.x + halfW * RAIDER_MARGIN);
+  let [lo, hi] = raiderBand(raider.x, zoom, width, sides);
   // A chase of circles lands away from the boss, the side the lean pushes
   // toward the screen's edge: keep where each lands clear of the controls.
   for (const t of threats) {
@@ -251,9 +346,12 @@ export function raidFollowCentre(
   vx = lo <= hi ? clamp(vx, lo, hi) : raider.x;
   // What a story's Keeper wears over its head, below the HUD.
   if (boss?.headroom) vy = Math.min(vy, boss.y - boss.headroom + halfVis);
-  const reach =
-    halfVis * (boss?.headroom ? RAIDER_MARGIN_READING : RAIDER_MARGIN);
-  vy = clamp(vy, raider.y - reach, raider.y + reach);
+  vy = nearRaider(
+    vy,
+    raider.y,
+    halfVis,
+    boss?.headroom ? RAIDER_MARGIN_READING : RAIDER_MARGIN,
+  );
   return clampCentre(
     { x: vx, y: vy - lift },
     zoom,
@@ -277,7 +375,8 @@ export interface RaidCameraFocus extends Point {
  * tướng của mình nhẹ nhàng ... tránh zoom out toàn cảnh khi boss xài chiêu
  * vì có thể gây confusing"). It used to pull out to the whole court for
  * every court-wide warning and mechanic, and back in after; now only a
- * dream does (raidDreaming). Between chapters and at the end, with nobody
+ * dream does (raidDreaming), and a story Keeper's phase that asks for its
+ * stage in view (raidStageView). Between chapters and at the end, with nobody
  * to follow, it holds where it was. Presentation only: combat stays in
  * world coordinates.
  */
@@ -309,6 +408,8 @@ export class RaidCamera {
     dreaming = false,
     /** Landing circles near the raider, nearest first (raidThreatsNear). */
     threats: readonly Point[] = [],
+    /** A Keeper's phase holds this in view (raidStageView). */
+    stage?: RaidStage,
   ): CameraView {
     width = Math.max(1, width);
     height = Math.max(1, height);
@@ -338,25 +439,27 @@ export class RaidCamera {
     const ms = clamp(delta, 0, 100);
     const target = dreaming
       ? overview
-      : focus
-        ? {
-            ...raidFollowCentre(
-              width,
-              height,
-              top,
-              steadyZoom,
-              focus,
-              {
-                x: clamp(focus.vx * 0.16, -65, 65),
-                y: clamp(focus.vy * 0.16, -65, 65),
-              },
-              boss,
-              sides,
-              threats,
-            ),
-            zoomX: steadyZoom,
-          }
-        : { x: this.x, y: this.y, zoomX: steadyZoom };
+      : focus && stage
+        ? raidStageView(width, height, top, steadyZoom, stage, focus, sides)
+        : focus
+          ? {
+              ...raidFollowCentre(
+                width,
+                height,
+                top,
+                steadyZoom,
+                focus,
+                {
+                  x: clamp(focus.vx * 0.16, -65, 65),
+                  y: clamp(focus.vy * 0.16, -65, 65),
+                },
+                boss,
+                sides,
+                threats,
+              ),
+              zoomX: steadyZoom,
+            }
+          : { x: this.x, y: this.y, zoomX: stage ? this.zoom : steadyZoom };
     if (fresh) {
       this.x = target.x;
       this.y = target.y;
@@ -364,9 +467,10 @@ export class RaidCamera {
     } else {
       // Eased: a camera locked to the raider jerks with every step of a
       // network snapshot, and a dream's view comes and goes gently.
-      // While the zoom changes (into or out of a dream) the view glides,
-      // about 2 s to settle, and pans with it; otherwise it follows briskly.
-      const gliding = Math.abs(target.zoomX - this.zoom) > 1e-3;
+      // While the zoom changes (into or out of a dream), and to a phase's
+      // stage, the view glides, about 2 s to settle, and pans with it;
+      // otherwise it follows briskly.
+      const gliding = !!stage || Math.abs(target.zoomX - this.zoom) > 1e-3;
       const blend = 1 - Math.exp(-ms / (gliding ? DREAM_GLIDE_MS : 180));
       this.x += (target.x - this.x) * blend;
       this.y += (target.y - this.y) * blend;

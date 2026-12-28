@@ -163,6 +163,11 @@ export interface ComicActor {
   /** A skin of the Shop's it wears (a costume parade). Never "you". */
   wears?: string;
   /**
+   * Far off and small: a dark edge round it, so it isn't lost in a sky of
+   * its own colours. Lumiwick only (cast/lumiwick-rig.ts).
+   */
+  edged?: true;
+  /**
    * One arm holds on to something at its right on screen (1) or its left
    * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
    */

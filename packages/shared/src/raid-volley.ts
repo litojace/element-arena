@@ -70,17 +70,20 @@ export function inVolleyCone(
 
 /**
  * How far Lumiwick's Wing Gust blows a raider in its cone as it lands:
- * along the gust, unless they are dashing into the wind (then nothing).
+ * along the gust, unless they are dashing into the wind (then nothing; the
+ * story's gale, `walkInto`, asks only that they walk into it).
  * `input` is the tick's, `time` the tick's start.
  */
 export function gustBlow(
   p: Fighter,
-  w: { x: number; y: number; tx: number; ty: number },
+  w: { x: number; y: number; tx: number; ty: number; walkInto?: boolean },
   input: { dx: number; dy: number },
   time: number,
 ): { x: number; y: number } | undefined {
   const dir = normalize(w.tx - w.x, w.ty - w.y),
-    resist = p.dashUntil > time && input.dx * dir.x + input.dy * dir.y < -0.25;
+    resist =
+      (w.walkInto || p.dashUntil > time) &&
+      input.dx * dir.x + input.dy * dir.y < -0.25;
   if (resist) return;
   return { x: dir.x * E.gust.push, y: dir.y * E.gust.push };
 }

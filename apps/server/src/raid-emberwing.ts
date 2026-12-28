@@ -40,7 +40,8 @@ const SKYWARD = new Set(["wing-dust", "aura-quill", "focus-shot", "full-moon"]);
 const MOON_STAGGER = 20;
 export class EmberwingArena extends RaidArena {
   private floorAt = new Map<string, number>();
-  protected brazierTargets = new Map<string, number>();
+  /** Which brazier each bot lights; null: none, it fights on. */
+  protected brazierTargets = new Map<string, number | null>();
   private ringHits = new Map<number, Set<string>>();
   /** The dive under way turns and comes back at this raider when it ends. */
   private returnPass?: { targetId?: string };
@@ -752,6 +753,10 @@ export class EmberwingArena extends RaidArena {
       return false;
     });
   }
+  /** The story's allies light the braziers it gives them (null: none). */
+  claimBrazier(botId: string, index: number | null) {
+    this.brazierTargets.set(botId, index);
+  }
   protected override botHint(
     bot: Fighter,
     input: Input,
@@ -780,7 +785,7 @@ export class EmberwingArena extends RaidArena {
         Math.abs(Math.hypot(bot.x - ring.x, bot.y - ring.y) - ring.radius) < 100
       )
         input.jump = true;
-    if (r.airborne) {
+    if (r.airborne && this.brazierTargets.get(bot.id) !== null) {
       const unlit = (r.braziers ?? [])
         .map((b, i) => ({ ...b, index: i }))
         .filter((b) => b.litUntil <= this.time);
@@ -790,7 +795,7 @@ export class EmberwingArena extends RaidArena {
       for (const [id, index] of this.brazierTargets)
         if (
           !this.heroes().some((p) => p.id === id && p.hp > 0) ||
-          !unlit.some((b) => b.index === index)
+          (index !== null && !unlit.some((b) => b.index === index))
         )
           this.brazierTargets.delete(id);
       let target = unlit.find(
