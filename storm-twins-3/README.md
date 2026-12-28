@@ -1,7 +1,8 @@
 # The Storm Twins alone, on their new bodies
 
-`storm-twins.mp4`: 18.00 s, -14.0 LUFS, peak -1.9 dB, md5 `04f973570aa86b84f1863e7c21ba007b`. Song: `pvp-alt`, from its bar 28 on,
-a part no other Reel plays. Filmed in `claude/game-2-0` at bfe8b8ea2, High graphics. It replaces `../storm-twins-1/`.
+`storm-twins.mp4`: 18.00 s, -14.0 LUFS, peak -1.9 dB, md5 `862cbab30ed21447927794aeb37da517`. Song: `pvp-alt`, from its bar 28 on,
+a part no other Reel plays. Filmed in `claude/game-2-0` at bfe8b8ea2, High graphics. It replaces `../storm-twins-2/`:
+only the camera of the last picture is new (the lead).
 
 | When (s)     | What is seen                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------------- |
@@ -13,7 +14,7 @@ a part no other Reel plays. Filmed in `claude/game-2-0` at bfe8b8ea2, High graph
 | 10.0         | A cut: "Take two." They wear both down side by side                                             |
 | 12.8         | Halcyra's Focus Shot goes through both: springs and batteries fly. "Both at once!"              |
 | 13.9         | Fizz dives into Crackle's outlet; it clicks, and both light up                                  |
-| 14.3 to 15.9 | "Aww. Besties." They tip over and doze off, still plugged in, with all four round them          |
+| 14.3 to 15.9 | "Aww. Besties." They tip over and doze off, still plugged in, in the middle of the picture      |
 | 15.8 to 18.0 | Play free                                                                                       |
 
 - Both twins start low: a party gets them there over minutes. The rest is the game's own, held by tests: how long it
@@ -21,6 +22,6 @@ a part no other Reel plays. Filmed in `claude/game-2-0` at bfe8b8ea2, High graph
 - The cut at 10.0 s is an open one, to another try. The lead agreed to it.
 - Once a raid is won the game holds everybody still, so the four only stand for the last three seconds.
 - Every frame was looked at (`30s-*.jpg`, 30 a second from frame 0). The clap is heard 0.043 s after it is seen, the shot
-  0.010 s after, the click 0.017 s before. No hole in the sound. **Nobody has listened to it.**
+  0.010 s after. The plug's click makes no sound in the game. No hole in the sound. **Nobody has listened to it.**
 
 `cover.jpg`, `story.jpg` (for the day after), `caption.txt` (Instagram), `youtube.txt` (title and description).

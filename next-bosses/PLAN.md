@@ -27,9 +27,9 @@
 | Boss        | State                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------- |
 | Inkpurr     | `inkpurr-3/` is held; same fight, camera and cut again on the new look; its cover, end and shadow judged anew |
-| Storm Twins | `storm-twins-2/`, on the plug and the outlet, for the lead to read                                            |
+| Storm Twins | `storm-twins-3/`, on the plug and the outlet, for the lead to read                                            |
 | Lumiwick    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                                    |
-| Snoozaku    | `snoozaku-2/`, with the owner                                                                                 |
+| Snoozaku    | `snoozaku-3/`, with the owner                                                                                 |
 | Prismell    | `prismell-1/`, read by the lead, with the owner                                                               |
 | Cragmuff    | `cragmuff-11/` to be filmed again on the new look: same fight, camera and cut, then the owner's yes           |
 | Tidelotl    | `tidelotl-5/` stands: filmed again on the newest head and compared, see its README                            |

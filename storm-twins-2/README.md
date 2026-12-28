@@ -21,6 +21,6 @@ a part no other Reel plays. Filmed in `claude/game-2-0` at bfe8b8ea2, High graph
 - The cut at 10.0 s is an open one, to another try. The lead agreed to it.
 - Once a raid is won the game holds everybody still, so the four only stand for the last three seconds.
 - Every frame was looked at (`30s-*.jpg`, 30 a second from frame 0). The clap is heard 0.043 s after it is seen, the shot
-  0.010 s after, the click 0.017 s before. No hole in the sound. **Nobody has listened to it.**
+  0.010 s after. The plug's click makes no sound in the game. No hole in the sound. **Nobody has listened to it.**
 
 `cover.jpg`, `story.jpg` (for the day after), `caption.txt` (Instagram), `youtube.txt` (title and description).

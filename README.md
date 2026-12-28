@@ -14,9 +14,9 @@ before 2.0 is out and the owner has approved each Reel.
 | 6, Sunbara          | Approved by the owner on 27 Dec (`6-sunbara-6/`, md5 `0f866ff4371a0c60a6a17b4dda712d9e`); the same with the wordmark's corner mended: `6-sunbara-7/`, md5 `e427036406ce621fb40687ff0e9d7886`   |
 | Cragmuff alone      | Approved by the owner on 27 Dec: `cragmuff-11/`, md5 `7aaca1d32a33cf957c0374dc4ba5fabe`; to be filmed again on its new look, then the owner says yes again                                     |
 | Tidelotl alone      | Approved by the owner on 27 Dec: `tidelotl-5/`, md5 `fa0350fdea14257d983a256016d99b28`; compared with the newest game the same day and still true. **Ready for after 2.0**, no date            |
-| Snoozaku alone      | `snoozaku-2/`, md5 `78be443dccf9e26c56f83f88b614555f`, read by the lead, with the owner; taken again as it is once #1986 is in                                                                 |
+| Snoozaku alone      | `snoozaku-3/`, md5 `3fc19e961293c7957dd32527a3cf840e`: `snoozaku-2/` taken again as it is, with the mended fades (#1986)                                                                       |
 | Prismell alone      | `prismell-1/`, md5 `7ccd0bbba11783654a7dd708e6f004a8`, read by the lead, with the owner                                                                                                        |
-| Storm Twins alone   | `storm-twins-2/`, md5 `04f973570aa86b84f1863e7c21ba007b`, on their new bodies, for the lead to read                                                                                            |
+| Storm Twins alone   | `storm-twins-3/`, md5 `862cbab30ed21447927794aeb37da517`, on their new bodies, the pair in the middle at the end                                                                               |
 
 ## To film again before 2.0 is out
 
@@ -24,7 +24,6 @@ Same fights, cameras and cuts (`kept-fights/`, `retake.ts`); each needs the owne
 
 - **The Plaza, the fishing shot only** (about 12 to 16 s): it shows the pond's old reeds. They were redrawn and moved on
   main (#1982). When 2.0's look is final: the same events, camera and cut; everything else stays as approved.
-- **Snoozaku**, once the plate's fade and the last bubble are mended in the game (#1986).
 - **Cragmuff**, on its new look.
 
 ## Words changed after the owner said yes
