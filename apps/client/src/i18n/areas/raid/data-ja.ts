@@ -396,7 +396,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "2本の体力ゲージを見る。リンクをジャンプ、連鎖は散開。",
   "raid.chapter.storm-twins.1.detail":
-    "FizzとCrackleは体力とスタン値が別々。ダメージを2体に分けよう。合計体力67%と33%で秘儀が開き、とどめはスーパーセルで解放される。リンクビームはジャンプ、ツインラッシュの2本のレーンからは出よう。",
+    "FizzとCrackleは体力とスタン値が別々。ダメージを2体に分けよう。合計体力67%と33%で次の章に進み、秘儀がパワーアップ。とどめはスーパーセルで解放される。リンクビームはジャンプ、ツインラッシュの2本のレーンからは出よう。",
   "raid.chapter.storm-twins.2": "嵐",
   "raid.chapter.storm-twins.2.objective":
     "反対の記号でペア。銅の柱を回る光線を追おう。",

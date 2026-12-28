@@ -341,7 +341,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.hud.phase": "Giai đoạn {n}/3",
   "raid.hud.phaseLabel": "Giai đoạn {n} trên 3",
   "raid.hud.health": "Máu boss",
-  "raid.hud.healthText": "Còn {n}% máu. Chọn phù chú khi còn 67% và 33% máu.",
+  "raid.hud.healthText":
+    "Còn {n}% máu. Chương mới bắt đầu khi còn 67% và 33% máu.",
   "raid.hud.elapsed": "Thời gian raid",
   "raid.hud.stagger": "CHOÁNG",
   "raid.hud.staggerOpen": "CHOÁNG · LÕI LỘ",
@@ -373,7 +374,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.twinsFinish":
     "Hạ cả hai xuống thấp, rồi kết liễu cùng lúc. Chạm Fizz hoặc Crackle để nhắm.",
   "raid.cue.twinsBalance":
-    "Cân hai thanh máu. Phù chú mở ở 67% và 33% tổng máu.",
+    "Cân hai thanh máu. Chương mới ở 67% và 33% tổng máu.",
   "raid.cue.wingsBroken": "Gãy cánh rồi — trái tim lộ luôn!",
   "raid.cue.grounded": "Rơi xuống rồi — xả Tuyệt chiêu! Vũng lửa đã nhỏ lại.",
   "raid.cue.heatMark": "Dấu Nhiệt — tản xa mọi đồng đội bị đánh dấu!",

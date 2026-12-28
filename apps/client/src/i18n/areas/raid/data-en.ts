@@ -422,7 +422,7 @@ export const raidData = {
   "raid.chapter.storm-twins.1.objective":
     "Watch both health bars. Jump the link and spread from chains.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz and Crackle have separate health and stagger. Split your damage between them. Their combined health opens rites at 67% and 33%; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
+    "Fizz and Crackle have separate health and stagger. Split your damage between them. At 67% and 33% combined health a new chapter starts and your rites power up; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
   "raid.chapter.storm-twins.2": "Storm",
   "raid.chapter.storm-twins.2.objective":
     "Pair opposite signs. Follow the beam around copper posts.",
