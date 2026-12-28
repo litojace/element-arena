@@ -154,7 +154,6 @@ export function paintMouth(
     tooth: "#fff6e6",
     gleam: m.face[5],
     dark: m.ink,
-    cream: m.cream,
     fine: 0.85,
   };
   cleft(ctx, view, shape.line(0), m);

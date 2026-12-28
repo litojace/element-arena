@@ -195,6 +195,12 @@ there (`kit/ladder.ts`). Looks only: an attack's own pose takes over as it
 winds up. The roar itself has the brow and eyes of the chapter it enters
 (`roaring`), never the calm face with an open mouth.
 
+No pointed teeth in any mood (owner, 27 Dec): a boss's teeth are one flat row
+with rounded corners, drawn by `kit/flat-teeth.ts`. Only Inkpurr, a cat, keeps
+two small upper fangs (owner, 28 Dec). The other designs that wait for
+their new bodies still draw points of their own; they are listed in
+`tests/unit/boss-flat-teeth.test.ts`, a list that only shrinks.
+
 | Boss      | Annoyed                                    | Furious                                            |
 | --------- | ------------------------------------------ | -------------------------------------------------- |
 | Tidelotl  | a pout, gills up, darker skin, drops leap  | slit eyes, gills flared, deep blue, its spots lit  |
