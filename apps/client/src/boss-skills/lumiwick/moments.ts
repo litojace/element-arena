@@ -26,18 +26,14 @@ function chapter(stage: Stage, m: Moment) {
     show = smooth((m.age - OPENS) / 0.1) * (1 - smooth((m.age - FOLDS) / 0.4)),
     frame = Math.min(3, Math.floor(out * 4)),
     // Each frame grows into the next.
-    grows = 1 + 0.12 * (out * 4 - frame) * (out < 1 ? 1 : 0),
-    look = { scale: 0.8 * grows, alpha: show };
-  if (show > 0.01) {
-    stage.put(`tier-far-${frame}`, hem.x, stage.boss.y, up - 8, {
-      ...look,
+    grows = 1 + 0.12 * (out * 4 - frame) * (out < 1 ? 1 : 0);
+  // Behind it whole: its hoop covers the top, and its ribbons fall in front.
+  if (show > 0.01)
+    stage.put(`tier-${frame}`, hem.x, stage.boss.y, up - 8, {
+      scale: 0.8 * grows,
+      alpha: show,
       depth: stage.behindBoss(),
     });
-    stage.put(`tier-near-${frame}`, hem.x, stage.boss.y, up - 8, {
-      ...look,
-      depth: stage.beforeBoss(),
-    });
-  }
   // A breath of its fire blows the scraps out of the folds.
   drawScraps(
     stage,

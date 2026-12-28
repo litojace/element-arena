@@ -51,7 +51,7 @@ import { pool as waxPool, pour, stub } from "./burning-wax";
 import { battery, dock, spring } from "./battery";
 import { cable, cymbal, filings, hoop, tear, tuft } from "./fittings";
 import { bit, fray, hand, knot, link, rope } from "./strands";
-import { dart, lantern, scrap, snuffer, tiers } from "./paperwork";
+import { dart, lantern, scrap, snuffer, tier } from "./paperwork";
 
 const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -142,7 +142,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [bead, 1.8],
     [dart, 1.2],
     [lantern, 1.5],
-    ...tiers.map((t): [Sculpture, number] => [t, 1.2]),
+    [tier, 1.2],
     [scrap, 1.8],
     [snuffer, 1.5],
   ],

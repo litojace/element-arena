@@ -31,6 +31,7 @@ export interface ShippedPage {
     | "prismell"
     | "prismell-disco"
     | "lumiwick"
+    | "lumiwick-hairdo"
     | "twins"
     | "twins-plug";
   /** Files outside its folder that draw some of it, from the client's src/. */
@@ -109,6 +110,21 @@ export const SHIPPED: ShippedPage[] = [
     boss: "emberwing",
     design: "a",
     folder: "lumiwick",
+  },
+  {
+    page: "lumiwick-hairdo",
+    boss: "emberwing",
+    design: "hairdo",
+    folder: "lumiwick-hairdo",
+    also: [
+      ...["face", "field", "light", "march"].map(
+        (file) => `boss-redesign/own-kit/${file}.ts`,
+      ),
+      // The measures and the glows it shares with today's.
+      "boss-redesign/lumiwick/skeleton.ts",
+      "boss-lumiwick-paint.ts",
+      "boss-lumiwick-shape.ts",
+    ],
   },
   {
     page: "twins-a",
