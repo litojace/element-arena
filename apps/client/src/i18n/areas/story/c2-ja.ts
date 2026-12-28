@@ -48,10 +48,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
   "story.ch2.opening.keepUpWithMe":
     "一緒に来たい？なら、こっちの速さについてこられないと。",
-  "story.ch2.opening.related": "Tidelotlと親戚なの？",
+  "story.ch2.opening.related": "じゃあ、きみの王さま？",
   "story.ch2.opening.fast": "望むところ。速いの、大好き！",
-  "story.ch2.opening.notRelated": "親戚じゃない。",
-  "story.ch2.opening.mightBe": "…親戚かもしれない。",
+  "story.ch2.opening.notRelated": "うちの王さまじゃない。",
+  "story.ch2.opening.mightBe": "…うちの王さまかも。",
   "story.ch2.pearls.landCreature": "うん。速いね。陸の生き物にしては。",
   "story.ch2.pearls.hello":
     "はじめまして、Glacelleだよ。あっちはTidefin。いつもあんな感じ。",
@@ -133,7 +133,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.halt": "止まれ！王の命令である！",
   "story.ch2.idol.out":
     "そなたらの手合わせで、朕の海がまるごと揺れた！よって全員、出ていけ！",
-  "story.ch2.idol.familiar": "…そなた、どこかで見た顔だな。",
+  "story.ch2.idol.familiar": "…そなた、おじぎはしたか？",
   "story.ch2.idol.tellUs": "帰らないよ。何があったのか、聞かせて。",
   "story.ch2.idol.myWaves": "帰らぬと申すか？ならば朕の波に見送らせよう！",
   "story.ch2.tide.whenOut": "潮が引いたら…",
