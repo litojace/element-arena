@@ -21,6 +21,10 @@ import {
   traySvg,
 } from "../../apps/client/src/plaza/notes/glass-harp";
 import {
+  heardAt,
+  playNote,
+} from "../../apps/client/src/plaza/notes/note-sounds";
+import {
   NOTE_MARK,
   noteMarkSvg,
   shadeOf,
@@ -31,6 +35,8 @@ import {
   keeperNote,
 } from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
+import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
+import type { SoundCall } from "../../apps/client/src/battle-sounds";
 
 // The fountain's answer (docs/keeper-notes.md): water that leaps and falls
 // as water does, notes that stand apart, a camera that shows both the jets
@@ -59,6 +65,38 @@ describe("the notes' jets", () => {
       jetRise(all - 0.1) - jetRise(all),
     );
     expect(JET_S).toBeGreaterThan(all);
+  });
+});
+
+describe("a note's sound", () => {
+  const sounded = (id: (typeof NOTE_IDS)[number], volume: number) => {
+    const plays: { call: SoundCall; level: number }[] = [];
+    playNote(
+      {
+        sfx: (call, sound) =>
+          plays.push({
+            call: call!,
+            level: call!.volume * SOUND_FILES[sound!].gain,
+          }),
+        holdMusic: () => {},
+        prepareSounds: async () => {},
+      },
+      id,
+      volume,
+    );
+    return plays;
+  };
+
+  it("rings over the Plaza's song as loud as the owner approved, every note", () => {
+    // The clip's own gain (22 Dec); in a comic the same file plays at 0.112.
+    for (const id of NOTE_IDS)
+      expect(sounded(id, 1)[0]!.level, id).toBeCloseTo(0.28, 2);
+  });
+
+  it("never holds another note back, and is silent out of hearing", () => {
+    const keys = NOTE_IDS.map((id) => sounded(id, 1)[0]!.call.key);
+    expect(new Set(keys).size).toBe(NOTE_IDS.length);
+    expect(sounded("do", heardAt(1300))).toEqual([]);
   });
 });
 
