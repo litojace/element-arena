@@ -6,6 +6,10 @@ import {
   OCTAVE,
   type OctaveSnapshot,
 } from "../../packages/shared/src/story/octave-game";
+import { FINALE_CUES } from "../../apps/client/src/story/comic/cues/finale";
+import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import { comicCall } from "../../apps/client/src/story/comic/comic-sounds";
+import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
 import { OctaveSounds } from "../../apps/client/src/story/octave/octave-sounds";
 import type { FloorAudio } from "../../apps/client/src/story/floor/floor-drawing";
 
@@ -41,6 +45,8 @@ const told = (
   since: number,
 ): OctaveSnapshot => ({ note, step, since, misses: 0 });
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
+/** The chapters' small hum is recorded this far under the Keepers' DO. */
+const HUM_TUNED = COMIC_CUES.fawnHum.semitones!;
 
 describe("the Octave's sounds", () => {
   it("strikes each note once, true, and holds it; the hum before is flat, less each time", () => {
@@ -58,15 +64,15 @@ describe("the Octave's sounds", () => {
     const struck = played.filter((p) => p.sound === "story-keeper-note");
     expect(struck.map((p) => p.semitones)).toEqual(SCALE);
     const flat = played
-      .filter((p) => p.sound === "story-fawn-hum")
-      .map((p, i) => SCALE[i] - p.semitones);
+      .filter((p) => p.sound === "story-mm")
+      .map((p, i) => SCALE[i] + HUM_TUNED - p.semitones);
     expect(flat).toHaveLength(7);
     flat.forEach((cents, i) => {
       expect(cents).toBeGreaterThan(0);
       if (i) expect(cents).toBeLessThan(flat[i - 1]);
     });
-    expect(held.map((h) => h.sound)).toEqual(
-      ["do", "re", "mi", "fa", "sol", "la", "ti"].map((n) => `story-held-${n}`),
+    expect(new Set(held.map((h) => h.sound))).toEqual(
+      new Set(["story-keeper-note"]),
     );
   });
 
@@ -126,5 +132,15 @@ describe("the Octave's sounds", () => {
     const late = listen();
     new OctaveSounds(late.audio).follow(told(1, "see", 40), 43);
     expect(late.played.map((p) => p.sound)).not.toContain("story-bubble");
+  });
+
+  it("plays nothing the owner hasn't heard: the chapters' own sounds, the eighth an octave over DO", () => {
+    // docs/story-finale.md, "The sounds the owner hasn't heard".
+    const own = Object.values(FINALE_CUES).map((cue) => cue.recording);
+    expect(new Set(own)).toEqual(new Set(["story-keeper-note", "story-mm"]));
+    expect(comicCall("eighthNote").pitch).toBeCloseTo(2, 6);
+    expect(comicCall("heldFa").pitch).toBeCloseTo(2 ** (5 / 12), 6);
+    // Nothing to go round: the rooms wait in silence.
+    for (const id of own) expect(SOUND_FILES[id]).not.toHaveProperty("loop");
   });
 });

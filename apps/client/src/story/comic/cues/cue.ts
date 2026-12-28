@@ -11,6 +11,8 @@ export interface CueSpec {
   gap?: number;
   /** Of its usual level: 1 unless given. */
   volume?: number;
+  /** Semitones above its recording: none unless given. */
+  semitones?: number;
   /** Each play a little different. */
   vary?: boolean;
 }

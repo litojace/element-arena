@@ -46,7 +46,7 @@ export function comicCall(
     pan: 0,
     priority: 2,
     vary: spec.vary ?? false,
-    pitch: 2 ** (semitones / 12),
+    pitch: 2 ** (((spec.semitones ?? 0) + semitones) / 12),
     ...(cutAfter !== undefined && { cut: cutAfter / 1000 }),
   };
 }

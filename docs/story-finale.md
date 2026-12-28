@@ -107,6 +107,20 @@ Not known: how a real older phone takes it (`?perf=1`).
   has, none of them a tone, so nothing but the notes is heard as a note.
   SOL's light and TI's ribbon have no sound of their own.
 
+## The sounds the owner hasn't heard
+
+The finale's own recordings (the eighth note, the seven notes held, Fawnfare's
+hum) are not in the game yet: nothing a player will hear goes in before the
+owner has heard it. Until then `story/comic/cues/finale.ts` plays sounds the
+chapters already have: "DO!" is the Keepers' note an octave up, as loud as at
+the Plaza's fountain; Fawnfare hums with the small hum of the chapters' dark
+pages; a Keeper's note is struck and not held, so the Octave and the wait for
+the last press are silent between the strikes. The code that holds them
+(`octave-sounds.ts`, `last-note.ts`, `sounds/held-sound.ts`) stays as it is and
+finds nothing with loop points to hold.
+
+The recordings came out in one commit. When the owner says yes, revert it.
+
 ## The root court, and its eight lights
 
 "Shh", the Octave and First Tussle are played on `roots-court`
