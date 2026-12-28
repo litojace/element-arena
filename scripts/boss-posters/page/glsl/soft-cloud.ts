@@ -8,8 +8,36 @@
 export type Swell = [x: number, y: number, wide: number, tall: number];
 
 /**
+ * GLSL: `vec4 name(vec2 at, …params, vec2 sun, float dusk)`, the color and cover
+ * of a cloud from how thick it is at a place. `above` is how far that place is
+ * over the cloud's foot, `sun` the way to the light, `dusk` how far it lies in shade.
+ */
+export const softShade = (
+  name: string,
+  params: string,
+  thickAt: (at: string, fine: string) => string,
+  above: string,
+) =>
+  /* glsl */ `
+vec4 ${name}(vec2 at, ${params ? params + "," : ""} vec2 sun, float dusk) {
+  float over_ = ${above}, high = clamp(over_ / 0.20, 0.0, 1.0), fine = 1.0 - 0.55 * high, here = ${thickAt("at", "fine")}; if (here < -0.04) return vec4(0.0);
+  float calm = ${thickAt("at", "fine * 0.2")};
+  // What the sun must come through: near folds first, then the whole mass.
+  float through = 0.0, beside = 0.0;
+  for (int k = 1; k <= 7; k++) { vec2 on = at + sun * 0.0045 * pow(1.62, float(k)); float less = k < 4 ? fine : fine * 0.2, next = ${thickAt("on", "less")}; if (k == 3) beside = next; through += max(0.0, next - (k < 4 ? here : calm) * 0.72) * (k < 4 ? 1.0 - 0.85 * dusk : 1.0) / pow(1.36, float(k)); }
+  float open_ = exp(-through * 15.0), key = 0.74 * open_ + 0.30 * high - 0.02;
+  // Thin edges let the light through; the belly takes some back from the ground.
+  key += 0.22 * exp(-max(here, 0.0) * 90.0) * open_ * (1.0 - dusk); key = mix(key, 0.10 + 0.34 * key, dusk) + 0.03 * flow(at * vec2(60.0, 90.0));
+  // Its edge is found where it faces the sun and lost everywhere else.
+  float faces = smoothstep(0.002, 0.016, here - beside) * smoothstep(0.02, 0.09, over_), feather = mix(0.040, 0.0085, max(faces, smoothstep(0.03, 0.10, over_) * 0.95)) * (1.0 - 0.45 * faces);
+  return vec4(softTone(key) + CLOUD_BOUNCE * (1.0 - high) * (1.0 - open_), smoothstep(-0.3 * feather, feather, here));
+}
+`.trim();
+
+/**
  * GLSL for clouds of up to `count` swells (`uSwells`). The scene names the
- * tones CLOUD_LIT, CLOUD_GLOW, CLOUD_SHADE and CLOUD_DEEP.
+ * tones CLOUD_LIT, CLOUD_GLOW, CLOUD_SHADE and CLOUD_DEEP, and CLOUD_BOUNCE, the
+ * light the ground gives back to their bellies.
  */
 export const softCloud = (count: number) => /* glsl */ `
 uniform vec4 uSwells[${count}];
@@ -36,22 +64,8 @@ float thick(vec2 at, int from, int to, float base, float detail) {
 vec3 softTone(float key) {
   vec3 c = mix(CLOUD_DEEP, CLOUD_SHADE, smoothstep(0.0, 0.36, key)); c = mix(c, CLOUD_GLOW, smoothstep(0.28, 0.62, key)); return mix(c, CLOUD_LIT, smoothstep(0.52, 0.92, key));
 }
-/**
- * One cloud, of the swells \`from\` up to \`to\` over a flat base: color and
- * cover. \`sun\` is the way to the light, \`dusk\` how far this place lies in shade.
- */
-vec4 softly(vec2 at, int from, int to, float base, vec2 sun, float dusk) {
-  float high = clamp((at.y - base) / 0.20, 0.0, 1.0), fine = 1.0 - 0.55 * high, here = thick(at, from, to, base, fine); if (here < -0.04) return vec4(0.0);
-  // What the sun must come through: near folds first, then the whole mass.
-  float through = 0.0, beside = 0.0;
-  for (int k = 1; k <= 7; k++) { float next = thick(at + sun * 0.0045 * pow(1.62, float(k)), from, to, base, k < 4 ? fine : fine * 0.45); if (k == 3) beside = next; through += max(0.0, next - here * 0.72) * (1.0 / pow(1.36, float(k))); }
-  float open_ = exp(-through * 15.0), key = 0.74 * open_ + 0.30 * high - 0.02;
-  // Thin edges let the light through; the belly takes some back from the ground.
-  key += 0.22 * exp(-max(here, 0.0) * 90.0) * open_ * (1.0 - dusk); key = mix(key, 0.10 + 0.34 * key, dusk) + 0.03 * flow(at * vec2(60.0, 90.0));
-  // Its edge is found where it faces the sun and lost everywhere else.
-  float faces = smoothstep(0.002, 0.016, here - beside) * smoothstep(0.02, 0.09, at.y - base), feather = mix(0.040, 0.0085, max(faces, smoothstep(0.03, 0.10, at.y - base) * 0.88)) * (1.0 - 0.45 * faces);
-  return vec4(softTone(key) + vec3(0.12, 0.06, 0.02) * (1.0 - high) * (1.0 - open_), smoothstep(-0.3 * feather, feather, here));
-}
+/** One cloud, of the swells \`from\` up to \`to\` over a flat base. */
+${softShade("softly", "int from, int to, float base", (at, fine) => `thick(${at}, from, to, base, ${fine})`, "at.y - base")}
 /** A thin veil swept by the wind. */
 float veil(vec2 at, vec2 wind, float much) {
   vec2 q = vec2(dot(at, wind), dot(at, vec2(-wind.y, wind.x))); q.y += 0.03 * flow(q * 4.0);

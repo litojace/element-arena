@@ -7,9 +7,8 @@
 // the boat, the fish, the snore, the sheep.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { COLUMNS, LIT, PUFFS, SCENE, STARS } from "./scene";
-import { MOONLIT, breathe } from "../breath";
-import { heapsOf } from "./sky";
-import { flew, gust } from "./snore";
+import { MOONLIT, breathe } from "./breath";
+import { SEA } from "./sky";
 
 const flying = (pose: string, at: Vec, tall: number, tilt: number): Stood => ({
   pose,
@@ -77,8 +76,11 @@ export const SNOOZAKU: Poster = {
   uniforms({ size, bosses: [{ at }] }) {
     return {
       uAir: 44,
-      uTorn: [at[0] / 14, 0.34, 0.47, 0],
-      uHeaps: heapsOf(size),
+      uTorn:
+        size[0] > size[1]
+          ? [-0.06, 0.47, 0.17, 0.86]
+          : [-0.03, 0.56, 0.15, 1.1],
+      uSwells: SEA,
       uRing: [at[0], at[2]],
       uColumns: STANDING,
       uStars: SHAKEN,
@@ -110,21 +112,11 @@ export const SNOOZAKU: Poster = {
     const wide = bosses[0].tall * SNORE,
       to = see(places.snored),
       mouth = see(on(0, ...MOUTH));
-    for (const { at, tall } of bosses.slice(1)) {
-      const there = see(at),
-        // Out along the gust first, then its own way.
-        over = {
-          x: (mouth.x + to.x) / 2,
-          y: (mouth.y + to.y) / 2 + (there.y - to.y) * 0.3,
-        };
-      flew(c, mouth, over, there, tall * there.unit);
-    }
-    gust(c, mouth, to, wide * 0.62 * to.unit);
     breathe(c, [mouth], {
       way: [(to.x - mouth.x) / mouth.unit, (to.y - mouth.y) / mouth.unit],
       wide,
       light: [0.4, -0.9],
-      strong: 0.9,
+      strong: 0.75,
       tones: MOONLIT,
     });
   },

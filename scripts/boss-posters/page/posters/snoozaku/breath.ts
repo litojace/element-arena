@@ -1,7 +1,6 @@
-// A boss's breath, painted as softly as the clouds: a thin jet out of each
-// nostril, joining, opening, curling over once and dissolving. Its thickness
-// at each place makes its feathered edge and its own shade.
-// Cragmuff snorts it, Snoozaku snores it.
+// Snoozaku's snore, painted as softly as the clouds: a thin jet out of its mouth
+// that opens, curls over once and dissolves. Its thickness at each place makes
+// its feathered edge and its own shade.
 type Spot = { x: number; y: number; unit: number };
 export interface Breath {
   /** From where it leaves him to the middle of its curl: across and down. */
@@ -17,16 +16,11 @@ export interface Breath {
 type Color = readonly [number, number, number];
 /** Its colors from its shaded side to its lit crest, as the light where he is makes them. */
 export type Tones = readonly [Color, Color, Color];
-export const SUNNY: Tones = [
-    [176, 146, 180],
-    [240, 214, 200],
-    [255, 250, 236],
-  ],
-  MOONLIT: Tones = [
-    [108, 108, 200],
-    [184, 194, 244],
-    [248, 250, 255],
-  ];
+export const MOONLIT: Tones = [
+  [108, 108, 200],
+  [184, 194, 244],
+  [248, 250, 255],
+];
 
 const hash = (x: number, y: number) => {
   const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -49,7 +43,7 @@ function noise(x: number, y: number) {
 
 /** One place along the breath: where, how wide it is there, how much of it is left. */
 type Bead = [x: number, y: number, wide: number, left: number];
-/** The way it takes, in units from the first nostril. */
+/** The way it takes, in units from the first mouth. */
 function wayOf(starts: [number, number][], { way: [dx, dy], wide }: Breath) {
   const beads: Bead[] = [],
     join = 0.42,
@@ -87,13 +81,13 @@ function wayOf(starts: [number, number][], { way: [dx, dy], wide }: Breath) {
 
 export function breathe(
   c: CanvasRenderingContext2D,
-  nostrils: Spot[],
+  mouths: Spot[],
   breath: Breath,
 ) {
-  const [{ x, y, unit }] = nostrils,
+  const [{ x, y, unit }] = mouths,
     { wide, light, strong, tones } = breath;
   const beads = wayOf(
-    nostrils.map((n) => [(n.x - x) / unit, (n.y - y) / unit]),
+    mouths.map((n) => [(n.x - x) / unit, (n.y - y) / unit]),
     breath,
   );
   const pad = wide * 0.55,

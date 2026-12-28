@@ -1,4 +1,5 @@
 import { RUINS } from "./ruins";
+import { SKY } from "./sky";
 // The Raid Coliseum in the late sun (GLSL): its broken rows and arches, a
 // cracked floor under blown sand, the pillar Cragmuff broke with its top gone
 // and its stone still in the air, and the dust he raised. One late sun, on the
@@ -265,7 +266,7 @@ vec3 floorColor(vec3 p, float far, out float glow) {
 vec4 raised(vec3 from, vec3 way, float far) {
   float t = (uBossAt[0].z + 4.4 - from.z) / way.z; if (t < 0.0 || t > far) return vec4(0.0);
   vec3 p = from + way * t; if (p.y < -0.2) return vec4(0.0);
-  float x = (p.x - uBossAt[0].x) / uDust, high = 5.0 * exp(-pow(abs(abs(x) - 3.3) / 2.1, 2.0)) + 1.5 * exp(-x * x / 40.0);
+  float x = (p.x - uBossAt[0].x) / uDust, high = 3.1 * exp(-pow(abs(abs(x) - 3.3) / 2.1, 2.0)) + 1.5 * exp(-x * x / 40.0);
   vec2 at = vec2(p.x, p.y) * 0.62; float body = heads(vec3(at, 2.0)) * 0.6 + heads(vec3(at * 2.2, 5.0)) * 0.4;
   float thick = smoothstep(0.0, 1.5, high - p.y + 2.8 * (body - 0.58));
   vec2 to = vec2(-0.20, 0.16); float toSun = heads(vec3(at + to, 2.0)) * 0.6 + heads(vec3((at + to) * 2.2, 5.0)) * 0.4;
@@ -304,9 +305,7 @@ Seen scene(vec3 from, vec3 way) {
 const HOOVES = /* glsl */ `
 float on_(vec3 way) { vec3 on = meetPlane(0, uEye, way); return on.y - 0.085; }
 `;
-/** The coliseum under a sky: GLSL with `sky(way)` and `shafts(color, way, far)`. */
-export const sceneUnder = (sky: string) =>
-  COLORS + RUINS + SHAPES + HOOVES + sky + PAINT;
+export const SCENE = COLORS + RUINS + SHAPES + HOOVES + SKY + PAINT;
 
 /** The late sun from low on the left, the teal sky in his shade, the warm floor from below. */
 export const LIT = /* glsl */ `
