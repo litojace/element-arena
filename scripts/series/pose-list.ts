@@ -1,9 +1,8 @@
 /** The poses pose-sheet.mts shows, each with its Vietnamese label: what an arm
  *  of the cast may do in this film (engine/arm-poses.ts). */
-import { OFFERED_NUT, posesOf } from "./engine/arm-poses";
-import type { ArmPart, ArmPose } from "./engine/arms";
+import { arm, both, OFFERED_NUT, posesOf } from "./engine/arm-poses";
+import type { ArmPose } from "./engine/arms";
 import type { Armed } from "./engine/resting";
-import type { Bones } from "./engine/skeleton";
 import type { Shown } from "./pose-page";
 import type { PoseScene } from "./pose-scenes";
 
@@ -14,11 +13,6 @@ export interface Entry {
   label: string;
   shown: Shown;
 }
-const arm = (part: ArmPart, bones: Bones): ArmPose => ({ arm: part, bones });
-const both = (left: Bones, right = left) => [
-  arm("armL", left),
-  arm("armR", right),
-];
 
 /** Those of one champion: the game's own body first in each view. */
 export function entriesOf(id: Armed): Entry[] {

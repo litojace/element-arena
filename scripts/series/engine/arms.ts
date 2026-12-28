@@ -208,6 +208,7 @@ function builtArm(
   id: Armed,
   arm: ArmPart,
   { upper, fore }: Bones,
+  from = placeOf(studio, p, shoulderOn(studio.figures, id, arm)),
 ): BentArm {
   const { figures } = studio,
     size = studio.sizeOf(p),
@@ -224,8 +225,7 @@ function builtArm(
       y: from.y + Math.cos(turn) * bone * unit,
     };
   };
-  const from = placeOf(studio, p, shoulderOn(figures, id, arm)),
-    elbow = along(from, upper, long.upper),
+  const elbow = along(from, upper, long.upper),
     paw = along(elbow, fore, long.fore);
   return {
     ...{ who: id, from, elbow, paw, size },
@@ -252,7 +252,8 @@ function bentArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
   const { id } = p,
     size = studio.sizeOf(p);
   if (!isArmed(id)) throw new Error(`${id}: no arm of its own is measured`);
-  if (pose.bones) return builtArm(studio, p, id, pose.arm, pose.bones);
+  if (pose.bones)
+    return builtArm(studio, p, id, pose.arm, pose.bones, pose.from);
   if (!pose.paw)
     throw new Error(`${id}'s ${pose.arm}: neither bones nor a paw`);
   const from = pose.from ?? shoulderOf(studio, p, id, pose);

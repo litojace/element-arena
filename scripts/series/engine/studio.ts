@@ -40,6 +40,14 @@ export interface BoxPose {
 /** How high the box's middle is over its foot. */
 const BOX_MIDDLE = 35;
 
+/** Nothing of one who is down behind something shows below its edge. */
+export function clipToShown(on: CanvasRenderingContext2D, p: Placed) {
+  if (p.hiddenBelow === undefined) return;
+  on.beginPath();
+  on.rect(p.x - 4000, p.hiddenBelow - 8000, 8000, 8000);
+  on.clip();
+}
+
 export async function createStudio(
   cast: readonly CharacterId[],
   faces?: FaceTable,
@@ -56,11 +64,7 @@ export async function createStudio(
     const cell = figures.cellOf(p.id),
       s = sizeOf(p) / CELL_SCALE;
     on.save();
-    if (p.hiddenBelow !== undefined) {
-      on.beginPath();
-      on.rect(p.x - 4000, p.hiddenBelow - 8000, 8000, 8000);
-      on.clip();
-    }
+    clipToShown(on, p);
     on.translate(p.x, p.y - rise);
     if (p.turn) {
       on.translate(0, -p.tall / 2);

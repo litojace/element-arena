@@ -4,8 +4,9 @@
  * short: none reaches a face, a chin or the top of a head, so what a paw can't
  * say is said with the face, the ears, the tail or the whole body.
  */
+import type { ArmPart, ArmPose } from "./arms";
 import type { Armed } from "./resting";
-import type { Bones } from "./skeleton";
+import { between, type Bones } from "./skeleton";
 
 /** The chestnut on that open paw, as big as it is offered. */
 export const OFFERED_NUT = {
@@ -94,3 +95,54 @@ const CLAWED: Poses = {
 /** Those of one champion. */
 export const posesOf = (who: Armed): Poses =>
   who === "mossloth" ? CLAWED : { front: FRONT, side: SIDE };
+
+export const arm = (part: ArmPart, bones: Bones): ArmPose => ({
+  ...{ arm: part, bones },
+});
+export const both = (left: Bones, right = left): ArmPose[] => [
+  arm("armL", left),
+  arm("armR", right),
+];
+/** Both on the way from one pair to another. */
+export const turning = (from: ArmPose[], to: ArmPose[], k: number): ArmPose[] =>
+  from.map((it, i) => {
+    const [a, b] = [it.bones, to[i].bones];
+    if (!a || !b || it.arm !== to[i].arm)
+      throw new Error(`turning: no bones to turn in ${it.arm}, ${to[i].arm}`);
+    return { ...it, bones: between(a, b, k) };
+  });
+/** On its way, from the side: the near arm goes with the far leg, and the other
+ *  way round. `swing` is a gait's (engine/gait.ts), or as much of it. */
+export function strides(who: Armed, swing: number): ArmPose[] {
+  const { side } = posesOf(who),
+    k = 0.5 + 0.5 * swing;
+  return both(
+    between(side.farBehind, side.farAhead, k),
+    between(side.ahead, side.behind, k),
+  );
+}
+/** At rest: beside the body, on the lap so far as it `sits`, or round what it
+ *  hugs. */
+export function atRest(
+  who: Armed,
+  is: {
+    fromUs: boolean;
+    sits?: number;
+    hugs?: boolean;
+    /** A chestnut before its belly: the one Pyranda has in the game. */
+    nut?: boolean;
+  },
+): ArmPose[] {
+  const { front, side } = posesOf(who),
+    { sits = 0 } = is;
+  if (is.fromUs) {
+    if (is.hugs) return both(front.belly);
+    if (is.nut) return both(front.nut);
+    return both(between(front.hangs, front.lap, sits));
+  }
+  if (is.hugs) return both(side.farHolds, side.holds);
+  return both(
+    between(side.farHangs, side.farLap, sits),
+    between(side.hangs, side.lap, sits),
+  );
+}

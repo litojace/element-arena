@@ -38,7 +38,7 @@ import {
 } from "./past-the-shoulder";
 import type { Armed } from "./resting";
 import type { Placed, ScenePicture } from "./stage";
-import type { Studio } from "./studio";
+import { clipToShown, type Studio } from "./studio";
 import { clamp } from "./time";
 
 /** What a place tells the film of its cast: the rig's own arm is out of sight
@@ -295,7 +295,10 @@ export function drawFigure(
   /** Draws what it hugs, under its near arm (engine/holding.ts). */
   hugs?: Draw,
 ) {
-  const { flame, tail, ears } = p.turned ?? {};
+  const { c } = studio,
+    { flame, tail, ears } = p.turned ?? {};
+  c.save();
+  clipToShown(c, p);
   if (tail)
     drawTurned(studio, p, "tail", studio.figures.joint(p.id, "tail"), tail);
   if (ears) drawEarsOut(studio, p, ears);
@@ -314,7 +317,8 @@ export function drawFigure(
     hugs,
   );
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
-  studio.built?.push({ p, view: studio.c.getTransform() });
+  c.restore();
+  studio.built?.push({ p, view: c.getTransform() });
 }
 /** Behind its head, as they are. */
 function drawEarsOut(studio: Studio, p: Placed, by: number) {
