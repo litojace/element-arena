@@ -11,7 +11,6 @@ import { paintVectorTwin } from "../../../apps/client/src/boss-vector-twins-rig"
 import {
   BOARD,
   POSED,
-  SETTLED,
   blank,
   context,
   drawBoss,
@@ -35,6 +34,8 @@ export interface CutPart {
   url: string;
 }
 
+/** drawBoss eases a rig into its pose up to 0.95 s; from here on it is there. */
+const SETTLED = 0.93;
 /** What a rig names its images: this, then the part. */
 const PART = "vector-part-";
 /** Phaser's own number for a picture that isn't a light. */

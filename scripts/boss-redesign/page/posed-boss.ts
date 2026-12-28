@@ -101,8 +101,6 @@ const SEEN = 24;
 const SETTLE = 8;
 const FRAME_MS = 50;
 const CLOCK = 0.6;
-/** From this time on `show` is drawing the pose it ends in. */
-export const SETTLED = CLOCK + ((SETTLE - 1.5) * FRAME_MS) / 1000;
 
 export const context = (canvas: HTMLCanvasElement) =>
   canvas.getContext("2d", { willReadFrequently: true })!;

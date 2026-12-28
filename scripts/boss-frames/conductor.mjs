@@ -131,11 +131,11 @@ const curls = () => twins(curl(FIZZ), curl(CRACKLE));
 const lowCurls = () => {
   const low = (m) =>
     cord(
-      "M54 10C62 14 67.6 20 66 28",
+      "M53 10C60.6 14 65.8 20 64.4 28",
       m,
       4.6,
-      "M66.4 25L65 30.6",
-      "M58.2 14.6L60.4 11.2M62.4 18L65.2 15.2M64 22.4L67.8 21.4",
+      "M64.8 25L63.4 30.6",
+      "M56.8 14.6L59 11.2M60.8 18L63.6 15.2M62.4 22.4L66.2 21.4",
     ) +
     cord(
       "M50 26C57 32 60 38 56 44",
@@ -207,7 +207,7 @@ const crackle = () =>
     .join("") +
   `<path d='M-1.9 5Q0 3.2 1.9 5' fill='none' stroke='${CRACKLE.ink}' stroke-width='1.2' stroke-linecap='round'/>`;
 const onRing = (twin) =>
-  at(48.6, -45.6, 24, `<g transform='scale(1.24)'>${twin}</g>`);
+  at(49.8, -52.4, 24, `<g transform='scale(1.24)'>${twin}</g>`);
 const jellies = () => twins(onRing(fizz()), onRing(crackle()));
 
 /** The storm over the crown, lit from inside by both of them. */
