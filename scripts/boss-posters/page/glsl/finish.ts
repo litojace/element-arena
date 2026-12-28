@@ -42,7 +42,7 @@ void main() {
   vec3 way = rayAt(vUv);
   for (int i = 0; i < uBosses; i++) {
     vec3 on = meetBoss(i, uEye, way);
-    if (on.z < 0.0 || on.z > far) continue;
+    if (on.z < 0.0 || on.z - uBossDeep[i].x > far) continue;
     vec4 pixel = bossPixel(i, on.xy);
     if (pixel.a < 0.003) continue;
     vec4 form = bossForm(i, on.xy);

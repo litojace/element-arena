@@ -9,6 +9,19 @@ export interface Stood {
   tall: number;
   /** Degrees clockwise on the picture. */
   tilt: number;
+  /**
+   * What it stands on: its height is then worked out, so its lowest point
+   * rests there (standing.ts). Left out, it flies where `at` puts it.
+   */
+  stands?: {
+    floor: number;
+    /**
+     * A foot spread flat on the floor: how far down its cutout the middle of
+     * it is, and how far the floor under it comes toward us. Its hem then
+     * hangs lower on the picture than that middle, as a disk seen from above.
+     */
+    foot?: { down: number; deep: number };
+  };
 }
 export interface Picture {
   size: [number, number];

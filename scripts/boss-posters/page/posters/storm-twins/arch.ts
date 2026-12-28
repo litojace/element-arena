@@ -56,12 +56,17 @@ const BODIES: Record<string, Body> = {
     ],
   },
 };
+/** Their feet stand a finger deep. */
+const IN_WATER = -0.05;
 const stood = (pose: string, at: Vec, tall: number): Stood => ({
   pose,
   at,
   tall,
   tilt: BODIES[pose].tilt,
+  stands: { floor: IN_WATER },
 });
+/** The water over a spot of a foot. */
+const onWater = ([x, , z]: Vec): Vec => [x, 0, z];
 const HERO: Picture = {
   size: [1536, 1024],
   eye: { from: [0, 1.0, -13], to: [0, 3.2, 0], tall: 41 },
@@ -115,7 +120,7 @@ export const STORM_TWINS_ARCH: Poster = meeting({
     bosses.forEach(({ pose }, i) =>
       BODIES[pose].digs.forEach(({ at, strong }, k) =>
         // Fizz kicks its water back; Crackle ploughs its own up as it is shoved.
-        spray(c, see, on(i, ...at), {
+        spray(c, see, onWater(on(i, ...at)), {
           way: i ? 1 : -1,
           strong,
           seed: 4 + i * 7 + k * 12,

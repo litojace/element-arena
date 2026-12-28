@@ -4,6 +4,8 @@ import { cutBoss } from "../../boss-redesign/page/cut-boss";
 import { blank, context } from "../../boss-redesign/page/posed-boss";
 import type { TwinsDesign } from "../../../apps/client/src/boss-redesign/twins/design";
 import type { PosterPose } from "../poses";
+import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
+import { holdPrismell } from "./hold-prismell";
 import { holdTwin } from "./hold-twin";
 
 /** The shade the battle draws under a boss: a poster's scene casts its own. */
@@ -15,9 +17,12 @@ const load = async (url: string) => {
   return image;
 };
 export async function cutWhole(pose: PosterPose) {
-  const { held } = pose,
-    reshape =
-      held && ((design: object) => holdTwin(design as TwinsDesign, held)),
+  const { held, seen } = pose,
+    reshape = held
+      ? (design: object) => holdTwin(design as TwinsDesign, held)
+      : seen
+        ? (design: object) => holdPrismell(design as PrismellDesign, seen)
+        : undefined,
     parts = (await cutBoss({ ...pose, reshape })).filter(
       (p) => !p.glows && p.part !== SHADE,
     ),

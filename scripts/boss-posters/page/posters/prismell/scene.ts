@@ -84,7 +84,7 @@ vec2 bays(vec3 p) {
 /** Without its near side, or we would stand in the wall. */
 vec2 hall(vec3 p) { vec2 d = bays(p); return vec2(max(d.x, MIDDLE.z - 11.0 - p.z), d.y); }
 /** Prismell sits forward on it, so there is stage behind it too. */
-vec2 stageMid() { return uBossAt[0].xz + vec2(0.0, 1.8); }
+vec2 stageMid() { return uBossAt[0].xz + vec2(0.0, 0.5); }
 /** The stage: two steps of marble, edged with gold. */
 vec2 stage(vec3 p) {
   vec3 q = p - vec3(stageMid().x, 0.0, stageMid().y);
@@ -122,7 +122,7 @@ vec2 crystal(vec3 p, vec3 foot) {
 float hem(float y) { return uCurtain + 1.0 * smoothstep(9.0, 2.9, y) - 0.85 * smoothstep(2.6, 0.2, y); }
 vec2 curtain(vec3 p) {
   // Drawn as if by the stage, then brought toward the eye to hang clear of it.
-  const float NEARER = 1.32;
+  const float NEARER = 1.62;
   p = uEye + (p - uEye) * NEARER;
   float in_ = abs(p.x) - hem(p.y), deep = p.z + 3.2;
   if (abs(deep) > 1.6) return vec2((abs(deep) - 0.9) / NEARER, 6.0);
@@ -264,15 +264,19 @@ Seen scene(vec3 from, vec3 way) {
   vec2 wave = vec2(noise2(p.xz * vec2(1.2, 0.5)) - 0.5, noise2(p.xz * vec2(1.0, 0.6) + 9.0) - 0.5) * 0.022;
   vec3 up = normalize(vec3(wave.x, 1.0, wave.y)), back = reflect(way, up); back.y = abs(back.y);
   Seen m = world(p + vec3(0.0, 0.03, 0.0), back, 0.05);
-  vec3 mirrored = m.color, on = meetBoss(0, p, back);
+  vec3 mirrored = m.color, on = onStage ? meetMirrored(0, p, back) : meetBoss(0, p, back);
   if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy); mirrored = mirrored * (1.0 - b.a) + b.rgb * 0.96; }
   vec3 c = own * fall(p, vec3(0.0, 1.0, 0.0)) * 1.05;
   c = mix(c, GOLD * 0.62, line * 0.8);
   c = mix(c, mirrored, mix(0.26, 0.62, pow(1.0 - clamp(-way.y, 0.0, 1.0), 4.0)));
   c += spots(p, vec3(0.0, 1.0, 0.0)) * (0.50 + own) * 1.0;
-  // Prismell's foot shades what it sits on.
-  vec2 under = (p.xz - uBossAt[0].xz + vec2(uBossUp[0].y * 0.17, 0.25)) / vec2(uBossUp[0].y * 0.74, 1.45); float r = length(under);
-  if (onStage) c *= 1.0 - 0.66 * smoothstep(1.35, 0.60, r);
+  // Prismell's foot shades what it lies on: soft and wide away from the beams, dark right at its hem.
+  if (onStage) {
+    vec2 under = (p.xz - uBossAt[0].xz - vec2(0.35 - uBossUp[0].y * 0.17, -0.5)) / vec2(uBossUp[0].y * 0.80, uBossDeep[0].x * 1.1);
+    vec2 beside = besideFoot(0, way);
+    c *= 1.0 - 0.62 * smoothstep(1.25, 0.55, length(under));
+    c *= (1.0 - 0.45 * beside.y) * (1.0 - 0.8 * beside.x);
+  }
   c = mix(c, HAZE, 0.45 * smoothstep(15.0, 34.0, far));
   c = screened(c, beams(from, way, far));
   return Seen(c, m.glow * 0.25, vec3(0.0, 1.0, 0.0), far, onStage ? 21.0 : 20.0);

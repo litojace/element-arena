@@ -29,6 +29,7 @@ export function spray(
       see([foot[0] + x * way, Math.max(0, y), foot[2] - 0.1]);
   c.save();
   c.lineJoin = "round";
+  shade(c, at(0, 0), thrown);
   ripples(c, at(0, 0), thrown, water);
   tongues(c, at(0, 0), thrown, water);
   for (let i = 0; i < DROPS; i++) {
@@ -61,6 +62,24 @@ export function spray(
 }
 /** How flat a circle on the floor looks from this low. */
 const FLAT = 0.13;
+/** The foot's own shade where it meets the floor: tight and dark, then gone. */
+function shade(
+  c: CanvasRenderingContext2D,
+  { x, y, unit }: ReturnType<See>,
+  { strong }: Spray,
+) {
+  const wide = 0.85 * strong * unit,
+    dark = c.createRadialGradient(0, 0, 0, 0, 0, wide);
+  dark.addColorStop(0, "rgb(8 8 28 / 0.9)");
+  dark.addColorStop(0.45, "rgb(8 8 28 / 0.6)");
+  dark.addColorStop(1, "rgb(8 8 28 / 0)");
+  c.save();
+  c.translate(x, y - unit * 0.02);
+  c.scale(1, FLAT * 1.25);
+  c.fillStyle = dark;
+  c.fillRect(-wide, -wide, 2 * wide, 2 * wide);
+  c.restore();
+}
 /** Rings of pushed water round the foot: thick ahead of it, thin behind. */
 function ripples(
   c: CanvasRenderingContext2D,

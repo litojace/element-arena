@@ -9,6 +9,8 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   shines: string;
   /** A Storm Twin only: where its cords, its face and its cap go. */
   held?: HeldTwin;
+  /** Prismell only: how far down on its foot the poster looks, in degrees. */
+  seen?: number;
 }
 /** 7 times the battle's size: larger than any poster shows a boss. */
 const FINER = 2.4;
@@ -29,6 +31,7 @@ export const POSES: Record<string, PosterPose> = {
     shines: "^heart",
     shown: "_1(_|$)|^heart",
     cue: { turn: 35, clock: 0.4, reduced: false },
+    seen: 9,
   },
   lumiwick: {
     boss: "emberwing",

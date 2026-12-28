@@ -7,15 +7,9 @@ import { LIGHT } from "./glsl/light";
 import { NOISE } from "./glsl/noise";
 import { SOLIDS } from "./glsl/solids";
 import { blank, context } from "./canvas";
-import {
-  eyeOf,
-  seer,
-  type Eye,
-  type Picture,
-  type Poster,
-  type Vec,
-} from "./poster";
-import { bossSheets, type Sheet } from "./sheets";
+import { eyeOf, seer, type Picture, type Poster, type Vec } from "./poster";
+import { bossSheets } from "./sheets";
+import { bossUniforms, grounded, stand } from "./standing";
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
@@ -119,46 +113,17 @@ function setUniforms(gl: GL, made: WebGLProgram, all: Record<string, Uniform>) {
     }
   }
 }
-/** Each boss's middle, and the ways to its right and top edges. */
-function stand(picture: Picture, sheets: Sheet[], eye: Eye) {
-  return picture.bosses.map((b, i) => {
-    const { width, height } = sheets[i].boss,
-      up = b.tall / 2,
-      right = (up * width) / height,
-      a = (b.tilt * Math.PI) / 180,
-      [c, s] = [Math.cos(a), Math.sin(a)],
-      flat = eye.right.map((v) => v / Math.hypot(...eye.right)),
-      high = eye.up.map((v) => v / Math.hypot(...eye.up));
-    // Tilted clockwise on the picture.
-    return {
-      at: b.at,
-      right: flat.map((v, k) => (v * c - high[k] * s) * right),
-      up: flat.map((v, k) => (v * s + high[k] * c) * up),
-    };
-  });
-}
-/** The bosses' places, as the shaders read them: always two. */
-function bossUniforms(picture: Picture, sheets: Sheet[], eye: Eye) {
-  const stood = stand(picture, sheets, eye);
-  const two = <T>(list: T[]) => [list[0], list[1] ?? list[0]];
-  return {
-    uBossAt: two(stood.map((b) => b.at)),
-    uBossRight: two(stood.map((b) => b.right)),
-    uBossUp: two(stood.map((b) => b.up)),
-  };
-}
-
 const nextFrame = () => new Promise((go) => setTimeout(go));
 
-/** Paints `picture` of `poster`, `scale` times its size, as a canvas. */
+/** Paints the picture `told` of `poster`, `scale` times its size, as a canvas. */
 export async function paintPoster(
   poster: Poster,
-  picture: Picture,
+  told: Picture,
   cuts: string,
   scale: number,
 ) {
-  const w = Math.round(picture.size[0] * scale),
-    h = Math.round(picture.size[1] * scale),
+  const w = Math.round(told.size[0] * scale),
+    h = Math.round(told.size[1] * scale),
     board = document.createElement("canvas");
   board.width = w;
   board.height = h;
@@ -170,9 +135,10 @@ export async function paintPoster(
   if (!gl.getExtension("EXT_color_buffer_float"))
     throw Error("paintPoster: no float pictures on this machine");
   const sheets = await Promise.all(
-      picture.bosses.map((b) => bossSheets(cuts, b.pose)),
+      told.bosses.map((b) => bossSheets(cuts, b.pose)),
     ),
-    eye = eyeOf(picture),
+    eye = eyeOf(told),
+    picture = grounded(told, sheets, eye),
     shared = NOISE + SOLIDS + LIGHT + BOSS + SEEN,
     scene = program(
       gl,
@@ -283,7 +249,7 @@ export async function paintPoster(
   c.globalAlpha = CLEAR;
   c.drawImage(calm, 0, 0);
   c.globalAlpha = 1;
-  const stood = stand(picture, sheets, eye);
+  const stood = picture.bosses.map((b, i) => stand(b, sheets[i], eye));
   poster.over?.(c, picture, seer(picture, eye, w, h), (i, across, down) => {
     const { at, right, up } = stood[i];
     return at.map(

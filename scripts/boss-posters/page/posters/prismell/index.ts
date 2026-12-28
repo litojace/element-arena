@@ -9,15 +9,22 @@ import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { glitter } from "./glitter";
 import { BEAMS, LIT, SCENE } from "./scene";
 
+/** The stage's top (scene.ts). */
+const STAGE = 0.5;
+/** The middle of its foot on its cutout. */
+const FOOT_DOWN = 0.862;
+/** As high as the pose is seen from (poses.ts, `seen`): the stage and its foot lie in one plane. */
+const EYE: Vec = [0, 2.3, -13];
 const prismell = (at: Vec, tall: number): Stood => ({
   pose: "prismell",
   at,
   tall,
   tilt: 0,
+  stands: { floor: STAGE, foot: { down: FOOT_DOWN, deep: 2.6 } },
 });
 /** On its cutout: the middle of its ball, and how far the ball reaches (of its height). */
-const BALL = { across: 0.33, down: 0.468, reach: 0.262 };
-const WIDE = 1361 / 1639;
+const BALL = { across: 0.363, down: 0.46, reach: 0.262 };
+const WIDE = 1478 / 1705;
 const ballOf = ({ at: [x, y, z], tall }: Stood): Vec => [
   x + (BALL.across - 0.5) * tall * WIDE,
   y + (0.5 - BALL.down) * tall,
@@ -40,8 +47,8 @@ const mirrorAt = ([x, , z]: Vec): Vec => [x, 3.35, z];
 
 const HERO: Picture = {
   size: [1536, 1024],
-  eye: { from: [0, 1.0, -13], to: [0, 3.5, 0], tall: 42 },
-  bosses: [prismell([-0.3, 3.61, -1.8], 7.35)],
+  eye: { from: EYE, to: [0, 3.5, 0], tall: 42 },
+  bosses: [prismell([0.05, 3.61, -1.8], 7.35)],
   places: {
     highLeft: [-9.5, 15, 7],
     highRight: [10.5, 15, 7],
@@ -74,7 +81,7 @@ export const PRISMELL: Poster = {
     lower: { ...HERO, eye: { ...HERO.eye, to: [0, 3.95, 0] } },
     portrait: {
       size: [600, 900],
-      eye: { from: [0, 1.0, -13], to: [0, 3.0, 0], tall: 50 },
+      eye: { from: EYE, to: [0, 3.0, 0], tall: 50 },
       bosses: [prismell([0.05, 3.28, -1.8], 6.55)],
       places: {
         ...HERO.places,
@@ -88,7 +95,7 @@ export const PRISMELL: Poster = {
     thumb: {
       ...HERO,
       size: [320, 213],
-      eye: { from: [0, 1.0, -13], to: [0, 3.9, 0], tall: 38 },
+      eye: { from: EYE, to: [0, 3.9, 0], tall: 38 },
       places: { ...HERO.places, curtain: [7, 0, 0] },
       pen: 0.45,
     },
