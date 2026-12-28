@@ -12,6 +12,16 @@ export function onPhone(ear: Float32Array) {
   ];
   return ear.map((v) => steep.reduce((x, f) => f.run(x), v));
 }
+/** One ear between two pitches, in Hz. */
+export function between(ear: Float32Array, from: number, to: number) {
+  const steep = [
+    filter("high", from, 0.54),
+    filter("high", from, 1.31),
+    filter("low", to, 0.54),
+    filter("low", to, 1.31),
+  ];
+  return ear.map((v) => steep.reduce((x, f) => f.run(x), v));
+}
 /** Loudness in dB over some stretches of a track, each window for itself. */
 const WINDOW_S = 0.1;
 export function windows([left, right]: Stereo, from: number, to: number) {

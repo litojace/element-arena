@@ -10,12 +10,6 @@ import { RESTING, type Armed } from "./resting";
 import type { FigurePose } from "./figures";
 import type { Placed } from "./stage";
 
-/** An arm with a shoulder of its own is in no body's order: without a layer it
- *  was left out, and Pyranda pushed a nut with nothing. */
-function checkLayer({ id }: Placed, { arm, from, layer }: ArmPose) {
-  if (from && !layer)
-    throw new Error(`${id}'s ${arm}: its own shoulder, and no layer to be in`);
-}
 const isArmed = (id: CharacterId): id is Armed => id in RESTING;
 /** Those of `p`, posed so, with the ones its scene leaves alone. */
 export function everyArm(
@@ -23,7 +17,6 @@ export function everyArm(
   { facing, only, empty }: FigurePose,
 ): readonly ArmPose[] {
   const bent = p.arms ?? [];
-  for (const pose of bent) checkLayer(p, pose);
   if (facing === "up" || p.clings || p.overLid || !isArmed(p.id)) return bent;
   const rest = atRest(p.id, {
     fromUs: facing === "down",

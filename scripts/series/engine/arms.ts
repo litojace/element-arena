@@ -46,9 +46,6 @@ export interface ArmPose {
   overAhead?: number;
   /** It holds up one chestnut. */
   nut?: HeldNut;
-  /** The shoulder, when the body itself is out of sight, wound in its tail or
-   *  crouched behind something: where that body has it. */
-  from?: Point;
 }
 
 const isArmed = (id: CharacterId): id is Armed => id in RESTING;
@@ -131,9 +128,9 @@ function builtArm(
   id: Armed,
   arm: ArmPart,
   { upper, fore }: Bones,
-  from = placeOf(studio, p, shoulderOn(studio.figures, id, arm)),
 ): BentArm {
   const { figures } = studio,
+    from = placeOf(studio, p, shoulderOn(figures, id, arm)),
     size = studio.sizeOf(p),
     facing = figures.facing(p.id),
     fromUs = facing === "down",
@@ -173,5 +170,5 @@ export function bendArm(studio: Studio, p: Placed, pose: ArmPose) {
 }
 function bentArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
   if (!isArmed(p.id)) throw new Error(`${p.id}: no arm of its own is measured`);
-  return builtArm(studio, p, p.id, pose.arm, pose.bones, pose.from);
+  return builtArm(studio, p, p.id, pose.arm, pose.bones);
 }

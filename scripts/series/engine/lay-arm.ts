@@ -1,17 +1,16 @@
 /** One arm the scene bends, laid on the picture: alone, nothing noted down. */
 import type { Arms } from "../props/arms";
 import type { BuiltArm } from "../props/built-arm";
-import { bendArm, type ArmPose } from "./arms";
+import { bendArm, type ArmPart, type ArmPose } from "./arms";
 import { liesWhen } from "./limb-roots";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
 import { torsoSide } from "./torso-side";
 
 /** Whether an arm lies on its own torso: from the side the near one does,
- *  from the front none. (Where the scene says the shoulder is, that is out of
- *  sight: there is no body to lie on.) */
+ *  from the front none. */
 export function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
-  if (pose.from || pose.layer === "behind") return false;
+  if (pose.layer === "behind") return false;
   return figures.facing(p.id) !== "down" && pose.arm === "armR";
 }
 /** Its body alone, for the root of a limb that grows out of it. */
@@ -21,6 +20,8 @@ export const drawsTorso =
     studio.drawCell(p, 0, undefined, on);
     studio.figures.drawAgain();
   };
+export const isLeftOut = ({ leftOut }: Studio, who: string, arm: ArmPart) =>
+  leftOut?.who === who && leftOut.arm === arm;
 /** The arm alone, nothing noted down. */
 export function layArm(
   studio: Studio,
@@ -41,6 +42,7 @@ export function layArm(
   } = {},
 ) {
   const bent = bendArm(studio, p, pose);
+  if (isLeftOut(studio, p.id, pose.arm)) return bent;
   arms.draw(on, bent, {
     ...{ nut: only ? undefined : pose.nut, inked, only },
     ...{ at: bent.at, lean: bent.lean },

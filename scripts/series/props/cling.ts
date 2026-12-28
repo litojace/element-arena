@@ -23,6 +23,7 @@ import { drawBuiltArm } from "./built-arm";
 import type { Torso } from "../engine/figures";
 import { LEG } from "../engine/legs";
 import type { LegPart } from "../engine/limb-roots";
+import { isLeftOut } from "../engine/lay-arm";
 import { lay } from "../engine/lay-parts";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
@@ -222,7 +223,8 @@ export async function paintCling() {
           ...{ who: "voltkit", part: arm, long: bent.long, joints },
           ...{ lies, overBody: way === "near" },
         });
-        drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0, bare: true });
+        if (!isLeftOut(studio, "voltkit", arm))
+          drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0, bare: true });
         return bent;
       };
       const farArm = builtArm("far");

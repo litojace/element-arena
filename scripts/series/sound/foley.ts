@@ -8,7 +8,7 @@ import { morningSounds } from "./foley-morning";
 import { roadSounds } from "./foley-road";
 import { envelope, filter, randomFrom, RATE, sound, struck } from "./dsp";
 
-/** From inside: hollow, round, low; then the lid settling. */
+/** From inside: hollow, round, low; then the box down again on the wood. */
 function boxKnock() {
   const random = randomFrom(5);
   const thump = filter("low", 420),

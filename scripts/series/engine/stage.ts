@@ -24,9 +24,10 @@ export interface Placed {
   fluff?: number;
   /** Wound up in its own tail. */
   wound?: boolean;
-  /** How far that has sunk under a head that is out of it, 0 to 1. */
-  sunk?: number;
-  /** Asleep with its own tail round in front of it (props/laid-tail.ts). */
+  /** So far the ball lies to the right of whoever leans out of it, in its art's
+   *  units. */
+  ballAside?: number;
+  /** With its own tail round in front of it (props/laid-tail.ts). */
   curled?: boolean;
   /** Before the table (or whatever stands in the middle), or behind it. */
   before?: boolean;

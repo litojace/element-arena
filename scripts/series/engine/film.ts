@@ -9,8 +9,10 @@ import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
 import { loadFonts, type FontUrls } from "./fonts";
+import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
+import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
 import type { SceneFilm, ScenePicture } from "./stage";
@@ -82,7 +84,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         figures.pose(clock, (id) => poseAt(seen, id));
       }
     last = t;
-    return { scene, at, poseAt: (id: CharacterId) => poseAt(at, id) };
+    return { index, scene, at, poseAt: (id: CharacterId) => poseAt(at, id) };
   }
   /** Draws the frame at `t` seconds. */
   async function draw(t: number) {
@@ -90,6 +92,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
     studio.limbsDrawn.length = 0;
+    studio.goggles.length = 0;
+    studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
@@ -110,6 +114,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       parts: figures.onHead(id),
     }));
   }
+  /** Where each part of each one turns at `t`, nothing drawn. */
+  async function joints(t: number) {
+    const { index, poseAt } = await comeTo(t);
+    figures.pose(t, poseAt);
+    return film.scenes[index].script.cast.flatMap((id) =>
+      figures.joints(id).map((joint) => ({ id, ...joint })),
+    );
+  }
   /** Every arm in the frame at `t`: those the scene bent, and the rigs' own. */
   async function arms(t: number) {
     await draw(t);
@@ -127,6 +139,16 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         ),
     };
   }
+  /** Where the band ends, of goggles that a scene lays itself, at `t`. */
+  async function bands(t: number) {
+    await draw(t);
+    return studio.goggles.map((it) => measureBand(studio, it));
+  }
+  /** How far the lid of each box is up at `t`. */
+  async function lids(t: number) {
+    await draw(t);
+    return [...studio.lidsDrawn];
+  }
   /** Whether each arm and leg in the frame at `t` is where it belongs, and who
    *  stands before whom. */
   async function order(t: number) {
@@ -136,6 +158,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     const stacked = [...studio.stacked];
     return { limbs: await measureOrder(studio, built), stacked };
+  }
+  /** Whether each arm in the frame at `t` comes from a body. */
+  async function roots(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    return measureRoots(studio, built, () => draw(t));
   }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
@@ -154,7 +184,20 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     return measureBuild(studio, built);
   }
   return {
-    ...{ canvas, draw, faces, arms, order, steps, build, showConstruction },
+    ...{
+      canvas,
+      draw,
+      faces,
+      joints,
+      bands,
+      lids,
+      arms,
+      order,
+      roots,
+      steps,
+      build,
+      showConstruction,
+    },
     seconds: script.seconds,
   };
 }

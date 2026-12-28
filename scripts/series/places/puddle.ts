@@ -15,6 +15,7 @@ import { VALE } from "../../../apps/client/src/story/comic/scenery/paint/palette
 import { newCanvas, put, type Picture } from "../engine/paint";
 import { clamp, ease } from "../engine/time";
 import { drawRipple } from "../props/ripple";
+import { shoreOf } from "../props/shore";
 import { paintTuft } from "../props/tuft";
 import { FOOT } from "./morning-view";
 
@@ -23,24 +24,7 @@ const WATER = { x: 556, y: 1530, rx: 556, ry: 262 } as const;
 /** How much flatter than round a circle on the ground looks. */
 export const LYING = WATER.ry / WATER.rx;
 
-function shore(grow = 0): Path2D {
-  const path = new Path2D(),
-    steps = 240;
-  for (let i = 0; i < steps; i++) {
-    const turn = (i / steps) * Math.PI * 2;
-    const ragged =
-      1 +
-      0.09 * Math.sin(turn * 3 + 1.2) +
-      0.045 * Math.sin(turn * 5 + 0.4) +
-      0.018 * Math.sin(turn * 11);
-    path.lineTo(
-      WATER.x + Math.cos(turn) * (WATER.rx * ragged + grow),
-      WATER.y + Math.sin(turn) * (WATER.ry * ragged + grow * 0.6),
-    );
-  }
-  path.closePath();
-  return path;
-}
+const shore = (grow = 0) => shoreOf(WATER, grow);
 function paintEarth(): Picture {
   const { canvas, c } = newCanvas(EARTH.w, EARTH.h);
   c.translate(-EARTH.x, -EARTH.y);

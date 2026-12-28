@@ -29,7 +29,8 @@ export const SETTING_OUT: SceneScript = {
   soundWords: [],
   sounds: [
     { kind: "birds", at: OPENS, for: SECONDS - OPENS, loud: 0.8 },
-    { kind: "steps", at: 0.2, for: 2, every: 0.32, loud: 0.45 },
+    // (Voltkit's feet, as its way lays them: check-step-sounds.mts.)
+    { kind: "steps", at: 0.2, for: 2, every: 0.64, loud: 0.45 },
   ],
   outdoors: [{ from: OPENS, to: SECONDS }],
   // The road's own piece: it goes on over the cut (on-the-road.ts).

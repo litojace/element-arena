@@ -114,6 +114,12 @@ function keepsItsFace(
  *  is asked for from before its last blink. In a film the actor says when. */
 const blinksWhenTold = (rig: FighterRig) =>
   Object.assign(rig, { blinkAt: Infinity, blinkUntil: 0 });
+/** All of the film is one long move to the rig, and a seat breathes by how long
+ *  that has lasted: from the film's start, not from the first frame a page
+ *  happens to draw, or two pages' stretches meet with a jerk
+ *  (check-stretches.mts). */
+const movesFromTheStart = (rig: FighterRig) =>
+  Object.assign(rig.controller, { state: "wave", started: START_MS });
 /** The same luck in every take, so a part filmed again matches the rest. */
 function seedRandom(seed = 1) {
   Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -157,6 +163,7 @@ export async function createFigures(
           withClosedPaws(rigAssets(id, null)),
         );
         rig.root.setScale(CELL_SCALE);
+        movesFromTheStart(rig);
         rigs.set(id, rig);
         // The rig plays its "wave" from this table: here, whatever the film
         // asks of it this frame.
@@ -338,6 +345,11 @@ export async function createFigures(
         turn: m.rotation,
       };
     },
+    /** Where every part of it that shows turns just now, by its name. */
+    joints(id: CharacterId) {
+      const showing = [...imagesOf(id)].filter(([, image]) => image.visible);
+      return showing.map(([part]) => ({ part, ...this.joint(id, part) }));
+    },
     /** Its torso just now. */
     torso(id: CharacterId): Torso {
       const image = imagesOf(id).get("body")!,
@@ -387,6 +399,8 @@ export async function createFigures(
         .sort(([, a], [, b]) => list.indexOf(a) - list.indexOf(b))
         .map(([part]) => part);
     },
+    /** Whether that part of the rig is in its picture now. */
+    shows: (id: CharacterId, part: Part) => !unseen(id, part),
     /** The rig's own arms that show now, and how long each is drawn: against
      *  the picture's own size, whatever that is. */
     armsShown(id: CharacterId) {

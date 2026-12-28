@@ -10,6 +10,8 @@ import { join } from "node:path";
 import { partAt } from "./engine/episode";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { codeStamp, openStamps } from "./frame-stamps";
+import { ROOT } from "./page";
 import { RATE, samples } from "./sound/dsp";
 import { readWav } from "./sound/wav";
 
@@ -65,6 +67,16 @@ function checkFile() {
       Number(v.nb_frames) === Math.round(script.seconds * FPS) &&
       seconds <= LONGEST,
     `${seconds} s, ${v.nb_frames} frames`,
+  );
+  const old = openStamps(work).olderThan(
+    codeStamp(ROOT),
+    0,
+    Math.round(script.seconds * FPS),
+  );
+  rule(
+    "no frame older than the code",
+    old.length === 0,
+    `${old.length} frames${old.length ? `, the first ${old[0]}` : ""}`,
   );
   const mb = statSync(video).size / 1e6;
   rule("weight under 50 MB", mb < 50, `${mb.toFixed(1)} MB`);

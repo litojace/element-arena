@@ -80,6 +80,7 @@ export const SLOW_DAY: SceneScript = {
       { from: SLOW.thunder + 0.1, mood: "surprised", sudden: true },
       { from: SLOW.asks, mood: "worried", gaze: "left" },
       { from: 9.9, mood: "ashamed" },
+      { from: SLOW.knock, mood: "surprised", sudden: true },
     ],
   },
   camera: [
@@ -91,19 +92,19 @@ export const SLOW_DAY: SceneScript = {
       until: SLOW.toVoltkit,
       view: { x: 730, y: 480, zoom: 4.65 },
     },
-    cut(SLOW.toVoltkit, { x: 577, y: 480, zoom: 4.9 }),
+    cut(SLOW.toVoltkit, { x: 577, y: 471, zoom: 4.9 }),
     {
       at: SLOW.toVoltkit,
       until: SLOW.toBoth,
-      view: { x: 577, y: 480, zoom: 5.2 },
+      view: { x: 577, y: 471, zoom: 5.2 },
     },
     cut(SLOW.toBoth, { x: 640, y: 470, zoom: 3.4 }),
     {
       at: SLOW.toNut,
       until: SLOW.toNut,
-      view: { x: 586, y: 474, zoom: 3.78 },
+      view: { x: 594, y: 474, zoom: 3.44 },
     },
-    { at: SLOW.toNut, until: 15, view: { x: 586, y: 476, zoom: 3.86 } },
+    { at: SLOW.toNut, until: 15, view: { x: 594, y: 476, zoom: 3.52 } },
     {
       at: SLOW.knock,
       until: SLOW.knock,

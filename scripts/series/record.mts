@@ -2,16 +2,18 @@
  * Films the episode frame by frame and joins it with its sound:
  *   npx tsx scripts/series/record.mts <work folder> <out.mp4> [from-to]
  * With "20-46" it films only those seconds of it, for a clip.
- * Frames already in the work folder are kept, so a stopped run goes on where
- * it was; delete the folder's `frames` after changing the picture.
+ * A stopped run goes on where it was: frames in the work folder are kept as
+ * long as the code that drew them is unchanged (frame-stamps.ts).
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { codeStamp, openStamps } from "./frame-stamps";
 import { openFilm } from "./open-film";
-import { withFilmPage, withServer } from "./page";
+import { ROOT, withFilmPage, withServer } from "./page";
+import { stretchesOf } from "./stretches";
 
 /** Pages filming side by side: no more, the machine is shared. */
 const PAGES = 3;
@@ -38,34 +40,30 @@ mkdirSync(frames, { recursive: true });
 
 const fileOf = (i: number) => join(frames, `${String(i).padStart(5, "0")}.jpg`);
 
-/** The film in stretches no page finds long, each inside one scene. */
-const STRETCH = 120;
-const stretches = parts.flatMap((part) => {
-  const from = Math.max(first, Math.round(part.start * FPS)),
-    to = Math.min(end, Math.round(part.end * FPS)),
-    n = Math.max(0, Math.ceil((to - from) / STRETCH));
-  return Array.from({ length: n }, (_, i) => ({
-    from: from + i * STRETCH,
-    to: Math.min(to, from + (i + 1) * STRETCH),
-  }));
-});
+const code = codeStamp(ROOT),
+  stamps = openStamps(work);
+const stretches = stretchesOf(parts, first, end);
 /** One page: takes the next stretch nobody has, until none is left. */
 const film = () =>
   withFilmPage(async (page) => {
     const camera = await openFilm(page);
     for (let s = stretches.shift(); s; s = stretches.shift()) {
       for (let i = s.from; i < s.to; i++) {
-        if (existsSync(fileOf(i))) continue;
+        if (existsSync(fileOf(i)) && stamps.isBy(i, code)) continue;
         const shot = await camera.frame(i / FPS, "image/jpeg");
         // Whole or not at all: a run stopped here leaves no half a frame.
         writeFileSync(`${fileOf(i)}.part`, shot);
         renameSync(`${fileOf(i)}.part`, fileOf(i));
+        stamps.mark(i, code);
       }
+      stamps.save();
       console.log(`frames to ${s.to} of ${end}`);
     }
   });
 
 await withServer(() => Promise.all(Array.from({ length: PAGES }, film)));
+if (codeStamp(ROOT) !== code)
+  throw new Error("The code changed while it was filmed: run this again");
 /** The video's share of a file that stays well under 50 MB, bits a second. */
 const FILE_BITS = 45e6 * 8,
   SOUND_BITS = 192_000;

@@ -5,6 +5,7 @@ import type { CharacterId } from "@arena/shared";
 import { isBed, layBeds } from "./beds";
 import { filter, RATE, samples } from "./dsp";
 import { makeSound } from "./foley";
+import { stepBack, talksOf, type Stretch } from "./give-way";
 import { playMusic } from "./music";
 import { panOf } from "./voices";
 
@@ -29,9 +30,8 @@ const ROOM: Record<Stem, number> = {
 
 /** Out of doors nothing comes back but a trace. */
 const OUTDOORS = 0.15;
-/** How far the music steps back while somebody talks, and how fast. */
-const GIVES_WAY = 0.55;
-const STEPS_BACK_S = 0.18;
+/** How far the music steps back while somebody talks, in dB. */
+const GIVES_WAY = 5.2;
 
 /** Over the weather, the birds or the night the music leaves them room. */
 const OVER_BEDS = 0.8;
@@ -71,21 +71,6 @@ function room(input: Float32Array, spread: number) {
   return out;
 }
 
-/** The music under the voices: down as a line starts, up when it ends. */
-function giveWay(
-  music: Stereo,
-  talks: readonly { from: number; to: number }[],
-) {
-  for (const { from, to } of talks) {
-    const start = Math.max(0, samples(from - STEPS_BACK_S)),
-      end = Math.min(music[0].length, samples(to + STEPS_BACK_S));
-    for (let i = start; i < end; i++) {
-      const edge = Math.min(i - start, end - i) / samples(STEPS_BACK_S);
-      const k = 1 - (1 - GIVES_WAY) * Math.min(1, edge);
-      for (const ear of music) ear[i] *= k;
-    }
-  }
-}
 /** Not even the room's echo of the music is left where it does not play. */
 function onlyWhereItPlays(ear: Float32Array, music: SceneScript["music"]) {
   const plays = music
@@ -113,7 +98,7 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     Stem,
     Stereo
   >;
-  const talks: { from: number; to: number }[] = [];
+  const talks: Stretch[] = [];
   for (const line of [...script.lines, ...script.screams]) {
     const { sound, at } = speak(line);
     lay(stems.voice, sound, at, 1, panOf(line.who));
@@ -125,7 +110,8 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     );
     lay(stems.music, playMusic(cue).sound, cue.from, hides ? OVER_BEDS : 1);
   }
-  giveWay(stems.music, talks);
+  const quieter = talksOf(talks).map((it) => ({ ...it, db: GIVES_WAY }));
+  for (const ear of stems.music) stepBack(ear, quieter);
   layBeds(stems.beds, script, talks);
   for (const s of script.sounds)
     if (!isBed(s.kind)) lay(stems.sounds, makeSound(s), s.at, s.loud);

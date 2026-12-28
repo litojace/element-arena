@@ -40,6 +40,26 @@ Every shot, from the stills on:
     profile the near one lies on the body, open at the shoulder, no ink across
     it, and the far one is behind everything. Never a closed sausage laid on
     the chest: `check-arms.mts` lists each one as CLOSED and fails;
+- **Whose hand is that?** (owner and coordinator, 28 Dec.) No paw without an
+  arm: a paw is drawn only as the end of an arm whose elbow and shoulder are
+  given. Look at each picture for ten seconds and ask only that, and where the
+  rest of the arm is.
+  - `check-roots.mts` follows every arm to its shoulder: on its own torso, or
+    behind something solid that really lies between. It lists the hidden ones.
+    Then ask of each: could that body be there? A head under the table's edge
+    has no shoulder over it.
+  - The table of bodies ([episodes/ep1/bodies.md](episodes/ep1/bodies.md)):
+    for every shot one full-size still, and for every figure in it where the
+    head, neck, shoulders, torso, hip, arms, legs and tail are: seen, or hidden
+    by what. What is seen joins the piece before it; a part neither seen nor
+    hidden is a fault. Fill it again for every cut.
+  - `check-order.mts`, `check-build.mts` and `check-steps.mts` do not measure
+    one who lies over the lid (`overLid`): look at that pose by eye, at 3x.
+  - Whoever is half behind something gets the whole body drawn once, to prove
+    the pose: `stills.mts <folder> --construction <when>`.
+  - In profile an arm is shorter than the snout is long: what it holds out is
+    under its own chin. To offer something, face us and reach to the side.
+  - Nobody's ear, nose or flame alone at the picture's edge: move the camera.
 - **Legs, the same rule** (owner, 27 Dec). From the hip at the body's bottom,
   hip width apart, the same place on the body in every pose, as long and thick
   as the game's, open or covered at the root, a big round foot (below).
@@ -87,7 +107,7 @@ Every shot, from the stills on:
 - **Captions** are clear of faces and can be read twice. Music ends on its
   last note.
 - **The scripts** are green on the final film: `check-faces.mts`,
-  `check-arms.mts`, `check-seats.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
+  `check-arms.mts`, `check-roots.mts`, `check-seats.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
   frames but the cuts.
 
 Then a fresh look: the final file from its first frame, as somebody who has
@@ -106,7 +126,7 @@ being made.** The coordinator's word of that hour, in short:
   lines and two screams, in the film's order in `order.json`. No new speech is
   made and no credits are spent. Cut nothing at the ends. Level each line:
   screams and shouts about -20, spoken -23, whispers -25 to -26.
-- Length about 2:40, never over 2:50. Let faces and silences breathe; a walk
+- Length 2:53, never over 2:55 (the owner, 28 Dec: under 3 minutes is fine). Let faces and silences breathe; a walk
   is shortened before a joke is.
 - To look at hardest: the ear on the lid and the knock that throws Voltkit
   out; the sandwich and the one chestnut; the door's loose latch slipping up
@@ -202,6 +222,11 @@ npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
 npx tsx scripts/series/check-build.mts
 npx tsx scripts/series/check-steps.mts
+npx tsx scripts/series/check-stretches.mts
+npx tsx scripts/series/check-mouths.mts
+npx tsx scripts/series/check-bands.mts
+npx tsx scripts/series/check-lid.mts
+npx tsx scripts/series/check-silence.mts <work folder>
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
@@ -274,10 +299,44 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       (`sound/beds.ts`), cartoon sounds in the jokes (`sound/foley-comic.ts`),
       both held to a voice on a phone's speaker by `check-mix.mts`. Heard with
       cut 2's picture in `renders/ep1-gate2-moving-cut-3-sound.mp4`
+- [ ] The owner takes that back (28 Dec, after cut 6): the weather, birds and night
+      as quiet as they were before `c56544da4`, thunder down by the same step
+      (`BEDS` in `sound/beds.ts`). They and the music step back under a line by
+      one rule with slow ramps (`sound/give-way.ts`); `check-mix.mts` holds them
+      under a ceiling, alone, under words and at 1-4 kHz, and `RAISED_DB` in
+      `sound/loudness.ts` keeps the voices as loud from cut to cut. Sample, cut 6
+      then the new mix, 0:05-0:35: `renders/ep1-sound-cut-6-then-new.mp3`
 - [x] The arms: rebuilt on `claude/series-ep1-arms-1798453`, every shot
-      (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). Not seen in motion with
-      sound yet. `check-faces.mts` lets Voltkit asleep at
-      2:12.3 be 1.13 off: an approved pose, leave it
+      (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). `check-faces.mts` lets
+      Voltkit asleep (2:12.2 to 2:16.4) be 1.25 off: an approved pose, leave it
+- [x] Gate 2, the fourth cut: `renders/ep1-gate2-moving-cut-4.mp4` (28 Dec, 2:52.6,
+      540 by 960, with sound): the arms, the two breaths of scenery, the seven
+      lines, thunder and rain from recordings (near2, far1, rain2 until the owner
+      picks). Mended while it was watched: Voltkit behind the box in every shot at
+      the door; whoever speaks opens the mouth (`check-mouths.mts`); no jerk where
+      two pages' stretches meet (`check-stretches.mts`); the steps' sound at 1:37.
+      It goes to the coordinator first. Nobody has listened to it
+- [x] Gate 2, the fifth cut: `renders/ep1-gate2-moving-cut-5.mp4` (28 Dec, the same
+      length, size and sound): what the coordinator marked in the fourth. The
+      band of slipped goggles stays round the head: only the glasses turn
+      (`props/goggles.ts`, `check-bands.mts`); a wing shows behind the box; a
+      whole mouth at 0:59; captions clear of ears and fur (0:15, 0:38, 1:24,
+      2:01); small puddles on the road after the rain
+      (`props/rain-puddle.ts`). Before and after: `renders/ep1-cut-5-mended.jpg`.
+      Nobody has listened to it. Its frames 1:00.33 to 1:00.87 are old ones
+      from the fourth cut: a stretch filmed again stopped short of its shot
+- [x] Gate 2, the sixth cut: `renders/ep1-gate2-moving-cut-6.mp4` (28 Dec):
+      the fifth, every frame filmed afresh; only those 17 differ. A frame older than the code can't
+      stay in a film any more (`frame-stamps.ts`)
+- [x] Gate 2, the seventh cut: `renders/ep1-gate2-moving-cut-7.mp4` (28 Dec):
+      what was read out of the sixth from its first frame. The box jumps in one
+      piece, shut, with a squash and dust (`props/box-jump.ts`); its lid is up in
+      one place only (`check-lid.mts`). Smell is soft and curls, with no line
+      round it (`props/scent.ts`); a small drop at the lip. Whoever speaks of
+      the number, or reads the tag, looks at it. Each word of a sound is
+      by what makes it. A faint air until the picture freezes, then nothing
+      (`check-silence.mts`). Two arms at the end hang free.
+      Before and after: `renders/ep1-cut-7-mended.jpg`. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -404,8 +463,8 @@ Push each finished part at once. Shot numbers are those of
    `claude/film-voices-elevenlabs-1798404`,
    `docs/art/story-voices/film-elevenlabs/episode-1/` (same names; `order.json`
    has each line's `file` and `seconds`; Voltkit's and Pyranda's are new). Time
-   shots, mouths, captions, cuts and music to them; under 2:46, never over
-   2:50. Then the sound, all checks, and the second low-size moving cut under a
+   shots, mouths, captions, cuts and music to them; under 2:46 then; now never
+   over 2:55. Then the sound, all checks, and the second low-size moving cut under a
    new name, looked at frame by frame first, with the longest arm of each
    champion and its time.
 6. The one full render, only after the coordinator's yes.

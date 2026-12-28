@@ -3,13 +3,14 @@ import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
-import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
+import { between } from "../../engine/skeleton";
+import { ALL_PARTS, OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { LISTENS } from "../../props/lid-poses";
+import { LISTENS, POST_AT } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { PEEK } from "./peeking";
 
@@ -17,12 +18,13 @@ const FEET = 612;
 /** The nut's way over the table: a paw starts it, and it slides on alone to
  *  the foot of the box. */
 const NUT = {
-  from: { x: 693, y: 570 },
-  pushed: { x: 679, y: 572 },
+  from: { x: 700, y: 567 },
+  pushed: { x: 694, y: 568 },
   to: { x: 663, y: 574 },
 } as const;
-/** Wound up right by the table, so that a paw gets over it. */
-const BALL_X = 766;
+/** Wound up right by the table, so that a paw gets over it; then a little
+ *  back from it, its nose clear of the one up there. */
+const PYRANDA_X = { wound: 754, curled: 766 } as const;
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -38,7 +40,7 @@ function overLid(t: number): OverTheLid {
     pricked:
       0.07 * Math.sin(t * 1.7) +
       0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
-    tail: { sway: 0.07 * Math.sin(t * 1.9), low: 0 },
+    tail: { sway: LISTENS.tail.sway + 0.07 * Math.sin(t * 1.9) },
   };
 }
 function placedAt(t: number): Placed[] {
@@ -64,14 +66,14 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: BALL_X,
+      x: t < PEEK.toBoth ? PYRANDA_X.wound : PYRANDA_X.curled,
       y: FEET,
       tall: tallAt(FEET),
-      wound: true,
-      sunk: ease(t, ...PEEK.out),
       before: true,
       shadow: true,
-      arms: pushingArm(t),
+      ...(t < PEEK.toBoth
+        ? { wound: true, ballAside: 11, arms: pushingArm(t) }
+        : { curled: true, sits: 1, arms: ON_ITS_TAIL }),
     },
   ];
 }
@@ -89,29 +91,28 @@ function nutAt(t: number) {
     );
   return { x: along("x"), y: along("y") };
 }
-/** Its shoulder, just inside the fur, with its paw at the nut (an arm is no
- *  longer than that); and how far in it is before and after. */
-const SHOULDER = { x: NUT.from.x + 38, y: 561.5 } as const,
-  COMES_OUT = 24;
-/** Pyranda's paw gives the nut a push, and goes home. */
+/** Pyranda's paw gives the nut a push, and goes home. The arm is on its own
+ *  shoulder inside the fur; only the paw is long enough to get out. */
 function pushingArm(t: number): ArmPose[] {
-  const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves));
-  if (out < 0.02) return [];
-  const pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
+  const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves)),
+    pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
   return [
     {
-      ...arm("armL", { upper: 74, fore: 82 }),
+      ...arm("armL", between(AT_HOME, between(AT_NUT, PUSHES, pushed), out)),
       layer: "behind",
-      from: {
-        x:
-          SHOULDER.x +
-          COMES_OUT * (1 - out) +
-          (NUT.pushed.x - NUT.from.x) * pushed,
-        y: SHOULDER.y,
-      },
     },
   ];
 }
+/** All of it in the fur; the paw at the nut, the elbow still bent; then the
+ *  whole arm out. */
+const AT_HOME = { upper: 12, fore: -40 },
+  AT_NUT = { upper: 56, fore: 104 },
+  PUSHES = { upper: 80, fore: 86 };
+/** Its near arm on its tail, as on a blanket. */
+const ON_ITS_TAIL: ArmPose[] = [
+  arm("armL", { upper: 10, fore: 66 }),
+  arm("armR", { upper: -4, fore: 58 }),
+];
 /** Its face; where it all is, `overLid` says. */
 const voltkit = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
@@ -120,7 +121,10 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
     s.shut(blinks(t, [8.9, 11.2, 13.1]));
   },
 });
-const HEAD_OUT: readonly Part[] = [...OUT_OF_THE_BALL, "head", "eyes", "ears"];
+/** (Its tail: laid-tail.ts.) */
+const BUT_ITS_TAIL: readonly Part[] = ALL_PARTS.filter(
+  (part) => part !== "tail",
+);
 const pyranda = (t: number, speaks: Speaks): Acting => {
   const out = ease(t, ...PEEK.out),
     says = effort(speaks, t, "pyranda");
@@ -137,9 +141,9 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
   return {
     facing: "left",
     mouth: speaks(t, "pyranda") ?? "flat",
-    only: HEAD_OUT,
+    only: BUT_ITS_TAIL,
     act(s) {
-      s.p.head.y = mix(-8, -27, out) - 3 * bump(t, 11.95, 12.3) - 0.8 * says;
+      s.p.head.y = mix(3, 0, out) - 2 * bump(t, 11.95, 12.3) - 0.8 * says;
       s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
       s.p.ears.rotation = 0.14;
       s.shut(blinks(t, [14.2]));
@@ -161,12 +165,13 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ hop: 0, tip: 0, lid: 0 }),
+      boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
       emberAt: (t) =>
         1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7),
       peekAt: (t) => (t < PEEK.toBoth ? 1 : 0),
       nutAt,
+      postAt: POST_AT,
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []

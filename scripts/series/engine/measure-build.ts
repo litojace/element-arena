@@ -219,7 +219,7 @@ export async function measureBuild(
       fromUs = facing === "down",
       size = studio.sizeOf(p);
     const poses = (p.arms ?? []).filter(
-      ({ from, layer }: ArmPose) => !from && layer !== "behind",
+      ({ layer }: ArmPose) => layer !== "behind",
     );
     const it: BuildSeen = {
       ...{ who: p.id, facing, x: p.x / size, arms: [], scarfOverBag: 0 },

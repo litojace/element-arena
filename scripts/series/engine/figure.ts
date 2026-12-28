@@ -84,7 +84,7 @@ const wider =
     grown(on, () => draw(on));
 /** Those of its arms that nothing of its own may cover past the elbow. */
 export const armsOnTop = (studio: Studio, p: Placed) =>
-  (p.arms ?? []).filter((pose) => !pose.from && onItsTorso(studio, p, pose));
+  (p.arms ?? []).filter((pose) => onItsTorso(studio, p, pose));
 /** An arm where its body has it, and noted down for check-arms.mts. */
 function drawWhole(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
   const bent = layArm(studio, arms, p, pose, {
@@ -214,10 +214,6 @@ function drawLaidOver(
   layer: "over" | "round",
 ) {
   for (const pose of inLayer(p, layer)) {
-    if (pose.from) {
-      drawWhole(studio, arms, p, pose);
-      continue;
-    }
     if (pose.overAhead === undefined) drawPast(studio, arms, p, pose, true);
     else drawAhead(studio, arms, p, pose, pose.overAhead);
   }
@@ -285,7 +281,8 @@ export function drawFigure(
   studio: Studio,
   arms: Arms,
   p: Placed,
-  /** Draws what it hugs, under its near arm (engine/holding.ts). */
+  /** Draws what it hugs, a bag or its own tail, under its near arm
+   *  (engine/holding.ts). */
   hugs?: Draw,
 ) {
   const { c } = studio,
@@ -366,7 +363,7 @@ function drawBody(
   hugs?: Draw,
 ) {
   const { figures } = studio,
-    own = (p.arms ?? []).filter((it) => it.layer !== "behind" && !it.from),
+    own = (p.arms ?? []).filter((it) => it.layer !== "behind"),
     legs = legsOf(p, figures.facing(p.id));
   for (const pose of inLayer(p, "behind")) drawWhole(studio, arms, p, pose);
   if (!own.length && !legs.length && parts === ALL_PARTS) {
@@ -395,7 +392,7 @@ function drawBody(
     ...own.map((pose) => ({
       at: rankOf(pose),
       draw: () => {
-        if (hugs && near.includes(pose))
+        if (p.holds?.hugged && near.includes(pose))
           shadeOnBag(studio, p, bendArm(studio, p, pose));
         drawWhole(studio, arms, p, pose);
         if (hugs && near.includes(pose))

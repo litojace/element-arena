@@ -42,6 +42,34 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, faces: await film.faces(t) });
         return seen;
       }, times),
+    /** Where each part of everybody turns, at each of `times`. */
+    joints: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: {
+          t: number;
+          joints: Awaited<ReturnType<Film["joints"]>>;
+        }[] = [];
+        for (const t of times) seen.push({ t, joints: await film.joints(t) });
+        return seen;
+      }, times),
+    /** Where the bands end of goggles laid by a scene, at each of `times`. */
+    bands: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; bands: Awaited<ReturnType<Film["bands"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, bands: await film.bands(t) });
+        return seen;
+      }, times),
+    /** How far the lid of each box in the picture is up, at each of `times`. */
+    lids: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; lids: number[] }[] = [];
+        for (const t of times) seen.push({ t, lids: await film.lids(t) });
+        return seen;
+      }, times),
     /** Every arm in the picture, at each of `times`. */
     arms: (times: number[]) =>
       page.evaluate(async (times) => {
@@ -58,6 +86,15 @@ export async function openFilm(page: Page) {
         const seen: { t: number; order: Awaited<ReturnType<Film["order"]>> }[] =
           [];
         for (const t of times) seen.push({ t, order: await film.order(t) });
+        return seen;
+      }, times),
+    /** Whether each arm comes from a body, at each of `times`. */
+    roots: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; roots: Awaited<ReturnType<Film["roots"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, roots: await film.roots(t) });
         return seen;
       }, times),
     /** Where everybody's feet are on the ground, at each of `times`. */

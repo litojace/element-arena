@@ -15,7 +15,7 @@ import { EARS_OUT, onCrown } from "./props/box-on-head";
 import { CLINGS, paintCling } from "./props/cling";
 import { BOX_AT, paintFurniture, POLE } from "./props/furniture";
 import { HUSHES, LISTENS } from "./props/lid-poses";
-import { paintOverTheLid, type OverTheLid } from "./props/over-the-lid";
+import { overTheLid, type OverTheLid } from "./props/over-the-lid";
 
 export type PoseScene =
   "offers" | "earOnLid" | "hush" | "clings" | "boxOnHead" | "raps";
@@ -56,12 +56,12 @@ const FRIEND: FigurePose = {
 const STILL = { hop: 0, tip: 0, lid: 0 } as const;
 
 export async function paintPoseScenes(studio: Studio) {
-  const [lid, cling, { pole }, box] = await Promise.all([
-    paintOverTheLid(),
+  const [cling, { pole }, box] = await Promise.all([
     paintCling(),
     paintFurniture(),
     studio.box(10),
   ]);
+  const lid = overTheLid();
   const boxAt = (x: number, y: number, tip = 0) =>
     studio.drawBox(box, x, y, { ...STILL, tip });
   const drawn: Record<PoseScene, (p: Placed, arms: Arms) => void> = {
@@ -84,7 +84,7 @@ export async function paintPoseScenes(studio: Studio) {
   };
   function overLid(p: Placed, at: OverTheLid) {
     lid.behind(studio, p, at);
-    boxAt(BOX_AT.x, BOX_AT.y);
+    boxAt(at.box, BOX_AT.y);
     lid.before(studio, p, at);
   }
   return {

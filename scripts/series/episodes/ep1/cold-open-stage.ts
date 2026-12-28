@@ -1,4 +1,4 @@
-/** Voltkit over the lid, an expert: until the lid knocks it off its feet. */
+/** Voltkit over the lid, an expert: until the box knocks it off its feet. */
 import { both, FRONT } from "../../engine/arm-poses";
 import type { Bones } from "../../engine/skeleton";
 import { alive, blinks, type Speaks } from "../../engine/acting";
@@ -6,15 +6,18 @@ import { hangingLegs } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, clamp, ease, jolt, mix } from "../../engine/time";
+import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { hushing, LISTENS, pawLands } from "../../props/lid-poses";
-import { type OverTheLid, type PawAt } from "../../props/over-the-lid";
+import { HUSHES, LISTENS, onItsWay, POST_AT, UP } from "../../props/lid-poses";
+import type { OverTheLid } from "../../props/over-the-lid";
+import { jumpDust, jumping, type Jump } from "../../props/box-jump";
+import { BOX_AT } from "../../props/furniture";
 import { COLD } from "./cold-open";
 
-/** Its neck: behind the box, up over it, and with its chin on the lid. */
-const NECK = { low: 520, up: 466, x: 602 } as const;
-const PAWS_AT = COLD.up + 0.2;
+/** The knock: the whole box, off the table and down again. */
+const JUMPS: readonly Jump[] = [{ at: COLD.knock, high: 17, lasts: 0.24 }];
+/** So far under the lid it starts, down behind the box. */
+const FROM_BELOW = 60;
 /** How long its arm takes to be up beside its cheek. */
 const HUSHES_IN = 0.42;
 
@@ -24,49 +27,28 @@ function askew(t: number) {
   const [from, to] = COLD.goggles,
     hops = mix(from, to, 0.5);
   return (
-    0.13 * (1 - ease(t, hops, hops + 0.14)) - 0.05 * bump(t, hops + 0.1, to)
+    0.1 * (1 - ease(t, hops, hops + 0.14)) - 0.04 * bump(t, hops + 0.1, to)
   );
-}
-/** Where they land: one on each side of its muzzle. */
-const LANDS_AT = [2 * NECK.x - LISTENS.paws[1].x, LISTENS.paws[1].x] as const;
-/** Both land on the lid, then lie over its edge under the chin: the first one
- *  steps in as the ear comes down. */
-function pawsOnLid(t: number, down: number): PawAt[] {
-  return LISTENS.paws.map((mitt, i) => {
-    const lands = pawLands(t, LANDS_AT[i], PAWS_AT + 0.06 * (1 - i));
-    if (t < COLD.ear[0]) return lands;
-    return {
-      ...mitt,
-      x: mix(lands.x, mitt.x, down),
-      up: mix(lands.up, mitt.up, down),
-    };
-  });
 }
 function overLid(t: number): OverTheLid {
   const down = ease(t, ...COLD.ear),
     hush = ease(t, COLD.hush, COLD.hush + HUSHES_IN),
-    pose = hushing(hush),
+    pose = hush ? onItsWay(LISTENS, HUSHES, hush) : onItsWay(UP, LISTENS, down),
     { neck } = pose;
   return {
     ...pose,
     neck: {
-      x: mix(NECK.x, neck.x, down),
+      ...neck,
       y:
-        mix(NECK.low, NECK.up, ease(t, COLD.up, COLD.up + 0.35)) +
-        (neck.y - NECK.up) * down +
+        neck.y +
+        FROM_BELOW * (1 - ease(t, COLD.up, COLD.up + 0.35)) +
         6 * nods(t) +
         0.4 * Math.sin(t * 2.6),
-      turn: neck.turn * down,
-      before: t >= COLD.ear[0],
     },
-    bent: ease(t, COLD.ear[0], COLD.ear[1] + 0.05),
+    bent: pose.bent,
     askew: askew(t),
     pricked: 0.07 * Math.sin(t * 1.7) + 0.14 * bump(t, 2.5, 2.8),
-    paws: hush ? pose.paws : pawsOnLid(t, down),
-    tail: {
-      sway: pose.tail.sway + 0.07 * Math.sin(t * 1.9),
-      low: 20 * (1 - ease(t, 0.3, 0.9)),
-    },
+    tail: { sway: pose.tail.sway + 0.07 * Math.sin(t * 1.9) },
   };
 }
 /** Its arms and legs in the air, -1 to 1. */
@@ -81,8 +63,9 @@ function flung(t: number): Placed {
   const k = clamp((t - COLD.knock) / 0.55);
   return {
     id: "voltkit",
-    x: 612 + 230 * k ** 1.6,
-    y: 552 - 330 * k + 130 * k * k,
+    x: HUSHES.neck.x + 18 + 230 * k ** 1.6,
+    // (From where its mouth is over the lid.)
+    y: 534 - 312 * k + 130 * k * k,
     tall: tallAt(578),
     turn: 0.1 + 2.9 * k,
     legs: hangingLegs(flails(t)),
@@ -118,14 +101,9 @@ export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit }),
-      boxAt: (t) => ({
-        hop: 6 * bump(t, COLD.knock, COLD.knock + 0.15),
-        tip:
-          0.04 * jolt(t, COLD.knock, 46, 10) * (t > COLD.knock + 0.02 ? 1 : 0),
-        lid:
-          15 * bump(t, COLD.knock, COLD.knock + 0.2) +
-          3 * bump(t, COLD.knock + 0.21, COLD.knock + 0.32),
-      }),
+      boxAt: (t) => ({ ...jumping(t, JUMPS), x: UP.box }),
+      postAt: POST_AT,
+      dustAt: (t) => jumpDust(t, JUMPS, BOX_AT),
       lampAt: (t) => ({ power: 0.9, swing: 0.02 * Math.sin(t * 1.5) }),
     }),
 });

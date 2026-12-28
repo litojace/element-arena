@@ -6,6 +6,7 @@ import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, jolt } from "../../engine/time";
+import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { CLINGS, type Cling } from "../../props/cling";
 import { BOX_AT, POLE, TABLE } from "../../props/furniture";
 import { openTreehouse, tallAt } from "../../places/treehouse";
@@ -24,6 +25,10 @@ const [reply1, reply2] = BEATS.replies;
 /** Mossloth, on the floor behind the table's left end: its mouth is clear
  *  of the box, whose side is in reach when it leans in. */
 const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
+/** A little further from it while we are close and it speaks: its whole mouth
+ *  is clear. (Between two cuts; from there its paw would not reach.) */
+const mosslothsX = (t: number) =>
+  t >= BEATS.toMossloth && t < BEATS.toWide ? MOSSLOTH.x - 11 : MOSSLOTH.x;
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
   if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, BOX_AT.y));
@@ -56,7 +61,7 @@ function placedAt(t: number): Placed[] {
         },
     {
       id: "mossloth",
-      ...MOSSLOTH,
+      ...{ ...MOSSLOTH, x: mosslothsX(t) },
       before: false,
       shadow: true,
       arms: mosslothsArms(t),
@@ -111,7 +116,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
       p.tail.rotation = Math.sin(t * 4.4) * 0.16 * (1 - waits * 0.8);
       s.shut(blinks(t, [2.5, 4.7, 9.1]));
       const start = jolt(t, BEATS.knock, 30, 7);
-      s.move(0, -7 * Math.max(0, start));
+      // (Up with the box it leans on: its lid never covers a chin.)
+      s.move(0, -Math.max(7 * start, THROWN * jumping(t, JUMPS).hop));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
     },
   };
@@ -203,26 +209,14 @@ function mossloth(t: number, speaks: Speaks): Acting {
   };
 }
 
-/** The box: how far it has jumped, how it tips, and how its lid stands up. */
-function boxAt(t: number) {
-  const hits = [
-    // Clear off the table; from inside, only the lid, and softly.
-    { at: BEATS.knock, k: 1, leaps: 17, lasts: 0.24 },
-    { at: reply1, k: 0.5, leaps: 0, lasts: 0.15 },
-    { at: reply2, k: 0.45, leaps: 0, lasts: 0.15 },
-  ];
-  let hop = 0,
-    tip = 0,
-    lid = 0;
-  for (const { at, k, leaps, lasts } of hits) {
-    hop += leaps * bump(t, at, at + lasts);
-    if (leaps && t > at + 0.02) tip += 0.045 * jolt(t, at, 30, 8);
-    lid +=
-      9 * k * bump(t, at, at + 0.17) + 2.4 * k * bump(t, at + 0.18, at + 0.28);
-  }
-  for (const at of [rap1, rap2]) lid -= 0.7 * bump(t, at, at + 0.1);
-  return { hop, tip, lid };
-}
+/** The box: clear off the table; then, being polite, two small hops. */
+const JUMPS: readonly Jump[] = [
+  { at: BEATS.knock, high: 17, lasts: 0.24 },
+  { at: reply1, high: 6, lasts: 0.16 },
+  { at: reply2, high: 5, lasts: 0.15 },
+];
+/** As a share of the first, how far Voltkit goes up with it. */
+const THROWN = 1.1;
 /** The lamp: how bright, and how far it swings. */
 const lampAt = (t: number) => ({
   power:
@@ -280,7 +274,8 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt,
+      boxAt: (t) => jumping(t, JUMPS),
+      dustAt: (t) => jumpDust(t, JUMPS, BOX_AT),
       lampAt,
       emberAt,
       flashAt,

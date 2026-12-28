@@ -17,9 +17,9 @@ export function dozes(s: MoveStage, t: number, deep = 1) {
   s.p.head.rotation += LEANS.head * s.side * deep;
 }
 
-/** The corner of its mouth, from its neck, seen from the side: in rig units,
+/** The lowest point of its lip, from its neck, seen from the side: in rig units,
  *  ahead and down. */
-const MOUTH: Point = { x: 19.5, y: 1.4 };
+const MOUTH: Point = { x: 21.3, y: 3 };
 /** The middle of its nose, the same way. */
 const NOSE: Point = { x: 28.4, y: -6 };
 /** Where on its head that is in the place, once its body is posed. */

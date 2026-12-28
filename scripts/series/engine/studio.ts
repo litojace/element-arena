@@ -26,7 +26,8 @@ export const BODY_ART_IN_RIG =
 /** The pale rim round eyes in the dark, in cell pixels. */
 const EYE_RIM = 11;
 
-/** How the box stands or flies: `hop` up, tipped, its lid standing open. */
+/** How the box stands or flies: `hop` up, tipped, its lid `lid` off the rim.
+ *  That is 0 but in the one place the story needs it (check-lid.mts). */
 export interface BoxPose {
   hop: number;
   tip: number;
@@ -36,7 +37,11 @@ export interface BoxPose {
   /** The board of its right-hand side, sprung out: 1 is a good knock. At 0
    *  nothing tells it from the rest. */
   side?: number;
+  /** Pressed down on its foot by this share of its height; below 0, stretched. */
+  squash?: number;
 }
+/** As much wider as it is squashed: its wood goes somewhere. */
+const SPREADS = 0.6;
 /** How high the box's middle is over its foot. */
 const BOX_MIDDLE = 35;
 
@@ -106,11 +111,18 @@ export async function createStudio(
     contactShadow,
     /** Every arm a scene bent in this frame, for check-arms.mts. */
     armsDrawn: [] as (BentArm & { arm: ArmPart })[],
+    /** Every pair of goggles a scene laid itself in this frame, for check-bands.mts. */
+    goggles: [] as { p: Placed; askew: number }[],
+    /** How far the lid is up on each box in this frame, for check-lid.mts. */
+    lidsDrawn: [] as number[],
     /** How each arm and leg a scene bent leaves its body, for the same. */
     limbsDrawn: [] as DrawnLimb[],
     /** Whoever this frame drew, once somebody asks to see how they are built
      *  (engine/construction.ts). */
     built: undefined as Built[] | undefined,
+    /** The one arm a frame is drawn without, to see what of it showed:
+     *  for check-roots.mts. */
+    leftOut: undefined as { who: string; arm: ArmPart } | undefined,
     /** What this frame's place put down, from back to front, of those whose
      *  order it works out itself: for check-order.mts. */
     stacked: [] as Stacked[],
@@ -128,12 +140,14 @@ export async function createStudio(
       c.rotate(pose.turn ?? 0);
       c.translate(0, BOX_MIDDLE);
       c.rotate(pose.tip);
+      const { squash = 0 } = pose;
+      c.scale(1 + SPREADS * squash, 1 - squash);
       put(c, box.body);
       if (pose.side) drawSideBoard(c, pose.side);
       c.translate(0, -pose.lid);
-      c.rotate(pose.tip * 0.7);
       put(c, box.lid);
       c.restore();
+      this.lidsDrawn.push(pose.lid);
     },
     /** A tight shadow right under the box. */
     boxShadow(x: number, y: number, dark = 0.34, wide = 58) {

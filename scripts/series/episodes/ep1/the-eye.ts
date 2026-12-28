@@ -56,6 +56,12 @@ export const THE_EYE: SceneScript = {
   ],
   sounds: [
     { kind: "birds", at: 0, for: EYE.still },
+    // Hardly there; so that when everything stops, it is heard to.
+    {
+      kind: "still-air",
+      at: EYE.still - 0.3,
+      for: EYE.freeze - EYE.still + 0.3,
+    },
     { kind: "far-breath", at: EYE.still + 0.5, for: 3.7 },
     { kind: "ink", at: EYE.soaks },
     { kind: "eye-opens", at: EYE.opens },

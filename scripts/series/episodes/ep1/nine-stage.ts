@@ -63,7 +63,7 @@ const SLEEPER: Placed = { ...sitting("voltkit"), x: SITS.voltkit.x + 12 };
 const DEEP = 0.35;
 /** Pyranda stands where the nut in its paw is under that nose; once the eyes open it hops back,
  *  to have a clear look. */
-const PYRANDA_STANDS = { x: SLEEPER.x + 158, y: CAMP.pyranda.y } as const,
+const PYRANDA_STANDS = { x: SLEEPER.x + 175, y: CAMP.pyranda.y } as const,
   HOPS = { from: NINE.wakes + 0.1, to: NINE.wakes + 0.42, back: 12, high: 5 };
 const hopped = (t: number) => ease(t, HOPS.from, HOPS.to);
 const hops = (t: number) => HOPS.high * bump(t, HOPS.from, HOPS.to);
@@ -106,8 +106,10 @@ const offeringArms = (t: number): ArmPose[] => [
   offeringArm(t),
   { arm: "armR", bones: FRONT.hangs },
 ];
-/** Where its smell starts, from that paw: behind the nut, on the nose's side. */
-const SMELLS_FROM: Point = { x: -20, y: -13 };
+/** The stump behind Pyranda while it stands there: clear of its belly. */
+const STUMP_ASIDE = 34;
+/** Where its smell starts, from that paw: off the top of the nut. */
+const SMELLS_FROM: Point = { x: -9, y: -17 };
 function drawItsSmell(studio: Studio, t: number) {
   const offers = wakingCast(t).find(({ id }) => id === "pyranda")!,
     { x, y } = bendArm(studio, offers, offeringArm(t)).paw;
@@ -212,7 +214,11 @@ function shakesHead(s: MoveStage, who: keyof typeof NINE.shakes, t: number) {
 /** Where Pyranda's head is turned with its eyes: to the number, by its feet,
  *  and up to Voltkit, 0 to 1. */
 const atNumber = (t: number) =>
-  1 - ease(t, 0.8, 1.05) + ease(t, 2.2, 2.45) * (1 - ease(t, 3, 3.25));
+  NINE.glances.reduce(
+    (k, [across, down]) =>
+      k - ease(t, across, across + 0.25) + ease(t, down, down + 0.25),
+    1,
+  );
 
 function voltkit(t: number, speaks: Speaks): Acting {
   if (!together(t))
@@ -249,24 +255,28 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
+/** Cut in on it, it has the number before it; and it looks up from it. */
+const reads = (t: number) =>
+  t < NINE.reads[0] ? 0 : 1 - ease(t, NINE.reads[1], NINE.reads[1] + 0.35);
 /** The tail goes down, and there is hardly a flame on it. */
 const sinks = (t: number) => ease(t, NINE.sinks, NINE.sinks + 0.8);
 function pyranda(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "pyranda");
   if (!together(t))
     return {
+      // (From the side its paw would be under its own chin.)
       facing: "down",
       mouth: speaks(t, "pyranda") ?? "eek",
       // (Its chestnut is the one on its paw.)
       empty: true,
       act(s) {
         alive(s, t, 4, 0.8);
-        // Holds its face well away from it.
         s.move(0, -hops(t));
-        s.spin(0.06 - 0.01 * says);
-        s.p.head.rotation -= mix(0.02, 0.1, atNumber(t));
+        // Its face goes down to the number, and up to who may know.
+        s.p.head.rotation -= mix(0.05, 0.11, atNumber(t));
         s.p.head.y += 1.6 * atNumber(t) - 0.8 * says;
-        s.p.tail.rotation = 0.06 * Math.sin(t * 6);
+        // (Its flame is clear of its cheek.)
+        s.p.tail.rotation = 0.14 + 0.06 * Math.sin(t * 6);
         s.shut(blinks(t, [2.95, 4.6]));
       },
     };
@@ -280,8 +290,9 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       seated(s, "pyranda");
       alive(s, t, mix(4.6, 2.4, sunk), 1);
-      s.p.head.rotation += -0.08 * mosslothsUp(t) - 0.05 * sunk;
-      s.p.head.y += 2.2 * sunk - 0.6 * says;
+      s.p.head.rotation +=
+        -0.08 * mosslothsUp(t) - 0.05 * sunk - 0.1 * reads(t);
+      s.p.head.y += 2.2 * sunk + 1.8 * reads(t) - 0.6 * says;
       shakesHead(s, "pyranda", t);
       s.p.ears.rotation = 0.16 * sunk;
       s.shut(blinks(t, [9.3, 11.1, 14.2]));
@@ -307,14 +318,15 @@ const mossloth = (t: number): Acting => ({
 export const nineFilm = (script: SceneScript): SceneFilm => ({
   script,
   async open(studio) {
-    const stump = await stumpBy(studio.c);
+    const stump = await stumpBy(studio.c),
+      stumpAside = await stumpBy(studio.c, STUMP_ASIDE);
     return openWoods(studio, script, {
       boxNumber: () => 9,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
       things: (t) => [
-        stump,
+        together(t) ? stump : stumpAside,
         ...morningThings(studio, together(t) ? sinks(t) : undefined),
         ...(together(t)
           ? []

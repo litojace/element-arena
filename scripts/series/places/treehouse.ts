@@ -5,6 +5,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
+import type { Point } from "../engine/arms";
 import type { FigurePose } from "../engine/figures";
 import {
   castOf,
@@ -23,13 +24,16 @@ import type { Placed, ScenePicture } from "../engine/stage";
 import type { BoxPose, Studio } from "../engine/studio";
 import { mix } from "../engine/time";
 import { LAMP, BOX_AT, paintFurniture, TABLE } from "../props/furniture";
+import { curledEmberOf, drawCurledTail } from "../props/laid-tail";
 import { drawTailBall, emberOf, paintTailBall } from "../props/tail-ball";
+import { paintPostBundle, POST } from "../props/post-bundle";
 import { paintSign, SIGN } from "../props/sign";
 import { paintChestnuts } from "../props/chestnuts";
 import { drawDust } from "../props/dust";
 import { paintArms } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
-import { paintOverTheLid } from "../props/over-the-lid";
+import { overTheLid } from "../props/over-the-lid";
+import { drawPuffs } from "../props/step-dust";
 import { paintCling } from "../props/cling";
 import { paintNightWindow } from "../props/night-window";
 
@@ -60,6 +64,10 @@ export interface TreehouseStage {
   nutAt?(t: number): { x: number; y: number } | undefined;
   /** How much lightning there is outside, 0 to 1. */
   flashAt?(t: number): number;
+  /** A bundle of letters on the table, to stand on beside the box. */
+  postAt?: Point;
+  /** Dust round the box, as old as each puff is. */
+  dustAt?(t: number): Parameters<typeof drawPuffs>[1];
   /** Without the table: the floor's middle is free. */
   noTable?: boolean;
 }
@@ -95,7 +103,7 @@ const paintRoom = async () => ({
   tailBall: await paintTailBall(),
   sign: await paintSign(),
   chestnuts: await paintChestnuts(),
-  overTheLid: await paintOverTheLid(),
+  post: await paintPostBundle(),
   arms: await paintArms(),
   cling: await paintCling(),
   nightWindow: paintNightWindow(),
@@ -111,17 +119,32 @@ export async function openTreehouse(
   const { c, lighting } = studio;
   const { room, furniture, tailBall, sign, chestnuts, ...drawn } =
     await (painted ??= paintRoom());
-  const { overTheLid, arms, cling, nightWindow } = drawn;
+  const { arms, cling, nightWindow, post } = drawn;
+  const lid = overTheLid();
   const box = await studio.box(stage.boxNumber);
 
   function figure(p: Placed, t: number) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
     if (p.clings) return cling.draw(studio, p, p.clings, t, furniture.pole);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
-    if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
-    drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
+    if (p.overLid) return lid.behind(studio, p, p.overLid);
+    drawFigure(
+      studio,
+      arms,
+      p,
+      p.curled
+        ? (c = studio.c) => drawCurledTail(c, studio, p)
+        : hugged(studio, chestnuts, p),
+    );
     if (!p.wound) return;
     drawTailBall(c, tailBall, t, studio, p, { peek: stage.peekAt?.(t) });
+  }
+  function drawPost({ x, y }: Point) {
+    studio.contactShadow(x + 2, y, POST.half * 2.1, 0.6);
+    c.save();
+    c.translate(x, y);
+    put(c, post);
+    c.restore();
   }
   function drawBox(t: number) {
     const pose = stage.boxAt(t);
@@ -129,6 +152,8 @@ export async function openTreehouse(
     const { x = BOX_AT.x, y = BOX_AT.y } = pose;
     studio.boxShadow(x, y);
     studio.drawBox(box, x, y, pose);
+    const dust = stage.dustAt?.(t);
+    if (dust) drawPuffs(c, dust);
   }
   function lights(t: number, placed: readonly Placed[], flash: number) {
     const lamp = stage.lampAt(t),
@@ -156,8 +181,8 @@ export async function openTreehouse(
       color: PALE.map((v, i) => mix(v, FLASH[i], flash)) as unknown as Rgb,
       power: mix(mix(0.55, 0.62, 1 - lamp.power), 1, flash),
     };
-    const wound = placed.find((p) => p.wound);
-    const at = wound && emberOf(studio, wound);
+    const lit = placed.find((p) => p.wound || p.curled);
+    const at = lit && (lit.wound ? emberOf : curledEmberOf)(studio, lit);
     const emberLight: Light | undefined = at && {
       ...at,
       reach: 430,
@@ -207,16 +232,18 @@ export async function openTreehouse(
     put(c, sign);
     if (shake) drawDust(c, shake.shaken, SIGN.edge);
     c.restore();
-    for (const p of placed) if (!p.before) figure(p, t);
+    for (const p of placed) if (!p.before && !p.overLid) figure(p, t);
     if (!stage.noTable) {
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
       put(c, furniture.table);
     }
+    if (stage.postAt) drawPost(stage.postAt);
+    // (On the table with the box, behind it.)
+    for (const p of placed) if (p.overLid) figure(p, t);
     const nut = stage.nutAt?.(t);
     if (nut) arms.nut(c, nut);
     drawBox(t);
-    for (const p of placed)
-      if (p.overLid) overTheLid.before(studio, p, p.overLid);
+    for (const p of placed) if (p.overLid) lid.before(studio, p, p.overLid);
     for (const p of placed)
       if (!p.before) {
         drawArmsRound(studio, arms, p);

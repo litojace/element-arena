@@ -123,13 +123,17 @@ function art() {
 export const paintTailBall = (): Promise<Picture> =>
   rasterize("tail ball", art(), { x: -72, y: -124, w: 144, h: 132 }, DENSE);
 
+/** Where the ball stands, and how large it is, in the place's units. */
+function ballOf(studio: Studio, p: Placed) {
+  const s = studio.sizeOf(p) * ART_IN_RIG;
+  return { x: p.x + (p.ballAside ?? 0) * s, y: p.y, s };
+}
 /** Where the lit tip of that one's ball is, in the place's units. */
 export function emberOf(studio: Studio, p: Placed) {
-  const s = studio.sizeOf(p) * ART_IN_RIG;
-  return { x: p.x + EMBER_AT.x * s, y: p.y + EMBER_AT.y * s };
+  const { x, y, s } = ballOf(studio, p);
+  return { x: x + EMBER_AT.x * s, y: y + EMBER_AT.y * s };
 }
-/** The ball round whoever is wound up in it: it breathes, trembles, and has
- *  sunk so far under a head that is out of it. */
+/** The ball round whoever is wound up in it: it breathes, and trembles. */
 export function drawTailBall(
   c: CanvasRenderingContext2D,
   ball: Picture,
@@ -138,12 +142,11 @@ export function drawTailBall(
   p: Placed,
   { trembles = 0.12, peek = 0 } = {},
 ) {
-  const { x, y, sunk = 0 } = p,
-    s = studio.sizeOf(p) * ART_IN_RIG;
+  const { x, y, s } = ballOf(studio, p);
   const breath = 1 + 0.012 * Math.sin(t * 3.4);
   c.save();
   c.translate(x + Math.sin(t * 34) * trembles, y - 1);
-  c.scale(s * breath * (1 + 0.05 * sunk), s * (2 - breath) * (1 - 0.2 * sunk));
+  c.scale(s * breath, s * (2 - breath));
   put(c, ball);
   drawPeek(c, t, peek);
   c.restore();

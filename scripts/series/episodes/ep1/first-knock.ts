@@ -35,7 +35,7 @@ export const BEATS = {
   cries: 13.95,
   toTable: 16,
   raps: [17.45, 17.82],
-  /** One eye out of the tail; then the lid answers. */
+  /** One eye out of the tail; then the box answers. */
   peeks: 18.3,
   replies: [19.25, 19.63],
   polite: 21.1,
@@ -149,11 +149,11 @@ export const FIRST_KNOCK: SceneScript = {
       view: { x: 614, y: 461, zoom: 2.5 },
     },
     { at: BEATS.asks, until: 6.1, view: { x: 614, y: 452, zoom: 2.6 } },
-    cut(BEATS.toMossloth, { x: 553, y: 462, zoom: 4.6 }),
+    cut(BEATS.toMossloth, { x: 547, y: 462, zoom: 4.6 }),
     {
       at: BEATS.toMossloth,
       until: BEATS.toWide,
-      view: { x: 553, y: 462, zoom: 4.75 },
+      view: { x: 547, y: 462, zoom: 4.75 },
     },
     // Wide again, and nothing moves: then it knocks.
     cut(BEATS.toWide, { x: 614, y: 446, zoom: 2.7 }),
@@ -181,8 +181,9 @@ export const FIRST_KNOCK: SceneScript = {
       text: "KNOCK",
       from: BEATS.knock,
       to: BEATS.scream - 0.1,
-      y: 430,
-      sound: { x: 540, size: 168, tilt: -0.07 },
+      // On the table under it, clear of the three faces round it.
+      y: 1440,
+      sound: { x: 500, size: 140, tilt: -0.06 },
     },
     {
       text: "AAAAH!",
@@ -195,29 +196,30 @@ export const FIRST_KNOCK: SceneScript = {
       text: "knock",
       from: rap1,
       to: rap1 + 1.1,
-      y: 650,
+      // By the paw that knocks; then, over the box, by what answers.
+      y: 1345,
       sound: { x: 330, size: 84, tilt: -0.12 },
     },
     {
       text: "knock",
       from: rap2,
       to: rap2 + 1.1,
-      y: 520,
-      sound: { x: 500, size: 84, tilt: 0.08 },
+      y: 1440,
+      sound: { x: 440, size: 84, tilt: 0.08 },
     },
     {
       text: "knock",
       from: reply1,
       to: reply1 + 1.2,
-      y: 790,
-      sound: { x: 455, size: 84, tilt: 0.06 },
+      y: 1040,
+      sound: { x: 480, size: 84, tilt: 0.06 },
     },
     {
       text: "knock",
       from: reply2,
       to: reply2 + 1.2,
-      y: 660,
-      sound: { x: 630, size: 84, tilt: -0.08 },
+      y: 935,
+      sound: { x: 530, size: 84, tilt: -0.08 },
     },
   ],
   sounds: [
