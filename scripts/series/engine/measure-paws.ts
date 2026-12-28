@@ -3,7 +3,8 @@
  * alone in a page, and measured point by point.
  */
 import { rigAssets } from "../../../apps/client/src/animation/assets";
-import { drawSoftLimb } from "../props/soft-limb";
+import { drawBentLeg } from "../props/leg";
+import { drawSoftArm } from "../props/soft-arm";
 import { RESTING, type Armed } from "./arms";
 import { withClosedPaws } from "./closed-paws";
 
@@ -62,11 +63,12 @@ export async function measurePaws() {
     const film = (kind: "arm" | "leg", long: number) => {
       const c = sheet(),
         at = (y: number) => ({ x: SIDE / 2, y: 100 + y * FINE });
-      drawSoftLimb(c, {
-        ...{ who, kind, size: FINE, lies: "behind" },
+      const limb = {
+        ...({ who, size: FINE, lies: "behind" } as const),
         ...{ from: at(0), elbow: at(long / 2), paw: at(long) },
-        toes: 0,
-      });
+      };
+      if (kind === "arm") drawSoftArm(c, limb);
+      else drawBentLeg(c, { ...limb, toes: 0 });
       return { c, end: at(long).y };
     };
     const leg = film("leg", 7.3),

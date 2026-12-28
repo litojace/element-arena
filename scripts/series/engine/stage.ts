@@ -56,6 +56,9 @@ export interface Placed {
   /** How far down on its seat it is, 0 to 1: from the side its legs then lie
    *  along the ground. (Its body: `seated` in acting.ts.) */
   sits?: number;
+  /** Out of doors: how deep in the picture it is, if not where its foot is
+   *  just now. */
+  depth?: number;
   /** Out of doors: how deep those that go over it are, if not where it is. */
   armsAt?: number;
   /** Nothing of it shows below this line: it is down behind something. */

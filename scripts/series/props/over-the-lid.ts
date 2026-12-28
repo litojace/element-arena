@@ -15,7 +15,7 @@ import { clamp, ease } from "../engine/time";
 import { bend, type ArmPart } from "../engine/arms";
 import { BROW } from "../engine/figure";
 import { drawLimb } from "./limb";
-import { drawSoftLimb } from "./soft-limb";
+import { drawSoftArm } from "./soft-arm";
 
 export interface PawAt {
   x: number;
@@ -212,8 +212,8 @@ export async function paintOverTheLid() {
       studio.armsDrawn.push({ ...bent, arm });
       if (it.lifted) {
         // The shoulder is behind the cheek: the forearm is what shows.
-        drawSoftLimb(c, {
-          ...{ ...bent, kind: "arm", lies: "behind" },
+        drawSoftArm(c, {
+          ...{ ...bent, lies: "behind" as const },
           from: bent.elbow,
           elbow: {
             x: (bent.elbow.x + bent.paw.x) / 2,

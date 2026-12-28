@@ -19,14 +19,18 @@ const FORWARD = 3;
 export type Toes = -1 | 0 | 1 | "up";
 export type Standing = Exclude<Toes, "up">;
 
-function loaf(toes: Standing) {
-  const { deep, half } = FOOT,
-    top = deep - 21,
-    heel = half - FORWARD * Math.abs(toes),
-    toe = half + FORWARD * Math.abs(toes),
-    round = deep - 9;
+/** `inset` smaller all round; always drawn clockwise, as the leg's own
+ *  stretches are (leg.ts): one laid over the other then never cancels out. */
+function loaf(toes: Standing, inset: number) {
+  const deep = FOOT.deep - inset,
+    half = FOOT.half - inset,
+    top = FOOT.deep - 21 + inset,
+    round = FOOT.deep - 9,
+    ankle = 0.72 * (half - FORWARD * Math.abs(toes)),
+    left = half - FORWARD * toes,
+    right = half + FORWARD * toes;
   return new Path2D(
-    `M${-heel * 0.72} ${top + 3}Q${-heel} ${round - 8} ${-heel} ${round}Q${-heel} ${deep} 0 ${deep}Q${toe} ${deep} ${toe} ${round - (toes ? 0.6 : 0)}Q${toe} ${round - 8} ${heel * 0.72} ${top + 3}Z`,
+    `M${-ankle} ${top + 3}H${ankle}Q${right} ${round - 8} ${right} ${round}Q${right} ${deep} 0 ${deep}Q${-left} ${deep} ${-left} ${round}Q${-left} ${round - 8} ${-ankle} ${top + 3}Z`,
   );
 }
 /** Its creases: up from the sole's edge toward us, or in from the toes. */
@@ -88,43 +92,43 @@ export function drawSole(
   c.restore();
 }
 
-export function drawFoot(
+/** A foot's place: its ankle, and how its sole is turned, 0 straight down. */
+export interface FootAt {
+  x: number;
+  y: number;
+  turn: number;
+  toes: Standing;
+}
+const placed = ({ x, y, turn }: FootAt) =>
+  new DOMMatrix().translate(x, y).rotate((turn * 180) / Math.PI);
+/** Its outline where it stands, `inset` smaller all round. */
+export function footShape(at: FootAt, inset: number) {
+  const path = new Path2D();
+  path.addPath(loaf(at.toes, inset), placed(at));
+  return path;
+}
+/** Its toes, and the shade under it, on its fur. */
+export function drawFootsMarks(
   c: CanvasRenderingContext2D,
   fur: LimbFur,
-  /** The ankle, and how its sole is turned: 0 straight down. */
-  at: { x: number; y: number; turn: number; toes: Standing },
-  outline: number,
-  /** The leg it ends, laid again over its top: no line between the two. */
-  leg: () => void,
+  at: FootAt,
+  shape: Path2D,
 ) {
-  const { toes } = at,
-    shape = loaf(toes),
-    { deep } = FOOT;
-  const placed = (work: () => void) => {
-    c.save();
-    c.translate(at.x, at.y);
-    c.rotate(at.turn);
-    if (toes < 0) c.scale(-1, 1);
-    work();
-    c.restore();
-  };
-  placed(() => {
-    const light = c.createLinearGradient(0, deep - 21, 0, deep);
-    light.addColorStop(0, fur.middle);
-    light.addColorStop(0.72, fur.tip);
-    light.addColorStop(1, fur.sole);
-    c.fillStyle = light;
-    c.fill(shape);
-    c.strokeStyle = fur.ink;
-    c.lineWidth = outline;
-    c.lineJoin = c.lineCap = "round";
-    c.stroke(shape);
-    c.save();
-    c.clip(shape);
-    c.globalAlpha = 0.6;
-    c.lineWidth = 1.9;
-    c.stroke(creases(toes));
-    c.restore();
-  });
-  leg();
+  const { deep } = FOOT;
+  c.save();
+  c.clip(shape);
+  const { a, b, c: skew, d, e, f } = placed(at);
+  c.transform(a, b, skew, d, e, f);
+  const shade = c.createLinearGradient(0, deep - 7, 0, deep);
+  shade.addColorStop(0, `${fur.sole}00`);
+  shade.addColorStop(1, fur.sole);
+  c.fillStyle = shade;
+  c.fillRect(-40, -40, 80, 80);
+  c.globalAlpha = 0.6;
+  c.strokeStyle = fur.ink;
+  c.lineWidth = 1.9;
+  c.lineCap = "round";
+  if (at.toes < 0) c.scale(-1, 1);
+  c.stroke(creases(at.toes));
+  c.restore();
 }

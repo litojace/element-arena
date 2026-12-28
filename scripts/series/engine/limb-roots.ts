@@ -6,14 +6,14 @@
  * body while that body shows (check-arms.mts looks at every frame).
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
-import type { SoftLimb } from "../props/soft-limb";
+import type { SoftArm } from "../props/soft-arm";
 import type { ArmPart, Armed, Point } from "./arms";
 
 export type LegPart = "legL" | "legR";
 export interface DrawnLimb {
   who: Armed;
   part: ArmPart | LegPart;
-  lies: SoftLimb["lies"];
+  lies: SoftArm["lies"];
   /** Its own body was there before it, so it lies on that. */
   overBody: boolean;
   /** How long it is from its joint, against the game's own at rest. */
@@ -29,5 +29,5 @@ export const closedOnItsBody = ({ lies, overBody }: DrawnLimb) =>
 export const overTorso = (order: readonly Part[], part: ArmPart) =>
   order.indexOf(part) > order.indexOf("body");
 /** How one lies that is drawn over its body, or under it. */
-export const liesWhen = (overBody: boolean): SoftLimb["lies"] =>
+export const liesWhen = (overBody: boolean): SoftArm["lies"] =>
   overBody ? "across" : "behind";

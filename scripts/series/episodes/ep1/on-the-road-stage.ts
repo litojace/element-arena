@@ -10,6 +10,7 @@ import {
 import type { ArmPose } from "../../engine/arms";
 import { cameraAt } from "../../engine/camera";
 import {
+  hangingLegs,
   legsBetween,
   runningLegs,
   sittingLegs,
@@ -69,7 +70,11 @@ const lands = (t: number) => ease(t, ROAD.flies + 0.52, ROAD.flies + 0.72);
 const facesLeft = (t: number) =>
   t < ROAD.trip
     ? shotAt(t) === "backwards" && t < ROAD.looksBack
-    : tumble(t) >= 0.45;
+    : tumble(t) >= TWISTS.to;
+/** On its head it twists round: from here to there it is toward us. */
+const TWISTS = { from: 0.38, to: 0.56 } as const;
+const twists = (t: number) =>
+  t >= ROAD.trip && tumble(t) >= TWISTS.from && !facesLeft(t);
 /** Pyranda's legs, both once around, in radians a second. */
 const RUNS = Math.PI * 5.4;
 /** Voltkit skates on its static: long, slow pushes. The last one lands its
@@ -94,6 +99,8 @@ const aboutItsFoot = (x: number, y: number, tall: number, turn: number) => ({
 });
 /** Pyranda, on its last steps before the two of them stop dead. */
 const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 164 } as const;
+/** It turns round to the box over it by way of us. */
+const ROUND = { from: STOPS.at + 0.08, to: STOPS.at + 0.2 } as const;
 const stillRuns = (t: number) =>
   shotAt(t) === "backwards" ? 1 : clamp((STOPS.at - t) / 1.25);
 function runnerX(t: number) {
@@ -168,11 +175,14 @@ function placedAt(t: number): Placed[] {
       legs:
         falls === 0
           ? skates(ROAD.trip)
-          : legsBetween(
-              tuckedLegs(facesLeft(t) ? "left" : "right"),
-              sittingLegs("left", 1),
-              lands(t),
-            ),
+          : twists(t)
+            ? hangingLegs(0, 1)
+            : legsBetween(
+                tuckedLegs(facesLeft(t) ? "left" : "right"),
+                sittingLegs("left", 1),
+                lands(t),
+              ),
+      depth: ROAD_Y,
     },
   ];
 }
@@ -218,7 +228,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
     };
   return {
     // (It turns round while it is over its own head.)
-    facing: facesLeft(t) ? "left" : "right",
+    facing: twists(t) ? "down" : facesLeft(t) ? "left" : "right",
     mouth: "agape",
     act(s) {
       // The box goes on; so would it, but for one toe.
@@ -235,11 +245,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
 }
 function pyranda(t: number, speaks: Speaks): Acting {
   const runs = stillRuns(t);
-  const turned = t > STOPS.at + 0.12;
+  const turned = t >= ROUND.to;
   const says = effort(speaks, t, "pyranda");
   return {
     // Stops dead, and round after what flies back over it.
-    facing: turned ? "left" : "right",
+    facing: turned ? "left" : t >= ROUND.from ? "down" : "right",
     mouth:
       speaks(t, "pyranda") ??
       (t >= ROAD.trip ? "agape" : t >= ROAD.sees ? "eek" : "small"),

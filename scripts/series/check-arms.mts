@@ -7,8 +7,8 @@
  * bends from hip to foot. Lists each stretch of frames where one is longer
  * than allowed, or closed all round where it should come out of its body
  * (engine/limb-roots.ts), and fails if there is any. It also
- * tells (without failing) where a paw jumps from one frame to the next, and
- * where one was sent too far away to get there: look at those.
+ * tells (without failing) where a paw jumps from one frame to the next within
+ * a shot, and where one was sent too far away to get there: look at those.
  */
 import { RESTING } from "./engine/arms";
 import { closedOnItsBody } from "./engine/limb-roots";
@@ -24,7 +24,9 @@ const JUMPS = 6;
 /** Sent this much too far, a paw hangs in the air instead, in rig units. */
 const TOO_FAR = 4;
 
-const { seconds } = EPISODE_1.script;
+const { seconds, cuts = [] } = EPISODE_1.script;
+/** Whether another shot starts with this frame: no paw comes from the last. */
+const isCut = (t: number) => cuts.some((cut) => Math.abs(cut - t) < 0.5 / FPS);
 const [from = 0, to = seconds] = process.argv.slice(2).map(Number);
 const first = Math.round(from * FPS);
 const times = Array.from({ length: Math.round(to * FPS) - first }, (_, i) =>
@@ -60,6 +62,7 @@ const closed = new Map<string, { t: number }[]>();
 let before = new Map<string, { x: number; y: number }>();
 for (const { t, arms } of seen) {
   const now: typeof before = new Map();
+  if (isCut(t)) before = now;
   for (const it of arms.bent) {
     const name = `${it.who} ${it.arm}`,
       size = it.wide / RESTING[it.who].wide;

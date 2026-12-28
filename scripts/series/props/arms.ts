@@ -1,11 +1,11 @@
 /**
  * Draws the arms a scene bends itself (engine/arms.ts) as the game draws its
- * own (soft-limb.ts), with or without a chestnut held up in the paw.
+ * own (soft-arm.ts), with or without a chestnut held up in the paw.
  */
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import type { BentArm, Point } from "../engine/arms";
 import { put, rasterize } from "../engine/paint";
-import { drawSoftLimb, type SoftLimb } from "./soft-limb";
+import { drawSoftArm, type SoftArm } from "./soft-arm";
 
 /** The nut alone, its foot's middle at (0, 0). */
 const nutArt = `<defs><linearGradient id="one-nut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9672f"/><stop offset="1" stop-color="#6b3114"/></linearGradient></defs><path d="M0 -13.6C4.4 -11.6 8.6 -7.6 8 -3.2C7 1 -7 1 -8 -3.2C-8.6 -7.6 -4.4 -11.6 0 -13.6Z" fill="url(#one-nut)" stroke="${pyrandaPolished.palette!.dark}" stroke-width="1.5" stroke-linejoin="round"/><path d="M-7.2 -2.4C-4 .4 4 .4 7.2 -2.4C4 -4.2 -4 -4.2 -7.2 -2.4Z" fill="#ecc899"/><path d="M-4 -7.6C-3.2 -9.2 -2 -10.2 -.8 -10.6" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round"/>`;
@@ -40,11 +40,11 @@ export async function paintArms() {
     draw(
       c: CanvasRenderingContext2D,
       bent: BentArm,
-      lies: SoftLimb["lies"],
+      lies: SoftArm["lies"],
       nut = false,
     ) {
       if (nut) drawNut(c, { x: bent.paw.x, y: bent.paw.y - bent.wide * 0.32 });
-      drawSoftLimb(c, { ...bent, kind: "arm", lies });
+      drawSoftArm(c, { ...bent, lies });
     },
   };
 }

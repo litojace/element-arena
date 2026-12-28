@@ -22,7 +22,8 @@ import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
 import { FOOT } from "./foot";
 import { LIMB_FURS } from "./furs";
 import { drawGrip } from "./paw-marks";
-import { drawSoftLimb } from "./soft-limb";
+import { drawBentLeg } from "./leg";
+import { drawSoftArm } from "./soft-arm";
 import { drawStaticFur } from "./static-fur";
 
 /** How it holds on, at one moment. */
@@ -111,7 +112,7 @@ export async function paintCling() {
           ...{ who: "voltkit", part: arm, long: bent.long },
           ...{ lies: "across", overBody: true, joints },
         });
-        drawSoftLimb(c, { ...bent, kind: "arm", lies: "across" });
+        drawSoftArm(c, { ...bent, lies: "across" });
         return bent;
       };
       const leg = (
@@ -124,8 +125,8 @@ export async function paintCling() {
           ...{ who: "voltkit", part: leg, long: longOf(from, knee, ankle) },
           ...{ lies, overBody: lies === "across", joints },
         });
-        drawSoftLimb(c, {
-          ...{ who: "voltkit", kind: "leg", size: s, lies },
+        drawBentLeg(c, {
+          ...{ who: "voltkit", size: s, lies, toes: 0 },
           ...{ from: hip, elbow, paw, sole },
         });
       };

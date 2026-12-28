@@ -157,7 +157,7 @@ const SWINGS = 3.8;
 /** How far a foot goes to the front and to the back of its hip, how high it
  *  comes on its way forward and at its last push, and how far its sole tips:
  *  heel first in front, on its toes behind. */
-const STRIDES = { long: 5.4, lifts: 3.4, pushes: 1.6, heel: 0.5 } as const;
+const STRIDES = { long: 5.4, lifts: 2.4, pushes: 1.6, heel: 0.5 } as const;
 /** Running, seen from the side: one foot pushes off behind while the other
  *  comes up in front. At `phase` 0 the far foot lands ahead; 2 PI is both of
  *  them once, and it goes down for one who runs backwards. */

@@ -229,8 +229,11 @@ export async function openWoods(
     put(c, land);
     const things: Thing[] = [
       ...stage.placedAt(t).flatMap((p) => [
-        { y: p.y, draw: () => figure(t, p) },
-        { y: p.armsAt ?? p.y, draw: () => drawArmsOver(studio, arms, p) },
+        { y: p.depth ?? p.y, draw: () => figure(t, p) },
+        {
+          y: p.armsAt ?? p.depth ?? p.y,
+          draw: () => drawArmsOver(studio, arms, p),
+        },
       ]),
       ...(stage.things?.(t) ?? []),
     ];

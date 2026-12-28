@@ -4,8 +4,8 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
+import { drawBentLeg } from "../props/leg";
 import { drawSittingLeg } from "../props/sitting-leg";
-import { drawSoftLimb } from "../props/soft-limb";
 import {
   bendArm,
   placeOf,
@@ -78,7 +78,7 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
       ...{ who, hip, size, near: overBody },
       ahead: bent.paw.x > hip.x ? 1 : -1,
     });
-  else drawSoftLimb(studio.c, { ...bent, kind: "leg", lies });
+  else drawBentLeg(studio.c, { ...bent, lies });
   studio.limbsDrawn.push({
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],
