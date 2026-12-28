@@ -197,9 +197,9 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           {
             who: "tidefin",
             line: "story.ch2.opening.notRelated",
-            left: 6,
-            right: 60,
-            top: 28,
+            left: 12,
+            right: 52,
+            top: 34,
             at: 300,
           },
         ],

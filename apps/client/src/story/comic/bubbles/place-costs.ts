@@ -5,6 +5,7 @@
  * costs about one.
  */
 import { fitsOf, type Fit } from "./body-fit";
+import { hangsOverAnother } from "./hangs-over";
 import { apart, holds, spanAt, type Oval } from "./oval";
 import type { PanelMap } from "./panel-map";
 import { tailTimeOf, type Bubble, type Speech, type TailTime } from "./speech";
@@ -126,6 +127,9 @@ const TAIL_UNSEEN = 400;
 /** What each point of a tail that is on somebody else costs. */
 const BRUSHED = 90;
 
+/** What hanging over somebody it doesn't belong to costs a bubble. */
+const NOT_THEIRS = 60;
+
 /** The cost of a body by itself, whatever else is said. */
 export function aloneCost(
   body: Oval,
@@ -160,6 +164,7 @@ export function aloneCost(
     Math.max(0, wish.left - (x - a)) + Math.max(0, x + a - wish.right);
   cost += (past * 0.3) / unit;
   if (!speech.follows) cost += (Math.abs(y - b - wish.top) * 0.16) / unit;
+  if (hangsOverAnother(body, speech, tailTime, map)) cost += NOT_THEIRS;
   if (tailTime === "none") return cost;
   if (cost > HOPELESS) return cost + TAIL_UNSEEN;
   tailsOf(body, speech, map).forEach((tail, i) => {

@@ -214,6 +214,12 @@ further left, or waits under the whole of it. No name stands on another
 bubble. Where a page can't, its cast stands in the wrong order, or it says
 too much.
 
+**Words over somebody else are read as theirs** (`bubbles/hangs-over.ts`, and
+`tests/visual/comic-bubble-over.ts`): a bubble with a tail may lean over a
+neighbour, one with neither a tail nor a name over nobody but its speaker,
+and none over you, who never speak in bubbles. The bubbles keep to it by
+themselves where there is room.
+
 **Bubbles are placed by where everyone ends up.** Somebody who walks in late
 may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head
 a tenth covered for a second or more. The cure is in the staging: they wait
@@ -236,7 +242,7 @@ line speaks of it.
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
-measures them from what is drawn), and the two rules above. Ears, crests and
+measures them from what is drawn), and the rules above. Ears, crests and
 other tips count too: no bubble covers more than a twentieth of a listener's.
 On the phones every page's bubbles are placed again with the letters 2%
 narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
