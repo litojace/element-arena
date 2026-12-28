@@ -37,3 +37,12 @@ export const bossDesignInUse = <Id extends keyof BossDesigns>(
   id: Id,
 ): BossDesigns[Id] | undefined =>
   BOSS_CAST[id] === "2.0" ? BOSSES_2_0[id] : undefined;
+
+/** The name of each boss's design in use, or "classic": for the painters, which run outside the client. */
+export const designNamesInUse = (): Record<string, string> =>
+  Object.fromEntries(
+    (Object.keys(BOSS_CAST) as (keyof BossDesigns)[]).map((id) => [
+      id,
+      bossDesignInUse(id)?.name ?? "classic",
+    ]),
+  );

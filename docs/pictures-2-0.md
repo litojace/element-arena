@@ -135,8 +135,8 @@ pose and scene: `scripts/avatar-art/cut.ts` cuts the champion out of the rig
 part by part, `paint.py` lights each part and `scenes.py` paints what is behind
 it. All six are in the library.
 
-**The Storm Twins** (25, 26, 51, 52, 77) are painted the same way since they
-became the plug and the outlet: `scripts/boss-art/cut.ts` cuts them out.
+**The Storm Twins** (25, 26, 51, 52, 77) are painted the same way, as the two
+umbrellas: `scripts/boss-art/cut.ts` cuts them out.
 
 **The third set fills its circle:** 53 to 77 were cut small and off center (up
 to 12 px clear of 128), so a dark crescent showed beside the picture on the

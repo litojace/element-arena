@@ -1,10 +1,10 @@
 # The Storm Twins, as built
 
-**Two living umbrellas** are what the game draws on this branch
+**Two living umbrellas** are what the game draws
 (`apps/client/src/boss-redesign/twins-umbrella/`, chosen in
 `boss-redesign/in-use.ts`). The fight is unchanged: hit areas, timings, damage
-and warnings are the server's, and none of its files changed. They replace the
-plug and its outlet, described below.
+and warnings are the server's, and none of its files changed. They replaced
+a plug and its outlet, whose drawing left the code on 28 December.
 
 - **Fizz** is yellow, flung open and hopping on its crook, giddy.
   **Crackle** is blue, half shut, tall and dripping, sulking in a puddle. Each
@@ -65,101 +65,10 @@ Every mood, from the front and the side: `storm-twins-umbrella-faces.webp`.
 
 ## Every picture that shows them
 
-The game draws the twins live in a raid, the raid guide, the results and the
-comics, so those follow by themselves. The rest are made by script:
-
-- **Their entrance and victory**, Lightning-strike and Twin Spark
-  ([signature-effects.md](../signature-effects.md)): the little pair is read
-  off the boss's own solids (`skins/signature/umbrella-forms.ts`).
-- **Avatars** 25, 51 (Fizz), 26, 52 (Crackle) and 77 (both): cut from the rig
-  (`scripts/boss-art/cut.ts`), painted by `scripts/avatar-art/paint.py`. Same
-  names, themes and prices.
-- **The Conductor frame**, layers `crooks` and `pair`:
-  `scripts/boss-frames/conductor.mjs`.
-- **Website raid stage**, `img/raids/storm-twins-fight-*`
-  (`scripts/site-clips/scenes.spec.ts`, `make-scenes.py`), and their blurb in
-  six languages.
+[storm-twins-pictures.md](storm-twins-pictures.md): what is redrawn, and what
+still shows an older pair.
 
 Films of the entrance and the victory: `storm-twins-umbrella-entrance.mp4`,
 `storm-twins-umbrella-victory.mp4`; the frame at every star level:
-`storm-twins-umbrella-frame.webp`; the avatars over the plug's:
+`storm-twins-umbrella-frame.webp`; the avatars, over the ones before them:
 `storm-twins-umbrella-avatars.webp`.
-
-Not yet: the raid splash and the website's boss card (the boss poster's
-session), the finale's comics and the stickers.
-
-# The plug and its outlet, before them
-
-Sheet B, the plug and the outlet
-(`apps/client/src/boss-redesign/twins-plug/`), look `plug`.
-
-- `storm-twins-new.webp`: three chapters, five turns, beside 2.0's earlier
-  pair, then the same moments of a raid.
-- `storm-twins-raid.mp4` (Link Beam, the last chapter begins, Crackle falls and
-  gets up) and `storm-twins-ending.mp4`. Made with
-  `npx tsx scripts/boss-redesign/clip.ts <out> twins-fight plug` and
-  `twins-defeat plug` (`a` draws the earlier pair).
-- `storm-twins-effects-light.mp4`, `storm-twins-effects-dark.mp4` and
-  `storm-twins-effects.webp`: the pair's entrance (Lightning-strike) and
-  victory (Twin Spark) in a match, before and after, then on High, Low and
-  with Reduce motion (`scripts/effect-sheets/`).
-
-## The joke that pays off
-
-Once both are beaten, Fizz opens its eyes, dives into Crackle's outlet and
-clicks in. Both light up once and Crackle puts up with it, until Fizz's weight
-tips them over and they doze off on their side, still plugged together
-(`finale.ts`, two seconds). The results picture shows them so, low enough to
-be whole on a phone. With Reduce motion they lie plugged in at once.
-
-## Their marks, for the comics
-
-In the battle's pixels at scale 1, calm and at rest. `x` is from the twin's
-middle, screen right positive; "up" is above the point on the floor under it.
-A comic that sets that floor 52 below its anchor (`FLOOR`,
-`cast/storm-twins-rig.ts` on the story's branch) takes 52 off every height.
-
-| Twin, view     | Eyes, each 22 wide     | Mouth       | Cap's middle |
-| -------------- | ---------------------- | ----------- | ------------ |
-| Fizz, front    | x −16 and 16, up 112   | x 0, up 94  | x 0, up 183  |
-| Fizz, side     | x 26, up 112 (one eye) | x 39, up 94 | x 0, up 183  |
-| Crackle, front | x −9 and 22, up 106    | x 7, up 90  | x 0, up 165  |
-| Crackle, side  | x 27, up 106 (one eye) | x 41, up 90 | x 6, up 166  |
-
-Side is facing screen right; facing left mirrors `x`. The middle of the bell is
-113 up. Crackle's face is off its middle in front because its pupils and face
-look aside at rest. From behind neither has a face.
-
-## Every picture that showed them
-
-The game draws the twins live in a raid, the raid guide, the results and the
-comics, so those follow by themselves. The rest were made again by script, none
-painted by hand (before and after: `storm-twins-pictures.webp`):
-
-- **Raid splash**, `src/art/raid-splash/storm-twins*` (4 cuts): the arena is the
-  old painting's, the twins are cut from the rig (`scripts/boss-art/`,
-  [raid-boss-splash.md](../raid-boss-splash.md)).
-- **Avatars** 25, 51 (Fizz), 26, 52 (Crackle) and 77 (both):
-  `scripts/avatar-art/paint.py`. Same names, themes and prices.
-- **Website boss card**, `img/bosses/storm-twins`: the splash's portrait.
-- **Website raid stage**, `img/raids/storm-twins-fight-*`: a new take
-  (`scripts/site-clips/scenes.spec.ts`), frame 61 (`make-scenes.py`).
-- **The Conductor frame**, layers `jellies`, `curls` and `low-curls`:
-  `scripts/boss-frames/conductor.mjs`.
-
-Left alone: the loading painting's reference (`scripts/loading-art/references.ts`),
-needed only if a painting shows them, and the posters, which use the splash only
-as a model of style.
-
-Do not show them: the README (its raid is Lumiwick), the painted stickers, and
-the skills' sheet (`boss-skills/sheets/storm-twins.webp`: cymbals, chains,
-batteries, no body).
-
-On the story's branch (`claude/story-finale`), drawn live by
-`cast/storm-twins-rig.ts`: `finale-evening`, `finale-home`, `finale-name`,
-`finale-nobody-look`, `finale-seed` and `finale-seven-land`. They need looking
-at, not painting: the new pair is taller by its cap, so check bubbles, room
-above their heads, and the twins' faces (`TWIN_MOODS`).
-
-Not checked here: Instagram, TikTok and the stores' pictures, which are other
-sessions'.

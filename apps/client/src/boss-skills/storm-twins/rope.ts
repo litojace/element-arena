@@ -15,14 +15,7 @@ import { STORM } from "./palette";
 import { layRope, TURN } from "./rope-lay";
 import { drawRopeShow, drawSnap, whipped } from "./rope-show";
 import { drawTipArc } from "./tip-arc";
-import {
-  between,
-  clearOf,
-  TWIN_FEET,
-  tiesOf,
-  type Point,
-  type Tie,
-} from "./twins";
+import { between, TWIN_FEET, tiesOf, type Point, type Tie } from "./twins";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /** How high it is off the floor: a raider's shins (px). */
@@ -121,9 +114,6 @@ function wound(
       });
   }
 }
-/** How far it runs out before it drops. Two near ones don't: a whole turn of it lies as low as it must be jumped. */
-const out = ({ up }: Tie, long: number) =>
-  Math.min(clearOf(up), Math.max(0, long / 2 - DROPS - TURN));
 /** At a post it is wound round the coil. */
 const POST: Tie = { up: COIL, off: 0 };
 /** The whole rope's nodes: tied to both twins, round the post between. */
@@ -139,8 +129,8 @@ function strung(
       from = i ? POST : ties[0],
       to = i === points.length - 2 ? ties[1] : POST;
     return nodesBetween(a, b, TURN, (k) => {
-      const down = clamp((k * long - out(from, long)) / DROPS),
-        up = clamp(((1 - k) * long - out(to, long)) / DROPS);
+      const down = clamp((k * long) / DROPS),
+        up = clamp(((1 - k) * long) / DROPS);
       return (
         high +
         (from.up - high) * (1 - smooth(down)) +

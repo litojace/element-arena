@@ -21,13 +21,7 @@ const LIPS: Record<string, (u: number) => number> = {
 /** A cat has fangs (owner, 28 December): Inkpurr keeps two small upper ones, for good. */
 const CAT = /^inkpurr(-pot)?\//;
 /** Drawings with points of their own still, of designs being replaced; each goes with its design: this list only shrinks. */
-const OWN_POINTS = [
-  "lumiwick/face.ts",
-  "own-kit/face.ts",
-  "twins-plug/face.ts",
-  "twins-plug/mouth.ts",
-  "twins/face.ts",
-];
+const OWN_POINTS = ["lumiwick/face.ts", "own-kit/face.ts", "twins/face.ts"];
 const HALF = 20,
   LONG = 7;
 const rowOn = (lip: (u: number) => number, stretch?: Stretch) =>
