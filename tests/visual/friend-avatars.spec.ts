@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "@arena/shared";
 import { AVATARS } from "../../packages/shared/src/avatars";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { closeContext } from "./close-context";
 import { openLobby, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { befriend } from "./story-friends";
@@ -98,6 +99,6 @@ for (const lang of Object.keys(MESSAGES) as Locale[])
         await snap(page, info, `${at}-worn`);
         expect(errors).toEqual([]);
       } finally {
-        await context.close();
+        await closeContext(context);
       }
     });
