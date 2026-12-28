@@ -11,13 +11,13 @@ import type { Materials } from "./palette";
 import { FACED, LEVEL } from "./shape";
 
 // ── eyes ──
-interface Gaze extends Look {
+export interface Gaze extends Look {
   /** How far its brows' inner ends come down. */
   brow: number;
   /** Its eyes burn gold: round pupils still, its brows are what is stern. */
   burns?: boolean;
 }
-const GAZES = {
+export const GAZES = {
   idle: { lid: 0.3, tilt: 0.12, glance: 0.1, brow: 2 },
   smug: { lid: 0.42, tilt: 0.16, glance: -0.1, brow: 4, lower: 0.12 },
   glare: { lid: 0.2, tilt: 0.36, brow: 8, pupil: 0.85 },
@@ -325,9 +325,9 @@ function openMouth(ctx: Ctx, { w, h, corners, teeth }: Open) {
 // ── its teeth ──
 const TOOTH = { long: 6.6, color: "#fff3dc", fine: 0.9 },
   /** Its row: clear of the corners, which would cut a tooth to a sliver. */
-  ROW: Stretch = { from: -0.74, to: 0.74, count: 6 },
-  /** Its smirk's stops before the lip curls up its cheek. */
-  SMIRK_ROW: Stretch = { from: -0.7, to: 0.42, count: 5 };
+  ROW: Stretch = { from: -0.74, to: 0.74, count: 6 };
+/** Its smirk's stops before the lip curls up its cheek. */
+export const SMIRK_ROW: Stretch = { from: -0.7, to: 0.42, count: 5 };
 /** A place on the row that hangs from a lip (kit/flat-teeth.ts). */
 export const rowUnder = (lip: Pt[]) => (u: number, down: number) => {
   const t = ((u + 1) / 2) * (lip.length - 1),
