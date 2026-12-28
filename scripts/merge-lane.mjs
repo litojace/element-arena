@@ -52,8 +52,15 @@ export const FULL_RULES = [
     /^tests\/visual\/(harness\/|[^/]*\.config\.ts$|helpers\.ts$|ui-checks\.ts$|ui-measure\.ts$)/,
     "the visual tests' shared harness changes",
   ],
+  // What expectMarksWhole looks at on every language spec's screens (about 40
+  // specs, all over the shards): a stricter check first meets CI's renderer
+  // there, not in the touched specs alone.
   [
-    /^scripts\/(check-migrations|migrate-production|visual-shards|verify-pwa|full-run-due)\.mjs$/,
+    /^tests\/visual\/(marks-cut|marks-clip|marks-judge|png|panel-mark-room|clearance|font-fallback)\.ts$/,
+    "a check every language spec runs changes",
+  ],
+  [
+    /^scripts\/((check-migrations|migrate-production|visual-shards|verify-pwa|full-run-due)\.mjs|ci-.*\.sh)$/,
     "a script CI or production runs changes",
   ],
   [

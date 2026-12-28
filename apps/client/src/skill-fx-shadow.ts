@@ -8,6 +8,7 @@ import {
   hash,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
@@ -217,13 +218,13 @@ function shadowHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
-  const fx = fxFor(scene),
-    cy = y - 16;
+  const fx = fxFor(scene);
   wisps(fx, x, y, 6, [30, 110]);
   ghostMotes(fx, x, y, 6);
-  shot(fx.reduced ? 140 : 340, (k) => {
+  shot(fx.reduced ? 140 : 340, (k, x, y) => {
+    const cy = y - 16;
     fx.soft(x, cy, 30 * (1 - k * 0.3), SHADE, 0.45 * (1 - k));
     fx.glow(x, cy, 26 * (1 - k * 0.5), color, 0.6 * (1 - k));
   });
@@ -729,8 +730,7 @@ function graspWindup(
   }
   // Eyes glinting over the pool.
   fx.glow(x, y - 30, 30 + k * 30, color, 0.3 + k * 0.4);
-  if (!fx.reduced && k > 0.6 && Math.floor(now / 60) % 2 === 0)
-    g.scene.cameras.main.shake(50, 0.001, false);
+  if (k > 0.6 && Math.floor(now / 60) % 2 === 0) fx.shake(50, 0.001);
 }
 /**
  * Every tentacle bursts up at once across the arc and snaps shut on the

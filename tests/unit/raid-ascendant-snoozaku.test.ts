@@ -496,6 +496,24 @@ describe("the phone's touch controls", () => {
   });
 });
 
+describe("the ordinary dream", () => {
+  it("keeps the Ascendant's own length, whatever the raid's is", () => {
+    for (const [size, seconds] of [
+      [1, A.solo.seconds],
+      [2, A.dreamSeconds],
+      [4, A.dreamSeconds],
+    ]) {
+      seeded(11);
+      const a = arena(size, 1);
+      cast(a, "dream-sequence", a.heroes()[0]);
+      expect(a.raid.dream!.until - a.time, `${size}`).toBeCloseTo(seconds);
+    }
+    // Floor 40's parties already win more than a solo climber: when the
+    // raid's dream went from 9 to 10 s, this one stayed.
+    expect(A.dreamSeconds).toBe(9);
+  });
+});
+
 describe("the Twin Dream", () => {
   it("two Dreamers each see only their own runes; both may call; nobody else", () => {
     seeded(11);

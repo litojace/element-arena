@@ -179,7 +179,7 @@ describe("which battle events sound, for whom", () => {
         }),
         { me: "me" },
       )!;
-    expect(hit("me", "rival").priority).toBe(2);
+    expect(hit("me", "rival").priority).toBe(3);
     expect(hit("rival", "me").priority).toBe(2);
     expect(hit("a", "b").priority).toBe(1);
     expect(hit("a", "b", true).priority).toBe(2);

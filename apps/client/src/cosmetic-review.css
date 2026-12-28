@@ -19,7 +19,3 @@
   position: relative;
   aspect-ratio: 1;
 }
-.portrait-review-avatar .frame-stars {
-  bottom: -24%;
-  font-size: clamp(8px, 4cqh, 12px);
-}

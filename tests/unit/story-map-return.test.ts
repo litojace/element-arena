@@ -13,13 +13,24 @@ import {
   returnToStoryMap,
   setMapOrigin,
 } from "../../apps/client/src/story/world/map-return";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   freshStoryState,
+  nextStop,
   regionCards,
+  restingStop,
   returnView,
+  stopId,
+  trailStops,
 } from "../../apps/client/src/story/world/world-model";
 
-// Leave on a stage's results goes back to the map it came from
+/** A chapter's stages as its trail walks them: each side stage after the one it follows. */
+const trailOrder = ({ stages }: (typeof STORY_CHAPTERS)[number]) =>
+  stages
+    .filter((s) => s.trail === "main")
+    .flatMap((m) => [m, ...stages.filter((s) => s.follows === m.id)]);
+
+// The way back from a stage's results goes back to the map it came from
 // (story/world/map-return.ts), on its chapter (world-model.ts returnView).
 describe("back to the map from a stage's results", () => {
   it("opens the map that started the stage, until the player backs out of it", () => {
@@ -64,7 +75,98 @@ describe("back to the map from a stage's results", () => {
   });
 });
 
-// Leave waits for a win's save before the map reads the stars
+// Where Continue lands at the ends of the story, for every chapter in the
+// catalog (one that joins it is checked from that day, the finale too).
+describe.each(STORY_CHAPTERS.map((chapter) => ({ id: chapter.id, chapter })))(
+  "after a win at the end of $id",
+  ({ chapter }) => {
+    /** The story with these stages won, every star and Encore, all chapters out. */
+    const stateWith = (won: readonly string[]) =>
+      buildStoryState(
+        {
+          stages: won.map((id) => ({
+            id,
+            stars: 7,
+            bestSeconds: 60,
+            clears: 1,
+            encore: true,
+          })),
+          claims: won.map((id) => `stage:${id}`),
+        },
+        STORY_CHAPTERS.map((c) => ({ chapter: c.id, released: true })),
+        STORY_CONTENT,
+        STORY_CHAPTERS,
+      );
+    const mains = STORY_CHAPTERS.flatMap((c) =>
+      c.stages.filter((s) => s.trail === "main").map((s) => s.id),
+    );
+    const everything = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
+    const afterKeeper = `after ${chapter.finale}`;
+    const COMIC_IDS = COMICS.map((c) => c.id);
+    /** The map after `stage`'s results: how it opens, and the stop picked. */
+    const lands = (
+      stage: string,
+      won: readonly string[],
+      read: readonly string[] = COMIC_IDS,
+    ) => {
+      const state = stateWith(won);
+      const view = returnView(
+        stage,
+        regionCards(state, STORY_CHAPTERS),
+        STORY_CHAPTERS,
+      );
+      const stops = trailStops(
+        chapter,
+        state.chapters.find((c) => c.id === chapter.id)!,
+        new Set(read),
+      );
+      const next = nextStop(stops);
+      return {
+        view,
+        next: next && stopId(next),
+        picked: stopId(restingStop(stops)),
+        last: stopId(stops[stops.length - 1]!),
+      };
+    };
+    const onItsTrail = {
+      tab: "map",
+      region: chapter.order,
+      place: "trail",
+      stop: null,
+    };
+
+    it("opens the chapter's own trail on the comic told after its Keeper", () => {
+      const told = COMICS.filter(
+        (c) => "after" in c.place && c.place.after === chapter.finale,
+      ).map((c) => c.id);
+      const { view, picked } = lands(
+        chapter.finale,
+        mains,
+        COMIC_IDS.filter((id) => !told.includes(id)),
+      );
+      expect(view, afterKeeper).toEqual(onItsTrail);
+      if (told.length) expect(picked, afterKeeper).toBe(told[0]);
+    });
+
+    it("with that comic read, picks the first side stage left, else its end", () => {
+      const { view, picked, last } = lands(chapter.finale, mains);
+      const side = trailOrder(chapter).find((s) => s.trail === "side");
+      expect(view, afterKeeper).toEqual(onItsTrail);
+      expect(picked, afterKeeper).toBe(side?.id ?? last);
+    });
+
+    it("after an Encore with nothing left to play, stays on that chapter's trail", () => {
+      for (const { id } of chapter.stages) {
+        const { view, next, picked, last } = lands(id, everything);
+        expect(view, id).toEqual(onItsTrail);
+        expect(next, id).toBeNull();
+        expect(picked, id).toBe(last);
+      }
+    });
+  },
+);
+
+// The results wait for a win's save before the map reads the stars
 // (story-results.ts whenStorySaveEnds).
 describe("waiting for a win's save before the map", () => {
   const result = (status: "saving" | "saved" | "lost") => ({

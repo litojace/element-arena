@@ -253,6 +253,18 @@ const pressHidden = (page: Page, selector: string) =>
     if (!b) throw new Error(`no ${s}`);
     b.click();
   }, selector);
+/**
+ * After `__room` made a room already in its fight: the server would refuse
+ * the Lobby fighter the client sends on entering ("browse"), and its toast
+ * would lie over the picture. No player enters a room that way.
+ */
+export const allowBrowse = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as any,
+      reply = w.__reply;
+    w.__reply = (ev: string, data: unknown) =>
+      ev === "browse" ? { ok: true } : reply(ev, data);
+  });
 /** Create a private room (the fake server decides what kind). */
 export const createRoom = (page: Page) => pressHidden(page, "#play-create");
 /** The practice room. */
@@ -346,8 +358,13 @@ export async function pushUntilBattle(page: Page, { court = true } = {}) {
 export async function snap(page: Page, info: TestInfo, name: string) {
   // Finish CSS transitions first: this machine renders on the CPU, a few
   // frames a second, so a sheet sliding in can still be off-screen.
-  const body = await page.screenshot({ animations: "disabled" });
-  await info.attach(name, { body, contentType: "image/png" });
+  // As a file, not as a body: a body goes into the report's events as text,
+  // and merging CI's 30 reports holds all of those in memory at once (out of
+  // its 8 GB with chapter 5's pages in, 28 Dec 2026). Numbered, since a test
+  // may take two of one name.
+  const path = info.outputPath("snaps", `${info.attachments.length}.png`);
+  const body = await page.screenshot({ animations: "disabled", path });
+  await info.attach(name, { path, contentType: "image/png" });
   // Locally, VISUAL_SHOTS=<folder> also saves each screen there to look over.
   const dir = process.env.VISUAL_SHOTS;
   if (dir) {

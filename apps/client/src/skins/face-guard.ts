@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { FxContext } from "./skin-fx";
 
 /**
  * Keeps a Legendary's motif
@@ -22,6 +23,20 @@ export interface Box {
 }
 type Pt = { x: number; y: number };
 
+/** A head's radius, as a share of how tall the fighter stands. */
+export const HEAD_RADIUS = 0.28;
+/** The face of the fighter an effect is drawn on; none is seen from behind. */
+export function faceOf({
+  headX,
+  headY,
+  standing,
+  angle,
+  facing,
+}: Pick<FxContext, "headX" | "headY" | "standing" | "angle" | "facing">) {
+  if (facing === "up" || !standing) return undefined;
+  const headR = standing * HEAD_RADIUS;
+  return faceBox(headX, headY + headR, headR, Math.cos(angle));
+}
 /** The face, from the head's centre and radius and the facing across. */
 export function faceBox(
   headX: number,
@@ -41,6 +56,12 @@ export function faceBox(
 /** Whether a point lies in the box grown by `pad` on every side. */
 const inBox = (x: number, y: number, b: Box, pad = 0) =>
   x >= b.x0 - pad && x <= b.x1 + pad && y >= b.y0 - pad && y <= b.y1 + pad;
+/** Whether a disc of radius `r` round a point reaches the box. */
+export const discHits = (x: number, y: number, r: number, b: Box) =>
+  Math.hypot(
+    Math.max(b.x0, Math.min(x, b.x1)) - x,
+    Math.max(b.y0, Math.min(y, b.y1)) - y,
+  ) <= r;
 /** Whether segment a–b crosses the box grown by `pad` (Liang–Barsky). */
 function segHits(
   ax: number,
@@ -132,11 +153,8 @@ function covers(
 ): boolean {
   const n = a as number[];
   switch (k) {
-    case "fillCircle": {
-      const x = Math.max(b.x0, Math.min(n[0], b.x1)),
-        y = Math.max(b.y0, Math.min(n[1], b.y1));
-      return Math.hypot(x - n[0], y - n[1]) <= n[2];
-    }
+    case "fillCircle":
+      return discHits(n[0], n[1], n[2], b);
     case "strokeCircle":
       return strokeHits(ellipse(n[0], n[1], n[2], n[2]), w, true, b);
     case "fillEllipse":

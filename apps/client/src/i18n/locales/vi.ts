@@ -25,7 +25,10 @@ import shop from "../areas/shop/vi";
 import raid from "../areas/raid/vi";
 import spire from "../areas/spire/vi";
 import story from "../areas/story/vi";
+import party from "../areas/party/vi";
 import storymap from "../areas/storymap/vi";
+import storynotes from "../areas/storynotes/vi";
+import storystickers from "../areas/storystickers/vi";
 
 const lines: Messages = {
   ...settings,
@@ -49,6 +52,9 @@ const lines: Messages = {
   ...raid,
   ...spire,
   ...story,
+  ...party,
   ...storymap,
+  ...storynotes,
+  ...storystickers,
 };
 export default lines;

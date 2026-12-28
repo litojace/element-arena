@@ -12,7 +12,8 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.fan-display.tip":
     "只有和徽记颜色、编号相同的扇形区会发射。离开那一块。",
   "raid.attack.glare": "强光",
-  "raid.attack.glare.summary": "在白色徽记闪光前转头，避免失明 1.5 秒。",
+  "raid.attack.glare.summary":
+    "白色徽记闪光前把头转开，不然会被晃得 1.5 秒看不见。",
   "raid.attack.glare.tip":
     "眼睛警告填满时，朝远离首领的方向瞄准。触屏时按住「转头」。Mystowl 的羽翼斗篷能保护里面的队友。",
   "raid.attack.refraction": "折射",
@@ -24,19 +25,19 @@ const lines: Lines<typeof raidData> = {
     "光环会朝标记点收拢。从青色缺口穿过去，或冲刺出去。",
   "raid.attack.light-relay": "光束接力",
   "raid.attack.light-relay.summary":
-    "连接 天窗 → 队员 → 镜子 → 心脏。打镜子就能转动箭头。",
+    "连接 天窗 → 队员 → 镜子 → 心脏。按「转动镜子」转动箭头。",
   "raid.attack.light-relay.tip":
-    "站在天窗和镜子之间。打镜子让它转 45°。把光一路连进心脏。保持连通 1.2 秒（单人 1 秒，最终阶段 2 秒）；最终阶段队伍要在 3 秒内连通两条路线。每次暴露后，传过光的镜子会闪烁并转动。",
+    "站在天窗和镜子之间。在镜子旁按「转动镜子」，让它转 45°。把光一路连进心脏。保持连通 1.2 秒（单人 1 秒，最终阶段 2 秒）；最终阶段队伍要在 3 秒内连通两条路线。每次暴露后，传过光的镜子会闪烁并转动。",
   "raid.attack.dive-bomb": "俯冲轰炸",
   "raid.attack.dive-bomb.summary":
     "锁定的路线标出俯冲。侧移躲开，避开燃烧轨迹。",
   "raid.attack.dive-bomb.tip":
-    "侧移离开锁定路线。俯冲会留下持续 4 秒的燃烧轨迹。Auralynx 可以用棱面护盾反弹它。",
+    "侧移离开锁定路线。俯冲会留下持续 4 秒的燃烧轨迹。Auralynx 可以用棱面守护反弹它。",
   "raid.attack.ember-rain": "余烬雨",
   "raid.attack.ember-rain.summary": "余烬落在错开的圈里。站到圈之间。",
   "raid.attack.ember-rain.tip": "在标记的小圈之间不停移动。每块余烬分开落下。",
   "raid.attack.wing-gust": "热风",
-  "raid.attack.wing-gust.summary": "扇形区会把你推开。它吹到时朝首领冲刺。",
+  "raid.attack.wing-gust.summary": "扇形区会把你推开。风吹到时，朝首领冲刺。",
   "raid.attack.wing-gust.tip":
     "离开箭头扇形区，或迎风冲刺抵住推力。别被吹进火里。",
   "raid.attack.flame-ring": "火环",
@@ -47,10 +48,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.scorched-earth.summary":
     "火焰区域会越来越大。把首领打下来能让它们缩小。",
   "raid.attack.scorched-earth.tip":
-    "避开变大的火焰区。打落 Lumiwick 会让所有火缩小；Tidefin 的暗流会沿着水流扑灭火焰。",
+    "避开变大的火焰区。打落 Lumiwick 会让所有火缩小；Tidefin 的激流冲刺会扑灭沿途的火焰。",
   "raid.attack.heat-mark": "热能标记",
   "raid.attack.heat-mark.summary":
-    "爆炸跟着你 3 秒。散开，然后远离其他被标记的人。",
+    "爆炸会跟着你 3 秒。散开，离其他被标记的人远点。",
   "raid.attack.heat-mark.tip":
     "3 秒倒计时结束前，离被标记的队友远点。每个被标记的人各吃一下；站进别人的爆炸会叠加伤害。",
   "raid.attack.brazier-lighting": "点燃火盆",
@@ -58,10 +59,10 @@ const lines: Lines<typeof raidData> = {
     "绕三角跑一圈，在第一个熄灭前点燃全部三个火盆。",
   "raid.attack.brazier-lighting.tip":
     "在火盆圈里站 2 秒。同时点燃三个就能把 Lumiwick 打下来。单人时火焰持续 11 秒。「防火」让点火时间减半。",
-  "raid.attack.link-beam": "连锁光束",
+  "raid.attack.link-beam": "连线光束",
   "raid.attack.link-beam.summary": "光带变亮后横扫。跳过去或远离。",
   "raid.attack.link-beam.tip":
-    "跳过亮带或离开它的路线。第 2 阶段起铜柱会让它弯折。棱面护盾能把它反弹到双子身上。",
+    "跳过亮带或离开它的路线。第 2 阶段起铜柱会让它弯折。棱面守护能把它反弹到其中一只身上。",
   "raid.attack.chain-lightning": "连锁闪电",
   "raid.attack.chain-lightning.summary":
     "一名被标记的队员引发连锁。散开，让它跳不过去。",
@@ -80,15 +81,16 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.polarity.tip":
     "4 秒倒计时结束前，站到相反符号的人 2.5 m 以内。相同符号站一起会吃双倍伤害。单人：踩上相反符号的地板踏板。Terradon 的缩壳能挡住爆炸。",
   "raid.attack.thunderclap": "雷鸣",
-  "raid.attack.thunderclap.summary": "较弱的双子周围有个圈在填满。跳或离开。",
+  "raid.attack.thunderclap.summary":
+    "血量较少的那只周围，有个圈在填满。跳起来，或者离开。",
   "raid.attack.thunderclap.tip":
-    "血量较少的双子标出一个圈。圈填满时跳，或走出去。",
+    "血量较少的那只标出一个圈。圈填满时跳，或走出去。",
   "raid.attack.charge": "大山冲锋",
   "raid.attack.charge.summary": "一条路线锁定你，然后首领沿着它冲过来。",
   "raid.attack.charge.tip":
     "被盯上时，让石柱挡在你和首领之间，路线锁定时往旁边一闪。",
   "raid.attack.slam": "地面重击",
-  "raid.attack.slam.summary": "首领周围有个圈在填满。跳或离开。",
+  "raid.attack.slam.summary": "首领周围有个圈在填满。跳起来，或者离开。",
   "raid.attack.slam.tip": "圈刚填满时跳，或走出圈。第 2 阶段起会接第二次重击。",
   "raid.attack.debris": "落石",
   "raid.attack.debris.summary": "石头砸向每个人的位置。不停移动。",
@@ -96,7 +98,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.volley": "岩石齐射",
   "raid.attack.volley.summary": "扇形的石块雨。离开或躲到石柱后。",
   "raid.attack.volley.tip":
-    "离开扇形区，或让石柱挡在你和首领之间。Auralynx 的棱面护盾能挡住。",
+    "离开扇形区，或让石柱挡在你和首领之间。Auralynx 的棱面守护能挡住。",
   "raid.attack.eruption": "追击喷发",
   "raid.attack.eruption.summary": "喷发追你三次。一直跑。",
   "raid.attack.eruption.tip":
@@ -112,7 +114,7 @@ const lines: Lines<typeof raidData> = {
     "雪崩冲锋留下的发光线一秒后爆发。爆完之前别穿过它去找首领。",
   "raid.attack.twin-slam": "双重重击",
   "raid.attack.twin-slam.summary":
-    "第 1 圈在首领周围，第 2 圈在你附近。依次跳过。",
+    "第 1 圈在首领周围，第 2 圈在你附近。一圈跳一次。",
   "raid.attack.twin-slam.tip":
     "两个圈：一个在首领周围，另一个朝你过来。每个圈填满时跳，或两个都走出去。一个点是第一圈，两个点是第二圈。",
   "raid.attack.breaker": "浪墙",
@@ -173,19 +175,19 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.curse": "蔓延诅咒",
   "raid.attack.curse.summary": "诅咒标记了你。站在灯光里净化。",
   "raid.attack.curse.tip":
-    "散开：诅咒会传给靠近中咒者的人。三层就会缠身。站在灯光里净化。",
+    "散开：诅咒会传给靠近中咒者的人。叠到三层就会「诅咒缠身」。站在灯光里净化。",
   "raid.attack.split": "镜像分身",
   "raid.attack.split.summary": "它分成好几个分身。找在光里有影子的那个。",
   "raid.attack.split.tip":
     "只有真正的 Inkpurr 在灯光里有影子，月牙尾巴还会闪烁。打到分身会中诅咒。",
   "raid.attack.pulse": "噩梦脉冲",
-  "raid.attack.pulse.summary": "每个分身都会放出光环。跳过真身的那个。",
+  "raid.attack.pulse.summary": "每个分身都会放出光环。只有真身的要跳起来躲。",
   "raid.attack.pulse.tip":
-    "每个分身都放光环，但只有真身的会伤人：跳过去。脉冲也会告诉你哪个是真身。",
+    "每个分身都会放光环，但只有真身的会伤人：跳起来躲开它。脉冲也会告诉你哪个是真身。",
   "raid.attack.lullaby": "摇篮曲光环",
   "raid.attack.lullaby.summary": "跳过三道柔和的光环。每被打中一次叠一层瞌睡。",
   "raid.attack.lullaby.tip":
-    "跳过扩散的光环，或避开它们的路线。叠满三层瞌睡就会睡着；队友打你一下就能叫醒，不会掉血。",
+    "跳起来躲扩散的光环，或避开它们的路线。叠满三层瞌睡就会睡着；队友打你一下就能叫醒你，不会掉血。",
   "raid.attack.tail-splash": "长鼻猛击",
   "raid.attack.tail-splash.summary": "一条宽路线标出长鼻的攻击范围。走出去。",
   "raid.attack.tail-splash.tip": "在 Snoozaku 的梦之长鼻砸下来前离开标记路线。",
@@ -202,7 +204,7 @@ const lines: Lines<typeof raidData> = {
     "鼾声结束前一直待在移动的青色静谧区里。人人都站得下，但地方不大。",
   "raid.attack.dream-sequence": "梦境序列",
   "raid.attack.dream-sequence.summary":
-    "读出你的专属序列，按顺序踩踏板。单人有 14 秒。",
+    "读出你的专属序列，按顺序踩踏板。单人有 13 秒。",
   "raid.attack.dream-sequence.tip":
     "只有梦主能看到符文。用 1–4 或符文按钮喊出来，然后按顺序踩对应踏板。再踩同一个踏板前要先离开它。反向箭头表示从右往左读。",
   "raid.attack.twin-dream": "双梦",
@@ -212,9 +214,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.dream-tide": "梦潮",
   "raid.attack.dream-tide.summary": "听队友喊。站到唯一清醒的踏板上。",
   "raid.attack.dream-tide.tip":
-    "睡意淹没甲板。只有一个符文踏板保持清醒，也只有被标记的人知道是哪个：他喊出来，大家都冲上去。跳不过去。",
+    "睡意淹没甲板。只有一个符文踏板保持清醒，也只有被标记的人知道是哪个：等 TA 喊出来，大家都冲上去。跳是躲不掉的。",
   "raid.attack.eclipse": "日蚀",
-  "raid.attack.eclipse.summary": "天窗会移动。离开落日区；从新窗口接力。",
+  "raid.attack.eclipse.summary":
+    "天窗会移动。离开阳光砸落的圈，再从新窗口接力。",
   "raid.attack.eclipse.tip":
     "暗月遮住天窗：阳光砸向那个窗口，所以走出圈。光会从金色标记的窗口打开：从那里重新接力。",
   "raid.attack.snuff-gale": "熄焰狂风",
@@ -223,12 +226,12 @@ const lines: Lines<typeof raidData> = {
     "Lumiwick 沿着穿过火盆的路线吹出冷风：如果没人站在那个火盆圈里，火就会灭。站在火盆圈里的人受到保护；路线上的其他人会被击中并被吹走。",
   "raid.attack.bound-wicks": "连结灯芯",
   "raid.attack.bound-wicks.summary":
-    "同时站满所有连结的圈。引线烧完前要走出来。",
+    "所有连结的圈里要同时有人。引线烧完还没点着，就赶紧走出来。",
   "raid.attack.bound-wicks.tip":
     "燃烧的灯芯把火盆连在一起：只有每个连结的圈里都有人时才会点燃。在引线烧完前一起点亮，否则灯芯断裂：每个连结的火盆喷出回火，所有火焰熄灭。",
   "raid.attack.mirror-charge": "镜像充能",
   "raid.attack.mirror-charge.summary":
-    "打相反符号的双子。在时间结束前让两个都放电。",
+    "打和你符号相反的那只。在时间结束前让两只都放电。",
   "raid.attack.mirror-charge.tip":
     "Fizz 带 + 电，Crackle 带 − 电，每名队员也会被标为 + 或 −。只有相反符号的攻击才能让双子放电（同号会被弹开）。在充能结束前让两个都放电：分头行动，不然没放电的那个会过载。",
   "raid.attack.short-circuit": "短路",
@@ -238,11 +241,11 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.umbral-prism": "暗影棱镜",
   "raid.attack.umbral-prism.summary": "在棱镜碎裂前把光传给被标记的队员。",
   "raid.attack.umbral-prism.tip":
-    "队员身上的暗棱镜会挡住穿过他的光。队友或镜子必须在倒计时结束前隔一步把光照到他身上（一个人时：站进天窗范围），否则棱镜碎裂，接力的保持进度清零。",
+    "队员身上的暗棱镜会挡住穿过 TA 的光。队友或镜子必须在倒计时结束前，隔一步把光照到 TA 身上（一个人时：站进天窗范围），否则棱镜碎裂，接力的保持进度清零。",
   "raid.attack.nightmare": "噩梦",
   "raid.attack.nightmare.summary": "在倒计时结束前踩对符文顺序。",
   "raid.attack.nightmare.tip":
-    "踩错符文或超时，全队都会被炸。新的梦主会拿到新序列；注意听他喊。",
+    "踩错符文或超时，全队都会被炸。新的梦主会拿到新序列；注意听 TA 喊。",
 
   "raid.info.grumblecrag.epithet": "水晶角山羊",
   "raid.info.grumblecrag.signature": "引它冲锋撞柱",
@@ -251,12 +254,12 @@ const lines: Lines<typeof raidData> = {
   "raid.info.tidewyrm.epithet": "涨潮来袭",
   "raid.info.tidewyrm.signature": "让它搁浅在岛上",
   "raid.info.tidewyrm.blurb":
-    "一只调皮的六角恐龙，自称潮汐之王，额头上嵌着珍珠。把它的潜袭引到陆地上，涨潮时分享小岛，再把朋友从泡泡里戳出来。",
+    "一只调皮的六角恐龙，自称潮汐之王，额头上嵌着珍珠。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
   "raid.info.gloomshade.epithet": "熄灯时间",
   "raid.info.gloomshade.signature": "找出有影子的那个",
   "raid.info.gloomshade.blurb":
     "一只圆滚滚、长着猫耳的活墨水精灵，尾巴是一弯新月。保持灯笼亮着，在分身中找到真身，诅咒蔓延时记得散开。",
-  "raid.info.somnara.epithet": "吃梦的貘",
+  "raid.info.somnara.epithet": "食梦貘",
   "raid.info.somnara.signature": "踩出只有梦主能看到的符文",
   "raid.info.somnara.blurb":
     "一只胖嘟嘟、困兮兮的貘，戴着星星睡帽，零食是梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
@@ -269,18 +272,18 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.blurb":
     "一只得意洋洋的孔明灯精灵，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
-  "raid.info.storm-twins.signature": "同时打倒两个双子",
+  "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
     "两只漂浮的雷电水母，被一条噼啪作响的光带连在一起。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
 
   "raid.chapter.grumblecrag.1": "唤醒大山",
-  "raid.chapter.grumblecrag.1.objective": "把冲锋引向石柱。跳过重击。",
+  "raid.chapter.grumblecrag.1.objective": "把冲锋引向石柱。重击时跳起来。",
   "raid.chapter.grumblecrag.1.detail":
     "学会警告形状：把冲锋引向石柱让核心暴露，岩石齐射时躲到石柱后面。",
   "raid.chapter.grumblecrag.2": "击碎护甲",
   "raid.chapter.grumblecrag.2.objective": "撞碎石柱。集合分摊伤害。",
   "raid.chapter.grumblecrag.2.detail":
-    "第一次重击后会接第二次，喷发追着一名队员，陨石标记另一名：大家集合到他身边分摊伤害。",
+    "第一次重击后会接第二次，喷发追着一名队员，陨石标记另一名：大家集合到 TA 身边分摊伤害。",
   "raid.chapter.grumblecrag.3": "大山之心",
   "raid.chapter.grumblecrag.3.objective": "攻击打开的核心。熬过连招。",
   "raid.chapter.grumblecrag.3.detail":
@@ -290,7 +293,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1.detail":
     "涟漪跟着你时，把它带上小岛再离开：Tidelotl 会浮出水面搁浅在陆地上，任你攻击。跳过低浪，穿过泡泡。",
   "raid.chapter.tidewyrm.2": "潮汐转向",
-  "raid.chapter.tidewyrm.2.objective": "分享小岛。把被困的朋友戳出来。",
+  "raid.chapter.tidewyrm.2.objective": "分站到各个小岛上。把被困的朋友戳出来。",
   "raid.chapter.tidewyrm.2.detail":
     "涨潮淹没地面（一个岛站两人），暗流把所有人往里拉，泡泡牢笼把一名队员送到首领嘴边：打三下戳破。现在浪很高：站在岛上。",
   "raid.chapter.tidewyrm.3": "风暴潮",
@@ -306,17 +309,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.gloomshade.2.detail":
     "它会分身：只有真正的 Inkpurr 在灯光里有影子，月牙尾巴还会闪烁。打分身会中诅咒；连打真身六下就能让它暴露。蔓延诅咒会在靠得近的队员间传染：灯光能净化。",
   "raid.chapter.gloomshade.3": "魔幻时刻",
-  "raid.chapter.gloomshade.3.objective": "快速重新点灯。跳过真正的脉冲。",
+  "raid.chapter.gloomshade.3.objective": "快速重新点灯。真身的脉冲来了就跳。",
   "raid.chapter.gloomshade.3.detail":
     "灯笼熄灭速度翻倍，每次暴露后分身都会回来，噩梦脉冲成对出现。",
   "raid.chapter.somnara.1": "打盹",
   "raid.chapter.somnara.1.objective": "读梦。按顺序踩符文。",
   "raid.chapter.somnara.1.detail":
-    "只有梦主能看到序列。用 1–4 或符文按钮喊出圆、星、月、浪，然后按顺序踩踏板，让 Snoozaku 暴露 6 秒。跳过摇篮曲光环，戳破梦泡泡。叠满三层瞌睡会睡着；队友点一下就能叫醒你。",
+    "只有梦主能看到序列。用 1–4 或符文按钮喊出圆、星、月、浪，然后按顺序踩踏板，让 Snoozaku 暴露 6 秒。跳起来躲摇篮曲光环，戳破梦泡泡。叠满三层瞌睡会睡着；队友打你一下就能叫醒你。",
   "raid.chapter.somnara.2": "沉睡",
   "raid.chapter.somnara.2.objective": "记住星星。跟着静谧区走。",
   "raid.chapter.somnara.2.detail":
-    "序列变长。流星雨落在星座点上，雷鸣鼾声会伤到所有在移动的青色静谧区外的人。单人序列更短，有 14 秒。",
+    "序列变长。流星雨落在星座点上，雷鸣鼾声会伤到所有在移动的青色静谧区外的人。单人序列更短，有 13 秒。",
   "raid.chapter.somnara.3": "清醒梦",
   "raid.chapter.somnara.3.objective": "喊清楚。顶着攻击解开梦。",
   "raid.chapter.somnara.3.detail":
@@ -324,7 +327,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.prismatail.1": "黎明",
   "raid.chapter.prismatail.1.objective": "把天窗的光经过镜子送进有护盾的心脏。",
   "raid.chapter.prismatail.1.detail":
-    "站进天窗光圈接住光束。光在队员和镜柱之间最远传 6 m，到心脏最远 5.2 m。打镜子让箭头转 45°。连通保持 1.2 秒（单人 1 秒）就能打碎护盾 5 秒。携带光每秒烧掉 6 点血量，光枪会追着拿光的人。心脏关闭时，传过光的镜子会闪烁然后转动。",
+    "站进天窗光圈接住光束。光在队员和镜柱之间最远传 6 m，到心脏最远 5.2 m。在镜子旁按「转动镜子」，让箭头转 45°。连通保持 1.2 秒（单人 1 秒）就能打碎护盾 5 秒。携带光每秒烧掉 6 点血量，光枪会追着拿光的人。心脏关闭时，传过光的镜子会闪烁然后转动。",
   "raid.chapter.prismatail.2": "正午",
   "raid.chapter.prismatail.2.objective": "跟着反射路线走。从光环缺口逃出。",
   "raid.chapter.prismatail.2.detail":
@@ -341,34 +344,35 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.emberwing.2.objective":
     "同时点燃三个火盆，把 Lumiwick 打下来。",
   "raid.chapter.emberwing.2.detail":
-    "在火盆上站 2 秒。组队时火焰持续 5 秒；单人持续 11 秒。两个点燃后，Lumiwick 会朝最后一个降火：从空着的那一侧点。打落后 Lumiwick 暴露 5 秒，火焰区域缩小。它在空中时近战打不到；远程伤害减半。热能标记时散开。",
+    "在火盆上站 2 秒。组队时火焰持续 5 秒；单人持续 11 秒。两个点燃后，Lumiwick 会朝最后一个火盆洒下火雨：从没有火的那一侧去点。打落后 Lumiwick 暴露 5 秒，火焰区域缩小。它在空中时近战打不到；远程伤害减半。热能标记时散开。",
   "raid.chapter.emberwing.3": "烈焰苍穹",
-  "raid.chapter.emberwing.3.objective": "打落两次，让心脏保持打开。",
+  "raid.chapter.emberwing.3.objective": "打落三次，让心脏一直暴露。",
   "raid.chapter.emberwing.3.detail":
     "组队时火盆只亮 3.5 秒（两人时 4.5 秒），单人保持较长的时间。俯冲会转身折返。火势蔓延更快。本章打落 Lumiwick 三次，它就会落地暴露 20 秒。「防火」让点火时间减半，地面火焰伤害降低 50%。",
   "raid.chapter.storm-twins.1": "火花",
   "raid.chapter.storm-twins.1.objective":
-    "盯住两条血条。跳过连线，连锁闪电时散开。",
+    "盯住两条血条。跳起来躲连线光束，连锁闪电时散开。",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时开启秘仪；最终一击在超级单体阶段解锁。跳过连锁光束，离开双子冲锋的两条路线。",
+    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时开启秘仪；最终一击在超级雷暴阶段解锁。跳起来躲连线光束，离开双子冲锋的两条路线。",
   "raid.chapter.storm-twins.2": "风暴",
   "raid.chapter.storm-twins.2.objective": "相反符号配对。跟着光束绕过铜柱。",
   "raid.chapter.storm-twins.2.detail":
-    "极性给每个人标记 4 秒：站到相反符号旁边就能抵消。站在一起的人会拿到相同符号，相同符号站一起吃双倍伤害。单人会有一个相反符号的地板踏板。静电场会减速又掉血；穿过时跳。每个双子分别硬直。",
-  "raid.chapter.storm-twins.3": "超级单体",
-  "raid.chapter.storm-twins.3.objective": "把两个都压低，然后在倒计时内解决。",
+    "极性给每个人标记 4 秒：站到相反符号旁边就能抵消。站在一起的人会拿到相同符号，相同符号站一起吃双倍伤害。单人会有一个相反符号的地板踏板。静电场会减速又掉血；穿过时跳起来。双子的硬直条分开计算。",
+  "raid.chapter.storm-twins.3": "超级雷暴",
+  "raid.chapter.storm-twins.3.objective":
+    "把双子的血量都压低，然后在倒计时内解决。",
   "raid.chapter.storm-twins.3.detail":
-    "一个双子倒下后，7 秒内解决另一个。单人多 3 秒。超时的话，倒下的那个会带着 50% 血量回来。出最终一击前把两个都压低。触屏玩家可以点 Fizz 或 Crackle 切换目标。",
+    "双子里倒下一个后，7 秒内解决另一个。单人多 3 秒。超时的话，倒下的那个会带着 50% 血量回来。出最终一击前，把双子的血量都压低。触屏玩家可以点 Fizz 或 Crackle 切换目标。",
   "raid.chapter.ascendant.grumblecrag.1": "黑曜苏醒",
   "raid.chapter.ascendant.grumblecrag.1.objective":
-    "把冲锋引向石柱。跳过双重重击的两个圈。",
+    "把冲锋引向石柱。双重重击要跳两次，一圈一次。",
   "raid.chapter.ascendant.grumblecrag.1.detail":
-    "它会读你：喷发落在你常躲的地方，站着不动输出会招来一记跺脚。雪崩冲锋会沿路线撕裂地面：爆发前别踩发光线。",
+    "它会摸清你的习惯：喷发落在你常躲的地方，站着不动输出会招来一记跺脚。雪崩冲锋会沿路线撕裂地面：爆发前别踩发光线。",
   "raid.chapter.ascendant.grumblecrag.2": "岩浆脉络",
   "raid.chapter.ascendant.grumblecrag.2.objective":
     "快速撞碎石柱。小心假动作。",
   "raid.chapter.ascendant.grumblecrag.2.detail":
-    "重击可能中途变成齐射或喷发：新警告会完整显示，按现在画出来的反应。它会追杀跪下复活队友的人。齐射会接喷发。",
+    "重击可能中途变成齐射或喷发：变招后会重新给出完整预警，看清再躲。它会专盯正在复活队友的人。齐射会接喷发。",
   "raid.chapter.ascendant.grumblecrag.3": "升格之心",
   "raid.chapter.ascendant.grumblecrag.3.objective":
     "用石柱打开核心。熬过连招。",
@@ -383,7 +387,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.2.objective":
     "快速让它搁浅。小心会变向的涟漪。",
   "raid.chapter.ascendant.tidewyrm.2.detail":
-    "潜袭的涟漪可能沉下去变成间歇泉线：新警告会完整显示，按现在画出来的反应。浪墙过去后，间歇泉会在你脚下喷发。它会追杀跪下复活队友的人。",
+    "潜袭的涟漪可能沉下去变成间歇泉线：变招后会重新给出完整预警，看清再躲。浪墙过去后，间歇泉会在你脚下喷发。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.tidewyrm.3": "升格之潮",
   "raid.chapter.ascendant.tidewyrm.3.objective": "让它搁浅。熬过连招。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
@@ -397,21 +401,21 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.gloomshade.2.objective":
     "保持灯笼亮着。同时盯住地砖和猛扑。",
   "raid.chapter.ascendant.gloomshade.2.detail":
-    "夜幕一落下，所有身影都会猛扑，被吹灭的灯笼的黑暗会突刺曾站在它光里的人。朋友靠得近时，猛扑可能带来暗影之手：每个圈外总有一块够得着的亮地砖。它会追杀跪下复活队友的人。",
+    "夜幕一落下，所有身影都会猛扑。灯笼一灭，黑暗就会扑向刚才站在灯光里的人。朋友靠得近时，猛扑可能带来暗影之手：每个圈外总有一块够得着的亮地砖。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.gloomshade.3": "升格午夜",
   "raid.chapter.ascendant.gloomshade.3.objective":
     "熬过连招。在光里抓住它的影子。",
   "raid.chapter.ascendant.gloomshade.3.detail":
-    "节奏变快。突刺可能中途沉入黑暗变成猛扑：按现在画出来的反应。真身落在灯光里会有影子：趁影子消失前打它。站着不动输出会招来猛扑。",
+    "节奏变快。突刺可能中途沉入黑暗变成猛扑：看清眼前的警告再躲。真身落在灯光里会有影子：趁影子消失前打它。站着不动输出会招来猛扑。",
   "raid.chapter.ascendant.somnara.1": "辗转难眠",
   "raid.chapter.ascendant.somnara.1.objective": "梦潮来时听队友喊。分担双梦。",
   "raid.chapter.ascendant.somnara.1.detail":
-    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。他喊出来；大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。长鼻猛击落空会召来流星砸你。",
+    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。等 TA 喊出来，大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。长鼻猛击落空会召来流星砸你。",
   "raid.chapter.ascendant.somnara.2": "清醒深处",
   "raid.chapter.ascendant.somnara.2.objective":
     "喊得又快又清楚。小心会变招的猛击。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "长鼻猛击可能中途变成流星雨：新警告会完整显示，按现在画出来的反应。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会追杀跪下复活队友的人。",
+    "长鼻猛击可能中途变成流星雨：变招后会重新给出完整预警，看清再躲。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.somnara.3": "升格之梦",
   "raid.chapter.ascendant.somnara.3.objective": "熬过连招。持续喊出符文。",
   "raid.chapter.ascendant.somnara.3.detail":
@@ -420,12 +424,12 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.prismatail.1.objective":
     "太阳移动时重建接力。把光传下去。",
   "raid.chapter.ascendant.prismatail.1.detail":
-    "日蚀遮暗天窗：阳光砸向那里，光会从另一个窗口打开，一开始就会显示。暗影棱镜会挡住穿过那名队员的光：队友或镜子必须隔一步照到他才能净化。落空的光枪会在你周围收拢一个光环。",
+    "日蚀遮暗天窗：阳光砸向那里，光会从另一个窗口打开，一开始就会显示。暗影棱镜会挡住穿过那名队员的光：队友或镜子必须隔一步照到 TA 才能净化。落空的光枪会在你周围收拢一个光环。",
   "raid.chapter.ascendant.prismatail.2": "天顶琉璃",
   "raid.chapter.ascendant.prismatail.2.objective":
     "让光一直流动。小心会变招的光枪。",
   "raid.chapter.ascendant.prismatail.2.detail":
-    "棱光长枪可能中途弯成光环压缩：新警告会完整显示，按现在画出来的反应。日蚀落下后会朝站在旧光里的人射出光枪。光环收拢时光枪也可能飞来。它会追杀跪下复活队友的人。",
+    "棱光长枪可能中途弯成光环压缩：变招后会重新给出完整预警，看清再躲。日蚀落下后会朝站在旧光里的人射出光枪。光环收拢时光枪也可能飞来。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.prismatail.3": "升格日冕",
   "raid.chapter.ascendant.prismatail.3.objective":
     "两条光路，移动的太阳。熬过连招。",
@@ -440,7 +444,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.emberwing.2.objective":
     "守火人别乱动。小心会变招的俯冲。",
   "raid.chapter.ascendant.emberwing.2.detail":
-    "俯冲可能中途变成熄焰狂风：新警告会完整显示，按现在画出来的反应。点燃灯芯后，Lumiwick 会朝其中一团新火吹：守火人必须顶住。顶住的守火人头上会落下余烬。它会追杀跪下复活队友的人。",
+    "俯冲可能中途变成熄焰狂风：变招后会重新给出完整预警，看清再躲。点燃灯芯后，Lumiwick 会朝其中一团新火吹：守火人必须顶住。顶住的守火人头上会落下余烬。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.emberwing.3": "升格孔明灯",
   "raid.chapter.ascendant.emberwing.3.objective":
     "三根灯芯，一口气。熬过连招。",
@@ -448,19 +452,19 @@ const lines: Lines<typeof raidData> = {
     "节奏变快。三名队员都在场时，灯芯会绑住三个火盆：所有人同时站进圈里。余烬落在你常躲的地方，站着不动输出会招来俯冲。",
   "raid.chapter.ascendant.storm-twins.1": "带电双子",
   "raid.chapter.ascendant.storm-twins.1.objective":
-    "打相反符号的双子。保持两条血条持平。",
+    "打和你符号相反的那只。保持两条血条持平。",
   "raid.chapter.ascendant.storm-twins.1.detail":
-    "镜像充能给 Fizz 标 +、给 Crackle 标 −，每名队员也会被标为 + 或 −：只有相反符号才能让双子放电（同号会被弹开），所以要分头行动，在时间结束前让两个都放电，不然带电的那个会过载。一个人时，你的符号会在中途反转。跳过连锁光束，离开两条冲锋路线。",
+    "镜像充能给 Fizz 标 +、给 Crackle 标 −，每名队员也会被标为 + 或 −：只有相反符号才能让双子放电（同号会被弹开），所以要分头行动，在时间结束前让两个都放电，不然带电的那个会过载。一个人时，你的符号会在中途反转。跳起来躲连线光束，离开两条冲锋路线。",
   "raid.chapter.ascendant.storm-twins.2": "过载",
   "raid.chapter.ascendant.storm-twins.2.objective":
     "一起分摊短路。小心会变招的冲锋。",
   "raid.chapter.ascendant.storm-twins.2.detail":
-    "短路会让连线过载：一道跳不过去的粗光束。一起站上去分摊电击，否则电弧会扫过整个场地；分摊过的地面会变成静电，所以要走开。两名队员在场时，镜像充能期间攻击不会停；三名时，两个双子都会放每一次连锁闪电和雷鸣。双子冲锋可能中途变成连锁光束：新警告会完整显示。它们会追杀跪下复活队友的人。",
+    "短路会让连线过载：一道跳不过去的粗光束。一起站上去分摊电击，否则电弧会扫过整个场地；分摊过的地面会变成静电，所以要走开。两名队员在场时，镜像充能期间攻击不会停；三名时，每次连锁闪电和雷鸣都由双子一起放。双子冲锋可能中途变成连线光束：变招后会重新给出完整预警。它们会专盯正在复活队友的人。",
   "raid.chapter.ascendant.storm-twins.3": "升格风暴",
   "raid.chapter.ascendant.storm-twins.3.objective":
     "两颗心，一场风暴。熬过连招。",
   "raid.chapter.ascendant.storm-twins.3.detail":
-    "节奏变快。静电场落在你常躲的地方，站着不动输出会招来双子冲锋，如果两个双子都及时放电，它们会用相同符号的极性回击：交叉换位去配对。一起解决两个双子。",
+    "节奏变快。静电场落在你常躲的地方，站着不动输出会招来双子冲锋。如果双子都及时放电，它们会接着放极性，每个人的符号和刚才一样：换到对面去配对。双子要一起解决。",
 
   "raid.perk.grumblecrag.auralynx": "完全挡住岩石齐射，并让首领硬直。",
   "raid.perk.grumblecrag.mystowl":
@@ -468,13 +472,13 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.terradon": "正面挡下冲锋，只受一半伤害并让首领硬直。",
   "raid.perk.grumblecrag.lumoth": "在倒地队友身边施放，立刻填满一半复活进度。",
   "raid.perk.grumblecrag.coilemur": "甩鞭把倒地的队友拉到你身边。",
-  "raid.perk.grumblecrag.sunbara": "在你的泉水里倒地的队友复活速度翻倍。",
+  "raid.perk.grumblecrag.sunbara": "队友倒在你的泉水里时，复活速度翻倍。",
   "raid.perk.grumblecrag.astrabun":
     "连招最后一下打在 Cragmuff 身上，额外增加 15 硬直。",
   "raid.perk.grumblecrag.wombolder":
     "把 Cragmuff 撞到石柱上，额外增加 25 硬直。",
   "raid.perk.grumblecrag.pangrove":
-    "钻到地下（地道）时，岩石齐射从你头顶飞过。",
+    "用「遁地」钻到地下时，岩石齐射从你头顶飞过。",
   "raid.perk.tidewyrm.voltkit": "攻击搁浅的 Tidelotl 会额外增加硬直。",
   "raid.perk.tidewyrm.cindrake": "落在泡泡牢笼旁边就能一次戳破。",
   "raid.perk.tidewyrm.tidefin": "你的分身在场时，潜袭涟漪会跟着分身而不是你。",
@@ -494,7 +498,7 @@ const lines: Lines<typeof raidData> = {
     "挂在真正的 Inkpurr 附近，它的光会向全队暴露真身 6 秒。",
   "raid.perk.gloomshade.pyranda": "迫击炮落在熄灭的灯笼上会重新点亮它。",
   "raid.perk.gloomshade.sunbara":
-    "在你泉水里或被阳光链连着的队友会被净化诅咒。",
+    "泉水里的队友，或和你用阳光连结连着的队友，身上的诅咒会被净化。",
   "raid.perk.gloomshade.wombolder":
     "它的喷发会震散所有分身，只留下真正的 Inkpurr。",
   "raid.perk.gloomshade.shadopus":
@@ -519,8 +523,8 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.emberwing.cindrake": "你的热量会点燃碰到的任何火盆。",
   "raid.perk.emberwing.tidefin": "沿着冲刺路线扑灭火焰区域和俯冲轨迹。",
   "raid.perk.emberwing.auralynx": "反弹俯冲轰炸会给 Lumiwick 增加 20 硬直。",
-  "raid.perk.emberwing.lumoth": "你的翅粉对空中的 Lumiwick 造成全额伤害。",
-  "raid.perk.emberwing.pyranda": "点燃它落下的火盆。",
+  "raid.perk.emberwing.lumoth": "你的翅鳞粉对空中的 Lumiwick 造成全额伤害。",
+  "raid.perk.emberwing.pyranda": "落在火盆上就能把它点燃。",
   "raid.perk.emberwing.glacelle": "在绽放处扑灭火焰区域和俯冲轨迹。",
   "raid.perk.emberwing.halcyra": "你的射击对空中的 Lumiwick 造成全额伤害。",
   "raid.perk.emberwing.astrabun":
@@ -530,94 +534,56 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.storm-twins.voltkit":
     "吸收连锁闪电：它停在你身上，并给你 15 点大招能量。",
   "raid.perk.storm-twins.auralynx":
-    "把连锁光束反弹到双子身上，额外增加 20 硬直。",
+    "把连线光束反弹到其中一只身上，额外增加 20 硬直。",
   "raid.perk.storm-twins.terradon": "合上的壳能挡住极性伤害。",
   "raid.perk.storm-twins.duskveil":
-    "怨灵一碰，就把那个双子拉向它的搭档，缩短连锁光束。",
-  "raid.perk.storm-twins.coilemur": "被它吸引的双子会飘向你，缩短连锁光束。",
-  "raid.perk.storm-twins.halcyra":
-    "贯穿第一个双子，如果另一个也在线上就一起打中。",
+    "怨灵一碰，就把被碰的那只拉向它的搭档，缩短连线光束。",
+  "raid.perk.storm-twins.coilemur": "被它吸引的双子会飘向你，缩短连线光束。",
+  "raid.perk.storm-twins.halcyra": "贯穿第一只，如果另一只也在线上就一起打中。",
   "raid.perk.storm-twins.wombolder":
-    "架好姿势时能完全挡下双子冲锋，并给那个双子增加 15 硬直。",
-  "raid.perk.storm-twins.pangrove": "钻到地下（地道）时，极性碰不到你。",
+    "架好姿势时能完全挡下双子冲锋，并给撞上来的那只增加 15 硬直。",
+  "raid.perk.storm-twins.pangrove": "用「遁地」钻到地下时，极性碰不到你。",
 
-  "raid.skill.facet-guard": "棱面护盾",
-  "raid.skill.wing-cloak": "羽翼斗篷",
   "raid.skill.stone-shell": "石壳",
-  "raid.skill.kindle": "引燃",
-  "raid.skill.magnet-lash": "磁力鞭",
-  "raid.skill.warm-spring": "暖泉",
-  "raid.skill.mochi-pound": "捣年糕",
-  "raid.skill.burrow-rush-and-landslide": "钻地冲锋和山崩",
-  "raid.skill.tunnel": "地道",
-  "raid.skill.static-lance": "静电长枪",
-  "raid.skill.magma-leap": "熔岩跃",
-  "raid.skill.tide-double": "潮汐分身",
-  "raid.skill.aftershock": "余震",
-  "raid.skill.chestnut-storm": "栗子风暴",
-  "raid.skill.frost-bloom": "霜花绽放",
-  "raid.skill.tongue-grapple": "舌钩",
-  "raid.skill.seedling": "幼苗",
-  "raid.skill.lightning-rod": "避雷针",
-  "raid.skill.radiant-flare": "辉耀闪光",
-  "raid.skill.third-eye-ray": "第三眼射线",
-  "raid.skill.haunted-lantern": "幽灵灯笼",
-  "raid.skill.chestnut-mortar": "栗子迫击炮",
-  "raid.skill.warm-spring-and-sunlink": "暖泉和阳光链",
-  "raid.skill.landslide": "山崩",
-  "raid.skill.ink-cloud": "墨云",
-  "raid.skill.crest-flare": "冠羽闪光",
-  "raid.skill.mind-maze": "心智迷宫",
-  "raid.skill.shade-crawl": "暗影潜行",
-  "raid.skill.moon-hop": "月跳",
-  "raid.skill.sloth-time": "树懒时间",
-  "raid.skill.sunfire-pillar": "日焰柱",
-  "raid.skill.wraith-hunt": "怨灵狩猎",
-  "raid.skill.skyline-lance": "天际长枪",
-  "raid.skill.ink-jet": "喷墨",
-  "raid.skill.heat-cracks": "热裂",
-  "raid.skill.river-dash": "河流冲刺",
-  "raid.skill.wing-dust": "翅粉",
-  "raid.skill.aura-quill-and-focus-shot": "灵光羽和专注射击",
-  "raid.skill.full-moon": "满月",
-  "raid.skill.overgrowth": "疯长",
+  "raid.skill.burrow-rush-and-landslide": "掘地冲锋和山崩",
+  "raid.skill.warm-spring-and-sunlink": "暖暖温泉和阳光连结",
+  "raid.skill.aura-quill-and-focus-shot": "灵光羽箭和聚焦射击",
   "raid.skill.electric-affinity": "电属性亲和",
-  "raid.skill.shell-up": "缩壳",
-  "raid.skill.electromagnet": "电磁铁",
-  "raid.skill.focus-shot": "专注射击",
-  "raid.skill.grudge-thump": "记仇重击",
 
   "raid.reward.stormsplitter": "裂风暴者",
   "raid.reward.static-colors": "静电满格",
   "raid.reward.thundercell": "雷霆电芯",
-  "raid.reward.lightning-strike": "雷击入场",
-  "raid.reward.lightning-strike.description": "在黄蓝两道光之间登场",
+  "raid.reward.lightning-strike": "雷击登场",
+  "raid.reward.lightning-strike.description":
+    "Fizz 和 Crackle 为你甩起闪电跳绳",
   "raid.reward.eye-of-the-storm": "风暴之眼",
   "raid.reward.conductor-frame": "导体头像框",
   "raid.reward.conductor-frame.description": "黄蓝电弧连起的铜角",
   "raid.reward.spark-aura": "火花光环",
-  "raid.reward.spark-aura.description": "黄蓝火花在英雄脚下环绕",
+  "raid.reward.spark-aura.description":
+    "站在蓬松的雷雨云上，一金一蓝两道闪电绕着你飘",
   "raid.reward.twin-spark": "双子火花",
   "raid.reward.twin-spark.description": "两只小雷电水母在火花雨中相遇",
-  "raid.reward.twin-spark.goal": "壮举：2 秒内先后击败两个双子",
+  "raid.reward.twin-spark.goal": "壮举：2 秒内先后击败双子",
   "raid.reward.flashpoint": "燃点",
   "raid.reward.lone-conductor": "孤独导体",
   "raid.reward.perfect-pair": "完美搭档",
   "raid.reward.perfect-pair.goal": "用相反符号抵消 40 个极性标记（输赢都算）",
-  "raid.reward.skyfeller": "落天者",
+  "raid.reward.skyfeller": "破空者",
   "raid.reward.ember-colors": "余烬之子",
   "raid.reward.cinderplume": "烬羽",
-  "raid.reward.firefall": "火雨入场",
+  "raid.reward.firefall": "火雨登场",
   "raid.reward.firefall.description": "在发光的羽毛雨中登场",
   "raid.reward.wingbreaker": "掐灯芯者",
   "raid.reward.brazier-frame": "火盆头像框",
   "raid.reward.brazier-frame.description": "四角燃烧的暗铜头像框",
   "raid.reward.ember-aura": "余烬光环",
-  "raid.reward.ember-aura.description": "温暖的余烬绕着发光圆环飘动",
+  "raid.reward.ember-aura.description":
+    "胖乎乎的蜡烛融成一圈蜡围着你，火苗轻轻摇",
   "raid.reward.feather-fall": "落羽",
   "raid.reward.feather-fall.description": "火焰羽毛扇形展开，轻轻飘在你周围",
   "raid.reward.feather-fall.goal":
-    "壮举：三次在 Lumiwick 起飞后 20 秒内把它打落",
+    "壮举：一场团本里 3 次在 Lumiwick 起飞后 20 秒内把它打落",
   "raid.reward.flashfire": "闪燃",
   "raid.reward.lone-phoenix": "孤独灯芯",
   "raid.reward.torchbearer": "火炬手",
@@ -625,16 +591,18 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.prismbreaker": "碎棱镜者",
   "raid.reward.dawn-colors": "逐晨者",
   "raid.reward.prismatic-skin": "棱镜之心",
-  "raid.reward.sunburst": "日芒入场",
-  "raid.reward.sunburst.description": "在金色光芒迸发中登场",
+  "raid.reward.sunburst": "日芒登场",
+  "raid.reward.sunburst.description": "棱镜把阳光化作脚下的彩虹",
   "raid.reward.sunshatter": "碎日者",
   "raid.reward.stained-glass": "彩窗头像框",
   "raid.reward.stained-glass.description": "彩虹水晶头像框",
   "raid.reward.halo-aura": "光晕光环",
-  "raid.reward.halo-aura.description": "金色光晕，棱镜水晶环绕旋转",
+  "raid.reward.halo-aura.description":
+    "背着水晶壳的小蜗牛绕着你爬，身后拖出一道彩虹",
   "raid.reward.rainbow-fan": "彩虹扇",
   "raid.reward.rainbow-fan.description": "彩虹水晶碎片在你身后扇形绽放",
-  "raid.reward.rainbow-fan.goal": "壮举：三次在 8 秒内打碎护盾",
+  "raid.reward.rainbow-fan.goal":
+    "壮举：一场团本里 3 次在阳光亮起后 8 秒内打碎护盾",
   "raid.reward.sunbeam-sprint": "阳光冲刺",
   "raid.reward.lone-sun": "孤独太阳",
   "raid.reward.lightkeeper": "护光人",
@@ -642,18 +610,19 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.cragbreaker": "碎岩者",
   "raid.reward.cragbound": "缚岩者",
   "raid.reward.cragstone": "活岩",
-  "raid.reward.mountainborn": "山之子入场",
-  "raid.reward.mountainborn.description": "每回合在碎石迸发中登场",
+  "raid.reward.mountainborn": "山之子登场",
+  "raid.reward.mountainborn.description": "每局冒出一只大石手向你挥手",
   "raid.reward.mountain-conqueror": "征山者",
   "raid.reward.conqueror": "征服者头像框",
   "raid.reward.conqueror.description": "雕刻石头像框，中间有发光核心",
   "raid.reward.mountain-aura": "大山光环",
-  "raid.reward.mountain-aura.description": "英雄脚下的金色圆环",
+  "raid.reward.mountain-aura.description":
+    "一圈袖珍山脉围着你：雪峰、苔藓小丘，还有迷你云朵",
   "raid.reward.rockslide-flex": "岩崩秀肌肉",
   "raid.reward.rockslide-flex.description":
     "跳上升起的石堆，碎石弹开时秀一下肌肉",
   "raid.reward.rockslide-flex.goal":
-    "壮举：一局里每次冲锋都撞上石柱（至少 3 次）",
+    "壮举：一场团本里每次冲锋都撞上石柱（至少 3 次）",
   "raid.reward.avalanche": "雪崩",
   "raid.reward.lone-mountain": "孤山",
   "raid.reward.gilded-cragbreaker": "镀金碎岩者",
@@ -665,16 +634,17 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.tidebreaker": "破潮者",
   "raid.reward.seafoam": "浪花骑手",
   "raid.reward.pearlscale": "珠鳞潜水员",
-  "raid.reward.riptide": "激流入场",
-  "raid.reward.riptide.description": "每回合从水花里冲出来",
+  "raid.reward.riptide": "激流登场",
+  "raid.reward.riptide.description": "每局从水花里冲出来",
   "raid.reward.leviathans-bane": "海怪克星",
   "raid.reward.reef": "珊瑚礁头像框",
   "raid.reward.reef.description": "镶着珍珠的珊瑚头像框",
   "raid.reward.tidal-aura": "潮汐光环",
-  "raid.reward.tidal-aura.description": "英雄脚下翻滚的水环",
+  "raid.reward.tidal-aura.description":
+    "两只六角恐龙宝宝在泡泡托起的环形小溪里漂流",
   "raid.reward.splashdown": "浪花飞溅",
   "raid.reward.splashdown.description": "海浪在你身后升起，碎成一片水雾",
-  "raid.reward.splashdown.goal": "壮举：一局里让 Tidelotl 搁浅 4 次",
+  "raid.reward.splashdown.goal": "壮举：一场团本里让 Tidelotl 搁浅 4 次",
   "raid.reward.flash-flood": "山洪",
   "raid.reward.lone-current": "孤独洋流",
   "raid.reward.shipwright": "造船匠",
@@ -682,16 +652,16 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lightbringer": "携光者",
   "raid.reward.dusk-colors": "暮行者",
   "raid.reward.moonlit-skin": "月下旅人",
-  "raid.reward.shadowstep": "影步入场",
-  "raid.reward.shadowstep.description": "每回合从影子池里升起",
+  "raid.reward.shadowstep": "影步登场",
+  "raid.reward.shadowstep.description": "每局从影子池里升起",
   "raid.reward.nights-end": "长夜终结",
   "raid.reward.crescent": "新月头像框",
   "raid.reward.crescent.description": "夜蓝色头像框配金色月亮",
-  "raid.reward.nightmote": "夜萤光环",
-  "raid.reward.nightmote.description": "灯笼光的萤火虫在你脚下环绕",
+  "raid.reward.nightmote": "夜墨光环",
+  "raid.reward.nightmote.description": "三只墨水小猫在洒出来的墨水里绕着你游",
   "raid.reward.crescent-bow": "新月谢幕",
-  "raid.reward.crescent-bow.description": "你鞠躬时，新月在身后升起",
-  "raid.reward.crescent-bow.goal": "壮举：整局没有人打到分身",
+  "raid.reward.crescent-bow.description": "墨猫乘着新月登场，鞠躬致意",
+  "raid.reward.crescent-bow.goal": "壮举：整场团本没有人打到分身",
   "raid.reward.moonrunner": "追月者",
   "raid.reward.lone-lantern": "孤灯",
   "raid.reward.lamplighter-title": "点灯人",
@@ -701,15 +671,17 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dreamwaker": "唤梦者",
   "raid.reward.twilight-colors": "黄昏瞌睡虫",
   "raid.reward.starlit-skin": "星光梦想家",
-  "raid.reward.dreamdrift": "梦游入场",
+  "raid.reward.dreamdrift": "梦游登场",
   "raid.reward.dreamdrift.description": "乘着闪亮的梦泡泡云登场",
   "raid.reward.lucid-legend": "清醒传说",
   "raid.reward.moonglass": "月光琉璃头像框",
   "raid.reward.moonglass.description": "玻璃质感的薰衣草头像框配银色新月",
   "raid.reward.lullaby-aura": "摇篮曲光环",
-  "raid.reward.lullaby-aura.description": "飘浮的音符在英雄脚下环绕",
+  "raid.reward.lullaby-aura.description":
+    "你的专属毛绒星星垫，已经被三只睡着的小羊占了",
   "raid.reward.sweet-dreams": "好梦",
-  "raid.reward.sweet-dreams.description": "一只小梦貘在你身后的星云里飘过",
+  "raid.reward.sweet-dreams.description":
+    "一只小梦貘趴在你身后缀满星星的云朵上打盹",
   "raid.reward.sweet-dreams.goal":
     "壮举：解开一个梦并通关，没有踩错符文也没有超时",
   "raid.reward.daydream-dash": "白日梦冲刺",
@@ -718,11 +690,11 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dream-weaver.goal": "踩对 60 个符文（输赢都算）",
 
   "raid.trait.bickering": "拌嘴的",
-  "raid.trait.bickering.text": "双子离得更远，但连锁光束伤害降低。",
+  "raid.trait.bickering.text": "双子离得更远，但连线光束伤害降低。",
   "raid.trait.in-sync": "同步的",
-  "raid.trait.in-sync.text": "两个双子一起施法，但收尾时间多 3 秒。",
+  "raid.trait.in-sync.text": "双子会一起施法，但收尾时间多 3 秒。",
   "raid.trait.overloaded": "过载的",
-  "raid.trait.overloaded.text": "静电场更多，但每个双子硬直快 20%。",
+  "raid.trait.overloaded.text": "静电场更多，但双子的硬直条涨得快 20%。",
   "raid.trait.updraft": "乘风的",
   "raid.trait.updraft.text": "开场飞行更久，但打落后心脏多暴露 2 秒。",
   "raid.trait.smouldering": "闷燃的",
@@ -731,9 +703,9 @@ const lines: Lines<typeof raidData> = {
   "raid.trait.molting.text": "俯冲更频繁，但掉落的流苏给 10 点大招能量。",
   "raid.trait.dazzling": "耀眼的",
   "raid.trait.dazzling.text": "强光更多，但接力距离增加 1.2 m。",
-  "raid.trait.overcast": "阴天的",
+  "raid.trait.overcast": "乌云笼罩的",
   "raid.trait.overcast.text": "光需要多一个接力点，但光枪变少。",
-  "raid.trait.kaleidoscope": "万花筒的",
+  "raid.trait.kaleidoscope": "万花筒般的",
   "raid.trait.kaleidoscope.text": "八个扇形区，但心脏多暴露一秒。",
   "raid.trait.deep-slumber": "熟睡的",
   "raid.trait.deep-slumber.text": "每个序列多一个符文，但暴露时间多 2 秒。",
@@ -776,7 +748,7 @@ const lines: Lines<typeof raidData> = {
   "raid.rite.sharing": "共享火花",
   "raid.rite.sharing.text": "拾取能量会给附近队友 12 点大招能量。",
   "raid.rite.core": "核心猎手",
-  "raid.rite.core.text": "攻击暴露的核心时，每秒一次额外造成 8 点伤害。",
+  "raid.rite.core.text": "攻击暴露的核心时，每秒额外造成一次 8 点伤害。",
   "raid.rite.rescue": "援助之爪",
   "raid.rite.rescue.text": "复活速度快 35%，并额外恢复 15% 血量。",
   "raid.rite.courage": "最后的光",

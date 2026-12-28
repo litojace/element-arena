@@ -9,6 +9,7 @@ import {
 import { myId, state } from "../app/app-state";
 import { scene } from "../battle/arena-scene";
 import { setUsingPad, usingPad } from "../battle/battle-state";
+import { riteChoiceOpen } from "../battle/knockout-pause";
 import { CastPredictor } from "../cast-prediction";
 import {
   type Action,
@@ -178,8 +179,17 @@ export const PING_KEYS: Record<string, "stack" | "revive" | "bait"> = {
   KeyC: "bait",
 };
 let ritePending = "";
-export function chooseRite(id: string) {
-  if (ritePending === id) return;
+/** When the last finger or mouse button went down (performance.now()). */
+let pointerDownAt: number | undefined;
+export const notePointerDown = () => {
+  pointerDownAt = performance.now();
+};
+/** When this click's press began; a click from a key (detail 0) is its own press. */
+export const pressBegan = (click: MouseEvent) =>
+  click.detail === 0 ? undefined : pointerDownAt;
+/** `pressedAt`: when the finger or key went down (performance.now()). */
+export function chooseRite(id: string, pressedAt?: number) {
+  if (ritePending === id || !riteChoiceOpen(pressedAt)) return;
   ritePending = id;
   void request("rite", { id }).then((reply) => {
     ritePending = "";

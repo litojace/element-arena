@@ -1,5 +1,5 @@
 import { generateKeyPairSync } from "node:crypto";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
 import type { FounderOptions } from "../../apps/server/src/iap/routes";
 import type {
@@ -11,10 +11,17 @@ import {
   googleReceipts,
   setGoogleFetch,
 } from "../../apps/server/src/iap/google-receipts";
+import type {
+  StorePlugin,
+  StoreReceipt,
+} from "../../apps/client/src/iap/store-plugin";
 import { takeBackVoided } from "../../apps/server/src/iap/google-voided";
 import type { VerifiedPurchase } from "../../apps/server/src/iap/purchase";
 import { ReceiptRefused } from "../../apps/server/src/iap/purchase";
-import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
+import {
+  FOUNDER_PACK,
+  FOUNDER_STATUS_PATH,
+} from "../../packages/shared/src/founder-pack";
 import { fakeAccounts } from "../helpers/accounts";
 import { TEST_ROOT_CA_B64 } from "../fixtures/iap-test-root";
 
@@ -28,7 +35,7 @@ function memoryStore() {
   const tokens = new Map<string, string>(); // player -> token
   const tx = new Map<
     string,
-    { player: string; granted: boolean; revoked: boolean }
+    { player: string; granted: boolean; revoked: boolean; told?: boolean }
   >();
   const coins = new Map<string, number>();
   const ownerOf = (token: string | null) =>
@@ -65,6 +72,13 @@ function memoryStore() {
         balance: coins.get(who) ?? 0,
         ...(who !== player ? { otherAccount: true as const } : {}),
       };
+    },
+    async tell(p, player) {
+      const t = tx.get(`${p.store}:${p.transactionId}`);
+      if (!t?.granted || t.revoked || t.told || t.player !== player)
+        return false;
+      t.told = true;
+      return true;
     },
     async revoke(r): Promise<RevokeResult> {
       const t = tx.get(`${r.store}:${r.transactionId}`);
@@ -164,17 +178,32 @@ const jws = (size = 40) => ({ jws: "h.".padEnd(size, "x") + ".s" });
 it("is off until the owner turns it on, and asks a login", async () => {
   const { token } = accounts.add(false);
   on = false;
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toEqual({
+    enabled: false,
+    owned: false,
+    canBuy: false,
+    accountToken: null,
+  });
+  expect((await call(FOUNDER_STATUS_PATH)).status).toBe(401);
+  on = true;
+  const status = await (await call(FOUNDER_STATUS_PATH, token)).json();
+  expect(status).toMatchObject({ enabled: true, owned: false, canBuy: true });
+  expect(status.accountToken).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+it("is not on sale for version 1.0, which shows a dead Buy without a price", async () => {
+  const { token } = accounts.add(false);
+  // What 1.0 asks: the bare path.
   expect(await (await call("/api/founder", token)).json()).toEqual({
     enabled: false,
     owned: false,
     canBuy: false,
     accountToken: null,
   });
-  expect((await call("/api/founder")).status).toBe(401);
-  on = true;
-  const status = await (await call("/api/founder", token)).json();
-  expect(status).toMatchObject({ enabled: true, owned: false, canBuy: true });
-  expect(status.accountToken).toMatch(/^[0-9a-f-]{36}$/);
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
+    enabled: true,
+    canBuy: true,
+  });
 });
 
 it("off by default: without the setting, nobody can buy", async () => {
@@ -182,7 +211,7 @@ it("off by default: without the setting, nobody can buy", async () => {
   delete process.env.FOUNDER_PACK_ENABLED;
   await start({ ...founder, enabled: undefined });
   const { token } = accounts.add(false);
-  expect(await (await call("/api/founder", token)).json()).toMatchObject({
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
     enabled: false,
     canBuy: false,
   });
@@ -191,7 +220,7 @@ it("off by default: without the setting, nobody can buy", async () => {
 it("guests can't buy: no account token for them", async () => {
   const { token, account } = accounts.add(false);
   account.guest = true;
-  expect(await (await call("/api/founder", token)).json()).toMatchObject({
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
     enabled: true,
     canBuy: false,
     accountToken: null,
@@ -201,8 +230,9 @@ it("guests can't buy: no account token for them", async () => {
 it("grants once, to the account the purchase carries, and a resend changes nothing", async () => {
   const buyer = accounts.add(false);
   const other = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", buyer.token)).json())
-    .accountToken;
+  const accountToken = (
+    await (await call(FOUNDER_STATUS_PATH, buyer.token)).json()
+  ).accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
   // Sent while another account is signed in: it still goes to the buyer,
   // and the other account is told it isn't theirs (a 409: the app finishes
@@ -213,11 +243,14 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   expect(await first.json()).toEqual({ error: OTHER_ACCOUNT });
   const again = await call("/api/founder/apple", buyer.token, jws());
   expect(again.status).toBe(200);
+  // Counted already, and new to the buyer's app: it says thank you.
   expect(await again.json()).toEqual({
     owned: true,
-    duplicate: true,
+    duplicate: false,
     balance: 6000,
   });
+  const resent = await call("/api/founder/apple", buyer.token, jws());
+  expect((await resent.json()).duplicate).toBe(true);
   // The other account taps Buy again: the store hands back the same
   // purchase, and it is still not theirs.
   const twice = await call("/api/founder/apple", other.token, jws());
@@ -225,16 +258,21 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   expect(await twice.json()).toEqual({ error: OTHER_ACCOUNT });
   expect(mem.coins.get(buyer.account.id)).toBe(6000);
   expect(mem.coins.get(other.account.id)).toBeUndefined();
-  expect(await (await call("/api/founder", buyer.token)).json()).toMatchObject({
+  expect(
+    await (await call(FOUNDER_STATUS_PATH, buyer.token)).json(),
+  ).toMatchObject({
     owned: true,
     canBuy: false,
   });
   // The log says what happened, never who.
   const lines = logs.filter(([e]) => e === "arena-iap");
-  expect(lines.map(([, d]) => [d.otherAccount, d.duplicate])).toEqual([
-    [true, false],
-    [false, true],
-    [true, true],
+  expect(
+    lines.map(([, d]) => [d.otherAccount, d.duplicate, d.firstTold]),
+  ).toEqual([
+    [true, false, false],
+    [false, true, true],
+    [false, true, false],
+    [true, true, false],
   ]);
   for (const line of lines) {
     expect(JSON.stringify(line)).not.toContain(buyer.account.id);
@@ -272,7 +310,7 @@ it("refuses an unknown token, another product, a refunded or unsigned receipt", 
 
 it("takes Apple's signed payloads past the 4 KB limit of other bodies", async () => {
   const { token } = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", token)).json())
+  const accountToken = (await (await call(FOUNDER_STATUS_PATH, token)).json())
     .accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
   expect((await call("/api/founder/apple", token, jws(12_000))).status).toBe(
@@ -282,7 +320,7 @@ it("takes Apple's signed payloads past the 4 KB limit of other bodies", async ()
 
 it("a refund notification takes the pack back, once, with no login", async () => {
   const { token, account } = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", token)).json())
+  const accountToken = (await (await call(FOUNDER_STATUS_PATH, token)).json())
     .accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
   await call("/api/founder/apple", token, jws());
@@ -291,7 +329,7 @@ it("a refund notification takes the pack back, once, with no login", async () =>
     (await call("/api/founder/apple/notifications", undefined, n)).status,
   ).toBe(200);
   expect(mem.coins.get(account.id)).toBe(0);
-  expect(await (await call("/api/founder", token)).json()).toMatchObject({
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
     owned: false,
   });
   expect(
@@ -339,6 +377,143 @@ it("Apple's verifier refuses a payload not signed under its root, and Xcode's", 
   );
   const xcode = `${b({ alg: "ES256" })}.${b({ environment: "Xcode" })}.c2ln`;
   await expect(apple.transaction(xcode)).rejects.toThrow(/environment Xcode/);
+});
+
+// The first real purchase (24 Dec): Apple's notification came 1.6 s before
+// the app's own receipt, the app heard "duplicate", and the buyer got no
+// thank-you. An app hears `duplicate: false` once per purchase, whoever
+// granted it; coins are still granted once.
+/** A buyer, their receipt, and Apple's notification of the same purchase. */
+async function buyer() {
+  const { token, account } = accounts.add(false);
+  const accountToken = (await (await call(FOUNDER_STATUS_PATH, token)).json())
+    .accountToken;
+  const bought = purchase({ token: accountToken, environment: "Production" });
+  appleAnswer = async () => bought;
+  founder.apple!.notification = async () => ({
+    id: "n-buy",
+    kind: "ONE_TIME_CHARGE",
+    purchase: bought,
+    revocation: null,
+  });
+  return {
+    token,
+    app: async () => {
+      const r = await call("/api/founder/apple", token, jws());
+      return (await r.json()) as { owned: boolean; duplicate: boolean };
+    },
+    notice: async () => {
+      const body = { signedPayload: "a.b.c" };
+      const r = await call("/api/founder/apple/notifications", undefined, body);
+      expect(r.status).toBe(200);
+    },
+    coins: () => mem.coins.get(account.id),
+  };
+}
+const grantLines = () =>
+  logs
+    .filter(([e, d]) => e === "arena-iap" && d.step === "grant")
+    .map(([, d]) => [d.via, d.duplicate, d.firstTold]);
+
+it("Apple's notification first: the app is still told once that the pack is new", async () => {
+  const b = await buyer();
+  await b.notice();
+  expect(await b.app()).toEqual({
+    owned: true,
+    duplicate: false,
+    balance: 6000,
+  });
+  // A resend, or a restore on another device.
+  expect((await b.app()).duplicate).toBe(true);
+  expect(b.coins()).toBe(6000);
+  // The log keeps the true duplicate, beside what the app was told.
+  expect(grantLines()).toEqual([
+    ["notification", false, undefined],
+    ["app", true, true],
+    ["app", true, false],
+  ]);
+});
+
+// The app's own purchase code (the same as in version 1.1 of the App Store),
+// against these routes: Buy, StoreKit's second copy, then a restore.
+it("the app thanks its player once when Apple's notification came first", async () => {
+  const b = await buyer();
+  const receipt: StoreReceipt = {
+    store: "apple",
+    transactionId: "2000000001",
+    jws: jws().jws,
+  };
+  let again: (r: StoreReceipt) => void = () => {};
+  const plugin: StorePlugin = {
+    price: async () => "$9.99",
+    buy: async () => {
+      await b.notice();
+      return { kind: "bought", receipt };
+    },
+    restore: async () => [receipt],
+    unfinished: async () => [],
+    finish: async () => {},
+    onUpdate: (heard) => void (again = heard),
+  };
+  vi.stubGlobal("window", { __storeFake: plugin });
+  try {
+    const app = await import("../../apps/client/src/iap/founder-purchase");
+    const deps = {
+      api: async (path: string, body?: unknown) => {
+        const r = await call(path, b.token, body);
+        const answer = await r.json();
+        if (!r.ok)
+          throw Object.assign(new Error(answer.error), { status: r.status });
+        return answer;
+      },
+      granted: vi.fn(),
+      celebrate: vi.fn(),
+    };
+    await app.loadFounder(deps);
+    await app.recoverFounder(deps);
+    await app.buyFounder(deps);
+    expect(deps.celebrate).toHaveBeenCalledTimes(1);
+    again(receipt);
+    await vi.waitFor(() => expect(deps.granted).toHaveBeenCalledTimes(2));
+    await app.restoreFounder(deps);
+    expect(deps.granted).toHaveBeenCalledTimes(3);
+    expect(deps.celebrate).toHaveBeenCalledTimes(1);
+    expect(b.coins()).toBe(6000);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("the app first, then the notification: told once, granted once", async () => {
+  const b = await buyer();
+  expect((await b.app()).duplicate).toBe(false);
+  await b.notice();
+  expect((await b.app()).duplicate).toBe(true);
+  expect(b.coins()).toBe(6000);
+});
+
+it("two receipts and a notification at the same moment: one is new, one grant", async () => {
+  const b = await buyer();
+  const [, one, two] = await Promise.all([b.notice(), b.app(), b.app()]);
+  expect([one.duplicate, two.duplicate].sort()).toEqual([false, true]);
+  expect(b.coins()).toBe(6000);
+});
+
+it("refunded before the app arrives: nothing is new", async () => {
+  const b = await buyer();
+  await b.notice();
+  await mem.store.revoke({ store: "apple", transactionId: "2000000001" });
+  expect(await b.app()).toEqual({ owned: false, duplicate: true, balance: 0 });
+});
+
+it("a failure to remember who was told never fails the purchase", async () => {
+  const b = await buyer();
+  mem.store.tell = async () => {
+    throw new Error("no function arena_iap_founder_tell");
+  };
+  expect(await b.app()).toMatchObject({ owned: true, duplicate: false });
+  expect((await b.app()).duplicate).toBe(true);
+  expect(logs.filter(([, d]) => d.step === "tell-failed")).toHaveLength(2);
 });
 
 /** Google's API in memory: one purchase token, its state, and the acks. */
@@ -391,7 +566,7 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
   });
   await start({ ...founder, google });
   const { token, account } = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", token)).json())
+  const accountToken = (await (await call(FOUNDER_STATUS_PATH, token)).json())
     .accountToken;
   const state = { purchaseState: 2, account: accountToken, purchaseType: 0 };
   const acks = fakePlay(state);

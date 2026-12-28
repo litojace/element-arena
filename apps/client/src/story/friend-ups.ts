@@ -1,8 +1,9 @@
 /**
  * The friendships a won stage raised, on its results sheet
- * (story-results.ts): one line a champion, its hearts now and the Void
- * Shards the third paid. Read from what the database says it paid
- * (friendship.ts, friendRef), never worked out here.
+ * (story-results.ts): one short row under the pay, the champions side by
+ * side, each with its hearts now and the Void Shards the third paid. Read
+ * from what the database says it paid (friendship.ts, friendRef), never
+ * worked out here. Styles: themes/poster/story-friends.css.
  */
 import {
   CHARACTERS,
@@ -45,9 +46,9 @@ export function friendUps(paid: readonly StoryPayout[]): FriendUp[] {
 export function friendUpsMarkup(paid: readonly StoryPayout[]) {
   const rows = friendUps(paid).map(
     ({ champion, level, shards }) =>
-      `<li style="${friendColor(champion)}">${friendFace(champion, "story-friend")}<span class="friend-name">${esc(CHARACTERS[champion].name)}</span>${friendHeartsMarkup(champion, level)}<span class="friend-paid">${shards ? shardPrice(shards) : ""}</span></li>`,
+      `<li style="${friendColor(champion)}">${friendFace(champion, "story-friend")}<span class="friend-name">${esc(CHARACTERS[champion].name)}</span>${friendHeartsMarkup(champion, level)}${shards ? shardPrice(shards) : ""}</li>`,
   );
   return rows.length
-    ? `<section class="story-pay is-friends"><h3 class="story-pay-head">${esc(t("storymap.friend.up"))}</h3><ul class="friend-list">${rows.join("")}</ul></section>`
+    ? `<ul class="friend-row" aria-label="${esc(t("storymap.friend.up"))}">${rows.join("")}</ul>`
     : "";
 }

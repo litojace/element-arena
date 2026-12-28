@@ -15,7 +15,11 @@ export const ECHO_SKILL_COLOR = 0xa98bff;
 /** The tint on an Echo's rig (dark violet), and lighter when it is hit. */
 export const ECHO_TINT = 0x8a7ab8;
 export const ECHO_TINT_HURT = 0xd8c8ff;
-/** Zone 3's Echoes: the pale wash over them (see AnimationPose.wash). */
+/**
+ * Zone 3's Echoes: the pale wash over them (see AnimationPose.wash). A wash
+ * lies once over each part (animation/twin-order.ts), so its strength here is
+ * the strength seen.
+ */
 export const ECHO_WASH_Z3 = { color: 0xe4dcff, alpha: 0.35 };
 /** Zone 4's Echoes: a deeper violet shade (and a rose flush when hit). */
 export const ECHO_TINT_Z4 = 0x5c4c94;
@@ -26,11 +30,11 @@ export const ECHO_TINT_HURT_Z5 = 0xff7ad0;
 /** Zone 6's Echoes: a pale ice-blue shade and wash (a pale cyan flush when hit). */
 export const ECHO_TINT_Z6 = 0xd4deff;
 export const ECHO_TINT_HURT_Z6 = 0xb8fff4;
-export const ECHO_WASH_Z6 = { color: 0xdce8ff, alpha: 0.28 };
+export const ECHO_WASH_Z6 = { color: 0xdce8ff, alpha: 0.36 };
 /** Zone 7's Echoes: a pale lilac-rose shade and wash (a pink flush when hit). */
 export const ECHO_TINT_Z7 = 0xf2dcff;
 export const ECHO_TINT_HURT_Z7 = 0xffb4dc;
-export const ECHO_WASH_Z7 = { color: 0xf4e6ff, alpha: 0.3 };
+export const ECHO_WASH_Z7 = { color: 0xf4e6ff, alpha: 0.38 };
 /**
  * An Echo's tint on its zone's court. Zone 3's court is dark slate, where
  * the usual dark violet shade sinks into the floor: there Echoes are pale

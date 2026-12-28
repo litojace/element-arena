@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "Đại chiến pet nguyên tố",
+  "front.kicker": "Đấu tướng nguyên tố",
   "front.tap": "Chạm để bắt đầu",
   "front.click": "Bấm để bắt đầu",
   "front.connecting": "Đang kết nối…",
@@ -29,6 +29,9 @@ const lines: Lines<typeof front> = {
   "front.connectingPlaza": "Đang kết nối tới Elemental Plaza…",
   "front.error": "Không tải được hồ sơ của bạn. Kiểm tra mạng rồi thử lại nha.",
   "front.retry": "Thử lại",
+  "front.suspended.title": "Tài khoản này đang bị khoá",
+  "front.suspended.text":
+    "Bạn không chơi bằng tài khoản này được. Bạn vẫn có thể xoá nó cùng mọi thứ trong đó.",
   "front.unavailable": "Đăng nhập đang tạm nghỉ. Lát nữa thử lại nha.",
   "front.invite":
     "Bạn được mời vào phòng {room}. Đăng nhập hoặc tạo tài khoản để vào nha.",
@@ -37,7 +40,7 @@ const lines: Lines<typeof front> = {
   "front.guest.kicker": "Vé khách",
   "front.guest.title": "Bạn đang chơi bằng vé khách",
   "front.guest.ok.title": "Chơi được hết",
-  "front.guest.ok.text": "Đấu, raid, bạn bè, Shop: quẩy hết ngay luôn.",
+  "front.guest.ok.text": "Đấu, raid, bạn bè, Shop: chơi hết được ngay.",
   "front.guest.danger.title": "Chỉ lưu trên máy này",
   "front.guest.danger.text":
     "Đăng xuất, xoá app hay dữ liệu của app, hoặc đổi máy là mất luôn. Không ai lấy lại được, kể cả tụi mình.",

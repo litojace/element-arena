@@ -1,23 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import {
   FRIENDSHIP_REWARDS,
   friendRef,
 } from "../../packages/shared/src/story/friendship";
+import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
-import {
-  createRoom,
-  exposeBattleGame,
-  openHub,
-  openPlayPanel,
-  pushUntilBattle,
-  settle,
-  snap,
-} from "./helpers";
+import { settle, snap } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
-import { ISLAND, setInsets } from "./ui-measure";
+import {
+  KEEPER_SIZES as SIZES,
+  openKeeper,
+  reads,
+  run,
+} from "./story-keeper-page";
 
 /*
  * Chapter 1's Keeper phase, "Hold the Mountain" (story/keeper-phase.ts),
@@ -27,79 +25,17 @@ import { ISLAND, setInsets } from "./ui-measure";
  * circle (three pips lit: theirs and the boss's own), and after two goes
  * without you the green answer arrow points at it, on every screen.
  */
-const SIZES = [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "844x390", width: 844, height: 390, phone: true },
-  { name: "852x393", width: 852, height: 393, phone: true, island: true },
-  { name: "desktop", width: 1440, height: 900, phone: false },
-];
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
 /**
- * What each language's bar and callout read (i18n/areas/story): the
- * allies' nudge after one go without you (Terradon), then after two
- * (Wombolder).
+ * What a language's bar and callout read, from the chapter's own words: the
+ * allies' nudge after one go without you, then after two.
  */
-const READS: Record<
-  string,
-  { holding: string; again: string; againTwice: string }
-> = {
-  es: {
-    holding: "AGUANTANDO",
-    again: "Terradon: …Cabe uno más.",
-    againTwice: "Wombolder: ¿Vienes o qué?",
-  },
-  vi: {
-    holding: "ĐANG GỒNG",
-    again: "Terradon: …Còn chỗ cho một đứa nữa nè.",
-    againTwice: "Wombolder: Bạn có vô hông dị?",
-  },
-  en: {
-    holding: "HOLDING",
-    again: "Terradon: …Room for one more.",
-    againTwice: "Wombolder: You coming or what?",
-  },
-};
-
-/** The raid scene, then the Keeper's story room in its place. */
-async function openKeeper(
-  page: Page,
-  size: (typeof SIZES)[number],
-  lang: Locale,
-) {
-  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
-  await exposeBattleGame(page, "__keeperGame");
-  const errors = await openHub(page);
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__room("raid", { boss: "grumblecrag" });
-    // The harness starts the raid already in play, where the server
-    // refuses the Lobby fighter the client sends on entering ("browse").
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "browse" ? { ok: true } : reply(ev, data);
-  });
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-  if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(async () => {
-    const w = window as any;
-    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
-    w.__keeper = createStoryKeeperDemo((w.__raidArena?.serial ?? 0) + 1000);
-    w.__keeper.snapshot();
-  });
-  return errors;
-}
-
-/** Run the room on, a few drawn frames after. */
-async function run(page: Page, seconds: number, at?: { x: number; y: number }) {
-  await page.evaluate(
-    ([seconds, at]) => (window as any).__keeper.step(seconds, at),
-    [seconds, at] as const,
-  );
-  await page.waitForTimeout(300);
-}
+const reading = (lang: Locale) => ({
+  holding: MESSAGES[lang]["story.keeper.holding"].replace("{title} · ", ""),
+  again: MESSAGES[lang]["story.line.roomForOne"],
+  againTwice: MESSAGES[lang]["story.line.comingOrWhat"],
+});
 
 /** Into the phase, then `goes` landings without you, the next circle up with both allies in it. */
 async function toGoes(page: Page, goes: number) {
@@ -187,51 +123,6 @@ function underHud(page: Page) {
   });
 }
 
-/** What the HUD and the arrow show. */
-function reads(page: Page) {
-  return page.evaluate(() => {
-    const text = (sel: string) =>
-      document.querySelector<HTMLElement>(sel)?.textContent ?? "";
-    const cue = document.querySelector<HTMLElement>('[data-hud="cue"]');
-    const mark = document.querySelector<HTMLElement>(".answer-bearing");
-    return {
-      title: text('[data-hud="title"]'),
-      cue: cue?.textContent ?? "",
-      cueCut: cue ? cue.scrollWidth > cue.clientWidth + 1 : true,
-      arrow: mark
-        ? {
-            shown: !mark.hidden,
-            opacity: Number(getComputedStyle(mark).opacity),
-            color: getComputedStyle(mark.querySelector("span")!, "::before")
-              .borderLeftColor,
-            // Which way it points, and the way from it to the circle.
-            ...(() => {
-              const arrow = mark.querySelector("span")!,
-                m = new DOMMatrix(getComputedStyle(arrow).transform),
-                r = arrow.getBoundingClientRect();
-              const w = window as any,
-                k = w.__keeper.arena,
-                circle = k.raid.warnings.find((q: any) => q.kind === "share");
-              const v =
-                  w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
-                game = document.getElementById("game")!.getBoundingClientRect();
-              if (!circle) return { turned: 0, toCircle: 0 };
-              const cx = game.left + ((circle.x - v.x) / v.width) * game.width,
-                cy = game.top + ((circle.y - v.y) / v.height) * game.height;
-              return {
-                turned: Math.atan2(m.b, m.a),
-                toCircle: Math.atan2(
-                  cy - (r.top + r.height / 2),
-                  cx - (r.left + r.width / 2),
-                ),
-              };
-            })(),
-          }
-        : null,
-    };
-  });
-}
-
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`Hold the Mountain: HOLDING, the pips and the answer arrow (${lang} at ${size.name})`, async ({
@@ -249,8 +140,8 @@ for (const lang of ["es", "vi"] as const)
         // One go without you: no arrow yet (the allies look at you).
         await toGoes(page, 1);
         let r = await reads(page);
-        expect(r.title).toContain(READS[lang].holding);
-        expect(r.cue).toBe(READS[lang].again);
+        expect(r.title).toContain(reading(lang).holding);
+        expect(r.cue).toBe(reading(lang).again);
         expect(r.arrow?.shown ?? false).toBe(false);
         await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
         // Two goes: the green arrow points at the circle, on every screen.
@@ -259,7 +150,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
-        expect(r.cue).toBe(READS[lang].againTwice);
+        expect(r.cue).toBe(reading(lang).againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",
@@ -301,6 +192,78 @@ for (const lang of ["es", "vi"] as const)
         await context.close();
       }
     });
+
+/** The count a phase of chapters 2–7 keeps (phase-goes.ts), as its bar shows it. */
+function countBar(page: Page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>(".raid-boss-health")!;
+    const fill = bar.querySelector<HTMLElement>(".raid-boss-fill")!;
+    const label = bar.querySelector<HTMLElement>(".raid-boss-pct")!;
+    const box = bar.getBoundingClientRect(),
+      words = document.createRange();
+    words.selectNodeContents(label);
+    const text = words.getBoundingClientRect();
+    return {
+      label: label.textContent,
+      says: bar.getAttribute("aria-valuetext"),
+      filled: fill.getBoundingClientRect().width / bar.clientWidth,
+      color: getComputedStyle(fill).backgroundColor,
+      marks: bar.querySelectorAll(".raid-health-mark").length,
+      stagger:
+        !!document.querySelector<HTMLElement>(".raid-stagger")?.offsetHeight,
+      inside: text.left >= box.left && text.right <= box.right,
+      offCentre: Math.abs(
+        (text.top + text.bottom) / 2 - (box.top + box.bottom) / 2,
+      ),
+    };
+  });
+}
+
+for (const size of SIZES)
+  test(`a phase that counts fills the bar with its count (vi at ${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openKeeper(page, size, "vi");
+      await toGoes(page, 0);
+      for (const done of [0, 4, 9]) {
+        await page.evaluate((done) => {
+          const k = (window as any).__keeper;
+          Object.assign(k.arena.raid.story, { done, of: 9 });
+          k.snapshot();
+        }, done);
+        await expect
+          .poll(async () => (await countBar(page)).filled)
+          .toBeCloseTo(done / 9, 1);
+        const bar = await countBar(page);
+        expect(bar).toMatchObject({
+          label: `${done}/9`,
+          says: `${done}/9`,
+          color: "rgb(62, 224, 122)",
+          marks: 0,
+          stagger: false,
+          inside: true,
+        });
+        expect(bar.offCentre).toBeLessThanOrEqual(2);
+        const name = `story-keeper-count-${done}-${size.name}`;
+        await expectMarksWhole(page, name);
+        await snap(page, info, name);
+      }
+      await expectNoFontFallback(page, `story-keeper-count-${size.name}`, {
+        root: "#raid-hud",
+      });
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 // The landing's dust, with and without Reduce motion (no shake; the dust a
 // still frame that fades): a landing without you, so the fight goes on.
@@ -441,7 +404,7 @@ for (const lang of ["es", "vi"] as const)
           page.locator("#arena-overlay .story-sheet .story-save.is-saved"),
         ).toHaveCount(1);
         expect(
-          await page.locator(".is-friends li").evaluateAll((rows) =>
+          await page.locator(".friend-row li").evaluateAll((rows) =>
             rows.map((r) => ({
               name: r.querySelector(".friend-name")!.textContent,
               hearts: r.querySelectorAll(".friend-heart.is-won").length,
@@ -453,18 +416,28 @@ for (const lang of ["es", "vi"] as const)
           { name: "Wombolder", hearts: 3, shards: "30" },
           { name: "Terradon", hearts: 2, shards: undefined },
         ]);
+        // With the first clear's pay, the Keeper's note (keeper-notes.md).
+        await expect(
+          page.locator("#arena-overlay .story-pay .note-prize"),
+        ).toHaveCount(1);
         await settle(page);
         await snap(page, info, `story-keeper-saved-${lang}-${size.name}`);
-        // The save line is in view, not under the fold.
-        expect(
-          await page.evaluate(() => {
-            const at = (s: string) =>
-              document
-                .querySelector(`#arena-overlay .story-sheet ${s}`)!
-                .getBoundingClientRect();
-            return at(".story-save").bottom - at(".panel-scroll").bottom;
-          }),
-        ).toBeLessThanOrEqual(0);
+        // The save line and the friendships are in view, whole: nothing to
+        // scroll to, and a phone's row 22 px high at most (2.0's results
+        // give it no more).
+        const sheet = await page.evaluate(() => {
+          const at = (s: string) =>
+            document.querySelector<HTMLElement>(
+              `#arena-overlay .story-sheet ${s}`,
+            )!;
+          const scroll = at(".panel-scroll");
+          return {
+            hidden: scroll.scrollHeight - scroll.clientHeight,
+            row: at(".friend-row").getBoundingClientRect().height,
+          };
+        });
+        expect(sheet.hidden).toBeLessThanOrEqual(0);
+        if (size.phone) expect(sheet.row).toBeLessThanOrEqual(22);
         await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
         expect(errors).toEqual([]);
       } finally {
@@ -475,10 +448,50 @@ for (const lang of ["es", "vi"] as const)
 // The allies' title and their lines on cue, in your language (story/
 // story-names.ts, story-lines.ts): "Ally" over their names, and Wombolder's
 // "Pillar! Mine!" in the callout row for a few seconds.
-const ALLY: Record<string, { title: string; line: string }> = {
-  es: { title: "Aliado", line: "Wombolder: ¡Pilar! ¡Mío!" },
-  vi: { title: "Đồng minh", line: "Wombolder: Cột! Của tui!" },
+const ALLY = {
+  es: { title: "Aliado", line: MESSAGES.es["story.line.wombolderRams"] },
+  vi: { title: "Đồng đội", line: MESSAGES.vi["story.line.wombolderRams"] },
 };
+/**
+ * Waits until the name plates stand still: moved fighters take the camera
+ * about a second to frame, more on a busy machine, and on the way there a
+ * plate passes over others. Still: none moved for ten drawn frames in a row,
+ * over 300 ms or more.
+ */
+const platesStill = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const began = performance.now();
+        let last: number[] = [],
+          frames = 0,
+          since = began;
+        const look = () => {
+          const now = performance.now(),
+            at = Array.from(
+              document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+            ).flatMap((e) => {
+              const r = e.getBoundingClientRect();
+              return [r.left, r.top, r.width];
+            });
+          if (
+            at.length === last.length &&
+            at.every((v, i) => Math.abs(v - last[i]!) < 0.25)
+          )
+            frames++;
+          else {
+            frames = 0;
+            since = now;
+          }
+          last = at;
+          if (frames >= 10 && now - since >= 300) return done();
+          if (now - began > 20_000)
+            return fail(new Error("the name plates never stood still in 20 s"));
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`the allies' title and lines (${lang} at ${size.name})`, async ({
@@ -496,17 +509,17 @@ for (const lang of ["es", "vi"] as const)
         // The three a step apart (at the start they stand close, and their
         // plates overlap as any close fighters' do, with or without a
         // title: LEAD's review, 19 Dec), below the lower pillars.
-        await page.evaluate(() => {
+        await page.evaluate((line) => {
           const k = (window as any).__keeper;
-          k.arena.raid.message = "Wombolder: Pillar! Mine!";
+          k.arena.raid.message = line;
           k.step(0.2);
           const [me, a, b] = k.arena.heroes();
           Object.assign(me, { x: 620, y: 720, vx: 0, vy: 0 });
           Object.assign(a, { x: 780, y: 560, vx: 0, vy: 0 });
           Object.assign(b, { x: 940, y: 720, vx: 0, vy: 0 });
           k.snapshot();
-        });
-        await page.waitForTimeout(600);
+        }, STORY_LINES.wombolderRams);
+        await platesStill(page);
         // No plate touches another, or a touch control.
         expect(
           await page.evaluate(() => {
@@ -579,10 +592,6 @@ for (const lang of ["es", "vi"] as const)
 
 // Wombolder sits down in the circle: "Scoot over.", in your language, in
 // the callout row (story-lines.ts; the server says it once).
-const SCOOT: Record<string, string> = {
-  es: "Wombolder: Hazme sitio.",
-  vi: "Wombolder: Xích qua chút coi.",
-};
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`Wombolder's "Scoot over." (${lang} at ${size.name})`, async ({
@@ -598,21 +607,138 @@ for (const lang of ["es", "vi"] as const)
         const page = await context.newPage();
         const errors = await openKeeper(page, size, lang);
         await page.evaluate(() => (window as any).__keeper.hold());
-        await page.evaluate((at) => {
-          const k = (window as any).__keeper;
-          for (
-            let i = 0;
-            i < 900 && k.arena.raid.message !== "Wombolder: Scoot over.";
-            i++
-          )
-            k.step(1 / 30, at);
-        }, AWAY);
+        await page.evaluate(
+          ([at, line]) => {
+            const k = (window as any).__keeper;
+            for (let i = 0; i < 900 && k.arena.raid.message !== line; i++)
+              k.step(1 / 30, at);
+          },
+          [AWAY, STORY_LINES.scootOver] as const,
+        );
         await page.waitForTimeout(400);
         const r = await reads(page);
-        expect(r.cue).toBe(SCOOT[lang]);
+        expect(r.cue).toBe(MESSAGES[lang]["story.line.scootOver"]);
         expect(r.cueCut).toBe(false);
         await expectMarksWhole(page, `story-keeper-scoot-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-scoot-${lang}-${size.name}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+/*
+ * Chapter 2's phase, "Nobody Leaves" (story/keepers/tidelotl*.ts): the sea
+ * goes out, the bar reads PANICKING, both friends' plates and the king's
+ * nine pips stay clear of the raid HUD even at the reef line, the callout
+ * says whom to pop, and it ends on the fifth island with nobody beaten.
+ */
+const rescueWords = (lang: Locale) => ({
+  // "{title} · PANICKING": the word after the Keeper's own name.
+  panicking: MESSAGES[lang]["story.keeper.panicking"].split(" · ")[1],
+  king: MESSAGES[lang]["story.keeper.kingsBubble"],
+});
+
+/** The king's pips and the friends' plates that sit under the raid HUD's words. */
+function rescueUnderHud(page: Page) {
+  return page.evaluate(() => {
+    const w = window as any,
+      a = w.__keeper.arena,
+      v = w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
+      game = document.getElementById("game")!.getBoundingClientRect(),
+      cue = document
+        .querySelector<HTMLElement>('[data-hud="cue"]')!
+        .getBoundingClientRect();
+    const king = a.raid.story.rescue.king;
+    // The top of the pips' arc (tidelotl-fx.ts KING_BUBBLE: 26 up, 68 + 18 out).
+    const pips =
+      game.top + ((king.y - 26 - 68 - 18 - 9 - v.y) / v.height) * game.height;
+    const plates = Array.from(
+      document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+    ).filter(
+      (e) =>
+        !e.hidden &&
+        e.dataset.fighter !== "me" &&
+        e.getBoundingClientRect().top < cue.bottom,
+    ).length;
+    return { pipsClear: pips >= cue.bottom - 2, plates };
+  });
+}
+
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`Nobody Leaves: the bubbles stay clear of the HUD (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openKeeper(page, size, lang, {
+          boss: "tidewyrm",
+          stage: "c2-t8",
+        });
+        const at = { x: 800, y: 640 };
+        const name = (step: string) => `rescue-${step}-${lang}-${size.name}`;
+        await page.evaluate(() => (window as any).__keeper.hold());
+        await run(page, 0.8, at);
+        expect((await reads(page)).title).toContain(
+          rescueWords(lang).panicking,
+        );
+        await snap(page, info, name("ebb"));
+        await run(page, 5, at);
+        const sealed = () =>
+          page.evaluate(() => {
+            const { raid } = (window as any).__keeper.arena;
+            return {
+              king: !!raid.story.rescue.king,
+              friends: raid.prisons.length,
+            };
+          });
+        expect(await sealed()).toEqual({ king: true, friends: 2 });
+        await snap(page, info, name("sealed"));
+        // Drifted nearly to the line, both friends waiting short of it.
+        await page.evaluate(() => {
+          const { raid } = (window as any).__keeper.arena;
+          raid.story.rescue.king.y = 215;
+          for (const [i, q] of raid.prisons.entries())
+            Object.assign(q, { x: 540 + 520 * i, y: 330 });
+        });
+        await run(page, 0.2, at);
+        // The camera eases there.
+        await page.waitForTimeout(1200);
+        expect(await rescueUnderHud(page)).toEqual({
+          pipsClear: true,
+          plates: 0,
+        });
+        await snap(page, info, name("line"));
+        // The friends out: the callout turns to the king.
+        await page.evaluate(() => {
+          const a = (window as any).__keeper.arena;
+          a.raid.story.rescue.king.y = 420;
+          for (const q of [...a.raid.prisons])
+            a.freeFromPrison(q.playerId, true);
+        });
+        await run(page, 3.3, at);
+        const r = await reads(page);
+        expect(r.cue).toContain(rescueWords(lang).king);
+        expect(r.cueCut).toBe(false);
+        expect((await rescueUnderHud(page)).plates).toBe(0);
+        await expectMarksWhole(page, name("king"));
+        await expectNoFontFallback(page, name("king"), { root: "#raid-hud" });
+        await snap(page, info, name("king"));
+        // Out: home, on the fifth island, with the tide coming back.
+        await page.evaluate(() => {
+          const { raid, players } = (window as any).__keeper.arena;
+          for (const p of players)
+            if (!p.raidBoss) raid.story.rescue.king.pips[p.id] = 3;
+        });
+        await run(page, 1.6, at);
+        await snap(page, info, name("island"));
         expect(errors).toEqual([]);
       } finally {
         await context.close();

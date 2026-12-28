@@ -13,7 +13,8 @@
  *   npx tsx scripts/perf/correction-sim.ts [seconds] [one-way ms] [me] [bot]
  *
  * NO_BOT=1, NO_SKILL=1, NO_BASIC=1 leave out the bot's brain, your skills or
- * your basic attacks; NO_CARRY=1 replays without carryCurrent.
+ * your basic attacks; NO_CARRY=1 replays without carryCurrent,
+ * NO_TAUNT=1 without carryTaunt.
  * MODE=ffa BOTS=2 is a 3-player free-for-all, ARENA=<id> picks the court,
  * and SERVER_HZ=<rate> runs the server's ticks at that real rate while the
  * phone keeps its exact 30 (docs/network-performance.md, section 15).
@@ -60,6 +61,7 @@ import {
 } from "../../packages/shared/src/index.js";
 import {
   carryCurrent,
+  carryTaunt,
   newestStep,
   predictFighter,
   raidCarry,
@@ -156,6 +158,8 @@ export function simulateCorrections(o: {
   noBasic?: boolean;
   /** Replay without carryCurrent (the behaviour before it). */
   noCarry?: boolean;
+  /** Replay a taunt toward where the taunter was in the snapshot. */
+  noTaunt?: boolean;
   /** Keep the bot's ultimate meter full (a drift it casts often: Radiant Flare). */
   fullUlt?: boolean;
   /** The bot's level (the match reports' fights are mostly "hard"). */
@@ -342,6 +346,7 @@ export function simulateCorrections(o: {
       pendingSum += pending.length;
       local = structuredClone(server);
       if (!o.noCarry) carryCurrent(local, state.time);
+      if (!o.noTaunt) carryTaunt(local, state.players, state.time);
       carry = raidCarry(
         server,
         state.raid,
@@ -391,6 +396,8 @@ export function simulateCorrections(o: {
             expectedPush(server, was, state.events, state.players),
             (ghost) => {
               if (!o.noCarry) carryCurrent(ghost, state!.time);
+              if (!o.noTaunt) carryTaunt(ghost, state!.players, state!.time);
+              if (!o.noTaunt) carryTaunt(ghost, state!.players, state!.time);
               for (const { input, tick } of serverSteps(pending, held))
                 predictFighter(
                   ghost,
@@ -520,6 +527,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       noSkill: process.env.NO_SKILL === "1",
       noBasic: process.env.NO_BASIC === "1",
       noCarry: process.env.NO_CARRY === "1",
+      noTaunt: process.env.NO_TAUNT === "1",
       level: (process.env.BOT_LEVEL as BotDifficulty | undefined) ?? "normal",
       fps: Number(process.env.FPS ?? 60),
       seed: Number(process.env.SEED ?? 11),

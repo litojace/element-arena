@@ -11,7 +11,9 @@
  */
 import { selected } from "../../app/app-state";
 import { askStoryStage } from "../story-start";
-import { readComic } from "../comic/read-comic";
+import { dropPrepared } from "../comic/comic-ahead";
+import { ComicDropped } from "../comic/pace";
+import { prepareComic, readComic } from "../comic/read-comic";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { storyScreensAllowed } from "../story-flag";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
@@ -51,16 +53,22 @@ export function openStoryMap(o: StoryMapOptions): WorldMapHandle | undefined {
   return openWorldMap(
     {
       api: o.api,
-      play: (id) => {
+      play: (id, encore) => {
         setMapOrigin((from) => void openStoryMap({ ...o, from }));
-        void askStoryStage(id).catch((error: unknown) =>
-          console.error("story: could not start stage", { stage: id, error }),
+        void askStoryStage(id, encore).catch((error: unknown) =>
+          console.error("story: could not start stage", {
+            stage: id,
+            encore,
+            error,
+          }),
         );
       },
-      read: (id) =>
-        readComic(id, o.audio).catch((error: unknown) =>
-          console.error("story: could not open comic", { comic: id, error }),
-        ),
+      read: (id, opening) =>
+        readComic(id, o.audio, opening).catch((error: unknown) => {
+          if (error instanceof ComicDropped) return;
+          console.error("story: could not open comic", { comic: id, error });
+        }),
+      comesNext: (id) => (id ? prepareComic(id) : dropPrepared()),
       onLeave: (to) => {
         clearMapOrigin();
         o.onLeave?.(to);

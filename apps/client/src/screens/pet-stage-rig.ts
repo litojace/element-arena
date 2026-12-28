@@ -29,13 +29,15 @@ import {
   type PetPart,
   type PetParts,
 } from "../pets/pet-paint";
-import { petShadowShape, petStandX } from "../pets/pet-art";
+import { petShadowShape, petStandX, type PetView } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic, standAt } from "../pets/mythic-fx-canvas";
 import { drawRigParts } from "../pets/rig-canvas";
 import {
   ENTRANCE_SECONDS,
+  auraLight,
   withEntrance,
+  withEntranceTop,
   type WholePose,
 } from "../pets/mythic-entrance";
 import {
@@ -56,6 +58,22 @@ import {
 } from "../pets/pet-gait";
 import { PET_FX_FRAME, petFrameVars } from "../pets/pet-frame";
 
+/** Its shadow on the stage's ring (the canvas in the art's units). */
+export function drawStageShadow(
+  g: CanvasRenderingContext2D,
+  skin: PetSkin,
+  view: PetView,
+  shade: number,
+) {
+  // The svg's shape (pet-art.ts): a Shellkin's its shell's on the floor.
+  const { cy, rx, ry } = petShadowShape(skin, view);
+  g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
+  g.beginPath();
+  // It stands on its own middle (petStandX): its shadow is centred under it.
+  g.ellipse(50, cy, rx * shade, ry * shade, 0, 0, 7);
+  g.fill();
+}
+
 /** On the stage's svg once the canvas draws its pet. */
 export const RIGGED_CLASS = "is-rigged";
 /** The canvas's class. */
@@ -71,7 +89,7 @@ export function stageGreeting(skin: PetSkin): PetTrick {
   return petMoves(skin).greet;
 }
 
-interface StageEnv {
+export interface StageEnv {
   /** The stage's live pet svg now, if any. */
   pet: () => SVGSVGElement | null;
   /** Nothing should move: Reduce motion, Low graphics. */
@@ -80,8 +98,11 @@ interface StageEnv {
 
 let seed = 0;
 
-/** The stage's rig, apart from fitting-room.ts. */
-export function createPetStageRig(env: StageEnv) {
+/**
+ * The stage's rig, apart from fitting-room.ts. `onPainted`: the parts of the
+ * pet now on the stage are there, or failed to paint (the svg stays).
+ */
+export function createPetStageRig(env: StageEnv, onPainted: () => void) {
   let svg: SVGSVGElement | null = null;
   let skin: PetSkin | null = null;
   let canvas: HTMLCanvasElement | null = null;
@@ -105,6 +126,7 @@ export function createPetStageRig(env: StageEnv) {
   let px = 0;
   let pxH = 0;
   let stopped = false;
+  let painting = false;
   let paintedRes = 0;
   const mats: Partial<Record<PetBone, Mat>> = {};
   const order: PetPart[] = [];
@@ -125,6 +147,7 @@ export function createPetStageRig(env: StageEnv) {
   function teardown() {
     cancelAnimationFrame(raf);
     raf = 0;
+    painting = false;
     sizer.disconnect();
     canvas?.remove();
     svg?.classList.remove(RIGGED_CLASS);
@@ -228,14 +251,7 @@ export function createPetStageRig(env: StageEnv) {
     g.setTransform(k, 0, 0, k, -PET_FX_FRAME.x * k, -PET_FX_FRAME.y * k);
     // Its shadow on the ground, smaller as it rises (the svg's, moved here).
     const shade = petShade(lift);
-    // The svg's shape (pet-art.ts): a Shellkin's its shell's on the floor.
-    const { cy, rx, ry } = petShadowShape(skin!, anim!.view);
-    g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
-    g.beginPath();
-    // On the stage's ring: it stands on its own middle (petStandX), so its
-    // shadow is centred under it.
-    g.ellipse(50, cy, rx * shade, ry * shade, 0, 0, 7);
-    g.fill();
+    drawStageShadow(g, skin!, anim!.view, shade);
     // Where it stands: its spot and facing, never its pose (its aura).
     const stand = {
       ground: standAt(g, anim!.face, petStandX(skin!, anim!.view)),
@@ -246,7 +262,12 @@ export function createPetStageRig(env: StageEnv) {
     g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
     // Where it stands, not its box's middle, on the ring (petStandX).
     g.translate(-50 - petStandX(skin!, anim!.view), -92);
-    const m = anim!.matrices(mats);
+    const m = withEntranceTop(
+      anim!.matrices(mats),
+      skin!,
+      anim!.view,
+      entering,
+    );
     // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
     mythicSprites(
       skin!,
@@ -257,6 +278,7 @@ export function createPetStageRig(env: StageEnv) {
         trick,
         trickP: trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0,
         entranceT: entering,
+        light: auraLight(entering),
         idle: true,
         orbit: true,
       },
@@ -333,8 +355,9 @@ export function createPetStageRig(env: StageEnv) {
       const mine = canvas;
       // Painted as finely as the stage shows it (pets/pet-paint.ts).
       const res = petPaintRes(px / 100);
-      void paintPetParts(s, res, true).then((painted) => {
-        if (!painted || canvas !== mine || stopped) return;
+      const shown = () => canvas === mine && !stopped;
+      const takeOver = (painted: PetParts | undefined) => {
+        if (!painted || !shown()) return;
         parts = painted;
         paintedRes = res;
         anim!.reset(false, "front");
@@ -344,7 +367,19 @@ export function createPetStageRig(env: StageEnv) {
         if (s.mythic) entering = 0;
         else greet();
         raf = requestAnimationFrame(frame);
-      });
+      };
+      painting = true;
+      void paintPetParts(s, res, true)
+        .then(takeOver)
+        .finally(() => {
+          if (!shown()) return;
+          painting = false;
+          onPainted();
+        });
+    },
+    /** The parts of the pet on the stage are being painted. */
+    get painting() {
+      return painting;
     },
     /** It moves now (tests). */
     get running() {

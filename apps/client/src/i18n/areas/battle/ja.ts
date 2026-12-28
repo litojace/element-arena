@@ -45,9 +45,10 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "選ぶとすぐに再戦スタート。",
 
   "battle.prism.turn": "鏡を回す",
-  "battle.prism.turn.title": "近くの鏡を攻撃すると45°回るよ",
+  "battle.prism.turn.title": "近くの鏡を45°回すよ。攻撃では回らないよ",
   "battle.prism.away": "目をそらす",
-  "battle.prism.away.title": "長押しで、グレアのあいだPrismellから狙いをそらす",
+  "battle.prism.away.title":
+    "長押しで、まぶしい光のあいだPrismellから狙いをそらす",
 
   "battle.twins.group": "狙う双子を選ぶ",
   "battle.twins.target": "{name}を狙う",
@@ -58,9 +59,9 @@ const lines: Lines<typeof battle> = {
   "battle.twins.revives": "{seconds}秒後に復活",
   "battle.twins.exposed": "コア露出",
   "battle.twins.health": "{name}の体力",
-  "battle.twins.stagger": "{name}のスタッガー",
+  "battle.twins.stagger": "{name}のスタン値",
 
-  "battle.dream.tide": "目覚めのパッド：コールして",
+  "battle.dream.tide": "起きているパッド：伝えて",
   "battle.dream.lucid": "明晰夢のヒント",
   "battle.dream.revealed": "夢が見えた",
   "battle.dream.half": "きみの半分",
@@ -69,9 +70,9 @@ const lines: Lines<typeof battle> = {
   "battle.dream.backwards.title": "右から左に読む",
   "battle.dream.hidden": "かくれてる",
   "battle.dream.seconds": "残り{seconds}秒",
-  "battle.dream.call": "コール",
-  "battle.dream.callGroup": "チームにルーンをコール",
-  "battle.dream.callRune": "{rune}をコール（{n}）",
+  "battle.dream.call": "伝える",
+  "battle.dream.callGroup": "チームにルーンを伝える",
+  "battle.dream.callRune": "{rune}を伝える（{n}）",
 
   "battle.guide.ultReady": "必殺技OK",
   "battle.guide.meter": "ゲージ⅓",
@@ -88,7 +89,7 @@ const lines: Lines<typeof battle> = {
   "battle.rite.effect.reach": "射程・速度",
   "battle.rite.effect.duration": "効果時間アップ",
   "battle.rite.effect.count": "弾数アップ",
-  "battle.rite.effect.cast": "発動が速く",
+  "battle.rite.effect.cast": "発動スピードアップ",
   "battle.rite.effect.heal": "回復",
   "battle.rite.effect.knockback": "ノックバック",
   "battle.rite.effect.combo": "コンボボーナス",
@@ -96,5 +97,6 @@ const lines: Lines<typeof battle> = {
   "battle.seconds.one": "{n}秒",
   "battle.seconds.other": "{n}秒",
   "battle.nameplate.you": "{name} · じぶん",
+  "battle.target": "練習用の的",
 };
 export default lines;

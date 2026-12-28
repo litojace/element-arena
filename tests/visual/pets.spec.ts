@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { box, openLobby, settle, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { canvasesInMemory } from "./memory-canvases";
 import { PET_FX_FRAME } from "../../apps/client/src/pets/pet-frame";
 
 // The Shop's Pets tab (docs/pets.md, screens/pets-view.ts): the three pets,
@@ -234,6 +235,8 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
   });
   try {
     const page = await context.newPage();
+    // Its pixels are held to the bit, which a canvas on the GPU can't be.
+    await canvasesInMemory(page);
     await shopServer(page, {
       pets: { skins: [], active: null },
     });
@@ -252,8 +255,43 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
           ).length,
     );
     expect(running).toBe(0);
-    // ...and the svg's pet shows, not the moving one (pet-stage-rig.ts).
-    await expect(page.locator(".pet-stage-show .pet-stage-rig")).toHaveCount(0);
+    // ...and the moving pet (pet-stage-rig.ts) isn't there: one picture with
+    // its aura round it (pet-stage-still.ts), never drawn again.
+    const still = page.locator(".pet-stage-show .pet-stage-rig");
+    await expect(still).toHaveCount(1);
+    await expect(page.locator(".pet-stage-show .is-rigged")).toHaveCount(1);
+    // Paintings from here on, beside its pixels: a red run says whether it
+    // was drawn again or only read back differently.
+    await still.evaluate((c: HTMLCanvasElement) => {
+      const g = c.getContext("2d")!,
+        draw = g.drawImage as (...args: unknown[]) => void;
+      c.dataset.paintings = "0";
+      g.drawImage = ((...args: unknown[]) => {
+        c.dataset.paintings = String(Number(c.dataset.paintings) + 1);
+        draw.apply(g, args);
+      }) as typeof g.drawImage;
+    });
+    const pixels = () =>
+      still.evaluate((c: HTMLCanvasElement) => {
+        const { data } = c
+          .getContext("2d")!
+          .getImageData(0, 0, c.width, c.height);
+        let sum = 0,
+          painted = 0;
+        for (let i = 0; i < data.length; i++) {
+          sum = (sum * 31 + data[i]) >>> 0;
+          if (i % 4 === 3 && data[i]) painted++;
+        }
+        return { sum, painted, paintings: c.dataset.paintings };
+      });
+    const before = await pixels();
+    expect(before.painted).toBeGreaterThan(1000);
+    expect(before.paintings).toBe("0");
+    await page.waitForTimeout(1200);
+    expect(await pixels()).toEqual(before);
+    // Another rarity shows all it has in the svg: no canvas for it.
+    await page.click('.pet-grid [data-pet-skin="pet-quillpup-classic"]');
+    await expect(still).toHaveCount(0);
     expect((await box(page, ".pet-stage-show .pet-art")).width).toBeGreaterThan(
       80,
     );
@@ -300,6 +338,88 @@ test("the stage's pet fidgets once at a time, never for ever", async ({
     await context.close();
   }
 });
+
+// The svg's idle move used to play while its parts were painted: a flier sank
+// to the floor and hopped up again as they took over (Chromium drops its
+// `translate` under the move's `transform`), and a Mythical's colours turned
+// and snapped back. An ordinary flier too; and a pet whose parts fail to
+// paint keeps its idle.
+for (const skin of ["pet-sproutling-worldseed", "pet-sproutling-mint"])
+  for (const painted of [true, false])
+    test(`${skin} stands still until its parts take over${painted ? "" : ", and fidgets if they never do"}`, async ({
+      browser,
+    }) => {
+      const WAIT = 12;
+      const context = await browser.newContext({
+        viewport: { width: 844, height: 390 },
+      });
+      try {
+        const page = await context.newPage();
+        await shopServer(page, { pets: { skins: [], active: null } });
+        await openPets(page);
+        await page.click('[data-pet-species="quillpup"]');
+        // Painted, or given up, only once the svg has stood there for WAIT
+        // frames, not after a set time: CI's slow renderer drew one frame in
+        // a second. What the stage shows each frame until then, and whether
+        // its pet fidgets.
+        await page.evaluate(
+          ([skin, painted, WAIT]) => {
+            let waited = 0;
+            let release = () => {};
+            const stood = new Promise<void>((done) => (release = done));
+            const decode = HTMLImageElement.prototype.decode;
+            HTMLImageElement.prototype.decode = async function () {
+              await stood;
+              if (!painted)
+                throw new DOMException("not painted", "EncodingError");
+              return decode.call(this);
+            };
+            const seen = ((window as unknown as { __idle: string[] }).__idle =
+              [] as string[]);
+            const look = () => {
+              const pet = document.querySelector(".pet-stage-show .pet-art");
+              seen.push(
+                [
+                  pet?.getAttribute("data-pet-skin"),
+                  pet?.classList.contains("is-rigged") ? "rigged" : "svg",
+                  pet?.classList.contains("is-fidget") ? "fidget" : "rest",
+                ].join(" "),
+              );
+              if (seen.at(-1)!.startsWith(skin) && ++waited === WAIT) release();
+              requestAnimationFrame(look);
+            };
+            requestAnimationFrame(look);
+          },
+          [skin, painted, WAIT] as const,
+        );
+        await page.evaluate((id) => {
+          document
+            .querySelector<HTMLElement>('[data-pet-species="sproutling"]')!
+            .click();
+          document
+            .querySelector<HTMLElement>(
+              `.pet-grid button[data-pet-skin="${id}"]`,
+            )!
+            .click();
+        }, skin);
+        const seen = () =>
+          page.evaluate(
+            () => (window as unknown as { __idle: string[] }).__idle,
+          );
+        const last = `${skin} ${painted ? "rigged" : "svg"} fidget`;
+        await expect
+          .poll(async () => (await seen()).includes(last), { timeout: 30000 })
+          .toBe(true);
+        const frames = await seen();
+        const waited = frames
+          .slice(0, frames.indexOf(last))
+          .filter((f) => f.startsWith(skin));
+        expect(waited.length).toBeGreaterThanOrEqual(WAIT);
+        expect(waited.filter((f) => f.endsWith(" fidget")).length).toBe(0);
+      } finally {
+        await context.close();
+      }
+    });
 
 /**
  * The stage's canvas, read: the lowest row its pet's solid pixels reach

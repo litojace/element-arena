@@ -1,63 +1,96 @@
 /**
  * What a story Keeper's phase shows in its raid room (docs/story/
- * 03-chapter-1.md on claude/story-design, "T8"; the server's
- * `raid.story`, apps/server/src/raid-story-cragmuff.ts): the boss holds,
- * a Shared Meteor forms on it, and the beat waits for the player to walk
- * in. Read live from the snapshot, never stored.
+ * 04-systems.md on claude/story-design, section 3a; the server's
+ * `raid.story`): the boss holds until the player does the phase's move.
+ * Read live from the snapshot, never stored. What each Keeper shows is its
+ * own file's (story/keepers/, KEEPER_VIEWS); here is what the raid's HUD
+ * asks, whichever Keeper it is:
  *
- * - the boss bar's title reads "· HOLDING" (raid-hud.ts);
- * - the circle's pips count the boss's own (raid-ui.ts);
- * - after two goes without the player, the green answer arrow points at
- *   the circle (battle/answer-bearing.ts);
- * - the callout is the phase's line (story-lines.ts).
+ * - the boss bar's title, and the phase's count in place of the boss's
+ *   health (raid-hud.ts);
+ * - a circle's lit pips (raid-ui.ts);
+ * - where the green answer arrow points (battle/answer-bearing.ts).
  *
- * The allies' look at the player after the first go is the server's: it
- * turns their aim, which sets the way they face.
+ * The callout is the phase's line (story-lines.ts); what the phase paints,
+ * keepers/keeper-drawings.ts.
  */
-import { RULES } from "../../../../packages/shared/src/index";
 import type {
   RaidState,
   RaidWarning,
 } from "../../../../packages/shared/src/raid";
-
-/** The goes without the player after which the answer arrow shows (design: "the third time"). */
-export const KEEPER_ARROW_AFTER = 2;
+import type { Snapshot } from "@arena/shared";
+import { t } from "../i18n";
+import type { AnswerFrom, PlateSpot } from "./keepers/keeper-view";
+import { KEEPER_VIEWS } from "./keepers/keeper-views";
+import { recentStoryLine, storyLine } from "./story-lines";
 
 /** The boss holds: its phase is on. */
 export const keeperHolding = (raid: RaidState | undefined) =>
   !!raid?.story?.holding;
 
-/** The phase's circle: the Shared Meteor on the boss, while it holds. */
-export function keeperCircle(raid: RaidState): RaidWarning | undefined {
-  if (!keeperHolding(raid)) return undefined;
-  return raid.warnings.find(
-    (w) => w.kind === "share" && w.targetId === raid.bossId,
-  );
+/** The Keeper's own view, while it holds. */
+const viewOf = (raid: RaidState) =>
+  keeperHolding(raid) ? KEEPER_VIEWS[raid.boss] : undefined;
+
+/** The boss bar's title: `title`, marked as the Keeper's phase words it while it holds. */
+export function keeperTitle(raid: RaidState, title: string) {
+  const view = viewOf(raid);
+  if (!view) return title;
+  const { holding, settled } = view;
+  return t(settled?.when(raid) ? settled.title : holding, { title });
 }
 
 /**
- * The lit pips on a Shared Meteor: the raiders standing in it, and on the
- * phase's circle the boss's own as well (it carries its share too).
+ * How far this go of the phase has come ("4/9"), for a phase that counts:
+ * the boss bar shows it, since the boss's health stands still.
  */
-export function sharePipsLit(raid: RaidState, w: RaidWarning) {
-  return (w.sharers ?? 0) + (keeperCircle(raid) === w ? 1 : 0);
+export function keeperCount(raid: RaidState) {
+  const { done = 0, of } = raid.story ?? {};
+  if (!keeperHolding(raid) || !of) return undefined;
+  return { label: `${Math.floor(done)}/${of}`, percent: (done / of) * 100 };
 }
 
-/** Inside the circle as the server counts it (the fighter's edge in it). */
-const inCircle = (w: RaidWarning, at: { x: number; y: number }) =>
-  Math.hypot(at.x - w.x, at.y - w.y) < w.radius + RULES.radius;
+/**
+ * The lit pips on a Shared Meteor: the raiders standing in it, and what the
+ * Keeper's phase lights besides.
+ */
+export const sharePipsLit = (raid: RaidState, w: RaidWarning) =>
+  (w.sharers ?? 0) + (viewOf(raid)?.extraPips?.(raid, w) ?? 0);
 
 /**
- * Where the answer arrow points during the phase: the circle, once it has
- * landed KEEPER_ARROW_AFTER times without the player, while they stand
- * outside it. On every screen: the circle may be in sight and still unread.
+ * The callout while the boss holds: the phase's line; for a Keeper with
+ * cues of its own, those once the line has been read. None while it doesn't
+ * hold.
  */
-export function keeperAnswer(
+export function keeperCue(state: Snapshot, myId: string): string | undefined {
+  const { raid } = state;
+  if (!raid?.message || !keeperHolding(raid)) return undefined;
+  const { cue, urgent } = viewOf(raid) ?? {};
+  if (!cue) return storyLine(raid.message);
+  // (Read first, so a line is as old as it is under an urgent cue too.)
+  const line = recentStoryLine(raid.message, state.time);
+  // Between its lines and its cues it says nothing: never the raid's own.
+  return urgent?.(raid) ?? line ?? cue(state, myId) ?? "";
+}
+
+/** What the phase draws over the Keeper for players to read (px over its feet). */
+export const keeperHeadroom = (raid: RaidState) =>
+  viewOf(raid)?.headroom?.(raid) ?? 0;
+
+/** How much of a raider's name plate the phase lets show, 0 to 1. */
+export const keeperPlate = (state: Snapshot, id: string, on: PlateSpot) =>
+  (state.raid && viewOf(state.raid)?.plate?.(state, id, on)) ?? 1;
+
+/** Whether the phase wants a raider's name plate under their feet. */
+export const keeperPlateBelow = (state: Snapshot, id: string, on: PlateSpot) =>
+  (state.raid && viewOf(state.raid)?.plateBelow?.(state, id, on)) ?? false;
+
+/** How long the court stays in view once the phase is won (ms). */
+export const keeperEnding = (raid: RaidState | undefined) =>
+  (raid?.result === "victory" && viewOf(raid)?.ending) || 0;
+
+/** Where the answer arrow points during the phase, or none. */
+export const keeperAnswer = (
   raid: RaidState,
-  from: { x: number; y: number },
-): { x: number; y: number } | undefined {
-  if ((raid.story?.tries ?? 0) < KEEPER_ARROW_AFTER) return undefined;
-  const w = keeperCircle(raid);
-  if (!w || inCircle(w, from)) return undefined;
-  return { x: w.x, y: w.y };
-}
+  from: AnswerFrom,
+): { x: number; y: number } | undefined => viewOf(raid)?.answer?.(raid, from);

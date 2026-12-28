@@ -31,6 +31,11 @@ import {
   type StoryStageRecorded,
 } from "../../../../packages/shared/src/story/rewards.js";
 import {
+  chapterStamps,
+  stampRefs,
+  type ChapterStamp,
+} from "../../../../packages/shared/src/story/stamps.js";
+import {
   ALL_STARS,
   isWinStars,
 } from "../../../../packages/shared/src/story/star-goals.js";
@@ -39,6 +44,11 @@ import type {
   StoryStage,
   StoryStageId,
 } from "../../../../packages/shared/src/story/types.js";
+import {
+  notesWon,
+  type KeeperNoteId,
+} from "../../../../packages/shared/src/keeper-notes.js";
+import { CLEAR_STAR } from "../../../../packages/shared/src/story/star-goals.js";
 import { AccountError, type AccountProvider } from "../accounts.js";
 import type { StoryConfig } from "./config.js";
 import type { StoryStore } from "./store.js";
@@ -62,6 +72,8 @@ export interface StoryService {
   readonly enabled: boolean;
   /** The signed-in player's state, cut to what their app can draw. */
   state(token: string, content: number): Promise<StoryState>;
+  /** The chapter stamps on a player's card, for them or a friend looking. */
+  stamps(viewerId: string, playerId: string): Promise<ChapterStamp[]>;
   /**
    * The stage, if this player may start it now from an app with `content`:
    * story mode on, its chapter released and shown to the app, the stage
@@ -74,6 +86,8 @@ export interface StoryService {
     content: number,
     encore?: boolean,
   ): Promise<Found>;
+  /** The Keepers' notes this player has won (keeper-notes.ts); none while off. */
+  notesOf(accountId: string): Promise<KeeperNoteId[]>;
   /** Save a won stage and pay what is due, once (the stage's room, at its end). */
   recordStage(won: StoryStageWon): Promise<StoryStageRecorded>;
 }
@@ -125,6 +139,12 @@ export function createStoryService(
         "Clear the stages before this one first.",
         `story stage ${found.stage.id}: not open in the player's progress`,
       );
+    if (encore && found.stage.encore === null)
+      throw new AccountError(
+        409,
+        "This stage has no Encore.",
+        `story stage ${found.stage.id}: an Encore it doesn't have`,
+      );
     if (encore && stageStars(progress, found.stage.id) !== ALL_STARS)
       throw new AccountError(
         409,
@@ -143,6 +163,15 @@ export function createStoryService(
       );
       return buildStoryState(progress, releases, content, catalog);
     },
+    async stamps(viewerId, playerId) {
+      if (!config.enabled) throw closed();
+      const chapters = live();
+      if (!chapters.length) return [];
+      return chapterStamps(
+        await storage().claimed(viewerId, playerId, stampRefs(chapters)),
+        chapters,
+      );
+    },
     async stageToStart(accountId, stageId, content, encore = false) {
       const found = releasedStage(stageId);
       const needs = contentNeeded(found.chapter, rowOf(found.chapter));
@@ -156,6 +185,15 @@ export function createStoryService(
         );
       await mustBeOpen(accountId, found, encore);
       return found;
+    },
+    async notesOf(accountId) {
+      if (!config.enabled || !store) return [];
+      const { stages } = await store.progressOf(accountId);
+      const won = stages.filter((s) => (s.stars & CLEAR_STAR) !== 0);
+      return notesWon(
+        won.map((s) => s.id),
+        live(),
+      );
     },
     async recordStage(won) {
       const found = releasedStage(won.stageId);

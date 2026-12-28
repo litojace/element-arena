@@ -239,7 +239,7 @@ export const progress = {
   "progress.journey.arcade.motto.meteor-mayhem": "Watch the sky",
   "progress.journey.arcade.motto.ultimate-overload": "Unleash your ultimate",
   "progress.journey.arcade.crown-chase.text":
-    "Chase the moving hill. Hold it uncontested for 18 seconds, or knock out the other side.",
+    "Chase the moving gold circle. Hold it uncontested for 18 seconds, or knock out the other side.",
   "progress.journey.arcade.crown-chase.tip":
     "The gold circle moves every 15 seconds. Get there first and protect your space.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -274,7 +274,7 @@ export const progress = {
   "progress.journey.preview.howToEarn": "How to earn",
   "progress.journey.preview.titleWhat": "A title to wear under your name",
   "progress.journey.preview.titleWhere": "Where to wear it",
-  "progress.journey.preview.titleWhereText": "Your Profile, once earned",
+  "progress.journey.preview.titleWhereText": "Your player card, once earned",
   "progress.journey.state.wearing": "Wearing it",
   "progress.journey.state.owned": "In your collection",
   "progress.journey.state.claimable": "Earned · arriving soon",
@@ -336,7 +336,7 @@ export const progress = {
   "progress.pets.loading": "Rounding up your pets…",
   "progress.pets.unavailable.title": "Pets aren't available",
   "progress.pets.unavailable.text":
-    "Pets need the latest database update. Try again soon.",
+    "Your pets are hiding. Tap “Try again” to call them back.",
   "progress.pets.retry": "Try again",
   "progress.pets.group": "Pets",
   "progress.pets.skins": "{pet} skins",

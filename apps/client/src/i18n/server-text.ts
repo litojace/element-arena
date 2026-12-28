@@ -59,11 +59,28 @@ export function serverKey(
   return null;
 }
 
-/** A message the server worded, in the player's language. */
+/**
+ * Notes for whoever runs the server, not for players: its setup and its
+ * database ("… run the files in supabase/migrations …"). By the phrases the
+ * server uses, never one loose word: toasts pass here too, with the game's
+ * own lines and players' names. A note of a new kind fails
+ * tests/unit/i18n-server.test.ts until it is matched here.
+ */
+const OPERATOR =
+  /^The database needs an update\b|\bSupabase's SQL Editor\b|\bCheck the Supabase migration\b|\bserver storage\b|^Accounts are not configured yet\.$/i;
+export const isOperatorText = (message: string) => OPERATOR.test(message);
+
+/**
+ * A message the server worded, in the player's language. One for whoever
+ * runs the server goes to the console; the player reads a plain line.
+ */
 export function serverText(message: string): string;
 export function serverText(message: string | undefined): string | undefined;
 export function serverText(message: string | undefined) {
   if (!message) return message;
   const found = serverKey(message);
-  return found ? t(found.key, found.params) : message;
+  if (found) return t(found.key, found.params);
+  if (!isOperatorText(message)) return message;
+  console.warn(`[server] ${message}`);
+  return t("server.any.wentWrong");
 }

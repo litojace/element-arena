@@ -6,6 +6,7 @@
  * Loudness is measured as docs/music.md "Loudness, measured" describes: the
  * loudest 50 ms through a phone speaker's range (300 Hz to 9 kHz).
  */
+import { cutShort } from "../../apps/client/src/audio";
 import { playRecipe, type SfxRecipe } from "../../apps/client/src/sfx";
 
 export const RATE = 48000;
@@ -75,19 +76,7 @@ export async function renderCasts(
   );
   const noise = ctx.createBuffer(1, RATE, RATE);
   noise.copyToChannel(noiseData, 0);
-  let out: AudioNode = ctx.destination;
-  if (bus !== null) {
-    const gain = ctx.createGain();
-    gain.gain.value = bus;
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -10;
-    limiter.knee.value = 6;
-    limiter.ratio.value = 12;
-    limiter.attack.value = 0.001;
-    limiter.release.value = 0.2;
-    gain.connect(limiter).connect(ctx.destination);
-    out = gain;
-  }
+  const out = outputOf(ctx, bus);
   for (const c of casts)
     playRecipe(ctx, out, noise, c.recipe, LEAD + c.at, {
       volume: c.volume ?? 1,
@@ -96,21 +85,103 @@ export async function renderCasts(
   const t0 = performance.now();
   const whole = await ctx.startRendering();
   const ms = performance.now() - t0;
+  return { buffer: withoutLead(whole), ms };
+}
+
+/** Render a recorded sound at `level` through the effects bus (audio.ts). */
+export const renderRecording = (
+  recording: AudioBuffer,
+  level: number,
+  bus: number,
+) => renderRecordings([{ recording, level, at: 0 }], bus);
+
+/** One recorded sound of a mix, as the game's effects play it. */
+export interface PlayedRecording {
+  recording: AudioBuffer;
+  level: number;
+  /** When it plays, s. */
+  at: number;
+  /** The ratio it plays at (audio.ts callPitch). */
+  pitch?: number;
+  /** Cut short this long after it began, s. */
+  cut?: number;
+}
+
+/** Render recorded sounds, each `at` s, through one effects bus. */
+export async function renderRecordings(
+  plays: readonly PlayedRecording[],
+  bus: number,
+) {
+  const ends = plays.map(
+    (p) => p.at + p.recording.duration / Math.min(1, p.pitch ?? 1),
+  );
+  const ctx = new OfflineAudioContext(
+    1,
+    Math.ceil(RATE * (LEAD + Math.max(0, ...ends) + 0.15)),
+    RATE,
+  );
+  const out = outputOf(ctx, bus);
+  for (const p of plays) {
+    const source = ctx.createBufferSource();
+    source.buffer = p.recording;
+    source.playbackRate.value = p.pitch ?? 1;
+    const gain = ctx.createGain();
+    gain.gain.value = p.level;
+    source
+      .connect(gain)
+      .connect(p.cut ? cutShort(ctx, out, LEAD + p.at + p.cut) : out);
+    source.start(LEAD + p.at);
+  }
+  return withoutLead(await ctx.startRendering());
+}
+
+/** What sounds play into: the effects bus at `bus` gain, or nothing (null). */
+function outputOf(ctx: BaseAudioContext, bus: number | null): AudioNode {
+  if (bus === null) return ctx.destination;
+  const gain = ctx.createGain();
+  gain.gain.value = bus;
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -10;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.001;
+  limiter.release.value = 0.2;
+  gain.connect(limiter).connect(ctx.destination);
+  return gain;
+}
+
+/** A rendering from its first sound on (LEAD cut off). */
+function withoutLead(whole: AudioBuffer) {
   // The limiter's look-ahead delays its output by 6 ms: keep that in.
   const from = Math.round(RATE * (LEAD - 0.01));
   const buffer = new AudioBuffer({
-    numberOfChannels: channels,
+    numberOfChannels: whole.numberOfChannels,
     length: whole.length - from,
     sampleRate: RATE,
   });
-  for (let c = 0; c < channels; c++)
+  for (let c = 0; c < whole.numberOfChannels; c++)
     buffer.copyToChannel(whole.getChannelData(c).subarray(from), c);
-  return { buffer, ms };
+  return buffer;
 }
 
 const db = (power: number) =>
   Math.round(10 * Math.log10(Math.max(power, 1e-12)) * 10) / 10;
-/** Loudest 50 ms through 300 Hz – 9 kHz (dBFS RMS) and the peak (dBFS). */
+/** The loudest 50 ms of `data`, as power. */
+function loudest50(data: Float32Array) {
+  const win = Math.round(RATE * 0.05);
+  let sum = 0,
+    loudest = 0;
+  for (let i = 0; i < data.length; i++) {
+    sum += data[i] ** 2;
+    if (i >= win) sum -= data[i - win] ** 2;
+    loudest = Math.max(loudest, sum / win);
+  }
+  return loudest;
+}
+/**
+ * Loudest 50 ms through 300 Hz – 9 kHz and in full (dBFS RMS; in full, its
+ * first channel), and the peak (dBFS).
+ */
 export async function measure(buffer: AudioBuffer) {
   const ctx = new OfflineAudioContext(1, buffer.length, RATE);
   const source = ctx.createBufferSource();
@@ -130,19 +201,15 @@ export async function measure(buffer: AudioBuffer) {
   node.connect(ctx.destination);
   source.start();
   const phone = (await ctx.startRendering()).getChannelData(0);
-  const win = Math.round(RATE * 0.05);
-  let sum = 0,
-    loudest = 0;
-  for (let i = 0; i < phone.length; i++) {
-    sum += phone[i] ** 2;
-    if (i >= win) sum -= phone[i - win] ** 2;
-    loudest = Math.max(loudest, sum / win);
-  }
   let peak = 0;
   for (let ch = 0; ch < buffer.numberOfChannels; ch++)
     for (const v of buffer.getChannelData(ch))
       peak = Math.max(peak, Math.abs(v));
-  return { phoneDb: db(loudest), peakDb: db(peak * peak) };
+  return {
+    phoneDb: db(loudest50(phone)),
+    fullDb: db(loudest50(buffer.getChannelData(0))),
+    peakDb: db(peak * peak),
+  };
 }
 
 /** A 16-bit PCM WAV of the buffer, base64. */

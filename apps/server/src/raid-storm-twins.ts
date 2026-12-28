@@ -186,6 +186,9 @@ export class StormTwinsArena extends RaidArena {
   protected override bossExposed(p: Fighter) {
     return (this.meta(p)?.exposedUntil ?? 0) > this.time;
   }
+  protected override dazed(p: Fighter) {
+    return this.bossExposed(p);
+  }
   protected override addBossStagger(p: Fighter, amount: number) {
     const t = this.meta(p);
     if (t && t.exposedUntil <= this.time)
@@ -196,6 +199,14 @@ export class StormTwinsArena extends RaidArena {
   }
   override damageLimit(p: Fighter) {
     if (!p.raidBoss) return super.damageLimit(p);
+    return Math.min(
+      this.chapterLimit(p),
+      // A story phase waits for both: each twin stops at its own line.
+      this.storyLimit(p, this.raid.maxHp / 2),
+    );
+  }
+  /** What a twin may lose in this chapter: neither falls before the last. */
+  private chapterLimit(p: Fighter) {
     if (this.raid.phase >= 3) return p.hp;
     const floor = this.raid.maxHp * (this.raid.phase === 1 ? 0.67 : 0.33);
     return Math.max(0, Math.min(p.hp - 1, this.bossHealth() - floor));
@@ -215,7 +226,7 @@ export class StormTwinsArena extends RaidArena {
       const twin = this.twins().find((t) => t.id === owner);
       if (twin) {
         this.addBossStagger(twin, TRICKS.blockStagger);
-        this.raid.message = `${p.name} braces and stops ${twin.name}'s rush!`;
+        this.news(`${p.name} braces and stops ${twin.name}'s rush!`);
       }
       this.event("hit", p, 0xc9f4ff, 0, p.id);
       return;

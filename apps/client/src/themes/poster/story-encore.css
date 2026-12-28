@@ -1,0 +1,41 @@
+/* A stage's Encore on the story map (story/world/encore.ts): its note
+   beside a stop's three stars, and its part of the stage's card. The note
+   is the story's own colour (--mode-story) once the Encore is won, and a
+   dim cream before, as a star not yet won is (story-map.css). */
+:root[data-ui="poster"] .wm-encore-note {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  /* Dimmed as a whole: its head and stem overlap, and a see-through fill
+     would show it. */
+  fill: var(--paper);
+  opacity: 0.26;
+}
+:root[data-ui="poster"] .wm-encore-note.is-won {
+  fill: var(--mode-story);
+  opacity: 1;
+}
+:root[data-ui="poster"] .wm-pips .wm-encore-note {
+  width: 11px;
+  height: 11px;
+  margin-left: 1px;
+}
+:root[data-ui="poster"] .wm-encore {
+  display: grid;
+  gap: 2px;
+}
+:root[data-ui="poster"] .wm-encore .wm-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+:root[data-ui="poster"] .wm-encore .wm-encore-note:not(.is-won) {
+  fill: var(--head-dim);
+  opacity: 1;
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  :root[data-ui="poster"] .wm-pips .wm-encore-note {
+    width: 14px;
+    height: 14px;
+  }
+}

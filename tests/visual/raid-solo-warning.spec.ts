@@ -100,6 +100,9 @@ test("the briefing warns that solo ★★★ has no revive", async ({
   // A phone in landscape: the warning is on screen, clear of the ready button.
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(warning).toBeVisible();
+  // Until the arena has loaded, the button is drawn again at each percent
+  // (briefing-ready.ts): one measured mid-swap has no box.
+  await expect(page.locator("#raid-instructions")).toBeEnabled();
   const w = (await warning.boundingBox())!,
     ready = (await page.locator("#raid-instructions").boundingBox())!;
   expect(w.x).toBeGreaterThanOrEqual(0);

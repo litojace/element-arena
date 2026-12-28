@@ -103,14 +103,12 @@ it("draws sharp on large iPads (4 GB or more), as on a desktop", () => {
   );
 });
 
-it("draws fighter previews at most 2× on iPhones, 3× elsewhere", () => {
-  // A 3× iPhone (the Lobby ran hot on an iPhone 17 Pro Max).
-  expect(previewDensity(3, true, false)).toBe(2);
-  expect(previewDensity(2, true, false)).toBe(2);
-  // A large iPad and other screens keep up to 3×.
-  expect(previewDensity(3, true, true)).toBe(3);
-  expect(previewDensity(3, false, false)).toBe(3);
-  expect(previewDensity(4, false, false)).toBe(3);
-  expect(previewDensity(1, true, false)).toBe(1);
-  expect(previewDensity(NaN, true, false)).toBe(1);
+it("draws fighter previews at the screen's density, up to 3×, on every device", () => {
+  // 3× iPhones too since each part is painted once (15 Dec 2026): it was the
+  // parts' vectors, drawn again every frame, that ran a 17 Pro Max hot.
+  expect(previewDensity(3)).toBe(3);
+  expect(previewDensity(2)).toBe(2);
+  expect(previewDensity(4)).toBe(3);
+  expect(previewDensity(1)).toBe(1);
+  expect(previewDensity(NaN)).toBe(1);
 });

@@ -151,7 +151,7 @@ test("Settings picks the Plaza's graphics; the Plaza reloads at once", async ({
     "true",
   );
   await expect(page.locator(".prefs-graphics-note")).toContainText(
-    "older phones",
+    "your whole look stay",
   );
   await snap(page, info, "settings-graphics-low");
   await expect(page.locator(".plaza-layer")).toHaveAttribute(

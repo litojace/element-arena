@@ -4,6 +4,7 @@ import {
   BEAM_LIFT,
   BLIND_LIFT,
   CHIME,
+  chimeStart,
   MIRROR_TRACK,
   arrowPush,
   atriumFrame,
@@ -237,7 +238,19 @@ describe("Sun Atrium layout", () => {
     }
     expect(f.floor.filter((p) => p.piece === "arrowGlow")).toHaveLength(2);
   });
-  it("rings a turned mirror's chime for the server's 0.4 s, at radius 35", () => {
+  it("lets a ringing chime fade before the next, so quick taps never flash", () => {
+    let at: number | undefined,
+      rings = 0;
+    for (let t = 0; t < 2; t += 0.1) {
+      const next = chimeStart(at, t);
+      if (next !== at) rings++;
+      at = next;
+    }
+    expect(rings).toBeLessThanOrEqual(5);
+    expect(chimeStart(undefined, 3)).toBe(3);
+    expect(chimeStart(1, 9)).toBe(9);
+  });
+  it("rings a turned mirror's chime for 0.4 s, at radius 35", () => {
     const turned = (age: number) => {
       const o = input();
       o.mirrors[1].turnAge = age;

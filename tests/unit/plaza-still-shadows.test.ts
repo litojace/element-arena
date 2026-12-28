@@ -3,11 +3,15 @@ import {
   PLAZA_BENCHES,
   PLAZA_BUSHES,
   PLAZA_FLOODLIGHTS,
+  PLAZA_HOUSES,
   PLAZA_LAMPS,
   PLAZA_ROCKS,
   PLAZA_TREES,
 } from "../../packages/shared/src/plaza";
-import { stillShadows } from "../../apps/client/src/plaza/plaza-still-shadows";
+import {
+  houseShadows,
+  stillShadows,
+} from "../../apps/client/src/plaza/plaza-still-shadows";
 import { GFX } from "../../apps/client/src/hub-art/gfx";
 import { BATTLE_GROUND_FLAT } from "../../apps/client/src/ground";
 
@@ -47,5 +51,32 @@ describe("the Plaza's still shadows", () => {
       const { rx, ry } = GFX.treeShadow(pine);
       expect(ry / rx).toBeCloseTo(BATTLE_GROUND_FLAT);
     }
+  });
+
+  it("a house's follows its walls, and stays close to them", () => {
+    // Owner, 22 Dec: an ellipse stuck out past the square house like a plate.
+    const plans = houseShadows();
+    expect(plans).toHaveLength(PLAZA_HOUSES.length);
+    PLAZA_HOUSES.forEach((h, i) => {
+      const [fl, fr, br, bl] = plans[i]! as [number, number][] as [
+        [number, number],
+        [number, number],
+        [number, number],
+        [number, number],
+      ];
+      // Square to the front wall, and leaning back as the side wall does.
+      expect(fl[1]).toBe(fr[1]);
+      expect(bl[1]).toBe(br[1]);
+      expect(br[0] - fr[0]).toBeCloseTo(bl[0] - fl[0]);
+      expect(br[0]).toBeGreaterThan(fr[0]);
+      // Seen in front of the house, but never far past it.
+      expect(fl[1] - h.y).toBeGreaterThan(10);
+      expect(fl[1] - h.y).toBeLessThan(20);
+      expect((fl[0] + fr[0]) / 2).toBeCloseTo(h.x);
+      // ...and no ellipse is left under it.
+      expect(list.some((s) => s.x === h.x && Math.abs(s.y - h.y) < 10)).toBe(
+        false,
+      );
+    });
   });
 });

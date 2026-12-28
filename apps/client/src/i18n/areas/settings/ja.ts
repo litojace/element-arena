@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
   "settings.vibration": "バイブ",
   "settings.vibration.note": "攻撃が当たるとブルッと震えるよ。",
   "settings.motion": "モーションを減らす",
-  "settings.motion.note": "キャラも演出もメニューも、まったりモードに。",
+  "settings.motion.note":
+    "消えずに、まったり：オーラも登場も演出も、止まったままふわっと出て消えるよ。",
 
   "settings.display": "表示",
   "settings.graphics": "グラフィック",
@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "全部のせプラザ：動物たち、夜の光、すべてのライトがキラキラ。高解像度の画面でもくっきり。",
   "settings.graphics.note.low":
-    "軽量プラザで古いスマホにもやさしい：動物と夜の光はお休み、スマホが出せるだけなめらかに。バトルの攻撃・予兆・スキルはそのまま、飾りの火花だけ控えめに。",
+    "攻撃も予兆も見た目もそのまま。画質と火花、プラザの景色を控えめに。",
   "settings.graphics.note.auto":
-    "最初は高でスタート。プラザが重いときは低に切り替え、バトルはカクつく間だけ飾りの火花をカット。",
+    "おまかせで選ぶよ。プラザが重いときは低に切り替え、バトルは自動で調整。下げたときはお知らせするね。",
   "settings.graphics.note.autoLow":
     "この端末のプラザには、オートが{level}を選んだよ（{why}）。バトルは自動で調整。もう一回試すなら高を選んでね。",
+  "settings.graphics.lowered.battle":
+    "オートがバトルの画質を下げたよ。見た目はそのまま。",
+  "settings.graphics.lowered.plaza":
+    "プラザが重かったから、オートが低に切り替えたよ。設定で戻せるよ。",
   "settings.graphics.why.gpu": "グラフィックカードなしで描画中",
   "settings.graphics.why.fps": "プラザが{fps}fpsだった",
   "settings.graphics.why.slow": "動きが重かった",

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
+import { RigImage as Image } from "./rig-stage";
 
 vi.mock("phaser", () => ({ default: {} }));
 
@@ -60,7 +61,7 @@ class Image {
   }
 }
 
-function stage(entrance: string) {
+function stage(entrance: string, flags: Partial<AnimationPose> = {}) {
   const graphics: any = new Proxy({}, { get: () => () => graphics });
   const scene = {
     time: { now: 0 },
@@ -82,6 +83,7 @@ function stage(entrance: string) {
     look: { entrance },
     ambient: false,
     greet,
+    ...flags,
   });
   let now = 0;
   /** Plays `ms` of the stage, a frame every 16 ms. */
@@ -93,26 +95,32 @@ function stage(entrance: string) {
   const burst = () =>
     ((rig as any).particles as { held?: boolean }[]).filter((p) => p.held)
       .length;
-  return { rig, play, burst, rewind: () => (now = 0) };
+  /** Time that passes with the rig not drawn. */
+  const wait = (ms: number) => void (now += ms);
+  /** Whether its eyes are shut in the frame drawn last. */
+  const blinking = () => (rig as any).images.get("eyes").scaleY < 0.1;
+  return { rig, play, burst, wait, blinking, rewind: () => (now = 0) };
 }
 
+/** The one entrance that still bursts into particles: the others are drawn. */
+const BURSTS = "rainbow-entrance";
+
 describe("a replayed entrance bursts again", () => {
-  for (const entrance of ["borealis-entrance", "rainbow-entrance"])
-    it(entrance, () => {
-      const s = stage(entrance);
-      s.play(32);
-      const first = s.burst();
-      expect(first).toBeGreaterThan(0);
-      // Pressed again a second and a half in, mid-greeting.
-      s.play(1500);
-      s.rewind();
-      s.rig.restart();
-      s.play(32);
-      expect(s.burst()).toBe(first);
-    });
+  it("throws its stars anew", () => {
+    const s = stage(BURSTS);
+    s.play(32);
+    const first = s.burst();
+    expect(first).toBeGreaterThan(0);
+    // Pressed again a second and a half in, mid-greeting.
+    s.play(1500);
+    s.rewind();
+    s.rig.restart();
+    s.play(32);
+    expect(s.burst()).toBe(first);
+  });
 
   it("restarts the greeting itself, not just its clock", () => {
-    const s = stage("borealis-entrance");
+    const s = stage(BURSTS);
     s.play(1500);
     s.rewind();
     // What the stage did before: the controller alone. No new burst.
@@ -127,9 +135,38 @@ describe("a replayed entrance bursts again", () => {
   });
 
   it("clears the last play's particles", () => {
-    const s = stage("borealis-entrance");
+    const s = stage(BURSTS);
     s.play(200);
     s.rig.restart();
     expect((s.rig as any).particles).toHaveLength(0);
+  });
+});
+
+// Two flags once shared the name `plain`: Low graphics (fewer extras) and a
+// story comic's silhouette (none of the skin's effects). Merged, git saw no
+// conflict, and every fighter at Low lost its entrance (22 Dec 2026).
+describe("an entrance at Low", () => {
+  it("still bursts; a silhouette's doesn't", () => {
+    const low = stage(BURSTS, { plain: true });
+    low.play(32);
+    expect(low.burst()).toBeGreaterThan(0);
+    const silhouette = stage(BURSTS, { noEffects: true });
+    silhouette.play(32);
+    expect(silhouette.burst()).toBe(0);
+  });
+});
+
+describe("a rig made ahead of being shown", () => {
+  it("opens with its eyes open, however long it waited, and still blinks", () => {
+    const s = stage("");
+    s.wait(20_000);
+    s.play(16, false);
+    expect(s.blinking()).toBe(false);
+    let blinked = false;
+    for (let ms = 0; ms < 8000; ms += 16) {
+      s.play(16, false);
+      blinked ||= s.blinking();
+    }
+    expect(blinked).toBe(true);
   });
 });

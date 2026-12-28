@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   coinsTile,
   confettiMarkup,
@@ -17,6 +17,11 @@ import {
 } from "../../apps/client/src/result-rewards";
 import { xpAward } from "../../apps/client/src/adventure-ui";
 import { recordsMarkup } from "../../apps/client/src/match-recap";
+import { rankColor } from "../../packages/shared/src/accounts";
+import { useLanguage } from "../../apps/client/src/i18n";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { esc } from "../../apps/client/src/ui/components";
+import { FEATURE_UNLOCKS } from "../../apps/client/src/feature-unlocks";
 import { levelThreshold } from "../../packages/shared/src/journey";
 
 // The result sheet's rewards (result-rewards.ts): the numbers behind each
@@ -116,6 +121,9 @@ describe("the tiles", () => {
       next: { name: "Spark II", at: 1035 },
     })!;
     expect(up).toMatchObject({ gain: "+8", tone: "up", burst: undefined });
+    // Its mark wears the rank's own color, as its name does.
+    expect(up.mark).toBe(rankColor("Spark III"));
+    expect(up.value).toContain(`color:${up.mark}`);
     expect(style(up.bar!, "from")).toBeCloseTo(12 / 35, 2);
     expect(style(up.bar!, "to")).toBeCloseTo(20 / 35, 2);
     expect(up.note).toBe("Spark II at 1,035");
@@ -317,6 +325,7 @@ describe("the tiles", () => {
 });
 
 describe("the block", () => {
+  afterEach(() => useLanguage(MESSAGES.en as never));
   it("says the level reached, its coins and what it opened", () => {
     const line = levelUpLine(xpAward(full(), REF)!);
     expect(line).toContain("Level 3");
@@ -325,6 +334,27 @@ describe("the block", () => {
     expect(
       levelUpLine(xpAward(journey(2625, [row(REF, 25, "match")]), REF)!),
     ).toBe("");
+  });
+  // Until 22 Dec 2026 the line named what a level opened in English in
+  // every language ("Đã mở: Boss Raids, Daily Missions").
+  it("names what it opened in the player's language", () => {
+    for (const [lang, lines] of Object.entries(MESSAGES)) {
+      useLanguage(lines as never);
+      const words = lines as Record<string, string>;
+      const line = levelUpLine({
+        ...xpAward(full(), REF)!,
+        before: 1,
+        after: 6,
+      });
+      for (const u of FEATURE_UNLOCKS)
+        expect(line, `${lang} ${u.id}`).toContain(
+          esc(words[`lobby.unlock.${u.id}.name`]),
+        );
+    }
+    useLanguage(MESSAGES.vi as never);
+    const vi = levelUpLine(xpAward(full(), REF)!);
+    expect(vi).toContain("Raid Boss, Nhiệm vụ ngày");
+    expect(vi).not.toContain("Daily Missions");
   });
   it("waits for the XP, and says why there is none", () => {
     const base = { won: true, journey: journey(10, []), ref: REF };

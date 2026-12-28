@@ -165,6 +165,12 @@
   height: 44px;
   border-radius: 50%;
 }
+/* The words stand 6 px clear of a worn frame, whose ring reaches 20% of the
+   portrait past its side (frame-reach.spec.ts); the same without a frame, so
+   the names keep one column. */
+.fr-avatar + .ui-row-main {
+  padding-left: 3px;
+}
 .fr-avatar > .portrait-disc {
   border: 2px solid var(--el, var(--ui-line-2));
 }
@@ -319,6 +325,9 @@
   .fr-avatar {
     width: 34px;
     height: 34px;
+  }
+  .fr-avatar + .ui-row-main {
+    padding-left: 5px;
   }
   .fr-initial {
     font-size: calc(16px * var(--text-scale, 1));

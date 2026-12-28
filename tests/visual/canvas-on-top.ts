@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { pauseClock } from "./paused-clock";
 import { decodePng } from "./png";
 
 /**
@@ -49,7 +50,7 @@ export async function holdClock(page: Page) {
       window.requestAnimationFrame.bind(window);
   });
   await page.clock.install();
-  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await pauseClock(page);
   await page.evaluate(
     (frames) =>
       new Promise<void>((done) => {

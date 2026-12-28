@@ -16,7 +16,7 @@ const lines: Lines<typeof misc> = {
   "misc.pwa.ready":
     "업데이트 준비 완료 · 메뉴를 닫고 로비나 광장으로 돌아가면 설치할 수 있어요.",
   "misc.pwa.afterPractice": "연습 후 업데이트",
-  "misc.pwa.afterMatch": "이번 경기 후 업데이트",
+  "misc.pwa.afterMatch": "이번 매치 후 업데이트",
   "misc.pwa.installOff":
     "지금은 앱을 설치할 수 없어요. 브라우저로는 계속 플레이할 수 있어요.",
   "misc.pwa.installed": "TussleTails 설치 완료. 홈 화면에서 열어 보세요.",
@@ -35,11 +35,11 @@ const lines: Lines<typeof misc> = {
     "위쪽의 시계와 배터리는 iPadOS 것이라 홈 화면 앱에서는 항상 보여요. 웹 게임은 숨길 수 없어요. 게임이 창으로 열리면 창 버튼(왼쪽 위)으로 전체 화면으로 만들어 주세요.",
   "misc.fs.openIn": "이 페이지를 {app}에서 열어 주세요.",
   "misc.fs.apple.share":
-    "{share}을 탭하세요(화살표가 있는 네모. 최신 iOS에서는 {more} 버튼 안에 있을 수 있어요).",
-  "misc.fs.apple.add": "{add}을 고른 뒤 {confirm}.",
-  "misc.fs.openGame": "홈 화면에서 {app}을 열고 휴대폰을 가로로 돌리세요.",
+    "{share} 버튼을 탭하세요(화살표가 있는 네모. 최신 iOS에서는 {more} 버튼 안에 있을 수 있어요).",
+  "misc.fs.apple.add": "{add}를 고른 뒤 {confirm} 버튼을 탭하세요.",
+  "misc.fs.openGame": "홈 화면에서 {app}를 열고 휴대폰을 가로로 돌리세요.",
   "misc.fs.android.menu": "위쪽 모서리의 {menu} 메뉴를 탭하세요.",
-  "misc.fs.android.install": "{install}(또는 {add})을 고르세요.",
+  "misc.fs.android.install": "{install}(또는 {add}) 버튼을 고르세요.",
   "misc.fs.desktop.install":
     "Chrome이나 Edge에서 주소창 오른쪽 끝의 {install} 아이콘을 클릭하세요.",
   "misc.fs.desktop.key":
@@ -74,9 +74,9 @@ const lines: Lines<typeof misc> = {
   "misc.invite.room": "방 초대",
   "misc.invite.partyTitle": "파티 초대",
   "misc.invite.waiting": "{n}개 대기 중",
-  "misc.invite.play": "{name}님이 같이 놀자고 초대했어요",
-  "misc.invite.party": "{name}님이 자기 파티에 초대했어요",
-  "misc.invite.partyOf": "{name}님이 {leader}님의 파티에 초대했어요",
+  "misc.invite.play": "{name} 님이 같이 놀자고 초대했어요",
+  "misc.invite.party": "{name} 님이 자기 파티에 초대했어요",
+  "misc.invite.partyOf": "{name} 님이 {leader} 님의 파티에 초대했어요",
   "misc.invite.partyNote": "로비에서 같이 서 있다가 플레이해요",
   "misc.invite.joinParty": "파티 참가",
   "misc.invite.joinRoom": "방 참가",
@@ -89,36 +89,36 @@ const lines: Lines<typeof misc> = {
     "참가하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
   "misc.invite.readyTitle": "준비 확인",
   "misc.invite.seconds": "{n}초",
-  "misc.invite.readyAsk": "{name}님이 플레이할 준비 됐는지 물어봐요",
+  "misc.invite.readyAsk": "{name} 님이 플레이할 준비 됐는지 물어봐요",
   "misc.invite.readyNote": "시간이 끝나기 전에 답해 주세요",
   "misc.invite.notReady": "아직이요",
   "misc.invite.ready": "준비 완료",
   "misc.invite.askTitle": "참가 요청",
-  "misc.invite.ask": "{name}님이 내 파티에 들어오고 싶어 해요",
+  "misc.invite.ask": "{name} 님이 내 파티에 들어오고 싶어 해요",
   "misc.invite.askNote": "로비에서 나와 함께 서 있을 거예요",
   "misc.invite.accepting": "수락 중…",
 
-  "misc.rank.unrankedLabel": "내 랭크: 랭크 없음",
+  "misc.rank.unrankedLabel": "내 랭크: 언랭크",
   "misc.rank.placing": "배치 {n}/{of}",
-  "misc.rank.placingLabel": "배치 경기: {of}판 중 {n}판 진행",
+  "misc.rank.placingLabel": "배치고사: {of}판 중 {n}판 진행",
   "misc.rank.label": "내 랭크: {rank}",
-  "misc.rank.labelShield": "내 랭크: {rank}. 방패 준비됨",
-  "misc.rank.shieldHeld": "방패가 막아 줬어요: {tier}에 그대로 있어요.",
+  "misc.rank.labelShield": "내 랭크: {rank}. 보호막 준비됨",
+  "misc.rank.shieldHeld": "보호막이 막아 줬어요: {tier}에 그대로 있어요.",
   "misc.rank.placed": "랭크 배치 완료: {rank}. {tier} 칭호는 영원히 내 거예요.",
-  "misc.rank.newTier": "새 티어: {tier}! 칭호와 방패를 받았어요.",
+  "misc.rank.newTier": "새 티어: {tier}! 칭호와 보호막을 받았어요.",
   "misc.rank.newTierCoins":
-    "새 티어: {tier}! 칭호, {coins} 코인, 방패를 받았어요.",
+    "새 티어: {tier}! 칭호, 코인 {coins}개, 보호막을 받았어요.",
   "misc.rank.up": "랭크 업! 이제 {rank}예요.",
 
   "misc.share.lastStanding": "최후의 생존자!",
   "misc.share.victory": "승리 {mine}–{best}",
   "misc.share.foughtHard": "끝까지 싸웠다 {mine}–{best}",
   "misc.share.won":
-    "TussleTails에서 {versus} 상대로 {mine}–{best}로 이겼어요. 나 이길 수 있을 것 같아?",
+    "TussleTails에서 {versus} 상대로 {mine}–{best} 승리! 저 이길 자신 있어요?",
   "misc.share.wonWith":
-    "TussleTails에서 {fighter}로 {versus} 상대로 {mine}–{best}로 이겼어요. 나 이길 수 있을 것 같아?",
+    "TussleTails에서 {fighter} 골라 {versus} 상대로 {mine}–{best} 승리! 저 이길 자신 있어요?",
   "misc.share.lost":
-    "TussleTails에서 {versus} 상대로 아깝게 졌어요({mine}–{best}). 재대결 가자!",
+    "TussleTails에서 {versus} 상대로 아깝게 졌어요({mine}–{best}). 재대결해요!",
   "misc.share.you": "나",
   "misc.share.stats": "{dmg} 피해 · {kos} KO",
   "misc.share.statsRounds": "{rounds}라운드 · {dmg} 피해 · {kos} KO",
@@ -127,7 +127,7 @@ const lines: Lines<typeof misc> = {
   "misc.share.scan": "스캔하고 플레이",
   "misc.share.scanTop": "스캔하고",
   "misc.share.scanBottom": "플레이",
-  "misc.share.label": "경기 결과 이미지",
+  "misc.share.label": "매치 결과 이미지",
   "misc.share.close": "닫기",
   "misc.share.save": "이미지 저장",
   "misc.share.share": "공유",
@@ -142,17 +142,17 @@ const lines: Lines<typeof misc> = {
 
   "misc.app.outTitle": "새 버전이 나왔어요",
   "misc.app.outText":
-    "TussleTails {version}이 App Store에 나왔어요. 최신 파이터, 스킬, 수정 사항이 담겼어요. 코인과 진행 상황은 그대로예요.",
+    "TussleTails {version} 버전이 App Store에 나왔어요. 최신 캐릭터, 스킬, 수정 사항이 담겼어요. 코인과 진행 상황은 그대로예요.",
   "misc.app.update": "업데이트",
   "misc.app.comingTitle": "업데이트가 오고 있어요",
   "misc.app.comingText":
     "이 버전의 앱이 아직 모르는 새 스킬이 게임에 생겼어요. 계속 플레이할 수 있지만 배틀에서는 보이지 않아요. 새 버전의 앱이 곧 나와요.",
-  "misc.beta.kicker": "iPhone 베타",
-  "misc.beta.title": "앱으로 플레이하기",
-  "misc.beta.text":
-    "iPhone용 TussleTails가 TestFlight(새 앱을 테스트하는 Apple 앱)에서 베타 중이에요. 자리는 {places}개. 같은 계정, 같은 진행 상황: App Store에서 TestFlight를 설치한 뒤 참가하세요.",
-  "misc.beta.join": "베타 참가",
-  "misc.beta.notNow": "나중에",
+  "misc.iphoneApp.kicker": "지금 출시",
+  "misc.iphoneApp.title": "앱이 나왔어요!",
+  "misc.iphoneApp.text":
+    "iPhone과 iPad용 TussleTails를 App Store에서 무료로 받을 수 있어요. 내 계정으로 로그인하면 진행 상황도 그대로 따라와요. 게스트라면 먼저 계정을 저장하세요.",
+  "misc.iphoneApp.get": "앱 받기",
+  "misc.iphoneApp.notNow": "나중에",
 
   "misc.appIcon.failed": "앱 아이콘이 바뀌지 않았어요: {reason}.",
   "misc.appIcon.tryAgain": "다시 시도해 주세요",
@@ -161,7 +161,7 @@ const lines: Lines<typeof misc> = {
   "misc.xp.run": "이번 판 {n}",
   "misc.xp.firstWin": "첫 승리 보너스 {n}",
   "misc.xp.missions": "일일 미션 {n}",
-  "misc.xp.spark": "일일 스파크 보너스 {n}",
+  "misc.xp.spark": "데일리 스파크 보너스 {n}",
   "misc.xp.levelUp": "레벨 업 · {before} → {after}",
 
   "misc.news.event": "이벤트",
@@ -175,7 +175,7 @@ const lines: Lines<typeof misc> = {
 
   "misc.moved.room":
     "게임이 새 버전으로 바뀌었어요: 방을 다시 열거나 참가해 주세요.",
-  "misc.records.failed": "이 경기를 기록에 저장하지 못했어요.",
+  "misc.records.failed": "이 매치를 기록에 저장하지 못했어요.",
   "misc.credits.title": "크레딧",
   "misc.credits.tagline": "Elemental Plaza에서 펼쳐지는 실시간 크리처 대결.",
   "misc.credits.world": "크리처와 세계",
@@ -191,5 +191,9 @@ const lines: Lines<typeof misc> = {
   "misc.photo.open": "그 사진을 열 수 없어요. 다른 사진을 시도해 보세요.",
   "misc.photo.small":
     "그 사진을 충분히 작게 만들 수 없어요. 다른 사진을 시도해 보세요.",
+
+  "misc.rotate.title": "기기를 가로로 돌려 주세요",
+  "misc.rotate.note": "TussleTails는 가로 화면으로 플레이해요.",
+  "misc.rotate.turn": "가로로 돌리기",
 };
 export default lines;

@@ -1,7 +1,27 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
-import { storyStage } from "../../packages/shared/src/story/catalog";
-import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import es from "../../apps/client/src/i18n/areas/story/es";
+import vi from "../../apps/client/src/i18n/areas/story/vi";
+import esMap from "../../apps/client/src/i18n/areas/storymap/es";
+import viMap from "../../apps/client/src/i18n/areas/storymap/vi";
+import type { RaidBossId } from "../../packages/shared/src/raid-roster";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
+import {
+  FRIENDSHIP_REWARDS,
+  FRIEND_LEVELS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
+import {
+  chestRef,
+  payoutOf,
+  stageRef,
+} from "../../packages/shared/src/story/rewards";
+import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
+import type { StarGoal } from "../../packages/shared/src/story/star-goals";
+import { rememberDelays } from "./asked-delays";
 import { expectNoFontFallback } from "./font-fallback";
 import {
   exposeBattleGame,
@@ -11,14 +31,16 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { FOUR_PRIZES } from "./story-four-prizes";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
  * A story stage's own results (story/story-results.ts), in place of a
  * match's: the stage, how it went, its three star goals with the met ones
  * lit and NEW on those this fight added, the time, what the first clear
- * paid, whether the stars are saved, and Play again (gold) beside Leave
- * (red). Started through the dev way in (story-stage-dev.ts); the
+ * paid, whether the stars are saved, and its two buttons: Continue (gold)
+ * and Play again after a win, Play again (gold) and Leave (red) after a
+ * loss. Started through the dev way in (story-stage-dev.ts); the
  * harness's rooms stand in for the stage's, and the server's
  * `story-result` is fired as the server sends it (story-finish.ts).
  */
@@ -29,25 +51,8 @@ const SIZES = [
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 
-const WORDS: Record<
-  string,
-  { cleared: string; lost: string; saving: string; saved: string; goal: string }
-> = {
-  es: {
-    cleared: "¡Fase superada!",
-    lost: "Esta vez no.",
-    saving: "Guardando tus estrellas…",
-    saved: "Estrellas guardadas.",
-    goal: "Gana todas las rondas",
-  },
-  vi: {
-    cleared: "Qua màn!",
-    lost: "Chưa được lần này.",
-    saving: "Đang lưu sao…",
-    saved: "Đã lưu sao.",
-    goal: "Thắng mọi hiệp",
-  },
-};
+/** The sheet's words, by language, from the game's own. */
+const WORDS = { es: { ...es, ...esMap }, vi: { ...vi, ...viMap } };
 
 /** The room `mode`, entered as the story stage `stageId`. */
 async function openStage(
@@ -59,6 +64,7 @@ async function openStage(
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__storyResultsGame");
+  await rememberDelays(page);
   const errors = await openHub(page);
   await page.evaluate(
     ({ stageId, mode }) => {
@@ -111,8 +117,8 @@ const read = (page: Page) =>
     const text = (s: string) =>
       sheet.querySelector<HTMLElement>(s)?.textContent?.trim() ?? "";
     const r = (el: Element) => el.getBoundingClientRect();
-    const again = sheet.querySelector("#story-again")!;
-    const out = sheet.querySelector("#story-leave")!;
+    const main = sheet.querySelector(".result-actions .btn-primary")!;
+    const other = sheet.querySelector(".result-actions .btn-secondary")!;
     return {
       kicker: text(".eyebrow"),
       heading: text("h2"),
@@ -132,9 +138,25 @@ const read = (page: Page) =>
       ),
       save: text(".story-save"),
       pay: text(".story-pay"),
+      // Gold each side of the main button's icon and words (its block is drawn
+      // 4 px in from the left and 8 px from the right: kit.css), in em.
+      goldRoom: (() => {
+        const words = new Range();
+        words.selectNodeContents(main);
+        const w = words.getBoundingClientRect();
+        const em = parseFloat(getComputedStyle(main).fontSize);
+        return Math.min(
+          (w.left - r(main).left - 4) / em,
+          (r(main).right - 8 - w.right) / em,
+        );
+      })(),
       sameSize:
-        Math.abs(r(again).height - r(out).height) < 1 &&
-        Math.abs(r(again).width - r(out).width) < 2,
+        Math.abs(r(main).height - r(other).height) < 1 &&
+        Math.abs(r(main).width - r(other).width) < 2,
+      buttons: Array.from(
+        sheet.querySelectorAll(".result-actions button"),
+        (b) => [b.id, b.textContent!.trim()],
+      ),
       matchSheet: !!document.querySelector("#arena-overlay #rematch"),
     };
   });
@@ -163,6 +185,9 @@ async function fillOf(page: Page, selector: string) {
   }, shot.toString("base64"));
 }
 
+const isGold = ([r, g, b]: number[]) => r! > 200 && g! > 160 && b! < 140;
+const isRed = ([r, g, b]: number[]) => r! > 170 && g! < 120 && b! < 140;
+
 const T2_PAY = payoutOf(
   stageRef("c1-t2"),
   storyStage("c1-t2")!.stage.firstClear,
@@ -185,11 +210,11 @@ for (const lang of ["es", "vi"] as const)
       );
       // Before the server's answer: the goals, unlit, and the stars saving.
       let look = await read(page);
-      expect(look.heading).toBe(WORDS[lang].cleared);
-      expect(look.save).toBe(WORDS[lang].saving);
+      expect(look.heading).toBe(WORDS[lang]["story.result.cleared"]);
+      expect(look.save).toBe(WORDS[lang]["story.result.saving"]);
       expect(look.matchSheet).toBe(false);
       expect(look.goals).toHaveLength(3);
-      expect(look.goals[1]).toBe(WORDS[lang].goal);
+      expect(look.goals[1]).toBe(WORDS[lang]["story.goal.everyRound"]);
       // A win always earns the first star: lit before the server says.
       expect(look.lit).toEqual([true, false, false]);
       // Saved: the clear and "every round" (the second star, new), the pay.
@@ -202,7 +227,7 @@ for (const lang of ["es", "vi"] as const)
         recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
       });
       await expect(overlay.locator(".story-save")).toHaveText(
-        WORDS[lang].saved,
+        WORDS[lang]["story.result.saved"],
       );
       await settle(page);
       look = await read(page);
@@ -213,19 +238,18 @@ for (const lang of ["es", "vi"] as const)
       expect(look.kicker).toMatch(/1/);
       expect(look.pay).toContain(T2_PAY.coins.toLocaleString("en-US"));
       await snap(page, info, `story-results-won-${lang}-${size.name}`);
-      // The sheet is ink, won or lost (is-dark): Play again is the gold
-      // block, as on a loss's sheet; Leave is red; one size.
-      const [ar, ag, ab] = await fillOf(page, "#story-again");
-      expect(ar).toBeGreaterThan(200);
-      expect(ag).toBeGreaterThan(160);
-      expect(ab).toBeLessThan(140);
-      const [lr, lg, lb] = await fillOf(page, "#story-leave");
-      expect(lr).toBeGreaterThan(170);
-      expect(lg).toBeLessThan(120);
-      expect(lb).toBeLessThan(140);
+      // The way on is gold, Play again beside it in cream; nothing is red.
+      expect(look.buttons).toEqual([
+        ["story-continue", WORDS[lang]["storymap.continue"]],
+        ["story-again", WORDS[lang]["story.result.again"]],
+      ]);
+      expect(isGold(await fillOf(page, "#story-continue"))).toBe(true);
+      const again = await fillOf(page, "#story-again");
+      expect(isGold(again) || isRed(again)).toBe(false);
       expect(look.sameSize).toBe(true);
+      expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
       // The goals read on the ink sheet (WCAG AA for their size), met and
-      // not; the stars won come in on their own beat, 150 ms apart.
+      // not; the stars won come in on their own beats.
       const board = await page.evaluate(() => {
         const rgb = (css: string) => {
           const c = document.createElement("canvas").getContext("2d")!;
@@ -253,14 +277,8 @@ for (const lang of ["es", "vi"] as const)
             return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           }),
           delays: Array.from(
-            sheet.querySelectorAll(".story-stars .is-lit"),
-          ).map(
-            (s) =>
-              s
-                .querySelector(".story-star-won")!
-                .getAnimations()[0]
-                ?.effect?.getTiming().delay,
-          ),
+            sheet.querySelectorAll(".story-stars .is-lit .story-star-won"),
+          ).map((star) => (window as any).__askedDelays.get(star)),
         };
       });
       for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
@@ -276,6 +294,62 @@ for (const lang of ["es", "vi"] as const)
       await expectNoFontFallback(page, `story results ${lang} ${size.name}`);
       await expectMarksWhole(page, `story results ${lang} ${size.name}`);
       await snap(page, info, `story-results-won-${lang}-${size.name}`);
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+/** The title has a line of its own, the pictures one row together under it. */
+for (const lang of ["en", "es", "vi"] as const)
+  for (const size of SIZES)
+    test(`four prizes on the results (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await browser.newPage({
+        viewport: { width: size.width, height: size.height },
+      });
+      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: "c1-t2",
+        encore: false,
+        status: "saved",
+        stars: 0b111,
+        seconds: 61,
+        recorded: {
+          stars: 0b111,
+          added: 0b111,
+          encore: false,
+          paid: [payoutOf(stageRef("c1-t2"), FOUR_PRIZES)],
+        },
+      });
+      const pay = page.locator("#arena-overlay .story-pay-row");
+      await expect(pay).toBeVisible();
+      await settle(page);
+      const at = await pay.evaluate((row) => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const pictures = [...row.querySelectorAll("[data-cosmetic]")].map(box);
+        const title = box(row.querySelector(".title-tag")!);
+        return {
+          pictures: pictures.length,
+          rows: new Set(pictures.map((p) => Math.round(p.top + p.height / 2)))
+            .size,
+          underTitle: pictures.every((p) => p.top >= title.bottom),
+          underCoins: title.top >= box(row.querySelector(".ui-price")!).bottom,
+        };
+      });
+      expect(at).toEqual({
+        pictures: 3,
+        rows: 1,
+        underTitle: true,
+        underCoins: true,
+      });
+      expect(
+        await layoutProblems(page, {
+          phone: size.phone,
+          inset: size.island ? ISLAND : undefined,
+        }),
+      ).toEqual([]);
+      await snap(page, info, `story-results-prizes-${lang}-${size.name}`);
       expect(errors).toEqual([]);
       await page.close();
     });
@@ -298,14 +372,176 @@ for (const lang of ["es", "vi"] as const)
     const overlay = page.locator("#arena-overlay .story-sheet");
     await expect(overlay).toHaveClass(/\bis-defeat\b/);
     const look = await read(page);
-    expect(look.heading).toBe(WORDS[lang].lost);
+    expect(look.heading).toBe(WORDS[lang]["story.result.lost"]);
     expect(look.lit).toEqual([false, false, false]);
     expect(look.pay).toBe("");
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    // Tried again in gold, or left in red (the sheet is ink, as a win's is).
+    expect(look.buttons).toEqual([
+      ["story-again", WORDS[lang]["story.result.again"]],
+      ["story-leave", WORDS[lang]["story.result.leave"]],
+    ]);
+    expect(isGold(await fillOf(page, "#story-again"))).toBe(true);
+    expect(isRed(await fillOf(page, "#story-leave"))).toBe(true);
+    expect(look.sameSize).toBe(true);
+    expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
     await expectNoFontFallback(page, `story results lost ${lang}`);
     await expectMarksWhole(page, `story results lost ${lang}`);
     await snap(page, info, `story-results-lost-${lang}-${size.name}`);
     expect(errors).toEqual([]);
+    await page.close();
+  });
+
+/** Everything the toast says while a story stage's sheet is up. */
+const watchToast = (page: Page) =>
+  page.evaluate(() => {
+    const said: string[] = ((window as any).__saidOverSheet = []);
+    const toast = document.getElementById("toast")!;
+    new MutationObserver(() => {
+      if (
+        toast.classList.contains("show") &&
+        document.querySelector("#arena-overlay .story-sheet")?.getClientRects()
+          .length
+      )
+        said.push(toast.textContent ?? "");
+    }).observe(toast, { attributes: true, childList: true });
+  });
+
+// On a small phone the shards' toast lay over "Stars saved" for its 4.5 s
+// (24 Dec 2026). The card lists them; a Mythical ready to unlock is told
+// once the sheet is left.
+test("no toast lies on a stage's results", async ({ browser }, info) => {
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  const errors = await openStage(page, SIZES[0]!, "vi", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(1);
+  await watchToast(page);
+  await tell(page, {
+    stageId: "c1-t2",
+    encore: false,
+    status: "saved",
+    stars: 0b111,
+    seconds: 13,
+    recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
+  });
+  /** The coins and shards now, as the server says them after the save. */
+  const paid = async (balance: number, shards: object) => {
+    await page.evaluate(
+      ({ balance, shards }) => {
+        const w = window as any;
+        w.__economyPatch = { balance, shards };
+        w.__sock.fire("economy-changed");
+      },
+      { balance, shards },
+    );
+    await expect(page.locator("#account-coins")).toContainText(
+      balance.toLocaleString("en-US"),
+    );
+  };
+  const { need } = MYTHIC_SHARDS;
+  await paid(2390, { lumoth: need, cindrake: 122 });
+  await paid(2391, { lumoth: need, cindrake: need });
+  await settle(page);
+  await snap(page, info, "story-results-no-toast-vi-667x375");
+  expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
+    [],
+  );
+  await page.locator("#story-continue").click();
+  const toast = page.locator("#toast");
+  await expect(toast).toHaveClass(/\bshow\b/);
+  await expect(toast).toContainText(`Cindrake ${need}/${need}`);
+  expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
+    [],
+  );
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+/**
+ * The longest goals chapters 2–7 ask for (story-goal-words.ts), three at a
+ * time as a stage has them, with the longest Keeper's words.
+ */
+const LONG_GOALS: { raid: RaidBossId; goals: StarGoal[] }[] = [
+  {
+    raid: "emberwing",
+    goals: [
+      { kind: "keeper-feat" },
+      { kind: "skill-hits", skill: "third-eye-ray", most: 2, inRound: true },
+      { kind: "answer-borrowed", times: 3 },
+    ],
+  },
+  {
+    raid: "somnara",
+    goals: [
+      { kind: "keeper-feat" },
+      { kind: "bank-gems", times: 3, kept: true },
+      { kind: "kos-within", kos: 2, seconds: 5 },
+    ],
+  },
+  {
+    raid: "prismatail",
+    goals: [
+      { kind: "pillars", times: 3 },
+      { kind: "first-try" },
+      { kind: "skill-hits", skill: "chestnut-mortar", most: 1, inRound: true },
+    ],
+  },
+];
+
+for (const lang of ["es", "vi"] as const)
+  test(`the longest goals read in full on a small phone (${lang})`, async ({
+    browser,
+  }, info) => {
+    const page = await browser.newPage({
+      viewport: { width: 667, height: 375 },
+    });
+    await openStage(page, SIZES[0]!, lang, "c1-t2", "ffa");
+    await push(page, `s.phase = "finished"; s.winner = "me";`);
+    for (const [i, { raid, goals }] of LONG_GOALS.entries()) {
+      await page.evaluate(
+        async ({ goals, raid }) => {
+          // @ts-expect-error served by the harness
+          const { giveGoals } = await import("/story-goals.ts");
+          giveGoals("c1-t2", goals, raid);
+        },
+        { goals, raid },
+      );
+      // The server's word draws the sheet again; every goal met and new,
+      // so each row carries its NEW tag too, its widest.
+      await tell(page, {
+        stageId: "c1-t2",
+        encore: false,
+        status: "saved",
+        stars: 0b111,
+        seconds: 80 + i,
+        recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
+      });
+      await settle(page);
+      const rows = await page.evaluate(() =>
+        Array.from(document.querySelectorAll(".story-goal-words")).map((w) => {
+          const lines = new Range();
+          lines.selectNodeContents(w);
+          const tops = new Set(
+            Array.from(lines.getClientRects()).map((r) => Math.round(r.top)),
+          );
+          const { top, bottom } = lines.getBoundingClientRect();
+          return { text: w.textContent ?? "", lines: tops.size, top, bottom };
+        }),
+      );
+      expect(rows).toHaveLength(3);
+      // Two goals of two lines each never read as one of four.
+      for (const [i, row] of rows.entries())
+        if (i) expect(row.top - rows[i - 1]!.bottom).toBeGreaterThanOrEqual(4);
+      for (const { text, lines } of rows) {
+        expect(text).not.toMatch(/story\.goal|\{/);
+        expect(lines, `${lang}: "${text}"`).toBeLessThanOrEqual(2);
+      }
+      const name = `story-results-goals-${lang}-${raid}`;
+      expect(await layoutProblems(page, { phone: true }), name).toEqual([]);
+      await expectNoFontFallback(page, name);
+      await expectMarksWhole(page, name);
+      await snap(page, info, name);
+    }
     await page.close();
   });
 
@@ -346,7 +582,7 @@ test("all three stars come in one by one and end lit, with the row's glow", asyn
   await openStage(page, SIZES[0]!, "vi", "c1-t2", "ffa");
   await push(page, `s.phase = "finished"; s.winner = "me";`);
   // Nothing is fetched while the stars come in: their sounds were fetched
-  // and decoded at start (sounds/sound-files.ts), their art is the sheet's own.
+  // and decoded behind the stage's loading screen (matchSounds), their art is the sheet's own.
   await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(1);
   // (The page's own icon, which the browser fetches when it is idle, is
   // the tab's, not the reveal's.)
@@ -442,8 +678,67 @@ test("Play again asks for the same stage, after leaving its room", async ({
   await page.close();
 });
 
+// "Stars saved" says leaving is safe. Beside the goals, a chest's card pushed
+// it under the sheet's end on a small phone (24 Dec 2026): it stands under
+// the goals, in sight, and nothing on that side moves as it changes.
+for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const)
+  test(`"stars saved" stays in sight under the goals (${lang})`, async ({
+    browser,
+  }, info) => {
+    const page = await browser.newPage({
+      viewport: { width: 667, height: 375 },
+    });
+    const errors = await openStage(page, SIZES[0]!, lang, "c1-t2", "ffa");
+    await push(page, `s.phase = "finished"; s.winner = "me";`);
+    await settle(page);
+    /** Where the left side's parts stand, and whether the line is in sight. */
+    const places = () =>
+      page.evaluate(() => {
+        const sheet = document.querySelector("#arena-overlay .story-sheet")!;
+        const box = (s: string) =>
+          sheet.querySelector(s)!.getBoundingClientRect();
+        const view = box(".panel-scroll"),
+          save = box(".story-save"),
+          goals = box(".story-goals"),
+          stars = box(".story-stars");
+        return {
+          // (To a tenth of a pixel: an edge is rounded to a 64th.)
+          tops: [stars.top, goals.top, save.top].map((n) => n.toFixed(1)),
+          middles: [stars, save].map((b) => (b.left + b.width / 2).toFixed(1)),
+          under: save.top >= goals.bottom,
+          inSight: save.bottom <= view.bottom && save.top >= view.top,
+        };
+      });
+    const saving = await places();
+    expect(saving).toMatchObject({ under: true, inSight: true });
+    await tell(page, {
+      stageId: "c1-t2",
+      encore: false,
+      status: "saved",
+      stars: 0b111,
+      seconds: 61,
+      recorded: {
+        stars: 0b111,
+        added: 0b111,
+        encore: false,
+        paid: [
+          payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+          payoutOf("chest:c1:6", { coins: 60 }),
+          payoutOf("chest:c1:12", { coins: 120 }),
+        ],
+      },
+    });
+    await expect(page.locator(".story-save.is-saved")).toHaveCount(1);
+    await settle(page);
+    await snap(page, info, `story-results-saved-line-${lang}`);
+    expect(await places()).toEqual(saving);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
 // A star chest this win opened gets its own card and beat after the stars
-// (chest-reveal.ts; docs/story-rewards.md): its card fades up, the closed
+// (chest-reveal.ts; docs/story-rewards.md): its card fades up, the ready
 // chest fades into the open one, its prizes come in; nothing blinks, and
 // at the end only the open chest shows. Checked at each size, in the two
 // longest languages' widths.
@@ -456,7 +751,10 @@ for (const size of SIZES)
     });
     const errors = await openStage(page, size, "vi", "c1-t2", "ffa");
     await push(page, `s.phase = "finished"; s.winner = "me";`);
-    const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
+    // The chapter's first chest, with what it really holds.
+    const [chapter] = STORY_CHAPTERS;
+    const [first] = chapter.chests;
+    const chest = payoutOf(chestRef(chapter.id, first.stars), first.reward);
     await tell(page, {
       stageId: "c1-t2",
       encore: false,
@@ -473,11 +771,12 @@ for (const size of SIZES)
     const card = page.locator("#arena-overlay .story-pay.is-chest");
     await expect(card).toHaveCount(1);
     // Its beat comes after all three stars' glow: every fade timed later.
-    const timing = await card.evaluate((c) =>
-      c
-        .getAnimations({ subtree: true })
-        .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
-    );
+    const timing = await card.evaluate((c) => {
+      const asked: WeakMap<Element, number> = (window as any).__askedDelays;
+      return [c, ...c.querySelectorAll("*")]
+        .filter((e) => asked.has(e))
+        .map((e) => asked.get(e)!);
+    });
     expect(timing.length).toBeGreaterThanOrEqual(4);
     expect(Math.min(...timing)).toBeGreaterThan(1500);
     await expect
@@ -495,20 +794,83 @@ for (const size of SIZES)
     expect(
       await card.evaluate((c) => ({
         card: getComputedStyle(c).opacity,
-        closed: getComputedStyle(c.querySelector(".story-chest-closed")!)
+        ready: getComputedStyle(c.querySelector(".chest-art.is-ready")!)
           .opacity,
-        open: getComputedStyle(c.querySelector(".story-chest-open")!).opacity,
+        open: getComputedStyle(c.querySelector(".chest-art.is-open")!).opacity,
       })),
-    ).toEqual({ card: "1", closed: "0", open: "1" });
+    ).toEqual({ card: "1", ready: "0", open: "1" });
     expect(
       await layoutProblems(page, {
         phone: size.phone,
         inset: size.island ? ISLAND : undefined,
       }),
     ).toEqual([]);
+    // All of it shows at once, the save line too: nothing left to scroll to.
+    expect(
+      await page
+        .locator("#arena-overlay .panel-scroll")
+        .evaluate((e) => e.scrollHeight - e.clientHeight),
+      "px of the sheet below its fold",
+    ).toBe(0);
     await expectNoFontFallback(page, `story chest vi ${size.name}`);
     await expectMarksWhole(page, `story chest vi ${size.name}`);
     await snap(page, info, `story-results-chest-vi-${size.name}`);
     expect(errors).toEqual([]);
     await page.close();
   });
+
+// A Keeper's end pays the most at once: its first clear, a title and its
+// note, with the friendships it raised under them (friend-ups.ts). At the
+// most, that is both leads' third hearts, each with its shards (one won as
+// it now, the other in an earlier chapter): the smallest phone shows the
+// row whole, in every chapter, with nothing to scroll to.
+for (const lang of ["es", "vi"] as const)
+  for (const { id, finale, leads } of STORY_CHAPTERS)
+    test(`${id}'s Keeper raises its leads' friendships, in sight (${lang})`, async ({
+      browser,
+    }, info) => {
+      const [size] = SIZES;
+      const page = await browser.newPage({
+        viewport: { width: size!.width, height: size!.height },
+      });
+      const errors = await openStage(page, size!, lang, finale, "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: finale,
+        encore: false,
+        status: "saved",
+        stars: 0b011,
+        seconds: 142,
+        recorded: {
+          stars: 0b011,
+          added: 0b011,
+          encore: false,
+          paid: [
+            payoutOf(stageRef(finale), storyStage(finale)!.stage.firstClear),
+            ...leads.flatMap((lead) =>
+              FRIEND_LEVELS.map((level) =>
+                payoutOf(friendRef(lead, level), FRIENDSHIP_REWARDS[level]),
+              ),
+            ),
+          ],
+        },
+      });
+      await expect(page.locator(".friend-row li")).toHaveCount(leads.length);
+      await settle(page);
+      await snap(page, info, `story-results-friends-${id}-${lang}`);
+      const row = await page.evaluate(() => {
+        const box = (s: string) =>
+          document
+            .querySelector(`#arena-overlay .story-sheet ${s}`)!
+            .getBoundingClientRect();
+        const at = box(".friend-row"),
+          view = box(".panel-scroll");
+        return { height: at.height, under: at.bottom - view.bottom };
+      });
+      expect(row.height).toBeLessThanOrEqual(22);
+      expect(row.under).toBeLessThanOrEqual(0);
+      expect(await layoutProblems(page, { phone: true })).toEqual([]);
+      await expectMarksWhole(page, `story-results-friends-${id}-${lang}`);
+      expect(errors).toEqual([]);
+      await page.close();
+    });

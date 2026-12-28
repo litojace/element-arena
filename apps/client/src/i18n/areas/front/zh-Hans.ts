@@ -21,14 +21,17 @@ const lines: Lines<typeof front> = {
   "front.quick.repair": "修复",
   "front.replaced.title": "账号正在别的设备上玩",
   "front.replaced.text":
-    "这个账号刚在另一台设备或标签页打开。同一时间只能有一个游戏会话。",
+    "这个账号刚在另一台设备或标签页打开。一个账号同一时间只能在一处玩。",
   "front.replaced.note": "在这里继续，另一台设备上的游戏会暂停。",
   "front.replaced.here": "在这台设备上玩",
   "front.otherAccount": "换个账号",
   "front.checking": "正在检查账号…",
-  "front.connectingPlaza": "正在连接 Elemental Plaza…",
+  "front.connectingPlaza": "正在连接元素广场…",
   "front.error": "没能加载你的资料。检查一下网络再试试。",
   "front.retry": "再试一次",
+  "front.suspended.title": "这个账号已被停用",
+  "front.suspended.text":
+    "你不能用它玩游戏，但仍可以注销它，里面的一切也会一并删除。",
   "front.unavailable": "暂时无法登录，请稍后再试。",
   "front.invite": "你被邀请进入房间 {room}。登录或注册账号就能加入。",
   "front.lead": "十八位元素英雄。一座热闹的广场。你的下一个对手已经在这儿了。",
@@ -71,7 +74,7 @@ const lines: Lines<typeof front> = {
   "front.curtain.barWaiting": "等待游戏服务器",
   "front.curtain.account": "正在检查账号…",
   "front.curtain.profile": "正在加载个人资料…",
-  "front.curtain.plaza": "正在进入 Elemental Plaza…",
+  "front.curtain.plaza": "正在进入元素广场…",
   "front.curtain.fighter": "正在准备你的英雄…",
   "front.curtain.lobby": "正在布置大厅…",
 };

@@ -459,6 +459,7 @@ function friendRow(f: Friend, d: FriendsData, view: FriendsView, now: number) {
   const busy = waiting(view, f.id);
   const seen = f.online ? null : seenDate(f.lastOnline);
   const status = friendStatus(f, now);
+  const action = f.online ? friendAction(f, d) : null;
   const subHtml = seen
     ? `<time datetime="${seen.toISOString()}">${esc(status)}</time>`
     : undefined;
@@ -538,12 +539,12 @@ function friendRow(f: Friend, d: FriendsData, view: FriendsView, now: number) {
   }</div>`;
   return rowShell({
     id: f.id,
-    cls: `${f.online ? "is-online" : "is-offline"}${pinned ? " is-pinned" : ""}`,
+    cls: `${f.online ? "is-online" : "is-offline"}${action === "join" ? " is-joinable" : ""}${pinned ? " is-pinned" : ""}`,
     lead: portrait(f, presenceOf(f)),
     name: f.name,
     sub: status,
     subHtml,
-    acts: actionButton(f.online ? friendAction(f, d) : null, f, view) + more,
+    acts: actionButton(action, f, view) + more,
     extra: opts,
   });
 }

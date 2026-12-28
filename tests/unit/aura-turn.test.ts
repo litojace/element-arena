@@ -19,14 +19,10 @@ describe("auraTurn", () => {
   });
 
   it("drives every aura's orbiting items and the Legendary marks, with no speed of their own", () => {
-    for (const file of ["collection-fx.ts", "raid-aura-fx.ts"]) {
-      const code = src(file);
-      expect(code).toMatch(
-        /const a = auraTurn\((c\.)?t\) \+ \(i \/ n\) \* TAU/,
-      );
-      // No orbit angle from a per-aura speed any more.
-      expect(code).not.toMatch(/t \/ speed/);
-    }
+    const code = src("founder-aura-fx.ts");
+    expect(code).toMatch(/const a = auraTurn\(c\.t\) \+ \(i \/ n\) \* TAU/);
+    // No orbit angle from a per-aura speed any more.
+    expect(code).not.toMatch(/t \/ speed/);
     expect(src("epic-signature-fx.ts")).toMatch(/const rot = auraTurn\(t\);/);
   });
 });

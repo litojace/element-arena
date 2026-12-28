@@ -5,7 +5,6 @@ import {
   entranceReach,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
-import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import {
   stepParticle,
   type FxParticle,
@@ -22,9 +21,9 @@ import { REWARD_ITEMS } from "../../packages/shared/src/journey";
  *
  * What must show whole: a column of light (a beam: it stands its whole
  * life at one height), and at the still a catalogue tile draws (0.2 s,
- * FROZEN_AT) every shockwave, ring and falling ribbon, and the Gift box's
- * lid and bow. Sparks, stars, leaves, confetti and steam may fly out of the
- * tile: that is a burst.
+ * FROZEN_AT) every shockwave, ring and falling ribbon. Sparks and stars may
+ * fly out of the tile: that is a burst. The drawn scenes' own check is
+ * drawn-entrance.test.ts.
  */
 const STILL = 0.2;
 const STEP = 0.05;
@@ -76,7 +75,7 @@ const entrances = [
 function play(id: string, until: number) {
   let ps: P[] = [];
   const emit = (p: FxParticle) => ps.push({ ...p, age: 0 });
-  if (!playCollectionEntrance(emit, id, 0, 0, 1)) rigEntrance(emit, id, 0, 0);
+  playCollectionEntrance(emit, id, 0, 0, 1);
   const started = [...ps];
   for (let t = 0; t < until - 1e-6; t += STEP) {
     for (const p of ps) stepParticle(p, STEP);
@@ -89,8 +88,9 @@ describe("entrance thumbnails", () => {
   it("cover every entrance sold or earned", () => {
     expect(entrances.length).toBeGreaterThanOrEqual(20);
     for (const id of entrances) {
+      // Drawn (drawn-entrance.test.ts frames it), or a burst.
       const { started } = play(id, 0);
-      expect(started.length, id).toBeGreaterThan(0);
+      expect(id in DRAWN_ENTRANCES || started.length > 0, id).toBe(true);
     }
   });
 
@@ -121,20 +121,6 @@ describe("entrance thumbnails", () => {
     }
   });
 
-  it("show the Gift box's lid and bow whole as they pop off", () => {
-    // The box stands at the still (collection-fx.ts candy-entrance); its
-    // lid and bow fly up off it, and its confetti may fly out of the tile.
-    const reach = entranceReach("candy-entrance");
-    const top = -reach.h * reach.feet;
-    for (let run = 0; run < 12; run++)
-      for (const p of play("candy-entrance", STILL).now)
-        if (p.shape !== "confetti")
-          expect(
-            p.y - p.size,
-            `${p.shape} at ${p.x.toFixed(0)},${p.y.toFixed(0)}`,
-          ).toBeGreaterThanOrEqual(top);
-  });
-
   it("keep the usual frame unless a burst needs more, and never shrink it", () => {
     for (const id of entrances) {
       const r = entranceReach(id);
@@ -145,9 +131,8 @@ describe("entrance thumbnails", () => {
       );
       expect(r.w, id).toBeGreaterThanOrEqual(ENTRANCE_FRAME.w);
     }
-    // Skyfall shows its whole column, from the sky to the ice.
+    // Skyfall shows its drapes whole, from the sky to the floor.
     const sky = entranceReach("borealis-entrance");
-    expect(sky.h * sky.feet).toBeGreaterThanOrEqual(144);
-    expect(entranceReach("garden-entrance")).toBe(ENTRANCE_FRAME);
+    expect(sky.h * sky.feet).toBeGreaterThanOrEqual(163);
   });
 });

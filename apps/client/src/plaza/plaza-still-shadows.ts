@@ -5,7 +5,9 @@
  * the champions (owner, 21 Dec: "Bóng của tất cả vật thể của plaza m cho
  * nó đi theo mặt trời chiếu từ trên xuống ... Cho hợp với bóng của
  * tướng"), so each shadow is an ellipse centred under the thing, as wide
- * as what stands above it, the same by day and by night.
+ * as what stands above it, the same by day and by night. A house is square,
+ * so its shadow is too, along the lines of its walls (owner,
+ * 22 Dec, of the ellipses that stuck out past the houses like plates).
  *
  * The painted ground bakes them in (plaza-ground-paint.ts paintBg) with the
  * one shadow recipe (hub-art/gfx.ts `shadow`), so the scene no longer
@@ -22,7 +24,8 @@ import {
   PLAZA_BUSHES,
   PLAZA_ROCKS,
 } from "../../../../packages/shared/src/plaza";
-import { GFX } from "../hub-art/gfx";
+import { PLAZA_SHADOW_ALPHA } from "../ground";
+import { GFX, HOUSE_PLAN } from "../hub-art/gfx";
 import { PLAZA_SCALE } from "./plaza-surround";
 
 /** One still thing's shadow on the ground: centre and radii (world px). */
@@ -35,7 +38,7 @@ export interface StillShadow {
 
 const HK = PLAZA_SCALE.house;
 
-/** Every still thing's shadow, from the shared layout. */
+/** Every round still thing's shadow, from the shared layout. */
 export function stillShadows(): StillShadow[] {
   return [
     ...PLAZA_TREES.map((t) => ({
@@ -51,16 +54,56 @@ export function stillShadows(): StillShadow[] {
     ...PLAZA_FLOODLIGHTS.map((f) => ({ x: f.x, y: f.y + 2, rx: 18, ry: 7 })),
     { x: PLAZA_BOARD.x, y: PLAZA_BOARD.y + 2, rx: 72, ry: 12 },
     { x: PLAZA_LEADER.x, y: PLAZA_LEADER.y + 3, rx: 88, ry: 14 },
-    ...PLAZA_HOUSES.map((h) => ({
-      x: h.x,
-      y: h.y + 4,
-      rx: 110 * HK,
-      ry: 22 * HK,
-    })),
   ];
+}
+
+/** How far a house's shadow shows past its walls (world px): to its sides,
+ * and in front, far enough to hold the pots by its door. */
+const HOUSE_SHADE = { side: 22, front: 16 };
+
+/**
+ * The shaded ground round each house (world px), corners from the front
+ * left: front left, front right, back right, back left, along the lines of
+ * its walls. `out` moves every side outward by that much.
+ */
+export function houseShadows(out = 0): [number, number][][] {
+  const { depth, slant } = HOUSE_PLAN;
+  return PLAZA_HOUSES.map((h) => {
+    const half = ((h.o.w ?? 150) / 2) * HK + HOUSE_SHADE.side + out,
+      front = h.y + HOUSE_SHADE.front + out,
+      dx = depth * HK,
+      back = h.y - depth * slant * HK - out;
+    return [
+      [h.x - half, front],
+      [h.x + half, front],
+      [h.x + half + dx, back],
+      [h.x - half + dx, back],
+    ];
+  });
+}
+
+/** The houses' shadows: as dark as every other, the rim eased over 3 px. */
+function paintHouseShadows(g: CanvasRenderingContext2D) {
+  const rims = [1.5, 0, -1.5],
+    a = 1 - (1 - PLAZA_SHADOW_ALPHA) ** (1 / rims.length);
+  g.fillStyle = `rgba(0,0,0,${a})`;
+  for (const out of rims)
+    for (const plan of houseShadows(out)) {
+      g.beginPath();
+      const [first, second] = plan as [[number, number], [number, number]];
+      g.moveTo((first[0] + second[0]) / 2, first[1]);
+      for (let i = 1; i <= plan.length; i++) {
+        const [x, y] = plan[i % plan.length]!,
+          [nx, ny] = plan[(i + 1) % plan.length]!;
+        g.arcTo(x, y, nx, ny, 9 + out);
+      }
+      g.closePath();
+      g.fill();
+    }
 }
 
 /** Stamp every still thing's shadow on the ground being painted. */
 export function paintStillShadows(g: CanvasRenderingContext2D) {
   for (const o of stillShadows()) GFX.shadow(g, o.x, o.y, o.rx, o.ry);
+  paintHouseShadows(g);
 }

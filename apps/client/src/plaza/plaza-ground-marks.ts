@@ -16,12 +16,18 @@ export interface GroundMarked {
   /** Height in the air: the shadow shrinks as it rises. */
   z: number;
   character?: string | null;
+  /** The Aura worn: your rings lie outside it. */
+  aura?: string | null;
 }
 
 /** Radii (Plaza px, before the footprint): the shadow, your ring, the buff's. */
 export const SHADOW_R = 24;
 export const YOU_RING_R = 29;
 export const BUFF_RING_R = 36;
+/** With an Aura on, both your rings lie this much further out, clear of its
+ *  edge: at 29 the gold ran over it and hid Halo's rainbow (23 Dec 2026).
+ *  Without one they stay close to the feet. */
+export const AURA_RING_ROOM = 4;
 /** The rainbow ring round someone a rainbow gift box lit (plaza-gifts.ts). */
 export const GIFT_RING_R = 30;
 
@@ -49,14 +55,16 @@ export function drawGroundMarks(
   g.ellipse(shadow.x, shadow.y, shadow.rx, shadow.ry, 0, 0, 7);
   g.fill();
   if (!mine.me) return;
-  const ring = onPlazaGround(b, YOU_RING_R);
+  // Read from the Aura each frame: they change together, in one frame.
+  const room = b.aura ? AURA_RING_ROOM : 0;
+  const ring = onPlazaGround(b, YOU_RING_R + room);
   g.strokeStyle = mine.buff > 0 ? "#ffd84a" : "#ffd65b";
   g.lineWidth = 2.5;
   g.beginPath();
   g.ellipse(ring.x, ring.y, ring.rx, ring.ry, 0, 0, 7);
   g.stroke();
   if (mine.buff > 0) {
-    const outer = onPlazaGround(b, BUFF_RING_R);
+    const outer = onPlazaGround(b, BUFF_RING_R + room);
     g.strokeStyle = `rgba(255,216,74,${0.4 + 0.3 * Math.sin(mine.time * 10)})`;
     g.beginPath();
     g.ellipse(outer.x, outer.y, outer.rx, outer.ry, 0, 0, 7);

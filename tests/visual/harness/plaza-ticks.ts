@@ -21,20 +21,45 @@ export const PLAZA_CATCH_UP_MS = 10_000;
  * missed tick plays that time as the real server would have.
  *
  * Past PLAZA_CATCH_UP_MS (a clock a test moved on), one step, as before.
+ *
+ * `beforeTick` runs before each tick, the caught-up ones too, with its time:
+ * what a test holds still (holdBite) must stay held all through a gap.
  */
 export function plazaTicker(
   world: PlazaWorld,
   fire: (e: PlazaEvents[number]) => void,
+  beforeTick: (at: number) => void = () => {},
 ) {
+  const step = (at: number) => {
+    beforeTick(at);
+    for (const e of world.step(1 / PLAZA.tick, at)) fire(e);
+  };
   const tick = 1000 / PLAZA.tick;
   let steppedTo: number | null = null;
   return (now: number) => {
     if (steppedTo !== null && now - steppedTo <= PLAZA_CATCH_UP_MS)
-      for (let at = steppedTo + tick; at < now; at += tick)
-        for (const e of world.step(1 / PLAZA.tick, at)) fire(e);
-    for (const e of world.step(1 / PLAZA.tick, now)) fire(e);
+      for (let at = steppedTo + tick; at < now; at += tick) step(at);
+    step(now);
     steppedTo = now;
   };
+}
+
+/**
+ * A fish that has bitten `key`'s line, not yet hooked, bites as if at `at`
+ * (ms): called before every tick, it never swims off. Held only once for a
+ * whole gap, a fish that bit early in it was gone by its end, before the page
+ * had drawn a frame ("idle" for "bite" on CI, 27 Dec).
+ */
+export function holdBite(world: PlazaWorld, key: string, at: number) {
+  const line = (
+    world as unknown as {
+      visitors: Map<
+        string,
+        { line: { bitAt: number | null; hookedAt: number | null } | null }
+      >;
+    }
+  ).visitors.get(key)?.line;
+  if (line && line.bitAt !== null && line.hookedAt === null) line.bitAt = at;
 }
 
 /** The server's tick (ms). */

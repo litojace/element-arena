@@ -3,8 +3,8 @@ import type { Lines } from "../../define";
 import type { battle } from "./en";
 
 const lines: Lines<typeof battle> = {
-  "battle.float.gems.one": "+{n} NGỌC ĐÃ CẤT",
-  "battle.float.gems.other": "+{n} NGỌC ĐÃ CẤT",
+  "battle.float.gems.one": "+{n} ĐÁ QUÝ ĐÃ CẤT",
+  "battle.float.gems.other": "+{n} ĐÁ QUÝ ĐÃ CẤT",
   "battle.float.ult": "+{n}% TUYỆT CHIÊU",
   "battle.float.combo": "COMBO {name}!",
   "battle.float.ex": "EX {name}!",
@@ -45,9 +45,10 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "Chọn một tướng là trận đấu lại bắt đầu luôn.",
 
   "battle.prism.turn": "Xoay gương",
-  "battle.prism.turn.title": "Đánh vào chiếc gương gần đó để xoay nó 45°",
-  "battle.prism.away": "Nhìn đi chỗ khác",
-  "battle.prism.away.title": "Giữ để ngắm tránh khỏi Prismell khi nó Chói Lòa",
+  "battle.prism.turn.title":
+    "Xoay chiếc gương gần đó 45°. Đánh thường không làm nó xoay đâu",
+  "battle.prism.away": "Quay mặt",
+  "battle.prism.away.title": "Giữ để quay mặt khỏi Prismell khi nó Chói Lòa",
 
   "battle.twins.group": "Chọn ngắm vào bé nào",
   "battle.twins.target": "Ngắm {name}",
@@ -60,7 +61,7 @@ const lines: Lines<typeof battle> = {
   "battle.twins.health": "Máu của {name}",
   "battle.twins.stagger": "Choáng của {name}",
 
-  "battle.dream.tide": "Ô tỉnh: gọi nó",
+  "battle.dream.tide": "Ô còn thức: báo đi",
   "battle.dream.lucid": "Gợi ý mộng",
   "battle.dream.revealed": "Giấc mơ đã lộ",
   "battle.dream.half": "Nửa của bạn",
@@ -69,9 +70,9 @@ const lines: Lines<typeof battle> = {
   "battle.dream.backwards.title": "Đọc từ phải sang trái",
   "battle.dream.hidden": "bị ẩn",
   "battle.dream.seconds": "Còn {seconds} giây",
-  "battle.dream.call": "gọi",
-  "battle.dream.callGroup": "Gọi một ký hiệu cho đội",
-  "battle.dream.callRune": "Gọi {rune} ({n})",
+  "battle.dream.call": "báo",
+  "battle.dream.callGroup": "Báo một rune cho đội",
+  "battle.dream.callRune": "Báo {rune} ({n})",
 
   "battle.guide.ultReady": "TUYỆT CHIÊU SẴN SÀNG",
   "battle.guide.meter": "⅓ THANH",
@@ -82,7 +83,7 @@ const lines: Lines<typeof battle> = {
   // Rite cards: the kind of change, beside the tier.
   "battle.rite.effect.transform": "Chiêu mới",
   "battle.rite.effect.status": "Hiệu ứng mới",
-  "battle.rite.effect.damage": "Dame",
+  "battle.rite.effect.damage": "Sát thương",
   "battle.rite.effect.cooldown": "Hồi chiêu",
   "battle.rite.effect.area": "Phạm vi",
   "battle.rite.effect.reach": "Tầm & tốc độ",
@@ -96,5 +97,6 @@ const lines: Lines<typeof battle> = {
   "battle.seconds.one": "{n} giây",
   "battle.seconds.other": "{n} giây",
   "battle.nameplate.you": "{name} · BẠN",
+  "battle.target": "Bia tập",
 };
 export default lines;

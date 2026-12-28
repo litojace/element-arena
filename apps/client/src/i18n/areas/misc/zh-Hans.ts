@@ -13,7 +13,7 @@ const lines: Lines<typeof misc> = {
   "misc.pwa.asking": "新版本已就绪。更新只要几秒钟。",
   "misc.pwa.ready": "更新已就绪 · 关闭菜单回到大厅或广场后就能安装。",
   "misc.pwa.afterPractice": "练习后更新",
-  "misc.pwa.afterMatch": "本局结束后更新",
+  "misc.pwa.afterMatch": "对战结束后更新",
   "misc.pwa.installOff": "暂时无法安装应用。在浏览器里照样能玩。",
   "misc.pwa.installed": "TussleTails 已安装。从主屏幕打开吧。",
   "misc.pwa.noProblem": "没问题。随时都可以把它添加到主屏幕。",
@@ -68,7 +68,7 @@ const lines: Lines<typeof misc> = {
   "misc.invite.play": "{name} 邀请你一起玩",
   "misc.invite.party": "{name} 邀请你加入TA的队伍",
   "misc.invite.partyOf": "{name} 邀请你加入 {leader} 的队伍",
-  "misc.invite.partyNote": "先在大厅站一起，再开玩",
+  "misc.invite.partyNote": "先在大厅聚一聚，再开打",
   "misc.invite.joinParty": "加入队伍",
   "misc.invite.joinRoom": "加入房间",
   "misc.invite.joining": "正在加入…",
@@ -84,7 +84,7 @@ const lines: Lines<typeof misc> = {
   "misc.invite.ready": "准备好了",
   "misc.invite.askTitle": "入队申请",
   "misc.invite.ask": "{name} 想加入你的队伍",
-  "misc.invite.askNote": "TA会和你一起站在大厅",
+  "misc.invite.askNote": "TA 会来大厅和你会合",
   "misc.invite.accepting": "正在接受…",
 
   "misc.rank.unrankedLabel": "你的段位：未定级",
@@ -103,14 +103,14 @@ const lines: Lines<typeof misc> = {
   "misc.share.victory": "胜利 {mine}–{best}",
   "misc.share.foughtHard": "拼尽全力 {mine}–{best}",
   "misc.share.won":
-    "我刚在 TussleTails 里以 {mine}–{best} 赢了 {versus}。你觉得你能赢我吗？",
+    "我刚在 TussleTails 里以 {mine}–{best} 赢了 {versus}。你能赢我吗？",
   "misc.share.wonWith":
-    "我刚在 TussleTails 里用 {fighter} 以 {mine}–{best} 赢了 {versus}。你觉得你能赢我吗？",
+    "我刚在 TussleTails 里用 {fighter} 以 {mine}–{best} 赢了 {versus}。你能赢我吗？",
   "misc.share.lost":
-    "在 TussleTails 里和 {versus} 打得好接近（{mine}–{best}）。来跟我再战！",
+    "在 TussleTails 里和 {versus} 打得难解难分（{mine}–{best}）。再来一场？",
   "misc.share.you": "你",
   "misc.share.stats": "{dmg} 伤害 · {kos} 击倒",
-  "misc.share.statsRounds": "{rounds} 回合 · {dmg} 伤害 · {kos} 击倒",
+  "misc.share.statsRounds": "{rounds} 局 · {dmg} 伤害 · {kos} 击倒",
   "misc.share.mvp": "{stats} · MVP",
   "misc.share.playFree": "免费玩 · {site}",
   "misc.share.scan": "扫码来玩",
@@ -129,17 +129,17 @@ const lines: Lines<typeof misc> = {
 
   "misc.app.outTitle": "新版本来啦",
   "misc.app.outText":
-    "TussleTails {version} 已上架 App Store，带来最新的斗士、技能和修复。你的金币和进度都会保留。",
+    "TussleTails {version} 已上架 App Store，带来最新的英雄、技能和修复。你的金币和进度都会保留。",
   "misc.app.update": "更新",
   "misc.app.comingTitle": "更新在路上",
   "misc.app.comingText":
-    "游戏有了这个版本的应用还不认识的新技能。你可以继续玩，但对战中看不到它们。新版应用很快就来。",
-  "misc.beta.kicker": "iPhone 测试版",
-  "misc.beta.title": "当应用来玩",
-  "misc.beta.text":
-    "iPhone 版 TussleTails 正在 TestFlight（Apple 用来测试新应用的 App）上公测，名额 {places} 个。同一账号，同一进度：从 App Store 安装 TestFlight，然后加入。",
-  "misc.beta.join": "加入测试",
-  "misc.beta.notNow": "以后再说",
+    "游戏出了新技能，这个版本的应用还显示不了。你可以继续玩，但对战中看不到这些技能。新版应用很快就来。",
+  "misc.iphoneApp.kicker": "现已上线",
+  "misc.iphoneApp.title": "应用来啦！",
+  "misc.iphoneApp.text":
+    "TussleTails 的 iPhone 和 iPad 版已登陆 App Store，免费下载。登录你的账号，进度跟着你走。还是游客？记得先保存账号哦。",
+  "misc.iphoneApp.get": "获取应用",
+  "misc.iphoneApp.notNow": "以后再说",
 
   "misc.appIcon.failed": "应用图标没换成：{reason}。",
   "misc.appIcon.tryAgain": "再试一次",
@@ -161,12 +161,12 @@ const lines: Lines<typeof misc> = {
   "misc.price.shards": "虚空碎片",
 
   "misc.moved.room": "游戏已更新到新版本：请重新打开或加入房间。",
-  "misc.records.failed": "这局没能存进你的战绩。",
+  "misc.records.failed": "这场对战没能存进你的战绩。",
   "misc.credits.title": "制作名单",
-  "misc.credits.tagline": "来自 Elemental Plaza 的实时生物对决。",
+  "misc.credits.tagline": "来自元素广场的实时生物对决。",
   "misc.credits.world": "生物与世界",
   "misc.credits.worldText":
-    "{n} 只原创生物，每只都是带关节和阴影的矢量骨架，有正面、背面和侧面视角，还有广场和斗技场。",
+    "{n} 只原创生物，每只都是带关节和阴影的矢量骨架，有正面、背面和侧面视角，还有广场和竞技场。",
   "misc.credits.music": "音乐",
   "misc.credits.musicText":
     "原创音乐，使用 {vcsl} 和 {vsco} 的乐器录音演奏（CC0 公有领域）。",
@@ -175,6 +175,10 @@ const lines: Lines<typeof misc> = {
   "misc.photo.pick": "选一张照片（图片文件）。",
   "misc.photo.big": "这张照片超过 10 MB。换一张小点的吧。",
   "misc.photo.open": "这张照片打不开。换一张试试。",
-  "misc.photo.small": "这张照片缩不到够小。换一张试试。",
+  "misc.photo.small": "这张照片压缩后还是太大。换一张试试。",
+
+  "misc.rotate.title": "把设备横过来",
+  "misc.rotate.note": "TussleTails 需要横屏游玩。",
+  "misc.rotate.turn": "一键横屏",
 };
 export default lines;

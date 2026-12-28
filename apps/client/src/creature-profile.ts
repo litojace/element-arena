@@ -445,7 +445,6 @@ export function creatureProfile(
           "M126 86Q125 60 102 56Q82 50 69 64Q61 74 63 88Q61 94 58 97Q56 100 60 102Q61 112 72 117Q93 128 114 115Q130 105 126 86Z",
           face,
         ) +
-        e(80, 93, 15, 16, p.dark, ' opacity=".2" stroke="none"') +
         path(
           "M63 104Q77 114 94 106Q91 117 77 118Q65 116 63 104Z",
           p.light,

@@ -2,10 +2,12 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "@arena/shared";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { quipWidth } from "../../apps/client/src/lobby-quips";
 import {
   COMICS,
+  comicById,
   COMIC_LINE_MAX,
   comicLines,
 } from "../../apps/client/src/story/comic/comics";
@@ -29,23 +31,34 @@ import {
   actorFrame,
   finalMood,
   moodAt,
+  motionEnds,
   cameraOf,
   panelMs,
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { isGuest } from "../../apps/client/src/story/comic/cast";
+import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
-import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import type {
+  ComicActor,
+  ComicPanel,
+} from "../../apps/client/src/story/comic/comic-types";
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
+
+/** A champion, or a guest with a file in cast/. */
+const isSpeaker = (who: string) => who in CHARACTERS || isGuest(who);
+/** The opening's page of this id. */
+const pageOf = (id: string) => comic.pages.find((p) => p.id === id)!;
 
 describe("reading a comic", () => {
   // Chapter 1's opening with its panels 2 and 3 on one page, as a comic
   // with a two-panel page: road (1 panel), wake (2), reply (1, asks), rock
   // (1, only after "…Is the rock okay?"). The shipped opening gives each
   // its own page; this keeps the reader tested on a page of several.
-  const [road, wake, burst, ...rest] = shipped.pages;
+  const [road, , wake, burst, ...rest] = shipped.pages;
   const comic = {
     ...shipped,
     pages: [
@@ -132,6 +145,20 @@ describe("the comics' data", () => {
         }
     }
   });
+  it("has a title of its own for each comic of a chapter, in every language", () => {
+    // The Notebook lists a chapter's comics by title: fifteen rows with the
+    // same words can't be told apart.
+    const shared = STORY_CHAPTERS.flatMap(({ id }) => {
+      const comics = COMICS.filter((c) => c.id.startsWith(`ch${id.slice(1)}.`));
+      return LOCALES.flatMap(({ id: lang }) => {
+        const titles = comics.map((c) => MESSAGES[lang][c.title]);
+        return titles
+          .filter((title, i) => titles.indexOf(title) !== i)
+          .map((title) => `${id} ${lang}: "${title}"`);
+      });
+    });
+    expect(shared).toEqual([]);
+  });
   it("is whole: speakers, pages, replies and sizes", () => {
     for (const c of COMICS) {
       expect(new Set(c.pages.map((p) => p.id)).size, c.id).toBe(c.pages.length);
@@ -151,21 +178,65 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(
-                CHARACTERS[a.who],
-                `${c.id} ${page.id} ${a.who}`,
-              ).toBeTruthy();
+              expect(isSpeaker(a.who), `${c.id} ${page.id} ${a.who}`).toBe(
+                true,
+              );
           for (const b of panel.bubbles ?? []) {
-            expect(CHARACTERS[b.who], `${c.id} ${b.line}`).toBeTruthy();
+            expect(isSpeaker(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }
       }
     }
   });
+  it("a bubble that names its speaker by place in the cast names the right one", () => {
+    // One more figure in a panel moves the others along, and the tail with it.
+    const wrong = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap((panel) =>
+          (panel.bubbles ?? [])
+            .filter(
+              (b) =>
+                b.from !== undefined && panel.actors?.[b.from]?.who !== b.who,
+            )
+            .map((b) => `${c.id}/${p.id}: ${b.line}`),
+        ),
+      ),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("counts a lettered sound written in each language among its lines", () => {
+    const panel = {
+      ...comic.pages[0].panels[0],
+      sounds: [
+        ...comic.pages[0].panels[0].sounds!,
+        {
+          ...comic.pages[0].panels[0].sounds![0],
+          text: { line: "story.ch1.title" as const },
+        },
+      ],
+    };
+    const lines = comicLines({
+      ...comic,
+      pages: [{ id: "x", panels: [panel] }],
+    });
+    // The plain letters ("hmmMMmm~") are not a line; the translated one is.
+    expect(lines).toEqual(["story.ch1.opening.place", "story.ch1.title"]);
+  });
+  it("each has its own id and a place on the trail: a stage in the catalog", () => {
+    const ids = COMICS.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const stages = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
+    for (const c of COMICS)
+      expect(stages, `${c.id}: place`).toContain(
+        "before" in c.place ? c.place.before : c.place.after,
+      );
+  });
   it("chapter 1 opens on the road, with Wombolder's two Lobby lines word for word", () => {
     expect(comic.pages.map((p) => p.id)).toEqual([
       "road",
+      "why",
       "wake",
       "burst",
       "reply",
@@ -178,6 +249,32 @@ describe("the comics' data", () => {
 
 describe("a panel playing (motion comic)", () => {
   const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
+  it("whoever stands in the scenery stands in a picture it has, inside it", () => {
+    for (const panel of panels)
+      for (const it of [...panel.actors, ...(panel.props ?? [])]) {
+        if (!("layer" in it) || !it.layer) continue;
+        const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
+        expect(
+          BACKDROPS[panel.backdrop].layers[it.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
+        const { x, bottom, height } = it.spot;
+        expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
+        expect(bottom + height, where).toBeLessThan(100);
+      }
+  });
+  it("a sound that stays by someone in the scenery has a picture to lie in", () => {
+    for (const panel of panels)
+      for (const s of panel.sounds ?? []) {
+        if (!s.layer) continue;
+        const where = `${panel.backdrop}, ${s.layer}: ${JSON.stringify(s.text)}`;
+        expect(
+          BACKDROPS[panel.backdrop].layers[s.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
+        expect(Math.min(s.x, 100 - s.x, s.bottom), where).toBeGreaterThan(0);
+      }
+  });
   it("every camera keeps its panel covered, start and end", () => {
     for (const panel of panels) {
       const cam = cameraOf(panel);
@@ -231,6 +328,28 @@ describe("a panel playing (motion comic)", () => {
     expect(moodAt(dizzyThenHappy, 0)).toBe("dizzy");
     expect(moodAt(dizzyThenHappy, 1300)).toBe("happy");
   });
+  it("bears its load with its head down, looks up at each lift, and goes back down", () => {
+    const ram: ComicActor = {
+      who: "cragmuff",
+      pose: "idle",
+      spot: { x: 0, bottom: 0, height: 1 },
+      bears: { lifts: [{ at: 1000, ms: 500 }] },
+    };
+    const down = (ms: number) => actorFrame(ram, ms, ms - 16, heldMove).bears!;
+    expect(down(0)).toBe(1);
+    expect(down(1000)).toBe(1);
+    expect(down(1460)).toBe(0);
+    expect(down(3000)).toBe(1);
+    // No jump on the way: it leans up and down.
+    for (let ms = 900; ms < 2200; ms += 16)
+      expect(Math.abs(down(ms) - down(ms - 16)), `${ms} ms`).toBeLessThan(0.08);
+    // Reduce motion shows it as it ends, its panel's motion lasts till then.
+    expect(actorFrame(ram, 1460, 1440, heldMove, true).bears).toBe(1);
+    // Nobody else bears anything.
+    expect(
+      actorFrame({ ...ram, bears: undefined }, 0, -1, heldMove).bears,
+    ).toBeUndefined();
+  });
   it("a walk-in walks from its side to its spot; a rise fades in from below", () => {
     const walker: ComicActor = {
       who: "you",
@@ -258,6 +377,78 @@ describe("a panel playing (motion comic)", () => {
       alpha: 1,
       dy: 0,
     });
+  });
+
+  it("drops a figure in from over the panel, faster and faster", () => {
+    const faller: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 30, height: 40 },
+      fall: { at: 1000, ms: 400 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(faller, ms, ms - 16, heldMove, still);
+    expect(at(900).alpha).toBe(0);
+    // Its lowest point starts on the panel's top edge.
+    expect(at(1000)).toMatchObject({ alpha: 1, dy: -(100 - 30) / 40 });
+    // Its shadow knows how high it is: faint at first, whole as it lands.
+    expect(at(1000).aloft).toBe(100 - 30);
+    expect(at(1400).aloft).toBeCloseTo(0);
+    const first = at(1200).dy - at(1000).dy,
+      second = at(1400).dy - at(1200).dy;
+    expect(second).toBeGreaterThan(first * 2);
+    expect(at(1400).dy).toBeCloseTo(0);
+    expect(at(5000).dy).toBeCloseTo(0);
+    // Reduce motion: it is there from its landing on, never on its way.
+    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
+  });
+
+  it("blinks a figure off where it stands, fading, and keeps it with Reduce motion", () => {
+    const hopper: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 20, height: 30 },
+      blinkOff: { at: 1000 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(hopper, ms, ms - 16, heldMove, still);
+    expect(at(999)).toMatchObject({ dx: 0, alpha: 1, speed: 0 });
+    expect(at(1100)).toMatchObject({ dx: 0, alpha: 0.5 });
+    expect(at(1200)).toMatchObject({ dx: 0, alpha: 0 });
+    expect(at(9000)).toMatchObject({ dx: 0, alpha: 0 });
+    // Its words still point at it: it never leaves.
+    expect(at(9000, true)).toMatchObject({ dx: 0, alpha: 1 });
+  });
+
+  it("counts a camera that starts late, and a fall, as motion to wait for", () => {
+    const panel: ComicPanel = {
+      backdrop: "heights-deck",
+      width: 1,
+      ms: 1000,
+      camera: {
+        from: { x: 0, y: 0, zoom: 1 },
+        to: { x: 0, y: 0, zoom: 2 },
+        ms: 1500,
+        at: 2400,
+      },
+      actors: [],
+    };
+    expect(motionEnds(panel)).toBe(3900);
+    expect(
+      motionEnds({
+        ...panel,
+        camera: undefined,
+        actors: [
+          {
+            who: "astrabun",
+            pose: "idle",
+            spot: { x: 50, bottom: 30, height: 40 },
+            fall: { at: 1000, ms: 400 },
+          },
+        ],
+      }),
+    ).toBe(1400);
   });
   it("Auto waits for the words to be read, longer for a longer line", () => {
     expect(readingMs("Bring it.")).toBeLessThan(
@@ -326,14 +517,15 @@ describe("a panel playing (motion comic)", () => {
     for (const s of road.sounds ?? [])
       expect(s.at ?? 0).toBeLessThan(firstWords);
     expect(road.shake!.at).toBeLessThan(firstWords);
-    // Its only words are the place's name: why you came is panel 2's.
+    // Its only words are the place's name: why you came is the next page's.
     expect(road.bubbles ?? []).toEqual([]);
     for (const { id: lang } of LOCALES)
       expect(
         MESSAGES[lang][road.caption as keyof (typeof MESSAGES)["en"]].length,
         lang,
       ).toBeLessThanOrEqual(20);
-    expect(comic.pages[1].panels[0].caption).toBe("story.ch1.opening.came");
+    expect(pageOf("why").panels[0].caption).toBe("story.ch1.opening.came");
+    expect(pageOf("wake").panels[0].caption).toBe("story.ch1.opening.blocked");
   });
 });
 
@@ -368,11 +560,11 @@ describe("the story flag", () => {
 
 describe("the comic's sounds", () => {
   it("are the game's own recipes, within the effects' limits", async () => {
-    const { COMIC_SOUNDS } =
-      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { COMIC_CUES } =
+      await import("../../apps/client/src/story/comic/cues");
     const { SFX_MAX_GAIN, SFX_MAX_LAYERS, SFX_MAX_SECONDS, sfxLength } =
       await import("../../apps/client/src/sfx");
-    for (const [cue, recipe] of Object.entries(COMIC_SOUNDS)) {
+    for (const [cue, { recipe }] of Object.entries(COMIC_CUES)) {
       expect(recipe.layers.length, cue).toBeLessThanOrEqual(SFX_MAX_LAYERS);
       expect(sfxLength(recipe), cue).toBeLessThanOrEqual(SFX_MAX_SECONDS);
       expect(recipe.gain ?? 1, cue).toBeLessThanOrEqual(SFX_MAX_GAIN);
@@ -382,13 +574,13 @@ describe("the comic's sounds", () => {
     }
   });
   it("the Vale's hum sits under the KRUMP, never over it", async () => {
-    const { COMIC_SOUNDS } =
-      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { COMIC_CUES } =
+      await import("../../apps/client/src/story/comic/cues");
     // Rough energy: gain² × level² × length, summed over layers. A long low
     // hum carries far more than it sounds (at +8 dB it was 11 dB over the
     // burst in a recording, 18 Dec).
-    const energy = (cue: keyof typeof COMIC_SOUNDS) => {
-      const r = COMIC_SOUNDS[cue];
+    const energy = (cue: keyof typeof COMIC_CUES) => {
+      const r = COMIC_CUES[cue].recipe;
       const g = (r.gain ?? 1) ** 2;
       return r.layers.reduce(
         (sum, l) => sum + g * (l.level ?? 1) ** 2 * l.length,
@@ -401,7 +593,7 @@ describe("the comic's sounds", () => {
   it("a panel plays a swish as it comes in, its cues, a pop per bubble, in order", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
-    const burst = comic.pages[2].panels[0];
+    const burst = pageOf("burst").panels[0];
     const cues = panelCues(burst);
     expect(cues[0]).toEqual([0, "turn", 1]);
     expect(cues.map(([, c]) => c)).toEqual([
@@ -414,6 +606,43 @@ describe("the comic's sounds", () => {
     expect(cues.map(([at]) => at)).toEqual(
       [...cues.map(([at]) => at)].sort((a, b) => a - b),
     );
+  });
+  it("Reduce motion drops only the sound of a motion it doesn't show", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    // Chapter 3's boat glides in to its oars; with Reduce motion it is there.
+    const panel = comicById("ch3.opening")!.pages.find(
+      (p) => p.id === "gardens",
+    )!.panels[0];
+    const names = (moving: boolean) =>
+      panelCues(panel, moving).map(([, cue]) => cue);
+    const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);
+    expect(oars).toHaveLength(1);
+    expect(names(true)).toContain(oars[0]);
+    expect(names(false)).toEqual(names(true).filter((c) => c !== oars[0]));
+  });
+  it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    const { comicCall } =
+      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { KEEPER_NOTES } =
+      await import("../../apps/client/src/story/comic/cues/notes");
+    const cues = panelCues({
+      ...pageOf("burst").panels[0],
+      bubbles: [],
+      cues: [
+        { at: 100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+        { at: 200, cue: "mm", cutAfter: 300 },
+      ],
+    }).slice(1);
+    const calls = cues.map(([, cue, volume, how]) =>
+      comicCall(cue, volume, how),
+    );
+    // FA is a fourth above DO.
+    expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
+    expect(calls[0].cut).toBeUndefined();
+    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
   });
   it("drops what was still to come on the next panel, a finish or a close", async () => {
     const { vi } = await import("vitest");
@@ -431,13 +660,14 @@ describe("the comic's sounds", () => {
           recordings.push(sound);
         },
         holdMusic: (on) => held.push(on),
+        prepareSounds: async () => {},
         prepare: () => {},
         cueSong: () => true,
         endSong: () => {},
       });
       // The song fades out while the comic is open.
       expect(held).toEqual([true]);
-      const burst = comic.pages[2].panels[0];
+      const burst = pageOf("burst").panels[0];
       cues.play(burst);
       expect(played).toEqual(["comic:turn"]);
       vi.advanceTimersByTime(400);
@@ -493,8 +723,8 @@ describe("the comic's song", () => {
       s = stepOn(shipped, s);
     }
     seen.push(songPage(shipped, s)?.id);
-    // road, wake: none; burst, reply: the burst's.
-    expect(seen).toEqual([undefined, undefined, "burst", "burst"]);
+    // road, why, wake: none; burst, reply: the burst's.
+    expect(seen).toEqual([undefined, undefined, undefined, "burst", "burst"]);
     expect(s.page).toBe(reply);
     // Back to the burst keeps it; back to Terradon ends it.
     s = stepBack(shipped, s);
@@ -581,38 +811,5 @@ describe("the comic's song", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("a bubble's tail", () => {
-  it("leans toward its speaker, left, right or below, its tip short of the head", async () => {
-    const { tailToward, TAIL_GAP } =
-      await import("../../apps/client/src/story/comic/comic-bubbles");
-    const box = { left: 200, top: 20, width: 160, height: 50 };
-    // skewX(a) puts the tip length·tan(a) px to the right of the root.
-    const tipOf = (t: { root: number; length: number; skew: number }) => ({
-      x: t.root + t.length * Math.tan((t.skew * Math.PI) / 180),
-      y: box.top + box.height + t.length,
-    });
-    for (const head of [
-      { x: 150, y: 140 }, // below, to the left
-      { x: 420, y: 140 }, // below, to the right
-      { x: 280, y: 120 }, // straight below
-    ]) {
-      const tail = tailToward(box, head);
-      const tip = tipOf(tail);
-      const toHead = Math.hypot(head.x - tip.x, head.y - tip.y);
-      expect(toHead, JSON.stringify(head)).toBeCloseTo(TAIL_GAP, 0);
-      // The tip lies on the line from the root to the head.
-      const root = { x: tail.root, y: box.top + box.height };
-      const cross =
-        (tip.x - root.x) * (head.y - root.y) -
-        (tip.y - root.y) * (head.x - root.x);
-      expect(Math.abs(cross), JSON.stringify(head)).toBeLessThan(1);
-      expect(tail.root).toBeGreaterThanOrEqual(box.left);
-      expect(tail.root).toBeLessThanOrEqual(box.left + box.width);
-    }
-    expect(tailToward(box, { x: 150, y: 140 }).skew).toBeLessThan(0);
-    expect(tailToward(box, { x: 420, y: 140 }).skew).toBeGreaterThan(0);
   });
 });

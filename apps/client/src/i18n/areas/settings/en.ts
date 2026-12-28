@@ -20,7 +20,8 @@ export const settings = {
   "settings.vibration": "Vibration",
   "settings.vibration.note": "Buzz when hits land.",
   "settings.motion": "Reduce motion",
-  "settings.motion.note": "Calmer fighters, effects and menus.",
+  "settings.motion.note":
+    "Calmer, not off: your aura, entrances and effects hold still and fade.",
 
   "settings.display": "Display",
   "settings.graphics": "Graphics",
@@ -30,11 +31,15 @@ export const settings = {
   "settings.graphics.note.high":
     "The living Plaza: animals, night glow and every light, sharp on high-resolution screens.",
   "settings.graphics.note.low":
-    "A lighter Plaza for older phones: no animals or night glow, as smooth as your phone can go. Battles keep every attack, telegraph and skill but draw fewer decorative sparks.",
+    "All attacks, warnings and your whole look stay. Sharpness, extra sparks and some Plaza scenery go.",
   "settings.graphics.note.auto":
-    "Starts on High. The Plaza switches to Low if it runs slowly; battles trim decorative sparks only while frames stay slow.",
+    "Picks for you. The Plaza goes to Low if it runs slowly, battles adapt on their own, and we'll tell you when Auto turns something down.",
   "settings.graphics.note.autoLow":
     "Auto picked {level} for the Plaza on this device ({why}). Battles adapt on their own. Pick High to try it again.",
+  "settings.graphics.lowered.battle":
+    "Auto lowered battle graphics a notch. Your look stays on.",
+  "settings.graphics.lowered.plaza":
+    "The Plaza ran slow, so Auto set it to Low. Change it in Settings.",
   "settings.graphics.why.gpu": "it draws without a graphics card",
   "settings.graphics.why.fps": "the Plaza ran at {fps} fps",
   "settings.graphics.why.slow": "it ran slowly",

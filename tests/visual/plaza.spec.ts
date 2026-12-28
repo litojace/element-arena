@@ -870,7 +870,9 @@ test("Jump and Dash work while the other thumb holds the joystick", async ({
       setInterval(() => {
         const b = w.__plazaWorld.bodyOf("local");
         if (b.air > 0) w.__peak.air++;
-        if (b.dash > 0) w.__peak.dash++;
+        // The dash's cooldown, which only a dash starts: the dash itself is
+        // 0.18 s, and one slow frame right after the tap hid all of it.
+        if (b.dashCd > 0) w.__peak.dash++;
       }, 10);
     });
     const peak = () => page.evaluate(() => ({ ...(window as any).__peak }));
@@ -1414,6 +1416,63 @@ test("the Plaza zooms with the wheel, the keys and a pinch", async ({
   }
 });
 
+// A pinch whose first finger lands on somebody opens their card, and the
+// second finger only closed it: the pinch was lost (1 of 16 full runs, 24 Dec,
+// when a townsperson strolled under the finger of the test above).
+test("a pinch zooms though its first finger lands on somebody", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1133, height: 744 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await ctx.newPage();
+    const errors = await openPlaza(page);
+    const seen = await page.evaluate(() => {
+      const plaza = (window as any).__plaza;
+      plaza.setZoom(1);
+      const cv = document.querySelector("#pz-cv")!,
+        card = document.querySelector<HTMLElement>("#pz-card")!;
+      const at = (type: string, pointerId: number, clientX: number) =>
+        cv.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId,
+            pointerType: "touch",
+            clientX,
+            clientY: 200,
+            bubbles: true,
+          }),
+        );
+      // Somebody stands under the first finger. All in one task: the
+      // server's next positions would walk them away.
+      const v = plaza.view(),
+        body = [...plaza.others.values()][0];
+      Object.assign(body, { x: v.x0 + 500 / v.z, y: v.y0 + 200 / v.z + 36 });
+      at("pointerdown", 11, 500);
+      const opened = !card.hidden;
+      at("pointerdown", 12, 600);
+      at("pointermove", 11, 450);
+      at("pointermove", 12, 650);
+      at("pointerup", 11, 450);
+      at("pointerup", 12, 650);
+      return {
+        opened,
+        closed: card.hidden,
+        zoom: plaza.view().z,
+        max: plaza.zoomRange().max,
+      };
+    });
+    expect(seen.opened, "the first finger opens the card").toBe(true);
+    expect(seen.closed, "the second finger closes it").toBe(true);
+    expect(seen.zoom).toBeCloseTo(seen.max, 3);
+    expect(errors).toEqual([]);
+  } finally {
+    await ctx.close();
+  }
+});
+
 // The world goes on past the Plaza's edge (plaza-surround*.ts): standing by
 // the north railing, the camera looks out over the river, whose water moves.
 test("past the north edge, the river flows", async ({ page }, info) => {
@@ -1483,6 +1542,10 @@ test("past the north edge, the river flows", async ({ page }, info) => {
 // the UTC clock), the event pill shows its countdown: it used to stay
 // hidden until the next shower, since only the "starts in" state unhid it.
 test("the event pill shows when you arrive mid-shower", async ({ page }) => {
+  // 40 to 72 s on CI, by the runner (main's full runs 50899513916,
+  // 50992496545 and 51025594854, 21 to 22 Dec): the suite's 90 s left a
+  // slow runner no room.
+  test.setTimeout(180_000);
   await page.clock.install({ time: new Date("2026-11-04T05:15:20Z") });
   const errors = await openPlaza(page);
   await page.clock.runFor(1500);
@@ -1817,10 +1880,12 @@ test("Nearby chat on the Plaza: the wheel sends quick chat, phrases pop over the
 // A champion skin's own effects, the Entrance slot when someone arrives and
 // the Victory slot when they dance (or score, or finish a lap), drawn on a
 // phone as in a match (plaza-cosmetics.ts).
+/** Draw calls in one frame behind a wearer that only a drawn scene makes. */
+const SCENE_CALLS = 150;
 test("the Plaza plays skins' effects, entrances and victories", async ({
   page,
 }, info) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await openPlaza(page);
   // Someone arrives while you're here (not the crowd you joined).
@@ -1838,15 +1903,30 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
       look: { entrance: "galaxy-entrance", victory: "galaxy-victory" },
     });
     Object.assign(w.__plazaWorld.bodyOf("nova"), { x: me.x + 110, y: me.y });
-    // The most particles Nova has had in the air, counted every frame from
-    // the moment it joins: the burst lasts about a second, and the looks
-    // below come 100 ms to a second apart, after another wait.
-    w.__novaMost = 0;
+    // Both scenes are drawn and shed no particles: what flies off Nova is its
+    // skin's own sparks, by chance none at all. So the calls on the layer
+    // behind it are counted, every frame from the moment it joins, and the
+    // most in one kept for each scene.
+    w.__novaDrew = { entrance: 0, victory: 0 };
+    let layer: any = null,
+      calls = 0;
     const count = () => {
-      const b: any = [...w.__plaza.others.values()].find(
+      const fx = [...w.__plaza.others.values()].find(
         (x: any) => x.name === "Nova",
-      );
-      w.__novaMost = Math.max(w.__novaMost, b?.sfx?.particles.length ?? 0);
+      )?.sfx;
+      // One at a time: an entrance still going would pass for the victory.
+      const scene =
+        fx?.greetAt != null ? "entrance" : fx?.cheerAt != null && "victory";
+      if (scene) w.__novaDrew[scene] = Math.max(w.__novaDrew[scene], calls);
+      calls = 0;
+      if (fx?.back && fx.back !== layer) {
+        layer = fx.back;
+        for (const [name, draw] of Object.entries<any>(layer))
+          layer[name] = (...args: unknown[]) => {
+            calls++;
+            return draw(...args);
+          };
+      }
       requestAnimationFrame(count);
     };
     requestAnimationFrame(count);
@@ -1861,7 +1941,7 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
             greeted: !!b.greeted,
             entrance: b.entrance,
             victory: b.victory,
-            particles: b.sfx?.particles.length ?? 0,
+            entering: b.sfx?.greetAt != null,
             cheering: b.sfx?.cheerAt != null,
             sprite: !!b.img?.sprite,
           }
@@ -1887,7 +1967,7 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
               sprite: !!b.img?.sprite,
               greetWaiting: !!b.sfx?.greet,
               particles: b.sfx?.particles.length ?? null,
-              most: w.__novaMost,
+              drew: w.__novaDrew,
               fullFx: w.__plaza.fullFx().has(b),
               far: far(b),
               sinceArrivedMs: Math.round(performance.now() - (b.arrived ?? 0)),
@@ -1901,6 +1981,19 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
         health: w.__plaza.health(),
       });
     });
+  /** That scene showed: its busiest frame has far more draw calls than the
+   *  skin's own effects make there (SCENE_CALLS). A renderer at two frames a
+   *  second took over 10 s to have Nova's picture and start its entrance. */
+  const sceneDrawn = (scene: "entrance" | "victory") =>
+    expect
+      .poll(() => page.evaluate((s) => (window as any).__novaDrew[s], scene), {
+        timeout: 25_000,
+      })
+      .toBeGreaterThan(SCENE_CALLS)
+      .catch(async (e: Error) => {
+        e.message += `\n${await why()}`;
+        throw e;
+      });
   await expect
     .poll(async () => (await nova())?.greeted, { timeout: 15_000 })
     .toBe(true);
@@ -1908,28 +2001,12 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
     entrance: "galaxy-entrance",
     victory: "galaxy-victory",
   });
-  // Its entrance burst (and the skin's landing) is in the air, or was a
-  // moment ago.
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const w = window as any;
-          const b: any = [...w.__plaza.others.values()].find(
-            (x: any) => x.name === "Nova",
-          );
-          return Math.max(w.__novaMost, b?.sfx?.particles.length ?? 0);
-        }),
-      { timeout: 10_000 },
-    )
-    .toBeGreaterThan(0)
-    .catch(async (e: Error) => {
-      e.message += `\n${await why()}`;
-      throw e;
-    });
+  await sceneDrawn("entrance");
   await snap(page, info, "plaza-skin-entrance-844x390");
   // A dance plays the victory finale.
-  await page.waitForTimeout(1500);
+  await expect
+    .poll(async () => (await nova())?.entering, { timeout: 10_000 })
+    .toBe(false);
   await page.evaluate(() =>
     (window as any).__plazaWorld.emote("nova", "💃", Date.now()),
   );
@@ -1937,7 +2014,7 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
     .poll(async () => (await nova())?.cheering, { timeout: 10_000 })
     .toBe(true);
   await page.waitForTimeout(900);
-  expect((await nova())!.particles).toBeGreaterThan(0);
+  await sceneDrawn("victory");
   await snap(page, info, "plaza-skin-victory-844x390");
   // Over after the finale.
   await expect

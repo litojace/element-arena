@@ -171,6 +171,7 @@ export const server = {
   "server.story.notOut": "That story stage isn't out yet.",
   "server.story.locked": "Clear the stages before this one first.",
   "server.story.update": "Update the app to play this story stage.",
+  "server.story.noEncore": "This stage has no Encore.",
   "server.story.encore": "Win all three stars first to play the Encore.",
   "server.story.again": "Play the stage again from the story.",
   "server.story.choose": "Choose a story stage, a fighter and a display name.",
@@ -239,8 +240,14 @@ export const server = {
   "server.push.nothingOff": "Nothing to turn off.",
   "server.push.offFailed": "Couldn't turn notifications off. Try again.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "You don't have that note yet.",
+  "server.notes.away": "Play your notes by the fountain.",
+  "server.notes.fast": "Easy, maestro! Let the notes ring a moment.",
+
   // Chat.
   "server.chat.nobody": "There's no one to chat with here.",
+  "server.chat.sticker": "You don't have that sticker yet.",
   "server.chat.mode": "Choose free, quick or off.",
   "server.chat.gone": "That message is gone.",
   "server.chat.own": "That's your own message.",

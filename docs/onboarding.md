@@ -147,9 +147,10 @@ the score and "+125 XP" in one line of text. Now
    falls over the sheet's head.
 2. Tiles appear one after another, each with a bar that runs from where
    you were to where you are:
-   - **XP**: the level bar; when it fills, LEVEL UP, and a line under the
+   - **XP**: the level bar; when it fills, LEVEL UP, and a line over the
      tiles says the level, its coins, a milestone's title or cosmetic and
-     the feature it opened ("Unlocked: Boss Raids").
+     the feature it opened ("Unlocked: Boss Raids"). Over them, not under:
+     a phone's sheet fades out at its foot, where it could not be read.
    - **Rank** (rated matches): the rating change in green or red and your
      place between this rank and the next; RANK UP on a promotion.
    - **Season**: the tier bar; TIER UP.

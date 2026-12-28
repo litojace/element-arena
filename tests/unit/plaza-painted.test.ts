@@ -64,14 +64,25 @@ describe("the Plaza's painted pictures", () => {
       ).toBe(true);
   });
 
+  it("leaves mist drawn: repainted as a prop, it is grey smoke", () => {
+    const mist = Object.keys(PAINTED_SPRITES).filter((k) => /mist/.test(k));
+    expect(mist).toEqual([]);
+  });
+
   it("the game never paints the Plaza itself", () => {
     // Only the script loads the painters (plaza/paint/) and the ground's
     // painter (plaza-ground-paint.ts): nothing the game loads imports them.
+    // The story comics' painters borrow them to show the same Plaza, and only
+    // a script loads those too (story-scenery.test.ts holds them to it).
+    const paintedByScript = [
+      PLAZA_DIR + "paint",
+      CLIENT + "story/comic/scenery/paint",
+    ];
     const importers = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
-          return path === PLAZA_DIR + "paint" ? [] : importers(path);
+          return paintedByScript.includes(path) ? [] : importers(path);
         if (
           !/\.ts$/.test(e.name) ||
           path === PLAZA_DIR + "plaza-ground-paint.ts"

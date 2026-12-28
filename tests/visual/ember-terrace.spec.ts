@@ -95,6 +95,7 @@ const terrace = (page: Page) =>
         sx: o.scaleX,
         sy: o.scaleY,
         depth: o.depth,
+        alpha: o.alpha,
       });
     }
     return { count, list, total };
@@ -151,6 +152,12 @@ test("Emberwing's terrace draws every brazier state, the burning ground, dive la
   // The progress arcs' heads (the arcs themselves are lines on their exact radius).
   expect(t.count).toMatchObject({ "arc-teal": 2, coals: 2, rimfront: 2 });
   expect(t.count["flame-o"]).toBe(4);
+  // The near side warms as far as the back has: a rim hot in front and still
+  // cold behind shows a line across the bowl.
+  const heatOf = (name: string) =>
+    t.list.filter((o) => o.name === name).map((o) => [o.x, o.y, o.alpha]);
+  expect(heatOf("coals").every(([, , alpha]) => alpha < 1)).toBe(true);
+  expect(heatOf("rimfront-hot")).toEqual(heatOf("coals"));
   counts.lighting = t.total;
   await snap(page, info, "terrace-lighting");
 
@@ -284,4 +291,48 @@ test("with reduced motion the terrace's fire and feather hold still", async ({
   } finally {
     await context.close();
   }
+});
+
+test("an Ember Rain's coal falls on its circle with its tail behind it, then burns out where it landed", async ({
+  page,
+}, info) => {
+  test.setTimeout(180_000);
+  const errors = await enter(page);
+  const warn = (left: number) => `s.raid.airborne = true;
+    s.raid.warnings = [{ id: 7, kind: "ember-rain", x: 800, y: 480, radius: 48,
+      startedAt: s.time + ${left} - 1.5, at: s.time + ${left} }];`;
+  // From its warning on: the first cue is the coal over its circle.
+  await push(page, warn(1.35));
+  let t = await terrace(page);
+  expect(t.count).toMatchObject({ ember: 1, "ember-tail": 1 });
+  await snap(page, info, "terrace-ember-warned");
+
+  await push(page, warn(0.2));
+  t = await terrace(page);
+  expect(t.count).toMatchObject({ ember: 1, "ember-tail": 1 });
+  const coal = t.list.find((o) => o.name === "ember")!;
+  expect(coal.y).toBeLessThan(480);
+  expect(t.count["ember-mark"]).toBeUndefined();
+  await snap(page, info, "terrace-ember-falling");
+
+  // It hits: the server drops the warning, and the burn is left.
+  await push(page, "s.time += 0.4; s.raid.warnings = [];");
+  t = await terrace(page);
+  expect(t.count.ember).toBeUndefined();
+  expect(t.count).toMatchObject({
+    "ember-mark": 1,
+    "ember-mark-hot": 1,
+    "ember-flame": 4,
+  });
+  await snap(page, info, "terrace-ember-landed");
+
+  // The flames go first, then the soot.
+  await push(page, "s.time += 1;");
+  t = await terrace(page);
+  expect(t.count["ember-mark"]).toBe(1);
+  expect(t.count["ember-flame"]).toBeUndefined();
+  await push(page, "s.time += 2;");
+  t = await terrace(page);
+  expect(t.count["ember-mark"]).toBeUndefined();
+  expect(errors).toEqual([]);
 });

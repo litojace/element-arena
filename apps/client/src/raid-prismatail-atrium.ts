@@ -1231,8 +1231,17 @@ export interface AtriumInput {
  * health bar, which are drawn over the battle and would hide it lower down.
  */
 export const BLIND_LIFT = 146;
-/** How long a mirror's turn chime rings (the server's turn cooldown). */
+/** How long a mirror's turn chime rings. */
 export const CHIME = 0.4;
+/**
+ * When the chime of a mirror that turns at `clock` began: quick taps let the
+ * one ringing fade out first, so it never flashes back to full (2.5 a second
+ * at most).
+ */
+export const chimeStart = (ringing: number | undefined, clock: number) =>
+  ringing !== undefined && clock >= ringing && clock - ringing < CHIME
+    ? ringing
+    : clock;
 /**
  * Where the skylights stand: two in phase 3 with a party, else one (or
  * where an Ascendant Prismell's Eclipse moved them).

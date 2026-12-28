@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
   "settings.vibration": "진동",
   "settings.vibration.note": "공격이 맞으면 징~ 하고 울려요.",
   "settings.motion": "동작 줄이기",
-  "settings.motion.note": "캐릭터, 이펙트, 메뉴 모두 차분 모드로.",
+  "settings.motion.note":
+    "꺼지지 않고 차분하게: 오라, 등장, 이펙트가 멈춘 채 스르륵 나타났다 사라져요.",
 
   "settings.display": "화면",
   "settings.graphics": "그래픽",
@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "풀옵션 광장: 동물 친구들, 밤 조명, 모든 빛까지. 고해상도 화면에서도 선명함 실화?",
   "settings.graphics.note.low":
-    "가벼운 광장으로 오래된 폰도 쌩쌩: 동물과 밤 조명은 잠깐 쉬고, 폰이 버티는 만큼 부드럽게. 전투의 공격, 예고, 스킬은 그대로, 장식 불꽃만 줄여요.",
+    "공격, 예고, 착용한 건 모두 그대로예요. 선명함, 장식 불꽃, 광장 풍경만 조금 줄여요.",
   "settings.graphics.note.auto":
-    "처음엔 높음으로 시작해요. 광장이 버벅이면 낮음으로 바뀌고, 전투는 프레임이 느린 동안만 장식 불꽃을 줄여요.",
+    "알아서 골라 줘요. 광장이 버벅이면 낮음으로 바뀌고, 전투는 알아서 맞춰지고, 낮출 땐 꼭 알려 드려요.",
   "settings.graphics.note.autoLow":
     "이 기기의 광장은 자동이 {level}을 골랐어요({why}). 전투는 알아서 맞춰져요. 다시 해 보려면 높음을 고르세요.",
+  "settings.graphics.lowered.battle":
+    "자동이 전투 그래픽을 낮췄어요. 착용한 건 그대로예요.",
+  "settings.graphics.lowered.plaza":
+    "광장이 느려서 자동이 낮음으로 바꿨어요. 설정에서 되돌릴 수 있어요.",
   "settings.graphics.why.gpu": "그래픽 카드 없이 그리는 중",
   "settings.graphics.why.fps": "광장이 {fps}fps로 돌아감",
   "settings.graphics.why.slow": "느리게 돌아감",
@@ -57,7 +62,7 @@ const lines: Lines<typeof settings> = {
   "settings.match": "이번 매치",
   "settings.match.onlineNote": "이 창을 열어도 온라인 매치는 계속 진행돼요.",
   "settings.practice": "솔로 연습",
-  "settings.practice.note": "캐릭터, 쿨타임, 타깃, 내 수치.",
+  "settings.practice.note": "캐릭터, 쿨타임, 과녁, 내 수치.",
   "settings.practice.button": "도구",
   "settings.skills": "내 스킬",
   "settings.skills.note": "스킬마다 효과와 쿨타임.",

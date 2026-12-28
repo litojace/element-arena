@@ -233,7 +233,7 @@ const SLOT_NAMES: Record<string, string> = {
   victory: "Victory for every fighter",
   entrance: "Entrance for every fighter",
   frame: "Portrait frame",
-  colours: "Colours for every fighter",
+  colours: "Colors for every fighter",
 };
 /** What a loop plays, for its description (the fitting room's showcase). */
 const PLAYS: Record<string, string> = {

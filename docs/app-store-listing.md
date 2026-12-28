@@ -1,5 +1,8 @@
 # App Store Connect: everything to fill in
 
+**Version 1.1 live since 24 Dec 2026**; 1.0 since 21 Dec 2026:
+https://apps.apple.com/app/id6834571864
+
 The listing for the first App Store release of TussleTails (iPhone and
 iPad), ready to paste, with each field's length beside it. Written 8 Dec
 2026 from the code on `main` and Apple's pages as they read that day.
@@ -63,9 +66,9 @@ fighters, courts, bosses and art are the game's own; the music was made
 with AI (Google Gemini), whose terms allow commercial use (owner
 confirmed, 8 Dec 2026). The fonts
 (Anton, Barlow Condensed, Archivo, DM Sans) are under the SIL Open Font
-License, which allows this; their licences ship in
+License, which allows this; their licenses ship in
 `apps/client/public/assets/fonts/`. **OWNER:** confirm no art or sound
-came from a third party under another licence.
+came from a third party under another license.
 
 ### Copyright
 
@@ -91,7 +94,7 @@ pictures players upload. The Kids category would forbid all of that.
 Squad up against giant raid bosses, 1v1 your bestie in real-time duels, or battle it out in 2v2 and free-for-all. 18 cute fighters, 9 elements, zero chill.
 ```
 
-### Description (2,232 / 4,000)
+### Description (2,259 / 4,000)
 
 ```description
 Cute fighters. Real-time chaos. Your squad.
@@ -121,7 +124,7 @@ HANG OUT
 - Your party hangs out in the leader's den: eight dens to choose from
 
 DRESS TO IMPRESS
-- Hundreds of skins in five rarities, all for coins you earn by playing
+- Hundreds of skins in five rarities, all for in-game coins or Void Shards you can earn by playing
 - Try anything on for free before you buy it with coins
 - Pets that follow you everywhere: a Sproutling, a Quillpup or a Shellkin
 
@@ -138,13 +141,15 @@ Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Ko
 Questions or feedback: tussletails.com/support
 ```
 
-Every number checked against `main` on 8 Dec 2026: 18 `FIGHTER_IDS` and
+Every number checked against `main` on 8 Dec 2026, and again on 25 Dec: 18 `FIGHTER_IDS` and
 their 9 elements (`packages/shared/src/index.ts`), best of five
 (`RULES.roundsToWin` 3), seven raid bosses (`raid-roster.ts`), 70
 `SPIRE_FLOORS` (`spire.ts`), eight courts, eight dens, levels 1 to 100 and
-Golden Hour as the README's "What's in the game" states them, coins never
-bought with money (privacy policy, "What we collect"). Recheck them before a
-later version's text goes out (CLAUDE.md, "What goes out uses the latest
+Golden Hour as the README's "What's in the game" states them. The skins
+line is new in 1.2 (the owner approved it on 25 Dec 2026, PT): since 1.1 the
+Founder Pack sells 6,000 coins, so it no longer says "all for coins you earn
+by playing". Every other line is 1.1's. Recheck them before a later version's
+text goes out (CLAUDE.md, "What goes out uses the latest
 information").
 
 ### Keywords (98 / 100 bytes)
@@ -177,6 +182,241 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
+## 3b. Version 1.1 (texts approved 23 Dec 2026, live 24 Dec)
+
+**The owner approved both texts** on 22 Dec 2026 (PT), and on 23 Dec the
+changes for the final build: in What's New, the number of entrances and
+finales (17, now over 50) and three new lines (sounds, auras, raid boss
+frames); in the notes, the new sound effects, auras and avatar frames. A
+change of meaning in either text goes back to the owner first. They tell
+iPhone and iPad players what changed since 1.0's build (`1957671`).
+
+**Live since 24 Dec 2026, 12:15 PM PT.** Submitted the same day at 1:25 AM PT, with the Founder Pack in the same
+submission: build 584, which is main at `cfb6c90` (worked out from the build's
+time: GitHub doesn't show build numbers). A fix for 1.1 starts from that
+commit. The texts were checked at `6d6a51f` (build 583, `release/ios-1.1`); in
+the app, 584 differs from it only in four CSS files (the match Reveal's cards
+and the Vietnamese loading line), which no line here names. If another build
+takes its place, check this section again. The rest of the version page (promotional text, description,
+keywords, URLs) stays as in section 3.
+
+### What's New, 1.1
+
+```whatsnew
+The Plaza got a glow-up! The meadow, the trees, the square and the dock all have a fresh coat of paint. Come take a photo.
+
+Also new:
+- New music: a fresh Lobby song, and a second song for PvP matches. They take turns, so your next match sounds different.
+- New sounds all over: every champion's skills, hits, raid bosses, even a button tap. Turn it up!
+- New entrances and victory finales: over 50 of them are now little scenes of their own.
+- Fresh auras: 27 of them are redrawn. Yes, one is a giant doughnut.
+- Raid boss frames grow with you: every star adds something new.
+- Snow Cabin for everyone: reach level 15 and the den is yours, free.
+- Clearer raid buttons: in Prismell's raid, Turn mirror and Look away have new icons. Only Turn mirror turns a mirror now, so attack all you want.
+- Easier raids to read: boss callouts stand out on every court, and High Tide's water shows as soon as it can hurt you.
+- Lumiwick's braziers are freshly forged, with coals that really glow.
+- Enjoy the KO: after a knockout, you get a second to see it before the next screen comes in.
+- Smoother hits: when you take a hit in a match, your fighter slides back instead of jumping.
+- Steadier fights: hits and skills give the camera one smooth push instead of a shake, and your fighter twitches far less while taunted.
+- Easy to spot: everything you can use in the Plaza, from fishing to the Photo Spot, now has a bright blue button.
+- Bigger fighters: on larger iPhones, the Fighters screen gives your main a lot more room.
+- A new look for the Spire's icon, and bigger icons on the PLAY screen.
+- On Low graphics, the Plaza moves more smoothly and menus have less work to do.
+
+See you on the court!
+```
+
+Where each line comes from, checked in the code (the changed and new lines, and
+Turn mirror's, at `6d6a51f`; the others at `ca940c4`, and the files named for
+them are the same at `6d6a51f`):
+
+| Line                  | Change                                                                                                                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plaza repaint         | #1525: `plaza/plaza-painted.ts` loads the painted pictures                                                                                                                                                                              |
+| New music             | #1571: `music/pvp-song.ts`, the two PvP songs take turns, one a match                                                                                                                                                                   |
+| New sounds            | #1595: `skill-audio/`, `game-audio/`                                                                                                                                                                                                    |
+| Entrances and finales | #1566 and #1583, then #1611, #1626 and #1632: `skins/signature/index.ts`, 25 entrances and 26 victories                                                                                                                                 |
+| Fresh auras           | #1642 (the Shop's 13) and #1646 (14 earned): `skins/auras/index.ts`; the doughnut is Sprinkle                                                                                                                                           |
+| Raid boss frames      | #1619: `scripts/boss-frames/`, levels 0 to 5 ([portrait-frames.md](portrait-frames.md))                                                                                                                                                 |
+| Snow Cabin            | #1580, in #1597: `lobby-dens.ts`, `cabin` opens at level 15                                                                                                                                                                             |
+| Raid buttons          | #1597: `prismatail-controls.ts`; the server's `raid-prismatail.ts` turns a mirror only for Turn mirror; #1614: the button no longer attacks                                                                                             |
+| Easier raids          | #1597: the raid callout's contrast; #1586: High Tide's water is in when it starts to hurt                                                                                                                                               |
+| Braziers              | #1597: `sky-terrace/`                                                                                                                                                                                                                   |
+| Enjoy the KO          | #1558: `battle/knockout-pause.ts`, 1.1 s, in PvP matches                                                                                                                                                                                |
+| Smoother hits         | #1534: `battle/knockback-shove.ts`, eased over 100 ms; plain knockback on your own fighter in matches (pulls, combos and raids are drawn as before)                                                                                     |
+| Steadier fights       | #1542: `battle/camera-push.ts`, for hits, skills, ultimates and boss slams (none with Reduce motion on, as before); #1543: `predict-fighter.ts` `carryTaunt`, 125 corrections down to 34 in its replays, so "far less", not "no longer" |
+| Blue buttons          | #1509: `--pz-act` in `themes/poster/plaza-album.css`                                                                                                                                                                                    |
+| Bigger fighter        | #1524: `themes/poster/roster-stage.css`, phones only; 932 × 430 (Pro Max) goes from 192 to 276 px wide, while 667 × 375 and 852 × 393 with the island barely change                                                                     |
+| Spire and PLAY        | #1510: `menu-icons.ts`, `themes/poster/play-modes.css`                                                                                                                                                                                  |
+| Low graphics          | Plaza: `plaza/plaza-low-pace.ts` (the 30 frames a second cap is gone); menus: #1521 `ui/hub-panel.ts`, #1535 the portraits                                                                                                              |
+
+Left out on purpose: what only Android or Chrome gets (#1512, #1523, the
+still-fighter pictures of #1527, off on iPhone and iPad), the pacing for
+screens near 90 Hz (#1518: no iPhone has one), measurements, and work that
+is switched off in the app.
+
+### Notes for the reviewer, 1.1
+
+Paste above the notes in section 6, which still hold.
+
+```notes
+What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back or taunted, a gentler camera when hits and skills land, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. It also has new music in the Lobby and in matches, new sound effects, new entrance and victory animations, redrawn auras and avatar frames, clearer buttons in one raid, and a short pause after a knockout. Accounts, chat and moderation work as in version 1.0, and the app collects the same types of data.
+
+To see the Plaza: in the Lobby, tap PLAZA at the top.
+
+In-app purchase, submitted with this version: the Founder Pack (Non-Consumable, com.litojace.elementarena.founder).
+- Where: log in with the demo account, then in the Lobby tap Shop > Today. The Founder Pack card is at the top, with "Buy" and the App Store's price.
+- It needs a saved account (email and password, or Sign in with Apple). A guest sees a note to save the account first, so a purchase is never lost.
+- What it gives, once per account: 6,000 in-game coins, the Founder frame, the Founder aura and the "Founder" title. They arrive right after the purchase.
+- Restore purchases: the button beside "Buy". It asks the App Store what this Apple Account owns and brings the pack back to the game account that bought it. It never adds the coins twice. Once the pack is owned, the card says "Yours!" instead of both buttons.
+- If the App Store returns no price, the card is hidden and only "Restore purchases" shows, at the bottom of the Today tab.
+
+The app also contains a small amount of unfinished code for a future story mode. It is switched off and players cannot reach it.
+```
+
+The line about no price describes a build with #1550 in it: drop it if 1.1 is
+built without that change.
+The story mode sentence is true of a build with or without #1551, which leaves
+the mode's pictures, sounds and words out of the app; "a small amount" needs
+#1551 in it.
+**OWNER:** the demo account's login goes only in App Store Connect (section
+6), never here.
+
+## 3c. Version 1.2 (texts approved 25 Dec 2026)
+
+**The owner approved both texts** on 25 Dec 2026 (PT), as they stand at
+`4f3ade1`: What's New and the notes for the reviewer. They replace the ones
+approved on 24 Dec, from before Orb Ball. Later the same day the owner approved
+two more sentences: how the reviewer reaches Orb Ball (the Plaza opens at
+level 4, `feature-unlocks.ts`), and the description's skins line. Last, the two
+sentences on Orb Ball's bots: they always play and people join in, which is
+right with the build's four bots (#1761).
+
+On 26 Dec the owner approved five changes for the newer build: the 30 coins for
+the day's first goal (#1780), the iPad line now covers fights (#1777), Practice's
+camera and court (#1776), three ultimates' warnings (#1796), and the reviewer's
+note on the controls and Practice.
+
+**Paste for 1.2:** What's New and the notes from this section, and the
+[description](#description-2259--4000) from section 3, which is whole and up to date.
+A change of meaning in any of them goes back to the owner first.
+
+They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
+checked against `main` at `cbaf9b8` and again at 1.2's commit, `2e6ad54`
+(build 589; build 587, `3b6a3e2`, is not to be submitted). **If another build
+goes out, read both against it** before you paste them.
+
+### What's New, 1.2
+
+```whatsnew
+Bring a friend! Winning together finally pays.
+
+New:
+- Orb Ball leveled up: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms keep the match going, so jump in anytime. Your first goal of the day now pays 30 coins.
+- Better together: win a raid or clear a Spire floor with a friend, and your first win together each day pays 60 coins. Keep going for titles, the Besties frame and the High Five victory finale. Only friends can earn those.
+- Bigger finishes: nine Legendary sets now win with a scene of their own. Yes, one is a whole sky ship. Void Knight and Goldmend get new entrances too. Wearing your own pick? Yours gets the stage to itself.
+- Main character moment: tap your fighter in the Lobby, and the menu steps aside when a big entrance or victory needs the room.
+- Playing on Low graphics or with Reduce motion? The Lobby now shows a picture of your entrance or victory instead of nothing.
+- The Ember Festival aura has a new look: its paper dragon is asleep, curled around your feet. Shh.
+- Comfier on iPad: in fights and in the Plaza, the stick and buttons now fit your iPad's size.
+- Practice feels like a real match now: same camera, calmer court.
+
+Fixed:
+- After a match, entrances, victories and auras could look very wrong in the Lobby, the Wardrobe and on a fighter's page. That giant pink block? Gone.
+- Full Moon, Radiant Flare and Overgrowth now warn exactly where they land, even next to a wall.
+- A friend's big entrance no longer hides the fighters next to them.
+- On the Fighters screen, fancy skins no longer call themselves Common.
+- Fewer false "Connection lost" messages when you open the game.
+
+See you on the court!
+```
+
+Where each line comes from:
+
+| Line                | Change                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Orb Ball            | #1733, #1761: `packages/shared/src/plaza-pitch.ts`, four bots (`packages/shared/src/plaza-cast.ts`), `plaza.kick`; 1.1 already gets part of the steadier ball from the server, not Kick or the uniforms |
+| Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part                                                                                               |
+| Bigger finishes     | #1694, #1698: `skins/legend-victories/index.ts` (nine sets), `skins/mythic-moments/`; neither folder is in 1.1                                                                                          |
+| Your own pick       | #1712: `skins/own-scene.ts`; a skin's own scene plays whole when nothing is worn in that slot                                                                                                           |
+| The menu makes way  | #1660: `lobby/stage-aside.ts`, only for a scene that reaches the menu or INVITE; since #1694 for a skin's own scene too                                                                                 |
+| Low, Reduce motion  | #1664: `lobby/still-stage.ts`                                                                                                                                                                           |
+| Ember Festival aura | #1727: `skins/auras/season-ember.ts`; a season reward, so only its owners see it on themselves                                                                                                          |
+| Plaza on iPad       | #1659: `plaza/plaza-screen-size.ts`; smaller controls on every iPad but the 13-inch                                                                                                                     |
+| Wrong after a match | #1697: `graphics-list/webgl-layer.ts`; 1.1 has the fault, the pink block was Twin Spark's victory                                                                                                       |
+| A friend's entrance | #1664: `stage-scene/scene-canvas.ts`, the scene lies under everyone in the row                                                                                                                          |
+| Not Common          | #1722: `cosmetic-tier.ts`, the window that opens from Fighters › Skins                                                                                                                                  |
+| Connection lost     | #1678: `app/account-wiring.ts`, one cause of it at a start, so "fewer", not "no more"                                                                                                                   |
+
+Left out on purpose:
+
+- **Story mode** (off).
+- **Android or Chrome only:** #1621, #1740 and the kept small pictures of #1714.
+- **Already with 1.1 through the server:** #1734 (late packets), #1687 (the
+  Founder Pack's thank-you).
+- **Unseen, and not measured on a phone:** less drawing in the Plaza while you
+  stand still (#1714, #1731) and behind the results (#1726).
+- **Small:** the share picture's YOU tag (#1671) and a tapped victory that now
+  plays to its end (#1660), both in the text approved before; boss blows that
+  also played Tidefin's or Duskveil's ultimate, only with that champion in the
+  raid (#1724); a pinch in the Plaza that starts on somebody (#1711); the
+  Galaxy entrance's tail (#1713); marks in the Shop (#1661, #1668).
+
+### Notes for the reviewer, 1.2 (3,546 / 4,000)
+
+The whole field, ready to paste: what is new in 1.2, then section 6's notes
+word for word, from "TussleTails is a real-time online battle game". They hold
+no login: the demo account's goes in its own fields in App Store Connect.
+
+```notes
+What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, controls sized for each iPad in fights and in the Plaza, a practice mode that uses a match's camera, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
+
+To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the pitch. Bots are always playing, so one person can join in. Beside the ball, the Dash button becomes Kick.
+
+To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
+
+The app also contains unfinished code for a future story mode, with the names, short descriptions and artwork of the rewards planned for it. The mode's painted scenes, recorded sounds and dialogue are not in the app. The mode is switched off in this version: players cannot open it or earn its rewards, and turning it on would take a new version of the app.
+
+TussleTails is a real-time online battle game for iPhone and iPad, played in landscape only.
+
+How to try it quickly:
+1. Open the app and confirm a birth month and year (13 or older).
+2. Tap "Play as a guest", or Log in with the demo account above, or Sign in with Apple.
+3. In the Lobby, tap PLAY. "Vs AI" (Easy, Normal or Hard) plays a full match alone against a bot, with no other players needed. Quick Match, 2v2 and Free-for-all fill empty seats with bots if nobody else is searching.
+4. Move with the left joystick; aim and cast with the skill buttons on the right.
+
+Also in the app: Raids and the Spire (co-op against bosses, playable alone), the Plaza (a shared hangout), the Shop (skins and pets for in-game coins and Void Shards), Friends and chat.
+
+Accounts: guests play without any personal data. An account (email and password, or Sign in with Apple) keeps progress across devices and the web version. Account deletion is in Settings > Player card > Delete account and removes the account and its data at once.
+
+Safety: chat text is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Every message and player picture can be reported, and players can block and mute. Reports reach the developer, who acts on them.
+
+In-app purchase: one Non-Consumable, the Founder Pack (product ID com.litojace.elementarena.founder), once per account. It gives 6,000 in-game coins plus three cosmetics only the pack gives: the Founder frame, the Founder aura and the "Founder" title. To find it, log in with the demo account above, then in the Lobby tap Shop > Today: the Founder card is at the top, with "Buy" and "Restore purchases". Guests can't buy: the card asks them to save their account first, so a purchase is never lost. Everything else in the Shop is paid for with in-game coins and Void Shards earned by playing; nothing else is sold for real money.
+
+There are no ads, no loot boxes and no tracking.
+
+The game needs an internet connection: it talks to our game server for matches.
+```
+
+How the story mode paragraph was checked, on `main` at `cbaf9b8`: the web
+part of the app was built as Xcode Cloud builds it (`vite build --mode ios`)
+and its files read.
+
+- **Left out** by `build-tools/story-cut.ts`: every story picture, recorded
+  sound and line of dialogue; none is in the build.
+- **Still in:** about 76 KB of the mode's code, of 11.9 MB of scripts (35 KB
+  on 22 Dec; chapter 1's comic and the drawn star chests came since), its
+  styles, and the names, short descriptions and artwork of its rewards: 20 of them, seven frames (#1670),
+  seven titles, the Trail's End entrance and five sticker packs (names only:
+  their pictures are left out). So 1.1's "a small amount of unfinished code"
+  no longer says enough.
+- **Closed:** every way in asks `STORY_MODE_ON`, which is fixed when the app
+  is built. A reward's name shows only to a player who owns it, and only
+  story stages give them.
+
+`STORY_MODE_ON` is off on 1.2's commit, `2e6ad54`, and nothing in it since `3b6a3e2` touches the mode.
+If another commit goes out, check it there.
+
 ## 4. Age rating
 
 Apple's questionnaire (the version with 4+, 9+, 13+, 16+ and 18+), answered
@@ -204,7 +444,7 @@ from what the game has:
 | Health or Wellness Topics                   | No           |                                                                                                                                                                                                            |
 | Simulated Gambling                          | None         | No casino games                                                                                                                                                                                            |
 | Gambling (real money)                       | No           |                                                                                                                                                                                                            |
-| Contests                                    | None         | The Weekend Cup gives in-game rewards only. **OWNER:** answer Infrequent if you see it as a contest (still 4+)                                                                                             |
+| Contests                                    | **Frequent** | The ranked ladder is always open, and the Weekend Cup runs every week (in-game prizes only): 13+. See the note below                                                                                       |
 | Loot Boxes                                  | No           | No paid random items; Shop items are shown and chosen                                                                                                                                                      |
 | Dating and Relationships                    | No           |                                                                                                                                                                                                            |
 
@@ -216,6 +456,15 @@ answers, blocking and published contact details: the game has all four
 (server filter, report on messages and pictures, block and mute,
 `privacy@tussletails.com` on the support page).
 
+**Contests: Frequent**, as declared in App Store Connect (the owner's
+picture and choice, 22 Dec 2026; this doc said None before). The same Apple
+page defines contests as "Events that allow users to compete with one another
+for rankings, rewards, or the achievement of personal goals", with
+"skill-based competitions" as an example, but doesn't say where Infrequent
+ends and Frequent begins. Frequent contests are 13+, which the game already
+is. On 21 Dec (PT) the owner's App Store Connect said apps with contests can't
+be sold in Morocco (seen by another session, not checked at Apple).
+
 **Result: 13+.** **OWNER:** confirm the answers in App Store Connect; it
 shows the rating it computes, and you can choose a higher one there.
 
@@ -223,15 +472,19 @@ shows the rating it computes, and you can choose a higher one there.
 
 Apple moved regulatory declarations to this page on 16 Nov 2026.
 
-- **EU Digital Services Act: "This is not a trader account."** The
-  owner's choice (8 Dec), made when the game sold nothing. A trader shows
-  an address, phone and email on the EU store. **OWNER:** revisit before
-  the Founder Pack goes on sale (section 9): selling an In-App Purchase
-  may make the account a trader under the DSA. This is a legal call, not
-  checked here.
-- **China mainland** (ICP, game licence, AI-generated content, Security
+- **EU Digital Services Act (trader status):** being verified by Apple, see
+  App Store Connect (Business) for today's state. The owner's first answer
+  (8 Dec), made when the game sold nothing, was "This is not a trader
+  account." A trader shows an address, phone and email on the EU store, and
+  selling an In-App Purchase may make the account a trader under the DSA.
+  On 25 Dec 2026 (PT) the owner took the Founder Pack off sale in the 27
+  EU countries; the pack's Availability reads "148 of 175 countries or
+  regions selected". The app itself stays in the EU stores. Which
+  status is right is a legal call, not checked here. **OWNER:** settle it
+  before anything is sold in the EU again.
+- **China mainland** (ICP, game license, AI-generated content, Security
   Assessment): not needed, because China mainland is left out of
-  availability (section 9). Games there need a Chinese game licence.
+  availability (section 9). Games there need a Chinese game license.
 
 ## 5. App Privacy (the "nutrition label")
 
@@ -299,12 +552,11 @@ the reviewer sees Buy.
 
 ### Notes for the reviewer (2,040 / 4,000)
 
-**DRAFT, OWNER: approve before pasting.** The Founder Pack paragraph
-(16 Dec 2026) is store text; it goes into App Store Connect only with
-your OK. The pack is off in production (`FOUNDER_PACK_ENABLED`,
-[founder-pack.md](founder-pack.md)) until your sandbox test: turn it on
-before you submit the build with the In-App Purchase, or the reviewer
-finds no card.
+**The owner approved these notes on 21 Dec 2026** (PT); in 1.1 they go below
+the notes of section 3b, and 1.2's block (section 3c) ends with them: change
+both together. A change of meaning goes back to the owner first.
+Keep `FOUNDER_PACK_ENABLED` on ([founder-pack.md](founder-pack.md)) while
+Apple reviews a version, or the reviewer finds no card.
 
 ```notes
 TussleTails is a real-time online battle game for iPhone and iPad, played in landscape only.
@@ -358,18 +610,20 @@ the Advertising Identifier (IDFA)?" **No.**
 ## 9. In-app purchases and pricing
 
 - **Price: Free** (tier 0), every territory except **China mainland**
-  (games there need a Chinese game licence).
+  (games there need a Chinese game license).
 - **One In-App Purchase: the Founder Pack** (owner, 15 Dec 2026;
   [founder-pack.md](founder-pack.md)). Non-Consumable, product ID
   `com.litojace.elementarena.founder`, $9.99, once per account: 6,000
   coins, the Founder frame, the Founder aura and the "Founder" title
   (`packages/shared/src/founder-pack.ts`). Sold in the app
   (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
-  must save their account first. Coins and Void Shards are otherwise
+  must save their account first. Not sold in the 27 EU countries since
+  25 Dec 2026 (section 4b). Coins and Void Shards are otherwise
   earned in the game, and nothing else is sold.
-- **Off until the owner's sandbox test**: the server switch
-  `FOUNDER_PACK_ENABLED` is off in production. App Review tests it on.
-- **OWNER:** the Paid Apps Agreement, tax and banking forms, the product in
+- **On sale with 1.1**: the server switch `FOUNDER_PACK_ENABLED` is on in
+  production since 24 Dec 2026, 1:31 AM PT.
+- **OWNER:** the Paid Apps Agreement (Active, as the owner reported on 21 Dec
+  2026), tax and banking forms, the product in
   App Store Connect, its review screenshot and the new app version it goes
   with: founder-pack.md, "What the owner must do" (Guideline 3.1.1).
 
@@ -392,5 +646,5 @@ token first (ios-app.md, "Account deletion and Apple"), as Apple asks
 - [ ] Category, copyright, content rights, age rating, Made for Kids: No.
 - [ ] App Privacy answered as in section 5, Purchase History included (the privacy policy names pictures and phone model since 8 Dec).
 - [ ] App Review contact, demo account and notes (**OWNER** for contact and account).
-- [ ] Price Free, every territory but China mainland; the Founder Pack In-App Purchase added to this version, `FOUNDER_PACK_ENABLED` on; App Compliance: trader status revisited (section 4b).
+- [ ] Price Free, every territory but China mainland; the Founder Pack In-App Purchase added to this version, `FOUNDER_PACK_ENABLED` on; App Compliance: the trader status as Apple shows it, and nothing sold in the 27 EU countries until it is settled (section 4b): a new In-App Purchase leaves them out too.
 - [ ] Game server awake; then Add for Review and Submit.

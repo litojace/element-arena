@@ -45,7 +45,7 @@ import {
   ASCENDANT_INKPURR as A,
   GLOOMSHADE as G,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   ascendantInkpurrPattern,
   handsTileDark,
   isAscendant,
@@ -1153,7 +1153,7 @@ export class AscendantInkpurrArena extends AscendantInkpurrRules(
     const boss = this.boss();
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetInkReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

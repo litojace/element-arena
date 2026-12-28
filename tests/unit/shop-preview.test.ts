@@ -38,6 +38,7 @@ const mock = vi.hoisted(() => ({
   finish: undefined as (() => void) | undefined,
   autoLoad: true,
   canvas: { setAttribute: vi.fn(), remove: vi.fn() },
+  sharpen: vi.fn(async () => {}),
   keptAsPixels: vi.fn(),
 }));
 vi.mock("phaser", () => ({
@@ -75,6 +76,7 @@ vi.mock("phaser", () => ({
       };
       game = {
         canvas: mock.canvas,
+        renderer: { on: vi.fn() },
         events: {
           once: (_: string, fn: () => void) => {
             mock.postRenderCallbacks.push(fn);
@@ -134,11 +136,14 @@ vi.mock("../../apps/client/src/animation/rig", () => ({
   },
 }));
 vi.mock("../../apps/client/src/animation/rig-raster", () => ({
-  keepRigPartsAsPixels: mock.keptAsPixels,
+  keepRigPartsAsPixels: (scene: unknown) => {
+    mock.keptAsPixels(scene);
+    return { sharpen: mock.sharpen };
+  },
 }));
 vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
-  DRAWN_ENTRANCES: {},
+  sceneRoom: () => ({ half: 0, top: 0 }),
 }));
 
 function panel(
@@ -377,6 +382,31 @@ describe("Shop live previews", () => {
     preview();
     expect(mock.keptAsPixels).toHaveBeenCalledTimes(1);
     expect(mock.keptAsPixels).toHaveBeenCalledWith(mock.scene);
+  });
+  it("asks for finer parts when its stage grows after they were loaded", () => {
+    // A turned iPad, a window made wider: they kept the size of the first
+    // load and were drawn stretched, up to 1.5 times (22 Dec 2026).
+    vi.stubGlobal("window", { devicePixelRatio: 2 });
+    Object.assign(mock.canvas, {
+      getBoundingClientRect: () => ({ width: 0, height: 0 }),
+    });
+    const { host, dispose } = preview();
+    draw();
+    mock.sharpen.mockClear();
+    host.getBoundingClientRect.mockReturnValue({ width: 1000, height: 650 });
+    mock.onResize!();
+    expect(mock.resize).toHaveBeenLastCalledWith(2000, 1300);
+    // 5 canvas px a framing px, at the Shop's 1.05 px an art unit.
+    const [assets, scale] = mock.sharpen.mock.lastCall as unknown as [
+      { key: string }[],
+      number,
+    ];
+    expect(scale).toBeCloseTo(5.25, 6);
+    expect(assets.map((a) => a.key)).toEqual([
+      "voltkit-original-1",
+      "voltkit-voltkit-snowcap-1",
+    ]);
+    dispose();
   });
   it("loads only the front-facing textures needed by the Shop", () => {
     const { dispose } = preview();
@@ -642,6 +672,23 @@ it("bounds cached source art after repeated decoding failures too", () => {
   const generated = mock.assets.mock.calls.length;
   change(dispose, panel());
   expect(mock.assets.mock.calls.length).toBeGreaterThan(generated);
+  dispose();
+});
+
+it("starts a replayed piece with the frame that first draws it, however long that took", () => {
+  // Counted, a slow first frame ended the wide stage (wide-stage.ts) up to
+  // 250 ms before its scene: Voltkit's sky ship left clouds cut at the edges.
+  const { dispose } = preview();
+  draw();
+  const next = panel("victory", "galaxy-victory", "tidefin", 3);
+  change(dispose, next);
+  dispose.replay();
+  mock.scene.update(0, 900);
+  expect(mock.render.mock.lastCall![3]).toBe(0);
+  expect(dispose.clock()).toBe(0);
+  // From there on a slow frame covers what really passed.
+  mock.scene.update(0, 200);
+  expect(dispose.clock()).toBe(200);
   dispose();
 });
 

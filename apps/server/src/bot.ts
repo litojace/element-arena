@@ -1,6 +1,6 @@
 import {
   CHARACTERS,
-  maxHealth,
+  fullHealthOf,
   RULES,
   blankInput,
   blocked,
@@ -33,6 +33,16 @@ import {
 import type { Arena } from "./simulation.js";
 import { LOOK_EVERY, lookAhead } from "./bot-lookahead.js";
 import { EXPERT_STYLE } from "./expert-style.js";
+import {
+  covered,
+  healingScore,
+  healingSpot,
+  heals,
+  rushed,
+  turnBack,
+  type HealingSpot,
+} from "./bot-healing-zone.js";
+import { areaWorth, goForIt, intoBath } from "./bot-answer-healing.js";
 /**
  * Server-side AI opponent. Each tick it reads the arena the way a player
  * would (with a reaction delay and imperfect aim) and returns the same Input
@@ -243,6 +253,13 @@ interface Profile {
    */
   disengage?: boolean;
   /**
+   * 0..1: how well it uses a healing zone of its side (bot-healing-zone.ts):
+   * hurt, it fights from inside instead of walking out, and from
+   * HEALING_SENSE up it opens its own only where it can stay in it. As much
+   * it answers a rival in one (bot-answer-healing.ts).
+   */
+  healingZones?: number;
+  /**
    * Balance only (the "human" measuring level, HUMAN_PROFILE): how a person
    * takes in a shot or a mark on the ground. It reacts only `react` seconds
    * after one appears, and notices it at all (and so dodges it, at most
@@ -403,6 +420,7 @@ export const RAID_BOT_PROFILES: Record<BotDifficulty, Profile> = {
     rest: 0.42,
     kite: 0.25,
     retreat: 0.2,
+    healingZones: 0.2,
     // Of the expert's counterplay, a beginner only steps out of marked
     // blasts, and it notices them late (its reaction time).
     expert: { lookAway: false, jumpSeeds: false, dodgeMarks: true },
@@ -432,6 +450,7 @@ export const RAID_BOT_PROFILES: Record<BotDifficulty, Profile> = {
     seeShots: true,
     kite: 0.6,
     retreat: 0.3,
+    healingZones: 0.6,
     focus: true,
     expert: { lookAway: false, jumpSeeds: true, dodgeMarks: true },
     markReaction: 0.75,
@@ -453,6 +472,7 @@ export const RAID_BOT_PROFILES: Record<BotDifficulty, Profile> = {
     seeShots: true,
     kite: 1,
     retreat: 0.35,
+    healingZones: 1,
     focus: true,
     expert: { lookAway: true, jumpSeeds: true, dodgeMarks: true },
     // Marks on the ground take longer to read than a shot coming in (and
@@ -712,6 +732,9 @@ export function hostileZone(arena: Arena, me: Fighter, z: Zone) {
     return false;
   return !a.heal || a.damage > 0 || !!a.status || !!a.knockback || !!a.turret;
 }
+/** Every zone on the court worth keeping out of. */
+const hostileZones = (arena: Arena, me: Fighter) =>
+  arena.zones.filter((z) => hostileZone(arena, me, z));
 /**
  * A blast marked on the ground before it lands once (Chestnut Mortar,
  * Chestnut Storm's creeping marks, Thunderstorm's bolts, Radiant Flare's
@@ -897,6 +920,10 @@ type BackOff = {
   since: number;
   until: number;
 };
+/** How much a shooter in a healing zone still minds its distance (1: as ever). */
+const BATH_RANGE = 0.3;
+/** Profile.healingZones from which a bot minds where it opens its own. */
+const HEALING_SENSE = 0.5;
 /** Kinds of skill that carry the caster toward its target: not while it runs for an orb. */
 const CARRIES_IN = new Set<AbilityKind>([
   "rush",
@@ -968,6 +995,8 @@ export class BotBrain {
   /** Backing off while low (Profile.disengage), and when it may again. */
   private backOff?: BackOff;
   private backOffNext = 0;
+  /** In (or on its way to) a healing zone of its side, as of its last decision. */
+  private bathing = false;
   /** Why lowPlay last decided as it did (for scripts/balance/low-health.ts). */
   lowWhy = "";
   /** Forget per-round memory (positions, judged shots) at a new round. */
@@ -989,6 +1018,7 @@ export class BotBrain {
     this.unstickUntil = 0;
     this.backOff = undefined;
     this.backOffNext = 0;
+    this.bathing = false;
   }
   /**
    * Still taking in the round ("read")? A person needs a moment to read the
@@ -1153,16 +1183,17 @@ export class BotBrain {
         // A fighter the room asks bots to pick less (a story ally) is
         // considered only some of the time; the dice are thrown only then.
         const considered = foes.filter((p) => {
-          const w = arena.botTargetWeight(p);
+          const w = arena.botTargetWeight(p, me);
           return w >= 1 || this.random() < w;
         });
         for (const p of considered.length ? considered : foes) {
           const share =
-            p.hp / maxHealth(p.character, arena.mode, arena.players.length);
+            p.hp / fullHealthOf(p, arena.mode, arena.players.length);
           let cost =
             Math.hypot(p.x - me.x, p.y - me.y) * (0.5 + 0.5 * share) +
             (arena.lineClear(me, p) ? 0 : 200) +
             (arena.has(p, "stealth") ? 300 : 0) -
+            goForIt(arena, p, this.profile.healingZones ?? 0) -
             (p === current ? 150 : 0);
           if (focus) {
             // Nearly out: finish it before it heals or someone else does.
@@ -1311,10 +1342,9 @@ export class BotBrain {
     const melee = basic.kind === "melee" || basic.kind === "cone";
     const dist = Math.hypot(target.x - me.x, target.y - me.y);
     const sight = arena.lineClear(me, target);
-    const hpRatio =
-        me.hp / maxHealth(me.character, arena.mode, arena.players.length),
+    const hpRatio = me.hp / fullHealthOf(me, arena.mode, arena.players.length),
       enemyRatio =
-        enemy.hp / maxHealth(enemy.character, arena.mode, arena.players.length);
+        enemy.hp / fullHealthOf(enemy, arena.mode, arena.players.length);
     const enemyDisabled = DISABLES.some((k) => arena.has(enemy, k));
     // ---- Threats: shots that will hit soon, and big wind-ups nearby.
     let threat: {
@@ -1449,10 +1479,21 @@ export class BotBrain {
         pvp && this.profile.disengage && !lapse
           ? this.lowPlay(arena, me, enemy, { hpRatio, enemyRatio, dist, melee })
           : undefined;
+      // A healing zone of its side, unless a sure knockout is just outside.
+      const bath = this.finisherAway(arena, me, enemy, { dist, sight })
+        ? undefined
+        : healingSpot(
+            arena,
+            me,
+            this.profile.healingZones ?? 0,
+            hostileZones(arena, me),
+          );
+      this.bathing = !!bath;
       this.plan = this.choosePath(arena, me, chase, melee, hpRatio, {
         kiting,
         retreating,
         backOff,
+        bath,
       });
       // Closer to a useful orb than the opponent is: go and take it (healing
       // when hurt, energy when the ultimate is still charging). In PvP a
@@ -1464,7 +1505,10 @@ export class BotBrain {
         : arena.orbs
             .filter((o) =>
               o.kind === "energy"
-                ? (me.ult ?? 0) < RULES.ultMax * 0.7 && !retreating && !backOff
+                ? (me.ult ?? 0) < RULES.ultMax * 0.7 &&
+                  !retreating &&
+                  !backOff &&
+                  !bath
                 : hpRatio < 0.7,
             )
             .map((o) => ({ o, d: Math.hypot(o.x - me.x, o.y - me.y) }))
@@ -1703,11 +1747,12 @@ export class BotBrain {
         );
       });
     if (closing && t >= me.dashAt) input.dash = true;
-    // Brawlers close the gap with a dash.
+    // Brawlers close the gap with a dash (not out of a healing zone).
     if (
       !lapse &&
       !opening &&
       !running &&
+      !this.bathing &&
       melee &&
       !threat?.big &&
       // Expert: not while getting out of a mark.
@@ -1814,6 +1859,14 @@ export class BotBrain {
       : 0;
     let ax = target.x + target.vx * leadTime,
       ay = target.y + target.vy * leadTime;
+    if (casting)
+      ({ x: ax, y: ay } = intoBath(
+        arena,
+        enemy,
+        casting,
+        { x: ax, y: ay },
+        this.profile.healingZones ?? 0,
+      ));
     const error = (this.random() * 2 - 1) * this.profile.aimError;
     const angle = Math.atan2(ay - me.y, ax - me.x) + error;
     const reach = Math.max(60, Math.hypot(ax - me.x, ay - me.y));
@@ -2106,10 +2159,12 @@ export class BotBrain {
     target: { x: number; y: number },
     melee: boolean,
     hpRatio: number,
-    pvp: { kiting: number; retreating: boolean; backOff?: BackOff } = {
-      kiting: 0,
-      retreating: false,
-    },
+    pvp: {
+      kiting: number;
+      retreating: boolean;
+      backOff?: BackOff;
+      bath?: HealingSpot;
+    } = { kiting: 0, retreating: false },
   ) {
     const basic = arena.kit(me).basic;
     const st = this.styleOf(me);
@@ -2136,6 +2191,16 @@ export class BotBrain {
     const via = backOff
       ? goal && this.wayFor(arena, me, goal)
       : this.wayFor(arena, me, target);
+    // Off to a healing orb about to appear, which gives more than a zone.
+    const bath = backOff?.why === "orb" ? undefined : pvp.bath;
+    if (bath) {
+      const d = Math.hypot(target.x - me.x, target.y - me.y) || 1;
+      const circling = {
+        dx: (-(target.y - me.y) / d) * this.strafe,
+        dy: ((target.x - me.x) / d) * this.strafe,
+      };
+      if (turnBack(bath, me, circling)) this.strafe = -this.strafe;
+    }
     let best = { dx: 0, dy: 0 },
       bestScore = -Infinity;
     for (let i = 0; i < 12; i++) {
@@ -2165,7 +2230,14 @@ export class BotBrain {
         score = via
           ? // Walking around cover: head for the corner.
             -Math.hypot(via.x - x, via.y - y) / 25
-          : (-Math.abs(d - preferred) / 60) * (melee ? (st.closeIn ?? 2.6) : 1);
+          : (-Math.abs(d - preferred) / 60) *
+            (melee
+              ? (st.closeIn ?? 2.6)
+              : // In a healing zone with its target in reach, it sweeps across
+                // the circle rather than press against the near rim.
+                bath && now <= basic.range * 0.9
+                ? BATH_RANGE
+                : 1);
         if (arena.lineClear({ x, y }, target))
           score += (melee ? 1 : 2.2) * (st.sight ?? 1);
         // Circle the opponent instead of running straight at it.
@@ -2184,6 +2256,7 @@ export class BotBrain {
         // a brawler pins it.
         if (away && now < preferred) score += away * 1.2 * (-dx * tx - dy * ty);
       }
+      if (bath) score += healingScore(bath, { x, y }, { dx, dy }, this.plan);
       if (cornered) {
         const cx = Math.min(x, RULES.width - x),
           cy = Math.min(y, RULES.height - y);
@@ -2527,7 +2600,7 @@ export class BotBrain {
                 pick &&
                 (pick !== me
                   ? this.healthShare(arena, pick) < 0.8
-                  : s.hpRatio < 0.8 && s.threatened)
+                  : s.hpRatio < 0.8 && this.canBathe(arena, me, a, s))
               ) {
                 score = pick !== me ? 22 : 18;
                 who = pick;
@@ -2587,6 +2660,7 @@ export class BotBrain {
         }
       }
       if (!score) return;
+      score *= areaWorth(arena, enemy, a, this.profile.healingZones ?? 0);
       if (OFFENSIVE.has(a.kind) && a.bonusVsStatus && s.enemyDisabled)
         score *= a.bonusVsStatus;
       // Clever bots cash in their signature combo while the mark lasts.
@@ -2642,7 +2716,7 @@ export class BotBrain {
     const mode = arena.mode === "raid" ? undefined : this.profile.orbs;
     if (!mode) return;
     const t = arena.time;
-    const full = maxHealth(me.character, arena.mode, arena.players.length);
+    const full = fullHealthOf(me, arena.mode, arena.players.length);
     // Kept: until the orb is gone, it is healed enough, or the time is up.
     const kept =
       this.orbRun && arena.orbs.find((o) => o.id === this.orbRun!.id);
@@ -2701,7 +2775,7 @@ export class BotBrain {
         near = 0;
       for (const p of rivals) {
         const rd = Math.max(0, Math.hypot(orb.x - p.x, orb.y - p.y) - reach);
-        if (p.hp < maxHealth(p.character, arena.mode, arena.players.length))
+        if (p.hp < fullHealthOf(p, arena.mode, arena.players.length))
           race = Math.min(race, rd / CHARACTERS[p.character].speed);
         // A rival standing on the way (past the first steps, where the one
         // it is trading with stands anyway) makes it a worse way.
@@ -2781,13 +2855,10 @@ export class BotBrain {
     });
     const kit = arena.kit(me);
     // One or two hits finish its target: it stays in.
-    const best = Math.max(
-      kit.basic.damage * 2,
-      ...kit.skills.map((a, i) =>
-        i < ULT_SLOT && skillReady(me, i, t) ? a.damage * (a.count ?? 1) : 0,
-      ),
-    );
-    if (s.dist <= Math.max(kit.basic.range, 150) + 60 && enemy.hp <= best)
+    if (
+      s.dist <= Math.max(kit.basic.range, 150) + 60 &&
+      enemy.hp <= this.bestHit(arena, me)
+    )
       return stop("finish");
     // A damaging ultimate ready: the gamble a player takes (chooseSkill
     // casts it, low as it is).
@@ -2856,7 +2927,7 @@ export class BotBrain {
     // A healing orb about to appear, at a spot it reaches well before its
     // rivals and lives to reach at the damage it is taking.
     const soon = arena.orbsComing();
-    const full = maxHealth(me.character, arena.mode, arena.players.length);
+    const full = fullHealthOf(me, arena.mode, arena.players.length);
     if (soon.kind === "heal" && soon.at - t < ORB_SOON)
       for (const spot of soon.spots) {
         const d = Math.hypot(spot.x - me.x, spot.y - me.y);
@@ -2919,6 +2990,50 @@ export class BotBrain {
     this.lowWhy = `back off: ${why}`;
     return (this.backOff = { from: threats, goal, why, since: t, until });
   }
+  /** The most one or two hits of its deal now (the ultimate aside). */
+  private bestHit(arena: Arena, me: Fighter) {
+    const kit = arena.kit(me);
+    return Math.max(
+      kit.basic.damage * 2,
+      ...kit.skills.map((a, i) =>
+        i < ULT_SLOT && skillReady(me, i, arena.time)
+          ? a.damage * (a.count ?? 1)
+          : 0,
+      ),
+    );
+  }
+  /** One or two hits finish its target, but not from where it stands. */
+  private finisherAway(
+    arena: Arena,
+    me: Fighter,
+    enemy: Fighter,
+    s: { dist: number; sight: boolean },
+  ) {
+    return (
+      enemy.hp <= this.bestHit(arena, me) &&
+      (!s.sight || s.dist > arena.kit(me).basic.range * 0.95)
+    );
+  }
+  /**
+   * Time to open a healing zone under itself? One it can stay and fight in:
+   * a rival about, but no brawler on it, no enemy zones over the place, and
+   * not while it is off to an orb or backing off. A beginner opens it when
+   * pressed, as bots always did, and may well have to run from it.
+   */
+  private canBathe(
+    arena: Arena,
+    me: Fighter,
+    a: Ability,
+    s: { threatened: boolean; sight: boolean; running?: boolean },
+  ) {
+    if ((this.profile.healingZones ?? 0) < HEALING_SENSE) return s.threatened;
+    return (
+      (s.threatened || s.sight) &&
+      !s.running &&
+      !rushed(arena, me) &&
+      !covered(me, a.radius, hostileZones(arena, me))
+    );
+  }
   /**
    * Outgunned for the moment: its damaging skills are all spent and the
    * rival has one ready (each basic hit it lands brings them back sooner),
@@ -2970,7 +3085,7 @@ export class BotBrain {
   }
   /** Health left, as a share of the most this fighter can have. */
   private healthShare(arena: Arena, p: Fighter) {
-    return p.hp / maxHealth(p.character, arena.mode, arena.players.length);
+    return p.hp / fullHealthOf(p, arena.mode, arena.players.length);
   }
   /**
    * Warm Spring and Sunlink: the fighter on its side (itself included) most
@@ -3050,10 +3165,7 @@ const STATUS_WEIGHT: Partial<Record<StatusKind, number>> = {
 };
 /** The hit an ambush multiplies, for valuing a veil. */
 const VEIL_OPENER = 25;
-/** A zone that heals its owner's side each tick (a healing spring). */
-const healing = (a: Ability) => a.kind === "zone" && !!a.heal;
-const ticking = (a: Ability) =>
-  !!a.tickInterval && (a.damage > 0 || healing(a));
+const ticking = (a: Ability) => !!a.tickInterval && (a.damage > 0 || heals(a));
 const ticks = (a: Ability) =>
   ticking(a) ? Math.max(1, a.duration / a.tickInterval!) : 1;
 /**
@@ -3076,7 +3188,7 @@ const perUse = (a: Ability, crowd = false) =>
         // Life drain: the healing counts too (a little less than damage).
         (1 + (a.drain ?? 0) * 0.7) +
       (a.pop?.damage ?? 0) +
-      (healing(a) ? a.heal! * ticks(a) * (crowd ? 1 : (a.selfHeal ?? 1)) : 0) +
+      (heals(a) ? a.heal! * ticks(a) * (crowd ? 1 : (a.selfHeal ?? 1)) : 0) +
       (a.kind === "veil" ? 10 + ((a.ambush ?? 1) - 1) * VEIL_OPENER : 0);
 const pace = (a: Ability) => a.cooldown || a.interval || 1;
 
@@ -3133,7 +3245,7 @@ export function riteValue(
       ? (s1 - s0) * controlW
       : 0.3 * ratio(a0.statusDuration, a1.statusDuration);
   // A healing spring's heal is already in perUse.
-  if (!healing(a1)) value += 0.8 * ratio(a0.heal, a1.heal);
+  if (!heals(a1)) value += 0.8 * ratio(a0.heal, a1.heal);
   if ((a1.bonusVsStatus ?? 0) > (a0.bonusVsStatus ?? 0)) {
     // Worth more the more ways this kit has to inflict a harmful status.
     const kit = kitOf(me.character, owned);

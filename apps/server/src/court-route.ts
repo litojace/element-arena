@@ -1,7 +1,7 @@
 /**
  * A walk round a court's standing walls (the Coliseum's pillars) for a
  * scripted bot, such as a story ally walking to its seat
- * (raid-story-cragmuff.ts): straight when nothing stands in the way, else
+ * (story/keepers/cragmuff.ts): straight when nothing stands in the way, else
  * the shortest way through open points between the walls. Reads `blocked`,
  * so the walls are the ones the room last set (RaidArena.walls()).
  */

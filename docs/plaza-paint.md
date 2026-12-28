@@ -24,6 +24,13 @@ where it was; only the paint changed.
 - **The countryside** round the Plaza (the woods, the park, its
   bandstand and hedges) is repainted the same way: its pictures go
   through GFX's cache too (`plaza-surround-art.ts`, keys `park:*`).
+- **The pond's reeds** (`reeds` in `gfx.ts`) are three clumps standing in the
+  shallows, where nobody can walk: blades that taper to a point, cattails at
+  different heights, and feet that take the water's colour and are lost in
+  it, so no stem ends in a cut. Before (27 Dec) they were straight strokes
+  cut off on one line, one clump out on the grass. They keep clear of the
+  dock's posts, the rod and the line (`tests/unit/plaza-reeds.test.ts`) and
+  of the lily pads and the ducks' round (`plaza-scene.ts`).
 - **The fishing dock** is baked once (it was nine fills a frame,
   `plaza-fishing.ts` `dockSprite`) and painted plank by plank, with
   grain and knots (`paint/props.ts` `dock`).
@@ -45,7 +52,10 @@ where it was; only the paint changed.
   under what casts it, as wide as what stands above it, as dark as a
   champion's (`PLAZA_SHADOW_ALPHA` in `ground.ts`), flat with a softened
   rim: one recipe, `GFX.shadow` (hub-art/gfx.ts), and a tree's size from
-  `GFX.treeShadow`. Everything that stands still (trees, bushes, boulders,
+  `GFX.treeShadow`. A house is square, so its shadow is too
+  (`houseShadows`): it follows the front and side walls and shows only a
+  little past them, enough to hold the pots by the door (owner, 22 Dec: the
+  ellipse stuck out past the house like a plate). Everything that stands still (trees, bushes, boulders,
   lamps, benches, the floodlights' masts, the map board, the leaderboard
   and the houses: `plaza-still-shadows.ts`) has its shadow baked into the
   ground, the same by day and by night; the scene no longer stamps one
@@ -69,6 +79,9 @@ where it was; only the paint changed.
   half-disc across each bowl; each fleck is now its own subpath. The pale
   sheet once filled between the streams is gone too: the streams alone
   read as falling water (`tests/unit/plaza-fountain.test.ts`).
+
+The close-up of the pond while a fish fights is painted the same way:
+[fishing-scene.md](fishing-scene.md).
 
 ## Pens
 
@@ -98,7 +111,9 @@ page cost a phone seconds).
      GFX's cache (greenery from scratch, `paint/greenery.ts`, and props as
      drawn, `paint/props.ts`). It then paints the ground (`paintBg` in
      `plaza-ground-paint.ts`, with `paint/ground.ts`) with the new sprites
-     baked into it.
+     baked into it. Words, things that change while you watch and the
+     fountain's mist stay drawn (`STAYS_DRAWN`): repainted as a prop, mist
+     came out as grey smoke over the water.
   4. Saves each picture as WebP in `plaza/painted/` (named `plaza-*.webp`,
      which the service worker caches by name), with `manifest.json`: which
      picture is which sprite, by its GFX key, with its box and anchor.

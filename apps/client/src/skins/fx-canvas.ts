@@ -146,7 +146,11 @@ export function canvasGraphics(ctx: CanvasRenderingContext2D) {
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
         if (closeShape) ctx.lineTo(pts[0].x, pts[0].y);
         if (closePath) ctx.closePath();
+        // As in a match (WebGL): no long spike past a sharp corner.
+        const join = ctx.lineJoin;
+        ctx.lineJoin = "round";
         ctx.stroke();
+        ctx.lineJoin = join;
       }
       path = false;
       return g;

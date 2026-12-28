@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, test } from "@playwright/test";
 
 /**
  * Every 2D canvas of the page is drawn in memory, never on the GPU, from the
@@ -30,3 +30,24 @@ export async function canvasesInMemory(page: Page) {
     } as typeof getContext;
   });
 }
+
+/**
+ * The same by the browser's own switch, for a file whose tests compare two
+ * paintings that ask for different draws: `test.use(browserKeepsCanvasesInMemory)`
+ * at its top. The setting above was not enough for that on an emulated GPU:
+ * the same line, asked for the same way after other lines, came out smoothed
+ * a fraction of a pixel off (the Plaza under its Shop, 25 Dec).
+ */
+export const browserKeepsCanvasesInMemory: Parameters<typeof test.use>[0] = {
+  launchOptions: [
+    async ({ launchOptions }, use) =>
+      use({
+        ...launchOptions,
+        args: [
+          ...(launchOptions.args ?? []),
+          "--disable-accelerated-2d-canvas",
+        ],
+      }),
+    { scope: "worker" },
+  ],
+};
