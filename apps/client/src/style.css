@@ -5986,11 +5986,6 @@ button.small .button-icon {
   scrollbar-gutter: stable;
   padding: 16px 28px 28px;
 }
-.raid-crest {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
 
 .raid-cosmetic-preview[data-cosmetic="rockslide-flex"] {
   align-items: start;

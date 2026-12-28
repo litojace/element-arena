@@ -203,7 +203,7 @@ unchanged). On 23 Dec they became scenes of one named object each
 
 | Boss | Entrance | What plays |
 | --- | --- | --- |
-| Storm Twins | Lightning-strike | The two thunder-jellies turn a skipping rope of lightning behind the fighter, three times |
+| Storm Twins | Lightning-strike | Fizz the plug and Crackle the outlet turn a skipping rope of lightning behind the fighter, three times |
 | Lumiwick | Firefall | A lantern of phoenix feathers opens beside the fighter; the feathers fall and lie glowing on the floor |
 | Prismell | Sunburst | A glass prism lands; a sunbeam enters it and fans out over the floor, gold, then in all its colours |
 | Cragmuff | Mountainborn | A stone hand breaks out of the floor, opens on its pebbles, waves and goes down |
@@ -231,7 +231,7 @@ descriptions of Sweet Dreams and Crescent Bow say what the new scenes show.
 
 | Boss | Victory | What it is |
 | --- | --- | --- |
-| Storm Twins | Twin Spark | The two jellies swim in from both sides, bump heads at the winner's shoulder in one fat spark, and bounce apart, dizzy, a thread of lightning between them |
+| Storm Twins | Twin Spark | Fizz and Crackle swim in from both sides and bump heads at the winner's shoulder, plug in outlet, in one fat spark; they pop apart, seeing stars, a thread of lightning between them |
 | Lumiwick | Feather Fall | A low, wide train of burning feathers snaps out from behind, comes loose, and glows on the floor until it burns out |
 | Inkpurr | Crescent Bow | A moon on its back rises out of a pool of ink, Inkpurr sitting on one arm and lanterns hanging from the horns, and tips over in a bow |
 | Tidelotl | Splashdown | A breaker rears up at the left, folds over behind the winner and crashes at the right; its wash leaves the pearl |

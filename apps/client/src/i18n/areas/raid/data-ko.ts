@@ -628,7 +628,7 @@ const lines: Lines<typeof raidData> = {
     "몽실몽실 먹구름 위에 서요. 금빛 번개와 푸른 번개가 천천히 돌아요",
   "raid.reward.twin-spark": "쌍둥이 스파크",
   "raid.reward.twin-spark.description":
-    "작은 번개 해파리 두 마리가 불꽃 샤워 속에서 만나요",
+    "플러그가 드디어 콘센트를 만나 불꽃이 사방으로 튀어요",
   "raid.reward.twin-spark.goal": "업적: 쌍둥이를 2초 안에 연달아 쓰러뜨리기",
   "raid.reward.flashpoint": "발화점",
   "raid.reward.lone-conductor": "고독한 컨덕터",
