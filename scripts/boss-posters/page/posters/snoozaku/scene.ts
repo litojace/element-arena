@@ -1,18 +1,19 @@
+import { softBody } from "../../glsl/soft-body";
 import { SKY } from "./sky";
 // The Cloud Deck (GLSL): a terrace of pale marble with gold seams, high over a
 // sea of cloud, its columns and its rail, and the stars shaken out of
 // Snoozaku's lamp, tumbling over it.
 export const COLUMNS = 6,
   STARS = 11,
-  PUFFS = 4;
+  BANKS = 3;
 
 const PLACES = /* glsl */ `
 /** Columns: x, z, how tall, how much of its top is broken off. */
 uniform vec4 uColumns[${COLUMNS}];
 /** The stars it has shaken out: where, and how large. */
 uniform vec4 uStars[${STARS}];
-/** Cloud torn off its bed by its own snore: where, and how large. */
-uniform vec4 uPuffs[${PUFFS}];
+/** Banks of cloud that spill over the deck: where, and how wide. */
+uniform vec4 uBanks[${BANKS}];
 /** Where the floor's inlaid ring has its middle. */
 uniform vec2 uRing;
 const vec3 MARBLE = vec3(0.72, 0.73, 0.96), GOLD = vec3(1.0, 0.72, 0.24), LAMP = vec3(1.0, 0.78, 0.36);
@@ -51,20 +52,17 @@ vec2 stars(vec3 p) {
   }
   return vec2(d, 3.0);
 }
-/** 10.5: tufts of cloud, each a few heads together. */
-vec2 puffs(vec3 p) {
-  float d = 1e3;
-  for (int i = 0; i < ${PUFFS}; i++) {
-    vec3 q = p - uPuffs[i].xyz; float r = uPuffs[i].w, n = float(i), away = length(q) - r * 2.2; if (away > 0.4) { d = min(d, away); continue; }
-    float flip = mod(n, 2.0) < 0.5 ? 1.0 : -1.0; q.x *= flip; float tuft = length(q) - r;
-    tuft = smin(tuft, length(q - r * vec3(1.05, -0.28, 0.05)) - r * 0.68, r * 0.10); tuft = smin(tuft, length(q - r * vec3(-0.98, -0.34, -0.1)) - r * 0.60, r * 0.10);
-    tuft = smin(tuft, length(q - r * vec3(0.45, -0.50, -0.55)) - r * 0.55, r * 0.10); tuft = smin(tuft, length(q - r * vec3(-0.42, -0.46, -0.62)) - r * 0.48, r * 0.10);
-    tuft = smin(tuft, length(q - r * vec3(1.72, -0.55, 0.0)) - r * 0.36, r * 0.08); d = min(d, tuft);
+/** How thick the banks are at a place: long, low, and higher in the middle. */
+float banked(vec3 p) {
+  float all = -1.0, rough = -9.0;
+  for (int i = 0; i < ${BANKS}; i++) {
+    vec3 q = (p - uBanks[i].xyz) / (uBanks[i].w * vec3(1.0, 0.50, 0.62)); float in_ = 1.0 - dot(q, q); if (in_ < -1.2) continue;
+    if (rough < -8.0) rough = 1.25 * (fbm3(p * vec3(0.5, 0.7, 0.5) + 3.0) - 0.5) + 0.2 * (noise3(p * 2.1) - 0.5); all = max(all, 0.75 * in_ + rough);
   }
-  return vec2(d, 10.5);
+  return all;
 }
 vec2 near_(vec3 p) {
-  vec2 d = nearer(nearer(rail(p), stars(p)), puffs(p));
+  vec2 d = nearer(rail(p), stars(p));
   for (int i = 0; i < ${COLUMNS}; i++) d = nearer(d, column(p, uColumns[i]));
   return d;
 }
@@ -92,10 +90,6 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
   if (thing == 3.0) {
     float key = stepped(clamp(dot(n, normalize(vec3(-0.4, 0.8, -0.5))) * 0.5 + 0.5, 0.0, 1.0), 4.0); glow = 0.55;
     return mix(vec3(0.93, 0.50, 0.10), vec3(1.0, 0.93, 0.58), key) + 0.2 * rim;
-  }
-  if (thing == 10.5) {
-    float key = stepped(clamp(dot(n, normalize(vec3(-0.35, 0.8, -0.45))) * 0.5 + 0.5, 0.0, 1.0), 6.0);
-    return mix(vec3(0.50, 0.47, 0.90), vec3(1.0, 0.99, 1.0), smoothstep(0.25, 0.85, key)) + LAMP * 0.10 * clamp(n.x, 0.0, 1.0);
   }
   vec3 light = skylight(n) * open_ * 0.95 + moonlight(p, n) * (0.3 + 0.7 * open_) + PALE * rim * 0.35;
   if (thing == 2.0) return GOLD * (0.5 + 0.7 * light);
@@ -135,11 +129,20 @@ vec3 floorSeen(vec3 p, vec3 way, float far) {
   if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy) * smoothstep(-6.0, -2.0, p.z - uBossAt[0].z); mirrored = mirrored * (1.0 - b.a) + b.rgb; }
   return mix(color, mirrored, 0.05 + 0.42 * pow(1.0 - clamp(-way.y, 0.0, 1.0), 3.0));
 }
+const vec3 MOONWARD = normalize(vec3(0.55, 0.80, -0.20));
+${softBody({
+  name: "bank",
+  thick: "banked",
+  lit: "vec3(0.95, 0.95, 1.0)",
+  shade: "vec3(0.47, 0.46, 0.88)",
+  sun: "MOONWARD",
+  past: 32,
+})}
 Seen scene(vec3 from, vec3 way) {
   Seen s = looked(from, way, 180); float floor_ = way.y < 0.0 ? -from.y / way.y : 1e4;
-  if (floor_ > s.far || from.z + way.z * floor_ > RAIL) return s;
-  vec3 p = from + way * floor_;
-  return Seen(hazed(floorSeen(p, way, floor_), floor_), 0.0, vec3(0.0, 1.0, 0.0), floor_, 20.0);
+  if (floor_ < s.far && from.z + way.z * floor_ < RAIL) s = Seen(hazed(floorSeen(from + way * floor_, way, floor_), floor_), 0.0, vec3(0.0, 1.0, 0.0), floor_, 20.0);
+  // Where a bank lies over a thing it hides the pen too.
+  vec4 b = bankOn(from, way, s.far, 0.6 * hash2(gl_FragCoord.xy)); s.color = s.color * (1.0 - b.a) + b.rgb; s.glow = b.a > 0.02 ? -b.a : s.glow; return s;
 }
 `;
 export const SCENE = SKY + PLACES + SHAPES + PAINT;

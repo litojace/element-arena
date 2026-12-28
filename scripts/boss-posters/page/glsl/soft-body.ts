@@ -1,0 +1,34 @@
+/**
+ * GLSL for foam or cloud lying among a scene's things, soft all through and
+ * with no line of its own. `thick(p)` is how thick it is at a place (over 0
+ * in it). Makes `vec4 <name>On(from, way, far, start)`: its color, already
+ * weighed by how much it hides, and how much that is. `start` (0 to 1) shifts
+ * the first step, a different way for each pixel, or its steps would show.
+ */
+export const softBody = ({
+  name,
+  thick,
+  lit,
+  shade,
+  sun,
+  past,
+}: {
+  name: string;
+  thick: string;
+  lit: string;
+  shade: string;
+  /** The way to the light, of length 1. */
+  sun: string;
+  /** None of it lies farther than this. */
+  past: number;
+}) => /* glsl */ `
+vec4 ${name}On(vec3 from, vec3 way, float far, float start) {
+  const int STEPS = 110; const float NEAR = 3.0; float step_ = (min(far, ${past.toFixed(1)}) - NEAR) / float(STEPS), t = NEAR + step_ * start, clear_ = 1.0; vec3 sum = vec3(0.0); if (step_ <= 0.0) return vec4(0.0);
+  for (int i = 0; i < STEPS && clear_ > 0.02; i++, t += step_) {
+    vec3 p = from + way * t; if (p.y < -0.1) break; float here = ${thick}(p); if (here <= 0.0) continue;
+    float sunny = exp(-2.6 * max(0.0, ${thick}(p + ${sun} * 0.6)) - 1.8 * max(0.0, ${thick}(p + ${sun} * 1.6))), hides = 1.0 - exp(-smoothstep(0.0, 0.42, here) * step_ * 5.5);
+    sum += clear_ * hides * mix(${shade}, ${lit}, sunny); clear_ *= 1.0 - hides;
+  }
+  return vec4(sum, 1.0 - clear_);
+}
+`;

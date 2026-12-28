@@ -28,7 +28,7 @@ ${softCloud(SEA.length)}
  */
 vec4 whirled(vec2 at) {
   vec2 bent = at + 0.026 * vec2(flow(at * 4.0), flow(at * 4.0 + 31.0)), to = (bent - uTorn.xy) * vec2(uTorn.w, 1.0); float r = length(to) + 0.001, a = atan(to.y, to.x), far = log(r / uTorn.z);
-  float puff = puffs(at * 6.5), arm = (3.0 * a + 6.4 * far) / 6.28318 + 0.12 * puff * smoothstep(0.0, 0.6, far) + 0.10 * flow(at * 5.0 + 9.0), f = fract(arm), calm = smoothstep(0.7, 1.9, far);
+  float puff = puffs(at * 6.5), arm = (3.0 * a + 6.4 * far) / 6.28318 + 0.025 * puff * smoothstep(0.0, 0.6, far) + 0.09 * flow(at * 2.6 + 9.0), f = fract(arm), calm = smoothstep(0.7, 1.9, far);
   // From its crest inward: a clear edge, a broad lit back, a long fall into shade.
   float key = (1.0 - smoothstep(0.10, 0.82, f)) * smoothstep(0.0, 0.085, f);
   key = mix(0.10 + 0.92 * key, 0.30 + 0.26 * key, calm) + 0.07 * puff + 0.25 * exp(-max(far, 0.0) * 5.0);

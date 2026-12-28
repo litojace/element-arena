@@ -6,7 +6,7 @@
 // the columns, its shadow on the deck, Snoozaku over it (as its rig lays it),
 // the boat, the fish, the snore, the sheep.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
-import { COLUMNS, LIT, PUFFS, SCENE, STARS } from "./scene";
+import { COLUMNS, LIT, BANKS, SCENE, STARS } from "./scene";
 import { MOONLIT, breathe } from "./breath";
 import { SEA } from "./sky";
 
@@ -39,17 +39,16 @@ const SHAKEN = [
   [-3.4, 0.36, 6.5, 0.36],
   [8.2, 0.4, 2.0, 0.4],
 ] as const;
-/** Torn off its bed and blown along with the snore. */
-const TORN = [
-  [-3.9, 1.7, -0.8, 0.4],
-  [-6.6, 1.15, 0.6, 0.62],
-  [-8.3, 2.6, 2.2, 0.8],
-  [7.6, 2.4, 2.4, 0.5],
+/** Cloud lapping round the columns' feet and over the rail, no two alike. */
+const SPILLED = [
+  [-9.8, 0.15, 3.6, 4.0],
+  [-6.4, 0.9, 14.8, 4.6],
+  [10.8, 0.1, 6.6, 3.3],
 ] as const;
 if (
   STANDING.length !== COLUMNS ||
   SHAKEN.length !== STARS ||
-  TORN.length !== PUFFS
+  SPILLED.length !== BANKS
 )
   throw new Error(
     "Snoozaku: the scene counts its columns, stars or clouds wrongly",
@@ -84,7 +83,7 @@ export const SNOOZAKU: Poster = {
       uRing: [at[0], at[2]],
       uColumns: STANDING,
       uStars: SHAKEN,
-      uPuffs: TORN,
+      uBanks: SPILLED,
     };
   },
   pictures: {
@@ -92,7 +91,7 @@ export const SNOOZAKU: Poster = {
     lower: { ...HERO, eye: { ...HERO.eye, to: [0, 4.75, 0] } },
     portrait: {
       size: [600, 900],
-      eye: { from: [0, 2.2, -13], to: [0, 3.7, 0], tall: 58, roll: -4 },
+      eye: { from: [0, 2.2, -13], to: [0, 4.3, 0], tall: 54, roll: -4 },
       bosses: [
         flying("snoozaku", [1.15, 4.9, 0], 7.6, 9),
         flying("dream-boat", [-1.9, 9.7, -1.2], 1.25, -24),

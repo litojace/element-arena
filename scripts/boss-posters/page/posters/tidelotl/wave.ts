@@ -1,3 +1,4 @@
+import { softBody } from "../../glsl/soft-body";
 // The wave Tidelotl calls (GLSL): glass with the sun in it, its lip one curling
 // sheet torn into a few great claws, foam streaming down its face.
 
@@ -44,14 +45,11 @@ float froth(vec3 p) {
   // Where it breaks out of the sea: a long low bank.
   float bank = 1.9 + 1.9 * noise2(vec2(q.z * 0.30, 7.0)), low = (1.0 - pow((q.x - 1.8) / 3.0, 2.0)) * bank - p.y + 1.5 * rough; return max(max(lip, crest) > 0.01 ? on : -1.0, 0.5 * low);
 }
-/** The foam between the eye and \`far\`: its color, and how much it hides. */
-vec4 frothOn(vec3 from, vec3 way, float far, float start) {
-  const int STEPS = 110; float near = 3.0, step_ = (min(far, 34.0) - near) / float(STEPS), t = near + step_ * start, clear_ = 1.0; vec3 sum = vec3(0.0); if (step_ <= 0.0) return vec4(0.0);
-  for (int i = 0; i < STEPS && clear_ > 0.02; i++, t += step_) {
-    vec3 p = from + way * t; if (p.y < -0.1) break; float thick = froth(p); if (thick <= 0.0) continue;
-    float sunny = exp(-2.6 * max(0.0, froth(p + SUN * 0.6)) - 1.8 * max(0.0, froth(p + SUN * 1.6))), hides = 1.0 - exp(-smoothstep(0.0, 0.42, thick) * step_ * 5.5);
-    sum += clear_ * hides * mix(FOAM_SHADE * vec3(0.66, 0.84, 0.96), FOAM * 1.06, sunny); clear_ *= 1.0 - hides;
-  }
-  return vec4(sum, 1.0 - clear_);
-}
-`;
+${softBody({
+  name: "froth",
+  thick: "froth",
+  lit: "FOAM * 1.06",
+  shade: "FOAM_SHADE * vec3(0.66, 0.84, 0.96)",
+  sun: "SUN",
+  past: 34,
+})}`;
