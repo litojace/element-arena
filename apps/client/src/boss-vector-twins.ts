@@ -166,6 +166,8 @@ export interface TwinCue extends HurtCue, TwinFate {
   stance?: TwinStance;
   /** Where its end of their beam goes, from it (battle px), if not straight to the other. */
   bend?: { x: number; y: number };
+  /** Seconds since they gave the raiders their polarities. */
+  marked?: number;
   /** The way its rush runs on screen (radians, 0 to the right), if it has one. */
   lane?: number;
   /** How long it has been caught out, or back on its guard. */

@@ -45,7 +45,7 @@ export const MOVES: Record<string, Move<VectorTwinLook>> = {
   chain: attack("chain-lightning"),
   static: attack("static-field"),
   rush: attack("twin-rush"),
-  polarity: attack("polarity"),
+  polarity: { seconds: 5, cue: (t) => ({ marked: t }) },
   thunderclap: attack("thunderclap"),
   mirror: attack("mirror-charge"),
   short: together("short-circuit"),

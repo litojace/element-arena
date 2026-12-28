@@ -477,6 +477,8 @@ interface Memory {
   tied: number;
   /** The post their beam bends round, kept while they let go. */
   bend?: { x: number; y: number };
+  /** When they last gave the raiders their polarities (the fight's clock). */
+  markedAt: number;
   /** Since when each is caught out, or not. */
   caught: Map<string, Caught>;
   result: unknown;
@@ -519,6 +521,7 @@ export function drawStormTwins(
       phase: r.phase,
       roarAt: -10,
       tied: 0,
+      markedAt: -Infinity,
       caught: new Map(),
       deathAt: -1,
       result: r.result,
@@ -540,6 +543,8 @@ export function drawStormTwins(
   m.phase = r.phase;
   const dead = r.result === "victory";
   if (dead && m.deathAt < 0) m.deathAt = t;
+  const mark = r.polarities?.[0];
+  if (mark) m.markedAt = mark.until - S.polarity.seconds;
   const grounds = (r.twins ?? []).map(({ id }) =>
     state.players.find((p) => p.id === id),
   );
@@ -603,6 +608,7 @@ export function drawStormTwins(
         exposed: open,
         stagger: staggered,
         caught,
+        marked: state.time - m.markedAt,
         partner,
         bend: m.bend && { x: m.bend.x - p.x, y: m.bend.y - p.y },
         tied: m.tied,

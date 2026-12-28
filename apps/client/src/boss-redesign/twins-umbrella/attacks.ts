@@ -1,6 +1,7 @@
 // What an umbrella does with its cloth for each attack, and when the storm
 // gets under it: it folds, snaps open, spins, darts tip first, blows inside
 // out. Looks only, on top of the pose the twins share (boss-vector-twins.ts).
+import { STORM_TWINS } from "../../../../../packages/shared/src/raid";
 import {
   TWIN_FLOAT,
   type TwinCue,
@@ -15,7 +16,6 @@ const FOLDS = 0.35;
 const STAYS = {
   clap: 0.55,
   field: 0.5,
-  polarity: 0.6,
   dart: 0.56,
   opens: 0.72,
   roar: 0.85,
@@ -59,10 +59,6 @@ function windsUp(q: TwinPose, u: Umbrella, c: TwinCue) {
       q.squash *= 1 - 0.1 * gathers(w);
       u.dart = 0.16 * smooth(FOLDS, 0.8, w) + 0.84 * smooth(0.86, 1, w);
       break;
-    case "polarity":
-      if (folds) u.hold = c.twin ? "folded" : "open";
-      q.squash *= 1 + (c.twin ? -0.1 : 0.1) * gathers(w);
-      break;
     case "thunderclap":
       if (folds) u.hold = "folded";
       q.squash *= 1 - 0.12 * gathers(w);
@@ -87,10 +83,6 @@ function followsThrough(q: TwinPose, u: Umbrella, c: TwinCue) {
       else q.squash *= 1 + 0.2 * spring(age - STAYS.dart - 0.12);
       u.dart = 1 - smooth(STAYS.dart, STAYS.opens, age);
       break;
-    case "polarity":
-      if (age < STAYS.polarity) u.hold = c.twin ? "folded" : "open";
-      else q.squash *= 1 + 0.1 * spring(age - STAYS.polarity);
-      break;
     case "thunderclap":
       if (age < STAYS.clap) u.hold = "open";
       q.squash *= 1 + 0.2 * spring(age);
@@ -98,6 +90,15 @@ function followsThrough(q: TwinPose, u: Umbrella, c: TwinCue) {
       u.splash = age;
       break;
   }
+}
+/** The raiders are marked: she is flung open and he shuts, as long as the marks last. */
+function charges(q: TwinPose, u: Umbrella, age: number, twin: number) {
+  const { seconds } = STORM_TWINS.polarity,
+    on = age < seconds;
+  if (age > seconds + 1) return;
+  if (on) u.hold = twin ? "folded" : "open";
+  q.squash *=
+    1 + ((twin === 0) === on ? 0.16 : -0.1) * spring(on ? age : age - seconds);
 }
 /** A new chapter: shut for a blink, then flung open. */
 function roars(q: TwinPose, u: Umbrella, age: number, twin: number) {
@@ -113,6 +114,7 @@ function roars(q: TwinPose, u: Umbrella, age: number, twin: number) {
 export function act(q: TwinPose, u: Umbrella, c: TwinCue) {
   if (c.reduced || u.hold !== "own") return;
   roars(q, u, c.roarAge, c.twin);
+  charges(q, u, c.marked ?? Infinity, c.twin);
   if (c.windKind) windsUp(q, u, c);
   else followsThrough(q, u, c);
 }

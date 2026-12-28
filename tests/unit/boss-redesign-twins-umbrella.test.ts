@@ -172,6 +172,16 @@ describe("the twins as two umbrellas", () => {
     expect(at(false, 1.5).umbrella!.quiver).toBe(0);
   });
 
+  it("opens one and shuts the other while the raiders are marked", () => {
+    const held = (twin: 0 | 1, marked: number) =>
+      frame({ twin, marked }).pose.umbrella!.hold;
+    for (const marked of [0.1, 3.9]) {
+      expect(held(0, marked)).toBe("open");
+      expect(held(1, marked)).toBe("folded");
+    }
+    for (const { twin } of TWINS) expect(held(twin, 4.1)).toBe("own");
+  });
+
   it("only changes how it is held under Reduce motion", () => {
     for (const kind of ["twin-rush", "thunderclap", "chain-lightning"])
       expect(
