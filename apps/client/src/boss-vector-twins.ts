@@ -202,18 +202,14 @@ export interface TwinPose {
   exposed: number;
   /** It holds on to something at its right (1) or left (-1): TWIN_HOLD, in boss-anchors/twin-hold.ts. */
   holds?: 1 | -1;
+  /** It is up in the air (a comic's), with no floor under it to hop or drip on. */
+  aloft?: boolean;
   /** A redesign's temper: its chapter, how far that shows, and whether its extras move. */
   phase?: number;
   turned?: number;
   stir?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
-  /** A redesign's Fizz is in Crackle's outlet. */
-  plugged?: boolean;
-  /** How far a redesign's body lies on its side, its cords on the floor (0-1). */
-  trails?: number;
-  /** How far a redesign's Fizz has its free arm up, waving (0-1). */
-  wave?: number;
   /** How a redesign's umbrella carries itself. */
   umbrella?: Umbrella;
 }

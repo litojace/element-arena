@@ -36,7 +36,7 @@ export interface BossAnchors {
   /** The top of its back or shell; Lumiwick's: the tip of the flame on its crown. */
   back?: Spot;
   /** The Storm Twins': the tip their current leaves them by. */
-  plug?: Spot;
+  tip?: Spot;
   /** The Storm Twins': the rim they swing a chain round, if they have one, and half its width. */
   rim?: Spot & { wide: number };
   /** The Storm Twins': the bend of the crook they hold their rope by, if they have one. */

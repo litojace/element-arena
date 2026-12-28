@@ -11,7 +11,6 @@ import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuf
 import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
 import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/design-a";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
-import { TWINS_PLUG } from "../../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { TWINS_UMBRELLA } from "../../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
@@ -41,8 +40,6 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   castle: { tidewyrm: BOSSES_2_0.tidewyrm },
   // Snoozaku as the moon asleep on its cloud (docs/bosses-own-design/README.md).
   moon: { somnara: BOSSES_2_0.somnara },
-  // The twins as the plug and its outlet (docs/bosses-own-design/storm-twins.md).
-  plug: { "storm-twins": TWINS_PLUG },
   // The twins as two living umbrellas (docs/bosses-own-design/README.md, B).
   umbrella: { ...BOSSES_2_0, "storm-twins": TWINS_UMBRELLA },
 };
