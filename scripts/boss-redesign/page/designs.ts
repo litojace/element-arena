@@ -7,13 +7,15 @@ import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/desi
 import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { INKPURR_A } from "../../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
   // What the game draws now, whichever design each boss is on.
   "2.0": BOSSES_2_0,
-  // The first 2.0 pictures; these four have designs of our own since.
+  // The first 2.0 pictures; these four and Cragmuff have designs of our
+  // own since (Cragmuff's first is gone from the code).
   a: {
     ...BOSSES_2_0,
     gloomshade: INKPURR_A,
@@ -21,6 +23,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
     emberwing: LUMIWICK_A,
     "storm-twins": TWINS_A,
   },
+  // Cragmuff in the pillar he broke (docs/bosses-own-design/README.md).
+  crowned: { grumblecrag: CRAGMUFF_CROWNED },
   // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
   disco: { prismatail: BOSSES_2_0.prismatail },
   // Inkpurr in its ink pot (docs/inkpurr-own-design/).
@@ -32,10 +36,12 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they
- * are now, or `shipped`, from the pictures last made of them.
+ * are now, or `shipped`, from the pictures last made of them ("a@shipped" asks
+ * for those by name: a page painted anew takes minutes for a modeled boss).
  */
-export function showDesign(look = "", shipped = false) {
-  const designs = DESIGNS[look];
+export function showDesign(asked = "", shipped = asked.endsWith("@shipped")) {
+  const look = asked.replace("@shipped", ""),
+    designs = DESIGNS[look];
   if (!designs) throw Error(`no boss redesign "${look}"`);
   const {
     grumblecrag,

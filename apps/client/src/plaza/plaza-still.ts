@@ -68,6 +68,10 @@ export interface PlazaMoment {
 export const stillPieceOver = (slot: PieceSlot, t: number) =>
   t > STILL_PIECE_S[slot];
 
+/** How much of the skin's own scene shows in a moment, 0 to 1. */
+export const ownSceneSeen = ({ slot, pieces, t }: PlazaMoment) =>
+  pieces.some((piece) => piece.behindHalo) ? stillPieceAlpha(slot, t) : 0;
+
 /** A still moment's layers, from the back: what stands behind the fighter's
  *  halo, what lies behind the fighter, and what is in front of it. */
 export type MomentSide = "behindHalo" | "behind" | "front";

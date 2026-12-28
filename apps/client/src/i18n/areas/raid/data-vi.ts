@@ -289,10 +289,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "Rune sai hoặc hết giờ là nổ lan khắp đội. Một Người Mơ mới nhận chuỗi mới; nghe họ báo nha.",
 
-  "raid.info.grumblecrag.epithet": "Chú cừu sừng pha lê",
+  "raid.info.grumblecrag.epithet": "Vua đội cột",
   "raid.info.grumblecrag.signature": "Dụ cú húc vào cột",
   "raid.info.grumblecrag.blurb":
-    "Chú cừu núi cục cằn, lì lợm, khoác bộ lông đá phủ rêu, cặp sừng xoăn bằng pha lê hổ phách phát sáng. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
+    "Chú cừu cục cằn, lì lợm, húc cột mạnh tới nỗi đầu cột kẹt luôn giữa cặp sừng. Nó bảo đó là vương miện. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
   "raid.info.tidewyrm.epithet": "Thủy triều dâng",
   "raid.info.tidewyrm.signature": "Cho nó mắc cạn trên đảo",
   "raid.info.tidewyrm.blurb":

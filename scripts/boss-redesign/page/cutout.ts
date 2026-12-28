@@ -11,16 +11,19 @@ import { blank, context, drawBoss, poseDesign, seenOn } from "./posed-boss";
 /** The pieces are painted this many times finer than for a fight. */
 const FINER = 2.6;
 
-/** A piece left out: a speck too faint to be seen, since a page has no empty one. */
-const LEFT_OUT: Partial<PieceSpec> = {
+/** The piece left out: a speck too faint to be seen, since a page has no empty one. */
+const leftOut = (piece: PieceSpec): PieceSpec => ({
+  ...piece,
   outline: undefined,
   fades: undefined,
   under: undefined,
   paint(ctx) {
+    // Inside its own box, which need not hold the point it is placed by.
+    const [left, top, right, bottom] = piece.box;
     ctx.fillStyle = "rgb(255 255 255 / 0.04)";
-    ctx.fillRect(-1, -1, 2, 2);
+    ctx.fillRect((left + right) / 2 - 1, (top + bottom) / 2 - 1, 2, 2);
   },
-};
+});
 
 /**
  * A PNG (base64), trimmed to the boss: all of it, or only the pieces whose
@@ -39,11 +42,9 @@ export async function paintCutout(
   useBossRedesign(boss, {
     ...drawn,
     pieces: (...asked: unknown[]) =>
-      pieces(...asked).map((p) => ({
-        ...p,
-        q: p.q * FINER,
-        ...(wanted.test(p.name) ? {} : LEFT_OUT),
-      })),
+      pieces(...asked)
+        .map((p) => ({ ...p, q: p.q * FINER }))
+        .map((p) => (wanted.test(p.name) ? p : leftOut(p))),
   } as never);
   const { board } = await drawBoss(boss, cue),
     { x, y, width, height } = seenOn(board),

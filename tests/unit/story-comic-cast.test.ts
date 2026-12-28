@@ -24,7 +24,7 @@ import {
   cragmuffPose,
   type CragmuffCue,
 } from "../../apps/client/src/boss-cragmuff";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
 import { championRig } from "../../apps/client/src/story/comic/cast/champion";
 import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
@@ -180,8 +180,8 @@ describe("Cragmuff in a comic", () => {
   // 2.0's wool hangs lower: with the classic's pose it lay on a single tuft,
   // its hooves out of sight, as if it floated.
   it("lies with its hooves on the floor and its belly no lower", () => {
-    useBossRedesign("grumblecrag", CRAGMUFF_A);
-    const { frames, splits } = CRAGMUFF_A.pictures!.raid!;
+    useBossRedesign("grumblecrag", CRAGMUFF_CROWNED);
+    const { frames, splits } = CRAGMUFF_CROWNED.pictures!.raid!;
     /** How far a piece reaches under its own origin, all its cells. */
     const reach = (piece: string) =>
       Math.max(
@@ -199,7 +199,7 @@ describe("Cragmuff in a comic", () => {
         0,
         true,
         "raid",
-        CRAGMUFF_A.build,
+        CRAGMUFF_CROWNED.build,
       );
       const body = images.find((i) => i.key === "body")!;
       return {

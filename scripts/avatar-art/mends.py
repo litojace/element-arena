@@ -17,7 +17,6 @@ from PIL import Image
 
 import mend_astrabun
 import mend_coilemur
-import mend_cragmuff
 import mend_duskveil
 import mend_halcyra
 import mend_lumoth
@@ -36,7 +35,6 @@ MENDS = {
     12: mend_halcyra.soft,
     14: mend_astrabun.soft,
     15: mend_wombolder.soft,
-    19: mend_cragmuff.soft,
     27: mend_voltkit.anime,
     29: mend_tidefin.anime,
     31: mend_lumoth.anime,
@@ -46,7 +44,6 @@ MENDS = {
     38: mend_halcyra.anime,
     40: mend_astrabun.anime,
     41: mend_wombolder.anime,
-    45: mend_cragmuff.anime,
     53: mend_voltkit.gloss,
     55: mend_tidefin.gloss,
     62: mend_pyranda.gloss,

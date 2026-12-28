@@ -1,6 +1,6 @@
 /**
  * Cragmuff's foreleg round a friend, for the finale's hug: his standing leg
- * (boss-redesign/cragmuff/legs.ts) can't bend, so this one is drawn bent, in
+ * (boss-redesign/cragmuff-crowned/ram.ts) can't bend, so this one is drawn bent, in
  * the same brown, pen and dark cloven hoof. In sticker units.
  */
 import {
@@ -15,7 +15,7 @@ import {
 } from "../../../boss-redesign/kit/brush";
 import { alpha, tone } from "../../../boss-redesign/kit/color";
 import type { Pt } from "../../../boss-redesign/kit/view";
-import { RAID as m } from "../../../boss-redesign/cragmuff/palette";
+import { RAID as m } from "../../../boss-redesign/cragmuff-crowned/palette";
 
 /** Out of the wool, down to the bend, and up to where the paw rests. */
 export interface Bend {

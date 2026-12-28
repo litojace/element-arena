@@ -3,7 +3,8 @@
 // is named with its chapter and form (boss-form.ts): "grumblecrag@3gilded".
 //   npx tsx scripts/boss-redesign/raid-shot.ts <outDir> <boss,boss,…> [scale] [look] [667x375]
 // TURN=180 turns it away (degrees: 0 the camera, 90 screen right).
-// GRAPHICS=low draws it at a graphics level (Auto otherwise). A page 1024 wide or
+// GRAPHICS=low draws it at a graphics level (Auto otherwise), MOTION=reduced
+// with Reduce motion on. A page 1024 wide or
 // more is a desktop's. Without a look (or ""), the boss is as the game draws it.
 import { mkdirSync } from "node:fs";
 import {
@@ -19,7 +20,7 @@ const [, , out, bosses, scale = "2", look = "", size = "844x390"] =
   process.argv;
 const [width, height] = size.split("x").map(Number);
 const DESKTOP = 1024;
-const { GRAPHICS = "auto", TURN } = process.env;
+const { GRAPHICS = "auto", MOTION = "", TURN } = process.env;
 mkdirSync(out, { recursive: true });
 
 async function shoot(name: string) {
@@ -33,6 +34,9 @@ async function shoot(name: string) {
       base: HARNESS,
     },
     async (page) => {
+      // The harness hands this to the game's own switch.
+      if (MOTION === "reduced")
+        await page.emulateMedia({ reducedMotion: "reduce" });
       await page.addInitScript(
         (graphics) => localStorage.setItem("ea-graphics", graphics),
         GRAPHICS,
