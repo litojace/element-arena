@@ -24,6 +24,13 @@ where it was; only the paint changed.
 - **The countryside** round the Plaza (the woods, the park, its
   bandstand and hedges) is repainted the same way: its pictures go
   through GFX's cache too (`plaza-surround-art.ts`, keys `park:*`).
+- **The pond's reeds** (`reeds` in `gfx.ts`) are three clumps standing in the
+  shallows, where nobody can walk: blades that taper to a point, cattails at
+  different heights, and feet that take the water's colour and are lost in
+  it, so no stem ends in a cut. Before (27 Dec) they were straight strokes
+  cut off on one line, one clump out on the grass. They keep clear of the
+  dock's posts, the rod and the line (`tests/unit/plaza-reeds.test.ts`) and
+  of the lily pads and the ducks' round (`plaza-scene.ts`).
 - **The fishing dock** is baked once (it was nine fills a frame,
   `plaza-fishing.ts` `dockSprite`) and painted plank by plank, with
   grain and knots (`paint/props.ts` `dock`).
