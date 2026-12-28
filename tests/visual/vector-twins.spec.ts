@@ -6,7 +6,7 @@ import { CLASSIC } from "./cast";
 // like Tidewyrm (tidelotl.spec.ts): one atlas holds both twins' pieces (one
 // per phase in version 1, one for all of them in 2.0); each twin has its own
 // rig and facing, posed every frame.
-const atlasIn = (phase: number) => `vtwins-atlas-${CLASSIC ? phase : "a"}`;
+const atlasIn = (phase: number) => `vtwins-atlas-${CLASSIC ? phase : "plug"}`;
 /** Its largest piece, which leads the rest: the bell. */
 const BELL = CLASSIC ? "head" : "bell";
 /** Its eyes: one picture of both in 2.0. */
@@ -69,6 +69,11 @@ const rigs = (page: Page) =>
         visible: !!root?.visible,
         facing: root?.getData("facing"),
         view: root?.getData("view"),
+        depth: root?.depth,
+        /** How far its bell is turned over (rad). */
+        turned: root?.list
+          .flatMap((c: any) => c.list ?? [])
+          .find((o: any) => /^vector-part-(bell|head)$/.test(o.name))?.rotation,
         ring:
           root?.list.find((o: any) => o.name === "vector-boss-front")
             ?.commandBuffer.length ?? -1,
@@ -123,17 +128,18 @@ test("the Storm Twins are vector art from the battle's own state, each in eight 
     expect(t.visible).toBe(true);
     expect(t.facing).toBe(0);
     expect(t.view).toBe("front");
-    // one bell, six tentacles, a curl, two eyes and a mouth, all from one atlas
+    // Version 1: one bell, six tentacles, a curl, two eyes and a mouth. 2.0:
+    // one bell, four cords and what each wears, prongs or an outlet.
     if (CLASSIC) {
       expect(t.parts.head.frame).toBe(`${pre}_bell`);
       expect(t.parts.curl.frame).toBe(`${pre}_curl`);
       expect(t.parts.eyef).toBeTruthy();
     } else {
       expect(t.parts.bell.frame).toBe(`${pre}_bell_calm`);
-      expect(t.parts.knot.frame).toBe(`${pre}_knot_0_soft_calm`);
+      expect(t.parts.cap.frame).toBe(`${pre}_cap_0_calm`);
     }
-    // (a long tentacle is a root and a tail in 2.0)
-    expect(ids(t.parts, /^tent\d(root|whole)?$/)).toHaveLength(6);
+    // (a cord is a root and a tail in 2.0)
+    expect(ids(t.parts, /^tent\d(root|whole)?$/)).toHaveLength(CLASSIC ? 6 : 4);
     expect(t.parts[EYES] && t.parts.mouth).toBeTruthy();
     expect(
       Object.values(t.parts).every((p: any) => p.texture === atlasIn(1)),
@@ -194,9 +200,7 @@ test("the Storm Twins are vector art from the battle's own state, each in eight 
   const back = (await rigs(page)).twins[0];
   expect(back.facing).toBe(4);
   expect(ids(back.parts, /^(eye|mouth)/)).toEqual([]);
-  expect(
-    back.parts[BELL] && back.parts[CLASSIC ? "curl" : "knot"],
-  ).toBeTruthy();
+  expect(back.parts[BELL] && back.parts[CLASSIC ? "curl" : "cap"]).toBeTruthy();
   expect(errors).toEqual([]);
 });
 
@@ -253,12 +257,14 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   expect(down.twins[1].parts[BELL].alpha).toBe(1);
   expect(down.twins[1].parts[EYES].frame).not.toMatch(/closed/);
 
-  // Revived, then both beaten: both sink with their eyes shut.
+  // Revived, then both beaten: both sink with their eyes shut; in 2.0 Fizz
+  // first plugs itself into Crackle's outlet and tips it over, and they rest
+  // on their side, still plugged in.
   await draw(page, { clock: 5, frames: 6, setup: "twins[0].hp = 500" });
   expect((await rigs(page)).twins[0].parts[BELL].alpha).toBe(1);
   await draw(page, {
     clock: 6,
-    frames: 40,
+    frames: 50,
     setup:
       'row.state.raid.result = "victory"; twins.forEach((p) => (p.hp = 0))',
   });
@@ -267,10 +273,94 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   for (const [i, t] of beaten.twins.entries()) {
     expect(t.ring).toBe(0);
     expect(t.parts[EYES].frame).toMatch(/_closed$/);
-    expect(t.parts[BELL].y).toBeGreaterThan(calm.twins[i].parts[BELL].y + 45);
+    if (CLASSIC || i === 1)
+      expect(t.parts[BELL].y).toBeGreaterThan(calm.twins[i].parts[BELL].y + 45);
+  }
+  if (!CLASSIC) {
+    const [fizz, crackle] = beaten.twins;
+    // Head-on into the outlet, whichever way the pair lies.
+    expect(Math.abs(fizz.turned - crackle.turned)).toBeCloseTo(Math.PI, 1);
+    expect(Math.abs(crackle.turned)).toBeGreaterThan(1);
+    expect(fizz.depth).toBeGreaterThan(crackle.depth);
   }
   expect(errors).toEqual([]);
 });
+
+/** The bell of one twin, frame by frame (30 a second) from `clock` on. */
+async function bellOver(
+  page: Page,
+  twin: 0 | 1,
+  o: { clock: number; frames: number; setup?: string; reduced?: boolean },
+) {
+  const seen: { y: number; alpha: number }[] = [];
+  for (let n = 0; n < o.frames; n++) {
+    await draw(page, {
+      clock: o.clock + n / 30,
+      reduced: o.reduced,
+      setup: n ? undefined : o.setup,
+    });
+    const { y, alpha } = (await rigs(page)).twins[twin].parts[BELL];
+    seen.push({ y, alpha });
+  }
+  return seen;
+}
+/** The most one frame changes. */
+const biggest = (values: number[]) =>
+  Math.max(...values.slice(1).map((v, i) => Math.abs(v - values[i])));
+
+for (const [name, twin] of [
+  ["Fizz", 0],
+  ["Crackle", 1],
+] as const)
+  test(`${name} gets up again over several frames, and can fall in the middle of it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 2000 });
+    const errors = await openBossReview(page, []);
+    const falls = `twins[${twin}].hp = 0; row.state.raid.twins[${twin}].fallenAt = row.state.time`,
+      revived = `twins[${twin}].hp = 500; row.state.raid.twins[${twin}].fallenAt = undefined`;
+    await draw(page, { clock: 0, angles: [Math.PI / 2, Math.PI / 2] });
+    const down = await bellOver(page, twin, {
+      clock: 1,
+      frames: 30,
+      setup: falls,
+    });
+    const rise = [
+      down.at(-1)!,
+      ...(await bellOver(page, twin, { clock: 2, frames: 18, setup: revived })),
+    ];
+    // Down to up is 40 rig units and half its opacity: never in one frame.
+    expect(rise[0].y - rise.at(-1)!.y).toBeGreaterThan(25);
+    expect(biggest(rise.map((b) => b.y))).toBeLessThan(12);
+    expect(biggest(rise.map((b) => b.alpha))).toBeLessThan(0.2);
+    // It can be hit from the start: whole by 0.2 s.
+    expect(rise[8].alpha).toBe(1);
+
+    await bellOver(page, twin, { clock: 3, frames: 30, setup: falls });
+    const half = await bellOver(page, twin, {
+      clock: 4,
+      frames: 6,
+      setup: revived,
+    });
+    const again = [
+      half.at(-1)!,
+      ...(await bellOver(page, twin, { clock: 4.2, frames: 30, setup: falls })),
+    ];
+    expect(biggest(again.map((b) => b.y))).toBeLessThan(12);
+    expect(biggest(again.map((b) => b.alpha))).toBeLessThan(0.2);
+    expect(again.at(-1)!.alpha).toBeLessThan(0.7);
+
+    // Reduce motion: it fades back in, and rides up no part of the way.
+    const calm = await bellOver(page, twin, {
+      clock: 5.2,
+      frames: 18,
+      setup: revived,
+      reduced: true,
+    });
+    expect(biggest(calm.map((b) => b.alpha))).toBeLessThan(0.3);
+    expect(new Set(calm.map((b) => Math.round(b.y))).size).toBe(2);
+    expect(errors).toEqual([]);
+  });
 
 test("phases keep one atlas for both twins; reduced motion holds them still", async ({
   page,

@@ -234,6 +234,19 @@ describe("raid lines follow the shared data", () => {
     expect(lost).toEqual([]);
   });
 
+  // The server offers them before the fight (apps/server/src/raid.ts,
+  // offerRaidRites); at 67% and 33% a chapter starts and they grow.
+  it("never says rites are chosen as the boss loses health", () => {
+    const lines = Object.entries(MESSAGES.en).filter(
+      ([id, line]) => id.startsWith("raid.") && line.includes("67%"),
+    );
+    expect(lines.map(([id]) => id)).toContain("raid.hud.healthText");
+    for (const [id, line] of lines) {
+      expect(line, id).toMatch(/chapters? start/);
+      expect(line, id).not.toMatch(/opens? rites|rites? (choices )?open/i);
+    }
+  });
+
   it("keeps every boss's name in each language's boss lines", () => {
     // A boss is a name: each language's lines that name a boss in English
     // keep that name as it is (never translated or misspelt).

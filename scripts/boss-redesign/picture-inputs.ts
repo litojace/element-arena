@@ -25,37 +25,57 @@ export interface ShippedPage {
   look?: "raid" | "ascendant" | "story";
   folder:
     | "cragmuff"
+    | "cragmuff-crowned"
     | "tidelotl"
     | "inkpurr"
     | "snoozaku"
     | "prismell"
+    | "prismell-disco"
     | "lumiwick"
-    | "twins";
+    | "lumiwick-hairdo"
+    | "twins"
+    | "twins-plug";
   /** Files outside its folder that draw some of it, from the client's src/. */
   also?: readonly string[];
 }
+/** What the crowned ram takes from the bosses' shared solids and from his own rig's folder. */
+const CROWNED_TAKES = [
+  ...["field", "marks", "materials", "scene", "shapes"].map(
+    (file) => `boss-redesign/sculpt/${file}.ts`,
+  ),
+  ...["face", "palette", "rear"].map(
+    (file) => `boss-redesign/cragmuff/${file}.ts`,
+  ),
+];
 export const SHIPPED: ShippedPage[] = [
   {
-    page: "cragmuff-a-raid",
+    page: "cragmuff-crowned-raid",
     boss: "grumblecrag",
-    design: "a",
+    design: "crowned",
     look: "raid",
-    folder: "cragmuff",
+    folder: "cragmuff-crowned",
+    also: CROWNED_TAKES,
   },
   {
-    page: "cragmuff-a-ascendant",
+    page: "cragmuff-crowned-ascendant",
     boss: "grumblecrag",
-    design: "a",
+    design: "crowned",
     look: "ascendant",
-    folder: "cragmuff",
+    folder: "cragmuff-crowned",
+    also: CROWNED_TAKES,
   },
   {
-    page: "cragmuff-a-story",
+    page: "cragmuff-crowned-story",
     boss: "grumblecrag",
-    design: "a",
+    design: "crowned",
     look: "story",
-    folder: "cragmuff",
-    also: ["art/story-faces.ts", "art/story-mouth.ts"],
+    folder: "cragmuff-crowned",
+    also: [
+      ...CROWNED_TAKES,
+      "boss-redesign/cragmuff/story-face.ts",
+      "art/story-faces.ts",
+      "art/story-mouth.ts",
+    ],
   },
   {
     page: "tidelotl-a-raid",
@@ -90,16 +110,54 @@ export const SHIPPED: ShippedPage[] = [
     folder: "prismell",
   },
   {
+    page: "prismell-disco",
+    boss: "prismatail",
+    design: "disco",
+    folder: "prismell-disco",
+    // The solids it is marched from, and the joints it shares with today's.
+    also: [
+      "solids/field",
+      "solids/light",
+      "solids/march",
+      "prismell/shape",
+    ].map((file) => `boss-redesign/${file}.ts`),
+  },
+  {
     page: "lumiwick-a",
     boss: "emberwing",
     design: "a",
     folder: "lumiwick",
   },
   {
+    page: "lumiwick-hairdo",
+    boss: "emberwing",
+    design: "hairdo",
+    folder: "lumiwick-hairdo",
+    also: [
+      ...["face", "field", "light", "march"].map(
+        (file) => `boss-redesign/own-kit/${file}.ts`,
+      ),
+      // The measures and the glows it shares with today's.
+      "boss-redesign/lumiwick/skeleton.ts",
+      "boss-lumiwick-paint.ts",
+      "boss-lumiwick-shape.ts",
+    ],
+  },
+  {
     page: "twins-a",
     boss: "storm-twins",
     design: "a",
     folder: "twins",
+  },
+  {
+    page: "twins-plug",
+    boss: "storm-twins",
+    design: "plug",
+    folder: "twins-plug",
+    // The bolts, their colors and version 1's glow it shares with the last pair.
+    also: ["bolt", "palette", "pieces", "veins"].map(
+      (file) => `boss-redesign/twins/${file}.ts`,
+    ),
   },
 ];
 

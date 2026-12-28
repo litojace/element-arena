@@ -116,7 +116,7 @@ const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
 });
 
 /** From straight in front none of Cragmuff's horns is behind his head: the fight finds no piece there either. */
-const NO_HORN = /^hornsB_0_/;
+const NO_HORN = /^hornsB_0(_|$)/;
 
 const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   grumblecrag: {

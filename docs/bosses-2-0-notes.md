@@ -30,6 +30,11 @@ these names, anchors and sizes drops into the story as it is.
 
 ## Prismell (`prismatail`), chapter 5
 
+Written for design A. The game draws the mirror ball now
+([bosses-own-design/prismell.md](bosses-own-design/prismell.md)), on the same
+pose and anchors; its eyes and glasses are on the stalks (`eye_*`, `sunglasses_*`),
+so chapter 5's curl has to be looked at again on it.
+
 The fight only; there is no Prismell in the chapter's comic yet.
 
 | What the story uses      | What must keep working                                           |
@@ -133,8 +138,8 @@ changes too. When either merges, these need care:
 
 ## The redesign: how it is put together
 
-The owner chose design A for Cragmuff on 22 December, then approved Cragmuff's
-anger and Inkpurr. Those two looks are frozen: only cost fixes that don't show.
+The owner chose design A for Cragmuff on 22 December (since replaced, below),
+then approved its anger and Inkpurr. Those two looks are frozen: only cost fixes that don't show.
 All seven are in use (`boss-redesign/in-use.ts`, one line a boss; `"classic"` brings
 version 1's back). `useBossRedesign` changes one for a script or a test.
 
@@ -142,6 +147,19 @@ version 1's back). `useBossRedesign` changes one for a script or a test.
   new one from the same cues, so timings can't drift apart. A design brings a
   skeleton (`<boss>/build.ts`: where its pieces hang in each view), its pieces
   (`<boss>/pieces.ts`) and its temper (`<boss>/temper.ts`).
+- **Cragmuff wears the pillar he broke** (`cragmuff-crowned/`, the owner's sheet
+  A, 27 December). He is one model of solids (`model.ts`, measured in
+  `measures.ts`), and every piece is that model lit whole and cut out
+  (`pieces.ts`): parts that only throw shade or hide what is behind them are
+  there as `elsewhere`. `boss-cragmuff.ts` poses him as before; `build.crowned`
+  only says how his head's pieces are stacked: far horn, head and mane, crown,
+  near horn. His crown (`crown.ts`) has three states, one a chapter, and always
+  keeps the part wedged between his horns. His horns and wool turn with it
+  (`anger.ts`): light in the cracks and between the curls, amber on his back,
+  seen from every side. What anger adds to his body is laid over it as pieces
+  of its own that hold only what differs (`laid-over.ts`), with another set for
+  when he rears (`overR`). A page takes minutes to paint, so ask the design
+  scripts for `crowned@shipped` to look at the shipped one.
 - **The kit** (`boss-redesign/kit/`) paints what they share: lit solids
   (`solid.ts`), tubes, fur, crystal, eyes, mouths, floor shade (`ground.ts`).
   `on-skin.ts` finds where a feature of a head shows in each view.
@@ -177,13 +195,13 @@ there (`kit/ladder.ts`). Looks only: an attack's own pose takes over as it
 winds up. The roar itself has the brow and eyes of the chapter it enters
 (`roaring`), never the calm face with an open mouth.
 
-| Boss      | Annoyed                                     | Furious                                            |
-| --------- | ------------------------------------------- | -------------------------------------------------- |
-| Tidelotl  | a pout, gills up, darker skin, drops leap   | slit eyes, gills flared, deep blue, its spots lit  |
-| Snoozaku  | one eye opens, tufts along its back         | teeth, its fur on end, a constellation on its coat |
-| Prismell  | a pout, crystal buds, seams alight          | hot colors, the crystal stands on end              |
-| Lumiwick  | brows down, its paper singed, a wider flame | burned through, a low crown of fire, embers        |
-| The twins | Fizz stops smiling, Crackle scowls, sparks  | slit eyes, teeth, their clouds on end              |
+| Boss      | Annoyed                                      | Furious                                            |
+| --------- | -------------------------------------------- | -------------------------------------------------- |
+| Tidelotl  | a pout, gills up, darker skin, drops leap    | slit eyes, gills flared, deep blue, its spots lit  |
+| Snoozaku  | one eye opens, tufts along its back          | teeth, its fur on end, a constellation on its coat |
+| Prismell  | a pout, loose mirrors, seams alight          | hot colors, teeth, its mirrors stand on end        |
+| Lumiwick  | brows down, holes singed, two licks stand up | a mane of fire, teeth, its paper burning, embers   |
+| The twins | Fizz stops smiling, Crackle scowls, sparks   | slit eyes, teeth, their clouds on end              |
 
 ### What the owner and the reviews asked, so it isn't undone
 
@@ -221,17 +239,35 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   Inkpurr's tail and crest turn from ink to molten gold on their way out
   (`paintRunning` in `inkpurr/gilt.ts`); Snoozaku has a cap of cloth of gold
   with violet stars, a gold pompom and gold claws (`snoozaku/gilt.ts`).
+  Lumiwick has every other fold of its paper in gold leaf
+  (`lumiwick-hairdo/gilt.ts`).
 - The twins' little bolts are rooted on the bell's edge and end in one thin
   tip, in three shapes that take turns. Forked and loose in the air, one read
   as a letter.
 - One of Inkpurr's copies can drift through him, today and in the redesign
   alike: they glide straight between their spots. `raid-shot.ts` stands the
   copies clear of him.
-- Lumiwick's anger goes into the flame's width and light, never its height: a
-  taller one ran into the raid's hint line on a phone. In the air it also hangs
-  28 units lower than today's (`LOWER` in `lumiwick/temper.ts`), and 18 lower
-  before it has flown up (`LOWER_DOWN`), so the two heights tell apart. A hit
-  never changes its height.
+- Lumiwick is the lantern that combs its fire
+  ([beside the one before it](bosses-own-design/lumiwick-beside-today.webp),
+  `lumiwick-hairdo/`). Its anger
+  goes into the hair's width and loose locks, never its height: a taller flame
+  ran into the raid's hint line on a phone. In the air it hangs 34 units lower
+  than version 1's (`LOWER` in `lumiwick-hairdo/temper.ts`), and 18 lower before
+  it has flown up (`LOWER_DOWN`), so the two heights tell apart; the higher it
+  leaps, the flatter its hair lies (`CEILING` in `hair-parts.ts`). A hit never
+  changes its height.
+- Its hair's light stays on itself: no light on the floor at rest, and Ember
+  Rain's sparks leave to the sides, so neither reads as a warning.
+- The light through its paper as its temper rises is cut to the lantern
+  (`lumiwick-hairdo/warmth.ts`): version 1's, cut for another body, showed as a
+  pale box beside the burnt rim.
+- A new chapter's tier of paper opens whole behind it
+  (`boss-skills/lumiwick/moments.ts`): cut in two for the old bell, its near
+  half crossed the ribbons with a straight line.
+- It blinks in its own temper (`BLINKS` in `lumiwick-hairdo/temper.ts`): a
+  blink with calm brows made its anger look worried.
+- Every flame thrown for the Flame Ring passes behind it, never across its face
+  (`boss-skills/lumiwick/ring-thrown.ts`).
 - What sits on Tidelotl's head (the pearl, the open core's ring, the face) goes
   with the head's image as drawn (`asDrawn` in `boss-tidelotl.ts`): an image
   can't slant, so a squashed and turned head let the pearl slide.
@@ -299,8 +335,17 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.96 MB  |
 | Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.79 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
-| Lumiwick  | −0.19   | −0.56   | −0.45   | 5.41 MB    | 5.00 MB  |
+| Lumiwick  | −0.41   | −0.78   | −0.63   | 5.41 MB    | 5.01 MB  |
 | The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
+
+Cragmuff's row is his first design's. The pillar king, raced against it on 28
+December, the middle of three: +0.06, +0.03 and +0.05 of 2.3 to 3.1 ms, −0.02
+of 3.8 for Ascendant, +0.04 of 2.8 on Low; its page is 5.27 MB, and Ascendant's
+5.31 MB (5.54 before).
+
+Prismell's row is design A's. The mirror ball, raced on 27 December: +0.2 of
+2.2 ms at its angriest, level with version 1 there on Low, 0.2 under it on Low
+in phase 1; its page is 5.15 MB.
 
 Raced again on 23 December, after the last changes to them, on a machine about
 four times slower that day (so its differences read larger too): Inkpurr +0.22,
@@ -314,6 +359,10 @@ Raced on 24 December, after the fixes to Tidelotl, Lumiwick and Cragmuff
 −0.22, −0.85 and −0.66; Cragmuff −0.08, −0.07 and +0.02. Tidelotl on the sand,
 where its larger shadow shows (`1:stranded`): +0.05, −0.04 and −0.04 of about
 3.5 ms; the same design raced against itself read between −0.03 and +0.07.
+
+Lumiwick's row is its fire hairdo's, raced on 28 December. Against 2.0's
+Lumiwick before it (`1`, `3`, `1:low`, `3:low`): −0.26, −0.04, −0.27 and −0.06
+of about 2.4 ms.
 
 Snoozaku's legs as they are now, against the ones before (`1`, `3`, `1:low`,
 `3:low`, the middle of three races of each against version 1's rig, of about
@@ -357,7 +406,7 @@ measure from a boss's middle.
 | Inkpurr (`gloomshade`)        | seats `"shade-0"` (the real one), `"shade-1"`…: `gem` on its brow, `gaze` between its eyes, `mouth`, `tail` its moon, `feet` its paws, `core` |
 | Snoozaku (`somnara`)          | `mouth` its trunk's tip, `core` its star-heart                                                                                                |
 | Prismell (`prismatail`)       | `core` its heart, `back` the top of its shell, `mouth` (left out from behind; nothing uses it). Its mirrors are the arena's: `raid.mirrors`   |
-| Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` the tip of its crown's flame, `tail` its open hem                                           |
+| Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` its crown, inside its hair, `tail` its hem                                                  |
 | Fizz, Crackle (`storm-twins`) | seats 0 and 1: `core` in the frill under the bell, clear of the mouth, `head`                                                                 |
 
 **From behind, nothing in front shines through.** `mouth`, `gaze` and `gem`

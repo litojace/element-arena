@@ -1388,7 +1388,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       objective:
         "Watch both health bars. Jump the link and spread from chains.",
       detail:
-        "Fizz and Crackle have separate health and stagger. Split your damage between them. Their combined health opens rites at 67% and 33%; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
+        "Fizz and Crackle have separate health and stagger. Split your damage between them. At 67% and 33% combined health a new chapter starts and your rites power up; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
     },
     {
       name: "Storm",
@@ -1637,7 +1637,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "victory",
     name: "Twin Spark",
-    description: "Two little thunder-jellies meet in a shower of sparks",
+    description: "A plug finally meets its outlet, and sparks fly everywhere",
     goal: "Feat: defeat both twins within 2 seconds of each other",
     rule: { kind: "feat" },
   },

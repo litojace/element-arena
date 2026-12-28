@@ -3,7 +3,12 @@
  * and what stands on it. boss-vector-twins.ts poses any build, today's or a
  * redesign's (boss-redesign/).
  */
-import type { TwinExpr, TwinIndex, TwinPose } from "../../boss-vector-twins";
+import type {
+  TwinCue,
+  TwinExpr,
+  TwinIndex,
+  TwinPose,
+} from "../../boss-vector-twins";
 import type { FaceHead, FacePlacement, FaceView } from "../../boss-vector-face";
 import type { TwinTemper } from "./temper";
 
@@ -43,6 +48,16 @@ export interface TwinBuild {
   core?: number;
   /** How it shows its anger. */
   temper?: TwinTemper;
+  /** Where its floor is, if not always its own, and how much shade it casts. */
+  stands?(cue: TwinCue & { x: number; y: number }): {
+    x: number;
+    y: number;
+    shade: number;
+  };
+  /** Where its current leaves it, from its bell's middle, if not its core. */
+  plug?(twin: TwinIndex, yaw: number): { x: number; y: number };
+  /** Beaten, it ends up on the other: it is drawn over it. */
+  joins?: boolean;
   /** Their page has their shade on the floor: today's oval is left out. */
   shade?: boolean;
 }

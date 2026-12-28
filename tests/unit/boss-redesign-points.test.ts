@@ -26,7 +26,7 @@ import {
   TWIN_A,
 } from "../../apps/client/src/boss-vector-twins";
 import { TWINS_SCALE } from "../../apps/client/src/boss-vector-twins-rig";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import {
   INKPURR_A,
   MEASURES as INK,
@@ -37,8 +37,13 @@ import {
 } from "../../apps/client/src/boss-redesign/kit/edge";
 import { rim } from "../../apps/client/src/boss-redesign/kit/mass";
 import { VIEWS, type Pt } from "../../apps/client/src/boss-redesign/kit/view";
-import { PAPER } from "../../apps/client/src/boss-redesign/lumiwick/shape";
-import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
+import {
+  RIM,
+  SIZE,
+  seated,
+  skinAt,
+} from "../../apps/client/src/boss-redesign/lumiwick-hairdo/shape";
+import { LUMIWICK_HAIRDO } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
 import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
 import {
   HEAD as SNAIL_HEAD,
@@ -50,7 +55,7 @@ import {
   HEAD_VIEWS as BAKU_VIEWS,
 } from "../../apps/client/src/boss-redesign/snoozaku/shape";
 import { TRUNK_POSES } from "../../apps/client/src/boss-redesign/snoozaku/trunk";
-import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { TWINS_PLUG } from "../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { MOUTH } from "../../apps/client/src/boss-redesign/twins/face";
 import { onFace } from "../../apps/client/src/boss-redesign/twins/shape";
 import { AT_REST as RAM } from "../../scripts/boss-redesign/page/cragmuff-moves";
@@ -175,7 +180,7 @@ describe("Lumiwick's look", () => {
       lumiwickPose({ ...LANTERN, clock: 1 }),
       facing,
       undefined,
-      LUMIWICK_A.build,
+      LUMIWICK_HAIRDO.build,
     );
 
   it("leaves from between the eyes it shows", () => {
@@ -189,13 +194,14 @@ describe("Lumiwick's look", () => {
   });
 
   it.each(BEHIND)("comes out past the paper from behind: view %i", (view) => {
-    const { x, y } = LUMIWICK_A.build.gaze![view]!;
+    const { x, y } = LUMIWICK_HAIRDO.build.gaze![view]!;
     // Its outline there: the paper is as wide as at that height, or ends.
-    if (view === 4) expect(-y).toBeGreaterThan(PAPER.top - 2);
-    else expect(x).toBeGreaterThan(PAPER.radius(-y, 0) - 2);
+    const high = (seated({ x: 0, y: 0 }).y - y) / SIZE;
+    if (view === 4) expect(high).toBeGreaterThan(RIM - 2);
+    else expect(x).toBeGreaterThan(skinAt(high) * SIZE - 2);
   });
 
-  it("starts at the flame's tip from straight behind, not across it", () => {
+  it("starts at the crest from straight behind, not across it", () => {
     const { gaze, crest } = frame(4);
     expect(gaze).toEqual(crest);
     expect(-crest.y).toBeGreaterThan(-frame(3).gaze!.y);
@@ -215,7 +221,7 @@ describe("Cragmuff's points", () => {
       1,
       false,
       "raid",
-      ...(today ? [] : [CRAGMUFF_A.build]),
+      ...(today ? [] : [CRAGMUFF_CROWNED.build]),
     );
 
   it("light its chest from behind round its body, standing or reared", () => {
@@ -286,7 +292,7 @@ describe("the twins' cores", () => {
       0,
       twin,
       undefined,
-      TWINS_A.build,
+      TWINS_PLUG.build,
     );
     const lips = onFace(pre, 0, 0, MOUTH.y);
     expect(core.y - head.y - RING).toBeGreaterThan(lips.y);

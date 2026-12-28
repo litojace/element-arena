@@ -126,6 +126,9 @@ pose and scene: `scripts/avatar-art/cut.ts` cuts the champion out of the rig
 part by part, `paint.py` lights each part and `scenes.py` paints what is behind
 it. All six are in the library.
 
+**The Storm Twins** (25, 26, 51, 52, 77) are painted the same way since they
+became the plug and the outlet: `scripts/boss-art/cut.ts` cuts them out.
+
 **The third set fills its circle:** 53 to 77 were cut small and off center (up
 to 12 px clear of 128), so a dark crescent showed beside the picture on the
 badge, the player card and in rooms. `scripts/avatar-art/recenter.py` moved and
@@ -247,3 +250,25 @@ turned their see-through peach gray.
 [pictures-2-0-paintings.md](pictures-2-0-paintings.md): the 13 loading scenes'
 prompts, with references of the 32 skins they show. `docs/raid-splash-references`
 holds the 7 bosses the same way, to compare the splashes and avatars with.
+
+## Prismell with the mirror ball
+
+Its own body for 2.0 (`boss-redesign/prismell-disco/`; the choice is in
+[bosses-own-design](bosses-own-design/prismell.md)): a mirror ball for a shell,
+its eyes on long stalks, heart sunglasses. Searched on 27 December, on
+`claude/game-2-0` and the story branches.
+
+| Picture                                                                    | What it needs                                                                                 |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| The game's page, the briefing's and the results' (`boss-redesign/painted`) | Done                                                                                          |
+| Raid splash, `prismatail` in 4 cuts                                        | Done: `scripts/prismell-art/splash.py`, from the rig, in the first painting's room            |
+| Avatars 23, 49 and 75                                                      | Done: `scripts/prismell-art/avatars.py`; the ids stay                                         |
+| Website boss card, `img/bosses/prismatail`                                 | Done                                                                                          |
+| Website raid stage, `img/raids/prismatail-fight-*`                         | Done, with its words in the six languages                                                     |
+| Story chapter 5 and the finale                                             | Given out once the chapters are in 2.0; `cast/prismell-rig.ts` poses feelers it no longer has |
+
+Still the first body: the README's Spire picture (`docs/readme/spire.webp`,
+the Ascendant Prismell on floor 50) and its words there.
+
+Not touched: the README's raid and the website's phone show Lumiwick, and
+`boss-skills/sheets/prismell` holds only crystals.

@@ -3,8 +3,8 @@
 // enlarged; today's drawings above the new ones.
 //   npx tsx scripts/champion-redesign/pair-gray.ts <out.png> <champion> <champion> [skin]
 import type { CharacterId } from "@arena/shared";
+import { designInUse } from "../../apps/client/src/champion-redesign/in-use";
 import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
-import { candidates } from "./candidates";
 import { picture, saveSheet } from "./sheet";
 
 const [, , out, first, second, skin] = process.argv;
@@ -26,7 +26,7 @@ const row = (design: (id: CharacterId) => Redesign | null, wide: number) =>
         })}</figure>`,
     ),
   ).join("")}</div>`;
-const newest = (id: CharacterId) => candidates(id).at(-1)![1];
+const newest = (id: CharacterId) => designInUse(id) ?? null;
 const block = (label: string, design: (id: CharacterId) => Redesign | null) =>
   `<section><h2>${label}</h2>${[LARGE, BATTLE]
     .map(

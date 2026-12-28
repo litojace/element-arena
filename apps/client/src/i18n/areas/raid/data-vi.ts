@@ -305,10 +305,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "Bước theo rune chỉ Người Mơ thấy",
   "raid.info.somnara.blurb":
     "Một bé baku mũm mĩm, ngái ngủ, đội mũ ngủ đầy sao và ăn vặt bằng giấc mơ. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
-  "raid.info.prismatail.epithet": "Ốc sên vỏ lăng kính",
+  "raid.info.prismatail.epithet": "Ốc sên cõng quả cầu gương",
   "raid.info.prismatail.signature": "Chuyền tia nắng tới tim nó",
   "raid.info.prismatail.blurb":
-    "Một bé ốc sên kiêu kỳ, lấp lánh, mang vỏ xoắn bằng pha lê lăng kính tách ánh sáng thành cầu vồng. Trái tim nó sáng trong vòng xoắn sau lớp khiên: chuyền tia nắng từ người này sang người khác tới khi chạm tim và phá vỡ khiên.",
+    "Một bé ốc sên kiêu kỳ, lấp lánh, cõng quả cầu gương làm vỏ, chói tới mức ở trong nhà cũng phải đeo kính râm trái tim. Trái tim nó sáng trên quả cầu sau lớp khiên: chuyền tia nắng từ người này sang người khác tới khi chạm tim và phá vỡ khiên.",
   "raid.info.emberwing.epithet": "Kéo trời xuống",
   "raid.info.emberwing.signature": "Thắp ba lư lửa cùng lúc",
   "raid.info.emberwing.blurb":
@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":
-    "Hai bé sứa sấm bay lơ lửng, nối nhau bằng một dải sét lách tách. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
+    "Bé phích cắm tăng động và bé ổ điện quạu quọ, bạn thân cứ gặp là xẹt lửa. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
 
   "raid.chapter.grumblecrag.1": "Đánh thức ngọn núi",
   "raid.chapter.grumblecrag.1.objective": "Dụ cú húc vào cột. Nhảy qua cú dậm.",
@@ -405,7 +405,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "Canh cả hai thanh máu. Nhảy qua dải nối và tản ra khi có sét chuyền.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz và Crackle có máu và thanh choáng riêng. Chia sát thương cho cả hai. Tổng máu của chúng mở phù chú ở 67% và 33%; đòn kết liễu mở ở Siêu Bão. Nhảy qua Dải Sét Nối và rời cả hai làn Song Sinh Lao Tới.",
+    "Fizz và Crackle có máu và thanh choáng riêng. Chia sát thương cho cả hai. Khi tổng máu còn 67% và 33%, chương mới bắt đầu và phù chú của bạn mạnh lên; đòn kết liễu mở ở Siêu Bão. Nhảy qua Dải Sét Nối và rời cả hai làn Song Sinh Lao Tới.",
   "raid.chapter.storm-twins.2": "Bão Tố",
   "raid.chapter.storm-twins.2.objective":
     "Ghép dấu ngược. Theo tia vòng qua cột đồng.",
@@ -648,7 +648,7 @@ const lines: Lines<typeof raidData> = {
     "Đứng trên đám mây giông bồng bềnh, một tia sét vàng và một tia sét xanh lượn quanh",
   "raid.reward.twin-spark": "Song Tia Lửa",
   "raid.reward.twin-spark.description":
-    "Hai bé sứa sấm gặp nhau giữa cơn mưa tia lửa",
+    "Phích cắm gặp đúng ổ điện, tia lửa bắn tung tóe",
   "raid.reward.twin-spark.goal":
     "Kỳ tích: hạ cả hai đứa cách nhau không quá 2 giây",
   "raid.reward.flashpoint": "Điểm Bùng Nổ",

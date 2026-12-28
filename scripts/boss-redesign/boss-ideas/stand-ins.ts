@@ -1,6 +1,4 @@
 // The ideas in their own raids, before any has a rig (one-picture.ts).
-import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
-import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
 import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/design-a";
 import type { SnoozakuDesign } from "../../../apps/client/src/boss-redesign/snoozaku/design";
 import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
@@ -11,18 +9,6 @@ import { IDEAS } from "./ideas";
 const BOX: [number, number, number, number] = [-200, -310, 200, 130];
 const still = { joints: [], temper: undefined, runs: undefined };
 
-export const cragmuffIdea = (idea: string): CragmuffDesign => ({
-  name: `${idea}-idea`,
-  build: { ...CRAGMUFF_A.build, ...still },
-  pieces: onePicture({
-    paint: IDEAS[idea],
-    size: 0.9,
-    floor: 12,
-    box: BOX,
-    q: 1,
-    as: ["body", "bodyR"],
-  }),
-});
 /** The first round's are smaller, to keep the quiff clear of the raid's top line. */
 const TIDE_SIZE: Record<string, number> = {
   bath: 0.92,

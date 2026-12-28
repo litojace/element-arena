@@ -309,10 +309,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "Pisa las runas que solo ve el Soñador",
   "raid.info.somnara.blurb":
     "Un baku gordito y dormilón con gorro de estrellas que merienda sueños. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarlo.",
-  "raid.info.prismatail.epithet": "El caracol de caparazón prisma",
+  "raid.info.prismatail.epithet": "El caracol bola de disco",
   "raid.info.prismatail.signature": "Lleva el rayo de sol a su corazón",
   "raid.info.prismatail.blurb":
-    "Un caracol presumido y brillante con caparazón en espiral de cristal prisma que parte la luz en arcoíris. Su corazón brilla en la espiral tras un escudo: pasen el rayo de sol de jugador en jugador hasta el corazón para romper el escudo.",
+    "Un caracol presumido y brillante con una bola de disco por caparazón: deslumbra tanto que usa lentes de sol de corazón hasta bajo techo. Su corazón brilla en la bola tras un escudo: pasen el rayo de sol de jugador en jugador hasta el corazón para romper el escudo.",
   "raid.info.emberwing.epithet": "Baja el cielo",
   "raid.info.emberwing.signature": "Enciende tres braseros a la vez",
   "raid.info.emberwing.blurb":
@@ -320,7 +320,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":
-    "Dos medusas de trueno flotantes unidas por una cinta chisporroteante. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
+    "Un enchufe saltarín y un tomacorriente gruñón: mejores amigos con mucha chispa. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
 
   "raid.chapter.grumblecrag.1": "Despierta la montaña",
   "raid.chapter.grumblecrag.1.objective":
@@ -414,7 +414,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "Vigilen las dos barras. Salten el enlace y sepárense por las cadenas.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz y Crackle tienen vida y aturdimiento separados. Reparte tu daño entre los dos. Su vida combinada abre ritos al 67% y al 33%; los golpes finales se desbloquean en Supercélula. Salta el Rayo Enlace y sal de los dos carriles de la Carga Gemela.",
+    "Fizz y Crackle tienen vida y aturdimiento separados. Reparte tu daño entre los dos. Al 67% y al 33% de vida combinada empieza otro capítulo y tus ritos se fortalecen; los golpes finales se desbloquean en Supercélula. Salta el Rayo Enlace y sal de los dos carriles de la Carga Gemela.",
   "raid.chapter.storm-twins.2": "Tormenta",
   "raid.chapter.storm-twins.2.objective":
     "Junten signos opuestos. Sigan el rayo por los postes de cobre.",
@@ -668,7 +668,7 @@ const lines: Lines<typeof raidData> = {
     "Pisas una nube de tormenta esponjosa, con un rayo dorado y otro azul a su alrededor",
   "raid.reward.twin-spark": "Chispa Gemela",
   "raid.reward.twin-spark.description":
-    "Dos medusitas de trueno se encuentran en una lluvia de chispas",
+    "El enchufe por fin encuentra su tomacorriente y saltan chispas por todas partes",
   "raid.reward.twin-spark.goal":
     "Hazaña: derrota a los dos gemelos con menos de 2 segundos de diferencia",
   "raid.reward.flashpoint": "Punto de Ignición",

@@ -127,6 +127,19 @@ export const SCENES: Record<string, Scene> = {
       { at: 7.8, health: 0 },
     ],
   },
+  "cragmuff-crown": {
+    ...CRAGMUFF,
+    words:
+      "A walk and a charge in chapter 1, a slam in chapter 2, then chapter 3",
+    seconds: 10,
+    health: 0.8,
+    beats: [
+      { at: 1.2, attack: "charge" },
+      { at: 4.6, health: 0.55 },
+      { at: 5.8, attack: "slam" },
+      { at: 8, health: 0.3 },
+    ],
+  },
   "cragmuff-anger": { ...CRAGMUFF, ...ANGER, ...OPEN_FLOOR },
   "inkpurr-ink-1": inkRuns("first", 0.9),
   "inkpurr-ink-2": inkRuns("second", 0.55),
@@ -276,6 +289,19 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
+  "lumiwick-hairdo": {
+    ...LUMIWICK,
+    ...FACE_TO_FACE,
+    words:
+      "It combs its hair, rains embers, throws a ring, then loses its temper",
+    seconds: 10,
+    health: 1,
+    beats: [
+      { at: 1.9, attack: "ember-rain" },
+      { at: 4.5, attack: "flame-ring" },
+      { at: 7.2, health: 0.3 },
+    ],
+  },
   "lumiwick-anger": {
     ...LUMIWICK,
     ...ANGER,
@@ -328,6 +354,24 @@ export const SCENES: Record<string, Scene> = {
       { at: 9, attack: "static-field" },
       { at: 12, attack: "twin-rush" },
     ],
+  },
+  "twins-fight": {
+    ...TWINS,
+    words: "Link Beam, the last chapter begins, one falls and gets up",
+    seconds: 10,
+    health: 0.6,
+    beats: [
+      { at: 0.2, attack: "link-beam" },
+      { at: 4, health: 0.3 },
+      { at: 7.2, falls: 1.4 },
+    ],
+  },
+  "twins-defeat": {
+    ...TWINS,
+    words: "Beaten: what the two of them do then",
+    seconds: 3.4,
+    health: 0.3,
+    beats: [{ at: 0.5, health: 0 }],
   },
   "twins-last-chapter": {
     ...TWINS,

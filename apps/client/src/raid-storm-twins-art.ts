@@ -1,4 +1,8 @@
-import { paintVectorTwin, twinsCastShade } from "./boss-vector-twins-rig";
+import {
+  paintVectorTwin,
+  twinsCastShade,
+  twinsJoin,
+} from "./boss-vector-twins-rig";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
@@ -14,6 +18,7 @@ import { drawAscendantStormTwinsWarning } from "./ascendant-storm-twins-art";
 import { drawnAnew } from "./boss-skills/switch";
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
+import { TwinStances } from "./boss-life/twin-stance";
 import { fxFor } from "./fx-engine";
 import { pieceAtlas, stageOn, type PieceStage } from "./raid-piece-stage";
 import {
@@ -462,11 +467,14 @@ interface Memory {
   serverTime: number;
   seed: number;
   hp: Map<string, number>;
+  stances: Map<string, TwinStances>;
   phase: number;
   roarAt: number;
   deathAt: number;
   result: unknown;
 }
+/** The fight jumped further than this (s): what happened in between was not seen. */
+const MISSED = 0.5;
 const memories = new WeakMap<G, Memory>();
 /**
  * The twins themselves: two vector jellyfish-clouds (boss-vector-twins.ts),
@@ -474,7 +482,8 @@ const memories = new WeakMap<G, Memory>();
  * by where it floats, each with its own facing. They read the battle's
  * state: each twin's own windup and cast, a roar at a new phase, a flinch
  * when hit, dizzy with its core open when exposed or staggered, sunk and
- * faded while down (until revived), and both sinking when beaten.
+ * faded while down (until revived, when it rises again), and both sinking when
+ * beaten (boss-life/twin-stance.ts).
  */
 export function drawStormTwins(
   g: G,
@@ -498,6 +507,7 @@ export function drawStormTwins(
       serverTime: state.time,
       seed: r.seed,
       hp: new Map(),
+      stances: new Map(),
       phase: r.phase,
       roarAt: -10,
       deathAt: -1,
@@ -508,6 +518,9 @@ export function drawStormTwins(
   const dt =
     state.phase === "paused" ? 0 : Math.max(0, Math.min(0.05, clock - m.clock));
   m.time += dt;
+  // Falls and rises keep the fight's pace on a slow phone too.
+  const passed = state.phase === "paused" ? 0 : clock - m.clock,
+    missed = state.time - m.serverTime > MISSED;
   m.clock = clock;
   m.serverTime = state.time;
   const t = m.time,
@@ -517,9 +530,15 @@ export function drawStormTwins(
   m.phase = r.phase;
   const dead = r.result === "victory";
   if (dead && m.deathAt < 0) m.deathAt = t;
+  const grounds = (r.twins ?? []).map(({ id }) =>
+    state.players.find((p) => p.id === id),
+  );
   for (const [i, meta] of (r.twins ?? []).entries()) {
-    const p = state.players.find((p) => p.id === meta.id);
+    const p = grounds[i];
     if (!p) continue;
+    const other = grounds[1 - i],
+      partner =
+        dead && other ? { x: other.x - p.x, y: other.y - p.y } : undefined;
     const old = m.hp.get(p.id);
     if (old !== undefined && p.hp < old) {
       cues.push(
@@ -530,9 +549,23 @@ export function drawStormTwins(
     m.hp.set(p.id, p.hp);
     const life = bossLife(memory, state, p, clock, reduced);
     // Each twin draws on its own layer, sorted with the raiders by where it stands.
-    const g = at ? at(`twin-${i}`, p.y + 13) : memory;
+    // Beaten, a Fizz that ends up on Crackle is drawn just over it.
+    const over = !i && partner && twinsJoin() ? Math.max(0, partner.y) + 1 : 0,
+      g = at ? at(`twin-${i}`, p.y + 13 + over) : memory;
     const down = p.hp <= 0 && !dead;
-    const shade = { y: 0, w: 117, h: 30, alpha: down ? 0.14 : 0.27 };
+    const fate = {
+      down,
+      downAge:
+        meta.fallenAt !== undefined
+          ? Math.max(0, state.time - meta.fallenAt)
+          : 9,
+      dead,
+      deadAge: dead ? t - m.deathAt : 0,
+    };
+    const stances = m.stances.get(p.id) ?? new TwinStances();
+    m.stances.set(p.id, stances);
+    const stance = stances.follow(fate, passed, reduced, missed);
+    const shade = { y: 0, w: 117, h: 30, alpha: 0.27 * stance.alpha };
     if (!twinsCastShade())
       g.fillStyle(0x0e1a30, shade.alpha).fillEllipse(
         p.x,
@@ -568,13 +601,9 @@ export function drawStormTwins(
       stagger: r.staggerUntil > state.time && !down && !dead,
       hurt: life.hurt,
       hurtFace: life.hurtFace,
-      down,
-      downAge:
-        meta.fallenAt !== undefined
-          ? Math.max(0, state.time - meta.fallenAt)
-          : 9,
-      dead,
-      deadAge: dead ? t - m.deathAt : 0,
+      ...fate,
+      stance,
+      partner,
     });
     if (twin && !down && !dead)
       paintBossAura(g, "storm-twins", twin.core.x, twin.core.y, life, 1, !!i);

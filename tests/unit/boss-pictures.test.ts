@@ -6,7 +6,7 @@ import {
   inputsHash,
   notedHash,
 } from "../../scripts/boss-redesign/picture-inputs";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
 import { shippedPage } from "../../apps/client/src/boss-redesign/kit/shipped";
 
@@ -23,9 +23,12 @@ describe("the redesigned bosses' pictures", () => {
 
   it("hold every piece their design draws", () => {
     const pages = [
-      [CRAGMUFF_A.pictures?.raid, CRAGMUFF_A.pieces("raid")],
-      [CRAGMUFF_A.pictures?.ascendant, CRAGMUFF_A.pieces("ascendant")],
-      [CRAGMUFF_A.pictures?.story, CRAGMUFF_A.pieces("story")],
+      [CRAGMUFF_CROWNED.pictures?.raid, CRAGMUFF_CROWNED.pieces("raid")],
+      [
+        CRAGMUFF_CROWNED.pictures?.ascendant,
+        CRAGMUFF_CROWNED.pieces("ascendant"),
+      ],
+      [CRAGMUFF_CROWNED.pictures?.story, CRAGMUFF_CROWNED.pieces("story")],
       [INKPURR_A.picture, INKPURR_A.pieces()],
     ] as const;
     for (const [picture, pieces] of pages)

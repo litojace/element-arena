@@ -34,29 +34,6 @@ interface BossSheet {
 }
 /** By boss, and `-2` for its second round. */
 const SHEETS: Record<string, BossSheet> = {
-  grumblecrag: {
-    boss: "grumblecrag",
-    title: "Cragmuff: ý tưởng riêng, không theo tranh bìa",
-    ideas: [
-      {
-        look: "crowned",
-        name: "A. Vua đội cột",
-        story:
-          "Húc gãy cây cột của đấu trường, khúc trên kẹt luôn giữa hai sừng. Nó bảo đó là vương miện.",
-      },
-      {
-        look: "unshorn",
-        name: "B. Cừu chưa bao giờ cắt lông",
-        story:
-          "Lăn khắp sân nên cờ, gạch, tinh thể và cả một khán giả đều dính vào lông.",
-      },
-    ],
-    unit: 0.68 * 0.9,
-    feet: 824,
-    zoom: 3.2,
-    high: 740,
-    top: 130,
-  },
   somnara: {
     boss: "somnara",
     title: "Snoozaku: ý tưởng riêng, không theo tranh bìa",

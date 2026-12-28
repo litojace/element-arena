@@ -1,7 +1,6 @@
 // The bosses' own ideas by name, each painted from the front about the floor
 // under it. What a name draws is all the sheets and the raid need to know.
 import type { Ctx } from "../../../apps/client/src/boss-redesign/kit/brush";
-import { paintCrowned } from "./cragmuff/crowned";
 import { paintBath } from "./tidelotl/bath";
 import { paintDiver } from "./tidelotl/diver";
 import { paintQuiff } from "./tidelotl/quiff";
@@ -11,7 +10,6 @@ import { paintBed } from "./snoozaku/bed";
 import { paintBalloon } from "./snoozaku/balloon";
 import { paintBurrito } from "./snoozaku/burrito";
 import { VACUUM } from "./snoozaku/vacuum/moods";
-import { paintUnshorn } from "./cragmuff/unshorn";
 import { CASTLE } from "./things/castle";
 import { CLAM } from "./things/clam";
 import { MOON } from "./things/moon";
@@ -23,11 +21,9 @@ export const IDEAS: Record<string, (ctx: Ctx) => void> = {
   bed: paintBed,
   bath: paintBath,
   burrito: paintBurrito,
-  crowned: paintCrowned,
   diver: paintDiver,
   quiff: paintQuiff,
   mouthful: paintMouthful,
-  unshorn: paintUnshorn,
   ...VACUUM,
   ...CASTLE,
   ...CLAM,
