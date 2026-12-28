@@ -83,3 +83,17 @@ Not checked by them: the sticker visual specs.
 #1974 is on main (c20f64695). In the join, 2.0's `tests/visual/story-results.spec.ts` needs `rememberDelays(page)` before the page opens, and `window.__askedDelays.get(star)` in place of `getAnimations()[0]`. Do it in the join itself; the stickers session makes no PR for it.
 
 Already on 2.0: #1977, #1991 and #1994 (`match-nothing-loads.spec.ts`, `results-read.ts`, `results-stage.spec.ts`, `picture-sheet.spec.ts`, chapter 3's roof). Keep 2.0's side of those. #1951 (on main) cures chapter 3's boat page in Vietnamese: run `story-comics-every` for chapter 3 after the join.
+
+## Chapter 2: Tidefin and the king are no longer related (LEAD, 28 Dec, 3:47 AM PT)
+
+2.0 drops that joke (Tidelotl's session changes four lines on `claude/boss-tidelotl-own`). Its payoff line is only on main: `story.ch2.twin.tidefin` (openings.ts, c2-t1). In the join, change it on 2.0:
+
+- vi: "Hai đứa mình chắc chắn là họ hàng."
+- es: "Seguro que somos familia."
+- ko: "우리 분명히 친척이네요."
+- zh-Hans: "我们肯定是亲戚。"
+- English and Japanese stay as main has them.
+
+## New on main since this map (LEAD, 28 Dec)
+
+#2010 (the rule for bubbles that hang over), #2013 (the pond's water: **repaint `plaza/painted` after the join**), #2014, #1552. The conflicts above were mapped before these: map again against the commit LEAD names.
