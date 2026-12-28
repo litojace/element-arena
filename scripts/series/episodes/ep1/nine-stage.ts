@@ -114,17 +114,24 @@ const mosslothsUp = (t: number) => shown(t, NINE.mossloths, NINE.sinks);
 const otherUp = (t: number) =>
   shown(t, NINE.mossloths + 0.25, NINE.sinks, 0.55);
 
-/** An arm at rest beside a lap, or `up` to where it is `turned`; `side` is
- *  the picture's: -1 the left. */
-const arm = (side: 1 | -1, up: number, turned: number): ArmPose => ({
+/** An arm at rest beside a lap, or `up` to where it is `turned`, its paw as
+ *  far `out` as a share of its reach; `side` is the picture's: -1 the left. */
+const arm = (
+  side: 1 | -1,
+  up: number,
+  turned: number,
+  out = 0.94,
+): ArmPose => ({
   arm: side < 0 ? "armL" : "armR",
-  paw: { turn: side * mix(0.42, turned, up), out: mix(0.92, 0.94, up) },
+  paw: { turn: side * mix(0.42, turned, up), out: mix(0.92, out, up) },
   elbow: side < 0 ? 1 : -1,
 });
 /** Beside a cheek; and out to the next one's paw. */
 const UP = 1.96,
   OUT = 1.72,
   LIFTS = 1.5;
+/** Mossloth's own is bent more: its claws stay in the picture. */
+const BENT = 0.7;
 /** Voltkit looks at its own two; then lifts Pyranda's; then Mossloth's. */
 function lookingCast(t: number): Placed[] {
   const own = ownUp(t),
@@ -135,7 +142,7 @@ function lookingCast(t: number): Placed[] {
     {
       ...sitting("mossloth"),
       arms: facesUs(t)
-        ? [arm(-1, otherUp(t), UP), arm(1, slow, OUT)]
+        ? [arm(-1, otherUp(t), 2.2, BENT), arm(1, slow, OUT)]
         : undefined,
     },
     {

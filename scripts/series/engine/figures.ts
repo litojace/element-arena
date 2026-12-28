@@ -90,6 +90,10 @@ function keepsItsFace(
       `${id}, ${facing}: its head is ${aside.toFixed(2)} off its neck, and its face stays behind`,
     );
 }
+/** The game's rig blinks by chance too, and keeps its eyes shut when a frame
+ *  is asked for from before its last blink. In a film the actor says when. */
+const blinksWhenTold = (rig: FighterRig) =>
+  Object.assign(rig, { blinkAt: Infinity, blinkUntil: 0 });
 /** The same luck in every take, so a part filmed again matches the rest. */
 function seedRandom(seed = 1) {
   Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -219,6 +223,7 @@ export async function createFigures(
         poses.set(id, pose);
         const rig = rigs.get(id)!;
         rig.root.setScale(CELL_SCALE);
+        blinksWhenTold(rig);
         const render = (now: number) =>
           rig.render(
             {
@@ -284,8 +289,9 @@ export async function createFigures(
         cos = Math.cos(neck.turn) / CELL_SCALE,
         sin = Math.sin(neck.turn) / CELL_SCALE;
       return CARRIED.flatMap((part) => {
-        const at = images.get(part)?.getWorldTransformMatrix();
-        if (!at) return [];
+        const image = images.get(part);
+        if (!image) return [];
+        const at = image.getWorldTransformMatrix();
         const x = at.tx - neck.x,
           y = at.ty - neck.y;
         return {
@@ -293,6 +299,8 @@ export async function createFigures(
           across: x * cos + y * sin,
           up: x * sin - y * cos,
           turn: at.rotation - neck.turn,
+          // (A lid that has come down is an arc turned over: below 0.)
+          high: image.scaleY,
         };
       });
     },

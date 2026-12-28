@@ -100,7 +100,11 @@ export async function measurePaws() {
         [mid - 60, leg.end + 40, mid + 60, leg.end + 88],
         ink,
       ),
-      pawInk: count(arm.c, [mid - 36, arm.end - 5, mid + 36, arm.end + 24], pawInk),
+      pawInk: count(
+        arm.c,
+        [mid - 36, arm.end - 5, mid + 36, arm.end + 24],
+        pawInk,
+      ),
       horn: count(
         arm.c,
         [mid - 120, arm.end + 70, mid + 160, arm.end + 200],

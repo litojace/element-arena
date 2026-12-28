@@ -4,6 +4,9 @@
  * In every frame, each one's eyes, ears and headwear must sit on its head
  * where they mostly do. (Nose and mouth are drawn on the head itself.) Lists
  * each stretch where one is off, and fails if there is any.
+ *
+ * Then asks for some of the frames again from the last to the first: a still
+ * must show what the film does, eyes open or shut, whatever was drawn before.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
@@ -16,8 +19,20 @@ const { seconds } = EPISODE_1.script;
 const times = Array.from({ length: Math.round(seconds * FPS) }, (_, i) =>
   Number((i / FPS).toFixed(5)),
 );
-const seen = await withServer(() =>
-  withFilmPage(async (page) => (await openFilm(page)).faces(times)),
+/** Every so many frames are asked for again, backward. */
+const AGAIN = 47;
+/** As much as an eye may be open more or less than it was. */
+const LIDS = 0.05;
+const { seen, again } = await withServer(() =>
+  withFilmPage(async (page) => {
+    const film = await openFilm(page);
+    return {
+      seen: await film.faces(times),
+      again: await film.faces(
+        times.filter((_, i) => i % AGAIN === 0).reverse(),
+      ),
+    };
+  }),
 );
 
 const middle = (values: number[]) =>
@@ -61,5 +76,23 @@ for (const [name, at] of places) {
   }
   tell();
 }
-console.log(`${seen.length} frames`);
+/** How open each one's eyes are, in one frame. */
+const eyes = ({ faces }: (typeof seen)[number]) =>
+  new Map(
+    faces.map(({ id, parts }) => [
+      id,
+      parts.find(({ part }) => part === "eyes")?.high ?? 0,
+    ]),
+  );
+const first = new Map(seen.map((frame) => [frame.t, eyes(frame)]));
+for (const frame of again)
+  for (const [id, high] of eyes(frame)) {
+    const before = first.get(frame.t)!.get(id)!;
+    if (Math.abs(high - before) <= LIDS) continue;
+    broken++;
+    console.log(
+      `BROKEN ${id}'s eyes at ${frame.t.toFixed(2)} s: ${before.toFixed(2)} open in the film, ${high.toFixed(2)} when asked for again`,
+    );
+  }
+console.log(`${seen.length} frames, ${again.length} of them twice`);
 if (broken) process.exitCode = 1;
