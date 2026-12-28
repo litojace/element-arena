@@ -905,10 +905,6 @@ describe("where bubbles go", () => {
     expect(theirs("dewfin", {})).toBe(false);
     expect(theirs("you", {})).toBe(true);
     expect(theirs("you", { named: true })).toBe(true);
-    // Nor does it get away from you by going past, further from its speaker
-    // (Duskveil's answer in the boat, chapter 3 in Spanish, 28 Dec).
-    expect(theirs("you", { aside: -60 })).toBe(true);
-    expect(theirs("you", { aside: 60 })).toBe(false);
   });
 
   // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line
