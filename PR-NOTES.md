@@ -1,5 +1,10 @@
 # To do when chapter 7 next takes main in, or for its pull request
 
+- **The pull request's branch exists: `claude/story-chapter-7-pr` (28 Dec, 254cf1c94), final files on main a37457ada; newer than every note below.**
+  - Sounds: chapter 6's pull request carries them, as 7095c1d5d (`claude/story-ch7-sounds-final`, 25 recordings). The two older sounds branches are superseded.
+  - Done there: shared files settled by hand (main's text plus our lines only), prizes in `c7.ts`, the c7-t7 note, `"ch7."` in `HELD` and `HELD_AT_WIDTHS`, `mark-plus` in `story-comic-calm.test.ts`, One Beat's spec on the shared `openKeeper`.
+  - It does not compile without chapter 6: `chapter-7-opening.ts` and `chapter-7-last-note.ts` look back at `CHAPTER_6_LANDING` and `CHAPTER_6_PROMISE`; `trail-camera.ts` and `coilworks/deck.ts` use its `floor-plane.ts`. Nothing else failed in types; in the unit suite every failure was that import, or the missing chapter 6 in the catalog.
+  - Left, once chapter 6 is in: `trail/paint/lands.ts` and the lists with c6 before c7, paint the trail and any scenery whose hash differs (`gardens`), unit suite, comics in six languages at the three widths, the villagers' looks, the touched visual specs, then the lane.
 - **Main is in (24 Dec, evening PT): 01cb71167 on `claude/story-chapter-7` takes 2a6f4bebb (#1656, chapter 1).** 27 conflicts:
   - main's, whole: chapter 1's words, `read-comic.ts`, `docs/localization.md`, `docs/network-performance.md`, `story-stages.test.ts`, `story-map.spec.ts`, `story-comic-cast-shadows.spec.ts`, and the credits rows for hum, sour and burst. The rows for hum-true and do are out: they have no file.
   - both sides: the player's shared files (`rig.ts`, `comic-actors.ts` with `arms` and `noSparks`, `comic-panel.ts`, `comic-timing.ts`, `comic-types.ts`, `cast/*`, `panel-nodes.ts`). `dashOff` is out.
