@@ -152,6 +152,25 @@ def zigzag(picture: np.ndarray, points, width: float, color: Color, gain: float 
     return lay(picture, np.array(color) * 0.35 + 0.65, shape * gain)
 
 
+def rosy() -> np.ndarray:
+    """A plain rose light, warmer from the upper left."""
+    return lighten(sky((0.90, 0.68, 0.66), (0.80, 0.54, 0.55), (0.62, 0.38, 0.42), 19), (1.0, 0.82, 0.72), blur(disc(ALL, (190, 130, 150)), 90) * 0.5)
+
+
+def rosy_beams() -> np.ndarray:
+    """The same rose, in flat broad beams from behind him."""
+    return rays(sky((0.92, 0.68, 0.66), (0.86, 0.58, 0.58), (0.72, 0.44, 0.47), 45), 384, 330, 9, (1.0, 0.84, 0.76), 0.42, 0.3)
+
+
+def gilded() -> np.ndarray:
+    """A gold glow round his crown, with sparks."""
+    picture = sky((0.99, 0.72, 0.16), (0.93, 0.52, 0.08), (0.72, 0.32, 0.03), 71)
+    picture = lighten(picture, (1.0, 0.90, 0.50), blur(disc(ALL, (384, 250, 210)), 70) * 0.7)
+    for spot in ((122, 214, 40), (650, 190, 46), (84, 420, 26), (700, 420, 28), (212, 96, 26)):
+        picture = star(picture, spot)
+    return picture
+
+
 def star(picture: np.ndarray, spot: Spot, gain: float = 1) -> np.ndarray:
     """A four-pointed spark."""
     x, y = grid(ALL)
