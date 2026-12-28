@@ -39,3 +39,12 @@ shadow falls to the nearer side of him (`besideHim` in `boss-inkpurr.ts`).
 The lantern cat (`inkpurr-lantern`, a cat that swallowed the lantern) was built
 first; commit dd427873e has it. `repaint-list.md` lists everything else that
 shows Inkpurr.
+
+## Pictures
+
+- `pot-sheet.webp`: every view and anger, gilded, five side by side on High and
+  Low, and the results, with the first 2.0 drawing for comparison.
+- `pot-raid.mp4`: every attack, the last chapter and the defeat, the whole
+  screen of an 844 × 390 phone.
+- `pot-beside-2-0.mp4`: the same moments beside the first 2.0 drawing ("Design
+  A"), cut to the fight. The boss walks by chance, so the two differ in place.

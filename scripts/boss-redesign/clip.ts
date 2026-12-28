@@ -6,6 +6,7 @@
 //   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…]
 // A look is set beside version 1's, or "a,pot" one beside the other.
 // The look "game" is the boss as the game draws it, filmed alone.
+// With WHOLE=1 the frames are the whole screen, controls and all.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -27,7 +28,8 @@ const PHONE = { width: 844, height: 390 };
 const SCALE = 2;
 const NEAR = 3;
 /** The part of the phone's screen the fight is in, clear of the controls. */
-const CUT = { x: 60, y: 30, width: 480, height: 335 };
+const FIGHT = { x: 60, y: 30, width: 480, height: 335 };
+const CUT = process.env.WHOLE ? { x: 0, y: 0, ...PHONE } : FIGHT;
 /** Seconds of the arena at rest first, for the camera to arrive. */
 const SETTLE = 1.5;
 const stills = moments?.split(",").map((s) => Math.round(Number(s) * FPS));
