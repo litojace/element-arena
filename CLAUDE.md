@@ -444,6 +444,43 @@ and check:
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
 
+## Anatomy first: how a body is built, in every view
+
+The owner caught legs growing out of a sitting belly in the film's drawings
+(27 Dec: "Chân lúc ngồi bị lên vùng bụng quá, nên thấp xuống vùng mông chứ.
+Yêu cầu m nghiên cứu anatomy kĩ hơn"), then made it a rule for what comes
+next: "Từ giờ áp dụng anatomy vào để vẽ cho phim và những thiết kế góc nhìn
+trong game luôn nha. Hiện tại ok rồi. Áp dụng cho tương lai". It holds for
+every **new or changed** drawing of a body, in the film and in the game:
+champions, skins, bosses, pets, comics, stickers and posters, from the front,
+the side and the back. What is already in the game stays as it is.
+
+- **Study before you draw.** Work out where the joints are (shoulder, elbow,
+  wrist, hip, knee, ankle), how a person and that animal really hold the pose,
+  and what carries the weight. Draw the construction (torso, joints, ground
+  line) under the figure first, and keep it for the check.
+- **Arms** grow from the shoulder at the body's side, never from the chest,
+  neck or cheek. The elbow bends the way an elbow can. An arm keeps its
+  length in every pose and view (at most 1.1 times its resting length;
+  Shadopus alone has long arms): what is out of reach, the body moves to.
+- **Legs** grow from the bottom of the pelvis, hip width apart, never from the
+  belly. Sitting, the hip is in the body's lowest quarter, and the bottom, the
+  underside of the thigh and the heel rest on one ground line; from the front,
+  the legs leave the bottom's two corners toward us. Feet are big, short and
+  round, hands smaller.
+- **Hands and feet** keep their game look: soft mitts, two short creases, no
+  thumb, Mossloth's long claws. The back of a hand faces out in front view; a
+  thing held is really gripped.
+- **One body, every view.** Front, side and back have the same lengths, the
+  same joint heights and the same parts, the near ones over the far ones.
+- **Moving too.** Look at a run, a jump, sitting down and falling frame by
+  frame: joints stay on the body, nothing stretches, weight goes to a foot.
+- **Check** at 3x with the construction lines drawn on top, today beside new,
+  before the owner sees it. Where a script draws the body, let a test measure
+  the joints and lengths. A body without legs or arms (a lantern, a snail)
+  gets the same questions about its own parts: what holds it up, where each
+  one is fixed.
+
 ## Cosmetics show at every graphics level
 
 Players took Low graphics and Reduce motion for a broken game: auras,
