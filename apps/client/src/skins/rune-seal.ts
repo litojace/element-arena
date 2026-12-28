@@ -33,6 +33,10 @@ const HALF = { across: 2.6, out: 3.6 },
 /** The seal's radius. */
 const RADIUS = 36;
 
+/** The side of the fighter its seal is drawn on: over a back that faces us. */
+export const sealSide = ({ angle }: Pick<FxContext, "angle">) =>
+  Math.sin(angle) < -0.2 ? "front" : "behind";
+
 /**
  * Stage III: a ring of runes on the knight's back, turning slowly. It is a
  * circle in the plane of the back, so it turns with the fighter: whole and
@@ -47,12 +51,12 @@ export function runeSeal(ctx: FxContext, color: number, hot: number) {
     fy = Math.sin(ctx.angle);
   // The seal's width foreshortens with the turn (kept readable edge-on).
   const kx = Math.max(0.34, Math.abs(fy));
-  const facingAway = fy < -0.2;
-  const layer = facingAway ? ctx.g : ctx.under;
+  const inFront = sealSide(ctx) === "front",
+    layer = inFront ? ctx.g : ctx.under;
   // It sits a little behind the back: off to the side in profile.
   const cx = ctx.headX - fx * sealAcross(ctx) * sc,
     cy = ctx.headY + SEAL_BELOW_HEAD_TOP * sc,
-    pulse = (0.75 + Math.sin(now / 600) * 0.25) * (facingAway ? 0.6 : 1);
+    pulse = (0.75 + Math.sin(now / 600) * 0.25) * (inFront ? 0.6 : 1);
   const ellipse = (r: number) => [cx, cy, r * sc * 2 * kx, r * sc * 2] as const;
   layer.fillStyle(color, 0.1 * pulse).fillEllipse(...ellipse(RADIUS + 6));
   layer

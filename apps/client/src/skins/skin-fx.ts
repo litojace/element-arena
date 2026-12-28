@@ -17,7 +17,7 @@ import { drawGoldmendFx } from "./goldmend-fx";
 import { crowdBurst } from "./crowd-burst";
 import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
-import { runeSeal } from "./rune-seal";
+import { runeSeal, sealSide } from "./rune-seal";
 import { voidMoments } from "./void-moments-fx";
 import { lerpColor } from "./fx-timing";
 
@@ -433,18 +433,36 @@ function detail(ctx: FxContext, art: SkinArt) {
 const SHARDS_UP = -3;
 
 /**
- * The Void Knights' Awakening effects, in each knight's rune colour.
+ * The Void Knights' effects, in each knight's rune colour. Behind the
+ * fighter they are drawn from far to near: the rune circle on the floor, the
+ * scene of its moment (a gate, a greatsword, a strike), then what its back
+ * wears, which no scene covers (tests/unit/mythic-back-light.test.ts). In
+ * front of it a strike rises further out than its shards, so over them.
+ */
+function voidKnight(ctx: FxContext, art: SkinArt, stage: number) {
+  const knight = art.mythic ? VOID_KNIGHTS[art.mythic] : undefined;
+  if (!knight) return;
+  const color = art.skill ?? 0xffffff,
+    hot = hexToNumber(knight.hot);
+  knightFloor(ctx, stage, color, hot);
+  if (stage >= 3) sealAndShards(ctx, "front", color, hot);
+  voidMoments(ctx, art, stage);
+  if (stage >= 3) sealAndShards(ctx, "behind", color, hot);
+}
+
+/**
+ * What its Awakening sheds and lays on the floor.
  * Stage I: black smoke curls off the armor with rune sparks, over a quiet
  * ring on the ground.
  * Stage II: a rune circle turns on the ground beneath it.
- * Stage III: a rune seal turns behind its shoulders and rune shards orbit it.
  */
-function mythic(ctx: FxContext, art: SkinArt, stage: number) {
+function knightFloor(
+  ctx: FxContext,
+  stage: number,
+  color: number,
+  hot: number,
+) {
   const { x, y, sc, now } = ctx;
-  const knight = art.mythic ? VOID_KNIGHTS[art.mythic] : undefined;
-  if (!knight) return;
-  const color = art.skill ?? 0xffffff;
-  const hot = hexToNumber(knight.hot);
   const mid = y - 10 * sc;
   if (ctx.ambient && ctx.chance(stage >= 2 ? 9 : 6, ctx.dt))
     ctx.emit({
@@ -498,23 +516,36 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
         );
     }
   }
-  if (stage >= 3) {
-    runeSeal(ctx, color, hot);
-    // Three rune shards orbit at the hips, clear of the chin.
-    for (let i = 0; i < 3; i++) {
-      const o = orbit(ctx, i, 3, 1100, 32, 6, SHARDS_UP);
-      const tgt = o.front ? ctx.g : ctx.under;
-      const s = 3.4 * sc;
-      tgt.fillStyle(color, 0.3).fillCircle(o.x, o.y, s * 1.8);
-      tgt
-        .fillStyle(0x1a1028, 1)
-        .fillTriangle(o.x, o.y - s * 1.5, o.x + s, o.y, o.x - s, o.y)
-        .fillTriangle(o.x, o.y + s * 1.5, o.x + s, o.y, o.x - s, o.y);
-      tgt
-        .lineStyle(1.1 * sc, hot, 0.95)
-        .strokeTriangle(o.x, o.y - s * 1.5, o.x + s, o.y, o.x - s, o.y)
-        .strokeTriangle(o.x, o.y + s * 1.5, o.x + s, o.y, o.x - s, o.y);
-    }
+}
+
+/**
+ * Stage III: a rune seal turns behind its shoulders and rune shards orbit it.
+ * One side of the fighter at a time, `behind` it or in `front`: its moments
+ * are drawn between the two (voidKnight).
+ */
+function sealAndShards(
+  ctx: FxContext,
+  side: "behind" | "front",
+  color: number,
+  hot: number,
+) {
+  const { sc } = ctx,
+    layer = side === "front" ? ctx.g : ctx.under;
+  if (sealSide(ctx) === side) runeSeal(ctx, color, hot);
+  // Three rune shards orbit at the hips, clear of the chin.
+  for (let i = 0; i < 3; i++) {
+    const o = orbit(ctx, i, 3, 1100, 32, 6, SHARDS_UP);
+    if (o.front !== (side === "front")) continue;
+    const s = 3.4 * sc;
+    layer.fillStyle(color, 0.3).fillCircle(o.x, o.y, s * 1.8);
+    layer
+      .fillStyle(0x1a1028, 1)
+      .fillTriangle(o.x, o.y - s * 1.5, o.x + s, o.y, o.x - s, o.y)
+      .fillTriangle(o.x, o.y + s * 1.5, o.x + s, o.y, o.x - s, o.y);
+    layer
+      .lineStyle(1.1 * sc, hot, 0.95)
+      .strokeTriangle(o.x, o.y - s * 1.5, o.x + s, o.y, o.x - s, o.y)
+      .strokeTriangle(o.x, o.y + s * 1.5, o.x + s, o.y, o.x - s, o.y);
   }
 }
 
@@ -535,10 +566,7 @@ export function drawSkinFx(
   if (art.signature) drawEpicSignature(ctx, art.signature);
   else if (art.vanguard) drawVanguardFx(ctx, art.vanguard);
   else detail(ctx, art);
-  if (art.mythic) {
-    mythic(ctx, art, stage);
-    voidMoments(ctx, art, stage);
-  }
+  if (art.mythic) voidKnight(ctx, art, stage);
 }
 
 /** One-off bursts: KO poof (Epic+), Mythical entrance, victory and ultimate. */
