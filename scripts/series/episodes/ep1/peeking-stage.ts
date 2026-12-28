@@ -3,6 +3,7 @@ import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
+import { between } from "../../engine/skeleton";
 import { ALL_PARTS, OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -17,12 +18,13 @@ const FEET = 612;
 /** The nut's way over the table: a paw starts it, and it slides on alone to
  *  the foot of the box. */
 const NUT = {
-  from: { x: 693, y: 570 },
-  pushed: { x: 684, y: 571 },
+  from: { x: 700, y: 567 },
+  pushed: { x: 694, y: 568 },
   to: { x: 663, y: 574 },
 } as const;
-/** Wound up right by the table, so that a paw gets over it. */
-const BALL_X = 766;
+/** Wound up right by the table, so that a paw gets over it; then a little
+ *  back from it, its nose clear of the one up there. */
+const PYRANDA_X = { wound: 754, curled: 766 } as const;
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -64,13 +66,13 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: BALL_X,
+      x: t < PEEK.toBoth ? PYRANDA_X.wound : PYRANDA_X.curled,
       y: FEET,
       tall: tallAt(FEET),
       before: true,
       shadow: true,
       ...(t < PEEK.toBoth
-        ? { wound: true, arms: pushingArm(t) }
+        ? { wound: true, ballAside: 11, arms: pushingArm(t) }
         : { curled: true, sits: 1, arms: ON_ITS_TAIL }),
     },
   ];
@@ -89,29 +91,23 @@ function nutAt(t: number) {
     );
   return { x: along("x"), y: along("y") };
 }
-/** Its shoulder, just inside the fur, with its paw at the nut (an arm is no
- *  longer than that); and how far in it is before and after. */
-const SHOULDER = { x: NUT.from.x + 38, y: 561.5 } as const,
-  COMES_OUT = 24;
-/** Pyranda's paw gives the nut a push, and goes home. */
+/** Pyranda's paw gives the nut a push, and goes home. The arm is on its own
+ *  shoulder inside the fur; only the paw is long enough to get out. */
 function pushingArm(t: number): ArmPose[] {
-  const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves));
-  if (out < 0.02) return [];
-  const pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
+  const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves)),
+    pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
   return [
     {
-      ...arm("armL", { upper: 74, fore: 82 }),
+      ...arm("armL", between(AT_HOME, between(AT_NUT, PUSHES, pushed), out)),
       layer: "behind",
-      from: {
-        x:
-          SHOULDER.x +
-          COMES_OUT * (1 - out) +
-          (NUT.pushed.x - NUT.from.x) * pushed,
-        y: SHOULDER.y,
-      },
     },
   ];
 }
+/** All of it in the fur; the paw at the nut, the elbow still bent; then the
+ *  whole arm out. */
+const AT_HOME = { upper: 12, fore: -40 },
+  AT_NUT = { upper: 56, fore: 104 },
+  PUSHES = { upper: 80, fore: 86 };
 /** Its near arm on its tail, as on a blanket. */
 const ON_ITS_TAIL: ArmPose[] = [
   arm("armL", { upper: 10, fore: 66 }),

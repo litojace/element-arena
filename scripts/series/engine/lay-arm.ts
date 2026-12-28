@@ -8,10 +8,9 @@ import type { Studio } from "./studio";
 import { torsoSide } from "./torso-side";
 
 /** Whether an arm lies on its own torso: from the side the near one does,
- *  from the front none. (Where the scene says the shoulder is, that is out of
- *  sight: there is no body to lie on.) */
+ *  from the front none. */
 export function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
-  if (pose.from || pose.layer === "behind") return false;
+  if (pose.layer === "behind") return false;
   return figures.facing(p.id) !== "down" && pose.arm === "armR";
 }
 /** Its body alone, for the root of a limb that grows out of it. */
