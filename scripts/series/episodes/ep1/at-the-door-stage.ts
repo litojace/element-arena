@@ -78,12 +78,14 @@ function pyrandaAt(t: number): Placed {
 /** Mossloth, the last to come right up to it, on the left. */
 function mosslothAt(t: number): Placed {
   const comes = 1 - ease(t, 8.6, 12.4);
-  const away = atTheTen(t) ? 190 : lifts(t) ? 114 : 0;
+  const away = atTheTen(t) ? 190 : lifts(t) ? 122 : 0;
+  // At the end it stands on this side of the open door's foot.
+  const y = lifts(t) ? 670 : FEET;
   return {
     id: "mossloth",
     x: 512 - 22 * comes - away,
-    y: FEET,
-    tall: tallAt(622),
+    y,
+    tall: tallAt(y),
     before: true,
     shadow: true,
   };
