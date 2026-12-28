@@ -18,17 +18,17 @@ export const OFFERED_NUT = {
 /** Seen from the front: both the same, each on its own side. */
 export const FRONT = {
   /** Beside the body, as the game has them. */
-  hangs: { upper: 45, fore: 5 },
+  hangs: { upper: 30, fore: 10 },
   /** Both paws on the belly, a gap between them. */
-  belly: { upper: 34, fore: -64 },
+  belly: { upper: 36, fore: -50 },
   /** Round a chestnut before the belly: both paws a little over its sides. */
-  nut: { upper: 28, fore: -66 },
+  nut: { upper: 29, fore: -57 },
   /** On the thigh of one who sits: its toes' marks are under the arm. */
   lap: { upper: 40, fore: -30 },
   /** One paw on the hip. */
   hip: { upper: 66, fore: -46 },
   /** Down on the lid of a box it stands behind. */
-  lid: { upper: 62, fore: -20 },
+  lid: { upper: 60, fore: 8 },
   /** Out to its side: an offer, a point. */
   out: { upper: 72, fore: 88 },
   /** The same with something on the open paw, held up a little. */
@@ -79,8 +79,8 @@ interface Poses {
 const CLAWED: Poses = {
   front: {
     ...FRONT,
-    belly: { upper: 56, fore: -40 },
-    lap: { upper: 56, fore: -40 },
+    belly: { upper: 50, fore: -35 },
+    lap: { upper: 50, fore: -35 },
   },
   side: {
     ...SIDE,
