@@ -10,12 +10,14 @@ import type { Part } from "../../../apps/client/src/animation/assets";
 import { lay } from "../engine/lay-parts";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
-import type { Studio } from "../engine/studio";
+import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
 import { clamp, ease } from "../engine/time";
-import { bend, type ArmPart } from "../engine/arms";
+import { bend, type ArmPart, type Point } from "../engine/arms";
 import { BROW } from "../engine/figure";
+import { LIMB_FURS } from "./furs";
 import { drawLimb } from "./limb";
-import { drawSoftArm } from "./soft-arm";
+import { drawAsOne, INSET, stretch } from "./one-line";
+import { drawCreases } from "./paw-marks";
 
 export interface PawAt {
   x: number;
@@ -64,6 +66,9 @@ const ARM = {
   pen: "#64431b",
   edge: 1.25,
 } as const;
+/** The one propped on its elbow, as the game's arms are (soft-arm.ts): half as
+ *  wide as it is at the elbow, and at the paw. In the body's art units. */
+const FOREARM = { half: 7.6, tip: 7 } as const;
 /** Where the bent ear's base and middle are on the head, from its neck. */
 const BASE = { x: -44.4, y: -28.4 } as const;
 const EAR = { x: -45, y: -50.6, round: 24.6 } as const;
@@ -176,6 +181,34 @@ export async function paintOverTheLid() {
     drawLimb(c, { from: { x, y }, to: { x, y: foot } }, ARM);
     c.restore();
   }
+  /** A forearm up from its elbow on the lid: both of its ends are round. */
+  function drawPropped(
+    c: CanvasRenderingContext2D,
+    elbow: Point,
+    paw: Point,
+    size: number,
+  ) {
+    const unit = size * BODY_ART_IN_RIG,
+      fur = LIMB_FURS.voltkit.arm,
+      long = Math.hypot(paw.x - elbow.x, paw.y - elbow.y) / unit,
+      { half, tip } = FOREARM;
+    c.save();
+    c.translate(elbow.x, elbow.y);
+    c.rotate(Math.atan2(elbow.x - paw.x, paw.y - elbow.y));
+    c.scale(unit, unit);
+    const coat = c.createLinearGradient(0, -half, 0, long);
+    coat.addColorStop(0, fur.root);
+    coat.addColorStop(1, fur.tip);
+    const shape = stretch(
+      ...([{ x: 0, y: 0 }, half - INSET] as const),
+      ...([{ x: 0, y: long }, tip - INSET] as const),
+    );
+    drawAsOne(c, [shape], fur.ink, coat);
+    c.clip(shape);
+    c.translate(0, long);
+    drawCreases(c, fur, tip);
+    c.restore();
+  }
   function drawPaw(c: CanvasRenderingContext2D, at: { x: number; y: number }) {
     c.save();
     c.translate(at.x, at.y);
@@ -212,14 +245,7 @@ export async function paintOverTheLid() {
       studio.armsDrawn.push({ ...bent, arm });
       if (it.lifted) {
         // The shoulder is behind the cheek: the forearm is what shows.
-        drawSoftArm(c, {
-          ...{ ...bent, lies: "behind" as const },
-          from: bent.elbow,
-          elbow: {
-            x: (bent.elbow.x + bent.paw.x) / 2,
-            y: (bent.elbow.y + bent.paw.y) / 2,
-          },
-        });
+        drawPropped(c, bent.elbow, bent.paw, size);
         return;
       }
       drawForearm(c, bent.paw.x, bent.paw.y, before);

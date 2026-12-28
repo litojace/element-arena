@@ -24,8 +24,8 @@ const TUCKED: Record<
 /** The cast's own outline, so it sits on them as if drawn with them. */
 const EDGE = `stroke="#3b2a14"`;
 const leaf = (side: 1 | -1) =>
-  `<path d="M0 -7C${4 * side} -14 ${11 * side} -18 ${19 * side} -17C${17 * side} -8 ${9 * side} -3 0 -7Z" fill="${side > 0 ? "#9bd45f" : "#86c24e"}" ${EDGE} stroke-width="2.6" stroke-linejoin="round"/><path d="M${3 * side} -8.6C${8 * side} -12 ${12 * side} -14 ${16 * side} -15" fill="none" stroke="#e3f6b8" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round"/>`;
-const art = `<path d="M0 8C-.6 3 .6 -2 0 -8" fill="none" ${EDGE} stroke-width="5.4" stroke-linecap="round"/><path d="M0 8C-.6 3 .6 -2 0 -8" fill="none" stroke="#6da23c" stroke-width="2.6" stroke-linecap="round"/>${leaf(-1)}${leaf(1)}`;
+  `<path d="M0 -7C${4 * side} -14 ${11 * side} -18 ${19 * side} -17C${17 * side} -8 ${9 * side} -3 0 -7Z" fill="${side > 0 ? "#9bd45f" : "#86c24e"}" ${EDGE} stroke-width="2" stroke-linejoin="round"/><path d="M${3 * side} -8.6C${8 * side} -12 ${12 * side} -14 ${16 * side} -15" fill="none" stroke="#e3f6b8" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round"/>`;
+const art = `<path d="M0 8C-.6 3 .6 -2 0 -8" fill="none" ${EDGE} stroke-width="4.6" stroke-linecap="round"/><path d="M0 8C-.6 3 .6 -2 0 -8" fill="none" stroke="#6da23c" stroke-width="2.6" stroke-linecap="round"/>${leaf(-1)}${leaf(1)}`;
 /** The piece of paper it is drawn on: flat, as the cast is, not painted as
  *  the props are. */
 const PAPER = { x: -26, y: -32, w: 52, h: 46 } as const;

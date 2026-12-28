@@ -92,6 +92,8 @@ const TORSO: Torso = {
   bottom: { x: 19, y: 15 },
   ...{ high: 35.5, back: 12.4, belly: 12.4, turn: -Math.PI / 2 },
 };
+/** Its legs come out of it toward the beam. */
+const UP: Point = { x: 0, y: -1 };
 const TAIL_ROOT: Point = { x: 17, y: 17 };
 
 export async function paintCling() {
@@ -127,7 +129,7 @@ export async function paintCling() {
         });
         drawBentLeg(c, {
           ...{ who: "voltkit", size: s, lies, toes: 0 },
-          ...{ from: hip, elbow, paw, sole },
+          ...{ from: hip, elbow, paw, sole, out: UP },
         });
       };
       const laid = (

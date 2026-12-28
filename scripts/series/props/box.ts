@@ -288,6 +288,8 @@ function chalkOn(body: Picture, number: number) {
   return picture;
 }
 
+/** The box's own line, as its painting comes out (paintProp). */
+const WORN_INK = "#54351f";
 /** The board that makes its right-hand side, sprung out at the top by `out`
  *  (1 the most), its foot where it was: a dark gap, and the board's edge. */
 export function drawSideBoard(c: CanvasRenderingContext2D, out: number) {
@@ -303,8 +305,8 @@ export function drawSideBoard(c: CanvasRenderingContext2D, out: number) {
   };
   c.save();
   c.lineJoin = "round";
-  c.lineWidth = 1.6;
-  c.strokeStyle = INK;
+  c.lineWidth = 1.5;
+  c.strokeStyle = WORN_INK;
   shape([
     [x, top],
     [x + far, top - 1],
@@ -319,8 +321,18 @@ export function drawSideBoard(c: CanvasRenderingContext2D, out: number) {
     [x + thick * 0.6 * Math.min(1, out * 3), foot + 1],
     [x, foot],
   ]);
-  c.fillStyle = "#c98f55";
+  // The sun on its sawn edge, and one line of its grain.
+  const wood = c.createLinearGradient(0, top, 0, foot);
+  wood.addColorStop(0, "#d7a266");
+  wood.addColorStop(1, "#a56d3a");
+  c.fillStyle = wood;
   c.fill();
+  c.stroke();
+  c.globalAlpha = 0.35;
+  c.lineWidth = 0.8;
+  c.beginPath();
+  c.moveTo(x + far + thick * 0.5, top + 5);
+  c.lineTo(x + thick * 0.35 + far * 0.2, foot - 10);
   c.stroke();
   c.restore();
 }
