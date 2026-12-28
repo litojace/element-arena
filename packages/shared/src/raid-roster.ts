@@ -100,7 +100,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Light three braziers at once",
     blurb:
-      "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
+      "A smug hot-air balloon far too busy toasting its marshmallow to come down. Light all three braziers together to pull it out of the sky.",
     playable: true,
   },
   "storm-twins": {

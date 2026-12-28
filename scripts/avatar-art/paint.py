@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Paint library avatars from the game's own drawings: a champion cut out part by
-part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts, Cragmuff
-and Snoozaku with cut_<name>.sh), each part lit as a round form, before a scene
+part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts, Cragmuff,
+Snoozaku and Lumiwick with cut_<name>.sh), each part lit as a round form, before a scene
 (scripts/avatar-art/scenes.py). For the avatars whose painting no longer
 matches a redrawn champion.
 
@@ -149,6 +149,7 @@ BODIES = {
     "crackle": Body(ink=(0.05, 0.12, 0.34), flesh=(0.36, 0.64, 0.98), shade=(0.36, 0.40, 0.82)),
     "cragmuff": Body(ink=(0.20, 0.09, 0.06), flesh=(0.96, 0.92, 0.82), shade=(0.62, 0.44, 0.40)),
     "snoozaku": Body(ink=(0.16, 0.10, 0.33), flesh=(0.98, 0.90, 0.66), shade=(0.62, 0.54, 0.82)),
+    "lumiwick": Body(ink=(0.23, 0.05, 0.04), flesh=(1.0, 0.90, 0.70), shade=(0.78, 0.42, 0.40)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
 }
 AVATARS = {
@@ -179,6 +180,9 @@ AVATARS = {
     22: Avatar("snoozaku", scenes.night, 0.95, 338, 78, rim=(1.0, 0.94, 0.72)),
     48: Avatar("snoozaku", scenes.night_beams, 0.88, 392, 92, rim=(1.0, 0.94, 0.72), outline=4),
     74: Avatar("snoozaku", scenes.starlight, 0.95, 338, 78, rim=(1.0, 0.92, 0.62), outline=1),
+    24: Avatar("lumiwick", scenes.cloudtops, 1.06, 326, 60, tilt=5, rim=(0.34, 0.27, 0.18)),
+    50: Avatar("lumiwick", scenes.temper_beams, 1.09, 322, 48, rim=(0.34, 0.27, 0.20), outline=4),
+    76: Avatar("lumiwick", scenes.feast_night, 0.95, 386, 112, tilt=7, rim=(0.36, 0.28, 0.16), outline=1),
     25: Avatar("fizz", scenes.soft_storm, 0.90, 517, 34, tilt=3, rim=(1.0, 0.94, 0.62)),
     26: Avatar("crackle", scenes.soft_storm, 0.92, 455, 30, tilt=-3, rim=(0.80, 0.94, 1.0)),
     51: Avatar("fizz", scenes.bold_storm, 0.90, 520, 36, tilt=6, rim=(1.0, 0.92, 0.50), outline=4),

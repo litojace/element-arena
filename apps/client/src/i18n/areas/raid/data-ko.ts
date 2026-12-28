@@ -307,7 +307,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "하늘을 끌어내려요",
   "raid.info.emberwing.signature": "화로 3개를 동시에 켜요",
   "raid.info.emberwing.blurb":
-    "내려올 생각이 1도 없는, 우쭐한 하늘 랜턴 정령. 화로 3개를 동시에 켜서 하늘에서 끌어내려요.",
+    "마시멜로 굽느라 바빠서 내려올 생각이 1도 없는, 우쭐한 열기구. 화로 3개를 동시에 켜서 하늘에서 끌어내려요.",
   "raid.info.storm-twins.epithet": "Fizz와 Crackle",
   "raid.info.storm-twins.signature": "쌍둥이를 함께 쓰러뜨려요",
   "raid.info.storm-twins.blurb":
@@ -483,7 +483,7 @@ const lines: Lines<typeof raidData> = {
     "경로 2개, 움직이는 태양. 연속 공격을 버텨요.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "리듬이 빨라져요. 늘 피하던 곳에서 후광이 조이고, 멈춰서 공격하면 프리즘 창이 날아와요. 일식이 천창 둘 다 옮기니, 나눠서 3초 안에 경로 2개를 다시 짜요.",
-  "raid.chapter.ascendant.emberwing.1": "떠오르는 랜턴",
+  "raid.chapter.ascendant.emberwing.1": "떠오르는 열기구",
   "raid.chapter.ascendant.emberwing.1.objective":
     "바람엔 불꽃을 지켜요. 묶인 심지는 함께 켜요.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -493,7 +493,7 @@ const lines: Lines<typeof raidData> = {
     "불지기는 자리를 지켜요. 휘는 급강하 조심.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "급강하가 도중에 불끄기 돌풍으로 바뀔 수 있어요. 새 경고는 전부 표시되니, 지금 그려진 걸 보고 반응해요. 심지에 불을 붙이면 Lumiwick이 새 불꽃 하나에 바람을 불어요. 불지기는 버텨요. 버틴 불지기에겐 불씨가 떨어져요. 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
-  "raid.chapter.ascendant.emberwing.3": "각성한 랜턴",
+  "raid.chapter.ascendant.emberwing.3": "각성한 열기구",
   "raid.chapter.ascendant.emberwing.3.objective":
     "심지 3개, 한 호흡. 연속 공격을 버텨요.",
   "raid.chapter.ascendant.emberwing.3.detail":

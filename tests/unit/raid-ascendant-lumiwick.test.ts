@@ -424,9 +424,9 @@ describe("Ascendant Lumiwick's kit", () => {
       ascendantLumiwickPattern(2, "molting").filter((k) => k === "dive-bomb"),
     ).toHaveLength(2);
     expect(raidChapters("emberwing", "ascendant").map((c) => c.name)).toEqual([
-      "Lantern Rising",
+      "Balloon Rising",
       "Tethered Flames",
-      "Ascendant Lantern",
+      "Ascendant Balloon",
     ]);
   });
   it("its new attacks have guide text, a glyph, a shape and a place in the guide", () => {

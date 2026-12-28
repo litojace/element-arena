@@ -270,7 +270,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "把天空拉下来",
   "raid.info.emberwing.signature": "同时点燃三个火盆",
   "raid.info.emberwing.blurb":
-    "一只得意洋洋的孔明灯精灵，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
+    "一只得意洋洋的热气球，光顾着烤棉花糖，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
@@ -435,7 +435,7 @@ const lines: Lines<typeof raidData> = {
     "两条光路，移动的太阳。熬过连招。",
   "raid.chapter.ascendant.prismatail.3.detail":
     "节奏变快。光环在你常躲的地方收拢，站着不动输出会招来光枪。日蚀会移动两个天窗：分头行动，3 秒内重建两条路线。",
-  "raid.chapter.ascendant.emberwing.1": "孔明灯升空",
+  "raid.chapter.ascendant.emberwing.1": "热气球升空",
   "raid.chapter.ascendant.emberwing.1.objective":
     "狂风来时守住火焰。一起点燃连结灯芯。",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -445,7 +445,7 @@ const lines: Lines<typeof raidData> = {
     "守火人别乱动。小心会变招的俯冲。",
   "raid.chapter.ascendant.emberwing.2.detail":
     "俯冲可能中途变成熄焰狂风：变招后会重新给出完整预警，看清再躲。点燃灯芯后，Lumiwick 会朝其中一团新火吹：守火人必须顶住。顶住的守火人头上会落下余烬。它会专盯正在复活队友的人。",
-  "raid.chapter.ascendant.emberwing.3": "升格孔明灯",
+  "raid.chapter.ascendant.emberwing.3": "升格热气球",
   "raid.chapter.ascendant.emberwing.3.objective":
     "三根灯芯，一口气。熬过连招。",
   "raid.chapter.ascendant.emberwing.3.detail":

@@ -304,7 +304,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "空を引きずり下ろせ",
   "raid.info.emberwing.signature": "かがり火3つを同時に灯そう",
   "raid.info.emberwing.blurb":
-    "降りてくる気ゼロの、ドヤ顔なスカイランタンの精。3つのかがり火を同時に灯して空から引きずり下ろそう。",
+    "マシュマロを焼くのに夢中で、降りてくる気ゼロのドヤ顔な気球。3つのかがり火を同時に灯して空から引きずり下ろそう。",
   "raid.info.storm-twins.epithet": "FizzとCrackle",
   "raid.info.storm-twins.signature": "双子を一緒に倒そう",
   "raid.info.storm-twins.blurb":
@@ -483,7 +483,7 @@ const lines: Lines<typeof raidData> = {
     "2本のルート、動く太陽。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.prismatail.3.detail":
     "リズムが速くなる。いつもよける場所で光輪が閉じ、止まって攻撃するとランスが飛んでくる。日食で天窓が両方動くので、手分けして3秒以内に2本とも組み直そう。",
-  "raid.chapter.ascendant.emberwing.1": "昇るランタン",
+  "raid.chapter.ascendant.emberwing.1": "昇る気球",
   "raid.chapter.ascendant.emberwing.1.objective":
     "風が来たら炎を守る。結ばれた芯は一緒に灯そう。",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -493,7 +493,7 @@ const lines: Lines<typeof raidData> = {
     "火の番はその場をキープ。途中で変わる急降下に注意。",
   "raid.chapter.ascendant.emberwing.2.detail":
     "急降下が途中で消し風に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。芯に火をつけると、Lumiwickが新しい炎の1つに吹きかける。火の番は耐えて。耐えた火の番には火の粉が降る。復活のためにかがんだ人を狙ってくる。",
-  "raid.chapter.ascendant.emberwing.3": "覚醒のランタン",
+  "raid.chapter.ascendant.emberwing.3": "覚醒の気球",
   "raid.chapter.ascendant.emberwing.3.objective":
     "3本の芯、ひと呼吸。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.emberwing.3.detail":
