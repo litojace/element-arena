@@ -4,8 +4,8 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
 
 ## Where it is
 
-- **`claude/story-finale-join`**: the finale on main `8d7ab22053` (chapter 6,
-  the fishing guide) plus chapter 7 as its PR has it (#2037, `66408ee9ae`). Tag of its base: `finale-base`
+- **`claude/story-finale-join`**: the finale on main `010ccc3832` (chapter 6,
+  the fishing guide, #2035) plus chapter 7 as its PR has it (#2037, `66408ee9ae`). Tag of its base: `finale-base`
   (`0ee7c3fdd8`, only in the session's own clone: chapter 6's head, main
   `93248e58e5`, chapter 7's trial).
 - **`claude/story-finale-heard-only`**: the same without the ten recordings.
@@ -136,16 +136,17 @@ and the finale". For the finale:
 
 ## Checked, and on what
 
+On main `010ccc3832` (chapter 6, #2035) + chapter 7 as in #2037 + the finale:
+typecheck clean, unit and integration 13,216 passed, 1 skipped. The build
+passed just before #2035 came in, which changes tests and scripts only.
+
 On main `8ff9aea17a` (with #2019) + chapters 6 and 7 (trials) + the finale,
 28 December:
 
-- Build and typecheck clean.
 - The visual specs the finale touches: 506 passed, 1 failed (the last stage's
   card, Vietnamese at 852x393, a pixel over), fixed since: 18 of 18 in six
   languages and three sizes, on the tree without the unheard sounds.
 - The finale's comics: 50 passed. Budgets and `match-nothing-loads`: 17 passed.
-- Unit and integration: 13,199 passed, 1 failed (`friends-met`), fixed since
-  and passed by itself.
 - All 223 migrations on an empty database; the finale's twice.
 
 On the tree before #2019 came in: the finale's comics in six languages at
@@ -159,8 +160,6 @@ Balance (share of games won by the bot, 144 games a row): Normal T1 86%, Shh
 
 ## Still open
 
-- On the tree with chapter 6 as merged and chapter 7 as in #2037: typecheck is
-  clean; for the rest see the last comment on #320, or run it again.
 - After the merge: durations of the new visual tests, from a green main run.
 - Shh judged again in the root court. No new films until the story kit has
   read the pages with all seven Keepers in 2.0, and no new page with Lumiwick,
