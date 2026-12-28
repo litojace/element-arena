@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":
-    "Bé phích cắm tăng động và bé ổ điện quạu quọ, bạn thân cứ gặp là xẹt lửa. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
+    "Bé dù tăng động và bé dù ướt nhẹp quạu quọ, bạn thân cứ gặp là xẹt lửa. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
 
   "raid.chapter.grumblecrag.1": "Đánh thức ngọn núi",
   "raid.chapter.grumblecrag.1.objective": "Dụ cú húc vào cột. Nhảy qua cú dậm.",
@@ -648,7 +648,7 @@ const lines: Lines<typeof raidData> = {
     "Đứng trên đám mây giông bồng bềnh, một tia sét vàng và một tia sét xanh lượn quanh",
   "raid.reward.twin-spark": "Song Tia Lửa",
   "raid.reward.twin-spark.description":
-    "Phích cắm gặp đúng ổ điện, tia lửa bắn tung tóe",
+    "Hai cây dù chạm mũi, tia lửa bắn tung tóe",
   "raid.reward.twin-spark.goal":
     "Kỳ tích: hạ cả hai đứa cách nhau không quá 2 giây",
   "raid.reward.flashpoint": "Điểm Bùng Nổ",

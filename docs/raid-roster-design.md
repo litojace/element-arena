@@ -305,7 +305,7 @@ damage halved, a drawn shadow on the ground). Its engine work is mid-sized.
 ### 5.4 Storm Twins, Fizz & Crackle — "Two Hearts, One Storm" (Electric, ★★★)
 
 **Look:** two round floating thunder-jellies with little cloud caps. (Since
-2.0 they are a plug and an outlet:
+2.0 they are two living umbrellas:
 [bosses-own-design/storm-twins.md](bosses-own-design/storm-twins.md).)
 
 - **Fizz** is fizzy, yellow and impatient.

@@ -274,7 +274,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
-    "一个蹦蹦跳跳的插头，一个气鼓鼓的插座，一对超来电的好朋友。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
+    "一把蹦蹦跳跳的伞，一把湿答答、气鼓鼓的伞，一对超来电的好朋友。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
 
   "raid.chapter.grumblecrag.1": "唤醒大山",
   "raid.chapter.grumblecrag.1.objective": "把冲锋引向石柱。重击时跳起来。",
@@ -563,7 +563,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.spark-aura.description":
     "站在蓬松的雷雨云上，一金一蓝两道闪电绕着你飘",
   "raid.reward.twin-spark": "双子火花",
-  "raid.reward.twin-spark.description": "插头终于等到了它的插座，火花四溅",
+  "raid.reward.twin-spark.description": "两把伞伞尖一碰，火花四溅",
   "raid.reward.twin-spark.goal": "壮举：2 秒内先后击败双子",
   "raid.reward.flashpoint": "燃点",
   "raid.reward.lone-conductor": "孤独导体",

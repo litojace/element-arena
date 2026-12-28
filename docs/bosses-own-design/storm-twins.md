@@ -4,8 +4,7 @@
 (`apps/client/src/boss-redesign/twins-umbrella/`, chosen in
 `boss-redesign/in-use.ts`). The fight is unchanged: hit areas, timings, damage
 and warnings are the server's, and none of its files changed. They replace the
-plug and its outlet, described below: the entrance, the victory, the avatars
-and the website still show that pair until the next PR.
+plug and its outlet, described below.
 
 - **Fizz** is yellow, flung open and hopping on its crook, giddy.
   **Crackle** is blue, half shut, tall and dripping, sulking in a puddle. Each
@@ -64,13 +63,30 @@ floor under it.
 and `storm-twins-umbrella-low.mp4`. Stills of them: `storm-twins-umbrella-moments.webp`.
 Every mood, from the front and the side: `storm-twins-umbrella-faces.webp`.
 
-## The next PR
+## Every picture that shows them
 
-Everything else that shows the pair takes the umbrellas: the entrance and the
-victory, avatars 25, 26, 51, 52 and 77, the Conductor frame if their faces are
-on it, the website's raid stage, and their blurb and epithet in six languages.
-The splash and the website's boss card belong to the boss poster's session; the
-finale's comics and the stickers come later.
+The game draws the twins live in a raid, the raid guide, the results and the
+comics, so those follow by themselves. The rest are made by script:
+
+- **Their entrance and victory**, Lightning-strike and Twin Spark
+  ([signature-effects.md](../signature-effects.md)): the little pair is read
+  off the boss's own solids (`skins/signature/umbrella-forms.ts`).
+- **Avatars** 25, 51 (Fizz), 26, 52 (Crackle) and 77 (both): cut from the rig
+  (`scripts/boss-art/cut.ts`), painted by `scripts/avatar-art/paint.py`. Same
+  names, themes and prices.
+- **The Conductor frame**, layers `crooks` and `pair`:
+  `scripts/boss-frames/conductor.mjs`.
+- **Website raid stage**, `img/raids/storm-twins-fight-*`
+  (`scripts/site-clips/scenes.spec.ts`, `make-scenes.py`), and their blurb in
+  six languages.
+
+Films of the entrance and the victory: `storm-twins-umbrella-entrance.mp4`,
+`storm-twins-umbrella-victory.mp4`; the frame at every star level:
+`storm-twins-umbrella-frame.webp`; the avatars over the plug's:
+`storm-twins-umbrella-avatars.webp`.
+
+Not yet: the raid splash and the website's boss card (the boss poster's
+session), the finale's comics and the stickers.
 
 # The plug and its outlet, before them
 
@@ -114,7 +130,7 @@ Side is facing screen right; facing left mirrors `x`. The middle of the bell is
 113 up. Crackle's face is off its middle in front because its pupils and face
 look aside at rest. From behind neither has a face.
 
-## Every picture that shows them
+## Every picture that showed them
 
 The game draws the twins live in a raid, the raid guide, the results and the
 comics, so those follow by themselves. The rest were made again by script, none

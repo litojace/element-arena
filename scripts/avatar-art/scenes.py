@@ -214,34 +214,54 @@ def thunderheads(picture: np.ndarray, puffs, lit: Color, dark: Color) -> np.ndar
 HEAPED = ((20, 610, 100), (124, 668, 92), (640, 676, 96), (748, 600, 104), (30, 178, 66), (742, 196, 72), (690, 142, 46), (84, 140, 42))
 
 
-def soft_storm() -> np.ndarray:
-    """A calm blue evening after the rain, clouds far off."""
-    picture = sky((0.32, 0.48, 0.84), (0.56, 0.72, 0.95), (0.16, 0.27, 0.62), 17)
-    far = thunderheads(picture, HEAPED, (0.72, 0.84, 1.0), (0.38, 0.52, 0.86))
+def after_rain(high, low, deep, lit, dark) -> np.ndarray:
+    """A calm sky after the rain, clouds far off, the last drops falling."""
+    picture = sky(high, low, deep, 17)
+    far = thunderheads(picture, HEAPED, lit, dark)
     picture = blur(far, 9)
     for fx, fy, r, near in scattered(23, 46, 2, 8):
         picture = lighten(picture, (0.90, 0.96, 1.0), blur(disc(ALL, (fx, fy, r)), 1 + 2.5 * near) * 0.55)
     return picture
 
 
-def bold_storm() -> np.ndarray:
+def soft_storm() -> np.ndarray:
+    """After the rain, a blue evening: Fizz stands off it."""
+    return after_rain((0.32, 0.48, 0.84), (0.56, 0.72, 0.95), (0.16, 0.27, 0.62), (0.72, 0.84, 1.0), (0.38, 0.52, 0.86))
+
+
+def pale_storm() -> np.ndarray:
+    """After the rain, a pale gold morning: Crackle, deep blue, stands off it."""
+    return after_rain((1.0, 0.86, 0.60), (1.0, 0.94, 0.78), (0.94, 0.70, 0.46), (1.0, 0.98, 0.92), (0.86, 0.78, 0.86))
+
+
+def comic_storm(high, low, deep, ray, lit, dark, bolt) -> np.ndarray:
     """A comic's storm: hard-edged clouds and two broad bolts."""
-    picture = sky((0.12, 0.30, 0.78), (0.24, 0.52, 0.94), (0.06, 0.15, 0.50), 19)
-    picture = rays(picture, 384, 380, 9, (0.50, 0.78, 1.0), 0.40, 0.2)
-    picture = thunderheads(picture, HEAPED, (0.62, 0.80, 1.0), (0.24, 0.40, 0.84))
-    yellow = (1.0, 0.86, 0.30)
-    picture = zigzag(picture, ((60, 214), (112, 300), (74, 312), (128, 410), (92, 418), (112, 500)), 15, yellow)
-    return zigzag(picture, ((716, 236), (662, 318), (704, 330), (652, 420), (690, 428), (672, 506)), 15, yellow)
+    picture = sky(high, low, deep, 19)
+    picture = rays(picture, 384, 380, 9, ray, 0.40, 0.2)
+    picture = thunderheads(picture, HEAPED, lit, dark)
+    picture = zigzag(picture, ((60, 214), (112, 300), (74, 312), (128, 410), (92, 418), (112, 500)), 15, bolt)
+    return zigzag(picture, ((716, 236), (662, 318), (704, 330), (652, 420), (690, 428), (672, 506)), 15, bolt)
+
+
+def bold_storm() -> np.ndarray:
+    """Fizz's: yellow bolts in a blue storm."""
+    return comic_storm((0.12, 0.30, 0.78), (0.24, 0.52, 0.94), (0.06, 0.15, 0.50), (0.50, 0.78, 1.0), (0.62, 0.80, 1.0), (0.24, 0.40, 0.84), (1.0, 0.86, 0.30))
+
+
+def golden_storm() -> np.ndarray:
+    """Crackle's: the same storm lit gold, its bolts pale blue."""
+    return comic_storm((1.0, 0.68, 0.16), (1.0, 0.84, 0.36), (0.88, 0.46, 0.08), (1.0, 0.95, 0.66), (1.0, 0.96, 0.84), (0.90, 0.66, 0.44), (0.62, 0.90, 1.0))
 
 
 def two_charges() -> np.ndarray:
-    """Half the storm is Fizz's and half is Crackle's, sparks where they meet."""
+    """Half the storm is blue, behind Fizz, and half gold, behind Crackle: each
+    stands off the other's color. Sparks where they meet."""
     x, y = grid(ALL)
     gold = sky((1.0, 0.70, 0.14), (1.0, 0.86, 0.42), (0.86, 0.44, 0.06), 27)
     blue = sky((0.20, 0.62, 0.96), (0.12, 0.44, 0.90), (0.04, 0.20, 0.62), 28)
     seam = (x - 384) * 0.80 + (y - 384) * 0.60 + 22 * np.sin((y - x) / 62)
     share = np.clip(seam / 90 + 0.5, 0, 1)
-    picture = lay(gold, blue, share)
+    picture = lay(blue, gold, share)
     picture = lighten(picture, (1.0, 1.0, 0.92), np.exp(-((seam / 46) ** 2)) * 0.75)
     for spot in ((628, 120, 46), (704, 250, 28), (560, 58, 24), (62, 470, 30), (128, 610, 44), (200, 694, 24), (716, 540, 28), (52, 300, 20)):
         picture = star(picture, spot)
