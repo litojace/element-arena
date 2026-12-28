@@ -4,6 +4,7 @@ import Phaser from "phaser";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
+import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { showDesign } from "./designs";
 import { painters } from "../../../tests/visual/harness/boss-review";
 
@@ -76,6 +77,8 @@ export async function drawStand(o: Stand) {
   class Board extends Phaser.Scene {
     preload() {
       queueBossSpellArt(this);
+      for (const { boss, form } of o.cells)
+        queueBossPage(this, boss, form === "ascendant" ? form : undefined);
     }
     update() {
       paint?.();

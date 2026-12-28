@@ -33,13 +33,13 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
   grumblecrag: {
     id: "grumblecrag",
     name: "Cragmuff",
-    epithet: "The crystal-horned ram",
+    epithet: "King of the broken pillar",
     element: "Earth",
     color: "#d9a35b",
     stars: 1,
     signature: "Bait its charge into a pillar",
     blurb:
-      "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
+      "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
     playable: true,
   },
   tidewyrm: {
@@ -100,7 +100,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Light three braziers at once",
     blurb:
-      "A smug sky lantern that burned through its own roof and calls the fire a new hairdo. Light all three braziers together to pull it out of the sky.",
+      "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
     playable: true,
   },
   "storm-twins": {

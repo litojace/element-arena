@@ -149,7 +149,7 @@ const RAID_ART: Record<
   emberwing: {
     side: "left",
     face: 30,
-    alt: "Lumiwick, the lantern with a fire for a hairdo, combs it while embers rain on the climbers",
+    alt: "Lumiwick, the floating lantern, bursts into flame over the braziers",
   },
   "storm-twins": {
     side: "right",

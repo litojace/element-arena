@@ -9,8 +9,7 @@ current identity and its own arena:
 - Snoozaku (`somnara`): lavender marble Cloud Deck, gold star inlays and dream runes.
 - Prismell (`prismatail`): sunlit crystal atrium, a mirror ball for a shell, heart sunglasses and
   prism mirrors; painted from its own rig (below).
-- Lumiwick (`emberwing`): volcanic terrace, three braziers, a lantern combing the fire on its
-  head. In 2.0 the arena is still the painting; the lantern in it is the game's own (below).
+- Lumiwick (`emberwing`): volcanic terrace, three braziers and luminous paper ribbons.
 - Storm Twins (`storm-twins`): rain-soaked conductor arena, gold/cyan lightning and four pylons.
   In 2.0 the arena is still the painting; the twins in it are the game's own (below).
 
@@ -56,23 +55,8 @@ python3 scripts/boss-art/paint_splash.py <cutouts> storm-twins <hero.png>
 python3 docs/ui-remodel/tools/boss-art.py storm-twins <hero.png> 388 14 1080 770 1.1 735
 ```
 
-Lumiwick is made the same way, in its own arena's light
-(`scripts/boss-art/terrace.py`). Its plate is the old painting with the old
-lantern filled in, and a piece of the back wall mirrored where the tassel hung:
-
-```bash
-python3 scripts/boss-art/paint_splash.py <cutouts> emberwing <hero.png>
-python3 docs/ui-remodel/tools/boss-art.py emberwing <hero>-lower.webp 420 -70 925 666 1.2 680
-cp apps/client/src/art/raid-splash/emberwing-portrait.webp <card.webp>
-python3 docs/ui-remodel/tools/boss-art.py emberwing <hero.png> 420 32 925 602 1.1 748
-cp <card.webp> apps/client/src/art/raid-splash/emberwing-portrait.webp
-```
-
-The tool writes every cut each time. Its card comes from the lower painting, so
-the lock's label and the stars stay off its hair; the rest from the wide one.
-
 The painter also writes `<hero>-lower.webp`, the cut the big cards use: copy it
-to `raid-splash/<id>-lower.webp`. The website's boss card is the portrait
+to `raid-splash/storm-twins-lower.webp`. The website's boss card is the portrait
 at 400×600.
 
 The illustrations contain no UI or text. Original generation PNGs remain in

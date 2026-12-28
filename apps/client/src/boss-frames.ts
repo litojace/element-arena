@@ -17,6 +17,6 @@ export const BOSS_FRAMES: Record<
   gloomshade: { body: [0.54, 0.44], face: [0.62, 0.3625], zoom: 1.04 },
   somnara: { body: [0.57, 0.4], face: [0.64, 0.3975], zoom: 1.07 },
   prismatail: { body: [0.5, 0.436], face: [0.595, 0.344], zoom: 1.04 },
-  emberwing: { body: [0.4375, 0.39], face: [0.485, 0.36], zoom: 1.04 },
+  emberwing: { body: [0.42, 0.39], face: [0.508, 0.3775], zoom: 1.04 },
   "storm-twins": { body: [0.478, 0.43], face: [0.478, 0.42], zoom: 1.04 },
 };

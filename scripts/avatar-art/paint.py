@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Paint library avatars from the game's own drawings: a champion cut out part by
-part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts), each part lit as a round form, before a scene
+part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts, Cragmuff
+with cut_cragmuff.sh), each part lit as a round form, before a scene
 (scripts/avatar-art/scenes.py). For the avatars whose painting no longer
 matches a redrawn champion.
 
@@ -26,7 +27,7 @@ from brush import SIZE, Color, blur, disc, filled, grid, lay
 
 Layer = tuple[str, np.ndarray, np.ndarray]  # the rig part, its color, its alpha
 LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
-FLAT = ("eyes", "flame", "hair", "lock0", "lock1", "lock2", "mouth", "veins", "zap")  # parts with no form of their own, or that shine
+FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap", "whole")  # parts with no form of their own, or that shine; a body modeled and lit in one piece
 
 
 @dataclass(frozen=True)
@@ -34,9 +35,8 @@ class Body:
     """What painting one champion needs to know of it."""
 
     ink: Color  # its outline's color
-    flesh: Color | None  # what is behind its see-through parts, if it has any
+    flesh: Color  # what is behind its see-through parts
     shade: Color  # what a turned-away side is multiplied by
-    brush: "Callable[[list[Layer]], list[Layer]] | None" = None  # its drawing made ready for a painting
 
 
 @dataclass(frozen=True)
@@ -140,16 +140,6 @@ def scheming(layers: list[Layer], body: Body) -> list[Layer]:
     return on_part(on_part(layers, "eyes", eyes), "head", mouth)
 
 
-def brushed(layers: list[Layer]) -> list[Layer]:
-    """Lumiwick's hair, painted for a fight, smooth where its locks meet."""
-
-    def smooth(color, alpha):
-        art = (color * 255).round().astype(np.uint8)
-        return cv2.medianBlur(art, 21).astype(np.float32) / 255, alpha
-
-    return on_part(layers, "hair", smooth)
-
-
 # --- The library's avatars -------------------------------------------------
 
 BODIES = {
@@ -157,7 +147,7 @@ BODIES = {
     "glacelle": Body(ink=(0.10, 0.29, 0.48), flesh=(0.74, 0.92, 1.0), shade=(0.40, 0.56, 0.90)),
     "fizz": Body(ink=(0.36, 0.17, 0.03), flesh=(1.0, 0.80, 0.22), shade=(0.90, 0.50, 0.22)),
     "crackle": Body(ink=(0.05, 0.12, 0.34), flesh=(0.36, 0.64, 0.98), shade=(0.36, 0.40, 0.82)),
-    "lumiwick": Body(ink=(0.27, 0.07, 0.05), flesh=None, shade=(0.78, 0.30, 0.22), brush=brushed),
+    "cragmuff": Body(ink=(0.20, 0.09, 0.06), flesh=(0.96, 0.92, 0.82), shade=(0.62, 0.44, 0.40)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
 }
 AVATARS = {
@@ -182,9 +172,9 @@ AVATARS = {
         "sunbara", scenes.bathhouse, 1.36, 188, 20, tilt=4, rim=(1.0, 0.94, 0.66),
         front=scenes.bathwater,
     ),
-    24: Avatar("lumiwick", scenes.lantern_dusk, 0.55, 552, 48, tilt=4, rim=(1.0, 0.86, 0.66)),
-    50: Avatar("lumiwick", scenes.limelight, 0.545, 572, 44, tilt=-3, rim=(0.62, 0.50, 0.34), outline=4),
-    76: Avatar("lumiwick", scenes.feast_night, 0.52, 545, 52, tilt=-6, rim=(0.55, 0.48, 0.26), outline=2),
+    19: Avatar("cragmuff", scenes.rosy, 1.52, 158, 74, tilt=4, rim=(1.0, 0.90, 0.78)),
+    45: Avatar("cragmuff", scenes.rosy_beams, 1.52, 335, 74, tilt=-4, rim=(1.0, 0.94, 0.84), outline=4),
+    71: Avatar("cragmuff", scenes.gilded, 1.50, 332, 66, tilt=3, rim=(1.0, 0.84, 0.40), outline=1),
     25: Avatar("fizz", scenes.soft_storm, 0.90, 517, 34, tilt=3, rim=(1.0, 0.94, 0.62)),
     26: Avatar("crackle", scenes.soft_storm, 0.92, 455, 30, tilt=-3, rim=(0.80, 0.94, 1.0)),
     51: Avatar("fizz", scenes.bold_storm, 0.90, 520, 36, tilt=6, rim=(1.0, 0.92, 0.50), outline=4),
@@ -207,18 +197,10 @@ def cutout(folder: Path) -> list[Layer]:
     files = sorted(folder.glob("*.png"))
     if not files:
         raise SystemExit(f"no parts in {folder}: run cut.ts first")
-    layers: list[Layer] = []
+    layers = []
     for file in files:
         art = np.asarray(Image.open(file).convert("RGBA")).astype(np.float32) / 255
-        part, color, alpha = file.stem.split("-", 1)[1], art[..., :3], art[..., 3]
-        # A boss's wide part comes in slices (body, body~1): one form again.
-        whole = part.split("~")[0]
-        if whole != part and layers and layers[-1][0] == whole:
-            _, under, there = layers.pop()
-            both = alpha + there * (1 - alpha)
-            color = color * alpha[..., None] + under * (there * (1 - alpha))[..., None]
-            color, alpha = color / np.maximum(both, 1e-3)[..., None], both
-        layers.append((whole, color, alpha))
+        layers.append((file.stem.split("-", 1)[1], art[..., :3], art[..., 3]))
     return layers
 
 
@@ -275,7 +257,7 @@ def figure(avatar: Avatar, layers: list[Layer], body: Body) -> tuple[np.ndarray,
         whole = over + mask * (1 - over)
         color = (own * over[..., None] + color * (mask * (1 - over))[..., None]) / np.maximum(whole, 1e-3)[..., None]
         mask = whole
-    return solid(color, mask, form, body.flesh) if body.flesh else (color, mask)
+    return solid(color, mask, form, body.flesh)
 
 
 def finished(color: np.ndarray, mask: np.ndarray, avatar: Avatar, body: Body) -> np.ndarray:
@@ -293,8 +275,6 @@ def lit(avatar: Avatar, parts: Path) -> tuple[np.ndarray, np.ndarray]:
     """The champion cut out in this folder, lit and finished: its color, its alpha."""
     body = BODIES[avatar.champion]
     layers = cutout(parts)
-    if body.brush:
-        layers = body.brush(layers)
     if avatar.face:
         layers = avatar.face(layers, body)
     color, mask = figure(avatar, layers, body)

@@ -150,10 +150,11 @@ def extras():
 RAIDS = {
     # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
     # clearly, using a big skill"): scene "boss-<id>" (BOSS_SKILL_SCENES), a
-    # frame of its attack. Picked again on 27 December for the 2.0 bosses.
-    "grumblecrag": ("boss-grumblecrag", 62, 0.52, 0.58, 0.44),
+    # frame of its attack. Picked again on 27 December for the 2.0 bosses,
+    # Cragmuff on the 28th, where his crown is clear of the names.
+    "grumblecrag": ("boss-grumblecrag", 68, 0.52, 0.54, 0.44),
     "tidewyrm": ("boss-tidewyrm", 58, 0.50, 0.55, 0.44),
-    "emberwing": ("boss-emberwing", 11, 0.50, 0.50, 0.44),
+    "emberwing": ("boss-emberwing", 30, 0.50, 0.50, 0.44),
     "storm-twins": ("boss-storm-twins", 61, 0.50, 0.54, 0.46),
     "somnara": ("boss-somnara", 54, 0.50, 0.51, 0.44),
     "prismatail": ("boss-prismatail", 48, 0.535, 0.48, 0.42),

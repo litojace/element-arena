@@ -147,15 +147,14 @@ Each angle is used once, so the set reads as varied side by side.
 ## Avatars painted from the game
 
 Avatars 11, 13, 37, 39, 54 and 65 (Glacelle, Sunbara, Cindrake) and, for 2.0,
-24, 50 and 76 (Lumiwick) and 25, 26, 51, 52 and 77 (the Storm Twins) are not
-ChatGPT paintings.
+25, 26, 51, 52 and 77 (the Storm Twins) are not ChatGPT paintings.
 They are made from the game's own drawings, each a row of `AVATARS` in
 `scripts/avatar-art/paint.py`. To make them again after a champion changes:
 
 ```bash
 npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
 npx tsx scripts/avatar-art/cut.ts <cutouts>   # the champions
-npx tsx scripts/boss-art/cut.ts <cutouts>     # Lumiwick, the Storm Twins
+npx tsx scripts/boss-art/cut.ts <cutouts>     # the Storm Twins
 python3 scripts/avatar-art/paint.py <cutouts> <out>
 python3 scripts/import-avatars.py <out>
 ```

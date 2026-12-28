@@ -301,10 +301,10 @@ export const raidData = {
     "Get the rune sequence right before its timer expires.",
   "raid.attack.nightmare.tip":
     "A wrong rune or expired sequence bursts across the team. A fresh Dreamer gets a new sequence; listen for their calls.",
-  "raid.info.grumblecrag.epithet": "The crystal-horned ram",
+  "raid.info.grumblecrag.epithet": "King of the broken pillar",
   "raid.info.grumblecrag.signature": "Bait its charge into a pillar",
   "raid.info.grumblecrag.blurb":
-    "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
+    "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
   "raid.info.tidewyrm.epithet": "The rising tide",
   "raid.info.tidewyrm.signature": "Strand it on an island",
   "raid.info.tidewyrm.blurb":
@@ -324,7 +324,7 @@ export const raidData = {
   "raid.info.emberwing.epithet": "Ground the sky",
   "raid.info.emberwing.signature": "Light three braziers at once",
   "raid.info.emberwing.blurb":
-    "A smug sky lantern that burned through its own roof and calls the fire a new hairdo. Light all three braziers together to pull it out of the sky.",
+    "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":

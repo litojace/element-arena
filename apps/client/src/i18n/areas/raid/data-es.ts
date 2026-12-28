@@ -293,10 +293,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "Una runa equivocada o una secuencia fuera de tiempo explota sobre el equipo. Un nuevo Soñador recibe otra secuencia; escucha las runas que anuncia.",
 
-  "raid.info.grumblecrag.epithet": "El carnero de cuernos de cristal",
+  "raid.info.grumblecrag.epithet": "El rey del pilar roto",
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
-    "Un carnero de montaña gruñón y terco con lana de piedra musgosa y cuernos rizados de cristal ámbar brillante. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
+    "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
   "raid.info.tidewyrm.epithet": "La marea que sube",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":
@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Baja el cielo",
   "raid.info.emberwing.signature": "Enciende tres braseros a la vez",
   "raid.info.emberwing.blurb":
-    "Un farol del cielo muy creído que se quemó el techo y jura que el fuego es su nuevo peinado. Enciende los tres braseros a la vez para sacarlo del cielo.",
+    "Un espíritu farol del cielo muy creído que se niega a bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":

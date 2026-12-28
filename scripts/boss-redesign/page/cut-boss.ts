@@ -7,7 +7,6 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
-import { paintLumiwick } from "../../../apps/client/src/boss-lumiwick-rig";
 import { paintVectorTwin } from "../../../apps/client/src/boss-vector-twins-rig";
 import {
   BOARD,
@@ -18,8 +17,7 @@ import {
   poseDesign,
   seenOn,
 } from "./posed-boss";
-import { AT_REST as LUMIWICK_AT_REST } from "./lumiwick-moves";
-import { AT_REST as TWIN_AT_REST } from "./twins-moves";
+import { AT_REST } from "./twins-moves";
 
 export interface CutOrder {
   boss: keyof BossDesigns;
@@ -44,24 +42,6 @@ const PART = "vector-part-";
 const NORMAL = 0;
 /** The light round a body: painted plainly, but a light all the same. */
 const AURA = "aura";
-
-/** What every rig is told in the same words. */
-interface Held {
-  angle: number;
-  clock: number;
-  reduced: boolean;
-}
-/** How each boss that can be cut out is drawn, by the battle's own rig. */
-const DRAWN_BY: Partial<
-  Record<
-    keyof BossDesigns,
-    (g: Phaser.GameObjects.Graphics, held: Held, twin: 0 | 1) => void
-  >
-> = {
-  emberwing: (g, held) => paintLumiwick(g, { ...LUMIWICK_AT_REST, ...held }),
-  "storm-twins": (g, held, twin) =>
-    paintVectorTwin(g, { ...TWIN_AT_REST, ...held, twin }),
-};
 
 /** Its design with every piece painted `finer` times finer. */
 function drawnFiner(boss: keyof BossDesigns, finer: number) {
@@ -126,29 +106,27 @@ export async function cutBoss({
   cue,
   finer,
 }: CutOrder): Promise<CutPart[]> {
-  const draw = DRAWN_BY[boss];
-  if (!draw)
-    throw Error(
-      `cutBoss: no way to pose ${boss} yet (only ${Object.keys(DRAWN_BY).join(", ")})`,
-    );
   poseDesign(design);
   drawnFiner(boss, finer);
+  if (boss !== "storm-twins")
+    throw Error(`cutBoss: no way to pose ${boss} yet (only storm-twins)`);
   const { turn, twin = 0, clock, ...rest } = cue,
     posed = POSED[boss];
   let boards: { image: string; glows: boolean; board: HTMLCanvasElement }[] =
     [];
   POSED[boss] = {
     ...posed,
-    seats: boss === "storm-twins" ? [twin] : posed.seats,
+    seats: [twin],
     show(g, time) {
-      const held: Held = {
-        reduced: true,
+      paintVectorTwin(g, {
+        ...AT_REST,
         ...rest,
+        reduced: true,
+        twin,
         angle: ((90 - turn) * Math.PI) / 180,
         // The rig eases into its pose over its first frames.
         clock: clock + time,
-      };
-      draw(g, held, twin);
+      });
       if (time < SETTLED) return;
       boards = partsOf(g.scene).map((image) => ({
         image: image.name,

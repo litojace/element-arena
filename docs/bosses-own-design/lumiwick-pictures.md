@@ -16,27 +16,24 @@ of them was measured. A painting by the owner takes the time they have.
 | Chapter 6 of the story, its fight                                          | Live, by the rig itself; look at its cues           |
 | Stickers of chapter 6                                                      | None painted yet; the painter draws the boss in use |
 
-## Made again for 2.0
+## Made again by a script
 
-| Picture                                                     | Files | Made by                                                                                  |
-| ----------------------------------------------------------- | ----- | ---------------------------------------------------------------------------------------- |
-| Raid splash, `src/art/raid-splash/emberwing*`               | 4     | `scripts/boss-art` ([raid-boss-splash.md](../raid-boss-splash.md)), from the rig         |
-| Avatars 24, 50 and 76                                       | 3     | The same cutouts, `scripts/avatar-art/paint.py`                                          |
-| Website boss card, `apps/site/img/bosses/emberwing.webp`    | 1     | The splash's portrait                                                                    |
-| Website raid stage, `apps/site/img/raids/emberwing-fight-*` | 4     | `scripts/site-clips/scenes.spec.ts` (`boss-emberwing`, frame 11), `make-scenes.py raids` |
-| README raid, `docs/readme/raid.webp`                        | 1     | `SCENES=raid`, `scripts/readme`                                                          |
-| Website phone, `apps/site/img/shots/phone-raid-*`           | 2     | The README's raid, as `make-images.py shots` cuts it                                     |
+| Picture                                                          | Files | Made by                                                                 | Estimate                      |
+| ---------------------------------------------------------------- | ----- | ----------------------------------------------------------------------- | ----------------------------- |
+| README raid, `docs/readme/raid.webp`                             | 1     | `SCENES=raid`, `scripts/readme`                                         | 5 min                         |
+| Website raid stage, `apps/site/img/raids/emberwing-fight-*`      | 2     | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`        | 10 min, its frame picked anew |
+| Website phone, the raid in `apps/site/img/shots`                 | 1 – 2 | `make-images.py shots`, after the README's                              | 5 min                         |
+| App Store and Google Play, the raid screenshot (not in the repo) | 1 set | `scripts/app-store`, after the splash: its hook is the splash itself    | 10 min, the App Store session |
+| Raid poster (`scripts/posters`)                                  | 1     | The poster script; its own Lumiwick (`page/bosses.ts`) is drawn by hand | 15 min                        |
 
-Its line in the raid hall and on the website, and the raid stage's description,
-tell of the hairdo in six languages.
+## Painted: a new painting
 
-## Still to make
-
-| Picture                                                          | Files | What it needs                                                            |
-| ---------------------------------------------------------------- | ----- | ------------------------------------------------------------------------ |
-| App Store and Google Play, the raid screenshot (not in the repo) | 1 set | `scripts/app-store`, now the splash is in: its hook is the splash itself |
-| Raid poster (`scripts/posters`)                                  | 1     | Its own Lumiwick (`page/bosses.ts`) is drawn by hand                     |
-| Splash reference, `docs/raid-splash-references/emberwing.webp`   | 1     | Only if a painting is ever made by hand again                            |
+| Picture                                                        | Files | What contradicts the new body                    | Estimate                                                         |
+| -------------------------------------------------------------- | ----- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| **Raid splash**, `src/art/raid-splash/emberwing*`              | 4     | The old lantern: no burnt roof, no hair, no comb | A painting by the owner, or 30 – 60 min from the rig; cuts 5 min |
+| **Avatars** 24, 50 and 76                                      | 3     | The old lantern in three styles                  | 20 – 30 min each from the rig, as the six champions were         |
+| Website boss card, `apps/site/img/bosses/emberwing.webp`       | 1     | Cut from the splash                              | 5 min, after the splash                                          |
+| Splash reference, `docs/raid-splash-references/emberwing.webp` | 1     | The drawing to paint from                        | 5 min: do it **first**                                           |
 
 ## Left as they are
 
@@ -46,3 +43,9 @@ tell of the hairdo in six languages.
 - `boss-skills/sheets/lumiwick.webp`, its arena and Spire court: effects and
   scenery.
 - The sheets of earlier rounds in `docs/`.
+
+## The order
+
+The reference, then the splash (the card, the App Store's hook and the poster
+follow it), then the avatars. README and website raid any time after the rig is
+in `claude/game-2-0`.

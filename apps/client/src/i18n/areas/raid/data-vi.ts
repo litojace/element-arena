@@ -289,10 +289,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "Rune sai hoặc hết giờ là nổ lan khắp đội. Một Người Mơ mới nhận chuỗi mới; nghe họ báo nha.",
 
-  "raid.info.grumblecrag.epithet": "Chú cừu sừng pha lê",
+  "raid.info.grumblecrag.epithet": "Vua đội cột",
   "raid.info.grumblecrag.signature": "Dụ cú húc vào cột",
   "raid.info.grumblecrag.blurb":
-    "Chú cừu núi cục cằn, lì lợm, khoác bộ lông đá phủ rêu, cặp sừng xoăn bằng pha lê hổ phách phát sáng. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
+    "Chú cừu cục cằn, lì lợm, húc cột mạnh tới nỗi đầu cột kẹt luôn giữa cặp sừng. Nó bảo đó là vương miện. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
   "raid.info.tidewyrm.epithet": "Thủy triều dâng",
   "raid.info.tidewyrm.signature": "Cho nó mắc cạn trên đảo",
   "raid.info.tidewyrm.blurb":
@@ -312,7 +312,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Kéo trời xuống",
   "raid.info.emberwing.signature": "Thắp ba lư lửa cùng lúc",
   "raid.info.emberwing.blurb":
-    "Chiếc đèn trời tự mãn, cháy thủng cả chóp đầu mà cứ khoe lửa là kiểu tóc mới. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
+    "Một tinh linh đèn trời tự mãn, nhất quyết không chịu xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":
