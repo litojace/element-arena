@@ -17,6 +17,7 @@ import { ComicDropped, Pace } from "../../apps/client/src/story/comic/pace";
 import {
   VIEW,
   viewsSeen,
+  viewsToPaint,
 } from "../../apps/client/src/story/comic/cast/pet-views";
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
@@ -149,6 +150,13 @@ describe("a villager's drawings", () => {
     expect([...viewsSeen([order("left"), order("right")])]).toEqual(["side"]);
   });
 
+  it("are the front too of one in sunglasses, which its eyes there measure", () => {
+    const aside = order("right");
+    const cool = { ...aside, glasses: { pair: "gold" } } as PoseOrder;
+    expect([...viewsToPaint([aside])]).toEqual(["side"]);
+    expect([...viewsToPaint([aside, cool])]).toEqual(["side", "front"]);
+  });
+
   it("are all the animator shows as it turns, whenever it is told to", () => {
     const ways = Object.keys(VIEW) as Facing[];
     for (const start of ways)
@@ -185,7 +193,7 @@ describe("a villager's drawings", () => {
       const by = Map.groupBy(ordersOf(comic, YOU), (o) => o.who);
       return [...by]
         .filter(([who]) => isGuest(who))
-        .map(([, orders]) => viewsSeen(orders).size);
+        .map(([, orders]) => viewsToPaint(orders).size);
     });
     const mean = painted.reduce((a, b) => a + b, 0) / painted.length;
     expect(mean).toBeLessThan(PET_VIEWS.length / 2);

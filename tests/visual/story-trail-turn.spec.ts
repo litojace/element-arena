@@ -13,12 +13,12 @@ import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-
 import { PAINTED_DIR } from "../../scripts/trail-paint/inputs.mjs";
 import { settle, snap } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
-import { openTrail, pickStop } from "./story-trail-open";
+import { openStoryMap, openTrail, pickStop } from "./story-trail-open";
 
 // Some places turn when their Keeper is won (trail-turns.ts): the sea comes
-// back over chapter 2's Flats, chapter 3's lanterns catch. The first time the
-// player comes back after that the new picture fades in over the old one, once
-// (trail-turning.ts). "Dark" here is before, "lit" after.
+// back over chapter 2's Flats, chapter 3's lanterns catch, chapter 5's Glare
+// goes out. The first time the player comes back after that the new picture
+// fades in over the old one, once (trail-turning.ts). "Dark" here is before, "lit" after.
 
 const chapterOf = (id: string) => STORY_CHAPTERS.find((c) => c.id === id)!;
 
@@ -53,20 +53,21 @@ const progress = (chapter: string, stars: number) => {
   );
 };
 const c3 = chapterOf("c3");
-const BEFORE = progress("c3", 0);
 const WON = progress("c3", 3);
 
 /** The places that turn: what their dark is, and stops that show it. */
 const PLACES = [
   { chapter: "c2", what: "tide", stops: ["ch2.opening", "c2-t4", "c2-t8"] },
   { chapter: "c3", what: "lanterns", stops: ["c3-t1", "c3-t4", "c3-t8"] },
+  { chapter: "c5", what: "evening", stops: ["ch5.opening", "c5-t4", "c5-t8"] },
 ];
 
-const seenBefore = (() => {
-  const state = BEFORE.chapters.find((c) => c.id === "c3")!;
-  const stops = trailStops(c3, state, ALL_READ);
+/** What the player saw of a chapter's trail just before its Keeper's win. */
+const seenBefore = (chapter: string) => {
+  const state = progress(chapter, 0).chapters.find((c) => c.id === chapter)!;
+  const stops = trailStops(chapterOf(chapter), state, ALL_READ);
   return trailNow(stops, nextStop(stops));
-})();
+};
 
 const grounds = (page: Page) =>
   page
@@ -92,12 +93,15 @@ function watchGrounds(page: Page, chapter = "c3") {
 }
 
 /** The trail as last seen before the win: what it plays is news. */
-async function lastSeenBeforeTheWin(page: Page) {
-  await page.addInitScript((seen) => {
-    const key = "ea-story-trail-seen:c3";
-    if (!localStorage.getItem(key))
-      localStorage.setItem(key, JSON.stringify(seen));
-  }, seenBefore);
+async function lastSeenBeforeTheWin(page: Page, chapter = "c3") {
+  await page.addInitScript(
+    ({ chapter, seen }) => {
+      const key = `ea-story-trail-seen:${chapter}`;
+      if (!localStorage.getItem(key))
+        localStorage.setItem(key, JSON.stringify(seen));
+    },
+    { chapter, seen: seenBefore(chapter) },
+  );
 }
 
 for (const { chapter, what, stops } of PLACES)
@@ -171,6 +175,72 @@ test.describe("the first look after Inkpurr is won", () => {
     await openTrail(page, "en", WON, { region: 3, still: false });
     expect(await grounds(page)).toEqual(["lit"]);
     expect(await page.evaluate(() => (window as any).__dark.length)).toBe(0);
+  });
+
+  // Chapter 5 has a sky from before too, and a rainbow only its evening has:
+  // the old sky lay beside the new one, and both came in at once (26 Dec).
+  test("nothing of the evening shows before the Glare fades", async ({
+    page,
+  }) => {
+    await comicsRead(page);
+    await lastSeenBeforeTheWin(page, "c5");
+    // The turn, held at its first frame.
+    await page.addInitScript(() => {
+      const held: Animation[] = ((window as any).__held = []);
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...how) {
+        const motion = animate.apply(this, how);
+        if (this.matches(".wt-far-pic, .wt-ground-pic")) {
+          motion.pause();
+          held.push(motion);
+        }
+        return motion;
+      };
+    });
+    await openStoryMap(page, "en", progress("c5", 3), { still: false });
+    await page
+      .locator('[data-wm-region="5"]:not(.is-picked)')
+      .evaluateAll((e) => (e as HTMLElement[]).forEach((r) => r.click()));
+    await page.click("[data-wm-trail]");
+    await page.waitForFunction(() => (window as any).__held.length > 0);
+    const layers = await page.evaluate(() => {
+      const all = [
+        ...document.querySelectorAll<HTMLImageElement>(
+          ".wt-far-pic, .wt-ground-pic",
+        ),
+      ];
+      const box = (e: Element) => {
+        const { x, y, width, height } = e.getBoundingClientRect();
+        return [x, y, width, height].map(Math.round);
+      };
+      const isBefore = (e: HTMLImageElement) => e.src.includes("-before");
+      return all
+        .filter((e) => !isBefore(e))
+        .map((own) => {
+          const cover = own.nextElementSibling as HTMLImageElement;
+          return {
+            covered: isBefore(cover),
+            own: box(own),
+            over: box(cover),
+            showing: Number(getComputedStyle(own).opacity),
+          };
+        });
+    });
+    expect(layers).toHaveLength(3);
+    for (const { covered, own, over, showing } of layers) {
+      expect(covered).toBe(true);
+      expect(over).toEqual(own);
+      expect(showing).toBe(0);
+    }
+    await page.evaluate(() =>
+      (window as any).__held.forEach((m: Animation) => m.finish()),
+    );
+    await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1);
+    expect(await grounds(page)).toEqual(["lit"]);
+    const left = await page
+      .locator(".wt-far-pic, .wt-ground-pic")
+      .evaluateAll((all) => all.map((e) => getComputedStyle(e).opacity));
+    expect(left).toEqual(["1", "1", "1"]);
   });
 
   test("with Reduce motion it is simply lit", async ({ page }) => {

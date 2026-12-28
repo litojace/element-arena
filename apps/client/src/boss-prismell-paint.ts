@@ -1678,10 +1678,17 @@ export function paintPrismellPieces(names: Iterable<string>, q: number) {
 /**
  * Paint every piece once into one canvas (skyline-packed). Nothing is read
  * back: each piece's frame is its box. frames[name] = {x, y, w, h, q, ox, oy}
- * with (ox, oy) the pivot in rig px from the frame's top-left.
+ * with (ox, oy) the pivot in rig px from the frame's top-left. `sharper`:
+ * that many times the raid's density, of the pieces `needs` lets in (a
+ * comic's close view).
  */
-export function buildPrismellAtlas() {
-  const specs = prismellPieceSpecs();
+export function buildPrismellAtlas(
+  sharper = 1,
+  needs: (piece: string) => boolean = () => true,
+) {
+  const specs = prismellPieceSpecs()
+    .filter((s) => needs(s.name))
+    .map((s) => ({ ...s, q: s.q * sharper }));
   const items = specs.map((s) => ({ s, ...pieceCanvasSize(s.box, s.q) }));
   const order = [...items].sort(
     (a, b) => b.h * 4096 + b.w - (a.h * 4096 + a.w),
