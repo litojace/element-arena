@@ -113,8 +113,9 @@ let stretched = 0;
 for (const [name, at] of [...lengths].sort()) {
   const over = at.filter((it) => it.long > LONGEST);
   stretched += over.length;
+  const most = at.reduce((a, b) => (b.long > a.long ? b : a));
   console.log(
-    `${over.length ? "TOO LONG" : "ok      "} ${name}: at most ${Math.max(...at.map((it) => it.long)).toFixed(3)}x, ${at.length} frames`,
+    `${over.length ? "TOO LONG" : "ok      "} ${name}: at most ${most.long.toFixed(3)}x, at ${most.t.toFixed(2)} s, ${at.length} frames`,
   );
   tell(over);
 }

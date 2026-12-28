@@ -62,9 +62,10 @@ export const SLOTH_TIME: SceneScript = {
     { at: 0, until: 0, view: { ...NEAR_IT, y: LOOK - 26, zoom: 2.5 } },
     { at: 0.5, until: 3.6, view: { ...NEAR_IT, zoom: 2.72 } },
     {
-      at: SLOTH.gathers - 0.3,
-      until: SLOTH.here,
-      view: { x: 1247, y: LOOK, zoom: 2.22 },
+      // (There before Pyranda is, whose nose goes furthest left.)
+      at: SLOTH.gathers - 0.4,
+      until: SLOTH.here - 0.65,
+      view: { x: 1246, y: LOOK, zoom: 2.215 },
     },
     cut(SLOTH.toPyranda, { x: 1161, y: 606, zoom: 3.48 }),
     {

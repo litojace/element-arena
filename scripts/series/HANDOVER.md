@@ -247,8 +247,10 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
 - [x] **Final:** the sitting pose, the hands and the feet. Approved by the owner
       on 27 Dec, about 6:45 PM PT, on `renders/ep1-sitting-anatomy-trial.jpg`
       (passed on by the coordinator). Don't redesign them.
-- [ ] Gate 2 again: a new moving cut. The first one
-      (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't use it
+- [x] Gate 2 again: `renders/ep1-gate2-moving-cut-2.mp4` (28 Dec, 540 by 960,
+      with sound), sent to the coordinator, whose word on it is awaited. The
+      first one (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't
+      use it. Nobody has heard the sound; it is only measured
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -298,7 +300,7 @@ Push each finished part at once. Shot numbers are those of
    47, 49, 50, 56-63. Say what each arm jump is that `check-arms.mts` lists.
    Runs, sitting down and the somersault are looked at in motion, frame by
    frame. One before/after sheet at 3x, with a shot of the scarf.
-3. The road still: the shot the owner asked for on 27 Dec, first picture of
+3. [done, 33a in shots.md] The road still: the shot the owner asked for on 27 Dec, first picture of
    "On the road" (`setting-out*`, about 2 s, no words). It needs its line in
    shots.md.
 4. - [done] 47: Pyranda sleeps curled with the face seen, eyes closed, cheek on the
@@ -315,10 +317,10 @@ Push each finished part at once. Shot numbers are those of
      300 px wide.
    - [done, to be looked at in motion] A clear gap between noses, cheeks and the box in every shot (5-9, 44, 47-63;
      somebody close stands at a shoulder, not nose to nose). At 0:18-0:21 Voltkit is whole in the picture, or out.
-   - The moss looks the same in every shot from the fall on.
-   - On the beam the far paws stay fixed to the wood while the body trembles;
+   - [done] The moss looks the same in every shot from the fall on.
+   - [done] On the beam the far paws stay fixed to the wood while the body trembles;
      the caption never touches an ear.
-5. [voices in; sound, checks and the cut to come] The final voices: commit `0b4a983fe` on
+5. [done] The final voices: commit `0b4a983fe` on
    `claude/film-voices-elevenlabs-1798404`,
    `docs/art/story-voices/film-elevenlabs/episode-1/` (same names; `order.json`
    has each line's `file` and `seconds`; Voltkit's and Pyranda's are new). Time
