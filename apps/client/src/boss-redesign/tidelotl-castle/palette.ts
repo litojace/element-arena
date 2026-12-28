@@ -24,6 +24,8 @@ export interface Materials {
   pearl: Ramp;
   iris: Ramp;
   rage: Ramp;
+  /** The Ascendant's: coral that grows on its castle, lit at its tips. */
+  reef?: Ramp;
   brow: string;
   lips: string;
   dark: string;
@@ -53,5 +55,42 @@ export const LAGOON: Materials = {
     toy: [16, 40, 96],
     cloth: [6, 50, 44],
     pearl: [74, 48, 100],
+  },
+};
+/** A gilded one's: its spade is gold, and so is its pearl. Its sand is seen
+ *  through GOLD_DUST (build.ts). */
+export const GILDED: Materials = {
+  ...LAGOON,
+  toy: ["#8a4a0c", "#cf8a16", "#f9c234", "#ffe88e", "#fffbe0"],
+  pearl: ["#a8620c", "#eaa820", "#ffe07a", "#fffbe4"],
+  ink: { ...LAGOON.ink, toy: [92, 44, 6], pearl: [92, 44, 6] },
+};
+export const GOLD_DUST = 0xffda5c;
+/** The Ascendant's: a shell from the deep, black sand with stars in it, and
+ *  coral that glows. */
+export const ABYSS: Materials = {
+  shell: ["#160c44", "#38249a", "#6a4be0", "#a493ff", "#e6e0ff"],
+  cream: ["#3c5a9c", "#7ab0e0", "#c4f0fa", "#f4ffff"],
+  sand: ["#121a40", "#26376e", "#46619c", "#83a8d8", "#e0f4ff"],
+  wet: ["#0a1030", "#182450", "#2c4278", "#5474ac", "#b4dcf8"],
+  dry: ["#3c4a78", "#6a80b0", "#a2b8dc", "#d4e4f8", "#ffffff"],
+  hole: ["#1ea8b4", "#5ff0e4", "#c8fff6"],
+  toy: ["#0a5a68", "#12a0a8", "#4cecdc", "#bafff2", "#ffffff"],
+  cloth: ["#7a1464", "#d02c98", "#ff70c4", "#ffc8ec"],
+  linen: LAGOON.linen,
+  pearl: ["#2a9cb0", "#7ff0e8", "#dcfffa", "#ffffff"],
+  iris: ["#04142a", "#0c5a80", "#30c8d0", "#d0fff8"],
+  rage: ["#a80c8c", "#ff3cb4", "#ff9ce0", "#ffeefc"],
+  reef: ["#8c1870", "#e83c9c", "#ff80b8", "#ffd4e8", "#ffffff"],
+  brow: "#120838",
+  lips: "#160a40",
+  dark: "#0a0626",
+  blush: "#ff5cc8",
+  ink: {
+    shell: [16, 8, 56],
+    sand: [8, 14, 44],
+    toy: [4, 52, 66],
+    cloth: [74, 8, 60],
+    pearl: [10, 70, 88],
   },
 };

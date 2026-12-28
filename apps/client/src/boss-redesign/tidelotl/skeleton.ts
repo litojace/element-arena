@@ -68,12 +68,14 @@ export interface LotlBuild {
   gillTip: Pt[];
   /** Its gilded one wears gold of its own: no gold light is laid over it. */
   ownGold?: boolean;
+  /** It stands still in its whirlpool: the water goes round it. */
+  steady?: boolean;
   /** How it shows its anger; today's repaints its skin and lights its gills. */
   temper?: LotlTemper;
 }
 
 /** A design with a body of its own shape: it lays out all of it itself. */
-export interface LotlOwnBody extends Pick<LotlBuild, "ownGold"> {
+export interface LotlOwnBody extends Pick<LotlBuild, "ownGold" | "steady"> {
   layOut(
     pose: LotlPose,
     facing: number,

@@ -3,11 +3,16 @@
 import { shippedPage } from "../kit/shipped";
 import type { TidelotlDesign } from "../tidelotl/design";
 import { CASTLE_BUILD } from "./build";
+import { paintFlagTip } from "./flag-tip";
 import { castlePieces } from "./pieces";
 
 export const TIDELOTL_CASTLE: TidelotlDesign = {
   name: "castle",
   build: CASTLE_BUILD,
   pieces: castlePieces,
-  pictures: { raid: shippedPage("tidelotl-castle-raid") },
+  tip: paintFlagTip,
+  pictures: {
+    raid: shippedPage("tidelotl-castle-raid"),
+    ascendant: shippedPage("tidelotl-castle-ascendant"),
+  },
 };

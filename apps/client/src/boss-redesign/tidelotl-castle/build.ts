@@ -5,15 +5,18 @@ import type { LotlLayout, LotlPlacement, LotlPose } from "../../boss-tidelotl";
 import { MURK } from "../../boss-tidelotl";
 import { moved, mul, scaled, turned as spun, type Affine } from "../kit/affine";
 import { clamp, lerp } from "../kit/color";
-import { vec, type Pt, type Vec } from "../kit/view";
+import { add, vec, type Pt, type Vec } from "../kit/view";
 import type { LotlOwnBody } from "../tidelotl/skeleton";
-import { HOLDS, between, jointsOf, type Held, type Hold } from "./arms";
+import { HOLDS, jointsOf } from "./arms";
 import { HINGE } from "./crab";
 import { FACING_US, type Eyes, type Mouth } from "./face";
 import { laid } from "./lay";
+import { muzzlesOf, type Bit, type KingAct } from "./motion";
 import { orderOf, reachesAway, type Layer } from "./order";
 import { FLUTTER, MAST_TALL } from "./props";
+import { GOLD_DUST } from "./palette";
 import {
+  BACK,
   BROW,
   CLAW_SIZE,
   CLAW_VIEWS,
@@ -23,6 +26,7 @@ import {
   LEGS,
   MAST,
   PEARL_AT,
+  SIDES,
   STUCK_AT,
   TOWER_AT,
   TOWER_HIDDEN,
@@ -44,9 +48,11 @@ export const FLOOR = 14;
 /** How far its near feet reach below that. */
 const FEET = 26;
 /** How high a calm pose floats today: here it stands on the floor. */
-const AT_REST = 20;
-/** How far it can rise on its legs, in units. */
-const TIPTOE = 12;
+const AT_REST = 20,
+  /** What it bobs by without leaving the floor. */
+  BOB = 3;
+/** How far it can rise on its legs, in units: as far as they straighten. */
+const TIPTOE = 3.4;
 
 const MOUTH_OF: Record<LotlPose["mouth"], Mouth> = {
   smile: "smirk",
@@ -91,22 +97,36 @@ const LOOSE = vec(4, -17, 7);
 /** Once beaten it lies on the floor before it. */
 const DROPPED = vec(-46, 19, 116);
 
-function holdOf(P: LotlPose, phase: number): Hold {
-  if (P.beaten) return HOLDS.beaten;
-  const rest = phase > 2 ? HOLDS.threat : HOLDS.rest,
-    up = P.legF === "up" ? clamp((P.h - 30) / 20) : 0,
-    limp = clamp(P.exposed);
-  const at = (side: Side): Held =>
-    between(
-      between(rest[side], HOLDS.beat[side], Math.max(up, clamp(P.puff))),
-      HOLDS.limp[side],
-      limp,
-    );
-  return { R: at("R"), L: at("L") };
-}
+/** Standing still, for a pose nobody has settled (a guide's picture). */
+const still = (P: LotlPose, phase: number): KingAct => ({
+  hold: P.beaten
+    ? HOLDS.beaten
+    : P.exposed > 0.5
+      ? HOLDS.limp
+      : phase > 2
+        ? HOLDS.threat
+        : HOLDS.rest,
+  bits: [],
+  cannon: 0,
+  whirl: 0,
+  breath: 0,
+  fallen: 1,
+  step: () => ({ lift: 0, swing: 0 }),
+});
+const actIn = (P: LotlPose, phase: number) => P.king ?? still(P, phase);
+/** The chapter before, whose castle is still coming down. */
+const BEFORE: Partial<Record<Ruin, Ruin>> = { angry: "calm", furious: "angry" };
+/** What is of sand: a gilded one's is gold dust. */
+const SAND = /^(castle|tower|crumb)_?/;
+/** How far a tower sinks into the sand as it goes (units). */
+const SLUMPS = 34;
+/** Foam that rides round with the moat, and the ring it rides on (px). */
+const FOAM = 6,
+  EDDY = { rx: 88, ry: 23 };
+
 /** Where its limbs' joints are in a pose, for the checks of its anatomy. */
 export function bonesOf(P: LotlPose, phase: number) {
-  const hold = holdOf(P, phase);
+  const { hold } = actIn(P, phase);
   return {
     R: jointsOf("R", hold.R.wrist),
     L: jointsOf("L", hold.L.wrist),
@@ -129,16 +149,23 @@ function layOut(
     face = view < FACING_US,
     ruin = ruinOf(P, phase),
     out: LotlPlacement[] = [],
-    under = Math.min(0, P.h - AT_REST),
-    rise = clamp((P.h - AT_REST) / 40) * TIPTOE,
+    act = actIn(P, phase),
+    before = act.fallen < 1 ? BEFORE[ruin] : undefined,
+    under = Math.min(0, P.h - AT_REST + BOB),
+    rise = Math.min(
+      TIPTOE,
+      clamp((P.h - AT_REST - BOB) / 40) * TIPTOE + act.breath,
+    ),
     /** A squash is of a shell, not of jelly. */
     soft = (k: number) => 1 + (k - 1) * 0.35,
     root = mul(
       mul(moved(0, FLOOR - under), spun(P.lean + P.brot * 0.4)),
       scaled(UNIT * soft(P.sx), UNIT * soft(P.sy)),
     );
-  const put = (key: string, piece: string, m: Affine) => {
-    const p = laid(key, piece, mul(root, m), P.alpha);
+  const put = (key: string, piece: string, m: Affine, alpha = 1) => {
+    if (alpha <= 0) return;
+    const p = laid(key, piece, mul(root, m), P.alpha * alpha);
+    if (P.gilt && SAND.test(piece)) p.shade = GOLD_DUST;
     // At rest its feet stand in the moat; going under, the water closes over it.
     if (wet && P.sunk) {
       p.cut = FLOOR + lerp(FEET, 3, P.sunk);
@@ -146,6 +173,8 @@ function layOut(
     }
     out.push(p);
   };
+  /** The piece a gilded one has in this one's place. */
+  const worn = (piece: string) => (P.gilt ? `${piece}_gilt` : piece);
   /** A point of the body on screen, in its units, risen on its legs. */
   const at = (p: Vec, up = rise): Pt => {
     const { x, y } = seen.at(p);
@@ -157,8 +186,10 @@ function layOut(
     },
     flip = scaled(mirrored ? -1 : 1, 1);
 
-  const hold = holdOf(P, phase),
-    holding = P.beaten ? "truce" : phase > 2 ? undefined : "spade";
+  const { hold } = act,
+    holding = P.beaten ? "truce" : phase > 2 ? undefined : "spade",
+    /** How much of the spade it has just let go of is still in its claw. */
+    lettingGo = ruin === "furious" ? 1 - act.fallen : 0;
   function arm(side: Side) {
     const { wrist: wanted, lean, gape } = hold[side],
       { shoulder, elbow, wrist } = jointsOf(side, wanted),
@@ -190,7 +221,11 @@ function layOut(
           scaled(-s * k, k),
         );
       if (side === "L" && holding) {
-        put("clawL", `${holding}_${v}`, m);
+        put(
+          "clawL",
+          holding === "spade" ? worn(`spade_${v}`) : `truce_${v}`,
+          m,
+        );
         return;
       }
       const own = CLAW_VIEWS[v],
@@ -207,32 +242,50 @@ function layOut(
           ),
         palm = () => put(`claw${side}`, `claw_${v}`, m);
       for (const part of wide > 0 ? [palm, thumb] : [thumb, palm]) part();
+      if (side === "L") put("clawL-spade", worn(`spade_${v}`), m, lettingGo);
     };
     const run = [half("upper", a, b, UPPER), half("fore", b, c, FORE), claw];
     for (const part of reachesAway(view, mirrored, side) ? run.reverse() : run)
       part();
   }
   const tower = (side: Side) => {
-      const state = CASTLES[ruin].towers?.[side];
-      if (!state) return;
-      const v = side === "R" ? f : (8 - f) % 8;
+      const state = CASTLES[ruin].towers?.[side],
+        was = before && CASTLES[before].towers?.[side],
+        v = side === "R" ? f : (8 - f) % 8;
       if (v === TOWER_HIDDEN) return;
-      put(
-        `tower${side}`,
-        `tower_${v}_${state}`,
-        mul(
-          on(onSide(TOWER_AT, side)),
-          scaled(-signOf(side), TOWER_TALL[side]),
-        ),
-      );
+      const stand = (key: string, state: string, sunk: number, alpha: number) =>
+        put(
+          key,
+          `tower_${v}_${state}`,
+          mul(
+            on(add(onSide(TOWER_AT, side), vec(0, -sunk, 0))),
+            scaled(
+              -signOf(side) * (1 + 0.05 * act.cannon),
+              TOWER_TALL[side] * (1 + 0.09 * act.cannon),
+            ),
+          ),
+          alpha,
+        );
+      if (state) stand(`tower${side}`, state, 0, 1);
+      if (was && was !== state)
+        stand(`tower${side}-was`, was, SLUMPS * act.fallen, 1 - act.fallen);
     },
+    fallingBit = ({ key, piece, at: p, size, turn, alpha }: Bit) =>
+      put(key, piece, mul(mul(on(p, 0), spun(turn)), scaled(size)), alpha),
+    /** Is it beyond the castle from here? */
+    beyond = ({ at: p }: Bit) => seen.turn(add(p, BACK, -1)).z < -20,
     leg = (name: LegName, side: Side) => {
       const v = side === "R" ? f : (8 - f) % 8;
       if (LEGS[name].hidden.includes(v)) return;
+      const { lift, swing } = act.step(name, side);
       put(
         `${name}${side}`,
         `${name}_${v}`,
-        mul(on(onSide(LEGS[name].hip, side), rise), scaled(-signOf(side), 1)),
+        mul(
+          mul(on(onSide(LEGS[name].hip, side), rise + lift), spun(swing)),
+          // Its foot stays where it stands.
+          scaled(-signOf(side), 1 + rise / LEGS[name].hip.y),
+        ),
       );
     },
     pearlAt =
@@ -249,28 +302,38 @@ function layOut(
     eyes: Eyes = P.expr,
     brow = seen.at(BROW),
     draw: Record<Layer, () => void> = {
-      castle: () =>
-        put(
-          "castle",
-          `castle_${view}_${CASTLES[ruin].drawn}`,
-          mul(moved(0, -rise), flip),
-        ),
+      castle: () => {
+        const { drawn } = CASTLES[ruin],
+          was = before && CASTLES[before].drawn;
+        put("castle", `castle_${view}_${drawn}`, mul(moved(0, -rise), flip));
+        if (was && was !== drawn)
+          put(
+            "castle-was",
+            `castle_${view}_${was}`,
+            mul(moved(0, -rise), flip),
+            1 - act.fallen,
+          );
+      },
       towerL: () => tower("L"),
       towerR: () => tower("R"),
       pearl: () => {
         if (!pearlSeen || ruin === "down") return;
-        put("pearl", `pearl_${view}`, mul(on(pearlAt), flip));
+        put("pearl", worn(`pearl_${view}`), mul(on(pearlAt), flip));
       },
       cloth: () => {
         if (ruin === "down") return;
-        const foot = TURRET_UP[ruin] ? MAST.whole : MAST.worn,
-          lean = TURRET_UP[ruin] ? 0 : MAST.lean,
+        const down =
+            (TURRET_UP[ruin] ? 0 : 1) *
+            (before && TURRET_UP[before] ? act.fallen : 1),
+          foot = add(MAST.whole, add(MAST.worn, MAST.whole, -1), down),
+          lean = MAST.lean * down,
           tip = at(vec(foot.x + lean * MAST_TALL, foot.y + MAST_TALL, foot.z)),
           step = Math.floor(P.clock * 9) % FLUTTER;
         put("cloth", `cloth_${step}`, moved(tip.x, tip.y));
       },
       stuck: () => {
-        if (ruin === "furious") put("stuck", `stuck_${f}`, on(STUCK_AT));
+        if (ruin === "furious")
+          put("stuck", worn(`stuck_${f}`), on(STUCK_AT), act.fallen);
       },
       legL: () => leg("leg", "L"),
       legR: () => leg("leg", "R"),
@@ -306,8 +369,36 @@ function layOut(
       ),
     );
   else out.push(laid("shadow", "shadow", moved(0, FLOOR - 2), 0.85 * P.alpha));
+  /** Foam carried round by the moat, its far half before the body is drawn. */
+  const whirl = (near: boolean) => {
+    if (!wet || act.whirl <= 0) return;
+    for (let i = 0; i < FOAM; i++) {
+      // The way its whirlpool turns (boss-skills/tidelotl/undertow.ts).
+      const a = (i / FOAM) * Math.PI * 2 - P.clock * 3.4,
+        [c, s] = [Math.cos(a), Math.sin(a)];
+      if (s >= 0 !== near) continue;
+      out.push(
+        laid(
+          `whirl${i}`,
+          "eddy",
+          mul(
+            mul(
+              moved(c * EDDY.rx, FLOOR + s * EDDY.ry),
+              spun(Math.atan2(-c * EDDY.ry, s * EDDY.rx)),
+            ),
+            scaled(Math.max(0.45, Math.abs(s)), 1),
+          ),
+          act.whirl * P.alpha,
+        ),
+      );
+    }
+  };
+  whirl(false);
+  for (const bit of act.bits.filter(beyond)) fallingBit(bit);
   for (const layer of orderOf(view, mirrored)) draw[layer]();
-  if (ruin === "down") put("pearl", "pearl_0", on(pearlAt, 0));
+  for (const bit of act.bits.filter((bit) => !beyond(bit))) fallingBit(bit);
+  whirl(true);
+  if (ruin === "down") put("pearl", worn("pearl_0"), on(pearlAt, 0));
   const spot = (p: Pt): Pt => {
     const [, , , , x, y] = mul(root, moved(p.x, p.y));
     return { x, y };
@@ -320,8 +411,16 @@ function layOut(
     pearl: spot(at(pearlAt)),
     pearlVisible: pearlSeen,
     mouth: spot(at(vec(0, 45, 92))),
-    gillTip: head,
+    muzzles: muzzlesOf(
+      SIDES.filter((side) => CASTLES[ruin].towers?.[side] === "whole"),
+      TOWER_TALL,
+    ).map((p) => spot(at(p))),
     water: wet && P.h > -60 ? { cx: 0, cy: FLOOR, rx: 100, ry: 27 } : undefined,
   };
 }
-export const CASTLE_BUILD: LotlOwnBody = { layOut, temper: CASTLE_TEMPER };
+export const CASTLE_BUILD: LotlOwnBody = {
+  layOut,
+  temper: CASTLE_TEMPER,
+  steady: true,
+  ownGold: true,
+};

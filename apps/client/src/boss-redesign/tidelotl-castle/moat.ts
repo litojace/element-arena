@@ -62,3 +62,18 @@ export function paintMoat(ctx: Ctx, view: View) {
   });
   line(ctx, edge, "#f2fffb", 2.6);
 }
+
+/** A streak of foam that rides round with the water, thin at both ends. */
+export function paintEddy(ctx: Ctx) {
+  const streak = (half: number, thick: number, y: number) => {
+    const p = new Path2D();
+    p.moveTo(-half, y);
+    p.quadraticCurveTo(0, y + 9 - thick, half, y);
+    p.quadraticCurveTo(0, y + 9 + thick, -half, y);
+    return p;
+  };
+  ctx.fillStyle = alpha("#0a4a5c", 0.45);
+  ctx.fill(streak(31, 5.4, -3));
+  ctx.fillStyle = "#f2fffb";
+  ctx.fill(streak(28, 3.4, -4));
+}

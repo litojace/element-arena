@@ -75,11 +75,11 @@ export const SHIPPED: ShippedPage[] = [
     look: "ascendant",
     folder: "tidelotl",
   },
-  {
-    page: "tidelotl-castle-raid",
+  ...(["raid", "ascendant"] as const).map((look): ShippedPage => ({
+    page: `tidelotl-castle-${look}`,
     boss: "tidewyrm",
     design: "castle",
-    look: "raid",
+    look,
     folder: "tidelotl-castle",
     // Its solids, and the water it shares with the axolotl.
     also: [
@@ -91,7 +91,7 @@ export const SHIPPED: ShippedPage[] = [
       ),
       "boss-tidelotl-paint.ts",
     ],
-  },
+  })),
   {
     page: "inkpurr-a",
     boss: "gloomshade",

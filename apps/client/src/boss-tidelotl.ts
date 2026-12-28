@@ -59,6 +59,7 @@ import {
   type Affine as M,
 } from "./boss-redesign/kit/affine";
 import { risen } from "./boss-redesign/kit/riser";
+import type { KingAct } from "./boss-redesign/tidelotl-castle/motion";
 import {
   legDepth,
   TODAY,
@@ -356,6 +357,10 @@ export interface LotlPose {
   gilt?: boolean;
   /** A redesign's, once defeated: it holds a pose of its own. */
   beaten?: boolean;
+  /** How fast it is going, 0 to 1 (its rig knows). */
+  pace?: number;
+  /** The crab king's own act. */
+  king?: KingAct;
 }
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
@@ -773,7 +778,10 @@ export interface LotlLayout {
   pearl: { x: number; y: number };
   pearlVisible: boolean;
   mouth: { x: number; y: number };
-  gillTip: { x: number; y: number };
+  /** A top gill's tip, for its last chapter's light; the crab king has none. */
+  gillTip?: { x: number; y: number };
+  /** Where its bubbles leave it, when that isn't its mouth. */
+  muzzles?: { x: number; y: number }[];
   /** Set in the water, while the body is near the surface. */
   water?: LotlWater;
 }

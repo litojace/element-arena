@@ -1,7 +1,7 @@
 // The crab king in any pose from any side, laid out by the battle's own
 // placements and painted from its own pieces, alone or under its construction:
 //   npx tsx scripts/boss-redesign/crab-poses.ts <outDir> <pose:facing[:bones],…> [zoom]
-// Poses: calm, angry, furious, stranded, beaten, wave, bubbles.
+// Poses: POSES in page/crab-poses.ts; "calm+gilded", "calm+ascendant" for its other forms.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openBlank, withPage } from "./browser";
 

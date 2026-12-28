@@ -31,6 +31,8 @@ export interface LotlPoints {
   /** In the boss layer's coordinates. */
   mouth: { x: number; y: number };
   head: { x: number; y: number };
+  /** Where its bubbles leave it, when that isn't its mouth. */
+  muzzles?: { x: number; y: number }[];
   /** Its back is to the camera: its mouth is on the far side of its head. */
   away: boolean;
 }

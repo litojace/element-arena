@@ -2,12 +2,12 @@
 // it, and two towers. The tide takes them one by one.
 import { smooth } from "../kit/color";
 import { vec, type Vec } from "../kit/view";
-import { ball, flow, type Field } from "../solids/field";
+import { ball, flow, limb, type Field } from "../solids/field";
 import { any, bounded, box } from "../solids/placed";
 import type { Part } from "../solids/scene";
-import { sandOf } from "./materials";
+import { sandOf, stuff } from "./materials";
 import type { Materials } from "./palette";
-import { GATE_AT, KEEP_AT } from "./shape";
+import { GATE_AT, KEEP_AT, SIDES, signOf } from "./shape";
 
 /** Eight notches a tower: it is alike from all eight facings. */
 const NOTCHES = 8;
@@ -228,6 +228,36 @@ export function gate(m: Materials): Part {
     paint: (_, lit) => hole(m, lit.light),
   };
 }
+/** Coral on the shoulders of its keep: an Ascendant's. */
+export function reef(m: Materials): Part[] {
+  if (!m.reef) return [];
+  const glow = stuff(m.reef, { hard: 0.4, soft: 0.4 }),
+    branch = flow([
+      [limb(vec(40, 128, -16), vec(66, 164, -14), 7, 5.6), 0.1],
+      [limb(vec(66, 164, -14), vec(74, 204, -16), 5.6, 4.4), 3],
+      [limb(vec(58, 152, -14), vec(94, 176, -10), 5, 4), 3],
+      [limb(vec(68, 174, -14), vec(52, 194, -8), 4.4, 3.6), 3],
+    ]);
+  return SIDES.map((side) => ({
+    name: `reef${side}`,
+    field: (x, y, z) => branch(x * signOf(side), y, z),
+    ink: m.ink.cloth,
+    paint: ({ p }, lit) => glow(lit, 0.45 * smooth(150, 200, p.y)),
+  }));
+}
+/** A lump off a tower, falling. */
+export const crumb = (m: Materials, { wet = false }: SandState): Part => {
+  const sand = sandOf(m);
+  return {
+    name: "crumb",
+    field: flow([
+      [ball(vec(-1, 0, 0), vec(7, 5.6, 6)), 0.1],
+      [ball(vec(4, 2.4, 1), vec(4.6, 4.4, 4.4)), 2],
+    ]),
+    ink: m.ink.sand,
+    paint: (hit, lit) => sand(hit, lit, { wet: wet ? 0.9 : 0 }),
+  };
+};
 /** What hides the gate's far edge once it is turned: the keep's own wall. */
 export const KEEP_WALL = bucketful(KEEP, 0);
 

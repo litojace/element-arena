@@ -16,9 +16,11 @@ import {
   KEEP_WALL,
   MOUND,
   STANDING,
+  crumb,
   gate,
   keep,
   mound,
+  reef,
   rubble,
   tower,
   type SandState,
@@ -46,8 +48,8 @@ import {
   paintEyes,
   paintMouth,
 } from "./face";
-import { MOAT_BOX, paintMoat } from "./moat";
-import { LAGOON, type Materials } from "./palette";
+import { MOAT_BOX, paintEddy, paintMoat } from "./moat";
+import { ABYSS, GILDED, LAGOON, type Materials } from "./palette";
 import {
   FLUTTER,
   bucket,
@@ -81,8 +83,8 @@ import {
 /** Page pixels per unit: the face sharpest, sand least. */
 const Q = {
   castle: 1.05,
-  /** What only its end or its stranding shows. */
-  seldom: 0.95,
+  /** What only its end, its stranding or a gilded one shows. */
+  seldom: 0.92,
   tower: 1.1,
   crab: 1.3,
   face: 1.42,
@@ -152,6 +154,7 @@ function castleOf(m: Materials, ruin: Ruin): Part[] {
       mound(m, sand),
       ...keep(m, worn ? "worn" : "whole", sand),
       gate(m),
+      ...reef(m),
     ];
   parts.push(
     mast(m, worn ? MAST.worn : MAST.whole, worn ? MAST.lean : 0),
@@ -195,10 +198,17 @@ const FURIOUS_SAND = any(
 );
 
 export function castlePieces(look: LotlLook): PieceSpec[] {
-  const m = LAGOON,
+  const m = look === "ascendant" ? ABYSS : LAGOON,
+    // An Ascendant one is never gilded.
+    worn =
+      look === "ascendant"
+        ? [{ suffix: "", of: m }]
+        : [
+            { suffix: "", of: m },
+            { suffix: "_gilt", of: GILDED },
+          ],
     right = vec(-TOWER_AT.x, TOWER_AT.y, TOWER_AT.z),
     pieces: PieceSpec[] = [];
-  void look;
   for (const { index: v } of FACED.slice(0, 5)) {
     const view = FACED[v];
     for (const ruin of RUINS)
@@ -265,16 +275,18 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
           },
         });
       pieces.push(
-        scene(
-          `pearl_${v}`,
-          [-28, -28, 28, 28],
-          Q.face,
-          view,
-          () => [pearl(m, vec(0, 0, 0))],
-          {
-            pen: 2,
-            behind: v ? from(PEARL_AT, KEEP_WALL) : undefined,
-          },
+        ...worn.map(({ suffix, of }) =>
+          scene(
+            `pearl_${v}${suffix}`,
+            [-28, -28, 28, 28],
+            Q.face,
+            view,
+            () => [pearl(of, vec(0, 0, 0))],
+            {
+              pen: 2,
+              behind: v ? from(PEARL_AT, KEEP_WALL) : undefined,
+            },
+          ),
         ),
       );
     } else
@@ -333,13 +345,15 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
         ),
       );
     pieces.push(
-      scene(
-        `stuck_${f}`,
-        [-50, -120, 50, 60],
-        Q.seldom,
-        view,
-        () => [spade(m, true)],
-        { behind: from(STUCK_AT, FURIOUS_SAND) },
+      ...worn.map(({ suffix, of }) =>
+        scene(
+          `stuck_${f}${suffix}`,
+          [-50, -120, 50, 60],
+          Q.seldom,
+          view,
+          () => [spade(of, true)],
+          { behind: from(STUCK_AT, FURIOUS_SAND) },
+        ),
       ),
     );
     const own = CLAW_VIEWS[f];
@@ -348,11 +362,15 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
       scene(`thumb_${f}`, [-34, -56, 34, 26], Q.claw, own, () => [
         fromPart(HINGE, thumb(m)),
       ]),
-      scene(`spade_${f}`, [-90, -170, 90, 40], Q.claw, own, () => [
-        palm(m),
-        thumb(m, HOLD),
-        spade(m),
-      ]),
+      ...worn.map(({ suffix, of }) =>
+        scene(
+          `spade_${f}${suffix}`,
+          [-90, -170, 90, 40],
+          suffix ? Q.seldom : Q.claw,
+          own,
+          () => [palm(m), thumb(m, HOLD), spade(of)],
+        ),
+      ),
       scene(`truce_${f}`, [-110, -200, 110, 50], Q.seldom, own, () => [
         palm(m),
         thumb(m, HOLD),
@@ -381,12 +399,23 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
     );
   return [
     ...pieces,
+    ...(["crumb", "crumb_wet"] as const).map((name) =>
+      scene(
+        name,
+        [-13, -13, 13, 13],
+        Q.face,
+        FLAT,
+        () => [crumb(m, name === "crumb" ? {} : { wet: true })],
+        { pen: 1.6 },
+      ),
+    ),
     {
       name: "drop",
       box: [-9, -12, 9, 11],
       q: 1.5,
       paint: (c) => paintDrop(c, DROPS),
     },
+    { name: "eddy", box: [-34, -8, 34, 9], q: 1.2, paint: paintEddy },
     softOval("shadow", "#021e28", 250, 66, 0.7, 0.7, 0.45),
     ...waterPieces(),
   ];

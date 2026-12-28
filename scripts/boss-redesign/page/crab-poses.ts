@@ -54,6 +54,16 @@ const POSES: Record<string, Partial<LotlCue>> = {
   beaten: { dead: true },
   wave: { windKind: "wave", windup: 1 },
   bubbles: { windKind: "bubbles", windup: 1 },
+  crumb: { clock: 1.4, lavish: true },
+  pat: { clock: 0.36 * 8 },
+  pleased: { clock: 0.68 * 8 },
+  shaking: { phase: 3, clock: 0.5, lavish: true },
+  strike: { castKind: "wave", castAge: 0.26, lavish: true },
+  whirl: { castKind: "undertow", castAge: 1 },
+  sweep: { castKind: "slam", castAge: 0.3 },
+  falling: { phase: 2, roarAge: 0.3 },
+  toppling: { phase: 3, roarAge: 0.3 },
+  sinking: { dive: 0.6 },
 };
 const W = 370,
   H = 290,
@@ -61,13 +71,15 @@ const W = 370,
 type Ctx = CanvasRenderingContext2D;
 
 export function drawCrab(
-  name: string,
+  asked: string,
   facing: number,
   bones: boolean,
   zoom: number,
 ) {
+  const [name, form] = asked.split("+");
   if (!POSES[name]) throw Error(`no pose "${name}": ${Object.keys(POSES)}`);
-  const cue = { ...CALM, ...POSES[name] },
+  const look = form === "ascendant" ? "ascendant" : "raid",
+    cue = { ...CALM, ...POSES[name], gilded: form === "gilded" },
     pose = tidelotlPose(cue);
   CASTLE_BUILD.temper.settle(pose, cue);
   const { placements } = tidelotlPlacements(
@@ -76,12 +88,12 @@ export function drawCrab(
       cue.phase,
       !cue.stranded,
       false,
-      "raid",
+      look,
       CASTLE_BUILD,
     ),
     needed = new Set(placements.map((p) => p.piece)),
     { canvas, frames, splits } = paintAtlas(
-      castlePieces("raid")
+      castlePieces(look)
         .filter((p) => needed.has(p.name))
         .map((p) => ({ ...p, q: p.q * Math.max(1, zoom * 0.62) })),
     ),

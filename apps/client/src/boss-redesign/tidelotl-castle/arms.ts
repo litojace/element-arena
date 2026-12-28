@@ -32,6 +32,16 @@ export const HOLDS = {
   },
   /** Thrown wide, about to come down on the water. */
   beat: { R: held(120, 88, 38, 0.45, 1.1), L: held(118, 88, 38, 0.3, 1.1) },
+  /** Down on the water with a smack. */
+  struck: { R: held(112, 22, 62, 1.15, 0.3), L: held(110, 34, 60, 0.95, 0) },
+  /** The spade over its left tower, about to pat it. */
+  pat: { R: held(124, 26, 6, 0.42, 0.6), L: held(121, 66, 34, -0.12, 0) },
+  /** Pulled in, against its castle's kick or a blow. */
+  brace: { R: held(108, 44, 56, 0.1, 0.15), L: held(110, 50, 48, 0.12, 0) },
+  /** The spade in the moat, the big claw out for balance. */
+  stir: { R: held(128, 60, 20, 0.6, 1.2), L: held(118, 40, 44, 1.0, 0) },
+  /** The big claw out as far as it goes, to sweep all round. */
+  sweep: { R: held(146, 44, 34, 1.35, 1), L: held(116, 58, 34, 0.2, 0.4) },
   /** Hanging on the sand. */
   limp: { R: held(122, 18, 48, 1.05, 0.8), L: held(120, 34, 46, 0.7, 0.4) },
   /** Beaten: one claw flat, the other waves its white flag. */
