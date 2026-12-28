@@ -263,10 +263,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "踩出只有梦主能看到的符文",
   "raid.info.somnara.blurb":
     "一只胖嘟嘟、困兮兮的貘，戴着星星睡帽，零食是梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
-  "raid.info.prismatail.epithet": "棱镜壳蜗牛",
+  "raid.info.prismatail.epithet": "迪斯科球蜗牛",
   "raid.info.prismatail.signature": "把阳光接力到它的心脏",
   "raid.info.prismatail.blurb":
-    "一只骄傲又闪亮的蜗牛，螺旋壳由棱镜水晶构成，能把光分成彩虹。它的心脏在护盾后的螺旋里发光：把阳光一人接一人传过去，直到照到心脏、击碎护盾。",
+    "一只骄傲又闪亮的蜗牛，背着迪斯科球当壳，闪到自己在室内也得戴爱心墨镜。它的心脏在护盾后的球上发光：把阳光一人接一人传过去，直到照到心脏、击碎护盾。",
   "raid.info.emberwing.epithet": "把天空拉下来",
   "raid.info.emberwing.signature": "同时点燃三个火盆",
   "raid.info.emberwing.blurb":
@@ -274,7 +274,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
-    "两只漂浮的雷电水母，被一条噼啪作响的光带连在一起。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
+    "一个蹦蹦跳跳的插头，一个气鼓鼓的插座，一对超来电的好朋友。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
 
   "raid.chapter.grumblecrag.1": "唤醒大山",
   "raid.chapter.grumblecrag.1.objective": "把冲锋引向石柱。重击时跳起来。",
@@ -353,7 +353,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "盯住两条血条。跳起来躲连线光束，连锁闪电时散开。",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时开启秘仪；最终一击在超级雷暴阶段解锁。跳起来躲连线光束，离开双子冲锋的两条路线。",
+    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时进入新的一章，你的秘仪会变强；最终一击在超级雷暴阶段解锁。跳起来躲连线光束，离开双子冲锋的两条路线。",
   "raid.chapter.storm-twins.2": "风暴",
   "raid.chapter.storm-twins.2.objective": "相反符号配对。跟着光束绕过铜柱。",
   "raid.chapter.storm-twins.2.detail":

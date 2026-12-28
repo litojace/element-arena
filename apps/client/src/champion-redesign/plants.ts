@@ -1,6 +1,6 @@
-import { dot, line, path, ribbon, type Pt } from "./kit";
+import { dot, line, path, type Pt } from "./kit";
 
-/** What grows on the cast's nature champions: flowers, leaves, a fern. */
+/** What grows on the cast's nature champions: flowers and leaves. */
 
 /** One flower of the meadow. */
 export const flower = (x: number, y: number, petal: string, r = 2.6) =>
@@ -43,25 +43,3 @@ export function leaf(
     ) + line(`M${at(0.2)}L${at(0.78)}`, vein, 1.5, 0.75)
   );
 }
-
-/** A young fern that has not unrolled: its stem ends in a curl. */
-export const fiddlehead = (x: number, y: number, light: string, ink: string) =>
-  path(
-    ribbon([
-      [x, y, 3.4],
-      [x - 3, y - 8, 3],
-      [x, y - 15, 2.8],
-      [x + 8, y - 18, 2.7],
-      [x + 13, y - 12, 2.5],
-      [x + 9, y - 7, 2.1],
-      [x + 5, y - 10, 1.4],
-    ]),
-    light,
-    ' stroke-width="1.6"',
-  ) +
-  line(
-    `M${x - 2} ${y - 4}Q${x - 3} ${y - 10} ${x + 1} ${y - 14}`,
-    ink,
-    1.2,
-    0.35,
-  );

@@ -146,13 +146,19 @@ Each angle is used once, so the set reads as varied side by side.
 
 ## Avatars painted from the game
 
-Avatars 11, 13, 37, 39 and 65 (Glacelle, Sunbara) are not ChatGPT paintings.
+Avatars 11, 13, 37, 39, 54 and 65 (Glacelle, Sunbara, Cindrake) and, for 2.0,
+25, 26, 51, 52 and 77 (the Storm Twins) are not ChatGPT paintings.
 They are made from the game's own drawings, each a row of `AVATARS` in
 `scripts/avatar-art/paint.py`. To make them again after a champion changes:
 
 ```bash
 npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
-npx tsx scripts/avatar-art/cut.ts <cutouts> glacelle sunbara sunbara:happy
+npx tsx scripts/avatar-art/cut.ts <cutouts>   # the champions
+npx tsx scripts/boss-art/cut.ts <cutouts>     # the Storm Twins
 python3 scripts/avatar-art/paint.py <cutouts> <out>
 python3 scripts/import-avatars.py <out>
 ```
+
+Prismell's three (023, 049 and 075) are painted from its own rig by
+`scripts/prismell-art/avatars.py`, which says how to run it, not from the lines
+above: they describe its first body.

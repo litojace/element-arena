@@ -25,7 +25,7 @@ import { previewUntailored } from "../../apps/client/src/skins/tailored/preview"
 import "../../apps/client/src/skins/tailored/index";
 import { offerWaiting } from "../../apps/client/src/skins/tailored/waiting";
 import { withPage } from "./browser";
-import { candidates } from "./candidates";
+import { versionsOf } from "./versions";
 
 // What a costume will cost is asked before it is on (waiting.ts).
 offerWaiting();
@@ -108,7 +108,7 @@ await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
   for (const id of (process.argv.length > 2
     ? process.argv.slice(2)
     : Object.keys(CHARACTERS)) as CharacterId[]) {
-    for (const [label, d] of candidates(id)) {
+    for (const [label, d] of versionsOf(id)) {
       const drawn = drawings(id, d);
       const svgs = drawn.map(({ svg }) => svg);
       const nodes = svgs.reduce(

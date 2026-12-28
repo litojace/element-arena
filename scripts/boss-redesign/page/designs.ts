@@ -4,18 +4,23 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
+import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  // The first 2.0 pictures; Prismell and Cragmuff have designs of our own
-  // since (Cragmuff's first is gone from the code).
-  a: { ...BOSSES_2_0, prismatail: PRISMELL_A },
+  // What the game draws now, whichever design each boss is on.
+  "2.0": BOSSES_2_0,
+  // The first 2.0 pictures; Prismell, the twins and Cragmuff have designs of
+  // our own since (Cragmuff's first is gone from the code).
+  a: { ...BOSSES_2_0, prismatail: PRISMELL_A, "storm-twins": TWINS_A },
   // Cragmuff in the pillar he broke (docs/bosses-own-design/README.md).
   crowned: { grumblecrag: CRAGMUFF_CROWNED },
   // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
   disco: { prismatail: BOSSES_2_0.prismatail },
+  // The twins as the plug and its outlet (docs/bosses-own-design/storm-twins.md).
+  plug: { "storm-twins": BOSSES_2_0["storm-twins"] },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they
