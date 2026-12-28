@@ -3,15 +3,7 @@
 import { DEEP_BY_PHASE, type InkPaw, type InkSide } from "./skeleton";
 import type { PieceSpec } from "../kit/atlas";
 import { alpha, tone } from "../kit/color";
-import {
-  inside,
-  layer,
-  line,
-  radial,
-  wash,
-  type Ctx,
-  type Stops,
-} from "../kit/brush";
+import { inside, layer, line, radial, wash, type Ctx } from "../kit/brush";
 import { outlineOf, rim, type Mass } from "../kit/mass";
 import { paintStar } from "../kit/star";
 import { VIEWS, type Vec } from "../kit/view";
@@ -47,6 +39,7 @@ import { paintPool, paintSlump } from "./melt";
 import { crescent } from "./moon";
 import { MOLTEN, type Materials } from "./palette";
 import { goldPieces } from "./gilt";
+import { paintAmberGlow, paintGoldGlow } from "./glow";
 import { paintPuddle } from "./puddle";
 
 /** What makes one design: its proportions. */
@@ -200,13 +193,6 @@ function paintCore(ctx: Ctx, open: number, m: Materials) {
   line(ctx, lens, m.dark, 3.4);
   line(ctx, lens, alpha(m.bright, 0.95), 1.5);
 }
-function paintGlow(ctx: Ctx, stops: Stops) {
-  ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 32, stops);
-  ctx.beginPath();
-  ctx.arc(0, 0, 32, 0, Math.PI * 2);
-  ctx.fill();
-}
-
 /** The chapters whose dark is painted into a body of their own. */
 export const DEEPENED = [2, 3];
 export const deepened = (view: number, phase: number) =>
@@ -392,30 +378,8 @@ function piecesOf(d: Measures): PieceSpec[] {
     false,
     SEE_THROUGH,
   );
-  add(
-    "glow_gold",
-    [-34, -34, 34, 34],
-    QUALITY.glow,
-    (c) =>
-      paintGlow(c, [
-        [0, "rgba(255,250,220,1)"],
-        [0.28, "rgba(255,214,91,0.7)"],
-        [1, "rgba(255,170,40,0)"],
-      ]),
-    false,
-  );
-  add(
-    "glow_amber",
-    [-34, -34, 34, 34],
-    QUALITY.glow,
-    (c) =>
-      paintGlow(c, [
-        [0, "rgba(255,226,140,1)"],
-        [0.3, "rgba(255,160,40,0.6)"],
-        [1, "rgba(255,110,20,0)"],
-      ]),
-    false,
-  );
+  add("glow_gold", [-34, -34, 34, 34], QUALITY.glow, paintGoldGlow, false);
+  add("glow_amber", [-34, -34, 34, 34], QUALITY.glow, paintAmberGlow, false);
   return out;
 }
 /** An ear grows out of the head all along its root. */

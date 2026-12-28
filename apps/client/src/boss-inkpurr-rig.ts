@@ -81,9 +81,24 @@ interface Rig {
   facing?: number;
   yaw: number;
   clock: number;
+  /** Where it was last frame, and how fast it goes (0 to 1), smoothed. */
+  was?: { x: number; y: number };
+  pace: number;
   trail: InkTrail;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
+/** The speed (px/s) of its full walk, and how quickly it falls into step. */
+const WALKS = 60,
+  EASES = 7;
+/** How fast it goes now: 0 still, 1 its full walk. */
+function paceOf(rig: Rig, { x, y }: { x: number; y: number }, dt: number) {
+  if (rig.was && dt > 0) {
+    const now = Math.hypot(x - rig.was.x, y - rig.was.y) / dt / WALKS;
+    rig.pace += (clamp(now) - rig.pace) * Math.min(1, dt * EASES);
+  }
+  rig.was = { x, y };
+  return rig.pace;
+}
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const INK_ATLAS = "inkpurr-atlas";
 type InkFrames = ReturnType<typeof paintInkAtlas>["frames"];
@@ -192,7 +207,11 @@ export function paintInkpurr(
   rig.yaw = turn.yaw;
   rig.clock = o.clock;
   const build = design()?.build,
-    cue: InkCue = { ...o, lavish: fxFor(scene).lavish },
+    cue: InkCue = {
+      ...o,
+      lavish: fxFor(scene).lavish,
+      pace: paceOf(rig, o, dt),
+    },
     P = inkPose(cue);
   build?.temper?.settle(P, cue);
   Object.assign(P, o.pose);
@@ -212,6 +231,7 @@ export function paintInkpurr(
       clock: o.clock,
       cheap: o.cheap,
       crowd: o.crowd,
+      light: fxFor(scene).density < 0.5,
       still: o.reduced,
       shadow,
     },
@@ -284,7 +304,8 @@ export function paintInkpurr(
     paw = at(placed.paw);
   const gem = placed.gem ?? placed.past?.gem,
     mouth = placed.mouth ?? placed.past?.mouth,
-    gaze = amid(placed.eyes) ?? gem;
+    // From behind: the way it looks past itself.
+    gaze = amid(placed.eyes) ?? placed.past?.gem ?? gem;
   if (build)
     standIn(rig.root, sheet, {
       boss: "gloomshade",
@@ -340,6 +361,7 @@ function createRig(
     frame: -1,
     yaw: 0,
     clock: 0,
+    pace: 0,
     trail: new InkTrail(),
   };
   group.set(key, rig);

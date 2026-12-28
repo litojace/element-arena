@@ -22,6 +22,8 @@ export interface Strips {
   cell: number;
   zoom: number;
   background: string;
+  /** From the pictures the game ships, not painted now (faster by far). */
+  shipped: boolean;
 }
 /** Steps before each picture, so what eases into its pose has. */
 const LEAD = 14;
@@ -46,7 +48,7 @@ export async function drawStrips(o: Strips) {
     scene: {
       preload(this: Phaser.Scene) {
         for (const look of o.looks) {
-          showDesign(look);
+          showDesign(look, o.shipped);
           for (const { form } of o.strips)
             queueBossPage(
               this,
@@ -93,7 +95,7 @@ export async function drawStrips(o: Strips) {
       for (const { strip, look, move, at, g } of cells) {
         // From a little before the move began, so its stride is where it would be.
         if (step > LEAD + Math.round(at / STEP)) continue;
-        showDesign(look);
+        showDesign(look, o.shipped);
         const angle = Math.PI / 2 - (strip.turn * Math.PI) / 180,
           t = Math.max(0, at - step * STEP),
           gone = -(move.speed ?? 0) * step * STEP;

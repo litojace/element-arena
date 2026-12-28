@@ -6,6 +6,7 @@ import {
 import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+import { INKPURR_A } from "../../../apps/client/src/boss-redesign/inkpurr/design-a";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
 import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/design-a";
@@ -19,6 +20,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   // own since (Cragmuff's first is gone from the code).
   a: {
     ...BOSSES_2_0,
+    gloomshade: INKPURR_A,
     tidewyrm: TIDELOTL_A,
     somnara: SNOOZAKU_A,
     prismatail: PRISMELL_A,
@@ -29,6 +31,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   crowned: { grumblecrag: CRAGMUFF_CROWNED },
   // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
   disco: { prismatail: BOSSES_2_0.prismatail },
+  // Inkpurr in its ink pot (docs/inkpurr-own-design/).
+  pot: { gloomshade: BOSSES_2_0.gloomshade },
   // Lumiwick as the balloon that toasts marshmallows (docs/bosses-own-design/lumiwick.md).
   balloon: { emberwing: BOSSES_2_0.emberwing },
   // Tidelotl as the crab king in a sandcastle (docs/bosses-own-design/).

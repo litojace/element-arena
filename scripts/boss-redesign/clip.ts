@@ -51,7 +51,7 @@ async function intoTheRaid(page: Page, name: string, look: string) {
         const { showDesign } = await import(
           `/@fs${root}/scripts/boss-redesign/page/designs.ts`
         );
-        showDesign(look);
+        showDesign(look, true);
       },
       { root, look },
     );

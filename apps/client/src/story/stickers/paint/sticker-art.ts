@@ -129,7 +129,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 1,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 62, y: 254, scale: 1.1, round: true });
+      keeperAt({ x: 86, y: 247, scale: 0.86, round: true });
       marks.steam(c, 188, 194, 22, 0.35);
     },
   },
@@ -222,9 +222,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 0,
     },
     draw(_c, _, keeperAt) {
-      for (const x of [80, 184])
-        keeperAt({ x, y: 172, scale: 0.72, alpha: 0.8 });
-      keeperAt({ x: 132, y: 220, scale: 1.12 });
+      for (const x of [88, 190])
+        keeperAt({ x, y: 162, scale: 0.62, alpha: 0.8 });
+      keeperAt({ x: 142, y: 222, scale: 1 });
     },
   },
   "c3-sneaky": {
@@ -317,18 +317,18 @@ export const STICKER_ART: Record<string, StickerArt> = {
     draw(c, [fawnfare], keeperAt) {
       const cragmuff = () =>
         keeperAt({
-          x: 114,
-          y: 208,
-          scale: 0.86,
+          x: 110,
+          y: 206,
+          scale: 0.7,
           round: true,
           without: /^leg/,
         });
       cragmuff();
-      fawn(c, fawnfare, { x: 170, y: 257.5, scale: 1.1, round: true });
+      fawn(c, fawnfare, { x: 168, y: 253, scale: 1, round: true });
       drawHuggingForeleg(c, {
-        shoulder: { x: 81, y: 182 },
-        elbow: { x: 97, y: 205 },
-        paw: { x: 135, y: 221 },
+        shoulder: { x: 82, y: 177 },
+        elbow: { x: 96, y: 206 },
+        paw: { x: 135, y: 220 },
         toes: 0.04,
       });
       // His wool again, over the top of that foreleg.

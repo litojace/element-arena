@@ -135,6 +135,10 @@ async function look(form: string, look: string, side: string) {
       }, process.cwd());
       if (!(await draw(page, false)))
         throw Error(`${name}: he casts no shadow there`);
+      // What blinks on the HUD between the two pictures is not his shadow.
+      await page.addStyleTag({
+        content: "body * { visibility: hidden } canvas { visibility: visible }",
+      });
       const without = await page.screenshot({ animations: "disabled" });
       writeFileSync(`${out}/${name}-without.png`, without);
       await draw(page, true);
