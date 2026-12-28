@@ -53,6 +53,8 @@ Every shot, from the stills on:
     head, neck, shoulders, torso, hip, arms, legs and tail are: seen, or hidden
     by what. What is seen joins the piece before it; a part neither seen nor
     hidden is a fault. Fill it again for every cut.
+  - `check-order.mts`, `check-build.mts` and `check-steps.mts` do not measure
+    one who lies over the lid (`overLid`): look at that pose by eye, at 3x.
   - Whoever is half behind something gets the whole body drawn once, to prove
     the pose: `stills.mts <folder> --construction <when>`.
   - In profile an arm is shorter than the snout is long: what it holds out is
