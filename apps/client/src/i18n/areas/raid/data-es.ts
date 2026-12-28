@@ -296,7 +296,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.epithet": "El rey del pilar roto",
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
-    "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó atascada entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
+    "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
   "raid.info.tidewyrm.epithet": "La marea que sube",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":
