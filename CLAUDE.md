@@ -486,6 +486,11 @@ the side and the back. What is already in the game stays as it is.
   crossing at 3x, and in motion check that the order never flips by itself.
 - **Moving too.** Look at a run, a jump, sitting down and falling frame by
   frame: joints stay on the body, nothing stretches, weight goes to a foot.
+- **Bosses have no pointed teeth** (owner, 27 Dec, on the angry ram: "có răng
+  nanh nhìn hơi sợ", then "Mấy boss kia có răng nhọn thì cũng bỏ luôn nha").
+  No fang or spike in any mood, view, skill, poster or sticker. Anger shows in
+  the brows, eyes, cheeks, nose, pose and body; where teeth help, a flat row
+  with rounded corners.
 - **Check** at 3x with the construction lines drawn on top, today beside new,
   before the owner sees it. Where a script draws the body, let a test measure
   the joints and lengths. A body without legs or arms (a lantern, a snail)
