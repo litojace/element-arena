@@ -78,9 +78,9 @@ const autograph: ComicPanel = {
     {
       who: "gilt",
       line: "story.ch5.photo.autograph",
-      left: 34,
-      right: 8,
-      top: 5,
+      left: 46,
+      right: 20,
+      top: 2,
       at: 1500,
     },
   ],
