@@ -1,5 +1,6 @@
-// The current that leaps from one umbrella's tip to the other's (canvas): a
-// forked bolt, gold at Fizz's end and blue at Crackle's, white where they meet.
+// The current that leaps from one umbrella's tip to the other's (canvas): one
+// white-hot trunk with thin branches, its glow gold at Fizz's end and blue at
+// Crackle's. No edge of its own: only light.
 import type { See, Vec } from "../../poster";
 
 type Spot = { x: number; y: number };
@@ -8,122 +9,138 @@ const dice = (n: number) => {
   const v = Math.sin(n * 57.3 + 8.1) * 43758.5453;
   return (v - Math.floor(v)) * 2 - 1;
 };
-const GOLD = "#ffa414",
-  BLUE = "#2a86ff",
-  HEART = "#fffdf0";
-/** The bolts between the tips: how far each bows aside, of the way, and its width. */
-const STRANDS = [
-  { bow: 0.04, wide: 0.3 },
-  { bow: -0.2, wide: 0.13 },
+/** From the middle of a tip's ball to where the trunk leaves it, in scene units. */
+const BALL = 0.13;
+/** The trunk's joints: how far along it, how far aside (of the way), how wide (scene units). */
+const TRUNK = [
+  [0, 0, 0.09],
+  [0.13, 0.1, 0.21],
+  [0.24, -0.05, 0.25],
+  [0.42, 0.1, 0.19],
+  [0.55, -0.07, 0.27],
+  [0.7, 0.06, 0.18],
+  [0.84, -0.06, 0.25],
+  [1, 0, 0.09],
 ] as const;
-/** Forks off the first bolt: where along it, which way (degrees off its own), how long. */
-const FORKS = [
-  { at: 0.23, turn: -74, long: 1.0 },
-  { at: 0.34, turn: 80, long: 1.5 },
-  { at: 0.56, turn: -96, long: 1.25 },
-  { at: 0.78, turn: 98, long: 1.3 },
+/** Branches: from which joint, which way (degrees off the trunk's own), how long, how wide. */
+const BRANCHES = [
+  { joint: 1, turn: -66, long: 1.05, wide: 0.085 },
+  { joint: 2, turn: 74, long: 1.35, wide: 0.1 },
+  { joint: 4, turn: -72, long: 1.2, wide: 0.1 },
+  { joint: 5, turn: 78, long: 1.1, wide: 0.09 },
+  { joint: 6, turn: -104, long: 0.8, wide: 0.075 },
 ] as const;
-const JOINTS = 9;
-function jagged(a: Spot, b: Spot, bow: number, rough: number, seed: number) {
-  return Array.from({ length: JOINTS + 1 }, (_, i): Spot => {
-    const k = i / JOINTS,
-      free = Math.sin(k * Math.PI),
-      aside =
-        free * bow + (i % JOINTS ? rough * 1.5 * dice(seed + i * 3.7) : 0);
-    return {
-      x: a.x + (b.x - a.x) * k - (b.y - a.y) * aside,
-      y: a.y + (b.y - a.y) * k + (b.x - a.x) * aside,
-    };
-  });
+interface Joint extends Spot {
+  wide: number;
 }
-/** A bolt as a shape: full where it starts, a point where `fades` lets it end. */
-function bolt(spots: Spot[], wide: number, fades: boolean) {
+function shapeOf(joints: Joint[]) {
   const left: Spot[] = [],
     right: Spot[] = [];
-  spots.forEach((spot, i) => {
-    const from = spots[Math.max(0, i - 1)],
-      to = spots[Math.min(spots.length - 1, i + 1)],
+  joints.forEach(({ x, y, wide }, i) => {
+    const from = joints[Math.max(0, i - 1)],
+      to = joints[Math.min(joints.length - 1, i + 1)],
       long = Math.hypot(to.x - from.x, to.y - from.y) || 1,
-      half = (wide / 2) * (fades ? 1 - i / (spots.length - 1) : 1),
-      [nx, ny] = [
-        (-(to.y - from.y) / long) * half,
-        ((to.x - from.x) / long) * half,
-      ];
-    left.push({ x: spot.x + nx, y: spot.y + ny });
-    right.unshift({ x: spot.x - nx, y: spot.y - ny });
+      nx = (-(to.y - from.y) / long) * (wide / 2),
+      ny = ((to.x - from.x) / long) * (wide / 2);
+    left.push({ x: x + nx, y: y + ny });
+    right.unshift({ x: x - nx, y: y - ny });
   });
   const shape = new Path2D();
   for (const { x, y } of [...left, ...right]) shape.lineTo(x, y);
   shape.closePath();
   return shape;
 }
+/** Thinner and thinner, with a jag at each joint, to a point. */
+function branch(
+  from: Spot,
+  way: number,
+  long: number,
+  wide: number,
+  seed: number,
+) {
+  const many = 6;
+  return Array.from({ length: many + 1 }, (_, i): Joint => {
+    const k = i / many,
+      aside = i ? long * 0.1 * dice(seed + i * 5.3) * (i % 2 ? 1 : -1) : 0;
+    return {
+      x: from.x + Math.cos(way) * long * k - Math.sin(way) * aside,
+      y: from.y + Math.sin(way) * long * k + Math.cos(way) * aside,
+      wide: wide * (1 - k * 0.94),
+    };
+  });
+}
+/** `tips`: the middles of the two balls. */
 export function current(
   c: CanvasRenderingContext2D,
   see: See,
-  [fizz, crackle]: readonly [Vec, Vec],
+  tips: readonly [Vec, Vec],
 ) {
-  const a = see(fizz),
-    b = see(crackle),
-    unit = (a.unit + b.unit) / 2,
-    middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-    halo = ({ x, y }: Spot, r: number, inner: string, outer: string) => {
-      const g = c.createRadialGradient(x, y, 0, x, y, r * unit);
-      g.addColorStop(0, inner);
-      g.addColorStop(1, outer);
-      c.fillStyle = g;
-      c.fillRect(x - r * unit, y - r * unit, 2 * r * unit, 2 * r * unit);
-    },
-    own = c.createLinearGradient(a.x, a.y, b.x, b.y);
-  own.addColorStop(0, GOLD);
-  own.addColorStop(0.46, "#ffd05a");
-  own.addColorStop(0.54, "#7cc4ff");
-  own.addColorStop(1, BLUE);
+  const [p, q] = tips.map(see),
+    unit = (p.unit + q.unit) / 2,
+    way = Math.atan2(q.y - p.y, q.x - p.x),
+    off = { x: Math.cos(way) * BALL * unit, y: Math.sin(way) * BALL * unit },
+    a = { x: p.x + off.x, y: p.y + off.y },
+    b = { x: q.x - off.x, y: q.y - off.y },
+    trunk = TRUNK.map(([k, aside, wide]): Joint => ({
+      x: a.x + (b.x - a.x) * k - (b.y - a.y) * aside,
+      y: a.y + (b.y - a.y) * k + (b.x - a.x) * aside,
+      wide: wide * unit,
+    })),
+    shapes = [
+      shapeOf(trunk),
+      ...BRANCHES.map(({ joint, turn, long, wide }, i) =>
+        shapeOf(
+          branch(
+            trunk[joint],
+            way + (turn * Math.PI) / 180,
+            long * unit,
+            wide * unit,
+            20 + i * 9,
+          ),
+        ),
+      ),
+    ],
+    glows = c.createLinearGradient(a.x, a.y, b.x, b.y);
+  glows.addColorStop(0, "#ff9d14");
+  glows.addColorStop(0.44, "#ffb93c");
+  glows.addColorStop(0.56, "#4aa2ff");
+  glows.addColorStop(1, "#1f78ff");
   c.save();
   c.globalCompositeOperation = "screen";
-  halo(middle, 2.6, "rgb(255 250 226 / 0.55)", "rgb(190 210 255 / 0)");
-  halo(a, 1.1, "rgb(255 214 110 / 0.8)", "rgb(255 180 60 / 0)");
-  halo(b, 1.1, "rgb(150 214 255 / 0.8)", "rgb(80 150 255 / 0)");
-  c.restore();
-  const main = jagged(a, b, STRANDS[0].bow, 0.1, 2),
-    along = Math.atan2(b.y - a.y, b.x - a.x),
-    bolts = [
-      ...STRANDS.map(({ bow, wide }, i) => ({
-        spots: i ? jagged(a, b, bow, 0.07, 11 * i + 5) : main,
-        wide,
-        fades: false,
-      })),
-      ...FORKS.map(({ at, turn, long }, i) => {
-        const from = main[Math.round(at * JOINTS)],
-          way = along + (turn * Math.PI) / 180,
-          to = {
-            x: from.x + Math.cos(way) * long * unit,
-            y: from.y + Math.sin(way) * long * unit,
-          };
-        return {
-          spots: jagged(from, to, 0, 0.1, 40 + i * 9),
-          wide: 0.17,
-          fades: true,
-        };
-      }),
-    ];
-  c.save();
-  c.lineJoin = "round";
-  // Its glow, its color, its white heart.
-  for (const { spots, wide, fades } of bolts) {
-    c.save();
-    c.shadowColor = "rgb(255 244 214 / 0.9)";
-    c.shadowBlur = 0.22 * unit;
-    c.fillStyle = own;
-    c.fill(bolt(spots, wide * unit, fades));
-    c.restore();
+  // Wide and faint first, then close and strong.
+  for (const [blur, grown] of [
+    [0.42, 0.34],
+    [0.16, 0.16],
+    [0.06, 0.05],
+  ]) {
+    c.filter = `blur(${blur * unit}px)`;
+    c.fillStyle = c.strokeStyle = glows;
+    c.lineJoin = "round";
+    c.lineWidth = grown * unit;
+    for (const shape of shapes) {
+      c.fill(shape);
+      c.stroke(shape);
+    }
   }
-  c.fillStyle = HEART;
-  for (const { spots, wide, fades } of bolts)
-    c.fill(bolt(spots, wide * 0.52 * unit, fades));
   c.restore();
   c.save();
+  c.filter = `blur(${0.012 * unit}px)`;
+  c.fillStyle = "#fffef6";
+  for (const shape of shapes) c.fill(shape);
+  c.restore();
+  // Each ball takes it: a small bright star of its own color.
+  c.save();
   c.globalCompositeOperation = "screen";
-  for (const tip of [a, b])
-    halo(tip, 0.34, "rgb(255 255 250 / 1)", "rgb(255 250 230 / 0)");
+  for (const [{ x, y }, color] of [
+    [a, "255 206 110"],
+    [b, "150 206 255"],
+  ] as const) {
+    const g = c.createRadialGradient(x, y, 0, x, y, 0.8 * unit);
+    g.addColorStop(0, "rgb(255 255 250 / 1)");
+    g.addColorStop(0.22, `rgb(${color} / 0.75)`);
+    g.addColorStop(1, `rgb(${color} / 0)`);
+    c.fillStyle = g;
+    c.fillRect(x - unit, y - unit, 2 * unit, 2 * unit);
+  }
   c.restore();
 }

@@ -2,6 +2,7 @@
 // and half blue, turning round the current between the two tips; wet slate
 // under it, copper let into the stone, and four conductors drawing lightning.
 import { JOINTS } from "./bolts";
+import { WHEEL } from "./wheel";
 
 const PYLONS = 4;
 
@@ -13,8 +14,8 @@ const vec3 SLATE = vec3(0.25, 0.27, 0.34), COPPER = vec3(0.80, 0.42, 0.24);
 /** The middle of the current between the two tips. */
 uniform vec3 uGap;
 uniform vec3 uWheel;
-/** On the floor: the middle of Fizz's shade, and of Crackle's puddle. */
-uniform vec3 uShade, uPuddle;
+/** On the floor: the middle of Fizz's shade, and where Crackle's crook stands. */
+uniform vec3 uShade, uFoot;
 vec3 sided(float g, vec3 gold, vec3 blue) { return mix(blue, gold, g); }
 `;
 const BOLTS = /* glsl */ `
@@ -39,46 +40,6 @@ vec4 lightning(vec3 from, vec3 way, float far, out vec3 halo) {
     halo = max(halo, own * 0.80 * exp(-d / (wide * 4.6)));
   }
   return c;
-}
-`;
-const CLOUDS = /* glsl */ `
-/** The storm: a wheel of cloud standing behind the ring, its hub behind the spark. */
-vec2 round_(vec3 p) { vec2 at = p.xy - uWheel.xy; return vec2(length(at), atan(at.y, at.x)); }
-float storm(vec3 p) {
-  vec2 at = p.xy - uWheel.xy; float r = length(at);
-  // It opens toward the hub, and leans over us above.
-  float wall = uWheel.z + 9.0 * exp(-r * r * 0.012) - 0.16 * r - p.z;
-  if (wall > 9.0) return wall - 6.0;
-  float a = atan(at.y, at.x), wound = a + 2.3 * log(r + 1.5);
-  float band = sin(wound * 3.0) * 0.5 + 0.5;
-  // Heads long the way it turns.
-  vec3 q = vec3(turn(1.15 * log(r + 1.5)) * at, p.z);
-  float grows = 0.45 + 0.55 * smoothstep(1.0, 14.0, r);
-  float d = wall - grows * (2.6 * band * band + 6.6 * heads(q * 0.125) + 2.5 * heads(q * 0.30) + 0.55 * heads(q * 0.75));
-  return d * 0.5;
-}
-vec3 stormFacing(vec3 p) {
-  vec2 e = vec2(0.16, -0.16);
-  return normalize(e.xyy * storm(p + e.xyy) + e.yyx * storm(p + e.yyx) + e.yxy * storm(p + e.yxy) + e.xxx * storm(p + e.xxx));
-}
-/** 1 on the gold half, 0 on the blue: the halves curl into each other at the hub. */
-float gilt(vec3 p) {
-  vec2 to = round_(p);
-  float a = to.y + 1.25 * log((to.x + 1.5) / 13.0) - 0.10;
-  float torn = 0.16 * (heads(p * 0.24) - 0.4);
-  return smoothstep(0.10, -0.10, cos(a) + torn);
-}
-vec3 stormColor(vec3 p, vec3 n) {
-  float g = gilt(p); vec2 to = p.xy - uWheel.xy; float r = length(to);
-  // Lit from the hub outward, and a little by its own lightning from above.
-  float hub = clamp(dot(n, normalize(vec3(-to, -7.0))) * 0.85 + 0.15, 0.0, 1.0) * exp(-r * 0.050);
-  float above = clamp(n.y, 0.0, 1.0) * 0.20;
-  float light = clamp(hub * 1.12 + above + 0.02, 0.0, 1.0), tone = mix(light, stepped(light, 6.0), 0.55);
-  vec3 c = mix(sided(g, GOLD_DEEP, BLUE_DEEP), sided(g, GOLD_MID, BLUE_MID), smoothstep(0.0, 0.46, tone));
-  c = mix(c, sided(g, GOLD_LIT, BLUE_LIT), smoothstep(0.44, 0.88, tone));
-  c = mix(c, WHITE_HOT, 0.85 * smoothstep(0.70, 0.98, tone));
-  // Violet in the deepest folds, so neither half goes to mud.
-  return c + vec3(0.06, 0.02, 0.10) * (1.0 - tone);
 }
 `;
 const RING = /* glsl */ `
@@ -155,19 +116,10 @@ Seen world(vec3 from, vec3 way, float start) {
     t += d.x;
     if (t > 40.0) break;
   }
-  if (!met) {
-    t = 18.0;
-    for (int i = 0; i < 150; i++) {
-      vec3 p = from + way * t; float d = storm(p);
-      if (d < 0.0010 * t) {
-        vec3 n = stormFacing(p), c = stormColor(p, n);
-        float air = 0.75 * smoothstep(5.0, -3.0, p.y);
-        s = Seen(mix(c, horizon(way), air), 0.35 * smoothstep(0.86, 1.0, min(c.r, c.b)), vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, 10.0);
-        break;
-      }
-      t += d;
-      if (t > 75.0) break;
-    }
+  if (!met && way.z > 0.02) {
+    t = (uWheel.z - from.z) / way.z;
+    vec3 p = from + way * t;
+    s = Seen(mix(wheel(p.xy - uWheel.xy), horizon(way), 0.70 * smoothstep(8.0, -4.0, p.y)), 0.0, vec3(0.0), t, -1.0);
   }
   vec3 halo; vec4 bolt = lightning(from, way, s.far, halo);
   s.color = screened(s.color, halo);
@@ -195,7 +147,7 @@ Seen scene(vec3 from, vec3 way) {
   vec2 at = p.xz - vec2(0.0, 5.0); float r = length(at);
   Seen s = world(from, way, 1.0);
   if (far > 1e3 || r > EDGE || s.far < far) return s;
-  float px = far * 0.0006 / max(-way.y, 0.02), a = atan(at.x, at.y);
+  float px = far * 0.0006 / max(-way.y, 0.02), a = atan(at.x, at.y) + 0.17;
   // Slabs round the ring, copper let in, and pools where the stone has sunk.
   float row = floor(r / 2.4), many = 10.0 + 4.0 * row, across = abs(fract(a / 6.28318 * many + row * 0.5) - 0.5);
   float gap = min((0.5 - across) / many * 6.28318 * r, 1.2 - abs(fract(r / 2.4) - 0.5) * 2.4);
@@ -205,14 +157,14 @@ Seen scene(vec3 from, vec3 way) {
   copper = min(copper, max(abs(r - 6.65) - 0.2, (abs(fract(a * 5.7296) - 0.5) - 0.12) * r * 0.17));
   float inlay = smoothstep(0.07 + px, 0.04, copper) * min(1.0, 0.09 / px);
   float pool = smoothstep(0.47, 0.53, fbm2(p.xz * 0.34 + 3.0));
-  vec2 out_ = (p.xz - uPuddle.xz) * vec2(1.0, 1.35);
-  float shore = length(out_) - 2.05 - 0.55 * (fbm2(p.xz * 0.9 + 6.0) - 0.5), wet = smoothstep(0.05, -0.05, shore);
+  vec2 out_ = p.xz - uFoot.xz, wide = p.xz - uFoot.xz - vec2(0.15, -0.35);
+  float shore = length(wide * vec2(1.0, 1.05)) - 2.25 - 0.55 * (fbm2(p.xz * 0.9 + 6.0) - 0.5), wet = smoothstep(0.05, -0.05, shore);
   float ripple = 0.5 + 0.5 * sin(length(out_) * 11.0);
   pool = max(pool, wet);
   float g = smoothstep(1.6, -1.6, p.x + 0.8 * (fbm2(p.zz * 0.6) - 0.5));
   vec3 own = SLATE * 0.62 * (0.7 + 0.5 * hash2(vec2(row, mod(floor(a / 6.28318 * many + row * 0.5), many)))) * (0.8 + 0.4 * fbm2(p.xz * 2.5));
   own = mix(own, COPPER * 0.8, inlay);
-  vec2 tip = rings(p.xz) * 0.035 * pool + normalize(out_ + 1e-4) * cos(length(out_) * 11.0) * 0.05 * wet + (vec2(noise2(p.xz * 3.0), noise2(p.xz * 3.0 + 9.0)) - 0.5) * mix(0.16, 0.012, pool);
+  vec2 tip = rings(p.xz) * 0.035 * pool + normalize(out_ + 1e-4) * cos(length(out_) * 11.0) * 0.014 * exp(-length(out_) * 0.7) * wet + (vec2(noise2(p.xz * 3.0), noise2(p.xz * 3.0 + 9.0)) - 0.5) * mix(0.16, 0.012, pool);
   vec3 n = normalize(vec3(tip.x, 1.0, tip.y)), back = reflect(way, n); back.y = abs(back.y);
   Seen m = world(p + vec3(0, 0.02, 0), back, 0.05);
   vec3 mirrored = m.color;
@@ -229,31 +181,47 @@ Seen scene(vec3 from, vec3 way) {
   c = mix(c, c * 0.55 + vec3(0.07, 0.26, 0.62), 0.55 * wet);
   c += BLUE_LIT * 0.55 * smoothstep(0.075, 0.0, abs(shore)) * (0.5 + 0.5 * smoothstep(0.3, -0.6, tip.y * 20.0));
   c += BLUE_LIT * wet * (0.10 + 0.40 * pow(clamp(ripple, 0.0, 1.0), 3.0) * smoothstep(-0.02, -0.4, shore));
+  c *= 1.0 - 0.80 * smoothstep(0.62, 0.12, length(out_ * vec2(1.0, 1.7)));
   // Fizz is in the air: his shade lies apart from him, soft.
   vec2 under = (p.xz - uShade.xz) / vec2(2.9, 1.3);
-  c *= 1.0 - 0.72 * smoothstep(1.0, 0.35, length(under));
+  c *= 1.0 - 0.80 * smoothstep(1.0, 0.35, length(under));
   c = mix(c, horizon(vec3(way.x, 0.0, way.z)) * 0.8, 0.5 * smoothstep(14.0, 34.0, far));
   return Seen(c, m.glow * shine * 0.5, vec3(0.0, 1.0, 0.0), far, 20.0);
 }
 `;
-export const SCENE = COLORS + BOLTS + CLOUDS + RING + WORLD;
+export const SCENE = COLORS + BOLTS + WHEEL + RING + WORLD;
 
-/** The spark is their key light; each takes the other's half on its far edge. */
+/** The current is their key light; each takes the other's half on its far edge. */
 export const LIT = /* glsl */ `
 uniform vec3 uGap;
+/** On Fizz's dome and Crackle's cone: how far round it is (-1 to 1), and 1 on its cloth, clear of its face. */
+vec2 onCloth(int i, vec2 uv) {
+  bool gold = i == 0;
+  vec2 to = gold ? (uv - vec2(0.55, 0.58)) / vec2(0.33, 0.24) : (uv - vec2(0.60, 0.50)) / vec2(0.34, 0.17);
+  float up = gold ? (uv.y - 0.36) / 0.49 : (uv.y - 0.28) / 0.60, wide = gold ? 0.5 * sqrt(max(0.02, 1.0 - up * up)) : 0.06 + 0.42 * pow(max(0.0, 1.0 - up), 0.62);
+  return vec2(clamp((uv.x - (gold ? 0.5 : 0.54)) / wide, -1.0, 1.0), smoothstep(0.85, 1.2, length(to)) * smoothstep(0.0, 0.1, up) * smoothstep(1.0, 0.92, up));
+}
 vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
   vec3 here = uBossAt[i] + uBossRight[i] * (uv.x * 2.0 - 1.0) + uBossUp[i] * (uv.y * 2.0 - 1.0);
   vec3 to = uGap + vec3(0.0, 0.0, -1.2) - here; float far = length(to);
-  vec2 onPicture = vec2(dot(to, normalize(uRight)), dot(to, normalize(uUp)));
+  vec2 onPicture = vec2(dot(to, normalize(uRight)), dot(to, normalize(uUp))), toward2 = normalize(onPicture);
   float toward = dot(n, normalize(vec3(onPicture, 1.6)));
-  float key = clamp(toward * 0.5 + 0.5, 0.0, 1.0) * (0.62 + 0.5 * exp(-far * 0.38));
+  float key = clamp(toward * 0.5 + 0.5, 0.0, 1.0) * (0.60 + 0.62 * exp(-far * 0.30));
   bool gold = i == 0;
-  vec3 shade = gold ? vec3(0.84, 0.64, 0.50) : vec3(0.62, 0.68, 0.94);
-  vec3 c = own * mix(shade, (gold ? vec3(1.12, 1.10, 1.06) : vec3(1.30, 1.28, 1.16)), stepped(key * 1.25, 7.0));
+  vec3 shade = gold ? vec3(0.80, 0.58, 0.46) : vec3(0.44, 0.50, 0.86);
+  vec3 c = own * mix(shade, gold ? vec3(1.12, 1.10, 1.06) : vec3(1.42, 1.38, 1.22), smoothstep(0.12, 0.92, key));
+  // Its cloth gives between the ribs, and Crackle's is wet: a shine runs down two of his panels.
+  vec2 cloth = onCloth(i, uv); float round_ = asin(cloth.x) * 1.2732, fold = cos(round_ * 6.28318), cool = gold ? step(own.b, own.r) : step(own.r + 0.12, own.b);
+  c *= 1.0 + (gold ? 0.085 : 0.13) * fold * cloth.y * cool;
+  if (!gold) {
+    float run = 0.05 * (noise2(uv * vec2(3.0, 9.0)) - 0.5), wet = smoothstep(0.075, 0.0, abs(round_ + 0.92 + run)) + 0.6 * smoothstep(0.05, 0.0, abs(round_ - 0.52 + run));
+    c += vec3(0.62, 0.84, 1.0) * wet * smoothstep(0.30, 0.62, noise2(uv * vec2(5.0, 7.0) + 2.0)) * cloth.y * cool * 0.55;
+  }
   float rim = pow(1.0 - n.z, 1.4);
-  c += vec3(0.30, 0.62, 1.0) * rim * clamp(gold ? -n.y * 0.8 + n.x * 0.5 : n.x, 0.0, 1.0) * 0.62;
-  c += vec3(1.0, 0.70, 0.26) * rim * clamp(gold ? -n.x * 0.9 : -n.x * 0.4 - n.y * 0.7, 0.0, 1.0) * 0.6;
-  c += WHITE_HOT_ * rim * clamp(dot(n.xy, normalize(onPicture)), 0.0, 1.0) * exp(-far * 0.55) * 1.1;
+  c += vec3(0.30, 0.62, 1.0) * rim * clamp(gold ? -n.y * 0.8 + n.x * 0.5 : n.x, 0.0, 1.0) * 0.55;
+  c += vec3(1.0, 0.70, 0.26) * rim * clamp(gold ? -n.x * 0.9 : -n.x * 0.4 - n.y * 0.7, 0.0, 1.0) * 0.5;
+  // The edge that faces the current.
+  c += (gold ? vec3(1.0, 0.95, 0.78) : vec3(0.72, 0.90, 1.0)) * rim * pow(clamp(dot(normalize(n.xy + 1e-4), toward2), 0.0, 1.0), 1.5) * exp(-far * 0.26) * 1.7;
   return mix(c, own * 1.12, shines * 0.7);
 }
-`.replace("WHITE_HOT_", "vec3(1.0, 0.985, 0.90)");
+`;

@@ -5,7 +5,19 @@ const dice = (n: number) => {
 };
 /** Drops a square of the picture's height. */
 const DROPS = 150;
-export function rain(c: CanvasRenderingContext2D, [w, h]: [number, number]) {
+/** How far aside it is blown for each unit it falls, to the left: the way the wheel turns. */
+export const SLANT = 0.34;
+/** A round place no streak crosses, so a face stays clear: in the canvas's pixels. */
+export interface Clear {
+  x: number;
+  y: number;
+  r: number;
+}
+export function rain(
+  c: CanvasRenderingContext2D,
+  [w, h]: [number, number],
+  clear: readonly Clear[],
+) {
   const { width, height } = c.canvas,
     many = Math.round((DROPS * w) / h);
   c.save();
@@ -13,11 +25,17 @@ export function rain(c: CanvasRenderingContext2D, [w, h]: [number, number]) {
   c.lineCap = "round";
   for (let i = 0; i < many; i++) {
     const near = dice(i) ** 2.2,
-      x = dice(i + 500) * width * 1.1,
+      x = dice(i + 500) * width * 1.25,
       y = dice(i + 900) * height * 1.1 - height * 0.08,
       long = height * (0.025 + 0.085 * near),
-      end = { x: x - long * 0.2, y: y + long },
-      streak = c.createLinearGradient(x, y, end.x, end.y),
+      end = { x: x - long * SLANT, y: y + long },
+      crosses = clear.some(
+        (o) =>
+          Math.hypot(o.x - (x + end.x) / 2, o.y - (y + end.y) / 2) <
+          o.r + long / 2,
+      );
+    if (crosses) continue;
+    const streak = c.createLinearGradient(x, y, end.x, end.y),
       tint = x < width / 2 ? "255 226 170" : "190 222 255";
     streak.addColorStop(0, `rgb(${tint} / 0)`);
     streak.addColorStop(1, `rgb(${tint} / ${0.16 + 0.3 * near})`);
