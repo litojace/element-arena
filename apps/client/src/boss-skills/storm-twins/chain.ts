@@ -12,10 +12,9 @@ import {
   between,
   feetOf,
   isBlue,
-  plugOf,
+  chestOf,
   rimOf,
   SWING,
-  swingOf,
   type Point,
 } from "./twins";
 import { struckEdge } from "../../ultimate-fx/floor-edge";
@@ -48,7 +47,7 @@ function ringOf(stage: Stage) {
   const rim = rimOf(stage);
   return rim
     ? { up: rim.up, wide: rim.wide + PAST }
-    : { up: swingOf(stage), wide: 60 };
+    : { up: chestOf(stage), wide: 60 };
 }
 /** Where a throw towards `to` leaves the twin at `at`: off its rim, on that side. */
 function leaves(stage: Stage, at: Point, to: Point): Node {
@@ -60,7 +59,7 @@ function leaves(stage: Stage, at: Point, to: Point): Node {
         y: at.y + Math.max(0, Math.sin(way)) * SWING,
         up: rim.up,
       }
-    : { ...at, up: plugOf(stage) };
+    : { ...at, up: chestOf(stage) };
 }
 export function chainWarning(stage: Stage, w: RaidWarning) {
   const k = stage.progress(w),
@@ -99,11 +98,13 @@ function lying(a: Point, b: Point, down: number) {
   return seen > 1 ? Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / seen) : 1;
 }
 function throwLinks(stage: Stage, [from, to]: [Node, Point], blue: boolean) {
-  const plug = from.up;
   layAlong(
     stage,
-    nodesBetween(from, to, PITCH * 1.35 * lying(from, to, plug - HIGH), (k) =>
-      mix(plug, HIGH, k),
+    nodesBetween(
+      from,
+      to,
+      PITCH * 1.35 * lying(from, to, from.up - HIGH),
+      (k) => mix(from.up, HIGH, k),
     ),
     REACH,
     linkOf(blue),

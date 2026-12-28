@@ -96,9 +96,7 @@ const design = () => bossRedesignOf("storm-twins");
 export const twinsCastShade = () => !!design()?.build.shade;
 /** Is a redesign's Fizz on Crackle now, and so drawn over him? */
 export function twinsJoin(cue: JoinCue) {
-  const joins = design()?.build.joins;
-  if (!cue.partner || !joins) return false;
-  return joins === true ? cue.dead : joins(cue);
+  return !!cue.partner && !!design()?.build.joins?.(cue);
 }
 const designPage = (): DesignPage | undefined => {
   const drawn = design();
@@ -119,6 +117,8 @@ export const queueAtlas = (scene: Phaser.Scene) => {
 /** Have a redesign's page ready, in the raid room (today's paints in no time). */
 export const prepaintAtlas = () => {
   const page = designPage();
+  if (page) keepPage(page);
+};
 /**
  * Their art made ready for a scene that has no loading screen of its own (a
  * story comic): what it resolves to puts it in the scene.
@@ -130,8 +130,6 @@ export async function readyAtlas() {
     prewarmAtlas(scene, 1);
   };
 }
-  if (page) keepPage(page);
-};
 interface Sheet {
   key: string;
   /** A piece's texture pixels per world pixel, and where in it its own (0, 0) is, 0..1. */
@@ -307,7 +305,7 @@ export function paintVectorTwin(
       y: head.y + from.x * s + from.y * c,
     };
   };
-  const plug = build?.plug?.(twin, rig.yaw + P.yaw),
+  const tip = build?.tip?.(twin),
     rim = build?.rim?.(twin),
     crook = build?.crook?.(twin, P, rig.yaw + P.yaw);
   // the open weak point's ring, as every boss shows it
@@ -333,7 +331,7 @@ export function paintVectorTwin(
     {
       head,
       core,
-      plug: plug && placeOf(plug),
+      tip: tip && placeOf(tip),
       rim: rim && { ...placeOf(rim), wide: rim.wide * S },
       crook: crook && placeOf(crook),
       facing: turn.facing,

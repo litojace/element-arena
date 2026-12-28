@@ -210,12 +210,6 @@ export interface TwinPose {
   stir?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
-  /** A redesign's Fizz is in Crackle's outlet. */
-  plugged?: boolean;
-  /** How far a redesign's body lies on its side, its cords on the floor (0-1). */
-  trails?: number;
-  /** How far a redesign's Fizz has its free arm up, waving (0-1). */
-  wave?: number;
   /** How a redesign's umbrella carries itself. */
   umbrella?: Umbrella;
 }

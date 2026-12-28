@@ -411,7 +411,7 @@ export const CORE = 1.06;
 export const PARTS: Omit<TwinBuild, "temper"> = {
   core: CORE,
   shade: CAST,
-  plug: (twin) => TIP[twin],
+  tip: (twin) => TIP[twin],
   rim: (twin) => RIMS[twin],
   crook: crookOf,
   behind(stage) {
