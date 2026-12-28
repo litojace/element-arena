@@ -243,7 +243,7 @@ describe("the rope and the chain on twins that lean", () => {
         {
           head: { x: points[i].x, y: 340 },
           core: { x: points[i].x, y: 400 },
-          plug: { x: points[i].x, y: 230 },
+          tip: { x: points[i].x, y: 230 },
           crook: { x: points[i].x + off, y: 445 },
           rim: { x: points[i].x, y: 380, wide: 50 },
           facing: 0,

@@ -13,8 +13,8 @@ const WHITE = 0xffffff,
   AMBER = 0xffc987;
 /** A twin that is down is half gone; a solid thing would show its pole, so it is whole by then. */
 const WHOLE = 0.5;
-/** How high Fizz hops, how often (rad/s), and what an angry one adds. */
-const HOPS = { high: 9, pace: 4.2, angry: 1.25 };
+/** How high Fizz hops, how often (rad/s), and how much higher in the last chapter, as it turns. */
+const HOPS = { high: 9, pace: 4.2, angry: 0.25 };
 /** How far into reaching for her he snaps shut. */
 const SHUTS = 0.3;
 
@@ -63,6 +63,8 @@ export const TEMPER: TwinTemper = {
 };
 /** Off the floor by its own hop and its attack's leap, never into it. */
 function lift(q: TwinPose, u: Umbrella, c: TwinCue) {
+  // Up in the air it only bobs: there is no floor to hop on.
+  if (q.aloft) return;
   const sunk = c.stance?.sunk ?? 0,
     bob = twinIdle(c.twin, c.clock, c.phase, c.reduced).dy,
     leap = Math.max(0, q.dy + (c.stance?.depth ?? 0) * sunk - bob * (1 - sunk)),
@@ -71,7 +73,7 @@ function lift(q: TwinPose, u: Umbrella, c: TwinCue) {
       c.twin || c.reduced || !awake
         ? 0
         : HOPS.high *
-          (q.phase === 3 ? HOPS.angry : 1) *
+          (1 + (q.phase === 3 ? HOPS.angry * q.turned! : 0)) *
           Math.abs(Math.sin(c.clock * HOPS.pace));
   u.hop = hop;
   q.dy = q.gray > 0.5 ? 0 : leap + hop;
