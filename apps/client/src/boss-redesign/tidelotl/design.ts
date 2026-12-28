@@ -3,12 +3,12 @@
 import type { PieceSpec } from "../kit/atlas";
 import type { PagePicture } from "../kit/page";
 import type { LotlLook } from "./palette";
-import type { LotlBuild } from "./skeleton";
+import type { LotlBuild, LotlOwnBody } from "./skeleton";
 
 export interface TidelotlDesign {
   /** Names its texture. */
   name: string;
-  build: LotlBuild;
+  build: LotlBuild | LotlOwnBody;
   /** Every piece on a look's page, painted once before the fight. */
   pieces(look: LotlLook): PieceSpec[];
   /** The pages it ships as pictures. */

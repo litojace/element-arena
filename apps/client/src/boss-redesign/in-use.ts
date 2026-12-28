@@ -4,13 +4,13 @@ import { LUMIWICK_HAIRDO } from "./lumiwick-hairdo/design";
 import { PRISMELL_DISCO } from "./prismell-disco/design";
 import type { BossDesigns } from "./registry";
 import { SNOOZAKU_A } from "./snoozaku/design-a";
-import { TIDELOTL_A } from "./tidelotl/design-a";
+import { TIDELOTL_CASTLE } from "./tidelotl-castle/design-castle";
 import { TWINS_PLUG } from "./twins-plug/design-plug";
 
 /** The 2.0 design of each raid boss. */
 export const BOSSES_2_0: Readonly<BossDesigns> = {
   grumblecrag: CRAGMUFF_A,
-  tidewyrm: TIDELOTL_A,
+  tidewyrm: TIDELOTL_CASTLE,
   gloomshade: INKPURR_A,
   somnara: SNOOZAKU_A,
   prismatail: PRISMELL_DISCO,

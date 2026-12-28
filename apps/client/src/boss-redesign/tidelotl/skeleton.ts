@@ -17,7 +17,7 @@ import {
   type LegPose,
   type V3,
 } from "../../boss-tidelotl-paint";
-import type { LotlPose } from "../../boss-tidelotl";
+import type { LotlLayout, LotlPose } from "../../boss-tidelotl";
 import { moved, mul, scaled, turned, type Affine } from "../kit/affine";
 import type { LotlTemper } from "./temper";
 
@@ -70,6 +70,17 @@ export interface LotlBuild {
   ownGold?: boolean;
   /** How it shows its anger; today's repaints its skin and lights its gills. */
   temper?: LotlTemper;
+}
+
+/** A design with a body of its own shape: it lays out all of it itself. */
+export interface LotlOwnBody extends Pick<LotlBuild, "ownGold"> {
+  layOut(
+    pose: LotlPose,
+    facing: number,
+    phase: number,
+    wet: boolean,
+  ): LotlLayout;
+  temper: LotlTemper;
 }
 
 /** How near a leg is drawn, from its hip's: under 0 it is behind the body. */

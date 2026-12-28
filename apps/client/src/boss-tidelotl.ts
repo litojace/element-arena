@@ -63,6 +63,7 @@ import {
   legDepth,
   TODAY,
   type LotlBuild,
+  type LotlOwnBody,
   type LotlGill,
   type LotlSide,
 } from "./boss-redesign/tidelotl/skeleton";
@@ -353,6 +354,8 @@ export interface LotlPose {
   stir?: number;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
+  /** A redesign's, once defeated: it holds a pose of its own. */
+  beaten?: boolean;
 }
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
@@ -1330,8 +1333,9 @@ export function tidelotlPlacements(
   wet: boolean,
   low = false,
   look: LotlLookId = "raid",
-  build: LotlBuild = TODAY,
+  build: LotlBuild | LotlOwnBody = TODAY,
 ): LotlLayout {
+  if ("layOut" in build) return build.layOut(P, facing, phase, wet);
   const out: LotlPlacement[] = [];
   const f0 = ((Math.floor(facing) % 8) + 8) % 8,
     k = Number.isInteger(facing)
