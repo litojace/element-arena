@@ -6,6 +6,7 @@
  */
 import type { MessageKey } from "../../i18n";
 import type {
+  CameraShot,
   Comic,
   ComicActor,
   ComicPage,
@@ -38,6 +39,8 @@ export interface Recap {
   without?: string;
   /** The same place with another sky, if its lines would lie on the moon. */
   backdrop?: ComicPanel["backdrop"];
+  /** Where it looks, if its lines would lie on something where it ended. */
+  camera?: CameraShot;
 }
 
 const MS = 3000;
@@ -88,11 +91,11 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
 function memoryOf(
   panel: ComicPanel,
-  recap: Pick<Recap, "written" | "without" | "backdrop">,
+  recap: Pick<Recap, "written" | "without" | "backdrop" | "camera">,
 ): ComicPanel {
   const { written, without, backdrop = panel.backdrop } = recap;
   const { element } = panel;
-  const { to } = cameraOf(panel);
+  const to = recap.camera ?? cameraOf(panel).to;
   return {
     backdrop,
     element,

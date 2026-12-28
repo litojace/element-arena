@@ -43,6 +43,8 @@ export interface PoseOrder {
   tilt?: number;
   /** Left for right (ComicActor.mirrored). */
   mirrored?: boolean;
+  /** In a dark edge (ComicActor.edged). */
+  edged?: true;
   /** The side an arm holds on at (ComicActor.grips). */
   grips?: 1 | -1;
   /** How far its crest leans at rest (ComicActor.crest). */
@@ -107,6 +109,7 @@ export const poseKey = (p: PoseOrder) =>
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
+    p.edged ? "edged" : "",
     p.grips ?? "",
     p.crest ?? "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
