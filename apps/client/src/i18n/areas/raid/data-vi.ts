@@ -312,7 +312,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Kéo trời xuống",
   "raid.info.emberwing.signature": "Thắp ba lư lửa cùng lúc",
   "raid.info.emberwing.blurb":
-    "Một tinh linh đèn trời tự mãn, nhất quyết không chịu xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
+    "Một chiếc khinh khí cầu tự mãn, mải mê nướng kẹo marshmallow nên chẳng thèm xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":
@@ -491,7 +491,7 @@ const lines: Lines<typeof raidData> = {
     "Hai đường sáng, mặt trời di động. Sống sót qua các combo.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Nhịp nhanh dần. Vòng hào quang khép đúng chỗ bạn hay né, còn đứng yên đánh là ăn giáo. Nhật Thực dời cả hai giếng trời: chia nhau ra và dựng lại cả hai đường trong 3 giây.",
-  "raid.chapter.ascendant.emberwing.1": "Đèn Trời Bay Lên",
+  "raid.chapter.ascendant.emberwing.1": "Khinh Khí Cầu Bay Lên",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Giữ lửa khi gió tới. Thắp chung các lư bị nối bấc.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -501,7 +501,7 @@ const lines: Lines<typeof raidData> = {
     "Người giữ lửa cứ đứng yên. Coi chừng cú bổ nhào đổi hướng.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "Cú bổ nhào có thể giữa chừng đổi thành Gió Dập Lửa: cảnh báo mới hiện đầy đủ, cứ né theo nó. Nhóm bấc lên là Lumiwick thổi vào một ngọn lửa mới: người giữ lửa phải trụ lại. Than rơi xuống người đã trụ được. Nó săn người đang quỳ hồi sinh.",
-  "raid.chapter.ascendant.emberwing.3": "Đèn Trời Thăng Hoa",
+  "raid.chapter.ascendant.emberwing.3": "Khinh Khí Cầu Thăng Hoa",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Ba sợi bấc, một hơi thở. Sống sót qua các combo.",
   "raid.chapter.ascendant.emberwing.3.detail":

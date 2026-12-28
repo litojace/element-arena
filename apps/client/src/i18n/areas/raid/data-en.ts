@@ -324,7 +324,7 @@ export const raidData = {
   "raid.info.emberwing.epithet": "Ground the sky",
   "raid.info.emberwing.signature": "Light three braziers at once",
   "raid.info.emberwing.blurb":
-    "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
+    "A smug hot-air balloon far too busy toasting its marshmallow to come down. Light all three braziers together to pull it out of the sky.",
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":
@@ -508,7 +508,7 @@ export const raidData = {
     "Two paths, moving suns. Survive the combinations.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Its rhythm quickens. Halos close where you usually dodge, and standing still to attack draws a lance. An Eclipse moves both skylights: split up and rebuild both paths within 3 seconds.",
-  "raid.chapter.ascendant.emberwing.1": "Lantern Rising",
+  "raid.chapter.ascendant.emberwing.1": "Balloon Rising",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Hold the flame when the gale comes. Light bound wicks together.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -518,7 +518,7 @@ export const raidData = {
     "Keep the keepers in place. Watch for a dive that turns.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "A dive may turn into a Snuffing Gale halfway: the new warning is shown in full, so react to what is drawn now. Kindle the wicks and Lumiwick blows at one of the new flames: its keeper must hold. Embers fall on a keeper who held. It hunts whoever kneels to revive.",
-  "raid.chapter.ascendant.emberwing.3": "Ascendant Lantern",
+  "raid.chapter.ascendant.emberwing.3": "Ascendant Balloon",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Three wicks, one breath. Survive the combinations.",
   "raid.chapter.ascendant.emberwing.3.detail":
