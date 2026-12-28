@@ -38,7 +38,7 @@ const draw = (
       setup: o.setup,
     },
   );
-const ATLAS = CLASSIC ? "inkpurr-atlas" : "inkpurr-atlas-a";
+const ATLAS = CLASSIC ? "inkpurr-atlas" : "inkpurr-atlas-pot";
 /** Every body's rig: its root and visible image parts. */
 const rigs = (page: Page) =>
   page.evaluate(() => {
@@ -342,7 +342,7 @@ test("found, its core opens with the weak point's ring; staggered it is dizzy; a
   expect(
     Object.keys(dizzy.parts).filter((k) => k.startsWith("star")),
   ).toHaveLength(3);
-  // beaten: it melts through two drawn steps into its puddle, which then fades
+  // beaten: it pours into its pot, or melts into its puddle, which then fades
   await draw(page, {
     clock: 4,
     frames: 30,
@@ -350,7 +350,10 @@ test("found, its core opens with the weak point's ring; staggered it is dizzy; a
       "row.state.raid.staggerUntil = 0; row.state.raid.result = 'victory'; boss.hp = 0;",
   });
   const melting = (await rigs(page))["shade-0"];
-  expect(melting.parts.melt1 ?? melting.parts.melt2).toBeTruthy();
+  // The pot's front covers him as he pours in; version 1 has its melt drawn.
+  expect(
+    Object.keys(melting.parts).filter((k) => /^(potFront|melt)/.test(k)),
+  ).not.toEqual([]);
   await draw(page, { clock: 5.5, frames: 50 });
   const gone = (await rigs(page))["shade-0"];
   expect(

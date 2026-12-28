@@ -227,9 +227,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 0,
     },
     draw(_c, _, keeperAt) {
-      for (const x of [80, 184])
-        keeperAt({ x, y: 172, scale: 0.72, alpha: 0.8 });
-      keeperAt({ x: 132, y: 220, scale: 1.12 });
+      for (const x of [88, 190])
+        keeperAt({ x, y: 162, scale: 0.62, alpha: 0.8 });
+      keeperAt({ x: 142, y: 222, scale: 1 });
     },
   },
   "c3-sneaky": {
