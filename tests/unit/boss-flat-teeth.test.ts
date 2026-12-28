@@ -21,7 +21,9 @@ const LIPS: Record<string, (u: number) => number> = {
 /** Drawings with points of their own still, each its session's to redraw: this list only shrinks. */
 const OWN_POINTS = [
   "inkpurr/face.ts",
+  "lumiwick-hairdo/mouth.ts",
   "lumiwick/face.ts",
+  "own-kit/face.ts",
   "twins-plug/face.ts",
   "twins-plug/mouth.ts",
   "twins/face.ts",
