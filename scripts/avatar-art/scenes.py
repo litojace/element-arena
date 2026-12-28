@@ -336,7 +336,7 @@ def lanterns_lit() -> np.ndarray:
     """Every lantern on at once: warm light behind it, sparks in the dusk."""
     picture = sky((0.62, 0.36, 0.86), (0.80, 0.46, 0.82), (0.26, 0.12, 0.56), 73)
     picture = lighten(picture, (1.0, 0.78, 0.44), blur(disc(ALL, (400, 350, 230)), 80) * 0.85)
-    for spot in ((600, 116, 34), (696, 320, 26), (84, 450, 28), (650, 566, 22), (420, 60, 20)):
+    for spot in ((600, 116, 34), (696, 320, 26), (420, 60, 20)):
         picture = star(picture, spot)
     return picture
 

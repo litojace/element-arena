@@ -9,14 +9,19 @@ folder=${1:?"Usage: cut_inkpurr.sh <cutouts>"}
 
 # The rig's cue, and the drawn view and chapter it shows with its face: only
 # these pieces are painted, or it takes a quarter of an hour. The light round
-# its moon is left out: the painting has its own. His tail is held up by his
-# ear, so the round frame doesn't cut the moon.
+# its moon is left out: the painting has its own.
+piece() {
+  mkdir -p "$folder/$1"
+  npx tsx scripts/boss-redesign/cutout.ts "$folder/$1/00-whole.png" \
+    gloomshade pot "$2" "$3"
+}
+# His tail apart, held up: the picture brings it in close behind his ear, so
+# his face can fill the round frame and the moon still be whole in it.
 cut() {
   local avatar=$1 cue=$2 v=$3 phase=$4 eyes=$5 mouth=$6
-  mkdir -p "$folder/$avatar"
-  npx tsx scripts/boss-redesign/cutout.ts "$folder/$avatar/00-whole.png" \
-    gloomshade pot "$cue" \
-    "^((body|lid|tail)_$v|(ear|whisker)_${v}_[LR]|arm_${v}_[LR]_(rest|up)_0|eyes_${v}_$eyes|mouth_${v}_$mouth|pot_${v}_$phase|boil_${v}_${phase}[ab]|bead|drop|spot.*|puddle)\$"
+  piece "$avatar-tail" "$cue" "^(tail_$v|bead|drop)\$"
+  piece "$avatar" "$cue" \
+    "^((body|lid)_$v|(ear|whisker)_${v}_[LR]|arm_${v}_[LR]_(rest|up)_0|eyes_${v}_$eyes|mouth_${v}_$mouth|pot_${v}_$phase|boil_${v}_${phase}[ab]|spot.*|puddle)\$"
 }
 # At home, very pleased with itself.
 cut 21 '{"angle":0.7854,"clock":1.2,"pose":{"tail":2}}' 1 1 idle smirk & pleased=$!
