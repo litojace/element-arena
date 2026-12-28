@@ -10,16 +10,11 @@ import { clamp, easeOut, hash, mix, overshoot, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
 import type { Gone, Thing } from "../kit/vanished";
-import {
-  drawCord,
-  drawJump,
-  drawSparks,
-  nodesBetween,
-  type Node,
-} from "./current";
+import { drawCord, drawSparks, nodesBetween, type Node } from "./current";
 import { STORM } from "./palette";
 import { layRope, TURN } from "./rope-lay";
 import { drawRopeShow, drawSnap, whipped } from "./rope-show";
+import { drawTipArc } from "./tip-arc";
 import {
   between,
   clearOf,
@@ -35,11 +30,6 @@ export const SHIN = 16;
 /** From what a twin holds it by, or a post's coil, to there (px along it). */
 const DROPS = 62,
   COIL = 34;
-/** How far their current bows over them, and how thick it is (px). */
-const OVER = 22,
-  THIN = 3;
-/** How often it finds a new way (times a second). */
-const JUMPS = 3;
 /** Between two crooks this near there is no rope to see (px). */
 const NONE = 44;
 /** How long it takes to pull taut, and its ends to fly back (s). */
@@ -102,7 +92,7 @@ const isShort = (points: readonly Point[]) => {
   const [a, b] = [points[0], points.at(-1)!];
   return points.length === 2 && Math.hypot(b.x - a.x, b.y - a.y) < NONE;
 };
-/** Held by their crooks, their current jumps from tip to tip, thin, over them. */
+/** Held by their crooks, their current jumps from tip to tip over them. */
 function overThem(
   stage: Stage,
   points: readonly Point[],
@@ -111,10 +101,7 @@ function overThem(
 ) {
   const [{ tip: a }, { tip: b }] = ties;
   if (!a || !b) return;
-  const beat = stage.calm ? 1 : Math.floor(stage.sway * JUMPS);
-  stage.stand(Math.max(points[0].y, points.at(-1)!.y) + 16, (g) =>
-    drawJump(g, a, b, beat % 2 > 0, beat, show, THIN, OVER),
-  );
+  drawTipArc(stage, a, b, Math.max(points[0].y, points.at(-1)!.y) + 16, show);
 }
 /** Round each crook it is held by it is wound once. */
 function wound(

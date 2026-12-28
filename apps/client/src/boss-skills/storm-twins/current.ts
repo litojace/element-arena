@@ -24,7 +24,7 @@ export function drawCord(
   g.lineStyle(width, body, alpha).strokePoints(points);
   g.lineStyle(width * 0.42, light, alpha).strokePoints(points);
 }
-/** A jagged jump of current from one place to another; `beat` changes its way, `over` bows it up. */
+/** A jagged jump of current from one place to another; `beat` changes its way. */
 export function drawJump(
   g: Pen,
   from: Point,
@@ -33,7 +33,6 @@ export function drawJump(
   beat: number,
   alpha: number,
   width = 6,
-  over = 0,
 ) {
   const long = Math.hypot(to.x - from.x, to.y - from.y) || 1,
     bends = Math.max(3, Math.round(long / 34)),
@@ -44,10 +43,7 @@ export function drawJump(
         i % bends ? (hash(beat * 31 + i * 7) - 0.5) * 26 + (i % 2 ? 6 : -6) : 0;
       return {
         x: mix(from.x, to.x, i / bends) + nx * off,
-        y:
-          mix(from.y, to.y, i / bends) +
-          ny * off -
-          4 * over * (i / bends) * (1 - i / bends),
+        y: mix(from.y, to.y, i / bends) + ny * off,
       };
     });
   drawCord(g, points, blue, alpha, width);
