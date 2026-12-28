@@ -13,6 +13,7 @@ import {
   rearedParts,
 } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/rearing";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
+import { paintFaceEyes, paintFaceMouth, type Face } from "./ram-faces";
 import { paintFine } from "../../../apps/client/src/boss-redesign/sculpt/scene";
 
 /** The three-quarter view his pose shows. */
@@ -25,6 +26,7 @@ const VIEW = 1,
 export function holdCragmuff(
   design: CragmuffDesign,
   down: number,
+  face?: Face,
 ): CragmuffDesign {
   const view = viewAt(YAW, VIEW, down * DEG),
     neck = rearedAt(HEAD),
@@ -57,7 +59,15 @@ export function holdCragmuff(
                 paintFine(ctx, rearedParts(RAID), view, { floor: true });
               },
             }
-          : piece,
+          : face && piece.name === `eyes_${VIEW}_fierce`
+            ? { ...piece, paint: (ctx) => paintFaceEyes(ctx, face) }
+            : face && piece.name === `mouth_${VIEW}_roar`
+              ? {
+                  ...piece,
+                  box: [-60, -20, 65, 60],
+                  paint: (ctx) => paintFaceMouth(ctx, face),
+                }
+              : piece,
       ),
   };
 }

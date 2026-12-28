@@ -8,18 +8,18 @@
 // lays them), the stones in the air nearest us, sparks of dust.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { dust } from "./dust";
-import { jet } from "./steam";
+import { jet, type Jet } from "./steam";
 import { LIT, SCENE, THROWN } from "./scene";
 
 /** Between his two hind hooves on his cutout, and how far the near one comes toward us. */
 const HOOVES = { down: 0.965, deep: 1.5 };
 /** His near hind hoof, from his own middle on the floor: the floor split there. */
 const STAMP = [-0.75, -0.7];
-/** His nostrils on his cutout, the near one first: across and down it. */
-const NOSTRILS = [
-  [0.747, 0.4605],
-  [0.786, 0.4575],
-] as const;
+/** His nostrils on his cutout, across and down it, and the steam from each. */
+const NOSTRILS: { at: [number, number]; jet: Jet }[] = [
+  { at: [0.747, 0.4605], jet: { side: -1, long: 0.5, sink: 0.78 } },
+  { at: [0.786, 0.4575], jet: { side: 1, long: 0.95, sink: 0.2 } },
+];
 const cragmuff = (x: number, z: number, tall: number): Stood => ({
   pose: "cragmuff",
   at: [x, 0, z],
@@ -115,14 +115,7 @@ export const CRAGMUFF: Poster = {
   },
   over(c, { bosses: [{ at }] }, see, on) {
     dust(c, see, at);
-    NOSTRILS.forEach((nostril, i) =>
-      jet(
-        c,
-        see(on(0, ...nostril)),
-        i ? 1 : -1,
-        i ? 0.86 : 0.42,
-        i ? 0.18 : 0.5,
-      ),
-    );
+    for (const { at: nostril, jet: order } of NOSTRILS)
+      jet(c, see(on(0, ...nostril)), order);
   },
 };
