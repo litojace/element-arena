@@ -1,4 +1,4 @@
-import type { CharacterId } from "@arena/shared";
+import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { t, type MessageKey } from "./i18n";
 
 /**
@@ -8,9 +8,9 @@ import { t, type MessageKey } from "./i18n";
  * lines in its own voice; a shared pool keeps it fresh; tapping on and on
  * gets its own answers. Lines stay short so the bubble fits a phone.
  *
- * The words live in every language in i18n/areas/quips/, each line under
- * a key of its own; a quip reads its text in the player's language when it
- * is said.
+ * The words live in every language in i18n/areas/quips/ (a friend's in
+ * storyquips/), each line under a key of its own; a quip reads its text in
+ * the player's language when it is said.
  */
 export type QuipMove =
   | "wave"
@@ -22,8 +22,11 @@ export type QuipMove =
   | "skill1"
   | "skill2"
   | "skill3";
-/** A line's key in i18n/areas/quips/. */
-export type QuipKey = Extract<MessageKey, `quips.${string}`>;
+/** A line's key in i18n/areas/quips/ or storyquips/. */
+export type QuipKey = Extract<
+  MessageKey,
+  `quips.${string}` | `storyquips.${string}`
+>;
 export interface Quip {
   readonly key: QuipKey;
   /** The line in the player's language. */
@@ -449,81 +452,16 @@ export const CHAMPION_QUIPS: Record<CharacterId, readonly Quip[]> = {
   ],
 };
 
-/** Said, with its own lines, by a champion whose first heart you have. */
-export const FRIEND_QUIPS: Record<CharacterId, readonly Quip[]> = {
-  voltkit: [
-    q("wave", "quips.voltkit.friendOne"),
-    q("victory", "quips.voltkit.friendTwo"),
-  ],
-  cindrake: [
-    q("wave", "quips.cindrake.friendOne"),
-    q("victory", "quips.cindrake.friendTwo"),
-  ],
-  tidefin: [
-    q("wave", "quips.tidefin.friendOne"),
-    q("victory", "quips.tidefin.friendTwo"),
-  ],
-  auralynx: [
-    q("wave", "quips.auralynx.friendOne"),
-    q("victory", "quips.auralynx.friendTwo"),
-  ],
-  lumoth: [
-    q("wave", "quips.lumoth.friendOne"),
-    q("victory", "quips.lumoth.friendTwo"),
-  ],
-  mystowl: [
-    q("wave", "quips.mystowl.friendOne"),
-    q("victory", "quips.mystowl.friendTwo"),
-  ],
-  terradon: [
-    q("wave", "quips.terradon.friendOne"),
-    q("victory", "quips.terradon.friendTwo"),
-  ],
-  duskveil: [
-    q("wave", "quips.duskveil.friendOne"),
-    q("victory", "quips.duskveil.friendTwo"),
-  ],
-  coilemur: [
-    q("wave", "quips.coilemur.friendOne"),
-    q("victory", "quips.coilemur.friendTwo"),
-  ],
-  pyranda: [
-    q("wave", "quips.pyranda.friendOne"),
-    q("victory", "quips.pyranda.friendTwo"),
-  ],
-  glacelle: [
-    q("wave", "quips.glacelle.friendOne"),
-    q("victory", "quips.glacelle.friendTwo"),
-  ],
-  halcyra: [
-    q("wave", "quips.halcyra.friendOne"),
-    q("victory", "quips.halcyra.friendTwo"),
-  ],
-  sunbara: [
-    q("wave", "quips.sunbara.friendOne"),
-    q("victory", "quips.sunbara.friendTwo"),
-  ],
-  astrabun: [
-    q("wave", "quips.astrabun.friendOne"),
-    q("victory", "quips.astrabun.friendTwo"),
-  ],
-  wombolder: [
-    q("wave", "quips.wombolder.friendOne"),
-    q("victory", "quips.wombolder.friendTwo"),
-  ],
-  shadopus: [
-    q("wave", "quips.shadopus.friendOne"),
-    q("victory", "quips.shadopus.friendTwo"),
-  ],
-  pangrove: [
-    q("wave", "quips.pangrove.friendOne"),
-    q("victory", "quips.pangrove.friendTwo"),
-  ],
-  mossloth: [
-    q("wave", "quips.mossloth.friendOne"),
-    q("victory", "quips.mossloth.friendTwo"),
-  ],
-};
+/**
+ * Said, with its own lines, by a champion whose first heart you have: two
+ * each, one with a wave and one with its victory (i18n/areas/storyquips/).
+ */
+export const FRIEND_QUIPS = Object.fromEntries(
+  FIGHTER_IDS.map((id) => [
+    id,
+    [q("wave", `storyquips.${id}.one`), q("victory", `storyquips.${id}.two`)],
+  ]),
+) as unknown as Record<CharacterId, readonly Quip[]>;
 
 /** A line for this champion, never `last` again (index into its pool). */
 export function pickQuip(

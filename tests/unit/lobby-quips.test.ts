@@ -60,9 +60,9 @@ describe("Lobby fighter lines", () => {
     const keys = all.map((q) => q.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
-  it("every line is in i18n/areas/quips/, and every line there is said", () => {
+  it("every line is in i18n/areas/quips/ or storyquips/, and every line there is said", () => {
     const quipKeys = Object.keys(MESSAGES.en).filter((k) =>
-      k.startsWith("quips."),
+      /^(story)?quips\./.test(k),
     );
     expect(all.map((q) => q.key).sort()).toEqual(quipKeys.sort());
   });

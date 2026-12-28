@@ -35,7 +35,7 @@ it("keeps the Comic style for each champion's friends, and nothing else", () => 
   expect(AVATARS.filter((a) => a.friendOf)).toEqual(comic);
 });
 
-// The database's id check (migration 20261222170000) takes exactly these.
+// The database's id check (migration 20261228110000) takes exactly these.
 it("matches the database's id check", () => {
   const check = /^ea-avatar-0(0[1-9]|[1-8][0-9]|9[0-5])$/;
   for (const a of AVATARS) expect(a.id).toMatch(check);

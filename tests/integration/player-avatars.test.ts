@@ -102,7 +102,7 @@ it("keeps the writes to the player's own row", async () => {
   expect(r.rows[0].avatar).toBe("ea-avatar-040");
 });
 
-// The friends' portraits (migration 20261222170000): refused until the game
+// The friends' portraits (migration 20261228110000): refused until the game
 // server has saved that champion's second heart, whoever asks.
 const c1 = storyChapter("c1")!;
 const hero: CharacterId = "wombolder";

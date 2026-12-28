@@ -157,7 +157,7 @@ battle, on the briefing, in the picker and on the Lobby's party stage
   `ea-avatar-078` to `095`, one a champion, with the look it keeps for a
   friend. You wear one once that champion has given you two hearts
   (`FRIEND_AVATAR_HEARTS`; docs/story-server.md, "Friendship").
-  - **The lock is the database's.** `arena_set_avatar` (migration 20261222170000) refuses one unless the player has the claim
+  - **The lock is the database's.** `arena_set_avatar` (migration 20261228110000) refuses one unless the player has the claim
     `friend:<champion>:2`, which only the game server writes when it saves a
     won stage. There is no other way to save a library avatar, so nothing
     the client sends can open one.
@@ -165,6 +165,9 @@ battle, on the briefing, in the picker and on the Lobby's party stage
     style once the story has introduced a champion, with the champions met
     so far; while story mode is off nobody has met any, so there is no
     Comic style. A locked portrait says how many hearts are missing.
+  - **Older apps** (1.0 to 1.2) and the iPhone app built while story mode is
+    off (docs/ios-app.md) don't know these ids: they show the default avatar
+    for a player who wears one.
   - **Drawn by the game** (`apps/client/src/story/friend-portraits/`): the
     champion's live rig, with a pose, a face and a prop from its row in
     `friend-faces.ts`. One command repaints all 18; look at each at 28 px

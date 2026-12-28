@@ -6,6 +6,7 @@
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { AVATARS } from "../../../../../packages/shared/src/avatars";
+import { pictureReady } from "../../art/picture-ready";
 import { webpOf } from "../comic/scenery/paint/build";
 import { FRIEND_FACES } from "./friend-faces";
 import { portraitFigure } from "./portrait-figure";
@@ -60,7 +61,7 @@ function backdrop(c: CanvasRenderingContext2D, side: number, colour: string) {
 async function picture(champion: CharacterId, svg: string) {
   const image = new Image(PORTRAIT_SIZE * OVER, PORTRAIT_SIZE * OVER);
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await image.decode().catch((error: unknown) => {
+  await pictureReady(image).catch((error: unknown) => {
     throw new Error(`friend-portraits: ${champion}'s drawing: ${error}`);
   });
   return image;

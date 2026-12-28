@@ -4,16 +4,16 @@
 --
 -- The second heart is on record as the claim "friend:<champion>:2", which
 -- only the game server writes when it saves a won stage
--- (20261222120000_story_friendship.sql). So the check is made here, where an
+-- (20261228070000_story_friendship.sql). So the check is made here, where an
 -- avatar is saved, and there is no other way to save one from the library.
 --
 --   - arena_avatar_friend(p_avatar): whose friends an avatar is for (null:
---     everyone's), in the order of packages/shared/src/avatars.ts;
+--     everyone's), in the order of packages/shared/src/story/friend-avatars.ts;
 --   - arena_profiles.avatar: takes the 18 ids too;
 --   - arena_set_avatar: as in 20261119160000_avatar_library_77.sql, and
 --     refuses a friend's portrait without that claim.
 --
--- Run after 20261222120000_story_friendship.sql. Safe to run again.
+-- Run after 20261228070000_story_friendship.sql. Safe to run again.
 begin;
 
 create or replace function public.arena_avatar_friend(p_avatar text) returns text
