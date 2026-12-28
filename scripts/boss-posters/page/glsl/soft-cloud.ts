@@ -9,8 +9,7 @@ export type Swell = [x: number, y: number, wide: number, tall: number];
 
 /**
  * GLSL for clouds of up to `count` swells (`uSwells`). The scene names the
- * tones CLOUD_LIT, CLOUD_GLOW, CLOUD_SHADE and CLOUD_DEEP, and `CLOUD_SUN`, the
- * way to the light across the picture.
+ * tones CLOUD_LIT, CLOUD_GLOW, CLOUD_SHADE and CLOUD_DEEP.
  */
 export const softCloud = (count: number) => /* glsl */ `
 uniform vec4 uSwells[${count}];
@@ -37,19 +36,21 @@ float thick(vec2 at, int from, int to, float base, float detail) {
 vec3 softTone(float key) {
   vec3 c = mix(CLOUD_DEEP, CLOUD_SHADE, smoothstep(0.0, 0.36, key)); c = mix(c, CLOUD_GLOW, smoothstep(0.28, 0.62, key)); return mix(c, CLOUD_LIT, smoothstep(0.52, 0.92, key));
 }
-/** One cloud, of the swells \`from\` up to \`to\` over a flat base: color and cover. */
-vec4 softly(vec2 at, int from, int to, float base) {
-  float here = thick(at, from, to, base, 1.0); if (here < -0.03) return vec4(0.0);
-  vec2 sun = normalize(CLOUD_SUN);
+/**
+ * One cloud, of the swells \`from\` up to \`to\` over a flat base: color and
+ * cover. \`sun\` is the way to the light, \`dusk\` how far this place lies in shade.
+ */
+vec4 softly(vec2 at, int from, int to, float base, vec2 sun, float dusk) {
+  float high = clamp((at.y - base) / 0.20, 0.0, 1.0), fine = 1.0 - 0.55 * high, here = thick(at, from, to, base, fine); if (here < -0.04) return vec4(0.0);
   // What the sun must come through: near folds first, then the whole mass.
-  float through = 0.0;
-  for (int k = 1; k <= 7; k++) { float far = 0.0045 * pow(1.62, float(k)); through += max(0.0, thick(at + sun * far, from, to, base, 1.0) - here * 0.55) * (1.0 / pow(1.36, float(k))); }
-  float open_ = exp(-through * 15.0), high = clamp((at.y - base) / 0.20, 0.0, 1.0);
-  float key = 0.74 * open_ + 0.30 * high - 0.02;
+  float through = 0.0, beside = 0.0;
+  for (int k = 1; k <= 7; k++) { float next = thick(at + sun * 0.0045 * pow(1.62, float(k)), from, to, base, k < 4 ? fine : fine * 0.45); if (k == 3) beside = next; through += max(0.0, next - here * 0.62) * (1.0 / pow(1.36, float(k))); }
+  float open_ = exp(-through * 15.0), key = 0.74 * open_ + 0.30 * high - 0.02;
   // Thin edges let the light through; the belly takes some back from the ground.
-  key += 0.22 * exp(-max(here, 0.0) * 90.0) * open_; key = key * 0.94 + 0.03 * flow(at * vec2(60.0, 90.0));
-  float crown = smoothstep(0.25, 0.8, open_) * smoothstep(0.0, 0.05, at.y - base), feather = mix(0.034, 0.0085, crown);
-  return vec4(softTone(key) + vec3(0.12, 0.06, 0.02) * (1.0 - high) * (1.0 - open_), smoothstep(-0.25 * feather, feather, here));
+  key += 0.22 * exp(-max(here, 0.0) * 90.0) * open_ * (1.0 - dusk); key = mix(key, 0.10 + 0.34 * key, dusk) + 0.03 * flow(at * vec2(60.0, 90.0));
+  // Its edge is found where it faces the sun and lost everywhere else.
+  float faces = smoothstep(0.002, 0.016, here - beside) * smoothstep(0.02, 0.09, at.y - base), feather = mix(0.040, 0.0085, max(faces, smoothstep(0.03, 0.10, at.y - base) * 0.88)) * (1.0 - 0.45 * faces);
+  return vec4(softTone(key) + vec3(0.12, 0.06, 0.02) * (1.0 - high) * (1.0 - open_), smoothstep(-0.3 * feather, feather, here));
 }
 /** A thin veil swept by the wind. */
 float veil(vec2 at, vec2 wind, float much) {

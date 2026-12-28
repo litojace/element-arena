@@ -11,13 +11,7 @@ import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { birds } from "./birds";
 import { dust } from "./dust";
 import { SUNNY, jet, type Jet } from "../breath";
-import {
-  DUST_FRONT,
-  SOFT_TEST,
-  SUNBURST,
-  THUNDERHEAD,
-  type Sky,
-} from "./skies";
+import { DUST_WAVE, SUNBURST, THUNDERHEAD, type Sky } from "./skies";
 import { grass } from "./grass";
 import { LIT, THROWN, sceneUnder } from "./scene";
 
@@ -85,7 +79,6 @@ const HERO: Picture = {
     whole0: [9.6, 11, 9],
     whole1: [-15.5, 11, 16],
     fallen: [7.6, 0.86, -0.4],
-    birds: [-9.5, 21.5, 20],
   },
 };
 const under = (sky: Sky): Poster => ({
@@ -134,7 +127,6 @@ const under = (sky: Sky): Poster => ({
         whole0: [6.1, 10.4, 13],
         whole1: [-10, 11, 18],
         fallen: [9, 0.86, 2],
-        birds: [-3.5, 20, 20],
       },
     },
     thumb: {
@@ -145,7 +137,7 @@ const under = (sky: Sky): Poster => ({
     },
   },
   over(c, { bosses: [{ at }], places }, see, on) {
-    birds(c, see, places.birds);
+    birds(c, see, sky.birds);
     dust(c, see, at);
     for (const [x, z, tall] of GRASS) {
       const root: Vec = [places.stump[0] + x, 0, places.stump[2] + z];
@@ -156,6 +148,4 @@ const under = (sky: Sky): Poster => ({
   },
 });
 /** Three skies to choose from. */
-export const CRAGMUFFS = [THUNDERHEAD, SUNBURST, DUST_FRONT, SOFT_TEST].map(
-  under,
-);
+export const CRAGMUFFS = [THUNDERHEAD, SUNBURST, DUST_WAVE].map(under);

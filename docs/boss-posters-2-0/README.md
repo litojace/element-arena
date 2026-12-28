@@ -7,14 +7,12 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   of breath). Its ram, ruins and ground stand (`cragmuff-final.webp`), but the
   owner did not like that sky: "mây nhìn vẫn chưa đẹp và hoành tráng" (the
   clouds are still not beautiful or grand). Three new skies to choose from, in
-  `cragmuff-skies.webp`: 1 a thunderhead, 2 the sun bursting out behind the
-  crown, 3 a dust storm that curls like the horns. None chosen yet; the game
-  still has the old sky, whose code is in the history at `9bddf4bce`.
-  The owner then asked for another way of drawing clouds, softer:
-  `cloud-test.webp` has the old one beside `page/glsl/soft-cloud.ts` (a few
-  large swells laid by hand, feathered edges, soft shade). Once it is
-  approved the three skies are painted again with it, `billows.ts` goes, and
-  the other bosses' clouds and foam follow.
+  `cragmuff-skies.webp`: 1 a thunderhead with its anvil, 2 the sun breaking
+  through beside the crown, 3 a wave of dust leaning over the wall. None chosen
+  yet; the game still has the old sky, whose code is in the history at
+  `9bddf4bce`. Their clouds are painted by `page/glsl/soft-cloud.ts` (a few
+  large swells laid by hand, feathered edges, soft shade); `cloud-test.webp`
+  has it beside the old way. The other bosses' clouds and foam follow.
 - **Inkpurr:** number 2 of `inkpurr-options.webp`, "Rình trong bóng tối"
   (watching in the dark). Approved by the owner on 28 December
   (`inkpurr-final.webp`; its dead lanterns hang plumb since). The runner-up is number
