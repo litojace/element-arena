@@ -384,8 +384,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           ms: 4600,
           camera: {
             // (Near enough that nobody else is in it.)
-            from: { x: 6, y: -33, zoom: 2 },
-            to: { x: 8, y: -36, zoom: 2.1 },
+            from: { x: 6, y: -32, zoom: 1.86 },
+            to: { x: 8, y: -34, zoom: 1.94 },
             ms: 3600,
           },
           actors: [
