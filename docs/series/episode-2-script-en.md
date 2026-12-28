@@ -1,184 +1,130 @@
-# DO NOT OPEN · Episode 2: "The Wrong Door"
-
-**Script approved by the owner (December 27, 2026).** The same script as [episode-2-script.md](episode-2-script.md), all in American English. It follows the pattern set by episode 1. About 2:45 with real voices, 2:50 at most. Number on the box: **9**, turning to **8** at the end. Place: Sweet Kitchen, the evening of the same day as the morning that ends episode 1. Guest: **Cindrake**.
-
-**Running joke:** Cindrake is certain the box is **butter**. Visual running joke: the whole kitchen is in a chase, and every time the camera passes Mossloth, Mossloth has moved exactly one more step.
-
-## Notes for whoever makes the film
-
-- Vertical, 9:16. It must make sense with the sound off. One main action per moment.
-- The music stops completely whenever the box knocks. No blood, no scares right in the camera's face, nobody gets hurt (a scorched character goes fluffy and smokes). When lights go out they dim one at a time; they never flash.
-- **Arms and legs stay natural and never stretch.** Anyone who reaches, catches or hands something over steps or leans in with the whole body. Only Shadopus has long arms.
-- Hands are round mitts with no fingers. Voltkit's goggles always stay up on the forehead.
-- **The box has been empty since episode 1. Its lid never moves by itself.** The box knocks only when Mossloth is right beside it, and only the plank **on Mossloth's side** shakes. Away from Mossloth it is completely silent, even when it gets thrown.
-- **Whenever Mossloth is in the shot, there are two bright green leaves in the moss on its back.** You can spot them if you look; no character ever looks at them.
-- **Kitchen map, the same for the whole episode:** one long table. **The oven is at the left end** of the table, its door wide open, fire rolling inside. During the chase, **Pyranda stands alone at the right end**; Mossloth is on the floor, about halfway along the table.
-- Cindrake carries a **big wooden spoon** and wears nothing on its head (there is a flame there).
-
-## 0:00 · Opening (4 seconds)
-
-**CAMERA:** Low, right at the surface of a kitchen table covered in white flour. At the far end, a doorway glows red.
-
-**ACTION:** The box shoots across the flour toward the doorway. Voltkit hangs on behind it, dragged along like a water-skier, both heels plowing two long tracks.
-
-> **VOLTKIT:** Not that door! NOT THAT DOOR!
-
-**EFFECT:** A red stamp slams down: DO NOT OPEN · EPISODE 2. Hold for exactly 1 second.
-
-## 0:04 · The kitchen after closing (20 seconds)
-
-**CAMERA:** Wide shot of a giant kitchen at night. Cakes as tall as buildings. A CLOSED sign swings. Three small shapes tiptoe in from the door: Voltkit first, carrying the box, number 9, on its head; Pyranda in the middle, hugging the bag of chestnuts and holding on to Voltkit's tail; Mossloth last.
-
-**SOUND:** Sneaky background music. Creaking floorboards.
-
-**ACTION & EXPRESSION:** Voltkit sweeps an arm around like a tour guide.
-
-> **VOLTKIT:** Find a building. Count the doors. Last one wins. Easy!
-
-**ACTION:** Behind them, the farthest light dims and goes out. Then the next one. Only Pyranda notices; its ears drop and it walks closer to the others.
-
-> **PYRANDA:** What happens when it gets to zero?
-
-> **VOLTKIT:** We'll be done by eight.
-
-> **PYRANDA:** Eight o'clock… or box eight?
-
-**EXPRESSION:** Voltkit stops short, eyes rolling all the way around. Clearly this never came up before.
-
-> **VOLTKIT:** …Yes.
-
-## 0:24 · The shadow (14 seconds)
-
-**SOUND:** The music stops. Chop. Chop. Chop. Steady, and very close.
-
-**ACTION:** On the wall ahead, a huge shadow slowly rises: horns, and one arm lifting something long and wide. Voltkit takes Pyranda's hand. Pyranda takes Mossloth's hand. Mossloth looks at the two hands and lets it happen.
-
-> **PYRANDA (whispering):** That's an axe.
-
-**ACTION & EXPRESSION:** Mossloth squints at the shadow and tilts its head.
-
-> **MOSSLOTH:** …Spoon.
-
-**ACTION:** The shadow shrinks fast, smaller and smaller. Out from behind a cake steps **Cindrake**, not even half as tall as the cake, holding up the wooden spoon. The flame on its head flares.
-
-**SOUND:** The music snaps back on, fast, like a cooking show.
-
-> **CINDRAKE:** You're LATE! Is that my butter?
-
-## 0:38 · Last door on the left (19 seconds)
-
-**ACTION & EXPRESSION:** Voltkit's eyes light up like stars: a customer!
-
-> **VOLTKIT:** Delivery! Where's the last door?
-
-**ACTION:** Without looking, Cindrake points the spoon along the row of cabinets.
-
-> **CINDRAKE:** Last one on the left! Gimme!
-
-**ACTION:** Voltkit plunks the box on the table with a big grin, right next to Mossloth, who has only just shuffled up.
-
-**CAMERA:** From where the three stand, looking at the cabinets, following Pyranda's hand as it counts the doors: cabinet… cabinet… cabinet… and the last door: wide open, red fire rolling inside.
-
-> **PYRANDA:** Um… the last door is an oven.
-
-> **CINDRAKE:** Butter goes in the oven. It's called baking!
-
-**ACTION:** Cindrake steps up, leans in and wraps both arms around the box. The music cuts out. **KNOCK KNOCK KNOCK KNOCK!** The plank on Mossloth's side shakes four times, the last two faster and smaller, as if begging; the lid stays still. All four freeze. Cindrake slowly bends down until its face is right up against the box.
-
-> **CINDRAKE:** …Angry butter.
-
-## 0:57 · The chase (40 seconds)
-
-**ACTION 1:** Cindrake grabs the box and runs. The music goes full speed. Pyranda jumps and drops **one chestnut**; it rolls across the floor and stops **about two steps from Mossloth's feet**, in plain sight. Pyranda leaves the bag of chestnuts on the table and runs to the right end of the table: both hands are empty.
-
-> **CINDRAKE:** Nobody touches my butter!
-
-**ACTION 2:** Voltkit plants its feet and fires **Spark Dart**. Cindrake ducks. The bolt hits an enormous sack of flour behind: BOOM. The whole frame goes white for one second.
-
-**ACTION 3, THE CLUE:** The flour settles. The floor is as white as snow. Camera low to the floor: where the chestnut was, there is only a round mark. From that mark, **a line of tiny footprints** goes two steps to Mossloth's foot and **stops**. The prints go one way only: on the way out, flour was still falling and covered them. The two leaves in the moss can be seen at the edge of the frame. Hold for 0.9 seconds. Nobody looks. Behind, Voltkit is white from head to toe, nothing showing but two eyes, and sneezes.
-
-**ACTION 4:** Voltkit runs on, takes a long slide on the flour and stops right on top of a burner in the floor. The burner turns red. Voltkit slowly looks down. FWOOSH. The number **−14** floats up. Voltkit keeps running with a smoking tail.
-
-**ACTION 5:** Cindrake uses **Magma Leap**, lands in the middle of the table and gives the box one mighty shove **to the left**. The box slides along the floury table, straight for the open oven. Voltkit jumps and hangs on behind it, heels plowing through the flour: the opening shot again, from another angle.
-
-**CAMERA:** Pan with the box. Every time the camera passes the middle of the table, Mossloth has moved exactly one more step.
-
-> **VOLTKIT:** Mossloth! Stop the box!
-
-**ACTION:** Mossloth stops and slowly looks at the box, then the flour sack, then the cake.
-
-> **MOSSLOTH:** …Which one?
-
-> **VOLTKIT:** THERE'S ONLY ONE!
-
-**ACTION 6:** Mossloth begins to raise an arm, terribly slowly. It won't make it. Pyranda stands alone at the right end of the table, shaking. It looks at the box. At the oven. It squeezes both eyes shut, winds up and throws **Chestnut Mortar**. The burning chestnut arcs over everybody's heads and explodes right in front of the oven. The oven door **slams shut and the fire inside goes out**. The spoon flies out of Cindrake's hand and spins high up, out of the frame. The box and Voltkit fly back to the right: Voltkit lands softly in a pile of flour; the box spins twice and drops neatly into Pyranda's arms. Pyranda's eyes are still shut.
-
-**SOUND:** The music cuts on the explosion. Silence. Ash drifts down.
-
-## 1:37 · Still counts (12 seconds)
-
-**ACTION & EXPRESSION:** Pyranda opens one eye. Sees the box. Opens the other.
-
-> **PYRANDA:** Was I brave? My eyes were closed.
-
-**ACTION:** Mossloth finally shuffles up to the end of the table and stands beside Pyranda.
-
-> **MOSSLOTH:** …Still counts.
-
-**ACTION, THE LAUGH:** Only now does Mossloth's arm get all the way up: **Sloth Time!** The amber bubble appears, several seconds late, around Cindrake's spoon, which is **only now falling back down**. The spoon falls at a crawl. All four stand and watch until it touches the floor: clonk.
-
-## 1:49 · Where's the butter? (23 seconds)
-
-**ACTION & EXPRESSION:** Cindrake stomps over, the flame on its head twice as tall; Voltkit and Pyranda back away. Cindrake picks a scorched piece of chestnut off the floor, is about to yell, and stops. Sniffs it. Takes a bite. The flame shrinks and its eyes shine. It looks at the chestnut, looks at the cake, and sets the chestnut on top like a cherry.
-
-> **CINDRAKE:** THAT'S what the cake needed!
-
-> **VOLTKIT:** So… you didn't order a box?
-
-> **CINDRAKE:** I ordered butter. A month ago!
-
-**ACTION & EXPRESSION:** Voltkit turns, extremely slowly, to look at Pyranda, exactly the look from the sandwich in episode 1. Pyranda sinks behind the box until only two ears show.
-
-> **PYRANDA:** …It was melting.
-
-**ACTION:** Pyranda sets the box on the table, right beside Mossloth. Cindrake talks while chewing, perfectly casual.
-
-> **CINDRAKE:** Funny. Some purple guy was looking for a box, too.
-
-**SOUND:** The background music sags and stops.
-
-> **PYRANDA:** …What purple guy?
-
-## 2:12 · Eight ink trails (22 seconds)
-
-**ACTION:** Cindrake points the spoon behind them. The three slowly turn around.
-
-**CAMERA:** A wall coated in white flour. Printed across it are **eight long trails of purple ink**, still wet, each lined with the rings of suckers, crawling down from the ceiling. The last one ends at the edge of the table, right beside the box.
-
-**ACTION:** The remaining lights dim and go out, one at a time, up to the one right above them. Total darkness. Only four pairs of eyes are left; Mossloth's are half closed.
-
-**SOUND:** In the dark: scritch… scritch… Chalk, writing. Then silence.
-
-**ACTION:** The lights slowly come back up. Nobody there. Nobody has moved. The camera pushes slowly in on the box: number **8**.
-
-> **CINDRAKE (whispering):** …I don't want the butter anymore.
-
-**CAMERA:** Pull back: the oven door is still shut from the explosion, its window cold and black. Inside, **one eye** slowly opens and looks at the box.
-
-**FREEZE FRAME:** The eye, the number 8, the four with their backs turned. Words appear one beat at a time:
-
-**Did you see it? → Not the ink. → PART 3 →**
-
-**SOUND:** The main theme, one short phrase like a question, its last note left hanging.
+# DO NOT OPEN · Episode 2: "The Wrong Door" (final script, about 2:30)
+
+**Status:** the owner's version of December 27, 2026 (edited with Gemini), checked by the lead against the season. Changed spoken lines wait for the owner's yes. American English is the master; the older Vietnamese file is kept only for reading.
+
+All dialogue in natural Gen Z American English. Number on box: **9** → **8**.
+Setting: Sweet Kitchen, evening of the same day as Episode 1's ending. Guest: **Cindrake**.
+
+**Running jokes:**
+- Verbal: Cindrake insists the box is **butter**.
+- Visual: Full-kitchen chaos, while every time the camera pans past Mossloth, Mossloth has moved exactly one more step.
+
+## Production & Continuity Rules
+- Vertical 9:16. Must read 100% clearly with sound off. One main action per beat.
+- Music stops completely whenever the box knocks. No blood, no jumpscares in camera's face, nobody gets hurt (scorched = fluffy fur + smoke). Lights dim one by one; never flash.
+- **Natural limbs only—never stretch arms or legs.** Reaching/catching requires stepping or leaning with the whole body. Only Shadopus has long arms.
+- **Hands are round finger-free mitts.** Voltkit's goggles stay up on its forehead.
+- **Box is empty since Episode 1. Its lid never moves on its own.** It knocks ONLY when resting right beside Mossloth, and ONLY the plank on Mossloth's side visibly shudders. Away from Mossloth it is completely silent, even mid-air.
+- **Two bright green leaves** are always tucked into the darker moss on Mossloth's back—spottable on rewatch, never noticed by any character.
+- **Consistent Kitchen Map & Scale:** One long, **low pastry bench** (chibi-waist-high, so Mossloth standing on the floor beside it has its mossy back flush with the tabletop edge). **Left end:** open oven with rolling red fire. **Middle:** a flour sack, a giant cake, and a **square cake box** nearby. **Right end:** where Pyranda stands alone during the chase.
+- **Shadopus visual rule:** Near-black ink with a dark purple sheen (the same ink as Episode 1). Its nearby presence causes lights to dim; it can squeeze through narrow seams like a real octopus.
+- Cindrake carries a **big wooden spoon** and wears nothing on its head (flame burns on top).
 
 ---
 
-## For the filmmakers only
+## 0:00 · Cold open (4 seconds)
+**CAMERA:** Low, skimming the flour-dusted surface of the pastry bench. Far left end: an open doorway glowing red.
+**ACTION & EXPRESSION:** The wooden box rockets across the flour straight toward the fiery glow. Voltkit clings desperately behind it with both mitts, eyes wide with panic, heels plowing two long white tracks like a water-skier.
+> **VOLTKIT:** Not that door! NOT THAT DOOR!
+**EFFECT:** Red stamp slams directly onto the frame: **DO NOT OPEN · EPISODE 2** (hold 1 second sharp).
 
-- The four quick knocks at 0:50: Pip is trying to stop them, because the box is about to go into the fire.
-- The footprints: inside the cloud of flour, Pip slipped down, took the chestnut and climbed back onto Mossloth.
-- The number 8: Pip writes it in the dark; the box has to be right beside Mossloth before the lights go out.
-- The ink trails and the eye are Shadopus's. Shadopus never touches the number; let viewers suspect it anyway.
-- In the game: Sweet Kitchen has four burners that fire in pairs and turn red first; damage 14 (check this number in the game on the day the film is made). Spark Dart, Magma Leap, Chestnut Mortar and Sloth Time are the four champions' real moves.
-- New art needed: the kitchen from the side at night with the long table, the oven open and shut, flour on the floor, the flour sack, the wooden spoon, the cakes, the ink trails.
-- Lines: 27, 133 words. At the pace of episode 1's real voices that is about 2:45 (an estimate; not tested yet). If it still runs over 2:50, also cut "Nobody touches my butter!".
+## 0:04 · The kitchen after closing (16 seconds)
+**CAMERA:** Wide vertical shot of a giant bakery kitchen at night. Tiered cakes tower like skyscrapers. A hanging **CLOSED** sign gently sways.
+**ACTION & EXPRESSION:** Three tiny silhouettes tiptoe in from the entrance: Voltkit leads with the chalk-**9** box balanced proudly on its head; Pyranda follows, chestnut bag tucked tight under one arm and its other mitt clutching Voltkit's tail; Mossloth trails dead last.
+**SOUND:** Sneaky background tune. Soft creaking floorboards.
+**ACTION & EXPRESSION:** Voltkit sweeps one arm out like an overly confident tour guide, grinning wide.
+> **VOLTKIT:** Find a building. Count the doors. Last one's it. Easy!
+**ACTION & EXPRESSION:** Behind them, the farthest overhead light smoothly dims to black—then the next one. Only Pyranda catches it; its ears drop flat and it scoots tighter against Voltkit.
+> **PYRANDA:** What happens when it gets to zero?
+> **VOLTKIT:** We'll be done by eight.
+> **PYRANDA:** Eight o'clock… or number eight?
+**EXPRESSION:** Voltkit freezes mid-step. Its eyes dart left, right, up—clearly never having thought that far—before forcing a stiff grin.
+> **VOLTKIT:** …Yes.
+
+## 0:20 · The shadow (14 seconds)
+**SOUND:** Music cuts dead. *Chop. Chop. Chop.* Heavy, rhythmic, right around the corner.
+**ACTION & EXPRESSION:** On the wall ahead, a monstrous horned shadow slowly stretches upward—one arm rhythmically raising and chopping down with something long and broad (clearly visible even with sound off). Voltkit stiffens and grabs Pyranda's mitt. Pyranda grabs Mossloth's mitt. Mossloth glances down at the linked mitts and calmly lets it happen.
+> **PYRANDA (whispering, trembling):** That's an axe.
+**ACTION & EXPRESSION:** Mossloth squints slowly at the chopping shadow and tilts its head.
+> **MOSSLOTH:** …Spoon.
+**ACTION & EXPRESSION:** The giant shadow rapidly shrinks down, down, down. Out from behind a towering cake marches **Cindrake**—barely half the cake's height—waving a big wooden spoon, head-flame flaring indignantly.
+**SOUND:** Music snaps back in—fast, upbeat cooking-show rhythm.
+> **CINDRAKE:** You're LATE! Is that my butter?
+
+## 0:34 · Last door on the left (19 seconds)
+**ACTION & EXPRESSION:** Voltkit's eyes turn into sparkling stars—a customer! It puffs its chest out proudly.
+> **VOLTKIT:** Delivery! Where's the last door?
+**ACTION & EXPRESSION:** Cindrake doesn't even look, jabbing the wooden spoon impatiently down the line of cabinets.
+> **CINDRAKE:** Last one on the left! Gimme!
+**ACTION & EXPRESSION:** Beaming, Voltkit plunks the box onto the edge of the low bench—right flush against Mossloth's mossy back, as Mossloth finally shuffles up.
+**CAMERA:** Over their shoulders, tracking Pyranda's shaking mitt as it counts down the row: cabinet… cabinet… cabinet… stopping at the last door on the left: wide open, roaring red fire rolling inside.
+**EXPRESSION:** Pyranda's ears flatten; sweat beads on its cheek.
+> **PYRANDA:** Um… the last door is an oven.
+**ACTION & EXPRESSION:** Cindrake gestures dramatically with the spoon, totally exasperated.
+> **CINDRAKE:** Butter goes in the oven. It's called baking!
+**ACTION & EXPRESSION:** Cindrake steps up to the bench and leans forward, wrapping both arms around the box (still resting on the bench right beside Mossloth).
+**SOUND:** Music cuts dead.
+**ACTION:** **KNOCK KNOCK KNOCK KNOCK!** Only the wooden plank on Mossloth's side shudders four times—the last two faster and smaller, like pleading. The lid does not budge. All four freeze. Slowly, Cindrake lowers its face inches from the box, squinting suspiciously.
+> **CINDRAKE:** …Angry butter.
+
+## 0:53 · The chase & the clue (17 seconds)
+**ACTION 1:** Cindrake yanks the box off the bench and bolts. Music rockets to full speed. Startled, Pyranda drops its chestnut bag onto the bench—**one chestnut** tumbles to the floor and rolls to a stop **two steps from Mossloth's foot**, in plain sight. Pyranda grabs **a single chestnut** and sprints to the right end of the bench.
+**ACTION 2:** Voltkit plants its feet and fires **Spark Dart**. Cindrake ducks cleanly. The electric bolt blasts an enormous flour sack behind it: **BOOM!** Thick white flour swallows the entire frame for ~1.8 seconds (giving Pip cover).
+**ACTION 3 (THE CLUE):** The cloud settles, blanketing the floor like fresh snow.
+- **UPPER FRAME (distraction):** Voltkit stands coated solid white from head to toe, blinking two wide eyes, and lets out a big *"ACHOO!"*
+- **LOWER FOREGROUND (hold 0.9 seconds, nobody looks):** Where the chestnut sat, only a small round dent remains. From that dent, **a tiny one-way line of sprout footprints** walks two steps straight to Mossloth's heel and **stops** (the outbound prints were covered by falling flour). Two bright green leaves peek from Mossloth's moss at the frame's edge.
+
+## 1:10 · Toward the oven (19 seconds)
+**ACTION 4:** Cindrake triggers **Magma Leap**, landing squarely in the middle of the bench, and shoves the box hard **to the left**—straight toward the open oven. Voltkit leaps onto the bench and grabs the back of the sliding box, heels plowing through flour (the cold open from a wider angle).
+**CAMERA:** Fast pan tracking the box left. As the camera whips past the middle of the bench, Mossloth on the floor has advanced **exactly one slow step**.
+> **VOLTKIT (straining, panicked):** Mossloth! Stop the box!
+**ACTION & EXPRESSION:** Mossloth halts and calmly looks left at the sliding wooden box, then right at a **square cake box** sitting on the bench, then back again.
+> **MOSSLOTH:** …Which one?
+> **VOLTKIT (shrill, desperate):** THERE'S ONLY ONE!
+**ACTION 5:** Mossloth slowly begins lifting one arm—painfully too late. Cut to the right end of the bench: Pyranda stands alone, knees shaking, clutching its **single chestnut**. Looks at the box. Looks at the roaring oven. Squeezes both eyes tightly shut, winds up, and hurls **Chestnut Mortar**!
+**ACTION 6:** The blazing chestnut arcs high over everyone and blasts right in front of the oven. The iron oven door **SLAMS shut**, snuffing the fire inside. Cindrake's wooden spoon rockets straight up out of frame. The shockwave sends Voltkit and the box flying back right: Voltkit poofs softly into a flour drift (fluffy and smoking lightly, totally fine); the box spins twice and lands neatly in Pyranda's now-empty mitts. Pyranda's eyes are still squeezed shut.
+**SOUND:** Music cuts cleanly on the blast. Quiet ash drifts down.
+
+## 1:29 · Still counts (12 seconds)
+**ACTION & EXPRESSION:** Pyranda cracks one eye open. Sees the intact box safe in its arms. Pops the other eye wide in disbelief, tail glowing softly.
+> **PYRANDA:** Was I brave? My eyes were closed.
+**ACTION & EXPRESSION:** Mossloth finally finishes shuffling to the right end of the bench and stops right beside Pyranda, giving a tiny approving nod.
+> **MOSSLOTH:** …Still counts.
+**ACTION (THE LAUGH):** Only *now* does Mossloth's arm finish rising all the way up: **Sloth Time!** A glowing amber bubble expands—several seconds too late—catching Cindrake's wooden spoon, which is just now tumbling back down from the ceiling. All four stand in dead silence, heads slowly tilting downward as the spoon drifts at a snail's pace until it touches the floor: *clonk*.
+
+## 1:41 · Where's the butter? (20 seconds)
+**ACTION & EXPRESSION:** Cindrake stomps over, head-flame flaring twice as tall; Voltkit and Pyranda flinch backward. Cindrake scoops up a scorched piece of chestnut off the floor, inhales to yell—then freezes. Sniffs it. Takes a tentative nibble. Instantly its flame shrinks back to normal and its eyes go starry. Cindrake looks at the chestnut, looks at the cake, and gently perches it on top like a cherry.
+> **CINDRAKE (beaming):** THAT'S what the cake needed!
+> **VOLTKIT (dusting off flour, squinting):** So… you didn't order a box?
+> **CINDRAKE:** I ordered butter. A month ago!
+**ACTION & EXPRESSION:** Voltkit turns its head at glacial speed to stare deadpan at Pyranda—the exact sandwich glare from Episode 1. Pyranda sinks slowly down behind the box until only its flat ears peek over, glancing guiltily down at the flame on its own tail.
+> **PYRANDA:** …It was melting.
+**ACTION & EXPRESSION:** Pyranda sets the box down on the bench edge, right flush beside Mossloth. Cindrake keeps happily munching, completely casual.
+> **CINDRAKE:** Funny. Some shady guy was looking for a box, too.
+**SOUND:** Background music droops and dies.
+> **PYRANDA (voice dropping):** …What shady guy?
+
+## 2:01 · Eight ink trails (21 seconds)
+**ACTION:** Cindrake casually points the wooden spoon behind them. The three friends turn around in slow dread.
+**CAMERA:** The flour-coated back wall. Crawling down from the ceiling are **eight long, glossy trails of dark purple-black ink**, lined with suction-cup rings. One trail stops right at the bench edge beside the box. *(Nothing leads to the oven yet.)*
+**ACTION:** The remaining kitchen lights dim and die one by one until the bulb directly above them goes out. Pitch black. Only four pairs of wide eyes remain visible—Mossloth's half-closed as always. No fifth pair, no leaves.
+**SOUND & VISUAL (sound-off friendly):** In the dark: *scritch… scritch…* (subtitled softly, with a few faint specks of white chalk dust drifting down near the bottom of frame). Then silence.
+**ACTION:** The lights slowly brighten back up. Nobody else is in the room. Nobody has moved. The camera pushes slowly in on the box: chalk **8**.
+**EXPRESSION:** Cindrake's head-flame shrinks to a tiny nervous flicker.
+> **CINDRAKE (whispering):** …I don't want the butter anymore.
+**CAMERA:** Slow pull back, framing the closed oven behind them. **New since the lights went out:** a thin wet smear of ink now runs from the bench down into the seam under the oven door. The oven window is cold and dark. Inside the dark glass, **one pale eye** slowly blinks open, staring out at the box.
+**FREEZE FRAME:** The eye in the oven glass, the chalk **8**, and all four friends with their backs turned.
+**ON SCREEN (one beat at a time):**
+**Did you see it?** → **Not the ink.** → **PART 3 →**
+**SOUND:** Silence, then the main theme plays one crooked, questioning phrase, its final note left hanging.
+
+---
+
+## For the filmmakers only (spoilers)
+- The four knocks at 0:46 are Pip begging: the box is about to go into the fire.
+- The footprints: inside the flour cloud Pip slipped down, took the chestnut and climbed back onto Mossloth. Pip itself is never in the frame.
+- The number 8 is written by Pip in the dark, so the box must be right beside Mossloth before the lights go out.
+- **Order matters for Episode 7** ("I saw the chalk move. By itself. So I got in the oven."): Shadopus enters the oven only while the lights are out. That is why the ink smear to the oven must not exist before the dark.
+- Episode 7 also needs Shadopus to be polite and tired, not evil.
+- Section times may breathe with the real voices; the whole film stays at 2:50 or less. If it runs over, trim the counting of cabinets first.
+- Spark Dart, Magma Leap, Chestnut Mortar and Sloth Time are the champions' real moves. No damage numbers in this episode.

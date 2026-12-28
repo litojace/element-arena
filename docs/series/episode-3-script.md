@@ -1,5 +1,7 @@
 # DO NOT OPEN · Tập 3: "Stuck on You"
 
+> **Bản cũ, chỉ để đọc nghĩa.** Bản đúng là [episode-3-script-en.md](episode-3-script-en.md) (tối 27/12/2026): chỗ nào khác nhau thì theo bản tiếng Anh.
+
 **Kịch bản đã được owner duyệt (27/12/2026)**, viết theo khuôn tập 1 đã chốt. Khoảng 2
 phút 40 với giọng thật, tối đa 2 phút 50. Lời thoại tiếng Anh Mỹ, dòng nghiêng
 là nghĩa. Số trên hộp: **8**, cuối tập thành **7**. Nơi chốn: Neon Rooftop, đêm
