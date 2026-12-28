@@ -1,20 +1,20 @@
 import { CRAGMUFF_CROWNED } from "./cragmuff-crowned/design";
 import { INKPURR_A } from "./inkpurr/design-a";
-import { LUMIWICK_HAIRDO } from "./lumiwick-hairdo/design";
+import { LUMIWICK_BALLOON } from "./lumiwick-balloon/design";
 import { PRISMELL_DISCO } from "./prismell-disco/design";
 import type { BossDesigns } from "./registry";
 import { SNOOZAKU_MOON } from "./snoozaku-moon/design";
-import { TIDELOTL_A } from "./tidelotl/design-a";
+import { TIDELOTL_CASTLE } from "./tidelotl-castle/design-castle";
 import { TWINS_PLUG } from "./twins-plug/design-plug";
 
 /** The 2.0 design of each raid boss. */
 export const BOSSES_2_0: Readonly<BossDesigns> = {
   grumblecrag: CRAGMUFF_CROWNED,
-  tidewyrm: TIDELOTL_A,
+  tidewyrm: TIDELOTL_CASTLE,
   gloomshade: INKPURR_A,
   somnara: SNOOZAKU_MOON,
   prismatail: PRISMELL_DISCO,
-  emberwing: LUMIWICK_HAIRDO,
+  emberwing: LUMIWICK_BALLOON,
   "storm-twins": TWINS_PLUG,
 };
 /**

@@ -22,7 +22,6 @@ export const endFile = (it: Guide, end: string) =>
 const OWN: Partial<Record<Guide["boss"], string[]>> = {
   gloomshade: ["peek-inkpurr.ts", "put.ts"],
   prismatail: ["peek-prismell.ts"],
-  emberwing: ["peek-lumiwick.ts", "put.ts"],
 };
 export const endHash = (it: Guide) =>
   posedHash(it, [

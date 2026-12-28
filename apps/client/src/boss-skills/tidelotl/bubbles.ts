@@ -1,5 +1,5 @@
 // Bubble Barrage and Bubble Prison: heavy bubbles, a pearl in each, blown
-// from its mouth; and the thick one that closes round a raider.
+// from its castle's towers; and the thick one that closes round a raider.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { TIDEWYRM } from "../../../../../packages/shared/src/raid";
 import { tidelotlPoints } from "../../tidelotl-attack-fx";
@@ -20,11 +20,20 @@ const FILM = 0xf2ffff,
 export const POP_LIFE = 0.75,
   BLOW_LIFE = 0.4;
 
-const mouthOf = (stage: Stage) =>
-  tidelotlPoints(stage.fx.scene)?.mouth ?? {
-    x: stage.boss.x,
-    y: stage.boss.y - 40,
-  };
+/** Where its bubbles come from: the towers of its castle, or its mouth. */
+const muzzlesOf = (stage: Stage) => {
+  const points = tidelotlPoints(stage.fx.scene);
+  return (
+    points?.muzzles ?? [
+      points?.mouth ?? { x: stage.boss.x, y: stage.boss.y - 40 },
+    ]
+  );
+};
+/** The one that the bubble of this number leaves by: each in turn. */
+const muzzleOf = (stage: Stage, n: number) => {
+  const all = muzzlesOf(stage);
+  return all[n % all.length];
+};
 /** A picture of a bubble; its skin goes round its three moments. */
 function float(
   stage: Stage,
@@ -54,13 +63,15 @@ function float(
   );
 }
 
-/** It breathes in: small bubbles are drawn to its mouth, one swells there. */
+/** It takes aim: small bubbles are drawn to each muzzle, one swells there. */
 export function gatherWarning(stage: Stage, w: RaidWarning) {
   const start = w.startedAt ?? w.at - 1,
     u = clamp((stage.time - start) / Math.max(0.1, w.at - start)),
-    mouth = mouthOf(stage),
+    muzzles = muzzlesOf(stage),
     ground = stage.boss.y + 1,
-    away = !!tidelotlPoints(stage.fx.scene)?.away,
+    points = tidelotlPoints(stage.fx.scene),
+    // Its towers are seen over it from every side.
+    away = !!points?.away && !points.muzzles,
     // Over its face, or behind its head.
     deep = { depth: away ? stage.behindBoss() : stage.beforeBoss() },
     // They come in from the side its head leaves open, never over its eyes.
@@ -71,6 +82,7 @@ export function gatherWarning(stage: Stage, w: RaidWarning) {
       life = at % 1,
       s = w.id * 5 + i * 3 + Math.floor(at) * 17,
       a = hash(s) * TAU,
+      mouth = muzzles[i % muzzles.length],
       far = (50 + 45 * hash(s + 1)) * (1 - life) ** 1.4;
     float(
       stage,
@@ -85,25 +97,30 @@ export function gatherWarning(stage: Stage, w: RaidWarning) {
     );
   }
   const big = 5 + 14 * smooth(u);
-  float(stage, "bubble", mouth.x, ground, ground - mouth.y, big, u, w.id, deep);
+  for (const { x, y } of muzzles)
+    float(stage, "bubble", x, ground, ground - y, big, u, w.id, deep);
 }
-/** It blows: a puff of spray leaves the mouth along the aim. */
-export function drawBlow(stage: Stage, hit: Landing<{ x: number; y: number }>) {
-  const { age, cast, kept } = hit;
-  if (kept.x === undefined) Object.assign(kept, mouthOf(stage));
+/** It fires: a puff of spray leaves each muzzle along the aim. */
+export function drawBlow(
+  stage: Stage,
+  hit: Landing<{ from: { x: number; y: number }[] }>,
+) {
+  const { age, cast, kept } = hit,
+    from = (kept.from ??= muzzlesOf(stage).map(({ x, y }) => ({ x, y })));
   const u = age / BLOW_LIFE,
     { solid } = stage.fx,
     spread = cast.kind === "bubbles" ? (cast.spread ?? 0.45) : 0.3,
     count = stage.low ? 7 : 15;
   for (let i = 0; i < count; i++) {
     const s = cast.id * 9 + i * 5,
+      { x, y } = from[i % from.length],
       a = cast.angle + (hash(s) * 2 - 1) * spread * 1.1,
       far = 12 + (40 + 95 * hash(s + 1)) * easeOut(u),
       size = (2 + 4 * hash(s + 2)) * (1 - u * 0.5),
       alpha = 0.9 * (1 - u ** 2);
     dot(solid, hash(s + 3) < 0.3 ? PINK : FILM, alpha, {
-      x: kept.x! + Math.cos(a) * far,
-      y: kept.y! + Math.sin(a) * far + 26 * u * u,
+      x: x + Math.cos(a) * far,
+      y: y + Math.sin(a) * far + 26 * u * u,
       r: size,
     });
   }
@@ -129,24 +146,26 @@ export function bubblesNow(stage: Stage): Thing[] {
     })),
   ];
 }
+const numberOf = (b: Thing) => Number(b.key.slice(7));
 /** How far from Tidelotl a bubble has settled onto its own way (px). */
 const SETTLES = 190;
-/** Where a bubble is seen: at the mouth as it is blown, then where it hits. */
-function outOfMouth(stage: Stage, b: Thing) {
+/** Where a bubble is seen: at its muzzle as it is blown, then where it hits. */
+function outOfMuzzle(stage: Stage, b: Thing) {
   const { boss } = stage,
     far = Math.hypot(b.x - boss.x, b.y - boss.y),
     near = 1 - smooth(far / SETTLES);
   if (near <= 0) return { x: b.x, up: 0 };
-  const mouth = mouthOf(stage);
+  const muzzle = muzzleOf(stage, numberOf(b));
   return {
-    x: b.x + (mouth.x - boss.x) * near,
-    up: Math.max(0, boss.y - mouth.y) * near,
+    x: b.x + (muzzle.x - boss.x) * near,
+    // Down on its own way well before it is aside of it.
+    up: Math.max(0, boss.y - muzzle.y) * near ** 2,
   };
 }
 /** How small a bubble is ever drawn: a big one, and one between two. */
 const LEAST = { big: 1, small: 0.72 };
 /** Every other bubble gives way to its neighbors while they are packed. */
-const isSmall = (b: Thing) => Number(b.key.slice(7)) % 2 === 1;
+const isSmall = (b: Thing) => numberOf(b) % 2 === 1;
 /**
  * How big a bubble looks beside the next one, of the size that hits. They leave
  * the mouth shoulder to shoulder: every other one is a little smaller until
@@ -181,7 +200,7 @@ export function drawBubbles(stage: Stage, now: readonly Thing[]) {
   const raid = stage.state.raid!;
   for (const b of now)
     if (b.kind === "bubble") {
-      const seed = Number(b.key.slice(7));
+      const seed = numberOf(b);
       // Its shadow on the water, so the eye knows how high it floats.
       stage.fx.floorSolid
         .fillStyle(0x0b4a63, 0.26)
@@ -191,8 +210,8 @@ export function drawBubbles(stage: Stage, now: readonly Thing[]) {
           b.radius * 1.3,
           b.radius * 0.5,
         );
-      // It leaves by the mouth, and sinks to where it hits on its way.
-      const { x, up } = outOfMouth(stage, b),
+      // It leaves by its muzzle, and sinks to where it hits on its way.
+      const { x, up } = outOfMuzzle(stage, b),
         swell = swellOf(b, now),
         // A small one rides up between its neighbors.
         over = b.radius * 0.6 * (1 - swell),

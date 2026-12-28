@@ -21,9 +21,7 @@ import { beginMapFrame, mapAtlas, raidMapLow } from "./raid-map-atlas";
 import {
   CONSTELLATION,
   NIGHT_RING_RADIUS,
-  PLAQUE_STEP,
   cloudDeckPieces,
-  plaqueWidth,
 } from "./raid-cloud-deck-pieces";
 import { Lingering } from "./lingering";
 import { DreamMarks } from "./battle/somnara-dream-marks";
@@ -371,49 +369,7 @@ export function drawCloudDeck(
     });
     T.put("bubble", b.x, b.y, { sx: 1 + wob, sy: 1 - wob });
   }
-  // Overhead markers: drowsy pips, the sleep Z, rune calls.
-  for (const p of state.players) {
-    if (p.raidBoss || p.hp <= 0) continue;
-    const d = r.drowsy?.[p.id];
-    if (d) {
-      for (let i = 0; i < 3; i++)
-        T.put(i < d.stacks ? "pipOn" : "pipOff", p.x - 14 + i * 14, p.y - 103);
-      if (d.sleepUntil > state.time) {
-        const y = p.y - 123 + Math.sin(t * 2) * 3;
-        T.put("zBig", p.x, y);
-        T.put("zSmall", p.x + 15, y - 16 + Math.sin(t * 2 + 1) * 2, {
-          a: 0.85,
-        });
-      }
-    }
-    const call = marks.followCall(state, p.id, clock);
-    if (call) {
-      T.put("callTile", p.x + 47, p.y - 92, { a: call.left });
-      T.put(`coinS-${call.it}`, p.x + 47, p.y - 92, { a: call.left });
-    }
-  }
   if (r.dream?.partnerId) drawTwinThread(lines, state, reduced);
-  const plaque = marks.followPlaque(state, clock),
-    dreamer = state.players.find((p) => p.id === plaque?.it.playerId);
-  if (plaque && dreamer) {
-    const { runes, backwards } = plaque.it,
-      a = plaque.left,
-      n = runes.length,
-      width = plaqueWidth(n),
-      y = dreamer.y - 147,
-      x0 = dreamer.x - width / 2,
-      cy = y - 3;
-    T.put(`plaque-${n}`, dreamer.x, cy, { a });
-    runes.forEach((rune, i) =>
-      T.put(`coinT-${rune}`, dreamer.x + (i - (n - 1) / 2) * PLAQUE_STEP, cy, {
-        a,
-      }),
-    );
-    if (backwards) {
-      T.stretch("arrowShaft", x0 + 12, y - 37, width - 20, 8, { a });
-      T.put("arrowHead", x0 + 10, y - 33, { a });
-    }
-  }
   // The Nightmare's shockwave: radius 500 at the baku, growing to 625 in 0.4 s.
   for (const n of anew ? [] : deckFx.night) {
     const k = clamp01((clock - n.at!) / 0.4);

@@ -226,6 +226,24 @@ export const SCENES: Record<string, Scene> = {
       { at: 3.4, attack: "bubbles" },
       { at: 6, attack: "slam" },
       { at: 8.6, attack: "dive" },
+      { at: 10.1, walks: [1010, 490] },
+    ],
+  },
+  "tidelotl-stranded": {
+    ...TIDELOTL,
+    words:
+      "Its dive is led onto an island: the bubble bursts, the castle dries",
+    seconds: 8.5,
+    health: 1,
+    // The one it follows waits on the lower left island, and steps off as the
+    // splash locks.
+    raiders: [
+      [740, 590],
+      [470, 645],
+    ],
+    beats: [
+      { at: 1.5, attack: "dive" },
+      { at: 2.95, walks: [600, 790] },
     ],
   },
   "tidelotl-last-chapter": {
@@ -314,17 +332,17 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
-  "lumiwick-hairdo": {
+  "lumiwick-balloon": {
     ...LUMIWICK,
     ...FACE_TO_FACE,
     words:
-      "It combs its hair, rains embers, throws a ring, then loses its temper",
-    seconds: 10,
+      "It toasts its marshmallow, rains embers, throws a ring, then loses its temper",
+    seconds: 13,
     health: 1,
     beats: [
-      { at: 1.9, attack: "ember-rain" },
-      { at: 4.5, attack: "flame-ring" },
-      { at: 7.2, health: 0.3 },
+      { at: 5, attack: "ember-rain" },
+      { at: 7.6, attack: "flame-ring" },
+      { at: 10.2, health: 0.3 },
     ],
   },
   "lumiwick-anger": {
