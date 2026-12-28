@@ -9,7 +9,7 @@ import {
 } from "./helpers";
 import { CLASSIC } from "./cast";
 
-// Prismell, the prism-shelled snail (the "prismatail" raid), in the real raid
+// Prismell, the mirror ball snail (the "prismatail" raid), in the real raid
 // scene: its atlas is painted once when the scene starts, and each frame only
 // places images from it (boss-prismell-rig.ts). The server's own combat runs
 // in the page (boss-combat-demo.ts); the Sun Atrium is unchanged.

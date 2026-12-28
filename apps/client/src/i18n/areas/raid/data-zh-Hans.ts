@@ -263,10 +263,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "踩出只有梦主能看到的符文",
   "raid.info.somnara.blurb":
     "一只胖嘟嘟、困兮兮的貘，戴着星星睡帽，零食是梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
-  "raid.info.prismatail.epithet": "棱镜壳蜗牛",
+  "raid.info.prismatail.epithet": "迪斯科球蜗牛",
   "raid.info.prismatail.signature": "把阳光接力到它的心脏",
   "raid.info.prismatail.blurb":
-    "一只骄傲又闪亮的蜗牛，螺旋壳由棱镜水晶构成，能把光分成彩虹。它的心脏在护盾后的螺旋里发光：把阳光一人接一人传过去，直到照到心脏、击碎护盾。",
+    "一只骄傲又闪亮的蜗牛，背着迪斯科球当壳，闪到自己在室内也得戴爱心墨镜。它的心脏在护盾后的球上发光：把阳光一人接一人传过去，直到照到心脏、击碎护盾。",
   "raid.info.emberwing.epithet": "把天空拉下来",
   "raid.info.emberwing.signature": "同时点燃三个火盆",
   "raid.info.emberwing.blurb":

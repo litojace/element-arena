@@ -296,10 +296,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "ドリーマーだけに見えるルーンを踏もう",
   "raid.info.somnara.blurb":
     "星柄のナイトキャップをかぶった、ぽっちゃり眠たげなバク。おやつは夢。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
-  "raid.info.prismatail.epithet": "プリズム殻のカタツムリ",
+  "raid.info.prismatail.epithet": "ミラーボールのカタツムリ",
   "raid.info.prismatail.signature": "陽の光を心臓までリレーしよう",
   "raid.info.prismatail.blurb":
-    "光を虹に分けるプリズム水晶のうず巻き殻を持つ、誇り高くてキラキラなカタツムリ。心臓はシールドの奥のうず巻きで光っている。陽の光をプレイヤーからプレイヤーへ渡して心臓に届け、シールドを砕こう。",
+    "殻がミラーボールの、誇り高くてキラキラなカタツムリ。まぶしすぎて、室内でもハートのサングラスが手放せない。心臓はシールドの奥、ミラーボールの上で光っている。陽の光をプレイヤーからプレイヤーへ渡して心臓に届け、シールドを砕こう。",
   "raid.info.emberwing.epithet": "空を引きずり下ろせ",
   "raid.info.emberwing.signature": "かがり火3つを同時に灯そう",
   "raid.info.emberwing.blurb":

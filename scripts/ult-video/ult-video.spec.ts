@@ -35,8 +35,8 @@
  * through them all), and SCALE=1 draws at the screen's own size: many times
  * faster, for looking a kit over rather than showing it.
  *
- * REDESIGN=classic films version 1's champions, sketch the first 2.0 sketches,
- * in place of the game's own (apps/client/src/champion-redesign).
+ * REDESIGN=classic films version 1's champions in place of the game's own
+ * (apps/client/src/champion-redesign).
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";

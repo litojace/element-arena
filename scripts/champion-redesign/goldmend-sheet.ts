@@ -2,8 +2,8 @@
 // the front, the side and the back, then Stages II and I.
 //   npx tsx scripts/champion-redesign/goldmend-sheet.ts <folder> [champion...]
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { designInUse } from "../../apps/client/src/champion-redesign/in-use";
 import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
-import { candidates } from "./candidates";
 import { picture, saveSheet } from "./sheet";
 
 const [, , folder, ...asked] = process.argv;
@@ -34,7 +34,7 @@ const row = (
 for (const id of (asked.length
   ? asked
   : Object.keys(CHARACTERS)) as CharacterId[]) {
-  const newest = candidates(id).at(-1)![1];
+  const newest = designInUse(id) ?? null;
   const both = (stage: number, wide: number) =>
     `<div class="row">${row(id, null, stage, wide, "Today")}</div><div class="row">${row(id, newest, stage, wide, "New")}</div>`;
   await saveSheet(

@@ -4,9 +4,9 @@
 // With skins named, only those, twice as large.
 //   RAISED=<skin> adds that skin greeting and celebrating, an arm raised, on the game's rig.
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { designInUse } from "../../apps/client/src/champion-redesign/in-use";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import type { FilmStep } from "../../tests/visual/harness/rig-film";
-import { candidates } from "./candidates";
 import { withHarness } from "./harness";
 import { picture, saveSheet } from "./sheet";
 import { skinMoments, VERSIONS } from "./skin-film";
@@ -14,8 +14,7 @@ import { skinMoments, VERSIONS } from "./skin-film";
 const [, , out, name, only] = process.argv;
 const id = name as CharacterId;
 const raised = process.env.RAISED;
-// The latest drawing: direction A where there is one, else the sketch.
-const design = candidates(id)[candidates(id).length - 1][1];
+const design = designInUse(id) ?? null;
 const picked = only?.split(",");
 const nameOf = (skin: string) => skin.slice(id.length + 1);
 const skins = CHAMPION_SKINS.filter(

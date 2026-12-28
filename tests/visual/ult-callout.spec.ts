@@ -13,10 +13,10 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 /*
  * An ultimate's name over its caster's head (battle/ult-callout.ts and
- * ult-name/): level, centered right above that caster's plate and there as
- * the caster walks (owner, 26 Dec), whole on the screen, over the plates'
+ * ult-name/): level, centered right above that caster's plate at the cast
+ * and still there once the caster has gone (owner, 27 Dec), whole on the screen, over the plates'
  * layer (#320, task 3) and under the score and the touch controls. Someone
- * else's is smaller than yours. It shows for about a second, so it avoids
+ * else's is smaller than yours. It shows for one second, so it avoids
  * nothing.
  */
 const SIZES = [
@@ -238,7 +238,7 @@ async function atRest(page: Page) {
 }
 
 /** Cast, then stop the names 400 ms in (landed at 260 ms, going from
- * 920 ms) and keep them: the measure and the picture see the same frame on
+ * 780 ms) and keep them: the measure and the picture see the same frame on
  * any renderer. */
 function castAndHold(page: Page, cast: string[]) {
   return page.evaluate((cast) => {
@@ -422,95 +422,113 @@ for (const c of CASES) {
   });
 }
 
-// The caster walks: its name keeps its place over the plate, step by step
-// (VISUAL_SHOTS keeps each step's picture, for a clip).
-test("an ultimate's name follows its caster", async ({ browser }, info) => {
-  const context = await browser.newContext({
-    viewport: { width: 667, height: 375 },
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: Number(process.env.VISUAL_DPR ?? 1),
-  });
-  try {
-    const page = await context.newPage();
-    await skipTour(page);
-    await exposeBattleGame(page, "__ultGame");
-    await openHub(page);
-    await page.evaluate(() =>
-      (window as any).__room("pvp", {
-        mode: "duel",
-        phase: "playing",
-        arena: "classic",
-      }),
-    );
-    await seat(page, {
-      mode: "duel",
-      seats: [
-        { id: "me", x: 700, y: 560 },
-        { id: "p2", x: 420, y: 620, character: "tidefin" },
-      ],
-      cast: [],
-    });
-    await openPlayPanel(page);
-    await createRoom(page);
-    await pushUntilBattle(page);
-    await page.evaluate(() => {
-      const s = (window as any).__snap;
-      s.phase = "playing";
-      s.remaining = 60;
-    });
-    await beats(page, 6);
-    await atRest(page);
-    await castAndHold(page, ["p2"]);
-    const offsets: { x: number; y: number; at: number }[] = [];
-    for (let step = 0; step < 24; step++) {
-      await page.evaluate(() => {
-        const w = window as any,
-          p = w.__snap.players.find((p: any) => p.id === "p2");
-        p.x += 16;
-        p.y += 3;
-        w.__snap.time += 0.05;
-        w.__push();
-      });
-      await page.waitForTimeout(60);
-      offsets.push(
-        await page.evaluate(
-          () =>
-            new Promise((done) =>
-              requestAnimationFrame(() => {
-                const game = document
-                    .getElementById("game")!
-                    .getBoundingClientRect(),
-                  place = new DOMMatrix(
-                    getComputedStyle(document.querySelector(".ult-callout")!)
-                      .transform,
-                  ),
-                  plate = document
-                    .querySelector('.battle-nameplate[data-fighter="p2"]')!
-                    .getBoundingClientRect();
-                done({
-                  x: place.e + game.left - (plate.left + plate.right) / 2,
-                  y: plate.top - game.top - place.f,
-                  at: plate.left,
-                });
-              }),
+/** Where the name and its caster's plate are now, on the court (world px):
+ * the camera's own moves taken out. */
+const onCourt = (page: Page, caster: string) =>
+  page.evaluate(
+    (caster) =>
+      new Promise<{ name: number[]; plate: number[] }>((done) =>
+        requestAnimationFrame(() => {
+          const scene = (window as any).__ultGame.scene.getScene("arena"),
+            { aimView: v, scale } = scene,
+            game = document.getElementById("game")!.getBoundingClientRect();
+          const court = (x: number, y: number) => [
+            (x / scale.zoom - scale.width / 2) / v.zoomX + v.x,
+            (y / scale.zoom - scale.height / 2) / v.zoomY + v.y,
+          ];
+          const at = new DOMMatrix(
+              getComputedStyle(document.querySelector(".ult-callout")!)
+                .transform,
             ),
-        ),
-      );
-      if (process.env.VISUAL_SHOTS)
-        await savePicture(page, info, `walk-${String(step).padStart(2, "0")}`);
-    }
-    expect(
-      Math.abs(offsets.at(-1)!.at - offsets[0].at),
-      "the caster walked",
-    ).toBeGreaterThan(60);
-    for (const [step, o] of offsets.entries()) {
-      expect(Math.abs(o.x), `step ${step}: across`).toBeLessThan(1.5);
-      expect(Math.abs(o.y - offsets[0].y), `step ${step}: up`).toBeLessThan(
-        1.5,
-      );
-    }
-  } finally {
-    await context.close();
-  }
-});
+            plate = document
+              .querySelector(`.battle-nameplate[data-fighter="${caster}"]`)!
+              .getBoundingClientRect();
+          done({
+            name: court(at.e, at.f),
+            plate: court(
+              (plate.left + plate.right) / 2 - game.left,
+              plate.top - game.top,
+            ),
+          });
+        }),
+      ),
+    caster,
+  );
+
+// The caster dashes off right after the cast: the name stays where it was
+// cast, on the court (VISUAL_SHOTS keeps each step's picture, for a strip).
+for (const size of [SIZES[0], SIZES[3]])
+  for (const caster of ["me", "p2"])
+    test(`an ultimate's name stays where it was cast (${caster}, ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+        deviceScaleFactor: Number(process.env.VISUAL_DPR ?? 1),
+      });
+      try {
+        const page = await context.newPage();
+        await skipTour(page);
+        await exposeBattleGame(page, "__ultGame");
+        await openHub(page);
+        await page.evaluate(() =>
+          (window as any).__room("pvp", {
+            mode: "duel",
+            phase: "playing",
+            arena: "classic",
+          }),
+        );
+        await seat(page, {
+          mode: "duel",
+          seats: [
+            { id: "me", x: 620, y: 600 },
+            { id: "p2", x: 500, y: 480, character: "tidefin" },
+          ],
+          cast: [],
+        });
+        await openPlayPanel(page);
+        await createRoom(page);
+        await pushUntilBattle(page);
+        await page.evaluate(() => {
+          const s = (window as any).__snap;
+          s.phase = "playing";
+          s.remaining = 60;
+        });
+        await beats(page, 6);
+        await atRest(page);
+        await castAndHold(page, [caster]);
+        const steps = [await onCourt(page, caster)];
+        for (let step = 0; step < 12; step++) {
+          if (process.env.VISUAL_SHOTS)
+            await savePicture(
+              page,
+              info,
+              `dash-off-${caster}-${size.name}-${String(step).padStart(2, "0")}`,
+            );
+          await page.evaluate((caster) => {
+            const w = window as any,
+              p = w.__snap.players.find((p: any) => p.id === caster);
+            p.x += 18;
+            p.y += 3;
+            w.__snap.time += 0.05;
+            w.__push();
+          }, caster);
+          await page.waitForTimeout(60);
+          steps.push(await onCourt(page, caster));
+        }
+        expect(
+          steps.at(-1)!.plate[0] - steps[0].plate[0],
+          "the caster dashed off",
+        ).toBeGreaterThan(60);
+        for (const [step, { name }] of steps.entries())
+          for (const axis of [0, 1])
+            expect(
+              Math.abs(name[axis] - steps[0].name[axis]),
+              `step ${step}: ${"xy"[axis]}`,
+            ).toBeLessThan(2);
+      } finally {
+        await context.close();
+      }
+    });

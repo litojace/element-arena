@@ -6,7 +6,8 @@ Where the work stands, for whoever picks it up. Rules:
 - **Now:** direction **A**, today's champions polished. **The owner approved the whole
   cast** (22 Dec, "Duyệt cả 18 tướng"), as drawn in `a-cast.png` and the group sheets.
   Cindrake keeps its tail flame, Coilemur is silver, Sunbara and Pyranda are locked.
-  The first 18 sketches are shelved.
+  The first sketches, all but Sunbara's (the one in use), are deleted (27 Dec), so nobody
+  draws from them by mistake; git history has them.
 - **Done:** joints and moves for all 18 (`motion-strips-1.png` to `-4.png`, two clips);
   a second drawing of the arm for when it is raised, for the 12 who fold their paws
   (`raised-arms.mp4`);
@@ -15,8 +16,8 @@ Where the work stands, for whoever picks it up. Rules:
   (`court-fights.png`, below); hats and the mallet's emblem follow the new shapes.
 - **Next, in order:** the Abyssal helmet, then champion
   by champion, Goldmend last.
-- Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
-  all 18 are in use (`champion-redesign/in-use.ts`, one line a champion). No PR, nothing on
+- Code: `champion-redesign/plush/`; all 18 are in use (`champion-redesign/in-use.ts`, one
+  line a champion): draw a champion through `designInUse`. No PR, nothing on
   main; `[skip ci]` on every push.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
 
@@ -207,42 +208,10 @@ today's shows, in every view and stage, with the halo over every part of the hea
 
 Not looked at yet for these: the comic, a real phone.
 
-## The cast: the shelved first sketches
-
-Width is the widest view, in game units (the hit circle is 48 across: 140 art units
-at 0.343 each). Area is what the rig's textures cover, in art units² (`cost.ts`);
-today's heaviest champion is Lumoth, 144,851. SVG is the size of the drawings behind
-those textures: keep it under about twice today's. "Skins" is a **first look** at each
-champion's 28 skins on a small sheet: about how many need refitting, not a measured
-count. Terradon, Sunbara and Glacelle were looked at larger, one by one, and more was
-found, so expect the others to rise.
-
-| Champion  | One idea                                               | Width | Area, today → new | SVG KB, today → new | Skins to refit | What goes wrong                                                          |
-| --------- | ------------------------------------------------------ | ----- | ----------------- | ------------------- | -------------- | ------------------------------------------------------------------------ |
-| Voltkit   | A kite with a storm in it                              | 47    | 126,082 → 144,944 | 83 → 75             | about 2        | The two Mythicals' own pieces                                            |
-| Cindrake  | A banked ember: a dark crust over live fire            | 47    | 131,845 → 127,785 | 85 → 78             | about 10       | Headbands cross the crust                                                |
-| Tidefin   | A river runs over it and stands up as a wave           | 48    | 132,794 → 116,367 | 82 → 85             | about 3        | The Mythicals; garments' lower corner under the tail                     |
-| Auralynx  | A monk at rest, fists of crystal on its knees          | 48    | 142,590 → 138,302 | 90 → 62             | about 3        | Fists cover a garment's sides from behind                                |
-| Lumoth    | A lampshade of wings, with the light inside            | 47    | 144,851 → 138,612 | 89 → 72             | about 4        | Goldmend's gilded wings are lost; hands cover a small front              |
-| Mystowl   | An eclipse that looks back                             | 48    | 109,441 → 109,978 | 110 → 59            | about 6        | Bands and goggles cross the third eye; Goldmend's wings are lost         |
-| Terradon  | Carries a mountain                                     | 47    | 93,755 → 139,368  | 89 → 98             | 19             | The mountain hides every garment's back and most hats from behind        |
-| Duskveil  | The lantern is the only thing really there             | 44    | 107,513 → 114,664 | 72 → 43             | about 12       | 11 hang their own lamp where the old pole was: it floats. Small fronts   |
-| Coilemur  | Its tail is the magnet, ringed in copper wire          | 47    | 118,612 → 109,032 | 83 → 66             | about 3        | The Mythicals; tail over a garment's corner                              |
-| Pyranda   | Hides in its own tail, with the night-light on         | 47    | 111,321 → 114,771 | 80 → 58             | about 2        | The Mythicals; tail over a garment's corner                              |
-| Glacelle  | One line of ice around a warm heart                    | 47    | 106,796 → 95,733  | 128 → 56            | 7              | Goldmend's wings are wide; garments cut for a straight body              |
-| Halcyra   | An arrow that grew wings                               | 39    | 93,908 → 105,363  | 85 → 47             | about 9        | In profile, bands stick out past the narrower brow                       |
-| Sunbara   | Lit by its own sun                                     | 41    | 89,600 → 130,987  | 102 → 80            | 10             | Hats and the coat's fringe                                               |
-| Astrabun  | Its ears are the crescent moon, the night inside       | 45    | 104,071 → 115,030 | 86 → 66             | about 9        | Its own prop shows beside the new mallet, or partly behind the head      |
-| Wombolder | The door of its own burrow, a tally of who bounced off | 47    | 103,954 → 119,790 | 89 → 53             | about 16       | Hats are too small for the square head; the slab hides garments' backs   |
-| Shadopus  | A drop of ink, at the moment it lands                  | 47    | 91,515 → 100,529  | 83 → 110            | about 4        | Headphones sink into the wider head; raised arms cross a garment's front |
-| Pangrove  | A bud that can close, one long nose looking out        | 48    | 105,650 → 111,378 | 108 → 72            | about 8        | Clasped paws and leaves cover garments                                   |
-| Mossloth  | A garden that forgot to move                           | 46    | 92,470 → 141,347  | 101 → 66            | about 3        | The Mythicals; moss color shows beside some palettes                     |
-
-In all about 130 of the shop's 504 skins (28 each), by this first look.
-
 ## Close to someone else's character?
 
-Compared from memory, not with a picture search, so a second look is worth having.
+Compared from memory, not with a picture search, so a second look is worth having. Written
+of the first sketches (since deleted): Terradon's peak and Duskveil's bent hood were theirs.
 None reads as a copy. The nearest, all from what the champion already is today:
 
 - **Terradon** and Turtwig or Torterra: a turtle with a sprout on its head, land on
@@ -266,8 +235,8 @@ None reads as a copy. The nearest, all from what the champion already is today:
 - Color a dark material from the palette's `dark`, never `accent`: some skins have
   a bright accent (Cindrake's crust turned orange on four).
 - A tail seen from behind grows out of the back: start its fill clear, from behind only.
-- Nothing on the back rises past the middle of the head: Terradon breaks this, and
-  pays with 19 skins.
+- Nothing on the back rises past the middle of the head: Terradon's first sketch broke
+  this, and 19 skins needed refitting.
 - A held piece (`data-held`) holds no group of its own. Skins cut it out up to the first
   `</g>`, so a nested one leaves scraps, and its glow belongs inside it too.
 - A mark a skin may take off asks `ctx.replaced` (Tidefin's headband, Sunbara's sun).
@@ -307,6 +276,24 @@ What the story needs of each body, and the panels to look at again:
   (`npx playwright test --config scripts/plaza-paint/playwright.config.ts`). That is
   the Plaza's lane; leave it red until then.
 
+## Cleanup once 2.0 is live
+
+Kept until then: they are what players see today, and the way back. Sizes are of the
+source on 27 Dec. Check every import before deleting: 2.0 still uses parts of these.
+
+- **Version 1's champions:** their drawings in `creature-design.ts` (83 KB, shared with
+  2.0); `animation/rig-bounds.classic.data.ts` (156 KB), its inputs
+  (`scripts/rig-bounds/rig-bounds.classic.inputs.json`) and tests
+  (`classic-bounds-fresh.test.ts`, `classic-cast.ts`); the `classic` cast in the harness
+  (`VISUAL_CAST=classic`) and `"classic"` in `champion-redesign/in-use.ts`.
+- **Old costume drawings** in `skins/` (about 1.2 MB in all): `modern-*`, `goldmend-*`,
+  `legend-details*`, `epic-fashion`, `epic-props`, `rare-fashion`, `mythic-art`,
+  `vanguard-*`, `mecha-art`. A tailored costume can still wear parts of its older drawing
+  (`skins/tailored/older-look.ts`), and 72 of the 504 skins (18 birthstones, 54 recolors)
+  have no tailored costume, so what those draw with stays.
+- **Scripts that set version 1 beside 2.0:** `compare-sheet.ts`, `polished-sheet.ts`,
+  `today.ts` and the "today" rows of the others in `scripts/champion-redesign/`.
+
 ## Tools
 
 - `motion-strips.ts` films every move from the rig, today above and new below;
@@ -314,10 +301,10 @@ What the story needs of each body, and the panels to look at again:
   `court/` films a scripted duel and 2v2 on two courts, today and new (`sheet.ts`), and
   measures their frames. `before-after.ts` sets a round of notes beside
   an older checkout of the branch.
-- `compare-sheet.ts` sets a group's new drawings under today's; `candidates.ts` lists every drawing
-  that `width.ts` and `cost.ts` measure.
+- `compare-sheet.ts` sets a group's new drawings under today's; `versions.ts` names the two
+  drawings, version 1's and the game's, that `width.ts` and `cost.ts` measure.
 
-In `scripts/champion-redesign/`: `rough-sheet.ts` (directions), `look.ts` (one, large),
+In `scripts/champion-redesign/`: `look.ts` (one, large),
 `cast-sheet.ts` (all, and in black), `all-skins.ts`, `width.ts`, `cost.ts`,
 `comic-poses.ts` (the comic's poses, seated ones included),
 `cast-courts.ts` (the cast at battle size on real courts), `count-skins.ts`.

@@ -1,6 +1,6 @@
 /**
- * An ultimate's name over its caster's head (ultimate-moment.ts,
- * docs/ultimate-moment.md): HTML after the fighters' name plates in their
+ * An ultimate's name where its caster stood when casting, over their head
+ * (ultimate-moment.ts, docs/ultimate-moment.md): HTML after the fighters' name plates in their
  * layer, so it is drawn over them (in the battle's canvas it went under any
  * plate it crossed, #320), and under the score and the touch controls. It
  * shows for a moment, so it avoids nothing (owner, 26 Dec).
@@ -23,8 +23,9 @@ import {
 import { namePalette } from "./ult-name/palette";
 import { TOUCHES, ULT_TOUCH } from "./ult-name/touches";
 
-/** How long it shows: hits, holds, fades (ult-callout.css). */
-export const CALLOUT_MS = 1180;
+/** How long it shows: hits, holds, fades (ult-callout.css, which ends at the
+ * same moment; owner, 27 Dec: one second). */
+export const CALLOUT_MS = 1000;
 /** Reduce motion: fades in, stands still, fades out. */
 export const CALLOUT_STILL_MS = 1000;
 /** Someone else's name is this much smaller than your own. */
@@ -100,8 +101,8 @@ export function calloutPlace(
     top = Math.max(over.y - PLATE_GAP - size.height, 0);
   let down = 0;
   for (const part of hud) {
-    // No more than twice as far as it reaches in from the side: a caster
-    // walking under the score has its name slide, never jump.
+    // No more than twice as far as it reaches in from the side: as the
+    // camera moves it under the score, a name slides, never jumps.
     const inside =
       Math.min(x + half, part.right) - Math.max(x - half, part.left);
     down = Math.max(down, Math.min(part.bottom - top, 2 * inside));
