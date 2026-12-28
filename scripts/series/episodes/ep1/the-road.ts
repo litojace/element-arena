@@ -19,4 +19,4 @@ export const CAMP = {
   bag: { x: 1674, y: ROAD_Y + 44 },
 } as const;
 /** The bend by the stump: the evening's picture, and the night's. */
-export const BEND_VIEW = { x: 1546, y: 538, zoom: 2.2 } as const;
+export const BEND_VIEW = { x: 1536, y: 538, zoom: 2.1 } as const;

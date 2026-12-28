@@ -41,7 +41,7 @@ import { EYE_LINE, LAND, LAND_MIDDLE } from "./woods-ground";
 import { paintChestnuts } from "../props/chestnuts";
 import { paintArms } from "../props/arms";
 import { paintSprig, type SprigView } from "../props/sprig";
-import { drawTailBall, paintTailBall } from "../props/tail-ball";
+import { drawCurledTail } from "../props/laid-tail";
 
 const DENSE = 2.7;
 /** How far down the grass goes on under the comic pictures' own foot, for a
@@ -193,11 +193,10 @@ export async function openWoods(
       [...numbers].map(async (n) => [n, await studio.box(n)] as const),
     ),
   );
-  const [sprig, arms, chestnuts, tailBall] = await Promise.all([
+  const [sprig, arms, chestnuts] = await Promise.all([
     paintSprig(),
     paintArms(),
     paintChestnuts(),
-    paintTailBall(),
   ]);
 
   function figure(t: number, p: Placed) {
@@ -208,7 +207,7 @@ export async function openWoods(
       worn && sprig.draw(c, t, studio, p, worn.view, worn.shown, worn.quiver);
     if (worn && sprig.behind(worn.view)) wear();
     drawFigure(studio, arms, p);
-    if (p.wound) drawTailBall(c, tailBall, t, studio, p, { trembles: 0 });
+    if (p.curled) drawCurledTail(c, studio, p);
     drawHeld(studio, chestnuts, p);
     if (worn && !sprig.behind(worn.view)) wear();
   }

@@ -55,7 +55,7 @@ function gliderAt(t: number, shot = shotAt(t)) {
   if (shot === "glides")
     return { x: cameraX(t) - 24 + 18 * Math.sin(t * 1.1), y: ROAD_Y };
   if (shot === "backwards")
-    return { x: cameraX(t) + 52 + 5 * Math.sin(t * 1.6), y: ROAD_Y };
+    return { x: cameraX(t) + 58 + 5 * Math.sin(t * 1.6), y: ROAD_Y };
   // The toe meets the root on the beat.
   return { x: CAUGHT_X - ROAD.speed * (ROAD.trip - t), y: ROAD_Y };
 }
@@ -105,7 +105,7 @@ const stillRuns = (t: number) =>
   shotAt(t) === "backwards" ? 1 : clamp((STOPS.at - t) / 1.25);
 function runnerX(t: number) {
   if (shotAt(t) === "backwards")
-    return cameraX(t) - 142 + 4 * Math.sin(t * 1.3);
+    return cameraX(t) - 152 + 4 * Math.sin(t * 1.3);
   const left = stillRuns(t);
   return STOPS.x - 60 * left * (0.5 + 0.5 * left);
 }
@@ -148,7 +148,10 @@ function placedAt(t: number): Placed[] {
     shadow: true,
     holds: {
       // Under the near arm: the other is free to point.
-      ...{ what: "chestnuts", x: -4, y: 8, turn: 0.02 },
+      what: "chestnuts",
+      x: -4 - 4 * points(t),
+      y: 8 + 2 * points(t),
+      turn: 0.02 - 0.1 * points(t),
       squeezed: 0.05,
       under: ["armR"],
     },
@@ -191,7 +194,8 @@ function placedAt(t: number): Placed[] {
 const WAVE = { from: 5.45, to: 7 } as const;
 const waves = (t: number) =>
   ease(t, WAVE.from, WAVE.from + 0.2) * (1 - ease(t, WAVE.to - 0.2, WAVE.to));
-/** Pyranda's free paw goes out at what is behind that heel. */
+/** Pyranda's free paw goes out at what is on the ground behind that heel,
+ *  under its chin; the other holds the bag lower. All of it leans after. */
 const points = (t: number) =>
   ease(t, ROAD.sees, ROAD.sees + 0.18) *
   (1 - ease(t, ROAD.trip + 0.1, STOPS.at + 0.1));
@@ -201,7 +205,7 @@ function pointingArm(t: number): ArmPose[] {
   return [
     {
       arm: "armL",
-      paw: { turn: mix(0.5, 1.45, point) + 0.09 * Math.sin(t * 24) * point },
+      paw: { turn: mix(0.6, 1.36, point) + 0.1 * Math.sin(t * 24) * point },
       elbow: 1,
     },
   ];
@@ -256,11 +260,15 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       if (runs > 0) {
         stride(s, t, 5.4, 0.12 + 0.66 * runs);
-        s.spin(0.12 * runs - 0.1 * bump(t, STOPS.at - 0.4, STOPS.at));
+        s.spin(
+          0.12 * runs -
+            0.1 * bump(t, STOPS.at - 0.4, STOPS.at) +
+            0.12 * points(t),
+        );
       } else alive(s, t, 4, 1.1);
       if (turned) s.p.head.rotation += 0.24 * ease(t, STOPS.at, STOPS.at + 0.4);
       // Hugs the bag as it goes.
-      s.p.armR.rotation = turned ? 0.6 : -0.7;
+      s.p.armR.rotation = turned ? 0.6 : -0.7 + 0.75 * points(t);
       s.p.armL.rotation = turned ? 0.7 : -0.6;
       s.p.ears.rotation = -0.14 * runs + 0.08 * Math.sin(t * 17) * runs;
       s.p.tail.rotation = 0.16 + 0.16 * Math.sin(t * 8.5) * runs;

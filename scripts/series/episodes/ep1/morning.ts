@@ -4,7 +4,7 @@ import type { Placed } from "../../engine/stage";
 import type { Studio } from "../../engine/studio";
 import type { Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import { drawSinkingTail } from "../../props/sinking-tail";
+import { drawSinkingTail } from "../../props/laid-tail";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 
 export const MORNING: Rgb = [1, 0.98, 0.94];

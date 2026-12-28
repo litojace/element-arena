@@ -1,8 +1,8 @@
 /**
- * Pyranda's tail when the heart goes out of it: it sinks to the ground, and
- * the flame at its tip shrinks to a spark. Drawn with the game's own tail
- * shapes and colors (champion-redesign/plush/pyranda.ts), where the rig's
- * own would be: hide that one.
+ * Pyranda's tail where the rig can't lay it: sunk to the ground with its
+ * flame a spark, or round before it in its sleep. Drawn with the game's own
+ * tail shapes and colors (champion-redesign/plush/pyranda.ts), in place of the
+ * rig's own: hide that one.
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import { mixHex } from "../../../apps/client/src/champion-markings";
@@ -41,6 +41,19 @@ const SUNK: readonly Point[] = [
   [73, 7, 11],
   [85, 6, 5],
 ];
+/** Curled round in front of one who sleeps toward us, about the same root: it
+ *  comes out from behind the hip on the picture's right, where it is folded,
+ *  and its tip ends beside the cheek that lies on it. */
+const CURLED: readonly Point[] = [
+  [57, -9, 3],
+  [55.5, -7, 9],
+  [50, -4, 14],
+  [31, 2, 18.5],
+  [4, 4, 20],
+  [-24, 0, 20],
+  [-46, -9, 16.5],
+  [-60, -24, 7],
+];
 /** The flame about its foot, as `ember` in champion-redesign/pyranda.ts. */
 const FLAME = new Path2D(
   "M0 6Q-10 3 -8 -6Q-7 -11 -3 -13Q-3 -9 0 -9Q-2 -17 4 -22Q4 -15 8 -9Q12 2 0 6Z",
@@ -59,6 +72,34 @@ export function drawSinkingTail(
     (held, i) =>
       held.map((v, axis) => mix(v, SUNK[i][axis], sinks)) as unknown as Point,
   );
+  drawTail(c, studio, p, spine, sinks);
+}
+/** Over whoever sleeps at `p`. */
+export const drawCurledTail = (
+  c: CanvasRenderingContext2D,
+  studio: Studio,
+  p: Placed,
+) => drawTail(c, studio, p, CURLED, 0);
+/** Where the flame at its tip is, in the place's units. */
+export function curledEmberOf(
+  studio: Studio,
+  p: Placed,
+): { x: number; y: number } {
+  const s = studio.sizeOf(p),
+    root = studio.figures.joint(p.id, "tail"),
+    [x, y] = CURLED[CURLED.length - 1],
+    art = s * ART_IN_RIG;
+  return { x: p.x + root.x * s + x * art, y: p.y + root.y * s + (y - 8) * art };
+}
+
+/** Along that spine, its light `out` 0 to 1. */
+function drawTail(
+  c: CanvasRenderingContext2D,
+  studio: Studio,
+  p: Placed,
+  spine: readonly Point[],
+  out: number,
+) {
   const s = studio.sizeOf(p),
     root = studio.figures.joint(p.id, "tail"),
     [tipX, tipY] = spine[spine.length - 1];
@@ -77,9 +118,9 @@ export function drawSinkingTail(
     94,
   );
   // The light goes out of the fur with the flame.
-  coat.addColorStop(0, mixHex("#fff6c9", COAT, sinks * 0.7));
-  coat.addColorStop(0.16, mixHex(glow, COAT, sinks * 0.8));
-  coat.addColorStop(0.4, mixHex(COAT, WARM, sinks * 0.5));
+  coat.addColorStop(0, mixHex("#fff6c9", COAT, out * 0.7));
+  coat.addColorStop(0.16, mixHex(glow, COAT, out * 0.8));
+  coat.addColorStop(0.4, mixHex(COAT, WARM, out * 0.5));
   coat.addColorStop(0.7, WARM);
   coat.addColorStop(1, DEEP);
   c.fillStyle = coat;
@@ -93,8 +134,9 @@ export function drawSinkingTail(
   c.restore();
   c.strokeStyle = dark;
   c.lineWidth = CHAMPION_OUTLINE;
-  c.stroke(new Path2D(ribbonEdge(spine, [0, 0])));
-  const size = mix(1, SPARK, sinks);
+  // (Open where it leaves the body; whole where that is out of sight.)
+  c.stroke(spine === CURLED ? body : new Path2D(ribbonEdge(spine, [0, 0])));
+  const size = mix(1, SPARK, out);
   c.translate(tipX, tipY);
   c.rotate(-root.turn);
   c.scale(size, size);

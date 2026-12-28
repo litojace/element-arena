@@ -2,7 +2,7 @@
 import { alive, asleep, blinks } from "../../engine/acting";
 import type { ArmPose } from "../../engine/arms";
 import type { Light, Rgb } from "../../engine/light";
-import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
+import { ALL_PARTS } from "../../engine/parts-shown";
 import { FRAME } from "../../engine/camera";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -10,7 +10,7 @@ import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import { emberOf } from "../../props/tail-ball";
+import { curledEmberOf } from "../../props/laid-tail";
 import { stumpBy } from "./road-things";
 import { STEP } from "./second-step";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
@@ -23,12 +23,16 @@ const lifted = (t: number) =>
   (1 - ease(t, STEP.night - 0.65, STEP.night - 0.15));
 const walkerX = (at: number, t: number) => at - 22 * (1 - stepped(t));
 
-/** Wound up in its tail: the only light there is. */
-const BALL: Placed = {
+/** Pyranda, a little ahead: there is a box to carry behind it. */
+const AHEAD_X = CAMP.pyranda.x + 48;
+/** Curled up in its own tail, cheek on it: the flame at its tip is the only
+ *  light there is. */
+const SLEEPER: Placed = {
   id: "pyranda",
-  ...CAMP.pyranda,
+  ...{ x: AHEAD_X, y: CAMP.pyranda.y },
   tall: tallAt(CAMP.pyranda.y),
-  wound: true,
+  sits: 1,
+  curled: true,
   shadow: true,
   holds: {
     ...{ what: "chestnuts", x: 0, y: 0, under: [] },
@@ -46,7 +50,8 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "voltkit",
-    x: walkerX(CAMP.voltkit.x, t),
+    // (Sat down clear of the nose behind it.)
+    x: walkerX(CAMP.voltkit.x, t) + (isNight(t) ? 14 : 0),
     y: CAMP.voltkit.y,
     tall: tallAt(CAMP.voltkit.y),
     shadow: true,
@@ -55,11 +60,10 @@ const placedAt = (t: number): Placed[] => [
     armsAt: CAMP.voltkit.y + 2,
   },
   isNight(t)
-    ? BALL
+    ? SLEEPER
     : {
         id: "pyranda",
-        // A little ahead: there is a box to carry behind it.
-        x: walkerX(CAMP.pyranda.x + 48, t),
+        x: walkerX(AHEAD_X, t),
         y: CAMP.pyranda.y,
         tall: tallAt(CAMP.pyranda.y),
         shadow: true,
@@ -124,10 +128,13 @@ function pyranda(t: number): Acting {
     return {
       facing: "down",
       mouth: "own",
-      only: OUT_OF_THE_BALL,
+      // (Its tail: laid-tail.ts.)
+      only: ALL_PARTS.filter((part) => part !== "tail"),
       act(s) {
-        s.p.head.y = 2 + Math.sin(t * 1.5) * 0.8;
-        s.p.ears.rotation = 0.1 + Math.sin(t * 1.5) * 0.02;
+        asleep(s, "pyranda", t, 1.5);
+        // All of it leans over to its tail's end, cheek down on it.
+        s.spin(-0.1);
+        s.p.head.rotation -= 0.26;
       },
     };
   return {
@@ -170,7 +177,7 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
     const { c } = studio;
     const stump = await stumpBy(c);
     const fireAt = (t: number): Light => ({
-      ...emberOf(studio, BALL),
+      ...curledEmberOf(studio, SLEEPER),
       reach: 330,
       flat: 0.85,
       color: [1, 0.7, 0.38],

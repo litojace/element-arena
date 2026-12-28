@@ -99,7 +99,7 @@ const voltkit = (t: number): Acting => ({
 const pyranda = (t: number): Acting => ({
   facing: "down",
   mouth: "own",
-  // (Its tail: sinking-tail.ts.)
+  // (Its tail: laid-tail.ts.)
   only: ALL_PARTS.filter((part) => part !== "tail"),
   act(s) {
     seated(s, "pyranda");

@@ -242,7 +242,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
   return {
     facing: "down",
     mouth: speaks(t, "pyranda") ?? "eek",
-    // (Its tail: sinking-tail.ts.)
+    // (Its tail: laid-tail.ts.)
     only: ALL_PARTS.filter((part) => part !== "tail"),
     act(s) {
       seated(s, "pyranda");

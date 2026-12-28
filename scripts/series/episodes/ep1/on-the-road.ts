@@ -28,7 +28,7 @@ const cut = (at: number, view: { x: number; y: number; zoom: number }) => ({
   view,
 });
 /** The camera beside the two of them, when the picture cuts to the root. */
-const AT_ROOT = ROOT_X - 122;
+const AT_ROOT = ROOT_X - 104;
 /** The camera runs along at one speed. */
 const run = (
   at: number,
@@ -82,9 +82,9 @@ export const ON_THE_ROAD: SceneScript = {
     run(ROAD.glides, ROAD.backwards, along(1830, 2.62)),
     cut(
       ROAD.backwards,
-      along(AT_ROOT - ROAD.speed * (ROAD.toRoot - ROAD.backwards), 2.3),
+      along(AT_ROOT - ROAD.speed * (ROAD.toRoot - ROAD.backwards), 2.16),
     ),
-    run(ROAD.backwards, ROAD.toRoot, along(AT_ROOT, 2.3)),
+    run(ROAD.backwards, ROAD.toRoot, along(AT_ROOT, 2.16)),
     cut(ROAD.toRoot, along(ROOT_X - 38, 2.12)),
     {
       at: ROAD.flies,

@@ -27,6 +27,8 @@ export interface Placed {
   wound?: boolean;
   /** How far that has sunk under a head that is out of it, 0 to 1. */
   sunk?: number;
+  /** Asleep with its own tail round in front of it (props/laid-tail.ts). */
+  curled?: boolean;
   /** Before the table (or whatever stands in the middle), or behind it. */
   before?: boolean;
   /** Behind the box and over its lid (props/over-the-lid.ts). */
