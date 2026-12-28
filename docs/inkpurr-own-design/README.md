@@ -1,31 +1,41 @@
-# Inkpurr, our own way (a demo, not in the game)
+# Inkpurr, our own way: the cat in the ink pot
 
-Asked for on 27 December: forget the cover painting. `sheet-1.webp` sets two
-ideas beside today's 2.0 drawing. Their code left the branch
-once one was chosen (commit 6c2bceb8 has it).
+A black ink cat that lives in a white and blue porcelain pot with a gold foot.
+The lid is its hat, its paws hang over the rim, and its tail comes up out of
+the pot's mouth to hold the moon. The fight is the same: hit areas, timings and
+warnings are the server's.
 
-What any body of Inkpurr's must be able to do:
+| What it does          | What the body does                                                               |
+| --------------------- | -------------------------------------------------------------------------------- |
+| Dive, copies          | it pours itself into the pot and the lid drops on; the same pot rises everywhere |
+| Snuffing a lantern    | it gulps the flame, and smoke puffs from under the lid                           |
+| The Curse             | leaves the tail's moon, from the real one and every copy at the same moment      |
+| Exposed               | the pot breaks open low in front, lit ink inside, over a dizzy face              |
+| Calm, cross, furious  | a whole pot; first cracks and a rattling lid; ink spikes, a spill, lit cracks    |
+| Beaten in the results | asleep over the rim, the lid slid over one eye                                   |
+| Defeat                | the ink runs out and leaves the pot, its lid and the moon, then all fades        |
 
-1. Turn liquid: sink into its puddle, melt whole, look exactly like its copies.
-2. Reach: one paw out (snuff, curse), both high (hands), both wrapped (pulse).
-3. Put a light out: look up, take the flame, gulp.
-4. Carry the moon where it always shows: its flicker, and the shadow on the
-   floor, are how players find the real one.
-5. Stand exposed: one weak spot, low in front, that opens, with a dizzy face.
+## Telling the real one
 
-`sheet-2.webp`, the same day: what both share, drawn again. The ears and
-cheeks drip, the tail thins to a thread and pours into the moon, the arms grow
-out of the body with no seam, and more light swims in A's ink.
+Two things only, as before: the flicker of its moon, and its long shadow in
+lantern light. Every pot has the same thin pool under it. A cat in a pot stands
+on the floor and would hide a shadow that falls straight behind it, so there the
+shadow falls to the nearer side of him (`besideHim` in `boss-inkpurr.ts`).
+`scripts/boss-redesign/shadow-tell.ts` measures what of it shows.
 
-**The owner chose A, the cat that swallowed the lantern.** It is now a whole
-boss: `apps/client/src/boss-redesign/inkpurr-lantern/`, the look `lantern` in
-the boss tools (`scripts/boss-redesign/`). `views-1.webp` has its five views,
-`moves-1.webp` the last chapter, Pulse and the defeat. The game doesn't draw
-it: `in-use.ts` still names today's.
+## The code: `apps/client/src/boss-redesign/inkpurr-pot/`
 
-Neither sketch had the gem the Curse's ghosts leave from today. The working boss
-sends them off the tail's moon (`castsFrom: "moon"`), from the real one and
-every copy at the same moment, so a curse never tells them apart.
+- `solids.ts` is its body as solids, marched by `boss-redesign/solids/`;
+  `vessel.ts`, `lid.ts` and `pot-paint.ts` are the porcelain.
+- `build.ts` says where each piece hangs, `temper.ts` how the lid and the ink
+  move, `pieces.ts` what is painted.
+- After changing a drawing: `pictures.ts inkpurr-pot`, then
+  `guides.ts gloomshade-pot` and `ends.ts gloomshade-pot`.
+- The tools in `scripts/boss-redesign/` show it as the look `pot`, and the first
+  2.0 drawing as `a`.
 
-`compare-1.webp` sets it beside today's, `fight-1.mp4` films both in one real
-raid, and `repaint-list.md` has everything else that shows him.
+## The way here
+
+The lantern cat (`inkpurr-lantern`, a cat that swallowed the lantern) was built
+first; commit dd427873e has it. `repaint-list.md` lists everything else that
+shows Inkpurr.
