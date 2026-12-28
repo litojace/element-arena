@@ -194,4 +194,16 @@ describe("the story's recorded sounds", () => {
     ]);
     expect(most).toBe(1);
   });
+
+  it("letters a snort only where one is heard", () => {
+    const silent = COMICS.flatMap((comic) =>
+      comic.pages.flatMap((page) =>
+        page.panels
+          .filter(({ sounds }) => sounds?.some(({ text }) => text === "SNORT"))
+          .filter(({ cues }) => !cues?.some(({ cue }) => cue === "snort"))
+          .map(() => `${comic.id}/${page.id}`),
+      ),
+    );
+    expect(silent).toEqual([]);
+  });
 });

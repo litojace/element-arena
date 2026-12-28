@@ -32,6 +32,12 @@ const footOf = ({ roots, feet: [[, , left], [right]] }: FlatTooth) =>
 const longOf = ({ roots, feet: [[, left], [, right]] }: FlatTooth) =>
   apart(middle(...roots), middle(left, right));
 
+/** A file's code alone: a comment may say what a drawing must not look like. */
+const codeOf = (file: string) =>
+  readFileSync(REDESIGN + file, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+
 describe("a boss's teeth", () => {
   for (const [name, lip] of Object.entries(LIPS)) {
     it(`never narrow to a point on a ${name} lip`, () => {
@@ -62,9 +68,7 @@ describe("a boss's teeth", () => {
     const own = readdirSync(REDESIGN, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".ts") && !file.startsWith("kit/"))
       .filter((file) =>
-        /\bfang\b|paintFang|function tooth\b/i.test(
-          readFileSync(REDESIGN + file, "utf8"),
-        ),
+        /\bfang\b|paintFang|function tooth\b/i.test(codeOf(file)),
       );
     expect(
       own.filter((file) => !CAT.test(file) && !OWN_POINTS.includes(file)),

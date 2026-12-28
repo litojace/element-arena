@@ -1,5 +1,5 @@
 // Its fleece: round curls, each wound like a snail, over the whole body; and
-// the topknot, the tail and the locks over its chest in the same curls.
+// the mane, the tail and the locks over its chest in the same curls.
 import { vec, type Vec } from "../kit/view";
 import { at, blend, noise, rgb, smooth, wool } from "../sculpt/materials";
 import type { Part } from "../sculpt/scene";
@@ -95,20 +95,6 @@ function tuftOf(
 const cream = (m: Stuff) => m.cream,
   plainly = (m: Stuff) => m.fleece;
 
-/** Its topknot, squashed out in front of the crown, from the head's middle. */
-export const topknot = tuftOf(
-  "topknot",
-  [
-    [-30, 38, 14, 10],
-    [-17, 35, 28, 11.5],
-    [0, 32, 34, 12.5],
-    [16, 35, 29, 11.5],
-    [30, 39, 16, 10],
-    [-10, 45, 24, 12],
-    [11, 45, 24, 12],
-  ],
-  cream,
-);
 /** Its mane, behind the head: the crown sits in it, so from behind it is worn. */
 export const mane = tuftOf(
   "mane",

@@ -160,6 +160,11 @@ version 1's back). `useBossRedesign` changes one for a script or a test.
   of its own that hold only what differs (`laid-over.ts`), with another set for
   when he rears (`overR`). A page takes minutes to paint, so ask the design
   scripts for `crowned@shipped` to look at the shipped one.
+  His face is stern (the owner's poster 2, 28 December): tufted brows
+  (`brows.ts`), a swept fringe (`fringe.ts`), a small closed mouth. The brows
+  and cheeks carry the anger; the mouth opens only for the roar, on a small flat
+  row. No breath or steam from his nose, in the raid, the comic or a sticker
+  (owner, 28 December). `tests/unit/cragmuff-face.test.ts` holds it.
 - **The kit** (`boss-redesign/kit/`) paints what they share: lit solids
   (`solid.ts`), tubes, fur, crystal, eyes, mouths, floor shade (`ground.ts`).
   `on-skin.ts` finds where a feature of a head shows in each view.

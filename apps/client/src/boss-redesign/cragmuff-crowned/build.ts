@@ -10,7 +10,7 @@ import { temperOf } from "../cragmuff/temper";
 import { comesOut } from "../kit/edge";
 import { rim } from "../kit/mass";
 import { add, unit, vec, type Pt, type Vec, type View } from "../kit/view";
-import { eyesIn, nostrilsIn } from "./features";
+import { eyesIn } from "./features";
 import {
   BODY,
   BODY_VIEWS,
@@ -94,10 +94,7 @@ const back = BODY_VIEWS.map((V) =>
     on(V, inBody(vec(i % 2 ? 0.5 : -0.5, 0.8, z), WOOL * 0.5)),
   ),
 );
-const temper = temperOf(
-  [0, 1, 2].map((v) => nostrilsIn(v).map(big)),
-  back,
-);
+const temper = temperOf(back);
 
 export const CROWNED_BUILD: CragmuffBuild = {
   crowned: true,
