@@ -10,7 +10,6 @@ import type {
   CragmuffPose,
 } from "../../boss-cragmuff";
 
-/** A riser and the part of him it leaves. */
 export interface CragmuffTemper {
   /** Brings a calm pose to the chapter's temper. */
   settle(pose: CragmuffPose, cue: CragmuffCue): void;
