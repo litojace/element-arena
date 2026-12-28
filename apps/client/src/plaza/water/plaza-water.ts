@@ -15,7 +15,7 @@ import {
 } from "./moves";
 import { hash, swell } from "./swell";
 import { createWaterLayer } from "./water-layer";
-import { drawLoop, glint, pondNet, surface } from "./water-art";
+import { drawLoop, glint, pondNet, surface as surfaceSheet } from "./water-art";
 
 type G = CanvasRenderingContext2D;
 /** How round things lie flat on the Plaza's ground. */
@@ -47,7 +47,14 @@ const SUN = [255, 252, 236] as const,
   MOON = [214, 226, 255] as const;
 
 export function createPlazaWater(pond: Pond) {
-  const layer = createWaterLayer("the Plaza pond's water"),
+  const net = createWaterLayer("the light on the Plaza pond's bottom", 12),
+    surface = createWaterLayer("the Plaza pond's face", 30),
+    box = {
+      x: pond.x - pond.rx,
+      y: pond.y - pond.ry,
+      w: pond.rx * 2,
+      h: pond.ry * 2,
+    },
     stirs: Stir[] = [],
     /** The way each swimmer goes, turned toward smoothly. */
     ways = new Map<object, { x: number; y: number; angle: number }>();
@@ -64,18 +71,28 @@ export function createPlazaWater(pond: Pond) {
   /** The light the swell gathers on the bottom, where it is shallow. */
   function bottom(g: G, f: WaterFrame) {
     if (f.low || f.night > 0.9) return;
-    const a0 = g.globalAlpha,
-      { x, y, rx, ry } = pond;
+    const { x, y, rx, ry } = pond,
+      a0 = g.globalAlpha;
+    g.save();
+    // Only the shallows: the net is clear over the deep, and past the bank.
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    g.ellipse(x, y, rx * 0.6, ry * 0.6, 0, 0, Math.PI * 2, true);
+    g.clip();
     g.globalAlpha = a0 * 0.55 * (1 - f.night);
-    drawLoop(g, pondNet(), clock(f), [[x - rx, y - ry, rx * 2, ry * 2]]);
-    g.globalAlpha = a0;
+    net.lay(g, box, 1, f.time, "", (q) =>
+      drawLoop(q, pondNet(), clock(f), [[0, 0, box.w, box.h]]),
+    );
+    g.restore();
   }
 
   /** a: drawn ripples, gathered where the breeze touches the water. */
   function ripples(g: G, f: WaterFrame) {
-    const n = f.low ? 12 : 30,
+    const n = f.low ? 10 : 26,
       t = clock(f),
-      a0 = g.globalAlpha;
+      a0 = g.globalAlpha,
+      fine = g.imageSmoothingQuality;
+    g.imageSmoothingQuality = "low"; // soft pieces: the fine one shows nothing
     for (let i = 0; i < n; i++) {
       const r = rippleAt(i, t, f.calm),
         turn = r.a * Math.PI * 2,
@@ -90,23 +107,23 @@ export function createPlazaWater(pond: Pond) {
       g.globalAlpha = a0 * up * 0.85;
       drawRipple(g, r, "day", x, y, wide, wide * RIPPLE_SHAPE * 0.8);
     }
+    g.imageSmoothingQuality = fine;
     g.globalAlpha = a0;
   }
 
   /** b: the whole face of the water in one crossing swell. */
   function face(g: G, f: WaterFrame) {
-    const s = surface("day"),
-      a0 = g.globalAlpha,
-      { x, y, rx, ry } = pond,
+    const a0 = g.globalAlpha,
       // Flatter than it is wide: water seen from a little above.
       w = 220,
       h = 79,
       boxes: [number, number, number, number][] = [];
     for (let i = 0; i < 2; i++)
-      for (let j = 0; j < 3; j++)
-        boxes.push([x - rx + i * w, y - ry + j * h, w, h]);
+      for (let j = 0; j < 3; j++) boxes.push([i * w, j * h, w, h]);
     g.globalAlpha = a0 * 0.6;
-    drawLoop(g, s, clock(f), boxes);
+    surface.lay(g, box, f.low ? 0.8 : 1.3, f.time, "", (q) =>
+      drawLoop(q, surfaceSheet("day"), clock(f), boxes),
+    );
     g.globalAlpha = a0;
   }
 
@@ -195,20 +212,9 @@ export function createPlazaWater(pond: Pond) {
       /** What stands in the water: rings lap out from its foot. */
       feet: readonly { x: number; y: number; r: number }[],
     ) {
-      const { x, y, rx, ry } = pond;
-      layer.lay(
-        g,
-        { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 },
-        1.5,
-        f.time,
-        `${look}:${f.low}`,
-        (q) => {
-          q.translate(rx - x, ry - y);
-          bottom(q, f);
-          if (look === "a") ripples(q, f);
-          else face(q, f);
-        },
-      );
+      bottom(g, f);
+      if (look === "a") ripples(g, f);
+      else face(g, f);
       const t = clock(f);
       feet.forEach((p, i) => {
         if (f.low && i % 2) return;

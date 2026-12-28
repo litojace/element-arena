@@ -383,7 +383,7 @@ function refract(
           top,
           still.width,
           end - top,
-          off - SPARE,
+          Math.round(off * ratio) / ratio - SPARE,
           top / ratio - SPARE,
           wide,
           (end - top) / ratio,

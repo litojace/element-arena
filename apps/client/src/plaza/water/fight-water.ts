@@ -38,10 +38,12 @@ export const flatAt = (d: number) => 0.13 + 0.17 * d;
 function ripples(g: G, s: Scene) {
   const { w, h } = s,
     t = clock(s),
-    n = s.low ? 16 : 54,
+    n = s.low ? 14 : 38,
     hz = h * HORIZON,
     q = Math.max(1, Math.min(w, h) / 390),
-    a0 = g.globalAlpha;
+    a0 = g.globalAlpha,
+    fine = g.imageSmoothingQuality;
+  g.imageSmoothingQuality = "low"; // soft pieces: the fine one shows nothing
   for (let i = 0; i < n; i++) {
     const r = rippleAt(i, t, s.calm),
       d = 0.035 + 0.9 * r.b ** 1.7,
@@ -68,6 +70,7 @@ function ripples(g: G, s: Scene) {
       ),
     );
   }
+  g.imageSmoothingQuality = fine;
   g.globalAlpha = a0;
 }
 
@@ -132,43 +135,59 @@ function face(g: G, s: Scene) {
   g.globalAlpha = a0;
 }
 
+/** Where the net on the sand starts, of the height. */
+const NET_TOP = 0.8;
+const hasNet = (s: Scene) => !s.low && s.night <= 0.9;
 /** The sun gathered on the sand near your feet, in both corners. */
 function bottom(g: G, s: Scene) {
-  if (s.low || s.night > 0.9) return;
   const { w, h } = s,
     n = nearNet(),
     q = Math.max(1, Math.min(w, h) / 390),
     a0 = g.globalAlpha,
     wide = 250 * q,
     boxes: [number, number, number, number][] = [];
-  for (let x = -20; x < w; x += wide) boxes.push([x, h * 0.8, wide, h * 0.22]);
+  for (let x = -20; x < w; x += wide)
+    boxes.push([x, h * NET_TOP, wide, h * 0.22]);
   g.globalAlpha = a0 * 0.4 * (1 - s.night);
   drawLoop(g, n, clock(s), boxes);
   g.globalAlpha = a0;
 }
 
-/** The layer's widest, in pixels: water is soft, a desktop needs no more. */
+/** The layers' widest, in pixels: water is soft, a desktop needs no more. */
 const WIDEST = 1100;
 export function createFightWater() {
-  const layer = createWaterLayer("the fishing close-up's water");
+  const net = createWaterLayer("the light on the close-up's sand", 12),
+    skin = createWaterLayer("the fishing close-up's water", 30);
+  /** Lay what `draw` paints from `y` down, at `fine` pixels a unit. */
+  const lay = (
+    layer: typeof net,
+    g: G,
+    s: Scene,
+    y: number,
+    fine: number,
+    draw: (q: G) => void,
+  ) =>
+    layer.lay(
+      g,
+      { x: 0, y, w: s.w, h: s.h - y },
+      Math.min(fine, s.ratio, WIDEST / s.w),
+      s.time,
+      `${s.low}:${s.night}`,
+      (q) => {
+        q.translate(0, -y);
+        draw(q);
+      },
+    );
   return {
     draw(g: G, s: Scene, look: WaterLook) {
-      const y = s.h * HORIZON;
-      layer.lay(
-        g,
-        { x: 0, y, w: s.w, h: s.h - y },
-        Math.min(1.2, WIDEST / s.w),
-        s.time,
-        `${look}:${s.low}:${s.night}`,
-        (q) => {
-          q.translate(0, -y);
-          bottom(q, s);
-          if (look === "a") ripples(q, s);
-          else face(q, s);
-        },
-      );
+      if (hasNet(s)) lay(net, g, s, s.h * NET_TOP, 1, (q) => bottom(q, s));
+      if (look === "a") ripples(g, s);
+      else lay(skin, g, s, s.h * HORIZON, s.low ? 0.7 : 1.1, (q) => face(q, s));
     },
-    release: layer.release,
+    release() {
+      net.release();
+      skin.release();
+    },
   };
 }
 
