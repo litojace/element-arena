@@ -10,24 +10,27 @@ export const POSTS = 4,
   /** Points along the two strings: each has this many. */
   KNOTS = 4;
 
-const COLORS = /* glsl */ `
+export const COLORS = /* glsl */ `
 const float SWING = ${SWING};
 const vec3 MIST = vec3(0.60, 0.58, 0.98), NIGHT = vec3(0.075, 0.055, 0.20), DEEP = vec3(0.16, 0.12, 0.42);
 const vec3 STONE = vec3(0.50, 0.44, 0.66), PLASTER = vec3(0.42, 0.34, 0.62), RIM = vec3(0.78, 0.74, 0.92), TILE = vec3(0.20, 0.17, 0.40);
 const vec3 IRON = vec3(0.17, 0.14, 0.26), FLAME = vec3(1.0, 0.66, 0.24), PAPER = vec3(0.92, 0.36, 0.16), GOLD = vec3(1.0, 0.72, 0.26);
+const vec3 HAZE = vec3(0.38, 0.33, 0.78);
 const vec3 LEAF = vec3(0.13, 0.22, 0.30), BLOOM = vec3(0.66, 0.42, 0.92), CHINA = vec3(0.80, 0.80, 0.96), BLUE = vec3(0.20, 0.24, 0.66);
 `;
-const PLACES = /* glsl */ `
+export const PLACES = /* glsl */ `
 /** The gate: its middle and its radius. */
 uniform vec4 uGate;
 /** Lamp posts: x, z, how tall, and how brightly it burns. */
-uniform vec4 uPosts[${POSTS}];
+uniform vec4 uPosts[POSTS];
 /** Paper lanterns: their middles, and 1 if they burn; the others swing in his breath. */
-uniform vec4 uHung[${HUNG}];
+uniform vec4 uHung[HUNG];
 /** The strings they hang on, one after the other. */
-uniform vec3 uKnots[${KNOTS * 2}];
+uniform vec3 uKnots[KNOTS * 2];
 /** The pots of his copies: x, z, how large, how far the lid is up. */
-uniform vec4 uPots[${POTS}];
+uniform vec4 uPots[POTS];
+/** How dark the yard is: 0 in moonlight, 1 with no light but its lanterns. */
+uniform float uDark;
 vec2 nearer(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
 `;
 const SHAPES = /* glsl */ `
@@ -68,8 +71,8 @@ vec2 lamp(vec3 p, vec4 at) {
   return nearer(vec2(d, 5.0), vec2(cage, 6.0));
 }
 /** A paper lantern: 7 paper, 5 its caps and tassel. */
-vec2 paper(vec3 p, vec4 at) {
-  vec3 q = p - at.xyz; if (at.w < 0.5) q.xy = turn(SWING) * q.xy; float out_ = length(q) - 1.4; if (out_ > 0.6) return vec2(out_, 7.0);
+vec2 paper(vec3 p, vec4 at, float leans) {
+  vec3 q = p - at.xyz; q.xy = turn(at.w < 0.5 ? SWING : leans) * q.xy; float out_ = length(q) - 1.4; if (out_ > 0.6) return vec2(out_, 7.0);
   float ribs = 0.025 * abs(sin(q.y * 15.0));
   float body = (length(q * vec3(1.0, 1.28, 1.0)) - 0.86 + ribs) * 0.75;
   float caps = min(drum(q - vec3(0, 0.58, 0), 0.34, 0.16, 0.03), drum(q - vec3(0, -0.74, 0), 0.30, 0.14, 0.03));
@@ -89,15 +92,15 @@ vec2 pot(vec3 p, vec4 at) {
 }
 float strung(vec3 p) {
   float d = 1e3;
-  for (int i = 0; i < ${KNOTS * 2 - 1}; i++) if (i != ${KNOTS - 1}) d = min(d, taper(p, uKnots[i], uKnots[i + 1], 0.035, 0.035));
+  for (int i = 0; i < KNOTS * 2 - 1; i++) if (i != KNOTS - 1) d = min(d, taper(p, uKnots[i], uKnots[i + 1], 0.035, 0.035));
   return d;
 }
 vec2 near_(vec3 p) {
   vec2 d = nearer(wall(p), vec2(strung(p), 5.0));
-  for (int i = 0; i < ${POSTS}; i++) d = nearer(d, lamp(p, uPosts[i]));
-  for (int i = 0; i < ${HUNG}; i++) d = nearer(d, paper(p, uHung[i]));
-  for (int i = 0; i < ${POTS}; i++) d = nearer(d, pot(p, uPots[i]));
-  return d;
+  for (int i = 0; i < POSTS; i++) d = nearer(d, lamp(p, uPosts[i]));
+  for (int i = 0; i < HUNG; i++) d = nearer(d, paper(p, uHung[i], LEANS(i)));
+  for (int i = 0; i < POTS; i++) d = nearer(d, pot(p, uPots[i]));
+  return nearer(d, more(p));
 }
 vec3 nearFacing(vec3 p, float e) {
   vec2 h = vec2(e, -e);
@@ -118,11 +121,13 @@ float shone(vec3 at, vec3 p, vec3 n, float reach) {
 /** The lanterns that burn, and the moon on his tail. */
 vec3 lamplight(vec3 p, vec3 n) {
   float sum = 0.0;
-  for (int i = 0; i < ${POSTS}; i++) sum += uPosts[i].w * shone(vec3(uPosts[i].x, uPosts[i].z + 0.6, uPosts[i].y), p, n, 3.4) * 2.3;
-  for (int i = 0; i < ${HUNG}; i++) sum += uHung[i].w * shone(uHung[i].xyz, p, n, 2.2) * 1.3;
+  for (int i = 0; i < POSTS; i++) sum += uPosts[i].w * shone(vec3(uPosts[i].x, uPosts[i].z + 0.6, uPosts[i].y), p, n, 3.4) * 2.3;
+  for (int i = 0; i < HUNG; i++) sum += uHung[i].w * shone(uHung[i].xyz, p, n, 2.2) * 1.3;
   vec3 moon = uBossAt[0] - uBossRight[0] * 0.80 + uBossUp[0] * 0.80 - vec3(0, 0, 0.8);
   return FLAME * stepped(clamp(sum, 0.0, 1.6) / 1.6, 9.0) * 1.6 + GOLD * shone(moon, p, n, 2.4) * 0.8;
 }
+`;
+export const BEYOND = /* glsl */ `
 /** Beyond the gate: moonlit mist over dark hills and bamboo; over the wall, the night. */
 vec3 beyond(vec3 way) {
   float gate = 1.0 - smoothstep(0.0, 0.46, length(way.xy / way.z - vec2(0.0, 0.12)));
@@ -137,8 +142,10 @@ vec3 beyond(vec3 way) {
   }
   vec2 cell = way.xy / way.z * 26.0, in_ = fract(cell) - 0.5; float s = hash2(floor(cell));
   c += vec3(0.85, 0.80, 1.0) * step(0.86, s) * smoothstep(0.09, 0.0, length(in_ - 0.5 * (vec2(fract(s * 71.0), fract(s * 37.0)) - 0.5))) * smoothstep(0.30, 0.55, way.y);
-  return c;
+  return c * (1.0 - uDark);
 }
+`;
+const SEEN = /* glsl */ `
 vec3 glazed(vec3 c, vec3 q, vec3 n) {
   // Blue clouds and stars, as on his own pot, too small to read as more.
   vec2 at = vec2(atan(q.x, -q.z), (q.y - 0.72) * 1.1); float turn_ = 1.05; at.x = mod(at.x + turn_ * 0.5, turn_) - turn_ * 0.5;
@@ -147,9 +154,9 @@ vec3 glazed(vec3 c, vec3 q, vec3 n) {
   return mix(c, BLUE, smoothstep(0.02, -0.01, min(moon, line)) * step(q.y, 1.3));
 }
 vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
-  glow = 0.0;
+  glow = 0.0; if (thing >= 11.0) return moreColor(p, n, way, thing, glow);
   float open_ = tucked(p, n), back = clamp(n.z, 0.0, 1.0);
-  vec3 moon = MIST * (0.30 + 0.40 * clamp(n.y, 0.0, 1.0) + 0.16 * n.x);
+  vec3 moon = (1.0 - uDark) * MIST * (0.30 + 0.40 * clamp(n.y, 0.0, 1.0) + 0.16 * n.x);
   // The mist comes through the gate and round what stands before it.
   vec3 light = moon * open_ + lamplight(p, n) * (0.35 + 0.65 * open_);
   float rim = pow(1.0 - clamp(-dot(n, way), 0.0, 1.0), 2.5);
@@ -168,15 +175,15 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
   } else if (thing == 5.0) { c = IRON * 1.3; light += MIST * rim * 0.9; }
   else if (thing == 6.0 || thing == 7.0) {
     float lit_ = 0.0, high = 0.0;
-    for (int i = 0; i < ${POSTS}; i++) if (thing == 6.0 && length(p.xz - uPosts[i].xy) < 0.9) { lit_ = uPosts[i].w; high = (p.y - uPosts[i].z) / 1.2; }
-    for (int i = 0; i < ${HUNG}; i++) if (thing == 7.0 && length(p - uHung[i].xyz) < 1.3) { lit_ = uHung[i].w; high = (p.y - uHung[i].y) / 1.3 + 0.5; }
+    for (int i = 0; i < POSTS; i++) if (thing == 6.0 && length(p.xz - uPosts[i].xy) < 0.9) { lit_ = uPosts[i].w; high = (p.y - uPosts[i].z) / 1.2; }
+    for (int i = 0; i < HUNG; i++) if (thing == 7.0 && length(p - uHung[i].xyz) < 1.3) { lit_ = uHung[i].w; high = (p.y - uHung[i].y) / 1.3 + 0.5; }
     float heart = clamp(-dot(n, way), 0.0, 1.0);
     vec3 burns = mix(thing == 6.0 ? vec3(1.0, 0.58, 0.16) : vec3(0.96, 0.36, 0.10), vec3(1.0, 0.93, 0.62), smoothstep(0.35, 1.0, heart) * smoothstep(1.15, 0.25, high));
     vec3 cold = (thing == 6.0 ? vec3(0.22, 0.20, 0.42) : PAPER * 0.55) * light * 1.2 + MIST * rim * 0.45;
     if (thing == 7.0) burns *= 0.86 + 0.14 * abs(sin((p.y - 0.0) * 15.0));
     glow = lit_ * 0.85; return mix(cold, burns, lit_);
   } else {
-    vec3 q = p; for (int i = 0; i < ${POTS}; i++) if (length(p.xz - uPots[i].xy) < 1.7 * uPots[i].z) q = (p - vec3(uPots[i].x, 0.0, uPots[i].y)) / uPots[i].z;
+    vec3 q = p; for (int i = 0; i < POTS; i++) if (length(p.xz - uPots[i].xy) < 1.7 * uPots[i].z) q = (p - vec3(uPots[i].x, 0.0, uPots[i].y)) / uPots[i].z;
     vec3 shine = reflect(way, n); float spark = pow(clamp(shine.y * 0.8 + 0.3, 0.0, 1.0), 9.0);
     if (thing == 8.0) c = glazed(CHINA, q, n) + 0.25 * spark;
     else if (thing == 9.0) c = GOLD * (0.6 + 0.8 * spark);
@@ -190,7 +197,7 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
   return c * light * 1.25;
 }
 /** Mist that lies in the yard: more of it further off and low down. */
-vec3 hazed(vec3 c, float far, float y) { return mix(c, vec3(0.38, 0.33, 0.78), 0.50 * (1.0 - exp(-max(far - 13.0, 0.0) * 0.060)) * mix(1.0, 0.55, smoothstep(0.0, 9.0, y))); }
+vec3 hazed(vec3 c, float far, float y) { return mix(c, HAZE * (1.0 - uDark), 0.50 * (1.0 - exp(-max(far - 13.0, 0.0) * 0.060)) * mix(1.0, 0.55, smoothstep(0.0, 9.0, y))); }
 Seen looked(vec3 from, vec3 way, int steps) {
   Seen s = Seen(beyond(way), 0.0, vec3(0.0), 90.0, -1.0); float t = 0.4;
   for (int i = 0; i < steps; i++) {
@@ -211,7 +218,7 @@ vec3 floorSeen(vec3 p, vec3 way, float far) {
   vec3 c = STONE * (0.66 + 0.36 * tone) * worn(vec3(p.x, 0.0, p.z) * 0.8);
   c = mix(c, LEAF * 1.1, smoothstep(0.52, 0.62, fbm2(p.xz * 1.7)) * smoothstep(0.36, 0.49, max(f.x, f.y)) * 0.8);
   float open_ = tucked(p, vec3(0, 1, 0));
-  vec3 color = c * (MIST * 0.46 * open_ + lamplight(p, vec3(0, 1, 0)) * 1.5 * (0.3 + 0.7 * open_));
+  vec3 color = c * ((1.0 - uDark) * MIST * 0.46 * open_ + lamplight(p, vec3(0, 1, 0)) * 1.5 * (0.3 + 0.7 * open_));
   // Its puddles mirror the yard; the dry stone only its lights.
   float wet = smoothstep(0.44, 0.58, fbm2(p.xz * 0.62 + 5.0)); vec2 tremble = (vec2(noise2(p.xz * 6.0), noise2(p.xz * 6.0 + 9.0)) - 0.5) * mix(0.10, 0.018, wet);
   vec3 up = normalize(vec3(tremble.x + (tone - 0.5) * 0.02, 1.0, tremble.y)), back = reflect(way, up);
@@ -229,7 +236,43 @@ Seen scene(vec3 from, vec3 way) {
   return Seen(hazed(c, floor_, 0.0), 0.0, vec3(0.0, 1.0, 0.0), floor_, 20.0);
 }
 `;
-export const SCENE = COLORS + PLACES + SHAPES + PAINT;
+interface Yard {
+  posts: number;
+  hung: number;
+  pots: number;
+  colors?: string;
+  beyond?: string;
+  /**
+   * GLSL for what else is in it: vec2 more(vec3 p), how far and what (11 and
+   * up), and vec3 moreColor(vec3 p, vec3 n, vec3 way, float thing, out float glow).
+   */
+  more?: string;
+  /** How far lantern i leans, in radians, if it burns. */
+  leans?: string;
+}
+const NO_MORE = /* glsl */ `
+vec2 more(vec3 p) { return vec2(1e3, 0.0); }
+vec3 moreColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) { glow = 0.0; return vec3(0.0); }
+`;
+/** The yard's scene, with so many of each thing in it. */
+export const yard = ({
+  posts,
+  hung,
+  pots,
+  colors = COLORS,
+  beyond = BEYOND,
+  more = NO_MORE,
+  leans = "0.0",
+}: Yard) => `
+#define POSTS ${posts}
+#define HUNG ${hung}
+#define POTS ${pots}
+#define KNOTS ${KNOTS}
+#define LEANS(i) ${leans}
+vec2 more(vec3 p);
+vec3 moreColor(vec3 p, vec3 n, vec3 way, float thing, out float glow);
+${colors}${PLACES}${SHAPES}${PAINT}${beyond}${SEEN}${more}`;
+export const SCENE = yard({ posts: POSTS, hung: HUNG, pots: POTS });
 
 /** Moonlit mist from behind him, round his whole outline; lamplight from the left, where the lanterns still burn. */
 export const LIT = /* glsl */ `

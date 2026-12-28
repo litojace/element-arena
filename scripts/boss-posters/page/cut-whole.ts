@@ -32,12 +32,13 @@ const SEEN: Record<
 };
 type Reshape = Parameters<typeof cutBoss>[0]["reshape"];
 /** What the pose changes in the boss's design before its rig lays it. */
-async function reshapeFor({ boss, held, seen, ram }: PosterPose) {
+async function reshapeFor({ boss, held, seen, ram, cat, cue }: PosterPose) {
   if (held) return (design: object) => holdTwin(design as TwinsDesign, held);
-  if (boss === "gloomshade") {
+  if (cat) {
     // Only when he is cut: his pot is not on every branch yet.
     const { holdInkpurr } = await import("./hold-inkpurr");
-    return (design: object) => holdInkpurr(design as InkpurrDesign);
+    return (design: object) =>
+      holdInkpurr(design as InkpurrDesign, cat, cue.turn);
   }
   if (!seen) return undefined;
   const hold = SEEN[boss];

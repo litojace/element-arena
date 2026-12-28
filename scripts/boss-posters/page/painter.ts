@@ -7,7 +7,14 @@ import { LIGHT } from "./glsl/light";
 import { NOISE } from "./glsl/noise";
 import { SOLIDS } from "./glsl/solids";
 import { blank, context } from "./canvas";
-import { eyeOf, seer, type Picture, type Poster, type Vec } from "./poster";
+import {
+  eyeOf,
+  seer,
+  type OnBoss,
+  type Picture,
+  type Poster,
+  type Vec,
+} from "./poster";
 import { bossSheets, MOST } from "./sheets";
 import { bossUniforms, grounded, stand } from "./standing";
 
@@ -185,6 +192,17 @@ export async function paintPoster(
     boss: pictureTexture(gl, s.boss),
     form: pictureTexture(gl, s.form),
   }));
+  const stood = picture.bosses.map((b, i) => stand(b, sheets[i], eye)),
+    see = seer(picture, eye, w, h),
+    onBoss: OnBoss = (i, across, down) => {
+      const { at, right, up } = stood[i];
+      return at.map(
+        (v, k) => v + right[k] * (across * 2 - 1) + up[k] * (1 - down * 2),
+      ) as Vec;
+    },
+    behind = blank(w, h);
+  poster.under?.(context(behind), picture, see, onBoss);
+  const under = pictureTexture(gl, behind);
   const ready = (made: WebGLProgram) => {
     gl.useProgram(made);
     const put = (name: string, texture: WebGLTexture, unit: number) => {
@@ -200,6 +218,7 @@ export async function paintPoster(
     if (made === finish) {
       put("uColor", color, MOST * 2);
       put("uThing", thing, MOST * 2 + 1);
+      put("uUnder", under, MOST * 2 + 2);
     }
     gl.uniform1i(gl.getUniformLocation(made, "uBosses"), sheets.length);
     setUniforms(gl, made, {
@@ -249,12 +268,6 @@ export async function paintPoster(
   c.globalAlpha = CLEAR;
   c.drawImage(calm, 0, 0);
   c.globalAlpha = 1;
-  const stood = picture.bosses.map((b, i) => stand(b, sheets[i], eye));
-  poster.over?.(c, picture, seer(picture, eye, w, h), (i, across, down) => {
-    const { at, right, up } = stood[i];
-    return at.map(
-      (v, k) => v + right[k] * (across * 2 - 1) + up[k] * (1 - down * 2),
-    ) as Vec;
-  });
+  poster.over?.(c, picture, see, onBoss);
   return whole;
 }

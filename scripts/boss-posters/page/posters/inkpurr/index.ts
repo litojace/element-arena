@@ -12,7 +12,7 @@ import { breath, dying, smokes } from "./smoke";
 import { HUNG, KNOTS, LIT, POSTS, POTS, SCENE, SWING } from "./scene";
 
 /** The middle of his pool on his cutout, and how far it comes toward us. */
-const POOL = { down: 0.935, deep: 1.7 };
+export const POOL = { down: 0.935, deep: 1.7 };
 const inkpurr = (x: number, z: number, tall: number): Stood => ({
   pose: "inkpurr",
   at: [x, 0, z],
@@ -26,7 +26,7 @@ const LAMPS = { lit0: 1, lit1: 1, dying: 0.07, out: 0 } as const;
 const COPIES = { copy0: 0.34, copy1: 0.24 } as const;
 const COPY_SIZE = 0.95;
 /** A string from one place to another, hanging by `sag` in its middle. */
-function string(a: Vec, b: Vec, sag: number): Vec[] {
+export function string(a: Vec, b: Vec, sag: number): Vec[] {
   return Array.from({ length: KNOTS }, (_, i) => {
     const k = i / (KNOTS - 1);
     return a.map(
