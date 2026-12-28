@@ -18,6 +18,16 @@ test("a Reel's sounds are its song, its fights and what its moments play", () =>
   ]);
 });
 
+test("an opening that is heard plays the film it is drawn over", () => {
+  expect(soundsOf("snoozaku", EDITS.snoozaku)).toEqual([
+    "snoozaku-song",
+    "snoozaku-wrong",
+    "snoozaku-dreamer-sees",
+    "go",
+    "knockout",
+  ]);
+});
+
 // Only what is saved can be filmed again once the machine is gone.
 test("a Reel's fights are those it shows and its cover's, each once", () => {
   expect(fightsOf("cragmuff")).toEqual(["cragmuff-pillars", "cragmuff-cover"]);

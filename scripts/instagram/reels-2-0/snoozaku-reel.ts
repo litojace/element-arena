@@ -158,8 +158,8 @@ const CODE: Omit<Fight, "path"> = {
   ),
 };
 
-/** Near for both pairs of eyes, and wide by the first call. */
-const PATH: Look[] = [
+/** Near while a stranger reads the code, and wide by the first call. */
+const OPENS_OUT: Look[] = [
   [0, ...NEAR],
   [SNOOZAKU.opensOut, ...NEAR],
   [SNOOZAKU.calls[0], ...WIDE],
@@ -167,6 +167,11 @@ const PATH: Look[] = [
 
 export const SNOOZAKU_REEL = {
   "snoozaku-wrong": scripted(GUESS),
-  "snoozaku-friend-sees": scripted({ ...CODE, path: PATH, sees: FRIEND }),
-  "snoozaku-dreamer-sees": scripted({ ...CODE, path: PATH }),
+  // The same place, and only near: the Reel cuts to the Dreamer's eyes.
+  "snoozaku-friend-sees": scripted({
+    ...CODE,
+    path: [[0, ...NEAR]],
+    sees: FRIEND,
+  }),
+  "snoozaku-dreamer-sees": scripted({ ...CODE, path: OPENS_OUT }),
 };

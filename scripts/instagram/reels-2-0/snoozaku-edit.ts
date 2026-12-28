@@ -40,7 +40,8 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
       },
       hits: [PLAY_FREE],
       shots: [
-        { film: WRONG_FILM, from: OPENS, seconds: SHOWS.wrong, sound: 0 },
+        // Its nightmare is over, and heard in the opening.
+        { film: WRONG_FILM, from: OPENS, seconds: SHOWS.wrong },
         {
           film: "snoozaku-friend-sees",
           from: 0,
@@ -97,6 +98,7 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
       name: "Snoozaku",
       line: ["Raid boss. Four of you.", "Only one sees the code."],
       focus: 955,
+      sound: 0,
       colour,
     },
   ),

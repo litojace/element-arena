@@ -20,6 +20,9 @@ export type Opening = {
   colour: string;
   /** Which height of the film its window looks at (px; else FOCUS). */
   focus?: number;
+  /** Its film is heard in it too, its loudest moment at this level (as a
+   * shot's); only the song is, if left out. */
+  sound?: number;
 };
 export const KINDS = ["window", "banner"] as const;
 export type Kind = (typeof KINDS)[number];

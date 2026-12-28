@@ -52,6 +52,13 @@ export const STORIES: Record<string, Still & { line: string; top?: number }> = {
     line: "That was a fake.",
     top: 1440,
   },
+  snoozaku: {
+    film: "snoozaku-dreamer-sees",
+    frame: 332,
+    part: { width: 870, x: 10, y: 370 },
+    line: "Do not disturb.",
+    top: 1440,
+  },
 };
 
 async function makeStories(reels: string[]) {

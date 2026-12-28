@@ -26,6 +26,11 @@ export const COVERS: Record<string, Still> = {
   cragmuff: { film: "cragmuff-cover", frame: 46 },
   tidelotl: { film: "tidelotl-cover", frame: 311 },
   inkpurr: { film: "inkpurr-yard", frame: 126 },
+  snoozaku: {
+    film: "snoozaku-wrong",
+    frame: 34,
+    part: { width: 1000, x: 62, y: 0 },
+  },
 };
 
 /** Writes OUT/<file> from the still's frame, with a picture of words over it. */

@@ -29,7 +29,7 @@ export function opened(
       hit.shot < 0 ? hit : { ...hit, shot: hit.shot + 1 },
     ),
     shots: [
-      { film: openingFilm(name), from: 0, seconds },
+      { film: openingFilm(name), from: 0, seconds, sound: says.sound },
       { ...first, cut: true },
       ...others,
     ],
