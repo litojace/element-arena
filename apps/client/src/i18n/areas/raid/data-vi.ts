@@ -301,10 +301,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.signature": "Tìm con có bóng",
   "raid.info.gloomshade.blurb":
     "Một tinh linh mực tròn vo, tai mèo, đuôi hình trăng khuyết. Giữ đèn lồng sáng, tìm con thật giữa đám bản sao, và tản ra khi lời nguyền lan.",
-  "raid.info.somnara.epithet": "Mộng thú ăn giấc mơ",
+  "raid.info.somnara.epithet": "Mặt trăng ngủ gật giờ trực",
   "raid.info.somnara.signature": "Bước theo rune chỉ Người Mơ thấy",
   "raid.info.somnara.blurb":
-    "Một bé baku mũm mĩm, ngái ngủ, đội mũ ngủ đầy sao và ăn vặt bằng giấc mơ. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
+    "Một bé trăng khuyết mũm mĩm ngủ quên giữa ca trực, bên tấm lưới đầy ắp những giấc mơ nó phải canh. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
   "raid.info.prismatail.epithet": "Ốc sên cõng quả cầu gương",
   "raid.info.prismatail.signature": "Chuyền tia nắng tới tim nó",
   "raid.info.prismatail.blurb":

@@ -296,10 +296,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.signature": "그림자 있는 하나를 찾아요",
   "raid.info.gloomshade.blurb":
     "고양이 귀에 초승달 꼬리를 단, 동글동글한 살아 있는 잉크 정령. 랜턴을 켜 두고, 분신 사이에서 진짜를 찾고, 저주가 스며들면 흩어져요.",
-  "raid.info.somnara.epithet": "꿈을 먹는 맥",
+  "raid.info.somnara.epithet": "근무 중에 잠든 달",
   "raid.info.somnara.signature": "꿈꾸는 자만 보는 룬을 밟아요",
   "raid.info.somnara.blurb":
-    "별무늬 수면 모자를 쓴, 통통하고 졸린 맥. 간식은 꿈이에요. 꿈은 한 명만 볼 수 있어요. 팀이 룬을 순서대로 밟아서 깨워요.",
+    "근무 중에 깜빡 잠든 통통한 초승달. 지켜야 할 꿈은 그물에 한가득이에요. 꿈은 한 명만 볼 수 있어요. 팀이 룬을 순서대로 밟아서 깨워요.",
   "raid.info.prismatail.epithet": "미러볼 달팽이",
   "raid.info.prismatail.signature": "햇빛을 심장까지 릴레이해요",
   "raid.info.prismatail.blurb":

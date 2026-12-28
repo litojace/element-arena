@@ -313,10 +313,10 @@ export const raidData = {
   "raid.info.gloomshade.signature": "Find the one that casts a shadow",
   "raid.info.gloomshade.blurb":
     "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
-  "raid.info.somnara.epithet": "The dream-eating baku",
+  "raid.info.somnara.epithet": "The moon that dozed off on duty",
   "raid.info.somnara.signature": "Step the runes only the Dreamer sees",
   "raid.info.somnara.blurb":
-    "A chubby, sleepy baku in a starry nightcap whose favorite snack is dreams. One raider sees its dream; the team steps the runes in order to wake it.",
+    "A chubby crescent moon who fell asleep on the job, with a net full of the dreams it was supposed to guard. One raider sees its dream; the team steps the runes in order to wake it.",
   "raid.info.prismatail.epithet": "The mirror ball snail",
   "raid.info.prismatail.signature": "Relay the sunbeam to its heart",
   "raid.info.prismatail.blurb":
