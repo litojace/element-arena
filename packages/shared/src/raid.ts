@@ -577,9 +577,9 @@ export const RAID_ATTACKS: Record<
     summary: "Jump the three soft rings. Each hit adds Drowsy.",
   },
   "tail-splash": {
-    name: "Trunk Slam",
-    tip: "Leave the marked lane before Snoozaku's dream-trunk slams down.",
-    summary: "A wide lane marks the trunk's reach. Step outside it.",
+    name: "Nightcap Slam",
+    tip: "Leave the marked lane before Snoozaku's long nightcap slams down.",
+    summary: "A wide lane marks how far the cap reaches. Step outside it.",
   },
   "dream-bubbles": {
     name: "Dream Bubbles",

@@ -8,6 +8,7 @@ import { seenFromBehind } from "../kit/facing";
 import type { Point } from "../kit/plain";
 import { LYING, type Put, type Stage } from "../kit/stage";
 import { flight, type Throw } from "../kit/thrown";
+import { breathAt } from "./breath-path";
 import { DREAM } from "./palette";
 
 /** A place on its body: over the body, or behind it on the side turned away. */
@@ -27,8 +28,8 @@ function onBody(stage: Stage, at: Point, away: boolean): OnBody {
     body: away ? "behind" : "over",
   };
 }
-/** Its trunk's tip. */
-export function trunkOf(stage: Stage): OnBody {
+/** Where its breath comes out: its mouth (version 1's: its trunk's tip). */
+export function mouthOf(stage: Stage): OnBody {
   const { boss, fx } = stage,
     parts = bossAnchors(fx.scene, "somnara");
   return onBody(
@@ -37,7 +38,13 @@ export function trunkOf(stage: Stage): OnBody {
     parts ? seenFromBehind(parts) : Math.sin(boss.angle ?? 0) < -0.35,
   );
 }
-/** Its star-heart, where a solved dream's stars go. */
+/** Where its dreams come from: over the net it caught them in, or its mouth. */
+export function netOf(stage: Stage): OnBody {
+  const net = bossAnchors(stage.fx.scene, "somnara")?.net;
+  // (The net hangs over its body, seen from every side.)
+  return net ? onBody(stage, net, false) : mouthOf(stage);
+}
+/** Its weak point, its lamp (version 1's: its star-heart), where a solved dream's stars go. */
 export function heartOf(stage: Stage): OnBody {
   const { boss, fx } = stage,
     parts = bossAnchors(fx.scene, "somnara");
@@ -170,6 +177,48 @@ export function drawRising(
       from.up + o.high * u + 5 * Math.sin(u * 9 + s),
       {
         scale: o.scale * (0.35 + 0.65 * smooth(u * 1.6)),
+        turn: 0.18 * Math.sin(u * 7 + s),
+        alpha: smooth(u / 0.15) * smooth((1 - u) / 0.35),
+        clear: true,
+        body: from.body,
+      },
+    );
+  }
+}
+/** Which side it breathes out on: away from its lamp, where its cap hangs. */
+function breathSide(stage: Stage): 1 | -1 {
+  const parts = bossAnchors(stage.fx.scene, "somnara");
+  if (parts) return parts.core.x > parts.head.x ? -1 : 1;
+  return Math.cos(stage.boss.angle ?? 0) < 0 ? -1 : 1;
+}
+/** What it breathes out, one after another: Zs and notes, clear of its eyes (breath-path.ts). */
+export function drawBreath(
+  stage: Stage,
+  age: number,
+  o: {
+    picture: (i: number) => string;
+    count: number;
+    /** How far past its cheek, and how far up, they end (px). */
+    far: number;
+    high: number;
+    life: number;
+    scale: number;
+  },
+) {
+  const from = mouthOf(stage),
+    side = breathSide(stage);
+  for (let i = 0; i < o.count; i++) {
+    const u = (age - (i * o.life * 0.75) / Math.max(1, o.count - 1)) / o.life;
+    if (u <= 0 || u >= 1) continue;
+    const s = i * 7 + 3,
+      at = breathAt(u, o.far * (0.7 + 0.3 * (i % 3)), o.high);
+    stage.put(
+      o.picture(i),
+      from.x + side * at.out,
+      from.ground,
+      from.up + at.up,
+      {
+        scale: o.scale * at.size,
         turn: 0.18 * Math.sin(u * 7 + s),
         alpha: smooth(u / 0.15) * smooth((1 - u) / 0.35),
         clear: true,

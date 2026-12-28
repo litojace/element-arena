@@ -512,10 +512,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.runeCalled":
     "Đã báo {rune} — bước lên ô rune đó ({step}/{length})!",
   "raid.cue.listen": "Nghe Người Mơ báo rune, rồi bước lên các ô theo thứ tự.",
-  "raid.cue.solved":
-    "Giải xong giấc mơ — đánh vào trái tim lấp lánh của Snoozaku!",
+  "raid.cue.solved": "Giải xong giấc mơ — đánh vào đèn ngôi sao của Snoozaku!",
   "raid.cue.lullaby": "Vòng Ru Ngủ — nhảy! Ba lớp Buồn Ngủ là ngủ luôn.",
-  "raid.cue.trunk": "Vòi Đập — rời khỏi làn đánh dấu!",
+  "raid.cue.trunk": "Mũ Ngủ Đập — rời khỏi làn đánh dấu!",
   "raid.cue.dreamBubbles": "Chọc vỡ Bong Bóng Mơ hoặc chạy thoát.",
   "raid.cue.eclipse": "Nhật Thực — tránh nắng rơi! Ánh sáng mở ở ô cửa vàng.",
   "raid.cue.umbralAlone":

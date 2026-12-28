@@ -290,7 +290,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "Snoozaku, evolucionado. Las reglas de su raid siguen igual (el Soñador anuncia las runas, pisa las plataformas en orden, salta los anillos de arrullo, despierta a quien se duerma), pero más intensas: dos Soñadores que ven la mitad de las runas cada uno, una Marea Onírica que solo el Vidente puede leer (anuncia la única plataforma despierta), combos y menos oportunidades de atacar.",
   "spire.zone.4.bossReads":
-    "Las estrellas caen donde sueles esquivar, atacar sin moverte atrae estrellas, un Trompazo puede volverse una Lluvia de Estrellas (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Las estrellas caen donde sueles esquivar, atacar sin moverte atrae estrellas, un Gorrazo puede volverse una Lluvia de Estrellas (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.5.name": "Atrio del Sol",
   "spire.zone.5.ascendant": "Prismell Ascendido",
   "spire.zone.5.guide": "El raid de Prismell, paso a paso",
