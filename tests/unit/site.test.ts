@@ -1,3 +1,4 @@
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -181,7 +182,7 @@ describe("website", () => {
     }
     for (const b of Object.values(RAID_BOSSES)) {
       expect(html, b.name).toContain(
-        `<h3>${b.name.replace("&", "&amp;")}</h3>`,
+        `<h3>${shownBossWords(b.name).replace("&", "&amp;")}</h3>`,
       );
       expect(flatHtml()).toContain(`<p class="trick">${b.signature}</p>`);
       expect(html).toContain(`img/bosses/${b.id}.webp`);

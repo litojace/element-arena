@@ -85,7 +85,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "필드 함정으로 적 {n}회 맞히기",
   "story.goal.dodgeBorrowed": "대장이 빌려 쓰는 기술에 한 번도 안 맞기",
   "story.goal.pillars.grumblecrag": "Cragmuff의 돌진을 기둥으로 {n}번 유도하기",
-  "story.goal.pillars.tidewyrm": "Tidelotl을 섬에 {n}번 좌초시키기",
+  "story.goal.pillars.tidewyrm": "Crabalot을 섬에 {n}번 좌초시키기",
   "story.goal.pillars.gloomshade": "랜턴 직접 {n}번 다시 켜기",
   "story.goal.pillars.somnara": "정답 룬을 직접 {n}번 밟기",
   "story.goal.pillars.prismatail": "보호막을 깨는 빛 {n}번 이어 주기",
@@ -93,7 +93,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "내 극성 표식 {n}번 상쇄하기",
   "story.goal.feat.grumblecrag":
     "Cragmuff의 돌진을 전부 기둥으로 유도하기 (3번 이상)",
-  "story.goal.feat.tidewyrm": "Tidelotl 4번 좌초시키기",
+  "story.goal.feat.tidewyrm": "Crabalot 4번 좌초시키기",
   "story.goal.feat.gloomshade": "내 손으로 분신 안 치기",
   "story.goal.feat.somnara": "룬 실수도 시간 초과도 없이 꿈 풀기",
   "story.goal.feat.prismatail": "8초 안에 보호막 깨기 3번",

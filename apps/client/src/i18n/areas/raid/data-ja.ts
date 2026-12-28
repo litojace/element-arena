@@ -326,7 +326,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1": "干潮",
   "raid.chapter.tidewyrm.1.objective": "潜りを島へ誘導。低い波はジャンプ。",
   "raid.chapter.tidewyrm.1.detail":
-    "波紋がついてきたら島に連れていって降りよう。Tidelotlが陸に浮上して座礁し、攻撃し放題になる。低い波はジャンプ、泡はすり抜けよう。",
+    "波紋がついてきたら島に連れていって降りよう。Crabalotが陸に浮上して座礁し、攻撃し放題になる。低い波はジャンプ、泡はすり抜けよう。",
   "raid.chapter.tidewyrm.2": "潮の変わり目",
   "raid.chapter.tidewyrm.2.objective":
     "島を分け合う。捕まった仲間を泡から出そう。",
@@ -532,7 +532,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.pangrove":
     "地中にいる間（トンネル）、岩の連射は頭上を通り過ぎる。",
   "raid.perk.tidewyrm.voltkit":
-    "座礁したTidelotlへの攻撃でスタン値が多めにたまる。",
+    "座礁したCrabalotへの攻撃でスタン値が多めにたまる。",
   "raid.perk.tidewyrm.cindrake":
     "バブルプリズンのそばに着地すると一発で割れる。",
   "raid.perk.tidewyrm.tidefin":
@@ -544,11 +544,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "爆発の着弾点の泡を全部割る。バブルプリズンも。",
   "raid.perk.tidewyrm.glacelle":
-    "座礁したTidelotlの上で咲かせると、その場で2秒長く凍らせる。",
+    "座礁したCrabalotの上で咲かせると、その場で2秒長く凍らせる。",
   "raid.perk.tidewyrm.pangrove":
-    "座礁したTidelotlに食らいつくとスタン値が多めにたまる。",
+    "座礁したCrabalotに食らいつくとスタン値が多めにたまる。",
   "raid.perk.tidewyrm.mossloth":
-    "座礁したTidelotlのそばで芽ばえが弾けると、座礁が1秒長引く。",
+    "座礁したCrabalotのそばで芽ばえが弾けると、座礁が1秒長引く。",
   "raid.perk.gloomshade.voltkit":
     "避雷針のまわりの地面を照らして、本物の影を見せる。",
   "raid.perk.gloomshade.lumoth":
@@ -723,11 +723,11 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.splashdown": "スプラッシュダウン",
   "raid.reward.splashdown.description":
     "背中で波が立ち上がり、しぶきとなって砕ける",
-  "raid.reward.splashdown.goal": "偉業：1回の挑戦でTidelotlを4回座礁させる",
+  "raid.reward.splashdown.goal": "偉業：1回の挑戦でCrabalotを4回座礁させる",
   "raid.reward.flash-flood": "鉄砲水",
   "raid.reward.lone-current": "孤高の潮流",
   "raid.reward.shipwright": "船大工",
-  "raid.reward.shipwright.goal": "Tidelotlを30回座礁させる（勝ち負け問わず）",
+  "raid.reward.shipwright.goal": "Crabalotを30回座礁させる（勝ち負け問わず）",
   "raid.reward.lightbringer": "光をもたらす者",
   "raid.reward.dusk-colors": "黄昏を歩く者",
   "raid.reward.moonlit-skin": "月下の旅人",

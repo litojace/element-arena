@@ -313,7 +313,7 @@ describe("a bubble's voice", () => {
   it("is grand for every Keeper, and for nobody else", () => {
     const KEEPERS = [
       "Cragmuff",
-      "Tidelotl",
+      "Crabalot",
       "Inkpurr",
       "Snoozaku",
       "Prismell",

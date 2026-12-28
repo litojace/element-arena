@@ -777,7 +777,7 @@ for (const size of ZONE2_SIZES)
         /is-next/,
       );
       await expect(room.locator('[data-spire-floor="20"]')).toContainText(
-        "Ascendant Tidelotl",
+        "Ascendant Crabalot",
       );
       const head2 = room.locator('[data-spire-zone-floors="2"] .sp-zone-head');
       await expect(head2).toContainText("Lagoon");
@@ -836,7 +836,7 @@ for (const size of ZONE2_SIZES)
         )
         .toBeGreaterThan(0);
       await expect(page.locator("#raid-hud .raid-callout")).toHaveText(
-        /bubble|Bubble|borrowed Tidelotl/,
+        /bubble|Bubble|borrowed Crabalot/,
       );
       await page.waitForTimeout(400);
       await snap(page, info, `spire-z2-elite-${size.name}`);
@@ -849,14 +849,14 @@ for (const size of ZONE2_SIZES)
       });
       const brief = page.locator(".rc-card.is-briefing");
       await expect(brief.locator("h2")).toHaveText(
-        "Floor 20 · Ascendant Tidelotl",
+        "Floor 20 · Ascendant Crabalot",
       );
       await expect(brief.locator(".spire-new-attacks li")).toHaveCount(2);
       await expect(brief.locator(".spire-new-attacks")).toContainText(
         "Breaker Wall",
       );
-      await expect(brief).toContainText("Tidelotl, evolved");
-      await expect(brief).toContainText("Tidelotl's raid, step by step");
+      await expect(brief).toContainText("Crabalot, evolved");
+      await expect(brief).toContainText("Crabalot's raid, step by step");
       await expect(page.locator("#raid-instructions")).toBeInViewport();
       await settle(page);
       await snap(page, info, `spire-z2-boss-briefing-${size.name}`);
@@ -868,7 +868,7 @@ for (const size of ZONE2_SIZES)
         w.__push();
       });
       await expect(page.locator('#raid-hud [data-hud="title"]')).toHaveText(
-        /^ASCENDANT TIDELOTL/,
+        /^ASCENDANT CRABALOT/,
       );
       await expect(page.locator('#raid-hud [data-hud="phase"]')).toHaveText(
         "Floor 20 · Phase 1/3",
@@ -907,7 +907,7 @@ for (const size of ZONE2_SIZES)
       });
       await expectConquest(page, {
         title: "Zone 2 conquered!",
-        boss: "Ascendant Tidelotl",
+        boss: "Ascendant Crabalot",
         next: "Zone 3 is open from floor 21",
         prize: "Tidecaller of the Spire",
       });

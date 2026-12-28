@@ -27,7 +27,7 @@ import {
 import { menuIcon } from "../menu-icons";
 import { button, elementTag, esc, tag } from "../ui/components";
 import { t } from "../i18n";
-import { bossSignature } from "../raid-words";
+import { bossSignature, bossName } from "../raid-words";
 
 export type RoomMode = "raid" | "duel" | "teams" | "ffa";
 export interface RoomSeat {
@@ -130,7 +130,7 @@ export function roomKicker(d: RoomData) {
       : t("hub.room.kicker.spire");
   }
   return d.mode === "raid" && d.boss
-    ? t("hub.room.kicker.raid", { boss: RAID_BOSSES[d.boss].name })
+    ? t("hub.room.kicker.raid", { boss: bossName(d.boss) })
     : t("hub.room.kicker.private", {
         mode: MODE_NAMES[d.mode],
         rounds: firstTo(d.rounds),
@@ -214,7 +214,7 @@ function banner(d: RoomData) {
     return `<div class="room-banner is-boss is-spire" style="--el:${SPIRE_COLOR}">${spireTowerArt(0, "room-spire")}<span class="room-banner-text"><span class="room-row">${elementTag((SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]).element)}</span><b class="room-banner-name">${t("spire.name")}</b><small class="ui-note room-banner-line">${esc(t("hub.room.spire.line", { zone: d.spire.zone ?? 1, name: spireZoneName(SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]) }))}</small></span></div>`;
   if (d.mode === "raid" && d.boss) {
     const b = RAID_BOSSES[d.boss];
-    return `<div class="room-banner is-boss" style="--el:${b.color}">${raidPortraitImage(d.boss)}<span class="room-banner-text"><span class="room-row">${elementTag(b.element)}<span class="room-stars" aria-label="${t("hub.room.stars", { stars: b.stars })}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span></span><b class="room-banner-name">${esc(b.name)}</b><small class="ui-note room-banner-line">${esc(bossSignature(d.boss))}</small></span></div>`;
+    return `<div class="room-banner is-boss" style="--el:${b.color}">${raidPortraitImage(d.boss)}<span class="room-banner-text"><span class="room-row">${elementTag(b.element)}<span class="room-stars" aria-label="${t("hub.room.stars", { stars: b.stars })}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span></span><b class="room-banner-name">${esc(bossName(b.id))}</b><small class="ui-note room-banner-line">${esc(bossSignature(d.boss))}</small></span></div>`;
   }
   const line =
     d.mode === "duel"

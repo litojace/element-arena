@@ -8,6 +8,7 @@
  * (zone 1 always, a later zone once you reached its first floor), the climb
  * starts at its first floor and saves each floor as it is cleared.
  */
+import { bossName } from "../raid-words";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   SPIRE_BLESSINGS,
@@ -85,7 +86,7 @@ const chip = (c: CharacterId, size = 26) =>
 export function spireCard(d: SpireData) {
   const open = spireUnlocked(d);
   const { highest, checkpoint } = spireStanding(d);
-  const boss = spireEntryBoss().name;
+  const boss = bossName(spireEntryBoss().id);
   const corner = !open
     ? `<span class="ui-tag is-lock">${lockIcon}${esc(t("spire.card.clearFirst", { boss }))}</span>`
     : highest

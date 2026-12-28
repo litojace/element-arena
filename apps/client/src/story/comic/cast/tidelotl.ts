@@ -10,7 +10,7 @@ const SIDE: FaceSpot = { left: 0, right: 0.41, top: 0.58, bottom: 0.98 };
 
 export const TIDELOTL_GUEST = {
   tidelotl: {
-    name: "Tidelotl",
+    name: "Crabalot",
     element: "water",
     keeper: true,
     face: { front: FRONT, side: SIDE },
