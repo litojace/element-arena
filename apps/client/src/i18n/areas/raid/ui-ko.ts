@@ -499,7 +499,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.listen": "꿈꾸는 자가 알려 주는 룬을 듣고 발판을 순서대로 밟아요.",
   "raid.cue.solved": "꿈 해결! Snoozaku의 빛나는 심장을 때려요!",
   "raid.cue.lullaby": "자장가 링, 점프! 졸음이 세 번 쌓이면 잠들어요.",
-  "raid.cue.trunk": "코 내려치기! 표시된 경로에서 나가요!",
+  "raid.cue.trunk": "수면모자 내려치기! 표시된 경로에서 나가요!",
   "raid.cue.dreamBubbles": "꿈 거품을 터뜨리거나 따돌려요.",
   "raid.cue.eclipse":
     "일식! 햇빛이 떨어지는 원에서 나가요! 빛은 금색 천창에서 열려요.",

@@ -472,7 +472,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.listen": "听梦主喊符文，然后按顺序踩踏板。",
   "raid.cue.solved": "梦境破解！攻击 Snoozaku 闪亮的心脏！",
   "raid.cue.lullaby": "摇篮曲光环，跳！叠满三层瞌睡就会睡着。",
-  "raid.cue.trunk": "长鼻猛击！离开标记路线！",
+  "raid.cue.trunk": "睡帽猛击！离开标记路线！",
   "raid.cue.dreamBubbles": "戳破梦泡泡，或者甩开它们。",
   "raid.cue.eclipse": "日蚀！离开阳光砸落的圈！光会从金色窗口打开。",
   "raid.cue.umbralAlone": "暗影棱镜在你身上！站进天窗的光里净化！",

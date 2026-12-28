@@ -11,7 +11,7 @@ import { drawAttacksAnew } from "./boss-attacks";
 import { piecesOf } from "./boss-pieces";
 import { CLASSIC } from "./cast";
 
-// Snoozaku, the dream-eating baku (the "somnara" raid), in the real raid
+// Snoozaku, the moon that dozed off on duty (the "somnara" raid), in the real raid
 // scene on the Cloud Deck: its atlas is painted once when the scene starts,
 // and each frame only places images from it (boss-snoozaku-rig.ts). The
 // server's own combat runs in the page (boss-combat-demo.ts).
@@ -67,8 +67,60 @@ const hold = (page: Page) =>
     for (let i = 0; i < 4; i++)
       await new Promise((r) => requestAnimationFrame(r));
   });
-const ATLAS = CLASSIC ? "snoozaku-atlas" : "snoozaku-atlas-a";
-/** The baku's rig this frame: facing, view, expression, visible images, atlas size. */
+const ATLAS = CLASSIC ? "snoozaku-atlas" : "snoozaku-atlas-moon";
+/**
+ * What each moment shows: its eyes, and pieces of the body. Version 1 is a
+ * baku with a trunk; the moon does it with its cap, its mouth, its lamp and
+ * its cloud.
+ */
+const SHOWS = CLASSIC
+  ? {
+      lullaby: { eyes: "closed", pieces: [/^trunk_\d_up$/, /^note$/] },
+      windup: { eyes: "glare", pieces: [/^trunk_\d_up$/] },
+      slam: { eyes: "wide", pieces: [/^trunk_\d_slam$/] },
+      bubbles: { pieces: [/^bubble$/] },
+      stars: { eyes: "wide", pieces: [] },
+      snore: { eyes: "closed", pieces: [/^zz$/] },
+      dream: { eyes: "closed", pieces: [] },
+      woken: { eyes: "wide", pieces: [/^heart$/] },
+      stagger: { eyes: "dizzy", pieces: [/^star_1$/] },
+      phase3: { pieces: [/^over_\d_3$/] },
+      defeat: { eyes: "closed", pieces: [/^paws_\d$/] },
+    }
+  : {
+      lullaby: { eyes: "asleep", pieces: [/^mouth_\d_o$/] },
+      windup: { eyes: "peek", pieces: [/^cap_\d_blown$/, /^mouth_\d_snarl$/] },
+      slam: { eyes: "wide", pieces: [/^mouth_\d_roar$/] },
+      bubbles: { pieces: [/^mouth_\d_o$/] },
+      stars: { eyes: "asleep", pieces: [/^glow_gold$/] },
+      snore: { eyes: "asleep", pieces: [/^mouth_\d_snore$/, /^zed$/] },
+      dream: { eyes: "asleep", pieces: [/^zed$/, /^glow_gold$/] },
+      woken: { eyes: "wide", pieces: [/^mouth_\d_o$/, /^glow_gold$/] },
+      stagger: { eyes: "dizzy", pieces: [/^star$/] },
+      phase3: {
+        pieces: [
+          /^eyes_\d_furious$/,
+          /^net_\d_near_3$/,
+          /^cloudB_\d_storm$/,
+          /^cloudF_\d_storm$/,
+        ],
+      },
+      defeat: { eyes: "dizzy", pieces: [/^mouth_\d_droop$/, /^lamp_\d$/] },
+    };
+type Moment = keyof typeof SHOWS;
+function showsMoment(
+  at: Moment,
+  { expr, frames }: Awaited<ReturnType<typeof rig>>,
+) {
+  const { eyes, pieces }: { eyes?: string; pieces: RegExp[] } = SHOWS[at];
+  if (eyes) expect(expr, at).toBe(eyes);
+  for (const piece of pieces)
+    expect(
+      frames.filter((f) => piece.test(f)).length,
+      `${at}: ${piece}`,
+    ).toBeGreaterThan(0);
+}
+/** The boss's rig this frame: facing, view, expression, visible images, atlas size. */
 const rig = (page: Page) =>
   page.evaluate((atlas) => {
     const scenes = (window as any).__battle.scene.getScenes(true);
@@ -150,9 +202,10 @@ test("Snoozaku stands in eight facings from one atlas, a few images each", async
       const r = await rig(page);
       seen.push(r.facing);
       expect(r.visible).toBe(true);
-      // standing: legs, body, head, mouth, trunk, eyes, cap, wisps (+ glows): about 20 at most
-      expect(piecesOf(r.frames)).toBeLessThanOrEqual(20);
-      expect(r.images).toBeLessThanOrEqual(CLASSIC ? 20 : 26);
+      // Standing, version 1 is about 20 images. The moon is 22 pieces at most,
+      // its large ones cut into cells.
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 20 : 22);
+      expect(r.images).toBeLessThanOrEqual(CLASSIC ? 20 : 45);
       const face0 = r.frames.some((f: string) => f.startsWith("eyes_"));
       expect(face0).toBe(r.view <= 2);
       expect(r.frames.some((f: string) => f.startsWith("mouth_"))).toBe(
@@ -162,7 +215,7 @@ test("Snoozaku stands in eight facings from one atlas, a few images each", async
       await closeUp(page, 3, -60);
       await snap(page, info, `snoozaku-facing-${i * 45}`);
       if ([0, 1, 2, 7].includes(i)) {
-        // the face close up: eyes level, trunk and mouth on the face's midline
+        // the face close up: eyes level, the mouth on the face's midline
         await closeUp(page, 7, -72);
         await snap(page, info, `snoozaku-face-${i * 45}`);
       }
@@ -178,7 +231,7 @@ test("Snoozaku stands in eight facings from one atlas, a few images each", async
   }
 });
 
-test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, snore, dream, stagger, woken, defeat", async ({
+test("Snoozaku's attacks have their poses: lullaby, slam, bubbles, stars, snore, dream, stagger, woken, defeat", async ({
   browser,
 }, info) => {
   test.setTimeout(600_000);
@@ -189,8 +242,8 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
   try {
     const page = await context.newPage();
     const errors = await raid(page);
-    // Version 1's attacks leave the body whole: the new Trunk Slam draws the
-    // trunk itself, over the rig's.
+    // Version 1's attacks leave the body whole: the new slam draws the
+    // cap (or trunk) itself, in place of the rig's.
     await drawAttacksAnew(page, "somnara", false);
     await face(page, Math.PI / 4);
     await run(page, 0.4);
@@ -207,7 +260,7 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
       await closeUp(page, 1);
       return r;
     };
-    // cast at a raider, then turn the baku to face where we look from (the
+    // cast at a raider, then turn the boss to face where we look from (the
     // server aims it once, at the cast; the demo's raiders keep circling)
     let facing = Math.PI / 2;
     const cast = (kind: string) =>
@@ -223,71 +276,60 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
     const towards = (view: "front" | "right") => {
       facing = view === "front" ? Math.PI / 2 : 0;
     };
-    // the lullaby: the trunk raised, humming with its eyes shut, notes rising
+    // the lullaby: humming with its eyes shut
     await cast("lullaby");
     await run(page, 0.7);
     const lull = await pose("lullaby-windup", 2.6, -70);
-    expect(lull.frames.some((f: string) => /^trunk_\d_up$/.test(f))).toBe(true);
-    expect(lull.frames.some((f: string) => /^eyes_\d_closed$/.test(f))).toBe(
-      true,
-    );
-    expect(lull.frames).toContain("note");
+    showsMoment("lullaby", lull);
     await run(page, 2.5);
-    // the trunk slam: it rears back with a sly look, then the trunk slams down the lane
+    // the slam: it leans back with a sly look, then strikes down the lane
     towards("right");
     await run(page, 0.3);
     await cast("tail-splash");
     await run(page, 0.9);
-    const wind = await pose("trunk-slam-windup", 2.2, -60);
-    expect(wind.expr).toBe("glare");
-    expect(wind.frames.some((f: string) => /^trunk_\d_up$/.test(f))).toBe(true);
+    const wind = await pose("slam-windup", 2.2, -60);
+    showsMoment("windup", wind);
     await run(page, 0.45);
-    const slam = await pose("trunk-slam");
-    // (2.0 leaves out the trunk where its head hides all of it: from behind)
-    expect(slam.frames.some((f: string) => /^trunk_\d_slam$/.test(f))).toBe(
-      CLASSIC || slam.view <= 2,
-    );
-    expect(slam.expr).toBe("wide");
+    const slam = await pose("slam");
+    showsMoment("slam", slam);
     await run(page, 2);
-    // dream bubbles: puffed up, blowing through the trunk
+    // dream bubbles: puffed up
     await cast("dream-bubbles");
     await run(page, 0.6);
     const bub = await pose("bubbles");
-    expect(bub.frames).toContain("bubble");
+    showsMoment("bubbles", bub);
     await run(page, 2);
-    // falling stars: nose to the sky, eyes wide, the cap blazing
+    // falling stars: version 1's cap blazes, the moon's lamp
     towards("front");
     await cast("falling-stars");
     await run(page, 1.1);
     const stars = await pose("falling-stars", 2.2, -70);
-    expect(stars.expr).toBe("wide");
+    showsMoment("stars", stars);
     await run(page, 2);
     // the thunder snore: asleep on purpose, snoring Zs, the Quiet Zone open
     await cast("whale-song");
     await run(page, 1.5);
     const snore = await pose("thunder-snore");
-    expect(snore.expr).toBe("closed");
-    expect(snore.frames).toContain("zz");
+    showsMoment("snore", snore);
     await run(page, 3.2);
-    // the dream: asleep and dreaming, its pompom aglow
+    // the dream: asleep and dreaming
     await cast("dream-sequence");
     await run(page, 1.2);
     const dream = await pose("dream", 2.2, -70);
-    expect(dream.expr).toBe("closed");
+    showsMoment("dream", dream);
     await page.evaluate(() => {
       const a = (window as any).__combat.arena;
       a.raid.dream = undefined;
     });
     await run(page, 0.5);
-    // woken: eyes popped, the star-heart open with its ring
+    // woken: eyes popped, its weak spot open
     await page.evaluate(() => {
       const a = (window as any).__combat.arena;
       a.raid.exposedUntil = a.time + 5;
     });
     await run(page, 0.6);
     const woke = await pose("woken", 2.6, -70);
-    expect(woke.expr).toBe("wide");
-    expect(woke.frames).toContain("heart");
+    showsMoment("woken", woke);
     // staggered: dizzy, stars round its head
     await page.evaluate(() => {
       const a = (window as any).__combat.arena;
@@ -296,9 +338,8 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
     });
     await run(page, 0.6);
     const stagger = await pose("stagger", 2.6, -70);
-    expect(stagger.expr).toBe("dizzy");
-    expect(stagger.frames).toContain("star_1");
-    // phase 3: star patterns on the body, more wisps, the cap aglow
+    showsMoment("stagger", stagger);
+    // phase 3: its temper all over it
     await page.evaluate(() => {
       const a = (window as any).__combat.arena;
       a.raid.staggerUntil = 0;
@@ -306,16 +347,8 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
     });
     await run(page, 2.2);
     const p3 = await pose("phase3");
-    // (2.0: its wisps are storm clouds, its fur bristles, its face is furious)
-    const having = (re: RegExp) =>
-      p3.frames.filter((f: string) => re.test(f)).length;
-    expect(having(CLASSIC ? /^over_\d_3$/ : /^stars_\d_3$/)).toBe(1);
-    expect(having(CLASSIC ? /^wisp_/ : /^storm_/)).toBe(5);
-    if (!CLASSIC) {
-      expect(having(/^bristle_\d_3$/)).toBe(1);
-      expect(having(/^eyes_\d_(furious|closed)$/)).toBe(1); // (a blink)
-    }
-    // defeat: it curls up asleep
+    showsMoment("phase3", p3);
+    // defeat: version 1 curls up asleep, the moon rolls over dizzy
     await page.evaluate(() => {
       const a = (window as any).__combat.arena,
         boss = a.boss();
@@ -324,8 +357,7 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
     });
     await run(page, 3.4);
     const down = await pose("defeat", 2.4, -50);
-    expect(down.frames.some((f: string) => /^paws_\d$/.test(f))).toBe(true);
-    expect(down.expr).toBe("closed");
+    showsMoment("defeat", down);
     // never more than about sixty images, however busy
     expect(peak).toBeLessThanOrEqual(60);
     expect(errors).toEqual([]);

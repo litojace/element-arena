@@ -3,6 +3,7 @@
 import type { PieceSpec } from "../kit/atlas";
 import type { PagePicture } from "../kit/page";
 import type { Placement, SnoozakuCue } from "../../boss-snoozaku";
+import type { CapSeat } from "../../boss-lent-parts";
 import type { SnoozakuBuild } from "./skeleton";
 
 type Pt = { x: number; y: number };
@@ -12,9 +13,13 @@ export interface SnoozakuStand {
   glows: Placement[];
   head: Pt;
   eyes: Pt[];
-  /** Where its breath comes out, and where the straight slam grows from. */
+  /** Where its breath comes out, and where version 1's slam grows from. */
   tip: Pt;
   trunk: Pt;
+  /** The nightcap its slam swings: its brim's middle and half its width, and how its horn stands there. */
+  cap?: CapSeat;
+  /** Over the net its dreams lie in. */
+  net?: Pt;
   /** Where it can be hurt. */
   heart: Pt;
   view: number;

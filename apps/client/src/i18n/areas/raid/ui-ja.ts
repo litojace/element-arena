@@ -501,7 +501,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.listen": "ドリーマーのルーンを聞いて、順番にパッドを踏もう。",
   "raid.cue.solved": "夢を解いた！Snoozakuの輝く心臓を叩け！",
   "raid.cue.lullaby": "子守唄リング、ジャンプ！眠気が3つたまると寝ちゃう。",
-  "raid.cue.trunk": "鼻たたきつけ！マークされたレーンから出て！",
+  "raid.cue.trunk": "ナイトキャップ叩き！マークされたレーンから出て！",
   "raid.cue.dreamBubbles": "夢の泡を割るか、振り切ろう。",
   "raid.cue.eclipse": "日食！陽だまりから出て！光は金色の窓から開く。",
   "raid.cue.umbralAlone": "あなたに影のプリズム！天窓の光の中で浄化して！",

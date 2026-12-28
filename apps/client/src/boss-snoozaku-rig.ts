@@ -37,7 +37,9 @@ import {
 } from "./boss-snoozaku";
 
 export const SNOOZAKU_ATLAS = "snoozaku-atlas";
-/** The names of its trunk and of the light at the trunk's tip. */
+/** The images of what it slams with: its nightcap and the cap's bob, or
+ * version 1's trunk and the light at the trunk's tip. */
+export const SNOOZAKU_CAP = ["snoozaku-cap", "snoozaku-bob"] as const;
 export const SNOOZAKU_TRUNK = "snoozaku-trunk",
   SNOOZAKU_TIP_LIGHT = "snoozaku-tipglow";
 
@@ -224,13 +226,21 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
   rig.actor.sort("vz");
+  const at = (p: { x: number; y: number }) => ({
+    x: o.x + p.x * SC,
+    y: fy + p.y * SC,
+  });
   noteRoot(scene, SNOOZAKU_TRUNK, {
     // (0 is toward us, then round by its right-hand side.)
     faces: Math.PI / 2 - (facing * Math.PI) / 4,
     x: o.x + placed.trunk.x * SC,
     y: fy + placed.trunk.y * SC,
     behind: placed.view > 2,
-    grows: build?.trunkGrows,
+    cap: placed.cap && {
+      ...placed.cap,
+      ...at(placed.cap),
+      brim: placed.cap.brim * SC,
+    },
   });
   const heart = { x: placed.heart.x * SC, y: placed.heart.y * SC };
   // the open weak point's ring, as every boss shows it
@@ -238,10 +248,6 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(heart.x, heart.y, 22);
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(heart.x, heart.y, 22);
   }
-  const at = (p: { x: number; y: number }) => ({
-    x: o.x + p.x * SC,
-    y: fy + p.y * SC,
-  });
   const head = at(placed.head),
     weak = { x: o.x + heart.x, y: fy + heart.y };
   if (drawn)
@@ -257,6 +263,7 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     head,
     core: weak,
     mouth: at(placed.tip),
+    net: placed.net && at(placed.net),
     facing,
   });
   return {

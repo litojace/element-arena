@@ -27,8 +27,8 @@ function onBody(stage: Stage, at: Point, away: boolean): OnBody {
     body: away ? "behind" : "over",
   };
 }
-/** Its trunk's tip. */
-export function trunkOf(stage: Stage): OnBody {
+/** Where its breath comes out: its mouth (version 1's: its trunk's tip). */
+export function mouthOf(stage: Stage): OnBody {
   const { boss, fx } = stage,
     parts = bossAnchors(fx.scene, "somnara");
   return onBody(
@@ -37,7 +37,13 @@ export function trunkOf(stage: Stage): OnBody {
     parts ? seenFromBehind(parts) : Math.sin(boss.angle ?? 0) < -0.35,
   );
 }
-/** Its star-heart, where a solved dream's stars go. */
+/** Where its dreams come from: over the net it caught them in, or its mouth. */
+export function netOf(stage: Stage): OnBody {
+  const net = bossAnchors(stage.fx.scene, "somnara")?.net;
+  // (The net hangs over its body, seen from every side.)
+  return net ? onBody(stage, net, false) : mouthOf(stage);
+}
+/** Its weak point, its lamp (version 1's: its star-heart), where a solved dream's stars go. */
 export function heartOf(stage: Stage): OnBody {
   const { boss, fx } = stage,
     parts = bossAnchors(fx.scene, "somnara");

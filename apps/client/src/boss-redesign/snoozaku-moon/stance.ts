@@ -63,7 +63,8 @@ export function moonStance(c: SnoozakuCue & { gilded?: boolean }): MoonStance {
   const live = !c.reduced,
     t = live ? c.time : 0,
     chapter = clamp(Math.round(c.phase), 1, 3) as Chapter,
-    swing = (late: number) => Math.sin((t - late) * ROCK.fast),
+    /** Held still, all of it hangs plumb. */
+    swing = (late: number) => (live ? Math.sin((t - late) * ROCK.fast) : 0),
     breath = Math.sin(t * 1.5),
     [eyes, mouth] = REST[chapter],
     S: MoonStance = {
@@ -153,7 +154,7 @@ function badDream(S: MoonStance, t: number) {
   S.mouth = "frown";
   S.snores = 0;
   S.cap.slip = 5 * (deep * 2 - 1);
-  S.stir += deep;
+  S.stir += deep * 2 - 1;
 }
 /** Each attack gathers in the part it comes from. */
 function winding(S: MoonStance, c: SnoozakuCue, t: number) {
@@ -165,7 +166,7 @@ function winding(S: MoonStance, c: SnoozakuCue, t: number) {
       S.rock += 0.06 * Math.sin(t * 2.6) * w;
       break;
     case "tail-splash":
-      // It leans away, its cap flung up behind it.
+      // It leans away as its cap is flung up behind it (snoozaku/slam-limb.ts).
       S.eyes = S.chapter === 3 ? "furious" : "peek";
       S.mouth = "snarl";
       S.rock -= 0.16 * w;

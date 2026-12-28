@@ -24,6 +24,7 @@ import {
   MOON_VIEWS,
   ROCKS_ABOUT,
   SIZE,
+  TIED,
 } from "./measures";
 import { DARKENED, GOLD_LEAF, GOLD_LIGHT } from "./palette";
 import { NEAR_HORN } from "./pieces";
@@ -52,14 +53,14 @@ const about = (p: Pt, by: Affine): Affine =>
 
 /** How each dream lies in the net: along it, how high over its foot, its turn. */
 const CAUGHT: Record<Dream, { u: number; up: number; turn: number }> = {
-  sheep: { u: -0.52, up: 34, turn: 0.1 },
-  fish: { u: 0.05, up: 31, turn: -0.42 },
-  boat: { u: 0.55, up: 32, turn: 0.16 },
+  sheep: { u: -0.52, up: 30, turn: 0.1 },
+  fish: { u: 0.05, up: 27, turn: -0.42 },
+  boat: { u: 0.55, up: 28, turn: 0.16 },
 };
 /** Where it drifts once the net is torn, and which way home it goes. */
 const LOOSE: Record<Dream, { at: Vec; turn: number; home: Pt }> = {
   sheep: { at: vec(-20, 206, 6), turn: -0.4, home: { x: 56, y: -84 } },
-  fish: { at: vec(-14, 238, -18), turn: 0.6, home: { x: 34, y: -118 } },
+  fish: { at: vec(2, 270, -18), turn: 0.6, home: { x: 34, y: -118 } },
   boat: { at: vec(26, 176, 30), turn: 0.4, home: { x: 14, y: -84 } },
 };
 /** The calm cloud's color, from white to as dark as it gets. */
@@ -72,6 +73,8 @@ const darkened = (k: number) =>
 /** Where its Zs rise: out of the hollow; in profile, over the near horn. */
 const zedsFrom = (view: number) =>
   view === 2 ? { x: -36, y: -248, drift: -18 } : { x: -18, y: -222, drift: 40 };
+/** Half the width of its cap's brim, in the model's units. */
+const BRIM_HALF = 27;
 /** How much larger its star burns while it can be hurt. */
 const OPEN = 0.14;
 
@@ -173,6 +176,8 @@ export function standMoon(S: MoonStance, facing: number): SnoozakuStand {
   lay("lamp", `lamp_${view}`, mul(hung, scaled(big)));
   layCloud("cloudF");
 
+  const brim = on(capAt, at(BRIM)),
+    above = on(capAt, at(vec(BRIM.x + 1, BRIM.y + 24, 0)));
   const lips = on(body, at0(lipsAt(fromBehind(view) ? 0 : view))),
     /** On the cap's side, away from its lamp. */
     aside = mirrored === fromBehind(view) ? 1 : -1;
@@ -217,7 +222,14 @@ export function standMoon(S: MoonStance, facing: number): SnoozakuStand {
     head: on(body, at(vec(0, 128, 0))),
     eyes: fromBehind(view) ? [] : eyesIn(view).map((e) => on(body, at0(e.at))),
     tip: lips,
-    trunk: on(body, at(vec(BRIM.x - 4, BRIM.y + 30, 0))),
+    trunk: brim,
+    cap: {
+      ...brim,
+      brim: BRIM_HALF * SIZE,
+      way: Math.atan2(above.y - brim.y, above.x - brim.x),
+      side: Math.sign(brim.x) || 1,
+    },
+    net: on(body, at(vec(0, TIED.y - 6, 0))),
     heart: star,
     view,
     mirrored,

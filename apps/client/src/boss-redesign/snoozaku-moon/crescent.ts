@@ -1,7 +1,7 @@
 // The moon itself: a crescent on its back, thick below, its two horns running
 // up and in to their points. The same solid from every side.
 import { smooth } from "../kit/color";
-import { vec, type Vec } from "../kit/view";
+import { vec, type Vec, type View } from "../kit/view";
 import { ball, outOf, tube, type Field } from "../sculpt/field";
 import type { Part } from "../sculpt/scene";
 import { hoop, near, posed } from "../sculpt/shapes";
@@ -59,36 +59,61 @@ function skinAt(p: Vec): Vec {
   return vec(from.x * side + x * k, from.y + y * k, p.z * k);
 }
 const PITS = CRATERS.map(([about, r]) => ({ at: skinAt(about), r }));
-/** How far out from the nearest crater's middle, of its radius. */
-function pitOut(x: number, y: number, z: number) {
-  let out = 9;
-  for (const { at, r } of PITS)
-    out = Math.min(out, Math.hypot(x - at.x, y - at.y, z - at.z) / r);
-  return out;
+type Pit = (typeof PITS)[number] & { deep: number };
+/** The way out of its skin at a place on it. */
+function outward(p: Vec): Vec {
+  const e = 0.5,
+    d = (x: number, y: number, z: number) =>
+      crescent(p.x + x, p.y + y, p.z + z) - crescent(p.x - x, p.y - y, p.z - z),
+    [x, y, z] = [d(e, 0, 0), d(0, e, 0), d(0, 0, e)],
+    l = Math.hypot(x, y, z) || 1;
+  return vec(x / l, y / l, z / l);
+}
+/** Turned to its edge a crater is only shaded, so it leaves no notch in the outline. */
+const pitsIn = (view: View): Pit[] =>
+  PITS.map((pit) => ({
+    ...pit,
+    deep: smooth(0.2, 0.6, Math.abs(view.turn(outward(pit.at)).z)),
+  }));
+/** The nearest crater, and how far out from its middle, of its radius. */
+function pitNear(pits: readonly Pit[], x: number, y: number, z: number) {
+  let out = 9,
+    deep = 0;
+  for (const { at, r, deep: of } of pits) {
+    const far = Math.hypot(x - at.x, y - at.y, z - at.z) / r;
+    if (far < out) [out, deep] = [far, of];
+  }
+  return { out, deep };
 }
 const DEEP = 3.6,
   LIP = 1.5;
 /** The horn in the cap ends inside it: its point would come out of the cloth. */
 const inCap = (x: number, y: number) => (x > 20 ? y - BRIM.y - 8 : -99);
-const pitted: Field = (x, y, z) => {
-  const d = Math.max(crescent(x, y, z), inCap(x, y));
-  if (d > 8) return d;
-  const out = pitOut(x, y, z);
-  return (
-    (d +
-      DEEP * smooth(1, 0.55, out) -
-      LIP * smooth(0.8, 1.05, out) * smooth(1.5, 1.1, out)) *
-    0.8
-  );
-};
-const moonBody = (m: Stuff): Part => {
-  const finish = finishes(m).moon;
+const pitted =
+  (pits: readonly Pit[]): Field =>
+  (x, y, z) => {
+    const d = Math.max(crescent(x, y, z), inCap(x, y));
+    if (d > 8) return d;
+    const { out, deep } = pitNear(pits, x, y, z);
+    return (
+      (d +
+        deep * DEEP * smooth(1, 0.55, out) -
+        deep * LIP * smooth(0.8, 1.05, out) * smooth(1.5, 1.1, out)) *
+      0.8
+    );
+  };
+const moonBody = (view: View, m: Stuff): Part => {
+  const finish = finishes(m).moon,
+    pits = pitsIn(view);
   return {
     name: "moon",
-    field: pitted,
+    field: pitted(pits),
     feel: 1.6,
     paint: (h) =>
-      finish(h, 0.05 - 0.17 * smooth(1, 0.72, pitOut(h.p.x, h.p.y, h.p.z))),
+      finish(
+        h,
+        0.05 - 0.17 * smooth(1, 0.72, pitNear(pits, h.p.x, h.p.y, h.p.z).out),
+      ),
     ink: m.moonPen,
   };
 };
@@ -126,8 +151,8 @@ const arm = (m: Stuff): Part => ({
 });
 
 /** The moon and what is fixed to it: it all rocks as one. */
-export const moonParts = (m: Stuff): Part[] => [
-  moonBody(m),
+export const moonParts = (view: View, m: Stuff): Part[] => [
+  moonBody(view, m),
   lashing(1, m),
   lashing(-1, m),
   arm(m),

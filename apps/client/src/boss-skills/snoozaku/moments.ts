@@ -11,7 +11,7 @@ import {
   drawRising,
   drawRollOut,
   drawSparks,
-  trunkOf,
+  mouthOf,
 } from "./clouds";
 import { DREAM } from "./palette";
 
@@ -24,7 +24,7 @@ export const MOMENT_LIFE: Record<MomentKind, number> = {
 /** A yawn: all the cloud near it is drawn in, held, and let out. */
 function chapter(stage: Stage, m: Moment) {
   const ground = m.y + SNOOZAKU_FEET,
-    trunk = trunkOf(stage),
+    mouth = mouthOf(stage),
     held = 0.6,
     out = m.age - held;
   if (out < 0) {
@@ -37,9 +37,9 @@ function chapter(stage: Stage, m: Moment) {
         far = 230 * (1 - k);
       drawPuff(
         stage,
-        trunk.x + Math.cos(a) * far,
+        mouth.x + Math.cos(a) * far,
         ground + Math.sin(a) * far * 0.7,
-        trunk.up * k,
+        mouth.up * k,
         s,
         {
           scale: 0.75 * (1 - 0.8 * k),
@@ -56,7 +56,7 @@ function chapter(stage: Stage, m: Moment) {
     tint: stage.chapter > 2 ? DREAM.storm : undefined,
     seed: m.seed,
   });
-  drawRising(stage, trunk, out, {
+  drawRising(stage, mouth, out, {
     picture: (i) => (i % 3 ? `zee-${i % 2}` : "star-2"),
     count: stage.low ? 4 : 7,
     high: 150,

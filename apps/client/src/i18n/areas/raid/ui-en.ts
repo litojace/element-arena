@@ -553,7 +553,7 @@ export const raidUi = {
   "raid.cue.solved": "Dream solved — strike Snoozaku's shining heart!",
   "raid.cue.lullaby":
     "Lullaby Rings — jump! Three Drowsy stacks put you to sleep.",
-  "raid.cue.trunk": "Trunk Slam — leave the marked lane!",
+  "raid.cue.trunk": "Nightcap Slam — leave the marked lane!",
   "raid.cue.dreamBubbles": "Pop the Dream Bubbles or outrun them.",
   "raid.cue.eclipse":
     "Eclipse — leave the sunfall! The light opens at the gold window.",

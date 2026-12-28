@@ -561,7 +561,7 @@ const lines: Lines<typeof raidUi> = {
     "¡Sueño resuelto: golpea el corazón brillante de Snoozaku!",
   "raid.cue.lullaby":
     "¡Anillos de Arrullo: salta! Con tres cargas de Modorra te duermes.",
-  "raid.cue.trunk": "¡Trompazo: sal del carril marcado!",
+  "raid.cue.trunk": "¡Gorrazo: sal del carril marcado!",
   "raid.cue.dreamBubbles": "Revienta las Burbujas de Sueño o déjalas atrás.",
   "raid.cue.eclipse":
     "¡Eclipse: sal de la lluvia de sol! La luz se abre en la ventana dorada.",

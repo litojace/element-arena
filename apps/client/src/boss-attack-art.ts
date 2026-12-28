@@ -32,6 +32,30 @@ const ell = (cx: number, cy: number, rx: number, ry: number) =>
 /** The raid's warning: red, translucent, dashed edge. */
 const danger = (d: string, o = 0.24) =>
   `<path d="${d}" fill="${RED}" fill-opacity="${o}" stroke="${RED}" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+/** Snoozaku's nightcap at full length, whipped down its lane: wool brim, sewn stars, wool bob. */
+const nightcap = () => {
+  const cloth = "M12 24 C30 14 42 30 46 44 C52 64 68 70 97 66";
+  const under = "M20 32 C32 30 36 40 40 50 C48 70 70 76 97 69";
+  const star = (x: number, y: number, r: number, turn: number) =>
+    `<path transform="translate(${x} ${y}) rotate(${turn})" d="${Array.from(
+      { length: 10 },
+      (_, i) => {
+        const a = (i * Math.PI) / 5 - Math.PI / 2,
+          far = i % 2 ? r * 0.48 : r;
+        return `${i ? "L" : "M"}${n(Math.cos(a) * far)} ${n(Math.sin(a) * far)}`;
+      },
+    ).join("")}Z" fill="#ffd257" stroke="#a5630f" stroke-width="1"/>`;
+  return (
+    `<path d="${under} L97 62 C72 65 57 58 51 41 C46 24 32 6 6 16Z" fill="#4a3fd0" stroke="#1d1a4d" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="${under} C70 71 54 66 46 48 C40 34 34 28 20 32Z" fill="#2a2190" opacity=".8"/>` +
+    `<path d="${cloth}" transform="translate(1 -3)" fill="none" stroke="#8c84ff" stroke-width="3" stroke-linecap="round" opacity=".75"/>` +
+    star(33, 28, 5.4, 12) +
+    star(46, 51, 4.6, 30) +
+    star(84, 69, 3.6, 8) +
+    `<circle cx="99" cy="66" r="7.4" fill="#f0dcc2" stroke="#1d1a4d" stroke-width="2.4"/><circle cx="97" cy="63.6" r="3.6" fill="#fffdf4"/>` +
+    `<path d="M5 13 L20 34" stroke="#1d1a4d" stroke-width="14" stroke-linecap="round"/><path d="M5 13 L20 34" stroke="#f0dcc2" stroke-width="9.4" stroke-linecap="round"/><path d="M4 12 L16 29" stroke="#fffdf4" stroke-width="3.4" stroke-linecap="round"/>`
+  );
+};
 /** A small raider seen from above and in front (shadow, body, head). */
 const raider = (x: number, y: number, s = 1, c = "#f6f3ff") =>
   `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="10" rx="7.5" ry="2.8" fill="#000" opacity=".4"/><path d="M-6 9 Q-6.5 -2.5 0 -2.5 Q6.5 -2.5 6 9Z" fill="${c}"/><circle cx="0" cy="-7" r="5" fill="${c}"/></g>`;
@@ -531,8 +555,7 @@ const art: Partial<Record<RaidAttack, { el: Element; draw: () => string }>> = {
     el: "psychic",
     draw: () =>
       danger(lane(14, 70, 112, 70, 34), 0.28) +
-      `<path d="M8 40 Q30 28 44 52 Q56 72 96 68" fill="none" stroke="#8f7bb8" stroke-width="14" stroke-linecap="round"/>` +
-      `<path d="M8 40 Q30 28 44 52 Q56 72 96 68" fill="none" stroke="#c7b4ee" stroke-width="6" stroke-linecap="round" opacity=".6"/>` +
+      nightcap() +
       sparks(
         [
           [100, 62, 2],

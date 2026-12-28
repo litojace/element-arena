@@ -211,10 +211,11 @@ const lines: Lines<typeof raidData> = {
     "やわらかいリング3つをジャンプ。当たるたびに眠気がたまる。",
   "raid.attack.lullaby.tip":
     "広がるリングをジャンプするか、通り道から離れよう。眠気3つで寝ちゃう。仲間が叩けばダメージなしで起こしてくれる。",
-  "raid.attack.tail-splash": "鼻たたきつけ",
-  "raid.attack.tail-splash.summary": "広いレーンが鼻の届く範囲。外に出よう。",
+  "raid.attack.tail-splash": "ナイトキャップ叩き",
+  "raid.attack.tail-splash.summary":
+    "広いレーンがナイトキャップの届く範囲。外に出よう。",
   "raid.attack.tail-splash.tip":
-    "Snoozakuの夢の鼻が振り下ろされる前に、マークされたレーンから出よう。",
+    "Snoozakuの長いナイトキャップが振り下ろされる前に、マークされたレーンから出よう。",
   "raid.attack.dream-bubbles": "夢の泡",
   "raid.attack.dream-bubbles.summary":
     "ゆっくりの泡が追いかけてくる。割るか動き続けよう。",
@@ -456,12 +457,12 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "夢の潮が来たら合図を聞こう。ツインドリームを分担。",
   "raid.chapter.ascendant.somnara.1.detail":
-    "夢の潮がデッキを満たす。起きているパッドは1つだけで、どれかわかるのはマークされた人だけ。その人が伝えて、全員そこへ走る。ツインドリームではドリーマー2人がそれぞれ半分のルーンを見るので、交互に伝えよう。鼻たたきつけが外れると、星があなたに降ってくる。",
+    "夢の潮がデッキを満たす。起きているパッドは1つだけで、どれかわかるのはマークされた人だけ。その人が伝えて、全員そこへ走る。ツインドリームではドリーマー2人がそれぞれ半分のルーンを見るので、交互に伝えよう。ナイトキャップ叩きが外れると、星があなたに降ってくる。",
   "raid.chapter.ascendant.somnara.2": "明晰の深み",
   "raid.chapter.ascendant.somnara.2.objective":
-    "速く、はっきり伝える。変化する鼻たたきつけに注意。",
+    "速く、はっきり伝える。変化するナイトキャップ叩きに注意。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "鼻たたきつけが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
+    "ナイトキャップ叩きが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.somnara.3": "覚醒の夢",
   "raid.chapter.ascendant.somnara.3.objective":
     "連続攻撃を生き延びる。合図を出し続けよう。",

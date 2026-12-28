@@ -15,7 +15,7 @@ import {
   drawRising,
   drawRollOut,
   type Round,
-  trunkOf,
+  mouthOf,
 } from "./clouds";
 import { DREAM } from "./palette";
 
@@ -162,7 +162,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
   // The snore itself.
   const toEye = Math.atan2(eye.y - stage.boss.y, eye.x - stage.boss.x);
   for (const n of breaths)
-    drawRising(stage, trunkOf(stage), t - n * BREATH, {
+    drawRising(stage, mouthOf(stage), t - n * BREATH, {
       picture: (i) => `zee-${(i + n) % 2}`,
       count: stage.low ? 2 : 3,
       high: 120,

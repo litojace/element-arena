@@ -13,8 +13,8 @@ import { finishes, type Stuff } from "./palette";
 const HALF = TIED.x - TIED.r - 2,
   OUT = 27;
 /** How far its edges sag, and its net under them: what lies in it weighs. */
-const SAG = 27,
-  DEEP = 29;
+const SAG = 24,
+  DEEP = 26;
 /** A place on it: `u` along it, −1 to 1; `v` across it, −1 its back edge. */
 export function onNet(u: number, v: number): Vec {
   const belly = 1 - u * u;

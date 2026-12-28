@@ -8,7 +8,7 @@ import { drawBand } from "../kit/band";
 import type { Landing } from "../kit/landings";
 import { hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { drawPuff, drawRising, trunkOf } from "./clouds";
+import { drawPuff, drawRising, mouthOf } from "./clouds";
 import { DREAM } from "./palette";
 import type { Gone, Thing } from "../kit/vanished";
 
@@ -20,10 +20,10 @@ const APART = 215,
 /** The five lines of its stave: how far apart, from the ribbon's middle out (px). */
 const LINES = [-2, -1, 0, 1, 2].map((n) => n * 0.44 * WIDE);
 
-/** The first notes gather at its trunk. */
+/** The first notes gather at its mouth. */
 export function lullabyWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w);
-  drawRising(stage, trunkOf(stage), u * 1.1, {
+  drawRising(stage, mouthOf(stage), u * 1.1, {
     picture: (i) => `note-${i % 2}`,
     count: 3,
     high: 46,
@@ -34,7 +34,7 @@ export function lullabyWarning(stage: Stage, w: RaidWarning) {
   });
 }
 export function drawLullaby(stage: Stage, { age }: Landing) {
-  drawRising(stage, trunkOf(stage), age, {
+  drawRising(stage, mouthOf(stage), age, {
     picture: (i) => `note-${i % 2}`,
     count: stage.low ? 3 : 5,
     high: 60,

@@ -569,9 +569,9 @@ export const ASCENDANT_SNOOZAKU = {
     damage: 32,
     maxWalk: 620,
   },
-  /** A Trunk Slam whose wind-up turns, part-way, into Falling Stars at its target. */
+  /** A Nightcap Slam whose wind-up turns, part-way, into Falling Stars at its target. */
   feint: {
-    /** Chance a trunk slam is a feint, by chapter. */
+    /** Chance a nightcap slam is a feint, by chapter. */
     chance: [0.2, 0.3, 0.4],
     /** Share of the slam's telegraph shown before it turns. */
     turnAt: 0.5,
@@ -593,7 +593,7 @@ export const ASCENDANT_SNOOZAKU = {
   /** Mid-dream it slows down only this much (the raid: SOMNARA.dreamCadence). */
   dreamCadence: 1.15,
   /**
-   * First chapter of each combo: a trunk slam that misses calls stars down
+   * First chapter of each combo: a nightcap slam that misses calls stars down
    * on its raider; a Nightmare drops stars on whoever stepped wrong (or the
    * Dreamer, on a timeout); a Dream Tide that lands rings out lullabies
    * from the awake pad.
@@ -658,13 +658,13 @@ export const ASCENDANT_SNOOZAKU_CHAPTERS = [
     objective:
       "Listen for the call when the Dream Tide rises. Share the Twin Dream.",
     detail:
-      "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A trunk slam that misses calls stars down on you.",
+      "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A Nightcap Slam that misses calls stars down on you.",
   },
   {
     name: "Lucid Depths",
     objective: "Call fast and clearly. Watch for a slam that turns.",
     detail:
-      "A trunk slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
+      "A Nightcap Slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
   },
   {
     name: "Ascendant Dream",

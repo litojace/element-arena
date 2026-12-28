@@ -275,8 +275,8 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   (`tests/visual/cast.ts`).
 - Snoozaku's storm clouds are gray and white and stand clear of its body; in
   its own violet they looked like paws.
-- Snoozaku's images keep the keys `trunk` and `tipglow`: the redrawn Trunk Slam
-  (branch `claude/boss-skills-2-0`) hides them while its long trunk is out.
+- Snoozaku's images keep the keys `cap` and `bob` (version 1: `trunk` and
+  `tipglow`): Nightcap Slam hides them while its long cap is out.
 - A gill comes out from under a lip of skin, with one crease and a clean edge
   (`UNDER_LIP`, `LIP` in `tidelotl/gill.ts`; the lip is painted on the head,
   `tidelotl/gills.ts`). Melting into the skin it read as a smudge, a whole ring
@@ -404,7 +404,7 @@ measure from a boss's middle.
 | Cragmuff (`grumblecrag`)      | `core` its gem, `horns` (2), `fists` its front hooves, left then right, also held up, `feet`                                                  |
 | Tidelotl (`tidewyrm`)         | `core` its pearl, `mouth`                                                                                                                     |
 | Inkpurr (`gloomshade`)        | seats `"shade-0"` (the real one), `"shade-1"`…: `gem` on its brow, `gaze` between its eyes, `mouth`, `tail` its moon, `feet` its paws, `core` |
-| Snoozaku (`somnara`)          | `mouth` its trunk's tip, `core` its star-heart                                                                                                |
+| Snoozaku (`somnara`)          | `mouth` its mouth, `net` over its dreams, `core` its lamp's star                                                                                                |
 | Prismell (`prismatail`)       | `core` its heart, `back` the top of its shell, `mouth` (left out from behind; nothing uses it). Its mirrors are the arena's: `raid.mirrors`   |
 | Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` its crown, inside its hair, `tail` its hem                                                  |
 | Fizz, Crackle (`storm-twins`) | seats 0 and 1: `core` in the frill under the bell, clear of the mouth, `head`                                                                 |

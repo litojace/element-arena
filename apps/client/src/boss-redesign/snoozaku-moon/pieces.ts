@@ -67,7 +67,7 @@ function hornsHeight(view: number): Path2D {
 }
 function bodyPieces(view: number, m: Stuff): PieceSpec[] {
   const V = MOON_VIEWS[view],
-    moon = moonParts(m),
+    moon = moonParts(V, m),
     resting = [
       cloud("calm", m),
       ...cap("hanging", m),
