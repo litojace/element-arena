@@ -48,7 +48,8 @@ import { surge } from "./surge";
 import { waves } from "./waves";
 import { bead, candle, crown, flame, seal } from "./candle";
 import { pool as waxPool, pour, stub } from "./burning-wax";
-import { battery, dock, spring } from "./battery";
+import { battery, dock } from "./battery";
+import { wreck } from "./umbrella";
 import { cable, cymbal, filings, hoop, tear, tuft } from "./fittings";
 import { bit, fray, hand, knot, link, rope } from "./strands";
 import { dart, lantern, scrap, snuffer } from "./paperwork";
@@ -164,7 +165,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [tear, 1.4],
     [battery, 1.8],
     [dock, 1.4],
-    [spring, 1.6],
+    [wreck, 1.6],
   ],
 };
 const asked = process.argv.slice(2);

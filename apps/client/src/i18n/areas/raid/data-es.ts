@@ -320,7 +320,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":
-    "Un enchufe saltarín y un tomacorriente gruñón: mejores amigos con mucha chispa. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
+    "Un paraguas saltarín y otro empapado y gruñón: mejores amigos con mucha chispa. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
 
   "raid.chapter.grumblecrag.1": "Despierta la montaña",
   "raid.chapter.grumblecrag.1.objective":
@@ -668,7 +668,7 @@ const lines: Lines<typeof raidData> = {
     "Pisas una nube de tormenta esponjosa, con un rayo dorado y otro azul a su alrededor",
   "raid.reward.twin-spark": "Chispa Gemela",
   "raid.reward.twin-spark.description":
-    "El enchufe por fin encuentra su tomacorriente y saltan chispas por todas partes",
+    "Dos paraguas juntan sus puntas y saltan chispas por todas partes",
   "raid.reward.twin-spark.goal":
     "Hazaña: derrota a los dos gemelos con menos de 2 segundos de diferencia",
   "raid.reward.flashpoint": "Punto de Ignición",

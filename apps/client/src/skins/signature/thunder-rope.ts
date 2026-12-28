@@ -11,19 +11,18 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
-import { plugTwin, type Pose } from "./plug-twins";
-import { CRACKLE, FIZZ, type Twin } from "./twin-forms";
+import { CRACKLE, FIZZ, type Twin } from "./umbrella-forms";
+import { putAt, umbrellaTwin, type Pose } from "./umbrella-twins";
 
 /**
- * Lightning-strike (the Storm Twins): Fizz the plug and Crackle the
- * outlet stand either side of the fighter and turn a skipping rope of
- * lightning behind it, from one's copper end to the other's: up over the
- * head, down to the floor at the heels, and again. Fizz laughs, Crackle keeps
- * count.
+ * Lightning-strike (the Storm Twins): Fizz and Crackle, the two umbrellas,
+ * drift down either side of the fighter and turn a skipping rope of lightning
+ * behind it, from one's crook to the other's: up over the head, down to the
+ * floor at the heels, and again. Fizz laughs, Crackle keeps count.
  *
  * Seconds: the twins are there by 0.2, the rope is strung by 0.32 over the
  * head, touches the floor at 0.5, 1.0 and 1.5, and goes out there; the twins
- * swim up and away, gone by 1.95.
+ * float up and away, gone by 1.95.
  */
 const LENGTH = 2;
 const LINE = -4;
@@ -33,14 +32,14 @@ const SIZE = 0.94;
 const TURN = 0.5;
 const LANDS = 0.5;
 const ENDS = 1.5;
-/** The hands on the rope: how far out, how high; the rope's top over them. */
-const HAND = { x: 37, y: LINE - 46, up: 39 };
+/** The crooks on the rope: how far out, how high; the rope's top over them. */
+const HAND = { x: 42, y: LINE - 46, up: 39 };
 const SPARK = { ink: 0x5b4a12, lit: 0xffffff, shade: 0xffe169 };
 
 /** Where the rope is in its turn: 1 on the floor, -1 over the head. */
 const turnAt = (t: number) => Math.cos(((t - LANDS) / TURN) * TAU);
 
-/** A twin's hand: it draws a small circle as it turns the rope. */
+/** A twin's crook: it draws a small circle as it turns the rope. */
 const handAt = (o: Twin, t: number): Pt => ({
   x: o.way * (HAND.x + 2 * Math.sin(((t - LANDS) / TURN) * TAU)),
   y: HAND.y + 5 * turnAt(t),
@@ -49,23 +48,23 @@ const handAt = (o: Twin, t: number): Pt => ({
 function poseAt(o: Twin, t: number): Pose {
   const come = easeOut(span(t, 0, 0.2)),
     away = smoothstep(1.55, 1.98, t),
-    down = Math.max(0, turnAt(t)) ** 6 * (t < ENDS ? 1 : 0);
-  return {
-    at: {
-      x: o.way * (57 + 2 * (1 - come)),
-      y:
-        LINE -
-        (o === FIZZ ? 38 : 46) +
-        14 * (1 - come) +
-        3 * turnAt(t) * (1 - away) -
-        22 * away ** 1.5,
+    down = Math.max(0, turnAt(t)) ** 6 * (t < ENDS ? 1 : 0),
+    body = {
+      size: 0.74 * mix(0.6, 1, come) * (1 - 0.25 * away),
+      // Out from the fighter, further as the rope pulls overhead.
+      lean: o.way * mix(0.4, 0.26, (turnAt(t) + 1) / 2) * (1 - 0.7 * away),
+      hit: 0.55 * down,
     },
-    size: 0.6 * mix(0.6, 1, come) * (1 - 0.25 * away),
-    lean: o.way * mix(0.1, -0.08, (turnAt(t) + 1) / 2),
-    hit: 0.55 * down,
+    hand = handAt(o, Math.min(t, ENDS));
+  return {
+    ...body,
+    // Down out of the air, and up into it again.
+    at: putAt(o, body, "hook", {
+      x: hand.x + o.way * 8 * away,
+      y: hand.y - 18 * (1 - come) - 24 * away ** 1.5,
+    }),
     mood: o === FIZZ || t > ENDS ? "glad" : "ready",
     light: 0.72,
-    holds: handAt(o, Math.min(t, ENDS)),
     shown: smoothstep(0, 0.16, t) * (1 - smoothstep(1.62, 1.94, t)),
   };
 }
@@ -192,6 +191,6 @@ export const THUNDER_ROPE: DrawnEntrance = {
       );
     brushes(under, s, t, flat, plain);
     rope(under, s, t, plain);
-    for (const [o, pose] of twins) plugTwin(under, s, o, pose, t, plain);
+    for (const [o, pose] of twins) umbrellaTwin(under, s, o, pose, plain);
   },
 };

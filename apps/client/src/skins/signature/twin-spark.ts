@@ -11,20 +11,20 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
-import { innerTip, plugTwin, type Pose } from "./plug-twins";
-import { CRACKLE, FIZZ, type Twin } from "./twin-forms";
-import type { Mood } from "./twin-face";
+import type { Mood } from "./umbrella-face";
+import { CRACKLE, FIZZ, type Twin } from "./umbrella-forms";
+import { putAt, spotOf, umbrellaTwin, type Pose } from "./umbrella-twins";
 import type { DrawnVictory } from "./victory";
 
 /**
- * Twin Spark (the Storm Twins' feat): Fizz the plug and Crackle the outlet
- * swim in from both sides and bump heads at the winner's left shoulder: Fizz
- * is in. One fat spark jumps out and small ones rain down. They pop off to a
- * side each, seeing stars, a slack thread of lightning still between their
- * copper ends, and have a laugh about it.
+ * Twin Spark (the Storm Twins' feat): Fizz and Crackle, the two umbrellas,
+ * sail in from both sides, tip first, and touch tips at the winner's left
+ * shoulder. One fat spark jumps out and small ones rain down. It blows them
+ * off to a side each, inside out and seeing stars, a slack thread of lightning
+ * still between their crooks; then they flip back and have a laugh about it.
  *
- * Seconds: plugged in at 0.5, out at 0.72, apart at 1.2; from 2.35 they swim
- * up and away, gone by 2.95.
+ * Seconds: tips touch at 0.5, blown apart from 0.72, there at 1.2; right side
+ * out by 2; from 2.35 they float up and away, gone by 2.95.
  */
 const LENGTH = 3;
 const BUMP = 0.5;
@@ -32,20 +32,15 @@ const POP = 0.72;
 
 const SPARK = { ink: 0x5b4a12, lit: 0xffffff, shade: 0xffe169 };
 
-/** Where plug and outlet meet, and where each swims in from and ends up. */
+/** Where their tips meet, and where each sails in from and ends up. */
 const MEET: Pt = { x: -68, y: -64 };
 const FROM = { [-1]: { x: -96, y: -34 }, 1: { x: 96, y: -40 } } as const;
 const REST = { [-1]: { x: -92, y: -52 }, 1: { x: 92, y: -60 } } as const;
-/** How far each leans to put its head to the other's, and how far the middle
- *  of its bell is from there: Fizz's collar's height, the slots' height. */
-const LEAN = 1.32;
-const HEAD = { [-1]: 27, 1: 27 } as const;
+/** How far each leans to put its tip to the other's. */
+const LEAN = 1.2;
 
 function placeAt(o: Twin, t: number): Pt {
-  const touch: Pt = {
-      x: MEET.x + o.way * HEAD[o.way] * Math.sin(LEAN),
-      y: MEET.y + HEAD[o.way] * Math.cos(LEAN),
-    },
+  const touch = putAt(o, { size: 1, lean: -o.way * LEAN, hit: 0 }, "tip", MEET),
     from = FROM[o.way],
     rest = REST[o.way];
   if (t < BUMP) {
@@ -69,7 +64,7 @@ function placeAt(o: Twin, t: number): Pt {
   };
 }
 
-/** It bows its head to the other, and rocks upright once it is out. */
+/** It points its tip at the other, and rocks upright once it is blown off. */
 const leanAt = (o: Twin, t: number) =>
   -o.way *
     LEAN *
@@ -91,22 +86,25 @@ const moodAt = (o: Twin, t: number): Mood =>
 
 const poseAt = (o: Twin, t: number): Pose => ({
   at: placeAt(o, t),
-  // It swims off into the distance as it goes.
+  // It floats off into the distance as it goes.
   size:
     mix(0.4, 1, easeOut(span(t, 0, 0.16))) *
     (1 - 0.4 * smoothstep(2.6, 2.95, t)),
   lean: leanAt(o, t),
   hit: Math.sin(Math.PI * span(t, BUMP - 0.03, BUMP + 0.22)),
   mood: moodAt(o, t),
-  plugged:
-    smoothstep(BUMP - 0.06, BUMP, t) * (1 - smoothstep(POP, POP + 0.08, t)),
+  // The spark turns it inside out, and it flips back by itself.
+  held: {
+    hold: "blown",
+    k: smoothstep(POP - 0.04, POP + 0.12, t) * (1 - smoothstep(1.84, 1.98, t)),
+  },
   shown: smoothstep(0, 0.12, t) * (1 - smoothstep(2.6, 2.92, t)),
 });
 /** The thread between them, sagging behind the winner, alive but steady. */
 function thread(g: G, s: Stage, t: number, plain: boolean) {
   const a = smoothstep(POP + 0.06, 1.1, t) * (1 - smoothstep(2.3, 2.6, t));
   if (a <= 0) return;
-  const [l, r] = [FIZZ, CRACKLE].map((o) => innerTip(o, poseAt(o, t), t)),
+  const [l, r] = [FIZZ, CRACKLE].map((o) => spotOf(o, poseAt(o, t), "hook")),
     n = plain ? 10 : 18,
     line = (seed: number, sag: number) =>
       Array.from({ length: n + 1 }, (_, i) => {
@@ -123,8 +121,8 @@ function thread(g: G, s: Stage, t: number, plain: boolean) {
         });
       });
   for (const [o, seed, sag] of [
-    [CRACKLE, 4, 26],
-    [FIZZ, 1, 18],
+    [CRACKLE, 4, 14],
+    [FIZZ, 1, 8],
   ] as const) {
     if (plain && o === CRACKLE) continue;
     const pts = line(seed, sag);
@@ -143,7 +141,7 @@ function flashAt(t: number) {
     a: k > 0 && k < 1 ? 1 - smoothstep(0.45, 1, k) : 0,
   };
 }
-/** One fat star of a spark behind the plug and the outlet. */
+/** One fat star of a spark behind the two tips. */
 function fatSpark(g: G, s: Stage, t: number) {
   const { k, open, a } = flashAt(t),
     p = s.at(MEET);
@@ -228,8 +226,8 @@ function shower(g: G, s: Stage, t: number, flat: number, plain: boolean) {
   }
 }
 
-/** How high the stars go round: over the prongs, over the outlet's slots. */
-const DIZZY = { [-1]: 37, 1: 42 } as const;
+/** How high the stars go round: over the hem, that is up in the air. */
+const DIZZY = { [-1]: 41, 1: 48 } as const;
 /** Stars going round a dizzy head, on a level ring: `near` the front half. */
 function dizzy(g: G, s: Stage, o: Twin, t: number, near: boolean) {
   const a = smoothstep(1.05, 1.25, t) * (1 - smoothstep(1.7, 2, t));
@@ -267,7 +265,7 @@ export const TWIN_SPARK: DrawnVictory = {
     fatSpark(under, s, t);
     for (const o of [CRACKLE, FIZZ]) {
       dizzy(under, s, o, t, false);
-      plugTwin(under, s, o, poseAt(o, t), t, plain);
+      umbrellaTwin(under, s, o, poseAt(o, t), plain);
       dizzy(under, s, o, t, true);
     }
     shower(under, s, t, flat, plain);
