@@ -296,8 +296,8 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       (`props/rain-puddle.ts`). Before and after: `renders/ep1-cut-5-mended.jpg`.
       Nobody has listened to it. Its frames 1:00.33 to 1:00.87 are old ones
       from the fourth cut: a stretch filmed again stopped short of its shot
-- [ ] Gate 2, the sixth cut (being filmed): `renders/ep1-gate2-moving-cut-6.mp4` (28 Dec):
-      the fifth, every frame filmed afresh. A frame older than the code can't
+- [x] Gate 2, the sixth cut: `renders/ep1-gate2-moving-cut-6.mp4` (28 Dec):
+      the fifth, every frame filmed afresh; only those 17 differ. A frame older than the code can't
       stay in a film any more (`frame-stamps.ts`)
 - [ ] Gate 3: the one render, after the coordinator's yes
 
