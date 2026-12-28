@@ -5,6 +5,8 @@
 import type { FightView } from "../plaza-fishing";
 import type { FishSpot } from "./fish-pose";
 import type { Scene } from "./scene";
+import { bothTones, drawRings, drawWake } from "../../water/water-marks";
+import { flatAt } from "./fight-water";
 
 type G = CanvasRenderingContext2D;
 interface Drop {
@@ -212,21 +214,19 @@ export function createSplash() {
       const { s } = f,
         a0 = g.globalAlpha;
       if (f.foam < 1 && !sc.low) {
-        g.strokeStyle = "#f2fcff";
-        g.lineCap = "round";
-        for (const [i, side] of [-1, 1].entries()) {
-          g.globalAlpha = a0 * 0.42 * (1 - f.foam);
-          g.lineWidth = 1.6 * s;
-          g.beginPath();
-          g.moveTo(f.x + f.dir * 6 * s, f.y + side * 13 * s);
-          g.quadraticCurveTo(
-            f.x - f.dir * 40 * s,
-            f.y + side * 15 * s,
-            f.x - f.dir * (88 + i * 8) * s,
-            f.y + side * (25 + Math.sin(clock * 3 + i) * 2) * s,
-          );
-          g.stroke();
-        }
+        g.globalAlpha = a0 * (1 - f.foam);
+        bothTones(g, sc.night, (tone) =>
+          drawWake(
+            g,
+            tone,
+            f.x + f.dir * 40 * s,
+            f.y,
+            f.dir > 0 ? 0 : Math.PI,
+            170 * s,
+            flatAt(f.y, sc.h) * 2.4,
+            0.75,
+          ),
+        );
         g.globalAlpha = a0;
         if ((bubbleIn -= dt) <= 0) {
           bubbleIn = 0.25 + Math.random() * 0.4;
@@ -292,24 +292,20 @@ export function createSplash() {
           continue;
         }
         const a = r.age / RING_SECONDS;
-        for (const lag of [0, 0.22]) {
-          const u = a - lag;
-          if (u <= 0) continue;
-          g.globalAlpha = a0 * 0.75 * (1 - a) * Math.min(1, u * 8);
-          g.strokeStyle = FOAM;
-          g.lineWidth = (2.6 * (1 - a) + 0.5) * r.s;
-          g.beginPath();
-          g.ellipse(
-            r.x,
-            r.y,
-            (48 + u * 90) * r.s,
-            (11 + u * 22) * r.s,
-            0,
-            0,
-            7,
+        for (const lag of [0, 0.24])
+          bothTones(g, sc.night, (tone) =>
+            drawRings(
+              g,
+              tone,
+              r.x,
+              r.y,
+              50 * r.s,
+              165 * r.s,
+              flatAt(r.y, sc.h),
+              (a - lag) / (1 - lag),
+              1.1,
+            ),
           );
-          g.stroke();
-        }
       }
       g.globalAlpha = a0;
     },

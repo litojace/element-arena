@@ -491,6 +491,8 @@ the side and the back. What is already in the game stays as it is.
   No fang or spike in any mood, view, skill, poster or sticker. Anger shows in
   the brows, eyes, cheeks, nose, pose and body; where teeth help, a flat row
   with rounded corners.
+  One exception: Inkpurr, a cat, keeps two small, short, rounded upper fangs
+  (owner, 28 Dec: "con mèo thì nên có nanh"), cute, never scary.
 - **Check** at 3x with the construction lines drawn on top, today beside new,
   before the owner sees it. Where a script draws the body, let a test measure
   the joints and lengths. A body without legs or arms (a lantern, a snail)

@@ -27,6 +27,7 @@ import { story } from "./areas/story/en";
 import { party } from "./areas/party/en";
 import { storymap } from "./areas/storymap/en";
 import { storynotes } from "./areas/storynotes/en";
+import { storyquips } from "./areas/storyquips/en";
 import { storystickers } from "./areas/storystickers/en";
 import type { Lines, Locale } from "./define";
 
@@ -60,6 +61,7 @@ const AREAS = [
   party,
   storymap,
   storynotes,
+  storyquips,
   storystickers,
 ] as const;
 

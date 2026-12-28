@@ -164,6 +164,66 @@ test("a stop the player picked first is not covered by the comic", async ({
   await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
 });
 
+const stopOf = (id: string) => `[data-wm-stop="${id}"]`;
+/** Tap `selector` in the moment between the comic being asked for and it
+ *  showing. */
+const tapWhileItComes = (page: Page, selector: string) =>
+  page.evaluate(
+    (tapped) =>
+      new Promise<void>((done, fail) => {
+        const look = () => {
+          if (document.querySelector(".story-comic"))
+            return fail(new Error("the comic showed before the tap"));
+          if (!document.querySelector(".wm-wait")) return void setTimeout(look);
+          document.querySelector<HTMLElement>(tapped)!.click();
+          done();
+        };
+        look();
+      }),
+    selector,
+  );
+
+// The map looked for a pick only before it asked for the comic: one made
+// while it was on its way was covered by it (28 Dec 2026).
+test("a stop picked while the comic is on its way calls it off", async ({
+  page,
+}) => {
+  await openTrail(page, MAIN.length, LAST);
+  await tapWhileItComes(page, stopOf(KEEPER));
+  await expect(page.locator(".wm-wait")).toHaveCount(0);
+  await expect(page.locator(`[data-wm-play="${KEEPER}"]`)).toBeVisible();
+  await page.waitForTimeout(3000);
+  await expect(comic(page)).toHaveCount(0);
+  expect(await markedRead(page)).not.toContain(LAST[0]);
+  // Continue still goes to it.
+  await page.click("[data-wm-back]");
+  await page.click("[data-wm-go]");
+  await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
+});
+
+for (const [what, selector] of [
+  ["the Notebook", '[data-wm-tab="notebook"]'],
+  ["a chest", "[data-wm-chest]"],
+] as const)
+  test(`${what} opened while the comic is on its way calls it off`, async ({
+    page,
+  }) => {
+    await openTrail(page, MAIN.length, LAST);
+    await tapWhileItComes(page, selector);
+    await expect(page.locator(".wm-wait")).toHaveCount(0);
+    await page.waitForTimeout(3000);
+    await expect(comic(page)).toHaveCount(0);
+    expect(await markedRead(page)).not.toContain(LAST[0]);
+  });
+
+test("the comic's own stop picked while it is on its way still opens it", async ({
+  page,
+}) => {
+  await openTrail(page, MAIN.length, LAST);
+  await tapWhileItComes(page, stopOf(LAST[0]!));
+  await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
+});
+
 /** Side stages with a comic of their own before them, and the main stage they follow. */
 const SIDE = C1.stages.flatMap((stage) => {
   const told = COMICS.find(

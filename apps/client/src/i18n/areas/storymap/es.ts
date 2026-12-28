@@ -72,7 +72,8 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.book.sofar": "Hasta ahora",
   "storymap.book.stamp": "Sello del capítulo",
-  "storymap.book.stamp.got": "Tuyo. Brillante.",
+  "storymap.book.stamp.earned": "¡Tuyo! Con todas las estrellas, será de oro.",
+  "storymap.book.stamp.gold": "Tuyo. Brillante.",
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",
   "storymap.stamp.list": "Sellos de la historia",
   "storymap.stamp.earned": "{region}: Guardián vencido",
@@ -92,6 +93,10 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.later": "Continúa en otro capítulo",
   "storymap.friend.done": "Amistad a prueba de todo.",
   "storymap.friend.up": "Sube la amistad",
+  "storymap.friend.avatarRule":
+    "{all} corazones de un campeón en Historia y es tuyo.",
+  "storymap.friend.avatarLocked":
+    "{name} lo guarda para sus amigos: {n} de {all} corazones por ahora.",
   "storymap.book.empty":
     "Nada aún. Abre este capítulo para llenar sus páginas.",
 

@@ -80,7 +80,9 @@ Beating a chapter's Keeper stamps your player card with the Keeper's note
 turns the stamp gold with a star on it, the Keeper's colour kept as a ring
 (the star is there because two Keepers are yellow: gold is never told by
 its colour alone). Friends see it on your card, so it says at a glance how
-far you got, and it can't be bought. It pays no coins, shards or XP.
+far you got, and it can't be bought. It pays no coins, shards or XP. The
+World Notebook's chapter page and "So far" show the same stamp by the same
+rule (`stampLook`); the page's line says how to turn it gold.
 
 It is read from what the chapter already paid, so nothing new is stored
 and players who finish before a change keep theirs:

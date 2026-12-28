@@ -405,6 +405,8 @@ export interface LobbyOptions {
   onPromote?(id: string): void;
   /** A tap on something still locked at your level: say when it opens. */
   onLocked?(feature: Feature): void;
+  /** Whether this champion is your friend in the story: it says more. */
+  isFriend?(champion: CharacterId): boolean;
   reduced: boolean;
   /** The coached first bot match is done: PLAY defaults to Quick Match. */
   firstMatchDone?: boolean;
@@ -954,7 +956,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     stageAside.tapped();
     const now = performance.now();
     taps = [...taps.filter((t) => now - t < 3000), now];
-    const quip = pickQuip(champion, lastQuip, taps.length >= 4);
+    const quip = pickQuip(
+      champion,
+      lastQuip,
+      taps.length >= 4,
+      Math.random,
+      options.isFriend?.(champion),
+    );
     lastQuip = quip.text;
     const say = () =>
       speech.say(
