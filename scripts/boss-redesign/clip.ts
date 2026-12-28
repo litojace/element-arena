@@ -5,6 +5,7 @@
 // a second however slow this machine is (as scripts/ult-video does).
 //   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…]
 // The look "game" is the boss as the game draws it, filmed alone.
+// GRAPHICS=low films it at a graphics level (Auto otherwise).
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -21,6 +22,7 @@ import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
 
 const [, , out, asked, look = "a", moments] = process.argv;
+const { GRAPHICS = "auto" } = process.env;
 const FPS = 30;
 const PHONE = { width: 844, height: 390 };
 const SCALE = 2;
@@ -37,6 +39,10 @@ type Played = { __clip: ReturnType<typeof playRaid> };
 const AS_IN_THE_GAME = "game";
 async function intoTheRaid(page: Page, name: string, look: string) {
   const scene = SCENES[name];
+  await page.addInitScript(
+    (graphics) => localStorage.setItem("ea-graphics", graphics),
+    GRAPHICS,
+  );
   await page.clock.install();
   await openHub(page);
   if (look !== AS_IN_THE_GAME)
