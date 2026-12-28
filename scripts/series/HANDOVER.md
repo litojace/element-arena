@@ -277,9 +277,15 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       both held to a voice on a phone's speaker by `check-mix.mts`. Heard with
       cut 2's picture in `renders/ep1-gate2-moving-cut-3-sound.mp4`
 - [x] The arms: rebuilt on `claude/series-ep1-arms-1798453`, every shot
-      (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). Not seen in motion with
-      sound yet. `check-faces.mts` lets Voltkit asleep at
-      2:12.3 be 1.13 off: an approved pose, leave it
+      (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). `check-faces.mts` lets
+      Voltkit asleep (2:12.2 to 2:16.4) be 1.25 off: an approved pose, leave it
+- [x] Gate 2, the fourth cut: `renders/ep1-gate2-moving-cut-4.mp4` (28 Dec, 2:52.6,
+      540 by 960, with sound): the arms, the two breaths of scenery, the seven
+      lines, thunder and rain from recordings (near2, far1, rain2 until the owner
+      picks). Mended while it was watched: Voltkit behind the box in every shot at
+      the door; whoever speaks opens the mouth (`check-mouths.mts`); no jerk where
+      two pages' stretches meet (`check-stretches.mts`); the steps' sound at 1:37.
+      It goes to the coordinator first. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
