@@ -47,6 +47,8 @@ function settle(P: CragmuffPose, c: CragmuffCue) {
   const phase = Math.round(c.phase);
   P.expr = FACES[phase]?.[P.expr] ?? P.expr;
   P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
+  // He runs at you shouting, in every chapter.
+  if (c.charging) P.mouth = "roar";
   const at = POSTURE[phase];
   if (!at || c.stagger || c.dazed) return;
   // An attack's own pose takes over from the moment it winds up.

@@ -1,9 +1,7 @@
 // What a fury adds round his mouth and nose: cheeks blown out, nostrils flared.
 import { dot, line, through, type Ctx } from "../kit/brush";
-import { alpha } from "../kit/color";
 import type { MouthOn, MouthShape } from "../kit/mouth";
 import type { Placed } from "../kit/on-skin";
-import type { Pt } from "../kit/view";
 import { blush } from "../sculpt/marks";
 import type { Stuff } from "./palette";
 
@@ -46,22 +44,20 @@ export function puffedCheeks(
   }
 }
 
-/** Over his nose, at each nostril: a round dark hole, its wing lifted. */
+/** Over his nose, at each nostril: a clean dark oval, larger than at rest. */
 export function flareNostrils(
   ctx: Ctx,
   nostrils: { at: Placed; side: number }[],
-  m: Stuff,
 ) {
-  for (const { at, side } of nostrils) {
-    if (at.facing < 0.05) continue;
-    const k = 0.45 + 0.55 * at.wide,
-      wing: Pt[] = [
-        { x: at.x + side * 0.6 * k, y: at.y - 5.4 },
-        { x: at.x + side * 4.8 * k, y: at.y - 3.4 },
-        { x: at.x + side * 5 * k, y: at.y + 1.6 },
-      ];
-    line(ctx, through(wing), m.line, 2.3);
-    dot(ctx, at.x, at.y, 3 * k, 2.5, "#4a1f18", side * 0.5);
-    dot(ctx, at.x - side * 0.6, at.y + 1, 1.6 * k, 0.9, alpha("#a34a3c", 0.8));
-  }
+  for (const { at, side } of nostrils)
+    if (at.facing >= 0.05)
+      dot(
+        ctx,
+        at.x,
+        at.y,
+        3.3 * (0.45 + 0.55 * at.wide),
+        2.3,
+        "#4a1f18",
+        side * 0.5,
+      );
 }

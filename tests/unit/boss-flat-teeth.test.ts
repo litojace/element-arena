@@ -18,7 +18,7 @@ const LIPS: Record<string, (u: number) => number> = {
   grin: (u) => -6.5 * u * u,
   lopsided: (u) => 4 * u - 4 * u * u,
 };
-/** Drawings with points of their own still, each its session's to redraw: this list only shrinks. */
+/** Drawings with points of their own still, of designs being replaced; each goes with its design: this list only shrinks. */
 const OWN_POINTS = [
   "inkpurr/face.ts",
   "lumiwick-hairdo/mouth.ts",

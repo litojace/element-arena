@@ -117,6 +117,7 @@ const CALM = {
   },
   flat: { half: 0.75, line: () => -1 },
 };
+/** Furious: his teeth clenched wide, the corners down. */
 const CLENCHED: RamMouth = {
     half: 1.3,
     line: (u) => sulk(u, 7) + 4,
@@ -125,16 +126,15 @@ const CLENCHED: RamMouth = {
     puff: 1,
     flared: true,
   },
+  /** A shout: the same row, short, over his tongue. */
   BAAA: RamMouth = {
     half: 1.14,
-    line: (u) => 4 - 7 * u ** 2,
-    gape: (u) => 18 * bow(u, 0.42),
+    line: (u) => 5 - 7 * u ** 2,
+    gape: (u) => 16 * bow(u, 0.58),
     teeth: 0.3,
     puff: 0.8,
     flared: true,
   };
-// Two to choose from (docs/bosses-own-design/cragmuff-mouths.webp): the other goes once one is picked.
-const VARIANT = "clenched" as string;
 export const MOUTHS: Record<Mouth, RamMouth> = {
   ...CALM,
   // Annoyed: a hard frown, his lips pressed shut.
@@ -143,7 +143,7 @@ export const MOUTHS: Record<Mouth, RamMouth> = {
     line: (u) => sulk(u, 7) + 1.3 * Math.cos(u * Math.PI * 2) + 0.6,
     puff: 0.7,
   },
-  snarl: VARIANT === "clenched" ? CLENCHED : BAAA,
+  snarl: CLENCHED,
   grit: { ...CLENCHED, gape: (u) => 8.4 * bow(u, 0.26) },
   roar: BAAA,
 };

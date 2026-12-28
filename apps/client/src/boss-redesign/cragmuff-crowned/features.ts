@@ -169,7 +169,7 @@ export function paintMouth(ctx: Ctx, view: number, shape: RamMouth, m: Stuff) {
   cleft(ctx, view, shape.line(0), m);
   puffedCheeks(ctx, on, shape, m, LIP);
   drawMouth(ctx, on, shape, colors);
-  if (shape.flared) flareNostrils(ctx, nostrilsOf(view), m);
+  if (shape.flared) flareNostrils(ctx, nostrilsOf(view));
 }
 /** One of the story's mouths (art/story-mouth.ts). */
 export function paintStoryMouth(
