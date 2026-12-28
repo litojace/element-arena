@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { VERSIONS } from "../../scripts/instagram/launch-reel/hits";
-import { duckAt } from "../../scripts/instagram/hits-mix";
+import { duckAt, mixHits } from "../../scripts/instagram/hits-mix";
+import { RATE } from "../../scripts/instagram/launch-reel/pcm";
 import { FADE_FRAMES } from "../../scripts/instagram/launch-reel/plan";
 import { offBeat } from "../../scripts/instagram/launch-reel/song";
 import {
@@ -35,5 +36,18 @@ describe("the launch Reel's timing", () => {
     expect(duckAt(4.9, [5])).toBe(1);
     expect(duckAt(5.6, [5])).toBe(1);
     expect(duckAt(1, [])).toBe(1);
+  });
+
+  // It wrote a track with no numbers in it, heard as a second at full level.
+  it("stops at a sound that is silent instead of mixing it", () => {
+    const seconds = (s: number, v: number) =>
+      new Float32Array(s * RATE * 2).fill(v);
+    expect(() =>
+      mixHits(
+        seconds(4, 0.1),
+        [{ at: 1, sounds: [{ sound: seconds(1, 0), db: 0 }] }],
+        4,
+      ),
+    ).toThrow("the sound at 1.00 s is silent");
   });
 });

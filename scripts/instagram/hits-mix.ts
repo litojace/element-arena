@@ -43,13 +43,19 @@ export function mixHits(song: Sound, hits: TimedHit[], total: number): Sound {
   for (const { at, sounds } of hits) {
     // The song's level round the hit; at the start, the band's, not the intro's.
     const against = levelOf(song, Math.max(at, 0), Math.min(at + 2, total - 2));
-    for (const { sound, db } of sounds)
+    for (const { sound, db } of sounds) {
+      const { level } = loudest(sound, LOUD);
+      if (!level)
+        throw new Error(
+          `mixHits: the sound at ${at.toFixed(2)} s is silent all through, so it has no level to set`,
+        );
       add(
         out,
         sound,
         at - loudest(sound, PEAK).at,
-        (against * fromDb(db)) / loudest(sound, LOUD).level,
+        (against * fromDb(db)) / level,
       );
+    }
   }
   return out;
 }
