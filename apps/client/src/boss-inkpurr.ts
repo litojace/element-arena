@@ -96,6 +96,17 @@ const STRETCH = 0.0045;
  * behind the pot's front (body units), whose depth hides even its face.
  */
 const POURED = { narrower: 0.34, shorter: 0.45, down: 76, front: 1.5 };
+/**
+ * The order it goes in, as shares of the way: it crouches, its paws come in
+ * over the rim, and only then does it slide down behind the pot's front.
+ */
+const GOES_IN = {
+  paws: [0.16, 0.32],
+  // Porcelain is never see-through: its front is there or it isn't.
+  down: 0.34,
+  narrows: [0.32, 0.56],
+  pulls: [0.4, 0.68],
+} as const;
 /** How much of a lean its pot rocks with; the rest is the cat's own, over the rim. */
 const ROCK = 0.35;
 
@@ -582,8 +593,9 @@ export function inkPlacements(
     sm = vessel ? 0 : Math.min(melt, 0.45);
   // What it squashes down to: its lowest point, or its pot's rim.
   const baseY = vessel?.rimY ?? build.baseY;
-  const sx =
-      P.sx * (1 + 0.5 * sm) * (1 - POURED.narrower * smooth(0, 0.5, tuck)),
+  /** As narrow as the pot's mouth, on his way in: his face with him. */
+  const slim = 1 - POURED.narrower * smooth(...GOES_IN.narrows, tuck);
+  const sx = P.sx * (1 + 0.5 * sm) * slim,
     sy =
       P.sy *
       (1 - POURED.shorter * tuck) *
@@ -591,7 +603,10 @@ export function inkPlacements(
       (1 - 0.6 * sm) *
       (vessel ? 1 + (P.h - HOVER) * STRETCH : 1);
   /** How far it has slid down inside its pot. */
-  const sunk = POURED.down * tuck;
+  const sunk =
+      (POURED.down * Math.max(0, tuck - GOES_IN.down)) / (1 - GOES_IN.down),
+    pawsIn = smooth(...GOES_IN.paws, tuck),
+    pawSize = 1 - 0.8 * pawsIn;
   const squashed = (q: { x: number; y: number }) => ({
     x: q.x * sx,
     y: baseY + (q.y - baseY) * sy,
@@ -603,8 +618,9 @@ export function inkPlacements(
   const solid = vessel
       ? 1 - smooth(0.82, 1, tuck)
       : clamp(1 - smooth(0.3, 0.42, melt)),
-    // What is wider than the pot is drawn in on the way down.
-    outside = solid * (1 - smooth(0.4, 0.65, tuck));
+    // His tail, ears and whiskers are pulled in: they shrink, never see-through.
+    pulled = 1 - smooth(...GOES_IN.pulls, tuck),
+    outside = pulled ? solid : 0;
   const out: {
     head: { x: number; y: number };
     body: { x: number; y: number };
@@ -636,7 +652,7 @@ export function inkPlacements(
       Math.sin(P.t * 1.6) * 0.07 * (P.melt ? 0 : 1) -
       0.95 * (vessel ? 0 : melt)) *
     build.tailSign[v];
-  const drawnIn = 1 - 0.85 * tuck,
+  const drawnIn = (1 - 0.85 * tuck) * pulled,
     // Out over the rim, wherever the rest of it is.
     tp = squashed(A.tail),
     te = {
@@ -657,7 +673,8 @@ export function inkPlacements(
     sy: drawnIn,
     alpha: outside,
   });
-  const hot = (MOON_BY_PHASE[phase] + 0.4 * P.moon) * P.moonFlick * outside;
+  const hot =
+    (MOON_BY_PHASE[phase] + 0.4 * P.moon) * P.moonFlick * outside * pulled;
   put("moon", "moonHot", m, moonAt.x, moonAt.y, tz + 0.01, {
     rot: tr,
     sx: build.moonScale,
@@ -698,13 +715,18 @@ export function inkPlacements(
       // in profile the near paw at rest tucks against the body (a stub otherwise)
       build.tuckedPaw && v === 2 && side === "R" && pose === "rest"
         ? -500
-        : tuck
-          ? // Drawn in over the lip with the rest of it.
+        : pawsIn === 1
+          ? // In over the rim: behind the pot's front from here on.
             Math.min(build.armDepth[v][side + pose], POURED.front - 0.1)
           : build.armDepth[v][side + pose],
-      { rot, flip: mirror, alpha: outside },
+      { rot, flip: mirror, alpha: outside, sx: pawSize, sy: pawSize },
     );
-    const tip = turnedAbout(build.reach(v, side, pose), rot, sh);
+    const reach = build.reach(v, side, pose),
+      tip = turnedAbout(
+        { x: reach.x * pawSize, y: reach.y * pawSize },
+        rot,
+        sh,
+      );
     // where its left paw's tip is (the snuff's tendril grows out of it)
     const paw = pt(m, tip.x, tip.y);
     out.paws.push(paw);
@@ -731,7 +753,7 @@ export function inkPlacements(
     });
     // On its way in the pot's own front hides it, and its ink off the rim.
     put("potFront", vessel.front(v, phase), potted, 0, 0, POURED.front, {
-      alpha: smooth(0, 0.1, tuck),
+      alpha: tuck > GOES_IN.down ? 1 : 0,
     });
     const { lid } = vessel,
       on = smooth(0.6, 1, tuck),
@@ -788,7 +810,8 @@ export function inkPlacements(
           j.sway * twitch -
           j.give * (P.brot + P.pitch * build.pitch[v]) +
           (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
-        sy: (1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0)) * (1 - 0.4 * tuck),
+        sx: pulled,
+        sy: (1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0)) * pulled,
         alpha: outside,
       },
     );
@@ -842,8 +865,14 @@ export function inkPlacements(
   // the face: one rigid group (eyes with blush and gem, and the mouth), moved with the squash, never squashed
   if (v <= 2 && outside > 0.05) {
     const dy = sq({ x: 0, y: build.eyeLine }).y - build.eyeLine;
-    put("eyes", `eyes_${v}_${P.look}`, m, 0, dy, 1, { alpha: outside });
-    put("mouth", `mouth_${v}_${P.mouth}`, m, 0, dy, 1.01, { alpha: outside });
+    put("eyes", `eyes_${v}_${P.look}`, m, 0, dy, 1, {
+      alpha: outside,
+      sx: slim,
+    });
+    put("mouth", `mouth_${v}_${P.mouth}`, m, 0, dy, 1.01, {
+      alpha: outside,
+      sx: slim,
+    });
     out.eyes = build.eyes[v].map((e) => pt(m, e.x, e.y + dy));
     out.gem = pt(m, build.gem[v].x, build.gem[v].y + dy);
     out.mouth = pt(m, build.mouth[v].x, build.mouth[v].y + 4 + dy);

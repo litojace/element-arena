@@ -148,6 +148,21 @@ describe("the cat in the ink pot", () => {
     steps((n) => ({ dead: true, deadAge: n * STEP }), 200);
   });
 
+  it("goes in solid and in order: its paws first, then behind the pot's front", () => {
+    const SOLID = /^(body|pot|potFront|pawL|pawR|tail|ear\w*|eyes|mouth)$/;
+    for (const facing of [0, 1, 2, 3, 4, 5, 6, 7])
+      for (let tuck = 0; tuck <= 0.8; tuck += 0.02) {
+        const { placements } = shown({}, facing, { tuck }),
+          at = `facing ${facing}, ${tuck.toFixed(2)} of the way in`,
+          front = placements.find((p) => p.key === "potFront");
+        for (const p of placements)
+          if (SOLID.test(p.key))
+            expect([0, 1], `${p.key}, ${at}`).toContain(p.alpha);
+        for (const paw of placements.filter((p) => /^paw[LR]$/.test(p.key)))
+          if (front?.alpha)
+            expect(paw.z, `${paw.key}, ${at}`).toBeLessThan(front.z);
+      }
+  });
   it("leaves the pot, its lid and the moon for a second before they fade", () => {
     for (let deadAge = 2.2; deadAge < 2.6; deadAge += 0.1)
       for (const key of ["pot", "lid", "melt"])
