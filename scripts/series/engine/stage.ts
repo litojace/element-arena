@@ -3,6 +3,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { ArmPose } from "./arms";
 import type { FigurePose } from "./figures";
+import type { Cling } from "../props/cling";
 import type { OverTheLid } from "../props/over-the-lid";
 import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
@@ -16,8 +17,9 @@ export interface Placed {
   tall: number;
   /** Turned about its middle, in radians: a tumble. */
   turn?: number;
-  /** Upside down, its feet on what is above. */
-  hangs?: boolean;
+  /** Under a beam, all four round it (props/cling.ts): x and y are the spot
+   *  on the beam's middle line over its own middle. */
+  clings?: Cling;
   /** Its fur stands out with static: 0 not at all, 1 a ball. */
   fluff?: number;
   /** Wound up in its own tail. */

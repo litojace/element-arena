@@ -29,6 +29,7 @@ import { drawDust } from "../props/dust";
 import { paintArms } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { paintOverTheLid } from "../props/over-the-lid";
+import { paintCling } from "../props/cling";
 
 /** Everything a scene in this room decides, moment by moment. */
 export interface TreehouseStage {
@@ -66,7 +67,7 @@ const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
 const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
 /** The ball its fur makes when it is full of static: round all of it, or,
  *  over the lid, round what shows of it. */
-const furBall = ({ x, y, tall, hangs, overLid }: Placed) =>
+const furBall = ({ x, y, tall, overLid }: Placed) =>
   overLid
     ? {
         x: overLid.neck.x,
@@ -76,7 +77,7 @@ const furBall = ({ x, y, tall, hangs, overLid }: Placed) =>
       }
     : {
         x,
-        y: y + (hangs ? 1 : -1) * tall * 0.43,
+        y: y - tall * 0.43,
         rx: tall * 0.37,
         ry: tall * 0.42,
       };
@@ -91,6 +92,7 @@ const paintRoom = async () => ({
   chestnuts: await paintChestnuts(),
   overTheLid: await paintOverTheLid(),
   arms: await paintArms(),
+  cling: await paintCling(),
 });
 let painted: ReturnType<typeof paintRoom> | undefined;
 
@@ -100,12 +102,14 @@ export async function openTreehouse(
   stage: TreehouseStage,
 ): Promise<ScenePicture> {
   const { c, lighting } = studio;
-  const { room, furniture, tailBall, sign, chestnuts, overTheLid, arms } =
+  const { room, furniture, tailBall, sign, chestnuts, ...drawn } =
     await (painted ??= paintRoom());
+  const { overTheLid, arms, cling } = drawn;
   const box = await studio.box(stage.boxNumber);
 
   function figure(p: Placed, t: number) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
+    if (p.clings) return cling.draw(studio, p, p.clings, t, furniture.pole);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
     if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
     drawFigure(studio, arms, p);
@@ -154,10 +158,10 @@ export async function openTreehouse(
       color: [1, 0.7, 0.36],
       power: ember * 0.95,
     };
-    const hung = placed.find((p) => p.hangs);
+    const hung = placed.find((p) => p.clings);
     const staticLight: Light | undefined = hung && {
       x: hung.x,
-      y: hung.y + 90,
+      y: hung.y + 67,
       reach: 215,
       color: [0.72, 0.86, 0.95],
       power: (stage.staticAt?.(t) ?? 0) * 0.86,
@@ -176,6 +180,7 @@ export async function openTreehouse(
     lookThrough(c, view);
     put(c, room);
     drawRain(c, t);
+    put(c, furniture.pole);
     const l = lights(t, placed);
     c.save();
     c.translate(LAMP.x, LAMP.hook);

@@ -3,7 +3,8 @@ import type { CharacterId } from "@arena/shared";
 import type { ArmPose } from "../../engine/arms";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, jolt, mix } from "../../engine/time";
-import { RAFTER, TABLE } from "../../props/furniture";
+import type { Cling } from "../../props/cling";
+import { POLE, TABLE } from "../../props/furniture";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { BEATS } from "./first-knock";
@@ -12,8 +13,8 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 
 const FEET = 612;
-/** Where Voltkit hangs from the beam. */
-const HUNG = 702;
+/** Where Voltkit clings to the pole. */
+const HUNG = 712;
 const [rap1, rap2] = BEATS.raps;
 const [reply1, reply2] = BEATS.replies;
 
@@ -30,15 +31,13 @@ function placedAt(t: number): Placed[] {
     dark
       ? {
           id: "voltkit",
-          x: HUNG,
-          // Its feet flat on the beam's side: its mitts reach over the edge.
-          y: RAFTER.foot - 23,
+          x: HUNG + Math.sin(t * 41) * 0.35,
+          y: POLE.y,
           tall: tallAt(578),
-          hangs: true,
+          clings: clingsAt(t),
           fluff: 1,
           before: false,
           shadow: false,
-          arms: huggingArms(t),
         }
       : {
           // On a stump behind the table, to see over the box.
@@ -90,12 +89,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
       alive(s, t, hanging ? 6.2 : 3.1, 1);
       const p = s.p;
       if (hanging) {
-        // Stiff with fright: a fine tremble. (Its arms:
-        // huggingArms.)
-        s.move(Math.sin(t * 41) * 0.35, 0);
-        p.head.rotation = Math.sin(t * 2.1) * 0.05;
+        // Stiff with fright. (How it holds on: clingsAt.)
         p.ears.rotation = Math.sin(t * 13) * 0.05;
-        p.tail.rotation = 0.3 + Math.sin(t * 9) * 0.08;
         s.shut(blinks(t, [16.7, 18.7]));
         const cry = effort(speaks, t, "voltkit");
         s.squash(1 - cry * 0.03, 1 + cry * 0.05);
@@ -118,15 +113,12 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
-/** Voltkit's arms up round the beam, a mitt over its edge on each side. */
-function huggingArms(t: number): ArmPose[] {
-  const x = HUNG + Math.sin(t * 41) * 0.5,
-    y = RAFTER.foot;
-  return [
-    { arm: "armL", paw: { x: x - 28, y }, elbow: -1, layer: "over" },
-    { arm: "armR", paw: { x: x + 28, y }, elbow: 1, layer: "over" },
-  ];
-}
+/** Round the pole, stiff with fright; its head hangs back and shivers. */
+const clingsAt = (t: number): Cling => ({
+  neck: { x: -21, y: 22, turn: -1.95 + Math.sin(t * 2.1) * 0.05 },
+  scarf: { x: -10.5, y: 15, turn: -1.85 },
+  tail: 1.5 + Math.sin(t * 9) * 0.05,
+});
 /** How far Mossloth's paw is up at the box, and out on the lid. */
 const pointsAt = (t: number) =>
   ease(t, ...BEATS.points) * (1 - ease(t, ...BEATS.lowers));
@@ -304,7 +296,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       snapsAt: (t) =>
         t < 12.9
           ? []
-          : [-48, 48].map((x) => ({ x: HUNG + x, y: RAFTER.foot + 150 })),
+          : [-48, 48].map((x) => ({ x: HUNG + x, y: POLE.y + 140 })),
       eyesShow: (t) => t > BEATS.lampOut && t < BEATS.ember + 1,
       eyesAt,
     }),

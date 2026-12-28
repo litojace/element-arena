@@ -126,12 +126,12 @@ export const FIRST_KNOCK: SceneScript = {
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling,
-      view: { x: 700, y: 262, zoom: 4.6 },
+      view: { x: 705, y: 254, zoom: 4 },
     },
     {
       at: BEATS.toCeiling,
       until: BEATS.toTable,
-      view: { x: 700, y: 258, zoom: 4.8 },
+      view: { x: 705, y: 250, zoom: 4.14 },
     },
     {
       at: BEATS.toTable,

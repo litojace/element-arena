@@ -47,24 +47,38 @@ const STIFF = 0.45;
 /** The pen's width, as a share of the sleeve's. */
 const PEN = 0.095;
 
-/** The arm alone, from its shoulder to its paw. */
-export function drawSleeve(c: CanvasRenderingContext2D, bent: BentArm) {
-  const { from, elbow, paw, wide } = bent,
-    { sleeve, lit, pen } = FURS[bent.who];
+/** What an arm or a leg is drawn from. */
+export type Limb = Pick<BentArm, "who" | "from" | "elbow" | "paw" | "wide">;
+/** The arm alone, from its shoulder to its paw. `grown` out of the body it
+ *  lies on, it has no line across its shoulder. */
+export function drawSleeve(
+  c: CanvasRenderingContext2D,
+  { who, from, elbow, paw, wide }: Limb,
+  { grown = false } = {},
+) {
+  const { sleeve, lit, pen } = FURS[who];
   // Paler toward the paw, as the game's are.
   const fur = c.createLinearGradient(from.x, from.y, paw.x, paw.y);
-  fur.addColorStop(0.25, sleeve);
+  // (Only a paw shows of one this short: it is as pale as a paw.)
+  const short = Math.hypot(paw.x - from.x, paw.y - from.y) < wide / 2;
+  fur.addColorStop(0.25, short ? lit : sleeve);
   fur.addColorStop(1, lit);
+  const back = Math.hypot(elbow.x - from.x, elbow.y - from.y) || 1,
+    roots = grown ? (PEN * 2.4 * wide) / back : 0;
+  const root = {
+    x: from.x - (elbow.x - from.x) * roots,
+    y: from.y - (elbow.y - from.y) * roots,
+  };
   c.save();
   c.lineCap = "round";
-  for (const [color, width] of [
-    [pen, wide],
-    [fur, wide * (1 - 2 * PEN)],
+  for (const [start, color, width] of [
+    [from, pen, wide],
+    [root, fur, wide * (1 - 2 * PEN)],
   ] as const) {
     c.strokeStyle = color;
     c.lineWidth = width;
     c.beginPath();
-    c.moveTo(from.x, from.y);
+    c.moveTo(start.x, start.y);
     c.lineTo(mix(from.x, elbow.x, STIFF), mix(from.y, elbow.y, STIFF));
     c.quadraticCurveTo(
       ...[elbow.x, elbow.y],

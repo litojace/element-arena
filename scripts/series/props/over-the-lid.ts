@@ -7,7 +7,7 @@
  * changes sides only while it is clear above the lid, where neither covers.
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
-import { CELL, CELL_SCALE } from "../engine/figures";
+import { lay } from "../engine/lay-parts";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
@@ -88,32 +88,6 @@ export async function paintOverTheLid() {
     rasterize("shoulders", shouldersArt, SHOULDERS_PAPER, 8),
   ]);
 
-  /** Some parts of the rig, with one part's joint at the pen's (0, 0). */
-  function lay(
-    studio: Studio,
-    p: Placed,
-    parts: readonly Part[],
-    joint: Part,
-    half?: "left" | "right",
-  ) {
-    const { c, figures } = studio,
-      cell = figures.cellOf(p.id),
-      from = figures.joint(p.id, joint),
-      s = studio.sizeOf(p) / CELL_SCALE,
-      wide = half ? cell.width / 2 : cell.width,
-      skip = half === "right" ? wide : 0;
-    figures.drawOnly(parts);
-    c.save();
-    c.rotate(-from.turn);
-    c.scale(s, s);
-    c.translate(-from.x * CELL_SCALE, -from.y * CELL_SCALE);
-    c.drawImage(
-      figures.canvas,
-      ...[cell.x + skip, cell.y, wide, cell.height],
-      ...([skip - CELL.width / 2, -CELL.ground, wide, cell.height] as const),
-    );
-    c.restore();
-  }
   /** Turn the pen by `angle` about a point `at`. */
   function turnAbout(
     c: CanvasRenderingContext2D,

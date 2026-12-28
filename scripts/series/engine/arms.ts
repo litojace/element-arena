@@ -60,7 +60,7 @@ const isArmed = (id: CharacterId): id is Armed => id in RESTING;
 export function placeOf(studio: Studio, p: Placed, at: Point): Point {
   const s = studio.sizeOf(p),
     x = at.x * s,
-    y = at.y * s * (p.hangs ? -1 : 1);
+    y = at.y * s;
   if (!p.turn) return { x: p.x + x, y: p.y + y };
   const cos = Math.cos(p.turn),
     sin = Math.sin(p.turn),

@@ -60,7 +60,7 @@ export async function createStudio(
       c.rotate(p.turn);
       c.translate(0, p.tall / 2);
     }
-    c.scale(s, p.hangs ? -s : s);
+    c.scale(s, s);
     c.drawImage(
       from,
       cell.x,
