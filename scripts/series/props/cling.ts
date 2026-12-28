@@ -134,7 +134,10 @@ export async function paintCling() {
           ...{ who: "voltkit", part: arm, long: bent.long },
           ...{ lies: "across", overBody: true, joints },
         });
-        drawSoftArm(c, { ...bent, lies: "across", lean: Math.PI });
+        drawSoftArm(c, {
+          ...bent,
+          ...{ lies: "across", lean: Math.PI, itsBody: drawTorso },
+        });
         return bent;
       };
       const leg = (

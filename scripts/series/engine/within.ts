@@ -10,7 +10,8 @@ import { newCanvas } from "./paint";
 export type Draw = (c: CanvasRenderingContext2D) => void;
 let sheets: readonly ReturnType<typeof newCanvas>[] | undefined;
 
-/** Lays `picture` on `c` where every one of `masks` has paint. All of them
+/** Lays `picture` on `c` where every one of `masks` has paint, all of it in
+ *  one piece. All of them
  *  draw in the view `c` has. */
 export function drawWithin(
   c: CanvasRenderingContext2D,

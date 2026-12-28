@@ -64,6 +64,13 @@ function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
   if (facing === "left" || facing === "right") return pose.arm === "armR";
   return layer !== "own" || overTorso(figures.order(p.id), pose.arm);
 }
+/** Its body alone, for the root of a limb that grows out of it. */
+const drawsTorso =
+  (studio: Studio, p: Placed) => (on: CanvasRenderingContext2D) => {
+    studio.figures.drawOnly(["body"], { asPosed: true });
+    studio.drawCell(p, 0, undefined, on);
+    studio.figures.drawAgain();
+  };
 /** The arm alone, nothing noted down. */
 export function layArm(
   studio: Studio,
@@ -73,8 +80,10 @@ export function layArm(
   { on = studio.c, inked = false } = {},
 ) {
   const bent = bendArm(studio, p, pose),
-    lies = liesWhen(onItsTorso(studio, p, pose));
-  arms.draw(on, bent, lies, pose.nut, inked);
+    lies = liesWhen(onItsTorso(studio, p, pose)),
+    // (Pyranda's has its strap on it, which goes under the arm.)
+    itsBody = p.id === "pyranda" ? undefined : drawsTorso(studio, p);
+  arms.draw(on, bent, lies, { nut: pose.nut, inked, itsBody });
   return bent;
 }
 /** Its whole line where it lies over what `things` draws. */
@@ -128,7 +137,8 @@ function drawPast(
     studio.drawCell(p, 0, undefined, on);
   };
   clipPastShoulder(studio, p, bent, overThings);
-  layArm(studio, arms, p, pose);
+  // (In one piece: each stroke of it cut by itself would leave a hairline.)
+  drawWithin(c, (on) => layArm(studio, arms, p, pose, { on }));
   if (edge) inkOver(studio, arms, p, pose, scarf);
   c.restore();
   if (edge)
@@ -168,15 +178,14 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
       ahead: bent.paw.x > hip.x ? 1 : -1,
     });
   else {
-    const leg = { ...bent, lies };
+    const facing = studio.figures.facing(p.id),
+      ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
+      leg = { ...bent, lies, ahead };
     drawBentLeg(studio.c, leg);
     if (overBody)
       drawWithin(
         studio.c,
-        (on) => {
-          studio.figures.drawOnly(["body"], { asPosed: true });
-          studio.drawCell(p, 0, undefined, on);
-        },
+        drawsTorso(studio, p),
         (on) => drawBentLeg(on, leg),
         (on) => drawStillBody(on, leg),
       );

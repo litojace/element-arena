@@ -15,6 +15,7 @@ import {
   type ArmLies,
 } from "../../../apps/client/src/champion-redesign/plush/arm-shape";
 import type { Point } from "../engine/arms";
+import type { Draw } from "../engine/within";
 import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { mix } from "../engine/time";
@@ -47,6 +48,9 @@ export interface SoftArm {
   /** Its whole line, up to the shoulder too: over what is not its own fur
    *  (engine/within.ts). */
   inked?: boolean;
+  /** Draws the body it is on, in the view its canvas has: so the shoulder of
+   *  one `across` it is that very body, however it leans. */
+  itsBody?: Draw;
 }
 
 /** Half as wide as it is, from the root to the paw, as the game writes its
@@ -243,6 +247,7 @@ export function drawSoftArm(c: CanvasRenderingContext2D, arm: SoftArm) {
     c.restore();
   };
   c.save();
+  const place = c.getTransform();
   c.translate(from.x, from.y);
   c.scale(unit, unit);
   const claws = who === "mossloth";
@@ -250,10 +255,19 @@ export function drawSoftArm(c: CanvasRenderingContext2D, arm: SoftArm) {
   if (lies === "across") {
     // The shoulder's round top and the arm under its own fur, solid.
     c.fillStyle = bodysFur(c, who, arm.at ?? "side", arm.lean ?? 0);
-    c.beginPath();
-    c.arc(line[0].x, line[0].y, halves[0] - 0.6, 0, Math.PI * 2);
-    c.fill();
+    const shoulder = new Path2D();
+    shoulder.arc(line[0].x, line[0].y, halves[0] - 0.6, 0, Math.PI * 2);
+    c.fill(shoulder);
     c.fill(inside);
+    if (arm.itsBody) {
+      const both = new Path2D(shoulder);
+      both.addPath(inside);
+      c.save();
+      c.clip(both);
+      c.setTransform(place);
+      arm.itsBody(c);
+      c.restore();
+    }
   }
   c.save();
   c.clip(inside);

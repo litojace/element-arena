@@ -34,6 +34,9 @@ export interface Leg {
   sole?: number;
   /** The way out of its body: down, unless that body lies or hangs. */
   out?: Point;
+  /** Where its body looks, 1 to the picture's right, 0 at us: an open one has
+   *  its line round the front of the thigh, so a pale belly ends at it. */
+  ahead?: number;
 }
 const DOWN: Point = { x: 0, y: 1 };
 
@@ -45,10 +48,12 @@ const HALVES = [10, 10.8, 11.8] as const;
 const OPENS = { fur: [-5, 2], line: [-7.5, -4.5] } as const;
 /** How far from the hip its fur is the leg's own, and the foot's. */
 const TONES = { middle: 15, tip: 23 } as const;
+/** How much of that slant goes to the front. */
+const ROUND_THE_FRONT = 1.6;
 /** The way it comes out of its body, one long. */
-function slantOf(knee: Point, out: Point): Point {
+function slantOf(knee: Point, { out = DOWN, ahead = 0 }: Leg): Point {
   const far = Math.hypot(knee.x, knee.y) || 1,
-    x = knee.x / far + out.x,
+    x = knee.x / far + out.x + ahead * ROUND_THE_FRONT,
     y = knee.y / far + out.y,
     long = Math.hypot(x, y) || 1;
   return { x: x / long, y: y / long };
@@ -100,7 +105,7 @@ export function drawStillBody(c: CanvasRenderingContext2D, leg: Leg) {
     unit = size * BODY_ART_IN_RIG,
     knee = { x: (elbow.x - from.x) / unit, y: (elbow.y - from.y) / unit },
     [starts, full] = OPENS.line,
-    fades = between(c, slantOf(knee, leg.out ?? DOWN), starts, full),
+    fades = between(c, slantOf(knee, leg), starts, full),
     far = HALVES[0] * 3;
   fades.addColorStop(0, "#000");
   fades.addColorStop(1, "#0000");
@@ -123,7 +128,7 @@ export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
   const hip = { x: 0, y: 0 },
     knee = local(elbow),
     ankle = local(paw),
-    way = slantOf(knee, leg.out ?? DOWN);
+    way = slantOf(knee, leg);
   c.save();
   c.translate(from.x, from.y);
   c.scale(unit, unit);

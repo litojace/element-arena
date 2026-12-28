@@ -31,19 +31,40 @@ function halfPlane(path: Path2D, at: Point, way: Point, far: number) {
   path.lineTo(at.x - y, at.y + x);
   path.closePath();
 }
+/** All that is under those three, `down` from them. */
+function underneath(
+  path: Path2D,
+  [a, b, c]: readonly [Point, Point, Point],
+  down: Point,
+) {
+  const all = [
+    ...[a, b, c],
+    ...[c, a].map((at) => ({ x: at.x + down.x, y: at.y + down.y })),
+  ];
+  // The way round `halfPlane` goes, or where the two meet would be a hole.
+  if ((b.x - a.x) * down.y - (b.y - a.y) * down.x < 0) all.reverse();
+  all.forEach(({ x, y }, i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
+  path.closePath();
+}
 /** Over other things than its own body, from here on its upper arm, 0 at the
  *  shoulder and 1 at the elbow. */
 const OVER_THINGS = 0.35;
 /** So far along the upper arm its edge comes out from under the band. */
 const OUT_BY = 0.7;
+interface Edge {
+  from: Point;
+  to: Point;
+  /** Down its body, and to its back, one long. */
+  down: Point;
+  back: Point;
+}
 /** The band's lower edge runs on over the arm: from the shoulder to where that
- *  arm's own upper edge is out from under it, and the way that is under it.
- *  None without a scarf, or from the front. */
+ *  arm's own upper edge is out from under it. *  None without a scarf, or from the front. */
 export function bandsEdge(
   studio: Studio,
   p: Placed,
   { who, from, elbow, wide, size }: BentArm,
-): { from: Point; to: Point; under: Point } | undefined {
+): Edge | undefined {
   const { figures } = studio,
     facing = figures.facing(p.id),
     band = facing === "down" ? undefined : BAND[who];
@@ -64,7 +85,8 @@ export function bandsEdge(
       x: from.x + way.x * OUT_BY + (up.x * wide) / 2,
       y: from.y + way.y * OUT_BY + (up.y * wide) / 2,
     },
-    under: { x: -up.x, y: -up.y },
+    down,
+    back: { x: -down.y * ahead, y: down.x * ahead },
   };
 }
 export function drawBandsEdge(
@@ -101,12 +123,18 @@ export function clipPastShoulder(
       far,
     );
   if (edge) {
-    const across = {
-        x: edge.from.y - edge.to.y,
-        y: edge.to.x - edge.from.x,
+    // Under the band behind the shoulder, and under that edge before it.
+    const { from: start, to, down, back } = edge,
+      long = Math.hypot(to.x - start.x, to.y - start.y) || 1,
+      ends = {
+        x: start.x + ((to.x - start.x) / long) * far,
+        y: start.y + ((to.y - start.y) / long) * far,
       },
-      way = Math.sign(across.x * edge.under.x + across.y * edge.under.y) || 1;
-    halfPlane(past, edge.from, { x: across.x * way, y: across.y * way }, far);
+      behind = { x: start.x + back.x * far, y: start.y + back.y * far };
+    underneath(past, [behind, start, ends], {
+      x: down.x * far,
+      y: down.y * far,
+    });
     beyond(OUT_BY);
   }
   if (overThings) beyond(OVER_THINGS);
