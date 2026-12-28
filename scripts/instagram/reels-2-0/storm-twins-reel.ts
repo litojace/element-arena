@@ -167,9 +167,9 @@ const BOTH: Fight = {
   path: [
     WIDE,
     // The game holds everybody still once it is won: the camera moves instead,
-    // in on the plug as it clicks into its outlet, with all four round it.
+    // to the plug in its outlet, till the two of them lie in the middle.
     [3.8, 820, 450, 1150],
-    [4.25, 790, 460, 950],
+    [4.25, 917, 440, 880],
   ],
 };
 

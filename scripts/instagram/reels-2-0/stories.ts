@@ -69,7 +69,7 @@ export const STORIES: Record<string, Still & { line: string; top?: number }> = {
   "storm-twins": {
     film: "twins-both",
     frame: 160,
-    part: { width: 830, x: 225, y: 430 },
+    part: { width: 830, x: 85, y: 430 },
     line: "Do not unplug.",
     top: 1455,
   },
