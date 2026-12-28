@@ -10,6 +10,7 @@
 // make-skin-clips.py). tests/unit/site.test.ts fails when the JSON no longer
 // matches the game, so a balance change can't leave the site stale: run this
 // again and commit.
+import { shownBossWords } from "../../../packages/shared/src/boss-shown-names";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,7 +130,7 @@ const RAID_ART: Record<
   tidewyrm: {
     side: "left",
     face: 30,
-    alt: "Tidelotl, a coral hermit crab with a sandcastle on its back, throws up a ring of water in the middle of the court while its bubbles fly",
+    alt: "Crabalot, a coral hermit crab with a sandcastle on its back, throws up a ring of water in the middle of the court while its bubbles fly",
   },
   gloomshade: {
     side: "right",
@@ -154,7 +155,7 @@ const RAID_ART: Record<
   "storm-twins": {
     side: "right",
     face: 52,
-    alt: "The Storm Twins hurl a chain of lightning at two climbers in glowing circles",
+    alt: "The Storm Twins, two living umbrellas, stretch a rope of lightning between their crooks",
   },
 };
 const lineup = RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id]);
@@ -176,12 +177,12 @@ const raidPanels = lineup
     ) => `<article class="raid" id="raid-${b.id}" role="tabpanel" aria-labelledby="pick-${b.id}" data-side="${RAID_ART[b.id].side}" style="--el: var(--el-${b.element.toLowerCase()}); --fx: ${RAID_ART[b.id].face}%"${i ? " hidden" : ""}>
   <picture class="raid-art">
     <source type="image/avif" srcset="img/raids/${b.id}-fight-960.avif 960w, img/raids/${b.id}-fight-1440.avif 1440w" sizes="${RAID_SIZES}" />
-    <img src="img/raids/${b.id}-fight-960.webp" srcset="img/raids/${b.id}-fight-960.webp 960w, img/raids/${b.id}-fight-1440.webp 1440w" sizes="${RAID_SIZES}" alt="${esc(`A raid on ${b.name} in the game: ${RAID_ART[b.id].alt}`)}" width="1440" height="960" loading="lazy" decoding="async" />
+    <img src="img/raids/${b.id}-fight-960.webp" srcset="img/raids/${b.id}-fight-960.webp 960w, img/raids/${b.id}-fight-1440.webp 1440w" sizes="${RAID_SIZES}" alt="${esc(shownBossWords(`A raid on ${b.name} in the game: ${RAID_ART[b.id].alt}`))}" width="1440" height="960" loading="lazy" decoding="async" />
   </picture>
   <div class="raid-tx">
     <p class="raid-when">${i === 0 ? `<span class="start-tag">Start here</span>` : ""}${b.element} · ${rewardsOf(b.id)} rewards</p>
     ${stars(b.stars)}
-    <h3>${esc(b.name)}</h3>
+    <h3>${esc(shownBossWords(b.name))}</h3>
     <p class="epithet">${esc(b.epithet)}</p>
     <p class="blurb">${esc(b.blurb)}</p>
     <div class="beat"><span>How to beat it</span><p class="trick">${esc(b.signature)}</p></div>
@@ -196,7 +197,7 @@ const raidTabs = lineup
       i,
     ) => `<button type="button" class="pick" role="tab" id="pick-${b.id}" aria-controls="raid-${b.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" style="--el: var(--el-${b.element.toLowerCase()})">
   <img src="img/bosses/${b.id}.webp" alt="" width="400" height="600" loading="lazy" decoding="async" />
-  <span class="s" aria-hidden="true">${"★".repeat(b.stars)}</span><span class="n">${esc(b.name)}</span>
+  <span class="s" aria-hidden="true">${"★".repeat(b.stars)}</span><span class="n">${esc(shownBossWords(b.name))}</span>
 </button>`,
   )
   .join("\n");

@@ -280,3 +280,16 @@ describe("a night without its moon", () => {
     expect(y + h).toBeGreaterThanOrEqual(FRAME.h);
   });
 });
+
+// Chapter 1's teaser card kept the axolotl after its king became a crab: its
+// painter drew a design of its own choosing.
+describe("a shape of the Keeper to come", () => {
+  const shapes = placeIds().filter((id: string) => id.endsWith("-shape"));
+
+  it.each(shapes)("%s is drawn from the design the game uses", (id) => {
+    const painter = readFileSync(`${SCENERY_DIR}paint/${id}.ts`, "utf8");
+    expect(painter).toMatch(/drawKeeper\(/);
+    expect(painter).not.toMatch(/boss-redesign\/|\/boss-[a-z]+"/);
+  });
+  it("there is one to check", () => expect(shapes).toHaveLength(3));
+});

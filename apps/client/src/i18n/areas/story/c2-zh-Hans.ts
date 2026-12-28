@@ -35,9 +35,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.wobbling": "海还老是晃个不停，把我的茶都晃洒了。",
   "story.ch2.opening.decree": "王室有令：\n涨潮。马上。",
   "story.ch2.opening.sameSeal":
-    "这是Tidelotl的印章。这种命令，它往每口井里都送。",
+    "这是Crabalot的印章。这种命令，它往每口井里都送。",
   "story.ch2.opening.keeper":
-    "Tidelotl是我们这儿的守音兽，守着我们的音：“来”。",
+    "Crabalot是我们这儿的守音兽，守着我们的音：“来”。",
   "story.ch2.opening.sulks":
     "它一闹别扭，整片海都跟着闹。这星期，它还封自己当了国王。",
   "story.ch2.opening.alone": "这事我来搞定。我一个人。",
@@ -55,7 +55,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.keepUp": "跟上！不跟也行！我才无所谓！",
   "story.ch2.pearls.allOfThem":
     "一颗都没少！你真是个宝贝。留下来喝茶，说定了。",
-  "story.ch2.pearls.offAlone": "珍珠：搞定。我去找Tidelotl了。我一个人去！",
+  "story.ch2.pearls.offAlone": "珍珠：搞定。我去找Crabalot了。我一个人去！",
   "story.ch2.wreck.theScroll": "外面水流太急了。我回来是为了，呃……拿卷轴。",
   "story.ch2.wreck.youHaveIt": "卷轴就在你手上呀。",
   "story.ch2.wreck.forNothing": "……那我就是闲着没事，回来转转。不行吗？",
@@ -73,10 +73,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.slide.acceptable": "……可以接受。",
   "story.ch2.slide.pangroveToo": "而且Pangrove的那个回响也想滑！",
   "story.ch2.ice.together": "切磋得不错。我们一起滑吧。别告诉Puddle。",
-  "story.ch2.ice.theWayDown": "滑梯一直通到芦苇丛，就在Tidelotl的神殿附近。",
-  "story.ch2.ice.notMean": "其实Tidelotl并不坏。",
+  "story.ch2.ice.theWayDown": "滑梯一直通到芦苇丛，就在Crabalot的神殿附近。",
+  "story.ch2.ice.notMean": "其实Crabalot并不坏。",
   "story.ch2.ice.floods": "它老是把海滩淹掉，谁都没法待下去。",
-  "story.ch2.ice.alone": "结果大家都走了。现在只剩Tidelotl自己。怪冷清的。",
+  "story.ch2.ice.alone": "结果大家都走了。现在只剩Crabalot自己。怪冷清的。",
   "story.ch2.reeds.snoring": "等等。这团苔藓……在打呼噜？",
   "story.ch2.reeds.theNote": "苔藓上别着张纸条：“你还欠我一场切磋。——Terradon”",
   "story.ch2.reeds.seedlings": "还有，潮水要把你的小苗吞掉啦。",
@@ -85,7 +85,7 @@ const lines: Lines<typeof storyC2> = {
     "是Terradon和Wombolder的回响！那场切磋自己找上门了。",
   "story.ch2.reeds.tellTerradon": "告诉Terradon，我来过了……总算是来了。",
   "story.ch2.bubbles.myFace": "那是我的脸。长在一个很没礼貌的家伙身上。",
-  "story.ch2.bubbles.learned": "它在Tidelotl旁边待得太久，把吐泡泡也学会了。",
+  "story.ch2.bubbles.learned": "它在Crabalot旁边待得太久，把吐泡泡也学会了。",
   "story.ch2.bubbles.watch": "那边那个是我。不过我更快。看好了。",
   "story.ch2.bubbles.littleHelp": "……好吧。能帮个忙吗？",
   "story.ch2.marsh.poppedThose": "那些泡泡是你戳破的。冲我来的那些。",
@@ -97,9 +97,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.nowTwo": "……等等，怎么变成两个了？",
   "story.ch2.marsh.see": "看吧？\n你们越弄越糟。",
   "story.ch2.marsh.leftTwo":
-    "每次切磋都会留下回响。刚才那场留下了两个。Tidelotl说对了一半。",
+    "每次切磋都会留下回响。刚才那场留下了两个。Crabalot说对了一半。",
   "story.ch2.practice.iceRoad":
-    "Glacelle在水面上冻出一条路，直通Tidelotl的神殿。",
+    "Glacelle在水面上冻出一条路，直通Crabalot的神殿。",
   "story.ch2.practice.halt": "站住！……不对。站住！……再低沉点。站住。",
   "story.ch2.practice.itsPracticing": "……它在练习。",
   "story.ch2.practice.nobodyLaugh": "谁都不许笑。",
@@ -133,14 +133,14 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水的那一边，墨池花园暗了下去。灯笼一盏接一盏地灭了。",
   "story.ch2.night.longerSlide":
-    "你们俩去吧。总得有人给Tidelotl修一个更长的滑梯。",
+    "你们俩去吧。总得有人给Crabalot修一个更长的滑梯。",
   "story.ch2.night.comeBack": "王室有令：一定要回来！……求你们了。",
   "story.ch2.night.coming": "……一起走吗？",
   "story.keeper.panicking": "{title} · 慌成一团",
   "story.keeper.atPeace": "{title} · 安心了",
-  "story.encore.c2-t8": "Tidelotl造成的伤害提高 50%。",
+  "story.encore.c2-t8": "Crabalot造成的伤害提高 50%。",
   "story.win.c2-t8":
-    "引Tidelotl扑上小岛，让它搁浅。再戳破泡泡，救出朋友和国王。",
+    "引Crabalot扑上小岛，让它搁浅。再戳破泡泡，救出朋友和国王。",
   "story.keeper.kingsBubble": "国王的泡泡：每人打三下！",
   "story.line.c2TidefinHoldStill": "Tidefin：继续狂按攻击！我来啦！",
   "story.line.c2GlacelleHoldStill": "Glacelle：继续狂按攻击。交给我。",
@@ -150,7 +150,7 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2TidefinOut": "Tidefin：我出来啦！谢谢！",
   "story.line.c2GlacelleOut": "Glacelle：里面好冷。谢谢。",
   "story.line.c2Again": "Tidefin：再来。快一点。",
-  "story.line.c2TideBack": "Tidelotl让潮水回来了。",
+  "story.line.c2TideBack": "Crabalot让潮水回来了。",
   "story.name.c2-t1": "你好，飞毛腿",
   "story.name.c2-t2": "赶在涨潮前捡珍珠",
   "story.name.c2-t3": "急流",
@@ -168,7 +168,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t5": "Tidefin被困住了。戳破冲它去的泡泡。",
   "story.why.c2-t8": "国王要大家都走。留下来，弄清出了什么事。",
   "story.sofar.c2.one":
-    "Tidelotl怕大家离开，就先用水把大家赶走。我们留下来了。",
+    "Crabalot怕大家离开，就先用水把大家赶走。我们留下来了。",
   "story.sofar.c2.two": "晃动不是从海里来的。一张旧纸条说：去问园丁。",
 };
 export default lines;

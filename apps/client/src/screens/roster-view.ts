@@ -8,7 +8,7 @@
  * Every fighter is free (there is no fighter ownership), so a card shows
  * what does exist: element, range, role, mastery and how many looks you own.
  */
-import { raidPerk } from "../raid-words";
+import { raidPerk, bossName } from "../raid-words";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   CHAMPION_SKINS,
@@ -18,7 +18,6 @@ import {
 } from "../../../../packages/shared/src/shop";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import {
-  RAID_BOSSES,
   RAID_BOSS_PERKS,
   type RaidBossId,
   type RaidLoadout,
@@ -229,7 +228,7 @@ export function raidTricks(c: CharacterId) {
   )
     .filter(([, perks]) => perks?.[c])
     .map(([boss, perks]) => ({
-      boss: RAID_BOSSES[boss].name,
+      boss: bossName(boss),
       // The trick's skill and text in the player's language (raid area).
       ...perks![c]!,
       ...raidPerk(boss, c),

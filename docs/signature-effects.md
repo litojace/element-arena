@@ -292,7 +292,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot                                         |
 | Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk                                         |
 | Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks                                   |
-| Twin Spark (`twin-spark`)                        | victory  | a plug and an outlet bump heads, spark, and pop apart, dizzy                                     |
+| Twin Spark (`twin-spark`)                        | victory  | two umbrellas touch tips, spark, and are blown inside out, dizzy                                 |
 | Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away                                 |
 | Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl                                 |
 | Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows                               |
@@ -317,7 +317,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out                    |
 | Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks                                  |
 | Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                                    |
-| Lightning-strike (`lightning-strike`)            | entrance | a plug and an outlet turn a skipping rope of lightning behind you                                |
+| Lightning-strike (`lightning-strike`)            | entrance | two umbrellas turn a skipping rope of lightning behind you                                       |
 | Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                          |
 | High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them         |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                               |

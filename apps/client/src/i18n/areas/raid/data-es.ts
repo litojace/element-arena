@@ -320,7 +320,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":
-    "Un enchufe saltarín y un tomacorriente gruñón: mejores amigos con mucha chispa. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
+    "Un paraguas saltarín y otro empapado y gruñón: mejores amigos con mucha chispa. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
 
   "raid.chapter.grumblecrag.1": "Despierta la montaña",
   "raid.chapter.grumblecrag.1.objective":
@@ -341,7 +341,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1.objective":
     "Lleva la zambullida a una isla. Salta la ola baja.",
   "raid.chapter.tidewyrm.1.detail":
-    "Cuando una onda te siga, llévala a una isla y bájate: Tidelotl sale varado en tierra firme, listo para atacar. Salta las olas bajas y esquiva las burbujas.",
+    "Cuando una onda te siga, llévala a una isla y bájate: Crabalot sale varado en tierra firme, listo para atacar. Salta las olas bajas y esquiva las burbujas.",
   "raid.chapter.tidewyrm.2": "Cambio de Marea",
   "raid.chapter.tidewyrm.2.objective":
     "Compartan las islas. Saquen a los atrapados.",
@@ -550,7 +550,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.pangrove":
     "Bajo tierra (Túnel), la Ráfaga de Piedras te pasa por encima.",
   "raid.perk.tidewyrm.voltkit":
-    "Los golpes a un Tidelotl varado suman aturdimiento extra.",
+    "Los golpes a un Crabalot varado suman aturdimiento extra.",
   "raid.perk.tidewyrm.cindrake":
     "Aterrizar junto a una Prisión de Burbuja la revienta de un golpe.",
   "raid.perk.tidewyrm.tidefin":
@@ -562,11 +562,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "Revienta todas las burbujas donde caen sus explosiones, Prisiones de Burbuja incluidas.",
   "raid.perk.tidewyrm.glacelle":
-    "Florecer sobre un Tidelotl varado lo congela ahí 2 segundos más.",
+    "Florecer sobre un Crabalot varado lo congela ahí 2 segundos más.",
   "raid.perk.tidewyrm.pangrove":
-    "Engancharte a un Tidelotl varado suma aturdimiento extra.",
+    "Engancharte a un Crabalot varado suma aturdimiento extra.",
   "raid.perk.tidewyrm.mossloth":
-    "Un brote que estalla junto a un Tidelotl varado lo deja varado 1 segundo más.",
+    "Un brote que estalla junto a un Crabalot varado lo deja varado 1 segundo más.",
   "raid.perk.gloomshade.voltkit":
     "Ilumina el suelo alrededor del pararrayos y muestra las sombras reales.",
   "raid.perk.gloomshade.lumoth":
@@ -668,7 +668,7 @@ const lines: Lines<typeof raidData> = {
     "Pisas una nube de tormenta esponjosa, con un rayo dorado y otro azul a su alrededor",
   "raid.reward.twin-spark": "Chispa Gemela",
   "raid.reward.twin-spark.description":
-    "El enchufe por fin encuentra su tomacorriente y saltan chispas por todas partes",
+    "Dos paraguas juntan sus puntas y saltan chispas por todas partes",
   "raid.reward.twin-spark.goal":
     "Hazaña: derrota a los dos gemelos con menos de 2 segundos de diferencia",
   "raid.reward.flashpoint": "Punto de Ignición",
@@ -764,12 +764,12 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.splashdown.description":
     "Una ola sube y rompe en una explosión de espuma detrás de ti",
   "raid.reward.splashdown.goal":
-    "Hazaña: deja varado a Tidelotl 4 veces en una partida",
+    "Hazaña: deja varado a Crabalot 4 veces en una partida",
   "raid.reward.flash-flood": "Inundación Repentina",
   "raid.reward.lone-current": "Corriente Solitaria",
   "raid.reward.shipwright": "Constructor de Barcos",
   "raid.reward.shipwright.goal":
-    "Deja varado a Tidelotl 30 veces (victorias y derrotas)",
+    "Deja varado a Crabalot 30 veces (victorias y derrotas)",
   "raid.reward.lightbringer": "Portaluz",
   "raid.reward.dusk-colors": "Caminante del Ocaso",
   "raid.reward.moonlit-skin": "Vagabundo Lunar",

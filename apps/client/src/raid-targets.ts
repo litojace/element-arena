@@ -1,3 +1,4 @@
+import { bossName } from "./raid-words";
 import type { Snapshot } from "@arena/shared";
 import type { Targetable } from "./target-lock";
 
@@ -83,7 +84,7 @@ function tideTargets(
               x: boss.x,
               y: boss.y,
               feetY: boss.y,
-              label: "Tidelotl",
+              label: bossName("tidewyrm"),
             },
           ]
         : []),

@@ -1284,7 +1284,7 @@ export const shop = {
   "shop.title.twice-mythic": "Twice Mythic",
   "shop.title.founder": "Founder",
   "shop.title.cragmuff-s-bestie": "Cragmuff's Bestie",
-  "shop.title.tidelotl-s-bestie": "Tidelotl's Bestie",
+  "shop.title.tidelotl-s-bestie": "Crabalot's Bestie",
   "shop.title.inkpurr-s-bestie": "Inkpurr's Bestie",
   "shop.title.snoozaku-s-bestie": "Snoozaku's Bestie",
   "shop.title.prismell-s-bestie": "Prismell's Bestie",

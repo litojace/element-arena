@@ -44,6 +44,8 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
   },
   tidewyrm: {
     id: "tidewyrm",
+    // The name apps 1.x show and the server sends. 2.0 shows Crabalot:
+    // boss-shown-names.ts says why this one stays.
     name: "Tidelotl",
     epithet: "King of the sandcastle",
     element: "Water",
@@ -112,7 +114,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Beat both twins together",
     blurb:
-      "A bouncy plug and a grumpy outlet, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
+      "A giddy umbrella and a grumpy, soggy one, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
     playable: true,
   },
 };

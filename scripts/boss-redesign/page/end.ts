@@ -7,7 +7,7 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import type { PieceSpec } from "../../../apps/client/src/boss-redesign/kit/atlas";
-import { END_FLOOR } from "../end-floor";
+import { END_FLOOR, footingOf, type Footing } from "../end-floor";
 import {
   POSED,
   blank,
@@ -45,8 +45,8 @@ const underOf = (boss: keyof BossDesigns, beaten: boolean) =>
 
 /** Its lowest part, this share of its height, is what stands on the floor. */
 const FOOT = 0.24;
-/** In the air, its shadow is this much narrower than the body over it. */
-const HOVER_SHADE = 0.7;
+/** How wide a shadow is beside what it is of: a body in the air's is the smallest. */
+const WIDE: Record<Footing, number> = { feet: 1.12, point: 1, air: 0.7 };
 /** Two bodies stand further apart than this. */
 const GAP = 24;
 /** From the middle to the rim: its dark, then nothing. */
@@ -86,9 +86,9 @@ function castShade(
   ctx: CanvasRenderingContext2D,
   { left, right }: Span,
   y: number,
-  hovers: boolean,
+  footing: Footing,
 ) {
-  const wide = (right - left) * (hovers ? HOVER_SHADE : 1.12),
+  const wide = (right - left) * WIDE[footing],
     fade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
   for (const [at, strong] of SHADE)
     fade.addColorStop(at, `rgba(8, 6, 12, ${strong})`);
@@ -122,24 +122,27 @@ export async function paintEnd(
   const { board } = await drawBoss(boss, cue),
     seen = seenOn(board),
     foot = seen.y + seen.height,
-    hovers = END_FLOOR.hovering.includes(boss),
+    footing = footingOf(boss, design),
+    // Its shadow is of the body over the floor, not of its feet.
+    ofBody = footing !== "feet",
     // Its far feet stand higher in the picture: the shadow's middle is there.
-    middle = foot + (hovers ? END_FLOOR.hover : -underOf(boss, beaten)),
+    middle =
+      foot + (footing === "air" ? END_FLOOR.hover : -underOf(boss, beaten)),
     spans = spansOf(
       board,
-      hovers ? seen.y : Math.floor(foot - seen.height * FOOT),
+      ofBody ? seen.y : Math.floor(foot - seen.height * FOOT),
       foot,
     ),
-    // Each in the air has its own; one that stands has all its feet on it.
-    rests = hovers ? spans : [across(spans)],
+    // Two bodies have one each; one on its feet has them all on it.
+    rests = ofBody ? spans : [across(spans)],
     // Room at each side for a shadow wider than what is seen.
     room = Math.ceil(seen.width * 0.08),
     // The floor is as far up in each, wherever the shadow lies.
-    floor = hovers ? middle : foot - END_FLOOR.under,
+    floor = footing === "air" ? middle : foot - END_FLOOR.under,
     canvas = blank(seen.width + room * 2, floor - seen.y + END_FLOOR.shade / 2),
     ctx = context(canvas);
   ctx.translate(room - seen.x, -seen.y);
-  for (const span of rests) castShade(ctx, span, middle, hovers);
+  for (const span of rests) castShade(ctx, span, middle, footing);
   ctx.drawImage(board, 0, 0);
   const { width, height } = canvas;
   const start = "data:image/webp;base64,",

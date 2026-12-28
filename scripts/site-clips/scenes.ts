@@ -159,7 +159,10 @@ const BOSS_SPOTS: Record<string, Spot[]> = {
   ],
 };
 
-/** Where the climbers stand, for a boss that has to look a certain way. */
+/**
+ * Where the climbers stand, for a boss that has to look a certain way: all of
+ * them before it, so it faces us whoever it aims at.
+ */
 const BOSS_CLIMBERS: Record<string, Scene["fighters"]> = {
   somnara: [
     ["Blaze", "voltkit", 600, 540],
@@ -173,6 +176,12 @@ const BOSS_CLIMBERS: Record<string, Scene["fighters"]> = {
     ["Frost", "glacelle", 1010, 560],
     ["Moss", "cindrake", 700, 670],
     ["Hoot", "halcyra", 900, 670],
+  ],
+  "storm-twins": [
+    ["Blaze", "voltkit", 580, 510],
+    ["Frost", "glacelle", 1020, 510],
+    ["Moss", "cindrake", 690, 680],
+    ["Hoot", "halcyra", 910, 680],
   ],
   // Clear of the braziers, whose fires hid them.
   emberwing: [

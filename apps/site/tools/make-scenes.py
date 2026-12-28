@@ -151,13 +151,13 @@ RAIDS = {
     # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
     # clearly, using a big skill"): scene "boss-<id>" (BOSS_SKILL_SCENES), a
     # frame of its attack. Picked again on 27 December for the 2.0 bosses,
-    # on the 28th Cragmuff, where his crown is clear of the names, and
-    # Snoozaku, a moon now, and Lumiwick, a balloon with a marshmallow,
-    # and Inkpurr, a cat in an ink pot, its climbers before it.
+    # on the 28th Cragmuff, where his crown is clear of the names, Snoozaku,
+    # a moon now, Lumiwick, a balloon with a marshmallow, the Storm Twins,
+    # umbrellas now, and Inkpurr, a cat in an ink pot, its climbers before it.
     "grumblecrag": ("boss-grumblecrag", 68, 0.52, 0.54, 0.44),
     "tidewyrm": ("boss-tidewyrm", 68, 0.50, 0.56, 0.45),
     "emberwing": ("boss-emberwing", 32, 0.50, 0.49, 0.44),
-    "storm-twins": ("boss-storm-twins", 61, 0.50, 0.54, 0.46),
+    "storm-twins": ("boss-storm-twins", 18, 0.50, 0.55, 0.42),
     "somnara": ("boss-somnara", 46, 0.50, 0.53, 0.43),
     "prismatail": ("boss-prismatail", 48, 0.535, 0.48, 0.42),
     "gloomshade": ("boss-gloomshade", 14, 0.555, 0.59, 0.38),

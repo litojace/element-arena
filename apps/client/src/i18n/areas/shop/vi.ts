@@ -1254,7 +1254,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "Song Thần Thoại",
   "shop.title.founder": "Thành Viên Sáng Lập",
   "shop.title.cragmuff-s-bestie": "Bestie Của Cragmuff",
-  "shop.title.tidelotl-s-bestie": "Bestie Của Tidelotl",
+  "shop.title.tidelotl-s-bestie": "Bestie Của Crabalot",
   "shop.title.inkpurr-s-bestie": "Bestie Của Inkpurr",
   "shop.title.snoozaku-s-bestie": "Bestie Của Snoozaku",
   "shop.title.prismell-s-bestie": "Bestie Của Prismell",

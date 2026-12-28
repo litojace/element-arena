@@ -274,7 +274,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
-    "一个蹦蹦跳跳的插头，一个气鼓鼓的插座，一对超来电的好朋友。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
+    "一把蹦蹦跳跳的伞，一把湿答答、气鼓鼓的伞，一对超来电的好朋友。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
 
   "raid.chapter.grumblecrag.1": "唤醒大山",
   "raid.chapter.grumblecrag.1.objective": "把冲锋引向石柱。重击时跳起来。",
@@ -291,7 +291,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1": "退潮",
   "raid.chapter.tidewyrm.1.objective": "把潜袭引到岛上。跳过低浪。",
   "raid.chapter.tidewyrm.1.detail":
-    "涟漪跟着你时，把它带上小岛再离开：Tidelotl 会浮出水面搁浅在陆地上，任你攻击。跳过低浪，穿过泡泡。",
+    "涟漪跟着你时，把它带上小岛再离开：Crabalot 会浮出水面搁浅在陆地上，任你攻击。跳过低浪，穿过泡泡。",
   "raid.chapter.tidewyrm.2": "潮汐转向",
   "raid.chapter.tidewyrm.2.objective": "分站到各个小岛上。把被困的朋友戳出来。",
   "raid.chapter.tidewyrm.2.detail":
@@ -479,17 +479,17 @@ const lines: Lines<typeof raidData> = {
     "把 Cragmuff 撞到石柱上，额外增加 25 硬直。",
   "raid.perk.grumblecrag.pangrove":
     "用「遁地」钻到地下时，岩石齐射从你头顶飞过。",
-  "raid.perk.tidewyrm.voltkit": "攻击搁浅的 Tidelotl 会额外增加硬直。",
+  "raid.perk.tidewyrm.voltkit": "攻击搁浅的 Crabalot 会额外增加硬直。",
   "raid.perk.tidewyrm.cindrake": "落在泡泡牢笼旁边就能一次戳破。",
   "raid.perk.tidewyrm.tidefin": "你的分身在场时，潜袭涟漪会跟着分身而不是你。",
   "raid.perk.tidewyrm.terradon": "戳破附近所有泡泡，并救出泡泡牢笼里的队员。",
   "raid.perk.tidewyrm.coilemur": "甩鞭打泡泡牢笼，把队友拽出来。",
   "raid.perk.tidewyrm.pyranda": "爆炸落点的所有泡泡都会被戳破，包括泡泡牢笼。",
   "raid.perk.tidewyrm.glacelle":
-    "在搁浅的 Tidelotl 身上绽放，把它多冻住 2 秒。",
-  "raid.perk.tidewyrm.pangrove": "勾住搁浅的 Tidelotl 会额外增加硬直。",
+    "在搁浅的 Crabalot 身上绽放，把它多冻住 2 秒。",
+  "raid.perk.tidewyrm.pangrove": "勾住搁浅的 Crabalot 会额外增加硬直。",
   "raid.perk.tidewyrm.mossloth":
-    "幼苗在搁浅的 Tidelotl 旁爆开，让它多搁浅 1 秒。",
+    "幼苗在搁浅的 Crabalot 旁爆开，让它多搁浅 1 秒。",
   "raid.perk.gloomshade.voltkit": "照亮避雷针周围的地面，显出真正的影子。",
   "raid.perk.gloomshade.lumoth": "重新点亮附近的灯笼，并净化你周围队友的诅咒。",
   "raid.perk.gloomshade.mystowl":
@@ -563,7 +563,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.spark-aura.description":
     "站在蓬松的雷雨云上，一金一蓝两道闪电绕着你飘",
   "raid.reward.twin-spark": "双子火花",
-  "raid.reward.twin-spark.description": "插头终于等到了它的插座，火花四溅",
+  "raid.reward.twin-spark.description": "两把伞伞尖一碰，火花四溅",
   "raid.reward.twin-spark.goal": "壮举：2 秒内先后击败双子",
   "raid.reward.flashpoint": "燃点",
   "raid.reward.lone-conductor": "孤独导体",
@@ -644,11 +644,11 @@ const lines: Lines<typeof raidData> = {
     "两只六角恐龙宝宝在泡泡托起的环形小溪里漂流",
   "raid.reward.splashdown": "浪花飞溅",
   "raid.reward.splashdown.description": "海浪在你身后升起，碎成一片水雾",
-  "raid.reward.splashdown.goal": "壮举：一场团本里让 Tidelotl 搁浅 4 次",
+  "raid.reward.splashdown.goal": "壮举：一场团本里让 Crabalot 搁浅 4 次",
   "raid.reward.flash-flood": "山洪",
   "raid.reward.lone-current": "孤独洋流",
   "raid.reward.shipwright": "造船匠",
-  "raid.reward.shipwright.goal": "让 Tidelotl 搁浅 30 次（输赢都算）",
+  "raid.reward.shipwright.goal": "让 Crabalot 搁浅 30 次（输赢都算）",
   "raid.reward.lightbringer": "携光者",
   "raid.reward.dusk-colors": "暮行者",
   "raid.reward.moonlit-skin": "月下旅人",

@@ -40,11 +40,11 @@ const lines: Lines<typeof storyC2> = {
     "Biển thì cứ rung hoài, sánh hết cả trà của bác.",
   "story.ch2.opening.decree": "LỆNH HOÀNG\u00a0GIA:\nNƯỚC LÊN. NGAY LẬP TỨC.",
   "story.ch2.opening.sameSeal":
-    "Con dấu này là của Tidelotl đó. Giếng nào cũng bị thả một cuộn y vậy.",
+    "Con dấu này là của Crabalot đó. Giếng nào cũng bị thả một cuộn y vậy.",
   "story.ch2.opening.keeper":
-    "Tidelotl là Thú\u00a0Giữ\u00a0Nốt ở đây, giữ nốt của vùng này: nốt RÊ.",
+    "Crabalot là Thú\u00a0Giữ\u00a0Nốt ở đây, giữ nốt của vùng này: nốt RÊ.",
   "story.ch2.opening.sulks":
-    "Tidelotl mà dỗi là cả biển dỗi theo. Tuần này còn tự phong làm vua nữa chứ.",
+    "Crabalot mà dỗi là cả biển dỗi theo. Tuần này còn tự phong làm vua nữa chứ.",
   "story.ch2.opening.alone": "Chuyện này để mình lo. Một mình.",
   "story.ch2.opening.keepUpWithMe":
     "Bạn muốn đi cùng hả? Vậy phải theo\u00a0kịp mình đã.",
@@ -67,7 +67,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.allOfThem":
     "Đủ hết, không thiếu viên nào! Con giỏi quá. Ở lại uống trà với cô nha.",
   "story.ch2.pearls.offAlone":
-    "Gom ngọc xong! Giờ mình đi gặp Tidelotl đây. Một mình!",
+    "Gom ngọc xong! Giờ mình đi gặp Crabalot đây. Một mình!",
   "story.ch2.wreck.theScroll":
     "Ngoài kia nước xiết quá. Mình quay lại là để lấy… ờ… cuộn giấy.",
   "story.ch2.wreck.youHaveIt": "Cuộn giấy bạn đang cầm mà.",
@@ -96,12 +96,12 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.together":
     "Trận hay đó. Mình trượt chung đi. Đừng nói Puddle nha.",
   "story.ch2.ice.theWayDown":
-    "Cầu\u00a0trượt dài tới tận bãi sậy, gần đền của Tidelotl.",
-  "story.ch2.ice.notMean": "Thật ra Tidelotl không xấu tính đâu.",
+    "Cầu\u00a0trượt dài tới tận bãi sậy, gần đền của Crabalot.",
+  "story.ch2.ice.notMean": "Thật ra Crabalot không xấu tính đâu.",
   "story.ch2.ice.floods":
     "Chỉ là cứ dâng nước ngập bãi hoài, nên chẳng ai ở lại được.",
   "story.ch2.ice.alone":
-    "Thế là ai cũng đi hết. Giờ còn mỗi Tidelotl. Vậy đâu có vui.",
+    "Thế là ai cũng đi hết. Giờ còn mỗi Crabalot. Vậy đâu có vui.",
   "story.ch2.reeds.snoring": "Khoan. Đám rêu này… đang ngáy hả?",
   "story.ch2.reeds.theNote":
     "Có mẩu giấy ghim trên rêu: “Bạn già còn nợ tôi một trận giao\u00a0lưu đó. Terradon.”",
@@ -116,7 +116,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.bubbles.myFace":
     "Đó là mặt mình. Gắn trên một đứa rất bất lịch sự.",
   "story.ch2.bubbles.learned":
-    "Nó đứng cạnh Tidelotl lâu quá nên học được chiêu bong bóng luôn.",
+    "Nó đứng cạnh Crabalot lâu quá nên học được chiêu bong bóng luôn.",
   "story.ch2.bubbles.watch":
     "Còn đứa kia là mình. Nhưng mình nhanh hơn. Coi nè.",
   "story.ch2.bubbles.littleHelp": "…Thôi được. Giúp mình một tay được không?",
@@ -131,9 +131,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.nowTwo": "…Khoan. Sao giờ thành hai đứa?",
   "story.ch2.marsh.see": "THẤY CHƯA?\nCÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN.",
   "story.ch2.marsh.leftTwo":
-    "Cứ giao\u00a0lưu là để lại Echo. Trận này tới hai đứa. Tidelotl nói đúng một nửa.",
+    "Cứ giao\u00a0lưu là để lại Echo. Trận này tới hai đứa. Crabalot nói đúng một nửa.",
   "story.ch2.practice.iceRoad":
-    "Glacelle đóng băng mặt nước thành con đường tới đền của Tidelotl.",
+    "Glacelle đóng băng mặt nước thành con đường tới đền của Crabalot.",
   "story.ch2.practice.halt":
     "ĐỨNG LẠI! …Chưa được. ĐỨNG LẠI! …Trầm hơn. ĐỨNG LẠI.",
   "story.ch2.practice.itsPracticing": "…Đang tập dượt kìa.",
@@ -183,15 +183,15 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Bên kia mặt nước, Vườn Nghiên Mực tối dần. Đèn tắt từng chiếc một.",
   "story.ch2.night.longerSlide":
-    "Hai bạn đi đi. Phải có người ở lại làm cho Tidelotl cái cầu\u00a0trượt dài hơn.",
+    "Hai bạn đi đi. Phải có người ở lại làm cho Crabalot cái cầu\u00a0trượt dài hơn.",
   "story.ch2.night.comeBack":
     "Lệnh hoàng\u00a0gia: PHẢI QUAY LẠI! …Làm ơn đi mà.",
   "story.ch2.night.coming": "…Đi chung không?",
   "story.keeper.panicking": "{title} · HOẢNG LOẠN",
   "story.keeper.atPeace": "{title} · YÊN LÒNG RỒI",
-  "story.encore.c2-t8": "Tidelotl đánh đau hơn 50%.",
+  "story.encore.c2-t8": "Crabalot đánh đau hơn 50%.",
   "story.win.c2-t8":
-    "Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng để cứu đồng đội và nhà vua.",
+    "Dụ Crabalot lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng để cứu đồng đội và nhà vua.",
   "story.keeper.kingsBubble": "Bong bóng của nhà vua: mỗi người đánh ba cái!",
   "story.line.c2TidefinHoldStill":
     "Tidefin: Bấm đánh liên tục đi! Mình tới đây!",
@@ -203,7 +203,7 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2TidefinOut": "Tidefin: Mình ra được rồi! Cảm ơn!",
   "story.line.c2GlacelleOut": "Glacelle: Trong đó lạnh lắm. Cảm ơn.",
   "story.line.c2Again": "Tidefin: Lần nữa. Nhanh hơn.",
-  "story.line.c2TideBack": "Tidelotl cho thủy triều quay về.",
+  "story.line.c2TideBack": "Crabalot cho thủy triều quay về.",
   "story.name.c2-t1": "Chào Nhanh Kẻo Lỡ",
   "story.name.c2-t2": "Gom Ngọc Trước Khi Nước Lên",
   "story.name.c2-t3": "Dòng Nước Xiết",
@@ -226,7 +226,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t8":
     "Nhà vua đòi đuổi hết mọi người. Ở lại hỏi xem có chuyện gì.",
   "story.sofar.c2.one":
-    "Tidelotl dâng nước đuổi mọi người, vì ai rồi cũng bỏ đi. Cả nhóm đã ở lại.",
+    "Crabalot dâng nước đuổi mọi người, vì ai rồi cũng bỏ đi. Cả nhóm đã ở lại.",
   "story.sofar.c2.two":
     "Tiếng Ngân rung không phải do biển. Một tờ giấy cũ dặn: hỏi người làm vườn.",
 };
