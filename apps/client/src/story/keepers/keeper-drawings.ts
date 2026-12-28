@@ -10,6 +10,7 @@ import type { Fx } from "../../fx-engine";
 import { drawKeeperDust } from "./cragmuff-dust-fx";
 import { drawGrayIsAColor } from "./prismell-fx";
 import { drawPlaceToLand } from "./lumiwick-fx";
+import { drawOneBeat } from "./storm-twins-fx";
 import { drawRescue } from "./tidelotl-fx";
 
 /**
@@ -29,6 +30,7 @@ const KEEPER_DRAWINGS: Partial<Record<RaidBossId, KeeperDrawing>> = {
   emberwing: drawPlaceToLand,
   tidewyrm: drawRescue,
   prismatail: drawGrayIsAColor,
+  "storm-twins": drawOneBeat,
 };
 
 /** A story raid's drawing, for its Keeper (nothing for one without). */

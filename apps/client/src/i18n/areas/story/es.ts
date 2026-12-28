@@ -6,6 +6,7 @@ import c3 from "./c3-es";
 import c4 from "./c4-es";
 import c5 from "./c5-es";
 import c6 from "./c6-es";
+import c7 from "./c7-es";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -15,6 +16,7 @@ const lines: Lines<typeof story> = {
   ...c4,
   ...c5,
   ...c6,
+  ...c7,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",
@@ -53,8 +55,7 @@ const lines: Lines<typeof story> = {
     "Quédate sin rivales en el círculo móvil para ganar la ronda.",
   "story.rule.meteor-mayhem":
     "Llueven estrellas. ¡Esquiva los círculos marcados!",
-  "story.rule.ultimate-overload":
-    "Las definitivas cargan cuatro veces más rápido.",
+  "story.rule.ultimate-overload": "La definitiva carga 4 veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
   "story.stage.main": "Etapa {n}",

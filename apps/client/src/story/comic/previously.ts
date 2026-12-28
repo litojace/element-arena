@@ -25,6 +25,8 @@ import {
 } from "./comic-timing";
 
 export interface Recap {
+  /** The page's own id, in a comic that looks back more than once. */
+  id?: string;
   /** What happened and what is open, in the narrator's voice. */
   caption: MessageKey;
   /** More lines under it, two at most, each once the last is read. */
@@ -132,7 +134,7 @@ export function previously(
       `previously: ${comic.id}'s page "${page}" has no picture "${without}" to leave out`,
     );
   return {
-    id: "previously",
+    id: recap.id ?? "previously",
     panels: [
       {
         ...memoryOf(panel, recap),

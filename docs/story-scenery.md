@@ -172,20 +172,32 @@ sources on close changed nothing measured, so it isn't done. At 844 × 390
 3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
 the signpost, the oak and the pines).
 
-Letting the pictures go when a comic closes was measured again on 22 Dec
-and is worse. The whole browser (PSS of all its processes), three comics of
-chapter 1 read twice each, 844 × 390 at 3×, 30 s after the last one closed,
-two runs each; the Lobby before them took 846 to 866 MB:
+Letting the pictures go when a comic closes was measured on 22 Dec and
+again on 23 Dec, and is no better. The whole browser (PSS of all its
+processes, MB), three comics of chapter 1 read twice each, 844 × 390 at 3×:
 
-| On close                   | MB after   |
-| -------------------------- | ---------- |
-| Pictures kept (as shipped) | 989, 988   |
-| Pictures let go            | 1114, 1126 |
+| On close                | Lobby before | 30 s after the last | After a low-memory signal |
+| ----------------------- | ------------ | ------------------- | ------------------------- |
+| 22 Dec, kept (2 runs)   | 846 to 866   | 989, 988            | not measured              |
+| 22 Dec, let go (2 runs) | 846 to 866   | 1114, 1126          | not measured              |
+| 23 Dec, kept (4 runs)   | 936 to 947   | 1351 to 1368        | 879 to 893                |
+| 23 Dec, let go (2 runs) | 938, 941     | 1490, 1481          | 905, 883                  |
 
-Reopened, a comic that let go loads fresh copies. Not checked: an iPhone,
-and several chapters read in a row. If memory grows with each chapter, let
-go of the chapter before, not of each comic. The cast is another matter:
-its rig game is let go at every close (`story-comic-lets-go.spec.ts`).
+Reopened, a comic that let go loads fresh copies beside the ones Chromium
+still keeps: about 125 MB more. Either way Chromium gives them back when
+memory runs short. So the pictures stay, as shipped. All the comics' together
+are about 1.5 GB decoded (width × height × 4), one comic's up to 145 MB; the
+53 comics of chapters 1 to 4 in a row took the browser from 722 to 1356 MB,
+and 737 after the signal.
+
+**No iPhone has been measured.** Safari may not give back a picture the page
+still holds, and iOS closes a web view that grows too large. Before
+`STORY_MODE_ON` is turned on, a whole chapter and then its Keeper's stage
+must be played on a real iPhone. If its memory is the trouble, the change is
+ready, with its test, on `claude/story-comic-lets-go` (ec030760f).
+
+The cast is another matter: its rig game is let go at every close
+(`story-comic-lets-go.spec.ts`).
 
 ## Motion
 

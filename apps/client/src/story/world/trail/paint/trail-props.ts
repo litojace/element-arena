@@ -6,6 +6,7 @@
  * placement and its test read these. Each place keeps its own kinds
  * (vale/shapes.ts) and draws them at the same size (vale/draw.ts).
  */
+import { COILWORKS_SHAPES, type CoilworksKind } from "./coilworks/shapes";
 import { GARDENS_SHAPES, type GardensKind } from "./gardens/shapes";
 import { HEIGHTS_SHAPES, type HeightsKind } from "./heights/shapes";
 import { PEAKS_SHAPES, type PeaksKind } from "./peaks/shapes";
@@ -19,7 +20,8 @@ export type PropKind =
   | GardensKind
   | HeightsKind
   | PromenadeKind
-  | PeaksKind;
+  | PeaksKind
+  | CoilworksKind;
 
 export interface PropShape {
   /** Width and height at size 1, in painting units. */
@@ -62,6 +64,7 @@ export const PLACE_SHAPES = [
   HEIGHTS_SHAPES,
   PROMENADE_SHAPES,
   PEAKS_SHAPES,
+  COILWORKS_SHAPES,
 ] as const;
 
 export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = Object.assign(

@@ -18,18 +18,13 @@ import {
 import { boulder } from "../../../../comic/scenery/paint/peaks-rock";
 import type { RoadLook } from "../trail-road";
 import { DRIFT, SAND } from "./cover";
-import { coversAt, type Cover, type Zone } from "./zones";
-
-const SETT = 17;
-const COURSES = 6;
+import { settAt } from "../courses";
+import { laidAt } from "../zones";
+import type { Cover, Zone } from "./zones";
 
 /** Basalt setts, six courses across, polished down the middle by feet. */
 function settsAt(s: number, x: number, y: number): RGB {
-  const v = ((s + 1) / 2) * COURSES + (fbm(x / 70, s, 51, 2) - 0.5) * 0.3;
-  const row = Math.floor(v);
-  const u = x / SETT + (row % 2) * 0.5 + (hash01(row, 52) - 0.5) * 0.3;
-  const n = Math.floor(u);
-  const edge = Math.min((u - n) * 1.5, (n + 1 - u) * 1.5, v - row, row + 1 - v);
+  const { n, row, edge } = settAt(s, x);
   const k =
     0.16 +
     (hash01(n, row + 53) - 0.5) * 0.3 +
@@ -70,9 +65,7 @@ export const peaksRoad = (zones: readonly Zone[]): RoadLook => ({
   shade: PEAKS.basaltDeep,
   wear: 9,
   at(s, x, y) {
-    const [[first, a], next] = coversAt(zones, x, y);
-    let col = TRODDEN[first](s, x, y);
-    if (next) col = mix(col, TRODDEN[next[0]](s, x, y), 1 - a);
+    const col = laidAt(zones, x, y, (cover) => TRODDEN[cover](s, x, y));
     const grit = (valueNoise(x / 1.6, y / 1.6, 58) - 0.5) * 0.14;
     return mix(col, grit > 0 ? DUSK.sun : DUSK.shade, Math.abs(grit));
   },

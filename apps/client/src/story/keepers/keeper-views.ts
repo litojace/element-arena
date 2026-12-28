@@ -10,6 +10,7 @@ import type { KeeperView } from "./keeper-view";
 import { PRISMELL_VIEW } from "./prismell";
 import { SNOOZAKU_VIEW } from "./snoozaku";
 import { LUMIWICK_VIEW } from "./lumiwick";
+import { STORM_TWINS_VIEW } from "./storm-twins";
 import { TIDELOTL_VIEW } from "./tidelotl";
 
 export const KEEPER_VIEWS: Partial<Record<RaidBossId, KeeperView>> = {
@@ -19,4 +20,5 @@ export const KEEPER_VIEWS: Partial<Record<RaidBossId, KeeperView>> = {
   gloomshade: INKPURR_VIEW,
   somnara: SNOOZAKU_VIEW,
   prismatail: PRISMELL_VIEW,
+  "storm-twins": STORM_TWINS_VIEW,
 };

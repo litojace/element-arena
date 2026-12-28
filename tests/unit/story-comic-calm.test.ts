@@ -68,6 +68,8 @@ describe("a comic in the calmer settings", () => {
       "ch6.square/first-hearth: festival-ember",
       // The last of the Echo Captain, gone before a word.
       "ch6.steps/proper-tussle: high-steps-bubble",
+      // Voltkit's "+" before the leap: another waits where it lands.
+      "ch7.marks/sproing: mark-plus",
     ]);
   });
 

@@ -39,6 +39,7 @@ import {
 } from "../../apps/client/src/story/comic/comic-timing";
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
+import type { ScenePiece } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type {
   ComicActor,
@@ -247,6 +248,25 @@ describe("the comics' data", () => {
   });
 });
 
+/**
+ * Why nobody can stand in this layer, if so. Its first picture is where they
+ * stand (comic-backdrops.ts, fillLayer): their box takes its shape and place.
+ * One that comes, goes or moves leaves them out, and one placed on its own
+ * leaves them beside it. The pictures after it, wherever they lie (chapter
+ * 2's boat side in front, the finale's cards), move nobody.
+ */
+function standingFault([ground]: readonly ScenePiece[]): string | undefined {
+  if (!ground) return "no picture to stand in";
+  const { picture, at, until, slide, grow, box, anchor } = ground;
+  if (at !== undefined || until !== undefined || slide || grow)
+    return `${picture} comes, goes or moves`;
+  if (box || anchor === "top" || anchor === "flock")
+    return `${picture} is placed on its own`;
+  return "front" in ground && ground.front
+    ? `${picture} is in front of them`
+    : undefined;
+}
+
 describe("a panel playing (motion comic)", () => {
   const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
   it("whoever stands in the scenery stands in a picture it has, inside it", () => {
@@ -254,14 +274,34 @@ describe("a panel playing (motion comic)", () => {
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
         if (!("layer" in it) || !it.layer) continue;
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
-        expect(
-          BACKDROPS[panel.backdrop].layers[it.layer]?.length,
-          where,
-        ).toBeGreaterThan(0);
+        const pictures = BACKDROPS[panel.backdrop].layers[it.layer] ?? [];
+        expect(standingFault(pictures), where).toBeUndefined();
         const { x, bottom, height } = it.spot;
         expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
         expect(bottom + height, where).toBeLessThan(100);
       }
+  });
+  it("who stands in a layer stands in its first picture, whatever lies after it", () => {
+    const dock = { picture: "dock" };
+    const box = { x: 0, y: 0, w: 400, h: 160 };
+    const boat = { picture: "boat", box };
+    const side = { ...boat, front: true as const };
+    for (const layer of [
+      [dock],
+      [{ ...dock, anchor: "left" as const }],
+      [dock, { picture: "dock-lit", at: 900 }],
+      [dock, boat],
+      [dock, side],
+    ])
+      expect(standingFault(layer)).toBeUndefined();
+    expect(standingFault([])).toContain("no picture");
+    expect(standingFault([boat, dock])).toContain("on its own");
+    expect(standingFault([{ ...dock, anchor: "flock" }])).toContain("own");
+    expect(standingFault([{ ...dock, at: 900 }])).toContain("comes");
+    expect(standingFault([{ ...dock, until: 900 }, dock])).toContain("goes");
+    expect(standingFault([{ ...dock, front: true as const }])).toContain(
+      "in front",
+    );
   });
   it("a sound that stays by someone in the scenery has a picture to lie in", () => {
     for (const panel of panels)
@@ -295,6 +335,27 @@ describe("a panel playing (motion comic)", () => {
     expect(actorFrame(you, 300, 284, heldMove).trigger).toBeUndefined();
     expect(actorFrame(you, 333, 300, heldMove).trigger).toBe("hurt");
     expect(actorFrame(you, 350, 333, heldMove).trigger).toBeUndefined();
+  });
+  it("walks, runs or is pulled in from the side, waiting there until its time", () => {
+    const comingIn = (how?: "run" | "pulled"): ComicActor => ({
+      who: "you",
+      pose: "idle",
+      spot: { x: 50, bottom: 10, height: 30 },
+      walkIn: { from: -40, at: 500, ms: 1000, how },
+    });
+    const at = (ms: number, how?: "run" | "pulled") =>
+      actorFrame(comingIn(how), ms, ms - 16, heldMove);
+    for (const how of [undefined, "run", "pulled"] as const) {
+      expect(at(200, how).dx, `${how} before`).toBeCloseTo(-0.4);
+      expect(at(1000, how).dx, `${how} halfway`).toBeCloseTo(-0.2);
+      expect(at(1500, how).dx, `${how} there`).toBe(0);
+      expect(at(200, how).held, `${how} before`).toBe("idle");
+      expect(at(1500, how).held, `${how} there`).toBe("idle");
+    }
+    expect(at(1000).held).toBe("walk");
+    expect(at(1000, "run").held).toBe("run");
+    // Dragged along, it keeps the pose it holds.
+    expect(at(1000, "pulled").held).toBe("idle");
   });
   it("a triggered pose with no beat plays from the start; a held one never triggers", () => {
     const flinch: ComicActor = {
@@ -643,6 +704,22 @@ describe("the comic's sounds", () => {
     expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
     expect(calls[0].cut).toBeUndefined();
     expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
+  });
+  // Written in seconds, a cut hum stopped before it was heard (chapter 7, 22 Dec).
+  it("lets a sound that is cut off be heard first, in every comic", () => {
+    const cut = COMICS.flatMap((c) =>
+      c.pages.flatMap((page) =>
+        page.panels.flatMap((panel) =>
+          (panel.cues ?? []).flatMap(({ cue, cutAfter }) =>
+            cutAfter === undefined
+              ? []
+              : [{ where: `${c.id}/${page.id}: ${cue}`, cutAfter }],
+          ),
+        ),
+      ),
+    );
+    expect(cut.length).toBeGreaterThan(0);
+    expect(cut.filter(({ cutAfter }) => cutAfter < 100)).toEqual([]);
   });
   it("drops what was still to come on the next panel, a finish or a close", async () => {
     const { vi } = await import("vitest");
