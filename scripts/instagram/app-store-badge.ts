@@ -9,40 +9,38 @@ import { picture, W, type G } from "./christmas-reel/kit";
 import badgeUrl from "./app-store-white.svg?url";
 
 const WIDE = 119.66407 / 40;
-/** The form Apple gives for what is seen outside the U.S. too. */
-const CREDIT = [
-  "Apple, the Apple logo and App Store are trademarks of Apple Inc.,",
-  "registered in the U.S. and other countries.",
-];
+/** Apple's own short form (its guidelines, "Credit lines"): one quiet line. */
+const CREDIT =
+  "Apple, the Apple logo and App Store are trademarks of Apple Inc.";
 /** What the font must draw (no fallback). */
-export const CREDIT_LETTERS = CREDIT.join("");
+export const CREDIT_LETTERS = CREDIT;
 
-/** Draws both, at the canvas's own alpha: the badge's top and height, and the
- * credit's first line, low and out of the content's way. Archivo is loaded by
- * whoever calls. */
+/** Draws the badge at its top and height, and the credit's line low in the
+ * frame, out of the content's way (left out: no credit). At the canvas's own
+ * alpha. Archivo is loaded by whoever calls. */
 export async function makeAppStoreBadge(at: {
   top: number;
   height: number;
-  credit: number;
+  credit?: number;
 }) {
   const badge = await picture(badgeUrl);
   return (g: G) => {
     const wide = at.height * WIDE;
     g.save();
     g.drawImage(badge, (W - wide) / 2, at.top, wide, at.height);
-    g.font = "600 25px Archivo";
-    g.textAlign = "center";
-    g.textBaseline = "alphabetic";
-    g.lineJoin = "round";
-    g.strokeStyle = "#1b1530";
-    g.lineWidth = 5;
-    g.wordSpacing = "3px";
-    g.fillStyle = "#fff8e6";
-    CREDIT.forEach((text, i) => {
-      const y = at.credit + i * 32;
-      g.strokeText(text, W / 2, y);
-      g.fillText(text, W / 2, y);
-    });
+    if (at.credit !== undefined) {
+      g.globalAlpha *= 0.85;
+      g.font = "600 22px Archivo";
+      g.textAlign = "center";
+      g.textBaseline = "alphabetic";
+      g.lineJoin = "round";
+      g.strokeStyle = "#1b1530";
+      g.lineWidth = 4;
+      g.wordSpacing = "2px";
+      g.fillStyle = "#fff8e6";
+      g.strokeText(CREDIT, W / 2, at.credit);
+      g.fillText(CREDIT, W / 2, at.credit);
+    }
     g.restore();
   };
 }

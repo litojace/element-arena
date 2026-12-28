@@ -41,7 +41,7 @@ export async function makeEndCard() {
   const badge = await makeAppStoreBadge({
     top: 620,
     height: 124,
-    credit: 1464,
+    credit: 1490,
   });
 
   const words = (
