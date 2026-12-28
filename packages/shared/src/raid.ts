@@ -32,6 +32,7 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { GrayIsAColorState } from "./story/gray-is-a-color.js";
 import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
@@ -2649,6 +2650,8 @@ export interface RaidStoryState {
   rescue?: NobodyLeavesState;
   /** Inkpurr's phase: the one lantern (story/lantern.ts). */
   lantern?: StoryLantern;
+  /** Chapter 5's phase, "Gray Is a Color": the light you carry to the glass. */
+  glass?: GrayIsAColorState;
 }
 export interface RaidState {
   /**
