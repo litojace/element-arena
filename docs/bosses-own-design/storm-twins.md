@@ -22,14 +22,14 @@ plug and its outlet, described below.
 
 ## What the fight does with them
 
-| Moment          | What they do                                                                                                                                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Link Beam, far  | Their tips lean together and each crook comes round to the other. The rope is tied to the crooks and runs low along the lane that hurts, round a post too. A thin current jumps from tip to tip, about 3 a second |
-| Link Beam, near | They hook their crooks together and lean out. No rope is drawn between them, only the current over them                                                                                                           |
-| Polarity        | Fizz is flung open and Crackle folds, for as long as the raiders are marked                                                                                                                                       |
-| Anger           | Ribs bend, then patches and light come into the cloth                                                                                                                                                             |
-| Exposed         | Blown inside out                                                                                                                                                                                                  |
-| Beaten          | Rain, a bent rib and a cap come off them, with one last little spark. Then they lean on each other, folded and buttoned                                                                                           |
+| Moment          | What they do                                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Link Beam, far  | Their tips lean together and each crook comes round to the other. The rope is tied to the crooks and runs low along the lane that hurts, round a post too. A forked bolt jumps from tip to tip, about 3 a second |
+| Link Beam, near | They hook their crooks together and lean out. No rope is drawn between them, only the current over them                                                                                                          |
+| Polarity        | Fizz is flung open and Crackle folds, for as long as the raiders are marked                                                                                                                                      |
+| Anger           | Ribs bend, then patches and light come into the cloth                                                                                                                                                            |
+| Exposed         | Blown inside out                                                                                                                                                                                                 |
+| Beaten          | Rain, a bent rib and a cap come off them, with one last little spark. Then they lean on each other, folded and buttoned                                                                                          |
 
 With Reduce motion they strike no attack poses; the warnings and hits still show.
 
