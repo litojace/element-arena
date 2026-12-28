@@ -15,6 +15,7 @@ import {
 import { drawMouth, type MouthColors } from "../kit/mouth";
 import type { Pt } from "../kit/view";
 import { paintBrow } from "./brows";
+import { paintClosedMouth } from "./closed-mouth";
 import type { EyeSet, RamMouth } from "./moods";
 import { onSkull } from "./on-skull";
 import type { Stuff } from "./palette";
@@ -26,6 +27,7 @@ const EYE = { x: 22.5, y: 0.5, w: 17, h: 15.5, iris: 13.2 },
   MOUTH = { y: -21.5, half: 10.5 },
   CHEEK = { x: 33, y: -17 },
   FINE = 0.9,
+  FINE_MOUTH = 0.85,
   /** Turned three-quarters: how much of the far brow is on his face. */
   FAR_BROW = 0.56,
   /** From the side its eye sits this much further back, clear of its nose. */
@@ -145,7 +147,7 @@ export function paintNose(ctx: Ctx, view: number, m: Stuff) {
 /** From the side its mouth is on the near cheek: at the muzzle's tip it would be edge-on. */
 const cheekward = (view: number) => (view === 2 ? -8.5 : 0);
 /** Its lip's place `up` off its own line at u, −1 to 1. */
-const onLip = (view: number) => (u: number, up: number) =>
+export const onLip = (view: number) => (u: number, up: number) =>
   onSkull(view, u * MOUTH.half + cheekward(view), MOUTH.y + up);
 /** From the nose down to the lip. */
 function cleft(ctx: Ctx, view: number, down: number, m: Stuff) {
@@ -164,11 +166,17 @@ export function paintMouth(ctx: Ctx, view: number, shape: RamMouth, m: Stuff) {
     tooth: "#fff6e6",
     gleam: m.face[5],
     dark: m.ink,
-    fine: 0.85,
+    fine: FINE_MOUTH,
   };
   cleft(ctx, view, shape.line(0), m);
   const lip = onLip(view);
-  drawMouth(ctx, lip, shape, colors);
+  if (shape.gape) drawMouth(ctx, lip, shape, colors);
+  else
+    paintClosedMouth(ctx, lip, shape, {
+      ink: colors.mouth,
+      gleam: colors.gleam,
+      fine: FINE_MOUTH,
+    });
   if (shape.pushed)
     // The lower lip pushed up under it.
     line(

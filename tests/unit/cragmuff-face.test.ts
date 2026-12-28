@@ -3,8 +3,13 @@ import { cragmuffPose } from "../../apps/client/src/boss-cragmuff";
 import { CROWNED_BUILD } from "../../apps/client/src/boss-redesign/cragmuff-crowned/build";
 import { browEnds } from "../../apps/client/src/boss-redesign/cragmuff-crowned/brows";
 import {
+  closedLine,
+  lipLight,
+} from "../../apps/client/src/boss-redesign/cragmuff-crowned/closed-mouth";
+import {
   browReach,
   eyesIn,
+  onLip,
 } from "../../apps/client/src/boss-redesign/cragmuff-crowned/features";
 import {
   EYES,
@@ -30,6 +35,33 @@ describe("Cragmuff's stern face", () => {
     const open = MOUTH_NAMES.filter((name) => MOUTHS[name].gape);
     expect(open).toEqual(["roar"]);
     expect(MOUTH_NAMES.filter((name) => MOUTHS[name].teeth)).toEqual(["roar"]);
+  });
+
+  it("keeps the light under his lip clear of the corners", () => {
+    // A light tip past the line reads as a fang.
+    for (const view of [0, 1])
+      for (const name of MOUTH_NAMES.filter((name) => !MOUTHS[name].gape)) {
+        const at = closedLine(onLip(view), MOUTHS[name]),
+          light = lipLight(at),
+          [left, right] = [at[0], at[at.length - 1]];
+        expect(light[0].x - left.x, `${name} ${view}`).toBeGreaterThan(1);
+        expect(
+          right.x - light[light.length - 1].x,
+          `${name} ${view}`,
+        ).toBeGreaterThan(1);
+      }
+  });
+
+  it("curves the far half of his mouth like the near one, only shorter", () => {
+    for (const name of ["pout", "sneer", "snarl", "grit"] as const) {
+      const at = closedLine(onLip(1), MOUTHS[name]),
+        middle = at.find(({ u }) => u === 0)!,
+        steep = (p: { x: number; y: number }) =>
+          (p.y - middle.y) / Math.abs(p.x - middle.x);
+      const [near, far] = [at[0], at[at.length - 1]];
+      expect(far.x - middle.x, name).toBeLessThan(middle.x - near.x);
+      expect(steep(far), name).toBeLessThan(steep(near) * 1.3);
+    }
   });
 
   it("takes a hit with his mouth shut", () => {
