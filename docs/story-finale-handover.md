@@ -4,12 +4,14 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
 
 ## Where it is
 
-- **`claude/story-finale-join`**: the finale on main `8ff9aea17a` (with #2019)
-  plus trial copies of chapters 6 and 7. Tag of its base: `finale-base`
+- **`claude/story-finale-join`**: the finale on main `8d7ab22053` (chapter 6,
+  the fishing guide) plus chapter 7 as its PR has it (#2037, `66408ee9ae`). Tag of its base: `finale-base`
   (`0ee7c3fdd8`, only in the session's own clone: chapter 6's head, main
   `93248e58e5`, chapter 7's trial).
 - **`claude/story-finale-heard-only`**: the same and one commit that takes out
   the sounds the owner hasn't heard ("If the owner hasn't answered", below).
+  **The PR is cut from this one** unless the owner says yes. Both branches
+  move together: merge the join into it after each change.
 - **`claude/story-finale-pictures`**: films and pictures, never merged.
 - The script and its panels are approved; no word changes. LEAD has approved
   the prizes, the stage card, the result sheet, the stamp's gold and green,
@@ -35,6 +37,11 @@ Written 28 Dec 2026, 9:30 AM PT, for whoever takes "The Eighth Note" to main.
      #2026 is on main, main's side whole.
    - Lists that every chapter adds a line to (cues, comics, courts, floors,
      friendships, `styles`, `story-sounds.test.ts`): both sides.
+
+   Chapter 7 came in as a trial, so a plain merge shows about 20 files as
+   conflicts that aren't. If #2037 moves before it merges, `git diff
+66408ee9ae <its new head>` is all there is to bring in.
+
 3. Prove the join: `git diff origin/main` must show the finale's own changes
    and nothing of chapters 6 or 7.
 4. Cut the PR's branch from main and lay that tree on it as **one commit**
@@ -105,6 +112,9 @@ and the finale". For the finale:
   tile; the goals' words balanced). With before and after pictures of
   chapters 1 and 5 at 667x375 in Spanish and Vietnamese
   (`claude/story-finale-pictures`, `results-tighter/`).
+- **Every chapter's stage card:** its goals stand a pixel closer on phones
+  held sideways (`story-map.css`), so four prizes stay above PLAY where a
+  goal takes two lines (Vietnamese at 852x393).
 - **Every story stage with waves:** where Echoes start (`apps/server/src/spire.ts`
   hooks, `story/wave-spots.ts`).
 - Shared code: `spire-court-rig.ts`, `spire-battle.ts`, `arena-scene.ts`, the
@@ -118,10 +128,16 @@ and the finale". For the finale:
 
 ## Checked, and on what
 
-On main `8ff9aea17a` + chapters 6 and 7 (trials) + the finale:
+On main `8ff9aea17a` (with #2019) + chapters 6 and 7 (trials) + the finale,
+28 December:
 
+- Build and typecheck clean.
+- The visual specs the finale touches: 506 passed, 1 failed (the last stage's
+  card, Vietnamese at 852x393, a pixel over), fixed since: 18 of 18 in six
+  languages and three sizes, on the tree without the unheard sounds.
+- The finale's comics: 50 passed. Budgets and `match-nothing-loads`: 17 passed.
 - Unit and integration: 13,199 passed, 1 failed (`friends-met`), fixed since
-  and passed by itself. Typecheck clean.
+  and passed by itself.
 - All 223 migrations on an empty database; the finale's twice.
 
 On the tree before #2019 came in: the finale's comics in six languages at
@@ -135,11 +151,9 @@ Balance (share of games won by the bot, 144 games a row): Normal T1 86%, Shh
 
 ## Still open
 
-- The build and the touched visual specs on the tree with #2019: see the last
-  comment on #320, or run them again.
+- On the tree with chapter 6 as merged and chapter 7 as in #2037: typecheck is
+  clean; for the rest see the last comment on #320, or run it again.
 - After the merge: durations of the new visual tests, from a green main run.
 - Shh judged again in the root court. No new films until the story kit has
   read the pages with all seven Keepers in 2.0, and no new page with Lumiwick,
   Cragmuff or Inkpurr until LEAD says their looks are final.
-- `finale-bump.ts`'s opening comment still says the comic isn't in
-  `comics.ts`; it is.
