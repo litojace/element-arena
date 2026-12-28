@@ -3,6 +3,13 @@ import { clamp01, ellipse, glow, hash, type G } from "../christmas-reel/kit";
 
 const INK = "#3a2a24";
 
+/** How far round a loop of `life` seconds is at `t`, 0 to 1, before 0 too (the
+ * opening shows the moments before the film's first). */
+const turnOf = (t: number, life: number) => {
+  const k = (t % life) / life;
+  return k < 0 ? k + 1 : k;
+};
+
 /** A sparkler held at (x, y): its wire, a small bright core where it burns,
  *  thin golden sparks that shoot out and fade, and embers falling. Its light
  *  is warm, never a white disc. */
@@ -44,7 +51,7 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
   for (let i = 0; i < 34; i++) {
     const life = 0.18 + 0.1 * hash(i, 6);
     const n = Math.floor((t + hash(i, 3) * life) / life);
-    const age = ((t + hash(i, 3) * life) % life) / life;
+    const age = turnOf(t + hash(i, 3) * life, life);
     const a = (hash(i * 31 + n, 4) - 0.5) * Math.PI * 2;
     const r0 = 4 + 10 * age,
       r1 = 10 + age * (24 + 30 * hash(i * 7 + n, 5));
@@ -64,7 +71,7 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
   // Embers dropping from it.
   for (let i = 0; i < 6; i++) {
     const life = 0.7;
-    const age = ((t + hash(i, 12) * life) % life) / life;
+    const age = turnOf(t + hash(i, 12) * life, life);
     const ex = tx + (hash(i, 13) - 0.5) * 20 + 6 * age,
       ey = ty + 8 + 90 * age * age;
     ellipse(g, ex, ey, 1.6, 1.6, `rgba(255,150,60,${0.85 * (1 - age)})`);

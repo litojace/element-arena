@@ -4,6 +4,9 @@
  */
 export const FPS = 30;
 export const LENGTH = 12.3;
+/** The opening before the film's 0 (s): the 2.0 Reels' own, 73 frames
+ * (scripts/instagram/reels-2-0/openings.ts OPENS, on its branch). */
+export const OPENS = 73 / FPS;
 
 /** Opens close on Auralynx's sparkler, Lumoth's eyes on it. */
 export const PULL = 0.7;

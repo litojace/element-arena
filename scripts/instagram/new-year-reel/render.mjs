@@ -5,6 +5,8 @@
 //
 // Checks on the way: STRIP="0,0.1,0.2" [BOX=x,y,w,h] [SCALE=.5] [ACROSS=6]
 // writes strip.jpg instead; AT=10.9 writes one frame, at.jpg.
+// OPENING=1 writes only the moments before the film's 0 (runup.mp4, every frame
+// a picture of its own), for the opening the 2.0 Reels' opening.ts lays over it.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -17,7 +19,7 @@ const OUT = resolve(process.argv[2] ?? "new-year-reel");
 const SONG = process.argv[3];
 /** Browsers painting at once: one a core. */
 const HANDS = 4;
-const { FPS, LENGTH, SONG_FROM } = await (async () => {
+const { FPS, LENGTH, OPENS, SONG_FROM } = await (async () => {
   const server = await createServer({
     configFile: join(HERE, "vite.config.ts"),
     server: { middlewareMode: true, ws: false },
@@ -52,7 +54,28 @@ async function open() {
 const list = (text) => text.split(",").map(Number);
 mkdirSync(OUT, { recursive: true });
 try {
-  if (process.env.AT) {
+  if (process.env.OPENING) {
+    const runup = join(OUT, "runup");
+    rmSync(runup, { recursive: true, force: true });
+    mkdirSync(runup, { recursive: true });
+    const count = Math.round(OPENS * FPS);
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: HANDS }, async () => {
+        const call = await open();
+        for (let i = next++; i < count; i = next++)
+          writeFileSync(
+            join(runup, `${String(i).padStart(3, "0")}.jpg`),
+            await call("frame", (i - count) / FPS),
+          );
+      }),
+    );
+    execFileSync("ffmpeg", [
+      ...["-y", "-loglevel", "error", "-framerate", String(FPS)],
+      ...["-i", join(runup, "%03d.jpg"), "-c", "copy"],
+      join(OUT, "runup.mp4"),
+    ]);
+  } else if (process.env.AT) {
     const call = await open();
     const what = process.env.STORY ? "story" : "frame";
     writeFileSync(

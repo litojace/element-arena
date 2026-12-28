@@ -61,6 +61,9 @@ const WORDS = "HAPPY NEW YEAR";
 /** The bursts: three small ones over the roofs, the big one, two after. */
 
 const SHOTS: { t: number; x: number; y: number; zoom: number }[] = [
+  // Before the film's 0: a little further off while the opening's window
+  // shows it, then closer as the window opens.
+  { t: -0.7, x: 290, y: 1440, zoom: 1.9 },
   { t: 0, x: 290, y: 1440, zoom: 2.0 },
   { t: PULL, x: 292, y: 1440, zoom: 2.05 },
   { t: WIDE, x: 540, y: 960, zoom: 1.0 },

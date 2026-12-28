@@ -4,13 +4,17 @@ new year"): "Auld Lang Syne", the traditional Scottish tune (public domain),
 arranged here for this film alone and played by recorded instruments.
 
     apt-get install -y fluidsynth fluid-soundfont-gm
-    python3 scripts/instagram/new-year-reel/song.py cues.json party|orchestra song.wav
+    python3 scripts/instagram/new-year-reel/song.py cues.json party|orchestra|before song.wav
 
 The soundfont is FluidR3 (MIT license, Frank Wen). The tune is laid on the
 film's own moments (cues.ts): the first line quietly while the friends light
 the fuse, a rise on the dominant as the rocket climbs, and the last line of
 the chorus with everyone in, its first beat on BURST; the last chord rings
 under the end card. A bar is BAR long, so PULL and BURST both fall on one.
+
+`before` is what plays under the Reel's opening, 73 frames before the film's 0
+(opening-sound.py puts it there): the tune's last words, "auld lang syne", as
+softly as the first line that follows.
 
 Each part is rendered alone, set to its own level (dB, while it plays), and
 summed, so the balance is measured rather than guessed.
@@ -127,6 +131,25 @@ def render(part, n, folder: Path, name) -> np.ndarray:
     rms = rms[rms > 1e-4]
     now = np.sqrt((rms[: max(1, len(rms) // 2)] ** 2).mean())
     return x * 10 ** (part["level"] / 20) / now
+
+
+OPENS = 73 / 30
+
+
+def before(s: Score):
+    """The tune's last words on the music box, over IV, V and home."""
+    s.part("music box", 10, -17.5, 0.1, reverb=0.7)
+    s.part("harp", 46, -22, -0.35, reverb=0.7)
+    s.part("warm strings", 48, -25.5, 0.2, reverb=0.7)
+    s.tune("music box", [(-9, 1.5, 0.5, "D4"), (-9, 2, 1, "D4"), (-9, 3, 1, "C4"), (-8, 0, 3, "F4")], 12, 84, 1.4)
+    s.tune("music box", [(-8, 2, 1, "A4"), (-8, 3, 1, "C5"), (-7, 0, 2, "A4")], 12, 66, 1.4)
+    for quarter, key in [(1.25, "Bb2"), (1.75, "F3"), (2, "Bb3"), (2.5, "D4"), (3, "C3"), (3.5, "Bb3")]:
+        s.note("harp", -9, quarter, 1.2, key, 72)
+    for i, key in enumerate(["F3", "C4", "F4", "A4", "C5", "A4", "F4", "C4"]):
+        s.note("harp", -8, i / 2, 1.5, key, 72 if i == 0 else 64)
+    s.note("harp", -7, 0, 2, "F3", 68)
+    for key in F[1]:
+        s.note("warm strings", -8, 0, 7, key, 60)
 
 
 KICK, SNARE, CLAP, HAT, OPEN, CRASH, TAMB, RIDE = 36, 38, 39, 42, 46, 49, 54, 51
@@ -254,7 +277,9 @@ def main():
     cues = json.loads(Path(sys.argv[1]).read_text())
     n = int(round(cues["LENGTH"] * RATE))
     s = Score(cues["BURST"])
-    {"party": party, "orchestra": orchestra}[sys.argv[2]](s)
+    if sys.argv[2] == "before":
+        s, n = Score(cues["BURST"] + OPENS), int((OPENS + 2.5) * RATE)
+    {"party": party, "orchestra": orchestra, "before": before}[sys.argv[2]](s)
     mix = np.zeros((n, 2))
     with tempfile.TemporaryDirectory() as tmp:
         for name, part in s.parts.items():
