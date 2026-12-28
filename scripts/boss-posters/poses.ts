@@ -8,6 +8,9 @@ import type { CragmuffHold } from "./page/hold-cragmuff";
 export interface PosterPose extends Omit<CutOrder, "reshape"> {
   /** The names of its parts that shine by themselves. */
   shines: string;
+  /** The names of the only parts to cut, or of those to leave out. */
+  only?: string;
+  without?: string;
   /** A Storm Twin only: where its cords, its face and its cap go. */
   held?: HeldTwin;
   /** Cragmuff and Prismell: how far down on their feet the poster looks, in degrees. */
@@ -23,6 +26,28 @@ const TWINS = {
   finer: FINER,
   shines: "^(veins|zap)",
 } as const;
+/** Asleep, and snoring so hard that its cradle rocks. */
+const SNOOZAKU = {
+  boss: "somnara",
+  design: "2.0",
+  shines: "^lamp",
+  unseen: 0.04,
+  cue: {
+    turn: -35,
+    clock: 0.6,
+    reduced: true,
+    windKind: "whale-song",
+    windup: 1,
+  },
+} as const;
+/** One of the dreams out of its net, as large as if it were a boss. */
+const dream = (name: string, turn: number, view: number): PosterPose => ({
+  ...SNOOZAKU,
+  finer: 3,
+  cue: { ...SNOOZAKU.cue, turn },
+  shown: `^${name}_${view}$`,
+  only: `^${name}`,
+});
 /** The breath before Twin Rush: brows down, teeth set, cords drawn in. */
 const ABOUT_TO_RUSH = { windKind: "twin-rush", windup: 0.9 };
 
@@ -119,6 +144,24 @@ export const POSES: Record<string, PosterPose> = {
       cap: -16,
     },
   },
+  snoozaku: {
+    ...SNOOZAKU,
+    finer: FINER,
+    shown:
+      "^(moon|horn|cap|lamp|eyes|mouth)_1(_|$)|^cloud[BF]_1_calm|^net_1_.*_1$|^bob$",
+    without: "^(sheep|fish|boat|zed|star|lampglow)",
+  },
+  // Seen from ahead, its hammock off its horns: the poster casts it.
+  "snoozaku-cast": {
+    ...SNOOZAKU,
+    finer: FINER,
+    cue: { ...SNOOZAKU.cue, turn: 0 },
+    shown: "^(moon|cap|lamp|eyes|mouth)_0(_|$)|^cloud[BF]_0_calm|^bob$",
+    without: "^(sheep|fish|boat|zed|star|lampglow|net)",
+  },
+  "dream-sheep": dream("sheep", 35, 1),
+  "dream-fish": dream("fish", 0, 0),
+  "dream-boat": dream("boat", 0, 0),
 };
 // Drafts: his poster with the stern head, reared up and with all hooves down.
 POSES["cragmuff-stern"] = { ...POSES.cragmuff, ram: { stern: true } };

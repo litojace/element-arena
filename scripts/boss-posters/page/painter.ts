@@ -8,7 +8,7 @@ import { NOISE } from "./glsl/noise";
 import { SOLIDS } from "./glsl/solids";
 import { blank, context } from "./canvas";
 import { eyeOf, seer, type Picture, type Poster, type Vec } from "./poster";
-import { bossSheets } from "./sheets";
+import { bossSheets, MOST } from "./sheets";
 import { bossUniforms, grounded, stand } from "./standing";
 
 const HEAD = `#version 300 es
@@ -192,14 +192,14 @@ export async function paintPoster(
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.uniform1i(gl.getUniformLocation(made, name), unit);
     };
-    [0, 1].forEach((i) => {
+    for (let i = 0; i < MOST; i++) {
       const t = bossTextures[i] ?? bossTextures[0];
       put(`uBoss${i}`, t.boss, i * 2);
       put(`uForm${i}`, t.form, i * 2 + 1);
-    });
+    }
     if (made === finish) {
-      put("uColor", color, 4);
-      put("uThing", thing, 5);
+      put("uColor", color, MOST * 2);
+      put("uThing", thing, MOST * 2 + 1);
     }
     gl.uniform1i(gl.getUniformLocation(made, "uBosses"), sheets.length);
     setUniforms(gl, made, {

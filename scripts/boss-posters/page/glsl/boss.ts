@@ -1,10 +1,20 @@
+import { MOST } from "../sheets";
+
+/** `i == 0 ? of(0) : i == 1 ? …`: a sampler can only be named, not counted to. */
+const which = (of: (i: number) => string) =>
+  Array.from({ length: MOST - 1 }, (_, i) => `i == ${i} ? ${of(i)} : `).join(
+    "",
+  ) + of(MOST - 1);
+const named = (name: string) =>
+  Array.from({ length: MOST }, (_, i) => `${name}${i}`).join(", ");
+
 /**
  * The boss in its scene: a picture standing in the world at a place, a size
  * and a tilt. The scene can ask what a ray sees of it (a mirror does), and it
  * takes the scene's light on a form worked out from its outline.
  */
 export const BOSS = /* glsl */ `
-#define BOSSES 2
+#define BOSSES ${MOST}
 uniform int uBosses;
 uniform vec3 uBossAt[BOSSES];
 /** From its middle to its right edge and to its top edge. */
@@ -13,12 +23,12 @@ uniform vec3 uBossUp[BOSSES];
 /** How far its foot comes toward us on the floor (x). */
 uniform vec2 uBossDeep[BOSSES];
 /** How far its hem hangs under the middle of its foot, in 64 places along it. */
-uniform vec4 uHem[32];
-uniform sampler2D uBoss0, uBoss1, uForm0, uForm1;
+uniform vec4 uHem[BOSSES * 16];
+uniform sampler2D ${named("uBoss")}, ${named("uForm")};
 
-vec4 bossPixel(int i, vec2 uv) { return i == 0 ? texture(uBoss0, uv) : texture(uBoss1, uv); }
+vec4 bossPixel(int i, vec2 uv) { return ${which((i) => `texture(uBoss${i}, uv)`)}; }
 /** Its outline blurred a little, blurred a lot, and where it shines. */
-vec4 bossForm(int i, vec2 uv) { return i == 0 ? texture(uForm0, uv) : texture(uForm1, uv); }
+vec4 bossForm(int i, vec2 uv) { return ${which((i) => `texture(uForm${i}, uv)`)}; }
 
 float hemAt(int i, float x) {
   float at = clamp(x * 64.0 - 0.5, 0.0, 63.0); int a = int(at), b = min(a + 1, 63);

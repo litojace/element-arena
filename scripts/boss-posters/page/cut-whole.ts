@@ -44,10 +44,37 @@ async function reshapeFor({ boss, held, seen, ram }: PosterPose) {
   if (!hold) throw new Error(`${boss}: nothing paints it from ${seen} degrees`);
   return (design: object) => hold(design, seen, ram);
 }
+/** Two pictures of one size, cut to where the first is painted. */
+function trimmed(painted: HTMLCanvasElement, other: HTMLCanvasElement) {
+  const { width, height } = painted,
+    { data } = context(painted).getImageData(0, 0, width, height);
+  let [left, top, right, bottom] = [width, height, 0, 0];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (data[(y * width + x) * 4 + 3]) {
+        left = Math.min(left, x);
+        right = Math.max(right, x + 1);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y + 1);
+      }
+  if (right <= left) throw new Error("trimmed: nothing is painted on it");
+  return [painted, other].map((from) => {
+    const cut = blank(right - left, bottom - top);
+    context(cut).drawImage(from, -left, -top);
+    return cut;
+  });
+}
 export async function cutWhole(pose: PosterPose) {
+  const kept = new RegExp(pose.only ?? ""),
+    dropped = pose.without ? new RegExp(pose.without) : undefined;
   const reshape = (await reshapeFor(pose)) as Reshape,
     parts = (await cutBoss({ ...pose, reshape })).filter(
-      (p) => !p.glows && p.part !== SHADE && p.part !== HAZE,
+      (p) =>
+        !p.glows &&
+        p.part !== SHADE &&
+        p.part !== HAZE &&
+        kept.test(p.part) &&
+        !dropped?.test(p.part),
     ),
     shining = new RegExp(pose.shines),
     images = await Promise.all(parts.map((p) => load(p.url))),
@@ -66,9 +93,13 @@ export async function cutWhole(pose: PosterPose) {
     c.fillRect(0, 0, width, height);
     context(shines).drawImage(own, 0, 0);
   });
+  // One part of a boss is small in the whole boss's frame.
+  const [own, light] = pose.only
+    ? trimmed(boss, shines)
+    : ([boss, shines] as const);
   return {
-    boss: boss.toDataURL(),
-    shines: shines.toDataURL(),
-    size: [width, height],
+    boss: own.toDataURL(),
+    shines: light.toDataURL(),
+    size: [own.width, own.height],
   };
 }

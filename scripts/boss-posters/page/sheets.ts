@@ -1,6 +1,8 @@
 // A boss's cutout and what the light needs to know of it.
 import { blank, context } from "./canvas";
 
+/** The most cutouts a picture can hold: each takes two of a shader's 16 textures. */
+export const MOST = 5;
 export interface Sheet {
   boss: HTMLCanvasElement;
   /** Red: its outline blurred a little; green: a lot; blue: where it shines. */

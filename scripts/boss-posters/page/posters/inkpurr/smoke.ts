@@ -5,7 +5,7 @@ import type { See, Vec } from "../../poster";
 const PALE = "214 206 255",
   WHITE = "240 236 255",
   SPARK = "255 176 84";
-type Spot = { x: number; y: number };
+export type Spot = { x: number; y: number };
 type Seen = Spot & { unit: number };
 /** The flame from its outside in: how long, how high, its color. */
 const FLAME = [

@@ -3,7 +3,7 @@
 // so nobody floats.
 import { context, blank } from "./canvas";
 import type { Eye, Picture, Stood, Vec } from "./poster";
-import type { Sheet } from "./sheets";
+import { MOST, type Sheet } from "./sheets";
 
 /** A boss's place, and the ways to its right and top edges. */
 export interface Standing {
@@ -86,16 +86,21 @@ const inFours = (list: number[]) =>
   Array.from({ length: list.length / 4 }, (_, i) =>
     list.slice(i * 4, i * 4 + 4),
   );
-/** The bosses' places, as the shaders read them: always two. */
+/** The bosses' places, as the shaders read them: always MOST. */
 export function bossUniforms({ bosses }: Picture, sheets: Sheet[], eye: Eye) {
-  const two = <T>(of: (b: Stood, sheet: Sheet) => T) =>
-      [0, Math.min(1, bosses.length - 1)].map((i) => of(bosses[i], sheets[i])),
-    stood = two((b, sheet) => stand(b, sheet, eye));
+  if (bosses.length > MOST)
+    throw Error(`${bosses.length} cutouts in one picture: the most is ${MOST}`);
+  const each = <T>(of: (b: Stood, sheet: Sheet) => T) =>
+      Array.from({ length: MOST }, (_, i) => {
+        const k = Math.min(i, bosses.length - 1);
+        return of(bosses[k], sheets[k]);
+      }),
+    stood = each((b, sheet) => stand(b, sheet, eye));
   return {
     uBossAt: stood.map((b) => b.at),
     uBossRight: stood.map((b) => b.right),
     uBossUp: stood.map((b) => b.up),
-    uBossDeep: two((b) => [b.stands?.foot?.deep ?? 0, 0]),
-    uHem: two(hemOf).flatMap(inFours),
+    uBossDeep: each((b) => [b.stands?.foot?.deep ?? 0, 0]),
+    uHem: each(hemOf).flatMap(inFours),
   };
 }
