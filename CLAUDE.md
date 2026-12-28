@@ -708,12 +708,19 @@ retired boss: never delete or rewrite boss code as "old" by its id
 | id            | Boss                   |
 | ------------- | ---------------------- |
 | `grumblecrag` | Cragmuff               |
-| `tidewyrm`    | Tidelotl               |
+| `tidewyrm`    | Crabalot (2.0)         |
 | `gloomshade`  | Inkpurr (Lantern Yard) |
 | `somnara`     | Snoozaku               |
 | `prismatail`  | Prismell               |
 | `emberwing`   | Lumiwick               |
 | `storm-twins` | Storm Twins            |
+
+Tidelotl became Crabalot with 2.0 (owner, 28 Dec). Apps 1.x and 2.0 share one
+server, so the server, the database and `packages/shared` keep "Tidelotl", and
+only the 2.0 app and the website show the new name
+(`packages/shared/src/boss-shown-names.ts`). Don't "fix" the old one. In the app
+a boss's name comes from `bossName()` (`raid-words.ts`), and other words from
+the shared data or the server go through `shownBossWords()`.
 
 Renaming the ids needs a migration on player data: ask the owner first.
 

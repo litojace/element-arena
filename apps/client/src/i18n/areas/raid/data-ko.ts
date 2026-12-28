@@ -330,7 +330,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1": "썰물",
   "raid.chapter.tidewyrm.1.objective": "잠수는 섬으로 유도. 낮은 파도는 점프.",
   "raid.chapter.tidewyrm.1.detail":
-    "물결이 따라오면 섬으로 끌고 가서 내려와요. Tidelotl이 땅에서 떠올라 좌초하면 마음껏 때려요. 낮은 파도는 점프, 거품은 사이로 빠져요.",
+    "물결이 따라오면 섬으로 끌고 가서 내려와요. Crabalot이 땅에서 떠올라 좌초하면 마음껏 때려요. 낮은 파도는 점프, 거품은 사이로 빠져요.",
   "raid.chapter.tidewyrm.2": "물때가 바뀌어요",
   "raid.chapter.tidewyrm.2.objective": "섬을 나눠요. 갇힌 팀원을 꺼내요.",
   "raid.chapter.tidewyrm.2.detail":
@@ -529,7 +529,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.wombolder": "Cragmuff를 기둥에 밀어붙이면 그로기 +25.",
   "raid.perk.grumblecrag.pangrove":
     "땅속에 있는 동안 (땅굴) 바위 연사가 머리 위로 지나가요.",
-  "raid.perk.tidewyrm.voltkit": "좌초한 Tidelotl을 때리면 그로기가 더 쌓여요.",
+  "raid.perk.tidewyrm.voltkit": "좌초한 Crabalot을 때리면 그로기가 더 쌓여요.",
   "raid.perk.tidewyrm.cindrake": "거품 감옥 옆에 착지하면 한 방에 터져요.",
   "raid.perk.tidewyrm.tidefin":
     "분신이 있는 동안 잠수 물결이 나 대신 분신을 쫓아요.",
@@ -539,11 +539,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "폭발 착탄 지점의 거품을 전부 터뜨려요. 거품 감옥도요.",
   "raid.perk.tidewyrm.glacelle":
-    "좌초한 Tidelotl 위에 피우면 2초 더 얼려 둬요.",
+    "좌초한 Crabalot 위에 피우면 2초 더 얼려 둬요.",
   "raid.perk.tidewyrm.pangrove":
-    "좌초한 Tidelotl에게 혀로 달라붙으면 그로기가 더 쌓여요.",
+    "좌초한 Crabalot에게 혀로 달라붙으면 그로기가 더 쌓여요.",
   "raid.perk.tidewyrm.mossloth":
-    "좌초한 Tidelotl 곁에서 새싹이 터지면 좌초가 1초 늘어요.",
+    "좌초한 Crabalot 곁에서 새싹이 터지면 좌초가 1초 늘어요.",
   "raid.perk.gloomshade.voltkit":
     "피뢰침 주위 땅을 밝혀 진짜 그림자를 보여 줘요.",
   "raid.perk.gloomshade.lumoth":
@@ -716,11 +716,11 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.splashdown": "첨벙 착수",
   "raid.reward.splashdown.description": "등 뒤로 파도가 솟아 물보라로 부서져요",
   "raid.reward.splashdown.goal":
-    "업적: 한 번의 도전에서 Tidelotl 4번 좌초시키기",
+    "업적: 한 번의 도전에서 Crabalot 4번 좌초시키기",
   "raid.reward.flash-flood": "돌발 홍수",
   "raid.reward.lone-current": "고독한 해류",
   "raid.reward.shipwright": "배 목수",
-  "raid.reward.shipwright.goal": "Tidelotl 30번 좌초시키기 (승패 상관없이)",
+  "raid.reward.shipwright.goal": "Crabalot 30번 좌초시키기 (승패 상관없이)",
   "raid.reward.lightbringer": "빛을 가져오는 자",
   "raid.reward.dusk-colors": "황혼의 산책자",
   "raid.reward.moonlit-skin": "달빛 방랑자",

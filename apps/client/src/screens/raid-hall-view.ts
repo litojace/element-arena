@@ -72,6 +72,7 @@ import {
   raidPerk,
   rewardDescription,
   rewardGoal,
+  bossName,
 } from "../raid-words";
 
 export type RaidTab = "party" | "attacks" | "rewards" | "guide";
@@ -212,9 +213,9 @@ export function startState(view: RaidView, d: RaidData) {
   const size = Math.max(1, d.party.length);
   const play: RaidView["play"] = size > 1 ? "party" : view.play;
   const reason = !b.playable
-    ? t("raid.start.soon", { boss: b.name })
+    ? t("raid.start.soon", { boss: bossName(b.id) })
     : !raidUnlocked(d.progress, view.boss)
-      ? t("raid.start.locked", { boss: b.name })
+      ? t("raid.start.locked", { boss: bossName(b.id) })
       : d.inRoom
         ? t("raid.start.inRoom")
         : !d.leader
@@ -286,7 +287,7 @@ function bossCard(id: RaidBossId, d: RaidData) {
         : tag(t("raid.card.new"), "new");
   const tricks = bossTricks(id).slice(0, 3);
   const label = t("raid.card.label", {
-    boss: b.name,
+    boss: bossName(b.id),
     stars: t(b.stars === 1 ? "raid.stars.one" : "raid.stars.other", {
       n: b.stars,
     }),
@@ -299,10 +300,8 @@ function bossCard(id: RaidBossId, d: RaidData) {
           ? clearText
           : t("raid.card.state.new"),
   });
-  // Snoozaku's wider painting keeps its nightcap and body inside the gallery
-  // card at both sizes. Room banners still use their portrait assets.
   const art = raidPortraitImage(id);
-  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(b.name)}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
+  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(bossName(b.id))}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
 }
 
 /* -------------------------------------------------------------- hall */
@@ -380,7 +379,7 @@ function stage(id: RaidBossId) {
   const f = BOSS_FRAMES[id];
   const art = raidSplashImage(id, true);
   const vars = `--el:${b.color};--cx:${f.body[0]};--cy:${f.body[1]};--fx:${f.face[0]};--fy:${f.face[1]};--fz:${f.zoom}`;
-  return `<section class="ui-split-stage rh-stage" style="${vars}" aria-label="${esc(b.name)}"><span class="rh-poster">${art}</span><div class="rh-stage-info"><span class="rh-row">${elementTag(b.element)}${stars(b.stars)}</span><b class="rh-stage-name">${esc(b.name)}</b><small class="ui-note rh-stage-line">${esc(bossEpithet(id))}</small><p class="rh-win"><span class="ui-kicker">${esc(t("raid.stage.howToWin"))}</span><b>${esc(bossSignature(id))}</b></p></div></section>`;
+  return `<section class="ui-split-stage rh-stage" style="${vars}" aria-label="${esc(bossName(b.id))}"><span class="rh-poster">${art}</span><div class="rh-stage-info"><span class="rh-row">${elementTag(b.element)}${stars(b.stars)}</span><b class="rh-stage-name">${esc(bossName(b.id))}</b><small class="ui-note rh-stage-line">${esc(bossEpithet(id))}</small><p class="rh-win"><span class="ui-kicker">${esc(t("raid.stage.howToWin"))}</span><b>${esc(bossSignature(id))}</b></p></div></section>`;
 }
 function seat(s: RaidSeat, i: number) {
   const sub = s.me
@@ -433,7 +432,7 @@ export function raidRewardPreview(
       ? { title: r.name, champion: d.me.character, name: d.me.name }
       : { cosmetic: r.id, champion: d.me.character, stars },
     kicker: t("raid.preview.kicker", {
-      boss: r.boss ? b.name : t("raid.preview.everyBoss"),
+      boss: r.boss ? bossName(b.id) : t("raid.preview.everyBoss"),
     }),
     name: g.name,
     kind: title ? t("raid.preview.title") : facts!.kind,
@@ -477,7 +476,7 @@ export function playHow(view: RaidView, d: RaidData) {
       `<li${revive ? "" : ' class="is-warning"'}>${esc(t(revive ? "raid.playHow.solo.revive" : "raid.solo.noRevive"))}</li>`,
       `<li>${esc(t("raid.playHow.solo.pause"))}</li>`,
     ].join("");
-    return `<section class="rh-how is-solo" data-raid-how="solo"><span class="ui-kicker">${esc(t("raid.play.solo"))}</span><b class="rh-how-title">${esc(t("raid.playHow.solo.title", { boss: b.name }))}</b><ul class="rh-how-rules">${rules}</ul></section>`;
+    return `<section class="rh-how is-solo" data-raid-how="solo"><span class="ui-kicker">${esc(t("raid.play.solo"))}</span><b class="rh-how-title">${esc(t("raid.playHow.solo.title", { boss: bossName(b.id) }))}</b><ul class="rh-how-rules">${rules}</ul></section>`;
   }
   const seats = raidSeats(d);
   const rules = (
@@ -498,10 +497,10 @@ function partyTab(view: RaidView, d: RaidData) {
   const tricks = bossTricks(view.boss);
   return `${playHow(view, d)}
 <p class="ui-note rh-status" role="status">${esc(view.status)}</p>
-<div class="rh-section"><h3 class="ui-h">${esc(t("raid.picks.title"))}</h3><small class="ui-note">${esc(t("raid.picks.note", { boss: b.name }))}</small></div>
+<div class="rh-section"><h3 class="ui-h">${esc(t("raid.picks.title"))}</h3><small class="ui-note">${esc(t("raid.picks.note", { boss: bossName(b.id) }))}</small></div>
 <div class="rh-picks">${tricks.map((x) => `<div class="rh-pick">${fighterChip(x.character, 40)}<span><b>${esc(CHARACTERS[x.character].name)}</b><small class="ui-note">${esc(t("raid.picks.line", { skill: x.skill, text: x.text }))}</small></span></div>`).join("")}</div>
 <div class="rh-section rh-strip-head"><h3 class="ui-h">${esc(t("raid.attacks.title"))}</h3><small class="ui-note">${esc(t("raid.attacks.note"))}</small></div>
-<div class="rh-strip" role="group" aria-label="${esc(t("raid.attacks.label", { boss: b.name }))}">${raidAttacksOf(
+<div class="rh-strip" role="group" aria-label="${esc(t("raid.attacks.label", { boss: bossName(b.id) }))}">${raidAttacksOf(
     view.boss,
   )
     .map(
@@ -519,7 +518,7 @@ function attacksTab(view: RaidView) {
   const big = pick
     ? `<div class="rh-attack-big" aria-live="polite"><span class="rh-attack-art">${attackIcon(pick)}</span><span class="rh-attack-big-text"><b class="ui-h">${esc(attackName(pick))}</b><p class="ui-note">${esc(attackSummary(pick))}</p><p class="rh-attack-tip"><span class="ui-kicker">${esc(t("raid.attacks.howTo"))}</span>${esc(attackTip(pick))}</p></span></div>`
     : "";
-  return `${big}<div class="rh-attacks" role="group" aria-label="${esc(t("raid.attacks.label", { boss: b.name }))}">${raidAttacksOf(
+  return `${big}<div class="rh-attacks" role="group" aria-label="${esc(t("raid.attacks.label", { boss: bossName(b.id) }))}">${raidAttacksOf(
     view.boss,
   )
     .map(
@@ -577,7 +576,7 @@ function bossMarkup(view: RaidView, d: RaidData) {
       label,
       selected: view.tab === id,
     })),
-    b.name,
+    bossName(b.id),
     "raid-tab",
   );
   const body = {
@@ -619,8 +618,8 @@ function bossMarkup(view: RaidView, d: RaidData) {
     ),
   );
   // The page's title is the boss's name: a narrow phone has no stage.
-  const head = raidMasthead(view, { title: b.name, middle: tabRow });
-  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(b.name)}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color};--rs:var(--boss)">${head}${stage(view.boss)}<div class="ui-split-main"><div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
+  const head = raidMasthead(view, { title: bossName(b.id), middle: tabRow });
+  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(bossName(b.id))}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color};--rs:var(--boss)">${head}${stage(view.boss)}<div class="ui-split-main"><div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
 }
 
 /** The whole screen: the hall, or one boss's page. */

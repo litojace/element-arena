@@ -348,7 +348,7 @@ export const raidData = {
   "raid.chapter.tidewyrm.1.objective":
     "Lead the dive onto an island. Jump the low wave.",
   "raid.chapter.tidewyrm.1.detail":
-    "When a ripple follows you, walk it onto an island and step off: Tidelotl surfaces stranded on dry land, open to attack. Jump the low waves and weave through bubbles.",
+    "When a ripple follows you, walk it onto an island and step off: Crabalot surfaces stranded on dry land, open to attack. Jump the low waves and weave through bubbles.",
   "raid.chapter.tidewyrm.2": "Turning Tide",
   "raid.chapter.tidewyrm.2.objective":
     "Share the islands. Pop trapped friends out.",
@@ -557,7 +557,7 @@ export const raidData = {
   "raid.perk.grumblecrag.pangrove":
     "Underground (Tunnel), Rock Volley sails over you.",
   "raid.perk.tidewyrm.voltkit":
-    "Hits on a stranded Tidelotl add extra stagger.",
+    "Hits on a stranded Crabalot add extra stagger.",
   "raid.perk.tidewyrm.cindrake":
     "Landing beside a Bubble Prison pops it in one go.",
   "raid.perk.tidewyrm.tidefin":
@@ -568,11 +568,11 @@ export const raidData = {
   "raid.perk.tidewyrm.pyranda":
     "Pops every bubble where its blasts land, Bubble Prisons included.",
   "raid.perk.tidewyrm.glacelle":
-    "Blooming on a stranded Tidelotl freezes it there 2 seconds longer.",
+    "Blooming on a stranded Crabalot freezes it there 2 seconds longer.",
   "raid.perk.tidewyrm.pangrove":
-    "Latching onto a stranded Tidelotl adds extra stagger.",
+    "Latching onto a stranded Crabalot adds extra stagger.",
   "raid.perk.tidewyrm.mossloth":
-    "A seedling going off by a stranded Tidelotl keeps it stranded 1 second longer.",
+    "A seedling going off by a stranded Crabalot keeps it stranded 1 second longer.",
   "raid.perk.gloomshade.voltkit":
     "Lights the ground round the rod, showing true shadows.",
   "raid.perk.gloomshade.lumoth":
@@ -759,11 +759,11 @@ export const raidData = {
   "raid.reward.splashdown": "Splashdown",
   "raid.reward.splashdown.description":
     "A wave rises and crashes in a burst of spray behind you",
-  "raid.reward.splashdown.goal": "Feat: strand Tidelotl 4 times in one run",
+  "raid.reward.splashdown.goal": "Feat: strand Crabalot 4 times in one run",
   "raid.reward.flash-flood": "Flash Flood",
   "raid.reward.lone-current": "Lone Current",
   "raid.reward.shipwright": "Shipwright",
-  "raid.reward.shipwright.goal": "Strand Tidelotl 30 times (wins and losses)",
+  "raid.reward.shipwright.goal": "Strand Crabalot 30 times (wins and losses)",
   "raid.reward.lightbringer": "Lightbringer",
   "raid.reward.dusk-colors": "Duskwalker",
   "raid.reward.moonlit-skin": "Moonlit Wanderer",

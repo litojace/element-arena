@@ -294,6 +294,17 @@ source on 27 Dec. Check every import before deleting: 2.0 still uses parts of th
 - **Scripts that set version 1 beside 2.0:** `compare-sheet.ts`, `polished-sheet.ts`,
   `today.ts` and the "today" rows of the others in `scripts/champion-redesign/`.
 
+- **Tidelotl's old name.** 2.0 shows Crabalot (owner, 28 Dec), but the server and
+  `packages/shared` keep "Tidelotl", since apps 1.x play on the same server and look
+  some of its lines up by their English. When 1.x is retired, in one change: rename it
+  in `packages/shared` and `apps/server`; add one migration for the rows
+  (`arena_raid_bosses.name`, `arena_titles` with its descriptions, the achievements'
+  descriptions, and "Tidelotl's Bestie" wherever a player holds or wears it; look for
+  others first); keep the old title's name in `RENAMED_TITLES` (`title-tier.ts`), as
+  Wingbreaker's is; then delete `boss-shown-names.ts`, its uses, its test and
+  `scripts/rename-boss/`. Until then, run `npx tsx scripts/rename-boss/apply.ts` again
+  after each time main joins 2.0.
+
 ## Tools
 
 - `motion-strips.ts` films every move from the rig, today above and new below;

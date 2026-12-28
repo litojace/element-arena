@@ -6,6 +6,7 @@
  * without them in its language files (i18n/areas/story/c<n>-en.ts…) fails
  * to compile here.
  */
+import { shownBossWords } from "../../../../packages/shared/src/boss-shown-names";
 import {
   beingRead,
   hearStoryLine,
@@ -17,7 +18,7 @@ import { t } from "../i18n";
 /** A server message in the player's language, when it is a story line. */
 export function storyLine(message: string): string {
   const key = storyLineKey(message);
-  return key ? t(`story.line.${key}`) : message;
+  return key ? t(`story.line.${key}`) : shownBossWords(message);
 }
 
 /** The last story line heard, and the room's time it was first seen. */

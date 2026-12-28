@@ -85,15 +85,15 @@ describe("Nobody Leaves on the HUD", () => {
   it("reads SAFE AND SOUND once the king sits on the fifth island", () => {
     const { a, view } = phase();
     a.raid.story!.rescue!.king = undefined;
-    expect(view().title).toBe("TIDELOTL · PANICKING");
+    expect(view().title).toBe("CRABALOT · PANICKING");
     a.raid.story!.rescue!.islandAt = a.time;
-    expect(view().title).toBe("TIDELOTL · SAFE AND SOUND");
+    expect(view().title).toBe("CRABALOT · SAFE AND SOUND");
   });
 
   it("reads PANICKING and the phase's line, then whom to pop", () => {
     const { a, seal, view } = phase();
     seal(1200, 300);
-    expect(view().title).toBe("TIDELOTL · PANICKING");
+    expect(view().title).toBe("CRABALOT · PANICKING");
     expect(view().cue).toBe(STORY_LINES.c2TideOut);
     a.time += 3.1;
     expect(view().cue).toBe("Friend is trapped — pop the bubble: three hits!");

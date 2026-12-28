@@ -40,9 +40,9 @@ const lines: Lines<typeof storyC2> = {
     "おまけに海がずっと揺れていてね。お茶がこぼれてしまう。",
   "story.ch2.opening.decree": "王家のおふれ：\n満潮にせよ。いますぐ。",
   "story.ch2.opening.sameSeal":
-    "それ、Tidelotlの印だよ。こういうの、どの井戸にも流してるんだ。",
+    "それ、Crabalotの印だよ。こういうの、どの井戸にも流してるんだ。",
   "story.ch2.opening.keeper":
-    "Tidelotlがここのキーパー。この土地の音、「レ」を守ってる。",
+    "Crabalotがここのキーパー。この土地の音、「レ」を守ってる。",
   "story.ch2.opening.sulks":
     "あの子がすねると、海全部がすねる。今週なんて、自分で王さまになった。",
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
@@ -66,7 +66,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.allOfThem":
     "ひとつ残らずそろったわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。",
   "story.ch2.pearls.offAlone":
-    "真珠は完了。Tidelotlに会いに行ってくる。ひとりで！",
+    "真珠は完了。Crabalotに会いに行ってくる。ひとりで！",
   "story.ch2.wreck.theScroll":
     "沖は流れが強くてね。戻ってきたのは、えっと…巻物を取りに。",
   "story.ch2.wreck.youHaveIt": "巻物なら、ずっと手に持ってるよ。",
@@ -92,11 +92,11 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.together":
     "いい手合わせだった。一緒にすべろう。Puddleには内緒ね。",
   "story.ch2.ice.theWayDown":
-    "すべり台は葦の原まで続いていた。Tidelotlの神殿のすぐ近くだ。",
-  "story.ch2.ice.notMean": "Tidelotlはね、意地悪なんじゃないんだよ。",
+    "すべり台は葦の原まで続いていた。Crabalotの神殿のすぐ近くだ。",
+  "story.ch2.ice.notMean": "Crabalotはね、意地悪なんじゃないんだよ。",
   "story.ch2.ice.floods": "いつも浜を水びたしにするから、誰もいられないの。",
   "story.ch2.ice.alone":
-    "それで、みんな行っちゃった。今はTidelotlひとりぼっち。クールじゃないよね。",
+    "それで、みんな行っちゃった。今はCrabalotひとりぼっち。クールじゃないよね。",
   "story.ch2.reeds.snoring": "待って。このコケ…いびきかいてる？",
   "story.ch2.reeds.theNote":
     "コケにメモが留めてある。「手合わせの約束、まだじゃぞ。Terradon」",
@@ -109,7 +109,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.bubbles.myFace":
     "わたしと同じ顔だ。中身は、ずいぶん失礼みたいだけど。",
   "story.ch2.bubbles.learned":
-    "Tidelotlのそばに長くいすぎて、泡の技を覚えちゃったんだね。",
+    "Crabalotのそばに長くいすぎて、泡の技を覚えちゃったんだね。",
   "story.ch2.bubbles.watch":
     "で、あっちは、もうひとりの自分か。でも、こっちのほうが速い。見てて。",
   "story.ch2.bubbles.littleHelp": "…うん。ちょっと、手を貸してくれる？",
@@ -124,9 +124,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.nowTwo": "…あれ。なんでふたりになってるの？",
   "story.ch2.marsh.see": "ほらみろ。\nよけいひどくなったぞ。",
   "story.ch2.marsh.leftTwo":
-    "手合わせをするとエコーが残る。今のはふたり。Tidelotlも半分は正しいね。",
+    "手合わせをするとエコーが残る。今のはふたり。Crabalotも半分は正しいね。",
   "story.ch2.practice.iceRoad":
-    "Glacelleが水の上に氷の道を作った。Tidelotlの神殿まで続く道だ。",
+    "Glacelleが水の上に氷の道を作った。Crabalotの神殿まで続く道だ。",
   "story.ch2.practice.halt": "止まれ！…ちがう。止まれ！…もっと低く。止まれ。",
   "story.ch2.practice.itsPracticing": "…練習してる。",
   "story.ch2.practice.nobodyLaugh": "笑っちゃだめだよ。",
@@ -171,14 +171,14 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.longerSlide":
-    "ふたりで行って。わたしは残って、Tidelotlにもっと長いすべり台を作るから。",
+    "ふたりで行って。わたしは残って、Crabalotにもっと長いすべり台を作るから。",
   "story.ch2.night.comeBack": "王の命令である：帰ってこい！…おねがい。",
   "story.ch2.night.coming": "…来る？",
   "story.keeper.panicking": "{title} · 大パニック",
   "story.keeper.atPeace": "{title} · もう安心",
-  "story.encore.c2-t8": "Tidelotlの攻撃が50%強くなる。",
+  "story.encore.c2-t8": "Crabalotの攻撃が50%強くなる。",
   "story.win.c2-t8":
-    "Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。",
+    "Crabalotを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。",
   "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
   "story.line.c2TidefinHoldStill": "Tidefin：そのまま攻撃連打！今行くよ！",
   "story.line.c2GlacelleHoldStill": "Glacelle：そのまま攻撃連打。まかせて。",
@@ -188,7 +188,7 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2TidefinOut": "Tidefin：出られた！ありがと！",
   "story.line.c2GlacelleOut": "Glacelle：中、寒かった。ありがとう。",
   "story.line.c2Again": "Tidefin：もう一回。もっと速く。",
-  "story.line.c2TideBack": "Tidelotlが、潮を戻してくれた。",
+  "story.line.c2TideBack": "Crabalotが、潮を戻してくれた。",
   "story.name.c2-t1": "はじめまして、速いね",
   "story.name.c2-t2": "潮より先に真珠を",
   "story.name.c2-t3": "速い流れ",
@@ -209,7 +209,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t8":
     "王さまはみんなを追い出したがってる。残って、わけを確かめよう。",
   "story.sofar.c2.one":
-    "Tidelotlは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。",
+    "Crabalotは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。",
   "story.sofar.c2.two": "揺れの元は海じゃない。古いメモいわく、庭師に聞け。",
 };
 export default lines;

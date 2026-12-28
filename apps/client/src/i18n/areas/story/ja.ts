@@ -85,7 +85,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "ステージのギミックを敵に{n}回当てる",
   "story.goal.dodgeBorrowed": "隊長が覚えた技に一度も当たらない",
   "story.goal.pillars.grumblecrag": "Cragmuffの突進を{n}回、柱に誘導する",
-  "story.goal.pillars.tidewyrm": "Tidelotlを島に{n}回座礁させる",
+  "story.goal.pillars.tidewyrm": "Crabalotを島に{n}回座礁させる",
   "story.goal.pillars.gloomshade": "自分でランタンを{n}回灯し直す",
   "story.goal.pillars.somnara": "自分で正しいルーンを{n}回踏む",
   "story.goal.pillars.prismatail": "シールドを砕く光を{n}回つなぐ",
@@ -93,7 +93,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "自分の極性の記号を{n}回打ち消す",
   "story.goal.feat.grumblecrag":
     "Cragmuffの突進を全部、柱に誘導する（3回以上）",
-  "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
+  "story.goal.feat.tidewyrm": "Crabalotを4回座礁させる",
   "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
   "story.goal.feat.prismatail": "シールドを8秒以内に砕く（3回）",
