@@ -2325,6 +2325,7 @@ export class FighterRig {
         ambient: pose.ambient !== false,
         plain: pose.plain,
         held,
+        stillScene: this.skinMoment.lit,
         mount,
         facing: dir,
         flat: this.groundFlat,
