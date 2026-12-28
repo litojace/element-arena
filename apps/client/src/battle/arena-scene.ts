@@ -102,6 +102,7 @@ import {
   arenaClock,
   drawArenaLive,
   drawComboMark,
+  drawnAsChampion,
   fighterDepth,
   type LookedFighter,
   lookOf,
@@ -563,7 +564,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const laid =
       court && !raid ? kit.courtLayoutKey(court, layout ?? ARENAS[court]) : "";
     const id = spire
-      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}`
+      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}${spire.story ? "-story" : ""}`
       : court
         ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;
@@ -574,7 +575,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return this.groundOf(
       s.arena ?? "classic",
       !!s.raid,
-      kit.spireCourtView(s.raid),
+      kit.spireCourtView(s.raid, s.story?.stageId),
       layoutOf(s),
     );
   }
@@ -1092,6 +1093,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const pet of this.pets.values()) if (!pet.ready) return false;
     return true;
   }
+  /** A story's bodies that aren't champions have their art (story/bodies/). */
+  bodiesReady(s: Snapshot) {
+    return kit.bodiesReady(this, s);
+  }
   /**
    * How far this scene's load is, as text that changes whenever something
    * more is in (the loading screen's wait counts from the last change:
@@ -1108,6 +1113,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorPending.size,
       this.floorArena,
       pets,
+      this.bodiesReady(s),
     ].join(" ");
   }
   /** How many of this snapshot's fighters are ready, of how many. */
@@ -1120,6 +1126,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   /** Queue whichever of this snapshot's fighters are still missing. */
   private requestFighters(s: Snapshot) {
+    kit.prepareBodies(this, s);
     if (this.fightersReady(s)) return;
     // Layers rasterized ahead (fighter-prepaint.ts) are added at once.
     const looks = this.sceneLooks(s);
@@ -1140,8 +1147,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * carries on. A rig of the fighter it was before is removed.
    */
   readyRig(p: LookedFighter) {
-    // A raid boss's seat is drawn as the boss (its own art), never as a rig.
-    if (p.raidBoss) return undefined;
+    // A raid boss's seat, or a story's body, is drawn by its own art.
+    if (!drawnAsChampion(p)) return undefined;
     const old = this.rigs.get(p.id);
     // A rig keeps its look until a new one it is given has loaded
     // (FighterRig.wear); its art going blank removes it (runArtChecks).
@@ -1369,7 +1376,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.petsFor = next;
     const wanted = new Map<string, string>();
     for (const p of next.players)
-      if (p.pet && !p.raidBoss) wanted.set(p.id, p.pet.skin);
+      if (p.pet && drawnAsChampion(p)) wanted.set(p.id, p.pet.skin);
     for (const [id, pet] of this.pets)
       if (wanted.get(id) !== pet.skin.id) {
         pet.destroy();
@@ -1472,7 +1479,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (state?.raid?.boss === "emberwing") kit.prewarmTerrace(this);
     // The Spire's court: the floor it starts on (the next one is painted
     // while its stairs are open; the boss floor's pillars just above).
-    kit.prewarmSpireCourt(this, kit.spireCourtView(state?.raid));
+    kit.prewarmSpireCourt(
+      this,
+      kit.spireCourtView(state?.raid, state?.story?.stageId),
+    );
     // So are the arena's painted pieces (islands, rune pads and the rest).
     if (state?.raid) {
       kit.prewarmLagoon(this, state);
@@ -2138,7 +2148,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             .filter(
               (p) =>
                 p.id !== me.id &&
-                !p.raidBoss &&
+                drawnAsChampion(p) &&
                 !p.out &&
                 teamOf(p) === myTeam &&
                 (p.hp > 0 || !!state!.raid!.downed[p.id]) &&
@@ -2211,7 +2221,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.showArena(
       state.arena ?? "classic",
       !!state.raid,
-      kit.spireCourtView(state.raid),
+      kit.spireCourtView(state.raid, state.story?.stageId),
       layoutOf(state),
     );
     this.updateBlocks(arenaClock(), state.raid?.pillars);
@@ -2613,6 +2623,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         y = pos.y,
         c = CHARACTERS[p.character];
       if (serverPlayer.raidBoss) continue;
+      if (serverPlayer.body) {
+        kit.drawBody({
+          state,
+          body: serverPlayer,
+          x,
+          y,
+          time: this.places.othersTime(),
+          layerAt: this.layerAt,
+          reduced: reducedMotion,
+        });
+        continue;
+      }
       // A climb's Echoes fade out once it ends (not frozen over the results).
       const shown = echoShown(state, serverPlayer, sampledAt);
       if (hiddenFrom(viewer, serverPlayer)) {
