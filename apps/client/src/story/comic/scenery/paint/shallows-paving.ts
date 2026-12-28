@@ -129,12 +129,14 @@ export function riser(
   );
 }
 
-/** The side of a step that runs back from the eye, seen from beside it. */
-function sideFace(
+/** A face that runs back from the eye, seen from beside it, on either hand. */
+export function sideFace(
   c: Ctx,
   o: { x: number; near: number; far: number; h0: number; h1: number } & {
     seed: number;
     light: number;
+    /** How much moss has grown on it, 0 to 1; none unless given. */
+    moss?: number;
   },
 ) {
   const shape = [
@@ -156,7 +158,7 @@ function sideFace(
     { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 },
     1,
     (x, y) => {
-      const Z = (FAR * o.x) / Math.max(1, x - W / 2);
+      const Z = (FAR * Math.abs(o.x)) / Math.max(1, Math.abs(x - W / 2));
       const block = Z / 34 + hash01(o.seed, 2);
       let col = tone(
         SHALLOWS.ruin,
@@ -164,6 +166,7 @@ function sideFace(
           (hash01(Math.floor(block), o.seed) - 0.5) * 0.2 +
           (fbm(Z / 9, y / 9, o.seed + 1, 3) - 0.5) * 0.4,
       );
+      if (o.moss) col = mossed(col, Z / 26, y / 15, o.seed + 2, o.moss);
       if (block % 1 < 0.04) col = tone(col, -0.4);
       return [...col, 255] as [number, number, number, number];
     },

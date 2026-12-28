@@ -1,8 +1,12 @@
 /**
- * Tidelotl's idol (world-art/lagoon-parts.ts `idol`, seen from the shore):
- * a carved axolotl head in a socket on a stepped plinth, frills like a
- * crown, moss on its crown, the pearl set in its brow.
+ * Tidelotl's idol, seen from the shore: the crab king as the raid's lagoon
+ * has it (world-art/crab-idol.ts, one carving for both), here in the
+ * Shallows' own stone, set in a socket on a stepped plinth out of the
+ * water, the pearl in its brow. That file is art borrowed from elsewhere
+ * (scripts/story-paint/inputs.mjs): after changing it, paint these pictures
+ * and the trail's again.
  */
+import { crabIdol } from "../../../../world-art/crab-idol";
 import {
   castShade,
   clamp01,
@@ -12,11 +16,15 @@ import {
   hazed,
   ink,
   mix,
+  pen,
+  rng,
+  texture,
   tone,
   trace,
   type Ctx,
   type RGB,
 } from "./brush";
+import { onLayer } from "./shallows-light";
 import { mossed } from "./shallows-moss";
 import { SHALLOWS } from "./shallows-palette";
 import type { Pts } from "./shallows-wood";
@@ -35,7 +43,7 @@ export const IDOL_FROM = {
 const opaque = (col: RGB) => [...col, 255] as [number, number, number, number];
 const far$ = (col: RGB, far: number) => hazed(col, far, SHALLOWS.haze);
 
-/** One carved piece of it, `s` half its head's width, `far` in the haze. */
+/** One carved piece of it, `s` half its shell's width, `far` in the haze. */
 const stoneCutter =
   (c: Ctx, s: number, far: number) =>
   (pts: Pts, light: number, seed: number) => {
@@ -97,139 +105,106 @@ export function idol(c: Ctx, x: number, y: number, s: number, far: number) {
       40 + i,
     );
   }
-  idolHead(c, x, y - tread * 5.2, s, far);
+  idolKing(c, x, y - tread * 5.2, s, far);
 }
 
-/** The head in its socket, which stands at (x, foot). */
-export function idolHead(
+/** The carving's marks, in shares of `s` from its foot
+ *  (docs/bosses-own-design/tidelotl-pictures.md, "The carved idol"). */
+const PEARL = { up: 0.87, r: 0.14 } as const;
+/** How far up out of its socket it stands. */
+const RAISED = 0.1;
+/** Its stone, from the deepest cut to where the light falls. */
+const STONE: RGB[] = [
+  tone(SHALLOWS.ruinDeep, -0.45),
+  SHALLOWS.ruinDeep,
+  SHALLOWS.ruinShade,
+  mix(SHALLOWS.ruinShade, SHALLOWS.ruin, 0.6),
+  SHALLOWS.ruin,
+  mix(SHALLOWS.ruin, SHALLOWS.ruinLit, 0.5),
+  SHALLOWS.ruinLit,
+];
+
+/** Years of weather on what `c` has so far: its grain, and moss where it
+ *  holds. */
+function weathered(c: Ctx, x: number, by: number, s: number) {
+  // Close up its moss has soft edges; from the shore, a patch is a few dots.
+  const near = s >= 100;
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  const box = [x - s * 1.4, by - s * 1.6, s * 2.8, s * 1.8] as const;
+  texture(c, ...box, 1, (tx, ty) => {
+    // Close up, broad faint stains with a fine grain; from the shore, dots.
+    const n = near
+      ? (fbm(tx / 34, ty / 22, 71, 3) - 0.5) * 0.7 +
+        (fbm(tx / 3, ty / 3, 72, 2) - 0.5) * 0.5
+      : (fbm(tx / 9, ty / 7, 71, 3) - 0.5) * 1.3;
+    return opaqueness(
+      n > 0 ? SHALLOWS.ruinLit : SHALLOWS.ruinDeep,
+      Math.abs(n),
+    );
+  });
+  texture(c, ...box, 1, (tx, ty) => {
+    const grown =
+      fbm(tx / (near ? 44 : 20), ty / (near ? 26 : 12), 73, 4) +
+      (near ? (fbm(tx / 5, ty / 4, 74, 2) - 0.5) * 0.22 : 0);
+    // Most where rain stands: the castle's tops and the shell's shoulders.
+    const high = clamp01((by - ty) / s - 0.35) * 0.08;
+    return opaqueness(SHALLOWS.moss, clamp01((grown + high - 0.56) * 5) * 0.55);
+  });
+  c.restore();
+}
+const opaqueness = (col: RGB, a: number) =>
+  [...col, 255 * clamp01(a)] as [number, number, number, number];
+
+/** The one thing on it that is still smooth, and no stone. */
+function pearl(c: Ctx, x: number, y: number, r: number) {
+  c.beginPath();
+  c.arc(x, y, r * 1.22, 0, Math.PI * 2);
+  c.fillStyle = css(SHALLOWS.ruinDeep);
+  c.fill();
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fillStyle = css(mix(SHALLOWS.pearl, SHALLOWS.shoal, 0.25));
+  c.fill();
+  c.beginPath();
+  c.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, Math.PI * 2);
+  c.fillStyle = css(SHALLOWS.pearl);
+  c.fill();
+}
+
+/** The carved king in its socket, which stands at (x, foot). */
+export function idolKing(
   c: Ctx,
   x: number,
   foot: number,
   s: number,
   far: number,
 ) {
-  const near = s > 100;
-  const stone = stoneCutter(c, s, far);
-  // The chin goes down into the socket.
-  const by = foot - s * 0.05;
-  // The frills: three carved plumes a side, spread like a crown: each a
-  // leaf of stone, broad in the middle, its barbs cut in along both edges.
-  for (const side of [-1, 1] as const)
-    for (let i = 2; i >= 0; i--) {
-      const a = -0.02 - i * 0.52;
-      const bx = x + side * s * (0.72 - i * 0.14),
-        fy = by - s * (0.5 + i * 0.2);
-      const len = s * (1.02 - i * 0.04),
-        wide = s * 0.2;
-      const dx = side * Math.cos(a),
-        dy = Math.sin(a);
-      const at = (t: number, off: number): [number, number] => [
-        bx + dx * len * t - dy * off * side,
-        fy + dy * len * t + dx * off * side - s * 0.16 * t * t,
-      ];
-      const leaf: [number, number][] = [];
-      const teeth = 5;
-      for (const edge of [-1, 1])
-        for (let k = 0; k <= teeth; k++) {
-          const t = edge < 0 ? k / teeth : 1 - k / teeth;
-          const half = wide * Math.sin(Math.PI * (0.14 + t * 0.8)) ** 0.7;
-          leaf.push(at(t, edge * half));
-          if (k < teeth)
-            leaf.push(at(t + (edge < 0 ? 0.13 : -0.05), edge * half * 0.62));
-        }
-      stone(leaf, side < 0 ? 0.2 - i * 0.04 : -0.16 + i * 0.05, 60 + i);
-      c.beginPath();
-      c.moveTo(...at(0.05, 0));
-      c.lineTo(...at(0.86, 0));
-      ink(c, 1.4, 0.5 * (1 - far));
-    }
-  // The head: a broad dome, lit from the upper left.
-  const head = () => {
-    c.beginPath();
-    c.moveTo(x - s * 0.98, by - s * 0.42);
-    c.bezierCurveTo(
-      x - s * 0.98,
-      by - s * 1.3,
-      x + s * 0.98,
-      by - s * 1.3,
-      x + s * 0.98,
-      by - s * 0.42,
-    );
-    c.bezierCurveTo(
-      x + s * 0.98,
-      by + s * 0.1,
-      x - s * 0.98,
-      by + s * 0.1,
-      x - s * 0.98,
-      by - s * 0.42,
-    );
-    c.closePath();
-  };
-  head();
-  c.fillStyle = css(far$(SHALLOWS.ruin, far));
-  c.fill();
-  head();
-  grain(c, { x: x - s, y: by - s * 1.2, w: s * 2, h: s * 1.3 }, 1, (tx, ty) => {
-    const u = (tx - x) / s,
-      v = (ty - (by - s * 0.5)) / (s * 0.6);
-    const lit = 0.24 - u * 0.36 - v * 0.34;
-    let col = tone(
-      SHALLOWS.ruin,
-      lit + (fbm(tx / 8, ty / 7, 71, 3) - 0.5) * 0.36,
-    );
-    const cap = -0.55 + (fbm(tx / (near ? 30 : 12), 0, 72, 2) - 0.5) * 0.8 - v;
-    if (near)
-      col = mix(
-        col,
-        SHALLOWS.moss,
-        clamp01(cap * 5 + fbm(tx / 7, ty / 6, 73, 3) - 0.3) * 0.55,
-      );
-    else if (cap > 0) col = mix(col, SHALLOWS.moss, 0.55);
-    if (v > 0.6) col = mix(col, SHALLOWS.weed, 0.35);
-    return opaque(far$(col, far));
+  const by = foot - s * RAISED;
+  onLayer(c, (l) => {
+    crabIdol(l, rng(421), x, by, s, {
+      stone: STONE,
+      sand: null,
+      growth: false,
+      solid: true,
+      // The pen's own outline, however big it is drawn.
+      line: Math.min(1.4, (pen(3.4) * 100) / (1.9 * s)),
+    });
+    weathered(l, x, by, s);
+    pearl(l, x, by - s * PEARL.up, s * PEARL.r);
+    if (!far) return;
+    l.save();
+    l.globalCompositeOperation = "source-atop";
+    l.fillStyle = css(SHALLOWS.haze, far);
+    l.fillRect(x - s * 2, by - s * 2, s * 4, s * 3);
+    l.restore();
   });
-  head();
-  ink(c, 2, 0.7 * (1 - far));
-  // Carved eyes and the smug little smile.
-  const carve = css(far$(SHALLOWS.ruinDeep, far));
-  for (const side of [-1, 1]) {
-    c.beginPath();
-    c.ellipse(
-      x + side * s * 0.46,
-      by - s * 0.48,
-      s * 0.12,
-      s * 0.14,
-      0,
-      0,
-      Math.PI * 2,
-    );
-    c.fillStyle = carve;
-    c.fill();
-  }
-  c.beginPath();
-  c.moveTo(x - s * 0.34, by - s * 0.32);
-  c.quadraticCurveTo(x, by - s * 0.1, x + s * 0.34, by - s * 0.32);
-  ink(c, 1.8, 0.7 * (1 - far));
-  // The pearl, in its socket.
-  const py = by - s * 0.8;
-  c.beginPath();
-  c.arc(x, py, s * 0.2, 0, Math.PI * 2);
-  c.fillStyle = carve;
-  c.fill();
-  c.beginPath();
-  c.arc(x, py, s * 0.155, 0, Math.PI * 2);
-  c.fillStyle = css(mix(SHALLOWS.pearl, SHALLOWS.shoal, 0.25));
-  c.fill();
-  c.beginPath();
-  c.arc(x - s * 0.05, py - s * 0.05, s * 0.07, 0, Math.PI * 2);
-  c.fillStyle = css(SHALLOWS.pearl);
-  c.fill();
-  // The socket it is set in: a cup of stone, its rim round the chin.
+  // The socket it is set in: a cup of stone, its rim round the shell.
   castShade(
     c,
     (g) => {
       g.beginPath();
-      g.ellipse(x, foot - s * 0.16, s * 0.66, s * 0.05, 0, 0, Math.PI * 2);
+      g.ellipse(x, foot - s * 0.1, s * 0.9, s * 0.05, 0, 0, Math.PI * 2);
       g.fill();
     },
     s * 0.04,
@@ -237,10 +212,10 @@ export function idolHead(
   const rim: [number, number][] = [];
   for (let i = 0; i <= 12; i++) {
     const u = (i / 12) * 2 - 1;
-    rim.push([x + u * s * 0.72, foot - s * (0.15 + 0.1 * u * u)]);
+    rim.push([x + u * s * 0.92, foot - s * (0.07 + 0.09 * u * u)]);
   }
-  stone(
-    [...rim, [x + s * 0.8, foot + s * 0.02], [x - s * 0.8, foot + s * 0.02]],
+  stoneCutter(c, s, far)(
+    [...rim, [x + s * 1, foot + s * 0.02], [x - s * 1, foot + s * 0.02]],
     -0.02,
     74,
   );

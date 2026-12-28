@@ -7,6 +7,7 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 
 ## Done
 
+- **Chapter 1's teaser card,** picture `tidelotl-shape`: the crab king's shape.
 - **Avatars 020, 046, 072:** smug at three-quarters, furious with its claws up,
   and pleased. `scripts/avatar-art/cut_tidelotl.sh`, then
   `scripts/avatar-art/paint.py` (its rows 20, 46 and 72).
@@ -26,14 +27,15 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 
 - **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
   seven new boss posters.
-- **Chapter 1's teaser card** (the last page of `chapter-1-one-night.ts`, picture
-  `tidelotl-shape`): still the axolotl's shape.
 
 ## Stays as it is
 
 - **The Tidal aura with two baby axolotls:** players own it, so it keeps its
-  drawing and its words. The axolotl's drawing code (`boss-redesign/tidelotl/`)
-  stays too: chapter 1's teaser card is painted with it.
+  drawing and its words.
+- **The axolotl's folder, `boss-redesign/tidelotl/`:** the crab king is built on
+  parts of it (the skeleton, water, drops, tempers and waterline). Its own body
+  (`design-a.ts`) is drawn only by the design pages (`scripts/boss-redesign/`)
+  and its tests; no picture in the game uses it.
 
 ## Follow by themselves
 
@@ -72,8 +74,9 @@ stickers; "before" in English at 667x375):
   languages (`story.ch2.opening.related`, `notRelated`, `mightBe`,
   `story.ch2.idol.familiar`).
 
-Left on purpose: the big stone axolotl behind the quay and on the tower (the
-comic's own drawing), which chapter 2's own session redraws with `crabIdol`, and "the tide's return" pages. Its poses in `tidelotl-rig.ts` (sitting,
+The stone idol behind the quay, on its steps, on the trail and in the story
+window is this carving too (`story/comic/scenery/paint/shallows-idol.ts`), in
+the Shallows' stone, with no sand and nothing grown on it. Its poses in `tidelotl-rig.ts` (sitting,
 arms up, sliding) were written for paws and a tail; the king takes from them only
 its face, its height and its tilt.
 
@@ -110,10 +113,12 @@ The eyes are worked out from the rig, the rest from the cells of its page
 
 In the lagoon, [before and after](tidelotl-idol.webp).
 
-`crabIdol(c, r, x, y, s, sand?)` in `apps/client/src/world-art/crab-idol.ts`
+`crabIdol(c, r, x, y, s, carving?)` in `apps/client/src/world-art/crab-idol.ts`
 draws all of it on any 2D canvas: `(x, y)` is its middle on the sand, `s` about
-half its body's width (64 in the lagoon), `r` places the barnacles and moss, and
-`sand` is the color of the ground it is buried in. Marks from `(x, y)`, in shares
+half its body's width (64 in the lagoon), `r` places the barnacles and moss.
+`carving` changes it for a picture of another place: its stone, its sand (or
+none), what grows on it, no gap between claws and shell, its line. Left out, it
+is the lagoon's. Marks from `(x, y)`, in shares
 of `s`, screen right and up positive:
 
 | Mark                      | x              | up            |
