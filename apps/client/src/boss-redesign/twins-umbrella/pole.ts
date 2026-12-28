@@ -15,7 +15,7 @@ import { gold, wood } from "./stuff";
 /** The pole goes on up under the cloth: this high it is always covered. */
 const HIDDEN = 128;
 /** The crook's middle line: down from the pole, round and up again. */
-const crookOf = (hand: 1 | -1) => [
+export const crookLine = (hand: 1 | -1) => [
   { x: 0, y: 48, z: 0, r: 6.4 },
   ...Array.from({ length: 8 }, (_, i) => {
     const a = Math.PI + (i / 7) * Math.PI * 1.08;
@@ -41,7 +41,7 @@ export function poleParts(pre: Pre, gilt = false): Part[] {
       field: near(
         vec(CROOK.x * HAND[pre], CROOK.y, 0),
         40,
-        tube(curve(crookOf(HAND[pre]), 4)).field,
+        tube(curve(crookLine(HAND[pre]), 4)).field,
       ),
       paint: (h) => (gilt ? gold(h, 0.05) : carved(h, 0.04)),
       ink: gilt ? GOLD_INK : COLORS[pre].ink,

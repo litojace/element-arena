@@ -1,6 +1,11 @@
 // The Storm Twins as two living umbrellas (boss-redesign/twins-umbrella/).
 import { describe, expect, it } from "vitest";
 import {
+  eyesIn,
+  eyesSpan,
+  type PlacedEye,
+} from "../../apps/client/src/boss-redesign/twins-umbrella/eyes";
+import {
   TWIN_FLOAT,
   twinPlacements,
   twinPose,
@@ -13,7 +18,7 @@ import { FINALE } from "../../apps/client/src/boss-redesign/twins-umbrella/final
 import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import {
   EXPRESSIONS,
-  eyesSpan,
+  FACE_VIEWS,
   MOUTHS,
   PLANS,
   type MouthName,
@@ -209,7 +214,7 @@ describe("the twins as two umbrellas", () => {
   });
 
   /** How far from the middle of its eyes its mouth may be, in the sheet's units. */
-  const MOUTH_ASIDE = 20;
+  const MOUTH_ASIDE = 6;
   it("keeps both eyes and cheeks on the cloth, from every side", () => {
     for (const { twin, pre, name } of TWINS)
       for (const [move, { seconds, cue }] of Object.entries(MOVES))
@@ -229,7 +234,7 @@ describe("the twins as two umbrellas", () => {
                 (dx * Math.cos(pose.roll) + dy * Math.sin(pose.roll)) /
                 pose.squash /
                 SIZE,
-              { left, right } = eyesSpan(pre, view),
+              { left, right } = eyesSpan(pre, view, PLANS[pre].own.eyes),
               wide = Math.abs(eyes.sx),
               [low, high] = eyes.sx > 0 ? [left, right] : [right, left],
               edge = reach(
@@ -249,6 +254,30 @@ describe("the twins as two umbrellas", () => {
                 (mouth.y - eyes.y) * Math.sin(pose.roll);
             expect(Math.abs(aside) / SIZE, where).toBeLessThan(MOUTH_ASIDE);
           }
+  });
+
+  it("turns its face three-quarters, never squeezes the front one", () => {
+    for (const { pre, name } of TWINS)
+      for (const view of FACE_VIEWS) {
+        const [near, far] = eyesIn(pre, view, PLANS[pre].own.eyes),
+          wide = far.w / near.w,
+          tall = far.h / near.h,
+          gap = (from: PlacedEye, to: PlacedEye) =>
+            to.at.x - to.w - from.at.x - from.w,
+          [left, right] = eyesIn(pre, 0, PLANS[pre].own.eyes),
+          where = `${name}, view ${view}`;
+        expect(far.far, where).toBe(view > 0);
+        // Of the near one: a little smaller, by far less than half.
+        expect(wide, where).toBeGreaterThanOrEqual(0.72);
+        expect(tall, where).toBeGreaterThanOrEqual(0.92);
+        // The gap between them narrows, and stays.
+        expect(gap(near, far), where).toBeGreaterThan(0);
+        expect(gap(near, far), where).toBeLessThanOrEqual(gap(left, right));
+        if (view === 2) {
+          expect(wide, where).toBeLessThanOrEqual(0.8);
+          expect(tall, where).toBeLessThanOrEqual(0.96);
+        }
+      }
   });
 
   it("keeps red out of Crackle's mouth, and round pupils in every eye", () => {
