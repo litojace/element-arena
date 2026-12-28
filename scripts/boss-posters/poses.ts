@@ -52,10 +52,10 @@ export const POSES: Record<string, PosterPose> = {
     design: "2.0",
     finer: FINER,
     shines: "^moon",
-    shown: "_0(_|$)|^(moon$|bead|puddle|run|drop)",
+    shown: "_1(_|$)|^(moon$|bead|puddle|run|drop)",
     unseen: 0.04,
     cue: {
-      turn: 0,
+      turn: 35,
       clock: 0.6,
       reduced: true,
       windKind: "hands",

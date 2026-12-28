@@ -5,10 +5,13 @@
 export const POSTS = 4,
   HUNG = 4,
   POTS = 2,
+  /** How far the lanterns he has blown at swing, in radians. */
+  SWING = 0.62,
   /** Points along the two strings: each has this many. */
   KNOTS = 4;
 
 const COLORS = /* glsl */ `
+const float SWING = ${SWING};
 const vec3 MIST = vec3(0.60, 0.58, 0.98), NIGHT = vec3(0.075, 0.055, 0.20), DEEP = vec3(0.16, 0.12, 0.42);
 const vec3 STONE = vec3(0.50, 0.44, 0.66), PLASTER = vec3(0.42, 0.34, 0.62), RIM = vec3(0.78, 0.74, 0.92), TILE = vec3(0.20, 0.17, 0.40);
 const vec3 IRON = vec3(0.17, 0.14, 0.26), FLAME = vec3(1.0, 0.66, 0.24), PAPER = vec3(0.92, 0.36, 0.16), GOLD = vec3(1.0, 0.72, 0.26);
@@ -17,9 +20,9 @@ const vec3 LEAF = vec3(0.13, 0.22, 0.30), BLOOM = vec3(0.66, 0.42, 0.92), CHINA 
 const PLACES = /* glsl */ `
 /** The gate: its middle and its radius. */
 uniform vec4 uGate;
-/** Lamp posts: x, z, how tall, and 1 if it burns. */
+/** Lamp posts: x, z, how tall, and how brightly it burns. */
 uniform vec4 uPosts[${POSTS}];
-/** Paper lanterns: their middles, and 1 if they burn. */
+/** Paper lanterns: their middles, and 1 if they burn; the others swing in his breath. */
 uniform vec4 uHung[${HUNG}];
 /** The strings they hang on, one after the other. */
 uniform vec3 uKnots[${KNOTS * 2}];
@@ -66,7 +69,7 @@ vec2 lamp(vec3 p, vec4 at) {
 }
 /** A paper lantern: 7 paper, 5 its caps and tassel. */
 vec2 paper(vec3 p, vec4 at) {
-  vec3 q = p - at.xyz; float out_ = length(q) - 1.4; if (out_ > 0.6) return vec2(out_, 7.0);
+  vec3 q = p - at.xyz; if (at.w < 0.5) q.xy = turn(SWING) * q.xy; float out_ = length(q) - 1.4; if (out_ > 0.6) return vec2(out_, 7.0);
   float ribs = 0.025 * abs(sin(q.y * 15.0));
   float body = (length(q * vec3(1.0, 1.28, 1.0)) - 0.86 + ribs) * 0.75;
   float caps = min(drum(q - vec3(0, 0.58, 0), 0.34, 0.16, 0.03), drum(q - vec3(0, -0.74, 0), 0.30, 0.14, 0.03));

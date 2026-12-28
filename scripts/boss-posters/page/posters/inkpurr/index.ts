@@ -7,11 +7,12 @@
 // his tail and its moon, himself (ears, head, lid, paws, as his rig lays them),
 // the near lamp posts, his breath and the smoke.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
-import { breath, smokes } from "./smoke";
-import { HUNG, KNOTS, LIT, POSTS, POTS, SCENE } from "./scene";
+import { flung } from "./drops";
+import { breath, dying, smokes } from "./smoke";
+import { HUNG, KNOTS, LIT, POSTS, POTS, SCENE, SWING } from "./scene";
 
 /** The middle of his pool on his cutout, and how far it comes toward us. */
-const POOL = { down: 0.925, deep: 1.7 };
+const POOL = { down: 0.935, deep: 1.7 };
 const inkpurr = (x: number, z: number, tall: number): Stood => ({
   pose: "inkpurr",
   at: [x, 0, z],
@@ -20,13 +21,12 @@ const inkpurr = (x: number, z: number, tall: number): Stood => ({
   stands: { floor: 0, foot: POOL },
 });
 type Four = readonly [number, number, number, number];
-/** The lamp posts' places: x, how tall, z. The first two still burn. */
-const LAMPS = ["lit0", "lit1", "out0", "out1"] as const;
-const burns = (lamp: string) => (lamp.startsWith("lit") ? 1 : 0);
+/** The lamp posts' places: x, how tall, z. The first two still burn, the third is going out. */
+const LAMPS = { lit0: 1, lit1: 1, dying: 0.07, out: 0 } as const;
 /** x, z, how large, how far its lid is up. */
 const COPIES: Four[] = [
   [-4.6, 5.2, 0.95, 0.34],
-  [5.9, 6.8, 0.95, 0.24],
+  [4.35, 6.8, 0.95, 0.24],
 ];
 /** A string from one place to another, hanging by `sag` in its middle. */
 function string(a: Vec, b: Vec, sag: number): Vec[] {
@@ -45,24 +45,29 @@ const BURNING = [1, 1, 0, 0];
 const WICK = 0.5,
   ROOF = 2.05;
 /** His mouth on his cutout: across and down it. */
-const MOUTH = [0.6, 0.525] as const;
+const MOUTH = [0.749, 0.529] as const;
+/** What his thrown up paws fling: from where on his cutout, and which way. */
+const PAWS = [
+  { at: [0.43, 0.38], way: [-0.35, -1] },
+  { at: [0.95, 0.25], way: [0.75, -0.9] },
+] as const;
 /** He is painted from this high: 14 degrees over his pool. */
 const EYE: Vec = [0, 3.2, -13];
 const YARD: Record<string, Vec> = {
-  gate: [0.3, 5.3, 10],
+  gate: [0.3, 5.05, 10],
   left: [-11, 11, 6],
   right: [11, 11, 6],
 };
 const HERO: Picture = {
   size: [1536, 1024],
   eye: { from: EYE, to: [0, 3.7, 0], tall: 39, roll: -3 },
-  bosses: [inkpurr(-0.35, 0, 7.9)],
+  bosses: [inkpurr(-0.95, 0, 7.9)],
   places: {
     ...YARD,
-    lit0: [-6.1, 3.5, 0.6],
-    lit1: [-7.4, 3.6, 6.4],
-    out0: [6.3, 3.5, 0.2],
-    out1: [7.6, 3.6, 6.0],
+    lit0: [-6.15, 3.5, 0.9],
+    lit1: [-8.0, 3.6, 6.4],
+    dying: [4.75, 3.5, 1.2],
+    out: [8.6, 3.6, 6.0],
   },
 };
 export const INKPURR: Poster = {
@@ -75,19 +80,27 @@ export const INKPURR: Poster = {
       knots = [string(left, middle, 1), string(middle, right, 1)],
       hung = knots
         .flatMap((line) => line.slice(1, -1))
-        .map(([x, y, z], i) => [x, y - HANGS, z, BURNING[i]]);
+        .map(([x, y, z], i) => {
+          const swing = BURNING[i] ? 0 : SWING;
+          return [
+            x + HANGS * Math.sin(swing),
+            y - HANGS * Math.cos(swing),
+            z,
+            BURNING[i],
+          ];
+        });
     if (
       hung.length !== HUNG ||
-      LAMPS.length !== POSTS ||
+      Object.keys(LAMPS).length !== POSTS ||
       COPIES.length !== POTS
     )
       throw new Error("Inkpurr: the scene counts its lanterns or pots wrongly");
     return {
       uAir: 40,
-      uGate: [...gate, 5.3],
-      uPosts: LAMPS.map((lamp) => {
+      uGate: [...gate, 4.9],
+      uPosts: Object.entries(LAMPS).map(([lamp, burns]) => {
         const [x, tall, z] = places[lamp];
-        return [x, z, tall, burns(lamp)];
+        return [x, z, tall, burns];
       }),
       uHung: hung,
       uKnots: knots.flat(),
@@ -99,28 +112,27 @@ export const INKPURR: Poster = {
     lower: { ...HERO, eye: { ...HERO.eye, to: [0, 4.2, 0] } },
     portrait: {
       size: [600, 900],
-      eye: { from: EYE, to: [0, 3.75, 0], tall: 50, roll: -3 },
-      bosses: [inkpurr(0.15, 0, 7.7)],
+      eye: { from: EYE, to: [0, 3.75, 0], tall: 53, roll: -3 },
+      bosses: [inkpurr(-0.3, 0, 7.7)],
       places: {
         ...YARD,
-        lit0: [-4.9, 4.2, 6.2],
+        lit0: [-5.5, 4.2, 6.2],
         lit1: [-14, 3.6, 8],
-        out0: [7.2, 4.2, 6.0],
-        out1: [14, 3.6, 8],
+        dying: [4.75, 3.3, 4.4],
+        out: [14, 3.6, 8],
       },
     },
     thumb: { ...HERO, size: [320, 213], pen: 0.45 },
   },
   over(c, { places }, see, on) {
-    const out = LAMPS.filter((lamp) => !burns(lamp)).map(
-        (lamp) => places[lamp],
-      ),
-      above = ([x, tall, z]: Vec, up: number): Vec => [x, tall + up, z];
-    smokes(
-      c,
-      see,
-      out.map((lamp) => ({ roof: above(lamp, ROOF), wick: above(lamp, WICK) })),
-    );
-    breath(c, see(on(0, ...MOUTH)), see(above(out[0], WICK)));
+    const above = ([x, tall, z]: Vec, up: number): Vec => [x, tall + up, z],
+      mouth = see(on(0, ...MOUTH)),
+      wick = see(above(places.dying, WICK));
+    smokes(c, see, [
+      { roof: above(places.out, ROOF), wick: above(places.out, WICK) },
+    ]);
+    dying(c, mouth, wick);
+    breath(c, mouth, wick);
+    for (const { at, way } of PAWS) flung(c, see(on(0, ...at)), way);
   },
 };
