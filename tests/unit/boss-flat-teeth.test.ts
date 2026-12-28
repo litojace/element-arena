@@ -1,0 +1,69 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  flatRow,
+  type FlatTooth,
+  type Stretch,
+} from "../../apps/client/src/boss-redesign/kit/flat-teeth";
+import type { Pt } from "../../apps/client/src/boss-redesign/kit/view";
+
+const REDESIGN = "apps/client/src/boss-redesign/";
+const apart = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+const middle = (a: Pt, b: Pt) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+/** Lips a boss's mood gives it: level, a hard frown, a grin, a lopsided one. */
+const LIPS: Record<string, (u: number) => number> = {
+  level: () => 0,
+  frown: (u) => 7 * Math.abs(u) ** 1.7,
+  grin: (u) => -6.5 * u * u,
+  lopsided: (u) => 4 * u - 4 * u * u,
+};
+/** Drawings with points of their own still, each its session's to redraw: this list only shrinks. */
+const OWN_POINTS = [
+  "inkpurr/face.ts",
+  "lumiwick-hairdo/mouth.ts",
+  "lumiwick/face.ts",
+  "own-kit/face.ts",
+  "twins-plug/face.ts",
+  "twins-plug/mouth.ts",
+  "twins/face.ts",
+];
+const HALF = 20,
+  LONG = 7;
+const rowOn = (lip: (u: number) => number, stretch?: Stretch) =>
+  flatRow((u, down) => ({ x: u * HALF, y: lip(u) + down * LONG }), stretch);
+/** How wide its flat foot is, of its root; and how long it is. */
+const footOf = ({ roots, feet: [[, , left], [right]] }: FlatTooth) =>
+  apart(left, right) / apart(...roots);
+const longOf = ({ roots, feet: [[, left], [, right]] }: FlatTooth) =>
+  apart(middle(...roots), middle(left, right));
+
+describe("a boss's teeth", () => {
+  for (const [name, lip] of Object.entries(LIPS)) {
+    it(`never narrow to a point on a ${name} lip`, () => {
+      const row = rowOn(lip);
+      expect(row).toHaveLength(6);
+      for (const tooth of row) expect(footOf(tooth)).toBeGreaterThan(0.45);
+    });
+    it(`are each as long as the next on a ${name} lip`, () => {
+      const long = rowOn(lip).map(longOf);
+      for (const [i, one] of long.slice(1).entries())
+        expect(Math.abs(one / long[i] - 1)).toBeLessThan(0.15);
+    });
+  }
+  it("leave out those a turned head hides", () => {
+    const row = flatRow((u, down) => ({ x: u, y: down, facing: 0.3 - u }));
+    expect(row.length).toBeGreaterThan(0);
+    expect(row.length).toBeLessThan(6);
+  });
+  it("are drawn by no boss for itself", () => {
+    const own = readdirSync(REDESIGN, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".ts") && !file.startsWith("kit/"))
+      .filter((file) =>
+        /\bfang\b|paintFang|function tooth\b/i.test(
+          readFileSync(REDESIGN + file, "utf8"),
+        ),
+      );
+    expect(own.filter((file) => !OWN_POINTS.includes(file))).toEqual([]);
+  });
+});

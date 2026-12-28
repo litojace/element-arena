@@ -1,7 +1,8 @@
 // A boss's mouth, drawn along its line on the head as a view shows it: a
-// pressed smile, or open on a tongue and a few small teeth.
-import { blob, inside, line, linear, through, wash, type Ctx } from "./brush";
-import { alpha, tone, type Ramp } from "./color";
+// pressed smile, or open on a tongue and one row of flat teeth.
+import { inside, line, linear, through, wash, type Ctx } from "./brush";
+import { alpha } from "./color";
+import { paintFlatRow } from "./flat-teeth";
 import type { Placed } from "./on-skin";
 import type { Pt } from "./view";
 
@@ -11,7 +12,6 @@ export interface MouthColors {
   tooth: string;
   gleam: string;
   dark: string;
-  cream: Ramp;
   /** How thick its line is drawn: 1 for a big face. */
   fine?: number;
 }
@@ -21,16 +21,19 @@ export interface MouthShape {
   /** Its half-width (1 the whole smile), and how far off the smile's line at u. */
   half: number;
   line(u: number): number;
-  /** Open: how far down the lower lip is at u, and whether teeth show. */
+  /** Open: how far down the lower lip is at u. */
   gape?(u: number): number;
-  teeth?: boolean;
+  /** One flat row of teeth: how far down the open mouth it reaches (`true`: ROW). */
+  teeth?: true | number;
   /** Dimples where the smile ends. */
   dimple?: number;
 }
 /** Round in the middle, nothing at the ends. */
 export const bow = (u: number, p = 0.6) => Math.pow(Math.max(0, 1 - u * u), p);
 
-const STEPS = 32;
+const STEPS = 32,
+  ROW = 0.4,
+  TRIM = 5;
 /** The lip `down` below (or above) its line, at the points this view shows. */
 function lip(on: MouthOn, half: number, down: (u: number) => number): Pt[] {
   return Array.from({ length: STEPS + 1 }, (_, i) => -1 + (2 * i) / STEPS)
@@ -54,8 +57,16 @@ export function drawMouth(
       ctx,
       top,
       lip(on, half, (u) => lineAt(u) - gape(u)),
-      !!teeth,
       m,
+      () => {
+        if (!teeth) return;
+        const long = gape(0) * (teeth === true ? ROW : teeth);
+        paintFlatRow(ctx, (u, down) => on(u * half, lineAt(u) - down * long), {
+          tooth: m.tooth,
+          seam: m.mouth,
+          fine: m.fine ?? 1,
+        });
+      },
     );
   else {
     // The lower lip catches the light under the line.
@@ -102,8 +113,8 @@ function openMouth(
   ctx: Ctx,
   top: Pt[],
   low: Pt[],
-  teeth: boolean,
   m: MouthColors,
+  paintTeeth: () => void,
 ) {
   const shape = new Path2D();
   [...top, ...[...low].reverse()].forEach((p, i) =>
@@ -141,61 +152,15 @@ function openMouth(
       alpha(m.gleam, 0.6),
       alpha(m.gleam, 0),
     );
-    if (teeth) {
-      comb(ctx, top, 1, UPPER, m);
-      comb(ctx, low, -1, LOWER, m);
-    }
+    paintTeeth();
   });
   ctx.lineJoin = "round";
   line(ctx, shape, m.mouth, 2.4 * (m.fine ?? 1));
+  // Its light stops short of the ends, which may lie on the face's outline.
   line(
     ctx,
-    through(low.map((p) => ({ x: p.x, y: p.y + 2.8 }))),
+    through(low.slice(TRIM, -TRIM).map((p) => ({ x: p.x, y: p.y + 2.8 }))),
     alpha(m.gleam, 0.5),
     1.8,
   );
-}
-/** Its teeth: where along the lip (-1 to 1), and how long. Small blunt pegs, two of them fangs. */
-const UPPER: [u: number, long: number][] = [
-    [-0.72, 0.8],
-    [-0.46, 1.5],
-    [-0.16, 0.8],
-    [0.16, 0.8],
-    [0.46, 1.5],
-    [0.72, 0.8],
-  ],
-  LOWER: [u: number, long: number][] = [
-    [-0.6, 0.9],
-    [-0.3, 0.7],
-    [0, 0.7],
-    [0.3, 0.7],
-    [0.6, 0.9],
-  ];
-/** A row of teeth along a lip, `way` 1 down from it, -1 up. */
-function comb(
-  ctx: Ctx,
-  along: Pt[],
-  way: 1 | -1,
-  row: [number, number][],
-  m: MouthColors,
-) {
-  for (const [u, long] of row) {
-    const i = ((u + 1) / 2) * STEPS,
-      [a, b] = [along[Math.floor(i) - 1], along[Math.ceil(i) + 1]];
-    if (!a || !b) continue;
-    const [x, y] = [(a.x + b.x) / 2, (a.y + b.y) / 2],
-      w = Math.abs(b.x - a.x) * 0.62,
-      h = 5.4 * long * way,
-      tip = long > 1 ? 0.28 : 0.6;
-    const tooth = blob([
-      { x: x - w, y: y - 3 * way },
-      { x: x + w, y: y - 3 * way },
-      { x: x + w * tip, y: y + h * 0.8 },
-      { x, y: y + h },
-      { x: x - w * tip, y: y + h * 0.8 },
-    ]);
-    ctx.fillStyle = m.tooth;
-    ctx.fill(tooth);
-    line(ctx, tooth, tone(m.cream, 0.1, 0.7), 0.8);
-  }
 }
