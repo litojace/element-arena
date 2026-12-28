@@ -12,6 +12,7 @@ import {
   wicksWarning,
 } from "../../apps/client/src/boss-skills/lumiwick/wicks";
 import { drawDive } from "../../apps/client/src/boss-skills/lumiwick/dive";
+import { drawMoment } from "../../apps/client/src/boss-skills/lumiwick/moments";
 import { galeWarning } from "../../apps/client/src/boss-skills/lumiwick/gale";
 import {
   drawRing,
@@ -669,4 +670,36 @@ describe("Bound Wicks", () => {
         scraps([0, 1], low) + 1,
       );
   });
+});
+
+// 28 Dec 2026: cut in two for another body, its near half lay over the ribbons
+// with a straight line across the waist.
+describe("a new chapter's tier of paper", () => {
+  for (const low of [false, true])
+    it(`opens whole behind it${low ? ", on Low" : ""}`, () => {
+      const seen = new Set<string>();
+      for (let age = 0.2; age < 1.8; age += 0.1) {
+        let behind = 0;
+        const { placed } = draw(
+            {},
+            (s) => {
+              behind = s.behindBoss();
+              drawMoment(s, {
+                kind: "chapter",
+                age,
+                landed: 10 - age,
+                x: 800,
+                y: 450,
+                seed: 3,
+              });
+            },
+            { low },
+          ),
+          tier = named(placed, "tier-");
+        expect(tier, `${age.toFixed(1)} s`).toHaveLength(1);
+        expect(tier[0]!.depth).toBeCloseTo(behind, 6);
+        seen.add(tier[0]!.frame);
+      }
+      expect([...seen]).toEqual(["tier-0", "tier-1", "tier-2", "tier-3"]);
+    });
 });

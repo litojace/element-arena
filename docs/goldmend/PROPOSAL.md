@@ -201,7 +201,7 @@ Second batch (briefs only, to draw after the owner judges the direction):
 ### Colour: pastel at 70%, bold amber cracks off the face (owner's choice)
 
 The owner compared three colourings on Lumoth and Terradon
-([colour-abc.webp](redesign/colour-abc.webp)), first chose B (a light glaze,
+(that sheet is in git's history), first chose B (a light glaze,
 "làm đường nứt vàng đậm hơn"), then asked for it lighter ("Lợt hơn") and,
 after [colour-pastel.webp](redesign/colour-pastel.webp), chose the pastel
 (14 Dec, about 4:00 AM PT: "chọn C nhạt màu PASTEL 70% THẤY OK ĐÓ"). Each
@@ -336,8 +336,8 @@ champion bobs, leans, attacks and jumps (owner, 16 Dec: it used to stand
 still at the head's rest point, `headRestY`, #1326 to #1353). A guard keeps its lowest tip above
 the champion's drawn ground (`fx-ground.ts`); at 78% none of the 18 comes
 near it. Earlier places, for the record: 80% at the seal's place, then 88%
-centred on the middle of the head (#1339; sheets in
-[halo-options/](halo-options/)). Before and after:
+centred on the middle of the head (#1339; its sheet is in git's history,
+the 80% round in [halo-options/](halo-options/)). Before and after:
 [halo-options/seal-78/](halo-options/seal-78/).
 
 ## 1. The theme
@@ -713,12 +713,8 @@ III, and passes the same fit test (all 18 champions, both stages):
 | **E** Light         | Feathers of soft gold light, see-through, a glow baked under each (in the picture: no cost a frame) |
 | **F** Double        | Two pairs, the lower one smaller and reaching out under the first                                   |
 
-Pictures, drawn by the game's rig (Voltkit, Duskveil and Shadopus, the
-widest head; Stage II next to Stage III; front, side, back):
-[styles/overview.webp](styles/overview.webp) (every style at battle size),
-[styles/close-up.webp](styles/close-up.webp) (every style close), and one
-sheet per style, [styles/style-A.webp](styles/style-A.webp) to
-[styles/style-F.webp](styles/style-F.webp). Under a wide head the wing's arm
+The sheets of all six are in git's history: the redesign took the angel wings
+off (above), so none of them is in the game. Under a wide head the wing's arm
 now curves and wears a collar of down instead of a straight band (lead's
 review: it read as a ruler across the back). Whichever style the owner
 picks becomes the default (`selectWingStyle`).

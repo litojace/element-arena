@@ -86,6 +86,10 @@ export interface LumiBuild {
   temper?: LumiTemper;
   /** Its page has its shade on the floor: today's oval is left out. */
   shade?: boolean;
+  /** How far over its head the dizzy stars circle (px); today's if left out. */
+  starsUp?: number;
+  /** Where its fire burns in each view, if not in its hem. */
+  fire?: P2[];
 }
 
 const at = VIEW_YAW.map((yaw) => {

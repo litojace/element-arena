@@ -11,9 +11,9 @@ import { paintShade } from "../../apps/client/src/boss-redesign/prismell/body";
 import { HEM } from "../../apps/client/src/boss-redesign/prismell/shape";
 import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
-import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
+import { LUMIWICK_HAIRDO } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
-import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { TWINS_PLUG } from "../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { cragmuffCastsShade } from "../../apps/client/src/boss-cragmuff-rig";
 import { lumiwickCastsShade } from "../../apps/client/src/boss-lumiwick-rig";
 import { snoozakuCastsShade } from "../../apps/client/src/boss-snoozaku-rig";
@@ -21,9 +21,9 @@ import { twinsCastShade } from "../../apps/client/src/boss-vector-twins-rig";
 
 const CASTS = [
   { id: "grumblecrag", casts: cragmuffCastsShade, design: CRAGMUFF_A },
-  { id: "emberwing", casts: lumiwickCastsShade, design: LUMIWICK_A },
+  { id: "emberwing", casts: lumiwickCastsShade, design: LUMIWICK_HAIRDO },
   { id: "somnara", casts: snoozakuCastsShade, design: SNOOZAKU_A },
-  { id: "storm-twins", casts: twinsCastShade, design: TWINS_A },
+  { id: "storm-twins", casts: twinsCastShade, design: TWINS_PLUG },
 ] as const;
 
 describe("The soft shade under a redesigned boss", () => {

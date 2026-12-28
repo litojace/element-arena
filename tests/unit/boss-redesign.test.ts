@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/boss-inkpurr";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { INKPURR_POT } from "../../apps/client/src/boss-redesign/inkpurr-pot/design";
 import { inGold } from "../../apps/client/src/boss-redesign/inkpurr/gilt";
 import { InkTrail } from "../../apps/client/src/boss-redesign/inkpurr/trail";
 import { risen } from "../../apps/client/src/boss-redesign/kit/riser";
@@ -54,11 +55,11 @@ function inkFrame(
 }
 
 describe("the bosses' redesign", () => {
-  afterEach(() => useBossRedesign("gloomshade", INKPURR_A));
+  afterEach(() => useBossRedesign("gloomshade", INKPURR_POT));
 
   it("is what the game draws Cragmuff and Inkpurr in", () => {
     expect(bossRedesignOf("grumblecrag")).toBe(CRAGMUFF_A);
-    expect(bossRedesignOf("gloomshade")).toBe(INKPURR_A);
+    expect(bossRedesignOf("gloomshade")).toBe(INKPURR_POT);
   });
 
   it("paints every piece Inkpurr moves with, in every chapter", () => {

@@ -1,13 +1,16 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  CALLOUT_MS,
+  CALLOUT_STILL_MS,
   calloutPlace,
   PLATE_GAP,
   toPage,
   toWorld,
 } from "../../apps/client/src/battle/ult-callout";
 
-// The ultimate's name keeps its caster's place on the court while the plate
-// it follows is hidden: the plates' own world-to-page conversion, both ways.
+// The ultimate's name takes its spot on the court from its caster's plate on
+// the page: the plates' own world-to-page conversion, both ways.
 describe("the court's points on the page", () => {
   // An 800×450 canvas at 1.5 CSS px per px, the camera at (1000, 500), 2×.
   const view = {
@@ -76,12 +79,30 @@ describe("the ultimate's name over its caster's head", () => {
     );
   });
 
-  it("slides under the score as its caster walks there, and never jumps", () => {
+  it("slides under the score as the camera moves it there, and never jumps", () => {
     let last = calloutPlace({ x: 90, y: 60 }, size, 667, [score]).y;
     for (let x = 91; x < 400; x++) {
       const { y } = calloutPlace({ x, y: 60 }, size, 667, [score]);
       expect(Math.abs(y - last)).toBeLessThanOrEqual(2);
       last = y;
     }
+  });
+});
+
+describe("the ultimate's name's time", () => {
+  const css = readFileSync(
+    new URL(
+      "../../apps/client/src/themes/poster/ult-callout.css",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+
+  it("is one second for everybody, and its fade ends right then", () => {
+    expect([CALLOUT_MS, CALLOUT_STILL_MS]).toEqual([1000, 1000]);
+    const away = css.match(/ult-callout-away (\d+)ms .* (\d+)ms both/)!;
+    expect(Number(away[1]) + Number(away[2])).toBe(CALLOUT_MS);
+    const still = css.match(/ult-callout-fade (\d+)ms/)!;
+    expect(Number(still[1])).toBe(CALLOUT_STILL_MS);
   });
 });

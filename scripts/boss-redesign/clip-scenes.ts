@@ -291,6 +291,19 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
+  "lumiwick-hairdo": {
+    ...LUMIWICK,
+    ...FACE_TO_FACE,
+    words:
+      "It combs its hair, rains embers, throws a ring, then loses its temper",
+    seconds: 10,
+    health: 1,
+    beats: [
+      { at: 1.9, attack: "ember-rain" },
+      { at: 4.5, attack: "flame-ring" },
+      { at: 7.2, health: 0.3 },
+    ],
+  },
   "lumiwick-anger": {
     ...LUMIWICK,
     ...ANGER,
@@ -343,6 +356,24 @@ export const SCENES: Record<string, Scene> = {
       { at: 9, attack: "static-field" },
       { at: 12, attack: "twin-rush" },
     ],
+  },
+  "twins-fight": {
+    ...TWINS,
+    words: "Link Beam, the last chapter begins, one falls and gets up",
+    seconds: 10,
+    health: 0.6,
+    beats: [
+      { at: 0.2, attack: "link-beam" },
+      { at: 4, health: 0.3 },
+      { at: 7.2, falls: 1.4 },
+    ],
+  },
+  "twins-defeat": {
+    ...TWINS,
+    words: "Beaten: what the two of them do then",
+    seconds: 3.4,
+    health: 0.3,
+    beats: [{ at: 0.5, health: 0 }],
   },
   "twins-last-chapter": {
     ...TWINS,

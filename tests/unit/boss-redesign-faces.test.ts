@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
-import { eyesAt as lumiwickEyes } from "../../apps/client/src/boss-redesign/lumiwick/face";
+import { eyesAt as lumiwickEyes } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/eyes";
 import { eyesAt as prismellEyes } from "../../apps/client/src/boss-redesign/prismell/eyes";
 import { eyesAt as snoozakuEyes } from "../../apps/client/src/boss-redesign/snoozaku/eyes";
 import { onHead as onTidelotl } from "../../apps/client/src/boss-redesign/tidelotl/place";

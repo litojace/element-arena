@@ -4,7 +4,8 @@
 // to the fight. Time stands still between frames, so it plays at a phone's 30 frames
 // a second however slow this machine is (as scripts/ult-video does).
 //   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…]
-// A look is set beside version 1's, or "a,lantern" one beside the other.
+// A look is set beside version 1's, or "a,pot" one beside the other.
+// The look "game" is the boss as the game draws it, filmed alone.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -20,9 +21,7 @@ import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
 
-const [, , out, asked, looks = "a", moments] = process.argv;
-/** The look on the left and the one on the right. */
-const [before, after] = looks.includes(",") ? looks.split(",") : ["", looks];
+const [, , out, asked, shown = "a", moments] = process.argv;
 const FPS = 30;
 const PHONE = { width: 844, height: 390 };
 const SCALE = 2;
@@ -35,19 +34,29 @@ const stills = moments?.split(",").map((s) => Math.round(Number(s) * FPS));
 const root = process.cwd();
 type Played = { __clip: ReturnType<typeof playRaid> };
 
+/** The boss as the game draws it: from its shipped picture, beside nothing. */
+const AS_IN_THE_GAME = "game";
+/** Filmed side by side, the left one first (none: version 1's); or the game's, alone. */
+const looks =
+  shown === AS_IN_THE_GAME
+    ? [shown]
+    : shown.includes(",")
+      ? shown.split(",")
+      : ["", shown];
 async function intoTheRaid(page: Page, name: string, look: string) {
   const scene = SCENES[name];
   await page.clock.install();
   await openHub(page);
-  await page.evaluate(
-    async ({ root, look }) => {
-      const { showDesign } = await import(
-        `/@fs${root}/scripts/boss-redesign/page/designs.ts`
-      );
-      showDesign(look, true);
-    },
-    { root, look },
-  );
+  if (look !== AS_IN_THE_GAME)
+    await page.evaluate(
+      async ({ root, look }) => {
+        const { showDesign } = await import(
+          `/@fs${root}/scripts/boss-redesign/page/designs.ts`
+        );
+        showDesign(look, true);
+      },
+      { root, look },
+    );
   await page.evaluate(
     (boss) => (window as any).__room("raid", { boss }),
     scene.boss,
@@ -111,7 +120,31 @@ async function film(name: string, look: string) {
   );
   return dir;
 }
-const titleOf = (look: string) => `Design ${look.toUpperCase()}`;
+const titleOf = (look: string) =>
+  look ? `Design ${look.toUpperCase()}` : "Today";
+const encoded = (file: string) => [
+  "-c:v",
+  "libx264",
+  "-pix_fmt",
+  "yuv420p",
+  "-crf",
+  "20",
+  "-movflags",
+  "+faststart",
+  file,
+];
+/** One drawing's film by itself. */
+const alone = (name: string, dir: string) =>
+  execFileSync("ffmpeg", [
+    "-y",
+    "-loglevel",
+    "error",
+    "-framerate",
+    String(FPS),
+    "-i",
+    `${dir}/%04d.png`,
+    ...encoded(`${out}/${name}.mp4`),
+  ]);
 /** Today's beside the redesign's, each named: all of it, or a part `near`. */
 function join(name: string, dirs: string[], near?: Scene["near"]) {
   const part = near
@@ -130,16 +163,8 @@ function join(name: string, dirs: string[], near?: Scene["near"]) {
       `${dir}/%04d.png`,
     ]),
     "-filter_complex",
-    `[0]${label(before ? titleOf(before) : "Today")}[a];[1]${label(titleOf(after))}[b];[a][b]hstack,pad=ceil(iw/2)*2:ceil(ih/2)*2`,
-    "-c:v",
-    "libx264",
-    "-pix_fmt",
-    "yuv420p",
-    "-crf",
-    "20",
-    "-movflags",
-    "+faststart",
-    `${out}/${name}${near ? "-near" : ""}.mp4`,
+    `[0]${label(titleOf(looks[0]))}[a];[1]${label(titleOf(looks[1]))}[b];[a][b]hstack,pad=ceil(iw/2)*2:ceil(ih/2)*2`,
+    ...encoded(`${out}/${name}${near ? "-near" : ""}.mp4`),
   ]);
 }
 
@@ -147,8 +172,13 @@ for (const name of asked.split(","))
   if (!SCENES[name])
     throw Error(`no scene "${name}": one of ${Object.keys(SCENES).join(", ")}`);
 for (const name of asked.split(",")) {
-  const dirs = await Promise.all([before, after].map((l) => film(name, l)));
-  if (!stills) join(name, dirs);
-  if (!stills && SCENES[name].near) join(name, dirs, SCENES[name].near);
+  const dirs = await Promise.all(looks.map((l) => film(name, l)));
+  if (!stills) {
+    if (looks.length === 1) alone(name, dirs[0]);
+    else {
+      join(name, dirs);
+      if (SCENES[name].near) join(name, dirs, SCENES[name].near);
+    }
+  }
   console.log(`${name}: ${SCENES[name].words}`);
 }

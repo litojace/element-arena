@@ -32,7 +32,9 @@ export interface ShippedPage {
     | "prismell"
     | "prismell-disco"
     | "lumiwick"
-    | "twins";
+    | "lumiwick-hairdo"
+    | "twins"
+    | "twins-plug";
   /** Files outside its folder that draw some of it, from the client's src/. */
   also?: readonly string[];
 }
@@ -134,10 +136,35 @@ export const SHIPPED: ShippedPage[] = [
     folder: "lumiwick",
   },
   {
+    page: "lumiwick-hairdo",
+    boss: "emberwing",
+    design: "hairdo",
+    folder: "lumiwick-hairdo",
+    also: [
+      ...["face", "field", "light", "march"].map(
+        (file) => `boss-redesign/own-kit/${file}.ts`,
+      ),
+      // The measures and the glows it shares with today's.
+      "boss-redesign/lumiwick/skeleton.ts",
+      "boss-lumiwick-paint.ts",
+      "boss-lumiwick-shape.ts",
+    ],
+  },
+  {
     page: "twins-a",
     boss: "storm-twins",
     design: "a",
     folder: "twins",
+  },
+  {
+    page: "twins-plug",
+    boss: "storm-twins",
+    design: "plug",
+    folder: "twins-plug",
+    // The bolts, their colors and version 1's glow it shares with the last pair.
+    also: ["bolt", "palette", "pieces", "veins"].map(
+      (file) => `boss-redesign/twins/${file}.ts`,
+    ),
   },
 ];
 

@@ -9,7 +9,7 @@ import {
 import { CLASSIC } from "./cast";
 
 /** The bosses' atlases, by the cast the suite draws. */
-const LUMIWICK_ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-a",
+const LUMIWICK_ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-hairdo",
   CRAGMUFF_ATLAS = CLASSIC ? "cragmuff-atlas" : "cragmuff-atlas-a";
 
 // What a battle needs is ready behind the loading screen, not on its first

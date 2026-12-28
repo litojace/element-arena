@@ -1,21 +1,21 @@
 import { CRAGMUFF_A } from "./cragmuff/design-a";
-import { INKPURR_A } from "./inkpurr/design-a";
-import { LUMIWICK_A } from "./lumiwick/design-a";
+import { INKPURR_POT } from "./inkpurr-pot/design";
+import { LUMIWICK_HAIRDO } from "./lumiwick-hairdo/design";
 import { PRISMELL_DISCO } from "./prismell-disco/design";
 import type { BossDesigns } from "./registry";
 import { SNOOZAKU_A } from "./snoozaku/design-a";
 import { TIDELOTL_A } from "./tidelotl/design-a";
-import { TWINS_A } from "./twins/design-a";
+import { TWINS_PLUG } from "./twins-plug/design-plug";
 
 /** The 2.0 design of each raid boss. */
 export const BOSSES_2_0: Readonly<BossDesigns> = {
   grumblecrag: CRAGMUFF_A,
   tidewyrm: TIDELOTL_A,
-  gloomshade: INKPURR_A,
+  gloomshade: INKPURR_POT,
   somnara: SNOOZAKU_A,
   prismatail: PRISMELL_DISCO,
-  emberwing: LUMIWICK_A,
-  "storm-twins": TWINS_A,
+  emberwing: LUMIWICK_HAIRDO,
+  "storm-twins": TWINS_PLUG,
 };
 /**
  * How each boss is drawn: its 2.0 design, or "classic", the drawing of
