@@ -1,5 +1,5 @@
 /** At the door: nobody, then the three of them round the box. */
-import { FRONT } from "../../engine/arm-poses";
+import { arm, both, FRONT, SIDE } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { between } from "../../engine/skeleton";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
@@ -9,6 +9,7 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
+import { HUGGED } from "../../engine/holding";
 import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR } from "./at-the-door";
 
@@ -16,15 +17,13 @@ const BOX = { x: 630, y: 567, half: 50 } as const;
 const FEET = 628;
 /** The far edge of its lid: from there down an arm lies on it. */
 const LID_BACK = BOX.y - 79;
-/** Pyranda's paw goes out beside the ten, shaking, and stops short of it. */
-const toTheTen = (t: number): ArmPose => ({
-  arm: "armL",
-  paw: {
-    turn: -1.52 + 0.05 * Math.sin(t * 29) + 0.03 * Math.sin(t * 17),
-    out: mix(0.55, 0.97, ease(t, 17.85, 18.6)),
-  },
-  elbow: -1,
-});
+const points = (t: number) => ease(t, 17.85, 18.5);
+/** Pyranda's far paw goes out to the ten, shaking, and stops short of it. */
+function toTheTen(t: number): ArmPose {
+  const { upper, fore } = between(SIDE.farHangs, SIDE.points, points(t));
+  const shakes = 3 * Math.sin(t * 29) + 1.7 * Math.sin(t * 17);
+  return arm("armL", { upper, fore: fore + shakes });
+}
 /** Voltkit's arm on that side (-1 is the picture's left): its paw on the lid,
  *  or so far `up` from there beside its head, and waved out and back. */
 const armUp = (side: 1 | -1, up: number, wave = 0) => {
@@ -41,7 +40,8 @@ function voltkitsArms(t: number): ArmPose[] {
       pumps = 0.1 * Math.sin((t - AT_DOOR.together) * 12.8) * cheers;
     return [armUp(1, cheers + pumps), armUp(-1, cheers + pumps)];
   }
-  if (!during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen)) return [];
+  if (!during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen))
+    return [armUp(1, 0), armUp(-1, 0)];
   // Waves the tag off, then points out at the road.
   const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5),
     waving = armUp(1, ease(t, 14.65, 14.9), 0.6 * waves);
@@ -53,6 +53,8 @@ function voltkitsArms(t: number): ArmPose[] {
     },
   ];
 }
+/** Both on the box's corner: one low under it, one on its side. */
+const ON_CORNER = both({ upper: 62, fore: 92 }, { upper: 30, fore: 62 });
 /** Whether the shot from `from` to `to` is on. */
 const during = (t: number, from: number, to: number) => t >= from && t < to;
 const atTheTen = (t: number) => during(t, AT_DOOR.toTen, AT_DOOR.toStep);
@@ -93,17 +95,17 @@ function comerGait(id: Comer, t: number): Gait | undefined {
 }
 /** Pyranda creeps up on the right; for the ten, right up beside it. */
 function pyrandaAt(t: number): Placed {
-  const bag = { what: "chestnuts", x: 6.4, y: 8, turn: 0.1 } as const;
+  const bag = { what: "chestnuts", ...HUGGED.side } as const;
   if (atTheTen(t))
     return {
       id: "pyranda",
-      x: 761 - 6 * ease(t, 17.8, 18.5),
+      x: 750,
       y: 588,
       tall: tallAt(588),
       before: true,
       shadow: true,
-      // Under the near arm: the other is free to point.
-      holds: { ...bag, x: 5.4, squeezed: 0.12, hugged: true },
+      // Set down behind it: both paws are free.
+      holds: { ...bag, rests: { x: 797, y: 573 } },
       arms: [toTheTen(t)],
     };
   return {
@@ -137,11 +139,12 @@ function voltkitAt(t: number): Placed {
   if (lifts(t))
     return {
       id: "voltkit",
-      x: 543,
+      x: 548,
       y: 592,
       tall: tallAt(596),
       before: true,
       shadow: true,
+      arms: ON_CORNER,
     };
   const up = ease(t, AT_DOOR.together, AT_DOOR.together + 0.22);
   return {
@@ -167,11 +170,13 @@ function placedAt(t: number): Placed[] {
 const HOP = 9;
 const hopAt = (t: number) =>
   Math.abs(Math.sin((t - AT_DOOR.together) * 6.4)) * (1 - ease(t, 10.3, 11));
+/** How far it leans over the lid, in radians. */
+const LEANS = 0.11;
 function voltkit(t: number, speaks: Speaks): Acting {
   if (lifts(t)) return liftsCorner(t, speaks);
   const joy = 1 - ease(t, 10.3, 11);
-  const glances = during(t, AT_DOOR.toVoltkit, 14.55) ? 1 : 0;
-  const points = ease(t, 15.4, 15.65);
+  const glances = t < AT_DOOR.toVoltkit ? 0 : 1 - ease(t, 14.4, 14.85);
+  const outAt = ease(t, 15.4, 15.65);
   return {
     facing: "down",
     mouth: speaks(t, "voltkit") ?? "shut",
@@ -184,8 +189,9 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.p.ears.rotation = Math.sin(t * 8) * 0.06 * joy;
       s.p.tail.rotation = Math.sin(t * 7) * 0.2 * joy;
       s.p.head.y += 2.2 * glances;
-      s.p.head.rotation += -0.09 * glances + 0.11 * points;
-      s.spin(0.05 * points);
+      // From the hips: over to the tag, then out at the road.
+      s.spin(LEANS * (outAt - glances));
+      s.p.head.rotation += 0.05 * (outAt - glances);
       s.shut(blinks(t, [11.6, 12.7, 15.4, 17]));
     },
   };
@@ -202,8 +208,6 @@ function liftsCorner(t: number, speaks: Speaks): Acting {
       s.spin(-0.1);
       s.p.legL.rotation = -0.22 + shakes;
       s.p.legR.rotation = 0.22 + shakes;
-      s.p.armL.rotation = -1.25;
-      s.p.armR.rotation = -1.1;
       // "Come on": twice, over its shoulder.
       const toss = bump(t, 25.4, 25.8) + bump(t, 25.95, 26.35);
       s.p.head.rotation -= 0.05 + 0.2 * toss;
@@ -213,21 +217,18 @@ function liftsCorner(t: number, speaks: Speaks): Acting {
 }
 function pyranda(t: number, speaks: Speaks): Acting {
   const reads = ease(t, 10.1, 10.6) * (1 - ease(t, 12.8, 13));
-  const reaches = atTheTen(t) ? ease(t, 17.85, 18.5) : 0;
+  const reaches = atTheTen(t) ? points(t) : 0;
   return {
     facing: "left",
     mouth: speaks(t, "pyranda") ?? "own",
     act(s) {
       alive(s, t, 3, 0.9);
       s.move(0, -(comerGait("pyranda", t)?.rise ?? 0));
-      s.spin(-0.09 * reads - 0.04 * reaches);
+      s.spin(-0.09 * reads - 0.08 * reaches);
       s.p.head.y += 1.6 * reads;
       // Ears back, tail stiff and shaking.
       s.p.ears.rotation = 0.2 + 0.04 * Math.sin(t * 2.2);
       s.p.tail.rotation = 0.12 + Math.sin(t * 27) * 0.025;
-      // Both paws on the bag; it goes out with them at the label.
-      const nudges = bump(t, 11.2, 11.7) + bump(t, 11.9, 12.4);
-      s.p.armR.rotation = 0.1 + 0.25 * nudges;
       s.shut(blinks(t, [11, 12.6, 19.4, 24.9, 26.3]));
     },
   };
