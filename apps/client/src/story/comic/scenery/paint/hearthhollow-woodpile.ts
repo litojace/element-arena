@@ -474,7 +474,7 @@ function burr(
 }
 
 /** A fallen leaf, long and toothless at this size, lying flat. */
-function fallen(
+export function fallen(
   c: Ctx,
   x: number,
   y: number,
@@ -625,9 +625,9 @@ const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
 });
 
 const LOGS = { w: 570, h: 200 } as const;
-const COUNTED = { w: 700, h: 220 } as const;
+export const COUNTED = { w: 700, h: 220 } as const;
 /** Pyranda's chestnuts, laid in rows to be counted: forty-six of them. */
-function counted(c: Ctx, light: PeaksLight) {
+export function counted(c: Ctx, light: PeaksLight) {
   let id = 0;
   [11, 12, 11, 12].forEach((n, row) => {
     const near = 0.8 + row * 0.12,
