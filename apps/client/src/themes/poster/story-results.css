@@ -136,6 +136,8 @@
 }
 :root[data-ui="poster"] .story-sheet .story-goal-words {
   flex: 1 1 auto;
+  /* Two even lines, never a word alone on the second. */
+  text-wrap: balance;
 }
 :root[data-ui="poster"] .story-sheet :is(.story-time, .story-note) {
   margin: 10px 0 0;
@@ -299,11 +301,6 @@
     align-items: safe center;
     gap: 0 28px;
   }
-  /* A chest's card makes the pay taller than a phone's sheet: beside the
-     middle of it, the last goal would lie under the sheet's end. */
-  :root[data-ui="poster"] .story-sheet .story-cols.has-chest {
-    align-items: start;
-  }
   :root[data-ui="poster"]
     .story-sheet
     .story-cols
@@ -398,4 +395,15 @@
 :root[data-ui="poster"] .story-sheet .story-pay .item-pet {
   width: 44px;
   height: 44px;
+}
+/* A phone held sideways: the most a first clear gives (coins, a title, three
+   items and a note of three lines) fits its sheet with nothing to scroll to. */
+@container (max-height: 460px) {
+  :root[data-ui="poster"] .story-sheet .story-pay-row {
+    row-gap: 5px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-pay .item-pet {
+    width: 38px;
+    height: 38px;
+  }
 }

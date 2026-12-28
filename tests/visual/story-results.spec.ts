@@ -20,6 +20,7 @@ import {
   stageRef,
 } from "../../packages/shared/src/story/rewards";
 import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
+import { FINALE_T5 } from "../../packages/shared/src/story/chapters/finale";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { rememberDelays } from "./asked-delays";
 import { expectNoFontFallback } from "./font-fallback";
@@ -31,7 +32,6 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { FOUR_PRIZES } from "./story-four-prizes";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
@@ -50,6 +50,9 @@ const SIZES = [
   { name: "852x393", width: 852, height: 393, phone: true, island: true },
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
+
+/** The most any first clear gives: a title, three items and a note. */
+const FINALE_PAY = payoutOf(stageRef(FINALE_T5.id), FINALE_T5.firstClear);
 
 /** The sheet's words, by language, from the game's own. */
 const WORDS = { es: { ...es, ...esMap }, vi: { ...vi, ...viMap } };
@@ -330,7 +333,7 @@ for (const lang of ["es", "vi"] as const)
           added: 0b011,
           encore: false,
           paid: [
-            payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+            FINALE_PAY,
             payoutOf("chest:c1:6", { coins: 60 }),
             payoutOf("chest:c1:12", { coins: 120 }),
           ],
@@ -343,18 +346,18 @@ for (const lang of ["es", "vi"] as const)
       await page.close();
     });
 
-for (const lang of ["en", "es", "vi"] as const)
+for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as const)
   for (const size of SIZES)
-    test(`four prizes on the results (${lang} at ${size.name})`, async ({
+    test(`the finale's prizes on the results (${lang} at ${size.name})`, async ({
       browser,
     }, info) => {
       const page = await browser.newPage({
         viewport: { width: size.width, height: size.height },
       });
-      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
+      const errors = await openStage(page, size, lang, FINALE_T5.id, "ffa");
       await push(page, `s.phase = "finished"; s.winner = "me";`);
       await tell(page, {
-        stageId: "c1-t2",
+        stageId: FINALE_T5.id,
         encore: false,
         status: "saved",
         stars: 0b111,
@@ -363,7 +366,7 @@ for (const lang of ["en", "es", "vi"] as const)
           stars: 0b111,
           added: 0b111,
           encore: false,
-          paid: [payoutOf(stageRef("c1-t2"), FOUR_PRIZES)],
+          paid: [FINALE_PAY],
         },
       });
       const pay = page.locator("#arena-overlay .story-pay-row");
@@ -371,7 +374,9 @@ for (const lang of ["en", "es", "vi"] as const)
       await settle(page);
       const at = await pay.evaluate((row) => {
         const box = (e: Element) => e.getBoundingClientRect();
-        const pictures = [...row.querySelectorAll("[data-cosmetic]")].map(box);
+        const pictures = [...row.querySelectorAll(".story-pay-items > *")].map(
+          box,
+        );
         const title = box(row.querySelector(".title-tag")!);
         return {
           pictures: pictures.length,
@@ -379,6 +384,9 @@ for (const lang of ["en", "es", "vi"] as const)
             .size,
           underTitle: pictures.every((p) => p.top >= title.bottom),
           underCoins: title.top >= box(row.querySelector(".ui-price")!).bottom,
+          noteUnder: pictures.every(
+            (p) => box(row.querySelector(".note-prize")!).top >= p.bottom,
+          ),
         };
       });
       expect(at).toEqual({
@@ -386,7 +394,14 @@ for (const lang of ["en", "es", "vi"] as const)
         rows: 1,
         underTitle: true,
         underCoins: true,
+        noteUnder: true,
       });
+      // All of it in sight: nothing left to scroll to.
+      expect(
+        await page
+          .locator("#arena-overlay .panel-scroll")
+          .evaluate((e) => e.scrollHeight - e.clientHeight),
+      ).toBeLessThanOrEqual(0);
       expect(
         await layoutProblems(page, {
           phone: size.phone,
@@ -766,7 +781,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const)
         added: 0b111,
         encore: false,
         paid: [
-          payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+          FINALE_PAY,
           payoutOf("chest:c1:6", { coins: 60 }),
           payoutOf("chest:c1:12", { coins: 120 }),
         ],
@@ -867,9 +882,13 @@ for (const size of SIZES)
 // note, with the friendships it raised under them (friend-ups.ts). At the
 // most, that is both leads' third hearts, each with its shards (one won as
 // it now, the other in an earlier chapter): the smallest phone shows the
-// row whole, in every chapter, with nothing to scroll to.
+// row whole, in every chapter that ends with a Keeper, with nothing to
+// scroll to.
+const KEEPER_ENDS = STORY_CHAPTERS.filter(
+  ({ finale }) => storyStage(finale)!.stage.kind === "keeper",
+);
 for (const lang of ["es", "vi"] as const)
-  for (const { id, finale, leads } of STORY_CHAPTERS)
+  for (const { id, finale, leads } of KEEPER_ENDS)
     test(`${id}'s Keeper raises its leads' friendships, in sight (${lang})`, async ({
       browser,
     }, info) => {
