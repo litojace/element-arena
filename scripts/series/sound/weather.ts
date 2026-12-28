@@ -10,9 +10,9 @@ import { readRecording } from "./recordings";
 
 /** Which recording is used for each. */
 const TAKES = {
-  "thunder-near": "near1",
+  "thunder-near": "near2",
   "thunder-far": "far1",
-  rain: "rain1",
+  rain: "rain2",
 } as const;
 export type Weather = keyof typeof TAKES;
 export const isWeather = (kind: string): kind is Weather => kind in TAKES;
