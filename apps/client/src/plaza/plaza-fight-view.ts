@@ -23,6 +23,7 @@ import { drawLine, drawLineEnd, lineBehind, drawRod } from "./fight/rod";
 import type { Scene } from "./fight/scene";
 import { createFishPose } from "./fight/fish-pose";
 import { clipAtWater, createSplash } from "./fight/splash";
+import { createFightWater } from "./water/fight-water";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
 import type { FightView } from "./plaza-fishing";
 
@@ -40,6 +41,7 @@ export interface FightFrame extends Scene {
 export function createFightView() {
   const backdrop = createBackdrop(),
     splash = createSplash(),
+    water = createFightWater(),
     pose = createFishPose();
   let last = 0,
     /** The fight as last drawn, for the way out. */
@@ -73,7 +75,7 @@ export function createFightView() {
       );
     }
     backdrop.draw(g, frame);
-    drawLife(g, frame);
+    drawLife(g, frame, backdrop.lilies, water);
     backdrop.reeds(g, frame);
     const f = pose.step(v, frame, time, dt),
       behind = f.out > 0 && lineBehind(v, f, frame);
@@ -130,6 +132,7 @@ export function createFightView() {
     release() {
       shown = null;
       backdrop.release();
+      water.release();
     },
   };
 }

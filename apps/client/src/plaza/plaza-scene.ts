@@ -70,6 +70,8 @@ import { createFountainNotes } from "./notes/fountain-notes";
 import { flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
+import { createPlazaWater } from "./water/plaza-water";
+import { waterLook } from "./water/look";
 import { drawPhotoCamera } from "./plaza-photo-camera";
 import { flowerArch, signWords } from "./plaza-props-art";
 import {
@@ -231,6 +233,7 @@ import {
   FISH_SPOT,
   createFishing,
   type FightView,
+  DOCK_POSTS,
 } from "./plaza-fishing";
 import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
@@ -779,6 +782,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     y: 0,
     face: 1,
     dab: 0,
+    /** Head under when last drawn. */
+    under: false,
   }));
   const FISH = [0, 1, 2].map(
     (
@@ -791,6 +796,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       jump: number;
       c: string;
       ang?: number;
+      /** In the air when last drawn. */
+      out?: boolean;
     } => ({
       a: i * 2,
       x: POND.x,
@@ -4574,7 +4581,83 @@ export function openPlaza(options: PlazaScreenOptions) {
     [-130, 20],
     [120, 60],
   ];
+  const pondLive = createPlazaWater(POND);
+  /** What stands in the pond's water, its rings lapping round it. */
+  const IN_POND = [
+    ...PLAZA_DECOR.filter((d) => d.kind === "reeds").map((d) => ({
+      x: d.x,
+      y: d.y + 4,
+      r: 24,
+    })),
+    ...DOCK_POSTS.map((p) => ({ ...p, r: 9 })),
+  ];
   function drawPond(g: CanvasRenderingContext2D, time: number) {
+    const look = waterLook();
+    if (look === "now") return drawPondNow(g, time);
+    const { x, y, rx, ry } = POND,
+      f = { time, low, calm: reduced, night: night() };
+    // What lies under the water (baked).
+    GFX.blit(g, pondWater(rx, ry), x, y);
+    g.save();
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, 0, 0, 7);
+    g.clip();
+    // Fish under the water: half seen, and a little blue with the depth.
+    g.globalAlpha = 0.82;
+    FISH.forEach((fish) => {
+      if (!fish.jump)
+        GFX.fish(g, time, fish.x, fish.y, fish.ang as number, fish.c);
+      // It broke the water, or fell back into it.
+      if (!!fish.jump !== !!fish.out)
+        pondLive.stir(fish.x, fish.y, time, fish.jump ? 40 : 56);
+      fish.out = !!fish.jump;
+    });
+    g.globalAlpha = 1;
+    pondLive.over(g, f, look, IN_POND);
+    // The lily pads ride the swell.
+    LILIES.forEach(([px, py, r], i) =>
+      GFX.blit(
+        g,
+        lilyPad(r, i % 2 === 0),
+        x + px,
+        y + py + pondLive.lift(x + px, y + py, f),
+      ),
+    );
+    pondLive.sun(g, f);
+    DUCKS.forEach((d) => {
+      if (d.dab <= 0) pondLive.wake(g, f, d, d.x, d.y + 2, 74);
+      if (d.dab > 0 !== d.under) pondLive.stir(d.x, d.y, time, 52);
+      d.under = d.dab > 0;
+    });
+    g.restore();
+    FISH.forEach((fish) => {
+      if (fish.jump)
+        GFX.fish(
+          g,
+          time,
+          fish.x,
+          fish.y,
+          fish.ang as number,
+          fish.c,
+          Math.sin(fish.jump * Math.PI) * 50,
+        );
+    });
+    DUCKS.forEach((d) =>
+      GFX.duck(
+        g,
+        d.k,
+        d.dab > 0 ? "dabble" : "swim",
+        time + d.a,
+        d.x,
+        d.y + pondLive.lift(d.x, d.y, f) * 0.6,
+        1.25,
+        d.face,
+        true,
+        false,
+      ),
+    );
+  }
+  function drawPondNow(g: CanvasRenderingContext2D, time: number) {
     const { x, y, rx, ry } = POND;
     // What lies under the water and the light on it (baked).
     GFX.blit(g, pondWater(rx, ry), x, y);
@@ -5738,6 +5821,15 @@ export function openPlaza(options: PlazaScreenOptions) {
             0.7 * n,
           );
       if (!low && vy0 < 0) drawRiverLights(g, time, n, vx0, vx1);
+      if (
+        waterLook() !== "now" &&
+        inSeen(seen, POND.x, POND.y, pondReach(POND.rx, POND.ry))
+      )
+        pondLive.moon(g, { time, low, calm: reduced, night: n }, [
+          ...LILIES.map(([x, y, r]) => ({ x: POND.x + x, y: POND.y + y, r })),
+          // (A duck stands up from the water: its middle is above its feet.)
+          ...DUCKS.map((d) => ({ x: d.x, y: d.y - 12, r: 24 })),
+        ]);
       for (let i = 0; i < 40; i++) {
         const t = TREES[i % TREES.length];
         const x = t.x + Math.sin(time * 0.7 + i * 3.1) * 70,

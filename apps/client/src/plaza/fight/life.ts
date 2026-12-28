@@ -10,10 +10,36 @@ import { dragonflies, duck } from "./creatures";
 import { HORIZON, LAMPS, LIGHT, nearScale, viewFit } from "./scene-frame";
 import { PIECES } from "./pieces";
 import { glow, wrap, type Scene } from "./scene";
+import { waterLook } from "../water/look";
+import { type createFightWater, lap, lightPath } from "../water/fight-water";
+import { glint } from "../water/water-art";
 
 type G = CanvasRenderingContext2D;
 
-export function drawLife(g: G, s: Scene) {
+export function drawLife(
+  g: G,
+  s: Scene,
+  lilies: (g: G, s: Scene) => void,
+  water: ReturnType<typeof createFightWater>,
+) {
+  const look = waterLook();
+  if (look !== "now") {
+    water.draw(g, s, look);
+    if (s.night > 0) lampLight(g, s);
+    if (!s.low)
+      LILIES.forEach(([lx, ly, size, id], i) => {
+        if (size < 0.6) return;
+        const r = PIECES[id].w * 0.5 * size * nearScale(s.w, s.h);
+        lap(g, s, i, lx * s.w, ly * s.h + r * 0.04, r);
+      });
+    lilies(g, s);
+    light(g, s);
+    if (s.low) return;
+    duck(g, s);
+    if (s.night < 0.5) dragonflies(g, s);
+    else fireflies(g, s);
+    return;
+  }
   if (s.night > 0) lampLight(g, s);
   if (s.low) return;
   ripples(g, s);
@@ -55,6 +81,19 @@ function lampLight(g: G, { w, h, time, night, low, calm }: Scene) {
       );
     }
   }
+  g.globalAlpha = a0;
+}
+
+const SUN = [255, 252, 236] as const,
+  MOON = [222, 231, 255] as const;
+/** The sun's slivers, or the moon's broken path. */
+function light(g: G, s: Scene) {
+  const a0 = g.globalAlpha,
+    piece = glint(s.night > 0.5 ? MOON : SUN);
+  lightPath(s, (x, y, wide, tall, a) => {
+    g.globalAlpha = a0 * Math.max(0, a);
+    g.drawImage(piece, x - wide, y - tall / 2, wide * 2, tall);
+  });
   g.globalAlpha = a0;
 }
 

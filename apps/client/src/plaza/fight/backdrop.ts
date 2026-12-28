@@ -18,6 +18,8 @@ import {
   viewFit,
 } from "./scene-frame";
 import { glow, type Scene } from "./scene";
+import { waterLook } from "../water/look";
+import { swell } from "../water/swell";
 
 /** A lily: its place in shares of the screen, its size, which one. */
 export const LILIES = [
@@ -40,7 +42,7 @@ const REEDS = [
 
 /** How far past the screen's edges the scene reaches (CSS px), so the sway
  * and the jolts of a thrash never show an edge. */
-const SPARE = 4;
+const SPARE = 12;
 /** The steps night comes on in: small enough not to be seen as steps. */
 const HOURS = 16;
 
@@ -96,7 +98,7 @@ export function createBackdrop() {
       w = s.w + SPARE * 2,
       h = s.h + SPARE * 2,
       night = Math.round(s.night * HOURS) / HOURS,
-      want = `${w}x${h}@${ratio}:${night}`;
+      want = `${w}x${h}@${ratio}:${night}:${waterLook() === "now"}`;
     if (still && key === want) return;
     paintSky((sky ??= document.createElement("canvas")), w, h, ratio, night);
     const cv = (still ??= document.createElement("canvas"));
@@ -124,15 +126,16 @@ export function createBackdrop() {
     both(
       night,
       (t) => {
-        for (const [lx, ly, ls, id] of LILIES)
-          piece(
-            g,
-            id,
-            t,
-            lx * w,
-            ly * h + (PIECES[id].h / 2) * ls * nk,
-            ls * nk,
-          );
+        if (waterLook() === "now")
+          for (const [lx, ly, ls, id] of LILIES)
+            piece(
+              g,
+              id,
+              t,
+              lx * w,
+              ly * h + (PIECES[id].h / 2) * ls * nk,
+              ls * nk,
+            );
         piece(g, "jetty", t, w * 0.775, h + 26 * nk, nk);
         const st = PIECES.stones.w * nk;
         // Heaped to the right as painted; turned over for the left corner.
@@ -218,7 +221,30 @@ export function createBackdrop() {
       g.globalAlpha = a;
       if (!still) return;
       g.drawImage(still, -SPARE, -SPARE, ...size(still));
-      if (!low) shimmer(g, still, s);
+      if (!low) (waterLook() === "now" ? shimmer : refract)(g, still, s);
+    },
+    /** The lily pads, riding the swell (still on Low). */
+    lilies(g: CanvasRenderingContext2D, s: Scene) {
+      const { w, h, time, night, low, calm } = s,
+        nk = nearScale(w, h);
+      if (waterLook() === "now") return;
+      for (const [lx, ly, ls, id] of LILIES) {
+        const x = lx * w,
+          y = ly * h,
+          t = calm ? time * 0.25 : time,
+          up = low ? 0 : swell(x, y * 3, t),
+          tip = low ? 0 : swell(x + 40, y * 3, t) - up;
+        g.save();
+        g.translate(x, y - up * 2.6 * ls * (calm ? 0.4 : 1));
+        g.rotate(tip * 0.012);
+        both(
+          night,
+          (hour) =>
+            piece(g, id, hour, 0, (PIECES[id].h / 2) * ls * nk, ls * nk),
+          g,
+        );
+        g.restore();
+      }
     },
     /** The cattails at your feet, bending in the breeze (still on Low). */
     reeds(g: CanvasRenderingContext2D, s: Scene) {
@@ -329,4 +355,55 @@ function shimmer(
         tall / ratio,
       );
   }
+}
+
+/**
+ * The land and the water, what the water mirrors bent by the swell: its rows
+ * are laid a little to one side, by the slope of the wave that lies there,
+ * the rest as it is. Rows and waves pack closer toward the far bank. Every
+ * part of the picture is copied once, whole rows of pixels.
+ */
+function refract(
+  g: CanvasRenderingContext2D,
+  still: HTMLCanvasElement,
+  { w, h, time, ratio, calm }: Scene,
+) {
+  const hz = h * HORIZON + 7 * viewFit(w, h).k * 3,
+    deep = h * 0.34,
+    rows = 24,
+    t = calm ? time * 0.25 : time,
+    much = calm ? 0.4 : 1,
+    wide = still.width / ratio,
+    px = (y: number) => Math.round((y + SPARE) * ratio),
+    copy = (top: number, end: number, off: number) => {
+      if (end > top)
+        g.drawImage(
+          still,
+          0,
+          top,
+          still.width,
+          end - top,
+          off - SPARE,
+          top / ratio - SPARE,
+          wide,
+          (end - top) / ratio,
+        );
+    };
+  copy(0, px(hz), 0);
+  for (let i = 0; i < rows; i++) {
+    const a = i / rows,
+      b = (i + 1) / rows,
+      // Nothing at either end of the stretch, so no seam shows.
+      ease = Math.sin(Math.PI * Math.min(1, a * 0.92 + 0.08)),
+      far = 170 / (0.16 + a * 0.7);
+    copy(
+      px(hz + deep * a ** 1.7),
+      px(hz + deep * b ** 1.7),
+      (swell(0, far, t) + swell(90, far * 1.7, t)) *
+        (0.8 + a * 2.4) *
+        ease *
+        much,
+    );
+  }
+  copy(px(hz + deep), still.height, 0);
 }

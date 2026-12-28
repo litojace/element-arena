@@ -51,6 +51,9 @@ import { canvasDisplay } from "../canvas-fonts";
 import { smoothstep } from "../animation/fade-curves";
 import { reducedMotion } from "../reduced-motion";
 import { GFX } from "../hub-art/gfx";
+import { drawRings } from "./water/moves";
+import { FLAT } from "./water/plaza-water";
+import { waterLook } from "./water/look";
 import type { CharacterId } from "@arena/shared";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { FigureLook } from "./plaza-figure";
@@ -603,7 +606,9 @@ export function createFishing(deps: FishingDeps) {
         g.lineTo(sx - 21, sy + 5 + Math.sin(k * 40) * 2);
         g.closePath();
         g.fill();
-        if (!low) {
+        if (waterLook() !== "now")
+          drawRings(g, "day", B.x, B.y + 2, 6, 48, FLAT, k);
+        else if (!low) {
           g.strokeStyle = `rgba(255,255,255,${0.75 * (1 - k)})`;
           g.lineWidth = 2;
           g.beginPath();
@@ -612,7 +617,26 @@ export function createFishing(deps: FishingDeps) {
         }
         return;
       }
-      if (!low) {
+      if (waterLook() !== "now") {
+        // Calm rings while waiting; one on a nibble; a big one on the bite.
+        for (let i = 0; i < 2; i++)
+          drawRings(
+            g,
+            "day",
+            B.x,
+            B.y + 2,
+            4,
+            30,
+            FLAT,
+            (((clock / 3 + i / 2) % 1) + 1) % 1,
+            0.8,
+          );
+        if (nib) drawRings(g, "day", B.x, B.y + 2, 5, 24, FLAT, nibbleT / 0.32);
+        if (dip) {
+          drawRings(g, "day", B.x, B.y + 2, 8, 58, FLAT, Math.min(1, t / 0.8));
+          if (!low) biteDrops(g, Math.min(1, t / 0.5));
+        }
+      } else if (!low) {
         g.lineWidth = 1.5;
         // Calm rings while waiting; a small one on a nibble; a splash on the bite.
         for (let i = 0; i < 2; i++) {
@@ -636,20 +660,7 @@ export function createFishing(deps: FishingDeps) {
           g.beginPath();
           g.ellipse(B.x, B.y + 2, 10 + k * 40, 4 + k * 14, 0, 0, 7);
           g.stroke();
-          // Droplets thrown up by the bite.
-          g.fillStyle = `rgba(220,245,255,${1 - k})`;
-          for (let i = 0; i < 6; i++) {
-            const a = Math.PI * (0.15 + (i / 5) * 0.7);
-            g.beginPath();
-            g.arc(
-              B.x - Math.cos(a) * k * 26,
-              B.y - Math.sin(a) * k * 30 + k * k * 22,
-              2,
-              0,
-              7,
-            );
-            g.fill();
-          }
+          biteDrops(g, k);
         }
       }
       drawBobber(g, B.x, y, dip);
@@ -826,8 +837,37 @@ function drawBobber(
   g.stroke();
 }
 
-/** The dock's near edge, in px below its deck. */
-const DOCK_EDGE = 6;
+/** Droplets thrown up by the bite, `k` 0..1 through their fall. */
+function biteDrops(g: CanvasRenderingContext2D, k: number) {
+  const B = PLAZA_FISHING.bobber;
+  g.fillStyle = `rgba(220,245,255,${1 - k})`;
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI * (0.15 + (i / 5) * 0.7);
+    g.beginPath();
+    g.arc(
+      B.x - Math.cos(a) * k * 26,
+      B.y - Math.sin(a) * k * 30 + k * k * 22,
+      2,
+      0,
+      7,
+    );
+    g.fill();
+  }
+}
+
+/** The dock's near edge, in px below its deck, and how far its posts go. */
+const DOCK_EDGE = 6,
+  POST_DEEP = 9;
+/** Where its posts stand along the deck, and their feet in the water. */
+const POSTS_AT = [
+  26,
+  (PLAZA_DOCK.x1 - PLAZA_DOCK.x0) * 0.62,
+  PLAZA_DOCK.x1 - PLAZA_DOCK.x0 - 8,
+];
+export const DOCK_POSTS = POSTS_AT.map((x) => ({
+  x: PLAZA_DOCK.x0 + x,
+  y: PLAZA_DOCK.y1 + DOCK_EDGE + POST_DEEP,
+}));
 /**
  * The fishing dock (PLAZA_DOCK): planks across its length from the bank's
  * stones out over the water, a darker edge facing the viewer and posts
@@ -846,8 +886,7 @@ export function dockSprite() {
       g.fillStyle = "rgba(10,40,70,.28)";
       g.fillRect(4, h + edge - 1, w - 2, 6);
       g.fillStyle = "#4a2e18";
-      for (const px of [26, w * 0.62, w - 8])
-        g.fillRect(px - 3, h, 6, edge + 9);
+      for (const px of POSTS_AT) g.fillRect(px - 3, h, 6, edge + POST_DEEP);
       // The near edge, then the deck.
       g.fillStyle = "#7a5030";
       g.fillRect(0, h, w, edge);

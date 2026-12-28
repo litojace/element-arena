@@ -7,7 +7,10 @@
  */
 import type { FightView } from "../plaza-fishing";
 import { mouthOf, roundSnout, type FishSpot } from "./fish-pose";
-import { mix, tackleScale, type Scene } from "./scene";
+import { mix, tackleScale, type Scene, wrap } from "./scene";
+import { drawRings } from "../water/moves";
+import { bothTones, depthAt, flatAt } from "../water/fight-water";
+import { waterLook } from "../water/look";
 
 type G = CanvasRenderingContext2D;
 interface Pt {
@@ -176,7 +179,25 @@ export function drawLine(
         m.y + dy,
       );
   });
-  // Where it cuts the water.
+  // Where it cuts the water: rings, one leaving after another.
+  if (waterLook() !== "now") {
+    if (f.foam < 1)
+      for (const lag of s.low ? [0] : [0, 0.5])
+        bothTones(g, s.night, (tone) =>
+          drawRings(
+            g,
+            tone,
+            m.x,
+            m.y,
+            4 * f.s,
+            30 * f.s,
+            flatAt(depthAt(m.y, s.h)) * 1.3,
+            wrap(clock * (s.calm ? 0.25 : 0.7) + lag),
+            1 - f.foam,
+          ),
+        );
+    return;
+  }
   if (!s.low && f.foam <= 0) {
     g.strokeStyle = "rgba(244,252,255,.65)";
     g.lineWidth = 1.1;
