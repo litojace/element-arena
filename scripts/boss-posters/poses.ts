@@ -98,16 +98,16 @@ export const POSES: Record<string, PosterPose> = {
     finer: FINER,
     shines: "^gem",
     shown:
-      "^(bodyR|leg|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_fierce|^mouth_1_roar|^gem",
+      "^(bodyR|leg|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_glare|^mouth_1_sneer|^gem",
     unseen: 0.04,
     // The top of his slam, before he comes down. The rig still lays the parts of
-    // its roar: hold-cragmuff.ts paints the stern face on them.
+    // a roar's body; his face stays shut and stern.
     cue: {
       turn: 35,
       clock: 0.6,
       reduced: true,
       slam: 0.95,
-      pose: { expr: "fierce", mouth: "roar" },
+      pose: { expr: "glare", mouth: "sneer" },
     },
     seen: 7,
   },

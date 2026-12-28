@@ -1,6 +1,6 @@
 // In the harness page: Cragmuff for his poster. His rig still lays every part;
 // his body is painted from the poster's low eye, so his hooves stand on the
-// floor it sees, and his head rises with it. He wears the stern head.
+// floor it sees, and his head rises with it.
 import type { PieceSpec } from "../../../apps/client/src/boss-redesign/kit/atlas";
 import type { Ctx } from "../../../apps/client/src/boss-redesign/kit/brush";
 import { viewAt, DEG } from "../../../apps/client/src/boss-redesign/kit/view";
@@ -10,14 +10,11 @@ import {
   HEAD_VIEWS,
   SIZE,
 } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/measures";
-import {
-  hornAt,
-  LEFT,
-  RIGHT,
-} from "../../../apps/client/src/boss-redesign/cragmuff-crowned/model";
+import { fringe } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/fringe";
 import { RAID } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/palette";
 import { KNOT } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/pieces";
 import { elsewhere } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/place";
+import { skull } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/ram";
 import {
   rearedAt,
   rearedParts,
@@ -27,8 +24,6 @@ import {
   paintFine,
   type Part,
 } from "../../../apps/client/src/boss-redesign/sculpt/scene";
-import { paintSternEyes, paintSternMouth } from "./stern-face";
-import { fringe, sternSkull } from "./stern-head";
 
 /** The three-quarter view his pose shows. */
 const VIEW = 1,
@@ -37,6 +32,7 @@ const VIEW = 1,
   THRUST = { x: 5, y: 7 };
 
 type Repaint = Partial<PieceSpec>;
+const IN_ONE = new Set([`head_${VIEW}`, `tuft_${VIEW}`]);
 const sculpted = (
   parts: Part[],
   view: Parameters<typeof paintFine>[2],
@@ -47,38 +43,14 @@ const sculpted = (
     ctx.translate(-joint.x, -joint.y);
     paintFine(ctx, parts, view, { floor });
   };
-/** His head's pieces with the stern ones in their place. */
-function sternPieces(): Record<string, Repaint> {
-  const V = HEAD_VIEWS[VIEW],
-    horns = [LEFT, RIGHT].map((side) => hornAt(VIEW, side as 1 | -1, RAID));
-  return {
-    [`head_${VIEW}`]: {
-      paint: sculpted(
-        [sternSkull(), ...elsewhere("casts", [...horns, ...fringe()])],
-        V,
-      ),
-    },
-    [`tuft_${VIEW}`]: {
-      box: [-80, -60, 80, 60],
-      paint: sculpted([...fringe(), ...elsewhere("hides", [sternSkull()])], V, {
-        joint: V.at(KNOT),
-      }),
-    },
-    [`eyes_${VIEW}_fierce`]: {
-      box: [-70, -60, 75, 60],
-      paint(ctx) {
-        ctx.scale(SIZE, SIZE);
-        paintSternEyes(ctx);
-      },
-    },
-    [`mouth_${VIEW}_roar`]: {
-      paint(ctx) {
-        ctx.scale(SIZE, SIZE);
-        paintSternMouth(ctx);
-      },
-    },
-  };
-}
+/** His fringe, whole over his crown's foot: in the game his crown hides some of it. */
+const fringeOverCrown: Repaint = {
+  paint: sculpted(
+    [...fringe(RAID), ...elsewhere("hides", [skull(RAID)])],
+    HEAD_VIEWS[VIEW],
+    { joint: HEAD_VIEWS[VIEW].at(KNOT) },
+  ),
+};
 
 /** `down`: how many degrees the poster looks down on the floor he is on. */
 export function holdCragmuff(
@@ -92,7 +64,7 @@ export function holdCragmuff(
       [`bodyR_${VIEW}`]: {
         paint: sculpted(rearedParts(RAID), view, { floor: true }),
       },
-      ...sternPieces(),
+      [`tuft_${VIEW}`]: fringeOverCrown,
     },
     { build } = design;
   return {
@@ -113,8 +85,11 @@ export function holdCragmuff(
       }),
     },
     pieces: (look) =>
-      design
-        .pieces(look)
-        .map((piece) => ({ ...piece, ...repaint[piece.name] })),
+      design.pieces(look).map((piece) => ({
+        ...piece,
+        ...repaint[piece.name],
+        // A piece cut in cells shows hairlines between them at this size.
+        ...(IN_ONE.has(piece.name) && { whole: true }),
+      })),
   };
 }
