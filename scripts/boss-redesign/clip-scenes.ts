@@ -233,7 +233,7 @@ export const SCENES: Record<string, Scene> = {
     ...TIDELOTL,
     words:
       "Its dive is led onto an island: the bubble bursts, the castle dries",
-    seconds: 7.5,
+    seconds: 8.5,
     health: 1,
     // The one it follows waits on the lower left island, and steps off as the
     // splash locks.
@@ -242,8 +242,8 @@ export const SCENES: Record<string, Scene> = {
       [470, 645],
     ],
     beats: [
-      { at: 0.5, attack: "dive" },
-      { at: 1.95, walks: [600, 790] },
+      { at: 1.5, attack: "dive" },
+      { at: 2.95, walks: [600, 790] },
     ],
   },
   "tidelotl-last-chapter": {
