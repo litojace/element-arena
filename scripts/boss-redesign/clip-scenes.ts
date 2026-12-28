@@ -276,6 +276,19 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
+  "lumiwick-balloon": {
+    ...LUMIWICK,
+    ...FACE_TO_FACE,
+    words:
+      "It toasts its marshmallow, rains embers, throws a ring, then loses its temper",
+    seconds: 10,
+    health: 1,
+    beats: [
+      { at: 1.9, attack: "ember-rain" },
+      { at: 4.5, attack: "flame-ring" },
+      { at: 7.2, health: 0.3 },
+    ],
+  },
   "lumiwick-hairdo": {
     ...LUMIWICK,
     ...FACE_TO_FACE,
