@@ -38,10 +38,10 @@ import {
 import { rim } from "../../apps/client/src/boss-redesign/kit/mass";
 import { VIEWS, type Pt } from "../../apps/client/src/boss-redesign/kit/view";
 import {
-  RIM,
   SIZE,
+  SKINS,
+  ridgeAt,
   seated,
-  skinAt,
 } from "../../apps/client/src/boss-redesign/lumiwick-balloon/shape";
 import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
@@ -175,13 +175,12 @@ describe("Snoozaku's trunk", () => {
 });
 
 describe("Lumiwick's look", () => {
-  const frame = (facing: number) =>
-    lumiwickPlacements(
-      lumiwickPose({ ...LANTERN, clock: 1 }),
-      facing,
-      undefined,
-      LUMIWICK_BALLOON.build,
-    );
+  const frame = (facing: number) => {
+    const cue = { ...LANTERN, clock: 1 },
+      pose = lumiwickPose(cue);
+    LUMIWICK_BALLOON.build.temper?.settle(pose, cue);
+    return lumiwickPlacements(pose, facing, undefined, LUMIWICK_BALLOON.build);
+  };
 
   it("leaves from between the eyes it shows", () => {
     for (const facing of [0, 1, 2, 6, 7]) {
@@ -197,8 +196,8 @@ describe("Lumiwick's look", () => {
     const { x, y } = LUMIWICK_BALLOON.build.gaze![view]!;
     // Its outline there: the paper is as wide as at that height, or ends.
     const high = (seated({ x: 0, y: 0 }).y - y) / SIZE;
-    if (view === 4) expect(high).toBeGreaterThan(RIM - 2);
-    else expect(x).toBeGreaterThan(skinAt(high) * SIZE - 2);
+    if (view === 4) expect(high).toBeGreaterThan(SKINS.full.top - 2);
+    else expect(x).toBeGreaterThan(ridgeAt("full", high) * SIZE - 2);
   });
 
   it("starts at the crest from straight behind, not across it", () => {

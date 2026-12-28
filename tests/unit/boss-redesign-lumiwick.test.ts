@@ -50,10 +50,11 @@ const reach = (piece: string) =>
 /** The top of a piece over the floor (pixels). */
 const topOf = ({ piece, y, sy, rot }: Placement) =>
   -y + reach(piece) * sy * Math.cos(rot);
-/** How far today's crown leans out in front of it (px); a cap stands straight. */
-const CURL = 13 * LUMI_SCALE;
-/** How far each anchor may move (px). */
-const ANCHORS = { head: 3, hem: 3, heart: 3, crest: CURL + 1 };
+/**
+ * How far each anchor may move (px). It is taller than today's, whose crown
+ * leans out in front: its cap stands straight, and higher.
+ */
+const ANCHORS = { head: 3, hem: 3, crest: 30 };
 const pieces = ({ placements }: ReturnType<typeof frame>) =>
   placements.map((p) => p.piece);
 
@@ -79,7 +80,7 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
     expect([...missing]).toEqual([]);
   });
 
-  it("keeps its head, crest, hem and heart where they are today, only hovering lower", () => {
+  it("keeps its head, crest and hem where they are today, only hovering lower", () => {
     for (const flight of [0, 1])
       for (let facing = 0; facing < 8; facing++) {
         const today = lumiwickPlacements(
@@ -88,7 +89,7 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
           ),
           now = frame({ flight }, facing),
           lower = (flight ? LOWER : LOWER_DOWN) * LUMI_SCALE;
-        for (const at of ["head", "hem", "heart", "crest"] as const)
+        for (const at of ["head", "hem", "crest"] as const)
           expect(
             Math.hypot(
               now[at].x - today[at].x,
@@ -96,9 +97,9 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
             ),
             `${at}, facing ${facing}, flight ${flight}`,
           ).toBeLessThan(ANCHORS[at]);
-        // From the side it shows both of its eyes, where version 1 showed one.
+        // One in profile, two in front, none from behind.
         expect(now.eyes.length, `eyes, facing ${facing}`).toBe(
-          today.eyes.length ? 2 : 0,
+          today.eyes.length,
         );
       }
   });
@@ -119,9 +120,10 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
 
   it("hovers clearly lower before it has flown up", () => {
     const [down, up] = [0, 1].map((flight) => frame({ flight }).pose.h);
-    expect((up - down) * LUMI_SCALE).toBeGreaterThan(30);
+    // Its bowl nearly on the floor, or clear of it: it has no room for more.
+    expect((up - down) * LUMI_SCALE).toBeGreaterThan(19);
     // clear of the floor it lands on when the braziers bring it down
-    expect(down).toBeGreaterThan(GROUND_H + 6);
+    expect(down).toBeGreaterThan(GROUND_H + 5);
   });
 
   it("burns wider and wilder as it angers", () => {
@@ -131,6 +133,15 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
       expect(fire.wide).toBeGreaterThan(before.wide);
       expect(fire.leaps).toBeGreaterThan(before.leaps);
       before = fire;
+    }
+  });
+
+  it("holds its heart open under its paper once it is brought down", () => {
+    for (let facing = 0; facing < 8; facing++) {
+      const { heart, head } = frame({ exposed: true, flight: 0 }, facing);
+      expect(Math.abs(heart.x - head.x)).toBeLessThan(8);
+      expect(heart.y).toBeGreaterThan(head.y);
+      expect(heart.y, "over the floor").toBeLessThan(0);
     }
   });
 
@@ -217,7 +228,9 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
     for (let facing = 0; facing < 8; facing++) {
       const { fire, head, hem } = frame({}, facing);
       expect(head.y).toBeLessThan(hem.y);
-      expect(fire!.y).toBeGreaterThan(hem.y);
+      // In the bowl: under its face, over the bowl's foot.
+      expect(fire!.y).toBeGreaterThan(head.y + 30);
+      expect(fire!.y).toBeLessThan(hem.y);
     }
   });
 
@@ -228,14 +241,15 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
     expect(at(0.5).fl).toBeGreaterThan(at(3).fl * 1.5);
     expect(at(0.5).flare).toBeGreaterThan(0.9);
     expect(at(0.5, true).flare).toBeGreaterThan(0.9);
-    expect(at(0.5, true).fl).toBeCloseTo(at(3, true).fl, 6);
+    // Its paper keeps its size; only the light comes and goes.
+    expect(at(0.5).sx).toBeGreaterThan(at(0.5, true).sx * 1.08);
   });
 
   it("wears its gold in every chapter and view, and only when it is gilded", () => {
     for (const phase of [1, 2, 3])
       for (let facing = 0; facing < 8; facing++) {
         const gilded = pieces(frame({ phase, gilded: true }, facing));
-        expect(gilded.some((p) => /^gilt_\d$/.test(p))).toBe(true);
+        expect(gilded.some((p) => /^gilt_\d_full$/.test(p))).toBe(true);
         const plain = pieces(frame({ phase }, facing));
         expect(plain.filter((p) => p.includes("gilt"))).toEqual([]);
       }
@@ -245,7 +259,9 @@ describe("Lumiwick the balloon that toasts marshmallows", () => {
     const cue = { phase: 3, windKind: "ember-rain", windup: 1 },
       today = lumiwickPose({ ...STILL, ...cue }),
       { pose } = frame(cue);
-    for (const part of ["sx", "sy", "pitch", "liftL", "liftR", "h"] as const)
+    for (const part of ["sx", "sy", "pitch", "liftL", "liftR"] as const)
       expect(pose[part], part).toBeCloseTo(today[part]);
+    // It leaps less: its pennant would be over the raid's words.
+    expect(pose.h).toBeLessThanOrEqual(today.h);
   });
 });

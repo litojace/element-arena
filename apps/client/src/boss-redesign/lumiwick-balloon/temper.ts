@@ -25,9 +25,12 @@ export const TEMPERS: Temper[] = [
   { wide: 1.1, leaps: 2 },
   { wide: 1.2, leaps: 4 },
 ];
-/** How high today's hovers at rest, and how much lower this one does. */
+/**
+ * How high today's hovers at rest, and how much lower this one does: it is
+ * taller, and its pennant stays clear of the raid's words on a phone.
+ */
 const HOVER = 150;
-export const LOWER = 42;
+export const LOWER = 51;
 export const LOWER_DOWN = 22;
 /**
  * How high over the floor its pennant may stand (units), so it stays under the
@@ -58,14 +61,15 @@ const MOUTHS: Record<number, Partial<Record<string, MouthName>>> = {
 const ROARS: Record<number, ExprName> = { 2: "annoyed", 3: "furious" };
 const ROAR = 2.3;
 interface Posture {
-  tall: number;
+  /** Its temper swells it to the sides, never up into the raid's words. */
+  wide: number;
   lean: number;
   lash: number;
   speed: number;
 }
 const POSTURE: Record<number, Posture> = {
-  2: { tall: 0.015, lean: 0.03, lash: 0.05, speed: 4 },
-  3: { tall: 0.03, lean: 0.06, lash: 0.1, speed: 6.5 },
+  2: { wide: 0.015, lean: 0.03, lash: 0.05, speed: 4 },
+  3: { wide: 0.03, lean: 0.06, lash: 0.1, speed: 6.5 },
 };
 
 /** 0-1: how far it is from any attack: none wound up, none just cast. */
@@ -150,8 +154,8 @@ function anger(P: LumiPose, c: LumiCue, rest: number) {
   const has = (of: (rung: Posture) => number) =>
       grown(POSTURE, P.phase, P.turned!, of),
     lash = P.stir ? has((p) => p.lash * Math.sin(P.clock * p.speed)) : 0;
-  P.sy *= 1 + has((p) => p.tall) * rest;
-  P.sx *= 1 - has((p) => p.tall) * 0.7 * rest;
+  P.sx *= 1 + has((p) => p.wide) * rest;
+  P.sy *= 1 - has((p) => p.wide) * 0.5 * rest;
   P.pitch += has((p) => p.lean) * rest;
   P.liftR += (has((p) => p.lash) * 2 + lash) * rest;
 }
