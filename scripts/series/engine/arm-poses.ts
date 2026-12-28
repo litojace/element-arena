@@ -60,6 +60,10 @@ export const SIDE = {
   points: { upper: 62, fore: 86 },
   /** A rap on a box's side, below its own chin. */
   raps: { upper: 58, fore: 94 },
+  /** Both out at something, or for balance: the far one higher, so that the
+   *  claws are clear of each other. */
+  reaches: { upper: 34, fore: 68 },
+  farReaches: { upper: 66, fore: 104 },
   /** The two ends of a step's swing. */
   ahead: { upper: 18, fore: 52 },
   /** The far one's: its whole paw past the chest. */

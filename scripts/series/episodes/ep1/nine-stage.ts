@@ -1,4 +1,5 @@
 /** The morning after: who shakes whom, and whose paws are clean. */
+import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
 import { FRONT, OFFERED_NUT } from "../../engine/arm-poses";
@@ -14,7 +15,7 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import type { Studio } from "../../engine/studio";
-import { bump, ease, mix } from "../../engine/time";
+import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
@@ -196,6 +197,19 @@ function drawGlints(c: CanvasRenderingContext2D, t: number, studio: Studio) {
   }
 }
 
+/** No: its head goes to and fro, so far to each side, in radians. */
+const SHAKEN = 0.11;
+function shakesHead(s: MoveStage, who: keyof typeof NINE.shakes, t: number) {
+  const { at, times, takes } = NINE.shakes[who],
+    k = clamp((t - at) / takes);
+  s.p.head.rotation +=
+    SHAKEN * Math.sin(k * times * 2 * Math.PI) * Math.sin(k * Math.PI);
+}
+/** Where Pyranda's head is turned with its eyes: to the number, by its feet,
+ *  and up to Voltkit, 0 to 1. */
+const atNumber = (t: number) =>
+  1 - ease(t, 0.8, 1.05) + ease(t, 2.2, 2.45) * (1 - ease(t, 3, 3.25));
+
 function voltkit(t: number, speaks: Speaks): Acting {
   if (!together(t))
     return {
@@ -226,6 +240,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.move(2 * looksRight - 7 * looksLeft, 0);
       s.spin(0.06 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
+      shakesHead(s, "voltkit", t);
       s.shut(blinks(t, [9.6, 10.55, 12.2, 13.6]));
     },
   };
@@ -245,8 +260,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
         // Holds its face well away from it.
         s.move(0, -hops(t));
         s.spin(0.06 - 0.01 * says);
-        s.p.head.rotation -= 0.06;
-        s.p.head.y -= 0.8 * says;
+        s.p.head.rotation -= mix(0.02, 0.1, atNumber(t));
+        s.p.head.y += 1.6 * atNumber(t) - 0.8 * says;
         s.p.tail.rotation = 0.06 * Math.sin(t * 6);
         s.shut(blinks(t, [2.95, 4.6]));
       },
@@ -263,6 +278,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       alive(s, t, mix(4.6, 2.4, sunk), 1);
       s.p.head.rotation += -0.08 * mosslothsUp(t) - 0.05 * sunk;
       s.p.head.y += 2.2 * sunk - 0.6 * says;
+      shakesHead(s, "pyranda", t);
       s.p.ears.rotation = 0.16 * sunk;
       s.shut(blinks(t, [9.3, 11.1, 14.2]));
     },
@@ -275,6 +291,7 @@ const mossloth = (t: number): Acting => ({
     if (!together(t)) return asleep(s, "mossloth", t, 0.9);
     seated(s, "mossloth");
     alive(s, t, 1.3, 1);
+    shakesHead(s, "mossloth", t);
     s.shut(
       blinks(t, [9.2, 11.4, 13.4], 0.42) ||
         // Shut while it turns.
