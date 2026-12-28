@@ -15,7 +15,8 @@ before 2.0 is out and the owner has approved each Reel.
 | Cragmuff alone      | Approved by the owner on 27 Dec: `cragmuff-11/`, md5 `7aaca1d32a33cf957c0374dc4ba5fabe`; to be filmed again on its new look, then the owner says yes again                                     |
 | Tidelotl alone      | Approved by the owner on 27 Dec: `tidelotl-5/`, md5 `fa0350fdea14257d983a256016d99b28`; compared with the newest game the same day and still true. **Ready for after 2.0**, no date            |
 | Snoozaku alone      | `snoozaku-2/`, md5 `78be443dccf9e26c56f83f88b614555f`, read by the lead, with the owner; taken again as it is once #1986 is in                                                                 |
-| Prismell alone      | `prismell-1/`, md5 `7ccd0bbba11783654a7dd708e6f004a8`, the first film, for the lead to read                                                                                                    |
+| Prismell alone      | `prismell-1/`, md5 `7ccd0bbba11783654a7dd708e6f004a8`, read by the lead, with the owner                                                                                                        |
+| Storm Twins alone   | `storm-twins-2/`, md5 `04f973570aa86b84f1863e7c21ba007b`, on their new bodies, for the lead to read                                                                                            |
 
 ## To film again before 2.0 is out
 
@@ -25,3 +26,8 @@ Same fights, cameras and cuts (`kept-fights/`, `retake.ts`); each needs the owne
   main (#1982). When 2.0's look is final: the same events, camera and cut; everything else stays as approved.
 - **Snoozaku**, once the plate's fade and the last bubble are mended in the game (#1986).
 - **Cragmuff**, on its new look.
+
+## Words changed after the owner said yes
+
+- `3-pyranda-8/caption.txt` and `youtube.txt` (28 Dec): Pyranda is a "he" now (the owner), so "its tail" is "his tail" and
+  "its fluffy tail" is "his fluffy tail". Nothing else; the film has no such word.
