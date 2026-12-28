@@ -5,6 +5,7 @@ import type { LotlCue, LotlPose } from "../../boss-tidelotl";
 import { clamp, lerp, smooth } from "../kit/color";
 import { vec, type Vec } from "../kit/view";
 import { HOLDS, between, type Held, type Hold } from "./arms";
+import { DOME, domeOf, driedAt, type Dome } from "./dome";
 import { KEEP_AT, TOWER_AT, onSide, type LegName, type Side } from "./shape";
 
 /** A small thing in the air: sand off a tower, or water its claws threw up. */
@@ -27,6 +28,10 @@ export interface KingAct {
   breath: number;
   /** How far the castle of its last chapter has gone, 0 to 1. */
   fallen: number;
+  /** How far its castle has dried and cracked out of the water, 0 to 1. */
+  dried: number;
+  /** The bubble over its castle as it dives and comes up. */
+  dome: Dome;
   step(name: LegName, side: Side): { lift: number; swing: number };
 }
 
@@ -176,6 +181,55 @@ function splash(age: number, count: number): Bit[] {
     }),
   );
 }
+/** A chapter's wave licks a tower off: this one, in this long (s). */
+const LICKED: Partial<Record<number, Side>> = { 2: "R", 3: "L" };
+const LICK = 0.8;
+function licked(phase: number, age: number, count: number): Bit[] {
+  const side = LICKED[phase],
+    u = age / LICK;
+  if (!side || u <= 0 || u >= 1) return [];
+  return thrown("lick", count, u, (out) =>
+    onSide(
+      vec(
+        TOWER_AT.x + 10 + out * (50 + 110 * u),
+        TOWER_AT.y + 20 + (230 - Math.abs(out) * 260) * (u - u * u) - 50 * u,
+        TOWER_AT.z + 24,
+      ),
+      side,
+    ),
+  );
+}
+/** What is left of the dome: drops off its skin, all round. */
+const popped = (u: number, count: number) =>
+  u <= 0 || u >= 1
+    ? []
+    : thrown("pop", count, u, (out) => {
+        const a = Math.PI * (0.5 + out),
+          far = 1 + 0.12 * u;
+        return vec(
+          DOME.at.x + Math.cos(a) * DOME.x * far,
+          DOME.at.y + Math.sin(a) * DOME.y * 0.95 * far - 110 * u * u,
+          DOME.at.z + DOME.z,
+        );
+      });
+/** `count` drops of one splash, each `out` (-0.5 to 0.5) to its side. */
+const thrown = (
+  key: string,
+  count: number,
+  u: number,
+  at: (out: number) => Vec,
+): Bit[] =>
+  Array.from({ length: count }, (_, i) => {
+    const out = (i + 0.5) / count - 0.5;
+    return {
+      key: `${key}${i}`,
+      piece: "drop",
+      at: at(out),
+      size: 1.9 - 0.8 * u,
+      turn: out * 1.6,
+      alpha: span(u, 0, 0.1, 0.6, 1),
+    };
+  });
 /** Its moat goes on turning this long after the cast (s). */
 const WHIRLS = 3;
 /** The spade goes round in the water. */
@@ -208,7 +262,8 @@ export function actOf(P: LotlPose, c: LotlCue): KingAct {
     since = (kind: string) =>
       moves && c.castKind === kind ? c.castAge : Infinity,
     rest = atRest(phase, clock, full),
-    bits = calm ? [] : rest.bits;
+    bits = calm ? [] : rest.bits,
+    dome = domeOf(c);
   const beats = Math.min(since("wave"), since("hightide")),
     up = P.legF === "up" ? clamp((P.h - 24) / 20) : 0,
     struck =
@@ -229,6 +284,11 @@ export function actOf(P: LotlPose, c: LotlCue): KingAct {
     hold = both(beats < STRIKE.lands ? HOLDS.beat : hold, HOLDS.struck, struck);
   hold = both(hold, HOLDS.brace, Math.max(fires, 0.7 * clamp(c.hurt) * moves));
   hold = both(hold, { R: HOLDS.stir.R, L: stirring(clock) }, whirl);
+  hold = both(
+    hold,
+    { ...HOLDS.pat, L: { ...HOLDS.pat.L, lean: HOLDS.pat.L.lean - 0.18 } },
+    dome.patted,
+  );
   hold = both(hold, HOLDS.limp, clamp(P.exposed) * (1 - sweeps));
   if (c.beached) hold = HOLDS.limp;
   hold = both(hold, HOLDS.sweep, sweeps);
@@ -262,6 +322,11 @@ export function actOf(P: LotlPose, c: LotlCue): KingAct {
         ),
       );
   bits.push(...splash(beats, full ? 4 : 2));
+  if (moves && !c.dead)
+    bits.push(
+      ...licked(phase, c.roarAge, full ? 6 : 3),
+      ...popped(dome.burst, full ? 9 : 5),
+    );
   const pace = moves * clamp(P.pace ?? 0),
     breath = calm ? 0 : 1 + moves * Math.sin(P.clock * 1.9);
   return {
@@ -271,6 +336,8 @@ export function actOf(P: LotlPose, c: LotlCue): KingAct {
     whirl,
     breath: breath + pace * 1.5 * Math.abs(Math.sin(P.clock * 6)),
     fallen: P.turned ?? 1,
+    dried: driedAt(c),
+    dome,
     step(name, side) {
       const t =
         P.clock * 12 + ((name === "leg") === (side === "L") ? 0 : Math.PI);

@@ -24,7 +24,7 @@ const held = (
 ): Held => ({ wrist: vec(x, y, z), lean, gape });
 export const HOLDS = {
   /** The big claw rests by the water; the spade is up by its tower. */
-  rest: { R: held(124, 26, 6, 0.42, 0.6), L: held(122, 62, 28, 0.02, 0) },
+  rest: { R: held(121, 24, -12, 0.42, 0.6), L: held(122, 62, 28, 0.02, 0) },
   /** Claws up: beware. */
   threat: {
     R: held(116, 112, 30, 0.12, 1.5),
@@ -35,7 +35,7 @@ export const HOLDS = {
   /** Down on the water with a smack. */
   struck: { R: held(112, 22, 62, 1.15, 0.3), L: held(110, 34, 60, 0.95, 0) },
   /** The spade over its left tower, about to pat it. */
-  pat: { R: held(124, 26, 6, 0.42, 0.6), L: held(121, 66, 34, -0.12, 0) },
+  pat: { R: held(121, 24, -12, 0.42, 0.6), L: held(121, 66, 34, -0.12, 0) },
   /** Pulled in, against its castle's kick or a blow. */
   brace: { R: held(108, 44, 56, 0.1, 0.15), L: held(110, 50, 48, 0.12, 0) },
   /** The spade in the moat, the big claw out for balance. */

@@ -179,6 +179,9 @@ function grinning(ctx: Ctx, on: (x: number, y: number) => Pt, m: Materials) {
   ctx.fillStyle = "#5c1534";
   ctx.fill(p);
   inside(ctx, p, () => {
+    // Clear of the corners, which would cut a tooth to a point.
+    const corner = Math.round(lip.length * 0.17);
+    pearls(ctx, lip.slice(corner, -corner));
     const tongue = on(6, 28);
     dot(ctx, tongue.x, tongue.y, 17, 6, "#f0607c");
   });
@@ -236,10 +239,8 @@ export function paintMouth(
         ),
       );
     };
-  if (mouth === "smirk") {
-    grinning(ctx, on, m);
-    fang(ctx, on(17, 43), m);
-  } else if (mouth === "sad")
+  if (mouth === "smirk") grinning(ctx, on, m);
+  else if (mouth === "sad")
     lips([
       [-14, 36],
       [-7, 44],
@@ -270,16 +271,19 @@ interface Open {
   h: number;
   /** Its corners: up in a grin, down in a snarl. */
   corners: number;
-  fangs: number;
+  /** Its upper row of teeth shows. */
+  teeth?: boolean;
+  /** It foams at the corners, as a cross crab does. */
+  foams?: boolean;
 }
 const OPEN: Record<Exclude<Mouth, "smirk" | "sad" | "wavy">, Open> = {
-  grin: { w: 24, h: 13, corners: 8, fangs: 5 },
-  snarl: { w: 26, h: 12, corners: -4, fangs: 6 },
-  roar: { w: 28, h: 19, corners: 2, fangs: 7 },
-  o: { w: 12, h: 14, corners: 1, fangs: 0 },
+  grin: { w: 24, h: 13, corners: 8, teeth: true },
+  snarl: { w: 26, h: 12, corners: -4, foams: true },
+  roar: { w: 28, h: 19, corners: 2, foams: true },
+  o: { w: 12, h: 14, corners: 1 },
 };
-/** A mouth wide open, its middle at the origin: a tongue, and its fangs. */
-function openMouth(ctx: Ctx, { w, h, corners, fangs }: Open) {
+/** A mouth wide open, its middle at the origin: a tongue, and its teeth or its foam. */
+function openMouth(ctx: Ctx, { w, h, corners, teeth, foams }: Open) {
   const p = new Path2D();
   p.moveTo(-w, -corners);
   p.quadraticCurveTo(0, -h * 0.75 + corners * 0.6, w, -corners);
@@ -292,26 +296,47 @@ function openMouth(ctx: Ctx, { w, h, corners, fangs }: Open) {
     dot(ctx, 0, -h * 0.3, w * 0.8, h * 0.6, "#2a0c24");
     dot(ctx, 0, h * 0.95, w * 0.62, h * 0.5, "#f0607c");
     dot(ctx, -w * 0.15, h * 0.75, w * 0.2, h * 0.12, "#ffa3b4");
-    if (!fangs) return;
-    for (const s of [-1, 1]) {
-      const x = s * w * 0.56,
-        tooth = new Path2D();
-      tooth.moveTo(x - fangs * 0.6, -h * 0.62);
-      tooth.lineTo(x + fangs * 0.6, -h * 0.62);
-      tooth.lineTo(x, -h * 0.42 + fangs * 2);
-      tooth.closePath();
-      ctx.fillStyle = "#fffaf0";
-      ctx.fill(tooth);
+    if (teeth) {
+      const top = -h * 0.75 + corners * 0.6;
+      pearls(
+        ctx,
+        Array.from({ length: 21 }, (_, i) => {
+          const t = 0.1 + (i / 20) * 0.8;
+          return {
+            x: w * (2 * t - 1),
+            y: -corners * (1 - 2 * t + 2 * t * t) + 2 * t * (1 - t) * top,
+          };
+        }),
+      );
     }
   });
+  if (foams) for (const s of [-1, 1]) foam(ctx, s * w, -corners, s);
 }
-function fang(ctx: Ctx, at: Pt, m: Materials) {
-  const tooth = new Path2D();
-  tooth.moveTo(at.x - 4.4, at.y);
-  tooth.lineTo(at.x + 4.4, at.y);
-  tooth.lineTo(at.x, at.y + 9);
-  tooth.closePath();
-  line(ctx, tooth, m.lips, 2.6);
-  ctx.fillStyle = "#fffaf0";
-  ctx.fill(tooth);
+/** A flat row of little round teeth, like pearls, hung from a lip. */
+const TOOTH = 7;
+function pearls(ctx: Ctx, lip: Pt[]) {
+  let since = TOOTH / 2;
+  for (let i = 1; i < lip.length; i++) {
+    since += Math.hypot(lip[i].x - lip[i - 1].x, lip[i].y - lip[i - 1].y);
+    if (since < TOOTH) continue;
+    since = 0;
+    const { x, y } = lip[i];
+    dot(ctx, x, y + 2.2, TOOTH * 0.52, 4.6, "#c9a0ac");
+    dot(ctx, x, y + 1.8, TOOTH * 0.45, 4, "#fffaf0");
+  }
+}
+/** Bubbles at a corner of its mouth, `out` to that side. */
+const FOAM: [x: number, y: number, r: number][] = [
+  [1, 3, 4.6],
+  [6, 8, 3.4],
+  [-1, 10, 2.8],
+  [8, 1, 2.4],
+];
+function foam(ctx: Ctx, x: number, y: number, out: number) {
+  for (const [dx, dy, r] of FOAM) {
+    const at = { x: x + dx * out, y: y + dy };
+    dot(ctx, at.x, at.y, r + 0.9, r + 0.9, "#3f8fae");
+    dot(ctx, at.x, at.y, r, r, "#e6fbff");
+    dot(ctx, at.x - r * 0.3, at.y - r * 0.35, r * 0.35, r * 0.35, "#ffffff");
+  }
 }

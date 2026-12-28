@@ -67,16 +67,20 @@ test("it goes under, is stranded, loses its castle and gives in", async ({
   await draw(page, { clock: 0, angle: Math.PI / 2, frames: 20 });
   const calm = await rig(page);
   expect(ids(calm.parts, /^tower[LR]/).length).toBeGreaterThanOrEqual(2);
-  // Diving: it sinks, the water closing over its lower part, then is gone.
+  // Diving: it blows its bubble first, then sinks, the water closing over its lower part, then is gone.
   await draw(page, {
     clock: 10,
-    frames: 4,
+    frames: 7,
     setup: "row.state.raid.submerged = true",
   });
+  const ready = await rig(page);
+  expect(ids(ready.parts, /^dome/).length).toBeGreaterThanOrEqual(2);
+  expect(ready.parts.head.y).toBeLessThan(calm.parts.head.y + 10);
+  await draw(page, { clock: 10.35, frames: 5 });
   const sinking = await rig(page);
   expect(sinking.visible).toBe(true);
   expect(sinking.parts.head.y).toBeGreaterThan(calm.parts.head.y + 20);
-  await draw(page, { clock: 10.2, frames: 10 });
+  await draw(page, { clock: 10.6, frames: 10 });
   expect((await rig(page)).visible).toBe(false);
   // Out on the sand: dizzy, no moat, its weak point ringed.
   await draw(page, {

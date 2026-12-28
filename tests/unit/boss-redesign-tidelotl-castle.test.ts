@@ -9,6 +9,7 @@ import { bossRedesignOf } from "../../apps/client/src/boss-redesign/registry";
 import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import { jointsOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/arms";
 import { bonesOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/build";
+import { BLOWN } from "../../apps/client/src/boss-redesign/tidelotl-castle/dome";
 import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
 import {
   FORE,
@@ -77,6 +78,49 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
       if (frame(asked).pose.expr === "smug") smug[phase as 1 | 2 | 3]++;
     expect(smug[3]).toBe(0);
     expect(smug[1]).toBeGreaterThan(0);
+  });
+
+  it("blows a bubble over its castle before it sinks, and bursts it once up", () => {
+    const dome = (asked: Asked) => {
+      const { placements } = frame(asked),
+        at = (key: string) => placements.findIndex((p) => p.key === key),
+        [far, near] = [at("dome-far"), at("dome-near")];
+      return { far, near, castle: at("castle"), shown: far >= 0 && near >= 0 };
+    };
+    expect(dome({}).shown).toBe(false);
+    for (const reduced of [false, true]) {
+      const ready = { underAge: BLOWN, reduced };
+      const { far, near, castle, shown } = dome(ready);
+      expect(shown).toBe(true);
+      expect(far).toBeLessThan(castle);
+      expect(near).toBeGreaterThan(castle);
+      // Not sinking yet.
+      expect(frame(ready).pose.sunk ?? 0).toBe(0);
+      expect(dome({ upAge: 0.4, reduced }).shown).toBe(true);
+      expect(dome({ upAge: 0.8, reduced }).shown).toBe(false);
+    }
+    // On the sand its castle dries only once the bubble is gone.
+    const castles = (upAge: number) =>
+      frame({ stranded: true, upAge }).placements.filter(
+        (p) => p.key === "castle-was" && p.alpha === 1,
+      ).length;
+    expect(castles(0.5)).toBe(1);
+    expect(castles(1.2)).toBe(0);
+  });
+
+  it("never gets back a tower the waves took, stranded or not", () => {
+    const towers = (asked: Asked) =>
+      frame(asked)
+        .placements.filter((p) => /^tower_\d_(whole|dry)$/.test(p.piece))
+        .map((p) => p.key);
+    for (const stranded of [false, true]) {
+      expect(towers({ phase: 1, stranded }).sort()).toEqual([
+        "towerL",
+        "towerR",
+      ]);
+      expect(towers({ phase: 2, stranded })).toEqual(["towerL"]);
+      expect(towers({ phase: 3, stranded })).toEqual([]);
+    }
   });
 
   it("keeps its arms' lengths in every move", () => {

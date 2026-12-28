@@ -4,6 +4,8 @@
 import type { Side } from "./shape";
 
 export type Layer =
+  | "domeFar"
+  | "domeNear"
   | "castle"
   | "stuck"
   | "pearl"
@@ -12,13 +14,16 @@ export type Layer =
   | "head"
   | "mouth"
   | `${"leg" | "hind" | "arm" | "tower"}${Side}`;
+// The bubble it dives in lies round all of the castle, its near light last.
 const ON_ITS_BACK: Layer[] = [
+  "domeFar",
   "castle",
   "stuck",
   "towerL",
   "towerR",
   "pearl",
   "cloth",
+  "domeNear",
 ];
 // Its legs are painted without what its shell and its castle hide of them
 // (pieces.ts), so they come after both, the nearer pair last. The

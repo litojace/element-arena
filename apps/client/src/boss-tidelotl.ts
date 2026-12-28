@@ -314,6 +314,9 @@ export interface LotlCue extends HurtCue {
   rise: number;
   /** 0–1 under the water while diving (before only its shadow shows). */
   dive?: number;
+  /** Seconds since it went to dive, while it is under, and since it came up. */
+  underAge?: number;
+  upAge?: number;
   /** A redesign's with Reduce motion: it stays still and fades (0–1) as it dives and comes up. */
   seen?: number;
   /** 0–1 sunk after dying. */

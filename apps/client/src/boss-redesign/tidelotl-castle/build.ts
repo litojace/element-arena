@@ -9,6 +9,7 @@ import { add, vec, type Pt, type Vec } from "../kit/view";
 import type { LotlOwnBody } from "../tidelotl/skeleton";
 import { HOLDS, jointsOf } from "./arms";
 import { HINGE } from "./crab";
+import { DOME, domeWide } from "./dome";
 import { FACING_US, type Eyes, type Mouth } from "./face";
 import { laid } from "./lay";
 import { muzzlesOf, type Bit, type KingAct } from "./motion";
@@ -69,19 +70,15 @@ const MOUTH_OF: Record<LotlPose["mouth"], Mouth> = {
 export type Ruin = "calm" | "angry" | "furious" | "dry" | "down";
 /** What is left of its castle. */
 export const ruinOf = (P: LotlPose, phase: number): Ruin =>
-  P.beaten
-    ? "down"
-    : P.exposed > 0.5
-      ? "dry"
-      : phase > 2
-        ? "furious"
-        : phase > 1
-          ? "angry"
-          : "calm";
+  P.beaten ? "down" : P.exposed > 0.5 ? "dry" : chapterOf(phase);
+const chapterOf = (phase: number): Ruin =>
+  phase > 2 ? "furious" : phase > 1 ? "angry" : "calm";
+/** A tower that stands apart from its castle. */
+export type TowerLook = "whole" | "stump" | "dry";
 /** What its castle is drawn as, and its towers where those stand apart. */
 const CASTLES: Record<
   Ruin,
-  { drawn: string; towers?: Record<Side, "whole" | "stump"> }
+  { drawn: string; towers?: Record<Side, TowerLook> }
 > = {
   calm: { drawn: "calm", towers: { R: "whole", L: "whole" } },
   // Not the one behind its spade: the gap has to show.
@@ -90,6 +87,14 @@ const CASTLES: Record<
   dry: { drawn: "dry" },
   down: { drawn: "down" },
 };
+/** Its tower on a side. Dried out it has those its chapter left it: what the
+ *  waves took does not come back. */
+const towerOf = (ruin: Ruin, phase: number, side: Side) =>
+  ruin === "dry"
+    ? CASTLES[chapterOf(phase)].towers?.[side] === "whole"
+      ? "dry"
+      : undefined
+    : CASTLES[ruin].towers?.[side];
 /** The flag stands on its turret while there is one. */
 const TURRET_UP: Partial<Record<Ruin, boolean>> = { calm: true, angry: true };
 /** Shaken loose, its pearl hangs out of the wall. */
@@ -111,6 +116,8 @@ const still = (P: LotlPose, phase: number): KingAct => ({
   whirl: 0,
   breath: 0,
   fallen: 1,
+  dried: 1,
+  dome: { size: 1, alpha: 0, patted: 0, burst: 0 },
   step: () => ({ lift: 0, swing: 0 }),
 });
 const actIn = (P: LotlPose, phase: number) => P.king ?? still(P, phase);
@@ -150,7 +157,10 @@ function layOut(
     ruin = ruinOf(P, phase),
     out: LotlPlacement[] = [],
     act = actIn(P, phase),
-    before = act.fallen < 1 ? BEFORE[ruin] : undefined,
+    /** How far its castle has gone from what it was `before`. */
+    gone = ruin === "dry" ? act.dried : act.fallen,
+    before =
+      gone >= 1 ? undefined : ruin === "dry" ? chapterOf(phase) : BEFORE[ruin],
     under = Math.min(0, P.h - AT_REST + BOB),
     rise = Math.min(
       TIPTOE,
@@ -249,8 +259,8 @@ function layOut(
       part();
   }
   const tower = (side: Side) => {
-      const state = CASTLES[ruin].towers?.[side],
-        was = before && CASTLES[before].towers?.[side],
+      const state = towerOf(ruin, phase, side),
+        was = before && towerOf(before, phase, side),
         v = side === "R" ? f : (8 - f) % 8;
       if (v === TOWER_HIDDEN) return;
       const stand = (key: string, state: string, sunk: number, alpha: number) =>
@@ -268,7 +278,22 @@ function layOut(
         );
       if (state) stand(`tower${side}`, state, 0, 1);
       if (was && was !== state)
-        stand(`tower${side}-was`, was, SLUMPS * act.fallen, 1 - act.fallen);
+        stand(
+          `tower${side}-was`,
+          was,
+          ruin === "dry" ? 0 : SLUMPS * gone,
+          1 - gone,
+        );
+    },
+    /** Its bubble: one picture a side, as wide as it is round from here. */
+    dome = (half: "far" | "near") => {
+      const { size, alpha } = act.dome;
+      put(
+        `dome-${half}`,
+        `dome_${half}`,
+        mul(on(DOME.at), scaled((size * domeWide(seen)) / DOME.x, size)),
+        alpha,
+      );
     },
     fallingBit = ({ key, piece, at: p, size, turn, alpha }: Bit) =>
       put(key, piece, mul(mul(on(p, 0), spun(turn)), scaled(size)), alpha),
@@ -293,9 +318,9 @@ function layOut(
         ? DROPPED
         : ruin === "dry"
           ? vec(
-              PEARL_AT.x + LOOSE.x,
-              PEARL_AT.y + LOOSE.y,
-              PEARL_AT.z + LOOSE.z,
+              PEARL_AT.x + LOOSE.x * gone,
+              PEARL_AT.y + LOOSE.y * gone,
+              PEARL_AT.z + LOOSE.z * gone,
             )
           : PEARL_AT,
     pearlSeen = face || ruin === "down",
@@ -311,7 +336,7 @@ function layOut(
             "castle-was",
             `castle_${view}_${was}`,
             mul(moved(0, -rise), flip),
-            1 - act.fallen,
+            1 - gone,
           );
       },
       towerL: () => tower("L"),
@@ -324,7 +349,7 @@ function layOut(
         if (ruin === "down") return;
         const down =
             (TURRET_UP[ruin] ? 0 : 1) *
-            (before && TURRET_UP[before] ? act.fallen : 1),
+            (before && TURRET_UP[before] ? gone : 1),
           foot = add(MAST.whole, add(MAST.worn, MAST.whole, -1), down),
           lean = MAST.lean * down,
           tip = at(vec(foot.x + lean * MAST_TALL, foot.y + MAST_TALL, foot.z)),
@@ -332,9 +357,11 @@ function layOut(
         put("cloth", `cloth_${step}`, moved(tip.x, tip.y));
       },
       stuck: () => {
-        if (ruin === "furious")
+        if (ruin !== "down" && phase > 2)
           put("stuck", worn(`stuck_${f}`), on(STUCK_AT), act.fallen);
       },
+      domeFar: () => dome("far"),
+      domeNear: () => dome("near"),
       legL: () => leg("leg", "L"),
       legR: () => leg("leg", "R"),
       hindL: () => leg("hind", "L"),

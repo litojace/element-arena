@@ -1032,11 +1032,12 @@ export function drawTidewyrm(
   // Diving: for a moment it is still drawn, sinking as the water closes over
   // it. The redesign's shape below comes in as it goes, and leaves as it comes
   // up; with Reduce motion it fades where it is.
-  const redesigned = !!bossRedesignOf("tidewyrm"),
+  const design = bossRedesignOf("tidewyrm"),
+    redesigned = !!design,
     still = reduced && redesigned,
     diving =
       r.submerged && !dead && (!reduced || still)
-        ? (t - m.divedAt) / DIVE_SECONDS
+        ? Math.max(0, t - m.divedAt - (design?.readies ?? 0)) / DIVE_SECONDS
         : 1,
     rise = Math.min(1, (t - m.surfacedAt) / 0.35);
   // Its dive's own marker already shows where it cuts the water.
@@ -1092,6 +1093,8 @@ export function drawTidewyrm(
     dead,
     rise: still ? 1 : rise,
     dive: r.submerged && !still ? diving : 0,
+    underAge: r.submerged ? t - m.divedAt : undefined,
+    upAge: t - m.surfacedAt,
     seen:
       fall?.seen ?? (still ? ease(r.submerged ? 1 - diving : rise) : undefined),
     deathSink: fall?.sink ?? 0,

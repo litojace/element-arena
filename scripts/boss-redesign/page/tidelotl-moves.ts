@@ -39,8 +39,18 @@ export const MOVES: Record<string, Move<TidelotlLook>> = {
     cue: (t) => ({ ...onSand, hurt: 1 - share(t, 0, 0.5) }),
   },
   stagger: { seconds: 2, cue: () => ({ stagger: true }) },
-  dive: { seconds: 1, cue: (t) => ({ dive: share(t, 0, 1) }) },
-  surface: { seconds: 1.2, cue: (t) => ({ rise: share(t, 0, 1) }) },
+  dive: {
+    seconds: 0.85,
+    cue: (t) => ({ underAge: t, dive: share(t, 0.35, 0.85) }),
+  },
+  surface: {
+    seconds: 1.2,
+    cue: (t) => ({ upAge: t, rise: share(t, 0, 0.35) }),
+  },
+  strands: {
+    seconds: 1.4,
+    cue: (t) => ({ ...onSand, upAge: t, rise: share(t, 0, 0.35) }),
+  },
   "new phase": { seconds: 1.8, cue: (t) => ({ roarAge: t }) },
   hurt: { seconds: 0.5, cue: (t) => ({ hurt: 1 - share(t, 0, 0.5) }) },
   defeat: {

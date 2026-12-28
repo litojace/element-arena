@@ -12,6 +12,8 @@ export interface TidelotlDesign {
   build: LotlBuild | LotlOwnBody;
   /** Every piece on a look's page, painted once before the fight. */
   pieces(look: LotlLook): PieceSpec[];
+  /** How long it readies itself before it starts to sink (s). */
+  readies?: number;
   /** What of it still cuts the water at a point while it is under. */
   tip?(
     g: Phaser.GameObjects.Graphics,

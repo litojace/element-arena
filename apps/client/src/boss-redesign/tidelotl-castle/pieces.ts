@@ -11,7 +11,7 @@ import { LAGOON as DROPS } from "../tidelotl/palette";
 import { mirrored, type Field } from "../solids/field";
 import { any } from "../solids/placed";
 import { paintScene, type Part, type Scene } from "../solids/scene";
-import type { Ruin } from "./build";
+import type { Ruin, TowerLook } from "./build";
 import {
   KEEP_WALL,
   MOUND,
@@ -48,6 +48,7 @@ import {
   paintEyes,
   paintMouth,
 } from "./face";
+import { DOME_PIECES } from "./dome-art";
 import { MOAT_BOX, paintEddy, paintMoat } from "./moat";
 import { ABYSS, GILDED, LAGOON, type Materials } from "./palette";
 import {
@@ -162,7 +163,7 @@ function castleOf(m: Materials, ruin: Ruin): Part[] {
   );
   if (worn)
     for (const side of SIDES)
-      for (const part of tower(m, ruin === "dry" ? "chipped" : "stump", sand))
+      for (const part of tower(m, "stump", sand))
         parts.push(onItsBack(part, side));
   // Dried out, one of the two has dropped off.
   if (ruin !== "dry") parts.push(cockle(m, vec(34, 142, 33), 8, -0.3));
@@ -171,10 +172,11 @@ function castleOf(m: Materials, ruin: Ruin): Part[] {
 /** Its shoulders and hips are one with the body. */
 const JOINT_MELTS: Spot = { x: -2, y: 0, r: 27, core: 0.66 };
 const RUINS: Ruin[] = ["calm", "furious", "dry", "down"];
-const TOWER_STATES = {
-  whole: {},
-  stump: { wet: true },
-} satisfies Partial<Record<TowerState, SandState>>;
+const TOWERS: Record<TowerLook, { state: TowerState; sand: SandState }> = {
+  whole: { state: "whole", sand: {} },
+  stump: { state: "stump", sand: { wet: true } },
+  dry: { state: "chipped", sand: { dry: true } },
+};
 /** Where its eyes melt into its shell, down from between them. */
 const EYES_MELT = [-24, -8] as const;
 function meltEyes(ctx: Ctx) {
@@ -318,14 +320,14 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
   }
   FACED.forEach((view, f) => {
     if (f !== TOWER_HIDDEN)
-      for (const [state, sand] of Object.entries(TOWER_STATES))
+      for (const [look, { state, sand }] of Object.entries(TOWERS))
         pieces.push(
           scene(
-            `tower_${f}_${state}`,
+            `tower_${f}_${look}`,
             [-60, -126, 60, 50],
-            Q.tower,
+            look === "dry" ? Q.seldom : Q.tower,
             view,
-            () => tower(m, state as TowerState, sand),
+            () => tower(m, state, sand),
             { behind: from(right, STANDING) },
           ),
         );
@@ -399,6 +401,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
     );
   return [
     ...pieces,
+    ...DOME_PIECES,
     ...(["crumb", "crumb_wet"] as const).map((name) =>
       scene(
         name,
