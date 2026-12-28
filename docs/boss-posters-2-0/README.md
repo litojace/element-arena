@@ -4,8 +4,14 @@ What the owner chose, and what the choices were. The posters themselves are
 painted by `scripts/boss-posters/`; only the chosen pictures are in it.
 
 - **Cragmuff:** number 2 of `cragmuff-stern.webp` (stern, reared up, one snort
-  of breath). Final, with the sky
-  and ruins the owner asked to have prettier: `cragmuff-final.webp`.
+  of breath). Its ram, ruins and ground stand (`cragmuff-final.webp`), but the
+  owner did not like that sky: "mây nhìn vẫn chưa đẹp và hoành tráng" (the
+  clouds are still not beautiful or grand). Three new skies to choose from, in
+  `cragmuff-skies.webp`: 1 a thunderhead, 2 the sun bursting out behind the
+  crown, 3 a dust storm that curls like the horns. None chosen yet; the game
+  still has the old sky, whose code is in the history at `9bddf4bce`.
+  Their clouds are painted by `page/glsl/billows.ts`: large masses first, knobs
+  only on the lit side.
 - **Inkpurr:** number 2 of `inkpurr-options.webp`, "Rình trong bóng tối"
   (watching in the dark). Approved by the owner on 28 December
   (`inkpurr-final.webp`; its dead lanterns hang plumb since). The runner-up is number

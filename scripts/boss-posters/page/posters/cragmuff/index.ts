@@ -11,9 +11,9 @@ import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { birds } from "./birds";
 import { dust } from "./dust";
 import { SUNNY, jet, type Jet } from "../breath";
-import { skyOf } from "./sky";
+import { DUST_FRONT, SUNBURST, THUNDERHEAD, type Sky } from "./skies";
 import { grass } from "./grass";
-import { LIT, SCENE, THROWN } from "./scene";
+import { LIT, THROWN, sceneUnder } from "./scene";
 
 /** The middle between his hind hooves on his cutout, and how far the near one comes toward us. */
 const FOOT = { down: 0.965, deep: 1.5 };
@@ -82,9 +82,9 @@ const HERO: Picture = {
     birds: [-9.5, 21.5, 20],
   },
 };
-export const CRAGMUFF: Poster = {
+const under = (sky: Sky): Poster => ({
   boss: "grumblecrag",
-  scene: SCENE,
+  scene: sceneUnder(sky.glsl),
   bossLight: LIT,
   uniforms({
     size,
@@ -99,7 +99,7 @@ export const CRAGMUFF: Poster = {
     if (thrown.length !== THROWN)
       throw new Error(`Cragmuff: ${thrown.length} stones, not ${THROWN}`);
     return {
-      ...skyOf(size),
+      ...sky.uniforms(size),
       uAir: 60,
       uPillars: [stump, whole0, whole1],
       uTurned: [0.34, -0.3, 0.5],
@@ -148,4 +148,6 @@ export const CRAGMUFF: Poster = {
     for (const { at: nostril, jet: order } of NOSTRILS)
       jet(c, see(on(0, ...nostril)), order);
   },
-};
+});
+/** Three skies to choose from. */
+export const CRAGMUFFS = [THUNDERHEAD, SUNBURST, DUST_FRONT].map(under);

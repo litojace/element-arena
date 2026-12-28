@@ -1,4 +1,4 @@
-import { CRAGMUFF } from "./cragmuff";
+import { CRAGMUFFS } from "./cragmuff";
 import type { Poster } from "../poster";
 import { INKPURR } from "./inkpurr";
 import { LUMIWICK } from "./lumiwick";
@@ -11,7 +11,9 @@ import { RISES } from "./tidelotl/rises";
 
 /** The posters painted here, by the boss's id. */
 export const POSTERS: Record<string, Poster> = {
-  grumblecrag: CRAGMUFF,
+  ...Object.fromEntries(
+    CRAGMUFFS.map((poster, i) => [`grumblecrag-${i + 1}`, poster]),
+  ),
   gloomshade: INKPURR,
   emberwing: LUMIWICK,
   prismatail: PRISMELL,

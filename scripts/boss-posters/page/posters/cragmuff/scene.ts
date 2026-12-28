@@ -1,5 +1,4 @@
 import { RUINS } from "./ruins";
-import { SKY } from "./sky";
 // The Raid Coliseum in the late sun (GLSL): its broken rows and arches, a
 // cracked floor under blown sand, the pillar Cragmuff broke with its top gone
 // and its stone still in the air, and the dust he raised. One late sun, on the
@@ -305,7 +304,9 @@ Seen scene(vec3 from, vec3 way) {
 const HOOVES = /* glsl */ `
 float on_(vec3 way) { vec3 on = meetPlane(0, uEye, way); return on.y - 0.085; }
 `;
-export const SCENE = COLORS + RUINS + SHAPES + HOOVES + SKY + PAINT;
+/** The coliseum under a sky: GLSL with `sky(way)` and `shafts(color, way, far)`. */
+export const sceneUnder = (sky: string) =>
+  COLORS + RUINS + SHAPES + HOOVES + sky + PAINT;
 
 /** The late sun from low on the left, the teal sky in his shade, the warm floor from below. */
 export const LIT = /* glsl */ `
