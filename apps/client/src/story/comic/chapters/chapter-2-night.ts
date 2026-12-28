@@ -492,8 +492,8 @@ export const NIGHT: ComicPage[] = [
         ms: 3600,
         cues: [{ at: 200, cue: "lap", volume: 0.8 }],
         camera: {
-          from: { x: 5.9, y: 0, zoom: 1.02 },
-          to: { x: 4.7, y: 0, zoom: 1.05 },
+          from: { x: 3.5, y: 0, zoom: 1.075 },
+          to: { x: 3.1, y: 0, zoom: 1.085 },
           ms: 3000,
         },
         actors: [
@@ -528,8 +528,8 @@ export const NIGHT: ComicPage[] = [
         ms: 3000,
         cues: [{ at: 300, cue: "longBubble", volume: 0.6 }],
         camera: {
-          from: { x: 4.7, y: 0, zoom: 1.05 },
-          to: { x: 3.4, y: 0, zoom: 1.08 },
+          from: { x: 3.1, y: 0, zoom: 1.085 },
+          to: { x: 2.7, y: 0, zoom: 1.095 },
           ms: 2400,
         },
         actors: [
@@ -568,8 +568,8 @@ export const NIGHT: ComicPage[] = [
         ...AT_THE_BOAT,
         ms: 3000,
         camera: {
-          from: { x: 3.4, y: 0, zoom: 1.08 },
-          to: { x: 2.5, y: -3, zoom: 1.1 },
+          from: { x: 2.7, y: 0, zoom: 1.095 },
+          to: { x: 2.2, y: -3, zoom: 1.105 },
           ms: 2400,
         },
         actors: [
