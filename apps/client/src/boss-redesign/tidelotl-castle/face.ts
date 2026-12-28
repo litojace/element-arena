@@ -327,9 +327,9 @@ const TOOTH = { long: 6.6, color: "#fff3dc", fine: 0.9 },
   /** Its row: clear of the corners, which would cut a tooth to a sliver. */
   ROW: Stretch = { from: -0.74, to: 0.74, count: 6 };
 /** Its smirk's stops before the lip curls up its cheek. */
-export const SMIRK_ROW: Stretch = { from: -0.7, to: 0.42, count: 5 };
+const SMIRK_ROW: Stretch = { from: -0.7, to: 0.42, count: 5 };
 /** A place on the row that hangs from a lip (kit/flat-teeth.ts). */
-export const rowUnder = (lip: Pt[]) => (u: number, down: number) => {
+const rowUnder = (lip: Pt[]) => (u: number, down: number) => {
   const t = ((u + 1) / 2) * (lip.length - 1),
     i = Math.min(lip.length - 2, Math.max(0, Math.floor(t))),
     [a, b] = [lip[i], lip[i + 1]],

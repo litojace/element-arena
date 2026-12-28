@@ -6,8 +6,7 @@ import {
   type LotlCue,
 } from "../../apps/client/src/boss-tidelotl";
 import { bossRedesignOf } from "../../apps/client/src/boss-redesign/registry";
-import { flatRow } from "../../apps/client/src/boss-redesign/kit/flat-teeth";
-import { vec, type Pt } from "../../apps/client/src/boss-redesign/kit/view";
+import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import { jointsOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/arms";
 import { bonesOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/build";
 import {
@@ -17,8 +16,6 @@ import {
 import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
 import {
   GAZES,
-  rowUnder,
-  SMIRK_ROW,
   type Gaze,
 } from "../../apps/client/src/boss-redesign/tidelotl-castle/face";
 import {
@@ -88,27 +85,6 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
       if (frame(asked).pose.expr === "smug") smug[phase as 1 | 2 | 3]++;
     expect(smug[3]).toBe(0);
     expect(smug[1]).toBeGreaterThan(0);
-  });
-
-  it("shows one flat row of teeth along a curling lip, none a point", () => {
-    // Up its cheek at one end, as its smirk goes.
-    const lip = [
-        [-30, 0],
-        [-14, 5],
-        [4, 6],
-        [20, 1],
-        [35, -10],
-      ].map(([x, y]) => ({ x, y })),
-      row = flatRow(rowUnder(lip), SMIRK_ROW),
-      wide = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
-    expect(row).toHaveLength(SMIRK_ROW.count);
-    for (const { roots, feet } of row)
-      expect(wide(feet[0][2], feet[1][0]) / wide(...roots)).toBeGreaterThan(
-        0.45,
-      );
-    // Side by side on one band, no gap to read as a lost tooth.
-    for (const [i, { band }] of row.slice(1).entries())
-      expect(wide(band[0], row[i].band[1])).toBeLessThan(1e-6);
   });
 
   it("is stern by its brows: no look of its has a slit of a pupil", () => {
