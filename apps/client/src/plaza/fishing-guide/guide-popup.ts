@@ -5,6 +5,7 @@
  * Back) and never comes back by itself; the Fish book keeps the guide.
  */
 import type { PlazaProgress } from "../../../../../packages/shared/src/plaza";
+import { hubIcon } from "../../hub-art/icons";
 import { t } from "../../i18n";
 import { iconButton } from "../../ui/components";
 import { firstFishing, rememberFishingGuide } from "./first-time";
@@ -25,7 +26,7 @@ export function createGuidePopup(deps: GuidePopupDeps) {
   let view: GuideView | null = null;
 
   function build() {
-    root.innerHTML = `<section class="pz-guide-panel"><header><h2>${t("plaza.fish.guide.name")}</h2>${iconButton("cancel", t("plaza.fish.guide.close"), { class: "x", "data-guide-close": true })}</header><div class="pz-guide"></div></section>`;
+    root.innerHTML = `<section class="pz-guide-panel"><header><h2>${hubIcon("fish")}<span>${t("plaza.fish.guide.name")}</span></h2>${iconButton("cancel", t("plaza.fish.guide.close"), { class: "x", "data-guide-close": true })}</header><div class="pz-guide"></div></section>`;
     root.querySelector("[data-guide-close]")!.addEventListener("click", close);
     return createGuideView(root.querySelector<HTMLElement>(".pz-guide")!, {
       start: { label: t("plaza.fish.guide.start"), press: close },

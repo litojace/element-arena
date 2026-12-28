@@ -385,21 +385,21 @@ export const plaza = {
   "plaza.fish.guide.start": "Start fishing",
   "plaza.fish.guide.close": "Close the guide",
   "plaza.fish.guide.step": "Card {n} of {max}",
-  "plaza.fish.guide.cast.title": "Cast, then chill",
+  "plaza.fish.guide.cast.title": "[cast]Cast[/cast], then chill",
   "plaza.fish.guide.cast.text":
-    "Tap {cast} and watch the bobber. A little nibble doesn't count: pull too soon and the fish swims off.",
-  "plaza.fish.guide.bite.title": "Bobber dips? Tap!",
+    "Tap [cast]{cast}[/cast] and watch the bobber. A little nibble doesn't count: pull too soon and [warn]the fish swims off[/warn].",
+  "plaza.fish.guide.bite.title": "Bobber dips? [hot]Tap![/hot]",
   "plaza.fish.guide.bite.text":
-    "It's a bite when the bobber goes under and the red ! pops up. Tap fast: you have about {seconds}\u00a0sec!",
-  "plaza.fish.guide.fight.title": "Stay in the green",
+    "It's a bite when the bobber goes under and the red [hot]![/hot] pops up. [hot]Tap fast[/hot]: you have about [hot]{seconds}\u00a0sec[/hot]!",
+  "plaza.fish.guide.fight.title": "Stay in [ok]the green[/ok]",
   "plaza.fish.guide.fight.text":
-    "Hold to reel, let go to ease off. The thin bar shows how close the fish is: fill it up and it's yours!",
+    "Hold to reel, let go to ease off. The thin bar shows how close the fish is: [ok]fill it up and it's yours![/ok]",
   "plaza.fish.guide.fight.tight": "Too tight: the line snaps",
   "plaza.fish.guide.fight.green": "Just right",
   "plaza.fish.guide.fight.loose": "Too loose: it swims off",
-  "plaza.fish.guide.day.title": "{max} fish a day count",
+  "plaza.fish.guide.day.title": "[coin]{max} fish[/coin] a day count",
   "plaza.fish.guide.day.text":
-    "Your first {max} each day count for prizes, the quest and your Book. After that, only a new kind counts. It resets at midnight Pacific.",
+    "Your first {max} each day count for [coin]prizes[/coin], the quest and your Book. After that, only [new]a new kind[/new] counts. It resets at midnight Pacific.",
   "plaza.fish.tabFish": "Fish",
   "plaza.fish.filterAll": "All",
   "plaza.fish.note":

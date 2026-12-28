@@ -12,6 +12,7 @@ export type GuideCardId = "cast" | "bite" | "fight" | "day";
 export interface GuideCard {
   id: GuideCardId;
   picture: GuidePicture;
+  /** With its key words marked for their color (colored-words.ts). */
   title: string;
   text: string;
 }

@@ -90,6 +90,42 @@ const problems = (page: Page, guide: string) =>
       if (el.scrollWidth > el.clientWidth + 1)
         out.push(`"${el.textContent}": wider than its column`);
     }
+    // So does the row of what the day's fish count for, with air under it.
+    const row = card.querySelector(".pz-guide-for");
+    if (row && rect(foot).top - rect(row).bottom < 5)
+      out.push(
+        `the day's icons: ${(rect(foot).top - rect(row).bottom).toFixed(1)} px over the buttons`,
+      );
+    // Each colored word reads on the panel's ink, and on the ink edge the
+    // picture's labels wear (AA, 4.5:1), and isn't the plain words' cream.
+    const paint = document.createElement("canvas").getContext("2d", {
+        willReadFrequently: true,
+      })!,
+      rgb = (color: string) => {
+        paint.fillStyle = color;
+        paint.fillRect(0, 0, 1, 1);
+        return [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      },
+      light = (color: string) => {
+        const [r, g, b] = rgb(color).map((v) =>
+          v / 255 <= 0.04045
+            ? v / 255 / 12.92
+            : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      },
+      ink = light(getComputedStyle(root).getPropertyValue("--ink").trim()),
+      cream = rgb(getComputedStyle(card.querySelector("p")!).color).join();
+    const colored = card.querySelectorAll("[data-tone], .pz-guide-over > i");
+    if (!colored.length) out.push("no colored word");
+    for (const el of colored) {
+      const color = getComputedStyle(el).color,
+        ratio = (light(color) + 0.05) / (ink + 0.05);
+      if (ratio < 4.5)
+        out.push(`"${el.textContent}": contrast ${ratio.toFixed(2)}`);
+      if (rgb(color).join() === cream)
+        out.push(`"${el.textContent}" has no color`);
+    }
     // What lies over the picture stays inside it, its words apart.
     const p = rect(pic);
     const live = [
@@ -130,7 +166,7 @@ const titleProblems = (page: Page) =>
   page.evaluate(() => {
     const out: string[] = [],
       panel = document.querySelector("#pz-fishguide")!,
-      title = panel.querySelector<HTMLElement>("header h2")!,
+      title = panel.querySelector<HTMLElement>("header h2 span")!,
       words = document.createRange(),
       px = (sel: string) =>
         parseFloat(getComputedStyle(panel.querySelector(sel)!).fontSize);

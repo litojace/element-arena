@@ -23,6 +23,15 @@ In `apps/client/src/plaza/fishing-guide/`:
 
 - `cards.ts`: the cards and their words, with the numbers from the shared
   rules. Change a rule there and the guide says the new number.
+- `colored-words.ts`: the key words in color. Each translation marks its own
+  words (`Stay in [ok]the green[/ok]`), the same things in every language
+  (`tests/unit/fishing-guide.test.ts`). A color means one thing on all four
+  cards: `cast` the Cast button's blue (`--pz-act`), `hot` right now or too
+  tight (`--tx-hot`), `warn` the fish gets away (`--sev-warn`), `ok` good
+  (`--tx-ok`), `coin` rewards (`--tx-coin`), `new` a new kind (`--tx-new`).
+  Three marks at most in a card's text; the rest stays cream.
+- `guide-icons.ts`: the icon before each heading, and what the day's fish
+  count for.
 - `guide-view.ts`: the cards with Back and Next, used by both places.
 - `guide-popup.ts`: the popup, its keys, and when it opens
   (`first-time.ts`: the device's `ea-fishing-guide`, and the book).

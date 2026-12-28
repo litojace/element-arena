@@ -322,21 +322,21 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.guide.start": "Câu thôi",
   "plaza.fish.guide.close": "Đóng hướng dẫn",
   "plaza.fish.guide.step": "Thẻ {n} trên {max}",
-  "plaza.fish.guide.cast.title": "Quăng câu rồi chill",
+  "plaza.fish.guide.cast.title": "[cast]Quăng câu[/cast] rồi chill",
   "plaza.fish.guide.cast.text":
-    "Chạm {cast} rồi canh cái phao. Cá rỉa nhẹ chưa tính đâu nha: kéo sớm quá là cá bơi mất.",
-  "plaza.fish.guide.bite.title": "Phao chìm? Chạm liền!",
+    "Chạm [cast]{cast}[/cast] rồi canh cái phao. Cá rỉa nhẹ chưa tính đâu nha: kéo sớm quá là [warn]cá bơi mất[/warn].",
+  "plaza.fish.guide.bite.title": "Phao chìm? [hot]Chạm liền![/hot]",
   "plaza.fish.guide.bite.text":
-    "Phao chìm xuống và dấu ! đỏ hiện lên là cá cắn câu rồi. Chạm nhanh nha, chỉ có khoảng {seconds}\u00a0giây thôi!",
-  "plaza.fish.guide.fight.title": "Giữ trong vùng xanh",
+    "Phao chìm xuống và dấu [hot]![/hot] đỏ hiện lên là cá cắn câu rồi. [hot]Chạm nhanh[/hot] nha, chỉ có khoảng [hot]{seconds}\u00a0giây[/hot] thôi!",
+  "plaza.fish.guide.fight.title": "Giữ trong [ok]vùng xanh[/ok]",
   "plaza.fish.guide.fight.text":
-    "Giữ để kéo, thả tay để nới dây. Thanh mỏng cho biết cá đã gần tới đâu: đầy thanh là cá về tay bạn!",
+    "Giữ để kéo, thả tay để nới dây. Thanh mỏng cho biết cá đã gần tới đâu: [ok]đầy thanh là cá về tay bạn![/ok]",
   "plaza.fish.guide.fight.tight": "Căng quá: đứt dây",
   "plaza.fish.guide.fight.green": "Vừa đẹp",
   "plaza.fish.guide.fight.loose": "Chùng quá: cá bơi mất",
-  "plaza.fish.guide.day.title": "Mỗi ngày tính {max} con",
+  "plaza.fish.guide.day.title": "Mỗi ngày tính [coin]{max} con[/coin]",
   "plaza.fish.guide.day.text":
-    "{max}\u00a0con đầu tiên mỗi ngày được tính quà, nhiệm vụ và vào Sổ. Sau đó chỉ loài mới toanh mới được tính. Qua nửa đêm (giờ Pacific) là đếm lại từ đầu.",
+    "{max}\u00a0con đầu tiên mỗi ngày được tính [coin]quà[/coin], nhiệm vụ và vào Sổ. Sau đó chỉ [new]loài mới toanh[/new] mới được tính. Qua nửa đêm (giờ Pacific) là đếm lại.",
   "plaza.fish.tabFish": "Cá",
   "plaza.fish.filterAll": "Tất cả",
   "plaza.fish.note":

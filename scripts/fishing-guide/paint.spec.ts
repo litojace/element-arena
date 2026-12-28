@@ -7,6 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { openPlaza } from "../../tests/visual/helpers";
+import { GUIDE_FISH } from "../../apps/client/src/plaza/fishing-guide/guide-icons";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 
 const OUT =
@@ -19,7 +20,7 @@ const OUT =
   );
 /** Who fishes, and what they catch. */
 const ANGLER = "tidefin",
-  FISH = "sunscale-koi";
+  FISH = GUIDE_FISH;
 /** The saved picture: 4:3, sharp at a phone's three pixels to one. */
 const SIZE = { w: 960, h: 720 },
   QUALITY = 0.86;

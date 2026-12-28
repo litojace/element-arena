@@ -74,6 +74,9 @@
   line-height: 1.3;
   text-transform: uppercase;
   text-wrap: balance;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
 }
 :root[data-ui="poster"] .plaza-layer .pz-guide-words p {
   margin: 8px 0 0;
@@ -82,6 +85,101 @@
   font-weight: 600;
   line-height: 1.45;
   text-wrap: pretty;
+}
+
+/* Key words in color, one meaning for each on every card
+   (fishing-guide/colored-words.ts). The rest stays cream. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-words p [data-tone] {
+  font-weight: 800;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide [data-tone="cast"] {
+  color: var(--pz-act);
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-guide
+  :is([data-tone="hot"], .pz-guide-over > .tight) {
+  color: var(--tx-hot);
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-guide
+  :is([data-tone="warn"], .pz-guide-over > .loose) {
+  color: var(--sev-warn);
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-guide
+  :is([data-tone="ok"], .pz-guide-over > .green) {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide [data-tone="coin"] {
+  color: var(--tx-coin);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide [data-tone="new"] {
+  color: var(--tx-new);
+}
+
+/* The icons (fishing-guide/guide-icons.ts): before a card's heading, and
+   what the day's fish count for. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-words h3 .ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words h3 .ic svg {
+  display: block;
+  width: auto;
+  height: 1.3em;
+}
+/* The rod's dark reel, edged so it reads on the ink. */
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-guide-words
+  .ico-rod
+  circle:first-of-type {
+  stroke: var(--paper);
+  stroke-width: 1.2;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words .ic .sign {
+  fill: #fff;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words .ic .bang {
+  stroke: var(--tx-hot);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words .ic :is(.dot, .red) {
+  fill: var(--tx-hot);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words .ic .green {
+  fill: var(--tx-ok);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words .ic .tube {
+  fill: color-mix(in srgb, var(--paper) 30%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words .ic .mark {
+  stroke: #fff;
+  stroke-width: 2;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-words .ic .pointer {
+  fill: #fff;
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-for {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: calc(26px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-for svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+/* XP's mark, in XP's blue (as on the result). */
+:root[data-ui="poster"] .plaza-layer .pz-guide-for .menu-option-icon {
+  color: var(--tx-time);
 }
 
 /* Back, where you are, Next (on the last card the gold start in its place).
@@ -116,6 +214,11 @@
   font-size: calc(14px * var(--text-scale, 1));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .plaza-layer .pz-guide-step b {
+  color: var(--paper);
+  font-weight: 800;
 }
 
 /* What lies over the pictures, sized by the picture: the round button as it
@@ -233,6 +336,15 @@
   line-height: 1.35;
   text-transform: uppercase;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+/* The Fish book's own icon. */
+:root[data-ui="poster"] .plaza-layer .pz-guide-panel header > h2 svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
 }
 :root[data-ui="poster"] .plaza-layer .pz-guide-panel .x {
   width: 44px;
@@ -291,4 +403,9 @@
 }
 :root[data-ui="poster"] .plaza-layer.phone .pz-guide-foot .ui-btn {
   font-size: calc(13px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-guide-for {
+  gap: 9px;
+  margin-top: 4px;
+  font-size: calc(18px * var(--text-scale, 1));
 }

@@ -9,7 +9,9 @@ import { t } from "../../i18n";
 import { button } from "../../ui/components";
 import { ROD_ICON, todayCount } from "../fish-hud-parts";
 import { guideCards, type GuideCard, type GuideCardId } from "./cards";
+import { coloredWords } from "./colored-words";
 import { createGaugeDemo } from "./gauge-demo";
+import { CARD_ICONS, countsForIcons } from "./guide-icons";
 import { guidePicture } from "./guide-pictures";
 
 /** The round button of the fishing screen, as it looks at this moment. */
@@ -28,7 +30,7 @@ const OVER: Record<GuideCardId, () => string> = {
 };
 
 const cardHtml = (c: GuideCard) =>
-  `<article class="pz-guide-card" data-guide-card="${c.id}"><div class="pz-guide-pic"><img src="${guidePicture(c.picture)}" alt="" draggable="false"><div class="pz-guide-over" aria-hidden="true">${OVER[c.id]()}</div></div><div class="pz-guide-words"><h3>${c.title}</h3><p>${c.text}</p></div></article>`;
+  `<article class="pz-guide-card" data-guide-card="${c.id}"><div class="pz-guide-pic"><img src="${guidePicture(c.picture)}" alt="" draggable="false"><div class="pz-guide-over" aria-hidden="true">${OVER[c.id]()}</div></div><div class="pz-guide-words"><h3><span class="ic" aria-hidden="true">${CARD_ICONS[c.id]()}</span><span>${coloredWords(c.title)}</span></h3><p>${coloredWords(c.text)}</p>${c.id === "day" ? `<div class="pz-guide-for" aria-hidden="true">${countsForIcons()}</div>` : ""}</div></article>`;
 
 export interface GuideViewOptions {
   /** On the last card, a gold button in Next's place; none in the book. */
@@ -75,7 +77,7 @@ export function createGuideView(
       el.inert = i !== at;
     });
     root.dataset.card = cards[at].id;
-    step.textContent = `${at + 1}/${cards.length}`;
+    step.innerHTML = `<b>${at + 1}</b>/${cards.length}`;
     step.setAttribute(
       "aria-label",
       t("plaza.fish.guide.step", { n: at + 1, max: cards.length }),

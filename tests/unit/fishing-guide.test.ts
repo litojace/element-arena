@@ -6,6 +6,8 @@ import {
   firstFishing,
   rememberFishingGuide,
 } from "../../apps/client/src/plaza/fishing-guide/first-time";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { coloredWords } from "../../apps/client/src/plaza/fishing-guide/colored-words";
 import { guideCards } from "../../apps/client/src/plaza/fishing-guide/cards";
 import { steadyHold } from "../../apps/client/src/plaza/fishing-guide/gauge-demo";
 import {
@@ -85,6 +87,43 @@ describe("the fishing guide's cards", () => {
     expect(card("bite").text).toContain(
       `${PLAZA_FISHING.windowMs / 1000}\u00a0sec`,
     );
+  });
+});
+
+describe("the guide's colored words", () => {
+  const TITLES = ["cast", "bite", "fight", "day"].flatMap((card) => [
+    `plaza.fish.guide.${card}.title`,
+    `plaza.fish.guide.${card}.text`,
+  ]);
+  const tones = (line: string) =>
+    [...line.matchAll(/\[(\w+)\]/g)].map((m) => m[1]).sort();
+  it("are the same things in every language, each mark closed and known", () => {
+    for (const [id, lines] of Object.entries(MESSAGES))
+      for (const key of TITLES) {
+        const line = lines[key as keyof typeof lines];
+        expect(tones(line), `${id} ${key}`).toEqual(
+          tones(MESSAGES.en[key as keyof typeof lines]),
+        );
+        const html = coloredWords(line);
+        expect(html, `${id} ${key}`).not.toMatch(/[[\]]/);
+        expect(html.match(/<span data-tone=/g)?.length ?? 0).toBe(
+          tones(line).length,
+        );
+      }
+  });
+  it("are a few on a card, never most of it", () => {
+    for (const [id, lines] of Object.entries(MESSAGES))
+      for (const key of TITLES.filter((k) => k.endsWith(".text")))
+        expect(
+          tones(lines[key as keyof typeof lines]).length,
+          `${id} ${key}`,
+        ).toBeLessThanOrEqual(3);
+  });
+  it("take only a color with a meaning", () => {
+    expect(coloredWords("Stay in [ok]the green[/ok]")).toBe(
+      'Stay in <span data-tone="ok">the green</span>',
+    );
+    expect(() => coloredWords("[pink]no[/pink]")).toThrow(/pink/);
   });
 });
 
