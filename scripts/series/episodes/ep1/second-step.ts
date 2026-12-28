@@ -34,7 +34,7 @@ export const SECOND_STEP: SceneScript = {
       who: "voltkit",
       text: "Great pace, team!",
       at: STEP.praises,
-      until: STEP.night - 0.03,
+      until: STEP.night - 0.01,
     },
   ],
   screams: [],

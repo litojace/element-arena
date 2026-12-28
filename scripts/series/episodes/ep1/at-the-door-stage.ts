@@ -22,6 +22,8 @@ function toTheTen(t: number): ArmPose {
   const shakes = 3 * Math.sin(t * 29) + 1.7 * Math.sin(t * 17);
   return arm("armL", { upper, fore: fore + shakes });
 }
+/** How long Voltkit takes to jump up from behind the box. */
+const JUMPS_UP = 0.22;
 /** Voltkit's arms: each paw on the lid, or so far `up` from there beside its
  *  head, and waved out and back. */
 const lidBones = (up: number, wave = 0) => {
@@ -29,8 +31,10 @@ const lidBones = (up: number, wave = 0) => {
   return { upper, fore: fore + 20 * wave };
 };
 function voltkitsArms(t: number): ArmPose[] {
+  // On its way up they are behind the box, as all of it is.
+  const isUp = t >= AT_DOOR.together + JUMPS_UP;
   const atLid = (left: Bones, right = left) =>
-    both(left, right).map((it) => onLid(it, BOX.y));
+    both(left, right).map((it) => (isUp ? onLid(it, BOX.y) : it));
   if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
     const cheers = 1 - ease(t, 10.3, 10.8),
       pumps = 0.1 * Math.sin((t - AT_DOOR.together) * 12.8) * cheers;
@@ -52,7 +56,8 @@ const lifts = (t: number) => t >= AT_DOOR.toLift;
 /** The shots that leave the other two out. */
 const alone = (t: number) =>
   during(t, AT_DOOR.together, AT_DOOR.toLabel) ||
-  during(t, AT_DOOR.toTag, AT_DOOR.toTen);
+  during(t, AT_DOOR.toTag, AT_DOOR.toTen) ||
+  during(t, AT_DOOR.toStep, AT_DOOR.toMossloth);
 /** Mossloth is still on its way: it comes last, as always. */
 const atTheLabel = (t: number) => during(t, AT_DOOR.toLabel, AT_DOOR.toTag);
 
@@ -135,7 +140,7 @@ function voltkitAt(t: number): Placed {
       shadow: true,
       arms: ON_CORNER,
     };
-  const up = ease(t, AT_DOOR.together, AT_DOOR.together + 0.22);
+  const up = ease(t, AT_DOOR.together, AT_DOOR.together + JUMPS_UP);
   return {
     id: "voltkit",
     x: atTheTen(t) ? 616 : 631,
@@ -146,10 +151,8 @@ function voltkitAt(t: number): Placed {
   };
 }
 function placedAt(t: number): Placed[] {
-  if (t < AT_DOOR.together || during(t, AT_DOOR.toStep, AT_DOOR.toMossloth))
-    return [];
-  // (In on the tag there is nobody: no half of a scarf.)
-  if (during(t, AT_DOOR.toTag, AT_DOOR.toVoltkit)) return [];
+  if (t < AT_DOOR.together) return [];
+  // (It stands behind the box in every shot, at the picture's edge or past it.)
   if (alone(t)) return [voltkitAt(t)];
   if (atTheLabel(t)) return [voltkitAt(t), pyrandaAt(t)];
   return [voltkitAt(t), mosslothAt(t), pyrandaAt(t)];
