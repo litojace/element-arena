@@ -3,7 +3,7 @@ import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
-import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
+import { ALL_PARTS, OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
@@ -18,7 +18,7 @@ const FEET = 612;
  *  the foot of the box. */
 const NUT = {
   from: { x: 693, y: 570 },
-  pushed: { x: 679, y: 572 },
+  pushed: { x: 684, y: 571 },
   to: { x: 663, y: 574 },
 } as const;
 /** Wound up right by the table, so that a paw gets over it. */
@@ -67,11 +67,11 @@ function placedAt(t: number): Placed[] {
       x: BALL_X,
       y: FEET,
       tall: tallAt(FEET),
-      wound: true,
-      sunk: ease(t, ...PEEK.out),
       before: true,
       shadow: true,
-      arms: pushingArm(t),
+      ...(t < PEEK.toBoth
+        ? { wound: true, arms: pushingArm(t) }
+        : { curled: true, sits: 1, arms: ON_ITS_TAIL }),
     },
   ];
 }
@@ -112,6 +112,11 @@ function pushingArm(t: number): ArmPose[] {
     },
   ];
 }
+/** Its near arm on its tail, as on a blanket. */
+const ON_ITS_TAIL: ArmPose[] = [
+  arm("armL", { upper: 10, fore: 66 }),
+  arm("armR", { upper: -4, fore: 58 }),
+];
 /** Its face; where it all is, `overLid` says. */
 const voltkit = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
@@ -120,7 +125,10 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
     s.shut(blinks(t, [8.9, 11.2, 13.1]));
   },
 });
-const HEAD_OUT: readonly Part[] = [...OUT_OF_THE_BALL, "head", "eyes", "ears"];
+/** (Its tail: laid-tail.ts.) */
+const BUT_ITS_TAIL: readonly Part[] = ALL_PARTS.filter(
+  (part) => part !== "tail",
+);
 const pyranda = (t: number, speaks: Speaks): Acting => {
   const out = ease(t, ...PEEK.out),
     says = effort(speaks, t, "pyranda");
@@ -137,9 +145,9 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
   return {
     facing: "left",
     mouth: speaks(t, "pyranda") ?? "flat",
-    only: HEAD_OUT,
+    only: BUT_ITS_TAIL,
     act(s) {
-      s.p.head.y = mix(-8, -27, out) - 3 * bump(t, 11.95, 12.3) - 0.8 * says;
+      s.p.head.y = mix(3, 0, out) - 2 * bump(t, 11.95, 12.3) - 0.8 * says;
       s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
       s.p.ears.rotation = 0.14;
       s.shut(blinks(t, [14.2]));

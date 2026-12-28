@@ -83,26 +83,29 @@ const SLEEPER: Placed = {
     rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
   },
 };
-/** Its near leg then, out ahead from the hip, in rig units: the whole foot in
- *  the air before its body, toes up. */
+/** Its near leg then, in rig units: the thigh forward from the hip, the knee
+ *  drawn up, the shin down from it, and the foot off the road before it. */
 const UP_AHEAD = {
-  hip: { x: 4, y: HIPS.up },
-  foot: { x: 13, y: -5.4 },
+  hip: { x: 5, y: HIPS.up },
+  foot: { x: 10.4, y: -5.4 },
+  ...({ knee: -1, bends: 1 } as const),
 } as const;
-const TOES_UP = -0.45;
+const TOES_UP = -0.16;
+/** The other one bears it: right under it, so that both are seen, apart. */
+const UNDER_IT = { x: -3 } as const;
 const mosslothsLegs = (t: number): LegPose[] => {
   const { legs } = gaitOf("mossloth", t);
   const k = lifted(t),
     up = legs.map((leg) =>
       leg.near
         ? { ...leg, ...UP_AHEAD, sole: mix(leg.sole ?? 0, TOES_UP, k) }
-        : leg,
+        : { ...leg, foot: { ...leg.foot, ...UNDER_IT } },
     );
   return legsBetween(legs, up, k);
 };
 /** On one foot, Mossloth has one arm out ahead and one back, both clear of the
  *  foot that is up. */
-const BACK = { upper: -46, fore: 6 } as const;
+const BACK = { upper: -78, fore: -40 } as const;
 const balances = (t: number) =>
   turning(
     atRest("mossloth", { fromUs: false }),

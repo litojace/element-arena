@@ -2,7 +2,7 @@
 import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
-import { FRONT, OFFERED_NUT, SIDE } from "../../engine/arm-poses";
+import { FRONT, OFFERED_NUT } from "../../engine/arm-poses";
 import {
   bendArm,
   type ArmPart,
@@ -95,7 +95,7 @@ export const wakingCast = (t: number): Placed[] => [
 /** How far its forearm goes up and down with a wave, in degrees. */
 const WAVES = 5;
 function offeringArm(t: number): ArmPose {
-  const { upper, fore } = between(SIDE.offers, SIDE.points, woken(t));
+  const { upper, fore } = between(FRONT.offers, FRONT.out, woken(t));
   return {
     arm: "armL",
     bones: { upper, fore: fore + WAVES * waving(t) * (1 - woken(t)) },
@@ -104,12 +104,12 @@ function offeringArm(t: number): ArmPose {
 }
 const offeringArms = (t: number): ArmPose[] => [
   offeringArm(t),
-  { arm: "armR", bones: SIDE.hangs },
+  { arm: "armR", bones: FRONT.hangs },
 ];
 /** The stump behind Pyranda while it stands there: clear of its belly. */
 const STUMP_ASIDE = 34;
-/** Where its smell starts, from that paw: behind the nut, on the nose's side. */
-const SMELLS_FROM: Point = { x: -15, y: -13 };
+/** Where its smell starts, from that paw: off the top of the nut. */
+const SMELLS_FROM: Point = { x: -9, y: -17 };
 function drawItsSmell(studio: Studio, t: number) {
   const offers = wakingCast(t).find(({ id }) => id === "pyranda")!,
     { x, y } = bendArm(studio, offers, offeringArm(t)).paw;
@@ -264,7 +264,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "pyranda");
   if (!together(t))
     return {
-      facing: "left",
+      // (From the side its paw would be under its own chin.)
+      facing: "down",
       mouth: speaks(t, "pyranda") ?? "eek",
       // (Its chestnut is the one on its paw.)
       empty: true,
@@ -272,9 +273,10 @@ function pyranda(t: number, speaks: Speaks): Acting {
         alive(s, t, 4, 0.8);
         s.move(0, -hops(t));
         // Its face goes down to the number, and up to who may know.
-        s.p.head.rotation += s.side * mix(-0.05, 0.3, atNumber(t));
+        s.p.head.rotation -= mix(0.05, 0.11, atNumber(t));
         s.p.head.y += 1.6 * atNumber(t) - 0.8 * says;
-        s.p.tail.rotation = 0.06 * Math.sin(t * 6);
+        // (Its flame is clear of its cheek.)
+        s.p.tail.rotation = 0.14 + 0.06 * Math.sin(t * 6);
         s.shut(blinks(t, [2.95, 4.6]));
       },
     };

@@ -54,6 +54,25 @@ const CURLED: readonly Point[] = [
   [-46, -9, 16.5],
   [-60, -24, 7],
 ];
+/** The same round one who sits and looks to the picture's left: from behind its
+ *  hip, along the ground on our side of it, and under its near arm (engine/holding.ts). */
+const ROUND_IT: readonly Point[] = [
+  [31, 3, 3],
+  [29.5, 4, 8],
+  [25, 6, 12],
+  [9, 10, 15],
+  [-14, 13, 16],
+  [-38, 13, 15],
+  [-60, 11, 11.5],
+  [-78, 7, 5],
+];
+/** How the tail of one who is `curled` in it lies, by where it looks. */
+function curledSpine({ figures }: Studio, p: Placed): readonly Point[] {
+  const facing = figures.facing(p.id);
+  if (facing === "down") return CURLED;
+  if (facing === "left") return ROUND_IT;
+  throw new Error(`${p.id}: no tail is drawn round one who looks ${facing}`);
+}
 /** The flame about its foot, as `ember` in champion-redesign/pyranda.ts. */
 const FLAME = new Path2D(
   "M0 6Q-10 3 -8 -6Q-7 -11 -3 -13Q-3 -9 0 -9Q-2 -17 4 -22Q4 -15 8 -9Q12 2 0 6Z",
@@ -74,12 +93,12 @@ export function drawSinkingTail(
   );
   drawTail(c, studio, p, spine, sinks);
 }
-/** Over whoever sleeps at `p`. */
+/** Over whoever is curled up in it at `p`. */
 export const drawCurledTail = (
   c: CanvasRenderingContext2D,
   studio: Studio,
   p: Placed,
-) => drawTail(c, studio, p, CURLED, 0);
+) => drawTail(c, studio, p, curledSpine(studio, p), 0);
 /** Where the flame at its tip is, in the place's units. */
 export function curledEmberOf(
   studio: Studio,
@@ -87,7 +106,7 @@ export function curledEmberOf(
 ): { x: number; y: number } {
   const s = studio.sizeOf(p),
     root = studio.figures.joint(p.id, "tail"),
-    [x, y] = CURLED[CURLED.length - 1],
+    [x, y] = curledSpine(studio, p).at(-1)!,
     art = s * ART_IN_RIG;
   return { x: p.x + root.x * s + x * art, y: p.y + root.y * s + (y - 8) * art };
 }
@@ -135,7 +154,7 @@ function drawTail(
   c.strokeStyle = dark;
   c.lineWidth = CHAMPION_OUTLINE;
   // (Open where it leaves the body; whole where that is out of sight.)
-  c.stroke(spine === CURLED ? body : new Path2D(ribbonEdge(spine, [0, 0])));
+  c.stroke(p.curled ? body : new Path2D(ribbonEdge(spine, [0, 0])));
   const size = mix(1, SPARK, out);
   c.translate(tipX, tipY);
   c.rotate(-root.turn);

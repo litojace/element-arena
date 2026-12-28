@@ -20,7 +20,7 @@ export const STEP = {
 } as const;
 
 /** Mossloth's foot, and the road under it. */
-const ITS_FOOT = { x: MOSSLOTH_AT.then + 34, y: 738, zoom: 11 } as const;
+const ITS_FOOT = { x: MOSSLOTH_AT.then + 30, y: 722, zoom: 8.6 } as const;
 
 export const SECOND_STEP: SceneScript = {
   name: "ep1-second-step",

@@ -1,7 +1,6 @@
-/** What smells good, to be seen: two pale wisps that rise from it, curl toward
- *  a nose, and are gone before they reach it. Air, so no edge and no ink. */
+/** What smells good, to be seen: pale wisps that rise from it, sway, and go
+ *  over to a nose, gone before they reach it. Air, so no edge and no ink. */
 import type { Point } from "../engine/arms";
-import { mix } from "../engine/time";
 
 const WARM = "255,247,224";
 /** Laid over each other, from its soft rim to its middle: how wide, and how
@@ -13,20 +12,35 @@ const LAYERS = [
 ] as const;
 /** How many points a wisp is drawn through. */
 const BITS = 28;
-/** One over the other: how much higher the other one goes, and how much later.
- *  Each is a piece of the way, going along it, and `TAKES` that long. */
-const WISPS = [
-  { over: 0, late: 0 },
-  { over: 9, late: 0.5 },
-] as const;
-const TAKES = 2.4,
-  LONG = 0.8;
-/** It curls up and down across its way: how far, and how often on all of it. */
-const CURLS = 3.8,
-  TURNS = 1.7;
-/** How far short of the nose the way ends, and how high it bows on it. */
-const SHORT_OF = 7,
-  BOWS = 4;
+/** Two, one after the other. Each is a piece of the way, going along it, and
+ *  `TAKES` that long. */
+const WISPS = [0, 0.5] as const;
+const TAKES = 2.6,
+  LONG = 0.62;
+/** It rises off what it comes from, bows over and comes down to the nose: how
+ *  high it aims on each side, and how far short of that nose it ends. */
+const RISES = { from: 34, nose: 24 } as const,
+  SHORT_OF = 5;
+/** It sways to and fro on that way, as smoke does: how far, and how often. */
+const SWAYS = { wide: 2.6, times: 1.5 } as const;
+
+/** Where that way is at `u`, 0 to 1. */
+function onItsWay(from: Point, nose: Point, away: number, u: number): Point {
+  const ends = { x: nose.x + away * SHORT_OF, y: nose.y - 4 },
+    ways = [
+      from,
+      { x: from.x, y: from.y - RISES.from },
+      { x: ends.x + away * 6, y: ends.y - RISES.nose },
+      ends,
+    ],
+    v = 1 - u,
+    shares = [v ** 3, 3 * v * v * u, 3 * v * u * u, u ** 3],
+    on = (axis: "x" | "y") =>
+      ways.reduce((sum, at, i) => sum + at[axis] * shares[i], 0),
+    sway = SWAYS.wide * Math.sin(u * SWAYS.times * 2 * Math.PI);
+  // (Across the way: sideways while it rises, up and down while it is over.)
+  return { x: on("x") - away * sway * (1 - u), y: on("y") + sway * u };
+}
 
 export function drawScent(
   c: CanvasRenderingContext2D,
@@ -40,26 +54,10 @@ export function drawScent(
   const away = Math.sign(from.x - nose.x) || 1;
   c.save();
   c.lineCap = c.lineJoin = "round";
-  for (const { over, late } of WISPS) {
+  for (const late of WISPS) {
     const gone = (t / TAKES + late) % 1,
       starts = gone * (1 - LONG);
-    const at = (bit: number): Point => {
-      const u = starts + bit * LONG,
-        turned = (u * TURNS - gone * 0.6) * 2 * Math.PI,
-        // Wider the further it is from what it comes off.
-        curl = CURLS * (0.4 + 0.6 * u);
-      return {
-        // (Leaning, as a hook does, not an even wave.)
-        x:
-          mix(from.x, nose.x + away * SHORT_OF, u) +
-          away * 0.75 * curl * Math.cos(turned),
-        y:
-          mix(from.y, nose.y, u) -
-          over -
-          BOWS * Math.sin(Math.PI * u) +
-          curl * Math.sin(turned),
-      };
-    };
+    const at = (bit: number) => onItsWay(from, nose, away, starts + bit * LONG);
     const tail = at(0),
       tip = at(1);
     for (const { wide, seen } of LAYERS) {

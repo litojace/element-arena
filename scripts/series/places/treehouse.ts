@@ -24,6 +24,7 @@ import type { Placed, ScenePicture } from "../engine/stage";
 import type { BoxPose, Studio } from "../engine/studio";
 import { mix } from "../engine/time";
 import { LAMP, BOX_AT, paintFurniture, TABLE } from "../props/furniture";
+import { curledEmberOf, drawCurledTail } from "../props/laid-tail";
 import { drawTailBall, emberOf, paintTailBall } from "../props/tail-ball";
 import { paintPostBundle, POST } from "../props/post-bundle";
 import { paintSign, SIGN } from "../props/sign";
@@ -127,7 +128,14 @@ export async function openTreehouse(
     if (p.clings) return cling.draw(studio, p, p.clings, t, furniture.pole);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
     if (p.overLid) return lid.behind(studio, p, p.overLid);
-    drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
+    drawFigure(
+      studio,
+      arms,
+      p,
+      p.curled
+        ? (c = studio.c) => drawCurledTail(c, studio, p)
+        : hugged(studio, chestnuts, p),
+    );
     if (!p.wound) return;
     drawTailBall(c, tailBall, t, studio, p, { peek: stage.peekAt?.(t) });
   }
@@ -173,8 +181,8 @@ export async function openTreehouse(
       color: PALE.map((v, i) => mix(v, FLASH[i], flash)) as unknown as Rgb,
       power: mix(mix(0.55, 0.62, 1 - lamp.power), 1, flash),
     };
-    const wound = placed.find((p) => p.wound);
-    const at = wound && emberOf(studio, wound);
+    const lit = placed.find((p) => p.wound || p.curled);
+    const at = lit && (lit.wound ? emberOf : curledEmberOf)(studio, lit);
     const emberLight: Light | undefined = at && {
       ...at,
       reach: 430,

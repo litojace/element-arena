@@ -24,6 +24,9 @@ export interface LegPose {
   /** Which way its knee goes, from the hip to the foot: 1 to the picture's
    *  left of a leg that hangs. */
   knee?: 1 | -1;
+  /** How much its knee is bent, of all it could be: 1 for a knee that is
+   *  drawn up; a short thick leg hardly bends of itself. */
+  bends?: number;
   /** Where its toes point: ahead from the side, 0 toward us, "up" of one who
    *  sits with its soles to us. */
   toes: Toes;
@@ -64,7 +67,8 @@ export function bendLeg(studio: Studio, p: Placed, pose: LegPose) {
     from = at(pose.hip),
     sent = at(pose.foot);
   const { elbow, paw, goes } = twoBones(from, sent, REACH * size, pose.knee);
-  const middle = { x: (from.x + paw.x) / 2, y: (from.y + paw.y) / 2 };
+  const middle = { x: (from.x + paw.x) / 2, y: (from.y + paw.y) / 2 },
+    bends = pose.bends ?? BENDS;
   return {
     who: p.id as Armed,
     from,
@@ -72,8 +76,8 @@ export function bendLeg(studio: Studio, p: Placed, pose: LegPose) {
     elbow: pose.seated
       ? { x: middle.x, y: middle.y - KNEE_UP * size }
       : {
-          x: mix(middle.x, elbow.x, BENDS),
-          y: mix(middle.y, elbow.y, BENDS),
+          x: mix(middle.x, elbow.x, bends),
+          y: mix(middle.y, elbow.y, bends),
         },
     paw,
     toes: pose.toes,
@@ -194,6 +198,7 @@ export const legsBetween = (
       seated: leg.seated && k >= 1,
       hip: between(was.hip, leg.hip),
       foot: between(was.foot, leg.foot),
+      bends: mix(was.bends ?? BENDS, leg.bends ?? BENDS, k),
     };
   });
 /** The legs a figure's scene bends, or the way it sits does. (From the front

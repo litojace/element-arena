@@ -285,7 +285,8 @@ export function drawFigure(
   studio: Studio,
   arms: Arms,
   p: Placed,
-  /** Draws what it hugs, under its near arm (engine/holding.ts). */
+  /** Draws what it hugs, a bag or its own tail, under its near arm
+   *  (engine/holding.ts). */
   hugs?: Draw,
 ) {
   const { c } = studio,
@@ -395,7 +396,7 @@ function drawBody(
     ...own.map((pose) => ({
       at: rankOf(pose),
       draw: () => {
-        if (hugs && near.includes(pose))
+        if (p.holds?.hugged && near.includes(pose))
           shadeOnBag(studio, p, bendArm(studio, p, pose));
         drawWhole(studio, arms, p, pose);
         if (hugs && near.includes(pose))
