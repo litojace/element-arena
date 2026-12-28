@@ -158,7 +158,8 @@ speaker's first line in the comic, and again wherever the tail alone can't
 say it (someone small in front of someone big, a voice from outside). A
 screen reader hears the name on every line. Two lines in a row by one
 speaker are joined into one outline, and the tail passes to the second as it
-comes in.
+comes in. Till then the first bubble has a tail of its own, which keeps off
+everybody just as the second's does.
 
 All of these are optional:
 
@@ -180,7 +181,9 @@ whose lines would cross its face.
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,
-`cast/pet-face.ts`); `faceless: true` for a thing.
+`cast/pet-face.ts`), and `crown` with it for what it wears there (Tidelotl's
+pearl, Snoozaku's nightcap), which words keep off as off a champion's ears;
+`faceless: true` for a thing.
 
 Bubbles are placed before their page shows: the first page's as the comic
 opens, the others' one panel at a time while it is read, in slices of about
@@ -233,13 +236,15 @@ line speaks of it.
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
-measures them from what is drawn), and the two rules above.
+measures them from what is drawn), and the two rules above. Ears, crests and
+other tips count too: no bubble covers more than a twentieth of a listener's.
 On the phones every page's bubbles are placed again with the letters 2%
 narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
 is its browser's to say, and one that rounds letters to whole pixels (CI's)
 sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
 0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
-it has room.
+it has room. `COMIC_WIDTHS=0.96,1.04` in front of the run tries other widths, to
+see how much room a page has.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.

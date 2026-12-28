@@ -3,7 +3,7 @@ import type { KeeperNoteId } from "../../../packages/shared/src/keeper-notes";
 import { FountainNotes, NotePace } from "../../../apps/server/src/plaza-notes";
 import { PlazaWorld } from "../../../apps/server/src/plaza";
 import { positionPlazaVisitor } from "./plaza-position";
-import { plazaClock, plazaTicker } from "./plaza-ticks";
+import { holdBite, plazaClock, plazaTicker } from "./plaza-ticks";
 import {
   PLAZA_EMOTES,
   PLAZA_FISH_TITLE,
@@ -211,7 +211,10 @@ const handle = (ev: string, data: any) => {
       return r;
     }
     if (data?.act === "stop") return { ok: world.stopFishing(ME, Date.now()) };
-    if (data?.act === "reel") return world.reel(ME, Date.now());
+    if (data?.act === "reel") {
+      heldBite(Date.now());
+      return world.reel(ME, Date.now());
+    }
     const r = world.land(ME, Date.now(), data?.moves);
     if (r.ok) {
       const p = w.__plazaProgress;
@@ -292,19 +295,14 @@ function fire(e: ReturnType<PlazaWorld["step"]>[number]) {
   else if (e.type === "orb")
     w.__plazaOrbRefs = [...(w.__plazaOrbRefs ?? []), e.ref];
 }
+/** Tests: a bite that waits for the tap (__plazaBiteHold), so a slow
+ * machine's tap still lands inside the window. */
+function heldBite(at: number) {
+  if (w.__plazaBiteHold) holdBite(world, ME, at);
+}
 /** The server's ticks, through the time a busy page held them back (plaza-ticks.ts). */
-const tickTo = plazaTicker(world, fire);
+const tickTo = plazaTicker(world, fire, heldBite);
 plazaClock((now, snapshot) => {
-  // Tests: a bite that waits for the tap (__plazaBiteHold), so a slow
-  // machine's tap still lands inside the window.
-  const line = (world as any).visitors.get(ME)?.line;
-  if (
-    w.__plazaBiteHold &&
-    line &&
-    line.bitAt !== null &&
-    line.hookedAt === null
-  )
-    line.bitAt = now;
   tickTo(now);
   if (!snapshot) return;
   const v = w.__sock && world.view(ME);
