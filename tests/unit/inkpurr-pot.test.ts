@@ -24,6 +24,7 @@ import {
   pawAt,
   POSES,
 } from "../../apps/client/src/boss-redesign/inkpurr-pot/solids";
+import { shadowSide } from "../../apps/client/src/boss-redesign/inkpurr/shadow-side";
 import { vesselIn } from "../../apps/client/src/boss-redesign/inkpurr-pot/vessel";
 import page from "../../apps/client/src/boss-redesign/painted/inkpurr-pot.json";
 
@@ -197,6 +198,70 @@ describe("the cat in the ink pot", () => {
     expect(lids[1].y).toBeLessThan(lids[0].y);
     expect(lids[2].y).toBeLessThan(lids[1].y - 8);
     expect(lids[2].turn).toBeGreaterThan(lids[1].turn);
+  });
+
+  describe("its shadow's tail", () => {
+    const shadows = (facing: number, falls: number, mirrored?: number) => {
+      const cue = cueOf(),
+        P = inkPose(cue) as InkPose;
+      potBuild.temper!.settle(P, cue);
+      const shadow = {
+        dx: Math.cos(falls),
+        dy: Math.sin(falls),
+        alpha: 0.6,
+        mirrored,
+      };
+      return inkPlacements(
+        P,
+        { facing, phase: 1, clock: 2, gemGlow: 1, shadow },
+        potBuild,
+      ).placements.filter((p) => p.piece === "castShadow");
+    };
+    /** Which side of the screen the shape's own left, where its tail is painted, lands on. */
+    const tailX = ({ rot, sy }: { rot: number; sy: number }) =>
+      Math.sin(rot) * Math.sign(sy);
+
+    it("lies on the tail's own side, toward us and away from us", () => {
+      for (const falls of [Math.PI / 2, -Math.PI / 2])
+        for (let facing = 0; facing < 8; facing++) {
+          const cast = shadows(facing, falls);
+          expect(cast, `facing ${facing}`).toHaveLength(1);
+          // His tail is out to our left, and to our right once he is mirrored.
+          expect(
+            Math.sign(tailX(cast[0])),
+            `facing ${facing}, falls ${falls}`,
+          ).toBe(facing > 4 ? 1 : -1);
+        }
+    });
+
+    it("fades to its other side, and settles there however he stands", () => {
+      const side = shadowSide();
+      // His first shadow is on its side at once.
+      expect(side.step(-0.5, STEP)).toBe(0);
+      const crossing = Array.from({ length: 30 }, () => side.step(0.5, STEP));
+      let last = 0;
+      for (const share of crossing) {
+        expect(share - last).toBeLessThan(0.1);
+        last = share;
+      }
+      expect(crossing[4]).toBeLessThan(0.5);
+      expect(last).toBe(1);
+      // Swaying right where it changes sides, he keeps the one he had.
+      for (const aside of [0.03, -0.03, 0.05, -0.05])
+        expect(side.step(aside, STEP)).toBe(1);
+      side.none();
+      expect(side.step(-0.03, STEP)).toBe(0);
+    });
+
+    it("is as dark while it fades across, and one picture otherwise", () => {
+      const of = (mirrored?: number) => shadows(0, Math.PI / 2, mirrored);
+      expect(of()).toHaveLength(1);
+      expect(of(1)).toEqual(of());
+      const both = of(0.3);
+      expect(both).toHaveLength(2);
+      expect(both[0].alpha + both[1].alpha).toBeCloseTo(0.6);
+      expect(both[1].alpha).toBeCloseTo(0.18);
+    });
   });
 
   it("casts its shadow clear of itself from every side, without a jump", () => {

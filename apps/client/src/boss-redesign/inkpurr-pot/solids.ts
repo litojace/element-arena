@@ -165,6 +165,8 @@ export function tailIn(view: number) {
     root: at(KNOTS[0][0], KNOTS[0][1]),
     moon: at(...MOON),
     rising: RISING.map(([out, up, r]) => ({ at: at(out, up), r })),
+    /** Which way it is out along the floor: 0 is screen right, a quarter turn is toward us. */
+    way: Math.atan2(deep, across),
     /** Where a drop gathers under it. */
     drips: at(124, 82),
     lands: at(124, 0),

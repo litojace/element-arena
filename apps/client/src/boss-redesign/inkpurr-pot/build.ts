@@ -181,6 +181,7 @@ export const potBuild: InkBuild = {
     piece: (view, phase) => `pot_${view}_${phase}`,
     front: (view, phase) => `front_${view}_${phase}`,
     rimY: RIM_Y,
+    tailWay: VIEWS.map((_, v) => tailIn(v).way),
     lid: {
       piece: (view) => `lid_${view}`,
       worn: VIEWS.map((V) => seated(V, LID.at)),

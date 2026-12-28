@@ -2,6 +2,7 @@
 // of a lantern, a copy across it, on a small phone. The same frame is drawn
 // with his shadow and without it; what differs is what a player sees of it.
 //   npx tsx scripts/boss-redesign/shadow-tell.ts <outDir> [form,…] [look,look] [667x375] [trait] [low]
+// TURN=90 turns him (degrees: 0 the camera, 90 screen right, 180 away).
 import { mkdirSync, writeFileSync } from "node:fs";
 import type { Page } from "playwright";
 import {
@@ -26,6 +27,7 @@ const [
   level = "high",
 ] = process.argv;
 const [width, height] = size.split("x").map(Number);
+const { TURN } = process.env;
 /** Device pixels in each of the phone's. */
 const SCALE = 2;
 /** Where he stands from the lantern: the shadow falls the same way. */
@@ -87,6 +89,7 @@ async function look(form: string, look: string, side: string) {
     cast = {
       ...bossForm(`gloomshade@${form}`),
       trait,
+      turn: TURN ? Number(TURN) : undefined,
       places: {
         boss: [x + dx, y + dy] as Spot,
         copies: [[x - dx, y - dy]] as Spot[],

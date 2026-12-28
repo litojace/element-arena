@@ -59,6 +59,8 @@ export interface InkVessel {
   front(view: number, phase: number): string;
   /** The height of its mouth: the cat squashes and sways about it. */
   rimY: number;
+  /** Which way along the floor its tail is out, per view (rad): 0 is screen right, a quarter turn is toward us. */
+  tailWay: number[];
   lid: {
     piece(view: number): string;
     /** On its head, and lying on the pot; per view. */
