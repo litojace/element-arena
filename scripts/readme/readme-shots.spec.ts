@@ -379,13 +379,14 @@ const FRAMING: Record<
   { spots?: number[][]; places?: number[][]; more?: number }
 > = {
   raid: {
+    // All before it: Lumiwick turns to whoever it aims at.
     spots: [
-      [-180, 130],
-      [180, 130],
-      [-240, -90],
-      [240, -90],
+      [-200, 90],
+      [200, 90],
+      [-90, 210],
+      [100, 210],
     ],
-    // Until Lumiwick opens its eyes and pours out its fire.
+    // Until the ring is on its way out.
     more: 14,
   },
   teams: {
