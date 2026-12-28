@@ -1,7 +1,7 @@
 /**
  * Inkpurr's shape, for the card that says what comes next (chapter 2's last
  * page): the game's own 2.0 drawing of the boss, in the dark its lanterns
- * left, its eyes only just there. It floats, so it has a plain soft shadow
+ * left, its eyes only just there. The pot has a plain soft shadow
  * here: its ink puddle's uneven rim, all one dark, read as a shadow cut off
  * at one side.
  */

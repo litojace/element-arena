@@ -6,12 +6,15 @@
 import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { Guest } from "./guest";
 
-/** Its tail carries a moon higher than a champion's head. */
-const TOP = 170;
+/**
+ * Its tail, held out on the side it turns from, carries a moon further out
+ * and higher than a champion reaches.
+ */
+const ROOM = { left: 140, right: 140, top: 170 };
 
 const body = {
   element: "shadow",
-  room: { top: TOP },
+  room: ROOM,
 } satisfies Partial<Guest>;
 
 const rig = () => withKeeperArt("inkpurr", import("./inkpurr-rig"));
@@ -23,7 +26,7 @@ export const INKPURR_GUESTS = {
     keeper: true,
     ownShadow: true,
     // Its shadow, cast from a lantern at its side.
-    room: { top: TOP, right: 230, bottom: 130 },
+    room: { ...ROOM, right: 230, bottom: 130 },
     prepare: async () => (await rig()).prepareInkpurr(),
   },
   inkpurrCopy: {

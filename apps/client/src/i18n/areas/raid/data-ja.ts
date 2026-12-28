@@ -292,7 +292,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.epithet": "消灯の時間",
   "raid.info.gloomshade.signature": "影がある1体を見つけよう",
   "raid.info.gloomshade.blurb":
-    "三日月のしっぽを持つ、まるっこい猫耳の生きたインクの精。ランタンを灯し続けて、分身の中から本物を見つけ、呪いが忍び寄ったら散開しよう。",
+    "インクつぼに住みついて、ふたを帽子がわりにかぶる、生きたインクの猫。ランタンを灯し続けて、分身の中から本物を見つけ、呪いが忍び寄ったら散開しよう。",
   "raid.info.somnara.epithet": "居眠りしちゃったお月さま",
   "raid.info.somnara.signature": "ドリーマーだけに見えるルーンを踏もう",
   "raid.info.somnara.blurb":

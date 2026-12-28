@@ -66,7 +66,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 2,
     signature: "Find the one that casts a shadow",
     blurb:
-      "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
+      "A cat of living ink that moved into an ink pot and wears the lid as a hat. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
     playable: true,
   },
   somnara: {

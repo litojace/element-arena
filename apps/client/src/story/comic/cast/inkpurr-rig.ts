@@ -1,7 +1,7 @@
 /**
  * Inkpurr drawn in a comic: the raid's rig and pieces (boss-inkpurr-rig.ts),
- * posed by the comic's data instead of a fight. It perches low here: the
- * raid's hover is for looking down at raiders.
+ * posed by the comic's data instead of a fight. Its pot stands where the
+ * comic puts it; a pose's `h` is how far the cat stands up out of the pot.
  */
 import type { AnimationState } from "../../../animation/controller";
 import type { AnyMood } from "../../../creature-design";
@@ -25,12 +25,12 @@ const PUDDLE = 9;
 /** How long it takes to go from one held pose to the next. */
 const SETTLE_MS = 420;
 
-/** Round and nearly sitting on whatever it is on. */
-const PERCHED: Pose = { h: 64, al: "rest", ar: "rest" };
-/** Curled up small on the stones. */
-const CURLED: Pose = { h: 52, sy: 0.86, sx: 1.08, al: "wrap", ar: "wrap" };
+/** At ease, its paws over the rim: as tall as in the raid. */
+const PERCHED: Pose = { h: 94, al: "rest", ar: "rest" };
+/** Sunk low in its pot, hugging itself. */
+const CURLED: Pose = { h: 80, sy: 0.9, al: "wrap", ar: "wrap" };
 /** Paws up: look at me. */
-const SHOWING_OFF: Pose = { h: 70, al: "up", ar: "up", lift: 0.3 };
+const SHOWING_OFF: Pose = { h: 102, al: "up", ar: "up", lift: 0.3 };
 
 export const INKPURR_FACES: Record<AnyMood, Pose> = {
   normal: { look: "idle", mouth: "smirk" },
@@ -70,14 +70,14 @@ export function inkpurrMove(move: AnimationState, k: number): Pose | undefined {
   // One long, slow blink.
   if (move === "blink")
     return k > 0.2 && k < 0.8 ? { look: "closed" } : undefined;
-  // It bobs up, pleased with itself.
+  // It hops, pot and all, pleased with itself.
   if (move === "jump")
-    return { h: 64 + 18 * swell, sy: 1 + 0.08 * swell, mouth: "grin" };
+    return { hop: 18 * swell, sy: 1 + 0.08 * swell, mouth: "grin" };
   return undefined;
 }
 
 const NUMBERS = ["h", "sx", "sy", "lift"] as const;
-const AT_REST: Pose = { sx: 1, sy: 1, lift: 0 };
+const AT_REST: Pose = { h: PERCHED.h, sx: 1, sy: 1, lift: 0 };
 
 /** From one pose to another, `t` of the way: numbers ease, paws switch. */
 export function between(from: Pose, to: Pose, t: number): Pose {
