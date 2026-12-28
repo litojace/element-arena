@@ -276,6 +276,24 @@ What the story needs of each body, and the panels to look at again:
   (`npx playwright test --config scripts/plaza-paint/playwright.config.ts`). That is
   the Plaza's lane; leave it red until then.
 
+## Cleanup once 2.0 is live
+
+Kept until then: they are what players see today, and the way back. Sizes are of the
+source on 27 Dec. Check every import before deleting: 2.0 still uses parts of these.
+
+- **Version 1's champions:** their drawings in `creature-design.ts` (83 KB, shared with
+  2.0); `animation/rig-bounds.classic.data.ts` (156 KB), its inputs
+  (`scripts/rig-bounds/rig-bounds.classic.inputs.json`) and tests
+  (`classic-bounds-fresh.test.ts`, `classic-cast.ts`); the `classic` cast in the harness
+  (`VISUAL_CAST=classic`) and `"classic"` in `champion-redesign/in-use.ts`.
+- **Old costume drawings** in `skins/` (about 1.2 MB in all): `modern-*`, `goldmend-*`,
+  `legend-details*`, `epic-fashion`, `epic-props`, `rare-fashion`, `mythic-art`,
+  `vanguard-*`, `mecha-art`. A tailored costume can still wear parts of its older drawing
+  (`skins/tailored/older-look.ts`), and 72 of the 504 skins (18 birthstones, 54 recolors)
+  have no tailored costume, so what those draw with stays.
+- **Scripts that set version 1 beside 2.0:** `compare-sheet.ts`, `polished-sheet.ts`,
+  `today.ts` and the "today" rows of the others in `scripts/champion-redesign/`.
+
 ## Tools
 
 - `motion-strips.ts` films every move from the rig, today above and new below;
