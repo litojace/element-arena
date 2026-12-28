@@ -1,5 +1,5 @@
 /** In the page: Cragmuff's faces on his head (cragmuff-sheet.ts). */
-import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 
 const CELL = { w: 200, h: 170, zoom: 1.9 };
 /** His face at rest has names of its own. */
@@ -7,7 +7,9 @@ const MOUTH_OF: Record<string, string> = { idle: "pout" };
 
 /** A PNG in base64: a column a face, a row a view. */
 export function drawFaces(faces: readonly string[]): string {
-  const pieces = new Map(CRAGMUFF_A.pieces("story").map((p) => [p.name, p]));
+  const pieces = new Map(
+    CRAGMUFF_CROWNED.pieces("story").map((p) => [p.name, p]),
+  );
   const views = [0, 1, 2],
     { w, h, zoom } = CELL;
   const canvas = document.createElement("canvas");

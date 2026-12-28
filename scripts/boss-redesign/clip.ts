@@ -3,7 +3,8 @@
 // beside the redesign's, from the running client and a real server arena, cut
 // to the fight. Time stands still between frames, so it plays at a phone's 30 frames
 // a second however slow this machine is (as scripts/ult-video does).
-//   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…]
+//   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…] [before=]
+// `before`: the look on the left, called Today ("a": 2.0's; none: version 1's).
 // The look "game" is the boss as the game draws it, filmed alone.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
@@ -20,7 +21,7 @@ import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
 
-const [, , out, asked, look = "a", moments] = process.argv;
+const [, , out, asked, look = "a", moments, before = ""] = process.argv;
 const FPS = 30;
 const PHONE = { width: 844, height: 390 };
 const SCALE = 2;
@@ -29,7 +30,9 @@ const NEAR = 3;
 const CUT = { x: 60, y: 30, width: 480, height: 335 };
 /** Seconds of the arena at rest first, for the camera to arrive. */
 const SETTLE = 1.5;
-const stills = moments?.split(",").map((s) => Math.round(Number(s) * FPS));
+const stills = moments
+  ? moments.split(",").map((s) => Math.round(Number(s) * FPS))
+  : undefined;
 const root = process.cwd();
 type Played = { __clip: ReturnType<typeof playRaid> };
 
@@ -136,7 +139,7 @@ const alone = (name: string, dir: string) =>
     ...encoded(`${out}/${name}.mp4`),
   ]);
 /** Today's beside the redesign's, each named: all of it, or a part `near`. */
-function join(name: string, [before, after]: string[], near?: Scene["near"]) {
+function join(name: string, [left, right]: string[], near?: Scene["near"]) {
   const part = near
     ? `crop=${[near.width, near.height, near.x - CUT.x, near.y - CUT.y].map((px) => px * NEAR).join(":")},`
     : "";
@@ -146,14 +149,14 @@ function join(name: string, [before, after]: string[], near?: Scene["near"]) {
     "-y",
     "-loglevel",
     "error",
-    ...[before, after].flatMap((dir) => [
+    ...[left, right].flatMap((dir) => [
       "-framerate",
       String(FPS),
       "-i",
       `${dir}/%04d.png`,
     ]),
     "-filter_complex",
-    `[0]${label("Today")}[a];[1]${label(`Design ${look.toUpperCase()}`)}[b];[a][b]hstack,pad=ceil(iw/2)*2:ceil(ih/2)*2`,
+    `[0]${label("Today")}[a];[1]${label(`Design ${look.replace("@shipped", "").toUpperCase()}`)}[b];[a][b]hstack,pad=ceil(iw/2)*2:ceil(ih/2)*2`,
     ...encoded(`${out}/${name}${near ? "-near" : ""}.mp4`),
   ]);
 }
@@ -162,7 +165,7 @@ for (const name of asked.split(","))
   if (!SCENES[name])
     throw Error(`no scene "${name}": one of ${Object.keys(SCENES).join(", ")}`);
 for (const name of asked.split(",")) {
-  const looks = look === AS_IN_THE_GAME ? [look] : ["", look],
+  const looks = look === AS_IN_THE_GAME ? [look] : [before, look],
     dirs = await Promise.all(looks.map((l) => film(name, l)));
   if (!stills) {
     if (looks.length === 1) alone(name, dirs[0]);

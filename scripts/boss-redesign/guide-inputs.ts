@@ -19,7 +19,7 @@ export const GUIDE_FOLDER = `${PAINTED}guide/`;
 export const OUTLINE_FOLDER = `${PAINTED}outline/`;
 export const GUIDE_NOTED = `${GUIDE_FOLDER}inputs/`;
 
-/** One boss in one design: "grumblecrag-a". */
+/** One boss in one design: "grumblecrag-crowned". */
 export interface Guide {
   guide: string;
   boss: ShippedPage["boss"];
