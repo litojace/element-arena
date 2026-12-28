@@ -226,6 +226,24 @@ export const SCENES: Record<string, Scene> = {
       { at: 3.4, attack: "bubbles" },
       { at: 6, attack: "slam" },
       { at: 8.6, attack: "dive" },
+      { at: 10.1, walks: [1010, 490] },
+    ],
+  },
+  "tidelotl-stranded": {
+    ...TIDELOTL,
+    words:
+      "Its dive is led onto an island: the bubble bursts, the castle dries",
+    seconds: 7.5,
+    health: 1,
+    // The one it follows waits on the lower left island, and steps off as the
+    // splash locks.
+    raiders: [
+      [740, 590],
+      [470, 645],
+    ],
+    beats: [
+      { at: 0.5, attack: "dive" },
+      { at: 1.95, walks: [600, 790] },
     ],
   },
   "tidelotl-last-chapter": {

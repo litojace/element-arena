@@ -199,17 +199,21 @@ function licked(phase: number, age: number, count: number): Bit[] {
     ),
   );
 }
+/** A turn that never lines two of them up (radians). */
+const GOLDEN = 2.4;
 /** What is left of the dome: drops off its skin, all round. */
 const popped = (u: number, count: number) =>
   u <= 0 || u >= 1
     ? []
     : thrown("pop", count, u, (out) => {
-        const a = Math.PI * (0.5 + out),
-          far = 1 + 0.12 * u;
+        // Round it and over it, so they lie spread from every side.
+        const round = out * count * GOLDEN,
+          up = Math.asin(0.2 + 0.7 * (out + 0.5)),
+          far = (1 + 0.12 * u) * Math.cos(up);
         return vec(
-          DOME.at.x + Math.cos(a) * DOME.x * far,
-          DOME.at.y + Math.sin(a) * DOME.y * 0.95 * far - 110 * u * u,
-          DOME.at.z + DOME.z,
+          DOME.at.x + Math.cos(round) * DOME.x * far,
+          DOME.at.y + Math.sin(up) * DOME.y - 110 * u * u,
+          DOME.at.z + Math.sin(round) * DOME.z * far,
         );
       });
 /** `count` drops of one splash, each `out` (-0.5 to 0.5) to its side. */

@@ -14,13 +14,14 @@ export const domeWide = ({ yaw }: View) =>
 
 /** It is blown and patted before the king starts to sink (s). */
 export const BLOWN = 0.35;
-/** Up again it stands this long, and is gone this much later (s). */
-const BURSTS = 0.5,
-  BURST = 0.16;
+/** Up again it stands until the splash it came up in has fallen, or nobody
+ *  would see it burst; it is gone this much later (s). */
+export const BURSTS = 0.9;
+const BURST = 0.16;
 /** What it throws off takes this long to fall (s). */
 const FALLS = 0.6;
 /** Out on the sand the castle dries and cracks from here to here (s). */
-const DRIES = [0.6, 1.1] as const;
+const DRIES = [BURSTS + 0.1, BURSTS + 0.6] as const;
 
 export interface Dome {
   /** Of its full size. */

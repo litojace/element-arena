@@ -44,11 +44,11 @@ export const MOVES: Record<string, Move<TidelotlLook>> = {
     cue: (t) => ({ underAge: t, dive: share(t, 0.35, 0.85) }),
   },
   surface: {
-    seconds: 1.2,
+    seconds: 1.6,
     cue: (t) => ({ upAge: t, rise: share(t, 0, 0.35) }),
   },
   strands: {
-    seconds: 1.4,
+    seconds: 1.8,
     cue: (t) => ({ ...onSand, upAge: t, rise: share(t, 0, 0.35) }),
   },
   "new phase": { seconds: 1.8, cue: (t) => ({ roarAge: t }) },

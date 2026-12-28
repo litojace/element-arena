@@ -312,13 +312,17 @@ function openMouth(ctx: Ctx, { w, h, corners, teeth, foams }: Open) {
   });
   if (foams) for (const s of [-1, 1]) foam(ctx, s * w, -corners, s);
 }
-/** A flat row of little round teeth, like pearls, hung from a lip. */
-const TOOTH = 7;
+/** A flat row of little round teeth, like pearls, hung from a lip. None where
+ *  it curls up steeply: the lip would cut one there to a point. */
+const TOOTH = 7,
+  STEEP = 0.75;
 function pearls(ctx: Ctx, lip: Pt[]) {
   let since = TOOTH / 2;
   for (let i = 1; i < lip.length; i++) {
-    since += Math.hypot(lip[i].x - lip[i - 1].x, lip[i].y - lip[i - 1].y);
-    if (since < TOOTH) continue;
+    const dx = lip[i].x - lip[i - 1].x,
+      dy = lip[i].y - lip[i - 1].y;
+    since += Math.hypot(dx, dy);
+    if (since < TOOTH || Math.abs(dy) > Math.abs(dx) * STEEP) continue;
     since = 0;
     const { x, y } = lip[i];
     dot(ctx, x, y + 2.2, TOOTH * 0.52, 4.6, "#c9a0ac");

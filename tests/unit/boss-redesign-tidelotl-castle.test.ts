@@ -9,7 +9,10 @@ import { bossRedesignOf } from "../../apps/client/src/boss-redesign/registry";
 import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import { jointsOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/arms";
 import { bonesOf } from "../../apps/client/src/boss-redesign/tidelotl-castle/build";
-import { BLOWN } from "../../apps/client/src/boss-redesign/tidelotl-castle/dome";
+import {
+  BLOWN,
+  BURSTS,
+} from "../../apps/client/src/boss-redesign/tidelotl-castle/dome";
 import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
 import {
   FORE,
@@ -96,16 +99,27 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
       expect(near).toBeGreaterThan(castle);
       // Not sinking yet.
       expect(frame(ready).pose.sunk ?? 0).toBe(0);
-      expect(dome({ upAge: 0.4, reduced }).shown).toBe(true);
-      expect(dome({ upAge: 0.8, reduced }).shown).toBe(false);
+      expect(dome({ upAge: BURSTS, reduced }).shown).toBe(true);
+      expect(dome({ upAge: BURSTS + 0.2, reduced }).shown).toBe(false);
     }
     // On the sand its castle dries only once the bubble is gone.
     const castles = (upAge: number) =>
       frame({ stranded: true, upAge }).placements.filter(
         (p) => p.key === "castle-was" && p.alpha === 1,
       ).length;
-    expect(castles(0.5)).toBe(1);
-    expect(castles(1.2)).toBe(0);
+    expect(castles(BURSTS)).toBe(1);
+    expect(castles(BURSTS + 0.7)).toBe(0);
+  });
+
+  it("throws the burst bubble's drops all round, from every side", () => {
+    for (let facing = 0; facing < 8; facing++) {
+      const drops = frame({ upAge: BURSTS + 0.15 }, facing).placements.filter(
+          (p) => p.key.startsWith("pop"),
+        ),
+        across = drops.map((p) => p.x);
+      expect(drops.length).toBeGreaterThan(5);
+      expect(Math.max(...across) - Math.min(...across)).toBeGreaterThan(60);
+    }
   });
 
   it("never gets back a tower the waves took, stranded or not", () => {

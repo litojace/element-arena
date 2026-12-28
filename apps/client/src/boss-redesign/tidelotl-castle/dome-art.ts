@@ -7,8 +7,10 @@ import { DOME } from "./dome";
 
 const { x: RX, y: RY, foot: FOOT } = DOME;
 const BOX: PieceSpec["box"] = [-RX - 6, -RY - 6, RX + 6, FOOT + 24];
+/** All that is lit on its near side. */
+const LIT: PieceSpec["box"] = [-RX - 2, -RY, RX + 2, 52];
 /** Large and soft: it needs few pixels. */
-const Q = 0.62;
+const Q = 0.5;
 /** Where its skin turns in under the castle (radians below its middle). */
 const TURNS = Math.asin(FOOT / RY);
 /** A globe on its foot, which is round too: seen from above, it bows down. */
@@ -57,5 +59,5 @@ function paintNear(ctx: Ctx) {
 }
 export const DOME_PIECES: PieceSpec[] = [
   { name: "dome_far", box: BOX, q: Q, paint: paintFar },
-  { name: "dome_near", box: BOX, q: Q, paint: paintNear },
+  { name: "dome_near", box: LIT, q: Q, paint: paintNear },
 ];
