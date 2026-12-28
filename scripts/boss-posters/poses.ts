@@ -9,7 +9,7 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   shines: string;
   /** A Storm Twin only: where its cords, its face and its cap go. */
   held?: HeldTwin;
-  /** Prismell only: how far down on its foot the poster looks, in degrees. */
+  /** Cragmuff and Prismell: how far down on their feet the poster looks, in degrees. */
   seen?: number;
 }
 /** 7 times the battle's size: larger than any poster shows a boss. */
@@ -30,9 +30,18 @@ export const POSES: Record<string, PosterPose> = {
     finer: FINER,
     shines: "^gem",
     shown:
-      "^(body|legs4|leg|head|tuft|flap|ear[A-Z]?)_1(_|$)|^(horn\\w*|crown)_1_1$|^eyes_1_idle|^mouth_1_pout|^gem|^rock",
+      "^(bodyR|leg|head|tuft|flap|ear)_1(_|$)|^(horns[BF]|crown)_1_1$|^eyes_1_idle|^mouth_1_pout|^gem",
     unseen: 0.04,
-    cue: { turn: 35, clock: 0.6, reduced: true },
+    // The top of his slam, before he comes down, with the sulk he wears at rest:
+    // roaring, his fangs were too fierce (owner, 27 December).
+    cue: {
+      turn: 35,
+      clock: 0.6,
+      reduced: true,
+      slam: 0.95,
+      pose: { expr: "idle", mouth: "pout" },
+    },
+    seen: 7,
   },
   prismell: {
     boss: "prismatail",
@@ -56,39 +65,6 @@ export const POSES: Record<string, PosterPose> = {
   crackle: {
     ...TWINS,
     cue: { twin: 1, turn: -30, clock: 1, ...ABOUT_TO_RUSH },
-  },
-  // Version B: Fizz charges in off one leg, Crackle digs its front feet in.
-  "fizz-arch": {
-    ...TWINS,
-    cue: { twin: 0, turn: 24, clock: 1 },
-    held: {
-      leans: 48,
-      cords: [
-        [-128, -10],
-        [12, -14],
-        [142, 10],
-        [118, 8],
-      ],
-      face: { turn: 14, roll: -14, tip: 12 },
-      look: { look: "glare", mouth: "open" },
-      cap: 8,
-    },
-  },
-  "crackle-arch": {
-    ...TWINS,
-    cue: { twin: 1, turn: -24, clock: 1 },
-    held: {
-      leans: -46,
-      cords: [
-        [122, -10],
-        [-42, 0],
-        [66, 8],
-        [38, 8],
-      ],
-      face: { turn: -14, roll: 14, tip: 20 },
-      look: { look: "annoyed", mouth: "pout" },
-      cap: -12,
-    },
   },
   // The same two for the tall picture: more upright, so the arch is narrow.
   "fizz-steep": {

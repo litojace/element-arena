@@ -12,7 +12,7 @@ export const BOSS_FRAMES: Record<
   RaidBossId,
   { body: [number, number]; face: [number, number]; zoom: number }
 > = {
-  grumblecrag: { body: [0.515, 0.48], face: [0.585, 0.46], zoom: 1.04 },
+  grumblecrag: { body: [0.465, 0.47], face: [0.54, 0.4], zoom: 1.04 },
   tidewyrm: { body: [0.62, 0.48], face: [0.65, 0.418594], zoom: 1.04 },
   gloomshade: { body: [0.54, 0.44], face: [0.62, 0.3625], zoom: 1.04 },
   somnara: { body: [0.57, 0.4], face: [0.64, 0.3975], zoom: 1.07 },

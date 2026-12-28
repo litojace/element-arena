@@ -1,7 +1,10 @@
 // The Raid Coliseum in the late sun (GLSL): its broken rows and arches, a
-// cracked floor under blown sand, the pillar Cragmuff broke with its top gone,
-// and a shaft of it on the ground. One sun, high on the left before him.
+// cracked floor under blown sand, the pillar Cragmuff broke with its top gone
+// and its stone still in the air, and the dust he raised. One late sun, on the
+// left before him.
 const PILLARS = 3;
+/** How many stones are in the air. */
+export const THROWN = 16;
 /** Clusters of amber grown through the floor: x, z, how large, how turned. */
 const AMBER = [
   [-5.0, 2.2, 1.0, 0.4],
@@ -10,10 +13,10 @@ const AMBER = [
 ];
 
 const COLORS = /* glsl */ `
-const vec3 SUN = vec3(-0.60, 0.68, -0.42);
+const vec3 SUN = vec3(-0.70, 0.52, -0.42);
 const vec3 HONEY = vec3(0.90, 0.71, 0.46), PALE = vec3(0.92, 0.82, 0.62), GREY = vec3(0.52, 0.52, 0.52), MOSS = vec3(0.40, 0.58, 0.20);
 const vec3 GOLD = vec3(1.0, 0.70, 0.18), AMBER = vec3(1.0, 0.62, 0.14), CLOTH = vec3(0.10, 0.42, 0.52), SAND = vec3(0.92, 0.74, 0.48);
-const vec3 WARM = vec3(1.20, 0.98, 0.68), COOL = vec3(0.34, 0.45, 0.62), HAZE = vec3(0.96, 0.82, 0.60);
+const vec3 WARM = vec3(1.28, 0.95, 0.56), COOL = vec3(0.30, 0.38, 0.58), HAZE = vec3(1.0, 0.80, 0.52);
 /** Each pillar's foot (its height left in y), and how it is turned. */
 uniform vec3 uPillars[${PILLARS}];
 uniform vec3 uTurned;
@@ -22,6 +25,10 @@ uniform vec4 uFallen;
 /** Where he put his front hoof down. */
 uniform vec2 uStamp;
 uniform float uCloud;
+/** How far out to each side the dust reaches. */
+uniform float uDust;
+/** Stone in the air: where, and how large. */
+uniform vec4 uThrown[${THROWN}];
 vec2 nearer(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
 `;
 const SHAPES = /* glsl */ `
@@ -93,7 +100,8 @@ vec2 crumbs(vec3 p) {
   if (p.y > 0.75) return vec2(p.y - 0.6, 3.0);
   vec2 cell = floor(p.xz / 1.5), at = (fract(p.xz / 1.5) - 0.5) * 1.5;
   float n = hash2(cell + 3.0), much = smoothstep(9.0, 2.0, min(length(p.xz - uPillars[0].xz), length(p.xz - uFallen.xz)));
-  if (n > 0.10 + 0.40 * much) return vec2(0.42, 3.0);
+  // None under his feet: they would hide how he stands.
+  if (n > 0.10 + 0.40 * much || length(p.xz - uBossAt[0].xz) < 2.7) return vec2(0.42, 3.0);
   float size = 0.09 + 0.24 * hash2(cell + 11.0) * (0.4 + 0.6 * much);
   vec3 q = vec3(at.x - (hash2(cell + 5.0) - 0.5) * 0.7, p.y - size * 0.55, at.y - (hash2(cell + 7.0) - 0.5) * 0.7);
   q.xz = turn(n * 40.0) * q.xz; q.xy = turn(0.35 + n * 3.0) * q.xy;
@@ -102,6 +110,20 @@ vec2 crumbs(vec3 p) {
   d = max(d, dot(q, normalize(vec3(0.7, 0.6, n * 2.0))) - size * 0.72);
   d = max(d, dot(q, normalize(vec3(-0.6, 0.5 + n, -0.7))) - size * 0.66);
   return vec2(min(d * 0.85, 0.42), 7.0);
+}
+/** Stone thrown out of the broken pillar and up from under him. */
+vec2 thrown(vec3 p) {
+  float d = 1e3;
+  for (int i = 0; i < ${THROWN}; i++) {
+    vec3 q = p - uThrown[i].xyz; float size = uThrown[i].w, n = float(i), away = length(q) - size * 1.5;
+    if (away > 0.6) { d = min(d, away); continue; }
+    q.xz = turn(n * 2.4) * q.xz; q.xy = turn(n * 1.7 + 0.4) * q.xy;
+    float rock = box(q, vec3(size, size * 0.7, size * 0.8), 0.02);
+    rock = max(rock, dot(q, normalize(vec3(0.7, 0.6, sin(n * 3.0)))) - size * 0.74);
+    rock = max(rock, dot(q, normalize(vec3(-0.6, cos(n * 5.0), -0.7))) - size * 0.70);
+    d = min(d, rock * 0.85);
+  }
+  return vec2(d, 7.0);
 }
 /** 5: spikes of amber, leaning out of one root. */
 vec2 amber(vec3 p) {
@@ -123,7 +145,7 @@ vec2 cloths(vec3 p) {
   return vec2(max(max(abs(across) - 0.95, abs(hang) - 0.05), max(p.y - 12.3, foot - p.y)) * 0.6, 6.0);
 }
 vec2 near_(vec3 p) {
-  vec2 d = nearer(stands(p), nearer(fallen(p), nearer(crumbs(p), nearer(amber(p), cloths(p)))));
+  vec2 d = nearer(stands(p), nearer(fallen(p), nearer(crumbs(p), nearer(thrown(p), nearer(amber(p), cloths(p))))));
   for (int i = 0; i < ${PILLARS}; i++) d = nearer(d, pillar(p, uPillars[i], uTurned[i], float(i) * 1.37 + 0.2));
   return d;
 }
@@ -163,12 +185,13 @@ float piled(vec2 at) {
 }
 vec3 sky(vec3 way) {
   float high = clamp(way.y * 2.1, 0.0, 1.0);
-  vec3 c = mix(vec3(0.98, 0.88, 0.68), vec3(0.46, 0.80, 0.84), smoothstep(0.02, 0.36, high));
-  c = mix(c, vec3(0.10, 0.50, 0.70), smoothstep(0.35, 1.0, high));
+  vec3 c = mix(vec3(1.0, 0.80, 0.46), vec3(0.98, 0.72, 0.50), smoothstep(0.0, 0.26, high));
+  c = mix(c, vec3(0.32, 0.62, 0.68), smoothstep(0.22, 0.60, high));
+  c = mix(c, vec3(0.05, 0.30, 0.48), smoothstep(0.50, 1.15, high));
   // Cotton clouds: lit tops warm, their shade lilac.
   vec2 at = vec2(atan(way.x, way.z) * 3.4, way.y * 5.6) + uCloud;
   float body = piled(at), lit_ = piled(at + vec2(-0.07, 0.11)), is = smoothstep(0.50, 0.535, body);
-  vec3 cloud = mix(vec3(1.0, 0.95, 0.84), vec3(0.74, 0.70, 0.82), stepped(clamp((lit_ - body) * 4.5 + 0.40, 0.0, 1.0), 4.0));
+  vec3 cloud = mix(vec3(1.0, 0.86, 0.62), vec3(0.56, 0.47, 0.60), stepped(clamp((lit_ - body) * 3.4 + 0.34, 0.0, 1.0), 4.0));
   return mix(c, cloud, is * 0.92);
 }
 vec3 stoneColor(vec3 p, vec3 n, float thing) {
@@ -221,9 +244,11 @@ vec3 slabs(vec2 at) {
 /** Cracks that run out from where he stamped, forking as they go. */
 float stamped(vec2 at, float px) {
   float r = length(at), a = atan(at.y, at.x) + 0.55 * (noise2(at * 1.1 + 3.0) - 0.5) + 0.22 * (noise2(at * 4.0) - 0.5);
-  float ways = r < 1.9 ? 7.0 : 14.0, one = a / 6.28318 * ways, reach = 2.6 + 3.2 * hash1(floor(one + 0.5) + 2.0);
-  float off = abs(fract(one) - 0.5); off = (0.5 - off) / ways * 6.28318 * r;
-  return smoothstep(0.17 * (1.0 - r / reach) + px, 0.0, off) * smoothstep(reach, reach * 0.8, r);
+  float ways = r < 1.9 ? 7.0 : 14.0, one = a / 6.28318 * ways, reach = 3.6 + 4.6 * hash1(floor(one + 0.5) + 2.0);
+  float off = (0.5 - abs(fract(one) - 0.5)) / ways * 6.28318 * r;
+  // Seen this low a thin one falls between pixels: it is drawn wider and paler.
+  float wide = 0.30 * (1.0 - r / reach), least = px * 5.0, drawn = max(wide, least);
+  return smoothstep(drawn, 0.0, off) * clamp(wide / least, 0.0, 1.0) * smoothstep(reach, reach * 0.8, r);
 }
 vec3 floorColor(vec3 p, float far, out float glow) {
   vec2 bent = p.xz + (vec2(noise2(p.xz * 1.7), noise2(p.xz * 1.7 + 9.0)) - 0.5) * 0.7;
@@ -234,17 +259,29 @@ vec3 floorColor(vec3 p, float far, out float glow) {
   // Sand blown over it, in long drifts.
   float drift = smoothstep(0.46, 0.60, fbm2(p.xz * vec2(0.22, 0.55) + 2.0) + 0.12 * fbm2(p.xz * 3.0));
   float split = stamped(p.xz - uStamp.xy, px);
-  float cut = max(max(crack, small * 0.6) * (1.0 - 0.75 * drift), split);
+  float cut = max(max(crack, small * 0.35) * (1.0 - 0.75 * drift), split);
   c = mix(c, SAND * (0.90 + 0.18 * noise2(p.xz * vec2(2.0, 7.0))), drift * 0.85);
   float sun = sunAt(p + vec3(0, 0.03, 0)), open_ = tucked(p, vec3(0, 1, 0));
-  c *= WARM * 0.80 * sun + COOL * 1.05 * open_;
+  c *= WARM * 0.72 * sun + COOL * 1.05 * open_;
   c = mix(c, vec3(0.22, 0.11, 0.06), min(cut * 1.6, 1.0) * 0.88);
   // The floor split where he put his foot down: amber shines out of the cracks.
-  float hot = max(split, cut * smoothstep(4.0, 1.4, near));
+  float hot = split;
   glow = smoothstep(0.35, 0.85, hot) * 0.9; c = mix(c, vec3(1.0, 0.66, 0.18), smoothstep(0.30, 0.75, hot) * 0.95);
-  return c + AMBER * 0.10 * smoothstep(5.0, 0.5, near) * open_;
+  return c + AMBER * 0.16 * smoothstep(5.5, 0.5, near) * open_;
 }
-Seen scene(vec3 from, vec3 way) {
+/** The dust he raised: a bank of round heads behind him, lit on the sun's side. */
+vec4 raised(vec3 from, vec3 way, float far) {
+  float t = (uBossAt[0].z + 4.4 - from.z) / way.z; if (t < 0.0 || t > far) return vec4(0.0);
+  vec3 p = from + way * t; if (p.y < -0.2) return vec4(0.0);
+  float x = (p.x - uBossAt[0].x) / uDust, high = 5.0 * exp(-pow(abs(abs(x) - 3.3) / 2.1, 2.0)) + 1.5 * exp(-x * x / 40.0);
+  vec2 at = vec2(p.x, p.y) * 0.62; float body = heads(vec3(at, 2.0)) * 0.6 + heads(vec3(at * 2.2, 5.0)) * 0.4;
+  float thick = smoothstep(0.0, 1.5, high - p.y + 2.8 * (body - 0.58));
+  vec2 to = vec2(-0.20, 0.16); float toSun = heads(vec3(at + to, 2.0)) * 0.6 + heads(vec3((at + to) * 2.2, 5.0)) * 0.4;
+  float light = clamp((body - toSun) * 1.1 + 0.42 + 0.42 * p.y / max(high, 1.0), 0.0, 1.0);
+  light = mix(light, stepped(light, 5.0), 0.6);
+  return vec4(mix(vec3(0.84, 0.58, 0.32), vec3(1.0, 0.94, 0.74), light), thick * 0.86 * smoothstep(-0.2, 1.3, p.y + 0.9 * body));
+}
+Seen before(vec3 from, vec3 way) {
   Seen s = Seen(sky(way), 0.0, vec3(0.0), 90.0, -1.0);
   float floor_ = way.y < 0.0 ? -from.y / way.y : 1e4, t = 1.0;
   for (int i = 0; i < 190; i++) {
@@ -265,20 +302,25 @@ Seen scene(vec3 from, vec3 way) {
   }
   return s;
 }
+Seen scene(vec3 from, vec3 way) {
+  Seen s = before(from, way); vec4 dust = raised(from, way, s.far);
+  s.color = mix(s.color, dust.rgb, dust.a); s.glow = dust.a > 0.02 ? -min(dust.a * 1.12, 1.0) : s.glow;
+  return s;
+}
 `;
 /** Above his hooves the floor behind him takes no shade from his outline. */
 const HOOVES = /* glsl */ `
-float on_(vec3 way) { vec3 on = meetPlane(0, uEye, way); return on.y - 0.115; }
+float on_(vec3 way) { vec3 on = meetPlane(0, uEye, way); return on.y - 0.085; }
 `;
 export const SCENE = COLORS + SHAPES + HOOVES + PAINT;
 
-/** The late sun from high on the left, the teal sky in his shade, the warm floor from below. */
+/** The late sun from low on the left, the teal sky in his shade, the warm floor from below. */
 export const LIT = /* glsl */ `
 vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
   float key = stepped(dot(n, normalize(vec3(-0.60, 0.70, 0.45))) * 0.5 + 0.52, 6.0);
-  vec3 c = own * mix(vec3(0.50, 0.49, 0.66), vec3(1.20, 1.09, 0.88), key);
+  vec3 c = own * mix(vec3(0.46, 0.42, 0.62), vec3(1.24, 1.06, 0.78), key);
   float rim = pow(1.0 - n.z, 1.4);
-  c += vec3(1.0, 0.74, 0.36) * rim * clamp(-n.x * 0.75 + n.y * 0.6, 0.0, 1.0) * 0.55;
+  c += vec3(1.0, 0.70, 0.30) * rim * clamp(-n.x * 0.85 + n.y * 0.5, 0.0, 1.0) * 0.75;
   c += vec3(0.24, 0.62, 0.74) * rim * clamp(n.x * 0.8 + n.y * 0.4, 0.0, 1.0) * 0.42;
   c += vec3(0.95, 0.52, 0.18) * rim * clamp(-n.y, 0.0, 1.0) * 0.34;
   return mix(c, own * 1.12, shines);

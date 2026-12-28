@@ -36,8 +36,9 @@ void main() {
   ivec2 px = ivec2(gl_FragCoord.xy);
   vec4 seen = texelFetch(uColor, px, 0);
   vec3 color = seen.rgb;
-  float boss = 0.0, glow = seen.a, far = texelFetch(uThing, px, 0).z, near;
-  float line = penAt(px, near) * mix(0.88, 0.4, smoothstep(6.0, uAir, near)) * (1.0 - glow * 0.75);
+  // Under 0 it tells how much dust or haze hides the pen here.
+  float boss = 0.0, glow = max(seen.a, 0.0), veil = max(-seen.a, 0.0), far = texelFetch(uThing, px, 0).z, near;
+  float line = penAt(px, near) * mix(0.88, 0.4, smoothstep(6.0, uAir, near)) * (1.0 - glow * 0.75) * (1.0 - veil);
   color = mix(color, mix(INK, color * 0.3, 0.45), line);
   vec3 way = rayAt(vUv);
   for (int i = 0; i < uBosses; i++) {
