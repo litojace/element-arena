@@ -23,7 +23,7 @@ uniform vec4 uJoints[${JOINTS}];
 uniform vec2 uSides[${JOINTS}];
 /** Lightning in front of what the ray hits: its color, and how solid it is there. */
 vec4 lightning(vec3 from, vec3 way, float far, out vec3 halo) {
-  vec4 c = vec4(0.0); halo = vec3(0.0);
+  vec4 c = vec4(0.0); halo = vec3(0.0); float heart = 0.0;
   for (int i = 0; i < ${JOINTS} - 1; i++) {
     vec4 a = uJoints[i], b = uJoints[i + 1];
     if (a.w <= 0.0 || b.w <= 0.0) continue;
@@ -35,11 +35,12 @@ vec4 lightning(vec3 from, vec3 way, float far, out vec3 halo) {
     float wide = mix(a.w, b.w, k), d = length(from + way * t - (a.xyz + u * k)), px = t * 0.0006;
     vec3 own = uSides[i].x > 0.0 ? GOLD_LIT : BLUE_LIT;
     float skin = smoothstep(wide * 1.0 + px, wide * 0.86 - px, d), core = smoothstep(wide * 0.56 + px, wide * 0.42 - px, d);
-    vec3 is = mix(own, WHITE_HOT, core);
-    if (skin > c.a || core > 0.5) c = vec4(is, max(skin, c.a));
+    // One heart through every joint, or each stretch would show its own edge.
+    if (skin > c.a) c = vec4(own, skin);
+    heart = max(heart, core);
     halo = max(halo, own * 0.80 * exp(-d / (wide * 4.6)));
   }
-  return c;
+  return vec4(mix(c.rgb, WHITE_HOT, heart), max(c.a, heart));
 }
 `;
 const RING = /* glsl */ `
@@ -183,8 +184,10 @@ Seen scene(vec3 from, vec3 way) {
   c += BLUE_LIT * wet * (0.10 + 0.40 * pow(clamp(ripple, 0.0, 1.0), 3.0) * smoothstep(-0.02, -0.4, shore));
   c *= 1.0 - 0.80 * smoothstep(0.62, 0.12, length(out_ * vec2(1.0, 1.7)));
   // Fizz is in the air: his shade lies apart from him, soft.
-  vec2 under = (p.xz - uShade.xz) / vec2(2.9, 1.3);
-  c *= 1.0 - 0.80 * smoothstep(1.0, 0.35, length(under));
+  vec2 under = (p.xz - uShade.xz) / vec2(3.3, 1.55);
+  float beneath = length(under);
+  c += vec3(0.30, 0.15, 0.03) * smoothstep(1.5, 1.0, beneath) * smoothstep(0.75, 1.0, beneath) * g;
+  c *= 1.0 - 0.88 * smoothstep(1.0, 0.45, beneath);
   c = mix(c, horizon(vec3(way.x, 0.0, way.z)) * 0.8, 0.5 * smoothstep(14.0, 34.0, far));
   return Seen(c, m.glow * shine * 0.5, vec3(0.0, 1.0, 0.0), far, 20.0);
 }

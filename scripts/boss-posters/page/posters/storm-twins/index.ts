@@ -48,10 +48,10 @@ const FLUNG = [
   { from: [0.97, 0.63], by: [0.75, 0.05], turn: -70, tall: 0.18 },
 ] as const;
 /** Where drops have just landed, from his crook. */
-const LANDED: Vec[] = [
-  [-1.1, 0, -0.55],
-  [1.5, 0, -0.75],
-];
+const LANDED = [
+  { off: [-1.15, -0.55], wide: 0.24 },
+  { off: [1.45, -0.7], wide: 0.17 },
+] as const;
 const waterOf = (on: OnBoss): Drop[] => [
   ...DRIPS.map(({ wire: [across, down], fallen, tall }): Drop => {
     const [x, y, z] = on(1, across, down);
@@ -73,7 +73,7 @@ const ball = ([x, , z]: Vec): Vec => [x, BALL, z];
 function boltsOf({ places: p }: Picture): Bolt[] {
   const sky = ([x, , z]: Vec, over: number): Vec => [
     x + over,
-    z > 10 ? 16.5 : 13.5,
+    p.cloud[1] + (z > 10 ? 3 : 0),
     z + 1,
   ];
   return [
@@ -118,13 +118,32 @@ const HERO: Picture = {
   places: {
     gap: [0.35, 6.3, -0.2],
     wheel: [0.3, 25.6, 41],
+    // How high over the near conductors the cloud hangs.
+    cloud: [0, 13.5, 0],
     // Under Fizz, where his shade falls; and where Crackle's crook stands.
-    shade: [-2.5, 0, -1.6],
+    shade: [-2.75, 0, -1.7],
     foot: [3.92, 0, 0],
     pylon0: [-8.8, 0, 6],
     pylon1: [8.8, 0, 6],
     pylon2: [-5.6, 0, 17],
     pylon3: [6.6, 0, 17],
+  },
+};
+/** Upright: Fizz drops in over Crackle's shoulder, and the current crosses the top. */
+const PORTRAIT: Picture = {
+  size: [600, 900],
+  eye: { from: [0, 1.0, -13], to: [0, 4.2, 0], tall: 55 },
+  bosses: [fizz([-1.95, 7.5, 0], 6.9, 20), crackle([2.08, 4, 0], 9.7, -3)],
+  places: {
+    gap: [0.8, 10.6, -0.2],
+    wheel: [3.2, 39.5, 41],
+    cloud: [0, 24, 0],
+    shade: [-2.4, 0, -1.4],
+    foot: [1.83, 0, 0],
+    pylon0: [-6.2, 0, 8],
+    pylon1: [7.0, 0, 8],
+    pylon2: [-4.2, 0, 19],
+    pylon3: [5.4, 0, 19],
   },
 };
 export const STORM_TWINS: Poster = {
@@ -145,7 +164,16 @@ export const STORM_TWINS: Poster = {
       uSides: sides,
     };
   },
-  pictures: { hero: HERO },
+  pictures: {
+    hero: HERO,
+    lower: { ...HERO, eye: { ...HERO.eye, to: [0, 3.65, 0] } },
+    portrait: PORTRAIT,
+    thumb: {
+      ...HERO,
+      size: [320, 213],
+      eye: { ...HERO.eye, to: [0.1, 3.45, 0], tall: 35.5 },
+    },
+  },
   over(c, picture, see, on) {
     const { foot } = picture.places;
     rain(
@@ -159,7 +187,10 @@ export const STORM_TWINS: Poster = {
     crowns(
       c,
       see,
-      LANDED.map(([x, y, z]): Vec => [foot[0] + x, y, foot[2] + z]),
+      LANDED.map(({ off: [x, z], wide }) => ({
+        at: [foot[0] + x, 0, foot[2] + z],
+        wide,
+      })),
     );
     drops(c, see, waterOf(on));
     current(c, see, [on(0, ...BALLS[0]), on(1, ...BALLS[1])]);
