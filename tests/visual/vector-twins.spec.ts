@@ -258,7 +258,8 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   expect(down.twins[1].parts[EYES].frame).not.toMatch(/closed/);
 
   // Revived, then both beaten: both sink with their eyes shut; in 2.0 Fizz
-  // first plugs itself into Crackle's outlet, and rests there upside down.
+  // first plugs itself into Crackle's outlet and tips it over, and they rest
+  // on their side, still plugged in.
   await draw(page, { clock: 5, frames: 6, setup: "twins[0].hp = 500" });
   expect((await rigs(page)).twins[0].parts[BELL].alpha).toBe(1);
   await draw(page, {
@@ -277,7 +278,9 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   }
   if (!CLASSIC) {
     const [fizz, crackle] = beaten.twins;
-    expect(Math.abs(fizz.turned)).toBeGreaterThan(2);
+    // Head-on into the outlet, whichever way the pair lies.
+    expect(Math.abs(fizz.turned - crackle.turned)).toBeCloseTo(Math.PI, 1);
+    expect(Math.abs(crackle.turned)).toBeGreaterThan(1);
     expect(fizz.depth).toBeGreaterThan(crackle.depth);
   }
   expect(errors).toEqual([]);
