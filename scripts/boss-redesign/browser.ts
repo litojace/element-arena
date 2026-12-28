@@ -36,19 +36,17 @@ export async function withPage<Made = void>(
       reducedMotion:
         process.env.MOTION === "reduced" ? "reduce" : "no-preference",
     });
+    // GRAPHICS=low plays it at that graphics level (Auto otherwise).
+    await page.addInitScript(
+      (level) => localStorage.setItem("ea-graphics", level),
+      process.env.GRAPHICS ?? "auto",
+    );
     page.on("pageerror", (e) => console.error("page error:", e.message));
     return await work(page);
   } finally {
     await browser.close();
   }
 }
-
-/** The graphics level a tool is asked to draw at (GRAPHICS=low; Auto otherwise). */
-export const setGraphics = (page: Page) =>
-  page.addInitScript(
-    (graphics) => localStorage.setItem("ea-graphics", graphics),
-    process.env.GRAPHICS ?? "auto",
-  );
 
 /** Opens an empty page on the harness's origin, where its modules load. */
 export async function openBlank(page: Page) {

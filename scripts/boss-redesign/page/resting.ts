@@ -130,6 +130,8 @@ const RESTS: {
 const OWN_RESTS: Record<string, Rest<object>> = {
   // As the fight leaves it: curled up in the dark ball, its sunglasses on that.
   "prismatail-disco": DOWN,
+  // Under its bucket, as the fight leaves it, on a dry floor.
+  "tidewyrm-castle": { down: true, cue: { wet: () => false } },
 };
 const restOf = (boss: Boss): Rest<object> =>
   OWN_RESTS[`${boss}-${bossRedesignOf(boss)?.name}`] ??
@@ -150,7 +152,8 @@ interface Settles {
 /** From here on the boss is drawn at rest, beaten. */
 export function layToRest(boss: Boss, gilded: boolean) {
   const rest = restOf(boss);
-  if (rest === DOWN) return;
+  // Nothing drawn anew: the page it ships with serves.
+  if (!rest.pose && !rest.build && !rest.pieces) return;
   const design = bossRedesignOf(boss) as unknown as {
       build: { temper?: Settles };
       pieces(...asked: unknown[]): PieceSpec[];

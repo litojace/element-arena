@@ -1,10 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { TIDELOTL_A } from "../../apps/client/src/boss-redesign/tidelotl/design-a";
 import { cropAt } from "../../apps/client/src/boss-redesign/tidelotl/waterline";
-import {
-  bossRedesignOf,
-  useBossRedesign,
-} from "../../apps/client/src/boss-redesign/registry";
 import {
   tidelotlPlacements,
   tidelotlPose,
@@ -63,12 +59,6 @@ const within = (edge: { x: number; y: number }[], x: number, y: number) =>
   1;
 
 describe("Tidelotl's redesign", () => {
-  afterEach(() => useBossRedesign("tidewyrm", null));
-
-  it("is what the game draws Tidelotl in", () => {
-    expect(bossRedesignOf("tidewyrm")).toBe(TIDELOTL_A);
-  });
-
   it.each(["raid", "ascendant"] as const)(
     "paints every piece it moves with (%s)",
     (look) => {

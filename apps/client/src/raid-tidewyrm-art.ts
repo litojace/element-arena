@@ -2,6 +2,7 @@ import { drawnAnew } from "./boss-skills/switch";
 import { FACING } from "./boss-tidelotl";
 import { paintTidelotl } from "./boss-tidelotl-rig";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import type { TidelotlDesign } from "./boss-redesign/tidelotl/design";
 import { fxFor } from "./fx-engine";
 import { noteTidelotl } from "./tidelotl-attack-fx";
 import { groundHeight } from "../../../packages/shared/src/world-art";
@@ -158,8 +159,10 @@ function paintSwimming(
   t: number,
   shown: number,
   reduced: boolean,
+  tip?: TidelotlDesign["tip"] | null,
 ) {
   g.fillStyle(DEEP, 0.45 * shown).fillEllipse(x, y, 120, 46);
+  tip?.(g, { x, y }, reduced ? 0 : t, shown);
   for (let k = 0; k < 2; k++) {
     const p = reduced ? 0.5 : (t * 1.2 + k / 2) % 1;
     g.lineStyle(2, 0xd9f5f0, 0.4 * (1 - p) * shown).strokeEllipse(
@@ -435,6 +438,25 @@ function drawHighTideWarning(
     }
 }
 
+/** Version 1's: its two top gill fronds. */
+function paintFronds(
+  g: G,
+  { x, y }: { x: number; y: number },
+  _time: number,
+  alpha: number,
+) {
+  for (const s of [-1, 1]) {
+    g.fillStyle(FIN, alpha).fillTriangle(
+      x + s * 6,
+      y + 4,
+      x + s * 20,
+      y - 20,
+      x + s * 16,
+      y + 4,
+    );
+    g.fillStyle(0xffe0ec, alpha * 0.8).fillCircle(x + s * 20, y - 20, 3);
+  }
+}
 /** Every Tidewyrm warning and live attack. Returns false for kinds it doesn't draw. */
 export function drawTidewyrmWarning(
   g: G,
@@ -478,22 +500,9 @@ export function drawTidewyrmWarning(
         )
         .strokePath();
     }
-    // Tidelotl's two top gill fronds cut the water at the centre.
-    for (const s of [-1, 1]) {
-      g.fillStyle(FIN, murky ? 0.4 : 0.9).fillTriangle(
-        w.x + s * 6,
-        w.y + 4,
-        w.x + s * 20,
-        w.y - 20,
-        w.x + s * 16,
-        w.y + 4,
-      );
-      g.fillStyle(0xffe0ec, murky ? 0.3 : 0.75).fillCircle(
-        w.x + s * 20,
-        w.y - 20,
-        3,
-      );
-    }
+    // What shows of Tidelotl cuts the water at the centre.
+    const tip = bossRedesignOf("tidewyrm")?.tip ?? paintFronds;
+    tip(g, w, reduced ? 0 : t, murky ? 0.42 : 0.95);
     return true;
   }
   if (w.kind === "wave") {
@@ -1023,21 +1032,26 @@ export function drawTidewyrm(
   // Diving: for a moment it is still drawn, sinking as the water closes over
   // it. The redesign's shape below comes in as it goes, and leaves as it comes
   // up; with Reduce motion it fades where it is.
-  const redesigned = !!bossRedesignOf("tidewyrm"),
+  const design = bossRedesignOf("tidewyrm"),
+    redesigned = !!design,
     still = reduced && redesigned,
     diving =
       r.submerged && !dead && (!reduced || still)
-        ? (t - m.divedAt) / DIVE_SECONDS
+        ? Math.max(0, t - m.divedAt - (design?.readies ?? 0)) / DIVE_SECONDS
         : 1,
     rise = Math.min(1, (t - m.surfacedAt) / 0.35);
+  // Its dive's own marker already shows where it cuts the water.
+  const tip = r.warnings.some((w) => w.kind === "dive")
+    ? null
+    : bossRedesignOf("tidewyrm")?.tip;
   if (r.submerged && !dead && diving >= 1) {
-    paintSwimming(g, boss, t, 1, reduced);
+    paintSwimming(g, boss, t, 1, reduced, tip);
     paintDrops();
     return cues;
   }
   if (redesigned && !dead) {
     const below = r.submerged ? diving : 1 - rise;
-    if (below > 0) paintSwimming(g, boss, t, ease(below), reduced);
+    if (below > 0) paintSwimming(g, boss, t, ease(below), reduced, tip);
   }
   const stranded =
     r.exposedUntil > state.time &&
@@ -1079,6 +1093,8 @@ export function drawTidewyrm(
     dead,
     rise: still ? 1 : rise,
     dive: r.submerged && !still ? diving : 0,
+    underAge: r.submerged ? t - m.divedAt : undefined,
+    upAge: t - m.surfacedAt,
     seen:
       fall?.seen ?? (still ? ease(r.submerged ? 1 - diving : rise) : undefined),
     deathSink: fall?.sink ?? 0,
@@ -1091,6 +1107,7 @@ export function drawTidewyrm(
   if (head) {
     noteTidelotl(g.scene, {
       mouth: head.mouth,
+      muzzles: head.muzzles,
       head: head.head,
       away: FACING[head.facing].v > SIDE_VIEW,
     });
