@@ -7,7 +7,8 @@ current identity and its own arena:
 - Tidelotl (`tidewyrm`): turquoise lagoon, submerged masonry and pink coral.
 - Inkpurr (`gloomshade`): lantern courtyard, wet living ink and shadow hands.
 - Snoozaku (`somnara`): lavender marble Cloud Deck, gold star inlays and dream runes.
-- Prismell (`prismatail`): sunlit crystal atrium, opalescent shell and prism mirrors.
+- Prismell (`prismatail`): sunlit crystal atrium, a mirror ball for a shell, heart sunglasses and
+  prism mirrors; painted from its own rig (below).
 - Lumiwick (`emberwing`): volcanic terrace, three braziers and luminous paper ribbons.
 - Storm Twins (`storm-twins`): rain-soaked conductor arena, gold/cyan lightning and four pylons.
   In 2.0 the arena is still the painting; the twins in it are the game's own (below).
@@ -16,7 +17,7 @@ Each boss has three WebP files in `apps/client/src/art/raid-splash/`, named by
 its stable storage ID: the 1536×1024 landscape hero, 600×900 portrait and
 320×213 thumbnail. `raid-splash-art.ts` maps them to the existing raid IDs.
 
-`BOSS_FRAMES` in `screens/raid-hall-view.ts` supplies the body and face focal
+`BOSS_FRAMES` in `boss-frames.ts` supplies the body and face focal
 points for the approved illustrations, including the zoom used on phones.
 The portraits and thumbnails are cut by `docs/ui-remodel/tools/boss-art.py`
 from a box around the whole creature (tails, ribbons, gills, hats) and its
@@ -25,6 +26,13 @@ slides so the face sits as near the middle as it can. Where the painting runs
 out, a soft filled strip sits under the card's name. The exact
 boxes are in the commit that added them; `boss-portraits.sh` is the older
 centre-strip cut and trims wide bosses.
+
+**Prismell is painted by a script** (`scripts/prismell-art/splash.py`, which
+says how to run it): the boss cut out of the game's own rig
+(`scripts/boss-redesign/cutout.ts`), in the first painting's atrium, lit by its
+sun, with the ball's light spots on the walls and floor. After its rig changes,
+run it again. On its card it stands smaller and lower than in the wide picture,
+clear of the stars and the lock's label.
 
 ## Bosses painted in from the game
 
