@@ -211,7 +211,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 34, bottom: 14, height: 34 },
+              spot: { x: 28, bottom: 14, height: 34 },
             },
             {
               who: "rinse",
@@ -226,15 +226,15 @@ export const CHAPTER_7_OPENING: Comic = {
             {
               who: "rinse",
               line: "story.ch7.opening.notWeather",
-              left: 12,
-              right: 3,
+              left: 30,
+              right: 16,
               top: 7,
               at: 800,
             },
             {
               who: "rinse",
               line: "story.ch7.opening.oneEndEach",
-              left: 12,
+              left: 42,
               right: 3,
               top: 20,
               at: 2800,
@@ -572,8 +572,8 @@ export const CHAPTER_7_OPENING: Comic = {
             {
               who: "voltkit",
               line: "story.ch7.opening.offToSettle",
-              left: 38,
-              right: 3,
+              left: 22,
+              right: 42,
               top: 8,
               at: 500,
             },
