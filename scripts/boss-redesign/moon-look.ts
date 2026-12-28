@@ -1,5 +1,6 @@
 // Snoozaku the moon in one stance, from the sides asked for.
 //   npx tsx scripts/boss-redesign/moon-look.ts <outDir> <name> [facings] [cue as JSON] [zoom]
+// LINES=1 draws what it is built on over it.
 // Facings: 0 the camera, 1 screen right and to us, 2 screen right … 7.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openBlank, withPage } from "./browser";
@@ -22,6 +23,7 @@ await Promise.all(
         height: size,
         floor: 0.86,
         background: "#a9a2c8",
+        lines: process.env.LINES === "1",
       };
       const url = await page.evaluate(
         async ({ root, look }) => {

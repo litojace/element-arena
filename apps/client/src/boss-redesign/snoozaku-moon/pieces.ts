@@ -35,12 +35,19 @@ const MOON: Box = [-180, -285, 180, 4],
   CAP: Box = [-190, -305, 190, -180];
 const FACE: Box = [-90, -170, 120, -20];
 
-const scene = (o: Omit<ScenePiece, "size">) => scenePiece({ ...o, size: SIZE });
+/** `under`: the pieces laid over it and moving with it (atlas.ts). */
+const scene = ({
+  under,
+  ...o
+}: Omit<ScenePiece, "size"> & Pick<PieceSpec, "under">): PieceSpec => ({
+  ...scenePiece({ ...o, size: SIZE }),
+  under,
+});
 /** Seen aslant, the horn nearer to us stands before the hammock: it is laid once
  * more over the dreams. */
 export const NEAR_HORN = [false, true, true, true, false];
 /** Where a horn leaves the belly: how high, and how far from the middle. */
-const LEAVES = { up: 160, out: 48 };
+const LEAVES = { up: 118, out: 48 };
 /** All that lies beyond the near horn: it is left out of its picture. */
 const beyondHorn = (view: number): Part => {
   const side = MOON_VIEWS[view].turn(vec(1, 0, 0)).z > 0 ? 1 : -1;
@@ -74,7 +81,11 @@ function bodyPieces(view: number, m: Stuff): PieceSpec[] {
       box: MOON,
     };
   return [
-    scene({ name: `moon_${view}`, ...whole }),
+    scene({
+      name: `moon_${view}`,
+      ...whole,
+      under: NEAR_HORN[view] ? [`horn_${view}`] : undefined,
+    }),
     ...(NEAR_HORN[view]
       ? [
           scene({
@@ -90,6 +101,7 @@ function bodyPieces(view: number, m: Stuff): PieceSpec[] {
       return [
         scene({
           name: `cloudB_${view}_${weather}`,
+          under: [`cloudF_${view}_${weather}`],
           box: CLOUD,
           q: Q.cloud,
           view: V,

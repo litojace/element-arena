@@ -32,10 +32,10 @@ export const EYES = {
   },
   wide: {
     eyes: both({ lid: -0.06, tilt: 0, pupil: 0.55 }),
-    brow: { down: -7, up: 9 },
+    brow: { down: -6, up: 2 },
   },
   hurt: { eyes: both("hurt"), brow: { down: 5, up: 2 } },
-  dizzy: { eyes: both("dizzy"), brow: { down: -3, up: 0 } },
+  dizzy: { eyes: both("dizzy") },
 } satisfies Record<string, EyeSet>;
 export type MoonEyes = keyof typeof EYES;
 
@@ -51,7 +51,7 @@ export const MOUTHS = {
   },
   snore: {
     half: 1.3,
-    line: (u) => 5 * bow(u, 0.6),
+    line: (u) => 5 * bow(u, 0.6) + 4,
     gape: (u) => 27 * bow(u, 0.5),
   },
   pout: {
@@ -66,7 +66,7 @@ export const MOUTHS = {
   },
   roar: {
     half: 1.4,
-    line: (u) => 6 * bow(u, 0.7),
+    line: (u) => 6 * bow(u, 0.7) + 5,
     gape: (u) => 29 * bow(u, 0.5),
     teeth: true,
   },

@@ -25,7 +25,7 @@ import {
   ROCKS_ABOUT,
   SIZE,
 } from "./measures";
-import { DARKENED, GOLD_LEAF } from "./palette";
+import { DARKENED, GOLD_LEAF, GOLD_LIGHT } from "./palette";
 import { NEAR_HORN } from "./pieces";
 import type { MoonStance } from "./stance";
 
@@ -52,13 +52,13 @@ const about = (p: Pt, by: Affine): Affine =>
 
 /** How each dream lies in the net: along it, how high over its foot, its turn. */
 const CAUGHT: Record<Dream, { u: number; up: number; turn: number }> = {
-  sheep: { u: -0.52, up: 31, turn: 0.1 },
-  fish: { u: 0.05, up: 25, turn: -0.42 },
-  boat: { u: 0.55, up: 28, turn: 0.16 },
+  sheep: { u: -0.52, up: 34, turn: 0.1 },
+  fish: { u: 0.05, up: 31, turn: -0.42 },
+  boat: { u: 0.55, up: 32, turn: 0.16 },
 };
 /** Where it drifts once the net is torn, and which way home it goes. */
 const LOOSE: Record<Dream, { at: Vec; turn: number; home: Pt }> = {
-  sheep: { at: vec(-24, 222, 6), turn: -0.4, home: { x: 14, y: -100 } },
+  sheep: { at: vec(-16, 222, 6), turn: -0.4, home: { x: 24, y: -88 } },
   fish: { at: vec(4, 248, -18), turn: 0.6, home: { x: 34, y: -118 } },
   boat: { at: vec(30, 192, 30), turn: 0.4, home: { x: 30, y: -100 } },
 };
@@ -69,6 +69,9 @@ const darkened = (k: number) =>
       color | (Math.round(lerp(255, (DARKENED >> s) & 255, k)) << s),
     0,
   );
+/** Where its Zs rise: out of the hollow; in profile, over the near horn. */
+const zedsFrom = (view: number) =>
+  view === 2 ? { x: -36, y: -248, drift: -18 } : { x: -18, y: -212, drift: 40 };
 /** How much larger its star burns while it can be hurt. */
 const OPEN = 0.14;
 
@@ -149,7 +152,13 @@ export function standMoon(S: MoonStance, facing: number): SnoozakuStand {
   lay("moon", `moon_${view}`, body, 1, leaf);
   if (!fromBehind(view)) {
     lay("mouth", `mouth_${view}_${S.mouth}`, body);
-    lay("eyes", `eyes_${view}_${S.eyes}`, body);
+    lay(
+      "eyes",
+      `eyes_${view}_${S.eyes}`,
+      body,
+      1,
+      S.gilded ? GOLD_LIGHT : undefined,
+    );
   }
   const capIsFar = view === 1 || view === 2 || view === 3;
   if (capIsFar) layCap();
@@ -167,16 +176,20 @@ export function standMoon(S: MoonStance, facing: number): SnoozakuStand {
   const lips = on(body, at0(lipsAt(fromBehind(view) ? 0 : view))),
     /** On the cap's side, away from its lamp. */
     aside = mirrored === fromBehind(view) ? 1 : -1;
+  const from = zedsFrom(view);
   if (S.snores > 0.02)
     for (let i = 0; i < 2; i++) {
-      const u = (S.clock * 0.32 + i / 2 + 0.3) % 1,
-        k = 0.65 + u * 0.55;
+      const u = (S.clock * 0.32 + i / 2 + 0.3) % 1;
       lay(
         `zed${i}`,
         "zed",
+        // Up out of the hollow, between its horns.
         mul(
-          moved(aside * (124 + u * 24 + Math.sin(u * 7) * 4), -96 - u * 52),
-          mul(turned(0.12 - 0.3 * u), scaled(k)),
+          moved(
+            aside * (from.x + u * from.drift + Math.sin(u * 7) * 4),
+            from.y - u * 50,
+          ),
+          mul(turned(0.12 - 0.3 * u), scaled(0.65 + u * 0.55)),
         ),
         S.snores * Math.sin(u * Math.PI) ** 0.7,
       );

@@ -22,7 +22,7 @@ export const fromBehind = (view: number) => view > 2;
 /** Its belly: thick enough that from the side it is a body, not a plate. */
 export const BELLY = { at: vec(0, 128, 0), size: vec(116, 104, 68) };
 /** What is cut out of it for the hammock to hang in: a round way through. */
-export const HOLLOW = { y: 222, r: 86 };
+export const HOLLOW = { y: 212, r: 86 };
 /** A horn along its middle, from the belly to its tip (x on either side). */
 export const HORN: Bead[] = curve(
   [

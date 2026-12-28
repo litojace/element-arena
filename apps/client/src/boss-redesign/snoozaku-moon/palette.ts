@@ -7,6 +7,8 @@ import type { Weather } from "./cloud";
 /** What pieces are seen through: the cloud once it darkens, and gold leaf on the moon. */
 export const DARKENED = 0xa29ad2;
 export const GOLD_LEAF = 0xffcf62;
+/** Its light on the lids, so they are not paler than the gold round them. */
+export const GOLD_LIGHT = 0xffe0a0;
 export interface Stuff {
   moon: Finish & { ramp: Ramp };
   moonPen: Rgb;

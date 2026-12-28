@@ -57,7 +57,7 @@ const REST: Record<Chapter, [MoonEyes, MoonMouth]> = {
 /** Now and then, a bad dream: every so many seconds, for this long. */
 const BAD_DREAM = { every: 9, lasts: 3.2 };
 /** How far it lies on its side when beaten. */
-export const FALLEN = 0.5;
+export const FALLEN = 0.36;
 
 export function moonStance(c: SnoozakuCue & { gilded?: boolean }): MoonStance {
   const live = !c.reduced,
@@ -190,6 +190,8 @@ function winding(S: MoonStance, c: SnoozakuCue, t: number) {
       S.cap.way = "blown";
       S.wide += (0.03 + 0.04 * snore) * w;
       S.tall += (0.03 + 0.04 * snore) * w;
+      // It rises on its breath, so its whole mouth clears the cloud.
+      S.hop += 9 * w;
       S.snores = 1;
       break;
     }
@@ -242,6 +244,7 @@ function beaten(S: MoonStance, c: SnoozakuCue) {
   S.home = smooth(0.5, 2.6, age);
   S.stir = 0;
   S.snores = 0;
-  S.stars = 1 - smooth(1.6, 2.6, age);
+  // The dreams rise where its stars would turn.
+  S.stars = 0;
   S.dim = smooth(0.6, 1.9, age);
 }

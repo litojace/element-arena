@@ -23,9 +23,9 @@ export const onMoon = onFace({
   front: 90,
   edge: 4,
 });
-const EYE = { x: 40, y: 105, w: 27, h: 25 },
-  CHEEK = { x: 71, y: 86 },
-  MOUTH = { y: 71, half: 21 },
+const EYE = { x: 40, y: 101, w: 27, h: 25 },
+  CHEEK = { x: 71, y: 82 },
+  MOUTH = { y: 68, half: 21 },
   /** A feature nearer its edge than this is round the corner. */
   SEEN = 0.16;
 type Side = 1 | -1;
@@ -117,9 +117,9 @@ function brow(
   stroke(
     ctx,
     [
-      at(17, 27 + up - down),
-      at(41, 34 + up - down * 0.3),
-      at(64, 26 + up + down * 0.4),
+      at(17, 25 + up - down),
+      at(41, 31 + up - down * 0.3),
+      at(64, 24 + up + down * 0.4),
     ],
     7,
     color,
@@ -172,7 +172,7 @@ export function paintMouth(
   );
 }
 /** Where its breath comes out. */
-export const lipsAt = (view: number): Pt => onCheek(view, 0, 66);
+export const lipsAt = (view: number): Pt => onCheek(view, 0, 63);
 
 /** A big soft Z. */
 export function paintZed(ctx: Ctx, size: number) {
