@@ -11,6 +11,7 @@ export const softBody = ({
   lit,
   shade,
   sun,
+  near = 3,
   past,
 }: {
   name: string;
@@ -19,11 +20,12 @@ export const softBody = ({
   shade: string;
   /** The way to the light, of length 1. */
   sun: string;
-  /** None of it lies farther than this. */
+  /** None of it lies nearer than this, or farther than `past`. */
+  near?: number;
   past: number;
 }) => /* glsl */ `
 vec4 ${name}On(vec3 from, vec3 way, float far, float start) {
-  const int STEPS = 110; const float NEAR = 3.0; float step_ = (min(far, ${past.toFixed(1)}) - NEAR) / float(STEPS), t = NEAR + step_ * start, clear_ = 1.0; vec3 sum = vec3(0.0); if (step_ <= 0.0) return vec4(0.0);
+  const int STEPS = 110; const float NEAR = ${near.toFixed(1)}; float step_ = (min(far, ${past.toFixed(1)}) - NEAR) / float(STEPS), t = NEAR + step_ * start, clear_ = 1.0; vec3 sum = vec3(0.0); if (step_ <= 0.0) return vec4(0.0);
   for (int i = 0; i < STEPS && clear_ > 0.02; i++, t += step_) {
     vec3 p = from + way * t; if (p.y < -0.1 && way.y <= 0.0) break; float here = ${thick}(p); if (here <= 0.0) continue;
     float sunny = exp(-2.6 * max(0.0, ${thick}(p + ${sun} * 0.6)) - 1.8 * max(0.0, ${thick}(p + ${sun} * 1.6))), hides = 1.0 - exp(-smoothstep(0.0, 0.42, here) * step_ * 5.5);

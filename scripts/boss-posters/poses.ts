@@ -133,19 +133,33 @@ export const POSES: Record<string, PosterPose> = {
   "lumiwick-toasts": {
     ...LUMIWICK,
     cue: { turn: 35, clock: 5, ...ALIVE },
-    puts: { expr: "adore", mouth: "smirk", arms: "rest" },
+    puts: {
+      expr: "adore",
+      mouth: "smirk",
+      arms: "rest",
+      fire: -90,
+      up: -90,
+      flagBack: true,
+    },
   },
   // Reaching right over us for the fire.
   "lumiwick-reaches": {
     ...LUMIWICK,
     cue: { turn: -35, clock: 1, ...ALIVE },
-    puts: { expr: "idle", mouth: "grin", arms: "sweep" },
+    puts: {
+      expr: "idle",
+      mouth: "grin",
+      arms: "sweep",
+      fire: 180,
+      up: 180,
+      flagBack: true,
+    },
   },
   // Thrown up by the blast, and loving it.
   "lumiwick-rides": {
     ...LUMIWICK,
     cue: { turn: 0, clock: 1, ...ALIVE },
-    puts: { expr: "adore", mouth: "grin", arms: "up" },
+    puts: { expr: "adore", mouth: "grin", arms: "up", fire: -90, up: -90 },
   },
   fizz: { ...TWINS, cue: { twin: 0, turn: 30, clock: 1, ...ABOUT_TO_RUSH } },
   crackle: {

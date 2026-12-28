@@ -2,7 +2,8 @@
 // three braziers, and over the edge the volcano erupting, its fire leaning to the
 // marshmallow held up over it. Its light is the crater's, and Lumiwick's coals.
 import { softBody } from "../../glsl/soft-body";
-import { BEADS, LUMP_COUNT } from "./plume";
+import { ERUPTION } from "./eruption";
+import { BEADS } from "./plume";
 
 const MANY = { columns: 8, braziers: 3 };
 
@@ -11,7 +12,7 @@ const COLORS = /* glsl */ `
 const vec3 DUSK_TOP = vec3(0.10, 0.045, 0.17), DUSK_HIGH = vec3(0.27, 0.065, 0.23), DUSK_MID = vec3(0.70, 0.15, 0.21),
   DUSK_LOW = vec3(1.0, 0.50, 0.22), HAZE = vec3(0.80, 0.27, 0.23);
 const vec3 FIRE = vec3(1.0, 0.56, 0.18), FIRE_HOT = vec3(1.0, 0.90, 0.52), FIRE_DEEP = vec3(0.88, 0.22, 0.10);
-const vec3 BASALT = vec3(0.235, 0.145, 0.235), SMOKE_LIT = vec3(0.78, 0.58, 0.74), SMOKE_SHADE = vec3(0.17, 0.09, 0.24);
+const vec3 BASALT = vec3(0.235, 0.145, 0.235), SMOKE_LIT = vec3(0.50, 0.28, 0.50), SMOKE_SHADE = vec3(0.13, 0.06, 0.20);
 `;
 const SKY = /* glsl */ `
 /** The evening sky, its high cloud drawn out by the wind. */
@@ -42,8 +43,6 @@ uniform float uPlume;
 /** Which way the wind leans the crater's fire: -1 left, 1 right. */
 uniform float uLean;
 uniform vec4 uBeads[${BEADS}];
-uniform vec4 uLumps[${LUMP_COUNT}];
-uniform vec4 uTails[${LUMP_COUNT}];
 const float FOOT = 34.0;
 
 /** How high the cone is, r from its middle, at this angle round it. */
@@ -82,52 +81,18 @@ float smoky(vec3 q) {
   return 0.55 - 1.1 * d + 1.9 * (fbm3(q * 0.62 + 4.0) - 0.5) + 0.35 * (noise3(q * 1.9) - 0.5);
 }
 /** 1 where the crater's fire is close under it. */
-float smokeHeat(vec3 q) { return exp(-dot(q - vec3(0.0, 1.8, 0.0), q - vec3(0.0, 1.8, 0.0)) * 0.085); }
+float smokeHeat(vec3 q) { return exp(-dot(q - vec3(0.0, 1.8, 0.0), q - vec3(0.0, 1.8, 0.0)) * 0.060); }
 const vec3 DAYWARD = normalize(vec3(-0.5, 0.75, -0.45));
 ${softBody({
   name: "smoke",
   thick: "smoky",
-  lit: "mix(SMOKE_LIT, vec3(1.0, 0.74, 0.42), smokeHeat(p))",
-  shade: "mix(SMOKE_SHADE, vec3(0.86, 0.24, 0.12), smokeHeat(p))",
+  lit: "mix(SMOKE_LIT, vec3(1.0, 0.62, 0.30), smokeHeat(p))",
+  shade: "mix(SMOKE_SHADE, vec3(0.84, 0.20, 0.12), smokeHeat(p))",
   sun: "DAYWARD",
-  past: 40,
+  near: 8,
+  past: 26,
 })}
-/** The crater's fire: one great tongue and its side ones, all leaning left. */
-float fountain(vec3 p) {
-  vec3 q = (p - uVolcano) / uPlume; q.x *= -uLean;
-  if (length(q - vec3(-0.12, 0.5, 0.0)) > 1.3) return (length(q - vec3(-0.12, 0.5, 0.0)) - 1.1) * uPlume;
-  float d = 1e3;
-  d = smin(d, taper(q, vec3(0.02, -0.25, 0.0), vec3(0.05, 0.15, 0.0), 0.27, 0.23), 0.05);
-  d = smin(d, taper(q, vec3(0.05, 0.15, 0.0), vec3(-0.02, 0.45, 0.0), 0.23, 0.18), 0.05);
-  d = smin(d, taper(q, vec3(-0.02, 0.45, 0.0), vec3(-0.17, 0.72, 0.0), 0.18, 0.12), 0.05);
-  d = smin(d, taper(q, vec3(-0.17, 0.72, 0.0), vec3(-0.4, 0.93, 0.0), 0.12, 0.065), 0.05);
-  d = smin(d, taper(q, vec3(-0.4, 0.93, 0.0), vec3(-0.66, 1.02, 0.0), 0.065, 0.006), 0.05);
-  d = smin(d, taper(q, vec3(-0.16, -0.1, -0.06), vec3(-0.24, 0.18, -0.06), 0.16, 0.13), 0.05);
-  d = smin(d, taper(q, vec3(-0.24, 0.18, -0.06), vec3(-0.42, 0.38, -0.06), 0.13, 0.08), 0.05);
-  d = smin(d, taper(q, vec3(-0.42, 0.38, -0.06), vec3(-0.7, 0.45, -0.06), 0.08, 0.006), 0.05);
-  d = smin(d, taper(q, vec3(0.18, -0.1, -0.06), vec3(0.27, 0.22, -0.06), 0.16, 0.12), 0.05);
-  d = smin(d, taper(q, vec3(0.27, 0.22, -0.06), vec3(0.27, 0.48, -0.06), 0.12, 0.07), 0.05);
-  d = smin(d, taper(q, vec3(0.27, 0.48, -0.06), vec3(0.14, 0.72, -0.06), 0.07, 0.006), 0.05);
-  d = smin(d, taper(q, vec3(0.05, 0.35, 0.04), vec3(0.1, 0.66, 0.04), 0.13, 0.09), 0.05);
-  d = smin(d, taper(q, vec3(0.1, 0.66, 0.04), vec3(0.02, 0.95, 0.04), 0.09, 0.05), 0.05);
-  d = smin(d, taper(q, vec3(0.02, 0.95, 0.04), vec3(-0.16, 1.2, 0.04), 0.05, 0.006), 0.05);
-  return d * uPlume * 0.8;
-}
-float lumps(vec3 p) {
-  float d = 1e3;
-  for (int i = 0; i < ${LUMP_COUNT}; i++) d = min(d, taper(p, uLumps[i].xyz, uTails[i].xyz, uLumps[i].w, uTails[i].w));
-  return d;
-}
-float fire(vec3 p) { return min(fountain(p), lumps(p)); }
-/** Hot low in its heart, orange up its tongues, red at their rims and tips. */
-vec3 fireColor(vec3 p, vec3 n, vec3 way) {
-  vec3 q = (p - uVolcano) / uPlume;
-  float high = clamp(q.y + 0.42 * length(vec2(q.x + 0.12 * q.y, 0.0)), 0.0, 1.2),
-    lick = noise2(vec2(q.x * 7.0 + q.y * 2.0, q.y * 2.6)) - 0.5;
-  float heat = stepped(0.28 + 0.86 * clamp(-dot(n, way), 0.0, 1.0) - 0.62 * high + 0.30 * lick, 7.0);
-  return mix(mix(FIRE_DEEP, vec3(1.0, 0.44, 0.11), smoothstep(0.02, 0.30, heat)), FIRE_HOT, smoothstep(0.40, 0.92, heat));
-}
-float far_(vec3 p) { return min(cone(p), fire(p)); }
+float far_(vec3 p) { return cone(p); }
 vec3 farFacing(vec3 p) {
   vec2 e = vec2(0.11, -0.11);
   return normalize(e.xyy * far_(p + e.xyy) + e.yyx * far_(p + e.yyx) + e.yxy * far_(p + e.yxy) + e.xxx * far_(p + e.xxx));
@@ -255,10 +220,9 @@ Seen things(vec3 from, vec3 way, float start) {
   }
   t = 48.0;
   for (int i = 0; i < 170; i++) {
-    vec3 p = from + way * t; float a = cone(p), f = fire(p), d = min(a, f);
+    vec3 p = from + way * t; float d = cone(p);
     if (d < 0.0007 * t) {
       vec3 n = farFacing(p); float glow = 0.0;
-      if (f <= a) return Seen(fireColor(p, n, way), 1.0, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, 12.0);
       vec3 c = coneColor(p, n, glow);
       float air = mix(0.72, 0.04, smoothstep(-3.0, 11.0, p.y));
       return Seen(mix(c, HAZE, air * (1.0 - glow)), glow, vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0), t, 10.0);
@@ -268,11 +232,14 @@ Seen things(vec3 from, vec3 way, float start) {
   }
   return Seen(sky(way), 0.0, vec3(0.0), 1000.0, -1.0);
 }
-/** The same with the smoke before it. */
+/** The same with the smoke and the fire before it. */
 Seen world(vec3 from, vec3 way, float start) {
-  Seen s = things(from, way, start); if (s.thing == 12.0 || s.far < 48.0) return s;
-  float small = SMOKE_SIZE / uPlume; vec4 b = smokeOn((from - uVolcano) * small, way, s.far * small, 0.35 * hash2(gl_FragCoord.xy));
-  s.color = s.color * (1.0 - b.a) + b.rgb; if (b.a > 0.02) s.glow = max(s.glow * (1.0 - b.a), 0.0); if (b.a > 0.3) s.thing = -1.0; return s;
+  Seen s = things(from, way, start); if (s.far < 48.0) return s;
+  float small = SMOKE_SIZE / uPlume; vec4 b = smokeOn((from - uVolcano) * small, way, s.far * small, hash2(gl_FragCoord.xy));
+  s.color = s.color * (1.0 - b.a) + b.rgb; if (b.a > 0.02) s.glow = max(s.glow * (1.0 - b.a), 0.0); if (b.a > 0.3) s.thing = -1.0;
+  // The fire stands over the crater's middle: the lip before it hides its foot.
+  float sheet = (uVolcano.z - from.z) / way.z; if (way.z <= 0.0 || s.far < sheet) return s;
+  vec2 q = (from.xy + way.xy * sheet - uVolcano.xy) / uPlume; vec4 f = eruption(vec2(q.x * uLean, q.y)); s.color = s.color * (1.0 - f.a) + f.rgb; if (f.a > 0.05) { s.glow = 1.0; s.thing = -1.0; } return s;
 }
 /** The floor's slabs: dark lines between them, and two rings of gold let in. */
 vec3 slabs(vec2 at, float px, out float line) {
@@ -287,7 +254,7 @@ vec3 slabs(vec2 at, float px, out float line) {
   return mix(own, vec3(0.62, 0.32, 0.12), inlay);
 }
 const float EDGE = 27.0;
-Seen scene(vec3 from, vec3 way) {
+Seen terrace(vec3 from, vec3 way) {
   float far = way.y < 0.0 ? -from.y / way.y : 1e4;
   vec3 p = from + way * far;
   vec2 at = p.xz - vec2(uBossAt[0].x * 0.6, 2.0);
@@ -314,9 +281,22 @@ Seen scene(vec3 from, vec3 way) {
   c = mix(c, HAZE, 0.42 * smoothstep(16.0, 40.0, far));
   return Seen(c, 0.0, vec3(0.0, 1.0, 0.0), far, 20.0);
 }
+/** What its fire leaves behind it as it is thrown up: from where (x, y), how long (0: none), and which way, on a sheet just behind it. */
+uniform vec4 uTrail;
+Seen scene(vec3 from, vec3 way) {
+  Seen s = terrace(from, way); float sheet = (uBossAt[0].z + 0.3 - from.z) / way.z; if (uTrail.z <= 0.0 || s.far < sheet) return s;
+  vec2 q = turn(uTrail.w) * (from.xy + way.xy * sheet - uTrail.xy) / uTrail.z; float heat = max(tongue(q, 0.38, 0.0, 5.3), 0.85 * tongue((q - vec2(0.16, 0.0)) / 0.7, 0.22, 0.12, 21.7));
+  vec4 f = burning(heat); s.color = mix(s.color, f.rgb, f.a); if (f.a > 0.05) { s.glow = 1.0; s.thing = -1.0; } return s;
+}
 `;
 export const SCENE =
-  COLORS + SKY + FAR + "float uFold(vec3 p) { return 0.0; }\n" + NEAR + WORLD;
+  COLORS +
+  SKY +
+  ERUPTION +
+  FAR +
+  "float uFold(vec3 p) { return 0.0; }\n" +
+  NEAR +
+  WORLD;
 
 /** The eruption is its light from the right, its own coals from below; dusk is on its back. */
 export const LIT = /* glsl */ `
@@ -329,6 +309,8 @@ vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
   float rim = pow(1.0 - n.z, 1.5);
   c += vec3(1.0, 0.52, 0.22) * rim * max(dot(n.xy, normalize(uFireward.xy)), 0.0) * 0.8;
   c += vec3(0.46, 0.22, 0.70) * rim * max(-dot(n.xy, normalize(uFireward.xy)), 0.0) * 0.55;
+  // The eruption on the side that faces it.
+  c += own * vec3(1.0, 0.42, 0.10) * pow(max(dot(n, light), 0.0), 2.0) * 0.55; c *= mix(vec3(0.84, 0.76, 0.98), vec3(1.0), smoothstep(-0.55, 0.15, dot(n.xy, normalize(uFireward.xy))));
   // Its coals under the paper.
   c += vec3(1.0, 0.45, 0.14) * max(-n.y, 0.0) * smoothstep(0.35, 0.6, uv.y) * (1.0 - smoothstep(0.7, 0.8, uv.y)) * 0.3;
   return mix(c, own * 1.06, shines);
