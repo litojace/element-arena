@@ -33,10 +33,14 @@ const ACROSS = [-0.55, 0, 0.55] as const;
 /** As good as no paint, of 255; and how near an edge is, in rig units. */
 const NOTHING = 8,
   EDGE = 0.4;
-/** Its line is looked for so far inside and outside its edge, in rig units,
- *  from here on along its upper arm; and how near the ink a color is. */
-const LINE = { inside: -1.6, outside: 1.6, step: 0.2, from: 0.8 } as const,
+/** Its line is looked for from its middle out to so far past its edge, in such
+ *  steps, in rig units; and how near the ink a color is. */
+const LINE = { past: 1.6, step: 0.1 } as const,
   INKY = 70;
+/** From here on along the upper arm it is out of its shoulder. */
+const UPPER = 0.35;
+/** So many spots are more than an edge that touches. */
+const WOVEN = 4;
 /** Half as wide as a leg is at its hip, in rig units. */
 const HALF_LEG = 4.2;
 
@@ -50,7 +54,8 @@ export interface Order {
   seenThrough: number;
   /** Spots of its edge, over a bag or a scarf, with no line. */
   unlined: number;
-  /** Its shoulder, in sight, is on the bag: it comes out of the paper. */
+  /** Its shoulder, in sight, is on the bag, or behind it while its paw is
+   *  before it: it goes through the paper. */
   outOfTheBag: boolean;
 }
 type Crossed = (spot: Point) => boolean;
@@ -87,6 +92,14 @@ function seenThrough(alone: Look, spot: Point, edge: number) {
     )
   );
 }
+/** Whether one is what shows at a spot where both have paint. */
+function liesOver(one: Look, spot: Point, other: Look, whole: Look) {
+  const [its, own, now] = [one(spot), other(spot), whole(spot)];
+  if (!its || !own || !now || its[3] < 250 || own[3] < 250) return false;
+  const near = (a: Uint8ClampedArray) =>
+    now.every((value, i) => Math.abs(value - a[i]) <= SAME_COLOR);
+  return near(its) && !near(own);
+}
 function distance(p: Point, a: Point, b: Point) {
   const x = b.x - a.x,
     y = b.y - a.y,
@@ -97,37 +110,52 @@ function distance(p: Point, a: Point, b: Point) {
 
 const rgbOf = (hex: string) =>
   [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
-/** Spots of an arm's two edges, over `thing`, where no ink is near. */
-function unlined(arm: BentArm, thing: Look, whole: Look, crossed: Crossed) {
-  const ink = rgbOf(LIMB_FURS[arm.who].arm.ink);
+const isNear = (a: Uint8ClampedArray, b: ArrayLike<number>, by: number) =>
+  [0, 1, 2].every((i) => Math.abs(a[i] - b[i]) <= by);
+/** How often, going out from an arm's middle, its fur meets that `thing` with
+ *  no ink between them. */
+function unlined(
+  arm: BentArm,
+  { thing, alone, whole }: { thing: Look; alone: Look; whole: Look },
+  crossed: Crossed,
+) {
+  const ink = rgbOf(LIMB_FURS[arm.who].arm.ink),
+    joints = [arm.from, arm.elbow, arm.paw];
+  /** What shows there: its fur, its line, the thing, or neither. */
+  const shows = (spot: Point) => {
+    const [now, own, its] = [whole(spot), alone(spot), thing(spot)];
+    if (!now || crossed(spot)) return undefined;
+    if (isNear(now, ink, INKY)) return "ink";
+    if (own && own[3] > 250 && isNear(now, own, SAME_COLOR)) return "fur";
+    if (its && its[3] > 250 && isNear(now, its, SAME_COLOR)) return "thing";
+    return undefined;
+  };
+  /** Straight out from that middle: whether the two meet bare. */
+  const meetsBare = (middle: Point, out: Point) => {
+    let last: ReturnType<typeof shows>;
+    const far = arm.wide / 2 + LINE.past * arm.size;
+    for (let at = 0; at <= far; at += LINE.step * arm.size) {
+      const now = shows({ x: middle.x + out.x * at, y: middle.y + out.y * at });
+      if (last === "fur" && now === "thing") return true;
+      last = now ?? last;
+    }
+    return false;
+  };
   let bare = 0;
-  [
-    [arm.from, arm.elbow, LINE.from],
-    [arm.elbow, arm.paw, 0.2],
-  ].forEach(([a, b, from]) => {
-    const [root, end] = [a, b] as Point[],
+  joints.slice(1).forEach((end, i) => {
+    const root = joints[i],
       x = end.x - root.x,
       y = end.y - root.y,
       long = Math.hypot(x, y) || 1;
-    for (let k = from as number; k <= 0.85; k += 0.1)
-      for (const side of [-1, 1]) {
-        const at = (out: number): Point => {
-          const far = side * (arm.wide / 2 + out * arm.size);
-          return {
-            x: root.x + x * k - (y / long) * far,
-            y: root.y + y * k + (x / long) * far,
-          };
-        };
-        const past = at(LINE.outside);
-        if ((thing(past)?.[3] ?? 0) < 250 || crossed(past)) continue;
-        let lined = false;
-        for (let out = LINE.inside; out <= LINE.outside; out += LINE.step) {
-          const now = whole(at(out));
-          lined ||=
-            !now || ink.every((value, i) => Math.abs(value - now[i]) < INKY);
-        }
-        if (!lined) bare++;
-      }
+    for (let k = i ? 0 : UPPER; k < 0.9; k += 0.05)
+      for (const side of [-1, 1])
+        if (
+          meetsBare(
+            { x: root.x + x * k, y: root.y + y * k },
+            { x: (-y / long) * side, y: (x / long) * side },
+          )
+        )
+          bare++;
   });
   return bare;
 }
@@ -174,12 +202,13 @@ export async function measureOrder(
       drawArmsOver(studio, arms, p);
     });
     const edge = EDGE * studio.sizeOf(p);
-    const bent = (p.arms ?? []).map((pose) => bendArm(studio, p, pose));
-    /** Under another arm of its own: folded arms cross. */
+    const bent = top.map((pose) => bendArm(studio, p, pose));
+    /** Under another near arm of its own: folded arms cross. (A far one is
+     *  under them all.) */
     const crossed = (spot: Point, pose: ArmPose) =>
       bent.some(
         (it, i) =>
-          p.arms![i] !== pose &&
+          top[i] !== pose &&
           Math.min(
             distance(spot, it.from, it.elbow),
             distance(spot, it.elbow, it.paw),
@@ -204,24 +233,30 @@ export async function measureOrder(
             studio.drawCell(p);
           });
       const isCrossed: Crossed = (spot) => crossed(spot, pose);
-      const bare = [bag, scarf]
+      const isUnderIt = p.holds?.hugged || pose.layer === "over";
+      const bare = [isUnderIt && bag, scarf]
         .filter((thing) => !!thing)
-        .reduce((sum, it) => sum + unlined(arm, it, whole, isCrossed), 0);
+        .reduce(
+          (sum, it) =>
+            sum + unlined(arm, { thing: it, alone, whole }, isCrossed),
+          0,
+        );
       // All of it across: a bag may stand before half a shoulder, no more.
       // (Under its chin a shoulder is out of sight.)
+      const shoulder = along([arm.from, arm.elbow], half, 0),
+        /** How many of those spots have the arm over the bag, or under it. */
+        over = (spots: Point[]) =>
+          spots.filter((spot) => bag && liesOver(alone, spot, bag, whole))
+            .length,
+        under = (spots: Point[]) =>
+          spots.filter((spot) => bag && liesOver(bag, spot, alone, whole))
+            .length;
       const outOfTheBag =
-        !!bag &&
-        along([arm.from, arm.elbow], half, 0)
-          .slice(0, ACROSS.length)
-          .every((spot) => {
-            const [own, now] = [alone(spot), whole(spot)];
-            return (
-              (bag(spot)?.[3] ?? 0) > 250 &&
-              !!own &&
-              !!now &&
-              own.every((value, i) => Math.abs(value - now[i]) <= SAME_COLOR)
-            );
-          });
+        over(shoulder.slice(0, ACROSS.length)) === ACROSS.length ||
+        // Its upper arm behind the bag, and its paw before it: one goes through.
+        (pose.layer !== "round" &&
+          under(shoulder) >= WOVEN &&
+          over(past) >= WOVEN);
       // (One put down stands before its body, and before an arm.)
       const stands =
         !p.holds?.hugged && pose.layer !== "over" ? bag : undefined;
@@ -233,6 +268,9 @@ export async function measureOrder(
         if (own.some((value, i) => Math.abs(value - now[i]) > SAME_COLOR))
           covered++;
       }
+      // A bag it hugs is under all of the arm, the upper one too.
+      if (bag && p.holds?.hugged)
+        covered += under(along([arm.from, arm.elbow], half, UPPER));
       const all = along([arm.from, arm.elbow, arm.paw], half, 0);
       seen.push({
         ...{ who: p.id, limb: pose.arm, spots: past.length, covered },

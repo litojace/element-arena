@@ -10,6 +10,7 @@ import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
+import { BOX } from "../../props/box";
 import { curledEmberOf } from "../../props/laid-tail";
 import { stumpBy } from "./road-things";
 import { STEP } from "./second-step";
@@ -77,12 +78,15 @@ const placedAt = (t: number): Placed[] => [
 
 const shudders = (t: number) =>
   bump(t, STEP.shudders, STEP.shudders + 0.8) * Math.sin(t * 27);
+const BOX_AHEAD = 58;
 /** Carried in both arms, well away from any root; at night, on the road. */
 function boxAt(t: number) {
   const still = { hop: 0, tip: 0, lid: 0 };
   if (isNight(t)) return { ...still, ...CAMP.box };
   const { x, y } = carrier(t);
-  return { ...still, x: x + 54, y: y - 8, depth: y + 1, tip: -0.03 };
+  // (Before all of its carrier, however high that lifts a foot.)
+  const depth = CAMP.voltkit.y + 1;
+  return { ...still, x: x + BOX_AHEAD, y: y - 8, depth, tip: -0.03 };
 }
 const carrier = (t: number) => ({
   x: walkerX(CAMP.voltkit.x, t) + 1.4 * shudders(t),
@@ -94,7 +98,11 @@ function roundTheBox(t: number): ArmPose[] {
   const { x, y } = carrier(t);
   return [
     { arm: "armL", paw: { x: x + 36, y: y - 34 }, elbow: 1 },
-    { arm: "armR", paw: { x: x + 20, y: y - 32 }, elbow: 1, layer: "over" },
+    {
+      ...{ arm: "armR", paw: { x: x + 22, y: y - 31 }, elbow: 1 },
+      layer: "over",
+      overAhead: x + BOX_AHEAD - BOX.half - 2.4,
+    },
   ];
 }
 

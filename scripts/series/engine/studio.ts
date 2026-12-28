@@ -107,6 +107,9 @@ export async function createStudio(
     /** Whoever this frame drew, once somebody asks to see how they are built
      *  (engine/construction.ts). */
     built: undefined as Built[] | undefined,
+    /** What this frame's place put down, from back to front, of those whose
+     *  order it works out itself: for check-order.mts. */
+    stacked: [] as Stacked[],
     /** The box with that number, painted once. */
     box(number: number) {
       let box = boxes.get(number);
@@ -165,5 +168,10 @@ export async function createStudio(
       return rim;
     },
   };
+}
+/** One figure, or the box, and where in the picture its foot is. */
+export interface Stacked {
+  who: string;
+  x: number;
 }
 export type Studio = Awaited<ReturnType<typeof createStudio>>;

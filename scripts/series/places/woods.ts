@@ -228,9 +228,16 @@ export async function openWoods(
     c.fillRect(far.x, far.y - ABOVE, far.w, ABOVE + 0.5);
     c.restore();
     put(c, land);
+    const { stacked } = studio;
     const things: Thing[] = [
       ...stage.placedAt(t).flatMap((p) => [
-        { y: p.depth ?? p.y, draw: () => figure(t, p) },
+        {
+          y: p.depth ?? p.y,
+          draw() {
+            stacked.push({ who: p.id, x: p.x });
+            figure(t, p);
+          },
+        },
         {
           y: p.armsAt ?? p.depth ?? p.y,
           draw: () => drawArmsOver(studio, arms, p),
@@ -245,7 +252,10 @@ export async function openWoods(
         throw new Error(`${script.name}: no box ${stage.boxNumber(t)} at ${t}`);
       things.push({
         y: b.depth ?? b.y,
-        draw: () => studio.drawBox(box, b.x, b.y, b),
+        draw() {
+          stacked.push({ who: "the box", x: b.x });
+          studio.drawBox(box, b.x, b.y, b);
+        },
       });
     }
     for (const thing of things.sort((p, q) => p.y - q.y)) thing.draw(c);

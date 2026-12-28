@@ -267,10 +267,19 @@ every place:
 - **An arm or a leg is solid.** At its root it takes the color of its own
   body's fur (`props/furs.ts`); it is never faded into it.
 - **A bag is hugged:** `holds.hugged`, with the paws `"hugs"`; it moves with
-  the body, close to the chest.
+  the body, close to the chest: from every side between the torso and the
+  arms, under the chin, below the shoulders. It never covers a shoulder (the
+  owner found that at 1:52, 28 Dec). To put it down, it goes down ahead of
+  the one who holds it, who only then turns away and sits.
+- **A limb has its whole line over anything that is not its own fur** (a bag,
+  a scarf: `engine/within.ts`), and is open only into its own body. There its
+  root is that body's own picture; a pale belly ends at the thigh's line.
 
 `check-order.mts` draws each figure alone, several times a second, and fails
-when something of its own lies over a near arm or shows through a limb;
+when something of its own lies over a near arm or shows through a limb, when
+an arm has no line over a bag or a scarf, when it comes out of the bag, or
+when two who overlap change places front to back with no cut between. Each of
+these was seen to fail on the picture it was written for;
 `check-paws.mts` fails when the fur a limb starts in is not its body's.
 Neither sees Voltkit under the box's lid or on the beam: those have their own
 drawing (`props/cling.ts`), looked at by eye.

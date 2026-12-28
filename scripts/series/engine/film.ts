@@ -91,6 +91,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
     studio.limbsDrawn.length = 0;
+    studio.stacked.length = 0;
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
@@ -127,13 +128,15 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         ),
     };
   }
-  /** Whether each arm and leg in the frame at `t` is where it belongs. */
+  /** Whether each arm and leg in the frame at `t` is where it belongs, and who
+   *  stands before whom. */
   async function order(t: number) {
     studio.built = [];
     await draw(t);
     const { built } = studio;
     studio.built = undefined;
-    return measureOrder(studio, built);
+    const stacked = [...studio.stacked];
+    return { limbs: await measureOrder(studio, built), stacked };
   }
   return {
     ...{ canvas, draw, faces, arms, order, showConstruction },

@@ -149,6 +149,24 @@ function drawPast(
       (on) => layArm(studio, arms, p, pose, { on }),
     );
 }
+/** The same arm again over an upright thing it goes round, from that thing's
+ *  edge on: with its whole line there. */
+function drawAhead(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  pose: ArmPose,
+  edge: number,
+) {
+  const { c } = studio;
+  c.save();
+  c.beginPath();
+  const left = studio.figures.facing(p.id) === "left" ? edge - 8000 : edge;
+  c.rect(left, p.y - 8000, 8000, 16000);
+  c.clip();
+  drawWithin(c, (on) => layArm(studio, arms, p, pose, { on, inked: true }));
+  c.restore();
+}
 const inLayer = (p: Placed, layer: ArmLayer) =>
   (p.arms ?? []).filter((it) => (it.layer ?? "own") === layer);
 /** Those laid over what is before their body. (One whose shoulder is out of
@@ -164,7 +182,8 @@ function drawLaidOver(
       drawWhole(studio, arms, p, pose);
       continue;
     }
-    drawPast(studio, arms, p, pose, true);
+    if (pose.overAhead === undefined) drawPast(studio, arms, p, pose, true);
+    else drawAhead(studio, arms, p, pose, pose.overAhead);
   }
 }
 function drawLeg(studio: Studio, p: Placed, pose: LegPose) {

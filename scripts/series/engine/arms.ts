@@ -43,6 +43,9 @@ export interface ArmPose {
   /** From this line down, in the place's units, it also lies over what its
    *  body stands behind: a lid. (With an arm of its own body's order.) */
   overFrom?: number;
+  /** From the side, an arm round something with an upright edge, a box: all of
+   *  it that is ahead of this line, in the place's units, lies over that. */
+  overAhead?: number;
   /** It holds up one chestnut. */
   nut?: boolean;
   /** The shoulder, when the body itself is out of sight, wound in its tail or

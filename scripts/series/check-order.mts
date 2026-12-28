@@ -5,7 +5,8 @@
  * Several times a second, each figure is drawn alone. Fails where its own
  * scarf, strap, bag or belly lies over a near arm past the elbow, or where
  * anything shows through an arm or a leg; where an arm has no line over a bag
- * or a scarf, or comes out of the bag it holds.
+ * or a scarf, or comes out of the bag it holds. And where two who are over each
+ * other in the picture change places, front to back, with no cut between.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
@@ -39,7 +40,7 @@ const seen = (
 let limbs = 0,
   wrong = 0;
 for (const { t, order } of seen)
-  for (const limbSeen of order) {
+  for (const limbSeen of order.limbs) {
     const { who, limb, spots, covered, seenThrough } = limbSeen,
       { unlined, outOfTheBag } = limbSeen;
     limbs++;
@@ -49,5 +50,30 @@ for (const { t, order } of seen)
       `WRONG ${t.toFixed(2)} s, ${who} ${limb}: ${covered} of ${spots} spots covered, ${seenThrough} seen through, ${unlined} of its edge without a line${outOfTheBag ? ", its shoulder on the bag" : ""}`,
     );
   }
+/** So near each other, in the place's units, two are over each other. */
+const TOUCHING = 70;
+type Stacked = (typeof seen)[number]["order"]["stacked"];
+/** Those over each other, each pair as "one behind the other". */
+const pairs = (stacked: Stacked) =>
+  stacked.flatMap((back, i) =>
+    stacked
+      .slice(i + 1)
+      .filter((front) => Math.abs(front.x - back.x) < TOUCHING)
+      .map((front) => [back.who, front.who] as const),
+  );
+const cutBetween = (a: number, b: number) =>
+  (EPISODE_1.script.cuts ?? []).some((cut) => cut > a && cut <= b + 1e-6);
+seen.slice(1).forEach(({ t, order }, i) => {
+  const before = seen[i];
+  if (cutBetween(before.t, t)) return;
+  const was = pairs(before.order.stacked).map(String);
+  for (const [back, front] of pairs(order.stacked))
+    if (was.includes(String([front, back]))) {
+      wrong++;
+      console.log(
+        `WRONG ${t.toFixed(2)} s: ${front} was behind ${back}, and is before it now`,
+      );
+    }
+});
 console.log(`${seen.length} frames, ${limbs} limbs, ${wrong} wrong`);
 if (wrong || !limbs) process.exitCode = 1;
