@@ -35,6 +35,7 @@ import { drawFilmRig, pointOn, type FilmRig } from "../christmas-reel/rig";
 import { friendShadow, roundShadow } from "../christmas-reel/shadows";
 import { loadFonts, makeTitles } from "../christmas-reel/titles";
 import { burstLight, drawBurst, drawTrail } from "./fireworks";
+import { CREDIT_LETTERS, makeAppStoreBadge } from "../app-store-badge";
 import { BURSTS } from "./bursts";
 import { FOUNTAIN, makeFountain, WATER_Y } from "./fountain";
 import { paintVillage } from "./village";
@@ -144,6 +145,17 @@ export async function makeFilm() {
     snow: 0,
     lightIn: true,
   });
+  // The App Store badge in the clear sky under the wordmark, between the last
+  // fireworks; its credit on the snow below everyone's feet.
+  const archivo = await new FontFace(
+    "Archivo",
+    "url(/assets/fonts/archivo-latin-wght-normal.woff2)",
+    { weight: "100 900" },
+  ).load();
+  document.fonts.add(archivo);
+  if (!document.fonts.check("600 25px Archivo", CREDIT_LETTERS))
+    throw new Error("the badge's credit has no font");
+  const badge = await makeAppStoreBadge({ top: 478, height: 92, credit: 1726 });
   const out = canvas(W, H);
   const cast = canvas(W, H);
   const shape = canvas(W, H);
@@ -474,6 +486,13 @@ export async function makeFilm() {
 
     g.setTransform(1, 0, 0, 1, 0, drop);
     titles(g, t);
+    // It shares the wordmark's fade (titles.ts), and is not on the story still.
+    const shown = drop ? 0 : ease(t, MARK, MARK + 0.4);
+    if (shown) {
+      g.globalAlpha = shown;
+      badge(g);
+      g.globalAlpha = 1;
+    }
     return out.c;
   }
   return { frame };
