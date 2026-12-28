@@ -105,7 +105,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.preview.kicker": "Thưởng raid · {boss}",
   "raid.preview.everyBoss": "Mọi boss",
   "raid.preview.title": "Danh hiệu",
-  "raid.preview.what": "Là gì",
+  "raid.preview.what": "Đây là gì",
   "raid.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "raid.preview.how": "Cách nhận",
   "raid.preview.where": "Mặc ở đâu",

@@ -124,6 +124,9 @@ export function longer(tail: TailCurve, by: number): TailCurve {
   };
 }
 
+/** How wide a tail still is at its bend, of its root. */
+export const BEND_HALF = 0.42;
+
 /** The tail's shape; its root reaches into the body, so no seam shows, and
  *  stays inside it: at a narrow end its corners came out as a notch. */
 export function tailPath({ root, tip, bend, half }: TailCurve, body: Oval) {
@@ -135,8 +138,8 @@ export function tailPath({ root, tip, bend, half }: TailCurve, body: Oval) {
   const corner = (by: number) => at(tuckedIn(body, moved(inside, across, by)));
   return (
     `M${corner(half * 1.5)}L${side(root, half)}` +
-    `Q${side(bend, half * 0.42)} ${at(tip)}` +
-    `Q${side(bend, -half * 0.42)} ${side(root, -half)}` +
+    `Q${side(bend, half * BEND_HALF)} ${at(tip)}` +
+    `Q${side(bend, -half * BEND_HALF)} ${side(root, -half)}` +
     `L${corner(-half * 1.5)}Z`
   );
 }

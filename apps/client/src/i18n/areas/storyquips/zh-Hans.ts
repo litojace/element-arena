@@ -1,0 +1,43 @@
+/** Simplified Chinese: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storyquips } from "./en";
+
+const lines: Lines<typeof storyquips> = {
+  "storyquips.voltkit.one": "你进了我的充电名单，超级VIP。",
+  "storyquips.voltkit.two": "静电抱抱？对朋友开柔和档。",
+  "storyquips.cindrake.one": "朋友坐暖和那边，别坐着火那边。",
+  "storyquips.cindrake.two": "给你烤了棉花糖，只着了一次火。",
+  "storyquips.tidefin.one": "我总是先走一步。这次等你了。",
+  "storyquips.tidefin.two": "比赛跑到河边！输的带零食。",
+  "storyquips.auralynx.one": "我独自冥想。你可以坐，安静点。",
+  "storyquips.auralynx.two": "听到你的脚步了，给你留了坐垫。",
+  "storyquips.lumoth.one": "你是我最爱的光。对不起啦，台灯。",
+  "storyquips.lumoth.two": "我一直亮着，好让你找到我。",
+  "storyquips.mystowl.one": "早预见我们是朋友。你来得有点慢。",
+  "storyquips.mystowl.two": "我知道你的秘密。三只眼，零泄露。",
+  "storyquips.terradon.one": "昨天就出发来见你了。到啦！",
+  "storyquips.terradon.two": "来我龟壳边午睡吧。最佳位置，信我。",
+  "storyquips.duskveil.one": "我只缠喜欢的人。所以，又见面啦。",
+  "storyquips.duskveil.two": "灯笼为你点的。没闹鬼，大概吧。",
+  "storyquips.coilemur.one": "我们粘一起了。这就叫友情。",
+  "storyquips.coilemur.two": "零食给你留了一半，粘在我尾巴上。",
+  "storyquips.pyranda.one": "你、你回来了！我练习过打招呼！",
+  "storyquips.pyranda.two": "有你在，没那么怕了。一点点…很多。",
+  "storyquips.glacelle.one": "你把我暖到了。只化了一点点。",
+  "storyquips.glacelle.two": "给你做了片雪花。独一无二，像你。",
+  "storyquips.halcyra.one": "准你站近点。整整两格。",
+  "storyquips.halcyra.two": "送你一根羽毛。我从不这样，真的。",
+  "storyquips.sunbara.one": "泉里最暖的位置，给你留着呢。",
+  "storyquips.sunbara.two": "鸭子们问起你了。它们很满意。",
+  "storyquips.astrabun.one": "最后一块麻糬分给你。一半哦。",
+  "storyquips.astrabun.two": "去月亮玩？我家就是那个坑。",
+  "storyquips.wombolder.one": "我从不求人。就求过你。记得吧？",
+  "storyquips.wombolder.two": "在我洞里给你挖了间房。带架子。",
+  "storyquips.shadopus.one": "我能一次抱你八下。准备好了吗？",
+  "storyquips.shadopus.two": "你找到我了。只有朋友才行。",
+  "storyquips.pangrove.one": "最亮的叶子留给你。小心边边。",
+  "storyquips.pangrove.two": "为你才展开的。别人可没有哦。",
+  "storyquips.mossloth.one": "你是…我朋友…上周…就…决定了…",
+  "storyquips.mossloth.two": "给你种了点东西。春天再来看吧。",
+};
+export default lines;

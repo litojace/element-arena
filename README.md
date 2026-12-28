@@ -17,7 +17,7 @@ Free in your browser, on a phone (best in landscape) or a computer, no download.
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays, a Solo | Party switch at the top with Solo picked: four big cards, each in its mode's colour (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids and the Spire (a little tower with an arrow up), each with its mode's colour on its icon.">
+<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays, a Solo | Party switch at the top with Solo picked: four big cards, each in its mode's color (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids and the Spire (a little tower with an arrow up), each with its mode's color on its icon.">
 <br><b>One tap to play</b><br>
 PLAY opens every mode at once, Solo or with your Party. Solo: Quick Match, 2v2 and free-for-all (bots fill empty seats), Roulette, then bots, practice, raids and the Spire. Party: a duel with your friend, 2v2 (just two of you? bots take the other side), free-for-all (two of you get two bots; three choose just you or a bot), Roulette (two or three of you? play it just you, a 1v1 or a three-way brawl, or let bots fill in), raids, the Spire and Rooms. Alone? Invite friends, or Find players: open your party to everyone with what you want to play, a mode, a raid or the Spire, and whoever joins hangs out with you in the Lobby until you hit PLAY. Rooms lists those parties and the rooms players opened: see who hosts, what they play and the free seats, and hop in. Or open a room of your own, with a password if you like.
 </td>
@@ -41,7 +41,7 @@ Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts,
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close, and every health bar wears its team's colour, blue for yours and red for theirs.">
+<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close, and every health bar wears its team's color, blue for yours and red for theirs.">
 <br><b>2v2 teams</b><br>
 Team up with a friend: partners who stick close hit harder. Searching alone? Bots fill the empty seats.
 </td>
@@ -65,14 +65,14 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons round the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
+<img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons around the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
 <br><b>The Plaza</b><br>
-A hangout for up to 50 players: bounce pads, Orb Ball two against two (bots in football kits fill in for missing friends), a dash track, a photo spot, emotes, gift boxes and daily quests.
+A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (and now and then a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests.
 </td>
 <td valign="top">
 <img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 5,500 coins each, and a Buy button.">
 <br><b>Shop and Wardrobe</b><br>
-Hundreds of skins in five rarities, all for coins, and you earn those by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop.
+Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop.
 </td>
 </tr>
 <tr>

@@ -1,6 +1,7 @@
 import type { RaidLoadout } from "./raid.js";
 import type { RaidBossId } from "./raid-roster.js";
 import type { PetSpecies } from "./pets.js";
+import type { PlazaFishPaid, PlazaFishPrize } from "./plaza-fish-prizes.js";
 
 /**
  * The new Plaza (hub redesign phase 3): a 2700 × 1700 painted playground with
@@ -746,8 +747,8 @@ export const PLAZA_BENCHES: readonly { x: number; y: number }[] = [
 ];
 /**
  * Things by the fishing dock (drawn by the client: gfx rodRack, bucket,
- * tackleBox, reeds, rowboat). `r`: a footprint nobody walks through (reeds stand on
- * the pond's rim, which nobody walks on anyway).
+ * tackleBox, reeds, rowboat). `r`: a footprint nobody walks through (reeds stand in
+ * the pond's shallows, where nobody walks anyway).
  */
 export const PLAZA_DECOR: readonly {
   x: number;
@@ -770,9 +771,9 @@ export const PLAZA_DECOR: readonly {
   { x: 1745, y: 1500, kind: "rowboat", r: 50, sy: 2.4 },
   { x: 1914, y: 1500, kind: "tackle", r: 18 },
   { x: 1952, y: 1494, kind: "bucket", r: 12 },
-  { x: 1992, y: 1520, kind: "reeds", r: 0, seed: 1 },
-  { x: 2036, y: 1556, kind: "reeds", r: 0, seed: 2 },
-  { x: 1996, y: 1350, kind: "reeds", r: 0, seed: 3 },
+  { x: 2064, y: 1519, kind: "reeds", r: 0, seed: 1 },
+  { x: 2104, y: 1534, kind: "reeds", r: 0, seed: 2 },
+  { x: 2184, y: 1345, kind: "reeds", r: 0, seed: 3 },
   // Volt Boba: its chalkboard (what it gives, for free) and a café table in
   // the shade, south of the truck, just off the paths.
   // (Wider since its board grew to fit its words: its legs stand ±30 px.)
@@ -793,6 +794,8 @@ export const PLAZA_DECOR: readonly {
 const SCATTER = scatter();
 /** Benches, decor and lamps, as round footprints scattered scenery keeps clear of. */
 const FIXTURES = [
+  // The grass above the path's end, kept open: the way to the pond.
+  { x: 1996, y: 1350, size: 70 },
   ...PLAZA_BENCHES.map((b) => ({ x: b.x, y: b.y, size: 100 })),
   ...PLAZA_DECOR.map((d) => ({
     x: d.x,
@@ -1413,11 +1416,10 @@ export function orbHeight(ms: number) {
 }
 
 /* ---------- Plaza today: daily quests paid in shop coins (the database's
-   arena_plaza_quests(), migration 20261120120000_raise_plaza_quest_coins) ---------- */
+   arena_plaza_quests(), migration 20261225120000_plaza_goal_thirty) ---------- */
 export const PLAZA_QUESTS = [
-  // An even 100 coins a day, weighted by effort (migration
-  // 20261121180000_plaza_quests_hundred, docs/plaza-economy.md).
-  { id: "goal", text: "Score a goal on the pitch", max: 1, coins: 15 },
+  // 115 coins a day in all, weighted by effort (docs/plaza-economy.md).
+  { id: "goal", text: "Score a goal on the pitch", max: 1, coins: 30 },
   { id: "lap", text: "Run 3 laps in a row in 30 s", max: 1, coins: 20 },
   { id: "cheers", text: "15 cheers on the runway", max: 15, coins: 10 },
   { id: "orbs", text: "Catch 10 falling orbs", max: 10, coins: 20 },
@@ -1627,300 +1629,11 @@ export const PLAZA_FISHING = {
     y: PLAZA_POND.y + 4,
   },
 } as const;
-/** How common each rarity is (relative weight per fish) and its colour. */
-/** `firstCoins`: shop coins for the first catch of each fish of that
- * rarity, once per player (the database caps one at PLAZA_FISH_FIRST_MAX). */
-export const PLAZA_FISH_RARITY = {
-  common: { name: "Common", weight: 30, color: "#b9c4d6", firstCoins: 5 },
-  uncommon: { name: "Uncommon", weight: 14, color: "#6fdc8c", firstCoins: 10 },
-  rare: { name: "Rare", weight: 5, color: "#5fb3ff", firstCoins: 25 },
-  legendary: { name: "Legendary", weight: 1, color: "#ffc83d", firstCoins: 50 },
-} as const;
-/** The most a first catch pays (migration 20261120180000_plaza_fishing). */
-export const PLAZA_FISH_FIRST_MAX = 50;
-/** The title for catching every fish in the Fish book (the same migration). */
-export const PLAZA_FISH_TITLE = {
-  name: "Master Angler",
-  description: "Catch every fish in the Plaza pond's Fish book.",
-  color: "#5fb3ff",
-} as const;
-export type PlazaFishRarity = keyof typeof PLAZA_FISH_RARITY;
-export interface PlazaFish {
-  id: string;
-  name: string;
-  /** The element it is themed on. */
-  element: string;
-  rarity: PlazaFishRarity;
-  /** Only bites at this time of day (the player's own clock); any time if unset. */
-  time?: "day" | "night";
-  /** Body and fin colours (the Fish book and the catch). */
-  color: string;
-  fin: string;
-  /** How it is drawn: its body (PLAZA_FISH_SHAPES) and its markings. */
-  shape: PlazaFishShape;
-  mark: PlazaFishMark;
-}
-/** Body shapes the browser knows how to draw (plaza-fish-art.ts). */
-export const PLAZA_FISH_SHAPES = [
-  "minnow",
-  "guppy",
-  "carp",
-  "perch",
-  "eel",
-  "koi",
-  "catfish",
-  "betta",
-  "angel",
-  "lantern",
-  "sturgeon",
-  "trout",
-  "puffer",
-  "ray",
-  "marlin",
-] as const;
-export type PlazaFishShape = (typeof PLAZA_FISH_SHAPES)[number];
-/** Markings over the body. */
-export type PlazaFishMark =
-  "lateral" | "bars" | "spots" | "scales" | "zigzag" | "sparkle";
-/**
- * The pond's fish, in Fish book order. Add a fish here and it bites, shows
- * in the book and is recorded: the database only checks the id's shape.
- * Ids are kept for good once shipped (players' books store them).
- */
-export const PLAZA_FISH: readonly PlazaFish[] = [
-  {
-    id: "ember-minnow",
-    name: "Ember Minnow",
-    element: "Fire",
-    rarity: "common",
-    color: "#ff7a45",
-    fin: "#ffd65b",
-    shape: "minnow",
-    mark: "lateral",
-  },
-  {
-    id: "tide-guppy",
-    name: "Tide Guppy",
-    element: "Water",
-    rarity: "common",
-    color: "#4fb3ff",
-    fin: "#bfe8ff",
-    shape: "guppy",
-    mark: "spots",
-  },
-  {
-    id: "pebble-carp",
-    name: "Pebble Carp",
-    element: "Earth",
-    rarity: "common",
-    color: "#b08a5a",
-    fin: "#e3c99a",
-    shape: "carp",
-    mark: "scales",
-  },
-  {
-    id: "reed-perch",
-    name: "Reed Perch",
-    element: "Nature",
-    rarity: "common",
-    color: "#6fbf4a",
-    fin: "#d4f59a",
-    shape: "perch",
-    mark: "bars",
-  },
-  {
-    id: "volt-shiner",
-    name: "Volt Shiner",
-    element: "Electric",
-    rarity: "common",
-    color: "#ffd84a",
-    fin: "#5fb3ff",
-    shape: "trout",
-    mark: "lateral",
-  },
-  {
-    id: "dawn-dace",
-    name: "Dawn Dace",
-    element: "Light",
-    rarity: "common",
-    time: "day",
-    color: "#ffc98a",
-    fin: "#fff1b0",
-    shape: "minnow",
-    mark: "scales",
-  },
-  {
-    id: "dusk-loach",
-    name: "Dusk Loach",
-    element: "Shadow",
-    rarity: "common",
-    time: "night",
-    color: "#6b5a8a",
-    fin: "#b99bff",
-    shape: "eel",
-    mark: "bars",
-  },
-  {
-    id: "dream-darter",
-    name: "Dream Darter",
-    element: "Psychic",
-    rarity: "common",
-    color: "#e48bd8",
-    fin: "#ffd0f4",
-    shape: "perch",
-    mark: "spots",
-  },
-  {
-    id: "zap-eel",
-    name: "Zap Eel",
-    element: "Electric",
-    rarity: "uncommon",
-    color: "#ffd84a",
-    fin: "#fff3a8",
-    shape: "eel",
-    mark: "zigzag",
-  },
-  {
-    id: "sunscale-koi",
-    name: "Sunscale Koi",
-    element: "Light",
-    rarity: "uncommon",
-    time: "day",
-    color: "#fff1c2",
-    fin: "#ff9f43",
-    shape: "koi",
-    mark: "spots",
-  },
-  {
-    id: "gloom-catfish",
-    name: "Gloom Catfish",
-    element: "Shadow",
-    rarity: "uncommon",
-    time: "night",
-    color: "#5a4a7a",
-    fin: "#a48bd6",
-    shape: "catfish",
-    mark: "spots",
-  },
-  {
-    id: "bubble-puffer",
-    name: "Bubble Puffer",
-    element: "Water",
-    rarity: "uncommon",
-    color: "#7fd3ff",
-    fin: "#ffffff",
-    shape: "puffer",
-    mark: "spots",
-  },
-  {
-    id: "rust-trout",
-    name: "Rust Trout",
-    element: "Earth",
-    rarity: "uncommon",
-    color: "#c9774a",
-    fin: "#ffcf8a",
-    shape: "trout",
-    mark: "spots",
-  },
-  {
-    id: "thorn-puffer",
-    name: "Thorn Puffer",
-    element: "Nature",
-    rarity: "uncommon",
-    color: "#7fcf5a",
-    fin: "#e8ff9a",
-    shape: "puffer",
-    mark: "bars",
-  },
-  {
-    id: "glow-tetra",
-    name: "Glow Tetra",
-    element: "Aura",
-    rarity: "uncommon",
-    time: "night",
-    color: "#5fe0c8",
-    fin: "#fff5a0",
-    shape: "guppy",
-    mark: "lateral",
-  },
-  {
-    id: "mindfin-betta",
-    name: "Mindfin Betta",
-    element: "Psychic",
-    rarity: "rare",
-    color: "#ff6fae",
-    fin: "#c47dff",
-    shape: "betta",
-    mark: "scales",
-  },
-  {
-    id: "aura-angelfish",
-    name: "Aura Angelfish",
-    element: "Aura",
-    rarity: "rare",
-    color: "#7fe7ff",
-    fin: "#e8fbff",
-    shape: "angel",
-    mark: "bars",
-  },
-  {
-    id: "moon-lanternfish",
-    name: "Moon Lanternfish",
-    element: "Shadow",
-    rarity: "rare",
-    time: "night",
-    color: "#2f3a6a",
-    fin: "#ffe58f",
-    shape: "lantern",
-    mark: "sparkle",
-  },
-  {
-    id: "tidal-ray",
-    name: "Tidal Ray",
-    element: "Water",
-    rarity: "rare",
-    color: "#3f8fd0",
-    fin: "#bfe8ff",
-    shape: "ray",
-    mark: "spots",
-  },
-  {
-    id: "storm-ray",
-    name: "Storm Ray",
-    element: "Electric",
-    rarity: "rare",
-    time: "night",
-    color: "#2e3a7a",
-    fin: "#ffe25a",
-    shape: "ray",
-    mark: "zigzag",
-  },
-  {
-    id: "starlight-sturgeon",
-    name: "Starlight Sturgeon",
-    element: "Light",
-    rarity: "legendary",
-    time: "night",
-    color: "#1e2a5a",
-    fin: "#fff6c8",
-    shape: "sturgeon",
-    mark: "sparkle",
-  },
-  {
-    id: "solar-marlin",
-    name: "Solar Marlin",
-    element: "Fire",
-    rarity: "legendary",
-    time: "day",
-    color: "#ff7a2e",
-    fin: "#ffd65b",
-    shape: "marlin",
-    mark: "sparkle",
-  },
-];
-export const PLAZA_FISH_BY_ID: Record<string, PlazaFish> = Object.fromEntries(
-  PLAZA_FISH.map((f) => [f.id, f]),
-);
+/* The fish themselves (table, rarities, odds), what a catch may bring, and
+ * the titles they earn. */
+export * from "./plaza-fish.js";
+export * from "./plaza-fish-prizes.js";
+export * from "./plaza-fish-titles.js";
 /**
  * The time of day on the player's own clock (0 = midnight .. 1), from server
  * time and the browser's UTC offset (Date#getTimezoneOffset, minutes): the
@@ -1936,23 +1649,6 @@ export function plazaTimeOfDay(now: number, tzOffsetMin = 0) {
 }
 /** Night (the Plaza's night grading past half): 18:00 to 06:00. */
 export const plazaIsNight = (tod: number) => tod >= 0.75 || tod < 0.25;
-/** The fish that can bite now. */
-export const plazaFishFor = (night: boolean) =>
-  PLAZA_FISH.filter((f) => !f.time || f.time === (night ? "night" : "day"));
-/** Which fish bites, for a random number `r` in [0, 1): by rarity weight. */
-export function plazaFishPick(r: number, night: boolean): PlazaFish {
-  const pool = plazaFishFor(night),
-    total = pool.reduce((s, f) => s + PLAZA_FISH_RARITY[f.rarity].weight, 0);
-  let left = Math.min(Math.max(r, 0), 0.999999) * total;
-  for (const f of pool) {
-    left -= PLAZA_FISH_RARITY[f.rarity].weight;
-    if (left < 0) return f;
-  }
-  return pool[pool.length - 1];
-}
-/** What the server tells the angler (socket "plaza-fish"). */
-export type PlazaFishNote =
-  { state: "bite" } | { state: "gone"; why: "late" | "moved" };
 
 /* ---------- pair emotes ---------- */
 /**
@@ -2225,18 +1921,30 @@ export interface PlazaState {
 export interface PlazaPitchState {
   /** The match's moment, less that of your own body in `ack` (ms, ±10). */
   at: number;
-  /** Your side once you play: 0 blue (attacks right), 1 red. */
-  side: 0 | 1 | null;
-  /** [id, side, waiting at the touchline (1) or playing (0), x, y, its
-   * stick x and y, seconds until it may shoot again]. */
-  bots: [number, 0 | 1, 0 | 1, number, number, number, number, number][];
-  /** The other players at the pitch: [id, side (-1 none yet), ball rules]. */
-  players: [number, 0 | 1 | -1, 1 | 2][];
+  /** Always null now, and the same in `bots` and `players` below: people had
+   * a side, and bots a bench, for a day (25 Dec 2026), and a page left open
+   * since then still reads them. */
+  side: null;
+  /** Goals you have scored this visit. */
+  goals: number;
+  /** [id, side (0 blue, attacks right; 1 red), 0 (1: benched, which only a
+   * server from that day says), x, y, its stick x and y, seconds until it may
+   * shoot again, keeps its goal (1), its job (PITCH_JOB) and for how much
+   * longer it keeps that (ms): an older server doesn't say those two]. */
+  bots: [
+    ...[number, 0 | 1, 0 | 1, number, number, number, number, number, 0 | 1],
+    job?: number,
+    kept?: number,
+  ][];
+  /** The other players at the pitch: [id, -1, ball rules, their goals this
+   * visit]. */
+  players: [number, -1, 1 | 2, number][];
   /** Who touched the ball last (0 nobody), who just shot it and for how much
    * longer they can't touch it (ms). */
   last: number;
   shy?: [number, number];
-  /** Until the bots think again (ms), and the shots they have taken. */
+  /** Until the bots think again (ms; for a browser that knows an older way
+   * of thinking: until they shoot), and the shots they have taken. */
   think: number;
   shots: number;
 }
@@ -2258,10 +1966,18 @@ export interface PlazaProgress {
   orbsToday: number;
   /** Catches that counted today (PLAZA_FISHING.perDay; older servers: none). */
   fishToday?: number;
+  /** Void Shards from fish today, the ones paid as coins too
+   * (PLAZA_FISH_PRIZE.perDay.shard; older databases: none). */
+  fishShards?: number;
   /** The Fish book: counted catches of each fish ever caught, by id. */
   fishBook?: Record<string, number>;
-  /** Has the Fish book's title (PLAZA_FISH_TITLE). */
+  /** Has the first Fish book's title (PLAZA_FISH_TITLE); what apps 1.0 to
+   * 1.2 read. */
   fishTitle?: boolean;
+  /** The Fish book's titles held, by name (PLAZA_FISH_TITLES). */
+  fishTitles?: string[];
+  /** The prize paid with the catch just recorded, if one was. */
+  fishPrize?: PlazaFishPaid;
   /** Gift boxes still to toss today (PLAZA_GIFT; older databases: none). */
   gifts?: number;
   /** Orbs others caught from your boxes today (PLAZA_GIFT.thanksEvery). */
@@ -2291,10 +2007,16 @@ export interface PlazaRecord {
   run?: number;
   /** Cheers so far today. */
   n?: number;
-  /** Fish: coins for a first catch of this fish (paid once), and how many
-   * fish the book holds (catching them all earns PLAZA_FISH_TITLE). */
+  /** Fish: coins for a first catch of this fish (paid once). */
   coins?: number;
-  bookSize?: number;
+  /** Fish: this catch's own id: the same catch sent again changes nothing. */
+  receipt?: string;
+  /** Fish: the prize the server rolled for it (plazaFishPrize), and the
+   * champion being played, whose bar takes a shard. */
+  prize?: PlazaFishPrize;
+  character?: string;
+  /** Fish: landed without the line leaving the green (PLAZA_FISH_TITLES). */
+  perfect?: boolean;
   /** Fish: a Rare or Legendary one, which earns a gift box (PLAZA_GIFT). */
   gift?: boolean;
   /** Orbs: an Orb Shower's (its 10th that counts earns a gift box). */

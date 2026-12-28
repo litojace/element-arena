@@ -37,8 +37,11 @@ export function sceneFighters(s: Snapshot) {
 /** A fighter whose rig the battle draws. */
 export type LookedFighter = Pick<
   Fighter,
-  "id" | "character" | "championLooks" | "raidBoss"
+  "id" | "character" | "championLooks" | "raidBoss" | "body"
 >;
+/** A champion's own rig, pet and ground: not a boss, nor a story's body. */
+export const drawnAsChampion = (p: Pick<Fighter, "raidBoss" | "body">) =>
+  !p.raidBoss && !p.body;
 /** The Shop skin a fighter's rig wears (as its pose does), or none. */
 export function lookOf(p: Pick<Fighter, "character" | "championLooks">) {
   return p.championLooks?.[p.character] ?? null;
@@ -47,12 +50,13 @@ export function lookOf(p: Pick<Fighter, "character" | "championLooks">) {
  * The looks a battle draws: sceneFighters, each in its skin. Not a raid
  * boss's seat: the boss is drawn from its own art (a seat on "terradon",
  * apps/server/src/raid.ts), and its rig was 68 textures, 4.2 MB, in every
- * raid that nothing showed (26 Nov 2026).
+ * raid that nothing showed (26 Nov 2026). Nor a story's body that isn't a
+ * champion (story/bodies/).
  */
 export function sceneLooks(s: Snapshot): FighterLook[] {
   return [
     ...s.players
-      .filter((p) => !p.raidBoss)
+      .filter(drawnAsChampion)
       .map((p) => ({ character: p.character, look: lookOf(p) })),
     // A Spire climb's Echoes appear mid-fight, in the champion's own look.
     ...(s.raid?.spire?.roster ?? []).map((character) => ({
@@ -72,6 +76,15 @@ export const soundedChampions = (s: Snapshot) => [
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
 }
+type Blow = Pick<Snapshot["events"][number], "source" | "owner">;
+/** Who dealt a blow: a hit names them as its source, never as its owner. */
+export const dealerOf = (hit: Blow, fighters: readonly Fighter[] = []) =>
+  fighters.find((p) => p.id === (hit.source ?? hit.owner));
+/** A blow's skill colour, by who dealt it. */
+export function hitSkillColor(hit: Blow, fighters?: readonly Fighter[]) {
+  const by = dealerOf(hit, fighters);
+  return by && skillColorOf(by);
+}
 /** Floors are baked at 2x on dense screens so they stay sharp when zoomed. */
 /**
  * Depth for things standing on the court: a narrow band around the rigs'
@@ -83,7 +96,7 @@ export function fighterDepth(y: number) {
 }
 /**
  * Floor (and court block) pixels per world pixel: the battle canvas's own
- * density, in quarter steps. A phone's camera zooms in at most 1.65× on a
+ * density, in quarter steps. A phone's camera zooms in at most 1.2× (PHONE_PVP_ZOOM) on a
  * screen at most ~930 CSS px wide, so the court never needs more texels than
  * that; a flat 2× cost an iPhone two 23 MB copies of a 3200×1800 floor.
  */

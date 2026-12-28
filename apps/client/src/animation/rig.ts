@@ -12,6 +12,7 @@ import {
 } from "../creature-profile";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import { turnAbout, type Point } from "./turn-about";
 import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -77,7 +78,7 @@ import { stillSkinPiece } from "../skins/still-skin-piece";
 import {
   restOffFace,
   runUp,
-  stillHold,
+  STILL_AT_MS,
   type Chance,
 } from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
@@ -256,6 +257,9 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/** Where a layer drawn in world coordinates stands. */
+const WORLD: Point = { x: 0, y: 0 };
+
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 /** When one just come on screen first tilts its head. */
@@ -266,6 +270,12 @@ const UNSEEN_MS = 1000;
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
+  /** How much of its name and bar its skin's scene lets show this frame. */
+  plateSeen = 1;
+  /** How large its skin's own scene is drawn (FxContext.sceneSize). */
+  sceneSize = 1;
+  /** How long the fight has been on, seconds. */
+  private fightingFor = 0;
   /** Keeps each wash and light right over its part. */
   private readonly twins: TwinOrder;
   private images = new Map<Part, Phaser.GameObjects.Image>();
@@ -345,7 +355,6 @@ export class FighterRig {
   /** What the skin shed, held still, by look and facing (heldSparks). */
   private held = new Map<string, Particle[]>();
   /** Which of them it holds now. */
-  private holding = "";
   /** Its face at the moment held, which they keep off (restOffFace). */
   private heldFace?: Box;
   /** Where its head is as it holds still, for a piece round it. */
@@ -438,6 +447,10 @@ export class FighterRig {
       rigKey(this.character, dir, part, this.layersSuffix),
     );
   }
+  /** A part's picture, just rendered: a comic lays sunglasses over the eyes. */
+  picture(part: Part) {
+    return this.images.get(part);
+  }
   trigger(
     state: AnimationState,
     now: number,
@@ -480,6 +493,17 @@ export class FighterRig {
     });
     this.moment.setDepth(depth);
     this.skinMoment.setDepth(depth);
+  }
+  /**
+   * Turn the whole fighter, just rendered, by `angle` radians about a point
+   * of the world: its body and every effect layer with it (a comic's
+   * sleeper lying down, a halo still round its head). After each render().
+   */
+  turn(pivot: Point, angle: number) {
+    turnAbout(this.root, this.root, pivot, angle);
+    for (const layer of [this.under, this.halo, this.effects])
+      turnAbout(layer, WORLD, pivot, angle);
+    this.rings?.turn(pivot, angle);
   }
   destroy() {
     this.root.destroy(true);
@@ -1204,6 +1228,15 @@ export class FighterRig {
           2 * inner - armR.rotation,
         );
     }
+    if (pose.reach) armR.rotation += pose.reach;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
+    }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {
@@ -1438,10 +1471,6 @@ export class FighterRig {
     ground: number,
     dir: Facing,
   ) {
-    // A stage's Ultimate button (the menus' one frame): the skin's own
-    // strike, held. A fight's ultimates have their still art of their own.
-    const ultimate = !!pose.oneFrame && state === "skill3";
-    const hold = stillHold(pose.skin?.skin, ultimate);
     const draw = (now: number, dt: number) =>
       this.drawEffects(
         pose,
@@ -1452,25 +1481,24 @@ export class FighterRig {
         now,
         dt,
         0,
-        hold.casts(now, dt) ? 0.3 : 0,
-        ultimate ? 3 : -1,
+        0,
+        -1,
         false,
         false,
         dir,
         true,
       );
-    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}:${ultimate}`;
+    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}`;
     let sparks = this.held.get(key);
-    // What it sheds is run this once until some is in the air; an ultimate
-    // goes off again each time, since standing makes its effects forget it.
-    if (!sparks || (ultimate && key !== this.holding)) {
+    // What it sheds is run this once until some is in the air.
+    if (!sparks) {
       this.particles = [];
       runUp((now, dt, chance) => {
         this.runningUp = chance;
         draw(now, dt);
-      }, hold.at);
+      });
       this.runningUp = undefined;
-      sparks ??= restOffFace(this.particles, this.heldFace).map((p) => ({
+      sparks = restOffFace(this.particles, this.heldFace).map((p) => ({
         ...p,
         x: p.x - x,
         y: p.y - y,
@@ -1482,8 +1510,7 @@ export class FighterRig {
       this.rings?.begin();
     }
     this.particles = sparks.map((p) => ({ ...p, x: p.x + x, y: p.y + y }));
-    this.holding = key;
-    draw(hold.at, 0);
+    draw(STILL_AT_MS, 0);
     this.particles = [];
   }
 
@@ -1933,6 +1960,11 @@ export class FighterRig {
       });
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
+    // A still scene past the name fades it by as much as it shows itself.
+    this.plateSeen = this.skinMoment.piece?.piece.overPlate
+      ? 1 - this.skinMoment.lit
+      : 1;
+    this.fightingFor = pose.fighting ? this.fightingFor + dt : 0;
     if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
@@ -1959,6 +1991,8 @@ export class FighterRig {
         greeting: state === "wave" && this.fxState !== "wave",
         celebrating: state === "victory" && this.fxState !== "victory",
         sceneOut: wornIn(state, pose) ? "worn" : undefined,
+        sceneSize: this.sceneSize,
+        fighting: this.fightingFor,
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
@@ -1972,6 +2006,7 @@ export class FighterRig {
         noGround: pose.skinGround === false,
         scene: this.worn,
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
+        showPlate: (seen) => (this.plateSeen = seen),
       };
       if (held) {
         this.heldFace = faceOf(fx);
@@ -2029,17 +2064,12 @@ export class FighterRig {
       );
     if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
-        front,
         behind,
-        (p) => this.emit(p),
-        (rate, d) => this.chance(rate, d),
         pose.look.victory,
         x,
         floor,
         sc,
         t,
-        dt,
-        this.fxState !== "victory",
         this.groundFlat,
         pose.plain,
       );

@@ -120,6 +120,8 @@ import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
 import { openFriendCard } from "./screens/friend-card";
+import { friendLevels, loadFriendsMet } from "./story/friends-met";
+import { storyScreensAllowed } from "./story/story-flag";
 import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
@@ -133,7 +135,7 @@ import {
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
-import { ApiProblem, problemLine } from "./net/api-problem";
+import { ApiProblem, isSuspended, problemLine } from "./net/api-problem";
 import { askApi } from "./net/api-request";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
@@ -509,7 +511,9 @@ export class AccountUI {
   }
   /** The fresh profile couldn't load: nothing from the copy stays. */
   private dropCopy() {
-    if (!this.fromCopy) return;
+    if (this.fromCopy) this.dropProfile();
+  }
+  private dropProfile() {
     this.fromCopy = false;
     this.#account = null;
     this.#economy = undefined;
@@ -518,6 +522,12 @@ export class AccountUI {
     this.spireProgress = null;
     this.#avatar = null;
     this.#savedFighter = undefined;
+  }
+  /** The server refused this account: it is suspended (suspended-gate.ts). */
+  suspended = false;
+  /** Signed in with a guest pass, as the login says (no profile needed). */
+  get guestSession() {
+    return !!this.session?.user?.is_anonymous;
   }
   /** Counts this device's picks, so a slow answer never undoes a new one. */
   private fighterPicks = 0;
@@ -611,13 +621,20 @@ export class AccountUI {
     // profile, re-rendering the menu and reconnecting the game socket.
     if (
       session &&
-      isQuietRefresh(this.session, session, !!this.account, force)
+      isQuietRefresh(
+        this.session,
+        session,
+        // The suspended screen stays as it is too, with what is typed in it.
+        !!this.account || this.suspended,
+        force,
+      )
     ) {
       this.session = session;
       this.hooks.onToken(session.access_token);
       return;
     }
     const version = ++this.generation;
+    this.suspended = false;
     // A fresh load of the profile (a login, the server saying the account
     // changed, after an equip…) asks the server for everything again.
     this.forgetCopies();
@@ -778,19 +795,26 @@ export class AccountUI {
         // Without the fresh account the saved copy goes too: the front door
         // offers to try again, as it always has. A refused login also
         // forgets it on this device.
-        if (!freshAccount) {
+        this.suspended = isSuspended(error);
+        if (this.suspended) {
+          // Also one suspended while playing, whose profile was loaded.
+          this.dropProfile();
+          forgetProfileCopy();
+        } else if (!freshAccount) {
           this.dropCopy();
           const status = (error as { status?: number } | null)?.status;
           if (status === 401 || status === 403 || status === 404)
             forgetProfileCopy();
         }
-        this.hooks.notify(
-          problemLine(
-            error,
-            "loading the account",
-            t("welcome.auth.profileFailed"),
-          ),
-        );
+        // The suspended screen says it itself.
+        if (!this.suspended)
+          this.hooks.notify(
+            problemLine(
+              error,
+              "loading the account",
+              t("welcome.auth.profileFailed"),
+            ),
+          );
       } finally {
         // No account (refused, offline, another sign-in began): nothing to
         // wait for.
@@ -1359,6 +1383,31 @@ export class AccountUI {
     storage.removeItem(storageKey);
     resetFounder();
     await this.setSession(null);
+  }
+  /**
+   * Delete the account that is signed in, for good: the server deletes the
+   * login and everything that's yours (and revokes Sign in with Apple when
+   * it kept the app's token). `purchasesLost`: the player was told that a
+   * store purchase goes with it; the server refuses with 409 when they
+   * weren't.
+   */
+  async deleteAccount(purchasesLost: boolean) {
+    const apple = !!this.session?.user.identities?.some(
+      (i) => i.provider === "apple",
+    );
+    const reply = (await this.api("/api/account/delete", {
+      confirm: true,
+      purchasesLost: purchasesLost || undefined,
+    })) as { appleRevoked?: boolean };
+    this.confirmedGuestLogout = false;
+    await this.signOutHere(true);
+    this.hooks.notify(
+      reply.appleRevoked
+        ? "Your account and its data are deleted, and Sign in with Apple is disconnected. Thanks for playing."
+        : apple
+          ? "Your account and its data are deleted. To also disconnect Sign in with Apple, open your Apple Account settings, Sign in with Apple, and remove TussleTails."
+          : "Your account and its data are deleted. Thanks for playing.",
+    );
   }
   showAuth(mode: "login" | "signup" | "forgot" | "reset") {
     const copy = {
@@ -2194,10 +2243,11 @@ export class AccountUI {
     };
   }
   /**
-   * Wear an owned title by its name (Equip all on a pack): its id from the
-   * account, read again once if the grant is newer than our copy.
+   * Wear an owned title by its name (Equip all on a pack, the Plaza's Fish
+   * book): its id from the account, read again once if the grant is newer
+   * than our copy.
    */
-  private async wearTitleNamed(name: string) {
+  async wearTitleNamed(name: string) {
     const find = () => this.account?.ownedTitles.find((x) => x.name === name);
     if (!find()) await this.refresh();
     const title = find();
@@ -2424,6 +2474,7 @@ export class AccountUI {
             email: this.session?.user.email ?? undefined,
             fighter: this.hooks.selectedCharacter?.() ?? "voltkit",
             avatar: this.avatar,
+            friends: friendLevels(a.id),
             canUsePhoto: this.canUsePhoto(),
             look: this.raidLook,
             clears: this.raidClears,
@@ -2485,29 +2536,13 @@ export class AccountUI {
         deleteAccount: async () => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
-          const apple = !!this.session?.user.identities?.some(
-            (i) => i.provider === "apple",
-          );
-          // The server deletes the login and everything that's yours (and
-          // revokes Sign in with Apple when it kept the app's token).
           // The server asks again when the account owns the Founder pack
           // and the form didn't say so: the form then shows the warning.
-          const purchasesLost = founderState().status?.owned || undefined;
-          const reply = (await this.api("/api/account/delete", {
-            confirm: true,
-            purchasesLost,
-          }).catch(async (error: { status?: number }) => {
-            if (error.status === 409) await loadFounder(this.founderDeps());
-            throw error;
-          })) as { appleRevoked?: boolean };
-          this.confirmedGuestLogout = false;
-          await this.signOutHere(true);
-          this.hooks.notify(
-            reply.appleRevoked
-              ? "Your account and its data are deleted, and Sign in with Apple is disconnected. Thanks for playing."
-              : apple
-                ? "Your account and its data are deleted. To also disconnect Sign in with Apple, open your Apple Account settings, Sign in with Apple, and remove TussleTails."
-                : "Your account and its data are deleted. Thanks for playing.",
+          await this.deleteAccount(!!founderState().status?.owned).catch(
+            async (error: { status?: number }) => {
+              if (error.status === 409) await loadFounder(this.founderDeps());
+              throw error;
+            },
           );
         },
         retry: () => this.loadProfile(accountId),
@@ -2527,6 +2562,10 @@ export class AccountUI {
         this.profileScreen?.refresh(),
       );
     }
+    if (storyScreensAllowed())
+      void loadFriendsMet(accountId, (path) => this.api(path)).then(() =>
+        this.profileScreen?.refresh(),
+      );
     // Whether the account owns a store purchase, for the delete warning.
     void loadFounder(this.founderDeps()).then(() =>
       this.profileScreen?.refresh(),
@@ -3122,7 +3161,9 @@ export function shardsGained(
       t(
         x.have >= MYTHIC_SHARDS.need
           ? "welcome.shards.ready"
-          : "welcome.shards.gained",
+          : x.got === 1
+            ? "welcome.shards.gainedOne"
+            : "welcome.shards.gained",
         {
           got: x.got,
           fighter: CHARACTERS[x.c].name,

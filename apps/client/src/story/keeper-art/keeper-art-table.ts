@@ -19,6 +19,28 @@ export const KEEPER_ART = {
     rig: "boss-cragmuff-rig",
     paint: ["prepaintAtlas", "story"],
   },
+  tidelotl: {
+    key: "tidewyrm:1",
+    rig: "boss-tidelotl-rig",
+    paint: ["prepaintAtlas"],
+  },
+  inkpurr: {
+    key: "gloomshade",
+    rig: "boss-inkpurr-rig",
+    paint: ["prepaintAtlas"],
+  },
+  // (Seen close, in a comic; its raid paints a smaller one.)
+  snoozaku: {
+    key: "somnara:close",
+    rig: "boss-snoozaku-rig",
+    paint: ["prepaintCloseAtlas"],
+  },
+  // (Its close view: the raid paints a smaller one.)
+  prismell: {
+    key: "prismatail:close",
+    rig: "boss-prismell-rig",
+    paint: ["prepaintCloseAtlas"],
+  },
 } satisfies Record<string, KeeperArt>;
 
 export type KeeperArtId = keyof typeof KEEPER_ART;

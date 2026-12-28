@@ -4,11 +4,13 @@
  *
  * A bubble is painted in layers (voices.ts): all the ink of one speaker's
  * joined bubbles, then all their paper, so the two and the tail share one
- * outline. Each part pops in with its own line (story.css).
+ * outline. Each part pops in with its own line (story.css), once: drawn
+ * again, it keeps its moment (keep-moment.ts).
  */
 import { speakerTag } from "../cast";
 import type { ComicBubble } from "../comic-types";
 import { el } from "../panel-nodes";
+import { keepMoment } from "./keep-moment";
 import type { Oval } from "./oval";
 import { burstPath, longer, ovalPath, tailPath } from "./outline";
 import { SVG } from "./panel-bubbles";
@@ -122,12 +124,23 @@ function letter(node: HTMLElement, bubble: Bubble, timing: Timing) {
   );
 }
 
+/** Draw a panel's bubbles, or draw them again (another size, other fonts):
+ *  those already said stay, and one on its way in goes on coming. */
 export function drawBubbles(
   layer: HTMLElement,
   said: readonly ComicBubble[],
   bubbles: readonly Bubble[],
 ) {
   const drawing = layer.querySelector("svg")!;
+  keepMoment(drawing, () => draw(drawing, layer, said, bubbles));
+}
+
+function draw(
+  drawing: SVGSVGElement,
+  layer: HTMLElement,
+  said: readonly ComicBubble[],
+  bubbles: readonly Bubble[],
+) {
   const nodes = layer.querySelectorAll<HTMLElement>(".sc-bubble");
   drawing.replaceChildren();
   let groups: SVGGElement[] = [];

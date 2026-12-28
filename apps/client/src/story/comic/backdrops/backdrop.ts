@@ -43,6 +43,9 @@ export interface ScenePiece extends PictureTiming {
    * scene at every panel size, which a prop (placed by the panel) can't.
    */
   box?: SceneBox;
+  /** In front of who stands in its layer (ComicActor.layer): the side of the
+   *  boat they sit in. */
+  front?: true;
   /**
    * What its pages speak of (the lantern somebody hung up): the bubbles keep
    * off its box as off a face. Only for a small boxed picture. (A prop's:
@@ -64,7 +67,7 @@ export interface SceneBox {
  * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
  * scene is painted at night already, so only its cast is dimmed.
  */
-export type SceneLight = "late" | "dim" | "night" | "moon";
+export type SceneLight = "late" | "dusk" | "dim" | "night" | "moon";
 
 /**
  * A place's perspective, read off its picture before anyone is placed in it

@@ -15,11 +15,11 @@ import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
-import { bubbleProblems } from "./comic-bubble-problems";
-import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
+import {
+  bubblePlaceProblems,
+  bubbleProblemsAtOtherWidths,
+} from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
-import { hiddenOnTheWay } from "./comic-on-the-way";
-import { readingOrderProblems } from "./comic-reading-order";
 
 export type Size = {
   width: number;
@@ -74,11 +74,14 @@ export async function openComic(
   {
     musicOff = false,
     before,
-    /** Done in the Lobby, right before the comic opens. */
+    saved = {},
     inLobby,
   }: {
     musicOff?: boolean;
     before?: () => void;
+    /** The phone's saved settings (localStorage) as the game starts. */
+    saved?: Readonly<Record<string, string>>;
+    /** Done in the Lobby, right before the comic opens. */
     inLobby?: (page: Page) => Promise<unknown>;
   } = {},
 ) {
@@ -94,6 +97,10 @@ export async function openComic(
   if (musicOff)
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   if (before) await page.addInitScript(before);
+  await page.addInitScript((settings) => {
+    for (const [key, value] of Object.entries(settings))
+      localStorage.setItem(key, value);
+  }, saved);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await inLobby?.(page);
@@ -264,10 +271,12 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
-      // A soft one never drifts over a face, from where it starts to where
-      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      // A soft one is never over a face, where it stays (the finale's
+      // Japanese "ひっく" ran over Fawnfare's eye, 24 Dec) or from where it
+      // starts to where it is gone (chapter 2's hum went up over Glacelle's,
+      // 22 Dec).
       for (const sfx of panel.querySelectorAll<HTMLElement>(
-        ".sc-sound.is-drift",
+        ".sc-sound:is(.is-soft, .is-drift)",
       )) {
         const path = driftOf(sfx);
         for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
@@ -289,7 +298,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       // "TÚ" read "TU", 19 Dec).
       for (const tag of panel.querySelectorAll<HTMLElement>(".sc-you")) {
         const fig = panel.querySelector<HTMLCanvasElement>(
-          '.sc-actor[data-who="you"]',
+          '.sc-actor[data-who="you"]:not(.is-silhouette)',
         );
         if (fig) {
           // The painted feet: the last row with solid pixels.
@@ -336,12 +345,17 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             out.push(`lettering breaks inside a word: ${said} (at ${k})`);
         }
       }
-      // A caption clear of the things pinned up under it.
-      for (const c of panel.querySelectorAll(".sc-caption")) {
+      // A caption clear of the things pinned up under it. (One that is on its
+      // way out by then is not under it: chapter 3's yawn rolls past first.)
+      const ms = (e: HTMLElement, name: string, none: number) =>
+        parseFloat(e.style.getPropertyValue(name)) || none;
+      for (const c of panel.querySelectorAll<HTMLElement>(".sc-caption")) {
         const range = document.createRange();
         range.selectNodeContents(c);
         const a = range.getBoundingClientRect();
         for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          const timed = p.closest<HTMLElement>(".sc-timed") ?? p;
+          if (ms(timed, "--go", Infinity) <= ms(c, "--at", 0)) continue;
           const d = R(p);
           if (
             a.left < d.right + 3 &&
@@ -369,8 +383,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
 /**
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
- * fighter, no skin ring). The feet are found in the picture's own pixels:
- * its sparks and the clear room round it reach further than the body.
+ * fighter, no skin ring), unless the panel says it has none (lying down,
+ * afloat). The feet are found in the picture's own pixels: its sparks and
+ * the clear room round it reach further than the body.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
@@ -428,18 +443,23 @@ export function shadowProblems(page: Page) {
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
+      // (Not a shadow of you on a wall.)
       const you = panel.querySelector<HTMLCanvasElement>(
-        '.sc-actor[data-who="you"]',
+        '.sc-actor[data-who="you"]:not(.is-silhouette)',
       );
-      if (!you) return;
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = bodyOf(you);
       if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
       if (!shade) {
-        // A panel with no shadow at all means it: its ground tips.
-        if (panel.querySelector(".sc-shade"))
+        // Not where it has walked off by itself, up a wall; and a panel with
+        // no shadow at all means it: its ground tips.
+        if (
+          panel.querySelector(".sc-shade") &&
+          !panel.querySelector('.is-silhouette[data-who="you"]')
+        )
           out.push(`panel ${i}: no shadow under you`);
         return;
       }
@@ -498,9 +518,7 @@ async function restingShadows(page: Page) {
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await bubbleProblems(page)),
-  ...(await readingOrderProblems(page)),
-  ...(await hiddenOnTheWay(page)),
+  ...(await bubblePlaceProblems(page)),
   ...(await restingShadows(page)),
   ...(await feetProblems(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
@@ -532,10 +550,11 @@ export async function checkEveryPage(
         [],
       );
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
-    // and only the page's console says so.
+    // and only the page's console says so. (A memory and a photo are their
+    // stills: comic-stage.ts, play.)
     await expect(
       page.locator(
-        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory):not(.is-live)",
+        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory, .is-photo, .is-live)",
       ),
       `${name} ${id}: stills only`,
     ).toHaveCount(0);

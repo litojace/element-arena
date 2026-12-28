@@ -1,10 +1,12 @@
 import { bubbleMarkup } from "../../apps/client/src/lobby/bubble-phrases";
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
+import { befriendAll } from "./story-friends";
 import { ISLAND, setInsets } from "./ui-measure";
 import {
   CHAMPION_QUIPS,
   COMMON_QUIPS,
+  FRIEND_QUIPS,
   POKED_QUIPS,
 } from "../../apps/client/src/lobby-quips";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
@@ -186,6 +188,68 @@ async function bubbleFits(page: Page) {
     };
   }, bubble);
 }
+
+test("on a slow phone the line waits for the end of the fighter's own scene", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 568, height: 320 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openLobby(page);
+    await expect(page.locator(art)).toHaveClass(/is-ready/, {
+      timeout: 30_000,
+    });
+    // The Lobby's camera steps back while the scene plays, by the stage's
+    // clock, which counts 250 ms a frame at most (frame-time.ts): in frames of
+    // 380 ms it runs a third behind the wall's. The line came by the wall's,
+    // onto a stage still small, and lay over the rail once it had grown back.
+    const slow = await page.evaluate(
+      async ({ tap, bubble, victory }) => {
+        const figure = document.querySelector("#lobby-fighter")!,
+          line = document.querySelector<HTMLElement>(bubble)!,
+          real = Math.random,
+          picks = [0.99, victory];
+        let spinning = true;
+        const spin = () => {
+          const from = performance.now();
+          while (performance.now() - from < 380);
+          if (spinning) requestAnimationFrame(spin);
+        };
+        Math.random = () => picks.shift() ?? real();
+        document.querySelector<HTMLElement>(tap)!.click();
+        Math.random = real;
+        requestAnimationFrame(spin);
+        let steppedBack = false;
+        while (line.hidden) {
+          steppedBack ||= getComputedStyle(figure).scale !== "none";
+          await new Promise((done) => setTimeout(done));
+        }
+        spinning = false;
+        return { steppedBack, scale: getComputedStyle(figure).scale };
+      },
+      {
+        tap,
+        bubble,
+        victory:
+          (COMMON_QUIPS.findIndex((q) => q.key === "quips.common.thanks") +
+            0.5) /
+          COMMON_QUIPS.length,
+      },
+    );
+    expect(slow.steppedBack, "the camera stepped back").toBe(true);
+    expect(slow.scale, "as the line comes").toBe("none");
+    await settle(page);
+    expect((await bubbleFits(page)).hits).toEqual([]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
 
 for (const size of [
   { name: "1440x900", width: 1440, height: 900, phone: false },
@@ -558,6 +622,7 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
         ...COMMON_QUIPS,
         ...POKED_QUIPS,
         ...Object.values(CHAMPION_QUIPS).flat(),
+        ...Object.values(FRIEND_QUIPS).flat(),
       ];
       await page.locator(tap).tap();
       await expect(page.locator(bubble)).toBeVisible();
@@ -680,4 +745,37 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
     } finally {
       await context.close();
     }
+  });
+
+// Its friend lines come last in its own pool (pickQuip), so the last line of
+// the pool tells a friend from a stranger.
+for (const friend of [true, false])
+  test(`the fighter ${friend ? "says its friend lines to a friend" : "keeps its friend lines from a stranger"}`, async ({
+    page,
+  }) => {
+    if (friend) await befriendAll(page);
+    await openLobby(page);
+    const art = page.locator("#lobby-fighter-art");
+    await expect(art).toHaveClass(/is-ready/, { timeout: 30_000 });
+    const champion = (await art.getAttribute(
+      "data-preview-champion",
+    )) as keyof typeof FRIEND_QUIPS;
+    const line = (friend ? FRIEND_QUIPS : CHAMPION_QUIPS)[champion].at(-1)!;
+    // Its own pool speaks (under 2/3), then the last line of it.
+    await page.evaluate(() => {
+      document.querySelector("#lobby-fighter-tap")!.addEventListener(
+        "click",
+        () => {
+          const draws = [0.1];
+          const random = Math.random;
+          Math.random = () => draws.shift() ?? 0.999;
+          setTimeout(() => (Math.random = random));
+        },
+        { capture: true, once: true },
+      );
+    });
+    await page.locator("#lobby-fighter-tap").click();
+    await expect(page.locator("#lobby-emote-bubble")).toHaveText(
+      MESSAGES.en[line.key],
+    );
   });

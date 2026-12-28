@@ -22,7 +22,6 @@ import {
   PLAZA_PADS,
   PLAZA_PAIR,
   PLAZA_PAIR_EMOTES,
-  PLAZA_PHOTO,
   PLAZA_PITCH,
   PLAZA_SPAWN,
   PLAZA_SQUARE,
@@ -32,6 +31,7 @@ import {
   plazaBody,
   plazaCollide,
   plazaDash,
+  plazaFishKnown,
   plazaFishPick,
   PLAZA_FISH_BY_ID,
   plazaIsNight,
@@ -63,13 +63,22 @@ import {
   type PlazaWalker,
 } from "../../../packages/shared/src/plaza.js";
 import {
+  TOWNSFOLK,
+  type FolkAi,
+} from "../../../packages/shared/src/plaza-cast.js";
+import {
   PitchGame,
   askKick,
-  ballRulesOf,
   pitchVisitor,
   type PitchPlayer,
   type PitchVisitor,
 } from "./plaza-pitch.js";
+import {
+  inPhoto,
+  photoFrames,
+  walkClearOfPhotos,
+  type PhotoFrame,
+} from "./plaza-photo-frame.js";
 
 /**
  * The new Plaza (hub redesign phase 3): who is where, the Orb Ball match
@@ -147,6 +156,8 @@ interface Visitor {
   /** A fishing line in the pond, and when the next cast may go (ms). */
   line: FishingLine | null;
   nextCast: number;
+  /** The newest batch of fish their browser knows (PLAZA_FISH_KNOWN). */
+  fishKnown: number;
   profile: PlazaProfile;
   version: number;
 }
@@ -243,12 +254,10 @@ export type PlazaReel =
   | { ok: false; error: string; why?: "early" | "late" };
 /** The fight's end: the fish, or why it got away. */
 export type PlazaLand =
-  | { ok: true; fish: string }
+  | { ok: true; fish: string; perfect: boolean }
   | { ok: false; error: string; why?: "snap" | "escape" | "bad" };
 /** How much sooner than its own length a fight may end (network, ms). */
 const FIGHT_SLACK_MS = 600;
-/** What a townsperson does all day (the prototype's NPC brains). */
-type FolkAi = "wander" | "runway" | "track" | "dance" | "cafe" | "photo";
 interface Folk {
   /** Which of TOWNSFOLK this is. */
   index: number;
@@ -336,88 +345,6 @@ export type PlazaEvent =
   /** A townsperson took a pair emote `key` asked for: tell them. */
   | { type: "pair"; key: string; start: PlazaPairStart };
 
-/**
- * Townsfolk: NPCs who keep a quiet Plaza lively, as in the approved
- * prototype (docs/hub-redesign/prototype/app/plaza.js). They are marked as
- * bots (role names, not player names; no card, no Add friend), wear Shop
- * skins (Rare and Epic only: Legendary and Mythical skins are what players
- * earn, owner 22 Nov), and step aside as players arrive. They never count for anything:
- * no population, laps, cheers, orbs, goals, gift boxes or news. They walk no
- * pets (owner, 4 Dec 2026: fewer things moving keeps the Plaza clear): the
- * pets there are players'.
- */
-export const TOWNSFOLK: readonly {
-  name: string;
-  character: string;
-  skin: { skin: string; stage: number } | null;
-  ai: FolkAi;
-  /** Runway: which side of the catwalk they come and go (-1 left, 1 right). */
-  side?: -1 | 1;
-  /** Track: their lane (0 inner, 1 outer) and pace (radians a second). */
-  lane?: number;
-  pace?: number;
-}[] = [
-  {
-    name: "Stroller",
-    character: "mystowl",
-    skin: { skin: "mystowl-clockwork", stage: 1 },
-    ai: "wander",
-  },
-  {
-    name: "Runway Model",
-    character: "lumoth",
-    skin: { skin: "lumoth-aurora", stage: 1 },
-    ai: "runway",
-    side: -1,
-  },
-  {
-    name: "Jogger",
-    character: "terradon",
-    skin: { skin: "terradon-geode", stage: 1 },
-    ai: "track",
-    lane: 0.3,
-    pace: 0.62,
-  },
-  {
-    name: "Dancer",
-    character: "voltkit",
-    skin: { skin: "voltkit-neon-arcade", stage: 1 },
-    ai: "dance",
-  },
-  {
-    name: "Café Regular",
-    character: "lumoth",
-    skin: { skin: "lumoth-rosy-maple", stage: 1 },
-    ai: "cafe",
-  },
-  {
-    name: "Photographer",
-    character: "halcyra",
-    skin: { skin: "halcyra-paper-crane", stage: 1 },
-    ai: "photo",
-  },
-  {
-    name: "Sightseer",
-    character: "pyranda",
-    skin: { skin: "pyranda-street-vendor", stage: 1 },
-    ai: "wander",
-  },
-  {
-    name: "Runway Model",
-    character: "tidefin",
-    skin: { skin: "tidefin-glacier", stage: 1 },
-    ai: "runway",
-    side: 1,
-  },
-  {
-    name: "Sprinter",
-    character: "auralynx",
-    skin: { skin: "auralynx-stained-glass", stage: 1 },
-    ai: "track",
-    lane: 0.72,
-    pace: 0.52,
-  },
-];
 /** Townsfolk in a copy: all of them for one player, one fewer for each more. */
 export const townsfolkFor = (players: number) =>
   Math.max(0, Math.min(TOWNSFOLK.length, TOWNSFOLK.length - (players - 1)));
@@ -472,7 +399,6 @@ const FOLK_GREETING: Record<FolkAi, PlazaEmote> = {
   track: "👋",
   dance: "💃",
   cafe: "👋",
-  photo: "👏",
 };
 /** The Plaza's sights a stroller visits, where they stand to look. */
 const FOLK_SIGHTS: readonly { x: number; y: number }[] = [
@@ -482,16 +408,22 @@ const FOLK_SIGHTS: readonly { x: number; y: number }[] = [
   { x: PLAZA_BOARD.x + 10, y: PLAZA_BOARD.y + 55 },
   { x: 1350, y: 700 },
 ];
+/** Tries at a stroll that keeps out of the photos, before they give up. */
+const PHOTO_CLEAR_TRIES = 12;
+/** Where a Runway Model waits: their own side of the catwalk, or while that
+ * is in a photo, past the other model's spot (px from the catwalk). */
+const runwayWaitOffset = (side: number, frames: readonly PhotoFrame[]) =>
+  inPhoto({ x: 1350 + side * 170, y: 685 }, frames) ? -side * 240 : side * 170;
 /** The runway walk: up the catwalk, pose on the stage, back down. */
-const RUNWAY_STEPS = (side: number) =>
+const RUNWAY_STEPS = (waitOffset: number) =>
   [
-    [1350 + side * 170, 680],
+    [1350 + waitOffset, 680],
     [1350, 640],
     [1350, 590],
     [1350, 470],
     [1350, 395],
     [1350, 470],
-    [1350 + side * 170, 690],
+    [1350 + waitOffset, 690],
   ] as const;
 /** Seconds a Runway Model at its side spot looks again for its turn. */
 const RUNWAY_TURN_WAIT = 0.5;
@@ -546,6 +478,11 @@ export class PlazaWorld {
   accountOf(key: string) {
     return this.visitors.get(key)?.accountId;
   }
+  /** A visitor's Plaza copy, walker id and spot (the fountain's notes). */
+  whereIs(key: string) {
+    const v = this.visitors.get(key);
+    return v && { plaza: v.plaza, id: v.profile.id, x: v.body.x, y: v.body.y };
+  }
   /** Everyone in the same copy as this visitor (chat's Nearby channel). */
   mates(key: string) {
     const me = this.visitors.get(key);
@@ -581,6 +518,8 @@ export class PlazaWorld {
     now = Date.now(),
     /** The ball rules their browser says it knows (plaza-ball.ts). */
     ball?: unknown,
+    /** The fish their browser says it knows (PLAZA_FISH_KNOWN). */
+    fish?: unknown,
   ) {
     const existing = this.visitors.get(key);
     if (existing) return existing;
@@ -629,7 +568,7 @@ export class PlazaWorld {
       lastTreat: -Infinity,
       lap: new LapTimer(),
       run: [],
-      pitch: pitchVisitor(ballRulesOf(ball)),
+      pitch: pitchVisitor(ball),
       cheerIn: PLAZA_CHEER_SECONDS,
       cheers: 0,
       claps: 0,
@@ -638,6 +577,7 @@ export class PlazaWorld {
       orbs: new Map(),
       line: null,
       nextCast: -Infinity,
+      fishKnown: plazaFishKnown(fish),
       profile: {
         // Back within a few minutes: their pet comes back with them, as the
         // database last said, instead of a profile without one until the
@@ -687,7 +627,7 @@ export class PlazaWorld {
     }
     c = {
       id,
-      pitch: new PitchGame(id, now, () => this.nextId++),
+      pitch: new PitchGame(id, now, () => this.nextId++, this.random),
       folk: [],
       shower: null,
       orbs: new Map(),
@@ -764,8 +704,6 @@ export class PlazaWorld {
         return { x: 1480, y: 650 };
       case "cafe":
         return { x: PLAZA_CAFE.x - 70, y: PLAZA_CAFE.y + 70 };
-      case "photo":
-        return { x: PLAZA_PHOTO.x, y: PLAZA_PHOTO.y + 30 };
       default:
         return plazaCollide({
           x: PLAZA_SQUARE.x + Math.cos(a) * PLAZA_SQUARE.rx * 0.7,
@@ -1340,7 +1278,7 @@ export class PlazaWorld {
   }
   /**
    * Cast a line at the pond. The server picks the fish now (by rarity, and
-   * by the time of day on the player's clock: `tzOffsetMin` is the
+   * among the fish their browser knows, by the time of day on the player's clock: `tzOffsetMin` is the
    * browser's Date#getTimezoneOffset) and when it bites; the browser hears
    * of the bite from `step` and of the fish only once it is caught.
    */
@@ -1356,7 +1294,7 @@ export class PlazaWorld {
       night = plazaIsNight(plazaTimeOfDay(now, tz)),
       { biteMinMs, biteMaxMs } = PLAZA_FISHING;
     v.line = {
-      fish: plazaFishPick(this.random(), night).id,
+      fish: plazaFishPick(this.random(), night, v.fishKnown).id,
       biteAt: now + biteMinMs + this.random() * (biteMaxMs - biteMinMs),
       bitAt: null,
       hookedAt: null,
@@ -1422,7 +1360,7 @@ export class PlazaWorld {
       return { ok: false, error: "It got away.", why: "escape" };
     if (now - line.hookedAt < f.tick * PLAZA_FIGHT.tickMs - FIGHT_SLACK_MS)
       return { ok: false, error: "The line tangled.", why: "bad" };
-    return { ok: true, fish: line.fish };
+    return { ok: true, fish: line.fish, perfect: f.perfect };
   }
   /** Leaving fishing mode: the line comes in quietly (no catch, no news). */
   stopFishing(key: string, now: number) {
@@ -1431,6 +1369,11 @@ export class PlazaWorld {
     v.line = null;
     v.nextCast = now + PLAZA_FISHING.castGapMs;
     return true;
+  }
+  /** Who is fishing, for what a catch may bring (plaza-catch.ts). */
+  anglerOf(key: string) {
+    const v = this.visitors.get(key);
+    return v && { known: v.fishKnown, character: v.profile.character };
   }
   /** Fishing state (tests): the line, if any. */
   lineOf(key: string) {
@@ -1573,13 +1516,14 @@ export class PlazaWorld {
   private stepCopy(c: Copy, dt: number, now: number, events: PlazaEvent[]) {
     const players = [...this.visitors.values()].filter((v) => v.plaza === c.id);
     this.syncFolk(c, players.length);
+    const frames = photoFrames(players.map((v) => v.body));
     for (const f of c.folk) {
       if (f.emote && now >= f.emoteUntil) {
         f.emote = 0;
         f.pair = false;
       }
       this.folkSocial(c, f, players, now, events);
-      const stick = this.folkStick(f, dt, now, players, c.folk);
+      const stick = this.folkStick(f, dt, now, players, c.folk, frames);
       plazaStep(f.body, stick, dt);
       // Walking into a wall, a house or the fountain: try somewhere else.
       if (
@@ -1757,6 +1701,7 @@ export class PlazaWorld {
     now: number,
     players: Visitor[],
     folk: readonly Folk[],
+    frames: readonly PhotoFrame[],
   ) {
     const b = f.body,
       toward = (x: number, y: number) => {
@@ -1766,14 +1711,26 @@ export class PlazaWorld {
         return d < 8 ? { x: 0, y: 0, d } : { x: dx / d, y: dy / d, d };
       };
     if (f.leaving) return toward(PLAZA_GATE.x, PLAZA_GATE.y);
+    // Nobody stands about in a player's photo, unless a player asked them
+    // for a high five, a hug or a dance there.
+    if (inPhoto(b, frames) && !f.asked && !f.pair) f.wait = 0;
     if (f.wait > 0) {
       f.wait -= dt;
       return { x: 0, y: 0 };
     }
     switch (f.ai) {
       case "wander": {
+        if (
+          f.tx !== null &&
+          !walkClearOfPhotos(b, { x: f.tx, y: f.ty }, frames)
+        )
+          f.tx = null;
         if (f.tx === null) {
-          const p = this.folkDestination(f, players, now);
+          const p = this.folkStroll(f, players, now, frames);
+          if (!p) {
+            f.wait = 1;
+            return { x: 0, y: 0 };
+          }
           f.tx = p.x;
           f.ty = p.y;
         }
@@ -1803,7 +1760,9 @@ export class PlazaWorld {
         return d;
       }
       case "runway": {
-        const steps = RUNWAY_STEPS(TOWNSFOLK[f.index].side ?? 1),
+        const steps = RUNWAY_STEPS(
+            runwayWaitOffset(TOWNSFOLK[f.index].side ?? 1, frames),
+          ),
           at = f.step % steps.length,
           [x, y] = steps[at],
           d = toward(x, y);
@@ -1811,7 +1770,12 @@ export class PlazaWorld {
           // One model on the runway at a time: the two walk the same line
           // and pose on the same star, so together they were drawn one
           // over the other, a model split in two (owner, 18 Dec).
-          if (at === 0 && runwayTaken(f, folk)) {
+          // Nor does a walk start while a photo shows the runway.
+          if (
+            at === 0 &&
+            (runwayTaken(f, folk) ||
+              steps.some(([x, y]) => inPhoto({ x, y }, frames)))
+          ) {
             f.wait = RUNWAY_TURN_WAIT;
             return d;
           }
@@ -1857,25 +1821,21 @@ export class PlazaWorld {
         }
         return d;
       }
-      case "photo": {
-        if (f.tx === null) {
-          f.tx = PLAZA_PHOTO.x + (this.random() - 0.5) * 60;
-          f.ty = PLAZA_PHOTO.y + 30 + (this.random() - 0.5) * 30;
-        }
-        const d = toward(f.tx, f.ty);
-        if (d.d < 10) {
-          f.wait = 4;
-          this.folkEmote(f, "👏", now);
-          // Now and then a stroll to the square and back.
-          if (this.random() < 0.5) f.tx = null;
-          else {
-            f.tx = PLAZA_SQUARE.x - 120;
-            f.ty = PLAZA_SQUARE.y - 60;
-          }
-        }
-        return d;
-      }
     }
+  }
+  /** A stroller's next walk, clear of the photos being taken; null when none
+   * was found (they wait where they are). */
+  private folkStroll(
+    f: Folk,
+    players: Visitor[],
+    now: number,
+    frames: readonly PhotoFrame[],
+  ) {
+    for (let i = 0; i < PHOTO_CLEAR_TRIES; i++) {
+      const p = this.folkDestination(f, players, now);
+      if (walkClearOfPhotos(f.body, p, frames)) return p;
+    }
+    return walkClearOfPhotos(f.body, PLAZA_SPAWN, frames) ? PLAZA_SPAWN : null;
   }
   /**
    * Where a stroller heads next: over to a player standing about whom they
@@ -2090,7 +2050,7 @@ export class PlazaWorld {
           v === me,
         );
     for (const b of c.pitch.match.bots)
-      if (see(b.body)) add(b.body, b.profile, b.version, 0, true);
+      if (see(b.body)) add(b.body, b.profile, 1, 0, true);
     for (const f of c.folk)
       if (see(f.body))
         add(

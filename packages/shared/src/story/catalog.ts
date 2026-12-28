@@ -7,6 +7,10 @@
 import { FIGHTER_IDS, ARENAS, MUTATORS } from "../index.js";
 import { RAID_BOSSES } from "../raid-roster.js";
 import { CHAPTER_1 } from "./chapters/c1.js";
+import { CHAPTER_2 } from "./chapters/c2.js";
+import { CHAPTER_3 } from "./chapters/c3.js";
+import { CHAPTER_4 } from "./chapters/c4.js";
+import { CHAPTER_5 } from "./chapters/c5.js";
 import { goalProblems } from "./goal-fit.js";
 import {
   STORY_YOU,
@@ -17,7 +21,13 @@ import {
   type StoryStageId,
 } from "./types.js";
 
-export const STORY_CHAPTERS: StoryCatalog = [CHAPTER_1];
+export const STORY_CHAPTERS: StoryCatalog = [
+  CHAPTER_1,
+  CHAPTER_2,
+  CHAPTER_3,
+  CHAPTER_4,
+  CHAPTER_5,
+];
 
 /** A chapter by id, or undefined. */
 export const storyChapter = (
@@ -41,14 +51,27 @@ export function storyStage(
 export const STORY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
+ * Side stages listed after one that comes later on the trail. A stage's
+ * number on screen is its place in the list, so the trail would show side
+ * stage 2 before side stage 1.
+ */
+function sidesOutOfOrder({ stages }: StoryChapter): StoryStage[] {
+  const at = (s: StoryStage) => stages.findIndex((x) => x.id === s.follows);
+  const sides = stages.filter((s) => s.trail === "side");
+  return sides.filter((s, i) => i > 0 && at(s) < at(sides[i - 1]));
+}
+
+/**
  * What is wrong with a catalog, one line each (empty when it is sound):
  * ids well formed and unique, every stage named for its chapter, every
  * prerequisite an earlier stage of the same chapter, each side stage listed
- * after an earlier trail stage, room rules that exist, the finale a stage of
+ * after an earlier trail stage and in the trail's order, room rules that exist, the finale a stage of
  * the chapter, three goals with "clear" first that its room can count
  * (goal-fit.ts), courts, champions and
  * bosses that exist, chests in rising order within the chapter's stars,
- * and versions an older app can follow (releases.ts): nothing older than
+ * friendship deeds named once each, in a stage of their own where the
+ * champion fights, with both of a lead's by the end of its chapter, and versions an older
+ * app can follow (releases.ts): nothing older than
  * what holds it, no stage opening after a newer one, the finale with its
  * chapter, chapters in rising versions.
  */
@@ -57,6 +80,7 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
   const chapterIds = new Set<string>();
   const stageIds = new Set<string>();
   const champions = new Set<string>(FIGHTER_IDS);
+  const deeds = new Map<string, string>();
   const id = (what: string, v: string) => {
     if (!STORY_ID.test(v) || v.length > 32)
       out.push(`${what} "${v}" is not a stable id`);
@@ -84,6 +108,10 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
     if (i > 0 && chapter.since < catalog[i - 1].since)
       out.push(
         `${c} is older (since ${chapter.since}) than the chapter before it`,
+      );
+    for (const late of sidesOutOfOrder(chapter))
+      out.push(
+        `stage ${late.id} is listed after a side stage further on the trail, so the numbers players see run backwards`,
       );
     const earlier = new Map<string, number>();
     for (const stage of chapter.stages) {
@@ -156,6 +184,27 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
         if (thing.since < chapter.since)
           out.push(`${c}'s chest reward ${thing.id} is older than the chapter`);
     }
+    for (const row of chapter.friends) {
+      const f = `${c}'s friendship deed ${row.deed} with ${row.champion}`;
+      const stage = chapter.stages.find((s) => s.id === row.stage);
+      if (!stage) out.push(`${f} names ${row.stage}, not one of its stages`);
+      else if (
+        ![
+          ...(stage.allies ?? []),
+          ...stage.foes.map((x) => x.champion),
+        ].includes(row.champion)
+      )
+        out.push(`${f} names ${row.stage}, where it does not fight`);
+      const deed = `${row.champion}:${row.deed}`;
+      if (deeds.has(deed)) out.push(`${f} appears twice`);
+      if (deeds.get(`${row.champion}:${row.deed === 1 ? 2 : 1}`) === row.stage)
+        out.push(`${f} names ${row.stage}, its other deed's stage`);
+      deeds.set(deed, row.stage);
+    }
+    for (const lead of chapter.leads)
+      for (const deed of [1, 2])
+        if (!deeds.has(`${lead}:${deed}`))
+          out.push(`${c}'s lead ${lead} has no friendship deed ${deed}`);
   });
   return out;
 }

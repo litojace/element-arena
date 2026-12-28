@@ -307,11 +307,13 @@
   background: color-mix(in oklab, var(--el) 70%, var(--ink));
   border-top: 3px solid var(--ink);
 }
-/* Painted figures and props: centred on their x, standing on their foot. */
+/* Painted figures and props: centred on their x (a figure's
+   body, wherever it is in its picture: --across, panel-nodes.ts), standing
+   on their foot. */
 :root[data-ui="poster"] .story-comic :is(.sc-actor, .sc-prop) {
   position: absolute;
   width: auto;
-  translate: -50% 0;
+  translate: var(--across, -50%) 0;
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }
@@ -502,6 +504,19 @@
   margin-right: 8px;
   color: var(--gold);
 }
+/* However long what you can say is, it stays inside its own button, on a
+   second line if it must, and Back keeps its size beside it. */
+:root[data-ui="poster"] .story-comic .sc-back {
+  flex: none;
+}
+:root[data-ui="poster"] .story-comic .sc-reply {
+  min-width: 0;
+  height: auto;
+  padding-block: 7px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 /* Cream is what is chosen (going back to a page whose reply was picked). */
 :root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"] {
   background: var(--paper);
@@ -600,7 +615,8 @@
   translate: calc(var(--cam-x1) * (var(--depth) - 1)) 0;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-shot {
-  animation: sc-camera var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+  animation: sc-camera var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) var(--cam-at)
+    both;
 }
 /* The playing panel's moving layers are their own compositor layers, so a
    camera move re-composites pictures rather than repainting them. */
@@ -611,7 +627,8 @@
   will-change: transform, translate;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-layer {
-  animation: sc-depth var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+  animation: sc-depth var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) var(--cam-at)
+    both;
 }
 @keyframes sc-camera {
   from {

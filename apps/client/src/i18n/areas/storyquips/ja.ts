@@ -1,0 +1,43 @@
+/** Japanese: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storyquips } from "./en";
+
+const lines: Lines<typeof storyquips> = {
+  "storyquips.voltkit.one": "充電リストに入れといたよ。超VIP枠。",
+  "storyquips.voltkit.two": "静電気ハグする？友だちは「弱」だよ。",
+  "storyquips.cindrake.one": "友だちはあったかい側。熱い側じゃなくて。",
+  "storyquips.cindrake.two": "マシュマロ焼いといた。燃えたのは1回だけ。",
+  "storyquips.tidefin.one": "いつも先に行く。でも、待ってたよ。",
+  "storyquips.tidefin.two": "川まで競走！負けたらおやつ係ね。",
+  "storyquips.auralynx.one": "瞑想はひとりで。でも座っていい。静かに。",
+  "storyquips.auralynx.two": "足音でわかった。座布団、とっておいた。",
+  "storyquips.lumoth.one": "一番好きな光はキミ。ごめんね、ランプ。",
+  "storyquips.lumoth.two": "見つけやすいように、光っておいたよ。",
+  "storyquips.mystowl.one": "友だちになる未来は見えてた。遅かったね。",
+  "storyquips.mystowl.two": "秘密は知ってる。目は3つ、口はかたい。",
+  "storyquips.terradon.one": "昨日出発して会いに来たよ。着いた！",
+  "storyquips.terradon.two": "甲羅のとなりで昼寝しな。特等席だよ。",
+  "storyquips.duskveil.one": "好きな子にだけ取り憑くの。で、また来た。",
+  "storyquips.duskveil.two": "この灯り、キミ用。呪いはないよ。ほぼ。",
+  "storyquips.coilemur.one": "もうくっついちゃったね。これが友情。",
+  "storyquips.coilemur.two": "おやつ半分とっといた。しっぽにあるよ。",
+  "storyquips.pyranda.one": "も、戻ってきた！あいさつ、練習したの！",
+  "storyquips.pyranda.two": "いてくれると平気。ちょっと…かなり！",
+  "storyquips.glacelle.one": "心があったまった。ちょっとだけ溶けた。",
+  "storyquips.glacelle.two": "雪の結晶あげる。世界に一つ。キミもね。",
+  "storyquips.halcyra.one": "近くに来ていいよ。なんと2マスまで。",
+  "storyquips.halcyra.two": "羽根を1本あげる。ふだんは絶対しないの。",
+  "storyquips.sunbara.one": "温泉で一番あったかい席、とっといた。",
+  "storyquips.sunbara.two": "カモたちが聞いてたよ。キミ、合格だって。",
+  "storyquips.astrabun.one": "最後のおもち、分けてあげる。半分ね。",
+  "storyquips.astrabun.two": "月に来たら寄ってね。家はあのクレーター。",
+  "storyquips.wombolder.one": "オレは頼らない。でもキミには頼んだ。な？",
+  "storyquips.wombolder.two": "巣穴に部屋を掘っといた。棚つきだ。",
+  "storyquips.shadopus.one": "一度に8回ハグできるよ。準備はいい？",
+  "storyquips.shadopus.two": "隠れてたのに見つけたね。さすが友だち。",
+  "storyquips.pangrove.one": "一番光る葉っぱ、あげる。ふちに注意。",
+  "storyquips.pangrove.two": "キミの前だと丸まらないの。特別だよ。",
+  "storyquips.mossloth.one": "ともだち…だよ…先週…決めたの…",
+  "storyquips.mossloth.two": "キミに何か植えたよ。春にまた来てね。",
+};
+export default lines;

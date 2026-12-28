@@ -3,7 +3,9 @@ import {
   drawnFace,
   PLAZA_VIEW_SETTLE,
   plazaView,
+  stepBotView,
   stepPlazaView,
+  type BotViewState,
   type PlazaViewState,
 } from "../../apps/client/src/plaza/plaza-view";
 import { fighterArt } from "../../apps/client/src/fighter-art";
@@ -48,6 +50,25 @@ describe("Plaza fighters' views", () => {
   it("keep the front for a high five, a hug or a dance", () => {
     const b: PlazaViewState = { vx: 0, vy: -240 };
     expect(stepPlazaView(b, 1 / 60, true)).toBe("down");
+  });
+
+  it("a pitch bot looks where it is drawn going, and a step aside is no turn", () => {
+    const b: BotViewState = { face: 1, vx: -180, vy: 0 },
+      go = (vx: number, vy: number, s: number) => {
+        b.vx = vx;
+        b.vy = vy;
+        let v = stepBotView(b, 0);
+        for (let t = 0; t < s; t += 1 / 60) v = stepBotView(b, 1 / 60);
+        return `${v} ${b.face}`;
+      };
+    // Left, whatever its last news said of its face.
+    expect(go(-180, 0, 1)).toBe("left -1");
+    // A tenth of a second to the right, and on: still left.
+    expect(go(180, 0, 0.1)).toBe("left -1");
+    expect(go(-180, 0, 0.3)).toBe("left -1");
+    // Really to the right; and down the screen it keeps that side.
+    expect(go(180, 0, 1)).toBe("left 1");
+    expect(go(-20, 180, 1)).toBe("down 1");
   });
 
   it("never mirror a back with a number on it", () => {

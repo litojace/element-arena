@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { fileURLToPath } from "node:url";
+import { canvasesInMemory } from "./memory-canvases";
 import {
   KEEPER_ART,
   KEEPER_ART_IDS,
@@ -10,10 +11,11 @@ import {
  * 255. The one that ships was painted by one Chromium, and each smooths a
  * shape's edge its own way: CI's (141) paints the same drawing up to 9
  * levels off, 38 of its 7.1 million numbers more than 4 (measured 24 Dec
- * 2026, the same in memory and on the GPU). A drawing that changed is far
- * off, or a little off in many places. Tried on Cragmuff's, each fails here:
- * a thin line drawn 0.2 px thinner (1 number in 7,000 past 4), and one stone
- * tone 6 levels redder (1 in 600).
+ * 2026, in memory: a GPU, as CI's emulated one, smooths a line's edge in four
+ * steps, and Snoozaku's outlines came out up to 170 off, 27 Dec). A drawing
+ * that changed is far off, or a little off in many places. Tried on
+ * Cragmuff's, each fails here: a thin line drawn 0.2 px thinner (1 number in
+ * 7,000 past 4), and one stone tone 6 levels redder (1 in 600).
  */
 const EDGE = { furthest: 16, over: 4, share: 1 / 50_000 };
 
@@ -23,6 +25,7 @@ const SRC = fileURLToPath(new URL("../../apps/client/src/", import.meta.url));
 // painted: the two are the same, in numbers and in pixels.
 for (const id of KEEPER_ART_IDS)
   test(`${id}'s shipped art is what its rig paints`, async ({ page }) => {
+    await canvasesInMemory(page);
     await page.goto("/");
     const seen = await page.evaluate(
       async ({ src, id, key, rig, paint: [name, ...of], over }) => {

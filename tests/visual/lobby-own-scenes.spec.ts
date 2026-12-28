@@ -18,7 +18,7 @@ test.setTimeout(120_000);
 type Move = "wave" | "victory";
 /** One a drawing, and whether it reaches INVITE's word on this phone. */
 const SCENES: [skin: string, move: Move, wide: boolean][] = [
-  ["voltkit-stormcrown", "wave", false],
+  ["voltkit-stormcrown", "wave", true],
   ["voltkit-goldmend", "wave", true],
   ["voltkit-stormcrown", "victory", true],
   ["voltkit-goldmend", "victory", true],
@@ -52,7 +52,8 @@ async function lobbyIn(page: Page, skin: string, still = false) {
 interface Seen {
   /** The scene's canvas: how often it had ink, and how much on its edges. */
   scene: { frames: number; edges: number };
-  /** The same edges of the fighter's own canvas. */
+  /** Rows of ink on the same edges of the fighter's own canvas that don't go
+   *  on past them on the scene's (stage-scene/scene-canvas.ts). */
   fighter: number;
   /** INVITE went out of the way. */
   aside: boolean;
@@ -80,6 +81,43 @@ const watched = (page: Page, figure = "#lobby-fighter") =>
       },
       edges = (canvas: HTMLCanvasElement) =>
         inked(canvas, 0, 1) + inked(canvas, canvas.width - 1, 1),
+      alphaAt = (canvas: HTMLCanvasElement, x: number) => {
+        const column = canvas
+          .getContext("2d")!
+          .getImageData(x, 0, 1, canvas.height).data;
+        return (row: number) => column[row * 4 + 3] ?? 0;
+      },
+      /** Rows with ink on the fighter's sides, and none beside it there. */
+      cut = (fighter: HTMLCanvasElement, scene: HTMLCanvasElement | null) => {
+        if (!edges(fighter)) return 0;
+        if (!scene?.width) return edges(fighter);
+        const a = fighter.getBoundingClientRect(),
+          b = scene.getBoundingClientRect(),
+          fine = scene.width / b.width;
+        let rows = 0;
+        for (const [x, beside] of [
+          [0, a.left - 1.5],
+          [fighter.width - 1, a.right + 1.5],
+        ]) {
+          const own = alphaAt(fighter, x),
+            near = [-1, 0, 1].map((off) =>
+              alphaAt(scene, Math.round((beside - b.left) * fine) + off),
+            );
+          for (let row = 0; row < fighter.height; row++) {
+            if (own(row) <= 40) continue;
+            const y = a.top + ((row + 0.5) * a.height) / fighter.height,
+              at = Math.round((y - b.top) * fine);
+            // A sloping line is a pixel or two higher or lower there.
+            if (
+              ![-3, -2, -1, 0, 1, 2, 3].some((d) =>
+                near.some((n) => n(at + d) > 0),
+              )
+            )
+              rows++;
+          }
+        }
+        return rows;
+      },
       layer = document.querySelector(".lobby-layer")!,
       seen: Seen = {
         scene: { frames: 0, edges: 0 },
@@ -98,7 +136,7 @@ const watched = (page: Page, figure = "#lobby-fighter") =>
         seen.scene.frames++;
         seen.scene.edges = Math.max(seen.scene.edges, edges(scene));
       }
-      seen.fighter = Math.max(seen.fighter, edges(fighter));
+      seen.fighter = Math.max(seen.fighter, cut(fighter, scene));
       seen.aside ||= layer.classList.contains("is-invite-aside");
       await new Promise((done) => setTimeout(done, 80));
     }
@@ -184,6 +222,56 @@ for (const [how, set] of [
     await expect(layer).not.toHaveClass(/is-invite-aside/, { timeout: 10_000 });
   });
 
+/** Looks at the wide stage a victory is judged by, and the plays it may take
+ *  a slow runner to get them. */
+const LOOKS = 4,
+  PLAYS = 5;
+
+/** Plays the victory in the Wardrobe once, looking at the stage as it plays. */
+async function watchVictory(page: Page) {
+  // Its button is covered until the stage is back from the play before.
+  await expect(page.locator("[data-wide-stage]")).toHaveCount(0);
+  await page.click('[data-fit-play="victory"]');
+  return page.evaluate(async () => {
+    const clip = document.querySelector(".fit-stage")!,
+      live = clip.querySelector(".shop-live-stage")!,
+      canvas = document.querySelector<HTMLCanvasElement>(
+        ".fit-stage .shop-live-stage canvas",
+      )!,
+      start = performance.now();
+    let most = 0,
+      drawn = 0,
+      wide = 0;
+    while (performance.now() - start < 2200) {
+      // As it grows over the list and goes back (screens/wide-stage.ts) its
+      // edge crosses the scene by design: judged where it stands.
+      if (live.getAnimations().length) {
+        await new Promise(requestAnimationFrame);
+        continue;
+      }
+      if (clip.closest("[data-wide-stage]")) wide++;
+      const box = canvas.getBoundingClientRect(),
+        shown = clip.getBoundingClientRect(),
+        px = canvas.width / box.width,
+        ink = (x: number, width: number) => {
+          const { data } = canvas
+            .getContext("2d")!
+            .getImageData(x, 0, width, canvas.height);
+          let count = 0;
+          for (let i = 3; i < data.length; i += 4) if (data[i] > 40) count++;
+          return count;
+        },
+        left = Math.max(0, Math.ceil((shown.left - box.left) * px)),
+        right =
+          Math.min(canvas.width, Math.floor((shown.right - box.left) * px)) - 1;
+      most = Math.max(most, ink(left, 1) + ink(right, 1));
+      drawn = Math.max(drawn, ink(left, right - left));
+      await new Promise((done) => setTimeout(done, 80));
+    }
+    return { most, drawn, wide };
+  });
+}
+
 for (const skin of ["voltkit-sky-pirates", "voltkit-hua-yun"])
   test(`${skin}'s own victory fits the Wardrobe's stage`, async ({
     page,
@@ -192,38 +280,17 @@ for (const skin of ["voltkit-sky-pirates", "voltkit-hua-yun"])
     await openWardrobe(page);
     const stage = page.locator(".fit-stage .shop-live-stage");
     await expect(stage).toHaveClass(/is-ready/, { timeout: 40_000 });
-    await page.click('[data-fit-play="victory"]');
-    const cut = await page.evaluate(async () => {
-      const clip = document.querySelector(".fit-stage")!,
-        canvas = document.querySelector<HTMLCanvasElement>(
-          ".fit-stage .shop-live-stage canvas",
-        )!,
-        start = performance.now();
-      let most = 0,
-        drawn = 0;
-      while (performance.now() - start < 2200) {
-        const box = canvas.getBoundingClientRect(),
-          shown = clip.getBoundingClientRect(),
-          px = canvas.width / box.width,
-          ink = (x: number, width: number) => {
-            const { data } = canvas
-              .getContext("2d")!
-              .getImageData(x, 0, width, canvas.height);
-            let count = 0;
-            for (let i = 3; i < data.length; i += 4) if (data[i] > 40) count++;
-            return count;
-          },
-          left = Math.max(0, Math.ceil((shown.left - box.left) * px)),
-          right =
-            Math.min(canvas.width, Math.floor((shown.right - box.left) * px)) -
-            1;
-        most = Math.max(most, ink(left, 1) + ink(right, 1));
-        drawn = Math.max(drawn, ink(left, right - left));
-        await new Promise((done) => setTimeout(done, 80));
-      }
-      return { most, drawn };
-    });
-    await snap(page, info, `wardrobe-own-victory-${skin}`);
-    expect(cut.drawn).toBeGreaterThan(0);
-    expect(cut.most, "ink on the stage's edges").toBe(0);
+    // A play gives a quick machine over twenty looks and a slow CI runner
+    // three (27 Dec): it plays again until there are enough.
+    let wide = 0,
+      drawn = 0;
+    for (let play = 0; play < PLAYS && wide < LOOKS; play++) {
+      const cut = await watchVictory(page);
+      if (!play) await snap(page, info, `wardrobe-own-victory-${skin}`);
+      expect(cut.most, "ink on the stage's edges").toBe(0);
+      wide += cut.wide;
+      drawn = Math.max(drawn, cut.drawn);
+    }
+    expect(drawn, "ink on the stage").toBeGreaterThan(0);
+    expect(wide, "looks at the wide stage").toBeGreaterThanOrEqual(LOOKS);
   });

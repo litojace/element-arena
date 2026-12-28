@@ -16,6 +16,7 @@ import {
   type LayerName,
   type SceneBox,
 } from "./backdrops/backdrop";
+import type { Pace } from "./pace";
 import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
@@ -43,7 +44,13 @@ const propPicture = (p: ComicProp): string | undefined =>
 export function propPicturesFor(comic: Comic): string[] {
   return comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      (panel.props ?? []).flatMap((p) => propPicture(p) ?? []),
+      (panel.props ?? [])
+        .flatMap((p) => [
+          propPicture(p),
+          "runs" in p ? p.runs?.picture : undefined,
+          "struck" in p ? p.struck?.picture : undefined,
+        ])
+        .filter((name) => name !== undefined),
     ),
   );
 }
@@ -52,13 +59,16 @@ export function propPicturesFor(comic: Comic): string[] {
  * Download and decode every picture a comic shows (its backdrops' and its
  * painted props'), before it opens.
  */
-export const loadScenery = (comic: Comic) =>
-  loadPictures([
-    ...picturesFor(
-      comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
-    ),
-    ...propPicturesFor(comic),
-  ]);
+export const loadScenery = (comic: Comic, pace: Pace) =>
+  loadPictures(
+    [
+      ...picturesFor(
+        comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+      ),
+      ...propPicturesFor(comic),
+    ],
+    pace.fetch,
+  );
 
 /** A prop's picture, decoded, or undefined (a rock keeps the kit's sprite). */
 export function paintedProp(
@@ -111,6 +121,7 @@ export function layerPieces(
       .filter(Boolean)
       .join(" ");
     img.dataset.picture = piece.picture;
+    if (piece.front) img.dataset.front = "";
     if (piece.keepClear) img.dataset.keepClear = "";
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
     if (piece.rung) {
@@ -124,7 +135,7 @@ export function layerPieces(
 
 /**
  * Put a layer's pictures in its slot, under whoever stands in it
- * (ComicActor.layer): their box takes the first picture's shape and place,
+ * (ComicActor.layer), but for one in front of them (ScenePiece.front): their box takes the first picture's shape and place,
  * so their spots are parts of the picture. Without a picture they are left
  * out: nobody stands in the air.
  */
@@ -143,5 +154,10 @@ export function fillLayer(slot: HTMLElement | null, pieces: HTMLElement[]) {
         .filter((name) => /^is-(centre|left)$/.test(name)),
     );
   }
-  slot.replaceChildren(...pieces, ...(figures && ground ? [figures] : []));
+  const inFront = (piece: HTMLElement) => piece.dataset.front !== undefined;
+  slot.replaceChildren(
+    ...pieces.filter((piece) => !inFront(piece)),
+    ...(figures && ground ? [figures] : []),
+    ...pieces.filter(inFront),
+  );
 }

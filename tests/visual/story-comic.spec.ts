@@ -234,7 +234,8 @@ for (const lang of ["en", "vi", "es"] as const)
     test(`the comic in ${lang} at ${label(size)}, page by page`, async ({
       browser,
     }, info) => {
-      test.setTimeout(150_000);
+      // More than twice its slowest on CI (102 s at 1440x900, 26 Dec).
+      test.setTimeout(240_000);
       const { context, page, errors } = await openComic(
         browser,
         COMIC,

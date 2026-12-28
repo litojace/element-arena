@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.feelThat":
     "멋진 대련이었어! 이제 가만히 있어 봐. 발밑에서 뭔가 느껴져?",
   "story.ch1.planA.theHum":
-    "이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.",
+    "이게 “울림”이야. 모든 것 밑에 흐르는 노래지. 온 세상이 여기에 박자를 맞춰.",
   "story.ch1.planA.ourNote":
     "일곱 고장에 음도 일곱, 키퍼도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
   "story.ch1.planA.itNaps": "맞아, 아까 그 바위야. 툭하면 낮잠을 자.",
@@ -95,7 +95,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.dryWell":
     "마른 우물에 대고 흥얼거려요. 우물이 대답한 적은 한 번도 없어요.",
   "story.ch1.acorn.card":
-    "아이들이 Cragmuff에게 줄 카드를 만들었어요. 그 시끄러운 박치기가 그립네요.",
+    "아이들이 Cragmuff한테 쾌유 카드를 만들었어요. 그 시끄러운 박치기가 그립네요.",
   "story.ch1.acorn.deliver": "그런데 아무도 전해 줄 엄두를 못 내요.",
   "story.ch1.acorn.takeIt": "제가 전할게요.",
   "story.ch1.acorn.bite": "…깨물어요?",
@@ -106,7 +106,8 @@ const lines: Lines<typeof storyC1> = {
     "멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요.",
   "story.ch1.rule.show":
     "짝을 찾아서 손발이 잘 맞는지 보여 줘요. 그럼 보내 줄게요.",
-  "story.ch1.rule.imHere": "이제 왔단다. 어제 출발했지. …내가 놓친 게 있느냐?",
+  "story.ch1.rule.imHere":
+    "이제 왔단다. 어제 출발했지. …그새 무슨 일 있었느냐?",
 
   // After stage 4.
   "story.ch1.coach.title": "에코 이야기",
@@ -207,7 +208,7 @@ const lines: Lines<typeof storyC1> = {
     "한 판만이라더니, 온 마을이 하루 종일 대련했어요.",
   "story.ch1.oneNight.slipped":
     "잘 시간이 되자 울림이 또 어긋났어요. 산이 흔들렸어요.",
-  "story.ch1.oneNight.order": "왕실의 명이다. 대련하러 오는 것을 금하노라.",
+  "story.ch1.oneNight.order": "왕실의 명이다. 대련하는 자의 출입을 금하노라.",
   "story.ch1.oneNight.hundredYears":
     "백 년이나 말라 있던 우물인데, 왜 바닷물이 차 있죠?",
   "story.ch1.oneNight.whosRoyal": "…왕실이라니, 어느 왕실?",
@@ -244,7 +245,7 @@ const lines: Lines<typeof storyC1> = {
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.",
   "story.why.c1-t2":
-    "에코는 보라색 복제본이에요. 조용히 싸워요. 천장이 무너져요!",
+    "에코는 보라색 복제본이에요. 조용히! 시끄러우면 천장이 무너져요!",
   "story.why.c1-t3":
     "Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요.",
   "story.why.c1-t4":
@@ -256,7 +257,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t8": "Cragmuff가 안에 혼자 있어요. 괜찮은지 가 봐요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "돌진을 기둥으로 유도해 지치게 해요. Cragmuff가 싸움을 멈추면 그 원 안으로 들어가요.",
+    "Cragmuff의 돌진을 기둥으로 유도해 지치게 해요. 싸움을 멈추면 원 안으로 들어가요.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one":
     "Cragmuff는 혼자 산을 떠받치고 있었어요. 이제는 친구들이 함께 받쳐 줘요.",

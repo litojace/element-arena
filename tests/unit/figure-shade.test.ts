@@ -22,6 +22,7 @@ import type {
   GroundLight,
 } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import type { PaintedPose } from "../../apps/client/src/story/comic/comic-actors";
+import { DAY_SUN } from "../../apps/client/src/story/comic/backdrops/shallows-ground";
 
 /** An open door in the middle of the picture. */
 const DOOR: GroundLight = { from: { x: 1800, up: 24 }, reach: 0.7, dark: 0.5 };
@@ -57,6 +58,18 @@ describe("which way a figure's shadow falls", () => {
     expect(fallOf(DOOR, at(60, { inPicture: true })).x).toBeGreaterThan(
       fallOf(DOOR, at(60)).x,
     );
+  });
+});
+
+// Puddle, by the wreck, had its shadow straight below its feet, as if it hung
+// over the sand, though every painted thing's fell to the right (25 Dec).
+describe("the shallows' afternoon", () => {
+  it("throws shadows to the right, a little toward us, all across", () => {
+    for (const x of [10, 26, 50, 90]) {
+      const fall = fallOf(DAY_SUN, at(x));
+      expect(fall.x, `at ${x} %`).toBeGreaterThan(0.85);
+      expect(fall.down, `at ${x} %`).toBeGreaterThan(0.1);
+    }
   });
 });
 
@@ -126,6 +139,21 @@ describe("the contact under the feet", () => {
     const floor = shadeStyle(pose(stance), at(20), 0, { shadows: DOOR });
     expect(parseFloat(floor["--down"])).toBeGreaterThan(0);
     expect(floor["--cast-dark"]).toBe("0.5");
+  });
+  it("lies round the feet up on a deep thing, as wide, with no long one", () => {
+    // A villager on a crate's lid: a strip's was hidden behind its round body.
+    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
+    const up = (onDeep?: boolean) =>
+      shadeStyle(pose(stance), at(20, { up: true, onDeep }), 0, {
+        shadows: DOOR,
+      });
+    const lid = up(true),
+      bench = up();
+    expect(parseFloat(lid["--down"])).toBeGreaterThan(30);
+    expect(lid["--cast-dark"]).toBe("0");
+    const wide = (shade: Record<string, string>) =>
+      parseFloat(shade.height) * Number(shade["aspect-ratio"]);
+    expect(wide(lid)).toBeCloseTo(wide(bench));
   });
   it("lies on the ground under someone who floats", () => {
     const stance = { left: -15, right: 15, middle: 0, breadth: 40 };

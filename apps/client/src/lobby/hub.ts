@@ -1,4 +1,9 @@
 import { dismissToast, toastBox } from "../app/toast";
+import {
+  askFriendsAgain,
+  friendLevel,
+  loadFriendsMet,
+} from "../story/friends-met";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -103,6 +108,7 @@ import {
 } from "../lobby-screen";
 import { iconLabel } from "../menu-icons";
 import { SUPPORT_URL } from "../native";
+import { showSuspendedGate } from "../screens/suspended-gate";
 import { readyOf } from "../party-sheet";
 import {
   inviteStands,
@@ -277,11 +283,13 @@ export function renderGate() {
         ? titleWanted()
           ? "title"
           : "connecting"
-        : accountsUI().session
-          ? "error"
-          : !accountsUI().client
-            ? "unavailable"
-            : "signed-out";
+        : accountsUI().suspended
+          ? "suspended"
+          : accountsUI().session
+            ? "error"
+            : !accountsUI().client
+              ? "unavailable"
+              : "signed-out";
   const invite = pendingInvite();
   const title =
     status === "title" && accountsUI().account
@@ -342,6 +350,13 @@ export function renderGate() {
         renderMenu();
       } else void accountsUI().refresh();
     };
+  if (status === "suspended")
+    showSuspendedGate($("gate-auth"), {
+      guest: accountsUI().guestSession,
+      deleteAccount: (purchasesLost) =>
+        accountsUI().deleteAccount(purchasesLost),
+      otherAccount: () => accountsUI().showAuth("login"),
+    });
   // Signed out: the panel is right there. Returning players see Log in,
   // new ones Create account.
   if (status === "signed-out") {
@@ -606,6 +621,8 @@ function syncPlaza(want: boolean, hub = want) {
     socket,
     // What the player sees: the Plaza, its cover gone (or going).
     onScreen: () => hubScene === "plaza" && !hubCoverUp(),
+    pitch: audio.pitch,
+    fishing: audio.fishing,
     character: selected,
     skin,
     aura: accountsUI().raidLook?.aura ?? null,
@@ -645,6 +662,7 @@ function syncPlaza(want: boolean, hub = want) {
         if (!r.ok && r.error) toast(r.error, "error");
       }),
     stickers: stickersAtHand,
+    notes: { audio, playable: storyShown() },
     myAccountId: () => accountsUI().account?.id,
     onPlayer: async (action, playerId, name, avatar) => {
       if (action === "report-photo") {
@@ -693,6 +711,10 @@ function syncPlaza(want: boolean, hub = want) {
     dismissToast,
     toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
+    titles: {
+      worn: () => accountsUI().account?.title ?? null,
+      wear: (name) => accountsUI().wearTitleNamed(name),
+    },
     onClose: (failed) => {
       plaza = undefined;
       if (wantedPlazaClosed) return;
@@ -1096,6 +1118,12 @@ export function giftNote() {
     ? t("hub.gift.tomorrow", { gift: giftLabel(tomorrowGift(s)) })
     : t("hub.gift.waiting", { gift: giftLabel(giftOn(s.day, s)) });
 }
+/** Your friends in the story say more in the Lobby (friends-met.ts). */
+function loadFriends() {
+  const account = accountsUI()?.account?.id;
+  if (account && storyShown())
+    void loadFriendsMet(account, (path) => accountsUI().api(path));
+}
 /** The Spire's news (spire-nudge.ts): a New mark on PLAY's Spire tile. */
 export function lobbySpire() {
   const account = accountsUI()?.account?.id;
@@ -1123,6 +1151,7 @@ export function syncLobby(want: boolean, park = false) {
     return;
   }
   if (!lobby) {
+    askFriendsAgain();
     lobby = openLobby({
       reduced: reducedMotion,
       onAction: lobbyAction,
@@ -1131,6 +1160,8 @@ export function syncLobby(want: boolean, park = false) {
       onKick: (id) => void kickFromParty(id),
       onPromote: (id) => void promoteInParty(id),
       onLocked: (feature) => void tellLocked(feature),
+      isFriend: (champion) =>
+        friendLevel(accountsUI()?.account?.id, champion) > 0,
       firstMatchDone: (() => {
         const g = guide.view();
         return !(g.active && !g.done.bot);
@@ -1143,6 +1174,7 @@ export function syncLobby(want: boolean, park = false) {
   maybeStartTour();
   maybeShowUnlocks();
   loadGift();
+  loadFriends();
   maybeShowGift();
 }
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */

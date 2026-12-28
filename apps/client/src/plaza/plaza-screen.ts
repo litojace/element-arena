@@ -1,3 +1,4 @@
+import type { NotesAudio } from "./notes/note-sounds";
 import type {
   QuickSaid,
   Sticker,
@@ -6,6 +7,12 @@ import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
+import { PLAZA_FISH_KNOWN } from "../../../../packages/shared/src/plaza-fish";
+import { fightPicturesReady } from "./fight/fight-pictures";
+import { waterPicturesReady } from "../water/water-pictures";
+import { plazaPaintReady as plazaWorldReady } from "./plaza-painted";
+import type { FishingAudio } from "../game-audio/fishing-audio";
+import type { PitchAudio } from "../game-audio/pitch-audio";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
@@ -50,7 +57,14 @@ export interface PlazaScreenOptions {
   /** Whether the Plaza is what the player sees now: not under the
    *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
   onScreen(): boolean;
-  /** A Plaza quest paid coins (on the server): refresh the balance. */
+  /** The title you wear, and wearing one you hold, by name (the Fish
+   *  book's Titles). */
+  titles?: { worn(): string | null; wear(name: string): Promise<void> };
+  /** What Orb Ball sounds like (game-audio/pitch-audio.ts); none: silent. */
+  pitch?: PitchAudio;
+  /** What your fishing sounds like (game-audio/fishing-audio.ts). */
+  fishing?: FishingAudio;
+  /** The Plaza paid coins, XP or a shard (on the server): refresh them. */
   onCoins?(): void;
   /**
    * Open the story's world map from the south gate, the Trailhead
@@ -75,6 +89,9 @@ export interface PlazaScreenOptions {
   quickChat?(said: QuickSaid): void;
   /** The comic stickers for the wheel (docs/story-stickers.md). */
   stickers?(): Sticker[];
+  /** The Keepers' notes (plaza/notes/): the game's sound, and whether to
+   * ask for yours (story screens shown). */
+  notes: { audio: NotesAudio; playable: boolean };
   /** Your account, to find your own fighter for a Nearby bubble. */
   myAccountId?(): string | undefined;
   /** The server closed the Plaza (a room opened) or refused the join. */
@@ -152,8 +169,9 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   const join = () =>
     options.socket.emit(
       "plaza-join",
-      // (The ball rules this build plays by: plaza-ball.ts.)
-      { character, ball: PLAZA_BALL_RULES },
+      // (The ball rules this build plays by: plaza-ball.ts; the fish, prizes
+      // and titles it can show: plaza-fish.ts.)
+      { character, ball: PLAZA_BALL_RULES, fish: PLAZA_FISH_KNOWN },
       (reply: Reply | undefined) => {
         if (!reply?.ok) {
           options.toast(reply?.error ?? t("plaza.busy"));
@@ -199,7 +217,13 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     keptPainted: () => scene.keptPainted(),
   };
 }
-/** The Plaza's painted pictures, loaded before it opens (hub-worlds.ts). */
-export { plazaPaintReady } from "./plaza-painted";
+/** The Plaza's painted pictures, the fishing close-up's and the water, loaded before
+ * it opens (hub-worlds.ts). */
+export const plazaPaintReady = () =>
+  Promise.all([
+    plazaWorldReady(),
+    fightPicturesReady(),
+    waterPicturesReady(),
+  ]).then(() => undefined);
 /** The Plaza's sprite cache (released before a battle). */
 export { GFX as hubGfx } from "../hub-art/gfx";

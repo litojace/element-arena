@@ -144,6 +144,18 @@ export interface StoryChest {
   reward: StoryReward;
 }
 
+/**
+ * One friendship deed (friendship.ts): clearing `stage`, where `champion`
+ * fights beside you or against you, wins its first or second heart. A
+ * champion's two rows may sit in two chapters (met in one, a friend by the
+ * finale); its third heart needs no row.
+ */
+export interface StoryFriendRow {
+  champion: CharacterId;
+  deed: 1 | 2;
+  stage: StoryStageId;
+}
+
 export interface StoryChapter {
   id: StoryChapterId;
   /** Its place in the story's order (1 = the first chapter). */
@@ -160,6 +172,8 @@ export interface StoryChapter {
   finale: StoryStageId;
   stages: readonly StoryStage[];
   chests: readonly StoryChest[];
+  /** The friendship deeds this chapter's stages hold. */
+  friends: readonly StoryFriendRow[];
   since: number;
 }
 

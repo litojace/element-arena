@@ -10,8 +10,8 @@ import {
   profileView,
   rankLine,
   type ProfileData,
-  DELETE_WORD,
 } from "../../apps/client/src/screens/profile-view";
+import { DELETE_WORD } from "../../apps/client/src/screens/delete-account-form";
 import { cardSummary } from "../../apps/client/src/screens/profile-card";
 
 // The player card and profile (UI remodel step 7). The old title picker's
@@ -290,6 +290,29 @@ describe("the rest of the profile", () => {
     expect(
       html(phone, { ...profileView(), tab: "avatar", avatarStyle: "anime-2d" }),
     ).toContain('data-profile-avatar="ea-avatar-052"');
+  });
+  it("shows no Comic avatars until the story has introduced someone", () => {
+    for (const friends of [undefined, new Map<string, number>()])
+      expect(
+        html(data({ friends }), { ...profileView(), tab: "avatar" }),
+      ).not.toContain('data-profile-avatar-style="comic"');
+  });
+  it("locks a friend's portrait until its second heart, and shows only who you've met", () => {
+    const page = html(
+      data({
+        friends: new Map([
+          ["wombolder", 1],
+          ["terradon", 2],
+        ]),
+      }),
+      { ...profileView(), tab: "avatar", avatarStyle: "comic" },
+    );
+    expect(page).toContain('data-profile-avatar-style="comic"');
+    expect(page.match(/data-profile-avatar(-locked)?="[^"]+"/g)).toEqual([
+      'data-profile-avatar="ea-avatar-084"',
+      'data-profile-avatar-locked="ea-avatar-092"',
+    ]);
+    expect(page).toContain("Wombolder saves this one for friends: 1 of 2");
   });
   it("asks a guest to save their account, and nobody else", () => {
     expect(html(data({ guest: true, role: "Guest" }))).toContain(

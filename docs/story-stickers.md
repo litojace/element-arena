@@ -17,6 +17,9 @@ reward-only item, given with its first star chest (6 stars).
 | `stickers-c2`     | 2, Water, Ice | Tidefin awkward 😂, Tidelotl as expected 😎, Glacelle oops 😂, Tidelotl don't go ❤️               |
 | `stickers-c3`     | 3, Shadow     | Duskveil boo 👋, Inkpurr guess which 😎, Shadopus I'm not here 😎, Duskveil NOT cute 🔥           |
 | `stickers-c4`     | 4, Psychic    | Snoozaku yawn 😎, Astrabun mochi ❤️, Mystowl what?! 😂, Astrabun help 😂                          |
+| `stickers-c5`     | 5, Light      | Lumoth ooh, shiny ❤️, Sunbara not worried 😎, Halcyra iconic 👏, Prismell no photos 😂            |
+| `stickers-c6`     | 6, Fire       | Lumiwick HAH 😂, Pyranda sorry, sorry ❤️, Cindrake I look good 😎, Pyranda I was brave 👏         |
+| `stickers-c7`     | 7, Electric   | Voltkit go, go, go 🔥, Coilemur and Voltkit stuck ❤️, Crackle sigh 😎, Coilemur's sock 😂         |
 | `stickers-finale` | the finale    | Fawnfare's high DO 👏, Cragmuff and Fawnfare hugging ❤️, Fawnfare hic 😂, Fawnfare bring it on 🔥 |
 
 A sticker is a face that says something you would really send mid-match,
@@ -25,7 +28,7 @@ by screen readers (`i18n/areas/storystickers/`).
 A pack is called by its place's name in the player's language, the one the map,
 the raid and the Spire use, and a face says a thing the way the comic does.
 In Japanese and Chinese keep a pack's name to 10 characters, one line of its
-preview at 667x375: two Japanese packs go by a part of the place's name.
+preview at 667x375: five Japanese packs go by a part of the place's name.
 
 A chapter whose data lands gives its pack in its first chest:
 `items: [{ id: stickerPackOf("c2").item, since: … }]`
@@ -115,8 +118,9 @@ network again on some browsers.
 ## Drawing one
 
 Each is the champion's or Keeper's own rig with a face over it
-(`story/stickers/paint/sticker-art.ts`), cut out with a cream rim and an ink
-edge. After changing one, paint them again and commit
+(`story/stickers/paint/sticker-art.ts`; chapters 5 to 7 in
+`art-chapters-5-7.ts`), cut out with a cream rim and an ink edge. After
+changing one, paint them again and commit
 `story/stickers/painted/` in the same PR:
 
 ```bash
@@ -125,16 +129,23 @@ npx playwright test --config scripts/sticker-paint/playwright.config.ts
 
 `tests/unit/stickers.test.ts` fails when the pictures are older than the
 drawings. Look at a new one at 3× and at 44 px on a court's floor.
-A Keeper comes from `keeper-figure.ts`, Fawnfare from `fawn-figure.ts`. No
+A Keeper comes from `keeper-figure.ts`, Fawnfare from `fawn-figure.ts`;
+`place-figure.ts` puts any of them where the sticker wants it, `marks.ts` and
+`props.ts` hold what is drawn round them (a drop, a pond, sunglasses). No
 hash follows their own art: paint again when it changes.
 
 ## When a champion is redrawn
 
-Eleven of the 20 stickers show a champion. `painted/inputs.json` remembers
+Twenty of the 32 stickers show a champion. `painted/inputs.json` remembers
 each one's drawing, and `tests/unit/stickers.test.ts` fails, naming the champion
 and its stickers, when it changes. Whoever redraws one of these (all 18 get
-new bodies in version 2.0) places its face again in `sticker-art.ts`, paints
-and looks:
+new bodies in version 2.0) paints again and looks. A pose or mood follows the
+new body by itself. What needs a hand is where a figure
+stands and what lies on it: `x`, `top` and `w` where a new head is bigger or
+smaller, eyes drawn by us (`c1-nap`, `c2-awkward`, `c7-sock`), and a thing worn or
+held (the sock). The painter stops, naming the sticker and the side, when a new
+body no longer fits. Painted on the 2.0 bodies as they were on 24 Dec, every one
+of these fitted as it is but `c2-oops`, whose Glacelle stands taller:
 
 | Champion    | Stickers                |
 | ----------- | ----------------------- |
@@ -146,6 +157,14 @@ and looks:
 | `shadopus`  | `c3-sneaky`             |
 | `astrabun`  | `c4-mochi`, `c4-help`   |
 | `mystowl`   | `c4-surprise`           |
+| `lumoth`    | `c5-shiny`              |
+| `sunbara`   | `c5-not-worried`        |
+| `halcyra`   | `c5-iconic`             |
+| `pyranda`   | `c6-sorry`, `c6-brave`  |
+| `cindrake`  | `c6-look-good`          |
+| `voltkit`   | `c7-go`, `c7-stuck`     |
+| `coilemur`  | `c7-stuck`, `c7-sock`   |
 
-Five show Keepers (`c1-hmph`, `c2-royal`, `c2-stay`, `c3-which`, `c4-yawn`) and
-the finale's four Fawnfare.
+Eight show Keepers (`c1-hmph`, `c2-royal`, `c2-stay`, `c3-which`, `c4-yawn`,
+`c5-no-photos`, `c6-hah`, `c7-sigh`) and the finale's four Fawnfare. Crackle and
+Fizz are two persons: a line names the one it shows, never "a twin".

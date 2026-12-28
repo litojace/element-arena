@@ -3,13 +3,14 @@ import { focusForTyping } from "../screen-pin";
 import { parse, patch } from "../ui/patch";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 import {
-  DELETE_WORD,
   profileMarkup,
   profileView,
   type ProfileData,
   type ProfileTab,
   type ProfileView,
 } from "./profile-view";
+import { friendAvatarLocked } from "./avatar-picker";
+import { AVATAR_BY_ID } from "../../../../packages/shared/src/avatars";
 import { esc } from "../ui/components";
 import { sharePlayerCard } from "./profile-card";
 import { historyController, type HistoryQuery } from "./match-history";
@@ -19,6 +20,7 @@ import {
   NAME_CHANGE_DAYS,
 } from "../../../../packages/shared/src/accounts";
 import { t } from "../i18n";
+import { DELETE_WORD, saysDelete } from "./delete-account-form";
 import "./profile.css";
 import "./match-history.css";
 
@@ -243,7 +245,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   }
   async function deleteAccount(typed: string) {
     if (view.deleteBusy) return;
-    if (typed.trim().toUpperCase() !== DELETE_WORD) {
+    if (!saysDelete(typed)) {
       view.deleteMessage = t("players.delete.typeToDelete", {
         word: DELETE_WORD,
       });
@@ -286,6 +288,13 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       focusOn(`[data-ui-profile-tab="${view.tab}"]`);
     } else if (d.profileAvatarStyle) {
       view.avatarStyle = d.profileAvatarStyle as ProfileView["avatarStyle"];
+      view.avatarStatus = "";
+      render();
+    } else if (d.profileAvatarLocked) {
+      view.avatarStatus = friendAvatarLocked(
+        AVATAR_BY_ID.get(d.profileAvatarLocked)!,
+        hooks.data(),
+      );
       render();
     } else if (d.profileAvatar) void wearAvatar(d.profileAvatar);
     else if (d.profilePhoto !== undefined)

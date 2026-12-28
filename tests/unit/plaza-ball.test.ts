@@ -89,7 +89,7 @@ describe("KICK", () => {
             x: ball.x - Math.cos(lay * DEG) * 50,
             y: ball.y - Math.sin(lay * DEG) * 50,
           };
-        plazaKick(ball, kickAim(body, way, ball), null);
+        plazaKick(ball, kickAim(body, way, ball));
         const off = wayOf(ball) - aim;
         expect(Math.abs(Math.sin(off * DEG))).toBeLessThan(1e-9);
         expect(Math.hypot(ball.vx, ball.vy)).toBeCloseTo(PLAZA_KICK.speed, 6);
@@ -104,24 +104,33 @@ describe("KICK", () => {
     });
   });
 
-  it("is pulled to the mouth only a little, and only of the goal you attack", () => {
+  it("is pulled to the mouth only a little, at either goal, and never to one it heads away from", () => {
     const from = { x: P.x1 - 300, y: mouthY },
       at = (deg: number) => ({
         x: Math.cos(deg * DEG),
         y: Math.sin(deg * DEG),
       }),
-      turned = (deg: number, side: 0 | 1 | null) => {
-        const w = goalPull(from, at(deg), side);
-        return Math.atan2(w.y, w.x) / DEG - deg;
+      /** `end` -1: the same shot, mirrored, at the other goal. */
+      turned = (deg: number, end = 1) => {
+        const w = goalPull(
+          { x: end > 0 ? from.x : P.x0 + P.x1 - from.x, y: from.y },
+          { x: at(deg).x * end, y: at(deg).y },
+        );
+        return Math.atan2(w.y, w.x * end) / DEG - deg;
       },
       /** The post's inside, seen from there. */
       post = Math.atan2(P.gy1 - PLAZA_KICK.inside - from.y, 300) / DEG;
     // On target: not touched. Just wide: in by the post. Well wide: a pass.
-    expect(turned(post - 1, 0)).toBeCloseTo(0, 9);
-    expect(turned(post + 3, 0)).toBeCloseTo(-3, 6);
-    expect(turned(post + PLAZA_KICK.pull + 1, 0)).toBeCloseTo(0, 9);
-    // Your own goal pulls nothing in.
-    expect(turned(post + 3, 1)).toBeCloseTo(0, 9);
+    for (const end of [1, -1]) {
+      expect(turned(post - 1, end)).toBeCloseTo(0, 9);
+      expect(turned(post + PLAZA_KICK.pull, end)).toBeCloseTo(
+        -PLAZA_KICK.pull,
+        6,
+      );
+      expect(turned(post + PLAZA_KICK.pull + 1, end)).toBeCloseTo(0, 9);
+      // Straight across the pitch heads for neither.
+      expect(turned(90, end)).toBeCloseTo(0, 9);
+    }
     expect(PLAZA_KICK.pull).toBeLessThanOrEqual(10);
   });
 });
@@ -137,7 +146,7 @@ describe("the ball at your feet", () => {
       const s = stick(t),
         b = bodyAt(body.x, body.y, s);
       if (Math.hypot(ball.x - b.x, ball.y - b.y) < BALL_CONTACT)
-        touchBall(ball, b, 0, 2);
+        touchBall(ball, b, 2);
       holdBall(ball, b, dt);
       plazaBallRoll(ball, dt);
       body.x += s.x * PLAZA.speed * dt;
@@ -163,7 +172,7 @@ describe("the ball at your feet", () => {
 
   it("stops at your feet when it rolls into you standing", () => {
     const ball = { ...ballAt(2140, 900), vx: -500, vy: 80 };
-    touchBall(ball, bodyAt(2100, 900), 0, 2);
+    touchBall(ball, bodyAt(2100, 900), 2);
     expect(Math.hypot(ball.vx, ball.vy)).toBeLessThan(60);
   });
 
@@ -172,7 +181,6 @@ describe("the ball at your feet", () => {
       shot = touchBall(
         ball,
         bodyAt(2100, 900, { x: 1, y: 0 }, { dash: 0.1, speed: 680 }),
-        null,
         2,
       );
     expect(shot).toBe(true);
@@ -192,7 +200,7 @@ describe("a player whose app knows only the first rules", () => {
           ours = { ...app };
         // (A step of no time: the touch alone.)
         shippedStep(app, [{ key: 1, body: body as any }], 0, {});
-        touchBall(ours, body, 0, 1);
+        touchBall(ours, body, 1);
         expect(ours.vx).toBeCloseTo(app.vx, 9);
         expect(ours.vy).toBeCloseTo(app.vy, 9);
         expect(ours.x).toBeCloseTo(app.x, 9);

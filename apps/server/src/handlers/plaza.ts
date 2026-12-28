@@ -6,10 +6,7 @@ import {
 } from "../../../../packages/shared/src/index.js";
 import type { Account } from "../../../../packages/shared/src/accounts.js";
 import {
-  PLAZA_FISH,
-  PLAZA_FISH_BY_ID,
   PLAZA_GIFT,
-  PLAZA_FISH_RARITY,
   type PlazaRecord,
 } from "../../../../packages/shared/src/plaza.js";
 import { AccountError, type AccountProvider } from "../accounts.js";
@@ -17,7 +14,9 @@ import type { ChatHub } from "../chat.js";
 import type { PortraitChoice } from "../fighter-appearance.js";
 import type { PlayOfDayFeed } from "../play-of-day.js";
 import type { PlazaWorld } from "../plaza.js";
+import { catchRecord } from "../plaza-catch.js";
 import type { PlazaAppearance } from "../plaza-appearance.js";
+import { registerPlazaNotesHandlers, type PlazaNotes } from "./plaza-notes.js";
 
 /*
  * The Plaza (hub redesign phase 3): joining, moving, emotes, pair emotes,
@@ -43,6 +42,7 @@ export interface PlazaContext {
   portraitChoice: PortraitChoice;
   chat: ChatHub;
   accounts: AccountProvider;
+  notes: PlazaNotes;
 }
 
 export function registerPlazaHandlers(
@@ -64,8 +64,19 @@ export function registerPlazaHandlers(
     portraitChoice,
     chat,
     accounts,
+    notes,
   }: PlazaContext,
 ) {
+  registerPlazaNotesHandlers(socket, {
+    allowed,
+    requirePlayer,
+    account,
+    reply,
+    fail,
+    toPlaza,
+    plaza,
+    notes,
+  });
   // ───────────── Plaza (hub redesign phase 3) ─────────────
   socket.on("plaza-join", (data: unknown, cb: unknown) => {
     if (!allowed(10) || !requirePlayer(cb)) return;
@@ -89,6 +100,7 @@ export function registerPlazaHandlers(
       },
       Date.now(),
       (data as { ball?: unknown }).ball,
+      (data as { fish?: unknown }).fish,
     );
     reply(cb, { ok: true, plaza: visitor.plaza, me: visitor.profile.id });
     const orbs = plaza.orbsFor(socket.id);
@@ -347,18 +359,12 @@ export function registerPlazaHandlers(
     if (d?.act !== "land") return fail(cb, "Nothing to do here.");
     // The fight's end: the server runs it again from its seed (plaza-fight.ts).
     const r = plaza.land(socket.id, now, (d as { moves?: unknown }).moves);
-    if (r.ok)
-      recordPlaza(socket.id, {
-        kind: "fish",
-        ref: r.fish,
-        coins:
-          PLAZA_FISH_RARITY[PLAZA_FISH_BY_ID[r.fish]?.rarity]?.firstCoins ?? 0,
-        bookSize: PLAZA_FISH.length,
-        gift: PLAZA_GIFT.fishRarities.includes(
-          PLAZA_FISH_BY_ID[r.fish]?.rarity ?? "",
-        ),
-      });
-    reply(cb, r);
+    if (!r.ok) return reply(cb, r);
+    const record = catchRecord(r, plaza.anglerOf(socket.id));
+    recordPlaza(socket.id, record);
+    // The receipt names this catch: the prize the database pays with it
+    // comes with the progress (PlazaProgress.fishPrize).
+    reply(cb, { ok: true, fish: r.fish, receipt: record.receipt });
   });
   socket.on("plaza-leave", (_data: unknown, cb: unknown) => {
     plaza.leave(socket.id);

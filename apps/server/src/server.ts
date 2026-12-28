@@ -26,10 +26,11 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { RoomRecords } from "./room-record.js";
-import { StickerOwners } from "./sticker-owners.js";
+import { stickerOwners } from "./sticker-owners.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
+import { plazaNotes } from "./handlers/plaza-notes.js";
 import { registerPartyHandlers } from "./handlers/party.js";
 import { registerRaidHandlers } from "./handlers/raid.js";
 import { registerPracticeHandlers } from "./handlers/practice.js";
@@ -928,10 +929,7 @@ export function createArenaServer(
       online: onlineCount(),
       queued: quickQueue.size,
     });
-  const stickers = new StickerOwners({
-    packsOf: (id) => accounts.stickerPacks?.(id) ?? Promise.resolve([]),
-    failed: (error) => connectionLog("sticker-packs-failed", { error }),
-  });
+  const stickers = stickerOwners(accounts, connectionLog);
   const chat = new ChatHub({
     // Typed lines are on unless CHAT_FREE_TEXT=off (a switch to pause them).
     freeText: () =>
@@ -1431,6 +1429,7 @@ export function createArenaServer(
     connectionLog,
   );
   installStoryRoutes(app, accounts, story);
+  const notes = plazaNotes(story, connectionLog);
   const storyFinish = {
     story,
     tell: (accountId: string, event: string, payload?: unknown) => {
@@ -1548,6 +1547,7 @@ export function createArenaServer(
               : error instanceof ZodError
                 ? "Invalid request."
                 : "Account service failed. Please try again.",
+          code: error instanceof AccountError ? error.code : undefined,
         });
     },
   );
@@ -2804,6 +2804,7 @@ export function createArenaServer(
       withRoom,
       withRoomIn,
       broadcast,
+      enableCourts,
       accounts,
       rooms,
       sessions,
@@ -3133,6 +3134,7 @@ export function createArenaServer(
       portraitChoice,
       chat,
       accounts,
+      notes,
     });
     registerSessionHandlers(socket, {
       requirePlayer,

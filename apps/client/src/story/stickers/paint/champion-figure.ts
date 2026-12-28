@@ -44,7 +44,7 @@ export async function championFigures(poses: readonly Pose[]) {
   for (let i = 0; i < poses.length; i += BATCH) {
     const batch = poses.slice(i, i + BATCH).map(order);
     const rigs = await ComicRigGame.boot(batch, ZOOM);
-    const stills = rigs.paintStills();
+    const stills = await rigs.paintStills();
     for (const o of batch) {
       const still = stills.get(poseKey(o));
       if (!still)
@@ -69,16 +69,18 @@ export interface PartsOff {
   champion: CharacterId;
   without: readonly CreaturePart[];
   mood?: Mood;
+  /** Its picture's room over the creature's square: a tall flame needs more. */
+  above?: number;
 }
 
 /** That champion's picture, in the creature's own units. */
 export async function figureWithout(order: PartsOff): Promise<Figure> {
-  const { champion, without, mood } = order;
+  const { champion, without, mood, above = 12 } = order;
+  const height = 190 + above;
   const draw = creatureSvgRenderer(champion, "down", mood);
-  const svg = draw(undefined, "0 -12 200 202", [...without]).replace(
-    "<svg ",
-    '<svg width="800" height="808" ',
-  );
+  const svg = draw(undefined, `0 ${-above} 200 ${height}`, [
+    ...without,
+  ]).replace("<svg ", `<svg width="800" height="${height * 4}" `);
   const picture = new Image();
   picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   try {
@@ -88,5 +90,5 @@ export async function figureWithout(order: PartsOff): Promise<Figure> {
       `champion-figure: ${champion} without ${without.join(", ")} did not decode`,
     );
   }
-  return { picture, left: 0, top: -12, width: 200, height: 202 };
+  return { picture, left: 0, top: -above, width: 200, height };
 }

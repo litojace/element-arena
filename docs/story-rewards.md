@@ -2,7 +2,7 @@
 
 Owner, 21 Dec: make Story mode's rewards worth tapping in for, with unique
 items where that helps. This page holds the numbers and the screens. The
-numbers live in data (`packages/shared/src/story/chapters/c1.ts`); the
+numbers live in data (`packages/shared/src/story/chapters/`, a file a chapter); the
 server pays each one once (`arena_story_record_stage`, migration
 `20261218120000_story_progress.sql`). Story mode is still off for players
 (`story/story-flag.ts`), so all of this ships dark.
@@ -33,6 +33,7 @@ never sells, so players see it on others and want it:
 | Prize                           | Where         | Tier      | What it is                                                                                                                                        |
 | ------------------------------- | ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The title **Cragmuff's Bestie** | Keeper (T8)   | Rare      | Shown under your name, in your language (`shop.title.cragmuff-s-bestie`)                                                                          |
+| The note **DO**                 | Keeper (T8)   |           | One note of the scale to play at the Plaza's fountain; all eight wake it ([keeper-notes.md](keeper-notes.md))                                     |
 | The **Stonewool Stickers**      | 6-star chest  | Rare      | Four faces from the chapter's comic to send in a battle, in chat and in the Plaza ([story-stickers.md](story-stickers.md))                        |
 | The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top                                |
 | The **Trail's End entrance**    | 24-star chest | Legendary | A mossy boulder thuds down behind you, cracks along a line of amber light and falls open round a heap of Cragmuff's wool; tufts and amber scatter |
@@ -51,7 +52,7 @@ Rare); only chapter 1 gives an entrance. They wait in the data and the
 database (`STORY_FRAMES` in `journey.ts`, `KEEPER_TITLES` in
 `story/keeper-titles.ts`, migration
 `20261224220000_story_chapter_prizes.sql`), and nothing pays them until a
-chapter's own file names them:
+chapter's own file names them. Chapter 2's does (`chapters/c2.ts`):
 
 | Chapter | Frame              | What it is                                                                  | Title             |
 | ------- | ------------------ | --------------------------------------------------------------------------- | ----------------- |
@@ -79,7 +80,9 @@ Beating a chapter's Keeper stamps your player card with the Keeper's note
 turns the stamp gold with a star on it, the Keeper's colour kept as a ring
 (the star is there because two Keepers are yellow: gold is never told by
 its colour alone). Friends see it on your card, so it says at a glance how
-far you got, and it can't be bought. It pays no coins, shards or XP.
+far you got, and it can't be bought. It pays no coins, shards or XP. The
+World Notebook's chapter page and "So far" show the same stamp by the same
+rule (`stampLook`); the page's line says how to turn it gold.
 
 It is read from what the chapter already paid, so nothing new is stored
 and players who finish before a change keep theirs:
@@ -117,6 +120,59 @@ All of it is paid once per account: the whole chapter is 1000 coins, about
 18% of a Legendary skin (5,500). Farming it means a new account each time,
 for coins that stay on that account.
 
+## Chapter 2, Tide's Out
+
+The same pay as chapter 1, stage for stage and chest for chest
+(`chapters/c2.ts`): 1000 coins, 900 XP and 32 Void Shards in all, so no
+chapter is the one to play for coins. Its own prizes:
+
+| Prize                                                | Where         | Tier |
+| ---------------------------------------------------- | ------------- | ---- |
+| The title Tidelotl's Bestie                          | Keeper (T8)   | Rare |
+| The note **RE** ([keeper-notes.md](keeper-notes.md)) | Keeper (T8)   |      |
+| Its stickers (`stickers-c2`)                         | 6-star chest  | Rare |
+| The Pearlwater frame                                 | 12-star chest | Epic |
+
+The 24-star chest holds its 200 coins and no item yet: a knockout finish is
+planned for it (chapter 1 alone gives an entrance).
+
+**Is it worth the time?** Measured like chapter 1's, on main d807a42bb (`npx
+tsx scripts/balance/story-stages.ts normal 18`, 26 Dec): 13 minutes of
+fighting for one win of each stage, and about 17 with the losses on the way
+(a loss counted as long as a win). The stars those wins bring come to about
+15 of the 24, so a first pass opens the 6- and usually the 12-star chest:
+about 660 coins. With picking, the comic and the result screens it is an
+estimated 30 minutes (not measured), so some 22 coins a minute, against
+about 5 in a match against people.
+
+## Friendship: 30 Void Shards a champion
+
+A champion's third heart (docs/story-server.md, "Friendship") pays 30 Void
+Shards to that champion, once per account; the first two pay nothing by
+themselves. Over the whole story that is 18 × 30 = 540.
+
+- **What it buys.** 4% of the 750 a Mythical costs, for the champion you just
+  proved you can play: a nudge towards its Mythical, not a shortcut.
+- **What it asks.** The two stages are on the way through the story, so the
+  third heart is one Keeper win as the champion. The Normal bot, one try with
+  each champion (`npx tsx scripts/balance/story-stages.ts normal 18 c1-t8`,
+  and c2 to c5, 27 Dec), won chapter 1's 13 times in 18 at 140 seconds a win,
+  chapter 2's 17 at 168, chapter 3's 18 at 140, chapter 4's 18 at 156 and
+  chapter 5's 18 at 229. So 18 hearts are 42 to 69 minutes of won fights, on top of the story itself,
+  whose first chapter alone is an estimated 20 minutes.
+- **What the same time pays elsewhere.** A raid clear pays 6, 8 or 10 shards
+  (2 more in a party), at most 50 a day; a match against people 4 for a win
+  and 2 for a loss, at most 25 a day. So the 30 are worth three to five raid
+  clears, or a bit more than a day's cap from matches, for one win: worth the
+  detour, and it comes once.
+- **What farming could get.** Nothing that repeats: it is paid once per
+  account, under one claim, and the shards sit on that champion only. The most
+  a player in a hurry gets is the 540, beating the quickest Keeper as each
+  champion (about 42 minutes of won fights): 4% of each of 18 bars, no
+  Mythical any sooner than that. Beating chapter 1's Keeper as all 18 pays
+  nobody the story hasn't made a friend of. A full bar, or no Mythical left
+  to unlock, gives 0, as every shard source does.
+
 ## How players see the prizes
 
 - **On the trail** (`story/world/chest-bar.ts`): a bar in the sky, fixed
@@ -131,6 +187,11 @@ for coins that stay on that account.
   ready, its glow and rays grow as it lifts, it opens (no tap), and what it
   held comes in one by one. Reduce motion or low graphics show it open at
   once.
+- **In the World Notebook** (`story/world/friends-view.ts`): a chapter's
+  friends, their hearts in their element's colour, one line on what wins the
+  next, and what three hearts pay. On the result screen (`story/friend-ups.ts`), the
+  friendships the win raised, in one short row under the pay: face, hearts
+  and the shards when the third heart is in.
 
 ## The chests
 

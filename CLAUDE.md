@@ -339,7 +339,12 @@ which screens are done). **English included** (owner, 4 Dec): every new or
 changed English line, in the game and on the website, is written in that
 voice from the start, by the rules in docs/localization.md, "English (en)":
 plain buttons, the fun in notes, toasts, rewards and flavour, warnings
-exact, legal wording untouched. On a translated screen (most are: its table) every word
+exact, legal wording untouched. **American English, never British** (owner, 27 Dec:
+"ghi nhớ dùm t là chúng ta dùng tiếng anh mỹ chứ ko phải anh anh nha"), in
+everything players, viewers or readers get: the game, the website, stores,
+posts, films and captions (color, gray, center, canceled), and every
+recorded or generated voice speaks with an American accent, in the story, a
+film or a Reel. On a translated screen (most are: its table) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
 languages of its area folder (`i18n/areas/<area>/`) in the same change; look at the longest
 languages (Spanish, Vietnamese) at 667×375 too. Vietnamese headings are
@@ -438,6 +443,61 @@ and check:
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
+
+## Anatomy first: how a body is built, in every view
+
+The owner caught legs growing out of a sitting belly in the film's drawings
+(27 Dec: "Chân lúc ngồi bị lên vùng bụng quá, nên thấp xuống vùng mông chứ.
+Yêu cầu m nghiên cứu anatomy kĩ hơn"), then made it a rule for what comes
+next: "Từ giờ áp dụng anatomy vào để vẽ cho phim và những thiết kế góc nhìn
+trong game luôn nha. Hiện tại ok rồi. Áp dụng cho tương lai". It holds for
+every **new or changed** drawing of a body, in the film and in the game:
+champions, skins, bosses, pets, comics, stickers and posters, from the front,
+the side and the back. What is already in the game stays as it is.
+
+- **Study before you draw.** Work out where the joints are (shoulder, elbow,
+  wrist, hip, knee, ankle), how a person and that animal really hold the pose,
+  and what carries the weight. Draw the construction (torso, joints, ground
+  line) under the figure first, and keep it for the check.
+- **Arms** grow from the shoulder at the body's side, never from the chest,
+  neck or cheek. The elbow bends the way an elbow can. An arm keeps its
+  length in every pose and view (at most 1.1 times its resting length;
+  Shadopus alone has long arms): what is out of reach, the body moves to.
+- **Legs** grow from the bottom of the pelvis, hip width apart, never from the
+  belly. Sitting, the hip is in the body's lowest quarter, and the bottom, the
+  underside of the thigh and the heel rest on one ground line; from the front,
+  the legs leave the bottom's two corners toward us. Feet are big, short and
+  round, hands smaller.
+- **Hands and feet** keep their game look: soft mitts, two short creases, no
+  thumb, Mossloth's long claws. The back of a hand faces out in front view; a
+  thing held is really gripped.
+- **One body, every view.** Front, side and back have the same lengths, the
+  same joint heights and the same parts, the near ones over the far ones.
+- **What is in front, what is behind** (owner, 27 Dec, after a bag's rim cut
+  across the arm hugging it, a scarf's tail lay over a raised arm and a belly
+  showed through a shoulder: "Từ giờ m cũng phải để ý kĩ thứ tự trước sau của
+  mọi vật thể + cơ thể nha"). Before drawing, write down each view's order
+  from far to near, for every body part, piece of clothing and object. From
+  the side: far arm, body, scarf or strap, the thing held, near arm. A thing
+  hugged sits between the two arms; the near arm crosses it in one unbroken
+  shape from the shoulder to the paw. What goes behind a thing comes out
+  again beyond it, in line. Limbs are solid: nothing shows through them, and
+  a soft join changes their colour, never their opacity. Look at every
+  crossing at 3x, and in motion check that the order never flips by itself.
+- **Moving too.** Look at a run, a jump, sitting down and falling frame by
+  frame: joints stay on the body, nothing stretches, weight goes to a foot.
+- **Bosses have no pointed teeth** (owner, 27 Dec, on the angry ram: "có răng
+  nanh nhìn hơi sợ", then "Mấy boss kia có răng nhọn thì cũng bỏ luôn nha").
+  No fang or spike in any mood, view, skill, poster or sticker. Anger shows in
+  the brows, eyes, cheeks, nose, pose and body; where teeth help, a flat row
+  with rounded corners.
+  One exception: Inkpurr, a cat, keeps two small, short, rounded upper fangs
+  (owner, 28 Dec: "con mèo thì nên có nanh"), cute, never scary.
+- **Check** at 3x with the construction lines drawn on top, today beside new,
+  before the owner sees it. Where a script draws the body, let a test measure
+  the joints and lengths. A body without legs or arms (a lantern, a snail)
+  gets the same questions about its own parts: what holds it up, where each
+  one is fixed.
 
 ## Cosmetics show at every graphics level
 
@@ -801,6 +861,11 @@ Other notes:
   (`tests/visual/helpers.ts`; `box()` and `layoutProblems` call it). Their
   open animations scale them, and CI's slow renderer can still be at the
   first frame, so a 44 px control reads short (#703, #715, #719).
+- After `setViewportSize` on an open screen, wait for what the screen itself
+  sets for the new size before measuring. It hears of the window a moment
+  later, and a wait that already held at the old size reads the old layout on
+  a slow runner (`laidOutFor` in `tests/visual/plaza-control-place.spec.ts`,
+  26 Dec).
 - A visual test's time budget is the suite's 90 s or more
   (`tests/visual/playwright.config.ts`). Write `test.setTimeout` only to
   give a long test more room, about twice its slowest time on CI: CI runs a

@@ -327,6 +327,25 @@ window.fetch = async (input, init) => {
       }
       return Response.json({ avatar: f.__avatar ?? null });
     }
+    // A suspended account (window.__suspended): every request is refused, but
+    // for its deletion, which asks first when the account owns a purchase
+    // (`owns`) and is pushed to `deletes` (apps/server/src/accounts.ts).
+    const suspended = (window as any).__suspended as
+      { owns?: boolean; deletes: unknown[] } | undefined;
+    if (suspended) {
+      const refuse = (status: number, error: string, code?: string) =>
+        Response.json({ error, code }, { status });
+      if (url.pathname !== "/api/account/delete")
+        return refuse(403, "This game account is suspended.", "suspended");
+      const asked = JSON.parse(String(init?.body ?? "{}"));
+      suspended.deletes.push(asked);
+      if (suspended.owns && !asked.purchasesLost)
+        return refuse(
+          409,
+          "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
+        );
+      return Response.json({ ok: true, appleRevoked: false });
+    }
     // Your dens (docs/lobby-dens.md, migration 20261205120000):
     // window.__dens is what the account has ({ den, owned }, the default
     // den and none bought unless a test sets it); choosing one moves you to

@@ -2,7 +2,12 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
-import { GUESTS } from "../../apps/client/src/story/comic/cast";
+import type { Facing } from "../../apps/client/src/story/comic/comic-types";
+import {
+  GUESTS,
+  crownOf,
+  faceOf,
+} from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
@@ -11,6 +16,7 @@ import {
   actorFrame,
   cameraOf,
   crestAt,
+  facingAt,
   motionEnds,
   throughCamera,
 } from "../../apps/client/src/story/comic/comic-timing";
@@ -20,9 +26,14 @@ import {
 } from "../../apps/client/src/story/comic/comic-actors";
 import { championRig } from "../../apps/client/src/story/comic/cast/champion";
 import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
+import { singedAssets } from "../../apps/client/src/story/comic/cast/singed-yuzu";
 import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import {
+  CHAMPION_SKINS,
+  CHAMPION_SKIN_BY_ID,
+} from "../../packages/shared/src/shop";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
@@ -80,14 +91,16 @@ describe("a comic's figures", () => {
         if (!a.tag) continue;
         const { from, to } = cameraOf(panel);
         for (const [shot, camera] of Object.entries({ from, to })) {
-          const foot = throughCamera(
-            {
-              x: a.spot.x,
-              y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
-            },
-            { width: 100, height: 100 },
-            camera,
-          );
+          const shown = (y: number, x = a.spot.x) =>
+            throughCamera({ x, y }, { width: 100, height: 100 }, camera);
+          // A camera on its way down from the sky hasn't come to them yet:
+          // not even their head is in (chapter 3's first panel).
+          if (shown(100 - a.spot.bottom - a.spot.height).y >= 100) continue;
+          // Nor has a shot of someone else, with them past its side (chapter
+          // 5's "Don't look at me").
+          const { x } = shown(0);
+          if (x < -10 || x > 110) continue;
+          const foot = shown(100 - Math.max(4.5, a.spot.bottom - UNDER_FEET));
           expect
             .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)
             .toBeLessThan(99.5);
@@ -110,7 +123,8 @@ describe("a comic's figures", () => {
   it('asks "you", who may be anyone in any skin, for no entrance or finale', () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
-        if (a.who !== "you") continue;
+        // (A silhouette's wave is one plain wave: animation/plain-wave.ts.)
+        if (a.who !== "you" || a.silhouette) continue;
         const moves = [
           a.pose,
           ...[...(a.holds ?? []), ...(a.beats ?? [])].map((m) => m.pose),
@@ -156,6 +170,40 @@ describe("a crest that bends (Pangrove's sprout)", () => {
   it("keeps its panel playing until the last tug is over", () => {
     const panel = { width: 1, ms: 100, backdrop: "columns", actors: [sprout] };
     expect(motionEnds(panel as never)).toBeGreaterThanOrEqual(2420);
+  });
+});
+
+describe("a tail to Snoozaku", () => {
+  it("from its side stops at its cheek's edge, not at its eye", () => {
+    // Its face was marked on a narrower head: a tail ran on to its eye.
+    const { right } = faceOf({
+      who: "snoozaku",
+      pose: "idle",
+      facing: "down",
+      spot: { x: 50, bottom: 36, height: 24 },
+    })!;
+    expect(right).toBeGreaterThanOrEqual(0.95);
+  });
+});
+
+describe("a Keeper's crown", () => {
+  // The finale's bench, 27 Dec: words lay over Tidelotl's pearl.
+  it("is marked on its brow from every side but the back", () => {
+    const pearl = (facing: Facing) =>
+      crownOf({
+        who: "tidelotl",
+        pose: "idle",
+        facing,
+        spot: { x: 50, bottom: 6, height: 40 },
+      });
+    const middle = (facing: Facing) => {
+      const { left, right } = pearl(facing)!;
+      return (left + right) / 2;
+    };
+    expect(middle("down")).toBeCloseTo(0.5);
+    expect(middle("left")).toBeLessThan(0.1);
+    expect(middle("right")).toBeCloseTo(1 - middle("left"));
+    expect(pearl("up")).toBeUndefined();
   });
 });
 
@@ -282,5 +330,88 @@ describe("a champion with nothing in its hands", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors)
         if (a.emptyHands) expect(a.who, at).not.toBe("you");
+  });
+});
+
+describe("Halcyra's determined look", () => {
+  // In profile the game draws that brow up on its gem. Its own look from the
+  // side has a stern brow already.
+  it("is asked for only while it faces you", () => {
+    for (const { at, panel } of panels)
+      for (const a of panel.actors) {
+        if (a.who !== "halcyra") continue;
+        const asked = [
+          ...(a.mood ? [{ at: 0, mood: a.mood }] : []),
+          ...(a.moods ?? []),
+        ];
+        for (const m of asked)
+          if (m.mood === "focus") expect(facingAt(a, m.at), at).toBe("down");
+      }
+  });
+});
+
+describe("a costume in a panel", () => {
+  const you = { champion: "voltkit", skin: null } as const;
+  const actor: ComicActor = {
+    who: "glacelle",
+    pose: "idle",
+    spot: { x: 50, bottom: 14, height: 54 },
+  };
+
+  it("dresses a champion, and is another picture than its own look", () => {
+    const skin = CHAMPION_SKINS.find((s) => s.champion === "glacelle")!.id;
+    const order = orderFor({ ...actor, wears: skin }, you);
+    expect(order.skin).toEqual({ skin });
+    expect(poseKey(order)).not.toBe(poseKey(orderFor(actor, you)));
+  });
+
+  it("is a skin of the champion who wears it, and never yours", () => {
+    for (const { at, panel } of panels)
+      for (const { who, wears } of panel.actors) {
+        if (!wears) continue;
+        expect(who, at).not.toBe("you");
+        expect(CHAMPION_SKIN_BY_ID[wears]?.champion, `${at}: ${wears}`).toBe(
+          who,
+        );
+      }
+  });
+});
+
+describe("Sunbara's singed yuzu", () => {
+  const drawing = (url: string) => atob(url.split(",")[1]);
+
+  it("has a stripe over the fruit in every view, and nothing else changes", () => {
+    const own = rigAssets("sunbara"),
+      singed = singedAssets("sunbara");
+    const changed = own.flatMap((a, i) => {
+      expect(singed[i].key).not.toBe(a.key);
+      const [was, is] = [drawing(a.url), drawing(singed[i].url)];
+      if (was === is) return [];
+      // Only added to: what was there is all there, in its order.
+      expect(is.replace(/(<path [^>]*stroke="none"[^>]*\/>){3}/, "")).toBe(was);
+      expect(is, a.key).not.toContain("NaN");
+      return [a.key];
+    });
+    expect(changed.sort()).toEqual(
+      ["down", "left", "right", "up"].map((d) => `rig-sunbara-${d}-flame`),
+    );
+  });
+
+  it("says so when a champion carries none", () => {
+    expect(() => singedAssets("mystowl")).toThrow(/mystowl/);
+  });
+
+  it("is another picture than the whole one, and never asked of a skin", () => {
+    const actor: ComicActor = {
+      who: "sunbara",
+      pose: "idle",
+      spot: { x: 50, bottom: 14, height: 40 },
+    };
+    const you = { champion: "voltkit", skin: null } as const;
+    const key = (a: ComicActor) => poseKey(orderFor(a, you));
+    expect(key({ ...actor, singed: true })).not.toBe(key(actor));
+    for (const { at, panel } of panels)
+      for (const a of panel.actors)
+        if (a.singed) expect(a.who, at).toBe("sunbara");
   });
 });

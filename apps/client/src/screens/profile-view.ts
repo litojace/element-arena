@@ -37,14 +37,9 @@ import type {
   RaidLoadout,
   RaidProgress,
 } from "../../../../packages/shared/src/raid";
-import {
-  AVATARS,
-  AVATAR_STYLES,
-  DEFAULT_AVATAR,
-  photoIdOf,
-  type AvatarStyle,
-} from "../../../../packages/shared/src/avatars";
+import type { AvatarStyle } from "../../../../packages/shared/src/avatars";
 import { avatarImage, identityPortrait } from "../portraits";
+import { avatarPicker } from "./avatar-picker";
 import { fighterPortrait } from "../fighter-art";
 import { sortTitles } from "../player-nameplate";
 import { titleTag } from "../title-tag";
@@ -61,6 +56,7 @@ import {
   ring,
   tag,
 } from "../ui/components";
+import { deleteAccountForm } from "./delete-account-form";
 import { mastery } from "./roster-view";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
@@ -86,6 +82,9 @@ export interface ProfileData {
   /** Your avatar (null: the default), framed as you wear it: a library
    * id or your picture ("photo:<id>"). */
   avatar: string | null;
+  /** Your story friends' hearts by champion (story/friends-met.ts), once
+   * known: who the story has introduced, for the Comic avatars. */
+  friends?: ReadonlyMap<string, number>;
   /** You may use your own picture (an account, 13 and over). */
   canUsePhoto?: boolean;
   look?: RaidLoadout;
@@ -161,9 +160,6 @@ export const profileView = (): ProfileView => ({
   avatarBusy: null,
   avatarStatus: "",
 });
-
-/** What a player types to delete their account. */
-export const DELETE_WORD = "DELETE";
 
 /**
  * When you can next change your name: null when you can now (or before the
@@ -297,38 +293,6 @@ export function rivalsMarkup(p: Progress | null) {
 
 /* ------------------------------------------------------------- pieces */
 
-/**
- * The avatar library: every avatar of one style (Soft 3D or Anime 2D), a
- * tap wears it, saved at once (as titles are).
- */
-function avatarPicker(d: ProfileData, view: ProfileView) {
-  const current = d.avatar ?? DEFAULT_AVATAR;
-  const styles = `<div class="ui-seg pf-avatar-styles" role="group" aria-label="${t("players.avatar.style")}">${AVATAR_STYLES.map(
-    (s) =>
-      `<button type="button" aria-pressed="${view.avatarStyle === s.id}" data-profile-avatar-style="${s.id}">${esc(translated(`players.avatar.style.${s.id}`, s.name))}</button>`,
-  ).join("")}</div>`;
-  const tiles = AVATARS.filter((a) => a.style === view.avatarStyle)
-    .map((a) => {
-      const on = a.id === current;
-      const busy = view.avatarBusy === a.id;
-      return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${esc(a.name)}" title="${esc(a.name)}" data-profile-avatar="${a.id}"${view.avatarBusy !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${avatarImage(a.id)}</button>`;
-    })
-    .join("");
-  return `${photoRow(d, view)}${styles}<div class="pf-avatars" role="group" aria-labelledby="pf-avatar-h">${tiles}</div><p class="ui-note pf-avatar-status" role="status">${esc(view.avatarStatus)}</p>`;
-}
-
-/**
- * Your own picture: a photo from your device (up to 10 MB, made small on
- * it), worn at once and seen by everyone, so the rules are said here.
- */
-function photoRow(d: ProfileData, view: ProfileView) {
-  const mine = photoIdOf(d.avatar);
-  if (!d.canUsePhoto)
-    return `<p class="ui-note pf-photo-note">${t("players.photo.needAccount")}</p>`;
-  const busy = view.avatarBusy === "photo";
-  return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="${t("players.photo.worn")}">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>${t("players.photo.title")}</b><small class="ui-note">${t("players.photo.note")}</small></span>${button(mine ? t("players.photo.change") : t("players.photo.use"), { size: "s", icon: "add-friend", disabled: view.avatarBusy !== null, attrs: { "data-profile-photo": true, "aria-busy": busy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="${t("players.photo.choose")}"></div>`;
-}
-
 /** The card other players see: your avatar, title, name, tags and stamps. */
 export function playerCard(d: ProfileData, label = t("players.card.yours")) {
   const level = d.journey ? playerLevel(d.journey.xp).level : null;
@@ -459,11 +423,12 @@ function deleteRow(d: ProfileData, view: ProfileView) {
   const what = d.guest
     ? t("players.delete.guest")
     : t("players.delete.account");
-  // A store purchase goes with the account: said before it is typed away.
-  const lost = founderState().status?.owned
-    ? `<p class="ui-note pf-delete-purchases" role="alert">${esc(t("players.delete.purchases"))}</p>`
-    : "";
-  const form = `<form class="pf-delete-form" data-profile-delete-form${view.deleting ? "" : " hidden"}><p class="ui-note">${esc(what)}</p>${lost}<label class="pf-delete-label"><span>${t("players.delete.type", { word: `<b>${DELETE_WORD}</b>` })}</span><input name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("players.delete.type", { word: DELETE_WORD })}"${view.deleteBusy ? " disabled" : ""}></label><span class="pf-delete-actions">${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.deleteBusy, attrs: { "data-profile-delete-cancel": true } })}<button type="submit" class="ui-btn is-s is-danger"${view.deleteBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("trash")}<span>${t("players.delete.forever")}</span></button></span></form>`;
+  const form = deleteAccountForm({
+    what,
+    purchases: !!founderState().status?.owned,
+    open: view.deleting,
+    busy: view.deleteBusy,
+  });
   return `${section(t("players.delete"), t("players.delete.note"), "pf-delete-h")}<div class="pf-delete" aria-labelledby="pf-delete-h">${view.deleting ? "" : button(t("players.delete"), { icon: "trash", size: "s", kind: "danger", attrs: { "data-profile-delete": true } })}${form}<p class="ui-note pf-delete-message" role="status">${esc(view.deleteMessage)}</p></div>`;
 }
 

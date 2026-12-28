@@ -212,6 +212,11 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "Không có gì để tắt.",
   "server.push.offFailed": "Chưa tắt được thông báo. Thử lại nha.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "Bạn chưa có nốt nhạc này.",
+  "server.notes.away": "Ra gần đài phun nước rồi chơi nốt nha.",
+  "server.notes.fast": "Từ từ thôi nhạc trưởng ơi! Để nốt ngân chút đã.",
+
   "server.chat.nobody": "Ở đây chưa có ai để chat.",
   "server.chat.sticker": "Bạn chưa có sticker này.",
   "server.chat.mode": "Chọn tự do, nhanh hoặc tắt nha.",
@@ -308,6 +313,8 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "Ảnh trước của bạn đã bị gỡ. Vài ngày nữa bạn có thể thêm lại nha.",
   "server.db.avatar": "Chọn avatar trong thư viện nha.",
+  "server.db.avatarFriend":
+    "Giành 2 tim của tướng này trong Cốt truyện trước nha.",
   "server.db.reports": "Bạn báo cáo nhiều quá. Đợi vài phút nha.",
   "server.db.gift": "Quà hôm nay bạn nhận rồi. Mai quay lại nha.",
   "server.db.mailMissing": "Thư này không có trong hộp thư của bạn.",

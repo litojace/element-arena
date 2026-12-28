@@ -821,7 +821,7 @@ export const raidData = {
   "raid.trait.updraft": "Updraft",
   "raid.trait.updraft.text":
     "A longer opening flight, but grounding exposes the heart for 2 extra seconds.",
-  "raid.trait.smouldering": "Smouldering",
+  "raid.trait.smouldering": "Smoldering",
   "raid.trait.smouldering.text":
     "Fire patches last longer, but less Ember Rain falls.",
   "raid.trait.molting": "Fraying",

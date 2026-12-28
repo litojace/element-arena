@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SIGN,
+  figureBox,
   goalSignAt,
   underScreen,
   type SignSize,
@@ -81,6 +82,35 @@ describe("goalSignAt", () => {
       at = underScreen(v, goalSignAt(v, mouth, -1, size));
     expect(at.x + size.half).toBeCloseTo(mouth.x);
     expect(at.y).toBeCloseTo(mouth.y - 50);
+  });
+  it("steps aside for who stands at the goal, and stays by it", () => {
+    // The keeper on the line and the one who scored: the sign lay on both
+    // (25 Dec 2026).
+    for (const [side, inward] of [
+      [0, -1],
+      [1, 1],
+    ] as const)
+      for (let y = 800; y <= 1000; y += 25) {
+        const mouth = goalMouth(side),
+          v = view(mouth.x + inward * 150, y),
+          who = [
+            { x: mouth.x + inward * 36, y: 900 },
+            { x: mouth.x + inward * 150, y },
+          ].map((at) => figureBox(v, at)),
+          before = goalSignAt(v, mouth, inward, size),
+          at = goalSignAt(v, mouth, inward, size, who),
+          b = shown(at);
+        expect(underCover(b, who), `side ${side}, from ${y}`).toBe(false);
+        expect(underCover(b, HUD)).toBe(false);
+        expect(Math.hypot(at.x - before.x, at.y - before.y)).toBeLessThan(200);
+      }
+  });
+  it("stays at the goal when only a far spot hides nobody", () => {
+    const v = view(2430, 900),
+      crowd = [{ x0: 200, y0: 0, x1: 667, y1: 375 }];
+    expect(goalSignAt(v, goalMouth(0), -1, size, crowd)).toEqual(
+      goalSignAt(v, goalMouth(0), -1, size),
+    );
   });
   it("is at the edge on the goal's side when that goal is off the screen", () => {
     // By the left goal, the right one is 600 px away: off a phone's screen.
