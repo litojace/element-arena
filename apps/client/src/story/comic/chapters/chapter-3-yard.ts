@@ -52,11 +52,11 @@ export const CHAPTER_3_YARD: Comic = {
               facing: "left",
               spot: { x: 76, bottom: 20, height: 25 },
             },
-            // One more, bigger, in the middle.
+            // One more in the middle, nearer: so it is bigger.
             {
               ...inkpurr,
               facing: "down",
-              spot: { x: 54, bottom: 20, height: 40 },
+              spot: { x: 54, bottom: 9, height: 38 },
             },
             {
               ...fromBehind,
@@ -225,12 +225,12 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 64, bottom: 12, height: 34 },
+              spot: { x: 64, bottom: 12, height: 33 },
             },
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 81, bottom: 12, height: 31 },
+              spot: { x: 81, bottom: 12, height: 33 },
             },
           ],
           cues: [

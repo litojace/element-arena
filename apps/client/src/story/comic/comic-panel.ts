@@ -84,7 +84,8 @@ function shadows(
     restShade(shade, a);
     out.push(shade);
   }
-  if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
+  if (a.lamp !== undefined)
+    out.push(castShadow(painted, a.spot, a.lamp, a.clearShadow));
   return out;
 }
 

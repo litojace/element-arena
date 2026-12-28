@@ -103,20 +103,14 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             },
           ],
           actors: [
-            ...(
-              [
-                [60, 31],
-                [74.5, 29],
-                [89, 32],
-              ] as const
-            ).map(([x, height]): ComicActor => ({
+            ...[60, 74.5, 89].map((x): ComicActor => ({
               who: "inkpurrCopy",
               pose: "idle",
               // Front on, so that every grin shows.
               facing: "down",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x, bottom: 18, height },
+              spot: { x, bottom: 18, height: 31 },
             })),
             {
               who: "shadopus",
