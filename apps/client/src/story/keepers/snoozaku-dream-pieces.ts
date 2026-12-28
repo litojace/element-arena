@@ -137,23 +137,27 @@ function moon(ctx: Ctx) {
 /** The mortar's rim, seen from the court's camera. */
 const RIM = { rx: ITS_DREAM.mortar.radius - 4, ry: 38 };
 /** How far below its rim the mortar stands on the floor. */
-const DEEP = 46;
-/** Astrabun's mortar, its rim at the piece's centre: a cedar tub on a round foot, roped. */
-export function mortarTub(ctx: Ctx) {
+export const MORTAR_DEEP = 46;
+const FOOT = RIM.rx * 0.74;
+/** The tub's side, narrowing from its rim to its foot. */
+function tubSide(ctx: Ctx) {
   const { rx, ry } = RIM;
-  const foot = rx * 0.74;
+  ctx.beginPath();
+  ctx.moveTo(-rx, 0);
+  ctx.bezierCurveTo(-rx, 24, -FOOT - 2, 24, -FOOT, MORTAR_DEEP);
+  ctx.ellipse(0, MORTAR_DEEP, FOOT, ry * 0.62, 0, Math.PI, 0, true);
+  ctx.bezierCurveTo(FOOT + 2, 24, rx, 24, rx, 0);
+  ctx.closePath();
+}
+/** Astrabun's mortar, its rim at the piece's centre: a cedar tub on a round foot, roped. */
+function mortarTub(ctx: Ctx) {
+  const { rx, ry } = RIM;
   ctx.lineJoin = "round";
   // Its shadow on the floor.
   ctx.fillStyle = "rgba(8,6,28,0.34)";
-  oval(ctx, 5, DEEP + 6, foot + 14, ry * 0.72);
+  oval(ctx, 5, MORTAR_DEEP + 6, FOOT + 14, ry * 0.72);
   ctx.fill();
-  // The tub, narrowing to its foot.
-  ctx.beginPath();
-  ctx.moveTo(-rx, 0);
-  ctx.bezierCurveTo(-rx, 24, -foot - 2, 24, -foot, DEEP);
-  ctx.ellipse(0, DEEP, foot, ry * 0.62, 0, Math.PI, 0, true);
-  ctx.bezierCurveTo(foot + 2, 24, rx, 24, rx, 0);
-  ctx.closePath();
+  tubSide(ctx);
   const wood = ctx.createLinearGradient(-rx, 0, rx, 0);
   wood.addColorStop(0, "#e2ad74");
   wood.addColorStop(0.45, "#c98d55");
@@ -168,7 +172,7 @@ export function mortarTub(ctx: Ctx) {
   for (const x of [-46, -31, -14, 5, 22, 38, 50]) {
     ctx.beginPath();
     ctx.moveTo(x, ry * 0.6);
-    ctx.quadraticCurveTo(x * 0.86, 48, x * 0.78, DEEP + 30);
+    ctx.quadraticCurveTo(x * 0.86, 48, x * 0.78, MORTAR_DEEP + 30);
     ctx.stroke();
   }
   for (const [color, width] of [
@@ -192,6 +196,8 @@ export function mortarTub(ctx: Ctx) {
     ctx.stroke();
   }
   ctx.restore();
+  // (Traced again: the grain and the rope left the context their own path.)
+  tubSide(ctx);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.6;
   ctx.stroke();
@@ -210,7 +216,7 @@ export function mortarTub(ctx: Ctx) {
   ctx.stroke();
 }
 /** The round of mochi, its foot at the piece's centre: soft, floured, a little squat. */
-export function mochiRound(ctx: Ctx) {
+function mochiRound(ctx: Ctx) {
   ctx.fillStyle = "rgba(60,30,24,0.4)";
   oval(ctx, 2, 2, 42, 17);
   ctx.fill();
@@ -250,6 +256,19 @@ export function mochiRound(ctx: Ctx) {
     ctx.fill();
   }
 }
+/** The mortar and its mochi: the dream's last step, and main quest 7's escort (bodies/mortar-body.ts). */
+export const MORTAR_PIECES: readonly MapPiece[] = [
+  { name: "dreamMortar", w: 134, h: 160, draw: mortarTub },
+  { name: "dreamMochi", w: 96, h: 90, draw: mochiRound },
+];
+/** How long the mochi gives under a foot or a knock (s). */
+const MOCHI_GIVES = 0.7;
+/** Its size (× each way) this long after: squashed, then springing back to rest. */
+export function mochiGive(since: number) {
+  const u = Math.max(0, since / MOCHI_GIVES);
+  const give = u >= 1 ? 0 : Math.sin(u * TAU * 1.25) * (1 - u) * 0.42;
+  return { sx: 1 + give * 0.5, sy: 1 - give };
+}
 /** The mochi among the Dreamer's runes: filled, where Circle is a ring. */
 function mochiCoin(ctx: Ctx) {
   ctx.save();
@@ -284,8 +303,7 @@ export const itsDreamPieces = (): MapPiece[] => [
     draw: moon,
     res: 0.6,
   },
-  { name: "dreamMortar", w: 134, h: 160, draw: mortarTub },
-  { name: "dreamMochi", w: 96, h: 90, draw: mochiRound },
+  ...MORTAR_PIECES,
   { name: "coinT-mochi", w: 30, h: 30, draw: mochiCoin },
   { name: "stoodOn", w: 20, h: 20, draw: stoodPip(true) },
   { name: "stoodOff", w: 20, h: 20, draw: stoodPip(false) },
