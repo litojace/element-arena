@@ -1,0 +1,81 @@
+import { expect, test, type CDPSession } from "@playwright/test";
+import { rememberDelays } from "./asked-delays";
+import { watchForStuck } from "./stuck-page";
+import { PageFrozen, sendTouch } from "./touch-answer";
+
+// Helpers that say what they saw instead of hanging or finding nothing
+// (main's full run of 27 Dec 2026): touch-answer.ts, stuck-page.ts and
+// asked-delays.ts.
+const START = {
+  type: "touchStart" as const,
+  touchPoints: [{ x: 40, y: 40 }],
+};
+const thrownBy = (sent: Promise<void>) =>
+  sent.then(
+    () => undefined,
+    (e: Error) => e,
+  );
+
+test("a touch with no answer says whether the page froze or the touch was lost", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ hasTouch: true });
+  await page.setContent("<body style='height:400px'></body>");
+  await watchForStuck(page);
+  const cdp = await page.context().newCDPSession(page);
+  // Taken: nothing to say.
+  expect(await thrownBy(sendTouch(page, cdp, START))).toBeUndefined();
+  // Lost on its way to a page that is well.
+  const deaf = { send: () => new Promise(() => {}) } as unknown as CDPSession;
+  const lost = await thrownBy(sendTouch(page, deaf, START, 1000));
+  expect(lost?.message).toContain("only the touch was lost");
+  expect(lost).not.toBeInstanceOf(PageFrozen);
+  // A page stuck in its own touch handler, one the browser waits for (as the
+  // zoom guard's are in a fight: not passive).
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await page.evaluate(() =>
+    addEventListener(
+      "touchstart",
+      function heldUp() {
+        const until = performance.now() + 8000;
+        while (performance.now() < until);
+      },
+      { passive: false },
+    ),
+  );
+  const froze = await thrownBy(sendTouch(page, cdp, START, 1000));
+  expect(froze).toBeInstanceOf(PageFrozen);
+  expect(froze?.message).toContain("touchStart at 40,40");
+  expect(froze?.message).toContain("frozen in heldUp (");
+  await page.close();
+});
+
+test("an animation's delay is remembered after the animation is gone", async ({
+  browser,
+}) => {
+  const page = await browser.newPage();
+  await rememberDelays(page);
+  await page.goto("about:blank");
+  const seen = await page.evaluate(() => {
+    const [star, still] = ["b", "i"].map((tag) =>
+      document.body.appendChild(document.createElement(tag)),
+    );
+    star.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 100,
+      delay: 900,
+      fill: "both",
+    });
+    for (const a of star.getAnimations()) a.cancel();
+    const asked = (window as any).__askedDelays;
+    return {
+      running: star.getAnimations().length,
+      star: asked.get(star),
+      still: asked.has(still),
+    };
+  });
+  expect(seen).toEqual({ running: 0, star: 900, still: false });
+  await page.close();
+});
