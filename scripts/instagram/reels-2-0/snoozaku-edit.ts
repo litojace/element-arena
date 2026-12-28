@@ -98,7 +98,8 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
       name: "Snoozaku",
       line: ["Raid boss. Four of you.", "Only one sees the code."],
       focus: 955,
-      sound: 0,
+      // A nightmare in a lullaby: well over it.
+      sound: 6,
       colour,
     },
   ),
