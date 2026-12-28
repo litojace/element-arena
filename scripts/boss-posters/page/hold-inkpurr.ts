@@ -56,7 +56,7 @@ const twoFangs =
       ctx.save();
       ctx.translate((SECOND.x - FANG.x) * SIZE, (SECOND.y - FANG.y) * SIZE);
       ctx.beginPath();
-      ctx.ellipse(x, y + 2.6, 2.05, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y + 0.6, 2.75, 4.5, 0, 0, Math.PI * 2);
       ctx.clip();
       piece.paint(ctx);
       ctx.restore();
