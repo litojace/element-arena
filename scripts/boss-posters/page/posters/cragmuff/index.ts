@@ -81,7 +81,6 @@ export const CRAGMUFF: Poster = {
       uPillars: [stump, whole0, whole1],
       uTurned: [0.34, -0.3, 0.5],
       uStamp: [at[0] + STAMP[0], at[2] + STAMP[1]],
-      uCloud: 5.2,
       uThrown: thrown,
       uDust: size[0] > size[1] ? 1.25 : 0.8,
       uFallen: [...fallen, 0.42],

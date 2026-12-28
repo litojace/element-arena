@@ -1,3 +1,4 @@
+import { CLOUDS } from "./clouds";
 // The Raid Coliseum in the late sun (GLSL): its broken rows and arches, a
 // cracked floor under blown sand, the pillar Cragmuff broke with its top gone
 // and its stone still in the air, and the dust he raised. One late sun, on the
@@ -24,7 +25,6 @@ uniform vec3 uTurned;
 uniform vec4 uFallen;
 /** Where he put his front hoof down. */
 uniform vec2 uStamp;
-uniform float uCloud;
 /** How far out to each side the dust reaches. */
 uniform float uDust;
 /** Stone in the air: where, and how large. */
@@ -179,20 +179,12 @@ float tucked(vec3 p, vec3 n) {
   for (int i = 1; i < 5; i++) { float h = 0.14 * float(i * i) * 0.5; shut += (h - near_(p + n * h).x) / float(i * i); }
   return clamp(1.0 - 1.1 * shut, 0.0, 1.0);
 }
-/** How thick the clouds are: broad banks of round heads. */
-float piled(vec2 at) {
-  return 0.72 * noise2(at * vec2(0.62, 1.05)) + 0.20 * heads(vec3(at * 2.3, 1.0)) + 0.12 * heads(vec3(at * 5.1, 4.0));
-}
 vec3 sky(vec3 way) {
   float high = clamp(way.y * 2.1, 0.0, 1.0);
   vec3 c = mix(vec3(1.0, 0.80, 0.46), vec3(0.98, 0.72, 0.50), smoothstep(0.0, 0.26, high));
   c = mix(c, vec3(0.32, 0.62, 0.68), smoothstep(0.22, 0.60, high));
   c = mix(c, vec3(0.05, 0.30, 0.48), smoothstep(0.50, 1.15, high));
-  // Cotton clouds: lit tops warm, their shade lilac.
-  vec2 at = vec2(atan(way.x, way.z) * 3.4, way.y * 5.6) + uCloud;
-  float body = piled(at), lit_ = piled(at + vec2(-0.07, 0.11)), is = smoothstep(0.50, 0.535, body);
-  vec3 cloud = mix(vec3(1.0, 0.86, 0.62), vec3(0.56, 0.47, 0.60), stepped(clamp((lit_ - body) * 3.4 + 0.34, 0.0, 1.0), 4.0));
-  return mix(c, cloud, is * 0.92);
+  return clouded(c, vec2(atan(way.x, way.z), way.y));
 }
 vec3 stoneColor(vec3 p, vec3 n, float thing) {
   float used = worn(p * 0.8);
@@ -312,7 +304,7 @@ Seen scene(vec3 from, vec3 way) {
 const HOOVES = /* glsl */ `
 float on_(vec3 way) { vec3 on = meetPlane(0, uEye, way); return on.y - 0.085; }
 `;
-export const SCENE = COLORS + SHAPES + HOOVES + PAINT;
+export const SCENE = COLORS + SHAPES + HOOVES + CLOUDS + PAINT;
 
 /** The late sun from low on the left, the teal sky in his shade, the warm floor from below. */
 export const LIT = /* glsl */ `
