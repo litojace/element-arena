@@ -25,6 +25,7 @@ import {
 } from "../../../boss-prismell";
 import { BOSSES_2_0 } from "../../../boss-redesign/in-use";
 import type { PieceSpec } from "../../../boss-redesign/kit/atlas";
+import { SNOOZAKU_A } from "../../../boss-redesign/snoozaku/design-a";
 import {
   snoozakuPlacements,
   snoozakuPose,
@@ -93,11 +94,12 @@ const {
   grumblecrag,
   tidewyrm,
   gloomshade,
-  somnara,
   prismatail,
   emberwing,
   "storm-twins": twins,
 } = BOSSES_2_0;
+/** The sticker players own keeps the Snoozaku it was drawn with. */
+const somnara = SNOOZAKU_A;
 
 const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   place(pose, facing) {

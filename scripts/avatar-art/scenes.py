@@ -171,6 +171,29 @@ def gilded() -> np.ndarray:
     return picture
 
 
+def night() -> np.ndarray:
+    """A deep, quiet night, a little moonlight in it, and far stars."""
+    picture = sky((0.42, 0.36, 0.86), (0.60, 0.52, 0.94), (0.24, 0.18, 0.62), 22)
+    picture = lighten(picture, (0.80, 0.76, 1.0), blur(disc(ALL, (384, 380, 230)), 90) * 0.4)
+    for fx, fy, r, near in scattered(22, 26, 1.5, 4):
+        picture = lighten(picture, (1.0, 0.96, 0.84), blur(disc(ALL, (fx, fy, r)), 0.8) * (0.4 + 0.5 * near))
+    return picture
+
+
+def night_beams() -> np.ndarray:
+    """The same night, in flat broad beams from behind."""
+    return rays(sky((0.44, 0.38, 0.90), (0.54, 0.46, 0.94), (0.28, 0.20, 0.68), 48), 384, 400, 9, (0.80, 0.76, 1.0), 0.42, 0.3)
+
+
+def starlight() -> np.ndarray:
+    """A violet evening, bright behind the moon, with sparks."""
+    picture = sky((0.62, 0.42, 0.94), (0.74, 0.54, 0.98), (0.38, 0.20, 0.70), 74)
+    picture = lighten(picture, (0.96, 0.88, 1.0), blur(disc(ALL, (384, 330, 210)), 70) * 0.55)
+    for spot in ((150, 104, 30), (690, 300, 38), (112, 520, 24), (664, 560, 26), (392, 74, 22)):
+        picture = star(picture, spot)
+    return picture
+
+
 def star(picture: np.ndarray, spot: Spot, gain: float = 1) -> np.ndarray:
     """A four-pointed spark."""
     x, y = grid(ALL)

@@ -38,9 +38,13 @@ right: facing left mirrors all of it, the marshmallow too.
 
 - An eye is 30 wide in front. The paper is 155 across at its widest, up 121 or
   so; the bowl's rim is up 31.
-- The knob of its cap, where effects leave it (`crest`), is up 189 in chapter 1
-  and 185 in chapter 3; the pennant's tip is about 15 higher.
-- Held up to be admired, the marshmallow is beside its cap, on screen right.
+- The valve on its cap, where effects leave it (`crest`), is up 182 in chapter 1
+  and 178 in chapter 3; the top of its flagpole is about 18 higher. The flag is
+  red with two points and a marshmallow on it.
+- No pointed teeth, in any mood (the owner, 27 December): a smile and a tongue,
+  and angry, one flat even row.
+- Held up to be admired, the marshmallow is beside its cap, on screen right. It
+  goes up and down outside its cheek, never over an eye.
 - Its attacks leave from the coals (`fire`), up 41.
 
 All worked out from the rig.
