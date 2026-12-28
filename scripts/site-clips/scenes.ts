@@ -149,6 +149,7 @@ export const RAID_SCENES: Scene[] = [
  * chase the same climber, one over the other: kept side by side, both show.
  */
 const BOSS_SPOTS: Record<string, Spot[]> = {
+  gloomshade: [[800, 430]],
   somnara: [[800, 400]],
   emberwing: [[800, 410]],
   prismatail: [[810, 310]],
@@ -168,6 +169,13 @@ const BOSS_CLIMBERS: Record<string, Scene["fighters"]> = {
     ["Frost", "glacelle", 1000, 540],
     ["Moss", "cindrake", 700, 650],
     ["Hoot", "halcyra", 900, 650],
+  ],
+  // It turns to whoever it aims at: all before it, so its face and its pot show.
+  gloomshade: [
+    ["Blaze", "voltkit", 590, 560],
+    ["Frost", "glacelle", 1010, 560],
+    ["Moss", "cindrake", 700, 670],
+    ["Hoot", "halcyra", 900, 670],
   ],
   "storm-twins": [
     ["Blaze", "voltkit", 580, 510],

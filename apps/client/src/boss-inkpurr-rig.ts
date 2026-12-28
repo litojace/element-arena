@@ -32,6 +32,7 @@ import {
   queuePage,
   type DesignPage,
 } from "./boss-redesign/kit/page";
+import { cellsFor } from "./boss-redesign/canvas-cells";
 import type { Shown } from "./boss-redesign/inkpurr/runs";
 import { InkTrail } from "./boss-redesign/inkpurr/trail";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
@@ -154,7 +155,10 @@ function atlas(scene: Phaser.Scene): {
   splits?: Splits;
 } {
   const page = designPage();
-  if (page) return { key: page.key, ...pageTexture(scene, page) };
+  if (page) {
+    const { key } = page;
+    return { key, ...cellsFor(scene, key, pageTexture(scene, page)) };
+  }
   const key = INK_ATLAS;
   const known = frames.get(scene);
   if (known && scene.textures.exists(key)) return { key, frames: known };

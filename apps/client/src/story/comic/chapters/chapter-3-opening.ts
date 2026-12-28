@@ -223,18 +223,18 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               who: "inkpurrCopy",
               pose: "idle",
-              facing: "left",
+              facing: "down",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x: 80, bottom: -3, height: 42 },
+              spot: { x: 72, bottom: -3, height: 42 },
             },
             {
               who: "inkpurrCopy",
               pose: "idle",
-              facing: "down",
+              facing: "left",
               mood: "happy",
               noShadow: "a copy",
-              spot: { x: 94, bottom: -3, height: 46 },
+              spot: { x: 89.5, bottom: -3, height: 46 },
             },
             {
               // Over your shoulder: only the top of your head.

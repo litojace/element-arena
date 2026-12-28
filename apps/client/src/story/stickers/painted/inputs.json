@@ -1,5 +1,5 @@
 {
-  "inputs": "742b1a79afa1e3cb553db839d570bfc12530269e339cf1132ff7a1be3c0c38af",
+  "inputs": "dbbac170f6105d141ef14984a6f3ec54d2c7e521a59fd2e6b2e1eb7951f3b371",
   "champions": {
     "astrabun": "33a682e69803bc615036922fab0c5b0d56fc68b2b6d0e6b996194105164b7f59",
     "duskveil": "2af6cd39bc92f85c468ffe482b67e02f89f2cfe3d1d62d3b64519623c31d605a",
@@ -11,9 +11,9 @@
     "wombolder": "20a2effa3a91bb7e0dfda564290020874d194ef7cdfcbe9568ea1626d834a154"
   },
   "keepers": {
-    "gloomshade": "985b8bd01ffd8965ca65e842d363f055c49790c3a395f29c8c0762c3a48231a3",
-    "grumblecrag": "367fe425f3858ac415e62fea95f0474728bbddc62f89020e378eee0a6f4e1a65",
-    "somnara": "625777bc99e408b1d91d6a7cfebea905ea18e17a91c35d837e7b27509c7cecdb",
-    "tidewyrm": "6ee6f7284e3fb980b646ed41b91122baac5f184d6f3b7eaa8693dfb28282a747"
+    "gloomshade": "d297d63bd5ff1b99c35a204581466d98322e268961f7f628e8e24f52057b6e40",
+    "grumblecrag": "6f97caed2223aa7a0456c1dd85872431ab70748205d3d0d42a0a090c47855df3",
+    "somnara": "e741f6242bc42e131b336ae1c1ef807dbe619d56584a0cd5fb2b9dffd5de7978",
+    "tidewyrm": "fb24b25990fc33274badd7bbe346ba8a5d1bf235cc0388a55574f1094b3fdfda"
   }
 }

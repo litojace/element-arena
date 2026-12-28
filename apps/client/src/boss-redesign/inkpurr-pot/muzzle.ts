@@ -60,8 +60,8 @@ function fang(ctx: Ctx, x: number, y: number, squeeze: number, size = 1) {
   ctx.scale(size / squeeze, size);
   const tooth = path((p) => {
     p.moveTo(-3, 0);
-    p.bezierCurveTo(-2.5, 3.6, -1.1, 7.8, 0, 7.8);
-    p.bezierCurveTo(1.1, 7.8, 2.5, 3.6, 3, 0);
+    p.bezierCurveTo(-2.9, 3, -2.2, 5.8, 0, 5.8);
+    p.bezierCurveTo(2.2, 5.8, 2.9, 3, 3, 0);
     p.closePath();
   });
   line(ctx, tooth, LINE, 1.8);

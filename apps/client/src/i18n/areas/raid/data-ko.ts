@@ -295,7 +295,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.gloomshade.epithet": "소등 시간",
   "raid.info.gloomshade.signature": "그림자 있는 하나를 찾아요",
   "raid.info.gloomshade.blurb":
-    "고양이 귀에 초승달 꼬리를 단, 동글동글한 살아 있는 잉크 정령. 랜턴을 켜 두고, 분신 사이에서 진짜를 찾고, 저주가 스며들면 흩어져요.",
+    "잉크 단지에 눌러앉아 뚜껑을 모자로 쓰는, 살아 있는 잉크 고양이. 랜턴을 켜 두고, 분신 사이에서 진짜를 찾고, 저주가 스며들면 흩어져요.",
   "raid.info.somnara.epithet": "근무 중에 잠든 달",
   "raid.info.somnara.signature": "꿈꾸는 자만 보는 룬을 밟아요",
   "raid.info.somnara.blurb":

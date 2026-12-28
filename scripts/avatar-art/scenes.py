@@ -335,6 +335,32 @@ def sparked(picture: np.ndarray, seed: int, count: int) -> np.ndarray:
     return picture
 
 
+# --- Inkpurr's: a garden by lantern light, so dark ink stands out ------------
+
+
+def lantern_dusk() -> np.ndarray:
+    """A pale lilac evening, lanterns far off and out of focus."""
+    picture = sky((0.76, 0.64, 0.98), (0.92, 0.74, 0.94), (0.42, 0.26, 0.74), 21)
+    for x, y, r in ((96, 372, 40), (650, 196, 46), (694, 470, 32), (118, 560, 26), (520, 74, 26)):
+        picture = lay(picture, (1.0, 0.76, 0.52), blur(disc(ALL, (x, y, r * 1.7)), r) * 0.60)
+        picture = lay(picture, (1.0, 0.90, 0.62), blur(disc(ALL, (x, y, r)), 6) * 0.85)
+    return picture
+
+
+def lilac_beams() -> np.ndarray:
+    """Flat broad beams of lilac from behind it."""
+    return rays(sky((0.70, 0.52, 0.98), (0.82, 0.62, 0.98), (0.40, 0.22, 0.76), 47), 384, 400, 9, (1.0, 0.90, 1.0), 0.50, 0.3)
+
+
+def lanterns_lit() -> np.ndarray:
+    """Every lantern on at once: warm light behind it, sparks in the dusk."""
+    picture = sky((0.62, 0.36, 0.86), (0.80, 0.46, 0.82), (0.26, 0.12, 0.56), 73)
+    picture = lighten(picture, (1.0, 0.78, 0.44), blur(disc(ALL, (400, 350, 230)), 80) * 0.85)
+    for spot in ((600, 116, 34), (696, 320, 26), (420, 60, 20)):
+        picture = star(picture, spot)
+    return picture
+
+
 # --- The bath: the water lies behind Sunbara and comes round in front --------
 
 FAR_WATER = 478  # where the water meets the wall

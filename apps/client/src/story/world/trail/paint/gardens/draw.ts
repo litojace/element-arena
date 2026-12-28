@@ -190,7 +190,8 @@ export const GARDENS_DRAW: Readonly<
   mooredBoat,
   roofCopy: (c, s) => {
     BORROWED.tallHouse(c, s);
-    const ridge = GARDENS_SHAPES.tallHouse.h - 5;
+    // The pot stands on the ridge, not on the tiles before it.
+    const ridge = GARDENS_SHAPES.tallHouse.h + 1;
     inkCopy(
       c,
       s,
