@@ -31,7 +31,7 @@ import {
 } from "../../apps/client/src/boss-redesign/cragmuff/story-face";
 import { TIDELOTL_FACES } from "../../apps/client/src/story/comic/cast/tidelotl-rig";
 import { wearing } from "../../apps/client/src/story/comic/chapters/wearing";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import "../../apps/client/src/skins/tailored/index";
 
 /**
@@ -223,9 +223,11 @@ describe("Actors shared by several pages", () => {
 });
 
 describe("Cragmuff's", () => {
-  const names = CRAGMUFF_A.pieces("story").map(({ name }) => name);
+  const names = CRAGMUFF_CROWNED.pieces("story").map(({ name }) => name);
   it("are on his story page alone, every one a comic can ask for", () => {
-    const raid = new Set(CRAGMUFF_A.pieces("raid").map(({ name }) => name));
+    const raid = new Set(
+      CRAGMUFF_CROWNED.pieces("raid").map(({ name }) => name),
+    );
     for (const mood of STORY_MOODS)
       for (const view of [0, 1, 2]) {
         expect(names).toContain(`eyes_${view}_${mood}`);
@@ -237,7 +239,9 @@ describe("Cragmuff's", () => {
     const left = names.filter((name) => !isStoryFace(name));
     expect(left).toContain("eyes_0_closed");
     expect(left).toContain("eyes_0_fierce");
-    const raid = new Set(CRAGMUFF_A.pieces("raid").map(({ name }) => name));
+    const raid = new Set(
+      CRAGMUFF_CROWNED.pieces("raid").map(({ name }) => name),
+    );
     expect(left.filter((name) => !raid.has(name))).toEqual([]);
   });
   it("look aside the other way in a drawing turned over", () => {
