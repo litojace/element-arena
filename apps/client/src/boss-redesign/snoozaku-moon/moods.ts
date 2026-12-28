@@ -14,6 +14,8 @@ export interface EyeSet {
   brow?: Brow;
   /** Its eyes burn. */
   blaze?: boolean;
+  /** How many lashes an open eye has (else all of them). */
+  lashes?: number;
 }
 const both = (eye: Eye): [Eye, Eye] => [eye, eye];
 export const EYES = {
@@ -25,10 +27,15 @@ export const EYES = {
     eyes: ["asleep", { lid: 0.34, tilt: 0.3, lower: 0.1, pupil: 0.85 }],
     brow: { down: 10, up: 2 },
   },
+  /** Woken from its nap in a temper: heavy lids, one lower than the other. */
   furious: {
-    eyes: both({ lid: 0.1, tilt: 0.56, lit: true }),
+    eyes: [
+      { lid: 0.46, tilt: 0.34, lower: 0.16, pupil: 0.86 },
+      { lid: 0.28, tilt: 0.42, lower: 0.1, pupil: 0.86 },
+    ],
     brow: { down: 13, up: 0 },
     blaze: true,
+    lashes: 1,
   },
   /** Startled. (Raised, a brow would run into the hollow.) */
   wide: { eyes: both({ lid: -0.06, tilt: 0, pupil: 0.55 }) },
@@ -56,17 +63,17 @@ export const MOUTHS = {
     half: 0.95,
     line: (u) => sulk(u, 7) + (u > 0 ? 6 * u ** 1.5 : 0),
   },
-  snarl: {
-    half: 1.45,
-    line: (u) => sulk(u, 8) + 4,
-    gape: (u) => 12 * bow(u, 0.42),
-    teeth: true,
+  /** A grumpy pout, its lip wobbling: cheeks puffed, no tooth to be seen. */
+  grump: {
+    half: 1.15,
+    line: (u) => sulk(u, 9) + 3 + 2 * Math.sin(u * 6.5) * (1 - u * u),
+    dimple: 1,
   },
+  /** A wail, wide open and toothless. */
   roar: {
-    half: 1.4,
-    line: (u) => 6 * bow(u, 0.7) + 5,
-    gape: (u) => 29 * bow(u, 0.5),
-    teeth: true,
+    half: 1.25,
+    line: (u) => sulk(u, 13) + 13,
+    gape: (u) => 25 * bow(u, 0.52),
   },
   droop: { half: 0.8, line: (u) => sulk(u, 11) + 5 },
 } satisfies Record<string, MouthShape>;

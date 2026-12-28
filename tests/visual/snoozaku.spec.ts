@@ -89,7 +89,7 @@ const SHOWS = CLASSIC
     }
   : {
       lullaby: { eyes: "asleep", pieces: [/^mouth_\d_o$/] },
-      windup: { eyes: "peek", pieces: [/^cap_\d_blown$/, /^mouth_\d_snarl$/] },
+      windup: { eyes: "peek", pieces: [/^cap_\d_blown$/, /^mouth_\d_grump$/] },
       slam: { eyes: "wide", pieces: [/^mouth_\d_roar$/] },
       bubbles: { pieces: [/^mouth_\d_o$/] },
       // (Asleep still; now and then, troubled by a bad dream.)

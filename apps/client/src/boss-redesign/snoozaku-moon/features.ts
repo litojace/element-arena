@@ -137,7 +137,10 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
       dot(ctx, eye.at.x, eye.at.y, eye.w * 0.86, eye.h * 0.84, colors.dark);
       dizzyEye(ctx, { ...eye, w: eye.w * 0.8, h: eye.h * 0.8 }, colors);
     } else if (look === "hurt") squeezedEye(ctx, eye, m.line, 5);
-    else openEye(ctx, eye, look, colors);
+    else {
+      const lashes = eye.lashes?.slice(0, set.lashes);
+      openEye(ctx, { ...eye, lashes }, look, colors);
+    }
     if (set.brow)
       stroke(ctx, browLine(view, eye.side, set.brow), BROW_WIDE, m.brow, 0.4);
   }

@@ -8,7 +8,7 @@ import { drawBand } from "../kit/band";
 import type { Landing } from "../kit/landings";
 import { hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { drawPuff, drawRising, mouthOf } from "./clouds";
+import { drawBreath, drawPuff } from "./clouds";
 import { DREAM } from "./palette";
 import type { Gone, Thing } from "../kit/vanished";
 
@@ -17,31 +17,31 @@ const WIDE = SOMNARA.lullaby.width;
 /** Notes are this far apart along a ring, and never more than this many (px). */
 const APART = 215,
   MOST = 12;
+/** Its notes come up as it leaves the body, from here to here: none stands before its face (px). */
+const PAST_IT = [108, 160] as const;
 /** The five lines of its stave: how far apart, from the ribbon's middle out (px). */
 const LINES = [-2, -1, 0, 1, 2].map((n) => n * 0.44 * WIDE);
 
-/** The first notes gather at its mouth. */
+/** The first notes leave by the side of its mouth. */
 export function lullabyWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w);
-  drawRising(stage, mouthOf(stage), u * 1.1, {
+  drawBreath(stage, u * 1.1, {
     picture: (i) => `note-${i % 2}`,
     count: 3,
-    high: 46,
-    out: 34,
+    far: 24,
+    high: 70,
     life: 1.5,
     scale: 0.6,
-    way: stage.boss.angle ?? 0,
   });
 }
 export function drawLullaby(stage: Stage, { age }: Landing) {
-  drawRising(stage, mouthOf(stage), age, {
+  drawBreath(stage, age, {
     picture: (i) => `note-${i % 2}`,
     count: stage.low ? 3 : 5,
-    high: 60,
-    out: 90,
+    far: 60,
+    high: 90,
     life: 0.95,
     scale: 0.75,
-    way: stage.boss.angle ?? 0,
   });
 }
 /** The ribbon of night, its edge and the five lines ruled on it. */
@@ -102,6 +102,7 @@ export function drawRings(stage: Stage) {
       show = smooth((stage.time - ring.startedAt) / 0.1) * strengthAt(r);
     ribbon(stage, x, y, r, show);
     if (r < 40) continue;
+    const notes = show * smooth((r - PAST_IT[0]) / (PAST_IT[1] - PAST_IT[0]));
     const count = Math.min(
         stage.low ? MOST / 2 : MOST,
         Math.max(4, Math.round((r * TAU) / APART)),
@@ -112,6 +113,7 @@ export function drawRings(stage: Stage) {
     for (let i = 0; i < bars; i++)
       bar(stage, x, y, r, spin + ((i + 0.12) / bars) * TAU, show);
     for (let i = 0; i < count; i++) {
+      if (notes <= 0.01) break;
       const a = spin + (i / count) * TAU,
         nx = x + Math.cos(a) * r,
         ny = y + Math.sin(a) * r;
@@ -121,7 +123,7 @@ export function drawRings(stage: Stage) {
         scale: 0.92,
         tall: 0.94 + 0.12 * beat,
         turn: 0.16 * Math.sin(stage.sway * 5.2 + i * 2),
-        alpha: show,
+        alpha: notes,
       });
     }
     if (stage.low) continue;

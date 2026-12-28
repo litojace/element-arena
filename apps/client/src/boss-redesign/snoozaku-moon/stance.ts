@@ -52,7 +52,7 @@ const ROCK = { far: 0.055, fast: 0.95 };
 const REST: Record<Chapter, [MoonEyes, MoonMouth]> = {
   1: ["asleep", "smile"],
   2: ["peek", "pout"],
-  3: ["furious", "snarl"],
+  3: ["furious", "grump"],
 };
 /** Now and then, a bad dream: every so many seconds, for this long. */
 const BAD_DREAM = { every: 9, lasts: 3.2 };
@@ -170,7 +170,7 @@ function winding(S: MoonStance, c: SnoozakuCue, t: number) {
     case "tail-splash":
       // It leans away as its cap is flung up behind it (snoozaku/slam-limb.ts).
       S.eyes = S.chapter === 3 ? "furious" : "peek";
-      S.mouth = "snarl";
+      S.mouth = "grump";
       S.rock -= 0.16 * w;
       S.cap.way = "blown";
       S.cap.turn -= 0.25 * w;

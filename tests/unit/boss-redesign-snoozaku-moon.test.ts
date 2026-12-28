@@ -18,7 +18,9 @@ import {
 import {
   EYES,
   type EyeSet,
+  MOUTHS,
 } from "../../apps/client/src/boss-redesign/snoozaku-moon/moods";
+import type { MouthShape } from "../../apps/client/src/boss-redesign/kit/mouth";
 import page from "../../apps/client/src/boss-redesign/painted/snoozaku-moon.json";
 import { DREAMS } from "../../apps/client/src/boss-redesign/snoozaku-moon/dreams";
 import {
@@ -166,6 +168,23 @@ describe("Snoozaku, the moon that dozed off", () => {
 });
 
 describe("the moon's anger", () => {
+  // The owner, 27 Dec 2026: no pointed teeth on any boss, in any mood.
+  it("bares no teeth, in any mood", () => {
+    for (const [mood, { teeth }] of Object.entries<MouthShape>(MOUTHS))
+      expect(teeth, mood).toBeFalsy();
+  });
+  it("looks out as a child woken from its nap, never as a cat", () => {
+    const open = Object.values<EyeSet>(EYES)
+      .flatMap(({ eyes }) => eyes)
+      .filter((eye) => typeof eye === "object");
+    expect(open.length).toBeGreaterThan(0);
+    for (const eye of open) expect(eye.lit, "a slit of a pupil").toBeFalsy();
+    const { eyes, brow, lashes } = EYES.furious;
+    expect(eyes[0].lid, "one eye lower").toBeGreaterThan(eyes[1].lid + 0.1);
+    expect(eyes[1].lid, "heavy lids").toBeGreaterThan(0.2);
+    expect(brow.down).toBeGreaterThan(EYES.peek.brow.down);
+    expect(lashes).toBe(1);
+  });
   it("shows in its shape: one eye open, then its net torn and its cloud a storm", () => {
     const [calm, annoyed, furious] = PHASES.map((phase) => frame({ phase }));
     expect(pieces(calm)).toEqual(

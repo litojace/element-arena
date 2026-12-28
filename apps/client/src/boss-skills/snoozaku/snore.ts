@@ -12,10 +12,9 @@ import type { Stage } from "../kit/stage";
 import {
   drawGloom,
   drawPuff,
-  drawRising,
+  drawBreath,
   drawRollOut,
   type Round,
-  mouthOf,
 } from "./clouds";
 import { DREAM } from "./palette";
 
@@ -160,16 +159,14 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
     );
   wall(stage, eye, show, surge);
   // The snore itself.
-  const toEye = Math.atan2(eye.y - stage.boss.y, eye.x - stage.boss.x);
   for (const n of breaths)
-    drawRising(stage, mouthOf(stage), t - n * BREATH, {
+    drawBreath(stage, t - n * BREATH, {
       picture: (i) => `zee-${(i + n) % 2}`,
       count: stage.low ? 2 : 3,
-      high: 120,
-      out: 150,
+      far: 125,
+      high: 150,
       life: 1.3,
       scale: 1.15,
-      way: toEye + Math.PI + (n % 2 ? 0.7 : -0.7),
     });
 }
 /** Woken by its own snore: the storm tears open from the eye and is gone. */
