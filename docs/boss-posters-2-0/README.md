@@ -20,6 +20,7 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
   under `scripts/boss-posters/page/posters/inkpurr*`.
 - **Crabalot** (Tidelotl before 2.0; files and ids keep the old name): the owner
   chose "The tide takes orders", the wave it called curling over its castle.
+  It stands tall, all four legs in sight, a beach spade up.
   Final: `tidelotl-final.webp`; not yet seen by the owner. The other two drafts,
   riding the crest and rising at the waterline, are in the history at `9e1433ec2`.
 - **Lumiwick:** three drafts in `lumiwick-drafts.webp`, waiting for the owner's

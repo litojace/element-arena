@@ -7,6 +7,7 @@ import type { PosterPose } from "../poses";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
 import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
 import type { LumiwickDesign } from "../../../apps/client/src/boss-redesign/lumiwick/design";
+import type { TidelotlDesign } from "../../../apps/client/src/boss-redesign/tidelotl/design";
 import type { PrismellDesign } from "../../../apps/client/src/boss-redesign/prismell/design";
 import { evenEdge } from "./even-edge";
 import { holdCragmuff } from "./hold-cragmuff";
@@ -29,7 +30,7 @@ const load = async (url: string) => {
 const SEEN: Record<string, (design: object, down: number) => object> = {
   grumblecrag: (design, down) => holdCragmuff(design as CragmuffDesign, down),
   prismatail: (design, down) => holdPrismell(design as PrismellDesign, down),
-  tidewyrm: holdTidelotl,
+  tidewyrm: (design, down) => holdTidelotl(design as TidelotlDesign, down),
 };
 type Reshape = Parameters<typeof cutBoss>[0]["reshape"];
 /** What the pose changes in the boss's design before its rig lays it. */

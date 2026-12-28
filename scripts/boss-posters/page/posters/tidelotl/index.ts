@@ -7,27 +7,37 @@ import { FROTH, WAVE } from "./wave";
 // claws up, conducting. The wave it has called stands over it from the left,
 // the sun shining through, and curls right over its flag.
 
-/** Clouds far over the sea, all on the sun's side: back to front. */
-const SWELLS: Swell[] = [
+/** Clouds far over the sea, all on the sun's side: back to front, for the wide shapes. */
+const WIDE: Swell[] = [
   [0.43, 0.15, 0.08, 0.09],
   [0.56, 0.12, 0.1, 0.06],
   [0.36, 0.07, 0.07, 0.05],
   [0.5, 0.08, 0.075, 0.065],
   [0.66, 0.11, 0.08, 0.075],
 ];
+/** The same for the tall one, which sees less of the sea across. */
+const TALL: Swell[] = [
+  [0.27, 0.17, 0.09, 0.08],
+  [0.38, 0.22, 0.1, 0.09],
+  [0.2, 0.07, 0.07, 0.05],
+  [0.3, 0.09, 0.08, 0.06],
+  [0.4, 0.12, 0.09, 0.08],
+];
+if (TALL.length !== WIDE.length)
+  throw new Error("Tidelotl: the scene reads as many swells for each shape");
 const SCENE = /* glsl */ `
 const vec3 SUN = normalize(vec3(0.52, 0.60, 0.50));
 ${WATER}${MARCH}${COLUMN}
 const vec3 CLOUD_LIT = vec3(1.0, 0.98, 0.90), CLOUD_GLOW = vec3(1.0, 0.86, 0.74), CLOUD_SHADE = vec3(0.60, 0.74, 0.94), CLOUD_DEEP = vec3(0.38, 0.60, 0.88), CLOUD_BOUNCE = vec3(0.04, 0.10, 0.10);
-${softCloud(SWELLS.length)}
+${softCloud(WIDE.length)}
 ${WAVE}${FROTH}
 /** Where its feet touch, across and up its cutout: their rings lie on the water. */
-const vec2 FEET[3] = vec2[3](vec2(0.160, 0.168), vec2(0.360, 0.150), vec2(0.842, 0.210));
+const int FEET_ = 4; const vec2 FEET[FEET_] = vec2[FEET_](vec2(0.156, 0.150), vec2(0.355, 0.143), vec2(0.678, 0.191), vec2(0.843, 0.179));
 uniform vec3 uColumns[3];
 vec3 beyond(vec3 way) {
   vec2 at = way.xy / max(way.z, 0.05); vec3 c = mix(vec3(0.98, 0.95, 0.84), vec3(0.34, 0.76, 0.92), smoothstep(0.0, 0.50, at.y)); c = mix(c, vec3(0.10, 0.44, 0.80), smoothstep(0.45, 1.1, at.y));
   float sun = max(dot(way, SUN), 0.0); c += vec3(1.0, 0.82, 0.48) * (0.55 * pow(sun, 24.0) + 0.25 * pow(sun, 5.0)); vec4 b = softly(at, 0, 2, -0.04, normalize(vec2(-0.75, 0.66)), 0.0); c = mix(c, mix(b.rgb, vec3(0.80, 0.92, 0.98), 0.15), b.a * 0.95);
-  b = softly(at, 2, ${SWELLS.length}, -0.06, normalize(vec2(-0.75, 0.66)), 0.0); return mix(c, mix(b.rgb, vec3(0.92, 0.94, 0.94), 0.10), b.a);
+  b = softly(at, 2, ${WIDE.length}, -0.06, normalize(vec2(-0.75, 0.66)), 0.0); return mix(c, mix(b.rgb, vec3(0.92, 0.94, 0.94), 0.10), b.a);
 }
 vec2 near_(vec3 p) { vec2 d = wave(p); for (int i = 0; i < 3; i++) d = nearer(d, column(p - vec3(uColumns[i].x, 0.0, uColumns[i].y), uColumns[i].z)); return d; }
 vec3 hazed(vec3 c, float far) { return mix(c, vec3(0.80, 0.93, 0.92), 0.70 * (1.0 - exp(-max(far - 18.0, 0.0) * 0.035))); }
@@ -41,7 +51,7 @@ Seen looked(vec3 from, vec3 way, int steps) {
 }
 /** The boss in the water before it: folded where its feet stand, so each foot meets its own mirror. */
 vec4 mirrored(vec3 way, vec2 ripple) {
-  vec2 on = meetPlane(0, uEye, way).xy + ripple; float t = on.x, fold = t < FEET[1].x ? mix(FEET[0].y, FEET[1].y, clamp((t - FEET[0].x) / (FEET[1].x - FEET[0].x), 0.0, 1.0)) : mix(FEET[1].y, FEET[2].y, clamp((t - FEET[1].x) / (FEET[2].x - FEET[1].x), 0.0, 1.0));
+  vec2 on = meetPlane(0, uEye, way).xy + ripple; float t = on.x, fold = FEET[0].y; for (int i = 1; i < FEET_; i++) fold = mix(fold, FEET[i].y, clamp((t - FEET[i - 1].x) / (FEET[i].x - FEET[i - 1].x), 0.0, 1.0));
   on.y = 2.0 * fold - on.y; return on.y < fold || on.y > 1.0 || t < 0.0 || t > 1.0 ? vec4(0.0) : bossPixel(0, on) * smoothstep(0.42, 0.10, on.y - fold);
 }
 /** The terrace under a hand of water: slabs, the net of light on them, foam where things stand. */
@@ -55,7 +65,7 @@ vec3 shallows(vec3 p, vec3 way, float far) {
   c = mix(c, held, 0.10 + 0.55 * pow(1.0 - clamp(-way.y, 0.0, 1.0), 2.5));
   // A ring of foam and a dark touch where each foot stands in the water.
   float wash = lace(p.xz * 1.1 + 3.0, 0.20) * 0.55 * clear_ * smoothstep(9.0, 2.0, abs(length(p.xz - uBossAt[0].xz) - 6.5) * 2.2), touch = 0.0;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < FEET_; i++) {
     vec3 on = uBossAt[0] + uBossRight[0] * (2.0 * FEET[i].x - 1.0) + uBossUp[0] * (2.0 * FEET[i].y - 1.0), to = on - uEye; vec2 off = p.xz - (uEye - to * uEye.y / min(to.y, -0.05)).xz; float r = length(off) / max(1.0, length(off - p.xz + uEye.xz) / 11.0), wob = 0.16 * (noise2(off * 2.6 + float(i) * 9.0) - 0.5);
     wash = max(wash, 0.95 * smoothstep(0.17, 0.05, abs(r + wob - 0.72)) + 0.45 * smoothstep(0.12, 0.03, abs(r + wob * 1.6 - 1.30))); touch = max(touch, smoothstep(0.75, 0.15, r));
   }
@@ -81,7 +91,7 @@ vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
 const king: Stood = {
   pose: "tidelotl",
   at: [1.0, 0, 0],
-  tall: 11,
+  tall: 11.4,
   tilt: 3,
   stands: { floor: -0.4, foot: { down: 0.9, deep: 1.2 } },
 };
@@ -91,7 +101,8 @@ const HERO: Picture = {
   bosses: [king],
   places: {
     wave: [-10.2, 13.6, 6.6],
-    lip: [-1, 10.5, 1],
+    crest: [-9.5, 11.6, 3],
+    lip: [-2.6, 10.3, 1],
     column0: [13.4, 7.0, 11],
     column1: [19.5, 9.5, 18],
     column2: [-9.0, 3.4, 1.6],
@@ -101,9 +112,9 @@ export const TIDELOTL: Poster = {
   boss: "tidewyrm",
   scene: SCENE,
   bossLight: LIT,
-  uniforms: ({ places: { wave, ...rest } }) => ({
+  uniforms: ({ size: [across, down], places: { wave, ...rest } }) => ({
     uAir: 60,
-    uSwells: SWELLS,
+    uSwells: across > down ? WIDE : TALL,
     // A place is across, tall and deep; the scene takes the foot, then how tall.
     uWave: [wave[0], wave[2], 0.62, wave[1]],
     uCrest: [3, 13],
@@ -119,10 +130,11 @@ export const TIDELOTL: Poster = {
     portrait: {
       size: [600, 900],
       eye: { from: [0, 1.5, -13], to: [0, 4.0, 0], tall: 58, roll: -4 },
-      bosses: [{ ...king, at: [0.1, 0, 0], tall: 9.4 }],
+      bosses: [{ ...king, at: [0.1, 0, 0], tall: 9.7 }],
       places: {
         wave: [-8.6, 16.5, 7.4],
-        lip: [-1, 12, 1],
+        crest: [-6, 13.9, 3],
+        lip: [-0.6, 11.7, 1],
         column0: [8.6, 6.4, 13],
         column1: [12.4, 8.6, 19],
         column2: [-5.6, 2.6, 2.4],
@@ -135,5 +147,11 @@ export const TIDELOTL: Poster = {
       pen: 0.45,
     },
   },
-  over: (c, { places }, see) => spray(c, see, places.lip, 5, 60),
+  over: (c, { places }, see) =>
+    spray(c, see, {
+      crest: [places.crest, places.lip],
+      wind: [2.6, 0.5, 0],
+      mist: 90,
+      drops: 26,
+    }),
 };

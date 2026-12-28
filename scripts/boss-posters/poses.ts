@@ -67,7 +67,7 @@ const TIDELOTL = {
   unseen: 0.15,
   without: "^(moat|eddy|drop)",
   uneven: "^(leg|hind|claw|thumb)_",
-  seen: 6,
+  seen: 3,
 } as const;
 /** What it shows in a view, its left side the mirror of the facing across. */
 const kingShows = (view: number, across: number) =>

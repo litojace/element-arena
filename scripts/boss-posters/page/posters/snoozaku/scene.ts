@@ -52,14 +52,21 @@ vec2 stars(vec3 p) {
   }
   return vec2(d, 3.0);
 }
-/** How thick the banks are at a place: long, low, and higher in the middle. */
+/** How deep a place is in an oval, from 1 in its middle. */
+float inOval(vec3 q, vec3 at, vec3 size) { q = (q - at) / size; return 1.0 - dot(q, q); }
+float melt(float a, float b) { return -smin(-a, -b, 0.45); }
+/** How thick the banks are at a place: a high swell, a lower one before it, and long thin ends, the longer toward the middle of the deck. */
 float banked(vec3 p) {
-  float all = -1.0, rough = -9.0;
+  float all = -1.0;
   for (int i = 0; i < ${BANKS}; i++) {
-    vec3 q = (p - uBanks[i].xyz) / (uBanks[i].w * vec3(1.0, 0.50, 0.62)); float in_ = 1.0 - dot(q, q); if (in_ < -1.2) continue;
-    if (rough < -8.0) rough = 1.25 * (fbm3(p * vec3(0.5, 0.7, 0.5) + 3.0) - 0.5) + 0.2 * (noise3(p * 2.1) - 0.5); all = max(all, 0.75 * in_ + rough);
+    vec3 q = (p - uBanks[i].xyz) / uBanks[i].w; q.x *= -sign(uBanks[i].x); if (abs(q.x - 0.4) > 2.4 || abs(q.y) > 0.9 || abs(q.z) > 0.9) continue;
+    // Drawn out of true, a wide slow way.
+    q += 0.13 * (vec3(noise3(p * 0.42), noise3(p * 0.42 + 9.0), 0.5) - 0.5) * vec3(1.6, 1.0, 0.0);
+    float one = melt(inOval(q, vec3(-0.10, 0.08, 0.0), vec3(0.62, 0.44, 0.46)), inOval(q, vec3(0.62, -0.02, -0.08), vec3(0.62, 0.25, 0.40)));
+    one = melt(one, inOval(q, vec3(1.15, -0.09, 0.0), vec3(1.45, 0.085, 0.30))); one = melt(one, inOval(q, vec3(-0.85, -0.09, 0.0), vec3(0.95, 0.085, 0.30))); all = max(all, one);
   }
-  return all;
+  // Feathered where it lies on the floor.
+  return 0.85 * all - 0.45 * smoothstep(0.35, 0.0, p.y);
 }
 vec2 near_(vec3 p) {
   vec2 d = nearer(rail(p), stars(p));
@@ -129,7 +136,7 @@ vec3 floorSeen(vec3 p, vec3 way, float far) {
   if (on.z > 0.0 && on.z < m.far) { vec4 b = bossPixel(0, on.xy) * smoothstep(-6.0, -2.0, p.z - uBossAt[0].z); mirrored = mirrored * (1.0 - b.a) + b.rgb; }
   return mix(color, mirrored, 0.05 + 0.42 * pow(1.0 - clamp(-way.y, 0.0, 1.0), 3.0));
 }
-const vec3 MOONWARD = normalize(vec3(0.55, 0.80, -0.20));
+const vec3 MOONWARD = normalize(vec3(0.30, 0.90, -0.25));
 ${softBody({
   name: "bank",
   thick: "banked",

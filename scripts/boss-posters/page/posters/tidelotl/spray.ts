@@ -1,30 +1,79 @@
-// Drops off a wave (canvas): fine white beads with no line of their own.
+// What the wind tears off a wave's crest (canvas): fine mist drawn out the way
+// it blows, and a few drops, each long along its own path. No line of its own.
 import type { See, Vec } from "../../poster";
 
 const random = (seed: number) => {
   const v = Math.sin(seed * 91.7) * 43758.5453;
   return v - Math.floor(v);
 };
-/** `many` drops thrown about `at`, as far as `reach`. */
+export interface Spray {
+  /** The crest it comes off, from end to end. */
+  crest: [Vec, Vec];
+  /** Which way it blows, and how far it gets. */
+  wind: Vec;
+  mist: number;
+  drops: number;
+}
+const WHITE = "240, 254, 252";
+/** An oval lying along a path from one place of the picture to the next. */
+function along(
+  c: CanvasRenderingContext2D,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  thick: number,
+  fill: (long: number) => string | CanvasGradient,
+) {
+  const long = Math.hypot(to.x - from.x, to.y - from.y) / 2;
+  c.save();
+  c.translate((from.x + to.x) / 2, (from.y + to.y) / 2);
+  c.rotate(Math.atan2(to.y - from.y, to.x - from.x));
+  c.scale(1, thick / long);
+  c.fillStyle = fill(long);
+  c.beginPath();
+  c.arc(0, 0, long, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
 export function spray(
   c: CanvasRenderingContext2D,
   see: See,
-  at: Vec,
-  reach: number,
-  many: number,
+  { crest: [a, b], wind, mist, drops }: Spray,
 ) {
-  for (let i = 0; i < many; i++) {
-    const a = random(i) * Math.PI * 2,
-      far = reach * Math.sqrt(random(i + 0.3)),
-      { x, y, unit } = see([
-        at[0] + Math.cos(a) * far * 1.5,
-        at[1] + Math.sin(a) * far * 0.6,
-        at[2] - 2 * random(i + 0.6),
-      ]),
-      r = unit * (0.03 + 0.09 * random(i + 0.9) ** 3);
-    c.fillStyle = `rgba(244, 255, 252, ${0.55 + 0.4 * random(i + 0.8)})`;
-    c.beginPath();
-    c.arc(x, y, r, 0, Math.PI * 2);
-    c.fill();
+  /** A place `k` of the way along the crest, `out` of the way down the wind. */
+  const place = (k: number, out: number, lift: number): Vec => [
+    a[0] + (b[0] - a[0]) * k + wind[0] * out,
+    a[1] + (b[1] - a[1]) * k + wind[1] * out + lift,
+    a[2] + (b[2] - a[2]) * k + wind[2] * out,
+  ];
+  for (let i = 0; i < mist; i++) {
+    const k = random(i),
+      lift = 0.9 * (random(i + 0.2) - 0.3),
+      start = 0.4 * random(i + 0.4) - 0.2,
+      from = see(place(k, start, lift)),
+      to = see(place(k, start + 0.4 + 0.6 * random(i + 0.6), lift + 0.25)),
+      strong = 0.14 + 0.16 * random(i + 0.8);
+    along(c, from, to, from.unit * (0.1 + 0.28 * random(i + 0.5)), (long) => {
+      const soft = c.createRadialGradient(0, 0, 0, 0, 0, long);
+      soft.addColorStop(0, `rgba(${WHITE}, ${strong})`);
+      soft.addColorStop(0.5, `rgba(${WHITE}, ${strong * 0.45})`);
+      soft.addColorStop(1, `rgba(${WHITE}, 0)`);
+      return soft;
+    });
+  }
+  for (let i = 0; i < drops; i++) {
+    const k = random(i + 40),
+      out = 0.15 + 0.7 * random(i + 40.3),
+      // Thrown up, then falling.
+      high = (t: number) =>
+        1.1 * random(i + 40.7) - 0.5 + 0.7 * t - 1.8 * t * t,
+      from = see(place(k, out, high(out))),
+      to = see(place(k, out + 0.07, high(out + 0.07)));
+    along(
+      c,
+      from,
+      to,
+      from.unit * (0.014 + 0.026 * random(i + 40.9) ** 2),
+      () => `rgba(${WHITE}, 0.8)`,
+    );
   }
 }

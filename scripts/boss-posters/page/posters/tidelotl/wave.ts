@@ -38,10 +38,10 @@ vec3 waveColor(vec3 p, vec3 n, vec3 way) {
 `;
 /** After WAVE: its foam and mist, soft all through, with no line of its own. */
 export const FROTH = /* glsl */ `
-/** How thick the foam is at a place: over 0 in it. */
+/** How thick the foam is at a place: over 0 in it. It follows the lip only loosely, or its claws would comb it into strokes. */
 float froth(vec3 p) {
-  vec4 q = inWave(p); vec2 cut = q.xy / q.w; float d = max(waterAt(q), 0.0), lip = smoothstep(-0.16, 0.0, cut.x - 0.74 - claws(q.z)), crest = 0.55 * smoothstep(0.88, 1.0, cut.y) * smoothstep(-0.6, 0.0, cut.x);
-  float rough = fbm3(p * vec3(0.75, 0.75, 0.75)) - 0.5, on = max(lip, crest) * 0.46 - d + 0.75 * rough * max(lip, crest);
+  vec4 q = inWave(p); vec2 cut = q.xy / q.w; float reach = 0.4 * claws(q.z), d = max(min(waterAt(q) + 0.5, curling(cut, reach) * q.w * 0.62), 0.0), lip = smoothstep(-0.16, 0.0, cut.x - 0.74 - reach), crest = 0.55 * smoothstep(0.88, 1.0, cut.y) * smoothstep(-0.6, 0.0, cut.x);
+  float rough = fbm3(p * vec3(0.75, 0.75, 0.75)) - 0.5, on = max(lip, crest) * 0.46 - 1.8 * d + 0.75 * rough * max(lip, crest);
   // Where it breaks out of the sea: a long low bank.
   float bank = 1.9 + 1.9 * noise2(vec2(q.z * 0.30, 7.0)), low = (1.0 - pow((q.x - 1.8) / 3.0, 2.0)) * bank - p.y + 1.5 * rough; return max(max(lip, crest) > 0.01 ? on : -1.0, 0.5 * low);
 }
