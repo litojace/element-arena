@@ -248,3 +248,28 @@ net snapped, cloud gone to thunder.
 **To watch when it is built:** one of the four runes is a Moon and one a Star.
 The boss must never look like a call: it keeps its face, cap and net at every
 moment, and the runes keep their round pads.
+
+## Front to back, for the two rigs
+
+Far to near, from the front (the back view reads the same list from its end):
+
+- **Crab:** flag, top turret, keep, side towers, mound, pearl and gate, legs,
+  body, eye stalks, arms, claws. The spade sits inside its claw: finger behind,
+  handle, thumb in front.
+- **Moon:** the cloud's far lumps, the hammock's far edge, dreams, the
+  hammock's near net, crescent and face, the cap and the lamp round their
+  horns, the cloud's near lumps. The crescent is hollowed where the hammock
+  hangs, so the dreams lie in it, not on its brow.
+
+From the side, the near claw and legs cover the body and the far ones are
+behind it; the moon's near horn covers the hammock and its far horn.
+
+Seen at 3x on the chosen pictures, to put right in the rigs:
+
+1. The spade's handle lies on top of the claw; nothing grips it.
+2. The lamp's star sinks one point into the moon: hang it further out.
+3. The cap's second star hangs over the cap's edge: move it onto the cloth.
+4. The hammock has a near net only, and its ropes end on the horns without a
+   knot: draw the far edge, and a loop round each horn.
+5. Beaten, the lamp tips over with the moon: its cord must hang straight down.
+   A loose dream also covers the lamp's arm.
