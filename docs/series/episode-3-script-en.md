@@ -1,6 +1,6 @@
 # DO NOT OPEN · Episode 3: "Stuck on You" (final script, about 2:40)
 
-**Status:** the owner's version of December 27, 2026 (edited with Gemini), checked by the lead against the season. Changed spoken lines wait for the owner's yes. American English is the master; the older Vietnamese file is kept only for reading.
+**Status:** approved by the owner on December 27, 2026, evening (edited with Gemini, checked against the season). American English is the master; the older Vietnamese file is kept only for reading. A changed spoken line goes back to the owner.
 
 All dialogue in natural Gen Z American English. Number on box: **8** → **7**.
 Setting: Neon Rooftop, the next night, in steady rain. Guest: **Coilemur**. Shadopus speaks for the first time.
