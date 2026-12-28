@@ -21,15 +21,27 @@ import { VALE } from "../../../apps/client/src/story/comic/scenery/paint/palette
 import { paintProp, put } from "../engine/paint";
 import { bump } from "../engine/time";
 import { DOOR_SIZE, paintDoor } from "./door-art";
+import { paintTuft } from "./tuft";
 
 /** The door's left side and its foot. */
 const DOOR = { x: 172, foot: 1468 } as const;
 const WINDOW = { x: 250, y: 930, r: 92 } as const;
 /** The porch's roof: its eaves, and the ridge line over them. */
 const EAVES = { from: 112, to: 512, y: 1140, ridge: 1062 } as const;
-/** The deck, its near edge, and the rail before the door. */
-const DECK = { from: 132, to: 500, back: 1462, front: 1500, lip: 13 } as const;
-const RAIL = { from: 150, to: 434, top: 1396 } as const;
+/** The deck and its near edge. */
+const DECK = { from: 74, to: 510, back: 1462, front: 1500, lip: 13 } as const;
+/** The roof's posts, one on each side of the way in; the rail goes from each
+ *  out to the deck's end. */
+const POSTS = [150, 434] as const;
+const RAILS = [
+  { from: 88, to: POSTS[0] },
+  { from: POSTS[1], to: 496 },
+] as const;
+const RAIL_TOP = 1396;
+/** Down from the deck before the door: each tread's middle line and front,
+ *  and half as wide. */
+const MIDDLE = DOOR.x + DOOR_SIZE.wide / 2;
+const TREAD = { back: DECK.front + 11, front: 1525, riser: 11, half: 104 };
 
 const wood = `stroke-linejoin="round" stroke-linecap="round"`;
 function porchBehind() {
@@ -69,13 +81,25 @@ function porchBefore() {
     })
       .reverse()
       .join("");
-  const bars = Array.from({ length: 6 }, (_, i) => {
-    const x = RAIL.from + 34 + i * 46;
-    return `<rect x="${x - 5}" y="${RAIL.top + 8}" width="10" height="${front - 16 - RAIL.top}" fill="#7a4e30" ${K} stroke-width="3.6"/>`;
-  }).join("");
+  const newel = (x: number) =>
+    `<rect x="${x - 7}" y="${RAIL_TOP - 10}" width="14" height="${front - 8 - RAIL_TOP + 10}" fill="#8a5b37" ${K} stroke-width="4" ${wood}/><circle cx="${x}" cy="${RAIL_TOP - 15}" r="8.5" fill="#a9774a" ${K} stroke-width="3.6"/>`;
+  const rail = ({ from: a, to: b }: (typeof RAILS)[number]) => {
+    const bars = [1, 2]
+      .map((i) => a + ((b - a) * i) / 3)
+      .map(
+        (x) =>
+          `<rect x="${x - 5}" y="${RAIL_TOP + 8}" width="10" height="${front - 16 - RAIL_TOP}" fill="#7a4e30" ${K} stroke-width="3.6"/>`,
+      )
+      .join("");
+    return `${bars}<path d="M${a} ${RAIL_TOP}H${b}V${RAIL_TOP + 13}H${a}Z" fill="#9c6c42" ${K} stroke-width="4.4" ${wood}/><path d="M${a + 10} ${RAIL_TOP + 4}H${b - 10}" stroke="#ffe9c4" stroke-opacity=".5" stroke-width="3"/>`;
+  };
+  const { half, riser } = TREAD,
+    left = MIDDLE - half,
+    right = MIDDLE + half;
+  const step = `<path d="M${left + 5} ${TREAD.back}H${right - 5}L${right} ${TREAD.front}H${left}Z" fill="#b5834f" ${K} stroke-width="4" ${wood}/><path d="M${left + 12} ${TREAD.back + 5}H${right - 12}" stroke="#4a2a14" stroke-opacity=".35" stroke-width="6"/><path d="M${left} ${TREAD.front}H${right}V${TREAD.front + riser}H${left}Z" fill="#6b4427" ${K} stroke-width="4" ${wood}/>`;
   return `<path d="M${from + 10} ${back}H${to - 10}L${to} ${front}H${from}Z" fill="#a9774a" ${K} stroke-width="4.4" ${wood}/><path d="${boards}" ${K} stroke-width="2.6" stroke-opacity=".55"/><path d="M${from} ${front}H${to}V${front + lip}H${from}Z" fill="#6b4427" ${K} stroke-width="4.4" ${wood}/>
-${bars}<path d="M${RAIL.from} ${RAIL.top}H${RAIL.to}V${RAIL.top + 13}H${RAIL.from}Z" fill="#9c6c42" ${K} stroke-width="4.4" ${wood}/><path d="M${RAIL.from + 6} ${RAIL.top + 4}H${RAIL.to - 6}" stroke="#ffe9c4" stroke-opacity=".5" stroke-width="3"/>
-${post(150)}${post(RAIL.to)}
+${step}${RAILS.map(rail).join("")}${newel(RAILS[0].from)}${newel(RAILS[1].to)}
+${POSTS.map(post).join("")}
 <path d="M${a + 44} ${ridge - 8}H${b - 44}L${b} ${y}H${a}Z" fill="#7a3f2c" ${K} stroke-width="5" ${wood}/>${shingles}<path d="M${a + 38} ${ridge - 9}H${b - 38}v13H${a + 38}Z" fill="#7d5231" ${K} stroke-width="4" ${wood}/>`;
 }
 /** The window of their one room, the morning sky in its panes. */
@@ -91,8 +115,8 @@ function windowArt() {
 /** The trunk's outline, from its left root round to its right one. */
 const TRUNK: readonly (readonly [number, number])[] = [
   ...([
-    [-190, 1530],
-    [-120, 1470],
+    [-190, 1560],
+    [-110, 1500],
     [-84, 1380],
     [-70, 1180],
     [-60, 900],
@@ -102,18 +126,54 @@ const TRUNK: readonly (readonly [number, number])[] = [
     [500, 640],
     [486, 900],
     [498, 1180],
-    [520, 1370],
-    [556, 1452],
-    [620, 1492],
+    [514, 1350],
+    [534, 1444],
+    [556, 1484],
+    [566, 1502],
   ] as const),
+  // Along the ground: root, gap, root.
   ...([
-    [520, 1500],
-    [440, 1486],
+    [552, 1512],
+    [530, 1500],
+    [500, 1486],
     [300, 1490],
-    [80, 1500],
-    [-60, 1540],
+    [104, 1488],
+    [92, 1520],
+    [66, 1552],
+    [30, 1550],
+    [12, 1510],
+    [-8, 1494],
+    [-30, 1520],
+    [-60, 1566],
+    [-120, 1580],
   ] as const),
 ];
+/** The folds between its roots, from the ground up into the bark. */
+type Spot = readonly [number, number];
+const FOLDS: readonly (readonly [Spot, Spot, Spot])[] = [
+  [
+    [-4, 1500],
+    [-2, 1440],
+    [-22, 1380],
+  ],
+  [
+    [96, 1500],
+    [78, 1450],
+    [86, 1390],
+  ],
+  [
+    [552, 1494],
+    [536, 1450],
+    [506, 1392],
+  ],
+];
+/** Grass that grows up against it. */
+const TUFTS = [
+  [-2, 1522, 30],
+  [100, 1534, 26],
+  [20, 1566, 24],
+  [566, 1512, 24],
+] as const;
 function trunkPath(c: CanvasRenderingContext2D) {
   const at = (i: number) => TRUNK[(i + TRUNK.length) % TRUNK.length],
     half = (i: number) =>
@@ -129,6 +189,17 @@ function drawTrunk(c: CanvasRenderingContext2D) {
     s.ellipse(620, 1486, 300, 26, 0, 0, 7);
     s.fill();
   });
+  // Where it stands on the ground.
+  for (const [x, y, wide] of [
+    [36, 1540, 96],
+    [548, 1508, 48],
+    [MIDDLE, 1537, 122],
+  ])
+    castShade(c, (s) => {
+      s.beginPath();
+      s.ellipse(x, y, wide, 15, 0, 0, 7);
+      s.fill();
+    });
   trunkPath(c);
   c.fillStyle = css(VALE.bark);
   c.fill();
@@ -155,6 +226,16 @@ function drawTrunk(c: CanvasRenderingContext2D) {
   });
   trunkPath(c);
   ink(c, 4.6);
+  for (const [foot, bend, top] of FOLDS) {
+    c.beginPath();
+    c.moveTo(...foot);
+    c.quadraticCurveTo(...bend, ...top);
+    ink(c, 3, 0.7);
+  }
+}
+function drawTufts(c: CanvasRenderingContext2D) {
+  const luck = rng(31);
+  for (const [x, y, s] of TUFTS) paintTuft(c, x, y, s, luck);
 }
 /** The crown over it: heaps of leaves, the furthest first, each lit from the
  *  left and above and scalloped at its edge. [x, y, half as wide] */
@@ -305,5 +386,6 @@ export async function paintHouseFront() {
     ]);
     c.fill();
     put(c, before);
+    drawTufts(c);
   };
 }

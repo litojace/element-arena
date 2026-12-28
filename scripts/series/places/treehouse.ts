@@ -13,6 +13,7 @@ import {
   drawFigure,
 } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
+import { shadeUnderBag } from "../engine/ground-shade";
 import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
@@ -214,12 +215,14 @@ export async function openTreehouse(
     for (const p of placed)
       if (!p.before) {
         drawArmsRound(studio, arms, p);
+        shadeUnderBag(studio, p);
         drawHeld(studio, chestnuts, p);
         drawArmsOver(studio, arms, p);
       }
     for (const p of placed) if (p.before) figure(p, t);
     for (const p of placed)
       if (p.before) {
+        shadeUnderBag(studio, p);
         drawHeld(studio, chestnuts, p);
         drawArmsOver(studio, arms, p);
       }

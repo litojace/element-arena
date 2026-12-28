@@ -39,6 +39,7 @@ import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
 import type { FigurePose } from "../engine/figures";
+import { shadeGround } from "../engine/ground-shade";
 import { drawHeld, hugged } from "../engine/holding";
 import type { Rgb } from "../engine/light";
 import { newCanvas, put, type Picture } from "../engine/paint";
@@ -48,6 +49,7 @@ import type { BoxPose, Studio } from "../engine/studio";
 import { paintArms } from "../props/arms";
 import { paintChestnuts } from "../props/chestnuts";
 import { drawDrips, paintHouseFront } from "../props/house-front";
+import { paintTuft } from "../props/tuft";
 import { EYE_LINE as VALE_EYE_LINE } from "./woods-ground";
 import { EYE, MIDDLE, strip, tallAt } from "./long-road-ground";
 
@@ -179,7 +181,7 @@ function paintNear(c: CanvasRenderingContext2D) {
     [40, 1860, 90],
   ])
     bush(c, x, y, s, x);
-  rock(c, 372, 1652, 34, 8);
+  rock(c, 150, 1664, 34, 8);
   rock(c, 1016, 1500, 24, 5);
   const luck = rng(77);
   const road = new Path2D();
@@ -198,24 +200,7 @@ function paintNear(c: CanvasRenderingContext2D) {
       flower(c, x, y, s * 0.24, luck);
       continue;
     }
-    for (let i = 0; i < 7; i++) {
-      const lean = (i - 3) * 0.17 + (luck() - 0.5) * 0.2,
-        long = s * (0.8 + luck() * 0.8);
-      c.beginPath();
-      c.moveTo(x + (i - 3) * s * 0.09, y);
-      c.quadraticCurveTo(
-        x + (i - 3) * s * 0.12,
-        y - long * 0.6,
-        x + Math.sin(lean) * long,
-        y - long,
-      );
-      c.lineCap = "round";
-      c.lineWidth = s * 0.075;
-      c.strokeStyle = css(
-        mix(VALE.grassGreen, i % 2 ? VALE.grassLit : VALE.grassDeep, 0.5),
-      );
-      c.stroke();
-    }
+    paintTuft(c, x, y, s, luck);
   }
 }
 function flower(
@@ -259,7 +244,7 @@ async function paintAll(): Promise<Picture> {
   }
   castShade(c, (s) => {
     s.beginPath();
-    s.ellipse(330, 1512, 250, 16, 0, 0, 7);
+    s.ellipse(320, 1516, 260, 18, 0, 0, 7);
     s.fill();
   });
   drawHouse(c);
@@ -291,7 +276,7 @@ export async function openLongRoad(
     drawDrips(c, t);
     const placed = stage.placedAt(t);
     for (const p of placed) {
-      if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.5);
+      shadeGround(studio, p, 0.5);
       drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
       drawHeld(studio, chestnuts, p);
       drawArmsOver(studio, arms, p);

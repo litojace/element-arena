@@ -247,6 +247,8 @@ const boardAt = (t: number) =>
     : ease(t, SLOTH.knock, SLOTH.knock + 0.06) *
       Math.exp(-Math.max(0, t - SLOTH.knock - 0.1) * 7) *
       (0.72 + 0.28 * Math.cos((t - SLOTH.knock - 0.06) * 38));
+/** Until it lands, the box is behind whoever stands on the road. */
+const IN_THE_AIR = 1;
 function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   const still = { hop: 0, tip: 0, lid: 0 };
   if (t < SLOTH.bubble) {
@@ -255,7 +257,7 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
       ...still,
       x: mix(CAUGHT.x + 190, CAUGHT.x, arrives),
       y: mix(300, CAUGHT.y, arrives ** 1.5),
-      depth: 0,
+      depth: IN_THE_AIR,
       turn: mix(1.9, 0.42, arrives),
     };
   }
@@ -266,7 +268,7 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
     ...still,
     x: mix(CAUGHT.x, LANDING.x, settles),
     y: mix(CAUGHT.y, LANDING.y, mix(k, settles, 0.5)),
-    depth: k < 1 ? 0 : LANDING.y,
+    depth: k < 1 ? IN_THE_AIR : LANDING.y,
     turn: 0.42 * (1 - ease(k, 0.1, 0.95)) + 0.03 * Math.sin(t * 2) * (1 - k),
     lid: lidAt(t),
     side: board > 0.01 ? board : 0,
@@ -287,21 +289,32 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
       const near = clamp((box.y - 420) / (LANDING.y - 420));
       const out: Thing[] = [
         {
-          y: t < SLOTH.lands ? 2 : LANDING.y - 0.5,
+          y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,
           draw: () =>
             studio.boxShadow(box.x, LANDING.y, 0.34 * near, 74 - 16 * near),
         },
       ];
-      if (t > KNEELS.from) {
-        const { x, y } = pyrandaAt(t);
+      if (t < SLOTH.lands + 0.02) {
+        // Round the box, and nothing comes between them.
+        const bubble = { x: box.x, y: box.y - 34, round: 86 } as const;
         out.push({
-          y: y - 0.1,
+          y: IN_THE_AIR + 0.1,
+          is: {
+            who: "the bubble",
+            x: bubble.x,
+            half: bubble.round,
+            round: "the box",
+          },
           draw: () =>
-            studio.boxShadow(
-              x - 40,
-              y + 14,
-              0.3 * ease(t, KNEELS.from, KNEELS.to),
-              46,
+            drawSlowBubble(
+              c,
+              t,
+              bubble.x,
+              bubble.y,
+              bubble.round,
+              0.35 + 0.65 * ease(t, SLOTH.bubble - 0.15, SLOTH.bubble + 0.2),
+              ease(t, SLOTH.bubble - 0.15, SLOTH.bubble) *
+                (1 - ease(t, SLOTH.lands - 0.22, SLOTH.lands + 0.02)),
             ),
         });
       }
@@ -339,19 +352,6 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
         shown: ease(t, SLIPS.to - 0.07, SLIPS.to + 0.05),
       }),
       lightAt: () => ({ night: [1, 0.975, 0.92], lights: [] }),
-      over(c, t) {
-        const box = boxAt(t);
-        drawSlowBubble(
-          c,
-          t,
-          box.x,
-          box.y - 34,
-          86,
-          0.35 + 0.65 * ease(t, SLOTH.bubble - 0.15, SLOTH.bubble + 0.2),
-          ease(t, SLOTH.bubble - 0.15, SLOTH.bubble) *
-            (1 - ease(t, SLOTH.lands - 0.22, SLOTH.lands + 0.02)),
-        );
-      },
     });
   },
 });

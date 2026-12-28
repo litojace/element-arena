@@ -11,6 +11,7 @@ import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
+import { shadeGround } from "../engine/ground-shade";
 import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
@@ -233,7 +234,7 @@ export async function openDoorway(
     lighting.lay(c, view, night, [spill]);
   }
   function figure(p: Placed) {
-    if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
+    shadeGround(studio, p, 0.6);
     drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
     drawHeld(studio, chestnuts, p);
   }

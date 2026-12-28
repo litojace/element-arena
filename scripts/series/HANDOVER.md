@@ -248,7 +248,8 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       on 27 Dec, about 6:45 PM PT, on `renders/ep1-sitting-anatomy-trial.jpg`
       (passed on by the coordinator). Don't redesign them.
 - [x] Gate 2 again: `renders/ep1-gate2-moving-cut-2.mp4` (28 Dec, 540 by 960,
-      with sound), sent to the coordinator, whose word on it is awaited. The
+      with sound), the coordinator's four points of 28 Dec in it. It goes to the owner
+      to see and hear; the one full render only after their yes. The
       first one (`renders/ep1-gate2-moving-cut.mp4`) has the long arms: don't
       use it. Nobody has heard the sound; it is only measured
 - [ ] Gate 3: the one render, after the coordinator's yes
@@ -280,11 +281,16 @@ every place:
 `check-order.mts` draws each figure alone, several times a second, and fails
 when something of its own lies over a near arm or shows through a limb, when
 an arm has no line over a bag or a scarf, when it comes out of the bag, or
-when two who overlap change places front to back with no cut between. Each of
+when two who overlap change places front to back with no cut between, or when
+somebody is between the box and the bubble round it. Each of
 these was seen to fail on the picture it was written for;
 `check-paws.mts` fails when the fur a limb starts in is not its body's.
 Neither sees Voltkit under the box's lid or on the beam: those have their own
 drawing (`props/cling.ts`), looked at by eye.
+
+What stands on the ground shades it, in one place (`engine/ground-shade.ts`):
+a bag on its way down has its shade from the start, faint and wide, then dark
+and small.
 
 ### Next, in the coordinator's order (27 Dec, 6:43 PM PT)
 

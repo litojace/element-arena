@@ -23,11 +23,14 @@ const inPicture = (across: number, away: number): Point => {
   return { x: EYE.x + across * s, y: EYE.y + EYE.high * s };
 };
 
-/** The road's middle from the porch to the hills, bend after bend. */
+/** The road's middle from the porch's step to the hills, bend after bend. */
 const BENDS: readonly Point[] = [
-  { x: 440, y: 1512 },
-  { x: 560, y: 1546 },
-  { x: 720, y: 1566 },
+  { x: 288, y: 1516 },
+  { x: 302, y: 1540 },
+  { x: 356, y: 1562 },
+  { x: 470, y: 1576 },
+  { x: 600, y: 1580 },
+  { x: 740, y: 1570 },
   { x: 880, y: 1536 },
   { x: 968, y: 1440 },
   { x: 900, y: 1330 },

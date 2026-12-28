@@ -32,12 +32,13 @@ import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
+import { shadeGround } from "../engine/ground-shade";
 import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { newCanvas, put, type Picture } from "../engine/paint";
 import type { SceneScript } from "../engine/scene";
 import type { Placed, ScenePicture } from "../engine/stage";
-import type { BoxPose, Studio } from "../engine/studio";
+import type { BoxPose, Stacked, Studio } from "../engine/studio";
 import { EYE_LINE, LAND, LAND_MIDDLE } from "./woods-ground";
 import { paintChestnuts } from "../props/chestnuts";
 import { paintArms } from "../props/arms";
@@ -56,6 +57,9 @@ const FAR_SLIDES = 0.75;
 /** Something besides the cast, at its own depth among them. */
 export interface Thing {
   y: number;
+  /** Who it is and where, if nobody may slip in front of it unseen: for
+   *  check-order.mts. */
+  is?: Stacked;
   draw: (c: CanvasRenderingContext2D) => void;
 }
 export interface WoodsStage {
@@ -202,7 +206,7 @@ export async function openWoods(
   ]);
 
   function figure(t: number, p: Placed) {
-    if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.5);
+    shadeGround(studio, p, 0.5);
     const green = stage.sprigAt?.(t);
     const worn = green?.who === p.id && green.shown > 0 ? green : undefined;
     const wear = () =>
@@ -228,15 +232,12 @@ export async function openWoods(
     c.fillRect(far.x, far.y - ABOVE, far.w, ABOVE + 0.5);
     c.restore();
     put(c, land);
-    const { stacked } = studio;
     const things: Thing[] = [
       ...stage.placedAt(t).flatMap((p) => [
         {
           y: p.depth ?? p.y,
-          draw() {
-            stacked.push({ who: p.id, x: p.x });
-            figure(t, p);
-          },
+          is: { who: p.id, x: p.x },
+          draw: () => figure(t, p),
         },
         {
           y: p.armsAt ?? p.depth ?? p.y,
@@ -252,13 +253,14 @@ export async function openWoods(
         throw new Error(`${script.name}: no box ${stage.boxNumber(t)} at ${t}`);
       things.push({
         y: b.depth ?? b.y,
-        draw() {
-          stacked.push({ who: "the box", x: b.x });
-          studio.drawBox(box, b.x, b.y, b);
-        },
+        is: { who: "the box", x: b.x },
+        draw: () => studio.drawBox(box, b.x, b.y, b),
       });
     }
-    for (const thing of things.sort((p, q) => p.y - q.y)) thing.draw(c);
+    for (const thing of things.sort((p, q) => p.y - q.y)) {
+      if (thing.is) studio.stacked.push(thing.is);
+      thing.draw(c);
+    }
     const { night, lights } = stage.lightAt(t);
     lighting.lay(c, view, night, lights);
     stage.over?.(c, t);

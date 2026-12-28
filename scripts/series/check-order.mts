@@ -6,7 +6,8 @@
  * scarf, strap, bag or belly lies over a near arm past the elbow, or where
  * anything shows through an arm or a leg; where an arm has no line over a bag
  * or a scarf, or comes out of the bag it holds. And where two who are over each
- * other in the picture change places, front to back, with no cut between.
+ * other in the picture change places, front to back, with no cut between; or
+ * somebody is between a thing and what it is round.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
@@ -58,7 +59,11 @@ const pairs = (stacked: Stacked) =>
   stacked.flatMap((back, i) =>
     stacked
       .slice(i + 1)
-      .filter((front) => Math.abs(front.x - back.x) < TOUCHING)
+      .filter(
+        (front) =>
+          Math.abs(front.x - back.x) <
+          TOUCHING + (front.half ?? back.half ?? 0),
+      )
       .map((front) => [back.who, front.who] as const),
   );
 const cutBetween = (a: number, b: number) =>
@@ -75,5 +80,14 @@ seen.slice(1).forEach(({ t, order }, i) => {
       );
     }
 });
+// What is round something is one with it: nobody between the two.
+for (const { t, order } of seen)
+  for (const { who, round } of order.stacked) {
+    if (!round) continue;
+    const names = order.stacked.map((it) => it.who);
+    if (names.indexOf(who) === names.indexOf(round) + 1) continue;
+    wrong++;
+    console.log(`WRONG ${t.toFixed(2)} s: ${who} is not right on ${round}`);
+  }
 console.log(`${seen.length} frames, ${limbs} limbs, ${wrong} wrong`);
 if (wrong || !limbs) process.exitCode = 1;

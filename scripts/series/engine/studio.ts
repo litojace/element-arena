@@ -173,5 +173,8 @@ export async function createStudio(
 export interface Stacked {
   who: string;
   x: number;
+  /** Half as wide as it is, if that is much; and what it is round. */
+  half?: number;
+  round?: string;
 }
 export type Studio = Awaited<ReturnType<typeof createStudio>>;
