@@ -203,6 +203,17 @@ def loop(name: str, n: int) -> np.ndarray:
     return np.tile(x, n // len(x) + 1)[:n]
 
 
+SONG_LEVEL = 0.42  # song.py writes near full scale; here the big burst is as strong as the chorus
+FADE = 0.75  # the last chord rings, then fades under the end card
+
+
+def loudness(path: Path, filters: str) -> float:
+    """The integrated loudness (LUFS) of a file once `filters` are on it."""
+    said = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", f"{filters},ebur128=framelog=quiet", "-f", "null", "-"],
+                          check=True, capture_output=True, text=True).stderr
+    return float(said.rsplit("I:", 1)[1].split("LUFS")[0])
+
+
 def main():
     global SFX
     import os
@@ -294,13 +305,20 @@ def main():
     t = np.arange(n) / RATE
     B = cues["BURST"]
     duck = 10 ** (-3.5 / 20 * np.interp(t, [B - 0.04, B, B + 0.5, B + 0.75], [0, 1, 1, 0]))
-    mix = song[:n] * duck[:, None] + fx * 0.55
+    mix = SONG_LEVEL * song[:n] * duck[:, None] + fx * 0.55
     # Never clipped on the way: scaled under full scale before levelling.
     mix *= min(1.0, 0.9 / np.abs(mix).max())
     work = out.with_suffix(".mix.wav")
     write_wav(work, mix)
     write_wav(sounds_out, fx * 0.55)
-    fade = f"afade=t=in:d=0.04,afade=t=out:st={L - 1.1:.2f}:d=1.05,loudnorm=I=-14:TP=-2:LRA=11,aresample=48000,alimiter=limit=0.75:level=false:attack=1:release=60"
+    # One steady gain to -14 LUFS, measured first: a levelling filter that rides
+    # the gain would lift the quiet first line and press the chorus down.
+    ends = f"afade=t=in:d=0.04,afade=t=out:st={L - FADE:.2f}:d={FADE - 0.05:.2f}"
+    limit = "aresample=192000,alimiter=limit=0.76:level=false:attack=2:release=80,aresample=48000"
+    gain = 0.0
+    for _ in range(3):
+        gain += -14 - loudness(work, f"{ends},volume={gain:.2f}dB,{limit}")
+    fade = f"{ends},volume={gain:.2f}dB,{limit}"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(film), "-i", str(work), "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-af", fade, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", f"{L:.3f}",
                     str(out)], check=True)

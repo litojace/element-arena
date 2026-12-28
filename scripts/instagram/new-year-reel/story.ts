@@ -37,6 +37,6 @@ export const TITLE = 8.8;
 export const MARK = 9.3;
 /** Lumoth gives up on the sky and comes back to the sparkler. */
 export const RETURN = 9.7;
-/** Seconds into the rendered song (music.spec.ts, MUSIC_SONG=pvp): its
- *  accent (10.68 s into the song) falls on BURST. */
-export const SONG_FROM = 3.06;
+/** Seconds into the song. song.py lays its tune on this film's own moments
+ *  (the chorus starts on BURST), so it plays from its start. */
+export const SONG_FROM = 0;
