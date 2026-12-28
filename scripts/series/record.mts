@@ -12,6 +12,7 @@ import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
+import { stretchesOf } from "./stretches";
 
 /** Pages filming side by side: no more, the machine is shared. */
 const PAGES = 3;
@@ -38,17 +39,7 @@ mkdirSync(frames, { recursive: true });
 
 const fileOf = (i: number) => join(frames, `${String(i).padStart(5, "0")}.jpg`);
 
-/** The film in stretches no page finds long, each inside one scene. */
-const STRETCH = 120;
-const stretches = parts.flatMap((part) => {
-  const from = Math.max(first, Math.round(part.start * FPS)),
-    to = Math.min(end, Math.round(part.end * FPS)),
-    n = Math.max(0, Math.ceil((to - from) / STRETCH));
-  return Array.from({ length: n }, (_, i) => ({
-    from: from + i * STRETCH,
-    to: Math.min(to, from + (i + 1) * STRETCH),
-  }));
-});
+const stretches = stretchesOf(parts, first, end);
 /** One page: takes the next stretch nobody has, until none is left. */
 const film = () =>
   withFilmPage(async (page) => {

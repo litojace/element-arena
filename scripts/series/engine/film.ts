@@ -82,7 +82,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         figures.pose(clock, (id) => poseAt(seen, id));
       }
     last = t;
-    return { scene, at, poseAt: (id: CharacterId) => poseAt(at, id) };
+    return { index, scene, at, poseAt: (id: CharacterId) => poseAt(at, id) };
   }
   /** Draws the frame at `t` seconds. */
   async function draw(t: number) {
@@ -109,6 +109,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       facing: poseAt(id).facing,
       parts: figures.onHead(id),
     }));
+  }
+  /** Where each part of each one turns at `t`, nothing drawn. */
+  async function joints(t: number) {
+    const { index, poseAt } = await comeTo(t);
+    figures.pose(t, poseAt);
+    return film.scenes[index].script.cast.flatMap((id) =>
+      figures.joints(id).map((joint) => ({ id, ...joint })),
+    );
   }
   /** Every arm in the frame at `t`: those the scene bent, and the rigs' own. */
   async function arms(t: number) {
@@ -154,7 +162,17 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     return measureBuild(studio, built);
   }
   return {
-    ...{ canvas, draw, faces, arms, order, steps, build, showConstruction },
+    ...{
+      canvas,
+      draw,
+      faces,
+      joints,
+      arms,
+      order,
+      steps,
+      build,
+      showConstruction,
+    },
     seconds: script.seconds,
   };
 }
