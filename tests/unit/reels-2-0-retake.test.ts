@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { changedIn } from "../../scripts/instagram/reels-2-0/changed";
 import { COVERS } from "../../scripts/instagram/reels-2-0/covers";
 import { fightsOf } from "../../scripts/instagram/reels-2-0/kept";
-import { soundsOf } from "../../scripts/instagram/reels-2-0/mix";
+import { filmsHeard, soundsOf } from "../../scripts/instagram/reels-2-0/mix";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import { STORIES } from "../../scripts/instagram/reels-2-0/stories";
@@ -19,6 +19,11 @@ test("a Reel's sounds are its song, its fights and what its moments play", () =>
 });
 
 test("an opening that is heard plays the film it is drawn over", () => {
+  // What sound.spec.ts renders: the opening itself is nobody's fight.
+  expect(filmsHeard("snoozaku", EDITS.snoozaku)).toEqual([
+    "snoozaku-wrong",
+    "snoozaku-dreamer-sees",
+  ]);
   expect(soundsOf("snoozaku", EDITS.snoozaku)).toEqual([
     "snoozaku-song",
     "snoozaku-wrong",

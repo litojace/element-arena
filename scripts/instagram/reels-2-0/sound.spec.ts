@@ -16,6 +16,7 @@ import {
 } from "./game-sound";
 import { PLAZA_SCENES } from "./plaza-scenes";
 import { isPlaza } from "./heard";
+import { filmsHeard } from "./mix";
 import { OUT } from "./plan";
 import { EDITS } from "./trials";
 import { cutsOf, framesOf } from "./timing";
@@ -33,15 +34,15 @@ for (const name of process.env.REELS?.split(",") ?? Object.keys(EDITS))
     await openSoundPage(page);
     // prettier-ignore
     await renderSong(page, `${OUT}/sound/${name}-song.wav`, reel.song.track, reel.song.from, framesOf(cutsOf(reel)));
-    const heard = reel.shots.filter(({ sound }) => sound !== undefined);
-    const fights = heard.filter(({ film }) => !isPlaza(film));
-    for (const { film } of heard)
+    const heard = filmsHeard(name, reel);
+    const fights = heard.filter((film) => !isPlaza(film));
+    for (const film of heard)
       if (isPlaza(film))
         await renderPlaza(page, film, Math.ceil(PLAZA_SCENES[film].seconds));
-    for (const { film } of fights)
+    for (const film of fights)
       await renderScene(page, `${OUT}/sound/${film}.wav`, film);
     const moments = new Set(reel.hits.flatMap((h) => Object.keys(h.sounds)));
     for (const moment of moments as Set<MomentName>)
       // prettier-ignore
-      await renderMoment(page, `${OUT}/sound/${moment}.wav`, moment, fights[0]?.film ?? ANY_FIGHT);
+      await renderMoment(page, `${OUT}/sound/${moment}.wav`, moment, fights[0] ?? ANY_FIGHT);
   });

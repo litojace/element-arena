@@ -40,13 +40,20 @@ const sourceOf = (name: string, { opening }: Reel, film: string) =>
     ? { film: opening.film, before: opening.from ?? 0 }
     : { film, before: 0 };
 
+/** The films a Reel's shots are heard as, each once. */
+export const filmsHeard = (name: string, reel: Reel) => [
+  ...new Set(
+    reel.shots
+      .filter((s) => s.sound !== undefined)
+      .map((s) => sourceOf(name, reel, s.film).film),
+  ),
+];
+
 /** Every sound a Reel is mixed from, by its name in OUT/sound/. */
 export const soundsOf = (name: string, reel: Reel) => [
   `${name}-song`,
   ...new Set([
-    ...reel.shots
-      .filter((s) => s.sound !== undefined)
-      .map((s) => sourceOf(name, reel, s.film).film),
+    ...filmsHeard(name, reel),
     ...reel.hits.flatMap((hit) => Object.keys(hit.sounds)),
   ]),
 ];
