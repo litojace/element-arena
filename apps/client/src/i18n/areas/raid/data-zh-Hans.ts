@@ -247,10 +247,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "踩错符文或超时，全队都会被炸。新的梦主会拿到新序列；注意听 TA 喊。",
 
-  "raid.info.grumblecrag.epithet": "水晶角山羊",
+  "raid.info.grumblecrag.epithet": "顶着断柱的大王",
   "raid.info.grumblecrag.signature": "引它冲锋撞柱",
   "raid.info.grumblecrag.blurb":
-    "一只脾气暴躁又倔强的山羊，披着长满苔藓的石头羊毛，卷曲的角是发光的琥珀水晶。把它的冲锋引向石柱撞晕它，然后攻击它胸口的水晶核心。",
+    "一只脾气暴躁又倔强的山羊，撞柱子撞得太猛，柱顶卡在了两只角中间，它非说那是王冠。把它的冲锋引向石柱撞晕它，然后攻击它胸口的水晶核心。",
   "raid.info.tidewyrm.epithet": "涨潮来袭",
   "raid.info.tidewyrm.signature": "让它搁浅在岛上",
   "raid.info.tidewyrm.blurb":

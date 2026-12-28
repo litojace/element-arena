@@ -280,10 +280,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "ルーンを間違えるか時間切れになると、チーム全体に爆発が広がる。新しいドリーマーに新しい順番が出るので、合図を聞こう。",
 
-  "raid.info.grumblecrag.epithet": "水晶角のヒツジ",
+  "raid.info.grumblecrag.epithet": "折れた柱の王さま",
   "raid.info.grumblecrag.signature": "突進を柱に誘導しよう",
   "raid.info.grumblecrag.blurb":
-    "苔むした石の毛をまとった、気難しくて頑固な山のヒツジ。くるりと巻いた角は光る琥珀の水晶。突進を柱にぶつけてフラフラにさせ、胸の水晶コアを叩こう。",
+    "気難しくて頑固なヒツジ。柱に激突して、折れたてっぺんが角の間にはさまったまま。本人いわく「王冠」。突進を柱にぶつけてフラフラにさせ、胸の水晶コアを叩こう。",
   "raid.info.tidewyrm.epithet": "満ちる潮",
   "raid.info.tidewyrm.signature": "島に座礁させよう",
   "raid.info.tidewyrm.blurb":
