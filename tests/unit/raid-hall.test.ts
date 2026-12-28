@@ -252,7 +252,7 @@ describe("a boss page", () => {
   it("says why a raid can't start, and what Solo and With party do", () => {
     const v = raidView("tidewyrm", { mode: "boss" });
     expect(startState(v, data()).reason).toBe(
-      "Clear Cragmuff once to unlock Tidelotl.",
+      "Clear Cragmuff once to unlock Crabalot.",
     );
     const g = raidView("grumblecrag", { mode: "boss" });
     expect(startState(g, data()).ok).toBe(true);

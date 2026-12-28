@@ -92,7 +92,7 @@ describe("mission completion instructions", () => {
     ).toBe(true);
     expect(
       examples.some(
-        (text) => text.includes("Tidelotl") && text.includes("4 times"),
+        (text) => text.includes("Crabalot") && text.includes("4 times"),
       ),
     ).toBe(true);
     expect(

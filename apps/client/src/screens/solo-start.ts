@@ -1,5 +1,5 @@
+import { bossName } from "../raid-words";
 import type { RaidBossId } from "../../../../packages/shared/src/raid";
-import { RAID_BOSSES } from "../../../../packages/shared/src/raid";
 import { bossBriefing } from "../raid-briefing";
 import { SOLO_NO_REVIVE, soloRevives } from "../raid-solo";
 import { t } from "../i18n";
@@ -23,7 +23,7 @@ export function raidSoloConfirm(boss: RaidBossId): ConfirmOptions {
   const revive = soloRevives(boss);
   return {
     kicker: t("raid.confirm.kicker"),
-    title: t("raid.confirm.title", { boss: RAID_BOSSES[boss].name }),
+    title: t("raid.confirm.title", { boss: bossName(boss) }),
     lines: [],
     extra: `<div class="solo-start" data-solo-start="raid"><p class="solo-start-goal"><b>${t("raid.brief.goal")}</b> ${g.goal}</p><ol class="solo-start-steps">${g.steps
       .map((s) => `<li><b>${s.title}</b> ${s.action}</li>`)

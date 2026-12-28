@@ -42,17 +42,17 @@ const NEXT: {
     words: {
       en: [
         "Tide's Out",
-        "Tidelotl flooded everyone out, because everyone leaves. We stayed.",
+        "Crabalot flooded everyone out, because everyone leaves. We stayed.",
         "The wobble isn't from the sea. An old note says: ask the gardener.",
       ],
       es: [
         "Cuando baja la marea",
-        "Tidelotl echó a todos con agua, porque todos se van. Nos quedamos.",
+        "Crabalot echó a todos con agua, porque todos se van. Nos quedamos.",
         "El temblor no viene del mar. Una nota dice: pregunta al jardinero.",
       ],
       vi: [
         "Lúc Triều Rút",
-        "Tidelotl dâng nước đuổi hết mọi người, vì ai rồi cũng đi. Tụi mình ở lại.",
+        "Crabalot dâng nước đuổi hết mọi người, vì ai rồi cũng đi. Tụi mình ở lại.",
         "Tiếng rung không phải từ biển. Mẩu giấy cũ ghi: hỏi người làm vườn.",
       ],
     },

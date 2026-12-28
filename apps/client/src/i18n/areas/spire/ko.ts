@@ -264,10 +264,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "분화는 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 발 구르기가 와요. 땅 내려치기가 중간에 다른 공격으로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "spire.zone.2.name": "라군",
-  "spire.zone.2.ascendant": "각성 Tidelotl",
-  "spire.zone.2.guide": "Tidelotl 레이드, 단계별로",
+  "spire.zone.2.ascendant": "각성 Crabalot",
+  "spire.zone.2.guide": "Crabalot 레이드, 단계별로",
   "spire.zone.2.bossLead":
-    "진화한 Tidelotl. 레이드 규칙은 그대로예요 (잠수를 섬으로 유도하고, 물이 차오르면 섬을 나눠 쓰고, 거품을 터뜨려요). 대신 더 세졌어요: 새 공격이 생기고, 콤보는 늘고, 빈틈은 줄었어요.",
+    "진화한 Crabalot. 레이드 규칙은 그대로예요 (잠수를 섬으로 유도하고, 물이 차오르면 섬을 나눠 쓰고, 거품을 터뜨려요). 대신 더 세졌어요: 새 공격이 생기고, 콤보는 늘고, 빈틈은 줄었어요.",
   "spire.zone.2.bossReads":
     "간헐천은 평소 피하던 곳에서 솟고, 가만히 서서 공격하면 간헐천 라인이 와요. 잠수가 가라앉아 간헐천이 될 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "spire.zone.3.name": "등불 마당",
@@ -420,7 +420,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.borrowed": "Cragmuff의 추격 분화",
   "spire.mechanic.eruption.hint": "계속 쫓아와요: 멈추지 말고 움직여요",
   "spire.mechanic.eruption.cue": "분화가 쫓아와요 — 계속 움직여요!",
-  "spire.mechanic.bubbles.borrowed": "Tidelotl의 거품 탄막",
+  "spire.mechanic.bubbles.borrowed": "Crabalot의 거품 탄막",
   "spire.mechanic.bubbles.hint":
     "느린 거품 사이로 피하거나 터뜨려요: 맞으면 묶여요",
   "spire.mechanic.bubbles.cue": "거품이 와요 — 피하거나 터뜨려요!",
