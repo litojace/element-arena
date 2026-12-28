@@ -308,6 +308,28 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.new": "新",
   "plaza.fish.firstCatch": "首次钓到！",
   "plaza.fish.youCaught": "你钓到了",
+  "plaza.fish.guide.name": "钓鱼教学",
+  "plaza.fish.guide.tab": "玩法",
+  "plaza.fish.guide.back": "上一步",
+  "plaza.fish.guide.next": "下一步",
+  "plaza.fish.guide.start": "开始钓鱼",
+  "plaza.fish.guide.close": "关闭教学",
+  "plaza.fish.guide.step": "第 {n} 张，共 {max} 张",
+  "plaza.fish.guide.cast.title": "[cast]抛竿[/cast]，然后佛系等",
+  "plaza.fish.guide.cast.text":
+    "点[cast]{cast}[/cast]，盯住浮漂。轻轻啄一下不算哦：提早了，[warn]鱼就游走啦[/warn]。",
+  "plaza.fish.guide.bite.title": "浮漂沉了？[hot]快点！[/hot]",
+  "plaza.fish.guide.bite.text":
+    "浮漂沉下去、红色 [hot]![/hot] 冒出来，就是咬钩啦。[hot]手要快[/hot]：只有大约 [hot]{seconds}\u00a0秒[/hot]！",
+  "plaza.fish.guide.fight.title": "保持在[ok]绿色区域[/ok]",
+  "plaza.fish.guide.fight.text":
+    "按住收线，松手放线。旁边的细条显示鱼离你多近：[ok]装满就钓到啦！[/ok]",
+  "plaza.fish.guide.fight.tight": "太紧：鱼线会断",
+  "plaza.fish.guide.fight.green": "刚刚好",
+  "plaza.fish.guide.fight.loose": "太松：鱼会游走",
+  "plaza.fish.guide.day.title": "每天算 [coin]{max} 条[/coin]",
+  "plaza.fish.guide.day.text":
+    "每天前 {max}\u00a0条计入[coin]奖励[/coin]、任务和图鉴。之后只有[new]没钓过的新鱼[/new]才算。太平洋时间午夜重置。",
   "plaza.fish.tabFish": "鱼",
   "plaza.fish.filterAll": "全部",
   "plaza.fish.note": "每天只算前 {max} 条 · 今天已钓 {n} 条",
