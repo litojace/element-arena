@@ -1,80 +1,167 @@
 /**
  * Four friends against Snoozaku: a code of three signs, and only one of them
- * can see it (next-bosses/PLAN.md on the pictures branch). The same fight
- * through two pairs of eyes: one friend's, who sees nothing, and the
- * Dreamer's, who sees the code. The Dreamer calls, the others step.
+ * can see it (next-bosses/PLAN.md on the pictures branch).
  *
- * A trial of the picture, with the looks of before the bosses' new ones.
+ * `snoozaku-wrong`: one who can't see the code tries a sign, and the nightmare
+ * hits all four. Then another dream, one fight filmed through two pairs of
+ * eyes: `snoozaku-friend-sees` has nothing over the Dreamer, and
+ * `snoozaku-dreamer-sees` has the code. The Dreamer calls it, the others step,
+ * it wakes; they hit it, jump the ring it sends out, and it nods off again.
  */
+import { ULT_SLOT } from "../../../packages/shared/src/index";
+import type { BossCue } from "./boss";
 import type { Look } from "./scene";
-import { scripted, type Fight } from "./scripted";
+import type { Act, Place } from "./script";
+import { scripted, type Actor, type Fight } from "./scripted";
 
-/** When (s) the dream begins, and the Dreamer calls each sign. */
-export const SNOOZAKU = { dreams: 0.5, calls: [2.5, 4.1, 5.7] };
+/** When (s) the lemur is on a wrong sign, in `snoozaku-wrong`. */
+export const WRONG = 1;
+/** When (s) what happens in the dream that is solved. */
+export const SNOOZAKU = {
+  /** Before the film: the code is in its first frame. */
+  dreams: -0.9,
+  /** The camera has been near on the Dreamer, and opens out. */
+  opensOut: 1.8,
+  /** The Dreamer calls each sign; the third step wakes it. */
+  calls: [2.9, 3.9, 4.9],
+  wakes: 5.67,
+  wave: 6.3,
+  /** Its ring comes by the nearest of them. */
+  ring: 8.85,
+  /** The game leaves it open to blows for 4.8 s; then its next dream begins. */
+  dozes: 10.47,
+  ends: 11.9,
+};
 /** One of the friends who don't see the code: the first of them dreams. */
 const FRIEND = "p2";
 /** Its place, and the two signs of the code: one above the other. */
-const HOME: [number, number] = [800, 450];
-const STAR: [number, number] = [1100, 270],
-  MOON: [number, number] = [1100, 630];
+const HOME: Place = [800, 450];
+const STAR: Place = [1100, 270],
+  MOON: Place = [1100, 630];
 
-const CODE: Omit<Fight, "path"> = {
-  on: {
-    boss: "somnara",
-    cue: {
-      stands: HOME,
-      attacks: [{ kind: "dream-sequence", lands: SNOOZAKU.dreams }],
-      facesUs: true,
-      chapter: { phase: 1, peril: 3 },
-      plain: true,
-    },
+const on = (...dreams: number[]): { boss: string; cue: BossCue } => ({
+  boss: "somnara",
+  cue: {
+    stands: HOME,
+    attacks: dreams.map((lands) => ({ kind: "dream-sequence", lands })),
+    facesUs: true,
+    chapter: { phase: 1, peril: 3 },
+    plain: true,
   },
-  seconds: 8,
-  blow: SNOOZAKU.calls[2] + 0.9,
-  // The game's dice pick who dreams, and the code: with these it is the first
-  // one, and moon, star, moon.
-  seed: 8,
-  calls: SNOOZAKU.calls,
-  actors: [
-    {
-      name: "frost",
-      champion: "auralynx",
-      starts: [960, 480],
-      acts: [{ at: 0, look: MOON }],
-    },
-    {
-      name: "biscuit",
-      champion: "coilemur",
-      starts: [960, 660],
-      acts: [{ at: SNOOZAKU.calls[0] + 0.3, run: MOON }],
-    },
-    {
-      name: "bubbles",
-      champion: "tidefin",
-      starts: [980, 240],
-      acts: [{ at: SNOOZAKU.calls[1] + 0.3, run: STAR }],
-    },
-    {
-      name: "pebble",
-      champion: "terradon",
-      starts: [1100, 780],
-      acts: [{ at: SNOOZAKU.calls[2] + 0.3, run: MOON }],
-    },
-  ],
+});
+
+/** The party, where each of them stands as a dream begins, and what it does. */
+const party = (
+  frost: Act[],
+  biscuit: Act[],
+  bubbles: Act[],
+  pebble: Act[],
+): Actor[] => [
+  { name: "frost", champion: "auralynx", starts: [960, 480], acts: frost },
+  { name: "biscuit", champion: "coilemur", starts: [960, 660], acts: biscuit },
+  { name: "bubbles", champion: "tidefin", starts: [980, 240], acts: bubbles },
+  { name: "pebble", champion: "terradon", starts: [1100, 780], acts: pebble },
+];
+
+/** It is awake: each goes for it on its own ground, jumps its ring as that
+ * comes by, and stops as it nods off. */
+const wakes = (ground: Place, roam: number, ring: number): Act[] => [
+  { at: SNOOZAKU.wakes + 0.25, fight: ground, roam },
+  { at: SNOOZAKU.ring + ring, jump: true },
+  { at: SNOOZAKU.dozes - 0.15, fight: null },
+  { at: SNOOZAKU.dozes - 0.15, look: "boss" },
+];
+
+/** Over the sleeper and both signs; closer, and the friend at the star stands
+ * under the Reel's words. */
+const WIDE = [888, 470, 1020] as const;
+/** On the Dreamer and what stands over its head: a stranger reads the code
+ * there on a phone. */
+const NEAR = [1000, 385, 460] as const;
+
+const GUESS: Fight = {
+  on: on(-1.2),
+  seconds: 3.8,
+  blow: WRONG,
+  sees: FRIEND,
+  // With these dice the code does not begin with the moon, and neither this one
+  // nor the next is the lemur's to see.
+  seed: 3,
+  calls: [],
+  actors: party(
+    [
+      { at: -1.6, look: MOON },
+      { at: WRONG + 0.6, look: "p2" },
+    ],
+    // Nobody has told it which: it tries the nearest.
+    [
+      { at: WRONG - 0.4, run: MOON },
+      { at: WRONG + 1.5, run: [975, 655] },
+    ],
+    [
+      { at: -1.6, look: MOON },
+      { at: WRONG + 0.75, look: "p2" },
+    ],
+    [
+      { at: -1.6, look: MOON },
+      { at: WRONG + 0.9, look: "p2" },
+    ],
+  ),
+  path: [[0, ...WIDE]],
 };
 
-/** Near on the Dreamer and what stands over its head, till a stranger has read
- * it at a phone's size; then wide, over the sleeper and both signs, before the
- * first call. Any closer there, and the friend at the star stands under the
- * Reel's words. */
-const OPENS_OUT: Look[] = [
-  [0, 1000, 385, 460],
-  [SNOOZAKU.calls[0] - 1.3, 1000, 385, 460],
-  [SNOOZAKU.calls[0], 945, 470, 1020],
-  [CODE.seconds, 945, 470, 1020],
+const CODE: Omit<Fight, "path"> = {
+  on: on(SNOOZAKU.dreams, SNOOZAKU.dozes + 0.1),
+  seconds: SNOOZAKU.ends,
+  blow: SNOOZAKU.wakes,
+  // The game's dice pick who dreams, and the code: with these it is the first
+  // of them, and moon, star, moon.
+  seed: 8,
+  calls: SNOOZAKU.calls,
+  // Beside its face, two on each side.
+  aside: {
+    me: [122, -20],
+    p2: [122, 55],
+    p3: [-122, -20],
+    p4: [-122, 55],
+  },
+  bossBar: SNOOZAKU.opensOut + 0.7,
+  actors: party(
+    [
+      { at: -1.6, look: MOON },
+      { at: SNOOZAKU.calls[0], jump: true },
+      { at: SNOOZAKU.calls[1] - 0.1, look: STAR },
+      { at: SNOOZAKU.calls[2] - 0.1, look: MOON },
+      { at: SNOOZAKU.calls[2], jump: true },
+      ...wakes([935, 455], 25, 0),
+    ],
+    [
+      { at: SNOOZAKU.calls[0] + 0.3, run: MOON },
+      // Off it again: the next one has to step onto it.
+      { at: SNOOZAKU.calls[1] + 0.4, run: [1000, 560] },
+      ...wakes([865, 575], 30, 0.05),
+    ],
+    [
+      { at: SNOOZAKU.calls[1] + 0.3, run: STAR },
+      ...wakes([1010, 330], 50, 0.5),
+      { at: SNOOZAKU.wave, cast: ULT_SLOT, aim: "boss" },
+    ],
+    [
+      { at: SNOOZAKU.calls[2] + 0.3, run: MOON },
+      ...wakes([715, 565], 30, 0.05),
+    ],
+  ),
+};
+
+/** Near for both pairs of eyes, and wide by the first call. */
+const PATH: Look[] = [
+  [0, ...NEAR],
+  [SNOOZAKU.opensOut, ...NEAR],
+  [SNOOZAKU.calls[0], ...WIDE],
 ];
 
 export const SNOOZAKU_REEL = {
-  "snoozaku-dreamer-sees": scripted({ ...CODE, path: OPENS_OUT }),
-  "snoozaku-friend-sees": scripted({ ...CODE, path: OPENS_OUT, sees: FRIEND }),
+  "snoozaku-wrong": scripted(GUESS),
+  "snoozaku-friend-sees": scripted({ ...CODE, path: PATH, sees: FRIEND }),
+  "snoozaku-dreamer-sees": scripted({ ...CODE, path: PATH }),
 };

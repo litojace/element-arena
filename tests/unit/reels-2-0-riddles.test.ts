@@ -6,7 +6,10 @@ import { PRISMELL } from "../../scripts/instagram/reels-2-0/prismell-reel";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { seenBy } from "../../scripts/instagram/reels-2-0/round";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
-import { SNOOZAKU } from "../../scripts/instagram/reels-2-0/snoozaku-reel";
+import {
+  SNOOZAKU,
+  WRONG,
+} from "../../scripts/instagram/reels-2-0/snoozaku-reel";
 
 /** A scene as it is kept, and when (s) something is first so in it. */
 function kept(name: string) {
@@ -49,6 +52,20 @@ describe("Snoozaku's code", () => {
       SNOOZAKU.calls[2],
     );
     expect(snaps.at(-1).raid.dreamMistakes ?? 0).toBe(0);
+  });
+
+  it("costs all four when one of them steps on the wrong sign", () => {
+    const { snaps, first } = kept("snoozaku-wrong");
+    expect(first((s) => s.raid.dreamMistakes)).toBeCloseTo(WRONG, 1);
+    const hp = (snap: any) =>
+      snap.players.filter((p: any) => !p.raidBoss).map((p: any) => p.hp);
+    const before = hp(snaps[0]);
+    expect(before).toHaveLength(4);
+    hp(snaps.at(-1)).forEach((now: number, i: number) =>
+      expect(now).toBeLessThan(before[i]),
+    );
+    // Seen through the lemur's eyes, and neither code was the lemur's.
+    expect(snaps.some((s) => "raidDream" in s)).toBe(false);
   });
 
   it("is no secret in a fight that has none, and nobody can call it", () => {

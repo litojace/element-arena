@@ -8,6 +8,7 @@ import { beatFrames, songFrom, type Song } from "./beats";
 import { CHAMPION_FIGHTS } from "./champion-fights";
 import { CRAGMUFF_EDITS } from "./cragmuff-edit";
 import { INKPURR_EDITS } from "./inkpurr-edit";
+import { SNOOZAKU_EDITS } from "./snoozaku-edit";
 import { STORM_TWINS_EDITS } from "./storm-twins-edit";
 import { TIDELOTL_EDITS } from "./tidelotl-edit";
 import { FPS } from "./plan";
@@ -80,4 +81,5 @@ export const EDITS: Record<string, Reel> = {
   ...TIDELOTL_EDITS,
   ...INKPURR_EDITS,
   ...STORM_TWINS_EDITS,
+  ...SNOOZAKU_EDITS,
 };
