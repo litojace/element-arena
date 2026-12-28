@@ -10,6 +10,7 @@
  * module for the library itself.
  */
 import type PhaserLib from "phaser";
+import { waterPieceReady } from "./water/water-pictures";
 
 /**
  * What only a battle draws with (battle-kit.ts: skill effects, bosses,
@@ -31,10 +32,24 @@ export function phaser() {
   return runtime;
 }
 
+/** The longest a battle waits for its courts' water (ms): without it they
+ * lie still. */
+const WATER_WAIT_MS = 3000;
+/** The swell the courts' water is painted from (court-paint/), or time up. */
+const courtWaterReady = () =>
+  Promise.race([
+    waterPieceReady("face-day"),
+    new Promise<void>((done) => setTimeout(done, WATER_WAIT_MS)),
+  ]);
+
 /** Load Phaser and the battle kit (once), then run what waits for them. */
 export function loadPhaser(): Promise<typeof PhaserLib> {
   // Together: neither waits for the other to download.
-  loading ??= Promise.all([import("phaser"), import("./battle-kit")]).then(
+  loading ??= Promise.all([
+    import("phaser"),
+    import("./battle-kit"),
+    courtWaterReady(),
+  ]).then(
     ([module, battleKit]) => {
       const lib = (module.default ?? module) as typeof PhaserLib;
       kit = battleKit;
