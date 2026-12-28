@@ -21,16 +21,16 @@ export const SNOOZAKU = {
   /** Before the film: the code is in its first frame. */
   dreams: -0.9,
   /** The camera has been near on the Dreamer, and opens out. */
-  opensOut: 1.8,
+  opensOut: 1.4,
   /** The Dreamer calls each sign; the third step wakes it. */
-  calls: [2.9, 3.9, 4.9],
-  wakes: 5.67,
-  wave: 6.3,
+  calls: [2.4, 3.25, 4.15],
+  wakes: 4.93,
+  wave: 5.55,
   /** Its ring comes by the nearest of them. */
-  ring: 8.85,
+  ring: 8.1,
   /** The game leaves it open to blows for 4.8 s; then its next dream begins. */
-  dozes: 10.47,
-  ends: 11.9,
+  dozes: 9.73,
+  ends: 11.15,
 };
 /** One of the friends who don't see the code: the first of them dreams. */
 const FRIEND = "p2";

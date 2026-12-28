@@ -18,7 +18,7 @@ const colour = token("--mode-raids");
  * through a friend's eyes. */
 const SHOWS = {
   wrong: SNOOZAKU_REEL[WRONG_FILM].seconds - OPENS,
-  friend: 1.6,
+  friend: SNOOZAKU.opensOut,
 };
 /** Whose eyes we look through: on the bare floor under the Dreamer, the same
  * place both times. */
@@ -29,7 +29,7 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
     "snoozaku",
     {
       // It sleeps through the song's quiet bars, and wakes as the band comes
-      // back on bar 51.
+      // back on bar 51: four bars after the wrong step.
       song: {
         track: "lobby",
         from: songFrom(
@@ -92,7 +92,7 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
     },
     {
       name: "Snoozaku",
-      line: ["Raid boss. Four of you.", "Only one can see the code."],
+      line: ["Raid boss. Four of you.", "Only one sees the code."],
       focus: 830,
       colour,
     },
