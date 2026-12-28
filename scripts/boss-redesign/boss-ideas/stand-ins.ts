@@ -24,7 +24,12 @@ export const cragmuffIdea = (idea: string): CragmuffDesign => ({
   }),
 });
 /** The first round's are smaller, to keep the quiff clear of the raid's top line. */
-const TIDE_SIZE: Record<string, number> = { bath: 0.92, diver: 0.92 };
+const TIDE_SIZE: Record<string, number> = {
+  bath: 0.92,
+  diver: 0.92,
+  clam: 0.86,
+  castle: 0.9,
+};
 /** Their pool ends where the battle cuts a body off at the water. */
 export const tidelotlIdea = (idea: string): TidelotlDesign => ({
   name: `${idea}-idea`,

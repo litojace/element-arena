@@ -1,10 +1,11 @@
 # Cragmuff, Tidelotl and Snoozaku, our own way (a demo, not in the game)
 
-**Decided on 27 December.** Tidelotl and Snoozaku keep the look 2.0 has now
-("Thôi giữ 2 boss như cũ"): none of their eight ideas in the first two rounds is
-built. Cragmuff's A was chosen and is built on its own branch. The sheets stay
-as the record. A fifth idea for Snoozaku, E, was drawn afterwards; today's was
-kept over it too ("Snoozaku, a fifth idea", at the end).
+**Decided on 27 December: the crab and the moon.** From the third round the
+owner chose Tidelotl's B, the hermit crab king in a sandcastle, and Snoozaku's
+B, the moon that dozed off on duty ("Chọn mặt trăng và con cua nha. Quá dễ
+thương"). Neither has a rig yet. This replaces the earlier decision to keep
+today's two over the first nine ideas. Cragmuff's A was chosen before and is
+built on its own branch. The older sheets stay as the record.
 
 Asked for on 27 December, after Inkpurr's ([inkpurr-own-design](../inkpurr-own-design/README.md)):
 forget the cover paintings and design each from who the boss is. Every sheet
@@ -184,3 +185,66 @@ sheep, a fish, a paper boat. None of the raid's four rune shapes is in the bag.
 
 A look only, painted from the front and once from the side; it has no rig.
 Drawn by `scripts/boss-redesign/boss-ideas/snoozaku/vacuum/`.
+
+# Third round: two altogether new creatures each
+
+The first nine ideas kept the axolotl and the baku and dressed them up. Here
+the thing is the body. Under each idea: furious, its best skill, beaten.
+Code: `scripts/boss-redesign/boss-ideas/things/`.
+
+## Tidelotl: `tidelotl-3.webp`
+
+**A. The giant clam that is its own throne.** Two valves on one hinge at the
+back; the pearl sits in a gold crown on the lid's rim. The mantle is a giant
+clam's blue-green, since a purple one looked like Shadopus.
+
+**B. The crab king in a sandcastle. Chosen.** It wants to rule the tides and
+lives in sand: the sea keeps licking its towers away, and it keeps patching
+them with a toy spade.
+
+| Skill          | B starts from                                             |
+| -------------- | --------------------------------------------------------- |
+| Dive & Surface | it digs itself under; the castle sinks last, flag up      |
+| Tidal Wave     | out of the gate                                           |
+| High Tide      | the moat rises up the walls                               |
+| Bubble Barrage | the two side towers, as cannons                           |
+| Bubble Prison  | one claw blows and flicks it                              |
+| Undertow       | the gate drains the moat inward                           |
+| Its weak spot  | the pearl over the gate                                   |
+| Stranded       | the castle dries and crumbles; bucket on head, white flag |
+
+What holds it up: the castle's mound sits on the crab's back, its towers on the
+mound; two short legs a side and two arms leave the body under the mound's
+edge. The eyes are on short stalks out of its forehead. From the side the face
+and claws stick out in front of the mound; from the back only the castle, the
+legs and the claws' tips show. Angers: whole; its side towers half gone; only
+the keep left, claws up.
+
+## Snoozaku: `snoozaku-4.webp`
+
+**A. The pillow that swallows dreams.** A zipper for a mouth, the gold star for
+its pull, a sleep mask; what it swallowed bulges under the cover.
+
+**B. The moon that dozed off on duty. Chosen.** It should be watching over
+everybody's dreams. It fishes them into its hammock instead and falls asleep.
+
+| Skill                        | B starts from                                               |
+| ---------------------------- | ----------------------------------------------------------- |
+| Thunder Snore, Lullaby Rings | the mouth                                                   |
+| Trunk Slam                   | the nightcap, whipped down along the lane: needs a new name |
+| Dream Bubbles                | the dreams in the hammock                                   |
+| Falling Stars                | the lamp, shaken                                            |
+| Nightmare Pulse              | the cloud, gone to thunder                                  |
+| Dream Sequence, Dream Tide   | the lamp points at the Dreamer                              |
+| Its weak spot                | the gold star, its lamp                                     |
+
+What holds it up: the crescent lies on its back in a cloud. The hammock is tied
+to its two horns; the cap is pulled over one horn, the lamp's gold arm is set
+into the other. From the side it is a thick wedge with one horn in front of the
+other; from the back a plain cratered curve, with the net, cap and lamp in
+sight. Angers: asleep; one eye open and the hammock swinging; awake, cap up,
+net snapped, cloud gone to thunder.
+
+**To watch when it is built:** one of the four runes is a Moon and one a Star.
+The boss must never look like a call: it keeps its face, cap and net at every
+moment, and the runes keep their round pads.

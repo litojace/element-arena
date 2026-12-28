@@ -29,6 +29,10 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   bed: { somnara: snoozakuIdea("bed") },
   balloon: { somnara: snoozakuIdea("balloon") },
   burrito: { somnara: snoozakuIdea("burrito") },
+  clam: { tidewyrm: tidelotlIdea("clam") },
+  castle: { tidewyrm: tidelotlIdea("castle") },
+  pillow: { somnara: snoozakuIdea("pillow") },
+  moon: { somnara: snoozakuIdea("moon") },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they

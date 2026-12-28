@@ -1,5 +1,6 @@
 // One boss's sheet: today's drawing beside its ideas, large, on its own court,
-// and at a phone's real size; and an idea's other moods, when it has them.
+// and at a phone's real size; and an idea's other moods, when it has them
+// (in a row of their own, or a few small ones under each idea).
 //   npx tsx scripts/boss-redesign/boss-ideas/sheet.ts <sheet> <dir> <out.png>
 // `dir` holds now-<boss>.png (stand.ts at zoom 3.2, turned 0, look a),
 // <idea>.png and <mood>.png (draw.ts) and court/<boss>-{a,<idea>}.png (raid-shot.ts at 2).
@@ -11,6 +12,8 @@ interface Column {
   look: string;
   name: string;
   story: string;
+  /** Its other pictures, small, under it. */
+  poses?: Column[];
 }
 interface BossSheet {
   boss: string;
@@ -18,7 +21,7 @@ interface BossSheet {
   ideas: Column[];
   /** One idea's other pictures, in a row of their own under a heading. */
   moods?: { title: string; pictures: Column[] };
-  /** An idea's unit in the battle's pixels: the rig's scale by its size. */
+  /** An idea's unit in the battle's pixels: the rig's scale by its size (stand-ins.ts). */
   unit: number;
   /** Where today's drawing stands in its picture (stand.ts's own pixels). */
   feet: number;
@@ -162,6 +165,120 @@ const SHEETS: Record<string, BossSheet> = {
     high: 640,
     top: 120,
   },
+  "tidewyrm-3": {
+    boss: "tidewyrm",
+    title: "Tidelotl: hai con hoàn toàn mới",
+    ideas: [
+      {
+        look: "clam",
+        name: "A. Con trai khổng lồ, tự làm ngai vàng cho mình",
+        story:
+          "Cái vỏ là ngai, viên ngọc là vương miện. Ngồi yên một chỗ mà cứ đòi cai quản cả thủy triều.",
+        poses: [
+          {
+            look: "clam-furious",
+            name: "Nổi điên",
+            story: "Sập vỏ gần kín, trừng mắt nhìn ra.",
+          },
+          {
+            look: "clam-wave",
+            name: "Sóng thần",
+            story: "Há miệng phun nguyên con sóng.",
+          },
+          {
+            look: "clam-beaten",
+            name: "Thua",
+            story: "Mắc cạn trên cát, ngọc rớt khỏi vương miện.",
+          },
+        ],
+      },
+      {
+        look: "castle",
+        name: "B. Vua cua ở lâu đài cát",
+        story:
+          "Đòi làm vua thủy triều mà nhà lại bằng cát. Sóng cứ liếm mất tháp, nó cứ cầm xẻng đắp lại.",
+        poses: [
+          {
+            look: "castle-furious",
+            name: "Nổi điên",
+            story: "Ba tháp trôi mất, giơ hai càng lên.",
+          },
+          {
+            look: "castle-wave",
+            name: "Mưa bong bóng",
+            story: "Hai tháp thành đại bác bắn bong bóng.",
+          },
+          {
+            look: "castle-beaten",
+            name: "Thua",
+            story: "Lâu đài sập, xô úp lên đầu, giơ cờ trắng.",
+          },
+        ],
+      },
+    ],
+    unit: 0.86 * 0.88,
+    feet: 752,
+    zoom: 1.98,
+    high: 660,
+    top: 97,
+  },
+  "somnara-4": {
+    boss: "somnara",
+    title: "Snoozaku: hai con hoàn toàn mới",
+    ideas: [
+      {
+        look: "pillow",
+        name: "A. Cái gối nuốt giấc mơ",
+        story:
+          "Ai gối đầu lên là mất giấc mơ. Miệng là dây kéo, giấc mơ vừa nuốt còn cựa quậy trong bụng.",
+        poses: [
+          {
+            look: "pillow-furious",
+            name: "Nổi điên",
+            story: "Hất bịt mắt lên, bung chỉ, lông đen xù ra.",
+          },
+          {
+            look: "pillow-snore",
+            name: "Ngáy như sấm",
+            story: "Dây kéo mở toang, ngáy bay cả lông.",
+          },
+          {
+            look: "pillow-beaten",
+            name: "Thua",
+            story: "Xẹp lép, giấc mơ bay về nhà.",
+          },
+        ],
+      },
+      {
+        look: "moon",
+        name: "B. Mặt trăng ngủ quên trong ca trực",
+        story:
+          "Đáng lẽ phải canh giấc mơ cho mọi người, nó lại vớt giấc mơ vào võng rồi lăn ra ngủ.",
+        poses: [
+          {
+            look: "moon-furious",
+            name: "Nổi điên",
+            story: "Giật mình dậy, võng đứt, mây thành giông.",
+          },
+          {
+            look: "moon-snore",
+            name: "Ngáy như sấm",
+            story: "Há miệng ngáy, mũ ngủ bay ngược lên.",
+          },
+          {
+            look: "moon-beaten",
+            name: "Thua",
+            story: "Lăn nghiêng ra mây, giấc mơ trốn hết.",
+          },
+        ],
+      },
+    ],
+    unit: 0.8 * 0.9,
+    feet: 750,
+    zoom: 2.2,
+    high: 660,
+    top: 100,
+  },
   tidewyrm: {
     boss: "tidewyrm",
     title: "Tidelotl: ý tưởng riêng, không theo tranh bìa",
@@ -224,6 +341,9 @@ const court =
 const row = (cell: (c: Column) => string, columns = COLUMNS) =>
   `<div class="row" style="grid-template-columns:repeat(${columns.length},${wideOf(columns.length)}px)">${columns.map((c) => `<div>${cell(c)}</div>`).join("")}</div>`;
 const words = ({ name, story }: Column) => `<h3>${name}</h3><p>${story}</p>`;
+/** Under each idea, its poses side by side; today's place stays empty. */
+const poses = ({ poses: list = [] }: Column) =>
+  `<div class="poses">${list.map((c) => `<div>${mood(c)}<h4>${c.name}</h4><p>${c.story}</p></div>`).join("")}</div>`;
 const { moods } = sheet;
 await saveSheet(
   out,
@@ -236,11 +356,16 @@ ${row(court(1))}
 <p class="lead">Đúng cỡ trên điện thoại</p>
 ${row(court(0.5))}
 ${
+  sheet.ideas.some((c) => c.poses)
+    ? `<p class="lead">Lúc nổi điên, lúc ra chiêu, lúc thua</p>${row(poses)}`
+    : ""
+}
+${
   moods
     ? `<p class="lead">${moods.title}</p>${row(words, moods.pictures)}${row(mood, moods.pictures)}`
     : ""
 }`,
   `.row{display:grid;gap:${GAP}px;margin-top:14px}
 .large{position:relative;overflow:hidden;width:${WIDE}px;height:${sheet.high}px;background:#a9bacb}
-.large img{position:absolute;display:block}.mood{background:#a9bacb}.mood img{display:block;width:100%}p.lead{margin:22px 0 0}`,
+.large img{position:absolute;display:block}.mood{background:#a9bacb}.mood img{display:block;width:100%}.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.poses h4{margin:8px 0 2px;font-size:19px}.poses p{font-size:17px;line-height:1.3}p.lead{margin:22px 0 0}`,
 );
