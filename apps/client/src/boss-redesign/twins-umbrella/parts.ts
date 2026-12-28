@@ -11,7 +11,7 @@ import type { Pre } from "../twins/shape";
 import { CHAPTERS } from "../twins/temper";
 import { ARCS } from "../twins/veins";
 import { canopyOf, VEINS } from "./cloth";
-import { faceSpot, PLANS } from "./face";
+import { eyesOnCloth, faceSpot, PLANS } from "./face";
 import { ARC_ROOTS, DROPS } from "./leaps";
 import { MOODS, type Mood } from "./palette";
 import { clothPiece, clothView } from "./pieces";
@@ -249,6 +249,8 @@ function veins({ q, twin }: TwinStage, view: number, lay: Lay) {
 }
 /** From the side the mouth is seen this much less far round, clear of the edge. */
 const CHEEK = 0.74;
+/** How much of what brings its eyes in brings its mouth in too. */
+const ALONG = 0.8;
 /** How far a nod slides the face down, per radian. */
 const NOD = 6;
 /** How far the drawn face is turned in each view. */
@@ -265,16 +267,21 @@ function face(stage: TwinStage) {
     faced = VIEWS[n].yaw * way + (turn * side - FACED[n] * way) * 0.7,
     look = q.umbrella?.sorry ? "sad" : q.blink ? "closed" : q.look,
     nod = clamp(q.pitch, -0.45, 0.45) * NOD,
-    lay = (key: string, piece: string, y: number, dz: number, round = 1) => {
-      const at = hung(stage, pre, onRig(faceSpot(pre, hold, faced * round, y)));
+    lay = (key: string, piece: string, spot: Pt, dz: number, thin = 1) => {
+      const at = hung(stage, pre, onRig(spot));
       raw(key, `${pre}_${piece}`, at.x, at.y + nod, {
-        sx: (way * plan.size) / q.squash,
+        sx: (way * plan.size * thin) / q.squash,
         sy: plan.size * q.squash,
         dz,
       });
     };
-  lay("eyes", `eyes_${n}_${look}`, plan.eyes, 0.02);
-  lay("mouth", `mouth_${n}_${q.mouth}`, plan.mouth, 0.021, n === 2 ? CHEEK : 1);
+  const eyes = faceSpot(pre, hold, faced, plan.eyes),
+    { x, thin } = eyesOnCloth(pre, hold, n, eyes.x, way, q.squash),
+    mouth = faceSpot(pre, hold, faced * (n === 2 ? CHEEK : 1), plan.mouth);
+  // Its mouth comes in with them, so the face stays one.
+  const under = { ...mouth, x: mouth.x + (x - eyes.x) * ALONG };
+  lay("eyes", `eyes_${n}_${look}`, { ...eyes, x }, 0.02, thin);
+  lay("mouth", `mouth_${n}_${q.mouth}`, under, 0.021);
 }
 /** The tip of its rod, where its current leaves it. */
 const TIP = PRE.map((pre) => onRig(FRONT.at(vec(0, CROWN[pre] + ROD, 0))));

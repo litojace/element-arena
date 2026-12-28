@@ -13,7 +13,9 @@ import { FINALE } from "../../apps/client/src/boss-redesign/twins-umbrella/final
 import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import {
   EXPRESSIONS,
+  eyesSpan,
   MOUTHS,
+  PLANS,
   type MouthName,
 } from "../../apps/client/src/boss-redesign/twins-umbrella/face";
 import { lowOf } from "../../apps/client/src/boss-redesign/twins-umbrella/mouth";
@@ -25,6 +27,7 @@ import {
   HOLDS,
   onCloth,
   onRig,
+  reach,
   SIZE,
 } from "../../apps/client/src/boss-redesign/twins-umbrella/shape";
 import { footOf } from "../../apps/client/src/boss-redesign/twins-umbrella/stance";
@@ -203,6 +206,49 @@ describe("the twins as two umbrellas", () => {
                 );
             }
     expect([...new Set(off)]).toEqual([]);
+  });
+
+  /** How far from the middle of its eyes its mouth may be, in the sheet's units. */
+  const MOUTH_ASIDE = 20;
+  it("keeps both eyes and cheeks on the cloth, from every side", () => {
+    for (const { twin, pre, name } of TWINS)
+      for (const [move, { seconds, cue }] of Object.entries(MOVES))
+        for (const yaw of [0, 0.5, 0.8, 1.4, -0.5, -0.8, -1.4])
+          for (let t = 0; t < seconds; t += 0.11) {
+            const { pose, head, placements } = frame(
+                { ...cue(t), twin, clock: t },
+                yaw,
+              ),
+              eyes = placements.find((p) => p.key === "eyes");
+            if (!eyes) continue;
+            const view = Number(eyes.piece.split("_").at(-2)),
+              hold = pose.umbrella!.hold,
+              [dx, dy] = [eyes.x - head.x, eyes.y - head.y],
+              // Along the cloth, whichever way it leans, in the sheet's units.
+              x =
+                (dx * Math.cos(pose.roll) + dy * Math.sin(pose.roll)) /
+                pose.squash /
+                SIZE,
+              { left, right } = eyesSpan(pre, view),
+              wide = Math.abs(eyes.sx),
+              [low, high] = eyes.sx > 0 ? [left, right] : [right, left],
+              edge = reach(
+                CANOPIES[pre][hold],
+                PLANS[pre][hold].eyes,
+                Math.PI / 2,
+              ),
+              where = `${name}, ${move}, ${hold}, turned ${yaw}`;
+            expect(x + (high * wide) / pose.squash, where).toBeLessThan(edge);
+            expect(x - (low * wide) / pose.squash, where).toBeGreaterThan(
+              -edge,
+            );
+            // Its mouth under them, never off to one side of the face.
+            const mouth = placements.find((p) => p.key === "mouth")!,
+              aside =
+                (mouth.x - eyes.x) * Math.cos(pose.roll) +
+                (mouth.y - eyes.y) * Math.sin(pose.roll);
+            expect(Math.abs(aside) / SIZE, where).toBeLessThan(MOUTH_ASIDE);
+          }
   });
 
   it("keeps red out of Crackle's mouth, and round pupils in every eye", () => {

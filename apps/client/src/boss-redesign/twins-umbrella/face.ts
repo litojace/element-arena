@@ -16,7 +16,7 @@ import { stroke } from "../sculpt/marks";
 import type { Pre } from "../twins/shape";
 import { lips, openMouth, type Lips, type OpenMouth } from "./mouth";
 import { COLORS, eyeColors, type Mood } from "./palette";
-import { CANOPIES, onCloth, standing, VIEWS, type Hold } from "./shape";
+import { CANOPIES, onCloth, reach, standing, VIEWS, type Hold } from "./shape";
 
 /** The views a face shows in: front, three-quarter and side. */
 export const FACE_VIEWS = [0, 1, 2];
@@ -248,4 +248,54 @@ export function faceSpot(pre: Pre, hold: Hold, yaw: number, y: number): Pt {
     front = VIEWS[0].at(vec(0, y, p.z));
   // Its height is its own in every view, so the face keeps its lines.
   return { x: Math.sin(yaw) * p.z, y: front.y };
+}
+
+/** How far to each side of their middle its eyes reach in a view, cheeks and lashes too. */
+export function eyesSpan(pre: Pre, view: number) {
+  const { around, w } = EYES[pre],
+    middle = spotOn(pre, view, 0, PLANS[pre].own.eyes).x,
+    span = { left: 0, right: 0 };
+  for (const a of [-1, 1].flatMap((out) => [
+    around * out,
+    around * 1.72 * out,
+  ])) {
+    if (Math.cos(a * DEG + VIEWS[view].yaw) < GONE) continue;
+    const eye = Math.abs(a) === around,
+      half =
+        w * thinAt(view, a * DEG) * (eye ? 1 + LASHES[0][1] : 0.45) +
+        (eye ? 1 : 0),
+      x = spotOn(pre, view, a * DEG, PLANS[pre].own.eyes).x - middle;
+    span.left = Math.max(span.left, half - x);
+    span.right = Math.max(span.right, half + x);
+  }
+  return span;
+}
+/** Kept this far inside the cloth's edge. */
+const CLEAR = 2.5;
+/**
+ * Where its eyes' middle is on the sheet's screen, brought in from `x` so all
+ * of them is on the cloth it holds, and how much narrower they are to fit.
+ */
+export function eyesOnCloth(
+  pre: Pre,
+  hold: Hold,
+  view: number,
+  x: number,
+  way: number,
+  squash: number,
+) {
+  const { eyes: y, size } = PLANS[pre][hold],
+    // They keep their width while the cloth gives.
+    across = size / squash,
+    up = EYES[pre].h * size,
+    c = CANOPIES[pre][hold],
+    room =
+      Math.min(...[-up, 0, up].map((dy) => reach(c, y + dy, Math.PI / 2))) -
+      CLEAR,
+    { left, right } = eyesSpan(pre, view),
+    thin = Math.min(1, (2 * room) / ((left + right) * across)),
+    [low, high] = (way > 0 ? [left, right] : [right, left]).map(
+      (reached) => reached * across * thin,
+    );
+  return { x: clamp(x, low - room, room - high), thin };
 }
