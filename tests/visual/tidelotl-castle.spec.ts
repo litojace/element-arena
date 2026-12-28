@@ -120,3 +120,53 @@ test("it goes under, is stranded, loses its castle and gives in", async ({
   expect(ids((await rig(page)).parts, OF_THE_CRAB)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("its pearl is round where it is seen whole, no step bitten out of it", async ({
+  page,
+}) => {
+  await openBossReview(page, []);
+  const dents = await page.evaluate(
+    async ({ names, painted }) => {
+      const { frames } = (await import(
+        /* @vite-ignore */ `${painted}.json`
+      )) as {
+        frames: Record<string, { x: number; y: number; w: number; h: number }>;
+      };
+      const sheet = new Image();
+      sheet.src = `${painted}.webp`;
+      await sheet.decode();
+      return names.map((name) => {
+        const { x, y, w, h } = frames[name],
+          canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(sheet, -x, -y);
+        const { data } = ctx.getImageData(0, 0, w, h),
+          left: number[] = [];
+        for (let row = 0; row < h; row++)
+          for (let at = 0; at < w; at++)
+            if (data[(row * w + at) * 4 + 3] > 127) {
+              left.push(at);
+              break;
+            }
+        // How far a row's left end lies inside the line between two others'.
+        let dent = 0;
+        for (let a = 0; a < left.length; a++)
+          for (let b = a + 2; b < left.length; b++)
+            for (let k = a + 1; k < b; k++)
+              dent = Math.max(
+                dent,
+                left[k] - left[a] - ((left[b] - left[a]) * (k - a)) / (b - a),
+              );
+        return dent;
+      });
+    },
+    {
+      names: ["pearl_0", "pearl_1", "pearl_1_gilt"],
+      painted: `/@fs${process.cwd()}/apps/client/src/boss-redesign/painted/tidelotl-castle-raid`,
+    },
+  );
+  // A pixel or so is the stairs of its outline.
+  for (const dent of dents) expect(dent).toBeLessThan(1.5);
+});

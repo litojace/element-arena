@@ -270,7 +270,7 @@ export const ASCENDANT_TIDELOTL = {
   habit: { samples: 3, consistency: 0.55, offset: 0.5 },
   /** Standing still to attack: seconds still, and seconds since the last hit. */
   anchor: { still: 1.2, hit: 1.0, speed: 40 },
-  /** As a strand ends it sweeps its tail twice: a wider second ring. */
+  /** As a strand ends it sweeps its big claw twice: a wider second ring. */
   secondSweep: { radius: 175 },
   /**
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
@@ -346,7 +346,7 @@ export const ASCENDANT_TIDELOTL_CHAPTERS = [
     name: "Ascendant Tide",
     objective: "Strand it. Survive the combinations.",
     detail:
-      "Its rhythm quickens. As a strand ends it sweeps its tail twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
+      "Its rhythm quickens. As a strand ends it sweeps its big claw twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
   },
 ] as const;
 

@@ -293,10 +293,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "Dụ cú húc vào cột",
   "raid.info.grumblecrag.blurb":
     "Chú cừu cục cằn, lì lợm, húc cột mạnh tới nỗi đầu cột kẹt luôn giữa cặp sừng. Nó bảo đó là vương miện. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
-  "raid.info.tidewyrm.epithet": "Thủy triều dâng",
+  "raid.info.tidewyrm.epithet": "Vua lâu đài cát",
   "raid.info.tidewyrm.signature": "Cho nó mắc cạn trên đảo",
   "raid.info.tidewyrm.blurb":
-    "Bé kỳ giông nghịch ngợm tự xưng chúa tể thủy triều, trên trán có viên ngọc trai. Dụ cú lặn của nó lên cạn, chia đảo khi nước dâng, và chọc bạn bè ra khỏi bong bóng.",
+    "Bé cua ẩn sĩ mặt vênh, cõng lâu đài cát, tự xưng chúa tể thủy triều dù sóng cứ gặm mất tháp của nó. Dụ cú lặn của nó lên cạn, chia đảo khi nước dâng, và chọc bạn bè ra khỏi bong bóng.",
   "raid.info.gloomshade.epithet": "Tắt đèn",
   "raid.info.gloomshade.signature": "Tìm con có bóng",
   "raid.info.gloomshade.blurb":
@@ -445,7 +445,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Cho nó mắc cạn. Sống sót qua các combo.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Nhịp nhanh dần. Lúc hết mắc cạn, nó quẫy đuôi hai lần, vòng sau rộng hơn. Triều Cường nối vào cú lặn, Xoáy Ngầm nối vào sóng.",
+    "Nhịp nhanh dần. Lúc hết mắc cạn, nó quét càng lớn hai lần, vòng sau rộng hơn. Triều Cường nối vào cú lặn, Xoáy Ngầm nối vào sóng.",
   "raid.chapter.ascendant.gloomshade.1": "Sân Nhật Thực",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Vào chỗ sáng trước Màn Đêm. Bước khỏi mọi cú vồ.",

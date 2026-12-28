@@ -285,10 +285,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "突進を柱に誘導しよう",
   "raid.info.grumblecrag.blurb":
     "気難しくて頑固なヒツジ。柱に激突して、折れたてっぺんが角の間にはさまったまま。本人いわく「王冠」。突進を柱にぶつけてフラフラにさせ、胸の水晶コアを叩こう。",
-  "raid.info.tidewyrm.epithet": "満ちる潮",
+  "raid.info.tidewyrm.epithet": "砂のお城の王さま",
   "raid.info.tidewyrm.signature": "島に座礁させよう",
   "raid.info.tidewyrm.blurb":
-    "額に真珠をつけた、潮の王を名乗るいたずら好きなウーパールーパー。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
+    "砂のお城を背負った、ドヤ顔のヤドカリ。潮の王を名乗るのに、塔はいつも波にかじられている。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
   "raid.info.gloomshade.epithet": "消灯の時間",
   "raid.info.gloomshade.signature": "影がある1体を見つけよう",
   "raid.info.gloomshade.blurb":
@@ -437,7 +437,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "座礁させよう。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "リズムが速くなる。座礁が終わるとき、しっぽを2回振る。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
+    "リズムが速くなる。座礁が終わるとき、大きなハサミを2回振り回す。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
   "raid.chapter.ascendant.gloomshade.1": "日食の庭",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜の帳の前に光の中へ。飛びかかりは全部よけよう。",

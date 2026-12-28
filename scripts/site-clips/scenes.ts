@@ -173,6 +173,13 @@ const BOSS_CLIMBERS: Record<string, Scene["fighters"]> = {
     ["Moss", "cindrake", 706, 655],
     ["Hoot", "halcyra", 894, 655],
   ],
+  // The crab king's face is a small part of it beside its castle: all before it.
+  tidewyrm: [
+    ["Blaze", "voltkit", 580, 630],
+    ["Frost", "glacelle", 1020, 630],
+    ["Moss", "cindrake", 690, 730],
+    ["Hoot", "halcyra", 910, 730],
+  ],
 };
 
 /**

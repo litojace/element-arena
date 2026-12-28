@@ -297,10 +297,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
     "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
-  "raid.info.tidewyrm.epithet": "La marea que sube",
+  "raid.info.tidewyrm.epithet": "El rey del castillo de arena",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":
-    "Un ajolote travieso que se cree el señor de las mareas, con una perla en la frente. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
+    "Un cangrejo ermitaño muy creído que vive en un castillo de arena y se cree el señor de las mareas, aunque las olas le van comiendo las torres. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
   "raid.info.gloomshade.epithet": "Se apagan las luces",
   "raid.info.gloomshade.signature": "Encuentra al que tiene sombra",
   "raid.info.gloomshade.blurb":
@@ -454,7 +454,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Déjalo varado. Sobrevive a los combos.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Su ritmo se acelera. Al acabar una varada barre con la cola dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
+    "Su ritmo se acelera. Al acabar una varada barre con la pinza grande dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
   "raid.chapter.ascendant.gloomshade.1": "Patio Eclipsado",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Llega a la luz antes del Anochecer. Sal de cada zarpazo.",

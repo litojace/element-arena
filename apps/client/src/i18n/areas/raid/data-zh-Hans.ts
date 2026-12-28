@@ -251,10 +251,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "引它冲锋撞柱",
   "raid.info.grumblecrag.blurb":
     "一只脾气暴躁又倔强的山羊，撞柱子撞得太猛，柱顶卡在了两只角中间，它非说那是王冠。把它的冲锋引向石柱撞晕它，然后攻击它胸口的水晶核心。",
-  "raid.info.tidewyrm.epithet": "涨潮来袭",
+  "raid.info.tidewyrm.epithet": "沙堡之王",
   "raid.info.tidewyrm.signature": "让它搁浅在岛上",
   "raid.info.tidewyrm.blurb":
-    "一只调皮的六角恐龙，自称潮汐之王，额头上嵌着珍珠。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
+    "一只得意洋洋的寄居蟹，背着沙堡自称潮汐之王，塔楼却老被海浪啃掉。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
   "raid.info.gloomshade.epithet": "熄灯时间",
   "raid.info.gloomshade.signature": "找出有影子的那个",
   "raid.info.gloomshade.blurb":
@@ -391,7 +391,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3": "升格之潮",
   "raid.chapter.ascendant.tidewyrm.3.objective": "让它搁浅。熬过连招。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "节奏变快。搁浅结束时它会甩尾两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
+    "节奏变快。搁浅结束时它会横扫大钳子两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
   "raid.chapter.ascendant.gloomshade.1": "蚀月庭院",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜幕降临前进入光里。躲开每一次猛扑。",

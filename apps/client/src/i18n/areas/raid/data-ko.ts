@@ -288,10 +288,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.signature": "돌진을 기둥으로 유도해요",
   "raid.info.grumblecrag.blurb":
     "투덜이 고집쟁이 양. 기둥을 너무 세게 들이받아서 꼭대기가 뿔 사이에 끼었는데, 본인은 왕관이래요. 돌진을 기둥으로 유도해서 비틀거리게 하고, 가슴의 수정 코어를 때려요.",
-  "raid.info.tidewyrm.epithet": "차오르는 조수",
+  "raid.info.tidewyrm.epithet": "모래성의 왕",
   "raid.info.tidewyrm.signature": "섬에 좌초시켜요",
   "raid.info.tidewyrm.blurb":
-    "이마에 진주를 단, 조수의 왕을 자처하는 장난꾸러기 우파루파. 잠수를 땅으로 유도하고, 물이 차면 섬을 나눠 쓰고, 팀원을 거품에서 꺼내요.",
+    "모래성을 짊어진 우쭐쟁이 소라게. 조수의 왕을 자처하지만 탑은 자꾸 파도가 갉아먹어요. 잠수를 땅으로 유도하고, 물이 차면 섬을 나눠 쓰고, 팀원을 거품에서 꺼내요.",
   "raid.info.gloomshade.epithet": "소등 시간",
   "raid.info.gloomshade.signature": "그림자 있는 하나를 찾아요",
   "raid.info.gloomshade.blurb":
@@ -437,7 +437,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "좌초시켜요. 연속 공격을 버텨요.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "리듬이 빨라져요. 좌초가 끝날 때 꼬리를 2번 휘둘러요. 두 번째 링이 더 넓어요. 밀물에서 잠수, 역류에서 파도로.",
+    "리듬이 빨라져요. 좌초가 끝날 때 큰 집게발을 2번 휘둘러요. 두 번째 링이 더 넓어요. 밀물에서 잠수, 역류에서 파도로.",
   "raid.chapter.ascendant.gloomshade.1": "일식의 정원",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "밤의 장막 전에 빛 속으로. 덮치기는 다 피해요.",
