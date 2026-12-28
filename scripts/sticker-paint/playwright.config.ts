@@ -14,7 +14,8 @@ export default defineConfig({
   ...visual,
   testDir: ".",
   testMatch: "*.spec.ts",
-  timeout: 300_000,
+  // The Keepers modeled as solids take most of it: about five minutes in all.
+  timeout: 1_200_000,
   fullyParallel: false,
   workers: 1,
   retries: 0,
