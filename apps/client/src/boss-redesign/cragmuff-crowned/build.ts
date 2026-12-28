@@ -27,6 +27,7 @@ import {
 import { EAR, LEFT, RIGHT, type Side } from "./model";
 import { earName, EARS_SEEN, KNOT, KNOT_SEEN } from "./pieces";
 import { hoofUp, rearedAt } from "./rearing";
+import { driftOf, snortName, snortsIn } from "./snort";
 
 /** Stones stuck in the wool while the volley winds up: which way, and which. */
 const LODGED: [Vec, number][] = [
@@ -95,7 +96,13 @@ const back = BODY_VIEWS.map((V) =>
   ),
 );
 const temper = temperOf(
-  [0, 1, 2].map((v) => nostrilsIn(v).map(big)),
+  [0, 1, 2].map((v) =>
+    nostrilsIn(v).map((at, n) => ({
+      piece: snortName(v, n),
+      from: big(at),
+      drift: driftOf(snortsIn(v)[n]),
+    })),
+  ),
   back,
 );
 

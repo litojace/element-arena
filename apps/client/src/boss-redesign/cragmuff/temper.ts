@@ -71,19 +71,13 @@ function settle(P: CragmuffPose, c: CragmuffCue) {
 const FLEECE = /^(body|over_|tuft|tail|flap)/;
 const giltTint = (piece: string) => (FLEECE.test(piece) ? 0xffd260 : 0xffffff);
 
-/** Off which way each nostril's puff blows, per view (front, ¾, side): out
- *  and down, so it never crosses an eye. */
-const BLOWS: Pt[][] = [
-  [
-    { x: -30, y: 22 },
-    { x: 30, y: 22 },
-  ],
-  [
-    { x: -24, y: 24 },
-    { x: 28, y: 25 },
-  ],
-  [{ x: 30, y: 15 }],
-];
+/** One nostril's puff in a view: its piece, where it leaves the head, and how
+ *  it drifts on. */
+export interface Puff {
+  piece: string;
+  from: Pt;
+  drift: Pt;
+}
 /** A short puff through the nose: seconds from one to the next, and how
  *  strong. The angrier he is, the sooner the next one comes. */
 const PUFFS: Record<number, { every: number; strong: number }> = {
@@ -92,30 +86,19 @@ const PUFFS: Record<number, { every: number; strong: number }> = {
   3: { every: 1.3, strong: 0.95 },
 };
 const PUFF_LASTS = 0.75;
-/** A puff is a few breaths, one close behind another (seconds), so it runs
- *  from the nostril out to its cloud. */
-const BREATHS = [0, 0.09, 0.2];
-
-/** `nostrils` from the head's middle and `back` from the floor, per view. */
-export function temperOf(nostrils: Pt[][], back: Pt[][]): CragmuffTemper {
-  const steam = (
-    view: number,
-    phase: number,
-    puff = PUFFS[phase] ?? PUFFS[1],
-  ): CragmuffRiser[] =>
-    (nostrils[view] ?? []).flatMap((from, side) =>
-      BREATHS.map((behind, n) => ({
-        key: `steam${side}${n}`,
-        piece: "steam",
-        on: "head",
-        from,
-        drift: BLOWS[view][side],
-        size: [0.1, 0.78],
-        ...puff,
-        lasts: PUFF_LASTS,
-        late: 1 - behind / puff.every,
-      })),
-    );
+/** `puffs` from the head's middle and `back` from the floor, per view. */
+export function temperOf(puffs: Puff[][], back: Pt[][]): CragmuffTemper {
+  const steam = (view: number, phase: number): CragmuffRiser[] =>
+    (puffs[view] ?? []).map((puff) => ({
+      ...puff,
+      key: puff.piece,
+      on: "head",
+      // It grows out of his nostril.
+      size: [0.3, 1],
+      ...(PUFFS[phase] ?? PUFFS[1]),
+      lasts: PUFF_LASTS,
+      late: 0,
+    }));
   const embers = (view: number): CragmuffRiser[] =>
     back[view].map((from, i) => ({
       key: `ember${i}`,
