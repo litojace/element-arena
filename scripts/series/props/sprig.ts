@@ -21,11 +21,13 @@ const TUCKED: Record<
   right: { part: "body", x: -30, y: -9, turn: -0.55, behind: true },
   back: { part: "body", x: 12, y: -14, turn: 0.3, behind: false },
 };
+/** The end of its stem in the drawing: deep in the moss, where it holds. */
+const HELD_AT = 8;
 /** The cast's own outline, so it sits on them as if drawn with them. */
 const EDGE = `stroke="#3b2a14"`;
 const leaf = (side: 1 | -1) =>
   `<path d="M0 -7C${4 * side} -14 ${11 * side} -18 ${19 * side} -17C${17 * side} -8 ${9 * side} -3 0 -7Z" fill="${side > 0 ? "#9bd45f" : "#86c24e"}" ${EDGE} stroke-width="2" stroke-linejoin="round"/><path d="M${3 * side} -8.6C${8 * side} -12 ${12 * side} -14 ${16 * side} -15" fill="none" stroke="#e3f6b8" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round"/>`;
-const art = `<path d="M0 8C-.6 3 .6 -2 0 -8" fill="none" ${EDGE} stroke-width="4.6" stroke-linecap="round"/><path d="M0 8C-.6 3 .6 -2 0 -8" fill="none" stroke="#6da23c" stroke-width="2.6" stroke-linecap="round"/>${leaf(-1)}${leaf(1)}`;
+const art = `<path d="M0 ${HELD_AT}C-.6 3 .6 -2 0 -8" fill="none" ${EDGE} stroke-width="4.6" stroke-linecap="round"/><path d="M0 ${HELD_AT}C-.6 3 .6 -2 0 -8" fill="none" stroke="#6da23c" stroke-width="2.6" stroke-linecap="round"/>${leaf(-1)}${leaf(1)}`;
 /** The piece of paper it is drawn on: flat, as the cast is, not painted as
  *  the props are. */
 const PAPER = { x: -26, y: -32, w: 52, h: 46 } as const;
@@ -71,9 +73,13 @@ export async function paintSprig() {
       c.save();
       c.globalAlpha = 1;
       c.translate(at.x, at.y);
-      c.rotate(at.turn + 0.04 * Math.sin(t * 1.7) + quiver);
+      c.rotate(at.turn + 0.04 * Math.sin(t * 1.7));
       c.scale(shown / UNIT, shown / UNIT);
       c.scale(s, s);
+      // It quivers from where the moss holds it: that end stays in.
+      c.translate(0, HELD_AT);
+      c.rotate(quiver);
+      c.translate(0, -HELD_AT);
       put(c, picture);
       c.restore();
     },

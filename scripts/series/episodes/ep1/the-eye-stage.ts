@@ -137,7 +137,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
         shown: 1,
         // Once, and hardly.
         quiver:
-          0.42 *
+          0.26 *
           bump(t, EYE.atMoss + 0.3, EYE.atMoss + 0.95) *
           Math.sin((t - EYE.atMoss - 0.3) * 20),
       }),
