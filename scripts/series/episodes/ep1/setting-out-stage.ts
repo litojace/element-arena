@@ -1,5 +1,5 @@
-/** Setting out: Voltkit first, the box on its head; Pyranda after; Mossloth
- *  one step off the porch. */
+/** Setting out: Mossloth has gone first, and has got one step ahead; then
+ *  Voltkit, the box on its head; then Pyranda. */
 import { alive, onItsWay } from "../../engine/acting";
 import { gaitAt, runOver } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -19,11 +19,11 @@ import { OPENS, SETTING_OUT } from "./setting-out";
 /** Where each is at first, on the stretch of road that runs across the
  *  picture; how far it gets in a second; and its steps, in rig units. */
 const WALKS = {
-  voltkit: { x: 694, off: -14, goes: 46, step: 12.4, reach: 7.2, rises: 1.5 },
-  pyranda: { x: 566, off: 2, goes: 38, step: 9.6, reach: 5.7, rises: 0.9 },
+  voltkit: { x: 560, off: -14, goes: 46, step: 12.4, reach: 7.2, rises: 1.5 },
+  pyranda: { x: 436, off: 2, goes: 38, step: 9.6, reach: 5.7, rises: 0.9 },
 } as const;
 type Walker = keyof typeof WALKS;
-const MOSSLOTH = { x: 430, y: roadAt(430) - 8 } as const;
+const MOSSLOTH = { x: 790, y: roadAt(790) - 8 } as const;
 /** The box is as big beside them as it is on the road. */
 const ROAD_TALL = 228;
 

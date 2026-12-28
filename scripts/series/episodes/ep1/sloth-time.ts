@@ -20,7 +20,7 @@ export const SLOTH = {
   relief: 11.65,
   toVoltkit: 12,
   boasts: 12.2,
-  seconds: 15.3,
+  seconds: 15.8,
 } as const;
 const NEAR_IT = { x: (LANDING.x + MOSSLOTH_AT.then) / 2, y: LOOK } as const;
 
@@ -75,11 +75,11 @@ export const SLOTH_TIME: SceneScript = {
       until: SLOTH.here - 0.65,
       view: { x: 1246, y: LOOK, zoom: 2.215 },
     },
-    cut(SLOTH.toPyranda, { x: 1161, y: 606, zoom: 3.48 }),
+    cut(SLOTH.toPyranda, { x: 1190, y: 600, zoom: 3.55 }),
     {
       at: SLOTH.toPyranda,
       until: SLOTH.toVoltkit,
-      view: { x: 1161, y: 606, zoom: 3.54 },
+      view: { x: 1190, y: 600, zoom: 3.62 },
     },
     cut(SLOTH.toVoltkit, { x: 1262, y: 574, zoom: 4.6 }),
     {

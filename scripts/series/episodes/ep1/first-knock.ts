@@ -3,6 +3,7 @@
  * Everything the picture and the sound must agree on is a number here.
  */
 import type { CharacterId } from "@arena/shared";
+import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 import type { Line } from "../../engine/speech";
 
@@ -10,17 +11,20 @@ import type { Line } from "../../engine/speech";
 export const BEATS = {
   /** Before anybody speaks: the window, and what the lightning shows there.
    *  Then the camera comes down to the three round the box. */
-  opens: -2.4,
-  flash: -1.75,
-  thunder: -0.8,
-  comesDown: [-0.85, 0.95],
-  asks: 1.1,
+  opens: -1.3,
+  flash: -0.65,
+  thunder: 0.3,
+  comesDown: [0.25, 2.05],
+  asks: 2.2,
   /** Pyranda's smile, once it has said so: nobody believes it. */
-  smiles: [4.5, 6.4],
+  smiles: [5.7, 6.4],
+  /** Cut: in on Mossloth; and back out before the knock. */
+  toMossloth: 6.2,
+  toWide: 8.8,
   /** Mossloth's paw, up at the box, and down. */
-  points: [5.6, 6.3],
-  lowers: [8.1, 8.7],
-  answers: 6.45,
+  points: [6.35, 7],
+  lowers: [8.8, 9.35],
+  answers: 6.7,
   knock: 9.7,
   lampOut: 9.92,
   scream: 10.55,
@@ -48,14 +52,14 @@ const LINES: readonly Line<CharacterId>[] = [
     who: "pyranda",
     text: "It was just the wind… right?",
     at: BEATS.asks,
-    until: 4.9,
+    until: 6,
   },
   {
     id: "wind-doesnt",
     who: "mossloth",
     text: "…Wind doesn’t knock.",
     at: BEATS.answers,
-    until: 8.6,
+    until: 8.7,
   },
   {
     id: "boxes",
@@ -105,13 +109,13 @@ export const FIRST_KNOCK: SceneScript = {
   name: "ep1-first-knock",
   seconds: BEATS.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [BEATS.toCeiling, BEATS.toTable],
+  cuts: [BEATS.toMossloth, BEATS.toWide, BEATS.toCeiling, BEATS.toTable],
   lines: LINES,
   screams: SCREAMS,
   faces: {
     voltkit: [
       { from: BEATS.opens, mood: "listening", gaze: "down" },
-      { from: 4.6, mood: "listening", gaze: "right" },
+      { from: 5.7, mood: "listening", gaze: "right" },
       { from: 6.9, mood: "listening", gaze: "left" },
       { from: 8.7, mood: "listening", gaze: "down" },
       { from: BEATS.knock, mood: "surprised", sudden: true },
@@ -136,7 +140,7 @@ export const FIRST_KNOCK: SceneScript = {
     // Round by the lamp: the second move takes over while the first goes on.
     {
       at: BEATS.comesDown[0],
-      until: 0.4,
+      until: BEATS.comesDown[0] + 1.25,
       view: { x: 700, y: 262, zoom: 4.4 },
     },
     {
@@ -144,8 +148,15 @@ export const FIRST_KNOCK: SceneScript = {
       until: BEATS.comesDown[1],
       view: { x: 614, y: 461, zoom: 2.5 },
     },
-    // One slow turn in on the box, all the way to the knock.
-    { at: BEATS.asks, until: 9.6, view: { x: 614, y: 446, zoom: 2.7 } },
+    { at: BEATS.asks, until: 6.1, view: { x: 614, y: 452, zoom: 2.6 } },
+    cut(BEATS.toMossloth, { x: 553, y: 462, zoom: 4.6 }),
+    {
+      at: BEATS.toMossloth,
+      until: BEATS.toWide,
+      view: { x: 553, y: 462, zoom: 4.75 },
+    },
+    // Wide again, and nothing moves: then it knocks.
+    cut(BEATS.toWide, { x: 614, y: 446, zoom: 2.7 }),
     // Back out in the dark: the whole room, when the ember comes up.
     { at: BEATS.scream, until: 12, view: { x: 612, y: 440, zoom: 2.62 } },
     {
