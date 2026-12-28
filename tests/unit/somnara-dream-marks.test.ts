@@ -38,23 +38,6 @@ function expectSoft(seen: number[]) {
 }
 
 describe("what a dream shows over the raiders' heads", () => {
-  it("fades the Dreamer's plaque once the code is solved, never in one frame", () => {
-    const marks = new DreamMarks();
-    expect(marks.followPlaque(dreaming, 50)).toMatchObject({
-      it: { playerId: "me", runes: ["star", "moon", "circle"] },
-      left: 1,
-    });
-    expectSoft(goes((t) => marks.followPlaque(deck(10 + t), 50 + t)?.left));
-  });
-  it("fades the last call as Snoozaku wakes, long before it runs out", () => {
-    const marks = new DreamMarks();
-    expect(marks.followCall(dreaming, "me", 50)).toMatchObject({
-      it: "circle",
-      left: 1,
-    });
-    expectSoft(goes((t) => marks.followCall(deck(10 + t), "me", 50 + t)?.left));
-    expect(call.until).toBeGreaterThan(10 + DREAM_MARK_GOES * 2);
-  });
   it("fades the pad called last with it, and lights no other", () => {
     const marks = new DreamMarks();
     expect(marks.followPad(dreaming, "circle", 50)).toBe(1);
@@ -70,11 +53,6 @@ describe("what a dream shows over the raiders' heads", () => {
     const left = marks.followPad(after, "circle", 50.1);
     expect(left).toBeGreaterThan(0);
     expect(left).toBeLessThan(1);
-  });
-  it("goes even when the fight ends in a dream, and its time stands still", () => {
-    const marks = new DreamMarks();
-    marks.followPlaque(dreaming, 50);
-    expectSoft(goes((t) => marks.followPlaque(deck(10), 50 + t)?.left));
   });
   it("keeps a Dream Tide's call, which has no dream", () => {
     const tide = { runeCalls: [{ ...call, step: -1 }] };

@@ -87,6 +87,15 @@
      the page, which never scrolls sideways. */
   padding-right: 10px;
 }
+/* A boss's page: a long name (or long tab words, as in Vietnamese at 1024 px)
+   moves the tabs off the middle by what it needs, never under them. */
+@media (min-width: 901px) {
+  :root[data-ui="poster"] .raid-screen .rh-room > .rs-head {
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+    /* The tabs lean 5 px into it. */
+    column-gap: 20px;
+  }
+}
 :root[data-ui="poster"] .rs-lead {
   grid-column: 1;
   grid-row: 1;

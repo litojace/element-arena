@@ -52,7 +52,8 @@ import { battery, dock } from "./battery";
 import { wreck } from "./umbrella";
 import { cable, cymbal, filings, hoop, tear, tuft } from "./fittings";
 import { bit, fray, hand, knot, link, rope } from "./strands";
-import { dart, lantern, scrap, snuffer, tier } from "./paperwork";
+import { dart, lantern, scrap, snuffer } from "./paperwork";
+import { spark, streak, updraft } from "./hot-air";
 
 const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -143,7 +144,9 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [bead, 1.8],
     [dart, 1.2],
     [lantern, 1.5],
-    [tier, 1.2],
+    [updraft, 0.8],
+    [streak, 1.5],
+    [spark, 2],
     [scrap, 1.8],
     [snuffer, 1.5],
   ],

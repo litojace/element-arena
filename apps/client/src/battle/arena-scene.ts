@@ -98,6 +98,7 @@ import {
 } from "./battle-state";
 import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
 import { clearPlates } from "./clear-plates";
+import { HeadMarks } from "./head-marks/head-marks";
 import { pushCamera } from "./camera-push";
 import { DrawnPlaces } from "./drawn-places";
 import {
@@ -1221,6 +1222,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
+  /** What the fight puts over their name plates (head-marks/). */
+  headMarks = new HeadMarks(
+    () => document.getElementById("game")?.parentElement ?? null,
+  );
   /** The raiders' signals, over their name plates (raid-ping-badges.ts). */
   pingBadges = new RaidPingBadges(
     () => document.getElementById("game")?.parentElement ?? null,
@@ -1595,6 +1600,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.enemyBearing.remove();
       this.allyBearings.clear();
       this.answerBearing.clear();
+      this.headMarks.clear();
       this.pingBadges.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
@@ -2149,7 +2155,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const spot = bearingSpot(
         from.x + Math.cos(angle) * BEARING_RADIUS,
         from.y + Math.sin(angle) * BEARING_RADIUS,
-        this.plates.get(follow!.id),
+        this.headMarks.withPlate(follow!.id, this.plates.get(follow!.id)),
       );
       setHudStyle(
         this.enemyBearing,
@@ -2189,7 +2195,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         });
       const centre = toCss(presented.x, presented.y - BEARING_LIFT),
         target = toCss(answer.x, answer.y),
-        plate = follow ? this.plates.get(follow.id) : undefined;
+        plate =
+          follow &&
+          this.headMarks.withPlate(follow.id, this.plates.get(follow.id));
       // On the inner ring; on the outer one (same line) if that touches your
       // name plate; lifted clear of it as the enemy arrow is, last.
       let at = answerOrbit(centre, target, enemyAngle);
@@ -3577,23 +3585,36 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
     }
     kit.drawLetGo(this);
-    // The raiders' signals over the plates just placed.
+    // The raiders' marks over the plates just placed, and their signals.
+    const bounds = {
+      top: raidCameraHudBottom * this.scale.zoom,
+      width: this.scale.width * this.scale.zoom,
+      bottom: this.scale.height * this.scale.zoom,
+    };
+    this.headMarks.update(
+      { state, plates: this.plates, bounds, phone: touch.enabled },
+      feelNow,
+    );
     this.pingBadges.update(
       {
         pings: state.raid?.pings ?? [],
         time: state.time,
         plates: this.plates,
-        bounds: {
-          top: raidCameraHudBottom * this.scale.zoom,
-          width: this.scale.width * this.scale.zoom,
-        },
+        bounds,
         phone: touch.enabled,
         still: reducedMotion,
+        taken: this.headMarks.boxes(),
+        roomOver: (id) => this.headMarks.roomOver(id),
       },
       feelNow,
     );
-    for (const [id, label] of this.labels)
-      label.classList.toggle("has-ping", this.pingBadges.isAbove(id));
+    const roomOver = (id: string) =>
+      this.headMarks.roomOver(id) + this.pingBadges.roomOver(id);
+    for (const [id, label] of this.labels) {
+      const room = Math.ceil(roomOver(id));
+      label.classList.toggle("has-ping", room > 0);
+      if (room) setHudStyle(label, "--head-room", `${room}px`);
+    }
     const css = this.scale.zoom;
     this.stickers.step(
       this.plates,
@@ -3603,7 +3624,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       }),
       1 / (css * view.zoomX),
       // Over a signal on the same name, as a chat bubble is.
-      (id) => this.pingBadges.roomOver(id),
+      roomOver,
     );
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);

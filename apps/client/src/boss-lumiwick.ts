@@ -29,6 +29,7 @@ import {
   TODAY,
   type LumiBuild,
   type LumiStage,
+  type Side,
 } from "./boss-redesign/lumiwick/skeleton";
 
 /** World pixels per rig unit: Lumiwick's size in battle. */
@@ -657,6 +658,12 @@ export interface LumiCue extends HurtCue {
   /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
   lavish?: boolean;
 }
+/** An arm on its way from one pose of the tables to the next. */
+export interface ArmMove {
+  from: string;
+  to: string;
+  share: number;
+}
 export interface LumiPose extends Keys {
   action: string;
   clock: number;
@@ -680,6 +687,8 @@ export interface LumiPose extends Keys {
   blinks?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
+  /** How a redesign's arms follow the tables' poses. */
+  arms?: Record<Side, ArmMove>;
 }
 /** Which table and time a moment of battle reads (most important first). */
 export function lumiwickAction(c: LumiCue): { id: string; t: number } {

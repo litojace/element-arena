@@ -8,6 +8,7 @@
 // The look "game" is the boss as the game draws it, filmed alone.
 // GRAPHICS=low films it at a graphics level, MOTION=reduced with Reduce motion on,
 // PHONE=667x375 on a phone of that size.
+// WHOLE=1 films the whole phone, controls and all, not only the fight.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -18,7 +19,7 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { installAnimationSteps } from "../shared/step-animations";
-import { HARNESS, setGraphics, withPage } from "./browser";
+import { HARNESS, withPage } from "./browser";
 import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
@@ -32,6 +33,7 @@ const SCALE = 2;
 const NEAR = 3;
 /** The part of the phone's screen the fight is in, clear of the controls. */
 const CUT = { x: 60, y: 30, width: 480, height: 335 };
+const whole = process.env.WHOLE === "1";
 /** Seconds of the arena at rest first, for the camera to arrive. */
 const SETTLE = 1.5;
 const stills = moments
@@ -45,7 +47,6 @@ const AS_IN_THE_GAME = "game";
 async function intoTheRaid(page: Page, name: string, look: string) {
   const scene = SCENES[name];
   await page.clock.install();
-  await setGraphics(page);
   await openHub(page);
   if (look !== AS_IN_THE_GAME)
     await page.evaluate(
@@ -113,7 +114,10 @@ async function film(name: string, look: string) {
         if (stills && !stills.includes(f)) continue;
         writeFileSync(
           `${dir}/${String(f).padStart(4, "0")}.png`,
-          await page.screenshot({ animations: "allow", clip: CUT }),
+          await page.screenshot({
+            animations: "allow",
+            clip: whole ? undefined : CUT,
+          }),
         );
       }
     },
