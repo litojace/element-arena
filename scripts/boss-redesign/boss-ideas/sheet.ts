@@ -1,8 +1,8 @@
-// One boss's sheet: today's drawing beside its two ideas, large, on its own
-// court, and at a phone's real size.
+// One boss's sheet: today's drawing beside its ideas, large, on its own court,
+// and at a phone's real size; and an idea's other moods, when it has them.
 //   npx tsx scripts/boss-redesign/boss-ideas/sheet.ts <sheet> <dir> <out.png>
 // `dir` holds now-<boss>.png (stand.ts at zoom 3.2, turned 0, look a),
-// <idea>.png (draw.ts) and court/<boss>-{a,<idea>}.png (raid-shot.ts at 2).
+// <idea>.png and <mood>.png (draw.ts) and court/<boss>-{a,<idea>}.png (raid-shot.ts at 2).
 import { data, saveSheet } from "../sheet-page";
 import { SHEET } from "./frame";
 
@@ -15,7 +15,9 @@ interface Column {
 interface BossSheet {
   boss: string;
   title: string;
-  ideas: [Column, Column];
+  ideas: Column[];
+  /** One idea's other pictures, in a row of their own under a heading. */
+  moods?: { title: string; pictures: Column[] };
   /** An idea's unit in the battle's pixels: the rig's scale by its size. */
   unit: number;
   /** Where today's drawing stands in its picture (stand.ts's own pixels). */
@@ -118,6 +120,48 @@ const SHEETS: Record<string, BossSheet> = {
     high: 640,
     top: 120,
   },
+  "somnara-3": {
+    boss: "somnara",
+    title: "Snoozaku: thêm một ý tưởng, máy hút giấc mơ",
+    ideas: [
+      {
+        look: "vacuum",
+        name: "E. Máy hút giấc mơ",
+        story:
+          "Con baku ăn giấc mơ: vòi là ống hút bụi, bụng là túi trong đựng giấc mơ vừa hút.",
+      },
+    ],
+    moods: {
+      title: "E lúc khác nhau",
+      pictures: [
+        {
+          look: "vacuum-angry",
+          name: "Giận",
+          story: "Túi phồng lên, giấc mơ xoay vòng.",
+        },
+        {
+          look: "vacuum-furious",
+          name: "Nổi điên",
+          story: "Túi căng đỏ, đèn đỏ rực, vòi quất lên.",
+        },
+        {
+          look: "vacuum-beaten",
+          name: "Thua",
+          story: "Túi bung ra, giấc mơ bay đi, nó nằm ngủ luôn.",
+        },
+        {
+          look: "vacuum-side",
+          name: "Nhìn nghiêng",
+          story: "Vòi, thùng máy và túi nhìn từ bên cạnh.",
+        },
+      ],
+    },
+    unit: 0.8 * 0.9,
+    feet: 750,
+    zoom: 2.3,
+    high: 640,
+    top: 120,
+  },
   tidewyrm: {
     boss: "tidewyrm",
     title: "Tidelotl: ý tưởng riêng, không theo tranh bìa",
@@ -151,8 +195,11 @@ const COLUMNS: Column[] = [
   { look: "a", name: "Bây giờ (2.0)", story: "Hình đang có trong game." },
   ...sheet.ideas,
 ];
+/** How wide each of `n` pictures in a row is. */
+const GAP = 24,
+  wideOf = (n: number) => (1848 - GAP * (n - 1)) / n;
 /** The large row: every body at one scale, standing on one line. */
-const WIDE = 600,
+const WIDE = wideOf(COLUMNS.length),
   FLOOR = sheet.high - 68;
 /** Today's picture shows this many of the battle's pixels, at this zoom. */
 const STAND = { span: 300, zoom: 3.2 };
@@ -165,25 +212,35 @@ const large = ({ look }: Column) => {
     file = today ? `now-${boss}` : look;
   return `<div class="large"><img style="width:${w}px;left:${WIDE / 2 - middle}px;top:${FLOOR - feet}px" src="${data(`${dir}/${file}.png`)}"></div>`;
 };
+/** A mood's picture, all of it, on the same ground. */
+const mood = ({ look }: Column) =>
+  `<div class="mood"><img src="${data(`${dir}/${look}.png`)}"></div>`;
 /** The court round the boss, in the shot's own pixels (2 to a phone's one). */
-const CROP = { x: 590, y: sheet.top, w: 600, h: 430 };
+const CROP = { x: 890 - WIDE / 2, y: sheet.top, w: WIDE, h: 430 };
 const court =
   (k: number) =>
   ({ look }: Column) =>
     `<i style="width:${CROP.w * k}px;height:${CROP.h * k}px;background-image:url(${data(`${dir}/court/${boss}-${look}.png`)});background-size:${1688 * k}px;background-position:${-CROP.x * k}px ${-CROP.y * k}px"></i>`;
-const row = (cell: (c: Column) => string) =>
-  `<div class="row">${COLUMNS.map((c) => `<div>${cell(c)}</div>`).join("")}</div>`;
+const row = (cell: (c: Column) => string, columns = COLUMNS) =>
+  `<div class="row" style="grid-template-columns:repeat(${columns.length},${wideOf(columns.length)}px)">${columns.map((c) => `<div>${cell(c)}</div>`).join("")}</div>`;
+const words = ({ name, story }: Column) => `<h3>${name}</h3><p>${story}</p>`;
+const { moods } = sheet;
 await saveSheet(
   out,
   1920,
   `<h1>${sheet.title}</h1>
-${row(({ name, story }) => `<h3>${name}</h3><p>${story}</p>`)}
+${row(words)}
 ${row(large)}
 <p class="lead">Trên sân thật (phóng to gấp đôi)</p>
 ${row(court(1))}
 <p class="lead">Đúng cỡ trên điện thoại</p>
-${row(court(0.5))}`,
-  `.row{display:grid;grid-template-columns:repeat(3,600px);gap:24px;margin-top:14px}
+${row(court(0.5))}
+${
+  moods
+    ? `<p class="lead">${moods.title}</p>${row(words, moods.pictures)}${row(mood, moods.pictures)}`
+    : ""
+}`,
+  `.row{display:grid;gap:${GAP}px;margin-top:14px}
 .large{position:relative;overflow:hidden;width:${WIDE}px;height:${sheet.high}px;background:#a9bacb}
-.large img{position:absolute;display:block}p.lead{margin:22px 0 0}`,
+.large img{position:absolute;display:block}.mood{background:#a9bacb}.mood img{display:block;width:100%}p.lead{margin:22px 0 0}`,
 );

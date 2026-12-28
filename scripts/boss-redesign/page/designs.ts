@@ -25,6 +25,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   bath: { tidewyrm: tidelotlIdea("bath") },
   diver: { tidewyrm: tidelotlIdea("diver") },
   alarm: { somnara: snoozakuIdea("alarm") },
+  vacuum: { somnara: snoozakuIdea("vacuum") },
   bed: { somnara: snoozakuIdea("bed") },
   balloon: { somnara: snoozakuIdea("balloon") },
   burrito: { somnara: snoozakuIdea("burrito") },

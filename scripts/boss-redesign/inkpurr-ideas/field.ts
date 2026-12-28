@@ -94,9 +94,16 @@ export function tube(points: Bead[]) {
         dx = b.x - a.x,
         dy = b.y - a.y,
         l = Math.hypot(dx, dy) || 1,
-        along = ((x - points[i].x) * dx + (y - points[i].y) * dy) / l;
+        // Along it in depth too: a trunk held out at us runs mostly in z.
+        dz = b.z - a.z,
+        deep = Math.hypot(l, dz),
+        along =
+          ((x - points[i].x) * dx +
+            (y - points[i].y) * dy +
+            (z - points[i].z) * dz) /
+          deep;
       return {
-        way: (i + (2 * along) / l) / (points.length - 1),
+        way: (i + (2 * along) / deep) / (points.length - 1),
         across:
           ((y - points[i].y) * dx - (x - points[i].x) * dy) / l / points[i].r,
       };

@@ -1,9 +1,10 @@
 # Cragmuff, Tidelotl and Snoozaku, our own way (a demo, not in the game)
 
 **Decided on 27 December.** Tidelotl and Snoozaku keep the look 2.0 has now
-("Thôi giữ 2 boss như cũ"): none of their eight ideas here (two rounds) is
+("Thôi giữ 2 boss như cũ"): none of their eight ideas in the first two rounds is
 built. Cragmuff's A was chosen and is built on its own branch. The sheets stay
-as the record.
+as the record. A fifth idea for Snoozaku, E, was asked for
+afterwards and is still open ("Snoozaku, a fifth idea", at the end).
 
 Asked for on 27 December, after Inkpurr's ([inkpurr-own-design](../inkpurr-own-design/README.md)):
 forget the cover paintings and design each from who the boss is. Every sheet
@@ -159,3 +160,24 @@ key behind; D is a whole bed with a back pair of feet, its headboard the back vi
 black shape at phone size, and the brass stands clear of the purple floor. Its
 bells also give every loud skill a clear windup. D has the bigger face and the
 warmer colors, but at phone size its outline can be taken for an armchair.
+
+## Snoozaku, a fifth idea: the dream vacuum cleaner
+
+![Snoozaku E, beside today's](snoozaku-3.webp)
+
+**E. Máy hút giấc mơ.** Snoozaku is a baku, the creature that eats dreams, so
+it is half baku, half old vacuum cleaner. Its trunk is the hose, its body a
+cream and red enamel tin with plush feet in front and wheels behind, its tail
+the cord with its plug up, and its belly a clear bag of what it has had: a
+sheep, a fish, a paper boat. None of the raid's four rune shapes is in the bag.
+
+- **The bag tells its mood:** round and calm, swollen and whirling when angry,
+  stretched tight and glowing red when furious, burst open when beaten, the
+  dreams floating off while it sleeps.
+- **The hose is cream past the nose, not lavender.** Lavender on lavender on a
+  violet court hid the one thing to see first.
+- **The weak spot stays where it is:** 2.0's star-heart opens in the middle of
+  the belly once it is woken, which is the middle of the bag.
+
+A look only, painted from the front and once from the side; it has no rig.
+Drawn by `scripts/boss-redesign/boss-ideas/snoozaku/vacuum/`.

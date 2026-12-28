@@ -10,6 +10,7 @@ import { paintAlarm } from "./snoozaku/alarm";
 import { paintBed } from "./snoozaku/bed";
 import { paintBalloon } from "./snoozaku/balloon";
 import { paintBurrito } from "./snoozaku/burrito";
+import { VACUUM } from "./snoozaku/vacuum/moods";
 import { paintUnshorn } from "./cragmuff/unshorn";
 
 export const IDEAS: Record<string, (ctx: Ctx) => void> = {
@@ -23,4 +24,5 @@ export const IDEAS: Record<string, (ctx: Ctx) => void> = {
   quiff: paintQuiff,
   mouthful: paintMouthful,
   unshorn: paintUnshorn,
+  ...VACUUM,
 };
