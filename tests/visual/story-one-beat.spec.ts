@@ -1,16 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { ONE_BEAT } from "../../packages/shared/src/story/one-beat";
-import {
-  createRoom,
-  exposeBattleGame,
-  openHub,
-  openPlayPanel,
-  pushUntilBattle,
-  snap,
-} from "./helpers";
+import { snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { ISLAND, setInsets } from "./ui-measure";
+import { KEEPER_SIZES, openKeeper } from "./story-keeper-page";
 
 /*
  * Chapter 7's Keeper phase, "One Beat" (story/keepers/storm-twins*.ts), in
@@ -18,12 +11,6 @@ import { ISLAND, setInsets } from "./ui-measure";
  * the ribbon brightens to the beat, its pips light and stay in sight, the
  * boss bar counts them, and the twins ring together at the end.
  */
-const SIZES = [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "844x390", width: 844, height: 390, phone: true },
-  { name: "852x393", width: 852, height: 393, phone: true, island: true },
-  { name: "desktop", width: 1440, height: 900, phone: false },
-];
 const READS: Record<string, { bar: string; ring: string }> = {
   es: { bar: "A DESTIEMPO", ring: "Los Gemelos suenan juntos." },
   vi: { bar: "LỆCH NHỊP", ring: "Cặp Song Sinh cùng ngân lên." },
@@ -31,33 +18,14 @@ const READS: Record<string, { bar: string; ring: string }> = {
 
 async function openBeat(
   page: Page,
-  size: (typeof SIZES)[number],
+  size: (typeof KEEPER_SIZES)[number],
   lang: Locale,
 ) {
-  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
-  await exposeBattleGame(page, "__keeperGame");
-  const errors = await openHub(page);
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__room("raid", { boss: "storm-twins" });
-    // The harness starts the raid already in play (story-keeper-phase.spec.ts).
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "browse" ? { ok: true } : reply(ev, data);
+  const errors = await openKeeper(page, size, lang, {
+    boss: "storm-twins",
+    stage: "c7-t8",
   });
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-  if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(async () => {
-    const w = window as any;
-    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
-    w.__keeper = createStoryKeeperDemo(
-      (w.__raidArena?.serial ?? 0) + 1000,
-      "c7-t8",
-    );
-    w.__keeper.hold();
-  });
+  await page.evaluate(() => (window as any).__keeper.hold());
   return errors;
 }
 
@@ -149,7 +117,7 @@ const inSight = (page: Page) =>
   });
 
 for (const lang of ["es", "vi"] as const)
-  for (const size of SIZES)
+  for (const size of KEEPER_SIZES)
     test(`One Beat: the ribbon, the count and the ring (${lang} at ${size.name})`, async ({
       browser,
     }, info) => {
@@ -208,7 +176,7 @@ test("One Beat with Reduce motion: the ring round Fizz stays still, and so do th
   });
   try {
     const page = await context.newPage();
-    const errors = await openBeat(page, SIZES[1], "en");
+    const errors = await openBeat(page, KEEPER_SIZES[1], "en");
     await toBeat(page, -0.7);
     await snap(page, info, "one-beat-reduced-glow");
     for (let n = 1; n < ONE_BEAT.beats; n++) {

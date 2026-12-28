@@ -53,6 +53,8 @@ describe("a comic in the calmer settings", () => {
       "ch4.morning/got-out: heights-nightmare-small",
       "ch4.morning/got-out: heights-nightmare-small",
       "ch4.morning/got-out: heights-nightmare-small",
+      // Voltkit's "+" before the leap: another waits where it lands.
+      "ch7.marks/sproing: mark-plus",
     ]);
   });
 
