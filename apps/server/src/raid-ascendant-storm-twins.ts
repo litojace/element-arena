@@ -1,5 +1,5 @@
 /**
- * Ascendant Storm Twins: the evolved thunder-jellies on the Spire's
+ * Ascendant Storm Twins: the evolved plug and outlet on the Spire's
  * seventieth floor, its summit (docs/spire: "Ascendant bosses"). The raid's
  * Fizz and Crackle pushed further through the same warning and honesty
  * machinery, built from their own rules: two bodies tied by a link beam,
