@@ -52,6 +52,26 @@ export interface InkRuns {
   paw: Pt;
   tailLands: number[];
 }
+/** A pot it lives in, and the pot's lid, which it wears. */
+export interface InkVessel {
+  piece(view: number, phase: number): string;
+  /** The same without its open mouth: what hides the cat on its way in. */
+  front(view: number, phase: number): string;
+  /** The height of its mouth: the cat squashes and sways about it. */
+  rimY: number;
+  lid: {
+    piece(view: number): string;
+    /** On its head, and lying on the pot; per view. */
+    worn: Pt[];
+    shut: Pt[];
+    /** How much bigger it lies on the pot than he wears it. */
+    shutSize: number;
+    /** How far it turns to lie level, per view. */
+    level: number[];
+    /** Drawn over both ears in these views. */
+    overEars: boolean[];
+  };
+}
 /** How strong the dark in its belly is, by chapter. */
 export const DEEP_BY_PHASE = [0, 0, 0.42, 0.72];
 export interface InkBuild {
@@ -99,6 +119,14 @@ export interface InkBuild {
   runs?: InkRuns;
   /** How it shows its anger; today's has only its darker belly and longer drips. */
   temper?: InkTemper;
+  /** Its ink is one color at every anger: no darker coat over its body. */
+  evenInk?: boolean;
+  /** Where its curse gathers and leaves it, if not the gem on its brow. */
+  castsFrom?: "moon";
+  /** How far its pool spreads as it melts, against its size (0.9). */
+  spread?: number;
+  /** The pot it lives in: hard, so only what rises out of it squashes. */
+  vessel?: InkVessel;
 }
 
 export const TODAY: InkBuild = {
