@@ -1482,8 +1482,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     screen.focus({ preventScroll: true });
   });
   onPress(need("pz-interact"), () => {
-    interact();
+    // First, so what the press opens can take the focus (the fishing guide).
     screen.focus({ preventScroll: true });
+    interact();
   });
   onPress(need("pz-treat"), () => {
     start();

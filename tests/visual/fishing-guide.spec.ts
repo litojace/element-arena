@@ -100,9 +100,14 @@ const problems = (page: Page, guide: string) =>
     const boxes = live.map((el) => {
       const words = document.createRange();
       words.selectNodeContents(el);
-      return { what: el.textContent, r: words.getBoundingClientRect() };
+      return {
+        what: el.textContent,
+        r: words.getBoundingClientRect(),
+        // One stacked label: its letters are clearance.ts's to measure.
+        label: el.closest(".pz-round") ?? el,
+      };
     });
-    boxes.forEach(({ what, r }, i) => {
+    boxes.forEach(({ what, r, label }, i) => {
       if (
         r.left < p.left ||
         r.right > p.right ||
@@ -111,7 +116,8 @@ const problems = (page: Page, guide: string) =>
       )
         out.push(`${what}: out of the picture`);
       for (const other of boxes.slice(i + 1))
-        if (over(r, other.r)) out.push(`${what} on ${other.what}`);
+        if (other.label !== label && over(r, other.r))
+          out.push(`${what} on ${other.what}`);
     });
     const img = card.querySelector("img")!;
     if (!img.complete || !img.naturalWidth) out.push(`no picture ${img.src}`);
