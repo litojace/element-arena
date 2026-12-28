@@ -22,10 +22,10 @@ import { crookOf } from "./crook";
 import { LIMB_FURS, type ShoulderAt } from "./furs";
 import { drawClaws, drawCreases, drawTufts } from "./paw-marks";
 import { drawFadingIn, part, pathOf, runOf } from "./polyline";
-import { layFur } from "./soft-arm";
+import { layFur, type Lies } from "./limb-fur";
 
 export interface BuiltArm extends BentArm {
-  lies: "behind" | "across";
+  lies: Lies;
   /** Where on its body its shoulder is, and how that body leans. */
   at: ShoulderAt;
   lean: number;

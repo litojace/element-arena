@@ -268,7 +268,10 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       (`sound/beds.ts`), cartoon sounds in the jokes (`sound/foley-comic.ts`),
       both held to a voice on a phone's speaker by `check-mix.mts`. Heard with
       cut 2's picture in `renders/ep1-gate2-moving-cut-3-sound.mp4`
-- [ ] The arms: rebuilt on `claude/series-ep1-arms-1798453`; no drawing here
+- [x] The arms: rebuilt on `claude/series-ep1-arms-1798453`, every shot
+      (`docs/series/notes/ep1-arms-28-dec/shot-list.md`). Not seen in motion with
+      sound yet. `check-faces.mts` still lists Voltkit asleep at 2:12.3 (its ears
+      1.13 off, 1 is allowed; 1.09 before the arms)
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -286,11 +289,12 @@ every place:
   goes past it.
 - **An arm or a leg is solid.** At its root it takes the color of its own
   body's fur (`props/furs.ts`); it is never faded into it.
-- **A bag is hugged:** `holds.hugged`, with the paws `"hugs"`; it moves with
-  the body, close to the chest: from every side between the torso and the
-  arms, under the chin, below the shoulders. It never covers a shoulder (the
-  owner found that at 1:52, 28 Dec). To put it down, it goes down ahead of
-  the one who holds it, who only then turns away and sits.
+- **A bag is hugged:** `holds.hugged`, its arms round it by themselves
+  (`engine/every-arm.ts`); it moves with the body, close to the chest: from
+  every side between the torso and the arms, under the chin, below the
+  shoulders. It never covers a shoulder (the owner found that at 1:52, 28 Dec).
+  To put it down, it goes down ahead of the one who holds it, who only then
+  turns away and sits.
 - **A limb has its whole line over anything that is not its own fur** (a bag,
   a scarf: `engine/within.ts`), and is open only into its own body. There its
   root is that body's own picture; a pale belly ends at the thigh's line.

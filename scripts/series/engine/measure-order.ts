@@ -21,13 +21,7 @@ import {
 } from "./alone";
 import { bendArm, type ArmPose, type BentArm, type Point } from "./arms";
 import type { Built } from "./construction";
-import {
-  armsOnTop,
-  drawArmsOver,
-  drawFigure,
-  drawLegs,
-  underScarf,
-} from "./figure";
+import { armsOnTop, drawArmsOver, drawFigure, drawLegs } from "./figure";
 import { layArm, onItsTorso } from "./lay-arm";
 import { drawHeld, hugged } from "./holding";
 import { wearsScarf } from "./past-the-shoulder";
@@ -186,11 +180,9 @@ export async function measureOrder(
       const past = along([arm.elbow, arm.paw], half, 0.25).filter(
         (spot) => !crossed(spot, pose),
       );
-      const scarfs = underScarf(studio, p, pose);
       const bag = p.holds && picture(p, () => drawWhatItHolds(p)),
         scarf =
           wearsScarf(arm.who) &&
-          !scarfs &&
           picture(p, () => {
             figures.drawOnly(["scarf"], { asPosed: true });
             studio.drawCell(p);
@@ -223,7 +215,7 @@ export async function measureOrder(
       // (One put down stands before its body, and before an arm.)
       const stands =
         !p.holds?.hugged && pose.layer !== "over" ? bag : undefined;
-      for (const spot of scarfs ? [] : past) {
+      for (const spot of past) {
         if (stands && (stands(spot)?.[3] ?? 0) > NOTHING) continue;
         const own = alone(spot),
           now = whole(spot);
@@ -234,13 +226,12 @@ export async function measureOrder(
       // A bag it hugs is under all of the arm, the upper one too.
       if (bag && p.holds?.hugged)
         covered += under(along([arm.from, arm.elbow], half, UPPER));
-      const torso =
-        pose.bones && onItsTorso(studio, p, pose)
-          ? picture(p, () => {
-              figures.drawOnly(["body"], { asPosed: true });
-              studio.drawCell(p);
-            })
-          : undefined;
+      const torso = onItsTorso(studio, p, pose)
+        ? picture(p, () => {
+            figures.drawOnly(["body"], { asPosed: true });
+            studio.drawCell(p);
+          })
+        : undefined;
       const all = along([arm.from, arm.elbow, arm.paw], half, 0).filter(
         (spot) => !torso || !isOpenShoulder(arm, torso, spot),
       );

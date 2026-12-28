@@ -9,7 +9,6 @@ import {
   HIP_FURS,
   SHOULDER_FURS,
 } from "../props/furs";
-import { LEATHER } from "../props/strap";
 import { seated } from "./acting";
 import { bendArm, type ArmPart, type Point } from "./arms";
 import type { FigurePose } from "./figures";
@@ -18,6 +17,8 @@ import { RESTING, type Armed } from "./resting";
 import type { Placed } from "./stage";
 import { createStudio } from "./studio";
 
+/** The strap of Pyranda's bag, on its torso (plush/pyranda.ts). */
+const LEATHER = "#8f5a34";
 const CAST = Object.keys(RESTING) as Armed[];
 /** The place's units a rig unit, and where each stands. */
 const SIZE = 10,
@@ -79,7 +80,6 @@ export async function measureFurs(): Promise<Spot[]> {
       seen.push({ who, where: `${where}, ${dy} down`, off });
     });
   const views = [
-    ["right", "armR", "side"],
     ["down", "armL", "left"],
     ["down", "armR", "right"],
   ] as const satisfies readonly (readonly [string, ArmPart, string])[];
@@ -89,7 +89,7 @@ export async function measureFurs(): Promise<Spot[]> {
       const p: Placed = { id, ...FOOT, tall: 85 * SIZE };
       alone(p);
       const { from } = bendArm(studio, p, {
-        ...{ arm, paw: { turn: 0 }, layer: "over" },
+        ...{ arm, bones: { upper: 0, fore: 0 } },
       });
       compare(
         id,

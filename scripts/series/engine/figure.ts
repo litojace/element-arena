@@ -5,7 +5,6 @@ import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
 import { drawBentLeg, drawStillBody } from "../props/leg";
-import { drawStrap } from "../props/strap";
 import { drawSittingLeg, thighBegins } from "../props/sitting-leg";
 import {
   bendArm,
@@ -86,12 +85,6 @@ const wider =
 /** Those of its arms that nothing of its own may cover past the elbow. */
 export const armsOnTop = (studio: Studio, p: Placed) =>
   (p.arms ?? []).filter((pose) => !pose.from && onItsTorso(studio, p, pose));
-/** Folded on its belly under the scarf it wears: from the front a scarf hangs
- *  before its arms (asked by the owner on 28 Dec). A raised one goes past it. */
-export const underScarf = ({ figures }: Studio, p: Placed, pose: ArmPose) =>
-  pose.layer === "belly" &&
-  figures.facing(p.id) === "down" &&
-  wearsScarf(p.id as Armed);
 /** An arm where its body has it, and noted down for check-arms.mts. */
 function drawWhole(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
   const bent = layArm(studio, arms, p, pose, {
@@ -236,7 +229,7 @@ const COVERS = 0.75;
  *  paw. */
 function armLiesOver(studio: Studio, p: Placed, at: Point) {
   return (p.arms ?? []).some((pose) => {
-    if (!pose.bones || !onItsTorso(studio, p, pose)) return false;
+    if (!onItsTorso(studio, p, pose)) return false;
     const { elbow, paw, wide } = bendArm(studio, p, pose),
       way = { x: paw.x - elbow.x, y: paw.y - elbow.y },
       along =
@@ -393,11 +386,10 @@ function drawBody(
   const near = own.filter((pose) => onItsTorso(studio, p, pose)),
     fromUs = figures.facing(p.id) === "down",
     before = own.filter((pose) => fromUs && foldsIn(pose));
-  /** Pyranda's rig has its arms over its body; one on its bones never is. */
+  /** Pyranda's rig has its arms over its body; the film's never are. */
   const rankOf = (pose: ArmPose) => {
     if (near.includes(pose)) return torso + 0.75;
-    const own = order.indexOf(pose.arm);
-    return pose.bones ? Math.min(own, torso - 0.4) : own;
+    return Math.min(order.indexOf(pose.arm), torso - 0.4);
   };
   const bent = [
     ...own.map((pose) => ({
@@ -405,11 +397,9 @@ function drawBody(
       draw: () => {
         if (hugs && near.includes(pose))
           shadeOnBag(studio, p, bendArm(studio, p, pose));
-        const bent = drawWhole(studio, arms, p, pose);
+        drawWhole(studio, arms, p, pose);
         if (hugs && near.includes(pose))
           inkOver(studio, arms, p, pose, wider(hugs));
-        if (p.id === "pyranda" && pose.arm === "armL" && !pose.bones)
-          drawStrap(studio, p, bent);
       },
     })),
     ...before.map((pose) => ({
@@ -443,9 +433,7 @@ function drawBody(
   }
   upTo(order.length);
   if (hugs) drawHugOverScarf(studio, arms, p, hugs, { forearms: before, near });
-  for (const pose of near)
-    if (pose.bones) drawOverScarf(studio, arms, p, pose);
-    else if (!underScarf(studio, p, pose)) drawPast(studio, arms, p, pose);
+  for (const pose of near) drawOverScarf(studio, arms, p, pose);
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table
@@ -459,15 +447,13 @@ export function drawArmsOver(studio: Studio, arms: Arms, p: Placed) {
       const { from, paw } = bendArm(studio, p, pose),
         { x } = from;
       // Raised off that thing, all of it is behind it again.
-      if (pose.bones && paw.y < pose.overFrom) continue;
+      if (paw.y < pose.overFrom) continue;
       c.save();
       c.beginPath();
       // (From a little above that edge: two that met on it leave a hairline.)
       c.rect(x < p.x ? x - 8000 : x, pose.overFrom - 1.5, 8000, 8000);
       c.clip();
-      layArm(studio, arms, p, pose, {
-        only: pose.bones && "forearm",
-      });
+      layArm(studio, arms, p, pose, { only: "forearm" });
       c.restore();
     }
 }
