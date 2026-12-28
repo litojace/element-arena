@@ -29,8 +29,8 @@
 | Inkpurr     | `inkpurr-3/` is held; same fight, camera and cut again on the new look; its cover, end and shadow judged anew |
 | Storm Twins | `storm-twins-1/`, the story cut only; film again on the new look, with the mend of the twin's rise            |
 | Lumiwick    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                                    |
-| Snoozaku    | `snoozaku-1/`, the first film, for the lead to read                                                           |
-| Prismell    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                                    |
+| Snoozaku    | `snoozaku-2/`, with the owner                                                                                 |
+| Prismell    | `prismell-1/`, the first film, for the lead to read; its width is in `width/`                                 |
 | Cragmuff    | `cragmuff-11/` to be filmed again on the new look: same fight, camera and cut, then the owner's yes           |
 | Tidelotl    | `tidelotl-5/` stands: filmed again on the newest head and compared, see its README                            |
 
