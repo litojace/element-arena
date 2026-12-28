@@ -57,7 +57,8 @@ const TIDE_ROLLS_IN: ScenePiece[] = [
  *  which pops. */
 const KINGS_COLUMN: ScenePiece = {
   picture: "shallows-column",
-  box: { x: 1736, y: 6, w: 380, h: 392 },
+  // (Its foot on the roof of the idol's keep.)
+  box: { x: 1747, y: 6, w: 358, h: 369 },
   at: 700,
   over: 500,
   until: 2400,
@@ -318,7 +319,7 @@ export const SHALLOWS_BACKDROPS = {
         // The pearl on the idol's brow brightens as its note rings.
         {
           picture: "shallows-glow",
-          box: { x: 1716, y: 198, w: 420, h: 420 },
+          box: { x: 1716, y: 191, w: 420, h: 420 },
           at: 1000,
           over: 900,
         },

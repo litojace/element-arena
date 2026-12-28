@@ -30,16 +30,14 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
   ],
   "heights-nest": [BED],
   "heights-nest-dawn": [BED],
-  // (A crown of gills, then the head under it.)
+  // (Its keep, then its towers and claws and the shell under them.)
   "shallows-idol-steps": [
     {
       what: "the idol",
       boxes: [
-        [59.2, 15, 60.5, 30],
-        [67.2, 15, 69, 30],
-        [56.5, 25, 59, 40],
-        [69.5, 25.5, 72, 40],
-        [55, 32, 73, 55],
+        [62.2, 23, 65.6, 36],
+        [59.9, 30, 68, 40],
+        [57, 32, 70.4, 56],
       ],
     },
   ],
@@ -47,9 +45,9 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     {
       what: "the idol",
       boxes: [
-        [49, 18, 52, 30],
-        [55, 18, 57.5, 30],
-        [47, 27, 60, 55],
+        [52.3, 24, 54.8, 33],
+        [49, 29.5, 58, 46],
+        [47, 46, 60, 55],
       ],
     },
   ],
@@ -57,15 +55,13 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     {
       what: "the idol",
       boxes: [
-        [57.5, 18, 58.8, 30],
-        [65.8, 18, 67.3, 30],
-        [55.5, 27, 58, 40],
-        [67.8, 27, 70, 40],
-        [54, 33.5, 71, 50],
+        [60.8, 25, 64, 38],
+        [58.7, 32, 66.3, 40],
+        [55.9, 34, 68.5, 56],
       ],
     },
   ],
-  "shallows-nightfall": [{ what: "the idol", boxes: [[50.5, 38, 56.5, 55]] }],
+  "shallows-nightfall": [{ what: "the idol", boxes: [[51.2, 40, 55.8, 55]] }],
   // (It slants: five steps down along its tube.)
   "heights-observatory": [
     {

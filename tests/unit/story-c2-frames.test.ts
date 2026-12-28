@@ -56,7 +56,7 @@ describe("the broken road: everybody whole in the shot", () => {
 describe("the bottle: the idol's second eye is in the shot or outside it", () => {
   /** Where shallows-idol-steps.webp has it: its left and right edge, as
    *  parts of the picture's width. */
-  const EYE = [1893 / 2880, 1928 / 2880] as const;
+  const EYE = [1866 / 2880, 1915 / 2880] as const;
   const { to } = cameraOf(panelOf("ch2.ending", "bottle"));
 
   it.each(SHAPES)("on a page %f as wide as high", (shape) => {

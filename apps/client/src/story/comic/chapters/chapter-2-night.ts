@@ -15,7 +15,7 @@ import { noteBack } from "../hum-so-far";
 import type { PictureTiming } from "../timed-picture";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
-/** The three of them on the idol's crown, looking over the water (16). */
+/** The three of them on the roof of the idol's keep, looking over the water (16). */
 const LOOKING_EAST: ComicActor[] = [
   {
     who: "glacelle",
@@ -279,7 +279,7 @@ export const NIGHT: ComicPage[] = [
           // (The idol ends up right of the narrator's words, its second eye
           // whole in the shot or whole outside it.)
           from: { x: 11, y: -2, zoom: 1.23 },
-          to: { x: 17.5, y: -5, zoom: 1.35 },
+          to: { x: 14, y: -5, zoom: 1.35 },
           ms: 1700,
         },
         actors: [
@@ -390,7 +390,7 @@ export const NIGHT: ComicPage[] = [
     ],
   },
   {
-    // From the idol's crown, east, while every lantern still burns there.
+    // From the roof of the idol's keep, east, while every lantern still burns there.
     id: "what-gardener",
     panels: [
       {
