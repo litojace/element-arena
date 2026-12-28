@@ -153,9 +153,9 @@ export async function makeFilm() {
     { weight: "100 900" },
   ).load();
   document.fonts.add(archivo);
-  if (!document.fonts.check("600 25px Archivo", CREDIT_LETTERS))
+  if (!document.fonts.check("600 22px Archivo", CREDIT_LETTERS))
     throw new Error("the badge's credit has no font");
-  const badge = await makeAppStoreBadge({ top: 478, height: 92, credit: 1726 });
+  const badge = await makeAppStoreBadge({ top: 478, height: 92, credit: 1716 });
   const out = canvas(W, H);
   const cast = canvas(W, H);
   const shape = canvas(W, H);
