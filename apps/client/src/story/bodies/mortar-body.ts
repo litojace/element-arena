@@ -8,11 +8,13 @@ import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { beginMapFrame, mapAtlas } from "../../raid-map-atlas";
 import {
+  MOCHI_GIVES,
   MORTAR_DEEP,
   MORTAR_PIECES,
   mochiGive,
 } from "../keepers/snoozaku-dream-pieces";
 import type { BodyDrawing } from "./body-drawing";
+import { Knocks } from "./knocks";
 
 /** Its size here against the dream's, whose player stands on it. */
 const SIZE = 0.62;
@@ -30,6 +32,29 @@ export function rockAt(since: number) {
   return u <= 0 || u >= 1 ? 0 : Math.sin(u * Math.PI * 3) * (1 - u) * ROCK.tip;
 }
 
+/**
+ * Its pose, this long after each knock: every one rocks it on its own, so a
+ * new one neither stops the last nor makes it jump.
+ */
+export function mortarPose(knocks: readonly number[]) {
+  const pose = { rot: 0, sx: 1, sy: 1 };
+  for (const since of knocks) {
+    const give = mochiGive(since);
+    pose.rot += rockAt(since);
+    pose.sx *= give.sx;
+    pose.sy *= give.sy;
+  }
+  return pose;
+}
+
+/** Each scene's knocks. */
+const heard = new WeakMap<Phaser.Scene, Knocks>();
+function knocksOf(scene: Phaser.Scene) {
+  const knocks = heard.get(scene) ?? new Knocks(MOCHI_GIVES);
+  heard.set(scene, knocks);
+  return knocks;
+}
+
 export const MORTAR_BODY: BodyDrawing = {
   prepare(scene) {
     atlasOf(scene);
@@ -38,9 +63,11 @@ export const MORTAR_BODY: BodyDrawing = {
   draw({ state, layerAt, x, y, time, reduced }) {
     const layer = layerAt("mortar", y);
     const pieces = beginMapFrame(layer, atlasOf(layer.scene))?.over;
-    const hitAt = state.story?.escort?.hitAt;
-    const since = reduced || hitAt === undefined ? Infinity : time - hitAt;
-    const rot = rockAt(since);
+    const knocks = knocksOf(layer.scene).since(
+      state.story?.escort?.hitAt,
+      time,
+    );
+    const { rot, sx, sy } = mortarPose(reduced ? [] : knocks);
     // It tips on its foot, so its rim swings.
     const foot = y + WORLD_ART.fighterFeet * SIZE;
     const rim = {
@@ -51,7 +78,8 @@ export const MORTAR_BODY: BodyDrawing = {
     pieces?.put("dreamMochi", rim.x, rim.y + 3 * SIZE, {
       s: SIZE,
       rot,
-      ...mochiGive(since),
+      sx,
+      sy,
     });
   },
 };
