@@ -91,18 +91,27 @@ export const earField = (side: InkSide): Field =>
   );
 
 export const SHOULDER = vec(60, 108, 20);
-/** Each pose of a left arm (x is outward): its elbow, and its paw. */
+/**
+ * Each pose of a left arm (x is outward): its elbow, and its paw. One arm in
+ * every pose, 40 to the elbow and 46 on: folded, some of it is still in the pot.
+ */
 const ARMS: Record<InkPaw, { elbow: Vec; paw: Vec }> = {
   // On its elbows, the paws hanging over the rim.
   rest: { elbow: vec(65, 104, 42), paw: vec(48, 81, 66) },
   up: { elbow: vec(94, 128, 20), paw: vec(110, 168, 22) },
-  sweep: { elbow: vec(82, 104, 62), paw: vec(66, 106, 114) },
+  sweep: { elbow: vec(78, 105, 55), paw: vec(69, 106, 100) },
   point: { elbow: vec(90, 110, 50), paw: vec(106, 122, 90) },
   // Hugging its pot.
-  wrap: { elbow: vec(74, 104, 54), paw: vec(27, 78, 88) },
+  wrap: { elbow: vec(76, 102, 56), paw: vec(38, 82, 80) },
   slump: { elbow: vec(80, 104, 26), paw: vec(90, 76, 34) },
 };
 export const POSES = Object.keys(ARMS) as InkPaw[];
+/** From the shoulder by the elbow to the paw. */
+export function armLength(pose: InkPaw) {
+  const { elbow, paw } = ARMS[pose],
+    apart = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  return apart(SHOULDER, elbow) + apart(elbow, paw);
+}
 export const pawAt = (pose: InkPaw, side: InkSide) =>
   onSide(ARMS[pose].paw, side);
 export const armField = (pose: InkPaw, side: InkSide): Field => {

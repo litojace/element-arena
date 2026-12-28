@@ -12,6 +12,8 @@ import { tuckOf } from "../../apps/client/src/boss-redesign/inkpurr-pot/temper";
 import {
   BODY,
   tailIn,
+  armLength,
+  POSES,
 } from "../../apps/client/src/boss-redesign/inkpurr-pot/solids";
 import { vesselIn } from "../../apps/client/src/boss-redesign/inkpurr-pot/vessel";
 import page from "../../apps/client/src/boss-redesign/painted/inkpurr-pot.json";
@@ -189,5 +191,12 @@ describe("the cat in the ink pot", () => {
     expect(Math.abs(besideHim(-Math.PI / 2) + Math.PI / 2)).toBeGreaterThan(
       0.6,
     );
+  });
+
+  it("keeps its arms one length: folded short, never longer", () => {
+    const along = POSES.map((pose) => armLength(pose));
+    const reach = armLength("up");
+    for (const [i, long] of along.entries())
+      expect(long, POSES[i]).toBeLessThan(reach * 1.1);
   });
 });
