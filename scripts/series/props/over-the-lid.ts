@@ -11,9 +11,10 @@ import { EARS, lay, turnAbout } from "../engine/lay-parts";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
-import { clamp, ease } from "../engine/time";
+import { ease } from "../engine/time";
 import { bend, type ArmPart, type BentArm, type Point } from "../engine/arms";
 import { BONES, SHOULDERS, type Bones } from "../engine/skeleton";
+import { BASE, drawBentEar } from "./bent-ear";
 import { drawBuiltArm } from "./built-arm";
 import { BROW } from "../engine/figure";
 import { LIMB_FURS } from "./furs";
@@ -79,13 +80,6 @@ const ARM = {
 /** The one propped on its elbow, as the game's arms are (soft-arm.ts): half as
  *  wide as it is at the elbow, and at the paw. In the body's art units. */
 const FOREARM = { half: 7.6, tip: 7 } as const;
-/** Where the bent ear's base and middle are on the head, from its neck. */
-const BASE = { x: -44.4, y: -28.4 } as const;
-const EAR = { x: -45, y: -50.6, round: 24.6 } as const;
-/** How far it bends: outward, and down past the cheek. */
-const BENDS = -2;
-/** The wood under that ear, about the middle of the lid's depth. */
-const WOOD = 494;
 /** The paws' ends, against the drawing above: as wide as the game's arms. */
 const PAW_SIZE = 0.82;
 /** The far edge of the lid: what is behind the box ends there. */
@@ -106,48 +100,6 @@ export async function paintOverTheLid() {
     rasterize("the back", backArt, SHOULDERS_PAPER, 8),
   ]);
 
-  /** The ear by the lid's end: it stops at the wood, a little flat there. */
-  function drawBentEar(studio: Studio, p: Placed, at: OverTheLid) {
-    const { c } = studio,
-      { neck, bent } = at;
-    const onHead = new DOMMatrix()
-      .translate(neck.x, neck.y)
-      .rotate((neck.turn * 180) / Math.PI)
-      .translate(BASE.x, BASE.y)
-      .rotate((BENDS * bent * 180) / Math.PI);
-    const middle = onHead.transformPoint({
-      x: EAR.x - BASE.x,
-      y: EAR.y - BASE.y,
-    });
-    const deep = middle.y + EAR.round - WOOD,
-      flat =
-        neck.before && deep > 0
-          ? Math.sqrt(EAR.round ** 2 - (EAR.round - deep) ** 2)
-          : 0;
-    // Its shadow gathers as it comes down on the wood.
-    const near = neck.before ? clamp(1 + deep / 10) : 0;
-    if (near)
-      studio.contactShadow(middle.x + 1, WOOD + 0.6, 15 * near, 0.8 * near);
-    c.save();
-    if (flat) {
-      c.beginPath();
-      c.rect(middle.x - 60, WOOD - 120, 120, 120);
-      c.clip();
-    }
-    c.translate(neck.x, neck.y);
-    c.rotate(neck.turn);
-    turnAbout(c, BASE, BENDS * bent);
-    lay(studio, p, EARS, "head", "left");
-    c.restore();
-    if (!flat) return;
-    c.beginPath();
-    c.moveTo(middle.x - flat + 1, WOOD);
-    c.lineTo(middle.x + flat - 1, WOOD);
-    c.strokeStyle = "#64431b";
-    c.lineWidth = 2;
-    c.lineCap = "round";
-    c.stroke();
-  }
   function drawHead(studio: Studio, p: Placed, at: OverTheLid) {
     const { c } = studio,
       { neck } = at;
