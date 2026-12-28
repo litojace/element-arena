@@ -15,11 +15,11 @@ import {
 import { drawMouth, type MouthColors } from "../kit/mouth";
 import { vec, type Pt } from "../kit/view";
 import { blush, stroke } from "../sculpt/marks";
+import { flareNostrils, puffedCheeks, type RamMouth } from "./huff";
 import { HEAD_VIEWS } from "./measures";
 import type { EyeSet } from "./moods";
 import { onSkull } from "./on-skull";
 import type { Stuff } from "./palette";
-import { flatTeeth, puffedCheeks, type RamMouth } from "./ram-mouth";
 
 const EYE = { x: 22.8, y: 1.5, w: 16.4, h: 16 },
   NOSE = -12.5,
@@ -60,20 +60,27 @@ function brow(
   side: Side,
   [nose, outer]: [number, number],
   m: Stuff,
+  thick = 1,
 ) {
   const V = HEAD_VIEWS[view],
     a = V.at(vec(6.5 * side, 20 + nose, 42)),
     c = V.at(vec(43 * side, 22 + outer, 34)),
     b = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - 5.5 },
     up = (p: Pt, by: number): Pt => ({ x: p.x, y: p.y - by });
-  stroke(ctx, [a, b, c], 5.6, m.line, 0.4);
-  stroke(ctx, [up(a, 0.4), up(b, 1.2), up(c, 0.4)], 3.7, m.cream[4], 0.4);
+  stroke(ctx, [a, b, c], 3.7 * thick + 1.9, m.line, 0.4);
+  stroke(
+    ctx,
+    [up(a, 0.4), up(b, 1.2), up(c, 0.4)],
+    3.7 * thick,
+    m.cream[4],
+    0.4,
+  );
 }
 /** `aside`: how far its eyes look across the screen and down, of their size. */
 export function paintEyes(
   ctx: Ctx,
   view: number,
-  { eye: look, brows }: EyeSet,
+  { eye: look, brows, thick, pale }: EyeSet,
   m: Stuff,
   aside: Pt = { x: 0, y: 0 },
 ) {
@@ -81,7 +88,7 @@ export function paintEyes(
     eyes = eyesIn(view);
   for (const { side } of eyes) {
     const cheek = onSkull(view, 34 * side, -16);
-    if (cheek.facing > 0.1)
+    if (cheek.facing > 0.1 && !pale)
       blush(ctx, cheek, 12 * cheek.wide, 7.6, m.blush, 0.55);
   }
   for (const eye of eyes) {
@@ -99,7 +106,7 @@ export function paintEyes(
         },
         colors,
       );
-    brow(ctx, view, eye.side, brows[eye.side === -1 ? 0 : 1], m);
+    brow(ctx, view, eye.side, brows[eye.side === -1 ? 0 : 1], m, thick);
   }
 }
 
@@ -124,16 +131,21 @@ export function paintNose(ctx: Ctx, view: number, m: Stuff) {
   ctx.restore();
 }
 /** Each nostril its steam blows from: both, or the near one in profile. */
+const nostrilsOf = (view: number) =>
+  (view === 2 ? [-1] : [-1, 1]).map((side) => ({
+    at: onSkull(view, side * 5.2, NOSE - 0.8),
+    side,
+  }));
 export const nostrilsIn = (view: number): Pt[] =>
-  (view === 2 ? [-1] : [-1, 1]).map((side) =>
-    onSkull(view, side * 5.2, NOSE - 0.8),
-  );
+  nostrilsOf(view).map(({ at }) => at);
 
-/** From the side its mouth is on the near cheek: at the muzzle's tip it would be edge-on. */
-const cheekward = (view: number) => (view === 2 ? -12 : 0);
+/** From the side its mouth is on the near cheek, a wide one further back: at the muzzle's tip it would be edge-on. */
+const cheekward = (view: number, wide: number) => (view === 2 ? -12 * wide : 0);
 /** Its lip's place `up` off its own line at u, −1 to 1. */
-const onLip = (view: number) => (u: number, up: number) =>
-  onSkull(view, u * MOUTH.half + cheekward(view), MOUTH.y + up);
+const onLip =
+  (view: number, wide = 1) =>
+  (u: number, up: number) =>
+    onSkull(view, u * MOUTH.half + cheekward(view, wide), MOUTH.y + up);
 /** From the nose down to the lip. */
 function cleft(ctx: Ctx, view: number, down: number, m: Stuff) {
   const a = onSkull(view, 0, NOSE - 6.5),
@@ -145,20 +157,19 @@ function cleft(ctx: Ctx, view: number, down: number, m: Stuff) {
   line(ctx, mark, m.line, 2);
 }
 export function paintMouth(ctx: Ctx, view: number, shape: RamMouth, m: Stuff) {
-  const on = onLip(view);
+  const on = onLip(view, Math.max(1, shape.half));
   const colors: MouthColors = {
     mouth: m.line,
     tongue: "#e88478",
     tooth: "#fff6e6",
     gleam: m.face[5],
     dark: m.ink,
-    cream: m.cream,
     fine: LIP,
   };
   cleft(ctx, view, shape.line(0), m);
   puffedCheeks(ctx, on, shape, m, LIP);
   drawMouth(ctx, on, shape, colors);
-  flatTeeth(ctx, on, shape, m, LIP);
+  if (shape.flared) flareNostrils(ctx, nostrilsOf(view), m);
 }
 /** One of the story's mouths (art/story-mouth.ts). */
 export function paintStoryMouth(
