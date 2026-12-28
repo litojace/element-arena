@@ -1,4 +1,6 @@
 /** Voltkit over the lid, an expert: until the lid knocks it off its feet. */
+import { both, FRONT } from "../../engine/arm-poses";
+import type { Bones } from "../../engine/skeleton";
 import { alive, blinks, type Speaks } from "../../engine/acting";
 import { hangingLegs } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -66,6 +68,11 @@ function overLid(t: number): OverTheLid {
 }
 /** Its arms and legs in the air, -1 to 1. */
 const flails = (t: number) => Math.sin((t - COLD.knock) * 22);
+/** An arm flung out, and up and down with that. */
+const flungOut = (flail: number): Bones => ({
+  upper: FRONT.startled.upper + 10 * flail,
+  fore: FRONT.startled.fore + 22 * flail,
+});
 /** Off its feet, up and away over the right edge. */
 function flung(t: number): Placed {
   const k = clamp((t - COLD.knock) / 0.55);
@@ -76,6 +83,7 @@ function flung(t: number): Placed {
     tall: tallAt(578),
     turn: 0.1 + 2.9 * k,
     legs: hangingLegs(flails(t)),
+    arms: both(flungOut(flails(t)), flungOut(-flails(t))),
   };
 }
 const placedAt = (t: number): Placed[] => {
@@ -97,8 +105,6 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
     s.shut(blinks(t, [0.62, 1.95]));
     if (t < COLD.knock) return;
     alive(s, t, 4, 0.5);
-    s.p.armL.rotation = 1.9 + 0.35 * flails(t);
-    s.p.armR.rotation = -1.9 + 0.35 * flails(t);
   },
 });
 

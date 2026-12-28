@@ -1,5 +1,6 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
 import type { Part } from "../../../../apps/client/src/animation/assets";
+import { arm } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
@@ -21,7 +22,7 @@ const NUT = {
   to: { x: 663, y: 574 },
 } as const;
 /** Wound up right by the table, so that a paw gets over it. */
-const ballX = (t: number) => (t < PEEK.toEar ? 757 : 776);
+const BALL_X = 766;
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -63,7 +64,7 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: ballX(t),
+      x: BALL_X,
       y: FEET,
       tall: tallAt(FEET),
       wound: true,
@@ -88,8 +89,10 @@ function nutAt(t: number) {
     );
   return { x: along("x"), y: along("y") };
 }
-/** Its shoulder, inside the ball. */
-const SHOULDER = { x: 716, y: 578 } as const;
+/** Its shoulder, just inside the fur, with its paw at the nut (an arm is no
+ *  longer than that); and how far in it is before and after. */
+const SHOULDER = { x: NUT.from.x + 38, y: 561.5 } as const,
+  COMES_OUT = 24;
 /** Pyranda's paw gives the nut a push, and goes home. */
 function pushingArm(t: number): ArmPose[] {
   const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves));
@@ -97,13 +100,15 @@ function pushingArm(t: number): ArmPose[] {
   const pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
   return [
     {
-      arm: "armL",
-      from: SHOULDER,
-      paw: {
-        x: mix(SHOULDER.x, mix(NUT.from.x, NUT.pushed.x, pushed) + 12, out),
-        y: mix(SHOULDER.y, mix(NUT.from.y, NUT.pushed.y, pushed) - 5, out),
+      ...arm("armL", { upper: 74, fore: 82 }),
+      layer: "behind",
+      from: {
+        x:
+          SHOULDER.x +
+          COMES_OUT * (1 - out) +
+          (NUT.pushed.x - NUT.from.x) * pushed,
+        y: SHOULDER.y,
       },
-      elbow: -1,
     },
   ];
 }
