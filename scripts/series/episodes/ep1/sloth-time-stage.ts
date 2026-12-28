@@ -110,9 +110,9 @@ function bagOf(t: number): Placed["holds"] {
   };
 }
 const here = (t: number) => t >= SLOTH.gathers - EARLY;
-/** Whom the picture is in on, once it is: the others are out of it whole. */
+/** In on Voltkit the others are out of the picture whole. */
 const inOn = (t: number, id: CharacterId) =>
-  t < SLOTH.toPyranda || id === (t < SLOTH.toVoltkit ? "pyranda" : "voltkit");
+  t < SLOTH.toVoltkit || id === "voltkit";
 const placedAt = (t: number) => allAt(t).filter((p) => inOn(t, p.id));
 const allAt = (t: number): Placed[] => [
   {

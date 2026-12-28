@@ -9,6 +9,7 @@ export const SLOTH = {
   lands: 3.7,
   /** The lid is up from the landing until here. */
   shuts: 4.25,
+  gotIt: 4.3,
   /** The other two come running back to the box, and are there. */
   gathers: 4.85,
   here: 6.35,
@@ -19,7 +20,7 @@ export const SLOTH = {
   relief: 11.65,
   toVoltkit: 12,
   boasts: 12.2,
-  seconds: 15.3,
+  seconds: 15.8,
 } as const;
 const NEAR_IT = { x: (LANDING.x + MOSSLOTH_AT.then) / 2, y: LOOK } as const;
 
@@ -29,6 +30,13 @@ export const SLOTH_TIME: SceneScript = {
   cast: ["voltkit", "pyranda", "mossloth"],
   cuts: [SLOTH.toPyranda, SLOTH.toVoltkit],
   lines: [
+    {
+      id: "got-it",
+      who: "mossloth",
+      text: "…Got it.",
+      at: SLOTH.gotIt,
+      until: 5.9,
+    },
     {
       id: "is-it-okay",
       who: "pyranda",
@@ -67,11 +75,11 @@ export const SLOTH_TIME: SceneScript = {
       until: SLOTH.here - 0.65,
       view: { x: 1246, y: LOOK, zoom: 2.215 },
     },
-    cut(SLOTH.toPyranda, { x: 1161, y: 606, zoom: 3.48 }),
+    cut(SLOTH.toPyranda, { x: 1190, y: 600, zoom: 3.55 }),
     {
       at: SLOTH.toPyranda,
       until: SLOTH.toVoltkit,
-      view: { x: 1161, y: 606, zoom: 3.54 },
+      view: { x: 1190, y: 600, zoom: 3.62 },
     },
     cut(SLOTH.toVoltkit, { x: 1262, y: 574, zoom: 4.6 }),
     {
@@ -92,6 +100,12 @@ export const SLOTH_TIME: SceneScript = {
   sounds: [
     { kind: "birds", at: 0, for: SLOTH.seconds, loud: 0.8 },
     { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
+    { kind: "whistle-falling", at: 0, for: SLOTH.bubble },
+    {
+      kind: "whistle-sinking",
+      at: SLOTH.bubble,
+      for: SLOTH.lands - SLOTH.bubble,
+    },
     { kind: "soft-thud", at: SLOTH.lands },
     { kind: "lid-rap", at: SLOTH.shuts - 0.02, loud: 0.5 },
     // From the first of them in the picture until both have stopped.

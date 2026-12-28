@@ -59,7 +59,11 @@ const atTheTen = (t: number) => during(t, AT_DOOR.toTen, AT_DOOR.toStep);
 const lifts = (t: number) => t >= AT_DOOR.toLift;
 
 /** The shots that leave the other two out. */
-const alone = (t: number) => during(t, AT_DOOR.toTag, AT_DOOR.toTen);
+const alone = (t: number) =>
+  during(t, AT_DOOR.together, AT_DOOR.toLabel) ||
+  during(t, AT_DOOR.toTag, AT_DOOR.toTen);
+/** Mossloth is still on its way: it comes last, as always. */
+const atTheLabel = (t: number) => during(t, AT_DOOR.toLabel, AT_DOOR.toTag);
 
 /** Close on Mossloth: Pyranda is further off, out of the picture. */
 const onMossloth = (t: number) => during(t, AT_DOOR.toMossloth, AT_DOOR.toLift);
@@ -155,6 +159,7 @@ function placedAt(t: number): Placed[] {
   // (In on the tag there is nobody: no half of a scarf.)
   if (during(t, AT_DOOR.toTag, AT_DOOR.toVoltkit)) return [];
   if (alone(t)) return [voltkitAt(t)];
+  if (atTheLabel(t)) return [voltkitAt(t), pyrandaAt(t)];
   return [voltkitAt(t), mosslothAt(t), pyrandaAt(t)];
 }
 

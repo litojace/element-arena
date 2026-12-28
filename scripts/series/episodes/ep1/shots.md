@@ -1,8 +1,26 @@
 # Episode 1, "THE BOX": shot table
 
-The whole film as it is in code, 2:44.2 long, vertical 1080x1920. Every still comes
-out of the film itself (`stills.mts`). Captions stay inside the area that TikTok, Reels
-and Shorts all leave free. `shots/sheet.jpg` has them all on one sheet.
+The whole film as it is in code, 2:52.6 long (at most 2:55), vertical 1080x1920.
+Captions stay inside the area that TikTok, Reels and Shorts all leave free.
+
+**28 Dec 2026: the camera, the order and the times are settled here first.** The stills are
+from the cut before (2:44.2); they are renewed once the new arms are in. What changed:
+
+| What                                                | Shots        | Time          |
+| --------------------------------------------------- | ------------ | ------------- |
+| Two breaths of scenery                              | new, 21, 33a | +1.3 and +3.2 |
+| Seven spoken lines                                  | 37–46, 52–54 | +5.0          |
+| The door closer, in two pictures; closer at the end | 13, 14, 20   | +0.3          |
+| Mossloth close for his line, then wide and still    | 22, 23       | –             |
+| Mossloth leaves first; Voltkit overtakes him        | 33a, 33, 34  | –             |
+| The box asked after: nobody has vanished            | 42           | –             |
+| A breath after “It loves us.”                       | 44           | +0.5          |
+| The second step starts on the foot                  | 45–47        | −1.9          |
+| The clean paws closer, then over to Mossloth        | 52–54        | –             |
+
+Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
+the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step
+128.7, nine 136.3, the eye 152.4, end 172.6.
 
 ## COLD OPEN
 
@@ -19,12 +37,12 @@ and Shorts all leave free. `shots/sheet.jpg` has them all on one sheet.
 
 ## A SLOW NIGHT
 
-| Time   | 9:16 shot                                         | Action                                                           | Words                                  | Music / sound          |
-| ------ | ------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------- | ---------------------- |
-| 0:07.7 | <img src="shots/04.jpg" width="162" alt="Shot 4"> | Night, rain, one lamp. Voltkit paces the table.                  | Voltkit: Day thirty. Deliveries: zero. | The slow tune.         |
-| 0:12.4 | <img src="shots/05.jpg" width="162" alt="Shot 5"> | Pyranda, one paw up.                                             | Pyranda: Um… we delivered a sandwich.  | Far thunder before it. |
-| 0:16.3 | <img src="shots/06.jpg" width="162" alt="Shot 6"> | Voltkit looks at Pyranda.                                        | Voltkit: You ate the sandwich.         | –                      |
-| 0:19.5 | <img src="shots/07.jpg" width="162" alt="Shot 7"> | Pyranda has gone down behind the bag. A paw offers one chestnut. | Pyranda: …It was getting cold.         | –                      |
+| Time   | 9:16 shot                                         | Action                                                                                  | Words                                  | Music / sound          |
+| ------ | ------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------- |
+| 0:07.7 | <img src="shots/04.jpg" width="162" alt="Shot 4"> | Night, rain, one lamp. Voltkit paces the table.                                         | Voltkit: Day thirty. Deliveries: zero. | The slow tune.         |
+| 0:12.4 | <img src="shots/05.jpg" width="162" alt="Shot 5"> | Pyranda, one paw up.                                                                    | Pyranda: Um… we delivered a sandwich.  | Far thunder before it. |
+| 0:16.3 | <img src="shots/06.jpg" width="162" alt="Shot 6"> | Voltkit looks at Pyranda.                                                               | Voltkit: You ate the sandwich.         | –                      |
+| 0:19.5 | <img src="shots/07.jpg" width="162" alt="Shot 7"> | Pyranda has gone down behind the bag. A paw offers one chestnut, well clear of the bag. | Pyranda: …It was getting cold.         | –                      |
 
 ## AT THE DOOR
 
@@ -40,95 +58,97 @@ and Shorts all leave free. `shots/sheet.jpg` has them all on one sheet.
 
 ## AT THE DOOR
 
-| Time   | 9:16 shot                                          | Action                                                         | Words                                            | Music / sound           |
-| ------ | -------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ | ----------------------- |
-| 0:26.3 | <img src="shots/10.jpg" width="162" alt="Shot 10"> | Two gusts; the loose latch slips up. The knob never turns.     | clack (word)                                     | Wind, a clack.          |
-| 0:28.4 | <img src="shots/11.jpg" width="162" alt="Shot 11"> | The door swings open: a box, nobody.                           | creeeak (word)                                   | A long creak.           |
-| 0:29.9 | <img src="shots/12.jpg" width="162" alt="Shot 12"> | Down to the box. One stroke of far lightning.                  | –                                                | Thunder, a moment late. |
-| 0:32.1 | <img src="shots/13.jpg" width="162" alt="Shot 13"> | Voltkit springs up behind it. The others come from both sides. | Voltkit: A customer! A real one!                 | The bouncy tune.        |
-| 0:34.8 | <img src="shots/14.jpg" width="162" alt="Shot 14"> | Pyranda reads the label.                                       | Pyranda: It says… do not open.                   | –                       |
-| 0:36.8 | <img src="shots/15.jpg" width="162" alt="Shot 15"> | The tag, close.                                                | –                                                | –                       |
-| 0:38.8 | <img src="shots/16.jpg" width="162" alt="Shot 16"> | Voltkit, very sure.                                            | Voltkit: “The last door.” End of the road. Easy! | –                       |
-| 0:42.8 | <img src="shots/17.jpg" width="162" alt="Shot 17"> | Pyranda points at the 10.                                      | Pyranda: Wait… what’s the ten for?               | –                       |
-| 0:44.9 | <img src="shots/18.jpg" width="162" alt="Shot 18"> | The wet boards beside the box. Nobody.                         | –                                                | **Music off.** Rain.    |
-| 0:46.5 | <img src="shots/19.jpg" width="162" alt="Shot 19"> | Mossloth, last as always.                                      | Mossloth: …It knocked.                           | –                       |
-| 0:48.8 | <img src="shots/20.jpg" width="162" alt="Shot 20"> | Voltkit takes one side of it.                                  | Voltkit: Cool, cool. Grab a corner.              | –                       |
+| Time   | 9:16 shot                                          | Action                                                                                                           | Words                                            | Music / sound           |
+| ------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------- |
+| 0:26.3 | <img src="shots/10.jpg" width="162" alt="Shot 10"> | Two gusts; the loose latch slips up. The knob never turns.                                                       | clack (word)                                     | Wind, a clack.          |
+| 0:28.4 | <img src="shots/11.jpg" width="162" alt="Shot 11"> | The door swings open: a box, nobody.                                                                             | creeeak (word)                                   | A long creak.           |
+| 0:29.9 | <img src="shots/12.jpg" width="162" alt="Shot 12"> | Down to the box. One stroke of far lightning.                                                                    | –                                                | Thunder, a moment late. |
+| 0:32.0 | <img src="shots/13.jpg" width="162" alt="Shot 13"> | Close: Voltkit springs up behind the box. Nobody else yet.                                                       | Voltkit: A customer! A real one!                 | The bouncy tune.        |
+| 0:35.0 | <img src="shots/14.jpg" width="162" alt="Shot 14"> | Cut closer on the label: Pyranda has come up and reads it, Voltkit over the lid. (Mossloth is still on its way.) | Pyranda: It says… do not open.                   | –                       |
+| 0:36.8 | <img src="shots/15.jpg" width="162" alt="Shot 15"> | The tag, close.                                                                                                  | –                                                | –                       |
+| 0:38.8 | <img src="shots/16.jpg" width="162" alt="Shot 16"> | Voltkit, very sure.                                                                                              | Voltkit: “The last door.” End of the road. Easy! | –                       |
+| 0:42.8 | <img src="shots/17.jpg" width="162" alt="Shot 17"> | Pyranda points at the 10.                                                                                        | Pyranda: Wait… what’s the ten for?               | –                       |
+| 0:44.9 | <img src="shots/18.jpg" width="162" alt="Shot 18"> | The wet boards beside the box. Nobody.                                                                           | –                                                | **Music off.** Rain.    |
+| 0:46.5 | <img src="shots/19.jpg" width="162" alt="Shot 19"> | Mossloth, last as always.                                                                                        | Mossloth: …It knocked.                           | –                       |
+| 0:48.5 | <img src="shots/20.jpg" width="162" alt="Shot 20"> | All three and the box; then in on Voltkit, one side of it in his arms, and Pyranda.                              | Voltkit: Cool, cool. Grab a corner.              | –                       |
 
 ## THE FIRST KNOCK
 
-| Time   | 9:16 shot                                          | Action                                        | Words                                 | Music / sound                            |
-| ------ | -------------------------------------------------- | --------------------------------------------- | ------------------------------------- | ---------------------------------------- |
-| 0:53.5 | <img src="shots/21.jpg" width="162" alt="Shot 21"> | The box on the table, the three round it.     | Pyranda: It was just the wind… right? | Rain only.                               |
-| 0:58.0 | <img src="shots/22.jpg" width="162" alt="Shot 22"> | Mossloth, a paw on the table.                 | Mossloth: …Wind doesn’t knock.        | –                                        |
-| 1:00.3 | <img src="shots/23.jpg" width="162" alt="Shot 23"> | The box jumps, lid and all.                   | KNOCK (word)                          | **Box knock** in silence, the lamp goes. |
-| 1:01.5 | <img src="shots/24.jpg" width="162" alt="Shot 24"> | Eyes in the dark.                             | AAAAH! (word)                         | Two screams.                             |
-| 1:03.4 | <img src="shots/25.jpg" width="162" alt="Shot 25"> | A tail lights up.                             | –                                     | An ember.                                |
-| 1:05.3 | <img src="shots/26.jpg" width="162" alt="Shot 26"> | Voltkit, upside down on the beam, fur on end. | Voltkit: Boxes don’t knock!           | Static.                                  |
-| 1:08.0 | <img src="shots/27.jpg" width="162" alt="Shot 27"> | Mossloth raps on the lid. The box raps back.  | knock (word)                          | Two taps, two answers.                   |
-| 1:12.3 | <img src="shots/28.jpg" width="162" alt="Shot 28"> | An eye looks out of the tail.                 | Mossloth: …Polite.                    | –                                        |
+| Time   | 9:16 shot                                          | Action                                                                                                                        | Words                                 | Music / sound                                          |
+| ------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------ |
+| 0:50.8 | (new, `renders/ep1-breath-window.jpg`)             | The round window from inside, rain down the glass. One soft flash shows the forest; then the picture comes down to the three. | –                                     | Rain. Thunder a second after the flash, low. No music. |
+| 0:54.5 | <img src="shots/21.jpg" width="162" alt="Shot 21"> | The box on the table, the three round it.                                                                                     | Pyranda: It was just the wind… right? | Rain only.                                             |
+| 0:58.9 | <img src="shots/22.jpg" width="162" alt="Shot 22"> | Cut in: Mossloth and the box, Voltkit listening. A paw on the table.                                                          | Mossloth: …Wind doesn’t knock.        | –                                                      |
+| 1:01.8 | <img src="shots/23.jpg" width="162" alt="Shot 23"> | Cut back to all three. Almost a second of nothing. Then the box jumps, lid and all.                                           | KNOCK (word)                          | **Box knock** in silence, the lamp goes.               |
+| 1:03.1 | <img src="shots/24.jpg" width="162" alt="Shot 24"> | Eyes in the dark.                                                                                                             | AAAAH! (word)                         | Two screams.                                           |
+| 1:05.0 | <img src="shots/25.jpg" width="162" alt="Shot 25"> | A tail lights up.                                                                                                             | –                                     | An ember.                                              |
+| 1:06.9 | <img src="shots/26.jpg" width="162" alt="Shot 26"> | Voltkit, upside down on the beam, fur on end.                                                                                 | Voltkit: Boxes don’t knock!           | Static.                                                |
+| 1:09.6 | <img src="shots/27.jpg" width="162" alt="Shot 27"> | Mossloth raps on the lid. The box raps back.                                                                                  | knock (word)                          | Two taps, two answers.                                 |
+| 1:13.9 | <img src="shots/28.jpg" width="162" alt="Shot 28"> | An eye looks out of the tail.                                                                                                 | Mossloth: …Polite.                    | –                                                      |
 
 ## BY THE EMBER
 
 | Time   | 9:16 shot                                          | Action                                                  | Words                                                    | Music / sound |
 | ------ | -------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------- | ------------- |
-| 1:18.4 | <img src="shots/29.jpg" width="162" alt="Shot 29"> | By the light of the tail. The chestnut is on the table. | Pyranda: Shouldn’t we… check if it can breathe?          | Soft plucks.  |
-| 1:22.9 | <img src="shots/30.jpg" width="162" alt="Shot 30"> | Voltkit, ear on the lid, fur full of static.            | Voltkit: We’re professionals. We deliver. We don’t peek. | –             |
-| 1:27.4 | <img src="shots/31.jpg" width="162" alt="Shot 31"> | Pyranda comes out to say it.                            | Pyranda: Your ear’s been on it for five minutes.         | –             |
-| 1:30.9 | <img src="shots/32.jpg" width="162" alt="Shot 32"> | Only the eyes move.                                     | Voltkit: Professionally.                                 | A last pluck. |
+| 1:20.0 | <img src="shots/29.jpg" width="162" alt="Shot 29"> | By the light of the tail. The chestnut is on the table. | Pyranda: Shouldn’t we… check if it can breathe?          | Soft plucks.  |
+| 1:24.5 | <img src="shots/30.jpg" width="162" alt="Shot 30"> | Voltkit, ear on the lid, fur full of static.            | Voltkit: We’re professionals. We deliver. We don’t peek. | –             |
+| 1:29.0 | <img src="shots/31.jpg" width="162" alt="Shot 31"> | Pyranda comes out to say it.                            | Pyranda: Your ear’s been on it for five minutes.         | –             |
+| 1:32.5 | <img src="shots/32.jpg" width="162" alt="Shot 32"> | Only the eyes move.                                     | Voltkit: Professionally.                                 | A last pluck. |
 
 ## ON THE ROAD
 
-| Time   | 9:16 shot                                            | Action                                                                                  | Words                             | Music / sound                     |
-| ------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------- |
-| 1:33.9 | <img src="shots/33a.jpg" width="162" alt="Shot 33a"> | Morning. They leave the treehouse, the long road ahead. (Asked by the owner on 27 Dec.) | –                                 | The traveling tune starts, birds. |
-| 1:35.9 | <img src="shots/33.jpg" width="162" alt="Shot 33">   | Day. Mossloth takes one step. It takes all it has.                                      | –                                 | Birds.                            |
-| 1:38.5 | <img src="shots/34.jpg" width="162" alt="Shot 34">   | Voltkit glides past with the box on his head.                                           | Voltkit: Last door, here we come! | A glide.                          |
-| 1:40.5 | <img src="shots/35.jpg" width="162" alt="Shot 35">   | Going backwards, waving to Pyranda.                                                     | –                                 | Steps.                            |
-| 1:42.3 | <img src="shots/36.jpg" width="162" alt="Shot 36">   | Pyranda sees the root behind him.                                                       | Pyranda: Volt! Root!              | –                                 |
-| 1:43.7 | <img src="shots/37.jpg" width="162" alt="Shot 37">   | He turns round too late.                                                                | –                                 | –                                 |
-| 1:45.1 | <img src="shots/38.jpg" width="162" alt="Shot 38">   | Both look back, the way the box went.                                                   | –                                 | **Music stops** at the root.      |
+| Time   | 9:16 shot                                            | Action                                                                                                                                       | Words                             | Music / sound                                                                |
+| ------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| 1:33.9 | (new, `renders/ep1-breath-drop.jpg`)                 | First light. A drop gathers at a leaf’s tip, falls into a puddle, and its ring opens on the road.                                            | –                                 | Last drips, a first bird; the traveling tune starts on the “plink” (1:35.6). |
+| 1:37.3 | <img src="shots/33a.jpg" width="162" alt="Shot 33a"> | Inside the ring: morning. They leave the treehouse. Mossloth went first and has got one step ahead; then Voltkit with the box, then Pyranda. | –                                 | The traveling tune starts, birds.                                            |
+| 1:40.7 | <img src="shots/33.jpg" width="162" alt="Shot 33">   | Day. Mossloth, alone in front, takes one step. It takes all it has.                                                                          | –                                 | Birds.                                                                       |
+| 1:42.3 | <img src="shots/34.jpg" width="162" alt="Shot 34">   | Voltkit comes from behind and glides past with the box on his head.                                                                          | Voltkit: Last door, here we come! | A glide.                                                                     |
+| 1:45.3 | <img src="shots/35.jpg" width="162" alt="Shot 35">   | Going backwards, waving to Pyranda.                                                                                                          | –                                 | Steps.                                                                       |
+| 1:47.1 | <img src="shots/36.jpg" width="162" alt="Shot 36">   | Pyranda sees the root behind him.                                                                                                            | Pyranda: Volt! Root!              | –                                                                            |
+| 1:48.5 | <img src="shots/37.jpg" width="162" alt="Shot 37">   | He turns round too late: a toe goes in under the root (1:48.7).                                                                              | Voltkit: (a yelp)                 | –                                                                            |
+| 1:50.5 | <img src="shots/38.jpg" width="162" alt="Shot 38">   | Down on his seat; then they look back, the way the box went.                                                                                 | Voltkit: Ow! … Where’s the box?!  | **Music stops** at the root.                                                 |
 
 ## SLOW TIME
 
-| Time   | 9:16 shot                                          | Action                                             | Words                                         | Music / sound            |
-| ------ | -------------------------------------------------- | -------------------------------------------------- | --------------------------------------------- | ------------------------ |
-| 1:47.8 | <img src="shots/39.jpg" width="162" alt="Shot 39"> | Mossloth lifts a paw: the box hangs in slow time.  | –                                             | A bubble, the slow tune. |
-| 1:50.0 | <img src="shots/40.jpg" width="162" alt="Shot 40"> | It lands behind Mossloth.                          | –                                             | A soft thud.             |
-| 1:51.8 | <img src="shots/41.jpg" width="162" alt="Shot 41"> | Mossloth never looked round. The two come running. | –                                             | Steps.                   |
-| 1:54.6 | <img src="shots/42.jpg" width="162" alt="Shot 42"> | Pyranda, both paws out, not touching it.           | Pyranda: Is it okay? Is it broken? Is it mad? | –                        |
-| 1:57.5 | <img src="shots/43.jpg" width="162" alt="Shot 43"> | It knocks.                                         | knock (word)                                  | **Box knock.**           |
-| 1:59.7 | <img src="shots/44.jpg" width="162" alt="Shot 44"> | Voltkit, proud. All is well.                       | Voltkit: See? It’s fine. It loves us.         | –                        |
+| Time   | 9:16 shot                                          | Action                                                                                                | Words                                         | Music / sound            |
+| ------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------ |
+| 1:54.1 | <img src="shots/39.jpg" width="162" alt="Shot 39"> | Mossloth lifts a paw: the box hangs in slow time.                                                     | –                                             | A bubble, the slow tune. |
+| 1:56.6 | <img src="shots/40.jpg" width="162" alt="Shot 40"> | It lands behind Mossloth, who never looks round.                                                      | Mossloth: …Got it.                            | A soft thud.             |
+| 1:58.5 | <img src="shots/41.jpg" width="162" alt="Shot 41"> | The two come running.                                                                                 | –                                             | Steps.                   |
+| 2:00.0 | <img src="shots/42.jpg" width="162" alt="Shot 42"> | Closer: Pyranda, both paws out, not touching it; Voltkit behind the box, Mossloth’s back at the edge. | Pyranda: Is it okay? Is it broken? Is it mad? | –                        |
+| 2:04.1 | <img src="shots/43.jpg" width="162" alt="Shot 43"> | It knocks.                                                                                            | knock (word)                                  | **Box knock.**           |
+| 2:06.0 | <img src="shots/44.jpg" width="162" alt="Shot 44"> | Voltkit, proud. All is well.                                                                          | Voltkit: See? It’s fine. It loves us.         | –                        |
 
 ## THE SECOND STEP
 
-| Time   | 9:16 shot                                          | Action                                                  | Words | Music / sound    |
-| ------ | -------------------------------------------------- | ------------------------------------------------------- | ----- | ---------------- |
-| 2:02.8 | <img src="shots/45.jpg" width="162" alt="Shot 45"> | Dusk. A stump, a long road ahead.                       | –     | The lullaby.     |
-| 2:04.4 | <img src="shots/46.jpg" width="162" alt="Shot 46"> | All three take one step.                                | –     | A slow step.     |
-| 2:05.7 | <img src="shots/47.jpg" width="162" alt="Shot 47"> | The foot comes down and it is night, at the same stump. | –     | Crickets, sleep. |
-| 2:08.3 | <img src="shots/48.jpg" width="162" alt="Shot 48"> | In to the box as the tail burns down, to black.         | –     | –                |
+| Time   | 9:16 shot                                          | Action                                                         | Words                      | Music / sound    |
+| ------ | -------------------------------------------------- | -------------------------------------------------------------- | -------------------------- | ---------------- |
+| 2:09.3 | <img src="shots/45.jpg" width="162" alt="Shot 45"> | Dusk. Close on one foot of Mossloth’s: it comes up, and hangs. | –                          | The lullaby.     |
+| 2:10.8 | <img src="shots/46.jpg" width="162" alt="Shot 46"> | Back to all three as it comes down. One step: that was today.  | Voltkit: Great pace, team! | A slow step.     |
+| 2:12.3 | <img src="shots/47.jpg" width="162" alt="Shot 47"> | The same picture, and it is night, at the same stump.          | –                          | Crickets, sleep. |
+| 2:14.2 | <img src="shots/48.jpg" width="162" alt="Shot 48"> | In to the box as the tail burns down, to black.                | –                          | –                |
 
 ## NINE
 
-| Time   | 9:16 shot                                          | Action                                                                   | Words                                     | Music / sound |
-| ------ | -------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- | ------------- |
-| 2:11.3 | <img src="shots/49.jpg" width="162" alt="Shot 49"> | Hard cut: morning. Pyranda wakes Voltkit with a chestnut under his nose. | Pyranda: Volt… did you change the number? | Birds.        |
-| 2:15.0 | <img src="shots/50.jpg" width="162" alt="Shot 50"> | One eye opens.                                                           | Voltkit: What number?                     | –             |
-| 2:17.1 | <img src="shots/51.jpg" width="162" alt="Shot 51"> | Down to the box: 9.                                                      | –                                         | –             |
-| 2:18.8 | <img src="shots/52.jpg" width="162" alt="Shot 52"> | Voltkit holds up his own paws: clean.                                    | –                                         | A glint.      |
-| 2:19.7 | <img src="shots/53.jpg" width="162" alt="Shot 53"> | Then Pyranda's.                                                          | –                                         | –             |
-| 2:20.9 | <img src="shots/54.jpg" width="162" alt="Shot 54"> | Then Mossloth's: six clean paws.                                         | –                                         | –             |
-| 2:22.3 | <img src="shots/55.jpg" width="162" alt="Shot 55"> | The tail sinks, the flame shrinks.                                       | Pyranda: It’s counting down.              | –             |
+| Time   | 9:16 shot                                          | Action                                                                   | Words                                     | Music / sound                                |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------- |
+| 2:18.3 | <img src="shots/49.jpg" width="162" alt="Shot 49"> | Hard cut: morning. Pyranda wakes Voltkit with a chestnut under his nose. | Pyranda: Volt… did you change the number? | Birds.                                       |
+| 2:21.5 | <img src="shots/50.jpg" width="162" alt="Shot 50"> | One eye opens.                                                           | Voltkit: What number?                     | –                                            |
+| 2:24.0 | <img src="shots/51.jpg" width="162" alt="Shot 51"> | Down to the box: 9.                                                      | –                                         | –                                            |
+| 2:25.5 | <img src="shots/52.jpg" width="162" alt="Shot 52"> | Closer, two at once: Voltkit holds up his own paws, clean.               | Voltkit: Not me!                          | A glint. His head shakes: two quick swishes. |
+| 2:26.5 | <img src="shots/53.jpg" width="162" alt="Shot 53"> | Pyranda’s, close on his heels.                                           | Pyranda: Not me!                          | A nervous rattle.                            |
+| 2:28.0 | <img src="shots/54.jpg" width="162" alt="Shot 54"> | The picture goes over to Mossloth, a beat late: six clean paws.          | Mossloth: …Not me.                        | One slow wooden creak, last.                 |
+| 2:30.1 | <img src="shots/55.jpg" width="162" alt="Shot 55"> | The tail sinks, the flame shrinks.                                       | Pyranda: It’s counting down.              | –                                            |
 
 ## THE EYE
 
 | Time   | 9:16 shot                                          | Action                                                        | Words                  | Music / sound              |
 | ------ | -------------------------------------------------- | ------------------------------------------------------------- | ---------------------- | -------------------------- |
-| 2:27.0 | <img src="shots/56.jpg" width="162" alt="Shot 56"> | Slowly back through the trees.                                | –                      | Birds.                     |
-| 2:31.6 | <img src="shots/57.jpg" width="162" alt="Shot 57"> | Birds and boughs stop dead. Ink soaks a branch; an eye opens. | –                      | Silence, one breath, ink.  |
-| 2:32.8 | <img src="shots/58.jpg" width="162" alt="Shot 58"> | One arm slides along the branch; seven more follow.           | –                      | Arms.                      |
-| 2:35.5 | <img src="shots/59.jpg" width="162" alt="Shot 59"> | It looks at the box.                                          | –                      | –                          |
-| 2:36.5 | <img src="shots/60.jpg" width="162" alt="Shot 60"> | It looks along the three.                                     | –                      | –                          |
-| 2:39.0 | <img src="shots/61.jpg" width="162" alt="Shot 61"> | It looks out of the picture. Everything freezes.              | Did you see it? (word) | Silence.                   |
-| 2:41.0 | <img src="shots/62.jpg" width="162" alt="Shot 62"> | –                                                             | Not the eye. (word)    | The tune, like a question. |
-| 2:43.5 | <img src="shots/63.jpg" width="162" alt="Shot 63"> | –                                                             | PART 2 → (word)        | Its last note hangs.       |
+| 2:35.4 | <img src="shots/56.jpg" width="162" alt="Shot 56"> | Slowly back through the trees.                                | –                      | Birds.                     |
+| 2:40.0 | <img src="shots/57.jpg" width="162" alt="Shot 57"> | Birds and boughs stop dead. Ink soaks a branch; an eye opens. | –                      | Silence, one breath, ink.  |
+| 2:41.2 | <img src="shots/58.jpg" width="162" alt="Shot 58"> | One arm slides along the branch; seven more follow.           | –                      | Arms.                      |
+| 2:43.9 | <img src="shots/59.jpg" width="162" alt="Shot 59"> | It looks at the box.                                          | –                      | –                          |
+| 2:44.9 | <img src="shots/60.jpg" width="162" alt="Shot 60"> | It looks along the three.                                     | –                      | –                          |
+| 2:47.4 | <img src="shots/61.jpg" width="162" alt="Shot 61"> | It looks out of the picture. Everything freezes.              | Did you see it? (word) | Silence.                   |
+| 2:49.4 | <img src="shots/62.jpg" width="162" alt="Shot 62"> | –                                                             | Not the eye. (word)    | The tune, like a question. |
+| 2:51.9 | <img src="shots/63.jpg" width="162" alt="Shot 63"> | –                                                             | PART 2 → (word)        | Its last note hangs.       |

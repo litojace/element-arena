@@ -1,0 +1,132 @@
+/**
+ * The beds against the voices and the music, as a phone's speaker gives them:
+ *   npx tsx scripts/series/check-mix.mts <work folder>
+ * For each stretch of a bed, in dB of the finished sound: alone, and under
+ * words. Fails if one cannot be heard, or stands in a voice's way, or is as
+ * loud before a knock as elsewhere; and if a comic sound falls on a word.
+ */
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { EPISODE_1 } from "./episodes/ep1/episode";
+import type { SceneScript } from "./engine/scene";
+import { takeOf } from "./engine/speech";
+import { BEDS } from "./sound/beds";
+import { isComic } from "./sound/foley-comic";
+import { onPhone, together, windows } from "./sound/heard";
+import { raiseOf } from "./sound/loudness";
+import { mixScene, type Stereo } from "./sound/mix";
+import { speakerFrom } from "./sound/takes";
+import { readWav } from "./sound/wav";
+
+const [work] = process.argv.slice(2);
+if (!work) throw new Error("Say the folder render-sound.mts wrote to");
+const TAKES = fileURLToPath(new URL("./episodes/ep1/takes", import.meta.url));
+/** Under the voices a bed is this far, in dB: nearer is in their way, farther
+ *  is not heard. Both on a phone. */
+const UNDER = { least: 9, most: 26 } as const;
+
+const { script } = EPISODE_1;
+const speak = speakerFrom(TAKES);
+const phone = ([left, right]: Stereo): Stereo => [
+  onPhone(left),
+  onPhone(right),
+];
+/** What the whole was raised by when it was leveled. */
+const raised = raiseOf(join(work, "raw.wav"));
+
+const words = script.lines.map((line) => {
+  const { sound, at } = speak(line);
+  return { from: at, to: at + sound.length / 48_000 };
+});
+const talks = (t: number) => words.some((w) => t > w.from - 0.1 && t < w.to);
+const heard = (name: string) =>
+  windows(
+    phone(readWav(join(work, `stem-${name}.wav`))),
+    0,
+    script.seconds,
+  ).map((w) => ({ ...w, db: w.db + raised }));
+const voices = together(heard("voice").filter((w) => talks(w.t) && w.db > -45));
+const music = heard("music");
+console.log(`voices: ${voices.toFixed(1)} dB (raised ${raised.toFixed(1)})`);
+
+/** The film with everything silent but one kind of sound. */
+const only = (kind: string): SceneScript => ({
+  ...script,
+  music: [],
+  sounds: script.sounds.map((s) => (s.kind === kind ? s : { ...s, loud: 0 })),
+});
+const clock = (t: number) =>
+  `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+const say = (db: number) =>
+  Number.isNaN(db) ? "    -" : db.toFixed(1).padStart(5);
+let broken = 0;
+for (const kind of Object.keys(BEDS)) {
+  const { whole, stems } = mixScene(only(kind), speak);
+  const bed: Stereo = [0, 1].map((side) =>
+    whole[side].map((v, i) => v - stems.voice[side][i]),
+  ) as unknown as Stereo;
+  const all = windows(bed, 0, script.seconds),
+    small = windows(phone(bed), 0, script.seconds);
+  for (const part of EPISODE_1.parts) {
+    const inPart = (w: { t: number }) => w.t >= part.start && w.t < part.end;
+    const of = (list: typeof all, when: (t: number) => boolean) =>
+      together(
+        list.filter((w, i) => inPart(w) && when(w.t) && all[i].db > -75),
+      ) + raised;
+    const alone = of(small, (t) => !talks(t)),
+      under = of(small, talks);
+    if (Number.isNaN(alone) && Number.isNaN(under)) continue;
+    const tune = together(music.filter((w) => inPart(w) && w.db > -60));
+    const best = voices - (Number.isNaN(alone) ? under : alone);
+    const faults = [
+      best > UNDER.most && "is not heard",
+      voices - under < UNDER.least && "is in the voices' way",
+    ].filter(Boolean);
+    broken += faults.length;
+    console.log(
+      `${faults.length ? "BROKEN" : "ok    "} ${kind.padEnd(8)} ${clock(part.start)}-${clock(part.end)} full range ${say(of(all, (t) => !talks(t)))}, phone ${say(alone)}, under words ${say(under)}, music ${say(tune)}${faults.map((f) => `; ${f}`).join("")}`,
+    );
+  }
+}
+
+/** A comic sound is about as loud as a voice, never over one, and never where
+ *  the film holds its breath. */
+const COMIC = { least: -12, most: 2 } as const;
+/** What is left of one this far under its loudest may ring into a word, in dB. */
+const FAINT = 14;
+/** Words themselves, not the quiet at the ends of their files. */
+const isSpoken = (t: number) =>
+  script.lines.some(
+    (l) => t + 0.05 > l.at && t + 0.05 < l.at + takeOf(l).seconds,
+  );
+/** From here on nothing is a joke. */
+const TENSE_FROM = script.seconds - 20;
+const loudest = (list: readonly { db: number }[]) =>
+  Math.max(...list.map((w) => w.db));
+const voiceTop = together(
+  words.map(({ from, to }) => ({
+    db: loudest(heard("voice").filter((w) => w.t >= from && w.t < to)),
+  })),
+);
+console.log(`a line at its loudest: ${voiceTop.toFixed(1)} dB`);
+for (const comic of script.sounds.filter((s) => isComic(s.kind))) {
+  const { stems } = mixScene(only(comic.kind), speak);
+  const list = windows(phone(stems.sounds), 0, script.seconds).map((w) => ({
+    t: w.t,
+    db: w.db + raised,
+  }));
+  const top = loudest(list),
+    sounds = list.filter((w) => w.db > top - 25);
+  const [from, to] = [sounds[0].t, sounds.at(-1)!.t + 0.1];
+  const faults = [
+    list.some((w) => w.db > top - FAINT && isSpoken(w.t)) && "is over a word",
+    (top - voiceTop < COMIC.least || top - voiceTop > COMIC.most) &&
+      "is not as loud as a voice",
+    to > TENSE_FROM && "is where nothing is a joke",
+  ].filter(Boolean);
+  broken += faults.length;
+  console.log(
+    `${faults.length ? "BROKEN" : "ok    "} ${comic.kind.padEnd(15)} ${clock(comic.at)}, heard ${clock(from)}-${clock(to)}, ${(top - voiceTop).toFixed(1)} dB to a line${faults.map((f) => `; ${f}`).join("")}`,
+  );
+}
+if (broken) process.exitCode = 1;

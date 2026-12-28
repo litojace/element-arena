@@ -34,7 +34,7 @@ function doorKnock() {
   );
 }
 /** Wood or metal that sticks and slips: each slip rings the piece. */
-function creak(
+export function creak(
   seconds: number,
   rate: (k: number) => number,
   rings: readonly Mode[],
@@ -115,18 +115,23 @@ const wind = (seconds: number) =>
       (0.6 + 0.4 * Math.sin(t * 1.3 + 1)) *
       envelope(t, seconds, seconds * 0.3, seconds * 0.4),
   );
-/** Far off, rolling: no crack to jump at. */
+/** Far off, rolling: no crack to jump at. Its rumble is too low for a phone,
+ *  so it grumbles and tears a little higher too. */
 function thunder() {
+  const LASTS = 4.6;
   const random = randomFrom(47);
   const deep = filter("low", 130, 0.9),
-    middle = filter("band", 260, 0.8);
-  return sound(4, (t) => {
+    middle = filter("band", 300, 0.7),
+    tears = filter("band", 720, 0.6);
+  return sound(LASTS, (t) => {
     const n = random() * 2 - 1;
     const rolls = 0.55 + 0.45 * Math.sin(t * 5.1 + 2 * Math.sin(t * 2.3));
+    const rips = 0.5 + 0.5 * Math.sin(t * 13 + 3 * Math.sin(t * 5.7));
     return (
-      (deep.run(n) * 4.2 + middle.run(n) * 1.1) *
-      rolls *
-      envelope(t, 4, 0.18, 3.4)
+      (deep.run(n) * 3.4 * rolls +
+        middle.run(n) * 1.5 * rolls +
+        tears.run(n) * 0.55 * rolls * rips * Math.exp(-t / 1.3)) *
+      envelope(t, LASTS, 0.2, 4)
     );
   });
 }

@@ -3,18 +3,18 @@
  *   npx tsx scripts/series/render-sound.mts <folder>
  * writes `sound.wav`, leveled for a phone's feed, and each stem on its own.
  */
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { fileURLToPath } from "node:url";
 import { speakerFrom } from "./sound/takes";
 import { RATE } from "./sound/dsp";
+import { loudnessOf, raiseOf } from "./sound/loudness";
 import { mixScene, STEMS } from "./sound/mix";
 import { writeWav } from "./sound/wav";
 
-/** Loudness of the whole (LUFS), and the peak nothing passes (dBFS). */
-const TARGET_LUFS = -16;
+/** The peak nothing passes (dBFS). */
 const CEILING_DB = -3;
 
 const TAKES = fileURLToPath(new URL("./episodes/ep1/takes", import.meta.url));
@@ -28,27 +28,7 @@ for (const stem of STEMS)
 const raw = join(folder, "raw.wav");
 writeWav(raw, whole);
 
-function loudnessOf(file: string) {
-  const { stderr } = spawnSync(
-    "ffmpeg",
-    [
-      "-hide_banner",
-      "-nostats",
-      "-i",
-      file,
-      "-af",
-      "ebur128",
-      "-f",
-      "null",
-      "-",
-    ],
-    { encoding: "utf8" },
-  );
-  const lufs = [...stderr.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1];
-  if (!lufs) throw new Error(`${file}: ffmpeg measured no loudness`);
-  return Number(lufs);
-}
-const gain = TARGET_LUFS - loudnessOf(raw);
+const gain = raiseOf(raw);
 const out = join(folder, "sound.wav");
 execFileSync("ffmpeg", [
   "-v",

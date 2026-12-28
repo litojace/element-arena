@@ -17,7 +17,6 @@ import { shadeUnderBag } from "../engine/ground-shade";
 import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
-import { drawRain } from "../engine/rain";
 import type { SceneScript } from "../engine/scene";
 import { heightAt, paintTreehouse, WINDOW } from "../engine/set-treehouse";
 import type { Placed, ScenePicture } from "../engine/stage";
@@ -32,6 +31,7 @@ import { paintArms } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { paintOverTheLid } from "../props/over-the-lid";
 import { paintCling } from "../props/cling";
+import { paintNightWindow } from "../props/night-window";
 
 /** Everything a scene in this room decides, moment by moment. */
 export interface TreehouseStage {
@@ -58,12 +58,17 @@ export interface TreehouseStage {
   signAt?(t: number): { tilt: number; shaken: number };
   /** A chestnut left on the wood. */
   nutAt?(t: number): { x: number; y: number } | undefined;
+  /** How much lightning there is outside, 0 to 1. */
+  flashAt?(t: number): number;
   /** Without the table: the floor's middle is free. */
   noTable?: boolean;
 }
 
 const LAMPLIT_NIGHT: Rgb = [0.3, 0.32, 0.5];
 const DARK: Rgb = [0.012, 0.014, 0.035];
+/** What comes in at the window: the night, and lightning. */
+const PALE: Rgb = [0.34, 0.42, 0.72],
+  FLASH: Rgb = [0.78, 0.86, 1];
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
 /** Where the box stands on the table. */
 const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
@@ -95,6 +100,7 @@ const paintRoom = async () => ({
   overTheLid: await paintOverTheLid(),
   arms: await paintArms(),
   cling: await paintCling(),
+  nightWindow: paintNightWindow(),
 });
 let painted: ReturnType<typeof paintRoom> | undefined;
 
@@ -107,7 +113,7 @@ export async function openTreehouse(
   const { c, lighting } = studio;
   const { room, furniture, tailBall, sign, chestnuts, ...drawn } =
     await (painted ??= paintRoom());
-  const { overTheLid, arms, cling } = drawn;
+  const { overTheLid, arms, cling, nightWindow } = drawn;
   const box = await studio.box(stage.boxNumber);
 
   function figure(p: Placed, t: number) {
@@ -126,7 +132,7 @@ export async function openTreehouse(
     studio.boxShadow(x, y);
     studio.drawBox(box, x, y, pose);
   }
-  function lights(t: number, placed: readonly Placed[]) {
+  function lights(t: number, placed: readonly Placed[], flash: number) {
     const lamp = stage.lampAt(t),
       ember = stage.emberAt?.(t) ?? 0;
     const drop = LAMP.bulb - LAMP.hook;
@@ -149,8 +155,8 @@ export async function openTreehouse(
       x: WINDOW.x,
       y: WINDOW.y,
       reach: 165,
-      color: [0.34, 0.42, 0.72],
-      power: mix(0.55, 0.62, 1 - lamp.power),
+      color: PALE.map((v, i) => mix(v, FLASH[i], flash)) as unknown as Rgb,
+      power: mix(mix(0.55, 0.62, 1 - lamp.power), 1, flash),
     };
     const wound = placed.find((p) => p.wound);
     const at = wound && emberOf(studio, wound);
@@ -182,9 +188,10 @@ export async function openTreehouse(
     c.imageSmoothingQuality = "high";
     lookThrough(c, view);
     put(c, room);
-    drawRain(c, t);
+    const flash = stage.flashAt?.(t) ?? 0;
+    nightWindow(c, t, flash);
     put(c, furniture.pole);
-    const l = lights(t, placed);
+    const l = lights(t, placed, flash);
     c.save();
     c.translate(LAMP.x, LAMP.hook);
     c.rotate(l.lamp.swing);

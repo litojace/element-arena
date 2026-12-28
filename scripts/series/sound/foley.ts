@@ -2,18 +2,11 @@
 import type { Sound } from "../engine/scene";
 import { whoosh } from "./air";
 import { campSounds } from "./foley-camp";
+import { comicSounds } from "./foley-comic";
 import { doorSounds } from "./foley-door";
+import { morningSounds } from "./foley-morning";
 import { roadSounds } from "./foley-road";
-import {
-  envelope,
-  filter,
-  randomFrom,
-  RATE,
-  samples,
-  silence,
-  sound,
-  struck,
-} from "./dsp";
+import { envelope, filter, randomFrom, RATE, sound, struck } from "./dsp";
 
 /** From inside: hollow, round, low; then the lid settling. */
 function boxKnock() {
@@ -74,34 +67,6 @@ function lampOut() {
     );
   });
 }
-/** Wound up in a tail: soft turns of fur, then a pat. */
-function tailWrap() {
-  const air = whoosh(0.62, 420, 950, 13);
-  const random = randomFrom(14);
-  const pat = filter("low", 260);
-  return air.map((v, i) => {
-    const t = i / RATE;
-    const turns = 0.55 + 0.45 * Math.sin(2 * Math.PI * 6.5 * t);
-    return (
-      v * turns * 0.75 +
-      (t > 0.5
-        ? pat.run(random() * 2 - 1) * Math.exp(-(t - 0.5) / 0.04) * 1.6
-        : 0)
-    );
-  });
-}
-/** Four paws find the rafter, one after the other. */
-function ceilingGrab() {
-  const tap = lidRap();
-  const out = silence(0.7);
-  [0, 0.06, 0.1, 0.17].forEach((at, n) =>
-    tap.forEach((v, i) => {
-      const to = samples(at) + i;
-      if (to < out.length) out[to] += v * (0.5 - n * 0.07);
-    }),
-  );
-  return out;
-}
 /** A little flame takes: a breath of air and two far glassy notes. */
 function ember() {
   const air = whoosh(1.4, 300, 800, 21);
@@ -157,13 +122,13 @@ export type Makers = Record<string, (s: Sound) => Float32Array>;
 const MAKERS: Makers = {
   ...doorSounds,
   ...roadSounds,
+  ...morningSounds,
   ...campSounds,
+  ...comicSounds,
   "box-knock": boxKnock,
   "lid-rap": lidRap,
   "lamp-out": lampOut,
   jump: () => whoosh(0.5, 500, 3400, 9).map((v) => v * 0.55),
-  "tail-wrap": tailWrap,
-  "ceiling-grab": ceilingGrab,
   ember,
   static: (s) => staticCling(s.for ?? 1),
 };

@@ -3,23 +3,16 @@ import { breeze, whoosh } from "./air";
 import {
   envelope,
   filter,
+  laidOver,
   randomFrom,
   RATE,
-  samples,
   silence,
   sound,
-  struck,
 } from "./dsp";
 import type { Makers } from "./foley";
 
-/** `piece` laid over `out` from `at` on, as loud as `loud`. */
-function add(out: Float32Array, piece: Float32Array, at: number, loud = 1) {
-  const from = samples(at);
-  for (let i = 0; i < piece.length && from + i < out.length; i++)
-    out[from + i] += piece[i] * loud;
-}
 /** One bird's note: up, or up and over. */
-const chirp = (hz: number, bends: number, seconds: number) => {
+export const chirp = (hz: number, bends: number, seconds: number) => {
   let turns = 0;
   return sound(seconds, (t) => {
     turns += (hz * (1 + bends * Math.sin((Math.PI * t) / seconds))) / RATE;
@@ -34,14 +27,14 @@ function birds(seconds: number) {
       far = 0.02 + random() * 0.045;
     const notes = 2 + Math.floor(random() * 3);
     for (let n = 0; n < notes; n++)
-      add(
+      laidOver(
         out,
         chirp(hz * (1 + 0.09 * (n % 2)), 0.05 + random() * 0.16, 0.09),
         at + n * 0.15,
         far,
       );
   }
-  add(
+  laidOver(
     out,
     breeze(seconds, 700, 0.6, 62, (t) => 0.025 * (1 + 0.4 * Math.sin(t))),
     0,
@@ -83,25 +76,7 @@ export const STEPS_EVERY = 0.186;
 function steps(seconds: number, every = STEPS_EVERY) {
   const out = silence(seconds);
   for (let n = 0, at = 0.02; at < seconds; n++, at += every)
-    add(out, pat(70 + n, 0.7), at, n % 2 ? 0.8 : 0.95);
-  return out;
-}
-/** Heels over head: a toe on wood, a tumble, and a seat on the sand. */
-function trip() {
-  const out = silence(1.1);
-  add(
-    out,
-    sound(0.2, (t) =>
-      struck(t, [
-        { hz: 210, dies: 0.05, loud: 0.5 },
-        { hz: 460, dies: 0.02, loud: 0.25 },
-      ]),
-    ),
-    0,
-  );
-  add(out, whoosh(0.55, 700, 1900, 71), 0.06, 0.4);
-  add(out, pat(81, 1.4), 0.6, 1.2);
-  add(out, pat(82, 1), 0.78, 0.6);
+    laidOver(out, pat(70 + n, 0.7), at, n % 2 ? 0.8 : 0.95);
   return out;
 }
 /** Time gone thick: two warm notes a hair apart, sinking. */
@@ -124,7 +99,7 @@ function bubble(seconds: number) {
 }
 const softThud = () => {
   const out = pat(83, 1.7);
-  add(out, whoosh(0.22, 1800, 900, 84), 0.01, 0.25);
+  laidOver(out, whoosh(0.22, 1800, 900, 84), 0.01, 0.25);
   return out;
 };
 export const roadSounds: Makers = {
@@ -132,7 +107,6 @@ export const roadSounds: Makers = {
   glide: (s) => glide(s.for ?? 2),
   steps: (s) => steps(s.for ?? 1, s.every),
   "slow-step": () => pat(80, 1.5),
-  trip,
   bubble: (s) => bubble(s.for ?? 2),
   "soft-thud": softThud,
 };

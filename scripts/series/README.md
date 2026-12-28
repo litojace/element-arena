@@ -18,6 +18,7 @@ npx tsx scripts/series/check-paws.mts                    # are paws, feet and cl
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag
 npx tsx scripts/series/check-build.mts                   # is each arm, leg, shadow and torso built right (--poses: on the sheets)
 npx tsx scripts/series/check-step-sounds.mts             # do steps sound when feet come down
+npx tsx scripts/series/check-mix.mts <work>              # beds and cartoon sounds against the voices
 npx tsx scripts/series/check-blinks.mts                  # does a change of face open shut eyes
 npx tsx scripts/series/check-steps.mts                   # does a foot slide over the ground, a walk leave it, a run stay on it
 ```

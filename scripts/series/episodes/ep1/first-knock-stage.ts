@@ -115,8 +115,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
         return;
       }
       // Restless until it knocks: looks to whoever speaks, then at the box.
-      const toPyranda = bump(t, 1.1, 5.4),
-        toMossloth = bump(t, 5.8, 8.8);
+      const toPyranda = bump(t, 2.2, 6.3),
+        toMossloth = bump(t, 6.2, 9.3);
       p.head.rotation += toPyranda * 0.09 - toMossloth * 0.09;
       p.head.y += 1.6 * waits;
       s.spin(toPyranda * 0.05 - toMossloth * 0.05);
@@ -124,7 +124,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       p.tail.rotation = Math.sin(t * 4.4) * 0.16 * (1 - waits * 0.8);
       p.armL.rotation = 0.12 + waits * 0.24;
       p.armR.rotation = -0.12 - waits * 0.24;
-      s.shut(blinks(t, [1.4, 3.6, 7.6]));
+      s.shut(blinks(t, [2.5, 4.7, 9.1]));
       const start = jolt(t, BEATS.knock, 30, 7);
       s.move(0, -7 * Math.max(0, start));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
@@ -177,7 +177,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
   const wound = t >= BEATS.hidden;
   const [from, to] = BEATS.smiles;
   const smiles = t >= from && t < to;
-  const fears = ease(t, 7.6, 9.4);
+  const fears = ease(t, 7.9, 9.5);
   return {
     facing: wound ? "down" : "left",
     mouth:
@@ -195,8 +195,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
       }
       alive(s, t, 3.7, 0.9);
       // Leans in to ask, draws back from the answer.
-      const asks = ease(t, 0.8, 1.6) * (1 - ease(t, 4.4, 5.6));
-      const hears = ease(t, 7.4, 8.4);
+      const asks = ease(t, 1.9, 2.7) * (1 - ease(t, 5.4, 6.2));
+      const hears = ease(t, 7.7, 8.7);
       s.spin(-0.07 * asks + 0.06 * hears + 0.04 * fears);
       p.head.rotation += -0.05 * asks + 0.05 * hears;
       p.head.y += 1.4 * fears;
@@ -205,7 +205,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       // Hugs the bag for all it is worth.
       p.armL.rotation = 0.72 + 0.05 * Math.sin(t * 2.3);
       p.armR.rotation = 0.6;
-      s.shut(blinks(t, [0.7, 3.2, 5.5, 7.2]));
+      s.shut(blinks(t, [1.8, 4.3, 6.05]));
       const start = jolt(t, BEATS.knock + 0.03, 32, 7);
       s.move(3 * Math.max(0, start), -6 * Math.max(0, start));
       s.squash(1 - 0.05 * start, 1 + 0.08 * start);
@@ -232,7 +232,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
       p.tail.rotation = Math.sin(t * 0.9) * 0.05;
       p.head.y += 2.6 * bump(t, BEATS.nods, BEATS.nods + 0.65);
       // (Not while its paw is up.)
-      s.shut(blinks(t, [2.6, 9.1, 13, 16.3, 20.5, 22.6], 0.42));
+      s.shut(blinks(t, [3.7, 8.45, 13, 16.3, 20.5, 22.6], 0.42));
     },
   };
 }
@@ -269,6 +269,15 @@ const lampAt = (t: number) => ({
       (t > BEATS.knock ? Math.exp(-(t - BEATS.knock) * 0.7) : 0) *
       Math.sin((t - BEATS.knock) * 4),
 });
+/** The lightning: it swells and dies away, and once more, softer. */
+const flashAt = (t: number) => {
+  const swell = (at: number, dies: number) =>
+    ease(t, at, at + 0.2) * (1 - ease(t, at + 0.2, at + 0.2 + dies));
+  return Math.max(
+    swell(BEATS.flash, 0.5),
+    0.45 * swell(BEATS.flash + 0.55, 0.6),
+  );
+};
 /** The ember in the tail: it comes up slowly and breathes. */
 const emberAt = (t: number) =>
   ease(t, BEATS.ember, BEATS.ember + 1) *
@@ -308,6 +317,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       boxAt,
       lampAt,
       emberAt,
+      flashAt,
       staticAt,
       peekAt: (t) =>
         ease(t, BEATS.peeks, BEATS.peeks + 0.35) +

@@ -20,9 +20,12 @@ export const ROAD = {
   /** A toe goes in under the root; a moment later the rest flies over it. */
   trip: 9.4,
   flies: 9.62,
+  /** Down on its seat; and then it misses something. */
+  ow: 10.6,
+  asksWhere: 12,
   /** How fast the two of them go, looking at each other. */
   speed: 160,
-  seconds: 11.7,
+  seconds: 13.6,
 } as const;
 const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
 /** The camera beside the two of them, when Voltkit turns round; and there it
@@ -58,8 +61,31 @@ export const ON_THE_ROAD: SceneScript = {
       until: 8.62,
       said: "shouted",
     },
+    {
+      id: "ow",
+      who: "voltkit",
+      text: "Ow!",
+      at: ROAD.ow,
+      until: 11.9,
+    },
+    {
+      id: "wheres-box",
+      who: "voltkit",
+      text: "Where’s the box?!",
+      at: ROAD.asksWhere,
+      until: 13.57,
+      said: "shouted",
+    },
   ],
-  screams: [],
+  screams: [
+    {
+      id: "yelp-trip",
+      who: "voltkit",
+      text: "",
+      at: ROAD.trip + 0.04,
+      until: ROAD.trip + 0.6,
+    },
+  ],
   faces: {
     voltkit: [
       { from: 0, mood: "happy" },
@@ -100,8 +126,14 @@ export const ON_THE_ROAD: SceneScript = {
       every: 0.3,
       loud: 0.7,
     },
-    { kind: "trip", at: ROAD.trip },
-    { kind: "jump", at: ROAD.flies },
+    { kind: "zoom", at: ROAD.whoosh - 0.25 },
+    { kind: "pratfall", at: ROAD.trip },
+    // Its height is the whistle's pitch, over the cut and down to the ground.
+    {
+      kind: "whistle-thrown",
+      at: ROAD.trip,
+      for: ROAD.seconds - ROAD.trip,
+    },
   ],
   outdoors: [{ from: 0, to: ROAD.seconds }],
   music: [{ from: 0, to: ROAD.trip, piece: "off-we-go", stops: true }],

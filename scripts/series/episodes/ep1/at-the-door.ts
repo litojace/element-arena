@@ -22,17 +22,23 @@ export const AT_DOOR = {
   down: [5.35, 6.35],
   lightning: 6.55,
   together: 7.9,
+  toLabel: 10.4,
   toTag: 13.1,
   toVoltkit: 14,
   toTen: 17.7,
   toStep: 21.2,
   toMossloth: 22.2,
   toLift: 24.3,
-  seconds: 27.3,
+  seconds: 27.6,
 } as const;
 
-/** All three round the box, whole. */
-const TOGETHER = { x: 632, y: 478, zoom: 2.56 };
+/** Voltkit and the box, with room to hop. */
+const CUSTOMER = { x: 631, y: 454, zoom: 4 } as const;
+/** Pyranda, nose to the label, and Voltkit over it. */
+const LABEL = { x: 678, y: 464, zoom: 3.6 } as const;
+/** All three and the box; then in on the two that have a corner to grab. */
+const LIFT = { x: 588, y: 446, zoom: 2.3 } as const;
+const GRAB = { x: 656, y: 474, zoom: 2.95 } as const;
 
 export const AT_THE_DOOR: SceneScript = {
   name: "ep1-at-the-door",
@@ -42,6 +48,7 @@ export const AT_THE_DOOR: SceneScript = {
     AT_DOOR.toLatch,
     AT_DOOR.wide,
     AT_DOOR.together,
+    AT_DOOR.toLabel,
     AT_DOOR.toTag,
     AT_DOOR.toVoltkit,
     AT_DOOR.toTen,
@@ -125,8 +132,10 @@ export const AT_THE_DOOR: SceneScript = {
       view: { x: 625, y: 526, zoom: 6 },
     },
     { at: 6.4, until: 7.8, view: { x: 625, y: 528, zoom: 6.2 } },
-    cut(AT_DOOR.together, { ...TOGETHER, zoom: 2.46 }),
-    { at: AT_DOOR.together, until: 12.6, view: TOGETHER },
+    cut(AT_DOOR.together, { ...CUSTOMER, zoom: 3.88 }),
+    { at: AT_DOOR.together, until: AT_DOOR.toLabel, view: CUSTOMER },
+    cut(AT_DOOR.toLabel, { ...LABEL, zoom: 3.5 }),
+    { at: AT_DOOR.toLabel, until: AT_DOOR.toTag, view: LABEL },
     cut(AT_DOOR.toTag, { x: 625, y: 566, zoom: 8.7 }),
     {
       at: AT_DOOR.toTag,
@@ -144,7 +153,8 @@ export const AT_THE_DOOR: SceneScript = {
       view: { x: 543, y: 520, zoom: 9 },
     },
     cut(AT_DOOR.toMossloth, { x: 578, y: 486, zoom: 3.75 }),
-    cut(AT_DOOR.toLift, { x: 580, y: 476, zoom: 2.08 }),
+    cut(AT_DOOR.toLift, LIFT),
+    { at: AT_DOOR.toLift + 0.7, until: AT_DOOR.toLift + 2.3, view: GRAB },
   ],
   soundWords: [
     {
