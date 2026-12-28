@@ -522,6 +522,7 @@ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
 }
 
 function entrance(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
+  playScene(ctx, goldScene("entrance"), k, tone);
   // The halo blooms behind the back as the jar comes together.
   const bloom = span(k, 0.36, 0.62);
   if (bloom > 0)
@@ -533,7 +534,6 @@ function entrance(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
       0.4 + 0.6 * ease(bloom) + 0.16 * bump(k, 0.5, 0.9),
       3 - 2 * bloom,
     );
-  playScene(ctx, goldScene("entrance"), k, tone);
 }
 
 function victory(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
@@ -785,12 +785,15 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   if (!playing(e)) m.entrance = undefined;
   if (!playing(v)) m.victory = undefined;
   if (!playing(u)) m.ultimate = undefined;
+  // Behind the fighter, from far to near: the ring on the floor, a moment's
+  // scene or strike, then the halo on its back, which no scene covers
+  // (tests/unit/mythic-back-light.test.ts).
   idle(ctx, color, hot, stage);
+  if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);
   // The halo behind the back: always at Stage III, unless a moment is
   // drawing it its own way this frame.
   if (stage >= 3 && !playing(e) && !playing(v))
     backHalo(ctx, color, hot, atRest(ctx));
   if (playing(e)) entrance(ctx, e, tone, stage);
   if (playing(v)) victory(ctx, v, tone, stage);
-  if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);
 }
