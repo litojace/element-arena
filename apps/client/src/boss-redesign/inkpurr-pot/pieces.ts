@@ -1,4 +1,4 @@
-// Every piece of the cat that swallowed a lantern. The names are the ones
+// Every piece of the cat in the ink pot. The names are the ones
 // boss-inkpurr.ts places.
 import type { PieceSpec } from "../kit/atlas";
 import type { Ctx } from "../kit/brush";
@@ -13,23 +13,18 @@ import { goldPieces } from "../inkpurr/gilt";
 import { paintAmberGlow, paintGoldGlow } from "../inkpurr/glow";
 import type { Materials } from "../inkpurr/palette";
 import type { InkSide } from "../inkpurr/skeleton";
-import {
-  paintArm,
-  paintBelly,
-  paintBody,
-  paintEar,
-  paintFoot,
-  paintShape,
-} from "./body";
-import { armBehind, footAt, mirroredArm, shoulderAt, whiskerAt } from "./build";
+import { paintArm, paintBody, paintEar, paintShape } from "./body";
+import { armBehind, mirroredArm, shoulderAt, whiskerAt } from "./build";
 import { crescentOf } from "./crescent";
 import { paintEyes } from "./eyes";
 import { paintHeart } from "./heart";
-import { paintLeft, paintSlump } from "./melt";
+import { paintLid, LID } from "./lid";
+import { paintLeft } from "./left";
 import { paintMuzzle, paintWhiskers } from "./muzzle";
 import { LINE, WET, WET_GOLD } from "./palette";
-import { paintPool, paintShine } from "./pool";
-import { SIZE, atJoint, fromBehind, seated } from "./seat";
+import { paintPool } from "./pool";
+import { paintSmoke } from "./smoke";
+import { SIZE, atJoint, seated } from "./seat";
 import {
   BOIL,
   EAR,
@@ -41,13 +36,14 @@ import {
   tailIn,
 } from "./solids";
 import { MOON, paintTail } from "./tail";
+import { paintVessel } from "./vessel";
 
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
   body: 1.1,
-  belly: 0.85,
-  /** The glow through his back has no lantern in it to see. */
-  ember: 0.4,
+  pot: 1.1,
+  lid: 1.2,
+  smoke: 0.7,
   shadow: 0.35,
   face: 1.5,
   whisker: 1.3,
@@ -82,10 +78,10 @@ const CENTER: Pt = { x: 0, y: 0 };
 /** Where an arm melts into his chest: inward of the shoulder, from the arm's joint. */
 function shoulderSeam(view: number, side: InkSide) {
   const at = shoulderAt(view, side),
-    chest = seated(VIEWS[view], vec(0, 118, 24)),
+    chest = seated(VIEWS[view], vec(0, 132, 14)),
     inward = from(at, chest),
     k = 14 / Math.max(14, Math.hypot(inward.x, inward.y));
-  return { x: inward.x * k, y: inward.y * k, r: 21 };
+  return { x: inward.x * k, y: inward.y * k, r: 17 };
 }
 
 function viewPieces(v: number): PieceSpec[] {
@@ -101,12 +97,19 @@ function viewPieces(v: number): PieceSpec[] {
         paint: at(CENTER, (c) => paintBody(c, v)),
       },
       ...[1, 2, 3].map((phase) => ({
-        name: `belly_${v}_${phase}`,
+        name: `pot_${v}_${phase}`,
         box: BODY_BOX,
-        q: fromBehind(v) ? QUALITY.ember : QUALITY.belly,
-        whole: true,
-        paint: at(CENTER, (c) => paintBelly(c, v, phase)),
+        q: QUALITY.pot,
+        outline: OUTLINE,
+        paint: at(CENTER, (c) => paintVessel(c, v, phase)),
       })),
+      {
+        name: `lid_${v}`,
+        box: [-56, -50, 56, 34],
+        q: QUALITY.lid,
+        outline: OUTLINE,
+        paint: at(seated(V, LID.at), (c) => paintLid(c, v)),
+      },
     ];
   for (const side of SIDES) {
     const far = farEar(v, side);
@@ -129,15 +132,6 @@ function viewPieces(v: number): PieceSpec[] {
               r: 8.5,
             })),
     });
-    const foot = footAt(v, side);
-    if (foot)
-      out.push({
-        name: `foot_${v}_${side}`,
-        box: [-40, -40, 40, 26],
-        q: QUALITY.arm,
-        outline: OUTLINE,
-        paint: at(foot, (c) => paintFoot(c, v, side)),
-      });
     const whisker = whiskerAt(v, side);
     if (whisker)
       out.push({
@@ -154,7 +148,7 @@ function viewPieces(v: number): PieceSpec[] {
     const shoulder = shoulderAt(v, side);
     for (const pose of POSES) {
       const behind = armBehind(v, pose, side),
-        paw = from(shoulder, seated(V, pawAt(v, pose, side)));
+        paw = from(shoulder, seated(V, pawAt(pose, side)));
       out.push({
         name: `arm_${v}_${side}_${pose}_0`,
         box: around([CENTER, paw], 46),
@@ -192,7 +186,7 @@ function runningPieces(m: Materials): PieceSpec[] {
     ...VIEWS.flatMap((V, v): PieceSpec[] => [
       {
         name: `tail_${v}`,
-        box: [-150, -224, 60, 40],
+        box: [-168, -236, 78, 56],
         q: QUALITY.tail,
         outline: OUTLINE,
         paint: (c) =>
@@ -243,13 +237,6 @@ function paintCastShadow(ctx: Ctx) {
 }
 const plainPieces = (): PieceSpec[] => [
   {
-    name: "shine",
-    box: [-104, -32, 104, 32],
-    q: 0.5,
-    whole: true,
-    paint: paintShine,
-  },
-  {
     name: "moonHot",
     box: [-34, -34, 34, 34],
     q: QUALITY.star,
@@ -262,23 +249,22 @@ const plainPieces = (): PieceSpec[] => [
   },
   ...[0.3, 0.65, 1].map((open, i): PieceSpec => ({
     name: `core_${i}`,
-    box: [-70, -80, 70, 80],
+    box: [-108, -92, 116, 84],
     q: QUALITY.heart,
     paint: (c) => paintHeart(c, open),
   })),
-  ...([1, 2] as const).map((step): PieceSpec => ({
-    name: `melt_${step}`,
-    box: [-168, -146, 140, 40],
-    q: QUALITY.melt,
-    outline: OUTLINE,
-    paint: (c) => paintSlump(c, step),
-  })),
   {
     name: "melt",
-    box: [-190, -90, 190, 66],
+    box: [-190, -60, 190, 66],
     q: QUALITY.melt,
     outline: OUTLINE,
     paint: (c) => paintLeft(c, WET),
+  },
+  {
+    name: "smoke",
+    box: [-26, -26, 26, 26],
+    q: QUALITY.smoke,
+    paint: paintSmoke,
   },
   {
     name: "star",
@@ -306,7 +292,7 @@ const plainPieces = (): PieceSpec[] => [
     paint: paintAmberGlow,
   },
 ];
-export const lanternPieces = (): PieceSpec[] => [
+export const potPieces = (): PieceSpec[] => [
   ...VIEWS.flatMap((_, v) => viewPieces(v)),
   ...runningPieces(WET),
   ...plainPieces(),

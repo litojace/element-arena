@@ -27,7 +27,7 @@ export interface ShippedPage {
     | "cragmuff"
     | "tidelotl"
     | "inkpurr"
-    | "inkpurr-lantern"
+    | "inkpurr-pot"
     | "snoozaku"
     | "prismell"
     | "lumiwick"
@@ -79,10 +79,10 @@ export const SHIPPED: ShippedPage[] = [
     folder: "inkpurr",
   },
   {
-    page: "inkpurr-lantern",
+    page: "inkpurr-pot",
     boss: "gloomshade",
-    design: "lantern",
-    folder: "inkpurr-lantern",
+    design: "pot",
+    folder: "inkpurr-pot",
     // The drops, the boiling ink and the measures it shares with today's.
     also: [
       "boil",

@@ -4,13 +4,13 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
-import { INKPURR_LANTERN } from "../../../apps/client/src/boss-redesign/inkpurr-lantern/design";
+import { INKPURR_POT } from "../../../apps/client/src/boss-redesign/inkpurr-pot/design";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
   a: BOSSES_2_0,
   // Our own Inkpurr, the owner's pick (docs/inkpurr-own-design/).
-  lantern: { gloomshade: INKPURR_LANTERN },
+  pot: { gloomshade: INKPURR_POT },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they

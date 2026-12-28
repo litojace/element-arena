@@ -8,7 +8,6 @@ import type { Ramp } from "../kit/color";
 import { paintCrescent } from "./crescent";
 import { paintDrop } from "./drop";
 import { curve, tube } from "./field";
-import { lampLight } from "./body";
 import { paintField } from "./march";
 import { BODY, tailIn } from "./solids";
 import { fromBehind } from "./seat";
@@ -30,7 +29,6 @@ export function paintTail(ctx: Ctx, view: number, gold?: Ramp) {
       })),
     ),
     molten = gold && tones(gold),
-    glow = lampLight(view, 1),
     V = VIEWS[view];
   paintField(
     ctx,
@@ -45,11 +43,11 @@ export function paintTail(ctx: Ctx, view: number, gold?: Ramp) {
           0.3 *
           (current(0.5 * Math.sin(way * 9 + 0.5), 0.24) +
             0.7 * current(0.55 * Math.sin(way * 9 + 2.4), 0.15)),
-        ink = wetInk(hit, glow, { lift });
+        ink = wetInk(hit, { lift });
       return molten
         ? blend(
             ink,
-            wetInk(hit, undefined, { lift: lift + 0.25, tint: molten }),
+            wetInk(hit, { lift: lift + 0.25, tint: molten }),
             smooth(
               GILT[0],
               GILT[1],
@@ -60,7 +58,7 @@ export function paintTail(ctx: Ctx, view: number, gold?: Ramp) {
     },
     {
       feel: 2.2,
-      // From behind it grows out of his back: what is still in him is his.
+      // From behind it comes round from behind him: what is still in him is his.
       shows: ({ p }) =>
         fromBehind(view) ? smooth(0.15, 2.2, BODY(p.x, p.y, p.z)) : 1,
     },

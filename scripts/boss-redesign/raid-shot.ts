@@ -2,6 +2,7 @@
 // a real server arena: two climbers in front of it, the fight going on. A boss
 // is named with its chapter and form (boss-form.ts): "grumblecrag@3gilded".
 //   npx tsx scripts/boss-redesign/raid-shot.ts <outDir> <boss,boss,…> [scale] [look] [667x375]
+// TURN=180 turns it away (degrees: 0 the camera, 90 screen right).
 // GRAPHICS=low draws it at a graphics level (Auto otherwise). A page 1024 wide or
 // more is a desktop's. Without a look (or ""), the boss is as the game draws it.
 import { mkdirSync } from "node:fs";
@@ -18,11 +19,11 @@ const [, , out, bosses, scale = "2", look = "", size = "844x390"] =
   process.argv;
 const [width, height] = size.split("x").map(Number);
 const DESKTOP = 1024;
-const { GRAPHICS = "auto" } = process.env;
+const { GRAPHICS = "auto", TURN } = process.env;
 mkdirSync(out, { recursive: true });
 
 async function shoot(name: string) {
-  const cast = bossForm(name);
+  const cast = { ...bossForm(name), turn: TURN ? Number(TURN) : undefined };
   await withPage(
     {
       width,

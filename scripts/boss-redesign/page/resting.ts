@@ -126,8 +126,19 @@ const RESTS: {
     }),
   },
 };
+/** By a design's name: one that rests otherwise than its boss's others. */
+const IN_DESIGN: Record<string, Rest<InkPose>> = {
+  // Let down into his pot, ears flat, still with one sly look over the rim.
+  pot: {
+    down: false,
+    cue: { flicker: false },
+    pose: { tuck: 0.25, ears: 1, look: "idle", mouth: "flat", brot: 0.05 },
+  },
+};
 const restOf = (boss: Boss): Rest<object> =>
-  (RESTS as Partial<Record<Boss, Rest<object>>>)[boss] ?? DOWN;
+  IN_DESIGN[bossRedesignOf(boss)?.name ?? ""] ??
+  (RESTS as Partial<Record<Boss, Rest<object>>>)[boss] ??
+  DOWN;
 
 /** Seconds into its defeat: down, and past any last move. */
 const PAST = 9;

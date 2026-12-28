@@ -81,15 +81,16 @@ export type InkPose = ReturnType<typeof inkPose> & {
   turned?: number;
   stir?: number;
   ears?: number;
-  /** How brightly the light in his belly burns, and his walk: how much of it, and where in a step he is. */
-  belly?: number;
-  pace?: number;
-  step?: number;
+  /** A cat in a pot: how far it has poured itself down into it (1: the lid is on), how far the pot is off the floor, how it tips, and the smoke from under the lid (0 to 1). */
+  tuck?: number;
+  hop?: number;
+  tilt?: number;
+  smoke?: number;
 };
-/** A seated design stretches by this much for each unit another would rise. */
+/** A cat in a pot stretches out of it by this much for each unit another would rise. */
 const STRETCH = 0.0045;
-/** How high its feet lift in a step. */
-const STEP_UP = 9;
+/** How much of a lean its pot rocks with; the rest is the cat's own, over the rim. */
+const ROCK = 0.35;
 
 /** The hover (rig units from the floor to the blob's axis) when idle. */
 const HOVER = 94;
@@ -482,6 +483,7 @@ export function inkPlacements(
   };
   const W = S(INK_SCALE);
   // ── the floor: the puddle (every body), the melt, and the real one's shadow in lantern light ──
+  const vessel = build.vessel;
   const ps =
     (0.82 + 0.1 * phase) *
     (1 + (build.spread ?? 0.9) * P.melt) *
@@ -491,19 +493,24 @@ export function inkPlacements(
     sy: ps / 0.85,
     alpha: 0.9 * (1 - 0.6 * smooth(0.3, 1, P.melt)),
   });
+  // 0 all the way out of its pot, 1 poured in and the lid on.
+  const tuck = vessel ? clamp(P.tuck ?? 0) : 0;
   const mm = P.melt,
     tri = (a: number, b: number, c: number) =>
       mm <= a || mm >= c ? 0 : mm < b ? smooth(a, b, mm) : 1 - smooth(b, c, mm);
-  put("melt1", "melt_1", W, 0, 5, -99, {
-    sx: 1,
-    sy: 1,
-    alpha: tri(0.3, 0.42, 0.72),
-  });
-  put("melt2", "melt_2", W, 0, 5, -98.9, {
-    sx: 1,
-    sy: 1,
-    alpha: tri(0.5, 0.72, 0.95),
-  });
+  // A cat in a pot pours itself into it: it never lies melting on the floor.
+  if (!vessel) {
+    put("melt1", "melt_1", W, 0, 5, -99, {
+      sx: 1,
+      sy: 1,
+      alpha: tri(0.3, 0.42, 0.72),
+    });
+    put("melt2", "melt_2", W, 0, 5, -98.9, {
+      sx: 1,
+      sy: 1,
+      alpha: tri(0.5, 0.72, 0.95),
+    });
+  }
   put("melt", "melt", W, 0, 3, -98.8, {
     sx: 1.06,
     sy: 1.06,
@@ -523,32 +530,44 @@ export function inkPlacements(
   // ── the body's frame: up to its hover, leaning, mirrored for the far facings ──
   const tip = P.pitch * build.pitch[v] + P.brot;
   let m = mul(
-    T(0, -(build.seated ? HOVER : P.h) * INK_SCALE),
-    R(build.seated ? 0 : P.lean),
+    T(0, -(vessel ? HOVER : P.h) * INK_SCALE),
+    R(vessel ? 0 : P.lean),
   );
   m = mul(m, S(INK_SCALE));
   if (F.m) m = mul(m, S(-1, 1));
-  if (build.seated)
-    m = mul(
-      mul(mul(m, T(0, build.baseY)), R(tip + P.lean)),
-      T(0, -build.baseY),
+  /** The pot's own frame: it hops and rocks, and never squashes. */
+  let potted = m;
+  if (vessel) {
+    const about = (frame: Mat, y: number, turn: number) =>
+      mul(mul(mul(frame, T(0, y)), R(turn)), T(0, -y));
+    potted = about(
+      mul(m, T(0, -(P.hop ?? 0))),
+      build.baseY,
+      (tip + P.lean) * ROCK + (P.tilt ?? 0),
     );
-  else m = mul(mul(m, T(0, P.bdy)), R(tip));
+    m = about(potted, vessel.rimY, (tip + P.lean) * (1 - ROCK));
+  } else m = mul(mul(m, T(0, P.bdy)), R(tip));
   const fwd = P.pitch * (1 - build.pitch[v]);
   const melt = P.melt,
-    sm = Math.min(melt, 0.45);
-  const baseY = build.baseY;
-  const sx = P.sx * (1 + 0.5 * sm),
+    sm = vessel ? 0 : Math.min(melt, 0.45);
+  // What it squashes down to: its lowest point, or its pot's rim.
+  const baseY = vessel?.rimY ?? build.baseY;
+  const sx = P.sx * (1 + 0.5 * sm) * (1 - 0.3 * tuck),
     sy =
       P.sy *
+      (1 - 0.9 * tuck) *
       (1 - Math.abs(fwd) * 0.14) *
       (1 - 0.6 * sm) *
-      (build.seated ? 1 + (P.h - HOVER) * STRETCH : 1);
+      (vessel ? 1 + (P.h - HOVER) * STRETCH : 1);
   const sq = (q: { x: number; y: number }) => ({
     x: q.x * sx,
     y: baseY + (q.y - baseY) * sy,
   });
-  const solid = clamp(1 - smooth(0.3, 0.42, melt));
+  const solid = vessel
+      ? 1 - smooth(0.82, 1, tuck)
+      : clamp(1 - smooth(0.3, 0.42, melt)),
+    // Its face and arms go under before the rest of it.
+    outside = solid * (1 - smooth(0.25, 0.6, tuck));
   const out: {
     head: { x: number; y: number };
     body: { x: number; y: number };
@@ -578,10 +597,14 @@ export function inkPlacements(
   const tr =
     (P.tail * 0.42 +
       Math.sin(P.t * 1.6) * 0.07 * (P.melt ? 0 : 1) -
-      0.95 * melt) *
+      0.95 * (vessel ? 0 : melt)) *
     build.tailSign[v];
-  const tp = sq(A.tail),
-    te = { x: A.tailEnd.x - A.tail.x, y: A.tailEnd.y - A.tail.y };
+  const drawnIn = 1 - 0.7 * tuck,
+    tp = sq(A.tail),
+    te = {
+      x: (A.tailEnd.x - A.tail.x) * drawnIn,
+      y: (A.tailEnd.y - A.tail.y) * drawnIn,
+    };
   const ca = Math.cos(tr),
     sa = Math.sin(tr);
   const moonAt = {
@@ -590,8 +613,13 @@ export function inkPlacements(
   };
   // from the side and from ¾ behind, the tail reads best leaving from behind the body: only its swing and crescent show past the outline
   const tz = build.tailBehind[v] ? -999 : Math.min(A.tailZ, A.moonZ);
-  put("tail", `tail_${v}`, m, tp.x, tp.y, tz, { rot: tr, alpha: solid });
-  const hot = (MOON_BY_PHASE[phase] + 0.4 * P.moon) * P.moonFlick * solid;
+  put("tail", `tail_${v}`, m, tp.x, tp.y, tz, {
+    rot: tr,
+    sx: drawnIn,
+    sy: drawnIn,
+    alpha: outside,
+  });
+  const hot = (MOON_BY_PHASE[phase] + 0.4 * P.moon) * P.moonFlick * outside;
   put("moon", "moonHot", m, moonAt.x, moonAt.y, tz + 0.01, {
     rot: tr,
     sx: build.moonScale,
@@ -633,7 +661,7 @@ export function inkPlacements(
       build.tuckedPaw && v === 2 && side === "R" && pose === "rest"
         ? -500
         : build.armDepth[v][side + pose],
-      { rot, flip: mirror, alpha: solid },
+      { rot, flip: mirror, alpha: outside },
     );
     const tip = turnedAbout(build.reach(v, side, pose), rot, sh);
     // where its left paw's tip is (the snuff's tendril grows out of it)
@@ -653,51 +681,61 @@ export function inkPlacements(
     // Not until the chapter's dark has come all the way in.
     deepened = turned < 1 ? null : build.deepened?.(v, phase);
   put("body", deepened ?? `body_${v}`, bm, 0, 0, 0, { alpha: solid });
-  // the light in its belly: a new chapter's comes in over the last one's
-  if (build.belly) {
-    const burns = (P.belly ?? 1) * solid,
-      later = turned < 1 && phase > 1;
-    if (later)
-      put("bellyWas", build.belly(v, phase - 1), bm, 0, 0, 0.0012, {
-        alpha: burns,
-      });
-    put("belly", build.belly(v, phase), bm, 0, 0, 0.0015, {
-      alpha: burns * (later ? turned : 1),
+  if (vessel) {
+    // A new chapter's cracks come in over the last one's glaze.
+    const later = turned < 1 && phase > 1;
+    if (later) put("potWas", vessel.piece(v, phase - 1), potted, 0, 0, -0.3);
+    put("pot", vessel.piece(v, phase), potted, 0, 0, -0.299, {
+      alpha: later ? turned : 1,
     });
-    put("shine", "shine", W, 0, 0, -99.2, {
-      sx: ps / 0.85,
-      sy: ps / 0.85,
-      alpha: burns,
-    });
+    const { lid } = vessel,
+      on = smooth(0.6, 1, tuck),
+      worn = sq(lid.worn[v]);
+    put(
+      "lid",
+      lid.piece(v),
+      m,
+      lerp(worn.x, lid.shut[v].x, on),
+      lerp(worn.y, lid.shut[v].y, on) - 9 * (P.smoke ?? 0),
+      lid.overEars[v] ? 0.0045 : 0.0025,
+      {
+        rot: lid.level[v] * on,
+        sx: lerp(1, lid.shutSize, on),
+        sy: lerp(1, lid.shutSize, on),
+      },
+    );
+    // What it has swallowed smokes out from under its lid.
+    const smoke = P.smoke ?? 0;
+    for (const side of [-1, 1])
+      put(
+        side < 0 ? "smokeL" : "smokeR",
+        "smoke",
+        m,
+        worn.x + side * (42 + 16 * smoke),
+        worn.y - 4 - 12 * smoke,
+        0.004,
+        {
+          flip: side < 0,
+          sx: 0.6 + 0.5 * smoke,
+          sy: 0.6 + 0.5 * smoke,
+          alpha: smoke,
+        },
+      );
   }
   // the loose pieces (ears): each turns on its own joint, a moment behind the body
   for (const [i, j] of build.joints.entries()) {
     const piece = j.piece(v);
     if (!piece) continue;
     const at = pt(S(sx, sy), j.at[v].x, j.at[v].y - baseY),
-      twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14,
-      lifted =
-        j.step === undefined
-          ? 0
-          : Math.max(0, Math.sin((P.step ?? 0) + j.step * Math.PI)) *
-            STEP_UP *
-            (P.pace ?? 0);
-    put(
-      j.key,
-      piece,
-      m,
-      at.x,
-      at.y + baseY - lifted,
-      j.behind[v] ? -0.5 : 0.003,
-      {
-        rot:
-          j.sway * twitch -
-          j.give * (P.brot + P.pitch * build.pitch[v]) +
-          (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
-        sy: 1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0),
-        alpha: solid,
-      },
-    );
+      twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14;
+    put(j.key, piece, m, at.x, at.y + baseY, j.behind[v] ? -0.5 : 0.003, {
+      rot:
+        j.sway * twitch -
+        j.give * (P.brot + P.pitch * build.pitch[v]) +
+        (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
+      sy: (1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0)) * (1 - 0.7 * tuck),
+      alpha: outside,
+    });
   }
   const deep =
     deepened || build.evenInk
@@ -742,14 +780,14 @@ export function inkPlacements(
         },
       );
     }
-  out.base = pt(bm, A.base.x, A.base.y);
+  out.base = pt(vessel ? potted : bm, A.base.x, A.base.y);
   out.body = pt(bm, 0, 0);
   out.head = pt(bm, 0, build.headY);
   // the face: one rigid group (eyes with blush and gem, and the mouth), moved with the squash, never squashed
-  if (v <= 2 && solid > 0.05) {
+  if (v <= 2 && outside > 0.05) {
     const dy = sq({ x: 0, y: build.eyeLine }).y - build.eyeLine;
-    put("eyes", `eyes_${v}_${P.look}`, m, 0, dy, 1, { alpha: solid });
-    put("mouth", `mouth_${v}_${P.mouth}`, m, 0, dy, 1.01, { alpha: solid });
+    put("eyes", `eyes_${v}_${P.look}`, m, 0, dy, 1, { alpha: outside });
+    put("mouth", `mouth_${v}_${P.mouth}`, m, 0, dy, 1.01, { alpha: outside });
     out.eyes = build.eyes[v].map((e) => pt(m, e.x, e.y + dy));
     out.gem = pt(m, build.gem[v].x, build.gem[v].y + dy);
     out.mouth = pt(m, build.mouth[v].x, build.mouth[v].y + 4 + dy);
@@ -763,19 +801,21 @@ export function inkPlacements(
       mouth: pt(bm, past.mouth.x, past.mouth.y),
     };
   // the core, found or staggered: a gleam low on the belly
-  const cc = sq(A.core);
-  out.core = pt(m, cc.x, cc.y);
+  // The core of a cat in a pot shows through the pot's front.
+  const inside = vessel ? potted : m,
+    cc = vessel ? A.core : sq(A.core);
+  out.core = pt(inside, cc.x, cc.y);
   if (P.core > 0.02) {
     const f = P.core < 0.4 ? 0 : P.core < 0.8 ? 1 : 2;
     const pulse = 0.6 * (1 + Math.sin(P.t * 5) * 0.04);
-    put("core", `core_${f}`, m, cc.x, cc.y, 1.2, {
+    put("core", `core_${f}`, inside, cc.x, cc.y, 1.2, {
       alpha: Math.min(1, P.core * 1.6) * solid,
       sx: pulse,
       sy: pulse,
     });
   }
   // It stops running as he melts.
-  const runs = 1 - smooth(0, 0.12, P.melt);
+  const runs = 1 - smooth(0, 0.12, Math.max(P.melt, tuck));
   if (build.runs && runs)
     for (const run of runsNow(build.runs, {
       view: v,

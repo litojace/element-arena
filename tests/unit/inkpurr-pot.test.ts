@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import {
+  INK_SCALE,
+  inkPlacements,
+  inkPose,
+  type InkCue,
+  type InkPose,
+} from "../../apps/client/src/boss-inkpurr";
+import { potBuild } from "../../apps/client/src/boss-redesign/inkpurr-pot/build";
+import { tuckOf } from "../../apps/client/src/boss-redesign/inkpurr-pot/temper";
+import {
+  BODY,
+  tailIn,
+} from "../../apps/client/src/boss-redesign/inkpurr-pot/solids";
+import { vesselIn } from "../../apps/client/src/boss-redesign/inkpurr-pot/vessel";
+import page from "../../apps/client/src/boss-redesign/painted/inkpurr-pot.json";
+
+/** At rest, and whatever a test changes. */
+const cueOf = (own: Partial<InkCue> = {}): InkCue => ({
+  clock: 2,
+  phase: 1,
+  reduced: false,
+  windup: 0,
+  castAge: 99,
+  exposed: false,
+  stagger: false,
+  dead: false,
+  deadAge: 0,
+  roarAge: 99,
+  flicker: false,
+  hurt: 0,
+  ...own,
+});
+function shown(own: Partial<InkCue> = {}, facing = 0, pose = {}) {
+  const cue = cueOf(own),
+    P = inkPose(cue) as InkPose;
+  potBuild.temper!.settle(P, cue);
+  Object.assign(P, pose);
+  return inkPlacements(
+    P,
+    { facing, phase: cue.phase, clock: cue.clock, gemGlow: 1 },
+    potBuild,
+  );
+}
+const STEP = 1 / 60;
+const WINDS = ["lunge", "hands", "snuff", "curse", "split", "pulse"];
+const pieces = new Set(
+  Object.keys(page.frames).map((name) => name.replace(/~\d+$/, "")),
+);
+
+describe("the cat in the ink pot", () => {
+  it("has every piece it asks for, from every side and in every state", () => {
+    const states: Partial<InkCue>[] = [
+      {},
+      { exposed: true },
+      { stagger: true },
+      ...WINDS.flatMap((kind) => [
+        { windKind: kind, windup: 0.8 },
+        { castKind: kind, castAge: 0.2 },
+      ]),
+      ...[0.4, 0.9, 1.4, 2.5].map((deadAge) => ({ dead: true, deadAge })),
+    ];
+    for (const phase of [1, 2, 3])
+      for (const facing of [0, 1, 2, 3, 4, 5, 6, 7])
+        for (const state of states)
+          for (const p of shown({ ...state, phase }, facing).placements) {
+            expect(pieces, `${p.piece} facing ${facing}`).toContain(p.piece);
+            expect(
+              [p.x, p.y, p.rot, p.sx, p.sy].every(Number.isFinite),
+              `${p.piece} facing ${facing}`,
+            ).toBe(true);
+          }
+  });
+
+  it("never squashes its pot: only the cat rises, crouches and wobbles", () => {
+    const potOf = (pose: object) => {
+      const { x, y, rot, sx, sy } = shown({}, 0, {
+        brot: 0,
+        lean: 0,
+        pitch: 0,
+        ...pose,
+      }).placements.find((p) => p.piece === "pot_0_1")!;
+      return { x, y, rot, sx, sy };
+    };
+    const rest = potOf({});
+    for (const pose of [{ h: 124, sy: 1.2 }, { sy: 0.7, sx: 1.2 }, { tuck: 1 }])
+      expect(potOf(pose)).toEqual(rest);
+  });
+
+  it("leaves by the pot's mouth: the tail never runs through the porcelain", () => {
+    const pot = vesselIn(1);
+    for (let view = 0; view < 5; view++)
+      for (const { x, y, z, r } of tailIn(view).stream)
+        if (BODY(x, y, z) > 0)
+          expect(pot(x, y, z), `view ${view} at ${x}, ${y}`).toBeGreaterThan(
+            r * 0.8,
+          );
+  });
+
+  it("wears its lid between its ears, and shuts its pot with it", () => {
+    for (let facing = 0; facing < 5; facing++) {
+      const lidOf = (tuck: number) => {
+        const { placements, head } = shown({}, facing, { tuck });
+        return {
+          lid: placements.find((p) => p.key === "lid")!,
+          pot: placements.find((p) => p.key === "pot")!,
+          head,
+        };
+      };
+      const worn = lidOf(0),
+        shut = lidOf(1);
+      expect(worn.lid.y).toBeLessThan(worn.head.y);
+      expect(shut.lid.y).toBeGreaterThan(worn.lid.y + 40);
+      expect(shut.lid.z).toBeGreaterThan(shut.pot.z);
+    }
+  });
+
+  it("sends his curse off the moon on his tail, from every side", () => {
+    for (let facing = 0; facing < 8; facing++) {
+      const { gem, moon } = shown({}, facing);
+      expect(gem).toEqual(moon);
+    }
+  });
+
+  it("ducks and pops up alike on him and every copy", () => {
+    for (const own of [
+      { windKind: "split", windup: 0.9 },
+      { castKind: "split", castAge: 0.2 },
+    ]) {
+      expect(tuckOf(cueOf(own))).toBeGreaterThan(0.3);
+      expect(tuckOf(cueOf({ ...own, flicker: true }))).toBe(tuckOf(cueOf(own)));
+    }
+    expect(tuckOf(cueOf({ castKind: "split", castAge: 0.6 }))).toBe(0);
+  });
+
+  it("pours itself in and out without a jump", () => {
+    const steps = (of: (n: number) => Partial<InkCue>, many: number) => {
+      for (let n = 1; n < many; n++)
+        expect(
+          Math.abs(tuckOf(cueOf(of(n))) - tuckOf(cueOf(of(n - 1)))),
+        ).toBeLessThan(0.08);
+    };
+    steps((n) => ({ windKind: "split", windup: (n * STEP) / 1.2 }), 72);
+    steps((n) => ({ castKind: "split", castAge: n * STEP }), 60);
+    steps((n) => ({ dead: true, deadAge: n * STEP }), 200);
+  });
+
+  it("leaves the pot, its lid and the moon for a second before they fade", () => {
+    for (let deadAge = 2.2; deadAge < 2.6; deadAge += 0.1)
+      for (const key of ["pot", "lid", "melt"])
+        expect(
+          shown({ dead: true, deadAge }).placements.find((p) => p.key === key)
+            ?.alpha,
+          `${key} at ${deadAge}`,
+        ).toBeGreaterThan(0.95);
+  });
+
+  it("keeps its place under Reduce motion: no hop, no ducking", () => {
+    const P = inkPose(cueOf({ reduced: true })) as InkPose;
+    potBuild.temper!.settle(P, cueOf({ reduced: true, pace: 1 }));
+    expect([P.hop, P.tuck]).toEqual([0, 0]);
+  });
+});

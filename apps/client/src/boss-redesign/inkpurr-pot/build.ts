@@ -8,20 +8,20 @@ import { middleOf, rim } from "../kit/mass";
 import { VIEWS, vec, type Pt } from "../kit/view";
 import { eyesAt } from "./eyes";
 import { mouthAt, whiskersAt } from "./muzzle";
-import { HOVER, SIZE, fromBehind, seated } from "./seat";
+import { HOVER, SIZE, facingUs, fromBehind, seated } from "./seat";
 import {
   BOIL,
   EAR,
-  FOOT_AT,
   MASSES,
   POSES,
   SHOULDER,
-  lampAt,
   onSide,
   pawAt,
   tailIn,
 } from "./solids";
-import { lanternTemper } from "./temper";
+import { LID } from "./lid";
+import { potTemper } from "./temper";
+import { RIM } from "./vessel";
 
 const SIDES: InkSide[] = ["L", "R"];
 /** A place on his face (eyes.ts), in the battle's units. */
@@ -52,11 +52,6 @@ export function earAt(view: number, side: InkSide): Pt {
   );
   return { x, y: y + HOVER };
 }
-/** From behind, and the far one from the side, his feet are under him. */
-export const footAt = (view: number, side: InkSide): Pt | undefined =>
-  fromBehind(view) || (view === 2 && side === "L")
-    ? undefined
-    : seated(VIEWS[view], onSide(FOOT_AT, side));
 export function whiskerAt(view: number, side: InkSide): Pt | undefined {
   const at = fromBehind(view)
     ? undefined
@@ -66,10 +61,14 @@ export function whiskerAt(view: number, side: InkSide): Pt | undefined {
 /** A joint a view doesn't show still needs a place. */
 const HIDDEN: Pt = { x: 0, y: 0 };
 
-/** His lowest point: he is squashed and tipped about it, for he sits. */
-const BASE = Math.max(...rim(MASSES, VIEWS[0]).map((p) => p.y));
+/** The pot's foot, which it rocks and hops on; and its mouth, which he sways and squashes over. */
+const BASE = seated(VIEWS[0], vec(0, 3, 58)).y,
+  RIM_Y = seated(VIEWS[0], vec(0, RIM.y, 0)).y;
+/** The break in the pot's front: always to us, wherever he looks. */
+export const heartAt = (view: number) =>
+  seated(VIEWS[view], facingUs(view, 0, 48, 90));
 
-export const lanternBuild: InkBuild = {
+export const potBuild: InkBuild = {
   anchors: VIEWS.map((V, v) => {
     const { root, moon } = tailIn(v);
     return {
@@ -80,7 +79,7 @@ export const lanternBuild: InkBuild = {
       tailZ: V.at(moon).z,
       moonZ: V.at(moon).z,
       base: { x: 0, y: BASE },
-      core: seated(V, lampAt(v)),
+      core: heartAt(v),
     };
   }),
   pitch: [0, 0.72, 1, 0.72, 0],
@@ -88,7 +87,7 @@ export const lanternBuild: InkBuild = {
   headY: seated(VIEWS[0], vec(0, 164, 12)).y,
   armSign: VIEWS.map((V, v) =>
     Object.fromEntries(
-      SIDES.map((side) => [side, V.at(pawAt(v, "up", side)).x < 0 ? 1 : -1]),
+      SIDES.map((side) => [side, V.at(pawAt("up", side)).x < 0 ? 1 : -1]),
     ),
   ),
   armDepth: VIEWS.map((_, v) =>
@@ -101,7 +100,7 @@ export const lanternBuild: InkBuild = {
   armStates: () => 1,
   reach(view, side, pose) {
     const root = shoulderAt(view, side),
-      paw = seated(VIEWS[view], pawAt(view, pose, side));
+      paw = seated(VIEWS[view], pawAt(pose, side));
     return { x: paw.x - root.x, y: paw.y - root.y };
   },
   tuckedPaw: false,
@@ -153,15 +152,6 @@ export const lanternBuild: InkBuild = {
       // Pulled back with his ears.
       laid: VIEWS.map(() => ({ turn: side === "L" ? -0.3 : 0.3, short: 0 })),
     })),
-    ...SIDES.map((side, i) => ({
-      key: `foot${side}`,
-      piece: (v: number) => (footAt(v, side) ? `foot_${v}_${side}` : null),
-      at: VIEWS.map((_, v) => footAt(v, side) ?? HIDDEN),
-      behind: VIEWS.map(() => false),
-      sway: 0,
-      give: 0,
-      step: i as 0 | 1,
-    })),
   ],
   runs: {
     hem: VIEWS.map(() => []),
@@ -174,13 +164,26 @@ export const lanternBuild: InkBuild = {
     tailLands: VIEWS.map((V, v) => seated(V, tailIn(v).lands).y - HOVER),
     paw: { x: 0, y: 14 },
   },
-  temper: lanternTemper(
+  temper: potTemper(
     VIEWS.map((V) => middleOf(MASSES, V)),
     beadsFrom(MASSES, BOIL),
   ),
-  seated: true,
   evenInk: true,
   castsFrom: "moon",
-  belly: (view, phase) => `belly_${view}_${phase}`,
-  spread: 0.36,
+  vessel: {
+    piece: (view, phase) => `pot_${view}_${phase}`,
+    rimY: RIM_Y,
+    lid: {
+      piece: (view) => `lid_${view}`,
+      worn: VIEWS.map((V) => seated(V, LID.at)),
+      shut: VIEWS.map((V) => seated(V, vec(0, RIM.y + 6, 0))),
+      shutSize: 1.22,
+      // Its tilt as a view shows it, taken back.
+      level: VIEWS.map(
+        (V) => -(LID.roll * Math.cos(V.yaw) - LID.back * Math.sin(V.yaw)),
+      ),
+      overEars: VIEWS.map((_, v) => v === 0 || v === 4),
+    },
+  },
+  spread: 0.7,
 };

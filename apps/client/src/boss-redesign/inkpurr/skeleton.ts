@@ -42,8 +42,6 @@ export interface InkJoint {
   give: number;
   /** Laid back, per view: how far it turns, and how much shorter it looks. */
   laid?: { turn: number; short: number }[];
-  /** A foot, on this beat of its walk: it lifts in turn with the other. */
-  step?: 0 | 1;
 }
 /** Where ink runs off a design, per view. */
 export interface InkRuns {
@@ -53,6 +51,24 @@ export interface InkRuns {
   tail: Pt[];
   paw: Pt;
   tailLands: number[];
+}
+/** A pot it lives in, and the pot's lid, which it wears. */
+export interface InkVessel {
+  piece(view: number, phase: number): string;
+  /** The height of its mouth: the cat squashes and sways about it. */
+  rimY: number;
+  lid: {
+    piece(view: number): string;
+    /** On its head, and lying on the pot; per view. */
+    worn: Pt[];
+    shut: Pt[];
+    /** How much bigger it lies on the pot than he wears it. */
+    shutSize: number;
+    /** How far it turns to lie level, per view. */
+    level: number[];
+    /** Drawn over both ears in these views. */
+    overEars: boolean[];
+  };
 }
 /** How strong the dark in its belly is, by chapter. */
 export const DEEP_BY_PHASE = [0, 0, 0.42, 0.72];
@@ -101,16 +117,14 @@ export interface InkBuild {
   runs?: InkRuns;
   /** How it shows its anger; today's has only its darker belly and longer drips. */
   temper?: InkTemper;
-  /** It sits on the floor instead of hovering: it rises by stretching, and tips and squashes about its foot. */
-  seated?: boolean;
   /** Its ink is one color at every anger: no darker coat over its body. */
   evenInk?: boolean;
   /** Where its curse gathers and leaves it, if not the gem on its brow. */
   castsFrom?: "moon";
-  /** The light in its belly by chapter, a piece laid over the body as strongly as it burns. */
-  belly?(view: number, phase: number): string;
   /** How far its pool spreads as it melts, against its size (0.9). */
   spread?: number;
+  /** The pot it lives in: hard, so only what rises out of it squashes. */
+  vessel?: InkVessel;
 }
 
 export const TODAY: InkBuild = {

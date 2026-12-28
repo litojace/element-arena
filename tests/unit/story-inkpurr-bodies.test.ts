@@ -77,7 +77,7 @@ describe("once it is won", () => {
 
   it("under Reduce motion the copies only fade and it stays where it woke", () => {
     const [half, end] = play(true, [0.3, 1.3]);
-    expect(half.get(4)!.pose).not.toHaveProperty("sy");
+    expect(half.get(4)!.pose).toBeUndefined();
     expect(end.get(0)!.y).toBe(real.y);
   });
 
@@ -220,13 +220,4 @@ describe("the names in the dark", () => {
     expect(shadowFall({ x: 800, y: 232 }, real).y).toBeLessThan(0);
     expect(shadowFall({ x: 950, y: 192 }, real).x).toBeCloseTo(-1);
   });
-});
-
-it("a lit belly burns low on every body alike: it never points out the real one", () => {
-  const copy: HidingBody = { id: 4, x: 600, y: 500, real: false, fade: 1 };
-  for (const lightX of [300, 860]) {
-    const looks = hidingLooks({}, state(lightX), [copy, real], 1, false)!;
-    expect(looks.get(0)!.pose!.belly).toBeLessThan(0.6);
-    expect(looks.get(4)!.pose!.belly).toBe(looks.get(0)!.pose!.belly);
-  }
 });
