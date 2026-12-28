@@ -2,7 +2,8 @@
 
 **On hold since 27 Dec, 7 PM PT, by the owner's word: no boss is filmed, planned or taken again until the lead writes that
 all the bosses' looks are final.** All the films named here are drafts. The next ones are slower and over 20 s: "The pace of
-every new Reel" in `../README.md`. What follows is kept as it was before the hold.
+every new Reel" in `../README.md`. What follows is kept as it was before the hold;
+Tidelotl in it is Crabalot in 2.0 (the owner, 28 Dec).
 
 ## Orders and state (27 Dec, 10 AM PT)
 

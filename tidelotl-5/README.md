@@ -1,6 +1,12 @@
-# Tidelotl alone, fifth version
+# Crabalot (once Tidelotl) alone, fifth version
 
 **On hold (27 Dec), not to be posted:** all boss Reels are filmed again, slower and over 20 s, once every boss's look is final.
+
+**Tidelotl is called Crabalot in 2.0** (the owner, 28 Dec), and is a hermit crab in a sandcastle there, no longer an axolotl.
+`caption.txt` and `youtube.txt` say the new name. Wrong until this Reel is made anew:
+
+- the film shows the old name (its opening and the health bar) and the old body, and `cover.jpg` the old body;
+- both texts still call it "a giant axolotl", tag it "axolotl" and say it lands "on its belly".
 
 `tidelotl.mp4`: 23.63 s, -14.1 LUFS, peak -1.9 dB. After the coordinator's notes on `tidelotl-4/`:
 

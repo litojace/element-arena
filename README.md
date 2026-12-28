@@ -23,19 +23,19 @@ hết boss rồi quay sau cũng được ko gấp".
 
 The approved Reels (1, 3, 4, 5 and 6) stay as they are.
 
-| Reel                | State                                                                                                                                                                                          |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1, the 18 champions | Approved by the owner on 27 Dec: `1-roster-8/`, md5 `4c9702b1b8302c3c0bb7fa7606491857`                                                                                                         |
-| 2, the raid bosses  | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it                                                                                               |
-| 3, Pyranda          | Approved by the owner on 27 Dec (`3-pyranda-7/`, md5 `22125322cc9673ccac2731119493e02c`); the same with the wordmark's corner mended: `3-pyranda-8/`, md5 `a98bfc4bd2e8fa94a5772a8c3eef0747`   |
-| 4, the Plaza        | Approved by the owner on 27 Dec: `4-plaza-6/`, md5 `97dbdf42ce1304c9276916ccc42fce61`                                                                                                          |
-| 5, Terradon         | Approved by the owner on 27 Dec (`5-terradon-6/`, md5 `733fd8c324938ef1aac10f1311d4692a`); the same with the wordmark's corner mended: `5-terradon-7/`, md5 `305df4a5269258c2d6dea00e10a5213b` |
-| 6, Sunbara          | Approved by the owner on 27 Dec (`6-sunbara-6/`, md5 `0f866ff4371a0c60a6a17b4dda712d9e`); the same with the wordmark's corner mended: `6-sunbara-7/`, md5 `e427036406ce621fb40687ff0e9d7886`   |
-| Cragmuff alone      | **On hold with the other bosses**: `cragmuff-11/`, md5 `7aaca1d32a33cf957c0374dc4ba5fabe`. The owner had said yes on 27 Dec, for its old look                                                  |
-| Tidelotl alone      | **On hold with the other bosses**: `tidelotl-5/`, md5 `fa0350fdea14257d983a256016d99b28`. The owner had said yes on 27 Dec, before the hold                                                    |
-| Snoozaku alone      | **Draft, not approved, on hold**: `snoozaku-3/`, md5 `3fc19e961293c7957dd32527a3cf840e`                                                                                                        |
-| Prismell alone      | **Draft, not approved, on hold**: `prismell-1/`, md5 `7ccd0bbba11783654a7dd708e6f004a8`                                                                                                        |
-| Storm Twins alone   | **Draft, not approved, on hold**: `storm-twins-3/`, md5 `862cbab30ed21447927794aeb37da517`                                                                                                     |
+| Reel                           | State                                                                                                                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, the 18 champions            | Approved by the owner on 27 Dec: `1-roster-8/`, md5 `4c9702b1b8302c3c0bb7fa7606491857`                                                                                                         |
+| 2, the raid bosses             | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it                                                                                               |
+| 3, Pyranda                     | Approved by the owner on 27 Dec (`3-pyranda-7/`, md5 `22125322cc9673ccac2731119493e02c`); the same with the wordmark's corner mended: `3-pyranda-8/`, md5 `a98bfc4bd2e8fa94a5772a8c3eef0747`   |
+| 4, the Plaza                   | Approved by the owner on 27 Dec: `4-plaza-6/`, md5 `97dbdf42ce1304c9276916ccc42fce61`                                                                                                          |
+| 5, Terradon                    | Approved by the owner on 27 Dec (`5-terradon-6/`, md5 `733fd8c324938ef1aac10f1311d4692a`); the same with the wordmark's corner mended: `5-terradon-7/`, md5 `305df4a5269258c2d6dea00e10a5213b` |
+| 6, Sunbara                     | Approved by the owner on 27 Dec (`6-sunbara-6/`, md5 `0f866ff4371a0c60a6a17b4dda712d9e`); the same with the wordmark's corner mended: `6-sunbara-7/`, md5 `e427036406ce621fb40687ff0e9d7886`   |
+| Cragmuff alone                 | **On hold with the other bosses**: `cragmuff-11/`, md5 `7aaca1d32a33cf957c0374dc4ba5fabe`. The owner had said yes on 27 Dec, for its old look                                                  |
+| Crabalot alone (once Tidelotl) | **On hold with the other bosses**: `tidelotl-5/`, md5 `fa0350fdea14257d983a256016d99b28`. The owner had said yes on 27 Dec, before the hold and the new name and body                          |
+| Snoozaku alone                 | **Draft, not approved, on hold**: `snoozaku-3/`, md5 `3fc19e961293c7957dd32527a3cf840e`                                                                                                        |
+| Prismell alone                 | **Draft, not approved, on hold**: `prismell-1/`, md5 `7ccd0bbba11783654a7dd708e6f004a8`                                                                                                        |
+| Storm Twins alone              | **Draft, not approved, on hold**: `storm-twins-3/`, md5 `862cbab30ed21447927794aeb37da517`                                                                                                     |
 
 ## To film again before 2.0 is out
 
@@ -46,5 +46,7 @@ From its kept fight (`kept-fights/`, `retake.ts`); it needs the owner's yes agai
 
 ## Words changed after the owner said yes
 
+- `tidelotl-5/caption.txt` and `youtube.txt` (28 Dec): the boss is Crabalot in 2.0 (the owner). Ids, folders and file names
+  keep the old name, and so do the older drafts. What else is out of date there: its README.
 - `3-pyranda-8/caption.txt` and `youtube.txt` (28 Dec): Pyranda is a "he" now (the owner), so "its tail" is "his tail" and
   "its fluffy tail" is "his fluffy tail". Nothing else; the film has no such word.
