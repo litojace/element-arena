@@ -296,10 +296,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "ドリーマーだけに見えるルーンを踏もう",
   "raid.info.somnara.blurb":
     "星柄のナイトキャップをかぶった、ぽっちゃり眠たげなバク。おやつは夢。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
-  "raid.info.prismatail.epithet": "プリズム殻のカタツムリ",
+  "raid.info.prismatail.epithet": "ミラーボールのカタツムリ",
   "raid.info.prismatail.signature": "陽の光を心臓までリレーしよう",
   "raid.info.prismatail.blurb":
-    "光を虹に分けるプリズム水晶のうず巻き殻を持つ、誇り高くてキラキラなカタツムリ。心臓はシールドの奥のうず巻きで光っている。陽の光をプレイヤーからプレイヤーへ渡して心臓に届け、シールドを砕こう。",
+    "殻がミラーボールの、誇り高くてキラキラなカタツムリ。まぶしすぎて、室内でもハートのサングラスが手放せない。心臓はシールドの奥、ミラーボールの上で光っている。陽の光をプレイヤーからプレイヤーへ渡して心臓に届け、シールドを砕こう。",
   "raid.info.emberwing.epithet": "空を引きずり下ろせ",
   "raid.info.emberwing.signature": "かがり火3つを同時に灯そう",
   "raid.info.emberwing.blurb":
@@ -307,7 +307,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.storm-twins.epithet": "FizzとCrackle",
   "raid.info.storm-twins.signature": "双子を一緒に倒そう",
   "raid.info.storm-twins.blurb":
-    "バチバチのリボンでつながった、ふわふわ浮かぶカミナリクラゲが2匹。反対の電荷でペアを組んで、片方がもう片方を復活させる前に2体とも倒そう。",
+    "はしゃぎ屋のプラグとムスッとしたコンセント、火花を散らす大親友。反対の電荷でペアを組んで、片方がもう片方を復活させる前に2体とも倒そう。",
 
   "raid.chapter.grumblecrag.1": "山を起こせ",
   "raid.chapter.grumblecrag.1.objective": "突進を柱へ誘導。スラムはジャンプ。",

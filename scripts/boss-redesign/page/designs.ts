@@ -10,6 +10,8 @@ import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/desi
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
+  // What the game draws now, whichever design each boss is on.
+  "2.0": BOSSES_2_0,
   // The first 2.0 pictures; these three have designs of our own since.
   a: {
     ...BOSSES_2_0,

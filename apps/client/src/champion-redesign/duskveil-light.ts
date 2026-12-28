@@ -6,7 +6,7 @@ import type { RedesignContext } from "./registry";
 
 /** Duskveil's two lights: its lantern, and its eyes in the dark. */
 type Kit = ReturnType<typeof definitions>;
-export const lampTones = (p: Palette) => ({
+const lampTones = (p: Palette) => ({
   metal: mixHex(p.dark, p.light, 0.16),
   metalLit: mixHex(p.dark, p.light, 0.55),
 });
