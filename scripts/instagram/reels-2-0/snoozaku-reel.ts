@@ -23,7 +23,7 @@ export const SNOOZAKU = {
   /** The camera has been near on the Dreamer, and opens out. */
   opensOut: 1.4,
   /** The Dreamer calls each sign; the third step wakes it. */
-  calls: [2.4, 3.25, 4.15],
+  calls: [2.4, 3.25, 4.03],
   wakes: 4.93,
   wave: 5.55,
   /** Its ring comes by the nearest of them. */
@@ -50,17 +50,19 @@ const on = (...dreams: number[]): { boss: string; cue: BossCue } => ({
   },
 });
 
-/** The party, where each of them stands as a dream begins, and what it does. */
+/** The party, where each of them stands as a dream begins (the turtle beside
+ * the Reel's words), and what it does. */
 const party = (
+  lemur: Place,
   frost: Act[],
   biscuit: Act[],
   bubbles: Act[],
   pebble: Act[],
 ): Actor[] => [
   { name: "frost", champion: "auralynx", starts: [960, 480], acts: frost },
-  { name: "biscuit", champion: "coilemur", starts: [960, 660], acts: biscuit },
+  { name: "biscuit", champion: "coilemur", starts: lemur, acts: biscuit },
   { name: "bubbles", champion: "tidefin", starts: [980, 240], acts: bubbles },
-  { name: "pebble", champion: "terradon", starts: [1100, 780], acts: pebble },
+  { name: "pebble", champion: "terradon", starts: [1140, 800], acts: pebble },
 ];
 
 /** It is awake: each goes for it on its own ground, jumps its ring as that
@@ -89,13 +91,15 @@ const GUESS: Fight = {
   seed: 3,
   calls: [],
   actors: party(
+    [800, 650],
     [
       { at: -1.6, look: MOON },
       { at: WRONG + 0.6, look: "p2" },
     ],
-    // Nobody has told it which: it tries the nearest.
+    // Nobody has told it which: it sneaks past the sleeper to the nearest,
+    // from the first frame.
     [
-      { at: WRONG - 0.4, run: MOON },
+      { at: WRONG - 1.02, run: MOON },
       { at: WRONG + 1.5, run: [975, 655] },
     ],
     [
@@ -127,6 +131,7 @@ const CODE: Omit<Fight, "path"> = {
   },
   bossBar: SNOOZAKU.opensOut + 0.7,
   actors: party(
+    [960, 660],
     [
       { at: -1.6, look: MOON },
       { at: SNOOZAKU.calls[0], jump: true },

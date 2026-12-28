@@ -20,9 +20,9 @@ const SHOWS = {
   wrong: SNOOZAKU_REEL[WRONG_FILM].seconds - OPENS,
   friend: SNOOZAKU.opensOut,
 };
-/** Whose eyes we look through: on the bare floor under the Dreamer, the same
- * place both times. */
-const EYES = { top: 1470, most: 80 };
+/** Every line is on the bare floor below: over the fight, the stars of a solved
+ * code and Tidefin are behind it. */
+const FLOOR = { top: 1470, most: 80 };
 
 export const SNOOZAKU_EDITS: Record<string, Reel> = {
   snoozaku: opened(
@@ -57,28 +57,31 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
         },
       ],
       lines: [
-        { text: "Wrong sign. Everybody pays.", on: [0, 0] },
-        { text: "What three of you see", ...EYES, on: [1, 1] },
+        { text: "Wrong sign. Everybody pays.", ...FLOOR, on: [0, 0] },
+        { text: "What three of you see", ...FLOOR, on: [1, 1] },
         {
           text: "What one of you sees",
-          ...EYES,
+          ...FLOOR,
           on: [2, 2],
           stays: SNOOZAKU.opensOut,
         },
         {
           text: "So talk to each other!",
+          ...FLOOR,
           on: [2, 2],
           after: SNOOZAKU.calls[0] + 0.1,
           stays: SNOOZAKU.wakes - SNOOZAKU.calls[0] - 0.3,
         },
         {
           text: "Good morning!",
+          ...FLOOR,
           on: [2, 2],
           after: SNOOZAKU.wakes,
           stays: 1,
         },
         {
           text: "...five more minutes.",
+          ...FLOOR,
           on: [2, 2],
           after: SNOOZAKU.dozes + 0.25,
         },
@@ -93,7 +96,7 @@ export const SNOOZAKU_EDITS: Record<string, Reel> = {
     {
       name: "Snoozaku",
       line: ["Raid boss. Four of you.", "Only one sees the code."],
-      focus: 830,
+      focus: 955,
       colour,
     },
   ),
