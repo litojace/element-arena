@@ -192,6 +192,13 @@
   object-fit: cover;
   object-position: var(--card-x, 50%) 15%;
 }
+/* A stage wider than tall (a very short phone) loses far more: look lower, so
+   the lowest face stays clear of the name and the highest keeps its brow. */
+@container (min-aspect-ratio: 1/1) {
+  .rh-poster img {
+    object-position: var(--card-x, 50%) 42%;
+  }
+}
 .rh-stage::after {
   content: "";
   position: absolute;
