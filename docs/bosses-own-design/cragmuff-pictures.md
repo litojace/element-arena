@@ -16,6 +16,7 @@ On 28 December, after his rig came into 2.0:
 - **Chapter 1's comics:** every panel with him looked at at three sizes. Only
   `go-away`'s "Hmph" needed a new frame.
 - **The children's get-well card:** a crown in crayon.
+- **Stickers `c1-hmph` and `finale-hug`:** drawn smaller, so the crown shows whole.
 - **His words** in the raid and on the website, in six languages.
 
 The same day, for his stern face (brows on the lids, mouth pulled down, no
@@ -27,8 +28,6 @@ sheet of him: [sheet.webp](cragmuff-stern/sheet.webp).
 
 - **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
   seven new boss posters (`claude/boss-posters-2-0`).
-- **Stickers `c1-hmph` and `finale-hug`:** the Backgrounds session (the
-  `stickers` unit test fails until then).
 - **Posters** (`scripts/posters`), **App Store preview**
   (`scripts/app-store/preview/fights.ts`) and **Instagram:** each with its next
   round for 2.0.

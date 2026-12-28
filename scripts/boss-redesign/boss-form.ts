@@ -13,6 +13,8 @@ export interface BossForm {
   copies?: number;
   /** Where it and its copies stand, if not where its picture has them (arena px). */
   places?: { boss: Spot; copies: Spot[] };
+  /** Which way it looks, in degrees: 0 the camera, 90 screen right, 180 away (three-quarters on). */
+  turn?: number;
   /** Snoozaku's: a dream is on, and each climber calls one of these runes. */
   calls?: DreamRune[];
   /** The run's trait (Moonlit, Hollow). */

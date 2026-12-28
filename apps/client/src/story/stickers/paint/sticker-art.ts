@@ -120,9 +120,6 @@ export interface StickerArt {
   draw(c: Ctx, figures: Figure[], keeperAt: (place: KeeperPlace) => void): void;
 }
 
-/** Tidelotl's tail straight back, hidden by its body: at rest its fin's tip shows beside the gills. */
-const BEHIND_IT = "out";
-
 export const STICKER_ART: Record<string, StickerArt> = {
   /* ---- Chapter 1: the Stonewool Vale ---- */
   "c1-hmph": {
@@ -132,7 +129,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 1,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 62, y: 254, scale: 1.1, round: true });
+      keeperAt({ x: 86, y: 247, scale: 0.86, round: true });
     },
   },
   "c1-nap": {
@@ -174,21 +171,17 @@ export const STICKER_ART: Record<string, StickerArt> = {
     keeper: {
       id: "tidewyrm",
       pose: {
+        // Eyes shut, laughing, both claws up: as expected.
         expr: "closed",
         mouth: "grin",
-        legF: "stand",
-        legB: "stand",
-        tail: BEHIND_IT,
-        h: 54,
-        // Chin up, a little to one side.
-        hrot: 0.12,
-        hdy: -10,
+        legF: "up",
+        h: 44,
       },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 126, y: 222, scale: 0.77 });
-      marks.star(c, 196, 62, 20, 0.2);
+      keeperAt({ x: 134, y: 214, scale: 0.8 });
+      marks.star(c, 72, 88, 19, -0.2);
     },
   },
   "c2-oops": {
@@ -202,13 +195,15 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c2-stay": {
     keeper: {
       id: "tidewyrm",
-      pose: { expr: "sad", mouth: "frown", droop: 1, tail: BEHIND_IT },
+      // Its claws hanging.
+      pose: { expr: "sad", mouth: "frown", exposed: 1 },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 128, y: 172, scale: 0.75 });
-      marks.drop(c, 70, 148, 13);
-      marks.drop(c, 186, 148, 13);
+      keeperAt({ x: 131, y: 172, scale: 0.72 });
+      // Beside its eyes.
+      marks.drop(c, 91, 152, 11);
+      marks.drop(c, 171, 152, 11);
     },
   },
 
@@ -226,9 +221,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 0,
     },
     draw(_c, _, keeperAt) {
-      for (const x of [80, 184])
-        keeperAt({ x, y: 172, scale: 0.72, alpha: 0.8 });
-      keeperAt({ x: 132, y: 220, scale: 1.12 });
+      for (const x of [88, 190])
+        keeperAt({ x, y: 162, scale: 0.62, alpha: 0.8 });
+      keeperAt({ x: 142, y: 222, scale: 1 });
     },
   },
   "c3-sneaky": {
@@ -321,18 +316,18 @@ export const STICKER_ART: Record<string, StickerArt> = {
     draw(c, [fawnfare], keeperAt) {
       const cragmuff = () =>
         keeperAt({
-          x: 114,
-          y: 208,
-          scale: 0.86,
+          x: 110,
+          y: 206,
+          scale: 0.7,
           round: true,
           without: /^leg/,
         });
       cragmuff();
-      fawn(c, fawnfare, { x: 170, y: 257.5, scale: 1.1, round: true });
+      fawn(c, fawnfare, { x: 168, y: 253, scale: 1, round: true });
       drawHuggingForeleg(c, {
-        shoulder: { x: 81, y: 182 },
-        elbow: { x: 97, y: 205 },
-        paw: { x: 135, y: 221 },
+        shoulder: { x: 82, y: 177 },
+        elbow: { x: 96, y: 206 },
+        paw: { x: 135, y: 220 },
         toes: 0.04,
       });
       // His wool again, over the top of that foreleg.
