@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.info.emberwing.epithet": "Baja el cielo",
   "raid.info.emberwing.signature": "Enciende tres braseros a la vez",
   "raid.info.emberwing.blurb":
-    "Un espíritu farol del cielo muy creído que se niega a bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
+    "Un globo aerostático muy creído, demasiado ocupado tostando su malvavisco como para bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":
@@ -500,7 +500,7 @@ const lines: Lines<typeof raidData> = {
     "Dos rutas, soles que se mueven. Sobrevive a los combos.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Su ritmo se acelera. Los halos se cierran donde sueles esquivar, y atacar sin moverte atrae una lanza. Un Eclipse mueve los dos tragaluces: sepárense y rehagan las dos rutas en 3 segundos.",
-  "raid.chapter.ascendant.emberwing.1": "Farol Ascendente",
+  "raid.chapter.ascendant.emberwing.1": "Globo en Ascenso",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Protejan la llama cuando llegue el vendaval. Enciendan juntos las mechas unidas.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -510,7 +510,7 @@ const lines: Lines<typeof raidData> = {
     "Que los guardianes no se muevan. Ojo con la picada que cambia.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "Una picada puede convertirse a medio camino en un Vendaval Apagavelas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Enciendan las mechas y Lumiwick sopla sobre una de las llamas nuevas: su guardián debe aguantar. Caen brasas sobre el guardián que aguantó. Va por quien se agacha a reanimar.",
-  "raid.chapter.ascendant.emberwing.3": "Farol Ascendido",
+  "raid.chapter.ascendant.emberwing.3": "Globo Ascendido",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Tres mechas, un soplo. Sobrevive a los combos.",
   "raid.chapter.ascendant.emberwing.3.detail":

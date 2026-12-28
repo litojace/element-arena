@@ -120,6 +120,9 @@ Mystowl 6, 32 and 58 stay as they are.
 Cragmuff's 19, 45 and 71 are painted anew since (28 December), with his crown on
 ([cragmuff-pictures.md](bosses-own-design/cragmuff-pictures.md)); his mend is gone.
 
+Lumiwick's 24, 50 and 76 are painted anew too (28 December), from its balloon
+([lumiwick-pictures.md](bosses-own-design/lumiwick-pictures.md)).
+
 **Decided by the LEAD earlier that day:** the 62 stay. The nine with one part changed
 stay for 2.0 too, on the list to be painted later with the loading scenes. Six
 are replaced: the five, and 54.
