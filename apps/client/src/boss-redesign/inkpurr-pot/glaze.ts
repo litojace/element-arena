@@ -3,7 +3,7 @@
 // bright as a warning, a lit tile or the lantern a player carries.
 import { clamp, smooth, type Rgb } from "../kit/color";
 import { blend, tones } from "../kit/solid";
-import type { Hit } from "./march";
+import type { Hit } from "../solids/march";
 
 const CLAY = tones(["#3f3f82", "#7277b8", "#a9add8", "#d0d1e8", "#e6e3ee"]),
   GOLD = tones(["#5b2a06", "#a05f0f", "#d9951f", "#f2c04a", "#fbe7a8"]),

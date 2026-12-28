@@ -1,11 +1,11 @@
 // His body as a view shows it, and the ears and arms that grow out of it.
 import type { Ctx } from "../kit/brush";
 import { smooth, type Rgb } from "../kit/color";
-import { VIEWS } from "../kit/view";
+import { VIEWS, type Vec } from "../kit/view";
 import type { InkPaw, InkSide } from "../inkpurr/skeleton";
-import { flow, type Field } from "./field";
-import { paintField, type Hit } from "./march";
-import { BODY, armField, earField } from "./solids";
+import { flow, type Field } from "../solids/field";
+import { paintField, type Hit } from "../solids/march";
+import { BODY, armField, earField, pawAt } from "./solids";
 import { vesselIn } from "./vessel";
 import { INK, wetInk } from "./wet-ink";
 
@@ -57,7 +57,7 @@ export function paintEar(
 }
 
 /** In front of him: grown out of his chest, and only what rises over his own skin. */
-function armOver(ctx: Ctx, view: number, arm: Field) {
+function armOver(ctx: Ctx, view: number, arm: Field, paw: Vec) {
   const both = flow([
     [BODY, 0.1],
     [arm, 15],
@@ -68,7 +68,13 @@ function armOver(ctx: Ctx, view: number, arm: Field) {
     VIEWS[view],
     (hit) =>
       // The glint sits on the paw, not on the slope of the shoulder.
-      wetInk(hit, { gloss: smooth(13, 21, BODY(hit.p.x, hit.p.y, hit.p.z)) }),
+      wetInk(hit, {
+        gloss: smooth(
+          36,
+          24,
+          Math.hypot(hit.p.x - paw.x, hit.p.y - paw.y, hit.p.z - paw.z),
+        ),
+      }),
     { shows: risesOver(both) },
   );
 }
@@ -81,7 +87,7 @@ export function paintArm(
 ) {
   const arm = armField(pose, side);
   if (behind) paintField(ctx, arm, VIEWS[view], (hit) => wetInk(hit));
-  else armOver(ctx, view, arm);
+  else armOver(ctx, view, arm, pawAt(pose, side));
 }
 
 /** His shape in one flat color: the pot, him in it, and his ears. */

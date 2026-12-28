@@ -2,9 +2,9 @@
 // crown of its head between the ears.
 import type { Ctx } from "../kit/brush";
 import { VIEWS, vec } from "../kit/view";
-import { ball, flow, type Field } from "./field";
+import { ball, flow, type Field } from "../solids/field";
 import { clayAt, goldAt } from "./glaze";
-import { paintField } from "./march";
+import { paintField } from "../solids/march";
 import { ring } from "./vessel";
 
 /** Where the middle of its rim rests, and its tilt: over one eye, and back. */

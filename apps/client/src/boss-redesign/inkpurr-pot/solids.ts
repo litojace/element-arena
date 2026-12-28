@@ -5,7 +5,7 @@ import type { InkPaw, InkSide } from "../inkpurr/skeleton";
 import type { Tongue } from "../inkpurr/boil";
 import type { Mass } from "../kit/mass";
 import { VIEWS, add, vec, type Vec } from "../kit/view";
-import { ball, flow, limb, mirrored, type Field } from "./field";
+import { ball, flow, limb, mirrored, type Field } from "../solids/field";
 import { HOVER, SIZE, facingUs } from "./seat";
 
 export const mirrorX = (p: Vec): Vec => vec(-p.x, p.y, p.z);
@@ -121,7 +121,7 @@ export const armField = (pose: InkPaw, side: InkSide): Field => {
 type Knot = [out: number, up: number, thick: number];
 /** Its tail, out of the pot's mouth behind it, over the rim, and up: ink running the wrong way. */
 const KNOTS: Knot[] = [
-  [42, 117, 16],
+  [56, 116, 16],
   [84, 112, 16],
   [116, 96, 15],
   [144, 99, 13],

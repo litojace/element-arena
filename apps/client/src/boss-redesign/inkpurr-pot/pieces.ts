@@ -42,6 +42,8 @@ import { paintFront, paintVessel } from "./vessel";
 const QUALITY = {
   body: 1.1,
   pot: 1.1,
+  // Seen for a moment, as he goes in.
+  front: 0.75,
   lid: 1.2,
   smoke: 0.7,
   shadow: 0.35,
@@ -176,7 +178,7 @@ const potPiecesIn = (v: number, gilded: boolean): PieceSpec[] => [
     ).map(([name, paint]) => ({
       name: `${name}_${v}_${phase}`,
       box: BODY_BOX,
-      q: QUALITY.pot,
+      q: QUALITY[name],
       outline: name === "pot" ? OUTLINE : undefined,
       paint: (c) => atJoint(c, CENTER, () => paint(c, v, phase, gilded)),
     })),

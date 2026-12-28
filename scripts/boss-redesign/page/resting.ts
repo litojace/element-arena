@@ -126,27 +126,30 @@ const RESTS: {
     }),
   },
 };
-/** By a design's name: one that rests otherwise than its boss's others. */
-const IN_DESIGN: Record<string, Rest<InkPose>> = {
-  // Slumped over the rim, worn out: his lid over one eye, a paw hanging down.
-  pot: {
+/** Designs that rest otherwise than their boss does above, by `<boss>-<design>`. */
+const OWN_RESTS: Record<string, Rest<object>> = {
+  // As the fight leaves it: curled up in the dark ball, its sunglasses on that.
+  "prismatail-disco": DOWN,
+  // Slumped over the rim, worn out: its lid over one eye, a paw hanging down.
+  "gloomshade-pot": {
     down: false,
     cue: { flicker: false },
     pose: {
-      tuck: 0.2,
-      ears: 1.3,
+      brot: 0.36,
+      // The pot itself stands level.
+      tilt: -0.125,
+      ears: 0,
       look: "closed",
       mouth: "flat",
-      brot: 0.2,
       al: "slump",
-      ar: "wrap",
-      tail: -1.1,
-      lid: { x: 34, y: 26, turn: 0.42, over: true },
+      ar: "rest",
+      tail: -1.2,
+      lid: { x: 20, y: 30, turn: 0.36, over: true },
     },
-  },
+  } satisfies Rest<InkPose>,
 };
 const restOf = (boss: Boss): Rest<object> =>
-  IN_DESIGN[bossRedesignOf(boss)?.name ?? ""] ??
+  OWN_RESTS[`${boss}-${bossRedesignOf(boss)?.name}`] ??
   (RESTS as Partial<Record<Boss, Rest<object>>>)[boss] ??
   DOWN;
 

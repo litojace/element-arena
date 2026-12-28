@@ -9,7 +9,7 @@ import type { Cost } from "./page/cost";
 const [, , bosses, rounds = "3", when = "1", looks = "a"] = process.argv;
 const moment = momentOf(when);
 /** Each way of drawing it: today's, or a design from the picture it ships as. */
-const WAYS: { name: string; look: string; shipped?: boolean }[] = [
+const WAYS = [
   { name: "today", look: "" },
   ...looks
     .split(",")

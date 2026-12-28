@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   INK_SCALE,
   inkPlacements,
+  besideHim,
   inkPose,
   type InkCue,
   type InkPose,
@@ -159,5 +160,34 @@ describe("the cat in the ink pot", () => {
     const P = inkPose(cueOf({ reduced: true })) as InkPose;
     potBuild.temper!.settle(P, cueOf({ reduced: true, pace: 1 }));
     expect([P.hop, P.tuck]).toEqual([0, 0]);
+  });
+
+  it("shoves its lid higher and more crooked with every chapter", () => {
+    const lids = [1, 2, 3].map((phase) => {
+      const P = inkPose(cueOf({ phase, reduced: true, roarAge: 9 })) as InkPose;
+      potBuild.temper!.settle(P, cueOf({ phase, reduced: true, roarAge: 9 }));
+      return P.lid!;
+    });
+    expect(lids[1].y).toBeLessThan(lids[0].y);
+    expect(lids[2].y).toBeLessThan(lids[1].y - 8);
+    expect(lids[2].turn).toBeGreaterThan(lids[1].turn);
+  });
+
+  it("casts its shadow clear of itself from every side, without a jump", () => {
+    const all = Math.PI * 2,
+      step = 0.002;
+    for (let a = -Math.PI; a < Math.PI; a += step) {
+      const now = besideHim(a),
+        off = Math.abs(now + Math.PI / 2);
+      const turned = Math.abs(besideHim(a + step) - now) % all;
+      expect(turned, `at ${a}`).toBeLessThan(0.05);
+      // Swinging across, or well to a side.
+      if (Math.abs(a + Math.PI / 2 + 0.08) > 0.081)
+        expect(off, `at ${a}`).toBeGreaterThan(0.65);
+    }
+    // Straight over a lantern is not where it is hidden.
+    expect(Math.abs(besideHim(-Math.PI / 2) + Math.PI / 2)).toBeGreaterThan(
+      0.6,
+    );
   });
 });

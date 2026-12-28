@@ -7,7 +7,7 @@ import { VIEWS, vec, type Pt, type Vec, type View } from "../kit/view";
 /** The battle's middle of a body, over its floor (boss-inkpurr.ts). */
 export const HOVER = 94;
 /** The battle's units to one of his. */
-export const SIZE = 0.9;
+export const SIZE = 0.86;
 
 /** A point of his in the battle's units, about the body's middle. */
 export const seated = (view: View, p: Vec): Pt => {

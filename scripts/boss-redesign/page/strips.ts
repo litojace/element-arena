@@ -29,6 +29,8 @@ export interface Strips {
 const LEAD = 14;
 const STEP = 1 / 30;
 const START = 1.7;
+/** Where the floor is in a cell, of its height: room for the tallest boss over it. */
+const FLOOR = 0.83;
 
 export async function drawStrips(o: Strips) {
   const actor = actorOf(o.boss);
@@ -76,7 +78,7 @@ export async function drawStrips(o: Strips) {
           .graphics()
           .setPosition(
             (n + 0.5) * o.cell,
-            (s * o.looks.length + l + 0.7) * o.cell,
+            (s * o.looks.length + l + FLOOR) * o.cell,
           )
           .setScale(o.zoom),
       })),

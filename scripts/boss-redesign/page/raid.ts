@@ -13,6 +13,8 @@ const BOSS_SPOT = [800, 400];
 /** Clear of its arena's pillars. */
 const SPOTS_OF_THEIR_OWN: Partial<Record<RaidBossId, number[]>> = {
   grumblecrag: [930, 520],
+  // Clear of the mirrors, so no light is handed on.
+  prismatail: [1090, 440],
 };
 const TWIN_STEP = 95;
 /** With copies out it stands in a lantern's light, a copy beside it there. */

@@ -99,6 +99,23 @@ const POURED = { narrower: 0.34, shorter: 0.45, down: 76, front: 1.5 };
 /** How much of a lean its pot rocks with; the rest is the cat's own, over the rim. */
 const ROCK = 0.35;
 
+/** Straight away from us, on the floor. */
+const AWAY = -Math.PI / 2;
+/** A shadow falls at least this far to a side of that, and swings across it within so little of a turn. */
+const ASIDE = { by: 0.75, within: 0.08 };
+/**
+ * A cat in a pot stands on the floor, and hides a shadow that falls straight
+ * behind it; and that shadow is how players know the real one. So it falls to
+ * a side of him there: ever the nearer one, and never with a jump.
+ */
+export function besideHim(falls: number) {
+  // From a little left of straight away: standing right over a lantern, it falls right.
+  const off = falls - AWAY + ASIDE.within;
+  if (Math.abs(off) >= ASIDE.by) return falls;
+  const swung = clamp(Math.abs(off) / ASIDE.within) * ASIDE.by;
+  return AWAY - ASIDE.within + Math.sign(off) * Math.max(Math.abs(off), swung);
+}
+
 /** The hover (rig units from the floor to the blob's axis) when idle. */
 const HOVER = 94;
 const MOON_BY_PHASE = [0, 0.55, 0.78, 1];
@@ -528,11 +545,14 @@ export function inkPlacements(
   });
   if (o.shadow && o.shadow.alpha > 0.01) {
     // cast along the floor away from the light (the floor is seen at 0.62)
-    const a = Math.atan2(o.shadow.dy / 0.62, o.shadow.dx);
+    const falls = Math.atan2(o.shadow.dy / 0.62, o.shadow.dx),
+      a = vessel ? besideHim(falls) : falls;
     const k = Math.hypot(Math.cos(a), 0.62 * Math.sin(a));
+    // Falling away from us it needs more length to come out past him.
+    const long = vessel ? 1 + 0.4 * Math.max(0, -Math.sin(a)) ** 2 : 1;
     put("shadow", "castShadow", W, 0, 6, -99.5, {
       rot: Math.atan2(0.62 * Math.sin(a), Math.cos(a)),
-      sx: 1.25 * k,
+      sx: 1.25 * k * long,
       sy: (0.62 / k) * 1.1,
       alpha: o.shadow.alpha * (1 - P.melt),
     });

@@ -9,8 +9,8 @@ import type { Materials } from "../inkpurr/palette";
  * Half its width and height, in the battle's units. No wider: the red mark of
  * a locked body lies round it and has to show (tap-target.spec.ts).
  */
-const WIDE = 74,
-  TALL = 20;
+const WIDE = 71,
+  TALL = 16.5;
 /** Its edge runs out in lobes, as spilled ink does. */
 function edgeOf() {
   const edge = new Path2D();

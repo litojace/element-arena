@@ -1,8 +1,9 @@
 // Wet ink: nearly black, violet where light skims it, and glossy.
 import { clamp, rgb, smooth, type Rgb } from "../kit/color";
 import { tones } from "../kit/solid";
+import { added } from "../solids/light";
 import type { Vec } from "../kit/view";
-import type { Hit } from "./march";
+import type { Hit } from "../solids/march";
 
 export const INK = tones([
   "#0b0620",
@@ -25,10 +26,6 @@ export const swirls = (p: Vec) => {
 };
 /** From above, on the viewer's left (kit/view.ts). */
 const LIGHT = { x: -0.46, y: 0.74, z: 0.49 };
-const added = (base: Rgb, light: Rgb, k: number): Rgb =>
-  base.map(
-    (v, i) => 255 - (255 - v) * (1 - (light[i] / 255) * clamp(k)),
-  ) as Rgb;
 
 export interface Wet {
   /** Brighter ink: a current in it. */

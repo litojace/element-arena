@@ -405,7 +405,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "Canh cả hai thanh máu. Nhảy qua dải nối và tản ra khi có sét chuyền.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz và Crackle có máu và thanh choáng riêng. Chia sát thương cho cả hai. Tổng máu của chúng mở phù chú ở 67% và 33%; đòn kết liễu mở ở Siêu Bão. Nhảy qua Dải Sét Nối và rời cả hai làn Song Sinh Lao Tới.",
+    "Fizz và Crackle có máu và thanh choáng riêng. Chia sát thương cho cả hai. Khi tổng máu còn 67% và 33%, chương mới bắt đầu và phù chú của bạn mạnh lên; đòn kết liễu mở ở Siêu Bão. Nhảy qua Dải Sét Nối và rời cả hai làn Song Sinh Lao Tới.",
   "raid.chapter.storm-twins.2": "Bão Tố",
   "raid.chapter.storm-twins.2.objective":
     "Ghép dấu ngược. Theo tia vòng qua cột đồng.",
