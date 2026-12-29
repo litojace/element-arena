@@ -6,7 +6,7 @@ import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { coilTail, type CoilTail } from "../props/coil-tail";
 import { foldedQuilt } from "../props/folded-quilt";
-import { asWorn, hatOn } from "../props/hat-on";
+import { asWorn, BACK_ON, hatOn } from "../props/hat-on";
 import { oneEyeShut } from "../props/one-eye-shut";
 import type { RoofThings } from "../props/roof-things";
 import { DAWN } from "../roof/night";
@@ -218,7 +218,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
             arm("armL", FRONT.hangs),
             { ...arm("armR", { upper: 78, fore: 152 }), layer: "over" },
           ],
-          before: [hatOn(hat, { x: -2, turn: 8 })],
+          before: [hatOn(hat, BACK_ON)],
           act: (s) => tilts(s, 4),
         },
       ],

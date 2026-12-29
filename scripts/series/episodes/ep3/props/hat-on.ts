@@ -47,6 +47,8 @@ export function asWorn({ canvas, x, y, w, h }: Picture): Picture {
   const k = (SITS.size * CM) / RIG_TALL;
   return { canvas, x: x * k, y: y * k, w: w * k, h: h * k };
 }
+/** As Voltkit puts it back on itself, crumpled, from shot 53 to the end. */
+export const BACK_ON = { x: 4, turn: 20 } as const;
 export const hatOn = (
   hat: Picture,
   where: { x?: number; turn?: number } = {},

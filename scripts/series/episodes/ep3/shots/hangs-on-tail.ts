@@ -214,7 +214,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
         }),
         voltkitStuck({
           ...{ mouth: "flat", gaze: "right" },
-          at: { x: 7.8, y: Y, up: 0.34 },
+          at: { x: 7.72, y: Y, up: 0.34 },
         }),
       ],
     }),

@@ -7,7 +7,7 @@ import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { badgeOnTip } from "../props/badge-on-tip";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
-import { hatOn } from "../props/hat-on";
+import { BACK_ON, hatOn } from "../props/hat-on";
 import { inkOnFloor, type Spill } from "../props/ink-on-floor";
 import type { RoofThings } from "../props/roof-things";
 import { roundThePipe } from "../props/round-the-pipe";
@@ -48,7 +48,7 @@ export const riders = (
       ...{ at: { x: -8.6, y: -0.53, up }, mood: "gentle", mouth: "shut" },
       arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
       // (It put it back on in shot 53.)
-      before: [hatOn(hat, { x: -2, turn: 8 })],
+      before: [hatOn(hat, BACK_ON)],
     },
   ];
 };
