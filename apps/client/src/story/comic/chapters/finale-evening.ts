@@ -244,8 +244,8 @@ const onTheBenchTheySay: ComicPanel = {
     {
       who: "mossloth",
       line: "story.finale.sortItselfOut",
-      left: 23,
-      right: 47,
+      left: 18,
+      right: 52,
       top: 6,
       at: 500,
     },

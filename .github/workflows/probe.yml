@@ -9,7 +9,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,7 +18,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: bash scripts/ci-playwright-install.sh
-      - run: mkdir -p /tmp/ka && npx playwright test --config tests/visual/playwright.config.ts tests/visual/open-probe.spec.ts --trace off --reporter=list
+      - run: mkdir -p /tmp/ka && npx playwright test --config tests/visual/playwright.config.ts tests/visual/story-comics-every.spec.ts -g "c8's other comics .* es at 1440x900" --trace off --reporter=list
         env:
           KA_OUT: /tmp/ka
           SIZES: 1440x900,667x375
