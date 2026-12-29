@@ -241,7 +241,9 @@ export const INK_SHOTS = [
     ].map((it) => burning(TINY, 1.4)(it as Actor)),
   }),
   posed(62, {
-    ...{ ...ONE_LAMP, covers: inked(true) },
+    // (All of it at one side: behind the wings it would be a second pair.)
+    ...ONE_LAMP,
+    covers: ({ flour, ink }) => flourLies(flour, ink.atTheFoot),
     lens: seenAt(-0.3, 8000, { feet: 1500, x: 420, up: 3 }),
     who: [
       {

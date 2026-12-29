@@ -92,14 +92,16 @@ export const SHADOW = [
   posed(12, {
     evening: GLOOMY,
     things: putDown,
-    // (Whose line it is stands in the middle, whole.)
+    // (Whose line it is stands in the middle, whole. Of Pyranda an ear and the
+    // tail: a face is in the picture or out of it, and so is a paw to hold.)
     lens: skimming(floor(LINKED.mossloth, 2.2), {
-      ...{ focal: 4300, on: { x: 520, y: 1330 } },
+      ...{ focal: 4300, on: { x: 500, y: 1330 } },
     }),
     who: linked({
+      pyranda: { at: floor(LINKED.pyranda - 0.34, 2.06) },
       mossloth: {
         ...poseIn(MOSSLOTH_LINES, 12),
-        arms: both(OUT, posesOf("mossloth").front.hangs),
+        arms: both(posesOf("mossloth").front.hangs),
       },
     }),
   }),

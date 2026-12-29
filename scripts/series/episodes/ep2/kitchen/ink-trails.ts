@@ -45,6 +45,12 @@ interface Wandering {
   /** It has come only so far yet, 0 to 1. */
   until?: number;
 }
+/** One of the room's flats it goes over, `long` cm of it. */
+interface Flat {
+  long: number;
+  way: Wandering;
+  corners: Surface["corners"];
+}
 const STEPS = 60;
 /** An arm runs thin from here on, down to this share of its width, with a drop
  *  at the very end. */
@@ -243,6 +249,18 @@ const DOWN_THE_CUPBOARD: readonly Through[] = [
     [-14, 112, 4],
     [0, 124, 0.6],
   ],
+  /** Or, where nobody shall stand before it: only along the cupboards' foot.
+   *  (Seen from the bench's end its length is short and its width is not: it
+   *  thins out over most of its way.) */
+  ALONG_THE_FOOT: readonly Through[] = [
+    [-58, -5, 8],
+    [-51, 3, 5.5],
+    [-36, 7, 4.4],
+    [-18, 8, 3.6],
+    [2, 10, 2.2],
+    [22, 10, 1.1],
+    [42, 12, 0.1],
+  ],
   UNDER_THE_BOX: readonly Through[] = [
     [0, -2, 4.4],
     [15, 26, 8],
@@ -346,14 +364,10 @@ function paintTrails() {
       way: { ...{ through: UNDER_THE_BOX, seed: 3, goesOn: true } },
       corners: lying(xs, [BENCH.back, ends], BENCH.tall + LAID),
     },
-  } as const satisfies Record<
-    string,
-    { long: number; way: Wandering; corners: Surface["corners"] }
-  >;
-  const laid = (flat: keyof typeof flats): Surface => {
-    const { long, way, corners } = flats[flat];
-    return { art: goesOver(long, way), corners };
-  };
+  } as const satisfies Record<string, Flat>;
+  const laid = ({ long, way, corners }: Flat): Surface => ({
+    ...{ art: goesOver(long, way), corners },
+  });
   const onTheRoom: Pick<Covers, "ceiling" | "wall"> = {
     ceiling: [
       {
@@ -367,8 +381,21 @@ function paintTrails() {
   };
   const trails: Covers = {
     ...onTheRoom,
-    ...{ cupboards: [laid("cupboards")], floor: [laid("floor")] },
-    bench: [laid("bench")],
+    ...{ cupboards: [laid(flats.cupboards)], floor: [laid(flats.floor)] },
+    bench: [laid(flats.bench)],
+  };
+  /** Down the cupboards, and no farther from them than their foot. */
+  const atTheFoot: Covers = {
+    ...{ ...onTheRoom, cupboards: trails.cupboards },
+    floor: [
+      laid({
+        ...{
+          long: 30,
+          way: { through: ALONG_THE_FOOT, seed: 2, goesOn: true },
+        },
+        corners: lying(xs, [front, front + 0.3], LAID),
+      }),
+    ],
   };
   /** When it is on each flat, of the way it still has. */
   const COMES = {
@@ -403,7 +430,7 @@ function paintTrails() {
     }),
   );
   return {
-    ...{ trails, running },
+    ...{ trails, atTheFoot, running },
     first(count: 1 | 2, down = 1): Surface[] {
       const surface = first[count - 1],
         foot = ROOM.tall * (1 - down);
