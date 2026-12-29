@@ -145,7 +145,7 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   feet stand on (y 174 to 176 in drawing units), never under it. It swings up
   from there and hardly down (`tailDrop` 0.07), clear of the body.
 - **A tail is as thick at the body as along its length, or thicker.** It never starts thin
-  and swells (the owner, 28 Dec, turning down seven tails drawn that way from behind).
+  and swells (the owner, 28 Dec, turning down tails drawn that way from behind).
 - **A held thing stays upright and in sight** (`propArm`): it never crosses the
   body from the front, and in profile it stands out in front of the body, under
   the face (`sideRange`): it hardly turns up, and a strike or a faint takes it down.
