@@ -34,6 +34,8 @@ const chestnut =
   dot(0, -0.2, 2.9, 2.7, "#8a3f1a") +
   line("M-1.8 1.4Q0 2.6 1.8 1.4", "#f0cf9a", 1.3) +
   dot(-0.9, -1.2, 0.9, 0.7, "#ffd9a8");
+/** A row of them, down to the one it holds. */
+const BUTTONS = [121.5, 129.5];
 const waistcoat = (k: Kit, dir: RedesignView) => {
   const on = CUT.on[sideOf(dir)];
   if (dir === "up")
@@ -52,9 +54,9 @@ const waistcoat = (k: Kit, dir: RedesignView) => {
       edge: EDGE,
       sewnOn: () => ribs(on),
     }) +
-    [130, 139, 147]
-      .map((v) => sewn(chestnut, on.spot(FRONT[dir] + 0.06, v)))
-      .join("")
+    BUTTONS.map((v) => sewn(chestnut, on.spot(FRONT[dir] + 0.06, v), 0.8)).join(
+      "",
+    )
   );
 };
 

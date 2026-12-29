@@ -455,10 +455,15 @@ const hugging = (
 };
 
 /** The one in its paws: a skin that hands it something else takes it off. */
-const inPaws = (t: Tones, x: number, y: number) =>
-  `<g data-held="1">${chestnut(t, x, y)}</g>`;
+const inPaws = (
+  t: Tones,
+  { heldTouch }: RedesignContext,
+  x: number,
+  y: number,
+) => `<g data-held="1">${chestnut(t, x, y)}${heldTouch?.(x, y) ?? ""}</g>`;
 
 const pyrandaIn = (b: Build): Redesign => ({
+  hugsHeld: true,
   palette: {
     light: "#ffe3c2",
     mid: "#e2602f",
@@ -500,7 +505,7 @@ const pyrandaIn = (b: Build): Redesign => ({
             (b.strap ? strap(t, "M76 122Q102 136 130 144") : ""),
         ),
         armR:
-          inPaws(t, 74, 141) +
+          inPaws(t, ctx, 74, 141) +
           inSleeves({ armR: hugging(k, t, "side", ctx.sleeveless) }).armR,
         ...earsInProfile(
           k,
@@ -542,7 +547,7 @@ const pyrandaIn = (b: Build): Redesign => ({
               dot(100, 151, 22, 21, t.belly, 0.95) +
                 underHead(k, fur.deep) +
                 (b.strap ? strap(t, "M90 112Q98 133 130 146") : ""),
-            ) + inPaws(t, 100, 148),
+            ) + inPaws(t, ctx, 100, 148),
         ...inSleeves({
           armL: hugging(k, t, "front", ctx.sleeveless, -1),
           armR: hugging(k, t, "front", ctx.sleeveless),

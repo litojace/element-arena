@@ -1179,6 +1179,7 @@ export function creatureLayers(
     sleeve: costume ? null : sleeveOf(id, art, p),
     sleeveless: costume ? null : sleevelessCloth(id, art, p),
     tailoredArms: !!costume && !costume.bareArms,
+    heldTouch: costume?.heldTouch,
     nearEarInFront: nearEarInFront(id, art, look?.skin),
   });
   // Eyes of light have no iris to move: the whole light does.
@@ -1351,7 +1352,7 @@ function dressLayers(
   if (art.pattern && !flat && art.pattern.overCostume)
     layPattern(id, layers, art.pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
-  liftOverClothes(layers);
+  liftOverClothes(layers, redesignOf(id)?.hugsHeld);
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")
     layers.flame = styleHalcyraBeak(
