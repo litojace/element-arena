@@ -707,7 +707,7 @@ export const raidData = {
   "raid.reward.stained-glass.description": "A rainbow crystal portrait frame",
   "raid.reward.halo-aura": "Halo aura",
   "raid.reward.halo-aura.description":
-    "A baby snail with a crystal shell circles you, leaving a rainbow behind",
+    "A baby snail with a disco-ball shell circles you, leaving a rainbow behind",
   "raid.reward.rainbow-fan": "Rainbow Fan",
   "raid.reward.rainbow-fan.description":
     "A fan of rainbow crystal shards blooms behind you",
@@ -755,7 +755,7 @@ export const raidData = {
   "raid.reward.reef.description": "A coral portrait frame with a pearl",
   "raid.reward.tidal-aura": "Tidal aura",
   "raid.reward.tidal-aura.description":
-    "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
+    "Two baby crabs, sandcastles and all, ride a ring-shaped stream that floats on bubbles",
   "raid.reward.splashdown": "Splashdown",
   "raid.reward.splashdown.description":
     "A wave rises and crashes in a burst of spray behind you",
@@ -802,7 +802,7 @@ export const raidData = {
     "Your own plush star cushion, already taken by three sleeping sheep",
   "raid.reward.sweet-dreams": "Sweet Dreams",
   "raid.reward.sweet-dreams.description":
-    "A little dream baku naps on a starry cloud behind you",
+    "A sleepy little moon naps on a starry cloud behind you",
   "raid.reward.sweet-dreams.goal":
     "Feat: solve a dream and finish with no wrong runes or timeouts",
   "raid.reward.daydream-dash": "Daydream Dash",

@@ -35,8 +35,8 @@ import { turning, type Band, type Sheet } from "./turning-part";
  */
 const BODY = {
   ink: 0x4b2a78,
-  shade: 0xb7a3ea,
-  base: 0xe8dfff,
+  shade: 0xcfc0f6,
+  base: 0xf8f4ff,
   lit: 0xffffff,
   blush: 0xff9cc0,
   eye: 0x4a2a8c,

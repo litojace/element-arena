@@ -10,8 +10,8 @@ import { toneOf, turned, type Corner3, type Matter, type Stand } from "./solid";
 const JOINT = 0x47307c;
 const SILVER: Matter = {
   ink: JOINT,
-  shade: 0x7d68c0,
-  base: 0xbcaeee,
+  shade: 0x9a88dc,
+  base: 0xd3c9fa,
   lit: 0xffffff,
 };
 const CAUGHT: Matter[] = (

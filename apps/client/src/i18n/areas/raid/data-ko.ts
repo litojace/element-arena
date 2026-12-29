@@ -665,7 +665,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "무지개 크리스털 아이콘 프레임",
   "raid.reward.halo-aura": "후광 오라",
   "raid.reward.halo-aura.description":
-    "수정 껍데기를 멘 아기 달팽이가 주위를 돌며 무지개 길을 남겨요",
+    "디스코볼 껍데기를 멘 아기 달팽이가 주위를 돌며 무지개 길을 남겨요",
   "raid.reward.rainbow-fan": "무지개 부채",
   "raid.reward.rainbow-fan.description":
     "무지개 크리스털 조각 부채가 등 뒤에 활짝",
@@ -712,7 +712,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "진주가 박힌 산호 아이콘 프레임",
   "raid.reward.tidal-aura": "조수 오라",
   "raid.reward.tidal-aura.description":
-    "아기 우파루파 두 마리가 거품 위에 뜬 동그란 시냇물을 타고 놀아요",
+    "모래성을 업은 아기 게 두 마리가 거품 위에 뜬 동그란 시냇물을 타고 놀아요",
   "raid.reward.splashdown": "첨벙 착수",
   "raid.reward.splashdown.description": "등 뒤로 파도가 솟아 물보라로 부서져요",
   "raid.reward.splashdown.goal":
@@ -756,7 +756,7 @@ const lines: Lines<typeof raidData> = {
     "나만의 폭신한 별 쿠션인데, 잠든 양 세 마리가 먼저 차지했어요",
   "raid.reward.sweet-dreams": "좋은 꿈 꿔",
   "raid.reward.sweet-dreams.description":
-    "작은 꿈 맥이 등 뒤 별구름 위에서 새근새근 자요",
+    "잠꾸러기 아기 달이 등 뒤 별구름 위에서 새근새근 자요",
   "raid.reward.sweet-dreams.goal":
     "업적: 꿈을 풀고, 룬 실수도 시간 초과도 없이 클리어",
   "raid.reward.daydream-dash": "백일몽 대시",

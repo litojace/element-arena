@@ -235,7 +235,7 @@ descriptions of Sweet Dreams and Crescent Bow say what the new scenes show.
 | Lumiwick    | Feather Fall   | A low, wide train of burning feathers snaps out from behind, comes loose, and glows on the floor until it burns out                                   |
 | Inkpurr     | Crescent Bow   | A moon on its back rises out of a pool of ink, Inkpurr sitting on one arm and lanterns hanging from the horns, and tips over in a bow                 |
 | Tidelotl    | Splashdown     | A breaker rears up at the left, folds over behind the winner and crashes at the right; its wash leaves the pearl                                      |
-| Snoozaku    | Sweet Dreams   | The baku sleeps on a cloud full of stars, a bubble on the end of its trunk swelling with each breath                                                  |
+| Snoozaku    | Sweet Dreams   | Snoozaku's baby, a crescent moon in a nightcap, sleeps on a cloud full of stars, a bubble at its mouth swelling with each breath                      |
 | Cragmuff    | Rockslide Flex | Slabs of rock shove up under the winner and at both sides, amber growing in the cracks; the rig lifts the winner by the pile's height, to flex on top |
 | Prismell    | Rainbow Fan    | Seven cut crystals, red to violet, click open like a hand of cards out of a broken stone foot                                                         |
 

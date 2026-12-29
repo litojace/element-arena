@@ -46,7 +46,7 @@ const FRONT: Puff[] = [
   { x: 15, y: -14, rx: 21, ry: 10, seed: 8 },
   { x: -4, y: -16, rx: 34, ry: 15, seed: 6 },
   { x: -106, y: -13, rx: 27, ry: 9, seed: 9 },
-  { x: -42, y: -16, rx: 36, ry: 15, seed: 10 },
+  { x: -42, y: -14, rx: 36, ry: 11, seed: 10 },
   { x: -76, y: -12, rx: 36, ry: 11, seed: 7 },
 ];
 
