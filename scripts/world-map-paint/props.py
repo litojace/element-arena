@@ -6,7 +6,7 @@ import random
 from houses import cottage, door, gable_wall, hall, pane, round_house, shade, tiled, workshop
 from kit import NS, ball, bonsai, box, cone_tent, cyl, leafy, made, mat, pine, ring, solid, stamp, tube
 from land import curve
-from layout import DOZY_TOP, PLAZA, PLAZA_R, REGIONS, ROAD, SPIRE, STAIR, VOLCANO
+from layout import DOZY_TOP, OLD_FLOOR, PITCH, PLAZA, PLAZA_R, REGIONS, ROAD, SPIRE, STAGE, STAIR, TRACK, VOLCANO
 from plaza import town
 from roots import roots
 
@@ -21,7 +21,9 @@ class Stage:
         self.lit = mat("lit", "#ffcf6a", emit=1.2, ec="#ffb040")
         for r in REGIONS:
             self.taken.append((*r.stop, 0.75))
-        self.taken += [(*SPIRE, 2.7), (*PLAZA, PLAZA_R), (*VOLCANO, 1.7)]
+        self.taken += [(*SPIRE, 2.7), (*PLAZA, PLAZA_R), (*VOLCANO, 1.7), (*STAGE, 0.75), (*OLD_FLOOR, 1.35)]
+        # nothing tall in front of the running track and the ball pitch either
+        self.taken += [(x, y - d, 0.8) for x, y in (TRACK[:2], PITCH[:2]) for d in (0, 0.9)]
 
     def put(self, mesh, x, y, s=1.0, turn=0.0, tall=1.0, room=0.0, up=0.0):
         if self.land.at(self.land.inland, x, y) < 0.15:
@@ -85,7 +87,7 @@ def coliseum():
 
 
 def columns():
-    s = mat("vale-stone", "#d9bd8c")
+    s = mat("vale-stone", "#f0dcb4")
     for x, h in ((-0.16, 0.95), (0.16, 0.6)):
         cyl(0.075, h, 0, s, n=12, loc=(x, 0))
         box((x, 0, 0.03), (0.22, 0.22, 0.06), s)
@@ -103,7 +105,7 @@ def vale(st):
     tents = [made(lambda a=a: cone_tent(0.3, 0.55, mat("t-" + a, a), mat("t-cream", "#fbecc8"))) for a in ("#d8705a", "#e0b05a")]
     for i, (x, y) in enumerate(((-4.6, -4.1), (-4.0, -4.7), (-4.9, -3.3), (-7.5, -6.4), (-7.0, -7.3))):
         st.put(tents[i % 2], x, y, 1.1, room=0.4)
-    for x, y in ((-4.4, -7.9), (-7.2, -5.2)):
+    for x, y in ((-7.2, -5.2),):
         st.put(made(columns), x, y, 1.0, room=0.3)
     for x, y, s in ((-10.0, -5.6, 1.1), (-8.4, -7.5, 1.0), (-9.7, -2.9, 0.9)):
         st.put(made(ambers), x, y, s, room=0.4)
@@ -459,7 +461,7 @@ def promenade(st):
     for x in (5.1, 5.45, 9.35, 9.7, 10.05):
         st.put(cy, x, 8.0 - abs(x - 7.3) * 0.1, 1.15, room=0.12)
     halls = [hall("prism-hall", "#e6daf6", "#9d8fe0", st.lit), hall("prism-hall-b", "#f3e6f4", "#7fa0e6", st.lit, 0.74)]
-    for i, (x, y, turn) in enumerate(((4.3, 7.4, 0.4), (9.6, 6.6, -0.45), (8.6, 5.7, -0.3), (4.9, 4.7, 0.35))):
+    for i, (x, y, turn) in enumerate(((4.3, 7.4, 0.4), (9.7, 6.8, -0.45), (4.3, 5.9, 0.35))):
         st.put(halls[i % 2], x, y, 1.05, turn, room=0.5)
     lamp, L = lamp_post(st.lit), st.land
     for i, (x, y) in enumerate(curve(ROAD, 120)):
@@ -636,9 +638,11 @@ def ship():
     for x, h, w in ((0.3, 1.35, 0.62), (-0.32, 1.6, 0.74)):
         tube([(x, 0, 0.2), (x, 0, h)], 0.022, mat("pole", "#6b4a34"))
         for z0, z1, k in ((0.5, h * 0.62, 1.0), (h * 0.66, h * 0.93, 0.72)):
-            n, q = 6, []
+            n, q = 6, []  # braced to the wind, so they show from the side too
             for z, s in ((z0, 1.0), ((z0 + z1) / 2, 0.96), (z1, 0.86)):
-                q += [(x + 0.14 * math.sin(math.pi * i / n) * (1 if z != z1 else 0.5), (i / n - 0.5) * w * k * s, z) for i in range(n + 1)]
+                for i in range(n + 1):
+                    belly, reach = 0.14 * math.sin(math.pi * i / n) * (1 if z != z1 else 0.5), (i / n - 0.5) * w * k * s
+                    q.append((x + belly * math.cos(0.8) + reach * math.sin(0.8), belly * -math.sin(0.8) + reach * math.cos(0.8), z))
             solid(q, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(2) for i in range(n)], sail, True)
         solid([(x, 0, h), (x, 0, h - 0.12), (x + 0.24, 0, h - 0.06)], [(0, 1, 2), (2, 1, 0)], mat("flag0", "#e8b63a"))
 

@@ -4,7 +4,7 @@ trail). The map keeps the mist over it until the story is won.
 """
 import math
 
-from kit import NS, box, cyl, made, mat, ring, solid, tube
+from kit import NS, box, cyl, leafy, made, mat, ring, solid, tube
 from layout import OLD_FLOOR
 
 TAU = math.tau
@@ -32,7 +32,7 @@ def root(st, points, color):
     n = len(points)
     for i in range(n - 1):
         tube([points[i], points[i + 1]], 0.13 - 0.07 * i / n, bark)
-    tube([(x, y - 0.04, z + 0.075) for x, y, z in points[n // 2:]], 0.028, glow)
+    tube([(x, y - 0.04, z + 0.07) for x, y, z in points[n // 2:]], 0.022, glow)
 
 
 def arch():
@@ -68,7 +68,7 @@ def roots(st):
             b = a + 0.35 * math.sin(u * math.pi) * (1 if i % 2 else -1)
             px, py = x + r * math.cos(b), y + r * 0.85 * math.sin(b)
             up = max(st.land.ground(px, py), 0) if st.land.at(st.land.inland, px, py) > 0 else z
-            pts.append((px, py, up + (0.04 if k in (0, 8) else 0.10 + 0.32 * math.sin(math.pi * u) * (1 + i % 2))))
+            pts.append((px, py, up + (0.04 if k in (0, 8) else 0.07 + 0.16 * math.sin(math.pi * u) * (1 + i % 2))))
         root(st, pts, col)
     gate = made(arch)
     for dx, dy, turn in ((0.55, 1.75, -0.2), (1.75, 0.95, -0.7), (-1.75, -0.75, 0.5)):
@@ -76,3 +76,5 @@ def roots(st):
     ember = made(ember_stones)
     for dx, dy in ((1.6, -0.35), (-1.45, 0.55), (-0.6, -1.45), (1.0, -1.4)):
         st.put(ember, x + dx, y + dy, 1.1, room=0.2)
+    moss = [leafy("moss-a", ("#4f8f86", "#62a596", "#3d7670"), 0.32, 0.4), leafy("moss-b", ("#6a7fb0", "#8295c4", "#56699a"), 0.28, 0.34)]
+    st.scatter(moss, 7, 26, (0.75, 1.15), 0.24)

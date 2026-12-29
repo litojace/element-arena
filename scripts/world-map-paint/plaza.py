@@ -13,7 +13,7 @@ TAU = math.tau
 
 
 def fountain():
-    stone, rim, water = mat("fount", "#e6d8bd"), mat("fount-rim", "#fbf0d8"), mat("fount-water", "#3fb4e0", 0.15, emit=0.12, ec="#4cc4ee")
+    stone, rim, water = mat("fount", "#e6d8bd"), mat("fount-rim", "#fbf0d8"), mat("fount-water", "#6fd4f2", 0.15, emit=0.35, ec="#5cc8f0")
     jet = mat("spray", "#f2ffff", emit=0.35, ec="#c8f4ff")
     cyl(0.62, 0.05, 0, rim, n=36)
     cyl(0.54, 0.17, 0, stone, n=36)
@@ -23,7 +23,7 @@ def fountain():
         cyl(0.05, 0.28, z - 0.28, stone, n=12)
         cyl(r * 0.35, 0.07, z - 0.04, rim, r2=r, n=24)
         cyl(r * 0.88, 0.012, z + 0.025, water, n=24)
-    for n, r0, z0, r1, z1 in ((10, 0.23, 0.45, 0.4, 0.17), (6, 0.12, 0.71, 0.21, 0.45)):
+    for n, r0, z0, r1, z1 in ((8, 0.23, 0.45, 0.4, 0.17), (5, 0.12, 0.71, 0.21, 0.45)):
         for i in range(n):
             a = i * TAU / n
             pts = [(r0 + (r1 - r0) * u, z0 + 0.10 * math.sin(math.pi * min(u * 1.3, 1)) - (z0 - z1) * u * u) for u in (0, 0.2, 0.4, 0.6, 0.8, 1)]
@@ -139,7 +139,7 @@ def town(st):
         "plum": cottage("town-plum", "#f7ead0", plum, st.lit, h=0.46, rise=0.4),
     }
     for kind, dx, dy, turn in (("blue", -0.98, 1.72, 0.35), ("green", -1.72, 2.0, 0.5), ("plum", 1.22, 1.45, -0.4), ("red", 2.02, 1.42, -0.3),
-                               ("gold", -2.35, 0.25, 0.0), ("red", 1.45, -1.3, -0.45), ("gold", 0.62, 2.1, 0.0), ("blue", -2.35, -1.75, 0.4)):
+                               ("gold", -2.35, 0.25, 0.0), ("red", 1.45, -1.3, -0.45), ("gold", 0.62, 2.1, 0.0)):
         st.put(kinds[kind], x + dx, y + dy, 1.0, turn, room=0.42)
-    for col, dx, dy, turn in (("#e0524a", -1.0, -1.22, 0.25), ("#3f7fd0", 1.0, -1.0, -0.3), ("#4fa860", -1.42, 0.95, 0.3)):
+    for col, dx, dy, turn in (("#e0524a", 1.42, 0.62, -0.4), ("#3f7fd0", 1.0, -1.05, -0.3), ("#4fa860", -1.42, 0.95, 0.3)):
         st.put(stall(col), x + dx, y + dy, 0.95, turn, room=0.3)
