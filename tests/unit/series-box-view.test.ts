@@ -14,6 +14,7 @@ import {
   FRONT,
   MIDDLE,
   seenBox,
+  heldView,
   viewIn,
   type BoxView,
   type Spot3,
@@ -93,6 +94,13 @@ describe("the box from any side", () => {
       box: { x: 600, y: 300 + MIDDLE / 2, size: 0.5 },
     });
     expect(small.far).toBeCloseTo(1800);
+  });
+
+  it("stays nearly level with whoever wears or holds it", () => {
+    const high = { ...FRONT, turn: 20, above: 32 };
+    expect(heldView(high)).toEqual({ ...high, above: 14 });
+    const low = { ...high, above: -6 };
+    expect(heldView(low)).toEqual(low);
   });
 
   it("springs its board out on its right, the foot staying", () => {

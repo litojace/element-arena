@@ -1,0 +1,65 @@
+{
+  "about": "Episode 4, 1:12: we lie on the ice, the box flies over us from left to right, its foot 100 of a champion's 85 high. In rig units",
+  "eye": {
+    "at": [0, 0, 8],
+    "to": [0, -45, 110],
+    "far": 1000
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 0.8
+  },
+  "air": 0.8,
+  "light": {
+    "aside": 30,
+    "up": 35,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "spots": {
+        "front, middle": [0, 35.6, 30],
+        "right side": [50.5, 0, 30],
+        "left side": [-50.5, 0, 30],
+        "back": [0, -35.6, 30]
+      },
+      "at": [0, 0, 100]
+    }
+  ],
+  "tries": {
+    "1 coming": {
+      "things": {
+        "box": {
+          "at": [-55, -25, 85],
+          "roll": -20
+        }
+      }
+    },
+    "2 over us": {
+      "things": {
+        "box": {
+          "at": [0, -10, 100]
+        }
+      }
+    },
+    "3 going": {
+      "things": {
+        "box": {
+          "at": [55, -25, 95],
+          "roll": 10
+        }
+      }
+    },
+    "4 beyond us": {
+      "things": {
+        "box": {
+          "at": [0, -75, 100]
+        }
+      }
+    }
+  }
+}

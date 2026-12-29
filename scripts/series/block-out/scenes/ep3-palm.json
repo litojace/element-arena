@@ -1,0 +1,137 @@
+{
+  "about": "Episode 3, 58, in champions' heights: we lie on the roof's floor and look along it (across is the roof's y, toward is its x). Tank and pipe are roof-map.ts's; how big is the palm against Coilemur, and does the tank hide the rest?",
+  "eye": {
+    "far": 1100
+  },
+  "air": 0.7,
+  "light": {
+    "aside": 150,
+    "up": 45,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "floor",
+      "shape": "block",
+      "at": [0, 2, -0.1],
+      "size": [14, 20, 0.1],
+      "color": "#6f7690",
+      "mirror": 0.35
+    },
+    {
+      "name": "tank",
+      "shape": "drum",
+      "at": [-1, 1.6, 0.5],
+      "size": [1.7, 1.7, 1.65],
+      "color": "#8a5a48"
+    },
+    {
+      "name": "leg 0",
+      "shape": "block",
+      "at": [-1.5, 1.1, 0],
+      "size": [0.12, 0.12, 0.5],
+      "color": "#5b4a52"
+    },
+    {
+      "name": "leg 1",
+      "shape": "block",
+      "at": [-1.5, 2.1, 0],
+      "size": [0.12, 0.12, 0.5],
+      "color": "#5b4a52"
+    },
+    {
+      "name": "leg 2",
+      "shape": "block",
+      "at": [-0.5, 1.1, 0],
+      "size": [0.12, 0.12, 0.5],
+      "color": "#5b4a52"
+    },
+    {
+      "name": "leg 3",
+      "shape": "block",
+      "at": [-0.5, 2.1, 0],
+      "size": [0.12, 0.12, 0.5],
+      "color": "#5b4a52"
+    },
+    {
+      "name": "pipe",
+      "shape": "drum",
+      "at": [-0.5, 2.65, 0],
+      "size": [0.38, 0.38, 1.14],
+      "color": "#a9a6bd"
+    },
+    {
+      "name": "shadopus",
+      "shape": "ball",
+      "at": [-0.62, 0.3, 0.02],
+      "size": [0.62, 0.6, 0.75],
+      "color": "#4d3ba0"
+    },
+    {
+      "name": "arm",
+      "shape": "line",
+      "along": [
+        [-0.35, 0.55, 0.12],
+        [-0.02, 1.2, 0.05],
+        [0.06, 2.0, 0.05],
+        [0.02, 2.9, 0.05]
+      ],
+      "thick": 0.1,
+      "color": "#4d3ba0"
+    },
+    {
+      "name": "palm",
+      "shape": "ball",
+      "at": [0.02, 3.0, 0.02],
+      "size": [0.24, 0.26, 0.07],
+      "color": "#d78fd0"
+    },
+    {
+      "name": "coilemur",
+      "shape": "puppet",
+      "pose": "scenes/coilemur-standing.json",
+      "at": [0.95, 2.5, 0],
+      "times": 0.011765,
+      "turn": -50
+    }
+  ],
+  "marks": {},
+  "tries": {
+    "1 as planned": {
+      "eye": {
+        "at": [0.05, 3.6, 0.25],
+        "to": [0.05, 1.6, 0.42]
+      }
+    },
+    "2 under the tank": {
+      "eye": {
+        "at": [0.12, 3.12, 0.26],
+        "to": [0.0, 1.6, 0.3]
+      },
+      "things": {
+        "shadopus": {
+          "at": [-0.35, 2.05, 0.01],
+          "size": [0.62, 0.42, 0.42],
+          "color": "#17102b"
+        },
+        "arm": {
+          "along": [
+            [-0.25, 2.2, 0.1],
+            [-0.08, 2.36, 0.04],
+            [0.03, 2.52, 0.035],
+            [0.05, 2.68, 0.035]
+          ],
+          "thick": 0.05
+        },
+        "palm": {
+          "at": [0.05, 2.72, 0.01],
+          "size": [0.16, 0.17, 0.05]
+        },
+        "coilemur": {
+          "at": [0.55, 0.9, 0],
+          "turn": 20
+        }
+      }
+    }
+  }
+}

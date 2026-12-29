@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from block_out import work_out
+from block_out import tries_of, work_out
 
 EYE = {"x": 606, "y": 288, "foot": 580, "far": 900}
 FLOOR = {"name": "floor", "shape": "block", "at": [0, 0, -10], "size": [2000, 1600, 10]}
@@ -69,6 +69,50 @@ class BlockOut(unittest.TestCase):
         # Over 0 its right side comes in sight: its front looks to the picture's left.
         self.assertLess(seen["front right top"]["film"][0], seen["back right top"]["film"][0])
         self.assertIsNone(seen["back right top"]["hiddenBy"])
+
+    def test_a_ruler_says_how_much_is_seen(self):
+        eye = {"to": [0, 0, 20], "off": 5000, "above": 60, "far": 1000}
+        marks = {"foot": [0, 0, 10], "top": [0, 0, 30]}
+        scene = {"eye": eye, "things": [FLOOR], "marks": marks, "rulers": {"post": ["foot", "top"]}}
+        self.assertAlmostEqual(work_out(scene)["rulers"]["post"], cos(radians(60)), delta=0.02)
+
+    def test_a_puppet_stands_where_it_is_put(self):
+        who = {"name": "who", "shape": "puppet", "pose": "scenes/coilemur-standing.json"}
+        who |= {"at": [100, -50, 0], "turn": 90, "times": 2, "onHead": {"nose": [0, -31, 4]}}
+        found = work_out({"eye": EYE, "things": [FLOOR, who]})["marks"]["who: nose"]
+        # Turned so, it looks to the picture's left.
+        self.assertLess(found["film"][0], drawn(100, -50, 0)[0] - 40)
+
+    def test_an_image_hangs_under_the_ice(self):
+        eye = {"to": [0, 0, 0], "off": 500, "above": 30, "far": 1000}
+        flag = {**POST, "at": [0, 0, 0], "spots": {"top": [0, 0, 72]}}
+        things = [flag, {**flag, "name": "image", "isImage": 1}]
+        marks = work_out({"eye": eye, "things": things, "marks": {"under": [0, 0, -72]}})["marks"]
+        self.near(marks["image: top"]["film"], marks["under"]["film"])
+
+    def test_a_window_is_open_and_the_ice_round_it_is_not(self):
+        ice = {
+            "name": "ice",
+            "shape": "sheet",
+            "at": [0, 0, 0],
+            "size": [900, 900, 0.1],
+            "hole": 100,
+        }
+        eye = {"at": [0, 5, -200], "to": [0, 0, 0], "far": 1000}
+        marks = {"through": [40, 0, 20], "beside": [90, 0, 20]}
+        found = work_out({"eye": eye, "things": [ice], "marks": marks})["marks"]
+        self.assertIsNone(found["through"]["hiddenBy"])
+        self.assertEqual(found["beside"]["hiddenBy"], "ice")
+
+    def test_a_try_changes_one_thing_by_its_name(self):
+        scene = {
+            "eye": EYE,
+            "things": [FLOOR, POST],
+            "tries": {"a": {"things": {"post": {"turn": 9}}}},
+        }
+        self.assertEqual(tries_of(scene, "it")["it-a"]["things"], [FLOOR, {**POST, "turn": 9}])
+        with self.assertRaisesRegex(ValueError, "ladder"):
+            tries_of({**scene, "tries": {"a": {"things": {"ladder": {}}}}}, "it")
 
     def test_it_names_what_is_not_there(self):
         with self.assertRaisesRegex(ValueError, "corners of 'ladder'"):
