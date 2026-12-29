@@ -15,7 +15,6 @@ export const BARE: Readonly<Record<string, readonly string[]>> = {
     "peach-fizz",
     "mint-static",
     "wayfarer",
-    "rainy-day",
     "goldmend",
   ],
   pyranda: [
@@ -25,16 +24,8 @@ export const BARE: Readonly<Record<string, readonly string[]>> = {
     "plum",
     "wayfarer",
     "chestnut-grove",
-    "rainy-day",
   ],
-  coilemur: [
-    "birthstone",
-    "sifaka",
-    "copper-wire",
-    "blackout",
-    "wayfarer",
-    "hon-viet",
-  ],
+  coilemur: ["birthstone", "sifaka", "copper-wire", "blackout", "wayfarer"],
   auralynx: [
     "birthstone",
     "snowshoe",
@@ -42,7 +33,6 @@ export const BARE: Readonly<Record<string, readonly string[]>> = {
     "twilight",
     "wayfarer",
     "wa-no-kokoro",
-    "hon-viet",
   ],
   tidefin: ["birthstone", "bubblegum", "abyss", "sandbar", "koi-pond"],
 };
@@ -139,6 +129,15 @@ export const TRIMS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     },
   };
 
+/** Looks whose cloth lies over the root: it is drawn whole, with no opening. */
+const COVERED: Readonly<Record<string, readonly string[]>> = {
+  voltkit: ["rainy-day"],
+  pyranda: ["rainy-day"],
+  coilemur: ["hon-viet"],
+  auralynx: ["hon-viet"],
+};
+/** What `openingOf` says of those: not a color. */
+export const UNDER_CLOTH = "under-cloth";
 /** The trim of the opening a costume has for the tail, or null on a bare back. */
 export const openingOf = (
   champion: string,
@@ -147,6 +146,7 @@ export const openingOf = (
 ) => {
   const look = skin?.replace(`${champion}-`, "");
   if (!look || BARE[champion]?.includes(look)) return null;
+  if (COVERED[champion]?.includes(look)) return UNDER_CLOTH;
   return TRIMS[champion]?.[look] ?? accent;
 };
 

@@ -1,9 +1,10 @@
-import type { Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Kit, TailoredCostume } from "../types";
 import { foldedSleeves } from "../folded-sleeves";
-import { withTailRoom } from "../tail-room";
+import { clothOverTail } from "../tail-room";
 import { rainDrops } from "../props/chestnut-touches";
+import { linedVent, pleatedBack } from "./props/coat-back";
+import { sewn } from "../drape";
 import { toggle } from "./props/closures";
 import { coatSleeve } from "./props/coat-sleeves";
 import { duckCap } from "./props/duck-cap";
@@ -28,21 +29,41 @@ const TOGGLES: Record<RedesignView, readonly number[]> = {
   left: [154.6],
   up: [],
 };
-/** Its back vent, open round the tail. */
-const VENT: readonly Pt[] = [
-  [79, 168],
-  [84, 159],
-  [92, 155],
-  [101, 152.6],
-  [109, 154.2],
-  [114.4, 158.6],
-  [118.4, 168],
-];
+const HEM_BACK = {
+  C: [
+    [106, 165.5],
+    [98, 164.8],
+    [90, 161.8],
+    [82.4, 157.7],
+  ],
+  A: [
+    [113, 165],
+    [101, 165.6],
+    [98.6, 147],
+  ],
+} as const;
+/** How its back takes the tail, for the owner to choose: A slit, C straight across. */
+const WAY = "C" as "A" | "C";
+const BACK = {
+  cloth: RED,
+  from: 147,
+  hem: 160,
+  pull: [
+    [92, 150],
+    [88, 154],
+    [83, 158],
+  ],
+} as const;
 const duffle = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {
     cut: COAT,
     cloth: RED,
     ink: INK,
+    back: (kit, on) =>
+      WAY === "A"
+        ? sewn(toggle(YELLOW, YELLOW.deep), on.spot(0.24, 148), 0.8)
+        : pleatedBack(kit, on, BACK) +
+          sewn(toggle(YELLOW, YELLOW.deep), on.spot(0, 147), 0.8),
     closed: {
       drawn: toggle(YELLOW, YELLOW.deep),
       at: TOGGLES[dir],
@@ -50,14 +71,14 @@ const duffle = (k: Kit, dir: RedesignView) =>
     },
   });
 const coat = (k: Kit, dir: RedesignView) =>
-  (dir === "up"
-    ? withTailRoom(k, duffle(k, dir), {
-        shape: COAT.shape.front,
-        edge: VENT,
-        cloth: RED,
-        turned: RED,
-      })
-    : duffle(k, dir)) + hoodDown(k, dir, RED, YELLOW);
+  duffle(k, dir) +
+  (WAY === "A" && dir === "up"
+    ? k.cut(
+        linedVent(k, COAT.on.front, BACK, YELLOW, "M98.6 146L102 164H76Z"),
+        COAT.shape.front,
+      )
+    : "") +
+  hoodDown(k, dir, RED, YELLOW);
 
 /**
  * Pyranda "Rubber Ducky": a red duffle coat with yellow toggles, and a rubber
@@ -70,6 +91,16 @@ export const PYRANDA: TailoredCostume = {
     return {
       ...sleeves(view),
       body: { over: (k) => coat(k, dir) },
+      ...(dir === "up" && {
+        tail: clothOverTail({
+          edge: HEM_BACK[WAY],
+          cloth: RED,
+          ink: INK,
+          turned: RED,
+          wide: 2.5,
+          straight: WAY === "A",
+        }),
+      }),
       flame: {
         keep: "",
         over: (k) =>

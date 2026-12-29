@@ -1,64 +1,83 @@
-import { CHAMPION_OUTLINE } from "../../art-outline";
 import {
-  edged,
+  flat,
   inTheAir,
-  line,
+  ribbon,
+  edged,
+  mirrored,
   smooth,
   type Pt,
 } from "../../champion-redesign/kit";
 import type { Fabric } from "./fabric";
-import { fading, hem } from "./folds";
-import type { Kit } from "./types";
+import { hem, sampled } from "./folds";
+import type { TailoredLayer } from "./types";
 
 /**
- * How a garment makes room for a tail, seen from behind (the owner, 28 Dec: no
- * hole with a ring round it, the garment itself is cut for a tail). A vent runs
- * up from the hem to the root, or the whole back is cut shorter in a curve: both
- * are an `edge`, from the hem on one side, over the root, to the hem on the
- * other. What is under the garment shows inside it: fur, or trousers.
+ * How cloth lies over the root of a tail, seen from behind (the owner, 28 Dec:
+ * no hole and no ring; the coat runs straight across, and only the tail below it
+ * is seen). The garment stays whole on the body's layer. The tail's own layer
+ * leaves out what the cloth covers, and draws the edge that rides on the tail,
+ * with its shadow: so the edge moves with the tail, and nothing bare ever shows.
  */
-export interface TailRoom {
-  /** The garment's own outline, which the cut edge ends on. */
-  shape: string;
-  /** The cut edge, its two ends a little past that outline. */
+export interface ClothOverTail {
+  /**
+   * The edge, as the back is seen: from the garment's own hem, over the tail, to
+   * where the tail's upper side meets the cloth behind it.
+   */
   edge: readonly Pt[];
   cloth: Fabric;
+  ink: string;
   /** What the edge is turned with, as the garment's own hem is. */
   turned: Pick<Fabric, "base" | "light">;
   /** How wide that is. */
   wide?: number;
+  /** Straight from point to point: the edge of a flap, not of a hem. */
+  straight?: boolean;
 }
-const ALL = "M-60 -60H260V260H-60Z";
-/** How far below the garment what it is cut out of reaches. */
-const BELOW = 30;
+/** Far enough out to hold any tail. */
+const FAR = 300;
 
-export const withTailRoom = (
-  k: Kit,
-  garment: string,
-  { shape, edge, cloth, turned, wide = 1.7 }: TailRoom,
-) => {
-  const cut = smooth(edge, false),
-    [first, last] = [edge[0]!, edge.at(-1)!];
-  const gone = `${cut}L${last[0]} ${last[1] + BELOW}H${first[0]}Z`;
-  // As far as the outline of the hem it ends on reaches.
-  const inked = `<path d="${shape}" transform="translate(0 ${CHAMPION_OUTLINE / 2})"/>`,
-    shaded = smooth(edge.slice(1, -1), false);
-  const inside = k.cut(
-    // The cloth stands off what is under it, and shades it.
-    k.cut(
-      line(shaded, cloth.deep, 7, 0.22) + line(shaded, cloth.deep, 3.4, 0.34),
-      shape,
-    ),
-    gone,
-  );
-  const worn = k.within(
-    garment +
-      k.cut(
-        fading(k, "room", edge.slice(-3), 7, cloth.deep, 0.4) +
-          hem(cut, cloth, turned.base, turned.light, wide),
-        shape,
-      ),
-    `<path clip-rule="evenodd" d="${ALL}${gone}"/>`,
-  );
-  return inTheAir(inside) + worn + k.within(edged(cut), inked);
+export const clothOverTail = ({
+  edge,
+  cloth,
+  ink,
+  turned,
+  wide = 1.7,
+  straight = false,
+}: ClothOverTail): TailoredLayer => {
+  const run = straight
+      ? `M${edge.map((p) => p.join(" ")).join("L")}`
+      : smooth(edge, false),
+    [from, to] = [edge[0]!, edge.at(-1)!];
+  // The layer is drawn turned round from behind: 200 - x.
+  const turn = ([x, y]: Pt): Pt => [200 - x, y];
+  const own = edge.map(turn),
+    seen = straight
+      ? `M${own.map((p) => p.join(" ")).join("L")}`
+      : smooth(own, false);
+  return {
+    keep: `${seen}L${200 - to[0]} ${-FAR}H${FAR}V${FAR}H${-FAR}V${from[1]}Z`,
+    over: (k) => {
+      const covered = `${run}L${to[0]} ${to[1] - 14}L${from[0]} ${from[1] - 14}Z`;
+      /** The shade it throws, thin at both ends. */
+      const shade = (drop: number, thick: number) =>
+        flat(
+          ribbon(
+            sampled(straight ? edge.slice(1) : edge, 13)
+              .slice(3)
+              .map(([x, y], i): [number, number, number] => [
+                x - drop * 0.4,
+                y + drop,
+                (thick / 2) * Math.sin(((i + 0.3) / 9.6) * Math.PI),
+              ]),
+          ),
+          ink,
+          0.2,
+        );
+      return mirrored(
+        inTheAir(shade(2.6, 6.4) + shade(1.8, 3.6)) +
+          k.cut(hem(run, cloth, turned.base, turned.light, wide), covered) +
+          edged(run),
+      );
+    },
+  };
 };

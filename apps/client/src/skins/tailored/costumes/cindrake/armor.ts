@@ -239,6 +239,7 @@ export const plateOverTail = (k: Kit) => {
         bronzeEdge(edge, 3.2) +
         line(OVER_TAIL.level(foot - 1.4), BRONZE.lit, 1.7),
     ) +
+    sewn(drumStar(k, 6.6), OVER_TAIL.spot(0, 151)) +
     [-0.5, 0.5]
       .map((u) => {
         const { x, y } = OVER_TAIL.spot(u, top);

@@ -1,4 +1,10 @@
-import { group, line, type Pt } from "../../../champion-redesign/kit";
+import {
+  dot,
+  group,
+  line,
+  path,
+  type Pt,
+} from "../../../champion-redesign/kit";
 import { clothFill, type Fabric } from "../fabric";
 import { fold, headShade } from "../folds";
 import type { Kit, TailorView } from "../types";
@@ -52,6 +58,13 @@ export const pleatedRobe = (
  * layer: it covers where the tail grows, which comes out from under its edge.
  */
 const APRON = "M85 133.6Q100 137.4 115 133.6L121.6 158.6L101 169L80.6 158.6Z";
+/** The gold drop at its point, whose weight keeps the silk straight. */
+const weight = ([x, y]: Pt) =>
+  path(
+    `M${x} ${y - 2.4}Q${x + 4.4} ${y + 2.4} ${x} ${y + 5.4}Q${x - 4.4} ${y + 2.4} ${x} ${y - 2.4}Z`,
+    "#eab03a",
+    ' stroke-width="1.8"',
+  ) + dot(x - 1, y + 1.4, 0.9, 1.3, "#fff6cc");
 export const silkOverTail = (k: Kit, silk: Fabric, motif: string) =>
   k.form(
     APRON,
@@ -74,7 +87,7 @@ export const silkOverTail = (k: Kit, silk: Fabric, motif: string) =>
       .join("") +
       group(motif, "translate(100.6 149) scale(.86)") +
       goldLine(APRON, 3),
-  );
+  ) + weight([101, 169]);
 
 /** The panel of silk down the front and the back, bound in gold. */
 const PANEL = {

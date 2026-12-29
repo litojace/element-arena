@@ -54,36 +54,7 @@ const end = (k: Kit, name: string, [x, y]: Pt, to: Pt, half: number) => {
     )
   );
 };
-/** Behind, it rises over the tail: its lower edge from side to side, and how wide it is. */
-const OVER_TAIL: readonly Pt[] = [
-  [66, 146.6],
-  [80, 143.4],
-  [100, 140],
-  [120, 143.4],
-  [134, 146.6],
-];
-const sashBehind = (k: Kit) => {
-  const at = (up: number) =>
-    smooth(
-      OVER_TAIL.map(([x, y]): Pt => [x, y - up]),
-      false,
-    );
-  return (
-    line(at(-1.4), WINE.deep, 3, 0.3) +
-    k.form(
-      `${at(0)}${smooth(
-        [...OVER_TAIL].reverse().map(([x, y]): Pt => [x, y - 6.4]),
-        false,
-      ).replace("M", "L")}Z`,
-      clothFill(k, "sash", WINE, [70, 140, 130, 146]),
-      line(at(4), WINE.deep, 1, 0.6) +
-        line(at(2), WINE.deep, 0.9, 0.5) +
-        line(at(5.4), WINE.light, 0.9, 0.6),
-    )
-  );
-};
 export const sash = (k: Kit, on: Drape, dir: RedesignView) => {
-  if (dir === "up") return sashBehind(k);
   const round = k.form(
     on.band(TOP, BOTTOM),
     clothFill(k, "sash", WINE, [70, 140, 130, 146]),
@@ -92,6 +63,7 @@ export const sash = (k: Kit, on: Drape, dir: RedesignView) => {
       line(on.level(TOP + 1), WINE.light, 0.9, 0.6),
   );
   const shade = line(on.level(BOTTOM + 1.4), WINE.deep, 3, 0.3);
+  if (dir === "up") return shade + round;
   const { x, y } = on.spot(TIED[dir], (TOP + BOTTOM) / 2);
   return (
     shade +

@@ -10,7 +10,7 @@ import {
 } from "../kit";
 import type { Spine } from "./materials";
 import type { Kit } from "./soft";
-import { openingBand, roundEdge } from "./tail-openings";
+import { openingBand, roundEdge, UNDER_CLOTH } from "./tail-openings";
 
 /**
  * A tail from behind. It starts in the middle of the lower back, comes down
@@ -199,6 +199,8 @@ export const grownBehind = (
       const deep = 0.2 + 2 * Math.sin((i / (length - 1)) * Math.PI);
       return [px, py + deep, deep];
     });
+  if (opening === UNDER_CLOTH)
+    return k.form(shape, fur, inner(shape), { outline: open(sides) });
   if (opening) {
     const rim = roundEdge(
       [x, y],

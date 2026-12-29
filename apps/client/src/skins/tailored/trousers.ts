@@ -1,7 +1,6 @@
-import { flat, line, smooth, type Pt } from "../../champion-redesign/kit";
+import { flat, line } from "../../champion-redesign/kit";
 import type { RedesignView } from "../../champion-redesign/registry";
 import { clothFill, type Fabric } from "./fabric";
-import { hem } from "./folds";
 import type { Kit, Piece, TailoredLayers } from "./types";
 
 /** One plain leg, a hand's breadth of it past a long gown. */
@@ -60,16 +59,12 @@ export const seatOf = (
   dir: RedesignView,
   cloth: Fabric,
   bottom = 164,
-  /** Behind, their waist cut to dip under the root of a tail. */
-  waist?: readonly Pt[],
 ) => {
   const [from, to] = dir === "left" ? [72, 131] : [70, 130];
-  const top = waist ? smooth(waist, false) : `M${from} 146H${to}`;
   return k.form(
-    `${top}V${bottom}Q${(from + to) / 2} ${bottom + 12} ${from + 1} ${bottom}Z`,
+    `M${from} 146H${to}V${bottom}Q${(from + to) / 2} ${bottom + 12} ${from + 1} ${bottom}Z`,
     clothFill(k, "seat", cloth, [70, 156, 132, 164]),
-    flat("M60 140H140V180H60Z", cloth.deep, 0.55) +
-      (waist ? hem(top, cloth, cloth.base, cloth.light, 1.6) : ""),
-    { outline: waist ? top : "" },
+    flat("M60 140H140V180H60Z", cloth.deep, 0.55),
+    { outline: "" },
   );
 };

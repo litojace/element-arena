@@ -1,10 +1,7 @@
-import { line, type Pt } from "../../../../champion-redesign/kit";
+import { line } from "../../../../champion-redesign/kit";
 import { drape, sewn, type Drape } from "../../drape";
 import { fivePanelGown } from "../../five-panel-gown";
 import { hem } from "../../folds";
-import { withTailRoom } from "../../tail-room";
-import type { Kit } from "../../types";
-import type { RedesignView } from "../../../../champion-redesign/registry";
 import { BROWN, FIGURE, GOLD, INK, IVORY, SHADE } from "./cloth";
 import { sash } from "./sash";
 
@@ -30,25 +27,20 @@ const ROWS: readonly (readonly [down: number, round: readonly number[]])[] = [
   [134.4, [-0.72, 0, 0.66]],
   [152, [-0.78, -0.3, 0.2, 0.68]],
 ];
-/** Behind, the sash rises over the one in the middle. */
-const woven = (on: Drape, dir: RedesignView) =>
+const woven = (on: Drape) =>
   ROWS.flatMap(([v, round]) =>
-    round
-      .filter((u) => u !== 0 || dir !== "up")
-      .map((u) => sewn(medallion(), on.spot(u, v))),
+    round.map((u) => sewn(medallion(), on.spot(u, v))),
   ).join("");
 
-/** Front and back. */
-const ROUND =
-  "M84 106Q77 112 74 121Q70 132 69 142Q67.4 151 64.4 158.6Q82 164.4 100 164.4Q118 164.4 135.6 158.6Q132.6 151 131 142Q130 132 126 121Q123 112 116 106Z";
-const whole = fivePanelGown({
+export const gown = fivePanelGown({
   cloth: BROWN,
   under: IVORY,
   ink: INK,
   shade: SHADE,
   hem: HEM + 3,
   cut: {
-    front: ROUND,
+    front:
+      "M84 106Q77 112 74 121Q70 132 69 142Q67.4 151 64.4 158.6Q82 164.4 100 164.4Q118 164.4 135.6 158.6Q132.6 151 131 142Q130 132 126 121Q123 112 116 106Z",
     side: "M86 106Q80 112 76.4 121.6Q72.8 132 72 142Q70.4 151 67.8 158.4Q84 164.4 101 164.4Q120 164.4 136.6 158.2Q133.2 151 131 142Q129.6 131 123 120.6Q119 112 113 106Z",
   },
   on: {
@@ -99,7 +91,7 @@ const whole = fivePanelGown({
     ],
   },
   worn: (k, on, dir) =>
-    woven(on, dir) +
+    woven(on) +
     hem(on.level(HEM - 0.6), BROWN, BROWN.base, FIGURE, 1.7) +
     sash(k, on, dir),
   closed: { metal: GOLD, ink: INK, shade: BROWN.deep },
@@ -111,23 +103,3 @@ const whole = fivePanelGown({
     [71.4, 153.4],
   ],
 });
-
-/** Cut shorter behind, in one soft curve from hip to hip over the tail. */
-const BACK: readonly Pt[] = [
-  [62, 158],
-  [74, 152.4],
-  [86, 146.4],
-  [100, 143.6],
-  [114, 147.4],
-  [126, 154],
-  [138, 158],
-];
-export const gown = (k: Kit, dir: RedesignView) =>
-  dir === "up"
-    ? withTailRoom(k, whole(k, dir), {
-        shape: ROUND,
-        edge: BACK,
-        cloth: BROWN,
-        turned: { base: BROWN.base, light: FIGURE },
-      })
-    : whole(k, dir);
