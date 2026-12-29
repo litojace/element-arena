@@ -166,7 +166,7 @@ function paintCloth(covered: Covered, box: Omit<Picture, "canvas">) {
   return canvas;
 }
 
-export function blanket(at: Place, covered: Covered, layer = 0): Thing {
+function paintBlanket(covered: Covered): Picture {
   const { from, to, bodies, peeps = [] } = covered,
     room = 16,
     high = Math.max(...bodies.map(({ up }) => up)),
@@ -205,7 +205,15 @@ export function blanket(at: Place, covered: Covered, layer = 0): Thing {
   c.strokeStyle = INK;
   c.lineWidth = 1.6;
   c.stroke(all);
+  return { canvas, ...box };
+}
+/** Painted once, when it is first seen: a clip's moments are also asked for
+ *  only to look at their faces (clips/named-faces.ts). */
+export function blanket(at: Place, covered: Covered, layer = 0): Thing {
+  let painted: Picture | undefined;
   return (lens) => [
-    upright(lens, { canvas, ...box }, { at, layer, foot: HEM_LOW }),
+    upright(lens, (painted ??= paintBlanket(covered)), {
+      ...{ at, layer, foot: HEM_LOW },
+    }),
   ];
 }
