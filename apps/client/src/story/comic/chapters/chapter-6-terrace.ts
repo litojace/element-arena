@@ -174,7 +174,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               line: "story.ch6.terrace.snuffIt",
               left: 46,
               right: 4,
-              top: 21,
+              top: 24,
               at: 1700,
             },
           ],
