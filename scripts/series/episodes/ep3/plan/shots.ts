@@ -1,0 +1,664 @@
+/**
+ * Episode 3's shots in order. A shot lasts as long as its lines and the quiet
+ * round them; print-plan.mts reads the lines' real lengths. Places are the
+ * ones of ../roof-map.ts.
+ */
+/** facing: from the front, at the parapet · along: past the right end, down
+ *  the roof to the elevator · close: from the front, near. */
+export type Camera = "facing" | "along" | "close" | "card";
+export type Light =
+  "neon" | "white-out" | "going-dark" | "flame" | "dawn" | "card";
+/** What the Blender puppet works out before it is drawn. */
+export type Pose =
+  | "flies-backward"
+  | "crawls"
+  | "keyhole"
+  | "hangs-on-tail"
+  | "run-on-the-spot"
+  | "ghost-cocoa"
+  | "huddle"
+  | "sits-box-between"
+  | "asleep-on-tail"
+  | "gives-the-box"
+  | "arm-palm-up"
+  | "arms-round-tank";
+export interface Shot {
+  part: string;
+  /** A name for it, where the plan speaks of it: numbers move. */
+  key?: string;
+  from: Camera;
+  /** What it stands before: the middle of the picture, along the roof. */
+  at: number;
+  /** How many units of the roof the picture is wide, at the subject. */
+  wide: number;
+  /** What happens, at a glance. */
+  shows: string;
+  /** Who is in the picture, and where in it. */
+  frame: string;
+  /** What the eye must find first. */
+  subject: string;
+  light: Light;
+  sound: string;
+  pose?: Pose;
+  /** Files of episode-3/order-final.json, without folder and ending. */
+  lines?: readonly string[];
+  /** It says a line that another shot says too, as the script asks. */
+  again?: boolean;
+  /** Seconds without words: action, looks, breaths. */
+  quiet: number;
+}
+const inPart = (
+  part: string,
+  light: Light,
+  shots: readonly (Omit<Shot, "part" | "light"> & { light?: Light })[],
+): Shot[] => shots.map((shot) => ({ part, light, ...shot }));
+
+export const SHOTS: readonly Shot[] = [
+  ...inPart("Cold open", "neon", [
+    {
+      ...{ key: "cold-open", from: "facing", at: 5.6, wide: 3.4 },
+      shows:
+        "Voltkit, hugging the box, is yanked backward by the taut blue wire into the striped tail: THUNK",
+      frame:
+        "Whole from the first frame: Voltkit left of the middle, Coilemur right with its tail toward us; the cat small, far left",
+      subject: "Voltkit's open mouth",
+      sound: "Rain, neon hum; the wire sings; whoosh; THUNK in fur",
+      pose: "flies-backward",
+      lines: ["ep3-01-coilemur"],
+      quiet: 1.5,
+    },
+    {
+      ...{ from: "card", at: 0, wide: 0, light: "card" },
+      shows: "Red stamp: DO NOT OPEN · EPISODE 3",
+      ...{ frame: "The stamp alone", subject: "The stamp" },
+      sound: "The stamp",
+      quiet: 1,
+    },
+  ]),
+  ...inPart("Forty floors", "neon", [
+    {
+      ...{ key: "whole-roof", from: "facing", at: -3.4, wide: 7 },
+      shows:
+        "The roof in the rain under the neon cat; the stairs' door bangs open, Voltkit hops out, box 8 on its head",
+      frame:
+        "Stairs' house left, cat and RAMEN above, tank at the right edge; Voltkit left of the middle",
+      subject: "Voltkit in the lit doorway",
+      sound: "Rain, city far below; the door bangs; the walking tune, tired",
+      quiet: 1.9,
+    },
+    {
+      ...{ from: "close", at: -4.7, wide: 2.3 },
+      shows: "Pyranda crawls out flat on its belly, dragging the bag",
+      frame:
+        "Pyranda along the foot of the picture, whole; Voltkit's legs stay out: it bounces beside it, whole",
+      subject: "Pyranda's face, tongue out",
+      sound: "The bag drags, four pulls",
+      pose: "crawls",
+      lines: ["ep3-02-pyranda"],
+      quiet: 0.35,
+    },
+    {
+      ...{ key: "dark-stairs", from: "close", at: -5, wide: 2 },
+      shows:
+        "Past Pyranda's shoulder: steps going down into black; far below, a drip",
+      frame: "Pyranda from behind, right; the open door left",
+      subject: "The black at the foot of the steps",
+      sound: "The stairwell's hollow air; one drip; the tune thins to one note",
+      lines: ["ep3-n1-pyranda-follow"],
+      quiet: 0.7,
+    },
+    {
+      ...{ from: "close", at: -4.4, wide: 2.2 },
+      shows: "Voltkit answers without turning round",
+      frame: "Voltkit right, facing us; Pyranda left, on its knees",
+      subject: "Voltkit's grin",
+      sound: "Rain",
+      lines: ["ep3-n2-voltkit-forty"],
+      quiet: 0.35,
+    },
+    {
+      ...{ from: "close", at: -4.7, wide: 1.8 },
+      shows: "Pyranda looks at the stairs, at Voltkit, at its shaking legs",
+      frame: "Pyranda in the middle, the dark doorway behind it",
+      subject: "Pyranda's eyes",
+      sound: "Nothing but rain before the line",
+      lines: ["ep3-n3-pyranda-we-did"],
+      quiet: 0.7,
+    },
+    {
+      ...{ from: "close", at: -4.4, wide: 2.2 },
+      shows: "The grin holds too long; Voltkit's hip shuts the stairs' door",
+      frame: "Voltkit before the door, Pyranda right",
+      subject: "The hip on the door",
+      sound: "The door clicks shut",
+      quiet: 1.1,
+    },
+    {
+      ...{ key: "keyhole", from: "close", at: 8.2, wide: 2.4 },
+      shows: "At the iron door: Voltkit leans to the keyhole, one eye shut",
+      frame: "The door right, bell beside it; Voltkit left, box on its head",
+      subject: "Voltkit's eye at the keyhole",
+      sound: "The tune tries again; keyhole squeak",
+      pose: "keyhole",
+      lines: ["ep3-03-voltkit"],
+      quiet: 0.3,
+    },
+    {
+      ...{ key: "elevator-opens", from: "along", at: -7.6, wide: 3.6 },
+      shows:
+        "DING: both jump; the glass elevator opens, Mossloth stands in it, bone-dry, and takes one slow step",
+      frame:
+        "The lit elevator in the middle, the stairs' house right of it; the two small, from behind, at the foot",
+      subject: "Mossloth in the light",
+      sound: "Elevator bell and doors; the tune stops; one slow step",
+      quiet: 2.2,
+    },
+    {
+      ...{ from: "close", at: 7.4, wide: 2.2 },
+      shows: "Pyranda, mitts in the air, dripping",
+      frame: "Pyranda in the middle, Voltkit behind it",
+      subject: "Pyranda's open mouth",
+      sound: "Rain",
+      lines: ["ep3-04-pyranda"],
+      quiet: 0.5,
+    },
+    {
+      ...{ from: "along", at: -7.2, wide: 1.9 },
+      shows: "Mossloth blinks once",
+      frame: "Mossloth in the middle, the glass behind it",
+      subject: "Mossloth's face",
+      sound: "Rain",
+      lines: ["ep3-05-mossloth"],
+      quiet: 0.3,
+    },
+  ]),
+  ...inPart("Visitors!", "neon", [
+    {
+      ...{ from: "close", at: 8.1, wide: 3 },
+      shows:
+        "Voltkit taps the bell; crash, scurry; the iron door swings open, Coilemur bounces out",
+      frame:
+        "Door right, Voltkit and Pyranda before it, Mossloth just arriving left",
+      subject: "Coilemur in the warm doorway",
+      sound: "Doorbell; clatter; feet; a toy-like, too happy tune",
+      quiet: 2,
+    },
+    {
+      ...{ from: "close", at: 8.7, wide: 1.8 },
+      shows: "Coilemur beams, tail wagging",
+      frame: "Coilemur in the middle, its tail beside it",
+      subject: "The huge shining eyes",
+      sound: "The happy tune",
+      lines: ["ep3-06-coilemur"],
+      quiet: 0.35,
+    },
+    {
+      ...{ key: "three-clinks", from: "close", at: 8.6, wide: 2.2 },
+      shows:
+        "Indoors, a bucket slides by itself and clinks onto the tail; an umbrella; a spoon",
+      frame: "The doorway fills the picture; tail left, Coilemur's back turned",
+      subject: "What slides to the tail",
+      sound: "Three clinks, three pitches",
+      quiet: 1.7,
+    },
+    {
+      ...{ from: "close", at: 7.6, wide: 2 },
+      shows: "Pyranda has followed each one, and swallows",
+      frame: "Pyranda in the middle, Voltkit's side at the left, whole",
+      subject: "Pyranda's worried eyes",
+      sound: "The tune goes on, alone",
+      lines: ["ep3-07-pyranda"],
+      quiet: 0.5,
+    },
+    {
+      ...{ from: "close", at: 8.7, wide: 1.8 },
+      shows: "Coilemur tilts its head; the tail starts to turn",
+      frame: "Coilemur in the middle",
+      subject: "The sweet, blank smile",
+      sound: "The tail begins to hum",
+      lines: ["ep3-08-coilemur"],
+      quiet: 0.35,
+    },
+    {
+      ...{ key: "electromagnet", from: "facing", at: 7.7, wide: 3.6 },
+      shows:
+        "The tail spins: the bell clunks on; the box leaves Voltkit's head, Voltkit grabs it and sails along: THUNK",
+      frame:
+        "Coilemur right, Voltkit crossing from the left, Pyranda and Mossloth left, watching",
+      subject: "The flying box",
+      sound: "Spin rising, nails rattle, four clunks, each lower; tune stops",
+      pose: "hangs-on-tail",
+      quiet: 1.8,
+    },
+    {
+      ...{ from: "close", at: 8, wide: 2 },
+      shows: "Feet kicking, one mitt clapped on its goggles",
+      frame: "Voltkit on the tail in the middle, Coilemur's face right",
+      subject: "Voltkit's face",
+      sound: "Rain",
+      pose: "hangs-on-tail",
+      lines: ["ep3-09-voltkit"],
+      quiet: 0.35,
+    },
+    {
+      ...{ from: "close", at: 8.4, wide: 2.1 },
+      shows: "Coilemur lifts both mitts: empty",
+      frame: "Coilemur right, Voltkit on the tail left",
+      subject: "Two empty mitts",
+      sound: "Half a second of nothing after the line",
+      lines: ["ep3-10-coilemur"],
+      quiet: 0.5,
+    },
+  ]),
+  ...inPart("Stay forever", "neon", [
+    {
+      ...{ from: "close", at: 8.1, wide: 2 },
+      shows: "The tail swings round with Voltkit on it; Coilemur reads the tag",
+      frame: "Coilemur right, box and tag in the middle, Voltkit left",
+      subject: "The tag",
+      sound: "Rain",
+      pose: "hangs-on-tail",
+      lines: ["ep3-11-coilemur"],
+      quiet: 0.35,
+    },
+    {
+      ...{ from: "close", at: 7.4, wide: 2 },
+      shows: "Pyranda, both mitts up",
+      frame: "Pyranda in the middle, Mossloth behind it, left",
+      subject: "Pyranda's mitts",
+      sound: "Rain",
+      lines: ["ep3-12-pyranda"],
+      quiet: 0.35,
+    },
+    {
+      ...{ from: "close", at: 8.7, wide: 1.6 },
+      shows: "Coilemur thinks. One beat. Two. Its whole face lights up",
+      frame: "Coilemur in the middle",
+      subject: "Its eyes",
+      sound: "Two beats of rain; then one high held note",
+      lines: ["ep3-13-coilemur"],
+      quiet: 1.2,
+    },
+    {
+      ...{ from: "close", at: 7.8, wide: 2.2 },
+      shows: "Voltkit and Pyranda look at each other; Voltkit mouths: Run.",
+      frame: "Pyranda left, Voltkit right, on the tail",
+      subject: "Voltkit's mouth",
+      sound: "tk",
+      quiet: 1.1,
+    },
+  ]),
+  ...inPart("Run, back. Run, back.", "neon", [
+    {
+      ...{ key: "run-1", from: "facing", at: 1.6, wide: 4.2 },
+      shows:
+        "Voltkit pops free and shoots off left; the wire snaps out by itself; the camera runs along past tank and cat",
+      frame:
+        "Voltkit whole, left of the middle, the wire behind it to the right; Pyranda and Mossloth are passed on the way",
+      subject: "Voltkit, box in both arms",
+      sound: "Theme at full speed; glide sparks; the wire pays out, higher",
+      quiet: 1.7,
+    },
+    {
+      ...{ key: "handle", from: "close", at: -4.5, wide: 1.9 },
+      shows: "A hair from the handle, running on the spot; the wire is taut",
+      frame: "The stairs' door left, Voltkit in the middle",
+      subject: "The gap between mitt and handle",
+      sound: "One note, climbing",
+      pose: "run-on-the-spot",
+      quiet: 1.2,
+    },
+    {
+      ...{ key: "back-1", from: "facing", at: 5.6, wide: 3.4 },
+      shows:
+        "TWANG: backward past the cat; THUNK; Coilemur pats its head dry (the cold open's own end)",
+      frame: "As in the cold open; Coilemur holds a towel",
+      subject: "Voltkit's flat face, then Coilemur's joy",
+      sound: "TWANG kills the theme; THUNK; towel",
+      pose: "flies-backward",
+      lines: ["ep3-01-coilemur"],
+      again: true,
+      quiet: 1.3,
+    },
+    {
+      ...{ key: "run-2", from: "facing", at: 1.7, wide: 3.6 },
+      shows: "The other way: round the tank and under the wet washing",
+      frame:
+        "The tank in the middle, washing behind it; Voltkit whole on its left, then behind",
+      subject: "Voltkit, box under one arm",
+      sound: "Theme; a wet flap",
+      quiet: 0.9,
+    },
+    {
+      ...{ key: "ghost", from: "close", at: 7.3, wide: 2.1 },
+      shows:
+        "TWANG: back as a small ghost in a sheet; one mitt sticks out and gets a steaming cocoa",
+      frame: "The ghost left, Coilemur right, both whole",
+      subject: "The cocoa in the one mitt",
+      sound: "TWANG kills the theme; the cup in the mitt",
+      pose: "ghost-cocoa",
+      lines: ["ep3-14-coilemur"],
+      quiet: 1.1,
+    },
+  ]),
+  ...inPart("Short circuit", "neon", [
+    {
+      ...{ from: "close", at: 7, wide: 2.6 },
+      shows:
+        "Pyranda strews Hot Coals; Coilemur hops from foot to foot in tears of joy, still tied to Voltkit",
+      frame: "Coilemur in the middle, the ghost left, Pyranda right",
+      subject: "Coilemur's hopping feet and beaming face",
+      sound: "Coals hiss; hops",
+      lines: ["ep3-15-coilemur"],
+      quiet: 0.35,
+    },
+    {
+      ...{ key: "run-3", from: "facing", at: -0.6, wide: 3.8 },
+      shows:
+        "Off with sheet and cocoa: along the parapet under the cat; the rail glows blue underfoot; it skids, looks down",
+      frame:
+        "The cat above, the city behind; Voltkit whole on the rail, in the middle",
+      subject: "Voltkit's feet on the blue rail",
+      sound: "Theme, faster still; the rail hums",
+      quiet: 1.3,
+    },
+    {
+      ...{ key: "zap", from: "close", at: -0.6, wide: 2.2 },
+      shows:
+        "ZAP: a round ball of fur, both toggles open; the box pops loose, off to the right",
+      frame: "The puffball in the middle, the cat's ring above it",
+      subject: "The puffball's two round eyes",
+      sound: "ZAP; fur: poof",
+      quiet: 0.7,
+    },
+    {
+      ...{ from: "close", at: 7, wide: 2.2 },
+      shows:
+        "Clunk: the box on the tail; TWANG: the puffball beside it; Coilemur puts a birthday hat on top",
+      frame: "Coilemur right, the puffball left, the box between on the tail",
+      subject: "The striped hat",
+      sound: "Clunk; TWANG; hat elastic",
+      quiet: 1.4,
+    },
+    {
+      ...{ key: "lance", from: "facing", at: 3.2, wide: 6.6 },
+      shows:
+        "Voltkit fires Static Lance at the wire: it runs into the tail and up in one arc into the cat; a white glow swells and fades",
+      frame: "The two at the right, the cat at the left, the arc between",
+      subject: "The arc",
+      light: "white-out",
+      sound: "The bolt; the hum swells",
+      quiet: 1.5,
+    },
+    {
+      ...{ key: "blackout", from: "facing", at: -0.9, wide: 7 },
+      shows:
+        "The cat goes black; RAMEN; OPEN 24H; the lamps; the house across; row after row to the horizon; then only rain",
+      frame: "Signs in the upper half, the city behind; the roof empty below",
+      subject: "The edge of the dark, going away from us",
+      light: "going-dark",
+      sound: "The neon hum dies; a deep clack a row, further and further",
+      quiet: 3,
+    },
+    {
+      ...{ from: "close", at: 7, wide: 1.8 },
+      shows: "A dim blue shape, the hat slipping sideways",
+      frame: "Voltkit in the middle; Coilemur an outline behind it",
+      subject: "Two eyes in the dark",
+      light: "going-dark",
+      sound: "Rain alone",
+      lines: ["ep3-16-voltkit"],
+      quiet: 0.4,
+    },
+  ]),
+  ...inPart("Five shadows", "flame", [
+    {
+      ...{ from: "facing", at: 6.1, wide: 3.4 },
+      shows:
+        "One warm light: the flame at Pyranda's tail tip; the four round it, the box in Coilemur's lap",
+      frame:
+        "Left to right: Mossloth standing behind, Voltkit, Coilemur, Pyranda; no leaves on Mossloth's back",
+      subject: "The small flame",
+      sound: "Rain, closer; one low note",
+      pose: "huddle",
+      quiet: 1.8,
+    },
+    {
+      ...{ key: "five-shadows", from: "facing", at: 5.75, wide: 5 },
+      shows:
+        "The wall alone: four big shadows sway; the fifth, high and apart at the left, does not",
+      frame: "Bricks only; all five shadows in the upper half",
+      subject: "The still one",
+      sound: "A second note, half a step off",
+      quiet: 1.5,
+    },
+    {
+      ...{ key: "drop", from: "facing", at: 6.1, wide: 3.4 },
+      shows:
+        "Something wet slides along the pipe overhead and stops; one thick drop falls in a puddle; three look up",
+      frame: "The four as before; the pipe at the top of the wall",
+      subject: "The drop, then three lifted faces",
+      sound: "Slither, right to left; it stops; the drop",
+      pose: "huddle",
+      quiet: 1.8,
+    },
+    {
+      ...{ from: "close", at: 6.5, wide: 1.7 },
+      shows: "Coilemur looks only at the box; its tail lies limp",
+      frame: "Coilemur in the middle, the box in its lap",
+      subject: "Coilemur's lowered eyes",
+      sound: "The note thins out under the line",
+      lines: ["ep3-17-coilemur"],
+      quiet: 0.4,
+    },
+    {
+      ...{ from: "close", at: 6, wide: 2.2 },
+      shows: "Nobody knows what to say; Voltkit scratches under the hat",
+      frame: "Voltkit in the middle, Pyranda right",
+      subject: "Voltkit's awkward look away",
+      sound: "Rain",
+      quiet: 1.1,
+    },
+  ]),
+  ...inPart("It said hi", "flame", [
+    {
+      ...{ key: "sits-down", from: "facing", at: 6.1, wide: 3 },
+      shows:
+        "Mossloth walks round and sits down beside Coilemur, its back to us for a moment: the two leaves are there again",
+      frame: "Mossloth passes in front, then left of Coilemur",
+      subject: "Mossloth settling",
+      sound: "Slow steps; no music; the box set down",
+      pose: "sits-box-between",
+      quiet: 2.2,
+    },
+    {
+      ...{ key: "knock", from: "close", at: 6, wide: 1.7 },
+      shows:
+        "KNOCK. KNOCK-KNOCK: only the plank at Mossloth's side; the lid never moves",
+      frame: "The box, 8 to us, between Mossloth left and Coilemur right",
+      subject: "The plank",
+      sound: "Half a second of nothing; the knocks; nothing",
+      pose: "sits-box-between",
+      quiet: 1.9,
+    },
+    {
+      ...{ from: "close", at: 6.1, wide: 1.9 },
+      shows: "Coilemur in awe; Mossloth shrugs with its eyes",
+      frame: "Mossloth left, the box, Coilemur right",
+      subject: "Coilemur's face, then Mossloth's",
+      sound: "Rain, softer",
+      lines: ["ep3-18-coilemur", "ep3-19-mossloth"],
+      quiet: 0.5,
+    },
+    {
+      ...{ from: "close", at: 6.7, wide: 2 },
+      shows:
+        "Pyranda scoots up, says a long goodbye to its biggest chestnut, and holds it out in both mitts",
+      frame: "Coilemur left, Pyranda right",
+      subject: "The chestnut",
+      sound: "Four warm plucked notes, in the rhythm of the knocks",
+      quiet: 2.2,
+    },
+    {
+      ...{ from: "facing", at: 6, wide: 3.2 },
+      shows: "Voltkit alone still stands, foot tapping: the stairs, the three",
+      frame: "Voltkit left, whole; the three sitting, right",
+      subject: "Voltkit's eyes, then its sigh",
+      sound: "The foot taps, stops",
+      lines: ["ep3-20-voltkit"],
+      quiet: 1.2,
+    },
+    {
+      ...{ key: "asleep", from: "facing", at: 6.1, wide: 3 },
+      shows:
+        "SMASH CUT: all asleep under one blanket; Voltkit hugs the tail; Pyranda on guard, bolt upright, eyes shut",
+      frame:
+        "Left to right: Mossloth, the box, Coilemur, Voltkit on the tail, Pyranda upright",
+      subject: "Pyranda's bubble",
+      sound: "Music box; two snores that answer each other; drips",
+      pose: "asleep-on-tail",
+      quiet: 2.4,
+    },
+  ]),
+  ...inPart("Number seven", "dawn", [
+    {
+      ...{ from: "facing", at: 5.2, wide: 5 },
+      shows: "Pale dawn; the city's lights come back row by row",
+      frame: "The sleepers small at the right, signs and city above",
+      subject: "The rows coming nearer",
+      sound: "First bird; clack, nearer and nearer",
+      quiet: 1.5,
+    },
+    {
+      ...{ key: "seven", from: "close", at: 6, wide: 1.6 },
+      shows: "The box between Coilemur and Mossloth: 7",
+      frame: "The box in the middle; Pyranda's face comes in above it",
+      subject: "The 7",
+      sound: "The bubble pops; the music box stops",
+      quiet: 1.4,
+    },
+    {
+      ...{ from: "close", at: 6.7, wide: 2 },
+      shows: "Pyranda, both mitts on its cheeks; Mossloth opens one eye",
+      frame: "Pyranda right, Mossloth left, the 7 between",
+      subject: "Pyranda's face, then the one eye",
+      sound: "Dawn",
+      lines: ["ep3-21-pyranda", "ep3-22-mossloth"],
+      quiet: 0.4,
+    },
+    {
+      ...{ from: "facing", at: 7, wide: 3 },
+      shows:
+        "Coilemur breathes in and shakes its tail once: bucket, umbrella, spoon, bell tumble down",
+      frame: "Coilemur in the middle, Voltkit left, all standing",
+      subject: "The falling things",
+      sound: "Four things clatter",
+      quiet: 1.4,
+    },
+    {
+      ...{ from: "close", at: 7, wide: 2 },
+      shows: "It hands the box back, smiling, eyes wet",
+      frame: "Voltkit left, the box between, Coilemur right",
+      subject: "Coilemur's wet eyes",
+      sound: "The warm notes again",
+      pose: "gives-the-box",
+      lines: ["ep3-23-coilemur"],
+      quiet: 0.3,
+    },
+    {
+      ...{ from: "close", at: 6.7, wide: 1.9 },
+      shows: "Voltkit looks at the crumpled hat, and puts it back on",
+      frame: "Voltkit in the middle, the box beside it",
+      subject: "The hat",
+      sound: "Hat elastic",
+      lines: ["ep3-24-voltkit"],
+      quiet: 0.8,
+    },
+    {
+      ...{ from: "close", at: 7.4, wide: 2.2 },
+      shows: "The striped tail shoots straight up like an exclamation point",
+      frame: "Coilemur in the middle, the whole tail over it",
+      subject: "The tail",
+      sound: "One bright note",
+      quiet: 0.7,
+    },
+  ]),
+  ...inPart("The second visitor", "dawn", [
+    {
+      ...{ from: "along", at: -7.6, wide: 3.4 },
+      shows:
+        "DING: Voltkit in the glass elevator with the 7 to us; all three wave; the cab sinks past the edge",
+      frame: "The three in the glass; Coilemur from behind, right, waving",
+      subject: "The 7 behind the glass",
+      sound: "Bell, doors, motor sinking; the goodbye phrase",
+      quiet: 2.5,
+    },
+    {
+      ...{ key: "badge", from: "close", at: 3.4, wide: 0.5 },
+      shows: "Clink: a metal staff badge on the tail's tip: an eye, eight arms",
+      frame: "The badge fills the picture",
+      subject: "The badge",
+      sound: "Clink; music dead",
+      quiet: 0.8,
+    },
+    {
+      ...{ key: "ink", from: "along", at: 1.3, wide: 3.2 },
+      shows:
+        "Coilemur turns; behind the tank, purple-black ink creeps over the wet floor",
+      frame: "Coilemur right, the tank in the middle, ink at its foot",
+      subject: "The ink's edge",
+      sound: "Ink spreading; the dark, held note",
+      quiet: 1.5,
+    },
+    {
+      ...{ key: "palm-up", from: "along", at: 1.3, wide: 2.6 },
+      shows:
+        "One pink eye opens; one long arm slides out, turns palm up, and waits a whole second",
+      frame: "The eye beside the tank, the arm along the floor to the right",
+      subject: "The open palm",
+      sound: "Only drips under the line",
+      pose: "arm-palm-up",
+      lines: ["ep3-25-shadopus"],
+      quiet: 2.2,
+    },
+    {
+      ...{ from: "close", at: 3.4, wide: 1.6 },
+      shows: "Coilemur: the arm, the eye. One beat. Two. The same smile",
+      frame: "Coilemur in the middle",
+      subject: "The smile coming",
+      sound: "Two beats; then the happy tune, much too loud",
+      lines: ["ep3-26-coilemur"],
+      quiet: 1.3,
+    },
+    {
+      ...{ key: "oh-no", from: "along", at: 1.3, wide: 3.2 },
+      shows:
+        "The tail spins up; keys jingle nearer; the eye snaps wide, eight arms clamp round the tank",
+      frame: "The tank in the middle, Coilemur right",
+      subject: "The wide pink eye",
+      sound: "Spin; keys; eight wet slaps",
+      pose: "arms-round-tank",
+      lines: ["ep3-27-shadopus"],
+      quiet: 1.5,
+    },
+    {
+      ...{ from: "along", at: -8.6, wide: 1.6 },
+      shows: "Close: the elevator going down, the 7 filling the glass",
+      frame: "The 7 in the upper half",
+      subject: "The 7",
+      sound: "The motor",
+      quiet: 0.8,
+    },
+    {
+      ...{ key: "freeze", from: "along", at: 0.6, wide: 4.4 },
+      shows:
+        "Wide freeze; one at a time: Did you see it? · Count again. · PART 4 →",
+      frame:
+        "Eight arms on the tank, Coilemur beaming right, the elevator a small lit box far behind",
+      subject: "The words, above y 1248",
+      sound: "The dark note; one hit a phrase; the last note hangs",
+      pose: "arms-round-tank",
+      quiet: 4.6,
+    },
+  ]),
+];

@@ -1,0 +1,121 @@
+# Episode 3, "Stuck on You": the shots
+
+Made by `print-plan.mts` from `shots.ts` and the recorded lines; don't edit it here.
+
+62 shots, 2:42.8 in all: 87.8 s of speech and 75.0 s without words. Longest allowed 2:55.0.
+
+Places are those of `../roof-map.ts` (map: [map.png](map.png)): x along the roof, one unit a champion's height. Cameras: **facing** looks at the parapet, **along** from past the right end down the roof to the elevator, **close** is facing, near.
+
+**For the Blender puppet first** (12 poses): flies-backward (shot 1, 27) · crawls (shot 4) · keyhole (shot 9) · hangs-on-tail (shot 18, 19, 21) · run-on-the-spot (shot 26) · ghost-cocoa (shot 29) · huddle (shot 37, 39) · sits-box-between (shot 42, 43) · asleep-on-tail (shot 47) · gives-the-box (shot 52) · arm-palm-up (shot 58) · arms-round-tank (shot 60, 62)
+
+## 0:00.0 · Cold open
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 1 | 0:00.0–0:03.0 | facing, x 5.6, 3.4 wide | Voltkit, hugging the box, is yanked backward by the taut blue wire into the striped tail: THUNK | Whole from the first frame: Voltkit left of the middle, Coilemur right with its tail toward us; the cat small, far left | Voltkit's open mouth | neon | Rain, neon hum; the wire sings; whoosh; THUNK in fur | **Coilemur:** You're back! | flies-backward |
+| 2 | 0:03.0–0:04.0 | card | Red stamp: DO NOT OPEN · EPISODE 3 | The stamp alone | The stamp | card | The stamp |  |  |
+
+## 0:04.0 · Forty floors
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 3 | 0:04.0–0:05.9 | facing, x -3.4, 7 wide | The roof in the rain under the neon cat; the stairs' door bangs open, Voltkit hops out, box 8 on its head | Stairs' house left, cat and RAMEN above, tank at the right edge; Voltkit left of the middle | Voltkit in the lit doorway | neon | Rain, city far below; the door bangs; the walking tune, tired |  |  |
+| 4 | 0:05.9–0:10.9 | close, x -4.7, 2.3 wide | Pyranda crawls out flat on its belly, dragging the bag | Pyranda along the foot of the picture, whole; Voltkit's legs stay out: it bounces beside it, whole | Pyranda's face, tongue out | neon | The bag drags, four pulls | **Pyranda:** Forty... floors... | crawls |
+| 5 | 0:10.9–0:15.3 | close, x -5, 2 wide | Past Pyranda's shoulder: steps going down into black; far below, a drip | Pyranda from behind, right; the open door left | The black at the foot of the steps | neon | The stairwell's hollow air; one drip; the tune thins to one note | **Pyranda:** Did it… follow us? |  |
+| 6 | 0:15.3–0:20.0 | close, x -4.4, 2.2 wide | Voltkit answers without turning round | Voltkit right, facing us; Pyranda left, on its knees | Voltkit's grin | neon | Rain | **Voltkit:** Up forty floors? Nobody climbs forty floors! |  |
+| 7 | 0:20.0–0:22.3 | close, x -4.7, 1.8 wide | Pyranda looks at the stairs, at Voltkit, at its shaking legs | Pyranda in the middle, the dark doorway behind it | Pyranda's eyes | neon | Nothing but rain before the line | **Pyranda:** …We did. |  |
+| 8 | 0:22.3–0:23.4 | close, x -4.4, 2.2 wide | The grin holds too long; Voltkit's hip shuts the stairs' door | Voltkit before the door, Pyranda right | The hip on the door | neon | The door clicks shut |  |  |
+| 9 | 0:23.4–0:27.6 | close, x 8.2, 2.4 wide | At the iron door: Voltkit leans to the keyhole, one eye shut | The door right, bell beside it; Voltkit left, box on its head | Voltkit's eye at the keyhole | neon | The tune tries again; keyhole squeak | **Voltkit:** Last door in the building. And... not an oven! | keyhole |
+| 10 | 0:27.6–0:29.8 | along, x -7.6, 3.6 wide | DING: both jump; the glass elevator opens, Mossloth stands in it, bone-dry, and takes one slow step | The lit elevator in the middle, the stairs' house right of it; the two small, from behind, at the foot | Mossloth in the light | neon | Elevator bell and doors; the tune stops; one slow step |  |  |
+| 11 | 0:29.8–0:32.1 | close, x 7.4, 2.2 wide | Pyranda, mitts in the air, dripping | Pyranda in the middle, Voltkit behind it | Pyranda's open mouth | neon | Rain | **Pyranda:** There was an ELEVATOR? |  |
+| 12 | 0:32.1–0:34.3 | along, x -7.2, 1.9 wide | Mossloth blinks once | Mossloth in the middle, the glass behind it | Mossloth's face | neon | Rain | **Mossloth:** ...Nobody asked. |  |
+
+## 0:34.3 · Visitors!
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 13 | 0:34.3–0:36.3 | close, x 8.1, 3 wide | Voltkit taps the bell; crash, scurry; the iron door swings open, Coilemur bounces out | Door right, Voltkit and Pyranda before it, Mossloth just arriving left | Coilemur in the warm doorway | neon | Doorbell; clatter; feet; a toy-like, too happy tune |  |  |
+| 14 | 0:36.3–0:40.2 | close, x 8.7, 1.8 wide | Coilemur beams, tail wagging | Coilemur in the middle, its tail beside it | The huge shining eyes | neon | The happy tune | **Coilemur:** Visitors! Nobody ever stays! |  |
+| 15 | 0:40.2–0:41.9 | close, x 8.6, 2.2 wide | Indoors, a bucket slides by itself and clinks onto the tail; an umbrella; a spoon | The doorway fills the picture; tail left, Coilemur's back turned | What slides to the tail | neon | Three clinks, three pitches |  |  |
+| 16 | 0:41.9–0:45.5 | close, x 7.6, 2 wide | Pyranda has followed each one, and swallows | Pyranda in the middle, Voltkit's side at the left, whole | Pyranda's worried eyes | neon | The tune goes on, alone | **Pyranda:** Um... why does nobody stay? |  |
+| 17 | 0:45.5–0:48.7 | close, x 8.7, 1.8 wide | Coilemur tilts its head; the tail starts to turn | Coilemur in the middle | The sweet, blank smile | neon | The tail begins to hum | **Coilemur:** No idea. Come closer! |  |
+| 18 | 0:48.7–0:50.5 | facing, x 7.7, 3.6 wide | The tail spins: the bell clunks on; the box leaves Voltkit's head, Voltkit grabs it and sails along: THUNK | Coilemur right, Voltkit crossing from the left, Pyranda and Mossloth left, watching | The flying box | neon | Spin rising, nails rattle, four clunks, each lower; tune stops |  | hangs-on-tail |
+| 19 | 0:50.5–0:52.5 | close, x 8, 2 wide | Feet kicking, one mitt clapped on its goggles | Voltkit on the tail in the middle, Coilemur's face right | Voltkit's face | neon | Rain | **Voltkit:** Let GO! | hangs-on-tail |
+| 20 | 0:52.5–0:56.4 | close, x 8.4, 2.1 wide | Coilemur lifts both mitts: empty | Coilemur right, Voltkit on the tail left | Two empty mitts | neon | Half a second of nothing after the line | **Coilemur:** I'm not holding you. We're just close. |  |
+
+## 0:56.4 · Stay forever
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 21 | 0:56.4–1:02.4 | close, x 8.1, 2 wide | The tail swings round with Voltkit on it; Coilemur reads the tag | Coilemur right, box and tag in the middle, Voltkit left | The tag | neon | Rain | **Coilemur:** "To the last door." That's me! So you gotta stay till I open it? | hangs-on-tail |
+| 22 | 1:02.4–1:04.9 | close, x 7.4, 2 wide | Pyranda, both mitts up | Pyranda in the middle, Mossloth behind it, left | Pyranda's mitts | neon | Rain | **Pyranda:** It says do not open. |  |
+| 23 | 1:04.9–1:09.3 | close, x 8.7, 1.6 wide | Coilemur thinks. One beat. Two. Its whole face lights up | Coilemur in the middle | Its eyes | neon | Two beats of rain; then one high held note | **Coilemur:** Then you'll stay... FOREVER! |  |
+| 24 | 1:09.3–1:10.4 | close, x 7.8, 2.2 wide | Voltkit and Pyranda look at each other; Voltkit mouths: Run. | Pyranda left, Voltkit right, on the tail | Voltkit's mouth | neon | tk |  |  |
+
+## 1:10.4 · Run, back. Run, back.
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 25 | 1:10.4–1:12.1 | facing, x 1.6, 4.2 wide | Voltkit pops free and shoots off left; the wire snaps out by itself; the camera runs along past tank and cat | Voltkit whole, left of the middle, the wire behind it to the right; Pyranda and Mossloth are passed on the way | Voltkit, box in both arms | neon | Theme at full speed; glide sparks; the wire pays out, higher |  |  |
+| 26 | 1:12.1–1:13.3 | close, x -4.5, 1.9 wide | A hair from the handle, running on the spot; the wire is taut | The stairs' door left, Voltkit in the middle | The gap between mitt and handle | neon | One note, climbing |  | run-on-the-spot |
+| 27 | 1:13.3–1:16.1 | facing, x 5.6, 3.4 wide | TWANG: backward past the cat; THUNK; Coilemur pats its head dry (the cold open's own end) | As in the cold open; Coilemur holds a towel | Voltkit's flat face, then Coilemur's joy | neon | TWANG kills the theme; THUNK; towel | **Coilemur:** You're back! | flies-backward |
+| 28 | 1:16.1–1:17.0 | facing, x 1.7, 3.6 wide | The other way: round the tank and under the wet washing | The tank in the middle, washing behind it; Voltkit whole on its left, then behind | Voltkit, box under one arm | neon | Theme; a wet flap |  |  |
+| 29 | 1:17.0–1:20.0 | close, x 7.3, 2.1 wide | TWANG: back as a small ghost in a sheet; one mitt sticks out and gets a steaming cocoa | The ghost left, Coilemur right, both whole | The cocoa in the one mitt | neon | TWANG kills the theme; the cup in the mitt | **Coilemur:** You came BACK! | ghost-cocoa |
+
+## 1:20.0 · Short circuit
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 30 | 1:20.0–1:26.4 | close, x 7, 2.6 wide | Pyranda strews Hot Coals; Coilemur hops from foot to foot in tears of joy, still tied to Voltkit | Coilemur in the middle, the ghost left, Pyranda right | Coilemur's hopping feet and beaming face | neon | Coals hiss; hops | **Coilemur:** Ow! Ow! Best night ever! Ow! |  |
+| 31 | 1:26.4–1:27.7 | facing, x -0.6, 3.8 wide | Off with sheet and cocoa: along the parapet under the cat; the rail glows blue underfoot; it skids, looks down | The cat above, the city behind; Voltkit whole on the rail, in the middle | Voltkit's feet on the blue rail | neon | Theme, faster still; the rail hums |  |  |
+| 32 | 1:27.7–1:28.4 | close, x -0.6, 2.2 wide | ZAP: a round ball of fur, both toggles open; the box pops loose, off to the right | The puffball in the middle, the cat's ring above it | The puffball's two round eyes | neon | ZAP; fur: poof |  |  |
+| 33 | 1:28.4–1:29.8 | close, x 7, 2.2 wide | Clunk: the box on the tail; TWANG: the puffball beside it; Coilemur puts a birthday hat on top | Coilemur right, the puffball left, the box between on the tail | The striped hat | neon | Clunk; TWANG; hat elastic |  |  |
+| 34 | 1:29.8–1:31.3 | facing, x 3.2, 6.6 wide | Voltkit fires Static Lance at the wire: it runs into the tail and up in one arc into the cat; a white glow swells and fades | The two at the right, the cat at the left, the arc between | The arc | white-out | The bolt; the hum swells |  |  |
+| 35 | 1:31.3–1:34.3 | facing, x -0.9, 7 wide | The cat goes black; RAMEN; OPEN 24H; the lamps; the house across; row after row to the horizon; then only rain | Signs in the upper half, the city behind; the roof empty below | The edge of the dark, going away from us | going-dark | The neon hum dies; a deep clack a row, further and further |  |  |
+| 36 | 1:34.3–1:35.9 | close, x 7, 1.8 wide | A dim blue shape, the hat slipping sideways | Voltkit in the middle; Coilemur an outline behind it | Two eyes in the dark | going-dark | Rain alone | **Voltkit:** ...Oops. |  |
+
+## 1:35.9 · Five shadows
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 37 | 1:35.9–1:37.7 | facing, x 6.1, 3.4 wide | One warm light: the flame at Pyranda's tail tip; the four round it, the box in Coilemur's lap | Left to right: Mossloth standing behind, Voltkit, Coilemur, Pyranda; no leaves on Mossloth's back | The small flame | flame | Rain, closer; one low note |  | huddle |
+| 38 | 1:37.7–1:39.2 | facing, x 5.75, 5 wide | The wall alone: four big shadows sway; the fifth, high and apart at the left, does not | Bricks only; all five shadows in the upper half | The still one | flame | A second note, half a step off |  |  |
+| 39 | 1:39.2–1:41.0 | facing, x 6.1, 3.4 wide | Something wet slides along the pipe overhead and stops; one thick drop falls in a puddle; three look up | The four as before; the pipe at the top of the wall | The drop, then three lifted faces | flame | Slither, right to left; it stops; the drop |  | huddle |
+| 40 | 1:41.0–1:44.9 | close, x 6.5, 1.7 wide | Coilemur looks only at the box; its tail lies limp | Coilemur in the middle, the box in its lap | Coilemur's lowered eyes | flame | The note thins out under the line | **Coilemur:** You're gonna leave now. Everybody does. |  |
+| 41 | 1:44.9–1:46.0 | close, x 6, 2.2 wide | Nobody knows what to say; Voltkit scratches under the hat | Voltkit in the middle, Pyranda right | Voltkit's awkward look away | flame | Rain |  |  |
+
+## 1:46.0 · It said hi
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 42 | 1:46.0–1:48.2 | facing, x 6.1, 3 wide | Mossloth walks round and sits down beside Coilemur, its back to us for a moment: the two leaves are there again | Mossloth passes in front, then left of Coilemur | Mossloth settling | flame | Slow steps; no music; the box set down |  | sits-box-between |
+| 43 | 1:48.2–1:50.1 | close, x 6, 1.7 wide | KNOCK. KNOCK-KNOCK: only the plank at Mossloth's side; the lid never moves | The box, 8 to us, between Mossloth left and Coilemur right | The plank | flame | Half a second of nothing; the knocks; nothing |  | sits-box-between |
+| 44 | 1:50.1–1:54.6 | close, x 6.1, 1.9 wide | Coilemur in awe; Mossloth shrugs with its eyes | Mossloth left, the box, Coilemur right | Coilemur's face, then Mossloth's | flame | Rain, softer | **Coilemur:** ...Did it just say hi?<br>**Mossloth:** ...It does that. |  |
+| 45 | 1:54.6–1:56.8 | close, x 6.7, 2 wide | Pyranda scoots up, says a long goodbye to its biggest chestnut, and holds it out in both mitts | Coilemur left, Pyranda right | The chestnut | flame | Four warm plucked notes, in the rhythm of the knocks |  |  |
+| 46 | 1:56.8–1:59.9 | facing, x 6, 3.2 wide | Voltkit alone still stands, foot tapping: the stairs, the three | Voltkit left, whole; the three sitting, right | Voltkit's eyes, then its sigh | flame | The foot taps, stops | **Voltkit:** ...Five minutes. |  |
+| 47 | 1:59.9–2:02.3 | facing, x 6.1, 3 wide | SMASH CUT: all asleep under one blanket; Voltkit hugs the tail; Pyranda on guard, bolt upright, eyes shut | Left to right: Mossloth, the box, Coilemur, Voltkit on the tail, Pyranda upright | Pyranda's bubble | flame | Music box; two snores that answer each other; drips |  | asleep-on-tail |
+
+## 2:02.3 · Number seven
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 48 | 2:02.3–2:03.8 | facing, x 5.2, 5 wide | Pale dawn; the city's lights come back row by row | The sleepers small at the right, signs and city above | The rows coming nearer | dawn | First bird; clack, nearer and nearer |  |  |
+| 49 | 2:03.8–2:05.2 | close, x 6, 1.6 wide | The box between Coilemur and Mossloth: 7 | The box in the middle; Pyranda's face comes in above it | The 7 | dawn | The bubble pops; the music box stops |  |  |
+| 50 | 2:05.2–2:11.5 | close, x 6.7, 2 wide | Pyranda, both mitts on its cheeks; Mossloth opens one eye | Pyranda right, Mossloth left, the 7 between | Pyranda's face, then the one eye | dawn | Dawn | **Pyranda:** I watched it ALL night. I blinked once!<br>**Mossloth:** ...Long blink. |  |
+| 51 | 2:11.5–2:12.9 | facing, x 7, 3 wide | Coilemur breathes in and shakes its tail once: bucket, umbrella, spoon, bell tumble down | Coilemur in the middle, Voltkit left, all standing | The falling things | dawn | Four things clatter |  |  |
+| 52 | 2:12.9–2:16.2 | close, x 7, 2 wide | It hands the box back, smiling, eyes wet | Voltkit left, the box between, Coilemur right | Coilemur's wet eyes | dawn | The warm notes again | **Coilemur:** Come back, okay? | gives-the-box |
+| 53 | 2:16.2–2:19.8 | close, x 6.7, 1.9 wide | Voltkit looks at the crumpled hat, and puts it back on | Voltkit in the middle, the box beside it | The hat | dawn | Hat elastic | **Voltkit:** Next time... ten minutes. |  |
+| 54 | 2:19.8–2:20.5 | close, x 7.4, 2.2 wide | The striped tail shoots straight up like an exclamation point | Coilemur in the middle, the whole tail over it | The tail | dawn | One bright note |  |  |
+
+## 2:20.5 · The second visitor
+
+| # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
+| - | - | - | - | - | - | - | - | - | - |
+| 55 | 2:20.5–2:23.0 | along, x -7.6, 3.4 wide | DING: Voltkit in the glass elevator with the 7 to us; all three wave; the cab sinks past the edge | The three in the glass; Coilemur from behind, right, waving | The 7 behind the glass | dawn | Bell, doors, motor sinking; the goodbye phrase |  |  |
+| 56 | 2:23.0–2:23.8 | close, x 3.4, 0.5 wide | Clink: a metal staff badge on the tail's tip: an eye, eight arms | The badge fills the picture | The badge | dawn | Clink; music dead |  |  |
+| 57 | 2:23.8–2:25.3 | along, x 1.3, 3.2 wide | Coilemur turns; behind the tank, purple-black ink creeps over the wet floor | Coilemur right, the tank in the middle, ink at its foot | The ink's edge | dawn | Ink spreading; the dark, held note |  |  |
+| 58 | 2:25.3–2:30.9 | along, x 1.3, 2.6 wide | One pink eye opens; one long arm slides out, turns palm up, and waits a whole second | The eye beside the tank, the arm along the floor to the right | The open palm | dawn | Only drips under the line | **Shadopus:** That's mine. And so is the box. | arm-palm-up |
+| 59 | 2:30.9–2:34.3 | close, x 3.4, 1.6 wide | Coilemur: the arm, the eye. One beat. Two. The same smile | Coilemur in the middle | The smile coming | dawn | Two beats; then the happy tune, much too loud | **Coilemur:** A VISITOR! |  |
+| 60 | 2:34.3–2:37.4 | along, x 1.3, 3.2 wide | The tail spins up; keys jingle nearer; the eye snaps wide, eight arms clamp round the tank | The tank in the middle, Coilemur right | The wide pink eye | dawn | Spin; keys; eight wet slaps | **Shadopus:** ...Oh, no. | arms-round-tank |
+| 61 | 2:37.4–2:38.2 | along, x -8.6, 1.6 wide | Close: the elevator going down, the 7 filling the glass | The 7 in the upper half | The 7 | dawn | The motor |  |  |
+| 62 | 2:38.2–2:42.8 | along, x 0.6, 4.4 wide | Wide freeze; one at a time: Did you see it? · Count again. · PART 4 → | Eight arms on the tank, Coilemur beaming right, the elevator a small lit box far behind | The words, above y 1248 | dawn | The dark note; one hit a phrase; the last note hangs |  | arms-round-tank |

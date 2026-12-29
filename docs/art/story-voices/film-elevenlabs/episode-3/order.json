@@ -1,0 +1,191 @@
+[
+ {
+  "file": "ep3-01-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "You're back!",
+  "prompt": "[overjoyed, beaming] You're back!",
+  "seconds": 1.49
+ },
+ {
+  "file": "ep3-02-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "Forty... floors...",
+  "prompt": "[wheezing, exhausted, out of breath] Forty... [gasps] floors...",
+  "seconds": 4.68
+ },
+ {
+  "file": "ep3-03-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "Last door in the building. And... not an oven!",
+  "prompt": "[proud] Last door in the building. [peeking, relieved] And... not an oven!",
+  "seconds": 3.89
+ },
+ {
+  "file": "ep3-04-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "There was an ELEVATOR?",
+  "prompt": "[stunned disbelief, voice cracking] There was an ELEVATOR?",
+  "seconds": 1.78
+ },
+ {
+  "file": "ep3-05-mossloth.mp3",
+  "who": "Mossloth",
+  "text": "...Nobody asked.",
+  "prompt": "[deadpan] [slow, unbothered] ...Nobody asked.",
+  "seconds": 1.88
+ },
+ {
+  "file": "ep3-06-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "Visitors! Nobody ever stays!",
+  "prompt": "[thrilled, squealing] Visitors! [happily] Nobody ever stays!",
+  "seconds": 3.55
+ },
+ {
+  "file": "ep3-07-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "Um... why does nobody stay?",
+  "prompt": "[hesitant, nervous] Um... why does nobody stay?",
+  "seconds": 3.11
+ },
+ {
+  "file": "ep3-08-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "No idea. Come closer!",
+  "prompt": "[bright, innocent] No idea. [sweetly, a little too eager] Come closer!",
+  "seconds": 2.85
+ },
+ {
+  "file": "ep3-09-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "Let GO!",
+  "prompt": "[struggling, panicked] Let GO!",
+  "seconds": 1.65
+ },
+ {
+  "file": "ep3-10-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "I'm not holding you. We're just close.",
+  "prompt": "[cheerful, sweet] I'm not holding you. [tender, blissful] We're just close.",
+  "seconds": 3.47
+ },
+ {
+  "file": "ep3-11-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "\"To the last door.\" That's me! So you gotta stay till I open it?",
+  "prompt": "[reading aloud] \"To the last door.\" [excited] That's me! [hopeful] So you gotta stay till I open it?",
+  "seconds": 5.56
+ },
+ {
+  "file": "ep3-12-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "It says do not open.",
+  "prompt": "[nervous, apologetic] It says do not open.",
+  "seconds": 2.19
+ },
+ {
+  "file": "ep3-13-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "Then you'll stay... FOREVER!",
+  "prompt": "[slow realization, awed] Then you'll stay... [ecstatic] FOREVER!",
+  "seconds": 3.24
+ },
+ {
+  "file": "ep3-14-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "You came BACK!",
+  "prompt": "[even happier, touched, squealing] You came BACK!",
+  "seconds": 1.88
+ },
+ {
+  "file": "ep3-15-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "Ow! Ow! Best night ever! Ow!",
+  "prompt": "[yelping, hopping] Ow! Ow! [laughing with joy] Best night ever! [yelps] Ow!",
+  "seconds": 6.03
+ },
+ {
+  "file": "ep3-16-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "...Oops.",
+  "prompt": "[tiny, guilty, high squeaky voice] ...Oops!",
+  "seconds": 1.2
+ },
+ {
+  "file": "ep3-17-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "You're gonna leave now. Everybody does.",
+  "prompt": "[sad, very small voice] You're gonna leave now. [resigned, soft] Everybody does.",
+  "seconds": 3.55
+ },
+ {
+  "file": "ep3-18-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "...Did it just say hi?",
+  "prompt": "[whispers] [in awe] ...Did it just say hi?",
+  "seconds": 2.27
+ },
+ {
+  "file": "ep3-19-mossloth.mp3",
+  "who": "Mossloth",
+  "text": "...It does that.",
+  "prompt": "[calm, fond] [slow] ...It does that.",
+  "seconds": 1.72
+ },
+ {
+  "file": "ep3-20-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "...Five minutes.",
+  "prompt": "[pouting, giving in, high-pitched, voice rising] ...Five minutes!",
+  "seconds": 1.91
+ },
+ {
+  "file": "ep3-21-pyranda.mp3",
+  "who": "Pyranda",
+  "text": "I watched it ALL night. I blinked once!",
+  "prompt": "[flustered, defensive] I watched it ALL night. [panicking] I blinked once!",
+  "seconds": 3.34
+ },
+ {
+  "file": "ep3-22-mossloth.mp3",
+  "who": "Mossloth",
+  "text": "...Long blink.",
+  "prompt": "[sleepy, dry] [slow] ...Long blink.",
+  "seconds": 2.51
+ },
+ {
+  "file": "ep3-23-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "Come back, okay?",
+  "prompt": "[brave smile, holding back tears] Come back, [softly] okay?",
+  "seconds": 3.0
+ },
+ {
+  "file": "ep3-24-voltkit.mp3",
+  "who": "Voltkit",
+  "text": "Next time... ten minutes.",
+  "prompt": "[warm, playful, light voice] Next time... [grinning] ten minutes.",
+  "seconds": 2.85
+ },
+ {
+  "file": "ep3-25-shadopus.mp3",
+  "who": "Shadopus",
+  "text": "That's mine. And so is the box.",
+  "prompt": "[deep, calm, very polite, very tired] That's mine. [patient] And so is the box.",
+  "seconds": 3.4
+ },
+ {
+  "file": "ep3-26-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "A VISITOR!",
+  "prompt": "[gasps] [ecstatic, squealing] A VISITOR!",
+  "seconds": 2.04
+ },
+ {
+  "file": "ep3-27-shadopus.mp3",
+  "who": "Shadopus",
+  "text": "...Oh, no.",
+  "prompt": "[quiet, weary dread, still polite] ...Oh, no.",
+  "seconds": 1.65
+ }
+]
