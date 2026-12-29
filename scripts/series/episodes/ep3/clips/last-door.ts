@@ -181,7 +181,6 @@ const VISITORS_CALL: Clip = {
         },
         {
           ...mossloth,
-          at: { ...mossloth.at, x: mossloth.at.x - 0.12 * (1 - ease(t, 0, 2)) },
           act: (s) => alive(s, t, 1.1, 1),
         },
       ],

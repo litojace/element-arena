@@ -51,5 +51,5 @@ export function asWorn({ canvas, x, y, w, h }: Picture): Picture {
 export const BACK_ON = { x: 4, turn: 20 } as const;
 export const hatOn = (
   hat: Picture,
-  where: { x?: number; turn?: number } = {},
+  where: { x?: number; up?: number; turn?: number } = {},
 ) => onItsHead(sinkIn(hat), { ...SITS, ...where });

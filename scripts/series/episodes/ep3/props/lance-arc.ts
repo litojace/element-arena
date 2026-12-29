@@ -20,8 +20,14 @@ const STROKES = [
 ] as const;
 type Spot = readonly [number, number];
 
-/** Both ends in one plane; `high`: how far it bows up over the line between. */
-export function lanceArc(from: Place, to: Place, high: number): Thing {
+/** Both ends in one plane; `high`: how far it bows up over the line between;
+ *  `strong`: 0 gone to 1 all of it, as it comes and fades. */
+export function lanceArc(
+  from: Place,
+  to: Place,
+  high: number,
+  strong = 1,
+): Thing {
   const x0 = Math.min(from.x, to.x),
     top = Math.max(from.up, to.up) + high,
     foot = Math.min(from.up, to.up),
@@ -60,7 +66,7 @@ export function lanceArc(from: Place, to: Place, high: number): Thing {
   c.lineCap = c.lineJoin = "round";
   const stroke = (spots: readonly Spot[], size: number) => {
     for (const [color, wide, alpha] of STROKES) {
-      c.globalAlpha = alpha;
+      c.globalAlpha = alpha * strong;
       c.strokeStyle = color;
       c.lineWidth = wide * size;
       c.beginPath();

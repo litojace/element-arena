@@ -261,7 +261,8 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
             slippedGoggles(0.34),
             onItsHead(towel, { x: 0, up: 0, turn: -4 }),
           ],
-          tail: { bends: [-10, -30, -50, -60, -40] },
+          // Up, clear of Coilemur's eye.
+          tail: { bends: [34, 44, 40, 20, -10] },
         }),
       ],
     }),

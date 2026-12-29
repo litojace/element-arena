@@ -49,7 +49,7 @@ const puffball = (look: Partial<Actor>): Actor => ({
 });
 
 /** Shot 30: under Coilemur's feet and before them. */
-const COALS: readonly Coal[] = [
+export const COALS: readonly Coal[] = [
   { x: 6.72, y: -0.32, up: 0, size: 8 },
   { x: 6.95, y: -0.1, up: 0, size: 9.5 },
   { x: 7.24, y: -0.28, up: 0, size: 8.5 },
@@ -57,13 +57,19 @@ const COALS: readonly Coal[] = [
   { x: 7.62, y: 0.2, up: 0, size: 7 },
   { x: 6.7, y: 0.18, up: 0, size: 7 },
 ];
+export const COALS_GLOW = coalLight({ x: 7.1, y: 0, up: 0 });
+/** Shot 30: the wire from Coilemur, on its hop, to the ghost. */
+export const TIED = [
+  { x: 6.72, y: -0.4, up: 0.42 },
+  { x: 6.36, y: -0.4, up: 0.4 },
+] as const;
 /** Shots 31 and 32. */
-const ON_RAIL = { x: -0.6, y: RAIL.y, up: RAIL_TALL } as const,
-  RAIL_LIGHT = {
-    at: { x: -0.6, y: RAIL.y + 0.5, up: 0.1 },
-    color: [0.1, 0.55, 1.1],
-    ...{ reach: 1.3, power: 0.9 },
-  } as const;
+const ON_RAIL = { x: -0.6, y: RAIL.y, up: RAIL_TALL } as const;
+export const RAIL_LIGHT = {
+  at: { x: -0.6, y: RAIL.y + 0.5, up: 0.1 },
+  color: [0.1, 0.55, 1.1],
+  ...{ reach: 1.3, power: 0.9 },
+} as const;
 const LIVE: Night = { ...NEON_NIGHT, rail: 1 };
 
 /** Shot 34: where the cat is seen from here, in the bolt's own plane. */
@@ -77,19 +83,20 @@ function catFromHere() {
     y: BOLT.y,
   };
 }
+/** From its tail, up into the cat. */
+export const BOLT_ENDS = [
+  { x: 4.62, y: BOLT.y, up: 0.4 },
+  catFromHere(),
+] as const;
 /** Shot 35, halfway: near us all is out, far away the rows still shine. */
 const GOING_DARK: Night = { ...BLACKOUT, rows: [0, 0, 0.45, 1, 1] };
 
 export const SHORT_CIRCUIT: readonly RoofShot[] = [
   {
     shot: 30,
-    lens: facing(7, 2.6, { y: -0.4, horizon: 560 }),
+    lens: facing(7, 2.7, { y: -0.4, horizon: 560 }),
     state: HOUSE_OPEN,
     staged: ({ metal, mug }) => {
-      const tied = [
-        { x: 6.72, y: -0.4, up: 0.42 },
-        { x: 6.36, y: -0.4, up: 0.4 },
-      ] as const;
       return {
         who: [
           coilemur(metal, {
@@ -110,8 +117,8 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
             arms: both(SIDE.farReaches, SIDE.points),
           },
         ],
-        things: [hotCoals(COALS), liveWire(tied[0], tied[1], 2)],
-        lights: [coalLight({ x: 7.1, y: 0, up: 0 }), wireLight(...tied)],
+        things: [hotCoals(COALS), liveWire(...TIED, 2)],
+        lights: [COALS_GLOW, wireLight(...TIED)],
       };
     },
   },
@@ -187,7 +194,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           arms: [arm("armL", FRONT.hip), arm("armR", FRONT.out)],
         }),
       ],
-      things: [lanceArc({ x: 4.62, y: BOLT.y, up: 0.4 }, catFromHere(), 0.7)],
+      things: [lanceArc(...BOLT_ENDS, 0.7)],
       lights: [
         {
           at: { x: 4.3, y: BOLT.y + 0.9, up: 1.2 },

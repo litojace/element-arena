@@ -7,6 +7,11 @@ import { KNEES_STILL_SHAKE } from "./knees-still-shake";
 import { LAST_DOOR_CLIPS } from "./last-door";
 import { UP_THE_STAIRS } from "./up-the-stairs";
 import { WHY_NOBODY_STAYS } from "./why-nobody-stays";
+import { BACK_AS_A_GHOST } from "./back-as-a-ghost";
+import { RUNS_CLIPS } from "./runs";
+import { SHORT_CIRCUIT_CLIPS } from "./short-circuit";
+import { TWANG_CLIPS } from "./twang";
+import { LIGHTS_OUT } from "./lights-out";
 import { GOODBYE } from "./goodbye";
 import { BADGE_CLINKS } from "./badge-clinks";
 import { SINKS_WITH_THE_7, THE_FREEZE } from "./count-again";
@@ -28,6 +33,11 @@ export const CLIPS: readonly Clip[] = [
   COME_CLOSER,
   ...STUCK,
   STAYS_FOREVER,
+  ...TWANG_CLIPS,
+  ...RUNS_CLIPS,
+  BACK_AS_A_GHOST,
+  ...SHORT_CIRCUIT_CLIPS,
+  ...LIGHTS_OUT,
   GOODBYE,
   BADGE_CLINKS,
   INK_CREEPS,

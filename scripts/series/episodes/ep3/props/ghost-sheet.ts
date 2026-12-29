@@ -4,6 +4,7 @@
  * the feet of whoever is under it.
  */
 import { bendArm, type ArmPose } from "../../../engine/arms";
+import { layArm } from "../../../engine/lay-arm";
 import { CM } from "../../ep2/kitchen/surfaces";
 import type { DrawsOn } from "../cast/roof-actors";
 import { penAt } from "./on-sheet";
@@ -113,6 +114,12 @@ export const throughSlit =
     c.clip(window);
     draws(on);
     c.restore();
+  };
+/** The paw that comes out, with nothing in it yet. */
+export const barePaw =
+  (pose: ArmPose): DrawsOn =>
+  ({ studio, arms, p }) => {
+    layArm(studio, arms, p, pose, { only: "forearm" });
   };
 /** Beyond all of it, in cm. */
 const FAR = 200;

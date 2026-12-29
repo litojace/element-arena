@@ -32,7 +32,7 @@ const runner = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
 /** The wire is hooked to its coat's back, so far behind it and so high. */
 const HOOKED = { behind: 0.22, up: 0.4 } as const;
 /** Pulled out of something beyond the picture, `long` to the right. */
-function wireOn({ at }: Pick<Actor, "at">, long: number, rises = 0) {
+export function wireOn({ at }: Pick<Actor, "at">, long: number, rises = 0) {
   const to = { ...at, x: at.x + HOOKED.behind, up: at.up + HOOKED.up },
     from = { x: to.x + long, y: at.y, up: to.up + rises };
   return {
