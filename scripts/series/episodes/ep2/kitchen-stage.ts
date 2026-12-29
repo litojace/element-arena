@@ -81,6 +81,7 @@ export async function createKitchenStage(
       drawGlows(
         ...([c, lighting, lens, evening] as const),
         1 - Math.max(0, ...seen.map(({ inWhite = 0 }) => inWhite)),
+        seen.map(({ at }) => at),
       );
       return { canvas, c };
     },

@@ -3,6 +3,7 @@
  * lamps, and the oven's fire. Each lamp can be dimmed by itself.
  */
 import type { createLighting } from "../../../engine/light";
+import { ease } from "../../../engine/time";
 import { BENCH, LAMPS, LAMP_HANGS, OVEN, WORK_LAMP } from "../kitchen-map";
 import { lands, type Lens, type Place } from "./lens";
 import type { Lit, RoomLight } from "./surfaces";
@@ -64,6 +65,24 @@ export const roomLight = (
   ],
 });
 
+/** Half a figure's head, and how high it is with its flame or ears. */
+const HEAD = { sure: 0.32, half: 0.7, high: 1.15 } as const;
+/** How much of what shines at `flame` is seen past those who stand before it:
+ *  1 all, 0 behind a head. No glow lies over the eyes of one in front. */
+export function seenPast(
+  lens: Lens,
+  flame: Place,
+  figures: readonly Place[],
+): number {
+  const it = lands(lens, flame);
+  return figures.reduce((seen, at) => {
+    const before = lands(lens, at),
+      up = flame.up - at.up;
+    if (before.far >= it.far || up < 0 || up > HEAD.high) return seen;
+    const aside = Math.abs(before.x - it.x) / before.size;
+    return Math.min(seen, ease(aside, HEAD.sure, HEAD.half));
+  }, 1);
+}
 /** The glow in the air round what shines, over the finished picture. */
 export function drawGlows(
   c: CanvasRenderingContext2D,
@@ -72,6 +91,8 @@ export function drawGlows(
   e: Evening,
   /** How much of them is seen through what is in the air, 0 to 1. */
   seen = 1,
+  /** Who may stand before the lamp on the bench. */
+  figures: readonly Place[] = [],
 ) {
   const glow = (
     place: Place,
@@ -90,5 +111,8 @@ export function drawGlows(
     glow(bulb, 0.15, [1, 0.95, 0.78], e.lamps[i]);
   });
   glow(MOUTH, 1.3, [1, 0.4, 0.14], e.fire * 0.4);
-  glow(FLAME, 0.4, [1, 0.8, 0.46], e.workLamp * 0.4);
+  glow(
+    ...([FLAME, 0.4, [1, 0.8, 0.46]] as const),
+    e.workLamp * 0.4 * seenPast(lens, FLAME, figures),
+  );
 }
