@@ -43,6 +43,7 @@ import {
   roundedBehind,
   staysFrom,
   type TailBehind,
+  middleOf,
 } from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -171,6 +172,8 @@ const ROOT = {
     [133.4, 159.6, 9.2],
   ],
 } as const;
+/** The middle of its tail from behind, root to tip. */
+export const COILEMUR_TAIL_BEHIND = middleOf(ROOT);
 const BEHIND: TailBehind = {
   stays: staysFrom(BUILD.tail.front, 2),
   outer: [

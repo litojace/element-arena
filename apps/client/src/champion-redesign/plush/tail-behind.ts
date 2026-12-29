@@ -52,6 +52,14 @@ export interface Rerooted {
   from: number;
   root: Spine;
 }
+/**
+ * The middle of the whole tail from root to tip, [x, y, half its width], for
+ * what bends the drawing along it (the story's films).
+ */
+export const middleOf = ({ own, from, root }: Rerooted): Spine => [
+  ...root,
+  ...own.slice(from),
+];
 /** How many places light and shade follow along a tail (`rail`). */
 const PLACES = 9;
 /** Along a line beside a tail's middle, `at` of its half width out. */

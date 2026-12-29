@@ -16,6 +16,7 @@ import {
   roundedBehind,
   staysFrom,
   type TailBehind,
+  middleOf,
 } from "./tail-behind";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_UNDER } from "./limb-motion";
@@ -243,6 +244,8 @@ const ROOT = {
     [134, 164.4, 7.6],
   ],
 } as const;
+/** The middle of its tail from behind, root to tip. */
+export const AURALYNX_TAIL_BEHIND = middleOf(ROOT);
 const BEHIND: TailBehind = {
   stays: staysFrom(AURALYNX_TAIL, 2),
   outer: [

@@ -18,7 +18,12 @@ import { bodyOf, furOf, glossyNose, headFrom, HEADS } from "./base";
 import type { Spine } from "./materials";
 import { blush, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
-import { drawnBehind, staysFrom, type TailBehind } from "./tail-behind";
+import {
+  drawnBehind,
+  staysFrom,
+  type TailBehind,
+  middleOf,
+} from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -225,6 +230,8 @@ const ROOT = {
     [143, 157, 10.4],
   ],
 } as const;
+/** The middle of its tail from behind, root to tip. */
+export const PANGROVE_TAIL_BEHIND = middleOf(ROOT);
 const BEHIND: TailBehind = {
   stays: staysFrom(TAIL, 2),
   outer: [

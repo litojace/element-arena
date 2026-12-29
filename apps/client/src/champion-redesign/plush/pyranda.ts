@@ -50,6 +50,7 @@ import {
   rootShade,
   staysFrom,
   type TailBehind,
+  middleOf,
 } from "./tail-behind";
 
 /**
@@ -179,6 +180,8 @@ const ROOT = {
     [134, 160.6, 16.4],
   ],
 } as const;
+/** The middle of its tail from behind, root to tip. */
+export const PYRANDA_TAIL_BEHIND = middleOf(ROOT);
 const BEHIND: TailBehind = {
   stays: staysFrom(BUILD.tail.front, 2),
   outer: [

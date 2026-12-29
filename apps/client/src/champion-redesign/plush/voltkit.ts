@@ -25,6 +25,7 @@ import {
   roundedBehind,
   staysFrom,
   type TailBehind,
+  middleOf,
 } from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -157,6 +158,8 @@ const ROOT = {
     [132, 162.4, 13.4],
   ],
 } as const;
+/** The middle of its tail from behind, root to tip. */
+export const VOLTKIT_TAIL_BEHIND = middleOf(ROOT);
 const BEHIND: TailBehind = {
   stays: staysFrom(VOLTKIT_TAIL, 2),
   outer: [
