@@ -2,6 +2,17 @@ import { t } from "../../i18n";
 import { enter, fadeIn, leave } from "../../ui/motion";
 import { boughtMarkup, type BoughtMoment } from "./bought-view";
 
+/** Wearing several pieces stopped after `worn` of them. */
+export class WearStopped extends Error {
+  constructor(
+    readonly worn: number,
+    cause: unknown,
+  ) {
+    super(`stopped with ${worn} on`, { cause });
+    this.name = "WearStopped";
+  }
+}
+
 /**
  * "It's yours!" (owner, 29 Dec 2026): what a purchase that went through
  * shows, with the item itself and a button that puts it on. One popup for
@@ -14,8 +25,11 @@ import { boughtMarkup, type BoughtMoment } from "./bought-view";
  * screen under it leaves Escape and outside taps to it.
  */
 export interface BoughtActions {
-  /** Puts it on; rejects if that failed (it can be pressed again). */
+  /** Puts it on; rejects if that failed, with WearStopped where some of it is
+   *  on (it can be pressed again). */
   wear(): Promise<void>;
+  /** Wearing it failed after the popup was closed: say so on the screen. */
+  missed(message: string): void;
   /** The drawing is on the page: bring it to life. Returns what ends that. */
   play?(modal: HTMLElement): () => void;
 }
@@ -62,9 +76,16 @@ export function openBought(
   const fail = (error: unknown) => {
     // The raw reason is for us; the player reads what it means for them.
     console.warn(`bought popup: couldn't wear "${moment.name}"`, error);
-    if (!open) return;
+    const said = moment.failed(error instanceof WearStopped ? error.worn : 0);
+    if (!open) {
+      // Closed while it was still dressing: the screen under it says so.
+      actions.missed(said);
+      return;
+    }
     const line = scrim.querySelector<HTMLElement>(".bought-failed")!;
-    line.textContent = moment.failed;
+    line.textContent = said;
+    // In the note's place, so a set's pictures keep their room.
+    scrim.querySelector<HTMLElement>(".bought-note")!.hidden = true;
     line.hidden = false;
     gold!.querySelector("span")!.textContent = t("fighters.tryAgain");
   };

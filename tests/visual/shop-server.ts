@@ -11,7 +11,8 @@ import {
  * /api/shop/equip and /api/raids/equip. It records every call in
  * window.__shop.calls, and its answers are what the screen must show (the
  * server owns money). Set window.__shop.refuse to make the next purchase fail
- * with that reason, window.__shop.refuseWear the next equip or pet walk (what
+ * with that reason, window.__shop.refuseWear the next equip or pet walk (or the one after
+ * window.__shop.refuseWearAfter more; what
  * was bought stays bought), and window.__shop.delay to hold /api/economy until
  * window.__shop.release() is called.
  *
@@ -78,7 +79,7 @@ export async function shopServer(page: Page, o: ShopServer = {}) {
     await route.fulfill({
       response,
       body: `${await response.text()}
-window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, titles: [], fresh: [], seenFails: false, calls: [], refuse: null, refuseWear: null, delay: false }, ${JSON.stringify(o)});
+window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, titles: [], fresh: [], seenFails: false, calls: [], refuse: null, refuseWear: null, refuseWearAfter: 0, delay: false }, ${JSON.stringify(o)});
 {
   const p = window.__shop.pets ?? {};
   const none = { adopted: false, trialUsed: false, powerUntil: null };
@@ -129,7 +130,7 @@ window.fetch = async (input, init) => {
     return Response.json({ economy: await shopEconomy() });
   }
   const wearing = ["/api/shop/equip", "/api/raids/equip", "/api/pets/choose"].includes(path);
-  if (wearing && s.refuseWear) { const error = s.refuseWear; s.refuseWear = null; s.calls.push(["refused", path]); return Response.json({ error }, { status: 400 }); }
+  if (wearing && s.refuseWear && !(s.refuseWearAfter-- > 0)) { const error = s.refuseWear; s.refuseWear = null; s.calls.push(["refused", path]); return Response.json({ error }, { status: 400 }); }
   if (path === "/api/shop/equip") {
     s.calls.push(["equip", body]);
     if (body.skin) { s.looks[body.champion] = { skin: body.skin, stage: body.stage ?? 1 }; s.cleared = s.cleared.filter((c) => c !== body.champion); }

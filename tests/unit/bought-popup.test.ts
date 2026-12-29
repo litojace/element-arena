@@ -81,10 +81,16 @@ describe("the bought popup", () => {
   });
 
   it("lays a full-roster set out as three rows without captions", () => {
-    const html = boughtMarkup(shopMoment(["hon-viet-skins"], view, data));
+    const moment = shopMoment(["hon-viet-skins"], view, data);
+    const html = boughtMarkup(moment);
+    expect(moment.failed(7)).toContain("7 of 18");
+    expect(moment.failed(0)).toContain("yours for good");
     expect(count(html, 'class="bought-piece"')).toBe(18);
     expect(html).toContain('class="bought-pieces is-wall" style="--columns:6"');
     expect(html).not.toContain("<small>");
+    // It dresses every champion, and says so before the press.
+    expect(html).toContain("Wear on all 18");
+    expect(html).not.toContain("Wear all<");
   });
 
   it("can be drawn for every look piece the Shop sells", () => {
@@ -112,7 +118,7 @@ describe("the bought popup", () => {
       note: "a & b",
       stage: { style: "", art: "" },
       pieces: [],
-      failed: "",
+      failed: () => "",
     };
     const html = boughtMarkup(m);
     expect(html).not.toContain("<b>x</b>");

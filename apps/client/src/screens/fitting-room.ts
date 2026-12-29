@@ -84,10 +84,19 @@ import { sellsCoins } from "../iap/coin-tab";
 import { founderState } from "../iap/founder-purchase";
 import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
-import { openBought, type BoughtHandle } from "./bought/bought-popup";
+import {
+  openBought,
+  type BoughtHandle,
+  WearStopped,
+} from "./bought/bought-popup";
 import { playFighter, playPet } from "./bought/bought-stages";
 import type { BoughtMoment } from "./bought/bought-view";
-import { boughtItems, petMoment, shopMoment } from "./bought/shop-moments";
+import {
+  boughtItems,
+  petMoment,
+  shopMoment,
+  wornWords,
+} from "./bought/shop-moments";
 import "./fitting-room.css";
 
 /**
@@ -786,10 +795,17 @@ export function openFittingRoom(
   ) => {
     popup = openBought(moment, {
       async wear() {
-        const message = await wear();
-        if (closed) return;
-        render();
-        say(message);
+        let said: string | undefined;
+        try {
+          said = await wear();
+        } finally {
+          // Even where it stopped halfway: what is on now shows.
+          if (!closed) render();
+        }
+        if (!closed) say(said);
+      },
+      missed: (message) => {
+        if (!closed) say(message, true);
       },
       play(modal) {
         const stop = play(modal);
@@ -806,18 +822,19 @@ export function openFittingRoom(
   /** Items, sets or a cart bought in the Shop; none (it failed): no popup. */
   const showBought = (ids: readonly string[]) => {
     if (!ids.length || closed) return;
-    const left = boughtItems(ids),
-      many = left.length > 1,
-      [first] = left;
+    const items = boughtItems(ids),
+      left = [...items];
     celebrate(
       shopMoment(ids, view, data()),
       async () => {
         // Pressed again after a failure: only what isn't on yet.
         while (left.length) {
-          await equip(left[0]);
+          await equip(left[0]).catch((error) => {
+            throw new WearStopped(items.length - left.length, error);
+          });
           left.shift();
         }
-        return many ? tr("fighters.bought.worn") : equippedLine(first);
+        return items.length > 1 ? wornWords(items) : equippedLine(items[0]);
       },
       (modal) => playFighter(modal, preview),
     );

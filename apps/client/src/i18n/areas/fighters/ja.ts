@@ -463,6 +463,10 @@ const lines: Lines<typeof fighters> = {
   "fighters.bought.heading": "ゲットしたよ！",
   "fighters.bought.wear": "いま着る",
   "fighters.bought.wearAll": "全部着る",
+  "fighters.bought.wearEach": "{n}キャラ全員に",
+  "fighters.bought.wornEach": "{n}キャラ全員お着替え完了。最高のチーム！",
+  "fighters.bought.stopped":
+    "{total}キャラ中{n}キャラだけ着替えたよ。全部キミのもの。",
   "fighters.bought.ok": "オッケー",
   "fighters.bought.count": "新アイテム{n}個",
   "fighters.bought.worn": "全部着たよ。主役の見た目！",

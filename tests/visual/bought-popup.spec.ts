@@ -137,10 +137,10 @@ test("closing it any way leaves the item for later, still new, and the Shop as i
     const k = kind("skin");
     const errors = await openRich(page, k);
     const ways: [string, (page: Page) => Promise<unknown>][] = [
-      ["aura", (p) => p.click(".bought-close")],
+      ["frame", (p) => p.click(".bought-close")],
       ["entrance", (p) => p.mouse.click(8, 8)],
       ["victory", (p) => p.keyboard.press("Escape")],
-      ["frame", (p) => p.click(".bought-actions [data-bought-later]")],
+      ["aura", (p) => p.click(".bought-actions [data-bought-later]")],
     ];
     for (const [name, close] of ways) {
       const popup = await buy(page, kind(name));
@@ -152,9 +152,10 @@ test("closing it any way leaves the item for later, still new, and the Shop as i
         page.locator(`[data-fit-to-wardrobe="galaxy-${name}"]`),
       ).toBeVisible();
     }
+    // The live fighter is back on the room's own stage.
     await expect(
-      page.locator(".fit-room .shop-live-stage:not(.is-frame) canvas"),
-    ).toHaveCount(0); // (the frame's stage has none to show)
+      page.locator(".fit-stage > .shop-live-stage canvas"),
+    ).toBeVisible();
     expect(await worn(page)).toEqual([]);
     expect(await purchases(page)).toBe(ways.length);
     // Never looked at: what marks an item seen wasn't called for any.
@@ -188,6 +189,35 @@ test("wearing it fails: it is still theirs, the popup says so, and a second pres
     expect(await worn(page)).toEqual(k.wears);
     expect(await purchases(page)).toBe(1);
     expect(errors.filter((e) => !/400|couldn't wear/.test(e))).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("dressing all 18 stops cleanly, says how many are dressed, and goes on from there", async ({
+  browser,
+}, info) => {
+  test.setTimeout(150_000);
+  const { context, page } = await phone(browser);
+  try {
+    const k = kind("roster");
+    await openRich(page, k, { lang: "vi" });
+    const popup = await buy(page, k);
+    await expect(popup.locator("[data-bought-wear]")).toHaveText(/18/);
+    await page.evaluate(() => {
+      const shop = (window as any).__shop;
+      shop.refuseWear = "Offline";
+      shop.refuseWearAfter = 7;
+    });
+    await popup.locator("[data-bought-wear]").click();
+    await expect(popup.getByRole("alert")).toContainText("7/18");
+    expect(await worn(page)).toEqual(k.wears!.slice(0, 7));
+    await expectTidy(page, "stopped");
+    await expectMarksWhole(page, "stopped");
+    await snap(page, info, "bought-wear-stopped");
+    await wearBought(page);
+    // Nobody dressed twice.
+    expect(await worn(page)).toEqual(k.wears);
   } finally {
     await context.close();
   }

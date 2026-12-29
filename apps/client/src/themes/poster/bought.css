@@ -129,6 +129,7 @@
   color: var(--ui-dim);
   font-size: calc(13px * var(--k) * var(--text-scale, 1));
   line-height: 1.35;
+  text-wrap: pretty;
 }
 :root[data-ui="poster"] .bought-note > .ui-rarity {
   font-size: inherit;
@@ -139,7 +140,7 @@
   font-size: calc(13px * var(--k) * var(--text-scale, 1));
   line-height: 1.35;
 }
-:root[data-ui="poster"] .bought-failed[hidden] {
+:root[data-ui="poster"] :is(.bought-note, .bought-failed)[hidden] {
   display: none;
 }
 
@@ -169,6 +170,12 @@
   width: var(--piece);
   max-width: 100%;
   height: var(--piece);
+}
+/* With their kinds: every piece on the same tile, whatever it is. */
+:root[data-ui="poster"] .bought-pieces:not(.is-wall) .bought-piece-art {
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper) 9%, var(--ink-2));
 }
 :root[data-ui="poster"] .bought-piece-art > * {
   width: 100%;

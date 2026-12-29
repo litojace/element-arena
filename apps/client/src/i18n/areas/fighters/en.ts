@@ -474,6 +474,10 @@ export const fighters = {
   "fighters.bought.heading": "It's yours!",
   "fighters.bought.wear": "Wear it now",
   "fighters.bought.wearAll": "Wear all",
+  "fighters.bought.wearEach": "Wear on all {n}",
+  "fighters.bought.wornEach": "All {n} dressed up. What a squad!",
+  "fighters.bought.stopped":
+    "{n} of {total} dressed, and all still yours. Go again?",
   "fighters.bought.ok": "Got it",
   "fighters.bought.count": "{n} new items",
   "fighters.bought.worn": "All on. Main character look!",

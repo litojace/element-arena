@@ -461,6 +461,10 @@ const lines: Lines<typeof fighters> = {
   "fighters.bought.heading": "이제 내 거!",
   "fighters.bought.wear": "바로 입기",
   "fighters.bought.wearAll": "모두 입기",
+  "fighters.bought.wearEach": "{n}명 모두 입히기",
+  "fighters.bought.wornEach": "{n}명 모두 입었어요. 최강 스쿼드!",
+  "fighters.bought.stopped":
+    "{total}명 중 {n}명만 입었어요. 전부 내 거 맞아요.",
   "fighters.bought.ok": "좋아요",
   "fighters.bought.count": "새 아이템 {n}개",
   "fighters.bought.worn": "전부 입었어요. 오늘의 주인공!",

@@ -20,6 +20,22 @@ import {
 import { PET_POWER_CSS, petStageShow } from "../pets-view";
 import type { BoughtMoment } from "./bought-view";
 
+/** What wearing a purchase does: one item, a look on one champion, or a skin
+ *  on each of several champions (it replaces what each of them wears). */
+const dressesMany = (items: readonly string[]) =>
+  new Set(items.flatMap((id) => CHAMPION_SKIN_BY_ID[id]?.champion ?? [])).size >
+  1;
+function wearWords(items: readonly string[]) {
+  const n = items.length;
+  if (dressesMany(items)) return t("fighters.bought.wearEach", { n });
+  return t(n > 1 ? "fighters.bought.wearAll" : "fighters.bought.wear");
+}
+/** What is said once several pieces are on. */
+export const wornWords = (items: readonly string[]) =>
+  dressesMany(items)
+    ? t("fighters.bought.wornEach", { n: items.length })
+    : t("fighters.bought.worn");
+
 /** The items a purchase holds: a set's pieces, or the item itself. */
 const itemsOf = (id: string) => BUNDLE_BY_ID[id]?.items ?? [id];
 /** Everything a bill's lines hold, each once. */
@@ -98,8 +114,11 @@ export function shopMoment(
           art: pictureOf(id, shown, d, `bought-${id}`),
         }))
       : [],
-    wear: t(many ? "fighters.bought.wearAll" : "fighters.bought.wear"),
-    failed: t("fighters.bought.failed"),
+    wear: wearWords(items),
+    failed: (worn) =>
+      worn
+        ? t("fighters.bought.stopped", { n: worn, total: items.length })
+        : t("fighters.bought.failed"),
   };
 }
 
@@ -119,6 +138,6 @@ export function petMoment(skin: PetSkin, adopted: boolean): BoughtMoment {
     },
     pieces: [],
     wear: adopted ? t("progress.pets.takeAlong") : undefined,
-    failed: t("fighters.bought.failed"),
+    failed: () => t("fighters.bought.failed"),
   };
 }

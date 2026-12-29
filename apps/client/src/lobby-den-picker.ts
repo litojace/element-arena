@@ -145,7 +145,7 @@ export function openDenPicker(hooks: DenPickerHooks) {
         stage: denStage(id),
         pieces: [],
         wear: t("hub.den.moveIn"),
-        failed: t("fighters.bought.failed"),
+        failed: () => t("fighters.bought.failed"),
       },
       {
         async wear() {
@@ -153,6 +153,7 @@ export function openDenPicker(hooks: DenPickerHooks) {
           hooks.toast(t("hub.den.moved", { name: denName(id) }), "ok");
           refresh();
         },
+        missed: (message) => hooks.toast(message, "error"),
         play: (modal) => playDen(modal, id),
       },
     );

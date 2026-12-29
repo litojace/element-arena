@@ -41,8 +41,9 @@ export interface BoughtMoment {
   /** The gold button ("Wear it now"). Unset: it can't be worn yet, the note
    *  says why, and the popup's one button closes it. */
   wear?: string;
-  /** What it says when wearing it failed: it is still theirs. */
-  failed: string;
+  /** What it says when wearing it failed, with this many of the pieces on
+   *  by then: it is all still theirs. */
+  failed(worn: number): string;
 }
 
 /** Up to this many pieces stand in one row with their kinds; more are a wall
