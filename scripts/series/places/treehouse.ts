@@ -67,7 +67,7 @@ export interface TreehouseStage {
   /** A bundle of letters on the table, to stand on beside the box. */
   postAt?: Point;
   /** Dust round the box, as old as each puff is. */
-  dustAt?(t: number): Parameters<typeof drawPuffs>[1];
+  dustAt?(t: number, foot: Point): Parameters<typeof drawPuffs>[1];
   /** Without the table: the floor's middle is free. */
   noTable?: boolean;
 }
@@ -152,7 +152,7 @@ export async function openTreehouse(
     const { x = BOX_AT.x, y = BOX_AT.y } = pose;
     studio.boxShadow(x, y);
     studio.drawBox(box, x, y, pose);
-    const dust = stage.dustAt?.(t);
+    const dust = stage.dustAt?.(t, { x, y });
     if (dust) drawPuffs(c, dust);
   }
   function lights(t: number, placed: readonly Placed[], flash: number) {

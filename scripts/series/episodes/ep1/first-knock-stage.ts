@@ -275,7 +275,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: (t) => jumping(t, JUMPS),
-      dustAt: (t) => jumpDust(t, JUMPS, BOX_AT),
+      dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt,
       emberAt,
       flashAt,

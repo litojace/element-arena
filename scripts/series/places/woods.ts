@@ -126,6 +126,18 @@ function growGrass(c: CanvasRenderingContext2D, y: number) {
     c.restore();
   }
 }
+/** The comic's rock for a camera that comes this much closer than the comic's:
+ *  its stone is painted that much finer, in the same shape and shades. */
+const FINER = 3;
+function fineRock(
+  c: CanvasRenderingContext2D,
+  ...[x, y, half, seed]: [x: number, y: number, half: number, seed: number]
+) {
+  c.save();
+  c.scale(1 / FINER, 1 / FINER);
+  rock(c, x * FINER, y * FINER, half * FINER, seed);
+  c.restore();
+}
 /** Flowers over all of that grass. */
 function sowFlowers(c: CanvasRenderingContext2D) {
   for (let i = 0; i < 3; i++) {
@@ -151,7 +163,7 @@ function paintLand() {
       [1170, 644, 26],
     ])
       bush(c, from + x, y, s, x);
-    rock(c, from + 610, 846, 26, 8);
+    fineRock(c, from + 610, 846, 26, 8);
     rock(c, from + 1080, 650, 18, 5);
     tufts(c, EYE_LINE + 60, 660, 260, 3, 17);
     tufts(c, 812, LOWEST, 1000, 4, 24);

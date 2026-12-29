@@ -11,7 +11,6 @@ import { openTreehouse, tallAt } from "../../places/treehouse";
 import { HUSHES, LISTENS, onItsWay, POST_AT, UP } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
-import { BOX_AT } from "../../props/furniture";
 import { COLD } from "./cold-open";
 
 /** The knock: the whole box, off the table and down again. */
@@ -103,7 +102,7 @@ export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit }),
       boxAt: (t) => ({ ...jumping(t, JUMPS), x: UP.box }),
       postAt: POST_AT,
-      dustAt: (t) => jumpDust(t, JUMPS, BOX_AT),
+      dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt: (t) => ({ power: 0.9, swing: 0.02 * Math.sin(t * 1.5) }),
     }),
 });
