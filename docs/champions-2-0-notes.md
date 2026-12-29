@@ -235,6 +235,10 @@ None reads as a copy. The nearest, all from what the champion already is today:
 - Color a dark material from the palette's `dark`, never `accent`: some skins have
   a bright accent (Cindrake's crust turned orange on four).
 - A tail seen from behind grows out of the back: start its fill clear, from behind only.
+- Its root is slim and in the middle, and it sags toward the ground before it curls up,
+  over part of a foot but never on the floor (the owner, 28 Dec). In a costume it comes
+  out of an opening in the cloth, trimmed in the costume's color
+  (`plush/tail-openings.ts`: a new costume of these champions adds its trim there).
 - Nothing on the back rises past the middle of the head: Terradon's first sketch broke
   this, and 19 skins needed refitting.
 - A held piece (`data-held`) holds no group of its own. Skins cut it out up to the first

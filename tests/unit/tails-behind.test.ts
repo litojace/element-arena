@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CHAMPION_SKINS } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import "../../apps/client/src/skins/tailored";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { alongSpine } from "../../apps/client/src/champion-redesign/kit";
 import { AURALYNX_TAIL_BEHIND } from "../../apps/client/src/champion-redesign/plush/auralynx";
