@@ -62,7 +62,7 @@ export const FLIES_BACKWARD: RoofShot = {
         ...{
           mouth: "open",
           gaze: "left",
-          without: "tail",
+          without: ["tail"],
           behind: [
             coilTail(TAIL),
             stuckOn(TAIL, [

@@ -32,7 +32,7 @@ export const HANGS_ON_TAIL: RoofShot = {
   staged: ({ metal }) => ({
     who: [
       {
-        ...{ id: "coilemur", facing: "down", without: "tail" },
+        ...{ id: "coilemur", facing: "down", without: ["tail"] },
         ...{ at: { x: 8.86, y: Y, up: 0 }, gaze: "left", mouth: "shut" },
         arms: both(FRONT.hangs),
         behind: [
@@ -54,7 +54,7 @@ export const HANGS_ON_TAIL: RoofShot = {
           mouth: "agape",
           legs: hangingLegs(1, 5),
         },
-        without: "flame",
+        without: ["flame"],
         before: [slippedGoggles(0.34)],
         tail: { bends: [-24, -44, -70, -84, -70] },
         arms: [

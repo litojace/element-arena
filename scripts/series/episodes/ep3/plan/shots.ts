@@ -78,7 +78,7 @@ export const SHOTS: readonly Shot[] = [
   ]),
   ...inPart("Forty floors", "neon", [
     {
-      ...{ key: "whole-roof", from: "facing", at: -3.4, wide: 7 },
+      ...{ key: "whole-roof", from: "facing", at: -3.1, wide: 5.6 },
       shows:
         "The roof in the rain under the neon cat; the stairs' door bangs open, Voltkit hops out, box 8 on its head",
       frame:
@@ -88,7 +88,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.9,
     },
     {
-      ...{ from: "close", at: -4.7, wide: 2.3 },
+      ...{ from: "close", at: -4.42, wide: 2.8 },
       shows: "Pyranda crawls out flat on its belly, dragging the bag",
       frame:
         "Pyranda along the foot of the picture, whole; Voltkit's legs stay out: it bounces beside it, whole",
@@ -110,7 +110,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.7,
     },
     {
-      ...{ from: "close", at: -4.4, wide: 2.2 },
+      ...{ from: "close", at: -4.55, wide: 2.6 },
       shows: "Voltkit answers without turning round",
       frame: "Voltkit right, facing us; Pyranda left, on its knees",
       subject: "Voltkit's grin",
@@ -119,7 +119,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.35,
     },
     {
-      ...{ from: "close", at: -4.7, wide: 1.8 },
+      ...{ from: "close", at: -4.95, wide: 1.9 },
       shows: "Pyranda looks at the stairs, at Voltkit, at its shaking legs",
       frame: "Pyranda in the middle, the dark doorway behind it",
       subject: "Pyranda's eyes",
@@ -128,7 +128,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.7,
     },
     {
-      ...{ from: "close", at: -4.4, wide: 2.2 },
+      ...{ from: "close", at: -4.3, wide: 2.6 },
       shows: "The grin holds too long; Voltkit's hip shuts the stairs' door",
       frame: "Voltkit before the door, Pyranda right",
       subject: "The hip on the door",
@@ -157,7 +157,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 2.2,
     },
     {
-      ...{ from: "close", at: 7.4, wide: 2.2 },
+      ...{ from: "close", at: 7.66, wide: 2.6 },
       shows: "Pyranda, mitts in the air, dripping",
       frame: "Pyranda in the middle, Voltkit behind it",
       subject: "Pyranda's open mouth",
@@ -166,7 +166,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.5,
     },
     {
-      ...{ from: "along", at: -7.2, wide: 1.9 },
+      ...{ from: "along", at: -7.3, wide: 1.9 },
       shows: "Mossloth blinks once",
       frame: "Mossloth in the middle, the glass behind it",
       subject: "Mossloth's face",
@@ -177,7 +177,7 @@ export const SHOTS: readonly Shot[] = [
   ]),
   ...inPart("Visitors!", "neon", [
     {
-      ...{ from: "close", at: 8.1, wide: 3 },
+      ...{ from: "close", at: 7.84, wide: 3.5 },
       shows:
         "Voltkit taps the bell; crash, scurry; the iron door swings open, Coilemur bounces out",
       frame:

@@ -21,7 +21,7 @@ import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
 import { drawBoxOnHead } from "../../../props/box-on-head";
-import { nearEar } from "../../../props/on-crown";
+import { EARS_OUT, nearEar } from "../../../props/on-crown";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import {
@@ -79,9 +79,10 @@ export interface Actor
   box?: HeldBox | SlidBox;
   /** All of it turned about its middle, in degrees, clockwise: in the air. */
   tilt?: number;
-  /** Without a part of its rig that a scene draws itself: Coilemur's tail
-   *  (coil-tail.ts), Voltkit's goggles (slipped-goggles.ts). */
-  without?: Part;
+  /** Without the parts of its rig that a scene draws itself: Coilemur's tail
+   *  (coil-tail.ts), Voltkit's goggles (slipped-goggles.ts), a head that turns
+   *  far (raised-head.ts). */
+  without?: readonly Part[];
   /** The two leaves in Mossloth's moss: not in the dark scene. */
   leaves?: boolean;
   /** Its eyes don't sparkle. */
@@ -103,14 +104,22 @@ const poseOf = ({
   plain,
 }: Actor): FigurePose => ({
   ...{ facing, gaze, mood, mouth, act, plain, empty: true },
-  ...(without ? { only: ALL_PARTS.filter((it) => it !== without) } : {}),
+  ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
+/** What a box on its head does to its ears: from the front both are pressed out
+ *  to the box's two sides, from the side it stands between them. */
+const underItsBox = ({ box, facing, turned }: Actor): Partial<Placed> => {
+  if (!box?.onHead) return {};
+  return facing === "down"
+    ? { turned: { ears: EARS_OUT, ...turned } }
+    : { crowned: nearEar(0, facing === "left") };
+};
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
     ...{ legs: it.legs, turned: it.turned, tail: it.tail },
     ...{ sits: it.sits, rise: it.rise },
-    ...(it.box?.onHead && { crowned: nearEar(0, it.facing === "left") }),
+    ...underItsBox(it),
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };

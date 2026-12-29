@@ -80,7 +80,7 @@ export const ASLEEP_ON_TAIL: RoofShot = {
   staged: ({ hat, metal }) => ({
     who: [
       { ...sleeper("mossloth", 5.27, 0.8, 5), leaves: true },
-      { ...sleeper("coilemur", 6.0, 1.2, -9), without: "tail", layer: 1 },
+      { ...sleeper("coilemur", 6.0, 1.2, -9), without: ["tail"], layer: 1 },
       {
         ...{ ...sleeper("voltkit", 6.55, 1.4, -12), layer: 2, mouth: "open" },
         arms: both({ upper: 46, fore: -108 }),

@@ -30,7 +30,7 @@ export const GHOST_COCOA: RoofShot = {
   staged: ({ mug, metal }) => ({
     who: [
       {
-        ...{ id: "coilemur", facing: "down", without: "tail" },
+        ...{ id: "coilemur", facing: "down", without: ["tail"] },
         ...{ at: { x: 7.78, y: Y, up: 0 }, mouth: "open", gaze: "left" },
         arms: [arm("armL", FRONT.offers), arm("armR", FRONT.up)],
         behind: [

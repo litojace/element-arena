@@ -36,7 +36,7 @@ export const along = (
 export const THE_WALL = facing(5.75, 4.9, { y: HOUSE.front, horizon: 920 });
 
 /** On our side of the tank, for the elevator from near. */
-const BEFORE_THE_ELEVATOR: Place = { x: 0.2, y: 0.9, up: 1.5 };
+export const BEFORE_THE_ELEVATOR: Place = { x: 0.2, y: 0.9, up: 1.5 };
 const RESTING: RoofState = {
   night: NEON_NIGHT,
   ...{ stairsDoor: 0, houseDoor: 0, cabDoors: 0, sunk: 0 },
