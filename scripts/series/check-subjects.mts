@@ -22,6 +22,9 @@ import { stretchesOf } from "./stretches";
 
 /** Pages looking side by side: no more, the machine is shared. */
 const PAGES = 3;
+/** A page looks at so many stretches, then a fresh one goes on: what it keeps
+ *  grows with every frame, to gigabytes over a whole film. */
+const PER_PAGE = 4;
 /** So much of a subject is seen, at least. */
 const SHOWN = 0.9;
 /** A paw or a drop may pass over it for so many frames. */
@@ -44,7 +47,7 @@ let looked = 0;
 const look = () =>
   withFilmPage(async (page) => {
     const film = await openFilm(page);
-    for (let s = waiting.shift(); s; s = waiting.shift()) {
+    for (const s of waiting.splice(0, PER_PAGE)) {
       const { from, to } = s,
         frames = Array.from({ length: to - from }, (_, i) => from + i).filter(
           (frame) => marks.findLast((it) => it.frame <= frame)?.shows.length,
@@ -72,7 +75,10 @@ const look = () =>
       }
     }
   });
-await withServer(() => Promise.all(Array.from({ length: PAGES }, look)));
+const lookOn = async () => {
+  while (waiting.length) await look();
+};
+await withServer(() => Promise.all(Array.from({ length: PAGES }, lookOn)));
 
 const spells = spellsOf(seen).filter(
   ({ from, to }) => to - from >= BRIEF || cuts.includes(from),
