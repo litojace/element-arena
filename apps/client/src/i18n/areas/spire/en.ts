@@ -542,7 +542,7 @@ export const spire = {
   "spire.blessing.buddy.text":
     "Your pet's power goes off more often and rests {v} less.",
   "spire.blessing.buddy.tag": "Pet",
-  "spire.pair.livewire.name": "Live Wire",
+  "spire.pair.livewire.name": "Electric Slide",
   "spire.pair.livewire.text": "Your trail lasts twice as long and slows foes.",
   "spire.pair.feast.name": "All You Can Eat",
   "spire.pair.feast.text":

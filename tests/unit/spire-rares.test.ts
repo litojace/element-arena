@@ -235,7 +235,7 @@ describe("Buddy System", () => {
 });
 
 describe("the pairs", () => {
-  it("Live Wire: a trail that stays twice as long and slows", () => {
+  it("Electric Slide: a trail that stays twice as long and slows", () => {
     const trail = (blessings: SpireBlessings) => {
       const f = fight(blessings);
       (f.a as unknown as { layWake(p: Fighter, n: number): void }).layWake(

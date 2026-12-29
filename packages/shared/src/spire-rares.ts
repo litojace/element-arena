@@ -119,7 +119,7 @@ export const SPIRE_PAIRS: readonly SpirePair[] = [
     id: "livewire",
     common: "wake",
     rare: "dancer",
-    name: "Live Wire",
+    name: "Electric Slide",
     text: "Your trail lasts twice as long and slows foes.",
   },
   {

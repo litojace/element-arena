@@ -480,7 +480,7 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.buddy.text":
     "Thú cưng ra chiêu thường xuyên hơn và nghỉ ít hơn {v}.",
   "spire.blessing.buddy.tag": "Thú cưng",
-  "spire.pair.livewire.name": "Dây Điện Sống",
+  "spire.pair.livewire.name": "Quẩy Điện",
   "spire.pair.livewire.text": "Vệt điện lâu gấp đôi, làm chậm kẻ địch.",
   "spire.pair.feast.name": "Ăn Buffet",
   "spire.pair.feast.text":

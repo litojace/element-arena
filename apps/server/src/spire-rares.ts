@@ -175,7 +175,7 @@ export class SpireRares {
     }
     return dealt - taken;
   }
-  /** Live Wire: how a dash's trail is laid, or undefined for the usual one. */
+  /** Electric Slide: how a dash's trail is laid, or undefined for the usual one. */
   trail(p: Fighter) {
     return this.pair(p, "livewire") ? SPIRE_PAIR.livewire : undefined;
   }
