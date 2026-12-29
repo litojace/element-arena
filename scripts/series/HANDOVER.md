@@ -487,6 +487,9 @@ root at 3x: it grows out of the body's outer corner, never out of the neck.
   of the body beside it. The lower line begins at the armpit; above it the chest
   runs on into the arm. Both sides alike, the shoulders in one place however the
   arms are held.
+- Arms that hang or fold in: the line between arm and torso fades out at the
+  armpit, for everyone (`props/torso-edge.ts`). Voltkit's ran on to the chin
+  under the scarf, and made a tube of each arm.
 - Behind a box, paws lie on the lid's **back half**, each under its own shoulder
   and in one spot all scene (`episodes/ep1/paws-on-lid.ts`): further forward an
   arm does not reach. An arm that comes toward us looks shorter (`TOWARD_US` in
