@@ -153,7 +153,7 @@ fastest of all…
 …past the box this time, but its shoulder grazes **Mossloth**, who has only just come up to the edge of the Black Ice. And out of the frame. Silence. Far away, _pof._
 **ACTION:** And now **Mossloth**. The graze has pushed it onto the Black Ice, and turns it. It doesn't
 move. It doesn't blink. It slides, turning slowly, like a statue on a music box, past Glacelle, past Pyranda, who is running
-hard and getting nowhere. _Bump._ Its back meets the box, and the two slide on together until the Black Ice ends and the rough white ice begins. There both stop, in the exact middle of the
+hard and getting nowhere. _Bump._ The box, coming after it, meets its back, and the two slide on together until the Black Ice ends and the rough white ice begins. There both stop, in the exact middle of the
 lake. It sits down against the **back half** of the box's end like against a pillow. Voltkit comes trudging back into the picture from the right, facing left, and stops.
 
 > **VOLTKIT (panting, reeds in its ears):** How did you DO that?
