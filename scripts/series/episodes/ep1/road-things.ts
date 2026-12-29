@@ -4,6 +4,8 @@ import type { Thing } from "../../places/woods";
 import { drawRainPuddle, type RainPuddle } from "../../props/rain-puddle";
 import { paintRoot } from "../../props/root";
 import { paintStump } from "../../props/stump";
+import { SUN } from "../../places/brook-ground";
+import { drawWaterGlints, type Glinting } from "../../props/water-glints";
 import { ROAD_Y, ROOT_X, STUMP } from "./the-road";
 
 /** The stump, behind everybody; `aside` so far to the right of its place, for a
@@ -54,5 +56,25 @@ export const puddles = (c: CanvasRenderingContext2D, full: number): Thing => ({
   y: 0,
   draw() {
     for (const it of PUDDLES) drawRainPuddle(c, it, full);
+  },
+});
+/** The brook by the bridge: the sun's path up in the meadow, and before the
+ *  bridge what of its light comes past it. */
+const GLINTS: readonly Glinting[] = [
+  {
+    at: { x: SUN.x - 12, y: 556, w: 26, h: 96 },
+    long: { far: 7, near: 26 },
+    ...{ many: 26, color: "255,250,222", strong: 0.85, seed: 5 },
+  },
+  {
+    at: { x: 1300, y: 948, w: 480, h: 104 },
+    long: { far: 26, near: 60 },
+    ...{ many: 30, color: "255,226,170", strong: 0.5, seed: 8 },
+  },
+];
+export const brookLight = (c: CanvasRenderingContext2D, t: number): Thing => ({
+  y: 0,
+  draw() {
+    for (const it of GLINTS) drawWaterGlints(c, t, it);
   },
 });

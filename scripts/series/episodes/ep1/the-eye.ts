@@ -55,14 +55,9 @@ export const THE_EYE: SceneScript = {
     { ...word("PART 2 →", EYE.part2, EYE.seconds), stays: true },
   ],
   sounds: [
-    { kind: "birds", at: 0, for: EYE.still },
-    // Hardly there; so that when everything stops, it is heard to.
-    {
-      kind: "still-air",
-      at: EYE.still - 0.3,
-      for: EYE.freeze - EYE.still + 0.3,
-    },
-    { kind: "far-breath", at: EYE.still + 0.5, for: 3.7 },
+    // (Cut off in a call when everything stops.)
+    { kind: "lone-bird", at: 0, for: EYE.still },
+    { kind: "dread", at: EYE.still + 0.2, for: EYE.freeze - EYE.still - 0.2 },
     { kind: "ink", at: EYE.soaks },
     { kind: "eye-opens", at: EYE.opens },
     ...[0, 1, 4, 7].map((i) => ({

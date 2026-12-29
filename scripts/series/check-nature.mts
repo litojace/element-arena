@@ -1,6 +1,6 @@
 /**
- * The recordings of thunder and rain, and where they fall in the film:
- *   npx tsx scripts/series/check-weather.mts <work folder>
+ * The recordings of thunder, rain and birds, and where they fall in the film:
+ *   npx tsx scripts/series/check-nature.mts <work folder>
  * Fails if one has too little that a phone gives; if a close clap comes before
  * its flash has gone by, or long after, or on a word, or so loud that somebody
  * jumps.
@@ -18,7 +18,7 @@ import { filter, RATE, toDb } from "./sound/dsp";
 import { onPhone, together, windows } from "./sound/heard";
 import { RAISED_DB } from "./sound/loudness";
 import { BEDS_LEVEL, type Stereo } from "./sound/mix";
-import { type Weather, weatherFrom } from "./sound/weather";
+import { callsOut, type Nature, natureFrom } from "./sound/nature";
 import { readWav } from "./sound/wav";
 
 const [work] = process.argv.slice(2);
@@ -43,22 +43,31 @@ function middleOf(sound: Stereo) {
   }) as unknown as Stereo;
   return toDb(Math.sqrt(powerOf(middle) / powerOf(sound)));
 }
-const kindOf = (take: string): Weather =>
-  take.startsWith("near")
-    ? "thunder-near"
-    : take.startsWith("far")
-      ? "thunder-far"
-      : "rain";
+/** What each take could stand in for, by how its name starts. */
+const KINDS: Record<string, Nature> = {
+  ...{ near: "thunder-near", far: "thunder-far", rain: "rain" },
+  ...{ birds: "birds", lone: "lone-bird" },
+};
+function kindOf(take: string): Nature {
+  const kind = KINDS[take.replace(/\d+$/, "")];
+  if (!kind) throw new Error(`${take}.mp3: what is it a recording of?`);
+  return kind;
+}
 const FOLDER = fileURLToPath(new URL("./sound/recordings", import.meta.url));
 for (const file of readdirSync(FOLDER).filter((f) => f.endsWith(".mp3"))) {
   const take = file.replace(".mp3", "");
-  const sound = weatherFrom(kindOf(take), take);
+  const sound = natureFrom(kindOf(take), take);
   const list = windows(sound, 0, sound[0].length / RATE);
   const top = list.reduce((best, w) => (w.db > best.db ? w : best));
   const middle = middleOf(sound);
   report(
     `${take.padEnd(6)} ${(sound[0].length / RATE).toFixed(1)} s, loudest at ${top.t.toFixed(1)} s, ${middle.toFixed(1)} dB of it in the middle`,
-    [middle < MIDDLE.least && "a phone gives little of it"],
+    [
+      // (Birds are above that, where a phone gives everything.)
+      !callsOut(kindOf(take)) &&
+        middle < MIDDLE.least &&
+        "a phone gives little of it",
+    ],
   );
 }
 

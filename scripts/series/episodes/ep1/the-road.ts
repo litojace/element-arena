@@ -1,3 +1,5 @@
+import { AHEAD_X } from "../../places/brook-ground";
+
 /** The one stretch of road the day is spent on: numbers that its scenes, from
  *  the morning's step to the next morning, agree on. */
 /** The road's middle, where feet go, and the camera's height along it. */
@@ -20,5 +22,7 @@ export const CAMP = {
   box: { x: 1590, y: ROAD_Y + 64 },
   bag: { x: 1694, y: ROAD_Y + 44 },
 } as const;
-/** The evening's picture, on the way, and the night's, by the stump. */
+/** The evening's picture, on the bridge (places/brook-ground.ts). */
+export const BRIDGE_VIEW = { x: AHEAD_X, y: 500, zoom: 1.76 } as const;
+/** The night's, by the stump. */
 export const BEND_VIEW = { x: 1536, y: 538, zoom: 2.1 } as const;

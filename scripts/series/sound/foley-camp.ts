@@ -60,16 +60,27 @@ function ink() {
     return drop * 0.3 + under * envelope(t, 3, 0.9, 1.6);
   });
 }
-/** The air when nothing in it makes a sound: a tone nobody notices until it
- *  stops. */
-const stillAir = (seconds: number) =>
-  breeze(
-    seconds,
-    260,
-    0.6,
-    98,
-    (t) => 0.028 * (1 + 0.25 * Math.sin(t * 0.9)) * Math.min(1, t / 1.2),
-  );
+/** Two notes too near each other, thin as glass, that lean closer: tones and no
+ *  air, so that nothing in it roars. In Hz, each so loud: the first of a pair
+ *  is there at once, the second comes in with the growing. */
+const DREAD = [
+  { hz: 146.8, loud: 0.4, second: false },
+  { hz: 293.7, loud: 0.34, second: false },
+  { hz: 311.1, loud: 0.26, second: true },
+  { hz: 587.3, loud: 0.12, second: false },
+  { hz: 622.3, loud: 0.1, second: true },
+] as const;
+const dread = (seconds: number) =>
+  sound(seconds, (t) => {
+    const grows = Math.min(1, t / 3.2) ** 1.6,
+      shivers = 1 + 0.18 * Math.sin(2 * Math.PI * 5.2 * t) * grows;
+    const sings = DREAD.reduce(
+      (sum, { hz, loud, second }) =>
+        sum + loud * (second ? grows : 1) * Math.sin(2 * Math.PI * hz * t),
+      0,
+    );
+    return sings * shivers * grows * 0.075 * envelope(t, seconds, 0.05, 0.9);
+  });
 /** A wet blink. */
 function eyeOpens() {
   const random = randomFrom(96);
@@ -96,8 +107,7 @@ export const campSounds: Makers = {
   fire: (s) => fire(s.for ?? 4),
   crickets: (s) => crickets(s.for ?? 4),
   "sleep-breath": (s) => sleepers(s.for ?? 6),
-  "far-breath": (s) => breaths(s.for ?? 8, 3.7, 520, 95).map((v) => v * 0.55),
-  "still-air": (s) => stillAir(s.for ?? 4),
+  dread: (s) => dread(s.for ?? 6),
   ink,
   "eye-opens": eyeOpens,
   "arm-down": armDown,

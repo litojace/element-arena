@@ -1,6 +1,6 @@
-# Recordings of the weather
+# Recordings of nature
 
-Close thunder (`near1`–`near4`), far thunder (`far1`–`far4`) and rain on leaves
+Birds by day (`birds1`), one far bird (`lone1`), close thunder (`near1`–`near4`), far thunder (`far1`–`far4`) and rain on leaves
 and wet ground (`rain3`, made to loop, softened round 2 kHz where the voices
-are). `RECORDED` in [weather.ts](../weather.ts) says which are used; it cuts,
+are). `RECORDED` in [nature.ts](../nature.ts) says which are used; it cuts,
 levels and loops them. Take the others out once they are chosen.

@@ -218,7 +218,7 @@ the game.
 npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-mix.mts <work>
-npx tsx scripts/series/check-weather.mts <work>
+npx tsx scripts/series/check-nature.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-subjects.mts
@@ -513,7 +513,7 @@ Then look at hips, tail root and neck at 4x in each shot's still.
 ### Sound (28 Dec, every episode)
 
 - **Weather, the standard:** the owner chose rain and wind number 1. That is
-  `rain` in `RECORDED` (`sound/weather.ts`) and `wind` in `sound/beds.ts`.
+  `rain` in `RECORDED` (`sound/nature.ts`) and `wind` in `sound/beds.ts`.
   `check-mix.mts` holds every weather bed to it: at least 14 dB under the
   voices alone, 14.5 under words.
 - **Voices** are 2 dB up against all the rest, in every line alike
@@ -524,8 +524,10 @@ Then look at hips, tail root and neck at 4x in each shot's still.
 - The owner likes the music and the sounds made here: they stay. **When a shot
   needs a new sound of nature or of a real thing** (weather, animals, wood,
   cloth, water, a crowd), don't make it in code. Send the coordinator one line
-  for each: what, how long, where. They have it recorded. In episode 1 birds,
-  crickets and the soft wind stay as they are. Cartoon sounds, and whatever
+  for each: what, how long, where. They have it recorded. In episode 1 the
+  birds are recordings too: many by day, one far off now and then in the morning.
+  How loud birds are is how loud their calls are, not the quiet between them. The
+  night has crickets and the fire, no wind. Cartoon sounds, and whatever
   goes with Pip's rhythm, stay ours.
 
 ### Each shot's subject (the owner, 28 Dec, every episode)
@@ -681,10 +683,10 @@ Push each finished part at once. Shot numbers are those of
   `puddle.ts`, `props/water-drop.ts`, `wet-leaf.ts`), the ring that opens the road
   shot (`props/ring-wipe.ts`, `ripple.ts`), and soft clouds
   (`props/soft-cloud.ts`, `places/vale-clouds.ts`), never heaps of balls.
-- **Thunder and rain are recordings** (`sound/recordings/`), cut, leveled and
-  looped by `sound/weather.ts`; its `RECORDED` names the ones in use, rain3 since
+- **Thunder, rain and birds are recordings** (`sound/recordings/`), cut, leveled and
+  looped by `sound/nature.ts`; its `RECORDED` names the ones in use, rain3 since
   28 Dec (rain on leaves, the owner's choice). The owner picks the numbers:
-  change `RECORDED`, render the sound, run `check-weather.mts`
+  change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
 - **Next:** the sound, every check over the whole film,

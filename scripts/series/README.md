@@ -27,7 +27,7 @@ npx tsx scripts/series/check-build.mts                   # is each arm, leg, sha
 npx tsx scripts/series/check-step-sounds.mts             # do steps sound when feet come down
 npx tsx scripts/series/check-mix.mts <work>              # beds and cartoon sounds against the voices
 npx tsx scripts/series/check-voices.mts <work> [<before>] # is any line quieter than its speaker, or close to the rest
-npx tsx scripts/series/check-weather.mts <work>          # is the thunder with its flash, off the words, not too loud
+npx tsx scripts/series/check-nature.mts <work>           # is the thunder with its flash, off the words, not too loud
 npx tsx scripts/series/check-stretches.mts               # do the stretches pages film side by side meet
 npx tsx scripts/series/check-mouths.mts                  # does whoever has a line open its mouth
 npx tsx scripts/series/check-bands.mts                   # does slipped goggles' band stay round the head

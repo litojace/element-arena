@@ -1,6 +1,7 @@
 /** Episode 1, the walk: a whole day, one step, and the night. */
 import type { SceneScript } from "../../engine/scene";
-import { BEND_VIEW, CAMP, MOSSLOTH_AT } from "./the-road";
+import { cut } from "../../engine/camera";
+import { BEND_VIEW, BRIDGE_VIEW, CAMP, MOSSLOTH_AT } from "./the-road";
 
 export const STEP = {
   /** In on one foot: it comes up, and hangs. */
@@ -27,7 +28,7 @@ export const SECOND_STEP: SceneScript = {
   name: "ep1-second-step",
   seconds: STEP.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  // Framed alike on both sides of the cut; by night they have come to the stump.
+  // By day in the open, on a bridge; by night they have come to the pines.
   cuts: [STEP.night],
   lines: [
     {
@@ -54,7 +55,8 @@ export const SECOND_STEP: SceneScript = {
   camera: [
     { at: 0, until: 0, view: ITS_FEET },
     { at: STEP.lifts, until: STEP.lifts + 0.7, view: ITS_FOOT },
-    { at: STEP.backs[0], until: STEP.backs[1], view: BEND_VIEW },
+    { at: STEP.backs[0], until: STEP.backs[1], view: BRIDGE_VIEW },
+    cut(STEP.night, BEND_VIEW),
     {
       at: STEP.pushes,
       until: STEP.seconds,
@@ -72,18 +74,12 @@ export const SECOND_STEP: SceneScript = {
       loud: 0.8,
     },
     {
-      kind: "wind",
-      at: STEP.night,
-      for: STEP.seconds - STEP.night,
-      loud: 0.6,
-    },
-    {
       kind: "fire",
       at: STEP.night,
       for: STEP.black - STEP.night,
       loud: 0.5,
     },
-    { kind: "sleep-breath", at: STEP.night + 0.15, for: 3.4 },
+    { kind: "sleep-breath", at: STEP.night + 0.15, for: 3.4, loud: 0.45 },
   ],
   outdoors: [{ from: 0, to: STEP.seconds }],
   music: [{ from: 0.1, to: STEP.seconds, piece: "lullaby" }],

@@ -7,7 +7,7 @@ import type { SceneScript, Sound } from "../engine/scene";
 import { fromDb, samples } from "./dsp";
 import { makeSound } from "./foley";
 import { eachGain, lowerAt, talksOf, type Dip, type Stretch } from "./give-way";
-import { isWeather, weatherSound } from "./weather";
+import { isNature, natureSound } from "./nature";
 
 interface Level {
   /** How loud it is in the whole, in dB over how it is made. */
@@ -25,6 +25,7 @@ export const BEDS = {
   "thunder-far": { loud: -5, under: 3, hush: 8 },
   wind: { loud: -2.3, under: 1.5, hush: 6.7 },
   birds: { loud: -3, under: 3, hush: 18 },
+  "lone-bird": { loud: -3, under: 3, hush: 18 },
   crickets: { loud: -3, under: 3, hush: 18 },
 } as const satisfies Record<string, Level>;
 export type Bed = keyof typeof BEDS;
@@ -87,7 +88,7 @@ function loudAt({ at, to, loud }: Run, t: number) {
 }
 /** A bed as it is, for each ear. */
 function soundOf(kind: Bed, at: number, lasts?: number) {
-  if (isWeather(kind)) return weatherSound(kind, at, lasts);
+  if (isNature(kind)) return natureSound(kind, at, lasts);
   const mono = makeSound({ kind, at, for: lasts });
   return [mono, mono] as const;
 }
