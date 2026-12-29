@@ -79,6 +79,11 @@ def work_out(pose: dict):
         "refused": figure.refused,
         "through": found,
         "apart": checks.gaps(solids, figure.unit, pose.get("touches", [])),
+        "bared": checks.bared(
+            next(solid for solid in solids if solid.part.name == "torso"),
+            figure.drawn_joints(),
+            figure.unit,
+        ),
         "notes": figure.notes,
         "limbs": {
             name: {
@@ -142,7 +147,7 @@ def main() -> int:
         (it.out / f"{name}.json").write_text(json.dumps(report, indent=1))
         if not it.no_pictures:
             render(view, figure, parts, it.out, name)
-        bad = report["refused"] or report["through"] or report["apart"]
+        bad = report["refused"] or report["through"] or report["apart"] or report["bared"]
         wrong += bool(bad)
         print(f"{'REFUSED' if bad else 'ok     '} {name} ({time.time() - begun:.0f} s)")
         for line in report["refused"] + report["notes"]:
@@ -150,6 +155,10 @@ def main() -> int:
         for cross in report["through"]:
             print(
                 f"  {cross['parts'][0]} and {cross['parts'][1]} pass through each other, {cross['deep']} rig units deep"
+            )
+        for root in report["bared"]:
+            print(
+                f"  {root['joint']} comes out of the torso: {root['deep']} rig units inside it, {root['short']} less than its own"
             )
         for gap in report["apart"]:
             print(

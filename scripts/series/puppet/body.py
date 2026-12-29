@@ -119,6 +119,20 @@ class Figure:
         x, y, z = own
         return SIDES[side] * x, y, z
 
+    def drawn_joints(self) -> dict:
+        """The hips and shoulders a drawing has somewhere (`joints`, by film
+        spots): there, and where this body has them. All as deep as the middle
+        of the torso, so that only what is seen counts."""
+        depth = self.at(self.build["torso"]["at"]).y
+        out = {}
+        for name, it in self.pose.get("joints", {}).items():
+            joint, side = name[:-1], name[-1]
+            if joint not in ("hip", "shoulder") or side not in SIDES:
+                raise ValueError(f"joints: {name!r} is none of hipL, hipR, shoulderL, shoulderR")
+            own = self.view.film(self.at(self._own(side, self.build[joint])))
+            out[name] = self.view.world(it["film"], depth), self.view.world(own, depth)
+        return out
+
     # What it is made of.
 
     def _size(self):

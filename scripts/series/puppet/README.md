@@ -20,7 +20,8 @@ camera), `-joints.png` (with the bones), `-above.png` (without the head),
 bone's turn from straight down and how long it looks, what hides each joint,
 and which part covers which. It ends with 1 if a pose is refused: a limb or ear
 that can't reach (and by how much), parts that pass through each other, parts
-the pose says touch and don't, or a stretch past its limit. `--no-pictures`
+the pose says touch and don't, a drawn hip or shoulder that comes out of the
+torso, or a stretch past its limit. `--no-pictures`
 is for trying numbers.
 
 ## A pose
@@ -35,6 +36,11 @@ behind the place's plane it is (below 0: nearer to us).
   neck), or `on` a side of a thing (`lid.top`, `box.front`) `at` so far across
   and along it. `elbow` is the way an elbow points.
 - `touches`: the pairs of parts that must touch.
+- `joints`: where a drawing has its `hipL`, `hipR`, `shoulderL`, `shoulderR`
+  (`film` spots). One that is over 1 rig unit less deep in the torso than the
+  body's own is refused: the flat top of that limb comes out when the body
+  lifts or tilts. Without `joints` this is not checked: the puppet's own hips
+  and shoulders always move with its body.
 - `squash`: a part made longer (over 1) or pressed (under 1), keeping its
   volume: `body`, `head`, `earL`, `earR` up to 1.25, `armL`, `armR` up to 1.1.
 

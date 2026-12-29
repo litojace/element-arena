@@ -67,6 +67,18 @@ def gaps(solids: list[Solid], unit: float, claimed: list) -> list[dict]:
     return found
 
 
+def bared(torso: Solid, joints: dict, unit: float) -> list[dict]:
+    """Drawn hips and shoulders that are less deep in the torso than its own by
+    more than fur gives: there the flat top of the limb comes out."""
+    found = []
+    for name, (drawn, own) in joints.items():
+        short = (torso.holds(own) - torso.holds(drawn)) / unit
+        if short > GIVES:
+            deep = round(torso.holds(drawn) / unit, 1)
+            found.append({"joint": name, "deep": deep, "short": round(short, 1)})
+    return found
+
+
 def own_overlaps(solids: list[Solid], unit: float) -> dict:
     return {
         (a.part.name, b.part.name): deepest(a, b) / unit

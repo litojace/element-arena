@@ -99,6 +99,24 @@ class Poses(unittest.TestCase):
         far["figure"]["paws"]["L"]["at"] = [0, 4]
         self.assertTrue(any("armL cannot reach" in line for line in work_out(far)[3]["refused"]))
 
+    def test_a_hip_left_behind_by_a_lifted_body_is_refused(self):
+        lifted = copy.deepcopy(pose("ear-d-puppet"))
+        view, figure, _, _ = work_out(lifted)
+        hip = view.film(figure.at((-7.3, 0, -29.5)))
+        lifted["figure"]["joints"] = {"hipL": {"film": hip}}
+        self.assertEqual(work_out(lifted)[3]["bared"], [])
+        x, y = lifted["figure"]["neck"]["film"]
+        lifted["figure"]["neck"]["film"] = [x, y - 8]
+        bared = work_out(lifted)[3]["bared"]
+        self.assertEqual([it["joint"] for it in bared], ["hipL"])
+        self.assertGreater(bared[0]["short"], 1)
+
+    def test_a_joint_it_does_not_know_is_named(self):
+        wrong = copy.deepcopy(pose("ear-d-puppet"))
+        wrong["figure"]["joints"] = {"kneeL": {"film": [600, 500]}}
+        with self.assertRaisesRegex(ValueError, "kneeL"):
+            work_out(wrong)
+
     def test_a_side_that_is_not_there_is_named(self):
         wrong = copy.deepcopy(pose("ear-d-puppet"))
         wrong["figure"]["paws"]["L"]["on"] = "shelf.top"
