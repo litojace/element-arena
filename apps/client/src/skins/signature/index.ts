@@ -19,6 +19,7 @@ import { FLOWER_SHOWER } from "./flower-shower";
 import { GIFT_BOX } from "./gift-box";
 import { GOING_UP } from "./going-up";
 import { HIGH_FIVE } from "./high-five";
+import { HONOR_GUARD } from "./honor-guard";
 import { LEVEL_UP } from "./level-up";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
@@ -117,4 +118,5 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "high-five-finale": HIGH_FIVE,
   "candy-victory": CAKE,
   "seaside-victory": SEA_SUNSET,
+  "spire-honor-guard-victory": HONOR_GUARD,
 };

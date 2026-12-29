@@ -29,6 +29,7 @@
   [data-cosmetic="candlewax-frame"],
   [data-cosmetic="coilworks-frame"],
   [data-cosmetic="spire-stairwell-frame"],
+  [data-cosmetic="spire-top-floor-frame"],
   [data-cosmetic="besties-frame"]
 ) {
   box-shadow: none;
@@ -56,6 +57,7 @@
     [data-cosmetic="candlewax-frame"],
     [data-cosmetic="coilworks-frame"],
     [data-cosmetic="spire-stairwell-frame"],
+    [data-cosmetic="spire-top-floor-frame"],
     [data-cosmetic="besties-frame"]
   )::before {
   content: "";
@@ -88,6 +90,7 @@
     [data-cosmetic="candlewax-frame"],
     [data-cosmetic="coilworks-frame"],
     [data-cosmetic="spire-stairwell-frame"],
+    [data-cosmetic="spire-top-floor-frame"],
     [data-cosmetic="besties-frame"]
   )::after {
   content: "";
@@ -480,6 +483,24 @@
 }
 .raid-cosmetic-preview[data-cosmetic="spire-stairwell-frame"] {
   --frame-glow: #a98bf0aa;
+}
+
+/* Top Floor (the Spire, floor 60): two flights of marble steps with gold
+   rails, a wall of lit windows, the tower's top room under its violet dome.
+   Legendary: the Stairwell's good end. */
+.raid-cosmetic-preview[data-cosmetic="spire-top-floor-frame"]::before {
+  background-image: url("./frames/collection-spire-top-floor-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="spire-top-floor-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 54%;
+  height: 40%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-spire-top-floor-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="spire-top-floor-frame"] {
+  --frame-glow: #ffd98acc;
 }
 
 /* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
