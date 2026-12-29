@@ -90,6 +90,18 @@ describe("the Android project", () => {
     );
   });
 
+  it("targets the Android version Google Play asks of new apps", () => {
+    // Android 16 (API 36) since 31 Aug 2026: Play refuses an upload below it.
+    const variables = read(`${android}variables.gradle`);
+    for (const name of ["compileSdkVersion", "targetSdkVersion"]) {
+      const api = Number(variables.match(new RegExp(`${name} = (\\d+)`))?.[1]);
+      expect(api, name).toBeGreaterThanOrEqual(36);
+    }
+    expect(gradle).toContain(
+      "targetSdkVersion rootProject.ext.targetSdkVersion",
+    );
+  });
+
   it("asks for no billing permission and plays in landscape", () => {
     expect(manifest).not.toMatch(/BILLING/);
     expect(manifest).toContain('android:screenOrientation="sensorLandscape"');
