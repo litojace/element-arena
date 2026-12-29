@@ -1,0 +1,32 @@
+/** Legs and arms of one on its way over the ice, or standing with a foot out:
+ *  whichever way it faces. */
+import type { Armed } from "../../../engine/resting";
+import { strides } from "../../../engine/arm-poses";
+import { gaitAt, runOver } from "../../../engine/gait";
+import { ANKLE_FLAT, HIPS, type LegPose } from "../../../engine/legs";
+import { RIG_TALL } from "../../../engine/studio";
+
+const SIZE = 1 / RIG_TALL;
+/** A step in rig units: careful, on ice. */
+const STEP = { step: 12, reach: 6.5, rises: 0.7, lifts: 2.4 } as const;
+/** `k` of the way through two steps. */
+export function walks(
+  who: Armed,
+  k: number,
+  facing: "left" | "right" = "right",
+) {
+  const goes = facing === "right" ? 1 : -1,
+    way = runOver({ from: 0, to: goes * 3, size: SIZE, ...STEP }),
+    x = goes * (1 + 2 * STEP.step * SIZE * k),
+    { legs, rise, swing } = gaitAt(way, { x, y: 0, size: SIZE }, facing);
+  return { legs, rise, arms: strides(who, swing) };
+}
+/** Facing right, the near foot put out so far ahead, in rig units. */
+export const toeOut = (ahead: number): LegPose[] =>
+  (["far", "near"] as const).map((which) => ({
+    leg: which === "near" ? "legR" : "legL",
+    hip: { x: which === "far" ? -2.4 : 3.4, y: HIPS.up + 0.3 },
+    foot: { x: which === "far" ? -3.4 : ahead, y: ANKLE_FLAT },
+    ...{ knee: -1, toes: 1, near: which === "near" },
+    sole: which === "near" ? -0.12 : 0,
+  }));

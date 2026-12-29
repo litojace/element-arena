@@ -9,7 +9,6 @@ import {
   grain,
   shade,
   type Area,
-  type Pen,
 } from "../../ep2/kitchen/materials";
 import { painted } from "../../ep2/kitchen/surfaces";
 import { across, drawnAt, inked } from "./shore-things";

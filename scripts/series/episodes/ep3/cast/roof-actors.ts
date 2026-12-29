@@ -83,6 +83,8 @@ export interface Actor
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
   box?: HeldBox | HungBox | BoxOnHead;
+  /** Something else it holds against its body, under its near arm. */
+  hugs?: DrawsOn;
   /** All of it turned about its middle, in degrees, clockwise: in the air. */
   tilt?: number;
   /** Without the parts of its rig that a scene draws itself: Coilemur's tail
@@ -189,11 +191,12 @@ export async function createRoofActors(
           sprig.draw(c, t, studio, p, view, 1);
       },
       held = it.box && !it.box.onHead ? it.box : undefined,
-      hugs =
-        held &&
-        ("from" in held
+      own = it.hugs && (() => it.hugs!({ c, studio, arms, p })),
+      hugs = held
+        ? "from" in held
           ? drawsHungBox(box, studio, p, held)
-          : drawsHeldBox(box, p, held));
+          : drawsHeldBox(box, p, held)
+        : own;
     for (const draw of it.behind ?? []) draw({ c, studio, arms, p });
     leaves(true);
     drawFigure(studio, arms, p, held?.before ? undefined : hugs);

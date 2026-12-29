@@ -33,34 +33,35 @@ const stood = (
 ];
 
 /** The leaf on its hinges at the left, `open` of the way, away from us. */
-function doorLeaf(art: HTMLCanvasElement, open: number): Piece {
+function doorLeaf(art: HTMLCanvasElement, spot: Spot, open: number): Piece {
   const turn = open * Math.PI * 0.58,
-    x0 = DOOR.x + DOOR_LEAF.x / 100,
+    x0 = spot.x + DOOR_LEAF.x / 100,
     wide = DOOR_LEAF.w / 100,
     foot = DOOR_LEAF.up / 100,
     top = foot + DOOR_LEAF.h / 100,
-    y = DOOR.y - 0.02,
+    y = spot.y - 0.02,
     end = { x: x0 + Math.cos(turn) * wide, y: y - Math.sin(turn) * wide };
   const at = (p: Spot, up: number): Place => ({ ...p, up }),
     hinge = { x: x0, y };
   return {
-    ...{ art, near: DOOR.y - 0.01 },
+    ...{ art, near: spot.y - 0.01 },
     corners: [at(hinge, top), at(end, top), at(end, foot), at(hinge, foot)],
   };
 }
-export const BELL: Place = {
-  ...{ x: DOOR.x + DOOR.wide / 2 + 0.2, y: DOOR.y + 0.02, up: 1.38 },
-};
-const doorPieces = (
+export const bellBy = ({ x, y }: Spot): Place => ({
+  ...{ x: x + DOOR.wide / 2 + 0.2, y: y + 0.02, up: 1.38 },
+});
+export const doorPieces = (
   lens: Lens,
   { door }: LakeArt,
+  { x, y }: Spot,
   open: number,
   swings: number,
 ): Piece[] => [
-  shadowUnder(lens, { x: DOOR.x, y: DOOR.y, up: 0 }, [150, 34]),
-  doorLeaf(door.leaf, open),
-  upright(lens, door.frame, { at: { x: DOOR.x, y: DOOR.y, up: 0 } }),
-  upright(lens, door.bell, { at: BELL, turn: swings }),
+  shadowUnder(lens, { x, y, up: 0 }, [150, 34]),
+  doorLeaf(door.leaf, { x, y }, open),
+  upright(lens, door.frame, { at: { x, y, up: 0 } }),
+  upright(lens, door.bell, { at: bellBy({ x, y }), turn: swings }),
 ];
 /** What lies flat on the ice: everybody walks over it. */
 export function flatThings({ door, hole }: LakeArt): Surface[] {
@@ -91,7 +92,11 @@ export const standingThings = (
   lens: Lens,
   art: LakeArt,
   { lamps }: Hour,
-  { doorOpen = 0, bellSwings = 0 } = {},
+  {
+    doorAt = DOOR,
+    doorOpen = 0,
+    bellSwings = 0,
+  }: { doorAt?: Spot; doorOpen?: number; bellSwings?: number } = {},
 ): Piece[] => [
   ...PINES.flatMap((it, i) => stood(lens, art.pines[i], it, [260, 90])),
   ...DRIFTS.map(({ x, y, size }, i) =>
@@ -113,5 +118,5 @@ export const standingThings = (
   ),
   ...stood(lens, art.flag, FLAG, [26, 12]),
   ...stood(lens, art.boat, BOAT, [290, 70]),
-  ...doorPieces(lens, art, doorOpen, bellSwings),
+  ...doorPieces(lens, art, doorAt, doorOpen, bellSwings),
 ];

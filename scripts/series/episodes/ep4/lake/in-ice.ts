@@ -5,7 +5,7 @@ import {
   rng,
 } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Part } from "./ground";
-import { shoreAt } from "./map";
+import { CALM, shoreAt } from "./map";
 
 type Pen = CanvasRenderingContext2D;
 type Pt = readonly [number, number];
@@ -18,7 +18,7 @@ function crackFrom(start: Pt, heading: number, long: number, seed: number) {
   let [x, y] = start,
     way = heading;
   for (let gone = 0; gone < long;) {
-    const step = 0.08 + r() * 0.2;
+    const step = 0.06 + r() * 0.14;
     way += (r() - 0.5) * 0.62;
     x += Math.cos(way) * step;
     y += Math.sin(way) * step;
@@ -27,13 +27,26 @@ function crackFrom(start: Pt, heading: number, long: number, seed: number) {
   }
   return line;
 }
+/** Through the middles between its points: bent, never a corner. */
 const trace = (c: Pen, line: readonly Pt[]) => {
   c.beginPath();
-  line.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.moveTo(...line[0]);
+  for (let i = 1; i < line.length - 1; i++) {
+    const [x, y] = line[i],
+      [nx, ny] = line[i + 1];
+    c.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+  }
+  c.lineTo(...line[line.length - 1]);
 };
+const isCalm = ([x, y]: Pt) =>
+  CALM.some(
+    ({ across, deep }) =>
+      x > across[0] && x < across[1] && y > deep[0] && y < deep[1],
+  );
 function drawCrack(c: Pen, line: readonly Pt[], thick: number, k: number) {
   // The pane under it, seen at a slant: a pale veil on its far side.
-  const deep = 0.05 + thick * 5;
+  if (line.some(isCalm)) return;
+  const deep = 0.04 + thick * 6;
   c.beginPath();
   line.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   [...line]
@@ -42,7 +55,7 @@ function drawCrack(c: Pen, line: readonly Pt[], thick: number, k: number) {
       c.lineTo(x + deep * 0.35, y - deep * (0.5 + 0.5 * hash01(i, 3))),
     );
   c.closePath();
-  c.fillStyle = `rgba(190,226,240,${0.17 * k})`;
+  c.fillStyle = `rgba(190,226,240,${0.1 * k})`;
   c.fill();
   c.lineJoin = "round";
   c.lineCap = "round";
@@ -68,7 +81,7 @@ function cracksIn(c: Pen, col: number, row: number) {
       long = 1.4 + r() * 2.8,
       line = crackFrom(from, heading, long, own + n);
     if (line.some(([x, y]) => x < shoreAt(y) + 0.12)) continue;
-    drawCrack(c, line, 0.009 + r() * 0.007, 1);
+    drawCrack(c, line, 0.0035 + r() * 0.0035, 1);
     for (let b = 0; b < 3; b++) {
       const at = Math.floor(r() * (line.length - 1)),
         side = r() < 0.5 ? -1 : 1;
@@ -80,7 +93,7 @@ function cracksIn(c: Pen, col: number, row: number) {
           0.3 + r() * 0.8,
           own + 31 * b + n,
         ),
-        0.006,
+        0.0025,
         0.75,
       );
     }

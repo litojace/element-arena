@@ -45,7 +45,7 @@ const COLORS = {
   shade: hex("#93acd2"),
 } as const;
 /** How much of what is under it a spot hides. */
-const HIDES = { clear: 0.34, frost: 0.93 } as const;
+const HIDES = { clear: 0.34, frost: 0.965 } as const;
 
 /** Slow noises, read once every few pixels. */
 interface Slow {

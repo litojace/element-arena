@@ -34,6 +34,27 @@ export function drawFloorHaze(
     c.fillRect(0, y, FRAME.width, STEP);
   }
 }
+/** Mist where the ice meets the far shore, so that neither ends in a line. */
+export function drawShoreMist(
+  c: CanvasRenderingContext2D,
+  { middle }: Lens,
+  { color }: Hour["fog"],
+  tall = 150,
+) {
+  const y = middle.y;
+  if (y < -tall) return;
+  const g = c.createLinearGradient(0, y - tall, 0, y + tall);
+  for (const [at, k] of [
+    [0, 0],
+    [0.3, 0.28],
+    [0.5, 0.86],
+    [0.62, 0.6],
+    [1, 0],
+  ] as const)
+    g.addColorStop(at, css(hex(color), k));
+  c.fillStyle = g;
+  c.fillRect(0, y - tall, FRAME.width, tall * 2);
+}
 const shapes = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>();
 /** A painting's own shape, all in the haze's color. */
 function shapeOf(art: HTMLCanvasElement, color: string, k: number) {

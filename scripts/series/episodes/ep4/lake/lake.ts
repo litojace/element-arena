@@ -5,6 +5,7 @@ import { FRAME } from "../../../engine/camera";
 import type { createLighting } from "../../../engine/light";
 import { newCanvas } from "../../../engine/paint";
 import type { Lens } from "../../ep2/kitchen/lens";
+import type { Spot } from "../../ep2/kitchen-map";
 import {
   createSurfaces,
   lying,
@@ -18,7 +19,7 @@ import type { Glow } from "../../ep3/roof/night";
 import type { Piece } from "../../ep3/roof/pieces";
 import { paintLake } from "./art";
 import { farRows } from "./far-shore";
-import { drawFloorHaze, fogBanks, hazed } from "./fog";
+import { drawFloorHaze, drawShoreMist, fogBanks, hazed } from "./fog";
 import { paintGround, type Part } from "./ground";
 import { lakeLight, lampGlows, type Hour } from "./hours";
 import { FAR } from "./map";
@@ -26,13 +27,20 @@ import { flatThings, standingThings } from "./pieces";
 import { drawSky } from "./sky";
 
 type Pen = CanvasRenderingContext2D;
+/** Draws under the ice, by the light there is. */
+export type UnderIce = (c: Pen, lens: Lens, lit: RoomLight) => void;
 export interface OnTheLake {
   /** The cast, the box and what else stands there. */
   on?: readonly Piece[];
   carried?: readonly Lit[];
   /** Under the ice: behind what it mirrors, and before that. */
-  under?: (c: Pen, lens: Lens) => void;
-  overMirror?: (c: Pen, lens: Lens) => void;
+  under?: UnderIce;
+  overMirror?: UnderIce;
+  /** How strong the ice's mirror is, against its own: a shape below it wants
+   *  to be seen. */
+  mirrors?: number;
+  /** Where the door is seen, if not in its place: far out from the shore. */
+  doorAt?: Spot;
   doorOpen?: number;
   bellSwings?: number;
   /** More light in the air: a small flame. */
@@ -102,11 +110,11 @@ export function createLake(hour: Hour) {
     lens: Lens,
     seen: readonly Piece[],
     lit: RoomLight,
-    { under, overMirror }: OnTheLake,
+    { under, overMirror, mirrors = 1 }: OnTheLake,
   ) {
     const top = Math.max(0, lens.middle.y),
       [r, g, b] = hex(DEEP),
-      deep = [r * lit.dusk[0], g * lit.dusk[1], b * lit.dusk[2]] as const;
+      deep = [r * lit.dusk[0], g * lit.dusk[1], b * lit.dusk[2]] satisfies RGB;
     c.fillStyle = css(deep);
     c.fillRect(0, top, FRAME.width, FRAME.height);
     const sky = c.createLinearGradient(0, top, 0, FRAME.height);
@@ -114,7 +122,7 @@ export function createLake(hour: Hour) {
     sky.addColorStop(1, css(hex(hour.sky[0]), SKY_ON_ICE));
     c.fillStyle = sky;
     c.fillRect(0, top, FRAME.width, FRAME.height);
-    under?.(c, lens);
+    under?.(c, lens, lit);
     mirror.c.clearRect(0, 0, FRAME.width, FRAME.height);
     surfaces.lay(
       mirror.c,
@@ -123,11 +131,11 @@ export function createLake(hour: Hour) {
       mirroredLight(lit),
     );
     c.save();
-    c.globalAlpha = MIRROR.strength;
+    c.globalAlpha = MIRROR.strength * mirrors;
     c.filter = `blur(${MIRROR.soft}px)`;
     c.drawImage(mirror.canvas, 0, 0);
     c.restore();
-    overMirror?.(c, lens);
+    overMirror?.(c, lens, lit);
   }
   return {
     draw(
@@ -160,6 +168,7 @@ export function createLake(hour: Hour) {
       surfaces.lay(c, lens, [...groundFor(lens), ...flatThings(art)], lit);
       drawFloorHaze(c, lens, fog);
       c.restore();
+      drawShoreMist(c, lens, fog);
       layWithGlows({ c, surfaces, lighting, lens, lit }, things, [
         ...lampGlows(hour),
         ...glows,
