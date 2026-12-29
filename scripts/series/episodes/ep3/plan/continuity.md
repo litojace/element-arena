@@ -45,10 +45,11 @@ and only the towel of 27 says it.
 
 ## Mended on 29 Dec
 
-- 6–8: the bag was gone after 4.
+- 5–8: the bag was gone after 4.
 - 17, 23: the tail was empty.
 - 18–24, 27: the box floated beside a paw; now it hangs from that paw.
 - 29: the box was nowhere.
+- 14, 15, 17, 54–60: the tail was copper to its tip; it ends pale, as in 13.
 - 35: Voltkit had neither the round fur nor the hat.
 - 37–46: the spoon and the bell were gone from the tail.
 - 45: the box was gone between 44 and 46.

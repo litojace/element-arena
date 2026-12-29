@@ -68,7 +68,8 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       middle: { x: 1040, y: 560 },
     },
     state: OPEN,
-    staged: () => ({
+    staged: ({ bagOnFloor }) => ({
+      things: [bagOnFloor(BAG, -12)],
       who: [
         {
           ...{ id: "pyranda", facing: "up", sits: 1 },
