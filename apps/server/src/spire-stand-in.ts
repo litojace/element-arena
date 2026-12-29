@@ -115,3 +115,72 @@ export function keptOutOfDanger(
     dash: input.dash && !badDash,
   };
 }
+
+/** Farthest a stand-in walks to step out of an attack (px), and how finely it looks. */
+const STEP_OUT = { farthest: 520, step: 40, ways: 24 };
+
+/**
+ * Where a close-range fighter steps out of `dangers`: the clear place that
+ * costs it the least walking now and back into `reach` of its boss after,
+ * among those it gets to in time (`walk` px). The raids' brain takes the
+ * nearest clear place, as often on the far side, and half the fight went
+ * into walking back.
+ */
+export function stepOutBeside(
+  bot: Vec,
+  boss: Vec,
+  reach: number,
+  dangers: readonly Danger[],
+  walk: number,
+): Vec | undefined {
+  const clear = (p: Vec) =>
+    p.x > 60 &&
+    p.x < RULES.width - 60 &&
+    p.y > 60 &&
+    p.y < RULES.height - 60 &&
+    !dangers.some((danger) => danger(p.x, p.y));
+  let best: Vec | undefined,
+    least = Infinity;
+  for (let far = STEP_OUT.step; far <= STEP_OUT.farthest; far += STEP_OUT.step)
+    for (let i = 0; i < STEP_OUT.ways; i++) {
+      const turn = (i / STEP_OUT.ways) * Math.PI * 2,
+        p = {
+          x: bot.x + Math.cos(turn) * far,
+          y: bot.y + Math.sin(turn) * far,
+        };
+      if (!clear(p)) continue;
+      const back = Math.max(0, Math.hypot(p.x - boss.x, p.y - boss.y) - reach),
+        cost = far + back + (far > walk ? STEP_OUT.farthest * 2 : 0);
+      if (cost < least) [best, least] = [p, cost];
+    }
+  return best;
+}
+
+/**
+ * A close-range stand-in's walk at a boss whose live attacks are all drawn
+ * shapes: out of them on the boss's side, and back into reach as far as the
+ * way is clear. Undefined: leave the walk as it was.
+ */
+export function fightClose(
+  bot: Vec,
+  boss: Vec,
+  reach: number,
+  dangers: readonly Danger[],
+  walk: number,
+): Vec | undefined {
+  const inside = dangers.some((danger) => danger(bot.x, bot.y));
+  const to = inside
+    ? stepOutBeside(bot, boss, reach, dangers, walk)
+    : Math.hypot(boss.x - bot.x, boss.y - bot.y) > reach
+      ? boss
+      : undefined;
+  if (!to) return undefined;
+  const l = Math.hypot(to.x - bot.x, to.y - bot.y) || 1,
+    d = { x: (to.x - bot.x) / l, y: (to.y - bot.y) / l };
+  if (
+    !inside &&
+    dangers.some((danger) => danger(bot.x + d.x * STEP, bot.y + d.y * STEP))
+  )
+    return { x: 0, y: 0 };
+  return d;
+}

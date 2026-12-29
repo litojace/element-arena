@@ -125,8 +125,10 @@ import {
 import { PET_RULES } from "../../../packages/shared/src/pets.js";
 import type { SpireFloorRule } from "./spire-floor-rule.js";
 import { SpireRares } from "./spire-rares.js";
+import { raidShapeOf } from "./raid-ai.js";
 import {
   drawnDangers,
+  fightClose,
   keptOutOfDanger,
   type Danger,
 } from "./spire-stand-in.js";
@@ -178,6 +180,11 @@ export function blessing(
   return spireBlessingValue(id, arena.spire.state.blessings[p.id]?.[id]);
 }
 
+/** Basic attacks up to this far are close range (px). */
+const CLOSE_RANGE = 300;
+/** Attacks answered by standing (or jumping) clear of what is drawn. */
+const STAND_CLEAR = new Set(["circle", "line", "cone", "ring"]);
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RaidClass = new (...args: any[]) => RaidArena;
 
@@ -196,14 +203,45 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     override botInput(bot: Fighter, input: Input) {
       const played = super.botInput(bot, input);
-      return this.ownFloor || bot.echo
-        ? played
-        : keptOutOfDanger(
-            bot,
-            played,
-            this.kit(bot).skills,
-            this.standInDangers(),
-          );
+      if (this.ownFloor || bot.echo) return played;
+      const dangers = this.standInDangers(),
+        step = this.closeStep(bot, dangers);
+      return keptOutOfDanger(
+        bot,
+        step ? { ...played, dx: step.x, dy: step.y } : played,
+        this.kit(bot).skills,
+        dangers,
+      );
+    }
+    /**
+     * Is every attack of this boss answered by leaving (or jumping) what is
+     * drawn? Then a close-range stand-in fights beside it. The others ask for
+     * more (a light, a rune, a safe pocket), and their own hints know what.
+     */
+    protected fightsBeside = false;
+    /** A close-range stand-in's own walk at the boss (fightClose), where nothing but drawn shapes is asked of it. */
+    protected closeStep(bot: Fighter, dangers: Danger[]): Vec | undefined {
+      const boss = this.boss(),
+        reach = this.kit(bot).basic.range,
+        live = this.raid.warnings;
+      if (
+        !this.fightsBeside ||
+        !this.bossFloor() ||
+        !boss ||
+        boss.hp <= 0 ||
+        reach > CLOSE_RANGE
+      )
+        return undefined;
+      if (!live.every((w) => STAND_CLEAR.has(raidShapeOf(w.kind))))
+        return undefined;
+      const lands = Math.min(...live.map((w) => w.at)) - this.time;
+      return fightClose(
+        bot,
+        boss,
+        reach * 0.8,
+        dangers,
+        Math.max(0, lands) * CHARACTERS[bot.character].speed,
+      );
     }
     private echoSerial = 0;
     /** The floor's waves (a big party has one more). */
@@ -1260,6 +1298,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
 
 /** Zone 1's climb: Echo floors 1–9 and the Ascendant Cragmuff on floor 10. */
 export class SpireArena extends SpireRules(AscendantCragmuffRules(RaidArena)) {
+  protected override fightsBeside = true;
   constructor(code: string) {
     super(code, "grumblecrag");
   }
@@ -1288,6 +1327,7 @@ export class SpireTideArena extends SpireRules(
 export class SpireGloomArena extends SpireRules(
   AscendantInkpurrRules(GloomshadeArena),
 ) {
+  protected override fightsBeside = true;
   constructor(code: string) {
     super(code, "gloomshade");
   }

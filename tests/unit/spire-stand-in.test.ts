@@ -9,7 +9,9 @@ import type { RaidWarning } from "../../packages/shared/src/raid.js";
 import {
   carriedBy,
   drawnDangers,
+  fightClose,
   keptOutOfDanger,
+  stepOutBeside,
 } from "../../apps/server/src/spire-stand-in.js";
 import {
   beamDanger,
@@ -101,5 +103,31 @@ describe("beside the Link Beam", () => {
     expect(
       besideBeam({ x: 450, y: 450 }, undefined, line, 120, () => true),
     ).toBeUndefined();
+  });
+});
+
+describe("a close-range stand-in fights beside its boss", () => {
+  const boss = { x: 800, y: 450 },
+    slam = drawnDangers([ring(800, 450, 160)]);
+
+  it("steps out on its own side of the boss, clear and within the time it has", () => {
+    const bot = { x: 700, y: 450 },
+      to = stepOutBeside(bot, boss, 100, slam, 400)!;
+    expect(slam.some((danger) => danger(to.x, to.y))).toBe(false);
+    expect(Math.hypot(to.x - bot.x, to.y - bot.y)).toBeLessThan(140);
+    expect(Math.hypot(to.x - boss.x, to.y - boss.y)).toBeLessThan(260);
+  });
+
+  it("walks back into reach once the way is clear, and waits at an attack's edge until then", () => {
+    const outside = { x: 600, y: 450 };
+    expect(fightClose(outside, boss, 100, [], 400)).toEqual({ x: 1, y: 0 });
+    expect(fightClose({ x: 632, y: 450 }, boss, 100, slam, 400)).toEqual({
+      x: 0,
+      y: 0,
+    });
+  });
+
+  it("leaves the walk alone in reach with nothing drawn", () => {
+    expect(fightClose({ x: 720, y: 450 }, boss, 100, [], 400)).toBeUndefined();
   });
 });
