@@ -1,18 +1,17 @@
 /** When something happens in a shot that is seen and heard: the clips and the
  *  sound both read it here. In seconds of its shot. */
 
-/** Shot 2b: tired feet up the stairs. When each landing's light comes on, from
- *  the lowest floor to the top, a stop for breath before the last one. */
-export const LANDINGS_AT = [0.02, 0.42, 0.83, 1.25, 1.86] as const;
-/** That stop: from when to when it stands still, on the last landing but one. */
-export const CATCHES_BREATH = { from: 1.45, until: 1.68 } as const;
-
-/** Both its feet on each landing, left then right: seen and heard. The right one
- *  comes when it is half across, and the last is taken at the same pace. */
-export const STAIR_STEPS = LANDINGS_AT.map((at, k) => ({
-  left: at,
-  right: k === LANDINGS_AT.length - 1 ? at + 0.24 : at + 0.2,
-}));
+/** Shot 2b: tired feet up the stairs. When it comes in on each landing, from the
+ *  lowest to the top one. */
+export const LANDINGS_AT = [0, 0.9, 1.8] as const;
+/** Each foot it puts down, heavy, a stair higher: seen and heard. */
+export const STAIR_STEPS = [
+  [0.12, 0.42, 0.72],
+  [1.02, 1.33, 1.64],
+  [1.94, 2.28],
+] as const;
+/** On the top landing it stops, and lets its breath out. */
+export const BREATHES_OUT = { from: 2.36, until: 2.74 } as const;
 
 /** Shot 15: the bucket, the umbrella and the spoon meet the tail. */
 export const CLINKS = { bucket: 0.42, umbrella: 0.86, spoon: 1.28 } as const;

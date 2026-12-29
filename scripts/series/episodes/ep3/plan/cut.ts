@@ -11,7 +11,7 @@ const shot = (lasts: number, lines: Lines = {}) => ({ lasts, lines });
 const CUT = [
   ["1", shot(3, { "ep3-01-coilemur": 1.45 })],
   ["2", shot(1)],
-  ["2b", shot(2.3)],
+  ["2b", shot(2.8)],
   ["3", shot(1.9)],
   ["4", shot(5, { "ep3-02-pyranda": 0.35 })],
   ["5", shot(4.3, { "ep3-n1-pyranda-follow": 0.2 })],

@@ -8,6 +8,7 @@ import {
   KNOCKS,
   LANDINGS,
   ROWS_COME_BACK,
+  BREATHES_OUT,
   STAIR_STEPS,
 } from "./moments";
 
@@ -59,10 +60,17 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("thunk-in-fur", 0.98, "front"),
   ],
   "2": [one("stamp", 0.1, "front")],
-  "2b": STAIR_STEPS.flatMap(({ left, right }) => [
-    one("stair-step-left", left, "beside"),
-    one("stair-step-right", right, "under"),
-  ]),
+  "2b": [
+    ...STAIR_STEPS.flatMap((steps, floor) =>
+      steps.map((at, n) =>
+        // (Heavier with every floor.)
+        one(n % 2 ? "stair-step-right" : "stair-step-left", at, floor * 2 - 9),
+      ),
+    ),
+    one("tired-breath", BREATHES_OUT.from, "beside", {
+      for: BREATHES_OUT.until - BREATHES_OUT.from,
+    }),
+  ],
   "3": [
     one("door-bangs", 0.05, "front"),
     one("pats", 0.62, "under"),

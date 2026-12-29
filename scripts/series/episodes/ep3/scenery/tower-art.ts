@@ -1,22 +1,22 @@
-/** A piece of the tower's street side, flat and in cm: ten floors of wet brick,
+/** A piece of the tower's street side, flat and in cm: six floors of wet brick,
  *  its stairwell a paler strip with one large window a floor. */
 import { rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Pen } from "../../ep2/kitchen/materials";
 import { painted } from "../../ep2/kitchen/surfaces";
 import { wetBricks } from "../roof/walls";
 
-export const FLOOR = 300;
-const FLOORS = 10;
+export const FLOOR = 270;
+const FLOORS = 6;
 export const TOWER = { wide: 1720, high: FLOORS * FLOOR } as const;
 /** The stairwell, across the wall, and its windows above each floor. */
 const STAIRWELL = { x: 1010, wide: 300 } as const;
-export const STAIR_WINDOW = { wide: 210, tall: 200, foot: 56 } as const;
+export const STAIR_WINDOW = { wide: 230, tall: 194, foot: 46 } as const;
 export const STAIR_WINDOW_X =
   STAIRWELL.x + (STAIRWELL.wide - STAIR_WINDOW.wide) / 2;
 /** Homes' windows, across the wall. */
-const HOMES = [110, 400, 690, 1440],
+const HOMES = [110, 400, 690, 1370],
   HOME = { wide: 196, tall: 164, foot: 86 } as const;
-const DENSE = 1.1;
+const DENSE = 2;
 /** So many floors stand between two bands of stone. */
 const FLOORS_A_BAND = 5;
 

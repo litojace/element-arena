@@ -2,12 +2,12 @@
  *  overhead. In cm; x to the right, up from the wall's foot, z away from us. */
 import { FRAME } from "../../../engine/camera";
 
-const EYE = 255,
+const EYE = 313,
   /** Tipped back this far, and how strong the lens is, in pixels. */
-  TIPPED = (20 * Math.PI) / 180,
-  STRENGTH = 1508,
+  TIPPED = (12 * Math.PI) / 180,
+  STRENGTH = 1050,
   /** Where straight ahead of the lens falls in the picture. */
-  MIDDLE = { x: FRAME.width / 2, y: 1290 };
+  MIDDLE = { x: FRAME.width / 2, y: 1195 };
 const COS = Math.cos(TIPPED),
   SIN = Math.sin(TIPPED);
 

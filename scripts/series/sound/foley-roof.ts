@@ -369,6 +369,12 @@ const stairStep = (foot: 0 | 1) => {
     [step(0.3), 0.085],
   ]);
 };
+/** Air let out through an open mouth, all of it: it falls as it goes. */
+const tiredBreath = (seconds: number) =>
+  together(seconds + 0.1, [
+    [whoosh(seconds, 1250, 520, 371), 0, 0.8],
+    [whoosh(seconds, 2300, 1300, 372), 0, 0.25],
+  ]);
 const elastic = () =>
   together(0.4, [
     [
@@ -394,6 +400,7 @@ const brightNote = () =>
 export const roofSounds: Makers = {
   ...thingSounds,
   ...clacks,
+  "tired-breath": (s) => tiredBreath(s.for ?? 0.4),
   "stair-step-left": () => stairStep(0),
   "stair-step-right": () => stairStep(1),
   "wire-climbs": (s) => wireClimbs(s.for ?? 1),
