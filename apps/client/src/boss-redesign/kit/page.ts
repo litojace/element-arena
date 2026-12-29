@@ -49,13 +49,14 @@ export function queuePage(scene: Phaser.Scene, page: DesignPage) {
   takePrepainted(kept(page), () => undefined);
   scene.load.image(page.key, page.picture.url);
 }
-/** A page in a scene: whose it is, its texture, and what is on it. */
+/** A page in a scene: its texture, and what is on it. */
 export interface PlacedPage extends PageMap {
-  boss: RaidBossId;
   texture: Phaser.Textures.Texture;
 }
 /** What is on each page's texture, once its frames are in. */
-const ready = new WeakMap<Phaser.Textures.Texture, PlacedPage>();
+const ready = new WeakMap<Phaser.Textures.Texture, PageMap>();
+/** Whose page each of them is. */
+const owners = new WeakMap<Phaser.Textures.Texture, RaidBossId>();
 /** A page whose picture is still to come: no pieces yet. */
 const COMING: PageMap = { frames: {}, splits: {} };
 /** Are the page's pieces there to draw? */
@@ -63,9 +64,12 @@ export const pageReady = (scene: Phaser.Scene, key: string) =>
   scene.textures.exists(key) && ready.has(scene.textures.get(key));
 /** The pages of a boss that the scene has, their pieces in. */
 export const pagesOf = (scene: Phaser.Scene, boss: RaidBossId) =>
-  Object.values(scene.textures.list)
-    .map((texture) => ready.get(texture as Phaser.Textures.Texture))
-    .filter((page) => page?.boss === boss) as PlacedPage[];
+  (Object.values(scene.textures.list) as Phaser.Textures.Texture[]).flatMap(
+    (texture): PlacedPage[] => {
+      const map = owners.get(texture) === boss && ready.get(texture);
+      return map ? [{ ...map, texture }] : [];
+    },
+  );
 /** The page as a texture of this scene, each piece a frame of it; none while its picture is coming. */
 export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
   const { boss, key, pieces, picture } = page;
@@ -91,10 +95,11 @@ function addFrames(
   boss: RaidBossId,
   texture: Phaser.Textures.Texture,
   page: PageMap,
-): PlacedPage {
-  const placed = { ...cellsFor(scene, page), boss, texture };
-  for (const [name, f] of Object.entries(placed.frames))
+): PageMap {
+  const map = cellsFor(scene, page);
+  for (const [name, f] of Object.entries(map.frames))
     texture.add(name, 0, f.x, f.y, f.w, f.h);
-  ready.set(texture, placed);
-  return placed;
+  ready.set(texture, map);
+  owners.set(texture, boss);
+  return map;
 }
