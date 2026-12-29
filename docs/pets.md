@@ -136,7 +136,7 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 - **Tiny Climber** (floor 20 of the Spire, Epic, never sold) is one look for
   all three: a felt hat, a canvas pack and a coil of rope bigger than the pet,
   each cut to the species' measures (`apps/client/src/pets/tiny-climber.ts`,
-  `SPIRE_PET_SKINS`).
+  `packages/shared/src/spire-pet-skins.ts`).
 - Accessories belong to one species each, ten per species
   (`PET_ACCESSORIES`):
   - Sproutling: flower crown, acorn cap, bee wings, lotus crown and more.

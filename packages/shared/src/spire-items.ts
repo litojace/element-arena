@@ -5,9 +5,9 @@
  *
  * This is the one place an item's art is switched on. A prize stays unseen
  * and ungiven until it is drawn. To bring one out, in one pull request:
- *   1. draw it where its slot's pieces live: a frame in scripts/spire-frames, an aura
- *      in skins/auras, an entrance or a victory in its effects table, a pet's
- *      look as a PetSkin in SPIRE_PET_SKINS (pets.ts), all under this id;
+ *   1. draw it where its slot's pieces live: a frame in scripts/spire-frames,
+ *      an aura in skins/auras, an entrance or a victory in skins/signature, a
+ *      pet's look in spire-pet-skins.ts, all under this id;
  *   2. add its floor to DRAWN_FLOORS here, which sets `drawn`: it joins
  *      REWARD_ITEMS, whose tests then ask for its art and its words;
  *   3. add a migration with `select public.arena_spire_open_item('<id>');`:

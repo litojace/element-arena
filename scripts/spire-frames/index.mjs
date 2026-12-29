@@ -16,7 +16,7 @@ export const SPIRE_FRAMES = [
   {
     name: "spire-top-floor",
     ring: topFloorRing,
-    crest: { draw: topFloorCrest, x: 50, top: -34, width: 54, height: 40 },
+    crest: { draw: topFloorCrest, x: 50, top: -31, width: 50, height: 37 },
     glow: "#ffd98acc",
     note: `Top Floor (the Spire, floor 60): two flights of marble steps with gold
    rails, a wall of lit windows, the tower's top room under its violet dome.

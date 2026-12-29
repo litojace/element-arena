@@ -1,10 +1,11 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeOut, hash, lerpColor, mix, span } from "../fx-timing";
+import { blend, glow } from "../auras/aura-kit";
 import { LAMP_UP, lighthouse, TOWER_TALL } from "./lighthouse";
 import { faded } from "./pens";
+import { gradeDown, softBeam } from "../soft-light";
 import {
-  above,
   arc,
   contactShadow,
   cutStar,
@@ -26,7 +27,8 @@ import type { DrawnVictory } from "./victory";
  * round the sky.
  *
  * Seconds: up at 0.48, the stories light from 0.4 to 0.88, the lamp at 0.92;
- * the beam turns from 1.05 to 2.3; all of it sinks into the clouds from 2.4.
+ * the beam turns from 1.05 to 2.25; from 2.3 the sky fades where it stands and
+ * the tower sinks whole into the clouds, which go last.
  */
 const LENGTH = 3;
 /** The tower's middle. */
@@ -52,35 +54,29 @@ const duskAt = (up: number) => {
     [a, b] = [DUSK[i - 1], DUSK[i]];
   return lerpColor(b.tone, a.tone, (up - b.up) / (a.up - b.up));
 };
+/** How wide the sky is at a share `up` of its height: an arch. */
+const wideAt = (up: number) => SKY.half * Math.max(0, 1 - up ** 2.78) ** 0.36;
+/** Where its levels are drawn, closer together where it rounds over. */
+const LEVELS = [
+  1, 0.999, 0.995, 0.985, 0.965, 0.935, 0.895, 0.84, 0.77, 0.69, 0.6, 0.5, 0.38,
+  0.26, 0.13, 0,
+];
 const EDGE = { ink: 0x1a1040, rim: 0xc7a9ff };
 const CLOUD = { ink: 0x6a4c9e, base: 0xf3e6ff, shade: 0xc9b0ea, lit: 0xffffff };
 const STONE = { ink: 0x23153f, base: 0x6b4fa6, lit: 0x9c80d6, shade: 0x47317c };
 const LIGHT = 0xfff0a8;
 
 const storyAt = (i: number) => 0.4 + i * 0.07;
-/** How far the scene stands out of the clouds. */
+/** How far the tower stands out of the clouds. */
 const outAt = (t: number) =>
-  easeOut(span(t, 0.03, 0.48)) * (1 - smoothstep(2.4, 2.88, t) ** 1.15);
+  easeOut(span(t, 0.03, 0.48)) * (1 - smoothstep(2.3, 2.72, t) ** 1.15);
+/** How much of the sky is there: it opens and fades where it stands. */
+const skyAt = (t: number) =>
+  smoothstep(0.02, 0.24, t) * (1 - smoothstep(2.32, 2.74, t));
 /** Which way the lamp looks: 0 left, a quarter turn on toward the camera. */
-const turnAt = (t: number) => TAU * smoothstep(-0.12, 1.12, span(t, 1.05, 2.4));
+const turnAt = (t: number) =>
+  TAU * smoothstep(-0.12, 1.12, span(t, 1.05, 2.35));
 
-/** The arch's outline at `size` of its own, its middle on the clouds. */
-const arch = (at: (p: Pt) => Pt, size: number, n: number) =>
-  Array.from({ length: n + 1 }, (_, i) => {
-    const a = Math.PI * (i / n),
-      round = (v: number) => Math.sign(v) * Math.abs(v) ** 0.72;
-    return at({
-      x: -round(Math.cos(a)) * SKY.half * size,
-      y: -round(Math.sin(a)) * SKY.tall * size,
-    });
-  });
-
-/** The part of a shape under a level line on the screen. */
-const belowLine = (pts: Pt[], y: number) =>
-  above(
-    pts.map((p) => ({ x: p.x, y: -p.y })),
-    -y,
-  ).map((p) => ({ x: p.x, y: -p.y }));
 const oval = (o: Pt, w: number, h: number, n = 14) => arc(o, w, h, 0, TAU, n);
 
 /** A cloud's own round puffs: across, over its foot, how big. */
@@ -91,19 +87,50 @@ const PUFFS = [
   [0.85, 0.3, 0.5],
 ];
 
-function sky(pen: Pen, at: (p: Pt) => Pt, s: Stage, t: number, plain: boolean) {
-  const n = plain ? 22 : 34,
-    air = arch(at, 0.984, n);
-  pen.solid(arch(at, 1, n), EDGE.rim, EDGE.ink, 1.6 * s.u);
-  pen.fill(air, duskAt(1));
-  // The dusk warms down to the clouds, a step at a time.
-  const steps = plain ? 8 : 17,
-    top = at({ x: 0, y: -SKY.tall }).y,
-    foot = at({ x: 0, y: 0 }).y;
-  for (let i = 1; i < steps; i++) {
-    const up = 1 - i / steps;
-    pen.fill(belowLine(air, mix(foot, top, up)), duskAt(up - 0.5 / steps));
-  }
+/** The dusk itself, one tone into the next, and its soft bright edge. */
+function sky(g: G, s: Stage, t: number) {
+  const here = skyAt(t),
+    size = mix(0.86, 1, easeOut(span(t, 0.02, 0.4))),
+    levels = LEVELS.map((up) => ({
+      ...s.at({ x: 0, y: -up * SKY.tall * size }),
+      half: wideAt(up) * size * s.u,
+      tone: duskAt(up),
+    })),
+    // Its outline from one foot over the top to the other, `out` past it.
+    edge = (out: number) => {
+      const side = (way: number) =>
+        levels.map(({ x, y, half }, i) => {
+          const up = LEVELS[i];
+          return {
+            x: x + way * (half + out * Math.sqrt(1 - up * up)),
+            y: y - out * up,
+          };
+        });
+      return [...side(-1).reverse(), ...side(1).slice(1)];
+    };
+  gradeDown(
+    g,
+    levels.map(({ x, y, half, tone }) => ({
+      y,
+      left: x - half,
+      right: x + half,
+      tone,
+    })),
+    here,
+  );
+  blend(g, [
+    [edge(0), [EDGE.rim, 0.7 * here]],
+    [edge(5 * s.u), [EDGE.rim, 0]],
+  ]);
+}
+/** What is in the sky, far off. */
+function heavens(
+  pen: Pen,
+  at: (p: Pt) => Pt,
+  s: Stage,
+  t: number,
+  plain: boolean,
+) {
   // Clouds far off along the horizon, pink where the sun went.
   if (!plain)
     for (const [x, up, size, tone] of [
@@ -121,7 +148,7 @@ function sky(pen: Pen, at: (p: Pt) => Pt, s: Stage, t: number, plain: boolean) {
           ),
           tone,
         );
-  for (let i = 0; i < (plain ? 9 : 20); i++) {
+  for (let i = 0; i < (plain ? 7 : 20); i++) {
     const a = 0.25 + 2.65 * hash(i + 3),
       r = mix(0.62, 0.93, hash(i + 40)),
       p = at({
@@ -133,76 +160,36 @@ function sky(pen: Pen, at: (p: Pt) => Pt, s: Stage, t: number, plain: boolean) {
   }
 }
 
-/** The beam, thinner to its end; it shortens as the lamp turns to you. */
-function beam(pen: Pen, at: (p: Pt) => Pt, t: number, plain: boolean) {
-  const on = smoothstep(1, 1.16, t) * (1 - smoothstep(2.2, 2.4, t));
-  if (on <= 0) return;
-  const look = turnAt(t),
-    way = Math.cos(look),
-    lamp = { x: AT, y: -ROCK - LAMP_UP },
-    // As far as the sky goes on that side.
-    long = way > 0 ? 240 * way : 62 * -way,
-    side = way > 0 ? -1 : 1;
-  if (Math.abs(way) < 0.03) return;
-  // Laid over itself, each shorter and thinner: strong at the lamp, gone by
-  // its end.
-  for (const [k, reach] of plain
-    ? [
-        [1, 1],
-        [0.88, 0.78],
-        [0.72, 0.56],
-        [0.54, 0.34],
-      ]
-    : [
-        [1, 1],
-        [0.95, 0.9],
-        [0.88, 0.79],
-        [0.8, 0.68],
-        [0.7, 0.56],
-        [0.6, 0.44],
-        [0.48, 0.32],
-      ]) {
-    const far = {
-        x: lamp.x + side * long * reach,
-        y: lamp.y + long * reach * 0.12,
-      },
-      end = (6 + 19 * reach) * k,
-      tip = arc({ x: 0, y: 0 }, 5 * reach, end, -Math.PI / 2, Math.PI / 2, 6);
-    pen.fill(
-      [
-        { x: lamp.x, y: lamp.y - 6 * k },
-        ...tip.map((p) => ({ x: far.x + side * p.x, y: far.y + p.y })),
-        { x: lamp.x, y: lamp.y + 6 * k },
-      ].map(at),
-      LIGHT,
-      (plain ? 0.24 : 0.19) * on,
-    );
-  }
+/** The beam; it shortens as the lamp turns to you. */
+function beam(g: G, at: (p: Pt) => Pt, s: Stage, t: number) {
+  const on = smoothstep(1, 1.16, t) * (1 - smoothstep(2.1, 2.3, t)),
+    way = Math.cos(turnAt(t));
+  if (on <= 0 || Math.abs(way) < 0.03) return;
+  const lamp = { x: AT, y: -ROCK - LAMP_UP },
+    side = way > 0 ? -1 : 1,
+    // From the glass, as far as the sky goes on that side.
+    long = way > 0 ? 246 * way : 66 * -way,
+    far = { x: lamp.x + side * long, y: lamp.y + long * 0.12 };
+  softBeam(
+    g,
+    [at({ x: lamp.x + side * 10, y: lamp.y }), at(far)],
+    [8 * s.u, mix(16, 40, Math.abs(way)) * s.u],
+    LIGHT,
+    0.95 * on,
+  );
 }
-/** The lamp's own shine, widest as it looks at you. */
-function shine(
-  pen: Pen,
-  at: (p: Pt) => Pt,
-  s: Stage,
-  t: number,
-  plain: boolean,
-) {
-  const on = smoothstep(0.88, 1.02, t) * (1 - smoothstep(2.3, 2.5, t));
+/** The lamp's shine in the air behind the tower: the dome stays violet. */
+function shine(g: G, at: (p: Pt) => Pt, s: Stage, t: number) {
+  const on = smoothstep(0.88, 1.02, t) * (1 - smoothstep(2.1, 2.3, t));
   if (on <= 0) return;
-  const toward = Math.max(0, Math.sin(turnAt(t))),
-    p = at({ x: AT, y: -ROCK - LAMP_UP });
-  for (const [r, a] of plain
-    ? [[20, 0.3]]
-    : [
-        [27, 0.14],
-        [20, 0.18],
-        [14, 0.24],
-      ])
-    pen.fill(
-      oval(p, r * (1 + 0.55 * toward) * s.u, r * (1 + 0.55 * toward) * s.u, 26),
-      LIGHT,
-      a * on,
-    );
+  const toward = Math.max(0, Math.sin(turnAt(t)));
+  glow(
+    g,
+    at({ x: AT, y: -ROCK - LAMP_UP }),
+    mix(34, 42, toward) * s.u,
+    LIGHT,
+    0.75 * on,
+  );
 }
 
 /** The balloon from the poster, far off over the clouds. */
@@ -359,6 +346,15 @@ export const SUMMIT: DrawnVictory = {
       0.5 * easeOut(span(t, 0, 0.3)) * (1 - smoothstep(2.6, 2.96, t)),
       plain ? 3 : 6,
     );
+    if (skyAt(t) > 0.01) {
+      sky(under, s, t);
+      const far = outOf(faded(under, skyAt(t)), s.at({ x: 0, y: 0 }).y);
+      heavens(far, s.at, s, t, plain);
+      if (!plain) {
+        balloon(far, s.at, s, t);
+        woken(under, s.at, s, t);
+      }
+    }
     if (out > 0.01) {
       contactShadow(under, s, { x: AT, y: 2, w: 92 }, out);
       const sunk = (1 - out) * (TOWER_TALL + ROCK + 6),
@@ -367,11 +363,10 @@ export const SUMMIT: DrawnVictory = {
         pen = outOf(
           faded(under, smoothstep(0.02, 0.14, out)),
           s.at({ x: 0, y: 0 }).y,
-        );
-      sky(pen, at, s, t, plain);
-      if (!plain) balloon(pen, at, s, t);
-      const back = Math.sin(turnAt(t)) < 0;
-      if (back) beam(pen, at, t, plain);
+        ),
+        behind = Math.sin(turnAt(t)) < 0;
+      if (!plain) shine(under, at, s, t);
+      if (behind) beam(under, at, s, t);
       rock(pen, at, s);
       lighthouse({
         pen,
@@ -381,9 +376,7 @@ export const SUMMIT: DrawnVictory = {
         lit: (i) => smoothstep(storyAt(i), storyAt(i) + 0.12, t),
         lamp: smoothstep(0.88, 0.98, t),
       });
-      shine(pen, at, s, t, plain);
-      if (!back) beam(pen, at, t, plain);
-      if (!plain) woken(under, at, s, t);
+      if (!behind) beam(under, at, s, t);
     }
     clouds(under, s, t, plain);
   },

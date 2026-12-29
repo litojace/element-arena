@@ -30,11 +30,12 @@ const LEAVE = [2.42, 2.92];
 /** How tall a suit stands with its sword up: how far it has to sink. */
 const TALL = 134;
 /** The pairs, far to near: beside the runner, up the floor, how big. No
- *  bigger: a Mythical's victory has to stay a quarter grander than this. */
+ *  bigger: a Mythical's victory has to stay a quarter grander than this.
+ *  Their swords go up past the ends of the winner's health bar. */
 const PAIRS = [
-  { x: 56, y: -44, size: 0.69 },
-  { x: 77, y: -21, size: 0.8 },
-  { x: 98, y: 4, size: 0.92 },
+  { x: 78, y: -44, size: 0.72 },
+  { x: 92, y: -21, size: 0.83 },
+  { x: 106, y: 4, size: 0.95 },
 ];
 const NEAR = PAIRS.length - 1;
 /** The clumsy one stands at the right. */
@@ -42,7 +43,13 @@ const CLUMSY = 1;
 const SLIPS = 1.15,
   LANDS = 1.5;
 
-const RUNNER = { ink: 0x2c1650, base: 0x6b3fc0, lit: 0x8f66e0, gold: 0xf0b13c };
+const RUNNER = {
+  ink: 0x2c1650,
+  base: 0x6b3fc0,
+  lit: 0x8f66e0,
+  fold: 0x4a2894,
+  gold: 0xf0b13c,
+};
 
 /** How far a suit of pair `i` stands out of the floor: a step and a settle. */
 const outAt = (t: number, i: number) => {
@@ -104,6 +111,50 @@ function poseAt(t: number, i: number, clumsy: boolean): Pose {
   };
 }
 
+/** What is woven into it: soft folds across, lit above and shaded below, and
+ *  the Spire's diamonds down its middle. */
+function weave(
+  g: G,
+  s: Stage,
+  { half, end }: { half: (y: number) => number; end: number },
+  plain: boolean,
+) {
+  const across = (y: number, deep: number, tone: number) =>
+    g
+      .fillStyle(tone, 1)
+      .fillPoints(
+        [
+          s.at({ x: -half(y), y }),
+          s.at({ x: half(y), y: y + 1.5 }),
+          s.at({ x: half(y + deep), y: y + 1.5 + deep }),
+          s.at({ x: -half(y + deep), y: y + deep }),
+        ],
+        true,
+      );
+  for (const y of plain ? [-4] : [-22, -4, 8])
+    if (y + 6 < end) {
+      across(y, 3, RUNNER.lit);
+      across(y + 3, 2.4, RUNNER.fold);
+    }
+  if (plain) return;
+  for (const y of [-29, -13, 2.5]) {
+    if (y + 5 > end) continue;
+    const w = half(y) * 0.2;
+    for (const [k, tone] of [
+      [1, RUNNER.gold],
+      [0.52, RUNNER.fold],
+    ])
+      g.fillStyle(tone, 1).fillPoints(
+        [
+          s.at({ x: -w * k, y }),
+          s.at({ x: 0, y: y - 4.6 * k }),
+          s.at({ x: w * k, y }),
+          s.at({ x: 0, y: y + 4.6 * k }),
+        ],
+        true,
+      );
+  }
+}
 /** The runner: rolled out from behind the winner toward the camera. */
 function runner(g: G, s: Stage, t: number, plain: boolean) {
   const open = easeOut(span(t, 0, 0.34)) * (1 - smoothstep(LEAVE[0], 2.86, t));
@@ -120,9 +171,15 @@ function runner(g: G, s: Stage, t: number, plain: boolean) {
     ],
     fill = (pts: Pt[], tone: number) =>
       g.fillStyle(tone, 1).fillPoints(pts, true);
+  // Its shadow on the floor, to its lower right.
+  g.fillStyle(RUNNER.ink, 0.35).fillPoints(
+    strip(-1, 1).map((p) => ({ x: p.x + 4 * s.u, y: p.y + 4 * s.u })),
+    true,
+  );
   g.lineStyle(3 * s.u, RUNNER.ink, 1).strokePoints(strip(-1, 1), true, true);
   fill(strip(-1, 1), RUNNER.base);
-  fill(strip(-1, -0.4), RUNNER.lit);
+  weave(g, s, { half, end }, plain);
+  fill(strip(-1, -0.95), RUNNER.lit);
   fill(strip(-0.9, -0.8), RUNNER.gold);
   fill(strip(0.8, 0.9), RUNNER.gold);
   // What is still rolled up, at its end.
@@ -267,7 +324,7 @@ function tips(g: G, s: Stage, t: number, plain: boolean) {
 export const HONOR_GUARD: DrawnVictory = {
   length: LENGTH,
   still: 1,
-  reach: { w: 264, h: 164, feet: 0.73 },
+  reach: { w: 284, h: 170, feet: 0.74 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),

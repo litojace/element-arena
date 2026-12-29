@@ -46,9 +46,19 @@ interface PackFit {
   w: number;
   h: number;
 }
+interface HangFit {
+  /** The middle of the bedroll behind the climber, and half its length. */
+  x: number;
+  y: number;
+  half: number;
+  /** Where round the coil its two ties are: degrees from its right. */
+  tie: number;
+}
 interface Fit {
   hat?: HatFit;
   coil: CoilFit;
+  /** From the front, where its pack is hidden: what the coil hangs from. */
+  hang?: HangFit;
   /** Seen from here at all. */
   pack?: PackFit;
   /** What holds it on, drawn over the body. */
@@ -61,6 +71,7 @@ const FIT: Record<PetSpecies, Record<BodyView, Fit>> = {
     front: {
       hat: { x: 50, y: 42.5, brim: 25, crown: 17.5, tall: 13 },
       coil: { x: 50, y: 53, rx: 41, ry: 35 },
+      hang: { x: 50, y: 48, half: 27, tie: -38 },
       straps:
         "M29.6 48 C 27.6 58 28.4 68 31.4 75.6 M70.4 48 C 72.4 58 71.6 68 68.6 75.6 M31 75.4 Q 50 85.6 69 75.4",
       buckle: [50, 80.4],
@@ -68,6 +79,7 @@ const FIT: Record<PetSpecies, Record<BodyView, Fit>> = {
     front3q: {
       hat: { x: 50.5, y: 42.5, brim: 23, crown: 16.2, tall: 13 },
       coil: { x: 59, y: 53, rx: 33, ry: 35 },
+      hang: { x: 57, y: 48, half: 22, tie: -38 },
       straps:
         "M28 49 C 26 58 26.4 66 28.8 73 M61 46.6 C 65.6 56 64.8 69 61.2 77.4 M28.6 73 Q 42 84.6 61.4 77.6",
       buckle: [41, 78.4],
@@ -93,6 +105,7 @@ const FIT: Record<PetSpecies, Record<BodyView, Fit>> = {
     front: {
       hat: { x: 50, y: 34.5, brim: 21, crown: 14, tall: 14 },
       coil: { x: 50, y: 56, rx: 41, ry: 33 },
+      hang: { x: 50, y: 74, half: 22, tie: 24 },
       straps:
         "M40.4 71.6 C 38.4 76 38.6 82 41 87 M59.6 71.6 C 61.6 76 61.4 82 59 87 M39.4 79.6 Q 50 83.4 60.6 79.6",
       buckle: [50, 81.6],
@@ -100,6 +113,7 @@ const FIT: Record<PetSpecies, Record<BodyView, Fit>> = {
     front3q: {
       hat: { x: 49.5, y: 34.5, brim: 19.4, crown: 13, tall: 14 },
       coil: { x: 60, y: 57, rx: 32, ry: 32 },
+      hang: { x: 58, y: 74, half: 20, tie: 24 },
       straps:
         "M39 72 C 36.6 77 36.8 82 38.6 86.4 M55.6 71 C 60 76 59.6 83 56 88 M37.4 80 Q 46 84.4 58.6 80.6",
       buckle: [46, 82.4],
@@ -124,14 +138,14 @@ const FIT: Record<PetSpecies, Record<BodyView, Fit>> = {
   shellkin: {
     front: {
       hat: { x: 50, y: 56, brim: 16.6, crown: 11.4, tall: 10.5 },
-      coil: { x: 50, y: 31, rx: 31, ry: 26 },
+      coil: { x: 50, y: 27, rx: 31, ry: 22.5 },
       pack: { x: 50, y: 39, w: 27, h: 25 },
       straps:
         "M37 37.6 C 30 45 25.4 56 24.6 69 M63 37.6 C 70 45 74.6 56 75.4 69",
     },
     front3q: {
       hat: { x: 31, y: 57, brim: 15.4, crown: 10.6, tall: 10.5 },
-      coil: { x: 57, y: 33, rx: 27, ry: 25 },
+      coil: { x: 57, y: 29, rx: 27, ry: 21.5 },
       pack: { x: 55, y: 42, w: 25, h: 25 },
       straps: "M44 41.6 C 41 46 39.4 50 38.6 54 M66 41.6 C 73 49 77 59 78 70",
     },
@@ -173,9 +187,28 @@ function loop(x: number, y: number, rx: number, ry: number, w: number) {
     ring(light(ROPE, 0.7), w * 0.2, "", -w * 0.24)
   );
 }
+/** The bedroll across the climber's back, a strap from each end to the coil. */
+function bedroll(
+  { x, y, half }: HangFit,
+  ties: readonly (readonly [number, number, number])[],
+) {
+  const straps = ties.map(([tx, ty], i) => {
+    const d = `M${n1(x + (i ? 1 : -1) * (half - 3))} ${y} L ${n1(tx)} ${n1(ty)}`;
+    return stroke(d, INK, 4.8) + stroke(d, LEATHER, 2.8);
+  });
+  return (
+    straps.join("") +
+    `<rect x="${n1(x - half)}" y="${n1(y - 5)}" width="${n1(half * 2)}" height="10" rx="4.4" fill="#a98bf0" stroke="${INK}" stroke-width="1.5"/>` +
+    stroke(
+      `M${n1(x - half + 3)} ${n1(y - 2.6)} H ${n1(x + half - 3)}`,
+      "#d8c8ff",
+      1.6,
+    )
+  );
+}
 /** The coil: two thick turns, close enough that nothing shows between
  * them (thin ones flicker at the size of a fight), tied in leather. */
-function coil({ x, y, rx, ry }: CoilFit) {
+function coil({ x, y, rx, ry }: CoilFit, hang?: HangFit) {
   const edge = rx < ry * 0.4;
   const w = edge ? 3.8 : 5.4;
   const loops = edge
@@ -205,13 +238,15 @@ function coil({ x, y, rx, ry }: CoilFit) {
       deg + 90,
     ];
   };
+  const right = hang?.tie ?? -38;
   return (
+    (hang ? bedroll(hang, [at(180 - right), at(right)]) : "") +
     loops
       .map(([dx, dy, lx, ly]) => loop(x + dx!, y + dy!, lx!, ly!, w))
       .join("") +
     (edge
       ? tie(x, y - ry + 1.5, 90)
-      : [-142, -38].map((d) => tie(...at(d))).join(""))
+      : [right, 180 - right].map((d) => tie(...at(d))).join(""))
   );
 }
 
@@ -357,7 +392,7 @@ export function climberKit(species: PetSpecies, view: BodyView): ClimberKit {
     ? behind
       ? pack(fit.pack, true) + coil(fit.coil)
       : coil(fit.coil) + pack(fit.pack, false)
-    : coil(fit.coil);
+    : coil(fit.coil, fit.hang);
   const straps = fit.straps && strapped(fit.straps, fit.buckle);
   // A Shellkin carries it all on top of its shell, whichever way it faces.
   const onTop = species === "shellkin";

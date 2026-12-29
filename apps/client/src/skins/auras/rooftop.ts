@@ -57,9 +57,9 @@ const MERLON_LIST = Array.from({ length: MERLONS }, (_, i) => merlonAt(i)).sort(
   (p, q) => nearness(p) - nearness(q),
 );
 /** The merlon the bird sleeps on, to the front right, and the
- *  pennant's across from it: behind, it would stand out past a snout. */
+ *  pennant's, on the far side: no staff crosses an arm or a wing. */
 const NEST = merlonAt(MERLONS - 2),
-  STAFF = merlonAt(1);
+  STAFF = merlonAt(2);
 
 /** How much a wall that faces outward at `a` is in the light, 0 to 1. */
 const lightOn = (a: number) =>
@@ -238,9 +238,9 @@ const behind = halfWall(false),
 
 /** The pennant: its staff stands in a merlon, its cloth runs on the wind. */
 function pennant(s: AuraStage) {
-  const g = s.front,
+  const g = s.back,
     foot = spot(s, STAFF, (WALL.in + WALL.out) / 2, WALL.top),
-    high = 27,
+    high = 17,
     at = (x: number, up: number): Pt => ({ x: foot.x + x, y: foot.y - up }),
     post = (w: number, from: number, to: number, color: number) =>
       shape(g, [at(-w, from), at(-w, to), at(w, to), at(w, from)], color);
@@ -252,10 +252,10 @@ function pennant(s: AuraStage) {
       Array.from({ length: STEPS + 1 }, (_, i) => {
         const t = i / STEPS,
           wave = swing(s, 2600, -t * 0.7) * 2.2 * t,
-          half = 5.6 * (1 - t) + grow;
+          half = 5 * (1 - t) + grow;
         return at(
           -0.8 - (long + (grow ? 1.6 : 0)) * t,
-          high - 6 + wave + half * k,
+          high - 5.6 + wave + half * k,
         );
       });
   strip(g, edge(1, 1.3), edge(-1, 1.3), FLAG.ink);

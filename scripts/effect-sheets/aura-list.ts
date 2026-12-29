@@ -1,6 +1,6 @@
 /** Every aura a player can wear: the Shop's, those earned in raids, by
- *  level, in seasons, in Story mode and in the Spire, and the Founder pack's (README.md,
- *  "Auras"). ONLY=<id,id> picks some. */
+ *  level, in seasons, in Story mode and in the Spire, and the Founder pack's
+ *  (README.md, "Auras"). ONLY=<id,id> picks some. */
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 import { JOURNEY_ITEMS, STORY_ITEMS } from "../../packages/shared/src/journey";

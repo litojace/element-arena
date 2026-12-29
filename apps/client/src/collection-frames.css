@@ -492,10 +492,10 @@
   background-image: url("./frames/collection-spire-top-floor-ring.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="spire-top-floor-frame"]::after {
-  top: -34%;
+  top: -31%;
   left: 50%;
-  width: 54%;
-  height: 40%;
+  width: 50%;
+  height: 37%;
   transform: translateX(-50%);
   background-image: url("./frames/collection-spire-top-floor-crest.svg");
 }

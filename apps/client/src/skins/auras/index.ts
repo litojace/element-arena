@@ -90,7 +90,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   // The Spire's 40th floor (packages/shared/src/spire-items.ts).
   "spire-rooftop-aura": {
     draw: drawRooftop,
-    card: { side: 67, up: 39, down: 33 },
+    card: { side: 67, up: 43, down: 33 },
   },
   "season-aurora-aura": {
     draw: drawSeasonAurora,

@@ -30,9 +30,22 @@ import {
 const LENGTH = 2.5;
 const DING = 0.7;
 
-/** Its middle, to the fighter's right, and its floor just behind the feet. */
+/** Where the whole of it stands, and its size: past the end of the health bar,
+ *  under the name, and far enough back that the fighter is plainly in front. */
+const SPOT = { x: 92, y: -10, size: 0.86 };
+/** Its middle, to the fighter's right, and its floor. */
 const AT = 64;
 const SILL = -3;
+/** The stage with the middle of its sill at SPOT. */
+const placed = (s: Stage): Stage => ({
+  ...s,
+  u: s.u * SPOT.size,
+  at: (p) =>
+    s.at({
+      x: SPOT.x + (p.x - AT) * SPOT.size,
+      y: SPOT.y + (p.y - SILL) * SPOT.size,
+    }),
+});
 /** Half its width, inside the rails; how high the car and the frame stand. */
 const HALF = 33;
 const CAR = 106;
@@ -439,7 +452,7 @@ function floor(g: G, s: Stage, st: State, flat: number, plain: boolean) {
 export const GOING_UP: DrawnEntrance = {
   length: LENGTH,
   still: 1.25,
-  reach: { w: 272, h: 184, feet: 0.71 },
+  reach: { w: 308, h: 178, feet: 0.8 },
   draw(
     under,
     x,
@@ -451,7 +464,7 @@ export const GOING_UP: DrawnEntrance = {
     plain = false,
   ) {
     if (t <= 0 || t >= LENGTH) return;
-    const s = stageAt(x, y, sc),
+    const s = placed(stageAt(x, y, sc)),
       st = stateAt(t);
     floor(under, s, st, flat, plain);
     if (st.rails > 0.01) {
@@ -464,7 +477,7 @@ export const GOING_UP: DrawnEntrance = {
             s.at({ x: AT + dx, y: SILL - up + low }),
         // Its last inches fade, so no lone tip is left on the floor.
         pen = outOf(
-          faded(under, smoothstep(0.03, 0.16, st.rails)),
+          faded(under, smoothstep(0.05, 0.2, st.rails)),
           s.at({ x: 0, y: SILL + 2 }).y,
         ),
         fixed = place(down),
