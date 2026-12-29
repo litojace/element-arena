@@ -154,26 +154,38 @@ export function paintFloor(back: number, front: number) {
   return canvas;
 }
 
-/** The morning in the puddles: only what the water shows of the pale sky. */
-export function paintPuddleSky() {
-  const DENSE_SKY = 0.8,
-    wide = (ROOF.x1 - ROOF.x0) * CM,
-    deep = (ROOF.front - ROOF.back) * CM;
-  const { canvas, c } = newCanvas(wide * DENSE_SKY, deep * DENSE_SKY),
-    image = c.createImageData(canvas.width, canvas.height),
-    [far, near] = [hex("#b9afc3"), hex("#99a2c1")];
+/** The puddles alone: `paint` gives each spot's color and how much of it
+ *  there is, 0 to 1, by how deep in a puddle it is. */
+function paintPuddles(
+  dense: number,
+  paint: (wet: number, x: number, y: number) => { color: RGB; alpha: number },
+) {
+  const wide = (ROOF.x1 - ROOF.x0) * CM,
+    deep = (ROOF.front - ROOF.back) * CM,
+    { canvas, c } = newCanvas(wide * dense, deep * dense),
+    image = c.createImageData(canvas.width, canvas.height);
   for (let py = 0; py < canvas.height; py++)
     for (let px = 0; px < canvas.width; px++) {
-      const x = ROOF.x0 + px / DENSE_SKY / CM,
-        y = ROOF.back + py / DENSE_SKY / CM,
+      const x = ROOF.x0 + px / dense / CM,
+        y = ROOF.back + py / dense / CM,
         wet = inPuddle(x, y);
       if (wet <= 0) continue;
-      const cloud = fbm(x * 1.6, y * 5, 57, 3),
-        color = mix(far, near, clamp01(cloud * 1.5 - 0.2)),
+      const { color, alpha } = paint(wet, x, y),
         at = (py * canvas.width + px) * 4;
       for (let k = 0; k < 3; k++) image.data[at + k] = color[k];
-      image.data[at + 3] = wet ** 1.5 * 140;
+      image.data[at + 3] = alpha * 255;
     }
   c.putImageData(image, 0, 0);
   return canvas;
 }
+/** The morning in them: only what the water shows of the pale sky. */
+export function paintPuddleSky() {
+  const [far, near] = [hex("#b9afc3"), hex("#99a2c1")];
+  return paintPuddles(0.8, (wet, x, y) => ({
+    color: mix(far, near, clamp01(fbm(x * 1.6, y * 5, 57, 3) * 1.5 - 0.2)),
+    alpha: (wet ** 1.5 * 140) / 255,
+  }));
+}
+/** Where the water stands still, and mirrors as glass does. */
+export const paintStillWater = () =>
+  paintPuddles(1, (wet) => ({ color: hex("#ffffff"), alpha: wet }));

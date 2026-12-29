@@ -283,7 +283,7 @@ export const paintIronDoor = (w: number, h: number, color: string) =>
       for (const x of [5, w - 5]) rivet(c, x, y, 1.8);
     // Lever and keyhole, on the side away from the hinges.
     const x = 17,
-      y = h * 0.56;
+      y = h * 0.62;
     c.fillStyle = "#c9a24d";
     c.beginPath();
     c.roundRect(x - 6, y - 14, 12, 34, 4);

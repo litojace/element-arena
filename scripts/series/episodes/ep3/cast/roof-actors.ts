@@ -1,0 +1,237 @@
+/**
+ * The cast on the roof, in the film's clothes: each is posed and drawn by the
+ * studio on a sheet of its own, then stands on the roof as one of its pieces,
+ * so that the signs light it, the wet floor mirrors it and things hide it.
+ * (Episode 2's kitchen does the same for its own cast: ep2/cast/actors.ts.)
+ */
+import type { CharacterId } from "@arena/shared";
+import { ALL_PARTS } from "../../../engine/parts-shown";
+import type { ArmPose } from "../../../engine/arms";
+import { everyArm } from "../../../engine/every-arm";
+import type { FaceTable } from "../../../engine/faces";
+import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
+import type { FigurePose } from "../../../engine/figures";
+import { layArm } from "../../../engine/lay-arm";
+import { newCanvas, type Picture } from "../../../engine/paint";
+import type { Placed } from "../../../engine/stage";
+import { createStudio, type Studio } from "../../../engine/studio";
+import { hasTail } from "../../../engine/tail-art";
+import { createTails } from "../../../engine/tails";
+import { mix } from "../../../engine/time";
+import { paintArms, type Arms } from "../../../props/arms";
+import { paintSprig, type SprigView } from "../../../props/sprig";
+import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
+import {
+  drawBoxOnHead,
+  drawsHeldBox,
+  type BoxOnHead,
+  type HeldBox,
+} from "../../ep2/cast/held-box";
+import type { Lens, Place } from "../../ep2/kitchen/lens";
+import { CM, type Lit } from "../../ep2/kitchen/surfaces";
+import type { Piece } from "../roof/pieces";
+import { shadowUnder, upright, type Thing } from "../roof/placed-art";
+import { filmLooks } from "./film-looks";
+
+/** A sheet, in champion's heights, where its foot is on it, and pixels a
+ *  height: as fine as the closest shot. */
+const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 800 } as const;
+const FOOT = {
+  x: (SHEET.wide / 2) * SHEET.dense,
+  y: SHEET.foot * SHEET.dense,
+} as const;
+const SIZE = [SHEET.wide * SHEET.dense, SHEET.high * SHEET.dense] as const;
+/** Frames a rig needs to come to rest in a new pose, and how many a second. */
+const RUN_UP = 45,
+  FPS = 30;
+/** Under its feet, in cm. */
+const SHADOW = [82, 40] as const;
+/** The number in chalk all through this episode, until the morning. */
+export const NUMBER = 8;
+/** How much of the night is kept off a figure: faces stay readable. */
+const SPARED = { share: 0.6, by: [0.98, 0.9, 1.02] } as const;
+/** A flame that has shrunk to a bead is dim, never out. */
+const DULL = 0.5;
+
+/** Draws more on somebody's own sheet, in the picture its figure is in. */
+export type DrawsOn = (on: {
+  c: CanvasRenderingContext2D;
+  studio: Studio;
+  arms: Arms;
+  p: Placed;
+}) => void;
+export interface Actor
+  extends
+    Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
+    Pick<Placed, "legs" | "turned" | "tail" | "sits" | "rise"> {
+  id: CharacterId;
+  facing: FigurePose["facing"];
+  at: Place;
+  /** The arms it bends; the others are at rest. */
+  arms?: readonly ArmPose[];
+  box?: HeldBox | BoxOnHead;
+  /** All of it turned about its middle, in degrees, clockwise: in the air. */
+  tilt?: number;
+  /** Coilemur without its tail: a scene draws that itself (coil-tail.ts). */
+  noTail?: boolean;
+  /** The two leaves in Mossloth's moss: not in the dark scene. */
+  leaves?: boolean;
+  /** Its eyes don't sparkle. */
+  plain?: boolean;
+  /** Behind it and before it, on its own sheet, in this order. */
+  behind?: readonly DrawsOn[];
+  before?: readonly DrawsOn[];
+  layer?: number;
+  /** How bright its flame is, against the game's. */
+  glows?: number;
+}
+const poseOf = ({
+  facing,
+  gaze,
+  mood = "normal",
+  mouth = "own",
+  act = () => {},
+  noTail,
+  plain,
+}: Actor): FigurePose => ({
+  ...{ facing, gaze, mood, mouth, act, plain, empty: true },
+  ...(noTail ? { only: ALL_PARTS.filter((part) => part !== "tail") } : {}),
+});
+const placed = (it: Actor): Placed => {
+  const p: Placed = {
+    ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
+    ...{ legs: it.legs, turned: it.turned, tail: it.tail },
+    ...{ sits: it.sits, rise: it.rise },
+  };
+  return { ...p, arms: everyArm(p, poseOf(it)) };
+};
+const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
+  ...{ down: "front", up: "back", left: "left", right: "right" },
+};
+/** A whole sheet as a drawing in cm, about the figure's middle. */
+const MIDDLE = 0.5;
+const asArt = (canvas: HTMLCanvasElement): Picture => ({
+  ...{ canvas, x: (-SHEET.wide / 2) * CM, y: (MIDDLE - SHEET.foot) * CM },
+  ...{ w: SHEET.wide * CM, h: SHEET.high * CM },
+});
+
+export async function createRoofActors(
+  cast: readonly CharacterId[],
+  faces?: FaceTable,
+) {
+  const looks = filmLooks(),
+    studio = await createStudio(cast, faces, looks),
+    arms = await paintArms(),
+    sprig = cast.includes("mossloth") ? await paintSprig() : undefined,
+    box = await studio.box(NUMBER),
+    { c, canvas, figures } = studio;
+  [canvas.width, canvas.height] = SIZE;
+  studio.tails = await createTails(cast.filter(hasTail), looks);
+  const sheets = new Map(
+    cast.map((id) => [
+      id,
+      { figure: newCanvas(...SIZE), flame: newCanvas(...SIZE) },
+    ]),
+  );
+  /** What the studio draws, kept on `sheet`. */
+  function keep(sheet: ReturnType<typeof newCanvas>, draw: () => void) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, ...SIZE);
+    draw();
+    sheet.c.clearRect(0, 0, ...SIZE);
+    sheet.c.drawImage(canvas, 0, 0);
+  }
+  const posing = (actors: readonly Actor[]) => {
+    const { poseAt } = castOf({
+      placedAt: () => actors.map(placed),
+      poseAt(_, id) {
+        const it = actors.find((it) => it.id === id);
+        return poseOf(it ?? { id, facing: "down", at: { x: 0, y: 0, up: 0 } });
+      },
+    });
+    return (id: CharacterId) => poseAt(0, id);
+  };
+  /** Whoever a scene tells nothing of its tail holds it as the game does. */
+  const withItsTail = (it: Actor): Actor =>
+    it.tail || !hasTail(it.id)
+      ? it
+      : { ...it, tail: { bends: studio.tails!.ownBends(it.id, it.facing) } };
+
+  function drawFigureOf(it: Actor, p: Placed, t: number) {
+    const view = SPRIG_VIEWS[it.facing],
+      leaves = (behind: boolean) => {
+        if (it.leaves && sprig?.behind(view) === behind)
+          sprig.draw(c, t, studio, p, view, 1);
+      },
+      held = it.box && !it.box.onHead ? it.box : undefined,
+      hugs = held && drawsHeldBox(box, p, held);
+    for (const draw of it.behind ?? []) draw({ c, studio, arms, p });
+    leaves(true);
+    drawFigure(studio, arms, p, held?.before ? undefined : hugs);
+    if (hugs && held?.before) {
+      hugs(c);
+      for (const pose of p.arms ?? [])
+        layArm(studio, arms, p, pose, { only: "forearm" });
+    }
+    drawArmsOver(studio, arms, p);
+    leaves(false);
+    if (it.box?.onHead) drawBoxOnHead(studio, box, p, it.box);
+    for (const draw of it.before ?? []) draw({ c, studio, arms, p });
+  }
+  /** Its flame alone, which no lamp makes darker, but not where an arm of its
+   *  own is before it. */
+  function drawFlameOf(p: Placed) {
+    drawFlames(studio, p);
+    c.globalCompositeOperation = "destination-out";
+    for (const pose of p.arms ?? []) layArm(studio, arms, p, pose);
+    c.globalCompositeOperation = "source-over";
+  }
+  function pieces(it: Actor, lens: Lens): Piece[] {
+    const { figure, flame } = sheets.get(it.id)!,
+      middle = { ...it.at, up: it.at.up + MIDDLE },
+      laid = { at: middle, layer: it.layer, turn: it.tilt, moves: true },
+      burns = firesOf(it.id).length > 0,
+      own = mix(DULL, 1, Math.min(1, it.glows ?? 1));
+    return [
+      shadowUnder(lens, it.at, SHADOW),
+      upright(lens, asArt(figure.canvas), { ...laid, spared: SPARED }),
+      ...(burns ? [upright(lens, asArt(flame.canvas), { ...laid, own })] : []),
+    ];
+  }
+  let clock = 5;
+  return {
+    studio,
+    box,
+    /** Bring all to rest in a pose. */
+    settle(actors: readonly Actor[]) {
+      const pose = posing(actors);
+      for (let i = 0; i < RUN_UP; i++) figures.pose((clock += 1 / FPS), pose);
+    },
+    /** So many seconds have passed for all of them. */
+    goesOn(seconds: number) {
+      clock += seconds;
+    },
+    /** Draws them as they are `since` seconds after they settled: what they
+     *  are on the roof, and the light they carry. */
+    stand(actors: readonly Actor[], since = 0): { on: Thing; carried: Lit[] } {
+      const t = clock + since,
+        all = actors.map(withItsTail);
+      studio.armsDrawn.length = 0;
+      figures.draw(t, posing(all));
+      const carried = all.flatMap((it) => {
+        const p = placed(it),
+          { figure, flame } = sheets.get(it.id)!;
+        keep(figure, () => drawFigureOf(it, p, t));
+        const burns = firesOf(it.id).length > 0;
+        if (burns) keep(flame, () => drawFlameOf(p));
+        const lights = burns
+          ? flameLights(studio, p, it.at, undefined, it.glows)
+          : [];
+        figures.drawAgain();
+        return lights;
+      });
+      return { on: (lens) => all.flatMap((it) => pieces(it, lens)), carried };
+    },
+  };
+}
+export type RoofActors = Awaited<ReturnType<typeof createRoofActors>>;

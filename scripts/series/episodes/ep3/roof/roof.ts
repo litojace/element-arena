@@ -61,8 +61,25 @@ export function createRoof() {
   const art = paintAll(),
     surfaces = createSurfaces();
   const mirror = newCanvas(FRAME.width, FRAME.height),
-    squeezed = newCanvas(FRAME.width / 3, FRAME.height / STREAK);
+    squeezed = newCanvas(FRAME.width / 3, FRAME.height / STREAK),
+    still = newCanvas(FRAME.width, FRAME.height);
+  /** Over the whole roof, just above its floor. */
+  const overFloor = lying([ROOF.x0, ROOF.x1], [ROOF.back, ROOF.front], 0.001);
 
+  /** The puddles stand still: what they mirror is whole, not in streaks. */
+  function drawStillWater(
+    c: CanvasRenderingContext2D,
+    lens: Lens,
+    lit: RoomLight,
+  ) {
+    const { canvas, c: on } = still;
+    on.clearRect(0, 0, canvas.width, canvas.height);
+    surfaces.lay(on, lens, [{ art: art.stillWater, corners: overFloor }], lit);
+    on.globalCompositeOperation = "source-in";
+    on.drawImage(mirror.canvas, 0, 0);
+    on.globalCompositeOperation = "source-over";
+    c.drawImage(canvas, 0, 0);
+  }
   function drawMirror(
     c: CanvasRenderingContext2D,
     lens: Lens,
@@ -85,6 +102,7 @@ export function createRoof() {
     c.clip();
     c.imageSmoothingQuality = "high";
     c.drawImage(squeezed.canvas, 0, 0, FRAME.width, FRAME.height);
+    drawStillWater(c, lens, lit);
     c.restore();
   }
   /** From the furthest to the nearest, each glow behind what is nearer. */
@@ -157,11 +175,7 @@ export function createRoof() {
             ? [
                 {
                   ...{ art: art.puddles, own: night.dawn },
-                  corners: lying(
-                    [ROOF.x0, ROOF.x1],
-                    [ROOF.back, ROOF.front],
-                    0.001,
-                  ),
+                  corners: overFloor,
                 },
               ]
             : []),

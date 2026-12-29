@@ -56,11 +56,11 @@ const inPart = (
 export const SHOTS: readonly Shot[] = [
   ...inPart("Cold open", "neon", [
     {
-      ...{ key: "cold-open", from: "facing", at: 5.6, wide: 3.4 },
+      ...{ key: "cold-open", from: "facing", at: -0.2, wide: 2.7 },
       shows:
         "Voltkit, hugging the box, is yanked backward by the taut blue wire into the striped tail: THUNK",
       frame:
-        "Whole from the first frame, the 8 on the box to us and readable at once: Voltkit left of the middle, Coilemur right with its tail toward us; the cat small, far left",
+        "Whole from the first frame, the 8 on the box to us and readable at once: Voltkit left of the middle, Coilemur right before the tank, its tail toward Voltkit; the neon cat whole, over them on the left",
       subject: "Voltkit's open mouth",
       sound:
         "Rain, neon hum; the wire sings; whoosh, left to right; THUNK in fur",
@@ -135,9 +135,10 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.1,
     },
     {
-      ...{ key: "keyhole", from: "close", at: 8.2, wide: 2.4 },
+      ...{ key: "keyhole", from: "close", at: 8.42, wide: 2.4 },
       shows: "At the iron door: Voltkit leans to the keyhole, one eye shut",
-      frame: "The door right, bell beside it; Voltkit left, box on its head",
+      frame:
+        "The door in the middle, Voltkit before its right half, facing left, box on its head; the bell on the wall, left",
       subject: "Voltkit's eye at the keyhole",
       sound: "The tune tries again; keyhole squeak",
       pose: "keyhole",
@@ -310,7 +311,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.2,
     },
     {
-      ...{ key: "back-1", from: "facing", at: 5.6, wide: 3.4 },
+      ...{ key: "back-1", from: "facing", at: -0.2, wide: 2.7 },
       shows:
         "TWANG: backward past the cat; THUNK; Coilemur pats its head dry (the cold open's own end)",
       frame: "As in the cold open; Coilemur holds a towel",

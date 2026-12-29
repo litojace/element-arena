@@ -12,7 +12,7 @@ import {
   type Block,
 } from "../roof-map";
 import { ROWS, paintRow, paintSky } from "./city";
-import { paintFloor, paintPuddleSky } from "./ground";
+import { paintFloor, paintPuddleSky, paintStillWater } from "./ground";
 import { paintSign, paintTruss } from "./neon";
 import {
   paintCabDoor,
@@ -97,6 +97,7 @@ export function paintAll() {
       art: paintFloor(back, front),
     })),
     puddles: paintPuddleSky(),
+    stillWater: paintStillWater(),
     curbs: CURBS.map((it) => ({
       ...it,
       faces: {

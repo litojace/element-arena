@@ -1,0 +1,151 @@
+/**
+ * Coilemur's tail on any line: the game's own (plush/coilemur.ts, `magnet`),
+ * a steel horseshoe wound with copper, its spark between its ends. For when it
+ * holds something, or somebody holds it; the rig's own tail can't bend.
+ */
+import { mixHex } from "../../../../../apps/client/src/champion-markings";
+import {
+  alongSpine,
+  bars,
+  ribbon,
+  ribbonEdge,
+} from "../../../../../apps/client/src/champion-redesign/kit";
+import {
+  rail,
+  type Spine,
+} from "../../../../../apps/client/src/champion-redesign/plush/materials";
+import { placeOf } from "../../../engine/arms";
+import { put, type Picture } from "../../../engine/paint";
+import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
+import { CM } from "../../ep2/kitchen/surfaces";
+import type { DrawsOn } from "../cast/roof-actors";
+import { onSheet } from "./on-sheet";
+
+const INK = "#2c2a42",
+  STEEL = mixHex("#d3d9e6", "#fff7e9", 0.15),
+  COPPER = "#d67334",
+  COPPER_DEEP = mixHex(COPPER, INK, 0.3),
+  GLOW = "#ffd84a",
+  WHITE_HOT = "#fffdf0";
+/** Its rings go from here to there along it, 1 its tip. */
+const WOUND = { from: 0.13, to: 0.9 } as const;
+const TURNS = 8;
+const OUTLINE = 1.7;
+
+export interface CoilTail {
+  /** Where its root is on the sheet of somebody else who holds it: from their
+   *  feet, in cm, to the picture's right and up. Its owner's own, if left
+   *  out. */
+  root?: { x: number; up: number };
+  /** From its root, in the body's own art units: to the picture's right, down,
+   *  and half as wide as it is. */
+  spine: Spine;
+  turns?: number;
+  /** Its spark, between two spots; none for a tail at rest. */
+  spark?: readonly [readonly [number, number], readonly [number, number]];
+}
+function drawSpark(
+  c: CanvasRenderingContext2D,
+  [[x0, y0], [x1, y1]]: NonNullable<CoilTail["spark"]>,
+) {
+  const middle = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 },
+    light = c.createRadialGradient(
+      ...([middle.x, middle.y, 0] as const),
+      ...([middle.x, middle.y, 24] as const),
+    );
+  light.addColorStop(0, `${GLOW}bf`);
+  light.addColorStop(1, `${GLOW}00`);
+  c.fillStyle = light;
+  c.beginPath();
+  c.arc(middle.x, middle.y, 24, 0, 7);
+  c.fill();
+  const bolt = new Path2D(),
+    off = [0, 3.4, -1.6, 2.6, -3, 0];
+  off.forEach((by, i) => {
+    const k = i / (off.length - 1);
+    bolt.lineTo(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + by);
+  });
+  for (const [color, wide] of [
+    [INK, 5.4],
+    [GLOW, 3],
+    [WHITE_HOT, 1.2],
+  ] as const) {
+    c.strokeStyle = color;
+    c.lineWidth = wide;
+    c.stroke(bolt);
+  }
+}
+/** The pen at its root, in the body's own art units. */
+function toRoot(
+  { c, studio, p }: Parameters<DrawsOn>[0],
+  root: CoilTail["root"],
+) {
+  const unit = studio.sizeOf(p) * BODY_ART_IN_RIG;
+  if (root) c.translate(...onSheet(p, root));
+  else {
+    const joint = studio.figures.joint(p.id, "tail"),
+      at = placeOf(studio, p, joint);
+    c.translate(at.x, at.y);
+    c.rotate(joint.turn + (p.turn ?? 0));
+  }
+  c.scale(unit, unit);
+}
+/** What it has pulled to itself, and where: a share of its length from the
+ *  root, how far off its middle, in art units, and turned in degrees. */
+export interface Stuck {
+  art: Picture;
+  along: number;
+  off?: readonly [number, number];
+  turn: number;
+}
+/** Art units a cm. */
+const PER_CM = RIG_TALL / CM / BODY_ART_IN_RIG;
+export const stuckOn =
+  ({ spine, root }: CoilTail, things: readonly Stuck[]): DrawsOn =>
+  (on) => {
+    const { c } = on;
+    for (const { art, along, off: [right, down] = [0, 0], turn } of things) {
+      const [{ x, y }] = alongSpine(spine, 1, [along, along]);
+      c.save();
+      toRoot(on, root);
+      c.translate(x + right, y + down);
+      c.rotate((turn * Math.PI) / 180);
+      c.scale(PER_CM, PER_CM);
+      put(c, art);
+      c.restore();
+    }
+  };
+/** On its owner's sheet: as `behind` or `before` of an Actor (`noTail`). */
+export const coilTail =
+  ({ spine, turns = TURNS, spark, root }: CoilTail): DrawsOn =>
+  (on) => {
+    const { c } = on,
+      [{ half }] = alongSpine(spine, 1, [1, 1]),
+      shape = new Path2D(ribbon(spine)),
+      rings = new Path2D(
+        bars(alongSpine(spine, turns, [WOUND.from, WOUND.to]), 0.5),
+      );
+    c.save();
+    toRoot(on, root);
+    c.lineCap = c.lineJoin = "round";
+    const stroke = (line: Path2D, color: string, wide: number, alpha = 1) => {
+      c.globalAlpha = alpha;
+      c.strokeStyle = color;
+      c.lineWidth = wide;
+      c.stroke(line);
+      c.globalAlpha = 1;
+    };
+    c.save();
+    c.clip(shape);
+    c.fillStyle = STEEL;
+    c.fill(shape);
+    stroke(rings, COPPER_DEEP, half * 1.16);
+    stroke(rings, COPPER, half * 0.92);
+    // Round: its shade below, its light above (materials.ts, `rounded`).
+    stroke(new Path2D(rail(spine, 0.78)), INK, half * 0.62, 0.34);
+    stroke(new Path2D(rail(spine, -0.42)), "#ffffff", half * 0.34, 0.6);
+    c.restore();
+    stroke(new Path2D(ribbonEdge(spine, [0, 0])), INK, OUTLINE);
+    if (spark) drawSpark(c, spark);
+    c.restore();
+  };
