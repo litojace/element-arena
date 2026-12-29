@@ -2,7 +2,7 @@
 import { rasterize, type Picture } from "../../../engine/paint";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { partyHat } from "../../ep3/cast/party-hat";
-import { bagUnderArm } from "./bag-under-arm";
+import { bagOnIce, bagUnderArm } from "./bag-under-arm";
 import { hatRests } from "./hat-rests";
 import { paintIceBlock } from "./ice-block";
 
@@ -27,6 +27,7 @@ export async function createLakeProps() {
   let iceBlock: Picture | undefined;
   return {
     bag: bagUnderArm(bag),
+    bagOnIce: bagOnIce(bag),
     /** Painted when a shot first asks for it. */
     get iceBlock() {
       return (iceBlock ??= paintIceBlock());

@@ -12,7 +12,13 @@ import type { Box } from "../../../props/box";
 import type { KnockedPlank } from "../../../props/box-knocked-plank";
 import { drawBoxFrom } from "../../../props/box-picture";
 import { BOX as DRAWN, ROPE } from "../../../props/box-size";
-import { FRONT, seenBox, type BoxView } from "../../../props/box-view";
+import type { Point } from "../../../engine/perspective";
+import {
+  FRONT,
+  seenBox,
+  type BoxView,
+  type Spot3,
+} from "../../../props/box-view";
 import { HEAD_TURNS, onCrown, RIDES } from "../../../props/on-crown";
 import { CM } from "../../ep2/kitchen/surfaces";
 import { BOX } from "../../ep2/kitchen-map";
@@ -63,6 +69,12 @@ const FRONT_IS_LOWER = 4;
 const CAMERA: Partial<BoxView> = { above: 3.5, far: 2200 };
 /** The shot's own view of it, over the roof's camera. */
 const viewOf = (turn: number, { view }: Seen) => ({ ...CAMERA, turn, ...view });
+/** Where a spot of a standing box lands, in cm about the middle of its foot's
+ *  near edge, y down. */
+export function spotOnBox(seen: Seen, spot: Spot3): Point {
+  const [x, y] = seenBox({ ...FRONT, ...viewOf(0, seen) }).at(spot);
+  return [x * UNIT, y * UNIT];
+}
 /** Where a paw grips it from its holder's side, in its drawing: the rope there,
  *  on the lid's near edge. */
 const gripped = (held: HungBox) =>

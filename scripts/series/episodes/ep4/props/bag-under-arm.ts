@@ -3,7 +3,9 @@
  *  its chest in both mitts. For an actor's `hugs`: all of it is under the
  *  chin. */
 import { put, type Picture } from "../../../engine/paint";
-import type { DrawsOn } from "../../ep3/cast/roof-actors";
+import type { Place } from "../../ep2/kitchen/lens";
+import { SPARED, type DrawsOn } from "../../ep3/cast/roof-actors";
+import { shadowUnder, upright, type Thing } from "../../ep3/roof/placed-art";
 import { inCm } from "../../ep3/props/metal-things";
 import { penAt, type OnSheet } from "../../ep3/props/on-sheet";
 import { armOver } from "./arm-over";
@@ -18,6 +20,23 @@ const draws =
     put(c, inCm(bag));
     c.restore();
   };
+/** Where nobody holds it: how wide its shade is, in cm, and how high the middle
+ *  of its paper, in units. */
+const STANDS = { shade: [36, 20], middle: 0.105 } as const;
+export const bagOnIce = (bag: Picture) => {
+  const { canvas, x, y, w, h } = inCm(bag),
+    small = {
+      ...{ canvas, x: x * SIZE, y: y * SIZE, w: w * SIZE, h: h * SIZE },
+    };
+  return (at: Place, turn = 0): Thing =>
+    (lens) => [
+      shadowUnder(lens, at, STANDS.shade),
+      upright(lens, small, {
+        at: { ...at, up: at.up + STANDS.middle },
+        ...{ turn, spared: SPARED, foot: -STANDS.middle },
+      }),
+    ];
+};
 export const bagUnderArm = (bag: Picture) => {
   const under = draws(bag, { x: 19, up: 10.5 }, 5),
     mitt = armOver("armR", { solid: true });

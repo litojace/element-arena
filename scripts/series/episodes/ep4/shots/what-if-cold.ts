@@ -1,0 +1,173 @@
+/** Shots 23 to 28: frost on the box, Pyranda between them, and away it goes. */
+import { both } from "../../../engine/arm-poses";
+import { TAILS } from "../../../engine/tail-poses";
+import { leansBack } from "../../ep2/cast/leaning";
+import { SPARED, type Actor } from "../../ep3/cast/roof-actors";
+import { HEAD_PARTS, raisedHead } from "../../ep3/props/raised-head";
+import { upright, type Thing } from "../../ep3/roof/placed-art";
+import type { Place } from "../../ep2/kitchen/lens";
+import type { Pt } from "../../ep3/props/ink-tube";
+import { facing } from "../lake/views";
+import { paintFrostBreath } from "../props/frost";
+import type { LakeProps } from "../props/lake-props";
+import { boxStands, frostOn } from "./box-stands";
+import { BEFORE, OPEN, SET_DOWN, glacelle } from "./last-door";
+import type { LakeShot } from "./shot";
+import { walks } from "./walking";
+
+/** As white as the night lets it be. */
+const COLD_LIGHT = { share: 1, by: [0.74, 0.88, 1.12] } as const;
+const breath =
+  (from: Place, to: Pt, out = 1): Thing =>
+  (lens) => [
+    upright(lens, paintFrostBreath(to, out), {
+      at: from,
+      layer: 6,
+      spared: COLD_LIGHT,
+    }),
+  ];
+/** From 25 on: Voltkit, the box, Pyranda, Glacelle, and Mossloth, who has
+ *  come round behind them and sleeps on its feet. */
+const ROW = { voltkit: 12.5, pyranda: 13.86, glacelle: 14.72, mossloth: 15.62 };
+const AT_THE_BOX = { ...boxStands(SET_DOWN), ...OPEN };
+const looksOn = (hat: LakeProps["hat"], more: Partial<Actor>): Actor => ({
+  ...{ id: "voltkit", facing: "right", tail: TAILS.stiff, mouth: "small" },
+  at: { x: ROW.voltkit, y: BEFORE, up: 0 },
+  before: [hat.right],
+  ...more,
+});
+const beside = (more: Partial<Actor> = {}) =>
+  glacelle({ at: { x: ROW.glacelle, y: BEFORE, up: 0.12 }, ...more });
+const asleep = (more: Partial<Actor> = {}): Actor => ({
+  ...{ id: "mossloth", facing: "right", leaves: true, mouth: "shut" },
+  at: { x: ROW.mossloth, y: BEFORE - 0.5, up: 0 },
+  act: (s) => s.shut(1),
+  ...more,
+});
+/** Flat on its belly, its head to the left and up, its tail along the ice; and
+ *  on its way down there. (A tail turns with the body.) */
+const FLAT = {
+  ...{ tilt: -78, up: -0.27, head: 62 },
+  tail: { bends: [-72, -70, -66, -46, -14] },
+};
+const FALLS = { tilt: -38, tail: { bends: [-44, -36, -34, -12, 22] } };
+const THE_ROW = facing(13.95, 4.3, { y: BEFORE, feet: 1060, down: 5 });
+
+export const WHAT_IF_COLD: readonly LakeShot[] = [
+  {
+    shot: 23,
+    lens: facing(13.2, 1.32, { y: BEFORE, feet: 1000, down: 5 }),
+    staged: () => ({
+      ...AT_THE_BOX,
+      who: [],
+      things: [
+        ...AT_THE_BOX.things,
+        frostOn(SET_DOWN, 0.62),
+        breath({ x: 14.02, y: SET_DOWN.y, up: 0.62 }, [-56, 30]),
+      ],
+    }),
+  },
+  {
+    shot: 24,
+    lens: facing(11.12, 1.32, { y: BEFORE, feet: 1090, down: 5 }),
+    staged: ({ bagOnIce }) => ({
+      ...OPEN,
+      who: [
+        {
+          ...{ id: "pyranda", facing: "right", tail: TAILS.stiff },
+          ...{ at: { x: 11.18, y: BEFORE, up: 0 } },
+          ...{ mood: "worried", mouth: "small" },
+          arms: both({ upper: 40, fore: 96 }, { upper: 14, fore: 92 }),
+          act: (s) => leansBack(s, -3),
+        },
+      ],
+      things: [bagOnIce({ x: 11.5, y: BEFORE + 0.14, up: 0 }, 3)],
+    }),
+  },
+  {
+    shot: 25,
+    lens: THE_ROW,
+    staged: ({ hat }) => ({
+      ...AT_THE_BOX,
+      who: [
+        looksOn(hat, {}),
+        {
+          ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
+          ...{ at: { x: ROW.pyranda, y: BEFORE + 0.06, up: 0 } },
+          ...{ mood: "surprised", says: "wide" },
+          arms: both({ upper: 70, fore: 92 }, { upper: 82, fore: 96 }),
+          act: (s) => leansBack(s, -8),
+        },
+        beside(),
+        asleep(),
+      ],
+      things: [...AT_THE_BOX.things, frostOn(SET_DOWN, 0.72)],
+    }),
+  },
+  {
+    shot: 26,
+    lens: facing(14.68, 1.16, { y: BEFORE, feet: 1130, down: 5 }),
+    staged: () => ({
+      ...OPEN,
+      who: [beside({ says: "half", act: (s) => leansBack(s, 9) })],
+      things: [
+        breath(
+          { x: ROW.glacelle - 0.27, y: BEFORE + 0.05, up: 0.52 },
+          [-15, 5],
+          0.8,
+        ),
+      ],
+    }),
+  },
+  {
+    shot: 27,
+    lens: facing(13.52, 4.9, { y: BEFORE, feet: 1060, down: 5 }),
+    staged: ({ hat }) => {
+      const away = {
+        ...{ x: 11.72, y: BEFORE + 0.5, up: 0 },
+        ...{ seen: { view: { turn: 38 } } },
+      };
+      return {
+        ...OPEN,
+        ...{ ...boxStands(away), boxInFog: 0.35 },
+        who: [
+          {
+            ...looksOn(hat, { mouth: "agape", facing: "left" }),
+            before: [hat.left],
+          },
+          {
+            ...{
+              id: "pyranda",
+              facing: "left",
+              tail: TAILS.streams,
+              tilt: -38,
+            },
+            ...{ at: { x: ROW.pyranda - 0.06, y: BEFORE + 0.06, up: 0.02 } },
+            ...{ mood: "surprised", mouth: "agape" },
+            arms: both({ upper: 84, fore: 104 }, { upper: 96, fore: 112 }),
+          },
+          beside({ mouth: "small" }),
+          asleep(),
+        ],
+      };
+    },
+  },
+  {
+    shot: 28,
+    lens: facing(14.62, 2.9, { y: BEFORE, feet: 1090, down: 5 }),
+    staged: () => ({
+      ...OPEN,
+      who: [
+        {
+          ...{ id: "pyranda", facing: "left", tilt: FLAT.tilt },
+          at: { x: 13.85, y: BEFORE + 0.24, up: FLAT.up },
+          ...{ mood: "determined", mouth: "open", tail: FLAT.tail },
+          arms: both({ upper: 96, fore: 128 }, { upper: 60, fore: 100 }),
+          ...{ without: HEAD_PARTS, before: [raisedHead(FLAT.head)] },
+        },
+        beside(),
+        asleep(walks("mossloth", 0.4)),
+      ],
+    }),
+  },
+];

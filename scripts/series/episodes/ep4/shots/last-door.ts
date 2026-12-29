@@ -15,17 +15,19 @@ import type { LakeShot } from "./shot";
 import { HUGS_BAG } from "./walking";
 
 /** Everybody before the door stands at this depth, a step nearer than it. */
-const BEFORE = DOOR.y + 0.22;
+export const BEFORE = DOOR.y + 0.22;
 const V = { x: 12.64, y: BEFORE, up: 0 } as const;
 /** Voltkit stands behind the box on the tips of its feet, its chin over the
  *  lid; the box from there, nearer to us, so lower in the picture. */
 const ON_TIPTOE = 0.07;
 const BEFORE_IT = { x: 16, up: -14, before: true, reachedOver: 26.5 } as const;
 /** Half a box further, before Glacelle, on "STOP". */
-const SET_DOWN = { x: 13.16, y: BEFORE + 0.1, up: 0 } as const;
+export const SET_DOWN = { x: 13.16, y: BEFORE + 0.1, up: 0 } as const;
 const DOORWAY = { x: DOOR.x, y: DOOR.y - 0.12, up: 0.16 } as const;
-const OPEN = { doorOpen: 1 } as const;
+export const OPEN = { doorOpen: 1 } as const;
 
+/** Both mitts over it, their fingers down its front. */
+const OVER_THE_LID = both({ upper: 74, fore: 26 }, { upper: 40, fore: 14 });
 /** Behind the box, seen over its lid, the near mitt on that. */
 const overTheBox = (
   hat: LakeProps["hat"],
@@ -40,10 +42,8 @@ const overTheBox = (
   act: (s) => leansBack(s, 8),
   ...more,
 });
-/** Both mitts over it, their fingers down its front. */
-const OVER_THE_LID = both({ upper: 74, fore: 26 }, { upper: 40, fore: 14 });
 /** It has no legs: it floats, a little more or less high. */
-const glacelle = (more: Partial<Actor> = {}): Actor => ({
+export const glacelle = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "glacelle", facing: "left", at: DOORWAY, mouth: "shut" },
   ...more,
 });
@@ -67,8 +67,7 @@ const inLine = (
 ];
 /** All of them, the door at the right. */
 const ALL = facing(12.47, 4.4, { y: BEFORE, feet: 1080, down: 5 });
-/** Voltkit, the box and the doorway. */
-/** Low enough that the dip in the mountains, a dark corner of sky, is out. */
+/** Voltkit, the box and the doorway, low enough that the dip in the mountains, a dark corner of sky, is out. */
 const DOOR_FEET = { y: BEFORE, feet: 985, down: 5 };
 const AT_THE_DOOR = facing(13.12, 3.06, DOOR_FEET);
 

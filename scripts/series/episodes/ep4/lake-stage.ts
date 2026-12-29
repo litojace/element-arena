@@ -13,6 +13,7 @@ import { standingBox, type StandingBox } from "../ep3/cast/standing-box";
 import { BOX_SHADOW } from "../ep3/cast/the-box";
 import { shadowUnder, type Thing } from "../ep3/roof/placed-art";
 import { lakeLooks } from "./cast/film-looks";
+import { hazed } from "./lake/fog";
 import type { Lake, OnTheLake } from "./lake/lake";
 
 export interface LakeShown extends Omit<OnTheLake, "on" | "carried"> {
@@ -21,6 +22,8 @@ export interface LakeShown extends Omit<OnTheLake, "on" | "carried"> {
   things?: readonly Thing[];
   /** Where the box stands, if nobody has a paw on it. */
   box?: StandingBox;
+  /** How much of that box the fog has taken, 0 to 1. */
+  boxInFog?: number;
   lights?: readonly Lit[];
 }
 /** Under a box that somebody holds over the ice, or has a paw on. */
@@ -45,6 +48,10 @@ export async function createLakeStage(
   await loadFonts(fonts);
   const actors = await createRoofActors(cast, faces, number, lakeLooks()),
     lighting = createLighting();
+  const inFog =
+    (thing: Thing, k: number): Thing =>
+    (lens) =>
+      thing(lens).flatMap((it) => hazed(it, lake.fog, k));
   return {
     actors,
     /** `since` seconds after the cast last settled or went on. */
@@ -54,6 +61,7 @@ export async function createLakeStage(
         actors: seen,
         things = [],
         box,
+        boxInFog = 0,
         lights = [],
         ...shown
       }: LakeShown,
@@ -67,7 +75,7 @@ export async function createLakeStage(
           ...seen.map(underItsBox),
           on,
           ...things,
-          ...(box ? [standingBox(actors.box, box)] : []),
+          ...(box ? [inFog(standingBox(actors.box, box), boxInFog)] : []),
         ].flatMap((it) => it(lens)),
         carried: [...carried, ...lights],
       });
