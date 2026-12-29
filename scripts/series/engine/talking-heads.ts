@@ -11,7 +11,10 @@ import {
 } from "../../../apps/client/src/animation/assets";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
-import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
+import {
+  creatureSvgRenderer,
+  type SkinLook,
+} from "../../../apps/client/src/creature-design";
 
 /** Shut, shut and not amused, a little open, wide open, a jaw that has dropped, a fright's wobbly
  *  line, a smile nobody believes, and one with its lips pressed shut. */
@@ -127,7 +130,11 @@ const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
   `${rigKey(id, dir, "head")}~mouth-${mouth}`;
 
 /** Every mouth of a champion's head, as textures its rig can wear. */
-export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
+export function talkingHeads(
+  id: CharacterId,
+  own: readonly RigAsset[],
+  look: SkinLook | null = null,
+) {
   const heads: RigAsset[] = [];
   for (const dir of SIDES) {
     const head = own.find((a) => a.key === rigKey(id, dir, "head"));
@@ -135,7 +142,7 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
     if (!head) continue;
     const box = /viewBox="([^"]+)"/.exec(atob(head.url.slice(SVG.length)))?.[1];
     if (!box) throw new Error(`${head.key}: its drawing names no viewBox`);
-    const pouting = creatureSvgRenderer(id, dir, "beaten", null)("head", box);
+    const pouting = creatureSvgRenderer(id, dir, "beaten", look)("head", box);
     const pout = POUT.exec(pouting);
     if (!pout) throw new Error(`${head.key}: no pout where its mouth would be`);
     const [left, end, x, bend] = pout.slice(1, 5).map(Number);

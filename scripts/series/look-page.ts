@@ -2,6 +2,7 @@
  *  paper. For look-at.mts. */
 import type { CharacterId } from "@arena/shared";
 import { CELL, createFigures, type FigurePose } from "./engine/figures";
+import type { Looks } from "./engine/looks";
 
 const VIEWS = ["down", "left", "right", "up"] as const;
 const PAPER = "#a9bacb";
@@ -9,8 +10,11 @@ const PAPER = "#a9bacb";
 const RUN_UP = 45;
 const FPS = 30;
 
-export async function drawFromEverySide(id: CharacterId) {
-  const figures = await createFigures([id]);
+export async function drawFromEverySide(
+  id: CharacterId,
+  { looks, mouth = "own" }: { looks?: Looks; mouth?: FigurePose["mouth"] } = {},
+) {
+  const figures = await createFigures([id], undefined, looks);
   const sheet = document.createElement("canvas");
   Object.assign(sheet, {
     width: CELL.width * VIEWS.length,
@@ -24,7 +28,7 @@ export async function drawFromEverySide(id: CharacterId) {
     const pose: FigurePose = {
       facing,
       mood: "normal",
-      mouth: "own",
+      mouth,
       act: () => {},
     };
     for (let k = 0; k < RUN_UP; k++)

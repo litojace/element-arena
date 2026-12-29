@@ -11,9 +11,7 @@ import {
   artOrigins,
   artWidths,
   moodKey,
-  rigAssets,
   rigKey,
-  toldFaceAssets,
   type Part,
   type RigAsset,
 } from "../../../apps/client/src/animation/assets";
@@ -37,6 +35,7 @@ import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, plainFacesOf, type FaceTable } from "./faces";
 import { plainEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
+import { facesInLook, partsInLook, type Looks } from "./looks";
 import { withPlainSide } from "./plain-side";
 import { withRootedWings } from "./rooted-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
@@ -77,10 +76,10 @@ const ANGLE: Record<Facing, number> = {
 const VIEWS = ["down", "left", "right"] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms and legs. */
-const filmParts = (id: CharacterId): RigAsset[] => [
+const filmParts = (id: CharacterId, looks?: Looks): RigAsset[] => [
   ...[withClosedPaws, withRootedWings, withPlainSide].reduce(
     (parts: readonly RigAsset[], change) => change(parts),
-    rigAssets(id, null),
+    partsInLook(id, looks?.[id]),
   ),
 ];
 /** What a head carries on parts of their own. */
@@ -145,11 +144,13 @@ function seedRandom(seed = 1) {
 export async function createFigures(
   cast: readonly CharacterId[],
   faces?: FaceTable,
+  looks?: Looks,
 ) {
   const headroom = Math.max(0, ...cast.map((id) => HEADROOM[id] ?? 0)),
     height = CELL.height + headroom,
     ground = CELL.ground + headroom;
   const rigs = new Map<CharacterId, FighterRig>();
+  const partsOf = new Map(cast.map((id) => [id, filmParts(id, looks)]));
   const mouths = new Map<CharacterId, TalkingHeads>();
   const poses = new Map<CharacterId, FigurePose>();
   let ready!: () => void;
@@ -159,12 +160,12 @@ export async function createFigures(
       // Art units are half a rig unit on the rig, so this is one to one.
       setRigTextureScale(this, CELL_SCALE / 2);
       for (const id of cast) {
-        const own = filmParts(id);
-        const talking = talkingHeads(id, own);
+        const own = partsOf.get(id)!;
+        const talking = talkingHeads(id, own, looks?.[id]);
         mouths.set(id, talking);
         const torsos = filmTorsos(own);
         const told = VIEWS.flatMap((view) =>
-          toldFaceAssets(id, null, view, facesOf(faces, id)),
+          facesInLook(id, looks?.[id], view, facesOf(faces, id)),
         );
         const plain = VIEWS.flatMap((view) => {
           const which = plainFacesOf(faces, id);
@@ -190,7 +191,7 @@ export async function createFigures(
       seedRandom();
       this.time.now = START_MS;
       for (const id of cast) {
-        const rig = new FighterRig(this, id, filmParts(id));
+        const rig = new FighterRig(this, id, partsOf.get(id)!);
         rig.root.setScale(CELL_SCALE);
         movesFromTheStart(rig);
         rigs.set(id, rig);

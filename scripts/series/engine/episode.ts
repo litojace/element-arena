@@ -4,6 +4,7 @@
  * checks read like any other.
  */
 import type { FaceTable } from "./faces";
+import type { Looks } from "./looks";
 import { FPS, type MusicCue, type SceneScript } from "./scene";
 import { withTake, type Take } from "./speech";
 
@@ -23,6 +24,21 @@ export interface Episode {
   /** The whole of it as one scene, in the film's own seconds. */
   script: SceneScript;
   parts: readonly PlacedPart[];
+}
+/** What the cast wears: one look each, the same in every scene. */
+function allLooks(placed: readonly PlacedPart[]): Looks {
+  const looks: Looks = {};
+  for (const { scene } of placed)
+    for (const id of scene.cast) {
+      const look = scene.looks?.[id],
+        worn = looks[id];
+      if (look && worn && worn.skin !== look.skin)
+        throw new Error(
+          `${scene.name}: ${id} wears ${look.skin}, and ${worn.skin} in a scene before`,
+        );
+      if (look) looks[id] = look;
+    }
+  return looks;
 }
 /** Every scene's faces, in the film's own seconds. */
 function allFaces(placed: readonly PlacedPart[]): FaceTable {
@@ -127,6 +143,7 @@ export function joined(
     cuts,
     camera: [],
     faces: allFaces(placed),
+    looks: allLooks(placed),
     lines: said("lines"),
     screams: said("screams"),
     soundWords: placed.flatMap((p) =>

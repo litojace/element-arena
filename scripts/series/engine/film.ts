@@ -48,7 +48,7 @@ export interface EpisodeFilm {
 export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   await loadFonts(fonts);
   const { script, parts } = film.episode;
-  const studio = await createStudio(script.cast, script.faces);
+  const studio = await createStudio(script.cast, script.faces, script.looks);
   studio.tails = await createTails(script.cast.filter(hasTail));
   const { canvas, c, figures } = studio;
   const opened = new Map<number, Promise<ScenePicture>>();

@@ -13,6 +13,7 @@ import { markBox, type MarkedSubject } from "./subjects";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
+import type { Looks } from "./looks";
 import { createLighting } from "./light";
 import { newCanvas, put } from "./paint";
 import type { Placed } from "./stage";
@@ -60,8 +61,9 @@ export function clipToShown(on: CanvasRenderingContext2D, p: Placed) {
 export async function createStudio(
   cast: readonly CharacterId[],
   faces?: FaceTable,
+  looks?: Looks,
 ) {
-  const figures = await createFigures(cast, faces);
+  const figures = await createFigures(cast, faces, looks);
   const lighting = createLighting();
   const { canvas, c } = newCanvas(FRAME.width, FRAME.height);
   const eyeShine = newCanvas(figures.canvas.width, figures.canvas.height);
