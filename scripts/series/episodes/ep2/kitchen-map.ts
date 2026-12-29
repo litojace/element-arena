@@ -52,7 +52,7 @@ export const CAKE_BOX: Block = {
 };
 /** The one that gets the chestnut, from somebody beside it on the bench. */
 export const BARE_CAKE: Block = {
-  ...{ x: 3.84, y: 0.35, wide: 0.3, deep: 0.3, tall: 0.18 },
+  ...{ x: 3.84, y: 0.56, wide: 0.3, deep: 0.3, tall: 0.18 },
 };
 /** The lamp Cindrake works by: it throws the big shadow. */
 export const WORK_LAMP: Spot = { x: -0.55, y: 0.1 };

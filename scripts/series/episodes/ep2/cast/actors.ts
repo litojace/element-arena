@@ -4,6 +4,9 @@
  * room's lamps light it and the room's things hide it like anything else.
  */
 import type { CharacterId } from "@arena/shared";
+import { paintsAlone } from "../../../engine/alone";
+import { chinFault, raisedArmFault } from "../../../engine/build-rules";
+import { armOverScarf, scarfOverChin } from "../../../engine/measure-scarf";
 import { everyArm } from "../../../engine/every-arm";
 import type { ArmPose } from "../../../engine/arms";
 import type { FaceTable } from "../../../engine/faces";
@@ -16,7 +19,16 @@ import { createStudio } from "../../../engine/studio";
 import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
 import { drawFlames, flameLights } from "./flames";
-import { CHALKED, drawsHeldBox, type HeldBox } from "./held-box";
+import { flour } from "./floured";
+import {
+  type BoxOnHead,
+  CHALKED,
+  drawBoxOnHead,
+  drawsHeldBox,
+  drawsScrape,
+  type HeldBox,
+} from "./held-box";
+import { holdingFaults } from "./holding-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
@@ -43,15 +55,17 @@ const FLAME_SHINES = 1;
 export interface Actor
   extends
     Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
-    Pick<Placed, "legs" | "turned" | "tail"> {
+    Pick<Placed, "legs" | "turned" | "tail" | "sits"> {
   id: CharacterId;
   facing: FigurePose["facing"];
   at: Place;
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
   spoon?: HeldSpoon;
-  /** The box, at its paws. */
-  box?: HeldBox;
+  /** The box, at its paws or on its head. */
+  box?: HeldBox | BoxOnHead;
+  /** How much of it is under flour, 0 to 1. */
+  floured?: number;
   /** Its crest's height, against the game's. */
   flame?: number;
   /** Its arms as the game draws them, none bent: to compare with. */
@@ -89,7 +103,7 @@ const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
     ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
-    tail: it.tail,
+    ...{ tail: it.tail, sits: it.sits },
   };
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };
@@ -128,6 +142,8 @@ export async function createActors(
       },
     ]),
   );
+  /** What flour doesn't cover on whoever is under it. */
+  const clean = newCanvas(size.width, size.height);
   const absent = (id: CharacterId): Actor => ({
     ...{ id, facing: "down", at: { x: 0, y: 0, up: 0 } },
   });
@@ -161,6 +177,33 @@ export async function createActors(
     studio,
     /** Its picture, drawn by the last `stand`. */
     pictureOf: (id: CharacterId) => sheetsOf.get(id)!.figure.canvas,
+    /** Whose paws are to hold the box and don't, as the last `stand` drew
+     *  them. */
+    lostHolds: (actors: readonly Actor[]) =>
+      actors.flatMap((it) =>
+        it.box && !it.box.onHead
+          ? holdingFaults(placed(it), it.box, studio.armsDrawn)
+          : [],
+      ),
+    /** Whose scarf lies over its chin, or under a raised arm, posed as the last `stand` drew them. */
+    scarvesWrong: (actors: readonly Actor[]) =>
+      actors.map(withItsTail).flatMap((it) => {
+        figures.draw(clock, posing([it]));
+        const p = placed(it),
+          alone = paintsAlone(studio),
+          whole = alone(p, () => drawFigure(studio, arms, p));
+        return [
+          chinFault(scarfOverChin(studio, p, whole)),
+          ...(p.arms ?? []).map((pose) =>
+            raisedArmFault(
+              armOverScarf(studio, p, {
+                ...{ pose, whole },
+                alone: alone(p, () => layArm(studio, arms, p, pose)),
+              }),
+            ),
+          ),
+        ].filter((fault) => fault !== undefined);
+      }),
     /** Bring all to rest in a pose, for a still. */
     settle(actors: readonly Actor[]) {
       const pose = posing(actors);
@@ -169,19 +212,28 @@ export async function createActors(
     /** Draw them as they are at `t`, ready to stand in the room. */
     stand(actors: readonly Actor[], t = clock): InRoom[] {
       actors = actors.map(withItsTail);
+      studio.armsDrawn.length = 0;
       figures.draw(t, posing(actors));
       return actors.flatMap((it) => {
         const p = placed(it),
           { figure, flame } = sheetsOf.get(it.id)!;
+        const { box } = it,
+          painted = boxes.get(box?.number ?? 9)!,
+          hugs = box && !box.onHead ? drawsHeldBox(painted, p, box) : undefined;
         keep(figure, () => {
-          const { box } = it,
-            painted = box && boxes.get(box.number ?? 9);
-          drawFigure(
-            ...([studio, arms, p] as const),
-            box && painted && drawsHeldBox(painted, p, box),
-          );
+          drawFigure(studio, arms, p, hugs);
+          if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
+          if (box?.onHead) drawBoxOnHead(studio, painted, p);
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
+        if (it.floured) {
+          keep(clean, () => {
+            figures.drawOnly(["eyes"], { asPosed: true });
+            studio.drawCell(p);
+            hugs?.(c);
+          });
+          flour(figure.c, it.floured, clean.c);
+        }
         keep(flame, () => {
           if (it.id !== "cindrake") return;
           drawFlames(studio, p);
@@ -208,8 +260,8 @@ export async function createActors(
             },
           ],
         };
-        return it.box
-          ? [shadowOfBox(it.at, it.box), figureInRoom]
+        return box && !box.onHead
+          ? [shadowOfBox(it.at, box), figureInRoom]
           : [figureInRoom];
       });
     },

@@ -1,11 +1,11 @@
-/** In the page: Cindrake in each of its lines, or with the box, on the bench. For
+/** In the page: one of the cast in each of its lines, in the kitchen. For
  *  draw-lines.mts. */
 import type { FaceTable } from "../../../engine/faces";
 import { isStoryMood } from "../../../../../apps/client/src/art/story-faces";
 import { newCanvas } from "../../../engine/paint";
 import { FRAME } from "../../../engine/camera";
 import { createLighting } from "../../../engine/light";
-import { BENCH } from "../kitchen-map";
+import { BENCH, END_EYE } from "../kitchen-map";
 import { ALL_LIT, drawGlows, roomLight } from "../kitchen/evening";
 import type { Lens, Place } from "../kitchen/lens";
 import { paintKitchen } from "../kitchen/room";
@@ -13,40 +13,67 @@ import { createSurfaces } from "../kitchen/surfaces";
 import { tailFaults } from "../../../engine/tail-faults";
 import { createActors, type Actor } from "./actors";
 import { CINDRAKE_WITH_THE_BOX } from "./cindrake-box-poses";
-import { CINDRAKE_LINES, type LinePose } from "./cindrake-poses";
+import { CINDRAKE_LINES } from "./cindrake-poses";
+import type { LinePose, LineSet } from "./line-pose";
+import { VOLTKIT_LINES } from "./voltkit-poses";
 
-const AT = { x: 1.15, y: 1, up: BENCH.tall } as const;
-const LENS: Lens = {
-  ...{ eye: { x: 1.15, y: 11, up: 1.9 }, looks: "wall", focal: 6400 },
-  middle: { x: 540, y: 330 },
-};
-/** Along the bench from the door, on whoever stands at `at`. */
-const alongTheBench = ({ x, y }: Place): Lens => ({
-  ...{ eye: { x: x + 9.9, y: y - 0.1, up: 1.9 }, looks: "oven", focal: 6400 },
-  middle: LENS.middle,
-});
+const ON_BENCH = { x: 1.15, y: 1, up: BENCH.tall } as const;
+const ON_FLOOR = { x: 1.15, y: 2.2, up: 0 } as const;
+/** Where its feet are in the picture: room over it for a tall flame, or for a
+ *  box on its head. */
+const FEET = { x: 540, y: 1415 } as const;
+const FROM_FRONT = { y: 11, up: 1.9, focal: 6400 } as const;
+/** From the front, on whoever stands at `at`. */
+function facingTheWall({ x, y, up }: Place): Lens {
+  const { focal } = FROM_FRONT,
+    eye = { x, y: FROM_FRONT.y, up: FROM_FRONT.up },
+    below = ((eye.up - up) * focal) / (eye.y - y);
+  return {
+    ...{ eye, looks: "wall", focal },
+    middle: { x: FEET.x, y: FEET.y - below },
+  };
+}
+/** Along the bench from the door, as camera B sees whoever stands at `at`. */
+function alongTheBench({ x, y, up }: Place): Lens {
+  const focal = 7200,
+    away = END_EYE.x - x;
+  return {
+    ...{ eye: END_EYE, looks: "oven", focal },
+    middle: {
+      x: FEET.x - ((END_EYE.y - y) * focal) / away,
+      y: FEET.y - ((END_EYE.up - up) * focal) / away,
+    },
+  };
+}
 export const SETS = {
-  lines: CINDRAKE_LINES,
-  box: CINDRAKE_WITH_THE_BOX,
-} as const satisfies Record<string, readonly LinePose[]>;
+  lines: { who: "cindrake", poses: CINDRAKE_LINES },
+  box: { who: "cindrake", poses: CINDRAKE_WITH_THE_BOX },
+  voltkit: { who: "voltkit", poses: VOLTKIT_LINES },
+} as const satisfies Record<string, LineSet>;
 /** Every face a set shows: what its rig must load. */
-const facesIn = (set: readonly LinePose[]): FaceTable => ({
-  cindrake: set.map(({ pose: { mood = "normal", gaze } }, from) => ({
+const facesIn = ({ who, poses }: LineSet): FaceTable => ({
+  [who]: poses.map(({ pose: { mood = "normal", gaze } }: LinePose, from) => ({
     ...{ from, gaze },
     mood: isStoryMood(mood) ? mood : "normal",
   })),
 });
 
 export async function drawLines(which: keyof typeof SETS) {
-  const set: readonly LinePose[] = SETS[which],
-    actors = await createActors(["cindrake"], facesIn(set)),
+  if (!(which in SETS))
+    throw new Error(
+      `No set of poses "${which}": one of ${Object.keys(SETS).join(", ")}`,
+    );
+  const set: LineSet = SETS[which],
+    { who } = set,
+    standsAt = who === "cindrake" ? ON_BENCH : ON_FLOOR,
+    actors = await createActors([who], facesIn(set)),
     kitchen = await paintKitchen(),
     surfaces = createSurfaces(),
     lighting = createLighting();
   const faults: string[] = [];
-  const drawn = set.map(({ shot, line, pose, from, at = AT }) => {
-    const lens = from === "B" ? alongTheBench(at) : LENS,
-      actor: Actor = { id: "cindrake", at, ...pose },
+  const drawn = set.poses.map(({ shot, line, pose, from, at = standsAt }) => {
+    const lens = from === "B" ? alongTheBench(at) : facingTheWall(at),
+      actor: Actor = { id: who, at, ...pose },
       { canvas, c } = newCanvas(FRAME.width, FRAME.height);
     actors.settle([actor]);
     const { tails } = actors.studio;
@@ -58,10 +85,19 @@ export async function drawLines(which: keyof typeof SETS) {
           (fault) => `shot ${shot}: a tail is ${fault}`,
         ),
       );
+    faults.push(
+      ...[...actors.lostHolds([actor]), ...actors.scarvesWrong([actor])].map(
+        (fault) => `shot ${shot}: ${fault}`,
+      ),
+    );
     surfaces.lay(
       c,
       lens,
-      kitchen.surfaces(lens, { ovenOpen: true, evening: ALL_LIT, cast }),
+      kitchen.surfaces(lens, {
+        ovenOpen: from !== "B",
+        evening: ALL_LIT,
+        cast,
+      }),
       roomLight(
         ALL_LIT,
         cast.flatMap(({ lights }) => lights),

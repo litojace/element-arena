@@ -1,7 +1,7 @@
 /**
- * Cindrake in each line it has, or with the box, on the bench, and lines.json
- * with their words:
- *   npx tsx scripts/series/episodes/ep2/cast/draw-lines.mts <folder> [lines|box]
+ * One of the cast in each line it has, and lines.json with their words. The
+ * sets are SETS in lines-page.ts:
+ *   npx tsx scripts/series/episodes/ep2/cast/draw-lines.mts <folder> [set]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,8 +10,6 @@ import { moduleUrl, withFilmPage, withServer } from "../../../page";
 
 const [folder, which = "lines"] = process.argv.slice(2);
 if (!folder) throw new Error("Say a folder");
-if (which !== "lines" && which !== "box")
-  throw new Error(`No set of poses "${which}": lines or box`);
 mkdirSync(folder, { recursive: true });
 await withServer(() =>
   withFilmPage(async (page) => {

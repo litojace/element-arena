@@ -3,41 +3,41 @@
  * its body and the box are comes from the posing puppets
  * (puppet/poses/ep2-2a, 2b, 3 and 8b); from the side it faces the oven.
  */
-import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import { arm, SIDE } from "../../../engine/arm-poses";
 import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
 import { BARE_CAKE, BENCH } from "../kitchen-map";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "./actors";
-import type { LinePose } from "./cindrake-poses";
+import { bows, leansBack } from "./leaning";
+import type { LinePose } from "./line-pose";
 
-/** Its body leans back by so many degrees, whichever way it faces; ahead if
- *  below 0. */
-const leansBack = (s: MoveStage, degrees: number) =>
-  s.spin((-s.side * degrees * Math.PI) / 180);
-/** Its head bows by so many degrees more than its body. */
-const bows = (s: MoveStage, degrees: number) => {
-  s.p.head.rotation += (s.side * degrees * Math.PI) / 180;
-};
 /** Both arms spread over the box's near end, the paws on its lid's edge. */
 const OVER_THE_END = [
   arm("armL", { upper: 72, fore: 108 }),
   arm("armR", { upper: 60, fore: 98 }),
 ];
-/** A short quick step, its body leaning back over the near leg: hips and
- *  ankles in rig units, facing left. */
-const RUNNING: readonly LegPose[] = [
+/** Driving a barrow: the far leg comes through off the ground, the near one
+ *  pushes off behind. Hips and ankles in rig units, facing left. */
+const DRIVING: readonly LegPose[] = [
   {
-    ...{ leg: "legL", hip: { x: -1.6, y: -8.4 }, foot: { x: -8, y: -4.4 } },
-    ...{ toes: -1, sole: 0.35 },
+    ...{ leg: "legL", hip: { x: -5, y: -8.6 }, foot: { x: -10.4, y: -4.6 } },
+    ...{ toes: -1, sole: 0.3 },
   },
   {
-    ...{
-      leg: "legR",
-      hip: { x: 2.6, y: -7.6 },
-      foot: { x: 4.8, y: ANKLE_FLAT },
-    },
-    ...{ toes: -1, sole: 0, near: true, down: true },
+    ...{ leg: "legR", hip: { x: 3.4, y: -8.6 }, foot: { x: 9.4, y: -3.2 } },
+    ...{ toes: -1, sole: -0.45, near: true, down: true },
+  },
+];
+/** Braced: the far foot under it, the near one flat, well behind. */
+const BRACED: readonly LegPose[] = [
+  {
+    ...{ leg: "legL", hip: { x: -9, y: -8.4 } },
+    ...{ foot: { x: -6.5, y: ANKLE_FLAT }, toes: -1, sole: 0 },
+  },
+  {
+    ...{ leg: "legR", hip: { x: 1, y: -8 } },
+    ...{ foot: { x: 8.6, y: ANKLE_FLAT }, toes: -1, sole: 0 },
+    ...{ near: true, down: true },
   },
 ];
 /** One from the bag, on its open paw. */
@@ -76,16 +76,17 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     pose: {
       ...{ facing: "left", mood: "determined", mouth: "agape" },
       arms: [
-        arm("armL", { upper: 34, fore: 76 }),
-        arm("armR", { upper: 24, fore: 70 }),
+        arm("armL", { upper: 66, fore: 90 }),
+        arm("armR", { upper: 74, fore: 96 }),
       ],
-      legs: RUNNING,
-      box: { x: -48, up: 32, tip: -27 },
+      legs: DRIVING,
+      // (A barrow: its far edge scrapes along, both paws lift the near one.)
+      box: { x: -40, up: 0, tip: -26, on: "far" },
       ...{ flame: 1.2, tail: TAILS.streams },
       act(s) {
-        leansBack(s, 25);
-        bows(s, -27);
-        s.move(0, -3);
+        leansBack(s, -5);
+        bows(s, -21);
+        s.move(1.5, 0);
       },
     },
   },
@@ -95,26 +96,34 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     pose: {
       ...{ facing: "left", mood: "determined", mouth: "flat" },
       arms: [
-        arm("armL", { upper: 58, fore: 82 }),
-        arm("armR", { upper: 66, fore: 94 }),
+        arm("armL", { upper: 74, fore: 98 }),
+        arm("armR", { upper: 72, fore: 100 }),
       ],
-      box: { x: -47, up: 0 },
+      legs: BRACED,
+      box: { x: -51, up: 0 },
       ...{ flame: 1.2, tail: TAILS.counters },
-      act: (s) => leansBack(s, -7),
+      act(s) {
+        leansBack(s, -13);
+        bows(s, -17);
+        s.move(-4.5, 0);
+      },
     },
   },
   {
     shot: 45,
     line: "(the nut, over the small cake)",
+    // (On the cake's far side: its flame is before the dark wall, not the big
+    //  cake.)
     from: "B",
-    at: { x: BARE_CAKE.x, y: BARE_CAKE.y + 0.33, up: BENCH.tall },
+    at: { x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
     pose: {
-      ...{ facing: "right", mood: "happy", mouth: "own" },
+      ...{ facing: "left", mood: "happy", mouth: "own" },
       arms: [
         arm("armL", SIDE.farBehind),
         { ...arm("armR", { upper: 42, fore: 76 }), nut: ONE_NUT },
       ],
-      tail: TAILS.pleased,
+      // (The bench ends behind it.)
+      tail: { ...TAILS.pleased, edge: 19 },
       act: (s) => leansBack(s, -4),
     } satisfies Omit<Actor, "id" | "at">,
   },
