@@ -174,7 +174,7 @@ the horizon. One whole second of nothing but rain.
 
 ## 1:35 · Five shadows (15 s)
 
-**CAMERA:** Pitch dark, steady rain, one warm light: the small flame at the tip of Pyranda's tail. Four friends huddle round it, the box on the floor in both of Coilemur's arms, its chin on the lid, Mossloth standing just behind _(no leaves on its back in this scene)_.
+**CAMERA:** Pitch dark, steady rain, one warm light: the small flame at the tip of Pyranda's tail. Four friends huddle round it, the box on the floor before Coilemur, both mitts flat on it, its chin on the lid, Mossloth standing just behind _(no leaves on its back in this scene)_.
 **THE CLUE (the wall alone, 1.5 s):** their shadows on the brick beside them. The four big ones **sway with the
 flame**. Each keeps its own outline: Voltkit's round ears and
 birthday hat, Pyranda's duck bill, Coilemur's tall ears, Mossloth's smooth leaf cap with one curled stem. The **fifth** stands apart, high up, with clear wall all

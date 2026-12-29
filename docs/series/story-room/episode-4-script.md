@@ -110,8 +110,7 @@ is untidy.
 ## 0:54 · What if it's cold in there? (10 s)
 
 **ACTION:** Glacelle breathes in. **Frost Breath**, soft and white: ice flowers climb one corner of the box, one plank, and
-the next. Close on Pyranda watching them climb. Its own shoulders shiver. Then it has **stepped in between**, both arms round the
-box, and looks as surprised as everybody else.
+the next. Close on Pyranda watching them climb. Its own shoulders shiver. Then it has **thrown itself in between**, back to the frost, both mitts flat on the box, and looks as surprised as everybody else.
 
 > **PYRANDA:** Wait! What if it's cold in there?
 
@@ -119,8 +118,7 @@ box, and looks as surprised as everybody else.
 
 > **GLACELLE (kindly):** …Cold is nice.
 
-**ACTION:** Pyranda hugs the box tighter, takes one step back, and is standing on ice. Its feet go. The box shoots out of its
-arms and away, spinning, into the fog. Everybody looks at the box. Everybody looks at everybody.
+**ACTION:** Pyranda presses harder against the box. On ice. Its feet go one way, and the box shoots the other way, spinning, into the fog. Everybody looks at the box. Everybody looks at everybody.
 
 ## 1:04 · Got it! (23 s)
 
@@ -150,14 +148,13 @@ fastest of all…
 **ACTION:** And now **Mossloth**. It has reached the edge of the Black Ice, sets one foot on it, and **slides**. It doesn't
 move. It doesn't blink. It turns, slowly, like a statue on a music box, past Glacelle, past Pyranda, past Voltkit running
 hard and getting nowhere. _Bump._ Its back meets the box, and both stop, in the exact middle of the
-lake. It sits down against the box like against a pillow.
+lake. It sits down against the **back half** of the box's end like against a pillow.
 
 > **VOLTKIT (panting, reeds in its ears):** How did you DO that?
 
 > **MOSSLOTH:** …Stopped trying.
 
-**ACTION:** Its eyes close. It is asleep, its whole weight on the box, one long claw hooked in the box's rope. The moss on its back
-hangs round the front corner, **on the number's side**.
+**ACTION:** Its eyes close. It is asleep, its whole weight on the box, one long claw hooked in the box's rope. The front half of that end, with its knocking plank, stays in sight.
 
 ## 1:27 · No (16 s)
 
@@ -184,8 +181,7 @@ its answer. The fog begins to lift: stars, everywhere, above and in the ice.
 ## 1:43 · Scared together (27 s)
 
 **CAMERA:** Night, very wide: a black lake full of stars, above and mirrored in the ice, and in the middle of it one small orange light.
-**ACTION:** Closer. Voltkit is asleep. Mossloth is asleep, its back against the box. Pyranda sits close at the other end; its
-tail lies along the back of the box, one side only, and the flame stands clear past the corner like a night-light. The **7** stays in sight. The ice flowers on the planks melt and run down as drops. It talks to the box very low, so as
+**ACTION:** Closer. Voltkit is asleep. Mossloth is asleep, its back against the box. Pyranda sits close at the other end; its tail lies out on the ice on its free side, and the flame stands clear at the end of it like a night-light, with a second one upside down in the ice. The **7** stays in sight. The ice flowers on the planks melt and run down as drops. It talks to the box very low, so as
 not to wake anyone.
 
 > **PYRANDA:** I'm scared of the dark. And ovens. And whatever's under us.
@@ -195,18 +191,17 @@ not to wake anyone.
 > **PYRANDA:** …Are you scared, too?
 
 **SILENCE.** Everything stops, even the ice. One second. Two.
-**Knock.** One, very small. Only the plank on Mossloth's side: near us, from low down, with Pyranda's face beyond it.
+**Knock.** One, very small. Only the plank on Mossloth's side: from low down at the box's front corner, so that the plank, the **7** and Pyranda's face are in one picture.
 **EXPRESSION:** Pyranda doesn't jump. For the first time in four episodes, it doesn't jump. It moves closer.
 
 > **PYRANDA:** Okay. Then we'll be scared together.
 
 **Knock-knock.**
-**ACTION:** Pyranda takes off its bobble hat, looks at it, and puts it on the box. It pulls it straight. Then it lays its
-cheek on the lid beside it. The flame grows, warm and wide. Under it the white ice turns clear, a round
+**ACTION:** Pyranda takes off its bobble hat, looks at it, and puts it on the box. It pulls it straight. Then it lays its cheek against the lid's edge. The flame grows, warm and wide. From the flame to under the box the white ice turns clear, a round
 **window**, wider and wider. A drop. A tick. **CRACK:** one bright line runs out from the box, and one corner sinks the depth of a
 mitt. Pyranda stops breathing.
 **ACTION:** A thin white breath out of the dark follows the crack and closes it like a zipper. Glacelle never left. It
-floats down on the other side of the box, near the fire but not too near. The heart in its chest glows a little brighter.
+floats down on the other side of the box, near the fire but not too near. The heart in its chest glows a little brighter. Behind them Mossloth, fast asleep, slowly **sinks forward** along the box, until the moss on its back hangs round the front corner, **on the number's side**. Nobody looks.
 
 > **GLACELLE:** You keep it warm. I'll keep the floor.
 
@@ -225,7 +220,7 @@ Mitt, ice, sucker. The picture fades; the small red flame is the last thing we s
 
 ## 2:27 · Good morning (11 s)
 
-**ACTION:** White, bright morning. Pyranda wakes with its cheek on the box. **6**. It breathes in to scream… and lets
+**ACTION:** White, bright morning. Pyranda wakes with its cheek against the box. **6**. It breathes in to scream… and lets
 the air out again. It pats the bobble hat twice, then takes
 it back and pulls it on. The box is bare again, as it always was.
 
@@ -243,9 +238,8 @@ the two green leaves, lies fine **white chalk dust**. The snail that lives there
 
 ## 2:38 · The end (5 s)
 
-**FREEZE FRAME:** A little from above (15 to 20 degrees), wide, the box's front easy to read: four friends and the box with its **6**, in a ring, Pyranda in its hat, laughing at the sandwich.
-In the ice under them, white in the frost, the print of one enormous arm: two rows of round rings. It ends at Pyranda's
-mitt. They haven't seen it yet. Mossloth's back, with the leaves and the dust, is in the upper half.
+**FREEZE FRAME:** A little from above (15 to 20 degrees), wide, the box's front easy to read: the box with its **6** in the middle, **nobody in front of it**. Voltkit at the left, Pyranda in its hat behind the box, Glacelle at the right, all three laughing at the sandwich. Mossloth, behind the box too, sits turned away from them: it has gone back to sleep.
+In the ice under them, white in the frost, the print of one enormous arm: two rows of round rings. It ends beside the box, where Pyranda's mitt lay in the night. They haven't seen it yet. Mossloth's back, with the leaves and the dust, is in the upper half.
 **ON SCREEN, one at a time:** **Did you see it?** → **Not the arm.** → **PART 5 →**
 
 ---
@@ -326,8 +320,7 @@ Shadopus says nothing in this episode.
 
 ## For the filmmakers only (spoilers)
 
-- **Who writes the 6:** Pip, as every night. Mossloth sleeps with its back against the side of the box and its moss hangs
-  round the front corner, beside the number. Pip leans out of the moss, dark on dark, above the low red light: only the chalk
+- **Who writes the 6:** Pip, as every night. Mossloth sleeps with its back against the side of the box; before the chalk it has sunk forward, so that its moss hangs round the front corner, beside the number. Pip leans out of the moss, dark on dark, above the low red light: only the chalk
   is lit. The game's Sproutling is a **round green bean with small leaf arms**, green on green moss: the 2.0 drawing helps us. Really draw a very dark shape there, with the two leaves where they always are; never a floating chalk with nothing
   behind it. Check that it can't be made out at normal brightness on a phone.
 - **The dust** falls on the moss because the moss hangs under the chalk. Viewers will accuse Mossloth, and "…Slept great." helps them.
