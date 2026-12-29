@@ -56,6 +56,7 @@ const bolts: Motion = {
       grabs = bump(t, GRABS.lands - 0.04, GRABS.off);
     return {
       cindrake: {
+        stares: true,
         at: { ...at, x: runs.along - 0.42 * hops },
         ...(t < GRABS.lands
           ? {
@@ -69,7 +70,7 @@ const bolts: Motion = {
         },
       },
       voltkit: {
-        at: floor(chases.along, 2.05),
+        ...{ stares: true, at: floor(chases.along, 2.05) },
         legs: chases.legs,
         act(s) {
           chases.act(s);
@@ -372,7 +373,7 @@ const throwsIt: Motion = {
           s.shut(ease(t, m.says(0) - 0.25, m.says(0) - 0.1));
           leansBack(s, 2 * k + 1.5 * unsure(t) * k);
           bows(s, 31 * k);
-          s.p.ears.rotation -= s.side * 0.3;
+          s.p.ears.rotation -= s.side * 0.42;
           wavers(s, t, looks ? 0.5 : 0.25);
         },
       },

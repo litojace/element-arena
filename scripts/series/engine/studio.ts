@@ -146,6 +146,9 @@ export async function createStudio(
     marksOnly: undefined as Subject | undefined,
     /** How big a mark is, if not as ever: bigger on a sheet that is shown small. */
     markSize: undefined as number | undefined,
+    /** How far what lies on a head reaches into it in this frame, in rig units,
+     *  once somebody asks (props/rests-on.ts): for check-rests.mts. */
+    rests: undefined as { who: string; into: number }[] | undefined,
     /** What burns at the tails' tips in this frame, for check-lights.mts. */
     tips: [] as MarkedTip[],
     /** What this frame's place put down, from back to front, of those whose

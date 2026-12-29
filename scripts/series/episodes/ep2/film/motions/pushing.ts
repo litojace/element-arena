@@ -31,7 +31,7 @@ import { overFlour } from "../../shots/over-flour";
 import { PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
-import type { Change, Motion } from "../motion";
+import { nearer, type Change, type Motion } from "../motion";
 import { wavers, trucked } from "../moves";
 
 /** Shoves one after the other: from when, one every so many seconds, so many,
@@ -304,7 +304,12 @@ const stopTheBox: Motion = {
     const { t } = m,
       box = boxAgainst(m);
     return {
-      lens: trucked(still.lens, 0.9 * (box - PUSHED[31])),
+      // (Nearer for that one look at the lid.)
+      lens: nearer(
+        trucked(still.lens, 0.9 * (box - PUSHED[31])),
+        1 + 0.3 * ease(t, stopsAt(m) - 0.45, stopsAt(m) + 0.2),
+        { x: 560, y: 1150 },
+      ),
       ...(t < GLIDE.until
         ? { things: [], covers: overFlour().covers(ready) }
         : underHeels(ready, box, t, { slides: heavesAny(m), tracks: 4 })),
