@@ -190,8 +190,13 @@ test("locked bosses keep their navigation and unlock instruction visible", async
     const room = page.locator(".rh-room");
     // Locked cards say why (UI remodel step 5).
     await expect(room.locator("[data-raid-card].is-locked")).toHaveCount(6);
-    // So is the Spire, the last tile.
-    await expect(room.locator("[data-raid-spire].is-locked")).toHaveCount(1);
+    // Not the Spire, the last tile: its first floors are open to everyone
+    // (spire-gate.ts; its page without the clear: spire.spec.ts).
+    const spire = room.locator("[data-raid-spire]");
+    await expect(spire).not.toHaveClass(/is-locked/);
+    await expect(spire.locator(".rh-card-line")).toHaveText(
+      "Floors 1–4 are open to everyone",
+    );
     await expect(
       room.locator('[data-raid-card="emberwing"] .ui-tag'),
     ).toHaveText("Clear Cragmuff first");
