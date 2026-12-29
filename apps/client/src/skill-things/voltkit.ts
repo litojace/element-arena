@@ -2,6 +2,7 @@
 import type { Thing } from "./kit";
 import { champion } from "./champion";
 import {
+  band,
   at,
   contact,
   energy,
@@ -35,25 +36,38 @@ const COPPER = lin(
 );
 const COPPER_EDGE = "#4d1f0c";
 
-/** The bolt he throws, its point to the right, cut like a gem. */
+/** The bolt he throws: a dart of lightning, its point to the right. */
 const DART =
-  "M30 -6Q18 6 -8 13Q-5.500 8 -5 3Q-15 4 -29 7Q-17 -5 8 -13Q5.500 -8 5 -3Q15 -3.500 30 -6Z";
+  "M30 0Q18 -4 7 -11Q9.500 -7 10.500 -3.200L-6 -6.800L-3 -1.400L-30 2L2 7.600L-1 2.800L12.500 3.800Q12 7.500 10 11Q20 5 30 0Z";
 const dart = (turn: number) =>
   solid(DART, GOLD, {
     edge: GOLD_EDGE,
     turn,
     on:
-      path("M-29 7Q-17 -5 8 -13Q5.500 -8 5 -3L-2 -1Q-14 1 -29 7Z", "#fff3b0") +
       path(
-        "M30 -6Q18 6 -8 13Q-5.500 8 -5 3L2 1Q14 1 30 -6Z",
+        "M30 0Q18 -4 7 -11Q9.500 -7 10.500 -3.200L-6 -6.800L-3 -1.400L-30 2L0 .4L12 .3Z",
+        "#fff3b0",
+      ) +
+      path(
+        "M30 0Q20 5 10 11Q12 7.500 12.500 3.800L-1 2.800L2 7.600L-30 2L0 2L14 1.700Z",
         "#ee7412",
         'opacity=".72"',
       ) +
       path(
-        "M26 -5Q14 -1.500 3 -.3Q-8 1 -24 5.300Q-11 -.8 1 -1.600Q13 -2.500 26 -5Z",
+        "M27 0Q18 -2.300 12 -1.700L-1 -3L1 .2L-24 2L2 2.600L13 2.200Q19 2.200 27 0Z",
         "#fffef2",
       ),
   });
+/** A streak of light left behind, gone at its far end. */
+const wake = (from: number, y: number, length: number, width: number) =>
+  path(
+    band([
+      [from - length, y, 0],
+      [from - length * 0.4, y, width * 0.7],
+      [from, y, width],
+    ]),
+    lin(["#ffb52e/0", "#ffe08a/.9"], [0, 0, 1, 0]),
+  );
 
 const insulator = (y: number) =>
   solid(
@@ -105,24 +119,22 @@ export const VOLTKIT: Record<string, Thing> = {
       cloudBank(48, "#4a3f9e", "#231c5a") +
       cloudBank(56, "#2f2870", "#150f3c"),
     draw: () =>
-      glow(34, 30, 30, "#ffc94a", 0.55) +
-      at(34, 30, -40, 0.98, dart(-40)) +
-      spark([
-        [5, 40, 0.4],
-        [11, 36, 3],
-        [12.5, 38.5, 2.8],
-        [20, 33, 0.4],
-      ]) +
-      spark([
-        [30, 58, 0.4],
-        [35, 53, 2.8],
-        [36.5, 55.5, 2.6],
-        [43, 50, 0.4],
-      ]),
+      glow(36, 28, 28, "#ffc94a", 0.55) +
+      at(
+        36,
+        28,
+        -40,
+        0.82,
+        wake(4, -6.5, 30, 2.2) +
+          wake(-6, 1.5, 34, 3.4) +
+          wake(4, 8, 27, 2.2) +
+          dart(-40),
+      ),
   },
   // A lance of light, brightest at its core, a quieter arc wound round it.
   "Static Lance": {
     el: "electric",
+    size: 0.82,
     scene: () =>
       evening("#9a86ff", 50, 8, 0.7) +
       far(
@@ -205,6 +217,7 @@ export const VOLTKIT: Record<string, Thing> = {
   // Copper and porcelain on three feet, an arc coming home to its ball.
   "Lightning Rod": {
     el: "electric",
+    size: 0.9,
     scene: () =>
       evening("#8d7bff", 12, 6, 0.8) +
       cloudBank(20, "#4d43a3/.75", "#2a2368/.2") +
@@ -273,26 +286,32 @@ export const VOLTKIT: Record<string, Thing> = {
     draw: () =>
       glow(32, 50, 24, "#ffd24a", 0.55, 11) +
       at(
-        31,
-        31,
-        -7,
-        0.3,
+        31.5,
+        30.5,
+        -6,
+        0.315,
         at(
           -100,
           -92,
           0,
           1,
           champion("voltkit", "down", [
-            { part: "tail", move: "rotate(40 126 164) translate(-8 0)" },
+            { part: "tail", move: "rotate(30 126 164) translate(-14 0)" },
             {
               part: "wings",
-              move: "translate(100 130) scale(1.42 1.4) translate(-100 -143)",
+              move: "translate(100 128) scale(1.46 1.5) translate(-100 -143)",
             },
             { part: "legL", move: "rotate(16 84 165) translate(-3 3)" },
             { part: "legR", move: "rotate(-16 116 165) translate(3 3)" },
             { part: "body" },
-            { part: "armL", move: "translate(-3 0) rotate(66 82 140)" },
-            { part: "armR", move: "translate(3 0) rotate(-66 118 140)" },
+            {
+              part: "armL",
+              move: "translate(82 137) rotate(80) scale(1.1 1.25) translate(-82 -127)",
+            },
+            {
+              part: "armR",
+              move: "translate(118 137) rotate(-80) scale(1.1 1.25) translate(-118 -127)",
+            },
             { part: "earFar" },
             { part: "scarf" },
             { part: "head" },
@@ -303,27 +322,22 @@ export const VOLTKIT: Record<string, Thing> = {
         ),
       ) +
       spark([
-        [10, 47, 0.4],
-        [13, 51, 2.6],
-        [15.5, 50, 2.4],
-        [17, 57, 0.4],
+        [15, 51.5, 0.4],
+        [17.5, 54.5, 1.8],
+        [19.2, 54, 1.8],
+        [20.5, 59, 0.4],
       ]) +
       spark([
-        [31, 55, 0.4],
-        [32.5, 58, 2.2],
-        [34.5, 57.5, 2],
-        [35, 62, 0.4],
-      ]) +
-      spark([
-        [53, 45, 0.4],
-        [51, 50, 2.6],
-        [48.5, 49, 2.4],
-        [47, 56, 0.4],
+        [49, 50, 0.4],
+        [46.8, 53.5, 1.8],
+        [45, 53, 1.8],
+        [44, 58.5, 0.4],
       ]),
   },
   // The cloud he calls, three bolts out of its lit belly.
   Thunderstorm: {
     el: "electric",
+    size: 0.86,
     scene: () =>
       evening("#8d7bff", 14, 4, 0.7) +
       far("M-2 54Q18 48 34 51T66 50V66H-2Z", "#3f3690", "#140f3a") +

@@ -34,6 +34,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
   // An open umbrella, planted: whoever stands near is under it.
   shelter: {
     el: "light",
+    size: 0.86,
     scene: () =>
       sky(["#2f7f74", "#1a5450", "#0a2a2c"], "#b8ffe2", 12, 2, 0.65) +
       far("M-2 38Q10 26 24 34T48 30T66 36V66H-2Z", "#2b746a", "#103c3b") +
@@ -109,6 +110,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
   // One jar of spark, two straws: it is drunk together.
   sharing: {
     el: "electric",
+    size: 0.82,
     scene: () =>
       sky(["#56489c", "#332a6c", "#171235"], "#ffe39a", 12, 4, 0.6) +
       glow(52, 14, 10, "#ffd98a", 0.4) +
@@ -192,6 +194,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
   // A pick in the rock, its heart laid bare.
   core: {
     el: "fire",
+    size: 0.84,
     scene: () =>
       sky(["#6d3a30", "#43201f", "#1c0d12"], "#ffb56a", 10, 4, 0.55) +
       far(
@@ -296,6 +299,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
   // The first-aid satchel, a paw on its flap.
   rescue: {
     el: "water",
+    size: 0.8,
     scene: () =>
       sky(["#3f86b4", "#225a86", "#0d2c4a"], "#e6fbff", 12, 4, 0.7) +
       beam("#dffaff") +
@@ -382,6 +386,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
   // A candle burnt down to its stub, its flame the tallest it has been.
   courage: {
     el: "psychic",
+    size: 0.84,
     scene: () =>
       sky(["#5a2a5c", "#371840", "#160a20"], "#ff9f7a", 32, 24, 0.75) +
       far(
@@ -450,6 +455,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
   // A cloth heart, its tear sewn shut, the needle still in it.
   mending: {
     el: "nature",
+    size: 0.74,
     scene: () =>
       sky(["#4f8a48", "#2c5c36", "#12301f"], "#f0ffc0", 12, 4, 0.65) +
       beam("#f4ffd0") +

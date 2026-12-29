@@ -22,6 +22,8 @@ export interface Thing {
   draw: () => string;
   /** The place behind it, over the element's sky (tile.ts). */
   scene: () => string;
+  /** Its share of its drawn size, so that it is whole in a round button. */
+  size?: number;
 }
 
 /** The outline: `width` in units of the 64 grid. */

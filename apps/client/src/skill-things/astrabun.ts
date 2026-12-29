@@ -90,12 +90,12 @@ export const ASTRABUN: Record<string, Thing> = {
   "Moon Hop": {
     el: "psychic",
     draw: () =>
-      glow(32, 46, 30, "#ffd98a", 0.5, 16) +
+      glow(30, 48, 28, "#ffd98a", 0.5, 14) +
       at(
-        32,
-        34,
-        -13,
-        1,
+        28,
+        38,
+        -9,
+        0.76,
         solid(
           "M-27 2Q-24 25 1 25Q24 25 27 1Q19 13.500 0 13.500Q-18 13.500 -27 2Z",
           lin(
@@ -104,7 +104,7 @@ export const ASTRABUN: Record<string, Thing> = {
           ),
           {
             edge: MOON_EDGE,
-            turn: -13,
+            turn: -9,
             rim: "#ff9ede",
             on:
               crater(9, 19.5, 2.3) +
@@ -114,28 +114,42 @@ export const ASTRABUN: Record<string, Thing> = {
           },
         ),
       ) +
+      // The arc she leaves behind her.
       path(
-        "M8 41Q11 27 25 20Q15 29 13 42Z",
-        lin(["#ffd3f1/.55", "#ffd3f1/0"], [0, 0, 0, 1]),
+        "M11 45Q12 34 22 28Q17 36 16.500 46Z",
+        lin(["#ffe3f6/.75", "#ffd3f1/0"], [0.6, 0, 0.2, 1]),
       ) +
-      // Herself, stepping off: the game's own drawing, turned to the right.
+      // Herself in the leap, stretched out: the game's own drawing, turned
+      // to the right. Far to near: tail, legs, body, arm, ears, head.
       at(
-        31.5,
-        24.5,
+        33,
+        28,
         -14,
-        "-0.25 0.25",
+        "-0.22 0.22",
         at(
-          -100,
-          -92,
+          -118,
+          -90,
           0,
           1,
           champion("astrabun", "left", [
-            { part: "tail", move: "translate(-3 -4)" },
-            { part: "legL", move: "translate(20 -4) rotate(-58 104 162)" },
-            { part: "legR", move: "translate(4 -5) rotate(-42 104 162)" },
-            { part: "body", move: "rotate(-8 100 150)" },
-            { part: "armR", move: "translate(-3 0) rotate(38 98 140)" },
-            { part: "earFar", move: "rotate(24 100 62)" },
+            { part: "tail", move: "translate(50 -40)" },
+            {
+              part: "legR",
+              move: "translate(170 128) rotate(-82) scale(1.15 2.1) translate(-110 -157)",
+            },
+            {
+              part: "legL",
+              move: "translate(160 146) rotate(-66) scale(1.15 2.1) translate(-90 -157)",
+            },
+            {
+              part: "body",
+              move: "translate(140 126) rotate(-64) scale(.86 1.220) translate(-100 -140)",
+            },
+            {
+              part: "armR",
+              move: "translate(144 139) rotate(24) scale(1.150) translate(-112 -126)",
+            },
+            { part: "earFar", move: "rotate(38 118 56)" },
             { part: "head" },
             { part: "eyes" },
             { part: "flame" },
@@ -186,6 +200,7 @@ export const ASTRABUN: Record<string, Thing> = {
   // The rice cake, landed: splatted flat, and drawn up where the mallet let go.
   "Sticky Mochi": {
     el: "psychic",
+    size: 0.86,
     draw: () =>
       contact(33, 57, 31, 5) +
       solid(
@@ -227,6 +242,7 @@ export const ASTRABUN: Record<string, Thing> = {
   // The moon itself, breaking the floor it lands on.
   "Full Moon": {
     el: "psychic",
+    size: 0.84,
     draw: () =>
       glow(32, 27, 34, "#ffe7a0", 0.7) +
       contact(32, 52, 30, 7) +

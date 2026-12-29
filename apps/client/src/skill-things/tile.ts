@@ -2,7 +2,7 @@
 import { ASTRABUN } from "./astrabun";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
-import type { Thing } from "./kit";
+import { at, type Thing } from "./kit";
 import { VIGNETTE, defsFor } from "./paint";
 import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
@@ -21,6 +21,10 @@ export function skillTile(name: string) {
   return thing && tile(name, thing);
 }
 export function tile(name: string, thing: Thing) {
-  const art = thing.scene() + VIGNETTE + thing.draw();
+  const { size = 1 } = thing;
+  const art =
+    thing.scene() +
+    VIGNETTE +
+    at(32, 32, 0, size, at(-32, -32, 0, 1, thing.draw()));
   return `<svg class="skill-icon skill-art" data-skill-art="${name}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${defsFor(art)}${art}</svg>`;
 }

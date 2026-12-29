@@ -180,13 +180,13 @@
   align-content: start;
   padding-top: 36px;
 }
-/* A card whose figure says it all: the figure takes the words' room too. */
-:root[data-ui="poster"] #arena-overlay .is-row > .choice-card.is-figure {
+/* No card in the row has words: the figures take their room, on one line. */
+:root[data-ui="poster"] #arena-overlay .is-row.is-brief > .choice-card {
   --figure: 46px;
   grid-template-rows: auto auto minmax(0, 1fr);
   align-content: stretch;
 }
-:root[data-ui="poster"] .choice-card.is-figure .cc-figure {
+:root[data-ui="poster"] .is-brief > .choice-card .cc-figure {
   align-self: center;
 }
 /* The grid's small cards: the thing beside its name, the words under both. */
@@ -215,12 +215,10 @@
     gap: 5px;
     padding-top: 32px;
   }
-  :root[data-ui="poster"] #arena-overlay .is-row > .choice-card.is-figure {
-    --figure: 42px;
-  }
   /* No card has a line of words: its room goes to the picture. */
   :root[data-ui="poster"] #arena-overlay .is-row.is-brief > .choice-card {
     --art: 116px;
+    --figure: 42px;
   }
   :root[data-ui="poster"] #arena-overlay .is-grid > .choice-card {
     --art: 56px;
