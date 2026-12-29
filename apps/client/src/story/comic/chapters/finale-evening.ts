@@ -135,7 +135,8 @@ const FRIENDS: readonly ComicActor[] = [
   round("tidefin", 11.6, "near", "right"),
   // (Whole on a phone with an island, just out of the smallest one.)
   round("mystowl", 18.9, "near", "right"),
-  round("pyranda", 26.4, "near", "right"),
+  // (Its tail reaches farther back since 2.0: whole on a desktop from here.)
+  round("pyranda", 26.9, "near", "right"),
   round("cindrake", 31.9, "near", "right"),
   round("auralynx", 37.2, "near", "right"),
   // … and the right. (Nobody close behind the bench: its bubbles need the air.)

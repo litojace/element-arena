@@ -52,12 +52,19 @@ for (const { scene, until, seconds, crowd } of ROOMS)
         const w = window as any,
           game = w.__floorGame,
           floor = w.__floor;
-        const peak = { glowCover: 0, softCover: 0, particles: 0 };
+        const peak = {
+          glowCover: 0,
+          softCover: 0,
+          pictureCover: 0,
+          particles: 0,
+          points: 0,
+        };
         const step = game.loop.callback;
         game.loop.callback = (time: number, delta: number) => {
           step(time, delta);
-          const now = w.__arenaPerf?.fx();
-          if (!now) return;
+          const perf = w.__arenaPerf;
+          if (!perf) return;
+          const now = { ...perf.fx(), points: perf.points() };
           for (const key of Object.keys(peak) as (keyof typeof peak)[])
             peak[key] = Math.max(peak[key], now[key]);
         };
