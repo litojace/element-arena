@@ -15,5 +15,6 @@ await build({
   logLevel: "warning",
 });
 cpSync(at("page/assets"), at("dist"), { recursive: true });
-for (const f of ["voltkit.glb", "voltkit.webp", "marsh.glb", "marsh.webp", "ground.webp"]) if (existsSync(at(`out/${f}`))) cpSync(at(`out/${f}`), at(`dist/${f}`));
+for (const f of ["voltkit.glb", "voltkit.webp", "marsh.glb", "marsh.webp", "ground.webp", "land.bin"]) if (existsSync(at(`out/${f}`))) cpSync(at(`out/${f}`), at(`dist/${f}`));
+cpSync(at("page/src/hud/hud.css"), at("dist/hud.css"));
 for (const f of ["studio.html", "index.html"]) if (existsSync(at(`page/${f}`))) cpSync(at(`page/${f}`), at(`dist/${f}`));

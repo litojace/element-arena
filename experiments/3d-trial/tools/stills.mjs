@@ -7,7 +7,7 @@ const { chromium } = createRequire(new URL("../../../package.json", import.meta.
 
 export async function serve() {
   const root = new URL("../dist/", import.meta.url).pathname;
-  const types = { html: "text/html", js: "text/javascript", webp: "image/webp", png: "image/png", glb: "model/gltf-binary", woff2: "font/woff2", mp3: "audio/mpeg", m4a: "audio/mp4" };
+  const types = { html: "text/html", js: "text/javascript", css: "text/css", webp: "image/webp", png: "image/png", glb: "model/gltf-binary", woff2: "font/woff2", mp3: "audio/mpeg", m4a: "audio/mp4" };
   const s = createServer(async (q, r) => {
     const f = decodeURIComponent(q.url.split("?")[0]).replace(/^\/$/, "/index.html");
     try {

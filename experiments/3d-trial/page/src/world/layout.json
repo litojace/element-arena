@@ -1,6 +1,9 @@
 {
   "_": "Where the marsh's pieces stand. x right, z towards the viewer, turn in degrees. Read by the page and by blender/marsh/ground.py, which darkens the ground under each.",
   "field": { "x": 9.5, "north": -7, "south": 7.6 },
+  "land": { "x": -13, "z": -14, "size": 26, "steps": 130 },
+  "levels": { "lake": -0.46, "pond": -0.13, "plateau": 1.19 },
+  "path": [[10.4, 1.1], [7.1, 2.15], [4.7, 2.9], [2.4, 4.05], [0.6, 4.35], [-1.2, 3.3], [-1.9, 1.9]],
   "pond": { "x": -4.1, "z": -1.7, "r": 2.05 },
   "pieces": [
     { "piece": "log", "x": 4.6, "z": -2.3, "turn": 14, "solid": [[-1.2, 0, 0.72], [0, 0, 0.72], [1.2, 0, 0.72]] },

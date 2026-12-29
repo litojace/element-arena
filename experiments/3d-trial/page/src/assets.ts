@@ -16,3 +16,9 @@ export async function picture(file: string, o: { color?: boolean; repeat?: boole
   t.anisotropy = 4;
   return t;
 }
+
+export async function bytes(file: string) {
+  const r = await fetch(FILES + file);
+  if (!r.ok) throw new Error(`${file}: the server answered ${r.status}`);
+  return r.arrayBuffer();
+}

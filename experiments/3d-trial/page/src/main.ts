@@ -1,0 +1,75 @@
+import * as THREE from "three";
+import { Game } from "./game";
+import { Controls } from "./hud/controls";
+import { Hud, loading, trouble } from "./hud/hud";
+import { Quality } from "./render/quality";
+import { Sound } from "./sound";
+
+const canvas = document.querySelector<HTMLCanvasElement>("#view")!;
+/** The tests move time themselves. */
+const byHand = new URLSearchParams(location.search).has("by-hand");
+
+async function start() {
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: byHand });
+  gl.shadowMap.enabled = true;
+  gl.shadowMap.type = THREE.PCFShadowMap;
+  const sound = new Sound();
+  let done = 0;
+  loading(0.06);
+  const game = await Game.load(gl, sound, () => loading(++done / 5));
+
+  const quality = new Quality(() => resize());
+  const hud = new Hud({
+    level: () => (quality.next(), hud.reading(quality.fps, quality.level, quality.auto)),
+    sound: () => (sound.on = !sound.on),
+    center: () => (game.view.reset(), (turned = 0), hud.turned(false)),
+  });
+  let turned = 0;
+  const controls = new Controls(canvas, {
+    turn(dx, dy) {
+      game.view.turn(dx, dy);
+      turned += Math.abs(dx) + Math.abs(dy);
+      if (turned > 0.25) {
+        hud.seenHint();
+        hud.turned(true);
+      }
+    },
+    zoom: (k) => (game.view.zoom(k), hud.turned(true)),
+    press: (what) => game.use(what),
+    wake: () => void sound.wake(),
+  });
+
+  function resize() {
+    game.setLevel(quality.level, innerWidth, innerHeight, devicePixelRatio);
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  const step = (dt: number) => {
+    if (controls.held) game.use(controls.held);
+    game.update(dt, controls.push);
+    hud.waits(game.combat.wait);
+  };
+  // Every shader is made before the curtain goes up: the storm's first bolt must not stutter.
+  game.update(0.016, controls.push);
+  await gl.compileAsync(game.scene, game.view.camera);
+  game.render();
+  loading(1);
+  hud.show();
+  Object.assign(window, { trial: { game, step, draw: () => game.render(), push: controls.push, quality, ready: true } });
+  if (byHand) return;
+
+  let last = performance.now();
+  gl.setAnimationLoop((now: number) => {
+    const real = (now - last) / 1000;
+    last = now;
+    if (quality.frame(real)) hud.reading(quality.fps, quality.level, quality.auto);
+    step(Math.min(0.05, real));
+    game.render();
+  });
+}
+
+start().catch((e) => {
+  console.error("the trial couldn't start:", e);
+  trouble(e);
+});

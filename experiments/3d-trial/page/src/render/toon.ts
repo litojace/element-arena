@@ -29,6 +29,8 @@ export interface ToonOptions {
   rim?: number;
   warm?: number;
   side?: THREE.Side;
+  /** A leaf or blade: both its faces are lit from the side its normal was given. */
+  leaf?: boolean;
   transparent?: boolean;
   alphaTest?: number;
   /** More GLSL: declarations and code after the usual vertex and fragment steps. */
@@ -79,6 +81,7 @@ ${o.vertexHead ?? ""}`,
 #endif`,
       )
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${o.vertexBody ?? ""}`);
+    if (o.leaf) s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", THREE.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g, ""));
     s.fragmentShader = s.fragmentShader
       .replace(
         "#include <common>",
@@ -139,7 +142,7 @@ ${o.endBody ?? ""}
   };
   if (o.finish) uniforms.glowPower ??= { value: 1 };
   m.customProgramCacheKey = () =>
-    [o.finish, o.vertexHead, o.vertexBody, o.fragmentHead, o.colorBody, o.endBody].join("|");
+    [o.finish, o.leaf, o.vertexHead, o.vertexBody, o.fragmentHead, o.colorBody, o.endBody].join("|");
   return m;
 }
 
@@ -153,7 +156,10 @@ export function outlineMaterial(map: THREE.Texture | null, width: { value: numbe
       .replace(
         "#include <project_vertex>",
         // A skinned mesh's basic shader has already turned objectNormal with its bones.
-        `vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );
+        `#ifndef USE_SKINNING
+	vec3 objectNormal = normal;
+#endif
+	vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );
 	vec3 inkN = normalize( normalMatrix * objectNormal );
 	mvPosition.xyz += inkN * inkWidth * uv1.y * clamp( - mvPosition.z, 1.5, 40.0 );
 	mvPosition.z -= 0.004;

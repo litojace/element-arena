@@ -1,0 +1,349 @@
+@font-face {
+  font-family: Anton;
+  src: url(fonts/anton-latin-400-normal.woff2) format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+:root[data-ui="poster"] {
+  --ink: #0d0d0f;
+  --ink-2: #1e1e22;
+  --hot: #ff2e4d;
+  --paper: #f4ead5;
+  --gold: #ffd65b;
+  --bare-edge: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 1px 3px rgba(13, 13, 15, 0.85);
+  --left: max(18px, env(safe-area-inset-left));
+  --right: max(18px, env(safe-area-inset-right));
+  --top: max(12px, env(safe-area-inset-top));
+  --bottom: max(16px, env(safe-area-inset-bottom));
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 13px/1.25 Archivo, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+[hidden] {
+  display: none !important;
+}
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: 0;
+}
+#hud,
+#marks {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#hud button {
+  pointer-events: auto;
+  touch-action: none;
+  border: 0;
+  padding: 0;
+  color: var(--paper);
+  cursor: pointer;
+}
+#hud button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+
+/* The reading, sound and camera: top left, in a row. */
+.corner {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  display: flex;
+  gap: 8px;
+}
+.corner button {
+  height: 44px;
+  background: var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+#level {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  justify-content: center;
+  column-gap: 5px;
+  align-items: baseline;
+  width: 112px;
+}
+#level b {
+  font: 400 19px/1 Anton, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+#level span {
+  font: 700 11px/1 Archivo, sans-serif;
+  text-align: left;
+}
+#level i {
+  grid-column: 1 / 3;
+  margin-top: 4px;
+  font: 700 10px/1 Archivo, sans-serif;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #cfc6b3;
+}
+#sound,
+#center {
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.corner svg {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.corner svg path:first-child {
+  fill: currentColor;
+}
+#center svg path,
+#center svg circle {
+  fill: none;
+}
+#center svg .dot {
+  fill: currentColor;
+  stroke: none;
+}
+#sound .mute,
+#sound[aria-pressed="false"] .wave {
+  display: none;
+}
+#sound[aria-pressed="false"] .mute {
+  display: inline;
+}
+
+#hint {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) + 12px);
+  margin: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 700 14px/1.3 Archivo, sans-serif;
+  text-shadow: var(--bare-edge);
+  transition: opacity 0.6s;
+}
+#hint.gone {
+  opacity: 0;
+}
+
+/* The stick waits at the lower left, and moves to where a thumb lands. */
+#stick {
+  position: absolute;
+  left: calc(var(--left) + 24px);
+  bottom: calc(var(--bottom) + 18px);
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: rgba(13, 13, 15, 0.24);
+  box-shadow: inset 0 0 0 2px rgba(244, 234, 213, 0.22);
+}
+#stick i {
+  position: absolute;
+  left: 38px;
+  top: 38px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--gold);
+  opacity: 0.82;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.4);
+}
+#stick.held i {
+  opacity: 1;
+}
+
+/* Attacks: ink discs round the game's own skill pictures, in an arc at the thumb. */
+#attacks {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  width: 196px;
+  height: 170px;
+}
+.attack {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.09s;
+}
+.attack::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.attack img {
+  position: absolute;
+  inset: 7px;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  border-radius: 50%;
+}
+.attack.pressed {
+  transform: scale(0.92);
+}
+.attack em {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 400 24px/1 Anton, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: conic-gradient(rgba(13, 13, 15, 0.86) var(--cooldown, 0%), rgba(42, 42, 48, 0.5) 0);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.attack.cooling em {
+  opacity: 1;
+}
+.attack.cooling::before {
+  background: #5b5648;
+}
+.attack kbd {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  min-width: 20px;
+  padding: 3px 5px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  font: 700 11px/1 Archivo, sans-serif;
+  text-align: center;
+}
+@media (hover: none) {
+  .attack kbd {
+    display: none;
+  }
+}
+[data-attack="dart"] {
+  right: 0;
+  bottom: 0;
+  width: 96px;
+  height: 96px;
+}
+[data-attack="lance"] {
+  right: 108px;
+  bottom: 4px;
+  width: 68px;
+  height: 68px;
+}
+[data-attack="storm"] {
+  right: 70px;
+  bottom: 88px;
+  width: 76px;
+  height: 76px;
+}
+
+/* Over the world: health bars and damage. */
+#marks > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.health {
+  width: 74px;
+  height: 12px;
+  padding: 2px;
+  background: var(--ink);
+}
+.health i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--ink) 8px 9px),
+    #ff6272;
+}
+.damage {
+  font: 400 24px/1 Anton, sans-serif;
+  color: var(--paper);
+  text-shadow:
+    -2px 0 var(--ink),
+    2px 0 var(--ink),
+    0 -2px var(--ink),
+    0 2px var(--ink),
+    -1.5px -1.5px var(--ink),
+    1.5px -1.5px var(--ink),
+    -1.5px 1.5px var(--ink),
+    1.5px 1.5px var(--ink),
+    0 4px 0 rgba(0, 0, 0, 0.35);
+}
+.damage.big {
+  font-size: 38px;
+  color: #ffe27a;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: var(--ink);
+  transition: opacity 0.5s;
+}
+#loading.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#loading strong {
+  font: 400 52px/1.15 Anton, sans-serif;
+}
+#loading p {
+  margin: 0;
+  max-width: 80vw;
+  text-align: center;
+}
+#loading .bar {
+  width: 190px;
+  height: 10px;
+  background: var(--ink-2);
+}
+#loading .bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}

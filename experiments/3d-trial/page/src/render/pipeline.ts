@@ -27,7 +27,7 @@ void main() {
 }`;
 
 const FINAL = /* glsl */ `
-varying vec2 vUv; uniform sampler2D scene, bloom; uniform float bloomGain, flash, vignette; uniform vec3 flashTint;
+varying vec2 vUv; uniform sampler2D scene, bloom; uniform float bloomGain, flash, vignette, dusk; uniform vec3 flashTint;
 // Khronos' neutral curve: bright colours keep their hue.
 vec3 neutral( vec3 c ) {
 	float x = min( c.r, min( c.g, c.b ) );
@@ -42,6 +42,9 @@ vec3 neutral( vec3 c ) {
 }
 void main() {
 	vec3 c = texture2D( scene, vUv ).rgb;
+	// Under the storm the marsh goes blue and dim; what shines keeps its light.
+	float calm = 1.0 - smoothstep( 0.9, 1.6, max( c.r, max( c.g, c.b ) ) );
+	c = mix( c, ( c * 0.7 + 0.3 * dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * vec3( 0.42, 0.5, 0.78 ), dusk * calm * 0.85 );
 #ifdef BLOOM
 	c += texture2D( bloom, vUv ).rgb * bloomGain;
 #endif
@@ -62,7 +65,8 @@ void main() {
 /** Draws the scene into a float picture, spreads its bright parts, grades it, shows it. */
 export class Pipeline {
   readonly flash = { value: 0 };
-  readonly flashTint = { value: new THREE.Color("#dffaff") };
+  readonly dusk = { value: 0 };
+  readonly flashTint = { value: new THREE.Color("#fff6da") };
   bloomOn = true;
   private scene: THREE.WebGLRenderTarget;
   private mips: THREE.WebGLRenderTarget[] = [];
@@ -76,6 +80,7 @@ export class Pipeline {
     bloom: { value: null },
     bloomGain: { value: 0.55 },
     flash: this.flash,
+    dusk: this.dusk,
     flashTint: this.flashTint,
     vignette: { value: 0.32 },
   });
