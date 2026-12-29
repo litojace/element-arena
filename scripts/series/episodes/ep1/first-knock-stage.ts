@@ -1,11 +1,11 @@
 /** Where everyone stands in the first knock, and what they do. */
-import { farEdge } from "../../props/box-panels";
 import { onTable } from "./box-views";
+import { PAWS_ON_LID, pawsOnLid } from "./paws-on-lid";
 import { movedTail, swung } from "../../engine/tail-moves";
 import { FIRST_KNOCK_TAILS } from "./tails";
 import type { CharacterId } from "@arena/shared";
 import type { ArmPose } from "../../engine/arms";
-import { arm, both, FRONT, onLid, posesOf } from "../../engine/arm-poses";
+import { arm, both, FRONT, posesOf } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
@@ -37,10 +37,10 @@ const isClose = (t: number) => t >= BEATS.toMossloth && t < BEATS.toWide;
 const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 20 : 0);
 const pyrandasX = (t: number) => 738 + (isClose(t) ? 34 : 0);
 const BOX_SEEN = onTable(BOX_AT, 12),
-  LIDS_EDGE = farEdge(BOX_AT, BOX_SEEN);
+  onTheLid = pawsOnLid(BOX_AT, BOX_SEEN, PAWS_ON_LID.table);
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
-  if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, LIDS_EDGE));
+  if (t < BEATS.knock) return onTheLid();
   const starts = ease(t, BEATS.knock, BEATS.knock + 0.12);
   return both(between(FRONT.lid, FRONT.startled, starts));
 }
@@ -74,8 +74,8 @@ function placedAt(t: number): Placed[] {
       : {
           // On a stump behind the table, to see over the box.
           id: "voltkit",
-          x: 613,
-          y: TABLE.top - 43,
+          x: 604,
+          y: TABLE.top - 50,
           tall: tallAt(578),
           before: false,
           shadow: false,

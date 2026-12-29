@@ -131,6 +131,18 @@ export function lidsTop({ x, y }: At, view: Partial<BoxView> = {}): Point[] {
     return [x + across, y + down];
   });
 }
+/** One spot of that top as it is seen: so far across from its middle, to the
+ *  right as its label is read, and toward that label, in the box's units. */
+export function spotOnLid(
+  { x, y }: At,
+  view: Partial<BoxView>,
+  [across, near]: Point,
+): Point {
+  const [right, down] = seenBox({ ...FRONT, ...view }).at([
+    ...([across, tall + lid, -near] as const),
+  ]);
+  return [x + right, y + down];
+}
 /** How high the twine lies on the lid. */
 const TWINE = 3.5;
 /** That top's far edge, from left to right, the twine's ends with it: whoever

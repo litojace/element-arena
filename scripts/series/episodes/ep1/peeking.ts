@@ -12,10 +12,11 @@ export const PEEK = {
   /** Right out of the tail, for this. */
   toBoth: 11.8,
   tells: 12.25,
-  toPupils: 16,
-  slide: 16.35,
-  says: 16.75,
-  seconds: 18.4,
+  /** Told so, nobody says a word; only his eyes move. That is the joke. */
+  toPupils: 14.8,
+  slide: 15.1,
+  says: 15.5,
+  seconds: 17,
 } as const;
 
 export const PEEKING: SceneScript = {
@@ -43,14 +44,15 @@ export const PEEKING: SceneScript = {
       who: "pyranda",
       text: "Your ear’s been on it for five minutes.",
       at: PEEK.tells,
-      until: 15.85,
+      until: PEEK.says,
+      early: 0.3,
     },
     {
       id: "professionally",
       who: "voltkit",
       text: "Professionally.",
       at: PEEK.says,
-      until: 18.3,
+      until: PEEK.seconds,
     },
   ],
   screams: [],
@@ -77,9 +79,13 @@ export const PEEKING: SceneScript = {
     {
       at: PEEK.toPupils,
       until: PEEK.toPupils,
-      view: { x: 612, y: 500, zoom: 4.66 },
+      view: { x: 612, y: 491, zoom: 4.1 },
     },
-    { at: PEEK.toPupils, until: 18.4, view: { x: 612, y: 500, zoom: 4.72 } },
+    {
+      at: PEEK.toPupils,
+      until: PEEK.seconds,
+      view: { x: 612, y: 491, zoom: 4.15 },
+    },
   ],
   soundWords: [],
   sounds: [
@@ -87,5 +93,5 @@ export const PEEKING: SceneScript = {
     { kind: "fire", at: 0, for: PEEK.seconds, loud: 0.35 },
     { kind: "static", at: PEEK.toEar, for: 5, loud: 0.35 },
   ],
-  music: [{ from: 0.5, to: 16.3, piece: "whispers" }],
+  music: [{ from: 0.5, to: PEEK.slide, piece: "whispers" }],
 };

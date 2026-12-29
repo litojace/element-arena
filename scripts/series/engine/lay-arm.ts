@@ -7,11 +7,12 @@ import type { Placed } from "./stage";
 import type { Studio } from "./studio";
 import { torsoSide } from "./torso-side";
 
-/** Whether an arm lies on its own torso: from the side the near one does,
- *  from the front none. */
+/** Whether an arm lies on its own torso: from the side the near one does, and
+ *  from the front one that reaches forward onto a lid. */
 export function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
   if (pose.layer === "behind") return false;
-  return figures.facing(p.id) !== "down" && pose.arm === "armR";
+  if (figures.facing(p.id) === "down") return !!pose.overEdge;
+  return pose.arm === "armR";
 }
 /** Its body alone, for the root of a limb that grows out of it. */
 export const drawsTorso =

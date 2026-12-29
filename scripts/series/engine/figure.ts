@@ -1,7 +1,7 @@
 /** One figure with the arms its scene bends: put down in the rig's own order
  *  of parts, so an arm goes behind its head as the game's own does. The same
  *  in every place. */
-import { clipToBelow, heightOn } from "./edge";
+import { clipToBelow } from "./edge";
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
@@ -460,29 +460,22 @@ function drawBody(
   }
   upTo(order.length);
   if (hugs) drawHugOverScarf(studio, arms, p, hugs, { forearms: before, near });
-  for (const pose of near) drawOverScarf(studio, arms, p, pose);
+  // (From the front its scarf hangs whole before its arms: the owner's word.)
+  if (!fromUs) for (const pose of near) drawOverScarf(studio, arms, p, pose);
   drawChinOverScarf(studio, p, order);
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table
- *  it stands behind. Of one that comes out from under its torso only what is
- *  past the shoulder, and over that thing's edge, is drawn again. */
+ *  it stands behind. Of one that reaches onto that thing all that is past its
+ *  edge is drawn again, just as it is above it: no seam where the two meet. */
 export function drawArmsOver(studio: Studio, arms: Arms, p: Placed) {
   drawLaidOver(studio, arms, p, "over");
   const { c } = studio;
   for (const pose of p.arms ?? [])
     if (pose.overEdge) {
-      const { from, paw } = bendArm(studio, p, pose),
-        { x } = from,
-        edge = (at: number) => heightOn(pose.overEdge!, at);
-      // Raised off that thing, all of it is behind it again.
-      if (paw.y < edge(paw.x)) continue;
       c.save();
-      c.beginPath();
-      c.rect(x < p.x ? x - 8000 : x, -8000, 8000, 16000);
-      c.clip();
       clipToBelow(c, pose.overEdge);
-      layArm(studio, arms, p, pose, { only: "forearm" });
+      layArm(studio, arms, p, pose);
       c.restore();
     }
 }
