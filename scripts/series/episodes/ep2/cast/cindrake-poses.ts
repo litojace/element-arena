@@ -1,0 +1,142 @@
+/**
+ * How Cindrake stands and looks in each line it has (plan/shots.md), before
+ * anything moves. `shot`: its number there.
+ */
+import { FRONT, SIDE, arm, both } from "../../../engine/arm-poses";
+import type { Actor } from "./actors";
+
+export interface LinePose {
+  shot: number;
+  line: string;
+  pose: Omit<Actor, "id" | "at">;
+}
+const { hip, out, up, belly, startled, hangs } = {
+  ...FRONT,
+  hangs: { upper: 50, fore: 3 },
+};
+/** The spoon up and out, clear of the horn on that side. */
+const RAISED = { upper: 74, fore: 118 } as const;
+
+export const CINDRAKE_LINES: readonly LinePose[] = [
+  {
+    shot: 13,
+    line: "(marches out from behind the cake)",
+    pose: {
+      ...{ facing: "right", mood: "determined", mouth: "flat" },
+      arms: [arm("armL", SIDE.farBehind), arm("armR", SIDE.raps)],
+      spoon: { arm: "armR", turn: 80 },
+      act: (s) => s.spin(0.05),
+    },
+  },
+  {
+    shot: 14,
+    line: "You're LATE! Is that my butter?",
+    pose: {
+      ...{ facing: "down", mood: "determined", mouth: "agape" },
+      arms: both(hip, RAISED),
+      spoon: { arm: "armR", turn: 34 },
+      flame: 1.15,
+    },
+  },
+  {
+    shot: 16,
+    line: "Last one on the left! Gimme!",
+    pose: {
+      ...{ facing: "down", mood: "determined", gaze: "right", mouth: "open" },
+      arms: both(out, hip),
+      spoon: { arm: "armL", turn: -96 },
+      act: (s) => s.spin(-0.06),
+    },
+  },
+  {
+    shot: 20,
+    line: "It's called BAKING!",
+    pose: {
+      ...{ facing: "down", mood: "happy", mouth: "agape" },
+      arms: both(startled, RAISED),
+      spoon: { arm: "armR", turn: 40 },
+      flame: 1.2,
+    },
+  },
+  {
+    shot: 27,
+    line: "(ducks Spark Dart)",
+    pose: {
+      ...{ facing: "down", mood: "surprised", mouth: "eek" },
+      arms: both(belly),
+      flame: 0.55,
+      act(s) {
+        s.squash(1.12, 0.8);
+        s.p.head.y += 5;
+      },
+    },
+  },
+  {
+    shot: 44,
+    line: "My OVEN! You guys are SO...",
+    pose: {
+      ...{ facing: "down", mood: "determined", mouth: "agape" },
+      arms: both(startled, RAISED),
+      spoon: { arm: "armR", turn: 30 },
+      flame: 2,
+    },
+  },
+  {
+    shot: 44,
+    line: "...ooh.",
+    pose: {
+      ...{ facing: "down", mood: "surprised", gaze: "up-right" },
+      ...{ mouth: "small", arms: both(hangs, belly), flame: 0.8 },
+      act(s) {
+        s.p.head.rotation += 0.08;
+      },
+    },
+  },
+  {
+    shot: 46,
+    line: "THAT'S what the cake needed!",
+    pose: {
+      ...{ facing: "down", mood: "happy", mouth: "agape" },
+      arms: both(up),
+      flame: 1.15,
+      act: (s) => s.squash(0.97, 1.05),
+    },
+  },
+  {
+    shot: 48,
+    line: "I ordered butter. A MONTH ago!",
+    pose: {
+      ...{ facing: "down", mood: "focus", mouth: "open" },
+      arms: both(hip, RAISED),
+      spoon: { arm: "armR", turn: 12 },
+    },
+  },
+  {
+    shot: 52,
+    line: "Funny. Some shady guy was looking for a box, too.",
+    pose: {
+      ...{ facing: "down", mood: "gentle", gaze: "right", mouth: "small" },
+      arms: both(belly, FRONT.offers),
+      spoon: { arm: "armR", turn: 24, bite: true },
+    },
+  },
+  {
+    shot: 54,
+    line: "Super polite. Way too many arms.",
+    pose: {
+      ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "forced" },
+      arms: both(belly, out),
+      spoon: { arm: "armR", turn: 74 },
+    },
+  },
+  {
+    shot: 62,
+    line: "...I don't want the butter anymore.",
+    pose: {
+      ...{ facing: "down", mood: "worried", mouth: "small" },
+      arms: both(belly),
+      flame: 0.3,
+      act: (s) => s.squash(1.04, 0.94),
+    },
+  },
+];

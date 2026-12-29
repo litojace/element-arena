@@ -30,7 +30,11 @@ const MOUTH: Place = {
 };
 const FLAME: Place = { ...WORK_LAMP, up: BENCH.tall + 0.28 };
 
-export const roomLight = (e: Evening): RoomLight => ({
+/** `carried`: what the cast brings with it. */
+export const roomLight = (
+  e: Evening,
+  carried: readonly Lit[] = [],
+): RoomLight => ({
   dusk: DUSK.map((v) => v * e.dusk) as unknown as RoomLight["dusk"],
   lights: [
     ...LAMPS.map((x, i): Lit => ({
@@ -45,6 +49,7 @@ export const roomLight = (e: Evening): RoomLight => ({
     },
     { at: FLAME, color: WARM, reach: 1.7, power: e.workLamp * 0.8 },
     { at: { x: -2, y: -0.9, up: 2.9 }, color: ROSE, reach: 2.6, power: e.dusk },
+    ...carried,
   ],
 });
 

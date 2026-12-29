@@ -45,6 +45,7 @@ import {
   painted,
   standing,
   type Corners,
+  type Lit,
   type Surface,
 } from "./surfaces";
 
@@ -303,6 +304,8 @@ export interface InRoom {
   /** How wide and deep its shadow is, in cm. */
   shadow: readonly [wide: number, deep: number];
   surfaces: (lens: Lens) => Surface[];
+  /** What shines on it, of its own. */
+  lights: readonly Lit[];
 }
 export interface KitchenState {
   ovenOpen: boolean;

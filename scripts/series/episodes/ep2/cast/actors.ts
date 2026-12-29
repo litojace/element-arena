@@ -8,11 +8,14 @@ import { everyArm } from "../../../engine/every-arm";
 import type { ArmPose } from "../../../engine/arms";
 import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawFigure } from "../../../engine/figure";
+import { layArm } from "../../../engine/lay-arm";
 import type { FigurePose } from "../../../engine/figures";
 import { newCanvas } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
 import { paintArms } from "../../../props/arms";
+import { drawFlames, flameLights } from "./flames";
+import { paintSpoon, type HeldSpoon } from "./spoon";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, standing } from "../kitchen/surfaces";
@@ -27,6 +30,8 @@ const FOOT = {
 /** Frames a rig needs to come to rest in a new pose, and how many a second. */
 const RUN_UP = 45,
   FPS = 30;
+/** A part's own scale on the game's rigs. */
+const RIG_SCALE = 0.5;
 /** Under its feet, in cm. */
 const SHADOW = [66, 38] as const;
 /** A flame's own light: no lamp makes it darker than this. */
@@ -41,6 +46,9 @@ export interface Actor
   at: Place;
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
+  spoon?: HeldSpoon;
+  /** Its crest's height, against the game's. */
+  flame?: number;
   /** Its arms as the game draws them, none bent: to compare with. */
   asInGame?: boolean;
 }
@@ -50,7 +58,18 @@ const poseOf = ({
   mood = "normal",
   mouth = "own",
   act = () => {},
-}: Actor): FigurePose => ({ facing, gaze, mood, mouth, act });
+  flame = 1,
+}: Actor): FigurePose => ({
+  ...{ facing, gaze, mood, mouth },
+  act(stage) {
+    act(stage);
+    if (flame !== 1)
+      stage.p.flame.setScale(
+        RIG_SCALE * Math.sqrt(Math.min(1, flame)),
+        RIG_SCALE * flame,
+      );
+  },
+});
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
@@ -65,6 +84,7 @@ export async function createActors(
 ) {
   const studio = await createStudio(cast, faces),
     arms = await paintArms(),
+    holdSpoon = await paintSpoon(),
     { c, canvas, figures } = studio,
     size = {
       width: SHEET.wide * SHEET.dense,
@@ -91,18 +111,6 @@ export async function createActors(
     sheet.c.clearRect(0, 0, size.width, size.height);
     sheet.c.drawImage(canvas, 0, 0);
   }
-  /** Its crest, but not where its horns or its head are before it. */
-  function drawFlame(p: Placed) {
-    const order = figures.order(p.id);
-    figures.drawOnly(["flame"], { asPosed: true });
-    studio.drawCell(p);
-    figures.drawOnly(order.slice(order.indexOf("flame") + 1), {
-      asPosed: true,
-    });
-    c.globalCompositeOperation = "destination-out";
-    studio.drawCell(p);
-    c.globalCompositeOperation = "source-over";
-  }
   const posing = (actors: readonly Actor[]) => {
     const of = (id: CharacterId) =>
         actors.find((it) => it.id === id) ?? absent(id),
@@ -128,8 +136,19 @@ export async function createActors(
       return actors.map((it) => {
         const p = placed(it),
           { figure, flame } = sheetsOf.get(it.id)!;
-        keep(figure, () => drawFigure(studio, arms, p));
-        keep(flame, () => drawFlame(p));
+        keep(figure, () => {
+          drawFigure(studio, arms, p);
+          if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
+        });
+        keep(flame, () => {
+          if (it.id !== "cindrake") return;
+          drawFlames(studio, p);
+          // Its arms and what they hold are before its flames.
+          c.globalCompositeOperation = "destination-out";
+          for (const pose of p.arms ?? []) layArm(studio, arms, p, pose);
+          if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
+          c.globalCompositeOperation = "source-over";
+        });
         figures.drawAgain();
         const art = (canvas: HTMLCanvasElement) => ({
           ...{ canvas, x: (-SHEET.wide / 2) * CM, y: -SHEET.foot * CM },
@@ -137,6 +156,8 @@ export async function createActors(
         });
         return {
           ...{ at: it.at, shadow: SHADOW },
+          lights:
+            it.id === "cindrake" ? flameLights(it.at, it.facing, it.flame) : [],
           surfaces: (lens) => [
             { ...standing(lens, art(figure.canvas), it.at), moves: true },
             {
