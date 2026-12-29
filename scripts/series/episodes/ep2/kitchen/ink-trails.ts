@@ -29,15 +29,23 @@ interface Way {
   seed: number;
   /** It goes on elsewhere: no round end. */
   goesOn?: boolean;
+  /** An arm by itself: smooth and heavy, thick where it comes out, its round
+   *  tip curled up to that side. */
+  arm?: 1 | -1;
 }
 const STEPS = 60;
+/** The curl at an arm's end: how many points, how far round in radians, and
+ *  how wide, in times its half width there. */
+const CURL = { steps: 26, round: 5, wide: 3 } as const;
+/** So much thicker an arm is where it comes out. */
+const ROOT = 1.1;
 /** Its spine, point by point, with its half width there. */
-function spineOf({ from, to, wide, winds, seed }: Way) {
+function spineOf({ from, to, wide, winds, seed, arm, goesOn }: Way) {
   const dx = to[0] - from[0],
     dy = to[1] - from[1],
     long = Math.hypot(dx, dy),
     side = [-dy / long, dx / long];
-  return Array.from({ length: STEPS + 1 }, (_, i) => {
+  const spine = Array.from({ length: STEPS + 1 }, (_, i) => {
     const k = i / STEPS,
       off =
         winds *
@@ -50,20 +58,38 @@ function spineOf({ from, to, wide, winds, seed }: Way) {
       },
       half:
         (wide[0] + (wide[1] - wide[0]) * k) *
-        (1 + 0.14 * Math.sin(k * 23 + seed * 3)),
+        (arm
+          ? 1 + ROOT * Math.exp(-k * 14)
+          : 1 + 0.14 * Math.sin(k * 23 + seed * 3)),
       side,
     };
   });
+  if (!arm || goesOn) return spine;
+  // On from its end, always tighter.
+  let { x, y } = spine[STEPS],
+    way = Math.atan2(y - spine[STEPS - 1].y, x - spine[STEPS - 1].x);
+  for (let i = 1; i <= CURL.steps; i++) {
+    const k = i / CURL.steps,
+      step = (CURL.round * CURL.wide * wide[1] * (1 - 0.75 * k)) / CURL.steps;
+    way -= (arm * CURL.round) / CURL.steps;
+    x += Math.cos(way) * step;
+    y += Math.sin(way) * step;
+    spine.push({
+      ...{ x, y, half: wide[1] * (1 - 0.5 * k) },
+      side: [-Math.sin(way), Math.cos(way)],
+    });
+  }
+  return spine;
 }
 /** One trail: flat, wet, ragged along both edges, dragged out dry at its end,
  *  with a thin gloss; bare rings where suckers sat. */
 function trail(c: Pen, way: Way, rings = true) {
   const spine = spineOf(way),
     luck = rng(Math.round(way.seed * 97) + 7),
-    ragged = () => 0.86 + 0.28 * luck(),
+    ragged = () => (way.arm ? 1 : 0.86 + 0.28 * luck()),
     /** Its last tenth runs dry. */
     thins = (i: number) =>
-      way.goesOn ? 1 : Math.min(1, ((STEPS - i) / STEPS) * 9),
+      way.goesOn || way.arm ? 1 : Math.min(1, ((STEPS - i) / STEPS) * 9),
     body = new Path2D(),
     sides = [1, -1].map((to) =>
       spine.map(({ x, y, half, side }, i) => {
@@ -74,13 +100,18 @@ function trail(c: Pen, way: Way, rings = true) {
   sides[0].forEach((at, i) => (i ? body.lineTo(...at) : body.moveTo(...at)));
   for (const at of sides[1].reverse()) body.lineTo(...at);
   body.closePath();
+  if (way.arm) {
+    const { x, y, half } = spine[spine.length - 1];
+    body.moveTo(x + half, y);
+    body.arc(x, y, half, 0, 7);
+  }
   c.lineJoin = "round";
   c.fillStyle = c.strokeStyle = INK_LOOK.body;
   c.lineWidth = 0.8;
   c.fill(body);
   c.stroke(body);
   // Dry streaks beyond its end, where the last of it was wiped along.
-  if (!way.goesOn) {
+  if (!way.goesOn && !way.arm) {
     const end = spine[STEPS],
       before = spine[STEPS - 6],
       long = Math.hypot(end.x - before.x, end.y - before.y),
@@ -100,9 +131,10 @@ function trail(c: Pen, way: Way, rings = true) {
   c.save();
   c.clip(body);
   c.strokeStyle = INK_LOOK.gloss;
-  c.lineWidth = way.wide[0] * 0.16;
+  c.lineWidth = way.wide[0] * 0.13;
   c.lineCap = "round";
-  c.setLineDash([way.wide[0] * 5, way.wide[0] * 3.4]);
+  // (Long and short by turns: even dashes look like a seam.)
+  c.setLineDash([14, 5, 3, 11, 7, 17].map((v) => v * way.wide[0] * 0.5));
   c.beginPath();
   spine.forEach(({ x, y, half, side }, i) => {
     const at = [x - side[0] * half * 0.5, y - side[1] * half * 0.5] as const;
@@ -135,6 +167,37 @@ function stampRings(c: Pen, spine: ReturnType<typeof spineOf>) {
 const WALL = { x: [-0.5, 6], dense: 4 } as const;
 const LAID = 0.004;
 
+/** How far out from the wall the ceiling is soaked. */
+const SOAKED = 0.6;
+/** A dark wet stain along the top of a drawing, lower where an arm comes out of
+ *  it at `roots`; `deep` times as deep. */
+function stain(c: Pen, roots: readonly number[], deep = 1) {
+  const luck = rng(71);
+  const blots = roots.flatMap((x) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const off = (i - 3) * 6 + 5 * (luck() - 0.5);
+      return {
+        ...{ x: x + off, wide: 8 + 5 * luck() },
+        tall: deep * (4 + 5 * luck()) * (1 - Math.abs(off) / 34),
+      };
+    }),
+  );
+  // (A damp edge round it, then the wet itself.)
+  for (const [grown, color] of [
+    [1.5, "rgba(26,15,38,.28)"],
+    [1.22, "rgba(26,15,38,.4)"],
+    [1, INK_LOOK.body],
+  ] as const) {
+    c.fillStyle = color;
+    c.beginPath();
+    for (const { x, wide, tall } of blots) {
+      c.moveTo(x + wide * grown, 0);
+      c.ellipse(x, 0, wide * grown, tall * grown, 0, 0, 7);
+    }
+    c.fill();
+  }
+}
+
 function paintTrails() {
   const [left, right] = WALL.x,
     luck = rng(23),
@@ -146,17 +209,22 @@ function paintTrails() {
       from: [x(from), -4],
       to: [x(from + 0.1 * (luck() - 0.5)), down(low)],
     },
-    ...{ wide: [5.4, 3.6], winds: 5 + 4 * luck(), seed: i * 1.7 },
+    ...{ wide: [6.4, 3], winds: 5 + 3 * luck(), seed: i * 1.7 },
+    arm: i % 2 ? 1 : -1,
   }));
   const onTheWall = (draw: (c: Pen) => void): Surface => ({
     art: painted((right - left) * CM, ROOM.tall * CM, WALL.dense, draw),
     corners: facingUs(WALL.x, WALL_Y + LAID, [0, ROOM.tall]),
   });
+  /** Where they come out: wet, along the seam of wall and ceiling. */
+  const roots = [...INK_DOWN_THE_WALL.map(([from]) => from), at + 0.06];
   const wall = onTheWall((c) => {
+    stain(c, roots.map(x));
     for (const way of ways) trail(c, way);
     trail(c, {
       ...{ from: [x(at) + 6, -4], to: [x(at), down(CABINETS.tall)] },
-      ...{ wide: [6, 4.6], winds: 6, seed: 4.4, goesOn: true },
+      ...{ wide: [7.5, 4.6], winds: 6, seed: 4.4 },
+      ...{ goesOn: true, arm: 1 },
     });
   });
   /** The same trail over one more of the room's flats, `long` cm of it. */
@@ -170,6 +238,14 @@ function paintTrails() {
   const xs = [at - 0.15, at + 0.15] as const,
     front = WALL_Y + CABINETS.deep;
   const trails: Covers = {
+    ceiling: [
+      {
+        art: painted((right - left) * CM, SOAKED * CM, WALL.dense, (c) =>
+          stain(c, roots.map(x), 2.6),
+        ),
+        corners: lying(WALL.x, [WALL_Y, WALL_Y + SOAKED], ROOM.tall - LAID),
+      },
+    ],
     wall: [wall],
     cupboards: [
       {

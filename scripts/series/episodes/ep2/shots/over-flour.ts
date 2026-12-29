@@ -17,7 +17,7 @@ export const flourLies = (
   flour: FallenFlour,
   over: Omit<Covers, "beforeBench"> = {},
 ): Covers => ({
-  wall: over.wall,
+  ...{ wall: over.wall, ceiling: over.ceiling },
   cupboards: [flour.atTheWall, ...(over.cupboards ?? [])],
   floor: [flour.floor, ...(over.floor ?? [])],
   bench: [flour.bench, ...(over.bench ?? [])],

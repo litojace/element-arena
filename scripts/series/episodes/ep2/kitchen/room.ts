@@ -332,6 +332,7 @@ export interface InRoom {
  *  cupboards' fronts, on the floor and on the bench's top. */
 export interface Covers {
   wall?: readonly Surface[];
+  ceiling?: readonly Surface[];
   cupboards?: readonly Surface[];
   floor?: readonly Surface[];
   bench?: readonly Surface[];
@@ -398,6 +399,7 @@ export async function paintKitchen(look = SWEET) {
     ];
     return [
       surface(flat.ceiling, lying(wholeX, wholeY, ROOM.tall)),
+      ...(covers?.ceiling ?? []),
       surface(flat.endWall, facingDoor(ROOM.left, wholeY, wholeUp)),
       surface(flat.backWall, facingUs(wholeX, WALL_Y, wholeUp)),
       ...windowAt(WINDOWS.back, WALL_Y + 0.01),

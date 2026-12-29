@@ -76,7 +76,7 @@ export const BUTTER = [
   }),
   posed(47, {
     ...SHUT,
-    lens: seenAt(0.4, 8600, { feet: 1540 }),
+    lens: seenAt(0.4, 8600, { feet: 1540, up: 0.8 }),
     things: bagStays,
     who: [voltkit(47)],
   }),
@@ -100,7 +100,7 @@ export const BUTTER = [
   }),
   posed(51, {
     ...SHUT,
-    lens: seenAt(1.78, 5100, { feet: 1370 }),
+    lens: seenAt(1.78, 5100, { feet: 1370, up: 3.4 }),
     things: boxAtTheEnd(9),
     who: [
       mossloth,

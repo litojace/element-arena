@@ -6,7 +6,7 @@
 import { INSIDE, TONGUE } from "../../../engine/talking-heads";
 import { rgbOf } from "../../../engine/alone";
 import { newCanvas } from "../../../engine/paint";
-import { clamp } from "../../../engine/time";
+import { clamp, mix } from "../../../engine/time";
 
 /** Flour in light, and how much of a shade under it still shows. */
 const FLOUR = [250, 250, 252] as const,
@@ -19,6 +19,8 @@ const PATCH = 110,
   EDGE = 0.34;
 /** And how small its grains, broken up again at twice that. */
 const GRAIN = 26;
+/** Where somebody all white has the least of it. */
+const THINNEST = 0.76;
 /** White at its thickest, so that whose fur it is can be told. */
 const THICK = 0.94;
 
@@ -51,7 +53,9 @@ function patches(x: number, y: number) {
 }
 /** How much flour is on a place: all of it at 1, patches below, none at 0. */
 function lies(amount: number, x: number, y: number) {
-  if (amount >= 1) return 1;
+  // (All white, it is still thinner here than there: the fur shows through.)
+  if (amount >= 1)
+    return mix(THINNEST, 1, soft(0.25, 0.6, patches(x / PATCH, y / PATCH)));
   // Broad drifts, broken up by fine grains.
   const at =
     0.62 * patches(x / PATCH, y / PATCH) +
@@ -61,13 +65,21 @@ function lies(amount: number, x: number, y: number) {
   return soft(line - EDGE, line + EDGE, at);
 }
 
-/** White over one pixel of `data`: `k` of it, 0 to 1. Ink stays ink. */
-function whiten(data: Uint8ClampedArray, i: number, much: number) {
+/** Flour's own shade, and how deep it is at the most. */
+const SHADE = [186, 176, 208] as const,
+  SHADED = 0.62;
+/** How much less flour stays in a crease, and on glass. */
+const CREASED = 0.75,
+  ON_GLASS = 0.45;
+/** White over one pixel of `data`: `k` of it, 0 to 1, in so much shade. Ink
+ *  stays ink. */
+function whiten(data: Uint8ClampedArray, i: number, much: number, under = 0) {
   const light = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255,
     k = THICK * soft(INK[0], INK[1], light) * much,
     shade = 1 - SHADES * (1 - light);
   for (let ch = 0; ch < 3; ch++)
-    data[i + ch] += (FLOUR[ch] * shade - data[i + ch]) * k;
+    data[i + ch] +=
+      (mix(FLOUR[ch], SHADE[ch], SHADED * under) * shade - data[i + ch]) * k;
 }
 /** Where `kept` shows the same as `data`, or a mouth is: left as it is. */
 function staysClean(
@@ -83,6 +95,57 @@ function staysClean(
       24;
   return same || isInMouth(data[i], data[i + 1], data[i + 2]);
 }
+/** The sheet this many times smaller is enough to find what looks up in. */
+const COARSE = 4;
+/** What is blue and light: goggles, and what else of glass there is. */
+const isGlass = (data: Uint8ClampedArray, i: number) =>
+  data[i + 2] - data[i] > 45 && data[i + 1] > 150;
+/** For each pixel, from the picture's lines: how far it is in shade, just over
+ *  the line that ends a round form below (chin, belly, ears, tail), and how
+ *  deep in a crease, between lines, 0 to 1. */
+function formOf(of: CanvasRenderingContext2D) {
+  const { width, height } = of.canvas,
+    small = [width / COARSE, height / COARSE] as const,
+    lines = newCanvas(...small);
+  lines.c.drawImage(of.canvas, 0, 0, ...small);
+  const image = lines.c.getImageData(0, 0, ...small),
+    { data } = image;
+  const solid = (i: number) => image.data[i + 3] >= 128,
+    /** Whether a line is within it: its outline is no crease. */
+    isWithin = (i: number) =>
+      [1, -1, small[0], -small[0]].every((way) => solid(i + 4 * OUTLINE * way));
+  const within = lines.c.createImageData(...small),
+    all = lines.c.createImageData(...small);
+  for (let i = 0; i < data.length; i += 4) {
+    const light = 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2],
+      line = light < INK[0] * 255;
+    // (Outside it counts as a line: that is where a form ends.)
+    all.data[i + 3] = !solid(i) || line ? 255 : 0;
+    within.data[i + 3] = solid(i) && line && isWithin(i) ? 255 : 0;
+  }
+  lines.c.putImageData(all, 0, 0);
+  const inner = newCanvas(...small);
+  inner.c.putImageData(within, 0, 0);
+  const spread = (from: HTMLCanvasElement, by: number) => {
+    const soft = newCanvas(width, height);
+    soft.c.filter = `blur(${by}px)`;
+    soft.c.drawImage(from, 0, 0, width, height);
+    const { data } = soft.c.getImageData(0, 0, width, height);
+    return (x: number, y: number) =>
+      y < 0 || y >= height ? 255 : data[4 * (y * width + x) + 3];
+  };
+  const wide = spread(lines.canvas, FORM.deep * 0.5),
+    near = spread(inner.canvas, FORM.crease);
+  return {
+    under: (x: number, y: number) =>
+      soft(0.06, 0.5, (wide(x, y + FORM.deep) - wide(x, y - FORM.deep)) / 255),
+    crease: (x: number, y: number) => soft(0.05, 0.26, near(x, y) / 255),
+  };
+}
+/** Wider than its outline, in the coarse picture's pixels. */
+const OUTLINE = 5;
+/** In the sheet's pixels: how deep the shade is, and how wide a crease. */
+const FORM = { deep: 34, crease: 13 } as const;
 /** Flour what `picture` has; `clean` is drawn alone and whatever of it shows
  *  there stays as it is. */
 export function flour(
@@ -93,11 +156,15 @@ export function flour(
   const { width, height } = picture.canvas,
     image = picture.getImageData(0, 0, width, height),
     { data } = image,
+    form = formOf(picture),
     kept = clean.getImageData(0, 0, width, height).data;
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3] || staysClean(data, i, kept)) continue;
-    const n = i / 4;
-    whiten(data, i, lies(amount, n % width, Math.floor(n / width)));
+    const [x, y] = [(i / 4) % width, Math.floor(i / 4 / width)],
+      stays =
+        (1 - CREASED * form.crease(x, y)) *
+        (isGlass(data, i) ? 1 - ON_GLASS : 1);
+    whiten(data, i, lies(amount, x, y) * stays, form.under(x, y));
   }
   picture.putImageData(image, 0, 0);
 }
@@ -107,8 +174,6 @@ const grains = (x: number, y: number) =>
   0.5 * patches((0.8 * x + 0.6 * y) / 13, (0.8 * y - 0.6 * x) / 13);
 /** How white one of them is. */
 const SPECKS = 0.42;
-/** The sheet this many times smaller is enough to find what looks up in. */
-const COARSE = 4;
 /** For each pixel, 0 to 255, how much it lies under open air from above and
  *  not from below: a soft band `deep` pixels thick along every upper edge. */
 function looksUp(of: HTMLCanvasElement, deep: number) {

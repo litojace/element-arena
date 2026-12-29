@@ -74,7 +74,7 @@ export const SHADOW = [
   posed(12, {
     evening: GLOOMY,
     things: putDown,
-    lens: fromFront(floor(2.92, 2.2), { focal: 6900, on: { x: 540, y: 1500 } }),
+    lens: fromFront(floor(2.72, 2.2), { focal: 5700, on: { x: 540, y: 1420 } }),
     who: linked({
       mossloth: {
         ...poseIn(MOSSLOTH_LINES, 12),

@@ -116,7 +116,7 @@ export const LAST_DOOR = [
   posed(22, {
     // (The plank is what it is about: the other two are in the next one.)
     lens: fromFront(onBench(2.12), {
-      ...{ focal: 7600, aside: 0.8, on: { x: 540, y: 1235 } },
+      ...{ focal: 6700, aside: 0.8, on: { x: 540, y: 1235 } },
     }),
     ...{ words: KNOCKS, still: 2.2 },
     who: [

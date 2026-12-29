@@ -23,6 +23,7 @@ import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawDullBead, drawFlames, firesOf, flameLights } from "./flames";
+import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
 import { softenBrows } from "./brows-in-the-dark";
 import { rimLit, type Rim } from "./rim";
@@ -189,7 +190,9 @@ export async function createActors(
     ]),
   );
   /** What flour doesn't cover on whoever is under it. */
-  const clean = newCanvas(size.width, size.height);
+  const clean = newCanvas(size.width, size.height),
+    /** The lumps of it on somebody's shoulders. */
+    crumbs = newCanvas(size.width, size.height);
   const wallShadow = createWallShadow(SHEET);
   const absent = (id: CharacterId): Actor => ({
     ...{ id, facing: "down", at: { x: 0, y: 0, up: 0 } },
@@ -309,6 +312,8 @@ export async function createActors(
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
         if (it.floured || it.dusted) {
+          const hasCrumbs = it.floured === 1;
+          if (hasCrumbs) keep(crumbs, () => drawCrumbs(studio, p));
           keep(clean, () => {
             // (Its two leaves are as green as ever.)
             drawsSprig(true);
@@ -320,6 +325,7 @@ export async function createActors(
           if (it.floured) flour(figure.c, it.floured, clean.c);
           if (it.dusted)
             dust(figure.c, { deep: DUST_DEEP, much: it.dusted }, clean.c);
+          if (hasCrumbs) figure.c.drawImage(crumbs.canvas, 0, 0);
           figures.drawAgain();
         }
         if (it.rim) rimLit(figure, it.rim);

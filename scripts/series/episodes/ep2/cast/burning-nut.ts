@@ -8,7 +8,9 @@ import { CM, standing } from "../kitchen/surfaces";
 
 const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
   DENSE = 12,
-  WIDE = 90;
+  WIDE = 90,
+  /** So near the lens it is the one thing to look at. */
+  NUT_BIG = 1.3;
 /** In cm about the nut, streaming up; `turn` leans it back along its way. */
 const FLAME = `
 <path d="M-9 4C-14 -3 -12 -11 -9 -17C-8.500 -13 -7 -12 -5.500 -14C-7 -22 -3 -29 2 -36C1.500 -29 5 -26 6 -20C8 -21 9 -23 9 -26C13 -18 14 -6 8.500 4C4 9 -5 9 -9 4Z" fill="#ff7a22" stroke="#6b2416" stroke-width="1" stroke-linejoin="round"/>
@@ -18,7 +20,7 @@ const FLAME = `
 const LIGHT = { color: [1.7, 0.95, 0.4], reach: 1.6, power: 0.7 } as const;
 
 export async function paintBurningNut() {
-  const nut = await paintOneNut(),
+  const nut = await paintOneNut({ smallFoot: true }),
     flame = await rasterize(
       "A burning nut's flame",
       FLAME,
@@ -30,8 +32,12 @@ export async function paintBurningNut() {
     c.scale(DENSE, DENSE);
     c.translate(WIDE / 2, WIDE / 2);
     c.rotate((turn * Math.PI) / 180);
+    // (The flame is behind it, and starts at its back: the nut is whole.)
+    c.save();
+    c.translate(0, -NUT_BIG * 3);
     put(c, flame);
-    c.scale(UNIT, UNIT);
+    c.restore();
+    c.scale(UNIT * NUT_BIG, UNIT * NUT_BIG);
     put(c, nut);
     const art = {
       ...{ canvas, x: -WIDE / 2, y: -WIDE / 2, w: WIDE, h: WIDE },

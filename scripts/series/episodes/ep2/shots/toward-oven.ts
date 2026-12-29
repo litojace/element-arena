@@ -160,9 +160,9 @@ export const TOWARD_OVEN = [
   }),
   posed(34, {
     ...overFlour(),
-    lens: skimming(floor(MOSSLOTH[2].x, 1.72), {
-      focal: 4700,
-      on: { x: 540, y: 1400 },
+    lens: lookingDown(floor(MOSSLOTH[2].x - 0.12, 1.72), {
+      focal: 5200,
+      on: { x: 540, y: 1560 },
     }),
     things: bagStays,
     who: [mossloth(34, 2)],

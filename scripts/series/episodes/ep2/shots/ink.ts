@@ -10,7 +10,7 @@ import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { turnedRound } from "../cast/turned-round";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
-import { fromFront } from "../clips/lenses";
+import { alongBench, fromFront } from "../clips/lenses";
 import { BOX_LAST, LAMPS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { lands } from "../kitchen/lens";
@@ -97,7 +97,7 @@ const theEye: Clip["over"] = (c, _, __, { lens }) => {
   const { x, y, size } = lands(lens, DOOR_GLASS);
   drawEye(
     c,
-    { x, y, eye: DOOR_GLASS.wide * 0.3 * size },
+    { x, y, eye: DOOR_GLASS.wide * 0.4 * size },
     {
       ...{ open: 0.85, x: 0, y: 0.35 },
     },
@@ -128,6 +128,13 @@ const theEnd = {
 const TO_THE_BOX: Partial<Record<Actor["id"], Actor["gaze"]>> = {
   ...{ pyranda: "down-right", voltkit: "down-left", cindrake: "down-left" },
 };
+
+/** On the oven's glass and the box, from the same place as before: only the
+ *  lens is longer. */
+const AT_THE_EYE = alongBench(DOOR_GLASS, {
+  focal: 8400,
+  on: { x: 400, y: 560 },
+});
 
 export const INK_SHOTS = [
   posed(56, theWall),
@@ -184,5 +191,6 @@ export const INK_SHOTS = [
     ],
   }),
   posed(63, theEnd),
-  posed(64, theEnd),
+  // (We have come up to it: the eye is to be read on a phone, the 8 with it.)
+  posed(64, { ...theEnd, lens: AT_THE_EYE }),
 ];
