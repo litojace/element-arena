@@ -50,6 +50,8 @@ def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False):
     for i, x in enumerate(axes[0]):
         P = np.column_stack([np.full(len(yz), x), yz])
         grid[i] = f(P).reshape(n[1], n[2])
+    for side in (0, -1):  # closed where the box cuts it: QuadriFlow runs wild on an open skin
+        grid[side], grid[:, side], grid[:, :, side] = step, step, step
     V, F, _, _ = marching_cubes(grid, 0.0, spacing=(step,) * 3)
     for coarser in (1.0, 1.15, 1.33, 1.5, 1.7):
         # QuadriFlow refuses some skins for no reason it names; another voxel size gets through.

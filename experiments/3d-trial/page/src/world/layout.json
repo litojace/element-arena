@@ -1,0 +1,34 @@
+{
+  "_": "Where the marsh's pieces stand. x right, z towards the viewer, turn in degrees. Read by the page and by blender/marsh/ground.py, which darkens the ground under each.",
+  "field": { "x": 9.5, "north": -7, "south": 7.6 },
+  "pond": { "x": -4.1, "z": -1.7, "r": 2.05 },
+  "pieces": [
+    { "piece": "log", "x": 4.6, "z": -2.3, "turn": 14, "solid": [[-1.2, 0, 0.72], [0, 0, 0.72], [1.2, 0, 0.72]] },
+    { "piece": "frog", "x": 0.4, "z": -5.1, "turn": 0, "solid": [[0, 0, 0.98]] },
+    { "piece": "rockA", "x": -7.6, "z": -5.2, "turn": 20, "solid": [[0, 0, 0.75]] },
+    { "piece": "rockB", "x": -6.6, "z": -5.75, "turn": 100, "size": 0.8, "solid": [[0, 0, 0.45]] },
+    { "piece": "rockB", "x": 8.4, "z": 4.3, "turn": 10, "solid": [[0, 0, 0.55]] },
+    { "piece": "rockA", "x": -8.1, "z": 4.9, "turn": 200, "size": 0.7, "solid": [[0, 0, 0.55]] },
+    { "piece": "rockC", "x": -2.0, "z": -0.25, "turn": 40, "size": 0.75 },
+    { "piece": "rockC", "x": -6.1, "z": -0.6, "turn": 120, "size": 0.9 },
+    { "piece": "rockC", "x": -3.3, "z": 0.62, "turn": 210, "size": 0.6 },
+    { "piece": "rockC", "x": -5.6, "z": 0.12, "turn": 300, "size": 0.55 },
+    { "piece": "rockC", "x": 6.3, "z": -4.2, "turn": 80, "size": 0.7 },
+    { "piece": "step", "x": 4.7, "z": 2.9, "turn": 0 },
+    { "piece": "step", "x": 3.5, "z": 3.4, "turn": 70, "size": 0.85 },
+    { "piece": "step", "x": 2.4, "z": 4.05, "turn": 150 },
+    { "piece": "step", "x": 1.15, "z": 4.3, "turn": 220, "size": 0.8 },
+    { "piece": "walk", "x": 7.1, "z": 2.15, "turn": 16 }
+  ],
+  "willows": [
+    { "x": -6.2, "z": -9.1, "turn": 0, "size": 1 },
+    { "x": 3.2, "z": -9.6, "turn": 130, "size": 1.12 },
+    { "x": 10.9, "z": -8.7, "turn": 250, "size": 0.95 }
+  ],
+  "dummies": [
+    { "x": 1.5, "z": 0.2, "turn": -12 },
+    { "x": 5.9, "z": 5.0, "turn": -40 },
+    { "x": -3.9, "z": 3.9, "turn": 24 }
+  ],
+  "start": { "x": -1.2, "z": 2.4 }
+}
