@@ -12,6 +12,7 @@ import { SECOND_STEP } from "./second-step";
 import { OPENS, SETTING_OUT } from "./setting-out";
 import { SLOTH_TIME } from "./sloth-time";
 import { SLOW, SLOW_DAY } from "./slow-day";
+import { TIME_CARD } from "./time-card";
 import { THE_EYE } from "./the-eye";
 import type { SpokenWords } from "../../engine/lip-sync";
 import { withSounds, type Take } from "../../engine/speech";
@@ -26,6 +27,7 @@ const whole = (scene: Part["scene"]): Part => ({
 const PARTS: readonly Part[] = [
   whole(COLD_OPEN),
   whole(NAME_CARD),
+  whole(TIME_CARD),
   // The knock is seen at the door, then in the three of them.
   { scene: SLOW_DAY, from: SLOW.opens, to: SLOW.knock },
   { scene: AT_THE_DOOR, from: 0, to: AT_DOOR.toLatch },

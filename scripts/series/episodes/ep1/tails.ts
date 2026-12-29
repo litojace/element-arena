@@ -193,4 +193,4 @@ export const THE_EYE_TAILS = {
 
 /** Where a tail's tip is behind something, so that its own light can't be seen
  *  (check-lights.mts), in the film's seconds: he has ducked behind the stump. */
-export const TIPS_COVERED = [{ who: "pyranda", from: 22.6, to: 22.9 }] as const;
+export const TIPS_COVERED = [{ who: "pyranda", from: 23.4, to: 23.7 }] as const;

@@ -1,13 +1,14 @@
 /** Episode 1, the house on a slow night: who they are, then the knock. */
 import { cut } from "../../engine/camera";
-import { cardSound } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
 
 export const SLOW = {
-  /** Before its own first second: which night this is, in small words; gone
-   *  before anybody speaks. */
-  opens: -1,
-  earlier: [-0.8, 0.62],
+  /** The light comes up from the time card's black, and he speaks half a
+   *  second later. */
+  opens: 0.2,
+  lit: 0.5,
+  /** Where the camera's way in and their faces begin: before they are seen. */
+  comesIn: -1,
   /** Voltkit stops pacing, and folds its arms. */
   stops: 3.75,
   thunder: 4.1,
@@ -73,7 +74,7 @@ export const SLOW_DAY: SceneScript = {
   faces: {
     voltkit: [
       // Reports like a captain; then hears what it has said.
-      { from: SLOW.opens, mood: "determined" },
+      { from: SLOW.comesIn, mood: "determined" },
       { from: 5.5, mood: "listening" },
       // Not one word in its face.
       { from: 8.45, mood: "normal" },
@@ -82,7 +83,7 @@ export const SLOW_DAY: SceneScript = {
       { from: SLOW.knock, mood: "surprised", sudden: true },
     ],
     pyranda: [
-      { from: SLOW.opens, mood: "worried" },
+      { from: SLOW.comesIn, mood: "worried" },
       { from: SLOW.thunder + 0.1, mood: "surprised", sudden: true },
       { from: SLOW.asks, mood: "worried", gaze: "left" },
       { from: 9.9, mood: "ashamed" },
@@ -90,9 +91,13 @@ export const SLOW_DAY: SceneScript = {
     ],
   },
   camera: [
-    { at: SLOW.opens, until: SLOW.opens, view: { x: 594, y: 423, zoom: 2.44 } },
     {
-      at: SLOW.opens,
+      at: SLOW.comesIn,
+      until: SLOW.comesIn,
+      view: { x: 594, y: 423, zoom: 2.44 },
+    },
+    {
+      at: SLOW.comesIn,
       until: SLOW.toPyranda,
       view: { x: 594, y: 435, zoom: 2.52 },
     },
@@ -121,17 +126,8 @@ export const SLOW_DAY: SceneScript = {
       view: { x: 588, y: 435, zoom: 2.46 },
     },
   ],
-  soundWords: [
-    {
-      text: "Earlier that night",
-      from: SLOW.earlier[0],
-      to: SLOW.earlier[1],
-      y: 690,
-      sound: { x: 540, size: 66, tilt: 0 },
-    },
-  ],
+  soundWords: [],
   sounds: [
-    cardSound("card-small", SLOW.earlier[0]),
     { kind: "rain", at: SLOW.opens, for: SLOW.seconds - SLOW.opens },
     { kind: "sign-creak", at: 0.25 },
     { kind: "thunder-far", at: SLOW.thunder - 0.1, loud: 0.5 },

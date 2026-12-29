@@ -20,6 +20,7 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
+import { lightComesUp } from "../../places/time-card";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
 import { SLOW, SLOW_DAY } from "./slow-day";
@@ -31,17 +32,14 @@ const VOLTKIT_SIZE = tallAt(592) / RIG_TALL,
 /** Its way along the table: two steps and two back, again and again, and one
  *  more. Neither end brings its nose near a face. */
 const START_X = 555;
-/** From where it comes as the scene opens. */
-const FIRST_X = START_X + 2 * STEP;
 const PACES = [
-  { from: SLOW.opens - 0.1, to: -0.12, x: START_X },
   { from: 0, to: 1, x: START_X + 2 * STEP },
   { from: 1.15, to: 2.2, x: START_X },
   { from: 2.35, to: 3.2, x: START_X + STEP },
 ].map((pace, i, all) => ({
   ...pace,
   way: stepsOver({
-    ...{ from: all[i - 1]?.x ?? FIRST_X, to: pace.x, size: VOLTKIT_SIZE },
+    ...{ from: all[i - 1]?.x ?? START_X, to: pace.x, size: VOLTKIT_SIZE },
   }),
 }));
 function paceAt(t: number): {
@@ -49,7 +47,7 @@ function paceAt(t: number): {
   facing: "left" | "right" | "down";
   gait?: Gait;
 } {
-  let x: number = FIRST_X;
+  let x: number = START_X;
   for (const p of PACES) {
     if (t < p.from) break;
     const k = clamp((t - p.from) / (p.to - p.from));
@@ -305,13 +303,21 @@ const signAt = (t: number) => {
 
 export const slowDayFilm = (script: SceneScript): SceneFilm => ({
   script,
-  open: (studio) =>
-    openTreehouse(studio, script, {
+  async open(studio) {
+    const scene = await openTreehouse(studio, script, {
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => undefined,
       lampAt,
       signAt,
-    }),
+    });
+    return {
+      ...scene,
+      draw(t) {
+        scene.draw(t);
+        lightComesUp(studio.c, ease(t, SLOW.opens, SLOW.lit));
+      },
+    };
+  },
 });
