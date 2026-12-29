@@ -6,6 +6,7 @@
  */
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
+import { orItDies } from "./or-it-dies";
 
 /** So many looks a second. */
 const LOOKS = 4;
@@ -16,14 +17,18 @@ type InPage = typeof import("./ends-page");
 
 const endsIn = (shot: number) =>
   withFilmPage((page) =>
-    page.evaluate(
-      async ({ module, fonts, shot, looks }) =>
-        ((await import(/* @vite-ignore */ module)) as InPage).endsIn(
-          fonts,
-          shot,
-          looks,
-        ),
-      { module, fonts: FONT_URLS, shot, looks: LOOKS },
+    orItDies(
+      page,
+      `shot ${shot}`,
+      page.evaluate(
+        async ({ module, fonts, shot, looks }) =>
+          ((await import(/* @vite-ignore */ module)) as InPage).endsIn(
+            fonts,
+            shot,
+            looks,
+          ),
+        { module, fonts: FONT_URLS, shot, looks: LOOKS },
+      ),
     ),
   );
 const [looks, wrong] = await withServer(async () => {

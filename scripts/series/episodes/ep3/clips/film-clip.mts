@@ -9,22 +9,15 @@ import { filmFrames } from "../../../film-frames";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import type { openMoving } from "./clip-page";
+import { orItDies } from "./or-it-dies";
 
 const [folder, shot, fps = "30"] = process.argv.slice(2);
 if (!folder || !shot)
   throw new Error("Say a folder, and a shot's number or a scenery's name");
 type Opened = { clip: Awaited<ReturnType<typeof openMoving>> };
 const name = `shot-${shot}`;
-/** A page that dies (no memory left) never answers: that is an error, not a wait. */
-const orItDies = <T,>(page: Page, films: Promise<T>): Promise<T> =>
-  Promise.race([
-    films,
-    new Promise<never>((_, fail) =>
-      page.once("crash", () => fail(new Error(`${name}: its page crashed`))),
-    ),
-  ]);
 const wrong = await withServer(() =>
-  withFilmPage((page) => orItDies(page, films(page))),
+  withFilmPage((page) => orItDies(page, name, films(page))),
 );
 console.log(`${name}: ${wrong} wrong`);
 if (wrong) process.exitCode = 1;
