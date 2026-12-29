@@ -80,6 +80,11 @@ sets of runs; `spire-climb-why.ts` names the attacks behind the falls and the
 boss's health left. Read those before turning a number: mend an attack that
 can't be dodged first, change health last.
 
+What one card is worth: play the same climbs without it and with it held from
+the start (`SPIRE_CLIMB_HOLD=<blessing>`, same seeds, `random` picks), then
+`spire-card-worth.ts <without> <with>...`. A half of a pair makes the dealer
+offer its other half, so a rare card is measured with what it brings along.
+
 ## Prizes only the Spire gives
 
 `packages/shared/src/spire-items.ts` lists them, with the floor each belongs
