@@ -111,7 +111,7 @@ export const BUTTER = [
   }),
   posed(55, {
     ...SHUT,
-    lens: seenAt(1.12, 3300, { feet: 1400 }),
+    lens: seenAt(0.82, 2900, { feet: 1400 }),
     things: boxAtTheEnd(9),
     who: [
       {
@@ -124,7 +124,7 @@ export const BUTTER = [
         ...{ mood: "surprised", mouth: "small", floured: 0.45 },
         ...{ arms: both(FRONT.hangs), tail: TAILS.low },
       },
-      cindrake(54),
+      cindrake(55),
     ],
   }),
 ];

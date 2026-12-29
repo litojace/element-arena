@@ -17,14 +17,25 @@ import {
   SPOON_LANDS,
 } from "../kitchen-map";
 import { lands, type Place } from "../kitchen/lens";
+import type { InRoom } from "../kitchen/room";
 import { AT_THE_END, seenAt, SHUT } from "./after-slam";
 import { posed } from "./posed";
 
 /** In the beam by the bench's end: only its bowl and half its handle show. */
-const STUCK: Place = { x: LAMPS[5] + 0.12, y: 1.05, up: ROOM.tall - 0.36 };
+const STUCK: Place = { x: LAMPS[5] + 0.12, y: 1.4, up: ROOM.tall - 0.13 };
+/** A little of the lamps' light reaches it, up there. */
+const warmLight = (at: Place): InRoom => ({
+  ...{ at, shadow: [0, 0], surfaces: () => [] },
+  lights: [
+    {
+      at: { ...at, x: at.x + 0.6, up: at.up - 0.5 },
+      ...{ color: [1, 0.8, 0.55], reach: 1.5, power: 0.9 },
+    },
+  ],
+});
 /** So big is the slow bubble, and where the spoon hangs in it. */
 const BUBBLE = 0.36,
-  CAUGHT: Place = { ...SPOON_LANDS, y: 1, up: 1.75 },
+  CAUGHT: Place = { ...SPOON_LANDS, y: 1.42, up: 1.72 },
   LANDS: Place = { ...SPOON_LANDS, up: 0.3 };
 const slowBubble =
   (at: Place): Clip["over"] =>
@@ -48,13 +59,13 @@ const looksDown = (id: Actor["id"], gaze: Actor["gaze"]): Actor => ({
 export const STILL_COUNTS = [
   posed(38, {
     ...SHUT,
-    lens: alongBench(STUCK, { focal: 7600, on: { x: 540, y: 820 } }),
-    things: ({ spoon }) => [spoon(STUCK, 166)],
+    lens: alongBench(STUCK, { focal: 8200, on: { x: 540, y: 760 } }),
+    things: ({ stuck }) => [stuck(STUCK, 166), warmLight(STUCK)],
     who: [],
   }),
   posed(39, {
     ...SHUT,
-    lens: seenAt(1.75, 3500, { feet: 1360 }),
+    lens: seenAt(1.45, 2900, { feet: 1360 }),
     who: [
       {
         ...{ id: "voltkit", at: { ...FLOUR_DRIFT, up: 0 } },
@@ -70,7 +81,7 @@ export const STILL_COUNTS = [
   }),
   posed(41, {
     ...SHUT,
-    lens: seenAt(2.12, 5300, { x: 560 }),
+    lens: seenAt(2.4, 4900),
     who: [
       {
         ...{ id: "mossloth", at: AT_THE_END.mossloth },
@@ -93,7 +104,7 @@ export const STILL_COUNTS = [
   }),
   posed(43, {
     ...SHUT,
-    lens: seenAt(1.12, 3300, { feet: 1400 }),
+    lens: seenAt(1, 3000, { feet: 1400 }),
     things: ({ spoon }) => [spoon(LANDS, 104)],
     who: [
       {

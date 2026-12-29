@@ -23,6 +23,10 @@ export interface Ready {
   flour: FallenFlour;
   /** Down the wall, and later along the bench. */
   ink: Ink;
+  /** The spoon, its handle in a beam. */
+  stuck(at: InRoom["at"], turn: number): InRoom;
+  /** Pyranda's chestnut in the air, on fire. */
+  burningNut(at: InRoom["at"], turn: number): InRoom;
   /** Pyranda's bag, put down. */
   bag(at: InRoom["at"]): InRoom;
   /** One chestnut, out of it. */

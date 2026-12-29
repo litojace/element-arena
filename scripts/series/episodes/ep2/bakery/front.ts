@@ -542,6 +542,63 @@ function doorLamp(c: Pen) {
   line(c);
 }
 
+/** What shows behind the door as it opens: the shop, warm, its floor lit. */
+function insideTheDoor(c: Pen) {
+  const { x, y, w, h } = DOOR,
+    foot = y + h * 0.86,
+    wall = c.createLinearGradient(x, y, x, foot);
+  wall.addColorStop(0, "#8a4a2c");
+  wall.addColorStop(1, "#f0b061");
+  c.fillStyle = wall;
+  c.fillRect(x, y, w, foot - y);
+  c.fillStyle = "#c98a4e";
+  c.fillRect(x, foot, w, y + h - foot);
+  c.strokeStyle = INK;
+  c.lineWidth = EDGE;
+  c.strokeRect(x, foot, w, 0.01);
+}
+/** How far off we stand, against the leaf's width, and its widest angle. */
+const FAR = 3.4,
+  WIDEST = 1.25;
+/** The front with its door so far open, 0 to 1: the leaf swings inward about
+ *  its hinges on the left, with the sign that hangs on it. */
+export function openTheDoor(front: HTMLCanvasElement, open: number) {
+  const dense = front.width / STREET.wide,
+    { x, y, w, h } = DOOR,
+    { canvas, c } = newCanvas(front.width, front.height),
+    turn = open * WIDEST;
+  c.drawImage(front, 0, 0);
+  c.scale(dense, dense);
+  if (open <= 0) return canvas;
+  insideTheDoor(c);
+  const SLICE = 0.5,
+    lands = (u: number) => {
+      const far = 1 + ((u / w) * Math.sin(turn)) / FAR;
+      return { at: (u * Math.cos(turn)) / far, tall: 1 / far };
+    };
+  for (let u = 0; u < w; u += SLICE) {
+    const { at, tall } = lands(u),
+      next = lands(u + SLICE).at,
+      eye = y + h * 0.35;
+    c.drawImage(
+      front,
+      ...([(x + u) * dense, y * dense, SLICE * dense, h * dense] as const),
+      ...([x + at, eye - h * 0.35 * tall] as const),
+      ...([next - at + 0.35, h * tall] as const),
+    );
+  }
+  // Turned from the lamp, the leaf is darker, and its edge shows.
+  const edge = lands(w);
+  c.fillStyle = `rgba(30,14,30,${0.32 * open})`;
+  c.fillRect(x, y, edge.at, h);
+  c.fillStyle = "#3f7768";
+  c.fillRect(x + edge.at, y + h * 0.35 * (1 - edge.tall), 3, h * edge.tall);
+  c.strokeStyle = INK;
+  c.lineWidth = EDGE;
+  c.strokeRect(x + edge.at, y + h * 0.35 * (1 - edge.tall), 3, h * edge.tall);
+  return canvas;
+}
+
 export async function paintBakeryFront(dense: number) {
   const roofCake = await paintProp("Bakery's cake", cake(GIANT), 7),
     sack = await paintProp("Bakery's sack", flourSack(), 5);

@@ -49,6 +49,38 @@ const biteArt = `
 <path d="M.5 -35.700C.6 -36.500 1.200 -36.900 1.900 -36.800" fill="none" stroke="#ffb3b0" stroke-width=".8" stroke-linecap="round"/>`;
 
 const paintIt = () => rasterize("Cindrake's spoon", spoonArt, COVERS, DENSE);
+/** Where its handle goes into a beam, from its grip, and how the wood split. */
+const STUCK_AT = -3,
+  SPLIT = `
+<path d="M-11 .6L-5 -.7L-2 -1.700L2 -1.700L5 -.3L12 1.200L5.500 1.300L2.600 2.600L-2.400 2.600L-5.500 1.100Z" fill="#3a2119"/>
+<path d="M-2.200 -1.500L-5.400 -4.200L-4.800 -.6ZM2.100 -1.500L4.600 -4.800L4.700 -.3Z" fill="#d3a676" stroke="#4a2a1c" stroke-width=".5" stroke-linejoin="round"/>`;
+/** Hanging from the wood its handle is driven into, `turn` as below. */
+export async function paintStuckSpoon() {
+  const { x, y, w } = COVERS,
+    hangs = { x, y, w, h: STUCK_AT - y },
+    cut = await rasterize("Cindrake's spoon, stuck", spoonArt, hangs, DENSE),
+    room = { x: -20, y: -10, w: 40, h: 20 },
+    split = await rasterize("The split wood", SPLIT, room, DENSE);
+  return (at: Place, turn: number): InRoom => {
+    const wide = 100,
+      { canvas, c } = newCanvas(wide * DENSE, wide * DENSE);
+    c.scale(DENSE, DENSE);
+    c.translate(wide / 2, wide / 2);
+    put(c, split);
+    c.save();
+    c.rotate((turn * Math.PI) / 180);
+    c.translate(0, -STUCK_AT);
+    put(c, cut);
+    c.restore();
+    const art = {
+      ...{ canvas, x: -wide / 2, y: -wide / 2, w: wide, h: wide },
+    };
+    return {
+      ...{ at, shadow: [0, 0], lights: [] },
+      surfaces: (lens) => [standing(lens, art, at)],
+    };
+  };
+}
 /** Out of its paw: turning in the air about its middle, `turn` in degrees. */
 export async function paintThrownSpoon() {
   const spoon = await paintIt(),

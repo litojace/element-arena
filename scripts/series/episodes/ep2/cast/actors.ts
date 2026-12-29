@@ -43,7 +43,7 @@ import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
 
 /** A sheet, in champion's heights, where its foot is on it, and pixels a
  *  height: as fine as the rigs' own pictures. */
-const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 900 } as const;
+export const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 900 } as const;
 const FOOT = {
   x: (SHEET.wide / 2) * SHEET.dense,
   y: SHEET.foot * SHEET.dense,
@@ -213,6 +213,11 @@ export async function createActors(
     studio,
     /** Its picture, drawn by the last `stand`. */
     pictureOf: (id: CharacterId) => sheetsOf.get(id)!.figure.canvas,
+    /** It and its flames, as the last `stand` drew them. */
+    layersOf(id: CharacterId) {
+      const { figure, flame } = sheetsOf.get(id)!;
+      return [figure.canvas, flame.canvas];
+    },
     /** Whose paws are to hold the box and don't, as the last `stand` drew
      *  them. */
     lostHolds: (actors: readonly Actor[]) =>

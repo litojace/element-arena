@@ -20,7 +20,7 @@ interface Posed extends Partial<
   over?: KitchenShot["over"];
 }
 /** Every face they have in it: what their rigs must load. */
-const facesOf = (who: readonly Actor[]): FaceTable =>
+export const facesOf = (who: readonly Actor[]): FaceTable =>
   Object.fromEntries(
     who.map(({ id, mood = "normal", gaze }) => [
       id,

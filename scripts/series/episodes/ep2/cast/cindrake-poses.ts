@@ -133,8 +133,18 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     pose: {
       tail: TAILS.low,
       ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "forced" },
-      arms: both(out, belly),
-      spoon: { arm: "armL", turn: -74 },
+      arms: both(FRONT.offers, belly),
+      spoon: { arm: "armL", turn: -24 },
+    },
+  },
+  {
+    shot: 55,
+    line: "(points at the wall)",
+    pose: {
+      tail: TAILS.low,
+      ...{ facing: "right", mood: "gentle", mouth: "small" },
+      arms: both(SIDE.farHangs, SIDE.points),
+      spoon: { arm: "armR", turn: 78 },
     },
   },
   {

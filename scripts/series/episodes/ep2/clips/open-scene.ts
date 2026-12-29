@@ -1,9 +1,10 @@
 /** In the page: a clip or a shot, frame by frame, in their order. */
 import type { FontUrls } from "../../../engine/fonts";
 import { tailSeen } from "../../../engine/tail-faults";
+import { paintBurningNut } from "../cast/burning-nut";
 import { paintBagAlone } from "../cast/bag-alone";
 import { boxAlone } from "../cast/box-alone";
-import { paintThrownSpoon } from "../cast/spoon";
+import { paintStuckSpoon, paintThrownSpoon } from "../cast/spoon";
 import { paintFallenFlour } from "../kitchen/fallen-flour";
 import { paintInk } from "../kitchen/ink-trails";
 import { createFireBurst } from "../kitchen/fire-burst";
@@ -31,7 +32,8 @@ const theThings = once(async () => ({
   burst: createFlourBurst(),
   blast: createFireBurst(),
   ...{ flour: paintFallenFlour(), ink: paintInk() },
-  spoon: await paintThrownSpoon(),
+  ...{ spoon: await paintThrownSpoon(), stuck: await paintStuckSpoon() },
+  burningNut: await paintBurningNut(),
   ...(await paintBagAlone()),
 }));
 export async function openScene(fonts: FontUrls, clip: Clip) {

@@ -1,5 +1,5 @@
 /**
- * One full-size picture of each shot in the kitchen, and what is wrong in it:
+ * One full-size picture of each shot, and what is wrong in it:
  *   npx tsx scripts/series/episodes/ep2/shots/draw-stills.mts <folder> [shot…]
  */
 import { mkdirSync, writeFileSync } from "node:fs";

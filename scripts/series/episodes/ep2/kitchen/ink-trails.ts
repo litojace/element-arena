@@ -1,11 +1,11 @@
 /**
- * What somebody with eight arms leaves: eight glossy trails of near-black ink
+ * What somebody with eight arms leaves: eight wet trails of near-black ink
  * down the floured wall, one of them on to the box; and, after the dark, a
  * thin wet smear along the bench to the oven's door. Drawn in cm.
  */
-import { INK_LOOK as ART } from "./ink-look";
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import { BENCH, BOX_LAST, CABINETS, OVEN, ROOM, WALL_Y } from "../kitchen-map";
+import { INK_LOOK } from "./ink-look";
 import type { Pen } from "./materials";
 import type { Covers } from "./room";
 import { CM, facingUs, lying, painted, type Surface } from "./surfaces";
@@ -46,62 +46,78 @@ function spineOf({ from, to, wide, winds, seed }: Way) {
     };
   });
 }
-/** One trail: a wet body with a dark rim, a gloss down one side, and the rings
- *  its suckers pressed down the other. */
+/** One trail: flat, wet, ragged along both edges, dragged out dry at its end,
+ *  with a thin gloss; bare rings where suckers sat. */
 function trail(c: Pen, way: Way, rings = true) {
   const spine = spineOf(way),
-    end = spine[STEPS],
-    body = new Path2D();
-  spine.forEach(({ x, y, half, side }, i) => {
-    const at = [x + side[0] * half, y + side[1] * half] as const;
-    if (i) body.lineTo(...at);
-    else body.moveTo(...at);
-  });
-  for (const { x, y, half, side } of [...spine].reverse())
-    body.lineTo(x - side[0] * half, y - side[1] * half);
+    luck = rng(Math.round(way.seed * 97) + 7),
+    ragged = () => 0.86 + 0.28 * luck(),
+    /** Its last tenth runs dry. */
+    thins = (i: number) =>
+      way.goesOn ? 1 : Math.min(1, ((STEPS - i) / STEPS) * 9),
+    body = new Path2D(),
+    sides = [1, -1].map((to) =>
+      spine.map(({ x, y, half, side }, i) => {
+        const off = to * half * ragged() * thins(i);
+        return [x + side[0] * off, y + side[1] * off] as const;
+      }),
+    );
+  sides[0].forEach((at, i) => (i ? body.lineTo(...at) : body.moveTo(...at)));
+  for (const at of sides[1].reverse()) body.lineTo(...at);
   body.closePath();
-  // (A drop hangs at its end.)
-  if (!way.goesOn) {
-    const drop = new Path2D();
-    drop.arc(end.x, end.y, end.half * 1.25, 0, 7);
-    body.addPath(drop);
-  }
   c.lineJoin = "round";
-  c.strokeStyle = ART.rim;
-  c.lineWidth = 1.6;
-  c.stroke(body);
-  c.fillStyle = ART.body;
+  c.fillStyle = c.strokeStyle = INK_LOOK.body;
+  c.lineWidth = 0.8;
   c.fill(body);
-  const along = (share: number, width: number, color: string) => {
-    c.strokeStyle = color;
-    c.lineWidth = width;
+  c.stroke(body);
+  // Dry streaks beyond its end, where the last of it was wiped along.
+  if (!way.goesOn) {
+    const end = spine[STEPS],
+      before = spine[STEPS - 6],
+      long = Math.hypot(end.x - before.x, end.y - before.y),
+      on = [(end.x - before.x) / long, (end.y - before.y) / long];
     c.lineCap = "round";
-    c.beginPath();
-    spine.slice(2, -2).forEach(({ x, y, half, side }, i) => {
-      const at = [
-        x + side[0] * half * share,
-        y + side[1] * half * share,
-      ] as const;
-      if (i) c.lineTo(...at);
-      else c.moveTo(...at);
-    });
-    c.stroke();
-  };
-  along(-0.3, way.wide[0] * 0.55, ART.sheen);
-  along(-0.55, way.wide[0] * 0.16, ART.gloss);
-  if (!rings) return;
+    for (const at of [-0.7, -0.2, 0.35, 0.8]) {
+      const x = before.x + end.side[0] * end.half * at,
+        y = before.y + end.side[1] * end.half * at,
+        runs = long + 6 + 10 * luck();
+      c.lineWidth = 0.7 + 0.8 * luck();
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + on[0] * runs, y + on[1] * runs);
+      c.stroke();
+    }
+  }
+  c.save();
+  c.clip(body);
+  c.strokeStyle = INK_LOOK.gloss;
+  c.lineWidth = way.wide[0] * 0.16;
+  c.lineCap = "round";
+  c.setLineDash([way.wide[0] * 5, way.wide[0] * 3.4]);
+  c.beginPath();
+  spine.forEach(({ x, y, half, side }, i) => {
+    const at = [x - side[0] * half * 0.5, y - side[1] * half * 0.5] as const;
+    if (i) c.lineTo(...at);
+    else c.moveTo(...at);
+  });
+  c.stroke();
+  c.setLineDash([]);
+  if (rings) stampRings(c, spine);
+  c.restore();
+}
+function stampRings(c: Pen, spine: ReturnType<typeof spineOf>) {
   let since = 0;
   spine.forEach(({ x, y, half, side }, i) => {
-    if (!i || i > STEPS - 3) return;
+    if (!i || i > STEPS - 7) return;
     since += Math.hypot(x - spine[i - 1].x, y - spine[i - 1].y);
-    if (since < half * 2.1) return;
+    if (since < half * 2.6) return;
     since = 0;
-    c.strokeStyle = ART.ring;
-    c.lineWidth = half * 0.17;
+    c.strokeStyle = INK_LOOK.ring;
+    c.lineWidth = half * 0.2;
     c.beginPath();
     c.arc(
-      ...([x + side[0] * half * 0.36, y + side[1] * half * 0.36] as const),
-      ...([half * 0.33, 0, 7] as const),
+      ...([x + side[0] * half * 0.3, y + side[1] * half * 0.3] as const),
+      ...([half * 0.36, 0, 7] as const),
     );
     c.stroke();
   });
@@ -192,7 +208,7 @@ function paintSmear(): Surface {
         c,
         {
           ...{ from: [long + 2, y(0.86)], to: [-2, y(door)] },
-          ...{ wide: [4.2, 6.5], winds: 7, seed: 0.6, goesOn: true },
+          ...{ wide: [3, 4.6], winds: 7, seed: 0.6, goesOn: true },
         },
         false,
       ),

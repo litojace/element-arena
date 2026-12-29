@@ -38,17 +38,17 @@ const inked =
 
 /** Their backs to us, at the wall. */
 const turnedAway: Actor[] = [
-  { ...{ id: "pyranda", at: floor(3.2, 2.75) }, ...poseIn(PYRANDA_LINES, 56) },
+  { ...{ id: "pyranda", at: floor(3.02, 2.55) }, ...poseIn(PYRANDA_LINES, 56) },
   {
-    ...{ id: "mossloth", at: floor(4.05, 2.35) },
+    ...{ id: "mossloth", at: floor(4.5, 2.35) },
     ...poseIn(MOSSLOTH_LINES, 56),
   },
-  { ...{ id: "voltkit", at: floor(4.95, 2.6) }, ...poseIn(VOLTKIT_LINES, 56) },
+  { ...{ id: "voltkit", at: floor(5.25, 2.5) }, ...poseIn(VOLTKIT_LINES, 56) },
 ];
 const theWall = {
   ...{ ...SHUT, covers: inked(), things: boxAtTheEnd(9) },
-  lens: fromFront(floor(4.05, 2.4), {
-    ...{ focal: 3600, on: { x: 540, y: 1560 } },
+  lens: fromFront(floor(4.2, 2.4), {
+    ...{ focal: 2750, on: { x: 570, y: 1560 } },
   }),
   who: turnedAway,
 };
@@ -104,10 +104,10 @@ const theEye: Clip["over"] = (c, _, __, { lens }) => {
 /** All four look back at the oven: the box between them, nothing before it. */
 const theEnd = {
   ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
-  lens: seenAt(1.1, 3150, { feet: 1400 }),
+  lens: seenAt(1.02, 2900, { feet: 1400 }),
   who: [
     {
-      ...{ id: "pyranda", at: floor(4.35, 2.6) },
+      ...{ id: "pyranda", at: floor(4.35, 2.5) },
       ...poseIn(PYRANDA_LINES, 56),
     },
     {
@@ -146,12 +146,12 @@ export const INK_SHOTS = [
   posed(59, { ...dark, who: theFour.map(inTheDark) }),
   posed(60, {
     ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
-    lens: seenAt(BOX_LAST.y, 7600, { feet: 1500 }),
+    lens: seenAt(BOX_LAST.y, 6900, { feet: 1500 }),
     who: theFour.filter(({ id }) => id !== "cindrake").map(burning(TINY, 1.4)),
   }),
   posed(61, {
     ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
-    lens: seenAt(1.95, 5400),
+    lens: seenAt(1.7, 4900),
     who: [
       {
         ...{ id: "pyranda", at: AT_THE_END.pyranda },
