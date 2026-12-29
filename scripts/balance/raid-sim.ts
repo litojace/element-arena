@@ -31,18 +31,17 @@
  *   free    share of combat time the boss is exposed (free damage)
  */
 import { prng, repeatDice } from "../repeatable-dice";
+import { delayWarnings } from "./reaction";
 import { writeFileSync } from "node:fs";
 import {
   FIGHTER_IDS,
   type CharacterId,
   type Fighter,
-  type Input,
 } from "../../packages/shared/src/index.ts";
 import {
   RAID_BOSSES,
   type RaidBossId,
   type RaidVariant,
-  type RaidWarning,
 } from "../../packages/shared/src/raid.ts";
 import { createRaidArena } from "../../apps/server/src/raid-bosses.ts";
 import type { RaidArena } from "../../apps/server/src/raid.ts";
@@ -160,42 +159,7 @@ function play(
     while (a.raid.offers[id]?.[0]) a.pickRite(id, a.raid.offers[id][0]);
   a.phase = "playing";
   a.deadline = a.time + 600;
-  // Reaction delay: the bots see every warning as it was `reaction` seconds
-  // ago. A new warning is hidden until it is that old, and a shape that
-  // moves (follows, locks, flips) is seen moving that much later.
-  const seen = new Map<number, { t: number; w: RaidWarning }[]>();
-  const remember = () => {
-    for (const w of a.raid.warnings) {
-      const list = seen.get(w.id) ?? [];
-      list.push({ t: a.time, w: { ...w } });
-      if (list.length > 40) list.shift();
-      seen.set(w.id, list);
-    }
-    if (seen.size > 200)
-      for (const id of [...seen.keys()])
-        if (!a.raid.warnings.some((w) => w.id === id)) seen.delete(id);
-  };
-  const perceived = () => {
-    const out: RaidWarning[] = [];
-    for (const w of a.raid.warnings) {
-      const list = seen.get(w.id);
-      if (!list) continue;
-      let pick: RaidWarning | undefined;
-      for (const s of list) if (s.t <= a.time - reaction + 1e-6) pick = s.w;
-      if (pick) out.push(pick);
-    }
-    return out;
-  };
-  const think = a.botInput.bind(a);
-  a.botInput = (bot: Fighter, input: Input) => {
-    const all = a.raid.warnings;
-    a.raid.warnings = perceived();
-    try {
-      return think(bot, input);
-    } finally {
-      a.raid.warnings = all;
-    }
-  };
+  const remember = delayWarnings(a, reaction);
   const chapters = [0, 0, 0];
   const hp = new Map<string, number>();
   let damage = 0,
