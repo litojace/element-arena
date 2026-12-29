@@ -4,7 +4,10 @@
 import { launch, serve } from "./stills.mjs";
 
 const [, , out, hero, moment = "rest:0", cell = "400"] = process.argv;
-if (!out || !hero) throw new Error("turn: say where to write and which hero, e.g. turn.mjs out/turn.png anime");
+if (!out || !hero)
+  throw new Error(
+    "turn: say where to write and which hero, e.g. turn.mjs out/turn.png anime",
+  );
 const [clip, at] = moment.split(":");
 const COLUMNS = 8;
 const PITCHES = [
@@ -15,8 +18,12 @@ const YAWS = Array.from({ length: 24 }, (_, i) => i * 15 - 180);
 
 const web = await serve(),
   browser = await launch();
-const page = await browser.newPage({ viewport: { width: COLUMNS * +cell, height: 900 } });
-page.on("pageerror", (e) => console.log(`turn, ${hero}: page error:`, e.message));
+const page = await browser.newPage({
+  viewport: { width: COLUMNS * +cell, height: 900 },
+});
+page.on("pageerror", (e) =>
+  console.log(`turn, ${hero}: page error:`, e.message),
+);
 await page.goto(`${web.url}/studio.html?hero=${hero}`);
 await page.waitForFunction("window.ready", null, { timeout: 60000 });
 const turn = (pitch, y) =>
@@ -31,7 +38,9 @@ const turn = (pitch, y) =>
 const parts = [];
 for (const [name, pitch, y] of PITCHES) {
   const pics = await turn(pitch, y);
-  const cells = pics.map((src, i) => `<div><img src="${src}"><b>${YAWS[i]}°</b></div>`).join("");
+  const cells = pics
+    .map((src, i) => `<div><img src="${src}"><b>${YAWS[i]}°</b></div>`)
+    .join("");
   parts.push(`<h2>${name}</h2><div class="g">${cells}</div>`);
 }
 await page.setContent(`<style>@font-face{font-family:Anton;src:url(${web.url}/fonts/anton-latin-400-normal.woff2)}

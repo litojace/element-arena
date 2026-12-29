@@ -1,3 +1,4 @@
+// HERO=anime for the chosen design, VIEW=low for the lower camera.
 // Films a short fight, one drawn frame at a time, so it runs at full speed whatever this machine can do.
 //   node tools/clip.mjs <out folder> <part> <parts>    (each part draws its own stretch; then ffmpeg joins them)
 import { mkdir, writeFile } from "node:fs/promises";
@@ -28,7 +29,7 @@ await page.addInitScript(() => {
   window.reseed = () => (s = 7);
   Math.random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 });
-await page.goto(`${web.url}/index.html?by-hand`);
+await page.goto(`${web.url}/index.html?by-hand&hero=${process.env.HERO ?? "b"}&view=${process.env.VIEW ?? "usual"}`);
 await page.waitForFunction("window.trial?.ready", null, { timeout: 90000 });
 await page.evaluate(() => {
   window.reseed();

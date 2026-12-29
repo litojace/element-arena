@@ -8,11 +8,16 @@ from voltkit.clips import FPS, Clip, Skeleton
 from . import rig
 
 # (version A's value, his) by channel, straight lines between: arms hang nearer his sides, never up into
-# his cheeks, his short forearms fold less, and his short legs swing less far under a low belly.
+# his cheeks, his short forearms fold less, his short legs swing less far under a low
+# belly, and he never bends so deep that his chin meets the ground.
+GAZE = 13
 FITTED = {
     ("arm", "down"): ((-92, -10, 31, 48), (-52, -14, 22, 30)),
     ("fore", "bend"): ((0, 52, 116), (0, 26, 84)),
     ("leg", "rx"): ((-60, 60), (-38, 38)),
+    ("hips", "z"): ((-0.07, 0, 0.1), (-0.04, 0, 0.1)),
+    ("chest", "rx"): ((-20, 0, 12, 26), (-12, 0, 11, 13)),
+    ("hips", "rx"): ((-13, 0, 10, 18), (-10, 0, 9, 11)),
 }
 
 
@@ -25,7 +30,7 @@ def skeleton(sh):
         turn = np.cross(a, b)
         return R.from_rotvec(turn / np.linalg.norm(turn) * np.arccos(np.clip(a @ b, -1, 1)))
 
-    return Skeleton(rig.bones(sh), {"R": aim(np.array([1, 1, 1])), "L": aim(rig.MIRROR)})
+    return Skeleton(rig.bones(sh), {"R": aim(np.array([1, 1, 1])), "L": aim(rig.MIRROR)}, GAZE, on_ground=True)
 
 
 def _own(c):

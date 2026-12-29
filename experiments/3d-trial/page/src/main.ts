@@ -11,7 +11,7 @@ const canvas = document.querySelector<HTMLCanvasElement>("#view")!;
 const asked = new URLSearchParams(location.search);
 /** The tests move time themselves. */
 const byHand = asked.has("by-hand");
-/** Version B unless the address asks for ?hero=a. */
+/** Version B unless the address asks for another: ?hero=a, ?hero=anime. */
 const look = LOOKS[(asked.get("hero") ?? "b") as Version] ?? LOOKS.b;
 
 async function start() {
@@ -22,6 +22,9 @@ async function start() {
   let done = 0;
   loading(0.06);
   const game = await Game.load(gl, sound, look, () => loading(++done / 5));
+
+  // ?view=low tries the lower camera.
+  if (asked.get("view") === "low") game.view.stand("low");
 
   const quality = new Quality(() => resize());
   const hud = new Hud({

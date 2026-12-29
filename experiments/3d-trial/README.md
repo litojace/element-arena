@@ -45,14 +45,18 @@ its stride is its own (`blender/voltkit_b/clips.py`).
 The owner found B too much like a real animal, and wants short, round ones that
 start from the 2D drawing. `blender/designs/table.py` holds all four as numbers
 (1 Mochi, 2 Anime, 3 Plush, 4 Little pilot); one set of modules sculpts, dresses
-and paints them. They stand still, with no bones or clips until one is chosen,
-and the page doesn't show them. The pictures:
+and paints them. The owner chose number 2, Anime (29 Dec 2026). He has bones and
+version A's clips, fitted to short arms under a big head
+(`blender/designs/rig.py`, `clips.py`), and is played with `?hero=anime`. The
+other three stand still. `?view=low` tries a lower camera (34° instead of 43°),
+which shows more of his face. The pictures:
 
 ```bash
 npx tsx tools/face-atlas-designs.ts            # their eyes and mouths
 node tools/sheet-designs.mjs sheet.png         # out/voltkit-designs-sheet.jpg
 node tools/lineup.mjs marsh.png                # out/voltkit-designs-marsh.jpg
-node tools/gaze-check.mjs a                    # his face stays level in play (a or b)
+node tools/gaze-check.mjs a                    # his face stays level in play (a, b or anime)
+node tools/turn.mjs t.png anime run:0.13      # every 15 degrees, level and from above, in any clip
 ```
 
 The budget is about 37,000 triangles for a fighter's body, what B has. The owner
@@ -64,7 +68,7 @@ hairy part of the body again for every layer, on top of that:
 | Design         | Body   | Hair, drawn every frame |
 | -------------- | ------ | ----------------------- |
 | 1 Mochi        | 31,124 | none                    |
-| 2 Anime        | 34,232 | none                    |
+| 2 Anime        | 34,068 | none                    |
 | 3 Plush        | 34,170 | 347,264 (16 layers)     |
 | 4 Little pilot | 36,960 | 90,064 (26 layers)      |
 

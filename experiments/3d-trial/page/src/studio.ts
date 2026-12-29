@@ -10,7 +10,11 @@ import { Pipeline } from "./render/pipeline";
 import { lightRig } from "./render/toon";
 
 const canvas = document.querySelector("canvas")!;
-const gl = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+const gl = new THREE.WebGLRenderer({
+  canvas,
+  antialias: false,
+  preserveDrawingBuffer: true,
+});
 gl.shadowMap.enabled = true;
 gl.shadowMap.type = THREE.PCFShadowMap;
 const pipe = new Pipeline(gl);
@@ -21,32 +25,68 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.radius = 4;
 sun.shadow.normalBias = 0.02;
-Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.8, bottom: -1.2, near: 0.1, far: 12 });
-scene.add(sun, sun.target, new THREE.HemisphereLight("#e6f0ff", "#d8b892", 1.75));
-const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: "#8fb0c9" }));
+Object.assign(sun.shadow.camera, {
+  left: -1.4,
+  right: 1.4,
+  top: 1.8,
+  bottom: -1.2,
+  near: 0.1,
+  far: 12,
+});
+scene.add(
+  sun,
+  sun.target,
+  new THREE.HemisphereLight("#e6f0ff", "#d8b892", 1.75),
+);
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshLambertMaterial({ color: "#8fb0c9" }),
+);
 floor.receiveShadow = true;
 scene.add(floor);
 
 /** One who has bones and clips, or a design standing still. */
 async function subject(name: string) {
   const look = LOOKS[name as Version];
-  if (!look && name in DESIGN_LOOKS) return { ...(await figure(name as DesignName)), clips: null };
+  if (!look && name in DESIGN_LOOKS)
+    return { ...(await figure(name as DesignName)), clips: null };
   if (!look) throw new Error(`studio: there is no hero called ${name}`);
-  return heroModel(await model(look.files), await picture(`${look.files}.webp`), await picture(`${look.files}-face.png`, { flip: true }), look);
+  return heroModel(
+    await model(look.files),
+    await picture(`${look.files}.webp`),
+    await picture(`${look.files}-face.png`, { flip: true }),
+    look,
+  );
 }
-const hero = await subject(new URLSearchParams(location.search).get("hero") ?? "b");
+const hero = await subject(
+  new URLSearchParams(location.search).get("hero") ?? "b",
+);
 scene.add(hero.root);
 const mixer = new THREE.AnimationMixer(hero.root);
-const VIEWS: Record<string, [number, number]> = { front: [0, 4], left: [-90, 4], back: [180, 4], right: [90, 4], quarter: [-35, 14], game: [-25, 42] };
+const VIEWS: Record<string, [number, number]> = {
+  front: [0, 4],
+  left: [-90, 4],
+  back: [180, 4],
+  right: [90, 4],
+  quarter: [-35, 14],
+  game: [-25, 42],
+};
 /** A named view, or "yaw,pitch" in degrees. */
 function viewOf(name: string): [number, number] {
   const view = VIEWS[name] ?? name.split(",").map(Number);
-  if (view.length !== 2 || view.some(Number.isNaN)) throw new Error(`studio: there is no view called ${name}`);
+  if (view.length !== 2 || view.some(Number.isNaN))
+    throw new Error(`studio: there is no view called ${name}`);
   return view as [number, number];
 }
 
 Object.assign(window, {
-  studio(view: string, clip: ClipName | "rest", at: number, size: number, o: { eyes?: Eyes; mouth?: Mouth; zoom?: number; y?: number } = {}) {
+  studio(
+    view: string,
+    clip: ClipName | "rest",
+    at: number,
+    size: number,
+    o: { eyes?: Eyes; mouth?: Mouth; zoom?: number; y?: number } = {},
+  ) {
     mixer.stopAllAction();
     if (clip !== "rest" && hero.clips) {
       const a = mixer.clipAction(hero.clips[clip]);
@@ -55,13 +95,25 @@ Object.assign(window, {
     }
     hero.face.show(o.eyes ?? "open", o.mouth ?? "smile");
     hero.face.update(1); // settled
-    const [yaw, pitch] = viewOf(view).map((d) => (d * Math.PI) / 180) as [number, number];
+    const [yaw, pitch] = viewOf(view).map((d) => (d * Math.PI) / 180) as [
+      number,
+      number,
+    ];
     const cam = new THREE.PerspectiveCamera(20 / (o.zoom ?? 1), 1, 0.1, 50);
     const mid = new THREE.Vector3(0, o.y ?? 0.78, 0);
-    cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(5.2).add(mid);
+    cam.position
+      .set(
+        Math.sin(yaw) * Math.cos(pitch),
+        Math.sin(pitch),
+        Math.cos(yaw) * Math.cos(pitch),
+      )
+      .multiplyScalar(5.2)
+      .add(mid);
     cam.lookAt(mid);
     // The light keeps to the viewer's upper left, as in the game's drawings.
-    const s = new THREE.Vector3(-0.5, 0.95, 0.75).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).normalize();
+    const s = new THREE.Vector3(-0.5, 0.95, 0.75)
+      .applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
+      .normalize();
     lightRig.sun.copy(s);
     sun.position.copy(s).multiplyScalar(5).add(mid);
     sun.target.position.copy(mid);

@@ -6,24 +6,34 @@
 import { launch, serve } from "./stills.mjs";
 
 const [, , out, who] = process.argv;
-const labels = who ? who.split(",").map((one) => one.split(":")[2] ?? "") : ["1", "2", "3", "4"];
-const WIDTH = 2532, HEIGHT = 1170; // a phone's own pixels
+const labels = who
+  ? who.split(",").map((one) => one.split(":")[2] ?? "")
+  : ["1", "2", "3", "4"];
+const WIDTH = 2532,
+  HEIGHT = 1170; // a phone's own pixels
 const SHOTS = [
   ["AT PLAY DISTANCE", 1, 0],
   ["CLOSER, CAMERA LOWER", 2.1, 25],
 ];
 const web = await serve(),
   browser = await launch();
-const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
+const page = await browser.newPage({
+  viewport: { width: WIDTH, height: HEIGHT },
+});
 page.on("pageerror", (e) => console.log("lineup, page error:", e.message));
-await page.goto(`${web.url}/lineup.html${who ? `?who=${encodeURIComponent(who)}` : ""}`);
+await page.goto(
+  `${web.url}/lineup.html${who ? `?who=${encodeURIComponent(who)}` : ""}`,
+);
 await page.waitForFunction("window.ready", null, { timeout: 90000 });
 const pics = [];
 for (const [label, ...from] of SHOTS)
   pics.push({
     label,
     ...(await page.evaluate(
-      ([w, h, from]) => ({ feet: window.lineup(w, h, ...from), src: document.querySelector("canvas").toDataURL("image/png") }),
+      ([w, h, from]) => ({
+        feet: window.lineup(w, h, ...from),
+        src: document.querySelector("canvas").toDataURL("image/png"),
+      }),
       [WIDTH, HEIGHT, from],
     )),
   });

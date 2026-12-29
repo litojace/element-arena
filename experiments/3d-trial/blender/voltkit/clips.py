@@ -65,6 +65,8 @@ class Skeleton:
 
     bones: dict
     aim: dict
+    gaze: float = 0.0  # the most degrees his face may tip up or down, however his back bends; 0: as the clip says
+    on_ground: bool = False  # his soles stay on the ground when his hips sink, and his legs fold
 
     @property
     def names(self):
@@ -93,6 +95,9 @@ def sample(clip, body=OWN):
     for k, ks in clip.keys.items():
         ch[k] = _track(clip, ks, t)
     get = lambda k: ch.get(k, np.zeros(len(t)))
+    if body.gaze:
+        back = get("hips.rx") + get("chest.rx")
+        ch["head.rx"] = body.gaze * np.tanh((back + get("head.rx")) / body.gaze) - back
     out = np.zeros((len(t), len(names), 10))
     out[..., 3] = 1
     out[..., 7:] = 1
@@ -132,7 +137,8 @@ def sample(clip, body=OWN):
         want = pivot + hp * np.array([0.75, 0.75, 0.55]) + p(l) + get("legs.follow")[:, None] * (hips.apply(pivot) - pivot + hp * [0.25, 0.25, 0.45])
         place = hips.inv().apply(want - hp) - pivot
         put(l, hips.inv() * e(l), place, puff(l))
-        put(ft, e(ft))
+        sunk = np.maximum(-0.55 * hp[:, 2], 0) * (1 - get("legs.follow")) * body.on_ground
+        put(ft, e(ft), np.column_stack([sunk * 0, sunk * 0, sunk]) if body.on_ground else None)
     return out
 
 

@@ -1,5 +1,5 @@
 // Plays the trial by hand and keeps pictures of it.
-// HERO=a for version A.
+// HERO=a for version A, HERO=anime for the chosen design; VIEW=low for the lower camera.
 //   node tools/play.mjs <out folder> <width>x<height>[@ratio] <scene> ...
 // A scene is name=script, a script a chain of steps:
 //   wait:0.5  walk:x,y,seconds  use:dart  turn:dx,dy  zoom:k  at:x,z  face:degrees  level:Low  look (no HUD)
@@ -17,7 +17,7 @@ page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/GPU stall
 page.on("pageerror", (e) => console.log("page error:", e.message));
 for (const s of scenes) {
   const [name, script] = s.split("=");
-  await page.goto(`${web.url}/index.html?by-hand&hero=${process.env.HERO ?? "b"}`);
+  await page.goto(`${web.url}/index.html?by-hand&hero=${process.env.HERO ?? "b"}&view=${process.env.VIEW ?? "usual"}`);
   await page.waitForFunction("window.trial?.ready", null, { timeout: 90000 });
   const load = await page.evaluate((script) => {
     const { game, step, push, quality, draw } = window.trial;
