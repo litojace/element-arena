@@ -3,7 +3,6 @@
  * rig. The real one is the one with a shadow, once somebody brings a light
  * (its `light`: how strongly the shadow falls); a copy never has one.
  */
-import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { Guest } from "./guest";
 
 /**
@@ -17,7 +16,7 @@ const body = {
   room: ROOM,
 } satisfies Partial<Guest>;
 
-const rig = () => withKeeperArt("inkpurr", import("./inkpurr-rig"));
+const rig = () => import("./inkpurr-rig");
 
 export const INKPURR_GUESTS = {
   inkpurr: {

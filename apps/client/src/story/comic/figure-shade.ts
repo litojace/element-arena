@@ -10,6 +10,7 @@
  * Up on a thing (a bench, a step) there is only the contact, hardly nearer
  * than the feet's line, so nothing hangs over the thing's front edge. It is
  * as wide as the body near the ground, or as that thing's top if narrower.
+ * Where that top is as deep as a floor (`onDeep`) it is as round as there.
  *
  * Both are gradients on one element (story.css `.sc-shade`), so moving or
  * fading it moves and fades them, and no frame costs more than that.
@@ -70,6 +71,8 @@ export interface Stand {
   up: boolean;
   /** The width of that thing's top, in figure heights, if it is narrow. */
   onWide?: number;
+  /** That top is as deep as a floor, not a narrow strip. */
+  onDeep?: boolean;
   /** It sits: its body is on the ground, whichever foot hangs lower. */
   sits: boolean;
 }
@@ -82,12 +85,14 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
   // (Who floats is `on` nothing but the air: its shadow is on the floor.)
   up: !!a.on && !a.floats,
   onWide: a.onWide,
+  onDeep: a.onDeep,
   sits: a.pose === "sit",
 });
 
 /** How far right of the picture's middle, in the panel's heights. */
 const across = ({ spot, share, inPicture }: Stand) =>
-  ((spot.x - 50) / 100) * (inPicture ? FRAME.w / FRAME.h : PAGE_SHAPE * share);
+  ((spot.x - 50) / 100) * (inPicture ? FRAME.w / FRAME.h : PAGE_SHAPE * share) +
+  ((spot.aside ?? 0) * spot.height) / 100;
 
 /** The way from a point on the floor to the figure, as it lies on the floor. */
 function awayFrom(point: GroundPoint, stand: Stand) {
@@ -156,7 +161,7 @@ function contactOf(stance: Stance, stand: Stand, floats: number) {
 
 /** How wide a body its cast is of, in figure heights: a shell or a round
  *  belly over its feet is wider than the whole figure is on average. */
-const bodyWide = ({ figure, stance: { breadth, low } }: PaintedPose) =>
+export const bodyWide = ({ figure, stance: { breadth, low } }: PaintedPose) =>
   Math.max(breadth, low.right - low.left) / (figure.bottom - figure.top);
 
 /** How far across an end lies at `up`: straight on past its last points. */
@@ -219,6 +224,17 @@ function cutAlong(
   return `polygon(${edge.join(", ")})`;
 }
 
+/** How far right of the figure's middle its feet are, in figure heights. */
+export function feetAside(
+  { figure, stance }: PaintedPose,
+  stand: Stand,
+  floats: number,
+) {
+  const tall = figure.bottom - figure.top;
+  const { left, right } = contactOf(stance, stand, floats);
+  return (left + right - figure.left - figure.right) / 2 / tall;
+}
+
 /** The shadow's place and shape, as `.sc-shade`'s style. */
 export function shadeStyle(
   painted: PaintedPose,
@@ -228,14 +244,14 @@ export function shadeStyle(
 ): Record<string, string> {
   const { figure, stance } = painted;
   const tall = figure.bottom - figure.top;
-  const middle = (figure.left + figure.right) / 2;
   const under = contactOf(stance, stand, floats);
   const feet = (under.right - under.left) / tall;
   const wide = stand.up
     ? Math.min(feet * PAST_BODY, stand.onWide ?? Infinity)
     : Math.max(NARROWEST, feet * PAST_FEET);
-  const flat = stand.up ? FLAT_UP : FLAT;
-  const aside = ((under.left + under.right) / 2 - middle) / tall / wide;
+  const strip = stand.up && !stand.onDeep;
+  const flat = strip ? FLAT_UP : FLAT;
+  const aside = feetAside(painted, stand, floats) / wide;
   const cast = castEllipse(
     bodyWide(painted) / 2,
     light ? fallOf(light, stand) : { x: 0, down: 0 },
@@ -256,8 +272,8 @@ export function shadeStyle(
     bottom: `${floor}%`,
     height: `${stand.spot.height * wide * flat}%`,
     "aspect-ratio": `${1 / flat}`,
-    "--aside": percent(aside),
-    "--down": percent(stand.up ? BELOW_FEET_UP : BELOW_FEET),
+    "--aside": percent(aside + (stand.spot.aside ?? 0) / wide),
+    "--down": percent(strip ? BELOW_FEET_UP : BELOW_FEET),
     // (The cast's own box is one figure height square.)
     "--cast-size": percent(1 / (wide * flat)),
     "--cast": `translate(${percent(cast.x)}, ${percent(cast.y)}) matrix(${cast.matrix.map((n) => n.toFixed(3)).join(", ")}, 0, 0)`,

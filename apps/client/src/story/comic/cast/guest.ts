@@ -13,8 +13,11 @@ import type { Gaze } from "../../../art/story-faces";
 import type { AnyMood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
+import type { Arms } from "../comic-timing";
 import type { Room } from "../still-sheet";
 import type { Carried } from "./carried";
+import type { CrownPlace } from "./seeing-stars";
+import type { GlassesPlace } from "./sunglasses";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -27,10 +30,18 @@ export interface RigFrame {
   mood: AnyMood | undefined;
   /** Where its eyes look on the reader's screen, if not where its face does. */
   gaze?: Gaze;
+  /** How far it has changed into its next look, 0 to 1. */
+  changed: number;
+  /** How far it leans, degrees (champions). */
+  lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far its arms are held out (champions). */
+  arms?: Arms;
   /** How far into its panel, ms; none in a still, which shows the end. */
   ms?: number;
+  /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
+  worn?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
@@ -40,7 +51,7 @@ export interface RigFrame {
   /** How much is left of the shadow a Keeper's own drawing has under it, 0
    *  to 1 (comic-timing.ts ownShadeAt). */
   ownShade?: number;
-  /** Its eyes closed in sleep (champions and pets). */
+  /** Its eyes closed in sleep (champions, pets, Fawnfare). */
   asleep?: boolean;
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
   noSparks?: boolean;
@@ -68,6 +79,13 @@ export interface ComicRig {
    */
   parts?: readonly RigPart[];
   /**
+   * Where sunglasses lie on it, just rendered: over its eyes, or at each
+   * edge of its head seen from behind.
+   */
+  glassesOn?(): readonly GlassesPlace[];
+  /** The top of its head, just rendered, in the container it draws in. */
+  crownOn?(): CrownPlace | undefined;
+  /**
    * How far its move has it off the ground just now, rig units (a cheer's
    * bounce): its shadow draws in with it. A figure that never hops has none.
    */
@@ -80,6 +98,14 @@ export interface ComicRig {
   underArm?(image: Phaser.GameObjects.Image): boolean;
   destroy(): void;
 }
+
+/** A champion's rig draws its art at half size (rig.ts): art units a rig unit. */
+export const ART_PER_RIG_UNIT = 2;
+
+/** A figure's middle over its feet, in rig units: what it turns about. */
+export const FIGURE_MIDDLE = 45;
+/** An order's tilt in radians. */
+export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
 
 export interface RigPart {
   key: string;
@@ -115,10 +141,20 @@ export interface Guest {
    * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
    */
   face?: { front: FaceSpot; side: FaceSpot };
+  /**
+   * And what it wears there, the same way: a pearl, a nightcap. Words keep
+   * off it as off a champion's ears. (Only with a `face`.)
+   */
+  crown?: { front: FaceSpot; side: FaceSpot };
   /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
   keeper?: true;
+  /**
+   * How tall it is drawn at its flattest, in rig units, where that is under
+   * a figure's least (painted-size.ts): a ribbon stretched tight.
+   */
+  shortest?: number;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow, a wide body.
@@ -133,6 +169,13 @@ export interface Guest {
   pictures?: readonly string[];
   /** What it carries, and where on it (carried.ts). */
   carries?: readonly Carried[];
-  /** Fetch and paint its art, before the comic opens. */
-  prepare(): Promise<RigMaker>;
+  /**
+   * Fetch and paint its art, before the comic opens: what the poses `seen`
+   * show of it (all of it, if none are named). `rest` is asked before each
+   * small piece of work (pace.ts).
+   */
+  prepare(
+    seen?: readonly PoseOrder[],
+    rest?: () => Promise<void>,
+  ): Promise<RigMaker>;
 }

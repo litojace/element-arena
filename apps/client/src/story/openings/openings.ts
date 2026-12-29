@@ -5,8 +5,9 @@
  * stage stands without its comic"). The words are the comic's own keys, so
  * no language gets a second script.
  *
- * A twin line is said after them, or alone: to a player who walks in as the
- * very champion they meet there.
+ * A twin line is said after them (before the last, where you answer that
+ * one), or alone: to a player who walks in as the very champion they meet
+ * there.
  *
  * A chapter adds a row to each here; when it is said is opening-heard.ts,
  * and how it looks opening-strip.ts.
@@ -56,6 +57,38 @@ export const STAGE_OPENINGS: Readonly<
       { who: "duskveil", line: "story.ch3.opening.tussle" },
     ],
   },
+  "finale-t1": {
+    standsFor: "c8.opening",
+    lines: [{ who: "cindrake", line: "story.finale.sneaking" }],
+  },
+  "finale-t2": {
+    standsFor: "c8.tunnel",
+    lines: [
+      { who: "cindrake", line: "story.finale.whoAreThey" },
+      { who: "auralynx", line: "story.finale.oldOnes" },
+    ],
+  },
+  "finale-t3": {
+    standsFor: "c8.reveal",
+    lines: [
+      { who: "pyranda", line: "story.finale.aBaby" },
+      { who: "cindrake", line: "story.finale.broughtEverybody" },
+    ],
+    reply: "story.finale.iWasWrong",
+  },
+  "finale-t4": {
+    standsFor: "c8.seed",
+    lines: [
+      { who: "voltkit", line: "story.finale.and" },
+      { who: "auralynx", line: "story.finale.oneNoteShort" },
+    ],
+  },
+  "finale-t5": {
+    standsFor: "c8.shy",
+    // Wombolder's line is only said here: in the comic a silence says it.
+    lines: [{ who: "wombolder", line: "story.finale.yourTurn" }],
+    reply: "story.ch1.opening.newOnes",
+  },
 };
 
 const SHADOPUS_TWICE: OpeningLine = {
@@ -66,6 +99,8 @@ const SHADOPUS_TWICE: OpeningLine = {
 /** What a champion says to itself, by the stage it meets itself in. */
 export const TWIN_LINES: Readonly<Partial<Record<StoryStageId, OpeningLine>>> =
   {
+    "c2-t1": { who: "tidefin", line: "story.ch2.twin.tidefin" },
+    "c2-t4": { who: "glacelle", line: "story.ch2.twin.glacelle" },
     "c3-t1": { who: "duskveil", line: "story.ch3.twin.duskveil" },
     "c3-t4": SHADOPUS_TWICE,
     "c3-s2": SHADOPUS_TWICE,

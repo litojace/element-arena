@@ -96,7 +96,7 @@ export const CHAPTER_7_SHEETS = {
       ],
     },
     "told-you/1": {
-      silent: "“…You.”",
+      silent: "“…You.”, and nothing else: the one word it was all for.",
     },
     remember: {
       silent: "A memory: only its words are heard.",

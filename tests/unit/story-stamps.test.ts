@@ -3,6 +3,8 @@
 // look is drawn, and that nothing is asked or shown while story mode is off.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import {
   chapterStamps,
   stampRefs,
@@ -11,8 +13,15 @@ import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { setLocale } from "../../apps/client/src/i18n";
 import {
   cardStamps,
+  stampLine,
+  stampLook,
   stampMark,
 } from "../../apps/client/src/story/chapter-stamp";
+import {
+  forgetFinishedChapters,
+  noteStageWon,
+} from "../../apps/client/src/story/finished-chapters";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
 import { loadStamps } from "../../apps/client/src/story/load-stamps";
 import * as flag from "../../apps/client/src/story/story-flag";
 
@@ -73,11 +82,78 @@ describe("the stamps on a card", () => {
     expect(gold).toContain('aria-label="Stonewool Vale: every star"');
     expect(gold).toContain("story-stamp-star");
   });
-  it("keeps the Notebook's stamp as it was: a dashed ring, or plain gold", () => {
+});
+
+describe("the finale's stamp", () => {
+  const stamps = [
+    { order: 1, gold: true },
+    { order: FINALE_CHAPTER.order, gold: false },
+  ];
+  afterEach(forgetFinishedChapters);
+  it("shows on a card only to who has finished the story too", () => {
+    expect(cardStamps(stamps)).toBe(cardStamps(stamps.slice(0, 1)));
+    expect(cardStamps(stamps.slice(1))).toBe("");
+    noteStageWon(FINALE_CHAPTER.finale);
+    const shown = cardStamps(stamps);
+    expect(shown).toContain('aria-label="The Eighth Note"');
+    expect(shown).toContain(stampMark(FINALE_CHAPTER.order, "earned"));
+  });
+  it("is DO in its own colour, never chapter 1's", () => {
+    for (const look of ["earned", "gold"] as const) {
+      const mark = stampMark(FINALE_CHAPTER.order, look);
+      expect(mark).toContain("<b>DO</b>");
+      expect(mark).toContain("--k:var(--el-nature)");
+    }
+    expect(stampMark(FINALE_CHAPTER.order, "empty")).toContain("<b>?</b>");
+  });
+  it("says how to earn it: the story has no Keeper left to beat", () => {
+    const { order } = FINALE_CHAPTER;
+    expect(stampLine(order, "empty")).toBe(
+      "Finish the story to stamp this page",
+    );
+    expect(stampLine(1, "empty")).toBe("Beat the Keeper to stamp this page");
+    expect(stampLine(order, "gold")).toBe(stampLine(1, "gold"));
+  });
+});
+
+describe("the stamp in your own Notebook", () => {
+  /** Chapter 1 as the server sends it, with these rewards claimed. */
+  const state = (claims: string[]) =>
+    buildStoryState(
+      {
+        stages: C1.stages
+          .filter(({ id }) => claims.includes(`stage:${id}`))
+          .map(({ id }) => ({
+            id,
+            stars: 1,
+            bestSeconds: 60,
+            clears: 1,
+            encore: false,
+          })),
+        claims,
+      },
+      [{ chapter: "c1", released: true }],
+      STORY_CONTENT,
+      [C1],
+    ).chapters[0]!;
+
+  it("is a dashed ring until the Keeper is beaten", () => {
+    expect(stampLook(state(["stage:c1-t7"]))).toBe("empty");
     expect(stampMark(1, "empty", "wm-stamp")).toContain(
       'class="story-stamp is-empty wm-stamp"',
     );
-    expect(stampMark(1, "gold")).not.toContain("story-stamp-star");
+  });
+  it("then looks as it does on your card, gold only at every star", () => {
+    for (const claims of [
+      ["stage:c1-t8"],
+      ["stage:c1-t8", "chest:c1:6", "chest:c1:12", "chest:c1:18"],
+      ["stage:c1-t8", "chest:c1:24"],
+    ]) {
+      const [card] = chapterStamps(claims, [C1]);
+      const look = stampLook(state(claims));
+      expect(look, claims.join()).toBe(card!.gold ? "gold" : "earned");
+      expect(cardStamps([card!])).toContain(stampMark(1, look));
+    }
   });
 });
 

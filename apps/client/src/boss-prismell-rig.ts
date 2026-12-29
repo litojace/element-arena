@@ -18,19 +18,25 @@ import {
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
 import {
   paintPrismellAtlas,
+  paintPrismellClose,
   prismellFacing,
   prismellPlacements,
   prismellPose,
   type PrismellCue,
   type PrismellFrame,
+  type PrismellPose,
 } from "./boss-prismell";
 
 export const PRISMELL_ATLAS = "prismell-atlas";
+/** Seen close, in a comic (boss-prismell.ts, paintPrismellClose). */
+const CLOSE_ATLAS = "prismell-atlas-close";
+type AtlasKey = typeof PRISMELL_ATLAS | typeof CLOSE_ATLAS;
 
 export interface PrismellLook extends PrismellCue {
   /** The boss's position in the graphics layer (its floor point). */
@@ -39,6 +45,10 @@ export interface PrismellLook extends PrismellCue {
   /** Where it faces (screen radians). */
   angle: number;
   gilded: boolean;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<PrismellPose>;
+  /** Drawn from the classic close atlas (readyAtlas), with no fight's marks. */
+  close?: boolean;
 }
 
 type Sorted = Phaser.GameObjects.Image & { vz: number };
@@ -54,12 +64,15 @@ interface Rig {
   facing?: number;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
-const frames = new Map<string, PrismellFrame>();
+const frames: Record<AtlasKey, Map<string, PrismellFrame>> = {
+  [PRISMELL_ATLAS]: new Map(),
+  [CLOSE_ATLAS]: new Map(),
+};
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene) => {
-  atlas(scene);
+  atlas(scene, PRISMELL_ATLAS);
 };
 /** The design it is drawn in, if not today's (boss-redesign/). */
 const design = () => bossRedesignOf("prismatail");
@@ -87,28 +100,48 @@ export const prepaintAtlas = () => {
   if (page) keepPage(page);
   else keepPrepainted("prismatail", paintPrismellAtlas);
 };
+const CLOSE_KEY = "prismatail:close";
+/**
+ * Its art made ready for a scene that has no loading screen of its own (a
+ * story comic, its close view; the finale's room): what it resolves to puts it
+ * in the scene.
+ */
+export async function readyAtlas({ close = false } = {}) {
+  const placePicture = await pageAtHand(designPage());
+  return (scene: Phaser.Scene) => {
+    placePicture(scene);
+    atlas(scene, close ? CLOSE_ATLAS : PRISMELL_ATLAS);
+  };
+}
 interface Sheet {
   key: string;
   find(piece: string): Omit<PrismellFrame, "x" | "y"> | undefined;
   /** Pieces in more than one cell (a redesign's page only). */
   splits?: Splits;
 }
-const todays: Sheet = { key: PRISMELL_ATLAS, find: (name) => frames.get(name) };
-function atlas(scene: Phaser.Scene): Sheet {
+const classic = (key: AtlasKey): Sheet => ({
+  key,
+  find: (name) => frames[key].get(name),
+});
+/** What it is drawn from: its design's page, seen close or not, or a classic atlas. */
+function atlas(scene: Phaser.Scene, key: AtlasKey): Sheet {
   const page = designPage();
   if (page) {
     const { frames: found, splits } = pageTexture(scene, page);
     return { key: page.key, find: (name) => found[name], splits };
   }
-  if (scene.textures.exists(PRISMELL_ATLAS)) return todays;
-  const A = takePrepainted("prismatail", paintPrismellAtlas);
+  if (scene.textures.exists(key)) return classic(key);
+  const A =
+    key === CLOSE_ATLAS
+      ? takePrepainted(CLOSE_KEY, paintPrismellClose)
+      : takePrepainted("prismatail", paintPrismellAtlas);
   // A plain image source (canvas-texture.ts): no pixel read-back.
-  const texture = addCanvasTexture(scene.textures, PRISMELL_ATLAS, A.canvas);
+  const texture = addCanvasTexture(scene.textures, key, A.canvas);
   for (const [name, f] of Object.entries(A.frames)) {
     texture?.add(name, 0, f.x, f.y, f.w, f.h);
-    frames.set(name, f);
+    frames[key].set(name, f);
   }
-  return todays;
+  return classic(key);
 }
 
 /**
@@ -122,11 +155,11 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   const rig = rigs.get(g) ?? createRig(g);
   const facing = prismellFacing(o.angle, rig.facing);
   rig.facing = facing;
-  const P = prismellPose(o);
+  const P = { ...prismellPose(o), ...o.pose };
   const build = design()?.build;
   build?.temper?.settle(P, { ...o, lavish: fxFor(scene).lavish });
   const placed = prismellPlacements(P, facing, o.phase, build);
-  const sheet = atlas(scene);
+  const sheet = atlas(scene, o.close ? CLOSE_ATLAS : PRISMELL_ATLAS);
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing);
   rig.root.setData("view", placed.view);
@@ -177,7 +210,7 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   if (ring !== rig.front) ring.clear();
   rig.actor.sort("vz");
   const heart = placed.heart;
-  if (!o.dead) {
+  if (!o.dead && !o.close) {
     if (P.open > 0.5) {
       // the open weak point's ring, as every boss shows it
       rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(heart.x, heart.y, 20);

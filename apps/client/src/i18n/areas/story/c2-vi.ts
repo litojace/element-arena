@@ -225,6 +225,8 @@ const lines: Lines<typeof storyC2> = {
     "Tidefin kẹt rồi. Chọc vỡ mấy bong bóng bay về phía Tidefin đi.",
   "story.why.c2-t8":
     "Nhà vua đòi đuổi hết mọi người. Ở lại hỏi xem có chuyện gì.",
+  "story.ch2.twin.tidefin": "Hai đứa mình chắc chắn là họ hàng.",
+  "story.ch2.twin.glacelle": "Băng đẹp đó. Quen quen.",
   "story.sofar.c2.one":
     "Crabalot dâng nước đuổi mọi người, vì ai rồi cũng bỏ đi. Cả nhóm đã ở lại.",
   "story.sofar.c2.two":

@@ -1,5 +1,6 @@
 import type { CourtLayout, Hazard } from "@arena/shared";
 import type { CourtArt } from "./types";
+import { type Afloat, pondSwell } from "./pond-swell";
 import {
   type Ctx,
   type Rect,
@@ -165,10 +166,10 @@ type Pond = { x: number; y: number; r: number };
  * warning is drawn as one.
  */
 const PY = 1;
+const poolsOf = (layout: CourtLayout) =>
+  layout.hazards.filter((h: Hazard) => h.kind === "pool");
 const pondsOf = (layout: CourtLayout): Pond[] =>
-  layout.hazards
-    .filter((h: Hazard) => h.kind === "pool")
-    .map((h: Hazard) => ({ x: h.x, y: h.y, r: h.radius }));
+  poolsOf(layout).map((h) => ({ x: h.x, y: h.y, r: h.radius }));
 /** A point's distance from a pond's middle, in pond radii (1 = the water's edge). */
 const pondD = (p: Pond, x: number, y: number) =>
   Math.hypot((x - p.x) / p.r, (y - p.y) / (p.r * PY));
@@ -666,8 +667,89 @@ function reedClump(
   }
 }
 
+/**
+ * What lies in and round pond `index`, by its own numbers: the painter
+ * draws it, and the moving water passes round its pads (afloatOn).
+ */
+function pondParts({ x, y, r: R }: Pond, index: number) {
+  const r = rng(140 + index * 31),
+    Ry = R * PY;
+  const pebbles = Array.from({ length: 26 }, () => {
+    const a = r() * Math.PI * 2,
+      d = R + 3 + r() * 10,
+      s = 0.8 + r() * 1.8;
+    return {
+      x: x + Math.cos(a) * d,
+      y: y + Math.sin(a) * d * PY,
+      s,
+      pale: r() < 0.5,
+    };
+  });
+  const reflections = Array.from({ length: 26 }, () => {
+    const a = Math.PI * (1.18 + r() * 0.64);
+    return {
+      x: x + Math.cos(a) * R * 0.98,
+      y: y + Math.sin(a) * Ry + 4,
+      wide: 1 + r() * 1.5,
+      dx: (r() - 0.5) * 3,
+      dy: 6 + r() * 12,
+    };
+  });
+  // Lily pads, mostly toward the rim: x, y and size.
+  const pads: [number, number, number][] = [];
+  for (let i = 0; i < 40 && pads.length < 9; i++) {
+    const a = r() * Math.PI * 2,
+      d = 0.45 + r() * 0.42,
+      s = 8 + r() * 9;
+    const px = x + Math.cos(a) * R * d,
+      py = y + Math.sin(a) * Ry * d;
+    if (
+      pads.some(
+        ([qx, qy, qs]) => Math.hypot(qx - px, (qy - py) / K) < qs + s + 2,
+      )
+    )
+      continue;
+    if (Math.hypot((px - x) / (R - s - 3), (py - y) / (Ry - s * K - 3)) > 1)
+      continue;
+    pads.push([px, py, s]);
+  }
+  pads.sort((a, b) => a[1] - b[1]);
+  const big = [...pads].sort((a, b) => b[2] - a[2]);
+  return {
+    r,
+    pebbles,
+    reflections,
+    pads,
+    /** The biggest pads carry a lotus. */
+    lotuses: big
+      .slice(0, index % 2 ? 1 : 2)
+      .map(([px, py, s]) => ({ x: px, y: py - 1, s: Math.min(9, s * 0.62) })),
+    /** The next one, a bud on its stem. */
+    bud: big[2],
+  };
+}
+/** What floats on a pond, with a little room for its edge and its flowers. */
+function afloatOn(p: Pond, index: number): Afloat[] {
+  const { pads, lotuses, bud } = pondParts(p, index);
+  return [
+    ...pads.map(([x, y, s]) => ({
+      x: x + 0.6,
+      y: y + 1,
+      rx: s + 2.5,
+      ry: s * K + 3,
+    })),
+    ...lotuses.map(({ x, y, s }) => ({
+      x,
+      y: y - s * 0.4,
+      rx: s * 1.6,
+      ry: s * 1.5,
+    })),
+    ...(bud ? [{ x: bud[0] + 4, y: bud[1] - 8, rx: 5, ry: 10 }] : []),
+  ];
+}
+
 function pondWater(c: Ctx, p: Pond, index: number) {
-  const r = rng(140 + index * 31);
+  const { r, pebbles, reflections, pads, lotuses, bud } = pondParts(p, index);
   const { x, y, r: R } = p;
   const Ry = R * PY;
   // The mud ring round the water, fading into the damp earth.
@@ -684,14 +766,9 @@ function pondWater(c: Ctx, p: Pond, index: number) {
   c.fill();
   c.restore();
   // Pebbles and footprints of birds in the mud.
-  for (let i = 0; i < 26; i++) {
-    const a = r() * Math.PI * 2,
-      d = R + 3 + r() * 10,
-      s = 0.8 + r() * 1.8;
-    const px = x + Math.cos(a) * d,
-      py = y + Math.sin(a) * d * PY;
+  for (const { x: px, y: py, s, pale } of pebbles) {
     ellipse(c, px, py, s, s * 0.7);
-    c.fillStyle = r() < 0.5 ? "rgba(190,180,150,0.7)" : "rgba(120,110,90,0.7)";
+    c.fillStyle = pale ? "rgba(190,180,150,0.7)" : "rgba(120,110,90,0.7)";
     c.fill();
   }
   // The water, exactly on the pond's radius.
@@ -742,14 +819,11 @@ function pondWater(c: Ctx, p: Pond, index: number) {
   // Reflections of the rim's reeds hanging into the water.
   c.strokeStyle = "rgba(18,40,24,0.28)";
   c.lineCap = "round";
-  for (let i = 0; i < 26; i++) {
-    const a = Math.PI * (1.18 + r() * 0.64);
-    const rx = x + Math.cos(a) * R * 0.98,
-      ry = y + Math.sin(a) * Ry + 4;
-    c.lineWidth = 1 + r() * 1.5;
+  for (const { x: rx, y: ry, wide, dx, dy } of reflections) {
+    c.lineWidth = wide;
     c.beginPath();
     c.moveTo(rx, ry);
-    c.lineTo(rx + (r() - 0.5) * 3, ry + 6 + r() * 12);
+    c.lineTo(rx + dx, ry + dy);
     c.stroke();
   }
   // Sky in the water: a soft warm sheen and a pale streak of cloud.
@@ -783,25 +857,7 @@ function pondWater(c: Ctx, p: Pond, index: number) {
       c.stroke();
     }
   });
-  // Lily pads, mostly toward the rim; a lotus or two.
-  const pads: [number, number, number][] = [];
-  for (let i = 0; i < 40 && pads.length < 9; i++) {
-    const a = r() * Math.PI * 2,
-      d = 0.45 + r() * 0.42,
-      s = 8 + r() * 9;
-    const px = x + Math.cos(a) * R * d,
-      py = y + Math.sin(a) * Ry * d;
-    if (
-      pads.some(
-        ([qx, qy, qs]) => Math.hypot(qx - px, (qy - py) / K) < qs + s + 2,
-      )
-    )
-      continue;
-    if (Math.hypot((px - x) / (R - s - 3), (py - y) / (Ry - s * K - 3)) > 1)
-      continue;
-    pads.push([px, py, s]);
-  }
-  pads.sort((a, b) => a[1] - b[1]);
+  // Lily pads; a lotus or two.
   for (const [px, py, s] of pads) lilyPad(c, r, px, py, s, r() * Math.PI * 2);
   c.restore();
   // The waterline itself: a dark wet line, a bright one on the near side.
@@ -814,12 +870,8 @@ function pondWater(c: Ctx, p: Pond, index: number) {
   c.beginPath();
   c.ellipse(x, y, R - 1.5, Ry - 1.2, 0, Math.PI * 0.25, Math.PI * 0.75);
   c.stroke();
-  const big = [...pads].sort((a, b) => b[2] - a[2]);
-  big
-    .slice(0, index % 2 ? 1 : 2)
-    .forEach(([px, py, s]) => lotus(c, px, py - 1, Math.min(9, s * 0.62)));
+  for (const l of lotuses) lotus(c, l.x, l.y, l.s);
   // A bud on its own stem.
-  const bud = big[2];
   if (bud) {
     const [bx, by] = [bud[0] + 3, bud[1] - 1];
     c.strokeStyle = "#5f8a3a";
@@ -2684,5 +2736,9 @@ export const LILY_MARSH: CourtArt = {
   apron,
   beyond,
   surround,
+  water: (layout) => {
+    const ponds = pondsOf(layout);
+    return pondSwell(poolsOf(layout), (i) => afloatOn(ponds[i]!, i));
+  },
 };
 export const MARSH_PIECE = { pieceOf, heightOf };

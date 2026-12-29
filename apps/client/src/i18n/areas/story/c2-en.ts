@@ -221,6 +221,9 @@ export const storyC2 = {
   "story.why.c2-t5": "Tidefin's stuck. Pop the bubbles aimed at it.",
   "story.why.c2-t8":
     "The king wants everybody out. Stay, and find out what's wrong.",
+  // What a champion says as it meets itself (story/openings/openings.ts).
+  "story.ch2.twin.tidefin": "We're definitely related.",
+  "story.ch2.twin.glacelle": "Nice frost. Familiar.",
   // Once it is finished, in the Notebook's "So far" (story/world/so-far.ts).
   "story.sofar.c2.one":
     "Crabalot flooded everyone out, because everyone leaves. We stayed.",

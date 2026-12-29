@@ -49,6 +49,12 @@ export function storyFloor(state: Snapshot): StoryFloor | undefined {
   return floor;
 }
 
+/** What to do on it: look after whoever the stage is lost with, or beat them all. */
+export function storyFloorAim({ stage }: StoryFloor) {
+  const escort = stage.rules?.find((rule) => rule.kind === "escort");
+  return escort ? t(`story.hud.escort.${escort.body}`) : t("story.hud.beat");
+}
+
 /** "Echo Captain Wombolder", by the stage's row (`you`: the player's champion, for a copy of them). */
 export function storyCaptainName(
   { captain }: StoryFloor,

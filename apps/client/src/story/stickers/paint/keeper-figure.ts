@@ -25,12 +25,7 @@ import {
 } from "../../../boss-prismell";
 import { BOSSES_2_0 } from "../../../boss-redesign/in-use";
 import type { PieceSpec } from "../../../boss-redesign/kit/atlas";
-import { SNOOZAKU_A } from "../../../boss-redesign/snoozaku/design-a";
-import {
-  snoozakuPlacements,
-  snoozakuPose,
-  type SnoozakuPose,
-} from "../../../boss-snoozaku";
+import type { SnoozakuPose } from "../../../boss-snoozaku";
 import {
   tidelotlPlacements,
   tidelotlPose,
@@ -94,12 +89,11 @@ const {
   grumblecrag,
   tidewyrm,
   gloomshade,
+  somnara,
   prismatail,
   emberwing,
   "storm-twins": twins,
 } = BOSSES_2_0;
-/** The sticker players own keeps the Snoozaku it was drawn with. */
-const somnara = SNOOZAKU_A;
 
 const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   place(pose, facing) {
@@ -116,6 +110,14 @@ const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   },
   pieces: twins.pieces,
 });
+
+const SNOOZAKU_CALM = {
+  ...CALM,
+  time: 0,
+  nightmareAge: 99,
+  stride: 0,
+  speed: 0,
+};
 
 /** From straight in front none of Cragmuff's horns is behind his head: the fight finds no piece there either. */
 const NO_HORN = /^hornsB_0(_|$)/;
@@ -196,17 +198,11 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   },
   somnara: {
     place(pose, facing) {
-      const cue = { ...CALM, time: 0, nightmareAge: 99, stride: 0, speed: 0 };
-      const rest = snoozakuPose(cue);
-      somnara.build.temper?.settle(rest, cue);
-      const { images, glows } = snoozakuPlacements(
-        { ...rest, ...pose },
-        facing,
-        1,
-        0,
-        true,
-        somnara.build,
-      );
+      if (!somnara.stand)
+        throw Error(
+          `the raid's Snoozaku (${somnara.name}) has no body of its own`,
+        );
+      const { images, glows } = somnara.stand(SNOOZAKU_CALM, facing, pose);
       return [...images, ...glows];
     },
     pieces: somnara.pieces,

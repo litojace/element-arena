@@ -14,6 +14,7 @@ import { fullHealthOf, type Fighter, type Snapshot } from "@arena/shared";
 import { isRaider } from "../../../packages/shared/src/raid";
 import "./screens/raid-party.css";
 import { t } from "./i18n";
+import { nobodyIsHurt } from "./story/floor/floor-rules";
 
 /** At or below this share of health a bar turns orange. */
 export const LOW_HEALTH = 0.3;
@@ -40,7 +41,8 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
   const allies = state.players.filter(
     (p) => p.id !== me.id && isRaider(p) && !p.out,
   );
-  const show = state.phase === "playing" && allies.length > 0;
+  const show =
+    state.phase === "playing" && allies.length > 0 && !nobodyIsHurt(state);
   if (!box) {
     if (!show) return;
     box = document.createElement("div");

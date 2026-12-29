@@ -14,6 +14,7 @@ import {
   type RoadBend,
   type TrailLayout,
 } from "./trail-layout";
+import { TRAIL_SLOPES } from "./trail-slopes";
 
 /** Whether stop `i` has a scene of its own in the painting. */
 export const isPainted = (
@@ -61,12 +62,21 @@ function timeAt(bend: RoadBend, x: number) {
   return (lo + hi) / 2;
 }
 
-/** The layout of every stop: the painted ones' own, the rest between them. */
+/** A stretch of road cut in two at world x. */
+export const splitAt = (bend: RoadBend, x: number) =>
+  splitBend(bend, timeAt(bend, x));
+
+/** The layout of every stop of `chapter`'s trail: the painted ones' own, the
+ *  rest between them. */
 export function wayLayout(
   stops: readonly Pick<TrailStop, "kind">[],
+  chapter?: string,
 ): TrailLayout {
   const painted = stops.map((_, i) => isPainted(stops, i));
-  const road = trailLayout(painted.filter(Boolean).length);
+  const road = trailLayout(
+    painted.filter(Boolean).length,
+    chapter === undefined ? undefined : TRAIL_SLOPES[chapter],
+  );
   const bends: RoadBend[] = [];
   let rest = road.bends[0];
   let stretch = 0;
@@ -85,7 +95,7 @@ export function wayLayout(
       next < 0
         ? from + PAST_KEEPER + (i - last - 1) * PAST_STEP
         : from + ((to - from) * (i - last)) / (next - last);
-    const [before, after] = splitBend(rest, timeAt(rest, x));
+    const [before, after] = splitAt(rest, x);
     bends.push(before);
     rest = after;
   });

@@ -28,6 +28,8 @@ import story from "../areas/story/es";
 import party from "../areas/party/es";
 import storymap from "../areas/storymap/es";
 import storyintro from "../areas/storyintro/es";
+import storynotes from "../areas/storynotes/es";
+import storyquips from "../areas/storyquips/es";
 import storystickers from "../areas/storystickers/es";
 
 const lines: Messages = {
@@ -55,6 +57,8 @@ const lines: Messages = {
   ...party,
   ...storymap,
   ...storyintro,
+  ...storynotes,
+  ...storyquips,
   ...storystickers,
 };
 export default lines;

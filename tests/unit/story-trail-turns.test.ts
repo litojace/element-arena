@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { firesOf } from "../../apps/client/src/story/world/trail/paint/peaks/fires";
+import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { freshStoryState } from "../../apps/client/src/story/world/world-model";
 import { trailPictureUrls } from "../../apps/client/src/story/world/trail/trail-pictures";
@@ -43,7 +46,7 @@ describe("a trail's place turning with its story", () => {
     }
   });
 
-  it.each(["c2", "c3"])(
+  it.each(["c2", "c3", "c6"])(
     "only the ground is another picture before %s turns",
     (id) => {
       const before = trailPictureUrls(id, false)!;
@@ -53,4 +56,25 @@ describe("a trail's place turning with its story", () => {
       expect(before.far).toBe(after.far);
     },
   );
+
+  // Chapter 6: every brazier on the Terrace and its stair burns, each fire
+  // in its own bowl, its tips inside the picture.
+  it("lights every brazier of chapter 6's trail, in its bowl", () => {
+    const { placements } = placeScenes(
+      trailFrame(STORY_CHAPTERS.find((c) => c.id === "c6")!),
+    );
+    const braziers = placements
+      .filter(({ kind }) => /brazier/i.test(kind))
+      .sort((a, b) => a.x - b.x);
+    const fires = firesOf(placements);
+    expect(braziers).toHaveLength(5);
+    expect(fires.map((f) => f.x)).toEqual(braziers.map((b) => b.x));
+    fires.forEach((fire, i) => {
+      const { box } = braziers[i];
+      expect(fire.bowl).toBeGreaterThan(box.y0);
+      expect(fire.bowl).toBeLessThan(box.y0 + (box.y1 - box.y0) * 0.25);
+      expect(fire.w).toBeLessThan(box.x1 - box.x0);
+      expect(fire.bowl - fire.h * 1.2).toBeGreaterThan(0);
+    });
+  });
 });

@@ -213,6 +213,8 @@ const lines: Lines<typeof storyC2> = {
     "Tidefin no puede salir. Revienta las burbujas que le apuntan.",
   "story.why.c2-t8":
     "El rey quiere que todos se vayan. Quédate y averigua qué pasa.",
+  "story.ch2.twin.tidefin": "Seguro que somos familia.",
+  "story.ch2.twin.glacelle": "Bonita escarcha. Me suena.",
   "story.sofar.c2.one":
     "Crabalot echó a todos antes de que se fueran. Igual nos quedamos.",
   "story.sofar.c2.two":

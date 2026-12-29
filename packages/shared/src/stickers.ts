@@ -98,6 +98,48 @@ export const STICKER_PACKS: readonly StickerPack[] = [
     ],
   },
   {
+    item: "stickers-c5",
+    chapter: "c5",
+    name: "Promenade stickers",
+    description:
+      "Four faces from chapter 5's comic, for chat, battles and the Plaza. No photos, darling. These are fine",
+    color: "#ffe27a",
+    stickers: [
+      { id: "c5-shiny", standIn: "heart" },
+      { id: "c5-not-worried", standIn: "cool" },
+      { id: "c5-iconic", standIn: "clap" },
+      { id: "c5-no-photos", standIn: "laugh" },
+    ],
+  },
+  {
+    item: "stickers-c6",
+    chapter: "c6",
+    name: "Candlewax stickers",
+    description:
+      "Four faces from chapter 6's comic, for chat, battles and the Plaza. One of them is sorry. It said so twice",
+    color: "#ff8a4f",
+    stickers: [
+      { id: "c6-hah", standIn: "laugh" },
+      { id: "c6-sorry", standIn: "heart" },
+      { id: "c6-look-good", standIn: "cool" },
+      { id: "c6-brave", standIn: "clap" },
+    ],
+  },
+  {
+    item: "stickers-c7",
+    chapter: "c7",
+    name: "Coilworks stickers",
+    description:
+      "Four faces from chapter 7's comic, for chat, battles and the Plaza. Missing a sock? Check these first",
+    color: "#ffd65b",
+    stickers: [
+      { id: "c7-go", standIn: "fire" },
+      { id: "c7-stuck", standIn: "heart" },
+      { id: "c7-sigh", standIn: "cool" },
+      { id: "c7-sock", standIn: "laugh" },
+    ],
+  },
+  {
     item: "stickers-finale",
     chapter: "finale",
     name: "High Note stickers",

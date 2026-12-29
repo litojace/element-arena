@@ -1,5 +1,5 @@
 {
-  "inputs": "955a6910858b9bbefdba1c6fa90ee26c73396d72e8334d9fd156b4fdae191f48",
+  "inputs": "eb04579c1701053a740b281c1ffca2dace482ad1b8bc9f8f78ffc985b78924cf",
   "stops": {
     "c1": [
       "ch1.opening",
@@ -33,6 +33,58 @@
       "c3-t5",
       "c3-t7",
       "c3-t8"
+    ],
+    "c4": [
+      "ch4.opening",
+      "c4-t1",
+      "c4-t2",
+      "c4-t4",
+      "c4-s1",
+      "c4-t5",
+      "c4-t6",
+      "c4-t7",
+      "c4-t8"
+    ],
+    "c5": [
+      "ch5.opening",
+      "c5-t1",
+      "c5-t2",
+      "c5-t3",
+      "c5-t4",
+      "c5-t5",
+      "c5-t6",
+      "c5-s2",
+      "c5-t8"
+    ],
+    "c6": [
+      "ch6.opening",
+      "c6-t1",
+      "c6-t2",
+      "c6-s1",
+      "c6-t4",
+      "c6-s2",
+      "c6-t5",
+      "c6-t7",
+      "c6-t8"
+    ],
+    "c7": [
+      "ch7.opening",
+      "c7-t1",
+      "c7-t2",
+      "c7-t4",
+      "c7-s2",
+      "c7-t5",
+      "c7-t6",
+      "c7-t7",
+      "c7-t8"
+    ],
+    "finale": [
+      "c8.opening",
+      "finale-t1",
+      "finale-t2",
+      "finale-t3",
+      "finale-t4",
+      "finale-t5"
     ]
   }
 }

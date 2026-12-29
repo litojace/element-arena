@@ -21,13 +21,17 @@ const ROADS: Record<
   c2: (red, _green, blue) => red >= blue,
   // Boards and cobbles are violet by moonlight; the lawn is green.
   c3: (red, green) => red > green,
+  // Pale flagstones, or the bridges' dark planks; turf is green, cloud peach
+  // or a deeper violet.
+  c4: (red, green, blue) =>
+    red > green && (red - green < 20 || (red < 165 && blue < red)),
 };
 
 for (const [id, isRoad] of Object.entries(ROADS))
   test(`${id}'s stops all stand on the road`, async ({ page }) => {
     const chapter = STORY_CHAPTERS.find((c) => c.id === id)!;
     const [state] = freshStoryState([chapter]).chapters;
-    const layout = wayLayout(trailStops(chapter, state, new Set()));
+    const layout = wayLayout(trailStops(chapter, state, new Set()), chapter.id);
     expect(layout.spots.length).toBeGreaterThan(layout.keeper + 1);
     const picture = readFileSync(
       fileURLToPath(

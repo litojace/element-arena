@@ -3,14 +3,22 @@ import type { Lines } from "../../define";
 import c1 from "./c1-ja";
 import c2 from "./c2-ja";
 import c3 from "./c3-ja";
+import c4 from "./c4-ja";
 import c5 from "./c5-ja";
+import c6 from "./c6-ja";
+import c7 from "./c7-ja";
 import type { story } from "./en";
+import finale from "./finale-ja";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
   ...c3,
+  ...c4,
   ...c5,
+  ...c6,
+  ...c7,
+  ...finale,
 
   "story.comic.label": "ストーリー",
   "story.comic.skip": "スキップ",
@@ -29,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "エコー残り{n}体",
   "story.hud.echoes.other": "エコー残り{n}体",
   "story.hud.beat": "エコーを全部倒そう！",
+  "story.hud.escort.mortar": "臼を守ろう！",
+  "story.hud.escort.fawnfare": "あの子を守ろう！",
   "story.brief.label": "ステージの説明",
   "story.brief.waves.one":
     "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
@@ -47,6 +57,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "必殺技が4倍速くたまる。",
 
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
+  "story.result.kickerFinale": "ストーリー · {finale} · {stage}",
   "story.stage.main": "ステージ{n}",
   "story.stage.side": "サブステージ{n}",
   "story.stage.encore": "{stage} · アンコール",
@@ -79,10 +90,10 @@ const lines: Lines<typeof story> = {
   "story.goal.ultimate": "必殺技を{n}回当てる",
   "story.goal.teamUltimates": "自分も味方も全員が必殺技を当てて1ラウンド勝つ",
   "story.goal.noUltimate": "必殺技なしで勝つ",
-  "story.goal.hazardHits.one": "ステージのギミックに当たるのは1回まで",
-  "story.goal.hazardHits.other": "ステージのギミックに当たるのは{n}回まで",
-  "story.goal.hazardNone": "ステージのギミックに一度も当たらない",
-  "story.goal.hazardOnEnemy": "ステージのギミックを敵に{n}回当てる",
+  "story.goal.hazardHits.one": "ステージの罠に当たるのは1回まで",
+  "story.goal.hazardHits.other": "ステージの罠に当たるのは{n}回まで",
+  "story.goal.hazardNone": "ステージの罠に一度も当たらない",
+  "story.goal.hazardOnEnemy": "ステージの罠を敵に{n}回当てる",
   "story.goal.dodgeBorrowed": "隊長が覚えた技に一度も当たらない",
   "story.goal.pillars.grumblecrag": "Cragmuffの突進を{n}回、柱に誘導する",
   "story.goal.pillars.tidewyrm": "Crabalotを島に{n}回座礁させる",
@@ -122,6 +133,9 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "違う属性のキャラで{n}ラウンド勝つ",
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
   "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
+  "story.goal.noNoteMissed": "音を一つも外さない",
+  "story.goal.bumpBack": "頭突きされたら0.5秒以内にこつんと返す",
+  "story.goal.landsUnder": "{s}秒以内にその子の頭突きを受けてあげる",
   "story.goal.championOf": "{names}で勝つ",
 };
 export default lines;

@@ -39,9 +39,14 @@ export class CanvasSheet {
     return this.under && this.sheet.getContext("2d");
   }
 
-  /** Lay the sheet on the canvas at `alpha`, `turned` or as it is; the
-   *  renderer goes on there. */
-  close(renderer: CanvasRenderer, alpha: number, turned?: Turn) {
+  /** Lay the sheet on the canvas at `alpha`, `turned` or as it is, without
+   *  what lies under `floor` px of it; the renderer goes on there. */
+  close(
+    renderer: CanvasRenderer,
+    alpha: number,
+    turned?: Turn,
+    floor = Infinity,
+  ) {
     const { under } = this;
     if (!under) return;
     this.under = undefined;
@@ -56,7 +61,10 @@ export class CanvasSheet {
     }
     under.globalAlpha = alpha;
     under.globalCompositeOperation = "source-over";
-    under.drawImage(this.sheet, 0, 0);
+    const { width, height } = this.sheet;
+    const shown = Math.max(0, Math.min(height, Math.round(floor)));
+    if (shown)
+      under.drawImage(this.sheet, 0, 0, width, shown, 0, 0, width, shown);
     under.restore();
   }
 

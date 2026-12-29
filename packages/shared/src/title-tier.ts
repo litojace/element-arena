@@ -5,7 +5,7 @@ import {
   tierRank,
   type CosmeticTier,
 } from "./cosmetic-tier.js";
-import { LEVEL_MILESTONES } from "./journey.js";
+import { FINALE_TITLE, LEVEL_MILESTONES } from "./journey.js";
 import { PLAZA_FISH_TITLES } from "./plaza-fish-titles.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
 import { RAID_BOSSES } from "./raid-roster.js";
@@ -230,6 +230,13 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
       ? [{ name: r.name, tier: r.tier, source: "party", goal: r.goal }]
       : [],
   ),
+  // The whole story, once: Legendary (docs/story-rewards.md).
+  {
+    name: FINALE_TITLE,
+    tier: "legendary",
+    source: "story",
+    goal: "Finish the story",
+  },
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
   ...FIGHTER_IDS.map((id): TitleTierRow => ({

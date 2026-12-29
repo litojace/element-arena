@@ -293,7 +293,9 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "right",
             turns: [{ at: 3900, facing: "left" }],
             moods: [{ at: 4000, mood: "worried" }],
-            spot: { x: 42, bottom: ROW.dock, height: 35 },
+            // (Left of the dock's middle, so its words stay off Tidefin's head
+            // on a panel 844 px wide.)
+            spot: { x: 37, bottom: ROW.dock, height: 35 },
           },
           {
             // Between you: one hop, flapping, then its feet are down to talk
@@ -342,9 +344,9 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
           {
             who: "glacelle",
             line: "story.ch2.pearls.stillOut",
-            left: 28,
-            right: 48,
-            top: 10,
+            left: 24,
+            right: 52,
+            top: 6,
             at: 4000,
           },
           {

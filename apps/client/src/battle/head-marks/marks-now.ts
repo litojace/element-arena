@@ -39,7 +39,7 @@ export function marksNow(state: Snapshot): Map<string, MarksOver> {
     const bubble = raid.prisons?.find((prison) => prison.playerId === id);
     if (bubble) marks.pips = pips("bubble", bubble.hits, TIDEWYRM.prison.hits);
     if (code?.playerId === id)
-      marks.plaque = plaque(code.runes, code.backwards);
+      marks.plaque = plaque(code.signs, code.backwards);
     const rune = callNow(state, id);
     if (rune) marks.call = call(rune);
     const charge = raid.warnings.find(

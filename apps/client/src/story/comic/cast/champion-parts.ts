@@ -4,6 +4,7 @@ import { facingsOf, type PoseOrder } from "../comic-actors";
 import type { Facing } from "../comic-types";
 import { isGuest } from "./index";
 import { championAssets, faceAssets, facingAssets } from "./champion";
+import type { Pace } from "../pace";
 
 /** The way every champion's rig faces as it is made (animation/rig.ts). */
 const MADE_FACING: readonly Facing[] = ["down"];
@@ -16,22 +17,28 @@ const UNSEEN = 1;
  * first asks: a champion who is in the comic in its own look stays sharp,
  * and one made facing down whom nobody sees so has that view small.
  */
-export function championParts(
+export async function championParts(
   unique: readonly PoseOrder[],
   sizes: ReadonlyMap<string, number>,
   ownLooks: readonly PoseOrder[],
   ownLookSize: number,
-): SizedPart[] {
+  pace: Pace,
+): Promise<SizedPart[]> {
   const parts = new Map<string, SizedPart>();
-  const add = (o: PoseOrder, facings: readonly Facing[], scale: number) => {
+  const add = async (
+    o: PoseOrder,
+    facings: readonly Facing[],
+    scale: number,
+  ) => {
     if (isGuest(o.who)) return;
+    await pace.pause();
     const own = championAssets(o.who, o);
     const seen = facingAssets(own, o.who, new Set(facings));
     for (const asset of [...seen, ...faceAssets(o.who, o)])
       if (!parts.has(asset.key)) parts.set(asset.key, { asset, scale });
   };
-  for (const o of unique) add(o, facingsOf(o), sizes.get(o.who)!);
-  for (const o of ownLooks) add(o, facingsOf(o), ownLookSize);
-  for (const o of [...unique, ...ownLooks]) add(o, MADE_FACING, UNSEEN);
+  for (const o of unique) await add(o, facingsOf(o), sizes.get(o.who)!);
+  for (const o of ownLooks) await add(o, facingsOf(o), ownLookSize);
+  for (const o of [...unique, ...ownLooks]) await add(o, MADE_FACING, UNSEEN);
   return [...parts.values()];
 }

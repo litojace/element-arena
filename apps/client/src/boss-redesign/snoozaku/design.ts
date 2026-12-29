@@ -2,7 +2,7 @@
 // hangs in each view), its joints, and the pieces to paint.
 import type { PieceSpec } from "../kit/atlas";
 import type { PagePicture } from "../kit/page";
-import type { Placement, SnoozakuCue } from "../../boss-snoozaku";
+import type { Placement, SnoozakuCue, SnoozakuPose } from "../../boss-snoozaku";
 import type { CapSeat } from "../../boss-lent-parts";
 import type { SnoozakuBuild } from "./skeleton";
 
@@ -34,10 +34,12 @@ export interface SnoozakuDesign {
   name: string;
   /** The baku's skeleton, for a design that is still the baku. */
   build?: SnoozakuBuild;
-  /** A body of its own: how it stands each frame. */
+  /** A body of its own: how it stands each frame; `told`, what a story comic
+   *  has the baku do, over the fight's. */
   stand?(
     cue: SnoozakuCue & { gilded?: boolean },
     facing: number,
+    told?: Partial<SnoozakuPose>,
   ): SnoozakuStand;
   /** Its gilded one wears gold of its own: no gold light is laid over it. */
   ownGold?: boolean;

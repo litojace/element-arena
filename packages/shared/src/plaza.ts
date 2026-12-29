@@ -747,8 +747,8 @@ export const PLAZA_BENCHES: readonly { x: number; y: number }[] = [
 ];
 /**
  * Things by the fishing dock (drawn by the client: gfx rodRack, bucket,
- * tackleBox, reeds, rowboat). `r`: a footprint nobody walks through (reeds stand on
- * the pond's rim, which nobody walks on anyway).
+ * tackleBox, reeds, rowboat). `r`: a footprint nobody walks through (reeds stand in
+ * the pond's shallows, where nobody walks anyway).
  */
 export const PLAZA_DECOR: readonly {
   x: number;
@@ -771,9 +771,9 @@ export const PLAZA_DECOR: readonly {
   { x: 1745, y: 1500, kind: "rowboat", r: 50, sy: 2.4 },
   { x: 1914, y: 1500, kind: "tackle", r: 18 },
   { x: 1952, y: 1494, kind: "bucket", r: 12 },
-  { x: 1992, y: 1520, kind: "reeds", r: 0, seed: 1 },
-  { x: 2036, y: 1556, kind: "reeds", r: 0, seed: 2 },
-  { x: 1996, y: 1350, kind: "reeds", r: 0, seed: 3 },
+  { x: 2064, y: 1519, kind: "reeds", r: 0, seed: 1 },
+  { x: 2104, y: 1534, kind: "reeds", r: 0, seed: 2 },
+  { x: 2184, y: 1345, kind: "reeds", r: 0, seed: 3 },
   // Volt Boba: its chalkboard (what it gives, for free) and a café table in
   // the shade, south of the truck, just off the paths.
   // (Wider since its board grew to fit its words: its legs stand ±30 px.)
@@ -794,6 +794,8 @@ export const PLAZA_DECOR: readonly {
 const SCATTER = scatter();
 /** Benches, decor and lamps, as round footprints scattered scenery keeps clear of. */
 const FIXTURES = [
+  // The grass above the path's end, kept open: the way to the pond.
+  { x: 1996, y: 1350, size: 70 },
   ...PLAZA_BENCHES.map((b) => ({ x: b.x, y: b.y, size: 100 })),
   ...PLAZA_DECOR.map((d) => ({
     x: d.x,

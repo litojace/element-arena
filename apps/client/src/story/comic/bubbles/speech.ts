@@ -8,6 +8,8 @@ export interface Speech {
   /** Its line's key: a hand's strays come from it, and errors name it. */
   line: string;
   voice: BubbleVoice;
+  /** When it is said, ms into the panel. */
+  at: number;
   /** The runs its words may break between (line-breaks.ts). */
   pieces: readonly string[];
   /** A line's width, px. */
@@ -27,6 +29,16 @@ export interface Speech {
   name: number;
   named: boolean;
 }
+
+/** Whose the tail of a line is, once the page has settled: its own. Or, with
+ *  `next` joined to it, that one's: it has a tail only until then ("first"),
+ *  or none ("none": the two are said at once). */
+export type TailTime = "settled" | "first" | "none";
+export const tailTimeOf = (
+  speech: Speech,
+  next: Speech | undefined,
+): TailTime =>
+  !next?.follows ? "settled" : next.at > speech.at ? "first" : "none";
 
 /** A bubble given its place. */
 export interface Bubble extends Oval {

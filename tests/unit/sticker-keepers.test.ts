@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   keeperPieces,
   piecesOf,
@@ -21,6 +21,18 @@ const KEEPERS: KeeperWithFigure[] = [
 ];
 
 describe("the Keepers of the stickers", () => {
+  // The moon's pieces are listed with their clips, and Node has no Path2D.
+  beforeAll(() => {
+    vi.stubGlobal(
+      "Path2D",
+      class {
+        rect() {}
+      },
+    );
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
   it.each(KEEPERS)("%s is made of its 2.0 design's own pieces", (keeper) => {
     const painted = new Set(piecesOf(keeper).map(({ name }) => name));
     for (const facing of [0, 1, 7]) {

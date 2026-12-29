@@ -10,6 +10,7 @@ import type Phaser from "phaser";
 import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { isLent, noteRoot } from "./boss-lent-parts";
 import { addCanvasTexture } from "./canvas-texture";
+import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { buildAtlas } from "./boss-snoozaku-art";
 import {
   keepPage,
@@ -19,6 +20,7 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 import type {
@@ -34,6 +36,7 @@ import {
   snoozakuPose,
   type Phase,
   type SnoozakuCue,
+  type SnoozakuPose,
 } from "./boss-snoozaku";
 
 export const SNOOZAKU_ATLAS = "snoozaku-atlas";
@@ -42,6 +45,16 @@ export const SNOOZAKU_ATLAS = "snoozaku-atlas";
 export const SNOOZAKU_CAP = ["snoozaku-cap", "snoozaku-bob"] as const;
 export const SNOOZAKU_TRUNK = "snoozaku-trunk",
   SNOOZAKU_TIP_LIGHT = "snoozaku-tipglow";
+/**
+ * The classic drawing seen close, in a comic: painted twice as sharp, but only from the front
+ * and the side, and without what only a fight shows. A texture of its own.
+ */
+const CLOSE_ATLAS = "snoozaku-atlas-close";
+const CLOSE_NEEDS = (piece: string) =>
+  !/^(body|legs4|leg|paws|head|cap|trunk|eyes|mouth)_[134]|^(over|leg)_|slam$/.test(
+    piece,
+  );
+type AtlasKey = typeof SNOOZAKU_ATLAS | typeof CLOSE_ATLAS;
 
 export interface SnoozakuLook extends Omit<SnoozakuCue, "stride" | "speed"> {
   /** The boss's position in the graphics layer (the floor is FEET below). */
@@ -52,6 +65,10 @@ export interface SnoozakuLook extends Omit<SnoozakuCue, "stride" | "speed"> {
   gilded: boolean;
   /** Its shade on the floor, for a design that has its own. */
   shade?: FloorShade;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<SnoozakuPose>;
+  /** Drawn from the classic close atlas (readyAtlas). */
+  close?: boolean;
 }
 
 type Frame = { w: number; h: number; q: number; ox: number; oy: number };
@@ -71,12 +88,15 @@ interface Rig {
   stride: number;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
-const frames = new Map<string, Frame>();
+const frames: Record<AtlasKey, Map<string, Frame>> = {
+  [SNOOZAKU_ATLAS]: new Map(),
+  [CLOSE_ATLAS]: new Map(),
+};
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene, _phase?: Phase) => {
-  atlas(scene);
+  atlas(scene, SNOOZAKU_ATLAS);
 };
 /** The design it is drawn in, if not today's (boss-redesign/). */
 const design = () => bossRedesignOf("somnara");
@@ -101,37 +121,61 @@ export const queueAtlas = (scene: Phaser.Scene) => {
   const page = designPage();
   if (page) queuePage(scene, page);
 };
-/** Have a redesign's page at hand in the raid room; today's paints at once. */
+const paintRaid = () => buildAtlas(1);
+/** Have its art at hand in the raid room (boss-prepaint.ts). */
 export const prepaintAtlas = () => {
   const page = designPage();
   if (page) keepPage(page);
+  else keepPrepainted("somnara", paintRaid);
 };
+const CLOSE_KEY = "somnara:close";
+const paintClose = () => buildAtlas(2, CLOSE_NEEDS);
+/**
+ * Its art made ready for a scene that has no loading screen of its own (a
+ * story comic, its close view; the finale's room): what it resolves to puts it
+ * in the scene.
+ */
+export async function readyAtlas({ close = false } = {}) {
+  const placePicture = await pageAtHand(designPage());
+  return (scene: Phaser.Scene) => {
+    placePicture(scene);
+    atlas(scene, close ? CLOSE_ATLAS : SNOOZAKU_ATLAS);
+  };
+}
 interface Sheet {
   key: string;
   find(piece: string): Frame | undefined;
   /** Pieces in more than one cell (a redesign's page only). */
   splits?: Splits;
 }
-const todays: Sheet = { key: SNOOZAKU_ATLAS, find: (name) => frames.get(name) };
-function atlas(scene: Phaser.Scene): Sheet {
+const classic = (key: AtlasKey): Sheet => ({
+  key,
+  find: (name) => frames[key].get(name),
+});
+/** What it is drawn from: its design's page, seen close or not, or a classic atlas. */
+function atlas(scene: Phaser.Scene, key: AtlasKey): Sheet {
   const page = designPage();
   if (page) {
     const { frames: found, splits } = pageTexture(scene, page);
     return { key: page.key, find: (name) => found[name], splits };
   }
-  if (scene.textures.exists(SNOOZAKU_ATLAS)) return todays;
-  const A = buildAtlas(1) as {
+  if (scene.textures.exists(key)) return classic(key);
+  const A = (
+    key === CLOSE_ATLAS
+      ? takePrepainted(CLOSE_KEY, paintClose)
+      : takePrepainted("somnara", paintRaid)
+  ) as {
     pages: HTMLCanvasElement[];
     pieces: Record<string, Frame & { sx: number; sy: number }>;
   };
   const canvas = A.pages[0];
   // A plain image source (canvas-texture.ts): no pixel read-back.
-  const texture = addCanvasTexture(scene.textures, SNOOZAKU_ATLAS, canvas);
+  const texture = addCanvasTexture(scene.textures, key, canvas);
   for (const [name, p] of Object.entries(A.pieces)) {
     texture?.add(name, 0, p.sx, p.sy, p.w, p.h);
-    frames.set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
+    frames[key].set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
   }
-  return todays;
+  return classic(key);
 }
 
 /**
@@ -163,8 +207,9 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     { ...cue, lavish: fxFor(scene).lavish, gilded: o.gilded },
     facing,
     phase,
+    o.pose,
   );
-  const sheet = atlas(scene);
+  const sheet = atlas(scene, o.close ? CLOSE_ATLAS : SNOOZAKU_ATLAS);
   const SC = SNOOZAKU_SCALE;
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing);
@@ -278,9 +323,10 @@ function standing(
   cue: SnoozakuCue & { gilded?: boolean },
   facing: number,
   phase: Phase,
+  told?: Partial<SnoozakuPose>,
 ): SnoozakuStand {
-  if (drawn?.stand) return drawn.stand(cue, facing);
-  const P = snoozakuPose(cue),
+  if (drawn?.stand) return drawn.stand(cue, facing, told);
+  const P = { ...snoozakuPose(cue), ...told },
     build = drawn?.build;
   build?.temper?.settle(P, cue);
   return {

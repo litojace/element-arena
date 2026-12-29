@@ -7,6 +7,8 @@
  *   an arcade rule on the stage's court instead runs in the arcade room.
  * - waves, elite: a Spire room with the stage's own floor.
  * - keeper: the Keeper's raid, its `story` variant (section 3a).
+ * - a floor game (types.ts, STORY_FLOOR_GAMES): a Spire zone's open floor
+ *   with the game's own rules and nobody to beat.
  *
  * The room's rules are **only the stage's own** (the lead's decision, 18
  * Dec): an arcade rule brings none of its weekly event's mutators (Quick
@@ -32,17 +34,22 @@ import {
 } from "../spire.js";
 import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
+import type { TussleSnapshot } from "./first-tussle.js";
+import type { OctaveSnapshot } from "./octave-game.js";
+import type { ShySnapshot } from "./shy-start.js";
 import type { EscortSnapshot, StoryEscortId } from "./escort.js";
 import {
+  floorGameOf,
   STORY_YOU,
   type StoryBotLevel,
+  type StoryFloorGameId,
   type StoryFoe,
   type StoryStage,
   type StoryStageId,
 } from "./types.js";
 
 /** The room a stage runs in. */
-export type StoryRoomKind = "match" | "arcade" | "spire" | "raid";
+export type StoryRoomKind = "match" | "arcade" | "spire" | "raid" | "floor";
 
 /** How far a foe's own health (`StoryFoe.health`, `encoreHealth`) may go: past these it is another fight. */
 export const STORY_FOE_HEALTH = { least: 0.4, most: 2 };
@@ -74,6 +81,8 @@ export interface StoryRoomPlan {
   spireZone?: number;
   /** The Keeper's raid. */
   boss?: RaidBossId;
+  /** What a floor room plays. */
+  game?: StoryFloorGameId;
   /**
    * The Keeper's raid rolls its luck, as any raid does (a random trait, a
    * Gilded boss now and then): in an Encore only. On the trail a Keeper is
@@ -147,6 +156,8 @@ const MODE: Record<StoryStage["kind"], StoryRoomPlan["mode"]> = {
   waves: "raid",
   elite: "raid",
   keeper: "raid",
+  medley: "raid",
+  "first-tussle": "raid",
 };
 
 /**
@@ -223,6 +234,20 @@ export function storyRoomPlan(
       throw new Error(`${where}: a Keeper stage is fought in its raid`);
     return { ...plan, room: "raid", boss: place.raid, rounds: null };
   }
+  const game = floorGameOf(kind);
+  if (game) {
+    if (!("spireZone" in place))
+      throw new Error(`${where}: a ${kind} stage is played in the Spire`);
+    if (stage.foes.length || stage.allies?.length)
+      throw new Error(`${where}: a ${kind} stage seats nobody but the player`);
+    return {
+      ...plan,
+      room: "floor",
+      spireZone: place.spireZone,
+      game,
+      rounds: null,
+    };
+  }
   if (kind === "waves" || kind === "elite") {
     if (!("spireZone" in place))
       throw new Error(`${where}: a ${kind} stage is fought in the Spire`);
@@ -286,6 +311,12 @@ export interface StorySnapshot {
   encore: boolean;
   /** Played without ultimates (chapter 1's T2). */
   noUltimate?: true;
+  /** The Octave's note and step, while its room plays it (floor/octave/). */
+  octave?: OctaveSnapshot;
+  /** First Tussle's step, while its room plays it (floor/first-tussle.ts). */
+  tussle?: TussleSnapshot;
+  /** The first seconds of "Shh" (shy/shy-start.ts). */
+  shy?: ShySnapshot;
   /** Who the player keeps alive (escort.ts). */
   escort?: EscortSnapshot;
 }

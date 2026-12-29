@@ -72,6 +72,7 @@ export const TIDE_BACK: ComicPage[] = [
             mood: "listening",
             moods: [{ at: 2900, mood: "sad" }],
             spot: {
+              // (Short of the sand heap at the court's edge.)
               x: 77.5,
               bottom: APART,
               height: fartherBack(32, ROW.court, APART),
@@ -312,16 +313,16 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.stillWobbling",
-            left: 38,
-            right: 30,
+            left: 36,
+            right: 36,
             top: 4,
             at: 700,
           },
           {
             who: "tidelotl",
             line: "story.ch2.tide.sorry",
-            left: 49,
-            right: 14,
+            left: 52,
+            right: 8,
             top: 20,
             at: 3200,
           },

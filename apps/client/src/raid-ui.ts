@@ -34,8 +34,11 @@ import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { paintRaidHud, raidHudView } from "./raid-hud";
+import { paintFloorHud, showsFloorHud } from "./story/floor/floor-hud";
 import { watchCallout } from "./battle/callout-cover";
 import { sharePipsLit } from "./story/keeper-phase";
+import { closeScene } from "./story/story-shot";
+import { lastPage } from "./story/finale/last-page";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderRaidEnd } from "./battle/raid-match-end";
 import { renderStoryEnd } from "./battle/story-match-end";
@@ -111,6 +114,11 @@ const escape = (s: string) =>
 export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
+/** The raid's own HUD, or a story floor game's in its place. */
+function paintBattleHud(hud: HTMLElement, state: Snapshot, me: Fighter) {
+  if (showsFloorHud(state)) paintFloorHud(hud, state);
+  else if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
+}
 /**
  * The boss's name over its briefing, with the run's trait ("Ancient
  * Cragmuff"). A story stage's Keeper has none, but in an Encore.
@@ -166,7 +174,12 @@ export function renderRaidUI(
   // sealed or down is told in the callout and on the court, so the HUD shows
   // the boss only.
   raidControls(state, me, request);
-  if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
+  // A scene that opens the room ("Shh") has nothing to count yet.
+  document.body.classList.toggle(
+    "story-opens",
+    closeScene(state.story) === "opening",
+  );
+  paintBattleHud(hud, state, me);
   paintRaidParty(state, me);
   const overlay = document.getElementById("arena-overlay")!;
   // Fetch saved progress once per result: the caller refreshes frame stars
@@ -183,7 +196,8 @@ export function renderRaidUI(
     }
   } else resultProgress.delete(overlay);
   // Nothing over the court in play, nor while it shows how the fight ended.
-  if (state.phase === "playing" || knockoutPaused()) {
+  // (Nor while the finale's last pages are read: its results come after.)
+  if (state.phase === "playing" || knockoutPaused() || lastPage.open) {
     setOverlayMarks(overlay, {});
     setOverlayMarkup(overlay, "");
     overlay.style.pointerEvents = "none";
@@ -355,7 +369,7 @@ export function renderRaidWatchHud(state: Snapshot) {
     hud.id = "raid-hud";
     document.getElementById("battle")!.prepend(hud);
   }
-  if (paintRaidHud(hud, raidHudView(state, nobody))) watchCallout(hud);
+  paintBattleHud(hud, state, nobody);
   paintRaidParty(state, nobody);
 }
 /**

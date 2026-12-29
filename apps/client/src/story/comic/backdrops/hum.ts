@@ -10,6 +10,7 @@ import {
   lightBox,
   lightPicture,
 } from "../scenery/hum-lights";
+import { CARDS_BOX } from "../scenery/seven-cards";
 import type { Backdrop, ScenePiece } from "./backdrop";
 
 /** When the newest light catches, and how long it takes. */
@@ -88,4 +89,12 @@ export const HUM_BACKDROPS = {
   "hum-5": humWith(5),
   "hum-6": humWith(6),
   "hum-7": humWith(7),
+  // The seven Keepers' own pictures where their lights hang (the finale).
+  "hum-cards": {
+    layers: {
+      mid: [{ picture: "hum-sky" }, { picture: "seven-cards", box: CARDS_BOX }],
+    },
+    ground: "none",
+    darkSky: true,
+  },
 } satisfies Record<string, Backdrop>;

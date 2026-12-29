@@ -7,7 +7,9 @@
  */
 import type { FightView } from "../plaza-fishing";
 import { mouthOf, roundSnout, type FishSpot } from "./fish-pose";
-import { mix, tackleScale, type Scene } from "./scene";
+import { mix, tackleScale, type Scene, wrap } from "./scene";
+import { bothTones, drawRings } from "../../water/water-marks";
+import { flatAt } from "./fight-water";
 
 type G = CanvasRenderingContext2D;
 interface Pt {
@@ -176,14 +178,22 @@ export function drawLine(
         m.y + dy,
       );
   });
-  // Where it cuts the water.
-  if (!s.low && f.foam <= 0) {
-    g.strokeStyle = "rgba(244,252,255,.65)";
-    g.lineWidth = 1.1;
-    g.beginPath();
-    g.ellipse(m.x, m.y, 8 * f.s + Math.sin(clock * 8) * 2, 3 * f.s, 0, 0, 7);
-    g.stroke();
-  }
+  // Where it cuts the water: rings, one leaving after another.
+  if (f.foam >= 1) return;
+  for (const lag of s.low ? [0] : [0, 0.5])
+    bothTones(g, s.night, (tone) =>
+      drawRings(
+        g,
+        tone,
+        m.x,
+        m.y,
+        4 * f.s,
+        30 * f.s,
+        flatAt(m.y, s.h) * 1.3,
+        wrap(clock * (s.calm ? 0.25 : 0.7) + lag),
+        1 - f.foam,
+      ),
+    );
 }
 
 /** The rod, its rings and its reel; the reel's spool wears `tier`. */

@@ -46,6 +46,4 @@ The raid, the Spire, the briefing pictures, the crest and the end pictures
 ## Don't show him
 
 The README's raid and Spire pictures (Lumiwick, Prismell), the website's four
-mode pictures (the duels and free-for-all ones have no boss), the Keeper
-painting `story/keeper-art/painted/cragmuff-0.webp` (version 1's drawing; the
-comics draw his 2.0 story page), and his skill sheet `boss-skills/sheets/cragmuff.webp` (rocks and ore only).
+mode pictures (the duels and free-for-all ones have no boss), and his skill sheet `boss-skills/sheets/cragmuff.webp` (rocks and ore only).

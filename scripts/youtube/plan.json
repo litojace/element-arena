@@ -71,7 +71,8 @@
         "words": "có còn reel nào bữa giờ đăng mà chưa đăng trên youtube thì đăng luôn nha",
         "at": "2026-12-27T02:08:00-08:00",
         "for": "scheduled"
-      }
+      },
+      "videoId": "XXv8uoG3g_A"
     },
     {
       "id": "33-pets-reel",
@@ -114,7 +115,7 @@
       "publishAt": "2026-12-31T17:40:00-08:00",
       "madeForKids": false,
       "shows2_0": false,
-      "notThese": ["EowBNClaZdo"],
+      "notThese": ["EowBNClaZdo", "yCQnlhw2bgg", "7j8kbjz5cw0"],
       "approved": {
         "words": "Đăng cả YouTube luôn",
         "at": "2026-12-27T02:05:00-08:00",

@@ -8,12 +8,13 @@
 import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
 import { t, translated } from "../../i18n";
 import { esc } from "../../ui/components";
-import { stampMark } from "../chapter-stamp";
-import { chapterTitle } from "./region-words";
+import { stampLook, stampMark, type StampLook } from "../chapter-stamp";
+import { chapterName } from "./chapter-label";
 import type { RegionCard } from "./world-model";
 
 export interface SoFar {
   chapter: StoryChapter;
+  stamp: StampLook;
   lines: string[];
 }
 
@@ -30,7 +31,9 @@ export function soFar(
       const lines = ["one", "two"]
         .map((n) => say(`story.sofar.${chapter.id}.${n}`))
         .filter(Boolean);
-      return lines.length ? [{ chapter, lines }] : [];
+      return lines.length
+        ? [{ chapter, stamp: stampLook(status.state), lines }]
+        : [];
     })
     .sort((a, b) => b.chapter.order - a.chapter.order);
 }
@@ -48,8 +51,8 @@ export function soFarPage(
   },
 ) {
   const rows = told.map(
-    ({ chapter, lines }) =>
-      `<li data-sofar="${esc(chapter.id)}"><span class="wm-sofar-stamp" aria-hidden="true">${stampMark(chapter.order, "earned", "wm-stamp")}</span><div><small class="wm-sub">${esc(look.kick(chapter))}</small><h4 class="wm-card-title">${esc(chapterTitle(chapter.order))}</h4>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}</div></li>`,
+    ({ chapter, stamp, lines }) =>
+      `<li data-sofar="${esc(chapter.id)}"><span class="wm-sofar-stamp" aria-hidden="true">${stampMark(chapter.order, stamp, "wm-stamp")}</span><div><small class="wm-sub">${esc(look.kick(chapter))}</small><h4 class="wm-card-title">${esc(chapterName(chapter))}</h4>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}</div></li>`,
   );
   return `<ol class="wm-sofar">${rows.join("")}</ol>`;
 }
