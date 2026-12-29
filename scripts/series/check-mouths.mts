@@ -6,13 +6,22 @@
  *   and the mouth is open in the middle of every big vowel;
  * - lips start to close, a big vowel to open, and a mouth to speak, within two
  *   frames of when it is heard;
+ * - every W before a vowel has its pucker, where there is time for two shapes,
+ *   and the mouth is shut in the middle
+ *   of every pause;
+ * - an open mouth held for long moves with the voice;
  * - no shape is held for less than two frames;
  * - the mouth rests when nobody speaks.
  */
 import type { CharacterId } from "@arena/shared";
 import type { Mouth } from "./engine/talking-heads";
-import { isStressed, shapesOf } from "./engine/lip-shapes";
-import { PAUSE, type SpokenMouth, type SpokenSound } from "./engine/lip-sync";
+import { isStressed, isVowel, shapesOf } from "./engine/lip-shapes";
+import {
+  PAUSE,
+  SHORT_PAUSE,
+  type SpokenMouth,
+  type SpokenSound,
+} from "./engine/lip-sync";
 import { playedBy } from "./engine/played-by";
 import { FPS } from "./engine/scene";
 import { takeOf } from "./engine/speech";
@@ -28,6 +37,11 @@ const BRIEF = 3;
 /** No shape is held for less, in frames (said here again on purpose: this
  *  checks the planner, so it does not ask it). */
 const HELD = 2;
+/** The mouth shuts in a pause longer than this, in seconds (its own number,
+ *  as HELD is). */
+const PAUSE = 0.11;
+/** An open mouth held so long moves, in frames. */
+const STILL = 6;
 /** An open mouth's jaw is at least so far down, in art units. */
 const OPEN = 1.6;
 const CLOSED = 0.4;
@@ -119,7 +133,15 @@ for (const line of lines) {
       !isLips(first) &&
       (to - from) * FPS < BRIEF;
     const said = [line.at + (within ? from : a), line.at + b] as const;
-    if (paused) startsOnTime(line, said, "it speaks", speaks);
+    // (After a short pause the lips are together already, not at rest.)
+    const short = i > 0 && a - sounds[i - 1][2] < SHORT_PAUSE;
+    if (paused && !(short && isLips(sound)))
+      startsOnTime(
+        line,
+        said,
+        "it speaks",
+        (it) => speaks(it) && !(short && it.shape === "closed"),
+      );
     const seen = (isLips(sound) || isStressed(sound)) && (b - a) * FPS > SEEN;
     const [shape] = shapesOf(sound);
     // (Two alike in a row have one start, the first one's.)
@@ -133,6 +155,35 @@ for (const line of lines) {
         `"${shape}" for ${sound}`,
         (it) => speaks(it) && it.shape === shape,
       );
+  });
+}
+let puckers = 0,
+  pauses = 0;
+for (const line of lines) {
+  const sounds = takeOf(line).spoken?.sounds ?? [],
+    frames = shown.get(line.who)!;
+  sounds.forEach(([sound, a, b], i) => {
+    const next = sounds[i + 1];
+    if (!next) return;
+    // (Said in less than two shapes' time, "was" is a single one.)
+    const room = (next[2] - a) * FPS >= 2 * HELD;
+    if (sound === "W" && isVowel(next[0]) && room) {
+      puckers++;
+      const first = Math.floor((line.at + a) * FPS) - OFF,
+        last = Math.ceil((line.at + b) * FPS) + 1;
+      const seen = frames
+        .slice(first, last + 1)
+        .filter((it) => speaks(it) && it.shape === "pucker").length;
+      if (seen < HELD)
+        fault(line, `W at ${(line.at + a).toFixed(2)} s has no pucker`);
+    }
+    if (next[1] - b > PAUSE) {
+      pauses++;
+      const middle = line.at + (b + next[1]) / 2,
+        it = frames[Math.floor(middle * FPS)];
+      if (speaks(it) && it.form.open > CLOSED)
+        fault(line, `open in the pause at ${middle.toFixed(2)} s`);
+    }
   });
 }
 /** Shapes that flicker, and mouths that move with no line. */
@@ -155,6 +206,15 @@ for (const id of cast) {
       line = own.findLast((l) => l.at - 0.3 <= t);
     if (end - i < HELD && line)
       fault(line, `"${it.shape}" at ${t.toFixed(2)} s is held one frame`);
+    const opens = frames.slice(i, end).map((it) => speaks(it) && it.form.open);
+    // (Not the teeth: they are shut on their sound, however long it is.)
+    const still = opens.slice(1, -1).every((it) => it === opens[1]);
+    const moves = !["closed", "teeth", "bite", "tongue"].includes(it.shape);
+    if (moves && line && end - i >= STILL && still)
+      fault(
+        line,
+        `"${it.shape}" at ${t.toFixed(2)} s stands still for ${end - i} frames`,
+      );
     const sounding = own.some((l) =>
       takeOf(l).spoken?.sounds.some(
         ([, a, b]) =>
@@ -172,6 +232,6 @@ console.log(
 );
 for (const it of faults) console.log(`BROKEN ${it}`);
 console.log(
-  `${lines.length} lines: ${lips} closed lips, ${vowels} big vowels; ${faults.length} faults`,
+  `${lines.length} lines: ${lips} closed lips, ${vowels} big vowels, ${puckers} puckers, ${pauses} pauses; ${faults.length} faults`,
 );
 if (faults.length) process.exitCode = 1;

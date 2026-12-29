@@ -660,7 +660,10 @@ A line recorded again, or with other words, needs step 2 again.
 
 - `engine/lip-shapes.ts` says which mouth each sound has, `engine/lip-sync.ts`
   when: two frames at least for each, one or two before its sound, lips shut
-  until the sound bursts out, closed in a pause over 0.15 s.
+  until the sound bursts out, a pucker for every W with time for one. In a
+  pause over 0.11 s the lips meet; over 0.3 s the face of the beat comes back.
+  A long vowel opens and closes a little with the voice (`level` in
+  `sounds.json`).
 - `engine/mood-mouths.ts` keeps the beat's mood on it, `AS_SAID`
   (`engine/speech.ts`) opens it less in a whisper and more in a shout.
 - `engine/mouth-drawing.ts` draws it, in each champion's size, place and ink;

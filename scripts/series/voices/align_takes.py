@@ -6,7 +6,8 @@
 Writes `sounds.json` beside the folder's `takes.json`: for each line, its words
 and their sounds, `[sound, from, to, loud]`, in seconds from the first word as
 in takes.json; `loud` is 0 to 1 of the line's own loudest. The film only reads
-it. The words are known, so nothing is guessed but the times: a small model
+it. `level` is how loud the line is in each frame of the film, for a long vowel
+to move with. The words are known, so nothing is guessed but the times: a small model
 says every 10 ms which sound it hears, and the best way through the known
 sounds is found. Lips are then moved to where the recording itself dips. A cry
 is no speech, and the model is deaf to it: its one vowel is where it is loud.
@@ -50,6 +51,13 @@ CRY_HEARD = 0.12
 #: What is voiced beside the words is seen from this loud and long (in steps).
 STAMMER_HEARD = 0.2
 STAMMER_LEAST = 4
+#: A voice is heard from this much of its loudest on, after so many steps of
+#: silence; and these sounds begin before that.
+VOICE_HEARD = 0.03
+SILENCE = 8
+START_UNHEARD = {"P", "B", "T", "D", "K", "G", "CH", "JH", "M", "N", "HH"}
+#: The film's frames a second.
+FPS = 30
 #: A line whose sounds the model hears this badly is listed, to be looked at.
 DOUBTED = 0.35
 
@@ -167,6 +175,26 @@ def lips_at_the_dips(found: list, level: np.ndarray):
             found[i + 1][2] = b + by
 
 
+def starts_with_the_voice(found: list, level: np.ndarray):
+    """The model lets the first sound after a silence begin in it: it begins
+    where it is heard to. (A stop is silent before it bursts, and M and N hum.)"""
+    for i, (word, sound, a, b) in enumerate(found):
+        quiet_before = i == 0 or a - found[i - 1][3] >= SILENCE
+        if not quiet_before or sound in START_UNHEARD:
+            continue
+        loud = np.flatnonzero(level[a:b] > VOICE_HEARD * level.max())
+        latest = b - a - LEAST[is_vowel(sound)]
+        if len(loud):
+            found[i][2] = a + min(int(loud[0]), latest)
+
+
+def in_frames(level: np.ndarray, lead: float) -> list[float]:
+    """How loud it is in each film frame from the first word on."""
+    middles = (np.arange(len(level)) + 0.5) * STEP - lead
+    frames = (np.arange(math.ceil(middles[-1] * FPS)) + 0.5) / FPS
+    return [round(float(it), 2) for it in np.interp(frames, middles, level)]
+
+
 def stammers(found: list, level: np.ndarray) -> list:
     """What is voiced though no word is there: a false start, a sigh."""
     free = level > STAMMER_HEARD * level.max()
@@ -212,6 +240,7 @@ def aligned(model: Wav2Vec2ForCTC, sound: np.ndarray, words: list[str]):
     )
     level = level_of(sound, len(sure))
     lips_at_the_dips(found, level)
+    starts_with_the_voice(found, level)
     found = sorted(found + stammers(found, level), key=lambda it: it[2])
     return found, level / level.max(), float(trust)
 
@@ -234,6 +263,7 @@ def main():
         print(f"{trust:.2f} {name}")
         out[name] = {
             "words": " ".join(words),
+            "level": in_frames(level, lead),
             "sounds": [
                 [
                     sound,
