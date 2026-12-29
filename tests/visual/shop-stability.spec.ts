@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   startPractice,
+  dismissBought,
 } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
 
@@ -97,8 +98,8 @@ for (const size of [
       // Buy without wearing it: Equip (into the Wardrobe) is offered, the
       // renderer stays.
       await page.click('[data-fit-buy="tidefin-bubblegum"]');
-      await page.locator("[data-ui-confirm] [data-fit-wear]").uncheck();
       await page.click("[data-ui-confirm-ok]");
+      await dismissBought(page);
       await expect(
         page.locator('[data-fit-to-wardrobe="tidefin-bubblegum"]'),
       ).toBeEnabled();

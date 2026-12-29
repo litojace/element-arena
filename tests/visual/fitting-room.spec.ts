@@ -1,5 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, inside, openLobby, openWardrobe, settle, snap } from "./helpers";
+import {
+  box,
+  inside,
+  openLobby,
+  openWardrobe,
+  settle,
+  snap,
+  wearBought,
+  dismissBought,
+} from "./helpers";
 import { ISLAND, closeSpot, layoutProblems, setInsets } from "./ui-measure";
 import { exposeAccount, shopServer } from "./shop-server";
 import { SHOP_NEW_TIME, expectNewInShop, pinShopClock } from "./shop-clock";
@@ -262,7 +271,8 @@ for (const size of [SIZES[0], SIZES[3]])
       await expect(modal.locator("dd").nth(0)).toContainText("1,360");
       await expect(modal.locator("dd").nth(1)).toContainText("2,340");
       await expect(modal.locator("dd").nth(2)).toContainText("980");
-      await expect(modal.locator("[data-fit-wear]")).toBeChecked();
+      // Nothing to tick: wearing it is the popup's question, once it is yours.
+      await expect(modal.locator("input")).toHaveCount(0);
       await expect(modal.locator("[data-ui-confirm-ok]")).toBeFocused();
       // Cancel sends nothing.
       await modal.locator("[data-ui-cancel]").click();
@@ -282,10 +292,13 @@ for (const size of [SIZES[0], SIZES[3]])
       await expect(page.locator("#account-coins")).toContainText("2,340");
       await expect(page.locator("[data-fit-buy]")).toBeVisible();
 
-      // Bought: the server's balance and items show, and it is worn at once.
+      // Bought: the server's balance and items show, and it is worn when
+      // the popup's gold button is pressed.
+      await expect(page.locator(".bought")).toHaveCount(0);
       await page.click("[data-fit-buy]");
       await page.click("[data-ui-confirm-ok]");
-      await expect(page.locator("#toast")).toContainText("Blue Flame is yours");
+      await wearBought(page);
+      await expect(page.locator("#toast")).toContainText("Blue Flame equipped");
       await expect(page.locator("#account-coins")).toContainText("980");
       // Worn: the Shop's one button just opens the Wardrobe on it.
       await expect(
@@ -641,8 +654,8 @@ test("a slow first load can't undo a purchase that finished before it", async ({
   await page.waitForFunction(() => !!(window as any).__shop.release);
   await page.click(".fit-deal");
   await page.click("[data-fit-buy]");
-  await page.locator("[data-ui-confirm] [data-fit-wear]").uncheck();
   await page.click("[data-ui-confirm-ok]");
+  await dismissBought(page);
   await expect(page.locator("#account-coins")).toContainText("980");
   // Owned: the Shop's way to wear it is the Wardrobe (16 Dec).
   await expect(

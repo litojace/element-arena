@@ -62,6 +62,7 @@ export function openBought(
   const fail = (error: unknown) => {
     // The raw reason is for us; the player reads what it means for them.
     console.warn(`bought popup: couldn't wear "${moment.name}"`, error);
+    if (!open) return;
     const line = scrim.querySelector<HTMLElement>(".bought-failed")!;
     line.textContent = moment.failed;
     line.hidden = false;
@@ -75,7 +76,7 @@ export function openBought(
       await actions.wear();
       close();
     } catch (error) {
-      if (open) fail(error);
+      fail(error);
     } finally {
       wearing = false;
       gold.removeAttribute("aria-busy");

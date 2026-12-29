@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, openLobby, settle, snap } from "./helpers";
+import { box, openLobby, settle, snap, wearBought } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
 import { canvasesInMemory } from "./memory-canvases";
@@ -132,6 +132,7 @@ for (const size of SIZES)
       await snap(page, info, `pets-${size.name}-skin`);
       await page.click(`[data-pet-buy="${skin}"]`);
       await page.locator("[data-ui-confirm-ok]").click();
+      await wearBought(page);
       // Bought and taken along; dressing and putting away are My Pets'.
       await expect(
         page.locator(".ui-panel-foot [data-fit-pets]"),

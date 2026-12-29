@@ -22,7 +22,9 @@ private match room (`party.room`, the `party-room` event).
   _Yours_, _Lv 15_ or a price. A tap stands you in a den you may use (the
   stage changes behind the sheet). A level ahead says which. Coins short
   says how many. Otherwise the usual purchase confirmation runs (price,
-  coins after), then the den is yours and you stand in it.
+  coins after), then "It's yours!" shows the den and you move in when you
+  press its gold button (`screens/bought/`); until then you stay where you
+  were.
 - The icon is the Lobby's: on the Plaza it folds away, and pops back
   beside the Lobby tab when you return (owner, 4 Dec). A second tap on it
   closes the sheet, as the rail's icons, the coins and the player card

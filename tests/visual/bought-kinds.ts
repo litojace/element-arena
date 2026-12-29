@@ -1,5 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import {
+  BUNDLE_BY_ID,
+  CHAMPION_SKIN_BY_ID,
+} from "../../packages/shared/src/shop";
 import { openLobby, settle, skipTour } from "./helpers";
 import { shopServer, taking, type ShopServer } from "./shop-server";
 
@@ -10,12 +14,25 @@ import { shopServer, taking, type ShopServer } from "./shop-server";
 export interface BoughtKind {
   name: string;
   server?: ShopServer;
-  /** From the Lobby to the open confirmation. */
+  /** From the Lobby or the open Shop to the confirmation. */
   ask(page: Page): Promise<void>;
+  /** What the gold button puts on, as the fake server records it. Unset: it
+   *  can't be worn yet. */
+  wears?: unknown[][];
+  /** How many small pictures stand beside the stage. */
+  pieces?: number;
 }
+const wearsSkin = (champion: string, id: string) => [
+  "equip",
+  { champion, skin: id, stage: 1 },
+];
+const GALAXY = ["aura", "entrance", "frame", "victory"];
+const wearsGalaxy = (...slots: string[]) =>
+  slots.map((slot) => ["look", { slot, item: `galaxy-${slot}` }]);
 
 const shopAt = async (page: Page, section: string) => {
-  await page.click('.lobby-rail [data-lobby-action="shop"]');
+  if (!(await page.locator(".fit-room:not([data-ui-leaving])").isVisible()))
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
   await page.click(`[data-ui-section="${section}"]`);
 };
 const pick = (page: Page, item: string) =>
@@ -25,6 +42,7 @@ const pick = (page: Page, item: string) =>
     .click();
 const skin = (name: string, champion: string, id: string): BoughtKind => ({
   name,
+  wears: [wearsSkin(champion, id)],
   async ask(page) {
     await shopAt(page, "skins");
     await page.click(`.fit-room [data-fit-fighter="${champion}"]`);
@@ -35,6 +53,8 @@ const skin = (name: string, champion: string, id: string): BoughtKind => ({
 /** One of the Galaxy set's pieces, or the set. */
 const galaxy = (kind: string): BoughtKind => ({
   name: kind,
+  wears: wearsGalaxy(...(kind === "set" ? GALAXY : [kind])),
+  pieces: kind === "set" ? 4 : 0,
   async ask(page) {
     await shopAt(page, "collections");
     await page.click('[data-fit-collection="galaxy"]');
@@ -45,6 +65,9 @@ const galaxy = (kind: string): BoughtKind => ({
 const pet = (name: string, id: string, server?: ShopServer): BoughtKind => ({
   name,
   server,
+  wears: server && [
+    ["pets", "choose", { species: id.split("-")[1], skin: id }],
+  ],
   async ask(page) {
     await shopAt(page, "pets");
     await page.click(`[data-pet-species="${id.split("-")[1]}"]`);
@@ -57,6 +80,7 @@ export const KINDS: BoughtKind[] = [
   skin("skin", "voltkit", "voltkit-hon-viet"),
   {
     name: "mythical",
+    wears: [wearsSkin("lumoth", "lumoth-starweaver")],
     async ask(page) {
       await shopAt(page, "mythic");
       await page.locator('[data-fit-fighter="lumoth"]').first().click();
@@ -67,11 +91,15 @@ export const KINDS: BoughtKind[] = [
   ...["aura", "entrance", "victory", "frame", "set"].map(galaxy),
   {
     name: "cart",
+    pieces: 5,
+    wears: [
+      wearsSkin("voltkit", "voltkit-hon-viet"),
+      ...wearsGalaxy(...GALAXY),
+    ],
     async ask(page) {
       await shopAt(page, "collections");
       await page.click('[data-fit-collection="galaxy"]');
-      for (const slot of ["aura", "entrance", "victory", "frame"])
-        await pick(page, `galaxy-${slot}`);
+      for (const slot of GALAXY) await pick(page, `galaxy-${slot}`);
       await page.click('[data-ui-section="skins"]');
       await pick(page, "voltkit-hon-viet");
       await page.click("[data-fit-cart]");
@@ -80,6 +108,10 @@ export const KINDS: BoughtKind[] = [
   },
   {
     name: "roster",
+    pieces: 18,
+    wears: BUNDLE_BY_ID["hon-viet-skins"].items.map((id) =>
+      wearsSkin(CHAMPION_SKIN_BY_ID[id].champion, id),
+    ),
     async ask(page) {
       await shopAt(page, "collections");
       await pick(page, "hon-viet-skins");
@@ -90,6 +122,7 @@ export const KINDS: BoughtKind[] = [
   pet("pet-asleep", "pet-quillpup-cometking"),
   {
     name: "den",
+    wears: [["den", "roof"]],
     async ask(page) {
       await page.click("#hub-den");
       await page.click('.den-tile[data-den="roof"]');
@@ -97,18 +130,11 @@ export const KINDS: BoughtKind[] = [
   },
 ];
 
-export interface Look {
-  width: number;
-  height: number;
-  lang?: Locale;
-  graphics?: "low" | "medium" | "high";
-}
-
 /** A page in the Lobby with coins to spend. */
 export async function openRich(
   page: Page,
   kind: BoughtKind,
-  look: Pick<Look, "lang" | "graphics"> = {},
+  look: { lang?: Locale; graphics?: "low" | "medium" | "high" } = {},
 ) {
   await skipTour(page);
   await page.addInitScript(({ lang, graphics }) => {
@@ -131,3 +157,26 @@ export async function buy(page: Page, kind: BoughtKind) {
   await expect(popup).not.toHaveAttribute("data-held", "");
   return popup;
 }
+/** What was put on since the purchase, in order. */
+export const worn = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as any;
+    return [
+      ...w.__shop.calls.filter(
+        ([call, action]: string[]) =>
+          call === "equip" ||
+          call === "look" ||
+          (call === "pets" && action === "choose"),
+      ),
+      ...(w.__denCalls ?? [])
+        .filter((call: string) => call.startsWith("/api/account/den:"))
+        .map((call: string) => ["den", call.split(":")[1]]),
+    ];
+  });
+/** How many purchases reached the server. */
+export const purchases = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window as any).__shop.calls.filter(([call]: string[]) => call === "buy")
+        .length,
+  );
