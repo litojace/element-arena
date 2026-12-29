@@ -3,6 +3,7 @@
  * how it is turned there (props/box-view.ts). It is turned one way as long as
  * nobody moves it, whatever the camera does. In degrees.
  */
+import { CAMP } from "./the-road";
 import { mix } from "../../engine/time";
 import { viewIn, type BoxView } from "../../props/box-view";
 import { EYE as DOORS_EYE } from "../../places/doorway-art";
@@ -34,14 +35,22 @@ export const inWoods = ({ x, y }: At, turned: number) =>
  *  for one that goes to the right, -1 to the left. */
 const ON_HEAD = -30;
 export const onHead = (box: At, ahead = 1) => inWoods(box, ON_HEAD * ahead);
-export const onHeadFarOff = (box: At) =>
-  viewIn({ eye: { ...LONG_ROADS_EYE, far: ROAD_FAR }, box }, ON_HEAD);
 /** Thrown off that head: its lid goes on over, so many degrees a second. */
 const GOES_OVER = 95;
 export const thrown = (box: At, since: number): BoxView => ({
   ...onHead(box),
   tilt: GOES_OVER * Math.max(0, since),
 });
+/** The camera is well over the long road, but whoever carries it there is drawn
+ *  level: a box on a head is seen from no higher than this. */
+const HEADS_HIGHEST = 14;
+export const onHeadFarOff = (box: At): BoxView => {
+  const view = viewIn(
+    { eye: { ...LONG_ROADS_EYE, far: ROAD_FAR }, box },
+    ON_HEAD,
+  );
+  return { ...view, above: Math.min(HEADS_HIGHEST, view.above) };
+};
 /** Down out of the air, still turning; from the catch on it comes level, and is
  *  put down turned to Pyranda. `falls` and `settles`: 0 to 1. */
 const FALLS = { turn: 32, tilt: [-95, -18] } as const,
@@ -51,4 +60,4 @@ export const falling = (box: At, falls: number, settles: number): BoxView => ({
   tilt: mix(FALLS.tilt[0], FALLS.tilt[1], falls) * (1 - settles),
 });
 /** By the camp, and still there in the morning. */
-export const inCamp = (box: At) => inWoods(box, -14);
+export const CAMPS_VIEW = inWoods(CAMP.box, -14);

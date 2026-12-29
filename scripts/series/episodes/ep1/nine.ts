@@ -157,7 +157,7 @@ export const NINE_IT_IS: SceneScript = {
     cut(0, OVER_IT),
     { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 2.75 } },
     cut(NINE.toBox, BOX_ALONE),
-    { at: NINE.toBox, until: NINE.all, view: { ...BOX_ALONE, zoom: 8.4 } },
+    { at: NINE.toBox, until: NINE.all, view: { ...BOX_ALONE, zoom: 7.6 } },
     cut(NINE.all, TWO_PAIRS),
     cut(NINE.mossloths, THIRD_PAIR),
     cut(NINE.silence, ALL_THREE),

@@ -62,7 +62,7 @@ export const THE_EYE: SceneScript = {
     {
       at: EYE.seesBox[0],
       until: EYE.seesBox[1],
-      view: { ...BOX_ALONE, zoom: 8.5 },
+      view: { ...BOX_ALONE, zoom: 7.7 },
       steady: true,
     },
     cut(EYE.seesBox[1], FAR),

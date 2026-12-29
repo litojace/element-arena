@@ -372,6 +372,9 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   };
 }
 
+/** As it stands on the road: its shadow has that shape from the first. */
+const ON_ROAD = falling(LANDING, 1, 1);
+
 /** A puff at its heels every so often while it slides, left behind. */
 function slideDust(t: number) {
   const EVERY = 0.05;
@@ -420,7 +423,7 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
         {
           y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,
           draw: () =>
-            studio.boxShadow(box.x, LANDING.y, 0.34 * near, 74 - 16 * near),
+            studio.boxShadow(box.x, LANDING.y, 0.34 * near, undefined, ON_ROAD),
         },
       ];
       if (t < SLOTH.lands + 0.02) {
@@ -459,7 +462,7 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
             );
             c.save();
             c.translate(
-              mix(LANDING.x + 20, moss.x, k),
+              mix(LANDING.x + 40, moss.x, k),
               mix(LANDING.y - 70, moss.y, k) - 24 * Math.sin(Math.PI * k),
             );
             c.rotate(mix(1.1, moss.turn, k));
