@@ -4,7 +4,7 @@ import { sleevesPawOut } from "../../paw-out";
 import { onPalm } from "../../stars-stripes/props/on-palm";
 import type { TailoredCostume } from "../../types";
 import { boots, jointed, robotSleeve } from "../props/limbs";
-import { surveyorBody } from "./body";
+import { surveyorBody, TAIL_PLATE } from "./body";
 import { PAW, PEARL, PERIWINKLE } from "./cloth";
 import { prism } from "./prism";
 import { visor } from "./visor";
@@ -35,6 +35,7 @@ const held = onPalm(
  * turned up and the prism it measures light with on its palm.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: TAIL_PLATE,
   whole: true,
   bareWrists: true,
   dress: (view) => {

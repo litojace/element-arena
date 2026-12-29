@@ -1,7 +1,8 @@
 import { flat, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { rivets } from "../../armor/steel";
+import { rivets, steelFill } from "../../armor/steel";
 import { sewn, type Drape } from "../../drape";
+import { flapOverTail } from "../../over-tail/flap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit } from "../../types";
 import { CRATE, robotBody } from "../props/body";
@@ -36,6 +37,36 @@ const doors = (on: Drape) =>
       line("M-4 -3V4M4 -3V4", CHROME.base, 1.8),
     on.spot(0, 134),
   );
+/** The mudguard over its tail's joint: gold tin on two chrome hinges. */
+export const MUDGUARD = flapOverTail({
+  top: 151,
+  foot: 166,
+  wide: [17.6, 18.6],
+  cut: "round",
+  fill: (k) => steelFill(k, "guard", GOLD, [84, 152, 116, 168]),
+  worn: (k, on, edge) =>
+    line(edge, GOLD.deep, 5, 0.7) +
+    line(edge, GOLD.edge, 2.4, 0.9) +
+    flat(on.band(159, 164), INK) +
+    k.cut(
+      Array.from(
+        { length: 7 },
+        (_, i) => `M${79 + i * 8} 158L${73 + i * 8} 170`,
+      )
+        .map((d) => line(d, CREAM.base, 3.4))
+        .join(""),
+      on.band(159, 164),
+    ),
+  hungBy: () =>
+    [89, 111]
+      .map(
+        (x) =>
+          line(`M${x} 151V156.4`, INK, 7) +
+          line(`M${x} 151V156.4`, CHROME.base, 4.4) +
+          line(`M${x - 1} 151V156`, CHROME.edge, 1.2),
+      )
+      .join(""),
+});
 export const courierBody = (k: Kit, dir: RedesignView) =>
   robotBody(k, dir, {
     paint: GOLD,

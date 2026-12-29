@@ -132,6 +132,7 @@ const cap = (k: Kit, dir: RedesignView) => {
  * snapback, a chestnut on the thickest chain in town.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 6 },
   // Its chestnut is on the chain now.
   heldOff: true,
   earThrough: false,

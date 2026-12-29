@@ -49,6 +49,7 @@ const sleeves = foldedSleeves({
 
 /** Pyranda "Ember Constellation": a coat-dress with bell sleeves, an ember sewn on the velvet. */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [163, 167], longer: 1 },
   heldTouch: starShine,
   dress: (view) => {
     const { dir } = view;

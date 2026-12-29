@@ -146,6 +146,7 @@ const jacket = (k: Kit, dir: RedesignView) =>
  * gamepad, and a headset with a cat's ears.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: { hem: [157, 162.4], longer: 6 },
   dress: (view) => {
     const { dir } = view;
     return {

@@ -23,5 +23,8 @@ export const CINDRAKE = teaCostume({
     left: [90, 65, -6],
     up: [61, 72, -14],
   }),
-  more: { bareWrists: true },
+  more: {
+    bareWrists: true,
+    overTail: { hem: [166, 171.4], from: 157, rides: 4 },
+  },
 });

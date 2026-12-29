@@ -7,7 +7,7 @@ import type { TailoredCostume } from "../../types";
 import { anchor } from "./anchor";
 import { back, tailGuard } from "./back";
 import { headgear } from "./helm";
-import { hull, pauldrons } from "./hull";
+import { hull, pauldrons, REAR_PLATE } from "./hull";
 import { CANVAS, INK, IRON } from "./iron";
 
 /**
@@ -21,6 +21,7 @@ import { CANVAS, INK, IRON } from "./iron";
  *   anchor.
  */
 export const ABYSSAL_REAVER: TailoredCostume = {
+  overTail: REAR_PLATE,
   whole: true,
   headdress: true,
   heldOff: true,

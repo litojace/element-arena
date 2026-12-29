@@ -11,7 +11,7 @@ const JACKET: Jacket = { ink: INK, hem: 143, wide: [32, 31], buttons: [] };
 
 /**
  * Coilemur "Canopy Messenger": a cropped jacket that is never in the way of a
- * jump, and the big messenger's bag on its back.
+ * jump, and the messenger's bag on its back.
  */
 export const COILEMUR: TailoredCostume = {
   bareWrists: true,
@@ -28,8 +28,9 @@ export const COILEMUR: TailoredCostume = {
           jacket(k, dir, JACKET) +
           (dir === "up"
             ? neckerchief(k, dir, INK) +
-              strap("M78 116L86 134M126 142L112 134", INK) +
-              satchel(k, { at: [99, 132], size: 1.45, lean: 5 })
+              strap("M78 114L88 124M126 135L108 126", INK) +
+              // Above the root of its tail.
+              satchel(k, { at: [98.6, 121.6], size: 1.04, lean: 5 })
             : strap(
                 dir === "left"
                   ? "M80 118Q92 138 128 142"

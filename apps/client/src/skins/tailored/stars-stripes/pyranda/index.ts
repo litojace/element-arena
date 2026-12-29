@@ -166,6 +166,7 @@ const cap = (k: Kit, dir: RedesignView) =>
  * already in the glove.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 6 },
   earThrough: false,
   dress: (view) => {
     const { dir } = view;

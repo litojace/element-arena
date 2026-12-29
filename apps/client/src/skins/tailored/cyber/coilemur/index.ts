@@ -4,7 +4,7 @@ import { stickInPaw } from "../../nova-vanguard/kit/held";
 import { sleevesPawOut } from "../../paw-out";
 import type { TailoredCostume } from "../../types";
 import { boots, jointed, robotSleeve } from "../props/limbs";
-import { electricianBody } from "./body";
+import { electricianBody, TAIL_PLATE } from "./body";
 import { PAW, STEEL, YELLOW } from "./cloth";
 import { coilCap } from "./coil-cap";
 import { bigPlug } from "./plug";
@@ -45,6 +45,7 @@ const plug = stickInPaw(
  * socket in its chest and a plug as big as its paw.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: TAIL_PLATE,
   whole: true,
   dress: (view) => {
     const { dir } = view;

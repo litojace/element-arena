@@ -234,6 +234,7 @@ const tied = (dir: RedesignView) => {
  * laced mask open round the whole face, a champion's belt and a cape.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [164, 167], on: "backpiece" },
   dress: (view) => {
     const { dir } = view;
     return {

@@ -30,6 +30,7 @@ const sleeves = pairOfSleeves(
  * ivory tabard, a half cape on one shoulder and a pane of light on the arm.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [163, 167.6], longer: 1 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

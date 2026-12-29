@@ -24,6 +24,7 @@ const sleeves = jointed(
  * screw on its back and a paddle for a blade.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [166.4, 171], rides: 6 },
   whole: true,
   dress: (view) => {
     const { dir } = view;

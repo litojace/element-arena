@@ -2,6 +2,7 @@ import { flat, line, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Drape } from "../drape";
 import { clothFill, type Fabric } from "../fabric";
+import { flapOverTail } from "../over-tail/flap";
 import { flying } from "../ribbon";
 import type { Kit } from "../types";
 
@@ -47,3 +48,34 @@ export const faja = (
         ))
   );
 };
+
+/** Behind, the faja's broad end hangs from its last turn, woven and fringed. */
+export const fajaFall = (
+  cloth: Fabric,
+  ink: string,
+  stripe: string,
+  band: (k: Kit) => string,
+) =>
+  flapOverTail({
+    top: 150,
+    foot: 163.4,
+    wide: [16.6, 18],
+    cloth,
+    worn: (_, on) =>
+      [162.8].map((v) => line(on.level(v), stripe, 1.1, 0.95)).join("") +
+      Array.from({ length: 7 }, (_, i) => {
+        const { x, y } = on.spot(-0.8 + (i * 1.6) / 6, 159.6);
+        return flat(
+          `M${(x - 1.9).toFixed(1)} ${y.toFixed(1)}l1.9 -2.2l1.9 2.2l-1.9 2.2Z`,
+          stripe,
+        );
+      }).join(""),
+    belt: { art: band, at: [147.6, 157] },
+    hungBy: (_, on) => {
+      const threads = on
+        .along(163.4, -0.94, 0.94, 11)
+        .map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}v4.2`)
+        .join("");
+      return line(threads, ink, 4.4) + line(threads, cloth.light, 1.9);
+    },
+  });

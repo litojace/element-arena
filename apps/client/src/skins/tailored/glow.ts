@@ -27,3 +27,6 @@ export const lit = (
  */
 export const livingLight = (art: string, color: string) =>
   `<g class="lume" data-lume="pulse" data-i="0" data-living="1" data-color="${color}">${art}</g>`;
+/** A copy of a drawing whose glowing pieces are drawn, but give no light. */
+export const withoutLights = (art: string) =>
+  art.replaceAll('<g class="lume" ', "<g ");

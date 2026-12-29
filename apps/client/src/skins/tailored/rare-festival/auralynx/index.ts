@@ -28,6 +28,7 @@ const vest = (k: Kit, dir: RedesignView, facing: TailorView["facing"]) =>
  * on each end. Its jade fists stay bare.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [159, 163.6], longer: 4, rides: 6 },
   ownRight: true,
   takesOff: ["scarf"],
   dress: ({ dir, facing }) => ({

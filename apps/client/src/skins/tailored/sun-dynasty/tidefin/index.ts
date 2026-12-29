@@ -69,6 +69,7 @@ const TUCKED: Record<RedesignView, readonly [Pt, number]> = {
  * the paw.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [161, 168] },
   onShoulders: true,
   dress: (view) => {
     const { dir } = view,

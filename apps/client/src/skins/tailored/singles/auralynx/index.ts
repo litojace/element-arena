@@ -131,6 +131,7 @@ const circlet = (dir: RedesignView) => {
 
 /** Auralynx "Stained Glass": it mends old windows, and wears the panes left over. */
 export const STAINED_GLASS: TailoredCostume = {
+  overTail: { hem: [161, 166], longer: 2 },
   whole: true,
   dress: (view) => {
     const { dir } = view;

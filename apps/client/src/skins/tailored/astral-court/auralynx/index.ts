@@ -49,6 +49,7 @@ const DIADEM: Diadem = {
 
 /** Auralynx "Lunar Paladin": a sleeveless surcoat, a shield sewn on its breast. */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [166, 171] },
   dress: ({ dir }) => ({
     body: {
       over: (k) =>

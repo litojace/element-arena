@@ -35,6 +35,7 @@ const DIADEM: Diadem = {
 
 /** Cindrake "Solar Regent": a regent's short cape, one drop on its brow. */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [148.2, 151.8], longer: 6, from: 132, on: "scarf" },
   onShoulders: true,
   ownCrest: true,
   dress: ({ dir }) => ({

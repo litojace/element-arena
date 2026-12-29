@@ -1,5 +1,6 @@
 import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
 import type { Kit, Piece, TailorView } from "../../types";
+import { flapOverTail, WHOLE } from "../../over-tail/flap";
 import { goldCollar, heartOf } from "../../vestment/mantle";
 import {
   beads,
@@ -10,7 +11,7 @@ import {
 } from "../../vestment/porcelain";
 import { pleatedRobe } from "../../vestment/robe";
 import { stone } from "../../vestment/stone";
-import { IVORY, tongue, WARE } from "./ware";
+import { EMBER, IVORY, tongue, WARE } from "./ware";
 
 /**
  * The robe: a bell of porcelain over the pleated robe, dipped by its
@@ -88,6 +89,19 @@ export const glazedRobe =
       (dir === "up" ? arch(k, stage) : "")
     );
   };
+/** Over its tail: flame silk bound in gold, let down from under the kiln's arch. */
+export const overTail = (stage: number) =>
+  flapOverTail({
+    top: 150,
+    foot: 165,
+    out: WHOLE,
+    wide: [19.4, 21.4],
+    cut: "point",
+    cloth: EMBER,
+    worn: (_, on, edge) =>
+      line(on.level(163.4), WARE.light, 1.6, 0.9) + goldLine(edge, 3),
+    hungBy: (k) => arch(k, stage),
+  });
 export const collar =
   ({ dir, stage }: TailorView): Piece =>
   (k) =>

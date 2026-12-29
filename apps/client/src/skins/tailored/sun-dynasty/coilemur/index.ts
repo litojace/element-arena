@@ -102,6 +102,7 @@ const robe = (dir: RedesignView) => (k: Kit) => {
  * and a wound cotton turban, a jar of cool water in its paw.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [169, 171.5] },
   onShoulders: true,
   dress: (view) => {
     const { dir } = view;

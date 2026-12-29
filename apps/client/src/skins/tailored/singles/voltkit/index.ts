@@ -160,6 +160,7 @@ const held = onPalm(
 
 /** Voltkit "Neon Arcade": the last coin of 1986, and every high score its own. */
 export const NEON_ARCADE: TailoredCostume = {
+  overTail: { hem: [158, 163.4], longer: 5 },
   whole: true,
   dress: (view) => {
     const { dir } = view;

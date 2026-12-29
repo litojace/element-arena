@@ -20,7 +20,13 @@ export const VOLTKIT: TailoredCostume = {
       ...capeArms(view, CAPE),
       body: {
         over: (k) =>
-          hipSatchel(k, dir, { ink: INK, size: 0.9, by: [0, 3.4] }) +
+          // From behind it hangs out of sight, under the thick of its tail.
+          hipSatchel(k, dir, {
+            ink: INK,
+            size: 0.9,
+            by: [0, 3.4],
+            ...(dir === "up" && { by: [11, 1] as const }),
+          }) +
           cape(k, dir, CAPE) +
           neckerchief(k, dir, INK),
       },

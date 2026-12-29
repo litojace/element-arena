@@ -61,6 +61,7 @@ import {
   moodKey,
   raisedArt,
   wornLayers,
+  hungOverTail,
   holdsUp,
   earsOverHat,
   putAwayKey,
@@ -116,6 +117,7 @@ import {
   type RaisedArms,
   rootCrest,
   sewOn,
+  nudgeFlap,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
 import { ownScene } from "../skins/own-scene";
@@ -344,6 +346,8 @@ export class FighterRig {
   private readonly footwork = new Footwork();
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
+  /** The turn of the flap over its tail's root (nudgeFlap). */
+  private flapTurn = 0;
   private particles: Particle[] = [];
   /** AnimationPose.noSparks, of the pose it draws. */
   private noSparks = false;
@@ -1613,6 +1617,17 @@ export class FighterRig {
     } else if (reduced) this.springs.clear();
     if (redesign) settleTail(redesign, tail, dir);
     if (this.wears(dir, "scarf")) sewOn(scarf);
+    const flap = this.images.get("shoulder");
+    if (
+      flap &&
+      hungOverTail.has(rigKey(this.character, dir, "shoulder", this.suffix))
+    )
+      this.flapTurn = nudgeFlap(
+        flap,
+        tail,
+        reduced ? 0 : this.flapTurn,
+        reduced ? 0 : dt,
+      );
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;

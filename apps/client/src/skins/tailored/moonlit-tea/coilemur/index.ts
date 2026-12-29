@@ -17,6 +17,7 @@ export const COILEMUR = teaCostume({
   printed: hemPrint(PRINT),
   sleeves: SLEEVES.long,
   arms: { front, left, near: side, far },
+  endsOverTail: true,
   bow: tied(butterfly),
   // By the other ear than its magnet.
   pin: hairpin(

@@ -63,6 +63,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * dots on it, and a blue and white umbrella to dance with.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [160.6, 167] },
   ownCrest: true,
   dress: (view) => ({
     ...arms(view),

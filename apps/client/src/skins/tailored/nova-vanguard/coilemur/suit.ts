@@ -10,6 +10,7 @@ import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { seat } from "../../stars-stripes/props/seat";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit } from "../../types";
 import { standCollar } from "../kit/collar";
 import { FRONT } from "../kit/cuts";
@@ -57,6 +58,35 @@ const arrows = (on: Drape) =>
       ),
     )
     .join("");
+/** The pad over its tail, held by the two braces; the last arrow is on it. */
+export const TAIL_PAD = flapOverTail({
+  top: 149,
+  out: [84, 151],
+  foot: 165.6,
+  wide: [16, 18.4],
+  cloth: CARBON,
+  worn: (_, on, edge) =>
+    line(edge, FLAME.deep, 6.4) +
+    line(edge, FLAME.base, 4.4) +
+    line(edge, FLAME.light, 1, 0.7) +
+    lightSeam(
+      run(on, [
+        [-0.42, 162],
+        [0, 156],
+        [0.42, 162],
+      ]),
+      LANE,
+      CHANNEL,
+      1.8,
+    ),
+  hungBy: () =>
+    [86.4, 113.6]
+      .map(
+        (x) =>
+          dot(x, 151.4, 2.8, 2.8, INK) + dot(x, 151.4, 1.7, 1.7, SILVER.lit),
+      )
+      .join(""),
+});
 export const racingSuit = (k: Kit, dir: RedesignView) => {
   const c = FRONT[dir];
   return (

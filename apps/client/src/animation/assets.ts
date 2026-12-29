@@ -2,6 +2,7 @@ import { carriedLayer } from "../art/creature-part-order";
 import { holdsMallet, withoutHeld } from "../art/held-piece";
 import { armSeat } from "../skins/arm-seat";
 import { isHeldUp } from "../skins/free-paw";
+import { isHung } from "../skins/tailored/over-tail/hung";
 import { isNearEar } from "../champion-redesign/near-ear";
 import {
   faceName,
@@ -272,9 +273,12 @@ export const wornLayers = new Set<string>();
 export const holdsUp = new Set<string>();
 /** The ears, by texture key, that come out in front of a hat. */
 export const earsOverHat = new Set<string>();
+/** The layers, by texture key, that are a flap over a tail's root and nothing else. */
+export const hungOverTail = new Set<string>();
 /** What the rig must know of a layer, read from its drawing. */
 function noteLayer(key: string, svg: string) {
   if (WORN.test(svg)) wornLayers.add(key);
+  if (isHung(svg)) hungOverTail.add(key);
   if (isHeldUp(svg)) holdsUp.add(key);
   if (isNearEar(svg)) earsOverHat.add(key);
 }

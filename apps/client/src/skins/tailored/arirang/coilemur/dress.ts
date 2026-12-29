@@ -3,6 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { softBow } from "../../bow";
 import type { Drape } from "../../drape";
 import { clothFill } from "../../fabric";
+import { flapOverTail } from "../../over-tail/flap";
 import { catBell } from "../../props/cat-bell";
 import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
@@ -41,8 +42,7 @@ const BOW = {
   left: { at: [128.6, 140], size: 0.6, loops: [0.4, 1] },
   up: { at: [100, 141], size: 0.92, loops: [1, 1] },
 } as const;
-const bow = (k: Kit, dir: RedesignView) => {
-  if (dir === "down") return "";
+const bow = (k: Kit, dir: "up" | "left") => {
   const { at, size, loops } = BOW[dir];
   return softBow(k, {
     cloth: RED,
@@ -52,8 +52,27 @@ const bow = (k: Kit, dir: RedesignView) => {
     loops: [...loops],
   });
 };
+/** Behind, on the layer over its tail: the bow, and its ends to the knee. */
+export const SASH_FALLS = flapOverTail({
+  top: 143,
+  foot: 164,
+  wide: [8.6, 18.6],
+  cloth: RED,
+  worn: (_, on) =>
+    line("M100 142Q100.8 154 100 172", INK, 2) +
+    line(on.level(161), YELLOW.base, 3) +
+    flat(
+      [-0.7, -0.3, 0.3, 0.7]
+        .map((u) => goldLeaf(on.spot(u, 157), 1.7))
+        .join(""),
+      YELLOW.light,
+    ),
+  hungBy: (k) => bow(k, "up"),
+});
 export const dress = (view: TailorView) => (k: Kit) =>
-  seatOf(k, view.dir, WHITE, 161) + jacket(view)(k) + bow(k, view.dir);
+  seatOf(k, view.dir, WHITE, 161) +
+  jacket(view)(k) +
+  (view.dir === "left" ? bow(k, "left") : "");
 
 /** A red band at each ankle, with its three bells. */
 const anklet = (k: Kit, x: number, look: number) => {

@@ -3,6 +3,7 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import {
   keepLow,
   meetRestingPaw,
+  nudgeFlap,
   RAISED_AT,
   reachLimbs,
   settleTail,
@@ -278,5 +279,38 @@ describe("a redesigned champion's tail", () => {
     expect(Math.abs(settled(LOW, 0.55 * down, dir))).toBeLessThan(0.0701);
     expect(settled(LOW, -0.4 * down, dir)).toBe(-0.4 * down);
     expect(Math.abs(settled(TUCKED, -0.4 * down, dir))).toBeLessThan(0.0651);
+  });
+});
+
+describe("a flap over a tail's root", () => {
+  const frame = 1 / 60;
+  const swung = (turn: number, frames: number) => {
+    let was = 0;
+    for (let i = 0; i < frames; i++)
+      was = nudgeFlap(
+        { x: 0, y: 0, rotation: 0 },
+        { rotation: turn },
+        was,
+        frame,
+      );
+    return was;
+  };
+  it("gives a few degrees, late, and never turns with the tail", () => {
+    expect(Math.abs(swung(0.5, 1))).toBeLessThan(0.006);
+    expect(swung(0.5, 120)).toBeGreaterThan(0.03);
+    expect(swung(0.5, 120)).toBeLessThan(0.0451);
+    expect(swung(-0.5, 120)).toBeCloseTo(-swung(0.5, 120));
+  });
+  it("hangs still with less motion", () => {
+    const flap = { x: 3, y: 4, rotation: 0 };
+    expect(nudgeFlap(flap, { rotation: 0.5 }, 0, 0)).toBe(0);
+    expect(flap).toEqual({ x: 3, y: 4, rotation: 0 });
+  });
+  it("stays on the belt it hangs from", () => {
+    const flap = { x: 0, y: 0, rotation: 0 },
+      turn = nudgeFlap(flap, { rotation: 0.5 }, 0.04, frame);
+    // The belt, 12 under the layer's pivot, where the flap's drawing has it.
+    expect(flap.x - 12 * Math.sin(turn)).toBeCloseTo(0);
+    expect(flap.y + 12 * Math.cos(turn)).toBeCloseTo(12);
   });
 });

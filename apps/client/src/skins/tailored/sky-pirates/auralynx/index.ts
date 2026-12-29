@@ -46,6 +46,7 @@ const held = stickInPaw(
  * brow with a prism in it and a spyglass in the paw.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [162, 167], longer: 1, rides: 5 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

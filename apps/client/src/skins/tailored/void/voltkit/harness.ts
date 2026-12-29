@@ -1,6 +1,7 @@
-import { dot, group, mirrored } from "../../../../champion-redesign/kit";
+import { dot, group, line, mirrored } from "../../../../champion-redesign/kit";
 import { harness, type BreastCut } from "../../armor/harness";
-import { opening, plate, rivets, rune } from "../../armor/steel";
+import { opening, plate, rivets, rune, steelFill } from "../../armor/steel";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit, TailorView } from "../../types";
 import { QUILT, STORM } from "./steel";
 
@@ -34,6 +35,32 @@ export const plateArmor = (view: TailorView) => (k: Kit) => {
           ),
   });
 };
+/** The rear plate of its skirt, over the root of its tail, the storm cut in it. */
+export const REAR_PLATE = flapOverTail({
+  top: 145,
+  foot: 163,
+  wide: [17.4, 20],
+  cut: "point",
+  fill: (k) => steelFill(k, "rear", STORM, [82, 146, 118, 166]),
+  worn: (k, on, edge) =>
+    line(on.level(151), STORM.deep, 3.2) +
+    line(on.level(152.4), STORM.light, 1, 0.7) +
+    line(edge, STORM.deep, 5.4, 0.7) +
+    line(edge, STORM.edge, 2.4, 0.75) +
+    group(
+      opening(k, "rearcut", STORM, BOLT, [0, 0, 14]),
+      "translate(100 161) scale(.5)",
+    ),
+  hungBy: () =>
+    rivets(
+      STORM,
+      [
+        [86.6, 149.2],
+        [113.4, 149.2],
+      ],
+      1.5,
+    ),
+});
 /** They stand out past the arms, and break the line of the shoulder. */
 const BROAD = "translate(110 120) scale(1.2 1.1) translate(-110 -120)";
 /** Pauldrons, from Stage II: three lames and a bolt-shaped spike. */

@@ -531,8 +531,9 @@ export function shadowProblems(page: Page) {
       // Up on a thing it is as wide as the whole low body, so the feet may lie
       // to one side of it (sitting, turned aside), but never past its ends.
       const past = Math.max(s.left - body.heel, body.toe - s.right);
+      const isPast = past > s.width * 0.1;
       const spans = !!shade.dataset.on && !shade.dataset.onWide;
-      if (spans && past > s.width * 0.1)
+      if (spans && isPast)
         out.push(`panel ${i}: your feet ${past.toFixed(1)} px past its shadow`);
       const [dx] = body.feet
         .map((feet) => s.x + s.width / 2 - feet)
@@ -540,7 +541,9 @@ export function shadowProblems(page: Page) {
       // (Up on a thing it ends at the feet's line: figure-shade.ts.)
       const middle = shade.dataset.on ? s.bottom : s.y + s.height / 2;
       const dy = middle - body.foot;
-      if (!spans && Math.abs(dx) > s.width * 0.1)
+      // Sitting, it is the body's: feet put out in front lie off its middle.
+      const inFront = you.dataset.pose === "sit" && !isPast;
+      if (!spans && !inFront && Math.abs(dx) > s.width * 0.1)
         out.push(
           `panel ${i}: shadow ${dx.toFixed(1)} px off your feet, across`,
         );
