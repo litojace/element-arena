@@ -36,8 +36,8 @@ def paint(color: str):
 
 
 class BoxModel:
-    def __init__(self, size: dict, rope: dict, font: str | None):
-        self.size, self.rope = size, rope
+    def __init__(self, size: dict, rope: dict, font: str | None, number: str = "10"):
+        self.size, self.rope, self.number = size, rope, number
         self.whole = bpy.data.objects.new("box", None)
         bpy.context.scene.collection.objects.link(self.whole)
         self.font = bpy.data.fonts.load(font) if font else None
@@ -185,4 +185,4 @@ class BoxModel:
         self.sheet("tag", [(-34, 11), (-29.6, 19), (5.6, 17.6), (5, 2), (-30, 3.2)], 0.3, TAG)
         self.words("to the", -14, 13.8, 9, INK, -3, 0.2, 1.3)
         self.words("last door", -12, 6.8, 9, INK, -3, 0.2, 1.3)
-        self.words("10", 25.6, 18.5, 58, CHALK, 0, wide=0.75)
+        self.words(self.number, 25.6, 18.5, 58, CHALK, 0, wide=0.75)

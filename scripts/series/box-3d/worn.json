@@ -1,0 +1,16 @@
+{
+  "//": "Voltkit's head as a solid, in rig units (a champion is 85 tall): x to its left as we see its face, y away from its face, z up from its feet. Read off its drawings from the front and from the side; worn_head.py finds how far the side drawing is turned.",
+  "head": { "middle": [0, 0, 44.6], "half": [25.6, 25.5, 20.7] },
+  "muzzle": { "at": [0, -21, -8], "half": [9, 11.5, 7] },
+  "lens": { "at": [9.3, 12.5], "wide": 6.7, "proud": 1.5 },
+  "eye": { "at": [12.2, 0.6], "half": [5.2, 6.4] },
+  "band": { "low": 7, "high": 12.5 },
+  "ear": { "at": [23.4, 5, 18.6], "half": [12.2, 3.5, 12.2] },
+  "drawnFromTheSide": {
+    "near lens": -6.2,
+    "far lens": -17.9,
+    "eye": -12.3,
+    "near ear": 13.9,
+    "far ear": -5.6
+  }
+}
