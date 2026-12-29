@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import { token } from "../../tiktok/tokens";
 import { INK, PAPER, raysOn } from "../launch-reel/words";
-import { COVERED, TRIM, WIDE } from "./plan";
+import { END_KEEP, TRIM, WIDE } from "./plan";
 
 const BADGE = { file: "scripts/instagram/app-store-white.svg", height: 104 };
 /** Apple's own short form of its credit line. */
@@ -26,15 +26,14 @@ const quiet = (px: number) =>
 
 /** Its body, in the middle of what Instagram leaves free. */
 export function endCard(mode: string, wordmark: string) {
-  const middle =
-    (COVERED.header.height + WIDE.width - COVERED.caption.height) / 2;
+  const middle = (END_KEEP.left + END_KEEP.right) / 2;
   const badge = readFileSync(BADGE.file).toString("base64");
   const centred = `position:absolute;left:${middle}px;transform:translateX(-50%)`;
   return `${raysOn(mode, WIDE.height / 2, middle)}
-     <div style="${centred};top:${TRIM + 10}px;display:flex;flex-direction:column;align-items:center">
+     <div style="${centred};top:${END_KEEP.top + 6}px;display:flex;flex-direction:column;align-items:center">
        ${wordmark}
-       <div data-keep="free" class="plate" style="margin-top:34px;background:${token("--gold")};transform:rotate(-1.6deg)"><div class="words" style="font-size:118px;line-height:1.2;padding:14px 72px 8px">Play free</div></div>
-       <div data-keep="iap" style="margin-top:30px;${quiet(34)}">In-App Purchases</div>
+       <div data-keep="free" class="plate" style="margin-top:26px;background:${token("--gold")};transform:rotate(-1.6deg)"><div class="words" style="font-size:118px;line-height:1.2;padding:14px 72px 8px">Play free</div></div>
+       <div data-keep="iap" style="margin-top:26px;${quiet(34)}">In-App Purchases</div>
        <img data-keep="badge" alt="" src="data:image/svg+xml;base64,${badge}" style="display:block;margin-top:${BADGE.height / 4 + 4}px;height:${BADGE.height}px">
      </div>
      <div data-keep="credit" style="${centred};bottom:${CREDIT_UP}px;opacity:.85;${quiet(24)}">${CREDIT}</div>`;

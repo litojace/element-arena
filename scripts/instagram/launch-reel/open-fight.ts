@@ -52,8 +52,8 @@ const patchesFor = (
   ],
   "battle/ult-name/show.ts": [
     [
-      "y: at.y - (plateSeen ? 0 : PLATE_HEIGHT)",
-      `y: at.y - ${lift} * scale - (plateSeen ? 0 : PLATE_HEIGHT)`,
+      "toPage(spot.x, spot.y, view, stage)",
+      `toPage(spot.x, spot.y - ${lift}, view, stage)`,
       "the callout's height",
     ],
   ],

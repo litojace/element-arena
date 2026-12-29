@@ -56,6 +56,14 @@ export const PANEL = {
   height: WIDE.height - 2 * TRIM,
 } as const;
 
+/** Where the end card's words may be: clear of all three, inside the trim. */
+export const END_KEEP = {
+  left: COVERED.header.height,
+  top: UPRIGHT.width - COVERED.buttons.x,
+  right: WIDE.width - COVERED.caption.height,
+  bottom: WIDE.height - TRIM,
+} as const;
+
 /** The take choose.ts looks for (s). */
 export const TAKE = {
   shortest: 26,

@@ -57,4 +57,4 @@ export const openingPage = (log: MatchLog, line: string[]) =>
 
 /** The end card, wide. */
 export const endPage = () =>
-  wideShell(endCard(MODE, wordmark(360, "9px 11px")));
+  wideShell(endCard(MODE, wordmark(330, "8px 10px")));

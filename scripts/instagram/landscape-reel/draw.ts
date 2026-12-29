@@ -20,13 +20,12 @@ import { matchLog, type MatchLog } from "./match-log";
 import { endPage, openingPage, widePage } from "./pages";
 import { drawPanel, panelAt } from "./panel";
 import {
-  COVERED,
+  END_KEEP,
   END_SECONDS,
   FPS,
   MATCH,
   OUT,
   PANEL,
-  TRIM,
   UPRIGHT,
   WIDE,
 } from "./plan";
@@ -37,18 +36,12 @@ const [take, what] = process.argv.slice(2);
 const stills = process.env.STILLS?.split(",").map(Number);
 const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
 
-/** Where the wide picture's words may be, on the panel and on the end card. */
+/** Where the panel's words may be. */
 const PANEL_KEEP = {
   left: PANEL.x,
   top: PANEL.y,
   right: MATCH.x - 10,
   bottom: PANEL.y + PANEL.height,
-};
-const END_KEEP = {
-  left: COVERED.header.height,
-  top: TRIM,
-  right: WIDE.width - COVERED.caption.height,
-  bottom: WIDE.height - TRIM,
 };
 
 /** The match's frames from `from` on, as pictures. */
