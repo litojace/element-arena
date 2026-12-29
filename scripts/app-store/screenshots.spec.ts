@@ -96,7 +96,7 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     __showerIn: 7 * 60,
     // On the iPhone the player stands further left, so the camera shows
     // the PLAZA MAP board clear of the headline (round 9).
-    __standAt: { "iphone-medium": [-265, 0] },
+    __standAt: { "iphone-medium": [-265, 0], "play-phone": [-265, 0] },
     __folkSpots: {
       Stroller: [80, -60],
       Sightseer: [296, -83],
@@ -108,9 +108,10 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     // fountain and the tabs, the Dancer clear of a lamp post.
     __folkSpotsOn: {
       "iphone-medium": { Stroller: [111, -101], Dancer: [-165, -110] },
+      "play-phone": { Stroller: [111, -101], Dancer: [-165, -110] },
     },
     // And the corgi on open paving, off the Sightseer.
-    __petSpot: { "iphone-medium": [181, -49] },
+    __petSpot: { "iphone-medium": [181, -49], "play-phone": [181, -49] },
   },
 };
 /**
@@ -257,8 +258,8 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
 
 const only = process.env.SCENES?.split(",");
 const devices = process.env.DEVICES?.split(",");
-for (const device of DEVICES.filter(
-  (d) => !devices || devices.includes(d.name),
+for (const device of DEVICES.filter((d) =>
+  devices ? devices.includes(d.name) : !d.onRequest,
 ))
   for (const [i, shot] of SHOTS.entries()) {
     if (only && !only.includes(shot.scene)) continue;
@@ -289,6 +290,7 @@ for (const device of DEVICES.filter(
             ipad: width / height < 1.6,
             index: i,
             count: SHOTS.length,
+            standalone: device.standalone,
           }),
         );
         await sheet.evaluate(() => document.fonts.ready);

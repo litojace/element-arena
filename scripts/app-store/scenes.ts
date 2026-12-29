@@ -50,6 +50,10 @@ export type Device = {
   viewport: { width: number; height: number };
   scale: 2 | 3;
   ipad?: boolean;
+  /** Left out of the default (App Store) run. */
+  onRequest?: boolean;
+  /** Its pictures are shown apart, not as one strip (compose.ts, Ctx). */
+  standalone?: boolean;
   inset: { left: number; right: number; bottom: number; top: number };
 };
 export const DEVICES: readonly Device[] = [
@@ -74,6 +78,16 @@ export const DEVICES: readonly Device[] = [
     scale: 2,
     ipad: true,
     inset: { left: 0, right: 0, bottom: 20, top: 0 },
+  },
+  // Google Play's phone set (docs/store/google-play/): 16:9, 736 x 414
+  // points, 2208 x 1242 pixels. Rendered only when DEVICES names it.
+  {
+    name: "play-phone",
+    viewport: { width: 736, height: 414 },
+    scale: 3,
+    onRequest: true,
+    standalone: true,
+    inset: { left: 0, right: 0, bottom: 0, top: 0 },
   },
 ];
 /**

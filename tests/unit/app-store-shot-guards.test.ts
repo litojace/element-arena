@@ -33,6 +33,13 @@ describe("clearOfSeams", () => {
       clearOfSeams(c, "a box", { x0: 10, x1: 200, y0: y - 50, y1: y + 50 }),
     ).toThrow(/overlaps the medallion on seam 1/);
   });
+  it("has no medallions to clear on a shot that stands alone (Google Play)", () => {
+    const c = { ...ipad(1), standalone: true };
+    const y = seamMedallion(c, 0).y;
+    expect(() =>
+      clearOfSeams(c, "a box", { x0: 10, x1: 200, y0: y - 50, y1: y + 50 }),
+    ).not.toThrow();
+  });
   it("passes a box in the middle of the shot", () => {
     const c = ipad(1);
     expect(() =>

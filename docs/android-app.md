@@ -418,89 +418,13 @@ signed AAB (or the next push to `main` that changes the game does).
 Before the first review, fill in **Grow users → Store presence** and **App
 content** (Policy → App content):
 
-### Store listing (draft for the owner to approve)
+### Store listing and App content
 
-Not published. Legal wording stays English; the rest follows the game's
-voice ([localization.md](localization.md), "English (en)").
-
-- **App name** (30 characters max): `TussleTails`
-- **Short description** (80 max):
-  `Cute critters, big fights. Duel, team up and raid with friends in 2v2 and more!`
-- **Full description** (4,000 max):
-
-  > Pick a critter. Throw hands. Look adorable doing it. 🐾
-  >
-  > TussleTails is a fast, cute arena brawler for your phone, in
-  > landscape with touch controls.
-  >
-  > ⚔️ 18 fighters, 9 elements: each with a basic attack, three skills and
-  > an ultimate that lights up the whole court.
-  > 🥊 Duels, 2v2 teams and free-for-all, against players or bots (Easy,
-  > Normal, Hard). Searching alone? Bots fill the empty seats.
-  > 🎲 Roulette: a random fighter for everyone, every round.
-  > 🐉 Co-op raids: 1 to 4 players against seven giant bosses.
-  > 🗼 The Spire: a 70-floor climb with your squad.
-  > 🌳 The Plaza: hang out, emote, play ball and grab daily gifts.
-  > 👗 Skins, pets, titles and frames, all earned with coins you win in
-  > the game.
-  >
-  > Free to play. No ads. Chat with care: messages are filtered, and you
-  > can report, block and mute. For ages 13 and up.
-
-- **Graphics:** the app icon 512 × 512 (`apps/client/public/icons/arena-512.png`
-  is the same art), a feature graphic 1024 × 500, and 2–8 phone
-  screenshots (landscape; the App Store script makes them:
-  [app-store-screenshots.md](app-store-screenshots.md)). Not made yet.
-- **Category:** Game → Action. **Contact email** and the **privacy policy**:
-  `https://play.tussletails.com/privacy.html`; website
-  `https://play.tussletails.com`.
-
-### App content (answers drafted from the iOS ones in ios-app.md)
-
-- **Privacy policy:** `https://play.tussletails.com/privacy.html`.
-- **Ads:** No.
-- **App access:** some features need an account → give Play's reviewers a
-  demo account (email and password) and say that _Battle an AI bot_ plays a
-  full match alone. The game server must be awake during review.
-- **Target audience and content:** 13 and over (the game's age gate refuses
-  under-13s: `age-gate.ts`). Not designed for children.
-- **Content rating** (the IARC questionnaire): category **Game**; cartoon
-  or fantasy violence (cute creatures fighting, no blood); **users can
-  interact** (party, room and nearby chat, messages between friends;
-  filtered, report, block and mute); no gambling, no real-money purchases
-  in this version; shares no location.
-- **Data safety:** collected, encrypted in transit, deleted on request (the
-  player card's Delete account), and not shared (Supabase, Render, Resend and
-  Cloudflare only work for the game):
-  - Personal info → **Email address** and **User IDs** (accounts), **Name**
-    (the player name): app functionality, account management;
-  - Photos and videos → **Photos** (a player's own avatar picture,
-    optional): app functionality;
-  - Messages → **Other in-app messages** (friends' messages, stored, the last
-    200 per pair; other chat is only in memory): app functionality;
-  - App activity → **Other user-generated content** (reports players send)
-    and **Other actions** (matches, progress): app functionality;
-  - App info and performance → **Diagnostics** (frame rates, phone model and
-    Android version in `arena-perf`, load times with the account in
-    `arena-load`, connection drops): app functionality, analytics.
-  - No location, contacts, payments, crash reports or advertising ID.
-    Check these against the privacy policy before sending: Google compares
-    them.
-- **Government apps, financial features, health, news:** No.
-- **Account deletion URL** (Play asks for one, next to deletion inside the
-  app): `https://tussletails.com/privacy/#deleting-your-account` names the
-  app, the steps in the game and the email for players who can't sign in. A
-  page of its own would be clearer to a reviewer (owner to approve the
-  wording: legal text).
-- **To settle first (legal wording, owner):**
-  - the privacy policy's first lines name the iPhone app only, and it says
-    the phone's model and system version are sent "in the iPhone app": the
-    Android app sends them too (`native.ts`, `loadDeviceInfo`);
-  - Google's
-    [user-generated content policy](https://support.google.com/googleplay/android-developer/answer/9876937)
-    asks that players accept the app's terms before they post (chat, player
-    pictures). The game has reporting, blocking and filters, but no terms of
-    use to accept.
+The drafts to approve and copy are in
+[store/google-play/](store/google-play/README.md): the store page with its
+pictures, every App content answer, and the message to the testers. They
+include two legal points to settle first (the privacy policy's Android
+wording, and terms of use for chat and pictures).
 
 ## Checklist for the S26 Ultra
 
@@ -545,5 +469,5 @@ What only a real phone can show. Note anything odd with a screenshot
 - **Sign in with Apple on Android** for players who made their account on
   iPhone: Forgot password covers them today; build the browser round trip?
 - **Notifications on Android** (Firebase, a key on Render).
-- **The store listing text** above, the feature graphic and screenshots,
-  and the account-deletion page's wording.
+- **The store page and App content drafts** in
+  [store/google-play/](store/google-play/README.md).

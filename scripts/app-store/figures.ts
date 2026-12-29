@@ -514,6 +514,15 @@ export const seamMedallion = (
   y: k % 2 ? c.height * 0.9 : c.height * 0.08,
   r: 15 * c.u,
 });
+/**
+ * The seams at this shot's two edges, 0-based: none at the strip's ends,
+ * and none for a shot that stands alone (a store that shows gaps between
+ * the pictures), which carries no medallions to keep clear of.
+ */
+const seamsBeside = (c: Ctx) =>
+  c.standalone
+    ? []
+    : [c.index - 1, c.index].filter((k) => k >= 0 && k <= c.count - 2);
 /** A box in this shot's px. */
 export type Box = { x0: number; x1: number; y0: number; y1: number };
 /** The box of a figure h tall with its feet at (x, y): the art's width either side, its height up. */
@@ -543,8 +552,7 @@ const shadowBox = (x: number, y: number, h: number): Box => {
  * nothing hides under one or covers one (owner's LEAD, 16 Dec).
  */
 export function clearOfSeams(c: Ctx, what: string, box: Box) {
-  for (const k of [c.index - 1, c.index]) {
-    if (k < 0 || k > c.count - 2) continue;
+  for (const k of seamsBeside(c)) {
     const m = seamMedallion(c, k);
     const mx = m.x - c.index * c.width;
     const near = {
@@ -598,7 +606,7 @@ function shadowOnFloor(
  */
 export function seamRoom(c: Ctx, side: "left" | "right", h: number) {
   const k = side === "left" ? c.index - 1 : c.index;
-  if (k < 0 || k > c.count - 2) return 0;
+  if (!seamsBeside(c).includes(k)) return 0;
   const m = seamMedallion(c, k);
   if (m.y < c.height / 2) return 0;
   return (m.r + 2 * c.u + 0.45 * h * c.u) / c.width;

@@ -69,6 +69,12 @@ export type Ctx = {
   /** Which shot of the strip, and how many. */
   index: number;
   count: number;
+  /**
+   * Shown on its own card, with a gap on either side (Google Play), not
+   * as a slice of the strip: no ribbon running off its edges and no half
+   * medallions.
+   */
+  standalone?: boolean;
 };
 export type Shot = {
   /** The scene that captures the real screen (scenes.ts). */
@@ -356,10 +362,11 @@ function token2(
 /**
  * The TUSSLETAILS wordmark (owner, 8 Dec), drawn inline so it uses the
  * page's Anton and Barlow (its tagline, the logo's own face); h in u.
+ * The tilted tagline runs a little past the viewBox, so it must not clip.
  */
 function logo(c: Ctx, o: { x: number; y: number; h: number }) {
   const h = o.h * c.u;
-  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};height:${px(h)};width:${px((h * 640) / 380)};z-index:11">${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg width="100%" height="100%" ')}</div>`;
+  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};height:${px(h)};width:${px((h * 640) / 380)};z-index:11">${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg width="100%" height="100%" overflow="visible" ')}</div>`;
 }
 
 /* ---------- the panorama ---------- */
@@ -416,6 +423,11 @@ function panorama(c: Ctx, colors: string[]) {
     pts.push(`${x.toFixed(0)},${y.toFixed(0)}`);
   }
   const line = `M${pts.join(" L")}`;
+  const ribbon = `<svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">
+        <path d="${line}" fill="none" stroke="${INK}" stroke-width="${4.2 * u}" stroke-linecap="round" opacity=".55"/>
+        <path d="${line}" fill="none" stroke="${GOLD}" stroke-width="${2.4 * u}" stroke-linecap="round" opacity=".8"/>
+        <path d="${line}" fill="none" stroke="${PAPER}" stroke-width="${0.7 * u}" stroke-linecap="round" stroke-dasharray="${3 * u} ${4 * u}" opacity=".9"/>
+      </svg>`;
   return `<div style="position:absolute;top:0;left:${px(-c.index * c.width)};width:${px(W)};height:${px(H)};z-index:0;
       background:
         radial-gradient(circle, ${INK}26 ${px(0.28 * u)}, transparent ${px(0.36 * u)}) 0 0 / ${px(1.4 * u)} ${px(1.4 * u)},
@@ -423,11 +435,7 @@ function panorama(c: Ctx, colors: string[]) {
         linear-gradient(180deg, transparent 40%, #00000030),
         linear-gradient(90deg, ${stops}),
         linear-gradient(90deg, ${darker});">
-      <svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">
-        <path d="${line}" fill="none" stroke="${INK}" stroke-width="${4.2 * u}" stroke-linecap="round" opacity=".55"/>
-        <path d="${line}" fill="none" stroke="${GOLD}" stroke-width="${2.4 * u}" stroke-linecap="round" opacity=".8"/>
-        <path d="${line}" fill="none" stroke="${PAPER}" stroke-width="${0.7 * u}" stroke-linecap="round" stroke-dasharray="${3 * u} ${4 * u}" opacity=".9"/>
-      </svg>${floor(c, { width: c.width * n })}</div>`;
+      ${c.standalone ? "" : ribbon}${floor(c, { width: c.width * n })}</div>`;
 }
 
 /**
@@ -697,7 +705,7 @@ const PLAZA_HEADLINE = {
 function plazaIphone(c: Ctx) {
   const pink = token("mode-ffa");
   return [
-    `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);z-index:1">`,
+    `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;${c.standalone ? "" : "-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);"}z-index:1">`,
     `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent);z-index:2"></div>`,
     // Chat down the left over the track, clear of the game's own buttons
     // and labels (TODAY, the PLAZA MAP board) and of every name tag: each
@@ -712,7 +720,13 @@ function plazaIphone(c: Ctx) {
     }),
     // Hearts over the grass and trees, clear of the paving the pigeons
     // walk.
-    token2(c, "heart", { x: 0.355, y: 0.6, s: 7, rot: -12, fill: pink }),
+    token2(c, "heart", {
+      x: c.standalone ? 0.378 : 0.355,
+      y: 0.6,
+      s: 7,
+      rot: -12,
+      fill: pink,
+    }),
     token2(c, "heart", { x: 0.965, y: 0.49, s: 10, rot: 14, fill: pink }),
     // Right of the PLAZA MAP board, between two lamp posts (the one
     // behind ends above its head, the one in front clears its paw), so no
@@ -768,7 +782,7 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.48 : 0.44;
       const sy = c.ipad ? 0.47 : 0.52;
       return [
-        `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%, #000 96%, transparent 100%);z-index:1">`,
+        `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%, #000 ${c.standalone ? "100%" : "96%, transparent 100%"});z-index:1">`,
         floor(c, { z: 1, soft: true }),
         // The danger zone on the arena floor, under the boss.
         `<div style="position:absolute;left:${px((c.ipad ? 0.63 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
@@ -795,7 +809,8 @@ export const SHOTS: Shot[] = [
         headline(c, {
           text: "Squad up.\nBoss down.",
           kicker: "Co-op raids · 1–4 players",
-          x: c.ipad ? 0.04 : 0.215,
+          // Right of the wordmark (24 u tall, so 40.4 u wide) at any width.
+          x: c.ipad ? 0.04 : 0.025 + (41.3 * c.u) / c.width,
           y: c.ipad ? 0.19 : 0.06,
           size: c.ipad ? 8 : 9.5,
         }),
@@ -819,8 +834,8 @@ export const SHOTS: Shot[] = [
       const y = c.ipad ? 0.2 : 0.17;
       const seam = `polygon(58% 0, 52% 38%, 57% 40%, 46% 100%, 100% 100%, 100% 0)`;
       return [
-        `<div style="position:absolute;inset:0;background:linear-gradient(135deg, ${token("el-fire")}, color-mix(in srgb, ${token("el-fire")} 60%, ${INK}));-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 12%);z-index:1"></div>`,
-        `<div style="position:absolute;inset:0;clip-path:${seam};background:linear-gradient(135deg, ${token("el-water")}, color-mix(in srgb, ${token("el-water")} 55%, ${INK}));-webkit-mask-image:linear-gradient(270deg, transparent 0, #000 12%);z-index:1"></div>`,
+        `<div style="position:absolute;inset:0;background:linear-gradient(135deg, ${token("el-fire")}, color-mix(in srgb, ${token("el-fire")} 60%, ${INK}));${c.standalone ? "" : "-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 12%);"}z-index:1"></div>`,
+        `<div style="position:absolute;inset:0;clip-path:${seam};background:linear-gradient(135deg, ${token("el-water")}, color-mix(in srgb, ${token("el-water")} 55%, ${INK}));${c.standalone ? "" : "-webkit-mask-image:linear-gradient(270deg, transparent 0, #000 12%);"}z-index:1"></div>`,
         floor(c, { z: 1 }),
         // The lightning seam.
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
@@ -985,8 +1000,9 @@ export const SHOTS: Shot[] = [
       // The red duo's anchor, and its spot, stand clear of the seam's
       // medallion (seamRoom measures a figure's half width as 0.45 h).
       const pangroveH = c.ipad ? 20 : 36;
-      const pangroveX =
-        1 - seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45));
+      const pangroveX = c.standalone
+        ? 0.87
+        : 1 - seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45));
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
         disc(c.ipad ? 0.125 : 0.12, blue),
@@ -1291,7 +1307,9 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.43 : 0.36;
       const spots = c.ipad
         ? [0.075, 0.22, 0.405, 0.555]
-        : [0.085, 0.225, 0.395, 0.545];
+        : c.standalone
+          ? [0.115, 0.345, 0.6, 0.85]
+          : [0.085, 0.225, 0.395, 0.545];
       return [
         screen(c, { x: 1 - w - 0.035, y: c.ipad ? 0.12 : 0.1, w, tilt: 3 }),
         ...skins.map(({ skin, label, rarity, act }, i) => {
@@ -1530,7 +1548,10 @@ const ROULETTE_SPIN: (Pick<
 /** One upload: the panorama slice, then the shot's own composition. */
 export function page(c: Ctx) {
   startShot(c);
-  const colors = SHOTS.map((s) => s.color);
+  // A shot that stands alone keeps its own colour to both edges.
+  const colors = SHOTS.map((s) =>
+    c.standalone ? SHOTS[c.index].color : s.color,
+  );
   const shot = SHOTS[c.index].compose(c);
   finishShot(c);
   return `<!doctype html><meta charset="utf-8"><style>
@@ -1538,5 +1559,5 @@ export function page(c: Ctx) {
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
     body { position: relative; }
     img { display: block; }
-  </style>${panorama(c, colors)}${shot}${seamMedallions(c)}`;
+  </style>${panorama(c, colors)}${shot}${c.standalone ? "" : seamMedallions(c)}`;
 }

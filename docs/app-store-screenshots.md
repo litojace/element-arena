@@ -40,6 +40,12 @@ to iterate on the design in seconds. Upload the files in their numbered order: t
 one people see first, in search results and on the product page. Sizes and
 rules: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications).
 
+**Google Play's phone set** (`DEVICES=play-phone`, 2208 × 1242, 16:9) is
+drawn only when asked for. Play shows each picture on its own card, so its
+shots stand alone (`standalone` in `compose.ts`): one color to both edges, no
+ribbon and no half medallions. The pictures and texts:
+[store/google-play/store-page.md](store/google-play/store-page.md).
+
 ## The screenshots
 
 In upload order; the first is the hook. Headlines are in the game's English

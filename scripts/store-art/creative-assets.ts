@@ -6,6 +6,7 @@
  *
  *   npx tsx scripts/store-art/creative-assets.ts            # v8: header and search
  *   npx tsx scripts/store-art/creative-assets.ts header     # one
+ *   npx tsx scripts/store-art/creative-assets.ts play-feature   # Google Play
  *   GUIDES=1 ...  draws Apple's art safe area over each, to check
  *
  * Sizes and art safe areas are Apple's (developer.apple.com, "Creative
@@ -32,8 +33,10 @@ export type Format = {
   name: string;
   width: number;
   height: number;
-  /** Apple's art safe area for this placement, in pixels. */
+  /** Where the key characters go, in pixels: Apple's art safe area; for other stores, one we chose. */
   safe: Rect;
+  /** Drawn only when named on the command line, not with Apple's set. */
+  onRequest?: boolean;
 };
 
 export const FORMATS: Format[] = [
@@ -57,6 +60,15 @@ export const FORMATS: Format[] = [
     width: 3840,
     height: 2560,
     safe: { x: 836, y: 765, w: 2168, h: 1030 },
+  },
+  {
+    // Google Play's feature graphic (docs/store/google-play.md). It is shown
+    // small, so the singers fill more of it than of Apple's header.
+    name: "play-feature",
+    width: 1024,
+    height: 500,
+    safe: { x: 192, y: 153, w: 640, h: 235 },
+    onRequest: true,
   },
 ];
 
@@ -416,7 +428,7 @@ async function main() {
     const v8 = isV8(a);
     if (!v1 && !v7 && !v8) useScene(a);
     for (const f of FORMATS) {
-      if (only.length && !only.includes(f.name)) continue;
+      if (only.length ? !only.includes(f.name) : f.onRequest) continue;
       if (a !== "v1" && a !== "v2" && f.name === "universal") continue;
       const page = await browser.newPage({
         viewport: { width: f.width, height: f.height },
