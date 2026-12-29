@@ -277,6 +277,12 @@
   :root[data-ui="poster"] .ww-core .wm-disc {
     border-width: 3px;
   }
+  /* The lock stands clear of the note's tag. */
+  :root[data-ui="poster"] .ww-core .wm-lock svg {
+    width: 20px;
+    height: 20px;
+    translate: -4px -5px;
+  }
   :root[data-ui="poster"] .ww-core .wm-mark.is-start {
     transform: translate(-50%, -50%);
   }
