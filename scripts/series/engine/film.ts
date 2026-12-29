@@ -49,7 +49,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   await loadFonts(fonts);
   const { script, parts } = film.episode;
   const studio = await createStudio(script.cast, script.faces, script.looks);
-  studio.tails = await createTails(script.cast.filter(hasTail));
+  studio.tails = await createTails(script.cast.filter(hasTail), script.looks);
   const { canvas, c, figures } = studio;
   const opened = new Map<number, Promise<ScenePicture>>();
   const sceneOf = (index: number) => {

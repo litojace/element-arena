@@ -26,7 +26,8 @@ import {
   opensTorso,
 } from "./front-arms";
 import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
-import { drawsTorso, layArm, onItsTorso } from "./lay-arm";
+import { drawsTorso, layArm } from "./lay-arm";
+import { onItsTorso, wearsCoat } from "./on-its-torso";
 import { EARS, laySpreadEars } from "./lay-parts";
 import { liesWhen, type DrawnLimb } from "./limb-roots";
 import { onTorso } from "./on-torso";
@@ -92,7 +93,10 @@ export const armsOnTop = (studio: Studio, p: Placed) =>
 /** An arm where its body has it, and noted down for check-arms.mts. */
 function drawWhole(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
   const bent = layArm(studio, arms, p, pose, {
-      crook: studio.figures.torsoIsOpen(p.id) && foldsIn(pose),
+      crook:
+        studio.figures.torsoIsOpen(p.id) &&
+        foldsIn(pose) &&
+        !wearsCoat(studio, p),
     }),
     overBody = onItsTorso(studio, p, pose);
   studio.armsDrawn.push({ ...bent, arm: pose.arm });
@@ -156,7 +160,7 @@ function drawAhead(
 /** From the side, the near arm on its bones, over the scarf's end that hangs on
  *  its chest: its shoulder is under the scarf's band, whose edge stays whole. */
 function drawOverScarf(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
-  if (!wearsScarf(p.id as Armed)) return;
+  if (!wearsScarf(studio, p.id as Armed)) return;
   const { c, figures } = studio,
     [a, b] = SCARF_BAND.map((at) =>
       placeOf(studio, p, onTorso(figures, p.id, at)),
@@ -221,7 +225,7 @@ function drawHugOverScarf(
   hugs: Draw,
   { forearms, near }: Record<"forearms" | "near", readonly ArmPose[]>,
 ) {
-  if (!wearsScarf(p.id as Armed)) return;
+  if (!wearsScarf(studio, p.id as Armed)) return;
   drawWithin(studio.c, hugs, drawsScarf(studio, p));
   // (Masked by the bag alone: the scarf's edge would leave a hairline.)
   for (const pose of forearms)
@@ -270,9 +274,13 @@ function armLiesOver(studio: Studio, p: Placed, at: Point) {
     );
   });
 }
+/** The near one is over its body, but under the hem of a coat; one who sits has
+ *  that hem under it. */
+const legIsOver = (studio: Studio, p: Placed, { near, seated }: LegPose) =>
+  !!near && (!!seated || !wearsCoat(studio, p));
 function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
   const { long, ...bent } = bendLeg(studio, p, pose),
-    overBody = !!pose.near,
+    overBody = legIsOver(studio, p, pose),
     lies = liesWhen(overBody);
   const { who, from: hip, size } = bent;
   if (pose.seated && pose.toes !== "up") {
@@ -437,7 +445,9 @@ function drawBody(
   };
   const near = own.filter((pose) => onItsTorso(studio, p, pose)),
     fromUs = figures.facing(p.id) === "down",
-    before = own.filter((pose) => fromUs && foldsIn(pose));
+    before = own.filter(
+      (pose) => fromUs && foldsIn(pose) && !near.includes(pose),
+    );
   /** Pyranda's rig has its arms over its body; the film's never are. */
   const rankOf = (pose: ArmPose) => {
     if (near.includes(pose)) return torso + 0.75;
@@ -453,6 +463,12 @@ function drawBody(
         if (hugs && near.includes(pose))
           inkOver(studio, arms, p, pose, wider(hugs));
       },
+    })),
+    // (From the front a sleeve that is open into its coat goes past that coat's
+    // edge at the shoulder: there it is whole, from under it.)
+    ...(fromUs ? near : []).map((pose) => ({
+      at: torso - 0.4,
+      draw: () => void layArm(studio, arms, p, pose, { inked: true }),
     })),
     ...before.map((pose) => ({
       // (The legs of one who sits are before its torso, and under its arms.)
@@ -474,7 +490,7 @@ function drawBody(
     ...(hugs ? [{ at: torso + 0.7, draw: () => hugs(studio.c) }] : []),
     // The far leg under the torso; the near one on it, under the near arm.
     ...legs.map((pose) => ({
-      at: torso + (pose.near ? 0.5 : -0.5),
+      at: torso + (legIsOver(studio, p, pose) ? 0.5 : pose.near ? -0.3 : -0.5),
       draw: () => drawLeg(studio, p, pose),
     })),
   ];

@@ -7,6 +7,7 @@ import { drawBentLeg } from "../props/leg";
 import { drawBuiltArm } from "../props/built-arm";
 import { RESTING, type Armed } from "./resting";
 import { withClosedPaws } from "./closed-paws";
+import { BONES } from "./skeleton";
 
 /** Points a rig unit. */
 const FINE = 20,
@@ -76,7 +77,8 @@ export async function measurePaws() {
       return { c, end: at(long).y };
     };
     const leg = film("leg", 7.3),
-      arm = film("arm", 12),
+      // (As long as its own, so that what it wears on its wrist is there.)
+      arm = film("arm", (BONES[who].upper + BONES[who].fore) / 2),
       mid = SIDE / 2;
     const ink = (r: number, g: number, b: number) => {
       const [R, G, B] = leg.c.getImageData(mid, leg.end + 20, 1, 1).data;

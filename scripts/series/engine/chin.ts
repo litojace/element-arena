@@ -17,7 +17,8 @@ export function drawChinOverScarf(
   order: readonly Part[],
 ) {
   const { c, figures } = studio;
-  if (!wearsScarf(p.id as Armed) || figures.facing(p.id) === "up") return;
+  if (!wearsScarf(studio, p.id as Armed) || figures.facing(p.id) === "up")
+    return;
   const drawsOnly =
     (parts: readonly Part[]) => (on: CanvasRenderingContext2D) => {
       figures.drawOnly(parts, { asPosed: true });

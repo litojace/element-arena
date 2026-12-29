@@ -20,6 +20,7 @@ export const BONES: Record<
   pyranda: { upper: 16.4, fore: 16.2, half: 7.2 },
   mossloth: { upper: 19, fore: 21, half: 8.2 },
   cindrake: { upper: 17.4, fore: 17.6, half: 7.2 },
+  coilemur: { upper: 17.8, fore: 19.4, half: 6.9 },
 };
 /**
  * The shoulder's joint. From the front it is where the game's own arm comes out

@@ -7,6 +7,7 @@ import type { Facing } from "../../../apps/client/src/animation/controller";
 import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
+import type { Looks } from "./looks";
 import { put, type Picture } from "./paint";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
@@ -101,8 +102,9 @@ export interface Tails {
 }
 export async function createTails(
   cast: readonly CharacterId[],
+  looks?: Looks,
 ): Promise<Tails> {
-  const artOf = await paintTails(cast),
+  const artOf = await paintTails(cast, looks),
     bend = createBender(),
     drawn: DrawnTail[] = [];
 

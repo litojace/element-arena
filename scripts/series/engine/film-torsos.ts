@@ -8,7 +8,7 @@ import type { RigAsset } from "../../../apps/client/src/animation/assets";
 import { BELLY_LINE } from "../props/torso-edge";
 
 const SVG = "data:image/svg+xml;base64,";
-const FROM_US = /^rig-(voltkit|pyranda|mossloth|cindrake)-down-body$/;
+const FROM_US = /^rig-(voltkit|pyranda|mossloth|cindrake|coilemur)-down-body$/;
 const HELD = /<g data-held="1">.*?<\/g>/s;
 /** The outline alone, however the game leaves it: round the whole torso; or
  *  open at the shoulders, with its two ends thinned to nothing. Cindrake's goes

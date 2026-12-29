@@ -26,6 +26,7 @@ const SHOULDER: Record<Armed, Curve> = {
   pyranda: ROUND,
   mossloth: ROUND,
   cindrake: [{ x: 117.6, y: 114.6 }, { x: 123.6, y: 119.6 }, ROUND[2]],
+  coilemur: ROUND,
 };
 /** Along it, 0 to 1 the shoulder and on to 2 the flank: where the line round
  *  the belly ends in the film's torsos. */
@@ -37,6 +38,7 @@ const TIP: Record<Armed, number> = {
   mossloth: 0.74,
   // (As high as theirs, on a shorter curve.)
   cindrake: 0.54,
+  coilemur: 0.74,
 };
 const at = (who: Armed, k: number): Point =>
   k < 1 ? curveAt(...SHOULDER[who], k) : curveAt(...FLANK, k - 1);

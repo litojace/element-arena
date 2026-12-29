@@ -5,6 +5,7 @@
 import { mixHex } from "../../../apps/client/src/champion-markings";
 import { furOf } from "../../../apps/client/src/champion-redesign/plush/base";
 import { cindrakePolished } from "../../../apps/client/src/champion-redesign/plush/cindrake";
+import { coilemurPolished } from "../../../apps/client/src/champion-redesign/plush/coilemur";
 import { mosslothPolished } from "../../../apps/client/src/champion-redesign/plush/mossloth";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
@@ -29,6 +30,7 @@ export type LimbKind = "arm" | "leg";
 const voltkit = furOf(voltkitPolished.palette!, 0.3),
   mossloth = furOf(mosslothPolished.palette!, 0.26),
   cindrake = furOf(cindrakePolished.palette!, 0.3),
+  coilemur = furOf(coilemurPolished.palette!, 0.4),
   { dark, light, mid } = pyrandaPolished.palette!;
 /** Pyranda's dark socks, as its drawing mixes them (plush/pyranda.ts). */
 const sock = {
@@ -118,6 +120,26 @@ export const LIMB_FURS: Record<Armed, Record<LimbKind, LimbFur>> = {
       ink: cindrake.ink,
     },
   },
+  coilemur: {
+    arm: {
+      root: coilemur.coat,
+      shade: coilemur.deep,
+      thigh: "#c9cad4",
+      middle: coilemur.coat,
+      tip: mixHex(coilemur.lit, coilemur.coat, 0.45),
+      sole: coilemur.mid,
+      ink: coilemur.ink,
+    },
+    leg: {
+      root: coilemur.mid,
+      shade: coilemur.deep,
+      thigh: "#c9cad4",
+      middle: coilemur.coat,
+      tip: coilemur.coat,
+      sole: coilemur.mid,
+      ink: coilemur.ink,
+    },
+  },
 };
 
 /** Where a shoulder is on a body: on its side, or on the picture's left or
@@ -150,6 +172,10 @@ export const SHOULDER_FURS: Record<
     left: ["#e1683f", "#ea7f55", "#f09064", "#f79e70"],
     right: ["#de623a", "#e86a40", "#ef7046", "#f5774a"],
   },
+  coilemur: {
+    left: ["#a3a3b5", "#b8b7c3", "#c8c5cc", "#d5d1d5"],
+    right: ["#9b9cb3", "#a7a8bc", "#b0b0c2", "#b8b8c8"],
+  },
 };
 
 /** And down the body of one who sits, round the near hip. */
@@ -159,4 +185,5 @@ export const HIP_FURS: Record<Armed, readonly [string, string, string]> = {
   pyranda: ["#ee986e", "#ea8759", "#e6743f"],
   mossloth: ["#d4bf9b", "#cbb38c", "#c4a980"],
   cindrake: ["#fa996b", "#f98558", "#f87245"],
+  coilemur: ["#d5d2d7", "#c7c6d1", "#b5b6c9"],
 };

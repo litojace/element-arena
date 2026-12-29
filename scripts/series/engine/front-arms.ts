@@ -11,6 +11,7 @@ import { LIMB_FURS } from "../props/furs";
 import { drawFadingIn, runOf } from "../props/polyline";
 import { bendArm, type ArmPart, type ArmPose } from "./arms";
 import { layArm } from "./lay-arm";
+import { wearsCoat } from "./on-its-torso";
 import type { Armed } from "./resting";
 import { liesBefore } from "./skeleton";
 import type { Placed } from "./stage";
@@ -34,7 +35,8 @@ export function drawTorsoSides(
   p: Placed,
   c = studio.c,
 ) {
-  if (!studio.figures.torsoIsOpen(p.id)) return;
+  // (A coat has its own, drawn on it.)
+  if (!studio.figures.torsoIsOpen(p.id) || wearsCoat(studio, p)) return;
   const pen = {
     ink: LIMB_FURS[p.id as Armed].arm.ink,
     wide: CHAMPION_OUTLINE * BODY_ART_IN_RIG * studio.sizeOf(p),

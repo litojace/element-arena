@@ -248,7 +248,9 @@ export async function measureBuild(
       torso = partOf(p, "body"),
       head = partOf(p, "head"),
       bag = p.holds && picture(p, drawsBag),
-      scarf = wearsScarf(p.id as Armed) ? partOf(p, "scarf") : undefined;
+      scarf = wearsScarf(studio, p.id as Armed)
+        ? partOf(p, "scarf")
+        : undefined;
     it.scarfOverChin = scarfOverChin(studio, p, whole);
     const middle = placeOf(studio, p, figures.torso(p.id).bottom).x;
     /** What of its own may lie over a far arm that lies over nothing. */

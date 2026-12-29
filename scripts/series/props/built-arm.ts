@@ -12,6 +12,7 @@ import { BONES } from "../engine/skeleton";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import {
   edgeOf,
+  foreEdge,
   forearm,
   middleOf,
   roundPaw,
@@ -23,7 +24,9 @@ import { crookOf } from "./crook";
 import { LIMB_FURS, type ShoulderAt } from "./furs";
 import { drawClaws, drawCreases, drawTufts } from "./paw-marks";
 import { drawFadingIn, part, pathOf, runOf } from "./polyline";
+import { drawWristCoils } from "./wrist-coils";
 import { layFur, type Lies } from "./limb-fur";
+import { drawSleeve, drawSleevesShade, type Sleeve } from "./sleeve";
 
 export interface BuiltArm extends BentArm {
   lies: Lies;
@@ -42,6 +45,8 @@ export interface BuiltArm extends BentArm {
   bare?: boolean;
   /** Its whole line, up to the shoulder too: over what is not its own fur. */
   inked?: boolean;
+  /** Of the coat it wears: the arm comes out of it. */
+  sleeve?: Sleeve;
 }
 /** So far behind its joint a hidden shoulder goes on, under the torso; and an
  *  open one, on it. */
@@ -56,10 +61,13 @@ const OPEN: Record<Armed, { inside: number; outside: number; thins: number }> =
     pyranda: BARE,
     mossloth: BARE,
     cindrake: BARE,
+    coilemur: BARE,
   };
 /** How far down its forearm Cindrake's bracer is: clear of the bent elbow, and of
  *  the paw's creases. */
 const BRACER_AT = 0.42;
+/** And Coilemur's copper coils. */
+const COILS_AT = 0.44;
 /** Steps of one length along its middle: the fur's tones go by them. */
 const STEPS = 40;
 function evenly(line: readonly Point[]): Point[] {
@@ -77,6 +85,15 @@ function evenly(line: readonly Point[]): Point[] {
 /** Wide enough for a crook's corner too; all of it is clipped to its shape. */
 const FUR_WIDE = 2.7;
 
+/** What a sleeve may show of an arm: from the elbow down one edge, round the
+ *  paw and back up. */
+function outOfSleeve(arm: Jointed): Point[] {
+  const [inner, outer] = (["inner", "outer"] as const).map((side) => {
+    const edge = foreEdge(arm, side);
+    return Array.from({ length: 13 }, (_, i) => edge.at((edge.long * i) / 12));
+  });
+  return [...inner, ...roundPaw(arm), ...outer.reverse()];
+}
 export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
   const { who, size, lies, only } = arm,
     unit = size * BODY_ART_IN_RIG,
@@ -131,10 +148,30 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     c.lineJoin = c.lineCap = "round";
     c.stroke(pathOf(line));
   };
+  /** Its forearm, out of a sleeve that hides the rest. */
+  const drawSleeved = (sleeve: Sleeve) => {
+    const line = outOfSleeve(jointed),
+      shape = pathOf(line);
+    if (claws) onForearm(1, () => drawClaws(c, fur, arm.curls));
+    c.save();
+    c.clip(shape);
+    layFur(c, middle, half * FUR_WIDE, { fur, lies: "behind", joint: 0 });
+    if (claws) drawTufts(c, fur, jointed);
+    else onForearm(1, () => drawCreases(c, fur, half));
+    c.restore();
+    drawSleevesShade(c, jointed, fur.shade, shape);
+    ink(line);
+    drawSleeve(c, jointed, sleeve, {
+      lies: solid ? "behind" : lies,
+      root: runsOn,
+      ink: fur.ink,
+    });
+  };
   c.save();
   c.translate(arm.from.x, arm.from.y);
   c.scale(unit, unit);
-  if (only === "flank" && crook) drawFadingIn(c, crook.below, 0, pen);
+  if (arm.sleeve) drawSleeved(arm.sleeve);
+  else if (only === "flank" && crook) drawFadingIn(c, crook.below, 0, pen);
   else if (only === "crook" && crook) {
     inFur(pathOf(crook.corner));
     drawFadingIn(c, crook.line, crook.thins, pen);
@@ -162,6 +199,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
       ]);
     else ink(shape);
     if (who === "cindrake") onForearm(BRACER_AT, () => drawBracer(c, fur.ink));
+    if (who === "coilemur") onForearm(COILS_AT, () => drawWristCoils(c));
   }
   c.restore();
 }

@@ -10,5 +10,6 @@ export const RESTING = {
   pyranda: { long: 15.6, wide: 7.4 },
   mossloth: { long: 19.5, wide: 7.6 },
   cindrake: { long: 16.9, wide: 7.3 },
+  coilemur: { long: 18.4, wide: 6.6 },
 } as const satisfies Partial<Record<CharacterId, object>>;
 export type Armed = keyof typeof RESTING;

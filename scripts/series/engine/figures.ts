@@ -277,6 +277,8 @@ export async function createFigures(
   let shown = 0;
   return {
     canvas: game.canvas,
+    /** The costume it wears in this film, if any. */
+    lookOf: (id: CharacterId) => looks?.[id],
     /** Where a figure's cell is on the canvas. */
     cellOf: (id: CharacterId) => ({
       x: cast.indexOf(id) * CELL.width,

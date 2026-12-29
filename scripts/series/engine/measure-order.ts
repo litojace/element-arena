@@ -22,7 +22,8 @@ import {
 import { bendArm, type ArmPose, type BentArm, type Point } from "./arms";
 import type { Built } from "./construction";
 import { armsOnTop, drawArmsOver, drawFigure, drawLegs } from "./figure";
-import { layArm, onItsTorso } from "./lay-arm";
+import { layArm } from "./lay-arm";
+import { onItsTorso } from "./on-its-torso";
 import { drawHeld, hugged } from "./holding";
 import { wearsScarf } from "./past-the-shoulder";
 import type { Placed } from "./stage";
@@ -182,7 +183,7 @@ export async function measureOrder(
       );
       const bag = p.holds && picture(p, () => drawWhatItHolds(p)),
         scarf =
-          wearsScarf(arm.who) &&
+          wearsScarf(studio, arm.who) &&
           picture(p, () => {
             figures.drawOnly(["scarf"], { asPosed: true });
             studio.drawCell(p);

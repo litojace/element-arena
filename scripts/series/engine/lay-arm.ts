@@ -1,19 +1,13 @@
 /** One arm the scene bends, laid on the picture: alone, nothing noted down. */
-import { isAcross } from "./across";
 import type { Arms } from "../props/arms";
 import type { BuiltArm } from "../props/built-arm";
 import { bendArm, type ArmPart, type ArmPose } from "./arms";
 import { liesWhen } from "./limb-roots";
+import { onItsTorso } from "./on-its-torso";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
 import { torsoSide } from "./torso-side";
 
-/** Whether an arm lies on its own torso: from the side the near one does,
- *  from the front and from behind none. */
-export function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
-  if (pose.layer === "behind") return false;
-  return !isAcross(figures.facing(p.id)) && pose.arm === "armR";
-}
 /** Its body alone, for the root of a limb that grows out of it. */
 export const drawsTorso =
   (studio: Studio, p: Placed) => (on: CanvasRenderingContext2D) => {
@@ -47,6 +41,7 @@ export function layArm(
   arms.draw(on, bent, {
     ...{ nut: only ? undefined : pose.nut, inked, only },
     ...{ at: bent.at, lean: bent.lean },
+    sleeve: studio.figures.lookOf(p.id)?.sleeve,
     lies: liesWhen(onItsTorso(studio, p, pose)),
     side: crook ? torsoSide(studio, p, pose.arm) : undefined,
     far: bent.at === "side" && pose.arm === "armL",

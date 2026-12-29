@@ -16,7 +16,11 @@ import { clamp, mix } from "./time";
 /** Where that band ends from the side, from the shoulder's joint down, in rig
  *  units. */
 const BAND: Partial<Record<Armed, number>> = { voltkit: 0.8 };
-export const wearsScarf = (who: Armed) => BAND[who] !== undefined;
+/** (Under a coat it has none.) */
+const bandOf = ({ figures }: Studio, who: Armed) =>
+  figures.lookOf(who)?.sleeve ? undefined : BAND[who];
+export const wearsScarf = (studio: Studio, who: Armed) =>
+  bandOf(studio, who) !== undefined;
 /** Beyond any picture, in rig units. */
 const FAR = 400;
 
@@ -67,7 +71,7 @@ export function bandsEdge(
 ): Edge | undefined {
   const { figures } = studio,
     facing = figures.facing(p.id),
-    band = facing === "down" ? undefined : BAND[who];
+    band = facing === "down" ? undefined : bandOf(studio, who);
   if (band === undefined) return undefined;
   const lean = figures.joint(p.id, "body").turn + (p.turn ?? 0),
     down = { x: -Math.sin(lean), y: Math.cos(lean) },

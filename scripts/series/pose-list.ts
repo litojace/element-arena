@@ -62,6 +62,7 @@ export function entriesOf(id: Armed): Entry[] {
       scene("raps", "Gõ vào thùng", "right", both(aside.farHangs, aside.raps)),
     ],
     cindrake: [],
+    coilemur: [],
   };
   const own = { own: true, empty: false };
   return [

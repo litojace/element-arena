@@ -4,7 +4,7 @@
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { along, liesOver, paintsAlone, type Look } from "./alone";
 import { bendArm, placeOf, type ArmPose } from "./arms";
-import { onItsTorso } from "./lay-arm";
+import { onItsTorso } from "./on-its-torso";
 import { raisedUnderBand, wearsScarf } from "./past-the-shoulder";
 import type { Armed } from "./resting";
 import type { Placed } from "./stage";
@@ -24,7 +24,8 @@ const partOf = (studio: Studio, p: Placed, part: Part) =>
  *  the figure as it is drawn. */
 export function scarfOverChin(studio: Studio, p: Placed, whole: Look): number {
   const { figures } = studio;
-  if (!wearsScarf(p.id as Armed) || figures.facing(p.id) === "up") return 0;
+  if (!wearsScarf(studio, p.id as Armed) || figures.facing(p.id) === "up")
+    return 0;
   const scarf = partOf(studio, p, "scarf"),
     head = partOf(studio, p, "head"),
     neck = placeOf(studio, p, figures.joint(p.id, "head")),

@@ -4,11 +4,11 @@
  */
 import type { CharacterId } from "@arena/shared";
 import {
-  rigAssets,
   rigKey,
   type RigAsset,
 } from "../../../apps/client/src/animation/assets";
 import type { Facing } from "../../../apps/client/src/animation/controller";
+import type { SkinLook } from "../../../apps/client/src/creature-design";
 import {
   framed,
   unframed,
@@ -24,6 +24,7 @@ import {
   VOLTKIT_TAIL_BEHIND,
 } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { drawingOf, mirrored } from "./drawn-on";
+import { partsInLook, type Looks } from "./looks";
 import { rasterize, type Picture } from "./paint";
 import { chainOf, type Spine, type Station } from "./tail-chain";
 
@@ -85,6 +86,10 @@ const UNFRAME = (() => {
 /** What joins a tail from behind to the back, right under its length and right
  *  over it: a shade, and its two edges running out. */
 const JOINED_BY = { under: 1, over: 2 } as const;
+/** Through a costume: a shade and what is dark of the opening under it, and
+ *  that opening's bound edge over it (plush/tail-openings.ts). */
+const LET_OUT_BY = { under: 2, over: 1 } as const;
+const isOpening = (it?: Element) => it?.getAttribute("data-air") === "1";
 
 /** Where the game's rig has a part's joint: picture units from (100, 130), its
  *  own scale 0.5 (animation/assets.ts). */
@@ -112,10 +117,11 @@ function takenApart(key: string, drawing: string, joins: boolean) {
       !!it.getAttribute("fill")?.startsWith("url("),
     length = all.slice(at - 1, at + 2),
     others = all.filter((it) => !length.includes(it)),
+    by = isOpening(all[at + 2]) ? LET_OUT_BY : JOINED_BY,
     joining = joins
       ? [
-          ...all.slice(at - 1 - JOINED_BY.under, at - 1),
-          ...all.slice(at + 2, at + 2 + JOINED_BY.over),
+          ...all.slice(at - 1 - by.under, at - 1),
+          ...all.slice(at + 2, at + 2 + by.over),
         ]
       : [];
   const only = (wanted: readonly Element[]) => {
@@ -136,11 +142,12 @@ async function paintTail(
   id: CharacterId,
   facing: Facing,
   { front, side, behind, tip }: Tailed,
+  look?: SkinLook,
 ): Promise<TailArt> {
   // (To the right is the left's, mirrored by the game.)
   const view = facing === "right" ? "left" : facing,
     key = rigKey(id, view, "tail"),
-    asset = rigAssets(id, null).find((it) => it.key === key);
+    asset = partsInLook(id, look).find((it) => it.key === key);
   if (!asset) throw new Error(`${key}: the game has no such tail`);
   const fromBack = view === "up" ? behind : undefined,
     spine = fromBack?.spine ?? (view === "left" ? side : front),
@@ -171,14 +178,17 @@ async function paintTail(
 }
 
 /** The tails of those who have one, from every side. */
-export async function paintTails(cast: readonly CharacterId[]) {
+export async function paintTails(cast: readonly CharacterId[], looks?: Looks) {
   const painted = new Map<string, TailArt>();
   await Promise.all(
     cast.flatMap((id) => {
       const tailed = TAILED[id];
       return tailed
         ? (["down", "left", "right", "up"] as const).map(async (facing) =>
-            painted.set(`${id} ${facing}`, await paintTail(id, facing, tailed)),
+            painted.set(
+              `${id} ${facing}`,
+              await paintTail(id, facing, tailed, looks?.[id]),
+            ),
           )
         : [];
     }),

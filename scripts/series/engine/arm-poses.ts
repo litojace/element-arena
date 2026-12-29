@@ -114,6 +114,7 @@ const POSES: Record<Armed, Poses> = {
   pyranda: SHARED,
   mossloth: CLAWED,
   cindrake: SLOPED,
+  coilemur: SHARED,
 };
 /** Those of one champion. */
 export const posesOf = (who: Armed): Poses => POSES[who];

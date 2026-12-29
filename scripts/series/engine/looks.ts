@@ -21,9 +21,16 @@ import type { Facing } from "../../../apps/client/src/animation/controller";
 import { emptyArt } from "../../../apps/client/src/animation/empty-art";
 import type { ToldFace } from "../../../apps/client/src/art/story-faces";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
+import type { Sleeve } from "../props/sleeve";
 
+/** One costume of the game, and what a film must know of it to draw on. */
+export interface Worn extends SkinLook {
+  /** It has a coat on: an arm the scene bends is in this sleeve, legs come out
+   *  from under its hem, and its side is the coat's. */
+  sleeve?: Sleeve;
+}
 /** What each of the cast wears all film long; who is not in it, its own. */
-export type Looks = Partial<Record<CharacterId, SkinLook>>;
+export type Looks = Partial<Record<CharacterId, Worn>>;
 
 const VIEWS: readonly Facing[] = ["up", "down", "left", "right"];
 /** A second, glowing picture over a part: no costume of a film has one yet. */
