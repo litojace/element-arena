@@ -57,6 +57,10 @@ A script can't make these again.
 | **Email banner**, `public/email/hero.jpg`            | 1                        | The four account emails (`supabase/templates`)                              | Cut from the painting `rest-market`                                                               | Yes         | Follows that painting                            |
 | **Title backdrop**, `backgrounds/elemental-horizon*` | 2                        | `welcome-scene.css`, the website's legal pages                              | Painted; a small creature like Voltkit sits with its back to us                                   | Yes, barely | Stays                                            |
 
+- **Decided (owner, 29 Dec):** Soft 3D and Anime 2D (001–052) are retired, and
+  the Expressions avatars stay as they are ("mấy avatar expression cũng đẹp
+  r ko cần vẽ lại"). No library avatar waits for a repaint; the counts below
+  are from before.
 - **Avatars:** in each of the three styles, 18 are champions and 8 are bosses
   (7 in the third style, where the twins share one): 54 and 23. Players chose
   them, so the ids must stay.

@@ -28,7 +28,6 @@ const AT_REST = {
 
 /** The pose each avatar holds, by its number. */
 const POSES: Record<number, PoseOrder> = {
-  70: { ...AT_REST, who: "mossloth" },
   11: { ...AT_REST, who: "glacelle", facing: "left" },
   37: { ...AT_REST, who: "glacelle", pose: "victory", at: 0.3 },
   13: { ...AT_REST, who: "sunbara", facing: "left" },

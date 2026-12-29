@@ -33,6 +33,3 @@ class Avatar:
     front: Callable[[np.ndarray], np.ndarray] | None = None  # what is before it
     parts: str = ""  # its folder of cutouts, if not the avatar's number
     behind: "Avatar | None" = None  # one more in the picture, behind it
-    coat: Callable[[str, np.ndarray, np.ndarray, Color], np.ndarray] | None = None  # what it is made of (coat.py)
-    bare: tuple[str, ...] = ()  # parts that coat isn't on
-    modeled: tuple[str, ...] = ()  # parts painted flat elsewhere (paint.py, FLAT) that are solid here
