@@ -9,7 +9,7 @@ import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { DrawnLimb } from "./limb-roots";
 import type { MarkedEnd } from "./hidden-ends";
-import { markBox, type MarkedSubject } from "./subjects";
+import { markBox, type MarkedSubject, type Subject } from "./subjects";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
@@ -135,6 +135,8 @@ export async function createStudio(
     /** What this frame may be about, marked, once somebody asks
      *  (engine/subjects.ts). */
     subjects: undefined as MarkedSubject[] | undefined,
+    /** And only this one of them, if it says one. */
+    marksOnly: undefined as Subject | undefined,
     /** What burns at the tails' tips in this frame, for check-lights.mts. */
     tips: [] as MarkedTip[],
     /** What this frame's place put down, from back to front, of those whose

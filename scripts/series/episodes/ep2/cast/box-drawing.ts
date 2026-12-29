@@ -1,6 +1,7 @@
 /** The one place where episode 2 draws the box: held, on a head, alone or in
  *  the air, all come here. Its foot's middle is at 0, 0, in its own units. */
 import { put } from "../../../engine/paint";
+import { markBox, type Marking } from "../../../engine/subjects";
 import type { Box } from "../../../props/box";
 
 /** The middle plank's end beyond the right rope, in the drawing's units, and how
@@ -28,8 +29,10 @@ function drawPlankOut(
     c.fillRect(end.x, groove, by + 4.4, 1.6);
 }
 /** `knocked`, 0 to 1: how far a knock has the plank's end out. */
-export function drawTheBox(c: CanvasRenderingContext2D, box: Box, knocked = 0) {
+export function drawTheBox(pen: Marking, box: Box, knocked = 0) {
+  const { c } = pen;
   put(c, box.body);
   if (knocked) drawPlankOut(c, box.body, knocked);
   put(c, box.lid);
+  markBox(pen);
 }

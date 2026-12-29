@@ -84,7 +84,7 @@ export function boxOnItsHead(
     // (It rocks on its lower corner, on the crown under it.)
     c.rotate(turn * RIDES + (tip * Math.PI) / 180);
     c.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
-    drawTheBox(c, box);
+    drawTheBox(studio, box);
     if (on) {
       c.beginPath();
       c.rect(
@@ -162,11 +162,11 @@ export const drawsScrape =
   };
 
 export const drawsHeldBox =
-  (box: Box, p: Placed, held: HeldBox): Draw =>
+  (studio: Studio, box: Box, p: Placed, held: HeldBox): Draw =>
   (c) => {
     const { a, b, c: k, d, e, f } = frameOf(p, held);
     c.save();
     c.transform(a, b, k, d, e, f);
-    drawTheBox(c, box, held.knocked);
+    drawTheBox(studio, box, held.knocked);
     c.restore();
   };

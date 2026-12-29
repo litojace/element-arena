@@ -294,7 +294,7 @@ export async function createActors(
           painted = boxes.get(box?.number ?? 9)!,
           hugs =
             box && !box.onHead
-              ? drawsHeldBox(painted, p, box)
+              ? drawsHeldBox(studio, painted, p, box)
               : hugged(studio, chestnuts, p);
         const view = SPRIG_VIEWS[it.facing],
           drawsSprig = (behind: boolean) => {

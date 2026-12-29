@@ -139,7 +139,7 @@ const TO_THE_BOX: Partial<Record<Actor["id"], Actor["gaze"]>> = {
  *  lens is longer. */
 export const AT_THE_EYE = alongBench(DOOR_GLASS, {
   focal: 8400,
-  on: { x: 400, y: 560 },
+  on: { x: 400, y: 535 },
 });
 
 export const INK_SHOTS = [

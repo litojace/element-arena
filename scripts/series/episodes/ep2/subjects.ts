@@ -1,0 +1,85 @@
+/**
+ * What each shot is about, for film/check-subjects.mts: these are seen whole
+ * in its first frame, its middle and its last.
+ */
+import type { Subject } from "../../engine/subjects";
+
+export interface ShotSubject {
+  shows: readonly Subject[];
+  /** Only so many seconds into it, where not in all three. */
+  at?: readonly number[];
+  /** Nobody and no box to look for: what is there instead. */
+  instead?: string;
+}
+const only = (...shows: Subject[]): ShotSubject => ({ shows }),
+  other = (instead: string): ShotSubject => ({ shows: [], instead });
+const NUMBERED = ["the box", "the label", "the number"] as const,
+  ON_HEAD = ["voltkit", "the number"] as const,
+  THREE = ["voltkit", "pyranda", "mossloth"] as const;
+
+export const SUBJECTS: Readonly<Record<number, ShotSubject>> = {
+  1: only("voltkit", "voltkit's feet", ...NUMBERED),
+  2: other("the red stamp"),
+  3: other("the bakery's door, opening"),
+  4: only(...THREE, "the number"),
+  5: only(...ON_HEAD),
+  6: only("pyranda"),
+  7: only("pyranda", ...ON_HEAD),
+  8: only("pyranda", ...ON_HEAD),
+  9: only(...ON_HEAD),
+  10: other("the shadow on the wall"),
+  11: only("pyranda", "voltkit"),
+  12: only("mossloth"),
+  13: { shows: ["cindrake"], at: [1.8] },
+  14: only("cindrake"),
+  15: only(...ON_HEAD),
+  16: only("cindrake"),
+  17: only("voltkit", ...NUMBERED),
+  18: other("the row of cakes, and the oven"),
+  19: only("pyranda"),
+  20: only("cindrake"),
+  21: only("cindrake", ...NUMBERED),
+  22: only(...NUMBERED),
+  23: only("cindrake", "the box", "the number"),
+  24: only("cindrake", "the number"),
+  25: { shows: ["voltkit"], at: [0.8, 1.8] },
+  26: only("pyranda"),
+  27: only("voltkit", "cindrake"),
+  28: other("the flour"),
+  29: { shows: ["voltkit", "mossloth"], at: [1, 3.2] },
+  30: only("cindrake"),
+  31: only("voltkit", ...NUMBERED),
+  32: only("mossloth"),
+  33: only("voltkit"),
+  34: only("mossloth"),
+  35: only("pyranda"),
+  36: other("the burning chestnut, and the oven"),
+  37: other("the oven's door"),
+  38: other("the spoon in the beam"),
+  39: { shows: ["pyranda", "the box"], at: [1.8] },
+  40: only("pyranda"),
+  41: only("mossloth", "pyranda"),
+  42: other("Mossloth's arm, and the spoon"),
+  43: other("the spoon, sinking"),
+  44: only("cindrake"),
+  45: only("cindrake"),
+  46: only("cindrake"),
+  47: only("voltkit"),
+  48: only("cindrake"),
+  49: only("voltkit"),
+  50: { shows: ["pyranda", "the number"], at: [0] },
+  51: { shows: NUMBERED, at: [1.4, 2.6] },
+  52: only("cindrake"),
+  53: only("pyranda"),
+  54: only("cindrake"),
+  55: only("cindrake"),
+  56: other("the ink on the wall"),
+  57: other("the lamps"),
+  58: other("eyes in the dark"),
+  59: other("eyes in the dark"),
+  60: { shows: ["the number"], at: [2.2] },
+  61: only("pyranda", "the number"),
+  62: only("cindrake"),
+  63: { shows: NUMBERED, at: [4.5] },
+  64: only(...NUMBERED),
+};

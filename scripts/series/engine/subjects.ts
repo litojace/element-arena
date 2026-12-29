@@ -51,9 +51,15 @@ const BOX_SPOTS: Record<(typeof ON_BOX)[number], readonly Point[]> = {
   "the number": grid([19, 27, 35], [-36, -24, -12]),
 };
 
+/** Whatever a mark is made with: the studio, or its pen on another sheet. */
+export type Marking = Pick<Studio, "c" | "subjects" | "marksOnly">;
 /** Marks those spots, given where the pen is, if somebody looks just now. */
-function mark({ c, subjects }: Studio, name: Subject, at: readonly Point[]) {
-  if (!subjects) return;
+function mark(
+  { c, subjects, marksOnly }: Marking,
+  name: Subject,
+  at: readonly Point[],
+) {
+  if (!subjects || (marksOnly && marksOnly !== name)) return;
   const view = c.getTransform(),
     spots = at.map((spot) => view.transformPoint(spot));
   c.save();
@@ -103,7 +109,7 @@ export function markNearEar(studio: Studio, rx: number, ry: number) {
   ]);
 }
 /** The box: the pen is at the middle of its foot. */
-export function markBox(studio: Studio) {
+export function markBox(studio: Marking) {
   for (const name of ON_BOX) mark(studio, name, BOX_SPOTS[name]);
 }
 /** What of them all is seen in the frame that `draw` makes. */

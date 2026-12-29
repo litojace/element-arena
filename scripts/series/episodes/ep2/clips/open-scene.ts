@@ -44,14 +44,15 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
   const stage = await createKitchenStage(fonts, clip.cast, clip.faces),
     { actors } = stage,
     ready: Ready = {
-      box: (number, at) => boxAlone(actors.boxOf(number), at),
-      tumblingBox: (at, turn) => boxInTheAir(actors.boxOf(9), at, turn),
+      box: (number, at) => boxAlone(actors.studio, actors.boxOf(number), at),
+      tumblingBox: (at, turn) =>
+        boxInTheAir(actors.studio, actors.boxOf(9), at, turn),
       ...(await theThings()),
     };
   let last: number | undefined,
     scarfAt = 0;
   return {
-    seconds: clip.seconds,
+    ...{ seconds: clip.seconds, studio: actors.studio },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
       const shown = clip.shows(t, ready),
