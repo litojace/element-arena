@@ -644,18 +644,9 @@ for free:
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
-- **The Keepers come painted** (`story/keeper-art/`). Their raids paint them
-  in code behind the loading screen: about 2.5 s for all of them. A script
-  runs that same painting once and saves it, every pixel kept, so the comics
-  only load it; if a picture can't be had, the Keeper is painted as before.
-  After changing a Keeper's drawing or rig (`boss-<keeper>*.ts`), run
-  `npx playwright test --config scripts/keeper-paint/playwright.config.ts`
-  (`KEEPERS=inkpurr` for one) and commit `story/keeper-art/painted/`:
-  `tests/unit/keeper-art.test.ts` fails until then. The script also packs the
-  pictures smaller (`pack.py`: 8.5 MB instead of 9.6 for all of them), no
-  pixel changed. A Keeper is added in
-  `keeper-art-table.ts` and in its guest's `prepare`.
-
+- **The Keepers come painted**: each on the page its 2.0 design ships
+  (`boss-redesign/painted/`), the one its raid loads. A Keeper has nothing of
+  its own to paint for a comic but its guest (`cast/`).
 - **A villager is painted only in the views a page shows**
   (`cast/pet-views.ts`): a pet has five, and most villagers never turn round.
   A turn passes the views between, so those count too, and sunglasses are

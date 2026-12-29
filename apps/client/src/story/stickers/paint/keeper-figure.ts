@@ -25,12 +25,7 @@ import {
 } from "../../../boss-prismell";
 import { BOSSES_2_0 } from "../../../boss-redesign/in-use";
 import type { PieceSpec } from "../../../boss-redesign/kit/atlas";
-import { SNOOZAKU_A } from "../../../boss-redesign/snoozaku/design-a";
-import {
-  snoozakuPlacements,
-  snoozakuPose,
-  type SnoozakuPose,
-} from "../../../boss-snoozaku";
+import type { SnoozakuPose } from "../../../boss-snoozaku";
 import {
   tidelotlPlacements,
   tidelotlPose,
@@ -53,10 +48,7 @@ export interface KeeperPoses {
   grumblecrag: CragmuffPose;
   tidewyrm: LotlPose;
   gloomshade: InkPose;
-  /** The baku of the sticker players own… */
   somnara: SnoozakuPose;
-  /** …and the moon the raid draws now. */
-  moon: SnoozakuPose;
   prismatail: PrismellPose;
   emberwing: LumiPose;
   /** The Storm Twins, one at a time. */
@@ -97,13 +89,11 @@ const {
   grumblecrag,
   tidewyrm,
   gloomshade,
-  somnara: moon,
+  somnara,
   prismatail,
   emberwing,
   "storm-twins": twins,
 } = BOSSES_2_0;
-/** The sticker players own keeps the Snoozaku it was drawn with. */
-const somnara = SNOOZAKU_A;
 
 const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   place(pose, facing) {
@@ -208,30 +198,14 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   },
   somnara: {
     place(pose, facing) {
-      const rest = snoozakuPose(SNOOZAKU_CALM);
-      somnara.build.temper?.settle(rest, SNOOZAKU_CALM);
-      const { images, glows } = snoozakuPlacements(
-        { ...rest, ...pose },
-        facing,
-        1,
-        0,
-        true,
-        somnara.build,
-      );
+      if (!somnara.stand)
+        throw Error(
+          `the raid's Snoozaku (${somnara.name}) has no body of its own`,
+        );
+      const { images, glows } = somnara.stand(SNOOZAKU_CALM, facing, pose);
       return [...images, ...glows];
     },
     pieces: somnara.pieces,
-  },
-  moon: {
-    place(pose, facing) {
-      if (!moon.stand)
-        throw Error(
-          `the raid's Snoozaku (${moon.name}) has no body of its own`,
-        );
-      const { images, glows } = moon.stand(SNOOZAKU_CALM, facing, pose);
-      return [...images, ...glows];
-    },
-    pieces: moon.pieces,
   },
   prismatail: {
     place(pose, facing) {

@@ -1,42 +1,10 @@
 /**
- * Things a sticker's figure wears, sits in or leaves behind: sunglasses, a
- * glint, a pond, speed lines, a sock. Inked as the marks are (marks.ts).
+ * Things a sticker's figure wears, sits in or leaves behind: a glint,
+ * a pond, speed lines, a sock. Inked as the marks are (marks.ts).
  */
 import { at, inked, inkedLine } from "./marks";
 
 type Ctx = CanvasRenderingContext2D;
-
-/** The Promenade's gold-rimmed sunglasses, `w` wide, their middle at (x, y). */
-export const sunglasses = (c: Ctx, x: number, y: number, w: number, rot = 0) =>
-  at(c, x, y, rot, () => {
-    const r = w * 0.21,
-      gap = w * 0.27;
-    c.beginPath();
-    c.moveTo(-gap, -r * 0.5);
-    c.quadraticCurveTo(0, -r * 1.05, gap, -r * 0.5);
-    inkedLine(c, "#f2b84a", w * 0.035);
-    for (const side of [-1, 1]) {
-      c.beginPath();
-      c.ellipse(side * gap, 0, r * 1.12, r, side * 0.12, 0, Math.PI * 2);
-      inked(c, "#f2b84a", 4);
-      c.beginPath();
-      c.ellipse(side * gap, 0, r * 0.93, r * 0.81, side * 0.12, 0, Math.PI * 2);
-      const lens = c.createLinearGradient(0, -r, 0, r);
-      lens.addColorStop(0, "#3a2c52");
-      lens.addColorStop(1, "#7a5a86");
-      c.fillStyle = lens;
-      c.fill();
-      c.beginPath();
-      c.moveTo(side * gap - r * 0.52, r * 0.1);
-      c.lineTo(side * gap - r * 0.02, -r * 0.5);
-      c.strokeStyle = "#ffffff";
-      c.globalAlpha = 0.85;
-      c.lineWidth = r * 0.17;
-      c.lineCap = "round";
-      c.stroke();
-      c.globalAlpha = 1;
-    }
-  });
 
 /** A four-pointed glint: something shines. */
 export const glint = (

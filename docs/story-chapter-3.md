@@ -38,10 +38,8 @@ again (`scenery/painted/`):
 
 Run it with `npx playwright test --config scripts/story-paint/playwright.config.ts`.
 
-Inkpurr and its copies in the comic move live, on the raid's own art painted
-ahead by a script (`apps/client/src/story/keeper-art/`). When that drawing
-changes, `tests/unit/keeper-art.test.ts` fails: paint it again with
-`KEEPERS=inkpurr npx playwright test --config scripts/keeper-paint/playwright.config.ts`.
+Inkpurr and its copies in the comic move live, on the page its raid loads
+(`boss-redesign/painted/`).
 
 ## Balance
 

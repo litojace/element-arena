@@ -1,5 +1,4 @@
 /** Tidelotl, chapter 2's Keeper: the raid boss's own art and rig. */
-import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { FaceSpot, Guest } from "./guest";
 
 /** Its face: the crab under its castle, brows to chin (its marks:
@@ -22,9 +21,6 @@ export const TIDELOTL_GUEST = {
     crown: PEARL,
     // Its gills, and its tail from the side: 108 to its tip.
     room: { left: 125, right: 125 },
-    prepare: async () =>
-      (
-        await withKeeperArt("tidelotl", import("./tidelotl-rig"))
-      ).prepareTidelotl(),
+    prepare: async () => (await import("./tidelotl-rig")).prepareTidelotl(),
   },
 } satisfies Record<string, Guest>;

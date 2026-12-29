@@ -2,6 +2,7 @@
  * The faces of chapters 5 to 7 (sticker-art.ts has the others, and what an
  * entry is): from the Prism Promenade, Candlewax Peaks and Coilworks comics.
  */
+import { AT_EASE } from "../../../boss-redesign/prismell-disco/moves";
 import * as marks from "./marks";
 import { crossed } from "./own-eyes";
 import { champion } from "./place-figure";
@@ -35,13 +36,17 @@ export const LATER_STICKER_ART: Record<string, StickerArt> = {
   "c5-no-photos": {
     keeper: {
       id: "prismatail",
-      pose: { look: "closed", mouth: "smirk" },
-      // Half turned, so its spiral shows: from the front it is a balloon.
+      // Its own glasses, pushed up over its eyes.
+      pose: {
+        look: "closed",
+        mouth: "smirk",
+        disco: { ...AT_EASE, shades: 1 },
+      },
+      // Half turned, so its spiral shows: from the front its head hides it.
       facing: 7,
     },
-    draw(c, _, keeperAt) {
-      keeperAt({ x: 132, y: 230, scale: 1.22 });
-      props.sunglasses(c, 67, 145, 84);
+    draw(_c, _, keeperAt) {
+      keeperAt({ x: 138, y: 222, scale: 1.03, without: /^ground/ });
     },
   },
 
@@ -49,11 +54,11 @@ export const LATER_STICKER_ART: Record<string, StickerArt> = {
   "c6-hah": {
     keeper: {
       id: "emberwing",
-      pose: { expr: "closed", mouth: "grin", al: "up", ar: "up" },
-      facing: 0,
+      pose: { expr: "closed", mouth: "grin" },
+      facing: 1,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 128, y: 246, scale: 1 });
+      keeperAt({ x: 128, y: 244, scale: 0.94 });
     },
   },
   "c6-sorry": {

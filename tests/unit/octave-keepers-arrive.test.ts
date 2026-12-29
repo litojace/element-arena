@@ -7,9 +7,8 @@ import type Phaser from "phaser";
  */
 const told = vi.hoisted(() => ({ log: [] as string[], low: false }));
 vi.mock("../../apps/client/src/story/octave/keeper-table", () => ({
-  KEEPER_ROWS: ["cragmuffRaid", undefined, "tidelotl"].map((picture, i) => ({
+  KEEPER_ROWS: [0, 1, 2].map((i) => ({
     atlas: {
-      picture,
       // Its page is decoded first, then it is put in the scene at once.
       ready: async () => (scene: any) => {
         told.log.push(`add ${i}`);
@@ -17,9 +16,6 @@ vi.mock("../../apps/client/src/story/octave/keeper-table", () => ({
       },
     },
   })),
-}));
-vi.mock("../../apps/client/src/story/keeper-art/keeper-art", () => ({
-  holdKeeperArt: async (id: string) => void told.log.push(`hold ${id}`),
 }));
 vi.mock("../../apps/client/src/graphics-quality", () => ({
   lowGraphics: () => told.low,
@@ -60,19 +56,19 @@ describe("the Octave's Keepers come in", () => {
     told.low = false;
   });
 
-  it("one a frame, each picture held just before, and counted down", async () => {
+  it("one a frame, and counted down", async () => {
     const { scene, frame } = fakeScene();
     bringKeepers(scene);
     bringKeepers(scene); // asked with every snapshot
     expect(keepersToCome(scene)).toBe(3);
     expect(told.log).toEqual([]);
     await frame();
-    expect(told.log).toEqual(["hold cragmuffRaid", "add 0"]);
+    expect(told.log).toEqual(["add 0"]);
     expect(keepersToCome(scene)).toBe(2);
     await frame();
-    expect(told.log.slice(2)).toEqual(["add 1"]);
+    expect(told.log.slice(1)).toEqual(["add 1"]);
     await frame();
-    expect(told.log.slice(3)).toEqual(["hold tidelotl", "add 2"]);
+    expect(told.log.slice(2)).toEqual(["add 2"]);
     expect(keepersToCome(scene)).toBe(0);
   });
 

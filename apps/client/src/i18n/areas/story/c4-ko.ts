@@ -4,7 +4,7 @@ import type { storyC4 } from "./c4-en";
 
 const lines: Lines<typeof storyC4> = {
   "story.ch4.kicker": "4장",
-  "story.ch4.title": "꿈 먹는 맥은 무슨 꿈을 꿀까요",
+  "story.ch4.title": "꿈 먹는 달은 무슨 꿈을 꿀까요",
   "story.ch4.before.hum":
     "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
   "story.ch4.before.count":
@@ -206,7 +206,7 @@ const lines: Lines<typeof storyC4> = {
   "story.name.c4-t5": "별똥별",
   "story.name.c4-t6": "앞날을 보는 눈",
   "story.name.c4-t7": "밤새 떡방아",
-  "story.name.c4-t8": "꿈 먹는 맥은 무슨 꿈을 꿀까요",
+  "story.name.c4-t8": "꿈 먹는 달은 무슨 꿈을 꿀까요",
   "story.name.c4-s1": "길 잃은 꿈 다섯 개",
 };
 export default lines;

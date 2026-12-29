@@ -1,5 +1,4 @@
 /** Prismell, chapter 5's Keeper: the raid boss's own art and rig. */
-import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { Guest } from "./guest";
 
 export const PRISMELL_GUEST = {
@@ -17,9 +16,6 @@ export const PRISMELL_GUEST = {
       front: { left: 0.06, right: 0.8, top: 0, bottom: 0.27 },
       side: { left: 0, right: 0.32, top: 0, bottom: 0.3 },
     },
-    prepare: async () =>
-      (
-        await withKeeperArt("prismell", import("./prismell-rig"))
-      ).preparePrismell(),
+    prepare: async () => (await import("./prismell-rig")).preparePrismell(),
   },
 } satisfies Record<string, Guest>;

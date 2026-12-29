@@ -3,47 +3,38 @@
  * (chapter 5, before the Keeper): it stands in the middle as a shape of
  * light, and whatever is in front of it goes white.
  */
+import { canvas2d } from "../../../../app/canvas2d";
+import { drawKeeper } from "../../../stickers/paint/keeper-figure";
 import { FRAME } from "../vale-frame";
 import { bloom, css, trace, type Ctx } from "./brush";
-import { rod } from "./gardens-build";
 import { PROM } from "./promenade-palette";
 
-/** The shape's picture: a shell's dome somewhere in the light. */
+/** The shape's picture: Prismell somewhere in the light. */
 export const LIGHT_SHAPE = { w: 900, h: 800 } as const;
 
-/** Prismell's outline from the side, `grow` px fatter: shell, foot, head, antennae. */
-function outline(c: Ctx, grow: number) {
-  const { w, h } = LIGHT_SHAPE;
-  const foot = h - 90,
-    x = w / 2;
-  const ball = (bx: number, by: number, rx: number, ry = rx) => {
-    c.beginPath();
-    c.ellipse(bx, by, rx + grow, ry + grow, 0, 0, Math.PI * 2);
-    c.fill();
-  };
-  ball(x + 75, foot - 225, 205, 210);
-  // The foot, long and low, to a tip behind.
-  c.beginPath();
-  c.moveTo(x - 190, foot - 95 - grow);
-  c.quadraticCurveTo(x - 170, foot + grow, x - 40, foot + grow);
-  c.lineTo(x + 270 + grow, foot + grow);
-  c.quadraticCurveTo(x + 320 + grow, foot - 30, x + 250, foot - 55 - grow);
-  c.quadraticCurveTo(x + 40, foot - 110, x - 60, foot - 190);
-  c.closePath();
-  c.fill();
-  ball(x - 195, foot - 160, 105);
-  c.lineCap = "round";
-  for (const [tx, ty] of [
-    [-235, -345],
-    [-165, -365],
-  ] as const) {
-    c.beginPath();
-    c.moveTo(x - 195, foot - 230);
-    c.quadraticCurveTo(x + tx + 14, foot - 290, x + tx, foot + ty);
-    rod(c, 22 + grow * 2, String(c.strokeStyle));
-    ball(x + tx, foot + ty, 21);
-  }
+/** Where Prismell stands in it, as tall as when it comes out of the light. */
+const STANDS = { x: 472, y: 686, scale: 2.1 } as const;
+
+/** Its 2.0 drawing as one flat shape in `color`, on a canvas like `c`'s. */
+function silhouette(c: Ctx, color: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = c.canvas.width;
+  canvas.height = c.canvas.height;
+  const flat = canvas2d(canvas, "sun-atrium-light: Prismell's shape");
+  flat.setTransform(c.getTransform());
+  drawKeeper(
+    flat,
+    { id: "prismatail", pose: {}, facing: 7 },
+    { ...STANDS, without: /^ground/ },
+  );
+  flat.globalCompositeOperation = "source-in";
+  flat.fillStyle = color;
+  flat.fillRect(0, 0, LIGHT_SHAPE.w, LIGHT_SHAPE.h);
+  return canvas;
 }
+
+/** The turns a shape is laid at, faint each time, to glow all round. */
+const TURNS = 32;
 
 /** Prismell, too bright to look at: its outline is all there is to see. */
 export function lightShape(c: Ctx) {
@@ -69,12 +60,22 @@ export function lightShape(c: Ctx) {
   c.restore();
   c.save();
   for (const [grow, blur, col, a] of [
-    [20, 12, PROM.goldLit, 0.85],
-    [0, 4, PROM.white, 1],
+    [12, 12, PROM.goldLit, 0.07],
+    [0, 3, PROM.white, 1],
   ] as const) {
+    const shape = silhouette(c, css(col, 1));
     c.filter = `blur(${blur}px)`;
-    c.fillStyle = c.strokeStyle = css(col, a);
-    outline(c, grow);
+    c.globalAlpha = a;
+    for (let i = 0; i < (grow ? TURNS : 1); i++) {
+      const turn = (i / TURNS) * Math.PI * 2;
+      c.drawImage(
+        shape,
+        Math.cos(turn) * grow,
+        Math.sin(turn) * grow,
+        LIGHT_SHAPE.w,
+        LIGHT_SHAPE.h,
+      );
+    }
   }
   c.restore();
 }
