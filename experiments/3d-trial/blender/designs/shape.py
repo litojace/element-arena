@@ -123,6 +123,6 @@ class Shape:
 
     def sculpted(self):
         return [
-            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), 7600 if not self.d.fur.cheeks else 9000, 0.0095, mirror=True),
+            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), 7600 if not self.d.fur.cheeks else 8300, 0.0095, mirror=True),
             mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), 4200, 0.0095),
         ]

@@ -16,7 +16,7 @@ def _lock(name, points, r):
     """A plump lock: fullest a third of the way up, drawn in to a soft round point."""
     line = mesh.smooth_line(np.array(points, float), 7, closed=False)
     t = np.linspace(0, 1, len(line))
-    return wear.sweep(name, line, r * (0.72 + 0.3 * np.sin(np.pi * np.minimum(t / 0.66, 1))) * np.sqrt(1 - t**2.2) + 0.0008, 14)
+    return wear.sweep(name, line, r * (0.72 + 0.3 * np.sin(np.pi * np.minimum(t / 0.66, 1))) * np.sqrt(1 - t**2.2) + 0.0008, 10)
 
 
 def _brow(sh, name, s, z):

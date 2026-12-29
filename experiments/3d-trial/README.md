@@ -55,8 +55,21 @@ node tools/lineup.mjs marsh.png                # out/voltkit-designs-marsh.jpg
 node tools/gaze-check.mjs a                    # his face stays level in play (a or b)
 ```
 
-Plush's fur and Little pilot's tail are shells of real hair
-(`page/src/render/velvet.ts`); no phone has been measured with them yet.
+The budget is about 37,000 triangles for a fighter's body, what B has. The owner
+played the page with B on a Galaxy S26 Ultra and found it smooth (29 Dec 2026);
+that is a top phone and says nothing about a mid-range one, and the four designs
+have run on no phone yet. Standing hair (`page/src/render/velvet.ts`) draws the
+hairy part of the body again for every layer, on top of that:
+
+| Design         | Body   | Hair, drawn every frame |
+| -------------- | ------ | ----------------------- |
+| 1 Mochi        | 31,124 | none                    |
+| 2 Anime        | 35,684 | none                    |
+| 3 Plush        | 34,170 | 347,264 (16 layers)     |
+| 4 Little pilot | 36,960 | 90,064 (26 layers)      |
+
+So Plush needs a lighter coat (fewer layers, or none at play distance) before he
+could go into a match.
 
 ## What is where
 
