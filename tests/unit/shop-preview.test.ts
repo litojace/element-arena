@@ -312,6 +312,20 @@ describe("Shop live previews", () => {
     expect(mock.loop.running).toBe(true);
     expect(mock.destroy).toHaveBeenCalledWith(true);
   });
+  // A slow phone tells of a stage hidden, then shown, at once: the first of
+  // the two left a winner standing still on the results for good (CI, 29 Dec).
+  it("goes by the last of several notices about its stage", () => {
+    const { host } = preview();
+    draw();
+    const seen = (isIntersecting: boolean) => ({
+      target: host,
+      isIntersecting,
+    });
+    mock.intersect!([seen(false), seen(true)]);
+    expect(mock.loop.running).toBe(true);
+    mock.intersect!([seen(true), seen(false)]);
+    expect(mock.loop.running).toBe(false);
+  });
   it("lets go of the page's visibility listener when disposed", () => {
     const page = document as unknown as {
       addEventListener: ReturnType<typeof vi.fn>;
