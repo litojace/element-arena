@@ -162,6 +162,13 @@
    room to stay at least 1 px clear (docs/ui-themes.md, "Clearance";
    tests/visual/clearance.ts finds a touch on every language spec's
    screens). */
+/* The choice between floors ("CHỌN MỘT PHƯỚC LÀNH"): Ộ's hat under the line
+   above, the dots of Ọ and Ộ over the floor's words. */
+:root[data-ui="poster"]:lang(vi)
+  #arena-overlay#arena-overlay.is-rites
+  .rites-title {
+  margin-block: calc(2px + 0.06em) 0.1em;
+}
 /* Under a band or a kicker: the room taken back from the margin is less.
    A footer's name under its rarity too: CI's renderer left "MẦM SƯƠNG"
    in the Pets footer 1.0 px clear at 1440 (6 Dec). */
