@@ -5,6 +5,7 @@ but `ep4-voltkit-got-it.mp3`: the three "Got it!" of the race in one file, to cu
 Voltkit, Pyranda and Mossloth speak with their usual voices. Eight lines (one of them
 episode 3's "...We did.") were read again: seven sank too deep, "Slept great" was unclear.
 Words checked with a recognizer, pitch measured; nobody here can hear the acting.
-Glacelle: three auditions in `glacelle-auditions/`; the owner picks, then seven lines.
+Glacelle: the owner chose audition 1 (voice id 0g4rt65HzugBK3YGqjPi, an adult performer); seven lines, "Warm" read three times.
 Episode 3's three new stairs lines: `../episode-3/added-28-dec/`.
-Not yet approved by the owner.
+`sounds/`: eleven dry sounds for episodes 3 and 4 (names say which). Levels to be set in the mix; the bell and the ice crack peak above 0 dB: turn them down before mixing.
+Glacelle's voice is approved; the lines are not yet.
