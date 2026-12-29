@@ -52,10 +52,11 @@ CRY_HEARD = 0.12
 STAMMER_HEARD = 0.2
 STAMMER_LEAST = 4
 #: A voice is heard from this much of its loudest on, after so many steps of
-#: silence; it may hum this long before its first sound is made out. These
-#: sounds begin unheard.
+#: silence. A hum may be this long before the model makes it out; a stop
+#: begins unheard.
 VOICE_HEARD = 0.03
 SILENCE = 8
+HUMS = frozenset("M N".split())
 HUMMED = 30
 START_UNHEARD = frozenset("P B T D K G CH JH".split())
 #: A W longer than this opens once the voice is this much of its loudest there.
@@ -181,19 +182,19 @@ def lips_at_the_dips(found: list, level: np.ndarray):
 
 
 def starts_with_the_voice(found: list, level: np.ndarray):
-    """After a silence the model may mark a sound before it is heard, or only
-    once its hum is over: it begins where the voice does. (A stop is silent
-    before it bursts, so what is heard before one isn't it.)"""
+    """After a silence the model may mark a sound before it is heard, or an M or
+    N only once its hum is over: it begins where the voice does. (What is heard
+    before any other sound is a breath.)"""
     heard_now = level > VOICE_HEARD * level.max()
     for i, (word, sound, a, b) in enumerate(found):
         before = found[i - 1][3] if i else 0
         if (i and a - before < SILENCE) or sound in START_UNHEARD:
             continue
-        if heard_now[a]:
+        if heard_now[a] and sound in HUMS:
             earliest = max(before, a - HUMMED)
             while a > earliest and heard_now[a - 1]:
                 a -= 1
-        elif sound not in CLOSED and heard_now[a:b].any():
+        elif sound not in HUMS and heard_now[a:b].any():
             latest = b - LEAST[is_vowel(sound)]
             a = min(a + int(heard_now[a:b].argmax()), latest)
         found[i][2] = a
