@@ -19,11 +19,11 @@
 :root[data-ui="poster"] #raid-hud .spire-try[data-try="used"] {
   opacity: 0.55;
 }
-.spire-try-spent {
+:root[data-ui="poster"] .spire-try-spent {
   opacity: 0;
   transition: opacity 0.2s linear;
 }
-[data-try="used"] .spire-try-spent {
+:root[data-ui="poster"] [data-try="used"] .spire-try-spent {
   opacity: 1;
 }
 :root[data-ui="poster"]
@@ -61,26 +61,26 @@
   display: block;
   width: 100%;
 }
-.spire-ticket-name,
-.spire-ticket-floor {
+:root[data-ui="poster"] .spire-ticket-name,
+:root[data-ui="poster"] .spire-ticket-floor {
   position: absolute;
   right: 0.86em;
   left: 3em;
   text-align: center;
   white-space: nowrap;
 }
-.spire-ticket-name {
+:root[data-ui="poster"] .spire-ticket-name {
   top: 0.9em;
   font-weight: 400;
   text-transform: uppercase;
 }
-.spire-ticket-name.is-long {
+:root[data-ui="poster"] .spire-ticket-name.is-long {
   top: 1.17em;
   right: 1em;
   left: 3.5em;
   font-size: 0.86em;
 }
-.spire-ticket-floor {
+:root[data-ui="poster"] .spire-ticket-floor {
   top: 4.92em;
   right: 2em;
   left: 7.2em;
@@ -89,7 +89,7 @@
   font-weight: 700;
   letter-spacing: 0;
 }
-.spire-ticket-stamp {
+:root[data-ui="poster"] .spire-ticket-stamp {
   position: absolute;
   right: -0.82em;
   bottom: -0.7em;
@@ -129,17 +129,17 @@
     margin-top: 0;
     font-size: 18.5px;
   }
-  .spire-ticket-floor {
+  :root[data-ui="poster"] .spire-ticket-floor {
     display: none;
   }
-  .spire-ticket-name {
+  :root[data-ui="poster"] .spire-ticket-name {
     top: 1.95em;
     translate: 0 -50%;
   }
-  .spire-ticket-name.is-long {
+  :root[data-ui="poster"] .spire-ticket-name.is-long {
     top: 2.27em;
   }
-  .spire-ticket-stamp {
+  :root[data-ui="poster"] .spire-ticket-stamp {
     border-width: 2px;
     font-size: 0.68em;
   }

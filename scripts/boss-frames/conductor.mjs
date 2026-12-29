@@ -1,7 +1,8 @@
 // The Storm Twins' frame: the Conductor. A copper coil and its orb, then the
 // two umbrellas, Fizz in yellow and Crackle in blue, star by star: their
-// terminals, their crooks, a coil each with an arc between, the twins
-// themselves, holding on by their crooks, and at five stars their storm.
+// terminals, their crooks and a lit lamp each, a coil each with an arc
+// between, the twins themselves, holding on by their crooks, and at five
+// stars their storm.
 import {
   arc,
   at,
@@ -130,6 +131,20 @@ const terminal = (m, plus) =>
       `<path d='M-4.4 1H4.4${plus ? "M0 -3.4V5.4" : ""}' stroke='${m.ink}' stroke-width='2.7' stroke-linecap='round'/>`,
   );
 const terminals = () => twins(terminal(FIZZ, true), terminal(CRACKLE, false));
+/** A little glass lamp low on each side, alight: a copper cap on the coil, its
+ * bulb outward, a filament in it. */
+const lamp = (m, id) =>
+  at(
+    50.4,
+    34,
+    124,
+    glow(id, 0, -8, 13, m.mid, 0.7) +
+      `<path d='M0 -17.4C6 -17.4 8.8 -13 8.2 -8.6C7.8 -5.4 5.4 -4 5.2 -.6H-5.2C-5.4 -4 -7.8 -5.4 -8.2 -8.6C-8.8 -13 -6 -17.4 0 -17.4Z' fill='${m.mid}' stroke='${m.ink}' stroke-width='1.7' stroke-linejoin='round'/>` +
+      `<path d='M0 -15.2C4.4 -15.2 6.4 -12.2 6 -9C5.6 -6.4 3.8 -5 3.4 -2.4H-3.4C-3.8 -5 -5.6 -6.4 -6 -9C-6.4 -12.2 -4.4 -15.2 0 -15.2Z' fill='${m.light}'/>` +
+      `<path d='M-3 -3.4L-3.2 -9.4L-1 -7L0 -11L1 -7L3.2 -9.4L3 -3.4' fill='none' stroke='${m.dark}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/>` +
+      `<path d='M-6.2 -.8H6.2L5 6.4H-5Z' fill='${COPPER.mid}' stroke='${COPPER.ink}' stroke-width='1.5' stroke-linejoin='round'/><path d='M-5.2 1.4H5.2M-4.8 4H4.8' stroke='${COPPER.light}' stroke-width='1.1'/>`,
+  );
+const lamps = () => twins(lamp(FIZZ, "f"), lamp(CRACKLE, "c"));
 /** A crook from behind the ring, bent over outward. */
 const crook = (wood) =>
   tube("M21 -50L24.6 -66C26.6 -76.4 39.4 -74.6 37.6 -65.4", wood, 5.6);
@@ -264,7 +279,7 @@ const CROOKS = {
 
 export const conductor = {
   id: "conductor-frame",
-  note: "Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals and crooks, a coil each with an arc between, both umbrellas and their storm.",
+  note: "Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals, crooks and lamps, a coil each with an arc between, both umbrellas and their storm.",
   tier: ["#ffe45c", "#fff7c4", "#2fb8ff", "#e8fbff"],
   glow: "#8fe3ffaa",
   disc: "radial-gradient(circle at 30% 40%, #3b3a1c, transparent 60%), radial-gradient(circle at 70% 60%, #123b52, transparent 60%), #141b2c",
@@ -273,6 +288,7 @@ export const conductor = {
     orb: picture(orb()),
     "orb-light": picture(glow("w", 0, -67, 17, "#fff", 0.95)),
     terminals: picture(terminals()),
+    lamps: picture(lamps()),
     crooks: picture(crooks()),
     split: picture(splitRing()),
     arcs: picture(arcs()),
@@ -284,14 +300,14 @@ export const conductor = {
   levels: [
     { still: ["orb", "copper"], parts: [ORB] },
     { still: ["orb", "terminals", "copper"], parts: [ORB] },
-    { still: ["orb", "terminals", "copper"], parts: [ORB, CROOKS] },
-    { still: ["orb", "terminals", "split"], parts: [ARCS, CROOKS] },
+    { still: ["orb", "terminals", "lamps", "copper"], parts: [ORB, CROOKS] },
+    { still: ["orb", "terminals", "lamps", "split"], parts: [ARCS, CROOKS] },
     {
-      still: ["orb", "pair", "split"],
+      still: ["orb", "pair", "lamps", "split"],
       parts: [{ ...ARCS, behind: true }, ORB],
     },
     {
-      still: ["orb", "pair", "split", "storm"],
+      still: ["orb", "pair", "lamps", "split", "storm"],
       parts: [
         { art: "bolt-fizz", move: "flash", rest: 0.9 },
         { art: "bolt-crackle", move: "flash", rest: 0.9 },
