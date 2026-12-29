@@ -7,16 +7,18 @@ export const SNOOZAKU_GUEST = {
     name: "Snoozaku",
     element: "psychic",
     keeper: true,
-    // Under its nightcap: what a tail goes to, never the bobble. From the
-    // front as far as its cheek's edge, or a tail from there ends at its eye.
+    // Its eyes and its mouth, low on the crescent.
     face: {
-      front: { left: 0.2, right: 0.98, top: 0.3, bottom: 0.76 },
-      side: { left: 0, right: 0.58, top: 0.3, bottom: 0.7 },
+      front: { left: 0.26, right: 0.77, top: 0.56, bottom: 0.85 },
+      side: { left: 0.14, right: 0.57, top: 0.54, bottom: 0.8 },
     },
+    // Its nightcap, on one horn.
     crown: {
-      front: { left: 0, right: 0.95, top: 0, bottom: 0.3 },
-      side: { left: 0.2, right: 0.6, top: 0, bottom: 0.3 },
+      front: { left: 0.57, right: 0.93, top: 0, bottom: 0.32 },
+      side: { left: 0.15, right: 0.53, top: 0, bottom: 0.32 },
     },
+    // Its lamp hangs out to one side, and its cap stands high.
+    room: { left: 130, right: 130, top: 185 },
     prepare: async () =>
       (
         await withKeeperArt("snoozaku", import("./snoozaku-rig"))

@@ -1,10 +1,10 @@
 /**
  * The Storm Twins' shape, for the card that says what comes next (chapter
- * 6's last page): the game's own drawing of the two (boss-vector-twins.ts)
+ * 6's last page): the game's own 2.0 drawings of the two
  * in the gold of a storm's edge, their faces only just there, and the
  * ribbon of charge that holds them together.
  */
-import { drawTwinsStill, twinsStill } from "../../../../boss-vector-twins";
+import { drawKeeper } from "../../../stickers/paint/keeper-figure";
 import { css, hex, mix, type Ctx } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 
@@ -48,7 +48,17 @@ export const STORM_TWINS_SHAPE_SET: ScenerySet = {
       ...SIZE,
       paint(c) {
         ribbon(c);
-        drawTwinsStill(c, twinsStill(), AT);
+        // Each turned a little to the other.
+        drawKeeper(
+          c,
+          { id: "fizz", pose: {}, facing: 1 },
+          { x: AT.xs[0], y: AT.cy, scale: AT.k },
+        );
+        drawKeeper(
+          c,
+          { id: "crackle", pose: {}, facing: 7 },
+          { x: AT.xs[1], y: AT.cy, scale: AT.k },
+        );
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;
         const cloud = c.createLinearGradient(0, 40, 0, SIZE.h);

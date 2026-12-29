@@ -10,7 +10,8 @@ vi.mock("../../apps/client/src/story/octave/keeper-table", () => ({
   KEEPER_ROWS: ["cragmuffRaid", undefined, "tidelotl"].map((picture, i) => ({
     atlas: {
       picture,
-      add: (scene: any) => {
+      // Its page is decoded first, then it is put in the scene at once.
+      ready: async () => (scene: any) => {
         told.log.push(`add ${i}`);
         scene.keys.push(`atlas-${i}`);
       },
