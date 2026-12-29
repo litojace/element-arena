@@ -11,13 +11,13 @@ than guess.**
 They are legal wording, so they are yours to approve. Neither blocks internal
 testing. Settle both before the closed test, which needs App content finished.
 
-1. **The privacy policy names only the iPhone app** in its first lines, and
-   says the phone's model and system version are sent "in the iPhone app".
-   The Android app sends them too (`native.ts`, `loadDeviceInfo`).
-2. **There are no terms of use.** Google's
-   [user-generated content policy](https://support.google.com/googleplay/android-developer/answer/9876937)
-   asks that players accept terms before they post (chat, player pictures).
-   The game has filters, report, block and mute, but nothing to accept.
+1. **The privacy policy** names only the iPhone app and says only that app sends
+   the phone's model. The Android app sends it too.
+2. **Terms of use** aren't on the live game. The owner approved them for 2.0;
+   Google asks players to accept them before they chat or add a picture.
+
+The exact words, old beside new, and the smallest way to do it:
+[legal-changes.md](legal-changes.md).
 
 ## 1. Privacy policy
 
