@@ -11,9 +11,10 @@ from mathutils import Matrix, Vector
 import things
 from limbs import bend
 from shapes import Part, ellipsoid, tube
-from squash import TRUE, kept, too_much
+from squash import LONGEST, TRUE, kept, too_much
 
 BUILDS = json.loads((Path(__file__).parent / "builds.json").read_text())
+BUILDS.pop("//")
 #: Which way it looks: degrees about the upright.
 FACES = {"camera": 0, "left": -90, "right": 90, "away": 180}
 #: How much further than its middle a folded ear reaches, of its half height.
@@ -41,7 +42,7 @@ class Figure:
         self.parts: list[Part] = []
         self.limbs: dict[str, list[Vector]] = {}
         self.squash = pose.get("squash", {})
-        self.refused = too_much(self.squash)
+        self.refused = too_much(self.squash, LONGEST | self.build.get("longest", {}))
         self.notes = [
             f"meant: {name} at {long} of its length" for name, long in self.squash.items()
         ]
@@ -71,7 +72,10 @@ class Figure:
         for side in SIDES:
             self._arm(side)
             self._leg(side)
-            self._ear(side)
+            if "ear" in self.build:
+                self._ear(side)
+            elif side in pose.get("ears", {}):
+                raise ValueError(f"ears: {self.who} has none, but the pose has its {side}")
         if "tail" in self.build:
             self._tail()
         for it in self.build.get("more", []):
@@ -114,8 +118,9 @@ class Figure:
         """The same on its head, from where that has its neck."""
         return self.head_at + self.head_turned @ (Vector(own) * self.head_scale) * self.unit
 
-    def _add(self, name, color, made):
-        self.parts.append(Part(name, self.who, tuple(self.build["colors"][color]), *made))
+    def _add(self, name, color, made, soft=False):
+        color = tuple(self.build["colors"][color])
+        self.parts.append(Part(name, self.who, color, *made, soft=soft))
 
     def _half(self, half, scale=TRUE):
         """A part's half sizes as they are in the world."""
@@ -201,16 +206,16 @@ class Figure:
         fore = (paw - elbow).normalized()
         self.parts += things.IN_PAW[it["is"]](paw, fore, self.unit, it)
 
-    def _more(self, name, color, on, at, half, both=False, turned=(0, 0, 0)):
+    def _more(self, name, color, on, at, half, both=False, turned=(0, 0, 0), soft=False):
         """What only this champion has: a round part on its head or its body;
-        `both` for one on either side, as it is on its right."""
+        `both` for one on either side, as it is on its right; `soft` for cloth."""
         spot, frame = (self.on_head, self.head_turned) if on == "head" else (self.at, self.turned)
         for side in SIDES if both else ("",):
             own = self._own(side, at) if side else at
             mirror = SIDES.get(side, 1)
             way = turned_by(turned[0] * mirror, turned[1], turned[2] * mirror)
             made = ellipsoid(spot(own), self._half(half), frame @ way)
-            self._add(f"{name}{side}", color, made)
+            self._add(f"{name}{side}", color, made, soft)
 
     def _leg(self, side: str):
         leg, foot = self.build["leg"], self.build["foot"]
@@ -223,7 +228,8 @@ class Figure:
         a, b, c = bent.joints
         self._add(f"leg{side}", "limb", tube([a, b, c], leg["half"] * self.unit))
         flat = self.turned if it.get("hangs") else _upright(self.turned)
-        middle = c + flat @ Vector((0, -foot["ahead"], 0)) * self.unit
+        own = Vector((SIDES[side] * foot.get("out", 0), -foot["ahead"], 0))
+        middle = c + flat @ own * self.unit
         self._add(f"foot{side}", "limb", ellipsoid(middle, self._half(foot["half"]), flat))
 
     def _ear(self, side: str):

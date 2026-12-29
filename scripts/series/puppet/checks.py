@@ -43,7 +43,7 @@ def crossings(solids: list[Solid], unit: float, at_rest: dict) -> list[dict]:
     found = []
     for i, a in enumerate(solids):
         for b in solids[i + 1 :]:
-            if a.part.whose == b.part.whose == "thing":
+            if a.part.whose == b.part.whose == "thing" or a.part.soft or b.part.soft:
                 continue
             itself = a.part.whose == b.part.whose
             pair = (a.part.name, b.part.name)

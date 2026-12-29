@@ -22,6 +22,8 @@ class Part:
     faces: list = field(repr=False)
     #: Whether whose it is must be said to tell it from another's.
     shared: bool = False
+    #: Cloth that gives way: it is seen, but never refused.
+    soft: bool = False
 
     @property
     def called(self) -> str:

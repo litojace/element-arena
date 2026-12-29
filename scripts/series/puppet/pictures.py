@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 import film_view
 
 #: What is on a head: seen from above it would hide all of the rest.
-ON_HEADS = {"head", "snout", "flame", "mossCap", "sprout"}
+ON_HEADS = {"head", "snout", "flame", "mossCap", "sprout", "magnet", "knot"}
 
 
 def save(which, parts, path: Path, joints=()):

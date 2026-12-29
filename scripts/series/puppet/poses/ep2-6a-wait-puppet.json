@@ -5,7 +5,7 @@
   "things": [
     { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
     { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 20.4] },
-    { "is": "box", "room": [-25, 0, 20.4], "deep": 48 }
+    { "is": "box", "room": [-25, 0, 20.4], "lid": 16.8, "over": 2.6 }
   ],
   "touches": [
     ["moss", "bench"],

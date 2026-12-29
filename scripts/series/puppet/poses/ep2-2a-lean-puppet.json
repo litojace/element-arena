@@ -5,7 +5,13 @@
   "things": [
     { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
     { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 20.4] },
-    { "is": "box", "room": [-30, 7.5, 20.4], "deep": 90, "tilt": [0, 0, 0] }
+    {
+      "is": "box",
+      "room": [-30, 7.5, 20.4],
+      "tilt": [0, 0, 0],
+      "lid": 16.8,
+      "over": 2.6
+    }
   ],
   "touches": [
     ["forearmR", "box"],
@@ -15,26 +21,26 @@
   "figures": [
     {
       "who": "cindrake",
-      "hips": [8.22, 30, 32.5],
-      "body": { "faces": "left", "bow": -3.02 },
+      "hips": [8.54, 30, 32.56],
+      "body": { "faces": "left", "bow": -4.27 },
       "paws": {
         "R": {
           "on": "box.right",
-          "at": [5.52, 18.24],
+          "at": [5.55, 18.22],
           "elbow": [1, 0.3, -0.4]
         },
         "L": {
           "on": "box.right",
-          "at": [39.48, 18.24],
+          "at": [39.61, 18.24],
           "elbow": [-1, 0.3, -0.4]
         }
       },
       "feet": {
         "R": { "sole": [10.9, 22.7, 20.4] },
-        "L": { "sole": [8.9, 37.3, 20.4] }
+        "L": { "sole": [8.85, 37.3, 20.4] }
       },
-      "head": { "bow": -8.02 },
-      "tail": { "turn": 80, "lift": 3.3 },
+      "head": { "bow": -14.44 },
+      "tail": { "turn": 80.07, "lift": 3.29 },
       "holds": [{ "is": "spoon", "paw": "L", "held": [-1, 1, 1] }]
     }
   ]

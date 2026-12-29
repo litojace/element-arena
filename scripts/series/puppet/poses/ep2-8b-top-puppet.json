@@ -26,7 +26,7 @@
       },
       "head": { "bow": -12.33 },
       "tail": { "turn": 80, "lift": -0.31 },
-      "holds": [{ "is": "chestnut", "paw": "R", "held": [0, 0, -1] }]
+      "holds": [{ "is": "chestnut", "paw": "R", "held": [-0.2, 0, -1] }]
     }
   ]
 }

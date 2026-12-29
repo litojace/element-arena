@@ -1,0 +1,74 @@
+{
+  "about": "The four from behind, holding paws; the tails toward us, or Pyranda's hides the paws it holds",
+  "place": "room",
+  "camera": { "middle": [-3.4, 50], "wide": 270 },
+  "things": [{ "is": "ground", "room": [0, -70, 0], "size": [400, 140] }],
+  "touches": [
+    ["mossloth.clawsL", "pyranda.forearmR"],
+    ["pyranda.forearmL", "voltkit.forearmR"],
+    ["voltkit.forearmL", "cindrake.forearmR"]
+  ],
+  "figures": [
+    {
+      "who": "mossloth",
+      "hips": [-82.69, 0.0, 10.8],
+      "body": { "faces": "away" },
+      "paws": {
+        "L": { "room": [-58.18, 2.7, 18.35], "elbow": [-0.0, 0.2, -1] },
+        "R": { "body": [13, 0, -30.5] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      }
+    },
+    {
+      "who": "pyranda",
+      "hips": [-27.72, 1.93, 10.8],
+      "body": { "faces": "away" },
+      "paws": {
+        "L": {
+          "room": [-5.279999999999999, 5.31, 20.21],
+          "elbow": [-0.0, 0.2, -1]
+        },
+        "R": { "room": [-48.18, 2.7, 18.35], "elbow": [0, 0.2, -1] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "tail": { "turn": 98, "lift": 0 }
+    },
+    {
+      "who": "voltkit",
+      "hips": [24.08, 6.86, 10.8],
+      "body": { "faces": "away" },
+      "paws": {
+        "L": { "room": [46.77, 5.07, 21.66], "elbow": [-0.0, 0.2, -1] },
+        "R": {
+          "room": [0.7200000000000002, 5.31, 20.21],
+          "elbow": [0, 0.2, -1]
+        }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "tail": { "turn": 98, "lift": 0 }
+    },
+    {
+      "who": "cindrake",
+      "hips": [75.91, 0.62, 10.8],
+      "body": { "faces": "away" },
+      "paws": {
+        "L": { "body": [-13, 0, -31] },
+        "R": { "room": [52.77, 5.07, 21.66], "elbow": [0, 0.2, -1] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "tail": { "turn": 98, "lift": 0 }
+    }
+  ]
+}

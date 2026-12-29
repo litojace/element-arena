@@ -15,12 +15,63 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import checks
-from body import Figure
+from body import BUILDS, Figure
 from film_view import FRAME, FilmView
 from limbs import SHARPEST, bend
 from report import REST, faults, work_out
 from shapes import Part, block, ellipsoid
 from squash import kept, too_much
+
+HIDDEN = np.nan
+#: By way it faces, champion and part: low and high across, low and high over
+#: the soles, in rig units.
+DRAWN = {
+    "camera": {
+        "voltkit": {"head": (-26, 26, 26, 68), "capeR": (HIDDEN, 30, 8, 25)},
+        "cindrake": {
+            "flame": (-19, 17, 57, 95),
+            "wingR": (HIDDEN, 26, 19, 34),
+            "tail": (HIDDEN, 35, 1, 32),
+        },
+        "mossloth": {"moss": (-22.5, 22.5, 7, 34), "mossCap": (-16, 15, 60, 73)},
+        "coilemur": {
+            "head": (-26, 26, 26, 68),
+            "earR": (HIDDEN, 31, HIDDEN, 84),
+            "tail": (HIDDEN, 36, 3, 43),
+            "magnet": (15, 28, 66, 79),
+        },
+        "shadopus": {
+            "head": (-26, 26, 26, 77),
+            "tail": (HIDDEN, 31, 7, 36),
+            "footR": (-2, 21, -3, 13),
+            "knot": (-34.5, HIDDEN, 34, 51),
+        },
+    },
+    "away": {
+        "voltkit": {"tail": (-35, HIDDEN, 0, 39), "capeR": (-30, HIDDEN, 8, 25)},
+        "pyranda": {"tail": (-36, HIDDEN, 0, 42), "earR": (-33, HIDDEN, HIDDEN, 82)},
+        "cindrake": {
+            "flame": (-19, 17, 57, 94),
+            "wingR": (-24, HIDDEN, 17, 38),
+            "tail": (-37, HIDDEN, 0, 29),
+        },
+        "mossloth": {
+            "moss": (-20, 20, 5.5, 33.5),
+            "mossCap": (-16, 15, 60, 73),
+            "sprout": (HIDDEN, HIDDEN, HIDDEN, 84),
+        },
+        "coilemur": {
+            "tail": (-39.5, HIDDEN, 1.5, 39),
+            "earL": (HIDDEN, 31, HIDDEN, 84),
+            "magnet": (-30, -16, 64, 78),
+        },
+        "shadopus": {
+            "head": (-26, 26, 26, 77),
+            "tail": (-32, HIDDEN, 6, 34),
+            "knot": (HIDDEN, 32, 34, 51),
+        },
+    },
+}
 
 
 def pose(name: str) -> dict:
@@ -150,34 +201,47 @@ class Poses(unittest.TestCase):
 
 
 class Builds(unittest.TestCase):
-    def test_the_extra_parts_are_where_they_are_drawn(self):
-        """Against the 2.0 drawings, as measured from the front in the game's own
-        art: low and high across, low and high over the soles (nan: the drawing
-        hides that end behind the body)."""
-        drawn = {
-            "cindrake": {
-                "flame": (-19, 17, 57, 95),
-                "wingR": (np.nan, 26, 19, 34),
-                "tail": (np.nan, 35, 1, 32),
-            },
-            "mossloth": {"moss": (-22.5, 22.5, 7, 34), "mossCap": (-16, 15, 60, 73)},
-        }
-        for who, parts in drawn.items():
-            view = FilmView("room", {"middle": [0, 45], "wide": 150})
-            figure = Figure(view, {}, {**REST, "who": who, "neck": {"room": [0, 0, 40.3]}})
-            made = {part.name: part.points / view.true for part in figure.parts}
-            middle = view.eye[0] / view.true
-            for name, (left, right, low, high) in parts.items():
-                spots = made[name]
-                seen = (
-                    spots[:, 0].min() - middle,
-                    spots[:, 0].max() - middle,
-                    spots[:, 2].min(),
-                    spots[:, 2].max(),
-                )
-                with self.subTest(f"{who}.{name}"):
-                    off = np.abs(np.subtract(seen, (left, right, low, high)))
-                    self.assertLess(np.nanmax(off), 4, seen)
+    def seen(self, who: str, faces: str) -> dict:
+        """Of each part of one that just stands: low and high across, low and
+        high over the soles, in rig units."""
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        stands = {**REST, "who": who, "neck": {"room": [0, 0, 40.3]}, "body": {"faces": faces}}
+        middle = view.eye[0] / view.true
+        out = {}
+        for part in Figure(view, {}, stands).parts:
+            across, up = part.points[:, 0] / view.true - middle, part.points[:, 2] / view.true
+            out[part.name] = (across.min(), across.max(), up.min(), up.max())
+        return out
+
+    def test_the_parts_are_where_they_are_drawn(self):
+        """Against the 2.0 drawings, as measured in the game's own art, from the
+        front and from behind (HIDDEN: the drawing hides that end, or it is
+        drawn as one with its twin)."""
+        for faces, drawn in DRAWN.items():
+            for who, parts in drawn.items():
+                made = self.seen(who, faces)
+                for name, spans in parts.items():
+                    with self.subTest(f"{who}.{name}, {faces}"):
+                        off = np.abs(np.subtract(made[name], spans))
+                        self.assertLess(np.nanmax(off), 4, made[name])
+
+    def test_one_without_ears_says_so(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        with self.assertRaisesRegex(ValueError, "shadopus has none"):
+            Figure(view, {}, {**REST, "who": "shadopus", "ears": {"L": {"bent": 10}}})
+
+    def test_only_shadopus_may_reach_with_long_arms(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        for who in BUILDS:
+            longer = Figure(view, {}, {**REST, "who": who, "squash": {"armL": 1.5}})
+            with self.subTest(who):
+                self.assertEqual(bool(longer.refused), who != "shadopus", longer.refused)
+
+    def test_cloth_gives_way(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        cape = next(p for p in Figure(view, {}, {**REST, "who": "voltkit"}).parts if p.soft)
+        crate = Part("crate", "thing", (0, 0, 0), *block(cape.points.min(0), cape.points.max(0)))
+        self.assertEqual(checks.crossings([checks.Solid(cape), checks.Solid(crate)], 1, {}), [])
 
 
 if __name__ == "__main__":

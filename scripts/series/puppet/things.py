@@ -89,9 +89,12 @@ def floor(view, it):
 
 
 def box(view, it):
-    half, tall, deep, lid = 50, 58, it.get("deep", 90), 12
+    """`lid` is how high the lid is, `over` how far it stands out before and behind."""
+    half, tall, deep = 50, 58, it.get("deep", 90)
+    lid, over = it.get("lid", 12), it.get("over", 0.5)
     parts, faces = _block("box", WOOD, (-half, 0, 0), (half, deep, tall))
-    more, sides = _block("lid", LID, (-half - 3, -0.5, tall), (half + 3, deep, tall + lid))
+    low, high = (-half - 3, -over, tall), (half + 3, deep + over, tall + lid)
+    more, sides = _block("lid", LID, low, high)
     return _placed(parts + more, faces | sides, view, it)
 
 

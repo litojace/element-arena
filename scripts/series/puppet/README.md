@@ -32,8 +32,9 @@ behind the place's plane it is (below 0: nearer to us).
 - `things`: `box`, `letters`, `stump`, `floor`, or a `bag` that is `held`. A pose
   that is in no place of the film yet uses the place `room` and gives spots in
   rig units instead (`room`: right of the eye, away from us, up): `ground`,
-  `bench`, `step` and `cake` have a `size` there, and `box` a `tilt`.
-- `figure`: `who` (`voltkit`, `pyranda`, `cindrake`, `mossloth`), how big it is `drawn`, its `neck`, how `body` and `head`
+  `bench`, `step` and `cake` have a `size` there, and `box` a `tilt`, how
+  high its `lid` is and how far that stands `over` its ends.
+- `figure`: `who` (`voltkit`, `pyranda`, `cindrake`, `mossloth`, `coilemur`, `shadopus`), how big it is `drawn`, its `neck`, how `body` and `head`
   `lean`, `bow` and `turn`, which way it `faces`.
 - `paws`, `feet`, `ears`: a `film` spot, a `body` spot (rig units from the
   neck), or `on` a side of a thing (`lid.top`, `box.front`) `at` so far across
@@ -50,7 +51,8 @@ behind the place's plane it is (below 0: nearer to us).
   lifts or tilts. Without `joints` this is not checked: the puppet's own hips
   and shoulders always move with its body.
 - `squash`: a part made longer (over 1) or pressed (under 1), keeping its
-  volume: `body`, `head`, `earL`, `earR` up to 1.25, `armL`, `armR` up to 1.1.
+  volume: `body`, `head`, `earL`, `earR` up to 1.25, `armL`, `armR` up to 1.1
+  (Shadopus's up to 2: the script lets only its arms be long).
 
 A pose ending in `-drawn` is one of our drawings with its depth filled in, and
 one ending in `-asked` is what a script asks for; the test holds that these are
@@ -59,10 +61,19 @@ refused and the worked-out ones (`-puppet`) stand.
 ## What it does not know
 
 Where a drawing's parts are in depth is what its notes say, not measured. The
-figures are ellipsoids and tubes: no cheeks, scarf, cape or fingers. Overlaps
+figures are ellipsoids and tubes: no cheeks, scarf or fingers. Voltkit's cape is
+seen but never refused (`soft`): cloth gives way. Overlaps
 under 1 rig unit (2 between parts of one body) are let pass as fur.
 
-Cindrake's two arm bones are Voltkit's: its resting arm fills the same space.
+Where the parts are is tested against the 2.0 drawings from the front and from
+behind; `../renders/puppet-turns.jpg` lays the drawings over the puppets. In
+profile the drawings turn the ears, the magnet and the cape toward us; the
+puppets don't.
+
+Cindrake's arm bones are the film's own (`engine/skeleton.ts`). Coilemur's are
+worked out the same way from its resting arms; the film's measure wins when
+there is one. Shadopus's are its drawn arm uncurled (26.7 long). It bends like
+an arm with one elbow, not like a tentacle, and its four legs are two feet.
 Pyranda's tail starts 2.5 higher than drawn, so that it lies on the floor.
 A stiff tail and a stiff neck are all they have: a drawn tail may bend away.
 
