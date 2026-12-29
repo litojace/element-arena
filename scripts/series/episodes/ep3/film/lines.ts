@@ -26,6 +26,8 @@ const SAID: Readonly<Record<string, Said>> = {
   ...{ "ep3-04-pyranda": "shouted", "ep3-09-voltkit": "shouted" },
   "ep3-n1-pyranda-follow": "whispered",
 };
+/** The middle of its words, where the usual place would cover somebody. */
+const MIDDLE: Readonly<Record<string, number>> = { "ep3-25-shadopus": 484 };
 /** How long words stay after the last of them is said. */
 const LINGERS = 0.35;
 
@@ -37,6 +39,7 @@ export function linesIn({ name, lines, lasts }: CutShot): Line<CharacterId>[] {
     const line = withTake<Line<CharacterId>>(
       {
         ...{ id, text: recorded.text, at, until: 0, said: SAID[id] },
+        captionX: MIDDLE[id],
         who: recorded.who.toLowerCase() as CharacterId,
       },
       TAKES,

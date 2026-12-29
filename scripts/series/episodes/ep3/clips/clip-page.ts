@@ -2,7 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import { FRAME } from "../../../engine/camera";
 import type { FaceTable } from "../../../engine/faces";
-import type { FontUrls } from "../../../engine/fonts";
+import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
 import { createRoofThings } from "../props/roof-things";
@@ -20,7 +20,8 @@ const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
     ]),
   );
 /** A scenery shot (scenery/), as a clip: nobody is in it to have a fault. */
-async function openScenery(name: string) {
+async function openScenery(fonts: FontUrls, name: string) {
+  await loadFonts(fonts);
   const it = SCENERY.find(({ key }) => key === name);
   if (!it)
     throw new Error(
@@ -41,7 +42,9 @@ async function openScenery(name: string) {
 }
 /** A shot by its number, or scenery by its name. */
 export const openMoving = (fonts: FontUrls, which: string) =>
-  /^\d+$/.test(which) ? openClip(fonts, Number(which)) : openScenery(which);
+  /^\d+$/.test(which)
+    ? openClip(fonts, Number(which))
+    : openScenery(fonts, which);
 
 async function openClip(fonts: FontUrls, number: number) {
   const clip = CLIPS.find((it) => it.shot.shot === number);

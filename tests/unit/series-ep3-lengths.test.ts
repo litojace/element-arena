@@ -3,7 +3,11 @@
 import { expect, test, vi } from "vitest";
 import { CLIPS } from "../../scripts/series/episodes/ep3/clips/all";
 import { SCENERY } from "../../scripts/series/episodes/ep3/scenery/all";
-import { CUT_SHOTS, cutShot } from "../../scripts/series/episodes/ep3/plan/cut";
+import {
+  CUT_SHOTS,
+  cutShot,
+  SCENERY_OF,
+} from "../../scripts/series/episodes/ep3/plan/cut";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
 
 /** (The studio itself needs a browser: only lengths are asked for.) */
@@ -36,21 +40,17 @@ test("the cut has every shot of the plan once, in its order", () => {
 test("sound and picture have the same lengths", () => {
   const cut = [
     ...CLIPS.map(({ shot, seconds }) => [String(shot.shot), seconds] as const),
-    ...(
-      [
-        ["2b", SCENERY[0]],
-        ["38", SCENERY[1]],
-        ["47b", SCENERY[2]],
-      ] as const
-    ).map(([name, { seconds }]) => [name, seconds] as const),
+    ...Object.entries(SCENERY_OF).map(
+      ([name, key]) =>
+        [name, SCENERY.find((it) => it.key === key)!.seconds] as const,
+    ),
   ];
   const off = cut.filter(
     ([name, seconds]) =>
       Math.abs(cutShot(name).lasts - seconds) > 1 / 60 + 1e-6,
   );
   expect(off).toEqual([]);
-  // (All but the title card, which has no clip.)
-  expect(cut.length).toBe(CUT_SHOTS.length - 1);
+  expect(cut.length).toBe(CUT_SHOTS.length);
 });
 test("every line is over before its shot is, and none talks over another", () => {
   const seconds = new Map(

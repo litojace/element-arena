@@ -58,7 +58,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("swish", 0.5, "beside", { for: 0.46 }),
     one("thunk-in-fur", 0.98, "front"),
   ],
-  "2": [one("stamp", 0, "front")],
+  "2": [one("stamp", 0.1, "front")],
   "2b": STEPS_AT.map((at, n) => one(`floor-step-${n}`, at, "under")),
   "3": [
     one("door-bangs", 0.05, "front"),

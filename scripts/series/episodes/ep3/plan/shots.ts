@@ -72,7 +72,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.5,
     },
     {
-      ...{ from: "card", at: 0, wide: 0, light: "card" },
+      ...{ key: "name-card", from: "card", at: 0, wide: 0, light: "card" },
       shows: "Red stamp: DO NOT OPEN · EPISODE 3",
       ...{ frame: "The stamp alone", subject: "The stamp" },
       sound: "The stamp",

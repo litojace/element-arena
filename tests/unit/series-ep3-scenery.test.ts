@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { STEPS_AT } from "../../scripts/series/episodes/ep3/plan/moments";
 import { SHOTS } from "../../scripts/series/episodes/ep3/plan/shots";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
+import { FORTY_FLOORS } from "../../scripts/series/episodes/ep3/scenery/forty-floors";
 import { SCENERY } from "../../scripts/series/episodes/ep3/scenery/all";
 
 test("the plan has each scenery shot, in order and as long as it is", () => {
@@ -23,5 +24,5 @@ test("scenery takes no number from the other shots", () => {
 test("the light climbs quicker and quicker, and arrives before the cut", () => {
   const waits = STEPS_AT.slice(1).map((at, i) => at - STEPS_AT[i]);
   waits.slice(1).forEach((it, i) => expect(it).toBeLessThan(waits[i]));
-  expect(STEPS_AT.at(-1)).toBeLessThan(SCENERY[0].seconds);
+  expect(STEPS_AT.at(-1)).toBeLessThan(FORTY_FLOORS.seconds);
 });

@@ -101,6 +101,15 @@ export function cutShot(name: string): CutShot {
   if (!found) throw new Error(`Episode 3 has no shot "${name}"`);
   return found;
 }
+/** Shots with nobody in them, by the name of their scenery (scenery/). */
+export const SCENERY_OF: Readonly<Record<string, string>> = {
+  "2": "name-card",
+  "2b": "forty-floors",
+  "38": "five-shadows",
+  "47b": "the-night-passes",
+};
+/** What film-clip.mts films it as. */
+export const filmedAs = (name: string) => SCENERY_OF[name] ?? name;
 /** When a shot's line starts, in seconds of the shot. */
 export function startOfLine(name: string, line: string) {
   const at = cutShot(name).lines[line];

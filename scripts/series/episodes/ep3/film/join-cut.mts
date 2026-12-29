@@ -1,0 +1,104 @@
+/**
+ * Puts the words on the filmed shots and joins them, with the sound:
+ *   npx tsx scripts/series/episodes/ep3/film/join-cut.mts <folder of film-clip.mts> <work folder> [--sound file.wav] [shot…]
+ * All the film if no shot is named (it stops if one isn't filmed yet, or has
+ * another length than plan/cut.ts); its sound only fits all of it. Frames with
+ * words are in <work folder>/words; the film is <work folder>/cut.mp4.
+ */
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { FPS } from "../../../engine/scene";
+import { FONT_URLS } from "../../../open-film";
+import { moduleUrl, withFilmPage, withServer } from "../../../page";
+import { CUT_SHOTS, cutShot, filmedAs, type CutShot } from "../plan/cut";
+import type { openWords } from "./words-page";
+import { wordsOn } from "./words";
+
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { sound: { type: "string" } },
+});
+const [filmed, folder, ...asked] = positionals;
+if (!filmed || !folder)
+  throw new Error("Say the folder of the clips, and a work folder");
+if (values.sound && asked.length)
+  throw new Error("The sound is the whole film's: name no shots with it");
+const work = resolve(folder),
+  shots = asked.length ? asked.map(cutShot) : CUT_SHOTS,
+  framesOf = ({ name }: CutShot) => {
+    const from = resolve(filmed, `shot-${filmedAs(name)}`);
+    return existsSync(from)
+      ? readdirSync(from)
+          .sort()
+          .map((it) => join(from, it))
+      : [];
+  };
+const off = shots.flatMap((shot) => {
+  const has = framesOf(shot).length,
+    needs = Math.round(shot.lasts * FPS);
+  return has === needs ? [] : [`shot ${shot.name}: ${has} of ${needs} frames`];
+});
+if (off.length) throw new Error(`Not all is filmed:\n${off.join("\n")}`);
+
+type Opened = { words: Awaited<ReturnType<typeof openWords>> };
+const files = await withServer(() =>
+  withFilmPage(async (page) => {
+    await page.evaluate(
+      async ({ module, fonts }) => {
+        const { openWords } = (await import(
+          /* @vite-ignore */ module
+        )) as typeof import("./words-page");
+        (window as unknown as Opened).words = await openWords(fonts);
+      },
+      {
+        module: moduleUrl("scripts/series/episodes/ep3/film/words-page.ts"),
+        fonts: FONT_URLS,
+      },
+    );
+    const all: string[] = [];
+    for (const shot of shots) {
+      const words = wordsOn(shot),
+        to = join(work, "words", `shot-${shot.name}`);
+      mkdirSync(to, { recursive: true });
+      for (const [i, file] of framesOf(shot).entries()) {
+        const t = i / FPS;
+        if (!words.some((it) => t >= it.from && t < it.to)) {
+          all.push(file);
+          continue;
+        }
+        const url = `data:image/jpeg;base64,${readFileSync(file).toString("base64")}`,
+          drawn = await page.evaluate(
+            ({ url, t, words }) =>
+              (window as unknown as Opened).words(url, t, words),
+            { url, t, words },
+          ),
+          named = join(to, `${String(i).padStart(4, "0")}.jpg`);
+        writeFileSync(named, Buffer.from(drawn.split(",")[1], "base64"));
+        all.push(named);
+      }
+    }
+    return all;
+  }),
+);
+const list = join(work, "frames.txt");
+writeFileSync(
+  list,
+  files.map((it) => `file '${it}'\nduration ${1 / FPS}`).join("\n"),
+);
+execFileSync("ffmpeg", [
+  ...["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list],
+  ...(values.sound ? ["-i", values.sound] : []),
+  ...["-vf", "scale=720:-2:in_range=full:out_range=tv,format=yuv420p"],
+  ...["-r", String(FPS), "-c:v", "libx264", "-crf", "21"],
+  ...(values.sound ? ["-c:a", "aac", "-b:a", "160k"] : []),
+  ...["-movflags", "+faststart", join(work, "cut.mp4")],
+]);
+console.log(`${shots.length} shots, ${files.length} frames`);
