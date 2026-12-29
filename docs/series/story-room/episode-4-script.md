@@ -122,21 +122,21 @@ the next. Close on Pyranda watching them climb. Its own shoulders shiver. Then i
 
 > **GLACELLE (kindly):** …Cold is nice.
 
-**ACTION:** Pyranda presses harder against the box. On ice. Its feet go one way, and the box shoots the other way, spinning, into the fog. Everybody looks at the box. Everybody looks at everybody.
+**ACTION:** Pyranda presses harder against the box. On ice. Its feet go right, and the box shoots off to the left, spinning, back into the fog they came out of. Everybody looks at the box. Everybody looks at everybody.
 
 ## 1:04 · Got it! (23 s)
 
 **THE RACE:** Pyranda to save it, Voltkit to win, Glacelle to freeze it, Mossloth because everybody has left.
 
-**CAMERA:** Everybody races left to right, in all three parts. The camera runs along; for Mossloth it stands still.
+**CAMERA:** For one second they look and scrabble left, after the box. The shore's snowbank throws it back (_pof_, far off), and from then on everybody races left to right, in all three parts. The camera runs along; for Mossloth it stands still.
 
 **Why the box never stops: Voltkit.** Each "Got it!" touches it, and gives it another kick. We see the touch every time.
 
-**1, the reeds.** Pyranda scrabbles on all fours, gaining nothing. The box is already getting slower. Voltkit comes on **Static Glide**, mitts out…
+**1, the reeds.** Pyranda scrabbles on all fours, gaining nothing. The box comes back out of the fog, from the left, already getting slower. Voltkit comes to meet it on **Static Glide**, mitts out…
 
 > **VOLTKIT:** Got it!
 
-…its mitts clap together on the box's corner, the box squirts ahead, twice as fast, and Voltkit passes it as well. _Pof:_ into the snowbank. The snowman now wears the birthday hat on top of its top hat; Voltkit comes out with the carrot on its own nose.
+…its mitts clap together on the box's corner, the box squirts out like soap, on to the right, twice as fast, and Voltkit goes straight on to the left. _Pof:_ into the snowbank. The snowman now wears the birthday hat on top of its top hat; Voltkit comes out with the carrot on its own nose.
 
 **2, the boat.** The box slides up the tilted boat like a ramp and flies, right over us: we lie under the ramp and see only its bare underside, never the number. Pyranda jumps, touches it with one mitt. The box lands, slow again. Voltkit,
 faster than before…

@@ -54,6 +54,25 @@ It comes **after** 29, so the clue has its own time, and the prints aren't in th
 
 The rest holds: whoever doesn't react has its back to it (46, 52: the ink behind Cindrake is without a sound), or can't be moved (Mossloth), and one sees it.
 
+## Who was there, and is missing?
+
+Every cut of the whole cut 3b, last picture beside first picture, and the newer stills for 27, 31, 33, 35 and 37 (`renders/ep2-3c/`). Times of cut 3b. The timing sheet has it at each cut.
+
+**Must**
+
+1. **24** (1:03.0): in 23 Mossloth sits at the box's right end. In 24 Voltkit stands in that very place, and Mossloth is gone. **Mend:** Mossloth stays where it is; Voltkit springs past before it, from the right edge.
+2. **39 to 41** (1:33 to 1:42): 37 leaves Cindrake sitting on the floor before the oven. In 39, 40 and 41 we look straight at that place, and it is empty; in 43 Cindrake stands at the far right. **Mend:** small, before the oven, in 39
+   and 40; in 41 it gets up and walks to the right behind them, eyes on the ceiling: it wants its spoon. That also gets us ready for the spoon.
+3. **36** (1:30): Voltkit is alone in the oven's mouth. Since the new 33, box and Cindrake are there too. **Mend:** both in the picture, Cindrake from behind.
+4. **47** (1:57.6): Cindrake stood on the bench's end in 46; Voltkit asks its question before that very end, and nobody is on it. **Mend:** Voltkit one step to the left; Cindrake at the right edge hops down off the bench at 1.3. In 48 it stands on the floor.
+
+**Should**
+
+5. **18** (0:46.9): Voltkit put the box down a moment ago, and isn't behind it. **Mend:** two ears over the lid; Cindrake's flame by the cake.
+6. **22** (0:57.5): "all four freeze", but one sees two. **Mend:** Voltkit's ear and one mitt at the right edge. It also gets 24 ready.
+
+All other cuts hold; whoever is missing stands outside the edge. (56 is seen from the side, not from behind, as the sheet used to say; the picture was right.)
+
 ## For the final script and the line list
 
 `docs/series/episode-2-final-script.md` lives on the film branch, so its session puts these in, word for word. Nothing else in it changes. The film has 38 takes with them (36 before).
