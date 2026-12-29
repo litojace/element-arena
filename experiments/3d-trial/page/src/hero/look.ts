@@ -78,8 +78,8 @@ export const LOOKS = {
     ink: { width: 0.0013, tint: linear(0.36, 0.17, 0.14) },
     face: {
       rows: 3,
-      lid: [linear(1, 0.6, 0.1), linear(1, 0.68, 0.16)],
-      line: linear(0.127, 0.056, 0.011),
+      lid: [linear(1, 0.68, 0.17), linear(1, 0.76, 0.26)],
+      line: linear(0.07, 0.018, 0.016), furBehindLines: true,
       cel: true,
     },
     swings: [...EARS_AND_TAIL, ...SCARF_AND_WINGS],

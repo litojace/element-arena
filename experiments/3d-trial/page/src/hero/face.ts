@@ -13,6 +13,8 @@ export interface FaceLook {
   /** The fur a lid is made of, below and above, and its line: as the shader adds light, so linear. */
   lid: [THREE.Color, THREE.Color];
   line: THREE.Color;
+  /** Fur behind eyes drawn as a line (happy, hurt), where the socket under them is dark. */
+  furBehindLines?: boolean;
   cel: boolean;
 }
 
@@ -44,12 +46,13 @@ export class Face {
         lidLow: { value: look.lid[0] },
         lidHigh: { value: look.lid[1] },
         lidLine: { value: look.line },
+        furBehind: { value: look.furBehindLines ? 1 : 0 },
       },
       vertexHead:
         "attribute vec2 uv1;\nvarying float vKind;\nvarying vec2 vCell;",
       vertexBody: "vKind = uv1.x;\nvCell = vec2( uv.x, 1.0 - uv.y );",
       fragmentHead:
-        "uniform float eyes, mouth, lid, rows;\nuniform vec3 lidLow, lidHigh, lidLine;\nvarying float vKind;\nvarying vec2 vCell;",
+        "uniform float eyes, mouth, lid, rows, furBehind;\nuniform vec3 lidLow, lidHigh, lidLine;\nvarying float vKind;\nvarying vec2 vCell;",
       colorBody: /* glsl */ `
 	{
 		bool isEye = vKind < 1.5;
@@ -59,10 +62,14 @@ export class Face {
 		vec2 sheetUv = ( at + clamp( c, 0.004, 0.996 ) ) / vec2( 4.0, rows );
 		vec4 t = texture2D( map, sheetUv, -0.6 );
 		diffuseColor = vec4( t.rgb, t.a );
+		if ( isEye && furBehind > 0.5 && eyes > 0.5 && eyes < 2.5 ) {
+			float eye = texture2D( map, ( vec2( 0.0, at.y ) + clamp( c, 0.004, 0.996 ) ) / vec2( 4.0, rows ), -0.6 ).a;
+			diffuseColor = vec4( mix( mix( lidLow, lidHigh, c.y ), t.rgb, t.a ), max( eye, t.a ) );
+		}
 		if ( isEye && lid > 0.001 && ( eyes < 0.5 || eyes > 2.5 ) ) {
 			vec2 p = c * 2.0 - 1.0;
 			float top = mix( 1.25, -0.42, lid ) + 0.2 * p.x * p.x * ( 2.0 * lid - 1.0 );
-			float low = mix( -1.25, -0.5, lid );
+			float low = mix( -1.25, -0.44, lid ) + 0.2 * p.x * p.x * lid;
 			float w = fwidth( p.y ) + 0.01;
 			float shut = max( smoothstep( top - w, top + w, p.y ), smoothstep( low + w, low - w, p.y ) );
 			vec3 fur = mix( lidLow, lidHigh, p.y * 0.5 + 0.5 );
@@ -84,6 +91,11 @@ export class Face {
     this.eyes.value = EYES[eyes];
     this.mouth.value = MOUTHS[mouth];
     this.brows?.show(eyes, mouth);
+  }
+
+  /** For stills: his lids held this far down, 0..1, until the next update. */
+  shut(lids: number) {
+    this.lid.value = lids;
   }
 
   /** After the clips have posed the bones: the brows are moved on top of them. */

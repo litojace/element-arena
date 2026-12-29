@@ -85,7 +85,13 @@ Object.assign(window, {
     clip: ClipName | "rest",
     at: number,
     size: number,
-    o: { eyes?: Eyes; mouth?: Mouth; zoom?: number; y?: number } = {},
+    o: {
+      eyes?: Eyes;
+      mouth?: Mouth;
+      lids?: number;
+      zoom?: number;
+      y?: number;
+    } = {},
   ) {
     mixer.stopAllAction();
     if (clip !== "rest" && hero.clips) {
@@ -95,6 +101,7 @@ Object.assign(window, {
     }
     hero.face.show(o.eyes ?? "open", o.mouth ?? "smile");
     hero.face.update(1); // settled
+    if (o.lids !== undefined) hero.face.shut(o.lids);
     const [yaw, pitch] = viewOf(view).map((d) => (d * Math.PI) / 180) as [
       number,
       number,
