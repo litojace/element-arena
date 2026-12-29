@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import "../../apps/client/src/skins/tailored";
 import { creatureSvg } from "../../apps/client/src/creature-design";
-import { alongSpine } from "../../apps/client/src/champion-redesign/kit";
+import {
+  alongSpine,
+  definitions,
+} from "../../apps/client/src/champion-redesign/kit";
 import {
   AURALYNX_TAIL,
   AURALYNX_TAIL_BEHIND,
@@ -27,6 +30,7 @@ import {
   coversRoot,
   OPEN_BACKS,
 } from "../../apps/client/src/champion-redesign/plush/open-backs";
+import { flapOverTail } from "../../apps/client/src/skins/tailored/over-tail/flap";
 import { isHung } from "../../apps/client/src/skins/tailored/over-tail/hung";
 import { pulledPath } from "../../apps/client/src/skins/tailored/over-tail/warp";
 import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
@@ -99,6 +103,24 @@ describe("what lies over a tail's root", () => {
       }
     },
   );
+});
+
+describe("a flap tucked under a vest", () => {
+  // Pyranda's life vest was drawn again whole, a red square over the head.
+  it("draws the vest again only just over its own top", () => {
+    const { flap } = flapOverTail({
+      top: 150,
+      foot: 160,
+      wide: [10, 12],
+      fill: () => "#123456",
+      tuckedUnder: () => '<path d="M60 90H140V152H60Z"/>',
+    });
+    const k = definitions("test") as unknown as Parameters<typeof flap>[0];
+    const art = flap(k) + k.take(),
+      cuts = [...art.matchAll(/<clipPath[^>]*><path d="M[\d.]+ ([\d.]+)H/g)];
+    expect(cuts.length).toBeGreaterThan(0);
+    for (const [, from] of cuts) expect(Number(from)).toBeGreaterThan(140);
+  });
 });
 
 describe("cloth pulled over a tail", () => {

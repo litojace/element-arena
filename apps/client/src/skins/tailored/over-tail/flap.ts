@@ -48,6 +48,9 @@ export interface Flap {
 }
 /** How much lower the middle of each foot is than its corners. */
 const DROP: Record<Foot, number> = { square: 2.6, round: 3, point: 7.4 };
+/** How far over its top what it is tucked under is drawn again: no higher, or
+ *  a vest or a pack would lie over the head. */
+const TUCKED = 6;
 const at = ([x, y]: Pt) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 /** Its outline, down its left side, along its foot and up its right. */
@@ -135,7 +138,7 @@ export const flapOverTail = (flap: Flap): FlapOverTail => {
           ? cutWhole(
               k,
               flap.tuckedUnder(k),
-              `M${middle - wide[0] - 1.6} 60H${middle + wide[0] + 1.6}V200H${middle - wide[0] - 1.6}Z`,
+              `M${middle - wide[0] - 1.6} ${top - TUCKED}H${middle + wide[0] + 1.6}V200H${middle - wide[0] - 1.6}Z`,
             )
           : "") +
         (flap.belt ? belted(k, flap.belt) : "") +
