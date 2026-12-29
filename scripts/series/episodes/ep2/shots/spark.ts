@@ -3,7 +3,7 @@
 import { both, SIDE } from "../../../engine/arm-poses";
 import type { TailPose } from "../../../engine/tail-chain";
 import { poseIn } from "../cast/line-pose";
-import { pushes } from "../cast/push-poses";
+import { headDownOn } from "../cast/push-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { skimming } from "../clips/lenses";
 import { floor, type Spot } from "../kitchen-map";
@@ -32,7 +32,7 @@ export const SPARK = [
       ...{ focal: 2300, on: { x: 540, y: 1240 } },
     }),
     who: [
-      { ...pushes(PUSHED[27]), tail: OUT_OF_THE_WAY },
+      { ...headDownOn(PUSHED[27]), tail: OUT_OF_THE_WAY },
       {
         ...{ id: "voltkit", at: floor(VOLTKIT_SHOOTS.x, VOLTKIT_SHOOTS.y) },
         ...{ ...poseIn(VOLTKIT_LINES, 27), tail: TAIL_CHARGED },

@@ -3,6 +3,7 @@
  * whoever has it, over the body and under the near arm and the head
  * (engine/figure.ts), always at its one size.
  */
+import type { ArmPart } from "../../../engine/arms";
 import type { Box } from "../../../props/box";
 import { boxPath, outerSpots } from "../../../props/box-in-view";
 import type { KnockedPlank } from "../../../props/box-knocked-plank";
@@ -35,6 +36,8 @@ export interface HeldBox {
   /** That edge: the one by its holder, or the far one, which stays on the
    *  ground as a wheelbarrow's wheel does. */
   on?: "near" | "far";
+  /** The arms that hold it, where the other does something else. */
+  by?: readonly ArmPart[];
   /** From the front, held up before its face: only its paws are before it. */
   before?: boolean;
   /** What is in chalk on it: 9, later 8. */

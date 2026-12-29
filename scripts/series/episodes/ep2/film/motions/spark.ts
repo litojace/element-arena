@@ -1,12 +1,11 @@
 /** The spark that misses, what it does to the flour sack, and the white: shots
  *  27 and 28. */
-import type { Actor } from "../../cast/actors";
 import { arm, both, SIDE } from "../../../../engine/arm-poses";
 import { newCanvas } from "../../../../engine/paint";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import { bows, leansBack } from "../../cast/leaning";
-import { pushes } from "../../cast/push-poses";
+import { headDownOn } from "../../cast/push-poses";
 import { BENCH, onBench, SACK, VOLTKIT_FLOURED } from "../../kitchen-map";
 import { drawFlourWall } from "../../kitchen/flour-wall";
 import {
@@ -62,7 +61,7 @@ export const sparkDart: Motion = {
       box = boxAt(t),
       drops = ease(t, CATCHES, CATCHES + 0.14),
       thrown = clamp((t - BURSTS - 0.03) / 0.3),
-      still = nearer(pushes(box), CLOSER),
+      still = headDownOn(box),
       parted = bump(t, 0.82, 1.04);
     return {
       voltkit: {
@@ -192,15 +191,6 @@ function flight(c: CanvasRenderingContext2D, lens: Lens, t: number) {
     Math.hypot(head.x - from.x, head.y - from.y),
   );
 }
-/** So much nearer to its box, which stays, in units: with its head down on the
- *  lid its paws come back a little. */
-const CLOSER = 0.013;
-const nearer = (it: Actor, by: number): Actor => ({
-  ...it,
-  at: { ...it.at, x: it.at.x - by },
-  box:
-    it.box && !it.box.onHead ? { ...it.box, x: it.box.x + 100 * by } : it.box,
-});
 /** The star, the current along the seams, and the stitches that jump. */
 function struck(c: CanvasRenderingContext2D, lens: Lens, t: number) {
   const hit = lands(lens, { ...MIDDLE, y: SACK.y + SACK.deep / 2 }),

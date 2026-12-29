@@ -48,14 +48,14 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Evening, the bakery with the cake on its roof, CLOSED on the door; Voltkit pushes it open, one ring",
       about: "the three with the box at the bakery's door",
-      quiet: 2.2,
+      quiet: 2,
     },
     {
       from: "A",
       shows:
         "Wide: the giant kitchen; three tiny ones tiptoe in from the door, left",
       about: "three tiny figures in a giant kitchen",
-      quiet: 2.2,
+      quiet: 2,
     },
     {
       from: "A",
@@ -129,7 +129,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The shadow shrinks; Cindrake marches out from behind the cake, half as tall, up on the bench",
       about: "small Cindrake beside the big cake",
-      quiet: 1.9,
+      quiet: 1.7,
     },
     {
       from: "A",
@@ -159,14 +159,14 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The box goes on the bench's edge; Mossloth shuffles up, turns to the dark lamps, its back to the box",
       about: "the box against Mossloth's back",
-      quiet: 1.6,
+      quiet: 1.5,
     },
     {
       from: "B",
       shows:
         "Over their shoulders: Pyranda's paw counts down the row to the roaring oven",
       about: "the oven at the end of the row, Pyranda's paw",
-      quiet: 2.2,
+      quiet: 2,
     },
     {
       from: "A",
@@ -216,24 +216,32 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
-      shows: "Voltkit lunges after it",
+      shows: "Voltkit lunges after it; Cindrake's back to it",
       about: "Voltkit's lunge",
       lines: ["not-butter"],
       quiet: -0.07,
       opens: 0,
     },
     {
+      ...{ from: "A", between: true },
+      shows:
+        "Near, running on: Cindrake never looks round; one eye goes to the lid, brows down; it answers the box and raps the lid once with its spoon",
+      about: "Cindrake's eye on the lid, and its spoon",
+      lines: ["butter-would-say"],
+      quiet: 0.41,
+    },
+    {
       from: "A",
       shows:
-        "Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth; Pyranda takes one and runs right",
+        "Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda takes one and runs right",
       about: "the one chestnut that rolls away",
-      quiet: 1.4,
+      quiet: 1.3,
     },
     {
       from: "A",
       key: "spark-dart",
       shows:
-        "Spark Dart; Cindrake ducks; the flour sack behind it takes it: BOOM",
+        "The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM",
       about: "Voltkit's spark on its way to the flour sack",
       quiet: 1.7,
     },
@@ -252,20 +260,29 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.16,
       opens: 0.6,
     },
+    {
+      ...{ from: "A", between: true },
+      shows:
+        "Low, on the floor before the bench: Cindrake's flame pops out of a flour drift, then its white head; it looks over its white kitchen, then at the box on the bench's edge: the culprit. No prints in this picture",
+      about: "Cindrake's eyes, white all over, and the box above it",
+      lines: ["very-angry-butter"],
+      quiet: 0.69,
+      opens: 0.5,
+    },
   ]),
   ...inPart("Toward the oven", [
     {
       from: "A",
       shows:
-        "Magma Leap from the floor to the bench's middle; it shoves the box left",
+        "Magma Leap from the floor to the bench's middle, flour flying off it; it shoves the box left",
       about: "Cindrake in its leap",
-      quiet: 1.7,
+      quiet: 1.4,
     },
     {
       from: "A",
       key: "toward-oven",
       shows:
-        "Voltkit on the box's back end, heels plowing; the pan whips past Mossloth: one step on, still short of the chestnut bag (its slow step is heard)",
+        'Voltkit glides round to the box\'s left end and holds against it, heels plowing; the box nearly stops. On "Stop the box!" Cindrake opens one eye, scowls at the lid, shuts it and pushes harder',
       about: "Voltkit's heels plowing behind the box",
       lines: ["ep2-15-voltkit"],
       quiet: 0.73,
@@ -276,13 +293,13 @@ export const SHOTS: readonly Shot[] = [
       shows: "Mossloth looks left at the box, right at the cake box, and back",
       about: "Mossloth's eyes between two boxes",
       lines: ["ep2-16-mossloth"],
-      quiet: 1.2,
-      opens: 1.3,
+      quiet: 1.1,
+      opens: 1.2,
     },
     {
       from: "A",
       shows:
-        "Voltkit dragged along, both mitts on the box, shrill; the glow on its face",
+        "Voltkit's heels meet the bench's end, the fire at its back, shrill; two more shoves, the second with a snort of sparks at the lid",
       about: "Voltkit's shriek, red with the glow",
       lines: ["ep2-17-voltkit"],
       quiet: 0.27,
@@ -306,7 +323,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "A",
       shows:
-        "The burning chestnut arcs over everyone; we fly after it, turning until the oven is straight ahead",
+        "The burning chestnut arcs over everyone toward the oven: Voltkit in its mouth, the box, Cindrake's bent back",
       about: "the burning chestnut in the air",
       quiet: 1.1,
     },
@@ -330,7 +347,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms; Mossloth one step behind",
       about: "the box in Pyranda's arms",
-      quiet: 1.9,
+      quiet: 1.7,
     },
   ]),
   ...inPart("Still counts", [
@@ -379,7 +396,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The bakery's roof from the street, later, nobody there; its chimney hiccups one round puff of flour, that sinks over the tiles",
       about: "the puff over the chimney",
-      quiet: 1.6,
+      quiet: 1.2,
     },
   ]),
   ...inPart("Where's the butter?", [
@@ -389,14 +406,14 @@ export const SHOTS: readonly Shot[] = [
         "Cindrake snatches the spoon, storms up, flame twice as tall; then sniffs",
       about: "Cindrake's tall flame",
       lines: ["my-oven"],
-      quiet: 0.44,
+      quiet: 0.34,
     },
     {
       from: "B",
       shows:
         "It nibbles the scorched piece, star eyes, sets it on the bare cake like a cherry",
       about: "the piece of chestnut on the cake",
-      quiet: 2.2,
+      quiet: 2.1,
     },
     {
       from: "B",
@@ -471,20 +488,20 @@ export const SHOTS: readonly Shot[] = [
       from: "B",
       shows: "The spoon points past us; three heads turn",
       about: "the spoon pointing past us",
-      quiet: 1.3,
+      quiet: 1.2,
     },
     {
       from: "wall",
       shows:
         "Past their backs: eight ink trails down the floured wall, the one that ends beside the box still running",
       about: "the ink on the white wall",
-      quiet: 2.8,
+      quiet: 2.6,
     },
     {
       from: "wall",
       shows: "The lamps fade one by one, the last right over them",
       about: "the last lamp",
-      quiet: 2.2,
+      quiet: 2,
     },
     {
       from: "B",

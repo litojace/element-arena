@@ -92,6 +92,28 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     },
   },
   {
+    shot: 25.5,
+    line: "That's what butter WOULD say!",
+    pose: {
+      ...{ facing: "left", mood: "determined", mouth: "open" },
+      ...{ gaze: "down", stares: true },
+      arms: [
+        arm("armL", { upper: 78, fore: 92 }),
+        // (Drawn back for the rap: its eye and its mouth are clear.)
+        arm("armR", { upper: 82, fore: 168 }),
+      ],
+      spoon: { arm: "armR", turn: 34 },
+      legs: DRIVING,
+      box: { x: -50, up: 0, by: ["armL"] },
+      ...{ flame: 1.25, tail: TAILS.streams },
+      act(s) {
+        leansBack(s, -10);
+        bows(s, -20);
+        s.move(-3.5, 0.2);
+      },
+    },
+  },
+  {
     shot: 30,
     line: "(shoves the box)",
     pose: {

@@ -98,6 +98,8 @@ export const VOLTKIT_FLOURED: Spot = { x: 1.55, y: 1.85 };
 /** (Straight under where it stuck, on the door's side of a beam.) */
 export const SPOON_LANDS: Spot = { x: LAMPS[5] + 0.12, y: 1.2 };
 export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };
+/** Where the burst threw Cindrake: on the floor before the bench. */
+export const CINDRAKE_DRIFTED: Spot = { x: 0.72, y: 2.1 };
 export const PYRANDA_ALONE: Spot = { x: 4.6, y: 2.4 };
 
 /** The ink: along the wall in units, how low each comes, up from the floor, and

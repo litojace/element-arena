@@ -1,4 +1,10 @@
 {
+  "butter-would-say": {
+    "seconds": 1.583,
+    "lead": 0.0024,
+    "phrases": [[0.0, 1.58]],
+    "mouth": ".sooos..sssoo....sooooossssssssoos......soossss"
+  },
   "choo": {
     "seconds": 1.929,
     "lead": 0.0748,
@@ -278,6 +284,12 @@
       [0.99, 2.75]
     ],
     "mouth": "ssssssssoooooossss............sssssssssssoooos.........sssssssooooooooooosssssssss."
+  },
+  "very-angry-butter": {
+    "seconds": 1.678,
+    "lead": 0.0,
+    "phrases": [[0.0, 1.68]],
+    "mouth": ".....ssoooooossssssssooooossssssss..soooosssssss.."
   },
   "wasnt-going": {
     "seconds": 1.415,

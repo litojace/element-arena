@@ -13,6 +13,7 @@ import type { Ink } from "../kitchen/ink-trails";
 import type { FireBurst } from "../kitchen/fire-burst";
 import type { HeelWake } from "../kitchen/heel-wake";
 import type { HeelRidge } from "../kitchen/heel-ridge";
+import type { FlourDrift } from "../kitchen/flour-drift";
 import type { FlourSkirt } from "../kitchen/flour-skirt";
 import type { Poof } from "../kitchen/poof";
 
@@ -34,6 +35,8 @@ export interface Ready {
   wake: HeelWake;
   /** Pushed up behind heels that give way. */
   ridge: HeelRidge;
+  /** A heap of it on the floor, before whoever is in it. */
+  drift: FlourDrift;
   /** A small cloud, where flour is knocked loose. */
   poof: Poof;
   /** Pushed over the floor before a blast. */

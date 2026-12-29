@@ -74,6 +74,29 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     },
   },
   {
+    shot: 29.5,
+    line: "VERY...",
+    pose: {
+      ...{ facing: "down", mood: "surprised", gaze: "up-right" },
+      ...{ mouth: "agape", arms: both(hangs, belly), stares: true },
+      ...{ floured: 1, flame: 1, tail: TAILS.low },
+    },
+  },
+  {
+    shot: 29.5,
+    line: "...angry butter!",
+    pose: {
+      ...{ facing: "down", mood: "determined", mouth: "open" },
+      ...{ gaze: "up-left", stares: true, floured: 1, flame: 1.3 },
+      arms: both(RAISED, hip),
+      spoon: { arm: "armL", turn: -34 },
+      tail: TAILS.stiff,
+      act(s) {
+        s.p.head.rotation -= 0.07;
+      },
+    },
+  },
+  {
     shot: 44,
     line: "My OVEN! You guys are SO...",
     pose: {

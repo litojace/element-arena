@@ -38,7 +38,7 @@ export function holdingFaults(
 ): string[] {
   const cm = p.tall / CM,
     corners = hullOf(boxCorners(p, box, view));
-  return (["armL", "armR"] as const).flatMap((part) => {
+  return (box.by ?? (["armL", "armR"] as const)).flatMap((part) => {
     const bent = arms.find((it) => it.arm === part && it.who === p.id);
     if (!bent) return [`its ${part} is not drawn, and is to hold the box`];
     const gap = (awayFrom(corners, bent.paw) - bent.wide / 2) / cm;

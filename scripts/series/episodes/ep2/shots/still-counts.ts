@@ -26,6 +26,8 @@ import { HANGS, STUCK, warmLight } from "./spoon-in-beam";
 /** The bubble has the spoon from here on, and takes it down to here. */
 export const CAUGHT: Place = { ...SPOON_LANDS, up: 1.78 },
   SINKS_TO: Place = { ...SPOON_LANDS, up: 0.2 };
+/** Before their faces. */
+const HALF_DOWN: Place = { ...SPOON_LANDS, up: 0.62 };
 /** How it is turned, in degrees: as it is caught, a shot later, as the bubble
  *  lets go of it, and as it lies. Slowly, as if in honey. */
 export const TURNS = { caught: 164, on: 142, last: 134, lies: 90 } as const;
@@ -159,7 +161,7 @@ export const STILL_COUNTS = [
   posed(43, {
     ...SHUT,
     lens: seenAt(0.93, 2760, { feet: 1290, x: 540, up: 3.4 }),
-    things: (ready) => [...putDown(ready), ready.spoon(SINKS_TO, TURNS.last)],
+    things: (ready) => [...putDown(ready), ready.spoon(HALF_DOWN, TURNS.last)],
     who: [
       {
         ...follows("pyranda", "down-right", "down"),
@@ -175,6 +177,6 @@ export const STILL_COUNTS = [
       },
       { ...follows("cindrake", "down-left", "down"), tail: TAILS.rests },
     ],
-    over: inTheBubble({ ...SINKS_TO, up: 0.8 }),
+    over: inTheBubble(HALF_DOWN),
   }),
 ];

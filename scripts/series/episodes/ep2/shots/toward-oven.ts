@@ -2,6 +2,7 @@
  *  30 to 36. */
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
+import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import {
@@ -9,6 +10,7 @@ import {
   holdsBehind,
   holdsAtTheFire,
   heelOf,
+  noseOf,
   onlyItsArms,
   pushes,
   pushesFromBehind,
@@ -17,6 +19,7 @@ import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { VOLTKIT_LINES, WHITE } from "../cast/voltkit-poses";
 import { fromFront, lookingDown, overThem, skimming } from "../clips/lenses";
 import {
+  CINDRAKE_DRIFTED,
   LONE_NUT,
   MOSSLOTH,
   PYRANDA_ALONE,
@@ -25,6 +28,7 @@ import {
   onBench,
 } from "../kitchen-map";
 import { drawFlourFalling } from "../kitchen/flour-burst";
+import { drawSnort } from "../kitchen/snort";
 import { bagStays } from "./bag-stays";
 import { AT_THE_CLUE } from "./chase";
 import { posed } from "./posed";
@@ -73,6 +77,15 @@ export const TOWARD_OVEN = [
       },
     ],
   }),
+  posed(25.5, {
+    lens: skimming(onBench(0.5), { focal: 5600, on: { x: 560, y: 1330 } }),
+    who: [
+      {
+        ...{ id: "cindrake", at: onBench(0.8) },
+        ...poseIn(CINDRAKE_WITH_THE_BOX, 25.5),
+      },
+    ],
+  }),
   posed(26, {
     lens: lookingDown(floor(3.05, 2.2), {
       focal: 2300,
@@ -93,6 +106,22 @@ export const TOWARD_OVEN = [
       },
     ],
   }),
+  posed(29.5, {
+    ...overFlour(),
+    lens: skimming(floor(0.36, CINDRAKE_DRIFTED.y), {
+      ...{ focal: 3750, up: 0.5, on: { x: 540, y: 1270 } },
+    }),
+    things: ({ box, drift }) => [
+      box(9, onBench(BOX_HALTS)),
+      drift(floor(CINDRAKE_DRIFTED.x, CINDRAKE_DRIFTED.y + 0.45)),
+    ],
+    who: [
+      {
+        ...{ id: "cindrake", at: { ...CINDRAKE_DRIFTED, up: 0 } },
+        ...poseIn(CINDRAKE_LINES, 29.5, 1),
+      },
+    ],
+  }),
   posed(30, {
     ...overFlour(),
     lens: fromFront(onBench(0.1), {
@@ -108,7 +137,7 @@ export const TOWARD_OVEN = [
       ...{ focal: 4000, on: { x: 540, y: 1220 } },
     }),
     things: ({ ridge }) => [ridge(heelOf(PUSHED[31]))],
-    who: [pushes(PUSHED[31]), holds(PUSHED[31])],
+    who: [pushes(PUSHED[31], 1, 1), holds(PUSHED[31])],
     over: (c) => drawFlourFalling(c, 0.4, 0.5),
   }),
   posed(32, {
@@ -127,6 +156,8 @@ export const TOWARD_OVEN = [
     }),
     things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
     who: [pushes(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
+    over: (c, _, __, { lens }) =>
+      drawSnort(c, lens, 0.16, { nose: noseOf(PUSHED[33]), way: -1 }),
   }),
   posed(34, {
     ...overFlour(),

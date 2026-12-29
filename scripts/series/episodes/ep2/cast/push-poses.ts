@@ -42,8 +42,9 @@ const drives = (k: number): readonly LegPose[] => {
 };
 /** Both fists on the lid's end, the spoon still in the near one, its nose
  *  pressed to the lid's edge and its eyes shut. `box`: the box's middle;
- *  `shoves`: how many it has made. */
-export const pushes = (box: number, shoves = 1): Actor => ({
+ *  `shoves`: how many it has made; `peeks`: how far it has one eye open, to
+ *  scowl at the lid, 0 to 1. */
+export const pushes = (box: number, shoves = 1, peeks = 0): Actor => ({
   ...{ id: "cindrake", facing: "left", mood: "determined", mouth: "strained" },
   at: onBench(box + CINDRAKE_BEHIND),
   arms: [
@@ -57,7 +58,7 @@ export const pushes = (box: number, shoves = 1): Actor => ({
   stares: true,
   ...{ flame: 1.1, tail: TAILS.counters },
   act(s) {
-    s.shut(1);
+    s.shut(1 - peeks);
     leansBack(s, -19);
     bows(s, -5);
   },
@@ -108,6 +109,23 @@ export const holdsAtTheFire = (box: number): Actor => ({
     bows(s, -34);
     s.p.head.y -= 1.2;
   },
+});
+/** So much nearer to its box, which stays, in units: with its head down on the
+ *  lid its paws come back a little. */
+const CLOSER = 0.013;
+/** The box caught, and it bumped its head down behind the lid. */
+export function headDownOn(box: number): Actor {
+  const it = pushes(box);
+  return {
+    ...it,
+    at: { ...it.at, x: it.at.x - CLOSER },
+    box: { x: 100 * (CLOSER - CINDRAKE_BEHIND), up: 0 },
+  };
+}
+/** Its nose, there. */
+export const noseOf = (box: number) => ({
+  ...onBench(box + 0.2, BENCH.lane + 0.3),
+  up: BENCH.tall + 0.34,
 });
 /** The same from over its back, where the box stands by itself: nearer to us by
  *  as much as brings its fists to the lid. */

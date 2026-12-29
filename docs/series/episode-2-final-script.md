@@ -76,6 +76,9 @@ Setting: Sweet Kitchen, evening of the same day as Episode 1's ending. Guest: **
 Voltkit lunges after it.
 > **VOLTKIT (panicked) (new):** That's NOT butter!
 
+Cindrake hears it, and takes it for the box. It never looks round: one eye goes to the lid, and the spoon raps on it once.
+> **CINDRAKE (stern, to the box) (new, December 29):** That's what butter WOULD say!
+
 Startled, Pyranda drops its chestnut bag onto the bench—**one chestnut** tumbles to the floor and rolls to a stop **two steps from Mossloth's foot**, in plain sight. Pyranda grabs **a single chestnut** and sprints to the right end of the bench.
 **ACTION 2:** Voltkit plants its feet and fires **Spark Dart**. Cindrake ducks cleanly. The electric bolt blasts an enormous flour sack behind it: **BOOM!** Thick white flour swallows the entire frame for ~1.8 seconds (giving Pip cover).
 **ACTION 3 (THE CLUE):** The cloud settles, blanketing the floor like fresh snow.
@@ -83,9 +86,11 @@ Startled, Pyranda drops its chestnut bag onto the bench—**one chestnut** tumbl
 > **VOLTKIT (voice now recorded):** Ah… ah… CHOO!
 
 - **LOWER FOREGROUND (hold 0.9 seconds, nobody looks):** Where the chestnut sat, only a small round dent remains. From that dent, **a tiny one-way line of sprout footprints** walks two steps straight to Mossloth's heel and **stops** (the outbound prints were covered by falling flour). Two bright green leaves peek from Mossloth's moss at the frame's edge.
+**ACTION 3b:** Cindrake's flame pops up out of a drift of flour, then its white head. It looks over its kitchen, white everywhere, then at the box: the culprit. The prints are not in this picture.
+> **CINDRAKE (awed, then set on it) (new, December 29):** VERY angry butter!
 
 ## 1:10 · Toward the oven (19 seconds)
-**ACTION 4:** Cindrake triggers **Magma Leap**, landing squarely in the middle of the bench, and shoves the box hard **to the left**—straight toward the open oven. Voltkit leaps onto the bench and grabs the back of the sliding box, heels plowing through flour (the cold open from a wider angle).
+**ACTION 4:** Now it is war: Cindrake triggers **Magma Leap**, landing squarely in the middle of the bench, and shoves the box hard **to the left**—straight toward the open oven. Voltkit leaps onto the bench and grabs the back of the sliding box, heels plowing through flour (the cold open from a wider angle).
 **CAMERA:** Fast pan tracking the box left. As the camera whips past the middle of the bench, Mossloth on the floor has advanced **exactly one slow step**.
 > **VOLTKIT (straining, panicked):** Mossloth! Stop the box!
 **ACTION & EXPRESSION:** Mossloth halts and calmly looks left at the sliding wooden box, then right at a **square cake box** sitting on the bench, then back again.
