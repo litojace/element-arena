@@ -51,3 +51,30 @@ touches it.
 **A feeling gets its rest** (the same note). A tired breath, a look, a reaction: when it has ended, the picture stays about 0.4 s before the cut. A script counts that time in. Only a cut that is itself the joke or the shock may come sooner, and the script says so.
 
 **Words that tell a time or a place** ("Earlier that night") stand on black by themselves for about 2 s, then the scene opens (the owner, Dec 29). Never over a scene in which something happens. Better still, a script needs none: the light, the place and the clothes say it. Episodes 2 to 4 have none.
+
+## Time is written too
+
+The owner's rule (December 29, 2026, PT): every script says how long the pauses are, between scenes, lines and actions. No second is wasted, and no important
+scene is rushed. So each episode has a **timing script**, `episode-N-timing.md`, before any still is drawn:
+
+1. **Each shot:** its length; each line's start and end, from the real take; the pause before and after it with **one word why** (joke, fear, breath, read, answer, action, none); each action's start, peak and rest.
+2. **A pause without a reason** gets the shortest natural length.
+3. **The pause is what the ear hears:** from the last sound of one line to the first of the next, over the cut, with the quiet end of the recording in it. Most pauses that felt too long were three short ones in a row: the end of the take, the end of the shot, the start of the next.
+4. **A budget:** five or six scenes that matter most get their time first; the shots that only carry pay. The whole film stays under 2:55 with the signature tune.
+
+| Pause                                | Seconds    | What lives in it                                                       |
+| ------------------------------------ | ---------- | ---------------------------------------------------------------------- |
+| Chase, one interrupts the other      | 0 to 0.2   | the next movement                                                      |
+| Answer in ordinary talk              | 0.2 to 0.4 | the listener's eyes                                                    |
+| Answer that has to be thought of     | 0.5 to 0.8 | a look away, or down                                                   |
+| Before a joke                        | 0.6 to 1.2 | one face that stands still. Slow jokes (Mossloth, a glare) up to 1.6   |
+| After a joke                         | 0.4 to 0.8 | the other one's face                                                   |
+| After a feeling, before the cut      | 0.4        | the feeling, ending                                                    |
+| Fear                                 | up to 2    | something small: a flame, a drop, eyes. Longer only once in an episode |
+| Number or clue                       | read twice | 1.2 s for a number, 1.5 for a picture, with nothing else moving        |
+| Picture without words, only to carry | 1.2 to 2.2 | one movement                                                           |
+
+**At each cut, one line:** where each figure stands, which way it looks, eyes open or shut, mouth, **both** paws and what they hold, the props. A change happens in sight, or while
+the figure is out of the picture for a while. Whoever listens looks at the thing spoken of, then at the speaker.
+
+**Voltkit's star eyes are its signature.** No feeling takes them out; it plays with lids, brows, mouth and ears.
