@@ -1089,6 +1089,9 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lotus.text": "Nổi trên một cái hồ không có thật.",
   "shop.pet.pet-sproutling-fairy": "Vòng Tiên",
   "shop.pet.pet-sproutling-fairy.text": "Nhảy múa giữa vòng lá rơi.",
+  "shop.pet.pet-sproutling-first-note": "Nốt Đầu Tiên",
+  "shop.pet.pet-sproutling-first-note.text":
+    "Đôi sừng cành con, áo lá non và một giai điệu cứ ngân mãi trong đầu.",
   "shop.pet.pet-sproutling-firefly": "Đêm Đom Đóm",
   "shop.pet.pet-sproutling-firefly.text": "Phát sáng dịu dàng sau hoàng hôn.",
   "shop.pet.pet-sproutling-grove": "Rừng Cổ Thụ",
@@ -1291,6 +1294,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "Cùng Nhau Leo Tháp",
   "shop.title.dream-team": "Đội Hình Trong Mơ",
   "shop.title.inseparable": "Như Hình Với Bóng",
+  "shop.title.eighth-note": "Nốt Thứ Tám",
+  "shop.reward.eighth-note-aura": "Hào quang Nốt Thứ Tám",
+  "shop.reward.eighth-note-aura.text":
+    "Một vòng rễ cây, bảy nụ hát lên đủ thang âm, còn nốt thứ tám thì đã nhú lá. Xong Cốt truyện là nó mọc quanh bạn",
+  "shop.reward.octave-entrance": "Ra sân Quãng Tám",
+  "shop.reward.octave-entrance.text":
+    "Tám gốc cây trồi lên như bậc thang, một hạt giống nhảy lên từng nốt, và gốc cuối nảy mầm. Xong Cốt truyện là được nó dạo nhạc đón ra sân",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

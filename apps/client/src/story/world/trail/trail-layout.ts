@@ -82,16 +82,38 @@ function bendsThrough(points: readonly Point[]): RoadBend[] {
   return out;
 }
 
-/** The layout of a trail of `n` stops. */
-export function trailLayout(n: number): TrailLayout {
+/** How long a sloping road stays level by a stop, as a share of the way to
+ *  the next: past half, so it falls steepest midway between the two. */
+const LEVEL = 0.58;
+
+/** A road through the points, level at each of them. */
+const levelAt = (points: readonly Point[]): RoadBend[] =>
+  points.slice(1).map((to, i) => {
+    const from = points[i];
+    const reach = (to[0] - from[0]) * LEVEL;
+    return [from, [from[0] + reach, from[1]], [to[0] - reach, to[1]], to];
+  });
+
+/**
+ * The layout of a trail of `n` stops: winding along the plain, or, with
+ * `heights` (trail-slopes.ts), level at each stop's own height and falling
+ * between them.
+ */
+export function trailLayout(
+  n: number,
+  heights?: readonly number[],
+): TrailLayout {
   const count = Math.max(0, Math.floor(n));
+  const at = (i: number) =>
+    heights?.[Math.max(0, Math.min(heights.length - 1, i))] ?? yAt(i);
   const spots: Point[] = Array.from(
     { length: count },
-    (_, i) => [TRAIL_PAD + i * TRAIL_GAP, yAt(i)] as const,
+    (_, i) => [TRAIL_PAD + i * TRAIL_GAP, at(i)] as const,
   );
   const width = TRAIL_PAD + TRAIL_PAD_END + Math.max(0, count - 1) * TRAIL_GAP;
-  const points: Point[] = [[0, yAt(-1)], ...spots, [width, yAt(count)]];
-  return { width, spots, keeper: count - 1, bends: bendsThrough(points) };
+  const points: Point[] = [[0, at(-1)], ...spots, [width, at(count)]];
+  const bends = heights ? levelAt(points) : bendsThrough(points);
+  return { width, spots, keeper: count - 1, bends };
 }
 
 const r1 = (n: number) => Math.round(n * 1000) / 10;

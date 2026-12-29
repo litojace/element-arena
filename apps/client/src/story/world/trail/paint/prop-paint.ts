@@ -11,6 +11,7 @@ import { GARDENS_DRAW } from "./gardens/draw";
 import { HEIGHTS_DRAW } from "./heights/draw";
 import { PEAKS_DRAW } from "./peaks/draw";
 import { PROMENADE_DRAW } from "./promenade/draw";
+import { ROOTS_DRAW } from "./roots/draw";
 import { SHALLOWS_DRAW } from "./shallows/draw";
 import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
@@ -26,6 +27,7 @@ const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...PROMENADE_DRAW,
   ...PEAKS_DRAW,
   ...COILWORKS_DRAW,
+  ...ROOTS_DRAW,
 };
 
 const stand = (p: Placement, burner?: Burner): Stand => ({

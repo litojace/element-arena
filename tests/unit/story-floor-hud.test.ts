@@ -75,9 +75,11 @@ describe("a story wave stage's battle HUD", () => {
 });
 
 describe("a stage that is lost with whoever you look after", () => {
-  it("says so in the fight and before it", () => {
-    const { arena, briefing, run } = room(stage("c4-t7"));
-    const aim = "Keep the mortar safe!";
+  it.each([
+    ["c4-t7", "Keep the mortar safe!"],
+    ["finale-t3", "Keep it safe!"],
+  ])("%s says so in the fight and before it", (id, aim) => {
+    const { arena, briefing, run } = room(stage(id));
     expect(hud(briefing).cue).toBe(aim);
     const you = briefing.players.find((p) => p.id === "me") as Fighter;
     expect(storyFloorCard(briefing, you)!.title).toBe(aim);
@@ -123,6 +125,19 @@ describe("a story stage's briefing in a Spire room", () => {
     const why = stageWhy("c1-t3");
     expect(body).toContain(why);
     expect(body.replace(why, "")).not.toMatch(/floor|bless|climb/i);
+  });
+  it("asks a floor game's own thing, and counts no Echoes it hasn't", () => {
+    for (const [id, goal] of [
+      ["finale-t4", "Play all seven notes!"],
+      ["finale-t5", "Say hello!"],
+    ]) {
+      const { briefing } = room(stage(id));
+      const { title, body } = card(briefing);
+      expect(title, id).toBe(goal);
+      expect(body, id).not.toMatch(/Echo/);
+      const counting = card({ ...briefing, phase: "countdown" });
+      expect(counting.body, id).toContain(goal);
+    }
   });
   it("says the stage's rule too", () => {
     const { body } = card(room(stage("c1-t3")).briefing);

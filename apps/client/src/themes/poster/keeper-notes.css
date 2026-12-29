@@ -332,7 +332,7 @@
 }
 
 /* The note a chapter's last stage gives. On its card: the mark and its name,
-   ending the titles' and items' row, or over it when they fill it. */
+   ending the titles' and items' row, or the coins' when they fill it. */
 :root[data-ui="poster"] .wm-prizes-more {
   display: flex;
   flex: 1 0 100%;
@@ -356,7 +356,7 @@
   width: 20px;
   height: 20px;
 }
-:root[data-ui="poster"] .wm-reward.is-paid .note-chip {
+:root[data-ui="poster"] .wm-reward.is-paid .wm-prizes-more > .note-chip {
   opacity: 0.55;
 }
 /* On the results: the mark, then where to play it. */

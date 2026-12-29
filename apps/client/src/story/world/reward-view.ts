@@ -16,40 +16,49 @@ import type {
   StoryChapter,
   StoryReward,
 } from "../../../../../packages/shared/src/story/types";
-import { cosmeticPicture } from "../../cosmetic-picture";
 import { titleName } from "../../cosmetic-names";
 import { t } from "../../i18n";
 import { itemFacts, type ItemPreview } from "../../item-preview";
 import { titleColorOf } from "../../title-colors";
+import { itemPicture } from "../../shop-ui";
 import { titleTag } from "../../title-tag";
 import { esc, price, shardPrice } from "../../ui/components";
 import { stageLabel } from "../stage-label";
 
+/** So many prizes fill their row on a stage's card (story-map.css). */
+const FULL_ROW = 4;
+
 /**
  * The amounts, then a button for each title and item; `more`: markup for
- * what it brings besides (a Keeper's note), beside them while there is room.
+ * what it brings besides (a Keeper's note), beside them, or beside the
+ * amounts where they fill their row: never a row of its own, which would
+ * push the last of them under PLAY on a phone.
  */
 export function rewardBits(reward: StoryReward, more = "") {
+  const titles = (reward.titles ?? []).map(
+    ({ id }) =>
+      `<button type="button" class="wm-prize is-title" data-wm-title="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: titleName(id) }))}">${titleTag(id, titleColorOf(id), { still: true, wrap: true })}</button>`,
+  );
+  const items = (reward.items ?? []).flatMap(({ id }) => {
+    const picture = itemPicture(id, "story-prize");
+    return picture
+      ? `<button type="button" class="wm-prize is-item" data-wm-item="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: itemFacts(id).name }))}">${picture}</button>`
+      : [];
+  });
+  const buttons = [...titles, ...items],
+    full = buttons.length >= FULL_ROW;
   const amounts = [
     reward.coins ? price(reward.coins) : "",
     reward.shards ? shardPrice(reward.shards) : "",
     reward.xp
       ? `<span class="wm-xp">${esc(t("story.result.xp", { n: reward.xp }))}</span>`
       : "",
+    full ? more : "",
   ].join("");
-  const titles = (reward.titles ?? []).map(
-    ({ id }) =>
-      `<button type="button" class="wm-prize is-title" data-wm-title="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: titleName(id) }))}">${titleTag(id, titleColorOf(id), { still: true, wrap: true })}</button>`,
-  );
-  const items = (reward.items ?? []).map(({ id }) => {
-    const picture = cosmeticPicture(id);
-    return picture
-      ? `<button type="button" class="wm-prize is-item" data-wm-item="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: itemFacts(id).name }))}">${picture}</button>`
-      : "";
-  });
-  const buttons = [...titles, ...items].join(""),
-    prizes = buttons ? `<span class="wm-prizes">${buttons}</span>` : "";
-  return `<span class="wm-reward-bits">${amounts}</span>${more ? `<span class="wm-prizes-more">${prizes}${more}</span>` : prizes}`;
+  const prizes = buttons.length
+    ? `<span class="wm-prizes">${buttons.join("")}</span>`
+    : "";
+  return `<span class="wm-reward-bits">${amounts}</span>${more && !full ? `<span class="wm-prizes-more">${prizes}${more}</span>` : prizes}`;
 }
 
 /** A reward under its label ("First clear"), dimmed once it is paid. */

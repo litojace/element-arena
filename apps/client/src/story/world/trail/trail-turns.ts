@@ -19,6 +19,8 @@ export const TRAIL_TURNS: Readonly<Record<string, string>> = {
   c5: "c5-t8",
   // The Terrace's braziers are cold until Lumiwick lands.
   c6: "c6-t8",
+  // The hall under the Coliseum sleeps until First Tussle wakes it.
+  finale: "finale-t5",
 };
 
 /** What the name of a picture from before ends in. */

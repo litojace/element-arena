@@ -13,9 +13,15 @@ import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { setLocale } from "../../apps/client/src/i18n";
 import {
   cardStamps,
+  stampLine,
   stampLook,
   stampMark,
 } from "../../apps/client/src/story/chapter-stamp";
+import {
+  forgetFinishedChapters,
+  noteStageWon,
+} from "../../apps/client/src/story/finished-chapters";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
 import { loadStamps } from "../../apps/client/src/story/load-stamps";
 import * as flag from "../../apps/client/src/story/story-flag";
 
@@ -75,6 +81,38 @@ describe("the stamps on a card", () => {
     expect(earned).not.toContain("story-stamp-star");
     expect(gold).toContain('aria-label="Stonewool Vale: every star"');
     expect(gold).toContain("story-stamp-star");
+  });
+});
+
+describe("the finale's stamp", () => {
+  const stamps = [
+    { order: 1, gold: true },
+    { order: FINALE_CHAPTER.order, gold: false },
+  ];
+  afterEach(forgetFinishedChapters);
+  it("shows on a card only to who has finished the story too", () => {
+    expect(cardStamps(stamps)).toBe(cardStamps(stamps.slice(0, 1)));
+    expect(cardStamps(stamps.slice(1))).toBe("");
+    noteStageWon(FINALE_CHAPTER.finale);
+    const shown = cardStamps(stamps);
+    expect(shown).toContain('aria-label="The Eighth Note"');
+    expect(shown).toContain(stampMark(FINALE_CHAPTER.order, "earned"));
+  });
+  it("is DO in its own colour, never chapter 1's", () => {
+    for (const look of ["earned", "gold"] as const) {
+      const mark = stampMark(FINALE_CHAPTER.order, look);
+      expect(mark).toContain("<b>DO</b>");
+      expect(mark).toContain("--k:var(--el-nature)");
+    }
+    expect(stampMark(FINALE_CHAPTER.order, "empty")).toContain("<b>?</b>");
+  });
+  it("says how to earn it: the story has no Keeper left to beat", () => {
+    const { order } = FINALE_CHAPTER;
+    expect(stampLine(order, "empty")).toBe(
+      "Finish the story to stamp this page",
+    );
+    expect(stampLine(1, "empty")).toBe("Beat the Keeper to stamp this page");
+    expect(stampLine(order, "gold")).toBe(stampLine(1, "gold"));
   });
 });
 

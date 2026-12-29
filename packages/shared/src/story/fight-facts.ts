@@ -80,6 +80,13 @@ export interface StoryFightFacts {
   pillars: number;
   /** Times the elite's borrowed move hit the player. */
   borrowedHits: number;
+  /**
+   * First Tussle: seconds between Fawnfare's headbutt landing and the
+   * player's nearest swing that reached it, before or after (none: null).
+   */
+  bumpBack: number | null;
+  /** The Octave: notes missed, each time one was. */
+  notesMissed: number;
   /** Times the player gave the elite's borrowed move its own answer. */
   borrowedAnswers: number;
   /** When each foe went down by the player's side, in seconds, in order. */
@@ -109,6 +116,8 @@ export const freshFightFacts = (champion: CharacterId): StoryFightFacts => ({
   hazardOnFoes: 0,
   pillars: 0,
   borrowedHits: 0,
+  bumpBack: null,
+  notesMissed: 0,
   borrowedAnswers: 0,
   foeDowns: [],
   keeperFeat: false,
@@ -135,6 +144,8 @@ export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
     case "clear":
       return true;
     case "under":
+    // First Tussle's clock stops when the headbutt lands.
+    case "lands-under":
       return f.seconds <= goal.seconds;
     case "last-wave-under":
       return f.waves.length > 0 && f.waves[f.waves.length - 1] <= goal.seconds;
@@ -208,6 +219,10 @@ export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
       return f.escortLowest > goal.health;
     case "dodge-borrowed":
       return f.borrowedHits === 0;
+    case "no-note-missed":
+      return f.notesMissed === 0;
+    case "bump-back":
+      return f.bumpBack !== null && f.bumpBack <= goal.seconds;
     case "champion-of":
       return goal.ids.includes(f.champion);
   }

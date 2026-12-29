@@ -29,8 +29,9 @@ describe("the Keepers' lights", () => {
     expect(LIGHT_COLOURS.map(([element]) => element)).toEqual(
       RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id].element.toLowerCase()),
     );
-    STORY_CHAPTERS.forEach((chapter, i) =>
-      expect(chapter.keeper).toBe(RAID_BOSS_ORDER[i]),
+    // (The finale has none of its own.)
+    expect(STORY_CHAPTERS.flatMap((c) => c.keeper ?? [])).toEqual(
+      RAID_BOSS_ORDER,
     );
   });
 
@@ -53,7 +54,7 @@ describe("the Keepers' lights", () => {
         .map((p) => [comic.id, p.panels[0].backdrop] as const),
     );
     for (const [id, backdrop] of pages) {
-      const chapter = Number(/^ch(\d)\./.exec(id)?.[1]);
+      const chapter = Number(/^ch?(\d)\./.exec(id)?.[1]);
       expect(backdrop, id).toBe(`hum-${chapter - 1}`);
     }
   });
