@@ -49,10 +49,11 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
     stage,
     small,
   });
-  const dressed =
-    view === "up" && costume.overTail
-      ? layOverTail(id, costume.overTail, own)
-      : own;
+  const way =
+    typeof costume.overTail === "function"
+      ? costume.overTail(stage)
+      : costume.overTail;
+  const dressed = view === "up" && way ? layOverTail(id, way, own) : own;
   for (const [part, piece] of Object.entries(dressed)) {
     const { under, over, leftSide, faceLight, keep } = piece;
     // A raised arm changes its own drawing and nothing else.

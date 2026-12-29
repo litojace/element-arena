@@ -13,6 +13,7 @@ import {
 } from "../../stars-stripes/props/close-cap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { zip } from "../props/dive-suit";
@@ -56,6 +57,25 @@ const HOSE: Record<"down" | "left", string> = {
   down: "M116 121Q128 132 119 149",
   left: "M77 121Q69 134 76 149",
 };
+const BELT = { web: NEOPRENE, metal: STEEL, ink: INK, v: 152 };
+/** Its tail flap: neoprene, two yellow bands across it like the vest's. */
+const OVER_TAIL = flapOverTail({
+  top: 152,
+  out: [82, 155],
+  foot: 165.4,
+  wide: [17.4, 18.6],
+  cut: "round",
+  cloth: NEOPRENE,
+  worn: (_, on, edge) =>
+    line(on.level(162.6), YELLOW.base, 3.2) +
+    line(on.level(161.8), YELLOW.light, 0.9, 0.8) +
+    line(edge, WEBBING.deep, 5.6) +
+    line(edge, WEBBING.base, 3.8),
+  belt: {
+    art: () => weightBelt(SHIRT.on.front, "up", BELT),
+    at: [153.6, 160.4],
+  },
+});
 const vest = (k: Kit, dir: RedesignView) =>
   seat(k, dir, NEOPRENE) +
   garment(k, dir, {
@@ -66,7 +86,7 @@ const vest = (k: Kit, dir: RedesignView) =>
     sewnOn: (_, on) =>
       zip(on, dir, STEEL.light, WEBBING.deep) +
       (dir === "up" ? "" : sewn(clip, on.spot(frontOf(dir) - 0.36, 145))) +
-      weightBelt(on, dir, { web: NEOPRENE, metal: STEEL, ink: INK, v: 152 }),
+      weightBelt(on, dir, BELT),
   }) +
   (dir === "up" ? "" : hose(HOSE[dir], NEOPRENE, INK)) +
   neckRing(k, dir, STEEL, INK);
@@ -113,6 +133,7 @@ const hardHat = (k: Kit, dir: RedesignView) => {
  * vest and a yellow hard hat, a coil in its paw and the live plug lit.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: OVER_TAIL,
   earThrough: false,
   dress: (view) => {
     const { dir } = view;

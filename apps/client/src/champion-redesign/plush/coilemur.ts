@@ -417,6 +417,8 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
   },
   ...ownArms(ARM_POSES.coilemur, HANGING, {
     tail: [106, 157],
+    // From behind it turns where the hem over its root ends.
+    backTail: [104, 162],
     side: { tail: [112, 157] },
   }),
   garmentCut: PLUSH_CUT,

@@ -16,6 +16,7 @@ import { fabric } from "../../fabric";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { belt } from "../props/belt";
@@ -91,6 +92,21 @@ const buckle =
   dot(0, 0, 9, 6.2, GOLD.deep) +
   `<ellipse rx="8.2" ry="5.4" fill="${GOLD.mid}" stroke="${GOLD.lit}" stroke-width="1.2" stroke-dasharray="1.6 1"/>` +
   flat(star(4.4), "#ffffff");
+const BELT = { v: 149, wide: 6, leather: STRAP, ink: INK };
+/** A second row of the vest's fringe, long, from a suede yoke on the belt. */
+const OVER_TAIL = flapOverTail({
+  top: 150,
+  out: [82, 153.6],
+  foot: 157.4,
+  wide: [16.6, 18],
+  cloth: SUEDE,
+  worn: (_, on) => line(on.level(156), GOLD.mid, 1.5),
+  belt: { art: () => belt(SHIRT.on.front, "up", BELT), at: [151.2, 158.6] },
+  hungBy: (_, on) =>
+    fringe(on.along(157.8, -1, 1), { cloth: FRINGE, long: 11.4, count: 9 }) +
+    line(on.level(157.8), GOLD.deep, 2.6) +
+    line(on.level(157.6), GOLD.mid, 1.3),
+});
 const clothes = (k: Kit, dir: RedesignView) => {
   const on = SHIRT.on[sideOf(dir)],
     c = frontOf(dir);
@@ -130,10 +146,7 @@ const clothes = (k: Kit, dir: RedesignView) => {
               )
               .join("")) +
         belt(on, dir, {
-          v: 149,
-          wide: 6,
-          leather: STRAP,
-          ink: INK,
+          ...BELT,
           below: { fill: JEANS.base, to: 166 },
         }),
     }) +
@@ -194,6 +207,7 @@ const HAT: WesternHat = {
  * trophy on the belt and the lasso coiled in its paw.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: OVER_TAIL,
   earThrough: false,
   dress: (view) => {
     const { dir } = view;

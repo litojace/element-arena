@@ -101,7 +101,7 @@ No costume, only colors, so nothing to do: Aquamarine, Snowy, Cinnamon, Plum.
 | Tesla Coil (`tesla-coil`)           | Epic      | Flap | A leather pad on the harness           | The harness holds the coil already       |
 | Tesla Frame (`tesla-frame`)         | Epic      | Flap | A steel plate                          | Hard parts hang                          |
 | Volt Executioner (`cometcaller`)    | Mythical  | Flap | The iron skirt's rear plate            | Its own iron and blue light              |
-| Arcglaze (`goldmend`)               | Mythical  | Hem  | The scalloped mantle, one row lower    | The scallops are the main shape          |
+| Arcglaze (`goldmend`)               | Mythical  | Flap | Storm silk from under the barometer    | Nothing above the root changes           |
 
 No costume, only colors, so nothing to do: Peridot, Sifaka, Copper Wire, Blackout.
 

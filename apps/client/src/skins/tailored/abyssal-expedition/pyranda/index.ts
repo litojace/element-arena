@@ -9,7 +9,6 @@ import type {
   TailoredLayers,
   TailorView,
 } from "../../types";
-import { cutWhole } from "../../over-tail/cut-whole";
 import { flapOverTail } from "../../over-tail/flap";
 import { diveSuit } from "../props/dive-suit";
 import { STEEL } from "../props/metal";
@@ -42,8 +41,7 @@ const OVER_TAIL = flapOverTail({
     line(edge, CORAL.deep, 8) +
     line(edge, CORAL.base, 6) +
     line(edge, CORAL.light, 1.3, 0.8),
-  // Under the last roll of the vest.
-  hungBy: (k) => cutWhole(k, lifeVest(k, "up"), "M82 140H118V164H82Z"),
+  tuckedUnder: (k) => lifeVest(k, "up"),
 });
 const clothes = (k: Kit, dir: RedesignView) =>
   diveSuit(k, dir, { cloth: SUIT, ink: INK, tape: CORAL.base }) +

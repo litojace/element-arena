@@ -48,6 +48,7 @@ const vest = (k: Kit, dir: RedesignView) =>
  * firecrackers slung across it, none of them lit.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [152.4, 158], longer: 7 },
   dress: ({ dir }) => ({
     body: { over: (k) => vest(k, dir) + slungCrackers(k, dir) },
   }),

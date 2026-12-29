@@ -1,7 +1,6 @@
 import { flat, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { plate } from "../../armor/steel";
-import { cutWhole } from "../../over-tail/cut-whole";
 import { flapOverTail } from "../../over-tail/flap";
 import type { Kit } from "../../types";
 import { robotBody } from "../props/body";
@@ -49,7 +48,7 @@ export const HEAT_SHIELD = flapOverTail({
           line(on.level(v + 1, -0.46, 0.46), "#dfe8ff", 0.7, 0.8),
       )
       .join(""),
-  hungBy: (k) => cutWhole(k, group(pack(k), PACK), "M78 130H122V160H78Z"),
+  tuckedUnder: (k) => group(pack(k), PACK),
 });
 /** A stripe down each side of the shell, like a rocket's. */
 const STRIPES = [-0.72, 0.72] as const;

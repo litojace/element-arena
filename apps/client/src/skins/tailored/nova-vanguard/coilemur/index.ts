@@ -7,7 +7,7 @@ import { stickInPaw } from "../kit/held";
 import { baton } from "./baton";
 import { CARBON, INK, LANE, PAW, WHITE } from "./cloth";
 import { goggles } from "./goggles";
-import { racingSuit } from "./suit";
+import { racingSuit, TAIL_PAD } from "./suit";
 
 const { front, side } = ARM_POSES.coilemur;
 /** They end above the coils it wears on its arms. */
@@ -45,6 +45,7 @@ const relay = stickInPaw(
  * its lane of light across it, and the baton it never drops.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: TAIL_PAD,
   dress: (view) => {
     const { dir } = view;
     return {

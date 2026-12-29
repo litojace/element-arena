@@ -33,7 +33,7 @@ export const obiFall = (bow: Tied, ink: string, foot = 164) =>
     top: 141,
     foot,
     wide: [11, 17.4],
-    out: [82, 149],
+    out: [90, 149],
     cloth: BLOSSOM,
     worn: (_, on) => {
       const parted = "M100 141Q101 154 100 172";

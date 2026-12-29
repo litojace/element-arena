@@ -10,6 +10,7 @@ import type { TiltedRing } from "../../props/tilted-ring";
 import { headband } from "../../starlight-idol/props/headband";
 import { belt } from "../../stars-stripes/props/belt";
 import { seat } from "../../stars-stripes/props/seat";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { FURS } from "../props/furs";
@@ -48,6 +49,28 @@ const buckle =
     COPPER.base,
     ` stroke="${INK}" stroke-width="1.7"`,
   ) + line("M-3.6 -2.4V2.4M0 -2.4V2.4M3.6 -2.4V2.4", COPPER.deep, 1.5);
+const BELT = { v: 148, wide: 6, leather: COPPER, ink: INK, buckle };
+/** A pointed panel under the belt, red like its flanks, wound with copper. */
+const OVER_TAIL = flapOverTail({
+  top: 149,
+  out: [82, 152.6],
+  foot: 162.4,
+  wide: [16, 18.8],
+  cut: "point",
+  cloth: GRAPHITE,
+  worn: (_, on, edge) =>
+    line(edge, RED.deep, 8.4) +
+    line(edge, RED.base, 6.2) +
+    line(edge, RED.light, 1.1, 0.7) +
+    [158, 161.4]
+      .map(
+        (v) =>
+          line(on.level(v, -0.5, 0.5), COPPER.deep, 2.9) +
+          line(on.level(v, -0.5, 0.5), COPPER.base, 1.7),
+      )
+      .join(""),
+  belt: { art: () => belt(SHIRT.on.front, "up", BELT), at: [150.2, 157.6] },
+});
 const suit = (k: Kit, dir: RedesignView) =>
   seat(k, dir, GRAPHITE) +
   garment(k, dir, {
@@ -65,8 +88,7 @@ const suit = (k: Kit, dir: RedesignView) =>
             path(cut, RED.base, ' stroke="none"')
           );
         })
-        .join("") +
-      belt(on, dir, { v: 148, wide: 6, leather: COPPER, ink: INK, buckle }),
+        .join("") + belt(on, dir, BELT),
   }) +
   standCollar(k, dir, {
     cloth: GRAPHITE,
@@ -123,6 +145,7 @@ const coils = (k: Kit, dir: RedesignView) =>
  * copper, two small coils on its headband and a hand magnet, its tips alight.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: OVER_TAIL,
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

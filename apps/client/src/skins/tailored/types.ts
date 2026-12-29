@@ -136,8 +136,9 @@ export interface TailoredCostume {
   onShoulders?: boolean;
   /**
    * How it lies over the root of its champion's tail, from behind; without it
-   * nothing covers the root, and fur runs on into fur (over-tail/).
+   * nothing covers the root, and fur runs on into fur (over-tail/). By stage
+   * where what lies over it grows with the Awakening.
    */
-  overTail?: OverTail;
+  overTail?: OverTail | ((stage: TailorView["stage"]) => OverTail);
   dress: (view: TailorView) => TailoredLayers;
 }

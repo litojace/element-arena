@@ -55,6 +55,7 @@ const sweater = (k: Kit, dir: RedesignView) =>
 
 /** Coilemur "Frost Fuse": a wool sweater with one white band, a red bobble hat. */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [155.6, 160.2], longer: 7 },
   bareWrists: true,
   dress: (view) => ({
     ...sleeves(view),

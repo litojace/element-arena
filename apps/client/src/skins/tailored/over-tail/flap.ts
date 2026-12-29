@@ -41,6 +41,8 @@ export interface Flap {
    * it goes over the flap's top, and the tail lies over its far end.
    */
   belt?: { art: (k: Kit) => string; at: readonly [top: number, foot: number] };
+  /** What its top is tucked under, as the body wears it: a belt, a vest, a pack. */
+  tuckedUnder?: (k: Kit) => string;
   /** What else holds it, drawn over its top: a bow, two tabs. */
   hungBy?: (k: Kit, on: Drape) => string;
 }
@@ -127,6 +129,13 @@ export const flapOverTail = (flap: Flap): FlapOverTail => {
         // The shade it throws on the tail.
         inTheAir(group(flat(edge, "#1c1020", 0.2), "translate(-1.2 2.2)")) +
         k.form(edge, fill, folds + (flap.worn?.(k, on, edge) ?? "")) +
+        (flap.tuckedUnder
+          ? cutWhole(
+              k,
+              flap.tuckedUnder(k),
+              `M${middle - wide[0] - 1.6} 60H${middle + wide[0] + 1.6}V200H${middle - wide[0] - 1.6}Z`,
+            )
+          : "") +
         (flap.belt ? belted(k, flap.belt) : "") +
         (flap.hungBy?.(k, on) ?? "")
       );

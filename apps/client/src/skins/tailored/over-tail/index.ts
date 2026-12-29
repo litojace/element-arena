@@ -27,6 +27,8 @@ export interface HemOverTail {
   from?: number;
   /** How much of the cloth over its hem rides on the tail with it. */
   rides?: number;
+  /** The layer that hangs lowest, if it is not the body's: a cape. */
+  on?: "body" | "backpiece";
 }
 /** A piece that hangs from the body over the root; the tail swings under it. */
 export interface FlapOverTail {
@@ -63,14 +65,20 @@ const FAR = 300;
 
 function hemOverTail(
   id: CharacterId,
-  { hem: [sides, middle], longer = 0, from = 142, rides = 9 }: HemOverTail,
-  body: TailoredLayer,
+  {
+    hem: [sides, middle],
+    longer = 0,
+    from = 142,
+    rides = 9,
+    on = "body",
+  }: HemOverTail,
+  worn: TailoredLayer,
 ): TailoredLayers {
-  const piece = body.over,
+  const piece = worn.over,
     comesOut = COMES_OUT[id];
   if (!piece || !comesOut)
     throw new Error(
-      `hemOverTail: ${id} has ${piece ? "no place its tail comes out" : "no garment on its body"}`,
+      `hemOverTail: ${id} has ${piece ? "no place its tail comes out" : `nothing on its ${on}`}`,
     );
   /** The hem as cut, and how the back is let down to hang longer. */
   const cutAt = (x: number) => sides + (middle - sides) * round(x);
@@ -160,17 +168,17 @@ function hemOverTail(
     );
   };
   return {
-    body: {
-      ...body,
+    [on]: {
+      ...worn,
       // Whole down to its own hem, for when the tail swings; over that as it
       // lies at rest.
-      over: (k) =>
+      over: (k: Kit) =>
         pulledPiece(k, piece, letDown, "down") +
         cutWhole(k, pulledPiece(k, piece, hangsOn, "hangsOn"), lies),
     },
     tail: {
       keep: `${seen}L${200 - out[0]} ${-FAR}H${FAR}V${FAR}H${-FAR}V${edge[0]![1]}Z`,
-      over: (k) =>
+      over: (k: Kit) =>
         mirrored(
           inTheAir(shade(2.6, 6.4) + shade(1.8, 3.6)) +
             cutWhole(k, pulledPiece(k, piece, lifted, "lifted"), covered) +
@@ -195,7 +203,7 @@ export function layOverTail(
           shoulder: { over: way.flap },
           ...(way.clear && { tail: { keep: way.clear } }),
         }
-      : hemOverTail(id, way, worn.body ?? {});
+      : hemOverTail(id, way, worn[way.on ?? "body"] ?? {});
   return {
     ...worn,
     ...laid,

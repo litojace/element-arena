@@ -12,9 +12,10 @@ import { FRONT } from "../../nova-vanguard/kit/cuts";
 import { standCollar } from "../../nova-vanguard/kit/collar";
 import { belt } from "../../stars-stripes/props/belt";
 import { seat } from "../../stars-stripes/props/seat";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit } from "../../types";
 import { buttonOn, GOLD } from "../kit/gold";
-import { BRICK, CREAM, HIDE, INK, RED, STRIPE } from "./cloth";
+import { BRICK, CREAM, HIDE, INK, RED, ROPE, STRIPE } from "./cloth";
 
 const BELT_AT = 147;
 const run = (on: Drape, spots: readonly Pt[]) =>
@@ -49,6 +50,25 @@ const hook =
       line("M-3.6 1V6", GOLD.lit, 1),
     "translate(0 7)",
   );
+const BELT = { v: BELT_AT, wide: 6.4, leather: HIDE, ink: INK };
+/** The end of its red sash, drawn down under the belt, a rope sewn round it. */
+export const SASH_END = flapOverTail({
+  top: 148,
+  foot: 162.6,
+  wide: [15, 18.6],
+  cut: "point",
+  cloth: RED,
+  worn: (_, _on, edge) =>
+    line(edge, ROPE.deep, 6.6) +
+    line(edge, ROPE.mid, 4.8) +
+    `<path d="${edge}" fill="none" stroke="${ROPE.lit}" stroke-width="2.6" stroke-dasharray="1.4 2.2"/>`,
+  belt: {
+    art: () =>
+      belt(SHIRT.on.front, "up", BELT) +
+      buttonOn(SHIRT.on.front, INK, 0, BELT_AT, 2.8),
+    at: [149.2, 156.8],
+  },
+});
 /** What keeps it on the ropes: straps to a ring on the chest, and a belt. */
 const straps = (on: Drape, dir: RedesignView, c: number) =>
   (dir === "up"
@@ -92,13 +112,7 @@ const straps = (on: Drape, dir: RedesignView, c: number) =>
           [c, BELT_AT],
         ]),
       )) +
-  belt(on, dir, {
-    v: BELT_AT,
-    wide: 6.4,
-    leather: HIDE,
-    ink: INK,
-    below: { fill: BRICK.base, to: 168 },
-  }) +
+  belt(on, dir, { ...BELT, below: { fill: BRICK.base, to: 168 } }) +
   sewn(ring, on.spot(dir === "up" ? 0 : c, 129.6)) +
   (dir === "up"
     ? buttonOn(on, INK, 0, BELT_AT, 2.8)
