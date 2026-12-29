@@ -902,7 +902,11 @@ export class RaidArena extends Arena {
       heroes.every((p) => p.hp <= 0) &&
       !heroes.some((p) => this.raid.downed[p.id]?.self && !this.selfUsed)
     )
-      this.finish(false);
+      this.partyFell();
+  }
+  /** Everyone is down and nobody can get up: the run is lost. */
+  protected partyFell() {
+    this.finish(false);
   }
   /** Revive speed × this for these rescuers (Spire blessings). */
   protected reviveRate(_rescuers: Fighter[]) {

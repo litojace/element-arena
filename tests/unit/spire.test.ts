@@ -589,6 +589,8 @@ describe("a climb", () => {
     seeded(14);
     const a = climb(["voltkit"], { startFloor: 1 });
     a.raid.spire!.best = 0;
+    // The climb's second try is gone (spire-second-try.test.ts).
+    a.raid.spire!.secondTry = { used: { floor: 1, loss: "down" } };
     toPlaying(a);
     run(a, 1);
     // A blessing from an earlier floor, then the raider falls.
@@ -611,6 +613,7 @@ describe("a climb", () => {
   it("loses the floor when its time runs out", () => {
     seeded(15);
     const a = climb();
+    a.raid.spire!.secondTry = { used: { floor: 1, loss: "down" } };
     toPlaying(a);
     run(a, SPIRE_TUNING[1].limit + 1);
     expect(a.raid.result).toBe("defeat");

@@ -25,6 +25,7 @@ import type { CharacterId } from "./index.js";
 import type { RaidAttack } from "./raid.js";
 import type { RaidBossId } from "./raid-roster.js";
 import { spireGateCeiling } from "./spire-gate.js";
+import type { SpireSecondTry } from "./spire-second-try.js";
 
 /** Season 0 for now (a reset would bump it). */
 export const SPIRE_SEASON = 0;
@@ -2200,6 +2201,11 @@ export interface SpireState {
   catchUp?: { round: number; of: number };
   /** Server time the floor's last Echo fell (the stairs open). */
   clearedAt?: number;
+  /**
+   * The climb's one second try (spire-second-try.ts). Not there: this room
+   * has none (a story stage, an older server).
+   */
+  secondTry?: SpireSecondTry;
   /** Seconds the floor may last. */
   limit: number;
   /** The elite captain's fighter id (elite floors). */

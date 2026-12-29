@@ -103,6 +103,11 @@ import {
   spireEchoSpawnCandidate,
   spireRaiderSpawn,
 } from "../../../packages/shared/src/spire-court.js";
+import {
+  SPIRE_SECOND_TRY_COUNTDOWN,
+  useSecondTry,
+  type SpireFloorLoss,
+} from "../../../packages/shared/src/spire-second-try.js";
 import { BotBrain, type BotDifficulty } from "./bot.js";
 import { RaidArena, raidJitter } from "./raid.js";
 import { AscendantCragmuffRules } from "./raid-ascendant-cragmuff.js";
@@ -175,6 +180,8 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     private escortsCalled = false;
     private bastionUsed = new Set<string>();
     private wasStaggered = false;
+    /** This floor is lost, and why: settled at the end of the tick (settleLoss). */
+    private lost?: SpireFloorLoss;
     /** The last floor whose blessing cards were dealt this climb. */
     private dealt = 0;
     /** The server started this climb at the checkpoint past the elite. */
@@ -315,6 +322,8 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         saves: [],
         climbSeconds: 0,
         roster: this.echoRoster(),
+        // A story stage has its own way to start over.
+        secondTry: this.ownFloor ? undefined : {},
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
@@ -403,6 +412,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.escortsCalled = false;
       this.wasStaggered = false;
       this.selfUsed = false;
+      this.lost = undefined;
       Object.assign(s, {
         floor,
         kind: def?.kind ?? "wave",
@@ -747,6 +757,24 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.raid.message = `Floor ${next}: ${def.name}`;
       this.offerRaidRites();
     }
+    /** (A floor already cleared stays cleared: the next one stands everyone up.) */
+    protected override partyFell() {
+      if (this.spire.state.clearedAt === undefined) this.lost = "down";
+    }
+    /** A floor lost this tick: the climb's second try, or the end of it. */
+    private settleLoss() {
+      if (!this.lost || this.raid.result) return;
+      const s = this.spire.state,
+        after = useSecondTry(s.secondTry, s.floor, this.lost);
+      if (!after) return this.finish(false);
+      s.secondTry = after;
+      this.setupFloor(s.floor);
+      if (!this.bossFloor())
+        this.raid.message = `Floor ${s.floor}: ${this.floorDef(s.floor)?.name ?? ""}`;
+      // This floor's cards were dealt: straight to the countdown.
+      this.offerRaidRites();
+      this.deadline = this.time + SPIRE_SECOND_TRY_COUNTDOWN;
+    }
     /**
      * Before a boss floor: its briefing (the boss, its new attacks), read
      * until everyone is ready or the time is up; then the blessing cards.
@@ -967,6 +995,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       // the next floor's cards instead of the countdown.
       if (this.phase === "countdown" && this.dealt < s.floor)
         this.offerRaidRites();
+      if (this.lost) return this.settleLoss();
       if (this.phase !== "playing" || this.raid.result) return;
       s.climbSeconds += dt;
       this.deadline = this.time + Math.max(0, s.limit - this.raid.elapsed);
@@ -979,12 +1008,16 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     protected override stepOutcome() {
       const s = this.spire.state,
         r = this.raid;
+      if (this.lost) return;
       // Everyone left: the climb ends (a raid's boss would have ended it).
       if (!this.heroes().length) return this.finish(false);
       if (s.kind === "boss") {
         if (s.clearedAt === undefined) {
           if (this.bossHealth() <= 0) this.floorCleared();
-          else if (r.elapsed >= s.limit) return this.finish(false);
+          else if (r.elapsed >= s.limit) {
+            this.lost = "time";
+            return;
+          }
           // Chapters, as in the raid (its win and loss are the floor's, above).
           else return super.stepOutcome();
         }
@@ -1004,7 +1037,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       if (s.clearedAt === undefined && this.floorDone()) this.floorCleared();
       if (s.clearedAt !== undefined) {
         if (this.time >= s.clearedAt + SPIRE_PARTY.cleared) this.nextFloor();
-      } else if (r.elapsed >= s.limit) this.finish(false);
+      } else if (r.elapsed >= s.limit) this.lost = "time";
     }
     protected override finishMessage(won: boolean) {
       const s = this.spire.state;
