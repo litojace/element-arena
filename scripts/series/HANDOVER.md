@@ -626,6 +626,9 @@ it coming.
 - `crowned: nearEar(swing, left)` on whoever carries it, and `drawBoxOnHead`
   (props/box-on-head.ts) after them; from the front `turned: { ears: EARS_OUT }`
   too. An ear is pushed and gives with the steps; never squashed, never cut.
+- **An ear grows out of its head.** Where it meets the skull there is no line:
+  the fur runs on from one into the other, and the rim's line ends on the
+  skull's at both sides (`growFur`). About a fifth of the ear is in the head.
 - The number is never covered. To the left it is on the ear's side: the box is
   further ahead there and the ear pushed out.
 - Say `"the near ear"` and `"the number"` in `subjects.ts` for such a shot:

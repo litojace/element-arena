@@ -2,41 +2,15 @@
  * The box on Voltkit's head: on its skull, BETWEEN its ears (HANDOVER.md,
  * "Something on a head"). From the side, from the back: its far ear, the box,
  * the crown of its head, its near ear, its goggles. From the front an ear at
- * each side of it.
+ * each side of it. (Where it stands: on-crown.ts.)
  */
 import type { CharacterId } from "@arena/shared";
 import { placeOf } from "../engine/arms";
-import { lay } from "../engine/lay-parts";
+import { lay, layDrawn } from "../engine/lay-parts";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
 import { markFace, markNearEar } from "../engine/subjects";
-import { clamp } from "../engine/time";
-
-/** How high on it the box stands, against how tall it is. */
-const ON_CROWN = 0.735;
-/** From the side its crown goes ahead as far as it leans, this much of its
- *  height for each radian. */
-const LEANS_AHEAD = 0.4;
-/** One that goes to the left has it so much further ahead, against its own
- *  height: its number is on the ear's side. */
-const TO_THE_LEFT = 0.085;
-/** How far both ears are pressed outward, from the front, in radians. */
-export const EARS_OUT = 0.95;
-
-/** The near ear beside it, which gives a little with each step: its `swing`. To
- *  the left the number is by that ear: it is pushed clear of it. */
-export const nearEar = (swing: number, left = false) => ({
-  near: (left ? 0.95 : 0.16) + 0.05 * swing,
-});
-/** The box's foot on one that stands at `x`, `y` and is so `tall`, and leans
- *  so far to the picture's right, in radians. */
-export const onCrown = (
-  { x, y, tall }: { x: number; y: number; tall: number },
-  leans = 0,
-) => ({
-  x: x + (LEANS_AHEAD * leans - TO_THE_LEFT * clamp(-leans * 8)) * tall,
-  y: y - ON_CROWN * tall,
-});
+import { drawWithin } from "../engine/within";
 
 /** One ear of it from the side, as the game draws both in one picture: its
  *  middle from that picture's joint, toward its back, and its half width and
@@ -53,8 +27,12 @@ interface SideEar {
 const NEAR: SideEar = { back: 12, y: -8.2, rx: 12.6, ry: 12.2, up: 3.4 },
   FAR: SideEar = { back: -7, y: -8.2, rx: 10.7, ry: 10.4, up: 0 },
   ROOT = { back: 9, y: 1.5 } as const;
+/** One pushed all the way aside stands so much farther out, in rig units. */
+const PUSHED_OUT = 1.6;
 /** Down to here, from its neck, the head is drawn again before the box. */
 const CROWN = { side: -24, front: -17 } as const;
+/** And behind the near ear, from so far back, down to here. */
+const NAPE = { back: 8, y: -12 } as const;
 
 const backOf = (studio: Studio, id: CharacterId) =>
   studio.figures.facing(id) === "left" ? 1 : -1;
@@ -80,30 +58,88 @@ function atEar(
   c.save();
   c.translate(at.x, at.y);
   c.rotate(joint.turn + (p.turn ?? 0));
-  c.translate(root.x, root.y - ear.up * size);
+  c.translate(root.x, root.y);
   c.rotate(by * back);
-  c.translate(middle.x - root.x, middle.y - root.y);
+  // (Up from the skull is out, for one that is pushed aside.)
+  const up = ear.up + PUSHED_OUT * Math.sin(by);
+  c.translate(middle.x - root.x, middle.y - root.y - up * size);
   draw({ rx: ear.rx * size, ry: ear.ry * size, size }, () =>
     c.translate(-middle.x, -middle.y),
   );
   c.restore();
 }
-/** One of them alone. */
-const layEar = (studio: Studio, p: Placed, ear: SideEar, by: number) =>
-  atEar(studio, p, ear, by, ({ rx, ry }, home) => {
-    const { c } = studio;
-    c.save();
+/** One of them alone; without its line, `inside` it. */
+const layEar = (
+  studio: Studio,
+  p: Placed,
+  ear: SideEar,
+  by: number,
+  inside = 0,
+) =>
+  atEar(studio, p, ear, by, ({ rx, ry, size }, home) => {
+    const { c } = studio,
+      less = inside * size;
     c.beginPath();
-    c.ellipse(0, 0, rx, ry, 0, 0, 7);
+    c.ellipse(0, 0, rx - less, ry - less, 0, 0, 7);
     c.clip();
     home();
     lay(studio, p, ["earFar"], "earFar");
-    c.restore();
-    if (ear === NEAR) markNearEar(studio, rx, ry);
   });
+/** The skull from the side, round enough: its middle from the ears' joint and
+ *  its half width and height, in rig units. */
+const SKULL = { back: -1.3, y: 15.8, rx: 26.5, ry: 22.2 } as const;
+/** The near ear's line, and how deep under the skull's line its fur is still
+ *  its own, and all the head's, in rig units. */
+const LINE = 1.4,
+  FUR = { own: 1.5, heads: 4 } as const;
+/** An ear grows out of its head: no line at its foot, the fur runs on. */
+function growFur(studio: Studio, p: Placed, by: number) {
+  const size = studio.sizeOf(p),
+    joint = studio.figures.joint(p.id, "earFar"),
+    at = placeOf(studio, p, joint),
+    back = backOf(studio, p.id);
+  drawWithin(
+    studio.c,
+    (on) => layEar({ ...studio, c: on }, p, NEAR, by, LINE),
+    (on) => {
+      on.translate(at.x, at.y);
+      on.rotate(joint.turn + (p.turn ?? 0));
+      on.translate(SKULL.back * back * size, SKULL.y * size);
+      on.scale(SKULL.rx * size, SKULL.ry * size);
+      const g = on.createRadialGradient(
+        ...([0, 0, 1 - FUR.heads / SKULL.ry] as const),
+        ...([0, 0, 1 - FUR.own / SKULL.ry] as const),
+      );
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, "#000");
+      on.fillStyle = g;
+      on.fillRect(-3, -3, 6, 6);
+    },
+  );
+}
 /** Before all else of it: the ear on the other side of the skull. */
 export function drawEarsBehind(studio: Studio, p: Placed) {
-  layEar(studio, p, FAR, 0);
+  // (In the game's picture the other ear lies over its back half: that half is
+  // its front one, mirrored.)
+  atEar(studio, p, FAR, 0, ({ rx, ry }, home) => {
+    const { c } = studio,
+      ahead = -backOf(studio, p.id);
+    studio.figures.drawOnly(["earFar"]);
+    for (const half of [1, -1]) {
+      c.save();
+      c.scale(half, 1);
+      c.beginPath();
+      // (They overlap by a hair, for no seam.)
+      c.rect(ahead > 0 ? -0.3 : 0.3, -2 * ry, ahead * 2 * rx, 4 * ry);
+      c.clip();
+      c.beginPath();
+      c.ellipse(0, 0, rx, ry, 0, 0, 7);
+      c.clip();
+      home();
+      layDrawn(studio, p, "earFar");
+      c.restore();
+    }
+  });
   studio.figures.drawAgain();
 }
 const isFromUs = (studio: Studio, p: Placed) =>
@@ -130,20 +166,34 @@ export function drawBoxOnHead(
     fromUs = isFromUs(studio, p),
     near = p.crowned?.near ?? 0;
   draw(fromUs ? undefined : () => shadeOfEar(studio, p, near));
-  // It stands on the skull's middle: the crown's near side is before it.
+  if (!fromUs) layEar(studio, p, NEAR, near);
+  // It stands on the skull's middle: the crown's near side is before it, and
+  // before the near ear's foot.
   const neck = figures.joint(p.id, "head"),
     at = placeOf(studio, p, neck),
     size = studio.sizeOf(p);
+  const crown = new Path2D();
   c.save();
   c.translate(at.x, at.y);
   c.rotate(neck.turn + (p.turn ?? 0));
-  c.beginPath();
   const under = (fromUs ? CROWN.front : CROWN.side) * size;
-  c.rect(-60 * size, under - 80 * size, 120 * size, 80 * size);
-  c.clip();
+  crown.rect(-60 * size, under - 80 * size, 120 * size, 80 * size);
+  if (!fromUs)
+    crown.rect(
+      NAPE.back * backOf(studio, p.id) * size,
+      under,
+      60 * backOf(studio, p.id) * size,
+      NAPE.y * size - under,
+    );
+  c.save();
+  c.clip(crown);
   lay(studio, p, ["head"], "head");
   c.restore();
-  if (!fromUs) layEar(studio, p, NEAR, near);
+  c.restore();
+  if (!fromUs) {
+    growFur(studio, p, near);
+    atEar(studio, p, NEAR, near, ({ rx, ry }) => markNearEar(studio, rx, ry));
+  }
   figures.drawOnly(["flame"], { asPosed: true });
   studio.drawCell(p);
   // (What was marked on its brow is under all this now.)

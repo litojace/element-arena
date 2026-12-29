@@ -3,7 +3,7 @@
  * gone all along, his toe stops dead, and the rest of him goes on. Nobody
  * slows down for what they don't see coming (HANDOVER.md, "Going into it").
  */
-import { onCrown } from "../../props/box-on-head";
+import { onCrown } from "../../props/on-crown";
 import { clamp, ease, mix } from "../../engine/time";
 import { GAINS, ROAD, RUNS_LEANING } from "./on-the-road";
 import { CAUGHT_X, ROAD_Y, ROOT_X } from "./the-road";
