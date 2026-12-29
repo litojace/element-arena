@@ -23,6 +23,32 @@ request, once Apple has approved the build that carries it. The server
 refuses to start with rows out of story order, a released row after one
 that isn't, or a date that isn't a day.
 
+### An admin account, before the opening
+
+So the owner can play the story before players do, an account the database
+calls an admin (`isAdmin`) gets all of it while the switches above are off:
+every chapter in the catalog, released or not. Who gets which chapters is
+decided in one place, `apps/server/src/story/access.ts`, and
+`STORY_OPEN_TO_ADMINS` (`config.ts`) turns it off.
+
+- **Everyone else** (a guest, a player, a suspended account, no login, a bad
+  one, or one that can't be checked just then) gets the same 404 as before,
+  and the same refusal when they ask for a stage
+  (`tests/integration/story-early.test.ts`).
+- **The website** asks only when the account is an admin, and opens the story
+  only on the server's yes (`app/story-finished-wiring.ts`,
+  `setStoryOpenEarly`). The world map and the comics are a piece of their own
+  (`story/story-screens.ts`), downloaded only then: a player's start has none
+  of it (`tests/unit/story-screens-apart.test.ts`).
+- **The phone apps** never ask: they are built without the story's content.
+- **The Keepers' notes stay silent** (`notesOf`): the whole Plaza hears a note
+  played at the fountain, so an admin's ring only once the story is open to
+  every player.
+- **What they win is real:** stars, coins, XP, titles and items are saved and
+  paid as any player's, once per reward. On opening day those stages are won
+  already and pay nothing again. Starting over would mean deleting that
+  account's story rows, which needs the owner's word.
+
 ## Content is data
 
 `packages/shared/src/story/`, one job a file:

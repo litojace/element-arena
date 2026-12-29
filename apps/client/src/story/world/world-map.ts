@@ -22,6 +22,7 @@ import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
 import {
+  freshStoryState,
   nextStop,
   regionCards,
   returnView,
@@ -434,10 +435,10 @@ export function openWorldMap(
 
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
-  const ready = loadStoryState(hooks.api, catalog).then((loaded) => {
-    state = loaded.state;
-    offline = loaded.offline;
-    if (!offline) noteStoryState(state);
+  const ready = loadStoryState(hooks.api).then((loaded) => {
+    state = loaded ?? freshStoryState(catalog);
+    offline = !loaded;
+    if (loaded) noteStoryState(loaded);
     cards = regionCards(state, catalog);
     setOpenChapters(
       cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),

@@ -40,6 +40,8 @@ import { DeedCounter } from "./story-deeds.js";
 /** Who fights a stage, and in which room. */
 export interface StoryRunStart {
   accountId: string;
+  /** Started before the story opened to players (access.ts). */
+  early?: boolean;
   /** The player's fighter id in the room. */
   playerId: string;
   chapter: StoryChapter;

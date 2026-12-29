@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, settle, skipTour, snap } from "./helpers";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { NO_SHOWER, startDateAt } from "./plaza-time";
 
 // The Trailhead's name over the south gate's arch ("Cốt truyện", drawn on
 // the canvas) and the Orb Shower line (#pz-event, HUD over the canvas)
@@ -79,6 +80,40 @@ async function settledSign(page: Page) {
     } as { alpha: number; covered: boolean; box: Box; event: Box };
   });
 }
+
+test.describe("the Trailhead's name over a head", () => {
+  test.use({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("fades while you stand under it, and comes back", async ({
+    page,
+  }, info) => {
+    test.setTimeout(180_000);
+    // (The name fades under a shower's banner as well.)
+    await startDateAt(page, NO_SHOWER);
+    await skipTour(page);
+    const errors = await openPlaza(page);
+    // Just north of the arch your head is where the name is; in the arch,
+    // below it.
+    for (const [y, alpha] of [
+      [1440, 0],
+      [1530, 1],
+    ]) {
+      await page.evaluate((py) => (window as any).__plazaPosition(1350, py), y);
+      await page.waitForTimeout(2500);
+      await settle(page);
+      await expect
+        .poll(async () => (await settledSign(page)).alpha, {
+          message: `standing at 1350,${y}`,
+        })
+        .toBe(alpha);
+      await snap(page, info, `trailhead-head-${y}`);
+    }
+    expect(errors).toEqual([]);
+  });
+});
 
 for (const size of SIZES)
   for (const lang of ["vi", "es"])

@@ -254,10 +254,11 @@ kept anywhere else would ship. The one exception is the friends' avatars,
 public files that Vite copies whole: the cut takes the 18 listed in
 `packages/shared/src/story/friend-avatars.ts` out of the finished build, and
 empties that list, so the app shows the default avatar for a player who
-wears one. About 76 KB of its code stays (results, stars,
-chests, Keepers, chapter 1's comic; 25 Dec 2026), along with its styles and its
-rewards' names, short descriptions and artwork, because the game's own files
-import them. No screen reaches it. The reviewer's notes say so
+wears one. The world map and the comics are left out whole
+(`src/story/load-screens.ts`, 27 Dec 2026). Some of its code stays (results,
+stars, chests, Keepers), along with its styles and its rewards' names, short
+descriptions and artwork, because the game's own files import them. No screen
+reaches it. The reviewer's notes say so
 ([app-store-listing.md](app-store-listing.md), sections 3b and 3c).
 
 Turning `STORY_MODE_ON` on puts everything back in the next build. The website
