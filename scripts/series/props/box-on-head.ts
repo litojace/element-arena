@@ -14,6 +14,7 @@ import { markFace, markNearEar } from "../engine/subjects";
 import { drawWithin, type Draw } from "../engine/within";
 import type { MovedEar } from "./ear-places";
 import { atEar, atJoint, drawEar, earsOf } from "./ears-by-box";
+import { restsOnHead } from "./rests-on";
 
 /** How the box is to be drawn: with what lies on it, and on which sheet. */
 export interface BoxDrawing {
@@ -108,6 +109,10 @@ export function drawBoxOnHead(
     },
     shadedToo,
   );
+  studio.rests?.push({
+    who: p.id,
+    into: restsOnHead(studio, p, (on) => drawBox({ on })),
+  });
   figures.drawAgain();
   if (!studio.subjects) return;
   // (What was marked on its brow may be under all this now.)

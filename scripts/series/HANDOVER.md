@@ -246,6 +246,7 @@ npx tsx scripts/series/check-silence.mts <work folder>
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/check-trembles.mts
+npx tsx scripts/series/check-rests.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -692,6 +693,8 @@ it coming.
   `check-subjects.mts` fails where either isn't seen.
   `tests/unit/series-ears-by-box.test.ts` fails where an ear and the box would
   overlap from the front or from behind.
+- `check-rests.mts` measures in every frame that it touches the fur
+  (`props/rests-on.ts`); a head that is stretched or squashed takes its load along.
 - Only Voltkit's ears are known there: whoever else is to wear the box needs
   its own numbers first, and it throws until then.
 - The same goes for whatever leans on a head or is worn on it: ask which ear is

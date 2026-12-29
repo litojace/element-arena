@@ -199,6 +199,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     await draw(t);
     return measureTips(studio);
   }
+  /** How far what lies on somebody's head reaches into it at `t`. */
+  async function rests(t: number) {
+    studio.rests = [];
+    await draw(t);
+    const { rests } = studio;
+    studio.rests = undefined;
+    return rests;
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -238,6 +246,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       roots,
       ends,
       subjects,
+      rests,
       steps,
       tails,
       lights,
