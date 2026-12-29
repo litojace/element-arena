@@ -75,6 +75,7 @@ const suit = (k: Kit, dir: RedesignView) =>
  * fleece at the hood and neck and a gauge for the cold on its chest.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [158, 163], longer: 4, rides: 3 },
   bareWrists: true,
   headdress: true,
   dress: (view) => {

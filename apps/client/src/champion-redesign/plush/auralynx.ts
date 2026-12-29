@@ -287,7 +287,11 @@ export const auralynxPolished: Redesign = {
     glow: "#c9f4ff",
     accent: "#262d5c",
   },
-  ...ownArms(ARM_POSES.auralynx, HANGING_UNDER, { tail: [112, 158] }),
+  ...ownArms(ARM_POSES.auralynx, HANGING_UNDER, {
+    tail: [112, 158],
+    // From behind it turns where the hem over its root ends.
+    backTail: [103, 167],
+  }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,

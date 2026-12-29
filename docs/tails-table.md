@@ -132,7 +132,7 @@ No costume, only colors, so nothing to do: Peridot, Sifaka, Copper Wire, Blackou
 | Stained Glass (`stained-glass`)    | Epic      | Hem  | The smock and its colored border         | The border is the main line                      |
 | Prism Mech (`prism-mech`)          | Epic      | Flap | A white plate                            | Hard parts hang                                  |
 | Spectral Warden (`celestial-sage`) | Mythical  | Flap | The iron skirt's rear plate              | Clear of the ghost and the keys                  |
-| Prism Reliquary (`goldmend`)       | Mythical  | Flap | A fall of the diamond silk bound in gold | As Voltkit's, in its own ware                    |
+| Prism Reliquary (`goldmend`)       | Mythical  | Flap | Twilight silk bound in gold, three panes | Low, so the glass coat above stays as it was     |
 
 No costume, only colors, so nothing to do: Emerald, Snowshoe, Desert, Twilight.
 

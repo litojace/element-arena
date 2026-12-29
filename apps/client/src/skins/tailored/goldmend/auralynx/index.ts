@@ -9,7 +9,7 @@ import type { TailoredCostume } from "../../types";
 import { vestedArms } from "../../vestment/arms";
 import { rings, ringsBehind } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
-import { back, collar, glassCoat, shards, shoulders } from "./gown";
+import { back, collar, glassCoat, OVER_TAIL, shards, shoulders } from "./gown";
 import { headgear } from "./head";
 import { firstPrism } from "./prism";
 import { INK, TWILIGHT, VEIL, WARE, MITT } from "./ware";
@@ -32,6 +32,7 @@ const SLEEVE: SleeveCut = {
  * - Stage III: the kaleidoscope stands behind it, eight shards.
  */
 export const PRISM_RELIQUARY: TailoredCostume = {
+  overTail: OVER_TAIL,
   whole: true,
   headdress: true,
   earThrough: true,

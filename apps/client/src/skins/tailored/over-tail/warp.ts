@@ -1,5 +1,6 @@
 import { definitions } from "../../../champion-redesign/kit";
 import type { Kit, Piece } from "../types";
+import { arcCurves } from "./arc";
 
 /**
  * Moves finished art up and down by where it lies, as cloth that is pulled or
@@ -59,7 +60,7 @@ function curvesOf(d: string): (Curve | "Z" | { to: Point })[] {
     const upper = letter!.toUpperCase(),
       size = SIZE[upper],
       relative = letter !== upper;
-    if (size === undefined || upper === "A")
+    if (size === undefined)
       throw new Error(`warp: cannot follow "${letter}" in the path "${d}"`);
     const numbers = (
       rest!.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []
@@ -94,7 +95,12 @@ function curvesOf(d: string): (Curve | "Z" | { to: Point })[] {
       else if (upper === "S") curved(reflected("C"), point(0), point(2));
       else if (upper === "Q") bent(point(0), point(2));
       else if (upper === "T") bent(reflected("Q"), point(0));
-      else {
+      else if (upper === "A") {
+        const to = point(5);
+        out.push(...arcCurves(at, own, to));
+        at = to;
+        handle = null;
+      } else {
         const to: Point =
           upper === "H"
             ? [own[0]! + ox, at[1]]
