@@ -4,7 +4,14 @@
  * is laid on these (box-in-view.ts).
  */
 import { BOX } from "./box-size";
-import type { SeenBox, Spot3 } from "./box-view";
+import type { Point } from "../engine/perspective";
+import {
+  FRONT,
+  seenBox,
+  type BoxView,
+  type SeenBox,
+  type Spot3,
+} from "./box-view";
 
 export type SideName =
   | "front"
@@ -114,6 +121,22 @@ export const BODY = block(half, deep / 2, 0, tall, {
   // (Its top is open, under the lid: box-in-view.ts.)
   ...{ top: "top", under: "foot" },
 });
+/** The lid's far edge as it is seen, from left to right, of a box whose foot is
+ *  at `x`, `y`: whoever stands behind it reaches over that. */
+export function farEdge(
+  { x, y }: { x: number; y: number },
+  view: Partial<BoxView> = {},
+): Point[] {
+  const seen = seenBox({ ...FRONT, ...view }),
+    top = corners(lidOf().top)
+      .map((spot) => seen.at(spot))
+      .sort((a, b) => a[0] - b[0]),
+    [left, right] = [top[0], top[3]],
+    rises = (right[1] - left[1]) / (right[0] - left[0]);
+  return top
+    .filter((it) => it[1] <= left[1] + rises * (it[0] - left[0]) + 1e-6)
+    .map(([across, down]) => [x + across, y + down]);
+}
 /** The lid, lifted by `up`. */
 export const lidOf = (up = 0) =>
   block(half + over, deep / 2 + over, tall + up, tall + lid + up, {

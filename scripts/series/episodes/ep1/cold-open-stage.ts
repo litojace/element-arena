@@ -1,4 +1,6 @@
 /** Voltkit over the lid, an expert: until the box knocks it off its feet. */
+import { BOX_AT } from "../../props/furniture";
+import { onTable } from "./box-views";
 import { drawnOut } from "../../engine/give";
 import { movedTail } from "../../engine/tail-moves";
 import { swaying } from "../../engine/tail-poses";
@@ -82,6 +84,9 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
   },
 });
 
+/** Turned to whoever is up beside it. */
+const BOX_SEEN = onTable({ x: UP.box, y: BOX_AT.y }, 0);
+
 export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
   script,
   open: (studio) =>
@@ -89,7 +94,7 @@ export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit }),
-      boxAt: (t) => ({ ...jumping(t, JUMPS), x: UP.box }),
+      boxAt: (t) => ({ ...jumping(t, JUMPS), x: UP.box, view: BOX_SEEN }),
       postAt: POST_AT,
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt: (t) => ({ power: 0.9, swing: 0.02 * Math.sin(t * 1.5) }),

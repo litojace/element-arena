@@ -4,6 +4,7 @@
  * short: none reaches a face, a chin or the top of a head, so what a paw can't
  * say is said with the face, the ears, the tail or the whole body.
  */
+import type { Point } from "./perspective";
 import type { ArmPart, ArmPose } from "./arms";
 import type { Armed } from "./resting";
 import { between, type Bones } from "./skeleton";
@@ -121,12 +122,10 @@ export const turning = (from: ArmPose[], to: ArmPose[], k: number): ArmPose[] =>
       throw new Error(`turning: no bones to turn in ${it.arm}, ${to[i].arm}`);
     return { ...it, bones: between(a, b, k) };
   });
-/** How far a box's far upper edge is over its foot, in the place's units. */
-const LID_BACK = 79;
-/** One behind a box whose foot is at `foot`, from the front: from that edge
- *  down the paws lie over the lid. */
-export const onLid = (pose: ArmPose, foot: number): ArmPose => ({
-  ...{ ...pose, overFrom: foot - LID_BACK },
+/** One behind a box: from its lid's far edge down (props/box-panels.ts,
+ *  `farEdge`) the paws lie over it. */
+export const onLid = (pose: ArmPose, farEdge: readonly Point[]): ArmPose => ({
+  ...{ ...pose, overEdge: farEdge },
 });
 /** On its way, from the side: the near arm goes with the far leg, and the other
  *  way round. `swing` is a gait's (engine/gait.ts), or as much of it. */

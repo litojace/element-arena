@@ -1,4 +1,6 @@
 /** Where everyone stands in the first knock, and what they do. */
+import { farEdge } from "../../props/box-panels";
+import { onTable } from "./box-views";
 import { movedTail, swung } from "../../engine/tail-moves";
 import { FIRST_KNOCK_TAILS } from "./tails";
 import type { CharacterId } from "@arena/shared";
@@ -32,9 +34,11 @@ const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
  *  is clear. (Between two cuts; from there its paw would not reach.) */
 const mosslothsX = (t: number) =>
   t >= BEATS.toMossloth && t < BEATS.toWide ? MOSSLOTH.x - 11 : MOSSLOTH.x;
+const BOX_SEEN = onTable(BOX_AT, 12),
+  LIDS_EDGE = farEdge(BOX_AT, BOX_SEEN);
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
-  if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, BOX_AT.y));
+  if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, LIDS_EDGE));
   const starts = ease(t, BEATS.knock, BEATS.knock + 0.12);
   return both(between(FRONT.lid, FRONT.startled, starts));
 }
@@ -333,7 +337,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: (t) => jumping(t, JUMPS),
+      boxAt: (t) => ({ ...jumping(t, JUMPS), view: BOX_SEEN }),
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt,
       emberAt,

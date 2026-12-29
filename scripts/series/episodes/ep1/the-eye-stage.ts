@@ -1,4 +1,5 @@
 /** The camera backs away through the trees, and who looks down from them. */
+import { inCamp } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { THE_EYE_TAILS } from "./tails";
 import { alive, blinks, seated } from "../../engine/acting";
@@ -124,6 +125,8 @@ const mossloth = (t: number): Acting => ({
   },
 });
 
+const BOX_SEEN = inCamp(CAMP.box);
+
 export const theEyeFilm = (script: SceneScript): SceneFilm => ({
   script,
   async open(studio): Promise<ScenePicture> {
@@ -143,7 +146,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
             : p,
         ),
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
+      boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0, view: BOX_SEEN }),
       things: () => [stump, ...morningThings(studio, 1)],
       sprigAt: (t) => ({
         who: "mossloth",
