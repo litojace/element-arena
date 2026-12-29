@@ -28,10 +28,10 @@ export const tied =
 export type Tied = ReturnType<typeof tied>;
 
 /** Behind, the obi's two long ends fall from the bow over the root of a tail. */
-export const obiFall = (bow: Tied, ink: string) =>
+export const obiFall = (bow: Tied, ink: string, foot = 164) =>
   flapOverTail({
     top: 141,
-    foot: 164,
+    foot,
     wide: [11, 17.4],
     out: [82, 149],
     cloth: BLOSSOM,
@@ -40,8 +40,8 @@ export const obiFall = (bow: Tied, ink: string) =>
       return (
         line(parted, BLOSSOM.deep, 4.6, 0.6) +
         line(parted, ink, 2) +
-        line(on.level(161.4), BLEACHED, 1.9) +
-        line(on.level(158.6), BLOSSOM.deep, 0.9, 0.6)
+        line(on.level(foot - 2.6), BLEACHED, 1.9) +
+        line(on.level(foot - 5.4), BLOSSOM.deep, 0.9, 0.6)
       );
     },
     hungBy: (k) => bow("up")(k),

@@ -11,7 +11,7 @@ import { rings, ringsBehind } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
 import { headgear } from "./lid";
 import { plates } from "./plates";
-import { cape, collar, hostRobe } from "./robe";
+import { BOW_END, cape, collar, hostRobe } from "./robe";
 import { everwarm } from "./teapot";
 import { CREAM, INK, PERSIMMON, WARE, MITT } from "./ware";
 
@@ -32,6 +32,7 @@ const SLEEVE: SleeveCut = {
  * - Stage III: the good plates, fanned out behind it.
  */
 export const EMBERKILN: TailoredCostume = {
+  overTail: BOW_END,
   whole: true,
   headdress: true,
   earThrough: true,

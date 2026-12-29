@@ -9,7 +9,7 @@ import type {
   TailorView,
 } from "../../types";
 import { boots, robotSleeve } from "../props/limbs";
-import { mechanicBody } from "./boosters";
+import { HEAT_SHIELD, mechanicBody } from "./boosters";
 import { CREAM, RUST } from "./cloth";
 import { engineBell } from "./engine-bell";
 import { noseCone } from "./nose-cone";
@@ -34,6 +34,7 @@ const beside = hugged("translate(76 142) rotate(-6) scale(.88 .94)");
  * its paws on a small engine bell.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: HEAT_SHIELD,
   whole: true,
   // The bell is what it hugs, in place of its chestnut.
   heldOff: true,

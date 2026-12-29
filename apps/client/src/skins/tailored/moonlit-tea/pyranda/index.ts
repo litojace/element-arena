@@ -1,7 +1,7 @@
 import type { TailoredCostume } from "../../types";
 import { foldedSleeves } from "../../folded-sleeves";
 import { crescentShine } from "../../props/chestnut-touches";
-import { tied } from "../bow";
+import { obiFall, tied } from "../bow";
 import { BLEACHED, INDIGO, SHADE } from "../cloth";
 import { ANKLE } from "../fits";
 import { hairpin } from "../hairpin";
@@ -34,6 +34,7 @@ const robe = yukata({ dye, ink: INK, fit: ANKLE, printed: hemPrint(PRINT) }),
   });
 /** Pyranda "Cinnamon Tea": its chestnut in both paws, two quills and a blossom by the ear. */
 export const PYRANDA: TailoredCostume = {
+  overTail: obiFall(bow, INK, 167),
   ownRight: true,
   heldTouch: crescentShine,
   dress: (view) => {
@@ -42,7 +43,7 @@ export const PYRANDA: TailoredCostume = {
       ...sleeves(view),
       body: {
         ...(dir === "left" && { under: bow(dir) }),
-        over: (k) => robe(view)(k) + (dir === "up" ? bow(dir)(k) : ""),
+        over: robe(view),
       },
       head: { over: pin(dir) },
     };

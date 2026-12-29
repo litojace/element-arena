@@ -1,4 +1,5 @@
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { line } from "../../../../champion-redesign/kit";
 import { foldedSleeves } from "../../folded-sleeves";
 import { holding } from "../../holding";
 import { trousersOf } from "../../trousers";
@@ -8,10 +9,12 @@ import type {
   TailoredLayers,
   TailorView,
 } from "../../types";
+import { cutWhole } from "../../over-tail/cut-whole";
+import { flapOverTail } from "../../over-tail/flap";
 import { diveSuit } from "../props/dive-suit";
 import { STEEL } from "../props/metal";
 import { neckRing } from "../props/neck-ring";
-import { CORAL, INK, SUIT } from "./cloth";
+import { CORAL, CREAM, INK, SUIT } from "./cloth";
 import { diveMask } from "./dive-mask";
 import { lifeVest } from "./life-vest";
 import { heldStarfish } from "./starfish";
@@ -26,6 +29,21 @@ const sleeves = foldedSleeves({
   wrist: 0.62,
   span: [70, 122, 132, 148],
   shade: [112, 130],
+});
+/** The vest's tail flap, in the wetsuit's rubber, bound and quilted in coral. */
+const OVER_TAIL = flapOverTail({
+  top: 152,
+  foot: 167,
+  wide: [15, 18.4],
+  cut: "round",
+  cloth: SUIT,
+  worn: (_, on, edge) =>
+    line(on.level(161.4), CREAM.base, 1.6, 0.9) +
+    line(edge, CORAL.deep, 8) +
+    line(edge, CORAL.base, 6) +
+    line(edge, CORAL.light, 1.3, 0.8),
+  // Under the last roll of the vest.
+  hungBy: (k) => cutWhole(k, lifeVest(k, "up"), "M82 140H118V164H82Z"),
 });
 const clothes = (k: Kit, dir: RedesignView) =>
   diveSuit(k, dir, { cloth: SUIT, ink: INK, tape: CORAL.base }) +
@@ -43,6 +61,7 @@ const carried = ({ dir, arms }: TailorView): TailoredLayers =>
  * and today's patient, a starfish with a bandaged arm, safe in its paws.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: OVER_TAIL,
   heldOff: true,
   dress: (view) => {
     const { dir } = view;

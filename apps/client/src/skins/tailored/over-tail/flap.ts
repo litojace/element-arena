@@ -10,6 +10,7 @@ import { drape, type Drape } from "../drape";
 import { clothFill, type Fabric } from "../fabric";
 import { fold } from "../folds";
 import type { Kit } from "../types";
+import { cutWhole } from "./cut-whole";
 import type { FlapOverTail } from "./index";
 
 /**
@@ -80,7 +81,7 @@ const belted = (
   { art, at: [head, low] }: NonNullable<Flap["belt"]>,
 ) => {
   const end = `M81.4 ${head}Q83.6 ${(head + low) / 2} 82.4 ${low}`;
-  return k.cut(art(k), `${end}V200H120V60H81.4Z`) + edged(end);
+  return cutWhole(k, art(k), `${end}V200H120V60H81.4Z`) + edged(end);
 };
 
 export const flapOverTail = (flap: Flap): FlapOverTail => {

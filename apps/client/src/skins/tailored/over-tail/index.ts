@@ -10,6 +10,7 @@ import {
 } from "../../../champion-redesign/kit";
 import { sampled } from "../folds";
 import type { Kit, Piece, TailoredLayer, TailoredLayers } from "../types";
+import { cutWhole } from "./cut-whole";
 import { pulledPiece, type Pull } from "./warp";
 
 /**
@@ -57,12 +58,6 @@ const COMES_OUT: Partial<
   coilemur: { from: 104, bend: [85, 157], out: [75, 153.8] },
   auralynx: { from: 103, bend: [86, 163.4], out: [80, 160.2] },
 };
-/**
- * Cut as one picture: each piece cut by itself would leave a hair of the lower
- * ones along the cut.
- */
-const cutWhole = (k: Kit, art: string, to: string) =>
-  k.cut(`<g opacity=".999">${art}</g>`, to);
 /** Far enough out to hold any tail. */
 const FAR = 300;
 

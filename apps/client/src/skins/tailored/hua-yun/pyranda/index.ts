@@ -75,6 +75,7 @@ const worry = (dir: "down" | "left") =>
  * a padded jacket, a scarf and a felt hat, the straw stand on its back.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [158, 163], longer: 5 },
   heldOff: true,
   dress: (view) => {
     const { dir } = view,

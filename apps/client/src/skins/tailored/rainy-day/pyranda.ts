@@ -1,7 +1,6 @@
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Kit, TailoredCostume } from "../types";
 import { foldedSleeves } from "../folded-sleeves";
-import { clothOverTail } from "../tail-room";
 import { rainDrops } from "../props/chestnut-touches";
 import { pleatedBack } from "./props/coat-back";
 import { sewn } from "../drape";
@@ -17,8 +16,6 @@ const RED = rubber("#e8443a", "#961c26"),
   YELLOW = rubber("#ffd23f", "#c07a14"),
   BILL = rubber("#ff9a3a", "#b8541a");
 const COAT = coatCut({ hem: 160, flare: 36.4 });
-/** Cut longer in the middle of the back, down over the root of the tail. */
-const COAT_BACK = coatCut({ hem: 160, flare: 36.4, sag: 8.4 });
 const sleeves = foldedSleeves({
   cut: coatSleeve({ cloth: RED, ink: INK, turned: YELLOW }),
   wrist: 0.62,
@@ -31,13 +28,6 @@ const TOGGLES: Record<RedesignView, readonly number[]> = {
   left: [154.6],
   up: [],
 };
-/** Its hem behind, laid over the tail. */
-const HEM_BACK = [
-  [108, 168],
-  [99, 167.4],
-  [90.4, 163],
-  [82.4, 157.7],
-] as const;
 const BACK = {
   cloth: RED,
   from: 147,
@@ -50,7 +40,7 @@ const BACK = {
 } as const;
 const duffle = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {
-    cut: dir === "up" ? COAT_BACK : COAT,
+    cut: COAT,
     cloth: RED,
     ink: INK,
     back: (kit, on) =>
@@ -70,21 +60,13 @@ const coat = (k: Kit, dir: RedesignView) =>
  * duck for a cap: its bill keeps the rain off.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [160, 165.6], longer: 3 },
   heldTouch: rainDrops,
   dress: (view) => {
     const { dir } = view;
     return {
       ...sleeves(view),
       body: { over: (k) => coat(k, dir) },
-      ...(dir === "up" && {
-        tail: clothOverTail({
-          edge: HEM_BACK,
-          cloth: RED,
-          ink: INK,
-          turned: RED,
-          wide: 2.5,
-        }),
-      }),
       flame: {
         keep: "",
         over: (k) =>
