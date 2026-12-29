@@ -30,6 +30,7 @@ const poncho = (k: Kit, dir: RedesignView) =>
  * from the pond held up over it.
  */
 export const TERRADON: TailoredCostume = {
+  ownCrest: true,
   onShoulders: true,
   dress: (view) => {
     const { dir } = view,

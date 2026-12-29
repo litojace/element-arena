@@ -83,13 +83,13 @@ const pullover = (k: Kit, dir: RedesignView) =>
  * tail for a scarf.
  */
 export const VOLTKIT: TailoredCostume = {
+  ownCrest: true,
   takesOff: ["scarf"],
   dress: (view) => {
     const { dir } = view;
     return {
       ...sleeves(view),
       body: { over: (k) => pullover(k, dir) + kiteTail(k, dir) },
-      flame: { keep: "" },
     };
   },
 };

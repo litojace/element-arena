@@ -84,6 +84,7 @@ const bow = (k: Kit, dir: RedesignView) =>
  * old film camera it takes everywhere.
  */
 export const LUMOTH: TailoredCostume = {
+  ownCrest: true,
   dress: (view) => {
     const { dir } = view;
     return {
