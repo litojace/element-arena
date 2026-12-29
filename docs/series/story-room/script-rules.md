@@ -77,4 +77,6 @@ scene is rushed. So each episode has a **timing script**, `episode-N-timing.md`,
 **At each cut, one line:** where each figure stands, which way it looks, eyes open or shut, mouth, **both** paws and what they hold, the props. A change happens in sight, or while
 the figure is out of the picture for a while. Whoever listens looks at the thing spoken of, then at the speaker.
 
-**Voltkit's star eyes are its signature.** No feeling takes them out; it plays with lids, brows, mouth and ears.
+**Voltkit's star eyes are its signature.** No feeling takes them out; it plays with lids, brows, mouth and ears. **One exception** (the owner, December 29): when Voltkit
+**has no answer**, the stars go out in sight, three dots come up one by one over its head, and when it recovers the dots pop and the stars are back. Never one
+without the other, never by accident, at most once an episode. Episode 1: 0:44. Episode 2: shot 9, before "...Yes." Episode 3: nowhere.

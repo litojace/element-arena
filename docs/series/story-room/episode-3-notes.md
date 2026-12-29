@@ -137,3 +137,34 @@ measured, not heard.
 **The questions asked.** Clues: the fifth shadow (1:41.1 to 1:42.5) is clear and not explained; the plank moves only at Mossloth's side; the leaves are gone in 37 and back in 42;
 8 until 47, 7 from 49. None is told too early. Lines: none too fast. The end: after the last hit the sound rings out for about 2 s, as the closing tune needs; whether its four notes are
 heard as a tune only an ear can say.
+
+## Pauses and cuts (December 29, for the next whole cut)
+
+Measured from the last sound of a voice to the first of the next (`takes.json`, `plan/cut.ts` at `2c6a12dac`), and seen in the first and last picture of each shot
+of the cut `9f1a5e270`. The rules: [script-rules.md](script-rules.md), "Time is written too". The times are good on the whole. What is wrong is mostly **the end
+of the punchlines: they are cut off.** Everything together makes 173.6 s into about 173.9 s.
+
+**Must**
+
+1. **Voltkit's stars are missing in 32, 33 and 36** (1:32 to 1:40), plain round lights instead; in 31 and 37 they are there. Put them back. It isn't the "no answer" moment.
+2. **After "...Oops." (36) there is 0.12 s.** It is the biggest joke of the film, a whole city dark. **0.5 s:** 36 from 1.6 to 2.0 s; nothing moves but the hat, slipping.
+3. **59: "A VISITOR!" ends on the very frame of the cut,** after 2.7 s without a voice. Line at 1.3 instead of 1.7, the shot 3.3 s, 0.3 s after it; 58 from 5.6 to 5.4 s.
+
+**Should**
+
+4. **38, the five shadows: 1.5 to 2.0 s.** One has to see four that sway, then find the fifth that doesn't. That is read twice.
+5. **50, after "...Long blink.": 0.2 to 0.5 s,** the shot 6.6 s. Mossloth's eye closes again in it.
+6. **53, after "ten minutes.": 0.1 to 0.4 s,** the shot 4.0 s. A feeling's rest.
+7. **12, after "...Nobody asked.": 0.1 to 0.4 s,** the shot 2.4 s. Nothing moves; the blink comes before the line.
+8. **60, after "...Oh, no.": 0.25 to 0.45 s,** the shot 3.3 s.
+9. **Voltkit and Pyranda change places without being seen.** 13: Mossloth, Pyranda, Voltkit by the door. 15 and 16: Voltkit at the left, Pyranda by the door. 18: as in 13 again. Mirror 15's and 16's two, so that
+   Pyranda stands at the left of Voltkit in 16 and the window in 15 shows the same.
+
+**Nice**
+
+10. 7 to 8: Pyranda stands in the doorway, and at the cut Voltkit does, Pyranda at its right. In the last 0.3 s of 7 let Pyranda hop out of the doorway to the right.
+11. 52 to 53: the box is at Voltkit's right hand side of the picture, then at its left. Put it on the same side.
+
+**Who pays,** all pauses without a reason: 5 −0.3 (after "follow us?"; the drip stays), 14 −0.2, 20 −0.2, 27 −0.2, 30 −0.2 (before the first "Ow!"), 55 −0.2, 11 −0.1. With 58 and 59: −1.7 s; the longer ones: +2.0 s.
+
+**Leave as they are:** 1.0 s before "...We did."; 1.1 before "...Nobody asked."; 1.65 before "Then you'll stay"; the cut right after "...Five minutes." (the cut is the joke).
