@@ -92,3 +92,9 @@ Branch `claude/series-ep1-arms-1798453`, commit 71055f261, `scripts/series/block
 - **2:10, the window:** 1.6 champions wide instead of 1.4, its middle a little behind the box, now that Mossloth has sunk forward.
 - **0:04, the spin:** the number can be read until 45 degrees of turn; start and end the spin with the front to us.
 - **Ep 3, 40:** right, Coilemur can't hug the box. Sitting a fifth of a champion higher, its mitts lie flat on the lid.
+
+**Episode 3's stills 25 to 47** (its commit 96a00f1e4; stills only, not seen in motion):
+
+1. **Must, 37, 39, 40:** Coilemur is a head on a box: no mitts, no body. Both mitts flat on the lid, one at each side of the chin (seat it a fifth of a champion higher, hidden behind the box). In 40 its eyes look **down at the box**, not at us.
+2. **Should, 43:** the knocking plank stands out as far as a drawer. A knock moves it a finger's width and back. Further out, viewers think the box is opening.
+3. **Keep:** 38, the fifth shadow, clear and not pointed at; 42, the two leaves on Mossloth's back; 45, the chestnut; 47.
