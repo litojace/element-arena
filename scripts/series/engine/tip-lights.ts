@@ -42,7 +42,10 @@ export interface SeenTip {
 /** Less of it than this past an edge, or in from it, can't be told from whole,
  *  or from gone: a share of its half width. */
 const CLEAR = 0.8;
-const isCut = ({ x, half }: MarkedTip) =>
+const isCut = ({ x, y, half }: MarkedTip) =>
+  // (Over the picture's top or under its foot nobody sees it.)
+  y > -half &&
+  y < FRAME.height + half &&
   [0, FRAME.width].some((edge) => Math.abs(x - edge) < CLEAR * half);
 /** The brightest spot of each one that was drawn. */
 export function measureTips({ c, tips }: Studio): SeenTip[] {
