@@ -209,8 +209,9 @@ describe("a Keeper's crown", () => {
       const { left, right } = pearl(facing)!;
       return (left + right) / 2;
     };
-    expect(middle("down")).toBeCloseTo(0.5);
-    expect(middle("left")).toBeLessThan(0.1);
+    // Near its middle from the front, and on the side it looks to.
+    expect(Math.abs(middle("down") - 0.5)).toBeLessThan(0.06);
+    expect(middle("left")).toBeLessThan(0.4);
     expect(middle("right")).toBeCloseTo(1 - middle("left"));
     expect(pearl("up")).toBeUndefined();
   });

@@ -45,9 +45,12 @@ const OCTAVES: Partial<Record<Held, readonly [times: number, of: number][]>> = {
   sol: [[2, 0.3]],
 };
 const HELD = (Object.keys(SEVEN) as Held[]).map((note) => heldLayer(note));
+/** A held note's recording, ms: nothing behind the page masks it. */
+const HELD_MS = 8000;
 /** One of them alone. */
 const held = (note: Held): CueSpec => ({
   recording: `story-held-${note}`,
+  clear: HELD_MS,
   recipe: {
     gain: fromDb(-3.2),
     layers: [
@@ -60,6 +63,7 @@ const held = (note: Held): CueSpec => ({
 export const FINALE_CUES = {
   eighthNote: {
     recording: "story-eighth-note",
+    clear: 7100,
     // One press, one note.
     gap: 1,
     recipe: {
@@ -72,6 +76,7 @@ export const FINALE_CUES = {
   },
   sevenHeld: {
     recording: "story-seven-held",
+    clear: HELD_MS,
     recipe: { gain: fromDb(-4.4), layers: HELD },
   },
   heldDo: held("do"),
@@ -83,6 +88,7 @@ export const FINALE_CUES = {
   heldTi: held("ti"),
   fawnHum: {
     recording: "story-fawn-hum",
+    clear: 1300,
     recipe: {
       gain: fromDb(-9.2),
       layers: [
