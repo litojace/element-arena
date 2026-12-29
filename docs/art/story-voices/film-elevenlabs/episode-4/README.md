@@ -8,4 +8,4 @@ Words checked with a recognizer, pitch measured; nobody here can hear the acting
 Glacelle: the owner chose audition 1 (voice id 0g4rt65HzugBK3YGqjPi, an adult performer); seven lines, "Warm" read three times.
 Episode 3's three new stairs lines: `../episode-3/added-28-dec/`.
 `sounds/`: eleven dry sounds for episodes 3 and 4 (names say which). Levels to be set in the mix; the bell and the ice crack peak above 0 dB: turn them down before mixing.
-Glacelle's voice is approved; the lines are not yet.
+The owner approved all lines of episode 4, and episode 3's three new ones, on 28 Dec 2026 (PT).
