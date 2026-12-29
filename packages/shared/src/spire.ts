@@ -26,6 +26,7 @@ import type { RaidAttack } from "./raid.js";
 import type { RaidBossId } from "./raid-roster.js";
 import { spireGateCeiling } from "./spire-gate.js";
 import type { SpireSecondTry } from "./spire-second-try.js";
+import type { SpireSetState } from "./spire-floor-set.js";
 
 /** Season 0 for now (a reset would bump it). */
 export const SPIRE_SEASON = 0;
@@ -2208,6 +2209,8 @@ export interface SpireState {
    * has none (a story stage, an older server).
    */
   secondTry?: SpireSecondTry;
+  /** The floor set this room plays (spire-floor-set.ts). Not there: a climb. */
+  set?: SpireSetState;
   /** Seconds the floor may last. */
   limit: number;
   /** The elite captain's fighter id (elite floors). */

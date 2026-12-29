@@ -108,6 +108,15 @@ import {
   useSecondTry,
   type SpireFloorLoss,
 } from "../../../packages/shared/src/spire-second-try.js";
+import {
+  floorAfter,
+  floorPlace,
+  floorSetProblem,
+  setFloors,
+  type SpireFloorSet,
+  type SpireSetReceipt,
+} from "../../../packages/shared/src/spire-floor-set.js";
+import type { SpireFloorRule } from "./spire-floor-rule.js";
 import { BotBrain, type BotDifficulty } from "./bot.js";
 import { RaidArena, raidJitter } from "./raid.js";
 import { AscendantCragmuffRules } from "./raid-ascendant-cragmuff.js";
@@ -140,6 +149,8 @@ export interface SpireRun {
   seed: number;
   /** Cleared floors waiting for the server to save them (server.ts drains). */
   pending: SpireFloorReceipt[];
+  /** The same for a floor set's floors, which are no climb progress. */
+  pendingSet: SpireSetReceipt[];
   /** The server checked the party's checkpoints and unlocks. */
   validated: boolean;
 }
@@ -220,6 +231,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         runId: randomUUID(),
         seed: 1,
         pending: [],
+        pendingSet: [],
         validated: false,
       };
       this.raid.spire = state;
@@ -248,8 +260,9 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * all behind the loading screen (scene-draw.ts, `sceneLooks`).
      */
     private echoRoster(): SpireState["roster"] {
-      return this.ownFloor
-        ? floorsRoster([this.ownFloor.def])
+      if (this.ownFloor) return floorsRoster([this.ownFloor.def]);
+      return this.floorSet
+        ? floorsRoster(setFloors(this.floorSet))
         : spireRoster(this.zone);
     }
     /**
@@ -261,6 +274,42 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.ownFloor = { floor, def };
       this.spire.state.roster = this.echoRoster();
       this.configureSpire({ startFloor: floor, ceiling: floor });
+    }
+    /** The floors this room plays instead of a climb, and their rule. */
+    private floorSet?: SpireFloorSet;
+    private floorRule?: SpireFloorRule;
+    /**
+     * Play a floor set (spire-floor-set.ts) with its rule's effects, instead
+     * of the zone's climb. Cleared floors wait in `spire.pendingSet`.
+     */
+    playFloorSet(set: SpireFloorSet, rule?: SpireFloorRule) {
+      const problem = floorSetProblem(set, this.zone);
+      if (problem) throw new Error(problem);
+      this.floorSet = set;
+      this.floorRule = rule;
+      const s = this.spire.state;
+      s.roster = this.echoRoster();
+      s.startFloor = s.floor = set.floors[0];
+      s.ceiling = set.floors[set.floors.length - 1];
+      s.set = this.freshSet();
+      s.problem = undefined;
+      this.spire.validated = true;
+    }
+    private freshSet(): SpireState["set"] {
+      const set = this.floorSet;
+      return (
+        set && {
+          id: set.id,
+          floors: [...set.floors],
+          rule: set.rule,
+          difficulty: set.difficulty,
+          cleared: 0,
+        }
+      );
+    }
+    /** A floor's place in this room's run (its number, in a climb). */
+    private place(floor: number) {
+      return floorPlace(this.floorSet, floor);
     }
     /** The zone's boss floor (or the top that is built). */
     zoneTop() {
@@ -294,10 +343,11 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const s = this.spire.state;
       // A new climb starts from the checkpoint this party has reached (one
       // that is built: after zone 1's boss, floor 1 again).
-      s.startFloor = Math.min(
-        s.ceiling,
-        Math.max(s.startFloor, spireStartCheckpoint(s.best + 1, s.ceiling)),
-      );
+      if (!this.floorSet)
+        s.startFloor = Math.min(
+          s.ceiling,
+          Math.max(s.startFloor, spireStartCheckpoint(s.best + 1, s.ceiling)),
+        );
       s.kind = "wave";
       this.raid.variant = undefined;
       super.start();
@@ -308,11 +358,12 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.spire.runId = randomUUID();
       this.spire.seed = randomSeed();
       this.spire.pending = [];
+      this.spire.pendingSet = [];
       // A climb resumed past the elite picks the skipped floors' cards first.
       const catchUp = this.resumed
         ? spireCatchUpPicks(this.zone, s.startFloor)
         : 0;
-      this.dealt = s.startFloor - catchUp;
+      this.dealt = this.place(s.startFloor) - catchUp;
       Object.assign(s, {
         floor: s.startFloor,
         best: 0,
@@ -324,6 +375,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         roster: this.echoRoster(),
         // A story stage has its own way to start over.
         secondTry: this.ownFloor ? undefined : {},
+        set: this.freshSet(),
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
@@ -464,6 +516,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           immuneUntil: 0,
         });
         this.applyBlessings(p);
+        this.floorRule?.raider?.(p);
       });
       if (def?.kind === "boss") this.spawnAscendant();
     }
@@ -642,6 +695,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         ...(echo.elite ? { elite: true } : {}),
       });
       if (echo.health !== undefined) this.ownHealth(p, echo.health);
+      this.floorRule?.foe?.(p);
       this.bots.set(
         id,
         new BotBrain(
@@ -720,17 +774,22 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const s = this.spire.state,
         r = this.raid;
       s.clearedAt = this.time;
-      s.best = Math.max(s.best, s.floor);
-      s.checkpoint = this.nextStart();
       r.warnings = [];
       this.clearAttacks();
+      r.message =
+        s.kind === "boss"
+          ? `${r.name} kneels! Floor ${s.floor} cleared.`
+          : `Floor ${s.floor} cleared! The stairs open.`;
+      if (this.floorSet) return this.setFloorCleared(this.floorSet);
+      s.best = Math.max(s.best, s.floor);
+      s.checkpoint = this.nextStart();
       this.spire.pending.push({
         runId: this.spire.runId,
         season: s.season,
         floor: s.floor,
         startFloor: s.startFloor,
         partySize: r.partySize,
-        seconds: Math.max(0.001, Math.round(s.climbSeconds * 1000) / 1000),
+        seconds: this.runSeconds(),
         blessings: structuredClone(s.blessings),
         // Accounts are filled in by the server (it knows who sits where).
         players: this.heroes().map((p) => ({
@@ -739,19 +798,39 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         })),
       });
       s.saves.push({ floor: s.floor, status: "saving" });
-      r.message =
-        s.kind === "boss"
-          ? `${r.name} kneels! Floor ${s.floor} cleared.`
-          : `Floor ${s.floor} cleared! The stairs open.`;
+    }
+    /** A set's floor is no climb progress: only the set hears of it. */
+    private setFloorCleared(set: SpireFloorSet) {
+      const s = this.spire.state,
+        place = this.place(s.floor);
+      if (s.set) s.set.cleared = place;
+      this.spire.pendingSet.push({
+        runId: this.spire.runId,
+        setId: set.id,
+        difficulty: set.difficulty,
+        place,
+        partySize: this.raid.partySize,
+        seconds: this.runSeconds(),
+        players: this.heroes().map((p) => p.id),
+      });
+    }
+    private runSeconds() {
+      return Math.max(
+        0.001,
+        Math.round(this.spire.state.climbSeconds * 1000) / 1000,
+      );
     }
     /** On up: the next floor in this room, or the end of what is built. */
     private nextFloor() {
       const s = this.spire.state;
-      const next = s.floor + 1;
+      const next = floorAfter(this.floorSet, s.floor);
+      // The end of a set. In a climb, the server decided how high this party
+      // may go (each member must have cleared a boss's raid for its floor):
+      // nothing above it.
+      if (next === undefined || (!this.floorSet && next > s.ceiling))
+        return this.finish(true);
       const def = this.floorDef(next);
-      // The server decided how high this party may climb (each member must
-      // have cleared a boss's raid for its floor): nothing above it.
-      if (next > s.ceiling || !def) return this.finish(true);
+      if (!def) return this.finish(true);
       this.setupFloor(next);
       if (def.kind === "boss") return this.briefBoss();
       this.raid.message = `Floor ${next}: ${def.name}`;
@@ -803,7 +882,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.raid.offers = {};
       s.offers = {};
       this.clearAttacks();
-      if (this.dealt >= s.floor) {
+      if (this.dealt >= this.place(s.floor)) {
         this.phase = "countdown";
         this.deadline = this.time + RULES.countdown;
         return;
@@ -902,14 +981,21 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         Math.max(1, this.raid.partySize),
       );
       if (source?.echo && (isRaider(target) || target.body))
-        amount *= scale.power * (1 - blessing(this, target, "stoneskin"));
+        amount *=
+          scale.power *
+          (this.floorSet?.scale?.power ?? 1) *
+          (1 - blessing(this, target, "stoneskin"));
       if (target.echo && source && isRaider(source))
-        amount *= scale.armour * (1 + blessing(this, source, "keen"));
+        amount *=
+          scale.armour *
+          (this.floorSet?.scale?.armour ?? 1) *
+          (1 + blessing(this, source, "keen"));
       // The boss floor: the boss's tier sets its numbers; blessings still count.
       if (source?.raidBoss && isRaider(target))
         amount *= 1 - blessing(this, target, "stoneskin");
       if (target.raidBoss && source && isRaider(source))
         amount *= 1 + blessing(this, source, "keen");
+      amount = this.floorRule?.damage?.({ target, source, amount }) ?? amount;
       const before = target.hp;
       super.damage(target, amount, owner, ability);
       const dealt = Math.max(0, before - Math.max(0, target.hp));
@@ -975,7 +1061,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       if (
         this.phase === "briefing" &&
         s.kind === "boss" &&
-        s.floor > s.startFloor
+        this.place(s.floor) > this.place(s.startFloor)
       ) {
         this.time += dt;
         if (this.time >= this.deadline) {
@@ -993,7 +1079,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       super.tick(dt);
       // One choice done and more owed (a climb resumed past the elite):
       // the next floor's cards instead of the countdown.
-      if (this.phase === "countdown" && this.dealt < s.floor)
+      if (this.phase === "countdown" && this.dealt < this.place(s.floor))
         this.offerRaidRites();
       if (this.lost) return this.settleLoss();
       if (this.phase !== "playing" || this.raid.result) return;
@@ -1041,6 +1127,10 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     protected override finishMessage(won: boolean) {
       const s = this.spire.state;
+      if (s.set)
+        return won
+          ? `All ${s.set.floors.length} floors cleared!`
+          : `${s.set.cleared} of ${s.set.floors.length} floors cleared.`;
       const from = this.nextStart();
       if (!won)
         return s.kind === "boss"
