@@ -27,10 +27,10 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 
 floor.receiveShadow = true;
 scene.add(floor);
 
-/** A version with bones and clips (a, b), or a design standing still. */
+/** One who has bones and clips, or a design standing still. */
 async function subject(name: string) {
-  if (name in DESIGN_LOOKS) return { ...(await figure(name as DesignName)), clips: null };
   const look = LOOKS[name as Version];
+  if (!look && name in DESIGN_LOOKS) return { ...(await figure(name as DesignName)), clips: null };
   if (!look) throw new Error(`studio: there is no hero called ${name}`);
   return heroModel(await model(look.files), await picture(`${look.files}.webp`), await picture(`${look.files}-face.png`, { flip: true }), look);
 }

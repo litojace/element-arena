@@ -48,13 +48,13 @@ class Ear:
 class Limbs:
     shoulder: tuple = (0.225, -0.02, 0.425)
     hang: float = 68  # degrees below level
+    spread: float = 0.0  # with bones: degrees below level he is sculpted at, clear of his sides, for the clips to lower
     ahead: float = 0.16
     long: float = 0.205
     arm: float = 0.076
     mitt: float = 0.088
     foot: tuple = (0.13, 0.165, 0.09)
     apart: float = 0.152
-    crease: float = 0.0  # how dark the skin turns where an arm lies against the belly
     seam: float = 0.03  # how softly an arm runs into the body
 
 
@@ -121,6 +121,7 @@ class Design:
     wing_sweep: float = 30  # degrees they reach back; more: more of them seen from the side
     cloth: str = "smooth"  # smooth | twill | knit
     fur: Fur = field(default_factory=Fur)
+    bones: bool = False  # chosen: he moves
     head_faces: int = 7600  # quads asked for; a fighter's body stays near 37,000 triangles
 
 
@@ -141,13 +142,14 @@ ANIME = Design(
     ),
     eye=Eye(x=0.222, z=0.872, wide=0.17, tall=0.17, bulge=0.028, sink=0.0, turn=31, y=-0.38),
     ear=Ear(at=(0.42, 0.03, 1.285), size=(0.215, 0.1, 0.235), turn=20, dish=0.8, light=0.6, shallow=1.6),
-    limbs=Limbs(shoulder=(0.228, -0.02, 0.4), hang=60, ahead=0.18, crease=0.5, seam=0.024),
+    limbs=Limbs(shoulder=(0.228, -0.02, 0.4), hang=60, spread=30, ahead=0.18, seam=0.05),
     goggles=Goggles(size=0.86, z=1.2, x=0.165, pad=0.014, strap=0.036),
     scarf=Scarf(turns=((0.462, 0.05, 0.054),)),
     wings="ribbed",
     wing_size=0.9,
     wing_sweep=52,
     head_faces=6900,
+    bones=True,
     cloth="twill",
     fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.12, cheeks=1.22, tuft=0.95, brows=(1.072, 1.072)),
 )

@@ -98,17 +98,7 @@ class Coat:
         c = mix(c, mix(self.mark, self.gold, 0.15), back * 0.8)
         for s in (1, -1):
             c = self.creases(c, P, s)
-            c = self.under_arm(c, P, s)
         return c
-
-    def under_arm(self, c, P, s):
-        """The belly and side turn darker right beside an arm, so that it reads as lying on them."""
-        l = self.sh.d.limbs
-        if not l.crease:
-            return c
-        arm, _ = self.sh._limbs(P, s)
-        beside = step(0.055, 0.004, arm) * step(0.0, 0.006, arm)
-        return mix(c, c * self.shade, beside * l.crease)
 
     def creases(self, c, P, s):
         """Two short lines on each foot, and two on the end of each mitt."""
@@ -117,8 +107,7 @@ class Coat:
         for off in (-0.045, 0.045):
             toe = step(0.009, 0.0045, np.abs(x - (l.apart + off) * s)) * step(-0.15, -0.175, y) * step(0.085, 0.07, z)
             c = mix(c, line, toe * 0.8)
-        Q = P * [s, 1, 1] - self.sh.wrist
-        way = self.sh.arm_way
+        Q, way = self.sh.hanging_hand(P * [s, 1, 1])
         a, b = Q @ way, Q @ np.array([-0.35, -0.9, 0.0])
         on = step(1.12, 1.04, np.linalg.norm(Q - way * 0.018, axis=1) / l.mitt)  # the mitt, not the leg behind it
         for off in (-0.03, 0.03):
@@ -228,6 +217,8 @@ def paint(canvas, sh):
         elif name == "body":
             # The head and scarf keep the light off the chest and shoulders.
             clear = np.clip(step(0.54, 0.34, P[:, 2]) + step(0.24, 0.4, np.hypot(P[:, 0], P[:, 1])), 0, 1)
+            if sh.d.bones:  # arms and legs move away from what they shade
+                open_ = 0.6 + 0.4 * open_
             c = coat.settle(coat.body(P, N), open_ * (0.55 + 0.45 * clear))
         elif name.startswith("fluff"):
             c = coat.head(P, N)

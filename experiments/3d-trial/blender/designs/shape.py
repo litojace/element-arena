@@ -12,14 +12,27 @@ class Shape:
         self.d = d = design
         self.tail = mesh.smooth_line(np.column_stack([d.tail.line, d.tail.fat]), 5, closed=False)
         l = d.limbs
-        a = np.radians(l.hang)
         self.shoulder = np.array(l.shoulder)
-        self.arm_way = vec(np.cos(a), -l.ahead, -np.sin(a))
-        self.arm_way /= np.linalg.norm(self.arm_way)
+        self.arm_way = self._arm_way(l.spread or l.hang)
         self.wrist = self.shoulder + self.arm_way * l.long
         self.sockets = [self._socket(s) for s in (1, -1)]
         P, N = wear.on_front(self._face, d.head.mouth[0], d.head.mouth[1])
         self.mouth_at = P[0], N[0]
+
+    def _arm_way(self, below):
+        """The way his right arm points, that many degrees below level."""
+        a = np.radians(below)
+        way = vec(np.cos(a), -self.d.limbs.ahead, -np.sin(a))
+        return way / np.linalg.norm(way)
+
+    def hanging_hand(self, P):
+        """Points near his right hand, from its wrist, as they lie when the arm hangs; and the way it hangs."""
+        l = self.d.limbs
+        Q = P - self.wrist
+        if l.spread:
+            a = np.radians(l.hang - l.spread)
+            Q = np.column_stack([Q[:, 0] * np.cos(a) + Q[:, 2] * np.sin(a), Q[:, 1], Q[:, 2] * np.cos(a) - Q[:, 0] * np.sin(a)])
+        return Q, self._arm_way(l.hang)
 
     # ── the head ──
     def skull(self, P):
@@ -106,19 +119,21 @@ class Shape:
         d = sdf.superellipsoid(P, vec(0, -0.005, 0.288), vec(w, y, h), 2.15)
         return sdf.join(d, sdf.superellipsoid(P, vec(0, 0.01, 0.455), vec(0.19, 0.16, 0.14)), 0.14)
 
-    def _limbs(self, P, s):
+    def _arm(self, P, s):
         l, m = self.d.limbs, vec(s, 1, 1)
         arm = sdf.cone(P, self.shoulder * m, self.wrist * m, l.arm, l.arm * 1.04)
-        arm = sdf.join(arm, sdf.superellipsoid(P, (self.wrist + self.arm_way * 0.018) * m, np.full(3, l.mitt)), 0.05)
+        return sdf.join(arm, sdf.superellipsoid(P, (self.wrist + self.arm_way * 0.018) * m, np.full(3, l.mitt)), 0.05)
+
+    def _leg(self, P, s):
+        l = self.d.limbs
         foot = sdf.superellipsoid(P, vec(l.apart * s, -0.05, l.foot[2] * 0.85), vec(*l.foot), 2.35)
         leg = sdf.join(foot, sdf.superellipsoid(P, vec((l.apart - 0.006) * s, 0.0, 0.16), vec(0.122, 0.135, 0.125)), 0.08)
-        return arm, sdf.keep(leg, -P[:, 2] + 0.001, 0.03)
+        return sdf.keep(leg, -P[:, 2] + 0.001, 0.03)
 
     def body(self, P):
         d = self.torso(P)
         for s in (1, -1):
-            arm, leg = self._limbs(P, s)
-            d = sdf.join(sdf.join(d, leg, 0.055), arm, self.d.limbs.seam)
+            d = sdf.join(sdf.join(d, self._leg(P, s), 0.055), self._arm(P, s), self.d.limbs.seam)
         return sdf.join(d, sdf.tube(P, self.tail[:, :3], self.tail[:, 3], 0.03), 0.08)
 
     def along_tail(self, P):

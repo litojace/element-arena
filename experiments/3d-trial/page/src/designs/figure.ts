@@ -8,7 +8,7 @@ export interface Figure extends Dressed {
   root: THREE.Object3D;
 }
 
-/** One of the Voltkits to choose from, standing still. */
+/** One of the Voltkits to choose from, standing still; one with bones stands as he does in play. */
 export async function figure(name: DesignName): Promise<Figure> {
   const look = DESIGN_LOOKS[name];
   const [shape, skin, faces] = await Promise.all([
@@ -21,5 +21,11 @@ export async function figure(name: DesignName): Promise<Figure> {
   if (look.velvet)
     velvet(dressed.body, { map: skin, rim: look.rim * 1.6, warm: 0.7 }, look.velvet);
   dressed.face.show("open", "smile");
+  const idle = THREE.AnimationClip.findByName(shape.animations, "idle");
+  if (idle) {
+    const mixer = new THREE.AnimationMixer(root);
+    mixer.clipAction(idle).play();
+    mixer.setTime(0);
+  }
   return { root, ...dressed };
 }

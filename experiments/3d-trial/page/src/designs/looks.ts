@@ -1,4 +1,4 @@
-import { type Look, linear } from "../hero/look";
+import { type Look, LOOKS, linear } from "../hero/look";
 
 const lids: Look["face"] = {
   rows: 3,
@@ -18,15 +18,7 @@ export const DESIGN_LOOKS = {
     swings: [],
     velvet: 0,
   },
-  anime: {
-    files: "design_anime",
-    cel: true,
-    rim: 0.5,
-    ink: { width: 0.0013, tint: linear(0.36, 0.17, 0.14) },
-    face: { ...lids, cel: true },
-    swings: [],
-    velvet: 0,
-  },
+  anime: { ...LOOKS.anime, velvet: 0 },
   plush: {
     files: "design_plush",
     cel: false,

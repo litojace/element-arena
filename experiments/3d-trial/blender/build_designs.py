@@ -1,5 +1,5 @@
-"""Sculpts, paints and exports the Voltkits to choose from, standing still:
-out/design_<name>.glb and .webp. They get bones once one is chosen.
+"""Sculpts, paints and exports the Voltkits to choose from: out/design_<name>.glb and
+.webp. They stand still; the chosen one has bones and version A's clips.
 
     python build_designs.py mochi|anime|plush|pilot [texture size] [paint]
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from designs import coat, finish, gear, paint
+from designs import clips, coat, finish, gear, paint, rig
 from designs.shape import Shape
 from designs.table import DESIGNS
 from kit import export, keep, mesh, sdf
@@ -27,7 +27,7 @@ def main():
     sh = Shape(DESIGNS[NAME])
     src = [f"designs/{m}.py" for m in ("shape", "coat", "gear")] + ["voltkit_b/gear.py", "voltkit_b/coat.py", *keep.KIT]
     # Colours and materials may change without sculpting again.
-    form = repr([v for k, v in vars(sh.d).items() if k != "fur"]) + repr((sh.d.fur.cheeks, sh.d.fur.tuft, sh.d.fur.brows, finish.CLOSE))
+    form = repr([v for k, v in vars(sh.d).items() if k not in ("fur", "bones")]) + repr((sh.d.fur.cheeks, sh.d.fur.tuft, sh.d.fur.brows, finish.CLOSE))
 
     def make():
         parts = sh.sculpted() + coat.locks(sh) + gear.parts(sh)
@@ -52,7 +52,15 @@ def main():
     body = export.object_from(model, "voltkit", feel, np.column_stack([hair, hair]))
     decals = gear.face(sh)
     face = export.object_from(keep.face_object(keep.face_model(decals)), "face", keep.which_piece(decals))
-    export.glb(OUT + ".glb", [body, face])
+    if sh.d.bones:
+        skeleton = clips.skeleton(sh)
+        bones, names = export.armature(skeleton.bones), skeleton.names
+        for ob, parts in ((body, model.parts), (face, decals)):
+            export.skin(ob, bones, np.concatenate([rig.weights(p, sh, names) for p in parts]), names)
+        export.animate(bones, clips.clips(), clips.sampler(skeleton), names, clips.FPS)
+        export.glb(OUT + ".glb", [bones, body, face], animated=True)
+    else:
+        export.glb(OUT + ".glb", [body, face])
     said("exported")
 
 

@@ -27,6 +27,14 @@ const EARS_AND_TAIL: Swing[] = [
 export const linear = (r: number, g: number, b: number) =>
   new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
 
+/** Scarf and whole wings, on a body whose wings do not fold. */
+const SCARF_AND_WINGS: Swing[] = [
+  ["scarf", [0.1, -0.35, -0.95], 90, 7, 0.75, 0.9],
+  ["wingR", [0.9, 0.3, -0.3], 160, 10, 0.5, 0.45],
+  ["wingL", [-0.9, 0.3, -0.3], 160, 10, 0.5, 0.45],
+];
+
+/** Everyone who can be played. */
 export const LOOKS = {
   /** The 2D drawing turned solid. */
   a: {
@@ -40,12 +48,7 @@ export const LOOKS = {
       line: linear(0.127, 0.056, 0.011),
       cel: false,
     },
-    swings: [
-      ...EARS_AND_TAIL,
-      ["scarf", [0.1, -0.35, -0.95], 90, 7, 0.75, 0.9],
-      ["wingR", [0.9, 0.3, -0.3], 160, 10, 0.5, 0.45],
-      ["wingL", [-0.9, 0.3, -0.3], 160, 10, 0.5, 0.45],
-    ],
+    swings: [...EARS_AND_TAIL, ...SCARF_AND_WINGS],
   },
   /** His own design in 3D: a little animal in an anime game's light. */
   b: {
@@ -66,6 +69,20 @@ export const LOOKS = {
       ["wingR", [0.9, 0.3, -0.3], 160, 11, 0.35, 0.4],
       ["wingL", [-0.9, 0.3, -0.3], 160, 11, 0.35, 0.4],
     ],
+  },
+  /** The design the owner chose: number 2, Anime. */
+  anime: {
+    files: "design_anime",
+    cel: true,
+    rim: 0.5,
+    ink: { width: 0.0013, tint: linear(0.36, 0.17, 0.14) },
+    face: {
+      rows: 3,
+      lid: [linear(1, 0.6, 0.1), linear(1, 0.68, 0.16)],
+      line: linear(0.127, 0.056, 0.011),
+      cel: true,
+    },
+    swings: [...EARS_AND_TAIL, ...SCARF_AND_WINGS],
   },
 } satisfies Record<string, Look>;
 
