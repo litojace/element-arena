@@ -18,6 +18,26 @@ export const BOSS_RENAMES: readonly { was: string; now: string }[] = [
   { was: "Tidelotl", now: "Crabalot" },
 ];
 
+/**
+ * The rewards 2.0 draws with its own bosses' babies, as it describes them.
+ * 1.x still draws the old ones, so raid.ts keeps their old words, whole lines.
+ */
+const REWARD_REWORDS: readonly { was: string; now: string }[] = [
+  {
+    was: "A baby snail with a crystal shell circles you, leaving a rainbow behind",
+    now: "A baby snail with a disco-ball shell circles you, leaving a rainbow behind",
+  },
+  {
+    was: "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
+    now: "Two baby crabs, sandcastles and all, ride a ring-shaped stream that floats on bubbles",
+  },
+  {
+    was: "A little dream baku naps on a starry cloud behind you",
+    now: "A sleepy little moon naps on a starry cloud behind you",
+  },
+];
+
 /** An English line of the game's data or the server's, as 2.0 shows it. */
 export const shownBossWords = (line: string) =>
+  REWARD_REWORDS.find(({ was }) => was === line)?.now ??
   BOSS_RENAMES.reduce((said, { was, now }) => said.replaceAll(was, now), line);

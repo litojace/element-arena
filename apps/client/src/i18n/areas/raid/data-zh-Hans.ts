@@ -598,7 +598,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "彩虹水晶头像框",
   "raid.reward.halo-aura": "光晕光环",
   "raid.reward.halo-aura.description":
-    "背着水晶壳的小蜗牛绕着你爬，身后拖出一道彩虹",
+    "背着迪斯科球壳的小蜗牛绕着你爬，身后拖出一道彩虹",
   "raid.reward.rainbow-fan": "彩虹扇",
   "raid.reward.rainbow-fan.description": "彩虹水晶碎片在你身后扇形绽放",
   "raid.reward.rainbow-fan.goal":
@@ -641,7 +641,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "镶着珍珠的珊瑚头像框",
   "raid.reward.tidal-aura": "潮汐光环",
   "raid.reward.tidal-aura.description":
-    "两只六角恐龙宝宝在泡泡托起的环形小溪里漂流",
+    "两只背着沙堡的螃蟹宝宝在泡泡托起的环形小溪里漂流",
   "raid.reward.splashdown": "浪花飞溅",
   "raid.reward.splashdown.description": "海浪在你身后升起，碎成一片水雾",
   "raid.reward.splashdown.goal": "壮举：一场团本里让 Crabalot 搁浅 4 次",
@@ -681,7 +681,7 @@ const lines: Lines<typeof raidData> = {
     "你的专属毛绒星星垫，已经被三只睡着的小羊占了",
   "raid.reward.sweet-dreams": "好梦",
   "raid.reward.sweet-dreams.description":
-    "一只小梦貘趴在你身后缀满星星的云朵上打盹",
+    "一弯戴睡帽的小月亮在你身后缀满星星的云朵上打盹",
   "raid.reward.sweet-dreams.goal":
     "壮举：解开一个梦并通关，没有踩错符文也没有超时",
   "raid.reward.daydream-dash": "白日梦冲刺",

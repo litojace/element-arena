@@ -184,6 +184,37 @@ them; they are taken here with the other 10 (27 December). `pick-room` had no
 scene of its own and has one now. The website's phone copies `raid`, `plaza`
 and `teams`, so it is made after them.
 
+## Outside the app: still an old boss or raid reward
+
+Looked at on 29 December, picture by picture, on `claude/game-2-0` at
+8cf8af8ca; the films at 20 moments each. Joined with account 2's table (the
+issue #320, comment 8130932398). **Retake nothing yet:** that waits until 2.0's
+look is final. Where a row above says something else about these pictures, this
+table is the newer one.
+
+| Picture                                                                        | Shows                                                                                                                      | Made by                                                                                         | Then                                          |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| README, `docs/readme/raid.webp`                                                | Lumiwick's old lantern                                                                                                     | `SCENES=raid`, `scripts/readme/playwright.config.ts`, then `to-webp.py`                         | Retake                                        |
+| README, `docs/readme/spire.webp`, and its words                                | The Ascendant Prismell's first body, a crystal snail                                                                       | The same, `SCENES=spire`                                                                        | Retake, and word it again                     |
+| Website phone, `apps/site/img/shots/phone-raid-720.webp` and `-1280.webp`      | Lumiwick's old lantern                                                                                                     | `make-images.py shots`, a copy of the README's raid                                             | After the README                              |
+| App Store screenshots 1 and 6, every size (not in the repo)                    | 1: Lumiwick's old painting and fight; 6: the first Prismell. Read from what the script draws, not from the live store page | `scripts/app-store/playwright.config.ts`, which reads the new posters and bodies by itself      | Render again for 2.0                          |
+| App Store preview films, iPhone and iPad (not in the repo)                     | Cragmuff's old body, 14 to 19 s; seen in Reel 28, cut from the iPad one                                                    | `scripts/app-store/preview`                                                                     | Film again for 2.0                            |
+| Instagram 04, `04-raid-lumiwick-feed.jpg` and `-story.jpg`                     | Lumiwick's old painting                                                                                                    | `scripts/instagram/make-posts.mjs`, from `raid-splash/emberwing.webp`, which is the new one now | Out already: stays                            |
+| Instagram Reel 28, `28-ipad-reel.mp4`                                          | Cragmuff's old body                                                                                                        | `scripts/instagram/ipad-reel.ts`, from the iPad preview                                         | Out already: stays                            |
+| Instagram Reel 30, `30-app-store-reel.mp4` and its cover                       | Lumiwick's old lantern                                                                                                     | No script in the repo; `docs/instagram.md`, "Post 30"                                           | Out already: stays                            |
+| Instagram Reel 31, `31-update-reel.mp4`, its last card                         | The old Tidal aura (two baby axolotls) under Tidefin                                                                       | No script in the repo                                                                           | Out already: stays; on YouTube a private test |
+| Films of Cragmuff and Tidelotl, now Crabalot (account 2's, not on this branch) | Cragmuff's old body; the other waited for its look. From account 2's table, not looked at here                             | The 2.0 Reels session                                                                           | Film again once final                         |
+
+`apps/site/social` files are named without their folder. "Out already" is read
+from the plan's dates (`scripts/instagram/plan.json`), not from the account.
+
+**Looked at and clear:** the website's boss cards, its seven raid fights, its
+modes, gallery, hero, Plaza pictures and `og.jpg` (no boss or raid reward, or the
+2.0 one); the README's other 13; `docs/store/creative-assets`; `docs/tiktok`; the
+other posts and Reels in `apps/site/social`. A moment between two of a film's 20
+could have been missed. Not looked at: the website's skin loops (each skin's
+own entrance and victory) and its dens.
+
 ## Left as they are: history
 
 Records of a past look, each linked from the page that tells it: `docs/*.webp`,
