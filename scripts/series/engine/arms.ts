@@ -14,6 +14,7 @@ import { shoulderOn } from "./shoulder";
 import { boneEnd, bonesTo, type Side } from "./reach";
 import { between, BONES, type Bones } from "./skeleton";
 import type { Placed } from "./stage";
+import { mix } from "./time";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 
 export interface Point {
@@ -128,12 +129,19 @@ export type BentArm = ReturnType<typeof bend>;
 const reachOf = (who: Armed, size: number) =>
   (RESTING[who].long - RESTING[who].wide / 2) * size;
 
+/** An arm that reaches toward us onto a lid is seen from its end: it looks as
+ *  much shorter as it must for its elbow to stay so little bent, `bent` of its
+ *  length from shoulder to paw; but no shorter than that share of it. */
+const TOWARD_US = { bent: 0.955, least: 0.76 } as const;
+const looksLong = (far: number, long: number) =>
+  Math.min(1, Math.max(TOWARD_US.least, far / (long * TOWARD_US.bent)));
+
 /** An arm from its one shoulder, whatever the shot. */
 function builtArm(
   studio: Studio,
   p: Placed,
   id: Armed,
-  { arm, bones, rests }: ArmPose,
+  { arm, bones, rests, overEdge }: ArmPose,
 ): BentArm {
   const { figures } = studio,
     from = placeOf(studio, p, shoulderOn(figures, id, arm)),
@@ -145,8 +153,22 @@ function builtArm(
     { half, ...long } = BONES[id],
     unit = size * BODY_ART_IN_RIG,
     on = { lean, out },
-    drawn = { upper: long.upper * unit, fore: long.fore * unit },
     [x, y] = rests?.on ?? [0, 0],
+    looks =
+      rests && overEdge
+        ? mix(
+            1,
+            looksLong(
+              Math.hypot(x - from.x, y - from.y),
+              (long.upper + long.fore) * unit,
+            ),
+            rests.much,
+          )
+        : 1,
+    drawn = {
+      upper: long.upper * unit * looks,
+      fore: long.fore * unit * looks,
+    },
     there = rests && bonesTo(from, { x, y }, drawn, on),
     { upper, fore } = there ? between(bones, there.bones, rests.much) : bones,
     elbow = boneEnd(from, upper, drawn.upper, on),
@@ -155,7 +177,8 @@ function builtArm(
     ...{ who: id, from, elbow, paw, size },
     wide: 2 * half * unit,
     long:
-      ((long.upper + long.fore + half) * BODY_ART_IN_RIG) / RESTING[id].long,
+      (((long.upper + long.fore) * looks + half) * BODY_ART_IN_RIG) /
+      RESTING[id].long,
     curls: out,
     short: there ? (there.short * rests.much) / size : 0,
   };

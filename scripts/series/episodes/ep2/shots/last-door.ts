@@ -138,7 +138,7 @@ export const LAST_DOOR = [
     // (The plank is what it is about, and whose moss is beside it: all of that
     //  face is in the picture.)
     lens: fromFront(onBench(2.27), {
-      ...{ focal: 5500, aside: 0.8, on: { x: 540, y: 1235 } },
+      ...{ focal: 4900, aside: 0.8, on: { x: 578, y: 1235 } },
     }),
     ...{ words: KNOCKS, still: 2.2 },
     who: [

@@ -484,6 +484,29 @@ the ground, or when a run never does.
   the band. One that hangs still lies over the scarf's end.
 - `check-build.mts` has a rule for each; both were seen to fail without them.
 
+### Under the scarf (the owner, 29 Dec, every episode)
+
+What hangs round a neck must hide nothing that is wrong. Look at every pose
+once without it:
+
+```bash
+npx tsx scripts/series/stills.mts <folder> --bare-necks <seconds…>
+```
+
+`NECKWEAR` in `engine/figures.ts` names the parts that go. Look at each arm's
+root at 3x: it grows out of the body's outer corner, never out of the neck.
+
+- From the front, reaching forward onto something (`props/open-shoulder.ts`,
+  `tests/unit/series-open-shoulder.test.ts`): the body's line comes from under
+  the chin, goes round the shoulder and on as the arm's upper edge, with no line
+  of the body beside it. The lower line begins at the armpit; above it the chest
+  runs on into the arm. Both sides alike, the shoulders in one place however the
+  arms are held.
+- Behind a box, paws lie on the lid's **back half**, each under its own shoulder
+  and in one spot all scene (`episodes/ep1/paws-on-lid.ts`): further forward an
+  arm does not reach. An arm that comes toward us looks shorter (`TOWARD_US` in
+  `engine/arms.ts`), never longer.
+
 ### Tails (28 Dec, every episode)
 
 A tail is flexible (owner, 28 Dec): it moves a little, and each action bends it
@@ -847,7 +870,9 @@ that move them were. Seven causes, each mended where it starts:
 joints through the film: more than half a pixel to and fro about its own smooth
 way, four times within ten frames, fails, and so does a jump. It can't see a line's
 end come out from under something: look at the shoulders at 4x, every frame for
-half a second, wherever a scarf, an ear or a chin moves over one.
+half a second, wherever a scarf, an ear or a chin moves over one. What is quick on
+purpose stands in `episodes/ep1/quick-moves.ts`, in the film's seconds: they move
+with a scene's length, like those in `shots.ts` and `subjects.ts`.
 
 ### The box has depth (28 Dec, every episode)
 

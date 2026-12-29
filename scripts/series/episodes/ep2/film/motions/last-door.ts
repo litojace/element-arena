@@ -1,6 +1,6 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
 import { arm, both, FRONT } from "../../../../engine/arm-poses";
-import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
+import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import type { HeldBox } from "../../cast/held-box";
 import { bows, leansBack, tilts } from "../../cast/leaning";
@@ -207,10 +207,6 @@ const knocks: Motion = {
         (sum, at, i) => sum + HARD[i] * bump(t, at - 0.02, at + 0.2),
         0,
       ),
-      shakes = KNOCKS_AT.reduce(
-        (sum, at, i) => sum + HARD[i] * jolt(t, at, 44, 13),
-        0,
-      ),
       startled = t > KNOCKS_AT[0] + 0.06,
       cindrake = still("cindrake");
     return {
@@ -219,7 +215,7 @@ const knocks: Motion = {
         box: { ...(cindrake.box as HeldBox), knocked: { side: "right", out } },
         ...(startled ? {} : { mood: "determined", mouth: "forced" }),
         act(s) {
-          s.move(-0.5 * shakes, 0);
+          s.move(-0.35 * out, 0);
           if (!startled) bows(s, 4);
         },
       } satisfies Partial<Actor>,
@@ -229,7 +225,6 @@ const knocks: Motion = {
         act(s) {
           // (It gets each one in the back.)
           s.move(1.1 * out, 0);
-          s.move(0.4 * shakes, 0);
         },
       },
     };

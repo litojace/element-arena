@@ -421,6 +421,11 @@ function drawBody(
           inkOver(studio, arms, p, pose, wider(hugs));
       },
     })),
+    // (Its shoulder stands out past the torso's side: fur under that too.)
+    ...(fromUs ? near : []).map((pose) => ({
+      at: torso - 0.4,
+      draw: () => void layArm(studio, arms, p, pose, { only: "root" }),
+    })),
     ...before.map((pose) => ({
       // (The legs of one who sits are before its torso, and under its arms.)
       at: Math.max(...UNDER_ARMS.map((part) => order.indexOf(part))) + 0.8,

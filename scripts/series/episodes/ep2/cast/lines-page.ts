@@ -63,7 +63,12 @@ const facesIn = ({ who, poses }: LineSet): FaceTable => ({
   })),
 });
 
-export async function drawLines(fonts: FontUrls, which: keyof typeof SETS) {
+export async function drawLines(
+  fonts: FontUrls,
+  which: keyof typeof SETS,
+  /** Without what hangs round a neck: is every arm's root right under it? */
+  bareNecks = false,
+) {
   await loadFonts(fonts);
   if (!(which in SETS))
     throw new Error(
@@ -76,6 +81,7 @@ export async function drawLines(fonts: FontUrls, which: keyof typeof SETS) {
     kitchen = await paintKitchen(),
     surfaces = createSurfaces(),
     lighting = createLighting();
+  actors.studio.figures.bareNecks(bareNecks);
   const faults: string[] = [];
   const drawn = set.poses.map(({ shot, line, pose, from, at = standsAt }) => {
     const lens = from === "B" ? alongTheBench(at) : facingTheWall(at),

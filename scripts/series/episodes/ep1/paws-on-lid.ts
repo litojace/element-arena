@@ -1,6 +1,8 @@
 /**
  * Where Voltkit's paws lie on the lid, in every shot of a scene: one spot each,
- * measured on the box, between its two ropes. The box is turned another way at
+ * measured on the box, between its two ropes, under its own shoulders and on the
+ * lid's back half: from behind the box it reaches no further (measured on the
+ * puppet). The box is turned another way at
  * the door than on the table, so each has its own two. An arm that gestures
  * leaves its spot and comes back to it.
  */
@@ -13,8 +15,8 @@ import type { BoxView } from "../../props/box-view";
 
 /** Across the lid from its middle, and toward its label, in the box's units. */
 export const PAWS_ON_LID = {
-  door: { left: [-29, 30], right: [21, 34] },
-  table: { left: [-14, 28], right: [28, 28] },
+  door: { left: [-29, -12], right: [22, -12] },
+  table: { left: [-20, -5], right: [24, -5] },
 } as const satisfies Record<string, { left: Point; right: Point }>;
 
 /** Where they take hold of it to lift: over its two side edges, at the back. */
