@@ -62,7 +62,5 @@ def gather(name, locks):
     return part
 
 
-
-
 def mirrored(v, s):
     return np.asarray(v, float) * vec(s, 1, 1)
