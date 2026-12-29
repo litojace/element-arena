@@ -1,8 +1,10 @@
-# DO NOT OPEN · Episode 3: "Stuck on You" (council's final, about 2:51)
+# DO NOT OPEN · Episode 3: "Stuck on You" (council's final, about 2:45)
 
 **Status:** decided by the council on December 28, 2026 (PT). It replaces the approved version of December 27 as
-the working script. **Every approved line is kept word for word.** New: three short lines on the stairs, and
-seven changes of picture, time and sound, listed at the end. American English is the master.
+the working script. **Every approved line is kept word for word.** New: three short lines on the stairs, and seven changes of picture, time and sound, listed at the end.
+**The 27 takes of the approved lines are recorded and final** (owner, December 27); the times here use their real
+lengths, 77 s of speech. Only the three stairs lines are still to be recorded. Where a take says a line a little
+differently ("Let GO!", "FOREVER!"), the caption follows the take. American English is the master.
 
 **Looks checked** against version 2.0: `claude/game-2-0` at `00e884654`, tails from behind at `0353679d9`
 (`claude/six-tails-behind`). Sheets: [the cast](looks/episode-3-cast.webp), [the place](looks/neon-rooftop.webp).
@@ -28,13 +30,17 @@ with more hospitality: a towel, hot cocoa, a birthday hat.
   **Live Wire** snaps out by itself whenever somebody tries to leave. Coilemur is surprised first, then thrilled.
 - **The box is empty and its lid never moves.** It knocks only when Mossloth is right beside it, and only the
   plank on Mossloth's side shudders. Silent while it flies or hangs on the tail.
-- **Two different pairs of leaves.** Mossloth always wears its own sprout **on top of its head** (2.0). The clue is the other
-  pair, tucked **in the moss on its back**, the film's own prop from episode 1. That pair is there in every shot **except 1:38–1:55** (the five
-  shadows), where the back has moss, flowers and snail, but no leaves. They are back by 1:55.
+- **Clothes: Rainy Day for the three travelers**, because it rains all night ([sheet](looks/episode-3-costumes.webp), the
+  game's own 2.0 skins). **Voltkit:** the yellow "Puddle Jumper" slicker **without its blue rain hat**, so the goggles stay;
+  we tried it and it draws cleanly. **Pyranda:** red coat and duck cap. **Mossloth:** blue coat and leaf cap; the moss
+  on its back stays bare. **Coilemur: none.** It never goes out, and a hat would take the magnet off its ear.
+- **Leaves.** Mossloth's leaf cap covers the sprout that 2.0 gives it on its head. So the **only** pair of leaves in this
+  episode is the clue's, tucked **in the moss on its back**, the film's own prop from episode 1. It is there in every shot **except 1:33–1:48** (the five
+  shadows), where the back has moss, flowers and snail, but no leaves. They are back by 1:48.
 - **The roof is the game's Neon Rooftop:** the pink neon cat in its round cyan ring stands behind the brick parapet, in
   the middle, between RAMEN and OPEN 24H; the water tank stands in the middle of the roof; the air conditioners round it; the
   yellow-and-black power rail with its red end lamps runs between tank and parapet. **New to build:** stairwell door and glass
-  elevator at the left edge, Coilemur's iron door at the right, a washing line behind the tank. All seen once before 1:20.
+  elevator at the left edge, Coilemur's iron door at the right, a washing line behind the tank. All seen once before 1:16.
 - **Shadopus:** as in episodes 1 and 2: a lump of near-black ink, **one pink eye**, violet arms with pale round suckers, a
   voice. The approved script said a pale eye; the game's eyes are pink and so is the one in episode 1's cut 7. Never the
   whole body, and never the mask: that is for episode 5.
@@ -84,7 +90,7 @@ bone-dry, and takes one enormous slow step out.
 
 > **MOSSLOTH:** …Nobody asked.
 
-## 0:28 · Visitors! (20 s)
+## 0:28 · Visitors! (21 s)
 
 **ACTION:** Voltkit taps the doorbell. Clatter, crash, scurrying feet. The iron door swings open and stays open.
 **Coilemur** bounces into the doorway, huge shining eyes, striped tail wagging.
@@ -108,7 +114,7 @@ goggles start to slide toward the tail; it claps one mitt on its forehead.
 
 > **COILEMUR:** I'm not holding you. We're just close.
 
-## 0:48 · Stay forever (14 s)
+## 0:49 · Stay forever (15 s)
 
 **ACTION:** Coilemur swings its tail round and leans in to read the tag.
 
@@ -123,7 +129,7 @@ goggles start to slide toward the tail; it claps one mitt on its forehead.
 **EXPRESSION:** Voltkit and Pyranda look at each other. Voltkit mouths **"Run."** (no voice; bold subtitle, and one
 tiny dry _tk_ on the word).
 
-## 1:02 · Run, back. Run, back. (18 s)
+## 1:04 · Run, back. Run, back. (12 s)
 
 **SETUP:** Pyranda is halfway to the stairs, waving "hurry!". Mossloth inches toward the elevator. Theme at full
 speed, cut dead at every yank.
@@ -136,13 +142,14 @@ place… **TWANG!** Backward past the neon cat, **THUNK**. Coilemur pats its hea
 
 > **COILEMUR:** You're back!
 
-**RUN 2, round the water tank and under the washing.** Voltkit bolts the other way, box under one arm, round the
+**RUN 2, round the water tank and under the washing. Four seconds, no more:** the picture knows the joke by now.
+Voltkit bolts the other way, box under one arm, round the
 tank, under a line of wet washing. **TWANG!** It comes back wrapped head to toe in a sheet, like a very small ghost.
 One mitt sticks out. Coilemur puts a steaming cocoa with marshmallows in it.
 
 > **COILEMUR:** You came BACK!
 
-## 1:20 · Short circuit (18 s)
+## 1:16 · Short circuit (17 s)
 
 **ACTION:** Pyranda rushes back to help and scatters **Hot Coals** round Coilemur's feet. They hiss on the wet roof.
 Coilemur hops from foot to foot, still tied to Voltkit, in tears of joy.
@@ -150,8 +157,8 @@ Coilemur hops from foot to foot, still tied to Voltkit, in tears of joy.
 > **COILEMUR:** Ow! Ow! Best night ever! Ow!
 
 **RUN 3, along the parapet, under the neon cat.** Voltkit throws off sheet and cocoa and runs, the whole city behind it. Under
-its feet the power rail (tiny `12V` stencil) glows blue. It skids. Looks down. **ZAP!** Its fur poofs into one
-huge round ball (no number, no pain); the box pops loose and lands _clunk_ on Coilemur's tail. **TWANG!** Back
+its feet the power rail (tiny `12V` stencil) glows blue. It skids. Looks down. **ZAP!** Its fur poofs into one huge round ball, and both
+toggles of the slicker pop open (no number, no pain); the box pops loose and lands _clunk_ on Coilemur's tail. **TWANG!** Back
 again. Coilemur sets a striped birthday hat on top of the puffball.
 **ACTION:** Voltkit snaps. It aims at the wire and fires **Static Lance**. The wire doesn't cut, it **conducts**: into the
 tail, and up in one wild arc into the neon cat. A white glow swells, and fades. The wire is gone.
@@ -160,12 +167,12 @@ the horizon. One whole second of nothing but rain.
 
 > **VOLTKIT (small voice, the hat slipping sideways):** …Oops.
 
-## 1:38 · Five shadows (17 s)
+## 1:33 · Five shadows (15 s)
 
 **CAMERA:** Pitch dark, steady rain, one warm light: the small flame at the tip of Pyranda's tail. Four friends huddle round it, the box in
 Coilemur's lap, Mossloth standing just behind _(no leaves on its back in this scene)_.
 **THE CLUE (the wall alone, 1.5 s):** their shadows on the brick beside them. The four big ones **sway with the
-flame**. Mossloth's has its own sprout on its head, crooked, as always. The **fifth** stands apart, high up, with clear wall all
+flame**. Mossloth's wears the leaf cap, smooth, with one curled stem. The **fifth** stands apart, high up, with clear wall all
 round it: a small **round** body and two leaves standing up from it in an even V. **It
 does not move at all.** Nobody turns round. All five above y 1248.
 **THEN, and only after the wall has gone:** something wet slides along a pipe overhead, and stops. One thick dark
@@ -176,7 +183,7 @@ drop falls into a puddle.
 
 **BEAT:** Nobody knows what to say. Voltkit scratches the back of its head under the crooked hat.
 
-## 1:55 · It said hi (21 s)
+## 1:48 · It said hi (19 s)
 
 **ACTION:** Mossloth walks slowly round and sits down **right beside Coilemur** _(the leaves are back)_. Coilemur sets
 the box between them. Music stops.
@@ -196,7 +203,7 @@ At the stairs.
 loudest, hugging the striped tail like a pillow. Pyranda sits bolt upright on guard, **both eyes shut**, a tiny
 bubble at its nose.
 
-## 2:16 · Number seven (14 s)
+## 2:07 · Number seven (15 s)
 
 **ACTION:** Pale dawn. The city's lights come back row by row. Pyranda snorts awake and stares at the box between
 Coilemur and Mossloth: **7**.
@@ -218,7 +225,7 @@ the box back to Voltkit, smiling with wet eyes.
 
 **EXPRESSION:** The striped tail shoots straight up like an exclamation point.
 
-## 2:30 · The second visitor (21 s)
+## 2:22 · The second visitor (23 s)
 
 **ACTION (3 s):** **Ding!** In the glass elevator Voltkit hugs the box, the **7** toward us; all three wave; the cab sinks
 past the edge of the roof. Coilemur waves long after they are gone.
@@ -255,21 +262,21 @@ Times move with the voices. Everything steps back under a line. Weather no loude
 | 0:04–0:11 | Rain; city far below                          | The walking tune, tired and slow                                                                                       | Door bangs; the bag drags, four pulls                                                         |                                     |
 | 0:11–0:17 | Rain; **the stairwell's hollow air**          | Tune thins to one low note at "Did it… follow us?"                                                                     | One drip, very far down; the door shut with a hip                                             | 0.7 s before "…We did."             |
 | 0:17–0:28 | Rain                                          | The tune tries again, stops on _ding_                                                                                  | Keyhole squeak; elevator _ding_ and doors; one slow step                                      | 0.7 s after "ELEVATOR?"             |
-| 0:28–0:39 | Rain                                          | From the open door: a toy-like, too happy tune                                                                         | Doorbell; crash and scurry; three _clinks_                                                    | 0.5 s after "why does nobody stay?" |
-| 0:39–0:48 | Rain                                          | It speeds up with the tail, stops on THUNK                                                                             | Spin rising; nails rattling; four clunks, each lower                                          | 0.5 s after "We're just close."     |
-| 0:48–1:02 | Rain                                          | One high held note from "Then you'll stay forever!"                                                                    | _tk_ on "Run."                                                                                | two beats while Coilemur thinks     |
-| 1:02–1:20 | Rain, further back                            | Theme, full speed; dead on each TWANG                                                                                  | Glide sparks; wire paying out, higher and higher; TWANG; towel; wet sheet flap; cup in a mitt | a split second at each TWANG        |
-| 1:20–1:32 | Rain                                          | Theme, faster still                                                                                                    | Coals hiss; hops; ZAP; fur _poof_; _clunk_; TWANG; hat elastic                                |                                     |
-| 1:32–1:38 | Rain; **the neon hum dies, and we notice it** | none                                                                                                                   | Bolt; hum swells and is gone; one deep _clack_ a city row, further and further                | a whole second before "…Oops."      |
-| 1:38–1:55 | Rain, closer; small flame                     | **Dark, suspended: one low note; a second, a half step off, as the wall shows; thins under Coilemur's line, then out** | After the wall: wet slither overhead, right to left, stops; one thick drop                    |                                     |
-| 1:55–2:01 | Rain only, softer                             | **none**                                                                                                               | Slow steps; box set down; knock. knock-knock.                                                 | 0.5 s before and after the knocks   |
-| 2:01–2:11 | Rain thins to drips                           | Four warm plucked notes, in the rhythm of the knocks                                                                   | Foot tapping, stops; the sigh                                                                 | after "…Five minutes.", hard cut    |
-| 2:11–2:16 | Drips                                         | Theme on a music box                                                                                                   | Two snores that answer each other; tiny bubble                                                |                                     |
-| 2:16–2:30 | Dawn; far city; first bird                    | Music box winds down, stops on the **7**; warm notes again from "Come back, okay?"                                     | Bubble pops; city rows _clack_ on, nearer and nearer; four things clatter                     | 0.6 s on the 7                      |
-| 2:30–2:33 | Dawn                                          | Goodbye phrase, cut off by _clink_                                                                                     | _Ding_; doors; motor sinking away; _clink_                                                    | 0.8 s on the badge                  |
-| 2:33–2:40 | Drips                                         | **Dark, suspended, from the ink on; stops for the line**                                                               | Ink spreading; the eye; one arm on wet concrete                                               | only drips under "That's mine."     |
-| 2:40–2:46 | Drips                                         | The happy tune, much too loud, on "A VISITOR!"                                                                         | Spin; keys jingle nearer; eight wet slaps                                                     | two beats before "A VISITOR!"       |
-| 2:46–2:51 | none                                          | Dark note under the freeze, then the crooked phrase, last note hanging                                                 | One sound a word, the same three as in episodes 1 and 2                                       | 0.5 s at the freeze                 |
+| 0:28–0:40 | Rain                                          | From the open door: a toy-like, too happy tune                                                                         | Doorbell; crash and scurry; three _clinks_                                                    | 0.5 s after "why does nobody stay?" |
+| 0:40–0:49 | Rain                                          | It speeds up with the tail, stops on THUNK                                                                             | Spin rising; nails rattling; four clunks, each lower                                          | 0.5 s after "We're just close."     |
+| 0:49–1:04 | Rain                                          | One high held note from "Then you'll stay forever!"                                                                    | _tk_ on "Run."                                                                                | two beats while Coilemur thinks     |
+| 1:04–1:16 | Rain, further back                            | Theme, full speed; dead on each TWANG                                                                                  | Glide sparks; wire paying out, higher and higher; TWANG; towel; wet sheet flap; cup in a mitt | a split second at each TWANG        |
+| 1:16–1:27 | Rain                                          | Theme, faster still                                                                                                    | Coals hiss; hops; ZAP; fur _poof_; _clunk_; TWANG; hat elastic                                |                                     |
+| 1:27–1:33 | Rain; **the neon hum dies, and we notice it** | none                                                                                                                   | Bolt; hum swells and is gone; one deep _clack_ a city row, further and further                | a whole second before "…Oops."      |
+| 1:33–1:48 | Rain, closer; small flame                     | **Dark, suspended: one low note; a second, a half step off, as the wall shows; thins under Coilemur's line, then out** | After the wall: wet slither overhead, right to left, stops; one thick drop                    |                                     |
+| 1:48–1:53 | Rain only, softer                             | **none**                                                                                                               | Slow steps; box set down; knock. knock-knock.                                                 | 0.5 s before and after the knocks   |
+| 1:53–2:02 | Rain thins to drips                           | Four warm plucked notes, in the rhythm of the knocks                                                                   | Foot tapping, stops; the sigh                                                                 | after "…Five minutes.", hard cut    |
+| 2:02–2:07 | Drips                                         | Theme on a music box                                                                                                   | Two snores that answer each other; tiny bubble                                                |                                     |
+| 2:07–2:22 | Dawn; far city; first bird                    | Music box winds down, stops on the **7**; warm notes again from "Come back, okay?"                                     | Bubble pops; city rows _clack_ on, nearer and nearer; four things clatter                     | 0.6 s on the 7                      |
+| 2:22–2:25 | Dawn                                          | Goodbye phrase, cut off by _clink_                                                                                     | _Ding_; doors; motor sinking away; _clink_                                                    | 0.8 s on the badge                  |
+| 2:25–2:33 | Drips                                         | **Dark, suspended, from the ink on; stops for the line**                                                               | Ink spreading; the eye; one arm on wet concrete                                               | only drips under "That's mine."     |
+| 2:33–2:40 | Drips                                         | The happy tune, much too loud, on "A VISITOR!"                                                                         | Spin; keys jingle nearer; eight wet slaps                                                     | two beats before "A VISITOR!"       |
+| 2:40–2:45 | none                                          | Dark note under the freeze, then the crooked phrase, last note hanging                                                 | One sound a word, the same three as in episodes 1 and 2                                       | 0.5 s at the freeze                 |
 
 **To record or find (dry):** neon hum and its power cut; elevator bell, doors, motor; iron door; hollow stairwell; taut
 wire plucked; wet sheet; metal on metal, five sizes; a relay _clack_; a thick drop; a bunch of keys. Cartoon sounds and
@@ -285,22 +292,27 @@ everything in the rhythm of the knocks stay ours.
   says it didn't even need the stairs. So Voltkit's keyhole line stands between them as a breath, and Pyranda does not
   shout until "ELEVATOR". If the two halves still fight in the first moving cut, shorten the pause before "…We did.",
   never the elevator.
-- **Editor:** it is long. If the voices push it past 2:52, **Run 2 goes whole** (about 6 s), and the washing line moves to
-  Run 3. Nothing else is cut first: not the arm's second, not the blanket's two beats.
+- **Editor:** the real takes are about a quarter longer than we had guessed. At the old pace the film would have run past three
+  minutes. So the runs get shorter, not fewer: a joke of three needs its third. That leaves 7 s of air under 2:52. If the moving
+  cut still runs over, **Run 2 goes whole** (4 s) and "You came BACK!" moves to Run 3. Never the arm's second, nor the
+  blanket's two beats.
 - **12-year-old, sound off:** the small ghost with a cocoa. And I can count five, because one of them stands still.
 - **Sound designer:** the neon hum has to be there from the first frame, or nobody hears it die.
 
-**Verdict:** this is the script. Ready for voices.
+**Verdict:** this is the script. Ready for the three lines.
 
 ## Voices needed
 
-| Voice        | Lines | Note                                                                                   |
-| ------------ | ----- | -------------------------------------------------------------------------------------- |
-| Coilemur     | 12    | **new voice.** Bright, breathless; "You're back!" is used twice, one recording         |
-| Pyranda      | 7     | cast; two of the lines are new                                                         |
-| Voltkit      | 6     | cast; one line is new                                                                  |
-| Mossloth     | 3     | cast                                                                                   |
-| **Shadopus** | 2     | **new voice.** Calm and tired first, only a little deep. It has to carry episodes 5–10 |
+**Three short lines, two voices, both cast.** Everything else is recorded and final
+(`docs/art/story-voices/film-elevenlabs/episode-3/order.json` on `claude/series-script-notes-1798412661`).
+
+| Voice   | Line                                         | How                                                 |
+| ------- | -------------------------------------------- | --------------------------------------------------- |
+| Pyranda | Did it… follow us?                           | wheezing, looking back down the stairs              |
+| Voltkit | Up forty floors? Nobody climbs forty floors! | sure of itself, not turning round                   |
+| Pyranda | …We did.                                     | flat, still out of breath, after a pause of its own |
+
+"You're back!" is one take, used twice.
 
 ## What changed from the approved script
 
@@ -310,14 +322,14 @@ everything in the rhythm of the knocks stay ours.
 
 ## For the filmmakers only (spoilers)
 
-- **Why the shadow has a body now:** Mossloth 2.0 has leaves on its head too, so leaf-tips alone would read as Mossloth. The
-  game's Sproutling is round, with an even pair of leaves; that outline can't be anybody else.
+- **Why the shadow has a body now:** Mossloth 2.0 has leaves on its head, so in other episodes leaf-tips alone read as
+  Mossloth. The game's Sproutling is round, with an even pair of leaves; that outline can't be anybody else.
 - The fifth shadow is Pip, on an air-conditioning unit to one side, behind everybody; Pip itself is never in the frame.
   Round body and two leaves must read when the picture is 300 px wide.
 - Slither and drop are Shadopus, so that viewers blame the shadow on it. The far drip in the stairwell is only a drip.
 - The box knocks because Mossloth has just sat down beside it. It stays between Coilemur and Mossloth all night; Pip
   writes the 7 while Pyranda dozes.
 - Badge and keys belong to Shadopus's job; episode 7 explains both. Nobody comments on them here.
-- The rain hat waits for stills: looks are the owner's. Our advice is no hat: the goggles sliding toward the magnet are a
-  joke the script needs.
+- **Voltkit without the rain hat:** leave out the costume's `flame` layer (the hat) and let it replace only the scarf, and
+  the goggles come back. A film-side choice; the game's skin stays as it is.
 - `12V` is a wink at the rail's 12 damage: check the number on the day, or leave it off.
