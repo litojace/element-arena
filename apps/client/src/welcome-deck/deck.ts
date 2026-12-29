@@ -6,9 +6,13 @@
  * answers, a form changes) gets the same pictures back, already painted.
  */
 import cloudsUrl from "./clouds.webp";
-import { type CrewMember, type Place, SIGN_IN_CREW, TITLE_CREW } from "./crew";
+import { reducedMotion } from "../reduced-motion";
+import { lowGraphics } from "../graphics-quality";
+import { Agent, spotStyle } from "./agent";
+import { liven } from "./brain";
+import { type CrewMember, SIGN_IN_CREW, TITLE_CREW } from "./crew";
 import deckUrl from "./deck.webp";
-import { crewLayers, FEET, type Layer, type Moves } from "./figure";
+import { crewLayers, FEET, type Layer, type Piece } from "./figure";
 import skyUrl from "./sky.webp";
 
 export type DeckScreen = "title" | "sign-in";
@@ -19,17 +23,42 @@ const CREWS: Record<DeckScreen, readonly CrewMember[]> = {
 /** The longest the first scene may hold the loading curtain. */
 const PATIENCE_MS = 4_000;
 
+/** Acts at one time: beside a form, one. */
+const TOGETHER: Record<DeckScreen, number> = { title: 3, "sign-in": 1 };
+
 interface Deck {
   scene: HTMLElement;
+  crew: readonly Agent[];
   painted: boolean;
+  /** Its crew is choosing what to do (brain.ts). */
+  lively: boolean;
 }
 const decks = new Map<DeckScreen, Deck>();
 
 /** Put the screen's scene in its place on the page (`[data-welcome-deck]`). */
 export function boardWelcomeDeck(root: ParentNode) {
   const place = root.querySelector<HTMLElement>("[data-welcome-deck]");
-  if (place)
-    place.replaceWith(deckFor(place.dataset.welcomeDeck as DeckScreen).scene);
+  if (!place) return;
+  const screen = place.dataset.welcomeDeck as DeckScreen;
+  const deck = deckFor(screen);
+  place.replaceWith(deck.scene);
+  if (!deck.lively) void enliven(screen, deck);
+}
+async function enliven(screen: DeckScreen, deck: Deck) {
+  const { scene, crew } = deck;
+  deck.lively = true;
+  await liven({
+    crew,
+    together: TOGETHER[screen],
+    still: () =>
+      !deck.painted ||
+      document.hidden ||
+      reducedMotion() ||
+      lowGraphics() ||
+      !!document.querySelector("#server-startup, dialog[open]"),
+    gone: () => !scene.isConnected,
+  });
+  deck.lively = false;
 }
 /** The place a screen's markup leaves for its scene. */
 export const welcomeDeck = (screen: DeckScreen) =>
@@ -46,7 +75,10 @@ function deckFor(screen: DeckScreen): Deck {
   if (!deck) {
     const holder = document.createElement("div");
     holder.innerHTML = sceneMarkup(screen);
-    deck = { scene: holder.firstElementChild as HTMLElement, painted: false };
+    const scene = holder.firstElementChild as HTMLElement;
+    const elements = scene.querySelectorAll<HTMLElement>(".deck-crew");
+    const crew = CREWS[screen].map((who, i) => new Agent(who, elements[i]!));
+    deck = { scene, crew, painted: false, lively: false };
     decks.set(screen, deck);
     void paint(screen, deck);
   }
@@ -73,21 +105,22 @@ const picture = (className: string, src: string) =>
 const sceneMarkup = (screen: DeckScreen) =>
   `<div class="welcome-deck" data-deck="${screen}" aria-hidden="true">${picture("deck-sky deck-moves", skyUrl)}<div class="deck-clouds deck-moves">${picture("", cloudsUrl)}${picture("", cloudsUrl)}</div><div class="deck-ship deck-moves">${picture("deck-boards", deckUrl)}${CREWS[screen].map(memberMarkup).join("")}</div></div>`;
 
+/** Its pictures in their places, from far to near; the head's nod together. */
 function memberMarkup(member: CrewMember, turn: number) {
-  const { id, at, upright, stands = "deck" } = member;
-  const drawn = crewLayers(member);
-  const layer = ({ moves, src, box, joint }: Layer) => {
-    const [x, y, w, h] = box;
-    const style = `--l:${x - FEET[0]};--t:${y - FEET[1]};--w:${w};--h:${h};--jx:${joint[0] - x};--jy:${joint[1] - y}`;
-    return `<img class="deck-${moves} deck-moves" src="${src}" style="${style}" alt="" draggable="false">`;
-  };
-  const show = (...kinds: Moves[]) =>
-    drawn
-      .filter(({ moves }) => kinds.includes(moves))
-      .map(layer)
+  const { id, spot, greets, waves } = member;
+  const layers = crewLayers(member);
+  const show = (...pieces: Piece[]) =>
+    layers
+      .filter(({ piece }) => pieces.includes(piece))
+      .map(layerMarkup)
       .join("");
-  return `<div class="deck-crew is-on-${stands}${at.from ? ` is-from-${at.from}` : ""}${upright ? " is-upright" : ""}" data-crew="${id}" style="${placed("at", at)}${upright ? placed("up", upright) : ""}--turn:${turn}"><div class="deck-figure deck-moves">${show("body")}<div class="deck-top deck-moves">${show("head", "eyes", "lids")}</div>${show("arm-left", "arm-right", "collar")}</div></div>`;
+  const style = spotStyle(spot)
+    .map(([name, value]) => `${name}:${value}`)
+    .join(";");
+  return `<div class="deck-crew is-on-${spot.stands}${spot.from ? ` is-from-${spot.from}` : ""}${spot.upright ? " is-upright" : ""}" data-crew="${id}" data-view="front"${waves ? " data-waves" : ""}${greets ? " data-greeting" : ""} style="${style};--turn:${turn}"><div class="deck-figure deck-moves">${show("body", "body-waving")}<div class="deck-top deck-moves">${show("head", "eyes", "glad")}</div>${show("arm-left", "arm-right", "collar")}${show("side")}</div></div>`;
 }
-/** Its places as variables: the stylesheet picks the one for the screen. */
-const placed = (held: "at" | "up", { x, up, size }: Place) =>
-  `--${held}-x:${x};--${held}-up:${up};--${held}-size:${size};`;
+function layerMarkup({ piece, src, box, joint }: Layer) {
+  const [x, y, w, h] = box;
+  const style = `--l:${x - FEET[0]};--t:${y - FEET[1]};--w:${w};--h:${h};--jx:${joint[0] - x};--jy:${joint[1] - y}`;
+  return `<img class="deck-${piece} deck-moves" src="${src}" style="${style}" alt="" draggable="false">`;
+}

@@ -1,99 +1,95 @@
 /**
- * Who stands on the airship of the front door, and where (docs/welcome-deck.md).
- * Content only: figure.ts draws them, deck.ts puts them on the page,
- * themes/poster/welcome-deck.css moves them.
+ * Who is on the airship of the front door, and the places they stand
+ * (docs/welcome-deck.md). Content only: figure.ts draws them, deck.ts puts
+ * them on the page, brain.ts has them choose what to do.
  *
  * A place is in deck units: 844 x 390 of them fill a phone's screen. `x` is
  * from the middle of the screen (or from its edge, where `from` says so) and
  * `up` from the bottom to the feet. Nearer feet are lower and the figure
- * bigger: size = 0.0058 x (188 - up).
+ * bigger: size = 0.0052 x (188 - up). The four in front leave gaps the four
+ * behind look through, so no face is hidden.
  */
 import type { CharacterId } from "@arena/shared";
-import type { Facing } from "../animation/controller";
 
 export interface Place {
   x: number;
-  from?: "left" | "right";
   up: number;
   size: number;
 }
+export interface Spot {
+  at: Place;
+  from?: "left" | "right";
+  /** On the boards; in the air; or perched on the back rail. */
+  stands: "deck" | "air" | "rail";
+  /** Its place on a screen held upright; without one it isn't seen there. */
+  upright?: Place;
+}
 export interface CrewMember {
   id: CharacterId;
-  at: Place;
-  /** Its place on a screen held upright; without one it stays below deck. */
-  upright?: Place;
-  facing?: Facing;
-  /** Eyes open, blinking; otherwise it laughs with its eyes shut. */
-  blinks?: boolean;
-  /** Arms held up, waving. */
+  spot: Spot;
+  /** The arms it can hold up without hiding its own face. */
   waves?: "left" | "right" | "both";
-  /** In the air, or perched on the back rail (`up` is then the rail's). */
-  stands?: "deck" | "air" | "rail";
+  /** Already waving when the screen opens, and where nothing moves. */
+  greets?: boolean;
 }
 
-const FRONT = { up: 16, size: 1 };
-const BACK = { up: 74, size: 0.66 };
+const FRONT = { up: 16, size: 0.9 };
+const BACK = { up: 78, size: 0.58 };
 /** Held upright, they stand above "Tap to start". */
-const UPRIGHT_FRONT = { up: 128, size: 1 };
-const UPRIGHT_BACK = { up: 176, size: 0.72 };
+const UPRIGHT_FRONT = { up: 118, size: 1 };
+const UPRIGHT_BACK = { up: 152, size: 0.76 };
 
-/** The title screen: friends on both sides of the name, far to near. */
+const front = (x: number, upright?: number): Spot => ({
+  at: { x, ...FRONT },
+  stands: "deck",
+  ...(upright ? { upright: { x: upright, ...UPRIGHT_FRONT } } : {}),
+});
+const back = (x: number, upright?: number): Spot => ({
+  at: { x, ...BACK },
+  stands: "deck",
+  ...(upright ? { upright: { x: upright, ...UPRIGHT_BACK } } : {}),
+});
+
+/** Where Lumoth can hover: at first the one, then either side of the name. */
+export const SKY: readonly Spot[] = [
+  { at: { x: -198, up: 216, size: 0.56 }, stands: "air" },
+  { at: { x: 186, up: 224, size: 0.52 }, stands: "air" },
+];
+/** The rail's top bar, 152 up in the deck's picture. */
+const RAIL: Spot = { at: { x: 114, up: 152, size: 0.52 }, stands: "rail" };
+
+/** The title screen: friends on both sides of the name. */
 export const TITLE_CREW: readonly CrewMember[] = [
-  {
-    id: "lumoth",
-    facing: "right",
-    stands: "air",
-    at: { x: -198, up: 216, size: 0.56 },
-  },
-  {
-    id: "halcyra",
-    stands: "rail",
-    blinks: true,
-    at: { x: 114, up: 0, size: 0.52 },
-  },
-  { id: "terradon", at: { x: -380, ...BACK } },
-  {
-    id: "pyranda",
-    waves: "right",
-    at: { x: -246, ...BACK },
-    upright: { x: -46, ...UPRIGHT_BACK },
-  },
-  {
-    id: "mystowl",
-    blinks: true,
-    at: { x: 384, ...BACK },
-    upright: { x: 46, ...UPRIGHT_BACK },
-  },
-  { id: "mossloth", blinks: true, at: { x: -326, ...FRONT } },
-  {
-    id: "voltkit",
-    waves: "both",
-    at: { x: -182, ...FRONT },
-    upright: { x: -112, ...UPRIGHT_FRONT },
-  },
-  {
-    id: "tidefin",
-    waves: "left",
-    at: { x: 200, ...FRONT },
-    upright: { x: 112, ...UPRIGHT_FRONT },
-  },
-  { id: "shadopus", blinks: true, at: { x: 318, ...FRONT } },
+  { id: "lumoth", spot: SKY[0]!, waves: "both" },
+  { id: "halcyra", spot: RAIL },
+  { id: "terradon", spot: back(-384), waves: "both" },
+  { id: "pyranda", spot: back(-250, -46), waves: "both" },
+  { id: "mystowl", spot: back(256, 46) },
+  { id: "astrabun", spot: back(380), waves: "both" },
+  { id: "mossloth", spot: front(-324) },
+  { id: "voltkit", spot: front(-176, -112), waves: "both", greets: true },
+  { id: "tidefin", spot: front(184, 112), waves: "both", greets: true },
+  { id: "shadopus", spot: front(322) },
 ];
 
+const beside = (from: "left" | "right", spot: Spot): Spot => ({
+  ...spot,
+  from,
+});
 /** Log in and create account: two on each side of the form. */
 export const SIGN_IN_CREW: readonly CrewMember[] = [
-  { id: "astrabun", blinks: true, at: { from: "left", x: 60, ...BACK } },
-  { id: "pyranda", at: { from: "right", x: 60, ...BACK } },
+  { id: "astrabun", spot: beside("left", back(48)), waves: "both" },
+  { id: "pyranda", spot: beside("right", back(54)), waves: "both" },
   {
     id: "voltkit",
+    spot: beside("left", front(132, -96)),
     waves: "both",
-    at: { from: "left", x: 134, ...FRONT },
-    upright: { x: -96, ...FRONT },
+    greets: true,
   },
   {
     id: "tidefin",
-    waves: "left",
-    at: { from: "right", x: 134, ...FRONT },
-    upright: { x: 96, ...FRONT },
+    spot: beside("right", front(132, 96)),
+    waves: "both",
+    greets: true,
   },
 ];

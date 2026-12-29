@@ -98,6 +98,20 @@ const names = (page: Page) =>
       .filter((name) => name?.startsWith("deck-")),
   );
 
+/** The crew's own moves under way (agent.ts), beside the stylesheet's. */
+const acting = (page: Page) =>
+  page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter(
+          (a) =>
+            !(a instanceof CSSAnimation) &&
+            !(a instanceof CSSTransition) &&
+            (a.effect as KeyframeEffect).target?.closest(".welcome-deck"),
+        ).length,
+  );
+
 test("the crew stands on the boards beside the name and the prompt", async ({
   page,
 }, info) => {
@@ -108,7 +122,7 @@ test("the crew stands on the boards beside the name and the prompt", async ({
     await resize(page, width, height);
     const at = `${width}x${height}`;
     const members = await crew(page);
-    expect(members.length, at).toBe(width > height ? 9 : 4);
+    expect(members.length, at).toBe(width > height ? 10 : 4);
     const prompt = (await page.locator(".title-prompt").boundingBox())!;
     const name = (await page.locator("#title-heading > img").boundingBox())!;
     for (const m of members) {
@@ -233,9 +247,22 @@ test("the title's deck moves, holds still when asked, and leaves with it", async
       .locator(".welcome-deck")
       .evaluate((scene) => scene === (window as any).__scene),
   ).toBe(true);
+  // The crew acts by itself: they greet, and trade places for a turn in
+  // front.
+  await expect(page.locator(".deck-crew[data-greeting]")).not.toHaveCount(2);
+  const places = () =>
+    page
+      .locator(".deck-crew")
+      .evaluateAll((all) =>
+        all.map((one) => (one as HTMLElement).style.getPropertyValue("--at-x")),
+      );
+  const opening = await places();
+  await expect.poll(places, { timeout: 40_000 }).not.toEqual(opening);
   await askReducedMotion(page, true);
   await expect.poll(() => names(page)).toEqual([]);
-  expect((await crew(page)).length).toBe(9);
+  await expect.poll(() => acting(page)).toBe(0);
+  await expect(page.locator(".deck-crew[data-greeting]")).toHaveCount(2);
+  expect((await crew(page)).length).toBe(10);
   await askReducedMotion(page, false);
   await expect.poll(async () => (await names(page)).length).toBeGreaterThan(0);
   await page.locator("#title-start").click();
@@ -250,7 +277,7 @@ test("on Low graphics the whole deck is there, still", async ({ page }) => {
     "data-ui-effects",
     "light",
   );
-  expect((await crew(page)).length).toBe(9);
+  expect((await crew(page)).length).toBe(10);
   expect(await names(page)).toEqual([]);
 });
 

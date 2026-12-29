@@ -46,6 +46,7 @@
 /* A little taller than the screen: it rides the air. */
 :root[data-ui="poster"] .deck-ship {
   position: absolute;
+  isolation: isolate;
   inset: -2% 0;
 }
 
@@ -56,6 +57,8 @@
   --size: var(--at-size);
   --m: calc(var(--deck-u) * var(--size));
   position: absolute;
+  /* Nearer feet are lower: they pass in front (agent.ts, goTo). */
+  z-index: calc(1000 - var(--up));
   left: calc(
     50% + (var(--safe-left, 0px) - var(--safe-right, 0px)) / 2 + var(--x) *
       var(--deck-u)
@@ -100,7 +103,8 @@
   block-size: calc(var(--m) * var(--h));
   transform-origin: calc(var(--m) * var(--jx)) calc(var(--m) * var(--jy));
 }
-:root[data-ui="poster"] .deck-figure .deck-lids {
+/* Turned over, the laughing eyes are the lids of a blink. */
+:root[data-ui="poster"] .deck-figure .deck-glad {
   scale: 1 -1;
   transform-origin: 50% 50%;
   opacity: 0;
@@ -112,6 +116,32 @@
 :root[data-ui="poster"] .deck-arm-right {
   --held: -118deg;
   transform: rotate(var(--held));
+}
+
+/* What of it shows: from the front or the side (drawn facing left), with its
+   arms down, or waving and laughing (agent.ts sets both). */
+:root[data-ui="poster"]
+  .deck-crew:not([data-view="front"])
+  .deck-figure
+  > :not(.deck-side),
+:root[data-ui="poster"] .deck-crew[data-view="front"] .deck-side,
+:root[data-ui="poster"]
+  .deck-crew:not([data-greeting])
+  :is(.deck-body-waving, .deck-arm-left, .deck-arm-right),
+:root[data-ui="poster"] .deck-crew[data-waves][data-greeting] .deck-body {
+  visibility: hidden;
+}
+:root[data-ui="poster"] .deck-crew[data-view="right"] .deck-side {
+  scale: -1 1;
+}
+:root[data-ui="poster"] .deck-crew[data-greeting] .deck-eyes {
+  animation: none;
+  opacity: 0;
+}
+:root[data-ui="poster"] .deck-crew[data-greeting] .deck-glad {
+  scale: none;
+  animation: none;
+  opacity: 1;
 }
 
 /* ── what moves ── Each of the crew starts at its own moment of its turn. */
@@ -137,7 +167,9 @@
   animation-name: deck-ship;
   animation-duration: 4.5s;
 }
-:root[data-ui="poster"] .deck-figure > :is(.deck-body, .deck-collar) {
+:root[data-ui="poster"]
+  .deck-figure
+  > :is(.deck-body, .deck-body-waving, .deck-collar, .deck-side) {
   animation-name: deck-breath;
   animation-duration: 1.7s;
 }
@@ -155,7 +187,7 @@
   animation-duration: 1.9s;
 }
 :root[data-ui="poster"] .deck-eyes,
-:root[data-ui="poster"] .deck-lids {
+:root[data-ui="poster"] .deck-glad {
   animation-duration: 4.3s;
   animation-direction: normal;
   animation-timing-function: linear;
@@ -163,7 +195,7 @@
 :root[data-ui="poster"] .deck-eyes {
   animation-name: deck-eyes;
 }
-:root[data-ui="poster"] .deck-lids {
+:root[data-ui="poster"] .deck-glad {
   animation-name: deck-lids;
 }
 :root[data-ui="poster"] :is(.deck-arm-left, .deck-arm-right) {
