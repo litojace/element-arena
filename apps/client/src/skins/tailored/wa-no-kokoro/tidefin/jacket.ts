@@ -2,6 +2,7 @@ import { line, type Pt } from "../../../../champion-redesign/kit";
 import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { hem } from "../../folds";
+import { flapOverTail } from "../../over-tail/flap";
 import { seatOf } from "../../trousers";
 import type { Kit, TailorView } from "../../types";
 import type { Side } from "../haori";
@@ -101,9 +102,20 @@ const apron = (k: Kit, dir: "down" | "left") => {
     )
   );
 };
+const bow = (k: Kit) =>
+  bunko(k, { cloth: WHITE, lining: "#ffffff", at: [100, 142], wide: 0.4 });
+/** The wide end of the apron's strings, from under its bow over the tail. */
+export const BOW_FALLS = flapOverTail({
+  top: 144,
+  foot: 163,
+  wide: [9, 18.6],
+  cloth: WHITE,
+  worn: (_, on) =>
+    line(on.level(160.6), CARP.base, 3) +
+    line(on.level(157), CARP.base, 1.2, 0.9),
+  hungBy: bow,
+});
 export const clothes = (view: TailorView) => (k: Kit) =>
   seatOf(k, view.dir, SKY) +
   jacket(view)(k) +
-  (view.dir === "up"
-    ? bunko(k, { cloth: WHITE, lining: "#ffffff", at: [100, 142], wide: 0.4 })
-    : apron(k, view.dir));
+  (view.dir === "up" ? bow(k) : apron(k, view.dir));

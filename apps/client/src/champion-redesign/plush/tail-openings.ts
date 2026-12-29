@@ -34,7 +34,7 @@ export const BARE: Readonly<Record<string, readonly string[]>> = {
     "wayfarer",
     "wa-no-kokoro",
   ],
-  tidefin: ["birthstone", "bubblegum", "abyss", "sandbar", "koi-pond"],
+  tidefin: ["birthstone", "bubblegum", "abyss", "sandbar", "wayfarer"],
 };
 /** What `openingOf` says of those: not a color. */
 export const UNDER_CLOTH = "under-cloth";

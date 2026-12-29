@@ -52,6 +52,7 @@ const sleeves = pairOfSleeves(
 
 /** Tidefin "Tidal Astrologer": a wrapped tunic and its sash, a wave on the chest. */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [159, 163.6], longer: 3 },
   dress: (view) => {
     const { dir } = view;
     return {

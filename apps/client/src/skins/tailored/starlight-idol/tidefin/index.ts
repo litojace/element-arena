@@ -192,6 +192,7 @@ const dress = (k: Kit, dir: RedesignView) => {
  * scallops, a shell on her tiara and a pearl in the shell.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [167, 171] },
   dress: (view) => ({
     ...sleeves(view),
     body: { over: (k) => dress(k, view.dir) },

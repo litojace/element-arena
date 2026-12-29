@@ -168,6 +168,7 @@ const pole = stickInPaw(
  * embroidered blouse and a wrapped skirt.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [166, 169.4] },
   dress: (view) => {
     const { dir } = view;
     return {

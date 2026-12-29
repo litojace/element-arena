@@ -37,6 +37,7 @@ const sleeves = pairOfSleeves(
  * full of air, the mask pushed up and the riptide blade on its back.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [158, 163], longer: 3 },
   dress: (view) => {
     const { dir } = view;
     return {

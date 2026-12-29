@@ -214,6 +214,7 @@ const goggles = (k: Kit, dir: RedesignView) => {
 
 /** Tidefin "Slipstream": a powerboat racer in a wetsuit and a fat life vest. */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [159, 163.4], longer: 3 },
   dress: (view) => {
     const { dir } = view;
     return {

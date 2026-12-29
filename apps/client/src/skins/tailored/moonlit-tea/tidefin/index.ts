@@ -22,6 +22,7 @@ export const TIDEFIN = teaCostume({
   arms: { front, near: side, far },
   bow: tied(puffs, { up: [102.4, 136.4] }),
   overWeapon: true,
+  more: { overTail: { hem: [168, 171.6], from: 150 } },
   pin: hairpin(comb, 0.8, {
     down: [127, 71, 32],
     left: [113, 69, 18],

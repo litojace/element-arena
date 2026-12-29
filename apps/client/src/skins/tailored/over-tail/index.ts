@@ -59,6 +59,7 @@ const COMES_OUT: Partial<
   pyranda: { from: 108, bend: [90.4, 163], out: [82.4, 157.7] },
   coilemur: { from: 104, bend: [85, 157], out: [75, 153.8] },
   auralynx: { from: 103, bend: [86, 163.4], out: [80, 160.2] },
+  tidefin: { from: 101, bend: [85, 157], out: [73, 150.4] },
 };
 /** Far enough out to hold any tail. */
 const FAR = 300;

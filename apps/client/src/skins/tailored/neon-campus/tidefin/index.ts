@@ -157,6 +157,7 @@ const jacket = (k: Kit, dir: RedesignView) =>
  * cap and goggles still on and the medal round its neck.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 4 },
   dress: (view) => {
     const { dir } = view;
     return {

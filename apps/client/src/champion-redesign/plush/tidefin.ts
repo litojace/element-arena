@@ -437,7 +437,10 @@ export const tidefinPolished: Redesign = {
     glow: "#ff86b0",
     accent: "#27386f",
   },
-  ...ownArms(ARM_POSES.tidefin, HANGING),
+  ...ownArms(ARM_POSES.tidefin, HANGING, {
+    // From behind it turns where the hem over its root ends.
+    backTail: [101, 162],
+  }),
   // It has none: what a costume has on its back never stretches as it strikes.
   wingSpread: 1,
   garmentCut: PLUSH_CUT,

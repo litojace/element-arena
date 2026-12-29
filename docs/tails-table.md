@@ -138,33 +138,34 @@ No costume, only colors, so nothing to do: Emerald, Snowshoe, Desert, Twilight.
 
 ## Tidefin
 
-| Costume                                | Rarity    | Way  | Piece                                  | Why                             |
-| -------------------------------------- | --------- | ---- | -------------------------------------- | ------------------------------- |
-| Coastal Courier (`wayfarer`)           | Rare      | Hem  | The jacket under the blade             | Only a little of it is seen     |
-| Seafoam Tea (`moonlit-tea`)            | Rare      | Hem  | The kimono under the bow               | The bow lies over the blade     |
-| Tidal Astrologer (`astral-court`)      | Rare      | Hem  | The robe                               | Mostly under the blade          |
-| Reef Submariner (`abyssal-expedition`) | Epic      | Flap | A rubber tail flap                     | As Voltkit's                    |
-| Riptide Ranger (`nova-vanguard`)       | Legendary | Flap | The life vest's lower strap pad        | A close suit has no hem         |
-| Tide Admiral (`sky-pirates`)           | Legendary | Hem  | The admiral's coat                     | Its gold edge stays whole       |
-| Hoa Đăng (`hon-viet`)                  | Legendary | Hem  | The brocade gown                       | Full length                     |
-| Tide Guardian (`hero-squad`)           | Epic      | Hem  | The scale shirt, one row lower         | Scales overlap downward         |
-| Swim Team Star (`neon-campus`)         | Epic      | Hem  | The team jacket                        | Mostly under the blade          |
-| Malibu Surfer (`stars-stripes`)        | Legendary | Hem  | The open beach shirt                   | Worn loose                      |
-| Pearl Popstar (`starlight-idol`)       | Epic      | Hem  | The stage dress with its frill         | The frill is the main line      |
-| Rain Dancer (`rainy-day`)              | Rare      | Hem  | The raincoat                           | As the two samples              |
-| Slipstream (`grand-prix`)              | Epic      | Flap | The suit's seat panel                  | As Voltkit's                    |
-| River Pilot (`sun-dynasty`)            | Legendary | Hem  | The pilot's wrap                       | Its border stays whole          |
-| Koinobori (`wa-no-kokoro`)             | Legendary | Flap | The white bow's ends                   | They hang there already         |
-| Haenyeo (`arirang`)                    | Legendary | Hem  | The diver's dark smock                 | Loose cotton over the root      |
-| Longzhou (`hua-yun`)                   | Legendary | Flap | The red sash's end                     | A rower's sash ties at the back |
-| Xochimilco (`alma-mexicana`)           | Legendary | Hem  | The full skirt                         | Covers everything               |
-| Corsair (`corsair`)                    | Rare      | Hem  | The sailor's shirt                     | Mostly under the blade          |
-| Glacier (`glacier`)                    | Epic      | Hem  | The sweater                            | Mostly under the blade          |
-| Hydro Frame (`hydro-frame`)            | Epic      | Flap | A plate                                | Hard parts hang                 |
-| Abyssal Reaver (`moontide`)            | Mythical  | Flap | The iron skirt's rear plate            | Its own iron and sea light      |
-| Celadon Tide (`goldmend`)              | Mythical  | Flap | The shell's fan, on a gold-bound panel | The shell is there already      |
+| Costume                                | Rarity    | Way  | Piece                                       | Why                               |
+| -------------------------------------- | --------- | ---- | ------------------------------------------- | --------------------------------- |
+| Coastal Courier (`wayfarer`)           | Rare      | None |                                             | Bare fur below the poncho         |
+| Seafoam Tea (`moonlit-tea`)            | Rare      | Hem  | The kimono under the bow                    | The bow lies over the blade       |
+| Tidal Astrologer (`astral-court`)      | Rare      | Hem  | The robe                                    | Mostly under the blade            |
+| Reef Submariner (`abyssal-expedition`) | Epic      | Hem  | The jersey under the weight belt            | The blade lies over a flap there  |
+| Riptide Ranger (`nova-vanguard`)       | Legendary | Hem  | The wetsuit jacket under the vest           | The blade lies over a flap there  |
+| Tide Admiral (`sky-pirates`)           | Legendary | Hem  | The admiral's coat, its vent a closed pleat | Its gold edge stays whole         |
+| Hoa Đăng (`hon-viet`)                  | Legendary | Hem  | The brocade gown                            | Full length                       |
+| Tide Guardian (`hero-squad`)           | Epic      | Hem  | The scale shirt, one row lower              | Scales overlap downward           |
+| Swim Team Star (`neon-campus`)         | Epic      | Hem  | The team jacket                             | Mostly under the blade            |
+| Malibu Surfer (`stars-stripes`)        | Legendary | Hem  | The open beach shirt                        | Worn loose                        |
+| Pearl Popstar (`starlight-idol`)       | Epic      | Hem  | The stage dress with its frill              | The frill is the main line        |
+| Rain Dancer (`rainy-day`)              | Rare      | Hem  | The raincoat                                | As the two samples                |
+| Slipstream (`grand-prix`)              | Epic      | Hem  | The life vest                               | The blade lies over a flap there  |
+| River Pilot (`sun-dynasty`)            | Legendary | Hem  | The pilot's wrap                            | Its border stays whole            |
+| Koinobori (`wa-no-kokoro`)             | Legendary | Flap | The white bow's ends                        | They hang there already           |
+| Haenyeo (`arirang`)                    | Legendary | Hem  | The diver's dark smock                      | Loose cotton over the root        |
+| Longzhou (`hua-yun`)                   | Legendary | Hem  | The river-blue vest with its waves          | Its own hem is long enough        |
+| Xochimilco (`alma-mexicana`)           | Legendary | Hem  | The full skirt                              | Covers everything                 |
+| Koi Pond (`koi-pond`)                  | Rare      | Hem  | The half-coat, over its two fins            | It has a coat after all           |
+| Corsair (`corsair`)                    | Rare      | Hem  | The sailor's shirt                          | Mostly under the blade            |
+| Glacier (`glacier`)                    | Epic      | Hem  | The sweater                                 | Mostly under the blade            |
+| Hydro Frame (`hydro-frame`)            | Epic      | Hem  | The white hip plate                         | The paddle lies over a flap there |
+| Abyssal Reaver (`moontide`)            | Mythical  | Flap | The iron skirt's rear plate                 | Its own iron and sea light        |
+| Celadon Tide (`goldmend`)              | Mythical  | Flap | The shell's fan, on a gold-bound panel      | The shell is there already        |
 
-No costume, only colors, so nothing to do: Citrine, Bubblegum, Abyss, Sandbar, Koi Pond.
+No costume, only colors, so nothing to do: Citrine, Bubblegum, Abyss, Sandbar.
 
 ## Cindrake
 
