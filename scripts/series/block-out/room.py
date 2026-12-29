@@ -9,11 +9,12 @@ from pathlib import Path
 import bpy
 from eye import world
 from mathutils import Matrix, Vector
+from people import puppet
 
 HERE = Path(__file__).parent
 sys.path += [str(HERE.parent / "puppet"), str(HERE.parent / "box-3d")]
 from box_model import BoxModel, linear, paint  # noqa: E402
-from shapes import block, drum, ellipsoid  # noqa: E402
+from shapes import block, drum, ellipsoid, tube  # noqa: E402
 
 GRAY = "#b9b2a8"
 
@@ -23,7 +24,7 @@ def open_room(air: float):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples, scene.cycles.use_denoising = 64, False
+    scene.cycles.samples, scene.cycles.use_denoising = 24, False
     scene.view_settings.view_transform = "Standard"
     sky = scene.world = bpy.data.worlds.new("air")
     sky.use_nodes = True
@@ -56,7 +57,7 @@ def _solid(shape: str, wide: float, deep: float, high: float):
         return points * (wide / 2, deep / 2, 1), faces
     if shape == "ball":
         return ellipsoid(Vector(), (wide / 2, deep / 2, high / 2), Matrix.Identity(3))
-    raise ValueError(f"No solid is called {shape!r}: block, drum, ball or the box")
+    raise ValueError(f"No solid is called {shape!r}: block, drum, ball the box, line or puppet")
 
 
 def _the_box():
@@ -85,9 +86,16 @@ def _look(color: str, it: dict):
 
 
 def place(it: dict):
-    """One thing, `at` its foot's middle, `turn` and `tilt` as the box has them
+    """One thing, its size, and its named spots. `at` its foot's middle, `turn` and `tilt` as the box has them
     (box-view.ts), `roll` clockwise as we see it: about its middle, in degrees."""
-    if it["shape"] == "the box":
+    own = {name: Vector((x, -toward, up)) for name, (x, toward, up) in it.get("spots", {}).items()}
+    if it["shape"] == "line":
+        return _line(it), None, {}
+    if it["shape"] == "puppet":
+        # (It is turned about the floor under it, not about a middle.)
+        thing, on_it = puppet(it)
+        size, own = (0, 0, 0), own | on_it
+    elif it["shape"] == "the box":
         thing, size = _the_box()
     else:
         size = it["size"]
@@ -107,10 +115,23 @@ def place(it: dict):
     )
     middle = world(it["at"]) + Vector((0, 0, size[2] * big / 2))
     thing.matrix_world = Matrix.Translation(middle) @ turned @ Matrix.Scale(big, 4)
-    return thing, size
+    # Counted from its foot's middle in front of us, before it turns.
+    lift = Vector((0, 0, -size[2] / 2))
+    return thing, size, {name: thing.matrix_world @ (at + lift) for name, at in own.items()}
 
 
-def corners(thing, size) -> dict[str, Vector]:
+def _line(it: dict):
+    """A tail, a rope, an arm: `along` spots of the room, `thick`."""
+    points, faces = tube([world(spot) for spot in it["along"]], it["thick"] / 2)
+    mesh = bpy.data.meshes.new(it["name"])
+    mesh.from_pydata(points.tolist(), [], faces)
+    mesh.materials.append(_look(it.get("color", GRAY), it))
+    line = bpy.data.objects.new(it["name"], mesh)
+    bpy.context.scene.collection.objects.link(line)
+    return line
+
+
+def corners(thing, size, _spots) -> dict[str, Vector]:
     """Its eight corners in the room: front or back, left or right as its front is
     read, top or foot."""
     named = {}

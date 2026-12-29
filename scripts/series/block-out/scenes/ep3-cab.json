@@ -1,0 +1,163 @@
+{
+  "about": "Episode 3, 55, in champions' heights: how far may the glass cab sink past the roof's edge until the box's front is not read? The cab stands still here; the roof and the eye rise",
+  "eye": {
+    "far": 1500
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 0.6
+  },
+  "air": 0.7,
+  "light": {
+    "aside": 160,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "roof",
+      "shape": "block",
+      "at": [0, 5, -0.4],
+      "size": [14, 10, 0.4],
+      "color": "#6f7690"
+    },
+    {
+      "name": "cab floor",
+      "shape": "block",
+      "at": [0.525, -0.675, -0.06],
+      "size": [1.35, 1.25, 0.06],
+      "color": "#8a93a8"
+    },
+    {
+      "name": "cab roof",
+      "shape": "block",
+      "at": [0.525, -0.675, 2.1],
+      "size": [1.35, 1.25, 0.06],
+      "color": "#8a93a8"
+    },
+    {
+      "name": "glass",
+      "shape": "block",
+      "at": [0.525, -0.06, 0],
+      "size": [1.35, 0.02, 2.1],
+      "color": "#cfe6ee",
+      "clear": 0.88
+    },
+    {
+      "name": "voltkit's head",
+      "shape": "ball",
+      "at": [0.525, -0.8, 0.45],
+      "size": [0.6, 0.55, 0.5],
+      "color": "#f3c64a"
+    },
+    {
+      "name": "voltkit's body",
+      "shape": "ball",
+      "at": [0.525, -0.8, 0],
+      "size": [0.34, 0.3, 0.5],
+      "color": "#f3c64a"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "at": [0.525, -0.4, 0.14],
+      "times": 0.00588,
+      "spots": {
+        "number top": [25.6, 37, 55],
+        "number foot": [25.6, 37, 8]
+      }
+    }
+  ],
+  "rulers": {
+    "number": ["box: number top", "box: number foot"]
+  },
+  "tries": {
+    "a upright, sunk 0": {
+      "eye": {
+        "at": [0.525, 0.97, 1.85],
+        "to": [0.525, -0.3, 0.4]
+      },
+      "things": {
+        "roof": {
+          "at": [0, 5, -0.4]
+        }
+      }
+    },
+    "a upright, sunk 0.25": {
+      "eye": {
+        "at": [0.525, 0.97, 2.1],
+        "to": [0.525, -0.3, 0.4]
+      },
+      "things": {
+        "roof": {
+          "at": [0, 5, -0.15]
+        }
+      }
+    },
+    "a upright, sunk 0.5": {
+      "eye": {
+        "at": [0.525, 0.97, 2.35],
+        "to": [0.525, -0.3, 0.4]
+      },
+      "things": {
+        "roof": {
+          "at": [0, 5, 0.1]
+        }
+      }
+    },
+    "a upright, sunk 0.75": {
+      "eye": {
+        "at": [0.525, 0.97, 2.6],
+        "to": [0.525, -0.3, 0.4]
+      },
+      "things": {
+        "roof": {
+          "at": [0, 5, 0.35]
+        }
+      }
+    },
+    "b leaning back 20, sunk 0": {
+      "eye": {
+        "at": [0.525, 0.35, 1.85],
+        "to": [0.525, -0.3, 0.4]
+      },
+      "things": {
+        "roof": {
+          "at": [0, 5, -0.4]
+        },
+        "box": {
+          "tilt": -20
+        }
+      }
+    },
+    "b leaning back 20, sunk 0.75": {
+      "eye": {
+        "at": [0.525, 0.35, 2.6],
+        "to": [0.525, -0.3, 0.4]
+      },
+      "things": {
+        "roof": {
+          "at": [0, 5, 0.35]
+        },
+        "box": {
+          "tilt": -20
+        }
+      }
+    },
+    "b leaning back 20, sunk 1.25": {
+      "eye": {
+        "at": [0.525, 0.35, 3.1],
+        "to": [0.525, -0.3, 0.4]
+      },
+      "things": {
+        "roof": {
+          "at": [0, 5, 0.85]
+        },
+        "box": {
+          "tilt": -20
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ middle, toward us from the place's own plane, up from the floor. In Blender's
 world that is x, -y, z.
 """
 
+import math
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
@@ -26,14 +27,15 @@ def world(spot) -> Vector:
 
 class Eye:
     """Either a set's own eye, level: `x`, `y`, `foot`, `far` as in its art file.
-    Or a free one: `at` a spot, looking `to` another, `far` its focal length."""
+    Or a free one, `far` its focal length, looking `to` a spot: `at` another; or
+    `off` so far, `above` degrees over it and `aside` degrees round to our right."""
 
     def __init__(self, eye: dict, camera: dict | None):
         self.camera = camera or MIDDLE
         self.far = eye["far"]
-        if "at" in eye:
+        if "to" in eye:
             self.x, self.y = MIDDLE["x"], MIDDLE["y"]
-            self.at = world(eye["at"])
+            self.at = world(eye["at"]) if "at" in eye else self._round(eye)
             looks = world(eye["to"]) - self.at
             if looks.length < 1e-6:
                 raise ValueError(f"The eye looks at where it is: {eye}")
@@ -41,7 +43,16 @@ class Eye:
             self.x, self.y = eye["x"], eye["y"]
             self.at = Vector((0, -self.far, eye["foot"] - self.y))
             looks = Vector((0, 1, 0))
+        self.looks = looks.normalized()
         self.seer = self._place(looks)
+
+    @staticmethod
+    def _round(eye: dict) -> Vector:
+        above, aside = math.radians(eye["above"]), math.radians(eye.get("aside", 0))
+        way = Vector(
+            (math.sin(aside) * math.cos(above), -math.cos(aside) * math.cos(above), math.sin(above))
+        )
+        return world(eye["to"]) + way * eye["off"]
 
     def _place(self, looks: Vector):
         data = bpy.data.cameras.new("film")
