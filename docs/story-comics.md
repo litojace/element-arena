@@ -462,6 +462,13 @@ lands: a new motion that leaves the ground adds its height to `aloft`
 off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
 fails without one.
 
+## Coming in from the side
+
+`walkIn: { from, ms, at, how }` brings an actor in from `from` percent of the
+panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
+the pose it holds (dragged by its tail). A thing that rolls in takes
+`motion: { kind: "arrive", at }` (the tram, from the right).
+
 ## Held between two figures
 
 A figure's size follows the panel's height, but two figures stand apart by its

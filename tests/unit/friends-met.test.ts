@@ -42,7 +42,7 @@ describe("Friends met in the story, for the Lobby", () => {
     expect(friendLevel("a", "wombolder")).toBe(0);
     await loadFriendsMet("a", async () => answer(wombolderFirst));
     expect(friendLevel("a", "wombolder")).toBe(1);
-    expect(friendLevel("a", "voltkit")).toBe(0);
+    expect(friendLevel("a", "pangrove")).toBe(0);
     expect(friendLevel("b", "wombolder")).toBe(0);
     expect(friendLevel(undefined, "wombolder")).toBe(0);
   });

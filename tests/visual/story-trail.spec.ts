@@ -636,6 +636,11 @@ test.describe("the story trail with Reduce motion", () => {
   });
 });
 
+/** The brightest channel of the ink that shows where a trail's picture ends
+ *  is 34. The darkest thing painted in the strip read below is 59 on CI: the
+ *  outline of a rooftop's insulator against chapter 7's night storm. */
+const BARE_INK = 45;
+
 test.describe("every trail in a very wide window", () => {
   test.use({ viewport: { width: 3840, height: 1080 } });
   test("its sky reaches the right edge at the far end", async ({
@@ -661,7 +666,7 @@ test.describe("every trail in a very wide window", () => {
       const { data } = decodePng(await page.screenshot({ clip }));
       let ink = 0;
       for (let i = 0; i < data.length; i += 4)
-        if (Math.max(data[i], data[i + 1], data[i + 2]) < 60) ink++;
+        if (Math.max(data[i], data[i + 1], data[i + 2]) <= BARE_INK) ink++;
       expect.soft(ink, `${id}: ink pixels in its sky`).toBe(0);
     }
   });
