@@ -1,0 +1,85 @@
+{
+  "about": "Episode 4, 1:15: straight down on the box sliding over black ice, Shadopus's shape under it, nobody in the picture",
+  "eye": {
+    "at": [0, 6, 900],
+    "to": [0, 0, 0],
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1.6
+  },
+  "air": 0.7,
+  "light": {
+    "aside": -140,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "deep",
+      "shape": "block",
+      "at": [0, 0, -80],
+      "size": [1600, 1600, 4],
+      "color": "#1b2436"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0]
+    },
+    {
+      "name": "shadopus",
+      "shape": "ball",
+      "at": [0, 0, -70],
+      "size": [110, 95, 50],
+      "color": "#4d3ba0"
+    },
+    {
+      "name": "arm 0",
+      "shape": "line",
+      "along": [
+        [20, 10, -22],
+        [70, 50, -20],
+        [120, 60, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    },
+    {
+      "name": "arm 1",
+      "shape": "line",
+      "along": [
+        [-20, 10, -22],
+        [-70, 50, -20],
+        [-120, 60, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    },
+    {
+      "name": "arm 2",
+      "shape": "line",
+      "along": [
+        [20, -10, -22],
+        [70, -50, -20],
+        [110, -80, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    },
+    {
+      "name": "arm 3",
+      "shape": "line",
+      "along": [
+        [-20, -10, -22],
+        [-70, -50, -20],
+        [-110, -80, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    }
+  ]
+}
