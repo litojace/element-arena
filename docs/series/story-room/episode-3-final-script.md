@@ -31,9 +31,12 @@ with more hospitality: a towel, hot cocoa, a birthday hat.
   **Live Wire** snaps out by itself whenever somebody tries to leave. Coilemur is surprised first, then thrilled.
 - **The box is empty and its lid never moves.** It knocks only when Mossloth is right beside it, and only the
   plank on Mossloth's side shudders. Silent while it flies or hangs on the tail.
-- **Clothes: Rainy Day for the three travelers**, because it rains all night ([sheet](looks/episode-3-costumes.webp), the
+- **Clothes: Rainy Day for the three travelers**, because it rains all night. They are
+  dressed when the film opens; nobody puts anything on (or off) in the picture ([sheet](looks/episode-3-costumes.webp), the
   game's own 2.0 skins). **Voltkit:** the yellow "Puddle Jumper" slicker **without its blue rain hat**, so the goggles stay;
-  we tried it and it draws cleanly. **Pyranda:** red coat and duck cap. **Mossloth:** blue coat and leaf cap; the moss
+  we tried it and it draws cleanly. The coat is as
+  yellow as the fur: keep the **blue collar and cuffs** in sight and give it a rim of light from the neon cat, or at 300 px
+  it looks undressed. **Pyranda:** red coat and duck cap. **Mossloth:** blue coat and leaf cap; the moss
   on its back stays bare. **Coilemur: none.** It never goes out, and a hat would take the magnet off its ear.
 - **Leaves.** Mossloth's leaf cap covers the sprout that 2.0 gives it on its head. So the **only** pair of leaves in this
   episode is the clue's, tucked **in the moss on its back**, the film's own prop from episode 1. It is there in every shot **except 1:35–1:50** (the five
@@ -173,7 +176,8 @@ the horizon. One whole second of nothing but rain.
 **CAMERA:** Pitch dark, steady rain, one warm light: the small flame at the tip of Pyranda's tail. Four friends huddle round it, the box in
 Coilemur's lap, Mossloth standing just behind _(no leaves on its back in this scene)_.
 **THE CLUE (the wall alone, 1.5 s):** their shadows on the brick beside them. The four big ones **sway with the
-flame**. Mossloth's wears the leaf cap, smooth, with one curled stem. The **fifth** stands apart, high up, with clear wall all
+flame**. Each keeps its own outline: Voltkit's round ears and
+birthday hat, Pyranda's duck bill, Coilemur's tall ears, Mossloth's smooth leaf cap with one curled stem. The **fifth** stands apart, high up, with clear wall all
 round it: a small **round** body and two leaves standing up from it in an even V. **It
 does not move at all.** Nobody turns round. All five above y 1248.
 **THEN, and only after the wall has gone:** something wet slides along a pipe overhead, and stops. One thick dark

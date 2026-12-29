@@ -226,7 +226,8 @@ Mitt, ice, sucker. The picture fades; the small red flame is the last thing we s
 ## 2:27 · Good morning (11 s)
 
 **ACTION:** White, bright morning. Pyranda wakes with its cheek on the box. **6**. It breathes in to scream… and lets
-the air out again. It pats the bobble hat twice.
+the air out again. It pats the bobble hat twice, then takes
+it back and pulls it on. The box is bare again, as it always was.
 
 > **PYRANDA:** …Good morning.
 
@@ -242,7 +243,7 @@ the two green leaves, lies fine **white chalk dust**. The snail that lives there
 
 ## 2:38 · The end (5 s)
 
-**FREEZE FRAME:** From high up, but tilted enough to read the box's front: four friends and the box with its **6** and its bobble hat, in a ring, laughing at the sandwich.
+**FREEZE FRAME:** From high up, but tilted enough to read the box's front: four friends and the box with its **6**, in a ring, Pyranda in its hat, laughing at the sandwich.
 In the ice under them, white in the frost, the print of one enormous arm: two rows of round rings. It ends at Pyranda's
 mitt. They haven't seen it yet. Mossloth's back, with the leaves and the dust, is in the upper half.
 **ON SCREEN, one at a time:** **Did you see it?** → **Not the arm.** → **PART 5 →**
@@ -339,5 +340,7 @@ Shadopus says nothing in this episode.
 - The lake is the game's Frostbite Lake, made much larger and darker: snowman, pines, lamp posts, dry reeds, the fishing
   hole with its red flag, cracks, bubbles and skate marks are all there today. New to draw: the door, the boat, the ice from
   below.
-- **The box** wears the hat until the end of the episode. Pyranda wears it again in episode 5, if it is cold there.
+- **The hat on the box** is there only from the second knock to the morning. It sits on the back of the lid, never over the
+  number, the label or the rope, and the lid stays shut under it. In episode 5 the box is bare and unchanged.
+- **No chestnut in Pyranda's mitts** in this episode, on purpose: they are for the box. The nuts are in the bag.
 - The chestnut bag stands by the lone door during the race and beside Pyranda at night.
