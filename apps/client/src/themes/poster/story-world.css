@@ -159,6 +159,14 @@
   animation: none;
 }
 
+/* The title stands on the painting, light mist or bright land: an ink rim
+   all round, with its hard drop. */
+:root[data-ui="poster"] .wm-page.is-on-world .rs-title {
+  text-shadow:
+    var(--bare-word-halo),
+    4px 4px 0 var(--ink);
+}
+
 /* A stop's pin: its medallion on a point, the point on the road, with the
    shadow it throws there; its words under its foot. */
 :root[data-ui="poster"] .ww-core .wm-region {

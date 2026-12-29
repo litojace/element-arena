@@ -404,6 +404,7 @@ export function worldMarkup(
 ) {
   const picked = cards.find((c) => c.region.order === view.region) ?? cards[0];
   let body: string;
+  let shown = "";
   if (view.tab === "notebook") body = notebook(cards, view, o);
   else if (view.place === "trail" && picked.status.kind === "open") {
     const stops = trailStops(
@@ -429,10 +430,12 @@ export function worldMarkup(
         ? stopCard(stop, chapter)
         : "";
     body = `<div class="wm-body">${trailMarkup({ stops, picked: chest ? null : stop ? stopId(stop) : null, token: nextStop(stops), chapter, champion: o.champion ?? chapter.leads[0], stop: stopMarkup })}${card}${chestBarMarkup(chapter, picked.status.state, view.stop)}</div>`;
-  } else
+  } else {
+    shown = " is-on-world";
     body = `<div class="wm-body">${worldMap(cards, view)}${regionCardMarkup(picked, o.read)}</div>`;
+  }
   const offline = o.offline
     ? `<p class="wm-offline" role="status">${esc(t("storymap.offline"))}</p>`
     : "";
-  return `<div class="wm-page" data-wm-tab-shown="${view.tab}">${masthead(view, o.leave)}${body}${offline}</div>`;
+  return `<div class="wm-page${shown}" data-wm-tab-shown="${view.tab}">${masthead(view, o.leave)}${body}${offline}</div>`;
 }

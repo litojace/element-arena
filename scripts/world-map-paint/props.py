@@ -22,6 +22,8 @@ class Stage:
         for r in REGIONS:
             self.taken.append((*r.stop, 0.75))
         self.taken += [(*SPIRE, 2.7), (*PLAZA, PLAZA_R), (*VOLCANO, 1.7), (*STAGE, 0.75), (*OLD_FLOOR, 1.35)]
+        # nor over the Plaza's paving, from where we look
+        self.taken += [(PLAZA[0] + dx, PLAZA[1] + dy, 0.8) for dx, dy in ((-0.5, -1.5), (0.7, -1.5), (-0.2, 1.4))]
         # nothing tall in front of the running track and the ball pitch either
         self.taken += [(x, y - d, 0.8) for x, y in (TRACK[:2], PITCH[:2]) for d in (0, 0.9)]
 

@@ -2,7 +2,7 @@
 
 An island in the sea in warm afternoon light, seen from high up at a slant.
 Run it from a work folder:  python <repo>/scripts/world-map-paint/scene.py [scale 1.0] [samples 24]
-Writes beauty.png, mist.png, cloud-<n>.png, spots.json and, as .npy, the
+Writes beauty.png, mist.png, spots.json and, as .npy, the
 normals, object ids and places paint.py's pen reads there.
 """
 import json
@@ -19,7 +19,7 @@ from mathutils import Vector
 
 import kit
 import props
-from clouds import cloud_mesh
+from puffs import puff_mesh
 from land import HALF, Land, fbm, hexc, smooth
 from layout import CORE_H, CORE_W, PLAZA, REGIONS, SPIRE, SPIRE_SCALE
 
@@ -189,17 +189,10 @@ for build in props.LANDS:
 print("lands", len(D.objects), round(time.time() - T0), flush=True)
 
 
-# ------------------------------------------------------------ the clouds
-# Each cloud is a picture of its own (they drift over the map on the screen).
-CLOUDS = [kit.stamp(cloud_mesh(w, h, seed), 60 + 8 * i, -40, 0, 1.0) for i, (w, h, seed) in enumerate(((1.9, 1.0, 3), (1.15, 0.85, 5), (2.4, 0.8, 9), (0.8, 0.6, 14)))]
-for o in CLOUDS:
-    o.hide_render = True
-
-
 # -------------------------------------------- the mist over what is closed
 # One picture of all of it; mist-ids.npy's `10 + region` says whose each puff
 # is. The eighth land's own mist is painted (paint.py).
-wisps = [cloud_mesh(1.0, 0.62, s) for s in (11, 12, 13)]
+wisps = [puff_mesh(1.0, 0.62, s) for s in (11, 12, 13)]
 mist = []
 r = random.Random(21)
 for reg in REGIONS[:7]:
@@ -281,32 +274,6 @@ for o in solids:
     o.is_holdout = False
 R.film_transparent, R.image_settings.color_mode = False, "RGB"
 print("mist", round(time.time() - T0), flush=True)
-
-
-def cloud_pictures():
-    """Each cloud alone, through the same camera under the same sun."""
-    everything = [o for o in sc.objects if o.type in ("MESH", "CURVE")]
-    hidden = {o: o.hide_render for o in everything}
-    for o in everything:
-        o.hide_render = True
-    keep = eye.location.copy(), cam.ortho_scale, cam.shift_x, cam.shift_y, R.resolution_x, R.resolution_y
-    cam.shift_x = cam.shift_y = 0
-    R.film_transparent, R.image_settings.color_mode = True, "RGBA"
-    for i, o in enumerate(CLOUDS):
-        o.hide_render = False
-        cam.ortho_scale = 7.0
-        R.resolution_x, R.resolution_y = int(7 * PX), int(3.6 * PX)
-        eye.location = o.location + Vector((0, 0, 0.5)) + Vector((0, -math.cos(elev), math.sin(elev))) * dist
-        R.filepath = f"{HERE}/cloud-{i}.png"
-        bpy.ops.render.render(write_still=True)
-        o.hide_render = True
-    eye.location, cam.ortho_scale, cam.shift_x, cam.shift_y, R.resolution_x, R.resolution_y = keep
-    R.film_transparent, R.image_settings.color_mode = False, "RGB"
-    for o, was in hidden.items():
-        o.hide_render = was
-
-
-cloud_pictures()
 
 
 # --------------------------------------------- what the pen needs to know

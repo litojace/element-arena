@@ -158,6 +158,13 @@ battle canvas, which no look touches) and the frame-rate profiles
     (`themes/poster/story-card.css`, one endless rule). It pauses while the
     Lobby is hidden whole (`is-away`); Reduce motion and Low graphics hold
     it lit. `tests/visual/story-intro.spec.ts`; docs/story-introduction.md.
+  - **The story's painted world (29 Dec 2026):** part of the owner's brief
+    for the map. While it shows, clouds and their shadows drift, the water
+    glints, smoke rises and the eighth land's mist moves, each fading in and
+    out, only transform and opacity (`themes/poster/story-world.css`, one
+    endless rule). Reduce motion and Low graphics hold it still
+    (`.is-still`), and it leaves the page with the map.
+    docs/story-world-map.md.
   - **The Shop's pet, by the owner's leave (5 Dec 2026):** "trong shop pet
     cứng đờ ... ko cử động được sinh động như ở ngoài plaza". The Pets
     tab's stage pet moves part by part for as long as the stage shows:

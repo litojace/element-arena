@@ -1,4 +1,4 @@
-"""Cotton clouds: what drifts over the map, and the puffs over a closed land."""
+"""The puffs of cotton mist over a closed land."""
 import random
 
 import bpy
@@ -10,7 +10,7 @@ import kit
 D = bpy.data
 
 
-def cloud_mesh(w, h, seed):
+def puff_mesh(w, h, seed):
     """Balls heaped on a flat foot along `w`, melted into one soft body."""
     r = random.Random(seed)
     bm = bmesh.new()
@@ -28,11 +28,11 @@ def cloud_mesh(w, h, seed):
     m = o.modifiers.new("r", "REMESH")
     m.mode, m.voxel_size, m.use_smooth_shade = "VOXEL", 0.05, True
     s = o.modifiers.new("s", "SMOOTH")
-    s.iterations, s.factor = 5, 0.5
+    s.iterations, s.factor = 9, 0.5
     tx = D.textures.new("c", "CLOUDS")
     tx.noise_scale, tx.noise_depth = 0.35 * h + 0.1, 3
     d = o.modifiers.new("d", "DISPLACE")
-    d.texture, d.strength, d.mid_level = tx, h * 0.22, 0.4
+    d.texture, d.strength, d.mid_level = tx, h * 0.07, 0.4
     e = o.modifiers.new("e", "SMOOTH")
     e.iterations, e.factor = 2, 0.5
     dg = bpy.context.evaluated_depsgraph_get()

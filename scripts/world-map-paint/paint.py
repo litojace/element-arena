@@ -229,26 +229,42 @@ print("mist", flush=True)
 
 
 # ----------------------------------------------------- what moves on top
+CLOUDS = ((215, 92, 3), (140, 74, 6), (262, 82, 9), (100, 52, 13))  # width, height, seed
+
+
 def cloud(n):
-    """One cloud, its warm top and blue foot, and the shadow it throws."""
-    q = np.asarray(Image.open(f"cloud-{n}.png").convert("RGBA")).astype(F) / 255
-    a = q[..., 3]
-    lum = blur(q[..., :3].mean(-1), 1.6 * K)
-    lo, hi = np.percentile(lum[a > 0.9], (4, 97))
-    c = ramp((lum - lo) / (hi - lo), (0, 0.4, 0.75, 1), ("#a9b4e0", "#d3d3ee", "#fbf0ee", "#fffcf2"))
-    rim = stroke(jump(a, lambda p, s: np.abs(p - s)) > 0.4, 1.3 * K) * 0.45
-    c = mix(c, hx("#7f8cc0"), rim)
-    ys, xs = np.nonzero(a > 0.02)
-    pad = int(3 * K)
-    box = (slice(max(0, ys.min() - pad), ys.max() + pad), slice(max(0, xs.min() - pad), xs.max() + pad))
-    c, a = c[box], np.maximum(a, rim * 0.6)[box]
-    h, w = a.shape
-    size = (round(w / K), round(h / K))
-    save(c, a, f"{OUT}cloud-{n}.webp", 84, size)
-    s = np.pad(cv2.resize(a, (w // 3, h // 4)), int(16 * K))
-    s = blur(s, 5 * K)
-    save(np.broadcast_to(hx("#16305c"), (*s.shape, 3)), s * 0.34, f"{OUT}shadow-{n}.webp", 60)
-    return [round(w / W * 100, 3), round(h / W * 100, 3)]
+    """Heaps of round billows on a soft flat foot, lit from the upper left,
+    and the shadow it throws. Painted at twice its size, saved at half."""
+    w, h, seed = CLOUDS[n][0] * 2, CLOUDS[n][1] * 2, CLOUDS[n][2]
+    r = np.random.default_rng(seed)
+    pad = 24
+    box = (h + 2 * pad, w + 2 * pad)
+    y, x = np.mgrid[0:box[0], 0:box[1]].astype(F)
+    wob = fbm(box, 9, seed, 4)
+    x, y = x + (wob - 0.5) * 22, y + (fbm(box, 9, seed + 1, 4) - 0.5) * 18
+    heaps = np.linspace(0.12, 0.88, max(5, round(w / h * 2.6)))
+    tops = [(0.36 + 0.60 * np.sin(np.pi * q) ** 0.9) * r.uniform(0.70, 1.0) for q in heaps]
+    col, alpha = np.broadcast_to(hx("#eef0fa"), (*box, 3)), np.zeros(box, F)
+    for back in (0.0, 0.34, 0.62):  # far billows first, low ones in front
+        for q, top in sorted(zip(heaps, tops), key=lambda k: -k[1]):
+            for side in (-1, 1):
+                rad = h * (0.10 + 0.27 * top) * r.uniform(0.85, 1.15) * (1 - 0.2 * back)
+                cx = pad + w * q + side * rad * r.uniform(0.35, 0.75) + (back - 0.3) * r.uniform(-0.2, 0.2) * h
+                cx = np.clip(cx, pad + rad, pad + w - rad)
+                cy = pad + h - max(rad * 0.75, h * top * (1 - back) - rad)
+                nx, ny = (x - cx) / rad, (y - cy) / rad
+                d = np.hypot(nx, ny)
+                a = smooth(1.03, 0.90, d)
+                light = 0.60 - 0.30 * nx - 0.42 * ny + (wob - 0.5) * 0.35 - 0.26 * back * (y - pad) / h
+                shade = ramp(light, (0.05, 0.35, 0.62, 0.9), ("#a3b3de", "#cdd4f0", "#f3eff6", "#fffdf6"))
+                col, alpha = mix(col, shade, a), np.maximum(alpha, a)
+    col = mix(col, blur(col, 7), np.full(box, 0.6, F))  # one soft body, not a bunch of balls
+    alpha = alpha * smooth(pad + h + 4, pad + h - h * 0.16, y)  # its foot thins into the air
+    save(col, alpha, f"{OUT}cloud-{n}.webp", 84, (box[1] // 2, box[0] // 2))
+    s = blur(cv2.resize(alpha, (box[1] // 4, box[0] // 6)), 1)
+    s = blur(np.pad(s, 12), 5)
+    save(np.broadcast_to(hx("#16305c"), (*s.shape, 3)), s * 0.42, f"{OUT}shadow-{n}.webp", 60)
+    return [round(box[1] / 2 / 2640 * 100, 3), round(box[0] / 2 / 2640 * 100, 3)]
 
 
 def smoke():
@@ -267,7 +283,7 @@ def glint():
     save(np.ones((n, n, 3), F), a.astype(F), OUT + "glint.webp", 90)
 
 
-places["clouds"] = [cloud(n) for n in range(4)]
+places["clouds"] = [cloud(n) for n in range(len(CLOUDS))]
 smoke()
 glint()
 places["smoke"] = {"peaks": seen_at(9.9, 2.9, 2.6), "coilworks": seen_at(9.74, -2.66, 2.2)}

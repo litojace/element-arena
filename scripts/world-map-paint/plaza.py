@@ -141,5 +141,5 @@ def town(st):
     for kind, dx, dy, turn in (("blue", -0.98, 1.72, 0.35), ("green", -1.72, 2.0, 0.5), ("plum", 1.22, 1.45, -0.4), ("red", 2.02, 1.42, -0.3),
                                ("gold", -2.35, 0.25, 0.0), ("red", 1.45, -1.3, -0.45), ("gold", 0.62, 2.1, 0.0)):
         st.put(kinds[kind], x + dx, y + dy, 1.0, turn, room=0.42)
-    for col, dx, dy, turn in (("#e0524a", 1.42, 0.62, -0.4), ("#3f7fd0", 1.0, -1.05, -0.3), ("#4fa860", -1.42, 0.95, 0.3)):
+    for col, dx, dy, turn in (("#3f7fd0", 1.0, -1.05, -0.3), ("#4fa860", -1.42, 0.95, 0.3)):
         st.put(stall(col), x + dx, y + dy, 0.95, turn, room=0.3)
