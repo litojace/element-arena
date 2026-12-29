@@ -1126,6 +1126,15 @@ export const shop = {
   "shop.pet.pet-sproutling-first-note": "First Note",
   "shop.pet.pet-sproutling-first-note.text":
     "A fork of twigs, a coat of new leaves and a tune stuck in its head.",
+  "shop.pet.pet-sproutling-tiny-climber": "Tiny Climber",
+  "shop.pet.pet-sproutling-tiny-climber.text":
+    "A climbing hat, a backpack and a coil of rope bigger than the climber. Clear floor 20 of the Spire and it's yours",
+  "shop.pet.pet-quillpup-tiny-climber": "Tiny Climber",
+  "shop.pet.pet-quillpup-tiny-climber.text":
+    "A climbing hat, a backpack and a coil of rope bigger than the climber. Clear floor 20 of the Spire and it's yours",
+  "shop.pet.pet-shellkin-tiny-climber": "Tiny Climber",
+  "shop.pet.pet-shellkin-tiny-climber.text":
+    "A climbing hat, a backpack and a coil of rope bigger than the climber. Clear floor 20 of the Spire and it's yours",
   "shop.pet.pet-sproutling-firefly": "Firefly Night",
   "shop.pet.pet-sproutling-firefly.text": "Glows softly after sundown.",
   "shop.pet.pet-sproutling-grove": "Ancient Grove",
@@ -1336,6 +1345,24 @@ export const shop = {
   "shop.reward.octave-entrance": "Octave entrance",
   "shop.reward.octave-entrance.text":
     "Eight tree stumps rise like stairs, a seed hops up them note by note, and the last one sprouts. Finish the story, and it plays you in",
+  "shop.reward.spire-stairwell-frame": "Stairwell frame",
+  "shop.reward.spire-stairwell-frame.text":
+    "Stone steps wind round your picture, with one violet lamp left on in the corner. Clear floor 10 of the Spire and it's yours",
+  "shop.reward.spire-going-up-entrance": "Going Up entrance",
+  "shop.reward.spire-going-up-entrance.text":
+    "An old brass elevator creaks up on its cable, goes ding, and slides its gate open for you. Clear floor 30 of the Spire and it's yours",
+  "shop.reward.spire-rooftop-aura": "Rooftop aura",
+  "shop.reward.spire-rooftop-aura.text":
+    "You stand on top of a round tower, and a little bird naps on the battlements. Clear floor 40 of the Spire and it's yours",
+  "shop.reward.spire-honor-guard-victory": "Guard of Honor",
+  "shop.reward.spire-honor-guard-victory.text":
+    "Two rows of empty armor raise their swords to you, and one of them drops its helmet. Clear floor 50 of the Spire and it's yours",
+  "shop.reward.spire-top-floor-frame": "Top Floor frame",
+  "shop.reward.spire-top-floor-frame.text":
+    "Marble steps, gold rails and every window lit: the good end of the stairwell. Clear floor 60 of the Spire and it's yours",
+  "shop.reward.spire-summit-victory": "The Summit",
+  "shop.reward.spire-summit-victory.text":
+    "A seven-story lighthouse lights up floor by floor, then sweeps its beam across the sky. Clear floor 70 of the Spire and it's yours",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

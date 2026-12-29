@@ -3,11 +3,16 @@
  * (boss-prismell-rig.ts), posed by the comic's data instead of a fight.
  */
 import type { AnimationState } from "../../../animation/controller";
-import { prismellRestCue, type PrismellPose } from "../../../boss-prismell";
+import {
+  prismellRestCue,
+  type PrismellPose,
+  PRISMELL_SCALE,
+} from "../../../boss-prismell";
 import { paintPrismell, readyAtlas } from "../../../boss-prismell-rig";
 import { ANGLE } from "../comic-actors";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
 import type { ComicRig, RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
 /** Of its size in the raid: all of it, antennae and glow, in one cell. */
@@ -82,7 +87,7 @@ export async function preparePrismell(): Promise<RigMaker> {
     const move = new TriggeredMove();
     let hidden: number | undefined;
     let last = 0;
-    return {
+    const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, LASTS[state] ?? ms),
       render({ order, held, mood }, x, y, now, scale, alpha) {
         const doing = move.at(now, held);
@@ -120,5 +125,6 @@ export async function preparePrismell(): Promise<RigMaker> {
       // Its images leave with their layer (boss-prismell-rig.ts).
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, "prismatail", SIZE * PRISMELL_SCALE);
   };
 }

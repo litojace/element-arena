@@ -189,6 +189,7 @@ export const fighters = {
   "fighters.item.founderReward": "Founder pack · thank you!",
   "fighters.item.partyReward": "Won with friends",
   "fighters.item.storyReward": "Story mode prize",
+  "fighters.item.spireReward": "Won in the Spire",
 
   "fighters.stage.label": "Try-on stage",
   "fighters.stage.yourPortrait": "Your portrait",

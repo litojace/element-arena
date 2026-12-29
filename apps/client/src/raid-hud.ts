@@ -23,6 +23,12 @@ import {
   spireWaveLabel,
 } from "./spire-battle";
 import { setHudText } from "./hud-dom";
+import {
+  tryMark,
+  tryMarkLabel,
+  tryState,
+  type TryState,
+} from "./spire/second-try";
 import { keeperCount, keeperCue, keeperTitle } from "./story/keeper-phase";
 import { stageLabel } from "./story/stage-label";
 import {
@@ -102,6 +108,8 @@ export interface RaidHudView {
     wave?: number;
     waves?: number;
     label?: string;
+    /** The climb's second try: waiting or spent (none in a story stage). */
+    secondTry?: TryState;
   };
 }
 
@@ -192,7 +200,7 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
     // The Spire's boss floor: the raid's boss bar, the floor and its clock.
     ...(climb
       ? {
-          key: `spire|boss|${r.boss}|${twins.map((t) => t.id).join(",")}`,
+          key: `spire|boss|${climb.secondTry ? "try|" : ""}${r.boss}|${twins.map((t) => t.id).join(",")}`,
           cue:
             climb.clearedAt !== undefined
               ? spireCue(state)
@@ -201,6 +209,7 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
           spire: {
             line: `Floor ${climb.floor} · Phase ${r.phase}/3`,
             bar: "boss" as const,
+            secondTry: tryState(climb.secondTry),
           },
         }
       : {}),
@@ -241,7 +250,7 @@ export function spireHudView(state: Snapshot, me: Fighter): RaidHudView {
       ? 100
       : spireFloorProgress(state);
   return {
-    key: `spire|${s.kind}|${boss ? "elite" : `floor|${s.waves}`}`,
+    key: `spire|${s.secondTry ? "try|" : ""}${s.kind}|${boss ? "elite" : `floor|${s.waves}`}`,
     stormTwins: false,
     title: story
       ? storyTitle(story, state, me)
@@ -258,9 +267,14 @@ export function spireHudView(state: Snapshot, me: Fighter): RaidHudView {
     elapsed: time(Math.max(0, s.limit - r.elapsed)),
     twins: [],
     spire: boss
-      ? { line: spireHudLine(state), bar: "elite" }
+      ? {
+          line: spireHudLine(state),
+          bar: "elite",
+          secondTry: tryState(s.secondTry),
+        }
       : {
           line: spireHudLine(state),
+          secondTry: tryState(s.secondTry),
           bar: "floor",
           wave: Math.min(s.waves, Math.max(1, s.wave)),
           waves: s.waves,
@@ -294,7 +308,7 @@ function skeleton(view: RaidHudView) {
           `<span class="raid-health-mark spire-wave-mark" style="left:${(((i + 1) / spire.waves!) * 100).toFixed(3)}%" aria-hidden="true" data-hud="wave${i}"></span>`,
       ).join("")
     : "";
-  return `<div class="raid-boss-heading"><b data-hud="title"></b><span class="raid-boss-phase" data-hud="phase"></span></div>${twins}<div class="raid-boss-health${floor ? " is-spire-floor" : view.count ? " is-story-count" : ""}" role="progressbar" aria-label="${bar}" aria-valuemin="0" aria-valuemax="100" data-hud="health"><i class="raid-boss-trail" data-hud="trail"></i><i class="raid-boss-fill" data-hud="fill"></i>${waveMarks}${fills || (spire && spire.bar !== "boss") ? "" : MARKS.map((mark, i) => `<span class="raid-health-mark" style="left:${mark}%" aria-hidden="true" data-hud="mark${i}"></span>`).join("")}<span class="raid-boss-pct" aria-hidden="true" data-hud="pct"></span></div><div class="raid-stagger"${view.stormTwins || fills ? " hidden" : ""}><i data-hud="stagger"></i><span data-hud="stagger-label"></span></div><div class="raid-status-row"><p class="raid-callout" role="status" data-hud="cue"></p><div class="raid-elapsed" role="timer" aria-label="${spire ? "Time left on this floor" : escape(t("raid.hud.elapsed"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><b data-hud="elapsed"></b></div></div>`;
+  return `<div class="raid-boss-heading">${spire?.secondTry ? tryMark() : ""}<b data-hud="title"></b><span class="raid-boss-phase" data-hud="phase"></span></div>${twins}<div class="raid-boss-health${floor ? " is-spire-floor" : view.count ? " is-story-count" : ""}" role="progressbar" aria-label="${bar}" aria-valuemin="0" aria-valuemax="100" data-hud="health"><i class="raid-boss-trail" data-hud="trail"></i><i class="raid-boss-fill" data-hud="fill"></i>${waveMarks}${fills || (spire && spire.bar !== "boss") ? "" : MARKS.map((mark, i) => `<span class="raid-health-mark" style="left:${mark}%" aria-hidden="true" data-hud="mark${i}"></span>`).join("")}<span class="raid-boss-pct" aria-hidden="true" data-hud="pct"></span></div><div class="raid-stagger"${view.stormTwins || fills ? " hidden" : ""}><i data-hud="stagger"></i><span data-hud="stagger-label"></span></div><div class="raid-status-row"><p class="raid-callout" role="status" data-hud="cue"></p><div class="raid-elapsed" role="timer" aria-label="${spire ? "Time left on this floor" : escape(t("raid.hud.elapsed"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><b data-hud="elapsed"></b></div></div>`;
 }
 
 interface Mounted {
@@ -409,6 +423,11 @@ export function paintRaidHud(hud: HTMLElement, view: RaidHudView): boolean {
   write(m, "cue", "text", view.cue);
   write(m, "cue", "title", view.cue);
   write(m, "elapsed", "text", view.elapsed);
+  const secondTry = view.spire?.secondTry;
+  if (secondTry) {
+    write(m, "try", "data-try", secondTry);
+    write(m, "try", "aria-label", tryMarkLabel(secondTry));
+  }
   return rebuild;
 }
 

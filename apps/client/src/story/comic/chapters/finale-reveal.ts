@@ -613,7 +613,7 @@ export const FINALE_REVEAL: Comic = {
               who: "auralynx",
               pose: "sit",
               facing: "left",
-              spot: { x: 63, bottom: HALL_ROW.near, height: 52 },
+              spot: { x: 61, bottom: HALL_ROW.near, height: 52 },
             },
           ],
           sounds: [

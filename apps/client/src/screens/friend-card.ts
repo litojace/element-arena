@@ -38,6 +38,7 @@ export type FriendCardPerson = Pick<
   | "avatar"
   | "look"
   | "raidClears"
+  | "spireFloor"
 >;
 
 /** A server that doesn't send the matches that count for mastery yet: no
@@ -80,6 +81,7 @@ export function friendCardData(
     clears: f.raidClears as Partial<Record<RaidBossId, number>> | undefined,
     progress,
     raids: { clears, totalClears: clears } as unknown as RaidProgress,
+    spireFloor: f.spireFloor,
     stamps,
     nameStatus: null,
     canDelete: false,

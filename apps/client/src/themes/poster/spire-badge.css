@@ -1,0 +1,58 @@
+/* The highest Spire floor (spire/badge.ts): the tower and the number in the
+   Spire's own violet. On a player card it is one of the card's tags; in the
+   Lobby, an ink block the height of the rank beside it. */
+:root[data-ui="poster"] .spire-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--mode-spire);
+}
+:root[data-ui="poster"] .spire-badge[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .spire-badge svg {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  color: inherit;
+  stroke-width: 2.2;
+}
+:root[data-ui="poster"] .spire-badge b {
+  font-weight: inherit;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-name-tags > .spire-badge {
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  background: var(--ink);
+  font: 800 calc(12px * var(--text-scale, 1)) / 1 var(--font-body);
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer .lobby-name-tags > .spire-badge {
+    height: 18px;
+    padding: 0 7px;
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+}
+/* Element, rank, Spire and a win streak don't fit between the menu and PLAY
+   on a small phone: the element keeps its icon, and its word stays for
+   screen readers (the name above is in the element's color too). */
+@media (max-height: 500px) and (max-width: 760px) {
+  :root[data-ui="poster"]
+    .lobby-layer
+    .lobby-name-tags.is-full
+    > .element-pill[style*="--el"] {
+    gap: 0;
+    padding: 0 3px;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  :root[data-ui="poster"]
+    .lobby-layer
+    .lobby-name-tags.is-full
+    > .element-pill[style*="--el"]
+    svg {
+    margin-right: 0;
+  }
+}

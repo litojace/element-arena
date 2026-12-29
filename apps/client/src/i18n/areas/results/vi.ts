@@ -65,6 +65,7 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "Hào quang",
   "results.slot.entrance": "Ra sân",
   "results.slot.victory": "Kết màn",
+  "results.slot.pet-look": "Đồ cho pet",
   "results.slot.coins": "Xu",
   "results.slot.shards": "Mảnh Hư Không",
   "results.reveal.bossRaids": "Raid boss",

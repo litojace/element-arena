@@ -673,7 +673,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "虹色クリスタルのフレーム",
   "raid.reward.halo-aura": "ヘイローオーラ",
   "raid.reward.halo-aura.description":
-    "水晶の殻のちびカタツムリが足元をぐるり。通ったあとは虹",
+    "ミラーボールの殻のちびカタツムリが足元をぐるり。通ったあとは虹",
   "raid.reward.rainbow-fan": "レインボーファン",
   "raid.reward.rainbow-fan.description":
     "虹色クリスタルのかけらの扇が背中に咲く",
@@ -719,7 +719,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "真珠付きのサンゴのフレーム",
   "raid.reward.tidal-aura": "タイダルオーラ",
   "raid.reward.tidal-aura.description":
-    "泡が支える輪っかの小川を、赤ちゃんウーパールーパー2匹がすいすい",
+    "泡が支える輪っかの小川を、砂のお城を背負った赤ちゃんガニ2匹がすいすい",
   "raid.reward.splashdown": "スプラッシュダウン",
   "raid.reward.splashdown.description":
     "背中で波が立ち上がり、しぶきとなって砕ける",
@@ -764,7 +764,7 @@ const lines: Lines<typeof raidData> = {
     "キミ専用のふかふか星クッション。先客は眠るひつじ3匹",
   "raid.reward.sweet-dreams": "いい夢見てね",
   "raid.reward.sweet-dreams.description":
-    "小さな夢のバクが、後ろで星の雲に乗ってすやすや",
+    "ねむねむな小さいお月さまが、後ろで星の雲に乗ってすやすや",
   "raid.reward.sweet-dreams.goal":
     "偉業：夢を解いて、ルーンミスも時間切れもなしでクリア",
   "raid.reward.daydream-dash": "白昼夢ダッシュ",

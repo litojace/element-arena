@@ -4,18 +4,17 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "Spire",
+  "spire.badge": "Spire 최고 층: {floor}층",
   "spire.kicker": "Spire · {floor}층",
   "spire.floorTitle": "{floor}층 · {name}",
   "spire.solo": "솔로",
   "spire.climbers": "{n}명 등반",
   "spire.listSep": ", ",
-  "spire.card.clearFirst": "먼저 {boss} 클리어",
   "spire.card.floor": "{floor}층",
   "spire.card.new": "NEW",
   "spire.card.line": "{floor}층 · 체크포인트 {checkpoint}",
-  "spire.card.lineLocked": "에코 웨이브, 엘리트, 각성 보스",
+  "spire.card.lineGate": "1~{top}층은 누구나 도전 가능",
   "spire.card.label": "Spire, {floor}층, 체크포인트 {checkpoint}",
-  "spire.card.labelLocked": "Spire, 잠김: 먼저 {boss} 클리어",
   "spire.card.floors": "{n}층",
   "spire.card.foot": "등반 · 축복 · 보상",
   "spire.tab.climb": "등반",
@@ -33,7 +32,8 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "솔로로 오르려면 파티에서 나가요",
   "spire.start.climbFrom": "{floor}층부터 등반",
   "spire.start.party": "파티 등반 시작",
-  "spire.start.locked": "{boss} 레이드를 한 번 클리어하면 Spire가 열려요.",
+  "spire.start.gate":
+    "1~{top}층은 누구나 가능 · {boss} 레이드를 클리어하면 {next}층이 열려요",
   "spire.start.inRoom": "먼저 지금 방에서 나가요.",
   "spire.start.notLeader": "등반은 파티장이 시작해요.",
   "spire.start.whereElite":
@@ -55,6 +55,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "클리어",
   "spire.state.conquerFirst": "먼저 {zone}구역 정복",
   "spire.state.raidFirst": "먼저 이 보스의 레이드 클리어",
+  "spire.state.gate": "먼저 {boss} 클리어",
   "spire.state.next": "다음",
   "spire.state.floorFirst": "먼저 {floor}층 클리어",
   "spire.state.nextToClimb": "다음에 오를 층",
@@ -164,6 +165,19 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "이 전투엔 자가 부활이 없어요: 조심해서 피해요.",
   "spire.brief.reviveAlly": "쓰러진 팀원 옆에 서면 부활시킬 수 있어요.",
   "spire.brief.reviveFloor": "층마다 자가 부활 1번.",
+  "spire.again.title": "한 번 더!",
+  "spire.again.down": "모두 쓰러졌어요. {floor}층을 처음부터 다시 해요.",
+  "spire.again.time": "시간이 다 됐어요. {floor}층을 처음부터 다시 해요.",
+  "spire.again.only": "이번 등반에서 딱 한 번뿐이에요. 제대로 보여줘요!",
+  "spire.again.stamp": "사용함",
+  "spire.again.markReady": "재도전 1회 남음",
+  "spire.again.markUsed": "재도전 사용함",
+  "spire.brief.secondTry":
+    "등반마다 재도전은 한 번: 처음 진 층을 축복 그대로 다시 시작해요.",
+  "spire.brief.secondTryRestart":
+    "또 지면 등반이 끝나고, 다음엔 {floor}층부터 시작해요.",
+  "spire.brief.secondTryUsed":
+    "재도전을 이미 썼어요. 여기서 지면 등반이 끝나요.",
   "spire.brief.defeatEnds": "패배하면 등반이 끝나요.",
   "spire.brief.defeatRestart":
     "패배하면 등반이 끝나요. 다시 {floor}층부터 시작해요.",
@@ -205,6 +219,9 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "{zone}구역 정복 — Spire는 이제 내 거!",
   "spire.end.conquered": "{zone}구역 정복!",
   "spire.end.cleared": "{floor}층 클리어!",
+  "spire.end.gate":
+    "함께 오르는 모두가 {boss} 레이드를 클리어하면 {next}층이 열려요.",
+  "spire.end.gateButton": "{boss} 도전",
   "spire.end.bossHeld": "{floor}층에서 {boss}에게 막혔어요",
   "spire.end.echoesHeld": "{floor}층에서 에코에게 막혔어요",
   "spire.end.saving": "층 저장 중…",

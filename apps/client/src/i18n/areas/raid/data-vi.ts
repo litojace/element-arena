@@ -688,7 +688,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "Khung avatar pha lê cầu vồng",
   "raid.reward.halo-aura": "Hào quang Vầng Sáng",
   "raid.reward.halo-aura.description":
-    "Bé ốc sên vỏ pha lê bò quanh bạn, đi tới đâu cầu vồng tới đó",
+    "Bé ốc sên vỏ quả cầu disco bò quanh bạn, đi tới đâu cầu vồng tới đó",
   "raid.reward.rainbow-fan": "Quạt Cầu Vồng",
   "raid.reward.rainbow-fan.description":
     "Một chiếc quạt mảnh pha lê cầu vồng nở sau lưng bạn",
@@ -737,7 +737,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "Khung avatar san hô có viên ngọc trai",
   "raid.reward.tidal-aura": "Hào quang Thủy Triều",
   "raid.reward.tidal-aura.description":
-    "Hai bé kỳ giông axolotl lướt trên dòng suối tròn được bong bóng nâng lên",
+    "Hai bé cua cõng lâu đài cát lướt trên dòng suối tròn được bong bóng nâng lên",
   "raid.reward.splashdown": "Sóng Ập",
   "raid.reward.splashdown.description":
     "Con sóng dâng lên rồi vỡ tung bọt nước sau lưng bạn",
@@ -787,7 +787,7 @@ const lines: Lines<typeof raidData> = {
     "Đệm bông hình sao của riêng bạn, mà ba bé cừu đã chiếm chỗ ngủ mất rồi",
   "raid.reward.sweet-dreams": "Mơ Đẹp Nha",
   "raid.reward.sweet-dreams.description":
-    "Một bé baku mộng mơ ngủ ngon trên đám mây đầy sao sau lưng bạn",
+    "Bé trăng khuyết đội mũ ngủ khò khò trên đám mây đầy sao sau lưng bạn",
   "raid.reward.sweet-dreams.goal":
     "Kỳ tích: giải một giấc mơ và hạ boss mà không sai rune hay hết giờ",
   "raid.reward.daydream-dash": "Nước Rút Mơ Màng",
