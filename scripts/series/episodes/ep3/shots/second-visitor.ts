@@ -83,7 +83,7 @@ const WITH_BADGE: CoilTail = {
     [52, -56, 10],
     [54, -78, 9.6],
   ],
-  turns: 9,
+  turns: 7,
 };
 /** Seen from behind, on our side of its body. */
 export const FROM_BEHIND: CoilTail = {
@@ -94,7 +94,7 @@ export const FROM_BEHIND: CoilTail = {
     [50, -4, 10],
     [66, -14, 9.6],
   ],
-  turns: 7,
+  turns: 5,
 };
 /** Out to the pipe, all of its pull in its tip. */
 export const PULLS_KEYS: CoilTail = {
@@ -106,7 +106,7 @@ export const PULLS_KEYS: CoilTail = {
     [-78, -26, 10],
     [-92, -22, 9.6],
   ],
-  turns: 9,
+  turns: 6,
 };
 const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
   ...{ id: "coilemur", facing: "down", without: ["tail"] },

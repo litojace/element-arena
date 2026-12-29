@@ -20,6 +20,7 @@ import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { CM } from "../../ep2/kitchen/surfaces";
 import type { DrawsOn } from "../cast/roof-actors";
 import { onSheet } from "./on-sheet";
+import { lastRingAt, WOUND_FROM } from "./tail-winding";
 
 const INK = "#2c2a42",
   STEEL = mixHex("#d3d9e6", "#fff7e9", 0.15),
@@ -27,8 +28,6 @@ const INK = "#2c2a42",
   COPPER_DEEP = mixHex(COPPER, INK, 0.3),
   GLOW = "#ffd84a",
   WHITE_HOT = "#fffdf0";
-/** Its rings go from here to there along it, 1 its tip. */
-const WOUND = { from: 0.13, to: 0.9 } as const;
 const TURNS = 8;
 const OUTLINE = 1.7;
 
@@ -40,6 +39,8 @@ export interface CoilTail {
   /** From its root, in the body's own art units: to the picture's right, down,
    *  and half as wide as it is. */
   spine: Spine;
+  /** Rings; about one for every 1.4 of its half width, or their copper runs
+   *  together. */
   turns?: number;
   /** Its spark, between two spots; none for a tail at rest. */
   spark?: readonly [readonly [number, number], readonly [number, number]];
@@ -57,7 +58,7 @@ export const CURLED: CoilTail = {
     [70, -52, 9.8],
     [72, -32, 9.6],
   ],
-  turns: 9,
+  turns: 8,
 };
 function drawSpark(
   c: CanvasRenderingContext2D,
@@ -147,7 +148,7 @@ export function drawCoil(
   const [{ half }] = alongSpine(spine, 1, [1, 1]),
     shape = new Path2D(ribbon(spine)),
     rings = new Path2D(
-      bars(alongSpine(spine, turns, [WOUND.from, WOUND.to]), 0.5),
+      bars(alongSpine(spine, turns, [WOUND_FROM, lastRingAt(spine)]), 0.5),
     );
   c.save();
   c.lineCap = c.lineJoin = "round";

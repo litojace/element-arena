@@ -20,14 +20,17 @@ const Y = 0;
 /** They sleep on where the night left them. */
 const asleep = (ready: RoofThings) => ASLEEP_ON_TAIL.staged(ready);
 const BOX_PLACE = { x: 5.66, y: 1.55 } as const;
-/** Awake at last, right behind the box: it kept watch all night. */
+/** Awake at last, up from its place at the blanket's end: it kept watch all
+ *  night. Clear of the sleepers, so that all four faces show. */
 const onGuard = (look: Partial<Actor>): Actor => ({
   ...{ id: "pyranda", facing: "down", tail: TAILS.stiff, layer: 3 },
-  at: { x: 6.3, y: BOX_PLACE.y - 0.35, up: 0 },
+  at: { x: 7.28, y: 0.5, up: 0 },
   ...look,
 });
 /** The place by the bricks where all have stood up. */
 const QUILT = foldedQuilt({ x: 8.35, y: -0.75, up: 0 });
+/** The 7 and all four of them: one steady camera, from the find to the line. */
+const FOUR_AND_BOX = facing(6.23, 2.9, { y: BOX_PLACE.y, horizon: 470 });
 const box = (x: number, y: number) => ({
   ...{ x, y, up: 0 },
   seen: { view: { turn: -18, above: 7 } },
@@ -44,20 +47,22 @@ const SHAKEN: CoilTail = {
     [94, -8, 9.8],
     [106, -20, 9.4],
   ],
-  turns: 9,
+  turns: 8,
 };
-/** Straight up from behind its back, like an exclamation point. */
+/** Straight up from behind its back in a soft S, its end curled over. */
 const BOLT_UPRIGHT: CoilTail = {
   spine: [
     [0, 0, 8],
     [40, 2, 9.2],
-    [68, -12, 9.8],
-    [76, -44, 10],
-    [76, -84, 10],
-    [76, -124, 10],
-    [76, -160, 9.6],
+    [70, -10, 9.8],
+    [84, -40, 10],
+    [78, -74, 10],
+    [68, -106, 10],
+    [76, -138, 10],
+    [100, -148, 9.8],
+    [114, -124, 9.6],
   ],
-  turns: 13,
+  turns: 15,
 };
 const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
   ...{ id: "coilemur", facing: "down", without: ["tail"] },
@@ -101,9 +106,9 @@ const letGo = (metal: Metal, now: "falls" | "lies"): Thing[] =>
 const hatOnFloor =
   (hat: RoofThings["hat"]): Thing =>
   (lens) => [
-    shadowUnder(lens, { x: 6.68, y: Y + 0.42, up: 0 }, [40, 20]),
+    shadowUnder(lens, { x: 6.42, y: Y + 0.42, up: 0 }, [40, 20]),
     upright(lens, asWorn(hat), {
-      ...{ at: { x: 6.68, y: Y + 0.45, up: 0.05 }, turn: 78, layer: 3 },
+      ...{ at: { x: 6.42, y: Y + 0.45, up: 0.05 }, turn: 78, layer: 3 },
     }),
   ];
 
@@ -116,7 +121,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 49,
-    lens: facing(5.75, 1.6, { y: BOX_PLACE.y, horizon: 75 }),
+    lens: FOUR_AND_BOX,
     state: MORNING,
     staged(ready) {
       const { who, ...rest } = asleep(ready);
@@ -125,8 +130,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
         who: [
           ...who.filter(({ id }) => id !== "pyranda"),
           onGuard({
-            ...{ at: { x: 5.86, y: 1.1, up: 0 }, mood: "worried" },
-            ...{ gaze: "down-left", mouth: "small" },
+            ...{ mood: "worried", gaze: "down-left", mouth: "small" },
             arms: both(FRONT.hangs),
           }),
         ],
@@ -135,7 +139,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 50,
-    lens: facing(5.86, 1.9, { y: BOX_PLACE.y, horizon: 260 }),
+    lens: FOUR_AND_BOX,
     state: MORNING,
     staged(ready) {
       const { who, ...rest } = asleep(ready);

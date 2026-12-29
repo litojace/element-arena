@@ -21,12 +21,13 @@ const WAITS: CoilTail = {
     [0, 0, 8],
     [20, 8, 9],
     [44, 8, 9.6],
-    [62, -8, 10],
-    [66, -32, 10],
-    [54, -52, 9.8],
-    [36, -50, 9.6],
+    [64, -6, 10],
+    [70, -32, 10],
+    [84, -50, 10],
+    [102, -44, 9.8],
+    [106, -22, 9.6],
   ],
-  turns: 9,
+  turns: 10,
 };
 const FRIENDS_Y = -1.7;
 const worried = (id: Actor["id"], x: number, look: Partial<Actor>): Actor => ({

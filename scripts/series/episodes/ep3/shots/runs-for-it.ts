@@ -47,7 +47,7 @@ const ALONG = { at: { x: 0.8, y: 0.4, up: 0.09 } },
 export const RUNS_FOR_IT: readonly RoofShot[] = [
   {
     shot: 25,
-    lens: facing(1.55, 3.5, { y: 0.5, horizon: 720, eyeUp: 1.4 }),
+    lens: facing(1.68, 3.5, { y: 0.5, horizon: 720, eyeUp: 1.4 }),
     staged: () => ({
       ...wireOn(ALONG, 3.4, -0.06),
       who: [

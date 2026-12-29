@@ -47,7 +47,7 @@ const TUCKED: CoilTail = {
     [84, 12, 9.6],
     [90, -6, 9.4],
   ],
-  turns: 8,
+  turns: 7,
 };
 /** Its biggest one, on top of the paw. */
 const HELD_OUT = { ...OFFERED_NUT, big: 3.6, sunk: -0.3, out: 1 } as const;
