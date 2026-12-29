@@ -159,6 +159,9 @@ function paintRoomSurfaces(look: KitchenLook) {
     y = (at: number) => (at - WALL_Y) * CM;
   const floor = painted(wide, deep, 3, (c) => {
     look.floor(c, { x: 0, y: 0, w: wide, h: deep });
+    dustWithFlour(c, { x: 0, y: 0, w: wide, h: deep }, 0.14, 81, {
+      ...{ x: x(SACK.x), y: y(BENCH.front + 0.3), reach: 210 },
+    });
     const under = (
       x0: number,
       x1: number,
@@ -183,9 +186,6 @@ function paintRoomSurfaces(look: KitchenLook) {
     );
     under(OVEN.left, OVEN.face, OVEN.back, OVEN.front + 0.12);
     shade(c, { x: 0, y: 0, w: wide, h: 10 }, 0.4, 14);
-    dustWithFlour(c, { x: 0, y: 0, w: wide, h: deep }, 0.14, 81, {
-      ...{ x: x(SACK.x), y: y(BENCH.front + 0.3), reach: 210 },
-    });
   });
   const wall = (inside: (c: Pen) => void) =>
     painted(wide, tall, 3, (c) => {
