@@ -127,6 +127,79 @@ function look(g: G, t: number) {
   );
 }
 
+/** Where the rocket's nozzle is at a moment. */
+const nozzle = (t: number) => {
+  const q = rocketAt(t);
+  return { x: q.x, y: q.y + ROCKET_TALL - 16 * ROCKET.size };
+};
+/** What a real firework rocket leaves behind it: a thin, pale thread of smoke
+ *  and a narrow spray of gold sparks, each flung down from the nozzle at its
+ *  own moment, slowing, falling and going out. */
+function rocketSparks(g: G, t: number) {
+  // The smoke: puffs left where the nozzle was, spreading as they thin.
+  const SMOKE = 1.1;
+  for (let j = Math.floor((t - SMOKE) * 60); j <= Math.floor(t * 60); j++) {
+    const born = j / 60;
+    if (born < LAUNCH || born >= BURST) continue;
+    const age = (t - born) / SMOKE;
+    if (age <= 0 || age >= 1) continue;
+    const q = nozzle(born);
+    const x = q.x + (hash(j, 181) - 0.5) * (6 + 26 * age) + 10 * age,
+      y = q.y + 26 + (hash(j, 182) - 0.5) * 14;
+    const r = 7 + 19 * age;
+    const al = 0.2 * clamp01(age / 0.1) * (1 - age) ** 1.4;
+    const f = g.createRadialGradient(x, y, 0, x, y, r);
+    f.addColorStop(0, `rgba(226,230,246,${al})`);
+    f.addColorStop(1, "rgba(200,208,236,0)");
+    g.fillStyle = f;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const RATE = 420,
+    LIFE = 0.55;
+  g.save();
+  g.lineCap = "round";
+  for (let j = Math.floor((t - LIFE) * RATE); j <= Math.floor(t * RATE); j++) {
+    const born = j / RATE;
+    if (born < LAUNCH || born >= BURST) continue;
+    const mine = LIFE * (0.3 + 0.7 * hash(j, 191));
+    const s = t - born,
+      age = s / mine;
+    if (age < 0 || age >= 1) continue;
+    const q = nozzle(born);
+    // A narrow cone, a few strays wider.
+    const lean = (hash(j, 192) - 0.5) * (hash(j, 193) < 0.12 ? 1.5 : 0.42);
+    const speed = 170 + 330 * hash(j, 194);
+    const at = (v: number) => {
+      const gone = (1 - Math.exp(-3.2 * v)) / 3.2;
+      return [
+        q.x + (hash(j, 195) - 0.5) * 9 + Math.sin(lean) * speed * gone,
+        q.y + Math.cos(lean) * speed * gone + 190 * v * v,
+      ];
+    };
+    const [x, y] = at(s),
+      [bx, by] = at(Math.max(0, s - 0.028));
+    const hot = 1 - age;
+    const w = (1.3 + 1.7 * hash(j, 196)) * (0.5 + 0.5 * hot);
+    g.strokeStyle = `rgba(255,${Math.round(120 + 70 * hot)},30,${0.32 * hot})`;
+    g.lineWidth = w * 2.6;
+    g.beginPath();
+    g.moveTo(bx, by);
+    g.lineTo(x, y);
+    g.stroke();
+    g.strokeStyle = `rgba(255,${Math.round(176 + 70 * hot)},${Math.round(60 + 150 * hot * hot)},${Math.min(1, 1.5 * hot)})`;
+    g.lineWidth = w;
+    g.stroke();
+  }
+  g.restore();
+  // The nozzle's own glare, small and white-hot.
+  if (t < BURST) {
+    const q = nozzle(t);
+    firelight(g, q.x, q.y + 6, 60, 0.5);
+    ellipse(g, q.x, q.y + 3, 7, 5, "rgba(255,206,96,.95)");
+    ellipse(g, q.x, q.y + 2, 4, 3, "#fffbe2");
+  }
+}
+
 /** A point at a part's far end (its box, art units): a paw, a tail's tip. */
 function partEnd(rig: FilmRig, part: string, fx: number, fy: number) {
   const p = rig.parts.find((q) => q.part === part);
@@ -424,7 +497,7 @@ export async function makeFilm() {
         g.restore();
       }
     }
-    // Lift-off: fire and a puff of smoke at its foot.
+    // Lift-off: a glow and a puff of smoke at its foot.
     if (t > LAUNCH - 0.08 && t < LAUNCH + 1.4) {
       const a = t - LAUNCH;
       glow(
@@ -467,68 +540,9 @@ export async function makeFilm() {
         g.fill();
       }
     }
-    // The rocket's fire on its way up (the rocket itself is with the cast).
-    if (t >= LAUNCH && !r.gone) {
-      // A tail of fire under it, and its sparks hanging in the air behind
-      // for about 0.4 s, bright enough to read up to the burst.
-      const base = r.y + ROCKET_TALL - 18 * ROCKET.size;
-      // A tapering band of gold sparks: born at the flame as wide as the
-      // tube, scattering and falling, each one a spark of its own (keyed to
-      // when it was born, so none flickers), fading over 0.45 s.
-      const LIVE = 0.45;
-      for (
-        let j = Math.floor((t - LIVE) * 120);
-        j <= Math.floor(t * 120);
-        j++
-      ) {
-        const born = j / 120;
-        if (born < LAUNCH) continue;
-        const age = (t - born) / LIVE;
-        if (age < 0 || age > 1) continue;
-        const q = rocketAt(born);
-        const bx = q.x,
-          by = q.y + ROCKET_TALL - 10 * ROCKET.size;
-        for (let k = 0; k < 2; k++) {
-          const h1 = hash(j * 2 + k, 31),
-            h2 = hash(j * 2 + k, 32);
-          const s = (t - born) / 1;
-          const x =
-            bx + (h1 - 0.5) * 24 * ROCKET.size * 0.5 + (h1 - 0.5) * 140 * s;
-          const y = by + 40 * s + (180 + 420 * h2) * s * s;
-          const hot = 1 - age;
-          const rr = 1.2 + 3.2 * hot * (0.6 + 0.6 * h2);
-          ellipse(
-            g,
-            x,
-            y,
-            rr * 1.8,
-            rr * 1.8,
-            `rgba(255,${Math.round(140 + 60 * hot)},30,${0.3 * hot})`,
-          );
-          ellipse(
-            g,
-            x,
-            y,
-            rr,
-            rr,
-            `rgba(255,${Math.round(200 + 50 * hot)},${Math.round(80 + 120 * hot)},${0.95 * hot})`,
-          );
-        }
-      }
-      const speed = Math.min(1, (r.y - rocketAt(t + 0.05).y) / 40);
-      fire(g, r.x, base - 4, 46, 120 + 130 * speed, t, {
-        turn: Math.PI,
-        fast: 5,
-        salt: 8,
-      });
-      for (const side of [-1, 1])
-        fire(g, r.x + side * 35, base - 2, 22, 54 + 60 * speed, t, {
-          turn: Math.PI,
-          fast: 5,
-          salt: 9 + side,
-        });
-      glow(g, r.x, base + 10, 50, "255,170,70", 0.35);
-    }
+    // On its way up it spits sparks from its nozzle and leaves thin smoke:
+    // no flame (owner, 29 Dec: "thực tế chỉ có spark thôi").
+    if (t >= LAUNCH && t < BURST + 1.1) rocketSparks(g, t);
     put(g, lu);
     sparkler(g, paw.x, paw.y, t, -0.75);
     // The fuse's end where Cindrake's tail lands; the horn at the owl's beak.
