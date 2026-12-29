@@ -163,7 +163,7 @@ export const NINE_TAILS = {
   ],
   /** It goes up as he hops back. */
   pyranda: [
-    { at: 0, pose: FLAME_IN },
+    { at: 0, pose: pyra("rests") },
     { at: NINE.wakes + 0.1, pose: FLAME_UP, over: 0.25, whips: 12 },
     { at: NINE.answers, pose: pyra("rests"), over: 0.9 },
   ],
