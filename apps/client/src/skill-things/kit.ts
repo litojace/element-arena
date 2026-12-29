@@ -85,3 +85,66 @@ export const puff = (
 ) =>
   `<path d="M${x - r * 1.7} ${y + r * 0.7}a${r} ${r} 0 0 1 ${r * 0.7} ${-r * 1.5}a${r} ${r} 0 0 1 ${r * 1.9} ${-r * 0.1}a${r * 0.85} ${r * 0.85} 0 0 1 ${r * 0.8} ${r * 1.6}Z" fill="${lit}" ${ink(1.8)}/>` +
   line(`M${x - r * 1.2} ${y + r * 0.25}H${x + r * 1.2}`, shade, r * 0.5);
+
+/** A tongue of fire, 24 wide and 40 tall, standing on (x, y). */
+export const flame = (x: number, y: number, turn: number, scale: number) =>
+  at(
+    x,
+    y,
+    turn,
+    scale,
+    shape(
+      "M-1 -40Q9 -29 11 -19Q15 -6 7 -1Q0 3 -7 -1Q-15 -7 -11 -18Q-9 -23 -7 -26Q-5 -21 -3 -21Q-6 -31 -1 -40Z",
+      "#ff5a24",
+      ink(2.4 / scale),
+    ) +
+      shape(
+        "M1 -29Q8 -20 8 -12Q8 -2 0 -2Q-8 -2 -8 -11Q-7 -14 -5 -15Q-3 -13 -2 -14Q-2 -22 1 -29Z",
+        "#ffab2e",
+      ) +
+      shape(
+        "M1 -16Q5 -11 4 -7Q3 -3.500 0 -3.500Q-4 -4 -3.500 -8Q0 -10 1 -16Z",
+        "#fff1b8",
+      ),
+  );
+
+/** A pointed crystal, 12 wide and `tall` high, standing on (x, y). */
+export function crystal(
+  x: number,
+  y: number,
+  turn: number,
+  scale: number,
+  tall = 34,
+) {
+  const top = -tall;
+  const shoulder = top + 10;
+  const edge = `M0 ${top}L6 ${shoulder}L5 0H-5L-6 ${shoulder}Z`;
+  return at(
+    x,
+    y,
+    turn,
+    scale,
+    shape(edge, "#a9c4ff") +
+      shape(
+        `M0 ${top}L-6 ${shoulder}L-5 0H-1.500L-1 ${shoulder + 3}Z`,
+        "#f3f8ff",
+      ) +
+      shape(
+        `M0 ${top}L6 ${shoulder}L5 0H2.500L2.500 ${shoulder + 2}Z`,
+        "#6a83e0",
+      ) +
+      shape(edge, "none", ink(2.4 / scale)),
+  );
+}
+
+/**
+ * A scene is two or three quiet shapes over the element's sky (tile.ts):
+ * `lit` catches its light, `dim` stands against it. Never as strong as the
+ * thing in front.
+ */
+export const lit = (d: string, strength = 0.12) =>
+  `<path d="${d}" fill="#fff" opacity="${strength}"/>`;
+export const dim = (d: string, strength = 0.3) =>
+  `<path d="${d}" fill="#000" opacity="${strength}"/>`;
+export const streak = (d: string, width = 2, strength = 0.22) =>
+  `<path d="${d}" fill="none" stroke="#fff" stroke-width="${width}" stroke-linecap="round" opacity="${strength}"/>`;

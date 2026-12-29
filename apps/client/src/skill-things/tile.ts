@@ -2,9 +2,18 @@
 import { ensureSkillArtDefs } from "../skill-art";
 import type { Thing } from "./kit";
 import { ASTRABUN } from "./astrabun";
+import { AURALYNX } from "./auralynx";
+import { CINDRAKE } from "./cindrake";
+import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
 
-export const SKILL_THINGS: Record<string, Thing> = { ...VOLTKIT, ...ASTRABUN };
+export const SKILL_THINGS: Record<string, Thing> = {
+  ...VOLTKIT,
+  ...CINDRAKE,
+  ...TIDEFIN,
+  ...AURALYNX,
+  ...ASTRABUN,
+};
 
 export type TileLook = "alone" | "plain" | "scene";
 /**
