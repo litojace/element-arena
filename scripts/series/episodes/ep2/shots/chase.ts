@@ -106,8 +106,9 @@ const clue: KitchenShot = {
   shows(t, { flour }) {
     const sneezes = bump(t, CHOO.from, CHOO.to),
       [first, second] = BREATHES_IN,
+      firstAh = bump(t, first, first + 0.8),
       breath =
-        0.6 * bump(t, first, first + 0.8) +
+        0.6 * firstAh +
         ease(t, second, CHOO.from - 0.1) *
           (1 - ease(t, CHOO.from, CHOO.from + 0.12));
     return {
@@ -121,7 +122,10 @@ const clue: KitchenShot = {
         {
           ...{ id: "voltkit", facing: "down", floured: 1 },
           at: { ...VOLTKIT_FLOURED, up: 0 },
-          ...{ mood: "surprised", mouth: sneezes > 0.3 ? "agape" : "flat" },
+          ...{
+            mood: "surprised",
+            mouth: sneezes > 0.3 ? "agape" : firstAh > 0.25 ? "small" : "flat",
+          },
           arms: both(sneezes > 0.3 ? FRONT.belly : FRONT.hangs),
           tail: movedTail([{ at: -1, pose: tailOf("voltkit", "rests") }], t, {
             sway: (then) => 4 * Math.sin(then * 1.7),

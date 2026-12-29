@@ -57,25 +57,49 @@ export const BOX_SHADOW = [84, 74] as const;
 
 /** So much of its head's own tilt the box on it goes along with. */
 const RIDES = 0.5;
+/** Where it stands on a head that is posed already, and how far it leans, in
+ *  radians. */
+function standsOnHead({ figures }: Studio, p: Placed, { tip = 0 }: BoxOnHead) {
+  const { turn } = figures.joint(p.id, "head");
+  return {
+    at: onCrown(p, turn),
+    roll: turn * RIDES + (tip * Math.PI) / 180,
+    size: (UNIT * p.tall) / CM,
+  };
+}
+/** Every corner of it there, as it is seen, in its wearer's picture. */
+export function onHeadCorners(
+  studio: Studio,
+  p: Placed,
+  box: BoxOnHead,
+  view: BoxView,
+) {
+  const { at, roll, size } = standsOnHead(studio, p, box);
+  return cornersIn(
+    new DOMMatrix()
+      .translate(at.x, at.y)
+      .rotate((roll * 180) / Math.PI)
+      .scale(size),
+    view,
+  );
+}
 /** The box on a head that is drawn already: between its ears. */
 export function boxOnItsHead(
   studio: Studio,
   box: Box,
   p: Placed,
-  { tip = 0 }: BoxOnHead,
+  worn: BoxOnHead,
   view: BoxView,
 ) {
-  const { c, figures } = studio,
-    { turn } = figures.joint(p.id, "head"),
-    at = onCrown(p, turn),
-    roll = turn * RIDES + (tip * Math.PI) / 180;
+  const { c } = studio,
+    { at, roll, size } = standsOnHead(studio, p, worn);
   drawBoxOnHead(studio, p, ({ over, on = c } = {}) => {
     const place = on.getTransform();
     on.save();
     on.translate(at.x, at.y);
     // (It rocks on its lower corner, on the crown under it.)
     on.rotate(roll);
-    on.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
+    on.scale(size, size);
     // (On another sheet it is only a shape.)
     const seen = drawTheBox(on === c ? studio : { c: on }, box, view, { roll });
     if (over) {
@@ -101,9 +125,11 @@ function frameOf(p: Placed, { x, up, tip = 0, on = "near" }: HeldBox) {
     .translate(-turnsOn, 0);
 }
 /** Every corner of it, as it is seen, in that picture. */
-export function boxCorners(p: Placed, box: HeldBox, view: BoxView) {
-  const frame = frameOf(p, box),
-    seen = seenBox(view);
+export const boxCorners = (p: Placed, box: HeldBox, view: BoxView) =>
+  cornersIn(frameOf(p, box), view);
+/** From the box's own drawing to a picture, corner by corner. */
+function cornersIn(frame: DOMMatrix, view: BoxView) {
+  const seen = seenBox(view);
   return outerSpots({ lid: 0 }).map((spot) => {
     const [x, y] = seen.at(spot);
     return frame.transformPoint({ x, y });

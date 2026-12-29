@@ -40,6 +40,7 @@ import {
   type ChalkNumber,
 } from "./held-box";
 import { holdingFaults } from "./holding-check";
+import { onHeadFaults } from "./on-the-head-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import { boxViewOf } from "./box-where";
@@ -256,6 +257,13 @@ export async function createActors(
             )
           : [],
       ),
+    /** Whose box would tip off its head, posed as the last `stand` drew it. */
+    tippingBoxes: (actors: readonly Actor[]) =>
+      actors.map(withItsTail).flatMap((it) => {
+        if (!it.box?.onHead) return [];
+        figures.draw(clock, posing([it]));
+        return onHeadFaults(studio, placed(it), it.box, boxViews.get(it.id)!);
+      }),
     /** Whose scarf lies over its chin, or under a raised arm, posed as the last `stand` drew them. */
     scarvesWrong: (actors: readonly Actor[]) =>
       actors.map(withItsTail).flatMap((it) => {

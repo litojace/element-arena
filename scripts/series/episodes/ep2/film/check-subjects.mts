@@ -15,7 +15,7 @@ import { SUBJECTS } from "../subjects";
 
 /** So much of a subject is seen, at least. */
 const SHOWN = 0.75;
-const PAGES = 3;
+const PAGES = 2;
 
 const asked = process.argv.slice(2).map(Number),
   shots = timedShots().filter(
@@ -27,11 +27,12 @@ for (const { number } of shots)
   if (!SUBJECTS[number])
     wrong.push(`shot ${number}: say what it is about, in subjects.ts`);
 const waiting = shots.filter(({ number }) => SUBJECTS[number]?.shows.length);
-const look = () =>
-  withFilmPage(async (page) => {
-    for (let shot = waiting.shift(); shot; shot = waiting.shift()) {
-      const { number, lasts } = shot,
-        { shows, at = [0, lasts / 2, lasts - 1 / FPS] } = SUBJECTS[number];
+/** A page for each shot: one that went on through them all would fill up. */
+async function look() {
+  for (let shot = waiting.shift(); shot; shot = waiting.shift()) {
+    const { number, lasts } = shot;
+    await withFilmPage(async (page) => {
+      const { shows, at = [0, lasts / 2, lasts - 1 / FPS] } = SUBJECTS[number];
       const seen = await page.evaluate(
         async ({ module, fonts, number, times, names }) => {
           const { openSubjects } = (await import(
@@ -59,8 +60,10 @@ const look = () =>
             wrong.push(`${when} is where an app writes (down to ${low})`);
         }
       });
-    }
-  });
+    });
+    console.log(`shot ${number} looked at`);
+  }
+}
 await withServer(() => Promise.all(Array.from({ length: PAGES }, look)));
 for (const it of wrong) console.log(`WRONG ${it}`);
 console.log(`${shots.length} shots, ${looked} looks, ${wrong.length} wrong`);

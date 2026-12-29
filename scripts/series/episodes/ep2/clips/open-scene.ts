@@ -78,6 +78,7 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
             tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
           ),
           ...actors.lostHolds(shown.actors),
+          ...actors.tippingBoxes(shown.actors),
           ...(measures ? actors.scarvesWrong(shown.actors) : []),
         ],
       };
