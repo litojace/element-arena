@@ -26,24 +26,24 @@ is: [README.md](README.md)). Nothing is in a film yet.
 branch: [the sheet](../renders/box-ep1-tried.jpg). The rest follows from the same
 place and pose, and has not been looked at.
 
-| Shots  | Times         | Place and camera                              | The box                                                         | turn    | tilt  | above   | far  | Seen                           |
-| ------ | ------------- | --------------------------------------------- | --------------------------------------------------------------- | ------- | ----- | ------- | ---- | ------------------------------ |
-| 01, 02 | 0:00–0:04     | Treehouse, eye right of the table, 8° over it | Three-quarter, a little of its right side                       | 11      | 0     | 7.8     | 1210 | 0:01.0                         |
-| 11–19  | 0:28.4–0:46.5 | Door, 15° over it                             | On the sill, left there askew: its left side                    | −17.5   | 0     | 15.2    | 930  | 0:30.6, 0:35.5                 |
-| 20     | 0:48.5–0:50.8 | The same                                      | The same, tipped by Voltkit (`tip` as today)                    | −17.5   | 0     | 15.2    | 930  | 0:49.8                         |
-| 21–28  | 0:54.5–1:15   | Treehouse, all three round the table          | Three-quarter, its right side                                   | 21.5    | 0     | 7.8     | 1210 | 0:57.0                         |
-| 29–32  | 1:20–1:33.9   | Treehouse, close, Voltkit's ear on the lid    | As in the cold open: it is the same listening                   | 11      | 0     | 7.8     | 1210 | 1:27.0                         |
-| 33a    | 1:37.3        | Long road, five champions up                  | On the head, which nobody sees from above: `heldView`           | −31→−38 | 0     | 14      | 1750 | 1:38.8 at 32.4: slid off       |
-| 34     | 1:42.3        | Road, one champion up: level with the box     | On the head, to the right; its lid is a line                    | −30     | 0     | 2       | 900  | 1:43.0                         |
-| 35, 36 | 1:45.3–1:48.5 | The same                                      | The head looks left: its right side                             | 30      | 0     | 2       | 900  | 1:45.9                         |
-| 36→37  | as it turns   | The same                                      | Round with the head (`side`): 30 → −30                          | 30→−30  | 0     | 2       | 900  | no                             |
-| 37, 38 | 1:48.5–1:50   | The same                                      | Thrown: it tumbles, lid to us (`tip`, `turn` as today)          | −30     | 0→35  | 0       | 900  | 1:49.2                         |
-| 39     | 1:54.1        | Road; the bubble is over the eye line         | It hangs: its underside shows, no lid                           | 32      | −18   | −6      | 900  | 1:54.8                         |
-| 39→40  | as it sinks   | The same                                      | It levels as it comes down                                      | 32→16   | −18→0 | −6→12.5 | 900  | no                             |
-| 40–44  | 1:56.6–2:08.7 | Road, 12.5° over it                           | On the road, its right side: the board springs out there        | 16      | 0     | 12.5    | 920  | 1:59.0, 2:04.3                 |
-| 45, 46 | 2:09.3–2:12.3 | Bridge, level with the box                    | On the head, to the right                                       | −30     | 0     | 1       | 900  | 2:11.2                         |
-| 47–55  | 2:12.3–2:35   | Camp by the road, 16° over it                 | By the sleepers, its left side; **10 and 9 the very same view** | −14     | 0     | 16      | 940  | 2:18.5, 2:24.6 (night: 2:15.6) |
-| 56–63  | 2:35.4–end    | The same camp, from the trees                 | The same                                                        | −14     | 0     | 16      | 940  | no                             |
+| Shots  | Times         | Place and camera                              | The box                                                         | turn    | tilt  | above   | far  | Seen                                 |
+| ------ | ------------- | --------------------------------------------- | --------------------------------------------------------------- | ------- | ----- | ------- | ---- | ------------------------------------ |
+| 01, 02 | 0:00–0:04     | Treehouse, eye right of the table, 8° over it | Three-quarter, a little of its right side                       | 11      | 0     | 7.8     | 1210 | 0:01.0                               |
+| 11–19  | 0:28.4–0:46.5 | Door, 15° over it                             | On the sill, left there askew: its left side                    | −17.5   | 0     | 15.2    | 930  | 0:30.6, 0:35.5                       |
+| 20     | 0:48.5–0:50.8 | The same                                      | The same, tipped by Voltkit (`tip` as today)                    | −17.5   | 0     | 15.2    | 930  | 0:49.8                               |
+| 21–28  | 0:54.5–1:15   | Treehouse, all three round the table          | Three-quarter, its right side                                   | 21.5    | 0     | 7.8     | 1210 | 0:57.0                               |
+| 29–32  | 1:20–1:33.9   | Treehouse, close, Voltkit's ear on the lid    | As in the cold open: it is the same listening                   | 11      | 0     | 7.8     | 1210 | 1:27.0                               |
+| 33a    | 1:37.3        | Long road, five champions up                  | On the head, which nobody sees from above: `heldView`           | −31→−38 | 0     | 14      | 1750 | [1:38.8](../renders/box-ep1-33a.jpg) |
+| 34     | 1:42.3        | Road, one champion up: level with the box     | On the head, to the right; its lid is a line                    | −30     | 0     | 2       | 900  | 1:43.0                               |
+| 35, 36 | 1:45.3–1:48.5 | The same                                      | The head looks left: its right side                             | 30      | 0     | 2       | 900  | 1:45.9                               |
+| 36→37  | as it turns   | The same                                      | Round with the head (`side`): 30 → −30                          | 30→−30  | 0     | 2       | 900  | no                                   |
+| 37, 38 | 1:48.5–1:50   | The same                                      | Thrown: it tumbles, lid to us (`tip`, `turn` as today)          | −30     | 0→35  | 0       | 900  | 1:49.2                               |
+| 39     | 1:54.1        | Road; the bubble is over the eye line         | It hangs: its underside shows, no lid                           | 32      | −18   | −6      | 900  | 1:54.8                               |
+| 39→40  | as it sinks   | The same                                      | It levels as it comes down                                      | 32→16   | −18→0 | −6→12.5 | 900  | no                                   |
+| 40–44  | 1:56.6–2:08.7 | Road, 12.5° over it                           | On the road, its right side: the board springs out there        | 16      | 0     | 12.5    | 920  | 1:59.0, 2:04.3                       |
+| 45, 46 | 2:09.3–2:12.3 | Bridge, level with the box                    | On the head, to the right                                       | −30     | 0     | 1       | 900  | 2:11.2                               |
+| 47–55  | 2:12.3–2:35   | Camp by the road, 16° over it                 | By the sleepers, its left side; **10 and 9 the very same view** | −14     | 0     | 16      | 940  | 2:18.5, 2:24.6 (night: 2:15.6)       |
+| 56–63  | 2:35.4–end    | The same camp, from the trees                 | The same                                                        | −14     | 0     | 16      | 940  | no                                   |
 
 ## Episode 2
 
