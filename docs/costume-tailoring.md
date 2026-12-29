@@ -66,6 +66,15 @@ pieces on the champion's layers. Not every rig draws every layer: `partsFor`
 Sunbara and Shadopus have no `backpiece`, so what they carry there goes on
 `body`.
 
+What a champion hugs before its body from the front (`Redesign.hugsHeld`:
+Pyranda's chestnut) is lifted over the costume (`over-clothes.ts`), so a coat
+never hides it. Keep it: `heldOff` is for a costume that hands over something
+else. Leave the cloth under it plain (a toggle or a button there moves up or
+down), and give it the costume's own small touch with `heldTouch` (rain on it,
+a star's shine: `props/chestnut-touches.ts`). What is held has to show from the
+front and from both sides: `tests/visual/held-from-every-side.spec.ts` measures
+it for every costume (`HELD_SIDES_MEASURE=1` lists the shares).
+
 ## How to cut and dress
 
 ### Cut

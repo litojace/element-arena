@@ -463,6 +463,7 @@ const inPaws = (
 ) => `<g data-held="1">${chestnut(t, x, y)}${heldTouch?.(x, y) ?? ""}</g>`;
 
 const pyrandaIn = (b: Build): Redesign => ({
+  hugsHeld: true,
   palette: {
     light: "#ffe3c2",
     mid: "#e2602f",

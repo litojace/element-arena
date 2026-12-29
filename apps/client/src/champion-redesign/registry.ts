@@ -213,6 +213,12 @@ export interface Redesign {
   armsUnder?: true | "behind";
   /** Both its ears stand behind the head: side on, the near one may cross a hat. */
   earsBehind?: true;
+  /**
+   * From the front it hugs what it holds before its body, on the body's own
+   * layer: a costume goes under that (over-clothes.ts). Tidefin's sword belt is
+   * marked as held on that layer too, and stays under the coat.
+   */
+  hugsHeld?: true;
   /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
   finArms?: true;
   /**

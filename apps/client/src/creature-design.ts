@@ -1352,7 +1352,7 @@ function dressLayers(
   if (art.pattern && !flat && art.pattern.overCostume)
     layPattern(id, layers, art.pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
-  liftOverClothes(layers);
+  liftOverClothes(layers, redesignOf(id)?.hugsHeld);
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")
     layers.flame = styleHalcyraBeak(
