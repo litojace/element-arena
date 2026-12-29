@@ -33,6 +33,7 @@
  * and tests only: clients can't ask for a variant). The dream and the
  * awake pad stay secrets: only `dreamFor` hands a raider what they may see.
  */
+import { spaceRings } from "./snoozaku-ring-gaps.js";
 import { raidJitter } from "./raid.js";
 import { SomnaraArena } from "./raid-somnara.js";
 import {
@@ -172,6 +173,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
       this.snoozeHitAt.clear();
       this.snoozeCombos.clear();
       this.snoozeFeints.clear();
+      this.ringHeardAt.clear();
       this.twinMode = false;
       this.tideRunes.clear();
       this.tideCalled.clear();
@@ -916,6 +918,26 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
       if (r.staggerUntil > this.time) this.snoozeFeints.clear();
       this.learnSnoozeDodges();
     }
+    /** When a Lullaby ring last reached each raider. */
+    private ringHeardAt = new Map<string, number>();
+    protected override ringReached(p: Fighter) {
+      super.ringReached(p);
+      this.ringHeardAt.set(p.id, this.time);
+    }
+    /** Two songs at once still leave everyone their jump (snoozaku-ring-gaps.ts). */
+    private spaceLullabies() {
+      const rings = this.raid.dreamRings;
+      if (!this.smart() || !rings?.length) return;
+      const up = this.heroes().filter((p) => p.hp > 0);
+      spaceRings(
+        rings,
+        this.time,
+        up,
+        up.map((p) => this.ringHeardAt.get(p.id) ?? -Infinity),
+        S.lullaby.speed,
+        RULES.jumpCooldown + 0.3,
+      );
+    }
     /**
      * A Twin Dream whose second Dreamer falls is the first's alone (they see
      * it all); a Dream Tide whose Seer falls asleep or down before calling
@@ -923,6 +945,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
      */
     protected override worldStep(dt: number, boss: Fighter) {
       if (this.snoozeAscendant()) {
+        this.spaceLullabies();
         const r = this.raid,
           d = r.dream;
         // Its shorter opening brings the woken thrash sooner: it still lands
