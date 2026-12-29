@@ -71,12 +71,15 @@ const tailAndThings = (metal: RoofThings["metal"], tail: CoilTail) => [
   ]),
 ];
 /** On the folded quilt, from the first shot by the flame to the last. */
-const coilemur = (metal: RoofThings["metal"], look: Look) =>
+const coilemur = (
+  metal: RoofThings["metal"],
+  { raised = 0, ...look }: Look & { raised?: number },
+) =>
   sitting("coilemur", {
     without: ["tail"],
     behind: tailAndThings(metal, TUCKED),
     ...look,
-    at: { ...look.at, up: QUILT_TALL / CM },
+    at: { ...look.at, up: (QUILT_TALL + raised) / CM },
   });
 const quiltUnder = (x: number) => foldedQuilt({ x, y: Y - 0.01, up: 0 });
 const pyranda = (look: Look): Actor => ({
@@ -91,17 +94,26 @@ const voltkit = (hat: RoofThings["hat"], look: Look): Actor => ({
   ...{ id: "voltkit", facing: "down", before: [hatOn(hat)] },
   ...look,
 });
+/** So many cm higher than it sits: up on its knees, to lean on the lid. */
+const KNEELS = 6;
+const LEANS = { upper: 48, fore: -40 } as const;
 /** The box stands before the quilt on the floor: its chin is on the lid, both
  *  paws lie flat there, 9 rig units to each side (block-out/README.md). */
 const chinOnLid = (
   metal: RoofThings["metal"],
   tail: CoilTail,
   above: number,
-): Partial<Actor> => ({
+): Partial<Actor> & { raised: number } => ({
   without: ["tail", ...HEAD_PARTS],
   behind: tailAndThings(metal, tail),
-  box: { x: 0, up: -QUILT_TALL - 3, view: { turn: 0, above }, before: true },
-  arms: both({ upper: 66, fore: -66 }),
+  box: {
+    x: 0,
+    up: -QUILT_TALL - 3 - KNEELS,
+    view: { turn: 0, above },
+    before: true,
+  },
+  raised: KNEELS,
+  arms: both(LEANS),
   before: [raisedHead(0, above < 10 ? 4 : 0)],
 });
 
@@ -176,7 +188,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 40,
-    lens: facing(6.98, 2.3, { y: Y, horizon: -455, eyeUp: 3.6 }),
+    lens: facing(6.98, 2.3, { y: Y, horizon: 1235 - (1080 * 1.75) / 2.3 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
@@ -187,7 +199,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
             gaze: "down",
             says: "half",
           },
-          ...chinOnLid(metal, LIMP, 14),
+          ...chinOnLid(metal, LIMP, 6),
         }),
       ],
       things: [quiltUnder(6.42)],
