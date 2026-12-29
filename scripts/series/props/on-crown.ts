@@ -17,6 +17,9 @@ export const onCrown = (
   y: y - ON_CROWN * tall,
 });
 
+/** So much of its head's own lean the box on it goes along with. */
+export const RIDES = 0.5;
+
 /** The game's heads "from the side" are really turned so far, in degrees: there
  *  the eye, both lenses and both ears of a solid head are where the drawing has
  *  them (box-3d/worn_head.py). */

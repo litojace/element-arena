@@ -41,7 +41,7 @@ export async function openWorn(fonts: FontUrls, number: number) {
       const p: Placed = {
         ...{ id: "voltkit", x: size / 2, y: size / 2 + middle * rig },
         tall: 85 * rig,
-        crowned: bare ? undefined : { by, turn: view.turn },
+        crowned: bare ? undefined : { by, turn: view.turn, tip },
       };
       const pose = (): FigurePose => ({
         ...{ facing, mood: "normal", mouth: "own", act: () => {} },
