@@ -16,6 +16,8 @@ export interface Surface {
   corners: Corners;
   /** It shines by itself, this much: fire, panes, a lit lampshade. */
   own?: number;
+  /** Painted anew every frame, on the same canvas: the cast. */
+  moves?: boolean;
 }
 
 /** A new painting `wide` by `high` cm, `dense` pixels a cm. */
@@ -200,10 +202,10 @@ export function createSurfaces() {
   const slanted = gl.getExtension("EXT_texture_filter_anisotropic");
   const known = new Map<HTMLCanvasElement, WebGLTexture>();
 
-  function textureOf(art: HTMLCanvasElement) {
+  function textureOf({ art, moves }: Surface) {
     const old = known.get(art);
-    if (old) return old;
-    const made = gl.createTexture()!;
+    if (old && !moves) return old;
+    const made = old ?? gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, made);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -250,7 +252,8 @@ export function createSurfaces() {
     ) {
       light(lit);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      for (const { art, corners, own = 0 } of surfaces) {
+      for (const surface of surfaces) {
+        const { corners, own = 0 } = surface;
         gl.uniform1f(asks.own, own);
         gl.uniform3fv(asks.normal, towardEye(corners, lens.eye));
         const values = ORDER.flatMap((i) => {
@@ -267,7 +270,7 @@ export function createSurfaces() {
             corners[i].up,
           ];
         });
-        gl.bindTexture(gl.TEXTURE_2D, textureOf(art));
+        gl.bindTexture(gl.TEXTURE_2D, textureOf(surface));
         gl.bufferData(
           gl.ARRAY_BUFFER,
           new Float32Array(values),

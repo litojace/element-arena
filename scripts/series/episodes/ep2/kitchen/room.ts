@@ -297,10 +297,20 @@ function paintRoomSurfaces(look: KitchenLook) {
   };
 }
 
+/** Someone in the kitchen: where its feet are, and its picture there. */
+export interface InRoom {
+  at: Place;
+  /** How wide and deep its shadow is, in cm. */
+  shadow: readonly [wide: number, deep: number];
+  surfaces: (lens: Lens) => Surface[];
+}
 export interface KitchenState {
   ovenOpen: boolean;
   evening: Evening;
+  cast?: readonly InRoom[];
 }
+/** On the floor between the wall and the bench: the bench hides its feet. */
+const isBehindBench = ({ at }: InRoom) => at.up < BENCH.tall && at.y < 0;
 export async function paintKitchen(look = SWEET) {
   const flat = paintRoomSurfaces(look),
     goods = await paintGoods(look),
@@ -469,8 +479,13 @@ export async function paintKitchen(look = SWEET) {
       standing(lens, tied, { x, y, up: up[1] + 0.02 }),
     ];
   }
-  /** What stands on the bench, the furthest first. */
-  function onBench(lens: Lens): Surface[] {
+  const standsThere = (lens: Lens, it: InRoom) => [
+    shadowUnder(it.at, ...it.shadow),
+    ...it.surfaces(lens),
+  ];
+  /** What stands on the bench and who is on it or before it, the furthest
+   *  first. */
+  function onBench(lens: Lens, cast: readonly InRoom[]): Surface[] {
     const stands = (
       what: keyof typeof goods,
       it: { x: number; y: number },
@@ -495,6 +510,7 @@ export async function paintKitchen(look = SWEET) {
           ...cakeBox(lens),
         ],
       },
+      ...cast.map((it) => ({ it: it.at, draw: () => standsThere(lens, it) })),
     ]
       .map((thing) => ({
         ...thing,
@@ -512,13 +528,23 @@ export async function paintKitchen(look = SWEET) {
         { ...standing(lens, goods.lamp, at), own: at.power * 1.1 },
       ]);
   return {
-    /** Everything but the cast, from back to front. */
-    surfaces: (lens: Lens, state: KitchenState): Surface[] => [
+    /** Everything and everyone, from back to front. */
+    surfaces: (
+      lens: Lens,
+      { cast = [], ...state }: KitchenState,
+    ): Surface[] => [
       ...shell(lens, state),
       ...row(lens),
       ...oven(lens, state),
+      ...cast
+        .filter(isBehindBench)
+        .sort((a, b) => lands(lens, b.at).far - lands(lens, a.at).far)
+        .flatMap((it) => standsThere(lens, it)),
       ...bench(lens),
-      ...onBench(lens),
+      ...onBench(
+        lens,
+        cast.filter((it) => !isBehindBench(it)),
+      ),
       ...lamps(lens, state.evening),
       ...(lens.looks === "wall" ? sacksInCorner(lens) : []),
     ],

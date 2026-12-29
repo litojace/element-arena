@@ -25,7 +25,7 @@ export const BODY = {
   moss: 0.35,
 } as const;
 /** The box is episode 1's (props/box.ts): one size, always. */
-export const BOX = { wide: 0.63, deep: 0.56, tall: 0.44 } as const;
+export const BOX = { wide: 0.63, deep: 0.56, tall: 0.41 } as const;
 
 export const BENCH = {
   ...{ left: -3.7, right: 4, back: 0, front: 1.5 },

@@ -1,0 +1,151 @@
+/**
+ * The cast in the kitchen: each is posed and drawn by the film's own studio on
+ * a sheet of its own, then stands in the room as one of its surfaces, so the
+ * room's lamps light it and the room's things hide it like anything else.
+ */
+import type { CharacterId } from "@arena/shared";
+import { everyArm } from "../../../engine/every-arm";
+import type { ArmPose } from "../../../engine/arms";
+import type { FaceTable } from "../../../engine/faces";
+import { castOf, drawFigure } from "../../../engine/figure";
+import type { FigurePose } from "../../../engine/figures";
+import { newCanvas } from "../../../engine/paint";
+import type { Placed } from "../../../engine/stage";
+import { createStudio } from "../../../engine/studio";
+import { paintArms } from "../../../props/arms";
+import type { Place } from "../kitchen/lens";
+import type { InRoom } from "../kitchen/room";
+import { CM, standing } from "../kitchen/surfaces";
+
+/** A sheet, in champion's heights, where its foot is on it, and pixels a
+ *  height: as fine as the rigs' own pictures. */
+const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 900 } as const;
+const FOOT = {
+  x: (SHEET.wide / 2) * SHEET.dense,
+  y: SHEET.foot * SHEET.dense,
+} as const;
+/** Frames a rig needs to come to rest in a new pose, and how many a second. */
+const RUN_UP = 45,
+  FPS = 30;
+/** Under its feet, in cm. */
+const SHADOW = [66, 38] as const;
+/** A flame's own light: no lamp makes it darker than this. */
+const FLAME_SHINES = 1;
+
+export interface Actor
+  extends
+    Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
+    Pick<Placed, "legs" | "turned"> {
+  id: CharacterId;
+  facing: FigurePose["facing"];
+  at: Place;
+  /** The arms it bends; the others are at rest. */
+  arms?: readonly ArmPose[];
+  /** Its arms as the game draws them, none bent: to compare with. */
+  asInGame?: boolean;
+}
+const poseOf = ({
+  facing,
+  gaze,
+  mood = "normal",
+  mouth = "own",
+  act = () => {},
+}: Actor): FigurePose => ({ facing, gaze, mood, mouth, act });
+const placed = (it: Actor): Placed => {
+  const p: Placed = {
+    ...{ id: it.id, ...FOOT, tall: SHEET.dense },
+    ...{ arms: it.arms, legs: it.legs, turned: it.turned },
+  };
+  return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
+};
+
+export async function createActors(
+  cast: readonly CharacterId[],
+  faces?: FaceTable,
+) {
+  const studio = await createStudio(cast, faces),
+    arms = await paintArms(),
+    { c, canvas, figures } = studio,
+    size = {
+      width: SHEET.wide * SHEET.dense,
+      height: SHEET.high * SHEET.dense,
+    };
+  Object.assign(canvas, size);
+  const sheetsOf = new Map(
+    cast.map((id) => [
+      id,
+      {
+        figure: newCanvas(size.width, size.height),
+        flame: newCanvas(size.width, size.height),
+      },
+    ]),
+  );
+  const absent = (id: CharacterId): Actor => ({
+    ...{ id, facing: "down", at: { x: 0, y: 0, up: 0 } },
+  });
+  /** What the studio draws, kept on `sheet`. */
+  function keep(sheet: ReturnType<typeof newCanvas>, draw: () => void) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, size.width, size.height);
+    draw();
+    sheet.c.clearRect(0, 0, size.width, size.height);
+    sheet.c.drawImage(canvas, 0, 0);
+  }
+  /** Its crest, but not where its horns or its head are before it. */
+  function drawFlame(p: Placed) {
+    const order = figures.order(p.id);
+    figures.drawOnly(["flame"], { asPosed: true });
+    studio.drawCell(p);
+    figures.drawOnly(order.slice(order.indexOf("flame") + 1), {
+      asPosed: true,
+    });
+    c.globalCompositeOperation = "destination-out";
+    studio.drawCell(p);
+    c.globalCompositeOperation = "source-over";
+  }
+  const posing = (actors: readonly Actor[]) => {
+    const of = (id: CharacterId) =>
+        actors.find((it) => it.id === id) ?? absent(id),
+      { poseAt } = castOf({
+        placedAt: () => actors.map(placed),
+        poseAt: (_, id) => poseOf(of(id)),
+      });
+    return (id: CharacterId) => poseAt(0, id);
+  };
+  let clock = 5;
+  return {
+    studio,
+    /** Its picture, drawn by the last `stand`. */
+    pictureOf: (id: CharacterId) => sheetsOf.get(id)!.figure.canvas,
+    /** Bring all to rest in a pose, for a still. */
+    settle(actors: readonly Actor[]) {
+      const pose = posing(actors);
+      for (let i = 0; i < RUN_UP; i++) figures.pose((clock += 1 / FPS), pose);
+    },
+    /** Draw them as they are at `t`, ready to stand in the room. */
+    stand(actors: readonly Actor[], t = clock): InRoom[] {
+      figures.draw(t, posing(actors));
+      return actors.map((it) => {
+        const p = placed(it),
+          { figure, flame } = sheetsOf.get(it.id)!;
+        keep(figure, () => drawFigure(studio, arms, p));
+        keep(flame, () => drawFlame(p));
+        figures.drawAgain();
+        const art = (canvas: HTMLCanvasElement) => ({
+          ...{ canvas, x: (-SHEET.wide / 2) * CM, y: -SHEET.foot * CM },
+          ...{ w: SHEET.wide * CM, h: SHEET.high * CM },
+        });
+        return {
+          ...{ at: it.at, shadow: SHADOW },
+          surfaces: (lens) => [
+            { ...standing(lens, art(figure.canvas), it.at), moves: true },
+            {
+              ...standing(lens, art(flame.canvas), it.at),
+              ...{ own: FLAME_SHINES, moves: true },
+            },
+          ],
+        };
+      });
+    },
+  };
+}
