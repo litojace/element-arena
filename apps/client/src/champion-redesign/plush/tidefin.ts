@@ -1,7 +1,16 @@
 import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import { commonMarks } from "../../skins/common-marks";
-import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
+import {
+  flat,
+  definitions,
+  dot,
+  group,
+  line,
+  mirrored,
+  oval,
+  path,
+} from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { laidAlong } from "../back-weapon";
 import { unframed } from "../frame";
@@ -14,6 +23,8 @@ import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { castHandsWithWeapon } from "./arm-rest";
 import { ownArms } from "./own-arms";
+import { drawnBehind, type TailBehind } from "./tail-behind";
+import { openingOf } from "./tail-openings";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -24,6 +35,7 @@ const BLUSH = "#ff86ab";
 const SHELL = "#ffdfae";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
+  opening: openingOf("tidefin", skin, p.accent),
   p,
   fur: furOf(p, 0.3),
   belly: mixHex(p.light, "#ffffff", 0.35),
@@ -228,7 +240,78 @@ const blade = (k: Kit, t: Tones) => {
 
 // ----------------------------------------------------------------- Tail, head
 /** The tail: a fleshy stem that opens into a rayed fin like a wave. */
-const tail = (k: Kit, t: Tones) => {
+const STEM =
+  "M106 151Q126 156 141 145Q152 140 154 149Q154 163 136 167Q118 170 107 165Q98 158 106 151Z";
+/** From behind: from the middle of its back, under the blade. */
+export const TIDEFIN_BEHIND: TailBehind = {
+  outer: [
+    [86, 147],
+    [87, 154],
+    [91.6, 161],
+    [99.6, 166.6],
+    [110, 169.4],
+    [123, 169.8],
+  ],
+  stays: [
+    [136, 167],
+    [147.6, 162],
+    [153.4, 155],
+    [153.4, 147.6],
+    [149, 143.8],
+    [141, 145],
+  ],
+  inner: [
+    [131, 149],
+    [121, 150.4],
+    [113.6, 146.4],
+  ],
+};
+/** Out of a costume: slim where it leaves the cloth, the blade over it or not. */
+export const TIDEFIN_THROUGH_CLOTH: TailBehind = {
+  outer: [
+    [97.3, 158.6],
+    [102.4, 162.4],
+    [108.8, 165.8],
+    [116, 168.2],
+    [125, 169.2],
+  ],
+  stays: TIDEFIN_BEHIND.stays,
+  inner: [
+    [131, 149.4],
+    [121, 152],
+    [111.6, 151],
+    [102.9, 147.4],
+  ],
+  end: [96.4, 150.8],
+};
+const tail = (k: Kit, t: Tones, back: boolean) => {
+  const coat = (root?: number) =>
+    k.linear(
+      "stem",
+      [0, 142, 0, 170],
+      [
+        [0, t.fur.coat, root],
+        [0.5, t.fur.mid],
+        [1, t.fur.deep],
+      ],
+    );
+  const shine = line("M112 154Q130 157 144 148", "#ffffff", 3, 0.6);
+  const stem = () =>
+    back
+      ? drawnBehind(
+          k,
+          t.opening ? TIDEFIN_THROUGH_CLOTH : TIDEFIN_BEHIND,
+          {
+            fur: t.fur.mid,
+            ink: t.fur.ink,
+            dark: t.p.dark,
+            opening: t.opening,
+          },
+          (shape) =>
+            flat(shape, coat(0)) +
+            line("M118 157Q132 157 144 148", "#ffffff", 3, 0.6),
+        )
+      : k.form(STEM, coat(), shine);
   const fin =
     "M142 158Q138 136 152 122Q162 112 170 104Q178 109 177 118Q184 120 180 132Q184 138 176 146Q166 164 142 162Z";
   return (
@@ -252,20 +335,7 @@ const tail = (k: Kit, t: Tones) => {
         line("M152 134Q160 120 171 108", "#ffffff", 2.4, 0.7) +
         dot(159, 142, 2.6, 2.6, "#ffffff", 0.85) +
         dot(166, 129, 2, 2, "#ffffff", 0.85),
-    ) +
-    k.form(
-      "M106 151Q126 156 141 145Q152 140 154 149Q154 163 136 167Q118 170 107 165Q98 158 106 151Z",
-      k.linear(
-        "stem",
-        [0, 142, 0, 170],
-        [
-          [0, t.fur.coat],
-          [0.5, t.fur.mid],
-          [1, t.fur.deep],
-        ],
-      ),
-      line("M112 154Q130 157 144 148", "#ffffff", 3, 0.6),
-    )
+    ) + stem()
   );
 };
 const smile = (t: Tones, x: number, half: number) =>
@@ -422,7 +492,7 @@ export const tidefinPolished: Redesign = {
         ...(arms === "raised" &&
           raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve, sleeveless })),
         backpiece: wornBlade(k, t, dir),
-        tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
+        tail: group(tail(k, t, back), "translate(9.6 15.6) scale(.9)"),
         earFar: side ? topGill(k, t, 128, "n") : pair(allGills),
         ears: side ? group(lowGills(k, t, 128, "n"), "translate(2 1)") : "",
         head: head(k, t, dir),

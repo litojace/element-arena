@@ -1,5 +1,6 @@
 import { alongSpine } from "../../../champion-redesign/kit";
 import type { Spine } from "../../../champion-redesign/plush/materials";
+import { sameOnBehind } from "../../../champion-redesign/plush/tail-behind";
 import { goldRod, type Porcelain } from "./porcelain";
 import { line } from "../../../champion-redesign/kit";
 
@@ -21,3 +22,41 @@ export const rings = (
       );
     })
     .join("");
+
+/**
+ * The same rings from behind, along the tail as it lies there: each ends on its
+ * outline, and the band of glaze stays inside it.
+ */
+export const ringsBehind = (
+  { own, behind }: { own: Spine; behind: Spine },
+  count: number,
+  ink: string,
+  { glaze }: Porcelain,
+) => {
+  const same = sameOnBehind(own, behind),
+    spots = alongSpine(behind, 121);
+  /** Across the tail at a spot, `past` its edges, bowed toward the tip. */
+  const across = (spot: number, past: number) => {
+    const { x, y, dx, dy, half } = spots[spot]!,
+      out = half + past;
+    const p = (side: number, on: number) =>
+      `${(x - dy * side + dx * on).toFixed(1)} ${(y + dx * side + dy * on).toFixed(1)}`;
+    return `M${p(out, 0)}Q${p(0, half * 0.5)} ${p(-out, 0)}`;
+  };
+  /** The spot `far` units nearer the root. */
+  const before = (spot: number, far: number) => {
+    const { x, y } = spots[spot]!;
+    let at = spot;
+    while (at > 0 && Math.hypot(spots[at]!.x - x, spots[at]!.y - y) < far) at--;
+    return at;
+  };
+  return Array.from({ length: count }, (_, i) =>
+    Math.round(120 * same(0.36 + (0.5 * i) / Math.max(1, count - 1))),
+  )
+    .map(
+      (spot) =>
+        line(across(before(spot, 4.4), -2.9), glaze, 5, 0.85) +
+        goldRod(across(spot, -1), ink, 4),
+    )
+    .join("");
+};

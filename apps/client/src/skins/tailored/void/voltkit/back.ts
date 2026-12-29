@@ -8,9 +8,12 @@ import {
 } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
-import { VOLTKIT_TAIL } from "../../../../champion-redesign/plush/voltkit";
+import {
+  VOLTKIT_TAIL,
+  VOLTKIT_TAIL_BEHIND,
+} from "../../../../champion-redesign/plush/voltkit";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
-import { lames, type Lame } from "../../armor/limbs";
+import { tailLames, type Lame } from "../../armor/limbs";
 import { plate } from "../../armor/steel";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
 import { CAPE, STORM } from "./steel";
@@ -190,12 +193,12 @@ const GUARD: readonly Lame[] = [
   { from: 0.18, to: 0.34, ease: [1.6, 2.4] },
 ];
 export const tailGuard =
-  ({ stage }: TailorView) =>
+  ({ stage, dir }: TailorView) =>
   (k: Kit) =>
-    lames(
+    tailLames(
       k,
-      "tg",
-      VOLTKIT_TAIL,
+      dir,
+      { own: VOLTKIT_TAIL, behind: VOLTKIT_TAIL_BEHIND },
       GUARD.slice(0, 2 + stage).sort((a, b) => a.from - b.from),
       STORM,
     );
