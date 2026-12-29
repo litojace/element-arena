@@ -95,3 +95,9 @@ is this later, or before? Episodes 2 and 3 open on moments that really come.
   **Costs:** A: 0–0.5 s. No voice.
 
 **The bill:** 1 gives 0.95 s, 4 gives 2 s, 6 takes 0.4 s, 7 up to 0.5 s: at least 2 s left for "Not me".
+
+## Cut 8 (`5dc0de13c`, 2:52.5): passed
+
+Seen at two frames a second, closer where the camera moves; the sound measured, not heard. **No must.** All earlier musts are in. The camera passing over somebody (0:53, 2:10.5, 2:13.8) and the tails out of the edge (1:44 to 1:49, 2:17 to 2:22) are fine.
+
+One should, only if the film is opened again: from 1:22 to 1:27, and weaker from 1:31.5 to 1:33.5, the table is cold and dark though Pyranda glows just outside the right edge. A soft warm light from the right, about half as strong as at 1:27.5.
