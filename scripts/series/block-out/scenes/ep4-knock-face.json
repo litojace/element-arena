@@ -1,0 +1,161 @@
+{
+  "about": "Episode 4, 47, 53 and 57: the plank, the 7, Pyranda's face and Mossloth's sleeping back in one picture",
+  "eye": {
+    "to": [2, 0, 30],
+    "off": 420,
+    "above": 8,
+    "aside": 40,
+    "far": 1700
+  },
+  "camera": {
+    "x": 520,
+    "y": 990,
+    "zoom": 1.9
+  },
+  "air": 0.7,
+  "light": {
+    "aside": -150,
+    "up": 40,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#3c5270",
+      "mirror": 0.6
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0],
+      "spots": {
+        "number top": [25.6, 46, 55],
+        "number foot": [25.6, 46, 8],
+        "number left": [14, 46, 30],
+        "number right": [37, 46, 30]
+      },
+      "number": 7
+    },
+    {
+      "name": "gap",
+      "shape": "block",
+      "at": [25, 0, 10.3],
+      "size": [0.6, 43, 8.6],
+      "color": "#1a0f08"
+    },
+    {
+      "name": "plank",
+      "shape": "block",
+      "size": [1.6, 43, 8],
+      "color": "#c98f55",
+      "at": [25.4, 0, 10.5],
+      "turn": -8,
+      "spots": {
+        "loose end": [0.9, 21, 4],
+        "middle": [0.9, 8, 4]
+      }
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-asleep.json",
+      "at": [48, -20, 0],
+      "turn": -90
+    },
+    {
+      "name": "pyranda",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-mitts-on-the-lid.json",
+      "at": [0, 0, 0],
+      "without": ["tail"],
+      "onHead": {
+        "left eye": [-10.6, -23, 3],
+        "right eye": [10.6, -23, 3]
+      }
+    },
+    {
+      "name": "tail",
+      "shape": "line",
+      "along": [
+        [-54, 4, 7],
+        [-64, 10, 7],
+        [-74, 18, 7],
+        [-80, 26, 12],
+        [-80, 28, 22]
+      ],
+      "thick": 12,
+      "color": "#e98a3a"
+    },
+    {
+      "name": "flame",
+      "shape": "ball",
+      "at": [-80, 28, 24],
+      "size": [10, 10, 18],
+      "color": "#ffd27a"
+    }
+  ],
+  "rulers": {
+    "number": ["box: number top", "box: number foot"],
+    "plank": ["plank: middle", "plank: loose end"]
+  },
+  "tries": {
+    "40 round, 8 up": {
+      "eye": {
+        "aside": 40,
+        "above": 8
+      },
+      "camera": {
+        "zoom": 1.9
+      }
+    },
+    "54 round, 10 up": {
+      "eye": {
+        "aside": 54,
+        "above": 10
+      },
+      "camera": {
+        "zoom": 1.9
+      }
+    },
+    "A, the plank shut": {
+      "eye": {
+        "aside": 40,
+        "above": 8
+      },
+      "camera": {
+        "zoom": 1.9
+      },
+      "things": {
+        "plank": {
+          "at": [25.4, 0, 10.5],
+          "turn": 0
+        }
+      }
+    },
+    "53, Mossloth sunk forward, the 6": {
+      "eye": {
+        "aside": 40,
+        "above": 8
+      },
+      "camera": {
+        "zoom": 1.9
+      },
+      "things": {
+        "box": {
+          "number": 6
+        },
+        "mossloth": {
+          "at": [48, 14, 0]
+        },
+        "plank": {
+          "at": [25.4, 0, 10.5],
+          "turn": 0
+        }
+      }
+    }
+  }
+}
