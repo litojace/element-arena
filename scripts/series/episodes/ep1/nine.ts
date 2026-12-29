@@ -144,7 +144,8 @@ export const NINE_IT_IS: SceneScript = {
         gaze: "left",
         sudden: true,
       },
-      { from: NINE.pyrandas + 0.1, mood: "surprised" },
+      // (No blink: Voltkit's eyes turn in the same moment.)
+      { from: NINE.pyrandas + 0.1, mood: "surprised", sudden: true },
       { from: NINE.toThird + 0.2, mood: "surprised", gaze: "left" },
       { from: NINE.sinks, mood: "worried" },
       { from: NINE.reads[0], mood: "worried", gaze: "down-left" },

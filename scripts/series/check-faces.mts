@@ -19,18 +19,20 @@ import { withFilmPage, withServer } from "./page";
 
 /** As far as a part may be off its place, in rig units (a head is 54 wide). */
 const OFF = 1;
-/** Voltkit asleep hangs its head, and the ears hang on the neck's own line: a
- *  little off, in a pose the owner approved. Leave it. */
-const ASLEEP = {
-  ...{ who: "voltkit right", off: 1.3 },
-  ...{ parts: ["ears", "earFar", "flame"], from: 132.2, to: 136.4 },
-} as const;
+const ON_HEAD = ["ears", "earFar", "flame"] as const;
+/** Moments when they are a little further off, and are meant to be. */
+const MEANT = [
+  // Voltkit asleep hangs its head, and the ears hang on the neck's own line:
+  // a pose the owner approved. Leave it.
+  { who: "voltkit right", off: 1.3, from: 132.2, to: 136.4 },
+  // It lands, pressed flat for four frames, its head hanging.
+  { who: "voltkit left", off: 1.4, from: 109.5, to: 109.7 },
+] as const;
 const mayBeOff = (name: string, t: number) =>
-  ASLEEP.parts.some((part) => name === `${ASLEEP.who} ${part}`) &&
-  t >= ASLEEP.from &&
-  t <= ASLEEP.to
-    ? ASLEEP.off
-    : OFF;
+  MEANT.find(
+    ({ who, from, to }) =>
+      ON_HEAD.some((part) => name === `${who} ${part}`) && t >= from && t <= to,
+  )?.off ?? OFF;
 const { seconds } = EPISODE_1.script;
 const times = Array.from({ length: Math.round(seconds * FPS) }, (_, i) =>
   Number((i / FPS).toFixed(5)),

@@ -76,7 +76,8 @@ function brokenByArm(who: string, it: ArmSeen): Broken[] {
 }
 /** How far one leans the way it goes, if it goes anywhere fast. */
 function leansOn(seen: BuildSeen, before: BuildSeen | undefined) {
-  if (!seen.lean || !before) return undefined;
+  // (Going over from a run into a skid, it is on its way from one to the other.)
+  if (!seen.lean || seen.lean.way !== before?.lean?.way) return undefined;
   const gone = seen.x - before.x;
   return Math.abs(gone) < FAST
     ? undefined

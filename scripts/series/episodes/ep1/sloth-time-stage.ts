@@ -280,7 +280,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       if (comes > 0) {
         onItsWay(s, pyrandasGait(t));
-        s.spin(-0.12 * Math.min(1, 3 * comes));
+        s.spin(-0.12 * Math.min(1, 7 * comes));
       } else {
         seated(s, "pyranda", sitsDown(t));
         alive(s, t, mix(6, 2.6, relief), 1 + 0.5 * bump(t, 11.6, 12.8));

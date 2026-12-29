@@ -36,6 +36,10 @@ describe("how a figure of the film is built", () => {
     const upright = { ...BODY, lean: { way: "runs", toRight: 0 } } as const;
     expect(brokenRules(upright, { ...BODY, x: 38 })).toEqual([]);
   });
+  it("does not judge the lean of one going over from a run into a skid", () => {
+    const going = { ...BODY, lean: { way: "skids", toRight: 0.07 } } as const;
+    expect(brokenRules(going, BEFORE)).toEqual([]);
+  });
   it.each<[Rule, Partial<BuildSeen>]>([
     ["root on the joint", arm({ offJoint: 2 })],
     ["elbow outside", arm({ elbowOut: 0 })],
@@ -50,7 +54,8 @@ describe("how a figure of the film is built", () => {
     ["leans", { lean: { way: "runs", toRight: 0 } }],
     ["leans", { lean: { way: "skids", toRight: 0.2 } }],
   ])("%s: names that rule, and only that one", (rule, wrong) => {
-    const broken = brokenRules({ ...BODY, ...wrong }, BEFORE);
+    const lean = wrong.lean ?? BEFORE.lean,
+      broken = brokenRules({ ...BODY, ...wrong }, { ...BEFORE, lean });
     expect(broken.map((it) => it.rule)).toEqual([rule]);
     expect(broken[0].what).toContain("voltkit");
   });

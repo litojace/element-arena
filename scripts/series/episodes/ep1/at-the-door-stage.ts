@@ -37,6 +37,8 @@ const lidBones = (up: number, wave = 0) => {
   const { upper, fore } = between(FRONT.lid, FRONT.up, up);
   return { upper, fore: fore + 20 * wave };
 };
+/** Out at the road, over the lid and clear of it. */
+const OUT_THERE: Bones = { upper: 92, fore: 118 };
 function voltkitsArms(t: number): ArmPose[] {
   // On its way up they are behind the box, as all of it is.
   const isUp = t >= AT_DOOR.together + JUMPS_UP;
@@ -51,7 +53,7 @@ function voltkitsArms(t: number): ArmPose[] {
   // Waves the tag off, then points out at the road.
   const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5),
     waving = lidBones(ease(t, 14.65, 14.9), 0.6 * waves);
-  return atLid(FRONT.lid, between(waving, FRONT.out, ease(t, 15.5, 15.9)));
+  return atLid(FRONT.lid, between(waving, OUT_THERE, ease(t, 15.5, 15.9)));
 }
 /** Both on the box's corner: one on its side, one low under it. */
 const ON_CORNER = both({ upper: 62, fore: 92 }, { upper: 30, fore: 62 });
@@ -171,7 +173,7 @@ function voltkitAt(t: number): Placed {
   return {
     id: "voltkit",
     x: atTheTen(t) ? 616 : 631,
-    y: mix(620, 519, up),
+    y: mix(620, 512, up),
     tall: tallAt(592),
     hiddenBelow: BOX.y,
     arms: voltkitsArms(t),

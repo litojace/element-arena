@@ -342,7 +342,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1);
     shakesHead(s, "mossloth", t);
     s.shut(
-      blinks(t, [11.55, 13.15], 0.42) ||
+      blinks(t, [11.55, 12.65], 0.42) ||
         // Shut while it turns.
         bump(t, NINE.whispers, NINE.whispers + 0.5),
     );

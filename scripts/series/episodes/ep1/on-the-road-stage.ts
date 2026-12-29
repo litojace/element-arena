@@ -386,12 +386,10 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       if (runs > 0) {
         onItsWay(s, gait);
-        s.spin(
-          0.12 * runs -
-            0.1 * bump(t, STOPS.at - 0.4, STOPS.at) +
-            0.12 * points(t),
-        );
+        s.spin(0.12 * Math.min(1, 6 * runs) + 0.12 * points(t));
       } else alive(s, t, 4, 1.1);
+      // (Forward as long as it goes on; back only as it stops.)
+      s.spin(-0.1 * bump(t, STOPS.at - 0.04, STOPS.at + 0.34));
       if (turned)
         s.p.head.rotation += mix(
           0.24 * ease(t, STOPS.at, STOPS.at + 0.4),

@@ -16,7 +16,7 @@ export const EYE = {
   /** Two drops let go, of the first and of the last run: before it looks. */
   drops: [
     { run: 0, at: 6.9 },
-    { run: 3, at: 8.4 },
+    { run: 3, at: 8.1 },
   ],
   /** Half open; then wide, once the arms are where they want to be. */
   opens: 4.9,
