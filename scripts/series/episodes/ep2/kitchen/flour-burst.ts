@@ -13,8 +13,10 @@ const PUFFS = 64;
 /** Seconds from the bang: all white from, until, and all of it down. */
 export const BURST = { white: 0.42, thins: 0.85, gone: 2.4 } as const;
 const FLOUR: PuffTones = {
-  shade: "224,220,231",
-  lit: "255,255,254",
+  // (Warm in its shade, its rim as soft as smoke's.)
+  shade: "231,212,203",
+  lit: "255,254,250",
+  firm: 0.3,
 };
 
 export function createFlourBurst() {
@@ -60,7 +62,8 @@ export function createFlourBurst() {
       c.restore();
     }
     c.globalAlpha =
-      0.97 *
+      // (Not quite all of it: slow billows are seen in the white.)
+      0.88 *
       ease(age, BURST.white * 0.35, BURST.white) *
       (1 - ease(age, BURST.thins, BURST.thins + 0.7));
     c.fillStyle = "#faf9f8";

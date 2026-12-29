@@ -4,13 +4,14 @@ import type { FontUrls } from "../../../engine/fonts";
 import { tailSeen } from "../../../engine/tail-faults";
 import { paintBurningNut } from "../cast/burning-nut";
 import { paintBagAlone } from "../cast/bag-alone";
-import { boxAlone } from "../cast/box-alone";
+import { boxAlone, boxInTheAir } from "../cast/box-alone";
 import { paintStuckSpoon, paintThrownSpoon } from "../cast/spoon";
 import { paintFallenFlour } from "../kitchen/fallen-flour";
 import { paintInk } from "../kitchen/ink-trails";
 import { createFireBurst } from "../kitchen/fire-burst";
 import { createFlourBurst } from "../kitchen/flour-burst";
 import { createHeelWake } from "../kitchen/heel-wake";
+import { createPoof } from "../kitchen/poof";
 import { once } from "../once";
 import { createKitchenStage } from "../kitchen-stage";
 import type { Clip, Ready } from "./clip";
@@ -33,7 +34,7 @@ const SCARF_EVERY = 0.2;
 const theThings = once(async () => ({
   burst: createFlourBurst(),
   blast: createFireBurst(),
-  wake: createHeelWake(),
+  ...{ wake: createHeelWake(), poof: createPoof() },
   ...{ flour: paintFallenFlour(), ink: paintInk() },
   ...{ spoon: await paintThrownSpoon(), stuck: await paintStuckSpoon() },
   burningNut: await paintBurningNut(),
@@ -44,6 +45,7 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     { actors } = stage,
     ready: Ready = {
       box: (number, at) => boxAlone(actors.boxOf(number), at),
+      tumblingBox: (at, turn) => boxInTheAir(actors.boxOf(9), at, turn),
       ...(await theThings()),
     };
   let last: number | undefined,

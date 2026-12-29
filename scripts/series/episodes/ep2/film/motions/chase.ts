@@ -1,0 +1,468 @@
+/** The chase, from the lunge to the burning nut in the air: shots 25 to 28 and
+ *  30 to 36. (24, 29 and 37 move by themselves: shots/chase.ts, slam.ts.) */
+import { both, posesOf, SIDE } from "../../../../engine/arm-poses";
+import { tuckedLegs } from "../../../../engine/legs";
+import { TAILS } from "../../../../engine/tail-poses";
+import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
+import { bolt } from "../../../../props/skills";
+import { poseIn } from "../../cast/line-pose";
+import { bows, leansBack } from "../../cast/leaning";
+import { MOSSLOTH_LINES } from "../../cast/mossloth-poses";
+import { PYRANDA_LINES } from "../../cast/pyranda-poses";
+import {
+  BENCH,
+  BOX_SLIDES,
+  floor,
+  LONE_NUT,
+  MOSSLOTH,
+  onBench,
+  PYRANDA_ALONE,
+  SACK,
+} from "../../kitchen-map";
+import { drawEmbers } from "../../kitchen/embers";
+import { drawFlourFalling } from "../../kitchen/flour-burst";
+import { lands, type Place } from "../../kitchen/lens";
+import { bagStays } from "../../shots/bag-stays";
+import { overFlour } from "../../shots/over-flour";
+import { darts, IN_THE_AIR, plowedUp } from "../../shots/toward-oven";
+import type { Motion } from "../motion";
+import { armsThrough, shivers, since, trucked, walks, winksAt } from "../moves";
+
+/** Runs with the box; behind it Voltkit takes off, and lands too short. */
+const LUNGES = { off: 0.35, down: 1.15 } as const;
+const lunges: Motion = {
+  who({ t, lasts }, still) {
+    const { at } = still("cindrake"),
+      flees = walks(
+        "cindrake",
+        {
+          ...{ from: at.x + 0.5, to: at.x - 0.75, facing: "left", ramp: 0.01 },
+          ...{ start: -0.4, end: lasts + 0.4, pace: "run" },
+        },
+        t,
+      ),
+      k = clamp((t - LUNGES.off) / (LUNGES.down - LUNGES.off)),
+      x = mix(1.55, 0.72, ease(t, -0.35, LUNGES.down + 0.15)),
+      up = 0.3 * 4 * k * (1 - k),
+      lands = bump(t, LUNGES.down, LUNGES.down + 0.3);
+    return {
+      cindrake: { at: { ...at, x: flees.along }, legs: flees.legs },
+      voltkit: {
+        ...{ at: floor(x, 2.1), lifted: up },
+        act(s) {
+          s.squash(1 + 0.08 * lands, 1 - 0.1 * lands);
+          leansBack(s, 7 * lands);
+          s.spin(-s.side * 0.05 * (k - 0.5));
+        },
+      },
+    };
+  },
+};
+
+/** The bag falls out of its arms; one nut rolls on by itself. */
+const BAG_FALLS = 0.26,
+  ROLLS = { from: 0.28, to: 1.2, start: { x: 3.2, y: 2.05 } } as const;
+const dropsTheBag: Motion = {
+  who({ t }, still) {
+    const { at } = still("pyranda"),
+      runs = walks(
+        "pyranda",
+        {
+          ...{ from: 3.42, to: 5.1, facing: "right", pace: "run" },
+          ...{ start: 0.3, end: 1.95 },
+        },
+        t,
+      );
+    return {
+      pyranda: {
+        ...{ at: { ...at, x: runs.along }, legs: runs.legs },
+        ...{ tail: t < 0.4 ? TAILS.stiff : TAILS.streams },
+        act(s) {
+          // (Upright until it is off.)
+          leansBack(s, 14 * (1 - runs.goes));
+          bows(s, 8 * (1 - runs.goes));
+          s.move(0, 4 * (1 - runs.goes));
+          s.move(0, -0.6 * Math.abs(Math.sin(t * 16)) * runs.goes);
+        },
+      },
+    };
+  },
+  scene({ t }, _, ready) {
+    const falls = clamp(t / BAG_FALLS) ** 2,
+      rolls =
+        1 - (1 - clamp((t - ROLLS.from) / (ROLLS.to - ROLLS.from))) ** 2.2,
+      hops = 0.05 * Math.abs(Math.sin(rolls * 9)) * (1 - rolls),
+      [bag] = bagStays(ready);
+    return {
+      things: [
+        ready.bag({
+          ...bag.at,
+          up: bag.at.up + 0.35 * (1 - falls) + 0.03 * bump(t, BAG_FALLS, 0.4),
+        }),
+        ...(t > ROLLS.from
+          ? [
+              ready.nut({
+                x: mix(ROLLS.start.x, LONE_NUT.x, rolls),
+                y: mix(ROLLS.start.y, LONE_NUT.y, rolls),
+                up: hops,
+              }),
+            ]
+          : []),
+      ],
+    };
+  },
+};
+
+const SPARK = { leaves: 0.22, hits: 0.7 } as const;
+/** The picture of the burst, as old as it is at the cut to the white one. */
+const CUT_AT = 0.3;
+const sparkDart: Motion = {
+  who({ t }) {
+    const casts = ease(t, SPARK.leaves - 0.1, SPARK.leaves),
+      ducks = ease(t, 0.34, 0.48),
+      back = jolt(t, SPARK.leaves, 20, 9);
+    return {
+      voltkit: {
+        arms: armsThrough(
+          [
+            { at: -1, arms: both(SIDE.farReaches, SIDE.runs) },
+            {
+              ...{ at: SPARK.leaves - 0.12, over: 0.1 },
+              arms: both({ upper: 90, fore: 94 }, SIDE.behind),
+            },
+          ],
+          t,
+        ),
+        act(s) {
+          leansBack(s, 14 * (1 - casts) + 2.5 * back);
+        },
+      },
+      cindrake: {
+        anew: true,
+        flame: mix(1, 0.55, ducks),
+        act(s) {
+          s.squash(1 + 0.12 * ducks, 1 - 0.2 * ducks);
+          s.p.head.y += 5 * ducks;
+        },
+      },
+    };
+  },
+  over(c, t, { burst }, { lens }) {
+    const k = (t - SPARK.leaves) / (SPARK.hits - SPARK.leaves);
+    for (const [late, size, seen] of [
+      [0, 7, 1],
+      [0.14, 4, 0.75],
+      [0.27, 2.6, 0.5],
+    ] as const) {
+      const own = k - late;
+      if (own < 0 || k > 1.02) continue;
+      const { x, y } = lands(lens, darts(own));
+      bolt(
+        c,
+        x,
+        y,
+        size,
+        1.25 + 0.2 * Math.sin(own * 40),
+        seen * ease(own, 0, 0.06),
+      );
+    }
+    burst(c, lens, { ...SACK, up: BENCH.tall + 0.6 }, 0.62 * (t - SPARK.hits));
+  },
+};
+/** Nothing but flour, rolling slowly. */
+const allWhite: Motion = {
+  over: (c, t, { burst }, { lens }) => {
+    c.save();
+    c.globalAlpha = ease(t, -0.05, 0.12);
+    c.fillStyle = "#f3ede9";
+    c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+    c.restore();
+    // (All of it is flour, so it billows from the middle, near to us.)
+    burst(
+      c,
+      { ...lens, focal: lens.focal * 1.5 },
+      { ...SACK, x: SACK.x + 0.9, up: BENCH.tall + 0.35 },
+      CUT_AT + 0.55 * (t / 1.8) ** 0.6,
+    );
+  },
+};
+
+const LEAP = { off: 0.08, lands: 0.62, shoves: 0.86 } as const;
+/** From the floor behind the cake's end up onto the bench. */
+const leapsAt =
+  (to: Place) =>
+  (t: number): Place => {
+    const k = clamp((t - LEAP.off) / (LEAP.lands - LEAP.off));
+    return {
+      x: mix(to.x + 0.75, to.x, k),
+      y: mix(2.1, to.y, k),
+      up: mix(0, to.up, k) + 0.95 * 4 * k * (1 - k) * (1 - 0.25 * k),
+    };
+  };
+const RESTS = BOX_SLIDES.x + 0.75;
+const magmaLeap: Motion = {
+  who({ t }, still) {
+    const it = still("cindrake");
+    if (t < LEAP.lands) {
+      const now = leapsAt(it.at)(t),
+        ground = now.y > BENCH.front ? 0 : BENCH.tall,
+        dives = ease(t, 0.3, LEAP.lands);
+      return {
+        cindrake: {
+          ...{ anew: true, box: undefined, mouth: "agape", flame: 1.6 },
+          ...{
+            at: { ...now, up: ground },
+            lifted: Math.max(0, now.up - ground),
+          },
+          ...{ legs: t > LEAP.off ? tuckedLegs("left") : undefined },
+          arms: both({ upper: 84, fore: 118 }, { upper: 74, fore: 108 }),
+          tail: TAILS.streams,
+          act(s) {
+            leansBack(s, mix(10, -16, dives));
+            const crouches = 1 - ease(t, 0, LEAP.off + 0.06);
+            s.squash(0.95 + 0.12 * crouches, 1.08 - 0.2 * crouches);
+          },
+        },
+      };
+    }
+    const hits = bump(t, LEAP.lands - 0.02, LEAP.lands + 0.22),
+      shoves = ease(t, LEAP.shoves - 0.08, LEAP.shoves + 0.08);
+    return {
+      cindrake: {
+        box: t < LEAP.shoves ? it.box : undefined,
+        act(s) {
+          s.squash(1 + 0.12 * hits, 1 - 0.16 * hits);
+          leansBack(s, 7 * (1 - shoves) - 3 * shoves);
+          bows(s, -5 * (1 - shoves));
+        },
+      },
+    };
+  },
+  scene({ t }, still, { box }) {
+    const free = t < LEAP.lands || t >= LEAP.shoves,
+      own = Math.max(0, t - LEAP.shoves);
+    return {
+      things: free ? [box(9, onBench(RESTS - 0.51 - 1.5 * own))] : [],
+    };
+  },
+  over(c, t, _, { lens }) {
+    drawEmbers(c, lens, t, {
+      at: leapsAt(onBench(RESTS)),
+      ...{ from: LEAP.off, until: LEAP.lands },
+    });
+    drawFlourFalling(c, t + 1, 0.35);
+  },
+  faces: { cindrake: [{ mood: "determined" }] },
+};
+
+/** Heels in the flour; Mossloth goes by, one step on. */
+const PLOWS = { from: 2.1, to: 0.95, still: 1.75 } as const;
+const plowsX = (t: number, lasts: number) =>
+  mix(PLOWS.from, PLOWS.to, t / lasts);
+const stopTheBox: Motion = {
+  who({ t, lasts }) {
+    const steps = walks(
+      "mossloth",
+      {
+        ...{ from: MOSSLOTH[0].x, to: MOSSLOTH[1].x, facing: "right" },
+        ...{ start: 1.0, end: 1.6 },
+      },
+      t,
+    );
+    return {
+      voltkit: {
+        at: onBench(plowsX(t, lasts), 1),
+        sways: { t, by: (then) => 7 * Math.sin(then * 21) },
+        act(s) {
+          s.move(0.5 * Math.sin(t * 39), 0.45 * Math.sin(t * 31));
+          bows(s, 3 * Math.sin(t * 15));
+        },
+      },
+      mossloth: {
+        at: floor(steps.along, MOSSLOTH[1].y),
+        ...{ legs: steps.legs, arms: steps.arms, act: steps.act },
+      },
+    };
+  },
+  scene({ t, lasts }, still, ready) {
+    const x = plowsX(t, lasts);
+    return {
+      lens: trucked(still.lens, 0.75 * (x - PLOWS.still) + 0.05),
+      things: [...bagStays(ready), plowedUp(ready, x, t)],
+      covers: overFlour({ tracks: [x + 0.1, 4] }).covers(ready),
+    };
+  },
+  over: (c, t) => drawFlourFalling(c, t, 0.5),
+};
+
+const LOOKS_AT = { cake: 0.55, back: 1.05, us: 1.48 } as const;
+const whichOne: Motion = {
+  who({ t }) {
+    const left = { anew: true, gaze: undefined, ...poseIn(MOSSLOTH_LINES, 32) },
+      turns = Object.values(LOOKS_AT);
+    const { act, ...pose } =
+      since<typeof left | { act?: undefined }>(
+        [
+          [-1, left],
+          [LOOKS_AT.cake, { ...left, facing: "right" }],
+          [LOOKS_AT.back, left],
+          [LOOKS_AT.us, {}],
+        ],
+        t,
+      ) ?? {};
+    return {
+      mossloth: {
+        ...pose,
+        act(s) {
+          act?.(s);
+          s.shut(0.9 * winksAt(t, turns));
+        },
+      },
+    };
+  },
+  faces: { mossloth: [{ mood: "gentle" }] },
+};
+
+const onlyOne: Motion = {
+  nears: 0.1,
+  who({ t, lasts }) {
+    return {
+      voltkit: {
+        at: onBench(mix(-1.4, -1.8, t / lasts)),
+        act(s) {
+          s.move(0.6 * Math.sin(t * 37), 0.4 * Math.sin(t * 29));
+        },
+      },
+    };
+  },
+  scene({ t, lasts }, still, ready) {
+    const x = mix(-1.4, -1.8, t / lasts);
+    return {
+      lens: trucked(still.lens, x + 1.6),
+      things: [ready.box(9, onBench(x - 0.75))],
+      covers: overFlour({ tracks: [x, 1] }).covers(ready),
+    };
+  },
+};
+
+const tooLate: Motion = {
+  who({ t }, still) {
+    const { hangs } = posesOf("mossloth").front;
+    return {
+      mossloth: {
+        at: floor(MOSSLOTH[2].x - 0.12 * (1 - ease(t, 0, 0.3)), MOSSLOTH[2].y),
+        arms: armsThrough(
+          [
+            { at: -1, arms: both(hangs) },
+            { at: 0.28, arms: still("mossloth").arms ?? [], over: 0.5 },
+          ],
+          t,
+        ),
+        act: (s) => s.move(0, -1 * bump(t, 0, 0.3)),
+      },
+    };
+  },
+};
+
+/** Where the paw with the nut is when it is drawn back, and when it lets go:
+ *  from its feet, in units. */
+const PAW = {
+  back: { x: 0.3, up: 0.42 },
+  ahead: { x: -0.36, up: 0.5 },
+} as const;
+const THROWS = { winds: 0.95, lights: 1.2, goes: 3.72 } as const;
+const winds = poseIn(PYRANDA_LINES, 35),
+  letsGo = poseIn(PYRANDA_LINES, 35, 1);
+const throwsIt: Motion = {
+  who({ t }) {
+    if (t >= THROWS.goes + 0.06)
+      return {
+        pyranda: {
+          ...{ anew: true, ...letsGo },
+          act(s) {
+            letsGo.act?.(s);
+            leansBack(s, -4 * bump(t, THROWS.goes, THROWS.goes + 0.4));
+          },
+        },
+      };
+    const k = ease(t, THROWS.winds, THROWS.winds + 0.35),
+      looks = t < THROWS.winds,
+      far = { upper: 55, fore: 40 };
+    const [ahead, nut] = winds.arms!;
+    return {
+      pyranda: {
+        ...{ anew: true, mouth: looks ? "flat" : winds.mouth },
+        mood: looks ? "worried" : winds.mood,
+        arms: [
+          {
+            ...ahead,
+            bones: {
+              upper: mix(far.upper, ahead.bones.upper, k),
+              fore: mix(far.fore, ahead.bones.fore, k),
+            },
+          },
+          {
+            ...nut,
+            bones: {
+              upper: mix(-10, nut.bones.upper, k),
+              fore: mix(-20, nut.bones.fore, k),
+            },
+            nut: t < THROWS.lights ? nut.nut : undefined,
+          },
+        ],
+        act(s) {
+          s.shut(ease(t, THROWS.winds - 0.15, THROWS.winds));
+          leansBack(s, 14 * k + 1.5 * Math.sin(t * 9) * k);
+          bows(s, -4 * k);
+          s.p.ears.rotation -= s.side * 0.3;
+          shivers(s, t, looks ? 0.5 : 0.25);
+        },
+      },
+    };
+  },
+  scene({ t }, _, { burningNut }) {
+    if (t < THROWS.lights) return {};
+    const flies = Math.max(0, t - THROWS.goes - 0.05),
+      gone = t > THROWS.goes,
+      paw = gone ? PAW.ahead : PAW.back;
+    return {
+      things: [
+        burningNut(
+          {
+            x: PYRANDA_ALONE.x + paw.x - 4.2 * flies,
+            y: PYRANDA_ALONE.y + 0.01,
+            up: paw.up + 3.4 * flies,
+          },
+          gone ? 50 : 0,
+        ),
+      ],
+    };
+  },
+  faces: { pyranda: [{ mood: "worried" }, { mood: "hurt" }] },
+};
+
+/** Over everybody's heads, toward the fire. */
+const overThemAll: Motion = {
+  nears: 0.1,
+  scene({ t, lasts }, _, ready) {
+    const k = t / lasts,
+      at = {
+        x: mix(10.6, 0.5, k ** 0.85),
+        y: mix(IN_THE_AIR.y + 0.05, 1.3, k),
+        up: 1.62 + 1.35 * Math.sin(Math.PI * (0.12 + 0.62 * k)) - 0.75 * k,
+      };
+    return {
+      things: [
+        ...bagStays(ready),
+        ready.box(9, onBench(-2.35 - 0.25 * k)),
+        ready.burningNut(at, mix(30, 55, k)),
+      ],
+    };
+  },
+};
+
+export const CHASE_MOVES: Readonly<Record<number, Motion>> = {
+  ...{ 25: lunges, 26: dropsTheBag, 27: sparkDart, 28: allWhite },
+  ...{ 30: magmaLeap, 31: stopTheBox, 32: whichOne, 33: onlyOne },
+  ...{ 34: tooLate, 35: throwsIt, 36: overThemAll },
+};

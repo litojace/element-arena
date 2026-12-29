@@ -9,12 +9,16 @@ import type { Moment } from "./moment";
 
 /** Each one's own breath: how quick, how deep, and how far its tail goes. */
 const OWN: Partial<
-  Record<CharacterId, { pace: number; deep: number; tail: number }>
+  Record<
+    CharacterId,
+    { pace: number; deep: number; tail: number; low?: number }
+  >
 > = {
   voltkit: { pace: 2.6, deep: 0.9, tail: 6 },
   pyranda: { pace: 3, deep: 0.8, tail: 5 },
   mossloth: { pace: 1.3, deep: 1, tail: 0 },
-  cindrake: { pace: 2.8, deep: 1, tail: 5 },
+  // (Its tail only goes outward: its light must not go behind its body.)
+  cindrake: { pace: 2.8, deep: 1, tail: 3, low: 3 },
 };
 /** Between two blinks, in seconds. */
 const BLINKS = { least: 1.7, most: 3.6 } as const;
@@ -52,7 +56,11 @@ export function lives(it: Actor, shot: number, moment: Moment): Actor {
     mouth:
       said === "open" && isShouted(moment, it.id) ? "agape" : (said ?? quiet),
     sways: it.sways ?? {
-      ...{ t, by: (then) => own.tail * Math.sin(then * 1.7 + it.id.length) },
+      ...{
+        t,
+        by: (then) =>
+          own.tail * Math.sin(then * 1.7 + it.id.length) - (own.low ?? 0),
+      },
     },
     act(s) {
       it.act?.(s);
@@ -60,7 +68,7 @@ export function lives(it: Actor, shot: number, moment: Moment): Actor {
       s.p.head.y -= 1.3 * talks;
       s.p.head.rotation += s.side * 0.025 * talks * Math.sin(t * 7.3);
       s.squash(1 - 0.012 * talks, 1 + 0.016 * talks);
-      if (shuts) s.shut(shuts);
+      if (shuts && !it.stares) s.shut(shuts);
     },
   };
 }

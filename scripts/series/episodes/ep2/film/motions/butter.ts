@@ -1,0 +1,382 @@
+/** Where the butter went, and who asked for a box: shots 44 to 55. */
+import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
+import { TAILS } from "../../../../engine/tail-poses";
+import { bump, clamp, ease, mix } from "../../../../engine/time";
+import type { Actor } from "../../cast/actors";
+import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
+import { bows, tilts } from "../../cast/leaning";
+import { poseIn } from "../../cast/line-pose";
+import { BARE_CAKE, BENCH, BOX_LAST, floor } from "../../kitchen-map";
+import { AT_THE_END } from "../../shots/after-slam";
+import { bagStays } from "../../shots/bag-stays";
+import { flourLies } from "../../shots/over-flour";
+import type { Motion } from "../motion";
+import { armsThrough, shivers, walks, winksAt } from "../moves";
+
+const ooh = poseIn(CINDRAKE_LINES, 44, 1);
+const rages: Motion = {
+  who(m) {
+    const { t } = m,
+      sniffs = m.says(3) - 0.35,
+      up = ease(t, 0, 0.45),
+      angry = 1 - ease(t, sniffs - 0.15, sniffs);
+    if (t < sniffs)
+      return {
+        cindrake: {
+          at: { x: mix(4.5, 4.9, up), y: 0.9, up: 0 },
+          flame: mix(0.8, 2 + 0.12 * Math.sin(t * 23), Math.min(up, angry)),
+          spoon: { arm: "armL", turn: -30 + 9 * Math.sin(t * 16) * angry },
+          act(s) {
+            shivers(s, t, 0.7 * m.effort("cindrake") * angry);
+            s.move(0, -2.4 * Math.abs(Math.sin(t * 7)) * (1 - up));
+          },
+        },
+      };
+    const sniff = bump(t, sniffs + 0.08, sniffs + 0.26);
+    return {
+      cindrake: {
+        ...{ anew: true, ...ooh },
+        spoon: { arm: "armL", turn: 150 },
+        act(s) {
+          ooh.act?.(s);
+          s.p.head.y -= 2.2 * sniff + 1.5 * ease(t, sniffs, sniffs + 0.4);
+        },
+      },
+    };
+  },
+  faces: { cindrake: [{ mood: "surprised", gaze: "up-right" }] },
+};
+
+const TOSS = { off: 1.25, lands: 1.78 } as const,
+  BITES = [0.3, 0.62] as const,
+  ON_THE_CAKE = BENCH.tall + BARE_CAKE.tall;
+const likeACherry: Motion = {
+  who({ t }, still) {
+    const it = still("cindrake"),
+      [far, near] = it.arms!,
+      chews = Math.max(...BITES.map((at) => bump(t, at, at + 0.24))),
+      eats = { ...near, bones: { upper: 62, fore: 142 } },
+      tosses = bump(t, TOSS.off - 0.2, TOSS.off + 0.1);
+    const arms = armsThrough(
+      [
+        { at: -1, arms: [far, eats] },
+        { at: 0.85, arms: [far, near], over: 0.25 },
+        {
+          ...{ at: TOSS.off - 0.08, over: 0.1 },
+          arms: [far, { ...near, bones: { upper: 58, fore: 96 } }],
+        },
+      ],
+      t,
+    ).map((own, i) =>
+      i ? { ...own, nut: t < TOSS.off ? near.nut : undefined } : own,
+    );
+    return {
+      cindrake: {
+        arms,
+        act(s) {
+          s.p.head.y += 1.6 * chews;
+          bows(s, -3 * chews);
+          s.move(0, -1.6 * tosses);
+          s.move(0, -2 * bump(t, TOSS.lands + 0.05, TOSS.lands + 0.3));
+        },
+      },
+    };
+  },
+  scene({ t }, _, ready) {
+    const k = clamp((t - TOSS.off) / (TOSS.lands - TOSS.off)),
+      hops = 0.05 * bump(t, TOSS.lands, TOSS.lands + 0.16);
+    return {
+      things: [
+        ...bagStays(ready),
+        ...(t < TOSS.off
+          ? []
+          : [
+              ready.nut({
+                x: BARE_CAKE.x,
+                y: mix(BARE_CAKE.y - 0.08, BARE_CAKE.y, k),
+                up:
+                  mix(0.62, ON_THE_CAKE, k) +
+                  0.5 * k * (1 - k) * 4 * 0.6 +
+                  hops,
+              }),
+            ]),
+      ],
+    };
+  },
+};
+
+const beams: Motion = {
+  who(m) {
+    const { t } = m,
+      says = m.says(0);
+    return {
+      cindrake: {
+        flame: 1.15 + 0.25 * bump(t, says, says + 0.7),
+        act(s) {
+          s.move(0, -5 * bump(t, says, says + 0.3));
+          s.move(0, -3 * bump(t, says + 0.34, says + 0.6));
+          tilts(s, 3 * Math.sin(t * 5));
+        },
+      },
+    };
+  },
+  scene: ({ t, lasts }, _, { flour, ink }) => ({
+    covers: flourLies(flour, {
+      wall: ink.first(1, mix(0.72, 0.97, t / lasts)),
+    }),
+  }),
+};
+
+const PATS = [0.12, 0.42, 0.72, 1.02] as const;
+const WHITE = { before: 1, after: 0.45 } as const;
+const patsItself: Motion = {
+  who(m, still) {
+    const { t } = m,
+      done = 1.35,
+      left =
+        bump(t, PATS[0], PATS[0] + 0.24) + bump(t, PATS[2], PATS[2] + 0.24),
+      right =
+        bump(t, PATS[1], PATS[1] + 0.24) + bump(t, PATS[3], PATS[3] + 0.24);
+    const wide = { upper: 40, fore: 72 },
+      { belly } = FRONT,
+      to = (k: number) => ({
+        upper: mix(wide.upper, belly.upper, k),
+        fore: mix(wide.fore, belly.fore, k),
+      });
+    return {
+      voltkit: {
+        floured: PATS.reduce<number>(
+          (much, at) =>
+            much -
+            ((WHITE.before - WHITE.after) / PATS.length) *
+              ease(t, at + 0.05, at + 0.3),
+          WHITE.before,
+        ),
+        arms: armsThrough(
+          [
+            { at: -1, arms: both(to(left), to(right)) },
+            { at: done, arms: still("voltkit").arms ?? [] },
+          ],
+          t,
+        ),
+        act(s) {
+          s.move(1.1 * (right - left), 0);
+          tilts(s, 5 * ease(t, m.says(2) - 0.1, m.says(2) + 0.3));
+        },
+      },
+    };
+  },
+  over(c, t, { poof }, { lens }) {
+    const { x, y } = AT_THE_END.voltkit;
+    PATS.forEach((at, i) =>
+      poof(
+        c,
+        lens,
+        { x: x + 0.05, y: y + (i % 2 ? -0.16 : 0.16), up: 0.27 },
+        t - at - 0.08,
+        { wide: 0.5 },
+      ),
+    );
+  },
+};
+
+const ordered: Motion = {
+  who(m) {
+    const { t } = m,
+      month = m.says(1),
+      shakes =
+        bump(t, month, month + 0.3) + 0.7 * bump(t, month + 0.35, month + 0.6);
+    return {
+      cindrake: {
+        spoon: { arm: "armL", turn: -34 + 16 * shakes },
+        flame: 1 + 0.35 * shakes,
+        act: (s) => s.move(0, -2.5 * shakes),
+      },
+    };
+  },
+};
+
+/** Its eyes stay on it, and its head comes after them. */
+const glares: Motion = {
+  nears: 0.08,
+  who({ t }) {
+    const goes = 0.55;
+    return {
+      voltkit: {
+        ...(t < goes ? { gaze: undefined } : {}),
+        stares: true,
+        act(s) {
+          s.shut(winksAt(t, [goes]));
+          const k = ease(t, goes, goes + 1.1);
+          tilts(s, -7 * k);
+          s.move(-1.6 * k, 0);
+        },
+      },
+    };
+  },
+  faces: { voltkit: [{ mood: "listening" }] },
+};
+
+const hides: Motion = {
+  who(m, still) {
+    const { t } = m,
+      k = ease(t, 0.15, 0.65),
+      box = still("pyranda").box as Extract<Actor["box"], { x: number }>,
+      sinks = ease(t, 0.5, 1);
+    return {
+      pyranda: {
+        box: { ...box, up: mix(4, box.up, k) },
+        arms: both({ upper: mix(66, 84, k), fore: mix(66, 104, k) }),
+        act(s) {
+          s.squash(1 + 0.05 * sinks, 1 - 0.08 * sinks);
+          shivers(s, t, 0.3);
+        },
+      },
+    };
+  },
+};
+
+/** Sets the box down, goes for its bag, and comes back with it. */
+const FETCH = {
+    down: 0.5,
+    off: 0.65,
+    there: 1.05,
+    back: 1.2,
+    home: 2.1,
+  } as const,
+  BAG_SIDE = 0.85,
+  BOX_SIDE = 1.3;
+const setsItThere: Motion = {
+  who({ t }, still) {
+    const it = still("pyranda"),
+      near = 4.42;
+    if (t < FETCH.off)
+      return {
+        pyranda: {
+          ...{ anew: true, bag: undefined, facing: "up", mood: "normal" },
+          ...{ at: floor(near, BOX_SIDE), tail: TAILS.low },
+          arms: both(
+            mixBones({ upper: 78, fore: 96 }, FRONT.hangs, ease(t, 0.4, 0.62)),
+          ),
+          act: (s) =>
+            s.squash(
+              1 + 0.03 * bump(t, 0.2, FETCH.down),
+              1 - 0.05 * bump(t, 0.2, FETCH.down),
+            ),
+        },
+      };
+    if (t >= FETCH.home)
+      return {
+        pyranda: {
+          act: (s) => s.move(0, -1.2 * bump(t, FETCH.home, FETCH.home + 0.2)),
+        },
+      };
+    const goes = t < FETCH.back;
+    // (Along the picture: to the right the room's own y gets less.)
+    const way = goes
+      ? walks(
+          "pyranda",
+          {
+            ...{ from: -BOX_SIDE, to: -BAG_SIDE, facing: "right" },
+            ...{ start: FETCH.off, end: FETCH.there },
+          },
+          t,
+        )
+      : walks(
+          "pyranda",
+          {
+            ...{ from: -BAG_SIDE, to: -it.at.y, facing: "left" },
+            ...{ start: FETCH.back - 0.05, end: FETCH.home, swings: 0 },
+          },
+          t,
+        );
+    return {
+      pyranda: {
+        ...{ anew: true, mood: "worried", tail: TAILS.low, legs: way.legs },
+        ...{ facing: goes ? "right" : "left", act: way.act },
+        at: floor(goes ? near : mix(near, it.at.x, way.goes), -way.along),
+        ...(goes
+          ? { bag: undefined, arms: both(SIDE.farAhead, SIDE.reaches) }
+          : { bag: true, arms: [arm("armL", SIDE.farHangs)] }),
+      },
+    };
+  },
+  scene({ t }, _, ready) {
+    const lower = 0.14 * (1 - ease(t, 0, FETCH.down));
+    return {
+      things: [
+        ready.box(9, { ...BOX_LAST, up: BENCH.tall + lower }),
+        ...(t < FETCH.back ? bagStays(ready) : []),
+      ],
+    };
+  },
+  faces: { pyranda: [{ mood: "worried" }, { mood: "normal" }] },
+};
+const mixBones = (
+  a: { upper: number; fore: number },
+  b: { upper: number; fore: number },
+  k: number,
+) => ({ upper: mix(a.upper, b.upper, k), fore: mix(a.fore, b.fore, k) });
+
+/** Jaws going round between what it says. */
+const chews = (t: number, k: number) => (s: Parameters<typeof bows>[0]) => {
+  s.p.head.y += 0.9 * k * Math.sin(t * 15);
+};
+const munches: Motion = {
+  who: (m) => ({
+    cindrake: {
+      act(s) {
+        chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
+        tilts(s, 3 * ease(m.t, m.says(1), m.says(1) + 0.4));
+      },
+    },
+  }),
+};
+const small: Motion = {
+  nears: 0.07,
+  who: ({ t }) => ({ pyranda: { act: (s) => shivers(s, t, 0.35) } }),
+};
+const wayTooMany: Motion = {
+  who: (m) => ({
+    cindrake: {
+      act: chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake"))),
+      spoon: {
+        arm: "armL",
+        turn: -24 + 12 * bump(m.t, m.says(1), m.says(1) + 0.4),
+      },
+    },
+  }),
+};
+
+const POINTS = 0.12,
+  TURN = { voltkit: 0.42, pyranda: 0.58, mossloth: 0.78 } as const;
+const threeHeads: Motion = {
+  who({ t }) {
+    const waits = (id: keyof typeof TURN) => ({
+      ...(t < TURN[id] ? ({ facing: "down" } as const) : {}),
+      act(s: Parameters<typeof bows>[0]) {
+        s.shut(winksAt(t, [TURN[id]]));
+        s.move(0, -1.5 * bump(t, TURN[id], TURN[id] + 0.18));
+      },
+    });
+    return {
+      cindrake: {
+        arms: armsThrough(
+          [
+            { at: -1, arms: both(SIDE.farHangs, { upper: 30, fore: 60 }) },
+            { at: POINTS, arms: both(SIDE.farHangs, SIDE.points), over: 0.2 },
+          ],
+          t,
+        ),
+      },
+      ...{ voltkit: waits("voltkit"), pyranda: waits("pyranda") },
+      mossloth: waits("mossloth"),
+    };
+  },
+};
+
+export const BUTTER_MOVES: Readonly<Record<number, Motion>> = {
+  ...{ 44: rages, 45: likeACherry, 46: beams, 47: patsItself, 48: ordered },
+  ...{ 49: glares, 50: hides, 51: setsItThere, 52: munches, 53: small },
+  ...{ 54: wayTooMany, 55: threeHeads },
+};

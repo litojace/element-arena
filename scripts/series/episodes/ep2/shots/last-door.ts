@@ -1,6 +1,5 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
 import type { Caption } from "../../../engine/captions";
-import { both } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
@@ -36,15 +35,16 @@ const mossloth = (shot: number): Actor => ({
 });
 
 /** Four knocks, each a smaller word than the last, up from the plank. */
+export const KNOCKS_AT = [0.3, 0.8, 1.25, 1.55] as const;
 const KNOCKS: readonly Caption[] = (
   [
-    ["KNOCK", 0.3, 600, 470, 136],
-    ["KNOCK", 0.75, 635, 600, 106],
-    ["knock", 1.2, 655, 708, 80],
-    ["knock", 1.65, 665, 795, 58],
+    ["KNOCK", 600, 470, 136],
+    ["KNOCK", 635, 600, 106],
+    ["knock", 655, 708, 80],
+    ["knock", 665, 795, 58],
   ] as const
-).map(([text, from, x, y, size]) => ({
-  ...{ text, from, to: 2.6, y },
+).map(([text, x, y, size], i) => ({
+  ...{ text, from: KNOCKS_AT[i], to: 2.6, y },
   sound: { x, size, tilt: -0.06 },
 }));
 
@@ -67,14 +67,17 @@ export const LAST_DOOR = [
     who: [cindrake(16, 1.1)],
   }),
   posed(17, {
-    lens: fromFront(floor(1.98, 2), { focal: 5300, on: { x: 540, y: 1320 } }),
-    things: theBox,
+    lens: fromFront(onBench(2.13), { focal: 5000, on: { x: 540, y: 1250 } }),
     who: [
       {
-        ...{ id: "voltkit", facing: "right", at: floor(1.38, 1.75) },
-        ...{ mood: "happy", mouth: "own", tail: TAILS.pleased },
-        arms: both({ upper: 112, fore: 96 }, { upper: 104, fore: 90 }),
-        act: (s) => leansBack(s, -5),
+        ...{ id: "voltkit", at: LEANS_FROM },
+        ...turnedRound(poseIn(VOLTKIT_LINES, 31)),
+        ...{ floured: undefined, legs: undefined, tail: TAILS.pleased },
+        ...{ mood: "happy", mouth: "own" },
+        act(s) {
+          leansBack(s, -7);
+          bows(s, -4);
+        },
       },
       mossloth(17),
     ],

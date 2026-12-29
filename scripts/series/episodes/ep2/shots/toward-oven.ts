@@ -1,7 +1,7 @@
 /** From Voltkit's lunge to the burning nut in the air: shots 1, 25 to 28 and
  *  30 to 36. */
 import { bolt } from "../../../props/skills";
-import type { Clip } from "../clips/clip";
+import type { Ready } from "../clips/clip";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
@@ -42,21 +42,19 @@ const pyranda = (shot: number, at: Actor["at"], nth = 0): Actor => ({
 const holdsOn = (x: number) => voltkit(31, onBench(x, 1));
 
 /** Its heels behind it, and the flour they throw up: units a second. */
-const plows =
-  (x: number): NonNullable<Clip["over"]> =>
-  (c, t, { wake }, { lens }) =>
-    wake(c, lens, onBench(x + 0.12, 1.12), t, 1.6);
+export const plowedUp = ({ wake }: Pick<Ready, "wake">, x: number, t = 0.4) =>
+  wake(onBench(x + 0.12, 1.12), t, 1.6);
 
 /** Where the bolt leaves the paws, and the sack that takes it: over whoever
  *  ducks between them. */
-const DARTS = { from: { x: 0.95, y: 1.9, up: 0.33 }, at: SACK } as const;
-const darts = (t: number) => ({
+export const DARTS = { from: { x: 0.95, y: 1.9, up: 0.33 }, at: SACK } as const;
+export const darts = (t: number) => ({
   x: DARTS.from.x + (DARTS.at.x - DARTS.from.x) * t,
   y: DARTS.from.y + (DARTS.at.y - DARTS.from.y) * t,
   up: DARTS.from.up + 3.2 * t - 2.6 * t ** 2,
 });
 /** The nut at the top of its way, right before the lens. */
-const IN_THE_AIR = { x: 8.6, y: 1.7, up: 2.05 } as const;
+export const IN_THE_AIR = { x: 8.6, y: 1.7, up: 2.05 } as const;
 const atTheSack = {
   lens: skimming(floor(0.2, 1.9), { focal: 2750, on: { x: 540, y: 1310 } }),
   who: [
@@ -77,7 +75,7 @@ export const TOWARD_OVEN = [
       on: { x: 650, y: 1230 },
     }),
     who: [holdsOn(-2.05)],
-    over: plows(-2.05),
+    things: (ready) => [plowedUp(ready, -2.05)],
   }),
   posed(25, {
     lens: skimming(floor(0.35, 2.1), { focal: 3250, on: { x: 540, y: 1320 } }),
@@ -136,12 +134,9 @@ export const TOWARD_OVEN = [
   posed(31, {
     ...overFlour({ tracks: [1.85, 4] }),
     lens: fromFront(onBench(2.15), { focal: 4600, on: { x: 540, y: 1235 } }),
-    things: bagStays,
+    things: (ready) => [...bagStays(ready), plowedUp(ready, 1.75)],
     who: [holdsOn(1.75), { ...mossloth(22, 1), mood: "normal" }],
-    over(c, t, ready, shown) {
-      plows(1.75)(c, t, ready, shown);
-      drawFlourFalling(c, 0.4, 0.5);
-    },
+    over: (c) => drawFlourFalling(c, 0.4, 0.5),
   }),
   posed(32, {
     ...overFlour(),

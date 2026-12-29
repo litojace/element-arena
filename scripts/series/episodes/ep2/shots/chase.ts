@@ -3,6 +3,8 @@ import { alive, blinks } from "../../../engine/acting";
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { movedTail } from "../../../engine/tail-moves";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
+import { gaitAt, runOver } from "../../../engine/gait";
+import { RIG_TALL } from "../../../engine/studio";
 import { bump, ease } from "../../../engine/time";
 import { fromFront, lookingDown } from "../clips/lenses";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
@@ -20,6 +22,12 @@ import { drawFlourFalling } from "../kitchen/flour-burst";
 import { flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
 
+/** Where Cindrake is on its run along the bench. */
+const RUNS = { at: 0.62, when: 0.8, speed: 1.05 } as const;
+const runsOff = runOver({
+  ...{ from: 2, to: -1.5, size: 1 / RIG_TALL },
+  ...{ step: 25, reach: 6.8, rises: 3, lifts: 4.4 },
+});
 const snatches: KitchenShot = {
   ...{ shot: 24, seconds: 1.6, still: 0.8 },
   cast: ["cindrake", "voltkit"],
@@ -28,7 +36,9 @@ const snatches: KitchenShot = {
     voltkit: [{ from: 0, mood: "surprised" }],
   },
   shows(t) {
-    const x = 0.62 - 1.05 * (t - 0.8);
+    const x = RUNS.at - RUNS.speed * (t - RUNS.when),
+      gait = gaitAt(runsOff, { x, y: 0, size: 1 / RIG_TALL }, "left"),
+      drives = poseIn(CINDRAKE_WITH_THE_BOX, 24);
     return {
       lens: fromFront(
         { x: x + 0.27, y: BENCH.lane, up: BENCH.tall },
@@ -38,10 +48,18 @@ const snatches: KitchenShot = {
       actors: [
         {
           ...{ id: "cindrake", at: { x, y: BENCH.lane, up: BENCH.tall } },
-          ...poseIn(CINDRAKE_WITH_THE_BOX, 24),
+          ...{ ...drives, legs: gait.legs },
+          act(s) {
+            drives.act?.(s);
+            s.move(0, -0.15 * gait.rise);
+          },
         },
         {
-          ...{ id: "voltkit", facing: "left", at: floor(x + 0.86, 2.05) },
+          ...{
+            id: "voltkit",
+            facing: "left",
+            at: floor(1.85 - 0.6 * t, 2.05),
+          },
           ...{ mood: "surprised", mouth: "agape", tail: TAILS.stiff },
           arms: [arm("armL", { upper: 78, fore: 88 }), arm("armR", SIDE.hangs)],
           act(s) {
@@ -100,6 +118,14 @@ const clue: KitchenShot = {
       ],
     };
   },
-  over: (c, t) => drawFlourFalling(c, t, 1 - ease(t, 0.4, 2.2)),
+  over(c, t) {
+    drawFlourFalling(c, t, 1 - ease(t, 0.4, 2.2));
+    // (Out of the white of the shot before.)
+    c.save();
+    c.globalAlpha = 0.95 * (1 - ease(t, 0, 0.45));
+    c.fillStyle = "#faf9f8";
+    c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+    c.restore();
+  },
 };
 export const CHASE: readonly KitchenShot[] = [snatches, clue];

@@ -9,10 +9,13 @@ import type { FallenFlour } from "../kitchen/fallen-flour";
 import type { Ink } from "../kitchen/ink-trails";
 import type { FireBurst } from "../kitchen/fire-burst";
 import type { HeelWake } from "../kitchen/heel-wake";
+import type { Poof } from "../kitchen/poof";
 
 /** What of a clip is made ready once, before its first frame. */
 export interface Ready {
   box(number: ChalkNumber, at: InRoom["at"]): InRoom;
+  /** The same in the air, turned so many degrees, clockwise. */
+  tumblingBox(at: InRoom["at"], turn: number): InRoom;
   burst(
     c: CanvasRenderingContext2D,
     lens: Shown["lens"],
@@ -21,8 +24,11 @@ export interface Ready {
   ): void;
   /** The burning nut's blast, `age` seconds after it. */
   blast: FireBurst;
-  /** Thrown up behind heels that plow through the flour. */
+  /** Thrown up behind heels that plow through the flour, dragged left at
+   *  `speed` units a second. */
   wake: HeelWake;
+  /** A small cloud, where flour is knocked loose. */
+  poof: Poof;
   /** What the flour burst leaves lying everywhere. */
   flour: FallenFlour;
   /** Down the wall, and later along the bench. */
@@ -47,9 +53,9 @@ export interface Clip {
   shows(t: number, ready: Ready): Shown;
   /** The sounds that are written in it, in seconds of its own. */
   words?: readonly Caption[];
-  /** In the air, over the room. */
   /** It breathes and blinks by its own account. */
   livesItself?: boolean;
+  /** In the air, over the room. */
   over?(
     c: CanvasRenderingContext2D,
     t: number,

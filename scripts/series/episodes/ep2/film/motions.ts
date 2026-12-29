@@ -1,4 +1,19 @@
 /** What moves in each shot, by its number. One that isn't here only lives. */
 import type { Motion } from "./motion";
+import { ARRIVING } from "./motions/arriving";
+import { BUTTER_MOVES } from "./motions/butter";
+import { CHASE_MOVES } from "./motions/chase";
+import { INK_MOVES } from "./motions/ink";
+import { LAST_DOOR_MOVES } from "./motions/last-door";
+import { SHADOW_MOVES } from "./motions/shadow";
+import { STILL_COUNTS_MOVES } from "./motions/still-counts";
 
-export const MOTIONS: Readonly<Record<number, Motion>> = {};
+export const MOTIONS: Readonly<Record<number, Motion>> = {
+  ...ARRIVING,
+  ...SHADOW_MOVES,
+  ...LAST_DOOR_MOVES,
+  ...CHASE_MOVES,
+  ...STILL_COUNTS_MOVES,
+  ...BUTTER_MOVES,
+  ...INK_MOVES,
+};

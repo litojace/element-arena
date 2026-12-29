@@ -23,7 +23,11 @@ import { bagStays } from "./bag-stays";
 import { posed } from "./posed";
 
 /** In the beam by the bench's end: only its bowl and half its handle show. */
-const STUCK: Place = { x: LAMPS[5] + 0.12, y: 1.4, up: ROOM.tall - 0.13 };
+export const STUCK: Place = {
+  x: LAMPS[5] + 0.12,
+  y: 1.4,
+  up: ROOM.tall - 0.13,
+};
 /** A little of the lamps' light reaches it, up there. */
 const warmLight = (at: Place): InRoom => ({
   ...{ at, shadow: [0, 0], surfaces: () => [] },
@@ -35,7 +39,7 @@ const warmLight = (at: Place): InRoom => ({
   ],
 });
 /** So big is the slow bubble, and where the spoon hangs in it. */
-const BUBBLE = 0.36,
+export const BUBBLE = 0.36,
   CAUGHT: Place = { ...SPOON_LANDS, y: 1.42, up: 1.72 },
   LANDS: Place = { ...SPOON_LANDS, up: 0.3 };
 const slowBubble =

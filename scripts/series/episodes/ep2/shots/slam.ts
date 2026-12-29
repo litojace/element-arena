@@ -2,10 +2,11 @@
 import { arm, SIDE } from "../../../engine/arm-poses";
 import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
 import type { TailPose } from "../../../engine/tail-chain";
-import { bump, ease } from "../../../engine/time";
+import { bump, clamp, ease, mix } from "../../../engine/time";
 import { leansBack, bows } from "../cast/leaning";
 import { alongBench } from "../clips/lenses";
 import { BENCH, OVEN } from "../kitchen-map";
+import { drawBlastScatter } from "../kitchen/blast-scatter";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import { flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
@@ -14,8 +15,11 @@ import type { KitchenShot } from "./shot";
 const GOES_OFF = 0.1,
   DOOR = { from: 0.42, to: 0.66 } as const;
 const BLAST_AT = { x: OVEN.face + 0.75, y: 1.2, up: BENCH.tall + 0.62 };
-/** The blast throws Cindrake off the bench, on our side of it. */
-const BLOWN_OFF = { x: 0.3, y: 2.75, up: 0 };
+/** The blast throws Cindrake off the bench, on our side of it, and toward us. */
+const BLOWN_OFF = {
+  ...{ from: { x: -0.15, y: 2.7, up: 0 }, to: { x: 0.85, y: 2.78, up: 0 } },
+  ...{ high: 0.42, takes: 0.62 },
+} as const;
 /** Its tail swings down and under it, toward the fire, as the paws do. */
 const FLUNG: TailPose = { bends: [-52, -66, -40, 14, 64] };
 /** Only its heel still drags: the other leg is up before it. */
@@ -41,6 +45,14 @@ const slam: KitchenShot = {
     const age = t - GOES_OFF,
       flies = Math.max(0, age - 0.05),
       burns = bump(age, 0, 1),
+      k = clamp(age / BLOWN_OFF.takes),
+      gone = 1 - (1 - k) ** 1.5,
+      lands = bump(age, BLOWN_OFF.takes - 0.02, BLOWN_OFF.takes + 0.3),
+      at = {
+        x: mix(BLOWN_OFF.from.x, BLOWN_OFF.to.x, gone),
+        y: mix(BLOWN_OFF.from.y, BLOWN_OFF.to.y, gone),
+        up: 0,
+      },
       evening: Evening = {
         ...{ ...ALL_LIT, fire: 1 - ease(t, 0.35, DOOR.to) },
         lamps: ALL_LIT.lamps.map((v) => v * (1 - (1 - LAMPS_LEFT) * burns)),
@@ -57,29 +69,32 @@ const slam: KitchenShot = {
           ...{ at: BLAST_AT, shadow: [0, 0] },
           ...{ surfaces: () => [], lights: [blast.light(BLAST_AT, age)] },
         },
-        spoon(
-          { x: BLOWN_OFF.x, y: BLOWN_OFF.y - 0.5, up: 0.9 + 2.2 * flies },
-          700 * flies,
-        ),
+        spoon({ x: 0.3, y: 2.25, up: 0.9 + 2.2 * flies }, 700 * flies),
       ],
       actors: [
         {
           ...{ id: "cindrake", facing: "right", mood: "surprised" },
-          ...{ at: BLOWN_OFF, mouth: "agape", flame: 0.85 },
+          ...{ at, mouth: "agape", flame: 0.85 },
           arms: [arm("armL", SIDE.farReaches), arm("armR", SIDE.reaches)],
-          ...{ tail: FLUNG, legs: OFF_ITS_FEET, lifted: 0.15 },
+          ...{
+            tail: FLUNG,
+            legs: OFF_ITS_FEET,
+            lifted: 4 * BLOWN_OFF.high * k * (1 - k),
+          },
           rim: { from: 25, wide: 26, color: "#ffb347", power: burns },
           act(s) {
-            leansBack(s, 17);
+            leansBack(s, 17 - 9 * ease(age, BLOWN_OFF.takes, 1.1));
+            s.squash(1 + 0.12 * lands, 1 - 0.16 * lands);
             bows(s, -4);
             // Its flame is blown back, away from the fire.
-            s.p.flame.rotation -= 0.5;
+            s.p.flame.rotation -= 0.5 * (1 - ease(age, 0.5, 1));
           },
         },
       ],
     };
   },
-  over(c, t, { blast }, { lens }) {
+  over(c, t, { blast, poof }, { lens }) {
+    drawBlastScatter(c, lens, { ...BLAST_AT, y: 1.6 }, t - GOES_OFF, poof);
     blast.draw(c, lens, BLAST_AT, t - GOES_OFF);
   },
 };

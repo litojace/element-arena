@@ -92,6 +92,8 @@ export interface Actor
   /** Its tail's tip goes so many degrees up, at each second of its clip: it
    *  moves a little whatever it does. */
   sways?: { t: number; by: (t: number) => number };
+  /** It is too startled to blink. */
+  stares?: boolean;
   /** Something near and bright lights its edge on that side. */
   rim?: Rim;
   /** Its crest's height, against the game's. */

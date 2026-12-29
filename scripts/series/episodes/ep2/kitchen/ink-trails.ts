@@ -266,13 +266,28 @@ function paintTrails() {
       },
     ],
   };
-  /** Only the first so many of them, before anybody has seen any. */
+  /** Only the first so many of them, before anybody has seen any; `down` of
+   *  the way they come. */
   const first = [1, 2].map((count) =>
     onTheWall((c) => {
       for (const way of ways.slice(0, count)) trail(c, way);
     }),
   );
-  return { trails, first: (count: 1 | 2) => [first[count - 1]] };
+  return {
+    trails,
+    first(count: 1 | 2, down = 1): Surface[] {
+      const surface = first[count - 1],
+        foot = ROOM.tall * (1 - down);
+      return down === 1
+        ? [surface]
+        : [
+            {
+              ...surface,
+              corners: facingUs(WALL.x, WALL_Y + LAID, [foot, ROOM.tall]),
+            },
+          ];
+    },
+  };
 }
 
 /** From under the box to the seam under the oven's door. */

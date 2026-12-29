@@ -13,7 +13,7 @@ import type { Clip, Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
 import { BOX_LAST, LAMPS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
-import { lands } from "../kitchen/lens";
+import { lands, type Lens } from "../kitchen/lens";
 import { DOOR_GLASS } from "../kitchen/oven";
 import type { Covers } from "../kitchen/room";
 import {
@@ -56,7 +56,7 @@ const theWall = {
 };
 
 /** So small a bead is all that is left of each flame. */
-const BEAD = 0.13,
+export const BEAD = 0.13,
   TINY = 0.42;
 const burning =
   (flame: number, glows: number) =>
@@ -93,16 +93,22 @@ const dark = {
   lens: seenAt(1.07, 2900, { feet: 1280 }),
 };
 
-const theEye: Clip["over"] = (c, _, __, { lens }) => {
+/** In the oven's glass, `open` so far: it looks down at the box. */
+export const showsTheEye = (
+  c: CanvasRenderingContext2D,
+  lens: Lens,
+  open: number,
+) => {
   const { x, y, size } = lands(lens, DOOR_GLASS);
   drawEye(
     c,
     { x, y, eye: DOOR_GLASS.wide * 0.4 * size },
     {
-      ...{ open: 0.85, x: 0, y: 0.35 },
+      ...{ open, x: 0, y: 0.35 },
     },
   );
 };
+const theEye: Clip["over"] = (c, _, __, { lens }) => showsTheEye(c, lens, 0.85);
 /** All four look back at the oven: the box between them, nothing before it. */
 const theEnd = {
   ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
@@ -131,7 +137,7 @@ const TO_THE_BOX: Partial<Record<Actor["id"], Actor["gaze"]>> = {
 
 /** On the oven's glass and the box, from the same place as before: only the
  *  lens is longer. */
-const AT_THE_EYE = alongBench(DOOR_GLASS, {
+export const AT_THE_EYE = alongBench(DOOR_GLASS, {
   focal: 8400,
   on: { x: 400, y: 560 },
 });

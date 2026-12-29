@@ -1,5 +1,6 @@
 /** From the slam on we look from the door along the bench at the shut, black
  *  oven, over all the flour: the room, the lens and where each stands. */
+import { clamp } from "../../../engine/time";
 import type { Actor } from "../cast/actors";
 import type { Ready } from "../clips/clip";
 import { alongBench } from "../clips/lenses";
@@ -17,15 +18,16 @@ export const SHUT = {
   },
 } as const;
 /** The hanging lamps come back one after another, from the one over the box
- *  away toward the oven: so many are lit. The oven's own never is again. */
-const backAgain = (lit: number) => {
+ *  away toward the oven: so many are lit, and a half is one coming on. The oven's own never is
+ *  again. */
+export const backAgain = (lit: number) => {
   const evening = dimmed(ALL_LIT, 0.72),
     overTheBox = LAMPS.indexOf(4.5);
   return {
     ...evening,
     ...{ fire: 0, workLamp: 0 },
     lamps: evening.lamps.map((power, i) =>
-      i > 0 && i <= overTheBox && i > overTheBox - lit ? power : 0,
+      i > 0 && i <= overTheBox ? power * clamp(lit - (overTheBox - i)) : 0,
     ),
   };
 };
