@@ -20,7 +20,7 @@ const GILT = [0.3, 0.72] as const;
 
 /** `gold`: what the ink turns to along a gilded one's tail. */
 export function paintTail(ctx: Ctx, view: number, gold?: Ramp) {
-  const { stream, moon, rising } = tailIn(view),
+  const { stream, moon, falling } = tailIn(view),
     // It swells and thins on its way, as a poured thread does.
     thread = tube(
       curve(stream, 24).map((p, i) => ({
@@ -64,5 +64,5 @@ export function paintTail(ctx: Ctx, view: number, gold?: Ramp) {
     },
   );
   paintCrescent(ctx, V.at(moon), MOON.r, MOON.turn);
-  for (const { at, r } of rising) paintDrop(ctx, V.at(at), r, 1.3, true);
+  for (const { at, r } of falling) paintDrop(ctx, V.at(at), r, 1.3);
 }

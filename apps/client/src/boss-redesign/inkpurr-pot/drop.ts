@@ -1,13 +1,12 @@
-// A drop of wet ink, hanging, falling or rising.
+// A drop of wet ink, hanging or falling: round below, its tip above.
 import { dot, line, radial, type Ctx } from "../kit/brush";
 import type { Pt } from "../kit/view";
 import { LINE } from "./palette";
 
 /** A hanging or falling drop, `r` round. */
-export function paintDrop(ctx: Ctx, at: Pt, r: number, tail = 1.4, up = false) {
+export function paintDrop(ctx: Ctx, at: Pt, r: number, tail = 1.4) {
   ctx.save();
   ctx.translate(at.x, at.y);
-  if (up) ctx.scale(1, -1);
   const p = new Path2D();
   p.moveTo(0, -r * (1 + tail));
   p.bezierCurveTo(r * 0.3, -r * (0.6 + tail * 0.4), r, -r * 0.6, r, 0);
@@ -27,7 +26,6 @@ export function paintDrop(ctx: Ctx, at: Pt, r: number, tail = 1.4, up = false) {
     [1, "#1a0c45"],
   ]);
   ctx.fill(p);
-  ctx.scale(1, up ? -1 : 1);
   dot(
     ctx,
     -r * 0.34,

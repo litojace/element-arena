@@ -146,11 +146,11 @@ const KNOTS: Knot[] = [
   [156, 205, 2.4],
 ];
 const MOON = [159, 232] as const;
-/** Drops that have torn off and rise beside it. */
-const RISING: Knot[] = [
-  [154, 174, 4.6],
-  [112, 184, 3.4],
-  [170, 192, 2.6],
+/** Drops that have come off and fall: two from the moon, one from the tail's bend. */
+const FALLING: Knot[] = [
+  [156, 176, 4.6],
+  [121, 148, 3.4],
+  [171, 194, 2.6],
 ];
 /** How far it swings from straight across our view, away from us (from behind: towards us). */
 const SWING = [0.28, 0.32, 0.42, -0.5, -0.36];
@@ -164,7 +164,7 @@ export function tailIn(view: number) {
     stream: KNOTS.map(([out, up, r]) => ({ ...at(out, up), r })),
     root: at(KNOTS[0][0], KNOTS[0][1]),
     moon: at(...MOON),
-    rising: RISING.map(([out, up, r]) => ({ at: at(out, up), r })),
+    falling: FALLING.map(([out, up, r]) => ({ at: at(out, up), r })),
     /** Which way it is out along the floor: 0 is screen right, a quarter turn is toward us. */
     way: Math.atan2(deep, across),
     /** Where a drop gathers under it. */
