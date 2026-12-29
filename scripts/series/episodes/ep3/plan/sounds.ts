@@ -8,7 +8,7 @@ import {
   KNOCKS,
   LANDINGS,
   ROWS_COME_BACK,
-  BREATHES_OUT,
+  BREATHS,
   STAIR_STEPS,
 } from "./moments";
 
@@ -67,9 +67,10 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
         one(n % 2 ? "stair-step-right" : "stair-step-left", at, floor * 2 - 9),
       ),
     ),
-    one("tired-breath", BREATHES_OUT.from, "beside", {
-      for: BREATHES_OUT.until - BREATHES_OUT.from,
-    }),
+    ...BREATHS.map(({ from, until }, n) =>
+      // (The second is only what was left.)
+      one("tired-breath", from, n ? "under" : "beside", { for: until - from }),
+    ),
   ],
   "3": [
     one("door-bangs", 0.05, "front"),

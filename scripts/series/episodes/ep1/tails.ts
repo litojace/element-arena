@@ -24,6 +24,9 @@ const FLAME_UP = { bends: [2, 20, 46, 70, 88] } as const;
 const FLAME_IN = { bends: [2, 27, 58, 81, 94] } as const;
 const pyra = (name: Parameters<typeof tailOf>[1]) => tailOf("pyranda", name);
 
+/** Voltkit's at the door: its bead whole between his cheek and the post. */
+const BY_THE_POST = { bends: [2, 30, 58, 82, 95] } as const;
+
 export const COLD_OPEN_TAILS = {
   /** Thrown up, he leaves it behind: it is drawn out after him, then whips
    *  round past him. */
@@ -60,6 +63,10 @@ export const DOOR_TAILS = {
    *  against the weight. */
   voltkit: [
     { at: 0, pose: volt("rests") },
+    { at: AT_DOOR.toLabel, pose: BY_THE_POST, over: 0 },
+    // (Alone, his head leans over to that side.)
+    { at: AT_DOOR.toVoltkit, pose: volt("rests"), over: 0 },
+    { at: AT_DOOR.toTen, pose: BY_THE_POST, over: 0 },
     { at: AT_DOOR.toLift, pose: volt("rests"), over: 0 },
     {
       at: AT_DOOR.toLift + 0.05,
@@ -69,7 +76,7 @@ export const DOOR_TAILS = {
   ],
   /** He comes up to it with it low, and at what he reads it is stiff. */
   pyranda: [
-    { at: 0, pose: { bends: [-10, 13, 43, 75, 95] } },
+    { at: 0, pose: { bends: [-4, 19, 50, 78, 95] } },
     { at: AT_DOOR.toLabel + 0.1, pose: FLAME_IN, over: 0.6, whips: 6 },
     {
       at: AT_DOOR.toTen,
@@ -143,10 +150,16 @@ export const SLOTH_TIME_TAILS = {
 } as const;
 
 export const SECOND_STEP_TAILS = {
-  /** Counterweight to the box in his arms, and proud; asleep it is down. */
+  /** Straight out behind him, a counterweight to the box on his head: its bead
+   *  goes behind the one who walks there, never cut by a chin. Up a little as
+   *  he is proud; asleep it is down. */
   voltkit: [
-    { at: 0, pose: volt("counters") },
-    { at: STEP.praises - 0.1, pose: volt("pleased"), over: 0.5, whips: 10 },
+    { at: 0, pose: { bends: [-14, -4, 2, 2, 2] } },
+    {
+      at: STEP.praises - 0.1,
+      pose: { bends: [-10, 0, 6, 6, 4] },
+      ...{ over: 0.5, whips: 10 },
+    },
     { at: STEP.night, pose: volt("low"), over: 0 },
   ],
   /** (Off the number behind it.) */
@@ -154,10 +167,15 @@ export const SECOND_STEP_TAILS = {
 } as const satisfies Record<string, Moves>;
 
 export const NINE_TAILS = {
-  /** Asleep it is down; its tip wakes last; then the fright, then it sinks. */
+  /** Asleep it is down; its tip wakes last, and comes up close behind him, whole
+   *  in the picture; then the fright, then it sinks. */
   voltkit: [
     { at: 0, pose: volt("low") },
-    { at: NINE.wakes + 0.25, pose: volt("rests"), over: 0.9 },
+    {
+      at: NINE.wakes + 0.25,
+      pose: { bends: [2, 28, 61, 84, 92] },
+      over: 0.9,
+    },
     { at: NINE.all, pose: BOLT_UPRIGHT, over: 0 },
     { at: NINE.sinks, pose: volt("rests"), over: 1 },
   ],
@@ -172,3 +190,7 @@ export const NINE_TAILS = {
 export const THE_EYE_TAILS = {
   voltkit: [{ at: 0, pose: volt("rests") }],
 } as const satisfies Record<string, Moves>;
+
+/** Where a tail's tip is behind something, so that its own light can't be seen
+ *  (check-lights.mts), in the film's seconds: he has ducked behind the stump. */
+export const TIPS_COVERED = [{ who: "pyranda", from: 22.6, to: 22.9 }] as const;

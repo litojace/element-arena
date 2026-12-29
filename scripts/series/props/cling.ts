@@ -96,8 +96,8 @@ interface Leg {
 const LEGS = {
   far: {
     leg: "legR",
-    from: { x: 16.6, y: 8.4 },
-    knee: { x: 19.6, y: 4.6 },
+    from: { x: 16.6, y: 7.9 },
+    knee: { x: 19.2, y: 4.6 },
     ankle: { x: 19.2, y: 0.4 },
     sole: Math.PI + 0.08,
   },

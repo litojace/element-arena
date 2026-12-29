@@ -6,8 +6,6 @@ import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
 import { drawEarsByBox } from "../props/ears-by-box";
-import { drawBentLeg, drawGrownLeg } from "../props/leg";
-import { drawSittingLeg, thighBegins } from "../props/sitting-leg";
 import {
   bendArm,
   placeOf,
@@ -19,7 +17,8 @@ import { drawChinOverScarf } from "./chin";
 import type { FigurePose } from "./figures";
 import { drawWithin, type Draw } from "./within";
 import { shadeOnBag } from "./holding";
-import { bendLeg, legsOf, type LegPose } from "./legs";
+import { layLeg } from "./lay-leg";
+import { legsOf, type LegPose } from "./legs";
 import {
   drawFrontForearm,
   drawTorsoSides,
@@ -28,7 +27,7 @@ import {
   opensTorso,
 } from "./front-arms";
 import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
-import { drawsTorso, layArm } from "./lay-arm";
+import { layArm } from "./lay-arm";
 import { legIsOver, onItsTorso, wearsCoat } from "./on-its-torso";
 import { EARS, laySpreadEars } from "./lay-parts";
 import { liesWhen, type DrawnLimb } from "./limb-roots";
@@ -45,7 +44,6 @@ import type { Armed } from "./resting";
 import { markFace, markFeet } from "./subjects";
 import type { Placed, ScenePicture } from "./stage";
 import { clipToShown, type Studio } from "./studio";
-import { clamp } from "./time";
 
 /** What a place tells the film of its cast: the rig's own arm is out of sight
  *  while the scene bends one in its stead. */
@@ -256,44 +254,10 @@ function drawLaidOver(
     else drawAhead(studio, arms, p, pose, pose.overAhead);
   }
 }
-/** So near its middle, against how thick it is, an arm hides the tapered end
- *  of a line that begins there. */
-const COVERS = 0.75;
-/** Whether an arm on its bones lies over that place, from its elbow to its
- *  paw. */
-function armLiesOver(studio: Studio, p: Placed, at: Point) {
-  return (p.arms ?? []).some((pose) => {
-    if (!onItsTorso(studio, p, pose)) return false;
-    const { elbow, paw, wide } = bendArm(studio, p, pose),
-      way = { x: paw.x - elbow.x, y: paw.y - elbow.y },
-      along =
-        ((at.x - elbow.x) * way.x + (at.y - elbow.y) * way.y) /
-        (way.x ** 2 + way.y ** 2),
-      k = clamp(along);
-    return (
-      Math.hypot(at.x - elbow.x - way.x * k, at.y - elbow.y - way.y * k) <
-      wide * COVERS
-    );
-  });
-}
 function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
-  const { long, ...bent } = bendLeg(studio, p, pose),
+  const { long, ...bent } = layLeg(studio, p, pose),
     overBody = legIsOver(studio, p, pose),
     lies = liesWhen(overBody);
-  const { who, from: hip, size } = bent;
-  if (pose.seated && pose.toes !== "up") {
-    const ahead = bent.paw.x > hip.x ? 1 : -1;
-    drawSittingLeg(studio.c, {
-      ...{ who, hip, size, ahead, near: !!pose.near },
-      covered: armLiesOver(studio, p, thighBegins({ hip, size, ahead })),
-    });
-  } else {
-    const facing = studio.figures.facing(p.id),
-      ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
-      leg = { ...bent, lies, ahead };
-    if (overBody) drawGrownLeg(studio.c, leg, drawsTorso(studio, p));
-    else drawBentLeg(studio.c, leg);
-  }
   const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],
@@ -481,6 +445,14 @@ function drawBody(
               figures.drawAgain();
               drawTorsoSides(studio, arms, p, on);
             },
+            // (Those the scene bends too: raised feet are before its belly.)
+            ...legs
+              .filter((leg) => leg.near)
+              .map(
+                (leg): Draw =>
+                  (on) =>
+                    void layLeg(studio, p, leg, on),
+              ),
             ...(hugs ? [hugs] : []),
           ],
         }),

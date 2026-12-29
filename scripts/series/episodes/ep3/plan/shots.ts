@@ -83,13 +83,13 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "forty-floors", from: "card", scenery: true, at: 0, wide: 0 },
       shows:
-        "Up along the tower's stairwell in the rain: Voltkit climbs behind the lit windows with the box on its head, to the left, to the right, tired; on the third landing it stops, leans and breathes out",
+        "Up along the tower's stairwell in the rain: Voltkit climbs behind the lit windows with the box on its head, seen from the side, to the left, to the right, tired; on the third landing it stops, turns to the window, leans on the sill and breathes out",
       frame:
-        "Three large stairwell windows, the top one under the neon's glow; Voltkit from the chest up, a third of the picture wide; no glass elevator and no shaft",
+        "Three large stairwell windows, the top one under the neon's glow; Voltkit from the chest up, in profile while it climbs, a third of the picture wide; no glass elevator and no shaft",
       subject: "Voltkit's tired face under the box",
       sound:
-        "Rain on a street, far traffic; its wet steps, heavier each floor; one tired breath; the bang is the next shot's",
-      quiet: 2.8,
+        "Rain on a street, far traffic; its wet steps, heavier each floor; a long tired breath and a short one; the bang is the next shot's",
+      quiet: 4.1,
     },
     {
       ...{ key: "whole-roof", from: "facing", at: -3.1, wide: 5.6 },
@@ -708,7 +708,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The words, above y 1248",
       sound: "The dark note; one hit a phrase; the last note hangs",
       pose: "arms-round-pipe",
-      quiet: 5.5,
+      quiet: 6.7,
     },
   ]),
 ];

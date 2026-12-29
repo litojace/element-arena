@@ -146,9 +146,3 @@ export function song(
   }
   return { sound: faded(out), lastNote: ends + (count - 1) * bar };
 }
-/** Only the last of the tune's notes: the question it ends on. */
-export function lastNote({ seconds }: Time): Played {
-  const out = silence(seconds);
-  note(out, 0, NOTES[3], seconds, { ...PLAIN, bell: 1.6 }, true);
-  return { sound: faded(out), lastNote: 0 };
-}

@@ -1,16 +1,27 @@
 /**
  * Voltkit on the stairs, seen through a landing's window from the chest up, the
- * box on its head: it climbs to one side, on the next floor to the other, and
- * on the last it stops and lets its breath out.
+ * box on its head: from the side while it climbs, to one side and on the next
+ * floor to the other; on the last it stops, turns to the window, leans on the
+ * sill and lets its breath out. (Where it is when: up-the-flight.ts.)
  */
 import { alive, blinks } from "../../../engine/acting";
-import { both, FRONT } from "../../../engine/arm-poses";
-import { bump, ease, mix } from "../../../engine/time";
+import { both, FRONT, strides, turning } from "../../../engine/arm-poses";
+import { bump, clamp, ease, mix } from "../../../engine/time";
+import { HEAD_TURNS } from "../../../props/on-crown";
+import { bows, leansBack } from "../../ep2/cast/leaning";
 import { createRoofActors, SHEET, type Actor } from "../cast/roof-actors";
+import { BREATHS, TURNS_TO_US } from "../plan/moments";
 import { facing } from "../roof/views";
 import { facesOf } from "../shots/shot";
-import { BREATHES_OUT, LANDINGS_AT, STAIR_STEPS } from "../plan/moments";
-import { UPSTAIRS } from "./stairs-inside";
+import {
+  breathing,
+  goesTo,
+  onTheFlight,
+  slumped,
+  TOP,
+  turnedToUs,
+  type OnTheWay,
+} from "./up-the-flight";
 
 /** Draws it on the `k`th landing: in cm about the middle of the window's foot,
  *  up is less. */
@@ -20,97 +31,106 @@ export type Climber = (
   k: number,
 ) => void;
 
-/** It is so many cm high from its feet to its own ears, and its feet are so
- *  far under the sill. */
-const TALL = 178,
-  UNDER = 45;
-/** Where it comes in and how far it goes, across the window, by landing: it
- *  stays on the last. */
-const WAYS = [
-  { from: 100, to: -112 },
-  { from: -100, to: 112 },
-  { from: 100, to: -4 },
-] as const;
-/** How far it sinks into a heavy step, and for how long. */
-const SINKS = { deep: 5, long: 0.26 } as const;
+/** It is so many cm high from its feet to its own ears. */
+const TALL = 178;
+const VOLTKIT = {
+  ...{ id: "voltkit", at: { x: 0, y: 0, up: 0 } },
+  ...{ mood: "sad", plain: true },
+} as const satisfies Partial<Actor>;
+/** How far its eyes are shut with tiredness as it climbs, by landing, and at the
+ *  window. */
+const HEAVY_LIDS = [0.2, 0.28, 0.34] as const,
+  HALF_SHUT = 0.45;
+/** It leans into the climb by so many degrees. */
+const LEANS_AHEAD = 7;
+/** The box comes after its head: so many degrees back at every step. */
+const BOX_LAGS = 3.5;
+/** Halfway round it is drawn narrower, for a few frames. */
+const NARROW = 0.12;
 
-const VOLTKIT: Actor = {
-  ...{ id: "voltkit", facing: "down", at: { x: 0, y: 0, up: 0 } },
-  ...{ box: { onHead: true }, arms: both(FRONT.balances), plain: true },
-};
-const LOOKS: readonly Partial<Actor>[] = [
-  { mood: "worried", mouth: "small" },
-  { mood: "worried", mouth: "open" },
-  { mood: "worried", mouth: "agape" },
-];
-/** How far its eyes are shut with tiredness, by landing: all the way only as
- *  it breathes out. */
-const HEAVY_LIDS = [0.25, 0.35, 0.42] as const;
-/** Up a stair with each step: how many it has climbed there. */
-const climbed = (t: number, steps: readonly number[]) =>
-  steps.reduce((sum, at) => sum + ease(t, at - 0.17, at + 0.06), 0);
+/** From the side, on its way up. */
+function climbing(t: number, k: number, { swing, sinks }: OnTheWay): Actor {
+  const { way } = goesTo(k),
+    turns = turnedToUs(t, k),
+    side = way < 0 ? "left" : "right";
+  return {
+    ...{ ...VOLTKIT, facing: side, arms: strides("voltkit", swing) },
+    mouth: k ? "open" : "small",
+    box: {
+      onHead: true,
+      tip: way * BOX_LAGS * (sinks - 0.5) * (1 - turns),
+      view: { turn: HEAD_TURNS[side] * (1 - turns) },
+    },
+    act(s) {
+      alive(s, t, 5, 0.8);
+      leansBack(s, -LEANS_AHEAD * (1 - turns));
+      bows(s, 3 * sinks);
+      s.shut(Math.max(HEAVY_LIDS[k], blinks(t, [0.5, 1.4]), closed(t)));
+      s.squash(1 + 0.02 * sinks, 1 - 0.03 * sinks);
+    },
+  };
+}
+/** Its eyes are shut as its head goes round. */
+const closed = (t: number) =>
+  bump(t, TURNS_TO_US.from - 0.02, TURNS_TO_US.until + 0.06) ** 0.5;
+
+/** At the window, its paws on the sill. */
+function atTheWindow(t: number): Actor {
+  const turns = turnedToUs(t, TOP),
+    { full, blows } = breathing(t),
+    low = slumped(t);
+  return {
+    ...{ ...VOLTKIT, facing: "down" },
+    arms: turning(both(FRONT.hangs), both(ON_SILL), ease(t, ...LEANS_ON_IT)),
+    ...(blows > 0.12
+      ? { says: "pucker" as const }
+      : { mouth: full > 0.2 ? ("agape" as const) : ("small" as const) }),
+    box: {
+      onHead: true,
+      tip: 2.5 * low - 1.5 * full,
+      view: { turn: HEAD_TURNS.left * (1 - turns) },
+    },
+    act(s) {
+      alive(s, t, 3, 0.5);
+      const { head } = s.p;
+      head.y += 3.4 * low - 1.8 * full;
+      // Its cheeks are full of what it blows out.
+      head.scaleX *= 1 + 0.035 * blows;
+      s.squash(1 - 0.015 * full + 0.025 * low, 1 + 0.035 * full - 0.045 * low);
+      s.shut(clamp(Math.max(HALF_SHUT + 0.25 * blows, closed(t))));
+    },
+  };
+}
+/** Both paws over the sill's edge, before its chest. */
+const ON_SILL = { upper: 50, fore: -78 } as const,
+  LEANS_ON_IT = [TURNS_TO_US.until - 0.06, BREATHS[0].in + 0.2] as const;
 
 export async function paintClimber(): Promise<Climber> {
-  const posed = LOOKS.map((look): Actor => ({ ...VOLTKIT, ...look })),
+  const looks = [
+      climbing(0, 0, onTheFlight(0, 0)),
+      atTheWindow(BREATHS[0].from),
+    ],
     actors = await createRoofActors(["voltkit"], {
-      voltkit: posed.flatMap((it) => facesOf([it]).voltkit ?? []),
+      voltkit: looks.flatMap((it) => facesOf([it]).voltkit ?? []),
     }),
     lens = facing(0, 4);
-  actors.settle([posed[0]]);
+  actors.settle([looks[0]]);
   return (c, t, k) => {
-    const steps = STAIR_STEPS[k],
-      { from, to } = WAYS[k],
-      up = climbed(t, steps),
-      // Between two steps it is still on its way: never quite at a stand.
-      last = k === WAYS.length - 1,
-      walks = last
-        ? up / steps.length
-        : mix(
-            up / steps.length,
-            (t - LANDINGS_AT[k]) / (LANDINGS_AT[1] - LANDINGS_AT[0]),
-            0.45,
-          ),
-      weighs = (n: number) =>
-        n < steps.length
-          ? bump(t, steps[n] - 0.04, steps[n] - 0.04 + SINKS.long)
-          : 0,
-      onLeft = weighs(0) + weighs(2),
-      onRight = weighs(1),
-      out = last ? ease(t, BREATHES_OUT.from, BREATHES_OUT.until) : 0,
-      breathesIn = last
-        ? bump(t, BREATHES_OUT.from - 0.3, BREATHES_OUT.from + 0.12)
-        : 0;
-    const it: Actor = {
-      ...posed[k],
-      ...(last && t < BREATHES_OUT.from - 0.2
-        ? { mouth: "open" as const }
-        : {}),
-      act(s) {
-        alive(s, t, 5, 0.8);
-        s.shut(Math.max(HEAVY_LIDS[k], out, blinks(t, [0.5, 1.4])));
-        s.squash(
-          1 - 0.02 * breathesIn + 0.03 * out,
-          1 + 0.03 * breathesIn - 0.05 * out,
-        );
-      },
-      box: { onHead: true, tip: 3 * (onRight - onLeft) - 4 * out },
-    };
-    const way = Math.sign(to - from),
+    const on = onTheFlight(t, k),
+      turns = turnedToUs(t, k),
+      it = turns < 0.5 ? climbing(t, k, on) : atTheWindow(t),
       // (The sheet is drawn once a call: it is this landing's now.)
       figure = actors.stand([it], t).on(lens)[1].art as CanvasImageSource,
       wall = c.getTransform(),
-      { rise, foot } = UPSTAIRS,
-      size = TALL / SHEET.dense;
+      size = TALL / SHEET.dense,
+      narrow = 1 - NARROW * bump(turns, 0, 1),
+      leansIn = k === TOP ? ease(t, ...LEANS_ON_IT) : 0;
     c.save();
-    c.translate(
-      mix(from, to, walks),
-      UNDER - foot - rise * up + SINKS.deep * (onLeft + onRight) + 5 * out,
-    );
-    c.rotate(
-      ((way * 4 + 3 * (onRight - onLeft) - way * 9 * out) * Math.PI) / 180,
-    );
+    c.translate(on.x, -on.up);
     // The wall is seen from below, and so flatter; it stands and stays itself.
-    c.scale(wall.d / wall.a, 1);
+    // (Nearer to us as it leans on the sill.)
+    const near = mix(1, 1.05, leansIn);
+    c.scale((wall.d / wall.a) * narrow * near, near);
     c.drawImage(
       figure,
       ...([(-SHEET.wide / 2) * TALL, -SHEET.foot * TALL] as const),

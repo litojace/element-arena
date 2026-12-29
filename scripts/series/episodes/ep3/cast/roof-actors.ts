@@ -122,7 +122,9 @@ const placed = (it: Actor): Placed => {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
     ...{ legs: it.legs, turned: it.turned, tail: it.tail },
     ...{ sits: it.sits, rise: it.rise },
-    crowned: it.box?.onHead && { by: 1, tip: it.box.tip ?? 0 },
+    crowned: it.box?.onHead && {
+      ...{ by: 1, tip: it.box.tip ?? 0, turn: it.box.view?.turn },
+    },
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };

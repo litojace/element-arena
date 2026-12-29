@@ -8,10 +8,16 @@ export const LANDINGS_AT = [0, 0.9, 1.8] as const;
 export const STAIR_STEPS = [
   [0.12, 0.42, 0.72],
   [1.02, 1.33, 1.64],
-  [1.94, 2.28],
+  [1.94, 2.2],
 ] as const;
-/** On the top landing it stops, and lets its breath out. */
-export const BREATHES_OUT = { from: 2.36, until: 2.74 } as const;
+/** On the top landing it stops, and only then turns to the window. */
+export const TURNS_TO_US = { from: 2.28, until: 2.5 } as const;
+/** And lets its breath out there: once for long, once more; each time it first
+ *  breathes in, from `in`. */
+export const BREATHS = [
+  { in: 2.46, from: 2.74, until: 3.3 },
+  { in: 3.3, from: 3.42, until: 3.68 },
+] as const;
 
 /** Shot 15: the bucket, the umbrella and the spoon meet the tail. */
 export const CLINKS = { bucket: 0.42, umbrella: 0.86, spoon: 1.28 } as const;

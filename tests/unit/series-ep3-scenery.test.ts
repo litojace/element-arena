@@ -1,9 +1,15 @@
 /** Episode 3's scenery shots (scripts/series/episodes/ep3/scenery). */
+import {
+  goesTo,
+  onTheFlight,
+  turnedToUs,
+} from "../../scripts/series/episodes/ep3/scenery/up-the-flight";
 import { expect, test } from "vitest";
 import {
-  BREATHES_OUT,
+  BREATHS,
   LANDINGS_AT,
   STAIR_STEPS,
+  TURNS_TO_US,
 } from "../../scripts/series/episodes/ep3/plan/moments";
 import { SHOTS } from "../../scripts/series/episodes/ep3/plan/shots";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
@@ -30,7 +36,22 @@ test("tired feet: no floor quicker than the one before, and a stop at the top", 
   floors.forEach((it) => expect(it).toBeGreaterThanOrEqual(0.9));
   STAIR_STEPS.forEach((steps, k) => {
     expect(steps[0]).toBeGreaterThan(LANDINGS_AT[k]);
-    expect(steps.at(-1)).toBeLessThan(LANDINGS_AT[k + 1] ?? BREATHES_OUT.from);
+    expect(steps.at(-1)).toBeLessThan(LANDINGS_AT[k + 1] ?? TURNS_TO_US.from);
   });
-  expect(BREATHES_OUT.until).toBeLessThan(FORTY_FLOORS.seconds);
+});
+test("the climb goes up the way it faces, flight after flight", () => {
+  STAIR_STEPS.forEach((steps, k) => {
+    const from = onTheFlight(LANDINGS_AT[k], k),
+      to = onTheFlight(steps.at(-1)! + 0.3, k);
+    expect(Math.sign(to.x - from.x)).toBe(goesTo(k).way);
+    expect(to.up - from.up).toBeGreaterThan(20);
+    // Seen from the side for as long as it is on its way.
+    expect(turnedToUs(steps.at(-1)! + 0.05, k)).toBe(0);
+  });
+});
+test("at the window it has time to breathe out, and then to rest", () => {
+  const { seconds } = FORTY_FLOORS;
+  expect(seconds - TURNS_TO_US.until).toBeGreaterThanOrEqual(1.6 - 1e-6);
+  expect(seconds - BREATHS.at(-1)!.until).toBeGreaterThanOrEqual(0.4);
+  expect(BREATHS[0].from).toBeGreaterThan(TURNS_TO_US.until);
 });

@@ -32,7 +32,7 @@ export const SINKS_WITH_THE_7: Clip = {
 const COMES_TO_REST = 0.7;
 export const THE_FREEZE: Clip = {
   shot: shotOf(SECOND_VISITOR, 62),
-  seconds: 5.5,
+  seconds: 6.7,
   moves(t, { who }) {
     const left = Math.max(0, 1 - t / COMES_TO_REST) ** 2;
     return {

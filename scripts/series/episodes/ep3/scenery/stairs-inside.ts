@@ -2,12 +2,19 @@
  *  stairs with its rail, a lamp. In cm about the middle of the window's foot. */
 import { STAIR_WINDOW } from "./tower-art";
 
-/** A stair is so high; the first is so far over the window's foot. */
-export const UPSTAIRS = { rise: 5, deep: 34, foot: 0 } as const;
+/** A stair is so high and so deep. */
+export const STAIR = { rise: 12, deep: 34 } as const;
+/** Over the window's foot in its middle: the darker paint's edge, the rail. */
+const PAINT_UP = 84,
+  RAIL_UP = 46;
 const PEN = "#2a1428";
 
-/** The flight goes up to the right, or with `way` -1 to the left. */
-export function drawStairsInside(c: CanvasRenderingContext2D, way: 1 | -1) {
+/** The flight goes up to the right, or with `way` -1 to the left; it `lands`
+ *  in the window's middle, or goes on. */
+export function drawStairsInside(
+  c: CanvasRenderingContext2D,
+  { way, lands }: { way: 1 | -1; lands: boolean },
+) {
   const { wide, tall } = STAIR_WINDOW,
     half = wide / 2;
   const wall = c.createLinearGradient(0, -tall, 0, 0);
@@ -19,23 +26,25 @@ export function drawStairsInside(c: CanvasRenderingContext2D, way: 1 | -1) {
   // A band of darker paint, as stairwells have.
   c.save();
   c.scale(way, 1);
-  const slope = UPSTAIRS.rise / UPSTAIRS.deep,
-    line = (x: number, over: number) => -over - (x + half) * slope;
+  const slope = STAIR.rise / STAIR.deep,
+    line = (x: number, over: number) =>
+      -over - (lands ? Math.min(0, x) : x) * slope,
+    /** Along the flight, and level where it lands. */
+    along = (over: number, past = 0) =>
+      [-half - past, 0, half + past].map((x) => [x, line(x, over)] as const);
   c.fillStyle = "rgba(92, 44, 66, .55)";
   c.beginPath();
-  c.moveTo(-half, line(-half, 96));
-  c.lineTo(half, line(half, 96));
+  for (const at of along(PAINT_UP)) c.lineTo(...at);
   c.lineTo(half, 20);
   c.lineTo(-half, 20);
   c.fill();
   c.strokeStyle = "rgba(255, 214, 160, .35)";
   c.lineWidth = 2;
   c.beginPath();
-  c.moveTo(-half, line(-half, 97));
-  c.lineTo(half, line(half, 97));
+  for (const at of along(PAINT_UP + 1)) c.lineTo(...at);
   c.stroke();
   // The rail on its posts.
-  const pole = (x: number, y: number, x2: number, y2: number, w: number) => {
+  const pole = (points: readonly (readonly [number, number])[], w: number) => {
     for (const [width, color] of [
       [w + 3, PEN],
       [w, "#6f8f9c"],
@@ -43,14 +52,19 @@ export function drawStairsInside(c: CanvasRenderingContext2D, way: 1 | -1) {
       c.lineWidth = width;
       c.strokeStyle = color;
       c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(x2, y2);
+      for (const at of points) c.lineTo(...at);
       c.stroke();
     }
   };
-  for (let x = -half + 17; x < half; x += UPSTAIRS.deep)
-    pole(x, line(x, 66), x, 20, 3.5);
-  pole(-half - 6, line(-half - 6, 68), half + 6, line(half + 6, 68), 7);
+  for (let x = -half + 17; x < half; x += STAIR.deep)
+    pole(
+      [
+        [x, line(x, RAIL_UP - 2)],
+        [x, 20],
+      ],
+      3.5,
+    );
+  pole(along(RAIL_UP, 6), 7);
   c.restore();
   drawLamp(c);
 }

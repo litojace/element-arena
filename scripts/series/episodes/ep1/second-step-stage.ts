@@ -72,6 +72,8 @@ const taller = (t: number) =>
 
 /** Pyranda, a little ahead: there is a box to carry behind it. */
 const AHEAD_X = CAMP.pyranda.x + 48;
+/** By day it walks clear of the head behind it, ears and all. */
+const VOLTKIT_X = CAMP.voltkit.x + 18;
 /** A long step for legs so short, in rig units, and how far ahead of its body
  *  a foot comes down: out from under the belly, where it is seen. */
 const STRIDE = { step: 18, reach: 11 } as const;
@@ -85,7 +87,7 @@ const stepTo = (to: number, y: number) => {
   };
 };
 const WALKS = {
-  voltkit: stepTo(CAMP.voltkit.x, CAMP.voltkit.y),
+  voltkit: stepTo(VOLTKIT_X, CAMP.voltkit.y),
   pyranda: stepTo(AHEAD_X, CAMP.pyranda.y),
   mossloth: stepTo(MOSSLOTH_AT.second, ROAD_Y),
 } as const;
@@ -176,8 +178,8 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "voltkit",
-    // (Sat down clear of the nose behind it.)
-    x: walkerX("voltkit", t) + (isNight(t) ? 14 : 0),
+    // (Sat down a little further back.)
+    x: walkerX("voltkit", t) - (isNight(t) ? 4 : 0),
     y: CAMP.voltkit.y,
     tall: tallAt(CAMP.voltkit.y),
     shadow: true,

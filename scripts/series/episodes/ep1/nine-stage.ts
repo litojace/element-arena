@@ -21,7 +21,7 @@ import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
 import { drawScent } from "../../props/scent";
-import { MORNING, morningThings, SITS, sitting } from "./morning";
+import { MORNING, morningThings, sitting } from "./morning";
 import { movedTail } from "../../engine/tail-moves";
 import { NINE, NINE_IT_IS } from "./nine";
 import { NINE_TAILS } from "./tails";
@@ -61,7 +61,7 @@ const rises = (t: number) =>
 
 /** Voltkit sits asleep where the night left it; Pyranda is up, and stands
  *  by it. Mossloth sleeps on. */
-const SLEEPER: Placed = { ...sitting("voltkit"), x: SITS.voltkit.x + 12 };
+const SLEEPER: Placed = { ...sitting("voltkit"), x: CAMP.voltkit.x + 17 };
 /** How deep it sleeps by now: its head is half up, clear of Pyranda's. */
 const DEEP = 0.35;
 /** Pyranda stands where the nut in its paw is under that nose; once the eyes open it hops back,
@@ -279,10 +279,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
     act(s) {
       seated(s, "voltkit");
       alive(s, t, 5, 1);
-      s.p.head.rotation += 0.1 * looksRight - 0.1 * looksLeft;
-      // The whole of it leans over to lift a paw.
-      s.move(2 * looksRight - 7 * looksLeft, 0);
-      s.spin(0.06 * looksRight - 0.06 * looksLeft);
+      s.p.head.rotation += 0.05 * looksRight - 0.1 * looksLeft;
+      // The whole of it leans over to lift a paw. (Less to Pyranda's side: an
+      // ear of its own is there.)
+      s.move(-4 * looksLeft, 0);
+      s.spin(0.03 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
       s.shut(blinks(t, [10.35, 12.4]));

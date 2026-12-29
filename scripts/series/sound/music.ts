@@ -3,26 +3,20 @@ import type { MusicCue, Stretch } from "../engine/scene";
 import { KITCHEN_PIECES } from "./music-kitchen";
 import { ROOF_PIECES } from "./music-roof";
 import { playSuspense } from "./suspense";
-import {
-  lastNote,
-  NOTES,
-  once,
-  RINGS_OUT,
-  song,
-  type Played,
-  type Time,
-} from "./tune";
+import { NOTES, once, RINGS_OUT, song, type Played, type Time } from "./tune";
 
 /** The way home: down to the note the tune is about. */
 const HOME = [3, 7, 5, 0] as const;
 /** The same, and its very last note a half step too high. */
 const NOT_HOME = [3, 7, 5, 1] as const;
+/** How every episode says goodbye: as near as a voice, the bell well over the
+ *  wood, for a phone. */
+const SIGNATURE = { loud: 1.15, bell: 1.6 } as const;
 const PIECES: Record<string, (time: Time) => Played> = {
   ...KITCHEN_PIECES,
   ...ROOF_PIECES,
-  "tune-ends": (time) => once(time, NOTES, {}),
+  "tune-ends": (time) => once(time, NOTES, SIGNATURE),
   "tune-button": (time) => once(time, NOTES, { loud: 0.85 }),
-  "last-note": lastNote,
   suspense: ({ seconds, holds, climbs }) => ({
     sound: playSuspense(seconds, holds, climbs),
     lastNote: seconds,

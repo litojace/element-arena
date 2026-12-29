@@ -14,6 +14,7 @@ import { codeStamp, openStamps } from "./frame-stamps";
 import { ROOT } from "./page";
 import { RATE, samples } from "./sound/dsp";
 import { readWav } from "./sound/wav";
+import { emptyEdges, told } from "./video-edges";
 
 const [work, video] = process.argv.slice(2);
 if (!work || !video) throw new Error("Say the work folder and the video");
@@ -245,6 +246,15 @@ function checkCaptions() {
   rule("captions", true, `${lines.length} looked at`);
 }
 
+async function checkEdges() {
+  const { frames, stretches } = await emptyEdges(video);
+  rule(
+    "the picture fills the frame to all four edges",
+    stretches.length === 0,
+    stretches.map(told).join("; ") || `${frames} frames`,
+  );
+}
+
 checkFile();
 checkCuts();
 checkCaptions();
@@ -252,6 +262,7 @@ checkLoudness();
 checkMusic();
 checkVoices();
 checkTogether();
+await checkEdges();
 if (broken) {
   console.error(`${broken} rules broken`);
   process.exit(1);

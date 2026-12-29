@@ -3,7 +3,7 @@
 The whole film as it is in code, 2:52.5 long (at most 2:55), vertical 1080x1920.
 Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
-**28 Dec 2026, the eighth cut (2:52.5).** What changed since the sixth:
+**29 Dec 2026, cut 8c (2:52.5).** What changed since the sixth:
 
 | What                                                               | Shots  |
 | ------------------------------------------------------------------ | ------ |
@@ -17,8 +17,13 @@ Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 | A cloud’s shade, ink sooner, three sounds for the end words        | 56–63  |
 | Soft tails; what burns at a tail’s tip stays seen in the dark      | all    |
 | The box in true perspective, on the head between the ears          | all    |
+| Mouths shaped by the sounds of the words                           | all    |
+| More room between the two on the bridge                            | 46     |
+| The box and its bows whole beside Pyranda; a wider last look       | 31, 32 |
 | Nobody cut by the picture’s edge                                   | all    |
 | Numbers, sounds and faces above what an app writes                 | all    |
+| The three further apart, every ear seen                            | 51–63  |
+| Firelight from beside the picture                                  | 30, 32 |
 
 Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
 the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step
@@ -76,17 +81,17 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 
 ## THE FIRST KNOCK
 
-| Time   | 9:16 shot                                          | Action                                                                                                                        | Words                                 | Music / sound                                          |
-| ------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------ |
-| 0:50.8 | (new, `renders/ep1-breath-window.jpg`)             | The round window from inside, rain down the glass. One soft flash shows the forest; then the picture comes down to the three. | –                                     | Rain. Thunder a second after the flash, low. No music. |
-| 0:54.5 | <img src="shots/21.jpg" width="162" alt="Shot 21"> | The box on the table, the three round it.                                                                                     | Pyranda: It was just the wind… right? | Rain only.                                             |
-| 0:58.9 | <img src="shots/22.jpg" width="162" alt="Shot 22"> | Cut in: Mossloth and the box, Voltkit listening. A paw on the table.                                                          | Mossloth: …Wind doesn’t knock.        | –                                                      |
-| 1:01.8 | <img src="shots/23.jpg" width="162" alt="Shot 23"> | Cut back to all three. Almost a second of nothing. Then the whole box jumps, shut, and lands hard.                            | KNOCK (word)                          | **Box knock** in silence, the lamp goes.               |
-| 1:03.1 | <img src="shots/24.jpg" width="162" alt="Shot 24"> | Eyes in the dark.                                                                                                             | AAAAH! (word)                         | Two screams.                                           |
-| 1:05.0 | <img src="shots/25.jpg" width="162" alt="Shot 25"> | A tail lights up.                                                                                                             | –                                     | An ember.                                              |
-| 1:06.9 | <img src="shots/26.jpg" width="162" alt="Shot 26"> | Voltkit, upside down on the beam, fur on end.                                                                                 | Voltkit: Boxes don’t knock!           | Static.                                                |
-| 1:09.6 | <img src="shots/27.jpg" width="162" alt="Shot 27"> | Mossloth raps on the box. It raps back with two small hops.                                                                   | knock (word)                          | Two taps, two answers.                                 |
-| 1:13.9 | <img src="shots/28.jpg" width="162" alt="Shot 28"> | An eye looks out of the tail.                                                                                                 | Mossloth: …Polite.                    | –                                                      |
+| Time   | 9:16 shot                                            | Action                                                                                                                        | Words                                 | Music / sound                                          |
+| ------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------ |
+| 0:50.8 | <img src="shots/20a.jpg" width="162" alt="Shot 20a"> | The round window from inside, rain down the glass. One soft flash shows the forest; then the picture comes down to the three. | –                                     | Rain. Thunder a second after the flash, low. No music. |
+| 0:54.5 | <img src="shots/21.jpg" width="162" alt="Shot 21">   | The box on the table, the three round it.                                                                                     | Pyranda: It was just the wind… right? | Rain only.                                             |
+| 0:58.9 | <img src="shots/22.jpg" width="162" alt="Shot 22">   | Cut in: Mossloth and the box, Voltkit listening. A paw on the table.                                                          | Mossloth: …Wind doesn’t knock.        | –                                                      |
+| 1:01.8 | <img src="shots/23.jpg" width="162" alt="Shot 23">   | Cut back to all three. Almost a second of nothing. Then the whole box jumps, shut, and lands hard.                            | KNOCK (word)                          | **Box knock** in silence, the lamp goes.               |
+| 1:03.1 | <img src="shots/24.jpg" width="162" alt="Shot 24">   | Eyes in the dark.                                                                                                             | AAAAH! (word)                         | Two screams.                                           |
+| 1:05.0 | <img src="shots/25.jpg" width="162" alt="Shot 25">   | A tail lights up.                                                                                                             | –                                     | An ember.                                              |
+| 1:06.9 | <img src="shots/26.jpg" width="162" alt="Shot 26">   | Voltkit, upside down on the beam, fur on end.                                                                                 | Voltkit: Boxes don’t knock!           | Static.                                                |
+| 1:09.6 | <img src="shots/27.jpg" width="162" alt="Shot 27">   | Mossloth raps on the box. It raps back with two small hops.                                                                   | knock (word)                          | Two taps, two answers.                                 |
+| 1:13.9 | <img src="shots/28.jpg" width="162" alt="Shot 28">   | An eye looks out of the tail.                                                                                                 | Mossloth: …Polite.                    | –                                                      |
 
 ## BY THE EMBER
 
@@ -101,7 +106,7 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 
 | Time   | 9:16 shot                                            | Action                                                                                                                                       | Words                             | Music / sound                                                                |
 | ------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
-| 1:33.9 | (new, `renders/ep1-breath-drop.jpg`)                 | First light. A drop gathers at a leaf’s tip, falls into a puddle, and its ring opens on the road.                                            | –                                 | Last drips, a first bird; the traveling tune starts on the “plink” (1:35.6). |
+| 1:33.9 | <img src="shots/32a.jpg" width="162" alt="Shot 32a"> | First light. A drop gathers at a leaf’s tip, falls into a puddle, and its ring opens on the road.                                            | –                                 | Last drips, a first bird; the traveling tune starts on the “plink” (1:35.6). |
 | 1:37.3 | <img src="shots/33a.jpg" width="162" alt="Shot 33a"> | Inside the ring: morning. They leave the treehouse. Mossloth went first and has got one step ahead; then Voltkit with the box, then Pyranda. | –                                 | The traveling tune starts, birds.                                            |
 | 1:40.7 | <img src="shots/33.jpg" width="162" alt="Shot 33">   | Day. Mossloth, alone in front, takes one step. It takes all it has.                                                                          | –                                 | Birds.                                                                       |
 | 1:42.3 | <img src="shots/34.jpg" width="162" alt="Shot 34">   | Voltkit comes from behind and glides past with the box on his head.                                                                          | Voltkit: Last door, here we come! | A glide.                                                                     |

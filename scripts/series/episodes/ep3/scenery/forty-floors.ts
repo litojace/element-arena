@@ -17,9 +17,10 @@ import {
   TOWER,
   paintTower,
 } from "./tower-art";
+import { goesTo } from "./up-the-flight";
 import { LANDINGS_AT } from "../plan/moments";
 
-const SECONDS = 2.8;
+const SECONDS = 4.1;
 /** The tower's stairwell is in the picture's middle. */
 const TOWER_AT = {
   z: 503,
@@ -140,14 +141,14 @@ function drawLanding(
   c: CanvasRenderingContext2D,
   { glass, onWall, middle }: Landing,
   bright: number,
-  way: 1 | -1,
+  flight: { way: 1 | -1; lands: boolean },
   climber: (c: CanvasRenderingContext2D) => void,
 ) {
   const { canvas, c: room } = newCanvas(FRAME.width, FRAME.height);
   room.clip(glass);
   room.transform(onWall.a, 0, 0, onWall.d, onWall.e, onWall.f);
   const { wide, tall } = STAIR_WINDOW;
-  drawStairsInside(room, way);
+  drawStairsInside(room, flight);
   climber(room);
   drawPane(room);
   // A lamp that dies turns to embers, not to gray.
@@ -195,9 +196,7 @@ export const FORTY_FLOORS: Scenery = {
       landings.forEach((it, k) => {
         const bright = brightAt(t, k);
         if (bright > 0.01)
-          drawLanding(c, it, bright, k % 2 ? 1 : -1, (room) =>
-            climber(room, t, k),
-          );
+          drawLanding(c, it, bright, goesTo(k), (room) => climber(room, t, k));
       });
       c.restore();
       drawThreads(c, t, 1);

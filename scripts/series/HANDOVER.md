@@ -366,6 +366,19 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       by what makes it. A faint air until the picture freezes, then nothing
       (`check-silence.mts`). Two arms at the end hang free.
       Before and after: `renders/ep1-cut-7-mended.jpg`. Nobody has listened to it
+- [x] Gate 2, the eighth cut: `renders/ep1-gate2-moving-cut-8.mp4` (29 Dec,
+      2:52.5): what changed is the table at the top of `episodes/ep1/shots.md`. The
+      first and last frame of every shot: `renders/ep1-cut-8-first-last-1.jpg` to
+      `-6.jpg`. Nobody has listened to it
+- [x] Gate 2, cut 8c: `renders/ep1-gate2-moving-cut-8c.mp4` (29 Dec, 2:52.5):
+      the eighth with three mends, the sound untouched. From 2:23.9 on the three
+      sit further apart (`SITS` in `episodes/ep1/morning.ts`), so that no ear is
+      behind another one's; at 1:22 and 1:31.5 the fire beside the picture
+      lights the table from the right (`besideAt` in `places/treehouse.ts`).
+      `renders/cut-8c-first-last/`, `renders/ep1-cut-8c-*.jpg`. The meadow goes on
+      under the widest views (`FOOT` in `places/far-bank.ts`): in 8b it stopped
+      before the frame did, which `check-edges.mts` now finds on any finished
+      video. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -779,7 +792,8 @@ Grass, flowers and the fine stone are shared (`places/meadow.ts`).
 
 At the left and the right edge somebody is in the picture or out of it: no half
 of a nose, no slice of an ear, no half of a tail's bead or flame. A camera that is
-on its way may pass over one; a shot that holds may not. No check knows this rule:
+on its way may pass over one; a shot that holds may not. `check-lights.mts` finds the
+bead or the flame that the picture's edge stays in; no check knows the rest:
 look at the edges of a still for each second of the film, side by side.
 
 ### The box has depth (28 Dec, every episode)

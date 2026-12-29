@@ -11,7 +11,7 @@ const shot = (lasts: number, lines: Lines = {}) => ({ lasts, lines });
 const CUT = [
   ["1", shot(3, { "ep3-01-coilemur": 1.45 })],
   ["2", shot(1)],
-  ["2b", shot(2.8)],
+  ["2b", shot(4.1)],
   ["3", shot(1.9)],
   ["4", shot(5, { "ep3-02-pyranda": 0.35 })],
   ["5", shot(4.3, { "ep3-n1-pyranda-follow": 0.2 })],
@@ -73,7 +73,7 @@ const CUT = [
   ["59", shot(3.4, { "ep3-26-coilemur": 1.7 })],
   ["60", shot(3.1, { "ep3-27-shadopus": 1.45 })],
   ["61", shot(1.2)],
-  ["62", shot(5.5)],
+  ["62", shot(6.7)],
 ] as const satisfies readonly (readonly [string, ReturnType<typeof shot>])[];
 
 export interface CutShot {
