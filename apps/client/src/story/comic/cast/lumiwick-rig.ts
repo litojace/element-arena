@@ -50,7 +50,7 @@ const EDGE: PageEdge = {
 export async function prepareLumiwick(): Promise<RigMaker> {
   const placeAtlas = await readyAtlas();
   return (scene, depth, { edged }): ComicRig => {
-    const page = placeAtlas(scene);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const moves = new TriggeredMove();
     /** The pose it holds, the one before, and since when. */
@@ -89,6 +89,12 @@ export async function prepareLumiwick(): Promise<RigMaker> {
       },
       destroy: () => layer.destroy(),
     };
-    return fromItsPage(rig, scene, page, SIZE * LUMI_SCALE, edged && EDGE);
+    return fromItsPage(
+      rig,
+      scene,
+      "emberwing",
+      SIZE * LUMI_SCALE,
+      edged && EDGE,
+    );
   };
 }

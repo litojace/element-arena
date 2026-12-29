@@ -143,7 +143,7 @@ export function cragmuffBody(
 export async function prepareCragmuff(): Promise<RigMaker> {
   const placeAtlas = await readyAtlas(LOOK);
   return (scene, depth): ComicRig => {
-    const page = placeAtlas(scene);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     const faceChange = new FaceChange();
@@ -218,6 +218,6 @@ export async function prepareCragmuff(): Promise<RigMaker> {
       // Its images leave with their layer (boss-cragmuff-rig.ts).
       destroy: () => layer.destroy(),
     };
-    return fromItsPage(rig, scene, page, SIZE * CRAGMUFF_SCALE);
+    return fromItsPage(rig, scene, "grumblecrag", SIZE * CRAGMUFF_SCALE);
   };
 }

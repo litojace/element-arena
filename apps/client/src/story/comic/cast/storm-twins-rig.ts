@@ -41,7 +41,7 @@ export const TWIN_MOODS: Record<TwinIndex, Record<EverydayMood, Face>> = {
 export const prepareTwin = async (twin: TwinIndex): Promise<RigMaker> => {
   const placeAtlas = await readyAtlas();
   return (scene, depth): ComicRig => {
-    const page = placeAtlas(scene);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const rig: ComicRig = {
       // It has no moves of its own here: its face and its bob say it.
@@ -70,6 +70,6 @@ export const prepareTwin = async (twin: TwinIndex): Promise<RigMaker> => {
       },
       destroy: () => layer.destroy(),
     };
-    return fromItsPage(rig, scene, page, TWINS_SCALE);
+    return fromItsPage(rig, scene, "storm-twins", TWINS_SCALE);
   };
 };

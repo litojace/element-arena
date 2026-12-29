@@ -99,7 +99,7 @@ const blinks = (clock: number, pose: Pose): Pose =>
 export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
   const placeAtlas = await readyAtlas();
   return (scene, depth): ComicRig => {
-    const page = placeAtlas(scene);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     // Copies bob out of step with each other.
@@ -155,6 +155,6 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
       },
       destroy: () => layer.destroy(),
     };
-    return fromItsPage(rig, scene, page, INK_SCALE);
+    return fromItsPage(rig, scene, "gloomshade", INK_SCALE);
   };
 }

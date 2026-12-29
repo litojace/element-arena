@@ -8,15 +8,16 @@
  * few dozen: a piece is shrunk the first time it is on show.
  */
 import type Phaser from "phaser";
+import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
 import {
   drawPieceAtShare,
   type AtlasPiece,
   type FrameEdge,
 } from "../../../animation/shrunk-atlas";
 import {
-  pageTexture,
-  type DesignPage,
+  pagesOf,
   type PageMap,
+  type PlacedPage,
 } from "../../../boss-redesign/kit/page";
 import type { ComicRig, RigPart } from "./guest";
 
@@ -70,54 +71,59 @@ function* shownIn(
     }
 }
 
+/** How the pieces of `page` are drawn, for every figure on it. */
+function fitOf(page: PlacedPage) {
+  const known = fits.get(page.texture);
+  if (known) return known;
+  const fit: PageFit = { pieces: piecesOf(page), shares: new Map() };
+  fits.set(page.texture, fit);
+  return fit;
+}
+
+/** `page` in one part for each number of px a unit was painted in. */
+const partsOf = (page: PlacedPage, size: number, edge?: PageEdge): RigPart[] =>
+  [...new Set(Object.values(page.frames).map(({ q }) => q))].map((q) => ({
+    key: `${page.texture.key}@${q}`,
+    painted: q / size,
+    setShare(share) {
+      const fit = fitOf(page);
+      fit.shares.set(q, share);
+      fit.edge = edge;
+    },
+  }));
+
+/** Draw a piece on show from as many pixels as it fills. */
+function fitPiece({ texture, frames }: PlacedPage, fit: PageFit, name: string) {
+  const piece = fit.pieces.get(name);
+  if (!piece) return;
+  const { q } = frames[piece.name];
+  const edge = fit.edge?.on.test(piece.name) ? fit.edge.at(q) : undefined;
+  drawPieceAtShare(texture, piece, fit.shares.get(q) ?? 1, edge);
+}
+
 /**
- * `rig`, its art shrunk to the size it stands at. `page` is what it is drawn
- * from (none: the classic drawing, as it is), `size` how big it draws a unit
- * of it, in rig units; `edge` a dark edge round it.
+ * `rig`, its art shrunk to the size it stands at. It is drawn from the pages
+ * its boss has in the scene by now (none: from the classic drawing, as it is);
+ * `size` is how big it draws a unit of them, in rig units, and `edge` a dark
+ * edge round it.
  */
 export function fromItsPage(
   rig: ComicRig,
   scene: Phaser.Scene,
-  page: DesignPage | undefined,
+  boss: RaidBossId,
   size: number,
   edge?: PageEdge,
 ): ComicRig {
-  if (!page) return rig;
-  const { key } = page;
-  const map = pageTexture(scene, page);
-  const { frames } = map;
-  // (A picture that failed is still coming: a shape stands in for it.)
-  if (!scene.textures.exists(key)) return rig;
-  const texture = scene.textures.get(key);
-  const fit: PageFit = fits.get(texture) ?? {
-    pieces: piecesOf(map),
-    shares: new Map(),
-  };
-  fits.set(texture, fit);
-  const densities = new Set(Object.values(frames).map(({ q }) => q));
+  const pages = pagesOf(scene, boss);
+  if (!pages.length) return rig;
   return {
     ...rig,
-    parts: [...densities].map((q): RigPart => ({
-      key: `${key}@${q}`,
-      painted: q / size,
-      setShare(share) {
-        fit.shares.set(q, share);
-        fit.edge = edge;
-      },
-    })),
+    parts: pages.flatMap((page) => partsOf(page, size, edge)),
     render(...frame) {
       rig.render(...frame);
       for (const image of shownIn(scene.children.list)) {
-        if (image.texture !== texture) continue;
-        const piece = fit.pieces.get(image.frame.name);
-        if (!piece) continue;
-        const { q } = frames[piece.name];
-        drawPieceAtShare(
-          texture,
-          piece,
-          fit.shares.get(q) ?? 1,
-          fit.edge?.on.test(piece.name) ? fit.edge.at(q) : undefined,
-        );
+        const page = pages.find(({ texture }) => texture === image.texture);
+        if (page) fitPiece(page, fitOf(page), image.frame.name);
       }
     },
   };

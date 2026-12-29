@@ -127,7 +127,7 @@ function living(pose: Pose, clock: number): Pose {
 export async function prepareTidelotl(): Promise<RigMaker> {
   const placeAtlas = await readyAtlas();
   return (scene, depth): ComicRig => {
-    const page = placeAtlas(scene);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     /** The pose it held before, the one it holds, and since when. */
@@ -182,6 +182,6 @@ export async function prepareTidelotl(): Promise<RigMaker> {
       },
       destroy: () => layer.destroy(),
     };
-    return fromItsPage(rig, scene, page, SIZE * LOTL_SCALE);
+    return fromItsPage(rig, scene, "tidewyrm", SIZE * LOTL_SCALE);
   };
 }

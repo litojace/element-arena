@@ -94,7 +94,7 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
 export async function prepareSnoozaku(): Promise<RigMaker> {
   const placeAtlas = await readyAtlas({ close: true });
   return (scene, depth): ComicRig => {
-    const page = placeAtlas(scene);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     let nap: number | undefined;
@@ -156,6 +156,6 @@ export async function prepareSnoozaku(): Promise<RigMaker> {
       // Its images leave with their layer (boss-snoozaku-rig.ts).
       destroy: () => layer.destroy(),
     };
-    return fromItsPage(rig, scene, page, SIZE * SNOOZAKU_SCALE);
+    return fromItsPage(rig, scene, "somnara", SIZE * SNOOZAKU_SCALE);
   };
 }

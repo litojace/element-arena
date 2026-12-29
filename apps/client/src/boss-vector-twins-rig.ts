@@ -122,15 +122,12 @@ export const prepaintAtlas = () => {
 /**
  * Their art made ready for a scene that has no loading screen of its own (a
  * story comic): what it resolves to puts it in the scene.
- * (It returns the page it is drawn from, if not the classic atlas.)
  */
 export async function readyAtlas() {
-  const page = designPage(),
-    placePicture = await pageAtHand(page);
+  const placePicture = await pageAtHand(designPage());
   return (scene: Phaser.Scene) => {
     placePicture(scene);
     prewarmAtlas(scene, 1);
-    return page;
   };
 }
 interface Sheet {

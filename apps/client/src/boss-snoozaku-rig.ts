@@ -134,15 +134,12 @@ const paintClose = () => buildAtlas(2, CLOSE_NEEDS);
  * Its art made ready for a scene that has no loading screen of its own (a
  * story comic, its close view; the finale's room): what it resolves to puts it
  * in the scene.
- * (It returns the page it is drawn from, if not the classic atlas.)
  */
 export async function readyAtlas({ close = false } = {}) {
-  const page = designPage(),
-    placePicture = await pageAtHand(page);
+  const placePicture = await pageAtHand(designPage());
   return (scene: Phaser.Scene) => {
     placePicture(scene);
     atlas(scene, close ? CLOSE_ATLAS : SNOOZAKU_ATLAS);
-    return page;
   };
 }
 interface Sheet {
