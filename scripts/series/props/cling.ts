@@ -22,7 +22,8 @@ import { BONES } from "../engine/skeleton";
 import { drawBuiltArm } from "./built-arm";
 import type { Torso } from "../engine/figures";
 import { LEG } from "../engine/legs";
-import type { LegPart } from "../engine/limb-roots";
+import type { DrawnLimb, LegPart } from "../engine/limb-roots";
+import { markLimb, markTail } from "../engine/figure-ends";
 import { isLeftOut } from "../engine/lay-arm";
 import { lay } from "../engine/lay-parts";
 import { put, rasterize, type Picture } from "../engine/paint";
@@ -129,7 +130,8 @@ const TORSO: Torso = {
 };
 /** Its legs come out of it toward the beam. */
 const UP: Point = { x: 0, y: -1 };
-const TAIL_ROOT: Point = { x: 17, y: 17 };
+const TAIL_ROOT: Point = { x: 15.4, y: 17 };
+const DOWN: Point = { x: 0, y: 1 };
 
 export async function paintCling() {
   const [body, scarf] = await Promise.all([
@@ -150,15 +152,17 @@ export async function paintCling() {
       ) => {
         const joints = [own(from), own(knee), own(ankle)] as const,
           [hip, elbow, paw] = joints;
-        studio.limbsDrawn.push({
+        const limb: DrawnLimb = {
           ...{ who: "voltkit", part: leg, long: longOf(from, knee, ankle) },
           ...{ lies, overBody: lies === "across", joints },
-        });
+        };
+        studio.limbsDrawn.push(limb);
         const bent = {
           ...({ who: "voltkit", size: s, lies, toes: 0 } as const),
           ...{ from: hip, elbow, paw, sole, out: UP },
         };
         drawBentLeg(c, bent);
+        markLimb(studio, p, limb);
         if (lies === "across")
           drawWithin(
             c,
@@ -219,12 +223,14 @@ export async function paintCling() {
           long: 1,
         };
         studio.armsDrawn.push({ ...bent, arm });
-        studio.limbsDrawn.push({
+        const limb: DrawnLimb = {
           ...{ who: "voltkit", part: arm, long: bent.long, joints },
           ...{ lies, overBody: way === "near" },
-        });
+        };
+        studio.limbsDrawn.push(limb);
         if (!isLeftOut(studio, "voltkit", arm))
           drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0, bare: true });
+        markLimb(studio, p, limb);
         return bent;
       };
       const farArm = builtArm("far");
@@ -233,6 +239,7 @@ export async function paintCling() {
       over("arm", farArm.paw);
       over("leg", own(LEGS.far.toes));
       laid(["tail"], "tail", { ...TAIL_ROOT, turn: at.tail });
+      markTail(studio, p, own(TAIL_ROOT), DOWN);
       drawTorso(c);
       leg(LEGS.near, "across");
       const neck = own(at.neck);

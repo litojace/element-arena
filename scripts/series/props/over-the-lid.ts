@@ -7,6 +7,7 @@
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { ArmPart, BentArm, Point } from "../engine/arms";
 import { isLeftOut } from "../engine/lay-arm";
+import { markLimb } from "../engine/figure-ends";
 import { EARS, lay, turnAbout } from "../engine/lay-parts";
 import { BONES, type Bones } from "../engine/skeleton";
 import type { Placed } from "../engine/stage";
@@ -22,21 +23,19 @@ import {
   type LidBody,
 } from "./lid-body";
 
-/** An arm on its bones, and where it goes: behind the box with its body, onto
- *  the lid, over its far edge, or up beside the head. */
+/** An arm on its bones, and where it goes: onto the lid, or up beside the
+ *  head. */
 export interface LidArm {
   arm: ArmPart;
   bones: Bones;
-  goes: "behind" | "onLid" | "up";
+  goes: "onLid" | "up";
 }
-/** Where all of it is at one moment, in the room's own units. */
+/** Where all of it is at one moment, in the room's own units. Its body is at
+ *  the box's right end, as deep in the picture as the box's back: what is over
+ *  the lid or past that end is before the box. */
 export interface OverTheLid {
   /** The middle of the box's foot. */
   box: number;
-  /** Where its body is: behind the box; at its right end, as deep in the
-   *  picture as the box's back, so what is over the lid or past that end is
-   *  before the box; or before all of it. */
-  side: "behind" | "end" | "before";
   neck: { x: number; y: number; turn: number };
   /** Its head is over the wood, not behind it still. */
   onLid: boolean;
@@ -54,8 +53,6 @@ export interface OverTheLid {
 }
 
 const HEAD: readonly Part[] = ["head", "eyes"];
-/** The far edge of the lid: what is behind the box ends there. */
-const LID_BACK = 489.5;
 
 export function overTheLid() {
   function drawHead(studio: Studio, p: Placed, at: OverTheLid) {
@@ -97,7 +94,8 @@ export function overTheLid() {
         ...{ curls: out, from, elbow, paw, wide: 2 * half * unit },
       };
     studio.armsDrawn.push({ ...bent, arm: it.arm });
-    studio.limbsDrawn.push(hiddenLimb(it.arm, [from, elbow, paw]));
+    const limb = hiddenLimb(it.arm, [from, elbow, paw]);
+    studio.limbsDrawn.push(limb);
     if (isLeftOut(studio, "voltkit", it.arm)) return;
     drawBuiltArm(studio.c, {
       ...bent,
@@ -105,44 +103,31 @@ export function overTheLid() {
       at: it.arm === "armR" ? "right" : "left",
       lean: at.body.turn,
     });
+    markLimb(studio, p, limb);
   }
-  const those = (at: OverTheLid, where: readonly LidArm["goes"][]) =>
-    at.arms.filter(({ goes }) => where.includes(goes));
-  function drawAll(studio: Studio, p: Placed, at: OverTheLid) {
-    drawLidBody(studio, p, { ...at, tail: at.tail.sway }, () => {
-      for (const it of at.arms) drawArm(studio, p, at, it);
-    });
-    drawHead(studio, p, at);
-  }
+  const drawThose = (
+    studio: Studio,
+    p: Placed,
+    at: OverTheLid,
+    where: LidArm["goes"],
+  ) => {
+    for (const it of at.arms) if (it.goes === where) drawArm(studio, p, at, it);
+  };
   return {
     /** All that the box stands before. */
     behind(studio: Studio, p: Placed, at: OverTheLid) {
-      if (at.side === "before") return;
-      drawLidBody(studio, p, { ...at, tail: at.tail.sway }, () => {
-        for (const it of those(at, ["behind", "up"]))
-          drawArm(studio, p, at, it);
-      });
+      drawLidBody(studio, p, { ...at, tail: at.tail.sway }, () =>
+        drawThose(studio, p, at, "up"),
+      );
       if (!at.onLid) drawHead(studio, p, at);
       studio.figures.drawAgain();
     },
     /** What lies over the lid and its edge. */
     before(studio: Studio, p: Placed, at: OverTheLid) {
-      const { c } = studio;
-      if (at.side === "before") drawAll(studio, p, at);
-      else {
-        for (const it of those(at, ["onLid"])) drawArm(studio, p, at, it);
-        // (Their shoulders are under its scarf. From behind the box only what
-        // is over the lid's far edge is seen.)
-        c.save();
-        if (at.side === "behind") {
-          c.beginPath();
-          c.rect(at.box - 400, LID_BACK - 400, 800, 400);
-          c.clip();
-        }
-        drawChest(studio, p, at);
-        c.restore();
-        if (at.onLid) drawHead(studio, p, at);
-      }
+      drawThose(studio, p, at, "onLid");
+      // (Their shoulders are under its scarf.)
+      drawChest(studio, p, at);
+      if (at.onLid) drawHead(studio, p, at);
       studio.figures.drawAgain();
     },
   };

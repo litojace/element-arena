@@ -8,6 +8,7 @@ import { drawSideBoard, paintBox, type Box } from "../props/box";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { DrawnLimb } from "./limb-roots";
+import type { MarkedEnd } from "./hidden-ends";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
@@ -123,6 +124,9 @@ export async function createStudio(
     /** The one arm a frame is drawn without, to see what of it showed:
      *  for check-roots.mts. */
     leftOut: undefined as { who: string; arm: ArmPart } | undefined,
+    /** Every hidden end of this frame, once somebody asks for them
+     *  (engine/hidden-ends.ts). */
+    ends: undefined as MarkedEnd[] | undefined,
     /** What this frame's place put down, from back to front, of those whose
      *  order it works out itself: for check-order.mts. */
     stacked: [] as Stacked[],

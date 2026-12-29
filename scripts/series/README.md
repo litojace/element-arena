@@ -15,12 +15,14 @@ npx tsx scripts/series/check-tunes.mts <work>            # does each tune end
 npx tsx scripts/series/check-faces.mts                   # does a face come apart
 npx tsx scripts/series/check-arms.mts                    # is an arm stretched
 npx tsx scripts/series/check-roots.mts                   # does every arm come from its own shoulder, or from behind something solid
+npx tsx scripts/series/check-cut-ends.mts                # does the top of a leg, the root of a tail or a shoulder's end show
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag
 npx tsx scripts/series/check-build.mts                   # is each arm, leg, shadow and torso built right (--poses: on the sheets)
 npx tsx scripts/series/check-step-sounds.mts             # do steps sound when feet come down
 npx tsx scripts/series/check-mix.mts <work>              # beds and cartoon sounds against the voices
+npx tsx scripts/series/check-voices.mts <work> [<before>] # is any line quieter than its speaker, or close to the rest
 npx tsx scripts/series/check-weather.mts <work>          # is the thunder with its flash, off the words, not too loud
 npx tsx scripts/series/check-stretches.mts               # do the stretches pages film side by side meet
 npx tsx scripts/series/check-mouths.mts                  # does whoever has a line open its mouth

@@ -1,7 +1,8 @@
 /**
  * Looks at moments of the film without recording it:
- *   npx tsx scripts/series/stills.mts <folder> [--construction] <when> [<when> …]
- * With `--construction`, how each figure is built is drawn over it.
+ *   npx tsx scripts/series/stills.mts <folder> [--construction] [--ends] <when> [<when> …]
+ * With `--construction`, how each figure is built is drawn over it; with
+ * `--ends`, the ends nobody may see are marked (engine/hidden-ends.ts).
  * A `when` is a second of the film, or a scene's own: `first-knock@11.2`.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -10,10 +11,11 @@ import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
-const CONSTRUCTION = "--construction";
+const CONSTRUCTION = "--construction",
+  ENDS = "--ends";
 const [folder, ...times] = process.argv
   .slice(2)
-  .filter((it) => it !== CONSTRUCTION);
+  .filter((it) => it !== CONSTRUCTION && it !== ENDS);
 if (!folder || !times.length)
   throw new Error("Say a folder and the seconds to look at");
 /** That moment in the film's seconds. */
@@ -32,6 +34,7 @@ await withServer(() =>
   withFilmPage(async (page) => {
     const film = await openFilm(page);
     if (process.argv.includes(CONSTRUCTION)) await film.showConstruction();
+    if (process.argv.includes(ENDS)) await film.showEnds();
     for (const time of times)
       writeFileSync(
         join(

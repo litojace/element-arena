@@ -12,6 +12,7 @@ import { loadFonts, type FontUrls } from "./fonts";
 import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
+import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
@@ -104,6 +105,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** From now on, how each figure is built is drawn over it. */
   const showConstruction = () => void (studio.built = []);
+  /** From now on, each end that must be hidden is marked. */
+  const showEnds = () => void (studio.ends = []);
   /** Where each one's face parts sit on its head at `t`, nothing drawn. */
   async function faces(t: number) {
     const { poseAt } = await comeTo(t);
@@ -167,6 +170,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureRoots(studio, built, () => draw(t));
   }
+  /** The ends in the frame at `t` that must be hidden, and what shows. */
+  const ends = (t: number) => measureEnds(studio, () => draw(t));
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -194,9 +199,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       arms,
       order,
       roots,
+      ends,
       steps,
       build,
       showConstruction,
+      showEnds,
     },
     seconds: script.seconds,
   };

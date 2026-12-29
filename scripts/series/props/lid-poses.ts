@@ -46,7 +46,7 @@ const L = "armL",
   R = "armR";
 /** Up at the box, before its ear goes down. */
 export const UP: OverTheLid = {
-  ...{ box: 562, side: "end", onLid: true, bent: 0, pricked: 0 },
+  ...{ box: 562, onLid: true, bent: 0, pricked: 0 },
   neck: { x: 648, y: 460, turn: -0.08 },
   body: { x: 1, y: -2, turn: -0.06, deep: 1, soles: SOLES },
   arms: [

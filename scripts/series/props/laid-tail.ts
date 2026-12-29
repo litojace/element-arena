@@ -16,6 +16,7 @@ import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plus
 import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
 import { mix } from "../engine/time";
+import { markTail, tailOf } from "../engine/figure-ends";
 
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
 const COAT = mixHex(mid, light, 0.36),
@@ -92,6 +93,7 @@ export function drawSinkingTail(
       held.map((v, axis) => mix(v, SUNK[i][axis], sinks)) as unknown as Point,
   );
   drawTail(c, studio, p, spine, sinks);
+  markTail(studio, p, ...tailOf(studio, p));
 }
 /** Over whoever is curled up in it at `p`. */
 export const drawCurledTail = (
