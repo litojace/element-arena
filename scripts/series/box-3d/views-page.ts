@@ -21,7 +21,14 @@ export async function openViews(fonts: FontUrls) {
   };
   return {
     /** As a data URL. */
-    async picture({ view, number = 10, lid = 0, side = 0, roll = 0 }: Asked) {
+    async picture({
+      view,
+      number = 10,
+      lid = 0,
+      side = 0,
+      plank,
+      roll = 0,
+    }: Asked) {
       const box = await boxOf(number);
       const { canvas, c } = newCanvas(SHEET.size, SHEET.size);
       c.fillStyle = PAPER;
@@ -33,7 +40,7 @@ export async function openViews(fonts: FontUrls) {
       c.scale(SHEET.zoom, SHEET.zoom);
       c.rotate(roll);
       c.translate(-x, -y);
-      drawBoxSeen(c, box, seen, { lid, side, roll });
+      drawBoxSeen(c, box, seen, { lid, side, plank, roll });
       return canvas.toDataURL("image/png");
     },
   };

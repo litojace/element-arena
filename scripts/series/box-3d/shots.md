@@ -14,6 +14,8 @@ is: [README.md](README.md)). Nothing is in a film yet.
   - Its number stays easy to read, so never past 35 where the shot needs it.
 - A box in two shots in a row that stands still has the same numbers in both.
 - Whoever holds it, leans on it or listens at it: look at paws and ears again.
+- At the door, set the box back to y 562 (567 today): turned, its near corner else
+  comes over the edge of the sill.
 - A box on the ground needs its shadow from the same view
   (`studio.boxShadow(…, view)`). The door and the treehouse pass it on; the woods'
   scenes call it themselves.
@@ -85,8 +87,9 @@ B shows A its left side.
 - 1 is at 27 because the camera is that far to its side. The kitchen draws such a shot
   as through a shifted lens: the front stays square there and only the side slants. Ours
   turns the whole box. Up to about 10 one can't tell; look at 1 and 30.
-- The knock moves one plank's end in `episodes/ep2/cast/box-drawing.ts`, by hand and
-  from the front only. It has to be laid on the front's perspective.
+- The knock, which moves one plank's end by hand on the front today, is now `plank`
+  in the box's pose, its `side` the one where Mossloth is
+  (`props/box-knocked-plank.ts`).
 
 ## Episode 3
 

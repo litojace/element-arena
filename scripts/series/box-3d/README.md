@@ -30,13 +30,31 @@ the four yourself:
 | `far`   | How far the camera is, in the box's units (it is 100 wide)              | 593       |
 
 - `tip` and `turn` of the pose, in radians, still turn the whole picture.
-- A turned box takes longer to draw: about 50 to 80 ms a frame close up, the front 10.
+- Time: a box seen the same way as in the frame before takes 1 to 5 ms
+  (`props/box-picture.ts` keeps its picture). While its `view`, lid, board or plank
+  changes, each frame takes 60 to 130 ms, close up up to 400: let the view change
+  only when the box or the camera moves.
 - The number is easy to read up to about 40 degrees of `turn`.
 - A box that stands gets its shadow from the same view: pass `view` to
   `studio.boxShadow`.
+- `plank: { side: "left", out }` drives one plank out, 0 to 1: a knock that somebody
+  on that side feels. `side` is the board that springs out in episode 1.
 - Whoever holds it: look at the hands again after giving a shot its view.
 
 Which view each shot of episodes 1 to 3 should have: [shots.md](shots.md).
+
+## Rules (the council's, and the lead's)
+
+1. When the number matters, the front is in sight.
+2. A knock moves only the plank on Mossloth's side. A view that shows a knock shows
+   that plank, or neither side; never another plank moving.
+3. Label, stamp, tag and number are on the front only. The other sides are bare wood
+   and rope.
+4. Within one shot the turn and the height stay, unless the box or the camera moves.
+   Seen from low or from far, a small turn is enough.
+5. A box that stands shares the eye line of what it stands on: `viewIn` with that
+   set's own eye. A turned box has a corner nearer to us than its middle: on a narrow
+   sill, set it a little further back.
 
 ## Which file does what
 
@@ -49,6 +67,8 @@ Which view each shot of episodes 1 to 3 should have: [shots.md](shots.md).
 | `props/box-in-view.ts`              | Puts it together: what is seen, in which order      |
 | `props/box-rope.ts`, `box-light.ts` | The ropes and bows; how light each side is          |
 | `props/box-side-board.ts`           | The board that springs out at its right             |
+| `props/box-knocked-plank.ts`        | The one plank that a knock drives out               |
+| `props/box-picture.ts`              | Keeps its picture while it is seen the same way     |
 | `box_model.py`, `render_box.py`     | The box in Blender, and its corners                 |
 
 ## Again

@@ -4,9 +4,12 @@ import {
   BODY,
   isSeen,
   lidOf,
+  outOf,
   type Block,
 } from "../../scripts/series/props/box-panels";
+import { knockedPlank } from "../../scripts/series/props/box-knocked-plank";
 import { sprungBoard } from "../../scripts/series/props/box-side-board";
+import { PLANK_SEAMS } from "../../scripts/series/props/box-wood";
 import {
   FRONT,
   MIDDLE,
@@ -102,6 +105,34 @@ describe("the box from any side", () => {
     expect(top).toBeGreaterThan(60);
     expect(foot).toBeLessThan(55);
     expect(Math.min(...xs.map(({ x }) => x))).toBeGreaterThan(40);
+  });
+
+  it.each([
+    ["left", -1],
+    ["right", 1],
+  ] as const)("knocks out its middle plank on the %s only", (side, way) => {
+    const pieces = knockedPlank({ side, out: 1 }),
+      spots = pieces.flatMap((it) => it.spots),
+      from = 50 * way,
+      to = 54.6 * way;
+    for (const [x, up] of spots) {
+      expect([from, to]).toContainEqual(expect.closeTo(x));
+      expect(PLANK_SEAMS).toContain(up);
+    }
+    // Every piece of it looks out of the plank, or it would not be drawn.
+    const [low, high] = PLANK_SEAMS,
+      middle = [(from + to) / 2, (low + high) / 2, 0];
+    for (const { spots, panel } of pieces) {
+      const out = outOf(panel);
+      const off = spots[0].reduce(
+        (sum, v, i) => sum + (v - middle[i]) * out[i],
+        0,
+      );
+      expect(off).toBeGreaterThan(0);
+    }
+    // At rest it lies in its side.
+    for (const { spots } of knockedPlank({ side, out: 0 }))
+      for (const [x] of spots) expect(x).toBeCloseTo(from);
   });
 
   it("says so when the camera would be inside it", () => {

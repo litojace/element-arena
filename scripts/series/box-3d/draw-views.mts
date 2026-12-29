@@ -9,6 +9,7 @@ import { FONT_URLS } from "../open-film";
 import { SHEET } from "./sheet";
 import { moduleUrl, withFilmPage, withServer } from "../page";
 import { BODY, corners, lidOf } from "../props/box-panels";
+import type { KnockedPlank } from "../props/box-knocked-plank";
 import { BOX, ROPE } from "../props/box-size";
 import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 
@@ -19,6 +20,7 @@ interface Named {
   roll?: number;
   lid?: number;
   side?: number;
+  plank?: KnockedPlank;
 }
 const [folder, asked = new URL("views.json", import.meta.url)] =
   process.argv.slice(2);
@@ -55,9 +57,11 @@ await withServer(() =>
         ((await import(url)) as typeof import("./views-page")).openViews(fonts),
       [moduleUrl("scripts/series/box-3d/views-page.ts"), FONT_URLS] as const,
     );
-    for (const [name, { view, roll = 0, lid, side }] of Object.entries(VIEWS)) {
+    for (const [name, { view, roll = 0, lid, side, plank }] of Object.entries(
+      VIEWS,
+    )) {
       const url = await drawn.evaluate((it, asked) => it.picture(asked), {
-        ...{ view, lid, side },
+        ...{ view, lid, side, plank },
         roll: (roll * Math.PI) / 180,
       });
       writeFileSync(
