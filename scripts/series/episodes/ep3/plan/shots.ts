@@ -21,7 +21,7 @@ export type Pose =
   | "asleep-on-tail"
   | "gives-the-box"
   | "arm-palm-up"
-  | "arms-round-tank";
+  | "arms-round-pipe";
 export interface Shot {
   part: string;
   /** A name for it, where the plan speaks of it: numbers move. */
@@ -60,9 +60,10 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Voltkit, hugging the box, is yanked backward by the taut blue wire into the striped tail: THUNK",
       frame:
-        "Whole from the first frame: Voltkit left of the middle, Coilemur right with its tail toward us; the cat small, far left",
+        "Whole from the first frame, the 8 on the box to us and readable at once: Voltkit left of the middle, Coilemur right with its tail toward us; the cat small, far left",
       subject: "Voltkit's open mouth",
-      sound: "Rain, neon hum; the wire sings; whoosh; THUNK in fur",
+      sound:
+        "Rain, neon hum; the wire sings; whoosh, left to right; THUNK in fur",
       pose: "flies-backward",
       lines: ["ep3-01-coilemur"],
       quiet: 1.5,
@@ -322,12 +323,13 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       ...{ key: "run-2", from: "facing", at: 1.7, wide: 3.6 },
-      shows: "The other way: round the tank and under the wet washing",
+      shows:
+        "The other way: a skid past the vent pipe, round the tank and under the wet washing",
       frame:
-        "The tank in the middle, washing behind it; Voltkit whole on its left, then behind",
+        "The tank in the middle, the pipe at its right, washing behind; Voltkit whole before the pipe, then left of the tank, then behind",
       subject: "Voltkit, box under one arm",
       sound: "Theme; a wet flap",
-      quiet: 0.9,
+      quiet: 1.2,
     },
     {
       ...{ key: "ghost", from: "close", at: 7.3, wide: 2.1 },
@@ -365,11 +367,11 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "zap", from: "close", at: -0.6, wide: 2.2 },
       shows:
-        "ZAP: a round ball of fur, both toggles open; the box pops loose, off to the right",
+        "ZAP, one swell of blue light, no flicker: a round ball of fur, both toggles open; the box pops loose, off to the right",
       frame: "The puffball in the middle, the cat's ring above it",
       subject: "The puffball's two round eyes",
       sound: "ZAP; fur: poof",
-      quiet: 0.7,
+      quiet: 1.1,
     },
     {
       ...{ from: "close", at: 7, wide: 2.2 },
@@ -383,7 +385,7 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "lance", from: "facing", at: 3.2, wide: 6.6 },
       shows:
-        "Voltkit fires Static Lance at the wire: it runs into the tail and up in one arc into the cat; a white glow swells and fades",
+        "Voltkit fires Static Lance at the wire: it runs into the tail and up in one arc into the cat; one white glow swells and fades, once",
       frame: "The two at the right, the cat at the left, the arc between",
       subject: "The arc",
       light: "white-out",
@@ -394,7 +396,8 @@ export const SHOTS: readonly Shot[] = [
       ...{ key: "blackout", from: "facing", at: -0.9, wide: 7 },
       shows:
         "The cat goes black; RAMEN; OPEN 24H; the lamps; the house across; row after row to the horizon; then only rain",
-      frame: "Signs in the upper half, the city behind; the roof empty below",
+      frame:
+        "Signs in the upper half, the city behind; Voltkit's bead and Pyranda's tail flame at the foot: the bead goes dim, the flame shrinks to a bead; neither goes out",
       subject: "The edge of the dark, going away from us",
       light: "going-dark",
       sound: "The neon hum dies; a deep clack a row, further and further",
@@ -402,7 +405,8 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       ...{ from: "close", at: 7, wide: 1.8 },
-      shows: "A dim blue shape, the hat slipping sideways",
+      shows:
+        "A dim blue shape, the hat slipping sideways; its bead comes back, faint",
       frame: "Voltkit in the middle; Coilemur an outline behind it",
       subject: "Two eyes in the dark",
       light: "going-dark",
@@ -415,9 +419,9 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ from: "facing", at: 6.1, wide: 3.4 },
       shows:
-        "One warm light: the flame at Pyranda's tail tip; the four round it, the box in Coilemur's lap",
+        "The bead at Pyranda's tail tip grows back into a flame, the one warm light; the four round it, the box in Coilemur's lap",
       frame:
-        "Left to right: Mossloth standing behind, Voltkit, Coilemur, Pyranda; no leaves on Mossloth's back",
+        "Left to right: Mossloth standing behind, Voltkit, Coilemur, Pyranda; Mossloth's back half to us, plainly bare: no leaves; the vent pipe is out of the picture",
       subject: "The small flame",
       sound: "Rain, closer; one low note",
       pose: "huddle",
@@ -427,7 +431,8 @@ export const SHOTS: readonly Shot[] = [
       ...{ key: "five-shadows", from: "facing", at: 5.75, wide: 5 },
       shows:
         "The wall alone: four big shadows sway; the fifth, high and apart at the left, does not",
-      frame: "Bricks only; all five shadows in the upper half",
+      frame:
+        "Bricks only, no pipe and no shadow of one; all five in the upper half; the fifth clear of everything for the whole shot, y 850 to 1248",
       subject: "The still one",
       sound: "A second note, half a step off",
       quiet: 1.5,
@@ -435,8 +440,9 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "drop", from: "facing", at: 6.1, wide: 3.4 },
       shows:
-        "Something wet slides along the pipe overhead and stops; one thick drop falls in a puddle; three look up",
-      frame: "The four as before; the pipe at the top of the wall",
+        "Something wet slides along the rain pipe overhead and stops; one thick drop falls in a puddle; three look up",
+      frame:
+        "The four as before, Mossloth's bare back to us; the rain pipe at the top of the wall",
       subject: "The drop, then three lifted faces",
       sound: "Slither, right to left; it stops; the drop",
       pose: "huddle",
@@ -465,7 +471,8 @@ export const SHOTS: readonly Shot[] = [
       ...{ key: "sits-down", from: "facing", at: 6.1, wide: 3 },
       shows:
         "Mossloth walks round and sits down beside Coilemur, its back to us for a moment: the two leaves are there again",
-      frame: "Mossloth passes in front, then left of Coilemur",
+      frame:
+        "Mossloth passes in front, then left of Coilemur; its two leaves in the clear for 1.2 s, y 850 to 1248",
       subject: "Mossloth settling",
       sound: "Slow steps; no music; the box set down",
       pose: "sits-box-between",
@@ -580,7 +587,7 @@ export const SHOTS: readonly Shot[] = [
       frame: "Coilemur in the middle, the whole tail over it",
       subject: "The tail",
       sound: "One bright note",
-      quiet: 0.7,
+      quiet: 1.2,
     },
   ]),
   ...inPart("The second visitor", "dawn", [
@@ -599,13 +606,13 @@ export const SHOTS: readonly Shot[] = [
       frame: "The badge fills the picture",
       subject: "The badge",
       sound: "Clink; music dead",
-      quiet: 0.8,
+      quiet: 1.5,
     },
     {
       ...{ key: "ink", from: "along", at: 1.3, wide: 3.2 },
       shows:
-        "Coilemur turns; behind the tank, purple-black ink creeps over the wet floor",
-      frame: "Coilemur right, the tank in the middle, ink at its foot",
+        "Coilemur turns; from behind the tank, past the vent pipe, purple-black ink creeps over the wet floor",
+      frame: "Coilemur right, tank and pipe in the middle, ink at their foot",
       subject: "The ink's edge",
       sound: "Ink spreading; the dark, held note",
       quiet: 1.5,
@@ -614,7 +621,8 @@ export const SHOTS: readonly Shot[] = [
       ...{ key: "palm-up", from: "along", at: 1.3, wide: 2.6 },
       shows:
         "One pink eye opens; one long arm slides out, turns palm up, and waits a whole second",
-      frame: "The eye beside the tank, the arm along the floor to the right",
+      frame:
+        "The eye behind the tank's edge, the pipe before it; the arm along the floor to the right",
       subject: "The open palm",
       sound: "Only drips under the line",
       pose: "arm-palm-up",
@@ -631,13 +639,14 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.3,
     },
     {
-      ...{ key: "oh-no", from: "along", at: 1.3, wide: 3.2 },
+      ...{ key: "oh-no", from: "along", at: 2.6, wide: 2.6 },
       shows:
-        "The tail spins up; keys jingle nearer; the eye snaps wide, eight arms clamp round the tank",
-      frame: "The tank in the middle, Coilemur right",
+        "The tail spins up; the keys fly to it, the ink lump is dragged out after them; eight arms clamp round the vent pipe, much too thin to hide behind; the bolts creak; it holds",
+      frame:
+        "The pipe in the middle, before the tank; four arms out at each side; Coilemur right",
       subject: "The wide pink eye",
-      sound: "Spin; keys; eight wet slaps",
-      pose: "arms-round-tank",
+      sound: "Spin; keys; eight wet slaps on iron; the bolts creak",
+      pose: "arms-round-pipe",
       lines: ["ep3-27-shadopus"],
       quiet: 1.5,
     },
@@ -647,18 +656,18 @@ export const SHOTS: readonly Shot[] = [
       frame: "The 7 in the upper half",
       subject: "The 7",
       sound: "The motor",
-      quiet: 0.8,
+      quiet: 1.2,
     },
     {
-      ...{ key: "freeze", from: "along", at: 0.6, wide: 4.4 },
+      ...{ key: "freeze", from: "along", at: 2.65, wide: 3.1 },
       shows:
         "Wide freeze; one at a time: Did you see it? · Count again. · PART 4 →",
       frame:
-        "Eight arms on the tank, Coilemur beaming right, the elevator a small lit box far behind",
+        "Eight arms on the pipe, to be counted, four a side; Coilemur beaming right; the elevator with its lit 7 clear at the left",
       subject: "The words, above y 1248",
       sound: "The dark note; one hit a phrase; the last note hangs",
-      pose: "arms-round-tank",
-      quiet: 4.6,
+      pose: "arms-round-pipe",
+      quiet: 5.5,
     },
   ]),
 ];

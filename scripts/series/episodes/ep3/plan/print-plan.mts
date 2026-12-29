@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { timedShots } from "./timing";
 
-const LONGEST = 175;
+const LONGEST = 169;
 const clock = (s: number) => {
   const tenths = Math.round(s * 10);
   return `${Math.floor(tenths / 600)}:${((tenths % 600) / 10).toFixed(1).padStart(4, "0")}`;

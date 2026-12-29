@@ -18,6 +18,16 @@ export interface Block {
   tall: number;
 }
 
+/** The ground a round thing takes, as a block's. */
+export const footprint = ({
+  x,
+  y,
+  radius,
+}: Spot & { radius: number }): Omit<Block, "tall"> => ({
+  ...{ x0: x - radius, x1: x + radius },
+  ...{ back: y - radius, front: y + radius },
+});
+
 /** The roof itself. Its left edge is open: the elevator sinks past it. It goes
  *  on toward us as far as any picture sees; the play is on OPEN_FLOOR. */
 export const ROOF = { x0: -8, x1: 10.4, back: -4, front: 9 } as const;
@@ -43,6 +53,11 @@ export const DOORBELL = { x: 7.98, up: 0.8 } as const;
 export const TANK = {
   ...{ x: 1.6, y: -1, radius: 0.85 },
   ...{ legs: 0.5, drum: 1.75, top: 2.15 },
+} as const;
+/** An iron vent pipe before the tank's right side, no wider than Shadopus can
+ *  hug: all eight arms end up round it. Never in the picture of the shadows. */
+export const VENT_PIPE = {
+  ...{ x: 2.65, y: -0.5, radius: 0.19, tall: 1.14 },
 } as const;
 /** Between tank and parapet; the runner crosses it under the cat. */
 export const RAIL = { x0: -3.2, x1: 2.4, y: -3.1, wide: 0.2 } as const;

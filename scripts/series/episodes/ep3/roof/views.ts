@@ -59,6 +59,14 @@ export const VIEWS: readonly View[] = [
     lens: facing(-2.9, 5.6),
     state: { ...RESTING, stairsDoor: 1 },
   },
+  {
+    name: "stairs-down",
+    lens: {
+      ...{ eye: { x: -4.75, y: -0.5, up: 1.95 }, looks: "wall", focal: 1500 },
+      middle: { x: 620, y: -170 },
+    },
+    state: { ...RESTING, stairsDoor: 1 },
+  },
   { name: "iron-door", lens: facing(8.1, 2.6), state: RESTING },
   {
     name: "elevator",

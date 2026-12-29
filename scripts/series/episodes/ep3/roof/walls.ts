@@ -300,49 +300,6 @@ export const paintIronDoor = (w: number, h: number, color: string) =>
     c.fillRect(x - 1.1, y + 7, 2.2, 7.5);
   });
 
-/** Seen through the stairs' door: steps going down into black. */
-export const paintStairsDown = () => {
-  const w = wide(STAIRS_DOOR) + 60,
-    h = STAIRS_DOOR.tall * CM + 30;
-  return painted(w, h, 4, (c) => {
-    c.fillStyle = "#5b4a5e";
-    c.fillRect(0, 0, w, h);
-    // The well narrows as it goes down: each step lower, smaller, darker.
-    const steps = 9,
-      floor = h - 2;
-    c.fillStyle = "#07050d";
-    c.fillRect(18, 34, w - 36, h);
-    for (let i = steps - 1; i >= 0; i--) {
-      const k = i / steps,
-        inset = 14 + k * 34,
-        y = floor - 100 * (1 - (1 - k) ** 1.7),
-        dark = (1 - k) ** 2.1;
-      c.fillStyle = css(mix([7, 5, 13], hex("#9a8fae"), dark * 0.85));
-      c.fillRect(inset, y - 6, w - inset * 2, 6);
-      c.fillStyle = css(mix([7, 5, 13], hex("#54496a"), dark * 0.8));
-      c.fillRect(inset, y, w - inset * 2, 13);
-    }
-    // The handrail goes down with them.
-    c.strokeStyle = "#8a7a52";
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(16, h - 82);
-    c.lineTo(56, h - 128);
-    c.stroke();
-    const g = c.createRadialGradient(
-      w / 2,
-      h * 0.36,
-      4,
-      w / 2,
-      h * 0.36,
-      w * 0.52,
-    );
-    g.addColorStop(0, "rgba(4,2,9,.95)");
-    g.addColorStop(1, "rgba(4,2,9,0)");
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-  });
-};
 /** Coilemur's room behind the door: warm boards, shelves of lost metal. */
 export const paintRoom = () => {
   const w = 300,

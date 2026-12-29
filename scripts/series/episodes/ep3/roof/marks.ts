@@ -1,7 +1,15 @@
 /** Over the empty roof: its open floor in units, and what stands on it. */
 import { lands, type Lens, type Place } from "../../ep2/kitchen/lens";
 import { lying } from "../../ep2/kitchen/surfaces";
-import { AIR_CONDITIONERS, HOUSE, OPEN_FLOOR, STAIRS, TANK } from "../roof-map";
+import {
+  AIR_CONDITIONERS,
+  HOUSE,
+  OPEN_FLOOR,
+  STAIRS,
+  TANK,
+  VENT_PIPE,
+  footprint,
+} from "../roof-map";
 
 const OPEN = "#7dffb0",
   TAKEN = "#ff5a5a",
@@ -41,11 +49,10 @@ export function drawMarks(c: CanvasRenderingContext2D, lens: Lens) {
       "rgba(125,255,176,.45)",
       2,
     );
-  const tank = {
-    ...{ x0: TANK.x - TANK.radius, x1: TANK.x + TANK.radius },
-    ...{ back: TANK.y - TANK.radius, front: TANK.y + TANK.radius },
-  };
-  for (const it of [STAIRS, HOUSE, tank, ...Object.values(AIR_CONDITIONERS)])
+  for (const it of [
+    ...[STAIRS, HOUSE, footprint(TANK), footprint(VENT_PIPE)],
+    ...Object.values(AIR_CONDITIONERS),
+  ])
     box(it, TAKEN, 0.35);
   c.font = "600 26px Archivo";
   c.textAlign = "center";

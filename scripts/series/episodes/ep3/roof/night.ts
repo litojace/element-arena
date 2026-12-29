@@ -57,7 +57,8 @@ export const BLACKOUT: Night = {
 export const BY_THE_FLAME: Night = { ...BLACKOUT, flame: 1 };
 export const DAWN: Night = {
   ...NEON_NIGHT,
-  ...{ cat: 0.75, ramen: 0.7, open: 0.7, lamps: 0.4, rows: all(0.45) },
+  ...{ cat: 0.38, ramen: 0.34, open: 0.34, lamps: 0.3 },
+  rows: [0.5, 0.42, 0.25, 0.1, 0],
   ...{ dawn: 1, rain: 0 },
 };
 
@@ -71,8 +72,8 @@ const PINK: Color = [1.25, 0.3, 0.82],
   FIRE: Color = [1.7, 0.92, 0.42];
 /** By night and at dawn: what is there without a lamp. */
 const SKY_NIGHT: Color = [0.37, 0.34, 0.53],
-  SKY_DARK: Color = [0.2, 0.215, 0.345],
-  SKY_DAWN: Color = [0.72, 0.68, 0.78];
+  SKY_DARK: Color = [0.235, 0.25, 0.4],
+  SKY_DAWN: Color = [0.86, 0.8, 0.88];
 
 export const PARAPET_LAMPS = [-7, -2.55, 2.75] as const;
 const LAMP_UP = 0.62;

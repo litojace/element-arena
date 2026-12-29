@@ -153,3 +153,27 @@ export function paintFloor(back: number, front: number) {
   }
   return canvas;
 }
+
+/** The morning in the puddles: only what the water shows of the pale sky. */
+export function paintPuddleSky() {
+  const DENSE_SKY = 0.8,
+    wide = (ROOF.x1 - ROOF.x0) * CM,
+    deep = (ROOF.front - ROOF.back) * CM;
+  const { canvas, c } = newCanvas(wide * DENSE_SKY, deep * DENSE_SKY),
+    image = c.createImageData(canvas.width, canvas.height),
+    [far, near] = [hex("#b9afc3"), hex("#99a2c1")];
+  for (let py = 0; py < canvas.height; py++)
+    for (let px = 0; px < canvas.width; px++) {
+      const x = ROOF.x0 + px / DENSE_SKY / CM,
+        y = ROOF.back + py / DENSE_SKY / CM,
+        wet = inPuddle(x, y);
+      if (wet <= 0) continue;
+      const cloud = fbm(x * 1.6, y * 5, 57, 3),
+        color = mix(far, near, clamp01(cloud * 1.5 - 0.2)),
+        at = (py * canvas.width + px) * 4;
+      for (let k = 0; k < 3; k++) image.data[at + k] = color[k];
+      image.data[at + 3] = wet ** 1.5 * 140;
+    }
+  c.putImageData(image, 0, 0);
+  return canvas;
+}

@@ -23,6 +23,8 @@ import { CITY_ROWS } from "./night";
 export interface RowArt {
   houses: HTMLCanvasElement;
   windows: HTMLCanvasElement;
+  /** The haze of the morning over them, a warm edge low on one side. */
+  morning: HTMLCanvasElement;
 }
 /** How a row stands: its distance behind the parapet, and its houses, cm. */
 export interface RowPlan {
@@ -138,6 +140,36 @@ function* windowsOf(it: House, plan: RowPlan) {
     }
 }
 
+const MORNING = { haze: "#b3a7c4", low: "#d9b9bf", sun: "#ffc9a0" } as const;
+/** The furthest are nearly the sky's own gray; the nearest keep their windows. */
+function paintMorning(
+  built: HTMLCanvasElement,
+  houses: readonly House[],
+  plan: RowPlan,
+  W: number,
+  dense: number,
+) {
+  const thick = 0.46 + plan.haze * 0.44;
+  return painted(W, H, dense / 2, (c) => {
+    const air = c.createLinearGradient(0, ZERO - 1200, 0, ZERO + 500);
+    air.addColorStop(0, css(hex(MORNING.haze), thick));
+    air.addColorStop(1, css(hex(MORNING.low), Math.min(1, thick + 0.12)));
+    c.fillStyle = air;
+    c.fillRect(0, 0, W, H);
+    // Only where something is built, their tanks and masts too.
+    c.globalCompositeOperation = "destination-in";
+    c.drawImage(built, 0, 0, W, H);
+    c.globalCompositeOperation = "source-over";
+    for (const it of houses) {
+      // The sun is low on the right: a thin warm edge, and the cornice.
+      const edge = Math.max(7, it.w * 0.028);
+      c.fillStyle = css(hex(MORNING.sun), 0.85 - plan.haze * 0.4);
+      c.fillRect(it.x + it.w - edge - 2, it.top, edge, H);
+      c.fillRect(it.x + it.w * 0.6, it.top - 7, it.w * 0.4, 4);
+    }
+  });
+}
+
 export function paintRow(plan: RowPlan, seed: number): RowArt {
   const houses = housesOf(plan, seed),
     W = rowWide(plan) * CM,
@@ -145,37 +177,39 @@ export function paintRow(plan: RowPlan, seed: number): RowArt {
   const near = 1 - plan.haze;
   const base = (it: House): RGB =>
     mix(mix(hex("#2c2347"), hex("#3b2b52"), hash01(it.seed)), HAZE, plan.haze);
-  return {
-    houses: painted(W, H, dense, (c) => {
-      for (const it of houses) {
-        const r = rng(it.seed + 5),
-          color = base(it);
-        onRoof(c, it, r, css(mix(color, [14, 10, 30], 0.35 * near)));
-        c.fillStyle = css(color);
-        c.fillRect(it.x, it.top, it.w, H);
-        // Bands and a cornice; the side away from the signs is darker.
-        c.fillStyle = css(mix(color, [10, 6, 24], 0.42 * near), 0.8);
-        c.fillRect(it.x + it.w - it.w * 0.07, it.top, it.w * 0.07, H);
-        c.fillStyle = css(mix(color, [210, 190, 255], 0.24 * near));
-        c.fillRect(it.x - 5, it.top - 7, it.w + 10, 10);
-        c.fillStyle = css([8, 4, 20], 0.35 * near);
-        c.fillRect(it.x, it.top + 3, it.w, 6);
-        for (const it2 of windowsOf(it, plan)) {
-          c.fillStyle = css(mix(color, [18, 14, 44], 0.55 * near + 0.1));
-          c.fillRect(it2.x, it2.y, it2.w, it2.h);
-          c.fillStyle = css(mix(color, [190, 180, 240], 0.25 * near));
-          c.fillRect(it2.x - 2, it2.y + it2.h, it2.w + 4, 3);
-        }
+  const built = painted(W, H, dense, (c) => {
+    for (const it of houses) {
+      const r = rng(it.seed + 5),
+        color = base(it);
+      onRoof(c, it, r, css(mix(color, [14, 10, 30], 0.35 * near)));
+      c.fillStyle = css(color);
+      c.fillRect(it.x, it.top, it.w, H);
+      // Bands and a cornice; the side away from the signs is darker.
+      c.fillStyle = css(mix(color, [10, 6, 24], 0.42 * near), 0.8);
+      c.fillRect(it.x + it.w - it.w * 0.07, it.top, it.w * 0.07, H);
+      c.fillStyle = css(mix(color, [210, 190, 255], 0.24 * near));
+      c.fillRect(it.x - 5, it.top - 7, it.w + 10, 10);
+      c.fillStyle = css([8, 4, 20], 0.35 * near);
+      c.fillRect(it.x, it.top + 3, it.w, 6);
+      for (const it2 of windowsOf(it, plan)) {
+        c.fillStyle = css(mix(color, [18, 14, 44], 0.55 * near + 0.1));
+        c.fillRect(it2.x, it2.y, it2.w, it2.h);
+        c.fillStyle = css(mix(color, [190, 180, 240], 0.25 * near));
+        c.fillRect(it2.x - 2, it2.y + it2.h, it2.w + 4, 3);
       }
-      // Their feet sink into the street's haze.
-      c.globalCompositeOperation = "source-atop";
-      const fog = c.createLinearGradient(0, ZERO - 500, 0, ZERO + 1700);
-      fog.addColorStop(0, css(HAZE, 0));
-      fog.addColorStop(0.55, css(mix(HAZE, STREET, 0.5), 0.45));
-      fog.addColorStop(1, css(mix(HAZE, STREET, 0.7), 0.85));
-      c.fillStyle = fog;
-      c.fillRect(0, 0, W, H);
-    }),
+    }
+    // Their feet sink into the street's haze.
+    c.globalCompositeOperation = "source-atop";
+    const fog = c.createLinearGradient(0, ZERO - 500, 0, ZERO + 1700);
+    fog.addColorStop(0, css(HAZE, 0));
+    fog.addColorStop(0.55, css(mix(HAZE, STREET, 0.5), 0.45));
+    fog.addColorStop(1, css(mix(HAZE, STREET, 0.7), 0.85));
+    c.fillStyle = fog;
+    c.fillRect(0, 0, W, H);
+  });
+  return {
+    houses: built,
+    morning: paintMorning(built, houses, plan, W, dense),
     windows: painted(W, H, dense, (c) => {
       for (const it of houses)
         for (const { x, y, w, h, color, strength } of windowsOf(it, plan)) {
@@ -245,6 +279,9 @@ export function drawSky(
   c.fillStyle = `rgba(6,7,20,${0.72 * (1 - lit)})`;
   c.fillRect(0, 0, FRAME.width, FRAME.height);
   c.globalAlpha = dawn;
+  // Between two walls one sees the haze under the houses.
+  c.fillStyle = MORNING.low;
+  c.fillRect(0, 0, FRAME.width, FRAME.height);
   lay(sky.dawn);
   c.restore();
 }

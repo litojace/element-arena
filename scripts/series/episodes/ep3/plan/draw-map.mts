@@ -24,6 +24,7 @@ import {
   STAIRS,
   STAIRS_DOOR,
   TANK,
+  VENT_PIPE,
   WASHING,
   shadowOnBricks,
   type Block,
@@ -85,12 +86,13 @@ ${plan(STAIRS, "#9c6a6c", "stairs")}<rect x="${STAIRS_DOOR.x0}" y="${STAIRS.fron
 ${plan(ELEVATOR, "#a8e6f2", "elevator", 0.24)}
 ${plan(HOUSE, "#b5686a", "Coilemur's house, bricks")}<rect x="${HOUSE_DOOR.x0}" y="${HOUSE.front - 0.06}" width="${HOUSE_DOOR.x1 - HOUSE_DOOR.x0}" height=".14" fill="${INK}"/>${text(8.75, HOUSE.front - 0.2, "iron door", 0.22)}
 <circle cx="${TANK.x}" cy="${TANK.y}" r="${TANK.radius}" fill="#b98a6a" stroke="${INK}" stroke-width=".04"/>${text(TANK.x, TANK.y + 0.05, "water", 0.24)}${text(TANK.x, TANK.y + 0.3, "tank", 0.24)}
+<circle cx="${VENT_PIPE.x}" cy="${VENT_PIPE.y}" r="${VENT_PIPE.radius}" fill="#8d8aa3" stroke="${INK}" stroke-width=".04"/>${text(VENT_PIPE.x + 0.1, VENT_PIPE.y + 0.42, "pipe", 0.2)}
 <rect x="${RAIL.x0}" y="${RAIL.y - RAIL.wide / 2}" width="${RAIL.x1 - RAIL.x0}" height="${RAIL.wide}" fill="#ffd21f" stroke="${INK}" stroke-width=".05" stroke-dasharray=".2 .1"/>${text(-0.6, RAIL.y - 0.2, "power rail", 0.22)}
 <path d="M${WASHING.x0} ${WASHING.y}H${WASHING.x1}" stroke="#fff" stroke-width=".12"/>${text(WASHING.x0 - 0.65, WASHING.y + 0.07, "washing", 0.22)}
 ${plan(left, "#c3cbdb", "AC")}${plan(far, "#c3cbdb", "AC")}${plan(house, "#c3cbdb", "AC")}
 ${run(0, `M${start.x} 1.1C4 1.7 -2 1.5 ${STAIRS_DOOR.x1 - 0.2} -1.7`, -0.6, 1.1)}
-${run(1, `M${start.x} .45C4.5 .5 1.9 1.2 .6 .2C-.4 -.6 0 -2.2 1.5 -2.55`, 0.35, -0.2)}
-${run(2, `M${start.x} .2C5.5 -.3 3.1 -.2 3 -1.5C2.9 -2.9 1.6 ${RAIL.y} -.4 ${RAIL.y}`, 3, -1.1)}
+${run(1, `M${start.x} .45C5 .4 3.5 .1 2.4 .15C1.4 .2 .7 .2 .3 -.4C-.2 -1.2 0 -2.2 1.5 -2.55`, 0.15, -0.8)}
+${run(2, `M${start.x} .2C5.5 -.3 3.4 -.2 3.1 -1.5C2.9 -2.9 1.6 ${RAIL.y} -.4 ${RAIL.y}`, 3, -1.1)}
 ${figure("coilemur", { x: 8.75, y: -1.2 })}${figure("voltkit", start)}${figure("pyranda", { x: 6.3, y: 1.7 })}${figure("mossloth", { x: 5.3, y: 1.2 })}
 ${Array.from({ length: 19 }, (_, i) => text(i - 8, 3.85, String(i - 8), 0.22, 'style="fill:#fff"')).join("")}`,
   );
@@ -116,6 +118,7 @@ ${wall(ELEVATOR, "#a8e6f2", "elevator")}${wall(STAIRS, "#9c6a6c", "stairs")}${bo
 ${wall(AIR_CONDITIONERS.far, "#c3cbdb", "")}${wall(AIR_CONDITIONERS.left, "#c3cbdb", "")}
 <path d="M${WASHING.x0} ${-WASHING.up}H${WASHING.x1}" stroke="#fff" stroke-width=".07"/>
 ${box(TANK.x - TANK.radius, TANK.x + TANK.radius, -TANK.drum, -TANK.legs, "#b98a6a")}<path d="M${TANK.x - TANK.radius - 0.08} ${-TANK.drum}L${TANK.x} ${-TANK.top}L${TANK.x + TANK.radius + 0.08} ${-TANK.drum}Z" fill="#8f6a5c" stroke="${INK}" stroke-width=".04"/><path d="M${TANK.x - 0.7} 0V${-TANK.legs}M${TANK.x + 0.7} 0V${-TANK.legs}" stroke="${INK}" stroke-width=".09"/>
+${box(VENT_PIPE.x - VENT_PIPE.radius, VENT_PIPE.x + VENT_PIPE.radius, -VENT_PIPE.tall, 0, "#8d8aa3")}
 ${wall(HOUSE, "#b5686a", "bricks for the five shadows")}${box(HOUSE_DOOR.x0, HOUSE_DOOR.x1, -HOUSE_DOOR.tall, 0, "#4b3a4c")}<circle cx="${DOORBELL.x}" cy="${-DOORBELL.up}" r=".09" fill="#ffd21f" stroke="${INK}" stroke-width=".03"/>
 ${wall(AIR_CONDITIONERS.house, "#c3cbdb", "")}
 ${body("mossloth", -3.4)}${body("voltkit", -0.4)}${body("pyranda", 6.1)}${body("coilemur", 7.4)}<path d="M-9.8 0H11" stroke="${INK}" stroke-width=".05"/>`,
@@ -140,8 +143,12 @@ function theShadows() {
     near = shadowOnBricks({ x: x1, y: front, up: tall });
   const unit = `<path d="M${left.x} 0V${-left.up}H${near.x}L${right.x} ${-right.up}V0Z" fill="#3a2230"/>`;
   const pip = shape(FIFTH, 0.42, 0.42),
-    leaf = (side: number) =>
-      `<path d="M${pip.x} ${-pip.top + 0.06}q${side * 0.05} -.32 ${side * 0.3} -.4q-.02 .3 ${side * -0.3} .4" fill="#3a2230"/>`;
+    // A sprout, never two ears: one short stem, and two leaves with a belly
+    // and a pointed tip, one longer and tilted further out than the other.
+    neck = { x: pip.x, y: -pip.top - 0.07 },
+    leaf = (tilt: number, long: number) =>
+      `<path transform="translate(${neck.x} ${neck.y}) rotate(${tilt}) scale(${long})" d="M0 0C-.2 -.12 -.2 -.34 0 -.5C.2 -.34 .2 -.12 0 0Z" fill="#3a2230"/>`,
+    sprout = `<path d="M${pip.x} ${-pip.top + 0.05}V${neck.y}" stroke="#3a2230" stroke-width=".07"/>${leaf(-62, 0.72)}${leaf(38, 0.92)}`;
   return svg(
     2.6,
     -3.5,
@@ -149,7 +156,7 @@ function theShadows() {
     2.5,
     `<rect x="2.6" y="-3.5" width="8.4" height="6" fill="#4b4163"/>
 <rect x="${HOUSE.x0}" y="${-HOUSE.tall}" width="${HOUSE.x1 - HOUSE.x0}" height="${HOUSE.tall}" fill="#e2a08c"/>
-<g><clipPath id="wall"><rect x="${HOUSE.x0}" y="${-HOUSE.tall}" width="${HOUSE.x1 - HOUSE.x0}" height="${HOUSE.tall}"/></clipPath><g clip-path="url(#wall)">${unit}${heads.join("")}<ellipse cx="${pip.x}" cy="${-(pip.up + pip.top) / 2}" rx="${pip.wide / 2}" ry="${(pip.top - pip.up) / 2}" fill="#3a2230"/>${leaf(1)}${leaf(-1)}</g></g>
+<g><clipPath id="wall"><rect x="${HOUSE.x0}" y="${-HOUSE.tall}" width="${HOUSE.x1 - HOUSE.x0}" height="${HOUSE.tall}"/></clipPath><g clip-path="url(#wall)">${unit}${heads.join("")}<ellipse cx="${pip.x}" cy="${-(pip.up + pip.top) / 2}" rx="${pip.wide / 2}" ry="${(pip.top - pip.up) / 2}" fill="#3a2230"/>${sprout}</g></g>
 ${text(pip.x + 0.1, -2.25, "the fifth", 0.2)}
 <g transform="translate(0 1.75) scale(1 .55)"><rect x="2.6" y="${HOUSE.front}" width="8.4" height="4.4" fill="#dfe2ee"/><path d="M2.6 ${HOUSE.front}H11" stroke="${INK}" stroke-width=".05"/>${plan(AIR_CONDITIONERS.house, "#c3cbdb", "")}
 ${Object.entries(HUDDLE)

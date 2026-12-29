@@ -20,6 +20,7 @@ import {
   STAIRS,
   STAIRS_DOOR,
   TANK,
+  VENT_PIPE,
   WASHING,
   type Block,
 } from "../roof-map";
@@ -27,7 +28,9 @@ import { ROOM_DEEP, type Art } from "./art";
 import { ROW_FOOT, ROW_TOP, rowWide } from "./city";
 import { SPILL } from "./neon";
 import { DOOR_LAMPS, PARAPET_LAMPS, type Night } from "./night";
+import { stairsDown } from "./stairs-down";
 import { RAIL_TALL, TANK_AREA, WASHING_AREA } from "./things";
+import { PIPE_AREA } from "./vent-pipe";
 
 export interface RoofState {
   night: Night;
@@ -44,8 +47,6 @@ export interface Piece extends Surface {
   near: number;
 }
 
-/** The stairs going down hang this far behind their doorway. */
-const STAIRS_WELL = 0.7;
 const CITY_MIDDLE = 1;
 
 interface Faces {
@@ -117,6 +118,9 @@ export function cityBehind(lens: Lens, art: Art, night: Night): Surface[] {
       const power = night.rows[i];
       return [
         { art: row.houses, corners },
+        ...(night.dawn > 0.01
+          ? [{ art: row.morning, corners, own: night.dawn }]
+          : []),
         ...(power > 0.01 ? [{ art: row.windows, corners, own: power }] : []),
       ];
     })
@@ -162,9 +166,10 @@ export function undersides(art: Art): Surface[] {
     art: art.under,
     corners: lying([x0 - 0.2, x1 + 0.2], [back - 0.16, front + 0.2], 0.002),
   });
-  const { x, y, radius } = TANK;
   return [
-    under(x - radius, x + radius, y - radius, y + radius),
+    ...[TANK, VENT_PIPE].map(({ x, y, radius }) =>
+      under(x - radius, x + radius, y - radius, y + radius),
+    ),
     ...[STAIRS, HOUSE, ...art.units].map((it) =>
       under(it.x0, it.x1, it.back, it.front),
     ),
@@ -222,15 +227,9 @@ function doorLamp(lens: Lens, art: Art, which: 0 | 1, power: number): Piece[] {
   ];
 }
 function stairsPieces(lens: Lens, art: Art, open: number): Piece[] {
-  const near = nearOf(lens, STAIRS.x0, STAIRS.front),
-    { x0, x1, tall } = STAIRS_DOOR;
+  const near = nearOf(lens, STAIRS.x0, STAIRS.front);
   return [
-    {
-      ...{ art: art.stairs.well, near },
-      corners: facingUs([x0 - 0.3, x1 + 0.3], STAIRS.front - STAIRS_WELL, [
-        ...([-0.05, tall + 0.25] as const),
-      ]),
-    },
+    ...stairsDown(lens, art.stairs.down).map((it) => ({ ...it, near })),
     ...blockPieces(lens, STAIRS, art.stairs),
     {
       ...{ art: art.stairs.door, near: near + 0.01 },
@@ -324,6 +323,13 @@ export function cabPieces(lens: Lens, art: Art, state: RoofState): Piece[] {
     ...doors,
   ];
 }
+function pipePiece(lens: Lens, art: Art): Piece {
+  const { x, y } = VENT_PIPE;
+  return {
+    ...standing(lens, { canvas: art.pipe, ...PIPE_AREA }, { x, y, up: 0 }),
+    near: nearOf(lens, x, y),
+  };
+}
 function washingPiece(lens: Lens, art: Art): Piece {
   const { w, h } = WASHING_AREA,
     x0 = WASHING.x0 - 0.12;
@@ -344,6 +350,7 @@ export function standingPieces(
     ...art.units.flatMap((it) => blockPieces(lens, it, it.faces)),
     washingPiece(lens, art),
     ...tankPieces(lens, art, state.night),
+    pipePiece(lens, art),
     ...housePieces(lens, art, state.houseDoor),
     ...doorLamp(lens, art, 1, state.night.stairs),
   ];

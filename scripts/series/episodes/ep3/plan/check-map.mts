@@ -21,10 +21,13 @@ import {
   STAIRS,
   STAIRS_DOOR,
   TANK,
+  VENT_PIPE,
   WASHING,
+  footprint,
   shadowOnBricks,
   type Block,
 } from "../roof-map";
+import { SHOTS } from "./shots";
 
 let failed = 0;
 function check(what: string, holds: boolean, numbers: string) {
@@ -34,17 +37,13 @@ function check(what: string, holds: boolean, numbers: string) {
 const n = (v: number) => v.toFixed(2);
 
 /** What stands on the roof, by the ground it takes. */
-const tankBlock: Block = {
-  x0: TANK.x - TANK.radius,
-  x1: TANK.x + TANK.radius,
-  back: TANK.y - TANK.radius,
-  front: TANK.y + TANK.radius,
-  tall: TANK.top,
-};
+const tankBlock: Block = { ...footprint(TANK), tall: TANK.top },
+  pipeBlock: Block = { ...footprint(VENT_PIPE), tall: VENT_PIPE.tall };
 const standing: [string, Block][] = [
   ["stairs", STAIRS],
   ["house", HOUSE],
   ["tank", tankBlock],
+  ["vent pipe", pipeBlock],
   ...Object.entries(AIR_CONDITIONERS).map(([name, it]): [string, Block] => [
     `air conditioner "${name}"`,
     it,
@@ -136,6 +135,48 @@ check(
   stairsEdge < ELEVATOR.back,
   `up to y ${n(stairsEdge)}`,
 );
+
+/** Shadopus's arms bow out this far past the pipe. */
+const ARMS_OUT = 0.24;
+const hugged = alongTo(VENT_PIPE.x, pipeBlock.front + ARMS_OUT, ELEVATOR.x1);
+check(
+  "... and of the vent pipe with eight arms round it",
+  hugged < ELEVATOR.back,
+  `up to y ${n(hugged)}`,
+);
+const unitEdge = alongTo(
+  AIR_CONDITIONERS.house.x1,
+  AIR_CONDITIONERS.house.front,
+  VENT_PIPE.x,
+);
+check(
+  "the air conditioner by the bricks leaves the pipe free",
+  pipeBlock.back - ARMS_OUT > unitEdge,
+  `it covers up to y ${n(unitEdge)}, the arms go to ${n(pipeBlock.back - ARMS_OUT)}`,
+);
+check(
+  "run 3 fits between pipe and air conditioner",
+  AIR_CONDITIONERS.house.x0 - pipeBlock.x1 > 0.75,
+  `${n(AIR_CONDITIONERS.house.x0 - pipeBlock.x1)} wide`,
+);
+check(
+  "the pipe's shadow by the flame misses the bricks",
+  shadowOnBricks({ ...VENT_PIPE, x: pipeBlock.x1, up: 0 }).x < HOUSE.x0,
+  `it falls at x ${n(shadowOnBricks({ ...VENT_PIPE, x: pipeBlock.x1, up: 0 }).x)}, the bricks start at ${HOUSE.x0}`,
+);
+
+/** The dark scene's pictures from the front must not show the vent pipe. */
+const capped = footprint({ ...VENT_PIPE, radius: VENT_PIPE.radius * 1.5 });
+for (const shot of SHOTS)
+  if (shot.part === "Five shadows" && shot.from !== "along") {
+    const deep = (FACING_EYE.y - VENT_PIPE.y) / FACING_EYE.y,
+      left = shot.at - (shot.wide / 2) * deep;
+    check(
+      `the pipe is out of the picture: "${shot.shows.slice(0, 32)}..."`,
+      left > capped.x1,
+      `the picture starts at ${n(left)}, the cap ends at ${n(capped.x1)}`,
+    );
+  }
 
 /** Heads and how tall each is, sitting (Mossloth stands). */
 const HEAD = 0.6,

@@ -1,4 +1,9 @@
 /** The roof drawn: sky, city, wet floor and what stands on it, in order. */
+import {
+  css,
+  hex,
+  mix,
+} from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { FRAME } from "../../../engine/camera";
 import { type createLighting } from "../../../engine/light";
 import { newCanvas } from "../../../engine/paint";
@@ -63,8 +68,9 @@ export function createRoof() {
     lens: Lens,
     seen: readonly Surface[],
     lit: RoomLight,
+    dawn: number,
   ) {
-    mirror.c.fillStyle = "#1c1836";
+    mirror.c.fillStyle = css(mix(hex("#1c1836"), hex("#b9b3cb"), dawn));
     mirror.c.fillRect(0, 0, FRAME.width, FRAME.height);
     surfaces.lay(mirror.c, lens, seen.map(mirrored), mirroredLight(lit));
     const { width, height } = squeezed.canvas;
@@ -138,7 +144,7 @@ export function createRoof() {
       surfaces.lay(c, lens, behind, lit);
       for (const glow of farGlows(night, state.sunk))
         drawGlow(c, lighting, lens, glow);
-      drawMirror(c, lens, [...behind, ...parapet, ...things], lit);
+      drawMirror(c, lens, [...behind, ...parapet, ...things], lit, night.dawn);
       surfaces.lay(
         c,
         lens,
@@ -147,6 +153,18 @@ export function createRoof() {
             art: floor,
             corners: lying([ROOF.x0, ROOF.x1], [back, front], 0),
           })),
+          ...(night.dawn > 0.01
+            ? [
+                {
+                  ...{ art: art.puddles, own: night.dawn },
+                  corners: lying(
+                    [ROOF.x0, ROOF.x1],
+                    [ROOF.back, ROOF.front],
+                    0.001,
+                  ),
+                },
+              ]
+            : []),
           ...undersides(art),
           // Low, and at the very edge: whoever is on the roof covers them.
           ...art.curbs.flatMap((it) => blockPieces(lens, it, it.faces)),

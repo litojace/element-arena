@@ -12,7 +12,7 @@ import {
   type Block,
 } from "../roof-map";
 import { ROWS, paintRow, paintSky } from "./city";
-import { paintFloor } from "./ground";
+import { paintFloor, paintPuddleSky } from "./ground";
 import { paintSign, paintTruss } from "./neon";
 import {
   paintCabDoor,
@@ -39,9 +39,10 @@ import {
   paintRoom,
   paintRoomFloor,
   paintSide,
-  paintStairsDown,
   paintStairsFront,
 } from "./walls";
+import { paintStairsDown } from "./stairs-down";
+import { paintVentPipe } from "./vent-pipe";
 
 /** Where floor and near floor meet: the near part needs fewer pixels. */
 const FLOOR_SPLIT = 3.2;
@@ -95,6 +96,7 @@ export function paintAll() {
       ...{ back, front },
       art: paintFloor(back, front),
     })),
+    puddles: paintPuddleSky(),
     curbs: CURBS.map((it) => ({
       ...it,
       faces: {
@@ -106,7 +108,7 @@ export function paintAll() {
     parapet: paintParapet(),
     lamp: { body: paintLampBody(), light: paintLampLight() },
     stairs: {
-      ...{ front: paintStairsFront(), well: paintStairsDown() },
+      ...{ front: paintStairsFront(), down: paintStairsDown() },
       side: paintSide(STAIRS.front - STAIRS.back, STAIRS.tall, 74),
       door: paintIronDoor(
         (STAIRS_DOOR.x1 - STAIRS_DOOR.x0) * CM,
@@ -134,6 +136,7 @@ export function paintAll() {
       ...{ end: paintRailEnd(), current: paintCurrent() },
     },
     washing: paintWashing(),
+    pipe: paintVentPipe(),
     cab: {
       wall: paintGlass(wide(ELEVATOR), 1),
       side: paintGlass(deep(ELEVATOR), 1),

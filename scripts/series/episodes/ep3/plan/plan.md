@@ -13,21 +13,23 @@ claimed here and `print-plan.mts` works the times out from the recorded lines.
 - **Two cameras.** _Facing_ looks at the parapet. _Along_ stands past the right
   end and looks down the roof: only from there are tank, ink and elevator in one
   upright picture, as the end needs.
+- **The vent pipe** stands before the tank's right side, .38 of a champion wide
+  and a little higher than one: stout for a pipe, thin enough for eight arms.
+  It is there from the first wide shot, run 2 skids past it, and no picture of
+  the dark scene from the front shows it. The pose at the end:
+  `../pose/arms_round_pipe.py`.
 - The three runs go left to the stairs, round the tank, and under the cat.
 
 ## The five shadows
 
 The flame stands before the four, so its light throws them on the house's
 bricks behind. The little one is on the air conditioner at the left: lit from
-below, its shadow lands higher than anybody's, .49 from Mossloth's. The
+below, its shadow lands higher than anybody's, .43 from Mossloth's. The
 air conditioner's own shadow is under it.
 
 ## Where the script and the map disagree
 
-1. **Which way Voltkit is yanked.** The sound table says the cold open's whoosh
-   goes right to left. The stairs are at the left edge and Coilemur's door at the
-   right, so it flies **left to right**. The map wins; the sound turns round.
-2. **"The parapet's lamps" and the house across the street** go out between the
+1. **"The parapet's lamps" and the house across the street** go out between the
    signs and the city: both are in the set, as in the game's court.
-3. **`12V` on the rail:** the game's rail does 12 damage at the time of the
+2. **`12V` on the rail:** the game's rail does 12 damage at the time of the
    script; left off until it is checked again.
