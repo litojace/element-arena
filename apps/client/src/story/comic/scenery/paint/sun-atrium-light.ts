@@ -13,7 +13,7 @@ import { PROM } from "./promenade-palette";
 export const LIGHT_SHAPE = { w: 900, h: 800 } as const;
 
 /** Where Prismell stands in it, as tall as when it comes out of the light. */
-const STANDS = { x: 472, y: 686, scale: 2.1 } as const;
+const STANDS = { x: 446, y: 686, scale: 2.1 } as const;
 
 /** Its 2.0 drawing as one flat shape in `color`, on a canvas like `c`'s. */
 function silhouette(c: Ctx, color: string) {
@@ -24,7 +24,7 @@ function silhouette(c: Ctx, color: string) {
   flat.setTransform(c.getTransform());
   drawKeeper(
     flat,
-    { id: "prismatail", pose: {}, facing: 7 },
+    { id: "prismatail", pose: {}, facing: 6 },
     { ...STANDS, without: /^ground/ },
   );
   flat.globalCompositeOperation = "source-in";
