@@ -116,7 +116,7 @@ of these.
 | 53                        | Close         | Beside Voltkit                                                                           | −18                         | 0    | 7      | 2100 |
 | 55, 61, 62                | Along         | In the glass elevator, the 7 to us                                                       | 0                           | 0    | 2      | 3800 |
 
-- 40 is measured: camera 25 up (`above` 25 there: the box stands), Coilemur on a low seat; and 55: the level camera, whose
+- 40 is measured: camera 15 up (`above` 14 there), Coilemur on a low seat; and 55: the level camera, whose
   view the roof's edge soon ends ([block-out](../block-out/README.md), “Measured”).
 - 5 too is from behind now, says its session.
 - In 10 the plan has the two from behind, so the 8 can't be seen. That is right.

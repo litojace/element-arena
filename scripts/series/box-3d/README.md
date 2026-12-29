@@ -56,10 +56,10 @@ Which view each shot of episodes 1 to 3 should have: [shots.md](shots.md).
    set's own eye. A turned box has a corner nearer to us than its middle: on a narrow
    sill, set it a little further back.
 
-6. A box **on a head or carried in the air** is never seen from more than about 14 degrees
-   `above`, however high the camera: from higher up it looks as if it slid off.
-   `heldView(view)` sees to it, and is for those boxes only. A box that stands on
-   something, also in somebody's arms there, takes the camera's full number.
+6. A box that somebody **wears or holds** is never seen from more than about 14 degrees
+   `above`, however high the camera: our figures are drawn level, and a box from
+   higher up looks as if it slid off. `heldView(view)` sees to it. A box alone, or on
+   the ground, takes the camera's full number.
 
 ## Which file does what
 

@@ -96,7 +96,7 @@ describe("the box from any side", () => {
     expect(small.far).toBeCloseTo(1800);
   });
 
-  it("stays nearly level on a head or carried in the air", () => {
+  it("stays nearly level with whoever wears or holds it", () => {
     const high = { ...FRONT, turn: 20, above: 32 };
     expect(heldView(high)).toEqual({ ...high, above: 14 });
     const low = { ...high, above: -6 };
