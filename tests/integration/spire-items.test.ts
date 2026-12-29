@@ -116,6 +116,11 @@ it("gives exactly the prizes whose art the game has", async () => {
 });
 
 it("gives a closed prize to nobody", async () => {
+  // Every prize is out by now: close one, as a new one will start.
+  await db.query(
+    "update public.arena_spire_items set open=false where item=$1",
+    [FRAME],
+  );
   expect(await clear(10, [past])).toMatchObject([{ items: [] }]);
   await clear(9, [below]);
   expect(await owned(past)).toEqual([]);

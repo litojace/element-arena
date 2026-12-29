@@ -149,7 +149,9 @@ function beam(pen: Pen, at: (p: Pt) => Pt, t: number, plain: boolean) {
   for (const [k, reach] of plain
     ? [
         [1, 1],
-        [0.62, 0.7],
+        [0.88, 0.78],
+        [0.72, 0.56],
+        [0.54, 0.34],
       ]
     : [
         [1, 1],
@@ -173,7 +175,7 @@ function beam(pen: Pen, at: (p: Pt) => Pt, t: number, plain: boolean) {
         { x: lamp.x, y: lamp.y + 6 * k },
       ].map(at),
       LIGHT,
-      (plain ? 0.34 : 0.19) * on,
+      (plain ? 0.24 : 0.19) * on,
     );
   }
 }
@@ -344,7 +346,7 @@ function woken(g: G, at: (p: Pt) => Pt, s: Stage, t: number) {
 export const SUMMIT: DrawnVictory = {
   length: LENGTH,
   still: 1.2,
-  reach: { w: 340, h: 250, feet: 0.8 },
+  reach: { w: 356, h: 250, feet: 0.8 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),

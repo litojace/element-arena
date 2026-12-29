@@ -29,11 +29,12 @@ const LENGTH = 3;
 const LEAVE = [2.42, 2.92];
 /** How tall a suit stands with its sword up: how far it has to sink. */
 const TALL = 134;
-/** The pairs, far to near: beside the runner, up the floor, how big. */
+/** The pairs, far to near: beside the runner, up the floor, how big. No
+ *  bigger: a Mythical's victory has to stay a quarter grander than this. */
 const PAIRS = [
-  { x: 59, y: -46, size: 0.8 },
-  { x: 81, y: -22, size: 0.93 },
-  { x: 103, y: 4, size: 1.07 },
+  { x: 56, y: -44, size: 0.69 },
+  { x: 77, y: -21, size: 0.8 },
+  { x: 98, y: 4, size: 0.92 },
 ];
 const NEAR = PAIRS.length - 1;
 /** The clumsy one stands at the right. */
@@ -110,7 +111,7 @@ function runner(g: G, s: Stage, t: number, plain: boolean) {
   const FAR = -36,
     NEAR_Y = 15,
     end = mix(FAR, NEAR_Y, open),
-    half = (y: number) => mix(33, 47, (y - FAR) / (NEAR_Y - FAR)),
+    half = (y: number) => mix(29, 41, (y - FAR) / (NEAR_Y - FAR)),
     strip = (a: number, b: number) => [
       s.at({ x: half(FAR) * a, y: FAR }),
       s.at({ x: half(FAR) * b, y: FAR }),
@@ -266,7 +267,7 @@ function tips(g: G, s: Stage, t: number, plain: boolean) {
 export const HONOR_GUARD: DrawnVictory = {
   length: LENGTH,
   still: 1,
-  reach: { w: 290, h: 186, feet: 0.74 },
+  reach: { w: 264, h: 164, feet: 0.73 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
@@ -274,7 +275,7 @@ export const HONOR_GUARD: DrawnVictory = {
     softPool(
       under,
       s,
-      { x: 0, y: -8, w: 250, flat: flat * 0.42 },
+      { x: 0, y: -8, w: 236, flat: flat * 0.42 },
       0x2c1650,
       0.42 * here,
       plain ? 3 : 6,
