@@ -1,4 +1,5 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
+import { swaying } from "../../engine/tail-poses";
 import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
@@ -46,7 +47,7 @@ function overLid(t: number): OverTheLid {
     pricked:
       0.07 * Math.sin(t * 1.7) +
       0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
-    tail: { sway: LISTENS.tail.sway + 0.07 * Math.sin(t * 1.9) },
+    tail: swaying(LISTENS.tail, t),
   };
 }
 function placedAt(t: number): Placed[] {

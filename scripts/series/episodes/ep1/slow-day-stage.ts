@@ -1,5 +1,7 @@
 /** The slow night: Voltkit paces the table, Pyranda hides behind the
  *  chestnuts, Mossloth sits and says nothing. */
+import { movedTail } from "../../engine/tail-moves";
+import { SLOW_DAY_TAILS } from "./tails";
 import type { CharacterId } from "@arena/shared";
 import {
   alive,
@@ -20,7 +22,7 @@ import { RIG_TALL } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
-import { SLOW } from "./slow-day";
+import { SLOW, SLOW_DAY } from "./slow-day";
 
 const FEET = 612;
 /** Voltkit's size there, and one of its steps. */
@@ -61,8 +63,7 @@ function paceAt(t: number): {
 
 /** Behind the table's right end: standing there; ducked behind the bag, eyes
  *  over it, its shoulders just over the table's edge, or no arm of its could
- *  come round the bag; and at the knock all the way down, but for its ears and
- *  the tip of its tail. */
+ *  come round the bag; and at the knock all the way down, but for its ears. */
 const PYRANDA = {
   x: 718,
   hides: 661,
@@ -138,6 +139,11 @@ const inOn = (t: number, id: CharacterId) => {
   if (isPyrandas(t)) return id === "pyranda";
   return isVoltkits(t) ? id === "voltkit" : id !== "mossloth";
 };
+/** His steps swing it; standing, he is cross. */
+function voltkitsSway(t: number) {
+  const { gait } = paceAt(t);
+  return gait ? 9 * gait.swing : 9 * Math.sin(t * 3.6) * (1 - held(t));
+}
 const placedAt = (t: number) => allAt(t).filter((p) => inOn(t, p.id));
 const allAt = (t: number): Placed[] => [
   {
@@ -149,6 +155,10 @@ const allAt = (t: number): Placed[] => [
     shadow: true,
     arms: voltkitsArms(t),
     legs: isDown(t) ? undefined : paceAt(t).gait?.legs,
+    tail: movedTail(SLOW_DAY_TAILS.voltkit, t, {
+      sway: voltkitsSway,
+      cuts: SLOW_DAY.cuts,
+    }),
   },
   {
     id: "mossloth",
@@ -177,6 +187,10 @@ const allAt = (t: number): Placed[] => [
       squeezed: 0.05 * bump(t, SLOW.thunder, SLOW.thunder + 1.2),
     },
     arms: pyrandasArm(t),
+    tail: movedTail(SLOW_DAY_TAILS.pyranda, t, {
+      sway: (then) => 5 * Math.sin(then * 2.2),
+      cuts: SLOW_DAY.cuts,
+    }),
   },
 ];
 
@@ -189,12 +203,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       alive(s, t, 3.1, 1 - held(t));
       const says = effort(speaks, t, "voltkit");
       s.p.head.y -= 1.2 * says;
-      if (gait) {
-        onItsWay(s, gait);
-        s.p.tail.rotation = gait.swing * 0.12;
-      } else {
-        s.p.tail.rotation = Math.sin(t * 3.6) * 0.12 * (1 - held(t));
-      }
+      if (gait) onItsWay(s, gait);
       // It comes round to Pyranda as slowly as it can.
       const turns = ease(t, 8.4, 9.5) * (1 - ease(t, 14.9, 15.1));
       s.p.head.rotation += 0.1 * turns;
@@ -210,8 +219,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
-/** Its tail, pulled in behind its back: how far round, and up. */
-const TUCKED_IN = { turn: 0.5, up: 9 } as const;
 /** How much lower its ears hang while it owns up. */
 const SHAMED = 0.14;
 /** How far up its chin is, over the nuts, in rig units. */
@@ -219,16 +226,12 @@ const CHIN_UP = 3;
 /** One paw up beside its cheek, like a pupil who isn't sure. */
 const asking = (t: number) =>
   ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
-/** Gone at the knock: two ears over the table's edge, shaking a little, and the
- *  lit tip of a tail it could not find room for. */
+/** Gone at the knock: two ears over the table's edge, shaking a little. */
 const hidden = (t: number): Acting => ({
   facing: "down",
   mouth: "eek",
   act(s) {
     s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.02 * Math.sin(t * 31);
-    s.p.tail.x -= 8 * held(t);
-    s.p.tail.y -= mix(TUCKED_IN.up, 26 + 0.6 * Math.sin(t * 2.6), held(t));
-    s.p.tail.rotation = mix(-TUCKED_IN.turn, 0.05 * Math.sin(t * 1.9), held(t));
   },
 });
 function pyranda(t: number, speaks: Speaks): Acting {
@@ -242,10 +245,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
       // Its chin is up, over the nuts.
       s.p.head.y -= CHIN_UP;
-      // It pulls its tail in first, then it goes.
-      const tucked = ease(t, SLOW.sinks - 0.35, SLOW.sinks);
-      s.p.tail.rotation = -TUCKED_IN.turn * tucked + 0.04 * Math.sin(t * 2.2);
-      s.p.tail.y -= TUCKED_IN.up * tucked;
       const caught = ease(t, 9.9, 10.5);
       s.p.head.rotation += -0.05 * asks + 0.05 * caught;
       s.p.head.y += 2.4 * caught;

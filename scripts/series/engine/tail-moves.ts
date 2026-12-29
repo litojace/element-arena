@@ -61,3 +61,19 @@ export function lateTail(
   const since = Math.max(0, ...cuts.filter((cut) => cut <= t));
   return following((then) => told(Math.max(since, then)), t);
 }
+
+/** A tail that goes through `moves`, its tip `sway(t)` degrees up with a step
+ *  or a mood, all of it a moment late. */
+export const movedTail = (
+  moves: readonly TailMove[],
+  t: number,
+  {
+    sway,
+    cuts,
+  }: { sway?: (t: number) => number; cuts?: readonly number[] } = {},
+) =>
+  lateTail(
+    (then) => swung(tailThrough(moves, then), sway?.(then) ?? 0),
+    t,
+    cuts,
+  );

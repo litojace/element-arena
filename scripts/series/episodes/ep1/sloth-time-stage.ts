@@ -1,4 +1,6 @@
 /** The slow fall, what the box does when it is down, and who comes running. */
+import { movedTail } from "../../engine/tail-moves";
+import { SLOTH_TIME_TAILS } from "./tails";
 import type { CharacterId } from "@arena/shared";
 import {
   alive,
@@ -37,7 +39,7 @@ import { tallAt } from "../../places/woods-ground";
 import { drawSlowBubble } from "../../props/skills";
 import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { paintSprig } from "../../props/sprig";
-import { SLOTH } from "./sloth-time";
+import { SLOTH, SLOTH_TIME } from "./sloth-time";
 import { puddles } from "./road-things";
 import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 
@@ -120,6 +122,13 @@ function bagOf(t: number): Placed["holds"] {
     ...(down > 0 && { rests: { x: at.x - 40, y: at.y - 6, down } }),
   };
 }
+const VOLTKITS_TAIL = SLOTH_TIME_TAILS.voltkit(SLOTH.gathers + 0.5),
+  PYRANDAS_TAIL = SLOTH_TIME_TAILS.pyranda(PUTS.from, KNEELS.from);
+/** His steps swing it; at the end he is proud. */
+const voltkitsSway = (t: number) =>
+  comesBack(t, LATE) > 0
+    ? 9 * voltkitsGait(t).swing
+    : mix(5 * Math.sin(t * 2), 9 * Math.sin(t * 4), boasts(t));
 const here = (t: number) => t >= SLOTH.gathers - EARLY;
 /** In on the two at the box Mossloth is past the picture's edge; in on Voltkit
  *  both others are out of it whole. */
@@ -149,6 +158,10 @@ const allAt = (t: number): Placed[] => [
             skids: skids(t) > 0,
           }),
           arms: voltkitsArms(t),
+          tail: movedTail(VOLTKITS_TAIL, t, {
+            sway: voltkitsSway,
+            cuts: SLOTH_TIME.cuts,
+          }),
         },
         {
           id: "pyranda",
@@ -161,6 +174,13 @@ const allAt = (t: number): Placed[] => [
           sits: sitsDown(t),
           holds: bagOf(t),
           arms: pyrandasArms(t),
+          tail: movedTail(PYRANDAS_TAIL, t, {
+            sway: (then) =>
+              then < TURNS.from
+                ? 9 * pyrandasGait(then).swing
+                : 5 * Math.sin(then * 2.2),
+            cuts: SLOTH_TIME.cuts,
+          }),
         },
       ] as const)
     : []),
@@ -219,7 +239,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
           gait = voltkitsGait(t);
         onItsWay(s, gait);
         s.spin(-0.12 * (1 - slides) + 0.16 * slides * ease(running, 0, 0.12));
-        s.p.tail.rotation = 0.2 + 0.14 * gait.swing;
       },
     };
   const says = effort(speaks, t, "voltkit"),
@@ -237,7 +256,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.p.head.y -= 2 * proud;
       s.p.head.rotation +=
         0.09 * bump(t, SLOTH.here, SLOTH.knock) * (1 - proud);
-      s.p.tail.rotation = Math.sin(t * (2 + 3 * proud)) * 0.14;
       const start = jolt(t, SLOTH.knock, 30, 7);
       s.move(0, -5 * Math.max(0, start));
       s.shut(blinks(t, [7.6, 9.7, 11.9]));
@@ -281,7 +299,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
         0.08 * relief;
       s.p.head.y += 2 * relief;
       s.p.ears.rotation = mix(0.1, 0.14, relief) - 0.2 * asksIt(t);
-      s.p.tail.rotation = Math.sin(t * 2.2) * 0.08;
       const start = jolt(t, SLOTH.knock + 0.03, 32, 7);
       s.move(-2 * Math.max(0, start), -5 * Math.max(0, start));
       s.shut(blinks(t, [8.1, 10.6, 13.9]));

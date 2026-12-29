@@ -4,6 +4,7 @@
  * (lid-body.ts); each arm is whole, on its bones, from that body's shoulder to
  * its paw: there is no paw here without its arm.
  */
+import type { TailPose } from "../engine/tail-chain";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { ArmPart, BentArm, Point } from "../engine/arms";
 import { isLeftOut } from "../engine/lay-arm";
@@ -48,8 +49,7 @@ export interface OverTheLid {
   pricked: number;
   body: LidBody;
   arms: readonly LidArm[];
-  /** The tail about its root, from how the rig draws it. */
-  tail: { sway: number };
+  tail: TailPose;
 }
 
 const HEAD: readonly Part[] = ["head", "eyes"];
@@ -116,9 +116,7 @@ export function overTheLid() {
   return {
     /** All that the box stands before. */
     behind(studio: Studio, p: Placed, at: OverTheLid) {
-      drawLidBody(studio, p, { ...at, tail: at.tail.sway }, () =>
-        drawThose(studio, p, at, "up"),
-      );
+      drawLidBody(studio, p, at, () => drawThose(studio, p, at, "up"));
       if (!at.onLid) drawHead(studio, p, at);
       studio.figures.drawAgain();
     },

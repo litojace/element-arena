@@ -1,4 +1,6 @@
 /** The walk that is one step long, and the night on the same spot. */
+import { movedTail } from "../../engine/tail-moves";
+import { SECOND_STEP_TAILS } from "./tails";
 import { alive, asleep, blinks, type Speaks } from "../../engine/acting";
 import { arm, atRest, both, SIDE, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
@@ -18,7 +20,7 @@ import { tallAt } from "../../places/woods-ground";
 import { BOX } from "../../props/box";
 import { curledEmberOf } from "../../props/laid-tail";
 import { stumpBy } from "./road-things";
-import { STEP } from "./second-step";
+import { SECOND_STEP, STEP } from "./second-step";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
 
@@ -148,6 +150,13 @@ const placedAt = (t: number): Placed[] => [
     ...stepping("voltkit", t),
     arms: roundTheBox(t),
     armsAt: CAMP.voltkit.y + 2,
+    tail: movedTail(SECOND_STEP_TAILS.voltkit, t, {
+      sway: (then) =>
+        isNight(then)
+          ? 2 * Math.sin(then * 1.5)
+          : 6 * gaitOf("voltkit", then).swing + 3 * Math.sin(then * 2.2),
+      cuts: SECOND_STEP.cuts,
+    }),
   },
   isNight(t)
     ? SLEEPER
@@ -158,6 +167,10 @@ const placedAt = (t: number): Placed[] => [
         tall: tallAt(CAMP.pyranda.y),
         shadow: true,
         ...stepping("pyranda", t),
+        tail: movedTail(SECOND_STEP_TAILS.pyranda, t, {
+          sway: (then) =>
+            6 * gaitOf("pyranda", then).swing + 3 * Math.sin(then * 2.4),
+        }),
         holds: {
           ...{ what: "chestnuts", ...HUGGED.side },
           squeezed: 0.05,
@@ -210,7 +223,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       // (Over the lid, for its words to be seen.)
       s.p.head.y -= 3 * proud;
       s.p.ears.rotation += 0.1 * proud;
-      s.p.tail.rotation = 0.2 + 0.15 * proud;
       s.move(0, -gaitOf("voltkit", t).rise);
       s.shut(blinks(t, [1.6, 3.2]));
     },
@@ -235,8 +247,6 @@ function pyranda(t: number): Acting {
     mouth: "own",
     act(s) {
       alive(s, t, 2.7, 0.9);
-      // (Its tail is off the number behind it.)
-      s.p.tail.rotation = 0.34 + 0.06 * Math.sin(t * 2.4);
       s.move(0, -gaitOf("pyranda", t).rise);
       s.shut(blinks(t, [2.4]));
     },

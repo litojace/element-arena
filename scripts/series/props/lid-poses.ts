@@ -1,5 +1,7 @@
 /** How Voltkit is at a lid: its ear on the wood; and one arm up from there
  *  for "hush". A scene takes one of these, or is on its way between two. */
+import type { TailPose } from "../engine/tail-chain";
+import { tailBetween } from "../engine/tail-moves";
 import type { Point } from "../engine/arms";
 import { between } from "../engine/skeleton";
 import { mix } from "../engine/time";
@@ -37,13 +39,15 @@ export const onItsWay = (
   bent: mix(a.bent, b.bent, k),
   body: leaning(a.body, b.body, k),
   arms: a.arms.map((it, i) => goingTo(it, b.arms[i], k)),
-  tail: { sway: mix(a.tail.sway, b.tail.sway, k) },
+  tail: tailBetween(a.tail, b.tail, k),
 });
 /** The bundle of letters it stands on, at the box's right end. */
 export const POST_AT: Point = { x: 655, y: 571 };
 const SOLES: Point = { x: 651, y: 542 };
 const L = "armL",
   R = "armR";
+/** Its tail, off the letters behind it, the tip up again: clear of its feet. */
+export const OFF_THE_LETTERS: TailPose = { bends: [-10, -8, 34, 74, 100, 112] };
 /** Up at the box, before its ear goes down. */
 export const UP: OverTheLid = {
   ...{ box: 562, onLid: true, bent: 0, pricked: 0 },
@@ -53,7 +57,7 @@ export const UP: OverTheLid = {
     { arm: L, bones: { upper: 44, fore: 58 }, goes: "onLid" },
     { arm: R, bones: { upper: 30, fore: 10 }, goes: "up" },
   ],
-  tail: { sway: -0.16 },
+  tail: OFF_THE_LETTERS,
 };
 /** Bowing to the lid: its ear flat on the wood, an arm along the edge. */
 export const LISTENS: OverTheLid = {

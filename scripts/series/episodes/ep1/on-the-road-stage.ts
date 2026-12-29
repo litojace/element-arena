@@ -32,13 +32,8 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL, type BoxPose } from "../../engine/studio";
-import {
-  lateTail,
-  swung,
-  tailThrough,
-  type TailMove,
-} from "../../engine/tail-moves";
-import { tailOf } from "../../engine/tail-poses";
+import { movedTail } from "../../engine/tail-moves";
+import { ON_THE_ROAD_TAILS } from "./tails";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
@@ -205,40 +200,12 @@ function voltkitsArms(t: number, swing: number): ArmPose[] {
 }
 /** From here on both look for the box. */
 const SEEKS = 11.4;
-/** Voltkit's tail streams behind him; backwards, and with Pyranda close behind
- *  him, it is up. When he trips it comes after the rest of him, down last. */
-const VOLTKITS_TAIL: readonly TailMove[] = [
-  { at: 0, pose: tailOf("voltkit", "streams") },
-  { at: ROAD.backwards, pose: { bends: [2, 14, 34, 60, 84] }, over: 0 },
-  { at: ROAD.turns, pose: { bends: [4, 26, 62, 84, 96] }, whips: 10 },
-  { at: ROAD.trip, pose: { bends: [16, 40, 66, 84, 96] }, over: 0.14 },
-  { at: ROAD.flies + 0.3, pose: tailOf("voltkit", "streams"), over: 0.25 },
-  { at: ROAD.flies + 0.56, pose: tailOf("voltkit", "rests"), whips: 26 },
-];
-/** Pyranda's too; when he stops dead it goes on, up; then it is down. */
-const PYRANDAS_TAIL: readonly TailMove[] = [
-  { at: 0, pose: tailOf("pyranda", "streams") },
-  { at: ROAD.sees, pose: tailOf("pyranda", "counters") },
-  {
-    at: STOPS.at - 0.1,
-    pose: tailOf("pyranda", "stiff"),
-    over: 0.18,
-    whips: 20,
-  },
-  { at: SEEKS, pose: tailOf("pyranda", "low"), over: 0.8 },
-];
-const voltkitsTail = (t: number) =>
-  swung(
-    tailThrough(VOLTKITS_TAIL, t),
-    t < ROAD.trip ? 9 * gliderGait(t).swing : 5 * lands(t) * Math.sin(t * 2.1),
-  );
-const pyrandasTail = (t: number) =>
-  swung(
-    tailThrough(PYRANDAS_TAIL, t),
-    mix(4 * Math.sin(t * 2.3), 10 * runnerGait(t).swing, stillRuns(t)),
-  );
-const late = (told: typeof voltkitsTail, t: number) =>
-  lateTail(told, t, ON_THE_ROAD.cuts);
+const VOLTKITS_TAIL = ON_THE_ROAD_TAILS.voltkit,
+  PYRANDAS_TAIL = ON_THE_ROAD_TAILS.pyranda(STOPS.at, SEEKS);
+const voltkitsSway = (t: number) =>
+  t < ROAD.trip ? 9 * gliderGait(t).swing : 5 * lands(t) * Math.sin(t * 2.1);
+const pyrandasSway = (t: number) =>
+  mix(4 * Math.sin(t * 2.3), 10 * runnerGait(t).swing, stillRuns(t));
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -252,7 +219,10 @@ function placedAt(t: number): Placed[] {
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
     arms: voltkitsArms(t, swing),
-    tail: late(voltkitsTail, t),
+    tail: movedTail(VOLTKITS_TAIL, t, {
+      sway: voltkitsSway,
+      cuts: ON_THE_ROAD.cuts,
+    }),
   };
   if (shot === "steps")
     return [
@@ -288,7 +258,10 @@ function placedAt(t: number): Placed[] {
       hugged: true,
     },
     arms: turnsBack(t) ? undefined : pyrandasArms(t),
-    tail: late(pyrandasTail, t),
+    tail: movedTail(PYRANDAS_TAIL, t, {
+      sway: pyrandasSway,
+      cuts: ON_THE_ROAD.cuts,
+    }),
     // (Once it has stopped, the rig's own two stand.)
     ...(stillRuns(t) > 0 && { legs: runs.legs, rise: runs.rise }),
   };

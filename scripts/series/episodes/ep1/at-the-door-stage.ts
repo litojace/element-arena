@@ -1,4 +1,6 @@
 /** At the door: nobody, then the three of them round the box. */
+import { movedTail } from "../../engine/tail-moves";
+import { DOOR_TAILS } from "./tails";
 import { arm, both, FRONT, onLid, SIDE } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { between, type Bones } from "../../engine/skeleton";
@@ -11,7 +13,7 @@ import { RIG_TALL } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { HUGGED } from "../../engine/holding";
 import { openDoorway, tallAt } from "../../places/doorway";
-import { AT_DOOR } from "./at-the-door";
+import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 
 const BOX = { x: 630, y: 567, half: 50 } as const;
 const FEET = 628;
@@ -87,6 +89,23 @@ function comerGait(id: Comer, t: number): Gait | undefined {
   const at = { x: comerX(id, t), y: FEET, size: COMING_SIZE };
   return gaitAt(way, at, id === "pyranda" ? "left" : "right");
 }
+/** Voltkit's wags for joy, and shakes with the weight. */
+const voltkitsTail = (t: number) =>
+  movedTail(DOOR_TAILS.voltkit, t, {
+    sway: (then) =>
+      lifts(then)
+        ? 7 * Math.sin(then * 8)
+        : 4 * Math.sin(then * 2.2) +
+          13 * Math.sin(then * 7) * (1 - ease(then, 10.3, 11)),
+    cuts: AT_THE_DOOR.cuts,
+  });
+/** Pyranda's trembles, but for his steps. */
+const pyrandasTail = (t: number) =>
+  movedTail(DOOR_TAILS.pyranda, t, {
+    sway: (then) =>
+      1.6 * Math.sin(then * 27) + 7 * (comerGait("pyranda", then)?.swing ?? 0),
+    cuts: AT_THE_DOOR.cuts,
+  });
 /** Pyranda creeps up on the right; for the ten, right up beside it. */
 function pyrandaAt(t: number): Placed {
   const bag = { what: "chestnuts", ...HUGGED.side } as const;
@@ -101,6 +120,7 @@ function pyrandaAt(t: number): Placed {
       // Set down behind it: both paws are free.
       holds: { ...bag, rests: { x: 797, y: 573 } },
       arms: [toTheTen(t)],
+      tail: pyrandasTail(t),
     };
   return {
     id: "pyranda",
@@ -111,6 +131,7 @@ function pyrandaAt(t: number): Placed {
     shadow: true,
     holds: { ...bag, squeezed: 0.06, hugged: true },
     legs: comerGait("pyranda", t)?.legs,
+    tail: pyrandasTail(t),
   };
 }
 /** Mossloth, the last to come right up to it, on the left. */
@@ -139,6 +160,7 @@ function voltkitAt(t: number): Placed {
       before: true,
       shadow: true,
       arms: ON_CORNER,
+      tail: voltkitsTail(t),
     };
   const up = ease(t, AT_DOOR.together, AT_DOOR.together + JUMPS_UP);
   return {
@@ -148,6 +170,7 @@ function voltkitAt(t: number): Placed {
     tall: tallAt(592),
     hiddenBelow: BOX.y,
     arms: voltkitsArms(t),
+    tail: voltkitsTail(t),
   };
 }
 function placedAt(t: number): Placed[] {
@@ -179,7 +202,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.move(0, (-HOP * hop * 85) / voltkitAt(t).tall);
       s.squash(1 + 0.05 * joy - 0.03 * hop, 1 + 0.04 * hop);
       s.p.ears.rotation = Math.sin(t * 8) * 0.06 * joy;
-      s.p.tail.rotation = Math.sin(t * 7) * 0.2 * joy;
       s.p.head.y += 2.2 * glances;
       // From the hips: over to the tag, then out at the road.
       s.spin(LEANS * (outAt - glances));
@@ -203,7 +225,6 @@ function liftsCorner(t: number, speaks: Speaks): Acting {
       // "Come on": twice, over its shoulder.
       const toss = bump(t, 25.4, 25.8) + bump(t, 25.95, 26.35);
       s.p.head.rotation -= 0.05 + 0.2 * toss;
-      s.p.tail.rotation = Math.sin(t * 8) * 0.12;
     },
   };
 }
@@ -218,9 +239,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.move(0, -(comerGait("pyranda", t)?.rise ?? 0));
       s.spin(-0.09 * reads - 0.08 * reaches);
       s.p.head.y += 1.6 * reads;
-      // Ears back, tail stiff and shaking.
+      // Ears back.
       s.p.ears.rotation = 0.2 + 0.04 * Math.sin(t * 2.2);
-      s.p.tail.rotation = 0.12 + Math.sin(t * 27) * 0.025;
       s.shut(blinks(t, [11, 12.6, 19.4, 24.9, 26.3]));
     },
   };

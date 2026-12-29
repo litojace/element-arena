@@ -3,6 +3,7 @@
  * and wings, all of them on one line from its neck, however that leans. So
  * whatever shows beside the box joins the rest.
  */
+import type { TailPose } from "../engine/tail-chain";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { TORSO, type Torso } from "../engine/figures";
 import { ANKLE_FLAT, GROUND, HIPS } from "../engine/legs";
@@ -150,18 +151,24 @@ function drawLegs(studio: Studio, p: Placed, { neck, body }: Laid) {
 export function drawLidBody(
   studio: Studio,
   p: Placed,
-  { tail, ...at }: Laid & { tail: number },
+  { tail, ...at }: Laid & { tail: TailPose },
   arms: () => void,
 ) {
-  const { c } = studio,
+  const { c, tails } = studio,
     { neck, body } = at,
-    root = onBody(studio.sizeOf(p), neck, body, fromNeck(studio, p, "tail"));
-  c.save();
-  c.translate(root.x, root.y);
-  c.rotate(tail);
-  lay(studio, p, ["tail"], "tail");
-  c.restore();
-  const { x, y } = onBody(studio.sizeOf(p), neck, body, {
+    size = studio.sizeOf(p),
+    root = onBody(size, neck, body, fromNeck(studio, p, "tail"));
+  if (!tails) throw new Error("Its tail bends, and no film asked for tails");
+  tails.drawRooted(
+    studio,
+    {
+      ...{ id: p.id, at: root, turn: 0, size, out: 0 },
+      // (It goes off behind what its feet stand on.)
+      under: Infinity,
+    },
+    tail,
+  );
+  const { x, y } = onBody(size, neck, body, {
     ...fromNeck(studio, p, "body"),
   });
   markTail(studio, p, root, { x: root.x - x, y: root.y - y });

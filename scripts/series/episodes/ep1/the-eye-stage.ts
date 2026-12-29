@@ -1,4 +1,6 @@
 /** The camera backs away through the trees, and who looks down from them. */
+import { movedTail } from "../../engine/tail-moves";
+import { THE_EYE_TAILS } from "./tails";
 import { alive, blinks, seated } from "../../engine/acting";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -128,7 +130,17 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
     const near = paintNearPines();
     const camp = await openWoods(studio, script, {
       boxNumber: () => 9,
-      placedAt: () => morningCast(),
+      placedAt: (t) =>
+        morningCast().map((p) =>
+          p.id === "voltkit"
+            ? {
+                ...p,
+                tail: movedTail(THE_EYE_TAILS.voltkit, t, {
+                  sway: (then) => 3 * Math.sin(then * 1.9),
+                }),
+              }
+            : p,
+        ),
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
       things: () => [stump, ...morningThings(studio, 1)],

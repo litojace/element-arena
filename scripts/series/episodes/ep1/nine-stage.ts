@@ -21,7 +21,9 @@ import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
 import { drawScent } from "../../props/scent";
 import { MORNING, morningThings, SITS, sitting } from "./morning";
-import { NINE } from "./nine";
+import { movedTail } from "../../engine/tail-moves";
+import { NINE, NINE_IT_IS } from "./nine";
+import { NINE_TAILS } from "./tails";
 import { stumpBy } from "./road-things";
 import { CAMP } from "./the-road";
 import { dozes, drawItsDrool, drawItsNose, itsNose } from "./voltkit-asleep";
@@ -76,9 +78,14 @@ const BAG_BY_IT: Placed["holds"] = {
   ...{ what: "chestnuts", x: 0, y: 0 },
   rests: { x: CAMP.bag.x + 14, y: CAMP.bag.y + 6 },
 };
+const voltkitsTail = (t: number) =>
+  movedTail(NINE_TAILS.voltkit, t, {
+    sway: (then) => 3 * Math.sin(then * 1.9),
+    cuts: NINE_IT_IS.cuts,
+  });
 export const wakingCast = (t: number): Placed[] => [
   sitting("mossloth"),
-  SLEEPER,
+  { ...SLEEPER, tail: voltkitsTail(t) },
   {
     ...sitting("pyranda"),
     ...pyrandaAt(t),
@@ -87,6 +94,9 @@ export const wakingCast = (t: number): Placed[] => [
     rise: hops(t),
     holds: BAG_BY_IT,
     arms: offeringArms(t),
+    tail: movedTail(NINE_TAILS.pyranda, t, {
+      sway: (then) => 5 * Math.sin(then * 2.6),
+    }),
   },
 ];
 /** A chestnut on its open paw, held out under Voltkit's nose; and kept, a
@@ -159,6 +169,7 @@ function lookingCast(t: number): Placed[] {
       ...sitting("voltkit"),
       x: SITS.voltkit.x - (t >= NINE.mossloths ? CLOSER : 0),
       turned: { flame: 0.08 },
+      tail: voltkitsTail(t),
       arms: [arm(-1, own), arm(1, own)],
     },
     { ...sitting("pyranda"), arms: [arm(-1, theirs), arm(1, theirs)] },
@@ -282,8 +293,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
         // Its face goes down to the number, and up to who may know.
         s.p.head.rotation -= mix(0.05, 0.11, atNumber(t));
         s.p.head.y += 1.6 * atNumber(t) - 0.8 * says;
-        // (Its flame is clear of its cheek.)
-        s.p.tail.rotation = 0.14 + 0.06 * Math.sin(t * 6);
         s.shut(blinks(t, [2.95, 4.6]));
       },
     };
