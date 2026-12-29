@@ -1341,7 +1341,7 @@ export class Arena {
       }
       target.plateAt = this.time + PLATES.regrowDelay;
     }
-    dealt = Math.min(this.damageLimit(target), dealt);
+    dealt = Math.min(this.damageLimit(target), this.soak(target, dealt));
     const standing = target.hp > 0;
     target.hp = Math.max(0, target.hp - dealt);
     target.stats.received += dealt;
@@ -1521,6 +1521,14 @@ export class Arena {
   damageLimit(target: Fighter) {
     return target.hp;
   }
+  /** What reaches health of a hit (a mode's own shield takes its part). */
+  protected soak(_target: Fighter, dealt: number) {
+    return dealt;
+  }
+  /** A pet power's chance and rest, × these (modes may change them). */
+  protected petScale(_p: Fighter): { chance: number; rest: number } {
+    return { chance: 1, rest: 1 };
+  }
   /**
    * The chance a bot looking for a target considers this fighter (1: always).
    * Story allies are less (story/story-arena.ts), so foes go for the player.
@@ -1624,8 +1632,9 @@ export class Arena {
     if (power === "guard" && dealt < health * PET_POWERS.guard.heavy)
       return undefined;
     if (this.time < (this.petReady.get(target.id) ?? 0)) return undefined;
-    if (this.petRoll() >= rule.chance) return undefined;
-    this.petReady.set(target.id, this.time + rule.cooldown);
+    const scale = this.petScale(target);
+    if (this.petRoll() >= rule.chance * scale.chance) return undefined;
+    this.petReady.set(target.id, this.time + rule.cooldown * scale.rest);
     this.event("pet", target, PET_COLORS[power], undefined, target.id);
     Object.assign(this.events[this.events.length - 1], { power });
     return power;

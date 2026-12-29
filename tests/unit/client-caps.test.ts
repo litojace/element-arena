@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COURTS_VERSION } from "@arena/shared";
+import { SPIRE_RARES_VERSION } from "../../packages/shared/src/spire-rares";
 import { socketAuth } from "../../apps/client/src/networking/client-caps";
 import { SNAPSHOT_AUTH } from "../../apps/client/src/networking/snapshot-stream";
 import { mainSourceText } from "./source-files";
@@ -16,6 +17,7 @@ describe("the connection's auth", () => {
       accessToken: "tok",
       ...SNAPSHOT_AUTH,
       courts: COURTS_VERSION,
+      rares: SPIRE_RARES_VERSION,
     });
     expect(socketAuth(null).courts).toBe(COURTS_VERSION);
   });

@@ -69,6 +69,7 @@ import {
 } from "../../../packages/shared/src/raid.js";
 import {
   SPIRE_BASTION_AT,
+  SPIRE_BLESSINGS,
   SPIRE_BUILT_TOP,
   SPIRE_CHOICE_SECONDS,
   SPIRE_ELITE_MECHANICS,
@@ -76,7 +77,6 @@ import {
   SPIRE_PARTY,
   SPIRE_SEASON,
   SPIRE_ZONES,
-  spireBlessingOffer,
   spireBlessingValue,
   spireBorrowed,
   spireCatchUpPicks,
@@ -110,13 +110,21 @@ import {
 } from "../../../packages/shared/src/spire-second-try.js";
 import {
   floorAfter,
+  floorBeforePlace,
   floorPlace,
   floorSetProblem,
   setFloors,
   type SpireFloorSet,
   type SpireSetReceipt,
 } from "../../../packages/shared/src/spire-floor-set.js";
+import {
+  kitHeals,
+  spireOffer,
+  spireRaresFor,
+} from "../../../packages/shared/src/spire-offers.js";
+import { PET_RULES } from "../../../packages/shared/src/pets.js";
 import type { SpireFloorRule } from "./spire-floor-rule.js";
+import { SpireRares } from "./spire-rares.js";
 import { BotBrain, type BotDifficulty } from "./bot.js";
 import { RaidArena, raidJitter } from "./raid.js";
 import { AscendantCragmuffRules } from "./raid-ascendant-cragmuff.js";
@@ -190,6 +198,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     private floorStarted = false;
     private escortsCalled = false;
     private bastionUsed = new Set<string>();
+    /** The rare blessings' effects (spire-rares.ts). */
+    private readonly rares = new SpireRares(
+      this,
+      (id) => this.spire.state.blessings[id],
+    );
+    /** Does the build in this seat know the rare blessings? (The server's to say.) */
+    raresKnown: (id: string) => boolean = () => true;
     private wasStaggered = false;
     /** This floor is lost, and why: settled at the end of the tick (settleLoss). */
     private lost?: SpireFloorLoss;
@@ -457,6 +472,8 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.spawning.clear();
       this.fallenAt.clear();
       this.bastionUsed.clear();
+      this.rares.reset();
+      s.rares = undefined;
       this.queue = [];
       this.waveList = this.floorWaves(floor, Math.max(1, r.partySize));
       this.waveIndex = -1;
@@ -898,12 +915,38 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.phase = "intermission";
       this.deadline = this.time + SPIRE_CHOICE_SECONDS;
       for (const [seat, p] of this.heroes().entries())
-        s.offers[p.id] = spireBlessingOffer(
-          this.spire.seed,
-          deal,
-          seat,
-          s.blessings[p.id],
-        );
+        s.offers[p.id] = this.dealCards(p, seat);
+    }
+    /** This choice's cards for one climber (spire-offers.ts). */
+    private dealCards(p: Fighter, seat: number) {
+      const owned = this.spire.state.blessings[p.id] ?? {},
+        before = floorBeforePlace(this.floorSet, this.dealt);
+      return spireOffer({
+        seed: this.spire.seed,
+        deal: this.dealt,
+        seat,
+        owned,
+        rares: this.raresKnown(p.id)
+          ? spireRaresFor({
+              heal: kitHeals(this.kit(p)) || !!owned.leech || !!owned.harvest,
+              pet: this.petAwake(p),
+            })
+          : [],
+        allRare:
+          before !== undefined && this.floorDef(before)?.kind === "elite",
+      });
+    }
+    /** Someone is back, maybe on a build that can't show the cards on offer. */
+    dealAgain(id: string) {
+      const s = this.spire.state,
+        heroes = this.heroes(),
+        seat = heroes.findIndex((p) => p.id === id);
+      if (
+        seat >= 0 &&
+        s.offers[id]?.some((b) => SPIRE_BLESSINGS[b].rare) &&
+        !this.raresKnown(id)
+      )
+        s.offers[id] = this.dealCards(heroes[seat], seat);
     }
     override pickRite(id: string, blessingId: string) {
       const s = this.spire.state;
@@ -945,13 +988,15 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     /** Static Wake: a dash lays a short crackling trail (Spark Trail's own). */
     private layWake(p: Fighter, damage: number) {
       if (this.zones.length >= RULES.maxZones) return;
+      const livewire = this.rares.trail(p),
+        fade = livewire?.fade ?? 1.2;
       const a: Ability = {
         ...SPARK_TRAIL,
         damage,
-        status: undefined,
-        statusDuration: undefined,
+        status: livewire && "slow",
+        statusDuration: livewire?.slow,
         duration: RULES.dashDuration + 0.05,
-        trail: { fade: 1.2 },
+        trail: { fade },
       };
       this.zones.push({
         id: ++this.serial,
@@ -959,13 +1004,30 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         x: p.x,
         y: p.y,
         radius: a.radius,
-        until: this.time + a.duration + 1.2,
+        until: this.time + a.duration + fade,
         nextTick: this.time,
         ability: a,
         color: CHARACTERS.coilemur.color,
         born: this.time,
         points: [{ x: p.x, y: p.y, t: this.time }],
       });
+    }
+
+    // -------------------------------------------------------- Rare blessings
+    override cast(p: Fighter, a: Ability, ex = false) {
+      super.cast(p, a, ex);
+      if (isRaider(p) && p.hp > 0) this.rares.cast(p, a);
+    }
+    override heal(p: Fighter, amount: number, abilityId?: string) {
+      const before = p.hp;
+      super.heal(p, amount, abilityId);
+      if (isRaider(p)) this.rares.spilled(p, amount - (p.hp - before));
+    }
+    protected override soak(target: Fighter, dealt: number) {
+      return isRaider(target) ? this.rares.soak(target, dealt) : dealt;
+    }
+    protected override petScale(p: Fighter) {
+      return this.rares.pet(p);
     }
 
     // ------------------------------------------------------------ Combat
@@ -990,12 +1052,15 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         amount *=
           scale.armour *
           (this.floorSet?.scale?.armour ?? 1) *
-          (1 + blessing(this, source, "keen"));
+          (1 + blessing(this, source, "keen")) *
+          this.rares.power(source, ability);
       // The boss floor: the boss's tier sets its numbers; blessings still count.
       if (source?.raidBoss && isRaider(target))
         amount *= 1 - blessing(this, target, "stoneskin");
       if (target.raidBoss && source && isRaider(source))
-        amount *= 1 + blessing(this, source, "keen");
+        amount *=
+          (1 + blessing(this, source, "keen")) *
+          this.rares.power(source, ability);
       amount = this.floorRule?.damage?.({ target, source, amount }) ?? amount;
       const before = target.hp;
       super.damage(target, amount, owner, ability);
@@ -1010,11 +1075,22 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         const mine = this.raid.contributions?.[source.id];
         if (mine && target.echo) mine.damage += dealt;
         const leech = blessing(this, source, "leech");
-        if (leech && source.hp > 0) this.heal(source, dealt * leech);
+        if (leech && source.hp > 0) {
+          this.heal(source, dealt * leech);
+          this.rares.leeched(source, dealt * leech);
+        }
         const harvest = blessing(this, source, "harvest");
         if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)
           this.heal(source, fullHealthOf(source, this.mode) * harvest);
+        this.rares.landed(source, target, ability, target.hp <= 0);
       }
+      if (
+        isRaider(target) &&
+        source &&
+        !isRaider(source) &&
+        dealt >= fullHealthOf(target, this.mode) * PET_RULES.minHit
+      )
+        this.rares.hurt(target);
       if (isRaider(target) && target.hp > 0 && dealt > 0) {
         const guard = blessing(this, target, "bastion");
         if (
@@ -1087,10 +1163,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       s.climbSeconds += dt;
       this.deadline = this.time + Math.max(0, s.limit - this.raid.elapsed);
       for (const p of this.heroes()) {
+        if (p.dashUntil <= (dashes.get(p.id) ?? 0)) continue;
+        this.rares.dash(p);
         const wake = blessing(this, p, "wake");
-        if (wake && p.dashUntil > (dashes.get(p.id) ?? 0))
-          this.layWake(p, wake);
+        if (wake) this.layWake(p, wake);
       }
+      this.rares.step();
+      s.rares = this.rares.shown();
     }
     protected override stepOutcome() {
       const s = this.spire.state,

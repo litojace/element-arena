@@ -27,6 +27,11 @@ import type { RaidBossId } from "./raid-roster.js";
 import { spireGateCeiling } from "./spire-gate.js";
 import type { SpireSecondTry } from "./spire-second-try.js";
 import type { SpireSetState } from "./spire-floor-set.js";
+import {
+  SPIRE_RARE_BLESSINGS,
+  type SpireRareId,
+  type SpireRareState,
+} from "./spire-rares.js";
 
 /** Season 0 for now (a reset would bump it). */
 export const SPIRE_SEASON = 0;
@@ -1719,7 +1724,8 @@ export type SpireBlessingId =
   | "rally"
   | "harvest"
   | "bastion"
-  | "wake";
+  | "wake"
+  | SpireRareId;
 export interface SpireBlessing {
   name: string;
   /** `{v}` is replaced by the value at the next stack. */
@@ -1730,6 +1736,8 @@ export interface SpireBlessing {
   values: readonly number[];
   /** How `{v}` reads. */
   unit: "percent" | "flat";
+  /** One of the six rares (spire-rares.ts). */
+  rare?: true;
 }
 export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
   keen: {
@@ -1802,10 +1810,15 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     values: [6, 9, 12],
     unit: "flat",
   },
+  ...SPIRE_RARE_BLESSINGS,
 };
 export const SPIRE_BLESSING_IDS = Object.keys(
   SPIRE_BLESSINGS,
 ) as SpireBlessingId[];
+/** The ordinary ones, which every app knows. */
+export const SPIRE_COMMON_IDS = SPIRE_BLESSING_IDS.filter(
+  (id) => !SPIRE_BLESSINGS[id].rare,
+);
 /** Options on each blessing card choice. */
 export const SPIRE_OFFER = 3;
 /** Seconds to choose before the first option is taken. */
@@ -1832,7 +1845,7 @@ export function spireBlessingText(id: SpireBlessingId, stacks = 0) {
   );
 }
 /** A repeatable 0–1 value (same seed, same answer). */
-function hash01(...parts: number[]) {
+export function hash01(...parts: number[]) {
   let h = 0x811c9dc5;
   for (const p of parts) {
     h = Math.imul(h ^ (p >>> 0), 0x01000193) >>> 0;
@@ -1842,7 +1855,7 @@ function hash01(...parts: number[]) {
   return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
 }
 /**
- * The three blessings a seat is offered before `floor`: seeded by the climb,
+ * Three ordinary blessings for a seat before `floor`: seeded by the climb,
  * the floor and the seat (teammates see different cards), never one already
  * at its most stacks. Stacking a blessing you hold is allowed.
  */
@@ -1852,7 +1865,7 @@ export function spireBlessingOffer(
   seat: number,
   owned: SpireBlessings = {},
 ): SpireBlessingId[] {
-  const open = SPIRE_BLESSING_IDS.filter(
+  const open = SPIRE_COMMON_IDS.filter(
     (id) => (owned[id] ?? 0) < SPIRE_BLESSINGS[id].values.length,
   );
   return open
@@ -2201,6 +2214,8 @@ export interface SpireState {
    * the climb. Not there: the climb goes on, was won, or ended elsewhere.
    */
   bossLeft?: number;
+  /** Shields and streaks from rare blessings, by raider; not there: none. */
+  rares?: Record<string, SpireRareState>;
   /**
    * A climb that starts at the checkpoint past the elite picks the
    * blessings of the floors it skipped first (spireCatchUpPicks): `of`

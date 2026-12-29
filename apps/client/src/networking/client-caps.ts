@@ -1,4 +1,5 @@
 import { COURTS_VERSION } from "@arena/shared";
+import { SPIRE_RARES_VERSION } from "../../../../packages/shared/src/spire-rares";
 import { SNAPSHOT_AUTH } from "./snapshot-stream";
 
 /**
@@ -15,8 +16,13 @@ import { SNAPSHOT_AUTH } from "./snapshot-stream";
  *   Kitchen, Toy Box). A build that can draw a new court raises it; the
  *   server plays a court only for rooms whose every seat covers it (the
  *   design doc, "court capability").
+ * - `rares`: shows the Spire's rare blessings (spire-rares.ts). A seat whose
+ *   build doesn't say so is only dealt ordinary cards.
  */
-export const CLIENT_CAPS = { courts: COURTS_VERSION } as const;
+export const CLIENT_CAPS = {
+  courts: COURTS_VERSION,
+  rares: SPIRE_RARES_VERSION,
+} as const;
 
 /**
  * The connection's whole auth: the session's token, the delta ask and what
