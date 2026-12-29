@@ -38,13 +38,7 @@ import {
   type Kit,
 } from "./soft";
 import { ownArms } from "./own-arms";
-import {
-  drawnBehind,
-  roundedBehind,
-  staysFrom,
-  type TailBehind,
-  middleOf,
-} from "./tail-behind";
+import { grownBehind, roundedBehind } from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING } from "./limb-motion";
@@ -160,41 +154,21 @@ const arc = (from: number, to: number, y: number, t: Tones) => {
     line(bolt, "#fffdf0", 1.2)
   );
 };
-/** From behind: wound with copper right from the middle of its back. */
-const ROOT = {
-  own: BUILD.tail.front,
-  from: 2,
-  root: [
-    [100, 150, 8.6],
-    [102.6, 158.6, 9],
-    [111, 164.4, 9],
-    [122, 165, 9],
-    [133.4, 159.6, 9.2],
-  ],
-} as const;
-/** The middle of its tail from behind, root to tip. */
-export const COILEMUR_TAIL_BEHIND = middleOf(ROOT);
-const BEHIND: TailBehind = {
-  stays: staysFrom(BUILD.tail.front, 2),
-  outer: [
-    [90.6, 151],
-    [91.8, 158.6],
-    [95.6, 165.4],
-    [102.4, 171],
-    [112, 174.4],
-    [124, 174.4],
-    [136, 169.4],
-    [146, 160.6],
-  ],
-  inner: [
-    [130, 150.6],
-    [121.4, 155.6],
-    [113.4, 154.6],
-    [109, 149.6],
-  ],
-};
-/** Where its copper starts on that root. */
-const ROOT_RINGS = [0.14, 0.4, 0.66, 0.92] as const;
+/** From behind: silver fur out of the middle of its back, over its feet. */
+export const COILEMUR_TAIL_BEHIND: Spine = [
+  [100, 150, 7.4],
+  [110, 154.6, 8.4],
+  [121, 157, 9],
+  [134.4, 155.4, 9.8],
+  [142.4, 143.6, 10],
+  [143, 124, 9.8],
+  [148, 103, 10],
+  [163, 95, 10],
+  [176, 106, 9.8],
+  [177, 124, 9.6],
+];
+/** Where the copper lies on its root: first silver fur, then the bands. */
+const ROOT_RINGS = [0.23, 0.42] as const;
 /** The tail: a steel horseshoe wound with fat copper rings. */
 function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   const [tip] = alongSpine(spine, 1, [1, 1]);
@@ -212,8 +186,10 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
     // From behind the root's own rings take the place of the first ones.
     places = back
       ? [
-          ...ROOT_RINGS.flatMap((at) => alongSpine(ROOT.root, 1, [at, at])),
-          ...wound.filter((_, i) => 0.13 + i * step > ROOT.from / 7),
+          ...ROOT_RINGS.flatMap((at) =>
+            alongSpine(COILEMUR_TAIL_BEHIND, 1, [at, at]),
+          ),
+          ...wound.filter((_, i) => 0.13 + i * step > 2 / 7),
         ]
       : wound,
     rings = bars(places, 0.5),
@@ -235,11 +211,12 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   return (
     airLight(middle, gap.y, 24, light) +
     (back
-      ? drawnBehind(
+      ? grownBehind(
           k,
-          BEHIND,
+          COILEMUR_TAIL_BEHIND,
           { fur: t.steel, ink: t.fur.ink, dark: t.p.dark },
-          () => copper + roundedBehind(ROOT, half, t.p.dark),
+          () => copper + roundedBehind(COILEMUR_TAIL_BEHIND, half, t.p.dark),
+          13,
         )
       : k.form(
           ribbon(spine),

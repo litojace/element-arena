@@ -45,13 +45,7 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
-import {
-  drawnBehind,
-  rootShade,
-  staysFrom,
-  type TailBehind,
-  middleOf,
-} from "./tail-behind";
+import { grownBehind } from "./tail-behind";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -169,37 +163,18 @@ const ember = (k: Kit, glow: string, x: number, y: number) =>
     0.95,
   );
 
-/** From behind: low on the back, under its chestnuts, thick from the start. */
-const ROOT = {
-  own: BUILD.tail.front,
-  from: 2,
-  root: [
-    [101, 160, 10],
-    [107, 164.4, 9.6],
-    [118, 163.6, 13],
-    [134, 160.6, 16.4],
-  ],
-} as const;
-/** The middle of its tail from behind, root to tip. */
-export const PYRANDA_TAIL_BEHIND = middleOf(ROOT);
-const BEHIND: TailBehind = {
-  stays: staysFrom(BUILD.tail.front, 2),
-  outer: [
-    [86.4, 159],
-    [88, 164.4],
-    [92.8, 169.4],
-    [101, 173.2],
-    [114, 175.8],
-    [130, 176.8],
-    [146, 174.6],
-  ],
-  inner: [
-    [127.6, 149],
-    [121, 155],
-    [115, 158.6],
-  ],
-  closes: [158, 166],
-};
+/** From behind: under its chestnuts and over its feet, soon a full brush. */
+export const PYRANDA_TAIL_BEHIND: Spine = [
+  [100, 161.4, 5],
+  [112, 162, 6.2],
+  [124, 160, 8.8],
+  [138, 154, 14],
+  [152, 144.6, 18.4],
+  [162.6, 131, 18.4],
+  [165.8, 116.4, 14.6],
+  [167.2, 106, 9.4],
+  [168, 98, 5],
+];
 /** A great soft brush, its rings faint, brighter toward the light in its tip. */
 function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
   const rings = bars(alongSpine(spine, 3, [0.34, 0.72]), 0.5);
@@ -226,14 +201,14 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
       ),
     ) +
     (back
-      ? drawnBehind(
+      ? grownBehind(
           k,
-          BEHIND,
+          PYRANDA_TAIL_BEHIND,
           { fur: fur.mid, ink: fur.ink, dark: t.p.dark },
           (shape) =>
             flat(shape, coat([0.79, fur.mid, 0])) +
-            line(rings, fur.deep, 8, 0.3) +
-            rootShade(ROOT, t.p.dark, 6.4),
+            line(rings, fur.deep, 8, 0.3),
+          9,
         )
       : k.form(
           ribbon(spine),

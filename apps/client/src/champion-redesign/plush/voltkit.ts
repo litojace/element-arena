@@ -20,13 +20,7 @@ import { bodyOf, furOf, headOf, HEADS } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
-import {
-  drawnBehind,
-  roundedBehind,
-  staysFrom,
-  type TailBehind,
-  middleOf,
-} from "./tail-behind";
+import { grownBehind, roundedBehind } from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_UNDER } from "./limb-motion";
@@ -147,44 +141,16 @@ export const VOLTKIT_TAIL: Spine = [
   [167, 112, 9],
   [164, 99, 6],
 ];
-/** From behind: out of the end of its back's stripe, clear of the wing. */
-const ROOT = {
-  own: VOLTKIT_TAIL,
-  from: 2,
-  root: [
-    [100, 149, 10],
-    [103, 158, 11.6],
-    [115, 163.4, 12.4],
-    [132, 162.4, 13.4],
-  ],
-} as const;
-/** The middle of its tail from behind, root to tip. */
-export const VOLTKIT_TAIL_BEHIND = middleOf(ROOT);
-const BEHIND: TailBehind = {
-  stays: staysFrom(VOLTKIT_TAIL, 2),
-  outer: [
-    [88, 151],
-    [88.6, 158],
-    [92.4, 164.8],
-    [99.4, 170.4],
-    [110, 174],
-    [125, 175.6],
-    [142, 173.6],
-  ],
-  inner: [
-    [131, 149.6],
-    [122, 150.4],
-    [114.6, 148.4],
-  ],
-};
-/** Its back's stripe, run on into the tail and thinning out there. */
-const STRIPE: Spine = [
-  [100, 139, 4.5],
-  [100.2, 149, 4.5],
-  [102.4, 155.4, 4.3],
-  [107.6, 159.8, 3.8],
-  [115, 162, 2.9],
-  [125, 162.2, 0.6],
+/** From behind: out of the middle of its back, over its feet, clear of the wing. */
+export const VOLTKIT_TAIL_BEHIND: Spine = [
+  [100, 151, 8],
+  [112, 155.4, 9.8],
+  [126, 157, 11.4],
+  [141, 153.4, 13],
+  [155, 146.6, 14.4],
+  [165.4, 131.6, 13.6],
+  [167, 112, 9],
+  [164, 99, 6],
 ];
 const tail = (k: Kit, t: Tones, back: boolean) => {
   const [tip] = alongSpine(VOLTKIT_TAIL, 1, [1, 1]);
@@ -197,17 +163,6 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
         [0, t.fur.mid, root],
         [0.6, t.fur.coat],
         [1, t.cream],
-      ],
-    );
-  // It starts where the coat covers the stripe on the back.
-  const run = mixHex(t.fur.mid, t.stripe, 0.5);
-  const stripe = () =>
-    k.linear(
-      "stripe",
-      [0, 145, 0, 151],
-      [
-        [0, run, 0],
-        [1, run],
       ],
     );
   const stripes = line(
@@ -231,15 +186,14 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       ),
     ) +
     (back
-      ? drawnBehind(
+      ? grownBehind(
           k,
-          BEHIND,
+          VOLTKIT_TAIL_BEHIND,
           { fur: t.fur.mid, ink: t.fur.ink, dark: t.p.dark },
           (shape) =>
             flat(shape, coat(0)) +
-            flat(ribbon(STRIPE), stripe()) +
             stripes +
-            roundedBehind(ROOT, 13, t.p.dark, { light: 0.72 }),
+            roundedBehind(VOLTKIT_TAIL_BEHIND, 13, t.p.dark),
         )
       : k.form(
           ribbon(VOLTKIT_TAIL),
@@ -454,7 +408,14 @@ export const voltkitPolished: Redesign = {
               ? { side: neck(k, t) }
               : {},
           // Down to its tail, which takes it on (STRIPE).
-          marks: { up: line("M100 120V146.5", t.stripe, 9, 0.5) },
+          marks: {
+            // It thins out just above the tail.
+            up: flat(
+              "M95.5 118H104.5V134Q104 145 100 150Q96 145 95.5 134Z",
+              t.stripe,
+              0.5,
+            ),
+          },
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
