@@ -821,7 +821,9 @@ that move them were. Seven causes, each mended where it starts:
 joints through the film: more than half a pixel to and fro about its own smooth
 way, four times within ten frames, fails, and so does a jump. It can't see a line's
 end come out from under something: look at the shoulders at 4x, every frame for
-half a second, wherever a scarf, an ear or a chin moves over one.
+half a second, wherever a scarf, an ear or a chin moves over one. What is quick on
+purpose stands in `episodes/ep1/quick-moves.ts`, in the film's seconds: they move
+with a scene's length, like those in `shots.ts` and `subjects.ts`.
 
 ### The box has depth (28 Dec, every episode)
 

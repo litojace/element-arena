@@ -4,12 +4,14 @@
  * from one second of it to another:
  *   npx tsx scripts/series/check-trembles.mts [from to]
  * Fails where a spot goes to and fro about its own smooth way, or jumps
- * (trembles.ts).
+ * (trembles.ts). What is quick on purpose (episodes/ep1/quick-moves.ts) is
+ * told apart.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { QUICK_MOVES } from "./episodes/ep1/quick-moves";
 import { lookOver } from "./look-over";
-import { spellsOf, spellTold } from "./spells";
+import { spellsOf, spellTold, type Spell } from "./spells";
 import { stretchesOf } from "./stretches";
 import { secondsOf, tremblesIn, type SpotAt } from "./trembles";
 
@@ -37,8 +39,24 @@ const cuts = new Set(
 const spells = spellsOf(
   [...tracks].flatMap(([name, track]) => tremblesIn(name, track, cuts)),
 );
-for (const it of spells) console.log(spellTold(it));
+/** The quick move that spell is all in, if it is one. */
+const moveOf = ({ name, from, to }: Spell) =>
+  QUICK_MOVES.find(
+    (it) =>
+      name.startsWith(`${it.who} `) &&
+      from >= it.from * FPS &&
+      to <= it.to * FPS,
+  );
+const wrong = spells.filter((it) => !moveOf(it));
+for (const it of wrong) console.log(spellTold(it));
+for (const move of QUICK_MOVES) {
+  const its = spells.filter((it) => moveOf(it) === move);
+  if (its.length)
+    console.log(
+      `meant ${move.from} to ${move.to} s: ${move.who} ${move.why} (${its.length} stretches)`,
+    );
+}
 console.log(
-  `${tracks.size} spots followed, ${spells.length} stretches where one trembles or jumps`,
+  `${tracks.size} spots followed, ${wrong.length} stretches where one trembles or jumps`,
 );
-if (spells.length) process.exitCode = 1;
+if (wrong.length) process.exitCode = 1;
