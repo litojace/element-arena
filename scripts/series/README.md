@@ -29,7 +29,8 @@ npx tsx scripts/series/check-mix.mts <work>              # beds and cartoon soun
 npx tsx scripts/series/check-voices.mts <work> [<before>] # is any line quieter than its speaker, or close to the rest
 npx tsx scripts/series/check-nature.mts <work>           # is the thunder with its flash, off the words, not too loud
 npx tsx scripts/series/check-stretches.mts               # do the stretches pages film side by side meet
-npx tsx scripts/series/check-mouths.mts                  # does whoever has a line open its mouth
+npx tsx scripts/series/check-mouths.mts                  # do the mouths say the words, on time
+npx tsx scripts/series/mouth-sheet.mts <out.png> voltkit,pyranda [mood] [views] [scale] # every mouth of speech on real heads
 npx tsx scripts/series/check-bands.mts                   # does slipped goggles' band stay round the head
 npx tsx scripts/series/check-lid.mts                     # is the box shut but where the story lifts its lid
 npx tsx scripts/series/check-silence.mts <work>          # no hole in the sound, and nothing at the freeze
@@ -58,4 +59,7 @@ A new scene in the Treehouse is a `SceneScript` and a `Stage`
 `sound/voices.ts`.
 
 A line's file is measured once, and that drives the mouth, so the two can't
-drift apart.
+drift apart. `takes/takes.json` has its length and loudness
+(`voices/measure_takes.py`), `takes/sounds.json` when each of its sounds is
+spoken (`voices/align_takes.py`): see "The mouths say the words" in
+[HANDOVER.md](HANDOVER.md).
