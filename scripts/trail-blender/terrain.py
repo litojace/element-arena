@@ -1,0 +1,137 @@
+"""The ground a trail runs over: one grid of heights and one picture of its
+colours, that a land fills in (vale/land.py) and this lays out, reads and
+turns into a mesh.
+"""
+import bpy
+import cv2
+import numpy as np
+
+import kit
+from camera import GROUND, UNIT
+from noise import fbm, smooth
+
+F = np.float32
+# How finely the ground is cut, in Blender units; its picture is finer.
+STEP = 0.028
+PAINT_X, PAINT_Y = 130, 64  # the picture's points to a unit: we see its depth squashed
+SOUTH, NORTH = -5.6, 17.0   # how far it reaches toward us and away
+MARGIN = 1.2                # past the picture's two sides
+
+
+class Terrain:
+    def __init__(self, layout):
+        self.layout = layout
+        self.width = layout["width"] / UNIT
+        self.x0, self.x1 = -MARGIN, self.width + MARGIN
+        self.xs = np.arange(self.x0, self.x1, STEP, F)
+        self.ys = np.arange(SOUTH, NORTH, STEP, F)
+        self.shape = (len(self.ys), len(self.xs))
+        road = np.array(layout["road"], F)
+        self._rx = road[:, 0] / UNIT
+        self._ry = (GROUND.row0 - road[:, 1]) / UNIT / GROUND.sin
+        self._rh = road[:, 2] / UNIT / GROUND.sin
+        self.z = np.zeros(self.shape, F)
+
+    # ---- the road, in the ground's own units
+    def road_y(self, x):
+        return np.interp(x, self._rx, self._ry)
+
+    def road_half(self, x):
+        return np.interp(x, self._rx, self._rh)
+
+    def grid(self, fine=False):
+        """Every point's x and y, as rows (south first) and columns."""
+        if not fine:
+            return np.meshgrid(self.xs, self.ys)
+        w = int((self.x1 - self.x0) * PAINT_X)
+        h = int((NORTH - SOUTH) * PAINT_Y)
+        return np.meshgrid(np.linspace(self.x0, self.x1, w, dtype=F), np.linspace(SOUTH, NORTH, h, dtype=F))
+
+    def noise(self, shape, size, seed, octaves=5, flat=1.0):
+        """Noise with blobs `size` units wide; `flat` > 1 stretches them along x."""
+        return fbm(shape, ((NORTH - SOUTH) / size, (self.x1 - self.x0) / size / flat), seed, octaves)
+
+    # ---- reading it
+    def ground(self, x, y):
+        """The height of the ground at a point, or at many."""
+        i = np.clip((np.asarray(y, F) - SOUTH) / STEP, 0, self.shape[0] - 1.001)
+        j = np.clip((np.asarray(x, F) - self.x0) / STEP, 0, self.shape[1] - 1.001)
+        i0, j0 = i.astype(int), j.astype(int)
+        u, v, z = i - i0, j - j0, self.z
+        return (z[i0, j0] * (1 - u) + z[i0 + 1, j0] * u) * (1 - v) + (z[i0, j0 + 1] * (1 - u) + z[i0 + 1, j0 + 1] * u) * v
+
+    def foot(self, px, row):
+        """The point of the ground we see at a place of the picture: where a
+        thing the layout sets there has to stand, whatever the land does."""
+        x = px / UNIT
+        ys = np.arange(SOUTH, NORTH, 0.01, F)
+        rows = GROUND.row(ys, self.ground(np.full_like(ys, x), ys))
+        hit = np.nonzero(rows <= row)[0]
+        if not len(hit):
+            raise ValueError(f"terrain: no ground is seen at ({px:.0f}, {row:.0f})")
+        y = float(ys[hit[0]])
+        return x, y, float(self.ground(x, y))
+
+    def seen(self, x, y):
+        """Whether nothing of the ground itself hides these points from us."""
+        crest = np.minimum.accumulate(GROUND.row(self.ys[:, None], self.z), 0)
+        i = np.clip(((np.asarray(y) - SOUTH) / STEP).astype(int), 0, self.shape[0] - 1)
+        j = np.clip(((np.asarray(x) - self.x0) / STEP).astype(int), 0, self.shape[1] - 1)
+        return GROUND.row(np.asarray(y), self.z[i, j]) <= crest[i, j] + 1.5
+
+    # ---- making it
+    def mesh(self, colours):
+        """The ground in the scene, wearing its picture."""
+        x, y = self.grid()
+        co = np.stack([x, y, self.z], -1).reshape(-1, 3)
+        h, w = self.shape
+        i = np.arange(h * w).reshape(h, w)
+        faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
+        me = kit.raw_mesh("ground", co, faces, self._material(colours))
+        return kit.stand(me, (0, 0, 0), index=1)
+
+    def _material(self, colours):
+        m = bpy.data.materials.new("ground")
+        n = kit.Nodes(m)
+        h, w, _ = colours.shape
+        im = bpy.data.images.new("ground", w, h)
+        px = np.ones((h, w, 4), F)
+        px[..., :3] = np.clip(colours, 0, 1)
+        im.pixels.foreach_set(px.ravel())
+        im.pack()
+        at = n.add("NewGeometry").outputs["Position"]
+        size = (1 / (self.x1 - self.x0), 1 / (NORTH - SOUTH), 0)
+        uv = n.add("VectorMath", {0: at, 1: size, 2: (-self.x0 * size[0], -SOUTH * size[1], 0)}, operation="MULTIPLY_ADD").outputs[0]
+        col = n.add("TexImage", {0: uv}, image=im, extension="EXTEND").outputs[0]
+        grit = n.add("TexNoise", {"Vector": at, "Scale": 11, "Detail": 7}).outputs[0]
+        col = n.add("HueSaturation", {"Color": col, "Value": n.ramp(grit, 0.3, 0.7, 0.92, 1.08)}).outputs[0]
+        ao = n.add("AmbientOcclusion", {"Distance": 0.5}, samples=8).outputs["AO"]
+        n.set("Base Color", n.blend(col, kit.linear("#3f2a2c"), n.ramp(ao, 0.82, 0.25, 0, 0.6)))
+        n.set("Normal", n.add("Bump", {"Height": grit, "Strength": 0.35, "Distance": 0.05}).outputs[0])
+        n.set("Roughness", 0.95)
+        n.set("Specular IOR Level", 0.12)
+        return m
+
+
+def grass(name, at, z, tall, tint, seed, lean=0.35):
+    """Blades of grass, one for each point: their roots `at` (x, y), height
+    `tall` and the colour of the ground they grow from (`tint`, linear), darker
+    at the root and paler at the tip."""
+    r = np.random.default_rng(seed)
+    n = len(at)
+    a = r.uniform(0, 2 * np.pi, n)
+    face = r.uniform(-0.7, 0.7, n)
+    wide = tall * r.uniform(0.05, 0.085, n)
+    side = np.stack([np.cos(face), np.sin(face), np.zeros(n)], -1) * wide[:, None]
+    bend = np.stack([np.cos(a), np.sin(a) * 0.6, np.zeros(n)], -1) * (tall * r.uniform(0.1, lean * 2, n))[:, None]
+    root = np.concatenate([at, z[:, None] - 0.01], -1)
+    up = np.zeros((n, 3))
+    up[:, 2] = tall
+    co = np.stack([root - side, root + side, root + bend * 0.3 + up * 0.55 - side * 0.7, root + bend * 0.3 + up * 0.55 + side * 0.7, root + bend + up], 1)
+    k = np.arange(n)[:, None] * 5
+    faces = np.concatenate([k + [0, 1, 3], k + [0, 3, 2], k + [2, 3, 4]], 1).reshape(-1, 3)
+    shade = np.array([0.55, 0.55, 0.95, 0.95, 1.45])[None, :, None]
+    vary = r.uniform(0.82, 1.2, n)[:, None, None]
+    col = np.clip(tint[:, None, :] * shade * vary, 0, 1)
+    me = kit.raw_mesh(name, co.reshape(-1, 3), faces, kit.tinted("blades"), col.reshape(-1, 3))
+    return kit.stand(me, (0, 0, 0), index=2)
