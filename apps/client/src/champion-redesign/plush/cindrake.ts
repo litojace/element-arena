@@ -18,6 +18,7 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
+import { tailBehind } from "./cindrake-tail-behind";
 import { armIn, wristOf, type RestingArm } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
@@ -201,24 +202,26 @@ const placedWing = (k: Kit, t: Tones, dir: RedesignView) => {
   return `<g transform="${place} scale(${size}) translate(-122 -130)" stroke-width="${pen}">${wing(k, t)}</g>`;
 };
 /**
- * Rounded plates from its nape down its back, each with fire showing under
- * it: where it lies, and half its width.
+ * Rounded plates down its back, each with fire showing under it: its top, its
+ * height and half its width. The first starts clear of the head, also when that
+ * bobs, and the last ends where the tail begins: each is seen whole (the
+ * owner, 28 Dec: the head hid the first and the tail lay over the last).
  */
 const PLATES = [
-  [98, 7],
-  [111, 8.6],
-  [124, 10],
-  [138, 8.2],
-  [151, 6.4],
+  [120.2, 11.6, 9.8],
+  [129.8, 11.6, 9.2],
+  [139.8, 8.8, 7],
 ] as const;
 const plates = (k: Kit, t: Tones) =>
-  PLATES.map(([y, half], i) => {
-    const under = `M${100 - half} ${y + 9}Q100 ${y + 14} ${100 + half} ${y + 9}`;
+  PLATES.map(([top, high, half], i) => {
+    const side = top + high,
+      bend = high * 0.385,
+      under = `M${100 - half} ${side}Q100 ${side + bend} ${100 + half} ${side}`;
     return (
       line(under, t.p.glow, 5, 0.9) +
       path(
-        `${under}Q${100 + half} ${y + 1} 100 ${y - 4}Q${100 - half} ${y + 1} ${100 - half} ${y + 9}Z`,
-        matte(k, `plate${i}`, [94, y - 4, 106, y + 12], t.rockLit, t.p.dark),
+        `${under}Q${100 + half} ${top + bend} 100 ${top}Q${100 - half} ${top + bend} ${100 - half} ${side}Z`,
+        matte(k, `plate${i}`, [94, top, 106, side + bend], t.rockLit, t.p.dark),
         ` stroke="${t.p.dark}" stroke-width="1.7"`,
       )
     );
@@ -307,27 +310,25 @@ export const tailFlame = (spine?: Spine): [number, number][] => {
     ] as const
   ).map(([dx, dy]) => [x + dx, y + dy]);
 };
-const tail = (k: Kit, t: Tones, back: boolean) => {
+const tail = (k: Kit, t: Tones, back: boolean, skin: string | null) => {
   const { x, y } = wickAt();
   return (
-    k.form(
-      ribbon(CINDRAKE_TAIL),
-      k.linear(
-        "tail",
-        [120, 168, 168, 128],
-        [
-          [0, t.fur.deep],
-          [0.6, t.fur.mid],
-          [1, t.fur.coat],
-        ],
-      ),
-      rounded(CINDRAKE_TAIL, 11, t.p.dark),
-      {
-        outline: back
-          ? ribbon(CINDRAKE_TAIL)
-          : ribbonEdge(CINDRAKE_TAIL, [0, 0]),
-      },
-    ) +
+    (back
+      ? tailBehind(k, t, skin)
+      : k.form(
+          ribbon(CINDRAKE_TAIL),
+          k.linear(
+            "tail",
+            [120, 168, 168, 128],
+            [
+              [0, t.fur.deep],
+              [0.6, t.fur.mid],
+              [1, t.fur.coat],
+            ],
+          ),
+          rounded(CINDRAKE_TAIL, 11, t.p.dark),
+          { outline: ribbonEdge(CINDRAKE_TAIL, [0, 0]) },
+        )) +
     lampLight(k, "wick", t.p.glow, [x, y - 12, 14], 0.6) +
     wick(k, t, x, y)
   );
@@ -453,8 +454,8 @@ export const cindrakePolished: Redesign = {
             up: backMark("plates", plates(k, t), skin),
           },
           onArm: {
-            left: back ? "" : wornOn(true),
-            right: back ? "" : wornOn(false),
+            left: wornOn(true),
+            right: wornOn(false),
             side: side ? wornOn(false) : "",
             far: side ? worn(ARM_POSES.cindrake.far) : "",
           },
@@ -465,9 +466,9 @@ export const cindrakePolished: Redesign = {
             pad: t.belly,
             sleeve,
             sleeveless,
-            worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
+            worn: bracer(k, t, 0, RAISED_WRIST, 0),
           })),
-        tail: tail(k, t, back),
+        tail: tail(k, t, back, skin),
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
           ? // The far horn grows from behind the flames.
