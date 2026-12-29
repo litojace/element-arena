@@ -29,14 +29,20 @@ const match = (characters: string[], boss?: string) =>
 describe("the recorded sounds a match plays", () => {
   it("asks for the new fighters' when Roulette draws them", () => {
     const { audio, asked } = audioWith(["voltkit", "pyranda"]);
-    expect(matchRecordings(audio, match(["voltkit", "pyranda"]))).toBe(true);
+    expect(matchRecordings(audio, match(["voltkit", "pyranda"]), "p0")).toBe(
+      true,
+    );
     expect(asked).toEqual([]);
-    expect(matchRecordings(audio, match(["mossloth", "voltkit"]))).toBe(false);
+    expect(matchRecordings(audio, match(["mossloth", "voltkit"]), "p0")).toBe(
+      false,
+    );
     expect(asked).toEqual(["mossloth", "voltkit"]);
   });
   it("asks for a raid's boss and its raiders", () => {
     const { audio, asked } = audioWith([]);
-    expect(matchRecordings(audio, match(["voltkit"], "tidewyrm"))).toBe(false);
+    expect(matchRecordings(audio, match(["voltkit"], "tidewyrm"), "p0")).toBe(
+      false,
+    );
     expect(asked).toEqual(["tidewyrm", "voltkit"]);
   });
 });

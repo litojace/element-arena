@@ -5,6 +5,7 @@ import { EIGHTH_COLOUR, NOTE_COLOURS } from "../../story/octave/note-colours";
 import { leafNote, leafSeed, LEAF_NOTE } from "../leaf-note";
 import { hash, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
+import { FIRST, seedLands, STEP } from "./octave-steps";
 import {
   contactShadow,
   disc,
@@ -26,9 +27,7 @@ import {
  * on the eighth at 1.22, which has sprouted by 1.5; they sink away 2.0–2.5.
  */
 const LENGTH = 2.5;
-const FIRST = 0.42,
-  STEP = 0.115,
-  LAST = FIRST + STEP * 7;
+const LAST = seedLands(7);
 
 const BARK = { ink: 0x24160f, deep: 0x4a3121, base: 0x7a5538, lit: 0xa67c50 };
 const WOOD = { ring: 0xb88f5c, base: 0xe6c793, lit: 0xf8e6bf };
@@ -58,11 +57,10 @@ const upAt = (t: number, i: number) =>
   pop(span(t, 0.02 + i * 0.045, 0.24 + i * 0.045)) *
   (1 - smoothstep(0, 1, span(t, 1.98 + (7 - i) * 0.03, 2.28 + (7 - i) * 0.03)));
 
-/** When the seed lands on stump `i`, and how brightly it shines at `t`. */
-const landsAt = (i: number) => FIRST + STEP * i;
+/** How brightly stump `i` shines at `t`, from when the seed lands on it. */
 const shineAt = (t: number, i: number) => {
-  const own = smoothstep(landsAt(i) - 0.03, landsAt(i) + 0.05, t),
-    after = mix(1, 0.62, smoothstep(landsAt(i) + 0.1, landsAt(i) + 0.4, t)),
+  const own = smoothstep(seedLands(i) - 0.03, seedLands(i) + 0.05, t),
+    after = mix(1, 0.62, smoothstep(seedLands(i) + 0.1, seedLands(i) + 0.4, t)),
     all = smoothstep(LAST, LAST + 0.16, t) * (1 - smoothstep(1.75, 2.1, t));
   return own * Math.max(after * (1 - smoothstep(1.8, 2.1, t)), all);
 };
@@ -215,7 +213,7 @@ function seedAt(t: number): Pt & { squash: number } {
   const k = (t - FIRST) / STEP,
     i = Math.min(7, Math.max(-1, Math.floor(k))),
     f = Math.min(1, k - i);
-  const landed = (t - landsAt(Math.max(0, i))) / 0.07,
+  const landed = (t - seedLands(Math.max(0, i))) / 0.07,
     press = i < 0 || landed > 1 ? 0 : Math.sin(landed * Math.PI);
   if (i >= 7) return { ...spot(7), squash: press };
   const from = i < 0 ? { x: STUMPS[0].x - 16, y: STUMPS[0].y - 78 } : spot(i),

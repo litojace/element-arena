@@ -14,7 +14,7 @@ import type { SoundCall } from "../../battle-sounds";
 import type { SoundId } from "../../sounds/sound-files";
 import type { ComicMusicAudio } from "./comic-music";
 import { COMIC_CUES, type ComicCue } from "./cues";
-import type { CueTuning } from "./cues/cue";
+import type { CueSpec, CueTuning } from "./cues/cue";
 
 /**
  * What a comic plays through: the game's AudioManager (audio.ts), its
@@ -35,12 +35,20 @@ export interface ComicAudio extends ComicMusicAudio {
 export function comicCall(
   cue: ComicCue,
   volume = 1,
+  tuning: CueTuning = {},
+): SoundCall {
+  return specCall(`comic:${cue}`, COMIC_CUES[cue], volume, tuning);
+}
+/** Any cue told as a CueSpec, under its own `key`. */
+export function specCall(
+  key: string,
+  spec: CueSpec,
+  volume = 1,
   { semitones = 0, cutAfter }: CueTuning = {},
 ): SoundCall {
-  const spec = COMIC_CUES[cue];
   return {
     recipe: spec.recipe,
-    key: `comic:${cue}`,
+    key,
     gap: spec.gap ?? 0.1,
     volume: (spec.volume ?? 1) * volume,
     pan: 0,

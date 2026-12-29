@@ -116,6 +116,13 @@ nothing gives them before the finale opens.
 | The **Octave entrance**      | Mythical  | Eight stumps rise like stairs behind the fighter, a seed hops up them lighting each in its note's color, and it sprouts on the eighth (`skins/signature/octave.ts`)                             |
 | **First Note**, a pet's look | Epic      | The Sproutling in a coat of new leaves with a fork of twigs (`pets/first-note.ts`, `STORY_PET_SKINS`). In the wardrobe once you have it, never in the Shop; it needs no adopted pet to be given |
 
+The Octave entrance is the first that sounds: a wooden note for each stump
+(`skins/entrance-sounds.ts`, `battle/entrance-audio.ts`). Only its owner
+hears it, on their own device, as each round's countdown starts; it follows
+the Effects slider and is 1 dB under the countdown's tick on a phone
+(-21 dB against -20, the loudest 50 ms). The owner approved it by ear on 28
+December. Another entrance gets a sound with a row in the same table.
+
 `arena_story_pay` keeps a pet's look with the pets' own
 (`arena_pet_skins_owned`), everything else with the worn pieces.
 

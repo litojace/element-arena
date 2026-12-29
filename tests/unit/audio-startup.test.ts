@@ -504,8 +504,8 @@ it("loads no recorded sound at launch: a player who never opens the story pays n
   await flush();
   expect(fetched).toEqual([]);
   // A match that isn't the story's has none to wait for; a stage, its stars.
-  expect(matchSounds({} as Snapshot)).toEqual([]);
-  expect(matchSounds({ story: {} } as Snapshot).sort()).toEqual([
+  expect(matchSounds({} as Snapshot, "p0")).toEqual([]);
+  expect(matchSounds({ story: {} } as Snapshot, "p0").sort()).toEqual([
     "star-1",
     "star-2",
     "star-3",
@@ -535,7 +535,7 @@ it("loads the Keepers' note as the Plaza asks, and plays all eight from it, not 
 });
 
 it("a floor game's notes are asked for behind its loading screen, not in its fight", () => {
-  const told = (story: object) => matchSounds({ story } as Snapshot);
+  const told = (story: object) => matchSounds({ story } as Snapshot, "p0");
   const seven = ["do", "re", "mi", "fa", "sol", "la", "ti"];
   const octave = told({ octave: {} });
   for (const note of seven) expect(octave).toContain(`story-held-${note}`);

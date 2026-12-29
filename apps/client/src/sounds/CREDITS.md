@@ -1,6 +1,6 @@
 # Recorded sounds: sources and licences
 
-Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here. A struck bar, where a row names one, is the game's own, made by `scripts/sounds/struck_bar.py` with no recording in it.
+Every file here but the Octave entrance, which the game made itself, is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here. A struck bar, where a row names one, is the game's own, made by `scripts/sounds/struck_bar.py` with no recording in it.
 
 Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
@@ -26,6 +26,7 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `star-1.m4a`, `star-2.m4a`, `star-3.m4a` | A story star landing, C6, E6 and G6 | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.12 s on, sped up from its own C4 (266 Hz, measured) to each note; within 1 cent | StarNinjas (credit "appreciated") | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `stars-all.m4a` | All three stars: the tings' bell running C, E, G and the octave | The same `ding.1.ogg`, as the three tings 70 ms apart, the octave (C7) shifted up from the C6 ting so it rings as long | StarNinjas | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `star-fly.m4a` | A star flying into its slot | `swishes/swish-9.wav` (from `swishes.zip`) | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
+| `story-octave-entrance.m4a` | The Octave entrance, its owner's only: a wooden note for each stump, DO to the high DO, which rings | None: wooden and struck metal bars computed by `scripts/sounds/make-octave-entrance.py` | Element Arena | (made for the game) | the game's own |
 | `story-lap.m4a` | Small waves lapping (chapter 2) | `wave_02_cc0-11505__transitking__wavesound.flac`, 0.1–2.7 s, without its rumble | qubodup (page); transitking (recording, by its file name) | <https://opengameart.org/content/water-waves> | CC0 |
 | `story-wave.m4a` | A long wave rushing in | `wave_02_cc0-18363__jasinski__alkaibeach.flac`, without its rumble | qubodup (page); jasinski (recording, by its file name) | <https://opengameart.org/content/beach-ocean-waves> | CC0 |
 | `story-slide.m4a` | Down an ice slide | `wave_03_cc0-18363__jasinski__alkaibeach.flac`, run 2.4 times as fast | qubodup (page); jasinski (recording, by its file name) | <https://opengameart.org/content/beach-ocean-waves> | CC0 |

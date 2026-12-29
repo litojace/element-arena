@@ -1,7 +1,7 @@
-// Measure a comic's recorded sounds and the recipes they stand in for, as
-// the game plays them: through the effects bus and its limiter at the
-// default slider, rendered offline in Chromium; the loudest 50 ms, in full
-// and through a phone speaker's range (300 Hz to 9 kHz).
+// Measure a comic's (or an entrance's) recorded sounds and the recipes they
+// stand in for, as the game plays them: through the effects bus and its
+// limiter at the default slider, rendered offline in Chromium; the loudest
+// 50 ms, in full and through a phone speaker's range (300 Hz to 9 kHz).
 //
 // Writes sounds/files/<SET>.levels.json (tests/unit/story-sounds.test.ts
 // reads it) and prints the gain each file needs in files/<SET>.ts to sit at
@@ -23,9 +23,10 @@ test("measure a set of sounds", async ({ page }) => {
       const load = (path: string) =>
         import(/* @vite-ignore */ `/@fs${root}${path}`);
       const client = "apps/client/src/";
-      const [files, cues, m] = await Promise.all([
+      const [files, cues, entrances, m] = await Promise.all([
         load(`${client}sounds/files/${set}.ts`),
         load(`${client}story/comic/cues/index.ts`),
+        load(`${client}skins/entrance-sounds.ts`),
         load("tests/visual/sfx-measure.ts"),
       ]);
       const sounds = Object.assign({}, ...Object.values(files)) as Record<
@@ -34,10 +35,12 @@ test("measure a set of sounds", async ({ page }) => {
       >;
       const out: Record<string, Record<string, number>> = {};
       for (const [id, { url }] of Object.entries(sounds)) {
-        const cue = Object.values(cues.COMIC_CUES as object).find(
-          (c) => c.recording === id,
-        );
-        if (!cue) throw new Error(`${id}: no comic cue plays it`);
+        const cue = [
+          ...Object.values(cues.COMIC_CUES as object),
+          ...Object.values(entrances.ENTRANCE_SOUNDS as object),
+        ].find((c) => c.recording === id);
+        if (!cue)
+          throw new Error(`${id}: no comic cue and no entrance plays it`);
         const volume = cue.volume ?? 1;
         const decoded = await new OfflineAudioContext(
           1,

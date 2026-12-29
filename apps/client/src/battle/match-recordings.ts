@@ -16,9 +16,9 @@ export type RecordingsAudio = Pick<
 
 /**
  * Is every recorded sound of this match decoded, or not coming? A story
- * stage's own, its boss's with the fight's, and the skills' of everyone on
- * the court. What is missing is asked for, one decode after another (asked
- * again each time is one request).
+ * stage's own, the entrance `me` wears, its boss's with the fight's, and the
+ * skills' of everyone on the court. What is missing is asked for, one decode
+ * after another (asked again each time is one request).
  *
  * The loading screen waits for it (battle-renderer.ts, matchWarm). After
  * the briefing every snapshot asks it again (battle-hud.ts, renderBattle),
@@ -27,8 +27,12 @@ export type RecordingsAudio = Pick<
  * a match come back to, or watched, mid-fight. (A raid's HUD asked on every
  * snapshot already, through arenaLoading; a PvP match's only in its briefing.)
  */
-export function matchRecordings(audio: RecordingsAudio, s: Snapshot): boolean {
-  const sounds = matchSounds(s),
+export function matchRecordings(
+  audio: RecordingsAudio,
+  s: Snapshot,
+  me: string | null | undefined,
+): boolean {
+  const sounds = matchSounds(s, me),
     champions = soundedChampions(s),
     boss = s.raid?.boss;
   const heard = audio.soundsPrepared(sounds);

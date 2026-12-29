@@ -167,7 +167,7 @@ export function renderBattle() {
     audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
     // (In its briefing the loading screen asks, after the songs.)
-    if (state.phase !== "briefing") void matchRecordings(audio, state);
+    if (state.phase !== "briefing") void matchRecordings(audio, state, myId);
   }
   if (!document.body.classList.contains("battle-active")) {
     document.body.classList.add("battle-active");
