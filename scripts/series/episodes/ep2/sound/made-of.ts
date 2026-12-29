@@ -188,8 +188,8 @@ export const BEHIND: Readonly<Record<string, readonly Behind[]>> = {
     ...one("oven-fire"),
   ],
   "night street, one cricket far off": [
-    ...one("wind", { db: -4 }),
-    ...one("crickets", { db: -4 }),
+    ...one("wind", { db: -9 }),
+    ...one("crickets", { db: -2 }),
   ],
   "oven fire, louder with each shot": one("oven-fire"),
   "iron ticks as it cools": one("iron-ticks", { for: all }),
