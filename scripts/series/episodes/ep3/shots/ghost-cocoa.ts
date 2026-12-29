@@ -23,9 +23,16 @@ export const TAIL: CoilTail = {
   turns: 10,
 };
 
+/** It slid off the ghost's head as that landed, and stands by the door until
+ *  Voltkit runs again: its 8 to us. */
+const BOX_BY_DOOR = {
+  ...{ x: 8.36, y: Y + 0.1, up: 0 },
+  seen: { view: { turn: -14, above: 6 } },
+} as const;
+
 export const GHOST_COCOA: RoofShot = {
   shot: 29,
-  lens: facing(7.3, 2.1, { y: Y, horizon: 500 }),
+  lens: facing(7.6, 2.4, { y: Y, horizon: 500 }),
   state: { houseDoor: 1 },
   staged: ({ mug, metal }) => ({
     who: [
@@ -50,5 +57,6 @@ export const GHOST_COCOA: RoofShot = {
         arms: [HOLDS],
       },
     ],
+    box: BOX_BY_DOOR,
   }),
 };

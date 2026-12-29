@@ -20,7 +20,7 @@ export const VISITORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "mossloth", facing: "down", leaves: true },
-          ...{ at: { x: -8.1, y: -0.53, up: 0 }, layer: -1 },
+          ...{ at: { x: -8.1, y: -0.62, up: 0 }, layer: -1 },
           ...{ mood: "gentle", mouth: "shut" },
         },
         {
@@ -81,25 +81,25 @@ export const VISITORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "coilemur", facing: "down" },
-          ...{ at: { x: 8.92, y: -1.45, up: 0.14 }, legs: hangingLegs(1, 4) },
+          ...{ at: { x: 9, y: -1.45, up: 0.14 }, legs: hangingLegs(1, 4) },
           ...{ mood: "happy", mouth: "agape", arms: both(FRONT.up) },
         },
         {
           ...{ id: "voltkit", facing: "right" },
-          ...{ at: { x: 8.12, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ at: { x: 8.02, y: Y, up: 0 }, tail: TAILS.pleased },
           ...{ mood: "happy", mouth: "open", box: ON_HEAD },
           arms: both(SIDE.farReaches, SIDE.reaches),
         },
         {
           ...{ id: "pyranda", facing: "right" },
-          ...{ at: { x: 7.46, y: Y + 0.1, up: 0 }, tail: TAILS.low },
+          ...{ at: { x: 7.36, y: Y + 0.1, up: 0 }, tail: TAILS.low },
           ...{ mood: "worried", mouth: "small" },
           arms: both(SIDE.farHangs, SIDE.hangs),
           act: (s) => bows(s, 4),
         },
         {
           ...{ id: "mossloth", facing: "right", leaves: true },
-          ...{ at: { x: 6.64, y: Y - 0.3, up: 0 } },
+          ...{ at: { x: 6.54, y: Y - 0.3, up: 0 } },
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],

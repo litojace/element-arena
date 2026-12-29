@@ -24,6 +24,7 @@ export interface PalmArm {
  *  from 0 to 1. */
 export interface PalmMoment {
   out: number;
+  /** It broadens into a palm as it turns. */
   turned: number;
 }
 /** Shares of its whole length: where it broadens and where it narrows again,
@@ -46,6 +47,9 @@ const PALM = { broad: 0.7, off: 0.44, rim: 0.06 } as const,
  *  arm's. */
 const OUTLINE = 0.07,
   MELTS = 2.7;
+
+/** Over 1 it keeps its thickness longer from its root. */
+const TAPERS = 1.25;
 
 const smooth = ([from, to]: readonly [number, number], at: number) => {
   const s = Math.min(1, Math.max(0, (at - from) / (to - from)));
@@ -103,14 +107,17 @@ export function drawPalmArm(
     last = spine.length - 1,
     // (Its tip comes out first: what counts is how far from that a spot is.)
     along = (k: number) => 1 - out * (1 - k),
+    // On its way out it only tapers.
+    tapers = (k: number) => mix(half.arm, half.tip, k ** TAPERS),
     // (Where it leaves the ink it is never broader than its arm.)
-    halfAt = (k: number) =>
+    open = (k: number) =>
       Math.min(
         half.arm +
           (half.palm - half.arm) * smooth(BROADENS, along(k)) -
           (half.palm - half.tip) * smooth(NARROWS, along(k)),
         half.arm + (half.palm - half.arm) * smooth(LEAVES, k * out),
       ),
+    halfAt = (k: number) => mix(tapers(k), open(k), turned),
     tube: Tube = { spine, half: halfAt };
   drawBack(c, tube, half.palm);
   // Its root melts into the ink: only the arm grows dark, not the floor.

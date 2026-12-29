@@ -80,13 +80,13 @@ const wagging = (t: number) => {
 export const GOODBYE: Clip = {
   shot: shotOf(SECOND_VISITOR, 55),
   seconds: SECONDS,
-  moves(t, { who }) {
+  moves(t, { who }, ready) {
     const sunk = sunkAt(t);
     return {
       state: { sunk, cabDoors: 0.9 * (1 - ease(t, ...DOORS)) },
       box: boxInCab(sunk, AT_THE_CAB),
       who: [
-        ...riders(sunk).map((it) => moving(it, t)),
+        ...riders(ready, sunk).map((it) => moving(it, t)),
         ...who
           .filter(({ rides }) => !rides)
           .map((it) => ({ ...moving(it, t), before: [wagging(t)] })),

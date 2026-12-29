@@ -295,6 +295,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
           ],
         }),
       ],
+      box: boxBetween(),
       things: [quiltUnder(PAIR.coilemur)],
       lights: [firelight({ x: 7.5, y: Y + 0.4, up: 0.6 })],
     }),

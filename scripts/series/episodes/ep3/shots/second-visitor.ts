@@ -7,6 +7,7 @@ import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { badgeOnTip } from "../props/badge-on-tip";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { hatOn } from "../props/hat-on";
 import { inkOnFloor, type Spill } from "../props/ink-on-floor";
 import type { RoofThings } from "../props/roof-things";
 import { roundThePipe } from "../props/round-the-pipe";
@@ -25,7 +26,11 @@ export const PYRANDA_FROM_ASIDE = -0.33;
 /** The three in the glass cab: Voltkit in the middle, the 7 to us. (Pyranda's
  *  tail goes to the right: from the left its flame stays in the cab.) The two
  *  beside it wave with the paw that the box doesn't hide. */
-export const riders = (sunk: number, pyrandaAt = PYRANDA_AT): Actor[] => {
+export const riders = (
+  { hat }: RoofThings,
+  sunk: number,
+  pyrandaAt = PYRANDA_AT,
+): Actor[] => {
   const up = CAB_FLOOR - sunk;
   return [
     {
@@ -42,6 +47,8 @@ export const riders = (sunk: number, pyrandaAt = PYRANDA_AT): Actor[] => {
       ...{ id: "voltkit", facing: "down", rides: true, tail: TAILS.pleased },
       ...{ at: { x: -8.6, y: -0.53, up }, mood: "gentle", mouth: "shut" },
       arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
+      // (It put it back on in shot 53.)
+      before: [hatOn(hat, { x: -2, turn: 8 })],
     },
   ];
 };
@@ -155,9 +162,9 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
     shot: 55,
     lens: AT_THE_CAB,
     state: { ...MORNING, sunk: 0 },
-    staged: () => ({
+    staged: (ready) => ({
       who: [
-        ...riders(0),
+        ...riders(ready, 0),
         {
           ...{ id: "coilemur", facing: "up", without: ["tail"] },
           at: { x: -6.6, y: -1.35, up: 0 },
@@ -229,7 +236,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
     staged: (ready) => ({
       box: boxInCab(0.03, PAST_THE_PIPE),
       who: [
-        ...riders(0.03, PYRANDA_FROM_ASIDE),
+        ...riders(ready, 0.03, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ facing: "left", mood: "happy", mouth: "open" },
           arms: both(SIDE.farReaches, SIDE.reaches),
@@ -243,7 +250,10 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
     shot: 61,
     lens: INTO_THE_CAB,
     state: { ...MORNING, sunk: 0.1 },
-    staged: () => ({ who: riders(0.1), box: boxInCab(0.1, INTO_THE_CAB) }),
+    staged: (ready) => ({
+      who: riders(ready, 0.1),
+      box: boxInCab(0.1, INTO_THE_CAB),
+    }),
   },
   {
     shot: 62,
@@ -251,7 +261,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
     state: { ...MORNING, sunk: 0.03 },
     staged: (ready) => ({
       who: [
-        ...riders(0.03, PYRANDA_FROM_ASIDE),
+        ...riders(ready, 0.03, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ mood: "happy", mouth: "open", arms: both(FRONT.shows) },
         }),

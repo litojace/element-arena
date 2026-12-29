@@ -94,12 +94,30 @@ export function wetBricks(c: Pen, area: Area, seed: number) {
   damp.addColorStop(1, "rgba(22,14,34,.55)");
   c.fillStyle = damp;
   c.fillRect(area.x, area.y + area.h - 46, area.w, 46);
-  for (let x = area.x; x < area.x + area.w; x += 4) {
-    const grows = valueNoise(x / 34, 1, seed + 3) - 0.5;
-    if (grows <= 0) continue;
-    c.fillStyle = `rgba(92,122,78,${grows * 1.3})`;
-    c.fillRect(x, area.y + area.h - 3 - grows * 14, 4, 3 + grows * 14);
+  mossAtFoot(c, area, seed + 3);
+  c.restore();
+}
+/** Green along the wall's foot: `high` where it grows best, in cm. */
+const MOSS = { step: 1.5, high: 20, soft: 1.6, color: "92,122,78" } as const;
+/** In soft low swells, thinner toward their tops. */
+function mossAtFoot(c: Pen, area: Area, seed: number) {
+  const foot = area.y + area.h,
+    grown = new Path2D();
+  grown.moveTo(area.x, foot + MOSS.high);
+  for (let x = area.x; x <= area.x + area.w; x += MOSS.step) {
+    const grows = Math.max(0, valueNoise(x / 34, 1, seed) - 0.5);
+    // (Below the foot where nothing grows, so that each swell rises from it.)
+    grown.lineTo(x, foot + 3 - grows * 2 * MOSS.high);
   }
+  grown.lineTo(area.x + area.w, foot + MOSS.high);
+  grown.closePath();
+  const thins = c.createLinearGradient(0, foot - MOSS.high, 0, foot);
+  thins.addColorStop(0, `rgba(${MOSS.color},.12)`);
+  thins.addColorStop(1, `rgba(${MOSS.color},.6)`);
+  c.save();
+  c.filter = `blur(${MOSS.soft}px)`;
+  c.fillStyle = thins;
+  c.fill(grown);
   c.restore();
 }
 /** Bent sheet metal over a wall's top, `h` high, with its drip and shadow. */

@@ -5,6 +5,7 @@
  */
 import { writeFileSync } from "node:fs";
 import type { drawMouthSheet, MouthSheet } from "./mouth-page";
+import { FONT_URLS } from "./open-film";
 import { moduleUrl, withFilmPage, withServer } from "./page";
 
 const [out, cast, mood = "normal", views = "down,left", scale = "3"] =
@@ -19,13 +20,13 @@ const sheet = {
 await withServer(() =>
   withFilmPage(async (page) => {
     const url = await page.evaluate(
-      async ([module, sheet]) => {
+      async ([module, sheet, fonts]) => {
         const it = (await import(/* @vite-ignore */ module)) as {
           drawMouthSheet: typeof drawMouthSheet;
         };
-        return it.drawMouthSheet(sheet);
+        return it.drawMouthSheet(sheet, fonts);
       },
-      [moduleUrl("scripts/series/mouth-page.ts"), sheet] as const,
+      [moduleUrl("scripts/series/mouth-page.ts"), sheet, FONT_URLS] as const,
     );
     writeFileSync(out, Buffer.from(url.split(",")[1], "base64"));
   }),

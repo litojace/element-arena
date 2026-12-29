@@ -41,12 +41,12 @@ export const FROM_THE_SHELF: RoofShot = {
   state: { openSide: true },
   staged: ({ metal }) => ({
     who: [
-      worried("pyranda", 0.2, { tail: TAILS.low, turned: { ears: 0.4 } }),
-      worried("voltkit", 0.71, {
+      worried("pyranda", 0.13, { tail: TAILS.low, turned: { ears: 0.4 } }),
+      worried("voltkit", 0.62, {
         ...{ tail: TAILS.low, arms: both(FRONT.balances) },
-        ...{ box: { onHead: true }, layer: -1 },
+        ...{ box: { onHead: true }, layer: 1 },
       }),
-      worried("mossloth", 1.17, { leaves: true }),
+      worried("mossloth", 1.08, { leaves: true }),
       {
         ...{ id: "coilemur", facing: "up", without: ["tail"] },
         ...{ at: { x: X - 0.4, y: -0.15, up: 0 }, arms: both(FRONT.hangs) },

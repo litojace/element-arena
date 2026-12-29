@@ -4,6 +4,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import type { AnyMood } from "../../apps/client/src/creature-design";
 import { CELL, CELL_SCALE, createFigures } from "./engine/figures";
+import { loadFonts, type FontUrls } from "./engine/fonts";
 import { FORMS, LIP_SHAPES } from "./engine/lip-shapes";
 import { inMood } from "./engine/mood-mouths";
 
@@ -18,7 +19,11 @@ export interface MouthSheet {
 const HEAD = { x: -37, y: -72, width: 74, height: 54 } as const;
 const LABEL = 22;
 
-export async function drawMouthSheet({ cast, views, mood, scale }: MouthSheet) {
+export async function drawMouthSheet(
+  { cast, views, mood, scale }: MouthSheet,
+  fonts: FontUrls,
+) {
+  await loadFonts(fonts);
   const figures = await createFigures(
     cast,
     Object.fromEntries(cast.map((id) => [id, [{ from: 0, mood }]])),

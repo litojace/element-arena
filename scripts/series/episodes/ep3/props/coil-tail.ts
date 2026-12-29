@@ -44,6 +44,21 @@ export interface CoilTail {
   /** Its spark, between two spots; none for a tail at rest. */
   spark?: readonly [readonly [number, number], readonly [number, number]];
 }
+/** At its owner's side, its end curled over, as in the game. (Without the
+ *  game's spark between its ends: in a still picture that reads as a small
+ *  chain hanging loose.) */
+export const CURLED: CoilTail = {
+  spine: [
+    [0, 0, 8],
+    [22, 2, 9],
+    [34, -18, 9.8],
+    [38, -42, 10],
+    [52, -60, 10],
+    [70, -52, 9.8],
+    [72, -32, 9.6],
+  ],
+  turns: 9,
+};
 function drawSpark(
   c: CanvasRenderingContext2D,
   [[x0, y0], [x1, y1]]: NonNullable<CoilTail["spark"]>,

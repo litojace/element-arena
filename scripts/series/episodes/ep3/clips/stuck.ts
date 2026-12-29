@@ -10,6 +10,7 @@ import type { RoofThings } from "../props/roof-things";
 import {
   coilemurPulls,
   HANGS_ON_TAIL,
+  hungBox,
   TAIL,
   voltkitStuck,
 } from "../shots/hangs-on-tail";
@@ -27,18 +28,26 @@ import {
 
 const TURN = Math.PI * 2;
 interface Hanging {
-  swing: Swing;
+  swingAt: (t: number) => Swing;
   /** One leg up and the other down, from -1 to 1. */
   kicks: number;
   coilemur?: Partial<Actor>;
   voltkit?: Partial<Actor>;
 }
+/** How much later than Voltkit, in seconds, and how much further. */
+const BOX_SWINGS = { late: 0.12, far: 1.5 } as const;
 /** The two as they are at a moment of any of these shots. */
-function stuck(
+export function stuck(
   metal: RoofThings["metal"],
-  { swing, kicks, coilemur, voltkit }: Hanging,
+  t: number,
+  { swingAt, kicks, coilemur, voltkit }: Hanging,
 ): Actor[] {
-  const it = voltkitStuck(voltkit);
+  const swing = swingAt(t),
+    // The box swings after the body, and a little further.
+    box = hungBox(
+      BOX_SWINGS.far * swingAt(t - BOX_SWINGS.late).turn - swing.turn,
+    ),
+    it = voltkitStuck({ box, ...voltkit });
   return [
     coilemurPulls(metal, coilemur, swungTail(TAIL, swing)),
     {
@@ -54,8 +63,8 @@ function stuck(
 }
 /** Hanging there with nothing left to try. */
 const IDLE = { far: 0.022, high: 0.007, turn: 2.4, pace: 0.5 } as const;
-const idles = (t: number) => ({
-  swing: toAndFro(t, IDLE),
+export const idles = (t: number) => ({
+  swingAt: (at: number) => toAndFro(at, IDLE),
   kicks: 0.35 * Math.sin(TURN * 0.8 * t),
 });
 const REST = both(FRONT.hangs);
@@ -66,19 +75,21 @@ const KICKING: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 19),
   seconds: 2,
   moves(t, _, { metal }) {
-    const pulls = bump(t, GO_AT - 0.18, GO_AT + 0.42),
-      back = swings(t, GO_AT + 0.42, 15, 5),
-      swing = together(
-        toAndFro(t, { far: 0.03, high: 0.022, turn: 5, pace: 1.3 }),
+    const swingAt = (at: number) => {
+      const pulls = bump(at, GO_AT - 0.18, GO_AT + 0.42),
+        back = swings(at, GO_AT + 0.42, 15, 5);
+      return together(
+        toAndFro(at, { far: 0.03, high: 0.022, turn: 5, pace: 1.3 }),
         {
           right: -0.075 * pulls + 0.03 * back,
           up: 0.03 * pulls,
           turn: -7 * pulls + 5 * back,
         },
       );
+    };
     return {
-      who: stuck(metal, {
-        swing,
+      who: stuck(metal, t, {
+        swingAt,
         kicks: 1.5 * Math.sin(TURN * 2.6 * t),
         coilemur: { act: (s) => alive(s, t, 2.1, 0.8) },
         voltkit: {
@@ -99,7 +110,7 @@ const EMPTY_MITTS: Clip = {
     const up = ease(t, 0.25, 0.65),
       sweet = ease(t, 1.9, 2.5);
     return {
-      who: stuck(metal, {
+      who: stuck(metal, t, {
         ...idles(t),
         coilemur: {
           ...{ gaze: undefined },
@@ -139,20 +150,23 @@ const READS_THE_TAG: Clip = {
   moves(t, { who }, { metal }) {
     const still = who.find(({ id }) => id === "voltkit")!;
     // The tail brings it round, past its place and back.
-    const comes = 1 - ease(t, 0, 0.55),
-      past = swings(t, 0.45, 9, 3.2),
-      { swing, kicks } = idles(t),
+    const comesAt = (at: number) => 1 - ease(at, 0, 0.55),
+      { swingAt, kicks } = idles(t),
       reads = 1 - ease(t, READS_UNTIL, READS_UNTIL + 0.3),
       hop = bump(t, ME, ME + 0.34),
       asks = ease(t, 3.5, 4);
     return {
-      who: stuck(metal, {
-        swing: together(swing, {
-          right: -0.02 * comes + 0.05 * past,
-          up: 0.12 * comes + 0.02 * past,
-          turn: -11 * comes + 9 * past,
-        }),
-        kicks: kicks + 1.2 * comes,
+      who: stuck(metal, t, {
+        swingAt(at) {
+          const comes = comesAt(at),
+            past = swings(at, 0.45, 9, 3.2);
+          return together(swingAt(at), {
+            right: -0.02 * comes + 0.05 * past,
+            up: 0.12 * comes + 0.02 * past,
+            turn: -11 * comes + 9 * past,
+          });
+        },
+        kicks: kicks + 1.2 * comesAt(t),
         coilemur: {
           ...{ facing: "left", gaze: undefined },
           mouth: saying(THE_TAG, t, "shut" as const),
@@ -195,7 +209,7 @@ const IT_SAYS: Clip = {
       up = ease(t, 0.08, 0.36);
     return {
       who: [
-        ...stuck(metal, {
+        ...stuck(metal, t, {
           ...idles(t),
           coilemur: {
             gaze: undefined,
@@ -244,7 +258,7 @@ const MOUTHS_RUN: Clip = {
   moves(t, { who }, { metal }) {
     return {
       who: [
-        ...stuck(metal, {
+        ...stuck(metal, t, {
           ...idles(t),
           coilemur: {
             ...{ mood: "happy", gaze: undefined },

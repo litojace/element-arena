@@ -3,6 +3,7 @@
  * floor. It has depth and is turned to the camera of each shot
  * (props/box-view.ts); which way in which shot: box-3d/shots.md.
  */
+import { bendArm, type ArmPart } from "../../../engine/arms";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
@@ -10,8 +11,8 @@ import type { Draw } from "../../../engine/within";
 import type { Box } from "../../../props/box";
 import type { KnockedPlank } from "../../../props/box-knocked-plank";
 import { drawBoxFrom } from "../../../props/box-picture";
-import { BOX as DRAWN } from "../../../props/box-size";
-import type { BoxView } from "../../../props/box-view";
+import { BOX as DRAWN, ROPE } from "../../../props/box-size";
+import { FRONT, seenBox, type BoxView } from "../../../props/box-view";
 import { HEAD_TURNS, onCrown, RIDES } from "../../../props/on-crown";
 import { CM } from "../../ep2/kitchen/surfaces";
 import { BOX } from "../../ep2/kitchen-map";
@@ -38,6 +39,16 @@ export interface HeldBox extends Seen {
   before?: boolean;
 }
 
+/** It hangs from one paw of its holder, the fingers over the lid's edge where
+ *  the rope goes down: wherever that paw goes, it goes. */
+export interface HungBox extends Seen {
+  onHead?: false;
+  before?: undefined;
+  from: ArmPart;
+  /** Turned about that paw, in degrees, clockwise. */
+  tip?: number;
+}
+
 /** One of the drawing's units, in cm: its lid stands out past each side. */
 export const UNIT = (BOX.wide * CM) / (2 * (DRAWN.half + DRAWN.over));
 /** Under it, in cm. */
@@ -47,6 +58,16 @@ export const BOX_SHADOW = [84, 74] as const;
 const FRONT_IS_LOWER = 4;
 /** The roof's camera, from the box: nearly level with it, and far. */
 const CAMERA: Partial<BoxView> = { above: 3.5, far: 2200 };
+/** The shot's own view of it, over the roof's camera. */
+const viewOf = (turn: number, { view }: Seen) => ({ ...CAMERA, turn, ...view });
+/** Where a paw grips it from its holder's side, in its drawing: the rope there,
+ *  on the lid's near edge. */
+const gripped = (held: HungBox) =>
+  seenBox({ ...FRONT, ...viewOf(0, held) }).at([
+    ROPE.at[held.from === "armL" ? 1 : 0],
+    DRAWN.tall - DRAWN.lid / 2,
+    -DRAWN.deep / 2,
+  ]);
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** In its own units, about the middle of its foot's near edge. */
@@ -54,10 +75,10 @@ function drawTheBox(
   c: CanvasRenderingContext2D,
   box: Box,
   turn: number,
-  { view, plank }: Seen,
+  seen: Seen,
   roll = 0,
 ) {
-  drawBoxFrom(c, box, { ...CAMERA, turn, ...view }, { lid: 0, plank, roll });
+  drawBoxFrom(c, box, viewOf(turn, seen), { lid: 0, plank: seen.plank, roll });
 }
 export function putOnCrown(
   c: CanvasRenderingContext2D,
@@ -90,6 +111,26 @@ export const drawsHeldBox =
     c.rotate(radians(tip));
     c.translate(-edge, 0);
     drawTheBox(c, box, 0, held, radians(tip));
+    c.restore();
+  };
+
+/** From the paw as it is at this moment, its holder posed already. */
+export const drawsHungBox =
+  (box: Box, studio: Studio, p: Placed, held: HungBox): Draw =>
+  (c) => {
+    const pose = p.arms?.find(({ arm }) => arm === held.from);
+    if (!pose)
+      throw new Error(`${p.id}: no ${held.from} for the box to hang from`);
+    const { paw } = bendArm(studio, p, pose),
+      size = (UNIT * p.tall) / CM,
+      [x, y] = gripped(held),
+      roll = radians(held.tip ?? 0);
+    c.save();
+    c.translate(paw.x, paw.y);
+    c.rotate(roll);
+    c.scale(size, size);
+    c.translate(-x, -y);
+    drawTheBox(c, box, 0, held, roll);
     c.restore();
   };
 

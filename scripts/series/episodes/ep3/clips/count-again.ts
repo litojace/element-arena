@@ -14,12 +14,12 @@ const SINKS = { seconds: 1.2, from: 0.04, to: 0.17 } as const;
 export const SINKS_WITH_THE_7: Clip = {
   shot: shotOf(SECOND_VISITOR, 61),
   seconds: SINKS.seconds,
-  moves(t) {
+  moves(t, _, ready) {
     const sunk = mix(SINKS.from, SINKS.to, t / SINKS.seconds);
     return {
       state: { sunk },
       box: boxInCab(sunk, INTO_THE_CAB),
-      who: riders(sunk).map((it, i) => ({
+      who: riders(ready, sunk).map((it, i) => ({
         ...it,
         act: (s) => alive(s, t + i, 2.6, 0.6),
       })),

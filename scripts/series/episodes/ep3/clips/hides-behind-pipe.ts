@@ -87,7 +87,7 @@ export const HIDES_BEHIND_PIPE: Clip = {
         flying,
       ],
       who: [
-        ...riders(SUNK, PYRANDA_FROM_ASIDE),
+        ...riders(ready, SUNK, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ facing: "left", mood: "happy", mouth: "open" },
           behind: [

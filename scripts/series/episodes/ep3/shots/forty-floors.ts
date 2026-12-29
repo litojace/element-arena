@@ -11,6 +11,8 @@ import type { RoofShot } from "./shot";
 /** The row they stand in, before the stairs' door. */
 const Y = -1.7;
 const OPEN = { stairsDoor: 1 } as const;
+/** Where Pyranda let go of it, from its crawl to the shut door. */
+const BAG = { x: -5.5, y: Y + 0.12, up: 0 } as const;
 const ON_HEAD = { onHead: true } as const;
 /** From the front, its ears down, in radians. */
 const EARS_LOW = { ears: 0.4 } as const;
@@ -81,7 +83,8 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     shot: 6,
     lens: facing(-4.55, 2.6, { y: Y, horizon: 560 }),
     state: OPEN,
-    staged: () => ({
+    staged: ({ bagOnFloor }) => ({
+      things: [bagOnFloor(BAG, -12)],
       who: [
         {
           ...{ id: "pyranda", facing: "right", sits: 1 },
@@ -102,7 +105,8 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     shot: 7,
     lens: facing(-4.95, 1.9, { y: Y, horizon: 480 }),
     state: OPEN,
-    staged: () => ({
+    staged: ({ bagOnFloor }) => ({
+      things: [bagOnFloor(BAG, -12)],
       who: [
         {
           ...{ id: "pyranda", facing: "down", sits: 1 },
@@ -118,7 +122,8 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     shot: 8,
     lens: facing(-4.3, 2.6, { y: Y, horizon: 560 }),
     state: { stairsDoor: 0.22 },
-    staged: () => ({
+    staged: ({ bagOnFloor }) => ({
+      things: [bagOnFloor(BAG, -12)],
       who: [
         {
           ...{ id: "voltkit", facing: "down" },

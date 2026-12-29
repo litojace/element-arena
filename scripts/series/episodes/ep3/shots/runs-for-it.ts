@@ -42,7 +42,7 @@ function wireOn({ at }: Pick<Actor, "at">, long: number, rises = 0) {
 }
 
 const ALONG = { at: { x: 0.8, y: 0.4, up: 0.09 } },
-  AT_DOOR = { at: { x: -4.74, y: -1.75, up: 0.2 } },
+  AT_DOOR = { at: { x: -4.62, y: -1.75, up: 0.2 } },
   ROUND_TANK = { at: { x: 0.12, y: -1.75, up: 0.08 } };
 export const RUNS_FOR_IT: readonly RoofShot[] = [
   {
@@ -77,7 +77,7 @@ export const RUNS_FOR_IT: readonly RoofShot[] = [
           mouth: "strained",
           arms: [
             arm("armL", SIDE.farBehind),
-            { ...arm("armR", { upper: 92, fore: 112 }), layer: "over" },
+            { ...arm("armR", { upper: 84, fore: 128 }), layer: "over" },
           ],
           act: (s) => leansBack(s, -8),
         }),
