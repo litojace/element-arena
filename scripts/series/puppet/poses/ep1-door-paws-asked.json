@@ -1,0 +1,59 @@
+{
+  "about": "Both mitts where the film lays them on the lid, by its front edge (paws-on-lid.ts, door), from behind the box: more than 30 out of reach.",
+  "place": "doorway",
+  "camera": {
+    "x": 621,
+    "y": 495,
+    "zoom": 4.28
+  },
+  "things": [
+    {
+      "is": "box",
+      "film": [642.33, 561.47],
+      "depth": 219.0,
+      "tilt": [0, 0, 16],
+      "deep": 90,
+      "over": 3,
+      "lid": 12
+    }
+  ],
+  "touches": [],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 2.146,
+    "neck": {
+      "film": [622, 419],
+      "depth": 372
+    },
+    "body": {
+      "bow": 0
+    },
+    "head": {
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "on": "lid.top",
+        "at": [-29, 15],
+        "elbow": [-1, 0.3, 0.2]
+      },
+      "R": {
+        "on": "lid.top",
+        "at": [21, 11],
+        "elbow": [1, 0.3, 0.2]
+      }
+    },
+    "feet": {
+      "L": {
+        "body": [-7.3, 0, -35.4]
+      },
+      "R": {
+        "body": [7.3, 0, -35.4]
+      }
+    },
+    "tail": {
+      "turn": 40,
+      "lift": 0
+    }
+  }
+}

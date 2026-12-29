@@ -6,6 +6,7 @@ from mathutils import Vector
 
 import checks
 import film_view
+import shoulders
 import things
 from body import BUILDS, CURLS, Figure
 
@@ -141,6 +142,9 @@ def work_out(pose: dict):
             named(figure, name): limb_report(view, solids, eye, figure, name, joints)
             for figure in figures
             for name, joints in figure.limbs.items()
+        },
+        "shoulders": {
+            figure.who: shoulders.shoulder_report(view, solids, eye, figure) for figure in figures
         },
         "order": checks.order(solids, view),
     }

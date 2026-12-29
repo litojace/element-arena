@@ -18,7 +18,9 @@ A pose takes about a second. For each you get `<name>.png` (the film's
 camera), `-joints.png` (with the bones), `-above.png` (without the head),
 `-side.png`, and `<name>.json`: the joints in film units and pixels, each
 bone's turn from straight down and how long it looks, what hides each joint,
-and which part covers which. It ends with 1 if a pose is refused: a limb or ear
+and which part covers which; under `shoulders` both armpits, and the torso's
+outline from its top round by the picture's right, with what is before each
+stretch of it. It ends with 1 if a pose is refused: a limb or ear
 that can't reach (and by how much), parts that pass through each other, parts
 the pose says touch and don't, a drawn hip or shoulder that comes out of the
 torso, or a stretch past its limit. `--no-pictures`
@@ -108,5 +110,5 @@ A stiff tail and a stiff neck are all they have: a drawn tail may bend away.
 `shapes.py` solids · `things.py` what is touched · `body.py` a figure ·
 `limbs.py` two bones · `chain.py` a tentacle · `squash.py` stretch · `film_view.py` the camera and the
 flat picture · `pictures.py` a pose's pictures ·
-`checks.py` what is wrong · `report.py` a pose worked out · `builds.json`, `places.json`
+`checks.py` what is wrong · `shoulders.py` armpits, and what covers the torso's outline · `report.py` a pose worked out · `builds.json`, `places.json`
 measures.

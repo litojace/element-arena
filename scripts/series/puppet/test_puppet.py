@@ -22,6 +22,7 @@ from film_view import FRAME, FilmView
 from limbs import SHARPEST, bend
 from report import REST, faults, work_out
 from shapes import Part, block, ellipsoid
+from shoulders import armpit, covered
 from squash import kept, too_much
 
 HIDDEN = np.nan
@@ -163,6 +164,45 @@ class PassingThrough(unittest.TestCase):
         ball = lambda x: solid("ball", ellipsoid(Vector((x, 5, 5)), (3, 3, 3), Matrix.Identity(3)))
         self.assertAlmostEqual(checks.deepest(crate, ball(11)), 2, delta=0.15)
         self.assertEqual(checks.deepest(crate, ball(13.5)), 0)
+
+
+class Shoulders(unittest.TestCase):
+    def setUp(self):
+        self.view = FilmView("room", {"middle": [0, 45], "wide": 100})
+        self.eye = Vector((self.view.eye[0], -self.view.focal, self.view.high))
+        round_one = ellipsoid(self.view.room((0, 0, 45)), (20, 20, 20), Matrix.Identity(3))
+        self.torso = checks.Solid(Part("torso", "x", (0, 0, 0), *round_one))
+
+    def across(self, name, low, high):
+        """A bar before the torso, up to `high` over its middle."""
+        middle = self.view.room((0, 0, 45))
+        ends = middle + Vector((-40, -40, low)), middle + Vector((40, -30, high))
+        return checks.Solid(Part(name, "x", (0, 0, 0), *block(*ends)))
+
+    def test_an_armpit_is_on_the_torso_under_an_arm_held_out(self):
+        middle = self.view.room((0, 0, 45))
+        for side in (-1, 1):
+            shoulder = middle + Vector((side * 10, 0, 10))
+            pit = armpit(self.torso, shoulder, shoulder + Vector((side * 20, 0, 0)), 3)
+            off = pit - middle
+            self.assertAlmostEqual(off.z, 7, places=3)
+            self.assertAlmostEqual(off.x, side * (20**2 - 7**2) ** 0.5, delta=0.4)
+
+    def test_an_arm_that_never_leaves_the_torso_has_it_at_the_elbow(self):
+        middle = self.view.room((0, 0, 45))
+        pit = armpit(self.torso, middle + Vector((5, 0, 5)), middle + Vector((8, 0, 5)), 3)
+        self.assertAlmostEqual((pit - middle).x, 8, places=3)
+
+    def test_the_outline_says_what_is_before_it_and_from_where_to_where(self):
+        bare = covered(self.view, [self.torso], self.eye, self.torso)
+        self.assertEqual([it["by"] for it in bare], [None])
+        runs = covered(self.view, [self.torso, self.across("arm", 2, 40)], self.eye, self.torso)
+        self.assertEqual([it["by"] for it in runs], ["arm", None, "arm"])
+        middle = self.view.pixel(self.view.room((0, 0, 45)))
+        # (From the top by the picture's right: the bare stretch is the lower half.)
+        self.assertGreater(runs[1]["from"][0], middle[0])
+        self.assertLess(runs[1]["to"][0], middle[0])
+        self.assertGreater(runs[1]["from"][1], middle[1] - 30)
 
 
 class Squash(unittest.TestCase):

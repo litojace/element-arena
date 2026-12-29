@@ -1,0 +1,66 @@
+{
+  "about": "As far as they really get from behind the box: over the lid's back edge, bowing 26, with arms at 1.1.",
+  "place": "doorway",
+  "camera": {
+    "x": 621,
+    "y": 495,
+    "zoom": 4.28
+  },
+  "things": [
+    {
+      "is": "box",
+      "film": [642.33, 561.47],
+      "depth": 219.0,
+      "tilt": [0, 0, 16],
+      "deep": 90,
+      "over": 3,
+      "lid": 12
+    }
+  ],
+  "touches": [
+    ["forearmL", "lid"],
+    ["forearmR", "lid"]
+  ],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 2.146,
+    "neck": {
+      "film": [622, 415.64],
+      "depth": 323.6
+    },
+    "body": {
+      "bow": 25.67
+    },
+    "head": {
+      "bow": 0.58
+    },
+    "paws": {
+      "L": {
+        "on": "lid.top",
+        "at": [-22.19, 100.07],
+        "elbow": [-0.33, -0.2, 1.04]
+      },
+      "R": {
+        "on": "lid.top",
+        "at": [16.2, 94.18],
+        "elbow": [0.33, -0.2, 1.04]
+      }
+    },
+    "feet": {
+      "L": {
+        "body": [-7.3, -0.98, -35.106]
+      },
+      "R": {
+        "body": [7.3, -0.98, -35.106]
+      }
+    },
+    "tail": {
+      "turn": 40,
+      "lift": 0
+    },
+    "squash": {
+      "armL": 1.1,
+      "armR": 1.1
+    }
+  }
+}

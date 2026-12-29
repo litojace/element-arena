@@ -1,0 +1,49 @@
+{
+  "about": "The same with the left mitt 9 further out, under its shoulder: upright, and with arms at their own length.",
+  "place": "doorway",
+  "camera": {
+    "x": 621,
+    "y": 495,
+    "zoom": 4.28
+  },
+  "things": [],
+  "touches": [],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 2.146,
+    "neck": {
+      "film": [622, 419],
+      "depth": 340
+    },
+    "body": {
+      "bow": 0
+    },
+    "head": {
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "film": [600.5, 482.1],
+        "depth": 310.31,
+        "elbow": [-0.69, 0.62, 0.01]
+      },
+      "R": {
+        "film": [656.0, 481.7],
+        "depth": 318.19,
+        "elbow": [0.69, 0.62, 0.01]
+      }
+    },
+    "feet": {
+      "L": {
+        "body": [-7.3, 0, -35.4]
+      },
+      "R": {
+        "body": [7.3, 0, -35.4]
+      }
+    },
+    "tail": {
+      "turn": 40,
+      "lift": 0
+    }
+  }
+}

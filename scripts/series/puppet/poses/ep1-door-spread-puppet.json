@@ -1,0 +1,57 @@
+{
+  "about": "Episode 1, at the door, 21 s into the scene: Voltkit behind the box as the film places it, both arms held out to the sides.",
+  "place": "doorway",
+  "camera": {
+    "x": 621,
+    "y": 495,
+    "zoom": 4.28
+  },
+  "things": [
+    {
+      "is": "box",
+      "film": [642.33, 561.47],
+      "depth": 219.0,
+      "tilt": [0, 0, 16],
+      "deep": 90,
+      "over": 3,
+      "lid": 12
+    }
+  ],
+  "touches": [],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 2.146,
+    "neck": {
+      "film": [622, 419],
+      "depth": 372
+    },
+    "body": {
+      "bow": 0
+    },
+    "head": {
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "body": [-23.4, 0, -16.5],
+        "elbow": [0, 0, -1]
+      },
+      "R": {
+        "body": [23.4, 0, -16.5],
+        "elbow": [0, 0, -1]
+      }
+    },
+    "feet": {
+      "L": {
+        "body": [-7.3, 0, -35.4]
+      },
+      "R": {
+        "body": [7.3, 0, -35.4]
+      }
+    },
+    "tail": {
+      "turn": 40,
+      "lift": 0
+    }
+  }
+}

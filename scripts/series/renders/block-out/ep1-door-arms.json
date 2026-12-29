@@ -1,0 +1,295 @@
+{
+  "about": "Voltkit's arms at episode 1's door, measured on the puppet without a scarf. `film` is the place's drawing units, `pixel` the 1080 by 1920 picture; left and right are the picture's. `wrist` is the middle of the mitt. `covered` runs round the torso from its top by the picture's right: `by` null is where its outline is seen. README.md says what follows from it.",
+  "camera": {
+    "x": 621,
+    "y": 495,
+    "zoom": 4.28
+  },
+  "poses": {
+    "spread": "puppet/poses/ep1-door-spread-puppet.json",
+    "where the film paints the mitts": "puppet/poses/ep1-door-flat-film-puppet.json",
+    "mended": "puppet/poses/ep1-door-flat-mended-puppet.json"
+  },
+  "spread": {
+    "covered": [
+      {
+        "by": null,
+        "from": [610, 765],
+        "to": [618, 771]
+      },
+      {
+        "by": "upperArmR",
+        "from": [618, 771],
+        "to": [659, 829]
+      },
+      {
+        "by": null,
+        "from": [659, 829],
+        "to": [664, 858]
+      },
+      {
+        "by": null,
+        "from": [425, 871],
+        "to": [430, 826]
+      },
+      {
+        "by": "upperArmL",
+        "from": [430, 826],
+        "to": [472, 769]
+      },
+      {
+        "by": null,
+        "from": [472, 769],
+        "to": [481, 764]
+      }
+    ],
+    "left": {
+      "shoulder": {
+        "film": [602.6, 456.6],
+        "pixel": [461, 795]
+      },
+      "elbow": {
+        "film": [587.0, 458.0],
+        "pixel": [395, 802]
+      },
+      "wrist": {
+        "film": [571.8, 454.4],
+        "pixel": [329, 786]
+      },
+      "armpit": {
+        "film": [595.4, 463.6],
+        "pixel": [430, 826]
+      },
+      "bones": {
+        "upper": 84.6,
+        "fore": 103.4,
+        "looks": [1.0, 1.0]
+      }
+    },
+    "right": {
+      "shoulder": {
+        "film": [641.4, 456.6],
+        "pixel": [627, 795]
+      },
+      "elbow": {
+        "film": [657.0, 458.0],
+        "pixel": [694, 802]
+      },
+      "wrist": {
+        "film": [672.2, 454.4],
+        "pixel": [759, 786]
+      },
+      "armpit": {
+        "film": [648.6, 463.6],
+        "pixel": [658, 826]
+      },
+      "bones": {
+        "upper": 84.6,
+        "fore": 103.4,
+        "looks": [1.0, 1.0]
+      }
+    }
+  },
+  "filmed": {
+    "covered": [
+      {
+        "by": null,
+        "from": [619, 762],
+        "to": [620, 763]
+      },
+      {
+        "by": "upperArmR",
+        "from": [620, 763],
+        "to": [660, 829]
+      },
+      {
+        "by": "forearmR",
+        "from": [660, 829],
+        "to": [652, 894]
+      },
+      {
+        "by": null,
+        "from": [557, 957],
+        "to": [556, 958]
+      },
+      {
+        "by": null,
+        "from": [551, 958],
+        "to": [536, 958]
+      },
+      {
+        "by": null,
+        "from": [532, 958],
+        "to": [529, 957]
+      },
+      {
+        "by": "forearmL",
+        "from": [489, 945],
+        "to": [468, 933]
+      },
+      {
+        "by": null,
+        "from": [434, 891],
+        "to": [436, 801]
+      },
+      {
+        "by": "upperArmL",
+        "from": [436, 801],
+        "to": [467, 762]
+      },
+      {
+        "by": null,
+        "from": [467, 762],
+        "to": [470, 760]
+      }
+    ],
+    "left": {
+      "shoulder": {
+        "film": [602.6, 454.9],
+        "pixel": [461, 789]
+      },
+      "elbow": {
+        "film": [603.6, 469.3],
+        "pixel": [466, 850]
+      },
+      "wrist": {
+        "film": [609.6, 485.2],
+        "pixel": [491, 918]
+      },
+      "armpit": {
+        "film": [609.0, 471.2],
+        "pixel": [489, 858]
+      },
+      "bones": {
+        "upper": -3.8,
+        "fore": -20.7,
+        "looks": [0.84, 0.98]
+      }
+    },
+    "right": {
+      "shoulder": {
+        "film": [641.1, 454.9],
+        "pixel": [626, 789]
+      },
+      "elbow": {
+        "film": [648.5, 468.1],
+        "pixel": [658, 845]
+      },
+      "wrist": {
+        "film": [656.0, 481.7],
+        "pixel": [690, 903]
+      },
+      "armpit": {
+        "film": [643.4, 471.9],
+        "pixel": [636, 861]
+      },
+      "bones": {
+        "upper": 29.0,
+        "fore": 29.0,
+        "looks": [0.88, 0.89]
+      }
+    }
+  },
+  "mended": {
+    "covered": [
+      {
+        "by": null,
+        "from": [610, 765],
+        "to": [618, 771]
+      },
+      {
+        "by": "upperArmR",
+        "from": [618, 771],
+        "to": [662, 839]
+      },
+      {
+        "by": "forearmR",
+        "from": [662, 839],
+        "to": [657, 896]
+      },
+      {
+        "by": null,
+        "from": [657, 896],
+        "to": [654, 904]
+      },
+      {
+        "by": null,
+        "from": [551, 971],
+        "to": [537, 971]
+      },
+      {
+        "by": "forearmL",
+        "from": [455, 933],
+        "to": [427, 836]
+      },
+      {
+        "by": "upperArmL",
+        "from": [427, 836],
+        "to": [472, 769]
+      },
+      {
+        "by": null,
+        "from": [472, 769],
+        "to": [481, 764]
+      }
+    ],
+    "left": {
+      "shoulder": {
+        "film": [602.6, 456.6],
+        "pixel": [461, 795]
+      },
+      "elbow": {
+        "film": [597.8, 470.3],
+        "pixel": [441, 854]
+      },
+      "wrist": {
+        "film": [600.5, 482.1],
+        "pixel": [452, 905]
+      },
+      "armpit": {
+        "film": [603.4, 473.1],
+        "pixel": [465, 866]
+      },
+      "bones": {
+        "upper": 19.4,
+        "fore": -12.9,
+        "looks": [0.93, 0.77]
+      }
+    },
+    "right": {
+      "shoulder": {
+        "film": [641.4, 456.6],
+        "pixel": [627, 795]
+      },
+      "elbow": {
+        "film": [651.7, 468.5],
+        "pixel": [671, 846]
+      },
+      "wrist": {
+        "film": [656.0, 481.7],
+        "pixel": [690, 903]
+      },
+      "armpit": {
+        "film": [646.9, 472.9],
+        "pixel": [651, 865]
+      },
+      "bones": {
+        "upper": 40.8,
+        "fore": 18.2,
+        "looks": [1.0, 0.88]
+      }
+    },
+    "visibleArm": {
+      "about": "y, then where the visible upper arm begins and ends across: left arm, right arm",
+      "rows": [
+        [785, [437, 465], [625, 653]],
+        [805, [430, 454], [639, 671]],
+        [825, [422, 452], [648, 687]],
+        [845, [415, 453], [655, 700]],
+        [865, [415, 465], [652, 707]],
+        [885, [419, 476], [655, 713]],
+        [905, [424, 481], [662, 718]]
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "about": "The box's depth left aside: both mitts where the film paints them in the picture, lying before the belly.",
+  "place": "doorway",
+  "camera": {
+    "x": 621,
+    "y": 495,
+    "zoom": 4.28
+  },
+  "things": [],
+  "touches": [],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 2.146,
+    "neck": {
+      "film": [622, 419],
+      "depth": 340
+    },
+    "body": {
+      "bow": 9.3
+    },
+    "head": {
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "film": [609.6, 485.2],
+        "depth": 320.09,
+        "elbow": [-0.53, -0.44, 0.25]
+      },
+      "R": {
+        "film": [656.0, 481.7],
+        "depth": 317.14,
+        "elbow": [0.53, -0.44, 0.25]
+      }
+    },
+    "feet": {
+      "L": {
+        "body": [-7.3, 0, -35.4]
+      },
+      "R": {
+        "body": [7.3, 0, -35.4]
+      }
+    },
+    "tail": {
+      "turn": 40,
+      "lift": 0
+    },
+    "squash": {
+      "armL": 1.1,
+      "armR": 1.1
+    }
+  }
+}
