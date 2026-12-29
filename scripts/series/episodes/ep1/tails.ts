@@ -16,6 +16,10 @@ type Moves = readonly TailMove[];
 const volt = (name: Parameters<typeof tailOf>[1]) => tailOf("voltkit", name);
 /** Fright: bolt upright, close by its own back, in nobody's way. */
 const BOLT_UPRIGHT = { bends: [2, 34, 70, 92, 100] } as const;
+/** Pyranda's: as high as its flame can go and be clear of his own head. */
+const FLAME_UP = { bends: [2, 20, 46, 70, 88] } as const;
+/** The same where the picture ends close behind him. */
+const FLAME_IN = { bends: [2, 27, 58, 81, 94] } as const;
 const pyra = (name: Parameters<typeof tailOf>[1]) => tailOf("pyranda", name);
 
 export const COLD_OPEN_TAILS = {
@@ -24,7 +28,7 @@ export const COLD_OPEN_TAILS = {
   voltkit: [
     { at: 0, pose: OFF_THE_LETTERS },
     { at: COLD.knock, pose: { bends: [-20, -34, -44, -40, -26] }, over: 0.12 },
-    { at: COLD.knock + 0.2, pose: volt("streams"), over: 0.25, whips: 18 },
+    { at: COLD.knock + 0.16, pose: volt("streams"), over: 0.4, whips: 14 },
   ],
 } as const satisfies Record<string, Moves>;
 
@@ -39,7 +43,7 @@ export const SLOW_DAY_TAILS = {
   /** Lower the more he owns up; pulled in behind his back before he ducks. */
   pyranda: [
     { at: 0, pose: pyra("rests") },
-    { at: SLOW.thunder, pose: BOLT_UPRIGHT, over: 0.18, whips: 12 },
+    { at: SLOW.thunder, pose: FLAME_UP, over: 0.18, whips: 12 },
     { at: SLOW.asks + 0.4, pose: { bends: [-18, -4, 14, 46, 80] }, over: 0.7 },
     {
       at: SLOW.sinks - 0.35,
@@ -63,11 +67,11 @@ export const DOOR_TAILS = {
   ],
   /** He comes up to it with it low, and at what he reads it is stiff. */
   pyranda: [
-    { at: 0, pose: { bends: [-10, 14, 46, 80, 100] } },
-    { at: AT_DOOR.toLabel + 0.1, pose: BOLT_UPRIGHT, over: 0.6, whips: 6 },
+    { at: 0, pose: { bends: [-10, 13, 43, 75, 95] } },
+    { at: AT_DOOR.toLabel + 0.1, pose: FLAME_IN, over: 0.6, whips: 6 },
     {
       at: AT_DOOR.toTen,
-      pose: { bends: [-10, 6, 28, 62, 88] },
+      pose: { bends: [-10, 5, 26, 59, 85] },
       over: 0,
     },
   ],
@@ -76,13 +80,13 @@ export const DOOR_TAILS = {
 export const FIRST_KNOCK_TAILS = {
   voltkit: [
     { at: 0, pose: volt("rests") },
-    { at: BEATS.knock, pose: BOLT_UPRIGHT, over: 0.14, whips: 16 },
+    { at: BEATS.knock, pose: BOLT_UPRIGHT, over: 0.2, whips: 16 },
   ],
   /** Lower with every word; at the knock it is up. */
   pyranda: [
-    { at: -2, pose: { bends: [-10, 14, 46, 80, 100] } },
+    { at: -2, pose: { bends: [-10, 13, 43, 75, 95] } },
     { at: 7.7, pose: { bends: [-16, 0, 28, 74, 106] }, over: 1 },
-    { at: BEATS.knock + 0.03, pose: BOLT_UPRIGHT, over: 0.14, whips: 16 },
+    { at: BEATS.knock + 0.03, pose: FLAME_IN, over: 0.2, whips: 16 },
   ],
 } as const satisfies Record<string, Moves>;
 
@@ -101,13 +105,13 @@ export const ON_THE_ROAD_TAILS = {
     { at: ROAD.turns, pose: { bends: [4, 26, 62, 84, 96] }, whips: 10 },
     { at: ROAD.trip, pose: { bends: [16, 40, 66, 84, 96] }, over: 0.14 },
     { at: ROAD.flies + 0.3, pose: volt("streams"), over: 0.25 },
-    { at: ROAD.flies + 0.56, pose: volt("rests"), whips: 26 },
+    { at: ROAD.flies + 0.7, pose: volt("rests"), over: 0.3, whips: 26 },
   ],
   /** When he stops dead it goes on, up; then it is down. */
   pyranda: (stops: number, seeks: number): Moves => [
     { at: 0, pose: pyra("streams") },
     { at: ROAD.sees, pose: pyra("counters") },
-    { at: stops - 0.1, pose: BOLT_UPRIGHT, over: 0.18, whips: 20 },
+    { at: stops - 0.1, pose: FLAME_UP, over: 0.18, whips: 20 },
     { at: seeks, pose: pyra("low"), over: 0.8 },
   ],
 } as const;
@@ -123,7 +127,7 @@ export const SLOTH_TIME_TAILS = {
       whips: 16,
     },
     { at: SLOTH.here + 0.5, pose: volt("rests"), over: 0.6 },
-    { at: SLOTH.knock, pose: BOLT_UPRIGHT, over: 0.14, whips: 14 },
+    { at: SLOTH.knock, pose: BOLT_UPRIGHT, over: 0.2, whips: 14 },
     { at: SLOTH.boasts - 0.3, pose: volt("rests"), over: 0.5, whips: 8 },
   ],
   /** Up as he bends down with the bag; low on the road while he kneels. */
@@ -131,7 +135,7 @@ export const SLOTH_TIME_TAILS = {
     { at: 0, pose: pyra("streams") },
     { at: puts, pose: { bends: [6, 22, 42, 66, 86] }, over: 0.3, whips: 10 },
     { at: kneels, pose: pyra("low"), over: 0.5 },
-    { at: SLOTH.knock + 0.03, pose: BOLT_UPRIGHT, over: 0.14, whips: 16 },
+    { at: SLOTH.knock + 0.03, pose: FLAME_UP, over: 0.2, whips: 16 },
     { at: SLOTH.relief + 0.1, pose: pyra("rests"), over: 0.9 },
   ],
 } as const;
@@ -157,8 +161,8 @@ export const NINE_TAILS = {
   ],
   /** It goes up as he hops back. */
   pyranda: [
-    { at: 0, pose: pyra("rests") },
-    { at: NINE.wakes + 0.1, pose: BOLT_UPRIGHT, over: 0.25, whips: 12 },
+    { at: 0, pose: FLAME_IN },
+    { at: NINE.wakes + 0.1, pose: FLAME_UP, over: 0.25, whips: 12 },
     { at: NINE.answers, pose: pyra("rests"), over: 0.9 },
   ],
 } as const satisfies Record<string, Moves>;

@@ -1,5 +1,6 @@
 /** What a posed tail must not do (HANDOVER.md, "Tails"). */
 import type { Ground, Station } from "./tail-chain";
+import type { DrawnTail } from "./tails";
 
 /** Something solid near it, in the chain's own units. */
 export interface Thing {
@@ -72,4 +73,14 @@ export function tailFaults(
   );
   if (tight > 1) faults.push(`folded over itself ${tight.toFixed(2)} times`);
   return faults;
+}
+
+/** One tail in a frame of a film. A flame must be clear of its own body; a bead
+ *  may go behind it. */
+export function tailSeen({ who, facing, rest, chain, ground, lit }: DrawnTail) {
+  const { x, y } = chain[chain.length - 1];
+  return {
+    ...{ who, facing, tip: { x, y } },
+    faults: tailFaults(rest, chain, ground, [], lit && who !== "voltkit"),
+  };
 }

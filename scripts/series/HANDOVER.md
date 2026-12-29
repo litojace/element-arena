@@ -416,6 +416,16 @@ The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý
 one that is down drifts more than 5% of its owner's height, when a walk leaves
 the ground, or when a run never does.
 
+### The scarf (the owner, 28 Dec, every episode)
+
+- **Under the chin, always.** The rig draws it over the head; the film lays the
+  head over it again (`engine/chin.ts`).
+- **From the side, over a near arm that is raised** before its chest
+  (`raisedUnderBand`, `drawUnderScarf`): no shoulder shows, and no edge cuts that
+  arm thin. Keep the upper arm near 44 for a push, so that the arm shows below
+  the band. One that hangs still lies over the scarf's end.
+- `check-build.mts` has a rule for each; both were seen to fail without them.
+
 ### Tails (28 Dec, every episode)
 
 A tail is flexible (owner, 28 Dec): it moves a little, and each action bends it

@@ -12,6 +12,7 @@ import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
+import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
 
 /** Pages looking side by side: no more, the machine is shared. */
@@ -27,19 +28,7 @@ const waiting = stretchesOf(
   Math.round(from * FPS),
   Math.round(to * FPS),
 );
-/** One end that shows, from one frame to another without a break. */
-interface Shown {
-  name: string;
-  from: number;
-  to: number;
-  most: { t: number; shows: number; inPicture: number };
-}
-const seen: {
-  frame: number;
-  name: string;
-  shows: number;
-  inPicture: number;
-}[] = [];
+const seen: Seen[] = [];
 let ends = 0;
 const look = () =>
   withFilmPage(async (page) => {
@@ -53,36 +42,19 @@ const look = () =>
         for (const { who, part, shows, inPicture } of marked)
           if (shows > TOUCHES)
             seen.push({
-              ...{ frame: frames[i], name: `${who}'s ${part}` },
-              ...{ shows, inPicture },
+              ...{ frame: frames[i], much: shows },
+              name: `the end of ${who}'s ${part} shows`,
+              what: `${shows} of ${inPicture} spots`,
             });
       }
     }
   });
 await withServer(() => Promise.all(Array.from({ length: PAGES }, look)));
 
-const stretches: Shown[] = [],
-  open = new Map<string, Shown>();
-for (const { frame, name, shows, inPicture } of seen.sort(
-  (a, b) => a.frame - b.frame,
-)) {
-  const last = open.get(name),
-    most = { t: frame / FPS, shows, inPicture };
-  if (last && frame - last.to <= 1) {
-    last.to = frame;
-    if (shows > last.most.shows) last.most = most;
-    continue;
-  }
-  const begun = { name, from: frame, to: frame, most };
-  open.set(name, begun);
-  stretches.push(begun);
-}
-for (const { name, from, to, most } of stretches)
-  console.log(
-    `BROKEN ${(from / FPS).toFixed(2)} to ${(to / FPS).toFixed(2)} s: the end of ${name} shows, most at ${most.t.toFixed(2)} s (${most.shows} of ${most.inPicture} spots)`,
-  );
+const spells = spellsOf(seen);
+for (const it of spells) console.log(spellTold(it));
 console.log(
-  `${ends} ends looked at, ${stretches.length} stretches with one that shows`,
+  `${ends} ends looked at, ${spells.length} stretches with one that shows`,
 );
 if (!ends) throw new Error("No end was marked: the check saw nothing");
-if (stretches.length) process.exitCode = 1;
+if (spells.length) process.exitCode = 1;

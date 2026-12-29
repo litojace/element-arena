@@ -30,6 +30,7 @@ import { shadeGround } from "./ground-shade";
 import { drawHeld, hugged } from "./holding";
 import { layArm } from "./lay-arm";
 import { bendLeg, legsOf } from "./legs";
+import { armOverScarf, scarfOverChin } from "./measure-scarf";
 import { wearsScarf } from "./past-the-shoulder";
 import type { Armed } from "./resting";
 import { shoulderOn } from "./shoulder";
@@ -38,6 +39,8 @@ import type { Studio } from "./studio";
 
 export interface ArmSeen {
   arm: string;
+  /** Raised, spots of it over the scarf. */
+  overScarf: number;
   /** How far its root is from its shoulder's joint, in rig units. */
   offJoint: number;
   /** From the front: how much of its breadth at the elbow is outside the
@@ -65,6 +68,8 @@ export interface BuildSeen {
   arms: ArmSeen[];
   /** Spots where its scarf lies over the bag it hugs. */
   scarfOverBag: number;
+  /** Spots where that scarf covers its chin. */
+  scarfOverChin: number;
   legs: LegsSeen;
   /** One off the ground: how far its shadow is from the floor under it, in rig
    *  units, and how wide, against its own when it stands. */
@@ -223,6 +228,7 @@ export async function measureBuild(
     );
     const it: BuildSeen = {
       ...{ who: p.id, facing, x: p.x / size, arms: [], scarfOverBag: 0 },
+      scarfOverChin: 0,
       legs: legsSeen(studio, p),
       shadow:
         p.shadow && (p.rise ?? 0) > IN_AIR ? shadowOf(studio, p) : undefined,
@@ -243,6 +249,7 @@ export async function measureBuild(
       head = partOf(p, "head"),
       bag = p.holds && picture(p, drawsBag),
       scarf = wearsScarf(p.id as Armed) ? partOf(p, "scarf") : undefined;
+    it.scarfOverChin = scarfOverChin(studio, p, whole);
     const middle = placeOf(studio, p, figures.torso(p.id).bottom).x;
     /** What of its own may lie over a far arm that lies over nothing. */
     const nearer = fromUs
@@ -265,6 +272,7 @@ export async function measureBuild(
         );
       it.arms.push({
         arm: pose.arm,
+        overScarf: armOverScarf(studio, p, { pose, alone, whole }),
         offJoint: Math.hypot(arm.from.x - joint.x, arm.from.y - joint.y) / size,
         elbowOut: fromUs ? elbowOut(arm, torso) : undefined,
         sideLine: fromUs

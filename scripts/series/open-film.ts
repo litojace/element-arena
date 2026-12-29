@@ -115,6 +115,15 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, who: await film.steps(t) });
         return seen;
       }, times),
+    /** What each tail that bends does wrong, at each of `times`. */
+    tails: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; tails: Awaited<ReturnType<Film["tails"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, tails: await film.tails(t) });
+        return seen;
+      }, times),
     /** How everybody is built, at each of `times`. */
     build: (times: number[]) =>
       page.evaluate(async (times) => {

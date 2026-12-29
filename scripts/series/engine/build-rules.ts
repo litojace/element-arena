@@ -12,6 +12,8 @@ export type Rule =
   | "no arm over a face"
   | "far arm behind its body"
   | "bag over the scarf"
+  | "chin over the scarf"
+  | "raised arm under the scarf"
   | "hips level"
   | "soles flat"
   | "shadow on the floor"
@@ -21,6 +23,13 @@ export interface Broken {
   /** Whose, and which limb, and what was measured. */
   what: string;
 }
+
+/** What a rule says of a scarf over its wearer's chin, if it is. */
+export const chinFault = (spots: number) =>
+  spots > TOUCHES ? `${spots} spots of the scarf over its chin` : undefined;
+
+export const raisedArmFault = (spots: number) =>
+  spots ? `${spots} spots of its raised arm over the scarf` : undefined;
 
 /** In rig units: a joint is one spot. */
 const OFF_JOINT = 0.6;
@@ -59,6 +68,8 @@ function brokenByArm(who: string, it: ArmSeen): Broken[] {
     );
   if (it.overFace > TOUCHES)
     tell("no arm over a face", `${it.overFace} spots over the head`);
+  const raised = raisedArmFault(it.overScarf);
+  if (raised) tell("raised arm under the scarf", raised);
   if (it.overBody > TOUCHES)
     tell("far arm behind its body", `${it.overBody} spots over the torso`);
   return broken;
@@ -73,12 +84,14 @@ function leansOn(seen: BuildSeen, before: BuildSeen | undefined) {
 }
 /** `before` is the same body a moment ago, in the same shot. */
 export function brokenRules(seen: BuildSeen, before?: BuildSeen): Broken[] {
-  const { who, arms, scarfOverBag, legs, shadow, lean } = seen,
+  const { who, arms, scarfOverBag, scarfOverChin, legs, shadow, lean } = seen,
     broken = arms.flatMap((arm) => brokenByArm(who, arm)),
     tell = (rule: Rule, what: string) =>
       void broken.push({ rule, what: `${who}: ${what}` });
   if (scarfOverBag > TOUCHES)
     tell("bag over the scarf", `${scarfOverBag} spots of the scarf over it`);
+  const chin = chinFault(scarfOverChin);
+  if (chin) tell("chin over the scarf", chin);
   if ((legs.hipsApart ?? 0) > HIPS_APART)
     tell("hips level", `${legs.hipsApart!.toFixed(1)} apart`);
   for (const sole of legs.soles)

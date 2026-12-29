@@ -26,6 +26,7 @@ export const tailSide = (facing: Facing) =>
 /** One whole tail as it was drawn, for check-tails.mts. */
 export interface DrawnTail {
   who: CharacterId;
+  facing: Facing;
   rest: readonly Station[];
   chain: readonly Station[];
   ground: Ground;
@@ -160,7 +161,7 @@ export async function createTails(
       drawTip(studio, art, chain, pose, "end");
     });
     drawn.push({
-      ...{ who: on.id, rest, chain, ground },
+      ...{ who: on.id, facing, rest, chain, ground },
       lit: facing !== "up",
     });
   }

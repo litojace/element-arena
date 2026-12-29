@@ -1,4 +1,5 @@
 /** Voltkit over the lid, an expert: until the box knocks it off its feet. */
+import { drawnOut } from "../../engine/give";
 import { movedTail } from "../../engine/tail-moves";
 import { swaying } from "../../engine/tail-poses";
 import { COLD_OPEN_TAILS } from "./tails";
@@ -70,6 +71,8 @@ function flung(t: number): Placed {
     y: 534 - 312 * k + 130 * k * k,
     tall: tallAt(578),
     turn: 0.1 + 2.9 * k,
+    // (They were on the lid just now, and are the last to leave it.)
+    turned: { ears: 0.6 * (1 - ease(t, COLD.knock + 0.02, COLD.knock + 0.1)) },
     legs: hangingLegs(flails(t)),
     arms: both(flungOut(flails(t)), flungOut(-flails(t))),
     tail: movedTail(COLD_OPEN_TAILS.voltkit, t),
@@ -94,6 +97,7 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
     s.shut(blinks(t, [0.62, 1.95]));
     if (t < COLD.knock) return;
     alive(s, t, 4, 0.5);
+    drawnOut(s, t, { from: COLD.knock, to: COLD.knock + 0.14, by: 0.15 });
   },
 });
 
