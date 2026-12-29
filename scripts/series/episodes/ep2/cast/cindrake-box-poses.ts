@@ -82,14 +82,12 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
       legs: DRIVING,
       // (A barrow: its far edge scrapes along, both paws lift the near one.
       //  Its head is back, so that the whole number is seen.)
-      box: { x: -49.5, up: 0, tip: -4, on: "far" },
+      box: { x: -50, up: 0, tip: -1.5, on: "far" },
       ...{ flame: 1.2, tail: TAILS.streams },
       act(s) {
         leansBack(s, -17);
         bows(s, -36);
         s.move(-3.5, 0.2);
-        s.p.head.x += 1.6;
-        s.p.head.y -= 1.8;
       },
     },
   },
