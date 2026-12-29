@@ -36,7 +36,6 @@ import {
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, type FaceTable } from "./faces";
 import { withClosedPaws } from "./closed-paws";
-import { withBracersBehind } from "./bracers-behind";
 import { withRootedWings } from "./rooted-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
@@ -75,7 +74,7 @@ const VIEWS = ["down", "left", "right"] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms. */
 const filmParts = (id: CharacterId): RigAsset[] => [
-  ...[withClosedPaws, withRootedWings, withBracersBehind].reduce(
+  ...[withClosedPaws, withRootedWings].reduce(
     (parts: readonly RigAsset[], change) => change(parts),
     rigAssets(id, null),
   ),

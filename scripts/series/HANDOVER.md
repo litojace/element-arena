@@ -455,6 +455,13 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
 - `check-tails.mts` holds every shared pose to this, for all three from every
   side. A scene's own tails: `tailFaults` on what `studio.tails.drawn` lists.
 
+- **From behind** a tail may start on the back itself, as Cindrake's does
+  (its approved back, from `claude/cindrake-back`). `behind` in
+  `engine/tail-art.ts` has the middle of that drawing and how much of it lies
+  still on the body: that share is laid down as drawn, with its shade and the
+  ends of its outline, and only the rest bends. Voltkit's and Pyranda's are
+  being redrawn the same way: until then theirs start at the hip, as before.
+
 ### Asleep (28 Dec, every episode)
 
 The owner found the lying Voltkit wrong for the camera ("tư thế ngủ của

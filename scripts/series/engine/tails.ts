@@ -6,7 +6,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
-import { put } from "./paint";
+import { put, type Picture } from "./paint";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { paintTails } from "./tail-art";
@@ -30,6 +30,17 @@ export interface DrawnTail {
   ground: Ground;
   /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit: boolean;
+}
+/** Only what comes before a place along it, on that side of a line across. */
+function clipBefore(c: CanvasRenderingContext2D, { x, y, heading }: Station) {
+  const FAR = 200;
+  c.translate(x, y);
+  c.rotate((-heading * Math.PI) / 180);
+  c.beginPath();
+  c.rect(-FAR, -FAR, FAR, 2 * FAR);
+  c.rotate((heading * Math.PI) / 180);
+  c.translate(-x, -y);
+  c.clip();
 }
 /** So near what it lies on, in art units, it leaves its shadow there. */
 const TOUCHES = 3;
@@ -56,9 +67,13 @@ export async function createTails(
   function held(studio: Studio, p: Placed, pose: TailPose) {
     const { figures } = studio,
       facing = figures.facing(p.id),
-      { rest } = artOf(p.id, facing),
-      root = figures.joint(p.id, "tail"),
+      { rest, fromJoint, still } = artOf(p.id, facing),
+      joint = figures.joint(p.id, "tail"),
       side = tailSide(facing),
+      root = {
+        x: joint.x + fromJoint.x * BODY_ART_IN_RIG * side,
+        y: joint.y + fromJoint.y * BODY_ART_IN_RIG,
+      },
       ground: Ground = {
         under: (GROUND + (p.rise ?? 0) - root.y) / BODY_ART_IN_RIG,
         ends:
@@ -66,7 +81,13 @@ export async function createTails(
             ? undefined
             : (pose.edge - root.x * side) / BODY_ART_IN_RIG,
       };
-    return { rest, root, side, ground, chain: posed(rest, pose, ground) };
+    return {
+      rest,
+      root,
+      side,
+      ground,
+      chain: posed(rest, pose, ground, still),
+    };
   }
   /** The pen at its root, in art units, the tail to the right. */
   function atRoot(
@@ -129,12 +150,34 @@ export async function createTails(
       const art = artOf(p.id, studio.figures.facing(p.id)),
         at = held(studio, p, pose),
         { rest, chain, ground } = at;
+      const asDrawn = (picture?: Picture) => {
+        if (!picture) return;
+        const { c } = studio;
+        c.save();
+        c.translate(-art.root.x, -art.root.y);
+        put(c, picture);
+        c.restore();
+      };
       atRoot(studio, p, at, () => {
+        asDrawn(art.join?.under);
         drawContact(studio, chain, ground);
         // (A light round a bead is behind it, one round a flame before the
         //  tail: over it, both would only pale it a little.)
         drawTip(studio, art, chain, pose, "glow");
-        bend(studio.c, art.length, art.root, rest, chain);
+        // (What stays as drawn turns too tight for a strip: it is laid down as
+        //  it is, and the strip goes on from there.)
+        const from = Math.round(art.still * (chain.length - 1));
+        if (from) {
+          studio.c.save();
+          clipBefore(studio.c, chain[from]);
+          asDrawn(art.length);
+          studio.c.restore();
+        }
+        bend(
+          ...([studio.c, art.length, art.root] as const),
+          ...([rest.slice(from), chain.slice(from)] as const),
+        );
+        asDrawn(art.join?.over);
         drawTip(studio, art, chain, pose, "end");
       });
       drawn.push({

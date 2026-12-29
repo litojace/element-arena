@@ -63,11 +63,12 @@ export function tailFaults(
   const [tip] = chain.slice(-1);
   if (lit && tip.x < FIRE_CLEAR)
     faults.push(`its light ${(FIRE_CLEAR - tip.x).toFixed(1)} behind its body`);
-  // Bent tighter than half its thickness, its inner side folds over.
+  // Bent tighter than half its thickness, its inner side folds over. (Where it
+  // is as drawn, the drawing has seen to that.)
   const tight = Math.max(
     ...chain.slice(1).map(({ heading, half }, i) => {
       const turn = Math.abs(heading - chain[i].heading) / DEGREES;
-      return (half * turn) / step;
+      return heading === rest[i + 1].heading ? 0 : (half * turn) / step;
     }),
   );
   if (tight > 1) faults.push(`folded over itself ${tight.toFixed(2)} times`);

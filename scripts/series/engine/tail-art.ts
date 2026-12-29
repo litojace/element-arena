@@ -16,12 +16,28 @@ import { chainOf, type Spine, type Station } from "./tail-chain";
 interface Tailed {
   front: Spine;
   side: Spine;
+  /** From behind, where it isn't the front's mirrored: it starts on the back
+   *  itself, so its first stretch lies there, always as it is drawn. */
+  behind?: { spine: Spine; still: number };
   /** What is at its tip: fire stands upright whichever way the tail goes, a
    *  bead turns with it. */
   tip: "fire" | "bead";
 }
+/** The middle of its tail from behind (cindrake-tail-behind.ts, MIDDLE). */
+const CINDRAKE_BEHIND: Spine = [
+  [100, 149, 10],
+  [102, 158, 12],
+  [115, 163.2, 12],
+  [137, 163.4, 12],
+  [153, 160, 11.5],
+  [168, 149, 9],
+  [172, 137, 5.6],
+];
 const TAILED: Partial<Record<CharacterId, Tailed>> = {
-  cindrake: { front: CINDRAKE_TAIL, side: CINDRAKE_TAIL, tip: "fire" },
+  cindrake: {
+    ...{ front: CINDRAKE_TAIL, side: CINDRAKE_TAIL, tip: "fire" },
+    behind: { spine: CINDRAKE_BEHIND, still: 0.3 },
+  },
   voltkit: { front: VOLTKIT_TAIL, side: VOLTKIT_TAIL, tip: "bead" },
   pyranda: { ...PYRANDA_TAIL, tip: "fire" },
 };
@@ -30,6 +46,13 @@ export interface TailArt {
   /** As it is drawn, about its root. */
   rest: readonly Station[];
   root: { x: number; y: number };
+  /** Its root from the joint the rig has for it, in art units. */
+  fromJoint: { x: number; y: number };
+  /** The share of it that never moves, from the root. */
+  still: number;
+  /** What joins it to the back it lies on: its shade there, under it, and
+   *  where its outline runs out, over it. */
+  join?: { under: Picture; over: Picture };
   /** Each in the body's own art units, the tail on the right. */
   length: Picture;
   glow: Picture;
@@ -38,7 +61,7 @@ export interface TailArt {
 /** Pixels an art unit: fine enough for a figure 1100 pixels tall. */
 const DENSE = 6;
 /** The room round the drawing, in art units. */
-const ROOM = { x: 90, y: 70, w: 125, h: 120 } as const;
+const ROOM = { x: 76, y: 70, w: 139, h: 120 } as const;
 /** The body's own art units in the finished picture's. */
 const UNFRAME = (() => {
   const [x0, y0] = framed(0, 0),
@@ -48,7 +71,7 @@ const UNFRAME = (() => {
 })();
 
 /** A drawing's pieces: what comes before its length, that, and the rest. */
-function takenApart(key: string, drawing: string) {
+function takenApart(key: string, drawing: string, joins: boolean) {
   const svg = new DOMParser().parseFromString(drawing, "image/svg+xml"),
     shade = svg.querySelector("g[clip-path]"),
     group = shade?.parentElement;
@@ -60,7 +83,9 @@ function takenApart(key: string, drawing: string) {
       it.getAttribute("stroke") === "none" &&
       !!it.getAttribute("fill")?.startsWith("url("),
     length = all.slice(at - 1, at + 2),
-    others = all.filter((it) => !length.includes(it));
+    others = all.filter((it) => !length.includes(it)),
+    // (Those that are drawn before the light at its tip.)
+    joining = joins ? others.slice(0, others.findIndex(isLight)) : [];
   const only = (wanted: readonly Element[]) => {
     for (const it of all) it.toggleAttribute("data-out", !wanted.includes(it));
     const copy = svg.documentElement.cloneNode(true) as Element;
@@ -70,21 +95,24 @@ function takenApart(key: string, drawing: string) {
   return {
     length: only(length),
     glow: only(others.filter(isLight)),
-    end: only(others.filter((it) => !isLight(it))),
+    end: only(others.filter((it) => !isLight(it) && !joining.includes(it))),
+    under: only(joining.filter((it) => all.indexOf(it) < at)),
+    over: only(joining.filter((it) => all.indexOf(it) > at)),
   };
 }
 async function paintTail(
   id: CharacterId,
   facing: Facing,
-  { front, side, tip }: Tailed,
+  { front, side, behind, tip }: Tailed,
 ): Promise<TailArt> {
   // (To the right is the left's, mirrored by the game.)
   const view = facing === "right" ? "left" : facing,
     key = rigKey(id, view, "tail"),
     asset = rigAssets(id, null).find((it) => it.key === key);
   if (!asset) throw new Error(`${key}: the game has no such tail`);
-  const spine = view === "left" ? side : front,
-    parts = takenApart(key, drawingOf(asset)),
+  const fromBack = view === "up" ? behind : undefined,
+    spine = fromBack?.spine ?? (view === "left" ? side : front),
+    parts = takenApart(key, drawingOf(asset), !!fromBack),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
       return rasterize(
@@ -98,6 +126,14 @@ async function paintTail(
     tip,
     rest: chainOf(spine),
     root: { x: spine[0][0], y: spine[0][1] },
+    fromJoint: fromBack
+      ? { x: spine[0][0] - front[0][0], y: spine[0][1] - front[0][1] }
+      : { x: 0, y: 0 },
+    still: fromBack?.still ?? 0,
+    join: fromBack && {
+      under: await paint("shade on its back", parts.under),
+      over: await paint("ends on its back", parts.over),
+    },
     length: await paint("length", parts.length),
     glow: await paint("glow", parts.glow),
     end: await paint("tip", parts.end),

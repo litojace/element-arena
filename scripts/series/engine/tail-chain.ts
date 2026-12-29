@@ -4,6 +4,7 @@
  * from the root, x away from the body and y down; headings in degrees, 0
  * straight away from the body, 90 up.
  */
+import { ease } from "./time";
 import { alongSpine } from "../../../apps/client/src/champion-redesign/kit";
 
 export type Spine = readonly (readonly [x: number, y: number, half: number])[];
@@ -100,14 +101,26 @@ function laid(rest: readonly Station[], headings: readonly number[]) {
  *  the deep one and evened out over them, so that it bends and never folds. */
 const GIVES = { times: 60, degrees: 1.1, along: 12 } as const;
 
+/** Past a root that stays as drawn it comes free over so much of its length. */
+const FREES = 0.25;
+
 /** The same tail held as `pose` says. What would go through the ground lies
  *  along it instead. */
 export function posed(
   rest: readonly Station[],
   { bends }: Pick<TailPose, "bends">,
   ground?: Ground,
+  /** This share of it, from the root, stays as it is drawn: it lies on the
+   *  body there. */
+  still = 0,
 ): Station[] {
-  const told = rest.map((_, i) => between(bends, i / LINKS)),
+  const free = rest.map((_, i) =>
+      still ? ease(i / LINKS, still, still + FREES) : 1,
+    ),
+    told = rest.map(
+      ({ heading }, i) =>
+        heading + (between(bends, i / LINKS) - heading) * free[i],
+    ),
     lifted = told.map(() => 0);
   let chain = laid(rest, told);
   if (!ground) return chain;
@@ -127,7 +140,7 @@ export function posed(
     });
     chain = laid(
       rest,
-      told.map((it, i) => it + lifted[i]),
+      told.map((it, i) => it + lifted[i] * free[i]),
     );
   }
   return chain;
