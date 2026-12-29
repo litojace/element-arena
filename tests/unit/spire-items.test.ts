@@ -16,7 +16,7 @@ import {
 } from "../../packages/shared/src/spire-items";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { setLocale } from "../../apps/client/src/i18n";
-import { spirePrizes } from "../../apps/client/src/spire-prizes";
+import { spirePrizes } from "../../apps/client/src/spire/prizes";
 
 const drawnAll = SPIRE_ITEMS.map((i) => ({ ...i, drawn: true }));
 

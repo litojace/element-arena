@@ -1,5 +1,5 @@
 /** The end of a climb: held, cleared, a zone conquered, or the summit. */
-import { spirePrizes } from "../../spire-prizes";
+import { spirePrizes } from "../../spire/prizes";
 import type { Snapshot } from "@arena/shared";
 import {
   SPIRE_BUILT_TOP,

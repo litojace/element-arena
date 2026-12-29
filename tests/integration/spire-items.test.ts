@@ -1,6 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { friendsSchema } from "../../packages/shared/src/accounts";
 import { SPIRE_ITEMS } from "../../packages/shared/src/spire-items";
 
 // The Spire's own prizes (migration 20261230090000): closed until their art
@@ -179,4 +180,25 @@ it("keeps players and the game server away from the giving", async () => {
     db.query("update public.arena_spire_items set open = true"),
   ).rejects.toThrow("permission denied");
   await db.exec("reset role");
+});
+
+it("tells a friend the highest floor you climbed, and only a friend", async () => {
+  const friends = async (player: string) => {
+    await db.exec(
+      `select set_config('request.jwt.claim.sub','${player}',false);set role authenticated;`,
+    );
+    const list = await one<{ friends: unknown[] }>(
+      "select public.arena_friends() as v",
+    );
+    await db.exec("reset role");
+    // What the game server lets through to the app.
+    return friendsSchema.parse(list).friends;
+  };
+  expect(await friends(below)).toEqual([]);
+  await db.query(
+    "insert into public.arena_friendships(a,b) values(least($1::uuid,$2::uuid),greatest($1::uuid,$2::uuid))",
+    [below, party],
+  );
+  expect(await friends(below)).toMatchObject([{ id: party, spireFloor: 20 }]);
+  expect(await friends(party)).toMatchObject([{ id: below, spireFloor: 9 }]);
 });

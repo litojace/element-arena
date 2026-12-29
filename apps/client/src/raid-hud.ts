@@ -28,7 +28,7 @@ import {
   tryMarkLabel,
   tryState,
   type TryState,
-} from "./spire-second-try";
+} from "./spire/second-try";
 import { keeperCount, keeperCue, keeperTitle } from "./story/keeper-phase";
 import { stageLabel } from "./story/stage-label";
 import {

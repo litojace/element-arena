@@ -7,13 +7,13 @@ import type { Snapshot } from "@arena/shared";
 import {
   startingAgain,
   type SpireSecondTry,
-} from "../../../packages/shared/src/spire-second-try";
-import { SPIRE_FLOORS } from "../../../packages/shared/src/spire";
-import { t } from "./i18n";
-import { menuIcon } from "./menu-icons";
-import { LIVE_COUNTDOWN } from "./overlay";
-import { floorName } from "./spire-climb";
-import { secondTryTicket, ticketMark } from "./spire-ticket-art";
+} from "../../../../packages/shared/src/spire-second-try";
+import { SPIRE_FLOORS } from "../../../../packages/shared/src/spire";
+import { t } from "../i18n";
+import { menuIcon } from "../menu-icons";
+import { LIVE_COUNTDOWN } from "../overlay";
+import { floorName } from "../spire-climb";
+import { secondTryTicket, ticketMark } from "./ticket-art";
 
 type Climb = NonNullable<NonNullable<Snapshot["raid"]>["spire"]>;
 

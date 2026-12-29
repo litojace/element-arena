@@ -4,6 +4,7 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "La Spire",
+  "spire.badge": "Piso más alto de la Spire: {floor}",
   "spire.kicker": "La Spire · Piso {floor}",
   "spire.floorTitle": "Piso {floor} · {name}",
   "spire.solo": "Solo",

@@ -26,6 +26,7 @@
  */
 export const spire = {
   "spire.name": "The Spire",
+  "spire.badge": "Highest Spire floor: {floor}",
   "spire.kicker": "The Spire · Floor {floor}",
   "spire.floorTitle": "Floor {floor} · {name}",
   "spire.solo": "Solo",

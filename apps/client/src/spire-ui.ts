@@ -34,7 +34,7 @@ import { attackName, attackSummary } from "./raid-words";
 import { foughtAlone, soloRevives } from "./raid-solo";
 import { LIVE_COUNTDOWN, LIVE_NUMBER, LIVE_SECONDS } from "./overlay";
 import { spireBlessingIcon } from "./spire-art";
-import { secondTryCountdown, secondTryRule } from "./spire-second-try";
+import { secondTryCountdown, secondTryRule } from "./spire/second-try";
 import { actions } from "./ui/components";
 import "./spire-battle.css";
 

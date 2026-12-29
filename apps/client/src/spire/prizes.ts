@@ -5,10 +5,10 @@
 import {
   drawnSpireItems,
   type SpireItem,
-} from "../../../packages/shared/src/spire-items";
-import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
-import { cosmeticName } from "./cosmetic-names";
-import { t } from "./i18n";
+} from "../../../../packages/shared/src/spire-items";
+import { cosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
+import { cosmeticName } from "../cosmetic-names";
+import { t } from "../i18n";
 
 export interface SpirePrizeLine {
   id: string;

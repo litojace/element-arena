@@ -68,6 +68,7 @@ import { historyMarkup, type HistoryState } from "./match-history-view";
 import { t } from "../i18n";
 import { itemMark, quietMark, type NewMarks } from "../new-marks/marks";
 import { titleItem } from "../new-marks/item-place";
+import { spireBadge } from "../spire/badge";
 import { cardStamps } from "../story/chapter-stamp";
 import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
 
@@ -101,6 +102,8 @@ export interface ProfileData extends NewMarks {
   progress: Progress | null;
   progressProblem?: string;
   raids: RaidProgress | null;
+  /** Their highest Spire floor (spire/badge.ts); none or 0: no mark. */
+  spireFloor?: number;
   /** Story mode's chapter stamps, once read (story/load-stamps.ts). */
   stamps?: ChapterStamp[];
   /** When you can next change your name (null until loaded, or unknown). */
@@ -313,6 +316,7 @@ export function playerCard(d: ProfileData, label = t("players.card.yours")) {
       ? `<span class="ui-tag pf-rank-tag" style="color:${rank.color}">${esc(rank.text)}</span>`
       : "",
     best ? tag(best.text) : "",
+    spireBadge(d.spireFloor),
     honorTag(d.progress),
   ].join("");
   return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}">${cardStamps(d.stamps)}<span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;

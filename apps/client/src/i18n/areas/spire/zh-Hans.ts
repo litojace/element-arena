@@ -4,6 +4,7 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "尖塔",
+  "spire.badge": "尖塔最高层数：{floor}",
   "spire.kicker": "尖塔 · 第 {floor} 层",
   "spire.floorTitle": "第 {floor} 层 · {name}",
   "spire.solo": "单人",
