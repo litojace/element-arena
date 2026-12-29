@@ -358,7 +358,6 @@ test("every Raids picture and every font load after the lift", async ({
   ];
   const pictures = [
     "spire/tower-portrait",
-    "raid-splash/somnara-mobile",
     ...bosses.flatMap((b) =>
       ["portrait", "lower", "thumb"].map((k) => `raid-splash/${b}-${k}`),
     ),

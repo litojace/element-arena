@@ -15,13 +15,12 @@ picture with a purple tapir and a trunk is old. Each file was found by its name
 
 ## Still to redo
 
-- **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
-  seven new boss posters.
+- **Raid splash** (4 pictures) and the **website's boss card** from it: a new
+  poster, done ([raid-boss-splash.md](../raid-boss-splash.md)).
 - **The comics' teaser card**, chapter 3's last panel (`snoozaku-shape`): it is
   the baku's outline. Its `drawKeeper` draws the baku the sticker keeps, so the
   card needs the moon's own rig (`boss-redesign/snoozaku-moon/`).
-- **Posters** (`scripts/posters`) and **Instagram**: each with its next round
-  for 2.0.
+- **Instagram**: with its next round for 2.0.
 
 ## Stays as it is
 

@@ -1155,10 +1155,12 @@ test("the overview reads in full on a 667 px phone: no cut-off words", async ({
             return {
               name: name.textContent,
               cut: name.scrollWidth > name.clientWidth,
+              // Its poster can be light: the name keeps 2 px of ink round it.
+              bare: !getComputedStyle(name).textShadow.includes("-2px"),
               gap: Math.round(count.left - name.getBoundingClientRect().right),
             };
           })
-          .filter((t) => t.cut || t.gap < 0),
+          .filter((t) => t.cut || t.bare || t.gap < 0),
       );
       expect(names, `${width} px`).toEqual([]);
     }
