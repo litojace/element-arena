@@ -25,6 +25,12 @@ export const flourSack = () => `
 <path d="M-34 -91C-18 -82 18 -82 34 -91" fill="none" stroke="#9c7647" stroke-width="1.1"/>
 <g transform="translate(24 -16) rotate(8)"><path d="M-7 -7H7V6H-7Z" fill="#c79a62" ${ink(1.1)}/><path d="M-9 -4H-5M-9 1H-5M5 -4H9M5 1H9M-3 -9V-5M3 -9V-5M-3 4V8M3 4V8" ${ink(0.9)}/></g>`;
 
+/** A bench's foot, turned on a lathe: round, so the same from every side. */
+export const benchFoot = (tall: number, color: string) => `
+<path d="M-12 ${-tall}H12V${-tall + 4}C12 ${-tall + 6} 8 ${-tall + 6} 8 ${-tall + 7}C15 -7 13 -1 8 0H-8C-13 -1 -15 -7 -8 ${-tall + 7}C-8 ${-tall + 6} -12 ${-tall + 6} -12 ${-tall + 4}Z" fill="${color}" ${ink(1.4)}/>
+<path d="M2 ${-tall + 8}C11 -7 9 -2 6 -1H8C13 -2 14 -7 8 ${-tall + 7}Z" fill="#3c1420" fill-opacity=".28"/>
+<path d="M-7 ${-tall + 9}C-10 -6 -10 -4 -8 -2.500" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.600" stroke-linecap="round"/>
+<path d="M-12 ${-tall}H12V${-tall + 2.4}H-12Z" fill="#3c1420" fill-opacity=".4"/>`;
 /** A lamp's cord, up to its hook: it doesn't shine. */
 export const cord = (tall: number) =>
   `<path d="M0 -${tall}V-22" ${ink(1.8)}/><path d="M-4 -${tall}H4L3 -${tall - 5}H-3Z" fill="#7b4a2c" ${ink(1.2)}/>`;

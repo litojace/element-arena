@@ -4,7 +4,7 @@
  *   sweet: the game's own Sweet Kitchen (mint tiles, pink cupboards, marble)
  *   hearth: an old village bakery (limewash, oak, a brick oven, copper)
  */
-import { fbm, rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
+import { fbm } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import {
   boards,
   EDGE,
@@ -28,7 +28,9 @@ export interface KitchenLook {
   cupboard: Paint;
   shelf: Paint;
   benchTop: Paint;
-  benchSide: Paint;
+  /** The slab, seen from the side, and the color of the feet it lies on. */
+  benchEdge: Paint;
+  benchFoot: string;
   brickOven: boolean;
   wood: string;
   shade: string;
@@ -60,40 +62,6 @@ function planks(
   c.restore();
 }
 
-/** Its top 6 cm are the slab's edge, then drawers. */
-function drawers(
-  c: Pen,
-  area: Area,
-  color: string,
-  slab: string,
-  seed: number,
-) {
-  const { x, y, w, h } = area,
-    r = rng(seed);
-  c.fillStyle = color;
-  c.fillRect(x, y, w, h);
-  grain(c, area, 0.1, (px, py) => fbm(px / 40, py / 9, seed, 3));
-  for (let dx = x + 4; dx < x + w - 20; dx += 55) {
-    const at = { x: dx, y: y + 9, w: Math.min(51, x + w - dx - 4), h: h - 13 };
-    c.fillStyle = `rgba(255,255,255,${0.1 + r() * 0.12})`;
-    c.fillRect(at.x, at.y, at.w, at.h);
-    c.fillStyle = "rgba(255,255,255,.4)";
-    c.fillRect(at.x, at.y, at.w, 1);
-    c.fillStyle = "rgba(90,30,34,.24)";
-    c.fillRect(at.x, at.y + at.h - 1.4, at.w, 1.4);
-    outline(c, at, 1);
-    knob(c, at.x + at.w / 2, at.y + at.h / 2, 2);
-  }
-  c.fillStyle = slab;
-  c.fillRect(x, y, w, 6);
-  c.fillStyle = "rgba(255,255,255,.6)";
-  c.fillRect(x, y, w, 1.4);
-  c.fillStyle = "rgba(60,24,20,.35)";
-  c.fillRect(x, y + 6, w, 2.4);
-  c.fillStyle = "rgba(40,16,14,.5)";
-  c.fillRect(x, y + h - 2.6, w, 2.6);
-  outline(c, { x, y, w, h: 6 });
-}
 function knob(c: Pen, x: number, y: number, r: number) {
   const g = c.createRadialGradient(x - r * 0.4, y - r * 0.5, 0, x, y, r);
   g.addColorStop(0, "#fff3c0");
@@ -187,7 +155,8 @@ const sweet: KitchenLook = {
   },
   shelf: (c, area) => shelfEdge(c, area, "#e9c08a"),
   benchTop: (c, area) => marble(c, area, 17),
-  benchSide: (c, area) => drawers(c, area, "#e89fb4", "#f5ece2", 9),
+  benchEdge: (c, area) => shelfEdge(c, area, "#efe3d8"),
+  benchFoot: "#e58fa8",
   brickOven: false,
   wood: "#dcab70",
   shade: "#7fcbb6",
@@ -254,7 +223,8 @@ const hearth: KitchenLook = {
       ...{ colors: ["#e0b884", "#d8ad77", "#e6c292", "#dcb27d"], wide: 15 },
       ...{ long: 420, seed: 71, worn: 0.22 },
     }),
-  benchSide: (c, area) => drawers(c, area, "#9a673c", "#e2ba86", 9),
+  benchEdge: (c, area) => shelfEdge(c, area, "#d9ae78"),
+  benchFoot: "#8a5a35",
   brickOven: true,
   wood: "#8f5f38",
   shade: "#c2543f",

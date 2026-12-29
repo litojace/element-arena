@@ -21,6 +21,7 @@ import { dustWithFlour } from "./flour";
 import {
   bowls,
   braids,
+  benchFoot,
   breadBasket,
   cord,
   flourSack,
@@ -61,12 +62,16 @@ const windowCorners = (middle: number, y: number): Corners => {
     WINDOW.sill + WINDOW.tall + WINDOW.frame,
   ]);
 };
-/** Sacks put by in the corner behind the camera's back: only B sees them. */
+/** Sacks put by in the corner by the oven, on our side of it. */
 const CORNER = [
   [-4.5, 3.9],
   [-3.75, 4.05],
   [-4.1, 3.3],
 ] as const;
+/** The bench's feet: two rows of seven. */
+const FEET = [0.17, 1.33].flatMap((y) =>
+  Array.from({ length: 7 }, (_, i) => ({ x: -3.45 + i * 1.2, y })),
+);
 const cabinetsEnd = CABINETS.left + CABINETS.count * CABINETS.wide;
 
 /** What stands on the cupboards and hangs on the wall behind the row. */
@@ -90,6 +95,7 @@ async function paintGoods(look: KitchenLook) {
     workLamp: workLamp(),
     jars: jars(),
     bowls: bowls(),
+    benchFoot: benchFoot((BENCH.tall - BENCH.slab) * CM + 1, look.benchFoot),
     bread: breadBasket(),
     pans: pans(96),
     braids: braids(),
@@ -153,13 +159,21 @@ function paintRoomSurfaces(look: KitchenLook) {
     y = (at: number) => (at - WALL_Y) * CM;
   const floor = painted(wide, deep, 3, (c) => {
     look.floor(c, { x: 0, y: 0, w: wide, h: deep });
-    const under = (x0: number, x1: number, y0: number, y1: number) =>
+    const under = (
+      x0: number,
+      x1: number,
+      y0: number,
+      y1: number,
+      [dark, soft]: readonly [number, number] = [0.55, 9],
+    ) =>
       shade(
         c,
         { x: x(x0), y: y(y0), w: (x1 - x0) * CM, h: (y1 - y0) * CM },
-        0.55,
-        9,
+        dark,
+        soft,
       );
+    // Deep in the gap between the slab's feet, soft outside it.
+    under(BENCH.left, BENCH.right, BENCH.back, BENCH.front - 0.06, [0.86, 7]);
     under(BENCH.left, BENCH.right + 0.06, BENCH.back, BENCH.front + 0.1);
     under(
       CABINETS.left,
@@ -243,9 +257,9 @@ function paintRoomSurfaces(look: KitchenLook) {
     c.lineWidth = EDGE * 1.4;
     c.strokeRect(0, 0, benchWide, benchDeep);
   });
-  const side = (w: number) =>
-    painted(w, BENCH.tall * CM, 6, (c) =>
-      look.benchSide(c, { x: 0, y: 0, w, h: BENCH.tall * CM }),
+  const benchEdge = (w: number) =>
+    painted(w, BENCH.slab * CM, 6, (c) =>
+      look.benchEdge(c, { x: 0, y: 0, w, h: BENCH.slab * CM }),
     );
   return {
     windowView: windowArt((c) => windowView(c, pane, 3)),
@@ -271,8 +285,8 @@ function paintRoomSurfaces(look: KitchenLook) {
     ),
     shelfTop: slab(shelfWide, (CABINETS.deep + SHELF.over) * CM),
     shelfEdge: slab(shelfWide, SHELF.tall * CM),
-    benchSide: side(benchWide),
-    benchEnd: side(benchDeep),
+    benchFront: benchEdge(benchWide),
+    benchEnd: benchEdge(benchDeep),
     ovenOpen: paintFace(look.brickOven, true),
     ovenShut: paintFace(look.brickOven, false),
     ovenSide: paintSide(look.brickOven),
@@ -304,6 +318,13 @@ export async function paintKitchen(name: LookName) {
     rowX = [CABINETS.left, cabinetsEnd] as const,
     rowFront = WALL_Y + CABINETS.deep;
 
+  const sacksInCorner = (lens: Lens) =>
+    CORNER.map(([x, y]) => ({ x, y, up: 0 }))
+      .sort((a, b) => lands(lens, b).far - lands(lens, a).far)
+      .flatMap((at) => [
+        shadowUnder(at, 110, 90),
+        standing(lens, goods.sack, at),
+      ]);
   function shell(lens: Lens, { evening }: KitchenState): Surface[] {
     const beams = LAMPS.flatMap((x) => {
       const foot = ROOM.tall - BEAM.deep,
@@ -338,12 +359,8 @@ export async function paintKitchen(name: LookName) {
         : []),
       surface(flat.floor, lying(wholeX, wholeY, 0)),
       ...beams,
-      ...(fromTheDoor
-        ? CORNER.flatMap(([x, y]) => [
-            shadowUnder({ x, y, up: 0 }, 110, 90),
-            standing(lens, goods.sack, { x, y, up: 0 }),
-          ])
-        : []),
+      // From A they are nearer than all else, from the door behind it.
+      ...(fromTheDoor ? sacksInCorner(lens) : []),
     ];
   }
   const hung = (lens: Lens) => [
@@ -422,18 +439,24 @@ export async function paintKitchen(name: LookName) {
         : []),
     ];
   }
-  const bench = (lens: Lens): Surface[] => [
-    surface(flat.benchTop, lying(benchX, benchY, BENCH.tall)),
-    surface(flat.benchSide, facingUs(benchX, BENCH.front, [0, BENCH.tall])),
-    ...(lens.eye.x > BENCH.right
-      ? [
-          surface(
-            flat.benchEnd,
-            facingDoor(BENCH.right, benchY, [0, BENCH.tall]),
-          ),
-        ]
-      : []),
-  ];
+  /** A slab on feet: the floor goes on under it, in its shadow. */
+  function bench(lens: Lens): Surface[] {
+    const under = BENCH.tall - BENCH.slab,
+      edge = [under, BENCH.tall] as const;
+    return [
+      ...FEET.map((at) => ({ ...at, up: 0 }))
+        .sort((a, b) => lands(lens, b).far - lands(lens, a).far)
+        .flatMap((at) => [
+          shadowUnder(at, 34, 26),
+          standing(lens, goods.benchFoot, at),
+        ]),
+      surface(flat.benchTop, lying(benchX, benchY, BENCH.tall)),
+      surface(flat.benchFront, facingUs(benchX, BENCH.front, edge)),
+      ...(lens.eye.x > BENCH.right
+        ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
+        : []),
+    ];
+  }
   function cakeBox(lens: Lens): Surface[] {
     const { x, y, wide, deep, tall } = CAKE_BOX,
       xs = [x - wide / 2, x + wide / 2] as const,
@@ -498,6 +521,7 @@ export async function paintKitchen(name: LookName) {
       ...bench(lens),
       ...onBench(lens),
       ...lamps(lens, state.evening),
+      ...(lens.looks === "wall" ? sacksInCorner(lens) : []),
     ],
   };
 }

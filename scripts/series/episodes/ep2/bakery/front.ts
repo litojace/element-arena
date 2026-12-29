@@ -1,11 +1,14 @@
 /**
- * The bakery from the street, head on, in the evening. In cm; the wall's
+ * The bakery from the street, head on, in the evening. Its door is left of its
+ * arched window, as inside it is right of it (kitchen-map.ts); the oven's
+ * chimney is on the right for the same reason. In cm; the wall's
  * foot is at STREET.foot, and a champion is 100 tall.
  */
 import { fbm, rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { newCanvas, paintProp, put } from "../../../engine/paint";
 import { cake, GIANT } from "../kitchen/cakes";
 import { flourSack } from "../kitchen/goods";
+import { arched } from "../kitchen/openings";
 import {
   boards,
   bricks,
@@ -21,10 +24,10 @@ import {
 export const STREET = { wide: 540, tall: 960, foot: 800 } as const;
 const HOUSE = { left: 74, right: 466, top: 540 } as const;
 const ROOF = { ridge: 398, left: 48, right: 492, inset: 46 } as const;
-export const DOOR: Area = { x: 322, y: 610, w: 112, h: 178 };
-export const PANE: Area = { x: 116, y: 634, w: 158, h: 96 };
+export const DOOR: Area = { x: 106, y: 610, w: 112, h: 178 };
+export const PANE: Area = { x: 280, y: 624, w: 146, h: 106 };
 /** Where the lamp by the door hangs, and what glows at night. */
-export const DOOR_LAMP = { x: 298, y: 632 } as const;
+export const DOOR_LAMP = { x: 243.5, y: 632 } as const;
 
 const line = (c: Pen, wide = EDGE) => {
   c.strokeStyle = INK;
@@ -189,7 +192,7 @@ function walls(c: Pen) {
     [left, top, 17, foot - top - 36],
     [right - 17, top, 17, foot - top - 36],
     [left, foot - 46, w, 12],
-    [290, top, 13, foot - top - 40],
+    [237, top, 13, foot - top - 46],
   ] as const) {
     c.save();
     if (th > tw) {
@@ -276,7 +279,7 @@ function roof(c: Pen) {
   c.fillRect(left - 1, eave - 2, right - left + 2, 2);
 }
 function chimney(c: Pen) {
-  const at = { x: 114, y: 340, w: 36, h: 90 };
+  const at = { x: 390, y: 340, w: 36, h: 90 };
   bricks(c, at, 2);
   c.fillStyle = "rgba(60,20,24,.28)";
   c.fillRect(at.x + 22, at.y, 14, at.h);
@@ -295,11 +298,13 @@ function shopWindow(c: Pen) {
   const glow = c.createLinearGradient(0, y, 0, y + h);
   glow.addColorStop(0, "#ffdf8e");
   glow.addColorStop(1, "#ffb35c");
+  arched(c, PANE, 9);
   c.fillStyle = "#94633c";
-  c.fillRect(x - 9, y - 9, w + 18, h + 18);
-  c.strokeStyle = INK;
-  c.lineWidth = EDGE;
-  c.strokeRect(x - 9, y - 9, w + 18, h + 18);
+  c.fill();
+  line(c);
+  c.save();
+  arched(c, PANE);
+  c.clip();
   c.fillStyle = glow;
   c.fillRect(x, y, w, h);
   c.fillStyle = "rgba(150,74,34,.72)";
@@ -327,12 +332,19 @@ function shopWindow(c: Pen) {
   c.lineTo(x + 70, y);
   c.lineTo(x + 30, y + h);
   c.fill();
-  for (const bx of [x + w / 3, x + (w * 2) / 3]) {
-    c.fillStyle = "#94633c";
-    c.fillRect(bx - 2, y, 4, h);
-    c.strokeRect(bx - 2, y, 4, h);
+  c.fillStyle = "#94633c";
+  for (const [bx, by, bw, bh] of [
+    [x + w / 2 - 2, y, 4, h],
+    [x, y + w * 0.42, w, 4],
+  ] as const) {
+    c.beginPath();
+    c.rect(bx, by, bw, bh);
+    c.fill();
+    line(c);
   }
-  c.strokeRect(x, y, w, h);
+  c.restore();
+  arched(c, PANE);
+  line(c);
   // A box of flowers under it.
   const box = { x: x - 12, y: y + h + 9, w: w + 24, h: 17 };
   const r = rng(6);
@@ -547,27 +559,37 @@ export async function paintBakeryFront(dense: number) {
   street(c);
   walls(c);
   chimney(c);
-  // On a deck across the ridge, so that it stands level.
-  stand(roofCake, 292, 389, 1.35);
   roof(c);
+  // On a deck across the ridge, so that it stands level.
   deck(c);
+  stand(roofCake, 248, 391, 1.35);
   shopWindow(c);
   awning(c);
   door(c);
   closedSign(c);
   doorLamp(c);
-  shade(c, { x: 76, y: 797, w: 60, h: 8 }, 0.6, 4);
-  stand(sack, 104, 803, 0.62);
+  shade(c, { x: 416, y: 797, w: 60, h: 8 }, 0.6, 4);
+  stand(sack, 446, 803, 0.62);
   return canvas;
 }
 function deck(c: Pen) {
-  const at = { x: 214, y: 392, w: 156, h: 12 };
+  const at = { x: 170, y: 392, w: 156, h: 12 };
   boards(c, at, {
     ...{ colors: ["#b07a4a"], wide: at.h, long: 900, seed: 5, worn: 0.3 },
   });
   c.strokeStyle = INK;
   c.lineWidth = EDGE;
   c.strokeRect(at.x, at.y, at.w, at.h);
+  // Its top, a little seen: the cake stands on it, not behind it.
+  c.fillStyle = "#c9935e";
+  c.beginPath();
+  c.moveTo(at.x, at.y);
+  c.lineTo(at.x + 7, at.y - 14);
+  c.lineTo(at.x + at.w - 7, at.y - 14);
+  c.lineTo(at.x + at.w, at.y);
+  c.closePath();
+  c.fill();
+  line(c);
   for (const x of [at.x + 12, at.x + at.w - 22]) {
     c.fillStyle = "#94633c";
     c.beginPath();

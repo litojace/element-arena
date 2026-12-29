@@ -30,6 +30,8 @@ export const BOX = { wide: 0.63, deep: 0.56, tall: 0.44 } as const;
 export const BENCH = {
   ...{ left: -3.7, right: 4, back: 0, front: 1.5 },
   tall: 0.24,
+  /** Its marble slab; the rest of its height is feet, with a gap between. */
+  slab: 0.09,
   /** The box slides here; everything else stands behind it. */
   lane: 1.2,
 } as const;

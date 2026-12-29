@@ -23,7 +23,7 @@ export async function drawBakeryFront(fonts: FontUrls) {
     { ...middle, reach: 150, color: WARM, power: 0.95, flat: 0.8 },
     { x: middle.x, y: 838, reach: 170, color: WARM, power: 0.6, flat: 0.42 },
     { ...DOOR_LAMP, reach: 130, color: WARM, power: 0.75 },
-    { x: 350, y: 822, reach: 130, color: WARM, power: 0.42, flat: 0.4 },
+    { x: 190, y: 822, reach: 130, color: WARM, power: 0.42, flat: 0.4 },
     // The sky keeps its own light, down to the roofs.
     { x: 270, y: 180, reach: 560, color: [0.5, 0.44, 0.48], power: 1 },
   ];

@@ -53,7 +53,8 @@ function view(c: Pen, at: Area, seed: number) {
     }
   }
 }
-function arched(c: Pen, { x, y, w, h }: Area, more = 0) {
+/** The shape both windows share, or `more` cm wider all round. */
+export function arched(c: Pen, { x, y, w, h }: Area, more = 0) {
   c.beginPath();
   c.moveTo(x - more, y + h + more);
   c.lineTo(x - more, y + w / 2);
