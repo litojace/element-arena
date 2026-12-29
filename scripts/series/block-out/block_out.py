@@ -13,9 +13,10 @@ import json
 from pathlib import Path
 
 import bpy
-from eye import SMALLER, Eye, world
 from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFont
+
+from eye import SMALLER, Eye, world
 from room import corners, open_room, place, shine, toward_light
 
 FAR_OFF = 1e5
@@ -59,6 +60,14 @@ def shadow_of(at: Vector, light: Vector, own: str) -> tuple[Vector, str] | None:
     return None
 
 
+def share_seen(eye: Eye, a: Vector, b: Vector) -> float:
+    """How much of the way from one spot to the other is seen: 1 square to us, 0
+    from its end."""
+    p, q = (Vector(eye.film(at)) for at in (a, b))
+    ahead = ((a + b) / 2 - eye.at).dot(eye.looks)
+    return round((p - q).length / ((a - b).length * eye.far / ahead), 2)
+
+
 def told(eye: Eye, at: Vector, through: set[str]) -> dict:
     pixel = eye.pixel(at)
     return {
@@ -71,14 +80,19 @@ def told(eye: Eye, at: Vector, through: set[str]) -> dict:
 
 def measure(scene: dict, eye: Eye, things: dict) -> dict:
     through = {it["name"] for it in scene["things"] if it.get("clear")}
+    spots = {name: world(spot) for name, spot in scene.get("marks", {}).items()}
+    for name, (_, _, own) in things.items():
+        spots |= {f"{name}: {called}": at for called, at in own.items()}
     found = {
         "corners": {
             name: {called: told(eye, at, through) for called, at in corners(*thing).items()}
             for name, thing in things.items()
             if name in scene.get("corners", [])
         },
-        "marks": {
-            name: told(eye, world(spot), through) for name, spot in scene.get("marks", {}).items()
+        "marks": {name: told(eye, at, through) for name, at in spots.items()},
+        "rulers": {
+            name: share_seen(eye, *(spots[end] for end in ends))
+            for name, ends in scene.get("rulers", {}).items()
         },
         "shadows": {},
     }
@@ -134,15 +148,39 @@ def work_out(scene: dict) -> dict:
     return measure(scene, eye, things)
 
 
+def _with(part, differs: dict):
+    """A part of a scene with what a try changes; things by their names."""
+    if not isinstance(part, list):
+        return {**(part or {}), **differs}
+    if unknown := differs.keys() - {it["name"] for it in part}:
+        raise ValueError(f"a try changes {', '.join(sorted(unknown))}, not in the scene")
+    return [{**it, **differs.get(it["name"], {})} for it in part]
+
+
+def tries_of(scene: dict, name: str) -> dict[str, dict]:
+    """The scene, or each of its `tries`: what differs, laid over the rest."""
+    tries = scene.pop("tries", None)
+    if not tries:
+        return {name: scene}
+    return {
+        f"{name}-{called}": {
+            **scene,
+            **{part: _with(scene.get(part), it) for part, it in differs.items()},
+        }
+        for called, differs in tries.items()
+    }
+
+
 def block_out(path: Path, out: Path):
-    try:
-        found = work_out(json.loads(path.read_text()))
-    except (KeyError, ValueError) as fault:
-        raise SystemExit(f"{path}: {type(fault).__name__}: {fault}") from fault
-    (out / f"{path.stem}.json").write_text(json.dumps(found, indent=1))
-    render(out / f"{path.stem}.png")
-    draw_marks(out / f"{path.stem}.png", found)
-    print(f"{path.stem}: done", flush=True)
+    for name, scene in tries_of(json.loads(path.read_text()), path.stem).items():
+        try:
+            found = work_out(scene)
+        except (KeyError, ValueError) as fault:
+            raise SystemExit(f"{path}, {name}: {type(fault).__name__}: {fault}") from fault
+        (out / f"{name}.json").write_text(json.dumps(found, indent=1))
+        render(out / f"{name}.png")
+        draw_marks(out / f"{name}.png", found)
+        print(f"{name}: done", flush=True)
 
 
 if __name__ == "__main__":

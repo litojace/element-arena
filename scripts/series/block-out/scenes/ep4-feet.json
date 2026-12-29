@@ -1,0 +1,97 @@
+{
+  "about": "Episode 4, 0:15: three pairs of feet on clear ice, 15 degrees down, and Shadopus under it. At so low an angle water lifts what is under it to 0.28 of its depth: 70 deep, it is seen as if it were 20 deep, and stands there here",
+  "eye": {
+    "to": [0, 0, 0],
+    "off": 700,
+    "above": 15,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1.7
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "deep",
+      "shape": "block",
+      "at": [0, 0, -90],
+      "size": [2000, 2000, 4],
+      "color": "#1b2436"
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-walks.json",
+      "at": [95, 0, 0],
+      "turn": -90
+    },
+    {
+      "name": "pyranda",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-walks.json",
+      "at": [0, 6, 0],
+      "turn": -90
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-walks.json",
+      "at": [-95, -4, 0],
+      "turn": -90
+    },
+    {
+      "name": "shadopus",
+      "shape": "ball",
+      "at": [0, 10, -34],
+      "size": [150, 60, 18],
+      "color": "#4d3ba0"
+    },
+    {
+      "name": "arm left",
+      "shape": "line",
+      "along": [
+        [-60, 12, -24],
+        [-110, 20, -22],
+        [-150, 14, -22]
+      ],
+      "thick": 8,
+      "color": "#4d3ba0"
+    },
+    {
+      "name": "arm right",
+      "shape": "line",
+      "along": [
+        [60, 12, -24],
+        [110, 20, -22],
+        [150, 14, -22]
+      ],
+      "thick": 8,
+      "color": "#4d3ba0"
+    }
+  ],
+  "tries": {
+    "1 whole figures": {},
+    "2 the feet at the top, the ice below": {
+      "camera": {
+        "x": 540,
+        "y": 1170,
+        "zoom": 2.3
+      },
+      "things": {
+        "voltkit": {
+          "at": [62, 0, 0]
+        },
+        "mossloth": {
+          "at": [-62, -4, 0]
+        }
+      }
+    }
+  }
+}

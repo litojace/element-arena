@@ -1,0 +1,42 @@
+{
+  "about": "Pyranda standing, looking down a little, its right mitt lifted",
+  "place": "room",
+  "camera": {
+    "middle": [0, 45],
+    "wide": 130
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "pyranda",
+    "hips": [0, 0, 12.0],
+    "body": {
+      "bow": 2
+    },
+    "head": {
+      "bow": 12
+    },
+    "paws": {
+      "L": {
+        "body": [-14, -3, -30]
+      },
+      "R": {
+        "body": [21, -6, -13],
+        "elbow": [1, 0, -0.6]
+      }
+    },
+    "feet": {
+      "L": {
+        "sole": [-7.6, -1, 0]
+      },
+      "R": {
+        "sole": [7.6, -1, 0]
+      }
+    }
+  }
+}

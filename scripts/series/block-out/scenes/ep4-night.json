@@ -1,0 +1,109 @@
+{
+  "about": "Episode 4, 1:43: the box, Mossloth asleep with its back against its right end, Pyranda at the left end. In rig units. The tail is as long as it is drawn, 52",
+  "eye": {
+    "to": [0, 0, 25],
+    "off": 600,
+    "above": 10,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1.9
+  },
+  "air": 0.7,
+  "light": {
+    "aside": -150,
+    "up": 40,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#3c5270",
+      "mirror": 0.6
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0],
+      "spots": {
+        "number top": [25.6, 37, 55],
+        "number foot": [25.6, 37, 8],
+        "end plank, front": [52, 33, 36],
+        "end plank, middle": [52, 0, 36],
+        "end plank, back": [52, -33, 36]
+      }
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-asleep.json",
+      "at": [46, 0, 0],
+      "turn": -90
+    },
+    {
+      "name": "pyranda",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-sits.json",
+      "at": [-47, 2, 0],
+      "turn": -90,
+      "without": ["tail"],
+      "onHead": {
+        "eye": [-12, -23, 3]
+      }
+    },
+    {
+      "name": "tail",
+      "shape": "line",
+      "along": [
+        [-54, -4, 7],
+        [-50, -20, 7],
+        [-36, -27, 7],
+        [-18, -27, 10],
+        [-10, -27, 22]
+      ],
+      "thick": 12,
+      "color": "#e98a3a"
+    },
+    {
+      "name": "flame",
+      "shape": "ball",
+      "at": [-10, -27, 26],
+      "size": [10, 10, 18],
+      "color": "#ffd27a"
+    }
+  ],
+  "marks": {
+    "flame": [-10, -20, 38]
+  },
+  "rulers": {
+    "number": ["box: number top", "box: number foot"]
+  },
+  "tries": {
+    "1 tail behind the box": {},
+    "2 tail outside, flame free": {
+      "things": {
+        "tail": {
+          "along": [
+            [-56, 2, 7],
+            [-68, -4, 7],
+            [-80, 2, 7],
+            [-88, 8, 14],
+            [-90, 8, 26]
+          ]
+        },
+        "flame": {
+          "at": [-90, 8, 30]
+        }
+      },
+      "marks": {
+        "flame": [-90, 14, 42]
+      }
+    }
+  }
+}

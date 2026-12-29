@@ -1,0 +1,89 @@
+{
+  "about": "Episode 4, 2:10: from under the ice, up through the clear window; Mossloth has sunk forward, Pyranda's cheek is against the lid's edge. In rig units. The eye is 170 deep: water bends the light, so it sees what an eye 170 / 1.33 deep would see without water",
+  "eye": {
+    "at": [0, 30, -128],
+    "to": [0, 12, 0],
+    "far": 1000
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 0.85
+  },
+  "air": 0.9,
+  "light": {
+    "aside": 150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "sheet",
+      "at": [0, 12, 0],
+      "size": [1500, 1500, 0.1],
+      "hole": 120,
+      "color": "#e8eef4"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0.5]
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-asleep.json",
+      "at": [46, -20, 0.3],
+      "turn": -90
+    },
+    {
+      "name": "pyranda",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-sits.json",
+      "at": [-47, 2, 0.3],
+      "turn": -90
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-sits.json",
+      "at": [-30, -46, 0.3],
+      "turn": 150
+    },
+    {
+      "name": "glacelle",
+      "shape": "ball",
+      "at": [26, -52, 40],
+      "size": [40, 34, 52],
+      "color": "#9fd4f2"
+    }
+  ],
+  "marks": {},
+  "tries": {
+    "1 Mossloth at the back half, 1.4": {},
+    "2 sunk forward, 1.4": {
+      "things": {
+        "mossloth": {
+          "at": [46, 14, 0.3]
+        }
+      }
+    },
+    "3 sunk forward, window a little left, 1.6": {
+      "things": {
+        "mossloth": {
+          "at": [46, 14, 0.3]
+        },
+        "ice": {
+          "hole": 136,
+          "at": [-6, -12, 0]
+        }
+      },
+      "eye": {
+        "at": [-4, 10, -128],
+        "to": [-4, -8, 0]
+      }
+    }
+  }
+}

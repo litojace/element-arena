@@ -1,0 +1,51 @@
+{
+  "about": "Voltkit pulls the end of a rope to its chest, both feet against something 14 before its hips",
+  "place": "room",
+  "camera": {
+    "middle": [47, 30],
+    "wide": 140
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    },
+    {
+      "is": "step",
+      "room": [47, 0, 0],
+      "size": [40, 36, 34]
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "hips": [47, -14, 16],
+    "body": {
+      "bow": -12,
+      "faces": 180
+    },
+    "head": {
+      "bow": 6.0
+    },
+    "paws": {
+      "L": {
+        "body": [-4, -13, -15]
+      },
+      "R": {
+        "body": [4, -13, -15]
+      }
+    },
+    "feet": {
+      "L": {
+        "sole": [53, -9, 8]
+      },
+      "R": {
+        "sole": [41, -9, 8]
+      }
+    },
+    "squash": {
+      "armL": 1.1,
+      "armR": 1.1
+    }
+  }
+}

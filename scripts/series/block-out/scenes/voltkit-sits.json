@@ -1,0 +1,44 @@
+{
+  "about": "Voltkit sitting on the ice",
+  "place": "room",
+  "camera": {
+    "middle": [0, 35],
+    "wide": 140
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "hips": [0, 0, 7],
+    "body": {
+      "bow": 4
+    },
+    "head": {
+      "bow": 8
+    },
+    "paws": {
+      "L": {
+        "body": [-14, -6, -29]
+      },
+      "R": {
+        "body": [14, -6, -29]
+      }
+    },
+    "feet": {
+      "L": {
+        "sole": [-8, -6, 0]
+      },
+      "R": {
+        "sole": [8, -6, 0]
+      }
+    },
+    "tail": {
+      "lift": 14
+    }
+  }
+}

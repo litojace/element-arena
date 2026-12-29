@@ -1,0 +1,99 @@
+{
+  "about": "Episode 4, 2:38: four friends in a ring with the box, laughing",
+  "eye": {
+    "to": [0, -15, 25],
+    "off": 700,
+    "above": 18,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1.5
+  },
+  "air": 0.8,
+  "light": {
+    "aside": 150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#dfe8f0",
+      "mirror": 0.15
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0],
+      "spots": {
+        "number top": [25.6, 37, 55],
+        "number foot": [25.6, 37, 8],
+        "end plank, front": [52, 33, 36],
+        "end plank, middle": [52, 0, 36],
+        "end plank, back": [52, -33, 36]
+      }
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-asleep.json",
+      "at": [58, -28, 0],
+      "turn": 50
+    },
+    {
+      "name": "pyranda",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-sits.json",
+      "at": [-58, -22, 0],
+      "turn": -50,
+      "onHead": {
+        "eye": [-12, -23, 3]
+      }
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-sits.json",
+      "at": [-46, 46, 0],
+      "turn": -150
+    },
+    {
+      "name": "glacelle",
+      "shape": "ball",
+      "at": [52, 44, 22],
+      "size": [40, 34, 52],
+      "color": "#9fd4f2"
+    }
+  ],
+  "rulers": {
+    "number": ["box: number top", "box: number foot"]
+  },
+  "tries": {
+    "1 a true ring": {},
+    "2 nobody before the box": {
+      "things": {
+        "voltkit": {
+          "at": [-72, 24, 0],
+          "turn": -100
+        },
+        "pyranda": {
+          "at": [-34, -48, 0],
+          "turn": -25
+        },
+        "mossloth": {
+          "at": [36, -50, 0],
+          "turn": 150
+        },
+        "glacelle": {
+          "at": [72, 14, 22]
+        }
+      }
+    }
+  }
+}

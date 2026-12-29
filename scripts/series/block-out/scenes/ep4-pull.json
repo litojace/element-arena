@@ -1,0 +1,82 @@
+{
+  "about": "Episode 4, 1:27: Voltkit pulls the end of the box's rope, both feet against Mossloth, asleep on the back half of the box's end",
+  "eye": {
+    "to": [30, 0, 28],
+    "off": 700,
+    "above": 10,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 2.2
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#dfe8f0",
+      "mirror": 0.2
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0]
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-asleep.json",
+      "at": [46, -20, 0],
+      "turn": -90
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-pulls.json",
+      "at": [44, 14, 0],
+      "turn": 0
+    },
+    {
+      "name": "rope",
+      "shape": "line",
+      "along": [
+        [25, 17, 30],
+        [34, 22, 24],
+        [44, 24, 21]
+      ],
+      "thick": 1.6,
+      "color": "#d8b878"
+    }
+  ],
+  "tries": {
+    "1 feet against its side": {},
+    "2 feet against its belly, the rope past its shoulder": {
+      "eye": {
+        "to": [40, 0, 28]
+      },
+      "things": {
+        "voltkit": {
+          "at": [82, -20, 0],
+          "turn": -90
+        },
+        "rope": {
+          "along": [
+            [25, 14, 31],
+            [52, 12, 34],
+            [82, -14, 37]
+          ]
+        }
+      }
+    }
+  }
+}
