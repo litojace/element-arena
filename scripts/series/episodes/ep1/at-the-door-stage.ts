@@ -17,7 +17,7 @@ import { HUGGED } from "../../engine/holding";
 import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 
-const BOX = { x: 630, y: 567, half: 50 } as const;
+const BOX = { x: 630, y: 562, half: 50 } as const;
 /** How it stands there, and the edge of its lid that is Voltkit's. */
 const BOX_SEEN = onStep(BOX),
   LIDS_EDGE = farEdge(BOX, BOX_SEEN);
