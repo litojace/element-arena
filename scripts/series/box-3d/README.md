@@ -30,10 +30,13 @@ the four yourself:
 | `far`   | How far the camera is, in the box's units (it is 100 wide)              | 593       |
 
 - `tip` and `turn` of the pose, in radians, still turn the whole picture.
+- A turned box takes longer to draw: about 50 to 80 ms a frame close up, the front 10.
 - The number is easy to read up to about 40 degrees of `turn`.
 - A box that stands gets its shadow from the same view: pass `view` to
   `studio.boxShadow`.
 - Whoever holds it: look at the hands again after giving a shot its view.
+
+Which view each shot of episodes 1 to 3 should have: [shots.md](shots.md).
 
 ## Which file does what
 
