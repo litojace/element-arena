@@ -1,8 +1,10 @@
 /** Where the butter went, and who asked for a box: shots 44 to 55. */
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
+import { between } from "../../../../engine/skeleton";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
+import { pawsRise } from "../../cast/box-on-paws";
 import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
 import { ON_THE_ICING } from "../../cast/nut-on-cake";
@@ -244,16 +246,23 @@ const glares: Motion = {
   },
 };
 
+/** Its paws under the box from the first picture on, forearms level: one that
+ *  slants would come out of the box's front. */
+const LIFTS = {
+  from: { upper: 14, fore: 92 },
+  to: { upper: 84, fore: 104 },
+} as const;
 const hides: Motion = {
   who(m, still) {
     const { t } = m,
       k = ease(t, 0.15, 0.65),
       box = still("pyranda").box as Extract<Actor["box"], { x: number }>,
-      sinks = ease(t, 0.5, 1);
+      sinks = ease(t, 0.5, 1),
+      bones = between(LIFTS.from, LIFTS.to, k);
     return {
       pyranda: {
-        box: { ...box, up: mix(4, box.up, k) },
-        arms: both({ upper: mix(66, 84, k), fore: mix(66, 104, k) }),
+        box: { ...box, up: box.up - pawsRise("pyranda", bones, LIFTS.to) },
+        arms: both(bones),
         act(s) {
           s.squash(1 + 0.05 * sinks, 1 - 0.08 * sinks);
           shivers(s, t, 0.3);

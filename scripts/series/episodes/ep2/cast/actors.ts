@@ -21,6 +21,7 @@ import { createStudio } from "../../../engine/studio";
 import type { BoxView } from "../../../props/box-view";
 import { movedTail } from "../../../engine/tail-moves";
 import { createTails } from "../../../engine/tails";
+import { drawWithin } from "../../../engine/within";
 import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
@@ -361,8 +362,13 @@ export async function createActors(
           );
           if (hugs && box && !box.onHead && box.before) {
             hugs(c);
+            // (Off the box they are seen already, whole and under the torso.)
             for (const pose of p.arms ?? [])
-              layArm(studio, arms, p, pose, { only: "forearm" });
+              drawWithin(
+                c,
+                (on) => layArm(studio, arms, p, pose, { on, only: "forearm" }),
+                hugs,
+              );
           }
           drawArmsOver(studio, arms, p);
           drawsSprig(false);
