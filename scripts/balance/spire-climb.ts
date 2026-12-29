@@ -98,9 +98,24 @@ function climb(zone: number, size: number, seed: number): Climb {
   const remember = delayWarnings(a, REACTION);
   const s = a.raid.spire!;
   let time = 0;
+  // The boss's health on the tick before a fall: a second try resets it.
+  const bossLeft: number[] = [];
+  let left = 0,
+    spent = false;
   while (!a.raid.result && time < STUCK) {
+    const fighting = a.phase === "playing" && a.bossFloor();
+    if (fighting)
+      left =
+        a.players.reduce(
+          (n, p) => n + (p.raidBoss ? Math.max(0, p.hp) : 0),
+          0,
+        ) / a.raid.maxHp;
     a.tick(1 / RULES.tick);
     remember();
+    const fell = !spent && !!s.secondTry?.used;
+    spent ||= fell;
+    if (fighting && (fell || (a.raid.result as string) === "defeat"))
+      bossLeft.push(Math.round(left * 1000) / 1000);
     // Cards are taken at once: the first one, as a stand-in's are.
     if (a.phase === "intermission")
       for (const id of Object.keys(s.offers))
@@ -125,6 +140,8 @@ function climb(zone: number, size: number, seed: number): Climb {
     ended: s.floor,
     won: a.raid.result === "victory",
     timeUp: a.raid.result !== "victory" && a.raid.elapsed >= s.limit,
+    secondTry: s.secondTry?.used?.floor,
+    bossLeft,
     seconds: Math.round(s.climbSeconds),
     blessings: s.blessings,
     cpu: Math.round((Date.now() - began) / 100) / 10,

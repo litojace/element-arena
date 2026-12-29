@@ -34,6 +34,41 @@ boss briefing as needed. Prepare database migrations for new rewards and
 checkpoint/release limits; keep shared data and persisted rewards in sync.
 Do not publish unfinished floors merely to preview their UI.
 
+## Who may climb, and the second try
+
+- **The gate** (`packages/shared/src/spire-gate.ts`): floors 1 to 4 are open
+  to everyone. Floor 5 and up needs a clear of the Cragmuff raid from every
+  climber; a boss floor needs its own raid's clear, as before. The server
+  works out how high a party may go when the climb starts (the climb's
+  `ceiling`), so a climb the gate stops ends as a win on its last floor, with
+  a button to the raid that opens the next one.
+- **The second try** (`packages/shared/src/spire-second-try.ts`): one for
+  each climb, shared by the party. The first floor lost, by everyone going
+  down or by the clock, starts over with blessings kept. Forfeiting, everyone
+  leaving and a story stage never use it, and a lone player's lost connection
+  pauses the fight instead of spending it. The screen that says so is
+  `apps/client/src/spire/second-try.ts`.
+- **The highest floor's badge** (`apps/client/src/spire/badge.ts`): the
+  Lobby, your card and a friend's card, in `--mode-spire`.
+
+## Prizes only the Spire gives
+
+`packages/shared/src/spire-items.ts` lists them, with the floor each belongs
+to. One stays hidden and is not given until its art is in: draw it, set
+`drawn` there, and add a migration that calls
+`public.arena_spire_open_item('<id>')`, all in one pull request. The
+migration also gives it to everyone already past its floor.
+`nextSpirePrize(highestFloor)` answers which one comes next.
+
+## A set of floors with its own rule
+
+`packages/shared/src/spire-floor-set.ts` describes a short list of floors
+played on their own, with a rule and a difficulty;
+`apps/server/src/spire-floor-rule.ts` is where a rule changes the fight, and
+a room plays one with `playFloorSet(set, rule)`. Floors cleared in a set wait
+in the room's `pendingSet` and never count as climb progress. Wave floors may
+come from any zone; an elite or a boss only from the room's own.
+
 ## The battle screen is shared
 
 Spire floors fight on the raid screen (`#raid-hud`, the quick-chat button,

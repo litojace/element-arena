@@ -17,6 +17,10 @@ export interface Climb {
   won: boolean;
   /** Lost to the floor's clock, not to the whole party going down. */
   timeUp: boolean;
+  /** Which floor its second try started over (none: unused, or measured before there was one). */
+  secondTry?: number;
+  /** The boss's health left (0 to 1) each time the party fell to it. */
+  bossLeft?: number[];
   /** Seconds of play. */
   seconds: number;
   /** Each climber's cards at the end. */
