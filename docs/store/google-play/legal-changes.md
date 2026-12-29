@@ -6,6 +6,10 @@
 **Internal testing can start without any of this.** Settle it before the closed
 test.
 
+**The full pages to read,** every change marked: [Terms](legal/terms.pdf),
+[privacy policy](legal/privacy.pdf). Their sources are the `.html` files beside
+them.
+
 ## What Google asks
 
 - Players must **accept** the app's terms or user policy **before** they create
@@ -46,22 +50,24 @@ already have an account would never see it.
 
 ### What the approved text says that isn't true on main yet
 
-| Where                     | Approved for 2.0                                                                                          | Proposed until 2.0                                                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| In short                  | "What you can buy, you buy in the app, through the App Store."                                            | "What you can buy, you buy in the iPhone and iPad app, through the App Store."                                        |
-| What you can buy          | "**Coin packs**, as often as you like."                                                                   | Taken out. The Founder pack line stays                                                                                |
-| What you can buy          | "Purchases are made in the app only: the website and the browser game sell nothing."                      | "Purchases are made in the iPhone and iPad app only: the website, the browser game and the Android app sell nothing." |
-| Bonus coins               | The whole paragraph                                                                                       | Taken out                                                                                                             |
-| Refunds, coin packs       | "**Coin packs:** the coins of that pack leave your balance, bonus included."                              | Taken out                                                                                                             |
-| **Refunds, earned coins** | "Coins you earned by playing stay yours. … we don't take earned coins to make up the rest, now or later." | "The pack's coins are taken from your balance, as far as it goes. Your balance never goes below zero."                |
-| The iPhone app and Apple  | "In the app, Apple's standard license for apps applies…"                                                  | "In the iPhone and iPad app, Apple's standard license for apps applies…"                                              |
+| Where                     | Approved for 2.0                                                                                          | Proposed until 2.0                                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| In short                  | "What you can buy, you buy in the app, through the App Store."                                            | "What you can buy, you buy in the iPhone and iPad app, through the App Store."                                              |
+| What you can buy          | "**Coin packs**, as often as you like."                                                                   | Taken out. The Founder pack line stays                                                                                      |
+| What you can buy          | "Purchases are made in the app only: the website and the browser game sell nothing."                      | "Purchases are made in the iPhone and iPad app only: the website, the browser game and the Android app sell nothing."       |
+| Bonus coins               | The whole paragraph                                                                                       | Taken out                                                                                                                   |
+| Refunds, coin packs       | "**Coin packs:** the coins of that pack leave your balance, bonus included."                              | Taken out                                                                                                                   |
+| **Refunds, earned coins** | "Coins you earned by playing stay yours. … we don't take earned coins to make up the rest, now or later." | "If you've already spent some of the pack's coins, coins you earned are taken instead. Your balance never goes below zero." |
+| Where it goes             | "…restored from the Shop on any device where you sign in to that account in the app."                     | "…restored from the Shop on any iPhone or iPad where you sign in to that account in the app."                               |
+| The iPhone app and Apple  | "In the app, Apple's standard license for apps applies…"                                                  | "In the iPhone and iPad app, Apple's standard license for apps applies…"                                                    |
 
 **The refund row matters most.** On `main`, a refund of the Founder pack takes up
 to 6,000 coins from the whole balance, earned ones included. The kinder rule
 comes with 2.0's `20261227140000_refund_bought_coins.sql`. Published as it is
 today, the text would promise something the game doesn't do.
 
-**For 2.0's text too:** the first, third and last rows. With an Android app out,
+**For 2.0's text too:** the rows on what you buy in the app, where purchases are
+made, where it goes, and Apple's license. With an Android app out,
 "the app" no longer means only the iPhone.
 
 **The owner fills in the legal name** at publishing. It never goes in the
@@ -119,6 +125,6 @@ date than the draft started from; that is on purpose, so update the draft then.
 ## What the owner decides
 
 1. Terms with the Agree panel on `main` before the closed test: yes or no?
-2. The seven changes to the Terms, for the time until 2.0.
+2. The eight changes to the Terms, for the time until 2.0.
 3. Privacy changes A, B and D, and C if the answer to 1 is yes.
 4. The date, and the legal name, at publishing.
