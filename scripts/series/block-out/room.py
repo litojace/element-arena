@@ -7,8 +7,10 @@ import sys
 from pathlib import Path
 
 import bpy
-from eye import world
+import numpy as np
 from mathutils import Matrix, Vector
+
+from eye import world
 from people import puppet
 
 HERE = Path(__file__).parent
@@ -48,7 +50,7 @@ def shine(light: dict):
     bpy.context.scene.collection.objects.link(it)
 
 
-def _solid(shape: str, wide: float, deep: float, high: float):
+def _solid(shape: str, wide: float, deep: float, high: float, hole: float):
     """About its own middle."""
     if shape == "block":
         return block((-wide / 2, -deep / 2, -high / 2), (wide / 2, deep / 2, high / 2))
@@ -57,7 +59,20 @@ def _solid(shape: str, wide: float, deep: float, high: float):
         return points * (wide / 2, deep / 2, 1), faces
     if shape == "ball":
         return ellipsoid(Vector(), (wide / 2, deep / 2, high / 2), Matrix.Identity(3))
-    raise ValueError(f"No solid is called {shape!r}: block, drum, ball the box, line or puppet")
+    if shape == "sheet":
+        return _holed(wide / 2, deep / 2, hole)
+    raise ValueError(
+        f"No solid is called {shape!r}: block, drum, ball, sheet the box, line or puppet"
+    )
+
+
+def _holed(wide: float, deep: float, hole: float, around: int = 64):
+    """Flat, with a round hole in its middle, `hole` across."""
+    turn = np.linspace(0, 2 * np.pi, around, endpoint=False)
+    circle = np.stack([np.cos(turn), np.sin(turn), np.zeros(around)], axis=1)
+    points = np.concatenate([circle * hole / 2, circle * (wide, deep, 0)])
+    beside = [(i, (i + 1) % around) for i in range(around)]
+    return points, [(i, j, j + around, i + around) for i, j in beside]
 
 
 def _the_box():
@@ -99,7 +114,7 @@ def place(it: dict):
         thing, size = _the_box()
     else:
         size = it["size"]
-        points, faces = _solid(it["shape"], *size)
+        points, faces = _solid(it["shape"], *size, it.get("hole", 0))
         mesh = bpy.data.meshes.new(it["name"])
         mesh.from_pydata(points.tolist(), [], faces)
         mesh.materials.append(_look(it.get("color", GRAY), it))
@@ -115,6 +130,8 @@ def place(it: dict):
     )
     middle = world(it["at"]) + Vector((0, 0, size[2] * big / 2))
     thing.matrix_world = Matrix.Translation(middle) @ turned @ Matrix.Scale(big, 4)
+    if it.get("isImage"):
+        thing.matrix_world = Matrix.Scale(-1, 4, (0, 0, 1)) @ thing.matrix_world
     # Counted from its foot's middle in front of us, before it turns.
     lift = Vector((0, 0, -size[2] / 2))
     return thing, size, {name: thing.matrix_world @ (at + lift) for name, at in own.items()}

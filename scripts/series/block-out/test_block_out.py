@@ -83,6 +83,27 @@ class BlockOut(unittest.TestCase):
         # Turned so, it looks to the picture's left.
         self.assertLess(found["film"][0], drawn(100, -50, 0)[0] - 40)
 
+    def test_an_image_hangs_under_the_ice(self):
+        eye = {"to": [0, 0, 0], "off": 500, "above": 30, "far": 1000}
+        flag = {**POST, "at": [0, 0, 0], "spots": {"top": [0, 0, 72]}}
+        things = [flag, {**flag, "name": "image", "isImage": 1}]
+        marks = work_out({"eye": eye, "things": things, "marks": {"under": [0, 0, -72]}})["marks"]
+        self.near(marks["image: top"]["film"], marks["under"]["film"])
+
+    def test_a_window_is_open_and_the_ice_round_it_is_not(self):
+        ice = {
+            "name": "ice",
+            "shape": "sheet",
+            "at": [0, 0, 0],
+            "size": [900, 900, 0.1],
+            "hole": 100,
+        }
+        eye = {"at": [0, 5, -200], "to": [0, 0, 0], "far": 1000}
+        marks = {"through": [40, 0, 20], "beside": [90, 0, 20]}
+        found = work_out({"eye": eye, "things": [ice], "marks": marks})["marks"]
+        self.assertIsNone(found["through"]["hiddenBy"])
+        self.assertEqual(found["beside"]["hiddenBy"], "ice")
+
     def test_a_try_changes_one_thing_by_its_name(self):
         scene = {
             "eye": EYE,

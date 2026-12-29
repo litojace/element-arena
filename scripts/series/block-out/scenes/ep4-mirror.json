@@ -1,0 +1,175 @@
+{
+  "about": "Episode 4, 0:00: Pyranda on clear ice, its mirror image (a real figure upside down under the ice, which is what a mirror shows), Shadopus's arms open below. In rig units. Water lifts what is under it to 3/4 of its depth: the arms stand here where they are seen",
+  "eye": {
+    "to": [0, 0, 0],
+    "off": 420,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 1130,
+    "zoom": 1.5
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "pyranda",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-lifts-a-mitt.json",
+      "at": [0, 0, 0],
+      "onHead": {
+        "eye": [-12, -23, 3]
+      }
+    },
+    {
+      "name": "image",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-lifts-a-mitt.json",
+      "at": [0, 0, 0],
+      "onHead": {
+        "eye": [-12, -23, 3]
+      },
+      "isImage": 1
+    },
+    {
+      "name": "deep",
+      "shape": "block",
+      "at": [0, 0, -160],
+      "size": [2000, 2000, 4],
+      "color": "#27334d"
+    },
+    {
+      "name": "arm 1",
+      "shape": "line",
+      "along": [
+        [-6.6, -4.6, -16],
+        [-25.4, -17.8, -15],
+        [-40.6, -28.4, -13],
+        [-50.8, -35.6, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    },
+    {
+      "name": "arm 2",
+      "shape": "line",
+      "along": [
+        [-7.9, -1.0, -16],
+        [-30.8, -3.8, -15],
+        [-49.2, -6.0, -13],
+        [-61.5, -7.6, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    },
+    {
+      "name": "arm 3",
+      "shape": "line",
+      "along": [
+        [-7.4, 3.0, -16],
+        [-28.7, 11.6, -15],
+        [-46.0, 18.6, -13],
+        [-57.5, 23.2, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    },
+    {
+      "name": "arm 4",
+      "shape": "line",
+      "along": [
+        [-3.4, 7.3, -16],
+        [-13.1, 28.1, -15],
+        [-21.0, 45.0, -13],
+        [-26.2, 56.2, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    },
+    {
+      "name": "arm 5",
+      "shape": "line",
+      "along": [
+        [3.4, 7.3, -16],
+        [13.1, 28.1, -15],
+        [21.0, 45.0, -13],
+        [26.2, 56.2, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    },
+    {
+      "name": "arm 6",
+      "shape": "line",
+      "along": [
+        [7.4, 3.0, -16],
+        [28.7, 11.6, -15],
+        [46.0, 18.6, -13],
+        [57.5, 23.2, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    },
+    {
+      "name": "arm 7",
+      "shape": "line",
+      "along": [
+        [7.9, -1.0, -16],
+        [30.8, -3.8, -15],
+        [49.2, -6.0, -13],
+        [61.5, -7.6, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    },
+    {
+      "name": "arm 8",
+      "shape": "line",
+      "along": [
+        [6.6, -4.6, -16],
+        [25.4, -17.8, -15],
+        [40.6, -28.4, -13],
+        [50.8, -35.6, -10]
+      ],
+      "thick": 5,
+      "color": "#5a45b5"
+    }
+  ],
+  "marks": {
+    "arm 1's tip": [-50.8, -35.6, -7],
+    "arm 2's tip": [-61.5, -7.6, -7],
+    "arm 3's tip": [-57.5, 23.2, -7],
+    "arm 4's tip": [-26.2, 56.2, -7],
+    "arm 5's tip": [26.2, 56.2, -7],
+    "arm 6's tip": [57.5, 23.2, -7],
+    "arm 7's tip": [61.5, -7.6, -7],
+    "arm 8's tip": [50.8, -35.6, -7]
+  },
+  "tries": {
+    "25": {
+      "eye": {
+        "above": 25
+      }
+    },
+    "32": {
+      "eye": {
+        "above": 32
+      }
+    },
+    "38": {
+      "eye": {
+        "above": 38
+      }
+    },
+    "45": {
+      "eye": {
+        "above": 45
+      }
+    }
+  }
+}

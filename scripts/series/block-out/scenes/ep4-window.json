@@ -1,0 +1,141 @@
+{
+  "about": "Episode 4, 2:10: from under the ice, up through the clear window. In rig units; the sleepers are balls of their true size. The eye is 170 deep: water bends the light, so it sees what an eye 170 / 1.33 deep would see without water",
+  "eye": {
+    "at": [0, 30, -128],
+    "to": [0, 12, 0],
+    "far": 1000
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 0.85
+  },
+  "air": 0.9,
+  "light": {
+    "aside": 150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "sheet",
+      "at": [0, 12, 0],
+      "size": [1500, 1500, 0.1],
+      "hole": 120,
+      "color": "#e8eef4"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "spots": {
+        "front, middle": [0, 35.6, 30],
+        "right side": [50.5, 0, 30],
+        "left side": [-50.5, 0, 30],
+        "back": [0, -35.6, 30]
+      },
+      "at": [0, 0, 0.5]
+    },
+    {
+      "name": "mossloth's body",
+      "shape": "ball",
+      "at": [41, 0, 0.5],
+      "size": [34, 34, 34],
+      "color": "#6f8f52"
+    },
+    {
+      "name": "mossloth's head",
+      "shape": "ball",
+      "at": [42, 2, 28],
+      "size": [52, 50, 48],
+      "color": "#8aa564"
+    },
+    {
+      "name": "mossloth's foot",
+      "shape": "ball",
+      "at": [56, 16, 0.5],
+      "size": [16, 22, 10],
+      "color": "#55703e"
+    },
+    {
+      "name": "pyranda's body",
+      "shape": "ball",
+      "at": [-39, 0, 0.5],
+      "size": [26, 26, 28],
+      "color": "#d9552b"
+    },
+    {
+      "name": "pyranda's head",
+      "shape": "ball",
+      "at": [-32, 2, 26],
+      "size": [50, 48, 46],
+      "color": "#ee6a37"
+    },
+    {
+      "name": "pyranda's foot",
+      "shape": "ball",
+      "at": [-40, 16, 0.5],
+      "size": [12, 18, 9],
+      "color": "#a83c1c"
+    },
+    {
+      "name": "voltkit's body",
+      "shape": "ball",
+      "at": [-22, 46, 0.5],
+      "size": [42, 26, 24],
+      "color": "#f3c64a"
+    },
+    {
+      "name": "voltkit's head",
+      "shape": "ball",
+      "at": [8, 48, 0.5],
+      "size": [48, 46, 44],
+      "color": "#f7d566"
+    },
+    {
+      "name": "glacelle",
+      "shape": "ball",
+      "at": [34, 56, 46],
+      "size": [40, 34, 52],
+      "color": "#9fd4f2"
+    }
+  ],
+  "marks": {
+    "mossloth": [41, 0, 0],
+    "pyranda": [-39, 0, 0],
+    "voltkit": [-8, 46, 0],
+    "glacelle": [34, 56, 46],
+    "box's foot": [0, 0, 0]
+  },
+  "tries": {
+    "window 70": {
+      "things": {
+        "ice": {
+          "hole": 70
+        }
+      }
+    },
+    "window 120": {
+      "things": {
+        "ice": {
+          "hole": 120
+        }
+      }
+    },
+    "window 160": {
+      "things": {
+        "ice": {
+          "hole": 160
+        }
+      }
+    },
+    "window 200": {
+      "things": {
+        "ice": {
+          "hole": 200
+        }
+      }
+    }
+  }
+}

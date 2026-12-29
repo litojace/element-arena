@@ -13,9 +13,10 @@ import json
 from pathlib import Path
 
 import bpy
-from eye import SMALLER, Eye, world
 from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFont
+
+from eye import SMALLER, Eye, world
 from room import corners, open_room, place, shine, toward_light
 
 FAR_OFF = 1e5
