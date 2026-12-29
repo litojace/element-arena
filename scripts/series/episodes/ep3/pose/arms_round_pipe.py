@@ -28,16 +28,33 @@ TALL = 85
 #: is in its middle, and how high its middle is.
 SHOT = {"wide": 3.1, "y": -0.52, "up": 0.62}
 #: Where Coilemur stands, on the roof: right of the pipe, nearer to us.
-COILEMUR = {"x": 5.1, "y": -0.86}
+COILEMUR = {"x": 5.5, "y": -0.9}
+
+#: The pipe's cap: so much wider than it, and so deep.
+CAP = {"wider": 1.5, "deep": 0.14}
 
 ARM = 3.2
 #: The ink lump on the pipe's near side: its middle's height and half sizes.
-LUMP = {"up": 61, "half": (17, 10, 14)}
-#: Each side's arms from the top: the height at the lump, at the pipe's edge
-#: and behind it, and how far the arm bows out past the pipe.
-ARMS = [(70, 80, 80, 7), (64, 65, 60, 11), (57, 46, 40, 11), (51, 24, 20, 7)]
+LUMP = {"up": 57, "half": (13.5, 9, 11.5)}
+#: An arm is 26.7 long at rest (puppet/README.md). Only for this gag, twice
+#: that is the most.
+LONGEST = 2 * 26.7
+#: Each side's arms from the top. All start under the lump, on the pipe: at so
+#: many degrees round it from its near side, so high, and at the pipe's edge
+#: `edge` high. Then an arm lies `round` it, as long as it is, or its tip comes
+#: off again at the edge and curls `up` or `down`, in our sight; the inner one is
+#: too short to go round: it presses on the front, its tip curled out. One that
+#: `bows` stands so far off the pipe at its edge, or we would not see it there.
+ARMS = [
+    {"from": 27, "high": 63, "edge": 69.5, "ends": "up"},
+    {"from": 30, "high": 58, "edge": 60, "ends": "round", "long": 50, "falls": 5, "bows": 8},
+    {"from": 27, "high": 50, "edge": 44, "ends": "down"},
+    {"from": 14, "high": 47, "ends": "front"},
+]
 #: Behind the pipe the right arms end lower than the left ones, side by side.
-BESIDE = 11.4
+BESIDE = 7.5
+#: One step along an arm, and how tight a tip curls: its first bend and its last.
+STEP, CURLS = 0.6, (5.6, 4.1)
 
 INK, ARM_COLORS = (0.09, 0.05, 0.17), [(0.30, 0.22, 0.62), (0.42, 0.33, 0.78)]
 PINK, IRON, WOOD = (1, 0.5, 0.82), (0.66, 0.65, 0.74), (0.62, 0.42, 0.33)
@@ -75,14 +92,14 @@ class Roof:
     def parts(self) -> list[Part]:
         it, pipe, tank = self.map, self.pipe, self.map["TANK"]
         low, high = self.at(12, 4, -0.03), self.at(-8, -4, 0)
-        cap = {**pipe, "radius": pipe["radius"] * 1.5}
+        cap = {**pipe, "radius": pipe["radius"] * CAP["wider"]}
         return [
             Part("floor", "roof", FLOOR, *block(low, high)),
             self.block("elevator", GLASS, it["ELEVATOR"]),
             self.block("unit", UNIT, it["AIR_CONDITIONERS"]["house"]),
             self.drum("tank", WOOD, tank, tank["legs"], tank["drum"]),
             self.drum("pipe", IRON, pipe, 0, pipe["tall"] - 0.1),
-            self.drum("cap", IRON, cap, pipe["tall"] - 0.14, pipe["tall"]),
+            self.drum("cap", IRON, cap, pipe["tall"] - CAP["deep"], pipe["tall"]),
         ]
 
     def coilemur(self) -> list[Part]:
@@ -113,19 +130,93 @@ class Roof:
         return camera
 
 
-def arm_line(side: int, number: int, radius: float) -> list[Vector]:
-    """From the lump, out past the pipe's edge, and round behind it."""
-    low, edge, behind, bow = ARMS[number]
-    hugs = radius + ARM + 0.4
-    line = [Vector((side * 9, -radius - 8, low))]
-    for k in np.linspace(0, 1, 22):
-        # Degrees round the pipe from its near side; it lies on it behind.
-        round_it = np.radians(38 + 150 * k)
-        off = hugs + bow * np.sin(np.pi * min(1, k * 1.45)) ** 1.5 + 5 * (1 - min(1, k * 4))
-        up = low + (edge - low) * np.sin(min(1, k * 2.2) * np.pi / 2)
-        up += (behind - edge - (BESIDE if side > 0 else 0)) * max(0, (k - 0.5) * 2)
-        line.append(Vector((side * off * np.sin(round_it), -off * np.cos(round_it), up)))
+def smooth(k: float) -> float:
+    k = min(1, max(0, k))
+    return k * k * (3 - 2 * k)
+
+
+class OnPipe:
+    """Places on the pipe's skin where an arm lies: round it and up."""
+
+    def __init__(self, side: int, radius: float):
+        self.side, self.hugs = side, radius + ARM + 0.4
+
+    def at(self, degrees: float, up: float, off: float = 0) -> Vector:
+        turn, far = np.radians(degrees), self.hugs + off
+        return Vector((self.side * far * np.sin(turn), -far * np.cos(turn), up))
+
+    def degrees(self, long: float) -> float:
+        return float(np.degrees(long / self.hugs))
+
+
+def bow(arm: dict, degrees: float) -> float:
+    """How far off the pipe it is there: most at the edge, none where it ends."""
+    return arm.get("bows", 0) * smooth(1 - abs(degrees - 95) / 62)
+
+
+def to_the_edge(pipe: OnPipe, arm: dict) -> list[Vector]:
+    """From under the lump to the pipe's edge, in one soft slope."""
+    across = np.arange(arm["from"], 92, pipe.degrees(STEP))
+    share = (across - arm["from"]) / (90 - arm["from"])
+    return [
+        pipe.at(turn, arm["high"] + (arm["edge"] - arm["high"]) * smooth(k), bow(arm, turn))
+        for turn, k in zip(across, share)
+    ]
+
+
+def on_round(pipe: OnPipe, arm: dict, line: list[Vector]) -> list[Vector]:
+    """On from the edge behind the pipe, out of sight, to the arm's end."""
+    line, left = list(line), arm["long"] - length(line)
+    ends = arm["edge"] - arm["falls"] - (BESIDE if pipe.side > 0 else 0)
+    started, turn, far = len(line), 92.0, 0.0
+    while far < left:
+        turn += pipe.degrees(STEP)
+        up = arm["edge"] + (ends - arm["edge"]) * smooth(far / left)
+        line.append(pipe.at(turn, up, bow(arm, turn)))
+        far += (line[-1] - line[-2]).length
+    return line[started:]
+
+
+def curled(at: Vector, way: Vector, off: Vector, toward: Vector) -> list[Vector]:
+    """From there on: off the pipe, then its tip curls `toward`, tighter and
+    tighter, in the plane we look at."""
+    line, at, way = [], at.copy(), way.normalized()
+    for axis, degrees in ((way.cross(off), 78), (off.cross(toward), 235)):
+        turned = 0.0
+        while turned < degrees:
+            tight = CURLS[0] + (CURLS[1] - CURLS[0]) * turned / degrees
+            bend = STEP / tight
+            way = Matrix.Rotation(bend, 3, axis.normalized()) @ way
+            at = at + way * STEP
+            turned += np.degrees(bend)
+            line.append(at.copy())
     return line
+
+
+def on_the_front(pipe: OnPipe, arm: dict) -> list[Vector]:
+    """Down the pipe's near side, its tip curled out and up again."""
+    line, across, up, heading = [], arm["from"], arm["high"], np.radians(-96)
+    for far in np.arange(0, 28, STEP):
+        line.append(pipe.at(across, up))
+        heading += STEP / 5.2 if far > 13 else 0
+        across += pipe.degrees(STEP * np.cos(heading))
+        up += STEP * np.sin(heading)
+    return line
+
+
+def length(line: list[Vector]) -> float:
+    return sum((q - p).length for p, q in zip(line, line[1:]))
+
+
+def arm_line(side: int, number: int, radius: float) -> list[Vector]:
+    arm, pipe = ARMS[number], OnPipe(side, radius)
+    if arm["ends"] == "front":
+        return on_the_front(pipe, arm)
+    line = to_the_edge(pipe, arm)
+    if arm["ends"] == "round":
+        return line + on_round(pipe, arm, line)
+    up = Vector((0, 0, 1 if arm["ends"] == "up" else -1))
+    return line + curled(line[-1], line[-1] - line[-2], Vector((side, 0, 0)), up)
 
 
 def shadopus(radius: float):
@@ -148,17 +239,21 @@ def shadopus(radius: float):
     return parts, lines
 
 
-def wrong_with(lines: dict, radius: float) -> list[str]:
-    """Arms that go through the pipe, or through each other past the lump."""
+def wrong_with(lines: dict, radius: float, cap: float) -> list[str]:
+    """Arms that go through the pipe, its cap that begins `cap` high, or through
+    each other past the lump."""
     out = []
     for name, line in lines.items():
         near = min(np.hypot(p.x, p.y) for p in line)
         if near < radius + ARM:
             out.append(f"{name} is {radius + ARM - near:.1f} rig units inside the pipe")
+        under = [p.z for p in line if np.hypot(p.x, p.y) < radius * CAP["wider"] + ARM]
+        if max(under) + ARM > cap:
+            out.append(f"{name} is {max(under) + ARM - cap:.1f} rig units inside the cap")
     names = list(lines)
     for i, a in enumerate(names):
         for b in names[i + 1 :]:
-            near = min((p - q).length for p in lines[a][5:] for q in lines[b][5:])
+            near = min((p - q).length for p in lines[a][12:] for q in lines[b][12:])
             if near < 2 * ARM:
                 out.append(f"{a} and {b} pass through each other, {2 * ARM - near:.1f} deep")
     return out
@@ -178,12 +273,14 @@ def main() -> int:
     film.save(out / "arms-round-pipe.png")
     # (The same picture as a phone shows it in a list.)
     film.resize((300, 533), Image.LANCZOS).save(out / "arms-round-pipe-300px.png")
-    wrong = wrong_with(lines, radius)
+    wrong = wrong_with(lines, radius, (roof.pipe["tall"] - CAP["deep"]) * TALL)
     for number, part in enumerate(parts, start=1):
         if part.name in lines:
             pixels = int((seen == number).sum())
-            long = sum((q - p).length for p, q in zip(lines[part.name], lines[part.name][1:]))
+            long = length(lines[part.name])
             print(f"{part.name}: {long:.0f} rig units long, {pixels} pixels seen")
+            if long > LONGEST:
+                wrong.append(f"{part.name} is too long: {long:.0f}, at most {LONGEST:.0f}")
             if pixels < 1500:
                 wrong.append(f"{part.name} is hardly seen: {pixels} pixels")
     film_view.leave_out({"cap", "tank", "unit", "elevator", "floor"})
