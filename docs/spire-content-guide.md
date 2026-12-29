@@ -58,7 +58,12 @@ to. One stays hidden and is not given until its art is in: draw it, set
 `drawn` there, and add a migration that calls
 `public.arena_spire_open_item('<id>')`, all in one pull request. The
 migration also gives it to everyone already past its floor.
-`nextSpirePrize(highestFloor)` answers which one comes next.
+`nextSpirePrize(highestFloor)` answers which one comes next. The client
+shows it by itself (`apps/client/src/spire/prize/`): a row on the Climb tab,
+under the blessing cards between floors and at the end of a climb, with its
+picture and the floors to go, and a tag on its floor in the Floors tab. A
+prize won comes up on the reward card after the results, with Equip now (a
+pet's look for the pet you have). A new prize needs no screen of its own.
 
 ## A set of floors with its own rule
 

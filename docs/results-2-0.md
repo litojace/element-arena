@@ -102,19 +102,22 @@ ready).
 
 ### The Spire
 
-| Built | Today                                                   | Goes to                                                          |
-| ----- | ------------------------------------------------------- | ---------------------------------------------------------------- |
-| ☑     | The floor                                               | mode line                                                        |
-| ☑     | Summit, conquered, cleared, held                        | title                                                            |
-| ☑     | Boss defeated, the zone yours, the next zone            | line and note                                                    |
-| ☑     | Best floor                                              | rewards                                                          |
-| ☑     | Checkpoint, climb time, downs                           | Details                                                          |
-| ☑     | First clears: coins, titles                             | rewards; a title is a medal                                      |
-| ☑     | Blessings held                                          | Details                                                          |
-| ☑     | Saving, saved, some not saved                           | status                                                           |
-| ☑     | The tip under a climb that ended                        | note after a cleared floor; a loss's said no more than its title |
-| ☑     | "A new climb from floor 1", blessings owed, who's ready | over the main button; Details                                    |
-| ☑     | Climb again / Waiting, Change setup, Return to menu     | main, Details, leave                                             |
+| Built | Today                                                    | Goes to                                                          |
+| ----- | -------------------------------------------------------- | ---------------------------------------------------------------- |
+| ☑     | The floor                                                | mode line                                                        |
+| ☑     | Summit, conquered, cleared, held                         | title                                                            |
+| ☑     | Boss defeated, the zone yours, the next zone             | line and note                                                    |
+| ☑     | Best floor                                               | rewards                                                          |
+| ☑     | Checkpoint, climb time, downs                            | Details                                                          |
+| ☑     | First clears: coins, titles                              | rewards; a title is a medal                                      |
+| ☑     | Blessings held                                           | Details                                                          |
+| ☑     | Saving, saved, some not saved                            | status                                                           |
+| ☑     | The tip under a climb that ended                         | note after a cleared floor; a loss's said no more than its title |
+| ☑     | "A new climb from floor 1", blessings owed, who's ready  | over the main button; Details                                    |
+| ☑     | Climb again / Waiting, Change setup, Return to menu      | main, Details, leave                                             |
+| T     | (new) How much of the boss was left                      | the line under a loss; the climb time is in Details              |
+| T     | (new) The Spire's next prize and the floors to go        | its own row, always on the front (`EndView.prize`)               |
+| T     | (new) A prize won: the reveal over the screen, Equip now | `spire/prize/reveal.ts`                                          |
 
 ### Story
 
