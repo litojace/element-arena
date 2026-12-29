@@ -169,6 +169,11 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, build: await film.build(t) });
         return seen;
       }, times),
+    /** From now on, nobody wears anything round the neck. */
+    bareNecks: () =>
+      page.evaluate(() =>
+        (window as unknown as { film: Film }).film.bareNecks(),
+      ),
     /** From now on, how each figure is built is drawn over it. */
     showConstruction: () =>
       page.evaluate(() =>

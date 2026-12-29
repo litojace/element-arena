@@ -10,7 +10,7 @@ import type { Arms } from "../props/arms";
 import { LIMB_FURS } from "../props/furs";
 import { drawFadingIn, runOf } from "../props/polyline";
 import { bendArm, type ArmPart, type ArmPose } from "./arms";
-import { layArm } from "./lay-arm";
+import { layArm, onItsTorso } from "./lay-arm";
 import type { Armed } from "./resting";
 import { liesBefore } from "./skeleton";
 import type { Placed } from "./stage";
@@ -46,8 +46,9 @@ export function drawTorsoSides(
   };
   for (const arm of SIDES) {
     const pose = p.arms?.find((it) => it.arm === arm);
-    if (pose && foldsIn(pose)) {
-      layArm(studio, arms, p, pose, { on: c, only: "flank", crook: true });
+    if (pose && (foldsIn(pose) || onItsTorso(studio, p, pose))) {
+      const crook = foldsIn(pose);
+      layArm(studio, arms, p, pose, { on: c, only: "flank", crook });
       continue;
     }
     const side = torsoSide(studio, p, arm).reverse();
