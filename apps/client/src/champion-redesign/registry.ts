@@ -81,7 +81,14 @@ export interface RedesignContext {
   sleeveless: string | null;
   /** Its tailored costume draws its arms: their sleeves and their paws. */
   tailoredArms: boolean;
+  /** Its tailored costume's own touch on what it holds. */
+  heldTouch?: HeldTouch;
 }
+/**
+ * A costume's own small touch on the thing its champion holds, drawn round the
+ * middle of that thing, in no group of its own (art/held-piece.ts).
+ */
+export type HeldTouch = (x: number, y: number) => string;
 /**
  * A costume's sleeve: its cloth, its cuff's color (none where the champion's
  * own bracelet closes it), how it is cut.

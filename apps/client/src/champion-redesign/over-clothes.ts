@@ -7,7 +7,11 @@ import type { Layers } from "./registry";
  * group of its own.
  */
 export const OVER_CLOTHES = 'data-over="clothes"';
-const PIECES = new RegExp(`<g ${OVER_CLOTHES}>.*?</g>`, "gs");
+/**
+ * So does what it hugs before its body, on the same layer: Pyranda's chestnut.
+ * Left under the coat, the paws held nothing from the front.
+ */
+const PIECES = new RegExp(`<g (?:${OVER_CLOTHES}|data-held="1")>.*?</g>`, "gs");
 
 /** Those pieces back on top of the body, at its scale, once the costume is on. */
 export function liftOverClothes(layers: Layers) {

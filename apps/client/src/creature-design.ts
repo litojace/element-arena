@@ -1179,6 +1179,7 @@ export function creatureLayers(
     sleeve: costume ? null : sleeveOf(id, art, p),
     sleeveless: costume ? null : sleevelessCloth(id, art, p),
     tailoredArms: !!costume && !costume.bareArms,
+    heldTouch: costume?.heldTouch,
     nearEarInFront: nearEarInFront(id, art, look?.skin),
   });
   // Eyes of light have no iris to move: the whole light does.

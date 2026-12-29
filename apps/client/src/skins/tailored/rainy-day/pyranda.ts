@@ -1,6 +1,7 @@
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Kit, TailoredCostume } from "../types";
 import { foldedSleeves } from "../folded-sleeves";
+import { rainDrops } from "../props/chestnut-touches";
 import { toggle } from "./props/closures";
 import { coatSleeve } from "./props/coat-sleeves";
 import { duckCap } from "./props/duck-cap";
@@ -19,12 +20,22 @@ const sleeves = foldedSleeves({
   span: [70, 122, 132, 148],
   shade: [112, 130],
 });
+/** Above the chestnut and below it, never under it; in profile it hides the upper one. */
+const TOGGLES: Record<RedesignView, readonly number[]> = {
+  down: [129, 155.6],
+  left: [154.6],
+  up: [],
+};
 const coat = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {
     cut: COAT,
     cloth: RED,
     ink: INK,
-    closed: { drawn: toggle(YELLOW, YELLOW.deep), at: [133, 153.5], size: 1.1 },
+    closed: {
+      drawn: toggle(YELLOW, YELLOW.deep),
+      at: TOGGLES[dir],
+      size: 0.86,
+    },
   }) + hoodDown(k, dir, RED, YELLOW);
 
 /**
@@ -32,7 +43,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * duck for a cap: its bill keeps the rain off.
  */
 export const PYRANDA: TailoredCostume = {
-  heldOff: true,
+  heldTouch: rainDrops,
   dress: (view) => {
     const { dir } = view;
     return {
