@@ -4,6 +4,10 @@
 the working script. **Every approved line is kept word for word.** New: three short lines on the stairs, and
 seven changes of picture, time and sound, listed at the end. American English is the master.
 
+**Looks checked** against version 2.0: `claude/game-2-0` at `00e884654`, tails from behind at `0353679d9`
+(`claude/six-tails-behind`). Sheets: [the cast](looks/episode-3-cast.webp), [the place](looks/neon-rooftop.webp).
+**Where words and picture differ, the picture wins.** Fetch it again before drawing.
+
 Number on box: **8** → **7**. Setting: Neon Rooftop, the next night, in steady rain. Guest: **Coilemur**.
 Shadopus speaks for the first time.
 
@@ -18,16 +22,22 @@ with more hospitality: a towel, hot cocoa, a birthday hat.
   swell and fade, never faster than 3 a second; the blackout rolls away one row at a time.
 - **Natural limbs only.** Yanked characters fly whole; whoever reaches, steps or leans. Only Shadopus has long arms.
 - **Hands are round, finger-free mitts, no thumb.** Voltkit's goggles stay up on its forehead.
-- **Magnetic tail:** Coilemur's striped tail clings lightly to metal; **spinning makes it pull** across the roof.
+- **Magnetic tail:** Coilemur's orange-and-white tail ends in a real horseshoe magnet with a small spark between its poles,
+  and it wears a red horseshoe magnet in one ear. Metal clings to the tail; **spinning makes it pull** across the roof. That
+  is its ultimate, **Electromagnet**. It always has its tongue out a little.
   **Live Wire** snaps out by itself whenever somebody tries to leave. Coilemur is surprised first, then thrilled.
 - **The box is empty and its lid never moves.** It knocks only when Mossloth is right beside it, and only the
   plank on Mossloth's side shudders. Silent while it flies or hangs on the tail.
-- **Two bright green leaves** sit in the moss on Mossloth's back in every shot **except 1:38–1:55** (the five
-  shadows), where there are none. They are back by 1:55.
-- **The roof, one map for the whole film:** stairwell door and glass elevator side by side at the left edge;
-  Coilemur's iron door in the middle; water tank and washing line at the back right; the neon cat and the
-  power rail along the front right edge. All of it is seen once before 1:20.
-- **Shadopus:** one pale eye, near-black ink arms with a dark purple sheen, a voice. Never the whole body.
+- **Two different pairs of leaves.** Mossloth always wears its own sprout **on top of its head** (2.0). The clue is the other
+  pair, tucked **in the moss on its back**, the film's own prop from episode 1. That pair is there in every shot **except 1:38–1:55** (the five
+  shadows), where the back has moss, flowers and snail, but no leaves. They are back by 1:55.
+- **The roof is the game's Neon Rooftop:** the pink neon cat in its round cyan ring stands behind the brick parapet, in
+  the middle, between RAMEN and OPEN 24H; the water tank stands in the middle of the roof; the air conditioners round it; the
+  yellow-and-black power rail with its red end lamps runs between tank and parapet. **New to build:** stairwell door and glass
+  elevator at the left edge, Coilemur's iron door at the right, a washing line behind the tank. All seen once before 1:20.
+- **Shadopus:** as in episodes 1 and 2: a lump of near-black ink, **one pink eye**, violet arms with pale round suckers, a
+  voice. The approved script said a pale eye; the game's eyes are pink and so is the one in episode 1's cut 7. Never the
+  whole body, and never the mask: that is for episode 5.
 
 ---
 
@@ -139,23 +149,24 @@ Coilemur hops from foot to foot, still tied to Voltkit, in tears of joy.
 
 > **COILEMUR:** Ow! Ow! Best night ever! Ow!
 
-**RUN 3, along the edge by the neon cat.** Voltkit throws off sheet and cocoa and runs the edge, the whole city below.
-Under its feet a power rail (tiny `12V` stencil) glows blue. It skids. Looks down. **ZAP!** Its fur poofs into one
+**RUN 3, along the parapet, under the neon cat.** Voltkit throws off sheet and cocoa and runs, the whole city behind it. Under
+its feet the power rail (tiny `12V` stencil) glows blue. It skids. Looks down. **ZAP!** Its fur poofs into one
 huge round ball (no number, no pain); the box pops loose and lands _clunk_ on Coilemur's tail. **TWANG!** Back
 again. Coilemur sets a striped birthday hat on top of the puffball.
 **ACTION:** Voltkit snaps. It aims at the wire and fires **Static Lance**. The wire doesn't cut, it **conducts**: into the
 tail, and up in one wild arc into the neon cat. A white glow swells, and fades. The wire is gone.
-**CAMERA:** The cat goes black. Then the building across the street. Then row after row of the city, all the way to
+**CAMERA:** The cat goes black. RAMEN. OPEN 24H. The parapet's lamps, the spark in Coilemur's tail. Then the building across the street. Then row after row of the city, all the way to
 the horizon. One whole second of nothing but rain.
 
 > **VOLTKIT (small voice, the hat slipping sideways):** …Oops.
 
 ## 1:38 · Five shadows (17 s)
 
-**CAMERA:** Pitch dark, steady rain, one warm light: Pyranda's tail. Four friends huddle round it, the box in
+**CAMERA:** Pitch dark, steady rain, one warm light: the small flame at the tip of Pyranda's tail. Four friends huddle round it, the box in
 Coilemur's lap, Mossloth standing just behind _(no leaves on its back in this scene)_.
 **THE CLUE (the wall alone, 1.5 s):** their shadows on the brick beside them. The four big ones **sway with the
-flame**. The **fifth** is small, high up, with clear wall all round it and two pointed leaf-tips on its head. **It
+flame**. Mossloth's has its own sprout on its head, crooked, as always. The **fifth** stands apart, high up, with clear wall all
+round it: a small **round** body and two leaves standing up from it in an even V. **It
 does not move at all.** Nobody turns round. All five above y 1248.
 **THEN, and only after the wall has gone:** something wet slides along a pipe overhead, and stops. One thick dark
 drop falls into a puddle.
@@ -214,7 +225,7 @@ past the edge of the roof. Coilemur waves long after they are gone.
 **CLOSE-UP (0.8 s, it fills the frame):** **Clink.** A metal staff badge on the tip of the tail: **an eye and eight
 arms**. Music dead.
 **THE MENACE, nothing hurried:** Coilemur turns. Behind the water tank, purple-black ink creeps over the concrete
-(1.5 s). One pale eye opens. One long arm slides out, turns palm up, and **waits (1 s)**. Only drips.
+(1.5 s). One pink eye opens. One long arm slides out, turns palm up, and **waits (1 s)**. Only drips.
 
 > **SHADOPUS (calm, very polite, very tired, only a little deep):** That's mine. And so is the box.
 
@@ -222,7 +233,7 @@ arms**. Music dead.
 
 > **COILEMUR:** A VISITOR!
 
-**ACTION:** The tail spins up. Behind the tank a big ring of keys starts to jingle toward it. The pale eye snaps wide;
+**ACTION:** The tail spins up. Behind the tank a big ring of keys starts to jingle toward it. The pink eye snaps wide;
 all eight arms clamp round the tank.
 
 > **SHADOPUS:** …Oh, no.
@@ -299,8 +310,10 @@ everything in the rhythm of the knocks stay ours.
 
 ## For the filmmakers only (spoilers)
 
+- **Why the shadow has a body now:** Mossloth 2.0 has leaves on its head too, so leaf-tips alone would read as Mossloth. The
+  game's Sproutling is round, with an even pair of leaves; that outline can't be anybody else.
 - The fifth shadow is Pip, on an air-conditioning unit to one side, behind everybody; Pip itself is never in the frame.
-  The two leaf-tips must read when the picture is 300 px wide.
+  Round body and two leaves must read when the picture is 300 px wide.
 - Slither and drop are Shadopus, so that viewers blame the shadow on it. The far drip in the stairwell is only a drip.
 - The box knocks because Mossloth has just sat down beside it. It stays between Coilemur and Mossloth all night; Pip
   writes the 7 while Pyranda dozes.

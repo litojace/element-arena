@@ -2,6 +2,10 @@
 
 **Status:** written and decided by the council on December 28, 2026 (PT). American English is the master.
 
+**Looks checked** against version 2.0: `claude/game-2-0` at `00e884654`, tails from behind at `0353679d9`
+(`claude/six-tails-behind`). Sheets: [the cast](looks/episode-4-cast.webp), [the place](looks/frostbite-lake.webp).
+**Where words and picture differ, the picture wins.** Fetch it again before drawing.
+
 Number on box: **7** → **6**. Setting: Frostbite Lake, the next evening and night, fog, then stars. Guest:
 **Glacelle**. Shadopus has no words here and nobody laughs at it.
 
@@ -15,16 +19,19 @@ something new on its head.
 
 - Vertical 9:16; reads with the sound off; one main action a beat; nothing that matters below y 1248 of 1920.
 - Music stops whenever the box knocks. No blood, no jump at the camera, nobody falls in, nobody gets hurt.
-- **Natural limbs only; round mitts, no thumb.** Glacelle has **no legs and no hands**: it floats, a little above the ice,
-  and points with a small fin. Only Shadopus has long arms. Voltkit's goggles stay on its forehead.
+- **Natural limbs only; round mitts, no thumb.** Glacelle has **no legs and no hands**: a pale blue sea angel with
+  two small orange fins, orange ears, a cap of snow on its head, its own few snowflakes round it, and **a warm orange heart
+  glowing in its chest**. It floats a little above the ice and points with a fin. It nearly always smiles. Only Shadopus has long arms. Voltkit's goggles stay on its forehead.
 - **The box is empty, light, and its lid never moves.** It knocks only while Mossloth sleeps against it, and only the
   plank on Mossloth's side shudders. In the race it is silent.
-- **Two bright green leaves** in Mossloth's moss in **every** shot, evening, race and night.
-- **The way across the lake is one line, four places:** the snowy shore with the snowman; reeds; an old rowing boat
-  frozen in at a tilt; the dark middle, where nothing is. A door stands between the boat and the middle.
-- **Light:** blue dusk until 0:30; night fog until 1:45; then the fog lifts, stars, no moon. At night the only warm light
-  is Pyranda's tail. When Pyranda falls asleep the tail burns down to a thin red edge. It fades, it is never switched off.
-- **Shadopus:** dark arms under ice, once an eye. Always seen **through** ice, always slow. It never strikes the ice.
+- **The clue's leaves** are the pair in the moss **on Mossloth's back**, in **every** shot, evening, race and night. They are not
+  the sprout it always wears on its head.
+- **The way across the lake is one line, four places:** the snowy shore with the snowman (top hat, red scarf); dry reeds and a
+  small **fishing hole with a red flag**; an old rowing boat frozen in at a tilt; the dark middle, where nothing is. A door stands between the boat and the middle.
+- **Light:** blue dusk until 0:30; night fog until 1:45; then the fog lifts, stars, no moon. At night the light
+  is **the small flame at the tip of Pyranda's tail**, and very faintly Glacelle's heart. The flame stands upright and clear, and
+  never touches box or friend. When Pyranda sleeps it burns low and red. **It never goes out.**
+- **Shadopus:** dark violet arms with pale suckers under the ice, once **one pink eye**, as in episodes 1 to 3. Always seen **through** ice, always slow. It never strikes the ice.
 - No new clothes: looks are the owner's. The birthday hat from episode 3 stays on Voltkit until 1:09.
 
 ---
@@ -40,7 +47,7 @@ something new on its head.
 
 ## 0:04 · Last door on the lake (12 s)
 
-**CAMERA:** Blue dusk. A snowy shore, a snowman, pines. Fog lies on a frozen lake; far out in it, the small shape of a door.
+**CAMERA:** Blue dusk. A snowy shore, lamp posts just lit, a snowman, pines. Fog lies on a frozen lake; far out in it, the small shape of a door.
 **ACTION:** Voltkit marches onto the ice, the chalk-**7** box on its head. Its feet shoot forward; it catches box and
 balance in one lucky spin and bows. Pyranda puts one toe on the ice. The whole lake **groans**, long and low, from one
 shore to the other.
@@ -69,7 +76,7 @@ puts the mitt down. One by one the arms close.
 > **PYRANDA (no voice left):** …My reflection has eight arms.
 
 **ACTION:** Voltkit comes back and looks. Nothing there: black water, a few silver bubbles. Voltkit shrugs and walks on.
-Pyranda runs after it, right up against its back. In the foreground, one round sucker lets go of the ice from below. _Pop._
+Pyranda runs after it, right up against its back. Behind them, in the foreground, the fishing hole, no wider than a cup. Its little red flag shivers. And goes down. _Blip._
 
 ## 0:30 · It sank (24 s)
 
@@ -120,8 +127,7 @@ arms and away, spinning, into the fog. Everybody looks at the box. Everybody loo
 
 > **VOLTKIT:** Got it!
 
-…and passes the box as well. _Pof:_ into the snowbank. The snowman now wears the birthday hat; Voltkit comes out with a
-snowman's nose.
+…and passes the box as well. _Pof:_ into the snowbank. The snowman now wears the birthday hat on top of its top hat; Voltkit comes out with the carrot on its own nose.
 
 **2, the boat.** The box slides up the tilted boat like a ramp and flies. Pyranda jumps, touches it with one mitt. Voltkit,
 faster than before…
@@ -139,17 +145,19 @@ fastest of all…
 …out of the frame. Silence. Far away, _pof._
 **ACTION:** And now **Mossloth**. It has reached the edge of the Black Ice, sets one foot on it, and **slides**. It doesn't
 move. It doesn't blink. It turns, slowly, like a statue on a music box, past Glacelle, past Pyranda, past Voltkit running
-hard and getting nowhere. _Bump._ Its long arms close round the box. It stops, in the exact middle of the lake.
+hard and getting nowhere. _Bump._ Its back meets the box, and both stop, in the exact middle of the
+lake. It sits down against the box like against a pillow.
 
 > **VOLTKIT (panting, reeds in its ears):** How did you DO that?
 
 > **MOSSLOTH:** …Stopped trying.
 
-**ACTION:** Its eyes close. It is asleep, its whole mossy back round the side of the box.
+**ACTION:** Its eyes close. It is asleep, its whole weight on the box, one long claw hooked in the box's rope. The moss on its back
+hangs round the front corner, **on the number's side**.
 
 ## 1:30 · No (17 s)
 
-**ACTION:** Voltkit pulls at one of Mossloth's arms with both feet against it. Nothing. Glacelle floats up: at last
+**ACTION:** Voltkit pulls at the box with both feet against Mossloth. Nothing. Mossloth snores. Glacelle floats up: at last
 something that holds still. It breathes out. The ice all round Mossloth turns white as milk. The breath reaches the box…
 **ACTION:** …and a low **Ember Curtain** sweeps up in front of it. Behind the embers stands Pyranda, legs shaking, not
 hiding its face.
@@ -172,8 +180,8 @@ its answer. The fog begins to lift: stars, everywhere, above and in the ice.
 ## 1:47 · Scared together (29 s)
 
 **CAMERA:** Night, very wide: a black lake full of stars, and in the middle of it one small orange light.
-**ACTION:** Closer. Voltkit is asleep. Mossloth is asleep, its back against the box. Pyranda has laid its tail round the
-other sides like a scarf, low, so that the **7** stays in sight. The ice flowers on the planks melt and run down as drops. It talks to the box very low, so as
+**ACTION:** Closer. Voltkit is asleep. Mossloth is asleep, its back against the box. Pyranda sits close at the other end, its tail
+curled round behind the box, the flame standing just past the corner like a night-light. The **7** stays in sight. The ice flowers on the planks melt and run down as drops. It talks to the box very low, so as
 not to wake anyone.
 
 > **PYRANDA:** I'm scared of the dark. And ovens. And whatever's under us.
@@ -189,11 +197,11 @@ not to wake anyone.
 > **PYRANDA:** Okay. Then we'll be scared together.
 
 **Knock-knock.**
-**ACTION:** Pyranda lays its cheek on the lid. Its tail glows up, warm and wide. Under it the white ice turns clear, a round
+**ACTION:** Pyranda lays its cheek on the lid. The flame grows, warm and wide. Under it the white ice turns clear, a round
 **window**, wider and wider. A drop. A tick. **CRACK:** one bright line runs out from the box, and one corner sinks the depth of a
 mitt. Pyranda stops breathing.
 **ACTION:** A thin white breath out of the dark follows the crack and closes it like a zipper. Glacelle never left. It
-floats down on the other side of the box, near the fire but not too near.
+floats down on the other side of the box, near the fire but not too near. The heart in its chest glows a little brighter.
 
 > **GLACELLE:** You keep it warm. I'll keep the floor.
 
@@ -201,15 +209,15 @@ floats down on the other side of the box, near the fire but not too near.
 
 **CAMERA:** Down through the clear window, into the black water, and turn: we look **up**. Far above, a small round hole of
 orange light, and in it the undersides of sleepers. All of them are asleep now: Glacelle hangs in the air like a balloon and has
-turned away with the wind. The orange sinks to a thin red edge.
-**ACTION:** Between us and the light, slowly, from every side, **eight arms**. They stop. One pale eye opens and looks up
+turned away with the wind. The flame burns low and red.
+**ACTION:** Between us and the light, slowly, from every side, **eight arms**. They stop. One pink eye opens and looks up
 through the window.
-**CUT, above, very close:** the box, half in the shadow of Mossloth's moss. The **7**. In the last red light a **stub of white
+**CUT, above, very close:** the box, its right corner deep in the shadow of Mossloth's moss. The **7**. In the last red light a **stub of white
 chalk** stands up on the lid's edge, tilts, and comes down on the wood. **There is no hand.** _Scritch._ The 7 is
 rubbed away. _Scriiitch._ A long curve. A round belly. **6**. White dust sinks through the red light.
 **CUT, below:** the eye has seen it too. It is very wide.
 **ACTION:** One dark arm rises and lies down flat against the ice from below, softly, exactly under Pyranda's sleeping mitt.
-Mitt, ice, sucker. The tail's last red edge goes out. Black.
+Mitt, ice, sucker. The picture fades; the small red flame is the last thing we see.
 
 ## 2:34 · Good morning (12 s)
 
@@ -219,12 +227,12 @@ the air out again. It pats the lid twice.
 > **PYRANDA:** …Good morning.
 
 **ACTION:** On the other side Glacelle is staring at its block of ice. There is no block of ice: it stood too near the tail.
-There is a puddle, and a sandwich. Nine winters. It takes a tiny bite. Its eyes grow enormous.
+There is a puddle, and a sandwich. Nine winters. It takes a tiny bite. Its eyes grow enormous, and the heart in its chest lights up like a lamp.
 
 > **GLACELLE (a whole new world):** …Warm.
 
 **THE CLUE (1.5 s, no cut, nobody looks at it):** Mossloth sits up and stretches, slowly. All over the moss on its back, round
-the two green leaves, lies fine **white chalk dust**.
+the two green leaves, lies fine **white chalk dust**. The snail that lives there wears a little white cap of it.
 
 > **MOSSLOTH:** …Slept great.
 
@@ -242,26 +250,26 @@ mitt. They haven't seen it yet. Mossloth's back, with the leaves and the dust, i
 Times move with the voices. **The idea:** a lake is never silent. It hums, ticks and groans all through the film, so the
 two places where it stops (before the knock, and under the chalk) are the loudest in the episode.
 
-| From–to   | Always there                                     | Music                                                                                              | Effects                                                                                                           | Silence                                |
-| --------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| 0:00–0:04 | Lake at dusk: one low hum, far ticks             | One suspended low note                                                                             | Water moving under ice, eight soft drags; the stamp                                                               | 0.3 s before the stamp                 |
-| 0:04–0:16 | Light wind over snow, dry                        | The walking tune, small and brave, on glassy bells; stops at the groan                             | Snow steps, then ice steps; skid and spin; **the groan, left to right**                                           | 0.6 s before "…Nope."                  |
-| 0:16–0:30 | Wind thins out; the hum comes up                 | **Dark, suspended: two low notes a half step apart, from the first shadow; out at "…eight arms."** | Three walkers' steps and, a little late, one soft drag below; they stop, it stops; bubbles; one _pop_ of a sucker | 0.8 s after "…eight arms."             |
-| 0:30–0:40 | Fog: everything close and dull                   | none; a door is odd enough                                                                         | Ship's bell; latch; hinge; the groan again                                                                        | 1.2 s after "It sank."                 |
-| 0:40–0:54 | Fog                                              | A tidy little waltz for Glacelle, celesta                                                          | Fin flutter; block of ice sliding on ice; a _ting_ on it                                                          |                                        |
-| 0:54–1:05 | Fog                                              | The waltz slows as the frost climbs, stops at "Wait!"                                              | Frost crackling up wood; slip; the box spinning away, lighter and lighter                                         | 0.8 s after "…cold in there?"          |
-| 1:05–1:25 | Speed wind                                       | Theme at a gallop with sleigh-like shakers; a hole in it for each "Got it!"                        | Glide sparks, falling pitch as Voltkit passes; _pof_; boat boards, a flight; door, _click_, bell; _pof_, far away | the whole band stops for "Got i—"      |
-| 1:25–1:30 | The hum of the middle, deeper                    | A slow music-box turn for Mossloth's slide, with the theme's four notes                            | One long smooth slide; _bump_                                                                                     | after "…Stopped trying."               |
-| 1:30–1:39 | Hum                                              | One rising note with Glacelle's breath, cut by the embers                                          | Pulling and grunting; breath; **Ember Curtain, low and wide**; embers ticking out                                 | **1 s after "NO!"**                    |
-| 1:39–1:47 | Fog lifting: the space opens, wide and clear     | A single warm line, very simple                                                                    | Voltkit sits down on ice                                                                                          | 0.4 s before "In the wrong direction." |
-| 1:47–2:00 | Night, wide: hum, a small fire, two sleepers     | The warm line again, almost nothing under Pyranda's voice; ends with "…scared, too?"               | Drops falling from the planks                                                                                     | **2 s: hum, fire, everything out**     |
-| 2:00–2:06 | Nothing, then the fire comes back                | **none until after the second knock**                                                              | **Knock.** … **Knock-knock.** Close, dry, on wood                                                                 | 0.5 s round each                       |
-| 2:06–2:16 | Fire; hum                                        | The theme's four notes, warm, for the first time as an answer to the knocks; stopped by the crack  | Ice ticking as it clears; **CRACK**, running left to right; a gulp of water; frost zipping it shut                | 0.6 s after the crack                  |
-| 2:16–2:24 | **Under water: everything dull, fire far above** | **Dark, suspended, deeper than at 0:16; no beat**                                                  | Eight slow drags from all sides; stop; one soft wet blink                                                         |                                        |
-| 2:24–2:31 | Above: **nothing, not even the hum**             | **none**                                                                                           | Chalk on wood, very close: tap, rub, a long scratch, a round one; dust, almost not a sound                        | the whole beat                         |
-| 2:31–2:34 | Under water                                      | One low note swells and is cut by the morning                                                      | One arm laid on ice, soft; the last ember, a small _tss_                                                          |                                        |
-| 2:34–2:46 | Morning: light wind, one bird, dripping          | The waltz, thawed: the same tune on warm strings                                                   | Two pats on wood; a wet bite; Mossloth's joints, slowly                                                           | 0.5 s on the 6                         |
-| 2:46–2:51 | none                                             | The dark note under the freeze, then the crooked phrase, last note hanging                         | One sound a word, the same three as before                                                                        | 0.5 s at the freeze                    |
+| From–to   | Always there                                     | Music                                                                                              | Effects                                                                                                                             | Silence                                |
+| --------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 0:00–0:04 | Lake at dusk: one low hum, far ticks             | One suspended low note                                                                             | Water moving under ice, eight soft drags; the stamp                                                                                 | 0.3 s before the stamp                 |
+| 0:04–0:16 | Light wind over snow, dry                        | The walking tune, small and brave, on glassy bells; stops at the groan                             | Snow steps, then ice steps; skid and spin; **the groan, left to right**                                                             | 0.6 s before "…Nope."                  |
+| 0:16–0:30 | Wind thins out; the hum comes up                 | **Dark, suspended: two low notes a half step apart, from the first shadow; out at "…eight arms."** | Three walkers' steps and, a little late, one soft drag below; they stop, it stops; bubbles; the little flag, one _blip_ in the hole | 0.8 s after "…eight arms."             |
+| 0:30–0:40 | Fog: everything close and dull                   | none; a door is odd enough                                                                         | Ship's bell; latch; hinge; the groan again                                                                                          | 1.2 s after "It sank."                 |
+| 0:40–0:54 | Fog                                              | A tidy little waltz for Glacelle, celesta                                                          | Fin flutter; block of ice sliding on ice; a _ting_ on it                                                                            |                                        |
+| 0:54–1:05 | Fog                                              | The waltz slows as the frost climbs, stops at "Wait!"                                              | Frost crackling up wood; slip; the box spinning away, lighter and lighter                                                           | 0.8 s after "…cold in there?"          |
+| 1:05–1:25 | Speed wind                                       | Theme at a gallop with sleigh-like shakers; a hole in it for each "Got it!"                        | Glide sparks, falling pitch as Voltkit passes; _pof_; boat boards, a flight; door, _click_, bell; _pof_, far away                   | the whole band stops for "Got i—"      |
+| 1:25–1:30 | The hum of the middle, deeper                    | A slow music-box turn for Mossloth's slide, with the theme's four notes                            | One long smooth slide; _bump_                                                                                                       | after "…Stopped trying."               |
+| 1:30–1:39 | Hum                                              | One rising note with Glacelle's breath, cut by the embers                                          | Pulling and grunting; breath; **Ember Curtain, low and wide**; embers ticking out                                                   | **1 s after "NO!"**                    |
+| 1:39–1:47 | Fog lifting: the space opens, wide and clear     | A single warm line, very simple                                                                    | Voltkit sits down on ice                                                                                                            | 0.4 s before "In the wrong direction." |
+| 1:47–2:00 | Night, wide: hum, a small fire, two sleepers     | The warm line again, almost nothing under Pyranda's voice; ends with "…scared, too?"               | Drops falling from the planks                                                                                                       | **2 s: hum, fire, everything out**     |
+| 2:00–2:06 | Nothing, then the fire comes back                | **none until after the second knock**                                                              | **Knock.** … **Knock-knock.** Close, dry, on wood                                                                                   | 0.5 s round each                       |
+| 2:06–2:16 | Fire; hum                                        | The theme's four notes, warm, for the first time as an answer to the knocks; stopped by the crack  | Ice ticking as it clears; **CRACK**, running left to right; a gulp of water; frost zipping it shut                                  | 0.6 s after the crack                  |
+| 2:16–2:24 | **Under water: everything dull, fire far above** | **Dark, suspended, deeper than at 0:16; no beat**                                                  | Eight slow drags from all sides; stop; one soft wet blink                                                                           |                                        |
+| 2:24–2:31 | Above: **nothing, not even the hum**             | **none**                                                                                           | Chalk on wood, very close: tap, rub, a long scratch, a round one; dust, almost not a sound                                          | the whole beat                         |
+| 2:31–2:34 | Under water                                      | One low note swells and is cut by the morning                                                      | One arm laid on ice, soft; the small flame, one flutter                                                                             |                                        |
+| 2:34–2:46 | Morning: light wind, one bird, dripping          | The waltz, thawed: the same tune on warm strings                                                   | Two pats on wood; a wet bite; Mossloth's joints, slowly                                                                             | 0.5 s on the 6                         |
+| 2:46–2:51 | none                                             | The dark note under the freeze, then the crooked phrase, last note hanging                         | One sound a word, the same three as before                                                                                          | 0.5 s at the freeze                    |
 
 **To record or find (dry):** lake ice singing and groaning (the most important sound of the film); ice crack running away;
 steps and slides on ice; under-water room; ship's bell; old wooden door; frost growing; chalk on rough wood, very close; a
@@ -279,8 +287,7 @@ block of ice pushed over ice. Cartoon sounds and everything in the rhythm of the
 - **Editor, on length:** the race is where it swells. If the voices push it past 2:52, the boat (Run 2) goes first, about 6 s; the
   door gag then moves to Run 1. The two seconds before the knock are never cut.
 - **Has seen only episode 3, the strongest objection:** "Pyranda has **seen** eight arms under the ice. Nobody would then lie
-  down to sleep on that ice. Either it is stupid, or the film is." **Answer:** three reasons, all on the screen. Mossloth is
-  asleep round the box and can't be moved (Voltkit tries, with both feet). Pyranda will not leave the box. And it says aloud that it is
+  down to sleep on that ice. Either it is stupid, or the film is." **Answer:** three reasons, all on the screen. Mossloth is asleep against the box and can't be moved (Voltkit tries, with both feet). Pyranda will not leave the box. And it says aloud that it is
   afraid of "whatever's under us". It isn't careless, it is scared and it stays: that is the episode. That is also why
   Voltkit may not see the shadow: if all three knew, they would run.
 - **Second objection, horror fan:** "Chalk without a hand is a cheat if somebody was there." **Answer:** nothing is hidden by a
@@ -302,8 +309,8 @@ Shadopus says nothing in this episode.
 ## For the filmmakers only (spoilers)
 
 - **Who writes the 6:** Pip, as every night. Mossloth sleeps with its back against the side of the box and its moss hangs
-  round the front corner, beside the number. Pip leans out of the moss, dark on dark, above the thin red light: only the chalk
-  is lit. Really draw a very dark shape there, with the two leaves where they always are; never a floating chalk with nothing
+  round the front corner, beside the number. Pip leans out of the moss, dark on dark, above the low red light: only the chalk
+  is lit. The game's Sproutling is a **round green bean with small leaf arms**, green on green moss: the 2.0 drawing helps us. Really draw a very dark shape there, with the two leaves where they always are; never a floating chalk with nothing
   behind it. Check that it can't be made out at normal brightness on a phone.
 - **The dust** falls on the moss because the moss hangs under the chalk. Viewers will accuse Mossloth, and "…Slept great." helps them.
   Good. Nobody in the film says anything.
@@ -312,11 +319,13 @@ Shadopus says nothing in this episode.
 - **Shadopus** opens its arms because Pyranda waved, and it is polite. At night it lays its arm under the sleeping mitt
   for the same kind of reason. In this episode both must frighten; after episode 7 both are sweet. Never act it as a
   threat (no blow, no scratching, no quick move), and never as a joke.
-- **Why it doesn't take the box:** the ice is shut. Glacelle has closed the crack.
+- **Why it doesn't take the box:** the ice is shut, Glacelle has closed the crack, and the fishing hole is as wide as a cup.
 - **Why there is a window:** Glacelle's breath at 1:33 makes the ice round Mossloth white; Pyranda's tail melts it
   clear. Before that nobody can see down there.
 - **For episode 5:** "…I was still the fastest." is the pride that costs Voltkit the box. Play it as a small line.
 - **The house** sank long ago, with nobody in it; Glacelle floats and never minded. Nobody needs to explain it.
 - Static Glide, Frost Breath, Black Ice and Ember Curtain are the champions' real moves.
-- The lake is the game's Frostbite Lake (snowman, pines, bubbles in the ice, skate marks). New to draw: the door, the
-  boat, the reeds, the ice from below.
+- The lake is the game's Frostbite Lake, made much larger and darker: snowman, pines, lamp posts, dry reeds, the fishing
+  hole with its red flag, cracks, bubbles and skate marks are all there today. New to draw: the door, the boat, the ice from
+  below.
+- The chestnut bag stands by the lone door during the race and beside Pyranda at night.
