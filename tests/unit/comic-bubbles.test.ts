@@ -361,9 +361,12 @@ const said = (who: ComicBubble["who"], more: Partial<ComicBubble> = {}) => ({
 describe("where a guest's face is marked", () => {
   // The finale's bench, 27 Dec: Tidelotl's was marked on its gills, so words
   // lay over its pearl and nothing kept them off its eye.
+  // 2.0's round Keepers have something out ahead of it: the moon's cloud, the
+  // balloon's ribbon. A tail stops at the cheeks, not at that.
+  const AHEAD: Record<string, number> = { snoozaku: 0.13, lumiwick: 0.18 };
   it("is at its front edge, seen from the side", () => {
     for (const [id, { face }] of Object.entries<Guest>(GUESTS))
-      if (face) expect(face.side.left, id).toBe(0);
+      if (face) expect(face.side.left, id).toBe(AHEAD[id] ?? 0);
   });
 });
 
