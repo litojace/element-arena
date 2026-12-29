@@ -11,7 +11,7 @@ import { turnedRound } from "../cast/turned-round";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
-import { BOX_LAST, LAMPS, floor } from "../kitchen-map";
+import { LAMPS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { lands, type Lens } from "../kitchen/lens";
 import { DOOR_GLASS } from "../kitchen/oven";
@@ -112,17 +112,20 @@ const theEye: Clip["over"] = (c, _, __, { lens }) => showsTheEye(c, lens, 0.85);
 /** All four look back at the oven: the box between them, nothing before it. */
 const theEnd = {
   ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
-  lens: seenAt(1.02, 2750, { feet: 1285 }),
+  lens: seenAt(1.05, 2600, { feet: 1285 }),
   who: [
     {
-      ...{ id: "pyranda", at: floor(4.35, 2.5) },
+      ...{ id: "pyranda", at: floor(4.35, 2.7) },
       ...poseIn(PYRANDA_LINES, 56),
     },
     {
       ...{ id: "mossloth", at: floor(3.95, 1.86) },
       ...poseIn(MOSSLOTH_LINES, 56),
     },
-    { ...{ id: "voltkit", at: floor(4.4, 0.3) }, ...poseIn(VOLTKIT_LINES, 56) },
+    {
+      ...{ id: "voltkit", at: floor(4.4, 0.25) },
+      ...poseIn(VOLTKIT_LINES, 56),
+    },
     {
       ...{ id: "cindrake", facing: "up", mood: "normal" },
       ...{ at: floor(4.5, -0.45), tail: TAILS.low },
@@ -171,8 +174,11 @@ export const INK_SHOTS = [
   }),
   posed(60, {
     ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },
-    lens: seenAt(BOX_LAST.y, 5300, { feet: 1325 }),
-    who: theFour.filter(({ id }) => id !== "cindrake").map(burning(TINY, 1.4)),
+    // (On the two beside it: Pyranda and Cindrake are past either edge.)
+    lens: seenAt(1.0, 4700, { feet: 1325 }),
+    who: theFour
+      .filter(({ id }) => id === "mossloth" || id === "voltkit")
+      .map(burning(TINY, 1.4)),
   }),
   posed(61, {
     ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },

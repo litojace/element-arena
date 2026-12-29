@@ -5,11 +5,13 @@ import type { FaceTable } from "../../../engine/faces";
 import type { InRoom } from "../kitchen/room";
 import type { Shown } from "../kitchen-stage";
 import type { InTheAir } from "../cast/box-alone";
+import type { NutOnCake } from "../cast/nut-on-cake";
 import type { ChalkNumber } from "../cast/held-box";
 import type { FallenFlour } from "../kitchen/fallen-flour";
 import type { Ink } from "../kitchen/ink-trails";
 import type { FireBurst } from "../kitchen/fire-burst";
 import type { HeelWake } from "../kitchen/heel-wake";
+import type { FlourSkirt } from "../kitchen/flour-skirt";
 import type { Poof } from "../kitchen/poof";
 
 /** What of a clip is made ready once, before its first frame. */
@@ -30,6 +32,8 @@ export interface Ready {
   wake: HeelWake;
   /** A small cloud, where flour is knocked loose. */
   poof: Poof;
+  /** Pushed over the floor before a blast. */
+  skirt: FlourSkirt;
   /** What the flour burst leaves lying everywhere. */
   flour: FallenFlour;
   /** Down the wall, and later along the bench. */
@@ -42,6 +46,8 @@ export interface Ready {
   bag(at: InRoom["at"]): InRoom;
   /** One chestnut, out of it. */
   nut(at: InRoom["at"]): InRoom;
+  /** That one pressed into the small cake's icing. */
+  nutOnCake: NutOnCake;
   /** Cindrake's spoon with no paw on it. */
   spoon(at: InRoom["at"], turn: number): InRoom;
 }

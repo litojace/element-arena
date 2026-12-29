@@ -44,7 +44,7 @@ export const SUBJECTS: Readonly<Record<number, ShotSubject>> = {
   24: only("cindrake", "the number"),
   25: { shows: ["voltkit"], at: [0.8, 1.8] },
   26: { shows: ["pyranda"], at: [0] },
-  27: { shows: ["cindrake"], at: [0, 0.4] },
+  27: { shows: ["cindrake", ...NUMBERED], at: [0, 0.4] },
   28: other("the flour"),
   29: { shows: ["voltkit", "mossloth"], at: [1, 3.2] },
   30: { shows: ["cindrake"], at: [0.75, 1.4] },

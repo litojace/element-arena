@@ -5,11 +5,13 @@ import { tailSeen } from "../../../engine/tail-faults";
 import { paintBurningNut } from "../cast/burning-nut";
 import { paintBagAlone } from "../cast/bag-alone";
 import { boxAlone, boxInTheAir } from "../cast/box-alone";
+import { paintNutOnCake } from "../cast/nut-on-cake";
 import { paintStuckSpoon, paintThrownSpoon } from "../cast/spoon";
 import { paintFallenFlour } from "../kitchen/fallen-flour";
 import { paintInk } from "../kitchen/ink-trails";
 import { createFireBurst } from "../kitchen/fire-burst";
 import { createFlourBurst } from "../kitchen/flour-burst";
+import { createFlourSkirt } from "../kitchen/flour-skirt";
 import { createHeelWake } from "../kitchen/heel-wake";
 import { createPoof } from "../kitchen/poof";
 import { once } from "../once";
@@ -35,9 +37,11 @@ const theThings = once(async () => ({
   burst: createFlourBurst(),
   blast: createFireBurst(),
   ...{ wake: createHeelWake(), poof: createPoof() },
+  skirt: createFlourSkirt(),
   ...{ flour: paintFallenFlour(), ink: paintInk() },
   ...{ spoon: await paintThrownSpoon(), stuck: await paintStuckSpoon() },
   burningNut: await paintBurningNut(),
+  nutOnCake: await paintNutOnCake(),
   ...(await paintBagAlone()),
 }));
 export async function openScene(fonts: FontUrls, clip: Clip) {

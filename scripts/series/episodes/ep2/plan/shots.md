@@ -51,7 +51,7 @@ Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last doo
 | 39 | 1:33.0 | 1.9 | B | Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms | the box in Pyranda's arms |  |
 | 40 | 1:34.9 | 4.2 | B | Pyranda opens one eye, then the other; its tail glows | Pyranda's one open eye | Pyranda: Was I brave? My eyes were closed. |
 | 41 | 1:39.1 | 2.8 | B | Mossloth takes its last step up beside it, well past the bag, and nods | Mossloth's nod | Mossloth: ...Still counts. |
-| 42 | 1:41.9 | 1.6 | B | Only now its arm is up; above, the spoon wobbles loose from the beam: Sloth Time catches it | the spoon in the amber bubble |  |
+| 42 | 1:41.9 | 1.6 | B | Only now its arm is up; above, the spoon wobbles loose from the beam: Sloth Time catches it | the spoon, hardly falling any more |  |
 | 43 | 1:43.5 | 2.9 | B | Four heads sink with the spoon: clonk | the spoon on the floor under four faces |  |
 | 44 | 1:46.4 | 4.9 | B | Cindrake snatches the spoon, storms up, flame twice as tall; then sniffs | Cindrake's tall flame | Cindrake: My OVEN! You guys are SO... ...ooh. |
 | 45 | 1:51.3 | 2.3 | B | It nibbles the scorched piece, star eyes, sets it on the bare cake like a cherry | the piece of chestnut on the cake |  |

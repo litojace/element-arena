@@ -38,6 +38,10 @@ const pyranda = (shot: number, at: Actor["at"], nth = 0): Actor => ({
   ...{ id: "pyranda", at },
   ...poseIn(PYRANDA_LINES, shot, nth),
 });
+/** Where Cindrake is stopped, and the box before it: it stands there from the
+ *  spark until it is shoved. */
+export const AT_THE_HALT = BOX_SLIDES.x + 0.75,
+  BOX_HALTS = AT_THE_HALT - 0.51;
 /** On the box's back end, heels plowing. */
 const holdsOn = (x: number) => voltkit(31, onBench(x, 1));
 
@@ -53,14 +57,21 @@ export const darts = (t: number) => ({
   y: DARTS.from.y + (DARTS.at.y - DARTS.from.y) * t,
   up: DARTS.from.up + 3.2 * t - 2.6 * t ** 2,
 });
+/** The last of the bench before the fire: the box, and Voltkit nearer us beside
+ *  it, so that from the door both are seen. */
+export const BY_THE_OVEN = {
+  ...{ box: -2.35, voltkit: onBench(-1.6, 1.46) },
+} as const;
 /** The nut at the top of its way, right before the lens. */
 export const IN_THE_AIR = { x: 8.6, y: 1.7, up: 2.05 } as const;
 const atTheSack = {
-  lens: skimming(floor(0.2, 1.9), { focal: 2750, on: { x: 540, y: 1310 } }),
+  lens: skimming(floor(0.16, 1.9), { focal: 2420, on: { x: 540, y: 1280 } }),
+  // (Nobody holds it now: it is where it was let go.)
+  things: ({ box }: Ready) => [box(9, onBench(BOX_HALTS))],
   who: [
-    voltkit(27, floor(1.15, 1.95)),
+    voltkit(27, floor(1.24, 1.95)),
     {
-      ...{ id: "cindrake", at: onBench(0.1) },
+      ...{ id: "cindrake", at: onBench(AT_THE_HALT) },
       ...poseIn(CINDRAKE_LINES, 27),
     },
   ] satisfies Actor[],
@@ -78,11 +89,11 @@ export const TOWARD_OVEN = [
     things: (ready) => [plowedUp(ready, -2.05)],
   }),
   posed(25, {
-    lens: skimming(floor(0.35, 2.1), { focal: 3250, on: { x: 540, y: 1320 } }),
+    lens: skimming(floor(0.95, 2.1), { focal: 3020, on: { x: 540, y: 1320 } }),
     who: [
-      voltkit(25, floor(0.95, 2.1)),
+      voltkit(25, floor(1.5, 2.1)),
       {
-        ...{ id: "cindrake", at: onBench(0.05) },
+        ...{ id: "cindrake", at: onBench(0.75) },
         ...poseIn(CINDRAKE_WITH_THE_BOX, 24),
       },
     ],
@@ -126,7 +137,7 @@ export const TOWARD_OVEN = [
     }),
     who: [
       {
-        ...{ id: "cindrake", at: onBench(BOX_SLIDES.x + 0.75) },
+        ...{ id: "cindrake", at: onBench(AT_THE_HALT) },
         ...poseIn(CINDRAKE_WITH_THE_BOX, 30),
       },
     ],
@@ -177,13 +188,13 @@ export const TOWARD_OVEN = [
     }),
     things: ({ box, bag, burningNut }) => [
       ...bagStays({ bag }),
-      box(9, onBench(-2.35)),
+      box(9, onBench(BY_THE_OVEN.box)),
       burningNut(IN_THE_AIR, 28),
     ],
     // (From behind them all: every back is turned to us.)
     who: [
       ...[
-        { ...voltkit(33, onBench(-1.6)), arms: undefined },
+        { ...voltkit(33, BY_THE_OVEN.voltkit), arms: undefined },
         mossloth(34, 2),
         pyranda(35, { ...PYRANDA_ALONE, up: 0 }),
       ].map(({ id, at, floured }): Actor => ({

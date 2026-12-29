@@ -1,7 +1,7 @@
 /**
  * The burning chestnut goes off before the oven: a round, soft ball of fire
- * that swells, is sucked back toward the oven's mouth and leaves a little
- * smoke. It grows and fades, and never flashes.
+ * that swells and is sucked back, smoke and all, into the oven's mouth. It
+ * grows and fades, and never flashes.
  */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import { bump, ease, mix } from "../../../engine/time";
@@ -13,11 +13,13 @@ import type { Lit } from "./surfaces";
 const SMOKE: PuffTones = { shade: "92,62,66", lit: "176,132,120", firm: 0.93 },
   FLAME: PuffTones = { shade: "236,92,28", lit: "255,196,84", firm: 0.93 },
   CORE: PuffTones = { shade: "255,206,96", lit: "255,250,220", firm: 0.93 };
-/** Seconds: as big as it gets, on its way back, and gone. */
-export const BLAST = { full: 0.22, back: 0.55, gone: 1 } as const;
-/** Into the mouth: where the air goes. */
+/** Seconds: as big as it gets, until it is sucked in, and all of it inside. */
+export const BLAST = { full: 0.2, turns: 0.28, gone: 0.6 } as const;
+/** From then on nothing of it is before the door: it can fall shut. */
+export const SUCKED_IN = BLAST.gone;
+/** In through the mouth: where the air goes. */
 const MOUTH: Place = {
-  x: OVEN.face,
+  x: OVEN.face - 0.5,
   y: (OVEN.mouth.back + OVEN.mouth.front) / 2,
   up: BENCH.tall + 0.35,
 };
@@ -28,7 +30,7 @@ const LAYERS = [
 ] as const;
 
 const bigAt = (age: number) => ease(age, 0, BLAST.full);
-const wentBack = (age: number) => ease(age, BLAST.full, BLAST.back);
+const wentBack = (age: number) => ease(age, BLAST.turns, BLAST.gone) ** 1.4;
 
 export function createFireBurst() {
   const layers = LAYERS.map((layer) => {
@@ -57,12 +59,12 @@ export function createFireBurst() {
         goes = wentBack(age),
         x = mix(from.x, to.x, goes),
         y = mix(from.y, to.y, goes),
-        big = bigAt(age) * mix(1, 0.4, goes) * from.size;
+        big = bigAt(age) * mix(1, 0.14, goes) * from.size;
       c.save();
       layers.forEach(({ puffs }, layer) => {
         // The hottest goes first, the smoke last.
-        const leaves = BLAST.gone - 0.14 * layer;
-        c.globalAlpha = 1 - ease(age, leaves - 0.35, leaves);
+        const leaves = BLAST.gone - 0.04 * layer;
+        c.globalAlpha = 1 - ease(age, leaves - 0.12, leaves);
         for (const it of puffs) {
           const r = it.size * big;
           c.drawImage(

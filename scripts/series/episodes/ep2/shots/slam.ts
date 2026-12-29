@@ -1,25 +1,32 @@
 /** The burning nut and the oven's door: shot 37. */
-import { arm, SIDE } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
 import type { TailPose } from "../../../engine/tail-chain";
+import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import { leansBack, bows } from "../cast/leaning";
 import { alongBench } from "../clips/lenses";
-import { BENCH, OVEN } from "../kitchen-map";
+import { BENCH, onBench, OVEN } from "../kitchen-map";
 import { drawBlastScatter } from "../kitchen/blast-scatter";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
+import { SUCKED_IN } from "../kitchen/fire-burst";
 import { flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
+import { BY_THE_OVEN } from "./toward-oven";
 
 /** Seconds: it goes off; the door starts, and is shut. */
 const GOES_OFF = 0.1,
-  DOOR = { from: 0.42, to: 0.66 } as const;
+  DOOR = { from: GOES_OFF + SUCKED_IN - 0.06, to: 0.86 } as const;
 const BLAST_AT = { x: OVEN.face + 0.75, y: 1.2, up: BENCH.tall + 0.62 };
 /** The blast throws Cindrake off the bench, on our side of it, and toward us. */
 const BLOWN_OFF = {
   ...{ from: { x: -0.15, y: 2.7, up: 0 }, to: { x: 0.85, y: 2.78, up: 0 } },
   ...{ high: 0.42, takes: 0.62 },
 } as const;
+/** The box slid on so far while the nut flew. */
+const BOX_WAS = BY_THE_OVEN.box - 0.25,
+  /** Over the picture's top, in units. */
+  GONE = 3.4;
 /** Its tail swings down and under it, toward the fire, as the paws do. */
 const FLUNG: TailPose = { bends: [-52, -66, -40, 14, 64] };
 /** Only its heel still drags: the other leg is up before it. */
@@ -34,16 +41,28 @@ const OFF_ITS_FEET: readonly LegPose[] = [
     ...{ toes: 1, sole: 0.7 },
   },
 ];
+/** What stood before the fire, thrown straight up out of the picture: units a
+ *  second. (Both come down in 39.) */
+const THROWN = { box: 8.5, voltkit: 7 } as const;
+/** The flour's front: first behind Cindrake, and what comes past its feet. */
+const SKIRTS = [
+  { from: -1.7, to: -0.55, late: 0.06, high: 1, thick: 0.95 },
+  { from: 0.7, to: 1.3, late: 0.42, high: 0.2, thick: 0.6 },
+] as const;
 /** Next to the fire the lamps are nothing. */
 const LAMPS_LEFT = 0.38;
 
 const slam: KitchenShot = {
   ...{ shot: 37, seconds: 1.5, still: 0.46 },
-  cast: ["cindrake"],
-  faces: { cindrake: [{ from: 0, mood: "surprised" }] },
-  shows(t, { blast, spoon, flour }) {
+  cast: ["cindrake", "voltkit"],
+  faces: {
+    cindrake: [{ from: 0, mood: "surprised" }],
+    voltkit: [{ from: 0, mood: "normal" }],
+  },
+  shows(t, { blast, box, tumblingBox, skirt, spoon, flour }) {
     const age = t - GOES_OFF,
       flies = Math.max(0, age - 0.05),
+      hit = Math.max(0, age - 0.06),
       burns = bump(age, 0, 1),
       k = clamp(age / BLOWN_OFF.takes),
       gone = 1 - (1 - k) ** 1.5,
@@ -69,6 +88,21 @@ const slam: KitchenShot = {
           ...{ at: BLAST_AT, shadow: [0, 0] },
           ...{ surfaces: () => [], lights: [blast.light(BLAST_AT, age)] },
         },
+        ...(hit === 0
+          ? [box(9, onBench(BOX_WAS))]
+          : THROWN.box * hit < GONE
+            ? [
+                tumblingBox(
+                  { ...onBench(BOX_WAS), up: 0.45 + THROWN.box * hit },
+                  { roll: 500 * hit, stands: 0, tilt: -200 * hit },
+                ),
+              ]
+            : []),
+        ...SKIRTS.flatMap(({ from, to, late, high, thick }) =>
+          skirt(mix(from, to, 1 - Math.exp(-3 * (age - late))), age - late, {
+            ...{ high, thick },
+          }),
+        ),
         spoon({ x: 0.3, y: 2.25, up: 0.9 + 2.2 * flies }, 700 * flies),
       ],
       actors: [
@@ -90,11 +124,21 @@ const slam: KitchenShot = {
             s.p.flame.rotation -= 0.5 * (1 - ease(age, 0.5, 1));
           },
         },
+        ...(THROWN.voltkit * hit < GONE
+          ? [
+              {
+                ...({ id: "voltkit", facing: "up", mood: "normal" } as const),
+                ...{ at: BY_THE_OVEN.voltkit, floured: 1 },
+                ...{ tail: TAILS.stiff, lifted: THROWN.voltkit * hit },
+                arms: hit ? both(FRONT.up) : undefined,
+              },
+            ]
+          : []),
       ],
     };
   },
-  over(c, t, { blast, poof }, { lens }) {
-    drawBlastScatter(c, lens, { ...BLAST_AT, y: 1.6 }, t - GOES_OFF, poof);
+  over(c, t, { blast }, { lens }) {
+    drawBlastScatter(c, lens, { ...BLAST_AT, y: 1.6 }, t - GOES_OFF);
     blast.draw(c, lens, BLAST_AT, t - GOES_OFF);
   },
 };

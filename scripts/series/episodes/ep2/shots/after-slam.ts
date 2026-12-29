@@ -61,8 +61,10 @@ export const seenAt = (
   focal: number,
   { feet = 1305, x = 540, up }: { feet?: number; x?: number; up?: number } = {},
 ) => alongBench(floor(4.4, y), { focal, up, on: { x, y: feet } });
+/** From 51 on: the box, and the small cake with its nut. */
 export const boxAtTheEnd =
   (number: 8 | 9) =>
-  ({ box }: Ready) => [
+  ({ box, nutOnCake }: Ready) => [
+    nutOnCake(),
     box(number, { ...BOX_LAST, up: BENCH.tall }, BOX_LAST_STANDS),
   ];

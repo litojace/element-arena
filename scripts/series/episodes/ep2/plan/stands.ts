@@ -97,10 +97,10 @@ export const BEATS: readonly Beat[] = [
       voltkit: at(VOLTKIT_FLOURED, "left"),
       pyranda: at(PYRANDA_ALONE, "right"),
       mossloth: at(MOSSLOTH[0], "right"),
-      cindrake: at(spot(0.2, BENCH.lane), "left", true),
+      cindrake: at(spot(0.3, BENCH.lane), "left", true),
     },
     ...{ bag: BAG, nut: LONE_NUT },
-    box: { ...spot(-0.15, BENCH.lane), held: "cindrake" },
+    box: spot(-0.21, BENCH.lane),
     moves: [{ from: spot(1.5, 1.95), to: spot(-0.8, 0.7), what: "Spark Dart" }],
   },
   {

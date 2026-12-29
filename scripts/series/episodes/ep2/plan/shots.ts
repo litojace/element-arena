@@ -337,7 +337,7 @@ export const SHOTS: readonly Shot[] = [
       from: "B",
       shows:
         "Only now its arm is up; above, the spoon wobbles loose from the beam: Sloth Time catches it",
-      about: "the spoon in the amber bubble",
+      about: "the spoon, hardly falling any more",
       quiet: 1.6,
     },
     {

@@ -2,7 +2,6 @@
 import type { Ready } from "../clips/clip";
 import { both, FRONT } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
-import { drawSlowBubble } from "../../../props/skills";
 import type { Actor } from "../cast/actors";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
@@ -17,8 +16,9 @@ import {
   ROOM,
   SPOON_LANDS,
 } from "../kitchen-map";
-import { lands, type Place } from "../kitchen/lens";
+import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
+import { drawTurningAir } from "../kitchen/turning-air";
 import { AT_THE_END, seenAt, SHUT } from "./after-slam";
 import { bagStays } from "./bag-stays";
 import { posed } from "./posed";
@@ -39,16 +39,16 @@ const warmLight = (at: Place): InRoom => ({
     },
   ],
 });
-/** So big is the slow bubble, and where the spoon hangs in it. */
-export const BUBBLE = 0.36,
-  CAUGHT: Place = { ...SPOON_LANDS, y: 1.42, up: 1.72 },
+/** Where the spoon is when it all but stops, and where it comes down. */
+export const CAUGHT: Place = { ...SPOON_LANDS, y: 1.42, up: 1.72 },
   LANDS: Place = { ...SPOON_LANDS, up: 0.3 };
-const slowBubble =
-  (at: Place): Clip["over"] =>
-  (c, t, _, { lens }) => {
-    const { x, y, size } = lands(lens, at);
-    drawSlowBubble(c, t, x, y, BUBBLE * size, 1, 0.9);
-  };
+/** How it is turned, in degrees, as it is caught, a shot later, and before it
+ *  lies down (at a quarter turn): slowly round, all the way. */
+export const TURNS = { caught: 150, on: 250, last: 436, lies: 450 } as const;
+const turning =
+  (at: Place, turn: number): Clip["over"] =>
+  (c, _, __, { lens }) =>
+    drawTurningAir(c, lens, at, turn, 1);
 const withTheBox = (shot: number): Actor => ({
   ...{ id: "pyranda", at: { ...PYRANDA_ALONE, up: 0 } },
   ...poseIn(PYRANDA_LINES, shot),
@@ -112,19 +112,22 @@ export const STILL_COUNTS = [
   posed(42, {
     ...SHUT,
     lens: seenAt(1.35, 5600, { feet: 1350 }),
-    things: ({ spoon, bag }) => [...bagStays({ bag }), spoon(CAUGHT, 150)],
+    things: ({ spoon, bag }) => [
+      ...bagStays({ bag }),
+      spoon(CAUGHT, TURNS.caught),
+    ],
     who: [
       {
         ...{ id: "mossloth", at: AT_THE_END.mossloth },
         ...poseIn(MOSSLOTH_LINES, 42),
       },
     ],
-    over: slowBubble(CAUGHT),
+    over: turning(CAUGHT, TURNS.caught),
   }),
   posed(43, {
     ...SHUT,
-    lens: seenAt(1, 3150, { feet: 1290, x: 540, up: 3.4 }),
-    things: (ready) => [...putDown(ready), ready.spoon(LANDS, 104)],
+    lens: seenAt(0.93, 2760, { feet: 1290, x: 540, up: 3.4 }),
+    things: (ready) => [...putDown(ready), ready.spoon(LANDS, TURNS.last)],
     who: [
       {
         ...looksDown("pyranda", "down-right"),
@@ -137,6 +140,6 @@ export const STILL_COUNTS = [
       },
       { ...looksDown("cindrake", "down-left"), tail: TAILS.rests },
     ],
-    over: slowBubble(LANDS),
+    over: turning(LANDS, TURNS.last),
   }),
 ];

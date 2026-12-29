@@ -131,8 +131,8 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   37: [
     ["fire burst, dull", 0, 0.7, "front"],
-    ["the fire is sucked out: one gulp", 0.4, 0.8, "beside"],
-    ["iron door slams and rings", 0.7, 1.5, "front"],
+    ["the fire is sucked out: one gulp", 0.38, 0.72, "beside"],
+    ["iron door slams and rings", 0.84, 1.5, "front"],
   ],
   38: [["spoon whirls up; thunk in the beam", 0, 0.5, "beside"]],
   39: [

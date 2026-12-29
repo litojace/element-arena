@@ -9,9 +9,9 @@ import { poseIn } from "../../cast/line-pose";
 import { bows, leansBack } from "../../cast/leaning";
 import { MOSSLOTH_LINES } from "../../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../../cast/pyranda-poses";
+import { VOLTKIT_LINES } from "../../cast/voltkit-poses";
 import {
   BENCH,
-  BOX_SLIDES,
   floor,
   LONE_NUT,
   MOSSLOTH,
@@ -24,39 +24,61 @@ import { drawFlourFalling } from "../../kitchen/flour-burst";
 import { lands, type Place } from "../../kitchen/lens";
 import { bagStays } from "../../shots/bag-stays";
 import { overFlour } from "../../shots/over-flour";
-import { darts, IN_THE_AIR, plowedUp } from "../../shots/toward-oven";
+import {
+  AT_THE_HALT,
+  BOX_HALTS,
+  BY_THE_OVEN,
+  darts,
+  IN_THE_AIR,
+  plowedUp,
+} from "../../shots/toward-oven";
 import type { Motion } from "../motion";
 import { armsThrough, shivers, since, trucked, walks, winksAt } from "../moves";
 
-/** Runs with the box; behind it Voltkit takes off, and lands too short. */
-const LUNGES = { off: 0.35, down: 1.15 } as const;
+/** Runs with the box; behind it Voltkit takes off, and lands too short: on both
+ *  feet, down over them, and up again with its arms still out. */
+const LUNGES = { off: 0.35, down: 1.15, up: 1.5 } as const;
+const onItsFeet = poseIn(VOLTKIT_LINES, 27);
 const lunges: Motion = {
   who({ t, lasts }, still) {
     const { at } = still("cindrake"),
       flees = walks(
         "cindrake",
         {
-          ...{ from: at.x + 0.5, to: at.x - 0.75, facing: "left", ramp: 0.01 },
-          ...{ start: -0.4, end: lasts + 0.4, pace: "run" },
+          ...{ from: at.x + 0.3, to: AT_THE_HALT, facing: "left", ramp: 0.01 },
+          ...{ start: -0.4, end: lasts + 0.05, pace: "run" },
         },
         t,
       ),
       k = clamp((t - LUNGES.off) / (LUNGES.down - LUNGES.off)),
-      x = mix(1.55, 0.72, ease(t, -0.35, LUNGES.down + 0.15)),
+      x = mix(1.98, 1.2, ease(t, -0.35, LUNGES.down + 0.15)),
       up = 0.3 * 4 * k * (1 - k),
-      lands = bump(t, LUNGES.down, LUNGES.down + 0.3);
+      landed = t >= LUNGES.down,
+      deep =
+        ease(t, LUNGES.down - 0.04, LUNGES.down + 0.08) *
+        (1 - ease(t, LUNGES.down + 0.1, LUNGES.up)),
+      again = jolt(t, LUNGES.up - 0.1, 13, 6);
     return {
       cindrake: { at: { ...at, x: flees.along }, legs: flees.legs },
       voltkit: {
         ...{ at: floor(x, 2.1), lifted: up },
+        ...(landed
+          ? { anew: true, legs: onItsFeet.legs, tail: TAILS.counters }
+          : {}),
         act(s) {
-          s.squash(1 + 0.08 * lands, 1 - 0.1 * lands);
-          leansBack(s, 7 * lands);
-          s.spin(-s.side * 0.05 * (k - 0.5));
+          s.squash(1 + 0.17 * deep, 1 - 0.2 * deep);
+          if (landed) {
+            leansBack(s, -15 + 9 * ease(t, LUNGES.down, LUNGES.up) + again);
+            bows(s, 5 * deep);
+          } else s.spin(-s.side * 0.05 * (k - 0.5));
         },
       },
     };
   },
+  // (After them, so that the box never leaves the picture.)
+  scene: ({ t, lasts }, still) => ({
+    lens: trucked(still.lens, -0.47 * ease(t, 0.15, lasts)),
+  }),
 };
 
 /** The bag falls out of its arms; one nut rolls on by itself. */
@@ -199,7 +221,6 @@ const leapsAt =
       up: mix(0, to.up, k) + 0.95 * 4 * k * (1 - k) * (1 - 0.25 * k),
     };
   };
-const RESTS = BOX_SLIDES.x + 0.75;
 const magmaLeap: Motion = {
   who({ t }, still) {
     const it = still("cindrake");
@@ -242,12 +263,12 @@ const magmaLeap: Motion = {
     const free = t < LEAP.lands || t >= LEAP.shoves,
       own = Math.max(0, t - LEAP.shoves);
     return {
-      things: free ? [box(9, onBench(RESTS - 0.51 - 1.5 * own))] : [],
+      things: free ? [box(9, onBench(BOX_HALTS - 1.5 * own))] : [],
     };
   },
   over(c, t, _, { lens }) {
     drawEmbers(c, lens, t, {
-      at: leapsAt(onBench(RESTS)),
+      at: leapsAt(onBench(AT_THE_HALT)),
       ...{ from: LEAP.off, until: LEAP.lands },
     });
     drawFlourFalling(c, t + 1, 0.35);
@@ -454,7 +475,7 @@ const overThemAll: Motion = {
     return {
       things: [
         ...bagStays(ready),
-        ready.box(9, onBench(-2.35 - 0.25 * k)),
+        ready.box(9, onBench(BY_THE_OVEN.box - 0.25 * k)),
         ready.burningNut(at, mix(30, 55, k)),
       ],
     };

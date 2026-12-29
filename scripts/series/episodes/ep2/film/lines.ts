@@ -54,6 +54,10 @@ export function linesIn({ lines, lasts }: TimedShot): Line<CharacterId>[] {
 }
 /** As many letters as two lines of a caption hold. */
 const FITS = 42;
+/** It starts over in another mood ("SO... ...ooh."): a caption of its own, this
+ *  long after the one before it has gone. */
+const turnsTo = ({ text }: Piece) => text.startsWith("..."),
+  TURN = 0.18;
 /** A line's pieces in as few captions as it takes: one, if all of it fits. */
 function pagesOf(pieces: readonly Piece[]) {
   const pages: Piece[][] = [[]],
@@ -61,7 +65,8 @@ function pagesOf(pieces: readonly Piece[]) {
       page.map(({ text }) => text).join(" ").length;
   for (const piece of pieces) {
     const page = pages.at(-1)!;
-    if (page.length && long([...page, piece]) > FITS) pages.push([piece]);
+    if (page.length && (turnsTo(piece) || long([...page, piece]) > FITS))
+      pages.push([piece]);
     else page.push(piece);
   }
   return pages;
@@ -73,7 +78,9 @@ export const captionsOf = (lines: readonly Line[]): Caption[] =>
       return {
         text: page.map(({ text }) => text).join(" "),
         from: line.at + page[0].at,
-        to: next ? line.at + next[0].at : line.until,
+        to: next
+          ? line.at + next[0].at - (turnsTo(next[0]) ? TURN : 0)
+          : line.until,
         ...{ y: SAFE.top, x: line.captionX },
         pieces: page.map(({ text, at }) => ({ text, from: line.at + at })),
       };

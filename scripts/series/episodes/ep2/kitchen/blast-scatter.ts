@@ -1,14 +1,11 @@
-/** What a blast does to the flour on the floor before us: a low ring of it is
- *  pushed outward, and a few crumbs drop into it and stay. */
+/** What a blast throws at us: a few crumbs, which drop into the flour on the
+ *  floor and stay. (What it does to the flour: flour-skirt.ts.) */
 import { clamp, ease } from "../../../engine/time";
 import type { Pen } from "./materials";
 import { lands, type Lens, type Place } from "./lens";
-import type { Poof } from "./poof";
 
-/** Only the half of the ring that comes toward us: the rest is behind it. */
-const RING = { puffs: 9, starts: 0.45, grows: 1.7, lasts: 1.35, wide: 0.42 };
 const CRUMBS = [
-  { x: 1.75, y: 0.95, high: 0.9, takes: 0.62, big: 0.034 },
+  { x: 1.75, y: 0.2, high: 0.9, takes: 0.62, big: 0.034 },
   { x: 2.05, y: -0.5, high: 1.15, takes: 0.72, big: 0.026 },
   { x: 1.3, y: 1.6, high: 0.75, takes: 0.55, big: 0.021 },
 ] as const;
@@ -42,31 +39,9 @@ function crumb(c: Pen, lens: Lens, at: Place, big: number, turn: number) {
   c.fillRect(-r * 0.4, -r * 0.5, r * 0.6, r * 0.25);
   c.restore();
 }
-/** `age` seconds after a bang at `from`; `poof` paints the flour. */
-export function drawBlastScatter(
-  c: Pen,
-  lens: Lens,
-  from: Place,
-  age: number,
-  poof: Poof,
-) {
+/** `age` seconds after a bang at `from`. */
+export function drawBlastScatter(c: Pen, lens: Lens, from: Place, age: number) {
   if (age <= 0) return;
-  const { puffs, starts, grows, lasts, wide } = RING,
-    r = starts + grows * (1 - Math.exp(-age * 3.2));
-  for (let i = 0; i < puffs; i++) {
-    const way = Math.PI * ((i + 0.5) / puffs - 0.5);
-    poof(
-      c,
-      lens,
-      {
-        x: from.x + Math.cos(way) * r,
-        y: from.y + Math.sin(way) * r,
-        up: 0.03,
-      },
-      age - 0.05,
-      { wide, lasts },
-    );
-  }
   for (const { x, y, high, takes, big } of CRUMBS) {
     const k = clamp(age / takes),
       up = from.up * (1 - k) + 4 * high * k * (1 - k);

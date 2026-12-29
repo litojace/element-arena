@@ -5,6 +5,7 @@ import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
+import { ON_THE_ICING } from "../../cast/nut-on-cake";
 import { poseIn } from "../../cast/line-pose";
 import {
   BARE_CAKE,
@@ -54,8 +55,7 @@ const rages: Motion = {
 };
 
 const TOSS = { off: 1.25, lands: 1.78 } as const,
-  BITES = [0.3, 0.62] as const,
-  ON_THE_CAKE = BENCH.tall + BARE_CAKE.tall;
+  BITES = [0.3, 0.62] as const;
 const likeACherry: Motion = {
   who({ t }, still) {
     const it = still("cindrake"),
@@ -89,23 +89,27 @@ const likeACherry: Motion = {
     };
   },
   scene({ t }, _, ready) {
-    const k = clamp((t - TOSS.off) / (TOSS.lands - TOSS.off)),
-      hops = 0.05 * bump(t, TOSS.lands, TOSS.lands + 0.16);
+    const k = clamp((t - TOSS.off) / (TOSS.lands - TOSS.off));
     return {
       things: [
         ...bagStays(ready),
         ...(t < TOSS.off
           ? []
-          : [
-              ready.nut({
-                x: BARE_CAKE.x,
-                y: mix(BARE_CAKE.y - 0.08, BARE_CAKE.y, k),
-                up:
-                  mix(0.62, ON_THE_CAKE, k) +
-                  0.5 * k * (1 - k) * 4 * 0.6 +
-                  hops,
-              }),
-            ]),
+          : k < 1
+            ? [
+                ready.nut({
+                  x: BARE_CAKE.x,
+                  y: mix(BARE_CAKE.y - 0.08, BARE_CAKE.y, k),
+                  up: mix(0.62, ON_THE_ICING.up, k) + 1.2 * k * (1 - k),
+                }),
+              ]
+            : // (In, a little too deep, and up again: icing gives.)
+              [
+                ready.nutOnCake(
+                  ease(t, TOSS.lands - 0.02, TOSS.lands + 0.09) +
+                    0.35 * bump(t, TOSS.lands + 0.04, TOSS.lands + 0.24),
+                ),
+              ]),
       ],
     };
   },
@@ -311,6 +315,7 @@ const setsItThere: Motion = {
     const lower = 0.14 * (1 - ease(t, 0, FETCH.down));
     return {
       things: [
+        ready.nutOnCake(),
         ready.box(9, { ...BOX_LAST, up: BENCH.tall + lower }, BOX_LAST_STANDS),
         ...(t < FETCH.back ? bagStays(ready) : []),
       ],
@@ -350,6 +355,7 @@ const wayTooMany: Motion = {
       act: chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake"))),
       spoon: {
         arm: "armL",
+        bite: true,
         turn: -24 + 12 * bump(m.t, m.says(1), m.says(1) + 0.4),
       },
     },

@@ -3,19 +3,13 @@
 import { IN_ITS_ARMS } from "../../cast/pyranda-poses";
 import { both, FRONT, posesOf } from "../../../../engine/arm-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
-import { drawSlowBubble } from "../../../../props/skills";
 import { bows, tilts } from "../../cast/leaning";
 import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
-import { lands } from "../../kitchen/lens";
+import type { Place } from "../../kitchen/lens";
+import { drawTurningAir } from "../../kitchen/turning-air";
 import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
-import {
-  BUBBLE,
-  CAUGHT,
-  LANDS,
-  putDown,
-  STUCK,
-} from "../../shots/still-counts";
+import { CAUGHT, LANDS, putDown, STUCK, TURNS } from "../../shots/still-counts";
 import type { Motion } from "../motion";
 import { armsThrough } from "../moves";
 
@@ -155,7 +149,17 @@ const lastStep: Motion = {
   },
 };
 
-const FALLS = { from: 0.05, caught: 0.42, arm: 0.72 } as const;
+const FALLS = { from: 0.05, caught: 0.42, arm: 0.72, ends: 1.6 } as const;
+/** Down fast, and then hardly at all, for the rest of the shot. */
+function spoonCaught(t: number): { at: Place; turn: number } {
+  const k = clamp((t - FALLS.from) / (FALLS.caught - FALLS.from)),
+    slow = Math.max(0, t - FALLS.caught),
+    round = slow / (FALLS.ends - FALLS.caught);
+  return {
+    at: { ...CAUGHT, up: CAUGHT.up + 0.12 + 2 * (1 - k * k) - 0.09 * slow },
+    turn: mix(TURNS.caught, TURNS.on, round) - 260 * (1 - k),
+  };
+}
 const catchesIt: Motion = {
   who({ t }, still) {
     return {
@@ -174,26 +178,28 @@ const catchesIt: Motion = {
     };
   },
   scene({ t }, _, ready) {
-    const k = clamp((t - FALLS.from) / (FALLS.caught - FALLS.from)),
-      slow = Math.max(0, t - FALLS.caught);
-    return {
-      things: [
-        ...bagStays(ready),
-        ready.spoon(
-          { ...CAUGHT, up: CAUGHT.up + 0.12 + 2 * (1 - k * k) - 0.09 * slow },
-          150 - 260 * (1 - k) + 12 * slow,
-        ),
-      ],
-    };
+    const { at, turn } = spoonCaught(t);
+    return { things: [...bagStays(ready), ready.spoon(at, turn)] };
   },
   over(c, t, _, { lens }) {
-    const { x, y, size } = lands(lens, CAUGHT),
-      grown = ease(t, FALLS.caught - 0.14, FALLS.caught + 0.12);
-    drawSlowBubble(c, t, x, y, BUBBLE * size, grown, 0.9 * grown);
+    const { at, turn } = spoonCaught(t);
+    drawTurningAir(c, lens, at, turn, ease(t, 0.1, FALLS.caught));
   },
 };
 
 const CLONK = 2.3;
+/** On its way down, and round, until it lies. */
+function spoonSinks(t: number): { at: Place; turn: number } {
+  const lies = ease(t, CLONK - 0.12, CLONK) ** 2,
+    k = clamp(t / (CLONK - 0.12)),
+    hops = 0.07 * bump(t, CLONK, CLONK + 0.18);
+  return {
+    at: { ...LANDS, up: mix(mix(1.75, LANDS.up, k), 0.05, lies) + hops },
+    turn:
+      mix(mix(TURNS.on, TURNS.last, k), TURNS.lies, lies) +
+      4 * jolt(t, CLONK, 40, 12),
+  };
+}
 const sinks: Motion = {
   who({ t }) {
     const k = clamp(t / CLONK),
@@ -214,24 +220,12 @@ const sinks: Motion = {
     };
   },
   scene({ t }, _, ready) {
-    const lies = ease(t, CLONK - 0.12, CLONK) ** 2,
-      k = clamp(t / (CLONK - 0.12)),
-      hops = 0.07 * bump(t, CLONK, CLONK + 0.18);
-    return {
-      things: [
-        ...putDown(ready),
-        ready.spoon(
-          { ...LANDS, up: mix(mix(1.75, LANDS.up, k), 0.05, lies) + hops },
-          mix(mix(150, 104, k), 90, lies) + 4 * jolt(t, CLONK, 40, 12),
-        ),
-      ],
-    };
+    const { at, turn } = spoonSinks(t);
+    return { things: [...putDown(ready), ready.spoon(at, turn)] };
   },
   over(c, t, _, { lens }) {
-    const k = clamp(t / (CLONK - 0.12)),
-      { x, y, size } = lands(lens, { ...LANDS, up: mix(1.75, LANDS.up, k) }),
-      pops = ease(t, CLONK - 0.16, CLONK - 0.04);
-    drawSlowBubble(c, t, x, y, BUBBLE * size, 1 + 0.2 * pops, 0.9 * (1 - pops));
+    const { at, turn } = spoonSinks(t);
+    drawTurningAir(c, lens, at, turn, 1 - ease(t, CLONK - 0.2, CLONK - 0.04));
   },
 };
 

@@ -106,10 +106,10 @@ const comesOn = (to: Evening, k: number): Evening => ({
   lamps: to.lamps.map((power) => power * k),
 });
 const theEight: Motion = {
-  nears: 0.1,
+  nears: 0.05,
   who: ({ t }, still) =>
     Object.fromEntries(
-      (["pyranda", "mossloth", "voltkit"] as const).map((id) => [
+      (["mossloth", "voltkit"] as const).map((id) => [
         id,
         {
           ...burns(still(id), ease(t, 0.05, 0.6)),

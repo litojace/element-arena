@@ -38,10 +38,10 @@ const mossloth = (shot: number): Actor => ({
 export const KNOCKS_AT = [0.3, 0.8, 1.25, 1.55] as const;
 const KNOCKS: readonly Caption[] = (
   [
-    ["KNOCK", 600, 470, 136],
-    ["KNOCK", 635, 600, 106],
-    ["knock", 655, 708, 80],
-    ["knock", 665, 795, 58],
+    ["KNOCK", 500, 510, 126],
+    ["KNOCK", 532, 632, 98],
+    ["knock", 550, 733, 74],
+    ["knock", 560, 814, 54],
   ] as const
 ).map(([text, x, y, size], i) => ({
   ...{ text, from: KNOCKS_AT[i], to: 2.6, y },
@@ -117,9 +117,10 @@ export const LAST_DOOR = [
     who: [atTheBox(21), mossloth(22)],
   }),
   posed(22, {
-    // (The plank is what it is about: the other two are in the next one.)
-    lens: fromFront(onBench(2.12), {
-      ...{ focal: 6700, aside: 0.8, on: { x: 540, y: 1235 } },
+    // (The plank is what it is about, and whose moss is beside it: all of that
+    //  face is in the picture.)
+    lens: fromFront(onBench(2.27), {
+      ...{ focal: 5500, aside: 0.8, on: { x: 540, y: 1235 } },
     }),
     ...{ words: KNOCKS, still: 2.2 },
     who: [
@@ -136,7 +137,7 @@ export const LAST_DOOR = [
     ],
   }),
   posed(23, {
-    lens: fromFront(onBench(2.1), { focal: 5300, on: { x: 540, y: 1235 } }),
+    lens: fromFront(onBench(2.2), { focal: 4650, on: { x: 540, y: 1235 } }),
     who: [atTheBox(23), mossloth(22)],
   }),
 ];

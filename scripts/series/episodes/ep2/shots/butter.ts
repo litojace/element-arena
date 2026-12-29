@@ -47,6 +47,10 @@ const firstLines =
   ({ flour, ink }: Ready) =>
     flourLies(flour, { wall: ink.first(count) });
 
+/** From 46 on the nut is on the small cake; Pyranda's bag stays until 51. */
+const justTheNut = ({ nutOnCake }: Ready) => [nutOnCake()],
+  withTheNut = (ready: Ready) => [...bagStays(ready), ...justTheNut(ready)];
+
 export const BUTTER = [
   posed(44, {
     ...SHUT,
@@ -68,34 +72,31 @@ export const BUTTER = [
   posed(46, {
     ...{ ...SHUT, covers: firstLines(1) },
     lens: seenAt(0.4, 5000, { feet: 1370, x: 330 }),
-    things: ({ nut, bag }) => [
-      ...bagStays({ bag }),
-      nut({ ...BARE_CAKE, up: BENCH.tall + BARE_CAKE.tall }),
-    ],
+    things: withTheNut,
     who: [cindrake(46, { at: BY_THE_CAKE })],
   }),
   posed(47, {
     ...SHUT,
     lens: seenAt(0.4, 8600, { feet: 1540, up: 0.8 }),
-    things: bagStays,
+    things: withTheNut,
     who: [voltkit(47)],
   }),
   posed(48, {
     ...{ ...SHUT, covers: firstLines(1) },
     lens: seenAt(-0.3, 6900, { feet: 1450, x: 440 }),
-    things: bagStays,
+    things: withTheNut,
     who: [cindrake(48)],
   }),
   posed(49, {
     ...SHUT,
     lens: seenAt(0.4, 10000, { feet: 1640 }),
-    things: bagStays,
+    things: withTheNut,
     who: [voltkit(49)],
   }),
   posed(50, {
     ...SHUT,
     lens: seenAt(2.4, 8000, { feet: 1460 }),
-    things: bagStays,
+    things: withTheNut,
     who: [pyranda(50)],
   }),
   posed(51, {
@@ -113,16 +114,19 @@ export const BUTTER = [
   posed(52, {
     ...{ ...SHUT, covers: firstLines(2) },
     lens: seenAt(-0.3, 8000, { feet: 1510, x: 440 }),
+    things: justTheNut,
     who: [cindrake(52)],
   }),
   posed(53, {
     ...SHUT,
     lens: seenAt(2.4, 8000, { feet: 1480, x: 540, up: 3.6 }),
+    things: justTheNut,
     who: [{ ...pyranda(53), ...withBag(poseIn(PYRANDA_LINES, 53)) }],
   }),
   posed(54, {
     ...{ ...SHUT, covers: firstLines(2) },
     lens: seenAt(-0.25, 11000, { feet: 1500, x: 425 }),
+    things: justTheNut,
     who: [cindrake(54)],
   }),
   posed(55, {

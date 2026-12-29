@@ -1,6 +1,6 @@
 /** The shadow with the axe, and who throws it: shots 10 to 14. */
 import { both, FRONT, posesOf } from "../../../engine/arm-poses";
-import { TAILS } from "../../../engine/tail-poses";
+import { TAILS, tailOf } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
@@ -23,7 +23,8 @@ const linked = (
   pose: Partial<Record<keyof typeof LINKED, Partial<Actor>>> = {},
 ): Actor[] => [
   {
-    ...{ id: "pyranda", facing: "down", at: floor(LINKED.pyranda, 2.32) },
+    // (A step back: its long ears go behind both of theirs.)
+    ...{ id: "pyranda", facing: "down", at: floor(LINKED.pyranda, 2.06) },
     ...{ mood: "worried", gaze: "up-left", mouth: "small", tail: TAILS.low },
     ...{ arms: both(OUT), turned: { ears: 0.75 } },
     ...pose.pyranda,
@@ -32,7 +33,7 @@ const linked = (
     ...{ id: "voltkit", facing: "down", at: floor(LINKED.voltkit, 2.2) },
     ...{ mood: "surprised", gaze: "up-left", mouth: "strained" },
     ...{ box: { onHead: true, tip: 4 } },
-    ...{ tail: TAILS.stiff, arms: both(FRONT.up, OUT) },
+    ...{ tail: tailOf("voltkit", "rests"), arms: both(FRONT.up, OUT) },
     ...pose.voltkit,
   },
   {
