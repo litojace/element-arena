@@ -11,6 +11,7 @@ import { startBattle, steerCamera } from "../../app-store/preview/battles";
 import { middayZone, player } from "../../app-store/scenes";
 import { bareFight } from "./bare-fight";
 import { OUT } from "./plan";
+import { sharpCourt } from "./sharp-court";
 
 /** World units a floating word keeps from the picture's sides as it starts. */
 const WORD_ROOM = 12;
@@ -92,6 +93,8 @@ export type Look = {
   numbers?: boolean;
   /** false: no ultimates' names either. */
   ultNames?: boolean;
+  /** The ground round a duel court as sharp as the court (sharp-court.ts). */
+  sharp?: boolean;
   /** The folder its dumps are in (default this Reel's). */
   out?: string;
 };
@@ -119,6 +122,7 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
       page,
       patchesFor((look.seen - 24) / look.page.width, look.liftNames ?? 0),
       look.bare ? bareFight(look.numbers) : {},
+      look.sharp ? sharpCourt : {},
     );
     await page.clock.install();
     if (pick.battle.kind === "spire") await openLobby(page);

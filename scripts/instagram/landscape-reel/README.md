@@ -60,3 +60,10 @@ upright window looks at (`opensOn`) and the big line.
 BATTLES" plate flat, at its own box, in every Reel and App Store picture that
 draws it. The file itself now says `overflow:visible`, so the corner is whole
 everywhere and no layout moves (`tests/unit/wordmark-plate.test.ts`).
+
+## The background as sharp as the champions
+
+The game paints the ground and cliffs past a court's walls at half density,
+since a player hardly looks there; this film does. `sharp: true` on `openFight`
+(`../launch-reel/sharp-court.ts`) has the filmed copy paint them at the court's
+own density. The game itself is unchanged.

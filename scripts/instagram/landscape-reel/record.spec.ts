@@ -28,6 +28,7 @@ test(`film ${take} ${part}/${parts}`, async ({ browser }) => {
   const { page, context, where } = await openFight(browser, take, {
     page: PAGE,
     seen: PAGE.width,
+    sharp: true,
     out: OUT,
   });
   try {
