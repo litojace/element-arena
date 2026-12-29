@@ -108,7 +108,7 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
         //  bowl, under its jaw.)
         arm("armR", { upper: 98, fore: 98 }),
       ],
-      spoon: { arm: "armR", turn: -76 },
+      spoon: { arm: "armR", turn: -76, beforeHead: true },
       legs: DRIVING,
       box: { x: -59.5, up: 0, by: ["armL"] },
       ...{ flame: 1.25, tail: TAILS.streams },

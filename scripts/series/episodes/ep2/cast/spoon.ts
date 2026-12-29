@@ -5,7 +5,7 @@
  * champion's height), its grip at (0, 0) and its bowl up.
  */
 import type { Arms } from "../../../props/arms";
-import { bendArm, type ArmPart } from "../../../engine/arms";
+import { bendArm, type ArmPart, type ArmPose } from "../../../engine/arms";
 import { drawWithin, type Draw } from "../../../engine/within";
 import { grown } from "../../../engine/front-arms";
 import { layArm } from "../../../engine/lay-arm";
@@ -22,6 +22,8 @@ export interface HeldSpoon {
   turn: number;
   /** A bite of cake in its bowl. */
   bite?: boolean;
+  /** That paw is raised before its own head, from the side. */
+  beforeHead?: boolean;
 }
 const DENSE = 10;
 
@@ -133,6 +135,31 @@ export async function paintThrownSpoon() {
     };
   };
 }
+/** From here down its forearm, 0 its elbow: the bracer and the paw. */
+const BRACER_FROM = 0.12;
+/** Those two whole, with their lines all round, over the head they are before:
+ *  what is nearer the elbow stays under its jaw. */
+function drawPawAndBracer(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  pose: ArmPose,
+) {
+  const { c } = studio,
+    { elbow, paw } = bendArm(studio, p, pose),
+    along = { x: paw.x - elbow.x, y: paw.y - elbow.y };
+  const far = 3 * Math.hypot(along.x, along.y),
+    view = c.getTransform();
+  c.save();
+  c.translate(elbow.x + along.x * BRACER_FROM, elbow.y + along.y * BRACER_FROM);
+  c.rotate(Math.atan2(along.y, along.x));
+  c.beginPath();
+  c.rect(0, -far, far, 2 * far);
+  c.setTransform(view);
+  c.clip();
+  layArm(studio, arms, p, pose, { inked: true });
+  c.restore();
+}
 export async function paintSpoon() {
   const spoon = await paintIt(),
     bite = await rasterize("A bite of cake", biteArt, COVERS, DENSE);
@@ -163,5 +190,6 @@ export async function paintSpoon() {
         }),
       (on) => grown(on, () => laid([spoon])(on)),
     );
+    if (held.beforeHead) drawPawAndBracer(studio, arms, p, pose);
   };
 }
