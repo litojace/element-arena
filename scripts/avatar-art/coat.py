@@ -1,7 +1,6 @@
 """
 What a champion of the painted avatars is made of (paint.py): fur that frays
-where two colors meet, wet skin that shines, and ink softened into a painted
-line. Each works on one part in the picture, 768 px.
+where two colors meet, one part at a time in the picture, 768 px.
 """
 from typing import Callable
 
@@ -12,7 +11,6 @@ from brush import SIZE, Color, blur, clouds, grid
 
 Coat = Callable[[str, np.ndarray, np.ndarray, Color], np.ndarray]  # a part, its color, its alpha, its ink
 HEAD = ("head", "ears", "earFar")
-GRAY = np.array((0.30, 0.59, 0.11), np.float32)
 
 
 def inked(color: np.ndarray, ink: Color) -> np.ndarray:
@@ -68,38 +66,3 @@ def fur(seed: int, nose: tuple[float, float], depth: float = 0.16, fray: float =
         return 1 - (1 - dark) * (1 - 0.75 * depth * np.clip(hair, 0, 1))[..., None]
 
     return coat
-
-
-def wet(seed: int, shine: float = 0.5) -> Coat:
-    """Smooth skin under water: the net of light the waves throw on it."""
-
-    def coat(part: str, color: np.ndarray, alpha: np.ndarray, ink: Color) -> np.ndarray:
-        net = caustics(seed, 9) * (1 - inked(color, ink))
-        _, y = grid(alpha.shape)
-        above = np.clip(1.15 - y / (0.72 * SIZE), 0, 1)
-        return 1 - (1 - color) * (1 - shine * (net * above)[..., None] * np.array((0.85, 1.0, 0.95)))
-
-    return coat
-
-
-def caustics(seed: int, cells: int) -> np.ndarray:
-    """A net of thin bright lines, as the sun draws through moving water."""
-    a, b = clouds(seed, cells, 9), clouds(seed + 1, cells + 3, 8)
-    a, b = a / a.std(), b / b.std()
-    # A bright thread in a wide soft band, broken where the water lies flat.
-    band = np.exp(-((a / 0.5) ** 2)) * 0.55 + np.exp(-((b / 0.45) ** 2)) * 0.45
-    thread = np.exp(-((a / 0.2) ** 2)) * np.clip(b, 0, 1)
-    return np.clip(0.55 * band**2 + 0.45 * thread, 0, 1)
-
-
-def soft_line(color: np.ndarray, alpha: np.ndarray, ink: Color, share: float) -> np.ndarray:
-    """Thin ink given `share` of the color beside it, darker: a painted edge.
-    Broad ink (a nose, a pupil) keeps its own."""
-    line = inked(color, ink)
-    round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-    broad = cv2.dilate(cv2.morphologyEx(line, cv2.MORPH_OPEN, round_), round_)
-    thin = line * (1 - np.clip(broad * 1.5, 0, 1)) * share
-    skin = (1 - line) * (alpha > 0.5)
-    beside = blur(color * skin[..., None], 9) / np.maximum(blur(skin, 9), 1e-3)[..., None]
-    painted = 0.62 * beside * 0.5 + 0.38 * np.array(ink)
-    return color * (1 - thin[..., None]) + painted * thin[..., None]

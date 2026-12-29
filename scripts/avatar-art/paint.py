@@ -24,9 +24,8 @@ from PIL import Image
 import scenes
 from brush import SIZE, Color, blur, disc, grid, lay, lighten
 from champions import AVATARS as CHAMPIONS, BODIES as CHAMPION_BODIES
-from coat import soft_line
 from faces import drained, laughing, scheming
-from form import by_lamp, moved, round_form
+from form import moved, round_form
 from recipe import Avatar, Body, Layer
 
 FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap", "whole")  # parts with no form of their own, or that shine; a body modeled and lit in one piece
@@ -176,11 +175,7 @@ def figure(avatar: Avatar, layers: list[Layer], body: Body) -> tuple[np.ndarray,
         if not flat:
             if avatar.coat and part not in avatar.bare:
                 own = avatar.coat(part, own, over, body.ink)
-            if avatar.painted_line:
-                own = soft_line(own, over, body.ink, avatar.painted_line)
             own = round_form(own, over, body.shade)
-            if avatar.lamp:
-                own = by_lamp(own, over, avatar.lamp).clip(0, 1)
             form = np.maximum(form, over)
             fall = blur(moved(over, 5, 20), 11)[..., None] * (1 - np.array(body.shade))
             color = color * (1 - 0.75 * fall)

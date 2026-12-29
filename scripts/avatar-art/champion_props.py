@@ -4,7 +4,7 @@ forms of their own, lit and shaded as the champions are.
 """
 import numpy as np
 
-from brush import SIZE, Color, blur, disc, filled, grid, lay, lighten
+from brush import SIZE, Color, blur, disc, filled, grid, lay
 from coat import strands
 from faces import curve, stroke
 from form import moved, round_form
@@ -15,15 +15,6 @@ MOSS, MOSS_SHADE = (0.56, 0.78, 0.30), (0.34, 0.56, 0.40)
 FUR, FUR_SHADE, FUR_INK = (0.78, 0.66, 0.48), (0.46, 0.42, 0.34), (0.27, 0.21, 0.12)
 CLAW, CLAW_SHADE = (1.0, 0.95, 0.82), (0.72, 0.60, 0.52)
 
-# Where the flame on Pyranda's tail is in its picture.
-FLAME_AT = (664, 517)
-
-
-def tail_light(picture: np.ndarray) -> np.ndarray:
-    """The glow round the flame on Pyranda's tail."""
-    x, y = FLAME_AT
-    picture = lighten(picture, (1.0, 0.70, 0.26), blur(disc(ALL, (x, y, 46)), 34) * 0.55)
-    return lighten(picture, (1.0, 0.92, 0.60), blur(disc(ALL, (x, y + 8, 12)), 9) * 0.5)
 
 
 def solid(picture: np.ndarray, shape: np.ndarray, color, shade: Color, ink: Color, line: float = 4, fall: float = 12) -> np.ndarray:
@@ -80,7 +71,7 @@ def vine(picture: np.ndarray, x: float, long: float, seed: int) -> np.ndarray:
     line = curve((x, top), (x + sway, top + long * 0.5), (x, top + long))
     picture = lay(picture, (0.22, 0.42, 0.16), stroke(ALL, line, 4))
     for k, (lx, ly) in enumerate(line[5::6]):
-        size = 15 - 1.6 * k
+        size = 21 - 1.5 * k
         for side in (-1, 1):
             green = (0.50, 0.76, 0.28) if side < 0 else (0.40, 0.66, 0.24)
             picture = leaf(picture, (lx + side * size * 0.85, ly + size * 0.45, size), 35 if side > 0 else 145, green, 0.46)
@@ -96,27 +87,46 @@ def claw(x: float, top: float, long: float, lean: float, wide: float) -> np.ndar
     return np.maximum(filled(ALL, np.concatenate([middle - half, (middle + half)[::-1]])), tip)
 
 
-def grip(picture: np.ndarray, x: float, wide: float, lean: float) -> np.ndarray:
-    """A paw over the branch: a furry knuckle on top, three long pale claws in front."""
-    top = float(branch_line(np.array(x))) - 25
+def grip(picture: np.ndarray, x: float, wide: float, turn: float, up: float) -> np.ndarray:
+    """A paw over the branch, turned a little: a furry back of the hand, three
+    long pale claws in front. `up`: how far back on the branch it holds."""
+    top = float(branch_line(np.array(x))) - 22 - up
     gx, gy = grid(ALL)
-    knuckle = np.clip((1 - np.hypot((gx - x) / wide, (gy - top - 2) / 20)) * 18, 0, 1).astype(np.float32)
+    a = np.radians(turn)
+    over, down = (gx - x) * np.cos(a) + (gy - top) * np.sin(a), (gy - top) * np.cos(a) - (gx - x) * np.sin(a)
+    back = np.clip((1 - np.hypot(over / wide, down / (wide * 0.72))) * wide * 0.7, 0, 1).astype(np.float32)
     for k in (-1, 0, 1):
-        shape = claw(x + k * wide * 0.56, top + 8, 60 - 4 * abs(k), lean, wide * 0.20)
+        root = x + k * wide * 0.56 * np.cos(a), top + k * wide * 0.56 * np.sin(a)
+        shape = claw(root[0], root[1] + wide * 0.25, wide * (1.75 - 0.12 * abs(k)), -turn * 0.7, wide * 0.19)
         picture = solid(picture, shape, CLAW, CLAW_SHADE, FUR_INK, 3, 5)
-    hair = strands((np.zeros(ALL, np.float32), np.ones(ALL, np.float32)), int(x), 16, 1.0)
+    hair = strands((np.full(ALL, -np.sin(a), np.float32), np.full(ALL, np.cos(a), np.float32)), int(x), 16, 1.0)
     color = np.array(FUR) * (1 + 0.16 * hair)[..., None]
-    return solid(picture, knuckle, color.clip(0, 1), FUR_SHADE, FUR_INK, 4, 5)
+    return solid(picture, back, color.clip(0, 1), FUR_SHADE, FUR_INK, 4, 5)
+
+
+def flower(picture: np.ndarray, spot: tuple[float, float, float], turn: float, color: Color) -> np.ndarray:
+    """Five round petals and a yellow middle, as those Mossloth wears."""
+    x, y, r = spot
+    ways = np.radians(turn + np.arange(5) * 72)
+    petals = np.maximum.reduce([disc(ALL, (x + np.cos(w) * r * 0.58, y + np.sin(w) * r * 0.58, r * 0.46), 1.2) for w in ways])
+    picture = solid(picture, petals, color, (0.80, 0.56, 0.72), (0.34, 0.20, 0.20), 2.5, 5)
+    return lay(picture, (1.0, 0.86, 0.36), disc(ALL, (x, y, r * 0.30), 1.5))
+
+
+PINK, WHITE = (1.0, 0.60, 0.76), (1.0, 0.98, 0.94)
 
 
 def hung_on_branch(picture: np.ndarray) -> np.ndarray:
-    """The branch a sloth hangs from by all four paws, with its moss and vines."""
-    for x, long, seed in ((108, 150, 1), (668, 170, 2)):
+    """The branch a sloth hangs from by all four paws, in flower, its vines hanging."""
+    for x, long, seed in ((96, 250, 1), (146, 130, 4), (628, 150, 3), (680, 270, 2)):
         picture = vine(picture, x, long, seed)
     shape, color = bark()
+    # Its feet hold from behind, smaller; its hands reach round in front.
     picture = solid(picture, shape, color.clip(0, 1), BARK_SHADE, BARK_INK, 5, 16)
-    for x0, x1, seed in ((110, 166, 8), (606, 664, 9)):
+    for x, wide, turn, up in ((338, 25, 8, 9), (452, 27, -14, 4), (232, 38, -20, 0), (556, 35, 12, 2)):
+        picture = grip(picture, x, wide, turn, up)
+    for x0, x1, seed in ((96, 160, 8), (626, 684, 9)):
         picture = moss_on(picture, x0, x1, seed)
-    for x, wide, lean in ((308, 28, -14), (460, 28, 14), (212, 33, -18), (556, 33, 18)):
-        picture = grip(picture, x, wide, lean)
+    for spot, turn, color in (((150, 96, 24), 10, PINK), ((640, 104, 27), 40, PINK), ((604, 84, 17), 0, WHITE), ((112, 250, 16), 20, WHITE), ((668, 290, 18), 55, PINK)):
+        picture = flower(picture, spot, turn, color)
     return picture

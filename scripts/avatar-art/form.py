@@ -2,8 +2,7 @@
 import cv2
 import numpy as np
 
-from brush import Color, blur, grid
-from recipe import Lamp
+from brush import Color, blur
 
 LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
 
@@ -31,14 +30,3 @@ def round_form(color: np.ndarray, alpha: np.ndarray, shade: Color) -> np.ndarray
     skin = np.clip((color.mean(2) - 0.35) / 0.25, 0, 1)
     glow = np.clip((facing - 0.72) / 0.28, 0, 1) ** 1.5 * skin
     return 1 - (1 - color) * (1 - 0.30 * glow[..., None])
-
-
-def by_lamp(color: np.ndarray, alpha: np.ndarray, lamp: Lamp) -> np.ndarray:
-    """A part lit by a flame or a lantern in the picture, on the side it is on."""
-    dx, dy = slopes(alpha)
-    x, y = grid(alpha.shape)
-    to = np.stack([lamp.x - x, lamp.y - y, np.full_like(x, lamp.reach * 0.22)])
-    far = np.sqrt((to**2).sum(0))
-    facing = (-dx * to[0] - dy * to[1] + to[2]) / far / np.sqrt(dx**2 + dy**2 + 1)
-    gain = np.clip(facing, 0, 1) * np.clip(1 - far / lamp.reach, 0, 1) ** 1.3 * lamp.gain
-    return color * (1 + gain[..., None] * np.array(lamp.color) * 0.7) * (1 - 0.35 * gain[..., None]) + 0.35 * gain[..., None] * np.array(lamp.color)
