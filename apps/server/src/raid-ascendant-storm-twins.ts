@@ -63,6 +63,7 @@ import {
   mirrorSignOf,
 } from "./twins-shapes.js";
 export * from "./twins-shapes.js";
+import { aloneHit } from "./ascendant-alone-hits.js";
 import { besideBeam, linkBeamLine } from "./twins-beam-side.js";
 import { StormTwinsArena, polaritySigns } from "./raid-storm-twins.js";
 import { rayToBox } from "./raid-boss-aim.js";
@@ -190,8 +191,11 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       const base = super.bossDamage();
       if (!this.twinsAscendant() || !this.smart()) return base;
       const size = Math.max(1, Math.min(4, this.raid.partySize));
-      const alone = size === 1 && this.hitBy ? A.aloneHits[this.hitBy] : 1;
-      return base * A.damage[size - 1] * (alone ?? 1);
+      return (
+        base *
+        A.damage[size - 1] *
+        aloneHit(A.aloneHits, this.raid.partySize, this.hitBy)
+      );
     }
     /** Mirror Charge and Short Circuit keep their fitted lengths. */
     protected override telegraph(kind: RaidAttack, seconds: number) {

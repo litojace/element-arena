@@ -435,9 +435,10 @@ export const ASCENDANT_INKPURR = {
   anchor: { still: 1.2, hit: 1.0, speed: 40 },
   /**
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
-   * and the party's are applied first).
+   * and the party's are applied first). Its attacks are the easiest of the
+   * seven to walk out of, so they come the thickest (29 Dec 2026).
    */
-  cadence: [0.95, 0.86, 0.78],
+  cadence: [0.42, 0.37, 0.32],
   /**
    * First chapter of each combo: a lunge ends in a pounce on its raider, a
    * snuffed lantern's darkness lunges at whoever stood in its light, and a
@@ -589,7 +590,7 @@ export const ASCENDANT_SNOOZAKU = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.9, 0.82, 0.72],
+  cadence: [0.7, 0.63, 0.55],
   /**
    * Alone: seconds between attacks × this as well (the raid's own solo
    * rhythm applies first), and a dream lasts this long (the raid: 13 s).
@@ -619,6 +620,13 @@ export const ASCENDANT_SNOOZAKU = {
   partyDamage: 0,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
   damage: [1.4, 1.15, 1.12, 1.15],
+  /**
+   * Alone, these also hit this much harder, up to 60% of the frailest
+   * champion's health and never past it: a Lullaby ring reaches everyone
+   * wherever they stand, and each now leaves time for the next jump
+   * (snoozaku-ring-gaps.ts).
+   */
+  aloneHits: { lullaby: 1.25 } as Partial<Record<RaidAttack, number>>,
 } as const;
 
 /** Ascendant Snoozaku's attack order for a chapter. */
@@ -811,7 +819,7 @@ export const ASCENDANT_PRISMELL = {
   /** Its attacks hit harder by this share per extra raider. */
   partyDamage: 0,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
-  damage: [0.9, 1.15, 1.15, 1.15],
+  damage: [1, 1.15, 1.15, 1.15],
 } as const;
 
 /**
@@ -992,9 +1000,11 @@ export const ASCENDANT_LUMIWICK = {
   anchor: { still: 1.2, hit: 1.0, speed: 40 },
   /**
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
-   * and the party's are applied first).
+   * and the party's are applied first). Calm while its braziers are learned,
+   * then a storm: with an even beat most lone climbs ended in the middle
+   * chapter, over half its health left (29 Dec 2026).
    */
-  cadence: [0.95, 0.86, 0.78],
+  cadence: [1.1, 1.08, 0.66],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1197,7 +1207,7 @@ export const ASCENDANT_STORM_TWINS = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.9, 0.72, 0.58],
+  cadence: [0.5, 0.42, 0.35],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1229,14 +1239,17 @@ export const ASCENDANT_STORM_TWINS = {
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
   damage: [1, 1.05, 1.05, 1],
   /**
-   * Alone, these also hit this much harder, up to 60% of the frailest
-   * champion's health and never past it. Only the rush: it runs at a raider
-   * wherever they stand, while a beam, a chain or a clap mostly catches those
-   * who have to fight at arm's length (29 Dec 2026: up close 0.4 to 0.7 hits
-   * a minute from each, at range none).
+   * Alone, these hit this much harder (or softer), never past 60% of the
+   * frailest champion's health. The rush runs at a raider wherever they
+   * stand; a beam, a chain or a clap mostly catches those who have to fight
+   * at arm's length (29 Dec 2026: 0.3 to 0.7 hits a minute from each up
+   * close, none at range).
    */
   aloneHits: {
     "twin-rush": 1.3,
+    "link-beam": 0.7,
+    "chain-lightning": 0.7,
+    thunderclap: 0.7,
   } as Partial<Record<RaidAttack, number>>,
   /**
    * The court under a phone's touch controls: no safe spot, post, pad,

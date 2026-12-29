@@ -1496,6 +1496,11 @@ export const spireRoster = (zone: number): CharacterId[] =>
  * wave floors' `armour` was raised then, floor by floor, so that each
  * clears about as often as it did (a solo bot, seeds 1–72, within a few
  * clears of 72); power, bot levels, clocks and the elite floors unchanged.
+ *
+ * On 29 Dec 2026 the wave floors' `power` was set again for whole climbs
+ * (docs/spire-climbs.md), once the measuring stand-in no longer dashed into
+ * attacks. Each zone's first floor and elite floor keep theirs: the story's
+ * stages fight at them (tests/unit/story-spire-tuning.test.ts).
  */
 export const SPIRE_TUNING: Record<
   number,
@@ -1517,10 +1522,10 @@ export const SPIRE_TUNING: Record<
   3: { difficulty: "easy", power: 0.5, armour: 1.05, limit: 180 },
   4: { difficulty: "easy", power: 0.45, armour: 2.04, limit: 180 },
   5: { difficulty: "normal", power: 0.4, armour: 0.7, limit: 240 },
-  6: { difficulty: "easy", power: 0.55, armour: 1.2, limit: 180 },
-  7: { difficulty: "normal", power: 0.4, armour: 1.49, limit: 180 },
-  8: { difficulty: "normal", power: 0.45, armour: 1.07, limit: 180 },
-  9: { difficulty: "normal", power: 0.5, armour: 1.4, limit: 180 },
+  6: { difficulty: "easy", power: 0.83, armour: 1.2, limit: 180 },
+  7: { difficulty: "normal", power: 0.62, armour: 1.49, limit: 180 },
+  8: { difficulty: "normal", power: 0.62, armour: 1.07, limit: 180 },
+  9: { difficulty: "normal", power: 0.71, armour: 1.4, limit: 180 },
   // The boss floor: the raid's own time limit (no extra wave for big parties).
   10: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // (The rates below were measured with a Voltkit raider. Since the skill
@@ -1536,14 +1541,14 @@ export const SPIRE_TUNING: Record<
   // clears floor 11 about four times in five, floor 16 about two in five,
   // falling smoothly to about one in five on floor 19; floor 9 one in three.
   11: { difficulty: "normal", power: 0.44, armour: 1.46, limit: 180 },
-  12: { difficulty: "normal", power: 0.45, armour: 1.81, limit: 180 },
-  13: { difficulty: "normal", power: 0.46, armour: 1.79, limit: 180 },
-  14: { difficulty: "normal", power: 0.47, armour: 1.6, limit: 180 },
+  12: { difficulty: "normal", power: 0.81, armour: 1.81, limit: 180 },
+  13: { difficulty: "normal", power: 0.74, armour: 1.79, limit: 180 },
+  14: { difficulty: "normal", power: 0.54, armour: 1.6, limit: 180 },
   15: { difficulty: "normal", power: 0.55, armour: 0.58, limit: 240 },
-  16: { difficulty: "normal", power: 0.48, armour: 1.29, limit: 180 },
-  17: { difficulty: "normal", power: 0.49, armour: 1.5, limit: 180 },
-  18: { difficulty: "normal", power: 0.5, armour: 1.45, limit: 180 },
-  19: { difficulty: "normal", power: 0.52, armour: 1.85, limit: 180 },
+  16: { difficulty: "normal", power: 0.77, armour: 1.29, limit: 180 },
+  17: { difficulty: "normal", power: 0.83, armour: 1.5, limit: 180 },
+  18: { difficulty: "normal", power: 0.7, armour: 1.45, limit: 180 },
+  19: { difficulty: "normal", power: 0.88, armour: 1.85, limit: 180 },
   20: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 3: a climb starts at 21 with no blessings, against Shadow Echoes
   // (an assassin, a trickster, a duelist) and one off-element champion a
@@ -1554,18 +1559,18 @@ export const SPIRE_TUNING: Record<
   // floor 21 is cleared about two times in three, falling smoothly to
   // about one in three on floor 29.
   21: { difficulty: "normal", power: 0.48, armour: 1.4, limit: 180 },
-  22: { difficulty: "normal", power: 0.49, armour: 1.76, limit: 180 },
+  22: { difficulty: "normal", power: 0.66, armour: 1.76, limit: 180 },
   // 23 and 25-28 armour up a little for Duskveil's stronger lantern
   // (2026-11-23): clears in 144 on main / with the lantern / now: 23 83/72/82,
   // 25 67/62/71, 26 49/40/49, 27 59/54/60, 28 41/34/43. Was 1.91, 0.54,
   // 1.07, 1.42 and 1.67.
-  23: { difficulty: "normal", power: 0.5, armour: 1.98, limit: 180 },
-  24: { difficulty: "normal", power: 0.51, armour: 2.83, limit: 180 },
+  23: { difficulty: "normal", power: 0.57, armour: 1.98, limit: 180 },
+  24: { difficulty: "normal", power: 0.61, armour: 2.83, limit: 180 },
   25: { difficulty: "normal", power: 0.58, armour: 0.56, limit: 240 },
-  26: { difficulty: "normal", power: 0.52, armour: 1.15, limit: 180 },
-  27: { difficulty: "normal", power: 0.53, armour: 1.5, limit: 180 },
-  28: { difficulty: "normal", power: 0.54, armour: 1.8, limit: 180 },
-  29: { difficulty: "normal", power: 0.55, armour: 1.69, limit: 180 },
+  26: { difficulty: "normal", power: 0.62, armour: 1.15, limit: 180 },
+  27: { difficulty: "normal", power: 0.85, armour: 1.5, limit: 180 },
+  28: { difficulty: "normal", power: 0.89, armour: 1.8, limit: 180 },
+  29: { difficulty: "normal", power: 0.94, armour: 1.69, limit: 180 },
   30: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 4: a climb starts at 31 with no blessings, against Psychic Echoes
   // (a duelist owl, a blinking rabbit, a counter lynx) and one off-element
@@ -1576,13 +1581,13 @@ export const SPIRE_TUNING: Record<
   // about one in three on floors 38 and 39.
   31: { difficulty: "normal", power: 0.56, armour: 1.5, limit: 180 },
   32: { difficulty: "normal", power: 0.57, armour: 1.49, limit: 180 },
-  33: { difficulty: "normal", power: 0.58, armour: 2.19, limit: 180 },
-  34: { difficulty: "normal", power: 0.59, armour: 2.6, limit: 180 },
+  33: { difficulty: "normal", power: 0.7, armour: 2.19, limit: 180 },
+  34: { difficulty: "normal", power: 0.74, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
-  36: { difficulty: "normal", power: 0.6, armour: 0.99, limit: 180 },
-  37: { difficulty: "normal", power: 0.61, armour: 1.84, limit: 180 },
-  38: { difficulty: "normal", power: 0.62, armour: 2.3, limit: 180 },
-  39: { difficulty: "normal", power: 0.63, armour: 1.55, limit: 180 },
+  36: { difficulty: "normal", power: 0.45, armour: 0.99, limit: 180 },
+  37: { difficulty: "normal", power: 0.88, armour: 1.84, limit: 180 },
+  38: { difficulty: "normal", power: 0.81, armour: 2.3, limit: 180 },
+  39: { difficulty: "normal", power: 0.76, armour: 1.55, limit: 180 },
   40: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 5: a climb starts at 41 with no blessings, against Light Echoes
   // (a sturdy support capybara, a versatile moth, a sky marksman) and one
@@ -1643,14 +1648,14 @@ export const SPIRE_TUNING: Record<
   // 55 (the elite), 52, 46, 41 and 38% on floor 69. (Floor 62 sits on a
   // cliff: 2.7 clears 60%, 3.0 74%.)
   61: { difficulty: "normal", power: 0.66, armour: 4, limit: 180 },
-  62: { difficulty: "normal", power: 0.67, armour: 3.5, limit: 180 },
-  63: { difficulty: "normal", power: 0.68, armour: 3.2, limit: 180 },
-  64: { difficulty: "normal", power: 0.69, armour: 4.8, limit: 180 },
+  62: { difficulty: "normal", power: 0.54, armour: 3.5, limit: 180 },
+  63: { difficulty: "normal", power: 0.61, armour: 3.2, limit: 180 },
+  64: { difficulty: "normal", power: 0.66, armour: 4.8, limit: 180 },
   65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
-  66: { difficulty: "normal", power: 0.7, armour: 3.0, limit: 180 },
-  67: { difficulty: "normal", power: 0.71, armour: 2.7, limit: 180 },
-  68: { difficulty: "normal", power: 0.72, armour: 2.95, limit: 180 },
-  69: { difficulty: "normal", power: 0.73, armour: 2.35, limit: 180 },
+  66: { difficulty: "normal", power: 0.98, armour: 3.0, limit: 180 },
+  67: { difficulty: "normal", power: 0.99, armour: 2.7, limit: 180 },
+  68: { difficulty: "normal", power: 1.15, armour: 2.95, limit: 180 },
+  69: { difficulty: "normal", power: 1.17, armour: 2.35, limit: 180 },
   70: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
 };
 /** Party scaling, and the cap on fighters on the court. */
