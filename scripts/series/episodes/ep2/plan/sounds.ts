@@ -10,12 +10,12 @@ export const LEVELS = {
   barely: -24,
 } as const;
 export type Level = keyof typeof LEVELS;
-/** What, from and to in seconds of its shot, how loud. */
+/** What, from and to in seconds of its shot, how loud: one of those, or its own dB. */
 export type Sound = readonly [
   what: string,
   from: number,
   to: number,
-  level: Level,
+  level: Level | number,
 ];
 
 /** By shot. A shot that isn't here has no sound of its own. */
@@ -37,7 +37,9 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   5: [["swish of the arm", 0, 0.3, "under"]],
   6: [
     ["bulb ticks as it cools", 0.3, 0.7, "beside"],
+    ["very faint: its power falls", 0.3, 0.6, -16],
     ["bulb ticks, nearer", 1, 1.4, "beside"],
+    ["very faint: its power falls", 1, 1.3, -16],
     ["ears drop: a small falling slide whistle", 1.1, 1.4, "under"],
   ],
   7: [["paw takes hold of the tail: small squeak", 0, 0.2, "under"]],
@@ -177,13 +179,13 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   56: [["wet ink creeps down the wall", 0, 2.8, "under"]],
   57: [
-    ["bulb ticks, far", 0.2, 0.6, "under"],
-    ["bulb ticks, nearer", 0.9, 1.3, "under"],
-    ["bulb ticks, right over them", 1.6, 2, "beside"],
+    ["a lamp's power falls, far", 0.2, 0.6, -16],
+    ["a lamp's power falls, lower and nearer", 0.9, 1.3, -12],
+    ["a lamp's power falls, the lowest, right over them", 1.6, 2, -7],
   ],
   59: [
-    ["scritch: chalk on wood", 0.3, 1.1, "beside"],
-    ["scritch: chalk on wood", 1.5, 2.2, "beside"],
+    ["scritch: chalk on wood, very close", 0.3, 1.1, -3],
+    ["scritch: chalk on wood, very close", 1.5, 2.2, -3],
   ],
   60: [["bulb over the box hums on", 0.9, 1.5, "far"]],
   62: [["Cindrake's flame gutters", 0, 2.7, "far"]],
@@ -191,6 +193,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["bulbs hum on, one by one, away from us", 0.4, 2.2, "far"],
     ["the last bulb ticks and stays dead", 2.4, 2.7, "under"],
     ["the eye opens: one wet click", 3, 3.2, "under"],
+    ["the eye's string slides down", 3, 3.9, -10],
   ],
   64: [
     ["Did you see it?: breath, soft hit", 0, 1.2, "beside"],
@@ -316,6 +319,8 @@ export const SILENCE: Readonly<Record<number, string>> = {
   53: "bare room tone from here",
   54: "0.6 s after Way too many arms.",
   58: "no music, no room tone: two whispers",
-  59: "nothing but the chalk; 0.6 s of nothing after it",
+  59: "the strongest fright: the chalk and a trace of air, no note, no hum; 0.6 s of nothing after it",
+  57: "the last lamp is dead before Nobody move.",
+  63: "the music makes room as the eye opens",
   64: "0.2 s between the words' hits",
 };

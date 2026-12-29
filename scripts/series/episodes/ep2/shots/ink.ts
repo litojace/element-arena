@@ -41,15 +41,16 @@ const inked =
 const turnedAway: Actor[] = [
   { ...{ id: "pyranda", at: floor(3.02, 2.55) }, ...poseIn(PYRANDA_LINES, 56) },
   {
-    ...{ id: "mossloth", at: floor(4.5, 2.35) },
+    ...{ id: "mossloth", at: floor(4.45, 2.35) },
     ...poseIn(MOSSLOTH_LINES, 56),
   },
-  { ...{ id: "voltkit", at: floor(5.25, 2.5) }, ...poseIn(VOLTKIT_LINES, 56) },
+  { ...{ id: "voltkit", at: floor(5.05, 2.5) }, ...poseIn(VOLTKIT_LINES, 56) },
 ];
+/** (Wide enough for all eight to be counted.) */
 const theWall = {
   ...{ ...SHUT, covers: inked(), things: boxAtTheEnd(9) },
   lens: fromFront(floor(4.2, 2.4), {
-    ...{ focal: 2300, on: { x: 660, y: 1340 } },
+    ...{ focal: 2150, up: 2.2, on: { x: 750, y: 1330 } },
   }),
   who: turnedAway,
 };

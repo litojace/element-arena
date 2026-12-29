@@ -4,7 +4,16 @@
  * thin wet smear along the bench to the oven's door. Drawn in cm.
  */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
-import { BENCH, BOX_LAST, CABINETS, OVEN, ROOM, WALL_Y } from "../kitchen-map";
+import {
+  BENCH,
+  BOX_LAST,
+  CABINETS,
+  INK_DOWN_THE_WALL,
+  INK_TO_THE_BOX,
+  OVEN,
+  ROOM,
+  WALL_Y,
+} from "../kitchen-map";
 import { INK_LOOK } from "./ink-look";
 import type { Pen } from "./materials";
 import type { Covers } from "./room";
@@ -123,20 +132,6 @@ function stampRings(c: Pen, spine: ReturnType<typeof spineOf>) {
   });
 }
 
-/** Along the wall in units, and how low each comes, up from the floor. The
- *  first two come long before the others: from along the bench they are seen
- *  between the two tall cakes on the cupboards. */
-const DOWN_THE_WALL = [
-  [-0.1, 1.4],
-  [0.35, 1.55],
-  [3.42, 2.25],
-  [3.98, 1.72],
-  [4.78, 2.1],
-  [5.12, 1.5],
-  [5.36, 2.6],
-] as const;
-/** The one that reaches the box: down here, and over the bench's back edge. */
-const TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.3 } as const;
 const WALL = { x: [-0.5, 6], dense: 4 } as const;
 const LAID = 0.004;
 
@@ -145,8 +140,8 @@ function paintTrails() {
     luck = rng(23),
     x = (at: number) => (at - left) * CM,
     down = (up: number) => (ROOM.tall - up) * CM,
-    { x: at, ends } = TO_THE_BOX;
-  const ways = DOWN_THE_WALL.map(([from, low], i): Way => ({
+    { x: at, ends } = INK_TO_THE_BOX;
+  const ways = INK_DOWN_THE_WALL.map(([from, low], i): Way => ({
     ...{
       from: [x(from), -4],
       to: [x(from + 0.1 * (luck() - 0.5)), down(low)],

@@ -41,7 +41,7 @@ const rows = shots.map(({ number, at: start, lasts, lines, shows }) => {
     (SOUNDS[number] ?? [])
       .map(
         ([what, from, to, level]) =>
-          `${time(from)}–${time(to)} ${what} (${level})`,
+          `${time(from)}–${time(to)} ${what} (${typeof level === "number" ? `${level} dB` : level})`,
       )
       .join("<br>"),
     AMBIENCE.filter((it) => at(it, number))

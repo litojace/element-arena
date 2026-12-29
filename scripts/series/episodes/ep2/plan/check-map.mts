@@ -16,6 +16,7 @@ import {
   CINDRAKE_OUT,
   CINDRAKE_WORKS,
   END_EYE,
+  INK_DOWN_THE_WALL,
   MOSSLOTH,
   MOSSLOTH_STEP,
   OVEN,
@@ -183,4 +184,10 @@ for (const [name, { x, y, wide, deep }] of behindLane) {
     `front at y ${n(y + deep / 2)}, line of sight at ${n(line)}`,
   );
 }
+const trails = INK_DOWN_THE_WALL.length + 1;
+check(
+  "as many trails of ink as there are arms",
+  trails === 8,
+  `${INK_DOWN_THE_WALL.length} down the wall and one to the box`,
+);
 if (failed) process.exitCode = 1;

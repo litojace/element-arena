@@ -96,6 +96,21 @@ export const SPOON_LANDS: Spot = { x: 5, y: 1.2 };
 export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };
 export const PYRANDA_ALONE: Spot = { x: 4.6, y: 2.4 };
 
+/** The ink: along the wall in units, and how low each comes, up from the floor. The
+ *  first two come long before the others: from along the bench they are seen
+ *  between the two tall cakes on the cupboards. */
+export const INK_DOWN_THE_WALL = [
+  [0.1, 1.4],
+  [0.45, 1.55],
+  [3.42, 2.25],
+  [3.98, 1.72],
+  [4.78, 2.1],
+  [5.12, 1.5],
+  [5.36, 2.6],
+] as const;
+/** The one that reaches the box: down here, and over the bench's back edge. */
+export const INK_TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.3 } as const;
+
 /** Cindrake at work behind the cake, and where it comes out beside it. */
 export const CINDRAKE_WORKS: Spot = { x: -0.2, y: -0.3 };
 export const CINDRAKE_OUT: Spot = { x: 0.9, y: -1.2 };
