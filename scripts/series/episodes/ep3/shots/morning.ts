@@ -176,7 +176,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 51,
-    lens: facing(7, 3, { y: Y, horizon: 640 }),
+    lens: facing(7.12, 3.3, { y: Y, horizon: 640 }),
     state: MORNING,
     staged: ({ hat, metal }) => ({
       who: [

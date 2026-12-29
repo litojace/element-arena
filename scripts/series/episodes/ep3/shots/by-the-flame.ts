@@ -196,7 +196,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 41,
-    lens: facing(6, 2.2, { y: Y, horizon: 520 }),
+    lens: facing(6.2, 2.5, { y: Y, horizon: 520 }),
     state: { night: DARK },
     staged: ({ hat }) => ({
       who: [
@@ -217,7 +217,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 42,
-    lens: facing(5.9, 3.5, { y: Y, horizon: 600 }),
+    lens: facing(5.98, 3.9, { y: Y, horizon: 600 }),
     state: { night: DARK },
     staged: ({ hat, metal }) => ({
       who: [
