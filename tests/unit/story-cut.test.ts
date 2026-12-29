@@ -9,19 +9,24 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { build, type Rollup } from "vite";
-import { describe, expect, it } from "vitest";
+import { build, loadConfigFromFile, type Rollup } from "vite";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FRIEND_AVATAR_FILES,
+  leavesStoryOut,
   storyContent,
   storyCut,
   storyLeftIn,
 } from "../../apps/client/build-tools/story-cut";
+import {
+  STORY_MODE_ON,
+  storyMayOpenEarly,
+} from "../../apps/client/src/story/story-flag";
 import { STORY_LINES_BY_CHAPTER } from "../../packages/shared/src/story/lines";
 
-// The iPhone app carries none of story mode's pictures, sounds or words
-// while the mode is off (apps/client/build-tools/story-cut.ts): Apple
-// reviews what is inside the app.
+// The iPhone and Android apps carry none of story mode's pictures, sounds or
+// words while the mode is off (apps/client/build-tools/story-cut.ts): anyone
+// can unpack an app, and Apple reviews what is inside.
 const CLIENT = resolve("apps/client");
 const SHARED = resolve("packages/shared/src");
 const MEDIA = /\.(webp|png|jpe?g|svg|m4a|mp3|ogg|wav)$/;
@@ -70,7 +75,31 @@ async function built(cut: boolean) {
   return { assets, code };
 }
 
-describe("story mode's content stays out of the iPhone app", () => {
+describe("story mode's content stays out of the phone apps", () => {
+  afterEach(() => void vi.unstubAllEnvs());
+
+  it.each([
+    ["ios", !STORY_MODE_ON],
+    ["android", !STORY_MODE_ON],
+    ["production", false],
+  ])("the real %s build cuts it: %s", async (mode, cuts) => {
+    const loaded = await loadConfigFromFile(
+      { command: "build", mode },
+      `${CLIENT}/vite.config.ts`,
+    );
+    const names = (loaded!.config.plugins ?? [])
+      .flat()
+      .map((plugin) => plugin && "name" in plugin && plugin.name);
+    expect(names.includes("story-cut")).toBe(cuts);
+    expect(leavesStoryOut(mode)).toBe(cuts);
+    // A build without the story never asks the server for an admin's early
+    // one: no tile there that leads to a missing file.
+    vi.stubEnv("MODE", mode);
+    if (cuts) expect(storyMayOpenEarly()).toBe(false);
+    // The website is where an admin tries the story, content and all.
+    if (mode === "production") expect(storyMayOpenEarly()).toBe(true);
+  });
+
   it("knows every picture and sound in the story's folder", () => {
     const media = filesIn("story").filter((file) => MEDIA.test(file));
     expect(media.length).toBeGreaterThan(0);

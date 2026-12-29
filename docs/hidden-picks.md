@@ -165,7 +165,7 @@ battle, on the briefing, in the picker and on the Lobby's party stage
     style once the story has introduced a champion, with the champions met
     so far; while story mode is off nobody has met any, so there is no
     Comic style. A locked portrait says how many hearts are missing.
-  - **Older apps** (1.0 to 1.2) and the iPhone app built while story mode is
+  - **Older apps** (1.0 to 1.2) and the phone apps built while story mode is
     off (docs/ios-app.md) don't know these ids: they show the default avatar
     for a player who wears one.
   - **Drawn by the game** (`apps/client/src/story/friend-portraits/`): the
