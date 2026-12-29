@@ -130,7 +130,7 @@ describe("blessing hooks", () => {
     echo.hp = 500;
     a.damage(echo, 40, me.id);
     const dealt = 500 - echo.hp;
-    expect(me.hp - 50).toBeCloseTo(dealt * 0.05, 5);
+    expect(me.hp - 50).toBeCloseTo(dealt * 0.03, 5);
   });
   it("Harvest: heals when you finish an Echo", () => {
     const { a, echo, me } = fight({ harvest: 1 });

@@ -1758,7 +1758,9 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     name: "Leeching Strikes",
     text: "Heal for {v} of the damage you deal.",
     tag: "Healing",
-    values: [0.05, 0.09, 0.12],
+    // 5, 9 and 12% until 2.0, when it was worth +15 points of a climb, twice
+    // the next ordinary card: everybody's one right answer.
+    values: [0.03, 0.05, 0.07],
     unit: "percent",
   },
   fleet: {
