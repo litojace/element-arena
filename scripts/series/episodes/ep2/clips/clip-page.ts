@@ -16,6 +16,9 @@ function bare(c: CanvasRenderingContext2D) {
       .map((y) => `nothing is drawn at ${x}, ${y}`),
   );
 }
+/** The scarf is measured this often, in seconds: it takes longer than all else,
+ *  and moves slowly. */
+const SCARF_EVERY = 0.2;
 export async function openClip(fonts: FontUrls, name: ClipName) {
   if (!(name in CLIPS))
     throw new Error(`No clip "${name}": ${Object.keys(CLIPS).join(", ")}`);
@@ -26,7 +29,8 @@ export async function openClip(fonts: FontUrls, name: ClipName) {
       box: (number, at) => boxAlone(actors.boxOf(number), at),
       burst: createFlourBurst(),
     };
-  let last: number | undefined;
+  let last: number | undefined,
+    scarfAt = 0;
   return {
     seconds: clip.seconds,
     /** The picture at `t`, and what is wrong in it. */
@@ -42,6 +46,8 @@ export async function openClip(fonts: FontUrls, name: ClipName) {
       const { canvas, c } = stage.picture(shown, since);
       actors.goesOn(since);
       clip.over?.(c, t, ready, shown);
+      const measures = t >= scarfAt - 1e-6;
+      if (measures) scarfAt = t + SCARF_EVERY;
       return {
         url: canvas.toDataURL("image/jpeg", 0.92),
         faults: [
@@ -51,7 +57,7 @@ export async function openClip(fonts: FontUrls, name: ClipName) {
               (fault) => `${who}'s tail: ${fault}`,
             ),
           ),
-          ...actors.scarvesWrong(shown.actors),
+          ...(measures ? actors.scarvesWrong(shown.actors) : []),
         ],
       };
     },
