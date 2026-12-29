@@ -20,6 +20,7 @@ import { bodyOf, furOf, headOf, HEADS } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
+import { grownBehind, roundedBehind } from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_UNDER } from "./limb-motion";
@@ -140,9 +141,36 @@ export const VOLTKIT_TAIL: Spine = [
   [167, 112, 9],
   [164, 99, 6],
 ];
+/** From behind: out of the middle of its back, over its feet, clear of the wing. */
+export const VOLTKIT_TAIL_BEHIND: Spine = [
+  [100, 151, 8],
+  [112, 155.4, 9.8],
+  [126, 157, 11.4],
+  [141, 153.4, 13],
+  [155, 146.6, 14.4],
+  [165.4, 131.6, 13.6],
+  [167, 112, 9],
+  [164, 99, 6],
+];
 const tail = (k: Kit, t: Tones, back: boolean) => {
   const [tip] = alongSpine(VOLTKIT_TAIL, 1, [1, 1]);
   const [x, y] = [tip.x, tip.y - 7];
+  const coat = (root?: number) =>
+    k.linear(
+      "tail",
+      [120, 166, 168, 100],
+      [
+        [0, t.fur.mid, root],
+        [0.6, t.fur.coat],
+        [1, t.cream],
+      ],
+    );
+  const stripes = line(
+    bars(alongSpine(VOLTKIT_TAIL, 3, [0.36, 0.76]), 0.5),
+    t.stripe,
+    5,
+    0.42,
+  );
   return (
     airLight(
       x,
@@ -157,27 +185,22 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
         ],
       ),
     ) +
-    k.form(
-      ribbon(VOLTKIT_TAIL),
-      k.linear(
-        "tail",
-        [120, 166, 168, 100],
-        [
-          [0, t.fur.mid],
-          [0.6, t.fur.coat],
-          [1, t.cream],
-        ],
-      ),
-      line(
-        bars(alongSpine(VOLTKIT_TAIL, 3, [0.36, 0.76]), 0.5),
-        t.stripe,
-        5,
-        0.42,
-      ) + rounded(VOLTKIT_TAIL, 13, t.p.dark),
-      {
-        outline: back ? ribbon(VOLTKIT_TAIL) : ribbonEdge(VOLTKIT_TAIL, [0, 0]),
-      },
-    ) +
+    (back
+      ? grownBehind(
+          k,
+          VOLTKIT_TAIL_BEHIND,
+          { fur: t.fur.mid, ink: t.fur.ink, dark: t.p.dark },
+          (shape) =>
+            flat(shape, coat(0)) +
+            stripes +
+            roundedBehind(VOLTKIT_TAIL_BEHIND, 13, t.p.dark),
+        )
+      : k.form(
+          ribbon(VOLTKIT_TAIL),
+          coat(),
+          stripes + rounded(VOLTKIT_TAIL, 13, t.p.dark),
+          { outline: ribbonEdge(VOLTKIT_TAIL, [0, 0]) },
+        )) +
     oval(
       x,
       y,
@@ -384,7 +407,15 @@ export const voltkitPolished: Redesign = {
             dir === "left" && !replaced.includes("scarf")
               ? { side: neck(k, t) }
               : {},
-          marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
+          // Down to its tail, which takes it on (STRIPE).
+          marks: {
+            // It thins out just above the tail.
+            up: flat(
+              "M95.5 118H104.5V134Q104 145 100 150Q96 145 95.5 134Z",
+              t.stripe,
+              0.5,
+            ),
+          },
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {

@@ -99,6 +99,8 @@ const poseOf = ({
       );
   },
 });
+/** Whether flames of its own are laid over it: not as the game draws it. */
+const shines = (it: Actor) => !it.asInGame && firesOf(it.id).length > 0;
 /** A held nut's size is told for a figure this tall (episode 1's treehouse). */
 const NUTS_FOR = 160;
 const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
@@ -282,7 +284,7 @@ export async function createActors(
           flour(figure.c, it.floured, clean.c);
         }
         keep(flame, () => {
-          if (!firesOf(it.id).length) return;
+          if (!shines(it)) return;
           drawFlames(studio, p);
           // Its arms and what they hold are before its flames.
           c.globalCompositeOperation = "destination-out";
@@ -306,7 +308,7 @@ export async function createActors(
         });
         const figureInRoom: InRoom = {
           ...{ at: it.at, shadow: SHADOW },
-          lights: firesOf(it.id).length
+          lights: shines(it)
             ? flameLights(studio, p, it.at, it.flame, it.glows)
             : [],
           surfaces: (lens) => [

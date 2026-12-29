@@ -18,7 +18,8 @@ const SIDES: readonly [string, Partial<Actor> & Pick<Actor, "facing">][] = [
   ["The film's, front", { facing: "down" }],
   ["The game's own, side", { facing: "left", asInGame: true }],
   ["The film's, side", { facing: "left" }],
-  ["Back (the same in both)", { facing: "up", asInGame: true }],
+  ["The game's own, back", { facing: "up", asInGame: true }],
+  ["The film's, back", { facing: "up" }],
 ];
 const LENS: Lens = {
   ...{ eye: { x: 0.9, y: 11, up: 1.9 }, looks: "wall", focal: 5400 },

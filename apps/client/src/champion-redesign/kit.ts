@@ -231,7 +231,7 @@ export function smooth(points: readonly Pt[], closed = true, tension = 1) {
 }
 
 type Spine = readonly (readonly [number, number, number])[];
-function ribbonSides(spine: Spine) {
+export function ribbonSides(spine: Spine) {
   const left: Pt[] = [],
     right: Pt[] = [];
   spine.forEach(([x, y, half], i) => {

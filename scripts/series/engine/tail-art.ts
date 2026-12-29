@@ -3,12 +3,26 @@
  * what is at its tip (a flame, a bead, the light round it), which doesn't.
  */
 import type { CharacterId } from "@arena/shared";
-import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
+import {
+  rigAssets,
+  rigKey,
+  type RigAsset,
+} from "../../../apps/client/src/animation/assets";
 import type { Facing } from "../../../apps/client/src/animation/controller";
-import { framed } from "../../../apps/client/src/champion-redesign/frame";
+import {
+  framed,
+  unframed,
+} from "../../../apps/client/src/champion-redesign/frame";
 import { CINDRAKE_TAIL } from "../../../apps/client/src/champion-redesign/plush/cindrake";
-import { PYRANDA_TAIL } from "../../../apps/client/src/champion-redesign/plush/pyranda";
-import { VOLTKIT_TAIL } from "../../../apps/client/src/champion-redesign/plush/voltkit";
+import { MIDDLE as CINDRAKE_TAIL_BEHIND } from "../../../apps/client/src/champion-redesign/plush/cindrake-tail-behind";
+import {
+  PYRANDA_TAIL,
+  PYRANDA_TAIL_BEHIND,
+} from "../../../apps/client/src/champion-redesign/plush/pyranda";
+import {
+  VOLTKIT_TAIL,
+  VOLTKIT_TAIL_BEHIND,
+} from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { drawingOf, mirrored } from "./drawn-on";
 import { rasterize, type Picture } from "./paint";
 import { chainOf, type Spine, type Station } from "./tail-chain";
@@ -23,23 +37,19 @@ interface Tailed {
    *  bead turns with it. */
   tip: "fire" | "bead";
 }
-/** The middle of its tail from behind (cindrake-tail-behind.ts, MIDDLE). */
-const CINDRAKE_BEHIND: Spine = [
-  [100, 149, 10],
-  [102, 158, 12],
-  [115, 163.2, 12],
-  [137, 163.4, 12],
-  [153, 160, 11.5],
-  [168, 149, 9],
-  [172, 137, 5.6],
-];
 const TAILED: Partial<Record<CharacterId, Tailed>> = {
   cindrake: {
     ...{ front: CINDRAKE_TAIL, side: CINDRAKE_TAIL, tip: "fire" },
-    behind: { spine: CINDRAKE_BEHIND, still: 0.3 },
+    behind: { spine: CINDRAKE_TAIL_BEHIND, still: 0.3 },
   },
-  voltkit: { front: VOLTKIT_TAIL, side: VOLTKIT_TAIL, tip: "bead" },
-  pyranda: { ...PYRANDA_TAIL, tip: "fire" },
+  voltkit: {
+    ...{ front: VOLTKIT_TAIL, side: VOLTKIT_TAIL, tip: "bead" },
+    behind: { spine: VOLTKIT_TAIL_BEHIND, still: 0.36 },
+  },
+  pyranda: {
+    ...{ ...PYRANDA_TAIL, tip: "fire" },
+    behind: { spine: PYRANDA_TAIL_BEHIND, still: 0.36 },
+  },
 };
 /** Whether it has one that bends. */
 export const hasTail = (id: CharacterId) => !!TAILED[id];
@@ -72,6 +82,22 @@ const UNFRAME = (() => {
   return `scale(${k}) translate(${-x0} ${-y0})`;
 })();
 
+/** What joins a tail from behind to the back, right under its length and right
+ *  over it: a shade, and its two edges running out. */
+const JOINED_BY = { under: 1, over: 2 } as const;
+
+/** Where the game's rig has a part's joint: picture units from (100, 130), its
+ *  own scale 0.5 (animation/assets.ts). */
+const JOINT = { x: 100, y: 130, scale: 0.5 } as const;
+/** From that joint to a spot of a tail drawn from behind, in art units, the
+ *  tail to the right: the game mirrors that view. */
+function fromItsJoint(asset: RigAsset, [x, y]: Spine[number]) {
+  const [jointX, jointY] = unframed([
+    200 - (JOINT.x + asset.x / JOINT.scale),
+    JOINT.y + asset.y / JOINT.scale,
+  ]);
+  return { x: x - jointX, y: y - jointY };
+}
 /** A drawing's pieces: what comes before its length, that, and the rest. */
 function takenApart(key: string, drawing: string, joins: boolean) {
   const svg = new DOMParser().parseFromString(drawing, "image/svg+xml"),
@@ -86,8 +112,12 @@ function takenApart(key: string, drawing: string, joins: boolean) {
       !!it.getAttribute("fill")?.startsWith("url("),
     length = all.slice(at - 1, at + 2),
     others = all.filter((it) => !length.includes(it)),
-    // (Those that are drawn before the light at its tip.)
-    joining = joins ? others.slice(0, others.findIndex(isLight)) : [];
+    joining = joins
+      ? [
+          ...all.slice(at - 1 - JOINED_BY.under, at - 1),
+          ...all.slice(at + 2, at + 2 + JOINED_BY.over),
+        ]
+      : [];
   const only = (wanted: readonly Element[]) => {
     for (const it of all) it.toggleAttribute("data-out", !wanted.includes(it));
     const copy = svg.documentElement.cloneNode(true) as Element;
@@ -128,9 +158,7 @@ async function paintTail(
     tip,
     rest: chainOf(spine),
     root: { x: spine[0][0], y: spine[0][1] },
-    fromJoint: fromBack
-      ? { x: spine[0][0] - front[0][0], y: spine[0][1] - front[0][1] }
-      : { x: 0, y: 0 },
+    fromJoint: fromBack ? fromItsJoint(asset, spine[0]) : { x: 0, y: 0 },
     still: fromBack?.still ?? 0,
     join: fromBack && {
       under: await paint("shade on its back", parts.under),

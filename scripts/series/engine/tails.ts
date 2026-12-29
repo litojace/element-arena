@@ -46,6 +46,8 @@ function clipBefore(c: CanvasRenderingContext2D, { x, y, heading }: Station) {
 }
 /** So near what it lies on, in art units, it leaves its shadow there. */
 const TOUCHES = 3;
+/** So many links of the strip lie over the part that stays as drawn. */
+const LAPS = 2;
 /** The cosine of a turn that still has it on its feet. */
 const UPRIGHT = 0.95;
 
@@ -196,9 +198,10 @@ export async function createTails(
         asDrawn(art.length);
         studio.c.restore();
       }
+      const start = Math.max(0, from - LAPS);
       bend(
         ...([studio.c, art.length, art.root] as const),
-        ...([rest.slice(from), chain.slice(from)] as const),
+        ...([rest.slice(start), chain.slice(start), from > 0] as const),
       );
       asDrawn(art.join?.over);
       drawTip(studio, art, chain, pose, "end");

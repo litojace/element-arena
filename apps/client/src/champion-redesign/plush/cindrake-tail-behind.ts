@@ -20,7 +20,7 @@ import type { Kit } from "./soft";
  */
 
 /** Its middle, for the light along it. */
-const MIDDLE: Spine = [
+export const MIDDLE: Spine = [
   [100, 149, 10],
   [102, 158, 12],
   [115, 163.2, 12],

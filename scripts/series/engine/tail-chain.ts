@@ -85,10 +85,12 @@ export const bendsOf = (chain: readonly Station[], count = 9) =>
 
 /** The links laid end to end along those headings. */
 function laid(rest: readonly Station[], headings: readonly number[]) {
-  const step = Math.hypot(rest[1].x - rest[0].x, rest[1].y - rest[0].y);
   let at = { x: 0, y: 0 };
   return headings.map((heading, i): Station => {
-    const here = { ...at, half: rest[i].half, heading };
+    const here = { ...at, half: rest[i].half, heading },
+      next = rest[i + 1] ?? rest[i],
+      // (Each link as long as its own: one held as drawn lies as drawn.)
+      step = Math.hypot(next.x - rest[i].x, next.y - rest[i].y);
     at = {
       x: at.x + step * Math.cos(heading / DEGREES),
       y: at.y - step * Math.sin(heading / DEGREES),

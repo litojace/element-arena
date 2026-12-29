@@ -45,7 +45,7 @@ export async function measureTails(fonts: FontUrls) {
         const edge = name === "hangs" ? EDGE : undefined,
           p: Placed = {
             ...{ id, ...CUT.foot, tall: 85 * SIZE },
-            tail: name && { ...tailOf(id, name), edge },
+            tail: name && { ...tailOf(id, name, facing), edge },
           };
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, c.canvas.width, c.canvas.height);

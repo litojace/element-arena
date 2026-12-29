@@ -4,6 +4,7 @@
  * look from a face or a line. A scene may bend its own.
  */
 import type { CharacterId } from "@arena/shared";
+import type { Facing } from "../../../apps/client/src/animation/controller";
 import type { TailPose } from "./tail-chain";
 
 const bends = (...it: number[]): TailPose => ({ bends: it });
@@ -30,9 +31,18 @@ const AT_EASE: Partial<Record<CharacterId, TailPose>> = {
   voltkit: bends(-19, -12, 8, 26, 44, 58, 76, 90, 102),
   pyranda: bends(-16, 2, 26, 60, 84),
 };
+/** From behind a tail lies on the back first, so it can't drop at once: it goes
+ *  over an edge in a wider bow. */
+const HANGS_BEHIND = bends(-4, -6, -12, -26, -24);
 /** A shared pose as that one has it. */
-export const tailOf = (id: CharacterId, name: keyof typeof TAILS): TailPose =>
-  (name === "rests" && AT_EASE[id]) || TAILS[name];
+export const tailOf = (
+  id: CharacterId,
+  name: keyof typeof TAILS,
+  facing?: Facing,
+): TailPose => {
+  if (name === "hangs" && facing === "up") return HANGS_BEHIND;
+  return (name === "rests" && AT_EASE[id]) || TAILS[name];
+};
 
 /** A slow sway at rest, `far` degrees at the tip. */
 export const swaying = (
