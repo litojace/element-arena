@@ -1,0 +1,252 @@
+/* "It's yours!" (screens/bought/): the popup after a purchase. */
+:root[data-ui="poster"] .bought {
+  padding: calc(var(--safe-top) + 14px) calc(var(--safe-right) + 14px)
+    calc(var(--safe-bottom) + 14px) calc(var(--safe-left) + 14px);
+}
+:root[data-ui="poster"] .bought-stage {
+  --fit-info-h: 0px;
+  --fit-drop: 0px;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .bought-heading {
+  margin: 0;
+  font: 400 calc(30px * var(--k) * var(--text-scale, 1)) / 1.3
+    var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .bought-what {
+  display: grid;
+  gap: calc(6px * var(--k));
+  min-width: 0;
+}
+:root[data-ui="poster"] .bought-name {
+  font: 400 calc(20px * var(--k) * var(--text-scale, 1)) / 1.35
+    var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .bought-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  color: var(--ui-dim);
+  font-size: calc(13px * var(--k) * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .bought-pieces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(6px * var(--k));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .bought-piece {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .bought-piece-art {
+  display: grid;
+  place-items: center;
+  width: calc(58px * var(--k));
+  height: calc(58px * var(--k));
+}
+:root[data-ui="poster"] .bought-piece-art > * {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none !important;
+  box-shadow: none !important;
+}
+:root[data-ui="poster"] .bought-piece-art > .portrait-frame {
+  width: 66%;
+  height: 66%;
+}
+:root[data-ui="poster"]
+  .bought-piece-art
+  > .raid-cosmetic-preview
+  > :is(svg, img) {
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .bought-piece small {
+  max-width: 100%;
+  font-size: calc(11px * var(--k) * var(--text-scale, 1));
+  line-height: 1.3;
+  color: var(--ui-dim);
+  text-align: center;
+}
+:root[data-ui="poster"] .bought-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+:root[data-ui="poster"] .bought-actions .ui-btn {
+  min-height: calc(46px * var(--k));
+  font-size: calc(15px * var(--k) * var(--text-scale, 1));
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .bought-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+:root[data-ui="poster"] .bought {
+  --k: 1;
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  :root[data-ui="poster"] .bought {
+    --k: 1.4;
+  }
+}
+
+/* A: a card. The item on its stage, the words and buttons beside it. */
+:root[data-ui="poster"] .bought[data-layout="card"] .bought-modal {
+  position: relative;
+  width: min(calc(600px * var(--k)), 100%);
+  height: min(calc(310px * var(--k)), 100%);
+  grid-template: minmax(0, 1fr) / minmax(0, 45fr) minmax(0, 55fr);
+}
+:root[data-ui="poster"] .bought[data-layout="card"] .bought-stage {
+  background-color: var(--ink-2);
+}
+:root[data-ui="poster"] .bought[data-layout="card"] .bought-body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10px * var(--k));
+  min-width: 0;
+  padding: calc(14px * var(--k)) calc(16px * var(--k));
+}
+:root[data-ui="poster"] .bought[data-layout="card"] .bought-heading {
+  padding-right: 48px;
+}
+:root[data-ui="poster"] .bought[data-layout="card"] .bought-actions {
+  margin-top: auto;
+}
+
+/* B: the whole screen. The item in the middle, a set's pieces on its two
+   sides, the words over it and under it. */
+:root[data-ui="poster"] .bought[data-layout="stage"] {
+  padding: 0;
+  background: radial-gradient(circle at 50% 45%, #1b2a4dfc, #050912fe 70%);
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-modal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  display: block;
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-stage {
+  position: absolute;
+  inset: calc(44px * var(--k)) 0 calc(118px * var(--k));
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-stage::before {
+  content: none;
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-body {
+  position: absolute;
+  inset: calc(var(--safe-top) + 6px) calc(var(--safe-right) + 14px)
+    calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 14px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: calc(8px * var(--k));
+  text-align: center;
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-heading {
+  grid-row: 1;
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-what {
+  grid-row: 2;
+  align-self: end;
+  justify-items: center;
+  gap: 0;
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-actions {
+  grid-row: 3;
+  min-width: calc(300px * var(--k));
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-actions .ui-btn {
+  text-shadow: none;
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-pieces {
+  position: absolute;
+  top: calc(54px * var(--k));
+  left: 50%;
+  transform: translateX(-50%);
+  grid-template-columns: repeat(2, calc(96px * var(--k)));
+  justify-content: space-between;
+  gap: calc(10px * var(--k)) 0;
+  width: min(calc(520px * var(--k)), 100%);
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-piece-art {
+  width: calc(78px * var(--k));
+  height: calc(68px * var(--k));
+}
+:root[data-ui="poster"] .bought-note > :first-child:not(:last-child) {
+  font-size: inherit;
+}
+:root[data-ui="poster"]
+  .bought[data-layout="card"]
+  .bought-stage
+  > .shop-live-stage {
+  top: calc(-34px * var(--k));
+  bottom: calc(14px * var(--k));
+}
+/* One item: its name is the big word, in the middle of the room. */
+:root[data-ui="poster"]
+  .bought[data-layout="card"]
+  .bought-body:not(:has(.bought-pieces))
+  .bought-what {
+  margin-block: auto;
+}
+:root[data-ui="poster"]
+  .bought[data-layout="card"]
+  .bought-body:not(:has(.bought-pieces))
+  .bought-name {
+  font-size: calc(32px * var(--k) * var(--text-scale, 1));
+}
+:root[data-ui="poster"]
+  .bought[data-layout="card"]
+  .bought-body:not(:has(.bought-pieces))
+  .bought-heading {
+  font-size: calc(22px * var(--k) * var(--text-scale, 1));
+}
+:root[data-ui="poster"]
+  .bought[data-layout="card"]
+  .bought-body:not(:has(.bought-pieces))
+  .bought-actions {
+  margin-top: 0;
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] {
+  background: radial-gradient(circle at 50% 45%, #1b2a4d, #050912 70%);
+}
+:root[data-ui="poster"] .bought[data-layout="stage"] .bought-stage {
+  inset: calc(8px * var(--k)) 0 calc(88px * var(--k));
+}
+@media (min-height: 640px) {
+  :root[data-ui="poster"] .bought[data-layout="stage"] .bought-body {
+    padding-block: 28px;
+  }
+  :root[data-ui="poster"] .bought[data-layout="stage"] .bought-stage {
+    inset: 70px 0 190px;
+  }
+}

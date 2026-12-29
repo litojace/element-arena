@@ -18,6 +18,29 @@ export interface FitStageHost {
   focusKey(): string;
 }
 
+/** Frame one stage's light and still fighter on its real size. */
+export function frameStage(stage: HTMLElement) {
+  const { action, size } = stageShows(stage),
+    view = stageView(stage, size);
+  if (!view) return;
+  const box = previewViewBox(
+    action,
+    view.height,
+    view.band,
+    view.maxZoom,
+    size.top,
+  );
+  stage.querySelector(":scope > .stage-light")?.setAttribute("viewBox", box);
+  // The still fighter is raised onto the light's floor, as the rig is.
+  const lift = stageLift(
+    stage.dataset.previewChampion as CharacterId,
+    STAGE_FLOOR_Y,
+  );
+  stage
+    .querySelectorAll(".shop-preview-fallback > svg")
+    .forEach((svg) => svg.setAttribute("viewBox", liftedViewBox(box, lift)));
+}
+
 /** The fitting room's stage: framed on its real size, and grown over the list
  *  for a scene wider than it (wide-stage.ts). */
 export function mountFitStage(host: FitStageHost) {
@@ -39,26 +62,7 @@ export function mountFitStage(host: FitStageHost) {
    */
   const frame = () => {
     const stage = live();
-    if (!stage || held) return;
-    const { action, size } = stageShows(stage),
-      view = stageView(stage, size);
-    if (!view) return;
-    const box = previewViewBox(
-      action,
-      view.height,
-      view.band,
-      view.maxZoom,
-      size.top,
-    );
-    stage.querySelector(":scope > .stage-light")?.setAttribute("viewBox", box);
-    // The still fighter is raised onto the light's floor, as the rig is.
-    const lift = stageLift(
-      stage.dataset.previewChampion as CharacterId,
-      STAGE_FLOOR_Y,
-    );
-    stage
-      .querySelectorAll(".shop-preview-fallback > svg")
-      .forEach((svg) => svg.setAttribute("viewBox", liftedViewBox(box, lift)));
+    if (stage && !held) frameStage(stage);
   };
   const size = new ResizeObserver(frame);
   const wide = mountWideStage({

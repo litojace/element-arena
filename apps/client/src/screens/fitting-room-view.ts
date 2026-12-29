@@ -177,7 +177,10 @@ export const FIT_SLOTS: [FitSlot, string][] = [
   ["victory", t("fighters.slot.victory")],
   ["frame", t("fighters.slot.frame")],
 ];
-const SLOT_NAME = Object.fromEntries(FIT_SLOTS) as Record<FitSlot, string>;
+export const SLOT_NAME = Object.fromEntries(FIT_SLOTS) as Record<
+  FitSlot,
+  string
+>;
 const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];
 
 export interface FitView extends PetsView {
@@ -747,7 +750,7 @@ export function rarityOf(id: string, stars = 0): RarityName {
 }
 const starsOf = (id: string, d: FitData) =>
   frameStars(id, bossClears(d.progress));
-function pictureOf(
+export function pictureOf(
   id: string,
   view: FitView,
   d: FitData,
@@ -819,7 +822,7 @@ const elVar = (c: CharacterId) =>
 
 /* -------------------------------------------------------------- stage */
 
-function stageMarkup(view: FitView, d: FitData) {
+export function stageMarkup(view: FitView, d: FitData) {
   const e = d.economy;
   const outfit = stageOutfit(view, d);
   const selected = view.selected ? fitItem(view.selected) : undefined;

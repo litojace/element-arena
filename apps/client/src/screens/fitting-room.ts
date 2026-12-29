@@ -22,6 +22,9 @@ import { ownScene } from "../skins/own-scene";
 import {
   cartArt,
   cartBill,
+  pictureOf,
+  stageMarkup,
+  SLOT_NAME,
   cartLines,
   dropUnownedTryOns,
   fitItem,
@@ -83,6 +86,7 @@ import { sellsCoins } from "../iap/coin-tab";
 import { founderState } from "../iap/founder-purchase";
 import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
+import { openBought } from "./bought/bought-popup";
 import "./fitting-room.css";
 
 /**
@@ -674,6 +678,12 @@ export function openFittingRoom(
       const name = set
         ? bundleName(set)
         : (item?.name ?? tr("fighters.toast.it"));
+      const layout = (window as any).__boughtLayout as "card" | "stage";
+      if (layout) {
+        render();
+        showBought(id, layout);
+        return "";
+      }
       if (!set && item && wear) {
         try {
           await equip(id);
@@ -694,6 +704,43 @@ export function openFittingRoom(
         ? tr("fighters.toast.setYours", { name })
         : tr("fighters.toast.yours", { name });
     });
+  };
+  /** PROTOTYPE: the two layouts for the owner to pick from. */
+  const showBought = (id: string, layout: "card" | "stage") => {
+    const d = data();
+    const set = BUNDLE_BY_ID[id];
+    const skin = CHAMPION_SKIN_BY_ID[id];
+    const stage = parse(stageMarkup(view, d)).querySelector(
+      ".shop-live-stage",
+    )!.outerHTML;
+    const w = (window as any).__boughtWords as Record<string, string>;
+    openBought(
+      {
+        heading: w.heading,
+        name: set ? bundleName(set) : (fitItem(id)?.name ?? id),
+        note: skin
+          ? tr("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name })
+          : w.note,
+        tag: set ? "" : rarityTag(rarityOf(id)),
+        rarity: set ? "" : rarityOf(id),
+        el: `var(--el-${CHARACTERS[view.champion].element.toLowerCase()})`,
+        stage,
+        pieces: set
+          ? setPreview(id, view.champion).map((i) => ({
+              kind: SLOT_NAME[fitItem(i)!.slot],
+              art: pictureOf(i, view, d, `bought-${i}`),
+            }))
+          : [],
+        wear: set ? w.wearAll : w.wear,
+        later: w.later,
+        close: tr("fighters.close"),
+      },
+      {
+        preview: () => preview,
+        giveBack: () => preview?.update(stageEl(), "shop", true),
+      },
+      layout,
+    );
   };
   /**
    * The cart's Buy all: one confirmation for the bill, then each line
