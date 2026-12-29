@@ -17,7 +17,7 @@ const WIRE = [
   { x: -0.53, y: Y, up: 0.6 },
 ] as const;
 /** Pulled by the back, its feet come last: out ahead of it. */
-const TRAILING: readonly LegPose[] = [true, false].map((near) => ({
+export const TRAILING: readonly LegPose[] = [true, false].map((near) => ({
   leg: near ? "legL" : "legR",
   hip: { x: near ? 0 : 1 - HIPS.side, y: HIPS.up },
   foot: { x: near ? -7 : -11, y: near ? 0 : -3 },

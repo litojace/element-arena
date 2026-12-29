@@ -28,8 +28,12 @@ export const ALL_SHUT: RoofState = {
 /** Every face they have in it: what their rigs must load. */
 export const facesOf = (who: readonly Actor[]): FaceTable =>
   Object.fromEntries(
-    who.map(({ id, mood = "normal", gaze, plain }) => [
-      id,
-      [{ from: 0, gaze, plain, mood: isStoryMood(mood) ? mood : "normal" }],
-    ]),
+    who.map(({ id, mood = "normal", gaze, plain }) => {
+      if (gaze && mood !== "normal" && !isStoryMood(mood))
+        throw new Error(`${id}: a ${mood} face has no look to the ${gaze}`);
+      return [
+        id,
+        [{ from: 0, gaze, plain, mood: isStoryMood(mood) ? mood : "normal" }],
+      ];
+    }),
   );

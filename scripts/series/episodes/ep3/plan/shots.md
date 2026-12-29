@@ -35,22 +35,22 @@ Places are those of `../roof-map.ts` (map: [map.png](map.png)): x along the roof
 | # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
 | - | - | - | - | - | - | - | - | - | - |
 | 13 | 0:34.3–0:36.3 | close, x 7.84, 3.5 wide | Voltkit taps the bell; crash, scurry; the iron door swings open, Coilemur bounces out | Door right, Voltkit and Pyranda before it, Mossloth just arriving left | Coilemur in the warm doorway | neon | Doorbell; clatter; feet; Coilemur's toy piano: too fast, too happy, a hair out of tune |  |  |
-| 14 | 0:36.3–0:40.2 | close, x 8.7, 1.8 wide | Coilemur beams, tail wagging | Coilemur in the middle, its tail beside it | The huge shining eyes | neon | The toy piano | **Coilemur:** Visitors! Nobody ever stays! |  |
+| 14 | 0:36.3–0:40.2 | close, x 8.75, 1.9 wide | Coilemur beams, tail wagging | Coilemur in the middle, its tail beside it | The huge shining eyes | neon | The toy piano | **Coilemur:** Visitors! Nobody ever stays! |  |
 | 15 | 0:40.2–0:41.9 | close, x 8.6, 2.2 wide | Indoors, a bucket slides by itself and clinks onto the tail; an umbrella; a spoon | The doorway fills the picture; tail left, Coilemur's back turned | What slides to the tail | neon | Three clinks, three pitches |  |  |
-| 16 | 0:41.9–0:45.5 | close, x 7.6, 2 wide | Pyranda has followed each one, and swallows | Pyranda in the middle, Voltkit's side at the left, whole | Pyranda's worried eyes | neon | The tune goes on, alone | **Pyranda:** Um... why does nobody stay? |  |
-| 17 | 0:45.5–0:48.7 | close, x 8.7, 1.8 wide | Coilemur tilts its head; the tail starts to turn | Coilemur in the middle | The sweet, blank smile | neon | The tail begins to hum | **Coilemur:** No idea. Come closer! |  |
-| 18 | 0:48.7–0:50.5 | facing, x 7.7, 3.6 wide | The tail spins: the bell clunks on; the box leaves Voltkit's head, Voltkit grabs it and sails along: THUNK | Coilemur right, Voltkit crossing from the left, Pyranda and Mossloth left, watching | The flying box | neon | Spin rising, nails rattle, four clunks, each lower; tune stops |  | hangs-on-tail |
-| 19 | 0:50.5–0:52.5 | close, x 8, 2 wide | Feet kicking, one mitt clapped on its goggles | Voltkit on the tail in the middle, Coilemur's face right | Voltkit's face | neon | Rain | **Voltkit:** Let GO! | hangs-on-tail |
-| 20 | 0:52.5–0:56.4 | close, x 8.4, 2.1 wide | Coilemur lifts both mitts: empty | Coilemur right, Voltkit on the tail left | Two empty mitts | neon | Half a second of nothing after the line | **Coilemur:** I'm not holding you. We're just close. |  |
+| 16 | 0:41.9–0:45.5 | close, x 7.5, 2.5 wide | Pyranda has followed each one, and swallows | Pyranda in the middle, Voltkit's side at the left, whole | Pyranda's worried eyes | neon | The tune goes on, alone | **Pyranda:** Um... why does nobody stay? |  |
+| 17 | 0:45.5–0:48.7 | close, x 8.75, 1.9 wide | Coilemur tilts its head; the tail starts to turn | Coilemur in the middle | The sweet, blank smile | neon | The tail begins to hum | **Coilemur:** No idea. Come closer! |  |
+| 18 | 0:48.7–0:50.5 | facing, x 7.75, 3.7 wide | The tail spins: the bell clunks on; the box leaves Voltkit's head, Voltkit grabs it and sails along: THUNK | Coilemur right, Voltkit crossing from the left, Pyranda and Mossloth left, watching | The flying box | neon | Spin rising, nails rattle, four clunks, each lower; tune stops |  | hangs-on-tail |
+| 19 | 0:50.5–0:52.5 | close, x 8.04, 2.5 wide | Feet kicking, one mitt clapped on its goggles | Voltkit on the tail in the middle, Coilemur's face right | Voltkit's face | neon | Rain | **Voltkit:** Let GO! | hangs-on-tail |
+| 20 | 0:52.5–0:56.4 | close, x 8.24, 2.5 wide | Coilemur lifts both mitts: empty | Coilemur right, Voltkit on the tail left | Two empty mitts | neon | Half a second of nothing after the line | **Coilemur:** I'm not holding you. We're just close. |  |
 
 ## 0:56.4 · Stay forever
 
 | # | From–to | Place and camera | What happens | Who is where | Subject | Light | Sound | Says | Puppet |
 | - | - | - | - | - | - | - | - | - | - |
-| 21 | 0:56.4–1:02.4 | close, x 8.1, 2 wide | The tail swings round with Voltkit on it; Coilemur reads the tag | Coilemur right, box and tag in the middle, Voltkit left | The tag | neon | Rain | **Coilemur:** "To the last door." That's me! So you gotta stay till I open it? | hangs-on-tail |
-| 22 | 1:02.4–1:04.9 | close, x 7.4, 2 wide | Pyranda, both mitts up | Pyranda in the middle, Mossloth behind it, left | Pyranda's mitts | neon | Rain | **Pyranda:** It says do not open. |  |
-| 23 | 1:04.9–1:09.3 | close, x 8.7, 1.6 wide | Coilemur thinks. One beat. Two. Its whole face lights up | Coilemur in the middle | Its eyes | neon | Two beats of rain; on FOREVER the toy piano's last note stays on, and a half step joins it | **Coilemur:** Then you'll stay... FOREVER! |  |
-| 24 | 1:09.3–1:10.4 | close, x 7.8, 2.2 wide | Voltkit and Pyranda look at each other; Voltkit mouths: Run. | Pyranda left, Voltkit right, on the tail | Voltkit's mouth | neon | The two notes stop dead on: Run. |  |  |
+| 21 | 0:56.4–1:02.4 | close, x 8.1, 2.4 wide | The tail swings round with Voltkit on it; Coilemur reads the tag | Coilemur right, box and tag in the middle, Voltkit left | The tag | neon | Rain | **Coilemur:** "To the last door." That's me! So you gotta stay till I open it? | hangs-on-tail |
+| 22 | 1:02.4–1:04.9 | close, x 7.2, 2.4 wide | Pyranda, both mitts up | Pyranda in the middle, Mossloth behind it, left | Pyranda's mitts | neon | Rain | **Pyranda:** It says do not open. |  |
+| 23 | 1:04.9–1:09.3 | close, x 8.75, 1.7 wide | Coilemur thinks. One beat. Two. Its whole face lights up | Coilemur in the middle | Its eyes | neon | Two beats of rain; on FOREVER the toy piano's last note stays on, and a half step joins it | **Coilemur:** Then you'll stay... FOREVER! |  |
+| 24 | 1:09.3–1:10.4 | close, x 7.76, 3.3 wide | Voltkit and Pyranda look at each other; Voltkit mouths: Run. | Pyranda left, Voltkit right, on the tail | Voltkit's mouth | neon | The two notes stop dead on: Run. |  |  |
 
 ## 1:10.4 · Run, back. Run, back.
 

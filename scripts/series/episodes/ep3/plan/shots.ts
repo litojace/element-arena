@@ -188,7 +188,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 2,
     },
     {
-      ...{ from: "close", at: 8.7, wide: 1.8 },
+      ...{ from: "close", at: 8.75, wide: 1.9 },
       shows: "Coilemur beams, tail wagging",
       frame: "Coilemur in the middle, its tail beside it",
       subject: "The huge shining eyes",
@@ -206,7 +206,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.7,
     },
     {
-      ...{ from: "close", at: 7.6, wide: 2 },
+      ...{ from: "close", at: 7.5, wide: 2.5 },
       shows: "Pyranda has followed each one, and swallows",
       frame: "Pyranda in the middle, Voltkit's side at the left, whole",
       subject: "Pyranda's worried eyes",
@@ -215,7 +215,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.5,
     },
     {
-      ...{ from: "close", at: 8.7, wide: 1.8 },
+      ...{ from: "close", at: 8.75, wide: 1.9 },
       shows: "Coilemur tilts its head; the tail starts to turn",
       frame: "Coilemur in the middle",
       subject: "The sweet, blank smile",
@@ -224,7 +224,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.35,
     },
     {
-      ...{ key: "electromagnet", from: "facing", at: 7.7, wide: 3.6 },
+      ...{ key: "electromagnet", from: "facing", at: 7.75, wide: 3.7 },
       shows:
         "The tail spins: the bell clunks on; the box leaves Voltkit's head, Voltkit grabs it and sails along: THUNK",
       frame:
@@ -235,7 +235,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.8,
     },
     {
-      ...{ from: "close", at: 8, wide: 2 },
+      ...{ from: "close", at: 8.04, wide: 2.5 },
       shows: "Feet kicking, one mitt clapped on its goggles",
       frame: "Voltkit on the tail in the middle, Coilemur's face right",
       subject: "Voltkit's face",
@@ -245,7 +245,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.35,
     },
     {
-      ...{ from: "close", at: 8.4, wide: 2.1 },
+      ...{ from: "close", at: 8.24, wide: 2.5 },
       shows: "Coilemur lifts both mitts: empty",
       frame: "Coilemur right, Voltkit on the tail left",
       subject: "Two empty mitts",
@@ -256,7 +256,7 @@ export const SHOTS: readonly Shot[] = [
   ]),
   ...inPart("Stay forever", "neon", [
     {
-      ...{ from: "close", at: 8.1, wide: 2 },
+      ...{ from: "close", at: 8.1, wide: 2.4 },
       shows: "The tail swings round with Voltkit on it; Coilemur reads the tag",
       frame: "Coilemur right, box and tag in the middle, Voltkit left",
       subject: "The tag",
@@ -266,7 +266,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.35,
     },
     {
-      ...{ from: "close", at: 7.4, wide: 2 },
+      ...{ from: "close", at: 7.2, wide: 2.4 },
       shows: "Pyranda, both mitts up",
       frame: "Pyranda in the middle, Mossloth behind it, left",
       subject: "Pyranda's mitts",
@@ -275,7 +275,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.35,
     },
     {
-      ...{ from: "close", at: 8.7, wide: 1.6 },
+      ...{ from: "close", at: 8.75, wide: 1.7 },
       shows: "Coilemur thinks. One beat. Two. Its whole face lights up",
       frame: "Coilemur in the middle",
       subject: "Its eyes",
@@ -285,7 +285,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.2,
     },
     {
-      ...{ from: "close", at: 7.8, wide: 2.2 },
+      ...{ from: "close", at: 7.76, wide: 3.3 },
       shows: "Voltkit and Pyranda look at each other; Voltkit mouths: Run.",
       frame: "Pyranda left, Voltkit right, on the tail",
       subject: "Voltkit's mouth",

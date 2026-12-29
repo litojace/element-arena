@@ -6,14 +6,19 @@ import { GHOST_COCOA } from "./ghost-cocoa";
 import { HANGS_ON_TAIL } from "./hangs-on-tail";
 import { KEYHOLE } from "./keyhole";
 import type { RoofShot } from "./shot";
+import { TOO_FRIENDLY } from "./too-friendly";
 import { VISITORS } from "./visitors";
 
-export const ROOF_SHOTS: readonly RoofShot[] = [
+const ROOF_SHOTS_BY_SCENE: readonly RoofShot[] = [
   FLIES_BACKWARD,
   ...FORTY_FLOORS,
   KEYHOLE,
   ...VISITORS,
-  HANGS_ON_TAIL,
+  ...HANGS_ON_TAIL,
+  ...TOO_FRIENDLY,
   GHOST_COCOA,
   ASLEEP_ON_TAIL,
 ];
+export const ROOF_SHOTS = [...ROOF_SHOTS_BY_SCENE].sort(
+  (a, b) => a.shot - b.shot,
+);
