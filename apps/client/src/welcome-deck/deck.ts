@@ -95,7 +95,10 @@ async function paint(screen: DeckScreen, deck: Deck) {
     }),
   );
   const patience = new Promise((done) => setTimeout(done, PATIENCE_MS));
-  await Promise.race([Promise.all(pictures), patience]);
+  const whole = Promise.all(pictures).then(() =>
+    deck.scene.setAttribute("data-whole", ""),
+  );
+  await Promise.race([whole, patience]);
   deck.painted = true;
 }
 

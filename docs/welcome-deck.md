@@ -71,6 +71,7 @@ motion and Low graphics show the whole scene, still; an open dialog or a hidden
 page sends everyone back to standing.
 
 The loading curtain waits for the scene's pictures (at most 4 s,
-`PATIENCE_MS`), so the title never appears in pieces.
+`PATIENCE_MS`), so the title never appears in pieces. Past that, or on the way from the title to
+the form, the words and buttons show at once and the whole scene fades in behind.
 
 Tests: `tests/unit/welcome-deck.test.ts`, `tests/visual/welcome-deck.spec.ts`.

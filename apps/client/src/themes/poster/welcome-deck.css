@@ -14,6 +14,14 @@
   background: #f9dcae;
   pointer-events: none;
 }
+/* Not whole yet (deck.ts): the words and buttons don't wait, and the scene
+   fades in behind them, never in pieces. */
+:root[data-ui="poster"] .welcome-deck > * {
+  transition: opacity 0.4s ease-out;
+}
+:root[data-ui="poster"] .welcome-deck:not([data-whole]) > * {
+  opacity: 0;
+}
 :root[data-ui="poster"] .welcome-deck img {
   display: block;
   max-inline-size: none;

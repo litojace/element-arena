@@ -281,7 +281,8 @@ test("on Low graphics the whole deck is there, still", async ({ page }) => {
   expect(await names(page)).toEqual([]);
 });
 
-test("the curtain waits for the deck's pictures", async ({ page }) => {
+/** Open the title with one of the deck's pictures held until released. */
+async function openHoldingThePicture(page: Page) {
   let release = () => {};
   const held = new Promise<void>((done) => (release = done));
   let asked = () => {};
@@ -300,6 +301,11 @@ test("the curtain waits for the deck's pictures", async ({ page }) => {
   await page.goto("/", { waitUntil: "commit" });
   await wanted;
   await expect(page.locator("[data-title-card]")).toHaveCount(1);
+  return release;
+}
+
+test("the curtain waits for the deck's pictures", async ({ page }) => {
+  const release = await openHoldingThePicture(page);
   await page.waitForTimeout(1_200);
   await expect(page.locator("#server-startup")).toHaveCount(1);
   release();
@@ -315,6 +321,20 @@ test("the curtain waits for the deck's pictures", async ({ page }) => {
         ),
       ),
   ).toBe(true);
+});
+
+test("past the curtain's patience the words show, and the scene fades in whole", async ({
+  page,
+}) => {
+  const release = await openHoldingThePicture(page);
+  const sky = page.locator(".welcome-deck .deck-sky");
+  await expect(page.locator("#server-startup")).toHaveCount(0, {
+    timeout: 30_000,
+  });
+  await expect(page.locator(".title-prompt")).toBeVisible();
+  await expect(sky).toHaveCSS("opacity", "0");
+  release();
+  await expect(sky).toHaveCSS("opacity", "1");
 });
 
 test("MENU supports keyboard, dismissal and actions without starting the game", async ({
