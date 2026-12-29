@@ -1,14 +1,13 @@
 """The lay of the land: heights and colours on one square grid, by arithmetic.
 
-`Land(edge)` holds, for every grid point, its height, its colour, how much it
-belongs to each region and whether it is water. `edge` is "sea" (a coast the
-ground slopes into) or "sky" (a floating world with broken cliffs).
+`Land()` holds, for every grid point, its height, its colour, how much it
+belongs to each region and whether it is water.
 """
 import numpy as np
 from scipy import ndimage as nd
 from scipy.interpolate import splev, splprep
 
-from layout import CENTRE, DOZY_TOP, PLAZA, POOL, REGIONS, RIVER, ROAD, SPIRE, SPUR, VOLCANO
+from layout import CENTRE, DOZY_TOP, OLD_FLOOR, PITCH, PLAZA, PLAZA_R, POOL, REGIONS, RIVER, ROAD, SPIRE, SPUR, STAGE, TRACK, VOLCANO
 
 HALF = 15.0  # the grid covers x and y from -HALF to HALF
 RNG = 11
@@ -43,8 +42,8 @@ def curve(points, count=1400):
 
 
 class Land:
-    def __init__(self, edge="sea", n=1500):
-        self.edge, self.n = edge, n
+    def __init__(self, n=1500):
+        self.n = n
         axis = np.linspace(-HALF, HALF, n, dtype=np.float32)
         self.x, self.y = np.meshgrid(axis, axis)  # row 0 is the south edge
         self.fine, self.mid = fbm(n, 90, 1, 4), fbm(n, 14, 2)
@@ -96,6 +95,7 @@ class Land:
         self.inland = (1 - r + wob) * 12  # above 0 is land, in about ground units
         # room for the Promenade's range in the north-east, none for a spit in the south-east
         self.inland += 3.2 * np.exp(-(np.hypot(self.x - 8.2, self.y - 11.0) / 3.0) ** 2) - 3.0 * np.exp(-(np.hypot(self.x - 12.2, self.y + 7.4) / 2.2) ** 2)
+        self.inland += 1.6 * np.exp(-(np.hypot(self.x - 5.6, self.y + 10.6) / 2.2) ** 2)  # room for the eighth land's floor
         bay = np.hypot((self.x + 9.9) / 4.3, (self.y - 1.7) / 2.9) + (self.mid - 0.5) * 0.45
         self.bay = np.clip(1.25 - bay, 0, 1.3)
 
@@ -127,7 +127,7 @@ class Land:
             for k, s in enumerate((1.3, 1.0, 0.74)):
                 z += h / 3 * smooth(s, s - 0.1, d)
         # flat ground where people build
-        for x, y, r, h in ((*PLAZA, 2.0, 0.34), (*SPIRE, 2.3, 0.50), (-7.9, -3.9, 1.3, 0.36), (8.3, -5.2, 2.6, 0.40), (7.2, 8.0, 2.0, 0.42), (-5.6, 7.9, 2.0, 0.36)):
+        for x, y, r, h in ((*PLAZA, 2.0, 0.34), (*STAGE, 0.9, 0.34), (*TRACK[:2], 1.0, 0.32), (*PITCH[:2], 0.9, 0.32), (*OLD_FLOOR, 1.9, 0.34), (*SPIRE, 2.3, 0.50), (-7.9, -3.9, 1.3, 0.36), (8.3, -5.2, 2.6, 0.40), (7.2, 8.0, 2.0, 0.42), (-5.6, 7.9, 2.0, 0.36)):
             f = smooth(r + 0.8, r, self.away(x, y))
             z = z * (1 - f) + h * f
         # the road and the river lie in the land
@@ -143,12 +143,26 @@ class Land:
         z = z * (1 - lagoon) - 0.28 * lagoon
         self.wet = np.clip(np.maximum.reduce([run, pool, lagoon]), 0, 1)
         self.lagoon = lagoon
-        if self.edge == "sea":
-            shore = smooth(-0.1, 0.75, self.inland)
-            z = z * shore - 0.5 * (1 - shore)
-        else:
-            z = np.where(self.inland > 0, z, -30)
+        shore = smooth(-0.1, 0.75, self.inland)
+        z = z * shore - 0.5 * (1 - shore)
         self.z = z.astype(np.float32)
+
+    def _paving(self, col, fine):
+        """The Plaza's round paving: rings of stones and colored points."""
+        d = self.away(*PLAZA) + (self.fine - 0.5) * 0.05
+        a = np.arctan2(self.y - PLAZA[1], self.x - PLAZA[0])
+        row = np.floor(d / 0.14)
+        joint = np.minimum(np.abs((d / 0.14) % 1 - 0.5), np.abs((a * (row + 2) * 1.6 + row * 0.5) % 1 - 0.5) * np.maximum(d, 0.2) * 2)
+        tone = (0.93 + 0.14 * ((np.sin(np.floor(a * (row + 2) * 1.6 + row * 0.5 + 0.5) * 12.9 + row * 78.2) * 43758.5) % 1))[..., None]
+        stones = hexc("#ecdcb8") * tone * (1 - 0.28 * smooth(0.12, 0.0, joint)[..., None])
+        for i, c in enumerate(("#e8804a", "#4cb0e0", "#a488e8", "#58c8a8", "#e8b63a", "#e07ab0", "#7f9af0", "#8cc25a")):
+            q = np.abs(np.angle(np.exp(1j * (a - i * np.pi / 4 - np.pi / 8))))
+            f = smooth(0.03, 0.0, q * d - 0.17 * np.clip((PLAZA_R * 0.95 - d) / PLAZA_R, 0, 1))[..., None] * smooth(0.62, 0.66, d)[..., None] * smooth(PLAZA_R * 0.95, PLAZA_R * 0.9, d)[..., None]
+            stones = stones * (1 - f * 0.7) + hexc(c) * f * 0.7
+        rim = smooth(PLAZA_R - 0.1, PLAZA_R - 0.06, d)[..., None]
+        stones = stones * (1 - rim) + hexc("#c9b48c") * rim
+        f = smooth(PLAZA_R + 0.02, PLAZA_R - 0.02, d)[..., None]
+        return col * (1 - f) + stones * (0.9 + 0.2 * fine) * f
 
     def _colours(self):
         W, fine, mid = self.w, self.fine[..., None], self.mid[..., None]
@@ -156,7 +170,7 @@ class Land:
         ground = [
             grass("#a99a3f", "#d9bd62"), grass("#e8d6a0", "#f5e8bd"), grass("#39406f", "#5a5a94"),
             grass("#79b38d", "#b1d8a8"), grass("#a58cc4", "#d6bfe2"), grass("#b56f45", "#e0a468"),
-            grass("#3f4d6b", "#64748f"), grass("#3b3560", "#5b4f86"), grass("#74a443", "#a8c95c"),
+            grass("#3f4d6b", "#64748f"), grass("#3f5563", "#647f78"), grass("#74a443", "#a8c95c"),
         ]
         col = sum(g * W[i][..., None] for i, g in enumerate(ground))
         col = col * (0.80 + 0.40 * fine)
@@ -197,18 +211,20 @@ class Land:
         snow = smooth(1.75, 2.25, self.z + (self.fine - 0.5) * 0.7)[..., None]
         col = col * (1 - rg) + (hexc("#6d6593") * (0.75 + 0.5 * fine) * (1 - snow) + hexc("#f3effb") * snow) * rg
         # paving where a region has it
-        for (x, y, r, a, b) in ((*PLAZA, 1.25, "#e9d6b0", "#cbb386"), (6.9, 7.3, 1.5, "#d9c6ec", "#b79ed2"), (8.9, -4.6, 1.2, "#5d6b86", "#46536e"), (-5.4, 7.6, 0.8, "#7d72ae", "#5f5790")):
+        for (x, y, r, a, b) in ((6.9, 7.3, 1.5, "#d9c6ec", "#b79ed2"), (8.9, -4.6, 1.2, "#5d6b86", "#46536e"), (-5.4, 7.6, 0.8, "#7d72ae", "#5f5790")):
             d = self.away(x, y) + (self.fine - 0.5) * 0.12
             ring = smooth(0.80, 0.9, np.abs(np.sin(d * 9)))[..., None]
             f = smooth(r, r - 0.08, d)[..., None]
             col = col * (1 - f) + (hexc(a) * (1 - ring) + hexc(b) * ring) * (0.86 + 0.28 * fine) * f
+        col = self._paving(col, fine)
         # the road: its own ground in each land, a worn middle and a dark verge
         way = ["#ecd9a6", "#c99a63", "#9a8dcb", "#e4dcf0", "#f0dcf4", "#f0cd98", "#9fadc6", "#6b5e94", "#ecd8a8"]
         road = sum(hexc(c) * W[i][..., None] for i, c in enumerate(way)) * (0.88 + 0.24 * fine)
         d = np.minimum(self.road, self.spur + 0.05) + (self.fine - 0.5) * 0.10
+        d = d + smooth(PLAZA_R + 0.02, PLAZA_R - 0.05, self.away(*PLAZA))  # it ends at the Plaza's paving
         verge = smooth(0.40, 0.29, d)[..., None]
         col = col * (1 - verge * 0.45)
-        lane = (smooth(0.285, 0.255, d) * (1 - smooth(0.25, 0.4, self.wet)))[..., None]
+        lane = (smooth(0.30, 0.27, d) * (1 - smooth(0.25, 0.4, self.wet)))[..., None]
         col = col * (1 - lane) + road * lane
         # wet sand, shallows and deep water
         wet = self.wet[..., None]
@@ -217,22 +233,12 @@ class Land:
         bank = smooth(0.02, 0.35, wet) * (1 - smooth(0.35, 0.8, wet))
         col = col * (1 - bank * 0.6) + hexc("#f6ecc6") * bank * 0.6
         self.water = smooth(0.45, 0.62, self.wet)
-        if self.edge == "sea":
-            self.beach = smooth(1.05, 0.35, self.inland)[..., None]
-            tint = sum(hexc(c) * W[i][..., None] for i, c in enumerate(
-                ["#ecd8a0", "#f6e9c0", "#8d86b8", "#d9d6ea", "#e6d6ee", "#d99a6a", "#7f8ca4", "#6f6596", "#efe0ae"]))
-            col = col * (1 - self.beach) + tint * (0.88 + 0.24 * fine) * self.beach
+        self.beach = smooth(1.05, 0.35, self.inland)[..., None]
+        tint = sum(hexc(c) * W[i][..., None] for i, c in enumerate(
+            ["#ecd8a0", "#f6e9c0", "#8d86b8", "#d9d6ea", "#e6d6ee", "#d99a6a", "#7f8ca4", "#6f6596", "#efe0ae"]))
+        col = col * (1 - self.beach) + tint * (0.88 + 0.24 * fine) * self.beach
         wm = self.water[..., None]
         ripple = smooth(0.60, 0.70, nd.zoom(self.fine[::3, ::1], (3, 1), order=1)[: self.n, : self.n])[..., None]
         col = col * (1 - wm) + (water * (1 - 0.35 * ripple) + 0.35 * ripple) * wm
         self.rgb = np.clip(col, 0, 1).astype(np.float32)
 
-
-if __name__ == "__main__":
-    import sys
-
-    from PIL import Image
-    land = Land(sys.argv[1] if len(sys.argv) > 1 else "sea")
-    out = land.rgb * np.clip(0.75 + 0.5 * land.z[..., None], 0.3, 1.2)
-    out[land.z < -1] = (0.8, 0.75, 0.95)
-    Image.fromarray((np.clip(out, 0, 1)[::-1] * 255).astype(np.uint8)).save("land.png")

@@ -1,4 +1,4 @@
-"""Blender helpers for the world map: materials, solids, trees, houses.
+"""Blender helpers for the world map: materials, solids, trees.
 
 Everything a builder makes stands on z = 0 round the origin; `place` and
 `stamp` put it on the land. The tower's own helpers are borrowed from the
@@ -92,13 +92,6 @@ def solid(verts, faces, m, smooth=False):
     return NS["fin"](o, m, 0, smooth)
 
 
-def gable(w, d, h, z, m, over=0.12):
-    """A roof with a ridge along x."""
-    a, b = w / 2 + over, d / 2 + over
-    v = [(-a, -b, z), (a, -b, z), (a, b, z), (-a, b, z), (-a, 0, z + h), (a, 0, z + h)]
-    return solid(v, [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5), (3, 2, 1, 0)], m)
-
-
 def barrel(w, d, h, z, m, over=0.08, k=10):
     """A round roof along x, as the Coilworks' houses wear."""
     v, a, b = [], w / 2 + over, d / 2 + over
@@ -184,26 +177,5 @@ def bonsai(name, cols):
             tube([(0, 0, z - 0.2), (x, 0, z)], 0.025, bark)
             for k in range(5):
                 ball((x + rnd.uniform(-0.6, 0.6) * r, rnd.uniform(-0.6, 0.6) * r, z + rnd.uniform(0, 0.08)), r * rnd.uniform(0.5, 0.75), mat("lf-" + name + str((i + k) % len(cols)), cols[(i + k) % len(cols)], 0.95, mottle=0.3), 0.42, 2)
-    build.__name__ = name
-    return made(build)
-
-
-# ---- houses
-def windows(w, d, h, lit, rows=1, cols=2):
-    for r in range(rows):
-        for c in range(cols):
-            x = (c + 0.5) / cols * w - w / 2
-            box((x, -d / 2 - 0.005, h * (r + 0.55) / rows), (w / cols * 0.42, 0.03, h / rows * 0.42), lit)
-
-
-def cottage(name, wall, roof, lit, w=0.62, d=0.5, h=0.34, chimney=True, barrelled=False):
-    def build():
-        mw, mr = mat("w-" + wall, wall), mat("r-" + roof, roof, 0.7)
-        box((0, 0, h / 2), (w, d, h), mw)
-        (barrel if barrelled else gable)(w, d, h * (0.6 if barrelled else 0.95), h, mr)
-        windows(w, d, h, lit, 1, 3)
-        box((0, -d / 2 - 0.01, h * 0.28), (w * 0.17, 0.04, h * 0.56), mat("door", "#6a4028"))
-        if chimney:
-            box((w * 0.28, d * 0.14, h * 1.75), (0.09, 0.09, h * 0.8), mat("brick", "#8d5a4a"))
     build.__name__ = name
     return made(build)

@@ -3,11 +3,12 @@ its trail shows (apps/client/src/story/world/trail/paint/<name>)."""
 import math
 import random
 
-from kit import (NS, ball, barrel, bonsai, box, cone_tent, cottage, cyl, gable, leafy, made, mat, pine, ring, solid,
-                 stamp, tube, windows)
-from layout import DOZY_TOP, PLAZA, REGIONS, SPIRE, STAIR, VOLCANO
+from houses import cottage, door, gable_wall, hall, pane, round_house, shade, tiled, workshop
+from kit import NS, ball, bonsai, box, cone_tent, cyl, leafy, made, mat, pine, ring, solid, stamp, tube
 from land import curve
-from layout import ROAD
+from layout import DOZY_TOP, PLAZA, PLAZA_R, REGIONS, ROAD, SPIRE, STAIR, VOLCANO
+from plaza import town
+from roots import roots
 
 TAU = math.tau
 
@@ -15,13 +16,12 @@ TAU = math.tau
 class Stage:
     """The land, and what already stands on it."""
 
-    def __init__(self, land, night):
+    def __init__(self, land):
         self.land, self.rnd, self.taken = land, random.Random(5), []
-        self.lit = mat("lit", "#ffcf6a", emit=3.2 if night else 1.2, ec="#ffb040")
-        self.night = night
+        self.lit = mat("lit", "#ffcf6a", emit=1.2, ec="#ffb040")
         for r in REGIONS:
             self.taken.append((*r.stop, 0.75))
-        self.taken += [(*SPIRE, 2.7), (*PLAZA, 1.35), (*VOLCANO, 1.7)]
+        self.taken += [(*SPIRE, 2.7), (*PLAZA, PLAZA_R), (*VOLCANO, 1.7)]
 
     def put(self, mesh, x, y, s=1.0, turn=0.0, tall=1.0, room=0.0, up=0.0):
         if self.land.at(self.land.inland, x, y) < 0.15:
@@ -36,6 +36,8 @@ class Stage:
             return False
         if min(L.at(L.road, x, y), L.at(L.spur, x, y)) < keep_road or L.at(L.hot, x, y) > 0.05:
             return False
+        if keep_road > 0.2 and any(min(L.at(L.road, x, y + d), L.at(L.spur, x, y + d)) < 0.34 for d in (0.45, 0.8, 1.1)):
+            return False  # it would hide the road behind it
         return all(math.hypot(x - a, y - b) > room + c for a, b, c in self.taken)
 
     def scatter(self, meshes, region, count, s=(0.8, 1.2), room=0.16, box_=None, share=0.7, keep_road=0.5):
@@ -132,15 +134,17 @@ def crab_temple():
 
 def stilt_house(roof):
     def build():
-        w = mat("stilt-wall", "#f1e6cd")
-        for x in (-0.22, 0.22):
-            for y in (-0.15, 0.15):
+        w, trim = mat("stilt-wall", "#f1e6cd"), mat("tr-shell", "#fff6e2")
+        for x in (-0.24, 0.24):
+            for y in (-0.24, 0.0, 0.24):
                 cyl(0.025, 0.42, -0.3, mat("stilt", "#7a5638"), n=6, loc=(x, y))
-        box((0, 0, 0.12), (0.62, 0.48, 0.05), mat("deck", "#b98a58"))
-        box((0, 0, 0.28), (0.5, 0.36, 0.28), w)
-        gable(0.5, 0.36, 0.24, 0.42, mat("r-" + roof, roof))
-        box((0, -0.19, 0.24), (0.1, 0.03, 0.2), mat("door", "#6a4028"))
-        box((0.16, -0.19, 0.3), (0.09, 0.03, 0.1), mat("pane", "#4f8fa0"))
+        box((0, -0.04, 0.12), (0.66, 0.74, 0.05), mat("deck", "#b98a58"))
+        box((0, 0.04, 0.29), (0.42, 0.46, 0.3), w)
+        gable_wall(0.42, -0.19, 0.26, 0.44, w)
+        tiled(0.42, 0.46, 0.26, 0.44, (mat("r-" + roof, roof, 0.7), mat("r2-" + roof, shade(roof, 0.86), 0.7)), trim, 0.09, 3, 0.04)
+        door(-0.07, -0.195, 0.11, 0.36, mat("door", "#6a4028"), trim)
+        pane(0.11, -0.2, 0.32, 0.09, 0.1, mat("pane", "#6fc0d0"), trim)
+        tube([(-0.32, -0.38, 0.14), (-0.32, -0.38, 0.32), (0.32, -0.38, 0.32), (0.32, -0.38, 0.14)], 0.014, mat("stilt", "#7a5638"))
     return made(build)
 
 
@@ -214,41 +218,59 @@ def palm_tree():
 
 
 # -------------------------------------------------------- 3 the Gardens
+def swept_roof(a, b, t, z, h, m, trim):
+    """A hipped roof whose corners sweep up, its tiles in ribs: half sizes
+    a and b at the eaves, t of them left at the top."""
+    k, v = 6, []
+    for u in (0.0, 0.35, 0.7, 1.0):
+        s, up = 1 - (1 - t) * u, z + h * u ** 1.45
+        for x0, y0, x1, y1 in ((-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1)):
+            for i in range(k):
+                q = i / k
+                corner = abs(2 * q - 1) ** 4 * 0.07 * (1 - u) ** 2
+                v.append(((x0 + (x1 - x0) * q) * a * s, (y0 + (y1 - y0) * q) * b * s, up + corner))
+    n = 4 * k
+    solid(v, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(3) for i in range(n)] + [tuple(range(3 * n, 4 * n)), tuple(range(n - 1, -1, -1))], m)
+    tube([v[i] for i in range(n)], 0.02, trim, True)
+    rib = mat("ink-rib", "#38327e", 0.6)
+    for i in range(n):
+        tube([(x, y, q + 0.008) for x, y, q in (v[j * n + i] for j in range(4))], 0.018 if i % k == 0 else 0.009, trim if i % k == 0 else rib)
+
+
 def pagoda(lit):
     def build():
-        w, r = mat("ink-wall", "#6a5590"), mat("ink-roof", "#4b45a0", 0.6)
-        for i, (s, z) in enumerate(((0.62, 0), (0.42, 0.42))):
-            box((0, 0, z + 0.13), (s, s * 0.8, 0.28), w)
-            windows(s, s * 0.8, 0.28, lit, 1, 3) if i == 0 else box((0, -s * 0.4 - 0.005, z + 0.14), (s * 0.5, 0.03, 0.13), lit)
-            a, b = s / 2 + 0.16, s * 0.4 + 0.16
-            t, h = s * 0.22, 0.17
-            v = [(-a, -b, z + 0.28), (a, -b, z + 0.28), (a, b, z + 0.28), (-a, b, z + 0.28), (-t, -t * .6, z + 0.26 + h), (t, -t * .6, z + 0.26 + h), (t, t * .6, z + 0.26 + h), (-t, t * .6, z + 0.26 + h)]
-            v += [((-a) * 1.0, -b, z + 0.33)]
-            solid(v[:8], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (3, 2, 1, 0)], r)
-            for q, u in ((0, 1), (1, 2), (2, 3), (3, 0)):
-                tube([v[q], v[u]], 0.022, mat("ink-trim", "#c79a58"))
+        w, r, trim = mat("ink-wall", "#8672ae"), mat("ink-roof", "#4b45a0", 0.6), mat("ink-trim", "#c79a58")
+        box((0, 0, 0.03), (0.72, 0.62, 0.06), mat("ink-step", "#a9a2d4"))
+        for s, z in ((0.56, 0.03), (0.38, 0.52)):
+            box((0, 0, z + 0.17), (s, s * 0.85, 0.36), w)
+            swept_roof(s / 2 + 0.15, s * 0.425 + 0.15, 0.42 if z < 0.1 else 0.12, z + 0.33, 0.17 if z < 0.1 else 0.26, r, trim)
+            for x in (-0.28, 0, 0.28) if z < 0.1 else (-0.18, 0.18):
+                box((x * s / 0.56 * 1.0, -s * 0.425 - 0.005, z + 0.17), (s * 0.2, 0.02, 0.2), lit)
+                box((x * s / 0.56 * 1.0, -s * 0.425 - 0.014, z + 0.17), (0.012, 0.02, 0.2), mat("ink-dark", "#3a3160"))
+        NS["sph"]((0, 0, 1.13), 0.04, trim, 1.3, 2)
     return made(build)
 
 
 def ink_gate(lit):
+    """The Gardens' gate, with two ears on its roof."""
     def build():
-        stone, r = mat("ink-stone", "#7c76a8"), mat("ink-roof", "#4b45a0", 0.6)
+        stone, r, trim = mat("ink-stone", "#8f88bd"), mat("ink-roof", "#4b45a0", 0.6), mat("ink-trim", "#c79a58")
         for i in range(4):
             box((0, -0.42 + i * 0.09, 0.04 + i * 0.06), (1.3 - i * 0.05, 0.3, 0.08), mat("ink-step", "#a9a2d4"))
         for sg in (-1, 1):
-            box((sg * 0.42, 0, 0.62), (0.22, 0.24, 0.8), stone)
-            box((sg * 0.72, -0.16, 0.52), (0.07, 0.07, 0.3), mat("ink-dark", "#3a3160"))
-            box((sg * 0.72, -0.16, 0.74), (0.17, 0.17, 0.2), lit)
-            gable(0.16, 0.16, 0.08, 0.84, r) if False else None
-        box((0, 0.02, 0.55), (0.62, 0.12, 0.72), mat("ink-door", "#8a5a3a"))
-        for x in (-0.15, 0, 0.15):
+            box((sg * 0.44, 0, 0.62), (0.2, 0.24, 0.8), stone)
+            box((sg * 0.72, -0.16, 0.34), (0.06, 0.06, 0.68), mat("ink-dark", "#3a3160"))
+            box((sg * 0.72, -0.16, 0.74), (0.15, 0.15, 0.18), lit)
+            box((sg * 0.72, -0.16, 0.85), (0.2, 0.2, 0.03), r)
+        box((0, 0.02, 0.55), (0.68, 0.12, 0.72), mat("ink-door", "#a56a44"))
+        for x in (-0.2, 0, 0.2):
             box((x, -0.05, 0.55), (0.02, 0.02, 0.7), mat("ink-door-d", "#5a3828"))
-        v = [(-0.75, -0.3, 1.0), (0.75, -0.3, 1.0), (0.75, 0.3, 1.0), (-0.75, 0.3, 1.0), (-0.45, 0, 1.3), (0.45, 0, 1.3)]
-        solid(v, [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5), (3, 2, 1, 0)], r)
-        tube([v[0], v[1]], 0.03, mat("ink-trim", "#c79a58"))
-        # the gate's two ears
+        for z in (0.4, 0.7):
+            box((0, -0.05, z), (0.66, 0.02, 0.03), trim)
+        swept_roof(0.8, 0.36, 0.42, 0.98, 0.36, r, trim)
         for sg in (-1, 1):
-            solid([(sg * 0.12, 0, 1.28), (sg * 0.42, 0, 1.26), (sg * 0.34, 0, 1.58), (sg * 0.27, 0.08, 1.28)], [(0, 1, 2), (1, 3, 2), (3, 0, 2)], mat("ink-ear", "#2c2350"))
+            solid([(sg * 0.1, -0.08, 1.26), (sg * 0.44, -0.08, 1.2), (sg * 0.36, 0, 1.66), (sg * 0.27, 0.12, 1.28)], [(0, 1, 2), (1, 3, 2), (3, 0, 2)], mat("ink-ear", "#3b3088"))
+            solid([(sg * 0.18, -0.095, 1.28), (sg * 0.38, -0.095, 1.25), (sg * 0.34, -0.04, 1.53)], [(0, 1, 2)], mat("ink-ear-in", "#c58ad8"))
     return made(build)
 
 
@@ -436,9 +458,9 @@ def promenade(st):
     cy = made(cypress)
     for x in (5.1, 5.45, 9.35, 9.7, 10.05):
         st.put(cy, x, 8.0 - abs(x - 7.3) * 0.1, 1.15, room=0.12)
-    hall = cottage("prism-hall", "#dccdf2", "#9d8fe0", st.lit, 0.8, 0.44, 0.34, chimney=False)
-    for x, y in ((4.3, 7.4), (9.6, 6.6), (8.6, 5.7), (4.9, 4.7)):
-        st.put(hall, x, y, 1.05, room=0.5)
+    halls = [hall("prism-hall", "#e6daf6", "#9d8fe0", st.lit), hall("prism-hall-b", "#f3e6f4", "#7fa0e6", st.lit, 0.74)]
+    for i, (x, y, turn) in enumerate(((4.3, 7.4, 0.4), (9.6, 6.6, -0.45), (8.6, 5.7, -0.3), (4.9, 4.7, 0.35))):
+        st.put(halls[i % 2], x, y, 1.05, turn, room=0.5)
     lamp, L = lamp_post(st.lit), st.land
     for i, (x, y) in enumerate(curve(ROAD, 120)):
         if L.at(L.w[4], x, y) > 0.7 and i % 2:
@@ -487,9 +509,10 @@ def peaks(st):
         st.put(fire, x, y, 1.5, room=0.25)
     for x, y, h, s in ((8.7, -0.5, 0.75, 1.2), (9.0, -0.65, 0.5, 1.2), (6.0, 1.6, 0.6, 1.1), (6.25, 1.42, 0.38, 1.1), (7.9, 4.5, 0.6, 1.2), (10.6, 1.5, 0.55, 1.2)):
         st.put(candle(h), x, y, s, room=0.16)
-    hut = cottage("wax-hut", "#d9b48c", "#e3b04a", st.lit)
-    for x, y in ((5.6, 0.3), (5.4, -0.7), (6.2, -1.6), (5.6, 2.6), (8.3, -1.6)):
-        st.put(hut, x, y, 0.95, st.rnd.uniform(-0.25, 0.25), room=0.42)
+    huts = [cottage("wax-hut", "#f0d8ac", "#b8542e", st.lit, trim="#5d4030"), cottage("wax-hut-b", "#e8c79a", "#d98a34", st.lit, h=0.44, trim="#5d4030"),
+            round_house("wax-round", "#f0d8ac", "#8f4630", st.lit, trim="#ffcf6a")]
+    for i, (x, y, turn) in enumerate(((5.6, 0.3, 0.45), (5.4, -0.7, 0.3), (6.2, -1.6, 0.5), (5.6, 2.6, 0.35), (8.3, -1.6, -0.4))):
+        st.put(huts[i % 3], x, y, 1.0, turn, room=0.42)
     st.scatter([made(hoodoo)], 5, 9, (0.9, 1.5), 0.3)
     st.scatter([leafy("autumn-a", ("#e0852e", "#f0a040", "#c9682a")), leafy("autumn-b", ("#d9622e", "#ee8a3c", "#b84a28"))], 5, 30, (0.7, 1.05), 0.2)
 
@@ -532,8 +555,8 @@ def arc(a, b, m, seed):
 
 
 def coilworks(st):
-    bolt = mat("bolt-w", "#c9f2ff", emit=5 if st.night else 3, ec="#7fd6ff")
-    gold = mat("bolt-g", "#fff0a0", emit=5 if st.night else 3, ec="#ffd24a")
+    bolt = mat("bolt-w", "#c9f2ff", emit=3, ec="#7fd6ff")
+    gold = mat("bolt-g", "#fff0a0", emit=3, ec="#ffd24a")
     st.put(works(st.lit), 9.0, -3.0, 1.35, room=1.2, tall=1.1)
     # the copper ring, its coils and their arcs
     x, y = 8.0, -5.0
@@ -547,45 +570,92 @@ def coilworks(st):
         tops.append((*p, z + 1.63))
     arc(tops[0], tops[1], bolt, 1)
     arc(tops[2], tops[3], gold, 2)
-    houses = [cottage("coil-%d" % i, w, r, st.lit, 0.52, 0.42, h, i % 2 == 0, i % 2 == 1) for i, (w, r, h) in enumerate(
-        (("#6f7fa6", "#3f9a90", 0.4), ("#8a7f9c", "#c0714a", 0.5), ("#5f7096", "#4c5f9a", 0.46), ("#7d86ac", "#3f9a90", 0.58)))]
-    st.scatter(houses, 6, 34, (0.95, 1.2), 0.38, share=0.75, keep_road=0.62)
+    houses = [workshop("coil-a", "#7f90b8", "#3f9a90", st.lit), workshop("coil-b", "#9a8fae", "#c0714a", st.lit, h=0.5, tank=True),
+              workshop("coil-c", "#6f82ac", "#5a6fc0", st.lit, h=0.46), workshop("coil-d", "#8d97b8", "#3f9a90", st.lit, h=0.56)]
+    for x, y, turn in ((4.7, -3.6, 0.45), (4.6, -4.7, 0.3), (5.2, -6.0, 0.5), (4.5, -6.3, 0.35), (6.9, -3.5, -0.4), (7.2, -7.2, -0.35), (6.7, -8.0, 0.4), (3.9, -5.5, 0.5)):
+        if st.free(x, y, 0.3, 0.5):
+            st.put(houses[int(abs(x * 7 + y * 3)) % 4], x, y, 1.05, turn, room=0.42)
     lamp = lamp_post(st.lit)
     st.scatter([lamp], 6, 10, (1, 1), 0.1, keep_road=0.4)
 
 
-# ------------------------------------------- the Plaza and the meadow
-def stall(col):
-    def build():
-        box((0, 0, 0.12), (0.4, 0.24, 0.2), mat("stall", "#b98a58"))
-        for x in (-0.19, 0.19):
-            cyl(0.015, 0.42, 0, mat("pole", "#6b4a34"), n=6, loc=(x, -0.14))
-        o = solid([(-0.26 + 0.52 * i / 6, y, z) for y, z in ((-0.2, 0.4), (0.14, 0.52)) for i in range(7)], [(i, i + 1, 8 + i, 7 + i) for i in range(6)], mat("aw-" + col, col))
-        o.data.materials.append(mat("aw-cream", "#fff3da"))
-        for i, p in enumerate(o.data.polygons):
-            p.material_index = i % 2
-    return made(build)
-
-
-def town(st):
-    x, y = PLAZA
-    st.put(fountain(), x, y, 1.25, tall=1.15)
-    roofs = ("#d8604e", "#4f86c6", "#e0a13e", "#5aa46a", "#a46cc0")
-    houses = [cottage("town-%d" % i, "#f7ead0", r, st.lit, 0.56, 0.46, 0.36 + 0.05 * (i % 3)) for i, r in enumerate(roofs)]
-    for i, (dx, dy) in enumerate(((-1.75, 0.35), (-1.6, -0.55), (-1.1, 1.35), (1.75, 0.55), (1.65, -0.4), (1.2, 1.4), (2.35, 0.1), (-2.4, -0.2), (0.35, 1.95), (1.0, -1.25), (-1.0, -1.35), (2.2, 1.2))):
-        if st.land.at(st.land.inland, x + dx, y + dy) > 0.5 and min(st.land.at(st.land.road, x + dx, y + dy), st.land.at(st.land.spur, x + dx, y + dy)) > 0.42:
-            st.put(houses[i % 5], x + dx, y + dy, 1.12, 0, room=0.4)
-    for i, (dx, dy) in enumerate(((-0.85, 0.2), (0.85, 0.15), (-0.75, -0.6), (0.75, -0.65))):
-        st.put(stall(("#e0524a", "#3f7fd0", "#4fa860", "#e8a030")[i]), x + dx, y + dy, 1.0)
-
-
+# ------------------------------------------------------- the meadow
 def meadow(st):
     trees = [leafy("oak-a", ("#5f9a3c", "#79b34a", "#4b8234")), leafy("oak-b", ("#6fa845", "#8cc25a", "#558f3a"), 0.38, 0.3), leafy("apple", ("#6aa545", "#d85a4a", "#7fb850"), 0.3, 0.3)]
     st.scatter(trees, 8, 58, (0.65, 1.05), 0.18, share=0.6)
-    hut = cottage("farm", "#f7ead0", "#c96a4a", st.lit)
+    hut = cottage("farm", "#f7ead0", "#c96a4a", st.lit, wing=True)
     for x, y in ((3.4, 2.6), (-2.9, 3.4), (3.6, -3.6), (-3.2, -4.0)):
         if st.free(x, y, 0.3):
-            st.put(hut, x, y, 0.9, 0.2, room=0.45)
+            st.put(hut, x, y, 0.95, 0.35 if x > 0 else -0.35, room=0.45)
 
 
-LANDS = (vale, shallows, gardens, heights, promenade, peaks, coilworks, town, meadow)
+# ------------------------------------------------------- the open sea
+#: The far islets: x, y and how wide (scene.py paints the surf round them).
+ISLETS = ((16.6, 7.6, 1.15), (24.5, 9.6, 0.9), (21.5, -9.3, 1.3), (-13.9, -9.6, 0.7), (30.0, -1.0, 1.0))
+
+
+def sand_isle():
+    v, f, n = [], [], 24
+    for r, z in ((1.12, -0.25), (0.98, 0.05), (0.8, 0.14), (0.45, 0.22), (0.0, 0.24)):
+        v += [(r * (1 + 0.09 * math.sin(3 * a + 1) + 0.05 * math.sin(7 * a)) * math.cos(a), r * (1 + 0.07 * math.sin(4 * a)) * math.sin(a), z) for a in (i * TAU / n for i in range(n))]
+    f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(4) for i in range(n)]
+    o = solid(v, f, mat("isle-sand", "#f3e2b2"), True)
+    o.data.materials.append(mat("isle-grass", "#86bb5c"))
+    for k, p in enumerate(o.data.polygons):
+        p.material_index = int(k // n >= 2)
+
+
+def lighthouse(lit):
+    def build():
+        cream, red = mat("light-a", "#fbf3e2"), mat("light-b", "#d8604e")
+        cyl(0.24, 0.1, 0, mat("foot-round", "#b9a68c"), n=20)
+        for i in range(5):
+            cyl(0.18 - i * 0.017, 0.2, 0.1 + i * 0.2, red if i % 2 else cream, r2=0.163 - i * 0.017, n=20)
+        ring(0.125, 0.016, 1.12, mat("post", "#4c4468"))
+        cyl(0.075, 0.14, 1.1, lit, n=14)
+        cyl(0.12, 0.12, 1.24, red, r2=0.01, n=16)
+        door(0, -0.185, 0.1, 0.26, mat("leaf-#8a5a3a", "#8a5a3a"), cream)
+    return made(build)
+
+
+def ship():
+    """A small two-masted ship under sail, its wake behind it."""
+    wood, trim, sail = mat("ship", "#a8693f"), mat("ship-trim", "#f1d9a8"), mat("canvas", "#fff6e2")
+    v, f, K = [], [], 11
+    for i in range(K):
+        u = i / (K - 1)
+        half = 0.27 * math.sin(math.pi * (0.10 + 0.72 * u)) ** 0.8
+        top, x = 0.3 + 0.28 * (u - 0.45) ** 2 * 3, 0.95 - 1.9 * u
+        v += [(x, -half, top), (x * 0.95, -half * 0.7, -0.1), (x * 0.95, half * 0.7, -0.1), (x, half, top)]
+    for i in range(K - 1):
+        f += [(i * 4 + k, i * 4 + k + 1, (i + 1) * 4 + k + 1, (i + 1) * 4 + k) for k in range(3)] + [(i * 4 + 3, i * 4, (i + 1) * 4, (i + 1) * 4 + 3)]
+    solid(v, f + [(3, 2, 1, 0), tuple(range(4 * K - 4, 4 * K))], wood)
+    for sg in (0, 3):
+        tube([v[i * 4 + sg] for i in range(K)], 0.025, trim)
+    box((-0.68, 0, 0.5), (0.4, 0.34, 0.22), wood)
+    for x, h, w in ((0.3, 1.35, 0.62), (-0.32, 1.6, 0.74)):
+        tube([(x, 0, 0.2), (x, 0, h)], 0.022, mat("pole", "#6b4a34"))
+        for z0, z1, k in ((0.5, h * 0.62, 1.0), (h * 0.66, h * 0.93, 0.72)):
+            n, q = 6, []
+            for z, s in ((z0, 1.0), ((z0 + z1) / 2, 0.96), (z1, 0.86)):
+                q += [(x + 0.14 * math.sin(math.pi * i / n) * (1 if z != z1 else 0.5), (i / n - 0.5) * w * k * s, z) for i in range(n + 1)]
+            solid(q, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(2) for i in range(n)], sail, True)
+        solid([(x, 0, h), (x, 0, h - 0.12), (x + 0.24, 0, h - 0.06)], [(0, 1, 2), (2, 1, 0)], mat("flag0", "#e8b63a"))
+
+
+def open_sea(st):
+    isle, palm, rock = made(sand_isle), made(palm_tree), made(lambda: ball((0, 0, 0.02), 0.2, mat("searock", "#8f98a0"), 0.7, 2))
+    for i, (x, y, r) in enumerate(ISLETS):
+        stamp(isle, x, y, 0, r, i * 1.3)
+        for k in range(2 + i % 2):
+            a = i * 1.7 + k * 2.2
+            stamp(palm, x + 0.4 * r * math.cos(a), y + 0.35 * r * math.sin(a), 0.2 * r, 1.1, a)
+        stamp(rock, x + 1.25 * r, y - 0.5 * r, 0, 1.0, i)
+    x, y, r = ISLETS[2]
+    stamp(lighthouse(st.lit), x + 0.05, y + 0.1, 0.22 * r, 1.5)
+    boat = made(ship)
+    stamp(boat, 17.8, 1.4, 0, 1.15, 0.5)
+    stamp(boat, -13.6, 6.0, 0, 0.8, -0.35)
+
+
+LANDS = (vale, shallows, gardens, heights, promenade, peaks, coilworks, roots, town, meadow, open_sea)

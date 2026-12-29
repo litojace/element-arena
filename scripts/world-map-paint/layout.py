@@ -33,6 +33,11 @@ CENTRE = (0.0, -1.8)       # the meadow that belongs to no chapter
 SPIRE = (0.0, -1.9)        # the tower's middle
 SPIRE_SCALE = 0.51
 PLAZA = (-1.9, -8.6)       # the town where the road starts
+PLAZA_R = 1.12             # its paving
+STAGE = (0.1, -8.75)       # the Plaza's stage
+TRACK = (-3.85, -9.45, 0.85, 0.55)   # its running track: middle, half sizes
+PITCH = (-1.75, -10.75, 1.35, 0.8)   # its ball pitch: middle, size
+OLD_FLOOR = (4.1, -9.9)    # what the eighth land's mist hides
 VOLCANO = (9.9, 2.9)
 DOZY_TOP = 1.5             # how high the Dozy Heights' plateau stands
 
@@ -46,7 +51,7 @@ ROAD = (
     (7.2, 1.3), (7.2, -0.8), (6.1, -2.7), (5.8, -4.4), (6.4, -5.9), (5.6, -7.4), (4.4, -8.1), (3.1, -8.5),
 )
 # From the Plaza to the Spire's gate.
-SPUR = ((-1.9, -8.6), (-1.5, -7.0), (-0.3, -5.8), (0.0, -4.4))
+SPUR = ((-1.9, -8.6), (-1.5, -7.0), (-0.3, -5.8), (0.0, -3.9))
 # From the Spire's pool down to the lagoon: always downhill.
 POOL = (-2.5, -1.1)
 RIVER = ((-2.5, -1.1), (-3.2, -0.1), (-4.2, 0.5), (-5.0, -0.1), (-5.9, -0.7), (-6.9, -0.7), (-7.9, 0.1), (-8.8, 0.9))
