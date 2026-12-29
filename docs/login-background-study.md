@@ -39,10 +39,10 @@ previewed with the actual login card on desktop and mobile before replacement.
 
 ## Selected implementation
 
-The owner selected **B — Elemental horizon**. The final standalone painting
-is served as `elemental-horizon.webp` (native 1672×941) and
-`elemental-horizon-small.webp` (1024×576). The original generated painting is
-`exec-5fa7c29d-b757-4142-a341-3411128f1d80.png` in this chat's image artifacts.
+The owner selected **B — Elemental horizon**. It was the sign-in screen's
+painting until Poster drew its gold rays there instead
+(`themes/poster/onboarding.css`); no screen showed it any more, so 2.0 took
+the two files out (29 Dec 2026).
 
 `welcome-scene.css` keeps the existing login layout and applies lobby-inspired
 translucent blue glass to the account card, tabs and input wells. Login, signup

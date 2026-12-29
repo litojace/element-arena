@@ -282,3 +282,57 @@ test("MENU supports keyboard, dismissal and actions without starting the game", 
   await expect(menu).toBeFocused();
   await expect(page.locator("[data-title-card]")).toBeVisible();
 });
+
+test("each picture is whole and touches what the page stands it on", async ({
+  page,
+}) => {
+  // The lines themes/poster/onboarding.css places them by, in the picture's
+  // own pixels (docs/welcome-pictures.md).
+  const pictures = [
+    { name: "title-plaza-mischief", size: [1200, 800] },
+    { name: "signup-voltkit-flight", size: [560, 560], wall: 0.835 * 560 },
+    { name: "signup-terradon-nap", size: [600, 400], ground: 0.955 * 400 },
+    { name: "signup-friends-reaction", size: [560, 700], ground: 0.91 * 700 },
+  ];
+  await page.goto("/");
+  for (const { name, size, wall, ground } of pictures) {
+    const art = await page.evaluate(async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const pen = canvas.getContext("2d")!;
+      pen.drawImage(image, 0, 0);
+      const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
+      const box = { left: Infinity, right: -1, top: Infinity, bottom: -1 };
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 128) continue;
+        const pixel = (i - 3) / 4;
+        const x = pixel % canvas.width;
+        const y = Math.floor(pixel / canvas.width);
+        box.left = Math.min(box.left, x);
+        box.right = Math.max(box.right, x);
+        box.top = Math.min(box.top, y);
+        box.bottom = Math.max(box.bottom, y);
+      }
+      return { ...box, size: [canvas.width, canvas.height] };
+    }, `/assets/welcome/${name}.webp`);
+    expect(art.size, name).toEqual(size);
+    // Nothing is cut at the picture's edge.
+    expect(Math.min(art.left, art.top), name).toBeGreaterThan(0);
+    expect(art.right, name).toBeLessThan(art.size[0] - 1);
+    expect(art.bottom, name).toBeLessThan(art.size[1] - 1);
+    if (wall !== undefined) {
+      expect(art.right, `${name} reaches the form`).toBeGreaterThan(wall);
+      expect(art.right, `${name} stays off its fields`).toBeLessThan(wall + 20);
+    }
+    if (ground !== undefined)
+      // The outline's own width may dip under the line.
+      expect(
+        Math.abs(art.bottom - ground),
+        `${name} rests on the ground`,
+      ).toBeLessThan(10);
+  }
+});

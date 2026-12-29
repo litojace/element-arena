@@ -35,6 +35,7 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                     |
 | App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | No               | Made, final drawings             |
 | Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | No               | With the icons                   |
+| Title and sign-up pictures, `public/assets/welcome`          | 4                             | `themes/poster/onboarding.css`: 6 champions                | `scripts/welcome-art` ([welcome-pictures.md](welcome-pictures.md))                                      | No               | Drawn from the rigs, 29 December |
 | Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session      |
 
 `img/pets` shows pets alone, `img/skills` icons, `img/cup` a trophy, the
@@ -48,14 +49,12 @@ last, on the branch that collects 2.0 with all of main.
 
 A script can't make these again.
 
-| Family                                               | Files                    | Where it is used                                                            | How it was made                                                                                   | Old         | State                                            |
-| ---------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
-| Loading paintings, `src/art/loading-art`             | 13                       | The startup curtain                                                         | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py` | Yes         | `ffa-ember-forge` with the owner; the rest later |
-| Raid posters, `src/art/raid-splash`                  | 7 posters in 4 pictures  | The raid hall, the boss page, a room, the profile, the website's boss cards | From the rigs, by `scripts/boss-posters` ([raid-boss-splash.md](raid-boss-splash.md))             | No          | Done: all seven new                              |
-| **Avatars**, `public/assets/avatars`                 | **25** (001–052 retired) | Every player's picture                                                      | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                             | Yes         | Counted below                                    |
-| **Sign-up pictures**, `public/assets/welcome`        | 4                        | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions  | Painted                                                                                           | Yes         | With the owner, to paint again                   |
-| **Email banner**, `public/email/hero.jpg`            | 1                        | The four account emails (`supabase/templates`)                              | Cut from the painting `rest-market`                                                               | Yes         | Follows that painting                            |
-| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                        | `welcome-scene.css`, the website's legal pages                              | Painted; a small creature like Voltkit sits with its back to us                                   | Yes, barely | Stays                                            |
+| Family                                    | Files                    | Where it is used                                                            | How it was made                                                                                   | Old | State                                            |
+| ----------------------------------------- | ------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------ |
+| Loading paintings, `src/art/loading-art`  | 13                       | The startup curtain                                                         | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py` | Yes | `ffa-ember-forge` with the owner; the rest later |
+| Raid posters, `src/art/raid-splash`       | 7 posters in 4 pictures  | The raid hall, the boss page, a room, the profile, the website's boss cards | From the rigs, by `scripts/boss-posters` ([raid-boss-splash.md](raid-boss-splash.md))             | No  | Done: all seven new                              |
+| **Avatars**, `public/assets/avatars`      | **25** (001–052 retired) | Every player's picture                                                      | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                             | Yes | Counted below                                    |
+| **Email banner**, `public/email/hero.jpg` | 1                        | The four account emails (`supabase/templates`)                              | Cut from the painting `rest-market`                                                               | Yes | Follows that painting                            |
 
 - **Decided (owner, 29 Dec):** Soft 3D and Anime 2D (001–052) are retired, and
   the Expressions avatars stay as they are ("mấy avatar expression cũng đẹp
@@ -148,10 +147,9 @@ badge, the player card and in rooms. `scripts/avatar-art/recenter.py` moved and
 enlarged the other 23, for 2.0 only; `avatars.spec.ts` ("every library avatar
 fills its circle") fails on the old ones.
 
-- **Sign-up pictures:** the same creatures as in 2.0, but parts of them are
-  not: their prompts and references are in
-  [pictures-2-0-paintings.md](pictures-2-0-paintings.md). Until they are
-  painted, today's stay.
+- **Title and sign-up pictures:** drawn again from the 2.0 rigs (29 December,
+  [welcome-pictures.md](welcome-pictures.md)). The old title backdrop,
+  `elemental-horizon*`, showed on no screen and is gone.
 - **Raids and modes** are taken again (27 December), with new frames picked by
   eye (`PICKS` and `RAIDS` in `make-scenes.py`) and new descriptions in the six
   languages. The website's duel stands its player on open floor
