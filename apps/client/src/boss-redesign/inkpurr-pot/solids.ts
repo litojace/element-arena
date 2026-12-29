@@ -146,11 +146,14 @@ const KNOTS: Knot[] = [
   [156, 205, 2.4],
 ];
 const MOON = [159, 232] as const;
-/** Drops that have come off and fall: two from the moon, one from the tail's bend. */
+/**
+ * Drops that fall: one still pulling off the moon, one straight below it, and one from
+ * the tail's outer bend. Each keeps clear air to the tail and to the others, outlines counted.
+ */
 const FALLING: Knot[] = [
-  [156, 176, 4.6],
-  [121, 148, 3.4],
-  [171, 194, 2.6],
+  [171, 166, 4.2],
+  [165, 66, 3.4],
+  [173, 194, 2.6],
 ];
 /** How far it swings from straight across our view, away from us (from behind: towards us). */
 const SWING = [0.28, 0.32, 0.42, -0.5, -0.36];

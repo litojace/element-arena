@@ -6,7 +6,7 @@ import { blend, tones } from "../kit/solid";
 import { VIEWS } from "../kit/view";
 import type { Ramp } from "../kit/color";
 import { paintCrescent } from "./crescent";
-import { paintDrop } from "./drop";
+import { FALLING_TAIL, paintDrop } from "./drop";
 import { curve, tube } from "../solids/field";
 import { paintField } from "../solids/march";
 import { BODY, tailIn } from "./solids";
@@ -64,5 +64,5 @@ export function paintTail(ctx: Ctx, view: number, gold?: Ramp) {
     },
   );
   paintCrescent(ctx, V.at(moon), MOON.r, MOON.turn);
-  for (const { at, r } of falling) paintDrop(ctx, V.at(at), r, 1.3);
+  for (const { at, r } of falling) paintDrop(ctx, V.at(at), r, FALLING_TAIL);
 }

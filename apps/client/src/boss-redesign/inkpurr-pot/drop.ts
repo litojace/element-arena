@@ -3,6 +3,9 @@ import { dot, line, radial, type Ctx } from "../kit/brush";
 import type { Pt } from "../kit/view";
 import { LINE } from "./palette";
 
+/** How far above its middle a falling drop's tip is, in its radii past the first. */
+export const FALLING_TAIL = 1.3;
+
 /** A hanging or falling drop, `r` round. */
 export function paintDrop(ctx: Ctx, at: Pt, r: number, tail = 1.4) {
   ctx.save();
