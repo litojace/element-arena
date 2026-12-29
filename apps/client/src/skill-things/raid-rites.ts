@@ -73,7 +73,6 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
         }) +
         solid(canopy, "#2fae90", {
           edge: "#0b4742",
-          rim: "#d5fff0",
           on:
             gore("M4 36Q6 9 32 7.500Q15 15 13.500 36Z", "#7ff0cf", "#1f9079") +
             gore(
@@ -101,8 +100,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
               "#0b4742",
               0.7,
             ) +
-            stroke("M8.500 26Q11 16 19 12.300", "#f2fffb", 1.7) +
-            stroke("M18.500 23Q20.500 16.500 25 12.500", "#fff", 1.1),
+            stroke("M8.500 26Q11 16 19 12.300", "#f2fffb", 1.7),
         })
       );
     },
@@ -157,7 +155,6 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
                 [0.2, 0, 0.6, 1],
               ),
             ) +
-            glow(30, 47, 14, "#fff6c0", 0.8, 9) +
             stroke(
               "M11 37Q20 33.500 31 36.500Q42 39.500 53 35.700",
               "#fffbdc",
@@ -170,13 +167,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
           lin(["#ffffff", "#fff0a0"]),
           { edge: "#a8500a", w: 0.7 },
         ) +
-        stroke("M14.500 34.500Q13 38 13.200 48", "#fff", 1.9, 'opacity=".95"') +
-        stroke(
-          "M50.500 40V50Q50 54.500 46 55.200",
-          "#fff",
-          0.9,
-          'opacity=".6"',
-        ) +
+        stroke("M14.500 34.500Q13 38 13.200 48", "#fff", 1.6, 'opacity=".75"') +
         solid(
           "M13 21.500Q32 19.500 51 21.500V27.500Q32 29.500 13 27.500Z",
           LEATHER,
@@ -215,7 +206,6 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
         contact(32, 58, 30, 4) +
         solid(rock, "#7a6672", {
           edge: "#23151c",
-          rim: "#ff9a4a",
           on:
             path(
               "M10 32L21 22L37 21L33 28L20 33Z",
@@ -255,7 +245,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
               path("M39.500 35L42 42.500L36.500 48.500L34 39.500Z", "#f0641a") +
               path("M20 44L29.500 38L28 44.500L26 49.500Z", "#ffb23a") +
               path("M26 49.500L28 44.500L34 39.500L36.500 48.500Z", "#ff7e1e") +
-              glow(30.5, 40, 8, "#fffbe0", 0.95),
+              glow(30.5, 40, 8, "#fffbe0", 0.5),
           },
         ) +
         solid(
@@ -276,7 +266,6 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
           STEEL,
           {
             edge: STEEL_EDGE,
-            rim: "#ffb56a",
             on:
               path(
                 "M30.500 41Q27 23 37.500 13.500Q45 7.500 59.500 5.500Q47.500 9.500 42 16.500Q34 26 30.500 41Z",
@@ -345,7 +334,6 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
           lin(["#7cc4f5", "#3d8bd0@45", "#1d5592"]),
           {
             edge: "#0c2c50",
-            rim: "#c9f3ff",
             on:
               path(
                 "M4 33Q18 48 32 48Q46 48 60 33L58 39Q46 52 32 52Q18 52 6 39Z",
@@ -364,13 +352,12 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
         solid(flap, lin(["#ffffff", "#eef6fd@45", "#a9c6e2"]), {
           edge: "#17395f",
           w: 0.95,
-          on:
-            stroke(
-              "M9.700 31Q19 42.200 32 42.200Q45 42.200 54.300 31",
-              "#86a9cb",
-              0.7,
-              'stroke-dasharray="1.800 1.600"',
-            ) + stroke("M10.500 22.200H33", "#fff", 1.4),
+          on: stroke(
+            "M9.700 31Q19 42.200 32 42.200Q45 42.200 54.300 31",
+            "#86a9cb",
+            0.7,
+            'stroke-dasharray="1.800 1.600"',
+          ),
         }) +
         at(0, 0.7, 0, 1, paw('fill="#8e2348" opacity=".55"')) +
         paw(`fill="${lin(["#ff9fb0", "#f2476d"])}"`) +
@@ -402,7 +389,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
         "M33 1.500Q31 9 38 15Q46 22 45 30Q43.500 39.500 32 39.500Q20 39.500 19 29.500Q18.500 22 24 16.500Q24.300 20.500 27 21Q26.500 9.500 33 1.500Z";
       return (
         contact(33, 58.5, 27, 3.6) +
-        glow(32, 25, 31, "#ffb25a", 0.6) +
+        glow(32, 25, 28, "#ffb25a", 0.4) +
         solid(oval(57, 47.5, 4), "#7a3a14", { edge: BRASS_EDGE, w: 0.6 }) +
         `<circle cx="57" cy="47.500" r="4" fill="none" stroke="${BRASS}" stroke-width="2"/><circle cx="57" cy="47.500" r="2.800" fill="#3a1830"/>` +
         solid(
@@ -410,7 +397,6 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
           BRASS,
           {
             edge: BRASS_EDGE,
-            rim: "#ffe0a0",
             on:
               `<ellipse cx="32" cy="52.500" rx="21.500" ry="3" fill="${lin(["#8a4a12", "#d9983a"])}"/>` +
               stroke("M9.500 52Q12 49.800 20 49.300", "#fffbe0", 1.1),
@@ -424,7 +410,6 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
             w: 0.9,
             on:
               `<ellipse cx="32" cy="41.500" rx="10.500" ry="2.400" fill="${rad(["#fffbe0", "#ffc06a"], 0.5, 0.5, 0.6)}"/>` +
-              stroke("M22.300 45V49M26 44.500V51", "#fff", 1.4) +
               stroke("M39 45V50", "#e9bba8", 1.3),
           },
         ) +
@@ -479,9 +464,7 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
           ),
           {
             edge: "#5e0f30",
-            rim: "#e6ffc0",
             on:
-              glow(18, 17, 10, "#ffe3e8", 0.9, 7) +
               stroke(
                 "M8.300 23Q8.800 12 18 10.200Q26 10 29.500 18",
                 "#ffd3dc",
