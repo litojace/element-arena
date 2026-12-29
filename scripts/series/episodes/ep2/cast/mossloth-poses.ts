@@ -82,7 +82,8 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     line: "(only now its arm is up)",
     pose: {
       ...{ facing: "down", mood: "normal", gaze: "up", mouth: "shut" },
-      arms: both(HIGHEST, front.hangs),
+      // (Not the one beside the leaves in its moss.)
+      arms: both(front.hangs, HIGHEST),
     },
   },
   {

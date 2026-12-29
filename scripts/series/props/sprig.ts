@@ -35,7 +35,8 @@ const TUCKED: Record<SprigView, Tucked> = {
   front: { foot: { x: 61, y: 115 }, turn: -1.45, behind: true },
   left: SIDE,
   right: SIDE,
-  back: { foot: { x: 119, y: 121 }, turn: 0.35, behind: false },
+  // (Beside its snail, above its flower.)
+  back: { foot: { x: 132.5, y: 116.5 }, turn: 0.35, behind: false },
 };
 /** So deep in the moss its foot is, at least, in rig units. */
 const DEEP = 3;
@@ -48,8 +49,11 @@ const EDGE = `stroke="#3b2a14"`;
 const leaf = (side: 1 | -1) =>
   `<path d="M0 -7C${4 * side} -14 ${11 * side} -18 ${19 * side} -17C${17 * side} -8 ${9 * side} -3 0 -7Z" fill="${side > 0 ? "#9bd45f" : "#86c24e"}" ${EDGE} stroke-width="2" stroke-linejoin="round"/><path d="M${3 * side} -8.6C${8 * side} -12 ${12 * side} -14 ${16 * side} -15" fill="none" stroke="#e3f6b8" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round"/>`;
 const art = `<path d="M0 ${HELD_AT}C-.6 3 .6 -2 0 -8" fill="none" ${EDGE} stroke-width="${2 * STEM}" stroke-linecap="round"/><path d="M0 ${HELD_AT}C-.6 3 .6 -2 0 -8" fill="none" stroke="#6da23c" stroke-width="2.6" stroke-linecap="round"/>${leaf(-1)}${leaf(1)}`;
-/** From behind: blades of moss over its foot, about it. */
-const tuft = `<path d="M-9 13C-9 7 -7 4 -5.4 1.6C-4.4 4 -3.6 5 -2.8 6.4C-2 3 -.6 .6 .8 -1.4C1.8 2 2.6 4 3.2 6C4.4 4 5.8 2.6 7.4 1.6C8 6 8.6 9 8.4 13Q0 17 -9 13Z" fill="#8fc95a"/><path d="M-9 13C-9 7 -7 4 -5.4 1.6C-4.4 4 -3.6 5 -2.8 6.4C-2 3 -.6 .6 .8 -1.4C1.8 2 2.6 4 3.2 6C4.4 4 5.8 2.6 7.4 1.6C8 6 8.6 9 8.4 13" fill="none" stroke="#5d8f3c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+/** From behind: a few blades of moss over its foot, that go over into the moss
+ *  they grow from. */
+const BLADES =
+  "M-6.6 8.6C-6.6 6.6 -5.6 5 -4.6 3.8C-4 5.2 -3.4 6 -2.6 6.8C-2 4.6 -.8 2.8 .4 1.6C1.2 3.8 1.8 5.2 2.4 6.4C3.4 5 4.4 4 5.6 3.4C6 5.6 6.4 7 6.2 8.6";
+const tuft = `<defs><linearGradient id="into-the-moss" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="10.6" y2="14"><stop offset="0" stop-color="#9ccc60"/><stop offset="1" stop-color="#9ccc60" stop-opacity="0"/></linearGradient></defs><path d="${BLADES}Q6 14 0 14Q-6.4 14 -6.6 8.6Z" fill="url(#into-the-moss)"/><path d="${BLADES}" fill="none" stroke="#5d8f3c" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
 /** The piece of paper it is drawn on: flat, as the cast is, not painted as
  *  the props are. */
 const PAPER = { x: -26, y: -32, w: 52, h: 50 } as const;
