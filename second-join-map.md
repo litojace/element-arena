@@ -8,26 +8,26 @@ Rule for the Keepers: 2.0's drawing wins, main's story poses go onto it.
 
 ## The 25 conflicts
 
-| File | Who wins, and why |
-| --- | --- |
-| `animation/controller.ts` | Both: 2.0's `armsLow`, main's `reach` and `offer` |
-| `animation/rig.ts` | 2.0's redesign branch first. Main's `reach`/`offer` belong in it too: a redesigned champion's limbs go through `swingLimbs`, so adding to `armL`/`armR` afterwards has to be looked at (Astrabun holding its mallet out) |
-| `boss-snoozaku-rig.ts` (6) | 2.0's sheet, page and `build`; put main's `pose` option and `nap` through it. Main's CLOSE atlas repaints version 1 twice as sharp: 2.0 ships a page, so follow what 2.0's Inkpurr/Tidelotl comic rigs do for a close view, and drop the version 1 close atlas if it is not needed |
-| `boss-snoozaku.ts` (2) | 2.0's shape; add main's `nap` (asleep without being beaten) and check 2.0's pose has a curl to use for it |
-| `raid-somnara-art.ts` (2) | 2.0's `Lingering` life; main's imports and `nap: m.nap`. `hurt` stays `life.hurt` |
-| `story/comic/cast/champion.ts` | Both imports: 2.0's `emptied`, main's `FIGURE_MIDDLE`, `tiltOf` |
-| `story/comic/comic-actors.ts` | One Pick with both: `gaze` and `arms` |
-| `story/comic/comic-panel.ts` | Both: main's `afloat` and `blinkOff` lines, then 2.0's `a.who === "you"` or its own shadow test |
-| `story/comic/comic-types.ts` | 2.0's `AnyMood`, `gaze`, `gazes`; add main's `afloat` |
-| `story/stickers/paint/sticker-art.ts` (2) | Main moved the placing into `place-figure.ts`, 2.0 changed it in place (`without`, `STICKER_MARGIN`, `drawKeeper` through the 2.0 designs). Keep main's split, carry 2.0's changes into `place-figure.ts` |
-| `story/story-results.ts` | Deleted in 2.0, stays deleted. Main's only change (the Keeper's note in the first clear's pay, `noteWon`) goes into 2.0's results screen |
-| `tests/visual/story-keeper-phase.spec.ts` | 2.0's `settled`, plus the note expected in 2.0's results markup (`.story-pay` is the old screen's) |
-| `i18n/lines.ts`, `i18n/locales/{es,ja,ko,vi,zh-Hans}.ts` | Both: `storyintro` and `storynotes` |
-| `themes/poster/theme.css` | Both imports |
-| `plaza/painted/inputs.json`, `stickers/painted/inputs.json`, `trail/painted/inputs.json` | Neither by hand: paint again |
-| `docs/localization.md` | Both rows |
-| `docs/story-stickers.md` (2) | 2.0's words on designs and "When a Keeper is redrawn"; main's list of eight Keeper stickers and `place-figure.ts` |
-| `scripts/comic-clip/comic-clip.spec.ts` | Both notes: MOTION, and "the last one, where it has fewer" |
+| File                                                                                     | Who wins, and why                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animation/controller.ts`                                                                | Both: 2.0's `armsLow`, main's `reach` and `offer`                                                                                                                                                                                                                                  |
+| `animation/rig.ts`                                                                       | 2.0's redesign branch first. Main's `reach`/`offer` belong in it too: a redesigned champion's limbs go through `swingLimbs`, so adding to `armL`/`armR` afterwards has to be looked at (Astrabun holding its mallet out)                                                           |
+| `boss-snoozaku-rig.ts` (6)                                                               | 2.0's sheet, page and `build`; put main's `pose` option and `nap` through it. Main's CLOSE atlas repaints version 1 twice as sharp: 2.0 ships a page, so follow what 2.0's Inkpurr/Tidelotl comic rigs do for a close view, and drop the version 1 close atlas if it is not needed |
+| `boss-snoozaku.ts` (2)                                                                   | 2.0's shape; add main's `nap` (asleep without being beaten) and check 2.0's pose has a curl to use for it                                                                                                                                                                          |
+| `raid-somnara-art.ts` (2)                                                                | 2.0's `Lingering` life; main's imports and `nap: m.nap`. `hurt` stays `life.hurt`                                                                                                                                                                                                  |
+| `story/comic/cast/champion.ts`                                                           | Both imports: 2.0's `emptied`, main's `FIGURE_MIDDLE`, `tiltOf`                                                                                                                                                                                                                    |
+| `story/comic/comic-actors.ts`                                                            | One Pick with both: `gaze` and `arms`                                                                                                                                                                                                                                              |
+| `story/comic/comic-panel.ts`                                                             | Both: main's `afloat` and `blinkOff` lines, then 2.0's `a.who === "you"` or its own shadow test                                                                                                                                                                                    |
+| `story/comic/comic-types.ts`                                                             | 2.0's `AnyMood`, `gaze`, `gazes`; add main's `afloat`                                                                                                                                                                                                                              |
+| `story/stickers/paint/sticker-art.ts` (2)                                                | Main moved the placing into `place-figure.ts`, 2.0 changed it in place (`without`, `STICKER_MARGIN`, `drawKeeper` through the 2.0 designs). Keep main's split, carry 2.0's changes into `place-figure.ts`                                                                          |
+| `story/story-results.ts`                                                                 | Deleted in 2.0, stays deleted. Main's only change (the Keeper's note in the first clear's pay, `noteWon`) goes into 2.0's results screen                                                                                                                                           |
+| `tests/visual/story-keeper-phase.spec.ts`                                                | 2.0's `settled`, plus the note expected in 2.0's results markup (`.story-pay` is the old screen's)                                                                                                                                                                                 |
+| `i18n/lines.ts`, `i18n/locales/{es,ja,ko,vi,zh-Hans}.ts`                                 | Both: `storyintro` and `storynotes`                                                                                                                                                                                                                                                |
+| `themes/poster/theme.css`                                                                | Both imports                                                                                                                                                                                                                                                                       |
+| `plaza/painted/inputs.json`, `stickers/painted/inputs.json`, `trail/painted/inputs.json` | Neither by hand: paint again                                                                                                                                                                                                                                                       |
+| `docs/localization.md`                                                                   | Both rows                                                                                                                                                                                                                                                                          |
+| `docs/story-stickers.md` (2)                                                             | 2.0's words on designs and "When a Keeper is redrawn"; main's list of eight Keeper stickers and `place-figure.ts`                                                                                                                                                                  |
+| `scripts/comic-clip/comic-clip.spec.ts`                                                  | Both notes: MOTION, and "the last one, where it has fewer"                                                                                                                                                                                                                         |
 
 ## Merges cleanly, but draws a version 1 Keeper
 
@@ -104,3 +104,99 @@ Only if #2047 (the story's finale) is in the main commit LEAD names; it was stil
 
 - 2.0's Cragmuff still uses `crystalPoint` (checked 28 Dec: lines 1698, 1785, 2362). If it still does at the join, keep the helper.
 - The Keepers' picture of Cragmuff (`story/keeper-art/painted/`) is painted from that file, so repaint it after the join and look at it: `KEEPERS=cragmuffRaid npx playwright test --config scripts/keeper-paint/playwright.config.ts`
+
+## As joined (29 Dec, 2 AM PT): main 0c8089bca into 2.0 cf3845bbb
+
+Branch `claude/main-into-2-0-second`, first commit 8bc1fa622. 119 files
+conflicted: 51 painted pictures and their hashes (painted again, none merged
+by hand) and 68 of code, words, docs and tests.
+
+- **2.0 won, main's story part put onto it:** the seven bosses' rigs and
+  shapes, the raids' art, the champions' rig, the results screens, the Lobby,
+  pets and profile screens. `story-results.ts` and `story-results.css` stay
+  deleted: the Keeper's note, the friendships and the finale's own title are
+  in `results/end/story-end.ts` and `results/screen/story-markup.ts`.
+- **Main won:** the comics (`story/comic/`: panels, cues, cast), with 2.0's
+  moods, gazes, arms and face marks kept in each.
+- **Both:** language tables, stylesheets' imports, sounds, docs' rows, tests.
+- **Gone:** `story/keeper-art/` and `scripts/keeper-paint` (2.0 never loads
+  those pictures).
+- **Painted again and looked at:** the story's places and shapes, clues,
+  gardens, dens, stickers, the 18 friends' portraits. The Plaza and the trail
+  painted again without one pixel changing.
+- **Migrations:** 2.0's 20261227100000 to 150000 are older than main's newest.
+  It doesn't matter: `scripts/migrate-production.mjs` applies every file that
+  is not recorded, in name order, and 2.0's define nothing that main's later
+  ones define. No rename.
+- `outlineWidth` stays: `crystalPoint` uses it.
+
+Code, docs and tests that conflicted:
+
+- `apps/client/src/animation/controller.ts`
+- `apps/client/src/animation/rig.ts`
+- `apps/client/src/battle/arena-scene.ts`
+- `apps/client/src/battle/battle-renderer.ts`
+- `apps/client/src/boss-lumiwick-rig.ts`
+- `apps/client/src/boss-lumiwick.ts`
+- `apps/client/src/boss-prismell-rig.ts`
+- `apps/client/src/boss-prismell.ts`
+- `apps/client/src/boss-snoozaku-rig.ts`
+- `apps/client/src/boss-snoozaku.ts`
+- `apps/client/src/boss-vector-twins-rig.ts`
+- `apps/client/src/boss-vector-twins.ts`
+- `apps/client/src/fx-engine.ts`
+- `apps/client/src/i18n/lines.ts`
+- `apps/client/src/i18n/locales/es.ts`
+- `apps/client/src/i18n/locales/ja.ts`
+- `apps/client/src/i18n/locales/ko.ts`
+- `apps/client/src/i18n/locales/vi.ts`
+- `apps/client/src/i18n/locales/zh-Hans.ts`
+- `apps/client/src/lobby-dens/paint/beach.ts`
+- `apps/client/src/lobby-screen.ts`
+- `apps/client/src/lobby/hub.ts`
+- `apps/client/src/raid-emberwing-art.ts`
+- `apps/client/src/raid-somnara-art.ts`
+- `apps/client/src/raid-ui.ts`
+- `apps/client/src/screens/pets-view.ts`
+- `apps/client/src/screens/profile-view.ts`
+- `apps/client/src/sounds/CREDITS.md`
+- `apps/client/src/sounds/sound-files.ts`
+- `apps/client/src/story/comic/backdrops/hum.ts`
+- `apps/client/src/story/comic/cast/champion-parts.ts`
+- `apps/client/src/story/comic/cast/champion.ts`
+- `apps/client/src/story/comic/cast/empty-hands.ts`
+- `apps/client/src/story/comic/cast/guest.ts`
+- `apps/client/src/story/comic/cast/tidelotl.ts`
+- `apps/client/src/story/comic/chapters/chapter-2-pearls.ts`
+- `apps/client/src/story/comic/chapters/chapter-2-tide-back.ts`
+- `apps/client/src/story/comic/comic-actors.ts`
+- `apps/client/src/story/comic/comic-cues.ts`
+- `apps/client/src/story/comic/comic-panel.ts`
+- `apps/client/src/story/comic/comic-rig-game.ts`
+- `apps/client/src/story/comic/comic-screen.ts`
+- `apps/client/src/story/comic/comic-stage.ts`
+- `apps/client/src/story/comic/comic-types.ts`
+- `apps/client/src/story/comic/cues/index.ts`
+- `apps/client/src/story/comic/whole-figure.ts`
+- `apps/client/src/story/keeper-art/keeper-art.ts`
+- `apps/client/src/story/stickers/paint/sticker-art.ts`
+- `apps/client/src/story/story-results.ts`
+- `apps/client/src/themes/poster/story-results.css`
+- `apps/client/src/themes/poster/theme.css`
+- `docs/localization.md`
+- `docs/match-preload.md`
+- `docs/player-guide.md`
+- `docs/readme/plaza.webp`
+- `docs/shop-auras.md`
+- `docs/signature-effects.md`
+- `docs/story-stickers.md`
+- `scripts/comic-clip/comic-clip.spec.ts`
+- `scripts/effect-sheets/aura-list.ts`
+- `tests/unit/story-cut.test.ts`
+- `tests/unit/story-results.test.ts`
+- `tests/unit/story-scenery.test.ts`
+- `tests/visual/comic-reading.ts`
+- `tests/visual/effect-budget.spec.ts`
+- `tests/visual/match-nothing-loads.spec.ts`
+- `tests/visual/story-keeper-phase.spec.ts`
+- `tests/visual/story-results.spec.ts`
