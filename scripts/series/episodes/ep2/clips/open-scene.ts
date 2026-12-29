@@ -1,4 +1,5 @@
 /** In the page: a clip or a shot, frame by frame, in their order. */
+import { drawCaptions } from "../../../engine/captions";
 import type { FontUrls } from "../../../engine/fonts";
 import { tailSeen } from "../../../engine/tail-faults";
 import { paintBurningNut } from "../cast/burning-nut";
@@ -60,6 +61,7 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
       const { canvas, c } = stage.picture(shown, since);
       actors.goesOn(since);
       clip.over?.(c, t, ready, shown);
+      drawCaptions(c, t, clip.words ?? []);
       const measures = t >= scarfAt - 1e-6;
       if (measures) scarfAt = t + SCARF_EVERY;
       return {

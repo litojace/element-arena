@@ -10,8 +10,8 @@ import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { fromFront } from "../clips/lenses";
 import { lampsOut } from "../kitchen/evening";
 import { posed } from "./posed";
+import { floor } from "../kitchen-map";
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
 const voltkit = (shot: number, x: number): Actor => ({
   ...{ id: "voltkit", at: floor(x, 2.2) },
   ...poseIn(VOLTKIT_LINES, shot),
@@ -49,10 +49,8 @@ export const AFTER_CLOSING = [
     who: tiptoeing(2.9, 0.68),
   }),
   posed(5, {
-    lens: fromFront(floor(3.7, 2.2), {
-      ...{ focal: 5000, on: { x: 540, y: 1440 } },
-    }),
-    who: [voltkit(5, 3.45), pyranda(7, 4.35, 1.9)],
+    lens: fromFront(floor(3.8, 2.2), { focal: 4600, on: { x: 540, y: 1310 } }),
+    who: [voltkit(5, 3.45), pyranda(7, 4.25, 1.9)],
   }),
   posed(6, {
     evening: lampsOut(1.6),

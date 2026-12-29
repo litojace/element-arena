@@ -14,13 +14,12 @@ import { RIG_TALL } from "../../../engine/studio";
 import { EARS_OUT } from "../../../props/box-on-head";
 import type { Actor } from "../cast/actors";
 import { bows, leansBack, tilts } from "../cast/leaning";
-import { BENCH, BOX_LAST, LAMPS, MOSSLOTH, SACK } from "../kitchen-map";
+import { BENCH, BOX_LAST, LAMPS, MOSSLOTH, SACK, floor } from "../kitchen-map";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import { drawFlourFalling } from "../kitchen/flour-burst";
 import type { Clip } from "./clip";
 import { alongBench, fromFront } from "./lenses";
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
 const VOLT = tailOf("voltkit", "rests"),
   PYRA = tailOf("pyranda", "rests");
 

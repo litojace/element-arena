@@ -11,7 +11,7 @@ import { turnedRound } from "../cast/turned-round";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
 import { fromFront } from "../clips/lenses";
-import { BOX_LAST, LAMPS } from "../kitchen-map";
+import { BOX_LAST, LAMPS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { lands } from "../kitchen/lens";
 import { DOOR_GLASS } from "../kitchen/oven";
@@ -27,7 +27,6 @@ import {
 import { flourLies } from "./over-flour";
 import { posed } from "./posed";
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
 /** The trails over the flour; and, once it has been dark, the smear. */
 const inked =
   (smeared = false) =>

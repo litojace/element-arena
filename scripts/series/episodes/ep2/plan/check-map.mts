@@ -84,10 +84,13 @@ check(
     BOX.tall < OVEN.mouth.tall,
   `lane ${n(lane[0])}–${n(lane[1])}, mouth ${OVEN.mouth.back}–${OVEN.mouth.front}`,
 );
+/** Half as wide, and as deep, as Pyranda's bag is. */
+const BAG_HALF = 0.115;
 check(
   "bag and box don't meet at the end",
-  BAG.x + 0.115 <= BOX_LAST.x - half,
-  `bag to ${n(BAG.x + 0.115)}, box from ${n(BOX_LAST.x - half)}`,
+  BAG.x + BAG_HALF <= BOX_LAST.x - half ||
+    BAG.y + BAG_HALF <= BOX_LAST.y - BOX.deep / 2,
+  `bag to ${n(BAG.y + BAG_HALF)} toward us, box from ${n(BOX_LAST.y - BOX.deep / 2)}`,
 );
 
 const slides = BOX_SLIDES.x - half - OVEN.face;

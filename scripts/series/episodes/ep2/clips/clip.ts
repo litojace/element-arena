@@ -1,5 +1,6 @@
 /** A few seconds in the kitchen, told by the moment. */
 import type { CharacterId } from "@arena/shared";
+import type { Caption } from "../../../engine/captions";
 import type { FaceTable } from "../../../engine/faces";
 import type { InRoom } from "../kitchen/room";
 import type { Shown } from "../kitchen-stage";
@@ -41,6 +42,8 @@ export interface Clip {
   /** Seconds at which the picture cuts: nothing swings on over them. */
   cuts?: readonly number[];
   shows(t: number, ready: Ready): Shown;
+  /** The sounds that are written in it, in seconds of its own. */
+  words?: readonly Caption[];
   /** In the air, over the room. */
   over?(
     c: CanvasRenderingContext2D,

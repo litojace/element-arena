@@ -18,6 +18,9 @@ interface Posed extends Partial<
   things?: (ready: Ready) => Shown["things"];
   covers?: (ready: Ready) => Shown["covers"];
   over?: KitchenShot["over"];
+  words?: KitchenShot["words"];
+  /** When its still is taken: once all its words are there. */
+  still?: number;
 }
 /** Every face they have in it: what their rigs must load. */
 export const facesOf = (who: readonly Actor[]): FaceTable =>
@@ -29,9 +32,9 @@ export const facesOf = (who: readonly Actor[]): FaceTable =>
   );
 export const posed = (
   shot: number,
-  { who, things, covers, over, ...scene }: Posed,
+  { who, things, covers, over, words, still = 0, ...scene }: Posed,
 ): KitchenShot => ({
-  ...{ shot, seconds: 1, still: 0, over },
+  ...{ shot, seconds: 1, still, over, words },
   cast: who.map(({ id }) => id),
   faces: facesOf(who),
   shows: (_, ready) => ({

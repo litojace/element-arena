@@ -19,16 +19,14 @@ import {
   MOSSLOTH,
   PYRANDA_ALONE,
   SACK,
+  floor,
+  onBench,
 } from "../kitchen-map";
 import { lands } from "../kitchen/lens";
 import { drawFlourFalling } from "../kitchen/flour-burst";
 import { posed } from "./posed";
 import { overFlour } from "./over-flour";
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
-const onBench = (x: number, y: number = BENCH.lane) => ({
-  ...{ x, y, up: BENCH.tall },
-});
 const voltkit = (shot: number, at: Actor["at"]): Actor => ({
   ...{ id: "voltkit", at },
   ...poseIn(VOLTKIT_LINES, shot),
@@ -72,7 +70,9 @@ export const TOWARD_OVEN = [
   posed(1, {
     ...overFlour({ tracks: [-1.95, 1.4] }),
     lens: skimming(onBench(-2.35, 1), {
-      ...{ focal: 3400, on: { x: 560, y: 1330 }, aside: 3.4 },
+      focal: 2850,
+      on: { x: 650, y: 1200 },
+      aside: 3.4,
     }),
     who: [holdsOn(-2.05)],
   }),
@@ -134,9 +134,8 @@ export const TOWARD_OVEN = [
   }),
   posed(31, {
     ...overFlour({ tracks: [1.55, 2.4] }),
-    lens: fromFront(onBench(2.05), {
-      ...{ focal: 3750, on: { x: 540, y: 1380 } },
-    }),
+    lens: fromFront(onBench(2.15), { focal: 3500, on: { x: 540, y: 1210 } }),
+    things: bagOnBench,
     who: [holdsOn(1.45), { ...mossloth(22, 1), mood: "normal" }],
     over: (c) => drawFlourFalling(c, 0.4, 0.5),
   }),
@@ -149,9 +148,7 @@ export const TOWARD_OVEN = [
   }),
   posed(33, {
     ...overFlour({ tracks: [-1.4, 1] }),
-    lens: fromFront(onBench(-1.75), {
-      ...{ focal: 6400, on: { x: 540, y: 1400 } },
-    }),
+    lens: fromFront(onBench(-1.92), { focal: 5600, on: { x: 540, y: 1235 } }),
     things: ({ box }) => [box(9, onBench(-2.35))],
     who: [voltkit(33, onBench(-1.6))],
   }),

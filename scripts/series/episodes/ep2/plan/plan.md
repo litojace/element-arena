@@ -22,7 +22,7 @@ spare under 2:55; the story room's beats between the answers are in it). The scr
 - Everything but the box, its pusher and the bag stands at the bench's back, so
   the box has a free lane to the fire.
 - **Mossloth's steps:** its places are 2.62, 2.92, 3.22, 3.52, 3.82, four steps
-  of .3, one each time the camera passes. The chestnut bag on the bench (3.2) is
+  of .3, one each time the camera passes. The chestnut bag on the bench (3.45) is
   what one measures them by: it is short of it, level with it, past it, well past
   it, with its slow step heard each time. The box touches its moss at the first
   knock; at the end the box stands .08 from it for the chalk.
@@ -34,9 +34,9 @@ spare under 2:55; the story room's beats between the answers are in it). The scr
 | 0:04.6 | 9, sliding left (cold open)     | not seen                           | not seen                           | film on the bench, two tracks    | open, red                                                     | not seen                          |
 | 0:45.1 | on Voltkit's head               | Pyranda's arm; floor at the shadow | Cindrake's right paw               | film on the bench                | open, red; lamps by the door go out                           | whenever its back shows           |
 | 1:02.9 | bench, 2.0, at Mossloth's back  | Pyranda's arm                      | behind the box, far paw            | the same                         | the same                                                      | yes, at the edge of the knock     |
-| 1:14.5 | in Cindrake's arms              | bench, 3.2                         | far paw, behind the box            | burst: floor, bench, Voltkit     | the same                                                      | yes, over the prints              |
-| 1:32.4 | sliding left; by air to Pyranda | bench, 3.2                         | up out of the picture at the blast | two heel tracks                  | open until 1:31.5, then shut and black                        | yes, as the camera passes         |
-| 2:10.1 | Pyranda's arms                  | bench, 3.2                         | floor at 5.0; Cindrake from 1:46   | Voltkit white, Mossloth dusted   | shut, scorch mark before it                                   | hidden: it faces us               |
+| 1:14.5 | in Cindrake's arms              | bench, 3.45                        | far paw, behind the box            | burst: floor, bench, Voltkit     | the same                                                      | yes, over the prints              |
+| 1:32.4 | sliding left; by air to Pyranda | bench, 3.45                        | up out of the picture at the blast | two heel tracks                  | open until 1:31.5, then shut and black                        | yes, as the camera passes         |
+| 2:10.1 | Pyranda's arms                  | bench, 3.45                        | floor at 5.0; Cindrake from 1:46   | Voltkit white, Mossloth dusted   | shut, scorch mark before it                                   | hidden: it faces us               |
 | 2:28.8 | bench's right end, 9 to us      | back under Pyranda's arm           | Cindrake's paw                     | the same; wall white, ink on it  | shut, clean seam; lamps go one by one                         | yes, in the shot past their backs |
 | end    | the same place, 8               | the same                           | the same                           | wet smear through it to the oven | shut, smear at the seam, one eye; the lamp over it stays dead | dark: none; after: it faces us    |
 

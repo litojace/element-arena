@@ -3,7 +3,7 @@
 import type { Actor } from "../cast/actors";
 import type { Ready } from "../clips/clip";
 import { alongBench } from "../clips/lenses";
-import { BENCH, BOX_LAST, MOSSLOTH } from "../kitchen-map";
+import { BENCH, BOX_LAST, MOSSLOTH, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { overFlour } from "./over-flour";
 
@@ -26,7 +26,6 @@ export const PITCH_DARK = {
   evening: { ...dimmed(ALL_LIT, 0), ...{ fire: 0, workLamp: 0 } },
 } as const;
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
 /** Each one's place at the bench's right end. */
 export const AT_THE_END = {
   pyranda: floor(4.35, 2.45),

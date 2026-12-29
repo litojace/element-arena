@@ -1,4 +1,5 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
+import type { Caption } from "../../../engine/captions";
 import { both, SIDE } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
@@ -13,13 +14,9 @@ import { withBag } from "../cast/with-bag";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
-import { BENCH, BOX_FIRST, MOSSLOTH } from "../kitchen-map";
+import { BOX_FIRST, MOSSLOTH, floor, onBench } from "../kitchen-map";
 import { posed } from "./posed";
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
-const onBench = (x: number, y: number = BENCH.lane) => ({
-  ...{ x, y, up: BENCH.tall },
-});
 /** From here to the end the box is at Mossloth's back when it knocks. */
 const BOX_AT = onBench(BOX_FIRST.x);
 const theBox = ({ box }: Ready) => [box(9, BOX_AT)];
@@ -37,6 +34,19 @@ const mossloth = (shot: number): Actor => ({
   ...{ id: "mossloth", at: { ...MOSSLOTH[0], up: 0 } },
   ...poseIn(MOSSLOTH_LINES, shot),
 });
+
+/** Four knocks, each a smaller word than the last, up from the plank. */
+const KNOCKS: readonly Caption[] = (
+  [
+    ["KNOCK", 0.3, 610, 620, 132],
+    ["KNOCK", 0.75, 640, 745, 104],
+    ["knock", 1.2, 655, 850, 78],
+    ["knock", 1.65, 665, 935, 56],
+  ] as const
+).map(([text, from, x, y, size]) => ({
+  ...{ text, from, to: 2.6, y },
+  sound: { x, size, tilt: -0.06 },
+}));
 
 export const LAST_DOOR = [
   posed(15, {
@@ -57,15 +67,13 @@ export const LAST_DOOR = [
     who: [cindrake(16, 1.1)],
   }),
   posed(17, {
-    lens: fromFront(floor(2.1, 2), {
-      ...{ focal: 4900, on: { x: 540, y: 1400 } },
-    }),
+    lens: fromFront(floor(2, 2), { focal: 4300, on: { x: 540, y: 1300 } }),
     things: theBox,
     who: [
       {
         ...{ id: "voltkit", facing: "right", at: floor(1.38, 1.75) },
         ...{ mood: "happy", mouth: "own", tail: TAILS.pleased },
-        arms: both(SIDE.farReaches, SIDE.reaches),
+        arms: both({ upper: 112, fore: 96 }, { upper: 104, fore: 90 }),
         act: (s) => leansBack(s, -5),
       },
       mossloth(17),
@@ -106,34 +114,29 @@ export const LAST_DOOR = [
     who: [cindrake(20, 1.15)],
   }),
   posed(21, {
-    lens: fromFront(onBench(1.95), {
-      ...{ focal: 5300, on: { x: 540, y: 1380 } },
-    }),
+    lens: fromFront(onBench(2.1), { focal: 4700, on: { x: 540, y: 1235 } }),
     who: [atTheBox(21), mossloth(22)],
   }),
   posed(22, {
-    lens: fromFront(onBench(1.85), {
-      ...{ focal: 4100, on: { x: 560, y: 1330 } },
-    }),
+    lens: fromFront(onBench(2.05), { focal: 2950, on: { x: 540, y: 1190 } }),
+    ...{ words: KNOCKS, still: 2.2 },
     who: [
       { ...atTheBox(21), mood: "surprised", mouth: "small", flame: 0.8 },
       mossloth(22),
       {
-        ...{ id: "voltkit", facing: "right", at: floor(0.95, 2.15) },
+        ...{ id: "voltkit", facing: "right", at: floor(1, 2.5) },
         ...{ mood: "surprised", mouth: "strained", tail: TAILS.stiff },
         arms: both(SIDE.farHangs, SIDE.hangs),
       },
       {
-        ...{ id: "pyranda", facing: "left", at: floor(3.3, 2.2) },
+        ...{ id: "pyranda", facing: "left", at: floor(3.2, 2.5) },
         ...{ mood: "surprised", mouth: "small", tail: TAILS.stiff },
         ...{ bag: true, act: (s) => bows(s, -4) },
       },
     ],
   }),
   posed(23, {
-    lens: fromFront(onBench(1.85), {
-      ...{ focal: 7000, on: { x: 540, y: 1350 } },
-    }),
+    lens: fromFront(onBench(2.1), { focal: 5300, on: { x: 540, y: 1235 } }),
     who: [atTheBox(23), mossloth(22)],
   }),
 ];

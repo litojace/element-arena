@@ -35,6 +35,11 @@ export const BENCH = {
   /** The box slides here; everything else stands behind it. */
   lane: 1.2,
 } as const;
+/** Somebody's or something's place: on the floor, or on the bench. */
+export const floor = (x: number, y: number) => ({ x, y, up: 0 });
+export const onBench = (x: number, y: number = BENCH.lane) => ({
+  ...{ x, y, up: BENCH.tall },
+});
 export const WALL_Y = -1.6;
 /** The iron oven stands across the bench's left end: its mouth is level with
  *  the bench's top and looks along it. */
@@ -83,7 +88,7 @@ export const MOSSLOTH = [0, 1, 2, 3, 4].map((step) => ({
 export const BOX_FIRST: Spot = { x: 2, y: BENCH.lane };
 export const BOX_LAST: Spot = { x: 3.7, y: BENCH.lane };
 export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
-export const BAG: Spot = { x: 3.2, y: 1.3 };
+export const BAG: Spot = { x: 3.45, y: 0.8 };
 /** Two steps behind Mossloth's heel, and before it. */
 export const LONE_NUT: Spot = { x: 2.08, y: 2.72 };
 export const VOLTKIT_FLOURED: Spot = { x: 1.55, y: 1.85 };

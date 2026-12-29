@@ -9,11 +9,10 @@ import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import type { Ready } from "../clips/clip";
 import { fromFront } from "../clips/lenses";
-import { BENCH, CINDRAKE_WORKS } from "../kitchen-map";
+import { BENCH, CINDRAKE_WORKS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed, lampsOut } from "../kitchen/evening";
 import { posed } from "./posed";
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
 /** Only the small lamp behind the cake is bright: it throws the shadow. */
 const GLOOMY = dimmed(lampsOut(2), 0.68);
 /** Paw in paw, side by side: two arms apart. */

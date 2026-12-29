@@ -8,13 +8,17 @@ import { fromFront, lookingDown } from "../clips/lenses";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { poseIn } from "../cast/line-pose";
 import { bows, leansBack } from "../cast/leaning";
-import { BENCH, LONE_NUT, MOSSLOTH, VOLTKIT_FLOURED } from "../kitchen-map";
+import {
+  BENCH,
+  LONE_NUT,
+  MOSSLOTH,
+  VOLTKIT_FLOURED,
+  floor,
+} from "../kitchen-map";
 import { ALL_LIT } from "../kitchen/evening";
 import { drawFlourFalling } from "../kitchen/flour-burst";
 import { flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
-
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
 
 const snatches: KitchenShot = {
   ...{ shot: 24, seconds: 1.6, still: 0.8 },
