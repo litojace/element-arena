@@ -390,6 +390,7 @@ export const raidUi = {
   "raid.cue.linkBeam":
     "Link Beam — jump across the bright ribbon; watch the copper bends!",
   "raid.cue.chain": "Chain Lightning — spread out, {distance} apart!",
+  "raid.cue.chainAlone": "Chain Lightning! When its ring stops, step out!",
   "raid.cue.twinRush": "Twin Rush — leave both crossing lanes!",
   "raid.cue.thunderclap":
     "Thunderclap — jump the marked circle or step outside!",

@@ -360,6 +360,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.polarity": "극성! 반대 기호 옆에 서요!",
   "raid.cue.linkBeam": "링크 빔! 밝은 띠를 점프로 넘고, 구리 꺾임을 조심해요!",
   "raid.cue.chain": "연쇄 번개! {distance}씩 떨어져서 흩어져요!",
+  "raid.cue.chainAlone": "연쇄 번개! 원이 멈추면 밖으로 나가요!",
   "raid.cue.twinRush": "쌍둥이 돌격! 교차하는 두 경로에서 나가요!",
   "raid.cue.thunderclap": "천둥 박수! 표시된 원을 점프하거나 밖으로!",
   "raid.cue.staticField": "정전기장! 원에서 나가거나 점프로 넘어요!",

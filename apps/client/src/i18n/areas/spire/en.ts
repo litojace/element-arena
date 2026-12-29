@@ -389,7 +389,7 @@ export const spire = {
   "spire.zone.7.bossLead":
     "Fizz and Crackle, evolved. Their raid's rules still hold (keep both health bars level and finish them together, jump the Link Beam, pair opposite signs when Polarity marks you), pushed further: a Mirror Charge only the opposite sign can discharge, so the party splits between the twins, a Short Circuit the party shares by standing on the beam together, combos and fewer openings.",
   "spire.zone.7.bossReads":
-    "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive.",
+    "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive. Alone, Chain Lightning's ring stops just before it strikes: step out of it.",
 
   // Data: the floors' names (SPIRE_FLOORS; boss floors are their zone's Ascendant).
   "spire.floor.1.name": "The Echoing Gate",

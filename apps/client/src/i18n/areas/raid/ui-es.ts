@@ -388,6 +388,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.linkBeam":
     "¡Rayo Enlace: salta la cinta brillante; ojo con las curvas de cobre!",
   "raid.cue.chain": "¡Rayo en Cadena: sepárense, a {distance}!",
+  "raid.cue.chainAlone": "¡Rayo en Cadena! ¡Cuando el anillo pare, sal!",
   "raid.cue.twinRush": "¡Carga Gemela: sal de los dos carriles cruzados!",
   "raid.cue.thunderclap": "¡Trueno: salta el círculo marcado o sal de él!",
   "raid.cue.staticField": "¡Campo Estático: sal del círculo o sáltalo!",

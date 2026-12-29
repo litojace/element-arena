@@ -336,7 +336,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.7.bossLead":
     "Fizz và Crackle, phiên bản tiến hóa. Luật raid của tụi nó vẫn y nguyên (giữ hai thanh máu ngang nhau và hạ cả hai cùng lúc, nhảy qua Dải Sét Nối, ghép cặp dấu ngược nhau khi Phân Cực đánh dấu bạn), nhưng gắt hơn: Nạp Điện Gương chỉ dấu ngược lại mới xả được, nên cả đội phải chia ra hai bên, Đoản Mạch cả đội cùng gánh bằng cách đứng chung trên dải sét, combo và ít sơ hở hơn.",
   "spire.zone.7.bossReads":
-    "Sét Chuyền đánh đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú Sấm Vỗ, Song Sinh Lao Tới có thể hóa thành Dải Sét Nối (hiện rõ hết), và tụi nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Sét Chuyền đánh đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú Sấm Vỗ, Song Sinh Lao Tới có thể hóa thành Dải Sét Nối (hiện rõ hết), và tụi nó săn ai quỳ xuống hồi sinh đồng đội. Leo một mình thì vòng Sét Chuyền dừng lại ngay trước khi đánh: bước ra khỏi nó.",
   "spire.floor.1.name": "Cổng Vọng Âm",
   "spire.floor.2.name": "Dãy Bụi Mù",
   "spire.floor.3.name": "Bậc Đá Phiến",

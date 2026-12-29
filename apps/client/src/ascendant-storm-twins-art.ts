@@ -496,6 +496,8 @@ export function ascendantStormTwinsCue(
       { on, all: alive.length, n: left },
     );
   }
+  if (w?.kind === "chain-lightning" && r.partySize === 1)
+    return t("raid.cue.chainAlone");
   const m = r.stormMirror;
   if (m && (!w || w.kind === "mirror-charge")) {
     const sign = mirrorSign(m, myId, state.time);

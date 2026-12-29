@@ -1125,6 +1125,15 @@ export const ASCENDANT_STORM_TWINS = {
     { x: 500, y: 640 },
     { x: 960, y: 640 },
   ] as readonly { x: number; y: number }[],
+  /**
+   * Chain Lightning alone. The raid's answer is to spread out, and whoever it
+   * marks takes the first strike: alone there was none, and it took half the
+   * health lost in the lone climbs that ended here (29 Dec 2026). So alone
+   * its ring is smaller (`radius`, the raid's jump: 200) and drawn longer
+   * (`delay`), and stops `settles` s before the strike: a reaction and the
+   * slowest walk out from its middle, with a little to spare.
+   */
+  chainAlone: { radius: 110, delay: 1.7, settles: 1.25 },
   /** Alone: the second Twin Rush lane runs this far beside the raider (px). */
   soloOffset: 150,
   /** A twin rushed or pulled under the controls glides back this fast (px/s). */
@@ -1212,8 +1221,7 @@ export const ASCENDANT_STORM_TWINS = {
    * A party meets both twins at once: from chapter `from`, with `raiders`
    * or more up, a chain or a clap one twin casts the other casts too,
    * `gap` s later (at another raider; a clap round itself). A raider alone
-   * meets both twins' claps from chapter `alone` (a chain needs a second
-   * raider).
+   * meets both twins' from chapter `alone` (both chains at them).
    */
   pair: { from: 2, raiders: 3, gap: 0.35, alone: 3 },
   /** Polarity's same-sign failure: × this (the raid: × 2; no spike here). */

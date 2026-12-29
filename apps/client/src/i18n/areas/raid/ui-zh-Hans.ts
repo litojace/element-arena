@@ -340,6 +340,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.polarity": "极性！站到相反符号的人旁边！",
   "raid.cue.linkBeam": "连线光束！跳过亮带，小心铜柱的折角！",
   "raid.cue.chain": "连锁闪电！散开，间隔 {distance}！",
+  "raid.cue.chainAlone": "连锁闪电！圆圈一停就走出去！",
   "raid.cue.twinRush": "双子冲锋！离开两条交叉路线！",
   "raid.cue.thunderclap": "雷鸣！跳过标记圈或走出去！",
   "raid.cue.staticField": "静电场！离开圈或跳过去！",

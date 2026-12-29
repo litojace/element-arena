@@ -337,7 +337,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.7.bossLead":
     "Fizz y Crackle, evolucionados. Las reglas de su raid siguen igual (mantén sus dos barras de vida parejas y acábalos juntos, salta el Rayo Enlace, junta signos opuestos cuando la Polaridad te marque), pero más intensas: una Carga Espejo que solo el signo contrario puede descargar, así que el grupo se divide entre los gemelos, un Cortocircuito que el grupo comparte parándose juntos sobre el rayo, combos y menos oportunidades de atacar.",
   "spire.zone.7.bossReads":
-    "Los rayos en cadena caen donde sueles esquivar, atacar sin moverte atrae un Trueno, una Carga Gemela puede volverse un Rayo Enlace (se ve completo), y persiguen a quien se arrodilla para reanimar.",
+    "Los rayos en cadena caen donde sueles esquivar, atacar sin moverte atrae un Trueno, una Carga Gemela puede volverse un Rayo Enlace (se ve completo), y persiguen a quien se arrodilla para reanimar. Si vas en solitario, el anillo del Rayo en Cadena se detiene justo antes de caer: sal de él.",
   "spire.floor.1.name": "La Puerta del Eco",
   "spire.floor.2.name": "Hileras de Polvo",
   "spire.floor.3.name": "Escalones de Pizarra",

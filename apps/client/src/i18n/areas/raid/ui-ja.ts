@@ -358,6 +358,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.polarity": "極性！反対の記号の人の隣に立って！",
   "raid.cue.linkBeam": "リンクビーム！光る帯をジャンプ、銅の曲がり角に注意！",
   "raid.cue.chain": "チェインライトニング！{distance}ずつ離れて散開！",
+  "raid.cue.chainAlone": "チェインライトニング！円が止まったら外へ！",
   "raid.cue.twinRush": "ツインラッシュ！交差する2本のレーンから出て！",
   "raid.cue.thunderclap": "サンダークラップ！マークされた円をジャンプか外へ！",
   "raid.cue.staticField": "静電フィールド！円から出るか飛び越えて！",

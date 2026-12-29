@@ -461,8 +461,8 @@ export class StormTwinsArena extends RaidArena {
           to.y,
           to.x,
           to.y,
-          S.chain.range,
-          S.chain.delay + extra,
+          this.chain().radius,
+          this.chain().delay + extra,
         ).targetId = to.id;
       else if (kind === "static-field") {
         const centers = [
@@ -526,12 +526,24 @@ export class StormTwinsArena extends RaidArena {
     const order = swap ? [aims[1], aims[0]] : aims;
     return actors.map((p, i) => rayToBox(p, order[i], box));
   }
+  /** Chain Lightning's ring, and the seconds it is drawn. */
+  protected chain(): { radius: number; delay: number } {
+    return { radius: S.chain.range, delay: S.chain.delay };
+  }
+  /** Does its ring still follow the raider it marked? */
+  protected chainFollows(_w: RaidWarning): boolean {
+    return true;
+  }
+  /** Does the bolt strike the raider it marked? */
+  protected chainStrikes(_w: RaidWarning, _marked: Fighter): boolean {
+    return true;
+  }
   protected override followWarnings(boss: Fighter) {
     super.followWarnings(boss);
     for (const w of this.raid.warnings) {
       if (w.kind === "chain-lightning") {
         const p = this.heroes().find((p) => p.id === w.targetId && p.hp > 0);
-        if (p) {
+        if (p && this.chainFollows(w)) {
           w.x = w.tx = p.x;
           w.y = w.ty = p.y;
         }
@@ -589,6 +601,11 @@ export class StormTwinsArena extends RaidArena {
       let p = this.heroes().find((p) => p.id === w.targetId && p.hp > 0);
       const visited = new Set<string>(),
         points = [];
+      if (p && !this.chainStrikes(w, p)) {
+        // It lands where its ring stopped, on nobody.
+        points.push({ x: w.x, y: w.y });
+        p = undefined;
+      }
       for (let i = 0; p && i < S.chain.damage.length; i++) {
         visited.add(p.id);
         points.push({ x: p.x, y: p.y });

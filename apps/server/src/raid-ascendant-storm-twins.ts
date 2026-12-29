@@ -142,7 +142,12 @@ export function twinShapeHits(
       .slice(1)
       .some((q, i) => stormSegmentDistance(p, pts[i], q) < w.radius + pad);
   }
-  if (w.kind === "static-field" || (w.kind === "mirror-charge" && w.overload))
+  if (
+    w.kind === "static-field" ||
+    // (Asked only where it can be left: alone, chainAlone.)
+    w.kind === "chain-lightning" ||
+    (w.kind === "mirror-charge" && w.overload)
+  )
     return Math.hypot(x - w.x, y - w.y) < w.radius + pad;
   return false;
 }
@@ -457,8 +462,9 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
     protected twinLive(shapes: RaidWarning[]) {
       return shapes.filter(
         (w) =>
-          TWIN_SPATIAL.has(w.kind) &&
-          (w.kind !== "mirror-charge" || !!w.overload),
+          (TWIN_SPATIAL.has(w.kind) &&
+            (w.kind !== "mirror-charge" || !!w.overload)) ||
+          (w.kind === "chain-lightning" && this.chainCanBeLeft()),
       );
     }
     /**
@@ -576,6 +582,23 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
         });
       }
     }
+    /** Alone, its answer is to step out of it (ASCENDANT_STORM_TWINS.chainAlone). */
+    private chainCanBeLeft() {
+      return this.twinsAscendant() && this.raid.partySize === 1;
+    }
+    protected override chain() {
+      return this.chainCanBeLeft() ? A.chainAlone : super.chain();
+    }
+    protected override chainFollows(w: RaidWarning) {
+      return this.chainCanBeLeft()
+        ? w.at - this.time > A.chainAlone.settles
+        : super.chainFollows(w);
+    }
+    protected override chainStrikes(w: RaidWarning, marked: Fighter) {
+      return this.chainCanBeLeft()
+        ? dist(w, marked) < w.radius + RULES.radius
+        : super.chainStrikes(w, marked);
+    }
     /**
      * Do the twins do this together now? From its chapter for enough raiders,
      * from a later one for a raider who came alone (never for the last one
@@ -613,11 +636,8 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       const other = this.actors().find((p) => p.id !== first?.casterId);
       if (!first || !other) return;
       if (kind === "chain-lightning") {
-        const ally = this.chooseTarget(
-          kind,
-          alive.filter((p) => p !== target),
-        );
-        if (!ally) return;
+        const others = alive.filter((p) => p !== target),
+          ally = others.length ? this.chooseTarget(kind, others) : target;
         other.angle = Math.atan2(ally.y - other.y, ally.x - other.x);
         Object.assign(
           this.warn(
@@ -626,8 +646,8 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
             ally.y,
             ally.x,
             ally.y,
-            S.chain.range,
-            S.chain.delay + A.pair.gap,
+            this.chain().radius,
+            this.chain().delay + A.pair.gap,
           ),
           {
             casterId: other.id,
@@ -1383,6 +1403,18 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
         const spot = this.twinSpotNear(shapes, bot, 420);
         if (spot) return stay(spot.x, spot.y, 6);
         return go(ring.x, ring.y, true);
+      }
+      const bolt = this.chainCanBeLeft()
+        ? r.warnings.find(
+            (w) =>
+              w.kind === "chain-lightning" &&
+              !this.chainFollows(w) &&
+              dist(w, bot) < w.radius + RULES.radius + 12,
+          )
+        : undefined;
+      if (bolt) {
+        const out = this.twinSpotNear([bolt], bot, bolt.radius * 2.5);
+        if (out) return go(out.x, out.y, false);
       }
       const short = this.short();
       if (short) {

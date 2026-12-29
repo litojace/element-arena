@@ -1126,3 +1126,36 @@ describe("whole raids keep the honesty rules", () => {
       expect(under / ticks).toBeLessThan(0.01);
     });
 });
+
+describe("Chain Lightning", () => {
+  /** The marked raider, the slowest, walks straight out once the ring stops. */
+  const struck = (size: number, form: "ascendant" | "raid", walks = true) => {
+    const a = arena(size, 1, form),
+      p = a.heroes()[0];
+    p.character = "terradon"; // (Voltkit drinks it.)
+    p.hp = CHARACTERS.terradon.health;
+    place(p, 740, 300);
+    const [ring] = cast(a, "chain-lightning", p),
+      stops = ring.at - A.chainAlone.settles + RAID_REACTION;
+    while (a.raid.warnings.includes(ring)) {
+      if (walks && a.time >= stops) p.x += RAID_SLOWEST_SPEED * DT;
+      run(a, DT / 2);
+    }
+    return p.hp < CHARACTERS.terradon.health;
+  };
+  it("alone, can be walked out of once its ring stops, by the slowest", () => {
+    expect(struck(1, "ascendant")).toBe(false);
+    expect(struck(1, "ascendant", false)).toBe(true);
+  });
+  it("in a party, and in the raid, strikes whoever it marked, as it did", () => {
+    expect(struck(2, "ascendant")).toBe(true);
+    expect(struck(1, "raid")).toBe(true);
+  });
+  it("alone, both twins throw one in the last chapter", () => {
+    const thrown = (phase: number) => {
+      const a = arena(1, phase);
+      return cast(a, "chain-lightning", a.heroes()[0]).length;
+    };
+    expect([thrown(2), thrown(3)]).toEqual([1, 2]);
+  });
+});
