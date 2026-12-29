@@ -12,7 +12,14 @@ import {
   createRoom,
   startPractice,
 } from "./helpers";
-import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
+import {
+  hearRecordings,
+  hearSheets,
+  recordingAsked,
+  recordingReady,
+  sheetsAwaited,
+  sheetsHeard,
+} from "./sheets-heard";
 import {
   expectStickersReady,
   ownStickers,
@@ -94,11 +101,27 @@ const COURT: Partial<Record<Mode, string>> = { teams: "tide-pools" };
 /**
  * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
  * the Spire's first floor with two climbers) or a practice room, every
- * fighter with a pet, and no Shop skin.
+ * fighter with a pet, `entrance` if one is given, and no Shop skin.
  */
-async function openMatch(page: Page, mode: Mode, midFight = false) {
+async function openMatch(
+  page: Page,
+  mode: Mode,
+  {
+    midFight = false,
+    entrance,
+  }: { midFight?: boolean; entrance?: string } = {},
+) {
   await page.evaluate(
-    async ({ mode, room, court, midFight, pets, legend, oldColors }) => {
+    async ({
+      mode,
+      room,
+      court,
+      midFight,
+      pets,
+      legend,
+      oldColors,
+      entrance,
+    }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -138,7 +161,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
         p.championLooks = legend
           ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
           : {};
-        p.raidLook = { skin: oldColors[i % oldColors.length] };
+        p.raidLook = { skin: oldColors[i % oldColors.length], entrance };
         p.pet = pets[i % pets.length];
       });
       if (mode === "bot") a.bots.set("p2", new m.BotBrain("p2", "hard", 1234));
@@ -165,6 +188,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
       pets: PETS,
       legend: LEGEND,
       oldColors: OLD_COLORS,
+      entrance,
     },
   );
   await openPlayPanel(page);
@@ -732,6 +756,33 @@ test("Roulette's next fighters have their skill sounds by the round's start", as
   expect(ready).toEqual(expect.arrayContaining(NEXT));
 });
 
+test("the entrance you wear is decoded before the countdown and heard in it once", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const recording = "story-octave-entrance";
+  await page.setViewportSize({ width: 844, height: 390 });
+  await instrument(page);
+  await hearSheets(page);
+  await hearRecordings(page);
+  await openHub(page);
+  // (Your rival wears it too, and you don't hear theirs.)
+  await openMatch(page, "duel", { entrance: "octave-entrance" });
+  await loaded(page, "duel");
+  expect(await recordingReady(page, recording), "decoded").toBe(true);
+  expect(await recordingAsked(page, recording), "in the briefing").toEqual([]);
+  await page.evaluate((countdown) => {
+    const a = (window as any).__arena;
+    a.phase = "countdown";
+    a.deadline = a.time + countdown;
+  }, RULES.countdown);
+  await expect
+    .poll(() => recordingAsked(page, recording), { timeout: 15_000 })
+    .toEqual([true]);
+  await page.waitForTimeout(1500);
+  expect(await recordingAsked(page, recording), "once").toEqual([true]);
+});
+
 for (const mode of ["duel", "raid"] as const)
   test(`a ${mode} come back to mid-fight gets its recordings`, async ({
     page,
@@ -742,7 +793,7 @@ for (const mode of ["duel", "raid"] as const)
     await hearSheets(page);
     await openHub(page);
     // (No briefing here: the first snapshot is of the fight.)
-    await openMatch(page, mode, true);
+    await openMatch(page, mode, { midFight: true });
     await fight(page, mode);
     const names = [
       ...(await champions(page)),

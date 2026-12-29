@@ -92,3 +92,47 @@ export const sheetsAwaited = (page: Page, names: readonly string[]) =>
     (names) => names.filter((n) => !(window as any).__sheetReady?.(n)),
     names,
   );
+
+const REPORT_RECORDINGS = `
+{
+  const w = window;
+  w.__recordings = { asked: [], library: undefined };
+  const ready = SoundLibrary.prototype.ready;
+  SoundLibrary.prototype.ready = function (id) {
+    const buffer = ready.call(this, id);
+    w.__recordings.asked.push({ id, ready: !!buffer });
+    return buffer;
+  };
+  const settled = SoundLibrary.prototype.settled;
+  SoundLibrary.prototype.settled = function (...args) {
+    w.__recordings.library = this;
+    return settled.apply(this, args);
+  };
+  w.__recordingReady = (id) =>
+    !!w.__recordings.library && !!ready.call(w.__recordings.library, id);
+}
+`;
+/**
+ * The same for the recordings that are files of their own (the story's:
+ * sounds/sound-files.ts). Before the page opens, after hearSheets, which
+ * gives a browser with no AAC decoder its silence.
+ */
+export const hearRecordings = (page: Page) =>
+  page.route(/\/sounds\/sound-files\.ts(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    expect(body, "the recordings' class").toContain("class SoundLibrary");
+    await route.fulfill({ response, body: body + REPORT_RECORDINGS });
+  });
+/** Is this recording decoded right now? */
+export const recordingReady = (page: Page, id: string): Promise<boolean> =>
+  page.evaluate((id) => (window as any).__recordingReady(id), id);
+/** Each time this recording's sound was due, and whether it was there. */
+export const recordingAsked = (page: Page, id: string): Promise<boolean[]> =>
+  page.evaluate(
+    (id) =>
+      (window as any).__recordings.asked
+        .filter((a: { id: string }) => a.id === id)
+        .map((a: { ready: boolean }) => a.ready),
+    id,
+  );
