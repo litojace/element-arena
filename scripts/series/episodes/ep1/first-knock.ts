@@ -225,7 +225,13 @@ export const FIRST_KNOCK: SceneScript = {
   sounds: [
     { kind: "rain", at: BEATS.opens, for: BEATS.seconds - BEATS.opens },
     { kind: "thunder-near", at: BEATS.thunder, loud: 0.8 },
-    { kind: "box-knock", at: BEATS.knock, loud: 1.25 },
+    // (In the dark the rain stays far off: light and sound come back together.)
+    {
+      kind: "box-knock",
+      at: BEATS.knock,
+      loud: 1.25,
+      quietFor: BEATS.ember - BEATS.knock,
+    },
     { kind: "lamp-out", at: BEATS.lampOut },
     // Up go two eyes; what they got hold of is heard once the cry is over.
     { kind: "zip", at: BEATS.scream + 0.5 },

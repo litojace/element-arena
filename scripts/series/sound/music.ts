@@ -99,6 +99,8 @@ interface Time {
   stops: boolean;
   /** Where it holds its breath, in its own seconds. */
   holds?: Stretch;
+  /** And where its highest voice climbs, in the same. */
+  climbs?: Stretch;
 }
 /** The last of the four notes, in seconds from the first. */
 const lastAt = (pace: number) => KNOCK_RHYTHM[3] * pace;
@@ -152,12 +154,14 @@ function lastNote({ seconds }: Time): Played {
 }
 /** The way home: down to the note the tune is about. */
 const HOME = [3, 7, 5, 0] as const;
+/** The same, and its very last note a half step too high. */
+const NOT_HOME = [3, 7, 5, 1] as const;
 const PIECES: Record<string, (time: Time) => Played> = {
   "tune-ends": (time) => once(time, NOTES, {}),
   "tune-button": (time) => once(time, NOTES, { loud: 0.85 }),
   "last-note": lastNote,
-  suspense: ({ seconds, holds }) => ({
-    sound: playSuspense(seconds, holds),
+  suspense: ({ seconds, holds, climbs }) => ({
+    sound: playSuspense(seconds, holds, climbs),
     lastNote: seconds,
   }),
   "slow-night": (time) =>
@@ -210,7 +214,7 @@ const PIECES: Record<string, (time: Time) => Played> = {
   "slow-fall": (time) =>
     once(time, [15, 12, 10, 3], { pace: 2.16, string: 0, bell: 3 }),
   lullaby: (time) =>
-    song(time, 2.9, [NOTES], HOME, {
+    song(time, 2.9, [NOTES], NOT_HOME, {
       pace: 1.35,
       loud: 0.7,
       string: 0.45,
@@ -218,13 +222,16 @@ const PIECES: Record<string, (time: Time) => Played> = {
     }),
 };
 export function playMusic(cue: MusicCue) {
-  const { piece, from, to, stops = false, holds } = cue;
+  const { piece, from, to, stops = false, holds, climbs } = cue;
+  const inItsOwn = (it?: Stretch) =>
+    it && { from: it.from - from, to: it.to - from };
   const play = PIECES[piece];
   if (!play) throw new Error(`No piece of music called "${piece}"`);
   const played = play({
       seconds: to - from,
       stops,
-      holds: holds && { from: holds.from - from, to: holds.to - from },
+      holds: inItsOwn(holds),
+      climbs: inItsOwn(climbs),
     }),
     ends = from + played.lastNote + RINGS_OUT;
   if (!stops && ends > to + 1e-6)

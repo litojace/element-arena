@@ -92,13 +92,12 @@ export function markFeet(studio: Studio, p: Placed, soles: Point) {
 }
 /** The ear by a box: the pen is at its middle; half its width and height. */
 export function markNearEar(studio: Studio, rx: number, ry: number) {
-  // (Its foot is under the band of what it wears.)
+  // (Its lower half is behind its head.)
   const out = 0.72;
   mark(studio, NEAR_EAR, [
-    { x: 0, y: 0 },
-    ...Array.from({ length: 8 }, (_, i) => ({
+    ...Array.from({ length: 5 }, (_, i) => ({
       x: out * rx * Math.cos((i * Math.PI) / 4),
-      y: out * ry * Math.sin((i * Math.PI) / 4),
+      y: -out * ry * Math.sin((i * Math.PI) / 4),
     })),
   ]);
 }
