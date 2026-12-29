@@ -140,6 +140,7 @@ export const prepaintAtlas = () => {
 /**
  * The atlas made ready for a scene that has no loading screen of its own (a
  * story comic): what it resolves to puts it in the scene.
+ * (It returns the page it is drawn from, if not the classic atlas.)
  */
 export async function readyAtlas() {
   const page = designPage();
@@ -148,6 +149,7 @@ export async function readyAtlas() {
   return (scene: Phaser.Scene) => {
     placePicture(scene);
     prewarmAtlas(scene);
+    return page;
   };
 }
 /** The last battle's atlas if it's still in memory (a rematch), or a new one. */

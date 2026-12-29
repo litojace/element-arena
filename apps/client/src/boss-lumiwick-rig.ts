@@ -105,6 +105,7 @@ export const queueAtlas = (scene: Phaser.Scene) => {
 /**
  * Its art made ready for a scene that has no loading screen of its own (a
  * story comic, the finale's room): what it resolves to puts it in the scene.
+ * (It returns the page it is drawn from, if not the classic atlas.)
  */
 export async function readyAtlas() {
   const page = designPage();
@@ -113,6 +114,7 @@ export async function readyAtlas() {
   return (scene: Phaser.Scene) => {
     placePicture(scene);
     prewarmLumiwick(scene);
+    return page;
   };
 }
 /** A piece on a page: its density, and where in it its own (0, 0) is, 0..1. */

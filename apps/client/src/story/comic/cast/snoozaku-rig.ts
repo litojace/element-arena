@@ -3,12 +3,17 @@
  * (boss-snoozaku-rig.ts), posed by the comic's data instead of a fight.
  */
 import type { AnimationState } from "../../../animation/controller";
-import { SNOOZAKU_FEET, type SnoozakuPose } from "../../../boss-snoozaku";
+import {
+  SNOOZAKU_FEET,
+  type SnoozakuPose,
+  SNOOZAKU_SCALE,
+} from "../../../boss-snoozaku";
 import { paintSnoozaku, readyAtlas } from "../../../boss-snoozaku-rig";
 import { ANGLE } from "../comic-actors";
 import { easeInOut } from "../comic-timing";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
 import type { ComicRig, RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
 /** Of its size in the raid: all of it, nightcap and wisps, in one cell. */
@@ -89,12 +94,12 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
 export async function prepareSnoozaku(): Promise<RigMaker> {
   const placeAtlas = await readyAtlas({ close: true });
   return (scene, depth): ComicRig => {
-    placeAtlas(scene);
+    const page = placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     let nap: number | undefined;
     let last = 0;
-    return {
+    const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, LASTS[state] ?? ms),
       render({ order, held, mood }, x, y, now, scale, alpha) {
         const time = now / 1000;
@@ -151,5 +156,6 @@ export async function prepareSnoozaku(): Promise<RigMaker> {
       // Its images leave with their layer (boss-snoozaku-rig.ts).
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, page, SIZE * SNOOZAKU_SCALE);
   };
 }

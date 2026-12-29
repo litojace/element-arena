@@ -135,6 +135,7 @@ export const prepaintAtlas = (look: CragmuffLookId = "raid") => {
  * The atlas made ready for a scene that has no loading screen of its own (a
  * story comic): what it resolves to puts the atlas in the scene, whole from
  * the first frame. A picture that fails is asked for again there.
+ * (It returns the page it is drawn from, if not the classic atlas.)
  */
 export async function readyAtlas(look: CragmuffLookId) {
   const page = designPage(look);
@@ -143,6 +144,7 @@ export async function readyAtlas(look: CragmuffLookId) {
   return (scene: Phaser.Scene) => {
     placePicture(scene);
     atlas(scene, look);
+    return page;
   };
 }
 function atlas(

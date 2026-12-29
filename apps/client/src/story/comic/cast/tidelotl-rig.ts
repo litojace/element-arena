@@ -5,10 +5,11 @@
  */
 import type { AnimationState } from "../../../animation/controller";
 import type { AnyMood } from "../../../creature-design";
-import type { LotlPose } from "../../../boss-tidelotl";
+import { LOTL_SCALE, type LotlPose } from "../../../boss-tidelotl";
 import { paintTidelotl, readyAtlas } from "../../../boss-tidelotl-rig";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
 /** Of its size in the raid: all of it, frills and tail up, in one cell. */
@@ -126,14 +127,14 @@ function living(pose: Pose, clock: number): Pose {
 export async function prepareTidelotl(): Promise<RigMaker> {
   const placeAtlas = await readyAtlas();
   return (scene, depth): ComicRig => {
-    placeAtlas(scene);
+    const page = placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     /** The pose it held before, the one it holds, and since when. */
     let before: Pose | undefined,
       now0: AnimationState | undefined,
       since = 0;
-    return {
+    const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
       render({ order, held, mood, ownShade }, x, y, now, scale, alpha) {
         if (held !== now0) {
@@ -181,5 +182,6 @@ export async function prepareTidelotl(): Promise<RigMaker> {
       },
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, page, SIZE * LOTL_SCALE);
   };
 }

@@ -3,11 +3,16 @@
  * in its first phase's look, its face and its lights given by the comic's
  * data instead of a fight.
  */
-import type { TwinIndex, TwinPose } from "../../../boss-vector-twins";
+import {
+  TWINS_SCALE,
+  type TwinIndex,
+  type TwinPose,
+} from "../../../boss-vector-twins";
 import { paintVectorTwin, readyAtlas } from "../../../boss-vector-twins-rig";
 import { ANGLE } from "../comic-actors";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
 import { tiltOf, type ComicRig, type RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { AT_EASE, FLOOR } from "./storm-twins-pose";
 
 type Face = Pick<TwinPose, "look" | "mouth" | "droop">;
@@ -36,9 +41,9 @@ export const TWIN_MOODS: Record<TwinIndex, Record<EverydayMood, Face>> = {
 export const prepareTwin = async (twin: TwinIndex): Promise<RigMaker> => {
   const placeAtlas = await readyAtlas();
   return (scene, depth): ComicRig => {
-    placeAtlas(scene);
+    const page = placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
-    return {
+    const rig: ComicRig = {
       // It has no moves of its own here: its face and its bob say it.
       trigger: () => {},
       render({ order, mood }, x, y, now, scale, alpha) {
@@ -65,5 +70,6 @@ export const prepareTwin = async (twin: TwinIndex): Promise<RigMaker> => {
       },
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, page, TWINS_SCALE);
   };
 };

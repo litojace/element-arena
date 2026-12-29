@@ -4,7 +4,11 @@
  */
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
-import { CRAGMUFF_FEET, type CragmuffPose } from "../../../boss-cragmuff";
+import {
+  CRAGMUFF_FEET,
+  type CragmuffPose,
+  CRAGMUFF_SCALE,
+} from "../../../boss-cragmuff";
 import { paintCragmuff, readyAtlas } from "../../../boss-cragmuff-rig";
 import { bossRedesignOf } from "../../../boss-redesign/registry";
 import { ANGLE } from "../comic-actors";
@@ -13,6 +17,7 @@ import { FaceChange } from "../../../animation/face-change";
 import { isStoryMood, type ToldFace } from "../../../art/story-faces";
 import { gazing } from "../../../boss-redesign/cragmuff/story-face";
 import type { ComicRig, RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
 /** Its raid colours in a pen line, for a painted scene in daylight (a redesign's own page). */
@@ -138,13 +143,13 @@ export function cragmuffBody(
 export async function prepareCragmuff(): Promise<RigMaker> {
   const placeAtlas = await readyAtlas(LOOK);
   return (scene, depth): ComicRig => {
-    placeAtlas(scene);
+    const page = placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     const faceChange = new FaceChange();
     let down: number | undefined;
     let last = 0;
-    return {
+    const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
       render({ order, held, mood, gaze, bears }, x, y, now, scale, alpha) {
         const time = now / 1000;
@@ -213,5 +218,6 @@ export async function prepareCragmuff(): Promise<RigMaker> {
       // Its images leave with their layer (boss-cragmuff-rig.ts).
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, page, SIZE * CRAGMUFF_SCALE);
   };
 }
