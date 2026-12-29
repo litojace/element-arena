@@ -223,13 +223,6 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
       goal: `Beat ${RAID_BOSSES[keeper].name}, chapter ${chapter.slice(1)}'s Keeper, in Story mode`,
     }),
   ),
-  // The whole story, once: Legendary (docs/story-rewards.md).
-  {
-    name: FINALE_TITLE,
-    tier: "legendary",
-    source: "story",
-    goal: "Finish the story",
-  },
   // Winning with friends (docs/party-wins.md): time and company earn them,
   // so none is Mythical.
   ...PARTY_WIN_REWARDS.flatMap((r): TitleTierRow[] =>
@@ -237,6 +230,13 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
       ? [{ name: r.name, tier: r.tier, source: "party", goal: r.goal }]
       : [],
   ),
+  // The whole story, once: Legendary (docs/story-rewards.md).
+  {
+    name: FINALE_TITLE,
+    tier: "legendary",
+    source: "story",
+    goal: "Finish the story",
+  },
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
   ...FIGHTER_IDS.map((id): TitleTierRow => ({

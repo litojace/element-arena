@@ -59,13 +59,6 @@ import { rigGroundDrop } from "../ground";
 import { ownScene } from "../skins/own-scene";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
-import {
-  circleRound,
-  reachRound,
-  type InkCircle,
-  type PosedHead,
-  type RotatedBox,
-} from "./ink-circle";
 import { TwinOrder } from "./twin-order";
 import {
   drawAnyParticle,
@@ -160,18 +153,8 @@ const CREST_ROOT: Partial<Record<CharacterId, number>> = {
   pangrove: 13,
 };
 
-/** The mouth in art units, seen from the front and from its side. */
-const MOUTH = { front: [100, 106], side: [62, 104] } as const;
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
-/** Champions whose eyes are lights in the dark of a hood or a mask. */
-const GLOWING_EYES: readonly CharacterId[] = ["duskveil", "shadopus"];
-/** How tall the eyes are drawn as they fall asleep, `k` 0..1: down to a
- * blink's line, then (below 0) the happy arcs upside down; a glow, a slit. */
-function sleepingEyes(k: number, glow: boolean) {
-  if (glow) return 0.5 - 0.41 * k;
-  return k <= 0.5 ? 0.5 - 0.89 * k : -(0.055 + 0.89 * (k - 0.5));
-}
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
 const HOVER_LIFT = 6;
 /** How much higher Auralynx floats as it meditates, idle, rig units. */
@@ -276,22 +259,13 @@ export function addParticle<T extends { held?: boolean }>(
 
 /** Where a layer drawn in world coordinates stands. */
 const WORLD: Point = { x: 0, y: 0 };
+
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 /** When one just come on screen first tilts its head. */
 const firstTilt = (now: number) => now + 4000 + Math.random() * 3000;
 /** A fighter not drawn for this long comes on screen anew. */
 const UNSEEN_MS = 1000;
-/** A part's picture as a box round its joint (ink-circle.ts). */
-const inkBox = (image: Phaser.GameObjects.Image): RotatedBox => ({
-  x: image.x,
-  y: image.y,
-  left: -image.originX * image.width * image.scaleX,
-  top: -image.originY * image.height * image.scaleY,
-  width: image.width * image.scaleX,
-  height: image.height * image.scaleY,
-  turn: image.rotation,
-});
 
 export class FighterRig {
   readonly controller = new AnimationController();
@@ -453,53 +427,7 @@ export class FighterRig {
     this.blinkAt = nextBlink(scene.time.now);
     this.tiltAt = firstTilt(scene.time.now);
   }
-  /**
-   * The circle round everything the fighter draws in this frame's pose, in
-   * rig units from the root (its costume included, a ring or halo that is
-   * only light left out): what a bubble must hold (skins/knockout-fx.ts).
-   */
-  inkCircle(): InkCircle {
-    return circleRound(this.inkBoxes());
-  }
-  /** How far this pose's drawing reaches from a point (rig units from the
-   * root), in `steps` even directions (ink-circle.ts, reachRound). */
-  inkReach(from: { x: number; y: number }, steps: number) {
-    return reachRound(this.inkBoxes(), from, steps);
-  }
-  /** Its head in this pose, in rig units from the root (from behind, the
-   * mouth is where it would be in front). */
-  inkHead(): PosedHead {
-    const [mx, my] =
-      this.dir === "down" || this.dir === "up"
-        ? MOUTH.front
-        : profileEmissionPoint(this.character, this.dir, "head", ...MOUTH.side);
-    const image = this.images.get("head")!;
-    return {
-      ...circleRound([inkBox(image)]),
-      turn: image.rotation,
-      mouth: this.posedPoint("head", rigPoint("head", mx, my)),
-    };
-  }
-  private inkBoxes() {
-    const boxes: RotatedBox[] = [];
-    for (const image of this.images.values())
-      if (image.visible && image.width > 1) boxes.push(inkBox(image));
-    return boxes;
-  }
-  /** Where a point of a part's art is in this pose, in rig units from the
-   * root. */
-  private posedPoint(part: Part, p: { x: number; y: number }) {
-    const asset = this.layer(this.dir, part)!,
-      image = this.images.get(part)!;
-    const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
-      dy = ((p.y - asset.y) * image.scaleY) / 0.5;
-    const cos = Math.cos(image.rotation),
-      sin = Math.sin(image.rotation);
-    return {
-      x: image.x + dx * cos - dy * sin,
-      y: image.y + dx * sin + dy * cos,
-    };
-  }
+  /** The layer of a part in a facing, from the set the rig was given. */
   /**
    * The screen height of a point on the head (art height `art`) at rest: the
    * head on its anchor, without the frame's bob, tilt, squash or offsets,
@@ -740,11 +668,7 @@ export class FighterRig {
     this.lastY = y;
     const speed = CHARACTERS[this.character].speed;
     const state = this.controller.update(pose, now, speed * 0.65);
-    // Held by a knockout finish: sitting up asleep, not fallen over.
-    const held = state === "defeat" ? pose.fallen : undefined,
-      asleep = held?.asleep;
-    alpha *= held?.shown ?? 1;
-    const dir = asleep === undefined ? facing(pose.angle) : "down";
+    const dir = facing(pose.angle);
     if (dir !== this.dir) {
       this.dir = dir;
       const order = (
@@ -849,20 +773,8 @@ export class FighterRig {
     flame.rotation = 0;
     scarf.rotation = reduced ? 0 : Math.sin(now / 200) * 0.06;
     // ---- Expression.
-    // Asleep in a comic (`pose.asleep`): its everyday eyes shut, since a
-    // mood's own shape wouldn't close. Put to sleep by a knockout finish
-    // (`asleep`, 0..1): the eyes shut as in a blink, then lie as the happy
-    // arcs do, the other way up. Eyes that glow in a hood shut to a slit.
-    const shut =
-      asleep !== undefined &&
-      asleep > 0.5 &&
-      !GLOWING_EYES.includes(this.character);
-    const mood =
-      asleep === undefined && !pose.asleep
-        ? expressionFor(dir, state, pose)
-        : shut
-          ? "happy"
-          : "normal";
+    // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
+    const mood = pose.asleep ? "normal" : expressionFor(dir, state, pose);
     const eyesKey = moodKey(this.character, dir, mood, this.suffix);
     if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
       eyes.setTexture(eyesKey);
@@ -873,12 +785,9 @@ export class FighterRig {
     const canBlink = mood === "normal" || mood === "focus";
     eyes.setScale(
       0.5,
-      asleep !== undefined
-        ? sleepingEyes(asleep, GLOWING_EYES.includes(this.character))
-        : pose.asleep ||
-            (canBlink && (state === "blink" || now < this.blinkUntil))
-          ? 0.055
-          : 0.5,
+      pose.asleep || (canBlink && (state === "blink" || now < this.blinkUntil))
+        ? 0.055
+        : 0.5,
     );
     eyes.y = head.y - rigAnchors.eyesLift;
     const armL = this.images.get("armL")!,
@@ -1163,21 +1072,14 @@ export class FighterRig {
       armR.rotation = -0.5;
       head.rotation = -0.12;
     }
-    if (asleep !== undefined) {
-      const nod = held?.nod ?? 0;
-      head.rotation = nod * 0.15;
-      head.y += nod * 5;
-    } else if (state === "defeat") {
+    if (state === "defeat") {
       const faint = Math.min(1, t / 0.45);
       body.rotation = faint * 0.75;
       head.rotation = faint * 0.7;
       head.y += faint * 14;
       armL.rotation = 0.8;
       armR.rotation = -0.7;
-    }
-    if (state === "defeat") {
-      const solid = asleep === undefined ? (held?.solid ?? 0) : 1;
-      this.root.setAlpha(alpha * (0.65 + 0.35 * solid));
+      this.root.setAlpha(alpha * 0.65);
     }
     // ---- Entrances (the round's greeting) and victories, one for each
     // champion (champion-moves.ts). An equipped Victory reward that brings
@@ -1914,10 +1816,15 @@ export class FighterRig {
       : undefined;
     const sc = this.baseX;
     const screenPoint = (part: Part, p: { x: number; y: number }) => {
-      const posed = this.posedPoint(part, p);
+      const asset = this.layer(dir, part)!;
+      const image = this.images.get(part)!;
+      const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
+        dy = ((p.y - asset.y) * image.scaleY) / 0.5;
+      const cos = Math.cos(image.rotation),
+        sin = Math.sin(image.rotation);
       return {
-        x: this.root.x + posed.x * this.root.scaleX,
-        y: this.root.y + posed.y * this.root.scaleY,
+        x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
+        y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
       };
     };
     const at = (part: Part, ax: number, ay: number) => {
@@ -2157,17 +2064,12 @@ export class FighterRig {
       );
     if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
-        front,
         behind,
-        (p) => this.emit(p),
-        (rate, d) => this.chance(rate, d),
         pose.look.victory,
         x,
         floor,
         sc,
         t,
-        dt,
-        this.fxState !== "victory",
         this.groundFlat,
         pose.plain,
       );
@@ -2233,7 +2135,7 @@ export class FighterRig {
           .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near))
           .fillCircle(wx, wy, 1.8 * sc * d);
       }
-    if (state === "defeat" && pose.fallen?.asleep === undefined) {
+    if (state === "defeat") {
       const top = at("head", 100, 46);
       for (let i = 0; i < 3; i++) {
         const a = now / 260 + (i * Math.PI * 2) / 3;

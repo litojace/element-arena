@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { storyStage } from "../../packages/shared/src/story/catalog";
+import {
+  FRIENDSHIP_REWARDS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
-import { snap } from "./helpers";
+import { settle, snap } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
 import {
@@ -325,6 +329,12 @@ const T8_PAY = payoutOf(
   stageRef("c1-t8"),
   storyStage("c1-t8")!.stage.firstClear,
 );
+/** Won as Wombolder, a side stage and a team stage behind it: all three hearts with it, two with Terradon. */
+const FRIEND_PAYS = [
+  payoutOf(friendRef("wombolder", 2), FRIENDSHIP_REWARDS[2]),
+  payoutOf(friendRef("wombolder", 3), FRIENDSHIP_REWARDS[3]),
+  payoutOf(friendRef("terradon", 2), FRIENDSHIP_REWARDS[2]),
+];
 const SITS: Record<string, string> = {
   es: "Cragmuff se sienta.",
   vi: "Cragmuff ngồi xuống.",
@@ -368,7 +378,8 @@ for (const lang of ["es", "vi"] as const)
         await expectMarksWhole(page, `story-keeper-end-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-end-${lang}-${size.name}`);
         // Then saved, as the server says it (story-finish.ts): the stars
-        // this fight earned, both new, and the first clear's pay.
+        // this fight earned, both new, the first clear's pay and the
+        // friendships it raised.
         await page.evaluate(
           (paid) =>
             (window as any).__sock.fire("story-result", {
@@ -381,10 +392,10 @@ for (const lang of ["es", "vi"] as const)
                 stars: 0b011,
                 added: 0b011,
                 encore: false,
-                paid: [paid],
+                paid,
               },
             }),
-          T8_PAY,
+          [T8_PAY, ...FRIEND_PAYS],
         );
         await expect(
           page.locator("#arena-overlay .story-sheet .story-stars .is-lit"),
@@ -392,8 +403,42 @@ for (const lang of ["es", "vi"] as const)
         await expect(
           page.locator("#arena-overlay .story-sheet .story-save.is-saved"),
         ).toHaveCount(1);
-        await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
+        expect(
+          await page.locator(".friend-row li").evaluateAll((rows) =>
+            rows.map((r) => ({
+              name: r.querySelector(".friend-name")!.textContent,
+              hearts: r.querySelectorAll(".friend-heart.is-won").length,
+              shards:
+                r.querySelector(".ui-price span")?.firstChild?.textContent,
+            })),
+          ),
+        ).toEqual([
+          { name: "Wombolder", hearts: 3, shards: "30" },
+          { name: "Terradon", hearts: 2, shards: undefined },
+        ]);
+        // With the first clear's pay, the Keeper's note (keeper-notes.md).
+        await expect(
+          page.locator("#arena-overlay .story-pay .note-prize"),
+        ).toHaveCount(1);
+        await settle(page);
         await snap(page, info, `story-keeper-saved-${lang}-${size.name}`);
+        // The save line and the friendships are in view, whole: nothing to
+        // scroll to, and a phone's row 22 px high at most (2.0's results
+        // give it no more).
+        const sheet = await page.evaluate(() => {
+          const at = (s: string) =>
+            document.querySelector<HTMLElement>(
+              `#arena-overlay .story-sheet ${s}`,
+            )!;
+          const scroll = at(".panel-scroll");
+          return {
+            hidden: scroll.scrollHeight - scroll.clientHeight,
+            row: at(".friend-row").getBoundingClientRect().height,
+          };
+        });
+        expect(sheet.hidden).toBeLessThanOrEqual(0);
+        if (size.phone) expect(sheet.row).toBeLessThanOrEqual(22);
+        await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
         expect(errors).toEqual([]);
       } finally {
         await context.close();
@@ -405,7 +450,7 @@ for (const lang of ["es", "vi"] as const)
 // "Pillar! Mine!" in the callout row for a few seconds.
 const ALLY = {
   es: { title: "Aliado", line: MESSAGES.es["story.line.wombolderRams"] },
-  vi: { title: "Đồng minh", line: MESSAGES.vi["story.line.wombolderRams"] },
+  vi: { title: "Đồng đội", line: MESSAGES.vi["story.line.wombolderRams"] },
 };
 /**
  * Waits until the name plates stand still: moved fighters take the camera

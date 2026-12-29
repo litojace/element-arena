@@ -99,6 +99,24 @@ describe("a reward on a card", () => {
     });
   });
 
+  it("ends a prize row with the note, or the coins' row where prizes fill theirs", () => {
+    const NOTE = '<i class="note"></i>';
+    const items = [
+      "prism-frame",
+      "stonewool-frame",
+      "pet-sproutling-first-note",
+    ].map((id) => ({ id, since: 1 }));
+    const titles = [{ id: "Rising Spark", since: 1 }];
+    const beside = (html: string) =>
+      /<\/button><\/span><i class="note">/.test(html) ? "prizes" : "coins";
+    expect(beside(rewardBits({ coins: 5, titles }, NOTE))).toBe("prizes");
+    const full = rewardBits({ coins: 5, titles, items }, NOTE);
+    expect(full.match(/class="wm-prize /g)).toHaveLength(4);
+    expect(beside(full)).toBe("coins");
+    expect(full.match(/class="note"/g)).toHaveLength(1);
+    expect(full.indexOf(NOTE)).toBeLessThan(full.indexOf("wm-prizes"));
+  });
+
   it("leaves out an item this build can't picture", () => {
     expect(
       rewardBits({ coins: 5, items: [{ id: "no-such-item", since: 1 }] }),

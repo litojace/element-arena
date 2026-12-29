@@ -2,7 +2,6 @@
 import { Arena } from "../../../apps/server/src/simulation";
 export { Arena };
 export {
-  ARENAS,
   CHARACTERS,
   maxHealth,
   packSnapshot,

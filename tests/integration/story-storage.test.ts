@@ -15,7 +15,10 @@ import {
   chapterStamps,
   stampRefs,
 } from "../../packages/shared/src/story/stamps";
-import { storyProgressSchema } from "../../packages/shared/src/story/progress";
+import {
+  storyProgressSchema,
+  type StoryProgress,
+} from "../../packages/shared/src/story/progress";
 import type {
   StoryChapter,
   StoryReward,
@@ -26,15 +29,14 @@ import {
   FINALE_ENTRANCE,
   FINALE_TITLE,
   JOURNEY_ITEM_BY_ID,
-  KEEPER_KNOCKOUT,
   STORY_ENTRANCE,
   STORY_FRAMES,
   STORY_ITEMS,
 } from "../../packages/shared/src/journey";
-import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
 import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { KEEPER_TITLES } from "../../packages/shared/src/story/keeper-titles";
 import { FIRST_NOTE, STORY_PET_SKINS } from "../../packages/shared/src/pets";
+import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
@@ -43,14 +45,15 @@ import { titleKnown } from "../../packages/shared/src/title-tier";
 // is won again, with whichever champion. Only the game server writes; a
 // player reads only their own progress.
 const MIGRATION = "20261218120000_story_progress.sql";
-/** The last that writes arena_story_pay: it runs again after the first. */
-const FINALE_PRIZES = "20261223220000_story_finale_prizes.sql";
+const FRIENDSHIP = "20261228070000_story_friendship.sql";
+const FINALE_PRIZES = "20261229090000_story_finale_prizes.sql";
 let db: PGlite;
 let mythic: CharacterId;
 let other: CharacterId;
 const ana = "00000000-0000-4000-8000-0000000057a1";
 const bo = "00000000-0000-4000-8000-0000000057a2";
 const cy = "00000000-0000-4000-8000-0000000057a3";
+const dee = "00000000-0000-4000-8000-0000000057a4";
 const c1 = storyChapter("c1")!;
 const as = (id: string) =>
   db.exec(
@@ -110,7 +113,7 @@ const wealth = async (id: string) => {
 const state = async (id: string) => {
   await as(id);
   return storyProgressSchema.parse(
-    await one("select public.arena_story_state() as v"),
+    await one("select public.arena_story_state(true) as v"),
   );
 };
 
@@ -123,13 +126,13 @@ beforeAll(async () => {
     .filter((f) => f.endsWith(".sql"))
     .sort())
     await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
-  // Safe to run again.
-  for (const f of [MIGRATION, FINALE_PRIZES])
+  // Safe to run again, in order: the later one keeps its functions.
+  for (const f of [MIGRATION, FRIENDSHIP, FINALE_PRIZES])
     await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
   await db.exec(
-    `reset role;insert into auth.users values('${ana}','{"display_name":"Ana"}'),('${bo}','{"display_name":"Bo"}'),('${cy}','{"display_name":"Cy"}')`,
+    `reset role;insert into auth.users values('${ana}','{"display_name":"Ana"}'),('${bo}','{"display_name":"Bo"}'),('${cy}','{"display_name":"Cy"}'),('${dee}','{"display_name":"Dee"}')`,
   );
-  for (const id of [ana, bo, cy]) {
+  for (const id of [ana, bo, cy, dee]) {
     await as(id);
     await db.query("select public.arena_me()");
   }
@@ -223,16 +226,23 @@ it("keeps players away from the tables and the server's calls", async () => {
     expect(await may(role, "public.arena_story_record_stage(jsonb)")).toBe(
       false,
     );
-    expect(await may(role, "public.arena_story_progress_of(uuid)")).toBe(false);
+    expect(
+      await may(role, "public.arena_story_progress_of(uuid,boolean)"),
+    ).toBe(false);
     expect(
       await may(role, "public.arena_story_pay(uuid,text,jsonb,date)"),
+    ).toBe(false);
+    expect(
+      await may(role, "public.arena_story_pay_friends(uuid,text,jsonb,date)"),
     ).toBe(false);
   }
   expect(
     await may("service_role", "public.arena_story_record_stage(jsonb)"),
   ).toBe(true);
-  expect(await may("authenticated", "public.arena_story_state()")).toBe(true);
-  expect(await may("anon", "public.arena_story_state()")).toBe(false);
+  expect(await may("authenticated", "public.arena_story_state(boolean)")).toBe(
+    true,
+  );
+  expect(await may("anon", "public.arena_story_state(boolean)")).toBe(false);
 });
 
 it("pays a first clear once, and a replay with any champion nothing", async () => {
@@ -291,6 +301,8 @@ it("pays a first clear once, and a replay with any champion nothing", async () =
     bestSeconds: 75,
     clears: 11,
     encore: false,
+    // Each champion once, however many times it won.
+    wonAs: [mythic, other],
   });
 });
 
@@ -323,6 +335,7 @@ it("only ever adds stars, and keeps the best time", async () => {
     bestSeconds: 42.5,
     clears: 5,
     encore: false,
+    wonAs: [mythic],
   });
 });
 
@@ -385,8 +398,8 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
   expect((await wealth(bo)).coins - start.coins).toBe(1000);
   const claims = (await state(bo)).claims;
   expect(claims).toHaveLength(ids.length + 4);
-  // The chapter's own prizes came with them: its stickers, frame, entrance
-  // and knockout finish, and the Keeper's title.
+  // The chapter's own prizes came with them: its frame and entrance, and
+  // the Keeper's title.
   await db.exec("reset role");
   const owned = (
     await db.query<{ item_id: string }>(
@@ -394,42 +407,110 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
       [bo],
     )
   ).rows.map((r) => r.item_id);
-  const prizes = c1.chests.flatMap((c) => c.reward.items ?? []);
-  expect(prizes.length).toBe(4);
-  for (const { id } of prizes) expect(owned).toContain(id);
+  for (const item of [STORY_FRAMES.c1, STORY_ENTRANCE])
+    expect(owned).toContain(item.id);
   for (const [chapter, { id }] of Object.entries(STORY_FRAMES))
     if (chapter !== "c1") expect(owned).not.toContain(id);
   // Never the finale's: only finishing the story gives those.
   for (const item of [FINALE_AURA, FINALE_ENTRANCE])
     expect(owned).not.toContain(item.id);
-  // Its finish can be worn, in its own slot only; the next Keeper's can't.
-  await as(bo);
-  const equip = (slot: string, item: string | null) =>
-    db.query("select public.arena_equip_raid_slot($1,$2)", [slot, item]);
-  const loadout = () =>
-    one<Record<string, unknown>>(
-      "select public.arena_raid_progress()->'loadout' as v",
-    );
-  const { cragmuff, tidelotl } = KEEPER_KNOCKOUT;
-  await equip("entrance", STORY_ENTRANCE.id);
-  expect(await loadout()).toMatchObject({ knockout: null });
-  await equip("knockout", cragmuff.id);
-  // The rest of the loadout, as older apps read it, is untouched.
-  expect(await loadout()).toMatchObject({
-    entrance: STORY_ENTRANCE.id,
-    knockout: cragmuff.id,
-  });
-  await expect(equip("victory", cragmuff.id)).rejects.toThrow("another slot");
-  await expect(equip("knockout", tidelotl.id)).rejects.toThrow("not earned");
-  await equip("knockout", null);
-  expect(await loadout()).toMatchObject({ knockout: null });
-  await db.exec("reset role");
   expect(
     await one<number>(
       `select count(*)::int as v from public.arena_player_titles pt join public.arena_titles t on t.id=pt.title_id where pt.player_id=$1 and t.name=$2`,
       [bo, C1_KEEPER_TITLE],
     ),
   ).toBe(1);
+});
+
+/** A friendship level as the game server sends it, `shards` to `friend`. */
+const friend = (champion: string, level: number, shards = 0) => ({
+  ref: `friend:${champion}:${level}`,
+  champion: champion as CharacterId,
+  coins: 0,
+  xp: 0,
+  shards,
+  titles: [],
+  items: [],
+});
+const shardsOf = async (id: string, champion: string) => {
+  await db.exec("reset role");
+  return one<number>(
+    `select coalesce((select shards from public.arena_mythic_shards where player_id=$1 and champion=$2),0)::int as v`,
+    [id, champion],
+  );
+};
+
+it("pays a friendship level once, its shards to the friend, not the champion played", async () => {
+  const before = {
+    friend: await shardsOf(dee, other),
+    played: await shardsOf(dee, mythic),
+  };
+  const win = {
+    ...won(dee, "c1-t1", 0b111, mythic),
+    friends: [friend(other, 1), friend(other, 2), friend(other, 3, 30)],
+  };
+  const first = await record(win);
+  expect(first.paid.map((p) => [p.ref, p.shards])).toEqual([
+    ["stage:c1-t1", 2],
+    [`friend:${other}:1`, 0],
+    [`friend:${other}:2`, 0],
+    [`friend:${other}:3`, 30],
+  ]);
+  expect(await shardsOf(dee, other)).toBe(before.friend + 30);
+  expect(await shardsOf(dee, mythic)).toBe(before.played + 2);
+  // The same levels again: nothing.
+  expect((await record(win)).paid).toEqual([]);
+  // An Encore pays a level too, its own win nothing; it says who won it.
+  const encore = {
+    ...won(dee, "c1-t1", 0b001, other),
+    encore: true,
+    friends: [friend(mythic, 1)],
+  };
+  expect((await record(encore)).paid.map((p) => p.ref)).toEqual([
+    `friend:${mythic}:1`,
+  ]);
+  expect((await record(encore)).paid).toEqual([]);
+  expect((await state(dee)).stages[0].wonAs).toEqual([mythic, other]);
+  expect(await shardsOf(dee, other)).toBe(before.friend + 30);
+});
+
+it("refuses a friendship paid under another ref, saving nothing", async () => {
+  const before = await state(dee);
+  for (const [what, bad] of [
+    ["another champion's", { ...friend(other, 1), champion: mythic }],
+    ["a fourth level", friend(other, 4)],
+    ["a stage's ref", { ...friend(other, 1), ref: "stage:c1-t2" }],
+    ["no champion", { ...friend(other, 1), champion: undefined }],
+    ["too many shards", friend(mythic, 3, 1000)],
+  ] as const)
+    await expect(
+      record({
+        ...won(dee, "c1-t2"),
+        friends: [bad],
+      } as unknown as StoryStageReceipt),
+      what,
+    ).rejects.toThrow(/Story (stage|reward)/);
+  expect(await state(dee)).toEqual(before);
+});
+
+it("saves a stage from a game server that knows no friendship", async () => {
+  const { friends: _none, ...old } = won(dee, "c1-t2");
+  expect((await record(old as StoryStageReceipt)).paid).toHaveLength(1);
+  // It reads without p_won_as, and refuses a key it doesn't know: it gets
+  // exactly the keys it always has.
+  const keys = ["bestSeconds", "clears", "encore", "id", "stars"];
+  await asServer();
+  const read = await one<StoryProgress>(
+    `select public.arena_story_progress_of(p_player := '${dee}') as v`,
+  );
+  await as(dee);
+  const own = await one<StoryProgress>(
+    "select public.arena_story_state() as v",
+  );
+  await db.exec("reset role");
+  expect(read.stages.length).toBeGreaterThan(0);
+  for (const stage of [...read.stages, ...own.stages])
+    expect(Object.keys(stage).sort()).toEqual(keys);
 });
 
 it("has a reward-only row for every story prize, never sold", async () => {

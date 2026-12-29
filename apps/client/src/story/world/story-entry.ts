@@ -59,7 +59,8 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
     o.onLeave?.(o.leave);
     return;
   }
-  const { openWorldMap, readComic } = screens;
+  const { openWorldMap, readComic, prepareComic, dropPrepared, ComicDropped } =
+    screens;
   openWorldMap(
     {
       api: o.api,
@@ -73,10 +74,12 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
           }),
         );
       },
-      read: (id) =>
-        readComic(id, o.audio).catch((error: unknown) =>
-          console.error("story: could not open comic", { comic: id, error }),
-        ),
+      read: (id, opening) =>
+        readComic(id, o.audio, opening).catch((error: unknown) => {
+          if (error instanceof ComicDropped) return;
+          console.error("story: could not open comic", { comic: id, error });
+        }),
+      comesNext: (id) => (id ? prepareComic(id) : dropPrepared()),
       onLeave: (to) => {
         clearMapOrigin();
         o.onLeave?.(to);

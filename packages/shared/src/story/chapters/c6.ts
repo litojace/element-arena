@@ -25,12 +25,9 @@
  * | T1       | T2       | T4       | T5       | T7       | T8  | S1       | S2       |
  * | 53 → 69% | 24 → 64% | 31 → 58% | 83 → 60% | 19 → 62% | 57% | 74 → 59% | 33 → 65% |
  *
- * A draft until chapter 6 ships (types.ts says what may change after). Its
- * items (the Bestie title, the stickers, the frame, the knockout finish)
- * join its rows once they are in the game: a row never names a reward an
- * app can't give.
+ * A draft until chapter 6 ships (types.ts says what may change after).
  */
-import { KEEPER_KNOCKOUT, STORY_FRAMES } from "../../journey.js";
+import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
@@ -283,15 +280,20 @@ export const CHAPTER_6: StoryChapter = {
     },
     {
       stars: 12,
-      reward: { coins: 100, items: [{ id: STORY_FRAMES.c6.id, since: SINCE }] },
-    },
-    { stars: 18, reward: { coins: 140, shards: 10 } },
-    {
-      stars: 24,
       reward: {
-        coins: 200,
-        items: [{ id: KEEPER_KNOCKOUT.lumiwick.id, since: SINCE }],
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c6.id, since: SINCE }],
       },
     },
+    { stars: 18, reward: { coins: 140, shards: 10 } },
+    { stars: 24, reward: { coins: 200 } },
+  ],
+  // The leads' first hearts are the Keeper's stage, with both beside you.
+  // Pyranda's second is "Embers Home": S2 has only its Echoes.
+  friends: [
+    { champion: "pyranda", deed: 1, stage: "c6-t8" },
+    { champion: "pyranda", deed: 2, stage: "c6-t4" },
+    { champion: "cindrake", deed: 1, stage: "c6-t8" },
+    { champion: "cindrake", deed: 2, stage: "c6-t2" },
   ],
 };

@@ -290,6 +290,17 @@ export interface ComicActor {
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
   /**
+   * A lamp behind it, `lamp` percent across the panel: the figure throws its
+   * own shape along the ground, away from it (cast-shadow.ts). Only for one
+   * that stays where it stands.
+   */
+  lamp?: number;
+  /**
+   * It floats this high over the ground (percent of the panel) at its spot:
+   * its shadow lies that far under it, smaller and paler.
+   */
+  floats?: number;
+  /**
    * Coming in from `from` percent of the panel to the side, `ms` long from
    * `at` (0: at once): on foot, at a run, or `pulled` in the pose it holds
    * (dragged by a tail).
@@ -303,12 +314,6 @@ export interface ComicActor {
   rise?: { at: number; ms: number };
   /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
   fall?: { at: number; ms: number };
-  /**
-   * Dashing off, `to` percent of the panel to the side, faster and faster,
-   * faded out by the end. Its still, and Reduce motion, keep it: its words
-   * are still on the page, pointing at it.
-   */
-  dashOff?: { at: number; ms: number; to: number };
   /**
    * It holds its move all through the panel (a headbutt that landed)
    * instead of playing it once. Only guests with one to hold.
@@ -328,17 +333,6 @@ export interface ComicActor {
    * somebody whose thing grows (ThingInHand.grows).
    */
   changes?: { at: number; ms: number };
-  /**
-   * A lamp behind it, `lamp` percent across the panel: the figure throws its
-   * own shape along the ground, away from it (cast-shadow.ts). Only for one
-   * that stays where it stands.
-   */
-  lamp?: number;
-  /**
-   * It floats this high over the ground (percent of the panel) at its spot:
-   * its shadow lies that far under it, smaller and paler.
-   */
-  floats?: number;
   /**
    * Gone in a blink where it stands, as Astrabun's Moon Hop takes off in a
    * fight (panel-blink.ts): its words then point at the stars it left.
@@ -524,10 +518,10 @@ export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
   /** In front of the cast (a bucket hanging near the eye). */
   front?: boolean;
-  /** What the words are about: the bubbles keep off it (ScenePiece.keepClear). */
-  keepClear?: true;
   /** Part of the scenery, its spot in that layer's picture (ComicActor.layer). */
   layer?: SceneryLayer;
+  /** What the words are about: the bubbles keep off it (ScenePiece.keepClear). */
+  keepClear?: true;
   /**
    * Water, running: a second picture in the same box that fades in and out
    * over it. `beat`: where in its rhythm it starts, ms, so no two agree.

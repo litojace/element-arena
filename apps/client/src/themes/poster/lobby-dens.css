@@ -310,9 +310,13 @@
   animation-duration: var(--t, 20s);
   animation-timing-function: linear;
 }
-:root[data-ui="poster"] .den-plane .den-wave {
-  animation-name: den-slide;
-  animation-duration: 7s;
+:root[data-ui="poster"] .den-plane .den-swell {
+  /* The sea (dens/beach.ts): four moments of one swell. Each comes in as
+     the last goes, so their light always adds up to one, and rolls a little
+     toward the shore while it shows. */
+  animation-name: den-swell;
+  animation-duration: 8s;
+  animation-delay: calc(var(--at) * 8s - 8s);
   animation-timing-function: linear;
 }
 :root[data-ui="poster"] .den-plane .den-flow {
@@ -632,6 +636,20 @@
   }
   62% {
     opacity: calc(var(--o, 1) * 0.97);
+  }
+}
+@keyframes den-swell {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.5px);
+  }
+  25% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+    transform: translateY(1.5px);
   }
 }
 @keyframes den-hum {

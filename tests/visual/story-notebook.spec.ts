@@ -41,12 +41,6 @@ const WON = buildStoryState(
   STORY_CHAPTERS,
 );
 
-/** The titles and items its four chests hold, each a button of its own. */
-const PRIZES = chapter.chests.flatMap(({ reward }) => [
-  ...(reward.titles ?? []),
-  ...(reward.items ?? []),
-]).length;
-
 const list = (page: Page) => page.locator(".wm-comics");
 /** Which of the list's edges say there is more past them. */
 const fades = (page: Page) =>
@@ -96,10 +90,13 @@ for (const size of SIZES)
       for (let n = 1; n < reads.length; n++)
         expect(reads[n].top - reads[n - 1].bottom).toBeGreaterThanOrEqual(6);
 
-      // The four chests whole, with room under them; the page stays put.
+      // The four chests and the friends whole, with room under them; the
+      // page stays put.
       const room = await page.locator(".wm-book-page").evaluate((e) => {
         const foot = (x: Element) => x.getBoundingClientRect().bottom;
-        const rows = [...e.querySelectorAll(".wm-chests li, .wm-prize")];
+        const rows = [
+          ...e.querySelectorAll(".wm-chests li, .wm-prize, .friend-pays"),
+        ];
         return {
           rows: e.querySelectorAll(".wm-chests li").length,
           under: foot(e) - Math.max(...rows.map(foot)),
@@ -126,7 +123,7 @@ for (const size of SIZES)
             };
           }),
         );
-      expect(prizes).toHaveLength(PRIZES);
+      expect(prizes).toHaveLength(3);
       for (const { size, edge } of prizes) {
         expect(size).toBeGreaterThanOrEqual(44);
         expect(edge, "a prize's picture past its box").toBeGreaterThanOrEqual(

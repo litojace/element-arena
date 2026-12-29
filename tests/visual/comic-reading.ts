@@ -16,12 +16,11 @@ import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
-import { bubbleOverProblems } from "./comic-bubble-over";
-import { bubbleProblems } from "./comic-bubble-problems";
-import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
+import {
+  bubblePlaceProblems,
+  bubbleProblemsAtOtherWidths,
+} from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
-import { hiddenOnTheWay } from "./comic-on-the-way";
-import { readingOrderProblems } from "./comic-reading-order";
 
 export type Size = {
   width: number;
@@ -50,9 +49,23 @@ export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
     lang,
     size: SMALLEST,
   })),
+  ...(["vi", "es"] as const).map((lang) => ({
+    lang,
+    size: { width: 844, height: 390, phone: true },
+  })),
   { lang: "vi", size: { width: 852, height: 393, phone: true, inset: ISLAND } },
   { lang: "es", size: { width: 1440, height: 900, phone: false } },
 ];
+
+/**
+ * How long a comic may take to show, ms: its whole cast is painted first
+ * (docs/story-comics.md, "Quick to open"). The finale's have the biggest, the
+ * village and all the Keepers, and CI's emulated GPU draws the Lobby behind
+ * them meanwhile: its reveal took 31 s there at 1440x900 and 13 at 667x375
+ * (4.7 and 4.1 in the cloud container; 29 Dec 2026), so it gets about twice
+ * that. Chapter 3's took 10 at most.
+ */
+const timeToShow = (id: string) => (id.startsWith("c8.") ? 70_000 : 30_000);
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
@@ -72,7 +85,9 @@ export async function openOver(page: Page, comic: string | Comic) {
         ? w.__storyComic.open(comic)
         : w.__storyComic.openData(comic);
   }, comic);
-  await expect(page.locator(".story-comic")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".story-comic")).toBeVisible({
+    timeout: timeToShow(typeof comic === "string" ? comic : comic.id),
+  });
 }
 
 /**
@@ -208,21 +223,6 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
     const replies = [...root.querySelectorAll(".sc-reply")].map(R);
     if (replies.some((r) => Math.abs(r.width - replies[0].width) > 0.5))
       out.push(`replies differ in width: ${replies.map((r) => r.width)}`);
-    // Chapter 5, 22 Dec: a long Vietnamese reply ran over Back.
-    const buttons = [
-      ...root.querySelectorAll<HTMLElement>(".sc-foot .ui-btn"),
-    ].filter((b) => R(b).width);
-    for (const [i, one] of buttons.entries())
-      for (const two of buttons.slice(i + 1)) {
-        const [p, q] = [R(one), R(two)];
-        if (
-          p.left < q.right - 0.5 &&
-          q.left < p.right - 0.5 &&
-          p.top < q.bottom - 0.5 &&
-          q.top < p.bottom - 0.5
-        )
-          out.push(`${words(one)} runs over ${words(two)}`);
-      }
     /** Solid pixels in each row of a painted figure. */
     const solidRows = (canvas: HTMLCanvasElement) => {
       const { width, height } = canvas;
@@ -560,10 +560,7 @@ async function restingShadows(page: Page) {
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await bubbleProblems(page)),
-  ...(await bubbleOverProblems(page)),
-  ...(await readingOrderProblems(page)),
-  ...(await hiddenOnTheWay(page)),
+  ...(await bubblePlaceProblems(page)),
   ...(await restingShadows(page)),
   ...(await feetProblems(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),

@@ -1282,13 +1282,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
   "shop.reward.trails-end-entrance.text":
     "Một tảng đá rơi bịch xuống, nứt ra đầy len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
-  "shop.title.eighth-note": "Nốt Thứ Tám",
-  "shop.reward.eighth-note-aura": "Hào quang Nốt Thứ Tám",
-  "shop.reward.eighth-note-aura.text":
-    "Một vòng rễ cây, bảy nụ hát lên đủ thang âm, còn nốt thứ tám thì đã nhú lá. Xong Cốt truyện là nó mọc quanh bạn",
-  "shop.reward.octave-entrance": "Ra sân Quãng Tám",
-  "shop.reward.octave-entrance.text":
-    "Tám gốc cây trồi lên như bậc thang, một hạt giống nhảy lên từng nốt, và gốc cuối nảy mầm. Xong Cốt truyện là được nó dạo nhạc đón ra sân",
   // Won with friends (docs/party-wins.md).
   "shop.reward.besties-frame": "Khung Đôi Bạn Thân",
   "shop.reward.besties-frame.text":
@@ -1301,6 +1294,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "Cùng Nhau Leo Tháp",
   "shop.title.dream-team": "Đội Hình Trong Mơ",
   "shop.title.inseparable": "Như Hình Với Bóng",
+  "shop.title.eighth-note": "Nốt Thứ Tám",
+  "shop.reward.eighth-note-aura": "Hào quang Nốt Thứ Tám",
+  "shop.reward.eighth-note-aura.text":
+    "Một vòng rễ cây, bảy nụ hát lên đủ thang âm, còn nốt thứ tám thì đã nhú lá. Xong Cốt truyện là nó mọc quanh bạn",
+  "shop.reward.octave-entrance": "Ra sân Quãng Tám",
+  "shop.reward.octave-entrance.text":
+    "Tám gốc cây trồi lên như bậc thang, một hạt giống nhảy lên từng nốt, và gốc cuối nảy mầm. Xong Cốt truyện là được nó dạo nhạc đón ra sân",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

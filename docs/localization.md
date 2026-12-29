@@ -32,6 +32,8 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Spire (climb, floors, blessings, briefings, battle HUD line, results)                                                         | translated |
 | PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                                                 | translated |
 | Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`), stickers (`storystickers.*`) | translated |
+| Story mode: the Keepers' notes (`storynotes.*`)                                                                               | translated |
+| Story mode: what a champion says in the Lobby to its friend (`storyquips.*`)                                                  | translated |
 | The age gate's statements, account deletion messages                                                                          | English    |
 | Privacy policy, terms, store listings                                                                                         | English    |
 
@@ -159,8 +161,11 @@ words: a joke that works in English may become a different joke in Korean.
 
 ### English (en)
 
-US English, talking to the player as **you**, with contractions (you're,
-let's, don't). A friend on voice chat: hyped when they win, chill when
+American English, never British (owner, 27 Dec): color, gray, center,
+canceled, "on the weekend"; soccer, vacation and cookie, not football, holiday
+and biscuit; a spoken line has an American voice.
+`tests/unit/american-english.test.ts` fails on British spelling. Talk to the
+player as **you**, with contractions (you're, let's, don't). A friend on voice chat: hyped when they win, chill when
 they lose, never smug.
 
 - **Buttons and labels stay plain**: Play, Open, Log out, Leave match, in

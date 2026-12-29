@@ -2,7 +2,12 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
-import { GUESTS, faceOf } from "../../apps/client/src/story/comic/cast";
+import type { Facing } from "../../apps/client/src/story/comic/comic-types";
+import {
+  GUESTS,
+  crownOf,
+  faceOf,
+} from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
@@ -179,6 +184,27 @@ describe("a tail to Snoozaku", () => {
       spot: { x: 50, bottom: 36, height: 24 },
     })!;
     expect(right).toBeGreaterThanOrEqual(0.95);
+  });
+});
+
+describe("a Keeper's crown", () => {
+  // The finale's bench, 27 Dec: words lay over Tidelotl's pearl.
+  it("is marked on its brow from every side but the back", () => {
+    const pearl = (facing: Facing) =>
+      crownOf({
+        who: "tidelotl",
+        pose: "idle",
+        facing,
+        spot: { x: 50, bottom: 6, height: 40 },
+      });
+    const middle = (facing: Facing) => {
+      const { left, right } = pearl(facing)!;
+      return (left + right) / 2;
+    };
+    expect(middle("down")).toBeCloseTo(0.5);
+    expect(middle("left")).toBeLessThan(0.1);
+    expect(middle("right")).toBeCloseTo(1 - middle("left"));
+    expect(pearl("up")).toBeUndefined();
   });
 });
 

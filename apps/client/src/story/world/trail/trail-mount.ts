@@ -20,7 +20,7 @@ import {
   TRAIL_SHOWN,
 } from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
-import { trailPicturesReady } from "./trail-pictures";
+import { loadTrailPictures, trailPicturesReady } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
 import { hasTurned } from "./trail-turns";
 import { coverWithBefore } from "./trail-turning";
@@ -32,6 +32,8 @@ export interface TrailMount {
   readonly root: HTMLElement;
   /** Mark another stop picked, without redrawing the trail. */
   pick(id: string): void;
+  /** Resolves once its painting shows. */
+  readonly drawn: Promise<void>;
   /** Resolves once the news (if any) has played (tests). */
   readonly settled: Promise<void>;
   destroy(): void;
@@ -70,11 +72,12 @@ export function mountTrail(
   // Won since the last look: the place turns while the player watches.
   const turning = !!news && turned && !hasTurned(o.chapter, seen!.stars);
   const before = turning ? coverWithBefore(root, o.chapter) : null;
-  const pictures = trailPicturesReady(
-    root,
-    o.chapter,
-    turning ? [true, false] : [turned],
-  );
+  const pictures = Promise.all([
+    trailPicturesReady(root, o.chapter, turned),
+    turning && loadTrailPictures(o.chapter, false),
+  ]);
+  let draw!: () => void;
+  const drawn = new Promise<void>((r) => (draw = r));
   let settle!: () => void;
   const settled = new Promise<void>((r) => (settle = r)).then(() => {
     root.dataset.settled = "";
@@ -114,6 +117,7 @@ export function mountTrail(
         // news plays.
         void pictures.then(() => {
           root.classList.remove("is-loading");
+          draw();
           if (scene) void playArrival(scene).finally(settle);
           else settle();
         });
@@ -229,6 +233,7 @@ export function mountTrail(
   return {
     chapter: o.chapter,
     root,
+    drawn,
     settled,
     pick(id) {
       for (const el of Array.from(

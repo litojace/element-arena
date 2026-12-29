@@ -4,11 +4,11 @@ import type { storyC4 } from "./c4-en";
 
 const lines: Lines<typeof storyC4> = {
   "story.ch4.kicker": "Chương 4",
-  "story.ch4.title": "Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì?",
+  "story.ch4.title": "Thú Ăn Giấc Mơ Thì Mơ Thấy Gì?",
   "story.ch4.before.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
   "story.ch4.before.count":
-    "Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. Mà chẳng đỡ mấy.",
+    "Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng tông trở lại. Mà chẳng đỡ mấy.",
   "story.ch4.previously": "Lần trước: đèn lồng sáng lại. Rồi ai cũng ngủ gật.",
   "story.ch4.before.mystowlSaw":
     "Còn Mystowl thấy gì đó trong tách trà. Mà không chịu nói là gì.",
@@ -27,13 +27,13 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.tooFull":
     "Từ lúc Tiếng Ngân lệch, ác mộng nhiều lắm. Snoozaku no quá nên dậy không nổi.",
   "story.ch4.opening.goUp":
-    "Đó là Thú Giữ Nốt ở đây. Bạn ấy còn ngủ thì ai cũng ngủ gật. Lên gọi dậy đi.",
+    "Đó là Thú Giữ Nốt ở đây. Snoozaku còn ngủ thì ai cũng ngủ gật. Lên gọi dậy đi.",
   "story.ch4.opening.lastWord":
     "Tiếng Ngân nghe như một câu nói bị thiếu chữ cuối.",
   "story.ch4.opening.explain":
     "Mình biết đường lên! Sao mình cứ nhảy hoài hả? Chuyện dài lắm.",
   "story.ch4.opening.anyway":
-    "Mà thôi! Chớp mắt là mất dấu mình. Theo nghĩa đen.",
+    "Mà thôi! Chớp mắt là mất dấu mình. Nghĩa đen luôn đó.",
   "story.ch4.opening.catchMe": "Bắt được mình thì mình kể cho nghe!",
   "story.ch4.roof.title": "Tràn Ra Rồi",
   "story.ch4.roof.caughtMe":
@@ -53,7 +53,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.field.lostCount": "—trời ơi, lại đếm lộn nữa rồi.",
   "story.ch4.field.taller": "…nhìn nè… mình cao hơn cả cái tháp…",
   "story.ch4.field.beBig":
-    "Giấc mơ của em nhỏ đó. Trong đó ai cũng khổng lồ. Vào thôi!",
+    "Giấc mơ của nhóc kia đó. Trong đó ai cũng khổng lồ. Vào thôi!",
   "story.ch4.captain.title": "Tỉnh Như Sáo",
   "story.ch4.field.smallAgain":
     "Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó.",
@@ -85,7 +85,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.thatWasMe":
     "Echo hồi nãy giống mình thật, cái gì cũng thấy. Đến mình còn thấy mình phiền.",
   "story.ch4.dome.proveMeWrong":
-    "Bạn sắp làm gì mình cũng biết luôn. Chứng minh là mình sai đi. Làm ơn.",
+    "Bạn sắp làm gì mình cũng biết luôn. Làm ơn cho mình đoán sai một lần đi.",
   "story.ch4.bridge.title": "Cái Này Thì Không Thấy Trước",
   "story.ch4.bridge.lastBridge":
     "Đêm đó, trên cây cầu cuối cùng trước tổ của Snoozaku.",
@@ -99,8 +99,7 @@ const lines: Lines<typeof storyC4> = {
     "…Nói ra thì bạn sẽ làm sai. Mình thấy trước rồi.",
   "story.ch4.bridge.goAndAsk":
     "Mình không thấy được vì\u00a0sao Astrabun cứ nhảy đi hoài. Bạn hỏi thử đi.",
-  "story.ch4.bridge.home":
-    "Mình hứa sẽ kể mà. Vậy nè. Nhà mình đó. Ở trên kia.",
+  "story.ch4.bridge.home": "Mình hứa sẽ kể mà. Ừm… Nhà mình đó. Ở trên kia.",
   "story.ch4.bridge.sitStill":
     "Ngồi yên là mình nhớ nhà. Nên mình không ngồi yên.",
   "story.ch4.bridge.toMakeMochi":
@@ -122,7 +121,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.theDreamer":
     "Giấc mơ đó mình không nhìn vào được. Nên bạn dẫn đường. Bạn là Người Mơ.",
   "story.ch4.nest.bringMochi": "Mình mang mochi theo!",
-  "story.ch4.nest.illLead": "Để mình dẫn.",
+  "story.ch4.nest.illLead": "Để mình dẫn đường.",
   "story.ch4.nest.whyMe": "Sao lại là mình?",
   "story.ch4.nest.spoilTheEnding":
     "Chỗ nào không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng.",
@@ -133,7 +132,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.gotOut":
     "Ác mộng thoát ra hết rồi. Mà chúng nhỏ xíu. Tại ta sợ nên chúng mới to.",
   "story.ch4.morning.tryThis": "Ăn thử đi. Bánh mochi đó.",
-  "story.ch4.morning.justNice": "Không có ý gì đâu. Chỉ là món ngon thôi.",
+  "story.ch4.morning.justNice":
+    "Không có ý nghĩa gì sâu xa đâu. Món ngon thôi mà.",
   "story.ch4.morning.firstInWeeks":
     "Mấy tuần rồi, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng.",
   "story.ch4.morning.nobodys":
@@ -147,11 +147,11 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.gotHungry": "Mình đợi tàu bay. Đợi một hồi thì đói.",
   "story.ch4.morning.note": "PHA~",
   "story.ch4.noteBack":
-    "Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. Còn ba.",
+    "Thú Giữ Nốt PHA đã đúng tông trở lại. Được bốn rồi. Còn ba.",
   "story.ch4.morning.restingEyes":
     "Mọi người tỉnh dậy cùng lúc. Ai cũng nói mình chỉ nhắm mắt một chút thôi.",
   "story.ch4.morning.finishedBoo":
-    "Ở khu vườn, Duskveil hù cho xong tiếng “Hù”. Chẳng còn ai ở đó.",
+    "Ở khu vườn, Duskveil nói nốt tiếng “Hù”. Chẳng còn ai ở đó.",
   "story.ch4.evening.title": "Bốn Manh Mối",
   "story.ch4.evening.thatNight":
     "Đêm đó, cả nhóm kể lại những gì đã nghe. Cái gì làm Tiếng Ngân bị lệch?",
@@ -181,13 +181,13 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy?",
   "story.ch4.evening.missedABeat":
-    "Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp.",
+    "Còn tại Plaza thân quen, nơi chưa từng có chuyện gì, đài phun nước lỡ một nhịp.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
-    "Snoozaku ở đây đánh đau gần gấp đôi. Không có xu, chỉ có danh.",
+    "Snoozaku ở đây đánh đau gần gấp đôi. Không có xu, chỉ có vinh quang.",
   "story.keeper.dreaming": "{title} · ĐANG MƠ",
   // The last step of its dream, for a screen reader: a shape no pad has.
-  "story.keeper.mochi": "một cục mochi",
+  "story.keeper.mochi": "một viên mochi",
   "story.line.c4TooMany": "Snoozaku: ưm… nhiều quá… toàn ác mộng…",
   "story.line.c4CantSeeIn":
     "Mystowl: Đó là giấc mơ riêng của Snoozaku. Mình không nhìn vào được.",
@@ -197,9 +197,9 @@ const lines: Lines<typeof storyC4> = {
   "story.line.c4MoonHop": "Astrabun: Đây. Kia. Sau lưng bạn.",
   "story.why.c4-t1":
     "Astrabun biết đường lên. Nhưng phải bắt được bạn ấy trước đã.",
-  "story.why.c4-t2": "Giấc mơ của Zest nằm chắn trên cầu. Đi xuyên qua nó.",
+  "story.why.c4-t2": "Giấc mơ của Zest nằm chắn trên cầu. Đi xuyên qua thôi.",
   "story.why.c4-t4":
-    "Một em nhỏ đang mơ rất to. Đường đi xuyên qua giấc mơ đó luôn.",
+    "Một nhóc con đang mơ lớn. Đường đi xuyên thẳng qua giấc mơ đó.",
   "story.why.c4-s1": "Năm giấc mơ đẹp rơi khỏi mây rồi. Mang về nha.",
   "story.why.c4-t5": "Mystowl này tỉnh như sáo, và đang thả sao xuống đầu bạn.",
   "story.why.c4-t6": "Mystowl biết bạn sắp làm gì. Vậy thì làm khác đi.",
@@ -208,18 +208,18 @@ const lines: Lines<typeof storyC4> = {
     "Đi xuyên giấc mơ của Snoozaku. Dẫn bạn bè theo. Nhớ giữ đồ ăn.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c4-t8":
-    "Làm Snoozaku đuối sức. Khi bạn ấy mơ, giẫm rune đúng thứ tự, cả nhóm sẽ theo sau.",
+    "Làm Snoozaku đuối sức. Khi vào mơ, bước lên rune đúng thứ tự, cả nhóm sẽ theo.",
   "story.sofar.c4.one":
     "Bốn Thú Giữ Nốt đều nói “không phải tại ta”. Vậy là do một thứ khác.",
   "story.sofar.c4.two":
-    "Cả nhóm gọi nó là nốt sai, và sẽ đi tìm nó. Còn Mystowl thì im lặng.",
+    "Cả nhóm gọi nó là nốt sai và sẽ đi tìm nó. Còn Mystowl bỗng im lặng.",
   "story.name.c4-t1": "Chớp Mắt",
   "story.name.c4-t2": "Mơ Mình Mạnh Nhất",
   "story.name.c4-t4": "Mơ Mình To Đùng",
   "story.name.c4-t5": "Sao Rơi",
   "story.name.c4-t6": "Nhà Tiên Tri",
   "story.name.c4-t7": "Giã Mochi Suốt Đêm",
-  "story.name.c4-t8": "Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì?",
+  "story.name.c4-t8": "Thú Ăn Giấc Mơ Thì Mơ Thấy Gì?",
   "story.name.c4-s1": "Năm Giấc Mơ Đi Lạc",
 };
 export default lines;

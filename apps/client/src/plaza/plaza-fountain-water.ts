@@ -4,7 +4,7 @@
  * sheet of paper as it turned). The stonework stays baked
  * (plaza-fountain-art.ts); this draws, each frame, round it:
  *
- * - the basin's water: coins on the bottom, slow swell lines, rings;
+ * - the standing water, in the basin and the bowls (plaza-fountain-basin.ts);
  * - the falls: each bowl spills over its whole lip in thin streams, a pale
  *   sheet between them, glints sliding down, splash rings and foam where
  *   they land. The far half falls behind the stone (drawn before the tiers),
@@ -24,6 +24,11 @@
  */
 import { GFX } from "../hub-art/gfx";
 import { waterOf } from "./plaza-fountain-art";
+import type {
+  Basin,
+  FountainBasin,
+  FountainLook,
+} from "./plaza-fountain-basin";
 import { riseThenThin } from "../animation/fade-curves";
 
 /** The lower bowl and the top bowl (fountainTiers): lip height and radii. */
@@ -34,20 +39,12 @@ export const BOWLS = [
 /** Where the gem floats, above the fountain's centre. */
 export const GEM_Y = -196;
 
-type Opts = {
-  low: boolean;
-  reduced: boolean;
-  /** Sun glints on the basin (by day). */
-  glints: boolean;
-};
-type Basin = { rx: number; ry: number; wall: number };
-
 /** The time the water runs at: held still for Reduce motion. */
 export const fountainTime = (time: number, reduced: boolean) =>
   reduced ? 2.4 : time;
 
 /** A repeatable number in 0–1 for a stream or a drop. */
-const hash = (n: number) => {
+export const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
@@ -91,7 +88,7 @@ function falls(
   i: number,
   near: boolean,
   t: number,
-  o: Opts,
+  o: FountainLook,
 ) {
   const bowl = BOWLS[i],
     land = landOf(i, F);
@@ -163,109 +160,12 @@ function falls(
   }
 }
 
-/** The basin's water under the falls: coins, swell, rings, glints. */
-function basinWater(g: CanvasRenderingContext2D, F: Basin, t: number, o: Opts) {
-  const w = waterOf(F);
-  g.save();
-  g.beginPath();
-  g.ellipse(0, w.dy, w.rx, w.ry, 0, 0, 7);
-  g.clip();
-  // Coins on the bottom, a few catching the light in turn.
-  for (let k = 0; k < 16; k++) {
-    const a = k * 2.399,
-      r = 0.42 + ((k * 37) % 50) / 100,
-      cx = Math.cos(a) * 96 * r,
-      cy = 2 + Math.sin(a) * 50 * r;
-    const tw = o.low ? 0 : Math.max(0, Math.sin(t * 2.2 + k * 5.3));
-    g.fillStyle = "rgba(160,110,20,.55)";
-    g.beginPath();
-    g.ellipse(cx, cy, 4.2, 2.4, 0, 0, 7);
-    g.fill();
-    g.fillStyle = `rgba(255,${214 + tw * 30},${91 + tw * 120},${0.55 + tw * 0.45})`;
-    g.beginPath();
-    g.ellipse(cx - 0.5, cy - 0.6, 3.4, 1.9, 0, 0, 7);
-    g.fill();
-  }
-  // A slow swell: soft lines drifting on two beats.
-  g.strokeStyle = "rgba(255,255,255,.26)";
-  g.lineWidth = 1.4;
-  for (let i = 0; i < 8; i++) {
-    const yy = w.dy - w.ry + 12 + i * 15,
-      ph = t * (0.9 + (i % 3) * 0.23) + i * 1.7;
-    g.beginPath();
-    for (let xx = -w.rx; xx <= w.rx; xx += 9)
-      g.lineTo(
-        xx,
-        yy +
-          Math.sin(xx * 0.045 + ph) * 2 +
-          Math.sin(xx * 0.11 - ph * 0.6) * 0.8,
-      );
-    g.stroke();
-  }
-  // Rings spreading from under the falls toward the wall.
-  for (let i = 0; i < 3; i++) {
-    const k = (t * 0.32 + i / 3) % 1;
-    g.strokeStyle = `rgba(255,255,255,${0.42 * riseThenThin(k)})`;
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.ellipse(0, w.dy + 2, 84 + k * 30, 52 + k * 19, 0, 0, 7);
-    g.stroke();
-  }
-  if (!o.low && o.glints) {
-    g.fillStyle = "#ffffff";
-    for (let i = 0; i < 7; i++) {
-      const tw = Math.sin(t * 3.1 + i * 2.7);
-      if (tw < 0.6) continue;
-      const gx = -70 + ((i * 53) % 140),
-        gy = -30 + ((i * 29) % 60);
-      g.globalAlpha = (tw - 0.6) * 2.2;
-      g.fillRect(gx - 3, gy - 0.6, 6, 1.2);
-      g.fillRect(gx - 0.6, gy - 2, 1.2, 4);
-    }
-    g.globalAlpha = 1;
-  }
-  g.restore();
-}
-
-/** Rings on a bowl's own water, where the water above lands in it. */
-function bowlRings(
-  g: CanvasRenderingContext2D,
-  i: number,
-  t: number,
-  n: number,
-) {
-  const b = BOWLS[i],
-    rx = b.rx - 7,
-    ry = b.ry - 4.5;
-  g.save();
-  g.beginPath();
-  g.ellipse(0, b.by + 1, rx, ry, 0, 0, 7);
-  g.clip();
-  g.lineWidth = 1.1;
-  for (let k = 0; k < n; k++) {
-    const r = (t * 0.55 + k / n + i * 0.3) % 1;
-    g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(r)})`;
-    g.beginPath();
-    g.ellipse(
-      0,
-      b.by + 1,
-      rx * (0.25 + r * 0.75),
-      ry * (0.25 + r * 0.75),
-      0,
-      0,
-      7,
-    );
-    g.stroke();
-  }
-  g.restore();
-}
-
 /** The jet's height above the top bowl's water: two beats that never line up. */
 export const jetHeight = (t: number) =>
   46 + 5 * Math.sin(t * 1.9) + 3 * Math.sin(t * 3.07 + 1.3);
 
 /** A soft white puff, baked once. */
-const mist = () =>
+export const mist = () =>
   GFX.memo("fountain-mist", () =>
     GFX.sprite(80, 80, 40, 40, (g: CanvasRenderingContext2D) => {
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, 40);
@@ -278,7 +178,7 @@ const mist = () =>
   );
 
 /** The jet out of the top bowl, its crown, beads, spray and mist. */
-function jet(g: CanvasRenderingContext2D, t: number, o: Opts) {
+function jet(g: CanvasRenderingContext2D, t: number, o: FountainLook) {
   const base = BOWLS[1].by - 2,
     h = jetHeight(t),
     top = base - h,
@@ -468,7 +368,7 @@ export function gemFaces(spin: number) {
 const gemHue = (t: number, reduced: boolean) =>
   reduced ? 276 : (t * 40) % 360;
 
-function gem(g: CanvasRenderingContext2D, t: number, o: Opts) {
+function gem(g: CanvasRenderingContext2D, t: number, o: FountainLook) {
   const y = GEM_Y + (o.reduced ? 0 : Math.sin(t * 1.6) * 5),
     hue = gemHue(t, o.reduced),
     spin = o.reduced ? 0.42 : t * 0.85;
@@ -538,22 +438,23 @@ export function drawFountainLive(
   y: number,
   F: Basin,
   time: number,
-  o: Opts,
+  o: FountainLook,
+  water: FountainBasin,
   tiers: () => void,
 ) {
   const t = fountainTime(time, o.reduced);
   g.save();
   g.translate(x, y);
-  basinWater(g, F, t, o);
+  water.draw(g, t, o);
   falls(g, F, 0, false, t, o);
   g.restore();
   tiers();
   g.save();
   g.translate(x, y);
-  bowlRings(g, 0, t, o.low ? 1 : 2);
+  water.bowl(g, BOWLS[0], 0, t, o.low ? 1 : 2);
   falls(g, F, 1, true, t, o);
   falls(g, F, 0, true, t, o);
-  bowlRings(g, 1, t, 1);
+  water.bowl(g, BOWLS[1], 1, t, 1);
   jet(g, t, o);
   gem(g, t, o);
   g.restore();

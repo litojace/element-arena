@@ -15,7 +15,7 @@ import {
   type Start,
   type Way,
 } from "./place-costs";
-import type { Speech } from "./speech";
+import { tailTimeOf, type Speech } from "./speech";
 import { melts } from "./voices";
 
 /** Px a move is, at 12 px letters: far first, then finely. */
@@ -51,7 +51,13 @@ export function* nudged(
   map: PanelMap,
 ): Sliced<Placement> {
   const alone = ({ body, fit }: Way, i: number) =>
-    aloneCost(body, fit, speeches[i], !speeches[i + 1]?.follows, map);
+    aloneCost(
+      body,
+      fit,
+      speeches[i],
+      tailTimeOf(speeches[i], speeches[i + 1]),
+      map,
+    );
   /** What joining a line and breaking its words cost, wherever it goes. */
   const always = start.ways.map((way, i) => way.cost - alone(way, i));
   /** The start those ways make, their own costs known. */

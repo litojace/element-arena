@@ -201,3 +201,32 @@ longer. Its hardest single hit is 70% of full health.
 The other Encores, on the same seeds as above (21000, 34000, 47000), 216
 games each, stay where they were: `t1` 67%, `t2` 67%, `t3` 62%, `t4` 64%,
 `t5` 63%, `t6` 58%, `s2` 64%.
+
+## 27 December: again on main, with #1796, #1801, #1935 and #1950
+
+Main had changed how bots and raid bosses fight since the runs above, so
+every stage was measured again at d0cd078a1 (main 2ce0e8293 joined).
+**Nothing had to move.** The Encores, wins:
+
+| Encore  | Human-like | Each set of seeds | Hard (72 games) |
+| ------- | ---------- | ----------------- | --------------- |
+| `c5-t1` | 66%        | 71 / 61 / 67      | 93%             |
+| `c5-t2` | 70%        | 68 / 74 / 69      | 79%             |
+| `c5-t3` | 59%        | 54 / 64 / 58      | 65%             |
+| `c5-t4` | 65%        | 63 / 69 / 64      | 82%             |
+| `c5-t5` | 67%        | 60 / 71 / 69      | 78%             |
+| `c5-t6` | 59%        | 64 / 56 / 57      | 88%             |
+| `c5-s2` | 64%        | 76 / 58 / 57      | 78%             |
+| `c5-t8` | 68%        | below             | 69% (54 games)  |
+
+`t1` to `s2`: seeds 21000, 34000 and 47000, 216 human-like games a stage;
+Hard on seed 9000. `t8` came to 72% first (216 games: 83 / 63 / 74 / 67 on
+seeds 9000, 21000, 33000 and 45000), over its 55 to 70%, so it was played
+again on four fresh sets (57000, 69000, 81000, 93000): 64% (56 / 67 / 76 /
+59). Over all 432 it is 68%. At x1.62 damage those four gave 63%, no real
+difference, so it keeps x1.55. Its hardest single hit is still 70% of full
+health.
+
+The trail (54 games a stage, seed 9000): Normal `t1` 72%, `t2` 37%, `t3` 43%,
+`t4` 11%, `t5` 100%, `t6` 6%, `s2` 33%, `t8` 98% in 3:45; human-like 98%, 83%,
+94%, 80%, 100%, 76%, 91% and 98% in 3:11.

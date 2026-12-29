@@ -187,7 +187,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
           ms: 8100,
           camera: {
             from: { x: 8, y: -8, zoom: 1.24 },
-            to: { x: 18.5, y: -15, zoom: 1.38 },
+            to: { x: 17, y: -12, zoom: 1.34 },
             ms: 2100,
           },
           bubbles: [
@@ -195,15 +195,15 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               who: "astrabun",
               line: "story.ch4.dome.isThatWhat",
               left: 18,
-              right: 56,
+              right: 58,
               top: 3,
               at: 1600,
             },
             {
               who: "astrabun",
               line: "story.ch4.dome.theStars",
-              left: 18,
-              right: 50,
+              left: 20,
+              right: 46,
               top: 22,
               at: 4600,
             },

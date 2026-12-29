@@ -4,10 +4,11 @@ import {
   uniquePoses,
   type PoseOrder,
 } from "../../apps/client/src/story/comic/comic-actors";
+import { Pace } from "../../apps/client/src/story/comic/pace";
 import { championParts } from "../../apps/client/src/story/comic/cast/champion-parts";
 
 /** Which ways a comic loads a champion's art for (cast/champion-parts.ts). */
-const facings = (order: Partial<PoseOrder>) => {
+const facings = async (order: Partial<PoseOrder>) => {
   const pose: PoseOrder = {
     who: "pyranda",
     skin: null,
@@ -17,16 +18,22 @@ const facings = (order: Partial<PoseOrder>) => {
     shell: false,
     ...order,
   };
-  const parts = championParts([pose], new Map([["pyranda", 3]]), [], 2);
+  const parts = await championParts(
+    [pose],
+    new Map([["pyranda", 3]]),
+    [],
+    2,
+    Pace.hurried(),
+  );
   return [...new Set(parts.map((p) => p.asset.key.split("-")[2]))].sort();
 };
 
 describe("the art a comic loads of a champion", () => {
-  it("is of the way it looks, and of down, which its rig is made facing", () => {
-    expect(facings({})).toEqual(["down", "left"]);
+  it("is of the way it looks, and of down, which its rig is made facing", async () => {
+    expect(await facings({})).toEqual(["down", "left"]);
   });
-  it("is of every way it turns while the panel plays", () => {
-    expect(facings({ turnsFrom: ["up", "right"] })).toEqual([
+  it("is of every way it turns while the panel plays", async () => {
+    expect(await facings({ turnsFrom: ["up", "right"] })).toEqual([
       "down",
       "left",
       "right",

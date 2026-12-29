@@ -33,8 +33,8 @@ import {
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
 import type { GrayIsAColorState } from "./story/gray-is-a-color.js";
-import type { OneBeatState } from "./story/one-beat.js";
 import type { PlaceToLandState } from "./story/a-place-to-land.js";
+import type { OneBeatState } from "./story/one-beat.js";
 import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
@@ -1492,26 +1492,17 @@ export const raidChapters = (
  * skin already changes the colours). Saved loadouts and older apps may
  * still name it, so it stays accepted, but nothing is worn or drawn in it.
  */
-export type RaidSlot =
-  "skin" | "aura" | "entrance" | "frame" | "victory" | "knockout";
+export type RaidSlot = "skin" | "aura" | "entrance" | "frame" | "victory";
 export const RAID_SLOTS: RaidSlot[] = [
   "skin",
   "aura",
   "entrance",
   "frame",
   "victory",
-  "knockout",
 ];
 /** The slots players wear and see: every appearance slot but retired Colors. */
 export type WornSlot = Exclude<RaidSlot, "skin">;
-export const WORN_SLOTS: WornSlot[] = [
-  "aura",
-  "entrance",
-  "frame",
-  "victory",
-  // What plays over an opponent you knock out (docs/knockout-finishes.md).
-  "knockout",
-];
+export const WORN_SLOTS: WornSlot[] = ["aura", "entrance", "frame", "victory"];
 export const isWornSlot = (slot: string): slot is WornSlot =>
   (WORN_SLOTS as string[]).includes(slot);
 export type RaidCosmetic =
@@ -2346,7 +2337,7 @@ export const RAID_TRAITS = {
     text: "A longer opening flight, but grounding exposes the heart for 2 extra seconds.",
   },
   smouldering: {
-    name: "Smouldering",
+    name: "Smoldering",
     text: "Fire patches last longer, but less Ember Rain falls.",
   },
   molting: {
@@ -2659,16 +2650,16 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
-  /** Chapter 7's phase, "One Beat": the ribbon's beat and its swing. */
-  beat?: OneBeatState;
+  /** Chapter 6's phase, "A Place to Land": who holds which ring. */
+  landing?: PlaceToLandState;
   /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
   rescue?: NobodyLeavesState;
   /** Inkpurr's phase: the one lantern (story/lantern.ts). */
   lantern?: StoryLantern;
   /** Chapter 5's phase, "Gray Is a Color": the light you carry to the glass. */
   glass?: GrayIsAColorState;
-  /** Chapter 6's phase, "A Place to Land": who holds which ring. */
-  landing?: PlaceToLandState;
+  /** Chapter 7's phase, "One Beat": the ribbon's beat and its swing. */
+  beat?: OneBeatState;
 }
 export interface RaidState {
   /**

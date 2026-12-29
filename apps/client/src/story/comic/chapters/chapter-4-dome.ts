@@ -176,7 +176,7 @@ export const CHAPTER_4_DOME: Comic = {
           cues: [{ at: 700, cue: "chime", volume: 0.6 }],
           camera: {
             from: { x: 14, y: 14, zoom: 1.5 },
-            to: { x: 25, y: -25, zoom: 1.5 },
+            to: { x: 21, y: -17, zoom: 1.42 },
             ms: 1000,
           },
           actors: [
@@ -203,17 +203,17 @@ export const CHAPTER_4_DOME: Comic = {
             {
               who: "mystowl",
               line: "story.ch4.dome.thatWasMe",
-              left: 23,
-              right: 53,
+              left: 14,
+              right: 60,
               top: 3,
               at: 1200,
             },
             {
               who: "mystowl",
               line: "story.ch4.dome.proveMeWrong",
-              left: 44,
-              right: 28,
-              top: 18,
+              left: 36,
+              right: 36,
+              top: 16,
               at: 2300,
             },
           ],

@@ -53,7 +53,7 @@ const HEAP: readonly ComicActor[] = [
     pose: "sit",
     facing: "right",
     mood: "happy",
-    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 40, aside: -0.58 },
+    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 40, aside: -0.75 },
   },
   {
     // Not moving a whisker.

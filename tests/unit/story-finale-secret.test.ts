@@ -66,6 +66,8 @@ function pages(state: ReturnType<typeof storyWonBut>, read: Set<string>) {
       leave: "play",
       offline: false,
       read,
+      state,
+      catalog: STORY_CHAPTERS,
     });
   const stops = trailStops(status.chapter, status.state, read);
   return new Map([

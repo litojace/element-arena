@@ -15,9 +15,10 @@
  * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
  * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
  * (docs/story/chapter-4.md), chapter 5's Prism Promenade's
- * (docs/story/chapter-5.md there), chapter 6's Candlewax Peaks' and chapter
- * 7's Coilworks', and the finale's the hall under the Coliseum
- * (docs/story/finale.md).
+ * (docs/story/chapter-5.md), chapter 6's Candlewax Peaks'
+ * (docs/story/chapter-6.md), chapter 7's Coilworks'
+ * (docs/story/chapter-7.md there), and the finale's the hall under the
+ * Coliseum (docs/story/finale.md there).
  */
 
 /** A place a stop can sit in. */

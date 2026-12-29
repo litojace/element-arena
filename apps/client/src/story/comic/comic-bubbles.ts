@@ -90,6 +90,7 @@ function speechesOf(
     return {
       line: b.line,
       voice: voiceOf(b),
+      at: b.at ?? 0,
       pieces: piecesOf(t(b.line), locale()),
       measure: (line) => letters.measureText(line).width,
       lineHeight: parseFloat(style.lineHeight),

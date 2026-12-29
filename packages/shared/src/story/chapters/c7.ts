@@ -15,12 +15,10 @@
  * these it won 15 to 50%). The Keeper's are in
  * apps/server/src/story/keepers/storm-twins.ts.
  *
- * Still to come, each with the change that makes the prize (a row never
- * names a reward an app can't give): the Keepers' title "The Twins' Bestie",
- * the comic stickers (6 stars), the Coilworks frame (12) and the Twins'
- * knockout finish (24).
+ * The Twins' knockout finish (24 stars) joins its row once it is in the
+ * game: a row never names a reward an app can't give.
  */
-import { KEEPER_KNOCKOUT, STORY_FRAMES } from "../../journey.js";
+import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
@@ -189,9 +187,9 @@ export const CHAPTER_7: StoryChapter = {
       kind: "waves",
       place: { spireZone: 7 },
       // The last wave at Hard, as designed, was cleared 6% of the time by a
-      // Normal bot in the player's seat and 69% by a human-like one; at
-      // Normal, 31% and 85% (scripts/balance/story-stages.ts, 54 games
-      // each, 22 Dec).
+      // Normal bot in the player's seat and 69% by a human-like one (54
+      // games each, 22 Dec); at Normal, 26% (768 games) and 92% (384 games)
+      // (27 Dec, scripts/balance/story-stages.ts).
       foes: [
         {
           role: "front",
@@ -303,15 +301,21 @@ export const CHAPTER_7: StoryChapter = {
     },
     {
       stars: 12,
-      reward: { coins: 100, items: [{ id: STORY_FRAMES.c7.id, since: SINCE }] },
-    },
-    { stars: 18, reward: { coins: 140, shards: 10 } },
-    {
-      stars: 24,
       reward: {
-        coins: 200,
-        items: [{ id: KEEPER_KNOCKOUT.stormTwins.id, since: SINCE }],
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c7.id, since: SINCE }],
       },
     },
+    { stars: 18, reward: { coins: 140, shards: 10 } },
+    { stars: 24, reward: { coins: 200 } },
+  ],
+  // Both leads' first heart is the Keepers' stage; the second, where each
+  // is the one beside you. (Auralynx, here only as an Echo, gives its
+  // second in the finale.)
+  friends: [
+    { champion: "coilemur", deed: 1, stage: "c7-t8" },
+    { champion: "coilemur", deed: 2, stage: "c7-t6" },
+    { champion: "voltkit", deed: 1, stage: "c7-t8" },
+    { champion: "voltkit", deed: 2, stage: "c7-t5" },
   ],
 };

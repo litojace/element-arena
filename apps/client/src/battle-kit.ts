@@ -116,4 +116,6 @@ export {
   worldEdge,
   floorIdOf,
   worldRound,
+  waterJob,
 } from "./court-paint/jobs";
+export { CourtWaterRig } from "./battle/court-water";

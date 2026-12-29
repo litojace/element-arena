@@ -52,6 +52,7 @@ import {
   type Ability,
   type Fighter,
   type Input,
+  type Vec,
 } from "../../../packages/shared/src/index.js";
 import {
   ASCENDANT_LUMIWICK,
@@ -547,6 +548,16 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         character: echo.character,
       });
     }
+    /** One spot to try for an Echo (spireEchoSpawnCandidate). */
+    protected echoSpot(
+      ...tried: Parameters<typeof spireEchoSpawnCandidate>
+    ): ReturnType<typeof spireEchoSpawnCandidate> {
+      return spireEchoSpawnCandidate(...tried);
+    }
+    /** How bad a start here is beside the Echoes already there (0: fine). */
+    protected spotFault(_spot: Vec, _others: readonly Vec[]) {
+      return 0;
+    }
     /**
      * Where an Echo appears: on the far side by role (front-liners nearer,
      * casters at the back, skirmishers at the top or bottom edge), clear of
@@ -560,11 +571,18 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         ...this.spire.state.spawns,
       ];
       let best = { x: 1250, y: 450 },
-        bestScore = -Infinity;
-      for (let i = 0; i < 24; i++) {
+        bestScore = -Infinity,
+        bestFault = 0;
+      // A few tries; more only while the best still has a fault, every other
+      // one at the back (a caster's spots), whatever its role.
+      for (let i = 0; i < 24 || (bestFault > 0 && i < 240); i++) {
         const j = (k: number) =>
           raidJitter(this.spire.seed, this.serial * 31 + k, i);
-        const { x, y } = spireEchoSpawnCandidate(echo.role, elite, j);
+        const { x, y } = this.echoSpot(
+          i >= 24 && i % 2 ? "caster" : echo.role,
+          elite,
+          j,
+        );
         if (blocked(x, y, RULES.radius + 6)) continue;
         const fromHero = Math.min(
           9999,
@@ -574,13 +592,16 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           9999,
           ...busy.map((p) => Math.hypot(p.x - x, p.y - y)),
         );
+        const fault = this.spotFault({ x, y }, busy);
         const score =
           Math.min(fromHero, 600) +
           Math.min(fromOthers, 160) * 2 -
-          (fromHero < 380 ? 2000 : 0);
+          (fromHero < 380 ? 2000 : 0) -
+          fault;
         if (score > bestScore) {
           bestScore = score;
           best = { x, y };
+          bestFault = fault;
         }
       }
       return best;

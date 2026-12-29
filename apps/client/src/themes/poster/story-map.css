@@ -599,6 +599,13 @@
   gap: 12px;
   min-height: 0;
 }
+:root[data-ui="poster"] .wm-book-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
 :root[data-ui="poster"] .wm-page-block {
   display: flex;
   flex-direction: column;
@@ -615,40 +622,17 @@
 }
 :root[data-ui="poster"] .wm-stamp-block {
   align-items: flex-start;
-}
-/* The chapter's stamp: its Keeper's note in a ring; gold once the Keeper
-   is beaten (a gold state: the reward). */
-:root[data-ui="poster"] .wm-stamp {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 3px dashed var(--head-dim);
-  color: var(--head-dim);
-  rotate: -8deg;
-}
-:root[data-ui="poster"] .wm-stamp b {
-  padding-top: 0.15em;
-  font: 400 calc(20px * var(--text-scale, 1)) / 1 var(--font-display);
-}
-:root[data-ui="poster"] .wm-stamp.is-got {
-  border: 4px solid var(--ink);
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 0 0 3px var(--k);
-}
-/* The finale's note is DO, as chapter 1's is: its own colour tells them
-   apart (story/world/stamp.ts). */
-:root[data-ui="poster"] .wm-stamp.is-got.is-finale {
-  background: var(--k);
+  /* Over the comics in one column: they scroll, the stamp stays whole. */
+  flex: none;
 }
 :root[data-ui="poster"] .wm-chests,
 :root[data-ui="poster"] .wm-comics {
   display: grid;
   gap: 6px;
   margin: 0;
-  padding: 0;
+  /* A list's height can be a part of a pixel and its scroll is whole ones:
+     the last row still comes out whole. */
+  padding: 0 0 1px;
   list-style: none;
 }
 :root[data-ui="poster"] .wm-chests li,
@@ -722,16 +706,27 @@
 /* Phones held sideways: the Notebook's four chests whole, with room under
    them. */
 @media (max-height: 420px) {
-  /* The last chest holds two prizes beside its coins, and its count grows to
-     "23 / 24": it takes the room the stamp's column doesn't need. */
-  :root[data-ui="poster"] .wm-spread {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) minmax(0, 1fr);
-  }
   :root[data-ui="poster"] .wm-chests {
     gap: 4px;
   }
   :root[data-ui="poster"] .wm-chests li {
     min-height: 24px;
+  }
+  /* The stamp beside its words, not over them: the comics under it get the
+     height. */
+  :root[data-ui="poster"] .wm-book-col {
+    gap: 8px;
+  }
+  :root[data-ui="poster"] .wm-stamp-block {
+    display: grid;
+    /* The words from the top, their heading level with the other columns'. */
+    grid-template: auto 1fr / auto minmax(0, 1fr);
+    gap: 2px 12px;
+  }
+  :root[data-ui="poster"] .wm-stamp-block .wm-stamp {
+    grid-area: 1 / 1 / 3 / 2;
+    width: 52px;
+    height: 52px;
   }
   /* Three of the four can hold a prize: its button is the smallest a finger
      can still tap, and its picture keeps the same air inside it. */
@@ -817,6 +812,12 @@
   }
   :root[data-ui="poster"] .wm-note {
     font-size: calc(12px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wm-spread {
+    column-gap: 48px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-count {
+    font-size: calc(15px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-mark {
     font-size: calc(13px * var(--text-scale, 1));
@@ -978,6 +979,14 @@
   min-width: 0;
   margin-right: auto;
 }
+/* On a phone the goals stand a little closer, so four prizes stay whole
+   above PLAY where a goal takes two lines (Vietnamese, the last stage). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .wm-card.is-stop .wm-goals ul {
+    gap: 3px;
+    margin-top: 3px;
+  }
+}
 /* Its words, or its first star, start where the label over them does, on
    two lines too. */
 :root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title .title-tag {
@@ -1015,4 +1024,42 @@
 :root[data-ui="poster"] .wm-chest-line svg {
   width: 16px;
   height: 16px;
+}
+
+/* A comic on its way (story/world/comic-wait.ts): bare words over the map,
+   faded in once the wait is one. At the foot of the card's column: no stop of a trail shows under there
+   (trail-mount.ts, is-under). */
+:root[data-ui="poster"] .wm-wait {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--safe-right, 0px) + 12px);
+  bottom: max(16px, var(--safe-bottom, 0px));
+  width: max(272px, var(--wm-card-w));
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--paper);
+  text-shadow: var(--bare-word-halo);
+  /* (The halo of one word fills the gap to the next.) */
+  word-spacing: 0.1em;
+  font: 800 calc(16px * var(--text-scale, 1)) / 1.35 var(--font-body);
+  pointer-events: none;
+  opacity: 0;
+}
+/* In the Notebook, under the chapter's seal: its comics fill the right. */
+:root[data-ui="poster"] .wm-wait.is-book {
+  right: auto;
+  left: calc(var(--safe-left, 0px) + 24px);
+  bottom: calc(max(10px, var(--safe-bottom, 0px)) + 16px);
+  width: 190px;
+  text-align: left;
+  word-spacing: normal;
+}
+:root[data-ui="poster"] .wm-wait.is-shown {
+  animation: wm-wait-in 240ms ease-out forwards;
+}
+@keyframes wm-wait-in {
+  to {
+    opacity: 1;
+  }
 }

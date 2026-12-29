@@ -22,7 +22,7 @@ not hold a match for good), and for a minute at most
 | Every fighter's rig, in its Shop skin             | `preload()`, or painted ahead (`fighter-prepaint.ts`)    | `scene.fightersReady`                      |
 | A Spire climb's Echoes                            | the same (they are in `sceneLooks`)                      | `scene.fightersReady`                      |
 | The boss's atlas, the arena's pieces              | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...) | the scene existing (it is set in `create`) |
-| **The court and its ground**                      | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)       |
+| **The court, its ground and its water's swells**  | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)       |
 | Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
 | **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
 | **A story floor game's own art**                  | `prepareFloor` (the Octave: a Keeper a frame)            | `matchWarm`: `scene.floorWaitsFor`         |
@@ -287,7 +287,7 @@ and all four must be none, in a duel, a 2v2, a free-for-all, a raid
 
 It also holds the recorded sounds to being there in time
 (`tests/visual/sheets-heard.ts`): when the loading screen lets go, the
-menus', the Plaza pitch's, the fight's, the courts' and the match's sheets, the
+menus', the Plaza pitch's and fishing's, the fight's, the courts' and the match's sheets, the
 raid boss's and every champion's skills (a climb's Echoes too) are decoded, and in the fight
 none is reached for that isn't. A sheet that is late says nothing by itself:
 the old synthesized sound plays in its place.

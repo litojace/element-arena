@@ -74,6 +74,20 @@ describe("a story wave stage's battle HUD", () => {
   });
 });
 
+describe("a stage that is lost with whoever you look after", () => {
+  it.each([
+    ["c4-t7", "Keep the mortar safe!"],
+    ["finale-t3", "Keep it safe!"],
+  ])("%s says so in the fight and before it", (id, aim) => {
+    const { arena, briefing, run } = room(stage(id));
+    expect(hud(briefing).cue).toBe(aim);
+    const you = briefing.players.find((p) => p.id === "me") as Fighter;
+    expect(storyFloorCard(briefing, you)!.title).toBe(aim);
+    run(4);
+    expect(hud(arena.snapshot()).cue).toBe(aim);
+  });
+});
+
 describe("a story elite stage's battle HUD", () => {
   it("names its captain and the move the stage lends it", () => {
     const { arena, briefing, run } = room(stage("c1-s2"));

@@ -11,11 +11,12 @@
  *
  * It stands in for the Plaza's drawing while it is up (one scene to paint,
  * not two). Low graphics keeps the painted scene, the fish, the line, the
- * rod and the gauge, and drops the shimmer, glints, creatures and spray.
+ * rod and the gauge, and drops the shimmer, creatures and spray.
  */
 import { PLAZA_FISH_RARITY } from "../../../../packages/shared/src/plaza";
 import { smoothstep } from "../animation/fade-curves";
 import { createBackdrop } from "./fight/backdrop";
+import { createFightWater } from "./fight/fight-water";
 import { drawOut, drawSunk, drawUnder } from "./fight/fish";
 import { drawGauge, type FightRoom } from "./fight/gauge";
 import { drawLife } from "./fight/life";
@@ -40,6 +41,7 @@ export interface FightFrame extends Scene {
 export function createFightView() {
   const backdrop = createBackdrop(),
     splash = createSplash(),
+    water = createFightWater(backdrop),
     pose = createFishPose();
   let last = 0,
     /** The fight as last drawn, for the way out. */
@@ -73,7 +75,7 @@ export function createFightView() {
       );
     }
     backdrop.draw(g, frame);
-    drawLife(g, frame);
+    drawLife(g, frame, water);
     backdrop.reeds(g, frame);
     const f = pose.step(v, frame, time, dt),
       behind = f.out > 0 && lineBehind(v, f, frame);
@@ -108,7 +110,10 @@ export function createFightView() {
 
   return {
     /** Put the scene together ahead of a fight (as fishing starts). */
-    prepare: backdrop.prepare,
+    prepare(frame: Scene) {
+      backdrop.prepare(frame);
+      water.prepare(frame);
+    },
     draw(g: CanvasRenderingContext2D, v: FightView, frame: FightFrame) {
       shown = { ...v };
       shownAt = frame.time;
@@ -130,6 +135,7 @@ export function createFightView() {
     release() {
       shown = null;
       backdrop.release();
+      water.release();
     },
   };
 }

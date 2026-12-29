@@ -33,14 +33,14 @@ export interface RigFrame {
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
-  /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
-  wide?: number;
   /** How far its arms are held out (champions). */
   arms?: Arms;
   /** How far into its panel, ms; none in a still, which shows the end. */
   ms?: number;
   /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
   worn?: number;
+  /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
+  wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
   /** How high it is over the ground on its way, percent of the panel. */
@@ -138,6 +138,11 @@ export interface Guest {
    * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
    */
   face?: { front: FaceSpot; side: FaceSpot };
+  /**
+   * And what it wears there, the same way: a pearl, a nightcap. Words keep
+   * off it as off a champion's ears. (Only with a `face`.)
+   */
+  crown?: { front: FaceSpot; side: FaceSpot };
   /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
@@ -161,6 +166,13 @@ export interface Guest {
   pictures?: readonly string[];
   /** What it carries, and where on it (carried.ts). */
   carries?: readonly Carried[];
-  /** Fetch and paint its art, before the comic opens. */
-  prepare(): Promise<RigMaker>;
+  /**
+   * Fetch and paint its art, before the comic opens: what the poses `seen`
+   * show of it (all of it, if none are named). `rest` is asked before each
+   * small piece of work (pace.ts).
+   */
+  prepare(
+    seen?: readonly PoseOrder[],
+    rest?: () => Promise<void>,
+  ): Promise<RigMaker>;
 }

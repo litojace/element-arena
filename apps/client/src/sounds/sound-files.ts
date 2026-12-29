@@ -1,15 +1,14 @@
-import { KNOCKOUT_SOUNDS } from "./files/knockout";
 import { STAR_SOUNDS } from "./files/stars";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
+import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import { STORY_FINALE_SOUNDS } from "./files/story-finale";
-import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
 import { STORY_NOTE_SOUNDS } from "./files/story-notes";
+import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
-import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
 import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import type { SoundFile } from "./files/sound-file";
 import { DECODES, type DecodeLine } from "../music/decode-line";
@@ -18,51 +17,48 @@ import type { CueId } from "../sfx-recipes";
 
 /**
  * Recorded sounds (owner, 21 Dec: the story's sounds more real, the story
- * first; the knockout finishes' since): short CC0 recordings, cut and levelled (sounds/CREDITS.md has
+ * first): short CC0 recordings, cut and levelled (sounds/CREDITS.md has
  * each one's source, author and licence, and how it was cut). They play
  * through the effects bus like the synthesized effects (audio.ts `sfx`),
  * so the Effects slider and mute apply. None loads at launch: the screen
  * that plays some asks for them before it shows (audio.ts prepareSounds: a
- * comic its own, a story stage its stars', a match the finishes worn in it),
- * so none loads when it is due; a sound whose file can't be had plays its synthesized recipe instead. New
- * ones are a set of their own in files/ and one line here.
+ * comic its own, a story stage its stars', the Plaza its notes), so none
+ * loads when it is due; a sound whose file can't be had plays its
+ * synthesized recipe instead. New ones are a set of their own in files/ and
+ * one line here.
  */
 const ALL = {
   ...STORY_COMIC_SOUNDS,
-  ...STAR_SOUNDS,
   ...STORY_CHAPTER_1_SOUNDS,
+  ...STAR_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
-  ...STORY_PLAZA_SOUNDS,
   ...STORY_NOTE_SOUNDS,
   ...STORY_GARDENS_SOUNDS,
   ...STORY_HEIGHTS_SOUNDS,
+  ...STORY_PLAZA_SOUNDS,
   ...STORY_PROMENADE_SOUNDS,
   ...STORY_PEAKS_SOUNDS,
   ...STORY_COILWORKS_SOUNDS,
   ...STORY_FINALE_SOUNDS,
-  ...KNOCKOUT_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
 export const SOUND_SETS = [
   STORY_COMIC_SOUNDS,
   STAR_SOUNDS,
+  STORY_SHALLOWS_SOUNDS,
+  STORY_NOTE_SOUNDS,
   STORY_GARDENS_SOUNDS,
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
   STORY_PROMENADE_SOUNDS,
-  STORY_CHAPTER_1_SOUNDS,
   STORY_PEAKS_SOUNDS,
+  STORY_CHAPTER_1_SOUNDS,
   STORY_COILWORKS_SOUNDS,
-  STORY_SHALLOWS_SOUNDS,
-  STORY_NOTE_SOUNDS,
   STORY_FINALE_SOUNDS,
-  KNOCKOUT_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;
-/** The knockout finishes' (knockout-sounds.ts). */
-export type FinishSoundId = keyof typeof KNOCKOUT_SOUNDS;
 export const SOUND_FILES: Readonly<Record<SoundId, SoundFile>> = ALL;
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */

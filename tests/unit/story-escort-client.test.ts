@@ -6,6 +6,7 @@ import type { Snapshot } from "../../packages/shared/src/index";
 import { STORY_ESCORTS } from "../../packages/shared/src/story/escort";
 import type { ShyStep } from "../../packages/shared/src/story/shy-start";
 import { fullHealth } from "../../apps/client/src/battle/full-health";
+import { Knocks } from "../../apps/client/src/story/bodies/knocks";
 import { escortBar } from "../../apps/client/src/story/bodies/escort-bar";
 import { escortOf, eyeToEye } from "../../apps/client/src/story/escort-aim";
 import {
@@ -111,9 +112,22 @@ describe("what Fawnfare does beside you", () => {
       move: "hum",
       expression: "humming",
     });
-    expect(careLook(line, 9.5, 9.4).expression).toBe("scared");
-    expect(careLook(line, 9.5, 9.4 - SCARED_SECONDS).expression).toBe(
+    expect(careLook(line, 9.5, [0.1]).expression).toBe("scared");
+    expect(careLook(line, 9.5, [0.1 + SCARED_SECONDS]).expression).toBe(
       "humming",
     );
+  });
+
+  it("stays scared while the next hit is on its way", () => {
+    const line = new StepLine<CareStep>();
+    line.hear({ step: "calm", since: 0 });
+    const knocks = new Knocks(SCARED_SECONDS);
+    const face = (newest: number, time: number) =>
+      careLook(line, time, knocks.since(newest, time)).expression;
+    expect(face(9, 9.1)).toBe("scared");
+    // The room has the second hit 0.2 s before it is drawn.
+    expect(face(9.4, 9.2)).toBe("scared");
+    expect(face(9.4, 9.9)).toBe("scared");
+    expect(face(9.4, 9.45 + SCARED_SECONDS)).toBe("humming");
   });
 });

@@ -433,6 +433,7 @@ export function openFittingRoom(
             ".pet-stage-show .pet-art.is-live",
           ) ?? null),
     still: () => document.hidden || reducedMotion() || low,
+    painting: () => petRig.painting,
     setTimeout: (run, ms) => window.setTimeout(run, ms),
     clearTimeout: (handle) => window.clearTimeout(handle as number),
     frame: (run) => requestAnimationFrame(() => run()),
@@ -448,11 +449,11 @@ export function openFittingRoom(
           ) ?? null),
     still: () => reducedMotion() || low,
   };
-  const petRig = createPetStageRig(petStage);
+  const petRig = createPetStageRig(petStage, () => fidget.painted());
   const petStill = createPetStageStill(petStage);
   function afterRender() {
-    fidget.sync();
     petRig.sync();
+    fidget.sync();
     petStill.sync();
     markSeen();
     syncRail();
@@ -575,11 +576,7 @@ export function openFittingRoom(
     view.tryOn[item.slot] = id;
     view.selected = id;
     view.action =
-      item.slot === "entrance" ||
-      item.slot === "victory" ||
-      item.slot === "knockout"
-        ? item.slot
-        : "idle";
+      item.slot === "entrance" || item.slot === "victory" ? item.slot : "idle";
   };
   /** The Frame slot shows a frame on the stage: the one worn, else a boss frame. */
   const pickFrame = () => {
@@ -1163,8 +1160,7 @@ export function openFittingRoom(
     } else if (d.fitPlay) {
       view.action =
         view.action === d.fitPlay ? "idle" : (d.fitPlay as FitView["action"]);
-      // (No skin brings a knockout finish of its own.)
-      if (view.action === "entrance" || view.action === "victory") {
+      if (view.action !== "idle") {
         const { skin, look } = stageOutfit(view, data()),
           own = pressPlaysOwn(view.action, {
             skin: skin?.skin,

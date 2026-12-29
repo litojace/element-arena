@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { LIMITS } from "./effect-limits";
+import { FFA_LIMITS, LIMITS } from "./effect-limits";
 import { countTextures, instrument, label, type Made } from "./made-in-fight";
 import { onceQuiet, openFloorRoom, type FloorRoom } from "./story-floor-room";
 
 /*
- * The finale's rooms played live, start to end, on High (the heaviest): no
- * frame draws more effects than one champion's kit may
- * (effect-budget.spec.ts), and nothing is made or fetched in the fight
- * (match-nothing-loads.spec.ts).
+ * The finale's rooms, and chapter 4's mortar, played live, start to end, on
+ * High (the heaviest): no frame draws more effects than one champion's kit may
+ * (effect-budget.spec.ts; in Shh, friends and Echoes fight too, and their kits'
+ * particles add up, as in a free-for-all), and nothing is made or fetched in
+ * the fight (match-nothing-loads.spec.ts).
  */
 const ROOMS: readonly {
   scene: FloorRoom["scene"];
@@ -15,13 +16,16 @@ const ROOMS: readonly {
    *  slow renderer takes longer over them). */
   until?: string;
   seconds: number;
+  /** Friends and Echoes fight in it: up to five kits at once. */
+  crowd?: true;
 }[] = [
   { scene: "octave", until: "hang", seconds: 80 },
   { scene: "tussle", until: "note", seconds: 30 },
-  { scene: "shy", seconds: 14 },
+  { scene: "shy", seconds: 14, crowd: true },
+  { scene: "pound", seconds: 14 },
 ];
 
-for (const { scene, until, seconds } of ROOMS)
+for (const { scene, until, seconds, crowd } of ROOMS)
   test(`${scene} keeps to a fight's budgets`, async ({ browser }) => {
     test.setTimeout(420_000);
     const context = await browser.newContext({
@@ -93,8 +97,15 @@ for (const { scene, until, seconds } of ROOMS)
     console.log(`FINALE_BUDGET ${scene} ${JSON.stringify(peak)}`);
     if (until) expect(steps).toContain(until);
     expect(peak.glowCover, "it drew some light").toBeGreaterThan(0);
-    for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[])
-      expect(peak[key], key).toBeLessThanOrEqual(LIMITS[key]);
+    // Its light and smoke stay within one kit's, crowd or not. Shh's two
+    // friends and two Echoes landing their hits together made 171 to 457
+    // particles over 9 runs (29 Dec 2026), none of them the room's own.
+    const limits = {
+      ...LIMITS,
+      ...(crowd && { particles: FFA_LIMITS.particles }),
+    };
+    for (const key of Object.keys(limits) as (keyof typeof limits)[])
+      expect(peak[key], key).toBeLessThanOrEqual(limits[key]);
     // (A floating number, "-1", is a label's own canvas.)
     const textures = made.textures.filter((key) => !label(key));
     const { reads, fetched, decodes, from } = made;

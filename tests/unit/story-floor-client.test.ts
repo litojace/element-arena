@@ -20,7 +20,11 @@ import {
   EASE_IN,
   StepLine,
 } from "../../apps/client/src/story/fawnfare/step-line";
-import { tussleLook } from "../../apps/client/src/story/fawnfare/tussle-look";
+import {
+  GIGGLE_SECONDS,
+  tussleLook,
+} from "../../apps/client/src/story/fawnfare/tussle-look";
+import { Knocks } from "../../apps/client/src/story/bodies/knocks";
 import type { FawnAtlas } from "../../apps/client/src/story/fawnfare/atlas";
 import {
   coatLight,
@@ -136,6 +140,16 @@ describe("Fawnfare's look", () => {
     expect(tussleLook(line, 5.9).coat).toBe(0);
     expect(tussleLook(line, 6.5).coat).toBeCloseTo(0.5);
     expect(tussleLook(line, 7).coat).toBe(1);
+  });
+  it("giggles on while your next hit is on its way", () => {
+    const knocks = new Knocks(GIGGLE_SECONDS);
+    const face = (newest: number, time: number) =>
+      tussleLook(line, time, knocks.since(newest, time)).expression;
+    expect(tussleLook(line, 1.5).expression).toBe("determined");
+    expect(face(1.4, 1.5)).toBe("happy");
+    expect(face(1.9, 1.75)).toBe("happy");
+    expect(face(1.9, 2.7)).toBe("happy");
+    expect(face(1.9, 1.95 + GIGGLE_SECONDS)).toBe("determined");
   });
   it("starts over in a new room", () => {
     line.hear({ step: "hello", since: 0, misses: 0 });

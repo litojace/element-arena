@@ -90,8 +90,8 @@ class LastPage {
     battle: LastPageBattle,
     wanted: () => boolean,
   ) {
-    const { asYou, prepareComic } = await loadStoryScreens();
-    const page = await prepareComic(comic, asYou(champion), battle.audio);
+    const { asYou, buildComic } = await loadStoryScreens();
+    const page = await buildComic(comic, asYou(champion), battle.audio);
     if (!wanted()) return page.drop();
     this.page = page;
     this.battle = battle;

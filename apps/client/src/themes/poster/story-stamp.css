@@ -1,8 +1,8 @@
 /* A chapter's stamp (story/chapter-stamp.ts): its Keeper's note in a ring,
    the same on the World Notebook and the player card. Not earned: a dashed
-   ring. Earned: its Keeper's element's colour (--k). Gold: the reward state,
-   with the Keeper's colour round it. Full: gold with a star, a second sign
-   beside the colour (two Keepers are yellow). Sized by --stamp. */
+   ring. Earned: its Keeper's element's colour (--k). Gold, for every star:
+   the Keeper's colour round it and a star on it, a second sign beside the
+   colour (two Keepers are yellow). Sized by --stamp. */
 :root[data-ui="poster"] .story-stamp {
   --stamp: 64px;
   --stamp-edge: 4px;
@@ -33,11 +33,6 @@
   background: var(--gold);
   box-shadow: 0 0 0 var(--stamp-ring) var(--k);
 }
-/* The finale's note is DO, as chapter 1's is: its own colour tells them
-   apart, where the others turn gold. */
-:root[data-ui="poster"] .story-stamp.is-gold.is-finale {
-  background: var(--k);
-}
 :root[data-ui="poster"] .story-stamp-star {
   position: absolute;
   /* At the top, clear of a square frame's corner under the stamp. */
@@ -51,6 +46,14 @@
   stroke-width: 3.5;
   stroke-linejoin: round;
   paint-order: stroke;
+}
+/* In the Notebook the stamp is larger and stands beside words, at the top of
+   a list: its star smaller and closer in, clear of both. */
+:root[data-ui="poster"] .story-stamp.wm-stamp .story-stamp-star {
+  right: -14%;
+  top: -5%;
+  width: 44%;
+  height: 44%;
 }
 
 /* On the player card: down its top corners, clear of the avatar's frame
@@ -96,7 +99,7 @@
   }
 }
 /* Its note a little lower, clear of the star. */
-:root[data-ui="poster"] .pf-stamps .story-stamp.is-full b {
+:root[data-ui="poster"] .pf-stamps .story-stamp.is-gold b {
   padding-top: 0.28em;
 }
 /* Two full-width characters keep inside the edge at the card's size. */

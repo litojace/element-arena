@@ -157,8 +157,8 @@ export const CHAPTER_7_RING: Comic = {
             {
               who: "fizz",
               line: "story.ch7.ring.visitors",
-              left: 7,
-              right: 43,
+              left: 5,
+              right: 54,
               top: 3,
               at: 1800,
             },
@@ -383,8 +383,8 @@ export const CHAPTER_7_RING: Comic = {
             {
               who: "coilemur",
               line: "story.ch7.ring.weTussle",
-              left: 3,
-              right: 47,
+              left: 22,
+              right: 40,
               top: 8,
               at: 500,
             },

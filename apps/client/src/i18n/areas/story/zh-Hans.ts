@@ -27,7 +27,7 @@ const lines: Lines<typeof story> = {
   "story.comic.next": "继续",
   "story.comic.you": "你",
 
-  "story.title.ally": "盟友",
+  "story.title.ally": "队友",
   "story.escort.mortar": "石臼",
   "story.echo.name": "{name}的回响",
   "story.rule.noUltimate": "本关不能用大招。",
@@ -37,13 +37,15 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "还剩 {n} 个回响",
   "story.hud.echoes.other": "还剩 {n} 个回响",
   "story.hud.beat": "打倒所有回响！",
+  "story.hud.escort.mortar": "保护好石臼！",
+  "story.hud.escort.fawnfare": "保护好它！",
   "story.brief.label": "关卡简报",
   "story.brief.waves.one":
     "一波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
   "story.brief.waves.other":
     "{n} 波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
   "story.rule.turbo": "技能恢复速度翻倍。",
-  "story.rule.glass": "每一击伤害都多 50%。",
+  "story.rule.glass": "所有攻击的伤害提高 50%。",
   "story.rule.orbs": "能量球出现得多一倍。",
   "story.rule.crown": "独占场中央的圆圈就能赢下这一局。",
   "story.rule.random": "惊喜！每局随机换英雄。",
@@ -80,12 +82,12 @@ const lines: Lines<typeof story> = {
   "story.goal.teamNoDown": "己方无人倒下",
   "story.goal.allyNoDown": "别让{names}倒下",
   "story.goal.everyRound": "赢下每一局",
-  "story.goal.roundAbove": "以 {pct}% 以上血量赢一局",
+  "story.goal.roundAbove": "赢一局，且血量高于 {pct}%",
   "story.goal.roundFromBelow": "血量跌破 {pct}% 后赢一局",
   "story.goal.allKos": "一局内亲手击倒所有对手",
   "story.goal.roundsOnCircle": "每局都靠守圈获胜",
-  "story.goal.ultimate": "命中大招 ×{n}",
-  "story.goal.teamUltimates": "赢一局，且己方每人都命中大招",
+  "story.goal.ultimate": "大招命中 ×{n}",
+  "story.goal.teamUltimates": "赢一局，且己方每人的大招都命中过",
   "story.goal.noUltimate": "不用大招获胜",
   "story.goal.hazardHits.one": "最多被场地陷阱击中 1 次",
   "story.goal.hazardHits.other": "最多被场地陷阱击中 {n} 次",
@@ -101,7 +103,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "抵消你的极性标记 ×{n}",
   "story.goal.feat.grumblecrag": "每次冲锋都撞上石柱（至少 3 次）",
   "story.goal.feat.tidewyrm": "让 Tidelotl 搁浅 4 次",
-  "story.goal.feat.gloomshade": "自己一次都没打到分身",
+  "story.goal.feat.gloomshade": "自己一次都不打到分身",
   "story.goal.feat.somnara": "解开一个梦，不踩错符文也不超时",
   "story.goal.feat.prismatail": "8 秒内打碎护盾，共 3 次",
   "story.goal.feat.emberwing": "Lumiwick 起飞后 20 秒内把它打落，共 3 次",
@@ -120,7 +122,7 @@ const lines: Lines<typeof story> = {
   "story.goal.bankGemsKept": "一局内亲手存入 {n} 颗宝石，一颗不掉",
   "story.goal.orbs": "捡起 {n} 个能量球",
   "story.goal.orbsRound": "一局内捡起 {n} 个能量球",
-  "story.goal.noDash": "不冲刺获胜",
+  "story.goal.noDash": "不用冲刺获胜",
   "story.goal.noDashRound": "不用冲刺赢一局",
   "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
   "story.goal.roundElements": "用 {n} 种不同元素的英雄各赢一局",
@@ -130,34 +132,5 @@ const lines: Lines<typeof story> = {
   "story.goal.bumpBack": "被撞后半秒内撞回去",
   "story.goal.landsUnder": "{s} 秒内让它撞到你",
   "story.goal.championOf": "用{names}获胜",
-
-  // Knockout finishes.
-  "shop.preview.kind.knockout": "击倒特效",
-  "shop.reward.woolly-boulder-finish": "毛绒巨石",
-  "shop.reward.woolly-boulder-finish.text":
-    "击倒对手，就有一块毛绒巨石掉下来。其实全是绒毛，但 Cragmuff 坚称那是一座山",
-  "shop.reward.royal-bubble-finish": "皇家泡泡",
-  "shop.reward.royal-bubble-finish.text":
-    "击倒对手，泡泡就奉旨把 TA 托起来，然后啵地破掉。Tidelotl 管这叫游行",
-  "shop.reward.copycat-splat-finish": "山寨喵啪叽",
-  "shop.reward.copycat-splat-finish.text":
-    "击倒对手，就有三只墨水小猫蹦出来摆造型。Inkpurr 发誓它们都不是本尊",
-  "shop.reward.nap-time-finish": "午睡时间",
-  "shop.reward.nap-time-finish.text":
-    "击倒对手，就送上坐垫、被子和一声小呼噜。Snoozaku 说这叫爱自己",
-  "shop.reward.curtain-call-finish": "谢幕时刻",
-  "shop.reward.curtain-call-finish.text":
-    "击倒对手，就送上彩虹、聚光灯和玫瑰。Prismell 说每次退场都值得掌声",
-  "shop.reward.lights-out-finish": "熄灯啦",
-  "shop.reward.lights-out-finish.text":
-    "击倒对手，就有一盏小灯笼像吹蜡烛一样把 TA 吹灭。Lumiwick 说快许愿",
-  "shop.reward.bad-hair-day-finish": "炸毛日",
-  "shop.reward.bad-hair-day-finish.text":
-    "击倒对手，双胞胎就送 TA 一个新发型。不收钱，只是有点费电",
-  "fighters.slot.knockout": "击倒",
-  "fighters.slot.none.knockout": "无击倒特效",
-  "fighters.wardrobe.emptyStory":
-    "在故事模式里赢取：集齐一章的全部星星，就能拿到那位守护者的击倒特效。",
-  "results.slot.knockout": "击倒特效",
 };
 export default lines;

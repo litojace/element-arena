@@ -14,9 +14,9 @@
  * Styles: themes/poster/story-trail.css.
  */
 import type { CharacterId } from "../../../../../../packages/shared/src/index";
-import { roadClip } from "./trail-cover";
 import { fighterAvatar } from "../../../fighter-art";
 import { stopId, type TrailStop } from "../world-model";
+import { roadClip } from "./trail-cover";
 import { roadPath, TRAIL_SHOWN, type TrailLayout } from "./trail-layout";
 import { trailPictureUrls } from "./trail-pictures";
 import { trailNow } from "./trail-seen";

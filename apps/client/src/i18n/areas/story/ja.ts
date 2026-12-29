@@ -37,12 +37,14 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "エコー残り{n}体",
   "story.hud.echoes.other": "エコー残り{n}体",
   "story.hud.beat": "エコーを全部倒そう！",
+  "story.hud.escort.mortar": "臼を守ろう！",
+  "story.hud.escort.fawnfare": "あの子を守ろう！",
   "story.brief.label": "ステージの説明",
   "story.brief.waves.one":
     "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.brief.waves.other":
     "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
-  "story.rule.turbo": "スキルのクールダウンが2倍速く終わる。",
+  "story.rule.turbo": "スキルのクールダウンが半分。",
   "story.rule.glass": "どの攻撃もダメージ50%アップ。",
   "story.rule.orbs": "オーブが2倍出る。",
   "story.rule.crown": "真ん中の円を独り占めするとラウンド勝利。",
@@ -63,12 +65,12 @@ const lines: Lines<typeof story> = {
   "story.result.lost": "今回はダメだった。",
   "story.result.saving": "スターを保存中…",
   "story.result.saved": "スターを保存したよ。",
-  "story.result.lostNote": "失うものはないよ。いつでももう一回。",
+  "story.result.lostNote": "何も減ってないよ。いつでももう一回。",
   "story.result.unavailable":
     "今回はスターを保存できなかった。もう一度勝って残そう。",
   "story.result.new": "NEW",
   "story.result.time": "タイム {time}",
-  "story.result.firstClear": "初クリア",
+  "story.result.firstClear": "初回クリア",
   "story.result.xp": "+{n} XP",
   "story.result.again": "もう一回",
   "story.result.leave": "やめる",
@@ -105,8 +107,8 @@ const lines: Lines<typeof story> = {
   "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
   "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
-  "story.goal.feat.prismatail": "8秒以内にシールドを砕くのを3回",
-  "story.goal.feat.emberwing": "離陸から20秒以内にLumiwickを落とすのを3回",
+  "story.goal.feat.prismatail": "シールドを8秒以内に砕く（3回）",
+  "story.goal.feat.emberwing": "飛んだLumiwickを20秒以内に落とす（3回）",
   "story.goal.feat.storm-twins": "双子を2秒以内に続けて倒す",
   "story.goal.firstTry": "キーパーの最後の大技を一発でクリア",
   "story.goal.answer.bubbles": "隊長の泡を{n}回割る",
@@ -135,34 +137,5 @@ const lines: Lines<typeof story> = {
   "story.goal.bumpBack": "頭突きされたら0.5秒以内にこつんと返す",
   "story.goal.landsUnder": "{s}秒以内にその子の頭突きを受けてあげる",
   "story.goal.championOf": "{names}で勝つ",
-
-  // Knockout finishes.
-  "shop.preview.kind.knockout": "KO演出",
-  "shop.reward.woolly-boulder-finish": "もふもふ岩",
-  "shop.reward.woolly-boulder-finish.text":
-    "KOすると、もふもふの岩が降ってくる。ほとんど毛なのに、Cragmuffは山だと言い張る",
-  "shop.reward.royal-bubble-finish": "ロイヤルバブル",
-  "shop.reward.royal-bubble-finish.text":
-    "KOすると、王の命令で泡が相手を持ち上げて、ぽんっと割れる。Tidelotlいわくパレード",
-  "shop.reward.copycat-splat-finish": "ニセネコべちゃっ",
-  "shop.reward.copycat-splat-finish.text":
-    "KOすると、インクのニセネコが3匹出てきてキメポーズ。Inkpurrいわく、本物はいないらしい",
-  "shop.reward.nap-time-finish": "おひるねタイム",
-  "shop.reward.nap-time-finish.text":
-    "KOすると、クッションとおふとんと小さないびき付き。Snoozakuいわく、自分へのごほうび",
-  "shop.reward.curtain-call-finish": "カーテンコール",
-  "shop.reward.curtain-call-finish.text":
-    "KOすると、虹とスポットライトとバラが届く。Prismellいわく、退場にも拍手を",
-  "shop.reward.lights-out-finish": "消灯です",
-  "shop.reward.lights-out-finish.text":
-    "KOすると、小さなランタンがろうそくみたいにフーッと消す。Lumiwickいわく、願いごとをどうぞ",
-  "shop.reward.bad-hair-day-finish": "爆発ヘア",
-  "shop.reward.bad-hair-day-finish.text":
-    "KOすると、双子が新しい髪型にしてくれる。お代は無料、ちょっとビリビリするだけ",
-  "fighters.slot.knockout": "KO",
-  "fighters.slot.none.knockout": "KO演出なし",
-  "fighters.wardrobe.emptyStory":
-    "ストーリーモードで手に入る。章の星を全部集めると、その章のキーパーのKO演出がもらえる。",
-  "results.slot.knockout": "KO演出",
 };
 export default lines;

@@ -21,7 +21,6 @@
  * for the ally rule (packages/shared/src/story/allies.ts) in this run, and
  * STORY_KEEPER_OVERRIDE (e.g. {"health":1.5,"encoreHealth":2}) for the
  * Keeper stage's, a Keeper's own numbers too (server story/keepers/);
- * STORY_ESCORT_OVERRIDE (e.g. {"fawnfare":{"health":200}}) for who is guarded;
  * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
  * {"c1-t3":{"foes":[…]}}) tries other rows for a stage; and
  * STORY_DREAM_ERRORS (JSON, {"errs":0.1,"reads":2.5}) has the player's bot
@@ -34,7 +33,6 @@ import {
   STORY_ALLY,
   STORY_KEEPER,
 } from "../../packages/shared/src/story/allies.ts";
-import { STORY_ESCORTS } from "../../packages/shared/src/story/escort.ts";
 import { STORY_KEEPERS } from "../../apps/server/src/story/keepers/keepers.ts";
 import { storyRoomPlan } from "../../packages/shared/src/story/room-plan.ts";
 import { BotBrain, type BotLevel } from "../../apps/server/src/bot.ts";
@@ -69,12 +67,6 @@ for (const keeper of Object.values(STORY_KEEPERS)) {
     };
   keeper.encoreDamage = keeperRow.encoreDamage ?? keeper.encoreDamage;
 }
-const escorts = JSON.parse(process.env.STORY_ESCORT_OVERRIDE ?? "{}") as Record<
-  string,
-  object
->;
-for (const [id, row] of Object.entries(STORY_ESCORTS))
-  Object.assign(row, escorts[id]);
 const dreamErrors = JSON.parse(
   process.env.STORY_DREAM_ERRORS ?? "null",
 ) as DreamErrors | null;

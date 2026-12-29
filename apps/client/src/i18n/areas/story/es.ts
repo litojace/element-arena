@@ -37,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "Queda {n} Eco",
   "story.hud.echoes.other": "Quedan {n} Ecos",
   "story.hud.beat": "¡Vence a todos los Ecos!",
+  "story.hud.escort.mortar": "¡Protege el mortero!",
+  "story.hud.escort.fawnfare": "¡Que no le pase nada!",
   "story.brief.label": "Info de la etapa",
   "story.brief.waves.one":
     "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
@@ -46,12 +48,13 @@ const lines: Lines<typeof story> = {
   "story.rule.glass": "Cada golpe duele un 50% más.",
   "story.rule.orbs": "Caen el doble de orbes.",
   "story.rule.crown":
-    "Quédate a solas en el círculo central para ganar la ronda.",
-  "story.rule.random": "Luchador sorpresa cada ronda.",
+    "Quédate sin rivales en el círculo central para ganar la ronda.",
+  "story.rule.random": "¡Sorpresa! Un luchador al azar cada ronda.",
   "story.rule.speed": "Todo el mundo corre mucho más.",
-  "story.rule.giants": "Todos enormes, pero pegan igual.",
+  "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
   "story.rule.rush": "Recoge gemas y llévalas a casa.",
-  "story.rule.crown-chase": "Solo tú en el círculo móvil, y ganas.",
+  "story.rule.crown-chase":
+    "Quédate sin rivales en el círculo móvil para ganar la ronda.",
   "story.rule.meteor-mayhem":
     "Llueven estrellas. ¡Esquiva los círculos marcados!",
   "story.rule.ultimate-overload": "La definitiva carga 4 veces más rápido.",
@@ -67,7 +70,7 @@ const lines: Lines<typeof story> = {
   "story.result.saved": "Estrellas guardadas.",
   "story.result.lostNote": "No pierdes nada. Inténtalo cuando quieras.",
   "story.result.unavailable":
-    "Esta vez no se pudieron guardar tus estrellas. Gánala otra vez para quedártelas.",
+    "Esta vez no se pudieron guardar tus estrellas. Gana la etapa otra vez para tenerlas.",
   "story.result.new": "Nuevo",
   "story.result.time": "Tiempo {time}",
   "story.result.firstClear": "Primera vez",
@@ -81,7 +84,7 @@ const lines: Lines<typeof story> = {
   "story.goal.eachWaveUnder": "Limpia cada oleada en menos de {s} s",
   "story.goal.noDown": "No caigas nunca",
   "story.goal.teamNoDown": "Que nadie de tu lado caiga",
-  "story.goal.allyNoDown": "Que {names} no caiga",
+  "story.goal.allyNoDown": "Mantén en pie a {names}",
   "story.goal.everyRound": "Gana todas las rondas",
   "story.goal.roundAbove": "Gana una ronda con más del {pct}% de vida",
   "story.goal.roundFromBelow": "Gana una ronda tras bajar del {pct}% de vida",
@@ -111,7 +114,7 @@ const lines: Lines<typeof story> = {
     "Resuelve un sueño sin runas equivocadas ni tiempos agotados",
   "story.goal.feat.prismatail": "Rompe el escudo en menos de 8 s, 3 veces",
   "story.goal.feat.emberwing":
-    "Derriba a Lumiwick a menos de 20 s de despegar, 3 veces",
+    "Derriba a Lumiwick en los 20 s tras su despegue, 3 veces",
   "story.goal.feat.storm-twins":
     "Vence a los dos gemelos con 2 s de diferencia como mucho",
   "story.goal.firstTry": "Supera el último truco del Guardián a la primera",
@@ -142,34 +145,5 @@ const lines: Lines<typeof story> = {
   "story.goal.bumpBack": "Devuelve el topetazo antes de medio segundo",
   "story.goal.landsUnder": "Recibe su topetazo en menos de {s}\u00a0s",
   "story.goal.championOf": "Gana con {names}",
-
-  // Knockout finishes.
-  "shop.preview.kind.knockout": "Remate KO",
-  "shop.reward.woolly-boulder-finish": "Roca Lanuda",
-  "shop.reward.woolly-boulder-finish.text":
-    "Deja KO a alguien y le cae una roca lanuda. Es casi todo pelusa, pero Cragmuff jura que es una montaña",
-  "shop.reward.royal-bubble-finish": "Burbuja Real",
-  "shop.reward.royal-bubble-finish.text":
-    "Deja KO a alguien y una burbuja lo eleva por orden real, y luego hace pop. Tidelotl lo llama desfile",
-  "shop.reward.copycat-splat-finish": "Copias al Splat",
-  "shop.reward.copycat-splat-finish.text":
-    "Deja KO a alguien y salen tres gatitos de tinta a posar. Inkpurr jura que ninguno es el de verdad",
-  "shop.reward.nap-time-finish": "Hora de la Siesta",
-  "shop.reward.nap-time-finish.text":
-    "Deja KO a alguien y le tocan un cojín, una mantita y un ronquidito. Snoozaku lo llama autocuidado",
-  "shop.reward.curtain-call-finish": "Baja el Telón",
-  "shop.reward.curtain-call-finish.text":
-    "Deja KO a alguien y recibe un arcoíris, un foco y rosas. Prismell dice que toda salida merece aplausos",
-  "shop.reward.lights-out-finish": "Luces Fuera",
-  "shop.reward.lights-out-finish.text":
-    "Deja KO a alguien y un farolito lo apaga como una vela. Lumiwick dice que pidas un deseo",
-  "shop.reward.bad-hair-day-finish": "Pelos de Punta",
-  "shop.reward.bad-hair-day-finish.text":
-    "Deja KO a alguien y los gemelos le hacen un peinado nuevo. Es gratis, solo da un poquito de corriente",
-  "fighters.slot.knockout": "Remate",
-  "fighters.slot.none.knockout": "Sin remate",
-  "fighters.wardrobe.emptyStory":
-    "Gánalo en el modo Historia: con todas las estrellas de un capítulo llega el remate de su Guardián.",
-  "results.slot.knockout": "Remate KO",
 };
 export default lines;

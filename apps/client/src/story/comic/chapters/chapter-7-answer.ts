@@ -193,7 +193,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 33, bottom: 17.5, height: 24 },
+              spot: { x: 25, bottom: 17.5, height: 24 },
             },
             {
               who: "coilemur",

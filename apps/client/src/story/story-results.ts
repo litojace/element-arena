@@ -15,6 +15,7 @@
  * comes in its own message (`story-result`, story-finish.ts): kept here by
  * room (noteStoryResult) until the next room's.
  */
+import { noteWon } from "./notes/prize";
 import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
 import type { RaidState } from "../../../../packages/shared/src/raid";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
@@ -52,6 +53,7 @@ import { lowGraphics } from "../graphics-quality";
 import { noteStageWon } from "./finished-chapters";
 import { keeperHolding } from "./keeper-phase";
 import type { CueId } from "../sfx-recipes";
+import { friendUpsMarkup } from "./friend-ups";
 import { goalText } from "./story-goal-words";
 import {
   animateStarReveal,
@@ -187,23 +189,29 @@ function payParts(p: StoryPayout) {
   ].filter(Boolean);
 }
 
-const isChest = (p: StoryPayout) => p.ref.startsWith("chest:");
 /** A chest's stars, from its payout's ref (rewards.ts chestRef). */
 const chestStars = (ref: string) => Number(ref.split(":")[2]);
 
 /**
  * What this win paid: the first clear, then each star chest it opened on
  * its own card (its moment: chest-reveal.ts), the chest drawn ready and
- * open, one over the other.
+ * open, one over the other; then `friends`, the friendships it raised.
  */
-function payMarkup(paid: readonly StoryPayout[], chapter?: StoryChapter) {
+function payMarkup(
+  paid: readonly StoryPayout[],
+  friends: string,
+  chapter?: StoryChapter,
+) {
   const first = paid.filter((p) => p.ref.startsWith("stage:"));
-  const firstParts = first.flatMap(payParts);
+  const firstParts = [
+    ...first.flatMap(payParts),
+    ...first.map((p) => noteWon(p.ref.slice("stage:".length))),
+  ].filter(Boolean);
   const head = firstParts.length
     ? `<section class="story-pay"><h3 class="story-pay-head">${esc(t("story.result.firstClear"))}</h3><p class="story-pay-row">${firstParts.join("")}</p></section>`
     : "";
   const chests = paid
-    .filter(isChest)
+    .filter((p) => p.ref.startsWith("chest:"))
     .map((p) => {
       const stars = chestStars(p.ref);
       const art = (state: ChestState) =>
@@ -211,18 +219,8 @@ function payMarkup(paid: readonly StoryPayout[], chapter?: StoryChapter) {
       return `<section class="story-pay is-chest"><span class="story-chest">${art("ready")}${art("open")}</span><h3 class="story-pay-head">${esc(t("storymap.chest.opening", { n: stars }))}</h3><p class="story-pay-row">${payParts(p).join("")}</p></section>`;
     })
     .join("");
-  return head || chests ? `<div class="story-pays">${head}${chests}</div>` : "";
-}
-
-/**
- * The line a stage ends on in place of "Stage clear!": a Keeper's phase's
- * ("Cragmuff sits down."), a floor game's ("Tussle: a draw."). Only a known
- * story line (our own words): the title is markup.
- */
-function ownEndLine(raid: RaidState | undefined, kind?: StoryStageKind) {
-  const said = raid?.message ?? "";
-  const ends = keeperHolding(raid) || (kind && floorGameOf(kind));
-  return ends && storyLineKey(said) ? storyLine(said) : "";
+  const all = head + chests + friends;
+  return all ? `<div class="story-pays">${all}</div>` : "";
 }
 
 /**
@@ -239,6 +237,17 @@ function resultActions(won: boolean) {
     ? onward + again("secondary btn-secondary")
     : again("primary btn-primary") + leave;
   return `<div class="result-actions">${buttons}</div>`;
+}
+
+/**
+ * The line a stage ends on in place of "Stage clear!": a Keeper's phase's
+ * ("Cragmuff sits down."), a floor game's ("Tussle: a draw."). Only a known
+ * story line (our own words): the title is markup.
+ */
+function ownEndLine(raid: RaidState | undefined, kind?: StoryStageKind) {
+  const said = raid?.message ?? "";
+  const ends = keeperHolding(raid) || (kind && floorGameOf(kind));
+  return ends && storyLineKey(said) ? storyLine(said) : "";
 }
 
 /** The sheet's markup (pure: the same facts give the same markup). */
@@ -284,7 +293,7 @@ export function storyResultsMarkup(
     : "";
   const seconds = result?.seconds ?? (raid ? raid.elapsed : state.time);
   const time = `<p class="story-time">${esc(t("story.result.time", { time: clock(seconds) }))}</p>`;
-  // After a loss: a note, or what a friend said as the stage was lost.
+  // After a loss, a note, or what a friend said as the stage was lost.
   const lostTo = escortLostLine(raid?.message);
   const note = won
     ? ""
@@ -300,8 +309,10 @@ export function storyResultsMarkup(
       : result?.status === "unavailable"
         ? `<p class="story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`
         : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
-  const pay = payMarkup(result?.recorded?.paid ?? [], found?.chapter);
-  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}${save}</div><div class="story-col">${time}${pay}${note}</div></div></div></div><div class="panel-actions">${resultActions(won)}</div></div>`;
+  const paid = result?.recorded?.paid ?? [];
+  const friends = friendUpsMarkup(paid);
+  const pay = payMarkup(paid, friends, found?.chapter);
+  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols${friends ? " has-friends" : ""}"><div class="story-col">${stars}${goals}${save}</div><div class="story-col">${time}${pay}${note}</div></div></div></div><div class="panel-actions">${resultActions(won)}</div></div>`;
 }
 
 /** What the sheet's buttons do, handed over once by main.ts. */

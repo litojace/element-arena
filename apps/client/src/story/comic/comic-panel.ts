@@ -14,7 +14,7 @@
  */
 import { noteTone } from "../octave/note-colours";
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, hasOwnShadow, isFaceless } from "./cast";
+import { crownOf, faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
@@ -30,10 +30,10 @@ import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
-import { layOver, washOf } from "./figure-wash";
 import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
 import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
+import { layOver, washOf } from "./figure-wash";
 import {
   el,
   fadeStill,
@@ -103,16 +103,10 @@ function shadows(
         }),
       );
     shade.dataset.who = a.who;
+    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
     if (stand.up) shade.dataset.on = a.on;
     if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
     // (On a thing that bobs, it bobs too: a stone in the sky.)
-    if (stand.up && a.afloat)
-      setAfloat(shade, { height: parseFloat(shade.style.height) });
-    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
-    if (a.dashOff) leaveAt(shade, a.dashOff.at);
-    if (stand.up) shade.dataset.on = a.on;
-    if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
-    // (On a thing that bobs, it bobs too.)
     if (stand.up && a.afloat)
       setAfloat(shade, { height: parseFloat(shade.style.height) });
     // (Its live figure takes it along as it goes: comic-rig-game.ts.)
@@ -134,7 +128,6 @@ function layWash(figure: HTMLCanvasElement, a: ComicActor) {
 
 function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
-  if (!painted) return [];
   const out: HTMLElement[] = [];
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot, {
@@ -145,11 +138,12 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (place.light === "lanterns" && !a.silhouette)
       lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;
-    if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
-    if (a.afloat) setAfloat(figure, a.spot);
     figure.dataset.actor = String(index);
+    if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
+    const crown = crownOf(a);
+    if (crown) figure.dataset.crown = JSON.stringify(crown);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     // (Not the real one: a bubble's tail goes to that one first.)
     if (a.echo || a.copy) figure.dataset.echo = "";
@@ -157,7 +151,6 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
-    if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     figure.classList.toggle("is-faded", !!a.faded);
     if (a.haze !== undefined) {
@@ -169,6 +162,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     // (Its picture's lowest part is its shadow, not its feet.)
     if (a.light && hasOwnShadow(a.who))
       figure.dataset.feet = String(feetShare(painted));
+    if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.style.opacity = String(stillAlpha(a));
     if (a.leaves?.inStills)
       fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));

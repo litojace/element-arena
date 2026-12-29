@@ -2,6 +2,7 @@ import { expect, test, type Browser } from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { FINALE_COMICS } from "../helpers/finale-comics";
 import { storyWonBut } from "../helpers/story-won";
+import { closeContexts } from "./close-context";
 import { settle, snap } from "./helpers";
 import { openStoryMap, pickStop } from "./story-trail-open";
 import { layoutProblems } from "./ui-measure";
@@ -12,6 +13,8 @@ import { layoutProblems } from "./ui-measure";
  * titles.
  */
 const LAST = "finale-t5";
+
+test.afterEach(({ browser }) => closeContexts(browser));
 
 async function openMap(browser: Browser, lang: Locale, left?: string) {
   const page = await browser.newPage({
@@ -113,7 +116,8 @@ for (const { id: lang } of LOCALES)
     await expect(page.locator(".wm-book-page > .wm-card-title")).toHaveText(
       words["story.finale.title"],
     );
-    await expect(page.locator(".wm-stamp.is-gold")).toHaveText(
+    // Won, but not every star: in its own colour.
+    await expect(page.locator(".wm-stamp.is-earned")).toHaveText(
       words["storymap.note.1"],
     );
     await expect(page.locator(".wm-comics li > span")).toHaveText(

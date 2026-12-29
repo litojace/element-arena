@@ -32,13 +32,17 @@ const flyWithMe: ComicPanel = {
     to: { x: 2, y: 0, zoom: 1.08 },
     ms: 6000,
   },
-  actors: [{ ...LUMOTH, mood: "dizzy", stars: true }, YOU],
+  // (Three lines need the middle: YOU stand well off it, or one is over you.)
+  actors: [
+    { ...LUMOTH, mood: "dizzy", stars: true },
+    { ...YOU, spot: { x: 83, bottom: 14, height: 38 } },
+  ],
   bubbles: [
     {
       who: "lumoth",
       line: "story.ch5.dojo.flyWithMe",
-      left: 36,
-      right: 8,
+      left: 24,
+      right: 34,
       top: 3,
       at: 700,
     },
@@ -46,7 +50,7 @@ const flyWithMe: ComicPanel = {
       who: "lumoth",
       line: "story.ch5.dojo.wontTurnDown",
       left: 38,
-      right: 8,
+      right: 24,
       top: 17,
       at: 2700,
     },
@@ -54,7 +58,7 @@ const flyWithMe: ComicPanel = {
       who: "lumoth",
       line: "story.ch5.dojo.palms",
       left: 40,
-      right: 20,
+      right: 26,
       top: 31,
       at: 4400,
     },

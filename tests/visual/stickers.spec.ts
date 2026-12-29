@@ -29,6 +29,7 @@ import {
 } from "./sticker-page";
 import { expectMarksWhole } from "./marks-cut";
 import { snapStill } from "./still-snap";
+import { comicsRead } from "./story-comics-read";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // Story mode's comic stickers (docs/story-stickers.md): the row in a
@@ -438,6 +439,8 @@ for (const size of [SIZES[1], SIZES[3], SIZES[4]])
   }, info) => {
     const { context, page } = await opened(browser, size, []);
     try {
+      // (One not read yet opens by itself, over a chest tapped late.)
+      await comicsRead(page);
       await page.addInitScript(
         (state) => {
           (window as any).__story = state;

@@ -27,7 +27,6 @@ import {
   CUE_SOUNDS,
   SoundLibrary,
   SOUND_FILES,
-  type FinishSoundId,
   type SoundId,
 } from "./sounds/sound-files";
 import type { CueId } from "./sfx-recipes";
@@ -42,6 +41,7 @@ import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { HazardAudio } from "./game-audio/hazard-audio";
 import { MatchAudio } from "./game-audio/match-audio";
+import { FishingAudio } from "./game-audio/fishing-audio";
 import { PitchAudio } from "./game-audio/pitch-audio";
 import { RaidAudio } from "./game-audio/raid-audio";
 import {
@@ -52,7 +52,6 @@ import {
   type SoundCall,
   type SoundView,
 } from "./battle-sounds";
-import { finishCall } from "./sounds/knockout-sounds";
 // The soundtrack's recordings (music-files.ts), quiet until one is decoded,
 // and synthesized combat effects (sfx-recipes.ts).
 /**
@@ -134,7 +133,7 @@ const SFX_VOICES = 14;
 const SFX_VOICES_SKILLS = 12;
 const SFX_VOICES_OTHERS = 9;
 /** What must be heard is never held down; a skill says its own lane. */
-export const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
+const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
   call.lane ?? (call.priority === 3 ? "alerts" : "small");
 
 export class AudioManager {
@@ -175,6 +174,8 @@ export class AudioManager {
   private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
   /** Orb Ball on the Plaza (plaza/orb-ball.ts says what the ball does). */
   readonly pitch = new PitchAudio(this.game);
+  /** Your fishing on the Plaza (plaza/plaza-fishing.ts `moment`). */
+  readonly fishing = new FishingAudio(this.game, () => this.audible());
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
@@ -371,6 +372,13 @@ export class AudioManager {
     this.cued?.end();
     this.cued = undefined;
   }
+  /** Out of a scene, or onto a new context: nothing of it goes on. */
+  private quietScene() {
+    this.skills.quiet();
+    this.raid.quiet();
+    for (const heard of this.moments) heard.quiet();
+    this.fishing.quiet();
+  }
   /** A PvP match reached its result: its song's turn is over. */
   private pvpEnded = false;
   setTheme(theme: MusicTheme) {
@@ -379,9 +387,7 @@ export class AudioManager {
     // in a fight: nothing is fetched there).
     if (theme === "lobby") {
       this.tracks.retryFailed();
-      this.skills.quiet();
-      this.raid.quiet();
-      for (const heard of this.moments) heard.quiet();
+      this.quietScene();
       // The last boss's sounds go.
       if (this.context && this.effects > 0) void this.game.want(this.context);
     }
@@ -562,9 +568,7 @@ export class AudioManager {
   private rebuild() {
     const old = this.context;
     clearTimeout(this.aliveCheck);
-    this.skills.quiet();
-    this.raid.quiet();
-    for (const heard of this.moments) heard.quiet();
+    this.quietScene();
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
     this.mix = undefined;
@@ -884,15 +888,6 @@ export class AudioManager {
     this.skills.observe(snapshot, me);
     this.raid.observe(snapshot, me);
     for (const heard of this.moments) heard.observe(snapshot, me);
-  }
-  /** A knockout finish's sound, where it plays (battle/knockout-finish.ts). */
-  finish(
-    sound: FinishSoundId,
-    spot: { x: number; y: number },
-    view: SoundView,
-    small: boolean,
-  ) {
-    this.sfx(finishCall(sound, spot, view, small), sound);
   }
   private countdownSecond = 0;
   /** A tick on each second of the countdown, and "Fight" when it ends. */

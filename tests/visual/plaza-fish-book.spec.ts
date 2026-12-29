@@ -379,6 +379,34 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as const)
     }
   });
 
+// The hidden card keeps its last fish in the page. When two drawings of a
+// fish shared their ids, the book's took the hidden one's gradients and lost
+// its colors.
+test("the fish just caught keeps its colors in the book", async ({
+  page,
+}, info) => {
+  const errors = await atPlaza(page, SIZES[0]);
+  const fish = PLAZA_FISH.find((f) => BOOK[f.id])!;
+  await catchWithPrize(page, fish.id, false, PRIZES[0][3]);
+  await expect(page.locator("#pz-catch")).toBeHidden({ timeout: 10_000 });
+  await openBook(page);
+  await settle(page);
+  const ids = await page.evaluate(
+    (id) =>
+      [...document.querySelectorAll(`[id^="pzf-${id}-"]`)].map((el) => el.id),
+    fish.id,
+  );
+  // Both drawings are there, and share no id.
+  await expect(page.locator("#pz-catch svg").first()).toBeAttached();
+  await expect(
+    page.locator(`#pz-fishbook-list [data-fish="${fish.id}"] svg`),
+  ).toBeVisible();
+  expect(ids.length).toBeGreaterThan(0);
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  await snap(page, info, "book-after-a-catch");
+  expect(errors).toEqual([]);
+});
+
 // Every fish is whole in its picture: no fin, foot or outline on the edge
 // (Teapot Hermit's feet were cut flat, 26 Dec). In colour and as a shadow.
 test("no fish is cut at its picture's edge", async ({ page }) => {

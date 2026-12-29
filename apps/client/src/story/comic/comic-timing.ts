@@ -121,7 +121,6 @@ export function motionEnds(panel: ComicPanel) {
       a.walkIn && { at: 0, ...a.walkIn },
       a.rise,
       a.fall,
-      a.dashOff,
       a.comes,
       a.leaves,
       a.looms,
@@ -558,15 +557,7 @@ export function actorFrame(
     const high = (100 - a.spot.bottom) * (1 - k * k);
     frame.dy -= high / a.spot.height;
     frame.aloft += high;
-    if (ms < a.fall.at) frame.alpha = 0;
-  }
-  if (a.dashOff && ms >= a.dashOff.at) {
-    const k = Math.min(1, (ms - a.dashOff.at) / a.dashOff.ms);
-    frame.dx += (a.dashOff.to / 100) * k * k;
-    frame.held = "run";
-    frame.speed = DASH_SPEED;
-    // Whole until it is well away, then thinner and thinner.
-    frame.alpha *= Math.min(1, 3 * (1 - k));
+    frame.alpha = ms < a.fall.at ? 0 : 1;
   }
   if (a.pounds) {
     const { up } = poundAt(a, ms);
@@ -574,7 +565,7 @@ export function actorFrame(
     frame.aloft += up * a.spot.height;
   }
   if (a.blinkOff)
-    frame.alpha *= Math.max(
+    frame.alpha = Math.max(
       0,
       1 - Math.max(0, ms - a.blinkOff.at) / BLINK_FADE_MS,
     );

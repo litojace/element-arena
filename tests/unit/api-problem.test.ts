@@ -135,9 +135,13 @@ describe("no words about the database for players", () => {
     for (const file of readdirSync(src, { recursive: true }).map(String)) {
       // The owner's admin tools may name a migration.
       if (!file.endsWith(".ts") || /(^|\/)admin/.test(file)) continue;
+      const code = readFileSync(join(src, file), "utf8");
+      // Parsing every file took a slow runner most of the test's ten
+      // seconds, and longer with each new one: only these can have one.
+      if (!TECHNICAL.test(code)) continue;
       const source = ts.createSourceFile(
         file,
-        readFileSync(join(src, file), "utf8"),
+        code,
         ts.ScriptTarget.Latest,
         true,
       );

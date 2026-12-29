@@ -349,7 +349,7 @@ export const shop = {
   "shop.skin.lumoth-rainy-day": "Dewdrop",
   "shop.skin.mystowl-rainy-day": "Storm Watcher",
   "shop.skin.terradon-rainy-day": "Lily Pad",
-  "shop.skin.duskveil-rainy-day": "Grey Skies",
+  "shop.skin.duskveil-rainy-day": "Gray Skies",
   "shop.skin.coilemur-rainy-day": "Puddle Skipper",
   "shop.skin.pyranda-rainy-day": "Rubber Ducky",
   "shop.skin.glacelle-rainy-day": "Mizzle",
@@ -783,7 +783,7 @@ export const shop = {
   "shop.skin.wombolder-mushroom-hollow": "Mushroom Hollow",
   "shop.skin.wombolder-mushroom-hollow.text":
     "A spotted toadstool cap; dashing drops leaves",
-  "shop.skin.wombolder-snowplough": "Snowplough",
+  "shop.skin.wombolder-snowplough": "Snowplow",
   "shop.skin.wombolder-snowplough.text":
     "Frosted fur and a pom-pom hat; dashing kicks up snow",
   "shop.skin.wombolder-gold-rush": "Gold Rush",
@@ -1315,13 +1315,6 @@ export const shop = {
   "shop.reward.trails-end-entrance": "Trail's End entrance",
   "shop.reward.trails-end-entrance.text":
     "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
-  "shop.title.eighth-note": "Eighth Note",
-  "shop.reward.eighth-note-aura": "Eighth Note aura",
-  "shop.reward.eighth-note-aura.text":
-    "A wreath of root where seven buds sing up the scale, and the eighth note has sprouted a leaf. Finish the story, and it grows round you",
-  "shop.reward.octave-entrance": "Octave entrance",
-  "shop.reward.octave-entrance.text":
-    "Eight tree stumps rise like stairs, a seed hops up them note by note, and the last one sprouts. Finish the story, and it plays you in",
   // Won with friends (docs/party-wins.md).
   "shop.reward.besties-frame": "Besties frame",
   "shop.reward.besties-frame.text":
@@ -1334,6 +1327,13 @@ export const shop = {
   "shop.title.partners-in-climb": "Partners in Climb",
   "shop.title.dream-team": "Dream Team",
   "shop.title.inseparable": "Inseparable",
+  "shop.title.eighth-note": "Eighth Note",
+  "shop.reward.eighth-note-aura": "Eighth Note aura",
+  "shop.reward.eighth-note-aura.text":
+    "A wreath of root where seven buds sing up the scale, and the eighth note has sprouted a leaf. Finish the story, and it grows round you",
+  "shop.reward.octave-entrance": "Octave entrance",
+  "shop.reward.octave-entrance.text":
+    "Eight tree stumps rise like stairs, a seed hops up them note by note, and the last one sprouts. Finish the story, and it plays you in",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

@@ -171,6 +171,9 @@ export interface Figure extends PlazaViewState, Wearer {
   tagAlpha?: number;
   tagCovered?: boolean;
   tagAt?: number;
+  /** The plate's size, name and title together (plaza-name-plates.ts). */
+  plateHalf?: number;
+  plateTall?: number;
   /** The speech bubble: the emote it was laid out for, its lines, width. */
   bubbleFor?: string | null;
   bubbleLines?: string[];

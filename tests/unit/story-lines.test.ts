@@ -126,7 +126,7 @@ describe("a story room's names", () => {
     localizeStoryNames(s);
     expect(s.players.map((p) => [p.name, p.title])).toEqual([
       ["Tester", undefined],
-      ["Wombolder", "Đồng minh"],
+      ["Wombolder", "Đồng đội"],
       ["Echo Pangrove", "AI · Easy"],
       ["Echo Cindrake", undefined],
     ]);

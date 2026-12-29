@@ -1250,13 +1250,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小道の果て登場",
   "shop.reward.trails-end-entrance.text":
     "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷のスターを全部集めた証",
-  "shop.title.eighth-note": "八つ目の音",
-  "shop.reward.eighth-note-aura": "八つ目の音オーラ",
-  "shop.reward.eighth-note-aura.text":
-    "根っこの輪で七つのつぼみが音階を歌い、八つ目の音には葉っぱがぴょこん。ストーリーをクリアすると足もとに育つよ",
-  "shop.reward.octave-entrance": "オクターブ登場",
-  "shop.reward.octave-entrance.text":
-    "八つの切り株が階段みたいにせり上がり、種が一音ずつ跳ねて、最後のひとつで芽を出す。ストーリーをクリアすると、音楽つきで登場できるよ",
   // Won with friends (docs/party-wins.md).
   "shop.reward.besties-frame": "親友フレーム",
   "shop.reward.besties-frame.text":
@@ -1269,6 +1262,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登頂パートナー",
   "shop.title.dream-team": "ドリームチーム",
   "shop.title.inseparable": "いつもいっしょ",
+  "shop.title.eighth-note": "八つ目の音",
+  "shop.reward.eighth-note-aura": "八つ目の音オーラ",
+  "shop.reward.eighth-note-aura.text":
+    "根っこの輪で七つのつぼみが音階を歌い、八つ目の音には葉っぱがぴょこん。ストーリーをクリアすると足もとに育つよ",
+  "shop.reward.octave-entrance": "オクターブ登場",
+  "shop.reward.octave-entrance.text":
+    "八つの切り株が階段みたいにせり上がり、種が一音ずつ跳ねて、最後のひとつで芽を出す。ストーリーをクリアすると、音楽つきで登場できるよ",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",

@@ -10,12 +10,19 @@ import {
   storyStage,
 } from "../../packages/shared/src/story/catalog";
 import {
+  FRIENDSHIP_REWARDS,
+  FRIEND_LEVELS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
+import {
   chestRef,
   payoutOf,
   stageRef,
 } from "../../packages/shared/src/story/rewards";
 import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
+import { FINALE_T5 } from "../../packages/shared/src/story/chapters/finale";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
+import { rememberDelays } from "./asked-delays";
 import { expectNoFontFallback } from "./font-fallback";
 import {
   exposeBattleGame,
@@ -25,7 +32,6 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { FOUR_PRIZES } from "./story-four-prizes";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
@@ -45,6 +51,9 @@ const SIZES = [
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 
+/** The most any first clear gives: a title, three items and a note. */
+const FINALE_PAY = payoutOf(stageRef(FINALE_T5.id), FINALE_T5.firstClear);
+
 /** The sheet's words, by language, from the game's own. */
 const WORDS = { es: { ...es, ...esMap }, vi: { ...vi, ...viMap } };
 
@@ -58,6 +67,7 @@ async function openStage(
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__storyResultsGame");
+  await rememberDelays(page);
   const errors = await openHub(page);
   await page.evaluate(
     ({ stageId, mode }) => {
@@ -242,7 +252,7 @@ for (const lang of ["es", "vi"] as const)
       expect(look.sameSize).toBe(true);
       expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
       // The goals read on the ink sheet (WCAG AA for their size), met and
-      // not; the stars won come in on their own beat, 150 ms apart.
+      // not; the stars won come in on their own beats.
       const board = await page.evaluate(() => {
         const rgb = (css: string) => {
           const c = document.createElement("canvas").getContext("2d")!;
@@ -270,14 +280,8 @@ for (const lang of ["es", "vi"] as const)
             return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           }),
           delays: Array.from(
-            sheet.querySelectorAll(".story-stars .is-lit"),
-          ).map(
-            (s) =>
-              s
-                .querySelector(".story-star-won")!
-                .getAnimations()[0]
-                ?.effect?.getTiming().delay,
-          ),
+            sheet.querySelectorAll(".story-stars .is-lit .story-star-won"),
+          ).map((star) => (window as any).__askedDelays.get(star)),
         };
       });
       for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
@@ -329,7 +333,7 @@ for (const lang of ["es", "vi"] as const)
           added: 0b011,
           encore: false,
           paid: [
-            payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+            FINALE_PAY,
             payoutOf("chest:c1:6", { coins: 60 }),
             payoutOf("chest:c1:12", { coins: 120 }),
           ],
@@ -342,18 +346,18 @@ for (const lang of ["es", "vi"] as const)
       await page.close();
     });
 
-for (const lang of ["en", "es", "vi"] as const)
+for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as const)
   for (const size of SIZES)
-    test(`four prizes on the results (${lang} at ${size.name})`, async ({
+    test(`the finale's prizes on the results (${lang} at ${size.name})`, async ({
       browser,
     }, info) => {
       const page = await browser.newPage({
         viewport: { width: size.width, height: size.height },
       });
-      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
+      const errors = await openStage(page, size, lang, FINALE_T5.id, "ffa");
       await push(page, `s.phase = "finished"; s.winner = "me";`);
       await tell(page, {
-        stageId: "c1-t2",
+        stageId: FINALE_T5.id,
         encore: false,
         status: "saved",
         stars: 0b111,
@@ -362,7 +366,7 @@ for (const lang of ["en", "es", "vi"] as const)
           stars: 0b111,
           added: 0b111,
           encore: false,
-          paid: [payoutOf(stageRef("c1-t2"), FOUR_PRIZES)],
+          paid: [FINALE_PAY],
         },
       });
       const pay = page.locator("#arena-overlay .story-pay-row");
@@ -370,7 +374,9 @@ for (const lang of ["en", "es", "vi"] as const)
       await settle(page);
       const at = await pay.evaluate((row) => {
         const box = (e: Element) => e.getBoundingClientRect();
-        const pictures = [...row.querySelectorAll("[data-cosmetic]")].map(box);
+        const pictures = [...row.querySelectorAll(".story-pay-items > *")].map(
+          box,
+        );
         const title = box(row.querySelector(".title-tag")!);
         return {
           pictures: pictures.length,
@@ -378,6 +384,9 @@ for (const lang of ["en", "es", "vi"] as const)
             .size,
           underTitle: pictures.every((p) => p.top >= title.bottom),
           underCoins: title.top >= box(row.querySelector(".ui-price")!).bottom,
+          noteUnder: pictures.every(
+            (p) => box(row.querySelector(".note-prize")!).top >= p.bottom,
+          ),
         };
       });
       expect(at).toEqual({
@@ -385,7 +394,14 @@ for (const lang of ["en", "es", "vi"] as const)
         rows: 1,
         underTitle: true,
         underCoins: true,
+        noteUnder: true,
       });
+      // All of it in sight: nothing left to scroll to.
+      expect(
+        await page
+          .locator("#arena-overlay .panel-scroll")
+          .evaluate((e) => e.scrollHeight - e.clientHeight),
+      ).toBeLessThanOrEqual(0);
       expect(
         await layoutProblems(page, {
           phone: size.phone,
@@ -765,7 +781,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const)
         added: 0b111,
         encore: false,
         paid: [
-          payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+          FINALE_PAY,
           payoutOf("chest:c1:6", { coins: 60 }),
           payoutOf("chest:c1:12", { coins: 120 }),
         ],
@@ -814,11 +830,12 @@ for (const size of SIZES)
     const card = page.locator("#arena-overlay .story-pay.is-chest");
     await expect(card).toHaveCount(1);
     // Its beat comes after all three stars' glow: every fade timed later.
-    const timing = await card.evaluate((c) =>
-      c
-        .getAnimations({ subtree: true })
-        .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
-    );
+    const timing = await card.evaluate((c) => {
+      const asked: WeakMap<Element, number> = (window as any).__askedDelays;
+      return [c, ...c.querySelectorAll("*")]
+        .filter((e) => asked.has(e))
+        .map((e) => asked.get(e)!);
+    });
     expect(timing.length).toBeGreaterThanOrEqual(4);
     expect(Math.min(...timing)).toBeGreaterThan(1500);
     await expect
@@ -860,3 +877,61 @@ for (const size of SIZES)
     expect(errors).toEqual([]);
     await page.close();
   });
+
+// A Keeper's end pays the most at once: its first clear, a title and its
+// note, with the friendships it raised under them (friend-ups.ts). At the
+// most, that is both leads' third hearts, each with its shards (one won as
+// it now, the other in an earlier chapter): the smallest phone shows the
+// row whole, in every chapter, with nothing to scroll to. (The finale ends
+// with no Keeper, but a level still owed is paid at the next win, whichever
+// stage that is: friendship.ts, friendPayoutsDue.)
+for (const lang of ["es", "vi"] as const)
+  for (const { id, finale, leads } of STORY_CHAPTERS)
+    test(`${id}'s Keeper raises its leads' friendships, in sight (${lang})`, async ({
+      browser,
+    }, info) => {
+      const [size] = SIZES;
+      const page = await browser.newPage({
+        viewport: { width: size!.width, height: size!.height },
+      });
+      const errors = await openStage(page, size!, lang, finale, "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: finale,
+        encore: false,
+        status: "saved",
+        stars: 0b011,
+        seconds: 142,
+        recorded: {
+          stars: 0b011,
+          added: 0b011,
+          encore: false,
+          paid: [
+            payoutOf(stageRef(finale), storyStage(finale)!.stage.firstClear),
+            ...leads.flatMap((lead) =>
+              FRIEND_LEVELS.map((level) =>
+                payoutOf(friendRef(lead, level), FRIENDSHIP_REWARDS[level]),
+              ),
+            ),
+          ],
+        },
+      });
+      await expect(page.locator(".friend-row li")).toHaveCount(leads.length);
+      await settle(page);
+      await snap(page, info, `story-results-friends-${id}-${lang}`);
+      const row = await page.evaluate(() => {
+        const box = (s: string) =>
+          document
+            .querySelector(`#arena-overlay .story-sheet ${s}`)!
+            .getBoundingClientRect();
+        const at = box(".friend-row"),
+          view = box(".panel-scroll");
+        return { height: at.height, under: at.bottom - view.bottom };
+      });
+      expect(row.height).toBeLessThanOrEqual(22);
+      expect(row.under).toBeLessThanOrEqual(0);
+      expect(await layoutProblems(page, { phone: true })).toEqual([]);
+      await expectMarksWhole(page, `story-results-friends-${id}-${lang}`);
+      expect(errors).toEqual([]);
+      await page.close();
+    });

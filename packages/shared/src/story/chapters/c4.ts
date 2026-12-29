@@ -16,7 +16,7 @@
  * 24-star chest's own prize joins its row once it is in the game: a row
  * never names a reward an app can't give.
  */
-import { KEEPER_KNOCKOUT, STORY_FRAMES } from "../../journey.js";
+import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
@@ -232,15 +232,21 @@ export const CHAPTER_4: StoryChapter = {
     },
     {
       stars: 12,
-      reward: { coins: 100, items: [{ id: STORY_FRAMES.c4.id, since: SINCE }] },
-    },
-    { stars: 18, reward: { coins: 140, shards: 10 } },
-    {
-      stars: 24,
       reward: {
-        coins: 200,
-        items: [{ id: KEEPER_KNOCKOUT.snoozaku.id, since: SINCE }],
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c4.id, since: SINCE }],
       },
     },
+    { stars: 18, reward: { coins: 140, shards: 10 } },
+    { stars: 24, reward: { coins: 200 } },
+  ],
+  // The leads' first hearts are the Keeper's stage; their second, the duel
+  // where each is itself, not an Echo. Auralynx's second comes with the finale.
+  friends: [
+    { champion: "astrabun", deed: 1, stage: "c4-t8" },
+    { champion: "astrabun", deed: 2, stage: "c4-t1" },
+    { champion: "mystowl", deed: 1, stage: "c4-t8" },
+    { champion: "mystowl", deed: 2, stage: "c4-t6" },
+    { champion: "auralynx", deed: 1, stage: "c4-t2" },
   ],
 };

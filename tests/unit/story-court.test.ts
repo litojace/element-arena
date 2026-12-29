@@ -47,7 +47,10 @@ describe("a story stage's own court", () => {
 
   it("shows only in its stage: the Spire's floor stays the Spire's", () => {
     expect(spireCourtView(room)).toEqual({ zone: 1, floor: 1, kind: "wave" });
-    expect(spireFloorId(spireCourtView(room, "c1-1")!)).toBe("spire-z1");
+    // A stage that borrows it is no floor: it shows no floor number.
+    const borrowed = spireCourtView(room, "c1-t3")!;
+    expect(borrowed).toMatchObject({ zone: 1, floor: 1, story: true });
+    expect(spireFloorId(borrowed)).toBe("spire-z1");
     const view = spireCourtView(room, "finale-t3")!;
     expect(view.look).toBe("roots");
     expect(spireFloorId(view)).toBe("story-roots");

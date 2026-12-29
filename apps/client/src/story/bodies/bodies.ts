@@ -16,7 +16,7 @@ const DRAWN_BY_ITS_ROOM: BodyDrawing = {
   ready: () => true,
   draw() {},
 };
-const BODIES: Record<NonNullable<Fighter["body"]>, BodyDrawing> = {
+export const BODIES: Record<NonNullable<Fighter["body"]>, BodyDrawing> = {
   fawnfare: FAWNFARE_BODY,
   mortar: MORTAR_BODY,
   // Their room draws them: Tidelotl in its bubble, and Fizz (story/octave/).

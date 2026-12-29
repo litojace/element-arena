@@ -337,7 +337,6 @@ export function effect(
   )
     kit.playImpact(this, ability, event.x, event.y, event.color, reducedMotion);
   if (event.kind === "hit" && event.target) this.feelHit(event);
-  this.finishes.note(event, state, this.feelClock);
   this.surfaceEffect(event);
   if (event.kind === "hit") {
     const body = strikes(event) ? struckBody(this.places, event) : undefined,

@@ -27,6 +27,8 @@ import spire from "../areas/spire/zh-Hans";
 import story from "../areas/story/zh-Hans";
 import party from "../areas/party/zh-Hans";
 import storymap from "../areas/storymap/zh-Hans";
+import storynotes from "../areas/storynotes/zh-Hans";
+import storyquips from "../areas/storyquips/zh-Hans";
 import storystickers from "../areas/storystickers/zh-Hans";
 
 const lines: Messages = {
@@ -53,6 +55,8 @@ const lines: Messages = {
   ...story,
   ...party,
   ...storymap,
+  ...storynotes,
+  ...storyquips,
   ...storystickers,
 };
 export default lines;

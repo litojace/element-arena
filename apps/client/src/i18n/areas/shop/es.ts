@@ -1314,13 +1314,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
     "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
-  "shop.title.eighth-note": "Octava Nota",
-  "shop.reward.eighth-note-aura": "Aura Octava Nota",
-  "shop.reward.eighth-note-aura.text":
-    "Una corona de raíz donde siete brotes cantan la escala y a la octava nota ya le salió una hoja. Termina la historia y crecerá a tu alrededor",
-  "shop.reward.octave-entrance": "Entrada Octava",
-  "shop.reward.octave-entrance.text":
-    "Ocho tocones suben como escalones, una semilla los salta nota a nota y el último echa un brote. Termina la historia y te recibirá con música",
   // Won with friends (docs/party-wins.md).
   "shop.reward.besties-frame": "Marco Mejores Amigos",
   "shop.reward.besties-frame.text":
@@ -1333,6 +1326,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "Compas de Escalada",
   "shop.title.dream-team": "Equipo de Ensueño",
   "shop.title.inseparable": "Inseparables",
+  "shop.title.eighth-note": "Octava Nota",
+  "shop.reward.eighth-note-aura": "Aura Octava Nota",
+  "shop.reward.eighth-note-aura.text":
+    "Una corona de raíz donde siete brotes cantan la escala y a la octava nota ya le salió una hoja. Termina la historia y crecerá a tu alrededor",
+  "shop.reward.octave-entrance": "Entrada Octava",
+  "shop.reward.octave-entrance.text":
+    "Ocho tocones suben como escalones, una semilla los salta nota a nota y el último echa un brote. Termina la historia y te recibirá con música",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",

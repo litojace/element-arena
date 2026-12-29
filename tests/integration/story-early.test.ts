@@ -9,6 +9,11 @@ import {
 import type { StoryStore } from "../../apps/server/src/story/store";
 import type { Account } from "../../packages/shared/src/accounts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import {
+  NO_STORY_PROGRESS,
+  progressWith,
+  type StoryProgress,
+} from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards";
 import { fakeAccounts } from "../helpers/accounts";
@@ -27,7 +32,10 @@ const PATHS = [`/api/story?content=${STORY_CONTENT}`, "/api/story/stamps"];
 const NOWHERE = { status: 404, body: { error: "Unknown API endpoint." } };
 
 /** The server as production has it: no STORY_ENABLED, nothing released. */
-async function start(story: Partial<StoryConfig> = {}) {
+async function start(
+  story: Partial<StoryConfig> = {},
+  progress: StoryProgress = NO_STORY_PROGRESS,
+) {
   const accounts = fakeAccounts();
   const receipts: StoryStageReceipt[] = [];
   const reads: string[] = [];
@@ -37,7 +45,7 @@ async function start(story: Partial<StoryConfig> = {}) {
     throw new Error(`unexpected ${name}`);
   };
   const store: StoryStore = {
-    progressOf: async () => ({ stages: [], claims: [] }),
+    progressOf: async () => progress,
     claimed: async () => [],
     async recordStage(receipt) {
       receipts.push(receipt);
@@ -135,6 +143,25 @@ describe("before the story opens to players", () => {
       /isn't open yet/,
     );
     expect(s.receipts).toHaveLength(1);
+  });
+
+  it("keeps an admin's Keepers' notes silent: the whole Plaza would hear them", async () => {
+    const [chapter] = STORY_CHAPTERS;
+    const progress = progressWith(NO_STORY_PROGRESS, {
+      stageId: chapter.finale,
+      stars: 1,
+      champion: "terradon",
+    });
+    const releases = [{ chapter: chapter.id, released: true }];
+    const notesOf = async (enabled: boolean) => {
+      const s = await start({ enabled, releases }, progress);
+      const notes = await s.story.notesOf(s.accounts.add(true).account.id);
+      await server!.close();
+      return notes;
+    };
+    expect(await notesOf(false)).toEqual([]);
+    // Once the story is open to every player, they ring.
+    expect(await notesOf(true)).toEqual(["do"]);
   });
 
   it("closes for an admin too once the constant is off", async () => {

@@ -158,10 +158,7 @@ export const FINALE_T5: StoryStage = {
   since: SINCE,
 };
 
-/**
- * The chapter these make. Its friends' second deeds (docs/story/finale.md,
- * "Build list") come with story friendship (#1552).
- */
+/** The chapter these make. */
 export const FINALE_CHAPTER: StoryChapter = {
   id: "finale",
   order: 8,
@@ -182,6 +179,13 @@ export const FINALE_CHAPTER: StoryChapter = {
     },
     { stars: 10, reward: { coins: 120 } },
     { stars: 15, reward: { coins: 200 } },
+  ],
+  // The three champions still short of a second deed: with these, all
+  // eighteen have both.
+  friends: [
+    { champion: "pangrove", deed: 2, stage: "finale-t1" },
+    { champion: "mossloth", deed: 2, stage: "finale-t2" },
+    { champion: "auralynx", deed: 2, stage: "finale-t3" },
   ],
   since: SINCE,
 };

@@ -1,3 +1,4 @@
+import type { NotesAudio } from "./notes/note-sounds";
 import type {
   QuickSaid,
   Sticker,
@@ -8,7 +9,10 @@ import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
 import { PLAZA_FISH_KNOWN } from "../../../../packages/shared/src/plaza-fish";
 import { fightPicturesReady } from "./fight/fight-pictures";
+import { guidePicturesReady } from "./fishing-guide/guide-pictures";
+import { waterPicturesReady } from "../water/water-pictures";
 import { plazaPaintReady as plazaWorldReady } from "./plaza-painted";
+import type { FishingAudio } from "../game-audio/fishing-audio";
 import type { PitchAudio } from "../game-audio/pitch-audio";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
@@ -59,6 +63,8 @@ export interface PlazaScreenOptions {
   titles?: { worn(): string | null; wear(name: string): Promise<void> };
   /** What Orb Ball sounds like (game-audio/pitch-audio.ts); none: silent. */
   pitch?: PitchAudio;
+  /** What your fishing sounds like (game-audio/fishing-audio.ts). */
+  fishing?: FishingAudio;
   /** The Plaza paid coins, XP or a shard (on the server): refresh them. */
   onCoins?(): void;
   /**
@@ -84,6 +90,9 @@ export interface PlazaScreenOptions {
   quickChat?(said: QuickSaid): void;
   /** The comic stickers for the wheel (docs/story-stickers.md). */
   stickers?(): Sticker[];
+  /** The Keepers' notes (plaza/notes/): the game's sound, and whether to
+   * ask for yours (story screens shown). */
+  notes: { audio: NotesAudio; playable: boolean };
   /** Your account, to find your own fighter for a Nearby bubble. */
   myAccountId?(): string | undefined;
   /** The server closed the Plaza (a room opened) or refused the join. */
@@ -209,9 +218,14 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     keptPainted: () => scene.keptPainted(),
   };
 }
-/** The Plaza's painted pictures and the fishing close-up's, loaded before
- * it opens (hub-worlds.ts). */
+/** The Plaza's painted pictures, the fishing close-up's, the fishing guide's
+ * and the water, loaded before it opens (hub-worlds.ts). */
 export const plazaPaintReady = () =>
-  Promise.all([plazaWorldReady(), fightPicturesReady()]).then(() => undefined);
+  Promise.all([
+    plazaWorldReady(),
+    fightPicturesReady(),
+    guidePicturesReady(),
+    waterPicturesReady(),
+  ]).then(() => undefined);
 /** The Plaza's sprite cache (released before a battle). */
 export { GFX as hubGfx } from "../hub-art/gfx";

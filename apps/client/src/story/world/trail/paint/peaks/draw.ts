@@ -38,6 +38,7 @@ import type { Stand } from "../stand";
 import { scorch } from "./embers";
 import {
   ART_BOXES,
+  BRAZIER,
   PEAKS_SHAPES,
   type ArtKind,
   type PeaksKind,
@@ -98,8 +99,9 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
   },
   chestnutTree: (c, seed) => chestnutTree(c, 210, 410, 400, seed, DUSK),
   brazier: (c, seed) => {
-    brazierShade(c, 130, 366, 350);
-    brazier(c, 130, 370, 350, seed, DUSK);
+    const { x, y, h } = BRAZIER;
+    brazierShade(c, x, y - 4, h);
+    brazier(c, x, y, h, seed, DUSK);
   },
   obsidian: (c, seed) => obsidian(c, 100, 134, 120, seed, DUSK),
 };

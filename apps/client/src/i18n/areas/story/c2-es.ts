@@ -98,7 +98,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.floods":
     "No para de inundar la playa, así que nadie puede quedarse.",
   "story.ch2.ice.alone":
-    "Y se fueron todos. Ahora Tidelotl no tiene a nadie. No es tan buen plan.",
+    "Y se fueron todos. Ahora Tidelotl no tiene a nadie. Hasta a mí me da frío.",
   "story.ch2.reeds.snoring": "Espera. ¿Este musgo… está roncando?",
   "story.ch2.reeds.theNote":
     "Hay una carta en el musgo: “Me debes un amistoso. Terradon”.",
@@ -158,8 +158,7 @@ const lines: Lines<typeof storyC2> = {
     "El Guardián del RE volvió a afinar. Van dos. Faltan cinco.",
   "story.ch2.tide.rightOnTime":
     "Ese día la marea llegó puntual. Y todos los demás también.",
-  "story.ch2.night.washedIn":
-    "El mar trajo una botella. Adentro hay una carta.",
+  "story.ch2.night.washedIn": "El mar trajo una botella. Adentro hay un papel.",
   "story.ch2.night.noteToSelf":
     "Para no olvidar: cuando falló el Son, lo arregló el jardinero. Preguntarle al—",
   "story.ch2.night.likeItNaps":
@@ -204,7 +203,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t2":
     "Las gemas son perlas de Coral. Gánales a la marea y a los Ecos.",
   "story.why.c2-s2":
-    "El barco del capitán está en un techo, con Ecos a bordo. Sácalos.",
+    "Hay Ecos en el barco del capitán, sobre un techo. Sácalos.",
   "story.why.c2-t3":
     "Los Ecos llegan montados en la marea. Todo va más rápido.",
   "story.why.c2-t4": "Quien gane baja primero. Glacelle quiere bajar primero.",
@@ -214,6 +213,8 @@ const lines: Lines<typeof storyC2> = {
     "Tidefin no puede salir. Revienta las burbujas que le apuntan.",
   "story.why.c2-t8":
     "El rey quiere que todos se vayan. Quédate y averigua qué pasa.",
+  "story.ch2.twin.tidefin": "Ahora sí: somos familia.",
+  "story.ch2.twin.glacelle": "Bonita escarcha. Me suena.",
   "story.sofar.c2.one":
     "Tidelotl echó a todos antes de que se fueran. Igual nos quedamos.",
   "story.sofar.c2.two":

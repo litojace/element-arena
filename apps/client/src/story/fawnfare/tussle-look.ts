@@ -12,6 +12,7 @@ import {
   type StepLook,
   type StepPose,
 } from "./step-line";
+import { struck } from "./struck";
 
 /** How long its coat takes to turn when the note sounds (s). */
 export const COAT_SECONDS = 1;
@@ -30,16 +31,15 @@ const LOOKS: Record<TussleStep, StepLook> = {
   note: { move: "headbutt", expression: "happy", held: contact },
 };
 
-/** Its look at `time`, `hitAt` when you last hit it (both the room's, s). */
+/** Its look at `time` (the room's, s), `hits`: how long ago each of yours was (s). */
 export function tussleLook(
   line: StepLine<TussleStep>,
   time: number,
-  hitAt = -Infinity,
+  hits: readonly number[] = [],
 ): StepPose & { coat: number } {
   const { now } = line.at(time);
   const pose = stepPose(line, LOOKS, time);
-  const giggles =
-    now.step === "trot" && time >= hitAt && time - hitAt < GIGGLE_SECONDS;
+  const giggles = now.step === "trot" && struck(hits, GIGGLE_SECONDS);
   return {
     ...pose,
     ...(giggles ? { expression: "happy" as const } : {}),

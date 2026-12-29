@@ -172,7 +172,7 @@ export function lobbyBounds(pad: LobbyPad) {
 
 export function previewZoom(action: string) {
   // Room for what plays around the fighter.
-  return ["entrance", "victory", "knockout"].includes(action) ? 0.78 : 1;
+  return action === "entrance" || action === "victory" ? 0.78 : 1;
 }
 
 /**

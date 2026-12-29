@@ -147,7 +147,6 @@ import {
 import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
-import { KnockoutFinishes } from "./knockout-finish";
 import { legendCast } from "./legend-fx";
 import { StickerPops } from "./sticker-pops";
 import {
@@ -218,7 +217,6 @@ import * as blocks from "./court-blocks";
 import * as events from "./scene-events";
 import {
   audio,
-  remoteFrames,
   timeline,
   shotTimeline,
   impacts,
@@ -405,6 +403,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   courtBeyond = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Each court's plain ground past its walls and apron (phones look there). */
   courtSurrounds = new Map<CourtId, Phaser.GameObjects.Image[]>();
+  /** The moving water of the court on show (court-water.ts). */
+  courtWater?: InstanceType<typeof kit.CourtWaterRig>;
   /** Grumblecrag's raid plays on the Coliseum court (no stands strip). */
   courtRaid = false;
   /** Its pillars, shadows, rubble and crumbles (raid-grumble-pillars-rig.ts). */
@@ -510,7 +510,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const laid =
       court && !raid ? kit.courtLayoutKey(court, layout ?? ARENAS[court]) : "";
     const id = spire
-      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}${spireCourt?.look ? `-${spireCourt.look}${spire.open ? "-open" : ""}` : ""}`
+      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}${spire.story ? "-story" : ""}${spireCourt?.look ? `-${spireCourt.look}${spire.open ? "-open" : ""}` : ""}`
       : court
         ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;
@@ -564,6 +564,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         if (!this.courtStandsMade(court, kind)) jobs.push({ kind, court });
     if (standsOn && court && !this.courtBlocks.has(laid))
       jobs.push(...this.blockJobs(court, layout ?? ARENAS[court]));
+    const water =
+      standsOn && court
+        ? kit.waterJob(court, laid, layout ?? ARENAS[court])
+        : undefined;
+    if (water) jobs.push(water);
     if (!this.ground.ready(jobs)) return;
     this.floorArena = id;
     this.spireView = spire;
@@ -663,6 +668,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
     for (const [cid, imgs] of this.courtSurrounds)
       for (const img of imgs) img.setVisible(standsOn && cid === court);
+    this.courtWater?.show(water?.water, water ? kit.paintJobKey(water) : "");
 
     if (this.courtRaid)
       this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
@@ -684,11 +690,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Your own ultimate's camera punch: when it went off, and its feel. */
   ultPunch?: { at: number; feel: UltimateFeel };
   koUntil = 0;
-  /** Knockout finishes playing over the fallen (knockout-finish.ts). */
-  finishes = new KnockoutFinishes((sound, spot, small) => {
-    const me = state?.players.find((p) => p.id === myId);
-    audio.finish(sound, spot, { me: myId, x: me?.x, y: me?.y }, small);
-  });
   private inputClock = new BattleInputClock(
     () => this.sendInput(),
     () =>
@@ -1044,10 +1045,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const pet of this.pets.values()) if (!pet.ready) return false;
     return true;
   }
-  /** How much of a story's own art is still to come: its bodies that aren't
-   *  champions (story/bodies/) and its floor game's (floor-drawings.ts). */
-  storyArtLeft(s: Snapshot) {
-    return Number(!kit.bodiesReady(this, s)) + kit.floorWaitsFor(this, s);
+  /** A story's bodies that aren't champions have their art (story/bodies/). */
+  bodiesReady(s: Snapshot) {
+    return kit.bodiesReady(this, s);
+  }
+  /** How much of a floor game's own art (floor-drawings.ts) is still to come. */
+  floorWaitsFor(s: Snapshot) {
+    return kit.floorWaitsFor(this, s);
   }
   /**
    * How far this scene's load is, as text that changes whenever something
@@ -1065,7 +1069,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorPending.size,
       this.floorArena,
       pets,
-      this.storyArtLeft(s),
+      this.bodiesReady(s),
+      this.floorWaitsFor(s),
     ].join(" ");
   }
   /** How many of this snapshot's fighters are ready, of how many. */
@@ -1448,7 +1453,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     leadSeen.sum = leadSeen.frames = 0;
     setMatchErrors(0);
     drawnSelf.length = 0;
-    this.finishes.clear();
     // Read at each match: Settings → Graphics can turn it on or off.
     if (perfMode()) {
       this.perfOverlay = new PerfOverlay($("game").parentElement!);
@@ -1484,6 +1488,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.floor = this.add.image(0, 0, "__DEFAULT").setOrigin(0).setDepth(-10);
     this.floorArena = "";
     $("game").dataset.ground = "";
+    this.courtWater = new kit.CourtWaterRig(this);
     this.ground = new kit.GroundTextures(
       this.textures,
       this.floorScale,
@@ -2265,6 +2270,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (this.petsFor !== state) this.syncPets(state);
     this.pets.forEach((pet) => pet.hide());
     drawArenaLive(g, layoutOf(state), arenaClock(), _time, !!this.activeCourt);
+    this.courtWater?.update(
+      _time,
+      arenaClock(),
+      reducedMotion || battleQuality.current() === "low",
+    );
     // Shots, zone timers and wind-ups are drawn on your timeline: where the
     // server will have them when it runs the inputs it has not answered yet,
     // as your own fighter is (networking/timeline-lead.ts). Then a shot you
@@ -2613,10 +2623,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         c = CHARACTERS[p.character];
       if (serverPlayer.raidBoss) continue;
       if (serverPlayer.body) {
-        // In step with where `place` put it: played back behind the server.
-        const played = remoteFrames.lastSampleTime;
-        const time =
-          state.phase === "playing" && played > -Infinity ? played : state.time;
+        const time = this.places.othersTime();
         const at = { x, y, angle: p.angle, time, ground: g };
         kit.drawBody({ ...storyFrame, ...at, body: serverPlayer });
         continue;
@@ -2867,8 +2874,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const rig = shown > 0 ? this.readyRig(p) : undefined;
       if (rig) {
         // The rig keeps this as its base scale (squash and stretch multiply it).
-        const rigScale = view.fighterY * 0.7 * giant;
-        rig.root.setScale(view.fighterX * 0.7 * giant, rigScale);
+        rig.root.setScale(
+          view.fighterX * 0.7 * giant,
+          view.fighterY * 0.7 * giant,
+        );
         rig.setVisible(true);
         // On the coliseum court fighters sort with the blocks by where they stand.
         rig.setDepth(this.activeCourt || state?.raid ? fighterDepth(y) : 2);
@@ -2876,24 +2885,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
           pose.charging;
-        // First Tussle: your champion leans down and bumps back.
-        const lean = kit.bumpBack(state, p, remoteFrames.lastSampleTime);
         const angle = casting
           ? p.angle
           : ((pushed ? this.drawnAngle.get(p.id) : undefined) ??
             (speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle));
         this.drawnAngle.set(p.id, angle);
+        // First Tussle: your champion leans down and bumps back.
+        const lean = kit.bumpBack(state, p, this.places.othersTime());
         rig.render(
-          {
-            ...pose,
-            angle,
-            fallen: this.finishes.hold(p.id, this.feelClock, reducedMotion),
-          },
+          { ...pose, angle },
           x + (lean?.x ?? 0),
-          y -
-            jump -
-            this.finishes.lift(p.id, this.feelClock, reducedMotion) * rigScale +
-            (lean?.y ?? 0),
+          y - jump + (lean?.y ?? 0),
           this.feelClock,
           veil * shown,
           reducedMotion,
@@ -2902,21 +2904,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           feetY,
         );
         if (lean) rig.root.rotation += lean.turn;
-        this.finishes.draw(
-          kit.fxFor(this),
-          p.id,
-          {
-            x,
-            y,
-            feetY,
-            scale: rigScale,
-            depth: rig.root.depth,
-            hp: p.hp,
-            rig,
-            skin: p.championLooks?.[p.character] ?? null,
-          },
-          this.feelClock,
-        );
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
         // The captain: a crown of violet crystals over its head (in front
         // of the rig) and a small halo through the effects engine.
@@ -3574,12 +3561,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        plateOpacity(
-          p.hp > 0,
-          behindCallout(calloutBox(), plate),
-          side.shown * floorPlate(state, labelX, plateBottom, plateSize),
-          // Never while they fight, however late a greeting began.
-          state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
+        String(
+          Math.round(
+            Number(
+              plateOpacity(
+                p.hp > 0,
+                behindCallout(calloutBox(), plate),
+                // Never while they fight, however late a greeting began.
+                state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
+              ),
+            ) *
+              side.shown *
+              floorPlate(state, labelX, plateBottom, plateSize) *
+              100,
+          ) / 100,
         ),
       );
     }

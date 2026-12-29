@@ -1165,13 +1165,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
     "一块巨石“咚”地落下，裂开露出一堆蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",
-  "shop.title.eighth-note": "第八个音",
-  "shop.reward.eighth-note-aura": "第八个音光环",
-  "shop.reward.eighth-note-aura.text":
-    "一圈树根，七个花苞顺着音阶往上唱，第八个音还冒出了一片叶子。通关剧情，它就在你脚边长出来",
-  "shop.reward.octave-entrance": "八度登场",
-  "shop.reward.octave-entrance.text":
-    "八个树桩像台阶一样升起，一颗种子一个音一个音往上蹦，最后一个发了芽。通关剧情，它就奏乐送你登场",
   // Won with friends (docs/party-wins.md).
   "shop.reward.besties-frame": "死党头像框",
   "shop.reward.besties-frame.text":
@@ -1184,6 +1177,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登塔搭档",
   "shop.title.dream-team": "梦之队",
   "shop.title.inseparable": "形影不离",
+  "shop.title.eighth-note": "第八个音",
+  "shop.reward.eighth-note-aura": "第八个音光环",
+  "shop.reward.eighth-note-aura.text":
+    "一圈树根，七个花苞顺着音阶往上唱，第八个音还冒出了一片叶子。通关剧情，它就在你脚边长出来",
+  "shop.reward.octave-entrance": "八度登场",
+  "shop.reward.octave-entrance.text":
+    "八个树桩像台阶一样升起，一颗种子一个音一个音往上蹦，最后一个发了芽。通关剧情，它就奏乐送你登场",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

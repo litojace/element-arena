@@ -54,7 +54,6 @@ describe("a comic in the calmer settings", () => {
       "ch4.morning/got-out: heights-nightmare-small",
       "ch4.morning/got-out: heights-nightmare-small",
       "ch4.morning/got-out: heights-nightmare-small",
-      // Three pairs on their way into Flash's basket, which is full of them.
       // Embers on their way down: two that landed glow on, on both canyon
       // pages; no line speaks of them on the other two.
       "ch6.canyon/ember-rain: festival-ember",
@@ -69,7 +68,7 @@ describe("a comic in the calmer settings", () => {
       "ch6.square/first-hearth: festival-ember",
       // The last of the Echo Captain, gone before a word.
       "ch6.steps/proper-tussle: high-steps-bubble",
-      // On its way out as the page opens; no line speaks of it.
+      // Voltkit's "+" before the leap: another waits where it lands.
       "ch7.marks/sproing: mark-plus",
       // A blow's stars, already seen on the page before.
       "c8.evening/the-title: dizzy-stars",

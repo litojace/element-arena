@@ -38,6 +38,14 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
+8. **Rarity reads at a glance** (owner, 25 Dec 2026: "tất cả item chuẩn bị thiết
+   kế lại cho 2.0 dù đẹp hơn nhưng nhớ design phù hợp theo ranking nha"):
+   Mythical over Legendary over Epic over Rare over Common, side by side in
+   the Shop and in a match. However good a piece gets, a lower tier never
+   outshines a higher one, and what it costs to draw follows the same ladder.
+   The room in rule 5 is a ceiling, not a target met by chance: before a piece
+   goes out, put it on one sheet with the same kind in every tier, at Shop size
+   and in a match.
 
 ## Where the code is
 
@@ -156,7 +164,6 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                                     |
 | Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                                        |
 | Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool                             |
-| High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them |
 | Octave (`octave-entrance`)                       | entrance | eight stumps rise like stairs, a seed hops up them and sprouts into a note               |
 | Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light                                 |
 | Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                                       |
@@ -193,6 +200,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                            |
 | Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you                         |
 | Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                  |
+| High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them |
 
 ## In the Lobby: what stands beside the fighter makes way
 

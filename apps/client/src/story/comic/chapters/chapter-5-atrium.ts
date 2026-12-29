@@ -267,7 +267,7 @@ const noPhotos: ComicPanel = {
   props: [
     {
       picture: "light-shape",
-      spot: { x: 74, bottom: 0, height: 106 },
+      spot: { x: 79, bottom: 0, height: 106 },
       motion: { kind: "fade", at: 300 },
     },
     { ...YUZU, spot: { x: 53, bottom: 12.5, height: 12 } },
@@ -292,35 +292,37 @@ const noPhotos: ComicPanel = {
       ...PRISMELL,
       comes: { at: 300, ms: 900 },
       beats: [{ at: 700, pose: "victory" }],
-      spot: { x: 74, bottom: 13.5, height: 58 },
+      // (Off to the right: both its lines fit between it and YOU.)
+      spot: { x: 79, bottom: 13.5, height: 58 },
     },
-    { ...LUMOTH, facing: "right", spot: { x: 8, bottom: 13.5, height: 31 } },
-    { ...HALCYRA, spot: { x: 19, bottom: 13.5, height: 34 } },
+    { ...LUMOTH, facing: "right", spot: { x: 5.5, bottom: 13.5, height: 31 } },
+    { ...HALCYRA, spot: { x: 14.8, bottom: 13.5, height: 34 } },
     {
       ...SUNBARA,
       pose: "sit",
       facing: "right",
-      spot: { x: 44, bottom: 13.5, height: 28 },
+      spot: { x: 42, bottom: 13.5, height: 28 },
     },
     {
       ...YOU,
-      spot: { x: 31, bottom: 13.5, height: 34 },
+      spot: { x: 26, bottom: 13.5, height: 34 },
     },
   ],
   bubbles: [
     {
       who: "prismell",
       line: "story.ch5.atrium.noPhotos",
-      left: 5,
-      right: 47,
-      top: 5,
+      // (Past you: it is Prismell's.)
+      left: 54,
+      right: 18,
+      top: 4,
       at: 2300,
     },
     {
       who: "prismell",
       line: "story.ch5.atrium.inMyLight",
-      left: 34,
-      right: 57,
+      left: 48,
+      right: 34,
       top: 30,
       at: 4100,
     },

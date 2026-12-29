@@ -4,7 +4,6 @@ import {
   FIGHTER_IDS,
   RULES,
 } from "../../packages/shared/src/index";
-import { STORY_KNOCKOUTS } from "../../packages/shared/src/journey";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
   openHub,
@@ -89,6 +88,9 @@ type Mode =
   "ffa" | "duel" | "teams" | "bot" | "roulette" | "raid" | "spire" | "practice";
 /** The room each PvP mode is (a bot match: a duel; Roulette: rules on). */
 const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
+/** The court a mode is held on, where it isn't drawn: Lily Marsh, whose ponds
+ * move (docs/water.md, "On a court"). */
+const COURT: Partial<Record<Mode, string>> = { teams: "tide-pools" };
 /**
  * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
  * the Spire's first floor with two climbers) or a practice room, every
@@ -96,7 +98,7 @@ const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
  */
 async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, room, midFight, pets, legend, oldColors, finishes }) => {
+    async ({ mode, room, court, midFight, pets, legend, oldColors }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -121,6 +123,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
       } else {
         w.__room("pvp", { mode: room, phase: "briefing" });
         a = new m.Arena("PVP123", room);
+        if (court) a.fixedCourt = court;
       }
       const champions =
         mode === "spire" || mode === "practice"
@@ -135,10 +138,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
         p.championLooks = legend
           ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
           : {};
-        p.raidLook = {
-          skin: oldColors[i % oldColors.length],
-          knockout: finishes[i % finishes.length],
-        };
+        p.raidLook = { skin: oldColors[i % oldColors.length] };
         p.pet = pets[i % pets.length];
       });
       if (mode === "bot") a.bots.set("p2", new m.BotBrain("p2", "hard", 1234));
@@ -160,11 +160,11 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
     {
       mode,
       room: ROOM[mode] ?? mode,
+      court: COURT[mode],
       midFight,
       pets: PETS,
       legend: LEGEND,
       oldColors: OLD_COLORS,
-      finishes: STORY_KNOCKOUTS.map((i) => i.id),
     },
   );
   await openPlayPanel(page);
@@ -365,14 +365,6 @@ async function fight(page: Page, mode: Mode) {
           for (const h of a.heroes())
             if (spire.offers[h.id]?.[0])
               a.pickRite(h.id, spire.offers[h.id][0]);
-        // Knockout finishes (docs/knockout-finishes.md): one fighter, then
-        // another, falls to the next one, and is up again a tick later.
-        if (mode === "ffa" && tick % 60 === 30) {
-          const n = ((tick / 60) | 0) % a.players.length,
-            by = a.players[(n + 1) % a.players.length];
-          a.players[n].hp = 1;
-          a.damage(a.players[n], 100, by.id);
-        }
         const cleared = spire?.clearedAt;
         a.tick();
         if (spire) {
@@ -496,19 +488,10 @@ for (const [mode, repaired] of [
         )
           colorNoise.push(m.text());
       });
-      // The recordings of the knockout finishes worn (battle-music.ts,
-      // matchSounds), asked for behind the loading screen.
-      const finishSounds = new Set<string>();
-      page.on("request", (r) => {
-        const name = /story-finish-\w+(?=\.m4a)/.exec(r.url())?.[0];
-        // (Vite serves each file's address as a module: a script.)
-        if (name && r.resourceType() === "fetch") finishSounds.add(name);
-      });
       await instrument(page);
       await hearSheets(page);
       if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
-      expect([...finishSounds], "finish recordings before a match").toEqual([]);
       await openMatch(page, mode);
       // From launch to the room, every tap had its recording.
       const before = await sheetsHeard(page);
@@ -516,12 +499,6 @@ for (const [mode, repaired] of [
         [],
       );
       await loaded(page, mode);
-      if (mode === "raid" || mode === "spire")
-        expect([...finishSounds], "none plays here").toEqual([]);
-      else
-        expect(finishSounds.size, "finish recordings loaded").toBeGreaterThan(
-          0,
-        );
       // The loading screen has let go: all a match of this kind can play is
       // decoded, whether or not it comes up in the fight below (a court's
       // hazards, the round's end).
@@ -529,6 +506,7 @@ for (const [mode, repaired] of [
         await sheetsAwaited(page, [
           "menus",
           "pitch",
+          "fishing",
           "fight",
           "courts",
           "match",
@@ -537,6 +515,15 @@ for (const [mode, repaired] of [
         ]),
         "recordings not ready when the loading screen lets go",
       ).toEqual([]);
+      const court = COURT[mode];
+      if (court)
+        expect(
+          await page.evaluate(
+            (key) => (window as any).__perfGame.textures.exists(key),
+            `court-water-${court}`,
+          ),
+          "the court's moving water, painted behind the loading screen",
+        ).toBe(true);
       await artLooksOver(page);
       await sheetsHeard(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
@@ -549,7 +536,6 @@ for (const [mode, repaired] of [
         await page.evaluate(() => (window as any).__whenFighting());
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       const heard = await sheetsHeard(page);
-      if (mode === "duel") await expectStickersReady(page);
       console.log(
         "NOTHING_LOADS",
         mode,

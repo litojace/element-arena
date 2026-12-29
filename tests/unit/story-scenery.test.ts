@@ -22,12 +22,12 @@ import {
   isGuest,
   type GuestId,
 } from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
-import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
-import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
+import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { STORY_COURTS } from "../../apps/client/src/story/court/story-courts";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
@@ -221,17 +221,20 @@ describe("the story comic's painted scenery", () => {
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
-          // The painters (the comic's, and the trails' and the stickers' that
-          // borrow them).
+          // The painters (the comic's, and the trails', the stickers' and the
+          // friends' portraits' that borrow them).
           return path.endsWith("story/comic/scenery/paint") ||
             path.endsWith("story/world/trail/paint") ||
-            path.endsWith("story/stickers/paint")
+            path.endsWith("story/stickers/paint") ||
+            path.endsWith("story/friend-portraits")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's
         // painters are another folder of that name, plaza-painted.test.ts.)
         const text = /\.ts$/.test(e.name) ? readFileSync(path, "utf8") : "";
-        return /(from|import\()\s*["'][^"']*scenery\/paint\//.test(text) ||
+        return /(from|import\()\s*["'][^"']*(scenery\/paint|friend-portraits)\//.test(
+          text,
+        ) ||
           (path.includes("story/comic/scenery/") &&
             /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]

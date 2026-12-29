@@ -8,10 +8,10 @@
  * A draft until chapter 2 ships (types.ts: a row an app already draws
  * changes only under a new id).
  *
- * Still to come, each with the change that makes the prize: the
- * knockout finish (24).
+ * Still to come, with the change that makes it: the knockout finish (24
+ * stars).
  */
-import { KEEPER_KNOCKOUT, STORY_FRAMES } from "../../journey.js";
+import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
@@ -232,15 +232,21 @@ export const CHAPTER_2: StoryChapter = {
     },
     {
       stars: 12,
-      reward: { coins: 100, items: [{ id: STORY_FRAMES.c2.id, since: SINCE }] },
-    },
-    { stars: 18, reward: { coins: 140, shards: 10 } },
-    {
-      stars: 24,
       reward: {
-        coins: 200,
-        items: [{ id: KEEPER_KNOCKOUT.tidelotl.id, since: SINCE }],
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c2.id, since: SINCE }],
       },
     },
+    { stars: 18, reward: { coins: 140, shards: 10 } },
+    { stars: 24, reward: { coins: 200 } },
+  ],
+  // The leads' first hearts are the Keeper's stage. Mossloth's second comes
+  // with the finale.
+  friends: [
+    { champion: "tidefin", deed: 1, stage: "c2-t8" },
+    { champion: "tidefin", deed: 2, stage: "c2-t5" },
+    { champion: "glacelle", deed: 1, stage: "c2-t8" },
+    { champion: "glacelle", deed: 2, stage: "c2-t2" },
+    { champion: "mossloth", deed: 1, stage: "c2-s1" },
   ],
 };

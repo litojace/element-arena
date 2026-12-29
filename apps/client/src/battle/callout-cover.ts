@@ -65,16 +65,13 @@ export const behindCallout = (line: CalloutBox | null, plate: Plate) =>
   plate.bottom - plate.h < line.bottom;
 
 /** How much of a plate shows: a fallen fighter's is dim, one behind the
- * line fades (the fade itself is the theme's, battle-hud.css). `shown`: how
- * much a story's own words over the court leave of it, 0 to 1. `seen`: how
- * much its own skin's scene does, which may stand where it is. */
-export function plateOpacity(
-  alive: boolean,
-  behind: boolean,
-  shown = 1,
-  seen = 1,
-) {
-  const whole = seen < 1 ? seen : behind ? Number(BEHIND) : alive ? 1 : 0.4;
-  // (In hundredths: a plate fading in or out is written only as it changes.)
-  return String(Math.round(whole * shown * 100) / 100);
-}
+ * line fades (the fade itself is the theme's, battle-hud.css), and its own
+ * skin's scene may stand where it is (`seen`, 0 to 1). */
+export const plateOpacity = (alive: boolean, behind: boolean, seen = 1) =>
+  seen < 1
+    ? String(Math.round(seen * 100) / 100)
+    : behind
+      ? BEHIND
+      : alive
+        ? "1"
+        : "0.4";

@@ -104,11 +104,6 @@ previously(CHAPTER_2_ENDING, "went-dark", {
 do the same with `captionThen`. Where the lines would lie on something in the
 picture (a lamp), `camera` gives it another shot than the one it ended on.
 
-Once a chapter's Keeper is healed and its note is heard, the same picture says
-it plainly, on a page of its own: `noteBack({ tuned: 2, line: "story.ch2.noteBack" })` ("RE's
-Keeper is back in tune. Two so far. Five to go."). The number is the
-chapter's own, so its light is the one that catches.
-
 ## A new sound
 
 | What                  | Where                                                          | Index                   |
@@ -164,7 +159,8 @@ speaker's first line in the comic, and again wherever the tail alone can't
 say it (someone small in front of someone big, a voice from outside). A
 screen reader hears the name on every line. Two lines in a row by one
 speaker are joined into one outline, and the tail passes to the second as it
-comes in.
+comes in. Till then the first bubble has a tail of its own, which keeps off
+everybody just as the second's does.
 
 All of these are optional:
 
@@ -186,7 +182,9 @@ whose lines would cross its face.
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,
-`cast/pet-face.ts`); `faceless: true` for a thing.
+`cast/pet-face.ts`), and `crown` with it for what it wears there (Tidelotl's
+pearl, Snoozaku's nightcap), which words keep off as off a champion's ears;
+`faceless: true` for a thing.
 
 Bubbles are placed before their page shows: the first page's as the comic
 opens, the others' one panel at a time while it is read, in slices of about
@@ -217,6 +215,12 @@ further left, or waits under the whole of it. No name stands on another
 bubble. Where a page can't, its cast stands in the wrong order, or it says
 too much.
 
+**Words over somebody else are read as theirs** (`bubbles/hangs-over.ts`, and
+`tests/visual/comic-bubble-over.ts`): a bubble with a tail may lean over a
+neighbour, one with neither a tail nor a name over nobody but its speaker,
+and none over you, who never speak in bubbles. The bubbles keep to it by
+themselves where there is room.
+
 **Bubbles are placed by where everyone ends up.** Somebody who walks in late
 may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head
 a tenth covered for a second or more. The cure is in the staging: they wait
@@ -235,17 +239,21 @@ leaves, and fades. `tests/unit/story-comic-calm.test.ts` lists what each comic
 leaves out, falling stones and the like; a new one goes on its list only if no
 line speaks of it.
 
-**Every comic in the list is read by a test**, in six languages at 667×375
-and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
+**Every comic in the list is read by a test**, in six languages at 667×375,
+in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
+(`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
-measures them from what is drawn), and the two rules above.
+measures them from what is drawn), and the rules above. Ears, crests and
+other tips count too: no bubble covers more than a twentieth of a listener's.
 On the phones every page's bubbles are placed again with the letters 2%
 narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
 is its browser's to say, and one that rounds letters to whole pixels (CI's)
-sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
+sent a bubble's tail over Pangrove's sprout. Every rule about a bubble's
+place is read at each width (`bubblePlaceProblems`; a new one goes there). A page that fails with "letters
 0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
-it has room.
+it has room. `COMIC_WIDTHS=0.96,1.04` in front of the run tries other widths, to
+see how much room a page has.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.
@@ -284,15 +292,6 @@ to the ground under its mountain (`lifts`: when it looks up from it).
 lantern hangs on a post). A thing in hand with `fillsHands` (`has`) does the
 same for a champion whose own look holds something, which would lie over it.
 
-**A guest stays inside its cell.** Every pose is painted once in a square of
-200 rig units, eight to a sheet, and cut out from there: art over its cell's
-edge shows in the next figure's picture. Check all of a guest's poses, tilted
-too (`tests/visual/story-comic-rig-game.spec.ts`). A sheet holds eight because
-an iPhone's canvas stops at 4096 × 4096: one sheet for a long comic draws
-nothing there (`still-sheet.ts`, `splitSheets`).
-
-**A champion loads only the sides its panels show** (`cast/champion.ts`,
-`facingAssets`), from the comic's own data. Nothing to list by hand.
 `asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
 on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
 a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
@@ -512,6 +511,13 @@ lands: a new motion that leaves the ground adds its height to `aloft`
 off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
 fails without one.
 
+## Coming in from the side
+
+`walkIn: { from, ms, at, how }` brings an actor in from `from` percent of the
+panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
+the pose it holds (dragged by its tail). A thing that rolls in takes
+`motion: { kind: "arrive", at }` (the tram, from the right).
+
 ## Held between two figures
 
 A figure's size follows the panel's height, but two figures stand apart by its
@@ -545,17 +551,6 @@ cues: [
 ];
 ```
 
-Two sounds are the same in every chapter and only change pitch (`NOTE_CUES`):
-`mm`, the small hidden hum, and `keeperNote`, the clean note a Keeper gives
-back. A panel's cue tunes them, and may stop them:
-
-```ts
-cues: [
-  { at: 3400, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
-  { at: 600, cue: "mm", semitones: 5, cutAfter: 300 },
-];
-```
-
 A comic's recordings load when it opens, all its panels' cues name and no
 others (`comicRecordings`): nothing to list by hand.
 
@@ -574,13 +569,6 @@ of **that layer's picture**:
 
 They keep their still, breathe slowly, and move with the layer. A painted thing that moves takes `layer` too
 (`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
-
-## Coming in from the side
-
-`walkIn: { from, ms, at, how }` brings an actor in from `from` percent of the
-panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
-the pose it holds (dragged by its tail). A thing that rolls in takes
-`motion: { kind: "arrive", at }` (the tram, from the right).
 
 ## Lying down, upside down, dropping in
 
@@ -612,12 +600,6 @@ at every size: over one sleeper at a time.
 A place with a low sun says which side it is on (`sun: "left"` in its
 backdrop): the cast's shades then reach away from it, as the painted ones
 do.
-
-## Which bubble is read first
-
-Left to right, then down. An answer that stands left of the line it answers
-starts well below it (14% of the panel or more), or it is read first. Two
-bubbles in a row by one speaker are joined.
 
 ## Lettered sound
 
@@ -666,9 +648,36 @@ for free:
   pixel changed. A Keeper is added in
   `keeper-art-table.ts` and in its guest's `prepare`.
 
-`prepareComic` can do all of this before the comic is asked for.
+- **A villager is painted only in the views a page shows**
+  (`cast/pet-views.ts`): a pet has five, and most villagers never turn round.
+  A turn passes the views between, so those count too, and sunglasses are
+  measured on the front.
+- **It is got ready behind the map** (`comic-ahead.ts`). Once the map or the
+  trail has drawn, the comic it leads to next is painted a little at a time
+  while the page is idle (`pace.ts`: slices of 6 ms, a file at a time), and
+  all at once from the moment it is opened. It is let go when the player goes
+  elsewhere, and leaving while it is still coming calls it off. One comic at
+  a time. New work on opening a comic asks `pace.pause()` before each small
+  piece, or the trail stutters.
+- **While there is still a wait, the map says so** (`world/comic-wait.ts`):
+  bare words, faded in after 0.3 s, where no stop and no line of the Notebook
+  is.
 
-A real phone and Safari have not been measured.
+Measured on 27 Dec 2026 on the harness built as the game is, in one headless
+Chromium at 667 × 375 with nothing else running: from the moment a comic is
+asked for to the moment it shows, before and after. Slowed 4× stands for a
+slow phone.
+
+| Comic                               | as it is      | slowed 4×       |
+| ----------------------------------- | ------------- | --------------- |
+| the first one, map opened 3 s ago   | 0.44 → 0.13 s | 1.6–1.8 → 0.7 s |
+| the first one, trail tapped at once | 0.40 → 0.15 s | 1.5–1.6 → 1.7 s |
+| chapter 1's last, after a win       | 1.2 → 0.2 s   | 5.2 → 1.8–2.6 s |
+
+While the trail plays its arrival meanwhile, no frame takes over 50 ms as it
+is (one in 715 before and after took 33 to 50), and slowed 4× up to ten in
+640, against one to three before. A real phone and Safari have not been
+measured.
 
 ## What stays in memory
 

@@ -206,21 +206,38 @@ in. It isn't measured on a real phone.
 
 ## Balance
 
-`npx tsx scripts/balance/story-stages.ts <level> 96 finale-t1,finale-t3`,
-22 Dec, 96 seeded games a level, the player's champion turning through the
+`npx tsx scripts/balance/story-stages.ts <level> 144 finale-t1,finale-t3`,
+27 Dec, 144 seeded games a level, the player's champion turning through the
 roster. LEAD's targets: Easy 70 to 80% and Normal 85 to 90% of games won, and
 in "Shh" Fawnfare above half health in about half of Normal's.
 
 | Played by  | The Hunt | Shh | Shh, above half |
 | ---------- | -------- | --- | --------------- |
-| Easy       | 86%      | 85% | 43%             |
-| Normal     | 89%      | 85% | 40%             |
-| Hard       | 97%      | 97% | 51%             |
-| Human-like | 100%     | 99% | 60%             |
-| Expert     | 100%     | 97% | 51%             |
+| Easy       | 85%      | 83% | 42%             |
+| Normal     | 86%      | 87% | 38%             |
+| Hard       | 100%     | 95% | 51%             |
+| Human-like | 100%     | 97% | 49%             |
+| Expert     | 100%     | 96% | 51%             |
 
 Easy is over its target in both. With allies doing most of the hitting, how
 well the player plays moves a stage little: Hard foes throughout "The Hunt"
-took Easy to 33% and Normal to 57% (60 games). What makes "Shh" is Fawnfare's
-health, 80 (`packages/shared/src/story/escort.ts`): at 300 nobody lost it. The
-most it lost within one second in any of these games was 45.
+took Easy to 33% and Normal to 57% (60 games, 22 Dec). What makes "Shh" is
+Fawnfare's health, 80 (`packages/shared/src/story/escort.ts`): at 300 nobody
+lost it. The most it lost within one second in any of these games was 50.
+
+## Where a wave's Echoes start
+
+`apps/server/src/story/wave-spots.ts`, for every story stage of waves. The
+Spire's own spots reach the court's far edge, and in "Shh" the player stands
+low, so a phone showed the Echoes behind the wave bar with their names on
+each other. Now an Echo starts under the bar in the player's view, its name
+plate never on another's, and clear of the touch buttons where it can be: an
+ally close by keeps it back, so about 7% of a wave's second Echoes in "Shh"
+still start under a button, which fades for them (12 of 180 waves).
+
+The other chapters' nine wave stages take the same rule (LEAD, 27 Dec), and
+win about as often as before: 960 and then 923 of 1,728 Normal games in all. The one
+that looked harder, `c7-t7`, isn't: 198 and then 200 of 768 on the same seeds
+(26%), and 92% and then 91% of 384 for the human-like bot. With the player
+in the middle of the court, 55 to 60% of their Echoes started behind the bar
+on a 667x375 phone and 31 to 36% under a button; now none and 8 to 29%.

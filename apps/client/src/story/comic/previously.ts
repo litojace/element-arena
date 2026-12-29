@@ -39,10 +39,10 @@ export interface Recap {
   written?: true;
   /** A picture of the panel that would hang under the caption: left out. */
   without?: string;
-  /** Where it looks, if its lines would lie on something where it ended. */
-  camera?: CameraShot;
   /** The same place with another sky, if its lines would lie on the moon. */
   backdrop?: ComicPanel["backdrop"];
+  /** Where it looks, if its lines would lie on something where it ended. */
+  camera?: CameraShot;
 }
 
 const MS = 3000;
@@ -56,30 +56,9 @@ const LINE_MS = 1800;
  * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const {
-    beats,
-    holds,
-    moods,
-    walkIn,
-    rise,
-    fall,
-    tag,
-    crest,
-    bears,
-    ...rest
-  } = actor;
-  const {
-    has,
-    dashOff,
-    blinkOff,
-    begins,
-    legs,
-    turns,
-    comes,
-    leaves,
-    asleep,
-    ...stays
-  } = rest;
+  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
+    actor;
+  const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
   const { x, up } = wayAt(actor, Infinity);
   const { spot } = actor;
   return {
@@ -114,11 +93,11 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
 function memoryOf(
   panel: ComicPanel,
-  recap: Pick<Recap, "written" | "without" | "camera" | "backdrop">,
+  recap: Pick<Recap, "written" | "without" | "backdrop" | "camera">,
 ): ComicPanel {
-  const { written, without, camera, backdrop = panel.backdrop } = recap;
+  const { written, without, backdrop = panel.backdrop } = recap;
   const { element } = panel;
-  const to = camera ?? cameraOf(panel).to;
+  const to = recap.camera ?? cameraOf(panel).to;
   return {
     backdrop,
     element,

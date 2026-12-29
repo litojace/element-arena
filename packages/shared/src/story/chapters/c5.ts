@@ -5,11 +5,10 @@
  * There is no T7: a stage's number on screen is its place on its trail.
  *
  * A draft until chapter 5 ships (types.ts says what may change after). Its
- * items (the Bestie title, the stickers, the frame, the knockout finish)
- * join its rows once they are in the game: a row never names a reward an
- * app can't give.
+ * knockout finish joins its row once it is in the game: a row never names a
+ * reward an app can't give.
  */
-import { KEEPER_KNOCKOUT, STORY_FRAMES } from "../../journey.js";
+import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
@@ -289,15 +288,23 @@ export const CHAPTER_5: StoryChapter = {
     },
     {
       stars: 12,
-      reward: { coins: 100, items: [{ id: STORY_FRAMES.c5.id, since: SINCE }] },
-    },
-    { stars: 18, reward: { coins: 140, shards: 10 } },
-    {
-      stars: 24,
       reward: {
-        coins: 200,
-        items: [{ id: KEEPER_KNOCKOUT.prismell.id, since: SINCE }],
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c5.id, since: SINCE }],
       },
     },
+    { stars: 18, reward: { coins: 140, shards: 10 } },
+    { stars: 24, reward: { coins: 200 } },
+  ],
+  // Lumoth's first heart is the Keeper's stage; Sunbara, who isn't there,
+  // gives both where it fights beside you as itself. Halcyra has both here
+  // too, though it leads no chapter yet.
+  friends: [
+    { champion: "lumoth", deed: 1, stage: "c5-t8" },
+    { champion: "lumoth", deed: 2, stage: "c5-t1" },
+    { champion: "sunbara", deed: 1, stage: "c5-t2" },
+    { champion: "sunbara", deed: 2, stage: "c5-t5" },
+    { champion: "halcyra", deed: 1, stage: "c5-t8" },
+    { champion: "halcyra", deed: 2, stage: "c5-t6" },
   ],
 };

@@ -1641,7 +1641,7 @@ export const MUTATORS = {
   crown: {
     name: "Crown Hill",
     description:
-      "Hold the centre circle alone for 12 seconds to win the round.",
+      "Hold the center circle alone for 12 seconds to win the round.",
   },
   random: {
     name: "Fighter roulette",

@@ -5,13 +5,15 @@
  * costs about one.
  */
 import { fitsOf, type Fit } from "./body-fit";
+import { hangsOverAnother } from "./hangs-over";
 import { apart, holds, spanAt, type Oval } from "./oval";
 import type { PanelMap } from "./panel-map";
-import type { Bubble, Speech } from "./speech";
+import { tailTimeOf, type Bubble, type Speech, type TailTime } from "./speech";
 import {
   alongTail,
+  brushes,
   crossings,
-  othersThan,
+  rivalsOf,
   tailsCross,
   tailTo,
   toBox,
@@ -122,12 +124,19 @@ const OUTSIDE = 1000;
 const HOPELESS = 160;
 const TAIL_UNSEEN = 400;
 
+/** What each point of a tail that is on somebody else costs. */
+const BRUSHED = 90;
+
+/** What hanging over somebody it doesn't belong to costs a bubble. (At 25,
+ *  Wick's and Duskveil's words in chapter 3 went back over you.) */
+const NOT_THEIRS = 60;
+
 /** The cost of a body by itself, whatever else is said. */
 export function aloneCost(
   body: Oval,
   { strips }: Trial,
   speech: Speech,
-  hasTail: boolean,
+  tailTime: TailTime,
   map: PanelMap,
 ): number {
   const { unit, wish } = speech;
@@ -156,10 +165,16 @@ export function aloneCost(
     Math.max(0, wish.left - (x - a)) + Math.max(0, x + a - wish.right);
   cost += (past * 0.3) / unit;
   if (!speech.follows) cost += (Math.abs(y - b - wish.top) * 0.16) / unit;
-  if (!hasTail) return cost;
+  if (hangsOverAnother(body, speech, tailTime, map)) cost += NOT_THEIRS;
+  if (tailTime === "none") return cost;
   if (cost > HOPELESS) return cost + TAIL_UNSEEN;
   tailsOf(body, speech, map).forEach((tail, i) => {
     const goal = speech.goals[i];
+    // (Seen a moment only: it may be long, but on nobody.)
+    if (tailTime === "first") {
+      cost += brushes(tail, goal, map, unit) * BRUSHED;
+      return;
+    }
     cost += tailCost(tail, goal, body, speech, map);
     if ("figure" in goal)
       cost +=
@@ -275,17 +290,15 @@ function tailTrouble(
 ) {
   const own = "figure" in goal ? goal.figure : undefined;
   const { unit } = bubble.speech;
-  const rivals = othersThan(own, map);
+  const rivals = rivalsOf(goal, map);
   let crossed =
     drawn.filter((o) => o !== tail && tailsCross(tail, o)).length *
     (TANGLED / 2);
   let unsure = 0;
   const way = alongTail(tail);
-  for (const p of way) {
+  crossed += brushes(tail, goal, map, unit) * BRUSHED;
+  for (const p of way)
     if (others.some((o) => holds(o, p, 2 * unit))) crossed += 30;
-    for (const figure of rivals)
-      if (toHead(p, figure) < 2.5 * unit) crossed += 45;
-  }
   if (own) {
     const near = toHead(tail.tip, own);
     unsure = Math.max(0, near / unit - UNSURE.from);
@@ -346,6 +359,18 @@ export function judge(
       doubt = Math.max(doubt, trouble.unsure);
     });
     return doubt > 0;
+  });
+  // Until the next one comes, a first one's own tail is seen too.
+  bubbles.forEach((bubble, i) => {
+    if (tailTimeOf(speeches[i], speeches[i + 1]) !== "first") return;
+    const before = bubbles.slice(0, i);
+    const standing = before
+      .filter((o) => pointing.includes(o))
+      .flatMap(({ tails }) => tails);
+    bubble.tails.forEach((tail, t) => {
+      const goal = bubble.speech.goals[t];
+      cost += tailTrouble(tail, bubble, goal, before, standing, map).crossed;
+    });
   });
   // Of those joined, the first has the name: over a later one it would be in
   // the seam.

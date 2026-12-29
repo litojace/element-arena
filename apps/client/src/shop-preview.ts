@@ -30,8 +30,6 @@ import { t } from "./i18n";
 import { PreviewPerf, type PreviewPerfStats } from "./preview-perf";
 import type { AnimationPose, AnimationState } from "./animation/controller";
 import type { SkinLook } from "./creature-design";
-import { knockoutPreview } from "./skins/knockout-fx";
-import { dimFighter, fallenOf } from "./skins/knockout/fallen";
 import {
   SELECTION_PREVIEW,
   lobbyBounds,
@@ -750,9 +748,6 @@ export function mountShopPreview(
     private aura!: Phaser.GameObjects.Graphics;
     /** The aura's near items, over the fighter. */
     private auraFront!: Phaser.GameObjects.Graphics;
-    /** A knockout finish's layers, behind and over the fighter. */
-    private finishBehind!: Phaser.GameObjects.Graphics;
-    private finishFront!: Phaser.GameObjects.Graphics;
     /** What the fighter wears plays here, on the Lobby's stage. */
     private wornScene?: SceneCanvas;
     private loading = false;
@@ -773,8 +768,6 @@ export function mountShopPreview(
         .graphics()
         .setDepth(4)
         .setScale(previewAuraScale(framing));
-      this.finishBehind = this.add.graphics().setDepth(1);
-      this.finishFront = this.add.graphics().setDepth(4);
       this.game.canvas.setAttribute("aria-hidden", "true");
       resizeStage();
       // Selection may have changed while Phaser was booting.
@@ -986,16 +979,10 @@ export function mountShopPreview(
       // Raised or lowered onto the stage's floor line (fighter-art.ts
       // stageLift), as its still art is: the rig draws an art unit at half
       // the framing's scale.
-      const finish =
-        action === "knockout" && look.knockout
-          ? knockoutPreview(look.knockout, t, paused)
-          : null;
-      const held =
-        finish?.at != null ? (finish.finish.lift?.(finish.at) ?? 0) : 0;
       const { x } = framing,
-        y = framing.y - (raise() * framing.scale) / 2 - held * framing.scale;
+        y = framing.y - (raise() * framing.scale) / 2;
       const pose: AnimationPose = {
-        hp: finish?.down ? 0 : 100,
+        hp: 100,
         speed: 0,
         angle: Math.PI / 2,
         dash: false,
@@ -1005,7 +992,6 @@ export function mountShopPreview(
         ambient: true,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
-        fallen: finish?.held,
         oneFrame: paused,
       };
       this.pointCamera();
@@ -1052,25 +1038,6 @@ export function mountShopPreview(
       rig.worn = this.wornLayers();
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
-      // After the rig: a finish fits the fighter as this frame poses it.
-      for (const layer of [this.finishBehind, this.finishFront])
-        layer.clear().setPosition(ground.x, ground.y).setScale(framing.scale);
-      if (finish?.at != null) {
-        const { finish: art, at } = finish;
-        art.full(
-          this.finishBehind,
-          this.finishFront,
-          at,
-          !lowGraphics(),
-          fallenOf(
-            rig,
-            (y - ground.y) / framing.scale + held,
-            original ? null : worn,
-          ),
-        );
-        const dark = art.dim?.(at) ?? 0;
-        if (dark > 0) dimFighter(rig.root, dark);
-      }
       this.showWornScene();
       if (!drawn) {
         drawn = true;

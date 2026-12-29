@@ -81,7 +81,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.otherMallet": "Dejé allá mi otro mazo.",
   "story.ch4.dome.anyway": "¡En fin!",
   "story.ch4.dome.thatWasMe":
-    "Así me pongo cuando lo veo todo. Hasta yo me caigo mal.",
+    "Ese Eco soy yo cuando lo veo todo. Hasta yo me caigo mal.",
   "story.ch4.dome.proveMeWrong":
     "También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor.",
   "story.ch4.bridge.title": "Eso no lo vio venir",
@@ -100,7 +100,7 @@ const lines: Lines<typeof storyC4> = {
     "Dije que te lo explicaría. Bueno. Esa es mi casa. Allá arriba.",
   "story.ch4.bridge.sitStill": "Si paro, la extraño. Así que no paro.",
   "story.ch4.bridge.toMakeMochi":
-    "Pero el mochi no se hace a saltos. Alguien tiene que quedarse.",
+    "Pero el mochi no se hace a saltos. Alguien tiene que estarse quieto.",
   "story.ch4.bridge.anythingNice":
     "Y nadie le ha llevado nunca nada rico a Snoozaku.",
   "story.ch4.bridge.guardMortar":
@@ -115,7 +115,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.walksThrough":
     "Despierta cuando alguien camina por su sueño.",
   "story.ch4.nest.theDreamer":
-    "En ese no puedo ver. Así que guías tú. Tú eres el Soñador.",
+    "Ahí no puedo ver nada. Así que guías tú. Tú eres el Soñador.",
   "story.ch4.nest.bringMochi": "¡Yo llevo el mochi!",
   "story.ch4.nest.illLead": "Yo guío.",
   "story.ch4.nest.whyMe": "¿Por qué yo?",
@@ -176,7 +176,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "Por donde nadie ha dormido en semanas.",
   "story.ch4.evening.midnightSun": "…Es medianoche. ¿Por qué hay sol allá?",
   "story.ch4.evening.missedABeat":
-    "Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
+    "Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió el compás.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Aquí Snoozaku pega casi el doble. Sin monedas, pura gloria.",

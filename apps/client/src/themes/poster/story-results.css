@@ -136,6 +136,8 @@
 }
 :root[data-ui="poster"] .story-sheet .story-goal-words {
   flex: 1 1 auto;
+  /* Two even lines, never a word alone on the second. */
+  text-wrap: balance;
 }
 :root[data-ui="poster"] .story-sheet :is(.story-time, .story-note) {
   margin: 10px 0 0;
@@ -293,7 +295,7 @@
   :root[data-ui="poster"] .story-sheet .story-cols {
     grid-template-rows: 100%;
     /* The note's column wraps first, the goals keep their line. */
-    grid-template-columns: minmax(0, max-content) minmax(0, 17em);
+    grid-template-columns: minmax(0, max-content) minmax(0, var(--pay-w, 17em));
     justify-content: center;
     align-items: start;
     align-items: safe center;
@@ -393,4 +395,22 @@
 :root[data-ui="poster"] .story-sheet .story-pay .item-pet {
   width: 44px;
   height: 44px;
+}
+/* A phone held sideways: the most a first clear gives (coins, a title, three
+   items and a note), with friendships still owed under it, fits its sheet
+   with nothing to scroll to. */
+@container (max-height: 460px) {
+  :root[data-ui="poster"] .story-sheet .story-pay {
+    padding-block: 5px 6px;
+  }
+  :root[data-ui="poster"] #arena-overlay .story-sheet .story-pay-head {
+    margin-bottom: 3px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-pay-row {
+    row-gap: 4px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-pay .item-pet {
+    width: 38px;
+    height: 38px;
+  }
 }

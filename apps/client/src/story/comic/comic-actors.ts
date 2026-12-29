@@ -81,26 +81,24 @@ const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
 
 /**
  * `order` with nothing but its body: what it is sized by. A champion in its
- * own look, not a skin's, and no stars; a guest without the light that gives
- * it a shadow.
+ * own look, not a skin's, and no stars over it; a guest without the light that
+ * gives it a shadow.
  */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
-  light: inItsLight(order) ? undefined : order.light,
   stars: undefined,
+  light: inItsLight(order) ? undefined : order.light,
 });
-/** Every way a pose's figure looks while its panel plays. */
-export const facingsOf = ({
-  facing,
-  turnsFrom = [],
-}: Pick<PoseOrder, "facing" | "turnsFrom">): Facing[] => [
-  ...new Set([facing, ...turnsFrom]),
-];
-
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
   !!order.skin || !!order.stars || inItsLight(order);
+
+/** Every way it looks in its panel: at the end, and before each turn. */
+export const facingsOf = (order: PoseOrder): readonly Facing[] => [
+  order.facing,
+  ...(order.turnsFrom ?? []),
+];
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -119,10 +117,9 @@ export const poseKey = (p: PoseOrder) =>
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.tilt ?? 0,
-    p.grips ?? "",
-    p.asleep ? "asleep" : "",
-    p.edged ? "edged" : "",
     p.mirrored ? "mirrored" : "",
+    p.edged ? "edged" : "",
+    p.grips ?? "",
     p.crest ?? "",
     p.crestBent ? "bent" : "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
@@ -134,6 +131,7 @@ export const poseKey = (p: PoseOrder) =>
     p.lean ?? "",
     p.changed ? "changed" : "",
     p.mood ?? "",
+    p.asleep ? "asleep" : "",
     p.onFloor ? "on-floor" : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");

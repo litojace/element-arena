@@ -12,6 +12,7 @@ import {
   type StepPose,
   type Told,
 } from "./step-line";
+import { struck } from "./struck";
 
 /** Everything it does as an escort: one line of steps, so each eases into the next. */
 export type CareStep = ShyStep | EscortStep;
@@ -39,13 +40,14 @@ export function careStep(
   return itsOwn ?? shy;
 }
 
-/** Its look at `time`, `hitAt` when it was last hit (both the room's, s). */
+/** Its look at `time` (the room's, s), `hits`: how long ago each recent hit was (s). */
 export function careLook(
   line: StepLine<CareStep>,
   time: number,
-  hitAt = -Infinity,
+  hits: readonly number[] = [],
 ): StepPose {
   const pose = stepPose(line, LOOKS, time);
-  const scared = time >= hitAt && time - hitAt < SCARED_SECONDS;
-  return scared ? { ...pose, expression: "scared" } : pose;
+  return struck(hits, SCARED_SECONDS)
+    ? { ...pose, expression: "scared" }
+    : pose;
 }

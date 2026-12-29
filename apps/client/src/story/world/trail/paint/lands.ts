@@ -1,6 +1,6 @@
 /** Which place each chapter's trail is painted in (land.ts). */
-import type { TrailLand } from "./land";
 import { COILWORKS_LAND } from "./coilworks/land";
+import type { TrailLand } from "./land";
 import { GARDENS_LAND } from "./gardens/land";
 import { PEAKS_LAND } from "./peaks/land";
 import { ROOTS_LAND } from "./roots/land";

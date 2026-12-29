@@ -404,7 +404,7 @@ The Echo Captain on the court, a lance gathering at its beak.
 | `story.ch5.picture.pickThingsUp` | Sunbara | It stood in a Keeper's light too long. They pick things up. | new  |
 | `story.ch5.picture.illWatch`     | Halcyra | It's in our way. Go on. I'll watch. From over there.        | new  |
 
-## 7. `ch5.court` · after c5-t5 · 4 pages
+## 7. `ch5.court` · after c5-t5 · 5 pages
 
 ### `yuzu` · drawn, words change
 
@@ -419,10 +419,17 @@ The drawn page: the singed yuzu, steaming.
 
 The drawn page: the pull out over the court, the lanes fading.
 
-| Key                             | Who     | English                                                 | Mark     |
-| ------------------------------- | ------- | ------------------------------------------------------- | -------- |
-| `story.ch5.court.twiceNow`      | Halcyra | You beat my own Echo. In front of people. That's twice. | reworded |
-| `story.ch5.court.mainCharacter` | Halcyra | Fine. Today, you're the main character.                 | reworded |
+| Key                        | Who     | English                                                 | Mark     |
+| -------------------------- | ------- | ------------------------------------------------------- | -------- |
+| `story.ch5.court.twiceNow` | Halcyra | You beat my own Echo. In front of people. That's twice. | reworded |
+
+### `main-character` · new page
+
+Halcyra looks away, and gives in.
+
+| Key                             | Who     | English                                 | Mark     |
+| ------------------------------- | ------- | --------------------------------------- | -------- |
+| `story.ch5.court.mainCharacter` | Halcyra | Fine. Today, you're the main character. | reworded |
 
 ### `me-a-bit` · drawn, words change
 

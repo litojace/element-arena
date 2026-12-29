@@ -22,7 +22,9 @@ import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
 import { buildPanel } from "./comic-panel";
-import { ComicStage, type ComicYou } from "./comic-stage";
+import type { ComicStage, ComicYou } from "./comic-stage";
+import { takeStage } from "./comic-ahead";
+import { ComicDropped } from "./pace";
 import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
@@ -45,6 +47,15 @@ export interface ComicResult {
   picked: Readonly<Record<string, string>>;
   /** Ended with Skip rather than read to its end. */
   skipped: boolean;
+}
+
+/** While it is got ready: who waits for it. */
+export interface ComicOpening {
+  /** Ends the wait: the comic never shows, and opening it throws
+   *  ComicDropped. */
+  signal?: AbortSignal;
+  /** It is on the screen. */
+  opened?(): void;
 }
 
 /** How long Skip is held to leave (story.css fills it over the same time). */
@@ -109,16 +120,21 @@ export interface PreparedComic {
 
 /**
  * Paint a comic's cast (comic-stage.ts), load its recorded sounds and build
- * its pages, ahead.
+ * its pages, ahead. Throws ComicDropped if `signal` ends it first.
  */
-export async function prepareComic(
+export async function buildComic(
   script: Comic,
   you: ComicYou,
   audio?: ComicAudio,
+  signal?: AbortSignal,
 ): Promise<PreparedComic> {
   const stage = await withRecordings(script, audio, () =>
-    ComicStage.open(script, you),
+    takeStage(script, you, signal),
   );
+  if (signal?.aborted) {
+    stage.close();
+    throw new ComicDropped();
+  }
   const { comic } = stage;
   const built = buildLayer(comic, stage);
   return {
@@ -132,11 +148,16 @@ export async function prepareComic(
  * Open a comic and resolve once it is read or skipped: the screen shows
  * once its cast is painted.
  */
-export const openComic = async (
+export async function openComic(
   comic: Comic,
   you: ComicYou,
   audio?: ComicAudio,
-): Promise<ComicResult> => (await prepareComic(comic, you, audio)).show();
+  { signal, opened }: ComicOpening = {},
+): Promise<ComicResult> {
+  const reading = (await buildComic(comic, you, audio, signal)).show();
+  opened?.();
+  return reading;
+}
 
 /** Put a built comic on the page, and read it. */
 function showComic(
