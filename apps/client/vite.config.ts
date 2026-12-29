@@ -1,11 +1,12 @@
 import { defineConfig, type Plugin, type Rollup } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { storyCut } from "./build-tools/story-cut";
 import { LEGACY_AUTH_PATHS } from "./src/auth-paths";
 import { STORY_MODE_ON } from "./src/story/story-flag";
+import { fillLegalPages } from "../../scripts/legal-name.mjs";
 
 /**
  * The page starts with boot.ts, which runs the game (main.ts) once the
@@ -85,6 +86,29 @@ function legacyAuthPages(): Plugin {
         mkdirSync(dirname(file), { recursive: true });
         copyFileSync(page, file);
       }
+    },
+  };
+}
+
+/**
+ * The website's legal pages get the owner's name (scripts/legal-name.mjs).
+ * The apps carry none of these pages: they open the live ones (PRIVACY_URL,
+ * termsUrl), so an app can't show an old text or an unfilled name.
+ */
+const WEB_PAGES = ["terms.html", "privacy.html", "support.html"];
+function legalPages(mode: string): Plugin {
+  let outDir = "dist";
+  return {
+    name: "legal-pages",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (mode === "ios" || mode === "android")
+        for (const page of WEB_PAGES)
+          rmSync(join(outDir, page), { force: true });
+      else fillLegalPages(outDir);
     },
   };
 }
@@ -247,6 +271,7 @@ export default defineConfig(({ mode }) => ({
     mode === "ios" && !STORY_MODE_ON && storyCut(),
     buildIdMeta(),
     legacyAuthPages(),
+    legalPages(mode),
     preloadGame(),
     startupScriptList(),
     VitePWA({

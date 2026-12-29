@@ -4,8 +4,8 @@ Between sign-in and the Lobby, a panel asks a player to accept the Terms of Use.
 Google Play asks for this before players add content such as chat and pictures
 ([user-generated content](https://support.google.com/googleplay/android-developer/answer/9876937)).
 
-**The panel is off.** `TERMS_VERSION` in `packages/shared/src/terms.ts` is
-`null`: nobody is asked and nothing links to a Terms page.
+**The switch** is `TERMS_VERSION` in `packages/shared/src/terms.ts`: the day the
+Terms take effect, or `null` for no panel and no links.
 `tests/unit/terms-page-live.test.ts` fails when it is set without the page, or
 the page is there without it.
 
@@ -26,23 +26,50 @@ the page is there without it.
   (`apps/server/src/legal/terms-routes.ts`). Apps 1.0, 1.1 and 1.2 have no panel
   and play on as before.
 
-## To publish it
+## The pages
 
-Only once the owner has read and approved both full pages. In one pull request:
+| Page           | Source                            | Players read it at                                              |
+| -------------- | --------------------------------- | --------------------------------------------------------------- |
+| Terms of Use   | `apps/client/public/terms.html`   | `play.tussletails.com/terms.html`, `tussletails.com/terms/`     |
+| Privacy policy | `apps/client/public/privacy.html` | `play.tussletails.com/privacy.html`, `tussletails.com/privacy/` |
 
-1. Add `apps/client/public/terms.html`, without its draft notice and with the
-   date. Add `terms` to `PAGES` and the link rule in
-   `apps/site/tools/legal-pages.mjs`, run it, and add the page to the sitemap.
-2. Publish the privacy policy's new words with the same date. They include the
-   record of agreeing.
-3. Link the page from the footers and beside the privacy policy in Settings.
-4. Set `TERMS_VERSION` to that date (`"2027-01-05"`). This turns the panel on.
-5. After the deploy, open the page on play.tussletails.com. Then build the app: a
-   build made earlier never asks.
+`node apps/site/tools/legal-pages.mjs` writes the website's copies. The iPhone
+and Android apps carry neither page: they open the live one, so an app never
+shows an old text, a blank or a placeholder.
 
-**To turn it off again,** set `TERMS_VERSION` to `null` and take the page away.
+## The legal name
 
-**The legal name never goes in this repository,** which is public. It stands on
-the published pages (owner, 27 Dec) and is put in when the site is built, from a
-setting the owner types into Render. The pull request that publishes the page
-brings that build step.
+This repository is public, so the name is never in it. Both pages hold
+`{{LEGAL_NAME}}`, and `scripts/legal-name.mjs` puts the name in when Render
+builds the site. Without the name, Render's build **stops with a message** and
+the site already live stays up. No log shows the name. Builds elsewhere (tests, a
+developer's machine) show "Sample Name (not a published page)".
+
+The name is readable by anyone who opens the published page; only the repository
+stays without it.
+
+**Before the pull request that publishes the pages is merged,** the owner types
+it into Render, at [dashboard.render.com](https://dashboard.render.com), once for
+each of the three services **2D-POKEMON** (the game), **element-arena** (the
+server, which builds the same pages) and **element-arena-site** (the website):
+
+1. Open the service, then **Environment** in its left menu.
+2. Under **Environment Variables**: **Edit** if it is shown, then **Add variable**.
+3. Key: `LEGAL_NAME`. Value: the name exactly as the pages should say it. Copy
+   and paste it, so all three are the same.
+4. In the save menu, choose **Save only**. The merge then starts the build.
+
+To change the name later, change it in all three and choose **Save, rebuild, and
+deploy**.
+
+## To publish a change
+
+1. The owner reads and approves the words first.
+2. Edit the source page and run `node apps/site/tools/legal-pages.mjs`.
+3. For a change that matters, put the new day in the page (twice) and in
+   `TERMS_VERSION`: everyone is asked again. A small correction keeps both.
+4. After the deploy, open the four addresses above. Only then build the apps: a
+   build asks for the version it was made with.
+
+**To take the panel away,** set `TERMS_VERSION` to `null` and remove the page
+with its links.

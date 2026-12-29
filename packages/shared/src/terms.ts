@@ -6,7 +6,7 @@ import { z } from "zod";
  * links to the page (docs/terms-of-use.md, "To publish it").
  * A new day, for a change that matters, asks everyone again.
  */
-export const TERMS_VERSION: string | null = null;
+export const TERMS_VERSION: string | null = "2027-01-05";
 
 /** GET: a TermsStanding. POST: a yes to the version in force. */
 export const TERMS_API = "/api/account/terms";

@@ -74,4 +74,8 @@
     <loc>https://tussletails.com/privacy/</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://tussletails.com/terms/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>

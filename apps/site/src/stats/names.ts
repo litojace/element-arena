@@ -42,6 +42,7 @@ const PAGES: Record<string, { label: string; icon?: IconName; kind?: Kind }> = {
   "/ko/": { label: "Home, Korean", icon: "home" },
   "/account/": { label: "Account" },
   "/privacy/": { label: "Privacy" },
+  "/terms/": { label: "Terms" },
   "/support/": { label: "Support" },
   [APP_STORE_PATH]: { label: "To the App Store", icon: "phone", kind: "game" },
   "/(other)": { label: "Other pages" },
