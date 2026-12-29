@@ -4,7 +4,8 @@ import { placeOf } from "../../../engine/arms";
 import { lay } from "../../../engine/lay-parts";
 import type { DrawsOn } from "../cast/roof-actors";
 
-const INK = "#2a1a1c";
+/** As the eyes of all who are asleep. */
+const INK = "#1a1136";
 export interface ShutEye {
   /** Which one is shut, as we see it. */
   side: "left" | "right";
@@ -31,7 +32,7 @@ export const oneEyeShut =
     c.lineCap = "round";
     c.beginPath();
     c.moveTo(way * aside - half, -up);
-    c.quadraticCurveTo(way * aside, -up + half * 0.95, way * aside + half, -up);
+    c.quadraticCurveTo(way * aside, -up + half * 1.59, way * aside + half, -up);
     c.stroke();
     c.restore();
     studio.figures.drawAgain();

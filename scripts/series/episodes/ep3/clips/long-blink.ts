@@ -1,6 +1,7 @@
 /** Shots 47 to 50: all asleep, the lights come back, the 8 is a 7, and the one
  *  on guard blinked once. */
-import { alive, asleep, blinks } from "../../../engine/acting";
+import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
+import { alive, blinks } from "../../../engine/acting";
 import { both, turning } from "../../../engine/arm-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
@@ -90,6 +91,13 @@ const SEVEN: Clip = {
 
 const ALL_NIGHT = lineIn(50, "ep3-21-pyranda"),
   LONG_BLINK = lineIn(50, "ep3-22-mossloth");
+/** Its sunk head comes up for a word, `k` of the way, in rig units and radians:
+ *  against what `asleep` (engine/acting.ts) has let sink. */
+const headUp = (s: MoveStage, k: number) => {
+  s.p.head.y -= 2.2 * k;
+  s.p.head.rotation -= 0.08 * s.side * k;
+  s.p.ears.rotation -= 0.07 * k;
+};
 /** One eye, slowly, and only one. */
 const OPENS = [3.65, 4.05] as const,
   SHUTS = [6.13, 6.38] as const,
@@ -114,8 +122,8 @@ const BLINKED_ONCE: Clip = {
               without: ["eyes"],
               mouth: saying(LONG_BLINK, t, "shut" as const),
               act(s) {
-                asleep(s, "mossloth", 6.6 + t, 0.8, 1 - 0.7 * open);
-                tilts(s, 5);
+                // (It sleeps on as the still has it: only its head comes up.)
+                headUp(s, open);
                 s.shut(1 - open);
               },
               before: [LEFT_EYE_SHUT],

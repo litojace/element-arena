@@ -29,7 +29,7 @@ const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
 });
 /** Mossloth: one eye open, and only one. */
 export const LEFT_EYE_SHUT = oneEyeShut({
-  ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
+  ...{ side: "left", aside: 12.5, up: 5.8, half: 5.8 },
 });
 /** Close to the box there is room for whole heads only: who would be cut in
  *  half sleeps on beside the picture. */
@@ -161,7 +161,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
         who: [
           ...changed(sleepers, {
             mossloth: {
-              ...{ without: ["eyes"], act: (s) => tilts(s, 5) },
+              without: ["eyes"],
               before: [LEFT_EYE_SHUT],
             },
           }),
