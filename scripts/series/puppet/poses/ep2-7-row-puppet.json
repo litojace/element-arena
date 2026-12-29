@@ -1,0 +1,55 @@
+{
+  "about": "0:20, Voltkit, Pyranda and Mossloth hold paws",
+  "place": "room",
+  "camera": { "middle": [0, 48], "wide": 230 },
+  "things": [{ "is": "ground", "room": [0, -70, 0], "size": [400, 140] }],
+  "touches": [
+    ["voltkit.forearmR", "pyranda.forearmL"],
+    ["pyranda.forearmR", "mossloth.clawsL"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-54.34, -0.14, 10.86],
+      "body": { "faces": "camera", "lean": -0.22 },
+      "paws": {
+        "L": { "body": [-13, 0, -31] },
+        "R": { "room": [-31.51, 2.4, 20.02], "elbow": [0, 0.2, -1] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "head": { "lean": -2.77 }
+    },
+    {
+      "who": "pyranda",
+      "hips": [-5.49, 4.74, 10.57],
+      "body": { "faces": "camera", "lean": 2.74 },
+      "paws": {
+        "L": { "room": [-25.51, 2.4, 20.02], "elbow": [0, 0.2, -1] },
+        "R": { "room": [17.49, 1.7, 18.91], "elbow": [0, 0.2, -1] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "head": { "lean": 0.38 },
+      "tail": { "turn": 25, "lift": 0 }
+    },
+    {
+      "who": "mossloth",
+      "hips": [51.12, -3.35, 10.9],
+      "body": { "faces": "camera", "lean": 1.94 },
+      "paws": {
+        "L": { "room": [26.49, 1.7, 18.91], "elbow": [0, 0.2, -1] },
+        "R": { "body": [13, 0, -30.5] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "head": { "lean": -0.09 }
+    }
+  ]
+}

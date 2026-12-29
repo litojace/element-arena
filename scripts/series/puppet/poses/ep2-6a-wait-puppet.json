@@ -1,0 +1,32 @@
+{
+  "about": "0:33 and on, Mossloth before the bench, its moss against the edge and the box",
+  "place": "room",
+  "camera": { "middle": [-10, 50], "wide": 170 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 20.4] },
+    { "is": "box", "room": [-25, 0, 20.4], "over": 2.6 }
+  ],
+  "touches": [
+    ["moss", "bench"],
+    ["moss", "box"],
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "mossloth",
+      "hips": [10, -27, 10.8],
+      "body": { "faces": "camera", "bow": 0 },
+      "paws": {
+        "L": { "body": [-13, 0, -30.5] },
+        "R": { "body": [13, 0, -30.5] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "head": { "lean": 0, "bow": 4 }
+    }
+  ]
+}

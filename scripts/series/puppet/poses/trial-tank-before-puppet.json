@@ -1,0 +1,99 @@
+{
+  "about": "Shadopus before a tank 32 across, arms 1.5 long: all eight show at the body, six go round",
+  "place": "room",
+  "camera": { "middle": [0, 72], "wide": 105 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [260, 230] },
+    { "is": "tank", "room": [0, 0, 0], "wide": 16, "up": 80 }
+  ],
+  "touches": [
+    ["forearmL", "tank"],
+    ["forearmR", "tank"],
+    ["tail", "tank"],
+    ["eighth", "tank"],
+    ["legRo", "tank"],
+    ["legLo", "tank"],
+    ["legRi", "tank"],
+    ["legLi", "tank"]
+  ],
+  "figures": [
+    {
+      "who": "shadopus",
+      "hips": [0, -28.2, 65.1],
+      "body": { "faces": "camera" },
+      "squash": {
+        "armR": 1.5,
+        "armL": 1.5,
+        "tail": 1.5,
+        "eighth": 1.3,
+        "legRo": 1.5,
+        "legLo": 1.5,
+        "legRi": 1.5,
+        "legLi": 1.5
+      },
+      "paws": {
+        "R": {
+          "on": "tank",
+          "at": [119.0, 76.6],
+          "by": [
+            { "on": "tank", "at": [63.6, 76.7] },
+            { "on": "tank", "at": [91.3, 76.65] }
+          ],
+          "elbow": [1, 0.3, 0]
+        },
+        "L": {
+          "on": "tank",
+          "at": [-119.0, 76.6],
+          "by": [
+            { "on": "tank", "at": [-63.6, 76.7] },
+            { "on": "tank", "at": [-91.3, 76.65] }
+          ],
+          "elbow": [-1, 0.3, 0]
+        }
+      },
+      "reaches": {
+        "tail": {
+          "on": "tank",
+          "at": [211.0, 71.6],
+          "by": [
+            { "on": "tank", "at": [15.2, 71.1] },
+            { "on": "tank", "at": [43.1, 71.17] },
+            { "on": "tank", "at": [71.1, 71.24] },
+            { "on": "tank", "at": [99.1, 71.31] },
+            { "on": "tank", "at": [127.1, 71.39] },
+            { "on": "tank", "at": [155.0, 71.46] },
+            { "on": "tank", "at": [183.0, 71.53] }
+          ],
+          "elbow": [1, 0.3, 0]
+        },
+        "eighth": {
+          "on": "tank",
+          "at": [-192.0, 67.1],
+          "by": [
+            { "on": "tank", "at": [-35.1, 73.1] },
+            { "on": "tank", "at": [-61.3, 72.1] },
+            { "on": "tank", "at": [-87.4, 71.1] },
+            { "on": "tank", "at": [-113.6, 70.1] },
+            { "on": "tank", "at": [-139.7, 69.1] },
+            { "on": "tank", "at": [-165.9, 68.1] }
+          ],
+          "elbow": [-1, 0.3, 0]
+        },
+        "legRo": {
+          "on": "tank",
+          "at": [91.0, 60.1],
+          "by": [{ "on": "tank", "at": [57.5, 63.2] }],
+          "elbow": [1, 0.3, 0]
+        },
+        "legLo": {
+          "on": "tank",
+          "at": [-93.0, 58.6],
+          "by": [{ "on": "tank", "at": [-57.5, 63.2] }],
+          "elbow": [-1, 0.3, 0]
+        },
+        "legRi": { "on": "tank", "at": [30, 56.6], "elbow": [1, 0, -0.3] },
+        "legLi": { "on": "tank", "at": [-30, 56.6], "elbow": [-1, 0, -0.3] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "about": "Cindrake from behind, its arm with the spoon as high as it goes",
+  "place": "room",
+  "camera": { "middle": [6, 50], "wide": 140 },
+  "things": [{ "is": "ground", "room": [0, -70, 0], "size": [260, 140] }],
+  "touches": [],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [0, 0, 10.8],
+      "body": { "faces": "away" },
+      "paws": {
+        "L": { "room": [22, 0, 30], "elbow": [1, 0, -0.2] },
+        "R": { "body": [13, 0, -31] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "tail": { "turn": 60, "lift": 0 },
+      "holds": [{ "is": "spoon", "paw": "L", "held": [0.55, 0.1, 1] }]
+    }
+  ]
+}

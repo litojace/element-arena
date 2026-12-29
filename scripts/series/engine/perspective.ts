@@ -49,7 +49,8 @@ export function layOnPanel(
   { wide, high }: { wide: number; high: number },
   at: (left: number, down: number) => Point,
 ) {
-  const dense = picture.canvas.width / picture.w;
+  const denseX = picture.canvas.width / picture.w,
+    denseY = picture.canvas.height / picture.h;
   const w = wide / TILES.across,
     h = high / TILES.down;
   c.save();
@@ -72,10 +73,10 @@ export function layOnPanel(
     );
     c.drawImage(
       picture.canvas,
-      (left - picture.x) * dense,
-      (down - picture.y) * dense,
-      (w + SHARED) * dense,
-      (h + SHARED) * dense,
+      (left - picture.x) * denseX,
+      (down - picture.y) * denseY,
+      (w + SHARED) * denseX,
+      (h + SHARED) * denseY,
       0,
       0,
       w + SHARED,

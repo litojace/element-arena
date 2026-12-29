@@ -18,13 +18,13 @@ def kept(long: float, way: int) -> Vector:
     return Vector(scales)
 
 
-def too_much(squash: dict) -> list[str]:
+def too_much(squash: dict, longest: dict = LONGEST) -> list[str]:
     """What is past the limits, or no part that can be squashed."""
     wrong = []
     for name, long in squash.items():
-        most = LONGEST.get(name if name in LONGEST else name[:-1])
+        most = longest.get(name if name in longest else name[:-1])
         if most is None:
-            wrong.append(f"squash: there is no part {name} to squash; it has {', '.join(LONGEST)}")
+            wrong.append(f"squash: there is no part {name} to squash; it has {', '.join(longest)}")
         elif not 1 / most - 1e-6 <= long <= most + 1e-6:
             wrong.append(
                 f"squash: {name} at {long} is past its limit of {most} (or 1/{most} pressed)"

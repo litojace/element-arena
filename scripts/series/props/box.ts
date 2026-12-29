@@ -4,60 +4,15 @@
  * box in every episode: only the number changes, so nothing else here takes
  * an argument.
  *
- * Drawn about its foot's middle (0, 0), in den units.
+ * Here is what is on its front, drawn flat about its foot's middle (0, 0), in
+ * den units. Its bare wood is in box-wood.ts; box-in-view.ts puts it all
+ * together as it is seen.
  */
 import { INK, K, thinInk } from "../../../apps/client/src/lobby-dens/kit";
 import { newCanvas, paintProp, put, type Picture } from "../engine/paint";
+import { frontWood, paintBow, paintWood } from "./box-wood";
 
-export const BOX = { half: 50, tall: 58, lid: 12, depth: 9 } as const;
 const DENSE = 10;
-const TOP = -(BOX.tall + BOX.lid);
-/** Where the two ropes go round it. */
-const ROPES = [-43, 43] as const;
-
-const planks = [-58, -39, -20];
-/** What the lid shuts on: the planks' own thickness round a dark inside, the
- *  back plank's inner face just catching the light. Only a lifted lid shows it. */
-const mouthArt = () => {
-  const { half, tall, depth } = BOX;
-  const back = half - 5,
-    far = -tall - depth + 1.5;
-  return `<path d="M${-half} ${-tall}L${-back} ${far}H${back}L${half} ${-tall}Z" fill="#d7a266" ${K} stroke-width="3" stroke-linejoin="round"/>
-<path d="M${-half + 6} ${-tall}L${-back + 4.5} ${far + 2.4}H${back - 4.5}L${half - 6} ${-tall}Z" fill="#2a1710" ${K} stroke-width="2" stroke-linejoin="round"/>
-<path d="M${-back + 4} ${far + 2.9}H${back - 4}L${back - 3} ${far + 5}H${-back + 3}Z" fill="#6d4427"/>`;
-};
-const bodyArt = () => {
-  const { half, tall } = BOX;
-  return `${mouthArt()}<rect x="${-half}" y="${-tall}" width="${half * 2}" height="${tall}" fill="#b27a45" ${K} stroke-width="3.6" stroke-linejoin="round"/>
-<path d="M${-half} -39h${half * 2}M${-half} -20h${half * 2}" ${K} stroke-width="2.6" stroke-opacity=".75"/>
-<path d="${planks.map((y) => `M${-half + 3} ${y + 3}h${half * 2 - 6}`).join("")}" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>
-<path d="M-46 -50c16 2 30-2 44 0M10 -47c12 2 22 0 34 1M-44 -30c10-2 22 2 34 0M14 -28c10 2 18-1 30 0M-40 -10c14 2 26-2 42 0M16 -8c8 1 18-1 26 0" fill="none" ${K} stroke-width="1.6" stroke-opacity=".32" stroke-linecap="round"/>
-<path d="M-31 -29a3.4 2.4 0 1 0 6.8 0a3.4 2.4 0 1 0-6.8 0M-4 -10a3 2.2 0 1 0 6 0a3 2.2 0 1 0-6 0" fill="none" ${K} stroke-width="1.6" stroke-opacity=".45"/>
-<path d="M${-half} -5h${half * 2}v5h${-half * 2}Z" fill="${INK}" opacity=".16"/>${ropes(-tall, 0)}`;
-};
-/** A length of each rope between two heights: ink, twist, light. */
-const ropes = (from: number, to: number) =>
-  ROPES.map(
-    (x) =>
-      `<path d="M${x} ${from}V${to}" fill="none" ${K} stroke-width="8"/><path d="M${x} ${from}V${to}" fill="none" stroke="#dcbb7e" stroke-width="5"/><path d="M${x} ${from}V${to}" fill="none" stroke="#9a6f3a" stroke-width="5" stroke-dasharray="1.5 2.6"/>`,
-  ).join("");
-const lidArt = () => {
-  const { half, lid, depth } = BOX;
-  const front = TOP,
-    out = half + 3,
-    back = half - 5;
-  const over = ROPES.map((x) => {
-    const d = `M${x} ${front + 1}L${x * 0.9} ${front - depth}`;
-    return `<path d="${d}" fill="none" ${K} stroke-width="8"/><path d="${d}" fill="none" stroke="#dcbb7e" stroke-width="5"/><path d="${d}" fill="none" stroke="#9a6f3a" stroke-width="5" stroke-dasharray="1.5 2.6"/>`;
-  }).join("");
-  return `<path d="M${-out} ${front}L${-back} ${front - depth}H${back}L${out} ${front}Z" fill="#cd985d" ${K} stroke-width="3.2" stroke-linejoin="round"/>
-<path d="M${-out + 5} ${front - 4.4}H${out - 5}" ${K} stroke-width="1.8" stroke-opacity=".45"/>${over}
-<rect x="${-out}" y="${front}" width="${out * 2}" height="${lid}" rx="1.5" fill="#a56d3a" ${K} stroke-width="3.6"/>
-<path d="M${-out + 3} ${front + 3}h${out * 2 - 6}" stroke="#fff" stroke-opacity=".32" stroke-width="1.8"/>
-<path d="M-44 ${front + 8}c18 1 34-2 50 0s26 0 40-1" fill="none" ${K} stroke-width="1.5" stroke-opacity=".35" stroke-linecap="round"/>${ropes(front, front + lid)}
-<path d="M${-out} ${front + lid + 0.8}h${out * 2}" ${K} stroke-width="2.4" stroke-opacity=".5"/>
-${ROPES.map((x) => `<g transform="translate(${x} ${front + 5})"><path d="M0 0c-9-8-13-1-9 3s7 0 9-3c9-8 13-1 9 3s-7 0-9-3Z" fill="#dcbb7e" ${K} stroke-width="2.2" stroke-linejoin="round"/><path d="M0 1l-5 9M0 1l5 8" fill="none" ${K} stroke-width="4.4" stroke-linecap="round"/><path d="M0 1l-5 9M0 1l5 8" fill="none" stroke="#dcbb7e" stroke-width="2.4" stroke-linecap="round"/><circle r="3" fill="#c9a46a" ${K} stroke-width="2"/></g>`).join("")}`;
-};
 /** The label's paper: a little curled, a bite out of one corner. */
 const paperArt = `<path d="M-36.4 -57L14.4 -57.6L15.6 -25.6L10 -22L-35.4 -21.2Z" fill="${INK}" opacity=".2" transform="translate(1.2 1.8)"/><path d="M-36.4 -57L14.4 -57.6L15.6 -25.6L10 -22L-35.4 -21.2Z" fill="#f4ead5" ${K} stroke-width="2.4" stroke-linejoin="round"/><path d="M15.6 -25.6L10 -22L9.4 -26.2Z" fill="#d8c9a6" ${K} stroke-width="1.8" stroke-linejoin="round"/>`;
 /** The address: a small tag, its string tied to the left rope. */
@@ -288,64 +243,14 @@ function chalkOn(body: Picture, number: number) {
   return picture;
 }
 
-/** The box's own line, as its painting comes out (paintProp). */
-const WORN_INK = "#54351f";
-/** The board that makes its right-hand side, sprung out at the top by `out`
- *  (1 the most), its foot where it was: a dark gap, and the board's edge. */
-export function drawSideBoard(c: CanvasRenderingContext2D, out: number) {
-  const top = -BOX.tall + 2,
-    foot = -3,
-    x = BOX.half,
-    far = 13 * out,
-    thick = 5;
-  const shape = (points: readonly (readonly [number, number])[]) => {
-    c.beginPath();
-    points.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
-    c.closePath();
-  };
-  c.save();
-  c.lineJoin = "round";
-  c.lineWidth = 1.5;
-  c.strokeStyle = WORN_INK;
-  shape([
-    [x, top],
-    [x + far, top - 1],
-    [x + 1, foot],
-  ]);
-  c.fillStyle = "#2a1710";
-  c.fill();
-  c.stroke();
-  shape([
-    [x + far, top - 1],
-    [x + far + thick * Math.min(1, out * 3), top],
-    [x + thick * 0.6 * Math.min(1, out * 3), foot + 1],
-    [x, foot],
-  ]);
-  // The sun on its sawn edge, and one line of its grain.
-  const wood = c.createLinearGradient(0, top, 0, foot);
-  wood.addColorStop(0, "#d7a266");
-  wood.addColorStop(1, "#a56d3a");
-  c.fillStyle = wood;
-  c.fill();
-  c.stroke();
-  c.globalAlpha = 0.35;
-  c.lineWidth = 0.8;
-  c.beginPath();
-  c.moveTo(x + far + thick * 0.5, top + 5);
-  c.lineTo(x + thick * 0.35 + far * 0.2, foot - 10);
-  c.stroke();
-  c.restore();
-}
-
-/** The box with its number: the body, and the lid apart, so it can rattle. */
-export async function paintBox(number: number) {
-  const body = await paintProp("box", thinInk(bodyArt()), DENSE);
-  const lid = await paintProp("box lid", thinInk(lidArt()), DENSE);
+/** Everything on its front, on its planks. */
+async function paintFront(number: number): Promise<Picture> {
+  const wood = await frontWood();
   const paper = await paintProp("box label", thinInk(paperArt), DENSE);
   const tag = await paintProp("box tag", thinInk(tagArt), DENSE);
-  const { c, picture } = layerLike(body);
-  put(c, body);
-  put(c, chalkOn(body, number));
+  const { c, picture } = layerLike(wood);
+  put(c, wood);
+  put(c, chalkOn(wood, number));
   put(c, tag);
   addressOn(c);
   put(c, paper);
@@ -362,7 +267,14 @@ export async function paintBox(number: number) {
     "#1b1512",
   );
   lastLineOn(c);
-  put(c, stampOn(body));
-  return { body: picture, lid };
+  put(c, stampOn(wood));
+  return picture;
+}
+/** The box with its number: each of its sides flat, and one bow. */
+export async function paintBox(number: number) {
+  return {
+    sides: { ...(await paintWood()), front: await paintFront(number) },
+    bow: await paintBow(),
+  };
 }
 export type Box = Awaited<ReturnType<typeof paintBox>>;

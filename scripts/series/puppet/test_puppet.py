@@ -4,7 +4,7 @@ import copy
 import json
 import sys
 import unittest
-from math import pi
+from math import cos, pi, sin
 from pathlib import Path
 
 import bpy
@@ -15,11 +15,66 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import checks
+from body import BUILDS, Figure
+from chain import SHARPEST as SHARPEST_JOINT
+from chain import through_itself, wind
 from film_view import FRAME, FilmView
 from limbs import SHARPEST, bend
-from puppet import work_out
+from report import REST, faults, work_out
 from shapes import Part, block, ellipsoid
 from squash import kept, too_much
+
+HIDDEN = np.nan
+#: By way it faces, champion and part: low and high across, low and high over
+#: the soles, in rig units.
+DRAWN = {
+    "camera": {
+        "voltkit": {"head": (-26, 26, 26, 68), "capeR": (HIDDEN, 30, 8, 25)},
+        "cindrake": {
+            "flame": (-19, 17, 57, 95),
+            "wingR": (HIDDEN, 26, 19, 34),
+            "tail": (HIDDEN, 35, 1, 32),
+        },
+        "mossloth": {"moss": (-22.5, 22.5, 7, 34), "mossCap": (-16, 15, 60, 73)},
+        "coilemur": {
+            "head": (-26, 26, 26, 68),
+            "earR": (HIDDEN, 31, HIDDEN, 84),
+            "tail": (HIDDEN, 36, 3, 43),
+            "magnet": (15, 28, 66, 79),
+        },
+        "shadopus": {
+            "head": (-26, 26, 26, 77),
+            "tail": (HIDDEN, 31, 7, 36),
+            "legRo": (HIDDEN, 21, -3, HIDDEN),
+            "legLo": (-21, HIDDEN, -3, HIDDEN),
+            "knot": (-34.5, HIDDEN, 34, 51),
+        },
+    },
+    "away": {
+        "voltkit": {"tail": (-35, HIDDEN, 0, 39), "capeR": (-30, HIDDEN, 8, 25)},
+        "pyranda": {"tail": (-36, HIDDEN, 0, 42), "earR": (-33, HIDDEN, HIDDEN, 82)},
+        "cindrake": {
+            "flame": (-19, 17, 57, 94),
+            "wingR": (-24, HIDDEN, 17, 38),
+            "tail": (-37, HIDDEN, 0, 29),
+        },
+        "mossloth": {
+            "moss": (-20, 20, 5.5, 33.5),
+            "mossCap": (-16, 15, 60, 73),
+            "sprout": (HIDDEN, HIDDEN, HIDDEN, 84),
+        },
+        "coilemur": {
+            "tail": (-39.5, HIDDEN, 1.5, 39),
+            "earL": (HIDDEN, 31, HIDDEN, 84),
+            "magnet": (-30, -16, 64, 78),
+        },
+        "shadopus": {
+            "head": (-26, 26, 26, 77),
+            "tail": (-32, HIDDEN, 6, 34),
+            "knot": (HIDDEN, 32, 34, 51),
+        },
+    },
+}
 
 
 def pose(name: str) -> dict:
@@ -67,6 +122,41 @@ class ALimb(unittest.TestCase):
         self.assertAlmostEqual((b - a).angle(c - b) * 180 / pi, SHARPEST, delta=0.1)
 
 
+class ATentacle(unittest.TestCase):
+    #: Its arm as the game draws it from the front (REACH in plush/shadopus.ts).
+    DRAWN = tuple(
+        Vector((0.43 * x, 0, -0.43 * y))
+        for x, y in ((115, 124), (126, 136), (139, 142), (150, 137), (154, 127), (149, 120))
+    )
+
+    def wound(self, end, by=(), bone=4.45):
+        return wind(self.DRAWN[0], end, list(by), bone, 6, Vector((0, 0, -1)))
+
+    def test_takes_the_drawn_curl(self):
+        found = self.wound(self.DRAWN[-1], self.DRAWN[1:-1])
+        self.assertLess(found.short, 0.3)
+        self.assertLess(found.off, 1)
+        self.assertLessEqual(found.sharpest, SHARPEST_JOINT)
+
+    def test_keeps_every_bone_and_says_how_much_it_lacks(self):
+        far = self.DRAWN[0] + Vector((30, 0, 0))
+        found = self.wound(far)
+        for a, b in zip(found.joints, found.joints[1:]):
+            self.assertAlmostEqual((b - a).length, 4.45, places=3)
+        self.assertAlmostEqual(found.short, 30 - 6 * 4.45, delta=0.05)
+
+    def test_through_itself_is_found_and_the_drawn_curl_is_not(self):
+        self.assertEqual(through_itself(list(self.DRAWN), 2.9), 0)
+        loop = [Vector((9 * cos(a), 0.2 * a, 9 * sin(a))) for a in np.linspace(0, 7.5, 9)]
+        self.assertGreater(through_itself(loop, 2.9), 2)
+
+    def test_across_a_face_is_refused(self):
+        rude = copy.deepcopy(pose("trial-wrap-tank-puppet"))
+        rude["figures"][0]["paws"]["R"] = {"body": [0, -36, -2], "elbow": [1, -1, 0]}
+        found = work_out(rude)[3]["crosses"]
+        self.assertIn({"arm": "forearmR", "face": "snout"}, found)
+
+
 class PassingThrough(unittest.TestCase):
     def test_is_measured_and_apart_is_none(self):
         crate = solid("crate", block((0, 0, 0), (10, 10, 10)))
@@ -87,12 +177,12 @@ class Squash(unittest.TestCase):
 
 
 class Poses(unittest.TestCase):
-    def test_the_drawings_are_refused_and_the_worked_out_ones_stand(self):
+    def test_what_was_drawn_or_asked_is_refused_and_the_worked_out_ones_stand(self):
         for path in sorted((HERE / "poses").glob("*.json")):
             report = work_out(pose(path.stem))[3]
-            bad = report["refused"] + report["through"] + report["apart"]
+            bad = faults(report)
             with self.subTest(path.stem):
-                self.assertEqual(bool(bad), path.stem.endswith("-drawn"), bad)
+                self.assertEqual(bool(bad), path.stem.endswith(("-drawn", "-asked")), bad)
 
     def test_a_paw_out_of_reach_is_refused(self):
         far = copy.deepcopy(pose("ear-d-puppet"))
@@ -101,7 +191,7 @@ class Poses(unittest.TestCase):
 
     def test_a_hip_left_behind_by_a_lifted_body_is_refused(self):
         lifted = copy.deepcopy(pose("ear-d-puppet"))
-        view, figure, _, _ = work_out(lifted)
+        view, (figure,), _, _ = work_out(lifted)
         hip = view.film(figure.at((-7.3, 0, -29.5)))
         lifted["figure"]["joints"] = {"hipL": {"film": hip}}
         self.assertEqual(work_out(lifted)[3]["bared"], [])
@@ -122,6 +212,86 @@ class Poses(unittest.TestCase):
         wrong["figure"]["paws"]["L"]["on"] = "shelf.top"
         with self.assertRaisesRegex(ValueError, "shelf.top.*lid.top"):
             work_out(wrong)
+
+    def test_two_figures_that_pass_through_each_other_are_refused_by_name(self):
+        close = copy.deepcopy(pose("ep2-7-row-puppet"))
+        close["figures"][2]["hips"][0] -= 15
+        found = [set(it["parts"]) for it in work_out(close)[3]["through"]]
+        self.assertIn({"pyranda.head", "mossloth.head"}, found)
+
+    def test_a_tail_through_the_floor_is_refused(self):
+        low = copy.deepcopy(pose("ep2-8a-pick-puppet"))
+        low["figures"][0]["tail"] = {"turn": 80, "lift": -30}
+        found = [set(it["parts"]) for it in work_out(low)[3]["through"]]
+        self.assertIn({"floor", "tail"}, found)
+
+    def test_a_thing_no_paw_holds_is_named(self):
+        wrong = copy.deepcopy(pose("ep2-8a-pick-puppet"))
+        wrong["figures"][0]["holds"] = [{"is": "cake", "paw": "R"}]
+        with self.assertRaisesRegex(ValueError, "cake.*chestnut"):
+            work_out(wrong)
+
+    def test_a_part_that_must_touch_and_is_not_there_is_named(self):
+        wrong = copy.deepcopy(pose("ep2-7-row-puppet"))
+        wrong["touches"] = [["voltkit.wingL", "floor"]]
+        with self.assertRaisesRegex(ValueError, "voltkit.wingL"):
+            work_out(wrong)
+
+
+class Builds(unittest.TestCase):
+    def seen(self, who: str, faces: str) -> dict:
+        """Of each part of one that just stands: low and high across, low and
+        high over the soles, in rig units."""
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        stands = {**REST, "who": who, "neck": {"room": [0, 0, 40.3]}, "body": {"faces": faces}}
+        middle = view.eye[0] / view.true
+        out = {}
+        for part in Figure(view, {}, stands).parts:
+            across, up = part.points[:, 0] / view.true - middle, part.points[:, 2] / view.true
+            out[part.name] = (across.min(), across.max(), up.min(), up.max())
+        return out
+
+    def test_the_parts_are_where_they_are_drawn(self):
+        """Against the 2.0 drawings, as measured in the game's own art, from the
+        front and from behind (HIDDEN: the drawing hides that end, or it is
+        drawn as one with its twin)."""
+        for faces, drawn in DRAWN.items():
+            for who, parts in drawn.items():
+                made = self.seen(who, faces)
+                for name, spans in parts.items():
+                    with self.subTest(f"{who}.{name}, {faces}"):
+                        off = np.abs(np.subtract(made[name], spans))
+                        self.assertLess(np.nanmax(off), 4, made[name])
+
+    def test_one_without_ears_says_so(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        with self.assertRaisesRegex(ValueError, "shadopus has none"):
+            Figure(view, {}, {**REST, "who": "shadopus", "ears": {"L": {"bent": 10}}})
+
+    def test_only_shadopus_may_reach_with_long_arms_and_twice_only_in_a_gag(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        for who in BUILDS:
+            for long, gag, fine in ((1.5, {}, True), (2, {}, False), (2, {"gag": "a scare"}, True)):
+                stands = {**REST, "who": who, "squash": {"armL": long}, **gag}
+                with self.subTest(f"{who} {long} {gag}"):
+                    wrong = [it for it in Figure(view, {}, stands).refused if "squash" in it]
+                    self.assertEqual(not wrong, fine and who == "shadopus", wrong)
+
+    def test_the_eighth_arm_is_out_of_sight_until_it_is_asked_for(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        names = lambda **more: [
+            p.name for p in Figure(view, {}, {**REST, "who": "shadopus", **more}).parts
+        ]
+        self.assertNotIn("eighth", names())
+        self.assertIn("eighth", names(eighth={}))
+        with self.assertRaisesRegex(ValueError, "eighth: voltkit has none"):
+            Figure(view, {}, {**REST, "who": "voltkit", "eighth": {}})
+
+    def test_cloth_gives_way(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        cape = next(p for p in Figure(view, {}, {**REST, "who": "voltkit"}).parts if p.soft)
+        crate = Part("crate", "thing", (0, 0, 0), *block(cape.points.min(0), cape.points.max(0)))
+        self.assertEqual(checks.crossings([checks.Solid(cape), checks.Solid(crate)], 1, {}), [])
 
 
 if __name__ == "__main__":

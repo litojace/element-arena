@@ -1,0 +1,31 @@
+{
+  "about": "Mossloth holds the paper bag before its belly",
+  "place": "room",
+  "camera": { "middle": [0, 45], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -90, 0], "size": [400, 120] },
+    { "is": "bag", "held": [0, -20.52, -31.66] }
+  ],
+  "touches": [
+    ["bag", "clawsL"],
+    ["bag", "clawsR"],
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "mossloth",
+      "hips": [0, -20, 10.71],
+      "body": { "faces": "camera", "bow": -4.21 },
+      "paws": {
+        "L": { "body": [-10.66, -9.75, -22.59], "elbow": [-1, 0.4, -0.6] },
+        "R": { "body": [10.66, -9.75, -22.59], "elbow": [1, 0.4, -0.6] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "head": { "bow": -0.0 }
+    }
+  ]
+}

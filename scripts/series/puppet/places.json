@@ -1,4 +1,5 @@
 {
   "treehouse": { "eye": [800, 369], "focal": 1200, "plane": 564, "tall": 0.82 },
-  "doorway": { "eye": [606, 288], "focal": 900, "plane": 628, "tall": 0.6 }
+  "doorway": { "eye": [606, 288], "focal": 900, "plane": 628, "tall": 0.6 },
+  "room": { "eye": [540, 440], "focal": 1000, "plane": 560, "tall": 1.4166667 }
 }

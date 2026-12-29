@@ -1,0 +1,25 @@
+{
+  "about": "1:20, Pyranda winds up: the paw as high behind the head as it goes",
+  "place": "room",
+  "camera": { "middle": [0, 45], "wide": 150 },
+  "things": [{ "is": "ground", "room": [0, -70, 0], "size": [400, 130] }],
+  "touches": [
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "pyranda",
+      "hips": [0, -30, 10.92],
+      "body": { "faces": "left", "bow": -10.35, "turn": 31.89 },
+      "paws": {
+        "R": { "room": [10.99, -48.33, 29.98], "elbow": [1, 0.6, -0.4] },
+        "L": { "room": [-12.17, -17.76, 15.5], "elbow": [-1, 0.3, -0.6] }
+      },
+      "feet": { "R": { "sole": [7, -37, 0] }, "L": { "sole": [-8, -23, 0] } },
+      "head": { "bow": -2.45 },
+      "tail": { "turn": 100, "lift": 11 },
+      "holds": [{ "is": "chestnut", "paw": "R" }]
+    }
+  ]
+}
