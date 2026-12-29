@@ -48,7 +48,8 @@ export class Marks {
     n.at.copy(at);
     n.age = 0;
     n.big = big;
-    n.drift = (Math.random() - 0.5) * 46;
+    // Neighbours in time fly apart, so four quick blows are four numbers.
+    n.drift = [-30, 26, -8, 44][this.next % 4]! + (Math.random() - 0.5) * 12;
   }
 
   private place(el: HTMLElement, p: THREE.Vector3, camera: THREE.Camera, dx: number, dy: number, scale: number, alpha: number) {

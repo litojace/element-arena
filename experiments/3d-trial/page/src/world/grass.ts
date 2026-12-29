@@ -79,8 +79,8 @@ uniform sampler2D groundMap; uniform vec3 landAt; varying vec3 vTurf;${WIND}`,
             turf = land.grass(x, z),
             keep = roll();
           if (turf < 0.06 || keep > turf * 1.7) continue;
-          const plateau = z < layout.field.north - 0.2;
-          at.push(x, (plateau ? Math.max(land.height(x, z), layout.levels.plateau - 0.02) : land.height(x, z)) - 0.01, z, roll() * 6.283);
+          const plateau = z < layout.field.north + 0.12;
+          at.push(x, (plateau ? Math.max(land.height(x, z), layout.levels.plateau - 0.03) : land.height(x, z)) - 0.01, z, roll() * 6.283);
           look.push((0.12 + 0.17 * turf + 0.05 * roll()) * (plateau ? 1.25 : 1), 0.86 + 0.28 * roll());
         }
         if (!at.length) continue;

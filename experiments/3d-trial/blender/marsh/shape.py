@@ -97,10 +97,6 @@ def frog(P):
     for off in (-0.085, 0.0, 0.085):
         d = sdf.join(d, sdf.superellipsoid(M, vec(0.23 + off, -0.47 + abs(off) * 0.5, 0.045), vec(0.05, 0.1, 0.05)), 0.03)
         d = sdf.join(d, sdf.superellipsoid(M, vec(0.52 + off, -0.3 + abs(off) * 0.4, 0.045), vec(0.055, 0.12, 0.05)), 0.03)
-    mouth = np.maximum(np.abs(Q[:, 2] - 0.79 - 0.55 * Q[:, 0] ** 2) - 0.012, Q[:, 1])
-    d = sdf.carve(d, np.maximum(mouth, np.abs(Q[:, 0]) - 0.38), 0.03)
-    lid = np.maximum(np.abs(M[:, 2] - 1.075 + 2.6 * (M[:, 0] - 0.27) ** 2) - 0.01, M[:, 1] + 0.12)
-    d = sdf.carve(d, np.maximum(lid, np.abs(M[:, 0] - 0.27) - 0.1), 0.022)
     return d + soft(P, 6, 0.018)
 
 
@@ -169,7 +165,7 @@ def _round(P, k):
 
 def bank_stones():
     rng = np.random.default_rng(12)
-    return [(rng.uniform(-3, 3), rng.uniform(0.12, 0.92), rng.uniform(0.09, 0.24), rng.uniform(0.7, 1.4)) for _ in range(17)]
+    return [(rng.uniform(-3, 3), rng.uniform(0.12, 0.7), rng.uniform(0.09, 0.22), rng.uniform(0.7, 1.4)) for _ in range(17)]
 
 
 def bank_roots():
@@ -195,46 +191,60 @@ def _bank_y(z):
 STONES, ROOTS = bank_stones(), bank_roots()
 
 
-def bank(P):
-    x, y, z = P.T
+def bank_marks(x, z):
+    """For spots on the bank's face: how near each stone and root, 1 at its edge, and how far they stand out."""
+    stone, root, out = np.full(len(x), 9.0), np.full(len(x), 9.0), np.zeros(len(x))
+    for o in (-BANK, 0, BANK):
+        for sx, sz, r, w in STONES:
+            d = np.hypot((x - sx - o) / w, z - sz) / r
+            stone = np.minimum(stone, d)
+            out = np.maximum(out, 0.7 * r * np.clip(1 - d**2.4, 0, 1) ** 0.55)
+        for line, r in ROOTS:
+            line = np.column_stack([np.interp(np.linspace(0, 1, 48), np.linspace(0, 1, len(line)), line[:, i]) for i in range(3)])
+            near = np.hypot(x[:, None] - line[None, :, 0] - o, z[:, None] - line[None, :, 2])
+            k = near.argmin(1)
+            d = near[np.arange(len(x)), k] / (r * np.linspace(1.5, 0.6, len(line))[k])
+            root = np.minimum(root, d)
+            out = np.maximum(out, 0.9 * r * np.clip(1 - d**2, 0, 1) ** 0.5)
+    return {"stone": stone, "root": root, "out": out}
+
+
+def bank_face(x, z):
+    """How far out (towards minus y) the bank's face stands."""
+    P = np.column_stack([x, np.zeros(len(x)), z])
     lump = 0.3 * (noise(_round(P, 0.8), 1.0, 2) - 0.5) + 0.09 * (noise(_round(P, 3.0), 1.0, 2) - 0.5)
-    d = (_bank_y(z) - y + lump) * 0.8
-    d = sdf.keep(d, z - BANK_H - 0.05 + 0.4 * lump, 0.12)
-    wrap = [vec(o, 0, 0) for o in (-BANK, 0, BANK)]
-    for sx, sz, r, w in STONES:
-        for o in wrap:
-            if abs(sx + o[0]) < BANK / 2 + 0.4:
-                c = vec(sx + o[0], _bank_y(sz) + 0.02, sz)
-                d = sdf.join(d, sdf.superellipsoid(P, c, vec(r * w, r * 0.8, r), 2.5), 0.03)
-    for line, r in ROOTS:
-        for o in wrap:
-            if abs(line[:, 0].mean() + o[0]) < BANK / 2 + 0.5:
-                d = sdf.join(d, sdf.tube(P, line + o, np.linspace(r * 1.4, r * 0.5, len(line)), 0.02), 0.035)
-    return d
+    return _bank_y(z) + lump - bank_marks(x, z)["out"]
+
+
+def bank(P):
+    """Near enough a distance: only light is asked of it."""
+    x, y, z = P.T
+    return np.maximum((bank_face(x, z) - y) * 0.7, z - BANK_H - 0.04)
 
 
 def bank_part():
-    """Only its face and top are kept, cut square at both ends so lengths meet."""
-    rows_z = np.concatenate([np.linspace(-0.12, BANK_H - 0.12, 15), [BANK_H - 0.03]])
-    cols = 73
+    """Its face and top, cut square at both ends so lengths meet."""
+    cols = 97
     xs = np.linspace(-BANK / 2, BANK / 2, cols)
-    V = []
-    for z in rows_z:
-        o = np.column_stack([xs, np.full(cols, -1.2), np.full(cols, z)])
-        V.append(sdf.march(bank, o, np.tile(vec(0, 1, 0), (cols, 1)), 2.6, 60))
-    for y in (0.0, 0.18, 0.5, 1.1):
-        o = np.column_stack([xs, np.full(cols, y), np.full(cols, 2.4)])
-        V.append(sdf.march(bank, o, np.tile(vec(0, 0, -1), (cols, 1)), 2.6, 60))
+    V = [np.column_stack([xs, bank_face(xs, np.full(cols, z)), np.full(cols, z)]) for z in np.linspace(-0.12, BANK_H - 0.03, 22)]
+    lip = V[-1]
+    for y, up in ((0.05, 0.035), (0.18, 0.05), (0.5, 0.045), (1.15, 0.02)):
+        top = lip + vec(0, 0, up)
+        top[:, 1] = lip[:, 1] * (1 - y / 1.15) + y
+        V.append(top)
     V = np.concatenate(V)
-    p = mesh.grid("bank", V, len(rows_z) + 4, cols, loc=V.copy())
-    p.F = [q for q in p.F]
-    N = sdf.normals(bank, V, 0.012)
-    p.F = mesh._facing(V, p.F, N)
-    p.N, p.shape = N, bank
+    p = mesh.grid("bank", V, 26, cols, loc=V.copy())
+    p.F = mesh._facing(V, p.F, np.tile(vec(0, -0.7, 0.7), (len(V), 1)))
+    p.N, p.shape = mesh.smooth_normals(V, p.F), bank
     # Both ends hold the same points and light, so no seam shows.
     first, last = np.arange(0, len(V), cols), np.arange(cols - 1, len(V), cols)
     p.V[last] = p.V[first] + vec(BANK, 0, 0)
-    p.N[last] = p.N[first]
+    N = p.N[first] + p.N[last]
+    p.N[first] = p.N[last] = N / np.linalg.norm(N, axis=1, keepdims=True)
+    # Unrolled like a carpet: its length, and the way up its face.
+    rows = V.reshape(26, cols, 3)[:, :, 1:].mean(axis=1)
+    up = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(rows, axis=0), axis=1))])
+    p.data["uv"] = np.column_stack([np.tile(xs, 26), np.repeat(up, cols)])
     return p
 
 

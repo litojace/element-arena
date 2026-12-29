@@ -127,7 +127,7 @@ export class Combat {
       goal = foe && !foe.down ? foe.heart() : spot.clone().setY(at.y);
     const way = goal.sub(at).normalize();
     this.fx.mote({ shape: "flare", at, life: 0.16, size: [0.3, 0.55], color: PALE, alpha: 1.2, turn: Math.random() });
-    this.fx.shine(at, 9);
+    this.fx.shine(at, 4);
     this.shots.push({ kind, at, way, left: KIT[kind].range + 0.8, age: 0, trail: [at.clone()], tick: 0 });
   }
 
@@ -163,7 +163,7 @@ export class Combat {
         this.gust(at, last ? 1 : 0.45);
         this.tell.sound(`bolt-${i + 1}`, last ? 1 : 0.8);
         this.tell.punch(last ? 0.62 : 0.28);
-        this.tell.flash(last ? 0.3 : 0.13);
+        this.tell.flash(last ? 0.17 : 0.08);
         for (const d of this.dummies) {
           const far = d.root.position.distanceTo(spot);
           if (far < KIT.storm.reach && !d.down) this.strike(d, KIT.storm.damage, at.clone().add(new V(0.02, 0, 0.3)), last ? 1.5 : 0.75, KIT.storm.stun, last);
@@ -295,7 +295,7 @@ export class Combat {
       this.fx.light.facing("flare", s.at, size * 0.95, PALE, 1.35, s.age * 14);
       this.fx.light.facing("glow", s.at, size * 0.36, PALE, 2.6);
       this.fx.light.flat("glow", s.at.clone().setY(0.2), size * 1.9, SPARK, 0.28);
-      this.fx.shine(s.at, lance ? 13 : 7);
+      this.fx.shine(s.at, lance ? 6 : 3);
     }
   };
 }

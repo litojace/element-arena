@@ -44,7 +44,7 @@ void main() {
 	vec3 c = texture2D( scene, vUv ).rgb;
 	// Under the storm the marsh goes blue and dim; what shines keeps its light.
 	float calm = 1.0 - smoothstep( 0.9, 1.6, max( c.r, max( c.g, c.b ) ) );
-	c = mix( c, ( c * 0.7 + 0.3 * dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * vec3( 0.42, 0.5, 0.78 ), dusk * calm * 0.85 );
+	c = mix( c, ( c * 0.82 + 0.18 * dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * vec3( 0.34, 0.42, 0.72 ), dusk * calm * 0.9 );
 #ifdef BLOOM
 	c += texture2D( bloom, vUv ).rgb * bloomGain;
 #endif

@@ -34,7 +34,8 @@ for (const s of scenes) {
       if (what === "level") { quality.auto = false; quality.set(rest); }
       if (what === "look") document.querySelector("#hud").style.display = "none";
     }
-    document.querySelector("#loading")?.remove();
+    const veil = document.querySelector("#loading");
+    if (veil) veil.style.display = "none";
     draw();
     return game.load;
   }, script);

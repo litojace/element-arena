@@ -232,21 +232,35 @@ def assemble(name, parts, margin=0.004, scales=None, angle=66):
         F += [[i + at for i in q] for q in p.F]
         at += len(p.V)
     m.F = F
-    o = _object(name, m.V, F)
+    m.ob = _object(name, m.V, F)
+    m.ob.data.uv_layers.new(name="UVMap")
+    # A wide angle makes few, large islands; one that folds over itself would
+    # paint one place with another's colours, so it is cut finer until none does.
+    for limit in (angle, angle * 0.8, angle * 0.62, angle * 0.48):
+        _unwrap(m, limit, margin, scales)
+        folded = _folded(m)
+        if not folded:
+            return m
+    print(f"[mesh] {name}: {folded} texels are still painted twice")
+    return m
+
+
+def _unwrap(m, angle, margin, scales):
+    o = m.ob
     only(o)
-    o.data.uv_layers.new(name="UVMap")
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(
         angle_limit=np.radians(angle), island_margin=0.0, area_weight=0.6, scale_to_bounds=False
     )
+    _own_uv(m)
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
     if scales:
         bpy.ops.object.mode_set(mode="OBJECT")
         uv = o.data.uv_layers[0].data
         for poly in o.data.polygons:
-            s = scales.get(parts[m.pid[poly.vertices[0]]].name, 1)
+            s = scales.get(m.parts[m.pid[poly.vertices[0]]].name, 1)
             if s != 1:
                 for li in poly.loop_indices:
                     uv[li].uv = uv[li].uv * s
@@ -258,5 +272,43 @@ def assemble(name, parts, margin=0.004, scales=None, angle=66):
     flat = np.empty(len(o.data.loops) * 2, dtype=np.float32)
     o.data.uv_layers[0].data.foreach_get("uv", flat)
     m.uv = flat.reshape(-1, 2).astype(float)
-    m.ob = o
-    return m
+
+
+def _own_uv(m):
+    """Parts that know how they unroll (data["uv"], a pair for each vertex) are left as they say."""
+    own = {i: p.data["uv"] for i, p in enumerate(m.parts) if "uv" in p.data}
+    if not own:
+        return
+    first = np.searchsorted(m.pid, np.arange(len(m.parts)))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    uv = m.ob.data.uv_layers[0].data
+    for poly in m.ob.data.polygons:
+        part = m.pid[poly.vertices[0]]
+        if part in own:
+            for li, v in zip(poly.loop_indices, poly.vertices):
+                uv[li].uv = own[part][v - first[part]]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+
+
+def _folded(m, size=768):
+    """How many texels two triangles both claim, well inside each."""
+    taken = np.full((size, size), False)
+    twice, at = 0, 0
+    for q in m.F:
+        U = m.uv[at : at + len(q)] * size
+        at += len(q)
+        for i in range(1, len(q) - 1):
+            a, b, c = U[[0, i, i + 1]]
+            d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            lo, hi = np.floor(np.min([a, b, c], 0)).astype(int), np.ceil(np.max([a, b, c], 0)).astype(int)
+            if abs(d) < 1e-9 or (hi <= lo).any():
+                continue
+            x, y = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
+            w1 = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d
+            w2 = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d
+            inside = (w1 > 0.02) & (w2 > 0.02) & (w1 + w2 < 0.98)
+            yy, xx = y[inside].astype(int), x[inside].astype(int)
+            twice += int(taken[yy, xx].sum())
+            taken[yy, xx] = True
+    return twice

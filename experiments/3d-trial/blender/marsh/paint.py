@@ -9,9 +9,9 @@ STONE = [rgb(h) for h in ("#5b6457", "#7d8874", "#a2ad97", "#c9d1bb")]
 BARK = [rgb(h) for h in ("#3a2716", "#5e4229", "#876240", "#b48d5d")]
 WOOD = [rgb(h) for h in ("#6b4a2c", "#94693f", "#bd9058", "#e0bb83")]
 EARTH = [rgb(h) for h in ("#4b3522", "#6b4d30", "#8d6b43", "#ad8b5c")]
-MOSS = [rgb(h) for h in ("#4c7a2b", "#70a03a", "#a3cc55", "#cfe57c")]
-LEAF = [rgb(h) for h in ("#3f7a2e", "#67a33a", "#a0cc4d", "#dcec86")]
-GRASS = [rgb(h) for h in ("#5b8f33", "#82b440", "#b0d655")]
+MOSS = [rgb(h) for h in ("#3f6029", "#577d33", "#78993f", "#9cb354")]
+LEAF = [rgb(h) for h in ("#3a672b", "#557f33", "#7fa03f", "#aebd58")]
+GRASS = [rgb(h) for h in ("#456e30", "#5f8a38", "#8aa948")]
 SACK = [rgb(h) for h in ("#9a7442", "#cda366", "#eccb8d", "#fff0c4")]
 
 
@@ -91,6 +91,9 @@ def paint(canvas):
                 c = c * foot[:, None]
             else:
                 q = z - shape.FROG
+                smile = step(0.02, 0.011, np.abs(q - 0.79 - 0.55 * x**2)) * step(0.39, 0.36, np.abs(x)) * (y < -0.1)
+                shut = step(0.019, 0.011, np.abs(q - 1.09 + 3.2 * (np.abs(x) - 0.27) ** 2)) * step(0.105, 0.09, np.abs(np.abs(x) - 0.27)) * (y < -0.1)
+                c = mix(c, rgb("#2f3730"), np.maximum(smile, shut) * 0.9)
                 blush = step(0.13, 0.03, np.hypot(np.abs(x) - 0.38, (q - 0.8) * 1.2)) * (y < -0.1)
                 c = mix(c, rgb("#e79a86"), blush * 0.55)
                 belly = step(0.31, 0.2, np.hypot(x * 1.1, (q - 0.42) * 0.8)) * (y < -0.2)
@@ -150,15 +153,9 @@ def bank(P, N, open_, bend):
     t = 0.45 + 0.8 * (noise(Q * [1, 1, 3.2], 1.6, 4) - 0.5) + 0.25 * (z - 0.5)
     c = four(t, EARTH)
     c = c * (1 + 0.22 * (noise(Q, 22, 2) - 0.5))[:, None]
-    for sx, sz, r, w in shape.STONES:
-        for o in (-shape.BANK, 0, shape.BANK):
-            d = np.hypot((P[:, 0] - sx - o) / w, z - sz) / r
-            s = step(1.0, 0.9, d)
-            c = mix(c, four(0.5 + 0.35 * N[:, 2] + 0.5 * (noise(Q, 5, 3) - 0.5), STONE), s)
-    for line, r in shape.ROOTS:
-        for o in (-shape.BANK, 0, shape.BANK):
-            d = np.min(np.linalg.norm(P[:, None, [0, 2]] - (line + [o, 0, 0])[None][:, :, [0, 2]], axis=2), axis=1)
-            c = mix(c, four(0.6 + 0.6 * (noise(Q * [9, 1, 2], 2, 2) - 0.5), BARK), step(r * 1.35, r * 0.95, d) * (z < 1.05))
+    d = shape.bank_marks(P[:, 0], z)
+    c = mix(c, four(0.45 + 0.6 * (noise(Q, 5, 3) - 0.5) + 0.2 * N[:, 2], STONE), step(1.0, 0.93, d["stone"]))
+    c = mix(c, four(0.6 + 0.6 * (noise(Q * [9, 1, 2], 2, 2) - 0.5), BARK), step(1.05, 0.8, d["root"]) * step(1.04, 0.98, z))
     c = lit(c, open_, bend, rgb("#5e4a55"), 0.14)
     c = c * (0.7 + 0.3 * step(-0.05, 0.3, z))[:, None]
     # Turf over the top, hanging down in tongues.

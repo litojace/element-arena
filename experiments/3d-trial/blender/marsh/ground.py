@@ -17,9 +17,9 @@ LAND, POND, FIELD, LEVEL = (LAYOUT[k] for k in ("land", "pond", "field", "levels
 noise = Noise(51)
 flat = lambda x, z, scale, oct=3, seed=0.0: noise(np.column_stack([x.ravel(), z.ravel(), np.full(x.size, seed)]), scale, oct).reshape(x.shape)
 
-GRASS = [rgb(h) for h in ("#557c30", "#789a3b", "#9db74a", "#c3cf66")]
+GRASS = [rgb(h) for h in ("#456e30", "#5f8a38", "#7fa342", "#a3b754")]
 EARTH = [rgb(h) for h in ("#4d3823", "#735334", "#957049", "#b8925f")]
-BLADES = [rgb(h) for h in ("#527a30", "#74963a", "#98b346", "#bfd05e", "#dce07e")]
+BLADES = [rgb(h) for h in ("#426a2f", "#5b8536", "#7a9e40", "#9fb552", "#c0cb6c")]
 
 
 def spots(n):
@@ -84,6 +84,11 @@ def height(x, z):
     return h - drop * step(0.42, -0.35, e)
 
 
+def on_bank(x, z):
+    """1 on the earth bank's turfed top, which stands over this ground."""
+    return ((z < FIELD["north"] + 0.06) & (z > FIELD["north"] - 1.5) & (np.abs(x) < 11.9)).astype(float)
+
+
 def bare(x, z):
     """0 full turf … 1 bare earth."""
     ragged = 0.9 * (flat(x, z, 1.5, 3, 1.0) - 0.5) + 0.5 * (flat(x, z, 6.0, 2, 2.0) - 0.5)
@@ -94,14 +99,15 @@ def bare(x, z):
     for d in LAYOUT["dummies"]:
         trod = np.maximum(trod, step(1.15, 0.35, np.hypot(x - d["x"], (z - d["z"]) * 1.1) + 0.75 * ragged) * 0.9)
     foot = step(FIELD["north"] + 0.4, FIELD["north"] + 0.05, z + 0.4 * ragged) * (z > FIELD["north"] - 0.5)
+    lip = on_bank(x, z)
     edge = step(0.62, 0.28, shore(x, z) + 0.2 * ragged)
-    return np.max([path, around, trod, foot * 0.9, edge, step(0.1, -0.02, to_flats(x, z))], axis=0)
+    return np.max([path, around, trod, foot * 0.9, edge, step(0.1, -0.02, to_flats(x, z))], axis=0) * (1 - lip)
 
 
 def turf(x, z, dirt):
     """How thick and tall the 3D grass stands, 0 … 1."""
     thick = (1 - step(0.25, 0.7, dirt)) * step(-0.02, 0.1, to_solids(x, z))
-    return thick * (0.62 + 0.75 * (flat(x, z, 0.9, 2, 7.0) - 0.5)) + 0.0
+    return np.maximum(thick, on_bank(x, z)) * (0.62 + 0.75 * (flat(x, z, 0.9, 2, 7.0) - 0.5))
 
 
 def picture(n):
@@ -132,7 +138,7 @@ def picture(n):
     # Contact shade under each thing, a dusky one, wider than it is dark.
     s = to_solids(x, z)
     shut = 0.6 * step(0.32, -0.05, s) + 0.22 * step(1.1, 0.0, s) + 0.4 * step(0.09, -0.02, to_flats(x, z)) * (to_flats(x, z) > -0.4)
-    under = (z > FIELD["north"] - 0.5) * (0.5 * step(FIELD["north"] + 0.7, FIELD["north"], z) + 0.15 * step(FIELD["north"] + 2, FIELD["north"], z))
+    under = (z > FIELD["north"] + 0.06) * (0.5 * step(FIELD["north"] + 0.7, FIELD["north"], z) + 0.15 * step(FIELD["north"] + 2, FIELD["north"], z))
     shut = np.clip(shut + under, 0, 0.85)
     c = c * (1 - shut[..., None] * (1 - rgb("#5c5560")))
     Image.fromarray((np.clip(c, 0, 1) * 255 + 0.5).astype(np.uint8)).save("../out/ground.webp", quality=88, method=6)
@@ -144,7 +150,7 @@ def blades(img, big, n):
     pen = ImageDraw.Draw(img)
     count = int(n * n / 42)
     at = rng.uniform(0, n, (count, 2))
-    tone = np.clip(big[at[:, 1].astype(int), at[:, 0].astype(int)] + rng.normal(0, 0.24, count), 0, 1)
+    tone = np.clip(big[at[:, 1].astype(int), at[:, 0].astype(int)] + rng.normal(0, 0.17, count), 0, 1)
     colors = (ramp(tone, [(i / 4, v) for i, v in enumerate(BLADES)]) * 255).astype(int)
     lean = rng.normal(0, 0.45, count)
     size = rng.uniform(4, 10, count) * n / 2048

@@ -51,7 +51,7 @@ export class Effects {
   readonly light = new Sprites(900, true);
   readonly matter = new Sprites(500, false);
   /** The light a flash throws on grass, stones and Voltkit. */
-  readonly lamp = new THREE.PointLight("#ffd97a", 0, 7, 1.6);
+  readonly lamp = new THREE.PointLight("#ffe7ac", 0, 6, 1.6);
   /** 1 all of it, less on a weak phone: fewer sparks, never none. */
   plenty = 1;
   private motes: Mote[] = [];
@@ -127,7 +127,7 @@ export class Effects {
       const end = at.clone().add(spread(0.55 * size));
       this.bolt(() => at, () => end, { wide: 0.045, stray: 0.2, life: 0.18 + 0.1 * Math.random(), halvings: 3 });
     }
-    this.shine(at, 16 * size);
+    this.shine(at, 6 * size);
   }
 
   /** A bolt out of the sky, and what it leaves on the ground. */
@@ -138,13 +138,13 @@ export class Effects {
     this.bolt(() => top, () => foot, { wide: 0.15 * size, stray: 1.7, power: 1.2, life: 0.34, halvings: 5, color: VIOLET });
     const mid = foot.clone().setY(foot.y + 0.35);
     this.mote({ shape: "flare", at: mid, life: 0.26, size: [1.3 * size, 2.5 * size], color: PALE, alpha: 1.5, turn: Math.random() });
-    this.mote({ shape: "glow", at: mid, life: 0.45, size: [1.5 * size, 2.4 * size], color: SPARK, alpha: 0.9 });
+    this.mote({ shape: "glow", at: mid, life: 0.45, size: [1.2 * size, 1.9 * size], color: SPARK, alpha: 0.55 });
     this.mote({ shape: "crack", lie: "flat", at: foot.clone().setY(foot.y + 0.14), life: 1.3, size: [1.25 * size, 1.45 * size], color: SPARK, alpha: 1.5, turn: Math.random() * 6 });
     this.ring(foot, 2.1 * size, 0.48);
     this.sparks(mid, 20 * size, 8, SPARK);
     this.dust(foot, 9 * size, 3, 0.5);
     this.blades(foot, 12 * size, 2.6);
-    this.shine(mid, 60 * size);
+    this.shine(mid, 17 * size);
   }
 
   private stepMotes(dt: number) {

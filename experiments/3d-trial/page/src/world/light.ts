@@ -5,8 +5,8 @@ const REACH = 8.5;
 
 /** The sun, its shadow kept round the hero, and the sky's own soft light. */
 export class Daylight {
-  readonly sun = new THREE.DirectionalLight("#fff0d2", 2.75);
-  readonly sky = new THREE.HemisphereLight("#dcefff", "#c2b173", 1.6);
+  readonly sun = new THREE.DirectionalLight("#ffefd0", 2.85);
+  readonly sky = new THREE.HemisphereLight("#dcefff", "#b3a878", 1.3);
 
   constructor() {
     const s = this.sun.shadow;

@@ -7,8 +7,8 @@ export class View {
   readonly camera = new THREE.PerspectiveCamera(30, 1, 0.5, 220);
   yaw = 0;
   pitch = 43 * TAU;
-  far = 12.4;
-  private want = { yaw: 0, pitch: 43 * TAU, far: 12.4 };
+  far = 11.6;
+  private want = { yaw: 0, pitch: 43 * TAU, far: 11.6 };
   private at = new THREE.Vector3();
   private shake = 0;
   private kick = 0;
@@ -33,7 +33,7 @@ export class View {
   reset() {
     this.want.yaw = Math.round(this.want.yaw / (Math.PI * 2)) * Math.PI * 2;
     this.want.pitch = 43 * TAU;
-    this.want.far = 12.4;
+    this.want.far = 11.6;
   }
 
   punch(k: number) {

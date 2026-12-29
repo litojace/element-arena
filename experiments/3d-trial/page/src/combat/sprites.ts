@@ -11,7 +11,7 @@ float noise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 -
 void main() {
 	vec2 p = vAt; float d = length( p ), k = vKind.x, seed = vKind.y, a = 0.0; vec3 c = vColor.rgb;
 	if ( k < 0.5 ) a = pow( max( 0.0, 1.0 - d ), 2.2 );
-	else if ( k < 1.5 ) { a = smoothstep( 0.6, 0.93, d ) * smoothstep( 1.0, 0.94, d ); a = a * a + 0.12 * smoothstep( 0.1, 0.9, d ) * smoothstep( 1.0, 0.9, d ); }
+	else if ( k < 1.5 ) { a = smoothstep( 0.6, 0.93, d ) * smoothstep( 1.0, 0.94, d ); a = a * a + 0.05 * smoothstep( 0.1, 0.9, d ) * smoothstep( 1.0, 0.9, d ); }
 	else if ( k < 2.5 ) {
 		float s = max( 0.0, 1.0 - d );
 		float ray = 0.035 / ( abs( p.x ) + 0.035 ) + 0.035 / ( abs( p.y ) + 0.035 );

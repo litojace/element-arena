@@ -31,8 +31,8 @@ void main() {
 	float inside = step( 0.0, uv.x ) * step( uv.x, 1.0 ) * step( 0.0, uv.y ) * step( uv.y, 1.0 );
 	float depth = mix( 1.6, level - texture2D( heights, uv ).r, inside );
 	if ( depth < -0.02 ) discard;
-	float e = 0.06, s = swell( at );
-	vec3 n = normalize( vec3( s - swell( at + vec2( e, 0.0 ) ), 0.62, s - swell( at + vec2( 0.0, e ) ) ) );
+	float e = 0.06, s = swell( at ), calm = 0.62 + 0.09 * distance( cameraPosition, vAt );
+	vec3 n = normalize( vec3( s - swell( at + vec2( e, 0.0 ) ), calm, s - swell( at + vec2( 0.0, e ) ) ) );
 	vec3 v = normalize( cameraPosition - vAt );
 	vec3 c = mix( shallow, deep, smoothstep( 0.05, 0.62, depth ) );
 	vec3 r = reflect( - v, n );

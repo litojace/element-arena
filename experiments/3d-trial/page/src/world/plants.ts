@@ -180,35 +180,45 @@ function lilies(s: Sprout, roll: Roll) {
   }
 }
 
-/** The willows' hanging strands: a thin cord, a leaf to each side all the way down. */
+/** The willows' leaves: cords laid over the crown, then hanging, a leaf to each side all the way. */
 function strands(s: Sprout, roll: Roll) {
-  const green = [tint("#5f8f2f"), tint("#8fbb3f"), tint("#c6df62")];
+  const green = [tint("#456e2a"), tint("#6f9a37"), tint("#a5bf55"), tint("#c9d873")];
   for (const w of layout.willows) {
     const k = w.size ?? 1;
-    for (let i = 0; i < 92; i++) {
-      const a = roll() * 6.28,
+    for (let i = 0; i < 150; i++) {
+      const a = (i / 150) * 6.28 * 13 + roll() * 0.4,
         d = flat(a),
-        out = (1.15 + 0.85 * roll() ** 0.6) * k,
-        top = new V(w.x + d.x * out, levels.plateau + (3.35 - 0.5 * (out / k - 1.1) + 0.3 * roll()) * k, w.z + d.z * out),
-        long = (1.2 + 1.15 * roll()) * k,
+        rim = 1.55 + 0.42 * Math.sin(a * 3 + w.turn) * 0.5 + 0.3 * roll(),
+        // Where on the crown it starts: 0 its top, 1 its rim.
+        start = 0.25 + 0.72 * Math.sqrt(roll()),
+        hang = 0.95 + 1.35 * roll(),
         phase = a * 2 + roll(),
-        tone = 0.75 + 0.45 * roll(),
-        n = new V(d.x * 0.7, 0.62, d.z * 0.7).normalize(),
-        side = flat(a + Math.PI / 2 + roll() - 0.5),
-        swing = (t: number) => 0.42 * t * t;
-      s.strip([0, 0.5, 1].map((t) => ({ at: top.clone().addScaledVector(UP, -long * t).addScaledVector(d, 0.1 * t), wide: 0.009, tint: rampOf(green, 0.2 + 0.4 * t), swing: swing(t) })), side, n, phase);
-      const leaves = Math.round(long * 7);
+        tone = 0.8 + 0.36 * roll();
+      const over = rim * 1.25 * (1 - start),
+        long = over + hang;
+      const on = (t: number) => {
+        const run = t * long,
+          c = Math.min(1, start + (1 - start) * (run / Math.max(over, 0.01))),
+          fall = Math.max(0, run - over);
+        return new V(w.x + d.x * rim * c * k, levels.plateau + (3.12 + 1.42 * Math.sqrt(Math.max(0, 1 - c * c)) - fall) * k, w.z + d.z * rim * c * k);
+      };
+      const side = flat(a + Math.PI / 2 + roll() * 0.7 - 0.35),
+        lit = (t: number) => new V(d.x * 0.75, 0.35 + 0.65 * (1 - t), d.z * 0.75).normalize(),
+        swing = (t: number) => 0.4 * Math.max(0, t * long - over) ** 1.4 * 0.5,
+        leaves = Math.round(long * 6.4);
+      s.strip([0, 0.25, 0.5, 0.75, 1].map((t) => ({ at: on(t), wide: 0.009, tint: rampOf(green, 0.1 + 0.4 * t), swing: swing(t) })), side, lit(0.5), phase);
       for (let j = 0; j < leaves; j++) {
         const t = (j + 0.6) / leaves,
-          at = top.clone().addScaledVector(UP, -long * t).addScaledVector(d, 0.1 * t),
-          way = side.clone().multiplyScalar(j % 2 ? 1 : -1).addScaledVector(d, roll() * 0.6 - 0.3).normalize(),
-          size = 0.17 * (1.1 - 0.35 * t),
-          c = rampOf(green, 0.25 + 0.6 * t + 0.25 * (roll() - 0.5)).multiplyScalar(tone);
-        const tip = at.clone().addScaledVector(way, size * 0.55).addScaledVector(UP, -size * 1.15),
-          mid = at.clone().lerp(tip, 0.45),
-          wide = new V().crossVectors(way, d).normalize().addScaledVector(way, 0.7).multiplyScalar(size * 0.2);
-        const q = [at, mid.clone().add(wide), tip, mid.clone().sub(wide)].map((p, m) => s.corner(p, n, m === 2 ? c.clone().multiplyScalar(1.15) : c, swing(t), phase));
-        s.face(...q);
+          at = on(t),
+          size = 0.23 * (1.12 - 0.4 * t) * k,
+          way = side.clone().multiplyScalar(j % 2 ? 1 : -1).addScaledVector(d, 0.25 + roll() * 0.4).normalize(),
+          c = rampOf(green, 0.12 + 0.62 * t + 0.3 * (roll() - 0.4)).multiplyScalar(tone),
+          down = on(Math.min(1, t + 0.12)).sub(at).normalize(),
+          tip = at.clone().addScaledVector(way, size * 0.5).addScaledVector(down, size),
+          mid = at.clone().lerp(tip, 0.42),
+          wide = new V().crossVectors(tip.clone().sub(at), d).normalize().multiplyScalar(size * 0.19),
+          n = lit(t);
+        s.face(...[at, mid.clone().add(wide), tip, mid.clone().sub(wide)].map((p, m) => s.corner(p, n, m === 2 ? c.clone().multiplyScalar(1.18) : c, swing(t), phase)));
       }
     }
   }
@@ -225,7 +235,7 @@ function ferns(s: Sprout, land: Terrain, roll: Roll) {
       const d = flat(turn + (f / 8) * 6.28 + roll() * 0.4),
         side = new V().crossVectors(UP, d),
         phase = roll() * 6.28,
-        on = (t: number) => new V(x, foot, z).addScaledVector(d, size * t).addScaledVector(UP, size * (0.95 * t - 0.85 * t * t));
+        on = (t: number) => new V(x, foot, z).addScaledVector(d, size * t).addScaledVector(UP, size * (1.7 * t - 1.45 * t * t));
       for (let j = 1; j < 9; j++) {
         const t = j / 9,
           p = on(t),
