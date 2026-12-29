@@ -5,7 +5,7 @@
  */
 import { CAMP } from "./the-road";
 import { mix } from "../../engine/time";
-import { viewIn, type BoxView } from "../../props/box-view";
+import { heldView, viewIn, type BoxView } from "../../props/box-view";
 import { EYE as DOORS_EYE } from "../../places/doorway-art";
 import { EYE as LONG_ROADS_EYE } from "../../places/long-road-ground";
 import { EYE_LINE } from "../../places/woods-ground";
@@ -41,16 +41,9 @@ export const thrown = (box: At, since: number): BoxView => ({
   ...onHead(box),
   tilt: GOES_OVER * Math.max(0, since),
 });
-/** The camera is well over the long road, but whoever carries it there is drawn
- *  level: a box on a head is seen from no higher than this. */
-const HEADS_HIGHEST = 14;
-export const onHeadFarOff = (box: At): BoxView => {
-  const view = viewIn(
-    { eye: { ...LONG_ROADS_EYE, far: ROAD_FAR }, box },
-    ON_HEAD,
-  );
-  return { ...view, above: Math.min(HEADS_HIGHEST, view.above) };
-};
+/** The camera is well over the long road. */
+export const onHeadFarOff = (box: At): BoxView =>
+  heldView(viewIn({ eye: { ...LONG_ROADS_EYE, far: ROAD_FAR }, box }, ON_HEAD));
 /** Down out of the air, still turning; from the catch on it comes level, and is
  *  put down turned to Pyranda. `falls` and `settles`: 0 to 1. */
 const FALLS = { turn: 32, tilt: [-95, -18] } as const,
