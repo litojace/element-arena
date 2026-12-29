@@ -63,7 +63,7 @@ export const CABINETS = {
   ...{ deep: 0.3, tall: 1.3 },
 } as const;
 /** The room itself: how far the walls and the ceiling are. */
-export const ROOM = { left: -5.6, right: 7.4, front: 4.6, tall: 4.6 } as const;
+export const ROOM = { left: -5.6, right: 10.5, front: 7, tall: 4.6 } as const;
 /** The hanging lamps, in the order they stand, and how high their bulbs are. */
 export const LAMPS = [-3, -1.5, 0, 1.5, 3, 4.5, 6] as const;
 export const LAMP_HANGS = { y: 0.9, up: 2.35 } as const;

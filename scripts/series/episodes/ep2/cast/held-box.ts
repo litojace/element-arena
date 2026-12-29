@@ -42,8 +42,10 @@ export const CHALKED: readonly ChalkNumber[] = [9, 8];
 /** Its front is nearer us than its holder's feet by half its depth, so its foot
  *  is so much lower in the picture, in cm: at camera A's height and distance. */
 export const FRONT_IS_LOWER = 4;
+/** Under it, in cm. */
+export const BOX_SHADOW = [84, 74] as const;
 /** One of the drawing's units, in cm: its lid reaches 3 past each side. */
-const UNIT = (BOX.wide * CM) / (2 * (DRAWN.half + 3));
+export const UNIT = (BOX.wide * CM) / (2 * (DRAWN.half + 3));
 
 /** So much of its head's own tilt the box on it goes along with. */
 const RIDES = 0.5;

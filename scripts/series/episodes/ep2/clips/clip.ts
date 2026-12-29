@@ -1,0 +1,32 @@
+/** A few seconds in the kitchen, told by the moment. */
+import type { CharacterId } from "@arena/shared";
+import type { FaceTable } from "../../../engine/faces";
+import type { InRoom } from "../kitchen/room";
+import type { Shown } from "../kitchen-stage";
+import type { ChalkNumber } from "../cast/held-box";
+
+/** What of a clip is made ready once, before its first frame. */
+export interface Ready {
+  box(number: ChalkNumber, at: InRoom["at"]): InRoom;
+  burst(
+    c: CanvasRenderingContext2D,
+    lens: Shown["lens"],
+    from: InRoom["at"],
+    age: number,
+  ): void;
+}
+export interface Clip {
+  seconds: number;
+  cast: readonly CharacterId[];
+  faces: FaceTable;
+  /** Seconds at which the picture cuts: nothing swings on over them. */
+  cuts?: readonly number[];
+  shows(t: number, ready: Ready): Shown;
+  /** In the air, over the room. */
+  over?(
+    c: CanvasRenderingContext2D,
+    t: number,
+    ready: Ready,
+    shown: Shown,
+  ): void;
+}

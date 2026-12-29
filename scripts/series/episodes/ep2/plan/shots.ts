@@ -362,7 +362,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "B",
       shows:
-        "Dark: four pairs of eyes, two flames down to dull beads that light nothing",
+        "Dark: four pairs of eyes, all three flames (Cindrake's two, Pyranda's tail) down to dull beads that light nothing",
       lines: ["nobody-move", "wasnt-going"],
       quiet: 0.9,
     },
@@ -373,7 +373,7 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "B",
-      shows: "The flames come back tiny; slowly in on the box: 8",
+      shows: "All three flames come back tiny; slowly in on the box: 8",
       quiet: 2.3,
     },
     {

@@ -3,6 +3,7 @@
  * a sheet of its own, then stands in the room as one of its surfaces, so the
  * room's lamps light it and the room's things hide it like anything else.
  */
+import { mix } from "../../../engine/time";
 import type { CharacterId } from "@arena/shared";
 import { paintsAlone } from "../../../engine/alone";
 import { chinFault, raisedArmFault } from "../../../engine/build-rules";
@@ -19,7 +20,7 @@ import { createStudio } from "../../../engine/studio";
 import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
 import { paintSprig, type SprigView } from "../../../props/sprig";
-import { drawFlames, flameLights } from "./flames";
+import { drawFlames, firesOf, flameLights } from "./flames";
 import { flour } from "./floured";
 import {
   type BoxOnHead,
@@ -28,6 +29,8 @@ import {
   drawsHeldBox,
   drawsScrape,
   type HeldBox,
+  BOX_SHADOW,
+  type ChalkNumber,
 } from "./held-box";
 import { holdingFaults } from "./holding-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
@@ -47,11 +50,12 @@ const RUN_UP = 45,
   FPS = 30;
 /** A part's own scale on the game's rigs. */
 const RIG_SCALE = 0.5;
-/** Under its feet, and under the box, in cm. */
+/** Under its feet, in cm. */
 const SHADOW = [66, 38] as const;
-const BOX_SHADOW = [84, 74] as const;
 /** A flame's own light: no lamp makes it darker than this. */
-const FLAME_SHINES = 1;
+const FLAME_SHINES = 1,
+  /** And of one that has ducked down to a bead. */
+  DULL = 0.5;
 
 export interface Actor
   extends
@@ -69,6 +73,11 @@ export interface Actor
   floured?: number;
   /** Its crest's height, against the game's. */
   flame?: number;
+  /** How bright its flames are, against the game's: a dull bead, 0,
+   *  lights nothing. */
+  glows?: number;
+  /** How far its eyes shine in the dark, 0 to 1. */
+  eyesShine?: number;
   /** Its arms as the game draws them, none bent: to compare with. */
   asInGame?: boolean;
 }
@@ -149,6 +158,7 @@ export async function createActors(
       {
         figure: newCanvas(size.width, size.height),
         flame: newCanvas(size.width, size.height),
+        eyes: newCanvas(size.width, size.height),
       },
     ]),
   );
@@ -219,14 +229,22 @@ export async function createActors(
       const pose = posing(actors);
       for (let i = 0; i < RUN_UP; i++) figures.pose((clock += 1 / FPS), pose);
     },
-    /** Draw them as they are at `t`, ready to stand in the room. */
-    stand(actors: readonly Actor[], t = clock): InRoom[] {
+    /** So many seconds have passed for all of them. */
+    goesOn(seconds: number) {
+      clock += seconds;
+    },
+    /** The box with that number, painted once. */
+    boxOf: (number: ChalkNumber) => boxes.get(number)!,
+    /** Draw them as they are `since` seconds after they settled, ready to
+     *  stand in the room. */
+    stand(actors: readonly Actor[], since = 0): InRoom[] {
+      const t = clock + since;
       actors = actors.map(withItsTail);
       studio.armsDrawn.length = 0;
       figures.draw(t, posing(actors));
       return actors.flatMap((it) => {
         const p = placed(it),
-          { figure, flame } = sheetsOf.get(it.id)!;
+          { figure, flame, eyes } = sheetsOf.get(it.id)!;
         const { box } = it,
           painted = boxes.get(box?.number ?? 9)!,
           hugs = box && !box.onHead ? drawsHeldBox(painted, p, box) : undefined;
@@ -264,7 +282,7 @@ export async function createActors(
           flour(figure.c, it.floured, clean.c);
         }
         keep(flame, () => {
-          if (it.id !== "cindrake") return;
+          if (!firesOf(it.id).length) return;
           drawFlames(studio, p);
           // Its arms and what they hold are before its flames.
           c.globalCompositeOperation = "destination-out";
@@ -272,6 +290,15 @@ export async function createActors(
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
           c.globalCompositeOperation = "source-over";
         });
+        if (it.eyesShine) {
+          const shine = studio.litEyes(),
+            { eyesShine } = it;
+          keep(eyes, () => {
+            c.globalAlpha = eyesShine;
+            studio.drawCell(p, 0, shine);
+            c.globalAlpha = 1;
+          });
+        }
         figures.drawAgain();
         const art = (canvas: HTMLCanvasElement) => ({
           ...{ canvas, x: (-SHEET.wide / 2) * CM, y: -SHEET.foot * CM },
@@ -279,8 +306,9 @@ export async function createActors(
         });
         const figureInRoom: InRoom = {
           ...{ at: it.at, shadow: SHADOW },
-          lights:
-            it.id === "cindrake" ? flameLights(studio, p, it.at, it.flame) : [],
+          lights: firesOf(it.id).length
+            ? flameLights(studio, p, it.at, it.flame, it.glows)
+            : [],
           surfaces: (lens) => [
             {
               ...standing(lens, art(figure.canvas), it.at),
@@ -288,8 +316,19 @@ export async function createActors(
             },
             {
               ...standing(lens, art(flame.canvas), it.at),
-              ...{ own: FLAME_SHINES, moves: true },
+              ...{
+                own: FLAME_SHINES * mix(DULL, 1, Math.min(1, it.glows ?? 1)),
+                moves: true,
+              },
             },
+            ...(it.eyesShine
+              ? [
+                  {
+                    ...standing(lens, art(eyes.canvas), it.at),
+                    ...{ own: 1, moves: true },
+                  },
+                ]
+              : []),
           ],
         };
         return box && !box.onHead
