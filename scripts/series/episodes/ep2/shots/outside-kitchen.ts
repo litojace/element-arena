@@ -7,7 +7,8 @@ import { createStudio } from "../../../engine/studio";
 import { openArrival } from "./arrival";
 
 const STAMPED = 0.1;
-const card = async (fonts: FontUrls) => {
+/** The card at any second of its shot. */
+export async function openCard(fonts: FontUrls) {
   await loadFonts(fonts);
   const studio = await createStudio([]);
   Object.assign(studio.canvas, { width: FRAME.width, height: FRAME.height });
@@ -19,15 +20,18 @@ const card = async (fonts: FontUrls) => {
     },
     { name: "DO NOT OPEN", episode: "EPISODE 2", stampedAt: STAMPED },
   );
-  (await film.open(studio)).draw(0.8);
-  return studio.canvas;
-};
+  const picture = await film.open(studio);
+  return (t: number) => {
+    picture.draw(t);
+    return studio.canvas;
+  };
+}
 /** Just off its latch: the sign on it still reads. */
 const DOOR_AJAR = 0.16;
 /** By its number: how its still is drawn. */
 export const OUTSIDE_STILLS: Readonly<
   Record<number, (fonts: FontUrls) => Promise<HTMLCanvasElement>>
 > = {
-  2: card,
+  2: async (fonts) => (await openCard(fonts))(0.8),
   3: async (fonts) => (await openArrival(fonts)).picture(DOOR_AJAR),
 };

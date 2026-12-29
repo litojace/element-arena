@@ -61,7 +61,7 @@ const HEEL = {
   y: MOSSLOTH[0].y + 0.05,
 } as const;
 const clue: KitchenShot = {
-  ...{ shot: 29, seconds: 3.1, still: 0.6 },
+  ...{ shot: 29, seconds: 3.1, still: 0.6, livesItself: true },
   cast: ["voltkit", "mossloth"],
   faces: {
     voltkit: [{ from: 0, mood: "surprised" }],

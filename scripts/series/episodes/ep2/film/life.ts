@@ -1,0 +1,66 @@
+/** What everybody does whatever the shot: breathe, blink, move their tail a
+ *  little, and speak their lines with mouth, head and body. */
+import type { CharacterId } from "@arena/shared";
+import { alive, blinks } from "../../../engine/acting";
+import type { Mouth } from "../../../engine/talking-heads";
+import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
+import type { Actor } from "../cast/actors";
+import type { Moment } from "./moment";
+
+/** Each one's own breath: how quick, how deep, and how far its tail goes. */
+const OWN: Partial<
+  Record<CharacterId, { pace: number; deep: number; tail: number }>
+> = {
+  voltkit: { pace: 2.6, deep: 0.9, tail: 6 },
+  pyranda: { pace: 3, deep: 0.8, tail: 5 },
+  mossloth: { pace: 1.3, deep: 1, tail: 0 },
+  cindrake: { pace: 2.8, deep: 1, tail: 5 },
+};
+/** Between two blinks, in seconds. */
+const BLINKS = { least: 1.7, most: 3.6 } as const;
+/** When somebody blinks in a shot: always the same, never two together. */
+function blinksOf(id: CharacterId, shot: number, lasts: number) {
+  const luck = rng(shot * 31 + id.length * 7 + id.charCodeAt(0)),
+    at: number[] = [];
+  let t = 0.5 + 1.6 * luck();
+  while (t < lasts - 0.25) {
+    at.push(t);
+    t += BLINKS.least + (BLINKS.most - BLINKS.least) * luck();
+  }
+  return at;
+}
+/** Mouths that say something: a still has them, one who is quiet hasn't. */
+const SPEAKING: ReadonlySet<Mouth> = new Set(["open", "small", "agape"]);
+
+const isShouted = ({ lines }: Moment, id: CharacterId) =>
+  lines.some((it) => it.who === id && it.said === "shouted");
+
+export function lives(it: Actor, shot: number, moment: Moment): Actor {
+  const { t, lasts, lines, speaks } = moment,
+    own = OWN[it.id];
+  if (!own) throw new Error(`Shot ${shot}: nobody told how ${it.id} breathes`);
+  const hasLine = lines.some(({ who }) => who === it.id),
+    talks = moment.effort(it.id),
+    quiet =
+      hasLine && it.mouth && it.mouth !== "own" && SPEAKING.has(it.mouth)
+        ? "shut"
+        : it.mouth;
+  const said = speaks(t, it.id),
+    shuts = blinks(t, blinksOf(it.id, shot, lasts), 0.18);
+  return {
+    ...it,
+    mouth:
+      said === "open" && isShouted(moment, it.id) ? "agape" : (said ?? quiet),
+    sways: it.sways ?? {
+      ...{ t, by: (then) => own.tail * Math.sin(then * 1.7 + it.id.length) },
+    },
+    act(s) {
+      it.act?.(s);
+      alive(s, t + it.id.length, own.pace, own.deep);
+      s.p.head.y -= 1.3 * talks;
+      s.p.head.rotation += s.side * 0.025 * talks * Math.sin(t * 7.3);
+      s.squash(1 - 0.012 * talks, 1 + 0.016 * talks);
+      if (shuts) s.shut(shuts);
+    },
+  };
+}

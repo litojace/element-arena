@@ -18,6 +18,7 @@ import type { FigurePose } from "../../../engine/figures";
 import { newCanvas } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
+import { movedTail } from "../../../engine/tail-moves";
 import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
@@ -88,6 +89,9 @@ export interface Actor
   /** What came down on it from the cloud, 0 to 1: on its head, its shoulders
    *  and its back. */
   dusted?: number;
+  /** Its tail's tip goes so many degrees up, at each second of its clip: it
+   *  moves a little whatever it does. */
+  sways?: { t: number; by: (t: number) => number };
   /** Something near and bright lights its edge on that side. */
   rim?: Rim;
   /** Its crest's height, against the game's. */
@@ -215,13 +219,15 @@ export async function createActors(
     return (id: CharacterId) => poseAt(0, id);
   };
   /** Whoever a scene tells nothing of its tail holds it as the game does. */
-  const withItsTail = (it: Actor): Actor =>
-    it.tail || !tailed.includes(it.id) || it.asInGame
-      ? it
-      : {
-          ...it,
-          tail: { bends: studio.tails!.ownBends(it.id, it.facing) },
-        };
+  const withItsTail = (it: Actor): Actor => {
+    if (!tailed.includes(it.id) || it.asInGame) return it;
+    const { sways } = it,
+      pose = it.tail ?? { bends: studio.tails!.ownBends(it.id, it.facing) },
+      tail = sways
+        ? movedTail([{ at: -1, pose }], sways.t, { sway: sways.by })
+        : pose;
+    return { ...it, tail };
+  };
   let clock = 5;
   return {
     studio,

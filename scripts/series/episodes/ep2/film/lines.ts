@@ -1,0 +1,72 @@
+/** What is said in each shot, on the shot's own clock, with its reading. */
+import type { CharacterId } from "@arena/shared";
+import type { Caption } from "../../../engine/captions";
+import { SAFE } from "../../../engine/captions";
+import {
+  piecesOf,
+  withTake,
+  type Line,
+  type Piece,
+  type Said,
+  type Take,
+} from "../../../engine/speech";
+import type { TimedShot } from "../plan/timed";
+import takes from "../takes/takes.json";
+
+const TAKES = takes as unknown as Readonly<Record<string, Take>>;
+/** How a line is said, where it isn't simply spoken. */
+const SAID: Readonly<Record<string, Said>> = {
+  ...{ "ep2-01-voltkit": "shouted", "into-the-oven": "shouted" },
+  ...{ "not-butter": "shouted", choo: "shouted", "my-oven": "shouted" },
+  ...{ "ep2-15-voltkit": "shouted", "ep2-17-voltkit": "shouted" },
+  ...{ sorry: "shouted", "ep2-07-pyranda": "whispered" },
+  ...{ "nobody-move": "whispered", "wasnt-going": "whispered" },
+};
+/** How long words stay after the last of them is said. */
+const LINGERS = 0.35;
+
+export function linesIn({ lines, lasts }: TimedShot): Line<CharacterId>[] {
+  return lines.map(({ id, who, text, from }, i) => {
+    const line = withTake<Line<CharacterId>>(
+        {
+          ...{ id, text, at: 0, until: 0, said: SAID[id] },
+          who: who.toLowerCase() as CharacterId,
+        },
+        TAKES,
+      ),
+      { lead, seconds } = line.take!,
+      at = from + lead,
+      next = lines[i + 1];
+    return {
+      ...{ ...line, at },
+      until: Math.min(next?.from ?? lasts, at + seconds + LINGERS),
+    };
+  });
+}
+/** As many letters as two lines of a caption hold. */
+const FITS = 42;
+/** A line's pieces in as few captions as it takes: one, if all of it fits. */
+function pagesOf(pieces: readonly Piece[]) {
+  const pages: Piece[][] = [[]],
+    long = (page: readonly Piece[]) =>
+      page.map(({ text }) => text).join(" ").length;
+  for (const piece of pieces) {
+    const page = pages.at(-1)!;
+    if (page.length && long([...page, piece]) > FITS) pages.push([piece]);
+    else page.push(piece);
+  }
+  return pages;
+}
+export const captionsOf = (lines: readonly Line[]): Caption[] =>
+  lines.flatMap((line) =>
+    pagesOf(piecesOf(line)).map((page, i, pages): Caption => {
+      const next = pages[i + 1];
+      return {
+        text: page.map(({ text }) => text).join(" "),
+        from: line.at + page[0].at,
+        to: next ? line.at + next[0].at : line.until,
+        y: SAFE.top,
+        pieces: page.map(({ text, at }) => ({ text, from: line.at + at })),
+      };
+    }),
+  );

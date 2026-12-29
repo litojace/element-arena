@@ -2,9 +2,9 @@
 
 Made by `print-plan.mts` from `shots.ts` and the recorded lines; don't edit it here.
 
-64 shots, 2:51.4 in all: 88.0 s of speech and 83.4 s without words. Longest allowed 2:55.0.
+64 shots, 2:51.4 in all: 88.0 s of speech and 83.3 s without words. Longest allowed 2:55.0.
 
-Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last door on the left 0:39.7 · The chase and the clue 1:02.9 · Toward the oven 1:14.5 · Still counts 1:34.9 · Where's the butter? 1:46.4 · Eight ink trails 2:22.5
+Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last door on the left 0:39.7 · The chase and the clue 1:02.9 · Toward the oven 1:14.4 · Still counts 1:34.9 · Where's the butter? 1:46.4 · Eight ink trails 2:22.5
 
 "About" is what one sees first, whole and above y 1248: apps write over what is below.
 
@@ -39,10 +39,10 @@ Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last doo
 | 27 | 1:08.0 | 1.3 | A | Spark Dart; Cindrake ducks; the flour sack behind it takes it: BOOM | Voltkit's spark on its way to the flour sack |  |
 | 28 | 1:09.3 | 1.8 | A | All white | the white |  |
 | 29 | 1:11.1 | 3.4 | A | Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints to Mossloth's heel; Mossloth whole, dusted, its two leaves fresh green | the dent and the tiny prints; Voltkit white behind | Voltkit: Ah... ah... CHOO! |
-| 30 | 1:14.5 | 1.5 | A | Magma Leap from the floor to the bench's middle; it shoves the box left | Cindrake in its leap |  |
-| 31 | 1:16.0 | 3.5 | A | Voltkit on the box's back end, heels plowing; the pan whips past Mossloth: one step on, still short of the chestnut bag (its slow step is heard) | Voltkit's heels plowing behind the box | Voltkit: Mossloth! Stop the box! |
-| 32 | 1:19.5 | 3.6 | A | Mossloth looks left at the box, right at the cake box, and back | Mossloth's eyes between two boxes | Mossloth: ...Which one? |
-| 33 | 1:23.1 | 1.9 | A | Voltkit, shrill; the glow on its face | Voltkit's shriek, red with the glow | Voltkit: THERE'S ONLY ONE! |
+| 30 | 1:14.4 | 1.5 | A | Magma Leap from the floor to the bench's middle; it shoves the box left | Cindrake in its leap |  |
+| 31 | 1:15.9 | 3.5 | A | Voltkit on the box's back end, heels plowing; the pan whips past Mossloth: one step on, still short of the chestnut bag (its slow step is heard) | Voltkit's heels plowing behind the box | Voltkit: Mossloth! Stop the box! |
+| 32 | 1:19.4 | 3.6 | A | Mossloth looks left at the box, right at the cake box, and back | Mossloth's eyes between two boxes | Mossloth: ...Which one? |
+| 33 | 1:23.0 | 1.9 | A | Voltkit, shrill; the glow on its face | Voltkit's shriek, red with the glow | Voltkit: THERE'S ONLY ONE! |
 | 34 | 1:25.0 | 0.8 | A | Mossloth, now level with the chestnut bag; its arm starts up, far too late | Mossloth's arm, a hand's width up |  |
 | 35 | 1:25.8 | 4.2 | A | Pyranda alone at the right end, one chestnut; looks, shuts its eyes, winds up | Pyranda alone, its last chestnut | Pyranda: Sorry, sorry, SORRY! |
 | 36 | 1:29.9 | 1.0 | A | The burning chestnut arcs over everyone; we fly after it, turning until the oven is straight ahead | the burning chestnut in the air |  |

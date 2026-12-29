@@ -1,7 +1,6 @@
 /** The shots with their recorded lines and their times in the film. */
-import { readFileSync } from "node:fs";
-import { basename } from "node:path";
-import { fileURLToPath } from "node:url";
+import { FPS } from "../../../engine/scene";
+import order from "../../../../../docs/art/story-voices/film-elevenlabs/episode-2/order-final.json";
 import { SHOTS, type Shot } from "./shots";
 
 export interface Recorded {
@@ -10,13 +9,13 @@ export interface Recorded {
   text: string;
   seconds: number;
 }
-const ORDER =
-  "../../../../../docs/art/story-voices/film-elevenlabs/episode-2/order-final.json";
-export const recorded: readonly Recorded[] = (
-  JSON.parse(
-    readFileSync(fileURLToPath(new URL(ORDER, import.meta.url)), "utf8"),
-  ) as (Omit<Recorded, "id"> & { file: string })[]
-).map((it) => ({ ...it, id: basename(it.file, ".mp3") }));
+/** A file's name without its folder and its ending. */
+const nameOf = (file: string) =>
+  file.replace(/^.*\//, "").replace(/\.mp3$/, "");
+export const recorded: readonly Recorded[] = order.map((it) => ({
+  ...it,
+  id: nameOf(it.file),
+}));
 
 export interface TimedShot extends Omit<Shot, "lines"> {
   /** Counted from 1. */
@@ -27,6 +26,8 @@ export interface TimedShot extends Omit<Shot, "lines"> {
   /** When each line starts, in seconds of the shot. */
   lines: readonly (Recorded & { from: number })[];
 }
+/** A shot starts and ends on a film frame. */
+const onFrame = (seconds: number) => Math.round(seconds * FPS) / FPS;
 /** Before a first word if the shot says nothing. */
 const OPENS = 0.1;
 
@@ -41,9 +42,11 @@ export function timedShots(): TimedShot[] {
       from += line.seconds;
       return placed;
     });
-    const lasts = shot.quiet + lines.reduce((sum, it) => sum + it.seconds, 0),
+    const lasts = onFrame(
+        shot.quiet + lines.reduce((sum, it) => sum + it.seconds, 0),
+      ),
       timed = { ...shot, number: i + 1, at, lasts, lines };
-    at += lasts;
+    at = onFrame(at + lasts);
     return timed;
   });
 }

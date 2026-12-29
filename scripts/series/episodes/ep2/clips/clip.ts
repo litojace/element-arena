@@ -48,6 +48,8 @@ export interface Clip {
   /** The sounds that are written in it, in seconds of its own. */
   words?: readonly Caption[];
   /** In the air, over the room. */
+  /** It breathes and blinks by its own account. */
+  livesItself?: boolean;
   over?(
     c: CanvasRenderingContext2D,
     t: number,
