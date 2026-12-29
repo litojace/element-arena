@@ -26,6 +26,7 @@ import {
 import { drawingOf, mirrored } from "./drawn-on";
 import { partsInLook, type Looks } from "./looks";
 import { rasterize, type Picture } from "./paint";
+import { clipsItsShade, joinsTheBack, piecesOf } from "./tail-pieces";
 import { chainOf, type Spine, type Station } from "./tail-chain";
 
 interface Tailed {
@@ -64,7 +65,7 @@ export interface TailArt {
   /** The share of it that never moves, from the root. */
   still: number;
   /** What joins it to the back it lies on: its shade there, under it, and
-   *  where its outline runs out, over it. */
+   *  over it where its outline runs out, or the cloth over its root. */
   join?: { under: Picture; over: Picture };
   /** Each in the body's own art units, the tail on the right. */
   length: Picture;
@@ -83,14 +84,6 @@ const UNFRAME = (() => {
   return `scale(${k}) translate(${-x0} ${-y0})`;
 })();
 
-/** What joins a tail from behind to the back, right under its length and right
- *  over it: a shade, and its two edges running out. */
-const JOINED_BY = { under: 1, over: 2 } as const;
-/** Through a costume: a shade and what is dark of the opening under it, and
- *  that opening's bound edge over it (plush/tail-openings.ts). */
-const LET_OUT_BY = { under: 2, over: 1 } as const;
-const isOpening = (it?: Element) => it?.getAttribute("data-air") === "1";
-
 /** Where the game's rig has a part's joint: picture units from (100, 130), its
  *  own scale 0.5 (animation/assets.ts). */
 const JOINT = { x: 100, y: 130, scale: 0.5 } as const;
@@ -103,39 +96,39 @@ function fromItsJoint(asset: RigAsset, [x, y]: Spine[number]) {
   ]);
   return { x: x - jointX, y: y - jointY };
 }
-/** A drawing's pieces: what comes before its length, that, and the rest. */
+/** A drawing's pieces, each as a drawing of its own. In a costume the whole
+ *  tail is in a clip too (`…-keep`), and the cloth over its root comes last. */
 function takenApart(key: string, drawing: string, joins: boolean) {
   const svg = new DOMParser().parseFromString(drawing, "image/svg+xml"),
-    shade = svg.querySelector("g[clip-path]"),
+    cloth = svg.querySelector(".skin-accessory"),
+    shade = [...svg.querySelectorAll("g[clip-path]")].find(
+      (it) =>
+        !cloth?.contains(it) && clipsItsShade(it.getAttribute("clip-path")!),
+    ),
     group = shade?.parentElement;
   if (!shade || !group)
     throw new Error(`${key}: its tail is not one shaded shape any more`);
   const all = [...group.children],
-    at = all.indexOf(shade),
+    { under, length, over, atTip } = piecesOf(all, all.indexOf(shade), joins),
     isLight = (it: Element) =>
       it.getAttribute("stroke") === "none" &&
       !!it.getAttribute("fill")?.startsWith("url("),
-    length = all.slice(at - 1, at + 2),
-    others = all.filter((it) => !length.includes(it)),
-    by = isOpening(all[at + 2]) ? LET_OUT_BY : JOINED_BY,
-    joining = joins
-      ? [
-          ...all.slice(at - 1 - by.under, at - 1),
-          ...all.slice(at + 2, at + 2 + by.over),
-        ]
-      : [];
+    parts = cloth ? [...all, cloth] : all;
+  if (length.some((it) => it !== shade && it.tagName !== "path"))
+    throw new Error(`${key}: its fill and outline are not round its shade`);
   const only = (wanted: readonly Element[]) => {
-    for (const it of all) it.toggleAttribute("data-out", !wanted.includes(it));
+    for (const it of parts)
+      it.toggleAttribute("data-out", !wanted.includes(it));
     const copy = svg.documentElement.cloneNode(true) as Element;
     for (const it of copy.querySelectorAll("[data-out]")) it.remove();
     return copy.innerHTML;
   };
   return {
     length: only(length),
-    glow: only(others.filter(isLight)),
-    end: only(others.filter((it) => !isLight(it) && !joining.includes(it))),
-    under: only(joining.filter((it) => all.indexOf(it) < at)),
-    over: only(joining.filter((it) => all.indexOf(it) > at)),
+    glow: only(atTip.filter(isLight)),
+    end: only(atTip.filter((it) => !isLight(it))),
+    under: only(under),
+    over: only(cloth ? [...over, cloth] : over),
   };
 }
 async function paintTail(
@@ -151,7 +144,8 @@ async function paintTail(
   if (!asset) throw new Error(`${key}: the game has no such tail`);
   const fromBack = view === "up" ? behind : undefined,
     spine = fromBack?.spine ?? (view === "left" ? side : front),
-    parts = takenApart(key, drawingOf(asset), !!fromBack),
+    joins = joinsTheBack(id, view, look),
+    parts = takenApart(key, drawingOf(asset), joins),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
       return rasterize(
