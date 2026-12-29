@@ -64,16 +64,47 @@ const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
   ...{ at: { x: 7, y: Y, up: 0 }, behind: [coilTail(tail)] },
   ...look,
 });
-/** In the air, on its way down: its shadow waits for it. */
-const falls =
-  (
-    art: RoofThings["metal"]["bucket"],
-    [x, up]: readonly [number, number],
-    turn: number,
-  ): Thing =>
+type Metal = RoofThings["metal"];
+/** What the tail let go of, where it comes down behind everybody: in the air
+ *  in shot 51, and on the floor from then on. In champion's heights and
+ *  degrees; `lies` is how high its middle is there. */
+const LET_GO: readonly {
+  thing: keyof Metal;
+  x: number;
+  y: number;
+  falls: { up: number; turn: number };
+  lies: { up: number; turn: number };
+}[] = [
+  {
+    ...{ thing: "bucket", x: 7.62, y: -0.5 },
+    ...{ falls: { up: 0.42, turn: 28 }, lies: { up: 0.15, turn: 97 } },
+  },
+  {
+    ...{ thing: "umbrella", x: 7.3, y: -0.6 },
+    ...{ falls: { up: 1.12, turn: -38 }, lies: { up: 0.06, turn: -84 } },
+  },
+  {
+    ...{ thing: "spoon", x: 7.72, y: -0.4 },
+    ...{ falls: { up: 0.86, turn: 52 }, lies: { up: 0.03, turn: 84 } },
+  },
+  {
+    ...{ thing: "bell", x: 6.72, y: -0.5 },
+    ...{ falls: { up: 1.12, turn: -20 }, lies: { up: 0.07, turn: 12 } },
+  },
+];
+const letGo = (metal: Metal, now: "falls" | "lies"): Thing[] =>
+  LET_GO.map(({ thing, x, y, [now]: { up, turn } }) => (lens) => [
+    shadowUnder(lens, { x, y, up: now === "falls" ? up : 0 }, [40, 24]),
+    upright(lens, metal[thing], { at: { x, y, up }, turn }),
+  ]);
+/** Where it fell as all jumped up, until Voltkit bends for it. */
+const hatOnFloor =
+  (hat: RoofThings["hat"]): Thing =>
   (lens) => [
-    shadowUnder(lens, { x, y: Y + 0.3, up }, [40, 24]),
-    upright(lens, art, { at: { x, y: Y + 0.3, up }, turn, layer: 4 }),
+    shadowUnder(lens, { x: 6.68, y: Y + 0.42, up: 0 }, [40, 20]),
+    upright(lens, asWorn(hat), {
+      ...{ at: { x: 6.68, y: Y + 0.45, up: 0.05 }, turn: 78, layer: 3 },
+    }),
   ];
 
 export const MORNING_SHOTS: readonly RoofShot[] = [
@@ -85,7 +116,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 49,
-    lens: facing(5.75, 1.6, { y: BOX_PLACE.y, horizon: 330 }),
+    lens: facing(5.75, 1.6, { y: BOX_PLACE.y, horizon: 75 }),
     state: MORNING,
     staged(ready) {
       const { who, ...rest } = asleep(ready);
@@ -104,7 +135,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 50,
-    lens: facing(5.86, 1.9, { y: BOX_PLACE.y, horizon: 360 }),
+    lens: facing(5.86, 1.9, { y: BOX_PLACE.y, horizon: 260 }),
     state: MORNING,
     staged(ready) {
       const { who, ...rest } = asleep(ready);
@@ -160,27 +191,15 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],
-      things: [
-        QUILT,
-        falls(metal.bucket, [7.62, 0.34], 28),
-        falls(metal.umbrella, [7.36, 1.12], -38),
-        falls(metal.spoon, [7.66, 0.78], 52),
-        falls(metal.bell, [6.62, 1.12], -20),
-        (lens) => [
-          shadowUnder(lens, { x: 6.68, y: Y + 0.42, up: 0 }, [40, 20]),
-          upright(lens, asWorn(hat), {
-            ...{ at: { x: 6.68, y: Y + 0.45, up: 0.05 }, turn: 78, layer: 3 },
-          }),
-        ],
-      ],
+      things: [QUILT, ...letGo(metal, "falls"), hatOnFloor(hat)],
       box: box(5.78, Y + 0.1),
     }),
   },
   {
     shot: 52,
-    lens: facing(6.92, 2.2, { y: Y, horizon: 500 }),
+    lens: facing(6.92, 2.2, { y: Y, horizon: 370 }),
     state: MORNING,
-    staged: () => ({
+    staged: ({ hat, metal }) => ({
       who: [
         {
           ...{ id: "voltkit", facing: "right", tail: TAILS.pleased },
@@ -202,14 +221,14 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           act: (s) => bows(s, 3),
         }),
       ],
-      things: [QUILT],
+      things: [QUILT, ...letGo(metal, "lies"), hatOnFloor(hat)],
     }),
   },
   {
     shot: 53,
-    lens: facing(6.75, 1.9, { y: Y, horizon: 420 }),
+    lens: facing(6.75, 1.9, { y: Y, horizon: 185 }),
     state: MORNING,
-    staged: ({ hat }) => ({
+    staged: ({ hat, metal }) => ({
       who: [
         {
           ...{ id: "voltkit", facing: "down", tail: TAILS.low },
@@ -222,7 +241,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           act: (s) => tilts(s, 4),
         },
       ],
-      things: [QUILT],
+      things: [QUILT, ...letGo(metal, "lies")],
       box: box(6.3, Y + 0.3),
     }),
   },
@@ -230,14 +249,14 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
     shot: 54,
     lens: facing(7.1, 2.3, { y: Y, horizon: 620 }),
     state: MORNING,
-    staged: () => ({
+    staged: ({ metal }) => ({
       who: [
         coilemur(BOLT_UPRIGHT, {
           ...{ mood: "surprised", mouth: "open" },
           arms: both(FRONT.startled),
         }),
       ],
-      things: [QUILT],
+      things: [QUILT, ...letGo(metal, "lies")],
     }),
   },
 ];

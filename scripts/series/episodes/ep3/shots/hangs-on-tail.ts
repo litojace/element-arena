@@ -243,7 +243,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   {
     shot: 27,
     // The cold open's own end: before the tank, under the cat.
-    lens: facing(-0.14, 2.8, { y: 0.4, horizon: 720 }),
+    lens: facing(-0.14, 2.8, { y: 0.4, horizon: 640 }),
     staged: ({ metal, towel }) => ({
       who: [
         coilemurPulls(metal, {

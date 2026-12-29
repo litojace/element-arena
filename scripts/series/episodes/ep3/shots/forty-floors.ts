@@ -120,7 +120,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
   },
   {
     shot: 8,
-    lens: facing(-4.3, 2.6, { y: Y, horizon: 560 }),
+    lens: facing(-4.42, 2.6, { y: Y, horizon: 560 }),
     state: { stairsDoor: 0.22 },
     staged: ({ bagOnFloor }) => ({
       things: [bagOnFloor(BAG, -12)],

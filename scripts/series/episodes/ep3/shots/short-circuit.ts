@@ -204,13 +204,12 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     shot: 35,
     lens: facing(-0.9, 6.8, { y: 0, horizon: 960 }),
     state: { night: GOING_DARK },
-    staged: () => ({
+    staged: ({ hat }) => ({
       who: [
-        {
-          ...{ id: "voltkit", facing: "left", tail: TAILS.pleased },
-          ...{ at: { x: 0.35, y: 2.2, up: 0 }, mood: "surprised" },
-          ...{ mouth: "small", glows: 0.35 },
-        },
+        puffball({
+          ...{ at: { x: 0.3, y: 2.2, up: 0 }, glows: 0.35 },
+          before: [hatOn(hat, { x: 1, turn: 8 })],
+        }),
         {
           ...{ id: "pyranda", facing: "left", tail: TAILS.low },
           ...{ at: { x: 1.15, y: 2.15, up: 0 }, mood: "surprised" },

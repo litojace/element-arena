@@ -61,6 +61,8 @@ const tailAndThings = (metal: RoofThings["metal"], tail: CoilTail) => [
   stuckOn(tail, [
     { art: metal.bucket, along: 0.5, off: [0, -12], turn: 14 },
     { art: metal.umbrella, along: 0.62, off: [-8, -34], turn: 16 },
+    { art: metal.spoon, along: 0.84, off: [2, -10], turn: 38 },
+    { art: metal.bell, along: 0.94, off: [-11, 12], turn: 12 },
   ]),
 ];
 /** On the folded quilt, from the first shot by the flame to the last. */
@@ -143,7 +145,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 39,
-    lens: facing(6.2, 3.4, { y: Y, horizon: 720 }),
+    lens: facing(6.2, 3.4, { y: Y, horizon: 665 }),
     state: { night: DARK },
     staged: (ready) => ({
       who: huddled(ready, {
@@ -233,7 +235,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 43,
-    lens: facing(PAIR.box + 0.08, 2.06, { y: Y, horizon: 500 }),
+    lens: facing(PAIR.box + 0.08, 2.06, { y: Y, horizon: 345 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
@@ -253,7 +255,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 44,
-    lens: facing(PAIR.box + 0.1, 2.14, { y: Y, horizon: 520 }),
+    lens: facing(PAIR.box + 0.1, 2.14, { y: Y, horizon: 360 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
@@ -274,7 +276,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 45,
-    lens: facing(6.98, 2, { y: Y, horizon: 480 }),
+    lens: facing(6.86, 2.4, { y: Y, horizon: 400 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [

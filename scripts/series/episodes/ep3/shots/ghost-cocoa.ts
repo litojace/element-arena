@@ -32,7 +32,7 @@ const BOX_BY_DOOR = {
 
 export const GHOST_COCOA: RoofShot = {
   shot: 29,
-  lens: facing(7.6, 2.4, { y: Y, horizon: 500 }),
+  lens: facing(7.6, 2.4, { y: Y, horizon: 440 }),
   state: { houseDoor: 1 },
   staged: ({ mug, metal }) => ({
     who: [
