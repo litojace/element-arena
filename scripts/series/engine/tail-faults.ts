@@ -13,7 +13,7 @@ export interface Thing {
 const PRESSES = 1.2;
 /** How far to the other side of its root it may show: its own feet are there. */
 const OWN_FEET = 12;
-/** A flame nearer to its body than this is behind its head or its wing. */
+/** A flame or a bead nearer to its body than this is behind its head or its wing. */
 const FIRE_CLEAR = 63.5;
 /** Turned from the drawing's own heading by more, its cut end shows. */
 const ROOT_TURNS = 55;
@@ -24,7 +24,7 @@ export function tailFaults(
   chain: readonly Station[],
   ground?: Ground,
   things: readonly Thing[] = [],
-  /** It ends in a flame, and its body is before it. */
+  /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit = false,
 ): string[] {
   const faults: string[] = [],
@@ -62,7 +62,7 @@ export function tailFaults(
     );
   const [tip] = chain.slice(-1);
   if (lit && tip.x < FIRE_CLEAR)
-    faults.push(`its flame ${(FIRE_CLEAR - tip.x).toFixed(1)} behind its body`);
+    faults.push(`its light ${(FIRE_CLEAR - tip.x).toFixed(1)} behind its body`);
   // Bent tighter than half its thickness, its inner side folds over.
   const tight = Math.max(
     ...chain.slice(1).map(({ heading, half }, i) => {

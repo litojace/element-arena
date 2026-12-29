@@ -28,7 +28,7 @@ export interface DrawnTail {
   rest: readonly Station[];
   chain: readonly Station[];
   ground: Ground;
-  /** It ends in a flame, and its body is before it. */
+  /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit: boolean;
 }
 /** So near what it lies on, in art units, it leaves its shadow there. */
@@ -139,7 +139,7 @@ export async function createTails(
       });
       drawn.push({
         ...{ who: p.id, rest, chain, ground },
-        lit: art.tip === "fire" && studio.figures.facing(p.id) !== "up",
+        lit: studio.figures.facing(p.id) !== "up",
       });
     },
     drawFire(studio: Studio, p: Placed, pose: TailPose) {

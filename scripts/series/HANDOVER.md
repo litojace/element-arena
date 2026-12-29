@@ -431,6 +431,8 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
 - **Shared poses** are in engine/tail-poses.ts: `rests`, `low` (sad), `pleased`,
   `stiff` (fright, anger), `counters` (a push, a lean, a throw), `streams` (a
   run), `hangs` (over an edge: say where with `edge`).
+- **At ease** each has its own: ask `tailOf(id, "rests")`. Voltkit's stands up
+  in the game's curl, Pyranda's is a little more upright than Cindrake's.
 - **On things:** it lies along the ground by itself, with its contact shadow.
   Past `edge` it hangs. Round a box, a cake or a friend, bend it yourself and
   give `tailFaults` the thing.

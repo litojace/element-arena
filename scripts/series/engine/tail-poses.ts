@@ -3,6 +3,7 @@
  * the root to the tip (engine/tail-chain.ts). Never so big that it takes the
  * look from a face or a line. A scene may bend its own.
  */
+import type { CharacterId } from "@arena/shared";
 import type { TailPose } from "./tail-chain";
 
 const bends = (...it: number[]): TailPose => ({ bends: it });
@@ -22,6 +23,16 @@ export const TAILS = {
   /** Over the edge of what one sits or stands on, its tip up again. */
   hangs: bends(-10, -22, -56, -40, 16),
 } as const satisfies Record<string, TailPose>;
+
+/** At ease each holds its own as in the game: Voltkit's stands up in its curl,
+ *  Pyranda's a little more upright than Cindrake's. */
+const AT_EASE: Partial<Record<CharacterId, TailPose>> = {
+  voltkit: bends(-19, -12, 8, 26, 44, 58, 76, 90, 102),
+  pyranda: bends(-16, 2, 26, 60, 84),
+};
+/** A shared pose as that one has it. */
+export const tailOf = (id: CharacterId, name: keyof typeof TAILS): TailPose =>
+  (name === "rests" && AT_EASE[id]) || TAILS[name];
 
 /** A slow sway at rest, `far` degrees at the tip. */
 export const swaying = (

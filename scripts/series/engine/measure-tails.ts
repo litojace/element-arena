@@ -8,7 +8,7 @@ import { newCanvas } from "./paint";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, createStudio } from "./studio";
 import { tailFaults, type Thing } from "./tail-faults";
-import { TAILS } from "./tail-poses";
+import { TAILS, tailOf } from "./tail-poses";
 import { createTails } from "./tails";
 
 const CAST: readonly CharacterId[] = ["cindrake", "voltkit", "pyranda"];
@@ -43,7 +43,7 @@ export async function measureTails() {
         const edge = name === "hangs" ? EDGE : undefined,
           p: Placed = {
             ...{ id, ...CUT.foot, tall: 85 * SIZE },
-            tail: name && { ...TAILS[name], edge },
+            tail: name && { ...tailOf(id, name), edge },
           };
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, c.canvas.width, c.canvas.height);
@@ -93,7 +93,7 @@ export async function measureTails() {
       ),
     ],
     [
-      "its flame",
+      "its light",
       tailFaults(
         rest,
         rest.map((it) => ({ ...it, x: it.x / 2 })),
