@@ -29,6 +29,7 @@ import { SNOOZAKU_A } from "../../../boss-redesign/snoozaku/design-a";
 import {
   snoozakuPlacements,
   snoozakuPose,
+  type SnoozakuCue,
   type SnoozakuPose,
 } from "../../../boss-snoozaku";
 import {
@@ -54,6 +55,8 @@ export interface KeeperPoses {
   tidewyrm: LotlPose;
   gloomshade: InkPose;
   somnara: SnoozakuPose;
+  /** Snoozaku as 2.0 draws it: the moon stands by the fight's cue, not a pose. */
+  moon: SnoozakuCue;
   prismatail: PrismellPose;
   emberwing: LumiPose;
   /** The Storm Twins, one at a time. */
@@ -96,10 +99,20 @@ const {
   gloomshade,
   prismatail,
   emberwing,
+  somnara: moon,
   "storm-twins": twins,
 } = BOSSES_2_0;
 /** The sticker players own keeps the Snoozaku it was drawn with. */
 const somnara = SNOOZAKU_A;
+
+/** Snoozaku calm, awake and standing still. */
+const CALM_SNOOZAKU: SnoozakuCue = {
+  ...CALM,
+  time: 0,
+  nightmareAge: 99,
+  stride: 0,
+  speed: 0,
+};
 
 const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   place(pose, facing) {
@@ -196,9 +209,8 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   },
   somnara: {
     place(pose, facing) {
-      const cue = { ...CALM, time: 0, nightmareAge: 99, stride: 0, speed: 0 };
-      const rest = snoozakuPose(cue);
-      somnara.build.temper?.settle(rest, cue);
+      const rest = snoozakuPose(CALM_SNOOZAKU);
+      somnara.build.temper?.settle(rest, CALM_SNOOZAKU);
       const { images, glows } = snoozakuPlacements(
         { ...rest, ...pose },
         facing,
@@ -210,6 +222,20 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
       return [...images, ...glows];
     },
     pieces: somnara.pieces,
+  },
+  moon: {
+    place(cue, facing) {
+      if (!moon.stand)
+        throw new Error(
+          `keeper-figure: Snoozaku's design "${moon.name}" has no stand of its own`,
+        );
+      const { images, glows } = moon.stand(
+        { ...CALM_SNOOZAKU, ...cue },
+        facing,
+      );
+      return [...images, ...glows];
+    },
+    pieces: moon.pieces,
   },
   prismatail: {
     place(pose, facing) {

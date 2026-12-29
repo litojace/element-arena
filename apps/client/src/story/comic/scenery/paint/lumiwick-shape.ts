@@ -1,9 +1,9 @@
 /**
  * Lumiwick's shape, for the card that says what comes next (chapter 5's
- * last page): the game's own drawing of the boss (boss-lumiwick-guide.ts)
+ * last page): the game's own 2.0 drawing of the boss
  * as an ember far off in the dark, small and high, its face only just there.
  */
-import { drawLumiwickStill } from "../../../../boss-lumiwick-guide";
+import { drawKeeper } from "../../../stickers/paint/keeper-figure";
 import { bloom, css, hex } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 
@@ -15,7 +15,7 @@ const HIDES = 0.84;
 
 /** Most of the picture is the dark under it. */
 const SIZE = { w: 560, h: 640 } as const;
-const HIGH = { x: 280, foot: 350, k: 1.35 } as const;
+const HIGH = { x: 280, foot: 440, k: 1.85 } as const;
 
 export const LUMIWICK_SHAPE_SET: ScenerySet = {
   id: "lumiwick-shape",
@@ -23,7 +23,11 @@ export const LUMIWICK_SHAPE_SET: ScenerySet = {
     "lumiwick-shape": {
       ...SIZE,
       paint(c) {
-        drawLumiwickStill(c, HIGH.x, HIGH.foot, HIGH.k);
+        drawKeeper(
+          c,
+          { id: "emberwing", pose: {}, facing: 1 },
+          { x: HIGH.x, y: HIGH.foot, scale: HIGH.k },
+        );
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;
         const ember = c.createLinearGradient(0, 40, 0, HIGH.foot);
