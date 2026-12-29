@@ -1,13 +1,13 @@
-/** An eye low in the street that looks up a tower: straight lines run together
- *  overhead. In cm; x to the right, up from the ground, z away from us. */
+/** An eye that looks up a tower from below: straight lines run together
+ *  overhead. In cm; x to the right, up from the wall's foot, z away from us. */
 import { FRAME } from "../../../engine/camera";
 
-const EYE = 120,
+const EYE = 255,
   /** Tipped back this far, and how strong the lens is, in pixels. */
-  TIPPED = (40 * Math.PI) / 180,
-  STRENGTH = 833,
+  TIPPED = (20 * Math.PI) / 180,
+  STRENGTH = 1508,
   /** Where straight ahead of the lens falls in the picture. */
-  MIDDLE = { x: FRAME.width / 2, y: 794 };
+  MIDDLE = { x: FRAME.width / 2, y: 1290 };
 const COS = Math.cos(TIPPED),
   SIN = Math.sin(TIPPED);
 
@@ -17,7 +17,7 @@ export interface Seen {
   /** Pixels a cm there. */
   size: number;
 }
-export function seenFromTheStreet(x: number, up: number, z: number): Seen {
+export function seenFromBelow(x: number, up: number, z: number): Seen {
   const rise = up - EYE,
     far = rise * SIN + z * COS,
     size = STRENGTH / far;
@@ -45,14 +45,14 @@ export function uprightPath(
     [x1, foot],
     [x0, foot],
   ]) {
-    const at = seenFromTheStreet(x, up, z);
+    const at = seenFromBelow(x, up, z);
     path.lineTo(at.x, at.y);
   }
   path.closePath();
   return path;
 }
 /** A flat painting of a wall whose foot is on the ground, `cm` its size, stood
- *  up at `z` in the rows `from` to `to`. Below the ground is its mirror. */
+ *  up at `z` in the rows `from` to `to`. */
 export function standWall(
   c: CanvasRenderingContext2D,
   art: HTMLCanvasElement,
@@ -62,11 +62,10 @@ export function standWall(
 ) {
   const dense = art.height / high;
   for (let y = from; y < to; y++) {
-    const top = Math.abs(upAt(y, z)),
-      foot = Math.abs(upAt(y + 1, z)),
-      [low, tall] = [Math.min(top, foot), Math.abs(top - foot)];
-    if (low >= high) continue;
-    const { x, size } = seenFromTheStreet(left, upAt(y + 0.5, z), z);
+    const low = upAt(y + 1, z),
+      tall = upAt(y, z) - low;
+    if (low < 0 || low + tall > high) continue;
+    const { x, size } = seenFromBelow(left, upAt(y + 0.5, z), z);
     c.drawImage(
       art,
       ...([0, (high - low - tall) * dense, art.width, tall * dense] as const),

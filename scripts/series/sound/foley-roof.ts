@@ -350,18 +350,25 @@ const clacks = Object.fromEntries(
 );
 
 // Small things.
-/** Quick feet up a stairwell, a floor a step, each a little higher. */
-const FLOORS = 40;
-const floorSteps = Object.fromEntries(
-  Array.from({ length: FLOORS }, (_, floor) => [
-    `floor-step-${floor}`,
-    () =>
-      hit(0.1, [
-        { hz: 330 * semitones(floor * 0.55), dies: 0.018, loud: 0.5 },
-        { hz: 760 * semitones(floor * 0.55), dies: 0.008, loud: 0.2 },
-      ]),
-  ]),
-);
+/** A tired wet foot on a concrete stair: soft, heavy, and the stairwell says it
+ *  once more. Left and right are not quite the same. */
+const stairStep = (foot: 0 | 1) => {
+  const step = (loud: number) =>
+    together(0.24, [
+      [
+        hit(0.2, [
+          { hz: 112 - 8 * foot, dies: 0.045, loud: 0.5 * loud },
+          { hz: 236 - 14 * foot, dies: 0.022, loud: 0.26 * loud },
+        ]),
+        0,
+      ],
+      [pat(361 + foot), 0, 0.9 * loud],
+    ]);
+  return together(0.4, [
+    [step(1), 0],
+    [step(0.3), 0.085],
+  ]);
+};
 const elastic = () =>
   together(0.4, [
     [
@@ -387,7 +394,8 @@ const brightNote = () =>
 export const roofSounds: Makers = {
   ...thingSounds,
   ...clacks,
-  ...floorSteps,
+  "stair-step-left": () => stairStep(0),
+  "stair-step-right": () => stairStep(1),
   "wire-climbs": (s) => wireClimbs(s.for ?? 1),
   "wire-pays-out": (s) => wirePaysOut(s.for ?? 1),
   "thunk-in-fur": thunkInFur,

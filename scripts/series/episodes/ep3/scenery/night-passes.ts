@@ -1,29 +1,28 @@
 /**
  * Between shots 47 and 48: the night passes. We look up past the dark neon
- * cat; the rain ends, the clouds slide off the moon, and one drop gathers on
- * the cat's chin, shines and falls.
+ * cat; the last threads of rain thin out, the clouds drift off the moon, and
+ * its light comes softly over the sign.
  */
 import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
-import { bump, clamp, ease } from "../../../engine/time";
+import { ease } from "../../../engine/time";
 import { paintTruss, paintUnlitSign } from "../roof/neon";
 import { drawThreads } from "../roof/rain";
 import { paintClouds, type CloudArt } from "./clouds";
 import type { Scenery } from "./scenery";
-import { DROP_FALLS_AT } from "../plan/moments";
 
-const SECONDS = 1.6;
+const SECONDS = 2.2;
 const MOON = { x: 838, y: 300, r: 92 } as const;
 /** Its round panel, middle and half its width; seen from below, less tall. */
 const CAT = { x: 452, y: 880, r: 385, flat: 0.95 } as const;
-/** Its chin: this far under the panel's middle, a share of its half. */
-const CHIN = 0.257 + 0.012;
 /** How far the banks slide, pixels a second: the nearer the faster. */
-const SLIDES = { far: -70, near: -430 } as const;
-/** When the drop starts to gather, lets go, and how fast it falls. */
-const DROP = { from: 0.2, falls: DROP_FALLS_AT, pull: 7600, r: 17 } as const;
+const SLIDES = {
+  far: -26,
+  near: -165,
+} as const; /** The near bank starts so much further right, over the moon. */
+const NEAR_STARTS = 190;
 
-const moonOut = (t: number) => ease(t, 0.35, 1.05);
+const moonOut = (t: number) => ease(t, 0.35, 2.05);
 
 function drawSky(c: CanvasRenderingContext2D, out: number) {
   const { width, height } = FRAME,
@@ -71,13 +70,13 @@ function drawMoon(c: CanvasRenderingContext2D) {
 /** A bank `slid` this far: dark, and lit round the moon. */
 function drawClouds(
   c: CanvasRenderingContext2D,
-  { dark, moonlit, wide, high }: CloudArt,
+  { dark, moonlit, from, wide, high }: CloudArt,
   slid: number,
   out: number,
 ) {
-  c.drawImage(dark, slid, 0, wide, high);
+  c.drawImage(dark, from + slid, 0, wide, high);
   const { canvas, c: lit } = newCanvas(FRAME.width, FRAME.height);
-  lit.drawImage(moonlit, slid, 0, wide, high);
+  lit.drawImage(moonlit, from + slid, 0, wide, high);
   const near = lit.createRadialGradient(
     ...[MOON.x, MOON.y, 0],
     ...([MOON.x, MOON.y, 900] as [number, number, number]),
@@ -131,77 +130,6 @@ function drawRim(c: CanvasRenderingContext2D, out: number) {
   c.restore();
 }
 
-/** The drop: hangs from `from`, `long` its neck, `r` its round part. */
-function drawDrop(
-  c: CanvasRenderingContext2D,
-  { x, top, long, r }: { x: number; top: number; long: number; r: number },
-  shines: number,
-) {
-  const y = top + long;
-  c.save();
-  if (shines > 0) {
-    const glow = c.createRadialGradient(x, y, 0, x, y, r * 6);
-    glow.addColorStop(0, `rgba(205,222,255,${0.42 * shines})`);
-    glow.addColorStop(0.35, `rgba(190,210,255,${0.13 * shines})`);
-    glow.addColorStop(0.7, `rgba(180,205,255,${0.025 * shines})`);
-    glow.addColorStop(1, "rgba(180,205,255,0)");
-    c.fillStyle = glow;
-    c.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
-  }
-  c.beginPath();
-  c.moveTo(x, top);
-  c.bezierCurveTo(x + r * 0.25, y - r * 1.1, x + r, y - r * 0.7, x + r, y);
-  c.arc(x, y, r, 0, Math.PI);
-  c.bezierCurveTo(x - r, y - r * 0.7, x - r * 0.25, y - r * 1.1, x, top);
-  c.closePath();
-  const water = c.createLinearGradient(x + r, y - r, x - r, y + r);
-  water.addColorStop(0, "#f2f7ff");
-  water.addColorStop(0.45, "#8fa6e6");
-  water.addColorStop(1, "#3b4a8c");
-  c.fillStyle = water;
-  c.fill();
-  c.strokeStyle = "#0c0f28";
-  c.lineWidth = Math.min(2.4, r * 0.16);
-  c.stroke();
-  c.fillStyle = "rgba(255,255,255,.95)";
-  c.beginPath();
-  c.ellipse(x + r * 0.34, y - r * 0.3, r * 0.2, r * 0.36, 0.5, 0, 7);
-  c.fill();
-  if (shines > 0) drawGlint(c, x + r * 0.34, y - r * 0.3, r * 1.9, shines);
-  c.restore();
-}
-/** A small star of light, four thin points. */
-function drawGlint(
-  c: CanvasRenderingContext2D,
-  ...[x, y, reach, k]: [number, number, number, number]
-) {
-  const long = reach * k,
-    thin = reach * 0.07;
-  c.fillStyle = `rgba(255,255,255,${0.9 * k})`;
-  c.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4,
-      far = i % 2 ? thin : long;
-    c.lineTo(x + Math.cos(a) * far, y + Math.sin(a) * far);
-  }
-  c.closePath();
-  c.fill();
-}
-function drawFallingDrop(c: CanvasRenderingContext2D, t: number) {
-  const chin = CAT.y + CAT.r * CAT.flat * CHIN,
-    grown = ease(t, DROP.from, DROP.falls - 0.06);
-  if (grown <= 0) return;
-  const r = DROP.r * (0.25 + 0.75 * grown),
-    fell = (DROP.pull / 2) * clamp(t - DROP.falls, 0, SECONDS) ** 2,
-    // Heavy at last, it draws its neck out, then it is round again.
-    neck = r * (1.1 + 0.9 * bump(t, DROP.falls - 0.16, DROP.falls + 0.1));
-  drawDrop(
-    c,
-    { x: CAT.x, top: chin + fell, long: neck, r },
-    ease(t, 0.7, 1) * (1 - ease(t, 1.2, 1.4)),
-  );
-}
-
 export const THE_NIGHT_PASSES: Scenery = {
   key: "the-night-passes",
   seconds: SECONDS,
@@ -213,7 +141,7 @@ export const THE_NIGHT_PASSES: Scenery = {
       }),
       near = paintClouds({
         ...{ wide: width + 900, high: height, seed: 77 },
-        ...{ puff: 430, thick: 1.12, ends: 1190 },
+        ...{ puff: 430, thick: 1.12, ends: 1110, from: -NEAR_STARTS },
       }),
       cat = paintCat();
     return (c, t) => {
@@ -221,15 +149,14 @@ export const THE_NIGHT_PASSES: Scenery = {
       drawSky(c, out);
       drawMoon(c);
       drawClouds(c, far, SLIDES.far * t, out);
-      drawClouds(c, near, SLIDES.near * t, out);
+      drawClouds(c, near, NEAR_STARTS + SLIDES.near * t, out);
       c.drawImage(cat.dark, 0, 0);
       c.save();
       c.globalAlpha = out;
       c.drawImage(cat.moonlit, 0, 0);
       c.restore();
       drawRim(c, out);
-      drawFallingDrop(c, t);
-      drawThreads(c, t, 0.5 * (1 - ease(t, 0, 0.75)));
+      drawThreads(c, t, 0.5 * (1 - ease(t, 0, 1.7)));
     };
   },
 };

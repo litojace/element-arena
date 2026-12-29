@@ -1,16 +1,18 @@
 /** When something happens in a shot that is seen and heard: the clips and the
  *  sound both read it here. In seconds of its shot. */
 
-/** Shot 2b. The light climbs the stairwell from the lowest window that is
- *  whole in the picture to the last, faster and faster. */
-export const FLOORS = 40;
-const CLIMB = { from: 3, to: FLOORS - 1, ends: 1.32, quickens: 2.1 } as const;
-/** When it reaches each window, in order: a step's sound, too. */
-export const STEPS_AT: readonly number[] = Array.from(
-  { length: CLIMB.to - CLIMB.from + 1 },
-  (_, k) => CLIMB.ends * (k / (CLIMB.to - CLIMB.from)) ** (1 / CLIMB.quickens),
-);
-export const FIRST_WINDOW = CLIMB.from;
+/** Shot 2b: tired feet up the stairs. When each landing's light comes on, from
+ *  the lowest floor to the top, a stop for breath before the last one. */
+export const LANDINGS_AT = [0.02, 0.42, 0.83, 1.25, 1.86] as const;
+/** That stop: from when to when it stands still, on the last landing but one. */
+export const CATCHES_BREATH = { from: 1.45, until: 1.68 } as const;
+
+/** Both its feet on each landing, left then right: seen and heard. The right one
+ *  comes when it is half across, and the last is taken at the same pace. */
+export const STAIR_STEPS = LANDINGS_AT.map((at, k) => ({
+  left: at,
+  right: k === LANDINGS_AT.length - 1 ? at + 0.24 : at + 0.2,
+}));
 
 /** Shot 15: the bucket, the umbrella and the spoon meet the tail. */
 export const CLINKS = { bucket: 0.42, umbrella: 0.86, spoon: 1.28 } as const;
@@ -28,8 +30,6 @@ export const KNOCKS = [0.5, 1.02, 1.22] as const;
 /** Shot 39: the thick drop lets go of the pipe, and is heard and seen to
  *  land. */
 export const THICK_DROP = { falls: 0.82, lands: 1.24 } as const;
-/** Shot 47b: the drop lets go of the cat's chin. */
-export const DROP_FALLS_AT = 1.08;
 
 /** Shot 48, from the far end of the city to us, a clack a row: when each comes
  *  back, the nearest first in the list. */

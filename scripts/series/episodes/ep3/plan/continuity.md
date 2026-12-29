@@ -25,7 +25,7 @@ picture or holds nothing. The box's number is an 8 up to shot 47 and a 7 from 48
 | 32     | –                                       | In the air                            | The round fur                                      | rain       |
 | 33     | the four, and the box                   | The tail                              | The birthday hat, new; the round fur               | rain       |
 | 34–36  | the four                                | – (out of the picture)                | The hat, in 36 slipping; the fur goes down after   | rain, dark |
-| 37–40  | the four, on the floor                  | On the floor, under Coilemur's chin   | The hat; Coilemur on the folded quilt              | rain, dark |
+| 37–40  | the four, on the floor                  | On the floor, under Coilemur's mitts  | The hat; Coilemur on the folded quilt              | rain, dark |
 | 41     | –                                       | –                                     | The hat, askew                                     | rain, dark |
 | 42–46  | the four, on the floor                  | On the floor, Mossloth and Coilemur's | The hat; the quilt; in 45 the biggest chestnut     | rain, dark |
 | 47     | the four and Voltkit, under the blanket | On the floor before them              | The hat; the quilt, unfolded, over all             | dry        |

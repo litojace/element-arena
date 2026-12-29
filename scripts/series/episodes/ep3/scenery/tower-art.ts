@@ -1,22 +1,22 @@
-/** The tower's street side, flat and in cm: forty floors of wet brick, its
- *  stairwell a paler strip with one small window a floor. */
+/** A piece of the tower's street side, flat and in cm: ten floors of wet brick,
+ *  its stairwell a paler strip with one large window a floor. */
 import { rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Pen } from "../../ep2/kitchen/materials";
 import { painted } from "../../ep2/kitchen/surfaces";
 import { wetBricks } from "../roof/walls";
-import { FLOORS } from "../plan/moments";
 
 export const FLOOR = 300;
-export const TOWER = { wide: 1840, high: FLOORS * FLOOR + 110 } as const;
+const FLOORS = 10;
+export const TOWER = { wide: 1720, high: FLOORS * FLOOR } as const;
 /** The stairwell, across the wall, and its windows above each floor. */
 const STAIRWELL = { x: 1010, wide: 300 } as const;
-export const STAIR_WINDOW = { wide: 124, tall: 176, foot: 76 } as const;
+export const STAIR_WINDOW = { wide: 210, tall: 200, foot: 56 } as const;
 export const STAIR_WINDOW_X =
   STAIRWELL.x + (STAIRWELL.wide - STAIR_WINDOW.wide) / 2;
 /** Homes' windows, across the wall. */
 const HOMES = [110, 400, 690, 1440],
   HOME = { wide: 196, tall: 164, foot: 86 } as const;
-const DENSE = 0.62;
+const DENSE = 1.1;
 /** So many floors stand between two bands of stone. */
 const FLOORS_A_BAND = 5;
 
@@ -101,7 +101,7 @@ function stairwell(c: Pen) {
   c.fillStyle = INK;
   for (const at of [x - 4, x + wide - 4]) c.fillRect(at, 0, 8, TOWER.high);
   const { wide: w, tall, foot } = STAIR_WINDOW;
-  for (let floor = 1; floor < FLOORS; floor++) {
+  for (let floor = 0; floor < FLOORS; floor++) {
     const y = footOf(floor) - foot - tall;
     c.fillStyle = "rgba(26,16,44,.5)";
     c.fillRect(x + 6, footOf(floor) - 3, wide - 12, 5);
@@ -130,34 +130,6 @@ function drainPipe(c: Pen, x: number) {
   for (let y = FLOOR / 2; y < TOWER.high; y += FLOOR)
     c.fillRect(x - 6, y, 36, 14);
 }
-/** The way in, under the stairwell: two steps, a lit door, a small roof. */
-function wayIn(c: Pen) {
-  const x = STAIRWELL.x + 40,
-    w = STAIRWELL.wide - 80,
-    y = TOWER.high;
-  c.fillStyle = INK;
-  c.fillRect(x - 12, y - 258, w + 24, 258);
-  const g = c.createLinearGradient(0, y - 246, 0, y);
-  g.addColorStop(0, "#d99a62");
-  g.addColorStop(1, "#7c4a4e");
-  c.fillStyle = g;
-  c.fillRect(x, y - 246, w, 216);
-  c.fillStyle = "#3a2c44";
-  c.fillRect(x + w / 2 - 5, y - 246, 10, 216);
-  for (const at of [x, x + w - 14]) c.fillRect(at, y - 246, 14, 216);
-  c.fillRect(x, y - 150, w, 10);
-  for (const [k, tone] of ["#6b6484", "#857e9e"].entries()) {
-    c.fillStyle = tone;
-    c.fillRect(x - 30 + k * 12, y - 16 * (k + 1), w + 60 - k * 24, 16);
-  }
-  c.fillStyle = INK;
-  c.fillRect(x - 60, y - 296, w + 120, 40);
-  c.fillStyle = "#7d4a68";
-  c.fillRect(x - 54, y - 290, w + 108, 26);
-  c.fillStyle = "#b07a98";
-  c.fillRect(x - 54, y - 290, w + 108, 6);
-}
-
 export const paintTower = () =>
   painted(TOWER.wide, TOWER.high, DENSE, (c) => {
     const r = rng(4107),
@@ -173,7 +145,7 @@ export const paintTower = () =>
         pieces[i % 2],
         ...([0, TOWER.high - (i + 1) * band, TOWER.wide, band] as const),
       );
-    for (let floor = 1; floor < FLOORS; floor++)
+    for (let floor = 0; floor < FLOORS; floor++)
       for (const x of HOMES) home(c, x, floor, r);
     for (let up = band; up < TOWER.high; up += band) {
       const y = TOWER.high - up;
@@ -186,8 +158,4 @@ export const paintTower = () =>
     }
     drainPipe(c, 940);
     stairwell(c);
-    wayIn(c);
-    // The parapet's cap.
-    c.fillStyle = "#8d88a6";
-    c.fillRect(0, 0, TOWER.wide, 34);
   });

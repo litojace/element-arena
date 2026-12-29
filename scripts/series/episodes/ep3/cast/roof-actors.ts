@@ -44,7 +44,7 @@ import {
 
 /** A sheet, in champion's heights, where its foot is on it, and pixels a
  *  height: as fine as the closest shot. */
-const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 800 } as const;
+export const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 800 } as const;
 const FOOT = {
   x: (SHEET.wide / 2) * SHEET.dense,
   y: SHEET.foot * SHEET.dense,

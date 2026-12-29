@@ -83,12 +83,13 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "forty-floors", from: "card", scenery: true, at: 0, wide: 0 },
       shows:
-        "The tower from down in the street, its top lost in the neon's glow; a light jumps up the stairwell's windows, quicker and quicker",
-      frame: "Nobody; the glass elevator is not to be seen",
-      subject: "The lit window that climbs",
+        "Up along the tower, its top lost in the neon's glow; landing after landing lights up, and Voltkit goes by with the box on its head, to the left, to the right, tired; it stops for breath before the last",
+      frame:
+        "Six large stairwell windows; Voltkit only as a small dark shape, no 8; no glass elevator and no shaft",
+      subject: "Two big ears and a square box in the lit window",
       sound:
-        "Rain on a street, far traffic; tiny quick steps, a floor a step, each higher; the bang is the next shot's",
-      quiet: 1.38,
+        "Rain on a street, far traffic; two tired wet steps a landing; the bang is the next shot's",
+      quiet: 2.3,
     },
     {
       ...{ key: "whole-roof", from: "facing", at: -3.1, wide: 5.6 },
@@ -476,7 +477,7 @@ export const SHOTS: readonly Shot[] = [
       ...{ from: "close", at: 6.5, wide: 1.7 },
       shows: "Coilemur looks only at the box; its tail lies limp",
       frame:
-        "From 15 degrees above: Coilemur's chin and both flat mitts on the box's lid, the limp tail a long line on the wet floor. Still camera",
+        "From 6 degrees above: Coilemur's chin over the box's lid, both flat mitts on it, both shoulders in sight, the limp tail a long line on the wet floor. Still camera",
       subject: "Coilemur's lowered eyes",
       sound: "Bare rain, no music",
       lines: ["ep3-17-coilemur"],
@@ -557,12 +558,11 @@ export const SHOTS: readonly Shot[] = [
       ...{ key: "the-night-passes", from: "card", scenery: true },
       ...{ at: 0, wide: 0, light: "going-dark" },
       shows:
-        "Up past the dark neon cat: the rain ends, the clouds slide off the moon, a drop gathers on the cat's chin, shines, falls",
+        "Up past the dark neon cat: the last threads of rain thin out, the clouds drift off the moon, its light comes over the sign's rim and the dead tubes",
       frame: "Nobody; no box, no wall, no pipe; the city stays dark",
-      subject: "The drop",
-      sound:
-        "The music box goes on, slower; the rain thins to nothing; one drip, on the cut",
-      quiet: 1.6,
+      subject: "The moon's light on the cat",
+      sound: "The music box goes on, slower; the rain thins to nothing",
+      quiet: 2.2,
     },
     {
       ...{ from: "facing", at: 5.2, wide: 5 },

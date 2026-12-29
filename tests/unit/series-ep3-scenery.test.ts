@@ -1,6 +1,6 @@
 /** Episode 3's scenery shots (scripts/series/episodes/ep3/scenery). */
 import { expect, test } from "vitest";
-import { STEPS_AT } from "../../scripts/series/episodes/ep3/plan/moments";
+import { LANDINGS_AT } from "../../scripts/series/episodes/ep3/plan/moments";
 import { SHOTS } from "../../scripts/series/episodes/ep3/plan/shots";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
 import { FORTY_FLOORS } from "../../scripts/series/episodes/ep3/scenery/forty-floors";
@@ -21,8 +21,10 @@ test("scenery takes no number from the other shots", () => {
   expect(numbers.at(-1)).toBe("62");
   expect(numbers[numbers.indexOf("47b") + 1]).toBe("48");
 });
-test("the light climbs quicker and quicker, and arrives before the cut", () => {
-  const waits = STEPS_AT.slice(1).map((at, i) => at - STEPS_AT[i]);
-  waits.slice(1).forEach((it, i) => expect(it).toBeLessThan(waits[i]));
-  expect(STEPS_AT.at(-1)).toBeLessThan(FORTY_FLOORS.seconds);
+test("tired feet never climb quicker, and are up before the cut", () => {
+  const waits = LANDINGS_AT.slice(1).map((at, i) => at - LANDINGS_AT[i]);
+  waits
+    .slice(1)
+    .forEach((it, i) => expect(it).toBeGreaterThanOrEqual(waits[i]));
+  expect(LANDINGS_AT.at(-1)).toBeLessThan(FORTY_FLOORS.seconds - 0.4);
 });

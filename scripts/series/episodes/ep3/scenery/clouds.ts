@@ -10,11 +10,15 @@ import { newCanvas } from "../../../engine/paint";
 export interface CloudArt {
   dark: HTMLCanvasElement;
   moonlit: HTMLCanvasElement;
+  /** Where its left end is before it slides. */
+  from: number;
   /** In the picture's pixels. */
   wide: number;
   high: number;
 }
 export interface CloudPlan {
+  /** Where it begins, left of the picture; 0 if left out. */
+  from?: number;
   wide: number;
   high: number;
   seed: number;
@@ -36,7 +40,7 @@ const DARK = { deep: hex("#10132d"), top: hex("#262b52") },
 export function paintClouds(plan: CloudPlan): CloudArt {
   const w = Math.ceil(plan.wide / SMALLER),
     h = Math.ceil(plan.high / SMALLER),
-    { puff, seed, thick } = plan;
+    { puff, seed, thick, from = 0 } = plan;
   const dense = (x: number, y: number) =>
     fbm(x / puff, y / (puff * 0.55), seed, 5);
   const art = [DARK, MOONLIT].map((colors) => {
@@ -45,7 +49,7 @@ export function paintClouds(plan: CloudPlan): CloudArt {
   });
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
-      const x = i * SMALLER,
+      const x = from + i * SMALLER,
         y = j * SMALLER,
         here = dense(x, y);
       let covers = clamp01((here - (0.62 - thick * 0.4)) * 4.6);
@@ -71,5 +75,5 @@ export function paintClouds(plan: CloudPlan): CloudArt {
     c.putImageData(pixels, 0, 0);
     return canvas;
   });
-  return { dark, moonlit, wide: plan.wide, high: plan.high };
+  return { dark, moonlit, from, wide: plan.wide, high: plan.high };
 }

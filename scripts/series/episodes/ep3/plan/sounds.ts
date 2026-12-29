@@ -3,13 +3,12 @@
 import {
   BADGE_CLINKS_AT,
   CLINKS,
-  DROP_FALLS_AT,
   THICK_DROP,
   GOES_OUT,
   KNOCKS,
   LANDINGS,
   ROWS_COME_BACK,
-  STEPS_AT,
+  STAIR_STEPS,
 } from "./moments";
 
 /** Against a voice, in dB. */
@@ -60,7 +59,10 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("thunk-in-fur", 0.98, "front"),
   ],
   "2": [one("stamp", 0.1, "front")],
-  "2b": STEPS_AT.map((at, n) => one(`floor-step-${n}`, at, "under")),
+  "2b": STAIR_STEPS.flatMap(({ left, right }) => [
+    one("stair-step-left", left, "beside"),
+    one("stair-step-right", right, "under"),
+  ]),
   "3": [
     one("door-bangs", 0.05, "front"),
     one("pats", 0.62, "under"),
@@ -184,7 +186,6 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("sleep-breath", 0, "under", { for: 2.4 }),
     ...all("drip", [0.55, 1.7], "far"),
   ],
-  "47b": [one("drip", DROP_FALLS_AT + 0.5, "beside")],
   "48": [
     one("first-bird", 0.02, "under"),
     ...ROWS_COME_BACK.map((at, far) => clack(far, at)),
