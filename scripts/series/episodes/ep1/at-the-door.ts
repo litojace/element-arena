@@ -38,7 +38,7 @@ export const AT_DOOR = {
 /** Voltkit and the box, with room to hop. */
 const CUSTOMER = { x: 631, y: 481, zoom: 3.75 } as const;
 /** Pyranda, nose to the label, and Voltkit over it. */
-const LABEL = { x: 678, y: 478, zoom: 3.6 } as const;
+const LABEL = { x: 684, y: 478, zoom: 3.6 } as const;
 /** All three and the box; then in on the two that have a corner to grab. */
 const LIFT = { x: 588, y: 457, zoom: 2.3 } as const;
 const GRAB = { x: 656, y: 484, zoom: 2.95 } as const;

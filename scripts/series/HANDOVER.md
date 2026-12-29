@@ -327,8 +327,8 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       Voltkit asleep (2:12.2 to 2:16.4) be 1.25 off: an approved pose, leave it
 - [x] Gate 2, the fourth cut: `renders/ep1-gate2-moving-cut-4.mp4` (28 Dec, 2:52.6,
       540 by 960, with sound): the arms, the two breaths of scenery, the seven
-      lines, thunder and rain from recordings (near2, far1, rain2 until the owner
-      picks). Mended while it was watched: Voltkit behind the box in every shot at
+      lines, thunder and rain from recordings (near2 and far1, the
+      owner's choice since 29 Dec; rain2). Mended while it was watched: Voltkit behind the box in every shot at
       the door; whoever speaks opens the mouth (`check-mouths.mts`); no jerk where
       two pages' stretches meet (`check-stretches.mts`); the steps' sound at 1:37.
       It goes to the coordinator first. Nobody has listened to it

@@ -53,7 +53,7 @@ function voltkitsArms(t: number): ArmPose[] {
     waving = lidBones(ease(t, 14.65, 14.9), 0.6 * waves);
   return atLid(FRONT.lid, between(waving, FRONT.out, ease(t, 15.5, 15.9)));
 }
-/** Both on the box's corner: one low under it, one on its side. */
+/** Both on the box's corner: one on its side, one low under it. */
 const ON_CORNER = both({ upper: 62, fore: 92 }, { upper: 30, fore: 62 });
 /** Whether the shot from `from` to `to` is on. */
 const during = (t: number, from: number, to: number) => t >= from && t < to;
@@ -79,7 +79,7 @@ const coming = (from: number, to: number, x: number, start: number) => ({
   way: stepsOver({ from: start, to: x, size: COMING_SIZE, lifts: 1.8 }),
 });
 const COMES = {
-  pyranda: coming(8, 10.1, 752, 752 + 2 * STANDING * COMING_SIZE),
+  pyranda: coming(8, 10.1, 765, 765 + 2 * STANDING * COMING_SIZE),
   mossloth: coming(8.6, 12.4, 512, 512 - STANDING * COMING_SIZE),
 } as const;
 type Comer = keyof typeof COMES;
@@ -159,7 +159,7 @@ function voltkitAt(t: number): Placed {
   if (lifts(t))
     return {
       id: "voltkit",
-      x: 546,
+      x: 551,
       y: 592,
       tall: tallAt(596),
       before: true,

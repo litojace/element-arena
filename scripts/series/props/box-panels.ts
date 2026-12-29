@@ -131,15 +131,17 @@ export function lidsTop({ x, y }: At, view: Partial<BoxView> = {}): Point[] {
     return [x + across, y + down];
   });
 }
-/** That top's far edge, from left to right: whoever stands behind the box
- *  reaches over it. */
+/** How high the twine lies on the lid. */
+const TWINE = 3.5;
+/** That top's far edge, from left to right, the twine's ends with it: whoever
+ *  stands behind the box reaches over it. */
 export function farEdge(at: At, view: Partial<BoxView> = {}): Point[] {
   const top = lidsTop(at, view).sort((a, b) => a[0] - b[0]),
     [left, right] = [top[0], top[3]],
     rises = (right[1] - left[1]) / (right[0] - left[0]);
-  return top.filter(
-    (it) => it[1] <= left[1] + rises * (it[0] - left[0]) + 1e-6,
-  );
+  return top
+    .filter((it) => it[1] <= left[1] + rises * (it[0] - left[0]) + 1e-6)
+    .map(([across, down]) => [across, down - TWINE]);
 }
 /** The lid, lifted by `up`. */
 export const lidOf = (up = 0) =>

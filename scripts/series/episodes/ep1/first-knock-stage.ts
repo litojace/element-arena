@@ -72,7 +72,7 @@ function placedAt(t: number): Placed[] {
       : {
           // On a stump behind the table, to see over the box.
           id: "voltkit",
-          x: 622,
+          x: 613,
           y: TABLE.top - 43,
           tall: tallAt(578),
           before: false,
