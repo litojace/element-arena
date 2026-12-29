@@ -108,18 +108,6 @@ export const lanternStaff = (
     `${line(crook, wood, 5.6)}${line(crook, "#8d74c9", 2)}<circle cx="21" cy="-21" r="15" fill="${glow}" stroke="none" opacity=".35"/>${solid("M13 -32H29L27 -11H15Z", "#171126")}<ellipse cx="21" cy="-21.5" rx="4.6" ry="7.6" fill="${glow}" stroke="none"/><ellipse cx="21" cy="-19.5" rx="1.9" ry="3.4" fill="#eafff8" stroke="none"/>${line("M12 -33H30M14 -10H28M21 -33V-37", wood, 3.6)}`,
   );
 };
-/** Mossloth's arm, bent up under its pot, three claws round the front. */
-export const clawedArm = (coat: string) => {
-  const claws =
-    "M144 127Q142 117 147 113M152 128Q151 118 154 113M160 126Q161 118 160 113";
-  return `${solid("M112 131Q119 124 126 130Q133 138 142 133Q144 124 153 123Q165 124 164 134Q160 146 143 151Q121 152 112 143Q108 136 112 131Z", coat)}${line("M122 137l3 4M131 142l4 3M150 142l4 -3", "#4a3f2c", 1.4)}${line(claws, "#3f3524", 5)}${line(claws, "#f6eccf", 2.4)}`;
-};
-/** The tip of a wing raised to the beak: a secret. */
-export const hush = (colour: string) =>
-  solid(
-    "M142 158Q153 126 124 111Q109 103 100 104.5Q101 111 109 114Q102 117 104.5 121.5Q112 122 116 127Q112 141 118 158Z",
-    colour,
-  );
 /** Three little sparks of static. */
 export const sparks = (x: number, y: number, turn = 0) =>
   at(
@@ -129,3 +117,26 @@ export const sparks = (x: number, y: number, turn = 0) =>
     line("M-7 -4L-13 -9M0 -8V-16M7 -4L13 -9", "#0f5c86", 6) +
       line("M-7 -4L-13 -9M0 -8V-16M7 -4L13 -9", "#ffffff", 3),
   );
+/** A drop of melt on a brow. */
+export const meltDrop = (x: number, y: number) =>
+  at(
+    x,
+    y,
+    0,
+    `${solid("M0 -9Q9 4 3.6 9.4Q-3 11.6 -5.6 5Q-5.8 -1 0 -9Z", "#d8f6ff")}${line("M-2.4 4.4Q-2.2 7 0.6 7.4", "#ffffff", 1.8)}`,
+  );
+/** A wide awake eye as the champions have theirs, dark and glossy. */
+export const openEye = (x: number, y: number, w: number, ring: string) => {
+  const oval = (dx: number, dy: number, rx: number, ry: number, c: string) =>
+    `<ellipse cx="${dx * w}" cy="${dy * w}" rx="${rx * w}" ry="${ry * w}" fill="${c}" stroke="none"/>`;
+  return at(
+    x,
+    y,
+    0,
+    `${oval(0, 0, 1, 1.14, "#1b1636")}${oval(0, 0.34, 0.74, 0.6, ring)}${oval(0, 0.25, 0.42, 0.46, "#1b1636")}${oval(-0.28, -0.42, 0.42, 0.4, "#ffffff")}${oval(0.38, 0.36, 0.2, 0.19, "#ffffff")}`,
+  );
+};
+/** A third eye on the brow, in its own lids. */
+export const thirdEye = (x: number, y: number) =>
+  at(x, y, 0, solid("M-15 0Q0 -17 15 0Q0 15 -15 0Z", "#fff6fd")) +
+  openEye(x, y - 0.4, 7.2, "#7cf6ff");
