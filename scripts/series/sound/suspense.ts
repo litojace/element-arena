@@ -38,24 +38,40 @@ export function suspenseDb(t: number, seconds: number, holds?: Stretch) {
     return mix(LOUD.before, LOUD.held, ease(t, from, from + LETS_GO_S));
   return mix(LOUD.held, LOUD.last, clamp((t - to) / (seconds - to)) ** 0.55);
 }
-const bowed = (hz: number, t: number, bright: number) => {
+/** How far the highest voice climbs: a half step. */
+const CLIMBS = 2 ** (1 / 12) - 1;
+/** How many turns it has gained by `t`, over staying at `hz`: it climbs evenly
+ *  for all of that stretch. */
+export function turnsGained(hz: number, t: number, climbs?: Stretch) {
+  if (!climbs || t <= climbs.from) return 0;
+  const lasts = climbs.to - climbs.from,
+    x = t - climbs.from,
+    climbing = Math.min(x, lasts);
+  return hz * CLIMBS * (climbing ** 2 / (2 * lasts) + x - climbing);
+}
+const bowed = (hz: number, t: number, bright: number, gained: number) => {
   let sum = 0;
   for (let n = 1; n <= OVERTONES; n++) {
-    const turns = 2 * Math.PI * n * t;
+    const turn = 2 * Math.PI * n;
     sum +=
-      (Math.sin(turns * (hz + APART)) + Math.sin(turns * (hz - APART))) /
+      (Math.sin(turn * ((hz + APART) * t + gained)) +
+        Math.sin(turn * ((hz - APART) * t + gained))) /
       (2 * n ** mix(1.7, 0.9, bright));
   }
   return sum;
 };
-export const playSuspense = (seconds: number, holds?: Stretch) =>
+export const playSuspense = (
+  seconds: number,
+  holds?: Stretch,
+  climbs?: Stretch,
+) =>
   sound(seconds, (t) => {
     const k = t / seconds;
-    const all = BOWED.reduce(
-      (sum, { hz, loud, comes: [from, to] }) =>
-        k <= from ? sum : sum + loud * ease(k, from, to) * bowed(hz, t, k ** 2),
-      0,
-    );
+    const all = BOWED.reduce((sum, { hz, loud, comes: [from, to] }, i) => {
+      if (k <= from) return sum;
+      const gained = i === BOWED.length - 1 ? turnsGained(hz, t, climbs) : 0;
+      return sum + loud * ease(k, from, to) * bowed(hz, t, k ** 2, gained);
+    }, 0);
     return (
       all *
       PEAK *

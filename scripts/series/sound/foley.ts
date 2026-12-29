@@ -1,6 +1,7 @@
 /** The sounds of the room, each made from what makes it: wood, air, wire. */
 import type { Sound } from "../engine/scene";
 import { whoosh } from "./air";
+import { fearSounds } from "./fear";
 import { cardSounds } from "./foley-cards";
 import { campSounds } from "./foley-camp";
 import { comicSounds } from "./foley-comic";
@@ -53,21 +54,6 @@ function lidRap() {
       skin.run(random() * 2 - 1) * Math.exp(-t / 0.005) * 0.7,
   );
 }
-/** The lamp dies: a click, and its light draining down the wire. */
-function lampOut() {
-  const random = randomFrom(3);
-  const click = filter("band", 2600, 1.4);
-  return sound(0.4, (t) => {
-    const taps =
-      Math.exp(-t / 0.003) +
-      (t > 0.03 ? 0.5 * Math.exp(-(t - 0.03) / 0.003) : 0);
-    const fall = 95 + 620 * Math.exp(-t / 0.07);
-    return (
-      click.run(random() * 2 - 1) * taps * 0.9 +
-      Math.sin(2 * Math.PI * fall * t) * 0.09 * envelope(t, 0.34, 0.004, 0.28)
-    );
-  });
-}
 /** A little flame takes: a breath of air and two far glassy notes. */
 function ember() {
   const air = whoosh(1.4, 300, 800, 21);
@@ -102,9 +88,9 @@ const MAKERS: Makers = {
   ...campSounds,
   ...cardSounds,
   ...comicSounds,
+  ...fearSounds,
   "box-knock": boxKnock,
   "lid-rap": lidRap,
-  "lamp-out": lampOut,
   jump: () => whoosh(0.5, 500, 3400, 9).map((v) => v * 0.55),
   ember,
   static: (s) => staticCling(s.for ?? 1),

@@ -19,7 +19,8 @@ export const SOUND_NAMES: Record<string, string> = {
   "latch-slip": "the latch slips",
   "sign-creak": "the sign creaks",
   "lid-rap": "a rap on the lid",
-  "lamp-out": "the lamp goes out",
+  "lamp-out": "the lamp dies: a click, its hum slides down",
+  "thin-note": "two thin, high strings, out of the wind",
   stamp: "the stamp",
   // The three of them.
   steps: "feet",
@@ -52,6 +53,7 @@ export const SOUND_NAMES: Record<string, string> = {
   "first-bird": "the first bird",
   ink: "a drop of ink",
   "eye-opens": "a wet blink",
+  "eye-string": "one bowed note slides down",
   "arm-down": "an arm uncurls, a soft pop",
   // The words that come alone.
   "card-small": "a very soft low hit",

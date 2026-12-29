@@ -59,7 +59,8 @@ export const THE_EYE: SceneScript = {
     // (Cut off in a call when everything stops.)
     { kind: "lone-bird", at: 0, for: EYE.still },
     { kind: "ink", at: EYE.soaks },
-    { kind: "eye-opens", at: EYE.opens },
+    { kind: "eye-opens", at: EYE.opens, loud: 1.78 },
+    { kind: "eye-string", at: EYE.opens },
     ...[0, 1, 4, 7].map((i) => ({
       kind: "arm-down" as const,
       at: EYE.arms[i],
@@ -74,6 +75,7 @@ export const THE_EYE: SceneScript = {
       ...{ from: 0, to: EYE.freeze, piece: "suspense", stops: true },
       // Just before it opens, and until it has seen where it is.
       holds: { from: EYE.opens - 0.6, to: EYE.opens + 0.5 },
+      climbs: { from: EYE.atYou, to: EYE.freeze },
     },
     ...CARDS.music,
   ],

@@ -16,6 +16,9 @@ export interface Sound<Kind extends string = string> {
   for?: number;
   /** One that comes again and again: every so many seconds. */
   every?: number;
+  /** A knock: so long after it the weather still holds its breath, where that
+   *  is longer than after any other. */
+  quietFor?: number;
 }
 /** From one second to another. */
 export interface Stretch {
@@ -30,6 +33,8 @@ export interface MusicCue extends Stretch {
   stops?: boolean;
   /** It drops to almost nothing for so long, and goes on. */
   holds?: Stretch;
+  /** Its highest voice goes up a half step there, and stays. */
+  climbs?: Stretch;
 }
 /** A scene's data: read by the picture (a page) and by the sound (node). */
 export interface SceneScript {

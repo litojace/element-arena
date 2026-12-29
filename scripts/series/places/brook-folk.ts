@@ -43,10 +43,10 @@ function shapesOf({ id, crowned }: Placed): Shape[] {
           },
         ]
       : []),
-    { color: head, x: 0, up: 0.6, wide: 0.32, high: 0.25 },
     ...(crowned
       ? [{ color: head, x: -0.15, up: 0.87, wide: 0.14, high: 0.14 }]
       : []),
+    { color: head, x: 0, up: 0.6, wide: 0.32, high: 0.25 },
   ];
 }
 /** It is seen from the deck's edge in the water on; the ripples cut it in

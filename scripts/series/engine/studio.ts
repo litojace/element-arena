@@ -19,6 +19,7 @@ import { createLighting } from "./light";
 import { newCanvas } from "./paint";
 import type { Placed } from "./stage";
 import type { Tails } from "./tails";
+import type { Draw } from "./within";
 import type { MarkedTip } from "./tip-lights";
 
 /** A champion's height in rig units. */
@@ -150,37 +151,38 @@ export async function createStudio(
       return box;
     },
     /** The box, the middle of its foot's near edge at (x, y). Always drawn at
-     *  one size. `on`: what lies on it, drawn in the place's own units. */
+     *  one size. `over`: what lies on it, drawn in the place's own units. `on`
+     *  another sheet it is only a shape, for a mask. */
     drawBox(
       box: Box,
       x: number,
       y: number,
       pose: BoxPose,
-      on?: (c: CanvasRenderingContext2D) => void,
+      { over, on = c }: { over?: Draw; on?: CanvasRenderingContext2D } = {},
     ) {
-      const place = c.getTransform();
-      c.save();
-      c.translate(x, y - pose.hop);
-      c.translate(0, -MIDDLE);
-      c.rotate(pose.turn ?? 0);
-      c.translate(0, MIDDLE);
-      c.rotate(pose.tip);
+      const place = on.getTransform();
+      on.save();
+      on.translate(x, y - pose.hop);
+      on.translate(0, -MIDDLE);
+      on.rotate(pose.turn ?? 0);
+      on.translate(0, MIDDLE);
+      on.rotate(pose.tip);
       const { squash = 0 } = pose;
-      c.scale(1 + SPREADS * squash, 1 - squash);
+      on.scale(1 + SPREADS * squash, 1 - squash);
       const seen = seenBox({ ...FRONT, ...pose.view });
-      drawBoxSeen(c, box, seen, {
+      drawBoxSeen(on, box, seen, {
         lid: pose.lid,
         side: pose.side,
         roll: pose.tip + (pose.turn ?? 0),
       });
-      markBox(this, seen);
-      if (on) {
-        c.clip(boxPath(seen));
-        c.setTransform(place);
-        on(c);
+      if (on === c) markBox(this, seen);
+      if (over) {
+        on.clip(boxPath(seen));
+        on.setTransform(place);
+        over(on);
       }
-      c.restore();
-      this.lidsDrawn.push(pose.lid);
+      on.restore();
+      if (on === c) this.lidsDrawn.push(pose.lid);
     },
     /** A tight shadow right under the box; under one that is seen from
      *  elsewhere (`view`, as its pose has it), of its own foot's shape. */
