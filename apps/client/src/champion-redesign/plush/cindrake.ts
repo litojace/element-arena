@@ -382,7 +382,7 @@ const tailBehind = (k: Kit, t: Tones, skin: string | null) => {
   const coat = bare
     ? k.linear(
         "tailRoot",
-        [99, 153, 102, 157.6],
+        [97, 153, 103, 162],
         [
           [0, t.fur.mid, 0],
           [1, t.fur.mid],
@@ -419,17 +419,17 @@ const tailBehind = (k: Kit, t: Tones, skin: string | null) => {
 /** Where its outline runs out on the back, from the tail on. */
 const ROOT_ENDS: readonly (readonly Pt[])[] = [
   [
-    [106, 173.2],
-    [101.6, 172.2],
-    [95.6, 169.4],
-    [90.6, 165],
-    [87.4, 159.4],
+    [108, 173.2],
+    [104.8, 172.5],
+    [98.4, 171.1],
+    [92.6, 167.2],
+    [88.4, 159.8],
   ],
   [
-    [113.6, 152],
-    [109.4, 150.8],
-    [106.4, 149.2],
-    [104.2, 147],
+    [113.2, 151.2],
+    [110, 150.7],
+    [106.6, 149.6],
+    [103.6, 147.2],
   ],
 ];
 /** Both flames in a costume's own colors, laid over the ones it was born with. */
