@@ -1,0 +1,176 @@
+/** The wall, the dark, the eight and the eye: shots 56 to 64. */
+import { both, SIDE } from "../../../engine/arm-poses";
+import { TAILS, tailOf } from "../../../engine/tail-poses";
+import { drawEye } from "../../../props/ink-eye";
+import type { Actor } from "../cast/actors";
+import { CINDRAKE_LINES } from "../cast/cindrake-poses";
+import { poseIn } from "../cast/line-pose";
+import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
+import { PYRANDA_LINES } from "../cast/pyranda-poses";
+import { turnedRound } from "../cast/turned-round";
+import { VOLTKIT_LINES } from "../cast/voltkit-poses";
+import type { Clip, Ready } from "../clips/clip";
+import { fromFront } from "../clips/lenses";
+import { BOX_LAST, LAMPS } from "../kitchen-map";
+import { ALL_LIT, dimmed } from "../kitchen/evening";
+import { lands } from "../kitchen/lens";
+import { DOOR_GLASS } from "../kitchen/oven";
+import type { Covers } from "../kitchen/room";
+import {
+  AT_THE_END,
+  boxAtTheEnd,
+  COMES_BACK,
+  PITCH_DARK,
+  seenAt,
+  SHUT,
+} from "./after-slam";
+import { posed } from "./posed";
+
+const floor = (x: number, y: number) => ({ x, y, up: 0 });
+/** The trails over the flour; and, once it has been dark, the smear. */
+const inked =
+  (smeared = false) =>
+  ({ flour, ink }: Ready): Covers => ({
+    ...{ wall: ink.trails.wall, cupboards: ink.trails.cupboards },
+    floor: [flour.floor, ...ink.trails.floor!],
+    bench: [flour.bench, ...ink.trails.bench!, ...(smeared ? [ink.smear] : [])],
+  });
+
+/** Their backs to us, at the wall. */
+const turnedAway: Actor[] = [
+  { ...{ id: "pyranda", at: floor(3.2, 2.75) }, ...poseIn(PYRANDA_LINES, 56) },
+  {
+    ...{ id: "mossloth", at: floor(4.05, 2.35) },
+    ...poseIn(MOSSLOTH_LINES, 56),
+  },
+  { ...{ id: "voltkit", at: floor(4.95, 2.6) }, ...poseIn(VOLTKIT_LINES, 56) },
+];
+const theWall = {
+  ...{ ...SHUT, covers: inked(), things: boxAtTheEnd(9) },
+  lens: fromFront(floor(4.05, 2.4), {
+    ...{ focal: 3600, on: { x: 540, y: 1560 } },
+  }),
+  who: turnedAway,
+};
+
+/** So small a bead is all that is left of each flame. */
+const BEAD = 0.13,
+  TINY = 0.42;
+const burning =
+  (flame: number, glows: number) =>
+  (it: Actor): Actor => ({
+    ...{ ...it, glows, flame: it.id === "cindrake" ? flame : undefined },
+    tail: it.tail && { ...it.tail, fire: Math.sqrt(flame) },
+  });
+const inTheDark = (it: Actor) => ({
+  ...burning(BEAD, 0)(it),
+  eyesShine: 1,
+});
+const standing = (
+  it: Pick<Actor, "id" | "mood" | "tail">,
+  more: Partial<Actor> = {},
+): Actor => ({
+  ...{ facing: "down", mouth: "shut", ...it },
+  at: AT_THE_END[it.id as keyof typeof AT_THE_END],
+  ...more,
+});
+const theFour: Actor[] = [
+  standing(
+    { id: "pyranda", mood: "worried", tail: tailOf("pyranda", "rests") },
+    { bag: true },
+  ),
+  standing({ id: "mossloth", mood: "normal" }),
+  standing({
+    ...{ id: "voltkit", mood: "surprised" },
+    tail: tailOf("voltkit", "rests"),
+  }),
+  standing({ id: "cindrake", mood: "worried", tail: TAILS.rests }),
+];
+const dark = {
+  ...{ ...PITCH_DARK, covers: inked(), things: boxAtTheEnd(9) },
+  lens: seenAt(1.07, 2900, { feet: 1440 }),
+};
+
+const theEye: Clip["over"] = (c, _, __, { lens }) => {
+  const { x, y, size } = lands(lens, DOOR_GLASS);
+  drawEye(
+    c,
+    { x, y, eye: DOOR_GLASS.wide * 0.3 * size },
+    {
+      ...{ open: 0.85, x: 0, y: 0.35 },
+    },
+  );
+};
+/** All four look back at the oven: the box between them, nothing before it. */
+const theEnd = {
+  ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
+  lens: seenAt(1.1, 3150, { feet: 1400 }),
+  who: [
+    {
+      ...{ id: "pyranda", at: floor(4.35, 2.6) },
+      ...poseIn(PYRANDA_LINES, 56),
+    },
+    {
+      ...{ id: "mossloth", at: floor(3.95, 1.95) },
+      ...poseIn(MOSSLOTH_LINES, 56),
+    },
+    { ...{ id: "voltkit", at: floor(4.4, 0.3) }, ...poseIn(VOLTKIT_LINES, 56) },
+    {
+      ...{ id: "cindrake", facing: "up", mood: "normal" },
+      ...{ at: floor(4.5, -0.45), tail: TAILS.low },
+    },
+  ].map((it) => burning(TINY, 1.4)(it as Actor)),
+  over: theEye,
+};
+
+export const INK_SHOTS = [
+  posed(56, theWall),
+  posed(57, {
+    ...theWall,
+    evening: {
+      ...{ ...dimmed(ALL_LIT, 0.45), fire: 0, workLamp: 0 },
+      // (The last one, right over them.)
+      lamps: LAMPS.map((x) => (x === 4.5 ? 1 : 0)),
+    },
+  }),
+  posed(58, {
+    ...dark,
+    who: theFour
+      .map((it) =>
+        it.id === "mossloth"
+          ? { ...it, ...poseIn(MOSSLOTH_LINES, 58), mood: "normal" as const }
+          : it,
+      )
+      .map(inTheDark),
+  }),
+  posed(59, { ...dark, who: theFour.map(inTheDark) }),
+  posed(60, {
+    ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
+    lens: seenAt(BOX_LAST.y, 7600, { feet: 1500 }),
+    who: theFour.filter(({ id }) => id !== "cindrake").map(burning(TINY, 1.4)),
+  }),
+  posed(61, {
+    ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
+    lens: seenAt(1.95, 5400),
+    who: [
+      {
+        ...{ id: "pyranda", at: AT_THE_END.pyranda },
+        ...turnedRound(poseIn(PYRANDA_LINES, 61)),
+        arms: both(SIDE.farHangs, SIDE.hangs),
+      },
+      theFour[1],
+    ].map((it) => burning(TINY, 1.4)(it as Actor)),
+  }),
+  posed(62, {
+    ...{ ...COMES_BACK, covers: inked(true) },
+    lens: seenAt(-0.3, 6400, { x: 520 }),
+    who: [
+      {
+        ...{ id: "cindrake", at: AT_THE_END.cindrake },
+        ...poseIn(CINDRAKE_LINES, 62),
+      },
+    ],
+  }),
+  posed(63, theEnd),
+  posed(64, theEnd),
+];

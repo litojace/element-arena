@@ -1,7 +1,8 @@
 /** They come in, and the lamps by the door go out: shots 4 to 9. */
-import { strides } from "../../../engine/arm-poses";
+import { arm, SIDE, strides } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
+import { withBag } from "../cast/with-bag";
 import { bows } from "../cast/leaning";
 import { poseIn } from "../cast/line-pose";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
@@ -17,7 +18,7 @@ const voltkit = (shot: number, x: number): Actor => ({
 });
 const pyranda = (shot: number, x: number, y = 2.25): Actor => ({
   ...{ id: "pyranda", at: floor(x, y) },
-  ...poseIn(PYRANDA_LINES, shot),
+  ...withBag(poseIn(PYRANDA_LINES, shot)),
 });
 /** Always the last, and never in a hurry. */
 const mossloth = (x: number, swing = 0.5): Actor => ({
@@ -34,7 +35,7 @@ const tiptoeing = (x: number, apart: number): Actor[] => [
   {
     ...{ id: "pyranda", facing: "left", at: floor(x + apart, 2.25) },
     ...{ mood: "worried", mouth: "own", tail: TAILS.low },
-    arms: strides("pyranda", -0.8),
+    ...{ bag: true, arms: [arm("armL", SIDE.farReaches)] },
     act: (s) => bows(s, -4),
   },
   mossloth(x + 2 * apart, 0.8),

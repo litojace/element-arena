@@ -122,7 +122,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "Funny. Some shady guy was looking for a box, too.",
     pose: {
       tail: TAILS.low,
-      ...{ facing: "down", mood: "gentle", gaze: "right", mouth: "small" },
+      ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "small" },
       arms: both(FRONT.offers, belly),
       spoon: { arm: "armL", turn: -24, bite: true },
     },

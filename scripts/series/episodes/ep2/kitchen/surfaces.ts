@@ -220,8 +220,8 @@ export function createSurfaces() {
 
   function textureOf({ art, moves }: Surface) {
     const old = known.get(art);
-    if (old && !moves) return old;
-    const made = old ?? gl.createTexture()!;
+    if (old) return old;
+    const made = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, made);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -235,7 +235,9 @@ export function createSurfaces() {
       throw new Error(
         `Kitchen: a ${art.width} by ${art.height} painting is too big`,
       );
-    known.set(art, made);
+    // (One of the cast's is painted anew for the next picture, and its canvas
+    //  is gone after its shot: kept, they would fill the chip's memory.)
+    if (!moves) known.set(art, made);
     return made;
   }
   function light({ dusk, lights }: RoomLight) {
@@ -288,13 +290,15 @@ export function createSurfaces() {
             corners[i].up,
           ];
         });
-        gl.bindTexture(gl.TEXTURE_2D, textureOf(surface));
+        const texture = textureOf(surface);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.bufferData(
           gl.ARRAY_BUFFER,
           new Float32Array(values),
           gl.DYNAMIC_DRAW,
         );
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (surface.moves) gl.deleteTexture(texture);
       }
       on.drawImage(canvas, 0, 0);
     },

@@ -10,10 +10,13 @@ import { ALL_LIT } from "../kitchen/evening";
 import type { Shown } from "../kitchen-stage";
 import type { KitchenShot } from "./shot";
 
-interface Posed extends Partial<Omit<Shown, "lens" | "actors" | "things">> {
+interface Posed extends Partial<
+  Omit<Shown, "lens" | "actors" | "things" | "covers">
+> {
   lens: Shown["lens"];
   who: readonly Actor[];
   things?: (ready: Ready) => Shown["things"];
+  covers?: (ready: Ready) => Shown["covers"];
   over?: KitchenShot["over"];
 }
 /** Every face they have in it: what their rigs must load. */
@@ -26,13 +29,18 @@ const facesOf = (who: readonly Actor[]): FaceTable =>
   );
 export const posed = (
   shot: number,
-  { who, things, over, ...scene }: Posed,
+  { who, things, covers, over, ...scene }: Posed,
 ): KitchenShot => ({
   ...{ shot, seconds: 1, still: 0, over },
   cast: who.map(({ id }) => id),
   faces: facesOf(who),
   shows: (_, ready) => ({
     ...{ ovenOpen: 1, evening: ALL_LIT },
-    ...{ ...scene, actors: who, things: things?.(ready) },
+    ...{
+      ...scene,
+      actors: who,
+      things: things?.(ready),
+      covers: covers?.(ready),
+    },
   }),
 });

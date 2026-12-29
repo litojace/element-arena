@@ -207,7 +207,7 @@ export const PYRANDA_LINES: readonly LinePose[] = [
     line: "...What shady guy?",
     pose: {
       tail: TAILS.low,
-      ...{ facing: "down", mood: "worried", gaze: "left", mouth: "small" },
+      ...{ facing: "down", mood: "worried", gaze: "right", mouth: "small" },
       ...{ arms: both(FRONT.belly), turned: EARS_LOW },
       act: small,
     },

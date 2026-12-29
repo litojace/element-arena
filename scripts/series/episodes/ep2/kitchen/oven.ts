@@ -2,7 +2,7 @@
  * The iron oven, flat, in cm: the face with its mouth, which looks along the
  * bench, the side we see from the middle of the room, and its door.
  */
-import { OVEN } from "../kitchen-map";
+import { BENCH, OVEN } from "../kitchen-map";
 import { EDGE, INK, iron, rivet, type Area, type Pen } from "./materials";
 import { CM, painted } from "./surfaces";
 
@@ -115,6 +115,15 @@ function glass(c: Pen, { x, y, w, h }: Area) {
   c.fill();
   c.restore();
 }
+/** In the leaf's drawing, in cm. */
+const GLASS: Area = { x: 29, y: 22, w: 46, h: 37 };
+/** The middle of that glass in the room, the door shut, and how wide it is. */
+export const DOOR_GLASS = {
+  x: OVEN.face,
+  y: mouth.back + (GLASS.x + GLASS.w / 2) / CM,
+  up: BENCH.tall + mouth.tall - (GLASS.y + GLASS.h / 2) / CM,
+  wide: GLASS.w / CM,
+} as const;
 /** The door's own leaf; its hinges are on its left. */
 export const paintLeaf = () =>
   painted(LEAF.wide, LEAF.tall, 6, (c) => {
@@ -122,7 +131,7 @@ export const paintLeaf = () =>
     iron(c, { x: 0, y: 0, w, h }, 21, "#4b4954");
     plate(c, { x: 7, y: 7, w: w - 14, h: h - 14 });
     rivets(c, { x: 3.6, y: 3.6, w: w - 7.2, h: h - 7.2 }, 13);
-    glass(c, { x: 29, y: 22, w: 46, h: 37 });
+    glass(c, GLASS);
     for (const y of [15, h - 22]) {
       band(c, 0, y, 24, 6.5);
       rivet(c, 6, y + 3.2);

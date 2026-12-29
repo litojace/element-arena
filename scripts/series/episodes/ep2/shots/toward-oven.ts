@@ -1,0 +1,170 @@
+/** From Voltkit's lunge to the burning nut in the air: shots 1, 25 to 28 and
+ *  30 to 36. */
+import { bolt } from "../../../props/skills";
+import type { Actor } from "../cast/actors";
+import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
+import { CINDRAKE_LINES } from "../cast/cindrake-poses";
+import { poseIn } from "../cast/line-pose";
+import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
+import { PYRANDA_LINES } from "../cast/pyranda-poses";
+import { VOLTKIT_LINES } from "../cast/voltkit-poses";
+import type { Ready } from "../clips/clip";
+import { fromFront, skimming } from "../clips/lenses";
+import {
+  BAG,
+  BENCH,
+  BOX_SLIDES,
+  CAKE_BOX,
+  LONE_NUT,
+  MOSSLOTH,
+  PYRANDA_ALONE,
+  SACK,
+} from "../kitchen-map";
+import { lands } from "../kitchen/lens";
+import { drawFlourFalling } from "../kitchen/flour-burst";
+import { posed } from "./posed";
+import { overFlour } from "./over-flour";
+
+const floor = (x: number, y: number) => ({ x, y, up: 0 });
+const onBench = (x: number, y: number = BENCH.lane) => ({
+  ...{ x, y, up: BENCH.tall },
+});
+const voltkit = (shot: number, at: Actor["at"]): Actor => ({
+  ...{ id: "voltkit", at },
+  ...poseIn(VOLTKIT_LINES, shot),
+});
+const mossloth = (shot: number, step: number, nth = 0): Actor => ({
+  ...{ id: "mossloth", at: { ...MOSSLOTH[step], up: 0 } },
+  ...poseIn(MOSSLOTH_LINES, shot, nth),
+});
+const pyranda = (shot: number, at: Actor["at"], nth = 0): Actor => ({
+  ...{ id: "pyranda", at },
+  ...poseIn(PYRANDA_LINES, shot, nth),
+});
+/** On the box's back end, heels plowing. */
+const holdsOn = (x: number) => voltkit(31, onBench(x, 1));
+const bagOnBench = ({ bag }: Ready) => [bag({ ...BAG, up: BENCH.tall })];
+
+/** Where the bolt leaves the paws, and the sack that takes it: over whoever
+ *  ducks between them. */
+const DARTS = { from: { x: 0.95, y: 1.9, up: 0.33 }, at: SACK } as const;
+const darts = (t: number) => ({
+  x: DARTS.from.x + (DARTS.at.x - DARTS.from.x) * t,
+  y: DARTS.from.y + (DARTS.at.y - DARTS.from.y) * t,
+  up: DARTS.from.up + 3.2 * t - 2.6 * t ** 2,
+});
+const atTheSack = {
+  lens: fromFront(floor(0.25, 1.9), {
+    ...{ focal: 4200, on: { x: 540, y: 1420 } },
+  }),
+  who: [
+    voltkit(27, floor(1.15, 1.95)),
+    {
+      ...{ id: "cindrake", at: onBench(0.1) },
+      ...poseIn(CINDRAKE_LINES, 27),
+    },
+  ] satisfies Actor[],
+};
+
+export const TOWARD_OVEN = [
+  posed(1, {
+    ...overFlour({ tracks: [-1.95, 1.4] }),
+    lens: skimming(onBench(-2.35, 1), {
+      ...{ focal: 3700, on: { x: 640, y: 1330 }, aside: 3.4 },
+    }),
+    who: [holdsOn(-2.05)],
+  }),
+  posed(25, {
+    lens: fromFront(floor(0.6, 2.1), {
+      ...{ focal: 4600, on: { x: 540, y: 1400 } },
+    }),
+    who: [
+      voltkit(25, floor(0.95, 2.1)),
+      {
+        ...{ id: "cindrake", at: onBench(0.05) },
+        ...poseIn(CINDRAKE_WITH_THE_BOX, 24),
+      },
+    ],
+  }),
+  posed(26, {
+    lens: fromFront(floor(2.95, 2.2), {
+      ...{ focal: 4200, on: { x: 540, y: 1400 } },
+    }),
+    things: (ready) => [
+      ...bagOnBench(ready),
+      ready.nut({ ...LONE_NUT, up: 0 }),
+    ],
+    who: [
+      pyranda(26, floor(3.75, 2.35)),
+      { ...mossloth(22, 0), mood: "normal" },
+    ],
+  }),
+  posed(27, {
+    ...atTheSack,
+    over(c, _, __, { lens }) {
+      // (Two smaller ones after it: which way it goes.)
+      for (const [k, size, seen] of [
+        [0.66, 7, 1],
+        [0.5, 4, 0.75],
+        [0.36, 2.6, 0.5],
+      ] as const) {
+        const { x, y } = lands(lens, darts(k));
+        bolt(c, x, y, size, 1.25, seen);
+      }
+    },
+  }),
+  posed(28, {
+    ...atTheSack,
+    over: (c, _, { burst }, { lens }) =>
+      burst(c, lens, { ...SACK, up: BENCH.tall + 0.6 }, 0.3),
+  }),
+  posed(30, {
+    ...overFlour(),
+    lens: fromFront(onBench(0), {
+      ...{ focal: 4700, on: { x: 560, y: 1380 } },
+    }),
+    who: [
+      {
+        ...{ id: "cindrake", at: onBench(BOX_SLIDES.x + 0.75) },
+        ...poseIn(CINDRAKE_WITH_THE_BOX, 30),
+      },
+    ],
+  }),
+  posed(31, {
+    ...overFlour({ tracks: [1.55, 2.4] }),
+    lens: fromFront(onBench(1.7), {
+      ...{ focal: 4700, on: { x: 540, y: 1380 } },
+    }),
+    who: [holdsOn(1.45), { ...mossloth(22, 1), mood: "normal" }],
+    over: (c) => drawFlourFalling(c, 0.4, 0.5),
+  }),
+  posed(32, {
+    ...overFlour(),
+    lens: fromFront(floor((MOSSLOTH[1].x + CAKE_BOX.x) / 2, 1.72), {
+      ...{ focal: 6400, on: { x: 560, y: 1400 } },
+    }),
+    who: [mossloth(32, 1, 1)],
+  }),
+  posed(33, {
+    ...overFlour({ tracks: [-1.4, 1] }),
+    lens: fromFront(onBench(-1.75), {
+      ...{ focal: 6400, on: { x: 540, y: 1400 } },
+    }),
+    things: ({ box }) => [box(9, onBench(-2.35))],
+    who: [voltkit(33, onBench(-1.6))],
+  }),
+  posed(34, {
+    ...overFlour(),
+    lens: fromFront(floor(MOSSLOTH[2].x, 1.72), {
+      ...{ focal: 6800, on: { x: 540, y: 1420 } },
+    }),
+    who: [mossloth(34, 2)],
+  }),
+  posed(35, {
+    ...overFlour(),
+    lens: fromFront(floor(PYRANDA_ALONE.x, PYRANDA_ALONE.y), {
+      ...{ focal: 5800, on: { x: 560, y: 1420 } },
+    }),
+    who: [pyranda(35, { ...PYRANDA_ALONE, up: 0 })],
+  }),
+];

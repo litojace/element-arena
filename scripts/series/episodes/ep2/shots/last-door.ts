@@ -1,5 +1,5 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
-import { both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { both, SIDE } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
@@ -9,6 +9,7 @@ import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { turnedRound } from "../cast/turned-round";
+import { withBag } from "../cast/with-bag";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
@@ -94,7 +95,7 @@ export const LAST_DOOR = [
     who: [
       {
         ...{ id: "pyranda", at: floor(3.3, 2.2) },
-        ...poseIn(PYRANDA_LINES, 19),
+        ...withBag(poseIn(PYRANDA_LINES, 19)),
       },
     ],
   }),
@@ -125,7 +126,7 @@ export const LAST_DOOR = [
       {
         ...{ id: "pyranda", facing: "left", at: floor(3.3, 2.2) },
         ...{ mood: "surprised", mouth: "small", tail: TAILS.stiff },
-        ...{ arms: both(FRONT.hangs), act: (s) => bows(s, -4) },
+        ...{ bag: true, act: (s) => bows(s, -4) },
       },
     ],
   }),

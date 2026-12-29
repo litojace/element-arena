@@ -1,11 +1,14 @@
 /** In the page: a clip or a shot, frame by frame, in their order. */
 import type { FontUrls } from "../../../engine/fonts";
 import { tailSeen } from "../../../engine/tail-faults";
+import { paintBagAlone } from "../cast/bag-alone";
 import { boxAlone } from "../cast/box-alone";
 import { paintThrownSpoon } from "../cast/spoon";
 import { paintFallenFlour } from "../kitchen/fallen-flour";
+import { paintInk } from "../kitchen/ink-trails";
 import { createFireBurst } from "../kitchen/fire-burst";
 import { createFlourBurst } from "../kitchen/flour-burst";
+import { once } from "../once";
 import { createKitchenStage } from "../kitchen-stage";
 import type { Clip, Ready } from "./clip";
 
@@ -23,15 +26,20 @@ function bare(c: CanvasRenderingContext2D) {
 /** The scarf is measured this often, in seconds: it takes longer than all else,
  *  and moves slowly. */
 const SCARF_EVERY = 0.2;
+/** What lies or flies about in the kitchen, the same in every shot. */
+const theThings = once(async () => ({
+  burst: createFlourBurst(),
+  blast: createFireBurst(),
+  ...{ flour: paintFallenFlour(), ink: paintInk() },
+  spoon: await paintThrownSpoon(),
+  ...(await paintBagAlone()),
+}));
 export async function openScene(fonts: FontUrls, clip: Clip) {
   const stage = await createKitchenStage(fonts, clip.cast, clip.faces),
     { actors } = stage,
     ready: Ready = {
       box: (number, at) => boxAlone(actors.boxOf(number), at),
-      burst: createFlourBurst(),
-      blast: createFireBurst(),
-      flour: paintFallenFlour(),
-      spoon: await paintThrownSpoon(),
+      ...(await theThings()),
     };
   let last: number | undefined,
     scarfAt = 0;

@@ -1,0 +1,113 @@
+/** After the slam: shots 38 to 43. */
+import { both, FRONT } from "../../../engine/arm-poses";
+import { TAILS, tailOf } from "../../../engine/tail-poses";
+import { drawSlowBubble } from "../../../props/skills";
+import type { Actor } from "../cast/actors";
+import { poseIn } from "../cast/line-pose";
+import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
+import { PYRANDA_LINES } from "../cast/pyranda-poses";
+import { VOLTKIT_LINES } from "../cast/voltkit-poses";
+import type { Clip } from "../clips/clip";
+import { alongBench } from "../clips/lenses";
+import {
+  FLOUR_DRIFT,
+  LAMPS,
+  PYRANDA_ALONE,
+  ROOM,
+  SPOON_LANDS,
+} from "../kitchen-map";
+import { lands, type Place } from "../kitchen/lens";
+import { AT_THE_END, seenAt, SHUT } from "./after-slam";
+import { posed } from "./posed";
+
+/** In the beam by the bench's end: only its bowl and half its handle show. */
+const STUCK: Place = { x: LAMPS[5] + 0.12, y: 1.05, up: ROOM.tall - 0.36 };
+/** So big is the slow bubble, and where the spoon hangs in it. */
+const BUBBLE = 0.36,
+  CAUGHT: Place = { ...SPOON_LANDS, y: 1, up: 1.75 },
+  LANDS: Place = { ...SPOON_LANDS, up: 0.3 };
+const slowBubble =
+  (at: Place): Clip["over"] =>
+  (c, t, _, { lens }) => {
+    const { x, y, size } = lands(lens, at);
+    drawSlowBubble(c, t, x, y, BUBBLE * size, 1, 0.9);
+  };
+const withTheBox = (shot: number): Actor => ({
+  ...{ id: "pyranda", at: { ...PYRANDA_ALONE, up: 0 } },
+  ...poseIn(PYRANDA_LINES, shot),
+});
+/** Its head and its eyes go down with the spoon. */
+const looksDown = (id: Actor["id"], gaze: Actor["gaze"]): Actor => ({
+  ...{ id, facing: "down", mood: "normal", mouth: "shut", gaze },
+  at: AT_THE_END[id as keyof typeof AT_THE_END],
+  act(s) {
+    s.p.head.y += 3;
+  },
+});
+
+export const STILL_COUNTS = [
+  posed(38, {
+    ...SHUT,
+    lens: alongBench(STUCK, { focal: 7600, on: { x: 540, y: 820 } }),
+    things: ({ spoon }) => [spoon(STUCK, 166)],
+    who: [],
+  }),
+  posed(39, {
+    ...SHUT,
+    lens: seenAt(1.75, 3500, { feet: 1360 }),
+    who: [
+      {
+        ...{ id: "voltkit", at: { ...FLOUR_DRIFT, up: 0 } },
+        ...poseIn(VOLTKIT_LINES, 39),
+      },
+      withTheBox(39),
+    ],
+  }),
+  posed(40, {
+    ...SHUT,
+    lens: seenAt(2.62, 6200),
+    who: [withTheBox(40)],
+  }),
+  posed(41, {
+    ...SHUT,
+    lens: seenAt(2.12, 5300, { x: 560 }),
+    who: [
+      {
+        ...{ id: "mossloth", at: AT_THE_END.mossloth },
+        ...poseIn(MOSSLOTH_LINES, 41),
+      },
+      withTheBox(40),
+    ],
+  }),
+  posed(42, {
+    ...SHUT,
+    lens: seenAt(1.45, 5200, { feet: 1500 }),
+    things: ({ spoon }) => [spoon(CAUGHT, 150)],
+    who: [
+      {
+        ...{ id: "mossloth", at: AT_THE_END.mossloth },
+        ...poseIn(MOSSLOTH_LINES, 42),
+      },
+    ],
+    over: slowBubble(CAUGHT),
+  }),
+  posed(43, {
+    ...SHUT,
+    lens: seenAt(1.12, 3300, { feet: 1400 }),
+    things: ({ spoon }) => [spoon(LANDS, 104)],
+    who: [
+      {
+        ...looksDown("pyranda", "down-right"),
+        ...{ box: { x: 0, up: 0, before: true }, tail: TAILS.rests },
+        arms: both({ upper: 84, fore: 60 }),
+      },
+      { ...looksDown("mossloth", "down-right"), arms: both(FRONT.hangs) },
+      {
+        ...looksDown("voltkit", "down-left"),
+        ...{ floured: 1, tail: tailOf("voltkit", "rests") },
+      },
+      { ...looksDown("cindrake", "down-left"), tail: TAILS.rests },
+    ],
+    over: slowBubble(LANDS),
+  }),
+];

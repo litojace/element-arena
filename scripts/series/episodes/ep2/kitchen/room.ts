@@ -307,8 +307,11 @@ export interface InRoom {
   /** What shines on it, of its own. */
   lights: readonly Lit[];
 }
-/** Flat things laid on the floor and on the bench's top, the lowest first. */
+/** Flat things laid on the room, the lowest first: on the back wall, on the
+ *  cupboards' fronts, on the floor and on the bench's top. */
 export interface Covers {
+  wall?: readonly Surface[];
+  cupboards?: readonly Surface[];
   floor?: readonly Surface[];
   bench?: readonly Surface[];
 }
@@ -378,6 +381,7 @@ export async function paintKitchen(look = SWEET) {
             ...windowAt(WINDOWS.front, ROOM.front - 0.01),
           ]
         : []),
+      ...(covers?.wall ?? []),
       surface(flat.floor, lying(wholeX, wholeY, 0)),
       ...(covers?.floor ?? []),
       ...beams,
@@ -389,7 +393,7 @@ export async function paintKitchen(look = SWEET) {
     standing(lens, goods.pans, { x: -4.08, y: WALL_Y + 0.04, up: 3.2 }),
     standing(lens, goods.braids, { x: -0.72, y: WALL_Y + 0.04, up: 2.86 }),
   ];
-  function row(lens: Lens): Surface[] {
+  function row(lens: Lens, { covers }: KitchenState): Surface[] {
     const top = CABINETS.tall + SHELF.tall;
     return [
       ...(lens.looks === "wall" ? hung(lens) : []),
@@ -407,6 +411,7 @@ export async function paintKitchen(look = SWEET) {
         flat.shelfEdge,
         facingUs(rowX, rowFront + SHELF.over, [CABINETS.tall, top]),
       ),
+      ...(covers?.cupboards ?? []),
       ...ON_SHELF.flatMap(([what, x]) => [
         shadowUnder({ x, y: WALL_Y + 0.17, up: top }, goods[what].w * 0.75, 26),
         standing(lens, goods[what], { x, y: WALL_Y + 0.17, up: top }),
@@ -553,7 +558,7 @@ export async function paintKitchen(look = SWEET) {
       { cast = [], ...state }: KitchenState,
     ): Surface[] => [
       ...shell(lens, state),
-      ...row(lens),
+      ...row(lens, state),
       ...oven(lens, state),
       ...cast
         .filter(isBehindBench)

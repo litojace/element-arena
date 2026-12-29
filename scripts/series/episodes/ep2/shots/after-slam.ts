@@ -1,0 +1,39 @@
+/** From the slam on we look from the door along the bench at the shut, black
+ *  oven, over all the flour: the room, the lens and where each stands. */
+import type { Actor } from "../cast/actors";
+import type { Ready } from "../clips/clip";
+import { alongBench } from "../clips/lenses";
+import { BENCH, BOX_LAST, MOSSLOTH } from "../kitchen-map";
+import { ALL_LIT, dimmed } from "../kitchen/evening";
+import { overFlour } from "./over-flour";
+
+export const SHUT = {
+  ...{ ovenOpen: 0, evening: { ...ALL_LIT, fire: 0 }, ...overFlour() },
+} as const;
+/** The lamps are back, but not all the way. */
+export const COMES_BACK = {
+  ...SHUT,
+  evening: { ...dimmed(ALL_LIT, 0.72), ...{ fire: 0, workLamp: 0 } },
+} as const;
+export const PITCH_DARK = {
+  ...SHUT,
+  evening: { ...dimmed(ALL_LIT, 0), ...{ fire: 0, workLamp: 0 } },
+} as const;
+
+const floor = (x: number, y: number) => ({ x, y, up: 0 });
+/** Each one's place at the bench's right end. */
+export const AT_THE_END = {
+  pyranda: floor(4.35, 2.45),
+  mossloth: { ...MOSSLOTH[4], up: 0 },
+  voltkit: floor(4.4, 0.4),
+  cindrake: floor(4.5, -0.35),
+} as const satisfies Partial<Record<Actor["id"], Actor["at"]>>;
+/** On whoever stands across the room at `y`, feet at `feet` in the picture. */
+export const seenAt = (
+  y: number,
+  focal: number,
+  { feet = 1420, x = 540 } = {},
+) => alongBench(floor(4.4, y), { focal, on: { x, y: feet } });
+export const boxAtTheEnd =
+  (number: 8 | 9) =>
+  ({ box }: Ready) => [box(number, { ...BOX_LAST, up: BENCH.tall })];

@@ -184,7 +184,7 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "So... you didn't order a box?",
     pose: {
       tail: AT_EASE,
-      ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "small" },
+      ...{ facing: "down", mood: "gentle", gaze: "right", mouth: "small" },
       ...{ arms: both(FRONT.belly, FRONT.out), floured: PATTED },
     },
   },
@@ -193,7 +193,7 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "Pyranda? Did YOU eat the butter?",
     pose: {
       tail: AT_EASE,
-      ...{ facing: "down", mood: "listening", gaze: "right", mouth: "flat" },
+      ...{ facing: "down", mood: "listening", gaze: "left", mouth: "flat" },
       ...{ arms: both(FRONT.hangs), floured: PATTED },
       act: (s) => bows(s, 3),
     },

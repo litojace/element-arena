@@ -3,6 +3,9 @@ import { END_EYE } from "../kitchen-map";
 import { type Lens, type Place } from "../kitchen/lens";
 
 interface Framed {
+  /** The eye stands so far to the right of it: the oven's mouth, which looks
+   *  that way, opens up. */
+  aside?: number;
   focal: number;
   /** Where in the picture that place is. */
   on: { x: number; y: number };
@@ -10,20 +13,24 @@ interface Framed {
 const FRONT = { y: 11, up: 1.9 } as const,
   /** Nearer and higher: the floor before somebody's feet opens up. */
   HIGH = { y: 7.5, up: 3.4 } as const;
+/** Nearly on the bench's top: what slides along it comes big. */
+const LOW = { y: 8, up: 0.85 } as const;
+export const skimming = (at: Place, framed: Framed) =>
+  atTheWall(at, framed, LOW);
 export const fromFront = (at: Place, framed: Framed) =>
   atTheWall(at, framed, FRONT);
 export const lookingDown = (at: Place, framed: Framed) =>
   atTheWall(at, framed, HIGH);
 function atTheWall(
   at: Place,
-  { focal, on }: Framed,
+  { focal, on, aside = 0 }: Framed,
   stands: { y: number; up: number },
 ): Lens {
-  const eye = { x: at.x, ...stands };
+  const eye = { x: at.x + aside, ...stands };
   return {
     ...{ eye, looks: "wall", focal },
     middle: {
-      x: on.x,
+      x: on.x + (aside * focal) / (eye.y - at.y),
       y: on.y - ((eye.up - at.up) * focal) / (eye.y - at.y),
     },
   };

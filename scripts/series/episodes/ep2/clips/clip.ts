@@ -5,6 +5,7 @@ import type { InRoom } from "../kitchen/room";
 import type { Shown } from "../kitchen-stage";
 import type { ChalkNumber } from "../cast/held-box";
 import type { FallenFlour } from "../kitchen/fallen-flour";
+import type { Ink } from "../kitchen/ink-trails";
 import type { FireBurst } from "../kitchen/fire-burst";
 
 /** What of a clip is made ready once, before its first frame. */
@@ -20,6 +21,12 @@ export interface Ready {
   blast: FireBurst;
   /** What the flour burst leaves lying everywhere. */
   flour: FallenFlour;
+  /** Down the wall, and later along the bench. */
+  ink: Ink;
+  /** Pyranda's bag, put down. */
+  bag(at: InRoom["at"]): InRoom;
+  /** One chestnut, out of it. */
+  nut(at: InRoom["at"]): InRoom;
   /** Cindrake's spoon with no paw on it. */
   spoon(at: InRoom["at"], turn: number): InRoom;
 }

@@ -7,6 +7,7 @@ import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
+import type { Ready } from "../clips/clip";
 import { fromFront } from "../clips/lenses";
 import { BENCH, CINDRAKE_WORKS } from "../kitchen-map";
 import { ALL_LIT, dimmed, lampsOut } from "../kitchen/evening";
@@ -18,6 +19,8 @@ const GLOOMY = dimmed(lampsOut(2), 0.68);
 /** Paw in paw, side by side: two arms apart. */
 const LINKED = { voltkit: 2, pyranda: 2.6, mossloth: 3.2 } as const;
 const OUT = FRONT.out;
+/** Its paws are taken: the bag stands at its feet. */
+const putDown = ({ bag }: Ready) => [bag(floor(LINKED.pyranda - 0.3, 2.6))];
 const linked = (
   pose: Partial<Record<keyof typeof LINKED, Partial<Actor>>> = {},
 ): Actor[] => [
@@ -54,6 +57,7 @@ const chops: Actor = {
 export const SHADOW = [
   posed(10, {
     evening: GLOOMY,
+    things: putDown,
     lens: fromFront(floor(1.85, 2.1), {
       ...{ focal: 2850, on: { x: 540, y: 1560 } },
     }),
@@ -61,6 +65,7 @@ export const SHADOW = [
   }),
   posed(11, {
     evening: GLOOMY,
+    things: putDown,
     lens: fromFront(floor(2.6, 2.1), {
       ...{ focal: 5600, on: { x: 540, y: 1440 } },
     }),
@@ -70,6 +75,7 @@ export const SHADOW = [
   }),
   posed(12, {
     evening: GLOOMY,
+    things: putDown,
     lens: fromFront(floor(3, 2.2), {
       ...{ focal: 6800, on: { x: 500, y: 1440 } },
     }),

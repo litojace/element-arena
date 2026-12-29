@@ -1,0 +1,130 @@
+/** Where the butter went, and who asked for a box: shots 44 to 55. */
+import { both, FRONT } from "../../../engine/arm-poses";
+import { TAILS } from "../../../engine/tail-poses";
+import type { Actor } from "../cast/actors";
+import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
+import { CINDRAKE_LINES } from "../cast/cindrake-poses";
+import { poseIn } from "../cast/line-pose";
+import { PYRANDA_LINES } from "../cast/pyranda-poses";
+import { VOLTKIT_LINES } from "../cast/voltkit-poses";
+import { withBag } from "../cast/with-bag";
+import { BARE_CAKE, BENCH } from "../kitchen-map";
+import { AT_THE_END, boxAtTheEnd, seenAt, SHUT } from "./after-slam";
+import { posed } from "./posed";
+
+const cindrake = (
+  shot: number,
+  { at = AT_THE_END.cindrake as Actor["at"], nth = 0 } = {},
+): Actor => ({
+  ...{ id: "cindrake", at },
+  ...poseIn(CINDRAKE_LINES, shot, nth),
+});
+const pyranda = (shot: number): Actor => ({
+  ...{ id: "pyranda", at: AT_THE_END.pyranda },
+  ...poseIn(PYRANDA_LINES, shot),
+});
+const voltkit = (shot: number): Actor => ({
+  ...{ id: "voltkit", at: AT_THE_END.voltkit },
+  ...poseIn(VOLTKIT_LINES, shot),
+});
+const mossloth: Actor = {
+  ...{ id: "mossloth", facing: "down", at: AT_THE_END.mossloth },
+  ...{ mood: "normal", mouth: "shut" },
+};
+/** It comes up the middle with its spoon; the scorched piece is at its feet. */
+const COMES_UP = { x: 4.9, y: 0.9, up: 0 } as const;
+/** On the bench, beside the cake that gets the nut. */
+const BY_THE_CAKE = {
+  ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
+} as const;
+
+export const BUTTER = [
+  posed(44, {
+    ...SHUT,
+    lens: seenAt(COMES_UP.y, 6000, { feet: 1450 }),
+    who: [cindrake(44, { at: COMES_UP })],
+  }),
+  posed(45, {
+    ...SHUT,
+    lens: seenAt(0.42, 6800, { feet: 1500 }),
+    who: [
+      {
+        ...{ id: "cindrake", at: BY_THE_CAKE },
+        ...poseIn(CINDRAKE_WITH_THE_BOX, 45),
+      },
+    ],
+  }),
+  posed(46, {
+    ...SHUT,
+    lens: seenAt(0.4, 6600, { feet: 1540 }),
+    things: ({ nut }) => [
+      nut({ ...BARE_CAKE, up: BENCH.tall + BARE_CAKE.tall }),
+    ],
+    who: [cindrake(46, { at: BY_THE_CAKE })],
+  }),
+  posed(47, {
+    ...SHUT,
+    lens: seenAt(0.4, 6400),
+    who: [voltkit(47)],
+  }),
+  posed(48, {
+    ...SHUT,
+    lens: seenAt(-0.3, 6200, { x: 500 }),
+    who: [cindrake(48)],
+  }),
+  posed(49, {
+    ...SHUT,
+    lens: seenAt(0.4, 6800),
+    who: [voltkit(49)],
+  }),
+  posed(50, {
+    ...SHUT,
+    lens: seenAt(2.4, 6400),
+    who: [pyranda(50)],
+  }),
+  posed(51, {
+    ...SHUT,
+    lens: seenAt(1.75, 4700),
+    things: boxAtTheEnd(9),
+    who: [
+      mossloth,
+      {
+        ...{ id: "pyranda", facing: "down", at: AT_THE_END.pyranda },
+        ...{ mood: "gentle", mouth: "small", tail: TAILS.rests, bag: true },
+      },
+    ],
+  }),
+  posed(52, {
+    ...SHUT,
+    lens: seenAt(-0.3, 6200, { x: 500 }),
+    who: [cindrake(52)],
+  }),
+  posed(53, {
+    ...SHUT,
+    lens: seenAt(2.4, 6800),
+    who: [{ ...pyranda(53), ...withBag(poseIn(PYRANDA_LINES, 53)) }],
+  }),
+  posed(54, {
+    ...SHUT,
+    lens: seenAt(-0.25, 6200, { x: 560 }),
+    who: [cindrake(54)],
+  }),
+  posed(55, {
+    ...SHUT,
+    lens: seenAt(1.12, 3300, { feet: 1400 }),
+    things: boxAtTheEnd(9),
+    who: [
+      {
+        ...{ id: "pyranda", facing: "right", at: AT_THE_END.pyranda },
+        ...{ mood: "worried", mouth: "small", tail: TAILS.low, bag: true },
+      },
+      { ...mossloth, facing: "right" },
+      {
+        ...{ id: "voltkit", facing: "right", at: AT_THE_END.voltkit },
+        ...{ mood: "surprised", mouth: "small", floured: 0.45 },
+        ...{ arms: both(FRONT.hangs), tail: TAILS.low },
+      },
+      cindrake(54),
+    ],
+  }),
+];

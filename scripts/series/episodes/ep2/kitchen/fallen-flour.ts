@@ -107,6 +107,35 @@ function paintPrints(from: Spot, to: Spot): Surface {
   };
 }
 
+/** What two heels plow: how far apart, how wide, in cm; and pixels a cm. */
+const TRACKS = { apart: 13, wide: 5, room: 6, dense: 6 } as const;
+/** Along the bench, where somebody was dragged from `x0` to `x1`. */
+function paintTracks([x0, x1]: readonly [number, number], y: number): Surface {
+  const { apart, wide, room, dense } = TRACKS,
+    long = Math.abs(x1 - x0) * CM,
+    deep = apart + wide + 2 * room;
+  return {
+    art: painted(long, deep, dense, (c) => {
+      c.lineCap = "round";
+      for (const at of [0, apart]) {
+        const middle = room + wide / 2 + at,
+          track = new Path2D();
+        track.roundRect(1, middle - wide / 2, long - 2, wide, wide / 2);
+        // (Plowed up: a low heap along both sides.)
+        c.strokeStyle = "rgba(255,255,253,.95)";
+        c.lineWidth = 3;
+        c.stroke(track);
+        hollow(c, track, 1);
+      }
+    }),
+    corners: lying(
+      [Math.min(x0, x1), Math.max(x0, x1)],
+      [y - deep / CM / 2, y + deep / CM / 2],
+      BENCH.tall + 0.001,
+    ),
+  };
+}
+
 export function paintFallenFlour() {
   const [left, right] = FLOOR.x,
     [back, front] = FLOOR.y,
@@ -129,7 +158,7 @@ export function paintFallenFlour() {
         BENCH.tall,
       ),
     } satisfies Surface,
-    prints: paintPrints,
+    ...{ prints: paintPrints, tracks: paintTracks },
   };
 }
 export type FallenFlour = ReturnType<typeof paintFallenFlour>;

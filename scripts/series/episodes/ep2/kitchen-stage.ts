@@ -13,6 +13,7 @@ import { drawGlows, roomLight, type Evening } from "./kitchen/evening";
 import type { Lens } from "./kitchen/lens";
 import { paintKitchen, type Covers, type InRoom } from "./kitchen/room";
 import { createSurfaces } from "./kitchen/surfaces";
+import { once } from "./once";
 
 export interface Shown {
   lens: Lens;
@@ -25,6 +26,12 @@ export interface Shown {
   /** What covers the floor and the bench: flour, and what is pressed in it. */
   covers?: Covers;
 }
+/** The empty room and what lights it: one for every shot of a page. */
+const theRoom = once(async () => ({
+  kitchen: await paintKitchen(),
+  surfaces: createSurfaces(),
+  lighting: createLighting(),
+}));
 export async function createKitchenStage(
   fonts: FontUrls,
   cast: readonly CharacterId[],
@@ -32,9 +39,7 @@ export async function createKitchenStage(
 ) {
   await loadFonts(fonts);
   const actors = await createActors(cast, faces),
-    kitchen = await paintKitchen(),
-    surfaces = createSurfaces(),
-    lighting = createLighting();
+    { kitchen, surfaces, lighting } = await theRoom();
   return {
     actors,
     /** `since` seconds after the cast last settled. */

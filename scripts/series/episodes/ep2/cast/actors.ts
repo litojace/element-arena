@@ -12,6 +12,7 @@ import { everyArm } from "../../../engine/every-arm";
 import type { ArmPose } from "../../../engine/arms";
 import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
+import { HUGGED, hugged } from "../../../engine/holding";
 import { layArm } from "../../../engine/lay-arm";
 import type { FigurePose } from "../../../engine/figures";
 import { newCanvas } from "../../../engine/paint";
@@ -19,6 +20,7 @@ import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
 import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
+import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "./flames";
 import { flour } from "./floured";
@@ -68,6 +70,9 @@ export interface Actor
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
   spoon?: HeldSpoon;
+  /** Its bag of chestnuts, before its body: the arms it isn't told to bend are
+   *  round it. */
+  bag?: boolean;
   /** The box, at its paws or on its head. */
   box?: HeldBox | BoxOnHead;
   /** How much of it is under flour, 0 to 1. */
@@ -114,11 +119,15 @@ const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
     nut: { ...nut, big: nut.big * k, out: (nut.out ?? 0) * k },
   };
 };
+const bagOf = ({ facing }: Actor): Placed["holds"] => ({
+  ...{ what: "chestnuts", squeezed: 0.05, hugged: true },
+  ...(facing === "down" ? HUGGED.front : HUGGED.side),
+});
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
     ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
-    ...{ tail: it.tail, sits: it.sits },
+    ...{ tail: it.tail, sits: it.sits, holds: it.bag ? bagOf(it) : undefined },
   };
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };
@@ -144,6 +153,7 @@ export async function createActors(
     arms = await paintArms(),
     holdSpoon = await paintSpoon(),
     sprig = await paintSprig(),
+    chestnuts = await paintChestnuts(),
     boxes = new Map(
       await Promise.all(
         CHALKED.map(async (n) => [n, await studio.box(n)] as const),
@@ -253,7 +263,10 @@ export async function createActors(
           { figure, flame, eyes } = sheetsOf.get(it.id)!;
         const { box } = it,
           painted = boxes.get(box?.number ?? 9)!,
-          hugs = box && !box.onHead ? drawsHeldBox(painted, p, box) : undefined;
+          hugs =
+            box && !box.onHead
+              ? drawsHeldBox(painted, p, box)
+              : hugged(studio, chestnuts, p);
         const view = SPRIG_VIEWS[it.facing],
           drawsSprig = (behind: boolean) => {
             if (it.id === "mossloth" && !it.asInGame)
