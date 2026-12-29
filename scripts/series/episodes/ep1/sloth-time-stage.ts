@@ -41,6 +41,7 @@ import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { paintSprig } from "../../props/sprig";
 import { SLOTH, SLOTH_TIME } from "./sloth-time";
 import { puddles } from "./road-things";
+import { byPuddle, type ByPuddle } from "../../props/rain-puddle";
 import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 
 const TALL = tallAt(ROAD_Y);
@@ -375,6 +376,12 @@ function slideDust(t: number) {
 /** A bit of green on its way from the lid's edge to the moss. */
 const SLIPS = { from: SLOTH.lands + 0.1, to: SLOTH.lands + 0.82 } as const;
 
+/** The box where it was put down, for the puddle before it. */
+const BOX_BY_PUDDLE: ByPuddle = {
+  ...LANDING,
+  colors: [{ color: "#8d7763", up: 24, wide: 40, high: 42 }],
+};
+
 export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
   script,
   async open(studio) {
@@ -396,7 +403,10 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
       const near = clamp((box.y - 420) / (LANDING.y - 420));
       const out: Thing[] = [
         // (The sun has been at them.)
-        puddles(c, 0.62),
+        puddles(c, 0.62, [
+          ...placedAt(t).map(byPuddle),
+          ...(t < SLOTH.lands ? [] : [BOX_BY_PUDDLE]),
+        ]),
         { y: FAR_SIDE - 20, draw: () => drawPuffs(c, dust(t)) },
         {
           y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,

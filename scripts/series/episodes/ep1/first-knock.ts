@@ -172,9 +172,9 @@ export const FIRST_KNOCK: SceneScript = {
     {
       at: BEATS.toTable,
       until: BEATS.toTable,
-      view: { x: 612, y: 440, zoom: 2.62 },
+      view: { x: 612, y: 462, zoom: 2.62 },
     },
-    { at: 17, until: 21, view: { x: 611, y: 438, zoom: 2.68 } },
+    { at: 17, until: 21, view: { x: 611, y: 460, zoom: 2.68 } },
   ],
   soundWords: [
     {
@@ -197,28 +197,28 @@ export const FIRST_KNOCK: SceneScript = {
       from: rap1,
       to: rap1 + 1.1,
       // By the paw that knocks; then, over the box, by what answers.
-      y: 1010,
+      y: 965,
       sound: { x: 420, size: 84, tilt: -0.12 },
     },
     {
       text: "knock",
       from: rap2,
       to: rap2 + 1.1,
-      y: 910,
+      y: 865,
       sound: { x: 510, size: 84, tilt: 0.08 },
     },
     {
       text: "knock",
       from: reply1,
       to: reply1 + 1.2,
-      y: 1040,
+      y: 995,
       sound: { x: 480, size: 84, tilt: 0.06 },
     },
     {
       text: "knock",
       from: reply2,
       to: reply2 + 1.2,
-      y: 935,
+      y: 890,
       sound: { x: 530, size: 84, tilt: -0.08 },
     },
   ],

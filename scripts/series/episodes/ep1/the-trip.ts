@@ -63,7 +63,7 @@ export function goesOver(t: number, tall: number, ahead: number): Laid {
 
 /** The box slides forward on his head for so long; then that head throws it,
  *  up and back where they came from. In the place's units a second. */
-const TOSSED = ROAD.trip + 0.1;
+export const TOSSED = ROAD.trip + 0.1;
 const SLIDES = 150;
 const THROWN = { x: -320, y: -330, falls: 95, turns: -4.6 } as const;
 /** Out of the picture by then. */

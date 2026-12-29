@@ -160,7 +160,8 @@ const isMossloths = (t: number) => t >= NINE.mossloths && t < NINE.silence;
 const looksAtMossloth = (t: number) =>
   ease(t, NINE.toThird, NINE.toThird + 0.35);
 const looksAtPyranda = (t: number) =>
-  ease(t, NINE.toSecond, NINE.toSecond + 0.3) * (1 - looksAtMossloth(t));
+  ease(t, NINE.turnsToSecond, NINE.turnsToSecond + 0.3) *
+  (1 - looksAtMossloth(t));
 /** Pyranda's too, a little after; and down again. */
 const pyrandaLooks = (t: number) =>
   ease(t, NINE.toThird + 0.2, NINE.toThird + 0.45) *
@@ -284,7 +285,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.spin(0.06 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
-      s.shut(blinks(t, [9.95, 12.2]));
+      s.shut(blinks(t, [10.35, 12.4]));
     },
   };
 }

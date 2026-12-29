@@ -4,6 +4,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
+import { drawEarsBehind } from "../props/box-on-head";
 import { drawBentLeg, drawGrownLeg } from "../props/leg";
 import { drawSittingLeg, thighBegins } from "../props/sitting-leg";
 import {
@@ -314,7 +315,8 @@ export function drawFigure(
   hugs?: Draw,
 ) {
   const { c } = studio,
-    { flame, tail, ears } = p.turned ?? {};
+    { flame, tail, ears } = p.turned ?? {},
+    crowned = p.crowned && !ears;
   c.save();
   clipToShown(c, p);
   if (tail) {
@@ -325,10 +327,11 @@ export function drawFigure(
   const tailIsNearest = studio.figures.facing(p.id) === "up";
   if (!tailIsNearest) drawBentTail(studio, p);
   if (ears) drawEarsOut(studio, p, ears);
+  if (crowned) drawEarsBehind(studio, p);
   const turned: readonly Part[] = [
     ...(tail || p.tail ? (["tail"] as const) : []),
     ...(flame ? (["flame"] as const) : []),
-    ...(ears ? EARS : []),
+    ...(ears || crowned ? EARS : []),
   ];
   drawBody(
     studio,

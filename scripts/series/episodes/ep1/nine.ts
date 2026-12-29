@@ -24,6 +24,9 @@ export const NINE = {
   /** The first has said so, and its eyes go to the second; then that one's
    *  paws are up; and both look at the third. */
   toSecond: 9.1,
+  /** Until the second speaks, the first keeps its eyes wide and still: that
+   *  one's sidelong look at the third is all that moves. */
+  turnsToSecond: 9.5,
   pyrandas: 9.35,
   toThird: 10.85,
   mossloths: 11.3,
@@ -122,9 +125,10 @@ export const NINE_IT_IS: SceneScript = {
       { from: 0, mood: "normal" },
       { from: NINE.wakes, mood: "gentle" },
       { from: NINE.all, mood: "surprised" },
-      { from: NINE.toSecond, mood: "surprised", gaze: "right" },
+      { from: NINE.turnsToSecond, mood: "surprised", gaze: "right" },
       { from: NINE.toThird, mood: "surprised", gaze: "left" },
-      { from: NINE.sinks, mood: "worried" },
+      // (Not with Pyranda: two faces shut at once tell nothing.)
+      { from: NINE.sinks + 0.3, mood: "worried" },
     ],
     // At the number; at who might have done it; at it, and at them again.
     pyranda: [
@@ -134,7 +138,12 @@ export const NINE_IT_IS: SceneScript = {
         { from: down, mood: "surprised", gaze: "down" } as const,
       ]),
       { from: NINE.toBox, mood: "surprised" },
-      { from: NINE.toSecond + 0.1, mood: "surprised", gaze: "left" },
+      {
+        from: NINE.toSecond + 0.1,
+        mood: "surprised",
+        gaze: "left",
+        sudden: true,
+      },
       { from: NINE.pyrandas + 0.1, mood: "surprised" },
       { from: NINE.toThird + 0.2, mood: "surprised", gaze: "left" },
       { from: NINE.sinks, mood: "worried" },
