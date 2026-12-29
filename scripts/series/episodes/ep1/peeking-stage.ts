@@ -34,6 +34,20 @@ function pyrandaX(t: number) {
     ? PYRANDA_X.both
     : PYRANDA_X.away;
 }
+/** Its flame, never quite still. */
+const flickers = (t: number) =>
+  1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7);
+/** In the pictures of the other one it sits right by their edge: warm from that
+ *  side, and less than with it in the picture. */
+const BESIDE = {
+  ear: { x: 755, y: 540, power: 0.34 },
+  pupils: { x: 745, y: 540, power: 0.15 },
+} as const;
+function besideAt(t: number) {
+  if (t < PEEK.toEar || (t >= PEEK.toBoth && t < PEEK.toPupils)) return;
+  const light = t < PEEK.toBoth ? BESIDE.ear : BESIDE.pupils;
+  return { ...light, power: light.power * flickers(t) };
+}
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -182,8 +196,8 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box, view: BOX_SEEN }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
-      emberAt: (t) =>
-        1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7),
+      emberAt: flickers,
+      besideAt,
       peekAt: (t) => (t < PEEK.toBoth ? 1 : 0),
       nutAt,
       postAt: POST_AT,

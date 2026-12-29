@@ -35,7 +35,7 @@ export const EYE = {
 } as const;
 /** The three at the foot of the picture, the number to be read on a phone, and
  *  room above. */
-const FAR = { x: 1490, y: 638, zoom: 1.9 } as const;
+const FAR = { x: 1515, y: 627, zoom: 1.74 } as const;
 
 /** The words of the end, between what is up there and those three. */
 const CARDS = endCards(
