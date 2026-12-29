@@ -74,15 +74,16 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 | 36 | 0.5 s | alone | door | 6° | -2° | 0° | 117 |
 | 36 | 1.0 s | alone | door | 6° | -2° | 0° | 122 |
 | 37 | 0.0 s | alone | door | 5° | -10° | 0° | 238 |
+| 37 | 0.7 s | in the air | door | -2° | -6° | -172° | 242 |
 | 39 | 0.0 s | in the air | door | -6° | -1° | -744° | 179 |
 | 39 | 0.9 s | in the air | door | 5° | 4° | -133° | 181 |
 | 39 | 1.9 s | pyranda (left), held | door | 11° | 5° | -24° | 184 |
-| 40 | 0.0 s | pyranda (left), held | door | 11° | 5° | -24° | 357 |
-| 40 | 2.1 s | pyranda (left), held | door | 11° | 5° | -24° | 368 |
-| 40 | 4.2 s | pyranda (left), held | door | 11° | 5° | -24° | 379 |
-| 41 | 0.0 s | pyranda (left), held | door | 7° | 5° | -24° | 285 |
-| 41 | 1.4 s | pyranda (left), held | door | 7° | 5° | -24° | 289 |
-| 41 | 2.7 s | pyranda (left), held | door | 7° | 5° | -24° | 293 |
+| 40 | 0.0 s | pyranda (left), held | door | 11° | 5° | -24° | 315 |
+| 40 | 2.1 s | pyranda (left), held | door | 11° | 5° | -24° | 324 |
+| 40 | 4.2 s | pyranda (left), held | door | 11° | 5° | -24° | 334 |
+| 41 | 0.0 s | pyranda (left), held | door | 7° | 5° | -24° | 270 |
+| 41 | 1.4 s | pyranda (left), held | door | 7° | 5° | -24° | 274 |
+| 41 | 2.7 s | pyranda (left), held | door | 7° | 5° | -24° | 278 |
 | 43 | 0.0 s | alone | door | 18° | 3° | 0° | 172 |
 | 43 | 1.4 s | alone | door | 18° | 3° | 0° | 175 |
 | 43 | 2.9 s | alone | door | 18° | 3° | 0° | 177 |
@@ -95,21 +96,18 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 | 55 | 0.0 s | alone | door | 9° | -4° | 0° | 162 |
 | 55 | 0.6 s | alone | door | 9° | -4° | 0° | 164 |
 | 55 | 1.3 s | alone | door | 9° | -4° | 0° | 166 |
-| 56 | 0.0 s | alone | front | 10° | 4° | 0° | 138 |
-| 56 | 1.4 s | alone | front | 10° | 4° | 0° | 138 |
-| 56 | 2.8 s | alone | front | 10° | 3° | 0° | 138 |
-| 57 | 0.0 s | alone | front | 10° | 3° | 0° | 138 |
-| 57 | 1.1 s | alone | front | 10° | 3° | 0° | 138 |
-| 57 | 2.2 s | alone | front | 10° | 3° | 0° | 138 |
+| 56 | 0.0 s | alone | front | 15° | 4° | 0° | 125 |
+| 56 | 1.4 s | alone | front | 15° | 4° | 0° | 125 |
+| 56 | 2.8 s | alone | front | 15° | 3° | 0° | 125 |
+| 57 | 0.0 s | alone | front | 15° | 3° | 0° | 125 |
+| 57 | 1.1 s | alone | front | 15° | 3° | 0° | 125 |
+| 57 | 2.2 s | alone | front | 15° | 3° | 0° | 125 |
 | 58 | 0.0 s | alone | door | 9° | -4° | 0° | 209 |
 | 58 | 2.0 s | alone | door | 9° | -4° | 0° | 209 |
 | 58 | 4.0 s | alone | door | 9° | -4° | 0° | 209 |
 | 59 | 0.0 s | alone | door | 9° | -4° | 0° | 243 |
 | 59 | 1.4 s | alone | door | 9° | -4° | 0° | 243 |
 | 59 | 2.8 s | alone | door | 9° | -4° | 0° | 243 |
-| 60 | 0.0 s | alone | door | 9° | -4° | 0° | 262 |
-| 60 | 1.1 s | alone | door | 9° | -4° | 0° | 268 |
-| 60 | 2.3 s | alone | door | 9° | -4° | 0° | 275 |
 | 61 | 0.0 s | alone | door | 9° | -4° | 0° | 279 |
 | 61 | 0.9 s | alone | door | 9° | -4° | 0° | 287 |
 | 61 | 1.9 s | alone | door | 9° | -4° | 0° | 295 |

@@ -48,8 +48,8 @@ export interface Ready {
   nut(at: InRoom["at"]): InRoom;
   /** That one pressed into the small cake's icing. */
   nutOnCake: NutOnCake;
-  /** Cindrake's spoon with no paw on it. */
-  spoon(at: InRoom["at"], turn: number): InRoom;
+  /** Cindrake's spoon with no paw on it; one that lies down is `flat`. */
+  spoon(at: InRoom["at"], turn: number, flat?: number): InRoom;
 }
 export interface Clip {
   seconds: number;

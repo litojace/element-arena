@@ -81,14 +81,16 @@ export async function paintStuckSpoon() {
     };
   };
 }
-/** Out of its paw: turning in the air about its middle, `turn` in degrees. */
+/** Out of its paw: turning in the air about its middle, `turn` in degrees. One
+ *  that lies down is seen from so low that it is only `flat` of its height. */
 export async function paintThrownSpoon() {
   const spoon = await paintIt(),
     across = 2 * Math.hypot(COVERS.w, COVERS.h);
-  return (at: Place, turn: number): InRoom => {
+  return (at: Place, turn: number, flat = 1): InRoom => {
     const { canvas, c } = newCanvas(across * DENSE, across * DENSE);
     c.scale(DENSE, DENSE);
     c.translate(across / 2, across / 2);
+    c.scale(1, flat);
     c.rotate((turn * Math.PI) / 180);
     c.translate(0, -COVERS.y - COVERS.h / 2);
     put(c, spoon);

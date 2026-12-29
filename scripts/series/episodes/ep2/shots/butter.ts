@@ -44,8 +44,8 @@ const BY_THE_CAKE = {
 /** Both its paws are busy with the nut: its spoon lies on the bench, on the
  *  bag's side of the cake. */
 export const spoonLies = ({ spoon }: Pick<Ready, "spoon">) => ({
-  ...spoon({ x: 3.9, y: 0.98, up: BENCH.tall + 0.03 }, 90),
-  shadow: [24, 5] as const,
+  ...spoon({ x: 3.84, y: 0.98, up: BENCH.tall + 0.03 }, 90, 0.5),
+  shadow: [27, 4] as const,
 });
 
 /** Nobody looks round: behind them so many dark lines are down the wall. */

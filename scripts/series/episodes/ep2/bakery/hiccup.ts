@@ -45,9 +45,11 @@ export function createHiccup() {
       flat = ease(age, 0.75, LIES.by);
     c.save();
     // It comes from inside: what is still in the chimney is behind its wall.
+    // Once out it sinks on our side of it, before the bricks.
+    const wall = MOUTH.y + CHIMNEY.h * ease(age, 0.38, 0.55);
     c.beginPath();
     c.rect(0, 0, 2 * MOUTH.x, 2 * MOUTH.y);
-    c.rect(CHIMNEY.x - 5, MOUTH.y, CHIMNEY.w + 10, CHIMNEY.h);
+    c.rect(CHIMNEY.x - 5, wall, CHIMNEY.w + 10, CHIMNEY.h);
     c.clip("evenodd");
     // (The last ones out are behind.)
     for (const { puff, leaves, rises, aside, wide } of [...billows].reverse()) {
