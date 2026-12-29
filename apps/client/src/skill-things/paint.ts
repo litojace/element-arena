@@ -45,13 +45,38 @@ const stops = (list: Stops) =>
       return `<stop offset="${at}%" stop-color="${color}"${opacity ? ` stop-opacity="${opacity}"` : ""}/>`;
     })
     .join("");
+/** How far one tone runs into the next, each side of where they meet (%). */
+const MELTS = 7;
+/**
+ * A material in two or three clear tones, as the champions and the effects
+ * are coloured: the light, the thing's own colour, its shade.
+ */
+function tones(list: Stops): Stops {
+  if (list.length < 3 || list.some((stop) => stop.includes("/"))) return list;
+  const own = list.slice(0, 3).map((stop, i) => {
+    const [color, place] = stop.split("@");
+    return { color, place: Number(place ?? (i / (list.length - 1)) * 100) };
+  });
+  return own.flatMap(({ color, place }, i) => {
+    const [before, after] = [own[i - 1], own[i + 1]].map(
+      (next) => next && (next.place + place) / 2,
+    );
+    return [
+      `${color}@${before === undefined ? 0 : before + MELTS}`,
+      `${color}@${after === undefined ? 100 : after - MELTS}`,
+    ];
+  });
+}
+
 type Box = readonly [number, number, number, number];
-/** From the light to the shade, across the box of what it fills. */
-export const lin = (list: Stops, [x1, y1, x2, y2]: Box = [0.15, 0, 0.85, 1]) =>
+const blend = (list: Stops, [x1, y1, x2, y2]: Box) =>
   `url(#${keep("l", (id) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`)})`;
+/** From the light to the shade, across the box of what it fills. */
+export const lin = (list: Stops, box: Box = [0.15, 0, 0.85, 1]) =>
+  blend(tones(list), box);
 /** Round forms: the first colour where the light strikes. */
 export const rad = (list: Stops, cx = 0.36, cy = 0.3, r = 0.78) =>
-  `url(#${keep("r", (id) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`)})`;
+  `url(#${keep("r", (id) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(tones(list))}</radialGradient>`)})`;
 
 export const path = (d: string, fill: string, more = "") =>
   `<path d="${d}" fill="${fill}" ${more}/>`;
@@ -196,7 +221,7 @@ export const sky = (
   y = 6,
   strength = 0.6,
 ) =>
-  `<rect width="64" height="64" fill="${lin(colors, [0.2, 0, 0.5, 1])}"/>` +
+  `<rect width="64" height="64" fill="${blend(colors, [0.2, 0, 0.5, 1])}"/>` +
   glow(x, y, 46, light, strength);
 /** The tile's corners, a little darker, so the eye goes to the thing. */
 export const VIGNETTE = `<rect width="64" height="64" fill="${rad(["#000/0@62", "#05030f/.5"], 0.5, 0.46, 0.75)}"/>`;

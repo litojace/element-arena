@@ -45,7 +45,7 @@ function cake(g: G, pr: Projectile, now: number) {
  * The cake in the air: one uneven blob, drawn out to a short drip `tail` px
  * long at its back (`way`), squeezed and let go by `wobble`.
  */
-function blob(
+export function blob(
   g: G,
   at: Pt,
   r: number,
