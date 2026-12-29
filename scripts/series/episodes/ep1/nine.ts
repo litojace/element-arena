@@ -53,11 +53,11 @@ export const NINE = {
 /** The two of them whole, side by side; Mossloth is out of the picture. */
 const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
 /** Pyranda and the box, whole. */
-const NEAR_PYRANDA = { x: 1660, y: 715, zoom: 3 } as const;
+const NEAR_PYRANDA = { x: 1664, y: 715, zoom: 3 } as const;
 /** Over whose head each of the three answers stands, in the frame. */
 const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 540 } as const;
 /** The two that answer at once; then the one that does not, alone. */
-const TWO_PAIRS = { x: 1602, y: 701, zoom: 2.76 } as const;
+const TWO_PAIRS = { x: 1598, y: 699, zoom: 2.68 } as const;
 const THIRD_PAIR = { x: 1351, y: 633, zoom: 4.9 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
 export const ALL_THREE = { x: 1532, y: 656, zoom: 1.9 } as const;

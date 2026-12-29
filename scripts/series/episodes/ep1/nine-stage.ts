@@ -282,7 +282,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.p.head.rotation += 0.05 * looksRight - 0.1 * looksLeft;
       // The whole of it leans over to lift a paw. (Less to Pyranda's side: an
       // ear of its own is there.)
-      s.move(-7 * looksLeft, 0);
+      s.move(-4 * looksLeft, 0);
       s.spin(0.03 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
