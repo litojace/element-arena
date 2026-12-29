@@ -1,0 +1,88 @@
+{
+  "about": "Episode 4, the knock: does one see the plank on Mossloth's side, from low down, with Pyranda beyond it?",
+  "eye": {
+    "to": [10, 0, 25],
+    "off": 420,
+    "above": 5,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1.7
+  },
+  "air": 0.7,
+  "light": {
+    "aside": 120,
+    "up": 40,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#3c5270",
+      "mirror": 0.6
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0],
+      "spots": {
+        "number top": [25.6, 37, 55],
+        "number foot": [25.6, 37, 8],
+        "end plank, front": [52, 33, 36],
+        "end plank, middle": [52, 0, 36],
+        "end plank, back": [52, -33, 36]
+      }
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-asleep.json",
+      "at": [46, 0, 0],
+      "turn": -90
+    },
+    {
+      "name": "pyranda",
+      "shape": "puppet",
+      "pose": "scenes/pyranda-sits.json",
+      "at": [-47, 2, 0],
+      "turn": -90,
+      "without": ["tail"],
+      "onHead": {
+        "eye": [-12, -23, 3]
+      }
+    }
+  ],
+  "tries": {
+    "1 from the front": {
+      "eye": {
+        "aside": 12
+      }
+    },
+    "2 front corner": {
+      "eye": {
+        "aside": 45
+      }
+    },
+    "3 Mossloth's end": {
+      "eye": {
+        "aside": 80
+      }
+    },
+    "4 Mossloth sits a hand further back": {
+      "eye": {
+        "aside": 45
+      },
+      "things": {
+        "mossloth": {
+          "at": [46, -20, 0]
+        }
+      }
+    }
+  }
+}

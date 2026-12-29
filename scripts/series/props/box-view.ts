@@ -113,6 +113,15 @@ export function seenBox(view: BoxView) {
 }
 export type SeenBox = ReturnType<typeof seenBox>;
 
+/** Our figures are drawn level, whatever the camera's height. A box seen from
+ *  further above than this looks as if it slid off the head or paws under it. */
+export const HELD_ABOVE = 14;
+/** The view of a box that somebody wears or holds. */
+export const heldView = (view: BoxView): BoxView => ({
+  ...view,
+  above: Math.min(view.above, HELD_ABOVE),
+});
+
 /** A set's eye, and where the box is in it: the middle of its foot, and how
  *  many of the set's units one of the box's is. */
 export interface InSet {

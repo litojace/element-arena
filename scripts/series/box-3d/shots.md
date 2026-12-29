@@ -33,7 +33,7 @@ place and pose, and has not been looked at.
 | 20     | 0:48.5–0:50.8 | The same                                      | The same, tipped by Voltkit (`tip` as today)                    | −17.5   | 0     | 15.2    | 930  | 0:49.8                         |
 | 21–28  | 0:54.5–1:15   | Treehouse, all three round the table          | Three-quarter, its right side                                   | 21.5    | 0     | 7.8     | 1210 | 0:57.0                         |
 | 29–32  | 1:20–1:33.9   | Treehouse, close, Voltkit's ear on the lid    | As in the cold open: it is the same listening                   | 11      | 0     | 7.8     | 1210 | 1:27.0                         |
-| 33a    | 1:37.3        | Long road, five champions up                  | On the head, from well above: a large lid                       | −31→−38 | 0     | 32.4    | 1750 | 1:38.8                         |
+| 33a    | 1:37.3        | Long road, five champions up                  | On the head, which nobody sees from above: `heldView`           | −31→−38 | 0     | 14      | 1750 | 1:38.8 at 32.4: slid off       |
 | 34     | 1:42.3        | Road, one champion up: level with the box     | On the head, to the right; its lid is a line                    | −30     | 0     | 2       | 900  | 1:43.0                         |
 | 35, 36 | 1:45.3–1:48.5 | The same                                      | The head looks left: its right side                             | 30      | 0     | 2       | 900  | 1:45.9                         |
 | 36→37  | as it turns   | The same                                      | Round with the head (`side`): 30 → −30                          | 30→−30  | 0     | 2       | 900  | no                             |
@@ -62,10 +62,10 @@ B shows A its left side.
 | 4, 6       | A, wide    | On the head, which looks left                               | 30     | 30→38   | 0     | −1        | 1700 |
 | 5          | A          | On the head, to us                                          | 0      | 2       | 0     | 6         | 1700 |
 | 7          | A          | On the head, which looks left                               | 30     | 32      | 0     | 6         | 1700 |
-| 8          | A, high    | The same, from well above: a large lid                      | 30     | 35      | 0     | 25        | 1700 |
+| 8          | A, high    | The same, `heldView`                                        | 30     | 35      | 0     | 14        | 1700 |
 | 9          | A          | On the head, to us                                          | 0      | 0       | 0     | 6         | 1700 |
 | 10, 12, 15 | A, low     | On the head, to us: only its front                          | 0      | 0, 6, 0 | 0     | −1        | 1700 |
-| 11         | A, high    | On the head, to us: a large lid                             | 0      | 6       | 0     | 25        | 1700 |
+| 11         | A, high    | On the head, to us: `heldView`                              | 0      | 6       | 0     | 14        | 1700 |
 | 17         | A          | Set down on the bench, its front to A                       | 0      | 1       | 0     | 8         | 1700 |
 | 18         | **B**      | Not moved since 17: **its right side**, no number           | 90     | 87      | 0     | 8         | 1900 |
 | 21–23      | A          | The same as 17, Cindrake at its end                         | 0      | 1, 6, 1 | 0     | 8         | 1700 |
@@ -75,7 +75,7 @@ B shows A its left side.
 | 36         | **B**      | Still as A had it: **its right side**, small                | 90     | 88      | 0     | 6         | 1900 |
 | 39         | B          | In the air, two turns: comes round to its front as it drops | 90→0   | 90→5    | −35→0 | −7→11     | 1900 |
 | 40, 41     | B          | In Pyranda's arms (`tip` as today)                          | 18     | 23      | 0     | 11, 4     | 1900 |
-| 43         | B          | The same, as the spoon falls: more lid                      | 0      | 3       | 0     | 17        | 1900 |
+| 43         | B          | The same, as the spoon falls: more lid                      | 0      | 3       | 0     | 14        | 1900 |
 | 50         | B          | Held up before a face: only its front                       | 0      | 3       | 0     | 9         | 1900 |
 | 51         | B          | Set down, number to B: a clear lid                          | −14    | −18     | 0     | 15        | 1900 |
 | 55         | B          | The same                                                    | −14    | −18     | 0     | 9         | 1900 |
@@ -95,30 +95,30 @@ B shows A its left side.
 
 From `episodes/ep3/plan/shots.md` and `roof-map.ts` at 3ed865398. The camera stands 12
 away and 1.75 up, so it is nearly level with the box all night. **Its height hardly
-changes the box here; how it is turned does.** Shots 3 to 24, 29 and 47 are staged; the
-others are read from the plan, so their numbers hold for the plan's places. I have not
-drawn any of these.
+changes the box here; how it is turned does.** Shots 3 to 24 and 47 have the numbers of the film's own
+cameras (its session, 29 Dec); the others are read from the plan. I have not drawn any
+of these.
 
-| Shots          | Camera        | The box                                                                                  | turn   | tilt | above | far  |
-| -------------- | ------------- | ---------------------------------------------------------------------------------------- | ------ | ---- | ----- | ---- |
-| 1, 27          | Facing        | Hugged, flying backward, its holder faces left                                           | 25     | 0    | 5     | 2000 |
-| 3, 6, 8, 16    | Facing, close | On the head, to us                                                                       | 0      | 0    | 3.5   | 2200 |
-| 4, 9, 11       | Close         | On the head, which looks left                                                            | 30     | 0    | 3.5   | 2200 |
-| 10             | Along         | On the head, **from behind: its back**, no number                                        | 180    | 0    | 2     | 3800 |
-| 13             | Close         | On the head, which looks right                                                           | −30    | 0    | 3.5   | 2200 |
-| 18             | Facing        | Off the head, grabbed, flying to the right                                               | −30    | 12   | 3     | 2100 |
-| 19, 20, 21, 24 | Close         | Held on the tail; the front to Coilemur, who reads it in 21                              | −25    | 0    | 5     | 2100 |
-| 25, 26, 28     | Facing, close | In the arms, running left                                                                | 30     | 0    | 5.5   | 2100 |
-| 32             | Close         | Pops loose, off to the right: its underside                                              | 30→−30 | −35  | 2     | 2100 |
-| 33             | Close         | Clunk, on the tail                                                                       | −20    | 8    | 5     | 2100 |
-| 37, 39, 40     | Facing, close | In Coilemur's lap, leaning back                                                          | 14     | 10   | 6     | 2100 |
-| 42–44, 46, 47  | Facing, close | Set down between Mossloth (left) and Coilemur: **the left side, where it knocks**, shows | −18    | 0    | 7     | 2100 |
-| 49, 50         | Close         | Not moved; **8 and 7 the very same view**                                                | −18    | 0    | 7     | 2100 |
-| 52             | Close         | Held out from right to left                                                              | 14     | 0    | 5     | 2100 |
-| 53             | Close         | Beside Voltkit                                                                           | −18    | 0    | 7     | 2100 |
-| 55, 61, 62     | Along         | In the glass elevator, the 7 to us                                                       | 0      | 0    | 2     | 3800 |
+| Shots                     | Camera        | The box                                                                                  | turn                        | tilt | above  | far  |
+| ------------------------- | ------------- | ---------------------------------------------------------------------------------------- | --------------------------- | ---- | ------ | ---- |
+| 1, 27                     | Facing        | Hugged, flying backward, its holder faces left                                           | 25                          | 0    | 5      | 2000 |
+| 3, 4, 6, 8, 9, 11, 13, 16 | Facing, close | On the head, its front to us; `turn` of the pose −2° in 4, 2° in 8                       | 7, −2, −2, 2, −1, −2, −1, 3 | 0    | 2 to 3 | 2200 |
+| 10                        | Along         | On the head, **from behind: its back**, no number                                        | 180                         | 0    | 2      | 2200 |
+| 18                        | Facing        | Held, flying; `turn` of the pose 16°                                                     | 0                           | 0    | 4      | 2200 |
+| 19 to 22, 24              | Close         | Held, hanging on the tail; `turn` of the pose −6°                                        | 0 to 3                      | 0    | 4      | 2200 |
+| 25, 26, 28                | Facing, close | In the arms, running left                                                                | 30                          | 0    | 5.5    | 2100 |
+| 32                        | Close         | Pops loose, off to the right: its underside                                              | 30→−30                      | −35  | 2      | 2100 |
+| 33                        | Close         | Clunk, on the tail                                                                       | −20                         | 8    | 5      | 2100 |
+| 37, 39, 40                | Facing, close | In Coilemur's lap, leaning back                                                          | 14                          | 10   | 6      | 2100 |
+| 42–44, 46, 47             | Facing, close | Set down between Mossloth (left) and Coilemur: **the left side, where it knocks**, shows | −18                         | 0    | 7      | 2100 |
+| 49, 50                    | Close         | Not moved; **8 and 7 the very same view**                                                | −18                         | 0    | 7      | 2100 |
+| 52                        | Close         | Held out from right to left                                                              | 14                          | 0    | 5      | 2100 |
+| 53                        | Close         | Beside Voltkit                                                                           | −18                         | 0    | 7      | 2100 |
+| 55, 61, 62                | Along         | In the glass elevator, the 7 to us                                                       | 0                           | 0    | 2      | 3800 |
 
-- In 55 the cab sinks: `above` grows with it, up to about 6 as it goes past the edge.
+- 40 is measured: camera 15 up (`above` 14 there), Coilemur on a low seat; and 55: the level camera, whose
+  view the roof's edge soon ends ([block-out](../block-out/README.md), “Measured”).
+- 5 too is from behind now, says its session.
 - In 10 the plan has the two from behind, so the 8 can't be seen. That is right.
 
 ## Before a film takes this in

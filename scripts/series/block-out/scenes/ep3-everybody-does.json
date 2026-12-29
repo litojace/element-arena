@@ -1,0 +1,71 @@
+{
+  "about": "Episode 3, 40: Coilemur on a low seat (18 of its 85 high), the box against it, its tail limp on the wet floor. In rig units",
+  "eye": { "to": [6, 22, 26], "off": 260, "aside": 0, "far": 1500 },
+  "air": 0.6,
+  "light": { "aside": -150, "up": 50, "power": 2 },
+  "things": [
+    {
+      "name": "floor",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [600, 600, 4],
+      "color": "#6f7690",
+      "mirror": 0.35
+    },
+    {
+      "name": "seat",
+      "shape": "block",
+      "at": [0, -1, 0],
+      "size": [44, 32, 18],
+      "color": "#8a7a9a"
+    },
+    {
+      "name": "coilemur",
+      "shape": "puppet",
+      "pose": "scenes/coilemur-seated.json",
+      "at": [0, 0, 0],
+      "without": ["tail"],
+      "onHead": { "left eye": [-13, -21.5, 3.4], "right eye": [13, -21.5, 3.4] }
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "at": [0, 31.5, 0],
+      "times": 0.5,
+      "spots": {
+        "number top": [25.6, 37, 55],
+        "number foot": [25.6, 37, 8]
+      }
+    },
+    {
+      "name": "tail",
+      "shape": "line",
+      "along": [
+        [4, -10, 22],
+        [16, -18, 12],
+        [30, -14, 4.2],
+        [42, -2, 4.2],
+        [50, 12, 4.2],
+        [54, 28, 4.2]
+      ],
+      "thick": 8.4,
+      "color": "#e6853a"
+    }
+  ],
+  "marks": {
+    "tail root": [34, -10, 8.5],
+    "tail middle": [47, 6, 8.5],
+    "tail tip": [54, 27, 8.5]
+  },
+  "rulers": {
+    "number": ["box: number top", "box: number foot"],
+    "tail": ["tail root", "tail tip"]
+  },
+  "tries": {
+    "05": { "eye": { "above": 5 } },
+    "15": { "eye": { "above": 15 } },
+    "25": { "eye": { "above": 25 } },
+    "35": { "eye": { "above": 35 } },
+    "45": { "eye": { "above": 45 } }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "about": "Pyranda sitting on the ice, looking a little down",
+  "place": "room",
+  "camera": {
+    "middle": [0, 35],
+    "wide": 140
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "pyranda",
+    "hips": [0, 0, 9],
+    "body": {
+      "bow": 4
+    },
+    "head": {
+      "bow": 6
+    },
+    "paws": {
+      "L": {
+        "body": [-14, -6, -29]
+      },
+      "R": {
+        "body": [14, -6, -29]
+      }
+    },
+    "feet": {
+      "L": {
+        "sole": [-8, -6, 0]
+      },
+      "R": {
+        "sole": [8, -6, 0]
+      }
+    },
+    "tail": {
+      "lift": 4
+    }
+  }
+}
