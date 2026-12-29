@@ -10,8 +10,10 @@ import {
   type RigAsset,
 } from "../../../apps/client/src/animation/assets";
 import type { Facing } from "../../../apps/client/src/animation/controller";
-import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
 import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
+import { INSIDE, thin, TONGUE } from "./mouth-drawing";
+import type { BareHead } from "./speaking-heads";
+import { placeAt } from "./svg-place";
 
 /** Shut, shut and not amused, a little open, wide open, a jaw that has dropped, a fright's wobbly
  *  line, and a smile nobody believes. */
@@ -33,10 +35,6 @@ const POUT =
   /<path d="M(-?[\d.]+) (-?[\d.]+)Q(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)" fill="none" stroke="([^"]+)" stroke-width="1\.84" stroke-linecap="round"\/>/;
 /** How far the pout's ends are from its middle, in halves of the mouth. */
 const POUT_REACH = 0.72;
-const INSIDE = "#4a1b1f";
-const TONGUE = "#ff7d9c";
-/** Lines as thin as the champions' own. */
-const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
 
 /** One mouth about (x, y), `half` as wide as the champion's own smile. */
 function drawMouth(
@@ -79,9 +77,11 @@ function drawMouth(
 const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
   `${rigKey(id, dir, "head")}~mouth-${mouth}`;
 
-/** Every mouth of a champion's head, as textures its rig can wear. */
+/** Every mouth of a champion's head, as textures its rig can wear, and the
+ *  head without one, for speaking-heads.ts to draw the mouths of speech on. */
 export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
   const heads: RigAsset[] = [];
+  const bare: BareHead[] = [];
   for (const dir of SIDES) {
     const head = own.find((a) => a.key === rigKey(id, dir, "head"));
     // (A view the game mirrors has no head of its own: the rig lends one.)
@@ -97,6 +97,16 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
     if (Math.abs(bend + 2.6 - y) > 0.1)
       throw new Error(`${head.key}: that line is not a pout: ${pout[0]}`);
     const half = (x - left) / POUT_REACH;
+    const [boxX, boxY] = box.split(" ").map(Number);
+    const asset = {
+      ...head,
+      key: `${head.key}~bare`,
+      url: SVG + btoa(pouting.replace(POUT, "")),
+    };
+    const place = placeAt(pouting, pout.index),
+      corner = { x: boxX, y: boxY };
+    bare.push({ id, dir, asset, box: corner, place, x, y, half, ink });
+    heads.push(asset);
     for (const mouth of MOUTHS)
       heads.push({
         ...head,
@@ -107,6 +117,7 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
   }
   return {
     heads,
+    bare,
     keyOf: (dir: Facing, mouth: Mouth) =>
       heads.some((h) => h.key === textureKey(id, dir, mouth))
         ? textureKey(id, dir, mouth)

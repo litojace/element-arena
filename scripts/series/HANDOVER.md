@@ -645,6 +645,39 @@ it coming.
 - The same goes for whatever leans on a head or is worn on it: ask which ear is
   nearer to us.
 
+### The mouths say the words (the owner, 28 Dec, every episode)
+
+Each frame of a line has the mouth of the sound that is heard in it: closed on
+M, B and P, teeth on the lip for F and V, a row of flat teeth for S, T, N and
+EE, half open, wide, round, a small pucker, the tongue up for L and TH.
+
+To switch it on in an episode:
+
+1. Cries in its takes that aren't words go in `takes/cries.json` ({ line id:
+   "aaaah" }). A name or a word the dictionary lacks goes in `OWN`
+   (`voices/pronounce.py`), a cry in `CRIES`.
+2. `npx tsx scripts/series/voices/lines-of.mts ep2 > lines.json`, then
+   `python scripts/series/voices/align_takes.py lines.json
+scripts/series/episodes/ep2/takes`. It needs `voices/requirements.txt`, and
+   a model it fetches once (378 MB, runs on the CPU). It writes
+   `takes/sounds.json` and names each line it doubts: look at those.
+3. In `episode.ts`, `withSounds(takes, sounds)` where the takes are read. A
+   line without sounds keeps the old mouths, which only follow the loudness.
+4. `check-mouths.mts`, then look at a close shot frame by frame.
+
+A line recorded again, or with other words, needs step 2 again.
+
+- `engine/lip-shapes.ts` says which mouth each sound has, `engine/lip-sync.ts`
+  when: two frames at least for each, one or two before its sound, lips shut
+  until the sound bursts out, a pucker for every W with time for one. In a
+  pause over 0.11 s the lips meet; over 0.3 s the face of the beat comes back.
+  A long vowel opens and closes a little with the voice (`level` in
+  `sounds.json`).
+- `engine/mood-mouths.ts` keeps the beat's mood on it, `AS_SAID`
+  (`engine/speech.ts`) opens it less in a whisper and more in a shout.
+- `engine/mouth-drawing.ts` draws it, in each champion's size, place and ink;
+  `engine/speaking-heads.ts` puts it on the head and moves the jaw.
+
 ### Two faces, one look (28 Dec, every episode)
 
 In a beat that lives on a look only that look moves: nobody else blinks, and
