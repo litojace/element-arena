@@ -1,7 +1,8 @@
 import { group, line, mirrored } from "../../../../champion-redesign/kit";
 import { harness, tassets, type BreastCut } from "../../armor/harness";
-import { plate, rivets, rune } from "../../armor/steel";
+import { plate, rivets, rune, steelFill } from "../../armor/steel";
 import type { Kit, Piece, TailorView } from "../../types";
+import { flapOverTail } from "../../over-tail/flap";
 import { liftedSeated } from "../../../drape";
 import { keys } from "./ghost";
 import { cape } from "./gate";
@@ -60,6 +61,28 @@ export const armor = (view: TailorView) => (k: Kit) =>
         KEYS_UP,
       ),
   }) + (view.dir === "up" && view.stage > 1 ? cape(k, "up") : "");
+
+/** The skirt's rear plate: the cell door's hatch, barred, a light on behind it. */
+export const REAR_PLATE = flapOverTail({
+  top: 151,
+  foot: 163.4,
+  wide: [15, 19.4],
+  cut: "point",
+  fill: (k) => steelFill(k, "rear", IRON, [82, 150, 118, 168]),
+  worn: (_, _on, edge) =>
+    line(edge, IRON.deep, 5.4, 0.7) +
+    line(edge, IRON.edge, 2.4, 0.75) +
+    rune(IRON, "M94 157V163M100 157V165.4M106 157V163", 1.5),
+  hungBy: () =>
+    rivets(
+      IRON,
+      [
+        [88, 155],
+        [112, 155],
+      ],
+      1.5,
+    ),
+});
 
 /** Pauldrons, from Stage II: little roofs, each with a spike on its ridge. */
 const pauldron = (k: Kit, name: string, stage: number) =>

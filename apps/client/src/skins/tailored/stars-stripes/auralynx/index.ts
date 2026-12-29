@@ -181,6 +181,7 @@ const bow =
  * a pinstriped waistcoat, its golden saxophone at its side.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [158, 163], longer: 4 },
   bareWrists: true,
   earThrough: false,
   dress: (view) => {

@@ -92,6 +92,7 @@ const browBand = (k: Kit, dir: RedesignView) =>
  * both forearms shut in gauntlets of prism crystal, one of them alight.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [158, 163], longer: 4, rides: 5 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

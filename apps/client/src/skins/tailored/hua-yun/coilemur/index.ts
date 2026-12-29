@@ -8,6 +8,7 @@ import { trousers, tunic } from "./tunic";
  * fringed trousers, a lion's head for a cap and the silk ball on one palm.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [160, 166.8] },
   dress: (view) => ({
     ...arms(view),
     ...trousers(view.dir),

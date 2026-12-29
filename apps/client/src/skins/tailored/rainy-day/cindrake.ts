@@ -45,6 +45,7 @@ const overShoulders = (k: Kit, dir: RedesignView) =>
  * buttons, and a red and amber umbrella to keep the fire in.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [159.8, 165.8] },
   bareWrists: true,
   onShoulders: true,
   dress: (view) => {

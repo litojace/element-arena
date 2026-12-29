@@ -171,6 +171,11 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#dff8ff",
     "#ffffff",
   ],
+  "voltkit-kite-runner": [
+    "the kite's four panels, crossed over: longer below behind",
+    "#fff1d2",
+    "#3a7bd5",
+  ],
   "voltkit-hua-yun": [FOLDS, "#7a1020"],
   "cindrake-hua-yun": [FOLDS, "#8c3a0c"],
   "tidefin-hua-yun": [FOLDS, "#0d2a66"],

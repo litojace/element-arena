@@ -82,6 +82,7 @@ const neckWarmer = (dir: RedesignView) =>
  * neck warmer; the blue fire on its head and tail stays bare.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [153.6, 160.4], longer: 3, rides: 4 },
   bareWrists: true,
   ownCrest: true,
   onShoulders: true,

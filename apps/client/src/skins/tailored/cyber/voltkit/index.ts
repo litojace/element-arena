@@ -5,7 +5,7 @@ import { onPalm } from "../../stars-stripes/props/on-palm";
 import type { TailoredCostume } from "../../types";
 import { boots, jointed, robotSleeve } from "../props/limbs";
 import { battery } from "./battery";
-import { courierBody } from "./body";
+import { courierBody, MUDGUARD } from "./body";
 import { CREAM, GOLD, PAW } from "./cloth";
 import { courierHelmet } from "./helmet";
 
@@ -31,6 +31,7 @@ const delivery = onPalm(
  * in its back like a van's, a fresh battery on its palm.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: MUDGUARD,
   whole: true,
   dress: (view) => {
     const { dir } = view;

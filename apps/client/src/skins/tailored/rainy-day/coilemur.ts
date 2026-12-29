@@ -45,6 +45,7 @@ const slicker = (k: Kit, dir: RedesignView) =>
  * because the striped boater does the job.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 4 },
   dress: (view) => {
     const { dir } = view;
     return {

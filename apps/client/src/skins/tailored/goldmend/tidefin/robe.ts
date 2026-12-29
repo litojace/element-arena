@@ -2,13 +2,14 @@ import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold, hem } from "../../folds";
 import { livingLight } from "../../glow";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit, Piece, TailorView } from "../../types";
 import { goldCollar, heartOf } from "../../vestment/mantle";
 import { gloss, goldLine, tile } from "../../vestment/porcelain";
 import { pleatedRobe } from "../../vestment/robe";
-import { belt, nearFin } from "./hips";
+import { belt, buckle, nearFin } from "./hips";
 import { scallop } from "./scallop";
-import { FOAM, SEA, pearl, WARE } from "./ware";
+import { FOAM, JADE, SEA, pearl, WARE } from "./ware";
 
 /**
  * A gown of celadon scales over the pleated robe, each scale a tile, paler as
@@ -88,6 +89,27 @@ export const gown =
       belt(k, dir)
     );
   };
+
+/**
+ * Over its tail: a fan of the gown's jade silk bound in gold, hung from the
+ * belt's shell; from Stage II, of the train's blue.
+ */
+export const overTail = (stage: number) =>
+  flapOverTail({
+    top: 148,
+    foot: 161.4,
+    wide: [12, 20],
+    cut: "point",
+    cloth: stage > 1 ? SEA : JADE,
+    worn: (_, _on, edge) =>
+      goldLine("M94 146L87 166M100 146V170M106 146L113 166", 1.2) +
+      goldLine(edge, 3),
+    ...(stage < 2 && { tuckedUnder: (k: Kit) => belt(k, "up") }),
+    // The train covers the belt; at Stage III the great shell takes its place.
+    ...(stage === 2 && {
+      hungBy: (k: Kit) => buckle(k, "translate(100 143)"),
+    }),
+  });
 
 /** The mantle: a wave breaking over each shoulder, white where it curls. */
 const WAVE =

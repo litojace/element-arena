@@ -152,6 +152,7 @@ const radio = () =>
  * paddle hugged to the belly.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 6 },
   heldOff: true,
   dress: (view) => {
     const { dir } = view,

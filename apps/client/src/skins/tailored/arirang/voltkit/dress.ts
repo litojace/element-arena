@@ -1,10 +1,12 @@
-import { flat, line, type Pt } from "../../../../champion-redesign/kit";
+import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { softBow } from "../../bow";
 import { collarBand } from "../../collar-band";
 import type { Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
-import { fading } from "../../folds";
+import { strip } from "../../grand-prix/props/panel";
+import { flapOverTail } from "../../over-tail/flap";
+import { fading, fold } from "../../folds";
 import { seatOf } from "../../trousers";
 import type { Kit, TailorView } from "../../types";
 import { jeogori } from "../jeogori";
@@ -156,7 +158,8 @@ const TIED: Record<
 > = {
   down: null,
   left: { at: [129, 141], size: 0.62, ends: 0.6 },
-  up: { at: [100, 143], size: 0.98, ends: 1 },
+  // On its own layer, over the tail.
+  up: null,
 };
 const ends = (k: Kit, [x, y]: Pt, wide: number) =>
   (
@@ -185,6 +188,55 @@ const ends = (k: Kit, [x, y]: Pt, wide: number) =>
       ),
     )
     .join("");
+/** Behind, the three sashes' ends are long and broad, and fall over its tail. */
+export const SASHES_FALL = flapOverTail({
+  top: 145,
+  foot: 164,
+  wide: [9, 19],
+  cloth: YELLOW,
+  worn: (k, on) =>
+    (
+      [
+        [RED, -1.2, -0.3],
+        [BLUE, 0.3, 1.2],
+      ] as const
+    )
+      .map(([cloth, from, to], i) => {
+        const side = smooth(on.down(i ? from : to, 140, 176), false);
+        return (
+          flat(
+            strip(on, [Math.max(-1, from), Math.min(1, to)], [140, 176]),
+            clothFill(k, `fall${i}`, cloth, [
+              i ? 104 : 82,
+              150,
+              i ? 118 : 96,
+              162,
+            ]),
+          ) +
+          line(side, INK, 2) +
+          fold(
+            k,
+            `fallf${i}`,
+            on.down((from + to) / 2, 146, 172, 3),
+            4,
+            cloth,
+            {
+              depth: 0.6,
+            },
+          )
+        );
+      })
+      .join("") +
+    line(on.level(161.4), WHITE.base, 1.5, 0.9) +
+    line(on.level(164), WHITE.base, 1, 0.8),
+  hungBy: (k) =>
+    softBow(k, {
+      cloth: YELLOW,
+      edge: YELLOW.light,
+      at: [100, 143],
+      size: 0.98,
+    }),
+});
 const tied = (k: Kit, dir: RedesignView) => {
   const at = TIED[dir];
   return at

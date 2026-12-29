@@ -46,6 +46,7 @@ const held = stickInPaw(
  * a hand burner, in a scorched jerkin over rolled sleeves.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [157.2, 161.4], longer: 3, rides: 3 },
   bareWrists: true,
   ownCrest: true,
   dress: (view) => {

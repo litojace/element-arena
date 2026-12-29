@@ -6,7 +6,7 @@ import { trousersOf } from "../../trousers";
 import type { TailoredCostume } from "../../types";
 import { BLUE, INK, PAW, WHITE } from "./cloth";
 import { commsCap } from "./head";
-import { carriedPack, suit, toyRocket } from "./suit";
+import { carriedPack, PACK_PAD, suit, toyRocket } from "./suit";
 
 const { front, side } = ARM_POSES.voltkit;
 const sleeves = sleevesPawOut(
@@ -28,6 +28,7 @@ const rocket = onPalm("rocket", PAW, toyRocket, {
  * on the back and a toy rocket on the palm.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: PACK_PAD,
   dress: (view) => {
     const { dir } = view;
     return {

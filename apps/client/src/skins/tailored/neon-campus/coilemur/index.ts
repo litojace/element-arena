@@ -13,6 +13,7 @@ import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { browBand } from "../props/brow-band";
@@ -44,6 +45,24 @@ const pocket =
   line("M4 -4V-10", SIGNAL, 2.4) +
   inked(path("M-8 -4.6H8V5Q0 8.4 -8 5Z", DENIM.base), DENIM.deep) +
   line("M-7 -2H7", DENIM.light, 1.1);
+/** The dungarees' seat, buttoned on: a drop seat, top-stitched. */
+const SEAT_POCKET = flapOverTail({
+  top: 150,
+  out: [81.6, 152.4],
+  foot: 165.4,
+  wide: [18.4, 19],
+  cut: "round",
+  cloth: DENIM,
+  worn: (_, on, edge) =>
+    line(edge, DENIM.light, 4.4, 0.35) +
+    `<path d="${edge}" fill="none" stroke="#ffd08a" stroke-width="5.6" stroke-dasharray="2.6 2"/>` +
+    line(edge, DENIM.base, 3.6) +
+    line(on.level(157.4, -0.66, 0.66), DENIM.deep, 1.6),
+  hungBy: () =>
+    [86, 114]
+      .map((x) => dot(x, 154.4, 3, 3, INK) + dot(x, 154.4, 1.9, 1.9, BRASS))
+      .join(""),
+});
 const clothes = (k: Kit, dir: RedesignView) =>
   seat(k, dir, DENIM) +
   garment(k, dir, {
@@ -112,6 +131,7 @@ const headband = (k: Kit, dir: RedesignView) => {
  * antenna over the brow and the little robot it built on its palm.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: SEAT_POCKET,
   earThrough: false,
   dress: (view) => {
     const { dir } = view;

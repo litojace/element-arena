@@ -244,6 +244,7 @@ const trophy = onPalm(
 
 /** Cindrake "Turbo Blaze": first past the flag, the suit let down to the waist and the winner's laurels on. */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [156.6, 161.2], longer: 4, rides: 3 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

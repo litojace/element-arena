@@ -1,11 +1,19 @@
-import { dot, group, line, path } from "../../../../champion-redesign/kit";
+import {
+  dot,
+  flat,
+  group,
+  line,
+  path,
+} from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { sewn } from "../../drape";
+import { steelFill } from "../../armor/steel";
+import { flapOverTail } from "../../over-tail/flap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit } from "../../types";
 import { CRATE, robotBody } from "../props/body";
 import { CHROME, INK } from "../props/paint";
-import { LEATHER, STEEL, YELLOW } from "./cloth";
+import { ARC, LEATHER, STEEL, YELLOW } from "./cloth";
 
 /** A wall socket with a surprised face: two eyes and a mouth. */
 const SOCKET =
@@ -73,6 +81,27 @@ const belt = (dir: RedesignView) =>
       : group(pouch(DRIVER), "translate(82 158)") +
         group(pouch(TAPE), "translate(118 158)") +
         path("M95 153.8H105V162H95Z", CHROME.base, ' stroke-width="1.8"'));
+const rivet = ({ x, y }: { x: number; y: number }) =>
+  dot(x, y, 1.9, 1.9, INK) + dot(x, y, 1.1, 1.1, CHROME.base);
+/** The plate over its tail's joint: high voltage, says the bolt on it. */
+export const TAIL_PLATE = flapOverTail({
+  top: 148.6,
+  foot: 166,
+  wide: [18, 18.6],
+  fill: (k) => steelFill(k, "tailplate", YELLOW, [84, 148, 116, 168]),
+  worn: (_, on, edge) =>
+    line(edge, YELLOW.deep, 5, 0.8) +
+    line(edge, YELLOW.edge, 2.4, 0.9) +
+    sewn(
+      path("M2.4 -5L-4 .8H-.4L-2.4 5L4 -1H.6Z", INK, ' stroke-width="1.2"') +
+        flat("M1.4 -3.4L-2 .2H.2L-1.2 3.4L2.2 -.4H0Z", ARC),
+      on.spot(0, 159),
+      1.3,
+    ) +
+    rivet(on.spot(-0.7, 162.6)) +
+    rivet(on.spot(0.7, 162.6)),
+  hungBy: (_, on) => rivet(on.spot(-0.72, 152.8)) + rivet(on.spot(0.72, 152.8)),
+});
 export const electricianBody = (k: Kit, dir: RedesignView) =>
   robotBody(k, dir, {
     paint: STEEL,

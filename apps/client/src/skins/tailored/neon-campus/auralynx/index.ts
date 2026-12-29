@@ -109,6 +109,7 @@ const earBow = (k: Kit, dir: RedesignView) => {
  * ear, and the gavel that brings the meeting to order.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [158, 163], longer: 4 },
   ownCrest: true,
   bareWrists: true,
   dress: (view) => {

@@ -29,6 +29,7 @@ const sleeves = pairOfSleeves(
  * a belt of gold leaves, flowers by one horn and a wooden sword at the hip.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [167.6, 174.4], from: 156, rides: 3 },
   bareWrists: true,
   ownRight: true,
   dress: (view) => ({

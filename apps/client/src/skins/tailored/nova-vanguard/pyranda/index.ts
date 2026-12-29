@@ -81,6 +81,7 @@ const flask = (k: Kit, dir: RedesignView) =>
  * The mark on its kit is a heart with a flame, never a cross.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [159, 163], longer: 5 },
   earThrough: false,
   dress: (view) => {
     const { dir } = view;

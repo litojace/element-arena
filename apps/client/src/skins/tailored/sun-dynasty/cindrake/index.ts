@@ -6,7 +6,7 @@ import { sideLock } from "../side-lock";
 import { collared } from "../worn-collar";
 import { arms } from "./arms";
 import { FLAME, INK } from "./cloth";
-import { COLLAR, robe } from "./robe";
+import { COLLAR, FEATHERS_FALL, robe } from "./robe";
 
 /** The plait, on the wearer's left in every view. */
 const LOCK: Record<RedesignView, readonly Pt[]> = {
@@ -36,6 +36,7 @@ const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
  * tall feather.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: FEATHERS_FALL,
   bareWrists: true,
   onShoulders: true,
   dress: (view) => {
