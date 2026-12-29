@@ -126,9 +126,16 @@ function puckersAreSeen(sounds: readonly SpokenSound[]) {
   });
   return seen;
 }
+/** An H is only breath: at a phrase's start it is breathed through the mouth of
+ *  the vowel after it. */
+function breathedOpen(phrase: readonly SpokenSound[]): readonly SpokenSound[] {
+  const [h, vowel, ...rest] = phrase;
+  if (h[0] !== "HH" || !vowel) return phrase;
+  return [[vowel[0], h[1], vowel[2], vowel[3]], ...rest];
+}
 /** Each shape of a phrase, end to end, in frames that aren't whole yet. */
 function shapesIn(phrase: readonly SpokenSound[]): Held[] {
-  const roomy = puckersAreSeen(vowelsKeepTheirRoom(phrase));
+  const roomy = puckersAreSeen(vowelsKeepTheirRoom(breathedOpen(phrase)));
   const held = roomy.flatMap(([sound, a, b, loud]) => {
     const from = (a - LEAD) * MOUTH_FPS,
       to = (b - LEAD) * MOUTH_FPS,

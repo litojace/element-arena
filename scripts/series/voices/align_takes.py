@@ -52,10 +52,15 @@ CRY_HEARD = 0.12
 STAMMER_HEARD = 0.2
 STAMMER_LEAST = 4
 #: A voice is heard from this much of its loudest on, after so many steps of
-#: silence; and these sounds begin before that.
+#: silence; it may hum this long before its first sound is made out. These
+#: sounds begin unheard.
 VOICE_HEARD = 0.03
 SILENCE = 8
-START_UNHEARD = {"P", "B", "T", "D", "K", "G", "CH", "JH", "M", "N", "HH"}
+HUMMED = 30
+START_UNHEARD = frozenset("P B T D K G CH JH".split())
+#: A W longer than this opens once the voice is this much of its loudest there.
+LONG_W = 12
+SWOLLEN = 0.5
 #: The film's frames a second.
 FPS = 30
 #: A line whose sounds the model hears this badly is listed, to be looked at.
@@ -176,16 +181,34 @@ def lips_at_the_dips(found: list, level: np.ndarray):
 
 
 def starts_with_the_voice(found: list, level: np.ndarray):
-    """The model lets the first sound after a silence begin in it: it begins
-    where it is heard to. (A stop is silent before it bursts, and M and N hum.)"""
+    """After a silence the model may mark a sound before it is heard, or only
+    once its hum is over: it begins where the voice does. (A stop is silent
+    before it bursts, so what is heard before one isn't it.)"""
+    heard_now = level > VOICE_HEARD * level.max()
     for i, (word, sound, a, b) in enumerate(found):
-        quiet_before = i == 0 or a - found[i - 1][3] >= SILENCE
-        if not quiet_before or sound in START_UNHEARD:
+        before = found[i - 1][3] if i else 0
+        if (i and a - before < SILENCE) or sound in START_UNHEARD:
             continue
-        loud = np.flatnonzero(level[a:b] > VOICE_HEARD * level.max())
-        latest = b - a - LEAST[is_vowel(sound)]
-        if len(loud):
-            found[i][2] = a + min(int(loud[0]), latest)
+        if heard_now[a]:
+            earliest = max(before, a - HUMMED)
+            while a > earliest and heard_now[a - 1]:
+                a -= 1
+        elif sound not in CLOSED and heard_now[a:b].any():
+            latest = b - LEAST[is_vowel(sound)]
+            a = min(a + int(heard_now[a:b].argmax()), latest)
+        found[i][2] = a
+
+
+def pucker_opens_with_the_voice(found: list, level: np.ndarray):
+    """The model hears a slow W far into its vowel: the lips open as the voice
+    swells, not later."""
+    for its, after in zip(found, found[1:]):
+        _, sound, a, b = its
+        if sound != "W" or b - a <= LONG_W or after[2] != b:
+            continue
+        both = level[a : after[3]]
+        swells = a + int((both > SWOLLEN * both.max()).argmax())
+        its[3] = after[2] = min(b, max(swells, a + LONG_W))
 
 
 def in_frames(level: np.ndarray, lead: float) -> list[float]:
@@ -241,6 +264,7 @@ def aligned(model: Wav2Vec2ForCTC, sound: np.ndarray, words: list[str]):
     level = level_of(sound, len(sure))
     lips_at_the_dips(found, level)
     starts_with_the_voice(found, level)
+    pucker_opens_with_the_voice(found, level)
     found = sorted(found + stammers(found, level), key=lambda it: it[2])
     return found, level / level.max(), float(trust)
 
