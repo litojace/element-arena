@@ -13,7 +13,7 @@ import type {
   TailorView,
 } from "../../types";
 import { shirtCollar } from "../props/shirt-collar";
-import { apron } from "./apron";
+import { apron, APRON_ENDS } from "./apron";
 import { cake } from "./cake";
 import { CREAM, INK, ORANGE, SLACKS } from "./cloth";
 import { toque } from "./toque";
@@ -55,6 +55,7 @@ const carried = ({ dir, arms }: TailorView): TailoredLayers =>
  * dough, and the strawberry cake straight from the oven.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: APRON_ENDS,
   earThrough: false,
   heldOff: true,
   dress: (view) => {

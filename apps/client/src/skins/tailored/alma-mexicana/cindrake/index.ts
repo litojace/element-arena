@@ -112,6 +112,7 @@ const held = stickInPaw("brush", PAW, brush, {
  * its own brush in the paw.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [156.6, 162.2], longer: 4, rides: 3 },
   dress: (view) => {
     const { dir } = view;
     return {

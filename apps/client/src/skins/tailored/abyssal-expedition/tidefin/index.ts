@@ -64,6 +64,7 @@ const clothes = (k: Kit, dir: RedesignView) =>
  * its bib trousers, with the boat's tower for a cap and its periscope up.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [157.4, 162], longer: 4, rides: 3 },
   dress: (view) => {
     const { dir } = view;
     return {

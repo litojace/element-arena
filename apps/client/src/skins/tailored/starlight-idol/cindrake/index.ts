@@ -188,11 +188,11 @@ const TAILS: Record<RedesignView, readonly string[]> = {
   left: ["M108 146L118 169L133 170L141 161L133 146Z"],
   up: [],
 };
-/** From behind they fall from the waist, parted. */
-const BACK = [
-  "M70 150Q66 162 68 168L84 171L99 152Z",
-  "M130 150Q134 162 132 168L116 171L101 152Z",
-];
+/** From behind they close over its own tail in one deep pleat. */
+const BACK = "M70 150Q66 160 66 168Q100 174.8 134 168Q134 160 130 150Z";
+const pleat =
+  line("M100 160V171", INK, 2) +
+  line("M96.6 163L95 171M103.4 163L105 171", CRIMSON.deep, 2.8, 0.8);
 const tails = (k: Kit, cuts: readonly string[]) =>
   cuts
     .map((d, i) =>
@@ -209,6 +209,7 @@ const tails = (k: Kit, cuts: readonly string[]) =>
  * its gold lapels cut like flames, the microphone in its fist.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [168, 171.4], from: 160, rides: 3 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view,
@@ -220,7 +221,7 @@ export const CINDRAKE: TailoredCostume = {
       body: {
         over: (k) =>
           seat(k, dir, DARK) +
-          (dir === "up" ? tails(k, BACK) : "") +
+          (dir === "up" ? tails(k, [BACK]) + pleat : "") +
           coat(k, dir),
       },
     };

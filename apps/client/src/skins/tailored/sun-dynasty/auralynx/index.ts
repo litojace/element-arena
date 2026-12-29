@@ -101,6 +101,7 @@ const ring = (x: number, y: number, r: number, color: string, wide: number) =>
  * light on its diadem, two gold hoops in one ear, a gold guard on the wrist and its wooden mouse on wheels.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [168, 170.8] },
   bareWrists: true,
   onShoulders: true,
   dress: (view) => {

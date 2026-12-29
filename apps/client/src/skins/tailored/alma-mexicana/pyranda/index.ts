@@ -10,6 +10,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Drape } from "../../drape";
 import { fabric } from "../../fabric";
 import { foldedSleeves } from "../../folded-sleeves";
+import { flapOverTail } from "../../over-tail/flap";
 import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { downAt, garment, SHIRT, sideOf } from "../garment";
@@ -34,19 +35,29 @@ const checks = (on: Drape) =>
   [-0.88, -0.6, -0.3, 0, 0.3, 0.6, 0.88]
     .map((u) => line(downAt(on, u, 104, 164), RED.base, 3, 0.62))
     .join("");
+/** Where the apron is tied. */
+const V = 143;
+/** Its bow behind, with two broad ends, a red band along each. */
+const OVER_TAIL = flapOverTail({
+  top: 142,
+  foot: 165,
+  wide: [8, 18.4],
+  cloth: APRON,
+  worn: (_, on) =>
+    line(on.level(161.4), RED.base, 2.4) + line(on.level(158), RED.base, 1.1),
+  hungBy: (k) =>
+    k.form(
+      `M100 ${V}Q90 ${V - 9} 84 ${V - 4}Q84 ${V + 5} 100 ${V}Q116 ${V + 5} 116 ${V - 4}Q110 ${V - 9} 100 ${V}Z`,
+      APRON.base,
+      "",
+    ) +
+    dot(100, V, 3.4, 3.4, INK) +
+    dot(100, V, 2.2, 2.2, APRON.base),
+});
 /** An apron to the waist, its strings tied in a bow behind. */
 const apron = (k: Kit, on: Drape, dir: RedesignView) => {
-  const V = 143;
   if (dir === "up")
-    return (
-      line(on.level(V), INK, 4.6) +
-      line(on.level(V), APRON.base, 2.8) +
-      k.form(
-        `M100 ${V}Q90 ${V - 9} 84 ${V - 4}Q84 ${V + 5} 100 ${V}Q116 ${V + 5} 116 ${V - 4}Q110 ${V - 9} 100 ${V}ZM99 ${V}L93 ${V + 14}L98 ${V + 13}ZM101 ${V}L107 ${V + 15}L102 ${V + 13}Z`,
-        APRON.base,
-        dot(100, V, 2.2, 2.2, APRON.deep),
-      )
-    );
+    return line(on.level(V), INK, 4.6) + line(on.level(V), APRON.base, 2.8);
   const [from, to] = dir === "left" ? [-0.98, 0.16] : [-0.7, 0.7];
   const a = on.spot(from, V),
     c = on.spot(to, 160);
@@ -171,6 +182,7 @@ const sleeves = foldedSleeves({
  * its stick.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: OVER_TAIL,
   earThrough: false,
   dress: (view) => {
     const { dir } = view;

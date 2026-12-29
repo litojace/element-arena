@@ -1,6 +1,7 @@
 import { flat, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { plate } from "../../armor/steel";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit } from "../../types";
 import { robotBody } from "../props/body";
 import { CHROME, INK } from "../props/paint";
@@ -20,6 +21,35 @@ const pack = (k: Kit) =>
   path("M-9 -8H9V2H-9Z", CHROME.base, ' stroke-width="1.9"') +
   group(tank(k, "tankl"), "translate(-11 0)") +
   group(tank(k, "tankr"), "translate(11 0)");
+const PACK = "translate(100 134)";
+/** What keeps the bells' heat off its tail: a steel shield, blued by it. */
+export const HEAT_SHIELD = flapOverTail({
+  top: 148,
+  foot: 166.4,
+  wide: [18.6, 19],
+  cut: "round",
+  fill: (k) =>
+    k.linear(
+      "shield",
+      [100, 150, 100, 169],
+      [
+        [0, "#8f6bb8"],
+        [0.4, "#5f86cc"],
+        [0.7, STEEL.base],
+        [1, "#a9b4cc"],
+      ],
+    ),
+  worn: (_, on, edge) =>
+    line(edge, CREAM.base, 5) +
+    [160.4, 163.6]
+      .map(
+        (v) =>
+          line(on.level(v, -0.5, 0.5), INK, 2.2) +
+          line(on.level(v + 1, -0.46, 0.46), "#dfe8ff", 0.7, 0.8),
+      )
+      .join(""),
+  tuckedUnder: (k) => group(pack(k), PACK),
+});
 /** A stripe down each side of the shell, like a rocket's. */
 const STRIPES = [-0.72, 0.72] as const;
 export const mechanicBody = (k: Kit, dir: RedesignView) =>
@@ -40,4 +70,4 @@ export const mechanicBody = (k: Kit, dir: RedesignView) =>
         return line(d, INK, 7) + line(d, CREAM.base, 4.4);
       }).join(""),
   }) +
-  (dir === "up" ? group(pack(k), "translate(100 134)") : "");
+  (dir === "up" ? group(pack(k), PACK) : "");

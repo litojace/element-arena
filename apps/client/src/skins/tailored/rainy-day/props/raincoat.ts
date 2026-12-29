@@ -85,8 +85,8 @@ const cutOf = (halves: readonly Pt[], sag = SAG): Cut => {
     hem: end,
   };
 };
-export const coatCut = ({ hem: end, flare }: CoatCut): Cut =>
-  cutOf([...TORSO.filter(([, y]) => y < end - 6), [flare, end]]);
+export const coatCut = ({ hem: end, flare, sag }: CoatCut): Cut =>
+  cutOf([...TORSO.filter(([, y]) => y < end - 6), [flare, end]], sag);
 /** A cape over the shoulders and the arms, `hem` down. */
 export const capeCut = ({ hem: end, flare, sag }: CoatCut): Cut =>
   cutOf(
@@ -110,6 +110,8 @@ export interface Raincoat {
   closed?: { drawn: string; at: readonly number[]; size?: number };
   /** The flap that covers the opening, from the closure's line outward. */
   flap?: number;
+  /** What its back has in place of the plain vent. */
+  back?: (k: Kit, on: Drape) => string;
   /** Sewn on it, over its folds and under its closures: a pocket, dots. */
   sewnOn?: (k: Kit, on: Drape, dir: RedesignView) => string;
 }
@@ -146,7 +148,7 @@ const vent = (on: Drape, { deep, light }: Fabric, to: number) =>
 export const raincoat = (
   k: Kit,
   dir: RedesignView,
-  { cut, cloth, ink, edge = cloth, closed, flap = 0.2, sewnOn }: Raincoat,
+  { cut, cloth, ink, edge = cloth, closed, flap = 0.2, back, sewnOn }: Raincoat,
 ) => {
   const c = frontOf(dir),
     end = cut.hem;
@@ -166,7 +168,7 @@ export const raincoat = (
       ) +
       (sewnOn?.(kit, on, dir) ?? "") +
       (dir === "up"
-        ? vent(on, cloth, end)
+        ? (back?.(kit, on) ?? vent(on, cloth, end))
         : !closed
           ? ""
           : stormFlap(on, cloth, c + flap, end + 2)) +

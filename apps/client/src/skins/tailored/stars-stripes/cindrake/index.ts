@@ -73,6 +73,7 @@ const flag = (view: TailorView) =>
  * its leather jacket and the checkered flag in its fist.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [156.6, 162.2], longer: 4, rides: 3 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

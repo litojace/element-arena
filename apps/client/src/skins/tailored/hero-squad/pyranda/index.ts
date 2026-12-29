@@ -80,6 +80,7 @@ const jacket = (k: Kit, dir: RedesignView) => {
  * jacket with a fleece collar, its goggles' amber lenses alight on the brow.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 6 },
   heldTouch: paintedComet,
   dress: (view) => {
     const { dir } = view;

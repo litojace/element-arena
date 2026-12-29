@@ -17,6 +17,7 @@ import {
 } from "../../grand-prix/props/round-goggles";
 import { strip } from "../../grand-prix/props/panel";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { flapOverTail } from "../../over-tail/flap";
 import { belt } from "../../stars-stripes/props/belt";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
@@ -115,23 +116,40 @@ const apron = (k: Kit, dir: RedesignView) => {
       .join("")
   );
 };
+const waistBelt = (dir: RedesignView) =>
+  belt(SHIRT.on[sideOf(dir)], dir, {
+    v: 147,
+    wide: 4.6,
+    leather: BELT,
+    ink: INK,
+    buckle:
+      dir === "left"
+        ? ""
+        : path("M-4.6 -4.4H4.6V4.4H-4.6Z", "#f0c060", ' stroke-width="1.6"') +
+          flat("M-2 -2H2V2H-2Z", BELT.deep),
+  });
+/** A rubber pad on the belt: no sparks from the coil on its tail. */
+const OVER_TAIL = flapOverTail({
+  top: 147,
+  foot: 165.4,
+  wide: [14.6, 18.4],
+  cut: "round",
+  cloth: RUBBER,
+  worn: (_, on, edge) =>
+    line(edge, BELT.base, 7) +
+    line(edge, BELT.light, 1, 0.7) +
+    stitches(edge, "#f0c060", 1) +
+    [156.4, 160.6]
+      .map((v) => line(on.level(v, -0.5, 0.5), RUBBER.light, 1.3, 0.7))
+      .join(""),
+  belt: { art: () => waistBelt("up"), at: [149.6, 155.8] },
+});
 const clothes = (k: Kit, dir: RedesignView) => {
-  const on = SHIRT.on[sideOf(dir)];
   return (
     seat(k, dir, TWEED) +
     garment(k, dir, { cut: SHIRT, cloth: SHIRT_CLOTH, ink: INK }) +
     apron(k, dir) +
-    belt(on, dir, {
-      v: 147,
-      wide: 4.6,
-      leather: BELT,
-      ink: INK,
-      buckle:
-        dir === "left"
-          ? ""
-          : path("M-4.6 -4.4H4.6V4.4H-4.6Z", "#f0c060", ' stroke-width="1.6"') +
-            flat("M-2 -2H2V2H-2Z", BELT.deep),
-    })
+    waistBelt(dir)
   );
 };
 /** Its pack on the belt, the coil standing on it: on one hip, or behind. */
@@ -157,6 +175,7 @@ const GOGGLES: RoundGoggles = {
 
 /** Coilemur "Tesla Coil": it only wanted a brighter reading lamp. */
 export const TESLA_COIL: TailoredCostume = {
+  overTail: OVER_TAIL,
   whole: true,
   bareWrists: true,
   dress: (view) => {

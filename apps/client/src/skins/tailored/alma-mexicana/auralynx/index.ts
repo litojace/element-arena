@@ -75,6 +75,7 @@ const instrument = (k: Kit, dir: RedesignView) =>
  * its trousers, a great red moño at the neck, singing to its vihuela.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [159, 163.4], longer: 5, rides: 3 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

@@ -10,6 +10,7 @@ import { clothes } from "./suit";
  * head cloth, goggles pushed up, holding its orange float with the net.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [157.4, 162.6], longer: 4 },
   ownRight: true,
   dress: (view) => ({
     ...arms(view),

@@ -5,7 +5,7 @@ import { GOLD } from "../kit/gold";
 import { HIDE, INK, LINEN, PAPRIKA, SAFFRON } from "./cloth";
 import { spiceBall } from "./spice-ball";
 import { cooksCap } from "./cooks-cap";
-import { cooksVest } from "./vest";
+import { cooksVest, SASH_END } from "./vest";
 
 const sleeves = foldedSleeves({
   cut: {
@@ -24,6 +24,7 @@ const sleeves = foldedSleeves({
  * port, and warms the soup with a glowing brass spice ball.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: SASH_END,
   earThrough: false,
   dress: (view) => {
     const { dir } = view;

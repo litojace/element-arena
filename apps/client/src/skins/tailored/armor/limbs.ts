@@ -6,6 +6,8 @@ import {
   type SpinePoint,
 } from "../../../champion-redesign/kit";
 import type { Spine } from "../../../champion-redesign/plush/materials";
+import { sameOnBehind } from "../../../champion-redesign/plush/tail-behind";
+import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Kit } from "../types";
 import { plate, rivets, rune, type Steel } from "./steel";
 
@@ -88,6 +90,25 @@ export const lames = (
     .reverse()
     .map(({ row, i }) => lame(k, `${name}${i}`, spine, row, s))
     .join("");
+
+/** The lames of a tail, on the line it has in this view. */
+export const tailLames = (
+  k: Kit,
+  dir: RedesignView,
+  { own, behind }: { own: Spine; behind: Spine },
+  rows: readonly Lame[],
+  s: Steel,
+) => {
+  if (dir !== "up") return lames(k, "tg", own, rows, s);
+  const same = sameOnBehind(own, behind);
+  return lames(
+    k,
+    "tg",
+    behind,
+    rows.map((row) => ({ ...row, from: same(row.from), to: same(row.to) })),
+    s,
+  );
+};
 
 /** A pointed steel shoe over a foot: three lames and a lit seam between two. */
 export const sabaton = (

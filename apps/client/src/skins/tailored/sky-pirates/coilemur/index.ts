@@ -6,7 +6,7 @@ import type { TailoredCostume } from "../../types";
 import { hungInPaw } from "../kit/hung-in-paw";
 import { striped } from "../kit/striped-sleeve";
 import { BRICK, CREAM, INK, PAW, STRIPE } from "./cloth";
-import { harness } from "./harness";
+import { harness, SASH_END } from "./harness";
 import { headband } from "./headband";
 import { ropeCoil } from "./rope-coil";
 
@@ -37,6 +37,7 @@ const held = hungInPaw(
  * a climbing harness with a coil of line always ready.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: SASH_END,
   dress: (view) => {
     const { dir } = view;
     return {

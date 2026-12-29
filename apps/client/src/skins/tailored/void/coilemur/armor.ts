@@ -1,6 +1,8 @@
 import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
 import { harness, type BreastCut } from "../../armor/harness";
-import { opening, plate, rivets } from "../../armor/steel";
+import { opening, plate, rivets, rune, steelFill } from "../../armor/steel";
+import { cutWhole } from "../../over-tail/cut-whole";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit, Piece, TailorView } from "../../types";
 import { GUNMETAL, INK, insulator, RUBBER } from "./iron";
 
@@ -62,6 +64,20 @@ export const transformer: Piece = (k) =>
   ) +
   flat("M97.4 131H102.6V146H97.4Z", INK) +
   opening(k, "core", GUNMETAL, "M98.6 132.4H101.4V144.6H98.6Z", [100, 138, 9]);
+/** The skirt's rear plate, from under the transformer: its earth, still live. */
+export const REAR_PLATE = flapOverTail({
+  top: 152,
+  foot: 163,
+  wide: [16.4, 19.6],
+  cut: "point",
+  fill: (k) => steelFill(k, "rear", GUNMETAL, [82, 150, 118, 168]),
+  worn: (_, _on, edge) =>
+    line(edge, GUNMETAL.deep, 5.4, 0.7) +
+    line(edge, GUNMETAL.edge, 2.4, 0.75) +
+    rune(GUNMETAL, "M93 160.4H107M95.6 163.4H104.4M98.4 166.2H101.6", 1.1),
+  // Its foot only: the collar lies over the top of it.
+  tuckedUnder: (k) => cutWhole(k, transformer(k), "M60 142H140V180H60Z"),
+});
 export const armor =
   (view: TailorView): Piece =>
   (k) =>

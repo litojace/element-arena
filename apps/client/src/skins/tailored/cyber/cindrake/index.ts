@@ -2,7 +2,7 @@ import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import type { TailoredCostume } from "../../types";
 import { boots, jointed, robotSleeve } from "../props/limbs";
-import { boiler } from "./boiler";
+import { ASH_DOOR, boiler } from "./boiler";
 import { BRASS, RED } from "./cloth";
 import { boilerHelmet } from "./helmet";
 
@@ -25,6 +25,7 @@ const sleeves = jointed(
  */
 export const CINDRAKE: TailoredCostume = {
   whole: true,
+  overTail: ASH_DOOR,
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

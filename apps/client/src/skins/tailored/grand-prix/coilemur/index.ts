@@ -176,6 +176,7 @@ const cap = (k: Kit, dir: RedesignView) => {
 
 /** Coilemur "Drift Spark": sideways through every bend, its own wheel in hand. */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 4 },
   dress: (view) => {
     const { dir } = view;
     return {

@@ -2,6 +2,8 @@ import { line } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Drape } from "../../drape";
+import { SHIRT } from "../../alma-mexicana/garment";
+import { flapOverTail, WHOLE } from "../../over-tail/flap";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
@@ -59,14 +61,32 @@ const HOSE: Record<"down" | "left", string> = {
   down: "M84 121Q73 132 83 148",
   left: "M78 121Q70 134 76 148",
 };
+const BELT = { web: EMBER, metal: COPPER, ink: INK };
+/** Its tail flap, quilted like the suit and bound in ember. */
+const OVER_TAIL = flapOverTail({
+  top: 150,
+  foot: 165,
+  out: WHOLE,
+  wide: [19.4, 18.4],
+  cut: "round",
+  cloth: QUILT,
+  worn: (_, on, edge) =>
+    quilting(on) +
+    line(edge, EMBER.deep, 7.4, 0.8) +
+    line(edge, EMBER.base, 5.2) +
+    line(edge, EMBER.light, 1.1, 0.7),
+  belt: {
+    art: () => weightBelt(SHIRT.on.front, "up", BELT),
+    at: [150.4, 156.6],
+  },
+});
 const suit = (k: Kit, dir: RedesignView) =>
   diveSuit(k, dir, {
     cloth: QUILT,
     ink: INK,
     tape: EMBER.base,
     woven: (_, on) => quilting(on),
-    sewnOn: (_, on) =>
-      weightBelt(on, dir, { web: EMBER, metal: COPPER, ink: INK }),
+    sewnOn: (_, on) => weightBelt(on, dir, BELT),
   }) +
   (dir === "up" ? "" : hose(HOSE[dir], COPPER, INK)) +
   neckRing(k, dir, COPPER, INK);
@@ -76,6 +96,7 @@ const suit = (k: Kit, dir: RedesignView) =>
  * with one of them on its copper cap for the flame to come out of.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: OVER_TAIL,
   bareWrists: true,
   ownCrest: true,
   dress: (view) => {

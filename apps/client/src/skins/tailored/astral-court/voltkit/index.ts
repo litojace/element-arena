@@ -24,7 +24,7 @@ const on: Cut["on"] = {
     [167, 70, 137, 3],
   ]),
 };
-/** Cut away in front from the waist, and two tails behind. */
+/** Cut away in front from the waist, and its back closed over the tail. */
 const FRONT: Cut = {
     shape: {
       front:
@@ -39,13 +39,13 @@ const FRONT: Cut = {
     shape: {
       ...FRONT.shape,
       front:
-        "M85 107Q78 112 74 120.6Q70 132 69 145Q67 157 63 166.4Q79 172.6 95.6 170.4L100 146L104.4 170.4Q121 172.6 137 166.4Q133 157 131 145Q130 132 126 120.6Q122 112 115 107Z",
+        "M85 107Q78 112 74 120.6Q70 132 69 145Q67 157 63 166.4Q80 172 100 172Q120 172 137 166.4Q133 157 131 145Q130 132 126 120.6Q122 112 115 107Z",
     },
   };
 const EDGES: Record<RedesignView, string> = {
   down: "M63 166.4Q71 171 80.4 169Q83 153 100 143Q117 153 119.6 169Q129 171 137 166.4M100 143V108",
   left: "M74.4 142Q92 147 103 168.4Q120 172.4 137.6 166.4M85 143.6Q82 126 84 108",
-  up: "M63 166.4Q79 172.6 95.6 170.4L100 146L104.4 170.4Q121 172.6 137 166.4",
+  up: "M63 166.4Q80 172 100 172Q120 172 137 166.4",
 };
 /** A small head with two round ears, as its own. */
 const ROUND_EARS: Constellation = {
@@ -88,6 +88,7 @@ const sleeves = pairOfSleeves(
 
 /** Voltkit "Storm Astronomer": a cutaway tailcoat, a round-eared head on its breast. */
 export const VOLTKIT: TailoredCostume = {
+  overTail: { hem: [166.4, 171.4], level: true },
   dress: (view) => {
     const { dir } = view;
     return {

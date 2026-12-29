@@ -4,7 +4,7 @@ import { gorget } from "../../armor/harness";
 import { sabaton } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
-import { armor, pauldrons, transformer } from "./armor";
+import { armor, pauldrons, REAR_PLATE, transformer } from "./armor";
 import { headgear } from "./cowl";
 import { fork } from "./fork";
 import { GUNMETAL, INK, RUBBER } from "./iron";
@@ -21,6 +21,7 @@ import { back, cape } from "./pylon";
  * - Stage III: the pylon on its back, the current leaping over its head.
  */
 export const VOLT_EXECUTIONER: TailoredCostume = {
+  overTail: REAR_PLATE,
   whole: true,
   headdress: true,
   earThrough: true,

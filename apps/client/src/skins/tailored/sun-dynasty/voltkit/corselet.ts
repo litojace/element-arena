@@ -1,10 +1,12 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { WAIST } from "../../hua-yun/middle-jacket";
+import { flapOverTail } from "../../over-tail/flap";
+import { pleated } from "../../pleats";
 import { hem } from "../../folds";
 import type { Kit } from "../../types";
 import { kilt } from "../kilt";
-import { CARNELIAN, GOLD, LAPIS, TURQUOISE } from "../metal";
+import { CARNELIAN, GOLD, LAPIS, LINEN, TURQUOISE } from "../metal";
 import { scales } from "../scales";
 import { tunic } from "../tunic";
 import { APRON, BOLT, INK, SCALE } from "./cloth";
@@ -40,6 +42,20 @@ export const corselet = (dir: RedesignView) => (k: Kit) =>
       },
     },
   });
+/** The fall of the kilt behind: pleated linen bound in gold, the bolt on it. */
+export const KILT_FALL = flapOverTail({
+  top: 145,
+  foot: 164,
+  wide: [16.4, 20],
+  cloth: LINEN,
+  worn: (k, on, edge) =>
+    pleated(on, 9, 0.8).relief(143, 170, LINEN.deep, LINEN.light) +
+    line(edge, GOLD.deep, 6.6) +
+    line(edge, GOLD.base, 4.8) +
+    line(edge, GOLD.lit, 1.2, 0.9) +
+    line(on.level(159.6, -0.8, 0.8), TURQUOISE, 1.8) +
+    group(bolt(0.94), "translate(100 153.6)"),
+});
 export const COLLAR = {
   rows: [LAPIS, TURQUOISE, CARNELIAN],
   drops: TURQUOISE,

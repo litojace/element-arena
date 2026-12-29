@@ -7,7 +7,7 @@ import { slipper } from "../../vestment/slipper";
 import { ewer } from "./ewer";
 import { headgear } from "./head";
 import { legFin } from "./hips";
-import { back, collar, gown, mantle } from "./robe";
+import { back, collar, gown, mantle, overTail } from "./robe";
 import { FOAM, INK, JADE, WARE, MITT } from "./ware";
 
 /** Wide sleeves, the sea showing in them. */
@@ -30,6 +30,7 @@ const SLEEVE: SleeveCut = {
  *   halo.
  */
 export const CELADON_TIDE: TailoredCostume = {
+  overTail: overTail,
   whole: true,
   headdress: true,
   heldOff: true,

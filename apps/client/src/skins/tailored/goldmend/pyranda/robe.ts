@@ -1,12 +1,14 @@
 import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
+import { cutWhole } from "../../over-tail/cut-whole";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit, Piece, TailorView } from "../../types";
 import { goldCollar, heartOf } from "../../vestment/mantle";
 import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
 import { pleatedRobe } from "../../vestment/robe";
 import { stone } from "../../vestment/stone";
-import { CREAM, PERSIMMON, WARE } from "./ware";
+import { CREAM, HEARTH_FIRE, PERSIMMON, WARE } from "./ware";
 
 /** A host's sash, wide and tied behind in a great bow. */
 const SASH = {
@@ -42,6 +44,29 @@ const loop = (k: Kit, name: string) =>
       },
     ) + goldLine(LOOP, 2.4),
   );
+const knot = (k: Kit) =>
+  goldwork(
+    k,
+    "knot",
+    "M92 137Q100 134 108 137V152Q100 155 92 152Z",
+    [93, 136, 107, 152],
+  );
+/** The sash's own broad end, from under the knot over the root of its tail. */
+export const BOW_END = flapOverTail({
+  top: 149,
+  foot: 164,
+  wide: [8.4, 18.6],
+  cut: "point",
+  cloth: PERSIMMON,
+  worn: (_, _on, edge) =>
+    goldLine(edge, 6) +
+    group(
+      flat(HEARTH_FIRE, WARE.light) + line(HEARTH_FIRE, "#eab03a", 1.6),
+      "translate(100 162) scale(.42)",
+    ),
+  // What of the knot is seen under the cape.
+  hungBy: (k) => cutWhole(k, knot(k), "M80 147H120V170H80Z"),
+});
 const bow = (k: Kit, stage: number) => {
   const ends = stage > 1 ? LONG : ENDS;
   return (
@@ -52,12 +77,7 @@ const bow = (k: Kit, stage: number) => {
     ) +
     loop(k, "br") +
     mirrored(loop(k, "bl")) +
-    goldwork(
-      k,
-      "knot",
-      "M92 137Q100 134 108 137V152Q100 155 92 152Z",
-      [93, 136, 107, 152],
-    )
+    knot(k)
   );
 };
 export const hostRobe =
