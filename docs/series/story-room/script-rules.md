@@ -49,3 +49,5 @@ touches it.
 **Going is drawn going** (the owner, Dec 29, on the stairs of episode 3). Whoever walks, runs, climbs or floats somewhere faces the way it goes: in profile when it crosses the picture, from behind when it goes away from us. It faces us only when it comes toward us, or when it stops or has a reason to look, and then we see it turn. A body that is pushed, pulled or sliding doesn't go by itself, so it may face any way.
 
 **A feeling gets its rest** (the same note). A tired breath, a look, a reaction: when it has ended, the picture stays about 0.4 s before the cut. A script counts that time in. Only a cut that is itself the joke or the shock may come sooner, and the script says so.
+
+**Words that tell a time or a place** ("Earlier that night") stand on black by themselves for about 2 s, then the scene opens (the owner, Dec 29). Never over a scene in which something happens. Better still, a script needs none: the light, the place and the clothes say it. Episodes 2 to 4 have none.

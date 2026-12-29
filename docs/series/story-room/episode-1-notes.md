@@ -89,7 +89,7 @@ the first knock on the table puts the lamp out with all three there, and the ear
 only after that, fur full of static. And the picture after the stamp is the same table with no box:
 is this later, or before? Episodes 2 and 3 open on moments that really come.
 
-- **A (my pick):** small words on the first wide shot, "Earlier that night", until the first caption.
+- **A (my pick):** small words on the first wide shot, "Earlier that night", until the first caption. (Changed by the owner on December 29: on black, by themselves, about 2 s.)
   New words on the screen, so the owner decides.
 - **B:** leave it. It is a teaser, and most viewers will not work it out.
   **Costs:** A: 0–0.5 s. No voice.
