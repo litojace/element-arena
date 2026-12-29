@@ -54,6 +54,8 @@ look like a separate thing threaded through a hole.
 | Cindrake Hồn Việt | A coat of iron scales with hanging plates                                     | A broad plate on two red laces covers the root; a bronze drum's star in its middle                                                                                            | The star                |
 | Voltkit Goldmend  | A robe with a fall of silk bound in gold                                      | The silk hangs from the belt over the root, a gold drop at its point to weigh it straight                                                                                     | The silk with its cloud |
 
+Every other costume: [tails-table.md](tails-table.md).
+
 ## How it is drawn
 
 `clothOverTail` (`apps/client/src/skins/tailored/tail-room.ts`). The garment
