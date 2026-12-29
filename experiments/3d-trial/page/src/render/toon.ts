@@ -20,14 +20,29 @@ const RAMP = /* glsl */ `
 	float turn = smoothstep( -0.3, 0.02, toonNL ) * ( 1.0 - smoothstep( 0.02, 0.45, toonNL ) );
 	irradiance += turn * directLight.color * vec3( 0.34, 0.12, 0.03 ) * TOON_WARM;`;
 
+/** An illustrator's light: three flat tones with a saturated line where they meet, and coloured shade. */
+const CEL = /* glsl */ `
+	float toonNL = dot( geometryNormal, directLight.direction );
+	float lit = smoothstep( 0.0, 0.07, toonNL ) * 0.8 + smoothstep( 0.5, 0.58, toonNL ) * 0.2;
+	vec3 irradiance = lit * directLight.color;
+	float turn = smoothstep( -0.1, 0.01, toonNL ) * ( 1.0 - smoothstep( 0.03, 0.13, toonNL ) );
+	irradiance += turn * directLight.color * vec3( 0.3, 0.06, 0.0 );
+	#ifdef TOON_FINISH
+	irradiance += saturate( - vFinish.x ) * saturate( 0.25 - toonNL ) * directLight.color * vec3( 1.0, 0.86, 0.6 );
+	#endif`;
+/** What shade does to a colour: a little cooler and redder, never grey. */
+const SHADE_TINT = "vec3( 0.98, 0.76, 0.86 )";
+
 export interface ToonOptions {
   map?: THREE.Texture | null;
   color?: THREE.ColorRepresentation;
   vertexColors?: boolean;
-  /** Gloss in the mesh's second UV pair, and glow in the map's alpha (1 none, .5 full). */
+  /** Gloss in the mesh's second UV pair (below 0: a thin skin light comes through), and glow in the map's alpha (1 none, .5 full). */
   finish?: boolean;
   rim?: number;
   warm?: number;
+  /** Flat steps of light in place of the soft ramp. */
+  cel?: boolean;
   side?: THREE.Side;
   /** A leaf or blade: both its faces are lit from the side its normal was given. */
   leaf?: boolean;
@@ -96,9 +111,10 @@ ${o.fragmentHead ?? ""}`,
         "#include <lights_lambert_pars_fragment>",
         THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
           /float dotNL[^;]*;\s*vec3 irradiance[^;]*;/,
-          RAMP,
+          o.cel ? CEL : RAMP,
         ),
       )
+      .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>${o.cel ? `\n	reflectedLight.indirectDiffuse *= ${SHADE_TINT};` : ""}`)
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
@@ -114,11 +130,11 @@ ${o.colorBody ?? ""}`,
 	vec3 V = normalize( vViewPosition );
 	float facing = saturate( dot( normal, V ) );
 	vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
-	float edge = pow( 1.0 - facing, 3.2 ) * smoothstep( -0.35, 0.75, dot( normal, upV ) );
+	${o.cel ? "float edge = smoothstep( 0.62, 0.72, 1.0 - facing ) * smoothstep( 0.05, 0.4, dot( normal, upV ) );" : "float edge = pow( 1.0 - facing, 3.2 ) * smoothstep( -0.35, 0.75, dot( normal, upV ) );"}
 	outgoingLight += edge * rimColor * ( diffuseColor.rgb * 0.8 + 0.2 ) * TOON_RIM;
 #ifdef TOON_FINISH
 	{
-		float gloss = vFinish.x;
+		float gloss = max( vFinish.x, 0.0 );
 		vec3 r = reflect( - V, normal );
 		float h = dot( r, upV );
 		vec3 room = mix( groundColor * 0.5, skyColor * 1.25, smoothstep( -0.15, 0.55, h ) );
@@ -142,15 +158,16 @@ ${o.endBody ?? ""}
   };
   if (o.finish) uniforms.glowPower ??= { value: 1 };
   m.customProgramCacheKey = () =>
-    [o.finish, o.leaf, o.vertexHead, o.vertexBody, o.fragmentHead, o.colorBody, o.endBody].join("|");
+    [o.finish, o.cel, o.leaf, o.vertexHead, o.vertexBody, o.fragmentHead, o.colorBody, o.endBody].join("|");
   return m;
 }
 
 /** The ink round a figure: its own shell turned inside out, as wide on screen near and far. */
-export function outlineMaterial(map: THREE.Texture | null, width: { value: number }): THREE.MeshBasicMaterial {
+export function outlineMaterial(map: THREE.Texture | null, width: { value: number }, ink = new THREE.Color(0.2, 0.14, 0.12)): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: true });
   m.onBeforeCompile = (s) => {
     s.uniforms.inkWidth = width;
+    s.uniforms.inkTint = { value: ink };
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nattribute vec2 uv1;\nuniform float inkWidth;")
       .replace(
@@ -168,9 +185,9 @@ export function outlineMaterial(map: THREE.Texture | null, width: { value: numbe
     s.fragmentShader = s.fragmentShader.replace(
       "#include <map_fragment>",
       `#include <map_fragment>
-	diffuseColor.rgb = pow( diffuseColor.rgb, vec3( 1.5 ) ) * vec3( 0.2, 0.14, 0.12 );
+	diffuseColor.rgb = pow( diffuseColor.rgb, vec3( 1.5 ) ) * inkTint;
 	diffuseColor.a = 1.0;`,
-    );
+    ).replace("#include <common>", "#include <common>\nuniform vec3 inkTint;");
   };
   return m;
 }

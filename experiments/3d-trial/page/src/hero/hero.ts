@@ -30,7 +30,7 @@ export class Hero {
     private floor: (x: number, z: number) => number,
   ) {
     this.motion = new Motion(model);
-    this.springs = new Springs(model);
+    this.springs = new Springs(model, model.look.swings);
   }
 
   get pace() {

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { model, picture } from "./assets";
 import { heroModel, type ClipName } from "./hero/model";
 import type { Eyes, Mouth } from "./hero/face";
+import { LOOKS, type Version } from "./hero/look";
 import { Pipeline } from "./render/pipeline";
 import { lightRig } from "./render/toon";
 
@@ -24,7 +25,8 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 
 floor.receiveShadow = true;
 scene.add(floor);
 
-const hero = heroModel(await model("voltkit"), await picture("voltkit.webp"), await picture("voltkit-face.png", { flip: true }));
+const look = LOOKS[(new URLSearchParams(location.search).get("hero") ?? "b") as Version];
+const hero = heroModel(await model(look.files), await picture(`${look.files}.webp`), await picture(`${look.files}-face.png`, { flip: true }), look);
 scene.add(hero.root);
 const mixer = new THREE.AnimationMixer(hero.root);
 const VIEWS: Record<string, [number, number]> = { front: [0, 4], left: [-90, 4], back: [180, 4], right: [90, 4], quarter: [-35, 14], game: [-25, 42] };

@@ -16,9 +16,9 @@ await build({
   logLevel: "warning",
 });
 cpSync(at("page/assets"), at("dist"), { recursive: true });
-for (const f of ["voltkit.webp", "marsh.webp", "ground.webp"]) cpSync(at(`out/${f}`), at(`dist/${f}`));
+for (const f of ["voltkit.webp", "voltkit_b.webp", "marsh.webp", "ground.webp"]) cpSync(at(`out/${f}`), at(`dist/${f}`));
 // Models and land travel as JSON: some hosts serve no .glb or .bin (page/src/assets.ts unpacks them).
-for (const f of ["voltkit.glb", "marsh.glb", "land.bin"])
+for (const f of ["voltkit.glb", "voltkit_b.glb", "marsh.glb", "land.bin"])
   writeFileSync(at(`dist/${f}.json`), JSON.stringify({ gzip: gzipSync(readFileSync(at(`out/${f}`)), { level: 9 }).toString("base64") }));
 cpSync(at("page/src/hud/hud.css"), at("dist/hud.css"));
 for (const f of ["studio.html", "index.html"]) if (existsSync(at(`page/${f}`))) cpSync(at(`page/${f}`), at(`dist/${f}`));

@@ -6,6 +6,7 @@ import { Dummy } from "./combat/dummy";
 import { Effects } from "./combat/effects";
 import type { Attack } from "./combat/kit";
 import { Hero } from "./hero/hero";
+import type { Look } from "./hero/look";
 import { heroModel } from "./hero/model";
 import { Marks } from "./hud/marks";
 import { Pipeline } from "./render/pipeline";
@@ -24,11 +25,11 @@ export class Game {
   private want = new THREE.Vector3();
   private flash = 0;
 
-  static async load(gl: THREE.WebGLRenderer, sound: Sound, step: () => void) {
+  static async load(gl: THREE.WebGLRenderer, sound: Sound, look: Look, step: () => void) {
     const track = <T>(p: Promise<T>) => p.then((v) => (step(), v));
     const scene = new THREE.Scene();
-    const [marsh, shape, skin, faces] = await Promise.all([track(lilyMarsh(scene)), track(model("voltkit")), track(picture("voltkit.webp")), track(picture("voltkit-face.png", { flip: true }))]);
-    return new Game(gl, scene, marsh, heroModel(shape, skin, faces), sound);
+    const [marsh, shape, skin, faces] = await Promise.all([track(lilyMarsh(scene)), track(model(look.files)), track(picture(`${look.files}.webp`)), track(picture(`${look.files}-face.png`, { flip: true }))]);
+    return new Game(gl, scene, marsh, heroModel(shape, skin, faces, look), sound);
   }
 
   readonly hero: Hero;

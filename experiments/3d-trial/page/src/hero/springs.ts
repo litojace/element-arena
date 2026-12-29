@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import type { HeroModel } from "./model";
 
+/** A bone that swings: its name, where it points at rest, stiffness, damping, give, and the most it turns (radians). */
+export type Swing = [bone: string, tip: [number, number, number], stiff: number, damp: number, give: number, most: number];
+
 interface Soft {
   bone: THREE.Bone;
   /** Where the part points at rest, in the bones' own axes (x right, y away, z up). */
@@ -13,20 +16,6 @@ interface Soft {
   spin: THREE.Vector3;
 }
 
-const PARTS: [string, [number, number, number], number, number, number, number][] = [
-  // bone, tip, stiffness, damping, give, most (radians)
-  ["earR", [0.3, 0, 0.95], 210, 13, 0.62, 0.5],
-  ["earL", [-0.3, 0, 0.95], 210, 13, 0.62, 0.5],
-  ["scarf", [0.1, -0.35, -0.95], 90, 7, 0.75, 0.9],
-  ["wingR", [0.9, 0.3, -0.3], 160, 10, 0.5, 0.45],
-  ["wingL", [-0.9, 0.3, -0.3], 160, 10, 0.5, 0.45],
-  ["tail1", [0.2, 0.9, 0.2], 150, 12, 0.22, 0.3],
-  ["tail2", [0.5, 0.6, 0.5], 130, 10, 0.28, 0.35],
-  ["tail3", [0.2, 0.2, 0.95], 110, 9, 0.34, 0.4],
-  ["tail4", [0, 0, 1], 95, 8, 0.4, 0.45],
-  ["tail5", [0, 0, 1], 80, 7, 0.46, 0.5],
-];
-
 /** Ears, tail, scarf and wings that lag behind the body and swing to rest. */
 export class Springs {
   private parts: Soft[];
@@ -35,8 +24,8 @@ export class Springs {
   private push = new THREE.Vector3();
   private fresh = true;
 
-  constructor(private model: HeroModel) {
-    this.parts = PARTS.map(([name, tip, stiff, damp, give, most]) => {
+  constructor(private model: HeroModel, swings: Swing[]) {
+    this.parts = swings.map(([name, tip, stiff, damp, give, most]) => {
       const bone = model.bones.get(name);
       if (!bone) throw new Error(`springs: no bone ${name}`);
       return { bone, tip: new THREE.Vector3(...tip).normalize(), stiff, damp, give, most, turn: new THREE.Vector3(), spin: new THREE.Vector3() };

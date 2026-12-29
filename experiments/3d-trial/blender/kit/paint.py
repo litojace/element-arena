@@ -59,9 +59,8 @@ class Canvas:
         self._raster()
         ys, xs = np.nonzero(self.tri >= 0)
         self.at = (ys, xs)
-        T = np.array(self.corners)[self.tri[ys, xs]]
-        B = self.bary[ys, xs].astype(float)
-        take = lambda A: np.einsum("ijk,ij->ik", A[T], B)
+        self._on = np.array(self.corners)[self.tri[ys, xs]], self.bary[ys, xs].astype(float)
+        T, take = self._on[0], self.take
         self.P, self.loc = take(model.V), take(model.loc)
         N = take(model.N)
         self.N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
@@ -69,6 +68,11 @@ class Canvas:
         self.light = take(np.column_stack(corner_light(model)))
         self.color = np.zeros((len(ys), 3))
         self.alpha = np.ones(len(ys))
+
+    def take(self, A):
+        """Values given for each vertex, (n, k), as each texel sees them."""
+        T, B = self._on
+        return np.einsum("ijk,ij->ik", A[T], B)
 
     def _raster(self):
         s, uv = self.size, self.m.uv * self.size

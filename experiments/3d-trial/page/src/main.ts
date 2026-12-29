@@ -2,13 +2,17 @@ import * as THREE from "three";
 import type { Attack } from "./combat/kit";
 import { Game } from "./game";
 import { Controls } from "./hud/controls";
+import { LOOKS, type Version } from "./hero/look";
 import { Hud, loading, trouble } from "./hud/hud";
 import { Quality } from "./render/quality";
 import { Sound } from "./sound";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view")!;
+const asked = new URLSearchParams(location.search);
 /** The tests move time themselves. */
-const byHand = new URLSearchParams(location.search).has("by-hand");
+const byHand = asked.has("by-hand");
+/** Version B unless the address asks for ?hero=a. */
+const look = LOOKS[(asked.get("hero") ?? "b") as Version] ?? LOOKS.b;
 
 async function start() {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: byHand });
@@ -17,7 +21,7 @@ async function start() {
   const sound = new Sound();
   let done = 0;
   loading(0.06);
-  const game = await Game.load(gl, sound, () => loading(++done / 5));
+  const game = await Game.load(gl, sound, look, () => loading(++done / 5));
 
   const quality = new Quality(() => resize());
   const hud = new Hud({

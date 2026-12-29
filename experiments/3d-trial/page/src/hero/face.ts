@@ -6,6 +6,15 @@ export const MOUTHS = { smile: 0, shout: 1, teeth: 2, oh: 3 } as const;
 export type Eyes = keyof typeof EYES;
 export type Mouth = keyof typeof MOUTHS;
 
+export interface FaceLook {
+  /** Rows of the sheet: 2 (both eyes share one, then mouths) or 3 (right eye, left eye, mouths). */
+  rows: 2 | 3;
+  /** The fur a lid is made of, below and above, and its line: as the shader adds light, so linear. */
+  lid: [THREE.Color, THREE.Color];
+  line: THREE.Color;
+  cel: boolean;
+}
+
 /** The eyes and mouth: one sheet of drawings, a cell each, and lids that close over the eyes. */
 export class Face {
   private eyes = { value: 0 };
@@ -15,23 +24,24 @@ export class Face {
   private blink = -1;
   readonly material: THREE.MeshLambertMaterial;
 
-  constructor(sheet: THREE.Texture) {
+  constructor(sheet: THREE.Texture, look: FaceLook) {
     this.material = toonMaterial({
       map: sheet,
       transparent: true,
       rim: 0.1,
       warm: 0.2,
-      uniforms: { eyes: this.eyes, mouth: this.mouth, lid: this.lid },
+      cel: look.cel,
+      uniforms: { eyes: this.eyes, mouth: this.mouth, lid: this.lid, rows: { value: look.rows }, lidLow: { value: look.lid[0] }, lidHigh: { value: look.lid[1] }, lidLine: { value: look.line } },
       vertexHead: "attribute vec2 uv1;\nvarying float vKind;\nvarying vec2 vCell;",
       vertexBody: "vKind = uv1.x;\nvCell = vec2( uv.x, 1.0 - uv.y );",
-      fragmentHead: "uniform float eyes, mouth, lid;\nvarying float vKind;\nvarying vec2 vCell;",
+      fragmentHead: "uniform float eyes, mouth, lid, rows;\nuniform vec3 lidLow, lidHigh, lidLine;\nvarying float vKind;\nvarying vec2 vCell;",
       colorBody: /* glsl */ `
 	{
 		bool isEye = vKind < 1.5;
 		vec2 c = vCell;
-		if ( isEye && eyes > 1.5 && eyes < 2.5 && vKind < 0.5 ) c.x = 1.0 - c.x;
-		vec2 at = vec2( isEye ? eyes : mouth, isEye ? 1.0 : 0.0 );
-		vec2 sheetUv = ( at + clamp( c, 0.004, 0.996 ) ) / vec2( 4.0, 2.0 );
+		if ( isEye && rows < 2.5 && eyes > 1.5 && eyes < 2.5 && vKind < 0.5 ) c.x = 1.0 - c.x;
+		vec2 at = vec2( isEye ? eyes : mouth, isEye ? ( vKind < 0.5 ? rows - 1.0 : 1.0 ) : 0.0 );
+		vec2 sheetUv = ( at + clamp( c, 0.004, 0.996 ) ) / vec2( 4.0, rows );
 		vec4 t = texture2D( map, sheetUv, -0.6 );
 		diffuseColor = vec4( t.rgb, t.a );
 		if ( isEye && lid > 0.001 && ( eyes < 0.5 || eyes > 2.5 ) ) {
@@ -40,10 +50,10 @@ export class Face {
 			float low = mix( -1.25, -0.5, lid );
 			float w = fwidth( p.y ) + 0.01;
 			float shut = max( smoothstep( top - w, top + w, p.y ), smoothstep( low + w, low - w, p.y ) );
-			vec3 fur = mix( vec3( 1.0, 0.60, 0.1 ), vec3( 1.0, 0.68, 0.16 ), p.y * 0.5 + 0.5 );
+			vec3 fur = mix( lidLow, lidHigh, p.y * 0.5 + 0.5 );
 			diffuseColor.rgb = mix( diffuseColor.rgb, fur, shut );
 			float line = smoothstep( 0.1 + w, 0.1 - w, abs( p.y - top ) ) * smoothstep( 1.0, 0.9, length( p * vec2( 1.0, 0.7 ) ) );
-			diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.127, 0.056, 0.011 ), line );
+			diffuseColor.rgb = mix( diffuseColor.rgb, lidLine, line );
 		}
 	}`,
       // Eyes are wet: they keep their own light in shade.

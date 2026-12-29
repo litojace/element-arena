@@ -2,12 +2,14 @@ import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { outlineMaterial, toonMaterial } from "../render/toon";
 import { Face } from "./face";
+import type { Look } from "./look";
 
 export const CLIPS = ["idle", "run", "attackR", "attackL", "lance", "storm", "hit", "victory"] as const;
 export type ClipName = (typeof CLIPS)[number];
 
 /** Voltkit as he is drawn: skin, ink, face, bones, clips. What he does is hero.ts's. */
 export interface HeroModel {
+  look: Look;
   root: THREE.Object3D;
   bones: Map<string, THREE.Bone>;
   clips: Record<ClipName, THREE.AnimationClip>;
@@ -18,7 +20,7 @@ export interface HeroModel {
   glow: { value: number };
 }
 
-export function heroModel(gltf: GLTF, skin: THREE.Texture, faces: THREE.Texture): HeroModel {
+export function heroModel(gltf: GLTF, skin: THREE.Texture, faces: THREE.Texture, look: Look): HeroModel {
   const root = gltf.scene;
   const bones = new Map<string, THREE.Bone>();
   const meshes: THREE.SkinnedMesh[] = [];
@@ -29,14 +31,14 @@ export function heroModel(gltf: GLTF, skin: THREE.Texture, faces: THREE.Texture)
   const body = meshes.find((m) => m.name === "voltkit"),
     face3d = meshes.find((m) => m.name === "face");
   if (!body || !face3d) throw new Error(`hero model: found meshes ${meshes.map((m) => m.name)}, wanted voltkit and face`);
-  const ink = { value: 0.0017 },
+  const ink = { value: look.ink.width },
     glow = { value: 1 },
-    face = new Face(faces);
-  body.material = toonMaterial({ map: skin, finish: true, rim: 0.62, warm: 0.7, uniforms: { glowPower: glow } });
+    face = new Face(faces, look.face);
+  body.material = toonMaterial({ map: skin, finish: true, rim: look.rim, warm: 0.7, cel: look.cel, uniforms: { glowPower: glow } });
   const flash = (body.material as THREE.Material).userData.uniforms.flash.value as THREE.Color;
   face.material.userData.uniforms.flash.value = flash;
   face3d.material = face.material;
-  const shell = new THREE.SkinnedMesh(body.geometry, outlineMaterial(skin, ink));
+  const shell = new THREE.SkinnedMesh(body.geometry, outlineMaterial(skin, ink, look.ink.tint));
   shell.name = "ink";
   shell.bind(body.skeleton, body.bindMatrix);
   body.parent!.add(shell);
@@ -50,5 +52,5 @@ export function heroModel(gltf: GLTF, skin: THREE.Texture, faces: THREE.Texture)
     if (!c) throw new Error(`hero model: no clip ${n} in ${gltf.animations.map((a) => a.name)}`);
     clips[n] = c;
   }
-  return { root, bones, clips, face, ink, flash, glow };
+  return { look, root, bones, clips, face, ink, flash, glow };
 }

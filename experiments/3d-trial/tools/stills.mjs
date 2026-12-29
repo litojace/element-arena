@@ -1,4 +1,5 @@
 // Stills of the hero on the studio's plain stage.
+// HERO=a for version A.
 //   node tools/stills.mjs <out.png> <size> <view:clip:time[:eyes:mouth[:zoom:y]]> ...
 import { createServer } from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
@@ -31,7 +32,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const page = await browser.newPage();
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text()) && console.log(m.text().slice(0, 1500)));
   page.on("pageerror", (e) => console.log("page error:", e.message));
-  await page.goto(`${web.url}/studio.html`);
+  await page.goto(`${web.url}/studio.html?hero=${process.env.HERO ?? "b"}`);
   await page.waitForFunction("window.ready", null, { timeout: 60000 });
   const pics = await page.evaluate(
     async ([size, shots]) => {
