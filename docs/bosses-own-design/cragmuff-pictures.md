@@ -27,9 +27,9 @@ sheet of him: [sheet.webp](cragmuff-stern/sheet.webp).
 
 ## Still to redo
 
-- **Raid splash** (4 cuts) and the **website's boss card** cut from it: with the
-  seven new boss posters (`claude/boss-posters-2-0`).
-- **Posters** (`scripts/posters`), **App Store preview**
+- **Raid splash** (4 pictures) and the **website's boss card** from it: a new poster, done
+  ([raid-boss-splash.md](../raid-boss-splash.md)).
+- **App Store preview**
   (`scripts/app-store/preview/fights.ts`) and **Instagram:** each with its next
   round for 2.0.
 

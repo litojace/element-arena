@@ -1,7 +1,7 @@
 /**
  * The redesigned bosses cut out of the game, a picture a rig part, for the
- * pictures painted from them: the raid splash (scripts/boss-art/paint_splash.py)
- * and the library's boss avatars (scripts/avatar-art/paint.py).
+ * library's boss avatars (scripts/avatar-art/paint.py). The raid posters have
+ * their own cutter (scripts/boss-posters/cut.ts).
  *
  *   npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
  *   npx tsx scripts/boss-art/cut.ts <folder> [<pose> ...]

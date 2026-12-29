@@ -11,17 +11,13 @@ name (`storm-twins`, `twins`) or by looking through the repo's pictures;
 - **Avatars 025, 026, 051, 052, 077** (`scripts/boss-art/cut.ts`).
 - **Their raid frame,** star by star (`scripts/boss-frames/conductor.mjs`).
 - **The website's raid stage,** `apps/site/img/raids/storm-twins-fight-*`.
+- **The raid poster** (`apps/client/src/art/raid-splash/storm-twins*`, 4 pictures) and
+  the website's boss card, `apps/site/img/bosses/storm-twins.webp`
+  ([raid-boss-splash.md](../raid-boss-splash.md)).
 - **What players own from them:** the entrance and the victory. The Spark
   aura is a storm cloud, with neither of them in it.
 
 ## Still to redo
-
-- **Raid splash:** `apps/client/src/art/raid-splash/storm-twins.webp` and its
-  `-portrait`, `-thumb` and `-lower` cuts show the plug pair. The new boss
-  posters replace them. Until then `scripts/boss-art/poses.ts` already has the
-  umbrellas in `splash-fizz` and `splash-crackle`.
-- **The website's boss card,** `apps/site/img/bosses/storm-twins.webp`, cut
-  from the splash.
 
 On the story's branches (`claude/story-finale-join`), for the other account:
 
@@ -36,8 +32,7 @@ On the story's branches (`claude/story-finale-join`), for the other account:
 
 ## Stays as it is
 
-- `docs/raid-splash-references/storm-twins.webp`, the sheet the first splash was
-  painted from, and the old screens in `docs/ui-remodel/`: history.
+- The old screens in `docs/ui-remodel/`: history.
 
 ## Follow by themselves
 

@@ -12123,20 +12123,6 @@ body.battle-active:not(.touch-mode).battle-raid
   grid-area: party;
 }
 
-/* Static illustrated boss introductions: the approved artwork stays text-free. */
-button[data-raid-boss="tidewyrm"] .raid-splash-image {
-  object-position: 75% 45%;
-}
-button[data-raid-boss="gloomshade"] .raid-splash-image {
-  object-position: 60% 50%;
-}
-button[data-raid-boss="somnara"] .raid-splash-image {
-  object-position: 35% 45%;
-}
-button[data-raid-boss="prismatail"] .raid-splash-image {
-  object-position: 60% 40%;
-}
-
 /* Raid scenery fills the viewport; the camera keeps the fighting floor below HP. */
 body.battle-active:not(.touch-mode).battle-raid .arena-frame {
   width: 100cqw;

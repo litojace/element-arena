@@ -1,22 +1,38 @@
 import type { RaidBossId } from "../../../packages/shared/src/raid";
 
 /**
- * Focal points in the wide paintings (raid-splash-art.ts, 1536 x 1024),
- * as fractions of the painting. The Raids hall's boss page and the raid
- * pick room (raid-pick.ts) frame them.
- * Every boss page frames `body`
- * with minimal zoom; `face` keeps the face safely inside the frame.
- * Storm Twins uses the midpoint between the two faces to keep the pair.
+ * Where to look in each boss's pictures (raid-splash-art.ts). `body` and
+ * `face` are fractions of the wide painting (1536 x 1024), which the raid pick
+ * room (raid-pick.ts) frames on the body with the face kept inside; Storm Twins
+ * uses the midpoint between the two faces to keep the pair. `card` is where
+ * the hall's card and the boss page's stage look across the vertical picture
+ * when they are the narrower (0 its left edge, 1 its right).
  */
 export const BOSS_FRAMES: Record<
   RaidBossId,
-  { body: [number, number]; face: [number, number]; zoom: number }
+  {
+    body: [number, number];
+    face: [number, number];
+    card: number;
+  }
 > = {
-  grumblecrag: { body: [0.47, 0.45], face: [0.54, 0.38125], zoom: 1.04 },
-  tidewyrm: { body: [0.62, 0.48], face: [0.65, 0.418594], zoom: 1.04 },
-  gloomshade: { body: [0.54, 0.44], face: [0.62, 0.3625], zoom: 1.04 },
-  somnara: { body: [0.57, 0.4], face: [0.64, 0.3975], zoom: 1.07 },
-  prismatail: { body: [0.5, 0.436], face: [0.595, 0.344], zoom: 1.04 },
-  emberwing: { body: [0.42, 0.39], face: [0.508, 0.3775], zoom: 1.04 },
-  "storm-twins": { body: [0.478, 0.43], face: [0.478, 0.42], zoom: 1.04 },
+  grumblecrag: {
+    body: [0.47, 0.52],
+    face: [0.52, 0.47],
+    card: 0.5,
+  },
+  tidewyrm: { body: [0.58, 0.45], face: [0.635, 0.615], card: 0.9 },
+  gloomshade: { body: [0.53, 0.52], face: [0.53, 0.47], card: 0.2 },
+  somnara: { body: [0.6, 0.45], face: [0.585, 0.61], card: 1 },
+  prismatail: {
+    body: [0.565, 0.46],
+    face: [0.62, 0.37],
+    card: 0.5,
+  },
+  emberwing: { body: [0.4, 0.46], face: [0.48, 0.425], card: 0.6 },
+  "storm-twins": {
+    body: [0.51, 0.47],
+    face: [0.53, 0.45],
+    card: 1,
+  },
 };

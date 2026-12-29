@@ -43,8 +43,8 @@ crest this list named is gone from 2.0 (`raid-crests.ts` was deleted).
 ## Another session's
 
 **The raid cover** (`apps/client/src/art/raid-splash/gloomshade*.webp`, and the
-website's `apps/site/img/bosses/gloomshade.webp` cut from it): all seven boss
-posters are redrawn together on `claude/boss-posters-2-0`, from this rig.
+website's `apps/site/img/bosses/gloomshade.webp` cut from it): done, one
+of the seven posters redrawn from the rigs ([raid-boss-splash.md](../raid-boss-splash.md)).
 
 ## May stay
 

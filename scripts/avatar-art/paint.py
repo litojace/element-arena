@@ -141,6 +141,25 @@ def scheming(layers: list[Layer], body: Body) -> list[Layer]:
     return on_part(on_part(layers, "eyes", eyes), "head", mouth)
 
 
+def drained(layers: list[Layer], _body: Body) -> list[Layer]:
+    """Inkpurr's tail without its falling ink, trimmed to what is left: held up
+    and turned this far, its drops would fall sideways."""
+
+    def tail(color, alpha):
+        gold = ((alpha > 0.9) & (color[..., 0] > 0.8) & (color[..., 2] < 0.7)).astype(np.uint8)
+        (x, y), _ = cv2.minEnclosingCircle(cv2.findNonZero(gold))
+        # The moon with its outline, which is the picture's top edge; past it, only the tail is large.
+        gx, gy = grid(alpha.shape)
+        past = np.hypot(gx - x, gy - y) > y + 0.5
+        _, parts, sizes, _ = cv2.connectedComponentsWithStats((past & (alpha > 0.02)).astype(np.uint8))
+        largest = 1 + int(np.argmax(sizes[1:, cv2.CC_STAT_AREA]))
+        alpha = alpha * (~past | (parts == largest))
+        left, top, wide, high = cv2.boundingRect((alpha > 0.02).astype(np.uint8))
+        return color[top : top + high, left : left + wide], alpha[top : top + high, left : left + wide]
+
+    return on_part(layers, "whole", tail)
+
+
 # --- The library's avatars -------------------------------------------------
 
 BODIES = {
@@ -158,7 +177,8 @@ BODIES = {
 def ink_tail(number: int, scene: Callable[[], np.ndarray], outline: int = 0) -> Avatar:
     """Inkpurr's tail, brought in close behind its ear with its moon whole in the round frame."""
     return Avatar(
-        "inkpurr", scene, 1.35, 256, 38, rim=(0.40, 0.28, 0.62), outline=outline, parts=f"{number}-tail"
+        "inkpurr", scene, 1.35, 256, 38, rim=(0.40, 0.28, 0.62), outline=outline, parts=f"{number}-tail",
+        face=drained,
     )
 
 

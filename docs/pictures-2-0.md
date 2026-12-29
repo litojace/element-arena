@@ -48,14 +48,14 @@ last, on the branch that collects 2.0 with all of main.
 
 A script can't make these again.
 
-| Family                                               | Files                                       | Where it is used                                                           | How it was made                                                                                     | Old         | State                                            |
-| ---------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
-| Loading paintings, `src/art/loading-art`             | 13                                          | The startup curtain                                                        | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py`   | Yes         | `ffa-ember-forge` with the owner; the rest later |
-| Raid splash, `src/art/raid-splash`                   | 7 paintings in 4 cuts, and `somnara-mobile` | The raid hall, a room, the profile, the website's boss cards               | Paintings; cuts by `docs/ui-remodel/tools/boss-art.py` ([raid-boss-splash.md](raid-boss-splash.md)) | Yes         | Stay: they show 2.0                              |
-| **Avatars**, `public/assets/avatars`                 | **77, all of them**                         | Every player's picture                                                     | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                               | Yes         | Counted below                                    |
-| **Sign-up pictures**, `public/assets/welcome`        | 4                                           | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions | Painted                                                                                             | Yes         | With the owner, to paint again                   |
-| **Email banner**, `public/email/hero.jpg`            | 1                                           | The four account emails (`supabase/templates`)                             | Cut from the painting `rest-market`                                                                 | Yes         | Follows that painting                            |
-| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                                           | `welcome-scene.css`, the website's legal pages                             | Painted; a small creature like Voltkit sits with its back to us                                     | Yes, barely | Stays                                            |
+| Family                                               | Files                   | Where it is used                                                            | How it was made                                                                                   | Old         | State                                            |
+| ---------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
+| Loading paintings, `src/art/loading-art`             | 13                      | The startup curtain                                                         | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py` | Yes         | `ffa-ember-forge` with the owner; the rest later |
+| Raid posters, `src/art/raid-splash`                  | 7 posters in 4 pictures | The raid hall, the boss page, a room, the profile, the website's boss cards | From the rigs, by `scripts/boss-posters` ([raid-boss-splash.md](raid-boss-splash.md))             | No          | Done: all seven new                              |
+| **Avatars**, `public/assets/avatars`                 | **77, all of them**     | Every player's picture                                                      | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                             | Yes         | Counted below                                    |
+| **Sign-up pictures**, `public/assets/welcome`        | 4                       | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions  | Painted                                                                                           | Yes         | With the owner, to paint again                   |
+| **Email banner**, `public/email/hero.jpg`            | 1                       | The four account emails (`supabase/templates`)                              | Cut from the painting `rest-market`                                                               | Yes         | Follows that painting                            |
+| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                       | `welcome-scene.css`, the website's legal pages                              | Painted; a small creature like Voltkit sits with its back to us                                   | Yes, barely | Stays                                            |
 
 - **Avatars:** in each of the three styles, 18 are champions and 8 are bosses
   (7 in the third style, where the twins share one): 54 and 23. Players chose
@@ -200,7 +200,7 @@ Named only; nothing deleted.
 
 - `public/assets/fighters/*/selection.svg` (18): the game would load one only
   for a fighter with rendered frames, and all 18 are drawn live.
-- `src/art/raid-splash/<boss>.webp`, the wide cut: the game shows
+- `src/art/raid-splash/<boss>.webp`, the wide picture: the game shows
   `<boss>-lower.webp`. The seven are read only by
   `scripts/boss-redesign/sheets.ts`, and Lumiwick's by Instagram's posts.
 - `docs/loading-art-references`: the pictures for the 7 scenes that were never
@@ -258,8 +258,7 @@ turned their see-through peach gray.
 ## The paintings' package
 
 [pictures-2-0-paintings.md](pictures-2-0-paintings.md): the 13 loading scenes'
-prompts, with references of the 32 skins they show. `docs/raid-splash-references`
-holds the 7 bosses the same way, to compare the splashes and avatars with.
+prompts, with references of the 32 skins they show.
 
 ## Prismell with the mirror ball
 
@@ -271,7 +270,7 @@ its eyes on long stalks, heart sunglasses. Searched on 27 December, on
 | Picture                                                                    | What it needs                                                                                 |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | The game's page, the briefing's and the results' (`boss-redesign/painted`) | Done                                                                                          |
-| Raid splash, `prismatail` in 4 cuts                                        | Done: `scripts/prismell-art/splash.py`, from the rig, in the first painting's room            |
+| Raid poster, `prismatail` in 4 pictures                                    | Done: `scripts/boss-posters`, from the rig                                                    |
 | Avatars 23, 49 and 75                                                      | Done: `scripts/prismell-art/avatars.py`; the ids stay                                         |
 | Website boss card, `img/bosses/prismatail`                                 | Done                                                                                          |
 | Website raid stage, `img/raids/prismatail-fight-*`                         | Done, with its words in the six languages                                                     |
