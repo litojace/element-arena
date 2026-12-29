@@ -1,0 +1,29 @@
+# Throwaway (never merged): paints the Keepers' pictures in CI's Chromium and
+# uploads where they differ from the shipped ones (#2047, shard 16).
+name: Keeper art probe
+on:
+  push:
+    branches: [claude/story-finale-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/ci-playwright-install.sh
+      - run: mkdir -p /tmp/ka && npx playwright test --config tests/visual/playwright.config.ts tests/visual/zz-ka.spec.ts --trace off --reporter=list
+        env:
+          KA_OUT: /tmp/ka
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: keeper-art-probe
+          path: /tmp/ka
+          retention-days: 3
