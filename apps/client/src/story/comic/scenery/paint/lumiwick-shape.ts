@@ -11,11 +11,11 @@ import type { ScenerySet } from "./scene-picture";
 const EMBER = hex("#d9703a");
 const DARK = hex("#5e2414");
 /** How much of the drawing the ember hides. */
-const HIDES = 0.84;
+const HIDES = 0.88;
 
 /** Most of the picture is the dark under it. */
 const SIZE = { w: 560, h: 640 } as const;
-const HIGH = { x: 280, foot: 440, k: 1.85 } as const;
+const HIGH = { x: 280, foot: 350, k: 1.35 } as const;
 
 export const LUMIWICK_SHAPE_SET: ScenerySet = {
   id: "lumiwick-shape",

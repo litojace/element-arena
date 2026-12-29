@@ -24,10 +24,11 @@ LAYERS = {
     "c1": ["vale-far", "vale-mid"],
     "c2": ["shallows-far", "shallows-wide"],
     "c3": ["gardens-far", "gardens-wide"],
-    "c4": ["heights-sky"],
+    "c4": ["heights-sky", "heights-field"],
     "c5": ["promenade-far", "promenade-wide"],
-    "c6": ["peaks-far"],
-    "c7": ["coilworks-sky"],
+    "c6": ["peaks-far", "peaks-mid"],
+    "c7": ["coilworks-sky", "coilworks-street"],
+    "finale": ["roots-hall", "roots-seven-lights"],
 }
 # The piece of hum-sky.webp with stars and no thread of light, and its size
 # on the card (86 by 50 units, up to 4 pixels each).
@@ -59,7 +60,8 @@ def paint(chapter: str, layers: list[str]) -> None:
     far, *nearer = (Image.open(f).convert("RGBA") for f in files)
     scene = far.copy()
     for layer in nearer:
-        scene.alpha_composite(layer)
+        # (Soft light is kept at half the scene's size.)
+        scene.alpha_composite(layer.resize(scene.size, Image.Resampling.BILINEAR))
     save(f"{chapter}-scene", middle(scene, SCENE))
 
 

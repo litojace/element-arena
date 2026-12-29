@@ -1,6 +1,6 @@
 /**
  * The Storm Twins' shape, for the card that says what comes next (chapter
- * 6's last page): the game's own 2.0 drawing of the two
+ * 6's last page): the game's own 2.0 drawings of the two
  * in the gold of a storm's edge, their faces only just there, and the
  * ribbon of charge that holds them together.
  */
@@ -48,12 +48,17 @@ export const STORM_TWINS_SHAPE_SET: ScenerySet = {
       ...SIZE,
       paint(c) {
         ribbon(c);
-        for (const [i, id] of (["fizz", "crackle"] as const).entries())
-          drawKeeper(
-            c,
-            { id, pose: {}, facing: 0 },
-            { x: AT.xs[i], y: AT.cy, scale: AT.k },
-          );
+        // Each turned a little to the other.
+        drawKeeper(
+          c,
+          { id: "fizz", pose: {}, facing: 1 },
+          { x: AT.xs[0], y: AT.cy, scale: AT.k },
+        );
+        drawKeeper(
+          c,
+          { id: "crackle", pose: {}, facing: 7 },
+          { x: AT.xs[1], y: AT.cy, scale: AT.k },
+        );
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;
         const cloud = c.createLinearGradient(0, 40, 0, SIZE.h);

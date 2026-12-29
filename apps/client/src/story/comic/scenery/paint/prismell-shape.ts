@@ -1,7 +1,7 @@
 /**
  * Prismell's shape, for the card that says what comes next (chapter 4's
- * last page): the game's own 2.0 drawing of the boss in its
- * roster gold, its face and its coil only just there.
+ * last page): the game's own 2.0 drawing of the boss in its roster gold, its face
+ * only just there.
  */
 import { drawKeeper } from "../../../stickers/paint/keeper-figure";
 import { css, hex } from "./brush";
@@ -11,7 +11,7 @@ import type { ScenerySet } from "./scene-picture";
 const GOLD = hex("#d8a63a");
 const DARK = hex("#6b431c");
 /** How much of the drawing the gold hides. */
-const HIDES = 0.86;
+const HIDES = 0.9;
 
 const SIZE = { w: 480, h: 484 } as const;
 
@@ -24,7 +24,7 @@ export const PRISMELL_SHAPE_SET: ScenerySet = {
         drawKeeper(
           c,
           { id: "prismatail", pose: {}, facing: 1 },
-          { x: 240, y: 440, scale: 1.92 },
+          { x: 234, y: 438, scale: 2.12 },
         );
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;

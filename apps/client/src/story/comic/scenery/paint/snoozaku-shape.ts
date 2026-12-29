@@ -1,8 +1,8 @@
 /**
  * Snoozaku's shape, for the card that says what comes next (chapter 3's
- * last page): the game's own 2.0 drawing of the boss as
- * one dark, solid figure in its lilac dusk, its face only just there, as
- * Tidelotl's on chapter 1's (tidelotl-shape.ts). Only an Echo is see-through.
+ * last page): the game's own 2.0 drawing of the boss, the moon asleep in its
+ * cloud, as one dark, solid figure in its lilac dusk, its face only just
+ * there, as Tidelotl's on chapter 1's (tidelotl-shape.ts). Only an Echo is see-through.
  */
 import { drawKeeper } from "../../../stickers/paint/keeper-figure";
 import { css, hex } from "./brush";
@@ -24,8 +24,8 @@ export const SNOOZAKU_SHAPE_SET: ScenerySet = {
       paint(c) {
         drawKeeper(
           c,
-          { id: "moon", pose: {}, facing: 1 },
-          { x: SIZE.w / 2 + 14, y: 545, scale: 1.68 },
+          { id: "moon", pose: { expr: "closed" }, facing: 1 },
+          { x: SIZE.w / 2 + 8, y: 536, scale: 1.64 },
         );
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;

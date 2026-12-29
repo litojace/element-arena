@@ -29,7 +29,6 @@ import { SNOOZAKU_A } from "../../../boss-redesign/snoozaku/design-a";
 import {
   snoozakuPlacements,
   snoozakuPose,
-  type SnoozakuCue,
   type SnoozakuPose,
 } from "../../../boss-snoozaku";
 import {
@@ -54,9 +53,10 @@ export interface KeeperPoses {
   grumblecrag: CragmuffPose;
   tidewyrm: LotlPose;
   gloomshade: InkPose;
+  /** The baku of the sticker players own… */
   somnara: SnoozakuPose;
-  /** Snoozaku as 2.0 draws it: the moon stands by the fight's cue, not a pose. */
-  moon: SnoozakuCue;
+  /** …and the moon the raid draws now. */
+  moon: SnoozakuPose;
   prismatail: PrismellPose;
   emberwing: LumiPose;
   /** The Storm Twins, one at a time. */
@@ -97,22 +97,13 @@ const {
   grumblecrag,
   tidewyrm,
   gloomshade,
+  somnara: moon,
   prismatail,
   emberwing,
-  somnara: moon,
   "storm-twins": twins,
 } = BOSSES_2_0;
 /** The sticker players own keeps the Snoozaku it was drawn with. */
 const somnara = SNOOZAKU_A;
-
-/** Snoozaku calm, awake and standing still. */
-const CALM_SNOOZAKU: SnoozakuCue = {
-  ...CALM,
-  time: 0,
-  nightmareAge: 99,
-  stride: 0,
-  speed: 0,
-};
 
 const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   place(pose, facing) {
@@ -129,6 +120,14 @@ const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   },
   pieces: twins.pieces,
 });
+
+const SNOOZAKU_CALM = {
+  ...CALM,
+  time: 0,
+  nightmareAge: 99,
+  stride: 0,
+  speed: 0,
+};
 
 /** From straight in front none of Cragmuff's horns is behind his head: the fight finds no piece there either. */
 const NO_HORN = /^hornsB_0(_|$)/;
@@ -209,8 +208,8 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   },
   somnara: {
     place(pose, facing) {
-      const rest = snoozakuPose(CALM_SNOOZAKU);
-      somnara.build.temper?.settle(rest, CALM_SNOOZAKU);
+      const rest = snoozakuPose(SNOOZAKU_CALM);
+      somnara.build.temper?.settle(rest, SNOOZAKU_CALM);
       const { images, glows } = snoozakuPlacements(
         { ...rest, ...pose },
         facing,
@@ -224,15 +223,12 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
     pieces: somnara.pieces,
   },
   moon: {
-    place(cue, facing) {
+    place(pose, facing) {
       if (!moon.stand)
-        throw new Error(
-          `keeper-figure: Snoozaku's design "${moon.name}" has no stand of its own`,
+        throw Error(
+          `the raid's Snoozaku (${moon.name}) has no body of its own`,
         );
-      const { images, glows } = moon.stand(
-        { ...CALM_SNOOZAKU, ...cue },
-        facing,
-      );
+      const { images, glows } = moon.stand(SNOOZAKU_CALM, facing, pose);
       return [...images, ...glows];
     },
     pieces: moon.pieces,
