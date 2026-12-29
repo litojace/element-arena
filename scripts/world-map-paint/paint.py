@@ -123,8 +123,10 @@ def waves(img):
             body = thick * np.sin(np.pi * t) ** 0.6
             line = np.stack([cx + (t - 0.5) * w, swell], 1)
             shape = np.round(np.concatenate([line, (line + np.stack([0 * t, body], 1))[::-1]]) * 16).astype(np.int32)
-            cv2.fillPoly(white, [shape], float(r.uniform(0.35, 0.62)), cv2.LINE_AA, 4)
-            cv2.fillPoly(dark, [shape + np.int32([0, round(2.6 * size * 16)])], 0.26, cv2.LINE_AA, 4)
+            cv2.fillPoly(white, [shape], float(r.uniform(0.42, 0.72)), cv2.LINE_8, 4)
+            cv2.fillPoly(dark, [shape + np.int32([0, round(2.6 * size * 16)])], 0.26, cv2.LINE_8, 4)
+    # OpenCV smooths no edge on a float picture: soften the stairs ourselves.
+    white, dark = blur(white, 0.62 * K), blur(dark, 0.8 * K)
     img = mix(img, np.broadcast_to(hx("#1f6f9c"), img.shape), dark * (1 - np.minimum(white * 2, 1)) * sea)
     return mix(img, np.ones(3, F), white * sea)
 

@@ -78,5 +78,5 @@ node scripts/world-map-paint/inputs.mjs                 # once you have looked
 ```
 
 `tests/unit/world-map-paint.test.ts` fails when a script has changed since
-its pictures were painted; `tests/visual/story-map.spec.ts` checks the
-screen.
+its pictures were painted; `tests/visual/story-world.spec.ts` checks the
+painting, `tests/visual/story-map.spec.ts` the screen around it.

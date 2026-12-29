@@ -10,14 +10,27 @@ import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { snap } from "./helpers";
 import { openStoryMap } from "./story-trail-open";
 
-/** The first `open` chapters out, nothing played yet. */
-const stateWith = (open: number) =>
-  buildStoryState(
-    { stages: [], claims: [] },
+/** The first `open` chapters out, each before the last of them won. */
+function stateWith(open: number) {
+  const won = STORY_CHAPTERS.filter((c) => c.order < open).flatMap((c) =>
+    c.stages.map((stage) => stage.id),
+  );
+  return buildStoryState(
+    {
+      stages: won.map((id) => ({
+        id,
+        stars: 7,
+        encore: false,
+        bestSeconds: 90,
+        clears: 1,
+      })),
+      claims: won.map((id) => `stage:${id}`),
+    },
     STORY_CHAPTERS.map((c) => ({ chapter: c.id, released: c.order <= open })),
     STORY_CONTENT,
     STORY_CHAPTERS,
   );
+}
 
 /** Every picture of the painting that didn't load. */
 const missing = (page: Page) =>

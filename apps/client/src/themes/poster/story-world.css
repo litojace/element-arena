@@ -235,6 +235,11 @@
 :root[data-ui="poster"] .ww-core .wm-region .wm-count {
   text-shadow: var(--bare-word-halo);
 }
+/* A gold star on bright sand needs its own ink rim. */
+:root[data-ui="poster"] .is-world .wm-count svg {
+  overflow: visible;
+  filter: var(--bare-icon-edge);
+}
 :root[data-ui="poster"] .ww-core .wm-region.is-picked .wm-name {
   margin-top: 0;
   background: var(--paper);
@@ -243,6 +248,11 @@
 :root[data-ui="poster"] .wm-map.is-world .wm-total {
   left: 0;
   bottom: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-halo);
 }
 
 /* A phone held sideways: the core reaches up beside the masthead. */

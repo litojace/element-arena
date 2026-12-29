@@ -31,10 +31,10 @@ const STATE = buildStoryState(
 );
 const TAG = process.env.SHOT_TAG!;
 const LANG = (process.env.SHOT_LANG ?? "en") as any;
-for (const [w, h, phone] of [
-  [852, 393, true],
-  [1650, 1050, false],
-] as const)
+const SIZES = (process.env.SHOT_SIZES ?? "852x393,1650x1050")
+  .split(",")
+  .map((s) => s.split("x").map(Number));
+for (const [w, h, phone] of SIZES.map(([w, h]) => [w, h, h < 500] as const))
   test(`${w}`, async ({ browser }) => {
     test.setTimeout(180000);
     const page = await browser.newPage({
@@ -44,7 +44,7 @@ for (const [w, h, phone] of [
       deviceScaleFactor: phone ? 3 : 1,
     });
     await openStoryMap(page, LANG, STATE, {
-      inset: phone ? ISLAND : undefined,
+      inset: w === 852 ? ISLAND : undefined,
     });
     await settle(page);
     await page.waitForTimeout(1500);

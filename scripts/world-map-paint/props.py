@@ -638,7 +638,7 @@ def ship():
         tube([v[i * 4 + sg] for i in range(K)], 0.025, trim)
     box((-0.68, 0, 0.5), (0.4, 0.34, 0.22), wood)
     for x, h, w in ((0.3, 1.35, 0.62), (-0.32, 1.6, 0.74)):
-        tube([(x, 0, 0.2), (x, 0, h)], 0.022, mat("pole", "#6b4a34"))
+        tube([(x, 0, 0.2), (x, 0, h + 0.1)], 0.022, mat("pole", "#6b4a34"))
         for z0, z1, k in ((0.5, h * 0.62, 1.0), (h * 0.66, h * 0.93, 0.72)):
             n, q = 6, []  # braced to the wind, so they show from the side too
             for z, s in ((z0, 1.0), ((z0 + z1) / 2, 0.96), (z1, 0.86)):
@@ -646,7 +646,7 @@ def ship():
                     belly, reach = 0.14 * math.sin(math.pi * i / n) * (1 if z != z1 else 0.5), (i / n - 0.5) * w * k * s
                     q.append((x + belly * math.cos(0.8) + reach * math.sin(0.8), belly * -math.sin(0.8) + reach * math.cos(0.8), z))
             solid(q, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(2) for i in range(n)], sail, True)
-        solid([(x, 0, h), (x, 0, h - 0.12), (x + 0.24, 0, h - 0.06)], [(0, 1, 2), (2, 1, 0)], mat("flag0", "#e8b63a"))
+        solid([(x, 0, h + 0.1), (x, 0, h - 0.12), (x + 0.4, 0, h - 0.01)], [(0, 1, 2)], mat("flag0", "#e8b63a"))
 
 
 def open_sea(st):
@@ -660,7 +660,7 @@ def open_sea(st):
     x, y, r = ISLETS[2]
     stamp(lighthouse(st.lit), x + 0.05, y + 0.1, 0.22 * r, 1.5)
     boat = made(ship)
-    stamp(boat, 17.8, 1.4, 0, 1.15, 0.5)
+    stamp(boat, 17.8, 1.4, 0, 1.15, -0.28)
     stamp(boat, -12.8, 6.0, 0, 0.8, -0.35)
 
 
