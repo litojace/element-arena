@@ -191,6 +191,17 @@ decides, merges and coordinates on its own, without waiting to be asked:
   ("🟣 FABLE HIGH · <task>"), and keeps that prefix when it renames
   itself, so the owner spots it.
 
+- **A session's title says what it is doing now** (owner, 29 Dec: "từ giờ
+  tự động đổi tên session nhé"). Without being asked, a session renames
+  itself with `set_session_title` when its task or state changes, and the
+  coordinator corrects any title that has gone stale at its check-ins. In
+  Vietnamese, short, the state first, then the task, with its PR or issue
+  number: ĐANG LÀM (working), CHỜ BẠN DUYỆT or CHỜ BẠN THỬ (the owner must
+  answer), ĐÃ HẸN GIỜ (scheduled), CHỜ LƯỢT (waiting for its turn), CHỜ
+  2.0, HOÃN or TẠM DỪNG (parked), XONG (done), ĐANG RẢNH (free). The 🟣
+  and 🔴 prefixes stay in front: "🟣 OPUS HIGH · CHỜ LƯỢT GỘP · Đòn kết
+  liễu theo boss (#1667)".
+
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
