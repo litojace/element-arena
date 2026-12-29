@@ -23,10 +23,10 @@ the 15 players earn and the Founder pack's are a drawing each, in
 | Nebula          | Mythical | A spiral galaxy with two arms of cloud, star dust, a ringed planet and a blue moon                           | `nebula.ts`          |
 | Northern lights | Mythical | A floe of clear ice with one unbroken curtain of green and violet light standing round it                    | `northern-lights.ts` |
 
-## The 15 players earn
+## The 16 players earn
 
-From a raid's flawless clear, a level of the Journey, a season or the end of
-the story (`raid.ts`, `journey.ts`). Each belongs to its set without repeating what its
+From a raid's flawless clear, a level of the Journey, a season, the end of the
+story or floor 40 of the Spire (`raid.ts`, `journey.ts`, `spire-items.ts`). Each belongs to its set without repeating what its
 entrance, finale or frame already shows.
 
 | Aura            | From        | Rarity    | What it is                                                                                             | File               |
@@ -46,6 +46,7 @@ entrance, finale or frame already shows.
 | Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                               | `season-tide.ts`   |
 | Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                            | `season-astral.ts` |
 | Eighth Note     | The finale  | Mythical  | Two young roots twined in a loose wreath, seven buds singing up the scale, a great leafy note in front | `eighth-note.ts`   |
+| Rooftop         | The Spire   | Epic      | The round top of a tower: battlements, a violet pennant, a little blue bird asleep, small clouds below | `rooftop.ts`       |
 
 ## The Founder pack's
 

@@ -60,7 +60,7 @@ Three or four fighters, last one standing takes the round. Or Roulette: a random
 <td valign="top">
 <img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Heart exposed: unleash your ultimates!' at the top.">
 <br><b>The Spire</b><br>
-A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and an Ascendant raid boss at the top. The first four floors are open to everyone, and every climb gets one second try.
+A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and an Ascendant raid boss at the top. The first four floors are open to everyone, and every climb gets one second try. Every tenth floor gives a prize nobody can buy, from a stone stairwell frame on floor 10 to a seven-story lighthouse behind your win on floor 70.
 </td>
 </tr>
 <tr>

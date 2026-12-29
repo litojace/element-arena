@@ -60,6 +60,19 @@ to. One stays hidden and is not given until its art is in: draw it, set
 migration also gives it to everyone already past its floor.
 `nextSpirePrize(highestFloor)` answers which one comes next.
 
+All seven are out. They share the tower on the Spire's poster (cream and
+violet stone, gold rails, lit windows, clouds below) and grow with the climb:
+
+| Floor | Prize                            | Rarity    | Drawn in                                           |
+| ----- | -------------------------------- | --------- | -------------------------------------------------- |
+| 10    | Stairwell frame                  | Rare      | `scripts/spire-frames/stairwell.mjs`               |
+| 20    | Tiny Climber, for all three pets | Epic      | `apps/client/src/pets/tiny-climber.ts`             |
+| 30    | Going Up entrance                | Epic      | `apps/client/src/skins/signature/going-up.ts`      |
+| 40    | Rooftop aura                     | Epic      | `apps/client/src/skins/auras/rooftop.ts`           |
+| 50    | Guard of Honor victory           | Legendary | `skins/signature/honor-guard.ts`, `honor-armor.ts` |
+| 60    | Top Floor frame                  | Legendary | `scripts/spire-frames/top-floor.mjs`               |
+| 70    | The Summit victory               | Mythical  | `skins/signature/summit.ts`, `lighthouse.ts`       |
+
 ## A set of floors with its own rule
 
 `packages/shared/src/spire-floor-set.ts` describes a short list of floors

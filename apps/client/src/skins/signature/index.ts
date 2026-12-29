@@ -45,6 +45,7 @@ import { STAR_TRAIL } from "./star-trail";
 import { STAR_TUNNEL } from "./star-tunnel";
 import { STAR_WHEEL } from "./star-wheel";
 import { STONE_HAND } from "./stone-hand";
+import { SUMMIT } from "./summit";
 import { SUPERNOVA } from "./supernova";
 import { SWEET_DREAMS } from "./sweet-dreams";
 import { THREE_FALLS } from "./three-falls";
@@ -119,4 +120,5 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "candy-victory": CAKE,
   "seaside-victory": SEA_SUNSET,
   "spire-honor-guard-victory": HONOR_GUARD,
+  "spire-summit-victory": SUMMIT,
 };

@@ -321,6 +321,9 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                          |
 | High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them         |
 | Octave (`octave-entrance`)                       | entrance | eight stumps rise like stairs, a seed hops up them and sprouts into a note                       |
+| Going Up (`spire-going-up-entrance`)             | entrance | a brass cage lift comes up on its cable, dings and folds its gate open                           |
+| Guard of Honor (`spire-honor-guard-victory`)     | victory  | three pairs of empty armor salute along a runner; one helmet falls off                           |
+| The Summit (`spire-summit-victory`)              | victory  | an evening sky over clouds; a seven-story lighthouse lights up and turns its beam                |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                               |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor        |
 | Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a column of molten fire melts it, a drake winding up it |
