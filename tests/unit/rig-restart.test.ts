@@ -37,6 +37,10 @@ class Image {
     this.scaleY = y;
     return this;
   }
+  frame = { source: { resolution: 1 } };
+  setFlipX() {
+    return this;
+  }
   setTexture(key: string) {
     this.texture.key = key;
     return this;

@@ -54,6 +54,8 @@ const REST: Record<Chapter, [MoonEyes, MoonMouth]> = {
   2: ["peek", "pout"],
   3: ["furious", "grump"],
 };
+/** From this much of a nap on, its eyes are shut. */
+export const ASLEEP = 0.5;
 /** Now and then, a bad dream: every so many seconds, for this long. */
 const BAD_DREAM = { every: 9, lasts: 3.2 };
 /** How far it lies on its side when beaten. */
@@ -143,6 +145,7 @@ export function moonStance(c: SnoozakuCue & { gilded?: boolean }): MoonStance {
     S.wide += 0.04 * c.hurt;
   }
   if (c.dead) beaten(S, c);
+  else if (c.nap) napping(S, c.nap);
   return S;
 }
 
@@ -225,6 +228,18 @@ function following(S: MoonStance, c: SnoozakuCue) {
     S.lit = Math.max(S.lit, k);
     S.lamp += 0.4 * Math.sin(c.time * 9) * k;
   }
+}
+/** Sung back to sleep, whatever its temper was: its dreams settle in the net. */
+function napping(S: MoonStance, nap: number) {
+  if (nap >= ASLEEP) {
+    S.eyes = "asleep";
+    S.mouth = "smile";
+    S.cap.way = "hanging";
+  }
+  S.cap.slip = 0;
+  S.snores = nap;
+  S.stir = lerp(S.stir, 1, nap);
+  S.loose = lerp(S.loose, 0, nap);
 }
 /** It rolls onto its side in the cloud, and the dreams go home. */
 function beaten(S: MoonStance, c: SnoozakuCue) {

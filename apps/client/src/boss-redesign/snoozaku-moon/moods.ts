@@ -20,6 +20,8 @@ export interface EyeSet {
 const both = (eye: Eye): [Eye, Eye] => [eye, eye];
 export const EYES = {
   asleep: { eyes: both("asleep") },
+  /** Up for the evening, in a story comic: open, calm, heavy with sleep. */
+  awake: { eyes: both({ lid: 0.26, tilt: 0.04, lower: 0.04, pupil: 0.84 }) },
   /** A bad dream: asleep, and frowning at it. */
   troubled: { eyes: both("asleep"), brow: { down: 9, up: 3 } },
   /** One eye open, to see who it is. */

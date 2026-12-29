@@ -259,6 +259,7 @@ export const COILWORKS_CUES = {
   // One note, from two throats, together: the chapter's moment.
   twoThroats: {
     recording: "story-two-throats",
+    clear: 2800,
     recipe: recipe(
       -5,
       ring(0, 987.77, 0.2, 1.6),
@@ -269,6 +270,7 @@ export const COILWORKS_CUES = {
   // The answer: a very small voice tries the next note, as loud as it can.
   answer: {
     recording: "story-answer",
+    clear: 2200,
     recipe: recipe(
       -12,
       hold("triangle", 440, 508, 0.6, 0.18),
@@ -279,6 +281,7 @@ export const COILWORKS_CUES = {
   // Its end, arriving thin over the Ring; and from the dark, on the map.
   answerFar: {
     recording: "story-answer-far",
+    clear: 1300,
     recipe: recipe(-20, hold("triangle", 513, 511, 0.9, 0.2)),
   },
 } satisfies Record<string, CueSpec>;
