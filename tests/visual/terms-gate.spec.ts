@@ -103,6 +103,19 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
           );
         for (const room of rooms)
           expect(room, `${at} room beside the words`).toBeGreaterThanOrEqual(7);
+        // The two pages: one height, with air above and below a name on two
+        // lines (Vietnamese, Spanish, Japanese on a small phone). The label's
+        // box is trimmed to its letters: marks and underline use this air too.
+        const pages = await card.locator(".terms-page").evaluateAll((all) =>
+          all.map((link) => {
+            const height = link.getBoundingClientRect().height;
+            const words = link.querySelector("span")!.getBoundingClientRect();
+            return { height, air: height - words.height };
+          }),
+        );
+        expect(pages[0]!.height, `${at} one height`).toBe(pages[1]!.height);
+        for (const { air } of pages)
+          expect(air, `${at} air round the name`).toBeGreaterThanOrEqual(20);
         await check("panel");
         // The delete form at its fullest, and back.
         await card.locator("[data-gate-delete]").click();

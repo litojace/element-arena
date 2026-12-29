@@ -42,5 +42,7 @@ Only once the owner has read and approved both full pages. In one pull request:
 
 **To turn it off again,** set `TERMS_VERSION` to `null` and take the page away.
 
-**The legal name never goes in this repository,** which is public. See the
-choices in the pull request that added this page, and settle one before step 1.
+**The legal name never goes in this repository,** which is public. It stands on
+the published pages (owner, 27 Dec) and is put in when the site is built, from a
+setting the owner types into Render. The pull request that publishes the page
+brings that build step.

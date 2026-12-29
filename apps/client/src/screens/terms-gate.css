@@ -28,9 +28,11 @@
 }
 :root[data-ui="poster"] .terms-page {
   justify-content: center;
+  /* A long name takes two lines, never "…", and the button grows with it
+     (the kit's height is fixed); its neighbor in the row grows too. */
+  height: auto;
   min-height: 44px;
-  padding: 2px 6px 5px;
-  /* A long name takes two lines, never "…". */
+  padding: 10px 6px 12px;
   white-space: normal;
   /* The first line's underline clears the marks below it (SỬ, RIÊNG). */
   line-height: 1.5;
