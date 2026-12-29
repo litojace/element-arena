@@ -99,7 +99,7 @@ def brows():
     """Short dark locks over the eyes: they say what he feels."""
     out = []
     for s in (1, -1):
-        a, n = _on(shape.head, fur.mirrored((0.082, -0.25, 1.152), s))
-        b, _ = _on(shape.head, fur.mirrored((0.2, -0.2, 1.168), s))
+        a, n = _on(shape.head, fur.mirrored((0.08, -0.25, 1.14), s))
+        b, _ = _on(shape.head, fur.mirrored((0.2, -0.2, 1.182), s))
         out.append(fur.lock(a + n * 0.016, b + n * 0.016, n, 0.02, 0.012, 0.1, 0.2 * s, MARK, blunt=0.42, rows=11, seg=8))
     return fur.gather("brows", out)

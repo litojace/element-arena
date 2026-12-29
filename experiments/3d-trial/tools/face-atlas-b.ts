@@ -5,18 +5,24 @@ import { writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const LASH = "#3b1f14";
-const WHITE = "M-80 6C-78 -34 -44 -66 2 -66C46 -66 76 -40 80 -6C82 34 50 80 4 82C-44 84 -78 48 -80 6Z";
+const WHITE =
+  "M-80 6C-78 -34 -44 -66 2 -66C46 -66 76 -40 80 -6C82 34 50 80 4 82C-44 84 -78 48 -80 6Z";
 // The upper lash: thin at the nose, heavy over the pupil, a short flick outside.
-const UPPER = "M-88 14C-88 -30 -52 -72 4 -80C48 -86 76 -70 90 -44L98 -52L92 -14C90 -22 86 -26 80 -28C66 -48 42 -56 4 -54C-40 -50 -72 -28 -88 14Z";
+const UPPER =
+  "M-88 14C-88 -30 -52 -72 4 -80C48 -86 76 -70 90 -44L98 -52L92 -14C90 -22 86 -26 80 -28C66 -48 42 -56 4 -54C-40 -50 -72 -28 -88 14Z";
 const LOWER = "M-60 62Q-6 100 58 60Q8 88 -60 62Z";
 const FOLD = "M-54 -76Q-10 -101 46 -95";
 
 /** One open eye; side 1 is his right as we see it on our right. The light stays on one side for both. */
-function eye(side: 1 | -1, o: { iris?: [string, string, string]; pupil?: string; glow?: boolean } = {}) {
+function eye(
+  side: 1 | -1,
+  o: { iris?: [string, string, string]; pupil?: string; glow?: boolean } = {},
+) {
   const [top, mid, low] = o.iris ?? ["#0b3f5e", "#1d9dc4", "#86f4ff"];
   const id = `${side > 0 ? "r" : "l"}${o.glow ? "g" : ""}`;
   const rays = Array.from({ length: 22 }, (_, i) => {
-    const a = Math.PI * (0.06 + (0.88 * i) / 21), long = i % 2 ? 47 : 41;
+    const a = Math.PI * (0.06 + (0.88 * i) / 21),
+      long = i % 2 ? 47 : 41;
     return `<path d="M${Math.cos(a) * 27} ${10 + Math.sin(a) * 33}L${Math.cos(a) * long} ${10 + Math.sin(a) * long * 1.16}" stroke="#d6fcff" stroke-width="${i % 3 ? 1.6 : 2.6}" opacity=".5"/>`;
   }).join("");
   return `<defs>
@@ -37,20 +43,31 @@ function eye(side: 1 | -1, o: { iris?: [string, string, string]; pupil?: string;
   <ellipse cx="${-6 * side - 22}" cy="-25" rx="17" ry="20" fill="#fff" transform="rotate(-14 ${-6 * side - 22} -25)"/>
   <circle cx="${-6 * side + 23}" cy="33" r="8.5" fill="#fff"/><circle cx="${-6 * side + 5}" cy="-37" r="5" fill="#fff" opacity=".9"/>`;
 }
-const line = (d: string, w = 13) => `<path d="${d}" fill="none" stroke="${LASH}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const flip = (side: number, inner: string) => `<g transform="scale(${side} 1)">${inner}</g>`;
+const line = (d: string, w = 13) =>
+  `<path d="${d}" fill="none" stroke="${LASH}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const flip = (side: number, inner: string) =>
+  `<g transform="scale(${side} 1)">${inner}</g>`;
 const eyes = (side: 1 | -1) => [
   eye(side),
   flip(side, line("M-70 26Q-40 -36 6 -36Q52 -36 76 14M76 14L88 4", 15)), // happy
   flip(side, line("M62 -44L-34 6L58 46", 14)), // hurt
-  eye(side, { iris: ["#1489b8", "#52e6ff", "#f2ffff"], pupil: "#d9fdff", glow: true }), // charged
+  eye(side, {
+    iris: ["#1489b8", "#52e6ff", "#f2ffff"],
+    pupil: "#d9fdff",
+    glow: true,
+  }), // charged
 ];
 const LIP = "#5b2a20";
 // The line under the nose, then the open mouth, a little higher on one side: cheeky.
 const philtrum = `<path d="M0 -92V-58" stroke="${LIP}" stroke-width="7" stroke-linecap="round"/>`;
-const cavity = (d: string, tongue: string, id: string) => `<clipPath id="m${id}"><path d="${d}"/></clipPath>
+const cavity = (
+  d: string,
+  tongue: string,
+  id: string,
+) => `<clipPath id="m${id}"><path d="${d}"/></clipPath>
   <path d="${d}" fill="#6b1f2c"/><g clip-path="url(#m${id})">${tongue}</g><path d="${d}" fill="none" stroke="${LIP}" stroke-width="7" stroke-linejoin="round"/>`;
-const tongue = (y: number) => `<ellipse cx="4" cy="${y}" rx="34" ry="22" fill="#ff8c93"/><path d="M4 ${y - 14}V${y + 2}" stroke="#e0636f" stroke-width="5" stroke-linecap="round"/>`;
+const tongue = (y: number) =>
+  `<ellipse cx="4" cy="${y}" rx="34" ry="22" fill="#ff8c93"/><path d="M4 ${y - 14}V${y + 2}" stroke="#e0636f" stroke-width="5" stroke-linecap="round"/>`;
 const MOUTHS = [
   `${philtrum}${line("M-68 -56Q-36 -34 0 -58Q38 -30 74 -66", 7).replace(LASH, LIP)}${cavity("M-32 -44Q0 -52 38 -45Q34 6 4 8Q-26 6 -32 -44Z", tongue(-4), "a")}`,
   `${philtrum}${line("M-62 -60Q-34 -44 0 -60Q36 -42 66 -62", 7).replace(LASH, LIP)}${cavity("M-46 -50Q0 -60 50 -51Q52 52 4 56Q-44 52 -46 -50Z", tongue(36), "b")}`, // a shout
@@ -58,10 +75,20 @@ const MOUTHS = [
   `${philtrum}${line("M-40 -56Q-20 -48 0 -58Q22 -46 42 -58", 7).replace(LASH, LIP)}${cavity("M-20 -26Q-20 -46 2 -46Q24 -46 24 -24Q24 0 2 0Q-20 0 -20 -26Z", "", "d")}`, // oh
 ];
 const html = [...eyes(1), ...eyes(-1), ...MOUTHS]
-  .map((m) => `<svg viewBox="-104 -104 208 208" width="256" height="256" style="display:block;overflow:hidden">${m}</svg>`)
+  .map(
+    (m) =>
+      `<svg viewBox="-104 -104 208 208" width="256" height="256" style="display:block;overflow:hidden">${m}</svg>`,
+  )
   .join("");
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? "/opt/pw-browsers/chromium" });
+const browser = await chromium.launch({
+  executablePath: process.env.PW_CHROMIUM ?? "/opt/pw-browsers/chromium",
+});
 const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-await page.setContent(`<body style="margin:0;background:transparent"><div style="display:grid;grid-template-columns:repeat(4,256px)">${html}</div>`);
-writeFileSync(new URL("../page/assets/voltkit_b-face.png", import.meta.url), await page.screenshot({ omitBackground: true }));
+await page.setContent(
+  `<body style="margin:0;background:transparent"><div style="display:grid;grid-template-columns:repeat(4,256px)">${html}</div>`,
+);
+writeFileSync(
+  new URL("../page/assets/voltkit_b-face.png", import.meta.url),
+  await page.screenshot({ omitBackground: true }),
+);
 await browser.close();

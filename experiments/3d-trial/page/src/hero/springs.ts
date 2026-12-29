@@ -2,7 +2,14 @@ import * as THREE from "three";
 import type { HeroModel } from "./model";
 
 /** A bone that swings: its name, where it points at rest, stiffness, damping, give, and the most it turns (radians). */
-export type Swing = [bone: string, tip: [number, number, number], stiff: number, damp: number, give: number, most: number];
+export type Swing = [
+  bone: string,
+  tip: [number, number, number],
+  stiff: number,
+  damp: number,
+  give: number,
+  most: number,
+];
 
 interface Soft {
   bone: THREE.Bone;
@@ -24,17 +31,31 @@ export class Springs {
   private push = new THREE.Vector3();
   private fresh = true;
 
-  constructor(private model: HeroModel, swings: Swing[]) {
+  constructor(
+    private model: HeroModel,
+    swings: Swing[],
+  ) {
     this.parts = swings.map(([name, tip, stiff, damp, give, most]) => {
       const bone = model.bones.get(name);
       if (!bone) throw new Error(`springs: no bone ${name}`);
-      return { bone, tip: new THREE.Vector3(...tip).normalize(), stiff, damp, give, most, turn: new THREE.Vector3(), spin: new THREE.Vector3() };
+      return {
+        bone,
+        tip: new THREE.Vector3(...tip).normalize(),
+        stiff,
+        damp,
+        give,
+        most,
+        turn: new THREE.Vector3(),
+        spin: new THREE.Vector3(),
+      };
     });
   }
 
   /** After the clips have posed the bones. heading: which way he faces, in radians. */
   update(dt: number, heading: number, twist: number) {
-    const chest = this.model.bones.get("chest")!.getWorldPosition(new THREE.Vector3());
+    const chest = this.model.bones
+      .get("chest")!
+      .getWorldPosition(new THREE.Vector3());
     if (this.fresh) this.last.copy(chest);
     this.fresh = false;
     const now = chest.clone().sub(this.last).divideScalar(dt),
@@ -53,12 +74,18 @@ export class Springs {
       torque.crossVectors(p.tip, f).multiplyScalar(p.give);
       torque.z -= twist * 16 * p.give * Math.abs(p.tip.y);
       for (let i = 0; i < steps; i++) {
-        p.spin.addScaledVector(torque, h).addScaledVector(p.turn, -p.stiff * h).multiplyScalar(Math.exp(-p.damp * h));
+        p.spin
+          .addScaledVector(torque, h)
+          .addScaledVector(p.turn, -p.stiff * h)
+          .multiplyScalar(Math.exp(-p.damp * h));
         p.turn.addScaledVector(p.spin, h);
       }
       p.turn.clampLength(0, p.most);
       const a = p.turn.length();
-      if (a > 0.0005) p.bone.quaternion.premultiply(q.setFromAxisAngle(torque.copy(p.turn).divideScalar(a), a));
+      if (a > 0.0005)
+        p.bone.quaternion.premultiply(
+          q.setFromAxisAngle(torque.copy(p.turn).divideScalar(a), a),
+        );
     }
   }
 }

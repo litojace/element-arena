@@ -23,7 +23,8 @@ const EARS_AND_TAIL: Swing[] = [
   ["tail5", [0, 0, 1], 80, 7, 0.46, 0.5],
 ];
 
-const linear = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
+const linear = (r: number, g: number, b: number) =>
+  new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
 
 export const LOOKS = {
   /** The 2D drawing turned solid. */
@@ -32,7 +33,12 @@ export const LOOKS = {
     cel: false,
     rim: 0.62,
     ink: { width: 0.0017, tint: linear(0.2, 0.14, 0.12) },
-    face: { rows: 2, lid: [linear(1, 0.6, 0.1), linear(1, 0.68, 0.16)], line: linear(0.127, 0.056, 0.011), cel: false },
+    face: {
+      rows: 2,
+      lid: [linear(1, 0.6, 0.1), linear(1, 0.68, 0.16)],
+      line: linear(0.127, 0.056, 0.011),
+      cel: false,
+    },
     swings: [
       ...EARS_AND_TAIL,
       ["scarf", [0.1, -0.35, -0.95], 90, 7, 0.75, 0.9],
@@ -46,7 +52,12 @@ export const LOOKS = {
     cel: true,
     rim: 0.5,
     ink: { width: 0.00115, tint: linear(0.42, 0.2, 0.16) },
-    face: { rows: 3, lid: [linear(1, 0.66, 0.17), linear(1, 0.74, 0.25)], line: linear(0.07, 0.025, 0.012), cel: true },
+    face: {
+      rows: 3,
+      lid: [linear(1, 0.66, 0.17), linear(1, 0.74, 0.25)],
+      line: linear(0.07, 0.025, 0.012),
+      cel: true,
+    },
     swings: [
       ...EARS_AND_TAIL,
       ["scarf", [0.1, 0.35, -0.95], 60, 6, 0.8, 1.2],

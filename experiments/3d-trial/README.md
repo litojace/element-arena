@@ -19,26 +19,38 @@ The models are made by Python in Blender (`bpy` 5.3.1, numpy, scikit-image,
 Pillow), run inside `blender/`:
 
 ```bash
-python build_voltkit.py 2048        # out/voltkit.{glb,webp}, about 30 s
+python build_voltkit.py voltkit_b   # out/voltkit_b.{glb,webp}, version B, about 35 s
+python build_voltkit.py voltkit     # out/voltkit.{glb,webp}, version A, about 30 s
+python -m voltkit_b.check           # measures B's limbs and feet in every clip
 python build_marsh.py 2048          # out/marsh.{glb,webp}, about 35 s
 python -m marsh.ground 2048         # out/ground.webp, out/land.bin, about 20 s
 ```
 
-`voltkit-face.png` and the attack icons come from the game's own drawings:
-`tools/face-atlas.ts`, `tools/skill-icons.ts`.
+`voltkit-face.png` and the attack icons come from the game's own drawings
+(`tools/face-atlas.ts`, `tools/skill-icons.ts`); version B's face is drawn for
+him by `tools/face-atlas-b.ts`.
+
+## Two Voltkits
+
+Version A is the 2D drawing turned solid. Version B is his own design in 3D: a
+small animal about two and a half heads tall, with a neck, forearms, haunches
+and hocks, a real muzzle, and anime eyes and light. The page shows B, or A with
+`?hero=a`. `out/voltkit-2d-a-b.png` puts them side by side
+(`node tools/sheet.mjs`). B plays A's clips through its own arms and legs; only
+its stride is its own (`blender/voltkit_b/clips.py`).
 
 ## What is where
 
-| Folder             | Job                                                               |
-| ------------------ | ----------------------------------------------------------------- |
-| `blender/kit/`     | sculpting (distance fields), meshes and UVs, painting, export     |
-| `blender/voltkit/` | his shape, paint, bones and clips                                 |
-| `blender/marsh/`   | the court's pieces, and the ground                                |
-| `page/src/hero/`   | playing his clips, face, and the lag of ears, scarf, wings, tail  |
-| `page/src/world/`  | terrain, grass, water, plants, light; `layout.json` places it all |
-| `page/src/combat/` | attacks, lightning, sparks, the dummies                           |
-| `page/src/render/` | toon shading, ink line, bloom and grading, graphics levels        |
-| `page/src/hud/`    | controls and marks in the game's Poster look                      |
+| Folder                           | Job                                                               |
+| -------------------------------- | ----------------------------------------------------------------- |
+| `blender/kit/`                   | sculpting (distance fields), meshes and UVs, painting, export     |
+| `blender/voltkit/`, `voltkit_b/` | each version's shape, paint, bones and clips                      |
+| `blender/marsh/`                 | the court's pieces, and the ground                                |
+| `page/src/hero/`                 | playing his clips, face, and the lag of ears, scarf, wings, tail  |
+| `page/src/world/`                | terrain, grass, water, plants, light; `layout.json` places it all |
+| `page/src/combat/`               | attacks, lightning, sparks, the dummies                           |
+| `page/src/render/`               | toon shading, ink line, bloom and grading, graphics levels        |
+| `page/src/hud/`                  | controls and marks in the game's Poster look                      |
 
 `world/layout.json` is read by both Python and the page, so what is painted
 and what stands there agree. Models and land travel as JSON (`build.mjs`

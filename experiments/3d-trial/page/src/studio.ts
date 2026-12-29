@@ -40,6 +40,7 @@ Object.assign(window, {
       mixer.setTime(at);
     }
     hero.face.show(o.eyes ?? "open", o.mouth ?? "smile");
+    hero.face.update(1); // settled
     const [yaw, pitch] = VIEWS[view]!.map((d) => (d * Math.PI) / 180) as [number, number];
     const cam = new THREE.PerspectiveCamera(20 / (o.zoom ?? 1), 1, 0.1, 50);
     const mid = new THREE.Vector3(0, o.y ?? 0.78, 0);

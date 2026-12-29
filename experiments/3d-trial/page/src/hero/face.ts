@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { toonMaterial } from "../render/toon";
+import type { Brows } from "./brows";
 
 export const EYES = { open: 0, happy: 1, hurt: 2, charged: 3 } as const;
 export const MOUTHS = { smile: 0, shout: 1, teeth: 2, oh: 3 } as const;
@@ -24,17 +25,31 @@ export class Face {
   private blink = -1;
   readonly material: THREE.MeshLambertMaterial;
 
-  constructor(sheet: THREE.Texture, look: FaceLook) {
+  constructor(
+    sheet: THREE.Texture,
+    look: FaceLook,
+    private brows: Brows | null,
+  ) {
     this.material = toonMaterial({
       map: sheet,
       transparent: true,
       rim: 0.1,
       warm: 0.2,
       cel: look.cel,
-      uniforms: { eyes: this.eyes, mouth: this.mouth, lid: this.lid, rows: { value: look.rows }, lidLow: { value: look.lid[0] }, lidHigh: { value: look.lid[1] }, lidLine: { value: look.line } },
-      vertexHead: "attribute vec2 uv1;\nvarying float vKind;\nvarying vec2 vCell;",
+      uniforms: {
+        eyes: this.eyes,
+        mouth: this.mouth,
+        lid: this.lid,
+        rows: { value: look.rows },
+        lidLow: { value: look.lid[0] },
+        lidHigh: { value: look.lid[1] },
+        lidLine: { value: look.line },
+      },
+      vertexHead:
+        "attribute vec2 uv1;\nvarying float vKind;\nvarying vec2 vCell;",
       vertexBody: "vKind = uv1.x;\nvCell = vec2( uv.x, 1.0 - uv.y );",
-      fragmentHead: "uniform float eyes, mouth, lid, rows;\nuniform vec3 lidLow, lidHigh, lidLine;\nvarying float vKind;\nvarying vec2 vCell;",
+      fragmentHead:
+        "uniform float eyes, mouth, lid, rows;\nuniform vec3 lidLow, lidHigh, lidLine;\nvarying float vKind;\nvarying vec2 vCell;",
       colorBody: /* glsl */ `
 	{
 		bool isEye = vKind < 1.5;
@@ -68,9 +83,12 @@ export class Face {
   show(eyes: Eyes, mouth: Mouth) {
     this.eyes.value = EYES[eyes];
     this.mouth.value = MOUTHS[mouth];
+    this.brows?.show(eyes, mouth);
   }
 
+  /** After the clips have posed the bones: the brows are moved on top of them. */
   update(dt: number) {
+    this.brows?.update(dt);
     if (this.blink < 0) {
       this.nextBlink -= dt;
       if (this.nextBlink <= 0) this.blink = 0;

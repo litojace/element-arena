@@ -61,7 +61,7 @@ def head(P, N):
         c = mix(c, BLUSH, step(1.0, 0.2, d) * 0.5)
     # A lid's soft shadow round each eye, so the eye sits in the fur.
     e = np.hypot((ax - shape.EYE[0]) / shape.EYE_R[0], (z - shape.EYE[1]) / shape.EYE_R[1])
-    c = mix(c, c * [0.86, 0.62, 0.5], step(1.2, 0.98, e) * (y < -0.1) * 0.7)
+    c = mix(c, c * [0.86, 0.62, 0.5], step(1.2, 0.98, e) * step(0.78, 1.0, e) * (y < -0.1) * 0.3)
     for s in (1, -1):
         c = ear(c, P, N, s)
     return c

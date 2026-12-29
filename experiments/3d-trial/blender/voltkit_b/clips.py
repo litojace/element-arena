@@ -131,11 +131,25 @@ def _heel(pitch):
     return np.maximum(-low, 0) - 0.075
 
 
+# One foot's way round a stride: (part of the cycle, y back, z up, toes down in degrees).
+# It lands ahead of him, passes under, pushes off behind, folds up and swings through.
+STEP = ((-0.14, -0.23, 0.0, -10), (0.06, 0.02, 0.0, 0), (0.22, 0.27, 0.03, 42), (0.34, 0.34, 0.24, 80), (0.48, 0.1, 0.27, 58), (0.62, -0.2, 0.19, 10), (0.75, -0.34, 0.1, -20))
+
+
+def _stride(k, frames):
+    for tag, late in (("R", 0.0), ("L", 0.5)):
+        at = lambda i, scale: sorted(((u + late) % 1 * frames, v[i] / scale) for u, *v in STEP)
+        k[f"leg{tag}.y"], k[f"leg{tag}.z"], k[f"foot{tag}.rx"] = at(0, STRIDE), at(1, STRIDE), at(2, 1)
+        k[f"leg{tag}.rx"] = [(0, 0)]
+
+
 def _own(c):
     """What version B does differently in a clip of version A's."""
     k = dict(c.keys)
     k["wings.open"] = [(0, WINGS.get(c.name, 0.0)), *([(5, 1), (c.frames - 8, 1), (c.frames, 0)] if c.name not in WINGS else [])]
     lift = k.pop("scarf.rx", [(0, 0)])
+    if c.name == "run":
+        _stride(k, c.frames)
     base = 42 if c.name == "run" else 0
     k["scarf.rx"] = [(f, base + abs(v) * 0.8) for f, v in lift]
     k["scarf2.rx"] = [(f, base * 0.4 + v * 0.6) for f, v in lift]

@@ -55,13 +55,21 @@ export class Hero {
     this.charge = Math.max(this.charge, k);
   }
 
-  feel(eyes: "happy" | "hurt" | "charged", mouth: "smile" | "shout" | "teeth" | "oh", seconds: number) {
+  feel(
+    eyes: "happy" | "hurt" | "charged",
+    mouth: "smile" | "shout" | "teeth" | "oh",
+    seconds: number,
+  ) {
     this.model.face.show(eyes, mouth);
     this.mood = seconds;
   }
 
   bump(from: THREE.Vector3, speed: number) {
-    this.knock.subVectors(this.at, from).setY(0).normalize().multiplyScalar(speed);
+    this.knock
+      .subVectors(this.at, from)
+      .setY(0)
+      .normalize()
+      .multiplyScalar(speed);
     this.held = 0.32;
     this.motion.play("hit");
     this.feel("hurt", "oh", 0.55);
@@ -71,7 +79,8 @@ export class Hero {
   /** want: which way the player pushes, in the world, up to length 1. True when a foot lands. */
   update(dt: number, want: THREE.Vector3, eye: THREE.Vector3) {
     this.held = Math.max(0, this.held - dt);
-    const target = this.held > 0 ? new THREE.Vector3() : want.clone().multiplyScalar(SPEED);
+    const target =
+      this.held > 0 ? new THREE.Vector3() : want.clone().multiplyScalar(SPEED);
     this.go.lerp(target, 1 - Math.exp(-dt * (target.lengthSq() ? 15 : 19)));
     this.knock.multiplyScalar(Math.exp(-dt * 7));
     this.at.addScaledVector(this.go, dt).addScaledVector(this.knock, dt);
@@ -81,9 +90,12 @@ export class Hero {
     if (this.aim && (this.aim.left -= dt) <= 0) this.aim = null;
     const before = this.facing;
     let to = this.facing;
-    if (this.aim) to = Math.atan2(this.aim.to.x - this.at.x, this.aim.to.z - this.at.z);
-    else if (want.lengthSq() > 0.01 && !this.held) to = Math.atan2(want.x, want.z);
-    this.facing += turnTo(this.facing, to) * (1 - Math.exp(-dt * (this.aim ? 22 : 13)));
+    if (this.aim)
+      to = Math.atan2(this.aim.to.x - this.at.x, this.aim.to.z - this.at.z);
+    else if (want.lengthSq() > 0.01 && !this.held)
+      to = Math.atan2(want.x, want.z);
+    this.facing +=
+      turnTo(this.facing, to) * (1 - Math.exp(-dt * (this.aim ? 22 : 13)));
 
     const { root, bones, face, flash, glow } = this.model;
     root.position.copy(this.at);
@@ -92,7 +104,14 @@ export class Hero {
     this.motion.update(dt, this.pace);
     this.lookUp(dt, bones.get("head")!, eye);
     // He leans into his turns.
-    bones.get("chest")!.quaternion.premultiply(LEAN.setFromAxisAngle(AWAY, THREE.MathUtils.clamp(twist * 0.018 * this.pace, -0.2, 0.2)));
+    bones
+      .get("chest")!
+      .quaternion.premultiply(
+        LEAN.setFromAxisAngle(
+          AWAY,
+          THREE.MathUtils.clamp(twist * 0.018 * this.pace, -0.2, 0.2),
+        ),
+      );
     root.updateMatrixWorld(true);
     this.springs.update(Math.max(dt, 0.001), this.facing, twist);
 
@@ -103,21 +122,30 @@ export class Hero {
     glow.value = 1 + this.charge * 1.6;
 
     const was = this.stride;
-    this.stride = this.pace > 0.35 ? (this.stride + dt * 3.75 * (0.7 + 0.45 * this.pace)) % 1 : 0;
+    this.stride =
+      this.pace > 0.35
+        ? (this.stride + dt * 3.75 * (0.7 + 0.45 * this.pace)) % 1
+        : 0;
     return this.stride < was;
   }
 
   /** From above one would see only his crown: at rest he glances up at the player. */
   private lookUp(dt: number, head: THREE.Bone, eye: THREE.Vector3) {
     const free = this.motion.doing === null && this.pace < 0.15,
-      side = turnTo(this.facing, Math.atan2(eye.x - this.at.x, eye.z - this.at.z)),
+      side = turnTo(
+        this.facing,
+        Math.atan2(eye.x - this.at.x, eye.z - this.at.z),
+      ),
       near = Math.abs(side) < 1.9;
-    const yaw = free && near ? THREE.MathUtils.clamp(side, -0.75, 0.75) * 0.85 : 0,
+    const yaw =
+        free && near ? THREE.MathUtils.clamp(side, -0.75, 0.75) * 0.85 : 0,
       nod = free && near ? 0.42 : this.motion.doing === "storm" ? 0 : 0.2;
     const k = 1 - Math.exp(-dt * 6);
     this.look.x += (yaw - this.look.x) * k;
     this.look.y += (nod - this.look.y) * k;
-    head.quaternion.premultiply(LEAN.setFromAxisAngle(RIGHT, -this.look.y)).premultiply(LEAN.setFromAxisAngle(SKY, this.look.x));
+    head.quaternion
+      .premultiply(LEAN.setFromAxisAngle(RIGHT, -this.look.y))
+      .premultiply(LEAN.setFromAxisAngle(SKY, this.look.x));
   }
 }
 // The bones' own axes: x to the picture's right, y away from the viewer, z up.
