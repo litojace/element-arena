@@ -44,7 +44,8 @@ with more hospitality: a towel, hot cocoa, a birthday hat.
 - **The roof is the game's Neon Rooftop:** the pink neon cat in its round cyan ring stands behind the brick parapet, in
   the middle, between RAMEN and OPEN 24H; the water tank stands in the middle of the roof; the air conditioners round it; the
   yellow-and-black power rail with its red end lamps runs between tank and parapet. **New to build:** stairwell door and glass
-  elevator at the left edge, Coilemur's iron door at the right, a washing line behind the tank. All seen once before 1:18.
+  elevator at the left edge, Coilemur's iron door at the right, a washing line behind the tank, and beside the tank a
+  stout round **vent pipe**, bolted to the roof, no wider than Shadopus can hug. All seen once before 1:18.
 - **Shadopus:** as in episodes 1 and 2: a lump of near-black ink, **one pink eye**, violet arms with pale round suckers, a
   voice. The approved script said a pale eye; the game's eyes are pink and so is the one in episode 1's cut 7. Never the
   whole body, and never the mask: that is for episode 5.
@@ -246,12 +247,13 @@ arms**. Music dead.
 > **COILEMUR:** A VISITOR!
 
 **ACTION:** The tail spins up. Behind the tank a big ring of keys starts to jingle toward it. The pink eye snaps wide;
-all eight arms clamp round the tank.
+the whole ink lump is dragged out after its keys, and all eight arms clamp round the vent pipe, much too thin to hide
+behind. The bolts creak. The pipe holds.
 
 > **SHADOPUS:** …Oh, no.
 
 **THE END IN TWO STEPS:** first, close: the elevator going down, the **7** filling the glass (0.8 s). Then the **wide
-freeze**: eight arms on the tank, Coilemur beaming, the elevator now only a small lit box far behind. The laugh is
+freeze**: eight arms on the pipe, Coilemur beaming, the elevator now only a small lit box far behind. The laugh is
 over: the dark note comes back under the still picture.
 **ON SCREEN, one at a time:** **Did you see it?** → **Count again.** → **PART 4 →**
 
@@ -263,7 +265,7 @@ Times move with the voices. Everything steps back under a line. Weather no loude
 
 | From–to   | Always there                                  | Music                                                                                                                  | Effects                                                                                       | Silence                             |
 | --------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 0:00–0:04 | Rain on a flat roof; neon hum                 | none                                                                                                                   | Wire singing tight; whoosh right to left; THUNK in fur; the stamp                             |                                     |
+| 0:00–0:04 | Rain on a flat roof; neon hum                 | none                                                                                                                   | Wire singing tight; whoosh left to right; THUNK in fur; the stamp                             |                                     |
 | 0:04–0:12 | Rain; city far below                          | The walking tune, tired and slow                                                                                       | Door bangs; the bag drags, four pulls                                                         |                                     |
 | 0:12–0:18 | Rain; **the stairwell's hollow air**          | Tune thins to one low note at "Did it… follow us?"                                                                     | One drip, very far down; the door shut with a hip                                             | 0.7 s before "…We did."             |
 | 0:18–0:30 | Rain                                          | The tune tries again, stops on _ding_                                                                                  | Keyhole squeak; elevator _ding_ and doors; one slow step                                      | 0.7 s after "ELEVATOR?"             |
@@ -333,6 +335,9 @@ three stairs lines, approved December 28: `episode-3/added-28-dec/` on `claude/f
 
 ## For the filmmakers only (spoilers)
 
+- **The vent pipe:** Voltkit skids past it in Run 2, so it is no surprise at the end. It is **never** in the picture of the five
+  shadows, nor its shadow: a short, round thing there could be taken for the fifth. At the end it stands clear of the
+  elevator and the lit **7**, and all eight arms can be counted.
 - **Why the shadow has a body now:** Mossloth 2.0 has leaves on its head, so in other episodes leaf-tips alone read as
   Mossloth. The game's Sproutling is round, with an even pair of leaves; that outline can't be anybody else.
 - The fifth shadow is Pip, on an air-conditioning unit to one side, behind everybody; Pip itself is never in the frame.
