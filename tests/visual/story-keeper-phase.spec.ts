@@ -420,7 +420,7 @@ for (const lang of ["es", "vi"] as const)
         ]);
         // With the first clear's pay, the Keeper's note (keeper-notes.md).
         await expect(
-          page.locator("#arena-overlay .rx .note-prize"),
+          page.locator("#arena-overlay .rx :is(.note-prize, .note-chip)"),
         ).toHaveCount(1);
         await settled(page);
         await snap(page, info, `story-keeper-saved-${lang}-${size.name}`);
