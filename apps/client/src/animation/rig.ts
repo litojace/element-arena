@@ -336,8 +336,9 @@ export class FighterRig {
   private chinOver = false;
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
-  /** How far an arm is turned past its pose: a raised one to start from its
-   *  resting paw, one that hangs (armsLow). */
+  /** How far a part is turned past its pose: a raised arm to start from its
+   *  resting paw, one that hangs (armsLow), a flap its tail nudged. The next
+   *  frame carries on from the pose alone, or the turn would add up. */
   private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
@@ -1621,13 +1622,15 @@ export class FighterRig {
     if (
       flap &&
       hungOverTail.has(rigKey(this.character, dir, "shoulder", this.suffix))
-    )
+    ) {
       this.flapTurn = nudgeFlap(
         flap,
         tail,
         reduced ? 0 : this.flapTurn,
         reduced ? 0 : dt,
       );
+      this.met.set("shoulder", this.flapTurn);
+    }
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;
