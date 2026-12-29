@@ -2,11 +2,14 @@
 import {
   INK,
   at,
+  dim,
   flame,
   footShadow,
   ink,
   line,
+  lit,
   shape,
+  streak,
   type Thing,
 } from "./kit";
 
