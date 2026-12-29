@@ -47,8 +47,8 @@ function snow(c: Pen, w: number, h: number, seed: number, thins: number) {
 }
 
 /** Swept up against what stands in its way: its top a soft row of humps, so
- *  high at most, in cm; `long` cm of it. */
-function heap(long: number, high: number, seed: number) {
+ *  high at most, in cm; `long` cm of it; `under` so much shade, 0 to 1. */
+function heap(long: number, high: number, seed: number, under: number) {
   const ROOM = 4;
   const top = (x: number) =>
     ROOM +
@@ -64,8 +64,14 @@ function heap(long: number, high: number, seed: number) {
     const g = c.createLinearGradient(0, ROOM, 0, high + ROOM);
     g.addColorStop(0, "#ffffff");
     g.addColorStop(0.55, "#f3f2f8");
-    g.addColorStop(1, "#dcdae8");
+    g.addColorStop(1, "#c9c5da");
     c.fillStyle = g;
+    c.fill(shape);
+    // (In the shade of what juts out over it.)
+    const shade = c.createLinearGradient(0, 0, 0, high + ROOM);
+    shade.addColorStop(0, `rgba(96,78,116,${under})`);
+    shade.addColorStop(1, `rgba(96,78,116,${under * 0.25})`);
+    c.fillStyle = shade;
     c.fill(shape);
     // (A soft line where it lies against the wood behind it.)
     c.save();
@@ -190,8 +196,9 @@ const againstIt = (
   y: number,
   high: number,
   seed: number,
+  under: number,
 ): Surface => {
-  const art = heap((xs[1] - xs[0]) * CM, high, seed);
+  const art = heap((xs[1] - xs[0]) * CM, high, seed, under);
   return {
     ...{ art, spared: FLOUR_LYING },
     corners: facingUs(xs, y + 0.02, [0, (high + 4) / CM]),
@@ -222,8 +229,20 @@ export function paintFallenFlour() {
       spared: FLOUR_LYING,
     } satisfies Surface,
     /** Along the cupboards' foot, and before the bench's. */
-    atTheWall: againstIt([CABINETS.left, cabinetsEnd], CUPBOARDS_Y, 17, 3),
-    atTheBench: againstIt([BENCH.left + 0.5, BENCH.right], BENCH.front, 13, 12),
+    atTheWall: againstIt(
+      [CABINETS.left, cabinetsEnd],
+      CUPBOARDS_Y,
+      17,
+      3,
+      0.14,
+    ),
+    atTheBench: againstIt(
+      [BENCH.left + 0.5, BENCH.right],
+      BENCH.front,
+      13,
+      12,
+      0.42,
+    ),
     ...{ prints: paintPrints, tracks: paintTracks },
   };
 }

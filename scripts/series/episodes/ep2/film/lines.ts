@@ -22,6 +22,8 @@ const SAID: Readonly<Record<string, Said>> = {
   ...{ sorry: "shouted", "ep2-07-pyranda": "whispered" },
   ...{ "nobody-move": "whispered", "wasnt-going": "whispered" },
 };
+/** The middle of its words, where the usual place would cover somebody. */
+const MIDDLE: Readonly<Record<string, number>> = { choo: 440 };
 /** How long words stay after the last of them is said. */
 const LINGERS = 0.35;
 
@@ -31,6 +33,7 @@ export function linesIn({ lines, lasts }: TimedShot): Line<CharacterId>[] {
         {
           ...{ id, text, at: 0, until: 0, said: SAID[id] },
           who: who.toLowerCase() as CharacterId,
+          captionX: MIDDLE[id],
         },
         TAKES,
       ),
@@ -65,7 +68,7 @@ export const captionsOf = (lines: readonly Line[]): Caption[] =>
         text: page.map(({ text }) => text).join(" "),
         from: line.at + page[0].at,
         to: next ? line.at + next[0].at : line.until,
-        y: SAFE.top,
+        ...{ y: SAFE.top, x: line.captionX },
         pieces: page.map(({ text, at }) => ({ text, from: line.at + at })),
       };
     }),

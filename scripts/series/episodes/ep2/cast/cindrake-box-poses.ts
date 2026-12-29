@@ -86,8 +86,10 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
       ...{ flame: 1.2, tail: TAILS.streams },
       act(s) {
         leansBack(s, -17);
-        bows(s, -31);
-        s.move(-3, 0);
+        bows(s, -36);
+        s.move(-3.5, 0.2);
+        s.p.head.x += 1.6;
+        s.p.head.y -= 1.8;
       },
     },
   },
