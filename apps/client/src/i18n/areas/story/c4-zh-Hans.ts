@@ -124,7 +124,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.thatNight":
     "当晚，大家说起各自听到的事。到底是什么，让共鸣跑了调？",
   "story.ch4.evening.notMountain": "老Cragmuff说，不是山的问题。",
-  "story.ch4.evening.notSea": "Tidelotl说，不是海的问题。",
+  "story.ch4.evening.notSea": "Crabalot说，不是海的问题。",
   "story.ch4.evening.hidesBetter": "Inkpurr说，它比一百只猫还会躲。",
   "story.ch4.evening.inMyMouth":
     "我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。",

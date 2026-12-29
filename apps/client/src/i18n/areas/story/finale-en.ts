@@ -96,7 +96,7 @@ export const storyFinale = {
   "story.finale.allOfUs": "All of us.",
   "story.finale.iWasWrong": "I was wrong.",
   "story.finale.halfRight":
-    "Tidelotl said our tussles shook its sea. …It was half right.",
+    "Crabalot said our tussles shook its sea. …It was half right.",
   "story.finale.everyEcho": "Every Echo we ever shook loose. They hear it too.",
   "story.finale.thisSide": "Nobody snuffs anybody. I've got this side.",
   "story.finale.satDown": "…Mine sat down. Mine NEVER sits down.",

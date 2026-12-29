@@ -96,7 +96,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.allOfUs": "みんな、だよ。",
   "story.finale.iWasWrong": "自分も、まちがってた。",
   "story.finale.halfRight":
-    "手合わせのせいで海が揺れるって、Tidelotlが言ってた。…半分は当たりだね。",
+    "手合わせのせいで海が揺れるって、Crabalotが言ってた。…半分は当たりだね。",
   "story.finale.everyEcho":
     "オレたちが手合わせで出したエコーが、全部来てる。みんな聞こえてるんだ。",
   "story.finale.thisSide": "誰にも消させない。こっちはオレに任せて。",

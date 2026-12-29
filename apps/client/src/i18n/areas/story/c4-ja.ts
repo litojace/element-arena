@@ -145,7 +145,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.thatNight":
     "その夜、みんなで聞いた話を持ち寄った。ひびきがずれるのは、何のせい？",
   "story.ch4.evening.notMountain": "Cragmuffは、山のせいじゃないって言ってた。",
-  "story.ch4.evening.notSea": "Tidelotlは、海のせいじゃないって。",
+  "story.ch4.evening.notSea": "Crabalotは、海のせいじゃないって。",
   "story.ch4.evening.hidesBetter":
     "相手は猫百匹より隠れるのがうまいって、Inkpurrが言ってた。",
   "story.ch4.evening.inMyMouth":

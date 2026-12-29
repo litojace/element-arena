@@ -153,7 +153,7 @@ const lines: Lines<typeof storyC4> = {
     "Esa noche, cada quien contó lo que oyó. ¿Qué hace que el Son desafine?",
   "story.ch4.evening.notMountain":
     "El viejo Cragmuff dijo que no era la montaña.",
-  "story.ch4.evening.notSea": "Tidelotl dijo que no era el mar.",
+  "story.ch4.evening.notSea": "Crabalot dijo que no era el mar.",
   "story.ch4.evening.hidesBetter":
     "Inkpurr dijo que eso se esconde mejor que cien gatos.",
   "story.ch4.evening.inMyMouth":
