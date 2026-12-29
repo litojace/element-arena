@@ -15,6 +15,7 @@ import {
   CAKE_BOX,
   CINDRAKE_OUT,
   CINDRAKE_WORKS,
+  END_EYE,
   MOSSLOTH,
   MOSSLOTH_STEP,
   OVEN,
@@ -156,13 +157,27 @@ for (const [a, b, name] of [
   );
 }
 
-// The end's camera, past the right end: how big is the oven's glass beside the box?
-const GLASS = 0.5;
-for (const x of [7.5, 11, 15]) {
-  const share =
-    GLASS / (x - OVEN.face) / (BOX.wide / (x - BOX_LAST.x - BOX.wide / 2));
-  console.log(
-    `     camera at x ${x}: the oven's glass looks ${n(share)} of the box's width`,
+// The end's camera: how big is the oven's glass beside the box, and does
+// anything on the bench stand in front of the oven's mouth?
+const GLASS = 0.5,
+  LEAST_GLASS = 0.45;
+const glassShare =
+  GLASS /
+  (END_EYE.x - OVEN.face) /
+  (BOX.wide / (END_EYE.x - BOX_LAST.x - BOX.wide / 2));
+check(
+  "from B the oven's glass is big enough to look back",
+  glassShare >= LEAST_GLASS,
+  `${n(glassShare)} of the box's width, at least ${LEAST_GLASS}`,
+);
+for (const [name, { x, y, wide, deep }] of behindLane) {
+  // Where the line from the eye to the mouth's back edge passes its near side.
+  const along = (x + wide / 2 - OVEN.face) / (END_EYE.x - OVEN.face),
+    line = OVEN.mouth.back + (END_EYE.y - OVEN.mouth.back) * along;
+  check(
+    `from B the ${name} leaves the oven's mouth in sight`,
+    y + deep / 2 < line,
+    `front at y ${n(y + deep / 2)}, line of sight at ${n(line)}`,
   );
 }
 if (failed) process.exitCode = 1;

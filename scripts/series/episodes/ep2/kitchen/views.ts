@@ -1,4 +1,5 @@
 /** The empty kitchen's pictures: A, from the side, and B, from its right end. */
+import { END_EYE } from "../kitchen-map";
 import type { Asked } from "./kitchen-page";
 
 /** How far A stands back, and how high: over the bench's top. */
@@ -26,8 +27,8 @@ export const VIEWS: readonly Asked[] = [
     ovenOpen: false,
     evening: { fire: 0 },
     lens: {
-      ...{ eye: { x: 10.4, y: 1.2, up: 1.55 }, looks: "oven", focal: 2050 },
-      middle: { x: 540, y: 900 },
+      ...{ eye: END_EYE, looks: "oven", focal: 3500 },
+      middle: { x: 270, y: 925 },
     },
   },
 ];

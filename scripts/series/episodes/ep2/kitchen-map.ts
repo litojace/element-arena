@@ -66,6 +66,10 @@ export const ROOM = { left: -5.6, right: 7.4, front: 4.6, tall: 4.6 } as const;
 export const LAMPS = [-3, -1.5, 0, 1.5, 3, 4.5, 6] as const;
 export const LAMP_HANGS = { y: 0.9, up: 2.35 } as const;
 
+/** Camera B's eye: far back, for a long lens, and toward the front, so that
+ *  nothing on the bench stands before the oven's mouth. */
+export const END_EYE = { x: 15, y: 1.95, up: 2.2 } as const;
+
 /** Where Mossloth is each time we see it. Each is one step to the right. */
 export const MOSSLOTH_STEP = 0.3;
 const FIRST = 2.62;
