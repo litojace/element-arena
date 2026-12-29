@@ -311,8 +311,7 @@ The lake is the quietest file of all (it peaks at -28 dB), and it is the most im
 ## Voices
 
 Voltkit, Pyranda and Mossloth were recorded on December 28 (`episode-4/` on `claude/film-voices-elevenlabs-1798404`,
-`e7d7d1a4e`), and so were Glacelle's seven lines, in the voice the owner chose (audition 1). **The voice is approved, the
-lines are not yet.** We ask for no change to any of them.
+`e7d7d1a4e`), and so were Glacelle's seven lines, in the voice the owner chose (audition 1). **The owner approved all lines on December 28; they are final.**
 
 | Voice        | Lines | Note                                                                                                                                                                                                                          |
 | ------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

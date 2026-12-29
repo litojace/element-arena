@@ -4,7 +4,7 @@
 the working script. **Every approved line is kept word for word.** New: three short lines on the stairs, and seven changes of picture, time and sound, listed at the end.
 **The 27 takes of the approved lines are recorded and final** (owner, December 27); the times here use their real
 lengths, 77 s of speech. The three stairs lines were recorded on
-December 28 (9.6 s with the quiet at their ends) and **wait for the owner's yes**. Where a take says a line a little
+December 28 (9.6 s with the quiet at their ends) and approved the same day. Where a take says a line a little
 differently ("Let GO!", "FOREVER!"), the caption follows the take. American English is the master.
 
 **Looks checked** against version 2.0: `claude/game-2-0` at `00e884654`, tails from behind at `0353679d9`
@@ -315,7 +315,7 @@ relay _clack_, and the cartoon sounds.
 ## Voices
 
 **Everything is recorded.** The 27 approved takes: `episode-3/order.json` on `claude/series-script-notes-1798412661`. The
-three stairs lines, not yet approved: `episode-3/added-28-dec/` on `claude/film-voices-elevenlabs-1798404` (`e7d7d1a4e`).
+three stairs lines, approved December 28: `episode-3/added-28-dec/` on `claude/film-voices-elevenlabs-1798404` (`e7d7d1a4e`).
 
 | Voice   | Line                                         | File, voice without its quiet ends |
 | ------- | -------------------------------------------- | ---------------------------------- |
