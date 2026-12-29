@@ -64,3 +64,41 @@ def decal(name, f, c, r, lift, dome, rings=9, seg=36):
     part.F = mesh._facing(V, part.F, np.tile(vec(0, -1, 0), (len(V), 1)))
     part.N = mesh.smooth_normals(V, part.F)
     return part
+
+
+def cloth(name, at, rows, cols, thick=0.007):
+    """A strip of cloth given its middle surface at(u, t) -> point; both faces and the hem."""
+    M = np.array([[at(u, t) for u in np.linspace(-1, 1, cols)] for t in np.linspace(0, 1, rows)])
+    p = mesh.grid(name, M.reshape(-1, 3), rows, cols)
+    V = np.concatenate([p.V + p.N * thick, p.V - p.N * thick])
+    n = rows * cols
+    F = p.F + [[i + n for i in q[::-1]] for q in p.F]
+    rim = [*range(cols), *[(i + 1) * cols - 1 for i in range(1, rows)], *[(rows - 1) * cols + j for j in range(cols - 2, -1, -1)], *[i * cols for i in range(rows - 2, 0, -1)]]
+    side = [[a, b, b + n, a + n] for a, b in zip(rim, rim[1:] + rim[:1])]
+    out = V[np.array(rim)] - V.mean(axis=0)
+    q = side[0]
+    if np.cross(V[q[1]] - V[q[0]], V[q[2]] - V[q[0]]) @ out[0] < 0:
+        side = [q[::-1] for q in side]
+    F += side
+    g = [(u, t, k) for k in (0, 1) for t in np.linspace(0, 1, rows) for u in np.linspace(-1, 1, cols)]
+    return mesh.Part(name, V, F, mesh.smooth_normals(V, F), np.array(g))
+
+
+def rod(name, line, r):
+    """A thin tapering rod along a line, such as a finger of a wing."""
+    V, loc = [], []
+    for i, p in enumerate(line):
+        d = line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]
+        d /= np.linalg.norm(d)
+        x = np.cross(d, vec(0.2, 1, 0.1))
+        x /= np.linalg.norm(x)
+        y, t = np.cross(d, x), i / (len(line) - 1)
+        k = r * (1 - 0.6 * t) * (1 if t < 1 else 0.15)
+        for a in np.linspace(0, 2 * np.pi, 6, endpoint=False):
+            V.append(p + (x * np.cos(a) + y * np.sin(a)) * k)
+            loc.append((t, a, 0))
+    p = mesh.grid(name, np.array(V), len(line), 6, wrap_v=True, loc=np.array(loc))
+    mid = np.repeat(np.array(line), 6, axis=0)
+    p.F = mesh._facing(p.V, p.F, p.V - mid + 1e-6)
+    p.N = mesh.smooth_normals(p.V, p.F)
+    return p

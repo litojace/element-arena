@@ -23,7 +23,8 @@ const EARS_AND_TAIL: Swing[] = [
   ["tail5", [0, 0, 1], 80, 7, 0.46, 0.5],
 ];
 
-const linear = (r: number, g: number, b: number) =>
+/** A color as a shader adds it. */
+export const linear = (r: number, g: number, b: number) =>
   new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
 
 export const LOOKS = {

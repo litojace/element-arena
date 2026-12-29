@@ -1,7 +1,9 @@
 // A plain stage to judge a model on: window.studio(view, clip, time) draws one still.
 import * as THREE from "three";
 import { model, picture } from "./assets";
-import { heroModel, type ClipName } from "./hero/model";
+import { figure } from "./designs/figure";
+import { DESIGN_LOOKS, type DesignName } from "./designs/looks";
+import { type ClipName, heroModel } from "./hero/model";
 import type { Eyes, Mouth } from "./hero/face";
 import { LOOKS, type Version } from "./hero/look";
 import { Pipeline } from "./render/pipeline";
@@ -25,8 +27,14 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 
 floor.receiveShadow = true;
 scene.add(floor);
 
-const look = LOOKS[(new URLSearchParams(location.search).get("hero") ?? "b") as Version];
-const hero = heroModel(await model(look.files), await picture(`${look.files}.webp`), await picture(`${look.files}-face.png`, { flip: true }), look);
+/** A version with bones and clips (a, b), or a design standing still. */
+async function subject(name: string) {
+  if (name in DESIGN_LOOKS) return { ...(await figure(name as DesignName)), clips: null };
+  const look = LOOKS[name as Version];
+  if (!look) throw new Error(`studio: there is no hero called ${name}`);
+  return heroModel(await model(look.files), await picture(`${look.files}.webp`), await picture(`${look.files}-face.png`, { flip: true }), look);
+}
+const hero = await subject(new URLSearchParams(location.search).get("hero") ?? "b");
 scene.add(hero.root);
 const mixer = new THREE.AnimationMixer(hero.root);
 const VIEWS: Record<string, [number, number]> = { front: [0, 4], left: [-90, 4], back: [180, 4], right: [90, 4], quarter: [-35, 14], game: [-25, 42] };
@@ -34,7 +42,7 @@ const VIEWS: Record<string, [number, number]> = { front: [0, 4], left: [-90, 4],
 Object.assign(window, {
   studio(view: string, clip: ClipName | "rest", at: number, size: number, o: { eyes?: Eyes; mouth?: Mouth; zoom?: number; y?: number } = {}) {
     mixer.stopAllAction();
-    if (clip !== "rest") {
+    if (clip !== "rest" && hero.clips) {
       const a = mixer.clipAction(hero.clips[clip]);
       a.play();
       mixer.setTime(at);

@@ -4,10 +4,8 @@
 
 voltkit is version A, voltkit_b version B. paint: again, though the shape is unchanged.
 """
-import hashlib
 import importlib
 import importlib.util
-import pickle
 import sys
 import time
 from pathlib import Path
@@ -15,7 +13,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 
-from kit import export, mesh
+from kit import export, keep, mesh
 from kit.paint import Canvas
 
 NAME = sys.argv[1]
@@ -41,30 +39,16 @@ def fitted(model):
     return model
 
 
-def sculpted():
-    """The model, and whether it changed: sculpting is kept until a file it comes from does."""
-    src = [Path(p).read_bytes() for p in (*(f"{NAME}/{m}.py" for m in MADE_OF), *(f"kit/{m}.py" for m in ("mesh", "sdf", "fur", "wear")))]
-    key = hashlib.sha1(b"".join(src) + repr(finish.CLOSE).encode()).hexdigest()
-    keep = Path(OUT + ".sculpt.pickle")
-    if keep.exists():
-        old, model = pickle.loads(keep.read_bytes())
-        if old == key:
-            model.ob = mesh._object("voltkit", model.V, model.F)
-            layer = model.ob.data.uv_layers.new(name="UVMap")
-            layer.data.foreach_set("uv", model.uv.astype(np.float32).ravel())
-            return model, False
-    model = mesh.assemble("voltkit", parts.parts(), scales=finish.CLOSE)
-    ob, model.ob = model.ob, None  # Blender's own objects cannot be kept
-    keep.write_bytes(pickle.dumps((key, model)))
-    model.ob = ob
-    return model, True
+def made():
+    src = [f"{NAME}/{m}.py" for m in MADE_OF] + keep.KIT
+    return keep.kept(Path(OUT + ".sculpt.pickle"), src, repr(finish.CLOSE), lambda: mesh.assemble("voltkit", parts.parts(), scales=finish.CLOSE))
 
 
 def main():
     t0 = time.time()
     said = lambda what: print(f"[{NAME}] {what} {time.time() - t0:.1f}s", flush=True)
     mesh.bare_scene()
-    model, fresh = sculpted()
+    model, fresh = made()
     said(f"sculpted, {sum(len(f) - 2 for f in model.F)} triangles")
     if fresh or "paint" in sys.argv:
         canvas = Canvas(model, SIZE)
@@ -76,23 +60,10 @@ def main():
     feel = np.array([finish.of(p.name) for p in model.parts])[model.pid]
     body = export.object_from(model, "voltkit", feel)
 
-    # The face: its own small mesh, one cell of a picture sheet each. uv is the
-    # place in the cell; data says which piece it is (0 right eye, 1 left, 2 mouth).
     decals = parts.face()
-    face = mesh.Model(decals)
-    face.V = np.concatenate([p.V for p in decals])
-    face.N = np.concatenate([p.N for p in decals])
-    face.loc = np.concatenate([p.loc for p in decals])
-    at = np.cumsum([0] + [len(p.V) for p in decals])
-    face.F = [[i + at[k] for i in q] for k, p in enumerate(decals) for q in p.F]
-    face.ob = None
+    face = keep.face_model(decals)
     fitted(face)
-    face.ob = mesh._object("face", face.V, face.F)
-    layer = face.ob.data.uv_layers.new(name="UVMap")
-    for l in face.ob.data.loops:
-        layer.data[l.index].uv = face.loc[l.vertex_index][:2] * 0.5 + 0.5
-    kind = np.concatenate([np.full((len(p.V), 2), (k, 0.0)) for k, p in enumerate(decals)])
-    face_ob = export.object_from(face, "face", kind)
+    face_ob = export.object_from(keep.face_object(face), "face", keep.which_piece(decals))
 
     bones = export.armature(rig.BONES)
     export.skin(body, bones, weights, rig.NAMES)

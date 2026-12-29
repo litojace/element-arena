@@ -1,0 +1,119 @@
+"""One design's body as distance shapes: a big round head on a short, soft body."""
+import numpy as np
+
+from kit import mesh, sdf, wear
+from kit.sdf import vec
+
+MIRROR = vec(-1, 1, 1)
+
+
+class Shape:
+    def __init__(self, design):
+        self.d = d = design
+        self.tail = mesh.smooth_line(np.column_stack([d.tail.line, d.tail.fat]), 5, closed=False)
+        l = d.limbs
+        a = np.radians(l.hang)
+        self.shoulder = np.array(l.shoulder)
+        self.arm_way = vec(np.cos(a), -l.ahead, -np.sin(a))
+        self.arm_way /= np.linalg.norm(self.arm_way)
+        self.wrist = self.shoulder + self.arm_way * l.long
+        self.sockets = [self._socket(s) for s in (1, -1)]
+        P, N = wear.on_front(self._face, d.head.mouth[0], d.head.mouth[1])
+        self.mouth_at = P[0], N[0]
+
+    # ── the head ──
+    def skull(self, P):
+        h = self.d.head
+        z = P[:, 2] - h.at
+        t = np.clip(z / 0.36 + 0.5, 0, 1)
+        half = h.down + (h.up - h.down) * t * t * (3 - 2 * t)
+        r = np.column_stack([np.full(len(P), h.wide), np.full(len(P), h.deep), half])
+        return sdf.superellipsoid(P, vec(0, 0, h.at), r, h.power)
+
+    def _face(self, P):
+        """The head before eyes and mouth are let into it."""
+        h = self.d.head
+        d = self.skull(P)
+        for s in (1, -1):
+            d = sdf.join(d, sdf.superellipsoid(P, vec(h.cheek[0] * s, *h.cheek[1:3]), vec(*h.cheek[3:])), 0.12)
+        z, *r = h.muzzle
+        return sdf.join(d, sdf.superellipsoid(P, vec(0, -h.deep * 0.9, z), vec(*r)), 0.13)
+
+    def _socket(self, s):
+        """An eye's own axes: (middle, right, up, out)."""
+        e = self.d.eye
+        P, N = wear.on_front(self._face, e.x * s, e.z)
+        fr = wear.frame_on(P[0], N[0] * vec(1, 1, 0.85))
+        return (fr[0] - fr[3] * e.sink, *fr[1:])
+
+    def head(self, P):
+        d, e = self._face(P), self.d.eye
+        for o, X, Y, Z in self.sockets:
+            Q = (P - o) @ np.column_stack([X, Y, Z])
+            d = sdf.carve(d, sdf.superellipsoid(Q, vec(0, 0, 0.012), vec(e.wide + 0.002, e.tall + 0.002, 0.036), 2.6), 0.014)
+        o, n = self.mouth_at
+        _, _, wide, tall = self.d.head.mouth
+        dent = self.d.head.dent
+        d = sdf.carve(d, sdf.superellipsoid(P, o + vec(0, 0, -0.012), vec(wide * 0.62, dent, tall * 0.55), 2.2), 0.03)
+        return np.minimum(d, 9)
+
+    def ear_place(self, P, s):
+        """Points in an ear's own axes: right, away from us, up."""
+        e = self.d.ear
+        c = vec(e.at[0] * s, *e.at[1:])
+        return sdf.rotate(P, c, (0, 0, 1), e.turn * s) - c
+
+    def ear(self, P, s):
+        e = self.d.ear
+        Q, r = self.ear_place(P, s), vec(*e.size)
+        disc = sdf.superellipsoid(Q, vec(0, 0, 0), r, 2.15)
+        dish = sdf.superellipsoid(Q, vec(0, -r[1] * 1.32, -0.006), r * [e.dish, 1.12, e.dish], 2.0)
+        return sdf.carve(disc, dish, 0.05)
+
+    def head_and_ears(self, P):
+        return self._with_ears(P, self.head(P))
+
+    def smooth_head(self, P):
+        """The same before eyes and mouth are let in: what light falls on, so their sockets leave no stains."""
+        return self._with_ears(P, self._face(P))
+
+    def _with_ears(self, P, d):
+        for s in (1, -1):
+            d = sdf.join(d, self.ear(P, s), 0.055)
+        return d
+
+    # ── the body ──
+    def torso(self, P):
+        w, y, h = self.d.belly
+        d = sdf.superellipsoid(P, vec(0, -0.005, 0.288), vec(w, y, h), 2.15)
+        return sdf.join(d, sdf.superellipsoid(P, vec(0, 0.01, 0.455), vec(0.19, 0.16, 0.14)), 0.14)
+
+    def _limbs(self, P, s):
+        l, m = self.d.limbs, vec(s, 1, 1)
+        arm = sdf.cone(P, self.shoulder * m, self.wrist * m, l.arm, l.arm * 1.04)
+        arm = sdf.join(arm, sdf.superellipsoid(P, (self.wrist + self.arm_way * 0.018) * m, np.full(3, l.mitt)), 0.05)
+        foot = sdf.superellipsoid(P, vec(l.apart * s, -0.05, l.foot[2] * 0.85), vec(*l.foot), 2.35)
+        leg = sdf.join(foot, sdf.superellipsoid(P, vec((l.apart - 0.006) * s, 0.0, 0.16), vec(0.122, 0.135, 0.125)), 0.08)
+        return arm, sdf.keep(leg, -P[:, 2] + 0.001, 0.03)
+
+    def body(self, P):
+        d = self.torso(P)
+        for s in (1, -1):
+            arm, leg = self._limbs(P, s)
+            d = sdf.join(sdf.join(d, leg, 0.055), arm, 0.03)
+        return sdf.join(d, sdf.tube(P, self.tail[:, :3], self.tail[:, 3], 0.03), 0.08)
+
+    def along_tail(self, P):
+        """How far along the tail each point is, 0..1, and whether it is on it."""
+        line = self.tail
+        D = np.linalg.norm(P[:, None] - line[None, :, :3], axis=2)
+        k = np.clip(np.argmin(D / line[None, :, 3], axis=1), 1, len(line) - 2)
+        way = line[k + 1, :3] - line[k - 1, :3]
+        t = (k + 2 * np.einsum("ij,ij->i", P - line[k, :3], way) / np.sum(way * way, axis=1)) / (len(line) - 1)
+        return t, (D[np.arange(len(P)), k] < line[k, 3] * 1.15) & (P[:, 1] > 0.17) & (t > 0.12)
+
+    def sculpted(self):
+        return [
+            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), 7600, 0.0095, mirror=True),
+            mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), 4200, 0.0095),
+        ]

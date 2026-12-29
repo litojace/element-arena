@@ -3,18 +3,18 @@ import bpy
 import numpy as np
 
 
-def object_from(model, name, uv2=None):
-    """The model's own object, with exact normals and an extra UV pair of plain data."""
+def object_from(model, name, *plain):
+    """The model's own object, with exact normals and extra UV pairs of plain data."""
     o, me = model.ob, model.ob.data
     o.name = me.name = name
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     me.normals_split_custom_set_from_vertices(model.N.tolist())
-    if uv2 is not None:
+    for i, pair in enumerate(plain):
         corner = np.empty(len(me.loops), dtype=np.int32)
         me.loops.foreach_get("vertex_index", corner)
         # glTF turns v upside down on the way out: hand it the other way up.
-        data = np.column_stack([uv2[:, 0], 1 - uv2[:, 1]])[corner].astype(np.float32)
-        me.uv_layers.new(name="data").data.foreach_set("uv", data.ravel())
+        data = np.column_stack([pair[:, 0], 1 - pair[:, 1]])[corner].astype(np.float32)
+        me.uv_layers.new(name=f"data{i or ''}").data.foreach_set("uv", data.ravel())
     return o
 
 

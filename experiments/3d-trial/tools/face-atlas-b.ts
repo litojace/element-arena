@@ -1,8 +1,7 @@
 // Version B's eyes and mouths: 256 px cells, 4 across; the right eye, the left
 // eye, the mouths. Every cell is drawn in a circle of radius 100 round its middle.
 //   npx tsx experiments/3d-trial/tools/face-atlas-b.ts
-import { writeFileSync } from "node:fs";
-import { chromium } from "playwright";
+import { cell, ROUND, sheet } from "./faces/sheet";
 
 const LASH = "#3b1f14";
 const WHITE =
@@ -77,21 +76,7 @@ const MOUTHS = [
   `${philtrum}<path d="M-52 -46Q0 -62 54 -48Q58 -14 46 -10Q2 -22 -44 -8Q-56 -12 -52 -46Z" fill="#fffaf0" stroke="${LIP}" stroke-width="7" stroke-linejoin="round"/>`, // one flat row of teeth
   `${philtrum}${line("M-40 -56Q-20 -48 0 -58Q22 -46 42 -58", 7).replace(LASH, LIP)}${cavity("M-20 -26Q-20 -46 2 -46Q24 -46 24 -24Q24 0 2 0Q-20 0 -20 -26Z", "", "d")}`, // oh
 ];
-const html = [...eyes(1), ...eyes(-1), ...MOUTHS]
-  .map(
-    (m) =>
-      `<svg viewBox="-104 -104 208 208" width="256" height="256" style="display:block;overflow:hidden">${m}</svg>`,
-  )
-  .join("");
-const browser = await chromium.launch({
-  executablePath: process.env.PW_CHROMIUM ?? "/opt/pw-browsers/chromium",
-});
-const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-await page.setContent(
-  `<body style="margin:0;background:transparent"><div style="display:grid;grid-template-columns:repeat(4,256px)">${html}</div>`,
+await sheet(
+  "voltkit_b-face.png",
+  [...eyes(1), ...eyes(-1), ...MOUTHS].map((m) => cell(m, ROUND)),
 );
-writeFileSync(
-  new URL("../page/assets/voltkit_b-face.png", import.meta.url),
-  await page.screenshot({ omitBackground: true }),
-);
-await browser.close();

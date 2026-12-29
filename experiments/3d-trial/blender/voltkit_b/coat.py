@@ -94,9 +94,9 @@ def on_body():
 
 def _tail():
     """Rows of broad soft locks round the tail, each lying towards the tip; rings by row."""
+    rows = ((0.26, GOLD), (0.37, GOLD), (0.47, MARK), (0.56, GOLD), (0.65, MARK), (0.74, CREAM), (0.83, MARK), (0.92, CREAM))
     line, out = shape.TAIL_LINE, []
     n = len(line) - 1
-    rows = ((0.26, GOLD), (0.37, GOLD), (0.47, MARK), (0.56, GOLD), (0.65, MARK), (0.74, CREAM), (0.83, MARK), (0.92, CREAM))
     for row, (t, kind) in enumerate(rows):
         i = min(int(t * n), n - 1)
         at, r = line[i, :3], line[i, 3]

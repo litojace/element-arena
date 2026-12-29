@@ -13,12 +13,18 @@ export const lightRig = {
   ground: new THREE.Color("#5f7a35"),
 };
 
+/** Sun through a thin skin: a finish whose gloss is below nothing. */
+const THROUGH = /* glsl */ `
+	#ifdef TOON_FINISH
+	irradiance += saturate( - vFinish.x ) * saturate( 0.25 - toonNL ) * directLight.color * vec3( 1.0, 0.86, 0.6 );
+	#endif`;
+
 const RAMP = /* glsl */ `
 	float toonNL = dot( geometryNormal, directLight.direction );
 	float lit = smoothstep( -0.08, 0.38, toonNL ) * 0.8 + 0.2 * saturate( toonNL );
 	vec3 irradiance = lit * directLight.color;
 	float turn = smoothstep( -0.3, 0.02, toonNL ) * ( 1.0 - smoothstep( 0.02, 0.45, toonNL ) );
-	irradiance += turn * directLight.color * vec3( 0.34, 0.12, 0.03 ) * TOON_WARM;`;
+	irradiance += turn * directLight.color * vec3( 0.34, 0.12, 0.03 ) * TOON_WARM;${THROUGH}`;
 
 /** An illustrator's light: three flat tones with a saturated line where they meet, and coloured shade. */
 const CEL = /* glsl */ `
@@ -26,10 +32,7 @@ const CEL = /* glsl */ `
 	float lit = smoothstep( 0.0, 0.07, toonNL ) * 0.8 + smoothstep( 0.5, 0.58, toonNL ) * 0.2;
 	vec3 irradiance = lit * directLight.color;
 	float turn = smoothstep( -0.1, 0.01, toonNL ) * ( 1.0 - smoothstep( 0.03, 0.13, toonNL ) );
-	irradiance += turn * directLight.color * vec3( 0.3, 0.06, 0.0 );
-	#ifdef TOON_FINISH
-	irradiance += saturate( - vFinish.x ) * saturate( 0.25 - toonNL ) * directLight.color * vec3( 1.0, 0.86, 0.6 );
-	#endif`;
+	irradiance += turn * directLight.color * vec3( 0.3, 0.06, 0.0 );${THROUGH}`;
 /** What shade does to a colour: a little cooler and redder, never grey. */
 const SHADE_TINT = "vec3( 0.98, 0.76, 0.86 )";
 
@@ -144,7 +147,9 @@ ${o.colorBody ?? ""}`,
 		#if NUM_DIR_LIGHTS > 0
 		vec3 H = normalize( directionalLights[ 0 ].direction + V );
 		float spot = pow( saturate( dot( normal, H ) ), mix( 14.0, 120.0, gloss ) );
-		outgoingLight += smoothstep( 0.25, 0.6, spot ) * gloss * vec3( 1.0, 0.97, 0.88 ) * 0.9;
+		// A dull skin has a wide soft sheen, a polished one a clean spot.
+		float polish = smoothstep( 0.2, 0.7, gloss );
+		outgoingLight += smoothstep( 0.25 * polish, mix( 1.3, 0.6, polish ), spot ) * gloss * vec3( 1.0, 0.97, 0.88 ) * 0.9;
 		#endif
 		outgoingLight += diffuseColor.rgb * glow * glowPower;
 	}
