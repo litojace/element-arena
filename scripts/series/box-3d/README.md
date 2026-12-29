@@ -61,6 +61,25 @@ Which view each shot of episodes 1 to 3 should have: [shots.md](shots.md).
    higher up looks as if it slid off. `heldView(view)` sees to it. A box alone, or on
    the ground, takes the camera's full number.
 
+## On a head
+
+`worn_head.py` is Voltkit's head as a solid, read off its drawings (`worn.json`).
+It says how far the head "from the side" is really turned: its near lens alone
+says 44 degrees, the far one 29.5, the eye 57.5 and both ears 65.5; 58 is nearest
+to them all. (The nose says nothing: how long the muzzle is, is not known.)
+
+```bash
+python scripts/series/box-3d/worn_head.py
+npx tsx scripts/series/box-3d/draw-worn.mts <folder>
+python scripts/series/box-3d/render_worn.py <folder>/cameras.json scripts/series/box-3d/worn-solid.json <folder> <an Anton font file>
+```
+
+What it shows (`../renders/box-on-head-true-turn.jpg`): the box covers the top of
+the crown, and no part of the head covers its lower edge; that edge hangs out over
+the forehead, so the shade under it is thin. The far ear is out of sight behind
+the head. In our drawing the near ear is higher and further back than the solid's,
+so that it still grows from behind the skull's line.
+
 ## Which file does what
 
 | File                                | Its job                                             |

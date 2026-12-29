@@ -632,21 +632,34 @@ it coming.
   the same order as up there. No second face, label or number to be read.
 - Look at every waterline at 4x: the ring, the waterline, the mirror.
 
-### Something on a head (the owner, 28 Dec, every episode)
+### Something on a head (the owner, 28 and 29 Dec, every episode)
 
-- **The one who carries it is drawn as ever.** Both ears grow from behind the
-  skull, whose line runs on unbroken before their feet. No new ear, no disk on
-  the side of the head, no open foot (the owner, 28 Dec).
-- **The thing is slipped in BETWEEN the ears.** From the back to the front: the
-  far ear, the box, the near ear, the whole head, the goggles. From the front:
-  both ears, the box, the head.
+- **The ears make room.** While the box is on it both ears move out along the
+  skull and a little down, and lean out, so that the box stands between them with
+  a hair of air: no ear over the box and none under it, from the front and from
+  behind, left and right alike. They are the game's own ears, as large as ever,
+  and grow from behind the skull, whose line runs on unbroken before their feet:
+  no disk on the side of the head (`props/ear-places.ts`).
+- **It is turned as the head is.** A head "from the side" is really turned 58
+  degrees: use `HEAD_TURNS` (`props/on-crown.ts`), never a number of your own,
+  and never twist the box so that its number can be read. If the number matters,
+  turn the head to us, or show it in the next shot.
+- **It stands on the crown.** Its whole lower edge is seen, with a thin shade
+  under it on the fur, and its middle is over the skull's. From the back to the
+  front: the far ear, the head, the box, the near ear (from the side), the
+  goggles.
 - `crowned: true` on whoever carries it, and `drawBoxOnHead`
-  (props/box-on-head.ts) after them. It draws again only what the box covers:
-  with the box left out not one point of the picture is another.
-- It leans the way the skull slopes, so that no gap is left under it. The
-  number is never covered: the box gives way before an ear does.
+  (props/box-on-head.ts) after them. Where the box comes on or goes in sight,
+  `crowned: { by }` from 0 to 1 eases the ears; where the head turns with it,
+  give both the box's view and `crowned` the same `turn`, and let the head's
+  drawing change over about halfway (`looksAhead` in
+  `episodes/ep1/on-the-road-stage.ts`).
 - Say `"the near ear"` and `"the number"` in `subjects.ts` for such a shot:
-  `check-subjects.mts` fails where the ear isn't before the box.
+  `check-subjects.mts` fails where either isn't seen.
+  `tests/unit/series-ears-by-box.test.ts` fails where an ear and the box would
+  overlap from the front or from behind.
+- Only Voltkit's ears are known there: whoever else is to wear the box needs
+  its own numbers first, and it throws until then.
 - The same goes for whatever leans on a head or is worn on it: ask which ear is
   nearer to us.
 

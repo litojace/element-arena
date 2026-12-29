@@ -1,9 +1,9 @@
 /**
- * The box on Voltkit's head: slipped in BETWEEN its ears (HANDOVER.md,
- * "Something on a head"). Voltkit itself is drawn as ever, both ears behind
- * the skull. From the side, from the back: its far ear, the box, its near ear,
- * its whole head, its goggles. From the front both ears are behind the box.
- * (Where it stands: on-crown.ts.)
+ * The box on Voltkit's head (HANDOVER.md, "Something on a head"). It stands on
+ * the crown between the ears, which have moved out beside it
+ * (ears-by-box.ts), and is turned as the head is (on-crown.ts). From the back to
+ * the front: the far ear, the head, the box, the near ear, the goggles; the
+ * skull's line runs on before the near ear's foot.
  */
 import { placeOf } from "../engine/arms";
 import { grown } from "../engine/front-arms";
@@ -12,95 +12,103 @@ import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
 import { markFace, markNearEar } from "../engine/subjects";
 import { drawWithin, type Draw } from "../engine/within";
+import type { MovedEar } from "./ear-places";
+import { atEar, atJoint, drawEar, earsOf } from "./ears-by-box";
 
 /** How the box is to be drawn: with what lies on it, and on which sheet. */
 export interface BoxDrawing {
   over?: Draw;
   on?: CanvasRenderingContext2D;
 }
-/** Its near ear from the side, in the game's one picture of both: its middle
- *  from that picture's joint, `back` toward its back, and its half width and
- *  height with its line, in rig units. */
-const NEAR_EAR = { back: 12, y: -8.2, rx: 12.3, ry: 11.95 } as const;
+/** Under the box's foot, on the fur: so far down, in rig units, and how dark. */
+const CONTACT = [
+  { down: 2.4, dark: 0.16 },
+  { down: 1.1, dark: 0.24 },
+] as const;
+const SHADE = "38,18,8";
 
-const isFromUs = (studio: Studio, p: Placed) =>
-  studio.figures.facing(p.id) === "down";
-/** Puts the pen at a joint of its body, turned as that is, and calls `draw`. */
-function atJoint(
+const drawHead = (studio: Studio, p: Placed) =>
+  atJoint(studio, p, "head", () => lay(studio, p, ["head"], "head"));
+
+/** Thin and right under it: where the box meets the head. */
+function drawContact(
   studio: Studio,
   p: Placed,
-  part: "earFar" | "ears" | "head",
-  draw: () => void,
+  drawBox: (how: BoxDrawing) => void,
 ) {
-  const { c, figures } = studio,
-    joint = figures.joint(p.id, part),
-    at = placeOf(studio, p, joint);
-  c.save();
-  c.translate(at.x, at.y);
-  c.rotate(joint.turn + (p.turn ?? 0));
-  draw();
-  c.restore();
+  const { c } = studio;
+  for (const { down, dark } of CONTACT)
+    drawWithin(
+      c,
+      (on) => {
+        on.save();
+        on.translate(0, down * studio.sizeOf(p));
+        drawBox({ on });
+        on.restore();
+        on.globalCompositeOperation = "source-in";
+        on.fillStyle = `rgba(${SHADE},${dark})`;
+        on.save();
+        on.resetTransform();
+        on.fillRect(0, 0, on.canvas.width, on.canvas.height);
+        on.restore();
+        on.globalCompositeOperation = "source-over";
+      },
+      (on) => drawHead({ ...studio, c: on }, p),
+    );
 }
-/** With the pen at the ears' joint: goes on to the near one's middle. */
-function toNearEar({ c, figures, sizeOf }: Studio, p: Placed) {
-  const size = sizeOf(p),
-    back = figures.facing(p.id) === "left" ? 1 : -1;
-  c.translate(NEAR_EAR.back * back * size, NEAR_EAR.y * size);
-  return { rx: NEAR_EAR.rx * size, ry: NEAR_EAR.ry * size, back, size };
-}
-/** The near ear alone, right where it is anyway. */
-const drawNearEar = (studio: Studio, p: Placed) =>
-  atJoint(studio, p, "earFar", () => {
-    const { c } = studio,
-      joint = c.getTransform(),
-      { rx, ry } = toNearEar(studio, p);
-    c.beginPath();
-    c.ellipse(0, 0, rx, ry, 0, 0, 7);
-    c.setTransform(joint);
-    c.clip();
-    lay(studio, p, ["earFar"], "earFar");
-  });
-/** Its shade on the box behind it, on whichever sheet that is. */
-const shadeOfEar = (studio: Studio, p: Placed) =>
-  atJoint(studio, p, "earFar", () => {
-    const { c } = studio,
-      { rx, back, size } = toNearEar(studio, p);
-    c.translate(-1.8 * back * size, 1.6 * size);
+/** The near ear's shade on the box behind it, on whichever sheet that is. */
+const shadeOfEar = (studio: Studio, p: Placed, ear: MovedEar) =>
+  atEar(studio, p, ear, ({ rx }) => {
+    const { c } = studio;
+    c.translate(-0.15 * rx * Math.sign(ear.at.x), 0.13 * rx);
     const g = c.createRadialGradient(0, 0, rx * 0.8, 0, 0, rx * 1.22);
-    g.addColorStop(0, "rgba(38,18,8,0.42)");
-    g.addColorStop(1, "rgba(38,18,8,0)");
+    g.addColorStop(0, `rgba(${SHADE},0.42)`);
+    g.addColorStop(1, `rgba(${SHADE},0)`);
     c.fillStyle = g;
     c.fillRect(-1.6 * rx, -1.6 * rx, 3.2 * rx, 3.2 * rx);
   });
-/** All of it that is before the box. */
-function drawBeforeBox(studio: Studio, p: Placed) {
-  if (!isFromUs(studio, p)) drawNearEar(studio, p);
-  // (With the line at the ears' foot, that the game draws under the head.)
-  atJoint(studio, p, "ears", () => lay(studio, p, ["ears"], "ears"));
-  atJoint(studio, p, "head", () => lay(studio, p, ["head"], "head"));
-  studio.figures.drawOnly(["flame"], { asPosed: true });
-  studio.drawCell(p, 0, undefined, studio.c);
-  studio.figures.drawAgain();
-}
-/** The box, on one that is drawn already: `drawBox` puts it where `onCrown`
- *  says. Only what the box covers is drawn again: without a box, not a point of
- *  its carrier is another. */
+/** The box, on one that is drawn already, its ears beside it: `drawBox` puts it
+ *  where `onCrown` says. Only what the box covers is drawn again. */
 export function drawBoxOnHead(
   studio: Studio,
   p: Placed,
   drawBox: (how?: BoxDrawing) => void,
 ) {
   const { c, figures } = studio,
-    fromUs = isFromUs(studio, p);
+    near = earsOf(studio, p).find((ear) => ear.isNear),
+    // (A little wider: its own edge would show through as a hairline.)
+    boxShape: Draw = (on) => grown(on, () => drawBox({ on }));
+  drawContact(studio, p, drawBox);
+  /** With its shade under it, which is on the fur, not on the goggles. */
+  const shadedToo: Draw = (on) => {
+    boxShape(on);
+    on.save();
+    on.translate(0, CONTACT[0].down * studio.sizeOf(p));
+    drawBox({ on });
+    on.restore();
+  };
   drawBox({
-    over: fromUs ? undefined : (on) => shadeOfEar({ ...studio, c: on }, p),
+    over: near && ((on) => shadeOfEar({ ...studio, c: on }, p, near)),
   });
+  if (near)
+    drawWithin(
+      c,
+      (on) => {
+        drawEar({ ...studio, c: on }, p, near);
+        drawHead({ ...studio, c: on }, p);
+      },
+      boxShape,
+      (on) => drawEar({ ...studio, c: on }, p, near),
+    );
   drawWithin(
     c,
-    (on) => drawBeforeBox({ ...studio, c: on }, p),
-    // (A little wider: its own edge would show through as a hairline.)
-    (on) => grown(on, () => drawBox({ on })),
+    (on) => {
+      figures.drawOnly(["flame"], { asPosed: true });
+      studio.drawCell(p, 0, undefined, on);
+    },
+    shadedToo,
   );
+  figures.drawAgain();
   if (!studio.subjects) return;
   // (What was marked on its brow may be under all this now.)
   const neck = figures.joint(p.id, "head");
@@ -108,9 +116,5 @@ export function drawBoxOnHead(
     ...placeOf(studio, p, neck),
     turn: neck.turn + (p.turn ?? 0),
   });
-  if (!fromUs)
-    atJoint(studio, p, "earFar", () => {
-      const { rx, ry } = toNearEar(studio, p);
-      markNearEar(studio, rx, ry);
-    });
+  if (near) atEar(studio, p, near, ({ rx, ry }) => markNearEar(studio, rx, ry));
 }
