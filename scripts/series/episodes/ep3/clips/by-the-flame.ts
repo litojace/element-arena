@@ -59,9 +59,13 @@ const LOOKS_UP: Partial<Record<Actor["id"], number>> = {
   pyranda: 0.6,
 };
 /** Its head goes back about its neck, up and to the left, further than the rig
- *  lets it: `far` degrees, clockwise from the front and from its left side. */
-const headBack = (far: number, looksUp: number, bowed = 0) =>
-  raisedHead(far * looksUp, mix(bowed, bowed - 5, looksUp));
+ *  lets it: `far` degrees, clockwise from the front and from its left side, and
+ *  so many cm up. */
+const headBack = (
+  far: number,
+  looksUp: number,
+  { bowed = 0, rises = 5 } = {},
+) => raisedHead(far * looksUp, bowed - rises * looksUp);
 const ONE_THICK_DROP: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 39),
   seconds: 1.8,
@@ -103,7 +107,7 @@ const ONE_THICK_DROP: Clip = {
         },
         coilemur: {
           ...looks("coilemur", 2),
-          before: [headBack(15, looksUp, 4)],
+          before: [headBack(15, looksUp, { bowed: 4, rises: 3 })],
         },
         pyranda: {
           ...looks("pyranda", 4),
