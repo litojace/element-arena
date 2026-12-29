@@ -1,5 +1,5 @@
 /** On the road: who steps, who glides, who runs, and who trips. */
-import { onHead, thrown } from "./box-views";
+import { onHead, thrown, turnOnHead } from "./box-views";
 import {
   alive,
   blinks,
@@ -80,6 +80,14 @@ const facesLeft = (t: number) =>
   t < ROAD.trip
     ? shotAt(t) === "both" && t < ROAD.turned
     : tumble(t) >= TWISTS.to;
+/** The box begins to go round so long before the head's drawing looks at us,
+ *  and is round so long after: their turns are never far apart, in seconds. */
+const BOX_ROUND = 0.12;
+/** Which way it looks: -1 back at the others, 1 ahead, 0 at us. */
+const looksAhead = (t: number) =>
+  shotAt(t) === "both"
+    ? mix(-1, 1, ease(t, ROAD.turns - BOX_ROUND, ROAD.turned + BOX_ROUND))
+    : 1;
 /** On its way round it is toward us. */
 const turnsRound = (t: number) => t >= ROAD.turns && t < ROAD.turned;
 /** On its head it twists round: from here to there it is toward us. */
@@ -189,6 +197,12 @@ const pyrandasSway = (t: number) =>
  *  head throws it, seconds. */
 const PAST_THE_EARS = 0.24;
 const hasBoxOn = (t: number) => t < TOSSED + PAST_THE_EARS;
+/** Its ears are beside the box, and come back up as that goes. */
+const crownedAt = (t: number): Placed["crowned"] =>
+  hasBoxOn(t) && {
+    by: 1 - ease(t, TOSSED, TOSSED + PAST_THE_EARS),
+    turn: turnOnHead(looksAhead(t)),
+  };
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -202,7 +216,7 @@ function placedAt(t: number): Placed[] {
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
     arms: voltkitsArms(t, swing),
-    crowned: hasBoxOn(t),
+    crowned: crownedAt(t),
     tail: movedTail(VOLTKITS_TAIL, t, {
       sway: voltkitsSway,
       cuts: ON_THE_ROAD.cuts,
@@ -444,7 +458,7 @@ function boxAt(
     return {
       ...still,
       ...box,
-      view: onHead(box, side),
+      view: onHead(box, looksAhead(t)),
       depth: y + 1,
       tip: side * (0.1 + 0.05 * swing),
       // (It hops a little as each foot takes the weight.)

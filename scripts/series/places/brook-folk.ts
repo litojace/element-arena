@@ -25,7 +25,8 @@ const FURS: Partial<Record<CharacterId, readonly [string, string]>> = {
   pyranda: ["206,92,50", "160,66,40"],
   mossloth: ["156,130,104", "132,108,86"],
 };
-/** From the back to the front, as they are up there: the box between the ears. */
+const WOOD = "132,86,54";
+/** From the back to the front, as they are up there; they go to the right. */
 function shapesOf({ id, crowned }: Placed): Shape[] {
   const [head, body] = FURS[id] ?? [];
   if (!head || !body) throw new Error(`The brook has no color for ${id} yet`);
@@ -33,18 +34,11 @@ function shapesOf({ id, crowned }: Placed): Shape[] {
     { color: body, x: 0, up: 0.24, wide: 0.19, high: 0.25 },
     ...(crowned
       ? [
-          {
-            color: "132,86,54",
-            x: 0,
-            up: 0.98,
-            wide: 0.24,
-            high: 0.22,
-            square: true,
-          },
+          // The box as it is turned on a head from the side, and the near ear
+          // behind it (props/ear-places.ts, against 85 rig units).
+          { color: WOOD, x: 0, up: 0.94, wide: 0.38, high: 0.21, square: true },
+          { color: head, x: -0.3, up: 0.66, wide: 0.14, high: 0.14 },
         ]
-      : []),
-    ...(crowned
-      ? [{ color: head, x: -0.15, up: 0.87, wide: 0.14, high: 0.14 }]
       : []),
     { color: head, x: 0, up: 0.6, wide: 0.32, high: 0.25 },
   ];
