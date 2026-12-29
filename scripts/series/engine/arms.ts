@@ -5,6 +5,7 @@
  * the body closer; nothing here can stretch (check-arms.mts looks at every
  * frame).
  */
+import type { Point as EdgePoint } from "./perspective";
 import type { CharacterId } from "@arena/shared";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
@@ -38,9 +39,9 @@ export interface ArmPose {
   /** How its two bones are turned (arm-poses.ts has the ways there are). */
   bones: Bones;
   layer?: ArmLayer;
-  /** From this line down, in the place's units, it also lies over what its
-   *  body stands behind: a lid. (With an arm of its own body's order.) */
-  overFrom?: number;
+  /** From this edge down (edge.ts), in the place's units, it also lies over what
+   *  its body stands behind: a lid. (With an arm of its own body's order.) */
+  overEdge?: readonly EdgePoint[];
   /** From the side, an arm round something with an upright edge, a box: all of
    *  it that is ahead of this line, in the place's units, lies over that. */
   overAhead?: number;

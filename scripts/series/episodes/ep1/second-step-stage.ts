@@ -1,4 +1,5 @@
 /** The walk that is one step long, and the night on the same spot. */
+import { CAMPS_VIEW, onHead } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { SECOND_STEP_TAILS } from "./tails";
 import {
@@ -30,7 +31,7 @@ import { balancing } from "./balancing";
 import { stumpBy } from "./road-things";
 import { drawFolkInBrook } from "../../places/brook-folk";
 import { SECOND_STEP, STEP } from "./second-step";
-import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
+import { CAMP, CAMPS_PLACE, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
 
 const isNight = (t: number) => t >= STEP.night;
@@ -216,16 +217,18 @@ const placedAt = (t: number): Placed[] => [
 /** On Voltkit's head by day; at night, on the road. */
 function boxAt(t: number) {
   const still = { hop: 0, tip: 0, lid: 0 };
-  if (isNight(t)) return { ...still, ...CAMP.box };
+  if (isNight(t)) return { ...still, ...CAMP.box, view: CAMPS_VIEW };
   const { size, y } = WALKS.voltkit,
     { rise, swing } = gaitOf("voltkit", t);
+  const box = onCrown({
+    x: walkerX("voltkit", t),
+    y: y - rise * size,
+    tall: tallAt(y),
+  });
   return {
     ...still,
-    ...onCrown({
-      x: walkerX("voltkit", t),
-      y: y - rise * size,
-      tall: tallAt(y),
-    }),
+    ...box,
+    view: onHead(box),
     // (Before all of its carrier.)
     depth: y + 1,
     // (Forward, as the skull slopes.)
@@ -317,14 +320,21 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
       // (Another place by day, plainly: they do get on. The owner, 28 Dec.)
-      where: (t) => (isNight(t) ? "bend" : "brookside"),
+      where: (t) => (isNight(t) ? CAMPS_PLACE : "brookside"),
       things: (t) =>
         isNight(t)
           ? [
               stump,
               {
                 y: CAMP.box.y - 0.5,
-                draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
+                draw: () =>
+                  studio.boxShadow(
+                    CAMP.box.x,
+                    CAMP.box.y,
+                    undefined,
+                    undefined,
+                    CAMPS_VIEW,
+                  ),
               },
             ]
           : [

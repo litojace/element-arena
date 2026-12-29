@@ -1,4 +1,5 @@
 /** On the road: who steps, who glides, who runs, and who trips. */
+import { onHead, thrown } from "./box-views";
 import {
   alive,
   blinks,
@@ -385,12 +386,10 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       if (runs > 0) {
         onItsWay(s, gait);
-        s.spin(
-          0.12 * runs -
-            0.1 * bump(t, STOPS.at - 0.4, STOPS.at) +
-            0.12 * points(t),
-        );
+        s.spin(0.12 * Math.min(1, 6 * runs) + 0.12 * points(t));
       } else alive(s, t, 4, 1.1);
+      // (Forward as long as it goes on; back only as it stops.)
+      s.spin(-0.1 * bump(t, STOPS.at - 0.04, STOPS.at + 0.34));
       if (turned)
         s.p.head.rotation += mix(
           0.24 * ease(t, STOPS.at, STOPS.at + 0.4),
@@ -438,12 +437,14 @@ function boxAt(
       side = facesLeft(t)
         ? mix(-1, 1, clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)))
         : 1;
+    const box = onCrown(
+      { x, y: y - (rise * tall) / RIG_TALL, tall },
+      side * RUNS_LEANING,
+    );
     return {
       ...still,
-      ...onCrown(
-        { x, y: y - (rise * tall) / RIG_TALL, tall },
-        side * RUNS_LEANING,
-      ),
+      ...box,
+      view: onHead(box, side),
       depth: y + 1,
       tip: side * (0.1 + 0.05 * swing),
       // (It hops a little as each foot takes the weight.)
@@ -452,7 +453,9 @@ function boxAt(
   }
   // Forward with that head; then up, over, and back where they came from.
   const goes = boxGoes(t, TALL, REACH, 0.1);
-  return goes && { ...still, ...goes, depth: 2000 };
+  return (
+    goes && { ...still, ...goes, view: thrown(goes, t - TOSSED), depth: 2000 }
+  );
 }
 
 export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({

@@ -1,4 +1,5 @@
 /** The camera backs away through the trees, and who looks down from them. */
+import { CAMPS_VIEW } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { THE_EYE_TAILS } from "./tails";
 import { alive, blinks, seated } from "../../engine/acting";
@@ -14,7 +15,7 @@ import { drawCloudShade } from "../../props/cloud-shade";
 import { MORNING, morningCast, morningThings } from "./morning";
 import { stumpBy } from "./road-things";
 import { EYE } from "./the-eye";
-import { CAMP } from "./the-road";
+import { CAMP, CAMPS_PLACE } from "./the-road";
 
 /** The boughs sway; then, from one frame to the next, none does. */
 const leanAt =
@@ -32,6 +33,7 @@ const SMEAR: Smear = {
   x: 690,
   y: 330,
   eye: 118,
+  bark: 0.13,
   // The first lies along the branch; the next two hang free, their tips curled;
   // the rest go round it.
   arms: [
@@ -97,7 +99,7 @@ const voltkit = (t: number): Acting => ({
     seated(s, "voltkit");
     alive(s, t, 3, 1);
     s.p.head.rotation += 0.1 * bump(t, 0.4, 2.4) - 0.1 * bump(t, 2.6, 4.6);
-    s.shut(blinks(t, [0.9, 3, 6.4, 9.1, 11.6]));
+    s.shut(blinks(t, [0.9, 3, 6.4, 8.6, 11.6]));
   },
 });
 const pyranda = (t: number): Acting => ({
@@ -130,6 +132,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
     const stump = await stumpBy(studio.c);
     const near = paintNearPines();
     const camp = await openWoods(studio, script, {
+      where: () => CAMPS_PLACE,
       boxNumber: () => 9,
       placedAt: (t) =>
         morningCast().map((p) =>
@@ -143,7 +146,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
             : p,
         ),
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
+      boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0, view: CAMPS_VIEW }),
       things: () => [stump, ...morningThings(studio, 1)],
       sprigAt: (t) => ({
         who: "mossloth",
@@ -159,7 +162,9 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
       over(c, t) {
         drawCloudShade(c, ease(t, ...EYE.clouds));
         const back = ease(t, EYE.backs + 0.6, EYE.farBack - 0.6);
-        if (back <= 0) return;
+        // (No boughs and nobody's arms before what is seen from up there.)
+        const [from, to] = EYE.seesBox;
+        if (back <= 0 || (t >= from && t < to)) return;
         c.save();
         c.setTransform(1, 0, 0, 1, 0, 0);
         near(c, back, leanAt(t));

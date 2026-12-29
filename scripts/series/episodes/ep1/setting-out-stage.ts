@@ -1,5 +1,6 @@
 /** Setting out: Mossloth has gone first, and has got one step ahead; then
  *  Voltkit, the box on its head; then Pyranda. */
+import { onHeadFarOff } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { SETTING_OUT_TAILS } from "./tails";
 import { alive, onItsWay } from "../../engine/acting";
@@ -140,9 +141,13 @@ export const settingOutFilm = (script: SceneScript): SceneFilm => ({
       boxAt(t) {
         const { x, y, tall } = spotOf("voltkit", t),
           { rise, swing } = gaitOf("voltkit", t);
-        return {
+        const box = {
           ...onCrown({ x, y: y - (rise * tall) / RIG_TALL, tall }),
           size: tall / ROAD_TALL,
+        };
+        return {
+          ...box,
+          view: onHeadFarOff(box),
           hop: 0,
           tip: 0.08 + 0.04 * swing,
           lid: 0,

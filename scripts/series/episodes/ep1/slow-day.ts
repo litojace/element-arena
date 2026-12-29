@@ -108,17 +108,17 @@ export const SLOW_DAY: SceneScript = {
       until: SLOW.toBoth,
       view: { x: 577, y: 471, zoom: 5.2 },
     },
-    cut(SLOW.toBoth, { x: 640, y: 470, zoom: 3.4 }),
+    cut(SLOW.toBoth, { x: 644, y: 467, zoom: 3.1 }),
     {
       at: SLOW.toNut,
       until: SLOW.toNut,
-      view: { x: 594, y: 474, zoom: 3.44 },
+      view: { x: 597, y: 474, zoom: 3.22 },
     },
-    { at: SLOW.toNut, until: 15, view: { x: 594, y: 476, zoom: 3.52 } },
+    { at: SLOW.toNut, until: 15, view: { x: 597, y: 476, zoom: 3.3 } },
     {
       at: SLOW.knock,
       until: SLOW.knock,
-      view: { x: 594, y: 435, zoom: 2.52 },
+      view: { x: 588, y: 435, zoom: 2.46 },
     },
   ],
   soundWords: [

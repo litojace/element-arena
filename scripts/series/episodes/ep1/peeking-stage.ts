@@ -1,4 +1,6 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
+import { BOX_AT } from "../../props/furniture";
+import { onTable } from "./box-views";
 import { swaying } from "../../engine/tail-poses";
 import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
@@ -25,7 +27,7 @@ const NUT = {
 } as const;
 /** Wound up right by the table, so that a paw gets over it; a little back from
  *  it with both in the picture; and out of those that are of the other one. */
-const PYRANDA_X = { pushes: 754, both: 776, away: 820 } as const;
+const PYRANDA_X = { pushes: 754, both: 776, away: 856 } as const;
 function pyrandaX(t: number) {
   if (t < PEEK.toEar) return PYRANDA_X.pushes;
   return t >= PEEK.toBoth && t < PEEK.toPupils
@@ -65,7 +67,8 @@ function placedAt(t: number): Placed[] {
     ...(t >= PEEK.toEar ? [found] : []),
     {
       id: "mossloth",
-      x: 400,
+      // (By the table still, but past the edge of these pictures.)
+      x: 368,
       y: FEET,
       tall: tallAt(FEET),
       before: true,
@@ -168,6 +171,8 @@ const mossloth = (t: number): Acting => ({
   },
 });
 
+const BOX_SEEN = onTable({ x: LISTENS.box, y: BOX_AT.y }, 0);
+
 export const peekingFilm = (script: SceneScript): SceneFilm => ({
   script,
   open: (studio) =>
@@ -175,7 +180,7 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box }),
+      boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box, view: BOX_SEEN }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
       emberAt: (t) =>
         1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7),

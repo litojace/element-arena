@@ -1,4 +1,5 @@
 /** Episode 1's sound script, as it is written to docs/series. */
+import { takeOf } from "../../sound/nature";
 import { soundTable } from "../../sound/script-table";
 import { EPISODE_1 } from "./episode";
 import { SHOTS } from "./shots";
@@ -22,6 +23,9 @@ Each effect is given with how loud it is on a phone's speaker beside a spoken
 line. Ambience lies well under every voice (\`check-mix.mts\` holds it there),
 steps back further under a line, and holds its breath round a knock. Music
 steps back under a line too.
+
+Approved by the owner on 29 Dec 2026, for this and every later episode: near
+thunder is the recording \`${takeOf("thunder-near")}\`, far thunder \`${takeOf("thunder-far")}\`.
 
 ${soundTable(EPISODE_1, SHOTS, { from: freeze, to: next })}
 `;

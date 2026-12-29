@@ -135,7 +135,8 @@ export function drawBoxSeen(
     });
     if (up > 0 && isSeen(seen, top)) mouth();
   }
-  /** What the lid shuts on: the planks' own thickness round a dark inside. */
+  /** What the lid shuts on: the planks' own thickness round an inside that is
+   *  dark, its far wall too: only that wall's upper edge catches the light. */
   function mouth() {
     const { half, tall, deep } = BOX,
       inside = (thick: number, down = 0): Spot3[] => [
@@ -150,7 +151,7 @@ export function drawBoxSeen(
     flat(inside(5), DARK_INSIDE);
     c.clip();
     const [a, b] = inside(5),
-      [d, e] = inside(5, 14);
+      [d, e] = inside(5, 2.2);
     flat([a, b, e, d], "#6d4427");
     c.restore();
     outline(inside(5).map((spot) => seen.at(spot)));

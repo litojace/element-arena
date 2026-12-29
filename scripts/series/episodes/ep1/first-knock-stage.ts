@@ -1,4 +1,6 @@
 /** Where everyone stands in the first knock, and what they do. */
+import { farEdge } from "../../props/box-panels";
+import { onTable } from "./box-views";
 import { movedTail, swung } from "../../engine/tail-moves";
 import { FIRST_KNOCK_TAILS } from "./tails";
 import type { CharacterId } from "@arena/shared";
@@ -28,13 +30,17 @@ const [reply1, reply2] = BEATS.replies;
 /** Mossloth, on the floor behind the table's left end: its mouth is clear
  *  of the box, whose side is in reach when it leans in. */
 const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
-/** A little further from it while we are close and it speaks: its whole mouth
- *  is clear. (Between two cuts; from there its paw would not reach.) */
-const mosslothsX = (t: number) =>
-  t >= BEATS.toMossloth && t < BEATS.toWide ? MOSSLOTH.x - 11 : MOSSLOTH.x;
+/** While we are close and it speaks, it is a little further from the box, so
+ *  that its whole mouth is clear; and Pyranda is past the picture's edge.
+ *  (Between two cuts; from there its paw would not reach.) */
+const isClose = (t: number) => t >= BEATS.toMossloth && t < BEATS.toWide;
+const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 20 : 0);
+const pyrandasX = (t: number) => 738 + (isClose(t) ? 34 : 0);
+const BOX_SEEN = onTable(BOX_AT, 12),
+  LIDS_EDGE = farEdge(BOX_AT, BOX_SEEN);
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
-  if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, BOX_AT.y));
+  if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, LIDS_EDGE));
   const starts = ease(t, BEATS.knock, BEATS.knock + 0.12);
   return both(between(FRONT.lid, FRONT.startled, starts));
 }
@@ -68,7 +74,7 @@ function placedAt(t: number): Placed[] {
       : {
           // On a stump behind the table, to see over the box.
           id: "voltkit",
-          x: 622,
+          x: 613,
           y: TABLE.top - 43,
           tall: tallAt(578),
           before: false,
@@ -90,7 +96,7 @@ function placedAt(t: number): Placed[] {
       ? WOUND
       : {
           id: "pyranda",
-          x: 738,
+          x: pyrandasX(t),
           y: FEET,
           tall: tallAt(FEET),
           before: true,
@@ -226,7 +232,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
       p.head.y += 0.9 * effort(speaks, t, "mossloth");
       p.head.y += 2.6 * bump(t, BEATS.nods, BEATS.nods + 0.65);
       // (Not while its paw is up.)
-      s.shut(blinks(t, [3.7, 8.45, 13, 16.3, 20.5, 22.6], 0.42));
+      s.shut(blinks(t, [3.7, 7.7, 13, 16.3, 20.5, 22.6], 0.42));
     },
   };
 }
@@ -333,7 +339,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: (t) => jumping(t, JUMPS),
+      boxAt: (t) => ({ ...jumping(t, JUMPS), view: BOX_SEEN }),
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt,
       emberAt,

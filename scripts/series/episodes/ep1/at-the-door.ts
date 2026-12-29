@@ -38,10 +38,10 @@ export const AT_DOOR = {
 /** Voltkit and the box, with room to hop. */
 const CUSTOMER = { x: 631, y: 481, zoom: 3.75 } as const;
 /** Pyranda, nose to the label, and Voltkit over it. */
-const LABEL = { x: 678, y: 478, zoom: 3.6 } as const;
+const LABEL = { x: 692, y: 478, zoom: 3.42 } as const;
 /** All three and the box; then in on the two that have a corner to grab. */
-const LIFT = { x: 588, y: 457, zoom: 2.3 } as const;
-const GRAB = { x: 656, y: 484, zoom: 2.95 } as const;
+const LIFT = { x: 658, y: 476, zoom: 2.52 } as const;
+const GRAB = { x: 659, y: 479, zoom: 2.6 } as const;
 
 export const AT_THE_DOOR: SceneScript = {
   name: "ep1-at-the-door",
@@ -147,18 +147,18 @@ export const AT_THE_DOOR: SceneScript = {
     { at: 6.4, until: 7.8, view: { x: 625, y: 537, zoom: 6.2 } },
     cut(AT_DOOR.together, { ...CUSTOMER, zoom: 3.64 }),
     { at: AT_DOOR.together, until: AT_DOOR.toLabel, view: CUSTOMER },
-    cut(AT_DOOR.toLabel, { ...LABEL, zoom: 3.5 }),
+    cut(AT_DOOR.toLabel, { ...LABEL, zoom: 3.34 }),
     { at: AT_DOOR.toLabel, until: AT_DOOR.toTag, view: LABEL },
-    cut(AT_DOOR.toTag, { x: 625, y: 577, zoom: 9 }),
+    cut(AT_DOOR.toTag, { x: 629, y: 580, zoom: 8.4 }),
     {
       at: AT_DOOR.toTag,
       until: AT_DOOR.toVoltkit,
-      view: { x: 625, y: 575, zoom: 9.3 },
+      view: { x: 629, y: 578, zoom: 8.7 },
     },
     cut(AT_DOOR.toVoltkit, { x: 634, y: 483, zoom: 3.72 }),
     { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 484, zoom: 3.8 } },
-    cut(AT_DOOR.toTen, { x: 690, y: 481, zoom: 3.8 }),
-    { at: AT_DOOR.toTen, until: 21.1, view: { x: 690, y: 485, zoom: 3.92 } },
+    cut(AT_DOOR.toTen, { x: 692, y: 481, zoom: 3.4 }),
+    { at: AT_DOOR.toTen, until: 21.1, view: { x: 692, y: 485, zoom: 3.48 } },
     // (The box, all of it, and the wet boards beside it: nobody there.)
     cut(AT_DOOR.toStep, { x: 621, y: 499, zoom: 4.85 }),
     {

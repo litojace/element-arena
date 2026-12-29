@@ -210,7 +210,7 @@ Left to right as seen. L and R: which way they face; F: to us.
 | Road, the trip     | Pyranda L           | the root               | Voltkit L, sitting    | gone, left            | day   |
 | Slow time          | the box lands       | Mossloth R             | the two run in        | behind Mossloth, 10   | day   |
 | … round it         | Pyranda R, bag down | Voltkit F, behind it   | Mossloth R            | before Voltkit, 10    | day   |
-| Second step        | Mossloth R          | Voltkit R, carries it  | Pyranda R, with bag   | in Voltkit's arms     | dusk  |
+| Second step        | Mossloth R          | Voltkit R, carries it  | Pyranda R, with bag   | on Voltkit’s head, 10 | dusk  |
 | … night            | Mossloth R          | Voltkit R              | Pyranda, a ball       | before them, 10       | night |
 | Morning, close     |                     | Voltkit F, lying down  | Pyranda F, over it    | before them, 9        | day   |
 | Morning, wide      | Mossloth R          | Voltkit F              | Pyranda F             | same place, 9         | day   |
@@ -249,7 +249,12 @@ npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
 
-About five seconds of work for each second of film. Frames stay in
+**Two checks at a time, no more**: each opens about three pages of 1.5 GB, and
+with 16 GB a third one makes the browser die without a word. Run them, and film,
+from a second worktree of the commit, so that edits here don't reload their pages
+(`SERIES_PORT`). A merge that moves exports needs the old Vite server stopped.
+
+About fifteen seconds of work for each second of film. Frames stay in
 `<work>/frames` by number (second × 30): delete those a change touches. Don't
 edit sources while it records, or the page reloads. The stems are
 `<work>/stem-{voice,music,sounds,beds}.wav`; none are in the repo, they are
@@ -327,8 +332,8 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       Voltkit asleep (2:12.2 to 2:16.4) be 1.25 off: an approved pose, leave it
 - [x] Gate 2, the fourth cut: `renders/ep1-gate2-moving-cut-4.mp4` (28 Dec, 2:52.6,
       540 by 960, with sound): the arms, the two breaths of scenery, the seven
-      lines, thunder and rain from recordings (near2, far1, rain2 until the owner
-      picks). Mended while it was watched: Voltkit behind the box in every shot at
+      lines, thunder and rain from recordings (near2 and far1, the
+      owner's choice since 29 Dec; rain2). Mended while it was watched: Voltkit behind the box in every shot at
       the door; whoever speaks opens the mouth (`check-mouths.mts`); no jerk where
       two pages' stretches meet (`check-stretches.mts`); the steps' sound at 1:37.
       It goes to the coordinator first. Nobody has listened to it
@@ -645,6 +650,51 @@ it coming.
 - The same goes for whatever leans on a head or is worn on it: ask which ear is
   nearer to us.
 
+### The mouths say the words (the owner, 28 Dec, every episode)
+
+Each frame of a line has the mouth of the sound that is heard in it: closed on
+M, B and P, teeth on the lip for F and V, a row of flat teeth for S, T, N and
+EE, half open, wide, round, a small pucker, the tongue up for L and TH.
+
+To switch it on in an episode:
+
+1. Cries in its takes that aren't words go in `takes/cries.json` ({ line id:
+   "aaaah" }). A name or a word the dictionary lacks goes in `OWN`
+   (`voices/pronounce.py`), a cry in `CRIES`.
+2. `npx tsx scripts/series/voices/lines-of.mts ep2 > lines.json`, then
+   `python scripts/series/voices/align_takes.py lines.json
+scripts/series/episodes/ep2/takes`. It needs `voices/requirements.txt`, and
+   a model it fetches once (378 MB, runs on the CPU). It writes
+   `takes/sounds.json` and names each line it doubts: look at those.
+3. In `episode.ts`, `withSounds(takes, sounds)` where the takes are read. A
+   line without sounds keeps the old mouths, which only follow the loudness.
+4. `check-mouths.mts`, then look at a close shot frame by frame.
+   (`check-mouths.mts ep2` checks an episode's recordings before it has a film.)
+
+Episodes 2, 3 and 4 have their `sounds.json` (29 Dec), each line under its
+file's name, so steps 1 and 2 are done unless a line is recorded again. Breaths
+have no words and leave the mouth as the stage has it: the first "ah" of
+`choo`, and the panting before `ep3-n1-pyranda-follow`. `ep4-voltkit-got-it`
+is cut in its three readings (`-1` to `-3`, in
+`docs/art/story-voices/film-elevenlabs/episode-4/`): use those.
+
+An episode with its own `playedBy`, as episode 2 has, puts `inMood(mouth, mood)`
+(`engine/mood-mouths.ts`) on the mouth its lines give, and leaves how loud a line
+is said to `speech.ts`.
+
+A line recorded again, or with other words, needs step 2 again.
+
+- `engine/lip-shapes.ts` says which mouth each sound has, `engine/lip-sync.ts`
+  when: two frames at least for each, one or two before its sound, lips shut
+  until the sound bursts out, a pucker for every W with time for one. In a
+  pause over 0.11 s the lips meet; over 0.3 s the face of the beat comes back.
+  A long vowel opens and closes a little with the voice (`level` in
+  `sounds.json`).
+- `engine/mood-mouths.ts` keeps the beat's mood on it, `AS_SAID`
+  (`engine/speech.ts`) opens it less in a whisper and more in a shout.
+- `engine/mouth-drawing.ts` draws it, in each champion's size, place and ink;
+  `engine/speaking-heads.ts` puts it on the head and moves the jaw.
+
 ### Two faces, one look (28 Dec, every episode)
 
 In a beat that lives on a look only that look moves: nobody else blinks, and
@@ -663,7 +713,41 @@ Whatever is stuck in, worn or held shows where it is held: no loose ends.
 - A place is seen once: where a night is spent has something of its own (the
   stump), and that isn't in the picture before they are there (the owner: "chừa
   cho khúc ngủ thôi"). `where` in a `WoodsStage` picks the stretch of road
-  (`PLACES` in `places/woods.ts`).
+  (`PLACES` in `places/woods-land.ts`).
+
+### Another place looks like one (the owner, 28 Dec, every episode)
+
+Whoever has walked on stands before other scenery, seen at once at 300 px wide:
+the same backdrop says that they haven't got anywhere. Each place is one file in
+`places/` that gives a `Land`; `PLACES` in `places/woods-land.ts` names them, and
+`where` in a stage picks one. Episode 1 has three out of doors:
+
+- `pine-bend.ts`: pines and low hills, where the trip begins.
+- `brookside.ts`: open hills at dusk, the plank bridge, no tree.
+- `far-bank.ts`: the camp, past the bridge. The brook and the bridge lie behind
+  them (`props/small-bridge.ts`), the mountains stand near, birches and ferns
+  (`props/birch.ts`, `props/fern.ts`). The pine at its right edge is the tree of
+  the bough near the lens at the end: keep one there.
+
+All three have one eye line and one road, so figures can go from one to another.
+Grass, flowers and the fine stone are shared (`places/meadow.ts`).
+
+### No slice at the picture's edges (28 Dec, every episode)
+
+At the left and the right edge somebody is in the picture or out of it: no half
+of a nose, no slice of an ear, no half of a tail's bead or flame. A camera that is
+on its way may pass over one; a shot that holds may not. No check knows this rule:
+look at the edges of a still for each second of the film, side by side.
+
+### The box has depth (28 Dec, every episode)
+
+- `props/box-view.ts` says how it is turned, tipped and seen; `box-in-view.ts`
+  draws it from that. An episode's `box-views.ts` has one view for each place, from
+  that place's own eye: no scene writes angles of its own.
+- On a head it is worn between the ears (`props/box-on-head.ts`), its near edge
+  over the crown. Worn or held it is never seen from more than `HELD_ABOVE`.
+- Paws hold on to an edge of it: `farEdge` and `onLid` give the spot.
+- `check-lid.mts`, `check-build.mts` and `check-order.mts` watch over it.
 
 ### Costumes (28 Dec, from episode 3 on)
 

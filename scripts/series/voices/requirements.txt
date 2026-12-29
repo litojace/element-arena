@@ -1,2 +1,6 @@
 numpy
 scipy
+# align_takes.py only (when each sound is spoken):
+cmudict
+torch
+transformers

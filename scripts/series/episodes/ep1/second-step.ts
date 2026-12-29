@@ -21,8 +21,9 @@ export const STEP = {
   seconds: 7.6,
 } as const;
 
-/** Mossloth's feet and nothing of its face; then on with the one that is up. */
-const ITS_FEET = { x: MOSSLOTH_AT.then + 13, y: 743.5, zoom: 13 } as const,
+/** Mossloth's feet and a little of what stands on them, so that everybody knows
+ *  what this is; then on with the one that is up. */
+const ITS_FEET = { x: MOSSLOTH_AT.then + 13, y: 738, zoom: 9.5 } as const,
   ITS_FOOT = { ...ITS_FEET, x: MOSSLOTH_AT.then + 27 } as const;
 
 export const SECOND_STEP: SceneScript = {
