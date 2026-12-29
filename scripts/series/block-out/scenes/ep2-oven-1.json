@@ -1,0 +1,131 @@
+{
+  "about": "Episode 2, 1: only two paws and forearms of whoever pushes",
+  "eye": {
+    "to": [-68, -30, 60],
+    "off": 833,
+    "above": 7,
+    "aside": 0,
+    "far": 5292
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1
+  },
+  "air": 0.8,
+  "light": {
+    "aside": 150,
+    "up": 45,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "floor",
+      "shape": "block",
+      "at": [150, 100, -4],
+      "size": [1400, 900, 4],
+      "color": "#b98a5e"
+    },
+    {
+      "name": "bench",
+      "shape": "block",
+      "at": [190, -30, 0],
+      "size": [580, 127, 20.4],
+      "color": "#c9bfd0"
+    },
+    {
+      "name": "oven back jamb",
+      "shape": "block",
+      "at": [-143, -107.9, 0],
+      "size": [80, 74.2, 195],
+      "color": "#3a3540"
+    },
+    {
+      "name": "oven front jamb",
+      "shape": "block",
+      "at": [-143, 28.9, 0],
+      "size": [80, 36.2, 195],
+      "color": "#3a3540"
+    },
+    {
+      "name": "oven over",
+      "shape": "block",
+      "at": [-143, -30, 88.4],
+      "size": [80, 81.6, 106.6],
+      "color": "#3a3540"
+    },
+    {
+      "name": "oven foot",
+      "shape": "block",
+      "at": [-143, -30, 0],
+      "size": [80, 81.6, 20.299999999999997],
+      "color": "#3a3540"
+    },
+    {
+      "name": "iron lip",
+      "shape": "block",
+      "at": [-94.05, -30, 0],
+      "size": [17.900000000000006, 81.6, 20.4],
+      "color": "#5b5560"
+    },
+    {
+      "name": "oven door",
+      "shape": "block",
+      "at": [-62.0, -73.8, 20.4],
+      "size": [82, 5, 68.0],
+      "color": "#3a3540"
+    },
+    {
+      "name": "fire",
+      "shape": "block",
+      "at": [-173, -30, 20.4],
+      "size": [10, 81.6, 68.0],
+      "color": "#ff8a3c"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "number": 9,
+      "times": 0.5,
+      "at": [-30, -30, 20.4],
+      "spots": {
+        "number top": [25.6, 46, 55],
+        "number foot": [25.6, 46, 8],
+        "lid middle": [0, 0, 71]
+      }
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "../puppet/poses/ep2-15-holds-face-puppet.json",
+      "at": [0, 0, 0],
+      "onHead": {
+        "left eye": [-10.6, -23, -1],
+        "right eye": [10.6, -23, -1]
+      }
+    },
+    {
+      "name": "cindrake",
+      "shape": "puppet",
+      "pose": "scenes/ep2-cindrake-pushes.json",
+      "at": [0, 0, 0]
+    },
+    {
+      "name": "something near the lens",
+      "shape": "block",
+      "at": [21, 150, 75],
+      "size": [94, 8, 120],
+      "color": "#241c2b"
+    }
+  ],
+  "tries": {
+    "a without anything before it": {
+      "things": {
+        "something near the lens": {
+          "at": [20, 150, -600]
+        }
+      }
+    },
+    "b with something near the lens": {}
+  }
+}

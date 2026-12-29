@@ -75,14 +75,14 @@ def _holed(wide: float, deep: float, hole: float, around: int = 64):
     return points, [(i, j, j + around, i + around) for i, j in beside]
 
 
-def _the_box():
+def _the_box(number: str):
     """The real one, by the sizes that the drawing has (props/box-size.ts)."""
     asked = "import{BOX,ROPE}from'./props/box-size';console.log(JSON.stringify([BOX,ROPE]))"
     told = subprocess.run(
         ["npx", "tsx", "-e", asked], cwd=HERE.parent, capture_output=True, text=True, check=True
     )
     size, rope = json.loads(told.stdout)
-    it = BoxModel(size, rope, None)
+    it = BoxModel(size, rope, None, number)
     return it.whole, (size["half"] * 2, size["deep"], size["tall"] + size["lid"])
 
 
@@ -111,7 +111,7 @@ def place(it: dict):
         thing, on_it = puppet(it)
         size, own = (0, 0, 0), own | on_it
     elif it["shape"] == "the box":
-        thing, size = _the_box()
+        thing, size = _the_box(str(it.get("number", 10)))
     else:
         size = it["size"]
         points, faces = _solid(it["shape"], *size, it.get("hole", 0))

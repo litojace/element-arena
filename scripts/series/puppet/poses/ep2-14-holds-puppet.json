@@ -1,0 +1,75 @@
+{
+  "about": "Episode 2, 31: Voltkit against the box's left end",
+  "place": "room",
+  "camera": {
+    "middle": [-30, 50],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -70, 0],
+      "size": [400, 70]
+    },
+    {
+      "is": "bench",
+      "room": [-60, 0, 0],
+      "size": [500, 60, 20.4]
+    },
+    {
+      "is": "box",
+      "room": [-30, 7.5, 20.4],
+      "tilt": [0, 0, 0],
+      "over": 2.6
+    }
+  ],
+  "touches": [
+    ["forearmR", "lid"],
+    ["forearmL", "lid"],
+    ["footR", "bench"],
+    ["footL", "bench"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-76.4, 30, 31.49],
+      "body": {
+        "faces": "right",
+        "bow": 11.55,
+        "turn": 0
+      },
+      "paws": {
+        "L": {
+          "on": "lid.left",
+          "at": [11.7, 0.17],
+          "elbow": [-1, 0.3, -0.4]
+        },
+        "R": {
+          "on": "lid.left",
+          "at": [32.59, 0.02],
+          "elbow": [1, 0.3, -0.4]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-81.39, 22.7, 20.4]
+        },
+        "R": {
+          "sole": [-75.33, 37.3, 20.4]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": -12.04,
+        "turn": 0.0
+      },
+      "tail": {
+        "turn": 166.13,
+        "lift": 9.43
+      }
+    }
+  ]
+}

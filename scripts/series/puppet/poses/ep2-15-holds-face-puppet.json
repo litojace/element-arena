@@ -1,0 +1,75 @@
+{
+  "about": "Episode 2, 1, 33, 36: the same, its face to us",
+  "place": "room",
+  "camera": {
+    "middle": [-30, 50],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -70, 0],
+      "size": [400, 70]
+    },
+    {
+      "is": "bench",
+      "room": [-60, 0, 0],
+      "size": [500, 60, 20.4]
+    },
+    {
+      "is": "box",
+      "room": [-30, 7.5, 20.4],
+      "tilt": [0, 0, 0],
+      "over": 2.6
+    }
+  ],
+  "touches": [
+    ["forearmR", "lid"],
+    ["forearmL", "lid"],
+    ["footR", "bench"],
+    ["footL", "bench"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-74.98, 30, 31.93],
+      "body": {
+        "faces": "right",
+        "bow": 9.1,
+        "turn": 0
+      },
+      "paws": {
+        "L": {
+          "on": "lid.left",
+          "at": [16.74, 0.12],
+          "elbow": [-1, 0.3, -0.4]
+        },
+        "R": {
+          "on": "lid.left",
+          "at": [33.68, -0.07],
+          "elbow": [1, 0.3, -0.4]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-73.23, 22.7, 20.4]
+        },
+        "R": {
+          "sole": [-79.38, 37.3, 20.4]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": -11.89,
+        "turn": -50.0
+      },
+      "tail": {
+        "turn": 165.66,
+        "lift": 9.42
+      }
+    }
+  ]
+}

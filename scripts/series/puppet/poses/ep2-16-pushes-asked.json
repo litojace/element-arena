@@ -1,0 +1,81 @@
+{
+  "about": "Episode 2, 30 to 33: Cindrake pushes, head low and 45 to us: its nose is pressed 2.5 into the lid's edge",
+  "place": "room",
+  "camera": {
+    "middle": [-30, 50],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -70, 0],
+      "size": [400, 70]
+    },
+    {
+      "is": "bench",
+      "room": [-60, 0, 0],
+      "size": [500, 60, 20.4]
+    },
+    {
+      "is": "box",
+      "room": [-30, 7.5, 20.4],
+      "tilt": [0, 0, 0],
+      "over": 2.6
+    }
+  ],
+  "touches": [
+    ["forearmR", "lid"],
+    ["forearmL", "lid"],
+    ["footR", "bench"],
+    ["footL", "bench"]
+  ],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [17.2, 30, 31.86],
+      "body": {
+        "faces": "left",
+        "bow": 12.0
+      },
+      "paws": {
+        "R": {
+          "on": "lid.right",
+          "at": [12.8, -2.06],
+          "elbow": [1, 0.3, -0.4]
+        },
+        "L": {
+          "on": "lid.right",
+          "at": [37.58, -1.18],
+          "elbow": [-1, 0.3, -0.4]
+        }
+      },
+      "feet": {
+        "R": {
+          "sole": [15.7, 22.7, 20.4]
+        },
+        "L": {
+          "sole": [21.71, 37.3, 20.4]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": 12.0,
+        "turn": 45.0
+      },
+      "tail": {
+        "turn": 80,
+        "lift": -7.5
+      },
+      "holds": [
+        {
+          "is": "spoon",
+          "paw": "R",
+          "held": [1, -0.85, 0.25]
+        }
+      ]
+    }
+  ]
+}

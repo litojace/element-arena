@@ -1,0 +1,65 @@
+{
+  "about": "Episode 2, 31: Voltkit holds against the box, Cindrake pushes; the oven is far to the left",
+  "eye": {
+    "to": [-18, -30, 60],
+    "off": 833,
+    "above": 7,
+    "aside": 0,
+    "far": 4498
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1
+  },
+  "air": 0.8,
+  "light": {
+    "aside": 150,
+    "up": 45,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "floor",
+      "shape": "block",
+      "at": [150, 100, -4],
+      "size": [1400, 900, 4],
+      "color": "#b98a5e"
+    },
+    {
+      "name": "bench",
+      "shape": "block",
+      "at": [190, -30, 0],
+      "size": [580, 127, 20.4],
+      "color": "#c9bfd0"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "number": 9,
+      "times": 0.5,
+      "at": [-30, -30, 20.4],
+      "spots": {
+        "number top": [25.6, 46, 55],
+        "number foot": [25.6, 46, 8],
+        "lid middle": [0, 0, 71]
+      }
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "../puppet/poses/ep2-14-holds-puppet.json",
+      "at": [0, 0, 0],
+      "onHead": {
+        "left eye": [-10.6, -23, -1],
+        "right eye": [10.6, -23, -1]
+      }
+    },
+    {
+      "name": "cindrake",
+      "shape": "puppet",
+      "pose": "scenes/ep2-cindrake-pushes.json",
+      "at": [0, 0, 0]
+    }
+  ]
+}
