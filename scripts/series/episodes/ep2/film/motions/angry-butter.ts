@@ -4,7 +4,7 @@ import type { ArmPose } from "../../../../engine/arms";
 import { arm, FRONT } from "../../../../engine/arm-poses";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../../engine/time";
-import { tilts } from "../../cast/leaning";
+import { leansBack, tilts } from "../../cast/leaning";
 import { CINDRAKE_DRIFTED, floor } from "../../kitchen-map";
 import type { Moment } from "../moment";
 import type { Motion } from "../motion";
@@ -17,7 +17,7 @@ const RUNS = { from: 0.2, to: -0.3 } as const;
 /** From the still's, where its bowl touches the lid, how far the arm and its
  *  spoon are up: over the lid while it speaks, and high before the rap. */
 const HOVERS = { fore: 9, spoon: 7 } as const,
-  LIFTED = { fore: 36, spoon: 32 } as const;
+  LIFTED = { fore: 24, spoon: 24 } as const;
 const upBy = (t: number, by: "fore" | "spoon") =>
   mix(HOVERS[by], LIFTED[by], ease(t, RAPS.up, RAPS.high)) *
   (1 - ease(t, RAPS.high, RAPS.hits));
@@ -108,11 +108,12 @@ const veryAngry: Motion = {
           0.25 * bump(t, COMES_UP.flame, COMES_UP.flame + 0.24) +
           0.3 * up,
         act(s) {
-          // (Its head goes along with its eyes, a little.)
-          tilts(
-            s,
-            4 * bump(t, 0.5, turns) - 4 * ease(t, turns - 0.04, turns + 0.16),
-          );
+          // (Head and shoulders go along with its eyes: over the kitchen to
+          //  one side, then round to the box on the other.)
+          const over = ease(t, 0.42, 0.7) * (1 - ease(t, turns - 0.08, turns)),
+            round = ease(t, turns - 0.08, turns + 0.2);
+          leansBack(s, 9 * round - 5 * over);
+          tilts(s, 5 * over - 6 * round);
           s.squash(
             1 - 0.05 * bump(t, COMES_UP.head, COMES_UP.all + 0.1),
             1 + 0.07 * bump(t, COMES_UP.head, COMES_UP.all + 0.1),

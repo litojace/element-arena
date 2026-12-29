@@ -54,18 +54,20 @@ const TILTS = { from: 0.35, to: 0.7, by: 200 } as const;
 /** Next to the fire the lamps are nothing. */
 const LAMPS_LEFT = 0.38;
 
+/** Seconds after the bang: it looks at the paw the spoon was in, then up. */
+const ITS_PAW = { looks: 1.15, up: 1.5 } as const;
 function cindrakeAt(age: number): Actor {
   const still = pushesFromBehind(PUSHED[33]);
   if (age <= 0) return still;
   const { to, high, takes, turns } = OFF_THE_BENCH,
     k = clamp(age / takes),
     lands = bump(age, takes - 0.02, takes + 0.3),
-    looks = ease(age, 0.95, 1.1),
-    looksUp = ease(age, 1.32, 1.46);
+    looks = ease(age, ITS_PAW.looks, ITS_PAW.looks + 0.14),
+    looksUp = ease(age, ITS_PAW.up, ITS_PAW.up + 0.14);
   return {
     ...{ id: "cindrake", mood: "surprised", spoon: undefined },
     facing: age < turns ? "left" : "down",
-    mouth: age < 0.95 ? "agape" : "small",
+    mouth: age < ITS_PAW.looks ? "agape" : "small",
     at: {
       ...{ x: mix(still.at.x, to.x, k), y: mix(still.at.y, to.y, k) },
       up: mix(still.at.up, 0, k),
@@ -90,12 +92,12 @@ function cindrakeAt(age: number): Actor {
           ],
     ...{ tail: k < 1 ? TAILS.streams : TAILS.low, flame: 0.85 },
     ...(k === 1 ? { sits: 1 } : {}),
-    gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down" : undefined,
+    gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down-right" : undefined,
     rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
     act(s) {
       s.squash(1 + 0.12 * lands, 1 - 0.16 * lands);
       if (age < turns) leansBack(s, mix(-13, 26, ease(age, 0, 0.16)));
-      else tilts(s, 9 * looks * (1 - looksUp));
+      else tilts(s, 9 * looks * (1 - looksUp) - 3 * looksUp);
     },
   };
 }
@@ -106,8 +108,8 @@ const slam: KitchenShot = {
     cindrake: [
       { from: 0, mood: "determined" },
       { from: GOES_OFF, mood: "surprised" },
-      { from: GOES_OFF + 0.95, mood: "surprised", gaze: "down" },
-      { from: GOES_OFF + 1.39, mood: "surprised", gaze: "up" },
+      { from: GOES_OFF + ITS_PAW.looks, mood: "surprised", gaze: "down-right" },
+      { from: GOES_OFF + ITS_PAW.up, mood: "surprised", gaze: "up" },
     ],
     voltkit: [{ from: 0, mood: "surprised" }],
   },
