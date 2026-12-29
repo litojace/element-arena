@@ -38,10 +38,7 @@ const snatches: KitchenShot = {
         {
           ...{ id: "voltkit", facing: "left", at: floor(x + 0.86, 2.05) },
           ...{ mood: "surprised", mouth: "agape", tail: TAILS.stiff },
-          arms: [
-            arm("armL", { upper: 78, fore: 88 }),
-            arm("armR", SIDE.hangs),
-          ],
+          arms: [arm("armL", { upper: 78, fore: 88 }), arm("armR", SIDE.hangs)],
           act(s) {
             leansBack(s, -7);
             bows(s, -8);

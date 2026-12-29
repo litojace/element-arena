@@ -88,7 +88,7 @@ export const PYRANDA_LINES: readonly LinePose[] = [
     pose: {
       tail: AT_EASE,
       ...{ facing: "up", mood: "normal" },
-      arms: both({ upper: 66, fore: 104 }, FRONT.hangs),
+      arms: both(FRONT.hangs, { upper: 70, fore: 108 }),
       act: (s) => tilts(s, -4),
     },
   },

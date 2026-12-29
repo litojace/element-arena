@@ -19,6 +19,16 @@ export const ALL_LIT: Evening = {
   lamps: LAMPS.map(() => 1),
   ...{ fire: 1, workLamp: 1, dusk: 1 },
 };
+/** Lit, but the lamps by the door go out one after another: so many have. */
+export const lampsOut = (gone: number): Evening => ({
+  ...ALL_LIT,
+  lamps: LAMPS.map((_, i) => Math.min(1, Math.max(0, LAMPS.length - i - gone))),
+});
+/** Its hanging lamps and the day so much weaker; what burns, burns. */
+export const dimmed = (e: Evening, k: number): Evening => ({
+  ...e,
+  ...{ lamps: e.lamps.map((v) => v * k), dusk: e.dusk * k },
+});
 const DUSK = [0.36, 0.32, 0.45] as const,
   WARM = [1.22, 0.98, 0.64] as const,
   EMBER = [1.5, 0.5, 0.16] as const,

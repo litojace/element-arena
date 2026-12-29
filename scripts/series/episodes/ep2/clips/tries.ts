@@ -46,7 +46,7 @@ const balances: Clip = {
       box: { onHead: true, tip: ROCKS.tip * way(t) },
       arms: both(up(-gives), up(gives)),
       tail: movedTail([{ at: -1, pose: VOLT }], t, {
-        sway: (then) => -7 * way(then - 0.16) - 5,
+        sway: (then) => -9 * way(then - 0.16),
       }),
       act(s) {
         alive(s, t, 2, 0.6);

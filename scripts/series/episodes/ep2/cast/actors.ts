@@ -34,6 +34,7 @@ import {
 } from "./held-box";
 import { holdingFaults } from "./holding-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
+import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
@@ -78,6 +79,8 @@ export interface Actor
   glows?: number;
   /** How far its eyes shine in the dark, 0 to 1. */
   eyesShine?: number;
+  /** Only its shadow is seen, thrown on the back wall. */
+  onWall?: ThrownShadow;
   /** Its arms as the game draws them, none bent: to compare with. */
   asInGame?: boolean;
 }
@@ -166,6 +169,7 @@ export async function createActors(
   );
   /** What flour doesn't cover on whoever is under it. */
   const clean = newCanvas(size.width, size.height);
+  const wallShadow = createWallShadow(SHEET);
   const absent = (id: CharacterId): Actor => ({
     ...{ id, facing: "down", at: { x: 0, y: 0, up: 0 } },
   });
@@ -306,6 +310,8 @@ export async function createActors(
           ...{ canvas, x: (-SHEET.wide / 2) * CM, y: -SHEET.foot * CM },
           ...{ w: SHEET.wide * CM, h: SHEET.high * CM },
         });
+        if (it.onWall)
+          return [wallShadow([figure.canvas, flame.canvas], it.at, it.onWall)];
         const figureInRoom: InRoom = {
           ...{ at: it.at, shadow: SHADOW },
           lights: shines(it)
