@@ -5,11 +5,15 @@
  * where they mostly do. (Nose and mouth are drawn on the head itself.) Lists
  * each stretch where one is off, and fails if there is any.
  *
+ * Nor may two of them blink at once in a beat that lives on a look
+ * (shut-together.ts).
+ *
  * Then asks for some of the frames again from the last to the first: a still
  * must show what the film does, eyes open or shut, whatever was drawn before.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { shutTogether } from "./shut-together";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
@@ -89,14 +93,23 @@ for (const [name, at] of places) {
   }
   tell();
 }
+for (const { from, to, who, on } of shutTogether(
+  seen.map(({ t, faces }) => ({ t, eyes: eyes({ t, faces }) })),
+)) {
+  if (on) broken++;
+  console.log(
+    `${on ? "BROKEN" : "seen  "} ${who.join(" and ")} shut their eyes together, ${from.toFixed(2)} to ${to.toFixed(2)} s${on ? `: ${on}` : ""}`,
+  );
+}
 /** How open each one's eyes are, in one frame. */
-const eyes = ({ faces }: (typeof seen)[number]) =>
-  new Map(
+function eyes({ faces }: (typeof seen)[number]) {
+  return new Map(
     faces.map(({ id, parts }) => [
       id,
       parts.find(({ part }) => part === "eyes")?.high ?? 0,
     ]),
   );
+}
 const first = new Map(seen.map((frame) => [frame.t, eyes(frame)]));
 for (const frame of again)
   for (const [id, high] of eyes(frame)) {

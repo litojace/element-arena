@@ -12,7 +12,7 @@ export const COLD = {
 } as const;
 
 /** All of it over the box, the words on the box and its number whole. */
-const CLOSE = { x: 611, y: 490, zoom: 4.05 };
+const CLOSE = { x: 611, y: 498, zoom: 4.05 };
 
 export const COLD_OPEN: SceneScript = {
   name: "ep1-cold-open",

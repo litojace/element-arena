@@ -31,9 +31,14 @@ export function played(
   return {
     ...{ seconds: timed.lasts, cast: shot.cast, cuts: shot.cuts },
     faces: facesFor(shot, motion),
-    words: [...(shot.words ?? []), ...captionsOf(lines)],
+    words: [
+      ...(shot.words ?? []),
+      ...(motion.words ?? []),
+      ...captionsOf(lines),
+    ],
     over: motion.over ?? shot.over,
-    shows(t, ready) {
+    shows(clock, ready) {
+      const t = motion.frozen ? 0 : clock;
       const still = shot.shows(t, ready),
         moment = momentAt(timed, lines, t),
         near = 1 + ((motion.nears ?? NEARS) * t) / timed.lasts,

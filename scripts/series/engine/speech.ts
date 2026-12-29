@@ -39,6 +39,9 @@ export interface Line<Speaker extends string = string> {
   faint?: boolean;
   /** Where its words stand in the frame, if not in the usual place. */
   captionY?: number;
+  /** The middle of its words, toward who says them, if not in the picture's:
+   *  so that two who say the same are not read as one. */
+  captionX?: number;
   /** Its reading; the episode gives each line its own. */
   take?: Take;
 }

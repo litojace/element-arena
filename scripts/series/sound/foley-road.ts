@@ -103,6 +103,9 @@ function brook(seconds: number) {
   }
   return out;
 }
+/** Next to nothing, out of doors: so that a hush is no hole. */
+const traceOfAir = (seconds: number) =>
+  breeze(seconds, 800, 0.5, 141, (t) => 0.05 + 0.008 * Math.sin(t * 0.9));
 /** Time gone thick: two warm notes a hair apart, sinking. */
 function bubble(seconds: number) {
   let low = 0,
@@ -132,6 +135,7 @@ export const roadSounds: Makers = {
   "slow-step": () => pat(80, 1.5),
   "plank-step": plankStep,
   brook: (s) => brook(s.for ?? 3),
+  "trace-of-air": (s) => traceOfAir(s.for ?? 3),
   bubble: (s) => bubble(s.for ?? 2),
   "soft-thud": softThud,
 };

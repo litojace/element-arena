@@ -142,7 +142,11 @@ seen.forEach(({ t, who }, i) => {
       ? [{ name: `${it.who}'s body`, x: it.x, y: it.y }]
       : it.feet
           .filter((foot) => foot.down)
-          .map(({ leg, x, y }) => ({ name: `${it.who}'s ${leg}`, x, y }));
+          .map(({ leg, x, y }) => ({
+            // (Turned round, its legs change names.)
+            name: `${it.who}'s ${leg}, facing ${it.facing}`,
+            ...{ x, y },
+          }));
     for (const { name, x, y } of on) {
       now.add(name);
       goesOn(downs, name, t, { x, y, tall: it.tall });

@@ -4,7 +4,6 @@
  */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { seated } from "../../../engine/acting";
-import { EARS_OUT } from "../../../props/box-on-head";
 import { sittingLegsToUs, type LegPose } from "../../../engine/legs";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { BENCH } from "../kitchen-map";
@@ -15,8 +14,7 @@ import { LUNGING, PLANTED } from "./strides";
 
 /** Nine, on its crown, until the bench takes it: it rocks one way as the head
  *  gives the other. */
-const rocking = (tip: number) => ({ onHead: true, tip }) as const,
-  PRESSED = { ears: EARS_OUT } as const;
+const rocking = (tip: number) => ({ onHead: true, tip }) as const;
 const AT_EASE = tailOf("voltkit", "rests");
 /** White all over, until it pats some of it off. */
 const WHITE = 1,
@@ -52,7 +50,6 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
       tail: TAILS.pleased,
       ...{ facing: "down", mood: "happy", mouth: "agape", box: rocking(5) },
       arms: both(FRONT.hip, FRONT.up),
-      turned: PRESSED,
       act: (s) => tilts(s, -4),
     },
   },
@@ -73,7 +70,6 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
       tail: TAILS.stiff,
       ...{ facing: "down", mood: "surprised", gaze: "left" },
       ...{ mouth: "strained", box: rocking(-3), arms: balancingToUs() },
-      turned: PRESSED,
       act: (s) => s.squash(0.97, 1.04),
     },
   },
@@ -84,7 +80,6 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
       tail: TAILS.pleased,
       ...{ facing: "down", mood: "normal", mouth: "agape", box: rocking(-5) },
       arms: both(FRONT.up, FRONT.hip),
-      turned: PRESSED,
       act(s) {
         s.squash(1.03, 1.05);
         tilts(s, 4);

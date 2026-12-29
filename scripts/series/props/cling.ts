@@ -32,11 +32,10 @@ import type { Rooted } from "../engine/tails";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
-import { drawWithin } from "../engine/within";
 import { FOOT } from "./foot";
 import { LIMB_FURS } from "./furs";
 import { drawGrip } from "./paw-marks";
-import { drawBentLeg, drawStillBody } from "./leg";
+import { drawBentLeg, drawGrownLeg } from "./leg";
 import { drawStaticFur } from "./static-fur";
 
 /** How it holds on, at one moment. */
@@ -184,15 +183,9 @@ export async function paintCling() {
           ...({ who: "voltkit", size: s, lies, toes: 0 } as const),
           ...{ from: hip, elbow, paw, sole, out: UP },
         };
-        drawBentLeg(c, bent);
+        if (lies === "across") drawGrownLeg(c, bent, drawTorso);
+        else drawBentLeg(c, bent);
         markLimb(studio, p, limb);
-        if (lies === "across")
-          drawWithin(
-            c,
-            drawTorso,
-            (on) => drawBentLeg(on, bent),
-            (on) => drawStillBody(on, bent),
-          );
       };
       const laid = (
         parts: readonly Part[],

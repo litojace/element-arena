@@ -164,24 +164,24 @@ being made.** The coordinator's word of that hour, in short:
 
 ## Scenes in the film as it is now
 
-2:52.6 in all, never over 2:55 (`LONGEST` in `check.mts`). `npx tsx` on
+2:52.5 in all, never over 2:55 (`LONGEST` in `check.mts`). `npx tsx` on
 `episodes/ep1/episode.ts` parts gives the exact times.
 
-| Starts | Ends   | Scene                                            | Files in `episodes/ep1/` |
-| ------ | ------ | ------------------------------------------------ | ------------------------ |
-| 0:00.0 | 0:04.8 | Cold open                                        | `cold-open*`             |
-| 0:04.8 | 0:05.9 | Name card                                        | `name-card`              |
-| 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)        | `slow-day*`              |
-| 0:21.0 | 0:50.8 | At the door (its knock, then from its 1.3)       | `at-the-door*`           |
-| 0:50.8 | 1:15.5 | The rain window (from its -1.3), the first knock | `first-knock*`           |
-| 1:15.5 | 1:33.9 | By the ember                                     | `peeking*`               |
-| 1:33.9 | 1:36.5 | The last drop                                    | `last-drop*`             |
-| 1:36.5 | 1:39.3 | Setting out (from its -0.6, inside the ring)     | `setting-out*`           |
-| 1:39.3 | 1:52.9 | On the road                                      | `on-the-road*`           |
-| 1:52.9 | 2:08.7 | Slow time                                        | `sloth-time*`            |
-| 2:08.7 | 2:16.3 | The second step, dusk to night                   | `second-step*`           |
-| 2:16.3 | 2:32.4 | Morning, the 9                                   | `nine*`, `morning.ts`    |
-| 2:32.4 | 2:52.6 | The eye                                          | `the-eye*`, `morning.ts` |
+| Starts | Ends   | Scene                                               | Files in `episodes/ep1/` |
+| ------ | ------ | --------------------------------------------------- | ------------------------ |
+| 0:00.0 | 0:03.8 | Cold open                                           | `cold-open*`             |
+| 0:03.8 | 0:04.9 | Name card                                           | `name-card`              |
+| 0:04.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)           | `slow-day*`              |
+| 0:21.0 | 0:50.8 | At the door (its knock, then from its 1.3)          | `at-the-door*`           |
+| 0:50.8 | 1:15.5 | The rain window (from its -1.3), the first knock    | `first-knock*`           |
+| 1:15.5 | 1:33.9 | By the ember                                        | `peeking*`               |
+| 1:33.9 | 1:36.5 | The last drop                                       | `last-drop*`             |
+| 1:36.5 | 1:39.3 | Setting out (from its -0.6, inside the ring)        | `setting-out*`           |
+| 1:39.3 | 1:52.9 | On the road                                         | `on-the-road*`           |
+| 1:52.9 | 2:08.7 | Slow time                                           | `sloth-time*`            |
+| 2:08.7 | 2:16.3 | The second step, a bridge at dusk; night by a stump | `second-step*`           |
+| 2:16.3 | 2:33.9 | Morning, the 9                                      | `nine*`, `morning.ts`    |
+| 2:33.9 | 2:52.5 | The eye                                             | `the-eye*`, `morning.ts` |
 
 `x.ts` is what happens and when; `x-stage.ts` is who stands and moves how.
 The road's places (stump, camp, where Mossloth has got to) are all in
@@ -556,6 +556,46 @@ Then look at hips, tail root and neck at 4x in each shot's still.
   night has crickets and the fire, no wind. Cartoon sounds, and whatever
   goes with Pip's rhythm, stay ours.
 
+### The sound script (the owner, 28 Dec, every episode)
+
+**A script isn't finished without its sound script**, as real films have one: a
+table by time of the picture, the line, the sounds (what, from when until when,
+how loud), what is heard all along, the music (which piece, how it enters and
+leaves) and the silence that is meant. It is made from the scene files, so it
+can't drift:
+
+- `npx tsx scripts/series/sound-script.mts` writes
+  `docs/series/episode-1-sound-script.md`. Never write in that page by hand.
+- The words for the picture are in `episodes/<episode>/shots.ts`, one for every
+  cut; those for each sound and piece in `sound/names.ts`.
+- `tests/unit/series-sound-script.test.ts` fails on a cut without words, and on a
+  page that no longer is what the film does.
+
+**The three end cards sound the same in every episode**
+(`engine/end-cards.ts`, `sound/foley-cards.ts`): each on its own exact frame.
+
+**A hush is never nothing.** Before a knock a trace of air is left (about
+-60 dB): sound that stops altogether is taken for a broken phone. Only the
+freeze at the end is true silence (`check-silence.mts`).
+
+### Words of the film (28 Dec, every episode)
+
+- **Nothing to be read, and no face, below y 1248 of 1920**: apps write there
+  (`SAFE` in `engine/captions.ts`; `check-subjects.mts` holds numbers, labels
+  and faces to it).
+- **A caption comes sentence by sentence, as it is said** (`piecesOf` in
+  `engine/speech.ts`).
+- **Two who say the same words:** the first caption goes before the second
+  speaks, and each stands toward its speaker (`captionX`). With the sound off,
+  one caption that stays is one person.
+
+### Mossloth from the side (28 Dec, every episode)
+
+Brown all over: the pale belly of the game's drawing is left out
+(`engine/plain-side.ts`), or it shows as a pale patch by the leg. A bent leg's
+line grows out of the coat from nothing (`drawGrownLeg` in `props/leg.ts`): it
+never stops short.
+
 ### Each shot's subject (the owner, 28 Dec, every episode)
 
 The owner found a second of a close-up with neither the box nor anybody in it,
@@ -588,6 +628,45 @@ it coming.
 - A turn is done while moving, well before.
 - `episodes/ep1/the-trip.ts` is one, in numbers only;
   `tests/unit/series-the-trip.test.ts` holds it to this frame by frame.
+
+### Water (the owner, 28 Dec, every episode)
+
+- **What stands in water goes into it.** No foot, no neat oval drawn over it:
+  the wood ends at a ragged waterline with a thin wet band
+  (`trimAtWater`, `paintWetBand`, props/in-water.ts). The far half of a ring is
+  behind it, the near half before it (`drawRings`).
+- **Still water mirrors what stands over it**: upside down from its own
+  waterline, darker and softer than the thing, broken sideways by the ripples
+  and moving with them, fading downward (props/still-water.ts). The sky's color
+  and the sun's streak are in it too; under a bridge it is darkest. Puddles
+  too: `byPuddle` gives them whoever is near (props/rain-puddle.ts).
+- **Whoever is on a bridge is a faint suggestion** (places/brook-folk.ts), in
+  the same order as up there. No second face, label or number to be read.
+- Look at every waterline at 4x: the ring, the waterline, the mirror.
+
+### Something on a head (the owner, 28 Dec, every episode)
+
+- **It stands on the skull, BETWEEN the ears.** From the side, from the back to
+  the front: the far ear, the box, the skull's near side, the near ear whole
+  with its shade on the box, the goggles. From the front an ear at each side.
+- `crowned: nearEar(swing, left)` on whoever carries it, and `drawBoxOnHead`
+  (props/box-on-head.ts) after them; from the front `turned: { ears: EARS_OUT }`
+  too. An ear is pushed and gives with the steps; never squashed, never cut.
+- **An ear grows out of its head.** Where it meets the skull there is no line:
+  the fur runs on from one into the other, and the rim's line ends on the
+  skull's at both sides (`growFur`). About a fifth of the ear is in the head.
+- The number is never covered. To the left it is on the ear's side: the box is
+  further ahead there and the ear pushed out.
+- Say `"the near ear"` and `"the number"` in `subjects.ts` for such a shot:
+  `check-subjects.mts` fails where the ear isn't whole and before the box.
+- The same goes for whatever leans on a head or is worn on it: ask which ear is
+  nearer to us.
+
+### Two faces, one look (28 Dec, every episode)
+
+In a beat that lives on a look only that look moves: nobody else blinks, and
+never two together. Name the beat in the episode's `looks.ts`;
+`check-faces.mts` tells where eyes shut together in it.
 
 ### Stuck in, worn or held (the owner, 28 Dec, every episode)
 

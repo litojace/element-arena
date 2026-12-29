@@ -31,7 +31,8 @@ import { rimLit, type Rim } from "./rim";
 import {
   type BoxOnHead,
   CHALKED,
-  drawBoxOnHead,
+  boxOnItsHead,
+  crownedBy,
   drawsHeldBox,
   drawsScrape,
   type HeldBox,
@@ -148,6 +149,7 @@ const placed = (it: Actor): Placed => {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
     ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
     ...{ tail: it.tail, sits: it.sits, holds: it.bag ? bagOf(it) : undefined },
+    ...(it.box?.onHead ? crownedBy(it.box, it.facing, it.turned) : {}),
   };
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };
@@ -316,7 +318,7 @@ export async function createActors(
           drawArmsOver(studio, arms, p);
           drawsSprig(false);
           if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
-          if (box?.onHead) drawBoxOnHead(studio, painted, p, box);
+          if (box?.onHead) boxOnItsHead(studio, painted, p, box);
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
         if (it.floured || it.dusted) {

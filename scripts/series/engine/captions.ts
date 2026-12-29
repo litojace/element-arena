@@ -24,6 +24,8 @@ export interface Caption {
   to: number;
   /** The top of its first line's capitals, or the middle of a sound's word. */
   y: number;
+  /** The middle of a spoken line's words, if not the picture's. */
+  x?: number;
   /** A sound is drawn like a shout: where it stands, its size, its tilt. */
   sound?: { x: number; size: number; tilt: number };
   /** It never fades: the film ends with it on the screen. */
@@ -127,6 +129,15 @@ function runsBy<T>(all: readonly T[], key: (it: T) => number) {
   }
   return runs;
 }
+/** Where a line so `wide` begins, its middle at `x`. */
+function leftOf(wide: number, x = FRAME.width / 2) {
+  const left = x - wide / 2;
+  if (left < SAFE.left || left + wide > SAFE.right)
+    throw new Error(
+      `A caption round ${x} is ${wide.toFixed(0)} wide: it leaves the safe column`,
+    );
+  return left;
+}
 /** A caption's lines, each word in its place from the start, and there once
  *  its piece is said. */
 function drawSpoken(c: CanvasRenderingContext2D, t: number, it: Caption) {
@@ -143,7 +154,7 @@ function drawSpoken(c: CanvasRenderingContext2D, t: number, it: Caption) {
       piece: pieceOf[word++],
     }));
     const wide = (text: string) => c.measureText(text).width,
-      left = (FRAME.width - wide(line)) / 2;
+      left = leftOf(wide(line), it.x);
     let before = "";
     for (const { key, of } of runsBy(words, (w) => w.piece)) {
       const text = of.map((w) => w.text).join(" "),

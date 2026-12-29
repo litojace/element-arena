@@ -8,6 +8,7 @@ const PAN: Partial<Record<CharacterId, number>> = {
   voltkit: 0,
   pyranda: 0.22,
   mossloth: -0.22,
+  cindrake: 0.1,
 };
 export function panOf(who: CharacterId): number {
   const pan = PAN[who];
@@ -17,7 +18,7 @@ export function panOf(who: CharacterId): number {
 /** A phone's speaker plays little below this: a line is leveled above it. */
 const PHONE_FROM_HZ = 280;
 /** What a spoken line is brought to there; the others, in dB beside it. */
-const SPOKEN_RMS = 0.085;
+export const SPOKEN_RMS = 0.085;
 const BESIDE_SPOKEN: Record<Said, number> = {
   spoken: 0,
   whispered: -2.5,

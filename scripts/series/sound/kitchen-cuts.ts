@@ -59,10 +59,7 @@ export const cutSounds = Object.fromEntries(
 
 /** `at` turns to another part of it, so no two slides are the same. */
 export function boxSlides(seconds: number, at: number) {
-  const take = takeOf(SLIDE.take).slice(
-      samples(SLIDE.from),
-      samples(SLIDE.to),
-    ),
+  const take = takeOf(SLIDE.take).slice(samples(SLIDE.from), samples(SLIDE.to)),
     first = samples(at) % take.length;
   // (There and back again: no seam where it begins anew.)
   const round = 2 * take.length;

@@ -5,6 +5,7 @@ import { cardSounds } from "./foley-cards";
 import { campSounds } from "./foley-camp";
 import { comicSounds } from "./foley-comic";
 import { doorSounds } from "./foley-door";
+import { kitchenSounds } from "./foley-kitchen";
 import { morningSounds } from "./foley-morning";
 import { roadSounds } from "./foley-road";
 import { envelope, filter, randomFrom, RATE, sound, struck } from "./dsp";
@@ -102,6 +103,7 @@ const MAKERS: Makers = {
   ...campSounds,
   ...cardSounds,
   ...comicSounds,
+  ...kitchenSounds,
   "box-knock": boxKnock,
   "lid-rap": lidRap,
   "lamp-out": lampOut,

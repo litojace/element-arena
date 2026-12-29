@@ -23,6 +23,10 @@ export interface Motion {
   scene?(m: Moment, still: Shown, ready: Ready): Partial<Shown>;
   /** Over the picture, in place of the still's own. */
   over?: Clip["over"];
+  /** Words over it that nobody says. */
+  words?: Clip["words"];
+  /** Time stands still in it: its first frame, all the way. */
+  frozen?: boolean;
   /** Moods and looks somebody has beside the still's: their rigs load them. */
   faces?: Partial<
     Record<CharacterId, readonly { mood?: AnyMood; gaze?: Actor["gaze"] }[]>

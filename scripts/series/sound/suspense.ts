@@ -38,7 +38,8 @@ export function suspenseDb(t: number, seconds: number, holds?: Stretch) {
     return mix(LOUD.before, LOUD.held, ease(t, from, from + LETS_GO_S));
   return mix(LOUD.held, LOUD.last, clamp((t - to) / (seconds - to)) ** 0.55);
 }
-const bowed = (hz: number, t: number, bright: number) => {
+/** One low note of two bows. `bright`, 0 to 1: how near. */
+export const bowed = (hz: number, t: number, bright: number) => {
   let sum = 0;
   for (let n = 1; n <= OVERTONES; n++) {
     const turns = 2 * Math.PI * n * t;

@@ -36,6 +36,9 @@ export interface LegPose {
   near?: boolean;
   /** On the ground, where it stays (engine/gait.ts). */
   down?: boolean;
+  /** How much lower the ground is under this foot than under its body, in rig
+   *  units: on a way that comes nearer. */
+  slopes?: number;
   /** Down on its seat: it goes where the body's bottom goes. */
   seated?: boolean;
 }

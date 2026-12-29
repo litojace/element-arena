@@ -11,7 +11,7 @@ import type { ArmPose } from "../../engine/arms";
 import { arm, atRest, SIDE, strides, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
-import { onCrown } from "../../props/box-on-head";
+import { EARS_OUT, nearEar, onCrown } from "../../props/on-crown";
 import { cameraAt } from "../../engine/camera";
 import {
   gaitAt,
@@ -43,8 +43,9 @@ import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { ASKS, balancing, balancingToUs, flungToUs } from "./balancing";
 import { AT_TURN, ON_THE_ROAD, ROAD, RUNS_LEANING } from "./on-the-road";
 import { puddles, rootOver } from "./road-things";
+import { byPuddle } from "../../props/rain-puddle";
 import { CAUGHT_X, MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
-import { boxGoes, glidesTo, goesOver, HITS, tumble } from "./the-trip";
+import { boxGoes, glidesTo, goesOver, HITS, TOSSED, tumble } from "./the-trip";
 
 type Shot = "steps" | "glides" | "both";
 const shotAt = (t: number): Shot =>
@@ -183,6 +184,16 @@ const voltkitsSway = (t: number) =>
   t < ROAD.trip ? 9 * gliderGait(t).swing : 5 * lands(t) * Math.sin(t * 2.1);
 const pyrandasSway = (t: number) =>
   mix(4 * Math.sin(t * 2.3), 10 * runnerGait(t).swing, stillRuns(t));
+/** With the box between its ears, until it is up past them: so long after that
+ *  head throws it, seconds. */
+const PAST_THE_EARS = 0.24;
+const hasBoxOn = (t: number): Partial<Placed> =>
+  t >= TOSSED + PAST_THE_EARS
+    ? {}
+    : {
+        crowned: nearEar(gliderGait(t).swing, facesLeft(t)),
+        ...(turnsRound(t) && { turned: { ears: EARS_OUT } }),
+      };
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -196,6 +207,7 @@ function placedAt(t: number): Placed[] {
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
     arms: voltkitsArms(t, swing),
+    ...hasBoxOn(t),
     tail: movedTail(VOLTKITS_TAIL, t, {
       sway: voltkitsSway,
       cuts: ON_THE_ROAD.cuts,
@@ -457,7 +469,7 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
     const things = (t: number): Thing[] => {
       const shot = shotAt(t);
       return [
-        puddles(c, 1),
+        puddles(c, 1, placedAt(t).map(byPuddle)),
         ...(shot === "both" ? root : []),
         {
           y: 0,

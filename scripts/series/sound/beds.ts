@@ -28,12 +28,17 @@ export const BEDS = {
   "lone-bird": { loud: -3, under: 3, hush: 18 },
   crickets: { loud: -3, under: 3, hush: 18 },
   brook: { loud: -3, under: 3, hush: 18 },
+  "oven-fire": { loud: 0, under: 3, hush: 18 },
+  "night-kitchen": { loud: 0, under: 1.5, hush: 18 },
+  "lamp-hum": { loud: 0, under: 1.5, hush: 18 },
+  // What is left when all of them hold their breath (about -60 dB in all).
+  "trace-of-air": { loud: -19, under: 0, hush: 0 },
 } as const satisfies Record<string, Level>;
 export type Bed = keyof typeof BEDS;
 export const isBed = (kind: string): kind is Bed => kind in BEDS;
 
 /** The hush before a knock, and after it. */
-const HUSH = { before: 1.1, after: 0.9 } as const;
+export const HUSH = { before: 1.1, after: 0.9 } as const;
 
 const dipsOf = (
   kind: Bed,

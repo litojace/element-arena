@@ -11,7 +11,6 @@ import { movedTail } from "../../../engine/tail-moves";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import { RIG_TALL } from "../../../engine/studio";
-import { EARS_OUT } from "../../../props/box-on-head";
 import type { Actor } from "../cast/actors";
 import { bows, leansBack, tilts } from "../cast/leaning";
 import { BENCH, BOX_LAST, LAMPS, MOSSLOTH, SACK, floor } from "../kitchen-map";
@@ -41,7 +40,7 @@ const balances: Clip = {
       up = (k: number) => between(FRONT.hip, FRONT.up, ease(k, -0.5, 0.9));
     const voltkit: Actor = {
       ...{ id: "voltkit", facing: "down", at: floor(1, 2.1) },
-      ...{ mood: "happy", mouth: "own", turned: { ears: EARS_OUT } },
+      ...{ mood: "happy", mouth: "own" },
       box: { onHead: true, tip: ROCKS.tip * way(t) },
       arms: both(up(-gives), up(gives)),
       tail: movedTail([{ at: -1, pose: VOLT }], t, {

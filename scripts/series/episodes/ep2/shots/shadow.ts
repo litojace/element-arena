@@ -1,7 +1,6 @@
 /** The shadow with the axe, and who throws it: shots 10 to 14. */
 import { both, FRONT, posesOf } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
-import { EARS_OUT } from "../../../props/box-on-head";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
@@ -32,7 +31,7 @@ const linked = (
   {
     ...{ id: "voltkit", facing: "down", at: floor(LINKED.voltkit, 2.2) },
     ...{ mood: "surprised", gaze: "up-left", mouth: "strained" },
-    ...{ box: { onHead: true, tip: 4 }, turned: { ears: EARS_OUT } },
+    ...{ box: { onHead: true, tip: 4 } },
     ...{ tail: TAILS.stiff, arms: both(FRONT.up, OUT) },
     ...pose.voltkit,
   },

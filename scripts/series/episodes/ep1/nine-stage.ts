@@ -160,7 +160,8 @@ const isMossloths = (t: number) => t >= NINE.mossloths && t < NINE.silence;
 const looksAtMossloth = (t: number) =>
   ease(t, NINE.toThird, NINE.toThird + 0.35);
 const looksAtPyranda = (t: number) =>
-  ease(t, NINE.toSecond, NINE.toSecond + 0.3) * (1 - looksAtMossloth(t));
+  ease(t, NINE.turnsToSecond, NINE.turnsToSecond + 0.3) *
+  (1 - looksAtMossloth(t));
 /** Pyranda's too, a little after; and down again. */
 const pyrandaLooks = (t: number) =>
   ease(t, NINE.toThird + 0.2, NINE.toThird + 0.45) *
@@ -284,15 +285,16 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.spin(0.06 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
-      s.shut(blinks(t, [9.95, 12.2]));
+      s.shut(blinks(t, [10.35, 12.4]));
     },
   };
 }
 /** Cut in on it, it has the number before it; and it looks up from it. */
 const reads = (t: number) =>
   t < NINE.reads[0] ? 0 : 1 - ease(t, NINE.reads[1], NINE.reads[1] + 0.35);
-/** The tail goes down, and there is hardly a flame on it. */
+/** Its courage sinks, and with it its tail: hardly a flame is left on it. */
 const sinks = (t: number) => ease(t, NINE.sinks, NINE.sinks + 0.8);
+const tailSinks = (t: number) => ease(t, ...NINE.tailSinks);
 function pyranda(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "pyranda");
   if (!together(t))
@@ -358,7 +360,7 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
       things: (t) => [
         together(t) ? stump : stumpAside,
-        ...morningThings(studio, together(t) ? sinks(t) : undefined),
+        ...morningThings(studio, together(t) ? tailSinks(t) : undefined),
         ...(together(t)
           ? []
           : [

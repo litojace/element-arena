@@ -28,7 +28,10 @@ const noise = (seed: number) => {
 const hit = (seconds: number, modes: readonly Mode[], bends = 0) =>
   sound(
     seconds,
-    (t) => struck(t, modes, bends) * Math.min(1, t / 0.001) * envelope(t, seconds, 0.0005, seconds * 0.4),
+    (t) =>
+      struck(t, modes, bends) *
+      Math.min(1, t / 0.001) *
+      envelope(t, seconds, 0.0005, seconds * 0.4),
   );
 /** The same thing again and again, each time a little otherwise. */
 function row(
@@ -78,13 +81,19 @@ const slideDown = (seconds: number, from = 920, to = 300) =>
 const pat = (seed: number) => {
   const n = noise(seed),
     fur = filter("band", 700, 0.8);
-  return sound(0.14, (t) => fur.run(n()) * Math.exp(-t / 0.022) * Math.min(1, t / 0.002));
+  return sound(
+    0.14,
+    (t) => fur.run(n()) * Math.exp(-t / 0.022) * Math.min(1, t / 0.002),
+  );
 };
 /** A soft cloud let out at once. */
 const puff = (seconds: number, seed: number) => {
   const n = noise(seed),
     air = filter("band", 1100, 0.5);
-  return sound(seconds, (t) => air.run(n()) * envelope(t, seconds, 0.02, seconds * 0.85));
+  return sound(
+    seconds,
+    (t) => air.run(n()) * envelope(t, seconds, 0.02, seconds * 0.85),
+  );
 };
 /** Heels through flour: a dry furrow, a little uneven. */
 const plow = (seconds: number, at: number) =>
@@ -93,10 +102,13 @@ const plow = (seconds: number, at: number) =>
     1500,
     0.5,
     201,
-    (t) => (0.7 + 0.3 * Math.sin((t + at) * 23)) * envelope(t, seconds, 0.05, 0.1),
+    (t) =>
+      (0.7 + 0.3 * Math.sin((t + at) * 23)) * envelope(t, seconds, 0.05, 0.1),
   );
 const flourFalls = (seconds: number) =>
-  breeze(seconds, 3400, 0.6, 202, (t) => envelope(t, seconds, 0.04, seconds * 0.8));
+  breeze(seconds, 3400, 0.6, 202, (t) =>
+    envelope(t, seconds, 0.04, seconds * 0.8),
+  );
 /** The box put down on marble: wood, hollow, and a hard edge under it. */
 const boxDown = () => {
   const out = hit(
@@ -130,7 +142,10 @@ function paper(seconds: number, seed: number) {
   return sound(seconds, (t) => {
     if (random() < 130 / RATE) fold = random();
     fold *= 0.992;
-    return dry.run((random() * 2 - 1) * fold) * envelope(t, seconds, 0.01, seconds * 0.6);
+    return (
+      dry.run((random() * 2 - 1) * fold) *
+      envelope(t, seconds, 0.01, seconds * 0.6)
+    );
   });
 }
 const bagDrops = () => {
@@ -138,7 +153,9 @@ const bagDrops = () => {
   laidOver(out, paper(0.36, 204), 0);
   laidOver(out, pat(205), 0.015, 1.3);
   // The chestnuts in it knock together.
-  [0.03, 0.06, 0.1].forEach((at, i) => laidOver(out, tick(520 + 90 * i), at, 0.35));
+  [0.03, 0.06, 0.1].forEach((at, i) =>
+    laidOver(out, tick(520 + 90 * i), at, 0.35),
+  );
   return out;
 };
 /** A nut rolls over marble, slower and slower, and lies still. */
@@ -159,7 +176,10 @@ function spark(seconds: number) {
   const gathers = sound(seconds, (t) =>
     t > leaves
       ? 0
-      : spit.run(n()) * (t / leaves) ** 2 * 0.35 * (0.5 + 0.5 * Math.sign(Math.sin(2 * Math.PI * 70 * t))),
+      : spit.run(n()) *
+        (t / leaves) ** 2 *
+        0.35 *
+        (0.5 + 0.5 * Math.sign(Math.sin(2 * Math.PI * 70 * t))),
   );
   laidOver(gathers, whoosh(seconds - leaves, 2600, 900, 207), leaves, 0.9);
   laidOver(
@@ -192,7 +212,8 @@ const gutters = (seconds: number) =>
     0.6,
     209,
     (t) =>
-      Math.max(0, Math.sin(2 * Math.PI * 2.1 * t + 2 * Math.sin(3.1 * t))) ** 2 *
+      Math.max(0, Math.sin(2 * Math.PI * 2.1 * t + 2 * Math.sin(3.1 * t))) **
+        2 *
       envelope(t, seconds, 0.2, 0.6),
   );
 /** Something burning goes by: it comes, and it is past. */
@@ -202,7 +223,13 @@ const fireFlies = (seconds: number) => {
   return out;
 };
 const sniff = (seconds: number) =>
-  breeze(seconds, 1900, 1.1, 211, (t) => (t / seconds) ** 1.5 * envelope(t, seconds, 0.03, 0.05));
+  breeze(
+    seconds,
+    1900,
+    1.1,
+    211,
+    (t) => (t / seconds) ** 1.5 * envelope(t, seconds, 0.03, 0.05),
+  );
 /** Wood into wood: a point that stays there and quivers. */
 const thunk = () => {
   const out = hit(0.5, [
@@ -212,7 +239,14 @@ const thunk = () => {
   ]);
   laidOver(
     out,
-    sound(0.42, (t) => Math.sin(2 * Math.PI * 310 * t) * Math.exp(-t / 0.1) * (0.5 + 0.5 * Math.cos(2 * Math.PI * 24 * t)) * 0.3),
+    sound(
+      0.42,
+      (t) =>
+        Math.sin(2 * Math.PI * 310 * t) *
+        Math.exp(-t / 0.1) *
+        (0.5 + 0.5 * Math.cos(2 * Math.PI * 24 * t)) *
+        0.3,
+    ),
     0.02,
   );
   return out;
@@ -235,10 +269,13 @@ function ironTicks(seconds: number) {
 }
 /** A lamp comes back: a tick, and its hum with it. */
 const bulbOn = () => {
-  const out = sound(0.6, (t) =>
-    (Math.sin(2 * Math.PI * LAMPS_HZ * t) + 0.5 * Math.sin(4 * Math.PI * LAMPS_HZ * t)) *
-    0.12 *
-    envelope(t, 0.6, 0.09, 0.4),
+  const out = sound(
+    0.6,
+    (t) =>
+      (Math.sin(2 * Math.PI * LAMPS_HZ * t) +
+        0.5 * Math.sin(4 * Math.PI * LAMPS_HZ * t)) *
+      0.12 *
+      envelope(t, 0.6, 0.09, 0.4),
   );
   laidOver(out, tick(1900), 0, 0.5);
   return out;
@@ -248,9 +285,14 @@ const LAMPS_HZ = 261.6;
 const lampHum = (seconds: number) =>
   sound(seconds, (t) => {
     const w = 2 * Math.PI * LAMPS_HZ * t;
-    return (Math.sin(w) + 0.45 * Math.sin(2 * w + 0.4) + 0.2 * Math.sin(3 * w)) * 0.1 * (1 + 0.08 * Math.sin(2 * Math.PI * 0.7 * t));
+    return (
+      (Math.sin(w) + 0.45 * Math.sin(2 * w + 0.4) + 0.2 * Math.sin(3 * w)) *
+      0.1 *
+      (1 + 0.08 * Math.sin(2 * Math.PI * 0.7 * t))
+    );
   });
-const rustle = (seconds: number) => breeze(seconds, 1300, 0.5, 213, (t) => envelope(t, seconds, 0.1, 0.2));
+const rustle = (seconds: number) =>
+  breeze(seconds, 1300, 0.5, 213, (t) => envelope(t, seconds, 0.1, 0.2));
 
 export const kitchenSounds: Makers = {
   ...cutSounds,
@@ -258,9 +300,11 @@ export const kitchenSounds: Makers = {
   "flour-plowed": (s) => plow(s.for ?? 2, s.at),
   "flour-falls": (s) => flourFalls(s.for ?? 1),
   puff: (s) => puff(s.for ?? 0.5, 214),
-  "wood-ticks": (s) => row(s.for ?? 0.1, s.every ?? 0.3, (n) => tick(660 + 70 * n)),
+  "wood-ticks": (s) =>
+    row(s.for ?? 0.1, s.every ?? 0.3, (n) => tick(660 + 70 * n)),
   "tiptoe-plucks": (s) => row(s.for ?? 1, s.every ?? 0.4, pluck),
-  "knees-knock": (s) => row(s.for ?? 1, s.every ?? 0.11, (n) => tick(430 + 60 * (n % 2))),
+  "knees-knock": (s) =>
+    row(s.for ?? 1, s.every ?? 0.11, (n) => tick(430 + 60 * (n % 2))),
   ting: () => ting(1180),
   "star-eyes": () => {
     const out = silence(0.8);

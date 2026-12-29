@@ -14,7 +14,7 @@ export type Stereo = readonly [Float32Array, Float32Array];
 export const STEMS = ["voice", "music", "sounds", "beds"] as const;
 export type Stem = (typeof STEMS)[number];
 /** How loud each stem is in the whole. */
-const LEVEL: Record<Stem, number> = {
+export const LEVEL: Record<Stem, number> = {
   voice: 1.89,
   music: 0.8,
   sounds: 0.75,
@@ -116,7 +116,10 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     const hides = script.sounds.some(
       (s) => isBed(s.kind) && s.at < cue.to && s.at + (s.for ?? 0) > cue.from,
     );
-    lay(stems.music, playMusic(cue).sound, cue.from, hides ? OVER_BEDS : 1);
+    lay(
+      ...([stems.music, playMusic(cue).sound, cue.from] as const),
+      (hides ? OVER_BEDS : 1) * (cue.loud ?? 1),
+    );
   }
   const quieter = dipsUnder(talks, GIVES_WAY);
   for (const ear of stems.music) stepBack(ear, quieter);

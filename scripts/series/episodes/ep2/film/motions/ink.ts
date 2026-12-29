@@ -7,6 +7,7 @@ import { ALL_LIT, dimmed, type Evening } from "../../kitchen/evening";
 import { backAgain, PITCH_DARK } from "../../shots/after-slam";
 import { AT_THE_EYE, BEAD, showsTheEye, TINY } from "../../shots/ink";
 import type { Motion } from "../motion";
+import { THE_END } from "../the-end";
 import { evenly, lensBetween, shivers, trucked, winksAt } from "../moves";
 
 const alongTheWall: Motion = {
@@ -59,7 +60,7 @@ const nobodyMoves: Motion = {
       ducks = 1 - ease(t, 0, 0.5),
       eyes = ease(t, 0.25, 0.7);
     return each((id) => ({
-      ...{ ...burns(still(id), ducks), eyesShine: eyes },
+      ...{ ...burns(still(id), ducks), eyesShine: eyes, stares: true },
       ...(id === "mossloth" && t < m.says(0, 1) - 0.35
         ? { mouth: "shut" as const, gaze: undefined }
         : {}),
@@ -70,6 +71,8 @@ const nobodyMoves: Motion = {
 
 /** scritch: to the box. scritch: at each other. */
 const TURNS = { box: 0.45, others: 1.65 } as const;
+/** One after the other: no two blink together. */
+const LATER = { pyranda: 0, voltkit: 0.2, cindrake: 0.4, mossloth: 0 } as const;
 const EACH_OTHER: Partial<Record<Actor["id"], Actor["gaze"]>> = {
   ...{ pyranda: "right", voltkit: "right", cindrake: "left" },
 };
@@ -78,13 +81,15 @@ const notYou: Motion = {
   who({ t }) {
     return each((id) => {
       if (id === "mossloth") return {};
-      const gaze = EACH_OTHER[id];
+      const gaze = EACH_OTHER[id],
+        box = TURNS.box + LATER[id],
+        others = TURNS.others + LATER[id];
       return {
-        ...(t < TURNS.box ? { gaze: undefined } : {}),
-        ...(t > TURNS.others ? { gaze } : {}),
+        ...(t < box ? { gaze: undefined } : {}),
+        ...(t > others ? { gaze } : {}),
         stares: true,
         act: (s: Parameters<typeof bows>[0]) =>
-          s.shut(winksAt(t, [TURNS.box, TURNS.others])),
+          s.shut(winksAt(t, [box, others])),
       };
     });
   },
@@ -161,9 +166,9 @@ const theEye: Motion = {
     if (open > 0.02) showsTheEye(c, lens, open);
   },
 };
-/** Not a thing stirs but the four, who breathe. */
+/** Everything stops, and three words come over it. */
 const andStill: Motion = {
-  nears: 0,
+  ...{ nears: 0, frozen: true, words: THE_END.soundWords },
   who: () => each(() => ({ stares: true })),
 };
 

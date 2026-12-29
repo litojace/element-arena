@@ -4,7 +4,8 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
-import { drawBentLeg, drawStillBody } from "../props/leg";
+import { drawEarsBehind } from "../props/box-on-head";
+import { drawBentLeg, drawGrownLeg } from "../props/leg";
 import { drawSittingLeg, thighBegins } from "../props/sitting-leg";
 import {
   bendArm,
@@ -285,15 +286,8 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
     const facing = studio.figures.facing(p.id),
       ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
       leg = { ...bent, lies, ahead };
-    drawBentLeg(studio.c, leg);
-    // (A sole toward us has its line all round: it grows out of nothing.)
-    if (overBody && pose.toes !== "up")
-      drawWithin(
-        studio.c,
-        drawsTorso(studio, p),
-        (on) => drawBentLeg(on, leg),
-        (on) => drawStillBody(on, leg),
-      );
+    if (overBody) drawGrownLeg(studio.c, leg, drawsTorso(studio, p));
+    else drawBentLeg(studio.c, leg);
   }
   const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
@@ -321,7 +315,8 @@ export function drawFigure(
   hugs?: Draw,
 ) {
   const { c } = studio,
-    { flame, tail, ears } = p.turned ?? {};
+    { flame, tail, ears } = p.turned ?? {},
+    crowned = p.crowned && !ears;
   c.save();
   clipToShown(c, p);
   if (tail) {
@@ -332,10 +327,11 @@ export function drawFigure(
   const tailIsNearest = studio.figures.facing(p.id) === "up";
   if (!tailIsNearest) drawBentTail(studio, p);
   if (ears) drawEarsOut(studio, p, ears);
+  if (crowned) drawEarsBehind(studio, p);
   const turned: readonly Part[] = [
     ...(tail || p.tail ? (["tail"] as const) : []),
     ...(flame ? (["flame"] as const) : []),
-    ...(ears ? EARS : []),
+    ...(ears || crowned ? EARS : []),
   ];
   drawBody(
     studio,

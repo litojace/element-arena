@@ -5,7 +5,8 @@
  */
 import type { Box } from "../../../props/box";
 import { BOX as DRAWN } from "../../../props/box";
-import { onCrown } from "../../../props/box-on-head";
+import { drawBoxOnHead } from "../../../props/box-on-head";
+import { EARS_OUT, nearEar, onCrown } from "../../../props/on-crown";
 import { put } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
@@ -52,7 +53,22 @@ export const UNIT = (BOX.wide * CM) / (2 * (DRAWN.half + 3));
 
 /** So much of its head's own tilt the box on it goes along with. */
 const RIDES = 0.5;
-export function drawBoxOnHead(
+/** An ear gives this much for each degree the box rocks. */
+const EAR_GIVES = 0.2;
+/** How whoever has it on its head is drawn: an ear at each side of it from the
+ *  front, else the near one beside it (props/box-on-head.ts). */
+export function crownedBy(
+  { tip = 0 }: BoxOnHead,
+  facing: "down" | "up" | "left" | "right",
+  turned: Placed["turned"],
+): Pick<Placed, "crowned" | "turned"> {
+  return {
+    crowned: nearEar(EAR_GIVES * tip, facing === "left"),
+    turned: facing === "down" ? { ...turned, ears: EARS_OUT } : turned,
+  };
+}
+/** The box on a head that is drawn already: between its ears. */
+export function boxOnItsHead(
   studio: Studio,
   box: Box,
   p: Placed,
@@ -61,14 +77,27 @@ export function drawBoxOnHead(
   const { c, figures } = studio,
     { turn } = figures.joint(p.id, "head"),
     at = onCrown(p, turn);
-  c.save();
-  c.translate(at.x, at.y);
-  // (It rocks on its lower corner, on the crown under it.)
-  c.rotate(turn * RIDES + (tip * Math.PI) / 180);
-  c.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
-  put(c, box.body);
-  put(c, box.lid);
-  c.restore();
+  drawBoxOnHead(studio, p, (on) => {
+    const place = c.getTransform();
+    c.save();
+    c.translate(at.x, at.y);
+    // (It rocks on its lower corner, on the crown under it.)
+    c.rotate(turn * RIDES + (tip * Math.PI) / 180);
+    c.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
+    put(c, box.body);
+    put(c, box.lid);
+    if (on) {
+      c.beginPath();
+      c.rect(
+        ...([-DRAWN.half, -DRAWN.tall - DRAWN.lid] as const),
+        ...([2 * DRAWN.half, DRAWN.tall + DRAWN.lid] as const),
+      );
+      c.clip();
+      c.setTransform(place);
+      on(c);
+    }
+    c.restore();
+  });
 }
 
 /** From the box's own drawing to the picture its holder is in. */
