@@ -1585,9 +1585,9 @@ export const SPIRE_TUNING: Record<
   34: { difficulty: "normal", power: 0.74, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
   36: { difficulty: "normal", power: 0.45, armour: 0.99, limit: 180 },
-  37: { difficulty: "normal", power: 0.88, armour: 1.84, limit: 180 },
-  38: { difficulty: "normal", power: 0.81, armour: 2.3, limit: 180 },
-  39: { difficulty: "normal", power: 0.76, armour: 1.55, limit: 180 },
+  37: { difficulty: "normal", power: 0.92, armour: 1.84, limit: 180 },
+  38: { difficulty: "normal", power: 0.84, armour: 2.3, limit: 180 },
+  39: { difficulty: "normal", power: 0.83, armour: 1.55, limit: 180 },
   40: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 5: a climb starts at 41 with no blessings, against Light Echoes
   // (a sturdy support capybara, a versatile moth, a sky marksman) and one
@@ -1648,14 +1648,14 @@ export const SPIRE_TUNING: Record<
   // 55 (the elite), 52, 46, 41 and 38% on floor 69. (Floor 62 sits on a
   // cliff: 2.7 clears 60%, 3.0 74%.)
   61: { difficulty: "normal", power: 0.66, armour: 4, limit: 180 },
-  62: { difficulty: "normal", power: 0.54, armour: 3.5, limit: 180 },
-  63: { difficulty: "normal", power: 0.61, armour: 3.2, limit: 180 },
+  62: { difficulty: "normal", power: 0.52, armour: 3.5, limit: 180 },
+  63: { difficulty: "normal", power: 0.6, armour: 3.2, limit: 180 },
   64: { difficulty: "normal", power: 0.66, armour: 4.8, limit: 180 },
   65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
-  66: { difficulty: "normal", power: 0.98, armour: 3.0, limit: 180 },
-  67: { difficulty: "normal", power: 0.99, armour: 2.7, limit: 180 },
-  68: { difficulty: "normal", power: 1.15, armour: 2.95, limit: 180 },
-  69: { difficulty: "normal", power: 1.17, armour: 2.35, limit: 180 },
+  66: { difficulty: "normal", power: 1.05, armour: 3.0, limit: 180 },
+  67: { difficulty: "normal", power: 1.08, armour: 2.7, limit: 180 },
+  68: { difficulty: "normal", power: 1.18, armour: 2.95, limit: 180 },
+  69: { difficulty: "normal", power: 1.3, armour: 2.35, limit: 180 },
   70: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
 };
 /** Party scaling, and the cap on fighters on the court. */

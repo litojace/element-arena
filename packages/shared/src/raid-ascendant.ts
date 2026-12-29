@@ -1004,7 +1004,7 @@ export const ASCENDANT_LUMIWICK = {
    * then a storm: with an even beat most lone climbs ended in the middle
    * chapter, over half its health left (29 Dec 2026).
    */
-  cadence: [1.1, 1.08, 0.66],
+  cadence: [1.1, 1.08, 0.7],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1207,7 +1207,7 @@ export const ASCENDANT_STORM_TWINS = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.5, 0.42, 0.35],
+  cadence: [0.45, 0.38, 0.32],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1237,7 +1237,7 @@ export const ASCENDANT_STORM_TWINS = {
   /** Polarity's same-sign failure: × this (the raid: × 2; no spike here). */
   polarityMismatch: 1.1,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
-  damage: [1, 1.05, 1.05, 1],
+  damage: [1.1, 1.05, 1.05, 1],
   /**
    * Alone, these hit this much harder (or softer), never past 60% of the
    * frailest champion's health. The rush runs at a raider wherever they
@@ -1246,10 +1246,10 @@ export const ASCENDANT_STORM_TWINS = {
    * close, none at range).
    */
   aloneHits: {
-    "twin-rush": 1.3,
-    "link-beam": 0.7,
-    "chain-lightning": 0.7,
-    thunderclap: 0.7,
+    "twin-rush": 1.18,
+    "link-beam": 0.75,
+    "chain-lightning": 0.75,
+    thunderclap: 0.75,
   } as Partial<Record<RaidAttack, number>>,
   /**
    * The court under a phone's touch controls: no safe spot, post, pad,
