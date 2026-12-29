@@ -89,6 +89,27 @@ describe("the mouth of each frame", () => {
     expect(held(fast).filter((it) => it.shape === "closed")).toHaveLength(3);
     expect(held(fast).filter((it) => it.shape === "wide")).toHaveLength(2);
   });
+  it("keeps lips closed until the sound bursts out", () => {
+    // ("customer": the M is heard from frame 3 to 5.4.)
+    const frames = lipFrames([
+      ["AH0", 0, 0.1, 1],
+      ["M", 0.1, 0.18, 1],
+      ["ER0", 0.18, 0.4, 1],
+    ]);
+    expect(frames.get(3)?.shape).toBe("closed");
+    expect(frames.get(4)?.shape).toBe("closed");
+    expect(frames.get(6)?.shape).toBe("half");
+  });
+  it("opens for a big vowel no sooner for a small sound that was dropped", () => {
+    // ("do not": the N is too brief to be seen.)
+    const frames = lipFrames([
+      ["UW1", 0, 0.2, 1],
+      ["N", 0.2, 0.28, 1],
+      ["AA1", 0.28, 0.5, 1],
+    ]);
+    expect(frames.get(6)?.shape).toBe("pucker");
+    expect(frames.get(7)?.shape).toBe("wide");
+  });
   it("closes in a pause, and not between two words", () => {
     const talk = (gap: number) =>
       lipFrames([

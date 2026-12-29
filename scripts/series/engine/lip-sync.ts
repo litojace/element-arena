@@ -38,6 +38,9 @@ export interface SpokenMouth {
 export const MOUTH_FPS = 30;
 /** A mouth is seen this long before it is heard, in seconds. */
 export const LEAD = 0.045;
+/** Lips that closed ahead of their sound open only as it bursts out, so much
+ *  before it ends, in seconds. */
+const BURST = 0.015;
 /** The mouth closes in a pause longer than this, in seconds. */
 export const PAUSE = 0.15;
 /** No shape is held for less, in frames. */
@@ -112,8 +115,13 @@ function shapesIn(phrase: readonly SpokenSound[]): Held[] {
       weight: i ? Weight.weak : weightOf(sound, shape),
     }));
   });
-  // What no sound fills is held by the one before.
-  held.forEach((it, i) => (it.to = held[i + 1]?.from ?? it.to));
+  held.forEach((it, i) => {
+    const next = held[i + 1];
+    if (!next) return;
+    // What no sound fills is held by the one before.
+    if (it.shape === "closed") next.from = it.to + (LEAD - BURST) * MOUTH_FPS;
+    it.to = next.from;
+  });
   return held;
 }
 /** Two alike in a row are one. */
@@ -145,17 +153,16 @@ function onlyTheSeen(row: readonly Held[]) {
       before = kept[i - 1],
       after = kept[i + 1];
     // Its time goes to whoever is next to it, half each; but lips that close
-    // do it when they are heard to, not sooner.
+    // and big vowels start when they are heard to, not sooner.
     const middle = (short.from + short.to) / 2;
+    const waits = after && after.weight >= Weight.big;
     const turn = !before
       ? short.from
-      : !after
+      : !after || waits
         ? short.to
-        : after.shape === "closed"
-          ? short.to
-          : before.shape === "closed"
-            ? short.from
-            : middle;
+        : before.shape === "closed"
+          ? short.from
+          : middle;
     if (before) before.to = turn;
     if (after) after.from = turn;
     kept = joinedUp(kept.filter((it) => it !== short));
