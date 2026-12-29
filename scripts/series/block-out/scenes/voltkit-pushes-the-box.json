@@ -1,0 +1,71 @@
+{
+  "about": "Episode 4: push",
+  "place": "room",
+  "camera": {
+    "middle": [-10, 40],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    },
+    {
+      "is": "box",
+      "room": [0, -22.5, 0],
+      "deep": 45,
+      "over": 1.5,
+      "lid": 12
+    }
+  ],
+  "touches": [
+    ["forearmL", "lid"],
+    ["forearmR", "lid"],
+    ["footL", "floor"],
+    ["footR", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-47.86, -7.09, 12.35],
+      "body": {
+        "faces": "right",
+        "bow": 15.0,
+        "lean": 0,
+        "turn": 0
+      },
+      "paws": {
+        "L": {
+          "on": "lid.left",
+          "at": [10.98, -1.76]
+        },
+        "R": {
+          "on": "lid.left",
+          "at": [25.18, -0.55]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-50.57, -13.72, 0]
+        },
+        "R": {
+          "sole": [-50.65, 0.48, 0]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": -19.97,
+        "lean": 0,
+        "turn": 0
+      },
+      "tail": {
+        "turn": 147.75,
+        "lift": 0.89
+      }
+    }
+  ]
+}

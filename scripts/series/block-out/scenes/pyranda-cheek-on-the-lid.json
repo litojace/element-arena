@@ -2,34 +2,67 @@
   "about": "Episode 4: cheek49",
   "place": "room",
   "camera": {
-    "middle": [-10, 40],
+    "middle": [
+      -10,
+      40
+    ],
     "wide": 170
   },
   "things": [
     {
       "is": "ground",
-      "room": [0, -100, 0],
-      "size": [400, 300]
+      "room": [
+        0,
+        -100,
+        0
+      ],
+      "size": [
+        400,
+        300
+      ]
     },
     {
       "is": "box",
-      "room": [0, -22.5, 0],
+      "room": [
+        0,
+        -22.5,
+        0
+      ],
       "deep": 45,
       "over": 1.5,
       "lid": 12
     }
   ],
   "touches": [
-    ["forearmL", "lid"],
-    ["forearmR", "lid"],
-    ["head", "lid"],
-    ["footL", "floor"],
-    ["footR", "floor"]
+    [
+      "forearmL",
+      "lid"
+    ],
+    [
+      "forearmR",
+      "lid"
+    ],
+    [
+      "head",
+      "lid"
+    ],
+    [
+      "footL",
+      "floor"
+    ],
+    [
+      "footR",
+      "floor"
+    ]
   ],
   "figures": [
     {
       "who": "pyranda",
-      "hips": [-42.78, -8.72, 12.56],
+      "hips": [
+        -42.78,
+        -8.72,
+        12.56
+      ],
       "body": {
         "faces": "right",
         "bow": 0.75,
@@ -39,19 +72,33 @@
       "paws": {
         "L": {
           "on": "lid.left",
-          "at": [5.8, 2.28]
+          "at": [
+            5.8,
+            2.28
+          ]
         },
         "R": {
           "on": "lid.left",
-          "at": [23.5, 0.34]
+          "at": [
+            23.5,
+            0.34
+          ]
         }
       },
       "feet": {
         "L": {
-          "sole": [-41.05, -16.63, 0]
+          "sole": [
+            -41.05,
+            -16.63,
+            0
+          ]
         },
         "R": {
-          "sole": [-41.31, 0.16, 0]
+          "sole": [
+            -41.31,
+            0.16,
+            0
+          ]
         }
       },
       "squash": {
