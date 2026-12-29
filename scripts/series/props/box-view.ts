@@ -113,10 +113,10 @@ export function seenBox(view: BoxView) {
 }
 export type SeenBox = ReturnType<typeof seenBox>;
 
-/** Our figures are drawn level, whatever the camera's height. A box seen from
- *  further above than this looks as if it slid off the head or paws under it. */
+/** A box on a head or carried in the air, seen from further above than this,
+ *  looks as if it slid off. (One that stands on something takes any height.) */
 export const HELD_ABOVE = 14;
-/** The view of a box that somebody wears or holds. */
+/** The view of a box on a head or carried in the air. */
 export const heldView = (view: BoxView): BoxView => ({
   ...view,
   above: Math.min(view.above, HELD_ABOVE),
