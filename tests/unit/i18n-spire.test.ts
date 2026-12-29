@@ -11,7 +11,11 @@ import {
   SPIRE_ZONES,
   spireBorrowed,
 } from "../../packages/shared/src/spire";
-import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
+import {
+  SPIRE_PAIR,
+  SPIRE_PAIRS,
+  SPIRE_RARE,
+} from "../../packages/shared/src/spire-rares";
 import {
   spireFinishTip,
   spireGuideEnglish,
@@ -146,6 +150,18 @@ describe("spire lines follow the shared data", () => {
       "Something else entirely.",
     ])
       expect(spireFinishTip(tip)).toBe(tip);
+  });
+
+  it("says how many hits on a boss count, in every language", () => {
+    for (const [lang, lines] of Object.entries(MESSAGES)) {
+      const said = lines as Record<string, string>;
+      expect(said["spire.blessing.domino.text"], lang).toMatch(
+        new RegExp(`(?<!\\d)${SPIRE_RARE.domino.bossEvery}(?!\\d)`),
+      );
+      expect(said["spire.pair.feast.text"], lang).toMatch(
+        new RegExp(`(?<!\\d)${SPIRE_PAIR.feast.bossEvery}(?!\\d)`),
+      );
+    }
   });
 
   it("keeps each blessing's value in every language", () => {

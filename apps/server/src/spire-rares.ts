@@ -14,7 +14,10 @@ import {
   type Vec,
 } from "../../../packages/shared/src/index.js";
 import { isRaider } from "../../../packages/shared/src/raid.js";
-import type { SpireBlessings } from "../../../packages/shared/src/spire.js";
+import {
+  spireBlessingValue,
+  type SpireBlessings,
+} from "../../../packages/shared/src/spire.js";
 import {
   SPIRE_PAIR,
   SPIRE_RARE,
@@ -129,13 +132,22 @@ export class SpireRares {
           counted: this.room.time,
         });
     }
-    if (!this.has(source, "domino")) return;
     if (target.raidBoss) {
-      if (!ability) return;
-      const hits = (this.bossHits.get(source.id) ?? 0) + 1;
-      this.bossHits.set(source.id, hits % SPIRE_RARE.domino.bossEvery);
-      if (hits >= SPIRE_RARE.domino.bossEvery) this.blast(source, target);
-    } else if (fell) this.blast(source, target);
+      if (ability) this.bossHit(source, target);
+    } else if (fell && this.has(source, "domino")) this.blast(source, target);
+  }
+  /** What a foe's fall gives, a boss gives every so many hits. */
+  private bossHit(source: Fighter, boss: Fighter) {
+    const hits = (this.bossHits.get(source.id) ?? 0) + 1;
+    this.bossHits.set(source.id, hits);
+    if (this.has(source, "domino") && hits % SPIRE_RARE.domino.bossEvery === 0)
+      this.blast(source, boss);
+    if (this.pair(source, "feast") && hits % SPIRE_PAIR.feast.bossEvery === 0)
+      this.fill(
+        source,
+        this.full(source) *
+          spireBlessingValue("harvest", this.handOf(source.id)?.harvest),
+      );
   }
   /** A foe's hit got through to this climber's health. */
   hurt(p: Fighter) {
@@ -145,9 +157,9 @@ export class SpireRares {
   spilled(p: Fighter, amount: number) {
     if (this.has(p, "overflow")) this.fill(p, amount);
   }
-  /** Leeching Strikes healed this much (All You Can Eat). */
-  leeched(p: Fighter, amount: number) {
-    if (this.pair(p, "feast")) this.fill(p, amount * SPIRE_PAIR.feast.feeds);
+  /** Harvest healed this much (All You Can Eat). */
+  harvested(p: Fighter, amount: number) {
+    if (this.pair(p, "feast")) this.fill(p, amount);
   }
   /** What is left of a hit once the shield has taken its part. */
   soak(p: Fighter, dealt: number) {

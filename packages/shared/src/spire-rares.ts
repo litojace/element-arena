@@ -104,8 +104,11 @@ export interface SpirePair {
 export const SPIRE_PAIR = {
   /** Seconds the trail stays (1.2 alone), and how long it slows a foe. */
   livewire: { fade: 2.4, slow: 0.8 },
-  /** This share of the lifesteal also goes to the shield, which holds more. */
-  feast: { feeds: 0.5, share: 0.3 },
+  /**
+   * What Harvest heals goes to the shield too, which holds more. A boss has
+   * no Echoes to finish: every `bossEvery`-th hit on it counts as one.
+   */
+  feast: { share: 0.3, bossEvery: 10 },
   /** Ultimate charge a broken shield gives back (of 1). */
   encore: { refund: 0.25 },
 } as const;
@@ -119,10 +122,10 @@ export const SPIRE_PAIRS: readonly SpirePair[] = [
   },
   {
     id: "feast",
-    common: "leech",
+    common: "harvest",
     rare: "overflow",
     name: "All You Can Eat",
-    text: "Lifesteal fills a bigger shield too.",
+    text: `Harvest fills a bigger shield too. On a boss, every ${SPIRE_PAIR.feast.bossEvery}th hit does.`,
   },
   {
     id: "encore",

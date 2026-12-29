@@ -12,7 +12,10 @@ import {
   type Fighter,
 } from "../../packages/shared/src/index";
 import { PET_RULES } from "../../packages/shared/src/pets";
-import type { SpireBlessings } from "../../packages/shared/src/spire";
+import {
+  spireBlessingValue,
+  type SpireBlessings,
+} from "../../packages/shared/src/spire";
 import { SPIRE_PAIR, SPIRE_RARE } from "../../packages/shared/src/spire-rares";
 import { SpireArena } from "../../apps/server/src/spire";
 
@@ -57,6 +60,14 @@ const shown = (a: SpireArena, p: Fighter) => {
   return a.raid.spire!.rares?.[p.id];
 };
 
+/** One hit on a boss. (A boss only for the hit: between hits the room would
+ *  walk it about.) */
+function hitBoss(f: ReturnType<typeof fight>) {
+  f.echo.raidBoss = true;
+  hit(f, 1);
+  f.echo.raidBoss = undefined;
+}
+
 describe("Domino", () => {
   const explode = (blessings: SpireBlessings) => {
     const f = fight(blessings);
@@ -79,18 +90,12 @@ describe("Domino", () => {
   });
   it("on a boss, every eighth hit does it", () => {
     const f = fight({ domino: 1 });
-    // (A boss only for the hit: between hits the room would walk it about.)
-    const onBoss = () => {
-      f.echo.raidBoss = true;
-      hit(f, 1);
-      f.echo.raidBoss = undefined;
-    };
-    for (let i = 1; i < SPIRE_RARE.domino.bossEvery; i++) onBoss();
+    for (let i = 1; i < SPIRE_RARE.domino.bossEvery; i++) hitBoss(f);
     wait(f.a, 0.5);
     expect(f.other.hp).toBe(500);
     // (A leap begun before the fight was set up may have carried it off.)
     Object.assign(f.other, { x: f.echo.x + 60, y: f.echo.y, hp: 500 });
-    onBoss();
+    hitBoss(f);
     wait(f.a, 0.5);
     expect(f.other.hp).toBeLessThan(500);
   });
@@ -244,14 +249,30 @@ describe("the pairs", () => {
     expect(both.status).toBe("slow");
     expect(both.trail!.fade).toBe(trail({ wake: 1 }).trail!.fade * 2);
   });
-  it("All You Can Eat: lifesteal fills the shield, and it holds more", () => {
-    const f = fight({ leech: 1, overflow: 1 });
+  it("All You Can Eat: Harvest fills the shield, and it holds more", () => {
+    const f = fight({ harvest: 1, overflow: 1 });
     f.me.hp = 20;
-    hit(f, 200);
-    expect(shown(f.a, f.me)?.ward).toBeGreaterThan(0);
+    f.echo.hp = 1;
+    hit(f);
+    expect(f.echo.hp).toBe(0);
+    expect(shown(f.a, f.me)?.ward).toBeCloseTo(
+      spireBlessingValue("harvest", 1),
+      2,
+    );
     f.me.hp = f.full;
     f.a.heal(f.me, 1000);
     expect(shown(f.a, f.me)?.ward).toBeCloseTo(SPIRE_PAIR.feast.share, 2);
+  });
+  it("All You Can Eat: on a boss, every tenth hit fills it", () => {
+    const f = fight({ harvest: 2, overflow: 1 });
+    f.me.hp = 20;
+    for (let i = 1; i < SPIRE_PAIR.feast.bossEvery; i++) hitBoss(f);
+    expect(shown(f.a, f.me)?.ward).toBeUndefined();
+    hitBoss(f);
+    expect(shown(f.a, f.me)?.ward).toBeCloseTo(
+      spireBlessingValue("harvest", 2),
+      2,
+    );
   });
   it("Encore: a broken shield gives a quarter of the ultimate back", () => {
     const back = (blessings: SpireBlessings) => {

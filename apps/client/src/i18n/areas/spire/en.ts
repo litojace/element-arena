@@ -545,7 +545,8 @@ export const spire = {
   "spire.pair.livewire.name": "Live Wire",
   "spire.pair.livewire.text": "Your trail lasts twice as long and slows foes.",
   "spire.pair.feast.name": "All You Can Eat",
-  "spire.pair.feast.text": "Lifesteal fills a bigger shield too.",
+  "spire.pair.feast.text":
+    "Harvest fills a bigger shield too. On a boss, every 10th hit does.",
   "spire.pair.encore.name": "Encore",
   "spire.pair.encore.text": "A broken shield gives back part of your ultimate.",
 

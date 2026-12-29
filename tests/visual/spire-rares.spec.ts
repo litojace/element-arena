@@ -30,7 +30,7 @@ const DEALS = {
   // The elite's gift; the first completes a pair, the others don't yet.
   elite: {
     offer: ["overflow", "dancer", "domino"],
-    hand: { leech: 2, keen: 1 },
+    hand: { harvest: 2, keen: 1 },
   },
   "elite-2": {
     offer: ["streak", "finish", "buddy"],

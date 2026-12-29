@@ -1076,13 +1076,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         const mine = this.raid.contributions?.[source.id];
         if (mine && target.echo) mine.damage += dealt;
         const leech = blessing(this, source, "leech");
-        if (leech && source.hp > 0) {
-          this.heal(source, dealt * leech);
-          this.rares.leeched(source, dealt * leech);
-        }
+        if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
-        if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)
-          this.heal(source, fullHealthOf(source, this.mode) * harvest);
+        if (harvest && before > 0 && target.hp <= 0 && source.hp > 0) {
+          const healed = fullHealthOf(source, this.mode) * harvest;
+          this.heal(source, healed);
+          this.rares.harvested(source, healed);
+        }
         this.rares.landed(source, target, ability, target.hp <= 0);
       }
       if (
