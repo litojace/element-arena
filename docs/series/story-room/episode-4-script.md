@@ -141,8 +141,7 @@ faster than before…
 
 …through under it, straight in by the lone front door, which shuts behind it. _Click._ The little bell rings.
 
-**3, the dark middle.** No reeds, no boat, black ice, stars of trapped bubbles. The box slides on, slower. Under it a wide
-dark shape slides too. Glacelle lays **Black Ice** in front of the box to steer it in. Voltkit, a doormat on its head,
+**3, the dark middle.** No reeds, no boat, black ice, stars of trapped bubbles. The box slides on, slower. **Straight down, nobody in the picture:** the lid, small, and under it a wide dark shape that slides too. Glacelle lays **Black Ice** in front of the box to steer it in. Voltkit, a doormat on its head,
 fastest of all…
 
 > **VOLTKIT:** Got i—
