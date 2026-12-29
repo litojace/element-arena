@@ -99,7 +99,7 @@ export const BUTTER = [
   }),
   posed(49, {
     ...SHUT,
-    lens: seenAt(0.4, 10000, { feet: 1640 }),
+    lens: seenAt(0.4, 10000, { feet: 1625 }),
     things: withTheNut,
     who: [voltkit(49)],
   }),
