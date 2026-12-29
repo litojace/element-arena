@@ -208,9 +208,13 @@ function seat(page: Page, scene: Scene, me?: string) {
 
 /** Every fighter drawn at its spot and the camera at rest: both move there
  * on the game's clock, which on CI's slow renderer runs behind the wall's,
- * and the names and plates are placed from what is drawn. */
+ * and the names and plates are placed from what is drawn. Two looks at the
+ * camera count only with frames drawn between them: with none, a camera on
+ * its way looks still. And the HUD is measured (hud-layout.ts) for the line
+ * under the score that is on show: the camera moves down to clear it. */
+const FRAMES_BETWEEN = 3;
 async function atRest(page: Page) {
-  let lastView = "";
+  let last = { view: "", frame: 0 };
   await expect
     .poll(
       async () => {
@@ -224,15 +228,32 @@ async function atRest(page: Page) {
             const d = at.get(p.id);
             return !!d && Math.hypot(d.x - p.x, d.y - p.y) < 2;
           });
-          return placed && v
-            ? [v.x, v.y, v.zoomX, v.zoomY].map((n) => n.toFixed(1)).join()
-            : "";
+          const bottom = (id: string) =>
+            document.getElementById(id)?.getBoundingClientRect().bottom ?? 0;
+          const height = Math.ceil(
+            Math.max(bottom("hud"), bottom("phase-label")) -
+              document.getElementById("hud")!.getBoundingClientRect().top,
+          );
+          const measured =
+            document
+              .getElementById("battle")!
+              .style.getPropertyValue("--match-hud-height") ===
+            `${height + 8}px`;
+          const view =
+            placed && measured && v
+              ? [v.x, v.y, v.zoomX, v.zoomY].map((n) => n.toFixed(1)).join()
+              : "";
+          return { view, frame: w.__ultGame.loop.frame as number };
         });
-        const still = !!now && now === lastView;
-        lastView = now;
+        if (now.frame - last.frame < FRAMES_BETWEEN) return false;
+        const still = !!now.view && now.view === last.view;
+        last = now;
         return still;
       },
-      { timeout: 30_000, message: "fighters at their spots, camera still" },
+      {
+        timeout: 30_000,
+        message: "fighters at their spots, HUD measured, camera still",
+      },
     )
     .toBe(true);
 }

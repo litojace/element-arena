@@ -79,7 +79,9 @@ export async function instrument(page: Page, game = "__perfGame") {
     }
     new PerformanceObserver((list) => {
       if (!w.__live) return;
-      for (const e of list.getEntries()) w.__made.fetched.push(e.name);
+      // (Told of late: one that was here before the count isn't the fight's.)
+      for (const e of list.getEntries() as PerformanceResourceTiming[])
+        if (e.responseEnd >= w.__liveFrom) w.__made.fetched.push(e.name);
     }).observe({ type: "resource" });
   });
 }
@@ -99,6 +101,7 @@ export const countTextures = (page: Page, game = "__perfGame") =>
               (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
           );
       });
+      w.__liveFrom = performance.now();
       w.__live = true;
     },
     [BETWEEN, game] as const,

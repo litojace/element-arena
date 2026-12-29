@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
 import { exposeBattleGame } from "./helpers";
 import { openStageRoom } from "./story-stage-open";
 
@@ -69,7 +70,7 @@ async function fight(page: Page, stageId: string) {
   await exposeBattleGame(page, "__storyGame");
   const errors = await openStageRoom(page, stageId, "en");
   await expect(page.locator("#raid-instructions")).toBeEnabled({
-    timeout: 40_000,
+    timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000,
   });
   await run(page, 1);
   await expect(page.locator("#raid-hud")).toBeVisible();
