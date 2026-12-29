@@ -9,15 +9,15 @@ const FAR = 13,
 const DARK = "#2a1710",
   SAWN = "#c08a50";
 
-/** One side of what stands there: its picture (the box's right side), or one
- *  color. */
+/** One side of what stands there: one color, or as much of a side's picture as
+ *  is within its corners. */
 export interface BoardSide {
   spots: Spot3[];
   panel: Panel;
   color?: string;
 }
 /** Flat pieces by their corners from the upper left, as seen from outside. */
-const piece = (spots: readonly Spot3[], color?: string): BoardSide => {
+export const piece = (spots: readonly Spot3[], color?: string): BoardSide => {
   const [a, b] = spots,
     d = spots[spots.length - 1],
     way = (from: Spot3, to: Spot3) => {

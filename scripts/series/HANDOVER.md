@@ -68,6 +68,15 @@ Every shot, from the stills on:
   - In profile an arm is shorter than the snout is long: what it holds out is
     under its own chin. To offer something, face us and reach to the side.
   - Nobody's ear, nose or flame alone at the picture's edge: move the camera.
+- **Measured in Blender first** (owner, 29 Dec: "từ giờ những gì cần tới vẽ theo
+  đúng vật lý và perspective với các góc nhìn và góc quay khác nhau, m cân nhắc tham
+  khảo blender nha"). Whatever has to be right in physics or perspective, or is seen
+  from more than one side (a box, a bucket, an umbrella, stairs, a ladder, a cab;
+  what falls or hangs; shadows; mirrors in water), is blocked out in 3D with the
+  shot's own camera before it is drawn. The drawing stays our 2D; Blender is only
+  the measure. How, in ten minutes: [block-out/README.md](block-out/README.md); for
+  limbs, [puppet/README.md](puppet/README.md); for the box and which view it has in
+  each shot, [box-3d/README.md](box-3d/README.md).
 - **Legs, the same rule** (owner, 27 Dec). From the hip at the body's bottom,
   hip width apart, the same place on the body in every pose, as long and thick
   as the game's, open or covered at the root, a big round foot (below).

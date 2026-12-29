@@ -5,7 +5,8 @@
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
 import { paintBox, type Box } from "../props/box";
-import { boxPath, drawBoxSeen, footPath } from "../props/box-in-view";
+import { boxPath, footPath, type BoxState } from "../props/box-in-view";
+import { drawBoxFrom } from "../props/box-picture";
 import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
@@ -49,6 +50,8 @@ export interface BoxPose {
   /** From where it is seen, what differs from its front (props/box-view.ts).
    *  `tip` and `turn` above turn the picture of that. */
   view?: Partial<BoxView>;
+  /** One plank a knock drives out, of its left or its right side. */
+  plank?: BoxState["plank"];
 }
 /** As much wider as it is squashed: its wood goes somewhere. */
 const SPREADS = 0.6;
@@ -171,10 +174,10 @@ export async function createStudio(
       on.rotate(pose.tip);
       const { squash = 0 } = pose;
       on.scale(1 + SPREADS * squash, 1 - squash);
-      const seen = seenBox({ ...FRONT, ...pose.view });
-      drawBoxSeen(on, box, seen, {
+      const seen = drawBoxFrom(on, box, pose.view, {
         lid: pose.lid,
         side: pose.side,
+        plank: pose.plank,
         roll: pose.tip + (pose.turn ?? 0),
       });
       if (on === c) markBox(this, seen);

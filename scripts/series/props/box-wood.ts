@@ -18,6 +18,8 @@ interface Grain {
   lines: string;
   knots: readonly (readonly [x: number, y: number])[];
 }
+/** How high its middle plank begins and ends. */
+export const PLANK_SEAMS = [20, 39] as const;
 const GRAIN = {
   front: {
     lines:
@@ -68,7 +70,7 @@ const nails = (at: readonly (readonly [x: number, y: number])[]) =>
 /** Three planks high, `half` as wide to each side, the lid's shade on top. */
 const planks = (half: number, grain: Grain, nailed = "") =>
   `<rect x="${-half}" y="${-tall}" width="${half * 2}" height="${tall}" fill="#b27a45" ${K} stroke-width="3.6" stroke-linejoin="round"/>
-<path d="M${-half} -39h${half * 2}M${-half} -20h${half * 2}" ${K} stroke-width="2.6" stroke-opacity=".75"/>
+<path d="${PLANK_SEAMS.map((up) => `M${-half} ${-up}h${half * 2}`).join("")}" ${K} stroke-width="2.6" stroke-opacity=".75"/>
 <path d="${[-58, -39, -20].map((y) => `M${-half + 3} ${y + 3}h${half * 2 - 6}`).join("")}" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>
 ${linesOf(grain)}${nailed}
 <path d="M${-half} -5h${half * 2}v5h${-half * 2}Z" fill="${INK}" opacity=".16"/><path d="M${-half} ${-tall + 0.8}h${half * 2}" ${K} stroke-width="2.4" stroke-opacity=".5"/>`;
