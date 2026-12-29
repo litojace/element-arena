@@ -23,7 +23,7 @@ export const CAMP = {
   bag: { x: 1694, y: ROAD_Y + 44 },
 } as const;
 /** The evening's picture, on the bridge (places/brook-ground.ts). */
-export const BRIDGE_VIEW = { x: AHEAD_X, y: 500, zoom: 1.76 } as const;
+export const BRIDGE_VIEW = { x: AHEAD_X, y: 560, zoom: 1.76 } as const;
 /** The box alone and its number: the night ends on it, and the morning begins
  *  on it, so that what has changed is all that has: high enough in the picture
  *  that nobody behind it shows half a face. */

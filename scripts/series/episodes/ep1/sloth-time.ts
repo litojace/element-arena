@@ -101,6 +101,7 @@ export const SLOTH_TIME: SceneScript = {
   ],
   sounds: [
     { kind: "birds", at: 0, for: SLOTH.seconds, loud: 0.8 },
+    { kind: "trace-of-air", at: 0, for: SLOTH.seconds },
     { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
     { kind: "whistle-falling", at: 0, for: SLOTH.bubble },
     {

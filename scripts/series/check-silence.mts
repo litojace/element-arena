@@ -2,10 +2,9 @@
  * Looks for a hole in the sound, and for the one silence that is meant:
  *   npx tsx scripts/series/check-silence.mts <work folder>
  * While the picture moves something is always heard, however faint: sound that
- * stops altogether is taken for a fault of the phone. Only right before a
- * knock may the birds leave nothing: that is the breath it is held for. When the picture freezes
- * there is nothing at all, until the breath before the first word. Fails if
- * either is not so.
+ * stops altogether is taken for a fault of the phone, even in the hush before
+ * a knock. When the picture freezes there is nothing at all, until the breath
+ * before the first word. Fails if either is not so.
  */
 import { join } from "node:path";
 import { EPISODE_1 } from "./episodes/ep1/episode";
@@ -39,12 +38,7 @@ for (const { t } of moving.filter(({ db }) => db < HOLE_DB)) {
   if (open && t - open.to < 0.05) open.to = t + 0.1;
   else holes.push({ from: t, to: t + 0.1 });
 }
-const knocks = sounds.filter((it) => it.kind.endsWith("-knock"));
-const beforeKnock = (to: number) =>
-  knocks.some(({ at }) => Math.abs(at - to) < 2 * EDGE_S);
-const wrong = holes.filter(
-    ({ from, to }) => to - from > LASTS_S && !beforeKnock(to),
-  ),
+const wrong = holes.filter(({ from, to }) => to - from > LASTS_S),
   noises = frozen.filter(({ db }) => db > NOTHING_DB);
 for (const { from, to } of wrong)
   console.log(

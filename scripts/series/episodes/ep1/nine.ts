@@ -23,7 +23,7 @@ export const NINE = {
   own: 8.05,
   /** The first has said so, and its eyes go to the second; then that one's
    *  paws are up; and both look at the third. */
-  toSecond: 9,
+  toSecond: 9.1,
   pyrandas: 9.35,
   toThird: 10.85,
   mossloths: 11.3,
@@ -35,8 +35,10 @@ export const NINE = {
     pyranda: { at: 10.62, times: 3, takes: 0.5 },
     mossloth: { at: 13.25, times: 1, takes: 0.8 },
   },
-  /** They look at each other; the tail sinks. */
+  /** They look at each other; Pyranda's tail goes down, all the way while it
+   *  is seen: from when until when. */
   sinks: 13.5,
+  tailSinks: [13.3, 13.95],
   /** Cut in on Pyranda and the number. */
   toPyranda: 14.1,
   whispers: 14.5,
@@ -48,13 +50,15 @@ export const NINE = {
 /** The two of them whole, side by side; Mossloth is out of the picture. */
 const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
 /** Pyranda and the box, whole. */
-const NEAR_PYRANDA = { x: 1645, y: 700, zoom: 3.2 } as const;
+const NEAR_PYRANDA = { x: 1645, y: 711, zoom: 3.2 } as const;
+/** Over whose head each of the three answers stands, in the frame. */
+const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 430 } as const;
 /** The two that answer at once; then the one that does not, with both of
  *  Voltkit's eyes on it, and none of the box's words. */
-const TWO_PAIRS = { x: 1600, y: 698, zoom: 3.2 } as const;
+const TWO_PAIRS = { x: 1600, y: 709, zoom: 3.2 } as const;
 const THIRD_PAIR = { x: 1406, y: 622, zoom: 3.6 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1507, y: 664, zoom: 2.32 } as const;
+export const ALL_THREE = { x: 1522, y: 664, zoom: 2.1 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
@@ -83,14 +87,16 @@ export const NINE_IT_IS: SceneScript = {
       who: "voltkit",
       text: "Not me!",
       at: 8.2,
-      until: 9.3,
+      until: 9.1,
+      captionX: SAYS_X.voltkit,
     },
     {
       id: "not-me-pyranda",
       who: "pyranda",
       text: "Not me!",
       at: 9.5,
-      until: NINE.mossloths,
+      until: NINE.mossloths - 0.15,
+      captionX: SAYS_X.pyranda,
     },
     {
       id: "not-me-mossloth",
@@ -98,6 +104,7 @@ export const NINE_IT_IS: SceneScript = {
       text: "…Not me.",
       at: 11.7,
       until: NINE.silence,
+      captionX: SAYS_X.mossloth,
     },
     {
       id: "counting",

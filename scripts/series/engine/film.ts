@@ -67,6 +67,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       text: l.text,
       from: l.at,
       to: l.until,
+      x: l.captionX,
       y: l.captionY ?? CAPTION_Y,
       pieces: piecesOf(l).map(({ text, at }) => ({ text, from: l.at + at })),
     })),

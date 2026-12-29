@@ -14,7 +14,7 @@ export type Stereo = readonly [Float32Array, Float32Array];
 export const STEMS = ["voice", "music", "sounds", "beds"] as const;
 export type Stem = (typeof STEMS)[number];
 /** How loud each stem is in the whole. */
-const LEVEL: Record<Stem, number> = {
+export const LEVEL: Record<Stem, number> = {
   voice: 1.89,
   music: 0.8,
   sounds: 0.75,

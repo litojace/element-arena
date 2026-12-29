@@ -291,8 +291,9 @@ function voltkit(t: number, speaks: Speaks): Acting {
 /** Cut in on it, it has the number before it; and it looks up from it. */
 const reads = (t: number) =>
   t < NINE.reads[0] ? 0 : 1 - ease(t, NINE.reads[1], NINE.reads[1] + 0.35);
-/** The tail goes down, and there is hardly a flame on it. */
+/** Its courage sinks, and with it its tail: hardly a flame is left on it. */
 const sinks = (t: number) => ease(t, NINE.sinks, NINE.sinks + 0.8);
+const tailSinks = (t: number) => ease(t, ...NINE.tailSinks);
 function pyranda(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "pyranda");
   if (!together(t))
@@ -358,7 +359,7 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
       things: (t) => [
         together(t) ? stump : stumpAside,
-        ...morningThings(studio, together(t) ? sinks(t) : undefined),
+        ...morningThings(studio, together(t) ? tailSinks(t) : undefined),
         ...(together(t)
           ? []
           : [

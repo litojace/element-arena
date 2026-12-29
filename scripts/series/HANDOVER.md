@@ -156,24 +156,24 @@ being made.** The coordinator's word of that hour, in short:
 
 ## Scenes in the film as it is now
 
-2:52.6 in all, never over 2:55 (`LONGEST` in `check.mts`). `npx tsx` on
+2:52.5 in all, never over 2:55 (`LONGEST` in `check.mts`). `npx tsx` on
 `episodes/ep1/episode.ts` parts gives the exact times.
 
-| Starts | Ends   | Scene                                            | Files in `episodes/ep1/` |
-| ------ | ------ | ------------------------------------------------ | ------------------------ |
-| 0:00.0 | 0:04.8 | Cold open                                        | `cold-open*`             |
-| 0:04.8 | 0:05.9 | Name card                                        | `name-card`              |
-| 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)        | `slow-day*`              |
-| 0:21.0 | 0:50.8 | At the door (its knock, then from its 1.3)       | `at-the-door*`           |
-| 0:50.8 | 1:15.5 | The rain window (from its -1.3), the first knock | `first-knock*`           |
-| 1:15.5 | 1:33.9 | By the ember                                     | `peeking*`               |
-| 1:33.9 | 1:36.5 | The last drop                                    | `last-drop*`             |
-| 1:36.5 | 1:39.3 | Setting out (from its -0.6, inside the ring)     | `setting-out*`           |
-| 1:39.3 | 1:52.9 | On the road                                      | `on-the-road*`           |
-| 1:52.9 | 2:08.7 | Slow time                                        | `sloth-time*`            |
-| 2:08.7 | 2:16.3 | The second step, dusk to night                   | `second-step*`           |
-| 2:16.3 | 2:32.4 | Morning, the 9                                   | `nine*`, `morning.ts`    |
-| 2:32.4 | 2:52.6 | The eye                                          | `the-eye*`, `morning.ts` |
+| Starts | Ends   | Scene                                               | Files in `episodes/ep1/` |
+| ------ | ------ | --------------------------------------------------- | ------------------------ |
+| 0:00.0 | 0:03.8 | Cold open                                           | `cold-open*`             |
+| 0:03.8 | 0:04.9 | Name card                                           | `name-card`              |
+| 0:04.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)           | `slow-day*`              |
+| 0:21.0 | 0:50.8 | At the door (its knock, then from its 1.3)          | `at-the-door*`           |
+| 0:50.8 | 1:15.5 | The rain window (from its -1.3), the first knock    | `first-knock*`           |
+| 1:15.5 | 1:33.9 | By the ember                                        | `peeking*`               |
+| 1:33.9 | 1:36.5 | The last drop                                       | `last-drop*`             |
+| 1:36.5 | 1:39.3 | Setting out (from its -0.6, inside the ring)        | `setting-out*`           |
+| 1:39.3 | 1:52.9 | On the road                                         | `on-the-road*`           |
+| 1:52.9 | 2:08.7 | Slow time                                           | `sloth-time*`            |
+| 2:08.7 | 2:16.3 | The second step, a bridge at dusk; night by a stump | `second-step*`           |
+| 2:16.3 | 2:33.9 | Morning, the 9                                      | `nine*`, `morning.ts`    |
+| 2:33.9 | 2:52.5 | The eye                                             | `the-eye*`, `morning.ts` |
 
 `x.ts` is what happens and when; `x-stage.ts` is who stands and moves how.
 The road's places (stump, camp, where Mossloth has got to) are all in
@@ -529,6 +529,46 @@ Then look at hips, tail root and neck at 4x in each shot's still.
   How loud birds are is how loud their calls are, not the quiet between them. The
   night has crickets and the fire, no wind. Cartoon sounds, and whatever
   goes with Pip's rhythm, stay ours.
+
+### The sound script (the owner, 28 Dec, every episode)
+
+**A script isn't finished without its sound script**, as real films have one: a
+table by time of the picture, the line, the sounds (what, from when until when,
+how loud), what is heard all along, the music (which piece, how it enters and
+leaves) and the silence that is meant. It is made from the scene files, so it
+can't drift:
+
+- `npx tsx scripts/series/sound-script.mts` writes
+  `docs/series/episode-1-sound-script.md`. Never write in that page by hand.
+- The words for the picture are in `episodes/<episode>/shots.ts`, one for every
+  cut; those for each sound and piece in `sound/names.ts`.
+- `tests/unit/series-sound-script.test.ts` fails on a cut without words, and on a
+  page that no longer is what the film does.
+
+**The three end cards sound the same in every episode**
+(`engine/end-cards.ts`, `sound/foley-cards.ts`): each on its own exact frame.
+
+**A hush is never nothing.** Before a knock a trace of air is left (about
+-60 dB): sound that stops altogether is taken for a broken phone. Only the
+freeze at the end is true silence (`check-silence.mts`).
+
+### Words of the film (28 Dec, every episode)
+
+- **Nothing to be read, and no face, below y 1248 of 1920**: apps write there
+  (`SAFE` in `engine/captions.ts`; `check-subjects.mts` holds numbers, labels
+  and faces to it).
+- **A caption comes sentence by sentence, as it is said** (`piecesOf` in
+  `engine/speech.ts`).
+- **Two who say the same words:** the first caption goes before the second
+  speaks, and each stands toward its speaker (`captionX`). With the sound off,
+  one caption that stays is one person.
+
+### Mossloth from the side (28 Dec, every episode)
+
+Brown all over: the pale belly of the game's drawing is left out
+(`engine/plain-side.ts`), or it shows as a pale patch by the leg. A bent leg's
+line grows out of the coat from nothing (`drawGrownLeg` in `props/leg.ts`): it
+never stops short.
 
 ### Each shot's subject (the owner, 28 Dec, every episode)
 

@@ -1,33 +1,32 @@
 # Episode 1, "THE BOX": shot table
 
-The whole film as it is in code, 2:52.6 long (at most 2:55), vertical 1080x1920.
+The whole film as it is in code, 2:52.5 long (at most 2:55), vertical 1080x1920.
 Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
-**28 Dec 2026: the camera, the order and the times are settled here.** The stills are from the
-sixth cut (2:52.6), with the new arms. What changed since the third (2:44.2):
+**28 Dec 2026, the eighth cut (2:52.5).** What changed since the sixth:
 
-| What                                                | Shots        | Time          |
-| --------------------------------------------------- | ------------ | ------------- |
-| Two breaths of scenery                              | new, 21, 33a | +1.3 and +3.2 |
-| Seven spoken lines                                  | 37–46, 52–54 | +5.0          |
-| The door closer, in two pictures; closer at the end | 13, 14, 20   | +0.3          |
-| Mossloth close for his line, then wide and still    | 22, 23       | –             |
-| Mossloth leaves first; Voltkit overtakes him        | 33a, 33, 34  | –             |
-| The box asked after: nobody has vanished            | 42           | –             |
-| A breath after “It loves us.”                       | 44           | +0.5          |
-| The second step starts on the foot                  | 45–47        | −1.9          |
-| The clean paws closer; cut to Mossloth on its line  | 52–54        | –             |
+| What                                                          | Shots  |
+| ------------------------------------------------------------- | ------ |
+| Opens with the ear already on the lid                         | 01     |
+| “Earlier that night”                                          | 04     |
+| The walk is at another place: a bridge over a brook at dusk   | 45, 46 |
+| 10 and 9 at the same place in the picture                     | 48, 49 |
+| Three answers, slower, each on its own                        | 52–54  |
+| A last look round, and the tail goes down                     | 54a    |
+| A cloud’s shade, ink sooner, three sounds for the end words   | 56–63  |
+| Soft tails; what burns at a tail’s tip stays seen in the dark | all    |
+| Numbers, sounds and faces above what an app writes            | all    |
 
 Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
 the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step
-128.7, nine 136.3, the eye 152.4, end 172.6.
+128.7, nine 136.3, the eye 153.9, end 172.5.
 
 ## COLD OPEN
 
-| Time   | 9:16 shot                                         | Action                                                            | Words                              | Music / sound          |
-| ------ | ------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------- | ---------------------- |
-| 0:02.2 | <img src="shots/01.jpg" width="162" alt="Shot 1"> | Close on the box. Voltkit, ear on the lid, hushes the picture.    | Voltkit: Rule one. Never open the— | Rain. No music.        |
-| 0:04.0 | <img src="shots/02.jpg" width="162" alt="Shot 2"> | The whole box jumps, shut, and throws Voltkit out of the picture. | KNOCK (word)                       | **Box knock**, a jump. |
+| Time   | 9:16 shot                                         | Action                                                              | Words                              | Music / sound          |
+| ------ | ------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- | ---------------------- |
+| 0:02.2 | <img src="shots/01.jpg" width="162" alt="Shot 1"> | Close on the box. Voltkit’s ear is on the lid from the first frame. | Voltkit: Rule one. Never open the— | Rain. No music.        |
+| 0:04.0 | <img src="shots/02.jpg" width="162" alt="Shot 2"> | The whole box jumps, shut, and throws Voltkit out of the picture.   | KNOCK (word)                       | **Box knock**, a jump. |
 
 ## NAME CARD
 
@@ -37,12 +36,12 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 
 ## A SLOW NIGHT
 
-| Time   | 9:16 shot                                         | Action                                                                                  | Words                                  | Music / sound          |
-| ------ | ------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------- |
-| 0:07.7 | <img src="shots/04.jpg" width="162" alt="Shot 4"> | Night, rain, one lamp. Voltkit paces the table.                                         | Voltkit: Day thirty. Deliveries: zero. | The slow tune.         |
-| 0:12.4 | <img src="shots/05.jpg" width="162" alt="Shot 5"> | Pyranda, one paw up.                                                                    | Pyranda: Um… we delivered a sandwich.  | Far thunder before it. |
-| 0:16.3 | <img src="shots/06.jpg" width="162" alt="Shot 6"> | Voltkit looks at Pyranda.                                                               | Voltkit: You ate the sandwich.         | –                      |
-| 0:19.5 | <img src="shots/07.jpg" width="162" alt="Shot 7"> | Pyranda has gone down behind the bag. A paw offers one chestnut, well clear of the bag. | Pyranda: …It was getting cold.         | –                      |
+| Time   | 9:16 shot                                         | Action                                                                                       | Words                                  | Music / sound          |
+| ------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------- |
+| 0:07.7 | <img src="shots/04.jpg" width="162" alt="Shot 4"> | Night, rain, one lamp. Voltkit paces the table. “Earlier that night”, before anybody speaks. | Voltkit: Day thirty. Deliveries: zero. | The slow tune.         |
+| 0:12.4 | <img src="shots/05.jpg" width="162" alt="Shot 5"> | Pyranda, one paw up.                                                                         | Pyranda: Um… we delivered a sandwich.  | Far thunder before it. |
+| 0:16.3 | <img src="shots/06.jpg" width="162" alt="Shot 6"> | Voltkit looks at Pyranda.                                                                    | Voltkit: You ate the sandwich.         | –                      |
+| 0:19.5 | <img src="shots/07.jpg" width="162" alt="Shot 7"> | Pyranda has gone down behind the bag. A paw offers one chestnut, well clear of the bag.      | Pyranda: …It was getting cold.         | –                      |
 
 ## AT THE DOOR
 
@@ -68,7 +67,7 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 | 0:36.8 | <img src="shots/15.jpg" width="162" alt="Shot 15"> | The tag, close.                                                                                                  | –                                                | –                       |
 | 0:38.8 | <img src="shots/16.jpg" width="162" alt="Shot 16"> | Voltkit reads it off the tag; then, very sure.                                                                   | Voltkit: “The last door.” End of the road. Easy! | –                       |
 | 0:42.8 | <img src="shots/17.jpg" width="162" alt="Shot 17"> | Pyranda points at the 10.                                                                                        | Pyranda: Wait… what’s the ten for?               | –                       |
-| 0:44.9 | <img src="shots/18.jpg" width="162" alt="Shot 18"> | The wet boards beside the box. Nobody.                                                                           | –                                                | **Music off.** Rain.    |
+| 0:44.9 | <img src="shots/18.jpg" width="162" alt="Shot 18"> | Voltkit and the box: he has no answer.                                                                           | –                                                | **Music off.** Rain.    |
 | 0:46.5 | <img src="shots/19.jpg" width="162" alt="Shot 19"> | Mossloth, last as always.                                                                                        | Mossloth: …It knocked.                           | –                       |
 | 0:48.5 | <img src="shots/20.jpg" width="162" alt="Shot 20"> | All three and the box; then in on Voltkit, one side of it in his arms, and Pyranda.                              | Voltkit: Cool, cool. Grab a corner.              | –                       |
 
@@ -121,12 +120,12 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 
 ## THE SECOND STEP
 
-| Time   | 9:16 shot                                          | Action                                                         | Words                      | Music / sound    |
-| ------ | -------------------------------------------------- | -------------------------------------------------------------- | -------------------------- | ---------------- |
-| 2:09.3 | <img src="shots/45.jpg" width="162" alt="Shot 45"> | Dusk. Close on one foot of Mossloth’s: it comes up, and hangs. | –                          | The lullaby.     |
-| 2:10.8 | <img src="shots/46.jpg" width="162" alt="Shot 46"> | Back to all three as it comes down. One step: that was today.  | Voltkit: Great pace, team! | A slow step.     |
-| 2:12.3 | <img src="shots/47.jpg" width="162" alt="Shot 47"> | Night: they have stopped by a stump, and sleep.                | –                          | Crickets, sleep. |
-| 2:14.2 | <img src="shots/48.jpg" width="162" alt="Shot 48"> | In to the box as the tail burns down, to black.                | –                          | –                |
+| Time   | 9:16 shot                                          | Action                                                                                   | Words                      | Music / sound    |
+| ------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------- | ---------------- |
+| 2:09.3 | <img src="shots/45.jpg" width="162" alt="Shot 45"> | Dusk, on a bridge. Close on one foot of Mossloth’s: it comes up, and hangs.              | –                          | The lullaby.     |
+| 2:10.8 | <img src="shots/46.jpg" width="162" alt="Shot 46"> | Back to all three as it comes down, the box on Voltkit’s head. One step: that was today. | Voltkit: Great pace, team! | A slow step.     |
+| 2:12.3 | <img src="shots/47.jpg" width="162" alt="Shot 47"> | Night: they have stopped by a stump, and sleep.                                          | –                          | Crickets, sleep. |
+| 2:14.2 | <img src="shots/48.jpg" width="162" alt="Shot 48"> | In to the box as the tail burns down, to black.                                          | –                          | –                |
 
 ## NINE
 
@@ -136,7 +135,7 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 | 2:21.5 | <img src="shots/50.jpg" width="162" alt="Shot 50"> | One eye opens.                                                                                  | Voltkit: What number?                     | –                                            |
 | 2:24.0 | <img src="shots/51.jpg" width="162" alt="Shot 51"> | Down to the box: 9.                                                                             | –                                         | –                                            |
 | 2:25.5 | <img src="shots/52.jpg" width="162" alt="Shot 52"> | Closer, two at once: Voltkit holds up his own paws, clean.                                      | Voltkit: Not me!                          | A glint. His head shakes: two quick swishes. |
-| 2:26.5 | <img src="shots/53.jpg" width="162" alt="Shot 53"> | Pyranda’s, close on his heels.                                                                  | Pyranda: Not me!                          | A nervous rattle.                            |
+| 2:26.5 | <img src="shots/53.jpg" width="162" alt="Shot 53"> | Pyranda’s, after a look at the first.                                                           | Pyranda: Not me!                          | A nervous rattle.                            |
 | 2:28.0 | <img src="shots/54.jpg" width="162" alt="Shot 54"> | The picture goes over to Mossloth, a beat late: six clean paws.                                 | Mossloth: …Not me.                        | One slow wooden creak, last.                 |
 | 2:30.1 | <img src="shots/55.jpg" width="162" alt="Shot 55"> | The tail sinks, the flame shrinks. Pyranda reads the 9, then looks up.                          | Pyranda: It’s counting down.              | –                                            |
 
@@ -144,7 +143,7 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 
 | Time   | 9:16 shot                                          | Action                                                        | Words                  | Music / sound               |
 | ------ | -------------------------------------------------- | ------------------------------------------------------------- | ---------------------- | --------------------------- |
-| 2:35.4 | <img src="shots/56.jpg" width="162" alt="Shot 56"> | Slowly back through the trees.                                | –                      | Birds.                      |
+| 2:35.4 | <img src="shots/56.jpg" width="162" alt="Shot 56"> | Slowly back through the trees; a cloud’s shade comes over.    | –                      | Birds.                      |
 | 2:40.0 | <img src="shots/57.jpg" width="162" alt="Shot 57"> | Birds and boughs stop dead. Ink soaks a branch; an eye opens. | –                      | Faint air, one breath, ink. |
 | 2:41.2 | <img src="shots/58.jpg" width="162" alt="Shot 58"> | One arm slides along the branch; seven more follow.           | –                      | Arms.                       |
 | 2:43.9 | <img src="shots/59.jpg" width="162" alt="Shot 59"> | It looks at the box.                                          | –                      | –                           |
