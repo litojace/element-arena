@@ -90,12 +90,7 @@ export const players = {
   "players.rivals.beaten": "{name}: you {record}, beaten",
   "players.rivals.open": "{name}: you {record}, beat them for {coins} coins",
 
-  "players.avatar": "Avatar",
-  "players.avatar.note":
-    "The real you, whatever fighter you play · saved instantly",
-  "players.avatar.style": "Avatar style",
-  "players.avatar.style.soft-3d": "Soft 3D",
-  "players.avatar.style.anime-2d": "Anime 2D",
+  "players.avatar.tap": "Tap one, wear it. Everyone sees it.",
   "players.avatar.style.expressions": "Expressions",
   "players.avatar.style.comic": "Comic",
   "players.avatar.on": "Avatar on. Everyone sees it now.",

@@ -53,12 +53,12 @@ export default defineConfig({
           const url = req.url ?? "";
           if (url.startsWith("/api/avatar/of/")) {
             res.statusCode = 302;
-            res.setHeader("Location", "/assets/avatars/ea-avatar-001.webp");
+            res.setHeader("Location", "/assets/avatars/ea-avatar-053.webp");
             return res.end();
           }
           if (url.startsWith("/api/avatar-photo/")) {
             res.statusCode = 302;
-            res.setHeader("Location", "/assets/avatars/ea-avatar-014.webp");
+            res.setHeader("Location", "/assets/avatars/ea-avatar-066.webp");
             return res.end();
           }
           next();

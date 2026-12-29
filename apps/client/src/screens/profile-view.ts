@@ -144,12 +144,10 @@ export interface ProfileView {
   tab: ProfileTab;
   /** The Mastery tab's fighter whose road is open. */
   masteryOpen: CharacterId | null;
-  /** The avatar library's style shown. */
-  avatarStyle: AvatarStyle;
   /** The avatar being saved, while the server answers. */
   avatarBusy: string | null;
-  /** The last avatar answer. */
-  avatarStatus: string;
+  /** The last avatar answer, said where you tapped. */
+  avatarStatus: { at: AvatarStyle | "photo"; text: string } | null;
 }
 export type ProfileTab =
   "overview" | "matches" | "avatar" | "titles" | "mastery" | "trophies";
@@ -173,9 +171,8 @@ export const profileView = (): ProfileView => ({
   deleteMessage: "",
   tab: "overview",
   masteryOpen: null,
-  avatarStyle: "soft-3d",
   avatarBusy: null,
-  avatarStatus: "",
+  avatarStatus: null,
 });
 
 /**
@@ -428,7 +425,6 @@ function main(d: ProfileData, view: ProfileView) {
   if (!d.progress && d.progressProblem)
     return `${tiles(d)}${emptyState(t("players.records.problem"), d.progressProblem, button(t("players.retry"), { icon: "again", size: "s", attrs: { "data-profile-retry": true } }))}${deleteRow(d, view)}`;
   const titles = `${section(t("players.titles.title"), t("players.titles.note"), "pf-titles-h")}${titleChips(d, view)}`;
-  const avatars = `${section(t("players.avatar"), t("players.avatar.note"), "pf-avatar-h")}${avatarPicker(d, view)}`;
   const trophy = `${section(t("players.trophies"), t("players.trophies.note"), "pf-trophy-h")}${trophies(d)}${achievements(d)}`;
   const who = `<p class="ui-note pf-who">${esc(d.role)}${d.email ? ` · ${esc(d.email)}` : ""}</p>`;
   const overview = `${tiles(d)}${d.guest ? saveAccount(view) : ""}${nameRow(d, view)}`;
@@ -444,7 +440,7 @@ function main(d: ProfileData, view: ProfileView) {
     // Who you are and Delete account share one line.
     overview: `${overview}${summaries(d)}${rivalsMarkup(d.progress)}<div class="pf-account">${who}${deleteRow(d, view)}</div>`,
     matches,
-    avatar: avatars,
+    avatar: avatarPicker(d, view),
     titles,
     mastery: masteryTab(masteryData(d, view)),
     trophies: trophy,

@@ -118,17 +118,20 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   const focusOn = (selector: string) =>
     root().querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
 
+  const failure = (error: unknown) =>
+    error instanceof Error ? error.message : t("players.failed");
+
   async function wearAvatar(id: string) {
     if (view.avatarBusy !== null) return;
+    const at = AVATAR_BY_ID.get(id)!.style;
     view.avatarBusy = id;
-    view.avatarStatus = "";
+    view.avatarStatus = null;
     render();
     try {
       await hooks.avatar(id);
-      view.avatarStatus = t("players.avatar.on");
+      view.avatarStatus = { at, text: t("players.avatar.on") };
     } catch (error) {
-      view.avatarStatus =
-        error instanceof Error ? error.message : t("players.failed");
+      view.avatarStatus = { at, text: failure(error) };
     }
     view.avatarBusy = null;
     render();
@@ -137,14 +140,13 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   async function wearPhoto(file: File) {
     if (view.avatarBusy !== null) return;
     view.avatarBusy = "photo";
-    view.avatarStatus = t("players.photo.making");
+    view.avatarStatus = { at: "photo", text: t("players.photo.making") };
     render();
     try {
       await hooks.photo(file);
-      view.avatarStatus = t("players.photo.on");
+      view.avatarStatus = { at: "photo", text: t("players.photo.on") };
     } catch (error) {
-      view.avatarStatus =
-        error instanceof Error ? error.message : t("players.failed");
+      view.avatarStatus = { at: "photo", text: failure(error) };
     }
     view.avatarBusy = null;
     render();
@@ -311,15 +313,12 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     } else if (d.masteryPage) {
       panel.close();
       hooks.fighterPage?.(d.masteryPage as CharacterId);
-    } else if (d.profileAvatarStyle) {
-      view.avatarStyle = d.profileAvatarStyle as ProfileView["avatarStyle"];
-      view.avatarStatus = "";
-      render();
     } else if (d.profileAvatarLocked) {
-      view.avatarStatus = friendAvatarLocked(
-        AVATAR_BY_ID.get(d.profileAvatarLocked)!,
-        hooks.data(),
-      );
+      const avatar = AVATAR_BY_ID.get(d.profileAvatarLocked)!;
+      view.avatarStatus = {
+        at: avatar.style,
+        text: friendAvatarLocked(avatar, hooks.data()),
+      };
       render();
     } else if (d.profileAvatar) void wearAvatar(d.profileAvatar);
     else if (d.profilePhoto !== undefined)

@@ -1,5 +1,9 @@
 # Avatar prompts: the next 52 library avatars
 
+> **Retired (29 Dec):** Soft 3D and Anime 2D, `ea-avatar-001` … `052`, are
+> out of the library ([hidden-picks.md](hidden-picks.md), "Avatars"). Their
+> prompts below, and their rows in the painting scripts, are history.
+
 > **Outcome (19 Nov):** the owner added 25 of the batch made from this page
 > to the library as a third style, Expressions (`ea-avatar-053` … `077`):
 > Set 2's 001 to 025 in order, with Set 1's front-facing Mystowl (032) as

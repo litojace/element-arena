@@ -82,11 +82,7 @@ const lines: Lines<typeof players> = {
   "players.rivals.beaten": "{name}: bạn {record}, đã hạ được",
   "players.rivals.open": "{name}: bạn {record}, thắng họ để nhận {coins} xu",
 
-  "players.avatar": "Avatar",
-  "players.avatar.note": "Đây là bạn, chơi tướng nào cũng vậy · tự lưu",
-  "players.avatar.style": "Kiểu avatar",
-  "players.avatar.style.soft-3d": "3D mềm",
-  "players.avatar.style.anime-2d": "Anime 2D",
+  "players.avatar.tap": "Chạm là đeo liền, ai cũng thấy.",
   "players.avatar.style.expressions": "Biểu cảm",
   "players.avatar.style.comic": "Truyện tranh",
   "players.avatar.on": "Đã đổi avatar. Mọi người thấy liền nè.",

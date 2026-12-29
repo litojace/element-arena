@@ -53,6 +53,7 @@ import {
 } from "../../../packages/shared/src/daily-gifts.js";
 import {
   avatarSchema,
+  avatarUrl,
   isAvatar,
   photoIdOf,
   DEFAULT_AVATAR,
@@ -1063,7 +1064,7 @@ export function installAccountRoutes(
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
       if (!photo) {
         res.setHeader("Cache-Control", "public, max-age=300");
-        return res.redirect(302, `/assets/avatars/${DEFAULT_AVATAR}.webp`);
+        return res.redirect(302, avatarUrl(DEFAULT_AVATAR));
       }
       // Short: a picture an admin removes stops showing within minutes.
       res.setHeader("Cache-Control", "public, max-age=600");
@@ -1086,13 +1087,7 @@ export function installAccountRoutes(
       const avatar = id ? await provider.avatarOf?.(id) : null;
       res.setHeader("Cache-Control", "public, max-age=300");
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
-      const photo = photoIdOf(avatar);
-      res.redirect(
-        302,
-        photo
-          ? `/api/avatar-photo/${photo}`
-          : `/assets/avatars/${isAvatar(avatar) ? avatar : DEFAULT_AVATAR}.webp`,
-      );
+      res.redirect(302, avatarUrl(avatar));
     } catch (error) {
       next(error);
     }

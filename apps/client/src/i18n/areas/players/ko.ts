@@ -81,11 +81,7 @@ const lines: Lines<typeof players> = {
   "players.rivals.beaten": "{name}: 나 {record}, 설욕 완료",
   "players.rivals.open": "{name}: 나 {record}, 이기면 {coins}코인",
 
-  "players.avatar": "아바타",
-  "players.avatar.note": "어떤 캐릭터를 해도 나는 나 · 바로 저장",
-  "players.avatar.style": "아바타 스타일",
-  "players.avatar.style.soft-3d": "말랑 3D",
-  "players.avatar.style.anime-2d": "애니 2D",
+  "players.avatar.tap": "톡 누르면 바로 변신. 모두에게 보여요.",
   "players.avatar.style.expressions": "표정",
   "players.avatar.style.comic": "코믹",
   "players.avatar.on": "아바타 장착! 이제 다들 볼 수 있어요.",
