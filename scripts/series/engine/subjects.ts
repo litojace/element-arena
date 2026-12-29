@@ -32,7 +32,7 @@ export interface SubjectSeen extends MarksSeen {
 /** What is there to be read, or looks at us: no app may write over it. */
 export const isRead = (name: Subject) =>
   name !== "the box" && name !== NEAR_EAR && !name.endsWith("feet");
-/** As big as a mark is, in the picture's own points. */
+/** As big as a mark is, in the picture's own points, unless told. */
 const DOT = 2.5;
 
 const grid = (xs: readonly number[], ys: readonly number[]): Point[] =>
@@ -55,10 +55,10 @@ const BOX_SPOTS: Record<(typeof ON_BOX)[number], readonly Point[]> = {
 
 /** Whatever a mark is made with: the studio, or its pen on another sheet. */
 export type Marking = Pick<Studio, "c"> &
-  Partial<Pick<Studio, "subjects" | "marksOnly">>;
+  Partial<Pick<Studio, "subjects" | "marksOnly" | "markSize">>;
 /** Marks those spots, given where the pen is, if somebody looks just now. */
 function mark(
-  { c, subjects, marksOnly }: Marking,
+  { c, subjects, marksOnly, markSize = DOT }: Marking,
   name: Subject,
   at: readonly Point[],
 ) {
@@ -70,7 +70,7 @@ function mark(
   c.fillStyle = MARK_INK;
   for (const { x, y } of spots) {
     c.beginPath();
-    c.arc(x, y, DOT, 0, 7);
+    c.arc(x, y, markSize, 0, 7);
     c.fill();
   }
   c.restore();

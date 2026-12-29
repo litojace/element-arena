@@ -144,6 +144,8 @@ export async function createStudio(
     subjects: undefined as MarkedSubject[] | undefined,
     /** And only this one of them, if it says one. */
     marksOnly: undefined as Subject | undefined,
+    /** How big a mark is, if not as ever: bigger on a sheet that is shown small. */
+    markSize: undefined as number | undefined,
     /** What burns at the tails' tips in this frame, for check-lights.mts. */
     tips: [] as MarkedTip[],
     /** What this frame's place put down, from back to front, of those whose

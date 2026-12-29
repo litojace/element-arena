@@ -16,6 +16,10 @@ export interface SubjectSeen {
   /** How far down the frame the lowest that shows is. */
   low: number;
 }
+/** As big as a mark is on a figure's sheet: far away, a smaller one would go. */
+const MARK_SIZE = 7;
+/** So many of its own spots each covers itself, always: a brow under a flame. */
+const COVERS_ITSELF: Partial<Record<Subject, number>> = { cindrake: 5 };
 /** So much more of the marks' color than without them, whatever the light. */
 const MARKED = 14;
 /** Fewer points than this are no spot, but an edge that has moved. */
@@ -61,9 +65,11 @@ export async function openSubjects(fonts: FontUrls, number: number) {
       seen: SubjectSeen[] = [];
     for (const name of names) {
       studio.subjects = [];
+      studio.markSize = MARK_SIZE;
       studio.marksOnly = name;
       const marked = await pixels(frame(t).url),
-        of = Math.max(0, ...studio.subjects.map(({ spots }) => spots.length)),
+        made = studio.subjects.map(({ spots }) => spots.length),
+        of = Math.max(0, ...made) - (COVERS_ITSELF[name] ?? 0),
         spots = spotsIn(plain, marked);
       studio.subjects = studio.marksOnly = undefined;
       seen.push({ name, of, shows: spots.length, low: Math.max(0, ...spots) });
