@@ -338,7 +338,7 @@ const small: Motion = {
 };
 /** (Slowly nearer, until it has stopped chewing.) */
 const wayTooMany: Motion = {
-  nears: 0.12,
+  nears: 0.09,
   who: (m) => ({
     cindrake: {
       act: chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake"))),

@@ -3,7 +3,7 @@
  * night. A bed plays on over a cut, dips a little under a voice, and holds its
  * breath round a knock.
  */
-import type { SceneScript, Sound } from "../engine/scene";
+import type { SceneScript, Sound, Stretch } from "../engine/scene";
 import { fromDb, samples } from "./dsp";
 import { makeSound } from "./foley";
 import { dipsUnder, eachGain, lowerAt, type Dip, type Talk } from "./give-way";
@@ -38,7 +38,16 @@ export type Bed = keyof typeof BEDS;
 export const isBed = (kind: string): kind is Bed => kind in BEDS;
 
 /** The hush before a knock, and after it. */
-export const HUSH = { before: 1.1, after: 0.9 } as const;
+const HUSH = { before: 1.1, after: 0.9 } as const;
+/** From when to when everything behind the picture holds its breath: round
+ *  each knock. */
+export const hushesOf = (sounds: readonly Sound[]): Stretch[] =>
+  sounds
+    .filter((s) => s.kind.endsWith("-knock"))
+    .map(({ at, quietFor = HUSH.after }) => ({
+      from: at - HUSH.before,
+      to: at + quietFor,
+    }));
 
 const dipsOf = (
   kind: Bed,
@@ -46,13 +55,7 @@ const dipsOf = (
   lines: readonly Talk[],
 ): Dip[] => [
   ...dipsUnder(lines, BEDS[kind].under),
-  ...script.sounds
-    .filter((s) => s.kind.endsWith("-knock"))
-    .map(({ at }) => ({
-      from: at - HUSH.before,
-      to: at + HUSH.after,
-      db: BEDS[kind].hush,
-    })),
+  ...hushesOf(script.sounds).map((it) => ({ ...it, db: BEDS[kind].hush })),
 ];
 
 /** One bed from its start to its end, over the cuts between. */

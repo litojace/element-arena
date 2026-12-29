@@ -122,7 +122,7 @@ export const BUTTER = [
   }),
   posed(54, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.25, 12800, { feet: 1560, x: 470 }),
+    lens: seenAt(-0.25, 11000, { feet: 1500, x: 425 }),
     who: [cindrake(54)],
   }),
   posed(55, {

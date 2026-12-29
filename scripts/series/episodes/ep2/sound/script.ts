@@ -20,7 +20,7 @@ import {
   type Music,
 } from "../plan/sounds";
 import { timedShots } from "../plan/timed";
-import { BEHIND, MADE_OF, NOT_MADE_YET, type Part } from "./made-of";
+import { BEHIND, MADE_OF, type Part } from "./made-of";
 
 const SHOTS = timedShots();
 const startOf = (shot: number) => SHOTS[shot - 1].at,
@@ -49,13 +49,11 @@ const partsOf = <T>(all: Readonly<Record<string, T>>, what: string): T => {
 const inShots = Object.entries(SOUNDS)
   .filter(([shot]) => Number(shot) !== LAST_SHOT)
   .flatMap(([shot, sounds]) =>
-    sounds
-      .filter(([what]) => !NOT_MADE_YET.includes(what))
-      .flatMap(([what, from, to, level]) =>
-        partsOf(MADE_OF, what).map((part) =>
-          madeOf(part, startOf(Number(shot)) + from, to - from, level),
-        ),
+    sounds.flatMap(([what, from, to, level]) =>
+      partsOf(MADE_OF, what).map((part) =>
+        madeOf(part, startOf(Number(shot)) + from, to - from, level),
       ),
+    ),
   );
 const behind = AMBIENCE.flatMap(({ what, from, to, level }) =>
   partsOf(BEHIND, what).flatMap(({ falls = [], ...part }) => {

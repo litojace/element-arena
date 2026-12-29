@@ -18,18 +18,30 @@ function fire(seconds: number) {
     );
   });
 }
-/** Three quick rubs of a wing, a rest, again. */
+/** Three of them, each with its own voice and its own pace. They fall silent
+ *  one after another: so long before the end. */
+const CRICKETS = [
+  { hz: 4150, bar: 0.86, loud: 0.018, silent: 0 },
+  { hz: 3780, bar: 1.13, loud: 0.013, silent: 0.6 },
+  { hz: 4490, bar: 0.97, loud: 0.01, silent: 1.2 },
+] as const;
+/** Three quick rubs of a wing. */
+const RUB_S = 0.07,
+  RUBS_S = 3 * RUB_S;
+/** Each: its rubs, a rest, again. */
 const crickets = (seconds: number) =>
-  sound(seconds, (t) => {
-    const bar = t % 0.86,
-      rub = bar < 0.21 ? Math.sin((Math.PI * bar) / 0.07) ** 2 : 0;
-    return (
-      Math.sin(2 * Math.PI * 4150 * t) *
-      rub *
-      0.022 *
-      envelope(t, seconds, 0.6, 0.6)
-    );
-  });
+  sound(seconds, (t) =>
+    CRICKETS.reduce((sum, { hz, bar, loud, silent }) => {
+      const now = t % bar,
+        // (None breaks off in the middle of its rubs.)
+        isOver = t - now + RUBS_S > seconds - silent;
+      if (isOver || now > RUBS_S) return sum;
+      const rub = Math.sin((Math.PI * now) / RUB_S) ** 2;
+      return (
+        sum + Math.sin(2 * Math.PI * hz * t) * rub * loud * Math.min(1, t / 0.6)
+      );
+    }, 0),
+  );
 /** Breaths in and out: `every` seconds, `deep` the pitch of the air. */
 const breaths = (seconds: number, every: number, deep: number, seed: number) =>
   breeze(seconds, deep, 1.3, seed, (t) => {

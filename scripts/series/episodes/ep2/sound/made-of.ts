@@ -153,11 +153,8 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "scritch: chalk on wood, very close": one("chalk-down"),
   "scritch: chalk on wood, the second stroke": one("chalk-round"),
   "the eye opens: one wet click": one("eye-opens"),
+  "the eye's string slides down": one("eye-string"),
 };
-/** Episode 1's session makes these for the whole series: not heard before they
- *  are there. */
-export const NOT_MADE_YET: readonly string[] = ["the eye's string slides down"];
-
 /** What goes on over the cuts. `falls`: from when in its seconds it is so much
  *  of what it was (the lamps of shot 57). */
 export interface Behind extends Part {

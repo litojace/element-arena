@@ -7,7 +7,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Episode } from "../engine/episode";
 import type { MusicCue, Sound, Stretch } from "../engine/scene";
 import { takeOf, type Line } from "../engine/speech";
-import { HUSH, isBed } from "./beds";
+import { hushesOf, isBed } from "./beds";
 import { SPOKEN_DB } from "./beside-voice";
 import { RATE, toDb } from "./dsp";
 import { makeSound } from "./foley";
@@ -84,6 +84,8 @@ function musicIn(cue: MusicCue, shot: Stretch) {
   else says.push("goes on");
   if (cue.holds && startsIn(cue.holds.from, shot))
     says.push(`holds its breath ${span(cue.holds)}`);
+  if (cue.climbs && startsIn(cue.climbs.from, shot))
+    says.push(`its highest voice climbs a half step ${span(cue.climbs)}`);
   const last = cue.stops ? cue.to : cue.from + playMusic(cue).lastNote;
   if (startsIn(last - 1e-6, shot))
     says.push(
@@ -97,13 +99,10 @@ function musicIn(cue: MusicCue, shot: Stretch) {
 function silences(episode: Episode, freezes: Stretch) {
   const { sounds } = episode.script;
   return [
-    ...sounds
-      .filter((it) => it.kind.endsWith("-knock"))
-      .map(({ at }) => ({
-        from: at - HUSH.before,
-        to: at + HUSH.after,
-        why: "round the knock: no music, what is behind it holds its breath",
-      })),
+    ...hushesOf(sounds).map((it) => ({
+      ...it,
+      why: "round the knock: no music, what is behind it holds its breath",
+    })),
     { ...freezes, why: "nothing at all: the picture has stopped" },
   ];
 }

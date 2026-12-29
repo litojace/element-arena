@@ -199,6 +199,8 @@ export const AT_THE_DOOR: SceneScript = {
     { kind: "rain", at: AT_DOOR.toLatch, for: 2.3, loud: 0.9 },
     { kind: "rain", at: 3.55, for: AT_DOOR.seconds - 3.55, loud: 1.25 },
     { kind: "wind", at: 1.3, for: 7 },
+    // Nobody is there; until somebody springs up.
+    { kind: "thin-note", at: 1.4, for: AT_DOOR.together - 0.1 - 1.4 },
     ...AT_DOOR.gusts.map(([from, to]) => ({
       kind: "door-rattle",
       at: from,

@@ -99,6 +99,8 @@ export interface Time {
   stops: boolean;
   /** Where it holds its breath, in its own seconds. */
   holds?: Stretch;
+  /** And where its highest voice climbs, in the same. */
+  climbs?: Stretch;
 }
 /** The last of the four notes, in seconds from the first. */
 export const lastAt = (pace: number) => KNOCK_RHYTHM[3] * pace;
