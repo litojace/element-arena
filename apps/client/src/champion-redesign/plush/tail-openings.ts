@@ -9,7 +9,15 @@ import { inTheAir, line, smooth, type Pt } from "../kit";
 
 /** Looks with no cloth where the tail grows: fur runs on into fur. */
 export const BARE: Readonly<Record<string, readonly string[]>> = {
-  voltkit: ["birthstone", "midnight", "peach-fizz", "mint-static", "wayfarer"],
+  voltkit: [
+    "birthstone",
+    "midnight",
+    "peach-fizz",
+    "mint-static",
+    "wayfarer",
+    "rainy-day",
+    "goldmend",
+  ],
   pyranda: [
     "birthstone",
     "snowy",
@@ -17,8 +25,16 @@ export const BARE: Readonly<Record<string, readonly string[]>> = {
     "plum",
     "wayfarer",
     "chestnut-grove",
+    "rainy-day",
   ],
-  coilemur: ["birthstone", "sifaka", "copper-wire", "blackout", "wayfarer"],
+  coilemur: [
+    "birthstone",
+    "sifaka",
+    "copper-wire",
+    "blackout",
+    "wayfarer",
+    "hon-viet",
+  ],
   auralynx: [
     "birthstone",
     "snowshoe",
@@ -26,6 +42,7 @@ export const BARE: Readonly<Record<string, readonly string[]>> = {
     "twilight",
     "wayfarer",
     "wa-no-kokoro",
+    "hon-viet",
   ],
   tidefin: ["birthstone", "bubblegum", "abyss", "sandbar", "koi-pond"],
 };

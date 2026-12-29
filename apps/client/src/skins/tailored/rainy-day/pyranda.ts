@@ -1,6 +1,8 @@
+import type { Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Kit, TailoredCostume } from "../types";
 import { foldedSleeves } from "../folded-sleeves";
+import { withTailRoom } from "../tail-room";
 import { rainDrops } from "../props/chestnut-touches";
 import { toggle } from "./props/closures";
 import { coatSleeve } from "./props/coat-sleeves";
@@ -26,7 +28,17 @@ const TOGGLES: Record<RedesignView, readonly number[]> = {
   left: [154.6],
   up: [],
 };
-const coat = (k: Kit, dir: RedesignView) =>
+/** Its back vent, open round the tail. */
+const VENT: readonly Pt[] = [
+  [79, 168],
+  [84, 159],
+  [92, 155],
+  [101, 152.6],
+  [109, 154.2],
+  [114.4, 158.6],
+  [118.4, 168],
+];
+const duffle = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {
     cut: COAT,
     cloth: RED,
@@ -36,7 +48,16 @@ const coat = (k: Kit, dir: RedesignView) =>
       at: TOGGLES[dir],
       size: 0.86,
     },
-  }) + hoodDown(k, dir, RED, YELLOW);
+  });
+const coat = (k: Kit, dir: RedesignView) =>
+  (dir === "up"
+    ? withTailRoom(k, duffle(k, dir), {
+        shape: COAT.shape.front,
+        edge: VENT,
+        cloth: RED,
+        turned: RED,
+      })
+    : duffle(k, dir)) + hoodDown(k, dir, RED, YELLOW);
 
 /**
  * Pyranda "Rubber Ducky": a red duffle coat with yellow toggles, and a rubber

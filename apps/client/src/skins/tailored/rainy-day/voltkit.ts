@@ -1,6 +1,8 @@
+import type { Pt } from "../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { sleevesHanging } from "./props/coat-sleeves";
+import { withTailRoom } from "../tail-room";
 import type { Kit, TailoredCostume } from "../types";
 import { toggle } from "./props/closures";
 import { coatCut, raincoat } from "./props/raincoat";
@@ -27,14 +29,34 @@ const HAT: Souwester = {
   top: 34,
   brim: { out: 9, front: 7, behind: 22 },
 };
-const slicker = (k: Kit, dir: RedesignView) =>
+/** Its back vent, open round the tail. */
+const VENT: readonly Pt[] = [
+  [79, 163],
+  [81.6, 147],
+  [89, 140.4],
+  [99.4, 138.2],
+  [109, 141.8],
+  [114, 149.5],
+  [117.2, 164],
+];
+const coat = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {
     cut: COAT,
     cloth: YELLOW,
     ink: INK,
     edge: BLUE,
     closed: { drawn: toggle(CREAM, BLUE.base), at: [133, 145] },
-  }) + roundCollar(k, dir, BLUE);
+  });
+const slicker = (k: Kit, dir: RedesignView) =>
+  (dir === "up"
+    ? withTailRoom(k, coat(k, dir), {
+        shape: COAT.shape.front,
+        edge: VENT,
+        cloth: YELLOW,
+        turned: BLUE,
+        wide: 2.5,
+      })
+    : coat(k, dir)) + roundCollar(k, dir, BLUE);
 
 /**
  * Voltkit "Puddle Jumper": a short yellow slicker with a blue collar and two

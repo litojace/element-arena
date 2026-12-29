@@ -47,6 +47,35 @@ export const pleatedRobe = (
   );
 };
 
+/**
+ * The same silk hung from the waist over the root of a tail, for the tail's own
+ * layer: it covers where the tail grows, which comes out from under its edge.
+ */
+const APRON = "M85 133.6Q100 137.4 115 133.6L121.6 158.6L101 169L80.6 158.6Z";
+export const silkOverTail = (k: Kit, silk: Fabric, motif: string) =>
+  k.form(
+    APRON,
+    clothFill(k, "apron", silk, [80, 134, 122, 162]),
+    [-8, 9]
+      .map((x, i) =>
+        fold(
+          k,
+          `ap${i}`,
+          [
+            [100 + x * 0.8, 134],
+            [100 + x, 150],
+            [100 + x * 1.2, 166],
+          ],
+          6,
+          silk,
+          { depth: 0.55 },
+        ),
+      )
+      .join("") +
+      group(motif, "translate(100.6 149) scale(.86)") +
+      goldLine(APRON, 3),
+  );
+
 /** The panel of silk down the front and the back, bound in gold. */
 const PANEL = {
   down: "M85 112H115L118.6 158L100 167L81.4 158Z",

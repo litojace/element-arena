@@ -5,6 +5,7 @@ import { crossedFront } from "../../crossed-front";
 import { drape, type Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
 import { fading, fold, headShade, seam, stitches } from "../../folds";
+import { withTailRoom } from "../../tail-room";
 import type { Kit } from "../../types";
 import { BAND, BLUE, INK, PIPING, SHADE, THREAD } from "./cloth";
 import { hemClouds } from "./clouds";
@@ -178,7 +179,7 @@ const twill = (on: Drape, { deep }: Fabric) =>
     return line(smooth(on.down(u, 148, 166, 3), false), deep, 0.5, 0.16);
   }).join("");
 
-export const jacket = (k: Kit, dir: RedesignView) => {
+const whole = (k: Kit, dir: RedesignView) => {
   const view = dir === "left" ? "side" : "front",
     cut = CUT[view],
     on = ROUND[view];
@@ -210,3 +211,23 @@ export const jacket = (k: Kit, dir: RedesignView) => {
         shade: SHADE,
       });
 };
+
+/** Its back below the belt, open round the tail. */
+const VENT: readonly Pt[] = [
+  [81.4, 172],
+  [85, 161.4],
+  [90.4, 158],
+  [99, 157],
+  [106.4, 158.6],
+  [111.4, 162.6],
+  [114.6, 172],
+];
+export const jacket = (k: Kit, dir: RedesignView) =>
+  dir === "up"
+    ? withTailRoom(k, whole(k, dir), {
+        shape: CUT.front,
+        edge: VENT,
+        cloth: BLUE,
+        turned: { base: BLUE.base, light: THREAD },
+      })
+    : whole(k, dir);

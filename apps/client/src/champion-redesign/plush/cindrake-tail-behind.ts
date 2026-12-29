@@ -118,6 +118,7 @@ const BARE: ReadonlySet<string> = new Set([
   "ashen",
   "coral",
   "lime-flame",
+  "hon-viet",
 ]);
 
 interface Tones {

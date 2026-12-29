@@ -220,6 +220,36 @@ const tasset = (
       line(skirt.level(foot - 1.4, from, to), BRONZE.lit, 1.7),
   );
 };
+/**
+ * Behind, one broad plate hangs from the coat over the root of the tail, on the
+ * tail's own layer: the tail comes out from under it.
+ */
+const OVER_TAIL = drape([
+  [138, 82, 120, 2.6],
+  [166, 79, 123, 3.4],
+]);
+export const plateOverTail = (k: Kit) => {
+  const [top, foot] = [138.6, 164.6],
+    edge = OVER_TAIL.band(top, foot);
+  return (
+    k.form(
+      edge,
+      metal(k, "overTail", 80, 122),
+      lacedScales(OVER_TAIL, top + 1.6, 8, 3) +
+        bronzeEdge(edge, 3.2) +
+        line(OVER_TAIL.level(foot - 1.4), BRONZE.lit, 1.7),
+    ) +
+    [-0.5, 0.5]
+      .map((u) => {
+        const { x, y } = OVER_TAIL.spot(u, top);
+        return (
+          line(`M${x} ${y - 3}V${y + 3}`, INK, 4.6) +
+          line(`M${x} ${y - 3}V${y + 3}`, LACE, 2.8)
+        );
+      })
+      .join("")
+  );
+};
 const gown = (k: Kit, dir: RedesignView, { gown, skirt }: ArmorCut) =>
   k.form(
     gown,

@@ -1,4 +1,4 @@
-import { line, type Pt } from "../../../../champion-redesign/kit";
+import { line, mirrored, type Pt } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold, hem } from "../../folds";
 import { fromBehindToo, paired } from "../../pair";
@@ -6,7 +6,7 @@ import type { Kit, Piece, TailoredLayer, TailorView } from "../../types";
 import { fringe, type Fringe } from "../../vestment/feathers";
 import { goldCollar, heartOf } from "../../vestment/mantle";
 import { goldLine } from "../../vestment/porcelain";
-import { pleatedRobe, silkPanel } from "../../vestment/robe";
+import { pleatedRobe, silkOverTail, silkPanel } from "../../vestment/robe";
 import { stone } from "../../vestment/stone";
 import { cloud, IVORY, STORM_SILK, WARE } from "./ware";
 
@@ -22,6 +22,12 @@ export const robe =
   (k: Kit) =>
     pleatedRobe(k, dir, IVORY, WARE.glaze) +
     silkPanel(k, dir, STORM_SILK, cloud(CREST[stage - 1]!, "#d9f6ff"));
+
+/** Behind, on its tail (which is drawn turned round there), a fall of the same silk over the root of its tail. */
+export const overTail = (k: Kit) =>
+  mirrored(
+    silkOverTail(k, STORM_SILK, cloud("translate(0 1) scale(.9)", "#d9f6ff")),
+  );
 
 /** The collar, its stone on the chest. */
 export const collar =
