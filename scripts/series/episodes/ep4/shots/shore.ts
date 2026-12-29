@@ -31,6 +31,8 @@ export const SHORE: readonly LakeShot[] = [
             turned: EARS_LOW,
             tail: TAILS.stiff,
             hugs: bag.front,
+            // (Drawn once, over the bag.)
+            without: ["armR"],
             before: [armOver("armR")],
           },
           arms: [

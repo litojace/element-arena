@@ -30,7 +30,7 @@ export const PINES: readonly (Spot & { tall: number; seed: number })[] = [
   { x: -5.6, y: -3.1, tall: 5.8, seed: 41 },
 ];
 export const REEDS: readonly (Spot & { seed: number; size: number })[] = [
-  { x: 3.3, y: -2.2, seed: 3, size: 1 },
+  { x: 3.8, y: -2.2, seed: 3, size: 1 },
   { x: 4.4, y: -2.9, seed: 8, size: 1.15 },
   { x: 5.05, y: -2.3, seed: 15, size: 0.85 },
 ];

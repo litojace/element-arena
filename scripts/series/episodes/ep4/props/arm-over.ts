@@ -12,6 +12,7 @@ export const armOver =
     const pose = p.arms?.find(({ arm }) => arm === part);
     if (!pose) throw new Error(`${p.id}: no ${part} to lay over what it holds`);
     const arm = bendArm(studio, p, pose);
+    const sleeve = studio.figures.lookOf(p.id)?.sleeve;
     c.save();
     if (from !== undefined) {
       c.beginPath();
@@ -19,7 +20,7 @@ export const armOver =
       c.clip();
     }
     arms.draw(c, arm, {
-      ...{ at: arm.at, lean: arm.lean, lies: "across", bare: true },
+      ...{ at: arm.at, lean: arm.lean, lies: "across", bare: !sleeve, sleeve },
     });
     c.restore();
   };

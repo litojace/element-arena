@@ -1,6 +1,10 @@
 /** The lake drawn: sky, far shore, what is under the ice, what the ice
  *  mirrors, the ice itself, and what stands on it, in that order. */
-import { css, hex } from "../../../../../apps/client/src/lobby-dens/paint-kit";
+import {
+  type RGB,
+  css,
+  hex,
+} from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { FRAME } from "../../../engine/camera";
 import type { createLighting } from "../../../engine/light";
 import { newCanvas } from "../../../engine/paint";
@@ -82,7 +86,11 @@ function partsSeen({ eye, focal, middle }: Lens): Part[] {
 const DEEP = "#0c2236",
   SKY_ON_ICE = 0.5;
 /** What the ice gives back of what stands on it, and how soft. */
-const MIRROR = { strength: 0.8, soft: 1.4 } as const;
+const MIRROR = {
+  near: { strength: 0.8, soft: 1.4 },
+  // The mountains: a dim, soft shape, never an edge in the ice.
+  far: { strength: 0.4, soft: 26 },
+} as const;
 const lies = ({ corners }: Surface) =>
   corners.every(({ up }) => up === corners[0].up);
 
@@ -108,7 +116,7 @@ export function createLake(hour: Hour) {
   function drawUnderIce(
     c: Pen,
     lens: Lens,
-    seen: readonly Piece[],
+    seen: Record<keyof typeof MIRROR, readonly Piece[]>,
     lit: RoomLight,
     { under, overMirror, mirrors = 1 }: OnTheLake,
   ) {
@@ -123,18 +131,21 @@ export function createLake(hour: Hour) {
     c.fillStyle = sky;
     c.fillRect(0, top, FRAME.width, FRAME.height);
     under?.(c, lens, lit);
-    mirror.c.clearRect(0, 0, FRAME.width, FRAME.height);
-    surfaces.lay(
-      mirror.c,
-      lens,
-      seen.filter((it) => !lies(it)).map(mirrored),
-      mirroredLight(lit),
-    );
-    c.save();
-    c.globalAlpha = MIRROR.strength * mirrors;
-    c.filter = `blur(${MIRROR.soft}px)`;
-    c.drawImage(mirror.canvas, 0, 0);
-    c.restore();
+    for (const row of ["far", "near"] as const) {
+      const { strength, soft } = MIRROR[row];
+      mirror.c.clearRect(0, 0, FRAME.width, FRAME.height);
+      surfaces.lay(
+        mirror.c,
+        lens,
+        seen[row].filter((it) => !lies(it)).map(mirrored),
+        mirroredLight(lit),
+      );
+      c.save();
+      c.globalAlpha = strength * mirrors;
+      c.filter = `blur(${soft}px)`;
+      c.drawImage(mirror.canvas, 0, 0);
+      c.restore();
+    }
     overMirror?.(c, lens, lit);
   }
   return {
@@ -164,7 +175,7 @@ export function createLake(hour: Hour) {
       c.beginPath();
       c.rect(0, lens.middle.y, FRAME.width, FRAME.height * 4);
       c.clip();
-      drawUnderIce(c, lens, [...far, ...things], lit, shown);
+      drawUnderIce(c, lens, { far, near: things }, lit, shown);
       surfaces.lay(c, lens, [...groundFor(lens), ...flatThings(art)], lit);
       drawFloorHaze(c, lens, fog);
       c.restore();
