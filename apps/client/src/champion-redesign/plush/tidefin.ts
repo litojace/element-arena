@@ -24,7 +24,7 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { castHandsWithWeapon } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { drawnBehind, type TailBehind } from "./tail-behind";
-import { openingOf } from "./tail-openings";
+import { coversRoot } from "./open-backs";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -35,7 +35,7 @@ const BLUSH = "#ff86ab";
 const SHELL = "#ffdfae";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
-  opening: openingOf("tidefin", skin, p.accent),
+  covered: coversRoot("tidefin", skin),
   p,
   fur: furOf(p, 0.3),
   belly: mixHex(p.light, "#ffffff", 0.35),
@@ -267,7 +267,7 @@ export const TIDEFIN_BEHIND: TailBehind = {
   ],
 };
 /** Out of a costume: slim where it leaves the cloth, the blade over it or not. */
-export const TIDEFIN_THROUGH_CLOTH: TailBehind = {
+export const TIDEFIN_UNDER_CLOTH: TailBehind = {
   outer: [
     [97.3, 158.6],
     [102.4, 162.4],
@@ -300,12 +300,12 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
     back
       ? drawnBehind(
           k,
-          t.opening ? TIDEFIN_THROUGH_CLOTH : TIDEFIN_BEHIND,
+          t.covered ? TIDEFIN_UNDER_CLOTH : TIDEFIN_BEHIND,
           {
             fur: t.fur.mid,
             ink: t.fur.ink,
             dark: t.p.dark,
-            opening: t.opening,
+            covered: t.covered,
           },
           (shape) =>
             flat(shape, coat(0)) +

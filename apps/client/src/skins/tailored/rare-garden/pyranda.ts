@@ -65,7 +65,7 @@ const waistcoat = (k: Kit, dir: RedesignView) => {
  * row of small chestnuts for buttons, and half a chestnut's husk for a cap.
  */
 export const PYRANDA: TailoredCostume = {
-  overTail: { hem: [152, 157], longer: 10 },
+  overTail: { hem: [152, 157], longer: 10, rides: 6 },
   earThrough: true,
   dress: ({ dir }) => ({
     body: { over: (k) => waistcoat(k, dir) },

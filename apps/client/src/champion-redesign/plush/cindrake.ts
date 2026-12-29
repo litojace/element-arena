@@ -19,7 +19,7 @@ import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
 import { tailBehind } from "./cindrake-tail-behind";
-import { openingOf } from "./tail-openings";
+import { coversRoot } from "./open-backs";
 import { armIn, wristOf, type RestingArm } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
@@ -315,7 +315,7 @@ const tail = (k: Kit, t: Tones, back: boolean, skin: string | null) => {
   const { x, y } = wickAt();
   return (
     (back
-      ? tailBehind(k, t, openingOf("cindrake", skin, t.p.accent) !== null)
+      ? tailBehind(k, t, coversRoot("cindrake", skin))
       : k.form(
           ribbon(CINDRAKE_TAIL),
           k.linear(

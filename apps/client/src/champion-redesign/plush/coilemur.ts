@@ -39,7 +39,7 @@ import {
 } from "./soft";
 import { ownArms } from "./own-arms";
 import { grownBehind, roundedBehind } from "./tail-behind";
-import { openingOf } from "./tail-openings";
+import { coversRoot } from "./open-backs";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING } from "./limb-motion";
@@ -67,7 +67,7 @@ function tonesOf({ palette: p, replaced, skin }: RedesignContext) {
     ink: p.dark,
   };
   return {
-    opening: openingOf("coilemur", skin, p.accent),
+    covered: coversRoot("coilemur", skin),
     p,
     fur,
     /** A skin's headwear takes the ear magnet's place, and the tuft's. */
@@ -216,7 +216,7 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
       ? grownBehind(
           k,
           COILEMUR_TAIL_BEHIND,
-          { fur: t.steel, ink: t.fur.ink, dark: t.p.dark, opening: t.opening },
+          { fur: t.steel, ink: t.fur.ink, dark: t.p.dark, covered: t.covered },
           () => copper + roundedBehind(COILEMUR_TAIL_BEHIND, half, t.p.dark),
           13,
         )

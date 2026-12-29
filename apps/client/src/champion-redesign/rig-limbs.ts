@@ -250,6 +250,30 @@ const SEWN_SWING = 0.07;
 export function sewOn(scarf: Pick<Limb, "rotation">) {
   scarf.rotation = SEWN_SWING * Math.tanh(scarf.rotation / SEWN_SWING);
 }
+/** How far a flap over a tail's root is nudged (radians), and how late. */
+const FLAP_SWING = 0.045;
+const FLAP_LAG = 0.16;
+/** What it hangs from, under its layer's pivot (rig pixels): the belt. */
+const FLAP_HINGE = 12;
+/**
+ * The flap a costume hangs over the root of a tail: the tail nudges it a few
+ * degrees as it swings under it, and a moment later. It never turns with the
+ * tail. `was`: its turn in the last frame; the new one comes back.
+ */
+export function nudgeFlap(
+  flap: Pick<Limb, "x" | "rotation"> & { y: number },
+  tail: Pick<Limb, "rotation">,
+  was: number,
+  /** Seconds since then; none, and it hangs still. */
+  dt: number,
+) {
+  const asked = FLAP_SWING * Math.tanh((tail.rotation * 0.35) / FLAP_SWING),
+    turn = dt > 0 ? was + (asked - was) * (1 - Math.exp(-dt / FLAP_LAG)) : was;
+  flap.rotation += turn;
+  flap.x += FLAP_HINGE * Math.sin(turn);
+  flap.y += FLAP_HINGE * (1 - Math.cos(turn));
+  return turn;
+}
 /**
  * Side on, a shell hangs off the back of who wears it. Alone on the court
  * (Shell Up) it stands where its wearer stood, on the same foot.

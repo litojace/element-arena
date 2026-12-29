@@ -12,7 +12,7 @@ import { ARM_POSES } from "./arm-poses";
 import { armIn, wristOf } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { grownBehind, roundedBehind } from "./tail-behind";
-import { openingOf } from "./tail-openings";
+import { coversRoot } from "./open-backs";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
@@ -24,7 +24,7 @@ import { raisedArms } from "./raised-arm";
 const BLUSH = "#ff93bd";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
-  opening: openingOf("auralynx", skin, p.accent),
+  covered: coversRoot("auralynx", skin),
   p,
   fur: furOf(p, 0.34),
   white: mixHex(p.light, "#ffffff", 0.5),
@@ -269,7 +269,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
   return grownBehind(
     k,
     AURALYNX_TAIL_BEHIND,
-    { fur: t.fur.mid, ink: t.fur.ink, dark: t.p.dark, opening: t.opening },
+    { fur: t.fur.mid, ink: t.fur.ink, dark: t.p.dark, covered: t.covered },
     (shape) =>
       flat(shape, shade) +
       roundedBehind(AURALYNX_TAIL_BEHIND, 7.6, t.p.dark) +

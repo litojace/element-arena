@@ -19,15 +19,17 @@ import {
 } from "../../apps/client/src/champion-redesign/plush/tail-behind";
 import {
   TIDEFIN_BEHIND,
-  TIDEFIN_THROUGH_CLOTH,
+  TIDEFIN_UNDER_CLOTH,
 } from "../../apps/client/src/champion-redesign/plush/tidefin";
 import type { Porcelain } from "../../apps/client/src/skins/tailored/vestment/porcelain";
 import { ringsBehind } from "../../apps/client/src/skins/tailored/vestment/rings";
 import {
-  BARE,
-  openingOf,
-  TRIMS,
-} from "../../apps/client/src/champion-redesign/plush/tail-openings";
+  coversRoot,
+  OPEN_BACKS,
+} from "../../apps/client/src/champion-redesign/plush/open-backs";
+import { isHung } from "../../apps/client/src/skins/tailored/over-tail/hung";
+import { pulledPath } from "../../apps/client/src/skins/tailored/over-tail/warp";
+import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import {
   VOLTKIT_TAIL,
   VOLTKIT_TAIL_BEHIND,
@@ -67,51 +69,70 @@ describe("a tail seen from behind", () => {
   });
 });
 
-describe("the opening a tail comes out of", () => {
-  it("names only costumes that exist", () => {
-    const named = [
-      ...Object.entries(BARE).flatMap(([id, looks]) =>
-        looks.map((l) => `${id}-${l}`),
-      ),
-      ...Object.entries(TRIMS).flatMap(([id, looks]) =>
-        Object.keys(looks).map((l) => `${id}-${l}`),
-      ),
-    ];
-    expect(named.filter((id) => !skins.includes(id))).toEqual([]);
-  });
-  it.each(Object.keys(BARE))("%s: in cloth, never on bare fur", (id) => {
-    const accent = "#123456";
-    expect(openingOf(id, null, accent)).toBeNull();
-    const own = skins.filter((skin) => skin.startsWith(`${id}-`));
-    expect(own.length).toBeGreaterThan(0);
-    for (const skin of own) {
-      const look = skin.slice(id.length + 1),
-        trim = openingOf(id, skin, accent);
-      if (BARE[id]!.includes(look)) expect(trim, skin).toBeNull();
-      else {
-        expect(trim, skin).toBe(TRIMS[id]?.[look] ?? accent);
-        const drawn = (dir: "up" | "down") =>
-          creatureSvg(id as "voltkit", dir, undefined, undefined, "normal", {
-            skin,
-            stage: 1,
-          });
-        if (TRIMS[id]?.[look]) expect(drawn("up"), skin).toContain(trim!);
+describe("what lies over a tail's root", () => {
+  // The owner, 28 Dec: no hole and no ring. The tail is drawn whole under
+  // clothes, so a costume that says neither would show its cut root.
+  it.each(Object.keys(OPEN_BACKS))(
+    "%s: every costume covers the root or leaves the back open",
+    (id) => {
+      const own = skins.filter((skin) => skin.startsWith(`${id}-`));
+      expect(coversRoot(id, null)).toBe(false);
+      expect(own.length).toBeGreaterThan(0);
+      expect(
+        own.filter(
+          (skin) => coversRoot(id, skin) !== !!tailoredFor(skin)?.overTail,
+        ),
+      ).toEqual([]);
+      for (const look of OPEN_BACKS[id]!)
+        expect(own).toContain(`${id}-${look}`);
+    },
+  );
+  it.each(skins.filter((skin) => tailoredFor(skin)?.overTail))(
+    "%s: is drawn at every stage, from behind only",
+    (skin) => {
+      const id = skin.split("-")[0] as "voltkit";
+      for (const stage of [1, 2, 3] as const) {
+        const seen = (dir: "up" | "down" | "left") =>
+          creatureSvg(id, dir, undefined, undefined, "normal", { skin, stage });
+        expect(seen("up")).not.toMatch(/NaN|undefined/);
+        expect(isHung(seen("down") + seen("left"))).toBe(false);
       }
+    },
+  );
+});
+
+describe("cloth pulled over a tail", () => {
+  /** Every point of a path of curves. */
+  const points = (d: string) =>
+    [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map(
+      ([, x, y]) => [Number(x), Number(y)] as const,
+    );
+  it("goes down by what is asked, and not sideways", () => {
+    const down = points(pulledPath("M10 20L12 20", () => 5));
+    expect(down.length).toBeGreaterThan(1);
+    for (const [x, y] of down) {
+      expect(y).toBeCloseTo(25);
+      expect(x).toBeGreaterThanOrEqual(10);
+      expect(x).toBeLessThanOrEqual(12);
     }
+  });
+  it("keeps a round arc round", () => {
+    const ends = points(pulledPath("M0 10A10 10 0 0 1 10 0", () => 0));
+    expect(ends[0]).toEqual([0, 10]);
+    expect(ends.at(-1)![0]).toBeCloseTo(10);
+    expect(ends.at(-1)![1]).toBeCloseTo(0);
   });
 });
 
 describe("Tidefin's root", () => {
   // The LEAD, 28 Dec: with no blade over it the wide root lay on the clothes.
-  it("is slim where it leaves a costume", () => {
+  it("is slim under a costume", () => {
     const root = (tail: TailBehind) => {
       const [far, near] = [tail.outer[0]!, tail.inner.at(-1)!];
       return Math.hypot(far[0] - near[0], far[1] - near[1]);
     };
-    expect(root(TIDEFIN_THROUGH_CLOTH)).toBeLessThan(
-      root(TIDEFIN_BEHIND) * 0.5,
-    );
-    expect(TIDEFIN_THROUGH_CLOTH.stays).toBe(TIDEFIN_BEHIND.stays);
+    expect(root(TIDEFIN_UNDER_CLOTH)).toBeLessThan(root(TIDEFIN_BEHIND) * 0.5);
+    expect(TIDEFIN_UNDER_CLOTH.stays).toBe(TIDEFIN_BEHIND.stays);
   });
 });
 

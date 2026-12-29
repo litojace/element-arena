@@ -17,12 +17,17 @@ export function offerTailored(skin: string, costume: TailoredCostume) {
 }
 /** Every skin with a tailored costume. */
 export const tailoredSkins = () => [...known.keys()];
+/** Whether it hangs a flap over the root of a tail, on the shoulders' layer. */
+const hangsFlap = ({ overTail }: TailoredCostume) => {
+  const way = typeof overTail === "function" ? overTail(1) : overTail;
+  return !!way && "flap" in way;
+};
 /** Whether any tailored costume a champion can wear lies on its shoulders. */
 export const dressesShoulders = (champion: CharacterId) =>
   !!redesignOf(champion) &&
   [...known].some(
-    ([skin, { onShoulders, overTail }]) =>
-      (onShoulders || (overTail && "flap" in overTail)) &&
+    ([skin, costume]) =>
+      (costume.onShoulders || hangsFlap(costume)) &&
       skin.startsWith(`${champion}-`),
   );
 /** For a review: draws a skin as it was before, or as the game does again. */

@@ -1,7 +1,8 @@
 # Clothes for champions with a tail
 
 How a garment is cut where a tail grows, seen from behind. Written for the six
-samples of 28 Dec 2026; the owner has not chosen yet, so nothing here is final.
+samples of 28 Dec 2026, which the owner approved that night ("Duyệt mẫu lưng áo
+nha"); every costume of the seven champions follows them.
 
 ## What was wrong with the ring
 
@@ -58,9 +59,21 @@ Every other costume: [tails-table.md](tails-table.md).
 
 ## How it is drawn
 
-`clothOverTail` (`apps/client/src/skins/tailored/tail-room.ts`). The garment
-stays whole on the body's layer. The tail's layer leaves out what the cloth
-covers and draws the edge that rides on it. So the edge moves with the tail, and
-when the tail swings there is always whole cloth behind it. The iron plate and
-the silk hang on the layer over the tail (`shoulder`, last from behind), so they
-stay with the body while the tail swings under them.
+A costume says how it takes the tail in its `overTail`
+(`apps/client/src/skins/tailored/over-tail/`); it holds from behind only.
+
+- **Hem** (`index.ts`): `hem` is where the garment's own hem hangs, at the sides
+  and in the middle, `longer` how much the back is let down. The cloth itself is
+  bent to it (`warp.ts`), so prints, trims and seams follow. The garment stays
+  whole on the body's layer; the tail's layer leaves out what the cloth covers
+  and carries the edge that rides on it. When the tail swings there is always
+  whole cloth behind that edge.
+- **Flap** (`flap.ts`): a piece on the layer over the tail (`shoulder`), so it
+  stays with the body while the tail swings under it. The tail nudges it a few
+  degrees, a moment late (`nudgeFlap`, `champion-redesign/rig-limbs.ts`), where it
+  has that layer to itself; one that shares it with a collar or a cape hangs
+  still. It is there on Low and with Reduce motion too, where it hangs still.
+- **None**: the four or five commons, and costumes that end above the root. They
+  are listed in `champion-redesign/plush/open-backs.ts`, and
+  `tests/unit/tails-behind.test.ts` fails when a costume is on that list and also
+  says `overTail`, or on neither.

@@ -11,6 +11,7 @@ import {
 import { sampled } from "../folds";
 import type { Kit, Piece, TailoredLayer, TailoredLayers } from "../types";
 import { cutWhole } from "./cut-whole";
+import { hung } from "./hung";
 import { pulledPiece, type Pull } from "./warp";
 
 /**
@@ -202,7 +203,7 @@ export function layOverTail(
   const laid: TailoredLayers =
     "flap" in way
       ? {
-          shoulder: { over: way.flap },
+          shoulder: { over: worn.shoulder ? way.flap : hung(way.flap) },
           ...(way.clear && { tail: { keep: way.clear } }),
         }
       : hemOverTail(id, way, worn[way.on ?? "body"] ?? {});

@@ -1,11 +1,11 @@
 # Every costume of the seven champions, and how it takes the tail
 
-A plan, not yet approved: only the six samples are drawn. The rules are in
+Drawn on 29 Dec 2026, after the owner approved the six samples. The rules are in
 [tails-and-clothes.md](tails-and-clothes.md). Read from each costume seen from
 behind on 29 Dec 2026.
 
 - **Hem:** the garment runs whole over the root and its hem rides on the tail
-  (`clothOverTail`), cut a little longer behind where that is needed.
+  (`overTail`), cut a little longer behind where that is needed.
 - **Flap:** a piece that hangs from the body on the layer over the tail, for
   close suits, armor, and costumes with a sash or a bow behind.
 - **None:** nothing covers the root today, and the fur runs on as on the default.
@@ -27,7 +27,7 @@ No costume gets a slit, a ring or a hole.
 | Game Club Ace (`neon-campus`)     | Epic      | Hem  | The hoodie, its ribbed hem lower                  | Hoodies are worn long and loose                           |
 | Space Ranger (`stars-stripes`)    | Legendary | Flap | The life pack's lower pad                         | The pack hangs there already                              |
 | Thunder Riff (`starlight-idol`)   | Epic      | Hem  | The leather jacket's back, longer                 | A tour jacket with a dropped back                         |
-| Puddle Jumper (`rainy-day`)       | Rare      | Hem  | DONE (sample)                                     | Half belt and box pleat                                   |
+| Puddle Jumper (`rainy-day`)       | Rare      | Hem  | As the sample                                     | Half belt and box pleat                                   |
 | Lightning Lap (`grand-prix`)      | Epic      | Flap | A racing suit's seat panel in yellow              | One-piece suit: a sewn panel, not a hem                   |
 | Storm Charioteer (`sun-dynasty`)  | Legendary | Flap | The kilt's pleated apron, behind                  | The kilt's own fall of linen                              |
 | Raiju (`wa-no-kokoro`)            | Legendary | Hem  | The happi coat, its fret border whole             | The border is the main line                               |
@@ -39,7 +39,7 @@ No costume gets a slit, a ring or a hole.
 | Neon Arcade (`neon-arcade`)       | Epic      | Hem  | The hoodie's hem and its neon line                | The line glows unbroken                                   |
 | Arc Unit (`arc-unit`)             | Epic      | Flap | A plastic plate under the pack                    | Hard parts hang, they don't drape                         |
 | Storm Revenant (`stormcrown`)     | Mythical  | Flap | The dark iron skirt's rear plate                  | Same work as Cindrake's plate, in its own iron            |
-| Thunderglaze (`goldmend`)         | Mythical  | Flap | DONE (sample)                                     | The silk with its cloud                                   |
+| Thunderglaze (`goldmend`)         | Mythical  | Flap | As the sample                                     | The silk with its cloud                                   |
 
 No costume, only colors, so nothing to do: Amethyst, Midnight, Peach Fizz, Mint Static.
 
@@ -58,7 +58,7 @@ No costume, only colors, so nothing to do: Amethyst, Midnight, Peach Fizz, Mint 
 | Bake Club Chef (`neon-campus`)       | Epic      | Flap | The apron's bow ends                   | An apron ties behind with long strings     |
 | Ace Pitcher (`stars-stripes`)        | Legendary | Hem  | The baseball shirt's tail              | Worn out of the trousers                   |
 | Chestnut MC (`starlight-idol`)       | Epic      | Hem  | The oversized tee                      | Its star stays whole                       |
-| Rubber Ducky (`rainy-day`)           | Rare      | Hem  | DONE (sample)                          | Box pleat under the toggle                 |
+| Rubber Ducky (`rainy-day`)           | Rare      | Hem  | As the sample                          | Box pleat under the toggle                 |
 | Pit Crew Chief (`grand-prix`)        | Epic      | Hem  | The crew shirt, longer                 | Its board stays on the belt                |
 | Spice Healer (`sun-dynasty`)         | Legendary | Hem  | The robe with its gold band            | Full length in life                        |
 | Taiyaki (`wa-no-kokoro`)             | Legendary | Hem  | The kimono coat, whole                 | The crossed cords are the main shape       |
@@ -84,7 +84,7 @@ No costume, only colors, so nothing to do: Aquamarine, Snowy, Cinnamon, Plum.
 | Cable Runner (`abyssal-expedition`) | Epic      | Flap | A rubber tail flap                     | As Voltkit's                             |
 | Flux Runner (`nova-vanguard`)       | Legendary | Flap | A pad between the two braces           | The braces lead the eye to it            |
 | Rigging Runner (`sky-pirates`)      | Legendary | Flap | The sash's end                         | A striped shirt is tucked in: no hem     |
-| Nghệ Nhân Đàn Bầu (`hon-viet`)      | Legendary | Hem  | DONE (sample)                          | Seam, medallions and sash whole          |
+| Nghệ Nhân Đàn Bầu (`hon-viet`)      | Legendary | Hem  | As the sample                          | Seam, medallions and sash whole          |
 | Magnetail (`hero-squad`)            | Epic      | Flap | A pointed panel in black and red       | A close suit has no hem                  |
 | Robotics Whiz (`neon-campus`)       | Epic      | Flap | The overalls' back panel               | Overalls have a seat panel in life       |
 | Rodeo Rider (`stars-stripes`)       | Legendary | Flap | The fringe of the vest, longer         | Fringe parts round a tail by itself      |
@@ -115,7 +115,7 @@ No costume, only colors, so nothing to do: Peridot, Sifaka, Copper Wire, Blackou
 | Cryo Naut (`abyssal-expedition`)   | Epic      | Hem  | The coat below the white belt            | The belt stays whole                             |
 | Prism Sentinel (`nova-vanguard`)   | Legendary | Hem  | The cape with its crystal                | Already longest behind                           |
 | Prism Navigator (`sky-pirates`)    | Legendary | Hem  | The coat with its gold star              | As Voltkit's coat                                |
-| Võ Sư Vovinam (`hon-viet`)         | Legendary | Hem  | DONE (sample)                            | Clouds and stitches whole                        |
+| Võ Sư Vovinam (`hon-viet`)         | Legendary | Hem  | As the sample                            | Clouds and stitches whole                        |
 | Prism Fist (`hero-squad`)          | Epic      | Hem  | The fighter's jacket under its pink belt | Same cut as the sample                           |
 | Council President (`neon-campus`)  | Epic      | Hem  | The blazer, no vent                      | A closed back is calmer                          |
 | Jazz Cat (`stars-stripes`)         | Legendary | Hem  | The waistcoat, back longer               | Its buckle stays the detail                      |
@@ -177,7 +177,7 @@ No costume, only colors, so nothing to do: Citrine, Bubblegum, Abyss, Sandbar.
 | Thermal Vent (`abyssal-expedition`) | Epic      | Flap | A quilted tail flap bound in ember             | As Voltkit's                        |
 | Solar Forger (`nova-vanguard`)      | Legendary | Flap | A smith's leather apron, stitched in brass     | A forge has one                     |
 | Cinder Buccaneer (`sky-pirates`)    | Legendary | Hem  | The brown coat                                 | As Voltkit's coat                   |
-| Thánh Gióng (`hon-viet`)            | Legendary | Flap | DONE (sample)                                  | The plate with the drum's star      |
+| Thánh Gióng (`hon-viet`)            | Legendary | Flap | As the sample                                  | The plate with the drum's star      |
 | Blaze Breaker (`hero-squad`)        | Epic      | Hem  | The fire coat, its amber band whole            | It is a coat after all              |
 | Lab Prodigy (`neon-campus`)         | Epic      | Hem  | The lab coat, no vent                          | Long and white in life              |
 | Hot-Rod Racer (`stars-stripes`)     | Legendary | Hem  | The flame shirt, longer                        | Its flames rise from the hem        |
