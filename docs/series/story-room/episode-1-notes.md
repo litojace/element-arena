@@ -124,3 +124,12 @@ Together **4.3 s shorter**. Five of the eight lie between 1:14 and 1:33: that is
 "Cool, cool." the stars and the grin come back. Then the joke has a beginning and an end, and the eyes no longer go shut, open, shut.
 
 **Right as they are:** the quiet before each knock, "…Wind doesn't knock." (1.0), Mossloth's late "…Not me." (1.2), the silence before "It's counting down.".
+
+## What they see and hear (December 29)
+
+Looked through cut 8d with the new rule ([script-rules.md](script-rules.md), "What does it see, hear and believe now?"). **One real hole:**
+
+- **2:37.8 to 2:43 (8d), the ink over the three.** It gets dark over them, a drop falls as loud as a voice, arms uncurl with a pop, and all three go on looking at us. **Mend:** on the drop, Pyranda's nearer ear turns
+  back toward the sound and stays there, its eyes go to that side and no further; Voltkit's tail bead dims; Mossloth's eyes stay on the box. They feel it and don't dare to look round. No new line, no new time.
+
+All else holds: at the door's knock everybody stops; Pyranda, rolled up, has one eye on the box when it answers; Mossloth not looking at the flying box is the joke.

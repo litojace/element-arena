@@ -80,3 +80,17 @@ the figure is out of the picture for a while. Whoever listens looks at the thing
 **Voltkit's star eyes are its signature.** No feeling takes them out; it plays with lids, brows, mouth and ears. **One exception** (the owner, December 29): when Voltkit
 **has no answer**, the stars go out in sight, three dots come up one by one over its head, and when it recovers the dots pop and the stars are back. Never one
 without the other, never by accident, at most once an episode. Episode 1: 0:44. Episode 2: shot 9, before "...Yes." Episode 3: nowhere.
+
+## What does it see, hear and believe now?
+
+The owner's rule (December 29, 2026, PT), after episode 2's chase. **For every figure in every shot, also those that say nothing and those at the back:** what does it see, what does it hear, what
+does it believe? And does the picture show why it reacts, or why it doesn't?
+
+1. **Nobody who is there ignores** a loud noise, a blast, a light going out, a friend's shout, something flying past. The least is an ear, an eye, a stop. Smaller for whoever is slow or used to it, but never nothing.
+2. **Who doesn't react has a reason one can see:** its back is turned and the thing is without a sound; its eyes are shut; it sleeps (and an ear twitches); it takes it for something else.
+3. **What a figure believes wrongly has to be said or shown on screen,** at the latest when it first acts on it. If only the script knows, it is a hole.
+4. **Whose place, whose thing it is reacts first and most:** the cook to the kitchen, the messenger to the box.
+5. **What only the viewers may see** happens behind the figures, softly, or where they can't look. When it makes a loud sound, they hear it too, or the sound is not of their world (music, a deep note) and not a drop or a step.
+6. The timing script's line at each cut carries it: "hears ..., looks at ...".
+
+Cheapest mend first: a look, an ear, a turn of the head. A new line only when a belief can't be drawn.

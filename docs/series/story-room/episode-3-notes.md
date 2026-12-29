@@ -168,3 +168,13 @@ of the punchlines: they are cut off.** Everything together makes 173.6 s into ab
 **Who pays,** all pauses without a reason: 5 −0.3 (after "follow us?"; the drip stays), 14 −0.2, 20 −0.2, 27 −0.2, 30 −0.2 (before the first "Ow!"), 55 −0.2, 11 −0.1. With 58 and 59: −1.7 s; the longer ones: +2.0 s.
 
 **Leave as they are:** 1.0 s before "...We did."; 1.1 before "...Nobody asked."; 1.65 before "Then you'll stay"; the cut right after "...Five minutes." (the cut is the joke).
+
+## What they see and hear (December 29)
+
+Looked through the cut `9f1a5e270` with the new rule ([script-rules.md](script-rules.md), "What does it see, hear and believe now?"). **Two real holes:**
+
+1. **60 and 62, must:** the three stand in the glass elevator, faces to us, laughing, while a black heap with a pink eye clings to the pipe a few steps away. They would see it. **Mend:** in 55 the cab has sunk past
+   the edge; so in 60 and 62 the shaft is **empty,** only the cable still runs. 61 shows them further down, on their way, and gives the 7. Nothing new to draw, something to leave out.
+2. **45, should:** the box has just knocked three times beside it, and Pyranda comes only for the chestnut. **Mend:** in its first 0.3 s it looks at the box, ears down; then at Coilemur; and scoots up all the same. That is braver too.
+
+35 (who stands beside Voltkit when the city goes dark) is already on the list above. All else holds: Coilemur doesn't look up at the pipe in 39 because it looks only at the box, and one sees it.

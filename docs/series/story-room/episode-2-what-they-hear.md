@@ -1,0 +1,55 @@
+# Episode 2: what everybody hears and believes in the chase
+
+By the council, December 29, 2026 (PT), after two questions of the owner's: Voltkit shouts three times, doesn't Cindrake hear it? And its kitchen blows up, why doesn't it care?
+
+**The answer to both is one thing, and it was only in our heads: Cindrake believes there is butter in the box, and that the butter is angry.** So now it says so, twice, and each time the
+picture shows whom it looks at: the box. Whatever Voltkit shouts from then on, Cindrake hears it, and takes it for the butter.
+
+Times: [episode-2-timing.md](episode-2-timing.md). Everything not named here stays as in [the oven](episode-2-the-oven-again.md).
+
+## Two new shots, two new lines
+
+Both Cindrake's; no old line changes.
+
+| Shot    | After | Line                            | Mood                                                                                                                                   | Voice wanted                 |
+| ------- | ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **25b** | 25    | "That's what butter WOULD say!" | Very sure of itself, quick, stern, to the box; like a cook who has heard every excuse. Not shouted. Weight on WOULD, a snap at the end | 1.4 to 1.6 s, no pause in it |
+| **29b** | 29    | "VERY angry butter!"            | The "...Angry butter." of shot 23, grown: a breath of awe on VERY, then it makes up its mind; the last word already going to war       | 1.1 to 1.3 s                 |
+
+**25b · 1.95 s · camera A, near.** Voltkit has just shouted "That's NOT butter!" right behind it. Cindrake doesn't turn round: its eye goes to the **lid**. It answers the box, and raps the
+lid once with the spoon. One rap, at the end of the line: never two or four, those are the box's own.
+
+**29b · 2.2 s · camera A, low, on the floor before the bench.** A drift of flour. A small _fwp_, and Cindrake's flame stands on it; then its head comes up, white, two eyes. They go over
+its kitchen: white, everywhere. Then up to the box on the bench's edge. It has its culprit. (Voltkit, who did it, says nothing. We know.)
+
+It comes **after** 29, so the clue has its own time, and the prints aren't in the picture. And it gives the leap in 30 its reason: now it is war.
+
+## The chase, shot by shot
+
+| Shot   | What Cindrake sees, hears, believes                                                                                      | What the picture shows                                                          |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 22, 23 | The box knocks. It is angry butter                                                                                       | As now                                                                          |
+| 25     | Hears "That's NOT butter!" behind it                                                                                     | One ear, one eye: to the lid, not back                                          |
+| 25b    | The butter is lying                                                                                                      | New                                                                             |
+| 27     | The box catches on a joint: the butter digs in. It puts its head down behind the box, eyes shut, and so misses the spark | As now                                                                          |
+| 29b    | The butter has blown up its kitchen                                                                                      | New                                                                             |
+| 30     | War                                                                                                                      | Leaps up, pushes at once                                                        |
+| 31     | The butter pushes back, and shouts. With its head down it can't see Voltkit in front of the box                          | On "Stop the box!" one eye opens, scowls at the lid, shuts; the box goes faster |
+| 33     | It still shouts                                                                                                          | A snort of sparks at the lid, and the harder shove                              |
+| 36     | Nearly there: head down, eyes shut. The chestnut passes over its back                                                    | A warm light runs over its back; too late                                       |
+| 37     | The oven blows up, the spoon is gone                                                                                     | It looks at its empty paw, then up                                              |
+| 44     | "My OVEN! You guys…": now it sees guys                                                                                   | It looks at Voltkit, all white, for the first time since 24                     |
+| 47, 48 | "So... you didn't order a box?" It looks at the box                                                                      | Eyes to the box, one blink: oh. Then "I ordered butter."                        |
+
+## The others
+
+| Who      | Hole                                                                         | Mend                                                                                                      |
+| -------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Mossloth | 24 to 26: the box it leaned on is torn away behind it, and it sits as before | In 26 it rocks back a finger, and one eye opens wider                                                     |
+| Mossloth | 29: a sneeze as loud as a shot beside it                                     | Its two leaves blow flat and come up again; the moss and what sits in it stay still                       |
+| Voltkit  | 25b, 29b: hears itself taken for butter                                      | Nothing: it isn't in the picture. In 31 it no longer argues with Cindrake but calls Mossloth. That is why |
+| Pyranda  | 27 to 29: the flour burst                                                    | In 35 it is white, ears flat, and its first look is at the oven: it saw                                   |
+| Mossloth | 36: a burning nut over its head                                              | Its eyes start up after it, late, as always                                                               |
+| Mossloth | 6: the lamps go out behind them; only Pyranda looks                          | Voltkit walks ahead and sees nothing. Mossloth's eyes are nearly shut: it dozes as it walks               |
+
+The rest holds: whoever doesn't react has its back to it (46, 52: the ink behind Cindrake is without a sound), or can't be moved (Mossloth), and one sees it.
