@@ -42,6 +42,7 @@ row now (owner, 27 Dec: no pointed teeth on a boss, the cat aside), drawn by
 ## Its paintings
 
 The raid splash and avatars 023, 049 and 075, before and after, then in the
-game's own screens (`scripts/prismell-art/`):
+game's own screens. The avatars are still these (`scripts/prismell-art/`); the
+splash is a new poster now ([raid-boss-splash.md](../raid-boss-splash.md)):
 
 ![Before and after](prismell-paintings.webp)

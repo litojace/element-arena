@@ -452,3 +452,15 @@
   color: var(--tx-ok);
   font-weight: 700;
 }
+
+/* A raid trophy's boss and count lie on its poster, and some posters are
+   light (Snoozaku's clouds): cream words in 2 px of ink. The name cuts what
+   runs over, so it keeps room for its ink. */
+:root[data-ui="poster"] :is(.pf-trophy-name, .pf-trophy > b) {
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-halo);
+}
+:root[data-ui="poster"] .pf-trophy-name {
+  left: 4px;
+  padding: 2px;
+}
