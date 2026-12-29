@@ -95,7 +95,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.allOfUs": "Todos.",
   "story.finale.iWasWrong": "Me equivoqué.",
   "story.finale.halfRight":
-    "Tidelotl dijo que nuestros amistosos sacudían su mar. …Acertó a medias.",
+    "Crabalot dijo que nuestros amistosos sacudían su mar. …Acertó a medias.",
   "story.finale.everyEcho":
     "Vinieron los Ecos de todos nuestros amistosos. También oyen esa nota.",
   "story.finale.thisSide": "Aquí nadie apaga a nadie. Yo cubro este lado.",

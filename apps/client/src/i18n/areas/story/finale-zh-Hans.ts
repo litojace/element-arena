@@ -84,7 +84,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.allOfUs": "我们大家都错了。",
   "story.finale.iWasWrong": "我错了。",
   "story.finale.halfRight":
-    "Tidelotl说，是我们切磋把海晃起来的。……它说对了一半。",
+    "Crabalot说，是我们切磋把海晃起来的。……它说对了一半。",
   "story.finale.everyEcho": "我们切磋时晃出来的回响，全来了。它们也听见了。",
   "story.finale.thisSide": "谁也别想弄灭谁。这边交给我。",
   "story.finale.satDown": "……我的回响坐下了。它可从来不坐下的。",

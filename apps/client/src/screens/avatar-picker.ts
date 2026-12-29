@@ -11,6 +11,7 @@ import {
   photoIdOf,
   type Avatar,
 } from "../../../../packages/shared/src/avatars";
+import { shownBossWords } from "../../../../packages/shared/src/boss-shown-names";
 import { t, translated } from "../i18n";
 import { menuIcon } from "../menu-icons";
 import { avatarImage } from "../portraits";
@@ -42,7 +43,8 @@ function avatarTile(a: Avatar, d: ProfileData, view: ProfileView) {
   }
   const on = a.id === (d.avatar ?? DEFAULT_AVATAR);
   const busy = view.avatarBusy === a.id;
-  return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${esc(a.name)}" title="${esc(a.name)}" data-profile-avatar="${a.id}"${view.avatarBusy !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${avatarImage(a.id)}</button>`;
+  const name = esc(shownBossWords(a.name));
+  return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${name}" title="${name}" data-profile-avatar="${a.id}"${view.avatarBusy !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${avatarImage(a.id)}</button>`;
 }
 
 /**

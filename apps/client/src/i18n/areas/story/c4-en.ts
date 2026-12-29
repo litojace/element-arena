@@ -170,7 +170,7 @@ export const storyC4 = {
   "story.ch4.evening.thatNight":
     "That night, everyone shared what they'd heard. What's making the Hum go wrong?",
   "story.ch4.evening.notMountain": "Old Cragmuff said it wasn't the mountain.",
-  "story.ch4.evening.notSea": "Tidelotl said it wasn't the sea.",
+  "story.ch4.evening.notSea": "Crabalot said it wasn't the sea.",
   "story.ch4.evening.hidesBetter":
     "Inkpurr said it hides better than a hundred cats.",
   "story.ch4.evening.inMyMouth":

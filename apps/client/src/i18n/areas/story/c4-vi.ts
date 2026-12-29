@@ -156,7 +156,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.thatNight":
     "Đêm đó, cả nhóm kể lại những gì đã nghe. Cái gì làm Tiếng Ngân bị lệch?",
   "story.ch4.evening.notMountain": "Bác Cragmuff nói không phải tại ngọn núi.",
-  "story.ch4.evening.notSea": "Tidelotl nói không phải tại biển.",
+  "story.ch4.evening.notSea": "Crabalot nói không phải tại biển.",
   "story.ch4.evening.hidesBetter":
     "Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo.",
   "story.ch4.evening.inMyMouth":

@@ -89,7 +89,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.allOfUs": "우리 모두요.",
   "story.finale.iWasWrong": "제가 틀렸어요.",
   "story.finale.halfRight":
-    "Tidelotl은 우리 대련 때문에 바다가 흔들린댔죠. …반은 맞았네요.",
+    "Crabalot은 우리 대련 때문에 바다가 흔들린댔죠. …반은 맞았네요.",
   "story.finale.everyEcho":
     "우리가 대련하면서 흘린 에코가 다 왔어. 쟤들한테도 들리는 거야.",
   "story.finale.thisSide": "아무도 못 끄게 할 거예요. 이쪽은 제가 맡을게요.",

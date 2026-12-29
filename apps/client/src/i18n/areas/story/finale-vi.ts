@@ -95,7 +95,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.allOfUs": "Tất cả tụi mình.",
   "story.finale.iWasWrong": "Mình sai rồi.",
   "story.finale.halfRight":
-    "Tidelotl nói tại tụi mình giao lưu nên biển rung. …Đúng được một nửa.",
+    "Crabalot nói tại tụi mình giao lưu nên biển rung. …Đúng được một nửa.",
   "story.finale.everyEcho":
     "Echo từ mấy trận của tụi mình kéo tới hết rồi. Tụi nó cũng nghe thấy bé.",
   "story.finale.thisSide":
