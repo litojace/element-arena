@@ -1,3 +1,5 @@
+import { FALLING_TAIL } from "../../apps/client/src/boss-redesign/inkpurr-pot/drop";
+import { curve } from "../../apps/client/src/boss-redesign/solids/field";
 import { describe, expect, it } from "vitest";
 import {
   INK_SCALE,
@@ -24,6 +26,7 @@ import {
   pawAt,
   POSES,
 } from "../../apps/client/src/boss-redesign/inkpurr-pot/solids";
+import { MOON } from "../../apps/client/src/boss-redesign/inkpurr-pot/tail";
 import { shadowSide } from "../../apps/client/src/boss-redesign/inkpurr/shadow-side";
 import { vesselIn } from "../../apps/client/src/boss-redesign/inkpurr-pot/vessel";
 import page from "../../apps/client/src/boss-redesign/painted/inkpurr-pot.json";
@@ -108,6 +111,47 @@ describe("the cat in the ink pot", () => {
           expect(pot(x, y, z), `view ${view} at ${x}, ${y}`).toBeGreaterThan(
             r * 0.8,
           );
+  });
+
+  it("lets its drops fall: each has ink straight above it and clear air round it", () => {
+    // Nearer than this, two outlines run together.
+    const CLEAR = 9;
+    type Round = { x: number; y: number; r: number };
+    const air = (a: Round[], b: Round[]) =>
+      Math.min(
+        ...a.flatMap((p) =>
+          b.map((q) => Math.hypot(p.x - q.x, p.y - q.y) - p.r - q.r),
+        ),
+      );
+    for (let view = 0; view < 5; view++) {
+      const V = VIEWS[view],
+        { stream, moon, falling } = tailIn(view),
+        tail = curve(stream, 24).map((p) => ({ ...V.at(p), r: p.r })),
+        crescent = { ...V.at(moon), r: MOON.r },
+        // A drop is its round and its tip.
+        drops = falling.map(({ at, r }) => {
+          const { x, y } = V.at(at);
+          return [
+            { x, y, r },
+            { x, y: y - r * (1 + FALLING_TAIL), r: 0 },
+          ];
+        });
+      drops.forEach((drop, i) => {
+        const [round] = drop,
+          over = [...tail, crescent].filter(
+            (p) => p.y < round.y && Math.abs(p.x - round.x) < p.r,
+          );
+        expect(over, `view ${view}: nothing to fall from`).not.toEqual([]);
+        for (const [near, what] of [
+          [tail, "the tail"],
+          ...drops.slice(i + 1).map((d) => [d, "a drop"] as const),
+        ] as const)
+          expect(
+            air(drop, near),
+            `view ${view}, drop ${i}: too near ${what}`,
+          ).toBeGreaterThan(CLEAR);
+      });
+    }
   });
 
   it("wears its lid between its ears, and shuts its pot with it", () => {

@@ -64,9 +64,25 @@ shows Inkpurr.
   screen of an 844 × 390 phone.
 - `pot-mouths.webp`: its mouths with the long fangs it had and with the small ones now.
 
+## The drops by his tail fall
+
+Pictures, before and after: [falling-drops.webp](falling-drops.webp).
+
+- The three loose drops by his tail hung tip down, as if they rose (owner,
+  29 Dec). They fall now: round below, tip above, two on one line under the
+  moon and one under the tail's outer bend (`FALLING` in
+  `inkpurr-pot/solids.ts`).
+- Each keeps clear air to the tail and to the other drops: nearer, two
+  outlines run together, with a half see-through sliver between them.
+  `tests/unit/inkpurr-pot.test.ts` holds both, in all five views.
+- His avatars leave the falling drops out (`drained` in
+  `scripts/avatar-art/paint.py`): the raised tail turns almost 50 degrees
+  there, and they would fall sideways.
+
 ## His shadow's side, and cells on a comic's canvas
 
-Pictures, before and after: [raid-shadow.webp](raid-shadow.webp).
+Pictures, before and after: [raid-shadow.webp](raid-shadow.webp) (taken
+before the drops by his tail were turned to fall).
 
 - **The raid's cast shadow** is one picture, painted once with the tail on its
   left and turned to where the lantern throws it. When it falls toward us it
