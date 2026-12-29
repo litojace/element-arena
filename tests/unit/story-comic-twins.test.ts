@@ -11,8 +11,10 @@ import {
 import {
   glowParts,
   ribbonLine,
+  tiedEnds,
 } from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
 import { gatheredAt } from "../../apps/client/src/story/comic/cast/storm-ribbon-stroke";
+import { hemEnd } from "../../apps/client/src/story/comic/cast/storm-twins-pose";
 import { TWIN_MOODS } from "../../apps/client/src/story/comic/cast/storm-twins-rig";
 import { RIBBON_COLORS } from "../../apps/client/src/story/keepers/storm-twins-fx";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
@@ -142,19 +144,16 @@ const panels = COMICS.flatMap((comic) =>
 );
 
 describe("where a comic's panels lay the ribbon", () => {
-  // Its length follows the panel's height, how far apart the twins stand its
-  // width: without a width of its own it stopped in mid-air beside them.
-  it("reaches both twins at every panel shape", () => {
+  // Where its ends are on the real drawings: tests/visual/
+  // story-comic-ribbon.spec.ts.
+  it("ties it to both twins, but alone in a split panel", () => {
     let held = 0;
     for (const { panel, where } of panels) {
-      const cast = (who: string) =>
-        panel.actors.find((a) => a.who === who && !a.layer);
-      const ribbon = cast("ribbon")?.spot;
+      const cast = (who: string) => panel.actors.find((a) => a.who === who);
+      const ribbon = cast("ribbon");
       if (!ribbon) continue;
-      expect(ribbon.width, `${where}: its spot's width`).toBeDefined();
-      const half = ribbon.width! / 2;
-      const fizz = cast("fizz");
-      const crackle = cast("crackle");
+      const { x, width } = ribbon.spot;
+      expect(width, `${where}: its spot's width`).toBeDefined();
       const bars =
         panel.props?.filter(
           (p) => "picture" in p && p.picture === "split-gutter",
@@ -163,28 +162,45 @@ describe("where a comic's panels lay the ribbon", () => {
         // Alone in a split panel's last part: from under the gutter's bar,
         // never past it, out through the frame.
         const gutter = Math.max(...bars.map((p) => p.spot.x));
-        expect(Math.abs(ribbon.x - half - gutter), where).toBeLessThan(0.7);
-        expect(ribbon.x + half, where).toBeGreaterThan(100);
+        expect(Math.abs(x - width! / 2 - gutter), where).toBeLessThan(0.7);
+        expect(x + width! / 2, where).toBeGreaterThan(100);
         continue;
       }
       held++;
-      // From one's middle to the other's, less how far each one's arm
-      // reaches: its curl is out beside its bell, as far as it is big.
-      for (const [twin, side] of [
-        [fizz!, 1],
-        [crackle!, -1],
-      ] as const) {
-        expect(twin.grips, `${where}: ${twin.who} holds on`).toBe(side);
-        expect(ribbon.x - side * half, `${where}: ${twin.who}`).toBeCloseTo(
-          twin.spot.x,
-          1,
-        );
-        const share = (ribbon.inset ?? 0) / twin.spot.height;
-        expect(share, `${where}: ${twin.who}'s curl`).toBeGreaterThan(0.29);
-        expect(share, `${where}: ${twin.who}'s curl`).toBeLessThan(0.41);
-      }
+      expect(ribbon.tied, `${where}: tied`).toBeDefined();
+      expect(x - width! / 2, where).toBeCloseTo(cast("fizz")!.spot.x, 1);
+      expect(x + width! / 2, where).toBeCloseTo(cast("crackle")!.spot.x, 1);
     }
     expect(held).toBeGreaterThan(3);
+  });
+
+  // They bob and sway: a still end came off the wire it is tied to.
+  it("keeps each end on its wire while the twins bob", () => {
+    const tied = { falls: 12, size: 2 };
+    const at = 0.3;
+    const painted = 5 + at;
+    for (const twin of [0, 1] as const) {
+      const still = hemEnd(twin, painted);
+      const tiedAt = twin ? tied.falls / 2 : -tied.falls / 2;
+      let farthest = 0;
+      for (const time of frames) {
+        const end = tiedEnds({ tied, at }, time)[twin];
+        const wire = hemEnd(twin, time);
+        expect(end.x * tied.size).toBeCloseTo(wire.x - still.x);
+        expect((end.y - tiedAt) * tied.size).toBeCloseTo(wire.y - still.y);
+        farthest = Math.max(farthest, Math.abs(wire.y - still.y));
+      }
+      expect(farthest).toBeGreaterThan(3);
+    }
+  });
+
+  it("slopes from Fizz's end to Crackle's", () => {
+    const line = ribbonLine(0, 0, 1, [
+      { x: 0, y: -6 },
+      { x: 0, y: 6 },
+    ]);
+    expect(line[0].y).toBeCloseTo(-6);
+    expect(line.at(-1)!.y).toBeCloseTo(6);
   });
 });
 

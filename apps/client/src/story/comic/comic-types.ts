@@ -56,6 +56,17 @@ export interface PanelSpot {
   inset?: number;
 }
 
+/**
+ * How the Storm Twins' ribbon is tied to the wires at their hems
+ * (chapters/chapter-7-twins.ts works it out from where they stand).
+ */
+export interface RibbonTie {
+  /** How much lower Crackle's end is than Fizz's, in its own rig units. */
+  falls: number;
+  /** Its rig unit's size in a twin's: its ends bob with the wires. */
+  size: number;
+}
+
 /** Sunglasses on somebody's face (cast/sunglasses.ts). */
 export interface WornGlasses {
   pair: WornPair;
@@ -196,11 +207,8 @@ export interface ComicActor {
    * its own colours. Lumiwick only (cast/lumiwick-rig.ts).
    */
   edged?: true;
-  /**
-   * One arm holds on to something at its right on screen (1) or its left
-   * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
-   */
-  grips?: 1 | -1;
+  /** Tied by its ends to two who bob (the Storm Twins' ribbon). */
+  tied?: RibbonTie;
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;

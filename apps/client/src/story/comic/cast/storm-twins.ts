@@ -3,14 +3,14 @@
  * claude/story-design): the raid's own Fizz and Crackle, and the ribbon
  * they hold between them, which speaks when they do it together.
  *
- * The ribbon stands behind them, its ends tucked under their bells: list it
- * first, halfway between the two, its spot's `width` how far apart they
- * stand (in a scenery layer, whose shape never changes, it needs none).
+ * The ribbon stands behind them, its ends tied to the wires at their hems:
+ * `tiedTwins` (chapters/chapter-7-twins.ts) lists the three together, its place
+ * worked out from theirs.
  */
 import type { FaceSpot, Guest } from "./guest";
 import type { Room } from "../still-sheet";
 
-/** Their canopies reach past a champion's cell, more so tilted. */
+/** Their cloth and rod reach past a champion's cell, more so tilted. */
 const TWIN_ROOM: Room = { left: 130, right: 130, top: 165, bottom: 85 };
 /** Their faces, on the front of their canopies: open wide, and furled. */
 const FIZZ_FACE: Record<"front" | "side", FaceSpot> = {

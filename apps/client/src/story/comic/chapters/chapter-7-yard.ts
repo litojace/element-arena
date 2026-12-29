@@ -4,6 +4,7 @@
  * the last switch before the Ring.
  */
 import type { Comic } from "../comic-types";
+import { tiedTwins } from "./chapter-7-twins";
 
 export const CHAPTER_7_YARD: Comic = {
   id: "ch7.yard",
@@ -211,34 +212,23 @@ export const CHAPTER_7_YARD: Comic = {
             },
           ],
           actors: [
-            {
-              who: "ribbon",
-              pose: "idle",
-              mood: "happy",
-              on: "the air",
-              noShadow: "hanging",
-              spot: { x: 60, bottom: 26, height: 7, width: 24, inset: 9.5 },
-            },
-            {
-              who: "fizz",
-              pose: "idle",
-              facing: "right",
-              mood: "happy",
-              on: "the air",
-              noShadow: "painted",
-              grips: 1,
-              spot: { x: 48, bottom: 18, height: 30 },
-            },
-            {
-              who: "crackle",
-              pose: "idle",
-              facing: "left",
-              mood: "happy",
-              on: "the air",
-              noShadow: "painted",
-              grips: -1,
-              spot: { x: 72, bottom: 18, height: 30 },
-            },
+            ...tiedTwins(
+              { mood: "happy" },
+              {
+                facing: "right",
+                mood: "happy",
+                on: "the air",
+                noShadow: "painted",
+                spot: { x: 48, bottom: 18, height: 30 },
+              },
+              {
+                facing: "left",
+                mood: "happy",
+                on: "the air",
+                noShadow: "painted",
+                spot: { x: 72, bottom: 18, height: 30 },
+              },
+            ),
             {
               who: "superpup",
               pose: "idle",

@@ -3,15 +3,17 @@
  * (story/keepers/storm-twins-fx.ts): gold from Fizz's side, on the left in
  * every panel, blue from Crackle's. Taut as a rope; about to snap
  * (`focus`, storm-ribbon-fray.ts); or slack in a loose loop (`happy`). Each
- * end lies in the curl of the arm its twin holds it with (ComicActor.grips).
- * `light` brightens it.
+ * end is tied to the wire nearest it at its twin's hem, and bobs with it
+ * (ComicActor.tied). `light` brightens it.
  */
 import type Phaser from "phaser";
 import type { AnyMood } from "../../../creature-design";
 import { RIBBON_COLORS } from "../../keepers/storm-twins-fx";
+import { stillAt, type PoseOrder } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { paintFraying } from "./storm-ribbon-fray";
 import { paintBand, type RibbonPoint } from "./storm-ribbon-stroke";
+import { hemEnd } from "./storm-twins-pose";
 
 /** Half its length, rig units: its cell holds it with its light. A panel
  *  draws it as wide as its twins stand apart (PanelSpot.width). */
@@ -24,14 +26,39 @@ const TREMBLE = 1.6;
 const HELD = 2.5;
 const EDGE = 2;
 
+/** How far each end is from where a level, still ribbon has it: Fizz's, Crackle's. */
+export type RibbonEnds = readonly [fizz: RibbonPoint, crackle: RibbonPoint];
+const LEVEL: RibbonEnds = [
+  { x: 0, y: 0 },
+  { x: 0, y: 0 },
+];
+/** Where the two wires hold its ends at `time`, tied as `order` says. */
+export function tiedEnds(
+  { tied, at }: Pick<PoseOrder, "tied" | "at">,
+  time: number,
+): RibbonEnds {
+  if (!tied) return LEVEL;
+  const { falls, size } = tied;
+  const end = (twin: 0 | 1): RibbonPoint => {
+    const now = hemEnd(twin, time),
+      still = hemEnd(twin, stillAt(at) / 1000);
+    return {
+      x: (now.x - still.x) / size,
+      y: (now.y - still.y) / size + (twin ? falls / 2 : -falls / 2),
+    };
+  };
+  return [end(0), end(1)];
+}
+
 /**
  * Its line, end to end, at `time` (s): hung by `slack` (0 taut, 1 loose),
- * `wide` times its own length.
+ * `wide` times its own length, between its two `ends`.
  */
 export function ribbonLine(
   slack: number,
   time: number,
   wide = 1,
+  [fizz, crackle]: RibbonEnds = LEVEL,
 ): RibbonPoint[] {
   return Array.from({ length: POINTS + 1 }, (_, i) => {
     const u = i / POINTS;
@@ -41,8 +68,8 @@ export function ribbonLine(
       Math.sin(u * 9 - time * 5) * TREMBLE * (1 - slack) +
       Math.sin(u * 4 - time * 1.4) * 4 * slack;
     return {
-      x: wide * HALF * (2 * u - 1),
-      y: free * (SLACK * slack + wave),
+      x: wide * HALF * (2 * u - 1) + fizz.x + (crackle.x - fizz.x) * u,
+      y: free * (SLACK * slack + wave) + fizz.y + (crackle.y - fizz.y) * u,
     };
   });
 }
@@ -83,9 +110,10 @@ function paintRibbon(
   light: number,
   time: number,
   wide: number,
+  ends: RibbonEnds,
 ) {
   const strained = mood === "focus";
-  const line = ribbonLine(mood === "happy" ? 1 : 0, time, wide);
+  const line = ribbonLine(mood === "happy" ? 1 : 0, time, wide, ends);
   g.clear();
   // Its light: wide and soft first, so it fades out toward its edge.
   if (light > 0)
@@ -106,7 +134,9 @@ export const makeRibbon: RigMaker = (scene, depth): ComicRig => {
     trigger: () => {},
     render({ order, mood, wide = 1 }, x, y, now, scale, alpha) {
       layer.setPosition(x, y).setScale(scale).setAlpha(alpha);
-      paintRibbon(layer, mood, order.light ?? 0, now / 1000, wide);
+      const time = now / 1000;
+      const ends = tiedEnds(order, time);
+      paintRibbon(layer, mood, order.light ?? 0, time, wide, ends);
     },
     destroy: () => layer.destroy(),
   };

@@ -155,14 +155,19 @@ it("before the new prices start, 2.0 pays the 1.x price it shows, and no other",
 
 it("today's deal: 20% off each list, and refused at yesterday's price", async () => {
   const deal = (await dealToday())!;
-  const [{ old, now }] = await rows<{ old: number; now: number }>(
-    "select price as old, public.arena_new_price(kind, slot, price) as now from public.arena_shop_items where id=$1",
+  const [{ full }] = await rows<{ full: number }>(
+    "select public.arena_new_price(kind, slot, price) as full from public.arena_shop_items where id=$1",
     [deal],
   );
-  await expect(buyNew(deal, now)).rejects.toThrow(CHANGED);
-  expect(await spent(() => buyNew(deal, now * 0.8))).toBe(now * 0.8);
+  // Off, and rounded to the nearest 10, as the Shop shows it.
+  const now = shopPrice(deal, [], deal, SHOP_PRICES)!;
+  expect(Math.abs(now - full * 0.8)).toBeLessThanOrEqual(5);
+  await expect(buyNew(deal, full)).rejects.toThrow(CHANGED);
+  expect(await spent(() => buyNew(deal, now))).toBe(now);
   await rows("delete from public.arena_owned_items");
-  expect(await spent(() => buyOld(deal))).toBe(old * 0.8);
+  expect(await spent(() => buyOld(deal))).toBe(
+    shopPrice(deal, [], deal, SHOP_PRICES_1X),
+  );
 });
 
 it("a set: 80% of what is left, and refused once a piece was bought elsewhere", async () => {

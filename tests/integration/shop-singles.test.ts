@@ -1,7 +1,11 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { LOOK_ITEMS, SHOP_BUNDLES } from "../../packages/shared/src/shop";
+import {
+  LOOK_ITEMS,
+  SHOP_BUNDLES,
+  shopPrice,
+} from "../../packages/shared/src/shop";
 import { SHOP_PRICES_1X } from "../../packages/shared/src/shop-prices";
 
 /**
@@ -76,15 +80,20 @@ it("seeds every single as the catalogue has them, opened to Today's Picks", asyn
 
 it("sells and equips every single piece, one at a time and at its own price", async () => {
   const expected = { ...(await progress()).loadout };
-  let balance = (await economy()).balance;
   for (const item of singles) {
+    // Its own price, or 20% off on a day it is Today's Picks' deal (29 Dec
+    // 2026 was the first: crown-frame).
+    const before = await economy();
+    const price = shopPrice(
+      item.id,
+      before.owned,
+      before.picks.deal,
+      SHOP_PRICES_1X,
+    );
     await db.query("select public.arena_buy_item($1)", [item.id]);
     const after = await economy();
     expect(after.owned, item.id).toContain(item.id);
-    expect(balance - after.balance, item.id).toBe(
-      SHOP_PRICES_1X.look[item.slot][item.tier],
-    );
-    balance = after.balance;
+    expect(before.balance - after.balance, item.id).toBe(price);
     await equip(item.slot, item.id);
     expected[item.slot] = item.id;
     expect((await progress()).loadout).toEqual(expected);
