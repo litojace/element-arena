@@ -1229,16 +1229,14 @@ export const ASCENDANT_STORM_TWINS = {
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
   damage: [1, 1.05, 1.05, 1],
   /**
-   * Alone, the hits that can be walked or jumped out of also hit this much
-   * harder, up to 60% of the frailest champion's health and never past it.
-   * Nothing shields the twins, so theirs is the shortest fight of the last
-   * three zones and has to ask more (29 Dec 2026).
+   * Alone, these also hit this much harder, up to 60% of the frailest
+   * champion's health and never past it. Only the rush: it runs at a raider
+   * wherever they stand, while a beam, a chain or a clap mostly catches those
+   * who have to fight at arm's length (29 Dec 2026: up close 0.4 to 0.7 hits
+   * a minute from each, at range none).
    */
   aloneHits: {
-    "link-beam": 1.4,
-    "chain-lightning": 1.4,
     "twin-rush": 1.3,
-    thunderclap: 1.45,
   } as Partial<Record<RaidAttack, number>>,
   /**
    * The court under a phone's touch controls: no safe spot, post, pad,
