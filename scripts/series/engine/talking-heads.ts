@@ -51,7 +51,7 @@ function drawMouth(
     `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${thin(2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const hole = (w: number, up: number, down: number) =>
     `<path d="M${n(x - w)} ${n(y - up * 0.4)}Q${x} ${n(y - up)} ${n(x + w)} ${n(y - up * 0.4)}Q${n(x + w * 0.95)} ${n(y + down)} ${x} ${n(y + down)}Q${n(x - w * 0.95)} ${n(y + down)} ${n(x - w)} ${n(y - up * 0.4)}Z" fill="${INSIDE}" stroke="${ink}" stroke-width="${thin(1.6)}" stroke-linejoin="round"/>` +
-    `<ellipse cx="${x}" cy="${n(y + down * 0.62)}" rx="${n(w * 0.52)}" ry="${n(down * 0.26)}" fill="${TONGUE}"/>`;
+    `<ellipse cx="${x}" cy="${n(y + down * 0.62)}" rx="${n(w * 0.52)}" ry="${n(down * 0.26)}" fill="${TONGUE}" stroke="none"/>`;
   const w = Math.min(half, 9);
   if (mouth === "shut")
     return line(

@@ -158,11 +158,11 @@ export const AT_THE_DOOR: SceneScript = {
     cut(AT_DOOR.toTen, { x: 690, y: 474, zoom: 3.8 }),
     { at: AT_DOOR.toTen, until: 21.1, view: { x: 690, y: 478, zoom: 3.92 } },
     // (The box, all of it, and the wet boards beside it: nobody there.)
-    cut(AT_DOOR.toStep, { x: 617, y: 463, zoom: 5.75 }),
+    cut(AT_DOOR.toStep, { x: 621, y: 463, zoom: 5.75 }),
     {
       at: AT_DOOR.toStep,
       until: AT_DOOR.toMossloth,
-      view: { x: 617, y: 463, zoom: 5.9 },
+      view: { x: 621, y: 463, zoom: 5.9 },
     },
     cut(AT_DOOR.toMossloth, { x: 571, y: 486, zoom: 3.75 }),
     cut(AT_DOOR.toLift, LIFT),

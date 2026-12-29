@@ -154,7 +154,7 @@ function voltkitAt(t: number): Placed {
   if (lifts(t))
     return {
       id: "voltkit",
-      x: 548,
+      x: 546,
       y: 592,
       tall: tallAt(596),
       before: true,
@@ -223,7 +223,7 @@ function liftsCorner(t: number, speaks: Speaks): Acting {
       alive(s, t, 3.3, 0.6);
       const shakes = Math.sin(t * 37) * 0.05 * strains;
       // (Back from the label: all its words stay in sight.)
-      s.spin(-0.17);
+      s.spin(-0.2);
       s.p.legL.rotation = -0.22 + shakes;
       s.p.legR.rotation = 0.22 + shakes;
       // "Come on": twice, over its shoulder.
