@@ -5,11 +5,11 @@
  *
  * This is the one place an item's art is switched on. A prize stays unseen
  * and ungiven until it is drawn. To bring one out, in one pull request:
- *   1. draw it where its slot's pieces live: a frame in ui/frame-art, an aura
+ *   1. draw it where its slot's pieces live: a frame in scripts/spire-frames, an aura
  *      in skins/auras, an entrance or a victory in its effects table, a pet's
  *      look as a PetSkin in SPIRE_PET_SKINS (pets.ts), all under this id;
- *   2. set `drawn` here: it joins REWARD_ITEMS, whose tests then ask for its
- *      art and its words;
+ *   2. add its floor to DRAWN_FLOORS here, which sets `drawn`: it joins
+ *      REWARD_ITEMS, whose tests then ask for its art and its words;
  *   3. add a migration with `select public.arena_spire_open_item('<id>');`:
  *      it is given from then on, and to everyone already past its floor.
  */
@@ -36,6 +36,9 @@ export interface SpirePetItem extends SpirePrize {
 }
 export type SpireItem = SpireLookItem | SpirePetItem;
 
+/** The floors whose prizes have their art in the game. */
+const DRAWN_FLOORS: ReadonlySet<number> = new Set([10]);
+
 /** The Spire's violet and the gold of its windows. */
 const VIOLET = "#a98bf0",
   LAMP = "#ffd65b";
@@ -55,7 +58,7 @@ const look = (
   description,
   color: VIOLET,
   accent: LAMP,
-  drawn: false,
+  drawn: DRAWN_FLOORS.has(floor),
 });
 const tinyClimber = (species: PetSpecies): SpirePetItem => ({
   floor: 20,
@@ -66,7 +69,7 @@ const tinyClimber = (species: PetSpecies): SpirePetItem => ({
   description:
     "A climbing hat, a backpack and a coil of rope bigger than the climber. Clear floor 20 of the Spire and it's yours",
   rarity: "epic",
-  drawn: false,
+  drawn: DRAWN_FLOORS.has(20),
 });
 
 export const SPIRE_ITEMS: readonly SpireItem[] = [

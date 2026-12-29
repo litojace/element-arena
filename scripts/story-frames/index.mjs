@@ -79,10 +79,9 @@ export const STORY_FRAMES = [
   },
 ];
 
-/** `[data-cosmetic]` of every story frame, for the rules all frames share. */
-export const storyFrameSelectors = STORY_FRAMES.map(
-  ({ name }) => `[data-cosmetic="${name}-frame"]`,
-).join(",\n    ");
+/** `[data-cosmetic]` of these frames, for the rules all frames share. */
+export const frameSelectors = (frames) =>
+  frames.map(({ name }) => `[data-cosmetic="${name}-frame"]`).join(",\n    ");
 
 /** One frame's pictures, written by `pictures` (frame-files.mjs), and rules. */
 export function storyFrameCss({ name, ring, crest, glow, note }, pictures) {

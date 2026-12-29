@@ -28,6 +28,7 @@
   [data-cosmetic="promenade-frame"],
   [data-cosmetic="candlewax-frame"],
   [data-cosmetic="coilworks-frame"],
+  [data-cosmetic="spire-stairwell-frame"],
   [data-cosmetic="besties-frame"]
 ) {
   box-shadow: none;
@@ -54,6 +55,7 @@
     [data-cosmetic="promenade-frame"],
     [data-cosmetic="candlewax-frame"],
     [data-cosmetic="coilworks-frame"],
+    [data-cosmetic="spire-stairwell-frame"],
     [data-cosmetic="besties-frame"]
   )::before {
   content: "";
@@ -85,6 +87,7 @@
     [data-cosmetic="promenade-frame"],
     [data-cosmetic="candlewax-frame"],
     [data-cosmetic="coilworks-frame"],
+    [data-cosmetic="spire-stairwell-frame"],
     [data-cosmetic="besties-frame"]
   )::after {
   content: "";
@@ -462,6 +465,23 @@
   --frame-glow: #ffc75aaa;
 }
 
+/* Stairwell (the Spire, floor 10): the tower's stone stair up one side
+   of a round wall, a violet lamp on a ledge. Rare: one stone, one lamp. */
+.raid-cosmetic-preview[data-cosmetic="spire-stairwell-frame"]::before {
+  background-image: url("./frames/collection-spire-stairwell-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="spire-stairwell-frame"]::after {
+  top: -24%;
+  left: 97%;
+  width: 44%;
+  height: 44%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-spire-stairwell-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="spire-stairwell-frame"] {
+  --frame-glow: #a98bf0aa;
+}
+
 /* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
    woven friendship bracelet with gold beads, two charms cheek to cheek on
    top. Still, like every frame. Epic: its rarity edge is the tier's own. */
@@ -567,7 +587,7 @@
 }
 
 /* Small avatars that show no frame art: a ring in the set's colours. */
-:is(.raid-party-avatar, .player-avatar):is(
+:is(.raid-party-avatar, .raid-score-avatar, .player-avatar):is(
   [data-raid-cosmetic~="seaside-frame"],
   [data-raid-cosmetic~="steamworks-frame"],
   [data-raid-cosmetic~="borealis-frame"]
@@ -575,20 +595,29 @@
   position: relative;
   border-radius: 50%;
 }
-:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="seaside-frame"] {
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="seaside-frame"] {
   box-shadow:
     0 0 0 3px #e9c98f,
     0 0 0 5px #ff9a76;
 }
 :is(
   .raid-party-avatar,
+  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="steamworks-frame"] {
   box-shadow:
     0 0 0 3px #d9982f,
     0 0 0 5px #5a3a12;
 }
-:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="borealis-frame"] {
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="borealis-frame"] {
   box-shadow:
     0 0 0 3px #14305a,
     0 0 0 4px #4dffb8,
@@ -597,20 +626,29 @@
 
 /* Colours restyle the portrait (in play, the rig recolours the textures). */
 .raid-cosmetic-preview[data-cosmetic="seaside-colours"] > svg,
-:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="seaside-colours"]
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="seaside-colours"]
   > svg {
   filter: sepia(0.75) hue-rotate(-22deg) saturate(1.9) brightness(1.06);
 }
 .raid-cosmetic-preview[data-cosmetic="steamworks-colours"] > svg,
 :is(
     .raid-party-avatar,
+    .raid-score-avatar,
     .player-avatar
   )[data-raid-cosmetic~="steamworks-colours"]
   > svg {
   filter: sepia(0.95) saturate(1.7) brightness(0.92);
 }
 .raid-cosmetic-preview[data-cosmetic="borealis-colours"] > svg,
-:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="borealis-colours"]
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="borealis-colours"]
   > svg {
   filter: grayscale(0.3) sepia(0.6) hue-rotate(105deg) saturate(2)
     brightness(0.9);
@@ -711,19 +749,27 @@
 }
 
 /* Small avatars: a ring in the frame's colours. */
-:is(.raid-party-avatar, .player-avatar):is(
+:is(.raid-party-avatar, .raid-score-avatar, .player-avatar):is(
   [data-raid-cosmetic~="laurel-frame"],
   [data-raid-cosmetic~="crown-frame"]
 ) {
   position: relative;
   border-radius: 50%;
 }
-:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="laurel-frame"] {
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="laurel-frame"] {
   box-shadow:
     0 0 0 3px #e2b23a,
     0 0 0 4px #6a4a10;
 }
-:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="crown-frame"] {
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="crown-frame"] {
   box-shadow:
     0 0 0 3px #e8b33a,
     0 0 0 5px #5a3c0c,
