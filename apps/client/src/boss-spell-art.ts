@@ -2,7 +2,6 @@ import { bossAnchors } from "./boss-anchors/boss-anchors";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { drawBossSkills } from "./boss-skills/draw";
 import { bossSkillsOf } from "./boss-skills/switch";
-import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
 import { drawKeeperPhase } from "./story/keepers/keeper-drawings";
 import { drawLumiwickAttacks, drawLumiwickKept } from "./lumiwick-attack-fx";
@@ -544,8 +543,8 @@ export function drawBossBattleEffects(
         ),
       );
     // Lumiwick has its own attack effects too (the sky-lantern demo's): from
-    // the lantern itself and where each attack lands, never the shared rings
-    // and spell flipbook.
+    // the lantern itself and where each attack lands, never the shared
+    // rings.
     if (r.boss === "emberwing") {
       space(g, (fx, glow) =>
         // Drawn anew, only its light and Ember Rain are still these.
@@ -677,25 +676,6 @@ export function drawBossBattleEffects(
         if (ink && (event.kind === "nightfall" || event.kind === "pounce"))
           continue;
         castEffect(fx, glow, r.boss, event, index === 1);
-        const line = [
-          "charge",
-          "dive-bomb",
-          "lunge",
-          "tail-splash",
-          "prism-lance",
-          "refraction",
-          "link-beam",
-          "twin-rush",
-        ].includes(event.kind);
-        drawBossSpellFlipbook(
-          g,
-          r.boss,
-          line ? event.tx : event.x,
-          line ? event.ty : event.y,
-          event.radius,
-          event.age,
-          life.time,
-        );
       }
     });
   }

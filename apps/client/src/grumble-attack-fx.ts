@@ -2,8 +2,8 @@
  * Cragmuff's attack effects in battle (the "grumblecrag" raid; first made
  * for the stone golem's vector demo, 9 Nov): dust, flying rocks, cracks, shock
  * rings, debris, embers, lava geysers and the shared meteor, growing hotter
- * with each phase. They replace the shared boss cast effect (rings, ribbons
- * and the spell flipbook) for this boss only.
+ * with each phase. They replace the shared boss cast effect (rings and
+ * ribbons) for this boss only.
  *
  * The server's warnings stay exactly as drawn by raid-ui.ts (the damage
  * footprint, readable without colour); these are presentation only. Shock
