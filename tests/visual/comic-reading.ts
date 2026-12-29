@@ -528,10 +528,12 @@ export function shadowProblems(page: Page) {
         return;
       }
       const s = shade.getBoundingClientRect();
-      // Up on a thing it is as wide as the whole low body, so the feet may lie
-      // to one side of it (sitting, turned aside), but never past its ends.
+      // Up on a thing, or sitting, it is as wide as the whole low body, so the
+      // feet may lie to one side of it, but never past its ends.
       const past = Math.max(s.left - body.heel, body.toe - s.right);
-      const spans = !!shade.dataset.on && !shade.dataset.onWide;
+      const spans =
+        you.dataset.pose === "sit" ||
+        (!!shade.dataset.on && !shade.dataset.onWide);
       if (spans && past > s.width * 0.1)
         out.push(`panel ${i}: your feet ${past.toFixed(1)} px past its shadow`);
       const [dx] = body.feet

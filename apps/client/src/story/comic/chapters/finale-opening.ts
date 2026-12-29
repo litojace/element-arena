@@ -21,6 +21,7 @@ import { FINALE_PREVIOUSLY } from "./finale-previously";
 
 /** Chapter 1's first panel: the finale's stands on its camera and its spot. */
 const FIRST = CHAPTER_1_OPENING.pages[0].panels[0];
+const FIRST_SPOT = FIRST.actors[0].spot;
 
 /** And its reply panel, over your shoulder: where Wombolder said hello. */
 const HELLO = CHAPTER_1_OPENING.pages.find((p) => p.id === "reply")!.panels[0];
@@ -222,7 +223,7 @@ export const FINALE_OPENING: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 42, bottom: 13, height: 28 },
+              spot: { x: 46, bottom: 13, height: 28 },
               turns: [{ at: 3400, facing: "left" }],
               // It has been still for four whole seconds.
               beats: [
@@ -235,7 +236,8 @@ export const FINALE_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: FIRST.actors[0].spot,
+              // A step on from there: Cindrake's shout goes beside its ears.
+              spot: { ...FIRST_SPOT, x: FIRST_SPOT.x + 4 },
               beats: [{ at: 1200, pose: "blink" }],
             },
           ],
@@ -256,7 +258,7 @@ export const FINALE_OPENING: Comic = {
               line: "story.finale.sneaking",
               left: 1,
               right: 62,
-              top: 24,
+              top: 26,
               at: 2800,
               voice: "shout",
             },
