@@ -28,6 +28,8 @@ something new on its head.
   the sprout it always wears on its head.
 - **The way across the lake is one line, four places:** the snowy shore with the snowman (top hat, red scarf); dry reeds and a
   small **fishing hole with a red flag**; an old rowing boat frozen in at a tilt; the dark middle, where nothing is. A door stands between the boat and the middle.
+- **Which way they go** (the owner's rule of December 29, [script-rules.md](script-rules.md)): from the shore to the dark middle is always **left to right**, in profile. Whoever comes back faces left. A face turns to us only after the feet have stopped, and we see the turn. Mossloth in the race is the one exception: it doesn't go, it slides.
+- **A rest of 0.4 s before the cut** after these: "…Nope." (0:14), Pyranda after "…eight arms." (0:26), Voltkit's shrug (0:28), "I know. I feel sick." (1:36), Voltkit sitting down (1:39), the breath let out in the morning (2:31), Glacelle after "…Warm." (2:35), Mossloth after "…Slept great." (2:38). Where a silence already stands in the sound table, it is that rest.
 - **Light:** blue dusk until 0:30; night fog until 1:41; then the fog lifts, stars, no moon. At night the light
   is **the small flame at the tip of Pyranda's tail**, and very faintly Glacelle's heart. The flame stands upright and clear, and
   never touches box or friend. When Pyranda sleeps it burns low and red. **It never goes out.**
@@ -50,8 +52,8 @@ something new on its head.
 ## 0:04 · Last door on the lake (11 s)
 
 **CAMERA:** Blue dusk. A snowy shore, lamp posts just lit, a snowman, pines. Fog lies on a frozen lake; far out in it, the small shape of a door. **First 2.2 s with nobody there:** the shore's lamps are lit, all but the one nearest the ice; it comes on, slowly ([scenery-shots.md](scenery-shots.md)).
-**ACTION:** Voltkit marches onto the ice, the chalk-**7** box on its head, a loose end of its rope trailing behind. Its feet shoot forward; it catches box and
-balance in one lucky spin and bows. Pyranda, in a thick sweater and a bobble hat, the only one who
+**ACTION:** Voltkit marches onto the ice from the left, in profile, the chalk-**7** box on its head, a loose end of its rope trailing behind. Its feet shoot forward; it catches box and
+balance in one lucky spin, which leaves it facing us, and bows. Pyranda, in a thick sweater and a bobble hat, the only one who
 dressed for this, puts one toe on the ice. The whole lake **groans**, long and low, from one
 shore to the other.
 
@@ -78,8 +80,8 @@ puts the mitt down. One by one the arms close.
 
 > **PYRANDA (no voice left):** …My reflection has eight arms.
 
-**ACTION:** Voltkit comes back and looks. Nothing there: black water, a few silver bubbles. Voltkit shrugs and walks on.
-Pyranda runs after it, right up against its back. Behind them, in the foreground, the fishing hole, no wider than a cup. Its little red flag shivers. And goes down. _Blip._
+**ACTION:** Voltkit comes back, facing left, stops, and looks down. Nothing there: black water, a few silver bubbles. It shrugs, turns round and walks on to the right.
+Pyranda runs after it, in profile too, right up against its back. Behind them, in the foreground, the fishing hole, no wider than a cup. Its little red flag shivers. And goes down. _Blip._
 
 ## 0:30 · It sank (24 s)
 
@@ -150,7 +152,7 @@ fastest of all…
 **ACTION:** And now **Mossloth**. The graze has pushed it onto the Black Ice, and turns it. It doesn't
 move. It doesn't blink. It slides, turning slowly, like a statue on a music box, past Glacelle, past Pyranda, who is running
 hard and getting nowhere. _Bump._ Its back meets the box, and the two slide on together until the Black Ice ends and the rough white ice begins. There both stop, in the exact middle of the
-lake. It sits down against the **back half** of the box's end like against a pillow. Voltkit comes trudging back into the picture.
+lake. It sits down against the **back half** of the box's end like against a pillow. Voltkit comes trudging back into the picture from the right, facing left, and stops.
 
 > **VOLTKIT (panting, reeds in its ears):** How did you DO that?
 
