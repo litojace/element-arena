@@ -172,9 +172,9 @@ export const CHAPTER_6_TERRACE: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.terrace.snuffIt",
-              left: 46,
-              right: 4,
-              top: 24,
+              left: 30,
+              right: 28,
+              top: 26,
               at: 1700,
             },
           ],
