@@ -4,6 +4,7 @@
  *  open at its shoulder, where the body's fur runs on into it: never a closed
  *  end or a line there. */
 import { bendArm } from "../../../engine/arms";
+import { isLeftOut } from "../../../engine/lay-arm";
 import type { DrawsOn } from "../cast/roof-actors";
 
 /** What a mitt and a forearm do to the light on the lid, in rig units. */
@@ -13,7 +14,9 @@ const SHADE = {
 
 export const armsOnLid: DrawsOn = ({ c, studio, arms, p }) => {
   const size = studio.sizeOf(p),
-    bent = (p.arms ?? []).map((pose) => bendArm(studio, p, pose));
+    bent = (p.arms ?? [])
+      .filter(({ arm }) => !isLeftOut(studio, p.id, arm))
+      .map((pose) => bendArm(studio, p, pose));
   c.save();
   c.filter = `blur(${SHADE.soft}px)`;
   c.strokeStyle = SHADE.color;

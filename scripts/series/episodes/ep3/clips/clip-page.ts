@@ -58,7 +58,7 @@ const threeEars = (who: readonly Actor[]) =>
     )
     .map(({ id }) => `${id} has three ears: \`turned.ears\` from the side`);
 
-async function openClip(fonts: FontUrls, number: number) {
+export async function openClip(fonts: FontUrls, number: number) {
   const clip = CLIPS.find((it) => it.shot.shot === number);
   if (!clip)
     throw new Error(
@@ -80,9 +80,12 @@ async function openClip(fonts: FontUrls, number: number) {
     table,
     numberIn(shot),
   );
-  let last: number | undefined;
+  let last: number | undefined,
+    present: readonly Actor[] = still.who;
   return {
     seconds,
+    /** Whose arm ends in sight in the picture drawn last. */
+    ends: () => stage.actors.armsThatEnd(present),
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
       const { who, state, ...moved } = moves(t, still, ready),
@@ -90,6 +93,7 @@ async function openClip(fonts: FontUrls, number: number) {
       if (last === undefined) stage.actors.settle(who);
       const since = t - (last ?? t);
       last = t;
+      present = who;
       tails!.drawn.length = 0;
       const { canvas } = stage.picture(
         {

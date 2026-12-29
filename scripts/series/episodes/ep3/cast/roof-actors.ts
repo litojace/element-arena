@@ -13,6 +13,7 @@ import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import type { FigurePose } from "../../../engine/figures";
 import { armsOverFeet } from "../props/arms-over-feet";
+import { armsThatEnd } from "./arm-ends";
 import { armsOnLid } from "../props/arms-on-lid";
 import { layArm } from "../../../engine/lay-arm";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
@@ -277,6 +278,17 @@ export async function createRoofActors(
             .flatMap((it) => pieces(it, lens));
       return { on: where(false), riding: where(true), carried };
     },
+    /** Of those just stood there: whose arm ends in sight, away from it. */
+    armsThatEnd: (actors: readonly Actor[]) =>
+      actors.map(withItsTail).flatMap((it) => {
+        const p = placed(it),
+          ends = armsThatEnd(studio, p, {
+            draw: () => drawFigureOf(it, p, clock),
+            alone: () => drawFigureOf({ ...it, box: undefined }, p, clock),
+          });
+        figures.drawAgain();
+        return ends;
+      }),
   };
 }
 export type RoofActors = Awaited<ReturnType<typeof createRoofActors>>;
