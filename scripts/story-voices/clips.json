@@ -1,0 +1,93 @@
+{
+  "about": "The demo's clips: which pages of which comic, and who says what on each. A page with a label is made for a clip and is no page of the game. `reaction` is how long somebody takes to answer, ms, where the scene means more than `usual`.",
+  "usual": 250,
+  "reaction": { "hmph": 750, "meNeither": 700, "horns": 0, "while": 0 },
+  "scene": [
+    { "id": "holding-it", "lines": ["humsWrong", "outOfTune"] },
+    { "id": "kept-away", "lines": ["keptAway"] },
+    { "id": "with-your-face", "lines": ["withYourFace", "hmph"] },
+    { "id": "did-not-ask", "lines": ["whyNot", "doesntAsk"] },
+    { "id": "then-dont", "lines": ["meNeither", "thenDont"] },
+    { "id": "quiet", "lines": ["while"] },
+    { "id": "horns", "lines": ["horns"] }
+  ],
+  "casting": [
+    {
+      "id": "cragmuff-a",
+      "cast": "cragmuff",
+      "label": "A",
+      "lines": ["a-cast-cragmuff"]
+    },
+    {
+      "id": "cragmuff-b",
+      "cast": "cragmuff",
+      "label": "B",
+      "lines": ["b-cast-cragmuff"]
+    },
+    {
+      "id": "terradon-a",
+      "cast": "terradon",
+      "label": "A",
+      "lines": ["a-cast-terradon"]
+    },
+    {
+      "id": "terradon-b",
+      "cast": "terradon",
+      "label": "B",
+      "lines": ["b-cast-terradon"]
+    },
+    {
+      "id": "narrator-a",
+      "cast": "narrator",
+      "label": "A",
+      "lines": ["a-cast-narrator"]
+    },
+    {
+      "id": "narrator-b",
+      "cast": "narrator",
+      "label": "B",
+      "lines": ["b-cast-narrator"]
+    }
+  ],
+  "ways": [
+    {
+      "id": "1-ask",
+      "page": "did-not-ask",
+      "labelAt": 34,
+      "label": "1",
+      "lines": ["1-whyNot", "1-doesntAsk"]
+    },
+    {
+      "id": "1-dont",
+      "page": "then-dont",
+      "label": "1",
+      "lines": ["1-meNeither", "1-thenDont"]
+    },
+    {
+      "id": "2-ask",
+      "page": "did-not-ask",
+      "labelAt": 34,
+      "label": "2",
+      "lines": ["2-whyNot", "2-doesntAsk"]
+    },
+    {
+      "id": "2-dont",
+      "page": "then-dont",
+      "label": "2",
+      "lines": ["2-meNeither", "2-thenDont"]
+    },
+    {
+      "id": "3-ask",
+      "page": "did-not-ask",
+      "labelAt": 34,
+      "label": "3",
+      "lines": ["3-whyNot", "3-doesntAsk"]
+    },
+    {
+      "id": "3-dont",
+      "page": "then-dont",
+      "label": "3",
+      "lines": ["3-meNeither", "3-thenDont"]
+    }
+  ]
+}

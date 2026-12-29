@@ -1,0 +1,532 @@
+{
+ "humsWrong": {
+  "voice": {
+   "stock": "am_adam",
+   "shift": -2.5
+  },
+  "say": "ðə hˈʌm ɪz ˈWt ʌv tˈun. ɪt ʃˈAks ðə hˈOl mˈWntᵊn.",
+  "pace": 0.9,
+  "style": 60,
+  "hz": 101.6,
+  "movement": 3.45,
+  "range": 11.9,
+  "loudnessMoves": 5.37,
+  "rests": [
+   0.37
+  ],
+  "seconds": 3.48,
+  "heard": "The hum is out of tune. It shakes the whole mountain.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 3.22,
+   "range": 10.83
+  }
+ },
+ "outOfTune": {
+  "voice": {
+   "stock": "am_adam",
+   "shift": -2.5
+  },
+  "say": "ɐ mˈWntᵊn kˈænt bi ˌWt ʌv tˈun! sˌO ˌI hˈɛld ɪt stˈɪl.",
+  "pace": 0.9,
+  "style": 25,
+  "hz": 104.7,
+  "movement": 3.63,
+  "range": 12.7,
+  "loudnessMoves": 5.71,
+  "rests": [
+   0.3
+  ],
+  "seconds": 3.26,
+  "heard": "A mountain can't be out of tune, so I held it still.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 3.13,
+   "range": 10.28
+  }
+ },
+ "keptAway": {
+  "voice": {
+   "stock": "am_adam",
+   "shift": -2.5
+  },
+  "say": "ɹˈɑks fˈɔl nˈɪɹ mˌi. sˌO… ˌI ʧˈAst ju ˈɔl əwˌA.",
+  "pace": 0.9,
+  "style": 60,
+  "hz": 103.6,
+  "movement": 3.43,
+  "range": 11.2,
+  "loudnessMoves": 4.74,
+  "rests": [
+   0.3
+  ],
+  "seconds": 3.36,
+  "heard": "Rocks fall near me, so I chased you all away.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 3.06,
+   "range": 10.1
+  }
+ },
+ "hmph": {
+  "voice": {
+   "stock": "am_adam",
+   "shift": -2.5
+  },
+  "say": "… hˈʌmf!",
+  "pace": 0.95,
+  "style": 60,
+  "hz": 109.8,
+  "movement": 4.1,
+  "range": 13.9,
+  "loudnessMoves": 8.1,
+  "rests": [],
+  "seconds": 0.45,
+  "heard": "Humpf.",
+  "tried": 22,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.01,
+  "average": {
+   "movement": 2.71,
+   "range": 8.82
+  }
+ },
+ "whyNot": {
+  "voice": {
+   "stock": "am_eric",
+   "shift": 2
+  },
+  "say": "wˌI dˈɪdᵊnt ju ˈæsk fɔɹ hˈɛlp?",
+  "pace": 0.9,
+  "style": 25,
+  "hz": 179.5,
+  "movement": 4.14,
+  "range": 13.3,
+  "loudnessMoves": 5.47,
+  "rests": [],
+  "seconds": 1.71,
+  "heard": "Why didn't you ask for help?",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 4.02,
+   "range": 13.27
+  }
+ },
+ "doesntAsk": {
+  "voice": {
+   "stock": "am_adam",
+   "shift": -2.5
+  },
+  "say": "ɐ mˈWntᵊn dˈʌzᵊnt ˈæsk.",
+  "pace": 0.95,
+  "style": 0,
+  "hz": 103.5,
+  "movement": 3.69,
+  "range": 12.0,
+  "loudnessMoves": 5.34,
+  "rests": [],
+  "seconds": 1.39,
+  "heard": "A mountain doesn't ask.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 2.94,
+   "range": 9.59
+  }
+ },
+ "meNeither": {
+  "voice": {
+   "stock": "am_eric",
+   "shift": 2
+  },
+  "say": "jˈɛə… mˈi, nˈiðəɹ.",
+  "pace": 0.9,
+  "style": 0,
+  "hz": 186.2,
+  "movement": 4.19,
+  "range": 13.8,
+  "loudnessMoves": 3.46,
+  "rests": [],
+  "seconds": 1.26,
+  "heard": "Yeah, me neither.",
+  "tried": 18,
+  "misheardFirst": 14,
+  "foreignFirst": 1,
+  "american": 0.99,
+  "average": {
+   "movement": 4.47,
+   "range": 14.16
+  }
+ },
+ "while": {
+  "voice": {
+   "stock": "af_sarah",
+   "shift": 0
+  },
+  "say": "nˈObˌɑdi sˈɛd ˈɛniθˌɪŋ, fɔɹ ɐ wˈIl. ɪt wˈʌz… ɐ ɡˈʊd wˌIl.",
+  "pace": 1.0,
+  "style": 60,
+  "hz": 186.2,
+  "movement": 4.33,
+  "range": 13.2,
+  "loudnessMoves": 4.86,
+  "rests": [
+   0.48
+  ],
+  "seconds": 3.56,
+  "heard": "Nobody said anything for a while. It was a good while.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 4.11,
+   "range": 13.07
+  }
+ },
+ "horns": {
+  "voice": {
+   "stock": "am_adam",
+   "shift": -2.5
+  },
+  "say": "ðA dɹˈu mI hˈɔɹnz tˈu smˈɔl.",
+  "pace": 0.85,
+  "style": 25,
+  "hz": 104.8,
+  "movement": 3.67,
+  "range": 12.0,
+  "loudnessMoves": 5.4,
+  "rests": [],
+  "seconds": 2.02,
+  "heard": "They drew my horns too small.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 3.1,
+   "range": 9.96
+  }
+ },
+ "withYourFace": {
+  "voice": {
+   "stock": "am_eric",
+   "shift": 2
+  },
+  "say": "sˌO juv bɪn hˈOldɪŋ ˈʌp ɐ hˈOl mˌWntᵊn.|əlˈOn.|wɪð jʊɹ fˈAs.",
+  "pace": 0.95,
+  "style": 60,
+  "hz": 166.6,
+  "movement": 4.28,
+  "range": 12.8,
+  "loudnessMoves": 5.28,
+  "rests": [
+   0.42,
+   0.52
+  ],
+  "seconds": 4.9,
+  "heard": "So you've been holding up a whole mountain, alone, with your face.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.97,
+  "average": {
+   "movement": 4.07,
+   "range": 12.25
+  }
+ },
+ "thenDont": {
+  "voice": {
+   "stock": "am_liam",
+   "shift": -1
+  },
+  "say": "ðˈɛn dˈOnt ˌæsk.|wɪɹ ˈOnli sˈɪTɪŋ dˌWn. ɹˈIt hˈɪɹ, ˌɔn ðə wˈɑbᵊli bˌɪt.",
+  "pace": 0.95,
+  "style": 60,
+  "hz": 109.7,
+  "movement": 4.94,
+  "range": 16.4,
+  "loudnessMoves": 5.05,
+  "rests": [
+   0.42,
+   0.32
+  ],
+  "seconds": 5.01,
+  "heard": "Then don't ask. We're only sitting down right here on the wobbly bit.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 4.7,
+   "range": 16.03
+  }
+ },
+ "a-cast-cragmuff": {
+  "voice": {
+   "stock": "am_adam",
+   "shift": -2.5
+  },
+  "say": "ˌI θˈɔt… ɪt wʌz mˈI fˌɔlt. ɪts nˈɑt mˌi… ɪt wʌz nˈɛvəɹ mˌi.",
+  "pace": 1.0,
+  "style": 25,
+  "hz": 99.9,
+  "movement": 3.77,
+  "range": 12.3,
+  "loudnessMoves": 5.14,
+  "rests": [
+   0.25,
+   0.25
+  ],
+  "seconds": 3.49,
+  "heard": "I thought it was my fault. It's not me, it was never me.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 3.48,
+   "range": 11.1
+  }
+ },
+ "b-cast-cragmuff": {
+  "voice": {
+   "stock": "am_liam",
+   "shift": -3
+  },
+  "say": "ˌI θˈɔt ɪt wʌz mˈI fˌɔlt. ɪts nˈɑt mˌi. ɪt wʌz nˈɛvəɹ mˌi.",
+  "pace": 0.9,
+  "style": 60,
+  "hz": 101.6,
+  "movement": 4.79,
+  "range": 17.0,
+  "loudnessMoves": 4.71,
+  "rests": [
+   0.39
+  ],
+  "seconds": 3.85,
+  "heard": "I thought it was my fault. It's not me, it was never me.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 4.33,
+   "range": 15.4
+  }
+ },
+ "a-cast-terradon": {
+  "voice": {
+   "stock": "am_liam",
+   "shift": -1
+  },
+  "say": "lˈɪTᵊl wˌʌn, ju kˈip ˌæskɪŋ hˈW tə ɡɛt ˈɪn. ˈæsk wˈI ɪt wˈOnt kˌʌm ˈWt.",
+  "pace": 0.95,
+  "style": 0,
+  "hz": 113.5,
+  "movement": 5.01,
+  "range": 17.4,
+  "loudnessMoves": 4.89,
+  "rests": [
+   0.32
+  ],
+  "seconds": 3.59,
+  "heard": "Little one, you keep asking how to get in. Ask why it won't come out.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 4.75,
+   "range": 16.26
+  }
+ },
+ "b-cast-terradon": {
+  "voice": {
+   "stock": "am_santa",
+   "shift": -2
+  },
+  "say": "lˈɪTᵊl wˌʌn, ju kˈip ˌæskɪŋ hˈW tə ɡɛt ˈɪn. ˈæsk wˈI ɪt wˈOnt kˌʌm ˈWt.",
+  "pace": 0.95,
+  "style": 25,
+  "hz": 131.4,
+  "movement": 4.8,
+  "range": 15.3,
+  "loudnessMoves": 5.19,
+  "rests": [
+   0.48
+  ],
+  "seconds": 4.41,
+  "heard": "Little one, you keep asking how to get in. Ask why it won't come out.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 0.99,
+  "average": {
+   "movement": 4.73,
+   "range": 15.34
+  }
+ },
+ "a-cast-narrator": {
+  "voice": {
+   "stock": "af_sarah",
+   "shift": 0
+  },
+  "say": "bˌʌt ɐ ɹˈɑk ɪz blˈɑkɪŋ ðə ɹˈOd. ænd ðə ɹˈɑk… ɪz snˈɔɹɪŋ!",
+  "pace": 1.0,
+  "style": 60,
+  "hz": 186.5,
+  "movement": 4.48,
+  "range": 13.2,
+  "loudnessMoves": 4.33,
+  "rests": [
+   0.46
+  ],
+  "seconds": 3.44,
+  "heard": "But a rock is blocking the road, and the rock is snoring.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 1.0,
+  "average": {
+   "movement": 4.16,
+   "range": 12.92
+  }
+ },
+ "b-cast-narrator": {
+  "voice": {
+   "stock": "af_nicole",
+   "shift": 0
+  },
+  "say": "bˌʌt ɐ ɹˈɑk ɪz blˈɑkɪŋ ðə ɹˈOd. ænd ðə ɹˈɑk… ɪz snˈɔɹɪŋ!",
+  "pace": 1.0,
+  "style": 0,
+  "hz": 159.9,
+  "movement": 2.85,
+  "range": 9.0,
+  "loudnessMoves": 5.6,
+  "rests": [
+   1.11,
+   0.27
+  ],
+  "seconds": 4.64,
+  "heard": "But a rock is blocking the road, and the rock is snoring.",
+  "tried": 18,
+  "misheardFirst": 0,
+  "foreignFirst": 0,
+  "american": 1.0,
+  "average": {
+   "movement": 2.81,
+   "range": 8.55
+  }
+ },
+ "1-doesntAsk": {
+  "heard": "A mountain doesn't ask.",
+  "american": 0.99,
+  "hz": 119.6,
+  "movement": 2.84,
+  "range": 8.8,
+  "loudnessMoves": 3.95,
+  "rests": [],
+  "seconds": 1.32
+ },
+ "1-meNeither": {
+  "heard": "Yeah, me neither.",
+  "american": 0.88,
+  "hz": 199.0,
+  "movement": 3.47,
+  "range": 12.3,
+  "loudnessMoves": 4.3,
+  "rests": [
+   0.36
+  ],
+  "seconds": 1.88
+ },
+ "1-thenDont": {
+  "heard": "then don't ask we're only sitting down right here on the wobbly bit",
+  "american": 0.99,
+  "hz": 108.8,
+  "movement": 5.02,
+  "range": 17.3,
+  "loudnessMoves": 3.72,
+  "rests": [
+   0.16
+  ],
+  "seconds": 3.86
+ },
+ "1-whyNot": {
+  "heard": "Why didn't you ask for help?",
+  "american": 0.99,
+  "hz": 192.7,
+  "movement": 3.93,
+  "range": 12.2,
+  "loudnessMoves": 4.12,
+  "rests": [],
+  "seconds": 1.58
+ },
+ "3-doesntAsk": {
+  "heard": "A mountain doesn't ask.",
+  "american": 0.99,
+  "hz": 75.2,
+  "movement": 2.59,
+  "range": 7.2,
+  "loudnessMoves": 4.82,
+  "rests": [
+   0.12
+  ],
+  "seconds": 1.78
+ },
+ "3-meNeither": {
+  "heard": "Yeah, me neither.",
+  "american": 0.7,
+  "hz": 147.7,
+  "movement": 4.41,
+  "range": 11.5,
+  "loudnessMoves": 5.32,
+  "rests": [
+   0.83
+  ],
+  "seconds": 1.83
+ },
+ "3-thenDont": {
+  "heard": "Then don't ask. We're only sitting down. Right here, on the wobbly bit.",
+  "american": 0.99,
+  "hz": 79.1,
+  "movement": 3.64,
+  "range": 11.1,
+  "loudnessMoves": 5.62,
+  "rests": [
+   0.57,
+   0.71,
+   0.48
+  ],
+  "seconds": 6.32
+ },
+ "3-whyNot": {
+  "heard": "Why didn't you ask for help?",
+  "american": 0.99,
+  "hz": 225.2,
+  "movement": 3.23,
+  "range": 10.7,
+  "loudnessMoves": 6.05,
+  "rests": [
+   0.12
+  ],
+  "seconds": 1.29
+ }
+}
