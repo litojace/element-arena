@@ -32,12 +32,25 @@ def mat(n,col,rough=.65,metal=0,emit=0,ec=None,brick=None,mottle=.18,trans=0):
         br.inputs['Scale'].default_value=1; br.inputs['Mortar Size'].default_value=.013; br.inputs['Mortar Smooth'].default_value=.3
         br.inputs['Brick Width'].default_value=bw; br.inputs['Row Height'].default_value=bh; base=br.outputs['Color']
         bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.35; bu.inputs['Distance'].default_value=.03; bu.invert=True; L.new(br.outputs['Fac'],bu.inputs['Height']); L.new(bu.outputs[0],b.inputs['Normal'])
+    fine=N.new('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value=16; fine.inputs['Detail'].default_value=6; L.new(g.outputs['Position'],fine.inputs['Vector'])
+    fb=N.new('ShaderNodeBump'); fb.inputs['Strength'].default_value=.16 if not metal else .05; fb.inputs['Distance'].default_value=.05; L.new(fine.outputs[0],fb.inputs['Height'])
+    if brick: L.new(bu.outputs[0],fb.inputs['Normal'])
+    if not emit: L.new(fb.outputs[0],b.inputs['Normal'])
     hs=N.new('ShaderNodeHueSaturation'); mr=N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value=.3; mr.inputs['From Max'].default_value=.7
     mr.inputs['To Min'].default_value=1-mottle; mr.inputs['To Max'].default_value=1+mottle
     L.new(no.outputs[0],mr.inputs[0]); L.new(mr.outputs[0],hs.inputs['Value'])
     if base: L.new(base,hs.inputs['Color'])
     else: hs.inputs['Color'].default_value=hexc(col)
-    L.new(hs.outputs[0],b.inputs['Base Color']); M[n]=m; return m
+    if emit or n.startswith('t') and n[1:].isdigit() or n.startswith('lf'): L.new(hs.outputs[0],b.inputs['Base Color'])
+    else:
+        bv=N.new('ShaderNodeBevel'); bv.samples=4; bv.inputs['Radius'].default_value=.05
+        dt=N.new('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; L.new(bv.outputs[0],dt.inputs[0]); L.new(g.outputs['Normal'],dt.inputs[1])
+        er=N.new('ShaderNodeMapRange'); er.inputs[1].default_value=.985; er.inputs[2].default_value=.86; er.inputs[3].default_value=0; er.inputs[4].default_value=.55; L.new(dt.outputs['Value'],er.inputs[0])
+        lt=N.new('ShaderNodeMix'); lt.data_type='RGBA'; L.new(er.outputs[0],lt.inputs[0]); L.new(hs.outputs[0],lt.inputs[6]); lt.inputs[7].default_value=hexc('#fff1d6')
+        ao=N.new('ShaderNodeAmbientOcclusion'); ao.samples=6; ao.inputs['Distance'].default_value=.55; L.new(lt.outputs[2],ao.inputs[0])
+        ar=N.new('ShaderNodeMapRange'); ar.inputs[1].default_value=.25; ar.inputs[2].default_value=.95; ar.inputs[3].default_value=.42; ar.inputs[4].default_value=1; L.new(ao.outputs['AO'],ar.inputs[0])
+        mu=N.new('ShaderNodeVectorMath'); mu.operation='SCALE'; L.new(lt.outputs[2],mu.inputs[0]); L.new(ar.outputs[0],mu.inputs['Scale']); L.new(mu.outputs[0],b.inputs['Base Color'])
+    M[n]=m; return m
 def fin(o,m,bev=0,smooth=False):
     o.data.materials.clear(); o.data.materials.append(m)
     if bev:
@@ -112,20 +125,28 @@ warm=mat('warm','#ffb347',emit=2.6,ec='#ff9a3a'); vio=mat('vio','#b98cff',.2,emi
 sand=mat('sand','#e2b878',brick=('#cf9f60','#8d6238',.55,.27)); sandT=mat('sandT','#f3d6a0'); moss=mat('moss','#6f9a3d',.9,mottle=.35)
 teal=mat('teal','#5fb0a6',brick=('#4a9893','#25605f',.5,.25)); shell=mat('shell','#fff0dc',.45); water=mat('water','#58dce0',.12,emit=.25,ec='#3fd0dc'); foam=mat('foam','#f4ffff',.7,emit=.15)
 wood=mat('wood','#54386e',brick=('#48305f','#241536',.36,1.4)); woodT=mat('woodT','#8a4a5f'); roof=mat('roof','#3f3a86',.5); lan=mat('lan','#ff7a4a',emit=2.2,ec='#ff6a35')
-moon=mat('moon','#f7e6b4',brick=('#efd89c','#c9a868',.62,.3)); cloud=mat('cloud','#f6f1ff',.95,mottle=.05); blue=mat('blue','#6f86df',.5)
+moon=mat('moon','#f7e6b4',brick=('#efd89c','#c9a868',.62,.3)); cloud=mat('cloud','#fbf6ff',.95,mottle=.05,emit=.22,ec='#c9b2f2'); blue=mat('blue','#6f86df',.5)
 pink=mat('pink','#e263b8',.35,brick=('#c04aa6','#7a2a78',.4,.22)); glass=mat('glass','#ffd6f4',.15,emit=1.5,ec='#ff8fd8')
 ember=mat('ember','#c9583b',brick=('#b04a35','#6b2420',.4,.2)); fire=mat('fire','#ff9a35',emit=.9,ec='#ff7a1e'); fire2=mat('fire2','#ffe680',emit=1.0,ec='#ffd84a'); cream=mat('cream','#ffe9c4',.5)
 steel=mat('steel','#4a5486',.45,.25,brick=('#3f4878','#232a4e',.4,.2)); copper=mat('copper','#e0834a',.3,.7); bolt=mat('bolt','#bff3ff',emit=7,ec='#8fe4ff'); cer=mat('cer','#f1ece4',.3)
 rock=mat('rock','#8a6fae',.9,mottle=.3); grass=mat('grass','#7fa84f',.95,mottle=.3); step=mat('step','#f1ddc6',.6,mottle=.12)
+def flmat():
+    m=D.materials.new('flm'); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; N.clear(); o=N.new('ShaderNodeOutputMaterial'); e=N.new('ShaderNodeEmission'); L.new(e.outputs[0],o.inputs[0])
+    u=N.new('ShaderNodeAttribute'); u.attribute_name='fh'; lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.45; ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L.new(lw.outputs['Facing'],ad.inputs[0]); ad.inputs[1].default_value=.55; L.new(u.outputs['Fac'],ad.inputs[2])
+    c=N.new('ShaderNodeValToRGB'); q=c.color_ramp.elements; q[0].position=.12; q[0].color=hexc('#fff6c0'); q[1].position=1; q[1].color=hexc('#f0521a'); w=q.new(.45); w.color=hexc('#ffc83a'); w=q.new(.75); w.color=hexc('#ff8a24'); L.new(ad.outputs[0],c.inputs[0]); L.new(c.outputs[0],e.inputs[0]); return m
+FLM=flmat()
 def flame(l,h):
-    for k,m,dy in((1,fire,0),(.6,fire2,-.09*h)):
-        v=[];f=[];R=9;K=16
+    sd=random.uniform(0,9)
+    for dx,hh,w in((0,1,.25),(-.13,.62,.17),(.14,.72,.17)):
+        v=[];f=[];A=[];R=14;K=16
         for j in range(R):
-            u=j/(R-1); rr=.27*h*k*math.sin(math.pi*(u**.62))**.9 if 0<u<1 else 0
+            u=j/(R-1); rr=w*h*(math.sin(math.pi*u**.5)**.8 if 0<u<1 else 0)
             for i in range(K):
-                q=i*math.tau/K; v.append((l[0]+rr*math.cos(q)+.07*h*math.sin(u*4)*u,l[1]+dy+rr*math.sin(q),l[2]+u*h*k))
+                q=i*math.tau/K; v.append((l[0]+dx*h*(1+.3*u)+rr*math.cos(q)+.09*h*math.sin(u*5+sd+dx*9)*u,l[1]-.02+rr*math.sin(q),l[2]+u*h*hh)); A.append(u)
         f=[(j*K+i,j*K+(i+1)%K,(j+1)*K+(i+1)%K,(j+1)*K+i) for j in range(R-1) for i in range(K)]
-        me=D.meshes.new('fl'); me.from_pydata(v,[],f); o=D.objects.new('fl',me); sc.collection.objects.link(o); fin(o,m,0,True)
+        me=D.meshes.new('fl'); me.from_pydata(v,[],f); at=me.attributes.new('fh','FLOAT','POINT')
+        for k,q in enumerate(A): at.data[k].value=q
+        o=D.objects.new('fl',me); sc.collection.objects.link(o); fin(o,FLM,0,True); o.pass_index=1
 z=0; T=[]
 def ledge(r,z,m,t2=None,th=.16):
     cyl(r,th,z,m,bev=.05); tor(r-.03,.05,z+th*.5,t2 or gold)
@@ -159,12 +180,31 @@ for i in range(20):
         for _ in range(2): sph(pol(a+random.uniform(-.045,.045)*(1-q/L*.6),2.98+random.uniform(0,.05),2.0-q*.1),random.uniform(.05,.1)*(1.15-q/L*.6),random.choice(leaf),.8,2)
 # 2 lagoon
 ledge(2.62,2.0,teal,shell,.2); arcade(2.25,2.2,1.4,10,.62,teal,shell,glowm('w2','#dcfff2','#2fb9b8',2.4,3.5),.5); ledge(2.45,3.6,shell,gold)
-tor(2.5,.12,2.24,shell); cyl(2.47,.05,2.2,water,bev=0)
-for a in(FR+.785,FR-.785,FR-1.31,FR+1.31):
-    w=.17
-    for j in range(5):
-        tube([pol(a+(j-2)*w/4,2.62+.46*math.sin(min(t/3,1)*1.57),2.27-(max(t-1.5,0)**1.0*.235)) for t in range(0,11)],.05,water if j%2 else foam)
-    for j in range(5): sph(pol(a+(j-2)*.07,3.2,.2+random.uniform(0,.08)),.14,foam,.8,2)
+tor(2.5,.12,2.2,shell); cyl(2.47,.05,2.2,water,bev=0)
+def streak():
+    m=D.materials.new('fall'); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; b=N['Principled BSDF']; b.inputs['Roughness'].default_value=.25
+    u=N.new('ShaderNodeAttribute'); u.attribute_name='uvw'; mp=N.new('ShaderNodeVectorMath'); mp.operation='MULTIPLY'; mp.inputs[1].default_value=(9,.9,1); L.new(u.outputs['Vector'],mp.inputs[0])
+    n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=4; L.new(mp.outputs[0],n.inputs['Vector'])
+    c=N.new('ShaderNodeValToRGB'); e=c.color_ramp.elements; e[0].position=.36; e[0].color=hexc('#1f9fb6'); e[1].position=.62; e[1].color=hexc('#f4ffff'); q=e.new(.48); q.color=hexc('#5fd6e0'); L.new(n.outputs[0],c.inputs[0])
+    L.new(c.outputs[0],b.inputs['Base Color']); L.new(c.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.18; return m
+fall=streak()
+def sheet(a,w,seed):
+    r=random.Random(seed); K=14;R=26; v=[];f=[];uv=[]
+    for j in range(R):
+        t=j/(R-1)
+        if t<.16: q=t/.16; rr=2.45+.62*math.sin(q*1.57); zz=2.27-.1*(1-math.cos(q*1.57))
+        else: rr=3.07+.05*(t-.16); zz=2.17-(t-.16)/.84*2.06
+        for i in range(K):
+            x=(i/(K-1)-.5)*w*(1+.18*t+.05*math.sin(t*9+seed)); rq=rr+.035*math.sin(i*1.9+seed)*(t>.1)
+            v.append(pol(a+x/rq,rq,zz)); uv.append((i/(K-1)+seed,t*2,0))
+    f=[(j*K+i,j*K+i+1,(j+1)*K+i+1,(j+1)*K+i) for j in range(R-1) for i in range(K-1)]
+    me=D.meshes.new('fall'); me.from_pydata(v,[],f); at=me.attributes.new('uvw','FLOAT_VECTOR','POINT')
+    for k,q in enumerate(uv): at.data[k].vector=q
+    o=D.objects.new('fall',me); sc.collection.objects.link(o); fin(o,fall,0,True); o.pass_index=1; o.modifiers.new('s','SOLIDIFY').thickness=.05
+    p=pol(a,3.32,0); cyl(.46,.05,.07,sandT,n=26,bev=.02,loc=p[:2]); cyl(.39,.03,.105,water,n=26,bev=0,loc=p[:2])
+    for q in range(16):
+        aa=r.uniform(0,math.tau); d=r.uniform(.03,.3); sph((p[0]+d*math.cos(aa),p[1]+d*math.sin(aa)*.6+.03,.15+r.uniform(0,.13)*(1-d*2)),r.uniform(.04,.11),foam,.85,2).pass_index=1
+for q,a in enumerate((FR+.785,FR-.785,FR-1.31,FR+1.31)): sheet(a,.42 if q<2 else .32,q*3.7)
 for i in range(10):
     a=FR+i*math.tau/10; 
     for j in range(5): 
@@ -215,7 +255,7 @@ cyl(1.24,.4,8.1,mat('dk','#5c2360'),r2=1.0,bev=0)
 ledge(1.24,8.56,cream,gold,.12); arcade(1.02,8.68,.95,7,.44,ember,cream,glowm('w6','#fff3b0','#ff8a2e',8.8,9.6),0); ledge(1.3,9.63,cream,gold,.12)
 for i in range(7):
     a=FR+(i+.5)*math.tau/7; p=pol(a,1.2,9.75); cyl(.05,.12,9.75,goldM,n=16,bev=0,loc=p[:2]); cyl(.09,.12,9.87,gold,r2=.16,n=20,bev=.01,loc=p[:2])
-    flame((p[0],p[1],9.99),.5); 
+    flame((p[0],p[1],9.95),.52); 
 # 7 conductor ring
 arcade(.8,9.75,.92,6,.38,steel,copper,glowm('w7','#f0ffff','#4fb8ff',9.85,10.6),0); ledge(1.02,10.67,steel,copper,.13)
 for i in range(4):
@@ -225,8 +265,8 @@ for i in range(4):
 # crown: horned cradle + crystal
 cyl(.62,.3,10.8,gold,r2=.36,bev=.03)
 for i in range(4):
-    a=FR+i*math.pi/2+.0; tube([pol(a,.34+.28*math.sin(t/8*2.6),11.05+t*.11) for t in range(9)],.055,gold)
-gem((0,0,11.95),.4,1.75,mat('core','#b98aff',.08,emit=.55,ec='#9a55ff'),(0,0,.3),6)
+    a=FR+math.pi/4+i*math.pi/2; tube([pol(a,.34+.26*math.sin(t/8*2.4),11.05+t*.07) for t in range(9)],.055,gold)
+gem((0,0,11.95),.4,1.75,mat('core','#b98aff',.08,emit=.55,ec='#9a55ff'),(0,0,.26),6).pass_index=3
 for r,tl in((.95,.22),): tor(r,.035,12.0,mat('halo','#f0e2ff',emit=.9,ec='#d9b8ff'),rot=(tl,.1,0))
 for i in range(4):
     a=FR+math.pi/4+i*math.pi/2; p=Vector(pol(a,.86,11.72)); q=Vector((0,0,12.0)); pts=[p]
@@ -241,12 +281,107 @@ def rad(z):
 turn=3.3; H=9.7; n=250; rail=[]; feet=[]
 for i in range(n):
     u=i/n; zz=.14+u*H; a=FR+.42+u*turn*math.tau; r=rad(zz)
-    box(pol(a,r-.02,zz),(.42,r*turn*math.tau/n*1.35+.02,.11),step,(0,0,a),.012)
+    box(pol(a,r-.02,zz),(.4,r*turn*math.tau/n*1.35+.02,.11),step,(0,0,a),.012)
     rail.append(pol(a,r+.2,zz+.27))
     if i%3==0: cyl(.026,.24,zz+.04,goldM,n=8,bev=0,loc=pol(a,r+.2,0)[:2]).pass_index=2
     if i%14==5: sph(pol(a,r+.2,zz+.36),.065,vio).pass_index=2
     feet.append((a,pol(a,r-.02,zz+.055)))
-tube(rail,.042,gold).pass_index=2
+tube(rail,.045,mat('railg','#ffcf5c',.35,.2,emit=.18,ec='#ffb23a')).pass_index=2
+for off,zt,zb in((.215,.075,-.17),(-.2,.06,-.17)):
+    v=[];f=[]
+    for i,(a,p) in enumerate(feet):
+        r=rad(p[2]-.055)-.02+off
+        for d in(0,.045):
+            for zq in(zb,zt-.055): v.append(pol(a,r+d,p[2]+zq))
+    for i in range(len(feet)-1):
+        k=i*4; f+=[(k,k+1,k+5,k+4),(k+3,k+2,k+6,k+7),(k+1,k+3,k+7,k+5),(k+2,k,k+4,k+6)]
+    me=D.meshes.new('str'); me.from_pydata(v,[],f); o=D.objects.new('str',me); sc.collection.objects.link(o); fin(o,sandT if off>0 else step,0,False); o.pass_index=2 if off>0 else 0
+walls=[(.28,1.83,2.75),(2.2,3.6,2.25),(3.9,5.1,1.88),(5.64,6.76,1.5),(7.01,7.99,1.27),(8.1,8.5,1.2),(8.68,9.63,1.02),(9.75,10.6,.8)]
+for i in range(4,n,5):
+    a,p=feet[i]; z0=p[2]-.16; r1=rad(p[2]-.055)+.15
+    for lo,hi,wr in walls:
+        if lo+.1<z0<hi+.35:
+            r0=wr-.05; L_=r1-r0; t=Vector((-math.sin(a),math.cos(a),0))*.055; v=[]
+            pr=[(r0,z0+.03),(r1,z0+.03),(r1,z0-.07)]+[(r0+L_*(1-q/6)**1.6,z0-.07-min(.55,L_*.75)*(q/6)) for q in range(1,7)]
+            for sg in(-1,1): v+=[tuple(Vector(pol(a,rr,zz))+t*sg) for rr,zz in pr]
+            q=len(pr); me=D.meshes.new('br'); me.from_pydata(v,[],[tuple(range(q)),tuple(range(2*q-1,q-1,-1))]+[(k,(k+1)%q,q+(k+1)%q,q+k) for k in range(q)]); o=D.objects.new('br',me); sc.collection.objects.link(o); fin(o,sandT); break
+def flag(x,y,z,c,h=.55,sg=1):
+    tube([(x,y,z),(x,y,z+h)],.022,goldM); sph((x,y,z+h),.04,gold,1,2); K=9; v=[];f=[]
+    for i in range(K):
+        q=i/(K-1)
+        for d in(0,1): v.append((x+sg*q*.42,y-.03+.05*math.sin(q*6),z+h-.04-d*.24*(1-.15*q)+.03*math.sin(q*6+1)))
+    f=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(K-1)]; me=D.meshes.new('fg'); me.from_pydata(v,[],f); o=D.objects.new('fg',me); sc.collection.objects.link(o); fin(o,c,0,True); o.modifiers.new('s','SOLIDIFY').thickness=.02
+# 1 Cragmuff's curled horns on the gate
+hornm=mat('horn','#ffb02e',.32,.05,mottle=.12)
+def ttube(pts,rad_,m,K=18,idx=0):
+    P_=[Vector(p) for p in pts]; v=[];f=[]; up=Vector((0,1,0))
+    for i,p in enumerate(P_):
+        t=(P_[min(i+1,len(P_)-1)]-P_[max(i-1,0)]).normalized(); a=t.cross(up).normalized(); b=a.cross(t)
+        for k in range(K): q=k*math.tau/K; v.append(p+(a*math.cos(q)+b*math.sin(q))*rad_[i])
+    f=[(i*K+k,i*K+(k+1)%K,(i+1)*K+(k+1)%K,(i+1)*K+k) for i in range(len(P_)-1) for k in range(K)]+[tuple(range(K)),tuple(range(len(P_)*K-1,(len(P_)-1)*K-1,-1))]
+    me=D.meshes.new('tt'); me.from_pydata([tuple(q) for q in v],[],f); o=D.objects.new('tt',me); sc.collection.objects.link(o); fin(o,m,0,True); o.pass_index=idx; return o
+for sg in(-1,1):
+    pts=[];rr=[]; n_=170
+    for t in range(n_):
+        q=t/(n_-1); an=2.5-q*10.6; th=.205*(1-q)**.85+.012; R_=.36*(1-q)**1.05+.02
+        pts.append((sg*(1.12-math.cos(an)*R_*-1*-1),-3.1-.16*q,1.86+math.sin(an)*R_)); rr.append(th*(1+.10*abs(math.sin(q*46))**.6-.05))
+    ttube(pts,rr,hornm)
+# 2 Crabalot's sandcastle turrets and flags
+sandy=mat('sandy','#f0cd8a',.95,mottle=.22); green=mat('green','#3fb877',.6)
+for a in(FR-1.02,FR+1.02):
+    p=pol(a,2.36,0); cyl(.27,1.0,2.55,sandy,r2=.24,n=30,loc=p[:2]); cyl(.31,.1,3.5,sandy,n=30,loc=p[:2])
+    for i in range(7): q=i*math.tau/7; box((p[0]+.25*math.cos(q),p[1]+.25*math.sin(q),3.66),(.11,.12,.14),sandy,(0,0,q),.015)
+    flag(p[0],p[1],3.6,green,.72,1 if p[0]>0 else -1)
+# 3 Inkpurr: ears on the roof and a moon between them
+ink=mat('inkm','#3a1f63',.18); pinkin=mat('pin','#c06ad0',.5); lem=mat('lem','#ffd84f',.35,emit=.35,ec='#ffc72e')
+mp=[];mr=[]
+for t in range(40):
+    q=t/39; an=.75+q*4.3; mp.append((.05+.23*math.cos(an),-3.02,4.72+.23*math.sin(an))); mr.append(.012+.1*math.sin(math.pi*q)**.8)
+ttube(mp,mr,lem); tube([(.05,-3.02,5.12),(.05,-3.02,4.93)],.018,goldM)
+# 5 Prismell's heart over the disco
+hv=[];K=36
+for i in range(K):
+    t=i*math.tau/K; hv.append((16*math.sin(t)**3,13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t)))
+for sc_,yy,mm in((.021,-1.46,gold),(.0155,-1.53,mat('hrt','#ff5fae',.15,.1,emit=.25,ec='#ff4fa6'))):
+    me=D.meshes.new('h'); me.from_pydata([(x*sc_,yy+d,8.2+z*sc_) for d in(-.05,.05) for x,z in hv],[],[tuple(range(K)),tuple(range(2*K-1,K-1,-1))]+[(i,(i+1)%K,K+(i+1)%K,K+i) for i in range(K)]); o=D.objects.new('h',me); sc.collection.objects.link(o); fin(o,mm,.02)
+# 6 Lumiwick: striped balloon tethered to its terrace
+def balloon(x,y,z,R):
+    cs=[mat('bo','#ff8a3c',.45),mat('bc','#fff0d2',.45)]; nseg=48;rw=18; v=[];f=[]
+    for j in range(rw):
+        u=j/(rw-1); th=u*math.pi*.86; rr=R*math.sin(th)*(1 if th<1.57 else 1-.12*(th-1.57)); zz=R*1.12*math.cos(th)*(1 if th<1.57 else 1.18)
+        for i in range(nseg): q=i*math.tau/nseg; g_=1+.035*abs(math.sin(q*4)); v.append((x+rr*g_*math.cos(q),y+rr*g_*math.sin(q),z+zz))
+    f=[(j*nseg+i,(j+1)*nseg+i,(j+1)*nseg+(i+1)%nseg,j*nseg+(i+1)%nseg) for j in range(rw-1) for i in range(nseg)]
+    me=D.meshes.new('ba'); me.from_pydata(v,[],f); o=D.objects.new('ba',me); sc.collection.objects.link(o); me.materials.append(cs[0]); me.materials.append(cs[1])
+    for k,p in enumerate(me.polygons): p.material_index=((k%nseg)//6)%2; p.use_smooth=True
+    zb=z-R*1.2; cyl(R*.3,R*.09,zb-R*.03,gold,n=24,bev=0,loc=(x,y)); 
+    for q in range(4): a=q*math.pi/2+.6; tube([(x+R*.28*math.cos(a),y+R*.28*math.sin(a),zb),(x+R*.24*math.cos(a),y+R*.24*math.sin(a),zb-R*.55)],.014,goldM)
+    cyl(R*.22,R*.3,zb-R*.82,woodT,r2=R*.29,n=24,bev=.01,loc=(x,y)); tor(R*.29,R*.045,zb-R*.52,gold,(x,y)); flame((x,y-.02,zb-R*.5),R*.42)
+    return (x,y,zb-R*.82)
+bk=balloon(-2.75,-.3,9.75,.72)
+tube([tuple(Vector(bk).lerp(Vector((-1.18,-.45,9.72)),t/12)-Vector((0,0,.35*math.sin(math.pi*t/12)))) for t in range(13)],.02,goldM)
+# 7 the Twins' umbrellas, one gold, one blue, on the conductor ring
+def brolly(x,y,z,c,tl,R=.62):
+    n8=8; v=[];f=[];rw=9;K=48; M_=Matrix.Translation((x,y,z))@Euler((.18,tl,0)).to_matrix().to_4x4()
+    for j in range(rw):
+        u=j/(rw-1); th=u*1.35
+        for i in range(K):
+            q=i*math.tau/K; s_=abs(math.sin(q*n8/2)); rr=R*math.sin(th)*(1-.05*(1-s_)*0); v.append(M_@Vector((rr*math.cos(q),rr*math.sin(q),R*.78*math.cos(th)+.10*R*s_*u**3)))
+    f=[(j*K+i,(j+1)*K+i,(j+1)*K+(i+1)%K,j*K+(i+1)%K) for j in range(rw-1) for i in range(K)]
+    me=D.meshes.new('um'); me.from_pydata(v,[],f); o=D.objects.new('um',me); sc.collection.objects.link(o); fin(o,c,0,True); o.modifiers.new('s','SOLIDIFY').thickness=.03
+    for i in range(n8): 
+        k=[q for q in range(K) if abs(q*n8/K-i)<1e-6][0]; tube([tuple(v[j*K+k]) for j in range(rw)],.016,goldM); sph(tuple(v[(rw-1)*K+k]),.035,gold,1,2)
+    tube([tuple(M_@Vector((0,0,-.62*R))),tuple(M_@Vector((0,0,R*1.02)))],.035,goldM); sph(tuple(M_@Vector((0,0,R*1.05))),.07,gold,1,2)
+brolly(-1.02,-.35,11.05,mat('uy','#ffc236',.4),-.5); brolly(1.02,-.35,11.05,mat('ub','#3f6df0',.4),.5)
+# grass: flowers, tufts and stones to the gate
+flw=[mat('f%s'%c,c,.7,mottle=.05) for c in('#fff3e0','#ffb0d8','#c9a0ff','#ffd75a')]; blade=mat('blade','#9cc455',.9)
+for i in range(150):
+    a=random.uniform(math.pi,math.tau); r=random.uniform(3.2,4.12); x,y=r*math.cos(a),r*math.sin(a)
+    if abs(x)<1.0: continue
+    if i%3: 
+        for q in range(3): bm=bmesh.new(); bmesh.ops.create_cone(bm,segments=4,radius1=.022,radius2=0,depth=.17); o=link(bm,(x+q*.04-.04,y,.16),(0,(q-1)*.35,0)); fin(o,blade); o.pass_index=1
+    else: sph((x,y,.2),.05,random.choice(flw),.7,2); 
+for i in range(5):
+    cyl(.24-.01*i,.05,.085,sandT,n=9,bev=.015,loc=(random.uniform(-.22,.22),-3.98-i*.06*0-i*.0)) if i<1 else None
 # the gate: a grand porch with the way in
 u=.0
 for sx in(-1,1):
@@ -257,37 +392,68 @@ gem((0,-3.12,2.2),.16,.5,vio)
 # front steps and path
 for i in range(5): box((0,-3.1-i*.2,.16-i*.045),(1.5+i*.16,.24,.1),step)
 for s in(-1,1):
-    cyl(.17,.42,.05,sandT,n=24,loc=(s*1.15,-3.72)); cyl(.12,.14,.47,gold,r2=.24,n=24,bev=.01,loc=(s*1.15,-3.72)); flame((s*1.15,-3.72,.6),.6)
+    cyl(.17,.42,.05,sandT,n=24,loc=(s*1.15,-3.72)); cyl(.12,.14,.47,gold,r2=.24,n=24,bev=.01,loc=(s*1.15,-3.72)); flame((s*1.15,-3.72,.54),.72)
 for i in range(46):
     a=random.uniform(0,math.tau); r=random.uniform(3.75,4.2); 
     if abs(a-math.tau*.75)<.5: continue
     sph(pol(a,r,.1),random.uniform(.12,.3),moss,.8,2)
 # floating bits
-for (x,y,zz,s) in((-4.3,0,3.4,.55),(4.2,.6,5.1,.5),(-3.6,1.5,8.2,.36),(3.5,.4,9.0,.3)):
-    crag(x,y,zz,s,s*1.7,x,16,7); cyl(s,.08,zz-.02,grass,n=14,bev=.02,loc=(x,y))
-    cyl(s*.09,s*.75,zz,woodT,n=10,bev=0,loc=(x-s*.2,y))
-    for q in((0,0,.95,.42),(-.3,-.1,.75,.32),(.3,-.1,.78,.32),(.05,-.25,.72,.3)): sph((x-s*.2+q[0]*s,y+q[1]*s,zz+q[2]*s),q[3]*s,moss,.85,3)
-    for k in range(3): sph((x+s*.45+.1*k*s,y-.2*k*s,zz+.1),s*.25,moss,.8,2)
+def isl(x,y,zz,s): crag(x,y,zz,s,s*1.6,x,22,9); cyl(s,.08,zz-.02,grass,n=22,bev=.02,loc=(x,y))
+isl(-4.35,0,3.1,.62)   # a broken arch
+for sx,h in((-.3,.85),(.24,.85)): cyl(.085,h,3.16,sandT,n=16,loc=(-4.35+sx,0)); cyl(.12,.07,3.16+h,sandT,n=16,loc=(-4.35+sx,0))
+box((-4.38,0,4.13),(.74,.2,.13),sand); box((-4.52,0,4.25),(.34,.18,.12),sand)
+for q in range(9): sph((-4.7+q*.03,-.1,4.18-q*.07),.05,random.choice(leaf),.8,2)
+isl(4.25,.5,4.75,.56)  # a pine
+cyl(.05,.3,4.8,woodT,n=10,bev=0,loc=(4.2,.5))
+for q in range(3): cyl(.36-q*.09,.42,5.02+q*.27,moss,r2=.02,n=20,bev=0,loc=(4.2,.5))
+sph((4.55,.3,4.86),.13,moss,.8,2)
+isl(4.0,.5,8.0,.4)    # a lamp post
+tube([(4.0,.4,8.05),(4.0,.4,8.62),(3.86,.4,8.7)],.028,goldM); sph((3.84,.4,8.56),.1,lan,1.2)
+for x,y,zz,r in((-3.7,.4,6.6,.15),(-3.42,.4,6.35,.08),(3.6,.2,6.9,.1),(-4.9,.3,2.1,.12),(4.9,.3,3.7,.14)):
+    bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=r)
+    for q in bm.verts: q.co*=.75+.5*random.random()
+    fin(link(bm,(x,y,zz)),rock,.02)
 print('built',time.time()-T0,len(D.objects),flush=True)
 # ---- camera, lights
 cam=D.cameras.new('c'); co=D.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
-co.location=(0,-24.5,4.6); tgt=Vector((0,0,5.1)); co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.lens=48; cam.sensor_fit='VERTICAL'; cam.sensor_height=32
+co.location=(0,-17.5,2.6); tgt=Vector((0,0,5.62)); co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler(); cam.lens=33.5; cam.sensor_fit='VERTICAL'; cam.sensor_height=32
 def area(l,t,e,c,s):
     d=D.lights.new('a','AREA'); d.energy=e; d.color=hexc(c)[:3]; d.size=s; o=D.objects.new('a',d); sc.collection.objects.link(o); o.location=l; o.rotation_euler=(Vector(t)-Vector(l)).to_track_quat('-Z','Y').to_euler()
-s=D.lights.new('s','SUN'); s.energy=3.4; s.angle=.12; s.color=hexc('#ffe3bd')[:3]; so=D.objects.new('s',s); sc.collection.objects.link(so); so.rotation_euler=Vector((.62,.62,-.75)).to_track_quat('-Z','Y').to_euler()
+s=D.lights.new('s','SUN'); s.energy=4.0; s.angle=.12; s.color=hexc('#ffe3bd')[:3]; so=D.objects.new('s',s); sc.collection.objects.link(so); so.rotation_euler=Vector((.62,.62,-.75)).to_track_quat('-Z','Y').to_euler()
 area((9,4,8),(0,0,6),1700,'#a77bff',6); area((0,-4,15),(0,0,11),260,'#c79bff',2)
 import json; from bpy_extras.object_utils import world_to_camera_view as wv
 bpy.context.view_layer.update(); sc.render.resolution_x=900; sc.render.resolution_y=1350
 def px(p): q=wv(sc,co,Vector(p)); return (q.x*900,(1-q.y)*1350)
-json.dump(dict(stair=[(a-FR,)+px(p) for a,p in feet if math.cos(a-FR)>.55],ground=[px(p) for p in((-.45,-3.75,.05),(.3,-3.95,.04),(-1.9,-3.6,.04),(1.9,-3.7,.04))]),open('feet.json','w'))
-w=D.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=hexc('#9a86dc'); w.node_tree.nodes['Background'].inputs[1].default_value=.62
+json.dump(dict(stair=[(a-FR,)+px(p) for a,p in feet if math.cos(a-FR)>.55],ground=[px(p) for p in((-.45,-3.75,.05),(.3,-3.95,.04),(-1.9,-3.6,.04),(1.9,-3.7,.04),(0,-3.72,.16))]),open('feet.json','w'))
+w=D.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=hexc('#9a86dc'); w.node_tree.nodes['Background'].inputs[1].default_value=.5
 sc.render.engine='CYCLES'; sc.cycles.samples=SP; sc.cycles.use_denoising=True; sc.cycles.max_bounces=5; sc.render.film_transparent=True
 sc.render.resolution_x=900; sc.render.resolution_y=1350; sc.render.resolution_percentage=int(S*100)
 sc.view_settings.view_transform='Standard'; sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'
 sc.render.threads_mode='FIXED'; sc.render.threads=3
 import time; t0=time.time()
 sc.render.filepath='//'; import os; P=os.path.abspath('.')
-sc.render.filepath=P+'/beauty.png'; bpy.ops.render.render(write_still=True); print('beauty',time.time()-t0,flush=True)
+sc.render.filepath=P+'/beauty.png'; ('front' in sys.argv or 'passes' in sys.argv) or bpy.ops.render.render(write_still=True); print('beauty',time.time()-t0,flush=True)
+if 'noclouds' not in sys.argv:
+    body=[o for o in sc.objects if o.type in('MESH','CURVE')]
+    for o in body: o.hide_render=True
+    cm=D.materials.new('cum'); cm.use_nodes=True; t=cm.node_tree; b=t.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=hexc('#fff4f2'); b.inputs['Roughness'].default_value=1; b.inputs['Specular IOR Level'].default_value=0
+    b.inputs['Subsurface Weight'].default_value=1; b.inputs['Subsurface Radius'].default_value=(1,.7,.8); b.inputs['Subsurface Scale'].default_value=.35; b.inputs['Emission Color'].default_value=hexc('#b48be0'); b.inputs['Emission Strength'].default_value=.16
+    tx=D.textures.new('cl','CLOUDS'); tx.noise_scale=.55; tx.noise_depth=4
+    def cum(x,y,z,w,h,seed):
+        r=random.Random(seed); bm=bmesh.new()
+        for i in range(34):
+            q=r.gauss(0,.36); q=max(-1,min(1,q)); top=1-abs(q)**1.5; R=h*(.2+.32*top*r.uniform(.6,1)); zz=r.uniform(0,1)*h*top*.85
+            bmesh.ops.create_icosphere(bm,subdivisions=2,radius=R,matrix=Matrix.Translation((q*w,r.uniform(-.35,.35)*h,zz)))
+        o=link(bm,(x,y,z)); fin(o,cm); rm=o.modifiers.new('r','REMESH'); rm.mode='VOXEL'; rm.voxel_size=max(.045,h*.045); sm=o.modifiers.new('s','SMOOTH'); sm.iterations=5; sm.factor=.6
+        dp=o.modifiers.new('d','DISPLACE'); dp.texture=tx; dp.strength=h*.26; dp.mid_level=.5; dp.texture_coords='GLOBAL'; o.modifiers.new('s2','SMOOTH').iterations=1; rm.use_smooth_shade=True; return o
+    def shot(name,specs):
+        os_=[cum(*q) for q in specs]; sc.cycles.samples=20; sc.render.filepath=P+'/'+name+'.png'; bpy.ops.render.render(write_still=True); [setattr(o,'hide_render',True) for o in os_]
+    if 'front' not in sys.argv: shot('cl_far',[(-11,17,5.2,5.5,2.4,1),(11.5,17,6.6,5.5,2.6,2),(-9,20,9.6,3.2,1.2,3),(12,20,12.5,3.0,1.0,4),(1,22,3.0,7,2.2,14)])
+    if 'front' not in sys.argv: shot('cl_mid',[(-6.8,6,-.4,3.4,2.5,5),(7.0,6,.2,3.6,2.8,6),(-3.2,9,-1.6,4,2.4,7),(3.6,9,-1.6,4,2.3,8)])
+    shot('cl_front',[(-3.5,-5.0,-2.35,2.4,1.9,9),(3.5,-5.0,-2.3,2.4,2.0,10),(-.8,-5.4,-2.55,2.6,1.25,12),(1.3,-5.8,-2.6,2.4,1.15,13)])
+    for o in body: o.hide_render=False
+    if 'front' in sys.argv: raise SystemExit
+    print('clouds',time.time()-t0,flush=True)
 # line passes
 def over(name,build):
     m=D.materials.new(name); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); t.links.new(e.outputs[0],o.inputs[0]); build(t,e)
@@ -297,5 +463,5 @@ def over(name,build):
 def nb(t,e):
     g=t.nodes.new('ShaderNodeNewGeometry'); v=t.nodes.new('ShaderNodeVectorMath'); v.operation='MULTIPLY_ADD'; v.inputs[1].default_value=(.5,.5,.5); v.inputs[2].default_value=(.5,.5,.5); t.links.new(g.outputs['Normal'],v.inputs[0]); t.links.new(v.outputs[0],e.inputs[0])
 def ib(t,e):
-    oi=t.nodes.new('ShaderNodeObjectInfo'); c=t.nodes.new('ShaderNodeCameraData'); m=t.nodes.new('ShaderNodeMapRange'); m.inputs[1].default_value=12; m.inputs[2].default_value=36; t.links.new(c.outputs['View Z Depth'],m.inputs[0]); k=t.nodes.new('ShaderNodeCombineXYZ'); t.links.new(oi.outputs['Random'],k.inputs[0]); t.links.new(m.outputs[0],k.inputs[1]); mm=t.nodes.new('ShaderNodeMath'); mm.operation='MULTIPLY'; mm.inputs[1].default_value=.1; t.links.new(oi.outputs['Object Index'],mm.inputs[0]); t.links.new(mm.outputs[0],k.inputs[2]); t.links.new(k.outputs[0],e.inputs[0])
+    oi=t.nodes.new('ShaderNodeObjectInfo'); c=t.nodes.new('ShaderNodeCameraData'); m=t.nodes.new('ShaderNodeMapRange'); m.inputs[1].default_value=8; m.inputs[2].default_value=32; t.links.new(c.outputs['View Z Depth'],m.inputs[0]); k=t.nodes.new('ShaderNodeCombineXYZ'); t.links.new(oi.outputs['Random'],k.inputs[0]); t.links.new(m.outputs[0],k.inputs[1]); mm=t.nodes.new('ShaderNodeMath'); mm.operation='MULTIPLY'; mm.inputs[1].default_value=.1; t.links.new(oi.outputs['Object Index'],mm.inputs[0]); t.links.new(mm.outputs[0],k.inputs[2]); t.links.new(k.outputs[0],e.inputs[0])
 over('normal',nb); over('ids',ib); print('all',time.time()-t0)
