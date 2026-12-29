@@ -51,6 +51,35 @@ Do not publish unfinished floors merely to preview their UI.
 - **The highest floor's badge** (`apps/client/src/spire/badge.ts`): the
   Lobby, your card and a friend's card, in `--mode-spire`.
 
+## Blessings, golden ones and pairs
+
+- **Data:** the ordinary ones in `packages/shared/src/spire.ts`
+  (`SPIRE_BLESSINGS`); the six golden ones ("rare" in the code), their
+  numbers and the three pairs in `packages/shared/src/spire-rares.ts`. A
+  golden one is held once, and everything ends with the climb.
+- **Who is dealt what** (`packages/shared/src/spire-offers.ts`): one card in
+  each choice fits what the climber holds; a pair's missing half is dealt
+  until it is taken; after a zone's elite all three are golden. No card that
+  would do nothing is dealt: Rally to someone climbing alone, Overflow to a
+  kit that never heals, Buddy System without a pet.
+- **What they do in a fight:** `apps/server/src/spire-rares.ts`. The buddy
+  stays inside the pets' own rule: never against people.
+- **Older apps** never get a golden id: an app says which ones it knows as it
+  connects (`SPIRE_RARES_VERSION`, `raresKnown`), and a seat that didn't is
+  dealt ordinary cards. Raise the version with every new golden id.
+- **The look:** the drawings in `apps/client/src/spire/rare-art.ts`, the card
+  in `rare-card.ts`, the effects in `apps/client/src/battle/spire-rare-fx.ts`.
+
+## Measure a climb, not a floor
+
+`scripts/balance/spire-climb.ts <level> <sizes> <climbs> [zones]` plays whole
+climbs with the bots, from a zone's first floor to its boss, with the second
+try and the cards. `SPIRE_CLIMB_PICKS=person` picks cards as a person would,
+`random` shows what each card is worth. `spire-climb-report.ts` compares two
+sets of runs; `spire-climb-why.ts` names the attacks behind the falls and the
+boss's health left. Read those before turning a number: mend an attack that
+can't be dodged first, change health last.
+
 ## Prizes only the Spire gives
 
 `packages/shared/src/spire-items.ts` lists them, with the floor each belongs
