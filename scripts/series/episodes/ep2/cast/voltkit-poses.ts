@@ -5,16 +5,13 @@
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { seated } from "../../../engine/acting";
 import { EARS_OUT } from "../../../props/box-on-head";
-import {
-  ANKLE_FLAT,
-  sittingLegsToUs,
-  type LegPose,
-} from "../../../engine/legs";
+import { sittingLegsToUs, type LegPose } from "../../../engine/legs";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { BENCH } from "../kitchen-map";
 import { balancing, balancingToUs } from "../../ep1/balancing";
 import { bows, leansBack, tilts } from "./leaning";
 import type { LinePose } from "./line-pose";
+import { LUNGING, PLANTED } from "./strides";
 
 /** Nine, on its crown, until the bench takes it: it rocks one way as the head
  *  gives the other. */
@@ -36,36 +33,6 @@ const PLOWING: readonly LegPose[] = [
   {
     ...{ leg: "legR", hip: { x: -0.6, y: -8 }, foot: { x: -1.5, y: -2.6 } },
     ...{ toes: -1, sole: 0.42, near: true },
-  },
-];
-/** One long stride: the far foot ahead in the air, the near one pushing off. */
-const LUNGING: readonly LegPose[] = [
-  {
-    ...{ leg: "legL", hip: { x: -5.4, y: -8.8 }, foot: { x: -13, y: -4.6 } },
-    ...{ toes: -1, sole: 0.4 },
-  },
-  {
-    ...{ leg: "legR", hip: { x: 4.4, y: -8.4 }, foot: { x: 9.6, y: -3.4 } },
-    ...{ toes: -1, sole: -0.5, near: true },
-  },
-];
-/** Feet apart on the floor, planted. */
-const PLANTED: readonly LegPose[] = [
-  {
-    ...{
-      leg: "legL",
-      hip: { x: -5.2, y: -8.6 },
-      foot: { x: -9.4, y: ANKLE_FLAT },
-    },
-    ...{ toes: -1, sole: 0 },
-  },
-  {
-    ...{
-      leg: "legR",
-      hip: { x: 5.2, y: -8.6 },
-      foot: { x: 8, y: ANKLE_FLAT },
-    },
-    ...{ toes: -1, sole: 0, near: true, down: true },
   },
 ];
 /** All of the far arm's reach: the near one's is half under its scarf. */

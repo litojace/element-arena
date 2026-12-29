@@ -31,6 +31,8 @@ export interface HeldBox {
   /** That edge: the one by its holder, or the far one, which stays on the
    *  ground as a wheelbarrow's wheel does. */
   on?: "near" | "far";
+  /** From the front, held up before its face: only its paws are before it. */
+  before?: boolean;
   /** What is in chalk on it: 9, later 8. */
   number?: ChalkNumber;
 }

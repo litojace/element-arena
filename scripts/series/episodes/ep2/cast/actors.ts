@@ -10,7 +10,7 @@ import { armOverScarf, scarfOverChin } from "../../../engine/measure-scarf";
 import { everyArm } from "../../../engine/every-arm";
 import type { ArmPose } from "../../../engine/arms";
 import type { FaceTable } from "../../../engine/faces";
-import { castOf, drawFigure } from "../../../engine/figure";
+import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import { layArm } from "../../../engine/lay-arm";
 import type { FigurePose } from "../../../engine/figures";
 import { newCanvas } from "../../../engine/paint";
@@ -18,6 +18,7 @@ import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
 import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
+import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, flameLights } from "./flames";
 import { flour } from "./floured";
 import {
@@ -108,6 +109,10 @@ const placed = (it: Actor): Placed => {
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };
 
+const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
+  ...{ down: "front", up: "back" },
+  ...{ left: "left", right: "right" },
+};
 /** How much of the floor's shade a figure is spared; and flour, the brightest
  *  thing there is. */
 const SPARED = 0.5,
@@ -124,6 +129,7 @@ export async function createActors(
   const studio = await createStudio(cast, faces),
     arms = await paintArms(),
     holdSpoon = await paintSpoon(),
+    sprig = await paintSprig(),
     boxes = new Map(
       await Promise.all(
         CHALKED.map(async (n) => [n, await studio.box(n)] as const),
@@ -224,8 +230,27 @@ export async function createActors(
         const { box } = it,
           painted = boxes.get(box?.number ?? 9)!,
           hugs = box && !box.onHead ? drawsHeldBox(painted, p, box) : undefined;
+        const view = SPRIG_VIEWS[it.facing],
+          drawsSprig = (behind: boolean) => {
+            if (it.id === "mossloth" && !it.asInGame)
+              if (sprig.behind(view) === behind)
+                sprig.draw(c, t, studio, p, view, 1);
+          };
         keep(figure, () => {
-          drawFigure(studio, arms, p, hugs);
+          drawsSprig(true);
+          drawFigure(
+            studio,
+            arms,
+            p,
+            box && !box.onHead && box.before ? undefined : hugs,
+          );
+          if (hugs && box && !box.onHead && box.before) {
+            hugs(c);
+            for (const pose of p.arms ?? [])
+              layArm(studio, arms, p, pose, { only: "forearm" });
+          }
+          drawArmsOver(studio, arms, p);
+          drawsSprig(false);
           if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
           if (box?.onHead) drawBoxOnHead(studio, painted, p, box);
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);

@@ -15,6 +15,8 @@ import { createActors, type Actor } from "./actors";
 import { CINDRAKE_WITH_THE_BOX } from "./cindrake-box-poses";
 import { CINDRAKE_LINES } from "./cindrake-poses";
 import type { LinePose, LineSet } from "./line-pose";
+import { MOSSLOTH_LINES } from "./mossloth-poses";
+import { PYRANDA_LINES } from "./pyranda-poses";
 import { VOLTKIT_LINES } from "./voltkit-poses";
 
 const ON_BENCH = { x: 1.15, y: 1, up: BENCH.tall } as const;
@@ -48,6 +50,8 @@ function alongTheBench({ x, y, up }: Place): Lens {
 export const SETS = {
   lines: { who: "cindrake", poses: CINDRAKE_LINES },
   box: { who: "cindrake", poses: CINDRAKE_WITH_THE_BOX },
+  mossloth: { who: "mossloth", poses: MOSSLOTH_LINES },
+  pyranda: { who: "pyranda", poses: PYRANDA_LINES },
   voltkit: { who: "voltkit", poses: VOLTKIT_LINES },
 } as const satisfies Record<string, LineSet>;
 /** Every face a set shows: what its rig must load. */
