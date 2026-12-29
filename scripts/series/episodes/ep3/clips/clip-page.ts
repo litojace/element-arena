@@ -1,7 +1,8 @@
 /** In the page: a clip, moment by moment. For film-clip.mts. */
 import type { CharacterId } from "@arena/shared";
 import { FRAME } from "../../../engine/camera";
-import type { FaceTable } from "../../../engine/faces";
+import { plainFacesOf, type FaceTable } from "../../../engine/faces";
+import { isEverydayFace } from "../../../../../apps/client/src/art/story-faces";
 import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
@@ -57,6 +58,24 @@ const threeEars = (who: readonly Actor[]) =>
     )
     .map(({ id }) => `${id} has three ears: \`turned.ears\` from the side`);
 
+/** Eyes without their sparkle are drawn only for the faces a table names as
+ *  plain; any other's are a black square with a green edge. */
+const noPlainEyes = (who: readonly Actor[], table: FaceTable) =>
+  who
+    .filter(({ plain }) => plain)
+    .map(({ id, mood = "normal", gaze }) => ({ id, mood, gaze }))
+    .filter(
+      ({ id, ...face }) =>
+        !isEverydayFace(face) &&
+        !plainFacesOf(table, id).some(
+          (it) => it.mood === face.mood && it.gaze === face.gaze,
+        ),
+    )
+    .map(
+      ({ id, mood, gaze }) =>
+        `${id} has no plain eyes for "${mood}${gaze ? ` ${gaze}` : ""}": the clip's faces must name it with plain: true`,
+    );
+
 async function openClip(fonts: FontUrls, number: number) {
   const clip = CLIPS.find((it) => it.shot.shot === number);
   if (!clip)
@@ -66,10 +85,11 @@ async function openClip(fonts: FontUrls, number: number) {
   const { shot, seconds, moves, faces = {} } = clip,
     ready = await createRoofThings(),
     still = shot.staged(ready),
+    table = everyFace(facesOf(still.who), faces),
     stage = await createRoofStage(
       fonts,
       still.who.map(({ id }) => id),
-      everyFace(facesOf(still.who), faces),
+      table,
       numberIn(shot),
     );
   let last: number | undefined;
@@ -95,6 +115,7 @@ async function openClip(fonts: FontUrls, number: number) {
         url: canvas.toDataURL("image/jpeg", 0.92),
         faults: [
           ...threeEars(who),
+          ...noPlainEyes(who, table),
           ...tails!.drawn.flatMap((it) =>
             tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
           ),

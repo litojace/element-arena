@@ -126,8 +126,9 @@ const FROM_THE_FLOOR = along(0.9, 2.16, {
   eye: { x: 3.1, y: -2.1, up: 0.26 },
 });
 const FAR_OFF = { x: 0.9, y: -2.52, up: 0 } as const;
+/** (The pool runs out of the picture's left: its far end is never seen.) */
 export const SPILLS: readonly Spill[] = [
-  { x: 1.75, y: -1.5, rx: 0.62, ry: 0.5 },
+  { x: 1.8, y: -1.36, rx: 0.78, ry: 0.68 },
   { x: 2.2, y: -1.86, rx: 0.3, ry: 0.2, turned: 2 },
   { x: 1.75, y: -2.1, rx: 0.26, ry: 0.16, turned: 4 },
 ];

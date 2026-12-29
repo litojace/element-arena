@@ -290,9 +290,10 @@ export function cabPieces(lens: Lens, art: Art, state: RoofState): Piece[] {
   const facing = lens.looks === "wall",
     far = facing ? back : x0,
     near = facing ? front : x1;
+  // (Each from where they meet outward: one is the other's mirror image.)
   const doors = [
     [back - slides, middle - slides],
-    [middle + slides, front + slides],
+    [front + slides, middle + slides],
   ].map(([from, to]) => ({
     ...{ art: art.cab.door, near },
     corners: facingDoor(x1 + 0.02, [from, to], [up[0] + 0.1, up[1] - 0.14]),

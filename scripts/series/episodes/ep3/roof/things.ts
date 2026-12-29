@@ -546,7 +546,11 @@ export const paintGlass = (w: number, mullions: number) =>
     bar(0, 0, 6, h);
     bar(w - 6, 0, 6, h);
   });
-/** One of its two sliding doors. */
+/** Of a door's frame, in cm; the two uprights that meet in the middle are thin,
+ *  so that shut doors hide little of a face behind them. */
+const CAB_FRAME = { thick: 4, meets: 1.8 } as const;
+/** One of its two sliding doors; its left edge is the one that meets the
+ *  other's. */
 export const paintCabDoor = (w: number) =>
   painted(w, cabTall - 24, 5, (c) => {
     const h = cabTall - 24;
@@ -559,9 +563,12 @@ export const paintCabDoor = (w: number) =>
     c.lineTo(w * 0.32, h);
     c.lineTo(0, h);
     c.fill();
-    c.strokeStyle = "#a4aac6";
-    c.lineWidth = 4;
-    c.strokeRect(2, 2, w - 4, h - 4);
+    const { thick, meets } = CAB_FRAME;
+    c.fillStyle = "#a4aac6";
+    c.fillRect(0, 0, w, thick);
+    c.fillRect(0, h - thick, w, thick);
+    c.fillRect(0, 0, meets, h);
+    c.fillRect(w - thick, 0, thick, h);
     c.strokeStyle = INK;
     c.lineWidth = SEAM;
     c.strokeRect(0.3, 0.3, w - 0.6, h - 0.6);

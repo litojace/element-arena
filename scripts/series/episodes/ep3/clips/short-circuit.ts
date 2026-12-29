@@ -13,6 +13,7 @@ import { hatOn } from "../props/hat-on";
 import { lanceArc } from "../props/lance-arc";
 import { liveWire, wireLight } from "../props/live-wire";
 import { furBall, furSnaps } from "../props/puffball";
+import { railHum } from "../props/rail-hum";
 import { RAIL_TALL } from "../roof/things";
 import { NEON_NIGHT } from "../roof/night";
 import {
@@ -79,6 +80,9 @@ const HOT_FEET: Clip = {
   },
 };
 
+/** It hums louder under a stop, until the cut: how loud when all is well. */
+const HUM = { from: 0.12, swells: [0.42, 1.3], stays: 0.55 } as const;
+const LOOKS_DOWN = 0.82;
 /** Along the rail, a skid, and a look at what hums under its feet. */
 const SKIDS = [0.42, 0.86] as const,
   /** (It stands where shot 32 finds it.) */
@@ -86,13 +90,24 @@ const SKIDS = [0.42, 0.86] as const,
 const ON_THE_RAIL: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 31),
   seconds: 1.3,
-  faces: { voltkit: [{ from: 0, mood: "determined" }] },
-  moves(t, { who: [voltkit] }) {
+  faces: {
+    voltkit: [
+      { from: 0, mood: "determined" },
+      { from: 0, mood: "surprised", gaze: "down-left", plain: true },
+    ],
+  },
+  moves(t, { who: [voltkit], lights = [] }) {
     const runs = t < SKIDS[0],
       { legs, arms, up } = gallop(2.6 * t),
       skid = ease(t, ...SKIDS),
-      looks = ease(t, 0.9, 1.05);
+      looks = ease(t, LOOKS_DOWN - 0.06, LOOKS_DOWN + 0.14),
+      hums = mix(HUM.from, 1, ease(t, ...HUM.swells));
     return {
+      things: [railHum(hums)],
+      lights: lights.map((it) => ({
+        ...it,
+        power: it.power * (1 + 1.4 * hums),
+      })),
       state: {
         night: { ...NEON_NIGHT, rail: 0.35 + 0.65 * ease(t, 0.1, 0.8) },
       },
@@ -114,10 +129,12 @@ const ON_THE_RAIL: Clip = {
                 mood: "determined" as const,
                 plain: false,
               }
-            : {}),
+            : t >= LOOKS_DOWN
+              ? { gaze: "down-left" as const }
+              : {}),
           act(s) {
-            leansBack(s, runs ? -9 : 9 - 5 * looks);
-            bows(s, 13 * looks);
+            leansBack(s, runs ? -9 : 9 - 14 * looks);
+            bows(s, 24 * looks);
           },
         },
       ],
@@ -136,6 +153,7 @@ const ZAPPED: Clip = {
       flies = ease(t, 0.2, 1.05),
       swell = bump(t, ZAP[0], 0.9);
     return {
+      things: [railHum(mix(1, HUM.stays, ease(t, ZAP[1], 1.1)))],
       who: [
         {
           ...puffball,
