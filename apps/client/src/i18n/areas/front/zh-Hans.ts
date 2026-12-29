@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "实时萌兽对战",
   "front.tap": "轻触开始",
   "front.click": "点击开始",
   "front.connecting": "连接中…",
@@ -41,7 +40,6 @@ const lines: Lines<typeof front> = {
     "你不能用它玩游戏，但仍可以注销它，里面的一切也会一并删除。",
   "front.unavailable": "暂时无法登录，请稍后再试。",
   "front.invite": "你被邀请进入房间 {room}。登录或注册账号就能加入。",
-  "front.lead": "十八位元素英雄。一座热闹的广场。你的下一个对手已经在这儿了。",
   "front.guest.kicker": "游客通行证",
   "front.guest.title": "你正在以游客身份游玩",
   "front.guest.ok.title": "全都能玩",

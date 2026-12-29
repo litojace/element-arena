@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "リアルタイム・クリーチャーバトル",
   "front.tap": "タップでスタート",
   "front.click": "クリックでスタート",
   "front.connecting": "接続中…",
@@ -44,8 +43,6 @@ const lines: Lines<typeof front> = {
   "front.unavailable": "今はログインできません。しばらくしてからまた試してね。",
   "front.invite":
     "部屋{room}に招待されたよ。ログインかアカウント作成で参加しよう。",
-  "front.lead":
-    "18体の属性キャラ。にぎやかなプラザ。次のライバルはもうここにいる。",
   "front.guest.kicker": "ゲストパス",
   "front.guest.title": "ゲストでプレイ中",
   "front.guest.ok.title": "全部遊べる",

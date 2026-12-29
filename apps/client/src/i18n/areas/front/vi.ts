@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "Đấu tướng nguyên tố",
   "front.tap": "Chạm để bắt đầu",
   "front.click": "Bấm để bắt đầu",
   "front.connecting": "Đang kết nối…",
@@ -42,8 +41,6 @@ const lines: Lines<typeof front> = {
   "front.unavailable": "Đăng nhập đang tạm nghỉ. Lát nữa thử lại nha.",
   "front.invite":
     "Bạn được mời vào phòng {room}. Đăng nhập hoặc tạo tài khoản để vào nha.",
-  "front.lead":
-    "Mười tám tướng nguyên tố. Một Plaza sống động. Đối thủ tiếp theo đang chờ bạn đó.",
   "front.guest.kicker": "Vé khách",
   "front.guest.title": "Bạn đang chơi bằng vé khách",
   "front.guest.ok.title": "Chơi được hết",

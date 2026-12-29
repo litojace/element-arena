@@ -40,8 +40,8 @@ previewed with the actual login card on desktop and mobile before replacement.
 ## Selected implementation
 
 The owner selected **B — Elemental horizon**. It was the sign-in screen's
-painting until Poster drew its gold rays there instead
-(`themes/poster/onboarding.css`); no screen showed it any more, so 2.0 took
+painting until Poster drew its gold rays there instead, and since 29 Dec 2026
+the airship ([welcome-deck.md](welcome-deck.md)); no screen showed it any more, so 2.0 took
 the two files out (29 Dec 2026).
 
 `welcome-scene.css` keeps the existing login layout and applies lobby-inspired

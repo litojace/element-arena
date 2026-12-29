@@ -35,7 +35,6 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                     |
 | App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | No               | Made, final drawings             |
 | Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | No               | With the icons                   |
-| Title and sign-up pictures, `public/assets/welcome`          | 4                             | `themes/poster/onboarding.css`: 6 champions                | `scripts/welcome-art` ([welcome-pictures.md](welcome-pictures.md))                                      | No               | Drawn from the rigs, 29 December |
 | Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session      |
 
 `img/pets` shows pets alone, `img/skills` icons, `img/cup` a trophy, the
@@ -147,9 +146,9 @@ badge, the player card and in rooms. `scripts/avatar-art/recenter.py` moved and
 enlarged the other 23, for 2.0 only; `avatars.spec.ts` ("every library avatar
 fills its circle") fails on the old ones.
 
-- **Title and sign-up pictures:** drawn again from the 2.0 rigs (29 December,
-  [welcome-pictures.md](welcome-pictures.md)). The old title backdrop,
-  `elemental-horizon*`, showed on no screen and is gone.
+- **Title and sign-up pictures** are gone (29 December): the front door is the
+  champions' airship, drawn live ([welcome-deck.md](welcome-deck.md)). The old
+  title backdrop, `elemental-horizon*`, showed on no screen and is gone too.
 - **Raids and modes** are taken again (27 December), with new frames picked by
   eye (`PICKS` and `RAIDS` in `make-scenes.py`) and new descriptions in the six
   languages. The website's duel stands its player on open floor

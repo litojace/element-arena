@@ -1126,60 +1126,11 @@
    beside the rules #555 and #557 wrote for those screens meanwhile.
    ========================================================================== */
 
-/* ── Title screen: the cover. An ink slab on the left with the title, the
-      cover's picture on the right behind a white stripe (the Lobby's slab).
-      The picture itself is onboarding.css's ("The cover"). ── */
+/* ── Title screen: the name and "Tap to start" over the airship's deck
+      (welcome-deck.css; their places: onboarding.css). ── */
 :root[data-ui="poster"] .welcome-gate.is-title {
   color: var(--paper);
   font-family: var(--font-body);
-}
-:root[data-ui="poster"] .welcome-gate.is-title::before {
-  z-index: 0;
-  background: var(--ink);
-  clip-path: polygon(0 0, 54% 0, 44% 100%, 0 100%);
-}
-:root[data-ui="poster"] .welcome-gate.is-title::after {
-  inset: 0;
-  block-size: auto;
-  z-index: 0;
-  background: var(--paper);
-  clip-path: polygon(
-    calc(54% + 6px) 0,
-    calc(54% + 14px) 0,
-    calc(44% + 14px) 100%,
-    calc(44% + 6px) 100%
-  );
-}
-:root[data-ui="poster"] .title-brand {
-  left: max(28px, calc(var(--safe-left, 0px) + 18px));
-  top: 50%;
-  transform: translateY(-58%);
-  justify-items: start;
-  text-align: left;
-}
-/* The kicker grows with the screen a little (11 px on phones, 15 px on a
-   1440 px desktop), so it keeps its place over a 128 px title. */
-:root[data-ui="poster"] .title-brand .gate-kicker {
-  display: inline-block;
-  color: var(--el);
-  font: 700 calc(clamp(11px, 1.05vw, 16px) * var(--text-scale, 1)) / 1
-    var(--font-body);
-  letter-spacing: 0.22em;
-  text-shadow: none;
-}
-:root[data-ui="poster"] .title-brand h1 {
-  font: 400 calc(clamp(58px, 9.6vw, 128px) * var(--text-scale, 1)) / 0.86
-    var(--font-display);
-  letter-spacing: 0.01em;
-  text-shadow: none;
-}
-:root[data-ui="poster"] .title-brand h1 span {
-  color: var(--el);
-}
-/* The prompt lines up with the name on the slab (title-screen.spec.ts). */
-:root[data-ui="poster"] .title-tap {
-  align-items: flex-start;
-  padding-left: max(28px, calc(var(--safe-left, 0px) + 18px));
 }
 /* A slanted block in the element colour. As the kit's primary button, the
    slant is drawn behind it (::before) and its own box stays square, so the
@@ -1268,8 +1219,9 @@
   border-radius: 0;
 }
 :root[data-ui="poster"] .title-hint {
-  color: #b8b8c0;
-  text-shadow: none;
+  color: var(--bare-ink);
+  font-weight: 700;
+  text-shadow: var(--bare-word-halo);
 }
 :root[data-ui="poster"] .title-who {
   border: 0;
@@ -1309,13 +1261,9 @@
   font: 400 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-display);
   letter-spacing: 0.04em;
 }
-/* The quick buttons (Settings, Help, Support, Repair), here and on the
-   sign-in screen: square ink tiles, as every other control in Poster
-   (owner, 27 Nov 2026: option C of three; until then they were the one
-   round shape left on these two screens). On the title they stand on the
-   cover: plain ink, their labels ink with no outline. On the sign-in
-   screen's slab a tile is the lighter ink with the cover's colour along
-   its bottom edge (onboarding.css). 44 px, a finger wide. */
+/* The quick buttons (Settings, Help, Support, Repair) in MENU's panel, here
+   and on the sign-in screen: square ink tiles, as every other control in
+   Poster (owner, 27 Nov 2026: option C of three). */
 :root[data-ui="poster"] .title-quick-icon {
   border: 0;
   border-radius: 0;
@@ -1337,36 +1285,17 @@
   text-transform: uppercase;
   text-shadow: none;
 }
-:root[data-ui="poster"] .welcome-gate.is-title .title-quick-btn {
-  color: var(--ink);
-}
-:root[data-ui="poster"] :is(.title-status, .title-build) {
-  padding: 4px 8px;
-  background: var(--ink);
-  color: var(--paper);
-  text-shadow: none;
-}
-/* The server line on the title cover: bare, no ink chip (owner, 29 Nov:
-   option C). Ink words on the gold rays (cream failed AA there, and its
-   outline blurred at this size); the dot keeps its colour with an ink
-   ring. */
-:root[data-ui="poster"] .welcome-gate .title-status {
-  background: none;
-  color: var(--ink);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  word-spacing: 0.15em;
-}
-:root[data-ui="poster"] .welcome-gate .title-status .title-dot {
-  box-shadow: 0 0 0 2px var(--ink);
-}
-/* The version: quiet words in the body face, here and under the sign-in
-   screen's quick buttons (it was Anton, as loud as a label). */
-:root[data-ui="poster"] :is(.title-build, .gate-build) {
+/* The server's line and the version: bare cream on the sky, no chip (owner,
+   29 Nov: option C); the dot keeps its colour with an ink ring. */
+:root[data-ui="poster"] :is(.title-status, .title-build, .gate-build) {
+  color: var(--bare-ink);
   font-family: var(--font-body);
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--ui-faint);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: var(--bare-word-halo);
+}
+:root[data-ui="poster"] .title-status .title-dot {
+  box-shadow: 0 0 0 2px var(--ink);
 }
 :root[data-ui="poster"]:where([data-motion="reduced"]) .title-prompt {
   animation: none;

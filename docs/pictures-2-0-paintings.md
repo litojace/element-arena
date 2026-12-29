@@ -50,8 +50,8 @@ python3 scripts/loading-art/shrink-references.py
 `python3 scripts/import-loading-art.py <folder> --check`, then without
 `--check`. Look at each on the curtain at 667 x 375 (`localStorage["ea-next-art"] = "<scene id>"`).
 
-The title and sign-up pictures are drawn by a script, not in ChatGPT (owner,
-29 Dec): [welcome-pictures.md](welcome-pictures.md).
+The title and sign-up screens use no painting (owner, 29 Dec):
+[welcome-deck.md](welcome-deck.md).
 
 ## Style block: loading scenes
 

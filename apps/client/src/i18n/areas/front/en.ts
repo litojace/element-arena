@@ -6,7 +6,6 @@
  * voice of each language. TussleTails and Elemental Plaza stay as they are.
  */
 export const front = {
-  "front.kicker": "Real-time creature duels",
   "front.tap": "Tap to start",
   "front.click": "Click to start",
   "front.connecting": "Connecting…",
@@ -47,8 +46,6 @@ export const front = {
   "front.unavailable": "Sign-in isn't available right now. Try again in a bit.",
   "front.invite":
     "You're invited to room {room}! Log in or create an account to hop in.",
-  "front.lead":
-    "Eighteen elemental fighters. One living Plaza. Your next rival is already here.",
   "front.guest.kicker": "Guest pass",
   "front.guest.title": "You're playing as a guest",
   "front.guest.ok.title": "Everything works",
