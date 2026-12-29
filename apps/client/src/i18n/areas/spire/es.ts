@@ -321,7 +321,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "Prismell Ascendido",
   "spire.zone.5.guide": "El raid de Prismell, paso a paso",
   "spire.zone.5.bossLead":
-    "Prismell, evolucionado. Las reglas de su raid siguen igual (pásense el rayo de sol de uno a otro, gira los espejos con Girar espejo, lleva la luz a su corazón para romper el escudo, aparta la vista de su Destello), pero más intensas: un Eclipse mueve el tragaluz (el relevo vuelve a empezar desde la nueva ventana), un Prisma Umbrío que solo se limpia con luz pasada por un compañero a un paso, combos y menos oportunidades de atacar.",
+    "Prismell, evolucionado. Las reglas de su raid siguen igual (pásense el rayo de sol de uno a otro, gira los espejos con Girar espejo, lleva la luz a su corazón para romper el escudo, aparta la vista de su Destello), pero más intensas: un Eclipse mueve el tragaluz (el relevo vuelve a empezar desde la nueva ventana), un Prisma Umbrío que solo se limpia con luz pasada por un compañero a un paso, combos y menos oportunidades de atacar. La luz chamusca a quien la lleva, así que no te duermas.",
   "spire.zone.5.bossReads":
     "Los halos se cierran sobre el lugar al que sueles esquivar, atacar sin moverte atrae una Lanza Prisma, una Lanza Prisma puede curvarse en un Halo Aplastante (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.6.name": "Terraza del Cielo",

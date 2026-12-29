@@ -1338,4 +1338,14 @@ describe("embers", () => {
     expect(drawn("ascendant")).toBeGreaterThan(drawn("raid"));
     expect(A.rainDelay).toBeGreaterThan(E.rain.delay);
   });
+
+  it("and the raid's own Lumiwick keeps its numbers", () => {
+    // The Spire's are its own (ASCENDANT_LUMIWICK): none may reach the raid.
+    expect({
+      rain: E.rain.delay,
+      light: E.lightSeconds,
+      expose: E.expose,
+    }).toEqual({ rain: 1.2, light: 2, expose: 5 });
+    expect(drawn("raid")).toBeCloseTo(1.2, 5);
+  });
 });
