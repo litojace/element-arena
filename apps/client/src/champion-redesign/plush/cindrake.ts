@@ -1,6 +1,6 @@
 import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
-import { CHAMPION_LINE_MAX } from "../../art-outline";
+import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
 import {
   alongSpine,
@@ -13,10 +13,12 @@ import {
   path,
   ribbon,
   ribbonEdge,
+  swelling,
+  type Pt,
 } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
-import { fire, matte, metal, rounded, type Spine } from "./materials";
+import { fire, matte, metal, rail, rounded, type Spine } from "./materials";
 import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
 import { armIn, wristOf, type RestingArm } from "./arm-rest";
 import { ownArms } from "./own-arms";
@@ -201,25 +203,32 @@ const placedWing = (k: Kit, t: Tones, dir: RedesignView) => {
   return `<g transform="${place} scale(${size}) translate(-122 -130)" stroke-width="${pen}">${wing(k, t)}</g>`;
 };
 /**
- * Rounded plates from its nape down its back, each with fire showing under
- * it: where it lies, and half its width.
+ * Rounded plates down its back, each with fire showing under it: its top, its
+ * height and half its width. The first starts clear of the head, also when that
+ * bobs, and the last ends where the tail begins: each is seen whole (the
+ * owner, 28 Dec: the head hid the first and the tail lay over the last).
  */
 const PLATES = [
-  [98, 7],
-  [111, 8.6],
-  [124, 10],
-  [138, 8.2],
-  [151, 6.4],
+  [127.8, 8.6, 8.8],
+  [134.8, 7.7, 7.4],
+  [141, 6.6, 6],
 ] as const;
 const plates = (k: Kit, t: Tones) =>
-  PLATES.map(([y, half], i) => {
-    const under = `M${100 - half} ${y + 9}Q100 ${y + 14} ${100 + half} ${y + 9}`;
+  PLATES.map(([top, high, half], i) => {
+    const side = top + high * 0.76,
+      under = `M${100 - half} ${side}Q100 ${top + high * 1.22} ${100 + half} ${side}`;
     return (
-      line(under, t.p.glow, 5, 0.9) +
+      line(under, t.p.glow, 4.4, 0.9) +
       path(
-        `${under}Q${100 + half} ${y + 1} 100 ${y - 4}Q${100 - half} ${y + 1} ${100 - half} ${y + 9}Z`,
-        matte(k, `plate${i}`, [94, y - 4, 106, y + 12], t.rockLit, t.p.dark),
-        ` stroke="${t.p.dark}" stroke-width="1.7"`,
+        `${under}Q${100 + half} ${top + high * 0.3} 100 ${top}Q${100 - half} ${top + high * 0.3} ${100 - half} ${side}Z`,
+        matte(
+          k,
+          `plate${i}`,
+          [94, top, 106, top + high * 1.2],
+          t.rockLit,
+          t.p.dark,
+        ),
+        ` stroke="${t.p.dark}" stroke-width="1.6"`,
       )
     );
   }).join("");
@@ -285,6 +294,19 @@ export const CINDRAKE_TAIL: Spine = [
   [168, 149, 9],
   [172, 137, 5.6],
 ];
+/**
+ * From behind it grows out of the middle of the lower back, under the last
+ * plate, and swings out to its side to the same flame.
+ */
+export const CINDRAKE_TAIL_BEHIND: Spine = [
+  [98.8, 158.6, 10.4],
+  [107.4, 161.6, 11.2],
+  [119.6, 163.6, 11.8],
+  [137, 163.4, 12],
+  [153, 160, 11.5],
+  [168, 149, 9],
+  [172, 137, 5.6],
+];
 /** Where the tail's flame stands; a costume may hold its tail another way. */
 const wickAt = (spine: Spine = CINDRAKE_TAIL) => {
   const [tip] = alongSpine(spine, 1, [1, 1]);
@@ -307,31 +329,109 @@ export const tailFlame = (spine?: Spine): [number, number][] => {
     ] as const
   ).map(([dx, dy]) => [x + dx, y + dy]);
 };
-const tail = (k: Kit, t: Tones, back: boolean) => {
+const tail = (k: Kit, t: Tones, back: boolean, skin: string | null) => {
   const { x, y } = wickAt();
   return (
-    k.form(
-      ribbon(CINDRAKE_TAIL),
-      k.linear(
-        "tail",
-        [120, 168, 168, 128],
-        [
-          [0, t.fur.deep],
-          [0.6, t.fur.mid],
-          [1, t.fur.coat],
-        ],
-      ),
-      rounded(CINDRAKE_TAIL, 11, t.p.dark),
-      {
-        outline: back
-          ? ribbon(CINDRAKE_TAIL)
-          : ribbonEdge(CINDRAKE_TAIL, [0, 0]),
-      },
-    ) +
+    (back
+      ? tailBehind(k, t, skin)
+      : k.form(
+          ribbon(CINDRAKE_TAIL),
+          k.linear(
+            "tail",
+            [120, 168, 168, 128],
+            [
+              [0, t.fur.deep],
+              [0.6, t.fur.mid],
+              [1, t.fur.coat],
+            ],
+          ),
+          rounded(CINDRAKE_TAIL, 11, t.p.dark),
+          { outline: ribbonEdge(CINDRAKE_TAIL, [0, 0]) },
+        )) +
     lampLight(k, "wick", t.p.glow, [x, y - 12, 14], 0.6) +
     wick(k, t, x, y)
   );
 };
+/** Through cloth: the same, its root rounded off. */
+const CLOTHED_ROOT: Spine = [
+  [94, 157.4, 7.6],
+  [98, 159, 10.6],
+  ...CINDRAKE_TAIL_BEHIND.slice(1),
+];
+/** The slit in the cloth that it comes out of: a dark lip past the root. */
+const opening = (t: Tones) =>
+  flat(
+    "M106 148.6Q96.4 144.4 91.6 150.2Q87.2 157.6 89.8 165.2Q92.6 171.6 101 171.4Z",
+    mixHex(t.p.dark, "#120a12", 0.55),
+  );
+/** The looks with a bare lower back, for the tail to grow out of. */
+const BARE_BACK: ReadonlySet<string> = new Set(
+  ["birthstone", "ashen", "coral", "lime-flame", "astral-court"].map(
+    (look) => `cindrake-${look}`,
+  ),
+);
+/**
+ * On a bare back its root is open: the coat runs from the body into the tail,
+ * clear of the last plate, and the outline thins away on both sides. Through
+ * cloth it has an edge.
+ */
+const tailBehind = (k: Kit, t: Tones, skin: string | null) => {
+  const bare = !skin || BARE_BACK.has(skin),
+    spine = bare ? CINDRAKE_TAIL_BEHIND : CLOTHED_ROOT,
+    shape = ribbon(spine);
+  const coat = bare
+    ? k.linear(
+        "tailRoot",
+        [99, 153, 102, 157.6],
+        [
+          [0, t.fur.mid, 0],
+          [1, t.fur.mid],
+        ],
+      )
+    : t.fur.mid;
+  const shade = k.linear(
+    "tail",
+    [100, 154, 156, 166],
+    [
+      [0, t.fur.deep, 0],
+      [0.4, t.fur.deep],
+      [0.75, t.fur.mid],
+      [1, t.fur.coat],
+    ],
+  );
+  return (
+    (bare ? "" : opening(t)) +
+    k.form(
+      shape,
+      coat,
+      flat(shape, shade) +
+        line(rail(spine, 0.78, [0.3, 0.96]), t.p.dark, 6.8, 0.34) +
+        line(rail(spine, -0.42, [0.24, 0.96]), "#ffffff", 3.7, 0.6),
+      { outline: bare ? ribbonEdge(spine, [1, 1]) : shape },
+    ) +
+    (bare
+      ? ROOT_ENDS.map((end) =>
+          flat(swelling(end, CHAMPION_OUTLINE), t.fur.ink),
+        ).join("")
+      : "")
+  );
+};
+/** Where its outline runs out on the back, from the tail on. */
+const ROOT_ENDS: readonly (readonly Pt[])[] = [
+  [
+    [106, 173.2],
+    [101.6, 172.2],
+    [95.6, 169.4],
+    [90.6, 165],
+    [87.4, 159.4],
+  ],
+  [
+    [113.6, 152],
+    [109.4, 150.8],
+    [106.4, 149.2],
+    [104.2, 147],
+  ],
+];
 /** Both flames in a costume's own colors, laid over the ones it was born with. */
 export const flamesIn = (glow: string, ember: string) => {
   const t: FireTones = { p: { glow }, ember };
@@ -467,7 +567,7 @@ export const cindrakePolished: Redesign = {
             sleeveless,
             worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
           })),
-        tail: tail(k, t, back),
+        tail: tail(k, t, back, skin),
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
           ? // The far horn grows from behind the flames.
