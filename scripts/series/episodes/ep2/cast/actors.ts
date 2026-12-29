@@ -25,6 +25,7 @@ import { drawWithin } from "../../../engine/within";
 import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
+import type { Burning } from "./burning-nut";
 import { drawDullBead, drawFlames, firesOf, flameLights } from "./flames";
 import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
@@ -84,8 +85,8 @@ export interface Actor
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
   spoon?: HeldSpoon;
-  /** A chestnut on fire, on that arm's paw, its flame turned so far. */
-  fire?: { arm: ArmPart; turn: number };
+  /** A chestnut on fire, on that arm's paw. */
+  fire?: Burning & { arm: ArmPart };
   /** Its bag of chestnuts, before its body: the arms it isn't told to bend are
    *  round it. */
   bag?: boolean;
@@ -259,13 +260,13 @@ export async function createActors(
   /** On its paw, wherever its body has taken that. */
   const fireOn = (
     p: Placed,
-    { arm, turn }: NonNullable<Actor["fire"]>,
+    { arm, ...burns }: NonNullable<Actor["fire"]>,
     at: Place,
   ) => {
     const pose = p.arms?.find((it) => it.arm === arm);
     if (!pose) throw new Error(`${p.id}: no ${arm} to hold the fire`);
     const { paw } = bendArm(studio, p, pose);
-    return burningNut(at, turn, {
+    return burningNut(at, burns, {
       x: (paw.x / SHEET.dense - SHEET.wide / 2) * CM,
       up: (SHEET.foot - paw.y / SHEET.dense) * CM + ON_THE_PAW,
     });

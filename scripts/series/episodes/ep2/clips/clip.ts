@@ -5,6 +5,7 @@ import type { FaceTable } from "../../../engine/faces";
 import type { InRoom } from "../kitchen/room";
 import type { Shown } from "../kitchen-stage";
 import type { InTheAir } from "../cast/box-alone";
+import type { Burning } from "../cast/burning-nut";
 import type { NutOnCake } from "../cast/nut-on-cake";
 import type { ChalkNumber } from "../cast/held-box";
 import type { FallenFlour } from "../kitchen/fallen-flour";
@@ -38,10 +39,12 @@ export interface Ready {
   flour: FallenFlour;
   /** Down the wall, and later along the bench. */
   ink: Ink;
-  /** The spoon, its handle in a beam. */
-  stuck(at: InRoom["at"], turn: number): InRoom;
+  /** The spoon, its handle in a beam, and `pulled` so many cm out of it. */
+  stuck(at: InRoom["at"], turn: number, pulled?: number): InRoom;
+  /** What it leaves in the wood. */
+  hole(at: InRoom["at"]): InRoom;
   /** Pyranda's chestnut in the air, on fire. */
-  burningNut(at: InRoom["at"], turn: number): InRoom;
+  burningNut(at: InRoom["at"], burns: Burning): InRoom;
   /** Pyranda's bag, put down. */
   bag(at: InRoom["at"]): InRoom;
   /** One chestnut, out of it. */

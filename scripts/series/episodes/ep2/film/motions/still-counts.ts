@@ -1,33 +1,50 @@
 /** What the bang threw up comes down, and Mossloth's arm goes up: shots 38 to
  *  43. */
 import { IN_ITS_ARMS } from "../../cast/pyranda-poses";
-import { both, FRONT, posesOf } from "../../../../engine/arm-poses";
+import { IN_THE_WOOD, middleOfStuck } from "../../cast/spoon";
+import { both, FRONT, posesOf, SIDE } from "../../../../engine/arm-poses";
+import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import { bows, tilts } from "../../cast/leaning";
-import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
+import {
+  FLOUR_DRIFT,
+  MOSSLOTH,
+  PYRANDA_ALONE,
+  SPOON_LANDS,
+} from "../../kitchen-map";
 import type { Place } from "../../kitchen/lens";
-import { drawTurningAir } from "../../kitchen/turning-air";
+import type { InRoom } from "../../kitchen/room";
+import { drawBubbleRound } from "../../kitchen/slow-bubble";
+import { drawSplinters } from "../../kitchen/splinters";
 import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
-import { CAUGHT, LANDS, putDown, STUCK, TURNS } from "../../shots/still-counts";
+import {
+  CAUGHT,
+  CINDRAKE_COMES,
+  putDown,
+  SINKS_TO,
+  TURNS,
+} from "../../shots/still-counts";
+import { HANGS, SLIPS, STUCK, warmLight } from "../../shots/spoon-in-beam";
 import type { Motion } from "../motion";
-import { armsThrough } from "../moves";
+import { armsThrough, walks } from "../moves";
 
 const STICKS = 0.17;
 const sticks: Motion = {
   nears: 0,
-  scene({ t }, still, { stuck, spoon }) {
-    const [, light] = still.things!,
-      left = clamp(1 - t / STICKS);
+  scene({ t }, _, { stuck, spoon }) {
+    const left = clamp(1 - t / STICKS),
+      middle = middleOfStuck(STUCK, HANGS);
     return {
       things: [
         t < STICKS
-          ? spoon({ ...STUCK, up: STUCK.up - 2.2 * left }, 166 - 900 * left)
-          : stuck(STUCK, 166 + 11 * jolt(t, STICKS, 46, 6)),
-        light,
+          ? spoon({ ...middle, up: middle.up - 2.2 * left }, HANGS - 900 * left)
+          : stuck(STUCK, HANGS + 12 * jolt(t, STICKS, 46, 3.4)),
+        warmLight(),
       ],
     };
   },
+  over: (c, t, _, { lens }) => drawSplinters(c, lens, STUCK, t - STICKS, 3),
 };
 
 const DOWN = { voltkit: 0.32, box: 1.1 } as const;
@@ -120,6 +137,15 @@ const lastStep: Motion = {
     const { t } = m,
       k = ease(t, STEP.from, STEP.to),
       says = m.says(0),
+      comes = CINDRAKE_COMES,
+      { along, legs, arms, act } = walks(
+        "cindrake",
+        {
+          ...{ from: comes.from.x, to: comes.to.x, facing: "right" },
+          ...{ start: 0, end: m.lasts },
+        },
+        t,
+      ),
       nods = bump(t, says - 0.05, says + 0.5) + bump(t, 2, 2.4) * 0.7;
     return {
       mossloth: {
@@ -145,32 +171,76 @@ const lastStep: Motion = {
         },
       },
       pyranda: { glows: 1.4 },
+      cindrake: {
+        at: { ...comes.to, x: along },
+        ...{ facing: "right", legs, arms, act, tail: TAILS.counters },
+      },
     };
+  },
+  over: (c, t, _, { lens }) => drawSplinters(c, lens, STUCK, t - SLIPS.at, 1),
+};
+
+/** It rocks twice, further each time, slides out, and is gone. */
+const ROCKS = { from: 0.05, slides: 0.42, out: 0.6 } as const,
+  /** Units a second, every second. */
+  GRAVITY = 9;
+const comesOut: Motion = {
+  nears: 0,
+  scene({ t }, _, { stuck, spoon, hole }) {
+    const rocks = clamp((t - ROCKS.from) / (ROCKS.out - ROCKS.from)),
+      turn = HANGS + (5 + 13 * rocks) * Math.sin(rocks * Math.PI * 4),
+      pulled =
+        SLIPS.by +
+        (IN_THE_WOOD - SLIPS.by) * ease(t, ROCKS.slides, ROCKS.out) ** 2,
+      falls = Math.max(0, t - ROCKS.out),
+      middle = middleOfStuck(STUCK, HANGS, IN_THE_WOOD);
+    return {
+      things: [
+        ...(falls
+          ? [
+              hole(STUCK),
+              spoon(
+                { ...middle, up: middle.up - (GRAVITY / 2) * falls ** 2 },
+                HANGS - 160 * falls,
+              ),
+            ]
+          : [stuck(STUCK, turn, pulled)]),
+        warmLight(),
+      ],
+    };
+  },
+  over(c, t, _, { lens }) {
+    drawSplinters(c, lens, STUCK, t - ROCKS.slides, 3);
+    drawSplinters(c, lens, STUCK, t - ROCKS.out, 5);
   },
 };
 
-const FALLS = { from: 0.05, caught: 0.42, arm: 0.72, ends: 1.6 } as const;
-/** Down fast, and then hardly at all, for the rest of the shot. */
+/** Down past the lamps, and into the bubble. */
+const FALLS = { high: 1.9, caught: 0.5, ends: 1.5 } as const;
+/** How far it still sinks in a second, once it is caught. */
+const CREEPS = 0.12;
 function spoonCaught(t: number): { at: Place; turn: number } {
-  const k = clamp((t - FALLS.from) / (FALLS.caught - FALLS.from)),
+  const k = clamp(t / FALLS.caught),
     slow = Math.max(0, t - FALLS.caught),
     round = slow / (FALLS.ends - FALLS.caught);
   return {
-    at: { ...CAUGHT, up: CAUGHT.up + 0.12 + 2 * (1 - k * k) - 0.09 * slow },
-    turn: mix(TURNS.caught, TURNS.on, round) - 260 * (1 - k),
+    at: {
+      ...CAUGHT,
+      up: CAUGHT.up + FALLS.high * (1 - k ** 1.6) - CREEPS * slow,
+    },
+    turn: mix(TURNS.caught, TURNS.on, round) + 130 * (1 - k),
   };
 }
 const catchesIt: Motion = {
+  nears: 0.05,
   who({ t }, still) {
     return {
       mossloth: {
+        // (It has been at it since 34.)
         arms: armsThrough(
           [
-            { at: -1, arms: both(posesOf("mossloth").front.hangs) },
-            {
-              ...{ at: FALLS.arm, over: 0.55 },
-              arms: still("mossloth").arms ?? [],
-            },
+            { at: -1, arms: both(SIDE.farHangs, SIDE.hangs) },
+            { at: -0.4, over: 0.8, arms: still("mossloth").arms ?? [] },
           ],
           t,
         ),
@@ -179,27 +249,36 @@ const catchesIt: Motion = {
   },
   scene({ t }, _, ready) {
     const { at, turn } = spoonCaught(t);
-    return { things: [...bagStays(ready), ready.spoon(at, turn)] };
+    return { things: [...putDown(ready), ready.spoon(at, turn)] };
   },
-  over(c, t, _, { lens }) {
-    const { at, turn } = spoonCaught(t);
-    drawTurningAir(c, lens, at, turn, ease(t, 0.1, FALLS.caught));
-  },
+  over: (c, t, _, { lens }) =>
+    drawBubbleRound(c, lens, t, spoonCaught(t).at, { caught: FALLS.caught }),
 };
 
-const CLONK = 2.3;
-/** On its way down, and round, until it lies. */
+/** The bubble lets go a hand's width over the floor. */
+const LETS_GO = 1.88,
+  CLONK = 2;
+/** On its way down in the bubble, and out of it, until it lies. */
 function spoonSinks(t: number): { at: Place; turn: number } {
-  const lies = ease(t, CLONK - 0.12, CLONK) ** 2,
-    k = clamp(t / (CLONK - 0.12)),
-    hops = 0.07 * bump(t, CLONK, CLONK + 0.18);
+  const k = clamp(t / LETS_GO),
+    drops = clamp((t - LETS_GO) / (CLONK - LETS_GO)) ** 2,
+    hops = 0.07 * bump(t, CLONK, CLONK + 0.18),
+    starts = CAUGHT.up - CREEPS * (FALLS.ends - FALLS.caught);
   return {
-    at: { ...LANDS, up: mix(mix(1.75, LANDS.up, k), 0.05, lies) + hops },
+    at: {
+      ...SINKS_TO,
+      up: mix(mix(starts, SINKS_TO.up, k), 0.05, drops) + hops,
+    },
     turn:
-      mix(mix(TURNS.on, TURNS.last, k), TURNS.lies, lies) +
+      mix(mix(TURNS.on, TURNS.last, k), TURNS.lies, drops) +
       4 * jolt(t, CLONK, 40, 12),
   };
 }
+/** It waits for it on the floor, larger the nearer it is: `near` 0 to 1. */
+const shadowOfSpoon = (near: number): InRoom => ({
+  ...{ at: { ...SPOON_LANDS, up: 0 }, shadow: [48 * near, 20 * near] },
+  ...{ surfaces: () => [], lights: [] },
+});
 const sinks: Motion = {
   who({ t }) {
     const k = clamp(t / CLONK),
@@ -211,7 +290,7 @@ const sinks: Motion = {
         s.p.head.y += follows(late);
         s.move(0, -1.6 * jumps);
         // (A flinch, no more: no face is lost.)
-        s.shut(0.12 * bump(t, CLONK + 0.02, CLONK + 0.2));
+        s.shut(0.05 * bump(t, CLONK + 0.02, CLONK + 0.2));
       },
     });
     return {
@@ -221,15 +300,19 @@ const sinks: Motion = {
   },
   scene({ t }, _, ready) {
     const { at, turn } = spoonSinks(t);
-    return { things: [...putDown(ready), ready.spoon(at, turn)] };
+    return {
+      things: [
+        ...putDown(ready),
+        shadowOfSpoon(clamp(1 - at.up / CAUGHT.up)),
+        ready.spoon(at, turn),
+      ],
+    };
   },
-  over(c, t, _, { lens }) {
-    const { at, turn } = spoonSinks(t);
-    drawTurningAir(c, lens, at, turn, 1 - ease(t, CLONK - 0.2, CLONK - 0.04));
-  },
+  over: (c, t, _, { lens }) =>
+    drawBubbleRound(c, lens, t, spoonSinks(t).at, { ends: LETS_GO }),
 };
 
 export const STILL_COUNTS_MOVES: Readonly<Record<number, Motion>> = {
   ...{ 38: sticks, 39: comeDown, 40: opensItsEye, 41: lastStep },
-  ...{ 42: catchesIt, 43: sinks },
+  ...{ 42: comesOut, 42.5: catchesIt, 43: sinks },
 };

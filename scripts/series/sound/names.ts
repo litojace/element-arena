@@ -75,5 +75,8 @@ export const PIECE_NAMES: Record<string, PieceName> = {
   "slow-fall": { name: "the tune, falling slowly", enters: "with the bubble" },
   lullaby: { name: "the lullaby", enters: "on its first note" },
   suspense: { name: "the suspense piece", enters: "from almost nothing" },
-  "last-note": { name: "the tune's last note", enters: "after the last hit" },
+  "tune-ends": {
+    name: "THE SIGNATURE: the whole tune, four notes",
+    enters: "after the last hit",
+  },
 };

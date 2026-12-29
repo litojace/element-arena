@@ -3,6 +3,7 @@ import type { FaceTable } from "../../../engine/faces";
 import type { Clip } from "../clips/clip";
 import type { TimedShot } from "../plan/timed";
 import type { KitchenShot } from "../shots/shot";
+import { leftInBeam } from "../shots/spoon-in-beam";
 import { lives, saidBy } from "./life";
 import { captionsOf, linesIn } from "./lines";
 import { momentAt } from "./moment";
@@ -50,6 +51,10 @@ export function played(
         scene = motion.scene?.(moment, still, ready);
       return {
         ...{ ...still, ...scene },
+        things: [
+          ...(scene?.things ?? still.things ?? []),
+          ...leftInBeam(timed.number, t, ready),
+        ],
         lens: nearer(scene?.lens ?? still.lens, near),
         actors: (scene?.actors ?? still.actors)
           .map((it) => changed(it, changes?.[it.id]))

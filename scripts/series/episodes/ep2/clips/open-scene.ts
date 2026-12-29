@@ -6,7 +6,7 @@ import { paintBurningNut } from "../cast/burning-nut";
 import { paintBagAlone } from "../cast/bag-alone";
 import { boxAlone, boxInTheAir } from "../cast/box-alone";
 import { paintNutOnCake } from "../cast/nut-on-cake";
-import { paintStuckSpoon, paintThrownSpoon } from "../cast/spoon";
+import { paintHole, paintStuckSpoon, paintThrownSpoon } from "../cast/spoon";
 import { paintFallenFlour } from "../kitchen/fallen-flour";
 import { paintInk } from "../kitchen/ink-trails";
 import { createFireBurst } from "../kitchen/fire-burst";
@@ -40,6 +40,7 @@ const theThings = once(async () => ({
   skirt: createFlourSkirt(),
   ...{ flour: paintFallenFlour(), ink: paintInk() },
   ...{ spoon: await paintThrownSpoon(), stuck: await paintStuckSpoon() },
+  hole: await paintHole(),
   burningNut: await paintBurningNut(),
   nutOnCake: await paintNutOnCake(),
   ...(await paintBagAlone()),

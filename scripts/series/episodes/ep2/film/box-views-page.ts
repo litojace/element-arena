@@ -36,7 +36,7 @@ const nothing = (at: Place): InRoom => ({
 const LAID = {
   box: (_: number, at: Place) => kept(at, "alone"),
   tumblingBox: (at: Place, { roll }: InTheAir) => kept(at, "in the air", roll),
-  ...{ stuck: nothing, burningNut: nothing, bag: nothing },
+  ...{ stuck: nothing, hole: nothing, burningNut: nothing, bag: nothing },
   ...{ nut: nothing, spoon: nothing },
 };
 /** (Whatever else a shot asks for isn't the box: it can be called, and any of

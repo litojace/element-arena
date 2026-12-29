@@ -4,7 +4,9 @@ import { both, posesOf, SIDE } from "../../../../engine/arm-poses";
 import type { ArmPose } from "../../../../engine/arms";
 import { tuckedLegs } from "../../../../engine/legs";
 import { newCanvas } from "../../../../engine/paint";
-import { TAILS } from "../../../../engine/tail-poses";
+import type { TailPose } from "../../../../engine/tail-chain";
+import { tailThrough } from "../../../../engine/tail-moves";
+import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import { bolt } from "../../../../props/skills";
 import { poseIn } from "../../cast/line-pose";
@@ -25,6 +27,8 @@ import {
 import { drawEmbers } from "../../kitchen/embers";
 import { drawFlourFalling } from "../../kitchen/flour-burst";
 import { lands, type Place } from "../../kitchen/lens";
+import { drawNutTrail } from "../../kitchen/nut-trail";
+import { theShot } from "../../plan/timed";
 import { bagStays } from "../../shots/bag-stays";
 import { overFlour } from "../../shots/over-flour";
 import {
@@ -36,7 +40,8 @@ import {
   plowedUp,
   SLIPS_ON,
 } from "../../shots/toward-oven";
-import type { Moment } from "../moment";
+import { linesIn } from "../lines";
+import { momentAt, type Moment } from "../moment";
 import type { Motion } from "../motion";
 import { armsThrough, shivers, since, trucked, walks, winksAt } from "../moves";
 
@@ -416,12 +421,29 @@ const tooLate: Motion = {
 /** Where the nut leaves its paw, from its feet, in units: before its chest. */
 const LETS_GO = { x: -0.36, up: 0.5 } as const;
 /** Further back with each "sorry"; in the middle of the third it goes. */
-const THROWS = { lights: 1.35, third: 1.82, goes: 2.02, off: 0.1 } as const,
+const THROWS = { third: 1.82, goes: 2.02, off: 0.1 } as const,
   FURTHER = [0.42, 0.74, 1] as const;
 const winds = poseIn(PYRANDA_LINES, 35),
   letsGo = poseIn(PYRANDA_LINES, 35, 1);
-/** Its flame lies back from its cheek; and, thrown, behind it. */
-const FLAME_LIES = { held: 42, flies: 50 } as const;
+/** On the first "sorry" its arm goes straight back to its own tail's flame,
+ *  which comes up to meet it: the nut catches there. */
+const DIPS = { upper: -92, fore: -84 } as const;
+const CATCHES = 0.24;
+const catchesAt = (m: Moment) => m.says(0) + CATCHES;
+const LIGHTS_IT: TailPose = { bends: [-13, 6, 35, 72, 94] };
+/** In its paw the flame stands up, a little away from its cheek, and lags
+ *  behind each swing; thrown, it lies back along its path. */
+const FLAME_LIES = { held: 16, flies: 122, lags: 5 } as const;
+const burnsInPaw = (m: Moment) => {
+  const before = woundUp({ ...m, t: m.t - 0.06 });
+  return {
+    t: m.t,
+    turn: FLAME_LIES.held,
+    // (The arm swings to the right: its tips stay behind, to the left.)
+    bends: (-FLAME_LIES.lags * (woundUp(m) - before)) / 0.06,
+    caught: ease(m.t, catchesAt(m), catchesAt(m) + 0.16),
+  };
+};
 const throwsAt = (m: Moment) => m.says(0) + THROWS.goes;
 /** How far its arm is back, 0 to 1. */
 const woundUp = (m: Moment) => {
@@ -431,13 +453,25 @@ const woundUp = (m: Moment) => {
     0,
   );
 };
+/** At its side, then back in the flame, then over its shoulder. */
 const nutArm = (k: number): ArmPose["bones"] => {
-  const { bones } = winds.arms![1];
+  const { bones } = winds.arms![1],
+    [dips] = FURTHER,
+    [from, to, share] =
+      k < dips
+        ? [{ upper: -10, fore: -20 }, DIPS, k / dips]
+        : [DIPS, bones, (k - dips) / (1 - dips)];
   return {
-    upper: mix(-10, bones.upper, k),
-    fore: mix(-20, bones.fore, k),
+    upper: mix(from.upper, to.upper, share),
+    fore: mix(from.fore, to.fore, share),
   };
 };
+/** Where the nut is, `flies` seconds after it left the paw. */
+const thrownFrom = (flies: number): Place => ({
+  x: PYRANDA_ALONE.x + LETS_GO.x - 4.2 * flies,
+  y: PYRANDA_ALONE.y + 0.01,
+  up: LETS_GO.up + 3.4 * flies,
+});
 const throwsIt: Motion = {
   who(m) {
     const { t } = m,
@@ -448,7 +482,7 @@ const throwsIt: Motion = {
           ...{ anew: true, ...letsGo },
           fire:
             t < goes + THROWS.off
-              ? { arm: "armR", turn: FLAME_LIES.flies }
+              ? { ...burnsInPaw(m), arm: "armR", turn: FLAME_LIES.flies }
               : undefined,
           act(s) {
             letsGo.act?.(s);
@@ -463,10 +497,15 @@ const throwsIt: Motion = {
     return {
       pyranda: {
         ...{ anew: true, mouth: looks ? "flat" : winds.mouth },
-        fire:
-          t < THROWS.lights
-            ? undefined
-            : { arm: "armR", turn: FLAME_LIES.held },
+        fire: { ...burnsInPaw(m), arm: "armR" },
+        tail: tailThrough(
+          [
+            { at: -1, pose: tailOf("pyranda", "rests") },
+            { at: m.says(0) - 0.25, over: 0.4, pose: LIGHTS_IT },
+            { at: catchesAt(m) + 0.14, over: 0.4, pose: TAILS.counters },
+          ],
+          t,
+        ),
         mood: looks ? "worried" : winds.mood,
         arms: [
           {
@@ -478,7 +517,7 @@ const throwsIt: Motion = {
           },
           {
             ...{ ...nut, bones: nutArm(k) },
-            nut: t < THROWS.lights ? nut.nut : undefined,
+            nut: undefined,
           },
         ],
         act(s) {
@@ -492,20 +531,27 @@ const throwsIt: Motion = {
     };
   },
   scene(m, _, { burningNut }) {
-    const flies = m.t - throwsAt(m) - THROWS.off;
-    if (flies < 0) return {};
+    const off = throwsAt(m) + THROWS.off;
+    if (m.t < off) return {};
     return {
       things: [
-        burningNut(
-          {
-            x: PYRANDA_ALONE.x + LETS_GO.x - 4.2 * flies,
-            y: PYRANDA_ALONE.y + 0.01,
-            up: LETS_GO.up + 3.4 * flies,
+        burningNut(thrownFrom(m.t - off), {
+          ...{
+            t: m.t,
+            turn: FLAME_LIES.flies,
+            fast: ease(m.t, off, off + 0.3),
           },
-          FLAME_LIES.flies,
-        ),
+        }),
       ],
     };
+  },
+  over(c, t, _, { lens }) {
+    const shot = theShot(35),
+      off = throwsAt(momentAt(shot, linesIn(shot), t)) + THROWS.off;
+    drawNutTrail(c, lens, t, {
+      at: (then) => thrownFrom(then - off),
+      ...{ from: off, until: 99 },
+    });
   },
   faces: { pyranda: [{ mood: "worried" }, { mood: "hurt" }] },
 };
@@ -524,7 +570,7 @@ const overThemAll: Motion = {
       things: [
         ...bagStays(ready),
         ready.box(9, onBench(BY_THE_OVEN.box - 0.25 * k)),
-        ready.burningNut(at, mix(30, 55, k)),
+        ready.burningNut(at, { t, turn: mix(30, 55, k), fast: 1 }),
       ],
     };
   },

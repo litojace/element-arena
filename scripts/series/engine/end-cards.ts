@@ -1,7 +1,9 @@
 /**
  * How every episode ends: the picture stands still, and three words come on
  * it, one at a time in one place, each with its own hit on the very frame it
- * appears; after the last the tune plays its last note.
+ * appears; after the last comes the series' signature, the whole tune, four notes
+ * in the knock's rhythm, and the last word stays until it has rung out (the
+ * owner, 29 Dec: an episode ends on the tune, not on one note of it).
  */
 import type { Caption } from "./captions";
 import type { MusicCue, Sound } from "./scene";
@@ -21,8 +23,9 @@ export const cardSound = (kind: CardSound, at: number, loud = 1): Sound => ({
 });
 /** One word gives way to the next with a breath between. */
 const BETWEEN = 0.1;
-/** The tune's last note, this long after the last hit, and how long it has. */
-const NOTE = { after: 0.45, lasts: 1.6 } as const;
+/** The tune, once the last hit has died enough for its first note to be heard
+ *  clean, and how long it has: its last note rings out to nothing. */
+export const TUNE = { after: 0.7, lasts: 2.8 } as const;
 interface Card {
   text: string;
   at: number;
@@ -37,10 +40,10 @@ export function endCards(
     ...{ text, from: at, to, y },
     sound: { x: 540, size: 112, tilt: 0 },
   });
-  const note = goesOn.at + NOTE.after;
-  if (ends < note + NOTE.lasts - 1e-6)
+  const tune = goesOn.at + TUNE.after;
+  if (ends < tune + TUNE.lasts - 1e-6)
     throw new Error(
-      `The last card needs until ${note + NOTE.lasts} s: the scene ends at ${ends} s`,
+      `The last card needs until ${tune + TUNE.lasts} s: the scene ends at ${ends} s`,
     );
   return {
     soundWords: [
@@ -54,7 +57,7 @@ export function endCards(
       cardSound("card-goes-on", goesOn.at),
     ],
     music: [
-      { from: note, to: note + NOTE.lasts, piece: "last-note" },
+      { from: tune, to: tune + TUNE.lasts, piece: "tune-ends" },
     ] satisfies MusicCue[],
   };
 }

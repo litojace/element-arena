@@ -102,7 +102,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Chop. Chop. Chop. The horned shadow grows up the wall; three hold on to each other: a paw round Voltkit's tail, a paw in a paw",
       about: "the horned shadow over the three",
-      quiet: 3.6,
+      quiet: 3.3,
     },
     {
       from: "A",
@@ -206,21 +206,21 @@ export const SHOTS: readonly Shot[] = [
       shows: "Cindrake snatches the box and bolts left along the bench",
       about: "Cindrake with the box and its 9; Voltkit too late",
       lines: ["into-the-oven"],
-      quiet: 0.2,
+      quiet: 0.1,
     },
     {
       from: "A",
       shows: "Voltkit lunges after it",
       about: "Voltkit's lunge",
       lines: ["not-butter"],
-      quiet: 0.2,
+      quiet: 0,
     },
     {
       from: "A",
       shows:
         "Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth; Pyranda takes one and runs right",
       about: "the one chestnut that rolls away",
-      quiet: 1.6,
+      quiet: 1.4,
     },
     {
       from: "A",
@@ -228,13 +228,13 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Spark Dart; Cindrake ducks; the flour sack behind it takes it: BOOM",
       about: "Voltkit's spark on its way to the flour sack",
-      quiet: 1.3,
+      quiet: 1.7,
     },
     {
       from: "A",
       shows: "All white; then two eyes open in it, alone, and blink once",
       about: "two eyes in the white",
-      quiet: 1.8,
+      quiet: 2.2,
     },
     {
       from: "A",
@@ -252,7 +252,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Magma Leap from the floor to the bench's middle; it shoves the box left",
       about: "Cindrake in its leap",
-      quiet: 1.5,
+      quiet: 1.7,
     },
     {
       from: "A",
@@ -268,7 +268,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Mossloth looks left at the box, right at the cake box, and back",
       about: "Mossloth's eyes between two boxes",
       lines: ["ep2-16-mossloth"],
-      quiet: 1.8,
+      quiet: 1.4,
       opens: 1.6,
     },
     {
@@ -277,7 +277,7 @@ export const SHOTS: readonly Shot[] = [
         "Voltkit dragged along, both mitts on the box, shrill; the glow on its face",
       about: "Voltkit's shriek, red with the glow",
       lines: ["ep2-17-voltkit"],
-      quiet: 0.1,
+      quiet: 0.3,
     },
     {
       from: "A",
@@ -300,14 +300,14 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The burning chestnut arcs over everyone; we fly after it, turning until the oven is straight ahead",
       about: "the burning chestnut in the air",
-      quiet: 1,
+      quiet: 1.1,
     },
     {
       from: "B",
       shows:
         "The box half in the oven's mouth, Voltkit at it; the chestnut bursts and throws both up; the air rushes back in and the iron door SLAMS; dark",
       about: "the blast and the door that slams; Cindrake blown back",
-      quiet: 1.5,
+      quiet: 1.8,
     },
     {
       from: "B",
@@ -315,7 +315,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Looking up: the spoon spins into a ceiling beam and sticks, thunk",
       about: "the spoon stuck in the beam",
-      quiet: 0.6,
+      quiet: 0.8,
     },
     {
       from: "B",
@@ -332,7 +332,7 @@ export const SHOTS: readonly Shot[] = [
         "Pyranda opens one eye, then the other; its tail glows; Mossloth still one step off",
       about: "Pyranda's one open eye",
       lines: ["ep2-18-pyranda"],
-      quiet: 1.2,
+      quiet: 0.9,
       opens: 1,
     },
     {
@@ -348,15 +348,23 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "B",
       shows:
-        "Only now its arm is up; above, the spoon wobbles loose from the beam: Sloth Time catches it",
-      about: "the spoon, hardly falling any more",
-      quiet: 1.6,
+        "Up at the beam: the spoon rocks twice, slides out and falls out of the picture; a dark, splintered hole stays",
+      about: "the spoon that comes out of its hole",
+      quiet: 0.9,
+    },
+    {
+      ...{ from: "B", between: true },
+      shows:
+        "Wide: only now Mossloth's arms are up; a small amber bubble swells from its paws round the falling spoon, which nearly stops: Sloth Time",
+      about: "the spoon in the amber bubble, over Mossloth's paws",
+      quiet: 1.5,
     },
     {
       from: "B",
-      shows: "Four heads sink with the spoon: clonk",
-      about: "the spoon on the floor under four faces",
-      quiet: 2.9,
+      shows:
+        "The bubble sinks with the spoon in it, four heads with it; it goes a hand's width over the floor: clonk",
+      about: "the spoon in its bubble before four faces",
+      quiet: 2.7,
     },
     {
       ...{ from: "outside", between: true },
@@ -425,7 +433,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "It sets the box on the bench's end beside Mossloth, number to us, and fetches its bag",
       about: "the 9 beside Mossloth's back",
-      quiet: 2.7,
+      quiet: 2.4,
     },
     {
       from: "B",
@@ -447,7 +455,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Cindrake, chewing",
       about: "Cindrake, chewing",
       lines: ["polite"],
-      quiet: 0.7,
+      quiet: 0.5,
     },
   ]),
   ...inPart("Eight ink trails", [
@@ -518,7 +526,7 @@ export const SHOTS: readonly Shot[] = [
       key: "the-end",
       shows: "Still. Did you see it? → Not the ink. → PART 3 →",
       about: "the eye and the 8",
-      quiet: 4.2,
+      quiet: 5.65,
     },
   ]),
 ];

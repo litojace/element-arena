@@ -5,7 +5,9 @@
  * Several times a second, each figure is drawn alone. Fails where its own
  * scarf, strap, bag or belly lies over a near arm past the elbow, or where
  * anything shows through an arm or a leg; where an arm has no line over a bag
- * or a scarf, or comes out of the bag it holds. And where two who are over each
+ * or a scarf, or comes out of the bag it holds; where a forearm folded in
+ * before one who faces us has a part of it, or of its line, cut off, by a foot
+ * raised with its sole to us above all (measure-laps.ts). And where two who are over each
  * other in the picture change places, front to back, with no cut between; or
  * somebody is between a thing and what it is round.
  */

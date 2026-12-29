@@ -145,13 +145,11 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   40: [["one eye opens: a tiny pop", 0.5, 0.7, "under"]],
   41: [["Mossloth's slow step, the last", 0, 0.3, "beside"]],
-  42: [
-    ["the spoon creaks loose", 0, 0.6, "under"],
-    ["Sloth Time: a bubble swells", 0.7, 1.6, "beside"],
-  ],
+  42: [["the spoon creaks loose", 0, 0.6, "beside"]],
+  42.5: [["Sloth Time: a bubble swells", 0.35, 1.5, "beside"]],
   43: [
-    ["the bubble hums lower and lower", 0, 2.2, "under"],
-    ["spoon on tile: clonk, one small bounce", 2.3, 2.9, "front"],
+    ["the bubble hums lower and lower", 0, 1.9, "under"],
+    ["spoon on tile: clonk, one small bounce", 2, 2.6, "front"],
   ],
   43.5: [["the chimney hiccups: a soft hollow pof", 0.5, 1.1, "beside"]],
   44: [

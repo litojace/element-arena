@@ -8,9 +8,6 @@ import { bows, leansBack, tilts } from "./leaning";
 import type { LinePose } from "./line-pose";
 
 const { front, side } = posesOf("mossloth");
-/** As high as it goes: beside the cheek, out to the side, all three claws
- *  clear of the head (puppet/poses/ep2-6b-arm). */
-const HIGHEST = { upper: 84, fore: 132 } as const;
 
 export const MOSSLOTH_LINES: readonly LinePose[] = [
   {
@@ -78,12 +75,11 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     },
   },
   {
-    shot: 42,
-    line: "(only now its arm is up)",
+    shot: 42.5,
+    line: "(only now its arms are up: Sloth Time, as in episode 1)",
     pose: {
-      ...{ facing: "down", mood: "normal", gaze: "up", mouth: "shut" },
-      // (Not the one beside the leaves in its moss.)
-      arms: both(front.hangs, HIGHEST),
+      ...{ facing: "right", mood: "gentle", mouth: "shut" },
+      arms: both(side.farReaches, side.reaches),
     },
   },
   {

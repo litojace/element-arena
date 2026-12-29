@@ -24,6 +24,7 @@ import type { Built } from "./construction";
 import { armsOnTop, drawArmsOver, drawFigure, drawLegs } from "./figure";
 import { layArm, onItsTorso } from "./lay-arm";
 import { drawHeld, hugged } from "./holding";
+import { measureLaps } from "./measure-laps";
 import { wearsScarf } from "./past-the-shoulder";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
@@ -148,7 +149,19 @@ export async function measureOrder(
   for (const { p } of built) {
     if (p.clings || p.overLid) continue;
     const top = armsOnTop(studio, p);
-    if (!top.length) continue;
+    if (!top.length) {
+      const whole = picture(p, () =>
+        drawFigure(studio, arms, p, hugged(studio, chestnuts, p)),
+      );
+      for (const { arm, ...lap } of measureLaps(
+        ...([studio, arms, p, picture, whole] as const),
+      ))
+        seen.push({
+          ...{ who: p.id, limb: `${arm} folded in`, ...lap },
+          ...{ seenThrough: 0, unlined: 0, outOfTheBag: false },
+        });
+      continue;
+    }
     const drawWhatItHolds = (p: Placed) => {
       hugged(studio, chestnuts, p)?.();
       drawHeld(studio, chestnuts, p);

@@ -197,7 +197,7 @@ export const TOWARD_OVEN = [
     things: ({ box, bag, burningNut }) => [
       ...bagStays({ bag }),
       box(9, onBench(BY_THE_OVEN.box)),
-      burningNut(IN_THE_AIR, 28),
+      burningNut(IN_THE_AIR, { t: 0, turn: 28, fast: 1 }),
     ],
     // (From behind them all: every back is turned to us.)
     who: [
