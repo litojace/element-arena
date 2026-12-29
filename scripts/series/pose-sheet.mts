@@ -12,7 +12,12 @@ import { CAST, entriesOf, type Entry } from "./pose-list";
 import type { Shown } from "./pose-page";
 
 type Who = (typeof CAST)[number];
-const NAMES = { voltkit: "Voltkit", pyranda: "Pyranda", mossloth: "Mossloth" };
+const NAMES = {
+  voltkit: "Voltkit",
+  pyranda: "Pyranda",
+  mossloth: "Mossloth",
+  cindrake: "Cindrake",
+};
 const [folder, ...asked] = process.argv.slice(2);
 if (!folder) throw new Error("Say a folder for the sheets");
 const cast = asked.length ? CAST.filter((id) => asked.includes(id)) : CAST;

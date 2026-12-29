@@ -36,7 +36,7 @@ export function layDrawn(
   c.drawImage(
     figures.canvas,
     ...[cell.x + skip, cell.y, wide, cell.height],
-    ...([skip - CELL.width / 2, -CELL.ground, wide, cell.height] as const),
+    ...([skip - CELL.width / 2, -cell.ground, wide, cell.height] as const),
   );
   c.restore();
 }

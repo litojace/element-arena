@@ -1,13 +1,20 @@
 /**
  * Whoever watches from the branch: a smear of ink that opens an eye, then
- * lets down one arm, then seven more. In the game's own Shadopus colors
- * (champion-redesign/shadopus.ts). Drawn in frame pixels, near the lens.
+ * lets down one arm, then seven more. Drawn in frame pixels, near the lens.
  */
-import { shadopusRedesign } from "../../../apps/client/src/champion-redesign/shadopus";
 import { mixHex } from "../../../apps/client/src/champion-markings";
 import { ease } from "../engine/time";
 
-const { light, mid, dark, glow, accent } = shadopusRedesign.palette!;
+/** The ink colors of episode 1's cut. The game's Shadopus had them until its
+ *  2.0 drawing (champion-redesign/plush/shadopus.ts), which is a lighter
+ *  violet; the films keep one watcher. */
+const { light, mid, dark, glow, accent } = {
+  light: "#dcd6ff",
+  mid: "#5a48dc",
+  dark: "#140e36",
+  glow: "#ff6bd0",
+  accent: "#0d0824",
+};
 const SKIN = mixHex(dark, mid, 0.42),
   RIM = mixHex(mid, light, 0.35);
 

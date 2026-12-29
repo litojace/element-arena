@@ -1,0 +1,61 @@
+{
+  "//": "In rig units, measured on the game's own drawings from the front and from the side; docs/series/arm-guide.md and leg-guide.md have the bones. Places are from the neck's joint: [to the viewer's right as it faces the camera, behind, up].",
+  "voltkit": {
+    "colors": {
+      "fur": [0.98, 0.8, 0.3],
+      "limb": [0.95, 0.62, 0.16],
+      "ear": [0.6, 0.86, 0.9],
+      "tail": [0.86, 0.72, 0.5]
+    },
+    "torso": { "at": [0, 0.5, -24.4], "half": [13.1, 12.05, 12.0] },
+    "head": { "at": [0, 0, 6.45], "half": [25.6, 25.5, 20.95] },
+    "snout": { "at": [0, -20, -2], "half": [8, 11.5, 7] },
+    "ear": {
+      "root": [22, 2, 14.1],
+      "middle": [22.3, 2, 25.1],
+      "half": [12.2, 3, 12.2]
+    },
+    "shoulder": [9.03, 0, -17.5],
+    "arm": { "upper": 7.3, "fore": 7.3, "half": 3.0 },
+    "hip": [7.3, 0, -29.5],
+    "leg": { "upper": 3.65, "fore": 3.65, "half": 5.0, "longest": 1.08 },
+    "foot": { "half": [6.7, 7.4, 4.9], "ahead": 1.6 },
+    "tail": {
+      "root": [0, 9, -32],
+      "line": [
+        [14, -4],
+        [25, 3],
+        [29, 18],
+        [27, 33]
+      ],
+      "half": 4.4
+    }
+  },
+  "pyranda": {
+    "colors": {
+      "fur": [0.86, 0.36, 0.18],
+      "limb": [0.56, 0.18, 0.1],
+      "ear": [0.96, 0.88, 0.8],
+      "tail": [0.95, 0.6, 0.3]
+    },
+    "torso": { "at": [0, 0.5, -24.4], "half": [13.1, 12.05, 12.0] },
+    "head": { "at": [0, 0, 6.45], "half": [25.6, 25.5, 20.95] },
+    "snout": { "at": [0, -20, -2], "half": [8, 11.0, 7] },
+    "ear": { "root": [17, 2, 18], "middle": [22, 2, 28], "half": [8.5, 3, 15] },
+    "shoulder": [9.03, 0, -17.5],
+    "arm": { "upper": 7.05, "fore": 6.97, "half": 3.1 },
+    "hip": [7.3, 0, -29.5],
+    "leg": { "upper": 3.65, "fore": 3.65, "half": 5.0, "longest": 1.08 },
+    "foot": { "half": [6.7, 7.4, 4.9], "ahead": 1.6 },
+    "tail": {
+      "root": [0, 9, -32],
+      "line": [
+        [14, -4],
+        [25, 4],
+        [29, 18],
+        [28, 34]
+      ],
+      "half": 7
+    }
+  }
+}

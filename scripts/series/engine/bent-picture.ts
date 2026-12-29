@@ -13,15 +13,16 @@ const EDGE = 2.4,
   ENDS = 7;
 const RADIANS = Math.PI / 180;
 
-/** Both sides of a chain, its ends drawn out. */
-function sidesOf(chain: readonly Station[]) {
+/** Both sides of a chain, its ends drawn out; its start only if nothing of it
+ *  is drawn before that. */
+function sidesOf(chain: readonly Station[], goesOn: boolean) {
   const beyond = (it: Station, by: number): Station => ({
     ...it,
     x: it.x + by * Math.cos(it.heading * RADIANS),
     y: it.y - by * Math.sin(it.heading * RADIANS),
   });
   const all = [
-    beyond(chain[0], -ENDS),
+    ...(goesOn ? [] : [beyond(chain[0], -ENDS)]),
     ...chain,
     beyond(chain[chain.length - 1], ENDS),
   ];
@@ -102,9 +103,11 @@ export function createBender() {
     root: { x: number; y: number },
     rest: readonly Station[],
     chain: readonly Station[],
+    /** It carries on from a part laid down before. */
+    goesOn = false,
   ) => {
-    const to = sidesOf(chain),
-      from = sidesOf(rest).map(([x, y]) => [
+    const to = sidesOf(chain, goesOn),
+      from = sidesOf(rest, goesOn).map(([x, y]) => [
         (x + root.x - picture.x) / picture.w,
         (y + root.y - picture.y) / picture.h,
       ]),

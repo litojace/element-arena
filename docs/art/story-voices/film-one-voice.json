@@ -1,0 +1,252 @@
+{
+  "voltkit": {
+    "like": [1.0, 1.0],
+    "american": [0.99, 0.98],
+    "hz": 466.5,
+    "movement": 3.22,
+    "range": 10.7,
+    "seconds": 3.59,
+    "loudness": -20.1,
+    "heard": "Boxes don't knock. We're professionals. We deliver. We don't peek."
+  },
+  "customer": {
+    "like": [0.7, 0.75],
+    "american": [0.08, 0.99],
+    "hz": 542.8,
+    "movement": 3.94,
+    "range": 12.3,
+    "seconds": 1.97,
+    "loudness": -20.2,
+    "heard": "A customer! A real one!"
+  },
+  "last-door": {
+    "like": [0.72, 0.73],
+    "american": [1.0, 0.99],
+    "hz": 390.1,
+    "movement": 4.2,
+    "range": 14.5,
+    "seconds": 2.97,
+    "loudness": -20.2,
+    "heard": "It says, to the last door, what's the 10?"
+  },
+  "nobody": {
+    "like": [0.62, 0.72],
+    "american": [0.0, 0.99],
+    "hz": 387.8,
+    "movement": 4.42,
+    "range": 13.7,
+    "seconds": 1.25,
+    "loudness": -20.2,
+    "heard": "Nobody asked, buddy."
+  },
+  "professionally": {
+    "like": [0.66, 0.79],
+    "american": [0.04, 1.0],
+    "hz": 334.5,
+    "movement": 4.51,
+    "range": 14.6,
+    "seconds": 0.96,
+    "loudness": -20.2,
+    "heard": "Professionally."
+  },
+  "see-fine": {
+    "like": [0.63, 0.75],
+    "american": [0.03, 1.0],
+    "hz": 393.5,
+    "movement": 4.32,
+    "range": 14.3,
+    "seconds": 2.24,
+    "loudness": -20.2,
+    "heard": "See? It's fine. It loves us."
+  },
+  "what-number": {
+    "like": [0.53, 0.65],
+    "american": [0.98, 1.0],
+    "hz": 406.2,
+    "movement": 4.64,
+    "range": 14.5,
+    "seconds": 0.92,
+    "loudness": -20.2,
+    "heard": "What number?"
+  },
+  "scream-voltkit": {
+    "like": [0.13, 0.32],
+    "american": [0.0, 0.38],
+    "hz": 597.3,
+    "movement": 2.48,
+    "range": 8.0,
+    "seconds": 0.93,
+    "loudness": -20.2,
+    "heard": "Ahhhh!"
+  },
+  "scream-trip": {
+    "like": [0.05, 0.44],
+    "american": [0.0, 0.99],
+    "hz": 590.3,
+    "movement": 1.37,
+    "range": 4.3,
+    "seconds": 1.36,
+    "loudness": -20.2,
+    "heard": "Whoa, ahh!"
+  },
+  "pyranda": {
+    "like": [1.0, 1.0],
+    "american": [0.95, 1.0],
+    "hz": 344.2,
+    "movement": 3.83,
+    "range": 12.5,
+    "seconds": 6.14,
+    "loudness": -20.2,
+    "heard": "It was getting cold. Is it okay? Is it broken? Is it mad?"
+  },
+  "sandwich": {
+    "like": [0.64, 0.78],
+    "american": [0.99, 0.99],
+    "hz": 346.1,
+    "movement": 2.76,
+    "range": 9.8,
+    "seconds": 1.62,
+    "loudness": -20.2,
+    "heard": "We delivered a sandwich."
+  },
+  "says": {
+    "like": [0.68, 0.7],
+    "american": [0.99, 1.0],
+    "hz": 343.1,
+    "movement": 2.92,
+    "range": 9.4,
+    "seconds": 1.88,
+    "loudness": -20.2,
+    "heard": "It says do not open."
+  },
+  "wait": {
+    "like": [0.5, 0.58],
+    "american": [0.01, 1.0],
+    "hz": 445.1,
+    "movement": 2.67,
+    "range": 7.3,
+    "seconds": 0.47,
+    "loudness": -20.2,
+    "heard": "Wait!"
+  },
+  "your-ear": {
+    "like": [0.67, 0.77],
+    "american": [0.99, 0.99],
+    "hz": 348.7,
+    "movement": 2.26,
+    "range": 7.7,
+    "seconds": 2.74,
+    "loudness": -20.2,
+    "heard": "You've had your ear on it for five minutes."
+  },
+  "the-number": {
+    "like": [0.73, 0.77],
+    "american": [0.99, 0.99],
+    "hz": 340.0,
+    "movement": 3.59,
+    "range": 12.1,
+    "seconds": 2.64,
+    "loudness": -20.2,
+    "heard": "Volkit, did you change the number?"
+  },
+  "counting": {
+    "like": [0.71, 0.74],
+    "american": [0.99, 1.0],
+    "hz": 339.5,
+    "movement": 3.89,
+    "range": 12.0,
+    "seconds": 1.49,
+    "loudness": -20.2,
+    "heard": "It's counting down."
+  },
+  "is-it-okay": {
+    "like": [0.85, 0.85],
+    "american": [0.96, 0.99],
+    "hz": 355.2,
+    "movement": 4.06,
+    "range": 13.0,
+    "seconds": 2.9,
+    "loudness": -20.1,
+    "heard": "Is it okay? Is it broken? Is it mad?"
+  },
+  "scream-pyranda": {
+    "like": [0.36, 0.26],
+    "american": [0.24, 0.6],
+    "hz": 574.8,
+    "movement": 3.94,
+    "range": 11.7,
+    "seconds": 0.85,
+    "loudness": -20.2,
+    "heard": "Ahhhh!"
+  },
+  "mossloth": {
+    "like": [1.0, 1.0],
+    "american": [0.99, 1.0],
+    "hz": 106.7,
+    "movement": 4.82,
+    "range": 15.8,
+    "seconds": 4.61,
+    "loudness": -20.3,
+    "heard": "That box is weird. It knocked. Polite."
+  },
+  "it-knocked": {
+    "like": [0.68, 0.68],
+    "american": [0.99, 0.99],
+    "hz": 116.5,
+    "movement": 3.13,
+    "range": 9.8,
+    "seconds": 0.96,
+    "loudness": -20.2,
+    "heard": "It knocked."
+  },
+  "it-knocked-again": {
+    "like": [0.71, 0.71],
+    "american": [0.95, 0.99],
+    "hz": 107.8,
+    "movement": 3.86,
+    "range": 12.7,
+    "seconds": 1.69,
+    "loudness": -20.3,
+    "heard": "It. Knocked."
+  },
+  "polite": {
+    "like": [0.59, 0.68],
+    "american": [0.55, 0.97],
+    "hz": 122.1,
+    "movement": 3.3,
+    "range": 12.7,
+    "seconds": 0.9,
+    "loudness": -20.3,
+    "heard": "polite"
+  },
+  "trial-shout": {
+    "like": [0.52, 0.5],
+    "american": [0.99, 0.99],
+    "hz": 184.0,
+    "movement": 4.05,
+    "range": 13.8,
+    "seconds": 1.65,
+    "loudness": -20.2,
+    "heard": "Hey, wait for me."
+  },
+  "trial-long": {
+    "like": [0.74, 0.68],
+    "american": [0.99, 1.0],
+    "hz": 152.7,
+    "movement": 4.16,
+    "range": 14.3,
+    "seconds": 4.67,
+    "loudness": -20.3,
+    "heard": "I was here the whole time. Nobody looked. That's okay. I like it here."
+  },
+  "trial-whisper": {
+    "like": [0.59, 0.63],
+    "american": [0.99, 1.0],
+    "hz": 116.5,
+    "movement": 3.65,
+    "range": 10.4,
+    "seconds": 2.97,
+    "loudness": -20.2,
+    "heard": "Don't move. It's looking at us."
+  }
+}

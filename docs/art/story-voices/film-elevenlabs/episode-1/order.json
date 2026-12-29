@@ -1,0 +1,198 @@
+[
+ {
+  "who": "Voltkit",
+  "text": "Rule one. Never open the—",
+  "mood": "ra vẻ chuyên gia",
+  "file": "rule-one.mp3",
+  "seconds": 2.87
+ },
+ {
+  "who": "Voltkit",
+  "text": "Day thirty. Deliveries: zero.",
+  "mood": "sốt ruột, rồi xìu",
+  "file": "day-thirty.mp3",
+  "seconds": 3.27
+ },
+ {
+  "who": "Pyranda",
+  "text": "Um… we delivered a sandwich.",
+  "mood": "rụt rè",
+  "file": "um-sandwich.mp3",
+  "seconds": 3.34
+ },
+ {
+  "who": "Voltkit",
+  "text": "You ate the sandwich.",
+  "mood": "tỉnh rụi",
+  "file": "you-ate.mp3",
+  "seconds": 1.59
+ },
+ {
+  "who": "Pyranda",
+  "text": "…It was getting cold.",
+  "mood": "ngại, lí nhí",
+  "file": "cold.mp3",
+  "seconds": 1.85
+ },
+ {
+  "who": "Voltkit",
+  "text": "A customer! A real one!",
+  "mood": "mừng rỡ",
+  "file": "customer.mp3",
+  "seconds": 2.19
+ },
+ {
+  "who": "Pyranda",
+  "text": "It says… do not open.",
+  "mood": "lo lắng",
+  "file": "says.mp3",
+  "seconds": 2.46
+ },
+ {
+  "who": "Voltkit",
+  "text": "“The last door.” End of the road. Easy!",
+  "mood": "tự tin quá đà",
+  "file": "easy.mp3",
+  "seconds": 3.0
+ },
+ {
+  "who": "Pyranda",
+  "text": "Wait… what’s the ten for?",
+  "mood": "bất an",
+  "file": "ten-for.mp3",
+  "seconds": 3.0
+ },
+ {
+  "who": "Mossloth",
+  "text": "…It knocked.",
+  "mood": "điềm tĩnh",
+  "file": "it-knocked.mp3",
+  "seconds": 1.41
+ },
+ {
+  "who": "Voltkit",
+  "text": "Cool, cool. Grab a corner.",
+  "mood": "phớt lờ, hăng hái",
+  "file": "cool.mp3",
+  "seconds": 2.9
+ },
+ {
+  "who": "Pyranda",
+  "text": "It was just the wind… right?",
+  "mood": "cười gượng, run",
+  "file": "wind.mp3",
+  "seconds": 3.68
+ },
+ {
+  "who": "Mossloth",
+  "text": "…Wind doesn’t knock.",
+  "mood": "lạnh tanh",
+  "file": "wind-doesnt.mp3",
+  "seconds": 2.35
+ },
+ {
+  "who": "Voltkit",
+  "text": "AAAAH!",
+  "mood": "hét",
+  "file": "scream-voltkit.mp3",
+  "seconds": 1.31
+ },
+ {
+  "who": "Pyranda",
+  "text": "AAAAH!",
+  "mood": "hét",
+  "file": "scream-pyranda.mp3",
+  "seconds": 1.38
+ },
+ {
+  "who": "Voltkit",
+  "text": "Boxes don’t knock!",
+  "mood": "hoảng loạn",
+  "file": "boxes.mp3",
+  "seconds": 1.72
+ },
+ {
+  "who": "Mossloth",
+  "text": "…Polite.",
+  "mood": "hài lòng",
+  "file": "polite.mp3",
+  "seconds": 1.23
+ },
+ {
+  "who": "Pyranda",
+  "text": "Shouldn’t we… check if it can breathe?",
+  "mood": "rụt rè, quan tâm",
+  "file": "breathe.mp3",
+  "seconds": 3.13
+ },
+ {
+  "who": "Voltkit",
+  "text": "We’re professionals. We deliver. We don’t peek.",
+  "mood": "đạo mạo",
+  "file": "professionals.mp3",
+  "seconds": 3.79
+ },
+ {
+  "who": "Pyranda",
+  "text": "Your ear’s been on it for five minutes.",
+  "mood": "bất lực",
+  "file": "ear-dry.mp3",
+  "seconds": 2.43
+ },
+ {
+  "who": "Voltkit",
+  "text": "Professionally.",
+  "mood": "tỉnh bơ",
+  "file": "professionally.mp3",
+  "seconds": 1.23
+ },
+ {
+  "who": "Voltkit",
+  "text": "Last door, here we come!",
+  "mood": "hớn hở",
+  "file": "here-we-come.mp3",
+  "seconds": 2.32
+ },
+ {
+  "who": "Pyranda",
+  "text": "Volt! Root!",
+  "mood": "báo động",
+  "file": "root.mp3",
+  "seconds": 1.41
+ },
+ {
+  "who": "Pyranda",
+  "text": "Is it okay? Is it broken? Is it mad?",
+  "mood": "cuống quýt",
+  "file": "is-it-okay.mp3",
+  "seconds": 3.32
+ },
+ {
+  "who": "Voltkit",
+  "text": "See? It’s fine. It loves us.",
+  "mood": "tự hào",
+  "file": "see-fine.mp3",
+  "seconds": 3.13
+ },
+ {
+  "who": "Pyranda",
+  "text": "Volt… did you change the number?",
+  "mood": "thì thầm gấp",
+  "file": "volt-number.mp3",
+  "seconds": 2.61
+ },
+ {
+  "who": "Voltkit",
+  "text": "What number?",
+  "mood": "ngái ngủ",
+  "file": "what-number-sleepy.mp3",
+  "seconds": 1.49
+ },
+ {
+  "who": "Pyranda",
+  "text": "It’s counting down.",
+  "mood": "thì thầm",
+  "file": "counting.mp3",
+  "seconds": 1.67
+ }
+]

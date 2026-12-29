@@ -1,0 +1,142 @@
+{
+  "model": "eleven_v4",
+  "voices": {
+    "Voltkit": "3FXxkWErz0MVXOP6Habc",
+    "Pyranda": "6jwv853nRHsaJvujbkoW",
+    "Mossloth": "1wRaMcjofUyQYohYPq6M"
+  },
+  "lines": [
+    {
+      "line": "customer",
+      "who": "Voltkit",
+      "prompt": "[thrilled] [shouting] A customer! A real one!",
+      "inClip": "takes/customer-v1.mp3"
+    },
+    {
+      "line": "last-door",
+      "who": "Voltkit",
+      "prompt": "[curious] It says \"to the last door.\" [puzzled] What's the ten?",
+      "inClip": "takes/last-door-v0.mp3"
+    },
+    {
+      "line": "nobody",
+      "who": "Voltkit",
+      "prompt": "[playful] Nobody asked, buddy.",
+      "inClip": "takes/nobody-v0.mp3"
+    },
+    {
+      "line": "professionally",
+      "who": "Voltkit",
+      "prompt": "[proud] Professionally.",
+      "inClip": "takes/professionally-v0.mp3"
+    },
+    {
+      "line": "see-fine",
+      "who": "Voltkit",
+      "prompt": "[cheerful] See? It's fine. [proud] It loves us.",
+      "inClip": "takes/see-fine-v0.mp3"
+    },
+    {
+      "line": "what-number",
+      "who": "Voltkit",
+      "prompt": "[scared] [whispers] What number?",
+      "inClip": "takes/what-number-v0.mp3"
+    },
+    {
+      "line": "scream-voltkit",
+      "who": "Voltkit",
+      "prompt": "[terrified] [screaming] AAAAAAH!",
+      "inClip": "takes/scream-voltkit-v1.mp3"
+    },
+    {
+      "line": "scream-trip",
+      "who": "Voltkit",
+      "prompt": "[startled] Whoa! [screaming] AAAAH!",
+      "inClip": "takes/scream-trip-v0.mp3"
+    },
+    {
+      "line": "sandwich",
+      "who": "Pyranda",
+      "prompt": "[hopeful] We delivered a sandwich.",
+      "inClip": "takes/sandwich-0.mp3"
+    },
+    {
+      "line": "says",
+      "who": "Pyranda",
+      "prompt": "[nervous] It says do not open.",
+      "inClip": "takes/says-1.mp3"
+    },
+    {
+      "line": "wait",
+      "who": "Pyranda",
+      "prompt": "[shouting] Wait!",
+      "inClip": "takes/wait-0.mp3"
+    },
+    {
+      "line": "your-ear",
+      "who": "Pyranda",
+      "prompt": "[teasing] You've had your ear on it for five minutes.",
+      "inClip": "takes/your-ear-1.mp3"
+    },
+    {
+      "line": "the-number",
+      "who": "Pyranda",
+      "prompt": "[uneasy] Voltkit. [quietly] Did you change the number?",
+      "inClip": "takes/the-number-0.mp3"
+    },
+    {
+      "line": "counting",
+      "who": "Pyranda",
+      "prompt": "[scared] [whispers] It's counting down.",
+      "inClip": "takes/counting-0.mp3"
+    },
+    {
+      "line": "is-it-okay",
+      "who": "Pyranda",
+      "prompt": "[worried] Is it okay? Is it broken? Is it mad?",
+      "inClip": "takes/is-it-okay-0.mp3"
+    },
+    {
+      "line": "scream-pyranda",
+      "who": "Pyranda",
+      "prompt": "[terrified] [screaming] AAAAAAH!",
+      "inClip": "takes/scream-pyranda-0.mp3"
+    },
+    {
+      "line": "it-knocked",
+      "who": "Mossloth",
+      "prompt": "[deadpan] ...It knocked.",
+      "inClip": "takes/it-knocked-1.mp3"
+    },
+    {
+      "line": "it-knocked-again",
+      "who": "Mossloth",
+      "prompt": "[slowly] [patiently] ...It. Knocked.",
+      "inClip": "takes/it-knocked-again-0.mp3"
+    },
+    {
+      "line": "polite",
+      "who": "Mossloth",
+      "prompt": "[mildly impressed] ...Polite.",
+      "inClip": "takes/polite-1.mp3"
+    },
+    {
+      "line": "trial-shout",
+      "who": "Mossloth",
+      "prompt": "[shouting] Hey! Wait for me!",
+      "inClip": "takes/trial-shout-0.mp3"
+    },
+    {
+      "line": "trial-long",
+      "who": "Mossloth",
+      "prompt": "[calm] I was here the whole time. Nobody looked. [content] That's okay. I like it here.",
+      "inClip": "takes/trial-long-1.mp3"
+    },
+    {
+      "line": "trial-whisper",
+      "who": "Mossloth",
+      "prompt": "[scared] [whispers] Don't move. It's looking at us.",
+      "inClip": "takes/trial-whisper-0.mp3"
+    }
+  ]
+}

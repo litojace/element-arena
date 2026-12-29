@@ -1,0 +1,75 @@
+{
+  "about": "Way D worked out in 3D: the letters are twice as high, the body keeps its length, the ear lies flat on the lid.",
+  "place": "treehouse",
+  "camera": {
+    "x": 605.1,
+    "y": 478.5,
+    "zoom": 5.27
+  },
+  "things": [
+    {
+      "is": "stump"
+    },
+    {
+      "is": "box",
+      "film": [562, 568],
+      "depth": -24
+    },
+    {
+      "is": "letters",
+      "film": [656, 571],
+      "depth": -42,
+      "tall": 28
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 1.91,
+    "neck": {
+      "film": [640, 465],
+      "depth": -17
+    },
+    "body": {
+      "lean": -8
+    },
+    "head": {
+      "lean": -33
+    },
+    "paws": {
+      "L": {
+        "on": "lid.front",
+        "at": [45, 4],
+        "elbow": [-0.2, -1, -0.6]
+      },
+      "R": {
+        "body": [20.5, -3, -9],
+        "elbow": [1, 0, -1]
+      }
+    },
+    "feet": {
+      "L": {
+        "on": "letters.top",
+        "at": [-23, 24]
+      },
+      "R": {
+        "on": "letters.top",
+        "at": [6, 24]
+      }
+    },
+    "ears": {
+      "L": {
+        "on": "lid.top",
+        "at": [23, 33]
+      }
+    },
+    "tail": {
+      "turn": 20
+    }
+  },
+  "touches": [
+    ["earL", "lid"],
+    ["forearmL", "lid"],
+    ["footL", "letters"],
+    ["footR", "letters"]
+  ]
+}

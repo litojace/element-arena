@@ -1,0 +1,348 @@
+/**
+ * The cast in the kitchen: each is posed and drawn by the film's own studio on
+ * a sheet of its own, then stands in the room as one of its surfaces, so the
+ * room's lamps light it and the room's things hide it like anything else.
+ */
+import { mix } from "../../../engine/time";
+import type { CharacterId } from "@arena/shared";
+import { paintsAlone } from "../../../engine/alone";
+import { chinFault, raisedArmFault } from "../../../engine/build-rules";
+import { armOverScarf, scarfOverChin } from "../../../engine/measure-scarf";
+import { everyArm } from "../../../engine/every-arm";
+import type { ArmPose } from "../../../engine/arms";
+import type { FaceTable } from "../../../engine/faces";
+import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
+import { layArm } from "../../../engine/lay-arm";
+import type { FigurePose } from "../../../engine/figures";
+import { newCanvas } from "../../../engine/paint";
+import type { Placed } from "../../../engine/stage";
+import { createStudio } from "../../../engine/studio";
+import { createTails } from "../../../engine/tails";
+import { paintArms } from "../../../props/arms";
+import { paintSprig, type SprigView } from "../../../props/sprig";
+import { drawFlames, firesOf, flameLights } from "./flames";
+import { flour } from "./floured";
+import {
+  type BoxOnHead,
+  CHALKED,
+  drawBoxOnHead,
+  drawsHeldBox,
+  drawsScrape,
+  type HeldBox,
+  BOX_SHADOW,
+  type ChalkNumber,
+} from "./held-box";
+import { holdingFaults } from "./holding-check";
+import { paintSpoon, type HeldSpoon } from "./spoon";
+import { createWallShadow, type ThrownShadow } from "./wall-shadow";
+import type { Place } from "../kitchen/lens";
+import type { InRoom } from "../kitchen/room";
+import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
+
+/** A sheet, in champion's heights, where its foot is on it, and pixels a
+ *  height: as fine as the rigs' own pictures. */
+const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 900 } as const;
+const FOOT = {
+  x: (SHEET.wide / 2) * SHEET.dense,
+  y: SHEET.foot * SHEET.dense,
+} as const;
+/** Frames a rig needs to come to rest in a new pose, and how many a second. */
+const RUN_UP = 45,
+  FPS = 30;
+/** A part's own scale on the game's rigs. */
+const RIG_SCALE = 0.5;
+/** Under its feet, in cm. */
+const SHADOW = [66, 38] as const;
+/** A flame's own light: no lamp makes it darker than this. */
+const FLAME_SHINES = 1,
+  /** And of one that has ducked down to a bead. */
+  DULL = 0.5;
+
+export interface Actor
+  extends
+    Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
+    Pick<Placed, "legs" | "turned" | "tail" | "sits"> {
+  id: CharacterId;
+  facing: FigurePose["facing"];
+  at: Place;
+  /** The arms it bends; the others are at rest. */
+  arms?: readonly ArmPose[];
+  spoon?: HeldSpoon;
+  /** The box, at its paws or on its head. */
+  box?: HeldBox | BoxOnHead;
+  /** How much of it is under flour, 0 to 1. */
+  floured?: number;
+  /** Its crest's height, against the game's. */
+  flame?: number;
+  /** How bright its flames are, against the game's: a dull bead, 0,
+   *  lights nothing. */
+  glows?: number;
+  /** How far its eyes shine in the dark, 0 to 1. */
+  eyesShine?: number;
+  /** Only its shadow is seen, thrown on the back wall. */
+  onWall?: ThrownShadow;
+  /** Its arms as the game draws them, none bent: to compare with. */
+  asInGame?: boolean;
+}
+const poseOf = ({
+  facing,
+  gaze,
+  mood = "normal",
+  mouth = "own",
+  act = () => {},
+  flame = 1,
+}: Actor): FigurePose => ({
+  ...{ facing, gaze, mood, mouth },
+  act(stage) {
+    act(stage);
+    if (flame !== 1)
+      stage.p.flame.setScale(
+        RIG_SCALE * Math.sqrt(Math.min(1, flame)),
+        RIG_SCALE * flame,
+      );
+  },
+});
+/** Whether flames of its own are laid over it: not as the game draws it. */
+const shines = (it: Actor) => !it.asInGame && firesOf(it.id).length > 0;
+/** A held nut's size is told for a figure this tall (episode 1's treehouse). */
+const NUTS_FOR = 160;
+const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
+  if (!nut) return pose;
+  const k = SHEET.dense / NUTS_FOR;
+  return {
+    ...pose,
+    nut: { ...nut, big: nut.big * k, out: (nut.out ?? 0) * k },
+  };
+};
+const placed = (it: Actor): Placed => {
+  const p: Placed = {
+    ...{ id: it.id, ...FOOT, tall: SHEET.dense },
+    ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
+    ...{ tail: it.tail, sits: it.sits },
+  };
+  return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
+};
+
+const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
+  ...{ down: "front", up: "back" },
+  ...{ left: "left", right: "right" },
+};
+/** How much of the floor's shade a figure is spared; and flour, the whitest
+ *  thing there is: the lamps' yellow doesn't stay on it. */
+const SPARED = { share: 0.5, by: ON_THE_BENCH },
+  FLOUR_SPARED = { share: 0.95, by: [1.3, 1.3, 1.32] } as const;
+const shadowOfBox = (at: Place, box: HeldBox): InRoom => ({
+  ...{ at: { ...at, x: at.x + box.x / CM }, shadow: BOX_SHADOW },
+  ...{ surfaces: () => [], lights: [] },
+});
+
+export async function createActors(
+  cast: readonly CharacterId[],
+  faces?: FaceTable,
+) {
+  const studio = await createStudio(cast, faces),
+    arms = await paintArms(),
+    holdSpoon = await paintSpoon(),
+    sprig = await paintSprig(),
+    boxes = new Map(
+      await Promise.all(
+        CHALKED.map(async (n) => [n, await studio.box(n)] as const),
+      ),
+    ),
+    { c, canvas, figures } = studio,
+    tailed: readonly CharacterId[] = cast.filter((id) => id !== "mossloth"),
+    size = {
+      width: SHEET.wide * SHEET.dense,
+      height: SHEET.high * SHEET.dense,
+    };
+  Object.assign(canvas, size);
+  studio.tails = await createTails(tailed);
+  const sheetsOf = new Map(
+    cast.map((id) => [
+      id,
+      {
+        figure: newCanvas(size.width, size.height),
+        flame: newCanvas(size.width, size.height),
+        eyes: newCanvas(size.width, size.height),
+      },
+    ]),
+  );
+  /** What flour doesn't cover on whoever is under it. */
+  const clean = newCanvas(size.width, size.height);
+  const wallShadow = createWallShadow(SHEET);
+  const absent = (id: CharacterId): Actor => ({
+    ...{ id, facing: "down", at: { x: 0, y: 0, up: 0 } },
+  });
+  /** What the studio draws, kept on `sheet`. */
+  function keep(sheet: ReturnType<typeof newCanvas>, draw: () => void) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, size.width, size.height);
+    draw();
+    sheet.c.clearRect(0, 0, size.width, size.height);
+    sheet.c.drawImage(canvas, 0, 0);
+  }
+  const posing = (actors: readonly Actor[]) => {
+    const of = (id: CharacterId) =>
+        actors.find((it) => it.id === id) ?? absent(id),
+      { poseAt } = castOf({
+        placedAt: () => actors.map(placed),
+        poseAt: (_, id) => poseOf(of(id)),
+      });
+    return (id: CharacterId) => poseAt(0, id);
+  };
+  /** Whoever a scene tells nothing of its tail holds it as the game does. */
+  const withItsTail = (it: Actor): Actor =>
+    it.tail || !tailed.includes(it.id) || it.asInGame
+      ? it
+      : {
+          ...it,
+          tail: { bends: studio.tails!.ownBends(it.id, it.facing) },
+        };
+  let clock = 5;
+  return {
+    studio,
+    /** Its picture, drawn by the last `stand`. */
+    pictureOf: (id: CharacterId) => sheetsOf.get(id)!.figure.canvas,
+    /** Whose paws are to hold the box and don't, as the last `stand` drew
+     *  them. */
+    lostHolds: (actors: readonly Actor[]) =>
+      actors.flatMap((it) =>
+        it.box && !it.box.onHead
+          ? holdingFaults(placed(it), it.box, studio.armsDrawn)
+          : [],
+      ),
+    /** Whose scarf lies over its chin, or under a raised arm, posed as the last `stand` drew them. */
+    scarvesWrong: (actors: readonly Actor[]) =>
+      actors.map(withItsTail).flatMap((it) => {
+        figures.draw(clock, posing([it]));
+        const p = placed(it),
+          alone = paintsAlone(studio),
+          whole = alone(p, () => drawFigure(studio, arms, p));
+        return [
+          chinFault(scarfOverChin(studio, p, whole)),
+          ...(p.arms ?? []).map((pose) =>
+            raisedArmFault(
+              armOverScarf(studio, p, {
+                ...{ pose, whole },
+                alone: alone(p, () => layArm(studio, arms, p, pose)),
+              }),
+            ),
+          ),
+        ].filter((fault) => fault !== undefined);
+      }),
+    /** Bring all to rest in a pose, for a still. */
+    settle(actors: readonly Actor[]) {
+      const pose = posing(actors);
+      for (let i = 0; i < RUN_UP; i++) figures.pose((clock += 1 / FPS), pose);
+    },
+    /** So many seconds have passed for all of them. */
+    goesOn(seconds: number) {
+      clock += seconds;
+    },
+    /** The box with that number, painted once. */
+    boxOf: (number: ChalkNumber) => boxes.get(number)!,
+    /** Draw them as they are `since` seconds after they settled, ready to
+     *  stand in the room. */
+    stand(actors: readonly Actor[], since = 0): InRoom[] {
+      const t = clock + since;
+      actors = actors.map(withItsTail);
+      studio.armsDrawn.length = 0;
+      figures.draw(t, posing(actors));
+      return actors.flatMap((it) => {
+        const p = placed(it),
+          { figure, flame, eyes } = sheetsOf.get(it.id)!;
+        const { box } = it,
+          painted = boxes.get(box?.number ?? 9)!,
+          hugs = box && !box.onHead ? drawsHeldBox(painted, p, box) : undefined;
+        const view = SPRIG_VIEWS[it.facing],
+          drawsSprig = (behind: boolean) => {
+            if (it.id === "mossloth" && !it.asInGame)
+              if (sprig.behind(view) === behind)
+                sprig.draw(c, t, studio, p, view, 1);
+          };
+        keep(figure, () => {
+          drawsSprig(true);
+          drawFigure(
+            studio,
+            arms,
+            p,
+            box && !box.onHead && box.before ? undefined : hugs,
+          );
+          if (hugs && box && !box.onHead && box.before) {
+            hugs(c);
+            for (const pose of p.arms ?? [])
+              layArm(studio, arms, p, pose, { only: "forearm" });
+          }
+          drawArmsOver(studio, arms, p);
+          drawsSprig(false);
+          if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
+          if (box?.onHead) drawBoxOnHead(studio, painted, p, box);
+          if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
+        });
+        if (it.floured) {
+          keep(clean, () => {
+            figures.drawOnly(["eyes"], { asPosed: true });
+            studio.drawCell(p);
+            hugs?.(c);
+          });
+          flour(figure.c, it.floured, clean.c);
+        }
+        keep(flame, () => {
+          if (!shines(it)) return;
+          drawFlames(studio, p);
+          // Its arms and what they hold are before its flames.
+          c.globalCompositeOperation = "destination-out";
+          for (const pose of p.arms ?? []) layArm(studio, arms, p, pose);
+          if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
+          c.globalCompositeOperation = "source-over";
+        });
+        if (it.eyesShine) {
+          const shine = studio.litEyes(),
+            { eyesShine } = it;
+          keep(eyes, () => {
+            c.globalAlpha = eyesShine;
+            studio.drawCell(p, 0, shine);
+            c.globalAlpha = 1;
+          });
+        }
+        figures.drawAgain();
+        const art = (canvas: HTMLCanvasElement) => ({
+          ...{ canvas, x: (-SHEET.wide / 2) * CM, y: -SHEET.foot * CM },
+          ...{ w: SHEET.wide * CM, h: SHEET.high * CM },
+        });
+        if (it.onWall)
+          return [wallShadow([figure.canvas, flame.canvas], it.at, it.onWall)];
+        const figureInRoom: InRoom = {
+          ...{ at: it.at, shadow: SHADOW },
+          lights: shines(it)
+            ? flameLights(studio, p, it.at, it.flame, it.glows)
+            : [],
+          surfaces: (lens) => [
+            {
+              ...standing(lens, art(figure.canvas), it.at),
+              ...{ moves: true, spared: it.floured ? FLOUR_SPARED : SPARED },
+            },
+            {
+              ...standing(lens, art(flame.canvas), it.at),
+              ...{
+                own: FLAME_SHINES * mix(DULL, 1, Math.min(1, it.glows ?? 1)),
+                moves: true,
+              },
+            },
+            ...(it.eyesShine
+              ? [
+                  {
+                    ...standing(lens, art(eyes.canvas), it.at),
+                    ...{ own: 1, moves: true },
+                  },
+                ]
+              : []),
+          ],
+        };
+        return box && !box.onHead
+          ? [shadowOfBox(it.at, box), figureInRoom]
+          : [figureInRoom];
+      });
+    },
+  };
+}

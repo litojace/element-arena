@@ -35,6 +35,14 @@ Every shot, from the stills on:
     alike. None across another's face, none from where no shoulder is;
   - so place the bodies first: these arms reach about a head's half past the
     belly. `check-arms.mts` measures every frame and must list none.
+  - a tool is made to the arm that holds it (owner, 28 Dec, on Cindrake's
+    spoon): a short-armed champion holds it at the very end of its handle, with
+    only a small knob showing behind the paw (a third of a paw at most), so
+    nothing crosses the forearm, the bracer or the belly. One tool, one length,
+    in every shot, held or lying; its business end stays big, since that is
+    what reads on a phone;
+  - what is part of a face stays in every mouth: Cindrake's one fang, same
+    side, same size (`FANGS` in engine/talking-heads.ts);
   - it grows OUT of its body, as the game's own does (docs/champion-style-2-0.md,
     "arms"): from the front and from behind its root is under the torso; in
     profile the near one lies on the body, open at the shoulder, no ink across
@@ -419,6 +427,13 @@ The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý
 one that is down drifts more than 5% of its owner's height, when a walk leaves
 the ground, or when a run never does.
 
+### No fallback font
+
+- Every page of the film writes in the fonts it loaded or stops
+  (`engine/own-letters.ts`, asked for in `page.ts`): a font that isn't loaded,
+  or a letter it lacks, is an error. A new page calls `loadFonts` first, with
+  `FONT_URLS`. `check-letters.mts` shows that it does stop.
+
 ### The scarf (the owner, 28 Dec, every episode)
 
 - **Under the chin, always.** The rig draws it over the head; the film lays the
@@ -468,6 +483,17 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   each scene who changes to which pose, and when. `movedTail`
   (`engine/tail-moves.ts`) turns one into the next, with a step's or a mood's
   sway, the tip late.
+
+- **Arms from behind** are placed as from the front, one on each side, and come
+  out from under the torso (`engine/across.ts`). Nobody poses them for you:
+  a figure seen from behind has the rig's own arms until its scene bends one.
+- **From behind** a tail may start on the back itself, as Cindrake's does
+  (its approved back, from `claude/cindrake-back`). `behind` in
+  `engine/tail-art.ts` has the middle of that drawing and how much of it lies
+  still on the body: that share is laid down as drawn, with its shade and the
+  ends of its outline, and only the rest bends. All three have
+  one (Voltkit's and Pyranda's from `claude/six-tails-behind`). A tail is as
+  thick everywhere as its champion's own drawing in that view.
 
 ### Asleep (28 Dec, every episode)
 

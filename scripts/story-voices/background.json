@@ -1,0 +1,158 @@
+{
+  "about": "What sounds behind the voices in 'A Good While'. Times are seconds from the page's first frame; levels are K-weighted dB, before the dip under a voice.",
+  "music": {
+    "file": "song:lobby.m4a",
+    "bpm": 105,
+    "bars": [43, 50],
+    "ending": { "bars": [45, 46], "fade": 2.6 },
+    "tempo": 0.82,
+    "lands": { "page": "horns", "at": 0 },
+    "fadeIn": 2.4,
+    "db": -30,
+    "dip": 0.36
+  },
+  "beds": [
+    {
+      "id": "day-air",
+      "file": "park_ambience_birds.wav",
+      "from": 30,
+      "to": 70,
+      "band": [180, 7000],
+      "start": { "page": "holding-it", "at": 0, "over": 0.8 },
+      "end": { "page": "quiet", "at": 0.9, "over": 2.4 },
+      "db": -44
+    },
+    {
+      "id": "evening-air",
+      "file": "park_ambience_wind.wav",
+      "from": 48,
+      "to": 66,
+      "band": [180, 2600],
+      "start": { "page": "quiet", "at": 0.6, "over": 2.4 },
+      "db": -45
+    },
+    {
+      "id": "crickets",
+      "file": "crickets_1.mp3",
+      "band": [3300, 4600],
+      "start": { "page": "quiet", "at": 1.6, "over": 3 },
+      "db": -47,
+      "pan": 0.35
+    }
+  ],
+  "hum": {
+    "file": "game:story-hum.m4a",
+    "from": 0.35,
+    "to": 1.25,
+    "start": { "page": "holding-it", "at": 0, "over": 1.2 },
+    "end": { "page": "with-your-face", "at": 0, "over": 2.6 },
+    "db": -32,
+    "dip": 0.5
+  },
+  "effects": [
+    {
+      "page": "holding-it",
+      "at": 0.05,
+      "file": "game:story-rumble.m4a",
+      "db": -29,
+      "why": "the mountain shakes, dust and pebbles come down"
+    },
+    {
+      "page": "kept-away",
+      "at": 2.03,
+      "file": "Fantozzi-StoneL1.ogg",
+      "rate": 0.62,
+      "db": -27,
+      "pan": 0.5,
+      "room": 0.25,
+      "why": "the rock lands beside Cragmuff"
+    },
+    {
+      "page": "with-your-face",
+      "at": 1.2,
+      "file": "birds-isaiah658_0.ogg",
+      "from": 6.9,
+      "to": 8.2,
+      "db": -39,
+      "pan": -0.6,
+      "room": 0.7,
+      "why": "the first bird, once the Hum has died down"
+    },
+    {
+      "page": "with-your-face",
+      "at": 6.55,
+      "file": "birds-isaiah658_0.ogg",
+      "from": 10,
+      "to": 11.4,
+      "db": -38,
+      "pan": 0.7,
+      "room": 0.7,
+      "why": "nobody answers but a bird"
+    },
+    {
+      "page": "then-dont",
+      "at": 0.05,
+      "file": "birds-isaiah658_0.ogg",
+      "from": 5.2,
+      "to": 6.3,
+      "db": -41,
+      "pan": -0.5,
+      "room": 0.8,
+      "why": "a bird, far off"
+    },
+    {
+      "page": "quiet",
+      "at": 0.62,
+      "file": "Fantozzi-SandL2.ogg",
+      "rate": 0.72,
+      "db": -29,
+      "pan": -0.15,
+      "room": 0.1,
+      "why": "Wombolder sits"
+    },
+    {
+      "page": "quiet",
+      "at": 0.56,
+      "file": "cloth2.ogg",
+      "db": -34,
+      "pan": -0.15,
+      "why": "Wombolder sits"
+    },
+    {
+      "page": "quiet",
+      "at": 2.12,
+      "file": "Fantozzi-SandR1.ogg",
+      "rate": 0.66,
+      "db": -29,
+      "pan": 0.35,
+      "room": 0.1,
+      "why": "Terradon sits"
+    },
+    {
+      "page": "quiet",
+      "at": 3.62,
+      "file": "Fantozzi-SandL3.ogg",
+      "rate": 0.8,
+      "db": -30,
+      "pan": -0.4,
+      "room": 0.1,
+      "why": "you sit"
+    },
+    {
+      "page": "quiet",
+      "at": 3.56,
+      "file": "cloth4.ogg",
+      "db": -35,
+      "pan": -0.4,
+      "why": "you sit"
+    },
+    {
+      "page": "horns",
+      "at": 0.25,
+      "file": "Paper Sound - 1.wav",
+      "db": -31,
+      "pan": -0.25,
+      "why": "the card is held out"
+    }
+  ]
+}

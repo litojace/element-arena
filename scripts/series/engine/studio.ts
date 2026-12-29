@@ -88,7 +88,7 @@ export async function createStudio(
       cell.width,
       cell.height,
       -CELL.width / 2,
-      -CELL.ground,
+      -cell.ground,
       cell.width,
       cell.height,
     );

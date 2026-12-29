@@ -1,0 +1,103 @@
+/**
+ * Cindrake's wooden spoon: one, as long in every shot. Its arms are short, so
+ * the handle is too, and a paw holds it at its very end: only a small knob
+ * shows behind the paw, and nothing crosses the forearm. Drawn in cm (100 a
+ * champion's height), its grip at (0, 0) and its bowl up.
+ */
+import type { Arms } from "../../../props/arms";
+import { bendArm, type ArmPart } from "../../../engine/arms";
+import { drawWithin, type Draw } from "../../../engine/within";
+import { grown } from "../../../engine/front-arms";
+import { layArm } from "../../../engine/lay-arm";
+import { newCanvas, put, rasterize, type Picture } from "../../../engine/paint";
+import type { Placed } from "../../../engine/stage";
+import type { Studio } from "../../../engine/studio";
+import type { Place } from "../kitchen/lens";
+import type { InRoom } from "../kitchen/room";
+import { standing } from "../kitchen/surfaces";
+
+export interface HeldSpoon {
+  arm: ArmPart;
+  /** Turned from upright, in degrees; more is to the viewer's right. */
+  turn: number;
+  /** A bite of cake in its bowl. */
+  bite?: boolean;
+}
+const DENSE = 10;
+
+/** The champions' own outline: as dark and as thick on it as on the paw. */
+const OUTLINE = `stroke="#4a2114" stroke-width=".95" stroke-linejoin="round"`;
+/** All of it, in cm. */
+const COVERS = { x: -10, y: -43, w: 20, h: 51 } as const;
+
+const spoonArt = `
+<path d="M-1.7 3.600L-1.5 -18Q0 -20 1.5 -18L1.7 3.600Z" fill="#c98d52" ${OUTLINE}/>
+<path d="M-2.4 4.400C-2.4 2.500 2.4 2.500 2.4 4.400C2.4 6.500 -2.4 6.500 -2.4 4.400Z" fill="#c98d52" ${OUTLINE}/>
+<path d="M0 -40C5.6 -40 7.4 -34 6.6 -28.5C5.9 -23 2.6 -19 0 -17.5C-2.6 -19 -5.9 -23 -6.6 -28.5C-7.4 -34 -5.6 -40 0 -40Z" fill="#dba468" ${OUTLINE}/>
+<path d="M0 -37.5C3.9 -37.5 5 -33 4.5 -29C4 -25 1.8 -22.4 0 -21.4C-1.8 -22.4 -4 -25 -4.5 -29C-5 -33 -3.9 -37.5 0 -37.5Z" fill="#a86c38"/>
+<path d="M-2.9 -24.5C-1.5 -22.6 1.5 -22.6 2.9 -24.5C3.9 -26.5 4.5 -29 4.3 -31C2 -26.5 -1 -25 -2.9 -24.5Z" fill="#c98d52"/>
+<path d="M.9 2.500V-17" fill="none" stroke="#9c6433" stroke-width=".9" opacity=".7"/>
+<path d="M-.7 2.500V-15" fill="none" stroke="#f0c48c" stroke-width=".8" stroke-linecap="round"/>`;
+/** A soft heap of cream in the bowl's hollow that bulges over its rim on one
+ *  side, a crumb of cake beside it and a piece of cherry pressed into its top. */
+const biteArt = `
+<path d="M-4.400 -26.200C-5.600 -27.600 -4.800 -30 -3 -30L1.600 -28.600C2.400 -26.800 1.600 -24.400 -.4 -23.800C-2 -23.400 -3.400 -24.800 -4.400 -26.200Z" fill="#f3c878" ${OUTLINE}/>
+<path d="M-2.600 -26.400h.1M-.8 -25.200h.1" stroke="#c18a45" stroke-width="1" stroke-linecap="round"/>
+<path d="M-4.600 -29.400C-6.200 -31 -5.200 -33.800 -3 -33.600C-3.400 -36.200 -.4 -37.800 1.400 -36.200C3.600 -37.400 6.200 -35.600 5.600 -33.400C8.200 -33 8.800 -29.800 6.800 -28.600C6 -26.200 3.200 -26.200 2 -27.600C.6 -26.400 -1.400 -26.800 -2 -28.400C-3 -28 -4 -28.400 -4.600 -29.400Z" fill="#fffaf0" ${OUTLINE}/>
+<path d="M-4 -29.700C-2.800 -29.200 -2 -30 -1 -29.200C0 -28.200 1.400 -29 2.400 -28.600C4.200 -28.200 6.200 -29.200 7 -31C7.600 -29.800 6.800 -29 6.200 -28.800C5.600 -27 3.400 -26.800 2.200 -28.200C.8 -27.200 -1 -27.400 -1.600 -29C-2.600 -28.600 -3.400 -28.900 -4 -29.700Z" fill="#ecd9c4"/>
+<path d="M-.8 -34.600C-1.200 -37.200 1 -38.800 2.800 -37.800C4.600 -37 4.400 -34.400 2.800 -33.700C1.400 -33.100 -.4 -33.200 -.8 -34.600Z" fill="#dd3b46" ${OUTLINE}/>
+<path d="M.5 -35.700C.6 -36.500 1.200 -36.900 1.900 -36.800" fill="none" stroke="#ffb3b0" stroke-width=".8" stroke-linecap="round"/>`;
+
+const paintIt = () => rasterize("Cindrake's spoon", spoonArt, COVERS, DENSE);
+/** Out of its paw: turning in the air about its middle, `turn` in degrees. */
+export async function paintThrownSpoon() {
+  const spoon = await paintIt(),
+    across = 2 * Math.hypot(COVERS.w, COVERS.h);
+  return (at: Place, turn: number): InRoom => {
+    const { canvas, c } = newCanvas(across * DENSE, across * DENSE);
+    c.scale(DENSE, DENSE);
+    c.translate(across / 2, across / 2);
+    c.rotate((turn * Math.PI) / 180);
+    c.translate(0, -COVERS.y - COVERS.h / 2);
+    put(c, spoon);
+    const art = {
+      ...{ canvas, x: -across / 2, y: -across / 2, w: across, h: across },
+    };
+    return {
+      ...{ at, shadow: [0, 0], lights: [] },
+      surfaces: (lens) => [standing(lens, art, at)],
+    };
+  };
+}
+export async function paintSpoon() {
+  const spoon = await paintIt(),
+    bite = await rasterize("A bite of cake", biteArt, COVERS, DENSE);
+  /** In the paw of whoever is just drawn at `p`. */
+  return (studio: Studio, arms: Arms, p: Placed, held: HeldSpoon) => {
+    const pose = p.arms?.find(({ arm }) => arm === held.arm);
+    if (!pose) throw new Error(`${p.id}: no ${held.arm} to hold the spoon`);
+    const { c } = studio,
+      { paw } = bendArm(studio, p, pose);
+    const laid =
+      (what: readonly Picture[]): Draw =>
+      (on) => {
+        on.save();
+        on.translate(paw.x, paw.y);
+        on.rotate((held.turn * Math.PI) / 180);
+        on.scale(p.tall / 100, p.tall / 100);
+        for (const it of what) put(on, it);
+        on.restore();
+      };
+    laid(held.bite ? [spoon, bite] : [spoon])(c);
+    // The forearm again, over the handle its paw is closed round.
+    drawWithin(
+      c,
+      (on) =>
+        void layArm(studio, arms, p, pose, {
+          ...{ on, inked: true },
+          only: studio.figures.facing(p.id) === "down" ? "forearm" : undefined,
+        }),
+      (on) => grown(on, () => laid([spoon])(on)),
+    );
+  };
+}
