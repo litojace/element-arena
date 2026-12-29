@@ -7,6 +7,8 @@ import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintMug } from "./cocoa";
 import { inCm, paintMetalThings } from "./metal-things";
+import { paintThickDrop } from "./thick-drop";
+import { paintTowel } from "./towel";
 
 /** All of the hat, in a champion's own art units about its brim's middle. */
 const HAT = { x: -24, y: -50, w: 48, h: 62 } as const;
@@ -16,10 +18,12 @@ const BAG_SHADOW = [44, 24] as const,
   BAG_MIDDLE = 0.13;
 
 export async function createRoofThings() {
-  const [metal, mug, bag, hat] = await Promise.all([
+  const [metal, mug, bag, towel, drop, hat] = await Promise.all([
     paintMetalThings(),
     paintMug(),
     paintChestnuts(),
+    paintTowel(),
+    paintThickDrop(),
     rasterize(
       "birthday hat",
       partyHat({ x: 0, y: 0, turned: 0 }),
@@ -28,7 +32,7 @@ export async function createRoofThings() {
     ),
   ]);
   return {
-    ...{ metal, mug, hat },
+    ...{ metal, mug, towel, drop, hat },
     /** The bag of chestnuts, on the floor or dragged over it. */
     bagOnFloor:
       (at: Place, turn = 0): Thing =>

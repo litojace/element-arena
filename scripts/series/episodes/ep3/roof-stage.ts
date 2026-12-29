@@ -20,6 +20,9 @@ import { shadowUnder, upright, type Thing } from "./roof/placed-art";
 /** Where it stands, and how it is turned and tipped there. */
 export interface StandingBox extends Place {
   seen?: Parameters<typeof boxPicture>[1];
+  /** All of its picture turned, in degrees, clockwise: in the air. */
+  tilt?: number;
+  layer?: number;
 }
 export interface Shown {
   lens: Lens;
@@ -47,7 +50,9 @@ export async function createRoofStage(
     (at: StandingBox): Thing =>
     (lens) => [
       shadowUnder(lens, at, BOX_SHADOW),
-      upright(lens, boxPicture(actors.box, at.seen ?? {}), { at }),
+      upright(lens, boxPicture(actors.box, at.seen ?? {}), {
+        ...{ at, turn: at.tilt, layer: at.layer },
+      }),
     ];
   return {
     actors,

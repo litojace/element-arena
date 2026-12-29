@@ -8,8 +8,8 @@ import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
 
 const Y = -0.5;
-const HOLDS = arm("armR", { upper: 66, fore: 84 });
-const TAIL: CoilTail = {
+export const HOLDS = arm("armR", { upper: 66, fore: 84 });
+export const TAIL: CoilTail = {
   spine: [
     [0, 0, 8],
     [-26, 6, 9],

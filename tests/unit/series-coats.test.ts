@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  legIsOver,
   onItsTorso,
   wearsCoat,
 } from "../../scripts/series/engine/on-its-torso";
@@ -29,5 +30,15 @@ describe("arms the scene bends, in a coat and without one", () => {
   it("leaves who wears none as before: from the front, under the torso", () => {
     expect(wearsCoat(PLAIN, VOLTKIT)).toBe(false);
     expect(onItsTorso(PLAIN, VOLTKIT, folded)).toBe(false);
+  });
+  it("lets the hem fall over the near thigh of one who sits, as of one who stands", () => {
+    for (const seated of [false, true]) {
+      const near = {
+        ...{ leg: "legR", near: true, seated, toes: -1 },
+        ...{ hip: { x: 0, y: -8 }, foot: { x: -8, y: 0 } },
+      } as const;
+      expect(legIsOver(COATED, VOLTKIT, near)).toBe(false);
+      expect(legIsOver(PLAIN, VOLTKIT, near)).toBe(true);
+    }
   });
 });

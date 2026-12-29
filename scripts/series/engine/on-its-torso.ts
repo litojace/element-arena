@@ -2,6 +2,7 @@
  *  the rule alone, nothing drawn. */
 import { isAcross } from "./across";
 import type { ArmPose } from "./arms";
+import type { LegPose } from "./legs";
 import { liesBefore } from "./skeleton";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
@@ -19,3 +20,7 @@ export function onItsTorso(studio: Studio, p: Placed, pose: ArmPose) {
     return facing === "down" && liesBefore(pose.bones) && wearsCoat(studio, p);
   return pose.arm === "armR";
 }
+/** The near one is over its body, but under the hem of a coat: standing or
+ *  sitting, or its thigh would end in a cut on the cloth. */
+export const legIsOver = (studio: Studio, p: Placed, { near }: LegPose) =>
+  !!near && !wearsCoat(studio, p);

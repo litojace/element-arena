@@ -1,4 +1,4 @@
-/** Shots 18 to 22 and 24: stuck to the tail with a bucket, an umbrella, a spoon
+/** Shots 18 to 22, 24 and 27: stuck to the tail with a bucket, an umbrella, a spoon
  *  and the bell, Voltkit kicks its feet and holds on to the box. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
@@ -8,6 +8,7 @@ import { bows, tilts } from "../../ep2/cast/leaning";
 import { facingRight } from "../../ep2/cast/strides";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import type { RoofThings } from "../props/roof-things";
+import { onItsHead } from "../props/on-sheet";
 import { slippedGoggles } from "../props/slipped-goggles";
 import { facing } from "../roof/views";
 import { TRAILING } from "./flies-backward";
@@ -204,6 +205,32 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
           ...{ mood: "worried", mouth: "shut" },
           arms: both(SIDE.farHangs, SIDE.hangs),
         },
+      ],
+    }),
+  },
+  {
+    shot: 27,
+    // The cold open's own end: before the tank, under the cat.
+    lens: facing(-0.14, 2.8, { y: 0.4, horizon: 720 }),
+    staged: ({ metal, towel }) => ({
+      who: [
+        coilemur(metal, {
+          ...{ facing: "left", at: { x: 0.62, y: 0.4, up: 0 } },
+          ...{ gaze: undefined, says: "wide" },
+          arms: [
+            arm("armL", SIDE.farReaches),
+            arm("armR", { upper: 88, fore: 112 }),
+          ],
+        }),
+        voltkit({
+          ...{ at: { x: -0.2, y: 0.4, up: 0.24 }, mood: "normal" },
+          ...{ mouth: "flat", gaze: undefined, plain: true },
+          before: [
+            slippedGoggles(0.34),
+            onItsHead(towel, { x: 0, up: 0, turn: -4 }),
+          ],
+          tail: { bends: [-10, -30, -50, -60, -40] },
+        }),
       ],
     }),
   },

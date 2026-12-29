@@ -27,7 +27,7 @@ import {
 } from "./front-arms";
 import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
 import { drawsTorso, layArm } from "./lay-arm";
-import { onItsTorso, wearsCoat } from "./on-its-torso";
+import { legIsOver, onItsTorso, wearsCoat } from "./on-its-torso";
 import { EARS, laySpreadEars } from "./lay-parts";
 import { liesWhen, type DrawnLimb } from "./limb-roots";
 import { onTorso } from "./on-torso";
@@ -274,10 +274,6 @@ function armLiesOver(studio: Studio, p: Placed, at: Point) {
     );
   });
 }
-/** The near one is over its body, but under the hem of a coat; one who sits has
- *  that hem under it. */
-const legIsOver = (studio: Studio, p: Placed, { near, seated }: LegPose) =>
-  !!near && (!!seated || !wearsCoat(studio, p));
 function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
   const { long, ...bent } = bendLeg(studio, p, pose),
     overBody = legIsOver(studio, p, pose),
@@ -286,7 +282,7 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
   if (pose.seated && pose.toes !== "up") {
     const ahead = bent.paw.x > hip.x ? 1 : -1;
     drawSittingLeg(studio.c, {
-      ...{ who, hip, size, ahead, near: overBody },
+      ...{ who, hip, size, ahead, near: !!pose.near },
       covered: armLiesOver(studio, p, thighBegins({ hip, size, ahead })),
     });
   } else {

@@ -1,11 +1,14 @@
 /** The shots that are staged, in the film's order. */
 import { ASLEEP_ON_TAIL } from "./asleep-on-tail";
+import { AROUND_THE_FLAME } from "./by-the-flame";
 import { FLIES_BACKWARD } from "./flies-backward";
 import { FORTY_FLOORS } from "./forty-floors";
 import { GHOST_COCOA } from "./ghost-cocoa";
 import { HANGS_ON_TAIL } from "./hangs-on-tail";
 import { KEYHOLE } from "./keyhole";
+import { RUNS_FOR_IT } from "./runs-for-it";
 import type { RoofShot } from "./shot";
+import { SHORT_CIRCUIT } from "./short-circuit";
 import { TOO_FRIENDLY } from "./too-friendly";
 import { VISITORS } from "./visitors";
 
@@ -16,7 +19,10 @@ const ROOF_SHOTS_BY_SCENE: readonly RoofShot[] = [
   ...VISITORS,
   ...HANGS_ON_TAIL,
   ...TOO_FRIENDLY,
+  ...RUNS_FOR_IT,
   GHOST_COCOA,
+  ...SHORT_CIRCUIT,
+  ...AROUND_THE_FLAME,
   ASLEEP_ON_TAIL,
 ];
 export const ROOF_SHOTS = [...ROOF_SHOTS_BY_SCENE].sort(
