@@ -37,6 +37,9 @@ export interface HeldBox extends Seen {
   tip?: number;
   /** From the front, held up before its face: only its paws are before it. */
   before?: boolean;
+  /** And its holder's arms come over the lid's far edge, which is so high over
+   *  its holder's feet, in cm: only what is below that lies on the box. */
+  reachedOver?: number;
 }
 
 /** It hangs from one paw of its holder, the fingers over the lid's edge where

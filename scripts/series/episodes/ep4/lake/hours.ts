@@ -32,8 +32,8 @@ export const NIGHT: Hour = {
   sky: ["#070d24", "#0e1b3d", "#1c3260", "#36517f"],
   cloud: "#24386a",
   stars: 1,
-  light: [0.27, 0.35, 0.57],
-  bright: 0.62,
+  light: [0.32, 0.41, 0.64],
+  bright: 0.86,
   fog: { color: "#2c4470", from: -3.5, deep: 20, banks: 0.35 },
   lamps: [1, 1, 1],
 };

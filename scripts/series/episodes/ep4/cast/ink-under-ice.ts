@@ -100,7 +100,8 @@ const at = (lens: Lens, { x, y }: Spot, [across, toward, deep]: ArmPoint) =>
     y: y + toward / RIG_TALL,
     up: deep / RIG_TALL,
   });
-/** `line` with a small hook at its end, to its own side. */
+/** `line` with a small hook at its end: up for the two at the back, down for
+ *  the two in front, so that each of the eight tips is seen alone. */
 function hooked(line: readonly Pt[], unit: number, curls: 1 | -1): Pt[] {
   const [last, before] = [line[line.length - 1], line[line.length - 2]];
   let turn = Math.atan2(last[1] - before[1], last[0] - before[0]),
@@ -144,11 +145,11 @@ const SIDE: readonly (readonly ArmPoint[])[] = [
     [39, 53.6, -10],
   ],
 ];
-/** How much longer than measured each arm is, on our left and on our right:
- *  three of them leave the picture. */
+/** How much longer than measured each arm is, on our left and on our right: all
+ *  eight tips are in the picture. */
 const LONGER = {
-  left: [1.42, 1.66, 1.3, 1.62],
-  right: [1.6, 1.32, 1.6, 1.4],
+  left: [1.4, 1.22, 1.2, 1.2],
+  right: [1.4, 1.2, 1.22, 1.22],
 } as const;
 const ARM = { root: 9.4, tip: 2.6, hook: 2.5, soft: 7 } as const;
 /** How far each of the eight is open, from the left at the back round to the
@@ -173,7 +174,10 @@ export const armsUnder = (spot: Spot, opened: Opened = ALL_OPEN) =>
           return [x, y];
         });
         const spine = rounded(
-          evenly(hooked(seen, ARM.hook * unit, goes === 1 ? -1 : 1), 90),
+          evenly(
+            hooked(seen, ARM.hook * unit, (goes === 1) === i < 2 ? -1 : 1),
+            90,
+          ),
           14,
         );
         return {

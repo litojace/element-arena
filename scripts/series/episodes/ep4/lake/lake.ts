@@ -47,6 +47,8 @@ export interface OnTheLake {
   doorAt?: Spot;
   doorOpen?: number;
   bellSwings?: number;
+  /** Somebody has its cord in a mitt (props/bell-cord.ts). */
+  bellPulled?: boolean;
   /** More light in the air: a small flame. */
   glows?: readonly Glow[];
 }

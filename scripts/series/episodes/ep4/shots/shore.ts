@@ -1,5 +1,5 @@
 /** Shots 1 to 6: the cold open, the shore, and the first steps on the ice. */
-import { arm, both, FRONT } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import { leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
@@ -9,13 +9,9 @@ import type { LakeProps } from "../props/lake-props";
 import { armOver } from "../props/arm-over";
 import { looseRope } from "../props/rope-end";
 import type { LakeShot } from "./shot";
-import { HUGS_BAG, toeOut, walks } from "./walking";
+import { ALONE, MIRROR, seesEightArms } from "./mirror";
+import { BACK_ON_LID, HUGS_BAG, toeOut, walks } from "./walking";
 
-/** Where Pyranda stands in the cold open, and again in shot 10. */
-export const ALONE = { x: 8.1, y: 0, up: 0 } as const;
-/** Down 15 degrees, so that all of its reflection and eight arms are seen. */
-export const MIRROR = facing(ALONE.x, 2.08, { feet: 760, down: 15 });
-const EARS_LOW = { ears: 0.4 } as const;
 const VOLTKIT = { x: 0.2, y: 0, up: 0 } as const;
 
 /** Shots 4 and 5 are one camera: nothing jumps over the cut. */
@@ -29,6 +25,13 @@ const holdsItBack = (hat: LakeProps["hat"]): Actor => ({
   box: { x: 50, up: 0 },
   before: [looseRope(50), armOver("armR", { from: 14.2 }), hat.front],
 });
+/** It turns to whoever comes after it, a mitt behind it on the lid. */
+const waitsAtIt = (hat: LakeProps["hat"]): Actor => ({
+  ...{ id: "voltkit", facing: "left", at: { x: 0.62, y: 0, up: 0 } },
+  ...{ mouth: "shut", tail: TAILS.pleased, box: { x: 50, up: 0 } },
+  arms: [arm("armL", SIDE.farHangs), arm("armR", BACK_ON_LID)],
+  before: [looseRope(50), hat.left],
+});
 /** On the ice before everybody, small and far back at the right; it walks on. */
 const thereFirst = (at: { x: number; y: number }, k: number): Actor => ({
   ...{ id: "mossloth", facing: "right", leaves: true },
@@ -40,27 +43,9 @@ export const SHORE: readonly LakeShot[] = [
   {
     shot: 1,
     lens: MIRROR,
-    staged: ({ bag }) => ({
+    staged: (props) => ({
       under: armsUnder(ALONE),
-      who: [
-        {
-          ...{ id: "pyranda", facing: "down", at: ALONE },
-          ...{ mood: "ashamed", gaze: "down", mouth: "small" },
-          ...{
-            turned: EARS_LOW,
-            tail: TAILS.stiff,
-            hugs: bag.front,
-          },
-          arms: [
-            arm("armL", { upper: 78, fore: 122 }),
-            arm("armR", { upper: 46, fore: 8 }),
-          ],
-          // Its chin on its collar: it looks down.
-          act: (s) => {
-            s.p.head.y += 3.4;
-          },
-        },
-      ],
+      who: [seesEightArms(props)],
     }),
   },
   {
@@ -109,7 +94,7 @@ export const SHORE: readonly LakeShot[] = [
           // (The rig lets a head tilt only a little: all of it leans over.)
           act: (s) => leansBack(s, -9),
         },
-        holdsItBack(hat),
+        waitsAtIt(hat),
       ],
     }),
   },

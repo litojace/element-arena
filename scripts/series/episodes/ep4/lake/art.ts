@@ -28,7 +28,7 @@ export const paintLake = (hour: Hour) => ({
   boat: paintBoat(),
   door: {
     ...{ frame: paintDoorFrame(), leaf: paintDoorLeaf() },
-    ...{ bell: paintBell(), mat: paintMat() },
+    ...{ bell: paintBell(false), bellPulled: paintBell(true), mat: paintMat() },
   },
 });
 export type LakeArt = ReturnType<typeof paintLake>;

@@ -1,9 +1,10 @@
 /** What the cast carries over the lake, painted once. */
-import { rasterize } from "../../../engine/paint";
+import { rasterize, type Picture } from "../../../engine/paint";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { partyHat } from "../../ep3/cast/party-hat";
 import { bagUnderArm } from "./bag-under-arm";
 import { hatRests } from "./hat-rests";
+import { paintIceBlock } from "./ice-block";
 
 /** All of the hat, in a champion's own art units about its brim's middle. */
 const HAT = { x: -24, y: -50, w: 48, h: 62 } as const;
@@ -23,8 +24,13 @@ export async function createLakeProps() {
       8,
     ),
   ]);
+  let iceBlock: Picture | undefined;
   return {
     bag: bagUnderArm(bag),
+    /** Painted when a shot first asks for it. */
+    get iceBlock() {
+      return (iceBlock ??= paintIceBlock());
+    },
     hat: {
       front: hatRests(hat, FROM_US),
       right: hatRests(hat, FROM_SIDE),

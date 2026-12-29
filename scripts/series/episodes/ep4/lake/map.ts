@@ -37,7 +37,7 @@ export const REEDS: readonly (Spot & { seed: number; size: number })[] = [
 /** As wide as a cup, and its red flag beside it. */
 export const HOLE = { x: 5.3, y: -0.9, radius: 0.11 } as const;
 export const FLAG: Spot = { x: 5.56, y: -1.06 };
-export const BOAT: Spot = { x: 11.1, y: -2.3 };
+export const BOAT: Spot = { x: 11.65, y: -4 };
 export const DOOR = { x: 14, y: -1.6, wide: 0.92, tall: 1.72 } as const;
 
 /** Clear black ice: middle, half sizes, and how clear. The rest is white with

@@ -14,7 +14,7 @@ import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import type { FigurePose } from "../../../engine/figures";
 import { armsOverFeet } from "../props/arms-over-feet";
 import { armsThatEnd } from "./arm-ends";
-import { armsOnLid } from "../props/arms-on-lid";
+import { armsOnLid, pawsOverLid } from "../props/arms-on-lid";
 import { layArm } from "../../../engine/lay-arm";
 import type { Looks } from "../../../engine/looks";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
@@ -60,7 +60,7 @@ const SHADOW = [82, 40] as const;
 /** The number in chalk all through this episode, until the morning. */
 export const NUMBER = 8;
 /** How much of the night is kept off a figure: faces stay readable. */
-const SPARED = { share: 0.6, by: [0.98, 0.9, 1.02] } as const;
+export const SPARED = { share: 0.6, by: [0.98, 0.9, 1.02] } as const;
 /** A flame that has shrunk to a bead is dim, never out. */
 const DULL = 0.5;
 
@@ -203,7 +203,8 @@ export async function createRoofActors(
     drawFigure(studio, arms, p, held?.before ? undefined : hugs);
     if (hugs && held?.before) {
       hugs(c);
-      armsOnLid({ c, studio, arms, p });
+      if (held.reachedOver === undefined) armsOnLid({ c, studio, arms, p });
+      else pawsOverLid(held.reachedOver)({ c, studio, arms, p });
     } else armsOverFeet({ c, studio, arms, p });
     drawArmsOver(studio, arms, p);
     leaves(false);

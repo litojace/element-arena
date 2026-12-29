@@ -69,7 +69,7 @@ export const paintDoorFrame = (): Picture =>
     heapAt(c, W / 2 + 2, 4, 15, 7);
   });
 
-/** The leaf alone: its lower left corner at (0, 0), its hinges at the left. */
+/** The leaf alone: its lower left corner at (0, 0), its hinges at that side. */
 export const DOOR_LEAF = { w: LEAF.w, h: LEAF.h, x: LEAF.x, up: STEP } as const;
 export const paintDoorLeaf = () =>
   painted(LEAF.w, LEAF.h, 7, (c) => {
@@ -180,10 +180,26 @@ export const paintDoorLeaf = () =>
     inked(c, all, EDGE * 1.6);
   });
 
-const BELL_AREA: Area = { x: -26, y: -8, w: 52, h: 52 };
-/** The bell on its bracket: its hook at (0, 0). */
-export const paintBell = (): Picture =>
+const BELL_AREA: Area = { x: -26, y: -8, w: 52, h: 92 };
+/** Its cord goes down to where a champion's mitt gets hold of it. */
+const CORD = { from: 30, to: 78 } as const;
+export const drawCord = (c: Pen, cord: Path2D) => {
+  c.lineCap = "round";
+  for (const [color, wide] of [
+    [INK, 3],
+    ["#dcc48f", 1.9],
+  ] as const) {
+    c.strokeStyle = color;
+    c.lineWidth = wide;
+    c.stroke(cord);
+  }
+};
+/** The bell on its bracket: its hook at (0, 0), the door's post at the right.
+ *  Without its cord while somebody pulls that. */
+export const paintBell = (pulled: boolean): Picture =>
   drawnAt(BELL_AREA, 9, (c) => {
+    c.save();
+    c.scale(-1, 1);
     const arm = new Path2D("M-20 -1H4M-20 11L-4 -1");
     c.strokeStyle = INK;
     c.lineWidth = 4;
@@ -191,6 +207,7 @@ export const paintBell = (): Picture =>
     c.strokeStyle = "#59617a";
     c.lineWidth = 2.5;
     c.stroke(arm);
+    c.restore();
     const bell = new Path2D(
       "M-3.4 3C-8 5 -9.4 12 -10.4 19Q-11 23 -13.4 25.6H13.4Q11 23 10.4 19C9.4 12 8 5 3.4 3Q0 1.4 -3.4 3Z",
     );
@@ -216,14 +233,14 @@ export const paintBell = (): Picture =>
     c.lineWidth = 0.9;
     c.stroke(new Path2D("M-10.6 18.6H10.6M-9.6 14.4H9.6"));
     inked(c, bell);
-    const cord = new Path2D("M0 30C1 34 -1 37 0 42");
-    c.strokeStyle = INK;
-    c.lineWidth = 2.6;
-    c.stroke(cord);
-    c.strokeStyle = "#dcc48f";
-    c.lineWidth = 1.6;
-    c.stroke(cord);
-    snowOn(c, [-15, 2], -2.6, 3.4, { hangs: 1 });
+    if (!pulled)
+      drawCord(
+        c,
+        new Path2D(
+          `M0 ${CORD.from}C1.6 46 -1.6 60 0 ${CORD.to}M0 ${CORD.to}v1`,
+        ),
+      );
+    snowOn(c, [-2, 15], -2.6, 3.4, { hangs: 1 });
   });
 
 export const MAT = { wide: 86, deep: 46 } as const;

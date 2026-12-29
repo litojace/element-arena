@@ -5,6 +5,7 @@
  *  end or a line there. */
 import { bendArm } from "../../../engine/arms";
 import { isLeftOut } from "../../../engine/lay-arm";
+import { CM } from "../../ep2/kitchen/surfaces";
 import type { DrawsOn } from "../cast/roof-actors";
 
 /** What a mitt and a forearm do to the light on the lid, in rig units. */
@@ -12,11 +13,14 @@ const SHADE = {
   ...{ color: "rgba(48, 20, 10, .5)", soft: 5, down: 1.6, wide: 0.9 },
 } as const;
 
-export const armsOnLid: DrawsOn = ({ c, studio, arms, p }) => {
-  const size = studio.sizeOf(p),
-    bent = (p.arms ?? [])
-      .filter(({ arm }) => !isLeftOut(studio, p.id, arm))
-      .map((pose) => bendArm(studio, p, pose));
+type On = Parameters<DrawsOn>[0];
+const bentArms = ({ studio, p }: On) =>
+  (p.arms ?? [])
+    .filter(({ arm }) => !isLeftOut(studio, p.id, arm))
+    .map((pose) => bendArm(studio, p, pose));
+
+function layOn({ c, studio, arms, p }: On, bent: ReturnType<typeof bentArms>) {
+  const size = studio.sizeOf(p);
   c.save();
   c.filter = `blur(${SHADE.soft}px)`;
   c.strokeStyle = SHADE.color;
@@ -33,4 +37,29 @@ export const armsOnLid: DrawsOn = ({ c, studio, arms, p }) => {
     arms.draw(c, arm, {
       ...{ at: arm.at, lean: arm.lean, lies: "across", bare: true },
     });
-};
+}
+export const armsOnLid: DrawsOn = (on) => layOn(on, bentArms(on));
+
+/** So much higher, in cm, the arms of one behind the box come over its lid
+ *  than they leave the body: over the edge, not out of the wood. */
+const OVER_THE_EDGE = 11;
+/** Somebody stands behind the box, its shoulders hidden by it: only what is
+ *  below the lid's far edge, `edge` cm over its feet, is seen on the box. An
+ *  arm that is busy above that edge stays behind the box. */
+export const pawsOverLid =
+  (edge: number): DrawsOn =>
+  (on) => {
+    const { c, p } = on,
+      cm = p.tall / CM,
+      from = p.y - edge * cm;
+    c.save();
+    c.beginPath();
+    c.rect(0, from, c.canvas.width, c.canvas.height - from);
+    c.clip();
+    c.translate(0, -OVER_THE_EDGE * cm);
+    layOn(
+      on,
+      bentArms(on).filter(({ paw }) => paw.y > from),
+    );
+    c.restore();
+  };
