@@ -42,8 +42,8 @@ export const FROM_THE_SHELF: RoofShot = {
   state: { openSide: true },
   staged: ({ metal }) => ({
     who: [
-      worried("pyranda", 0.72, {
-        ...{ tail: TAILS.low, turned: { ears: 0.4 }, layer: 2 },
+      worried("pyranda", 0.73, {
+        ...{ tail: TAILS.low, turned: { ears: -0.1 }, layer: 2 },
       }),
       worried("voltkit", 0.13, {
         ...{ tail: TAILS.low, arms: both(FRONT.balances) },
