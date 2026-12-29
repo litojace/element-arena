@@ -76,11 +76,12 @@ describe("the ears of one with the box on its head", () => {
   for (const facing of STRAIGHT) {
     it(`leave air on both sides of the box, seen ${facing}`, () => {
       for (const tip of ROCKS)
-        for (const ear of earPlaces(facing, { by: 1 }))
-          expect(
-            air(rimOf(ear), boxOn(HEAD_TURNS[facing], tip)),
-            `rocking ${tip}`,
-          ).toBeGreaterThan(0);
+        for (const said of [tip, undefined])
+          for (const ear of earPlaces(facing, { by: 1, tip: said }))
+            expect(
+              air(rimOf(ear), boxOn(HEAD_TURNS[facing], tip)),
+              `rocking ${tip}, told ${said}`,
+            ).toBeGreaterThan(0);
     });
     it(`would overlap it where the game draws them, seen ${facing}`, () => {
       for (const ear of earPlaces(facing, { by: 0 }))
@@ -93,6 +94,12 @@ describe("the ears of one with the box on its head", () => {
       expect(right.lean).toBeCloseTo(-left.lean);
     });
   }
+  it("stand higher beside a box at rest than beside one that rocks", () => {
+    const [still] = earPlaces("down", { by: 1, tip: 0 }),
+      [low, high] = earPlaces("down", { by: 1, tip: 7 });
+    expect(still.at.up).toBeGreaterThan(low.at.up + 1.5);
+    expect(high.at.up).toBeCloseTo(still.at.up);
+  });
   it("grow out of the head, however far they have moved", () => {
     for (const facing of [...STRAIGHT, ...ASIDE])
       for (let by = 0; by <= 1; by += 0.1)
