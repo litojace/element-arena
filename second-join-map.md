@@ -97,3 +97,10 @@ Already on 2.0: #1977, #1991 and #1994 (`match-nothing-loads.spec.ts`, `results-
 ## New on main since this map (LEAD, 28 Dec)
 
 #2010 (the rule for bubbles that hang over), #2013 (the pond's water: **repaint `plaza/painted` after the join**), #2014, #1552. The conflicts above were mapped before these: map again against the commit LEAD names.
+
+## Cragmuff's crystals: keep `outlineWidth` (LEAD, 28 Dec, 9:07 PM PT; issue 320, comment 8174687680)
+
+Only if #2047 (the story's finale) is in the main commit LEAD names; it was still open when this was written. It adds the helper `outlineWidth` to `apps/client/src/boss-cragmuff-art.ts`, used by `crystalPoint`: a crystal's outline is never thinner than one pixel, since each Chromium draws a thinner one its own way.
+
+- 2.0's Cragmuff still uses `crystalPoint` (checked 28 Dec: lines 1698, 1785, 2362). If it still does at the join, keep the helper.
+- The Keepers' picture of Cragmuff (`story/keeper-art/painted/`) is painted from that file, so repaint it after the join and look at it: `KEEPERS=cragmuffRaid npx playwright test --config scripts/keeper-paint/playwright.config.ts`
