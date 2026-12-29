@@ -22,19 +22,21 @@ const PAVER = { w: 92, h: 80 } as const;
 /** Pixels a cm. */
 const DENSE = 2.6;
 
-/** Puddles: middle and half sizes, in units. None where a paw is planted. */
+/** Puddles: middle and half sizes, in units. None where a paw is planted. From
+ *  a low eye they are seen very flat: each is deep enough to hold a whole head
+ *  or a lit window, never a sliver of one. */
 const PUDDLES = [
-  [-6.9, 1.35, 0.6, 0.22],
-  [-3.1, 0.75, 0.75, 0.24],
-  [-0.4, 1.75, 0.95, 0.3],
-  [-1.3, -2.55, 0.8, 0.18],
-  [3.75, 1.5, 0.7, 0.24],
-  [4.9, 0.35, 0.5, 0.16],
-  [7.6, 1.55, 0.72, 0.24],
+  [-6.6, 1.25, 1.05, 0.62],
+  [-3.1, 1.3, 1.1, 0.66],
+  [-0.3, 1.5, 1.2, 0.72],
+  [3.4, 1.35, 1.1, 0.66],
+  [7.5, 1.3, 1.1, 0.66],
   [1.4, 3.4, 1.2, 0.4],
   [-5.2, 3.8, 1, 0.36],
   [6.2, 4, 1.2, 0.4],
 ] as const;
+/** Over how thin a rim it gets deep: less is a softer shore. */
+const SHORE = 2.4;
 /** Over 0 inside a puddle, to 1 at its middle; its edge wanders. */
 function inPuddle(x: number, y: number) {
   let most = 0;
@@ -46,7 +48,7 @@ function inPuddle(x: number, y: number) {
     const wander = (valueNoise(x * 4.2, y * 7, 31) - 0.5) * 0.6;
     most = Math.max(most, 1 - far + wander);
   }
-  return clamp01(most * 5);
+  return clamp01(most * SHORE);
 }
 
 /** From `back` to `front`, in units. */

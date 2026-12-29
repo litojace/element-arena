@@ -1,4 +1,4 @@
-/** Shots 18 to 21 and 24: stuck to the tail with a bucket, an umbrella, a spoon
+/** Shots 18 to 22 and 24: stuck to the tail with a bucket, an umbrella, a spoon
  *  and the bell, Voltkit kicks its feet and holds on to the box. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
@@ -129,13 +129,13 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   },
   {
     shot: 19,
-    lens: facing(8.04, 2.5, { y: Y, horizon: 540 }),
+    lens: facing(7.71, 1.58, { y: Y, horizon: 290 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({ who: [coilemur(metal), voltkit()] }),
   },
   {
     shot: 20,
-    lens: facing(8.24, 2.5, { y: Y, horizon: 540 }),
+    lens: facing(8.2, 2.7, { y: Y, horizon: 560 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
@@ -149,7 +149,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   },
   {
     shot: 21,
-    lens: facing(8.1, 2.4, { y: Y, horizon: 540 }),
+    lens: facing(8.2, 2.25, { y: Y, horizon: 480 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
@@ -163,6 +163,28 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
           // Up, clear of Coilemur's mouth.
           tail: { bends: [34, 44, 40, 20, -10] },
         }),
+      ],
+    }),
+  },
+  {
+    shot: 22,
+    lens: facing(7.5, 4, { y: Y, horizon: 640 }),
+    state: HOUSE_OPEN,
+    staged: ({ metal }) => ({
+      who: [
+        coilemur(metal, { gaze: undefined }),
+        voltkit({ mouth: "shut", gaze: "left" }),
+        {
+          ...{ id: "pyranda", facing: "down" },
+          ...{ at: { x: 6.86, y: Y + 0.7, up: 0 }, tail: TAILS.stiff },
+          ...{ mood: "worried", gaze: "right", mouth: "open" },
+          ...{ arms: both(FRONT.up), layer: 4 },
+        },
+        {
+          ...{ id: "mossloth", facing: "right", leaves: true },
+          ...{ at: { x: 6.06, y: Y, up: 0 } },
+          ...{ mood: "listening", mouth: "shut" },
+        },
       ],
     }),
   },

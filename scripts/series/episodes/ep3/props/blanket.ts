@@ -33,6 +33,9 @@ const PATCH = 20,
 /** Its hem lies so far toward us, and its edge between two bodies so high. */
 const HEM = 15,
   DIP = 7;
+/** Its ends sink over so many cm, and lie on the floor so thick. */
+const SINKS = 24,
+  THICK = 2.5;
 /** Where the light comes from: above, a little from the left, before it. */
 const LIGHT = [-0.34, -0.66, 0.67] as const;
 
@@ -60,11 +63,11 @@ export interface Covered {
 const bell = (d: number) => Math.exp(-d * d);
 
 function edgesOf({ bodies, lifted, from, to }: Covered) {
-  /** (Its ends are round.) */
-  const end = (x: number) =>
-    Math.sqrt(
-      Math.max(0, 1 - Math.max(0, 1 - Math.min(x - from, to - x) / 14) ** 2),
-    );
+  /** Toward its ends it sinks to the floor: 0 there, 1 from `SINKS` on. */
+  const end = (x: number) => {
+    const inside = Math.min(1, Math.max(0, Math.min(x - from, to - x) / SINKS));
+    return inside * inside * (3 - 2 * inside);
+  };
   const top = (x: number) =>
     -bodies.reduce(
       (up, b) => Math.max(up, DIP + (b.up - DIP) * bell((x - b.x) / b.wide)),
@@ -75,10 +78,9 @@ function edgesOf({ bodies, lifted, from, to }: Covered) {
     1.3 * Math.sin(x * 0.115 + 0.6) +
     0.8 * Math.sin(x * 0.27) -
     (lifted ? lifted.by * bell((x - lifted.x) / lifted.wide) : 0);
-  const middle = (x: number) => top(x) * 0.35 + hem(x) * 0.65;
   return {
-    top: (x: number) => middle(x) + (top(x) - middle(x)) * end(x),
-    hem: (x: number) => middle(x) + (hem(x) - middle(x)) * end(x),
+    top: (x: number) => hem(x) - THICK - (hem(x) - THICK - top(x)) * end(x),
+    hem,
   };
 }
 function outline(

@@ -46,6 +46,11 @@ const mirroredLight = (it: RoomLight): RoomLight => ({
 /** Rough, wet stone draws a mirrored light out into a long streak. */
 const STREAK = 9;
 
+/** The puddles' own dark, over what they mirror. */
+const WATER = "rgba(30, 30, 60, 0.62)";
+/** Small waves, in pixels: bands so high, each a little to one side of the
+ *  next, and so soft that no word is read upside down in them. */
+const RIPPLE = { band: 2, aside: 5, long: 34, soft: 4 } as const;
 /** The floor in front of the lens: a corner behind the eye lands nowhere. */
 const NEAREST = 0.3;
 function floorBefore({ eye, looks }: Lens): Corners {
@@ -62,11 +67,27 @@ export function createRoof() {
     surfaces = createSurfaces();
   const mirror = newCanvas(FRAME.width, FRAME.height),
     squeezed = newCanvas(FRAME.width / 3, FRAME.height / STREAK),
+    rippled = newCanvas(FRAME.width, FRAME.height),
     still = newCanvas(FRAME.width, FRAME.height);
   /** Over the whole roof, just above its floor. */
   const overFloor = lying([ROOF.x0, ROOF.x1], [ROOF.back, ROOF.front], 0.001);
 
-  /** The puddles stand still: what they mirror is whole, not in streaks. */
+  /** What is mirrored, as water with small waves shows it. */
+  function ripple() {
+    const { width, height } = rippled.canvas,
+      { band, aside, long } = RIPPLE;
+    rippled.c.clearRect(0, 0, width, height);
+    for (let y = 0; y < height; y += band) {
+      const x = aside * Math.sin((y / long) * 2 * Math.PI) * Math.sin(y / 61);
+      rippled.c.drawImage(
+        ...([mirror.canvas, 0, y, width, band] as const),
+        ...([x, y, width, band] as const),
+      );
+    }
+    return rippled.canvas;
+  }
+  /** The puddles hardly move: what they mirror is whole, not in streaks, but
+   *  dark and a little wavy. */
   function drawStillWater(
     c: CanvasRenderingContext2D,
     lens: Lens,
@@ -76,7 +97,13 @@ export function createRoof() {
     on.clearRect(0, 0, canvas.width, canvas.height);
     surfaces.lay(on, lens, [{ art: art.stillWater, corners: overFloor }], lit);
     on.globalCompositeOperation = "source-in";
-    on.drawImage(mirror.canvas, 0, 0);
+    const waves = ripple();
+    on.filter = `blur(${RIPPLE.soft}px)`;
+    on.drawImage(waves, 0, 0);
+    on.filter = "none";
+    on.globalCompositeOperation = "source-atop";
+    on.fillStyle = WATER;
+    on.fillRect(0, 0, canvas.width, canvas.height);
     on.globalCompositeOperation = "source-over";
     c.drawImage(canvas, 0, 0);
   }

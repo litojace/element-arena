@@ -1,4 +1,4 @@
-/** Shots 14 to 17, 22 and 23: Coilemur is far too glad, and what is of metal
+/** Shots 14 to 17 and 23: Coilemur is far too glad, and what is of metal
  *  comes to it by itself. */
 import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
@@ -28,7 +28,7 @@ const ALONE = { x: 8.75, y: Y, up: 0 } as const;
 export const TOO_FRIENDLY: readonly RoofShot[] = [
   {
     shot: 14,
-    lens: facing(8.75, 1.9, { y: Y, horizon: 480 }),
+    lens: facing(8.75, 1.6, { y: Y, horizon: 380 }),
     state: HOUSE_OPEN,
     staged: () => ({
       who: [
@@ -89,7 +89,8 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
   },
   {
     shot: 17,
-    lens: facing(8.75, 1.9, { y: Y, horizon: 480 }),
+    // Halfway through its slow way in, 1.8 to 1.3.
+    lens: facing(8.75, 1.55, { y: Y, horizon: 370 }),
     state: HOUSE_OPEN,
     staged: () => ({
       who: [
@@ -102,27 +103,8 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
     }),
   },
   {
-    shot: 22,
-    lens: facing(7.2, 2.4, { y: Y, horizon: 540 }),
-    staged: () => ({
-      who: [
-        {
-          ...{ id: "pyranda", facing: "down" },
-          ...{ at: { x: 7.42, y: Y + 0.3, up: 0 }, tail: TAILS.stiff },
-          ...{ mood: "worried", gaze: "right", mouth: "open" },
-          ...{ arms: both(FRONT.up), layer: 2 },
-        },
-        {
-          ...{ id: "mossloth", facing: "right", leaves: true },
-          ...{ at: { x: 6.58, y: Y, up: 0 } },
-          ...{ mood: "listening", mouth: "shut" },
-        },
-      ],
-    }),
-  },
-  {
     shot: 23,
-    lens: facing(8.75, 1.7, { y: Y, horizon: 450 }),
+    lens: facing(8.75, 1.45, { y: Y, horizon: 320 }),
     state: HOUSE_OPEN,
     staged: () => ({
       who: [

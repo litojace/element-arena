@@ -16,12 +16,12 @@ import { layArm } from "../../../engine/lay-arm";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio, type Studio } from "../../../engine/studio";
+import { drawWithin } from "../../../engine/within";
 import { hasTail } from "../../../engine/tail-art";
 import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
 import { drawBoxOnHead } from "../../../props/box-on-head";
-import { EARS_OUT, nearEar } from "../../../props/on-crown";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import {
@@ -63,10 +63,15 @@ export type DrawsOn = (on: {
   arms: Arms;
   p: Placed;
 }) => void;
-/** On its head, slid so many cm ahead: its number is clear of the near ear. */
+/** On its head; so many cm further ahead than it stands by itself. */
 interface SlidBox extends BoxOnHead {
   ahead?: number;
 }
+/** Whoever goes to the left has its near ear on the number's side: the box
+ *  gives way, never the ear. In cm. */
+const CLEAR_OF_EAR = 17;
+const aheadOf = (facing: Actor["facing"], { ahead = 0 }: SlidBox) =>
+  ({ left: -CLEAR_OF_EAR - ahead, right: ahead, down: 0, up: 0 })[facing];
 export interface Actor
   extends
     Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
@@ -106,20 +111,12 @@ const poseOf = ({
   ...{ facing, gaze, mood, mouth, act, plain, empty: true },
   ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
-/** What a box on its head does to its ears: from the front both are pressed out
- *  to the box's two sides, from the side it stands between them. */
-const underItsBox = ({ box, facing, turned }: Actor): Partial<Placed> => {
-  if (!box?.onHead) return {};
-  return facing === "down"
-    ? { turned: { ears: EARS_OUT, ...turned } }
-    : { crowned: nearEar(0, facing === "left") };
-};
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
     ...{ legs: it.legs, turned: it.turned, tail: it.tail },
     ...{ sits: it.sits, rise: it.rise },
-    ...underItsBox(it),
+    crowned: it.box?.onHead,
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };
@@ -196,17 +193,27 @@ export async function createRoofActors(
     if (it.box?.onHead) drawCrowned(it.facing, p, it.box);
     for (const draw of it.before ?? []) draw({ c, studio, arms, p });
   }
-  /** The box between its ears, the near one's shade only on what is drawn. */
-  const drawCrowned = (facing: Actor["facing"], p: Placed, held: SlidBox) =>
-    drawBoxOnHead(studio, p, (shade) => {
-      const right = { left: -1, right: 1, down: 0, up: 0 }[facing],
-        slid = (right * (held.ahead ?? 0) * p.tall) / CM;
-      putBoxOnHead(studio, box, { ...p, x: p.x + slid }, held);
-      c.save();
-      c.globalCompositeOperation = "source-atop";
-      shade?.(c);
-      c.restore();
+  /** The box between its ears: the near one's shade only on the box. */
+  function drawCrowned(facing: Actor["facing"], p: Placed, held: SlidBox) {
+    // (The shade goes to this studio's sheet, whichever it is handed.)
+    const own = { ...studio },
+      at = { ...p, x: p.x + (aheadOf(facing, held) * p.tall) / CM },
+      put = (on: CanvasRenderingContext2D) =>
+        putBoxOnHead({ ...studio, c: on }, box, at, held);
+    drawBoxOnHead(own, p, ({ over, on = c } = {}) => {
+      put(on);
+      if (!over) return;
+      drawWithin(
+        on,
+        (sheet) => {
+          own.c = sheet;
+          over(sheet);
+          own.c = c;
+        },
+        put,
+      );
     });
+  }
   /** Its flame alone, which no lamp makes darker, but not where an arm of its
    *  own is before it. */
   function drawFlameOf(p: Placed) {
