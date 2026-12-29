@@ -32,6 +32,13 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL, type BoxPose } from "../../engine/studio";
+import {
+  lateTail,
+  swung,
+  tailThrough,
+  type TailMove,
+} from "../../engine/tail-moves";
+import { tailOf } from "../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
@@ -196,6 +203,42 @@ function voltkitsArms(t: number, swing: number): ArmPose[] {
   });
   return turning(sits, ASKS, ease(t, ROAD.asksWhere, ROAD.asksWhere + 0.2));
 }
+/** From here on both look for the box. */
+const SEEKS = 11.4;
+/** Voltkit's tail streams behind him; backwards, and with Pyranda close behind
+ *  him, it is up. When he trips it comes after the rest of him, down last. */
+const VOLTKITS_TAIL: readonly TailMove[] = [
+  { at: 0, pose: tailOf("voltkit", "streams") },
+  { at: ROAD.backwards, pose: { bends: [2, 14, 34, 60, 84] }, over: 0 },
+  { at: ROAD.turns, pose: { bends: [4, 26, 62, 84, 96] }, whips: 10 },
+  { at: ROAD.trip, pose: { bends: [16, 40, 66, 84, 96] }, over: 0.14 },
+  { at: ROAD.flies + 0.3, pose: tailOf("voltkit", "streams"), over: 0.25 },
+  { at: ROAD.flies + 0.56, pose: tailOf("voltkit", "rests"), whips: 26 },
+];
+/** Pyranda's too; when he stops dead it goes on, up; then it is down. */
+const PYRANDAS_TAIL: readonly TailMove[] = [
+  { at: 0, pose: tailOf("pyranda", "streams") },
+  { at: ROAD.sees, pose: tailOf("pyranda", "counters") },
+  {
+    at: STOPS.at - 0.1,
+    pose: tailOf("pyranda", "stiff"),
+    over: 0.18,
+    whips: 20,
+  },
+  { at: SEEKS, pose: tailOf("pyranda", "low"), over: 0.8 },
+];
+const voltkitsTail = (t: number) =>
+  swung(
+    tailThrough(VOLTKITS_TAIL, t),
+    t < ROAD.trip ? 9 * gliderGait(t).swing : 5 * lands(t) * Math.sin(t * 2.1),
+  );
+const pyrandasTail = (t: number) =>
+  swung(
+    tailThrough(PYRANDAS_TAIL, t),
+    mix(4 * Math.sin(t * 2.3), 10 * runnerGait(t).swing, stillRuns(t)),
+  );
+const late = (told: typeof voltkitsTail, t: number) =>
+  lateTail(told, t, ON_THE_ROAD.cuts);
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -209,6 +252,7 @@ function placedAt(t: number): Placed[] {
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
     arms: voltkitsArms(t, swing),
+    tail: late(voltkitsTail, t),
   };
   if (shot === "steps")
     return [
@@ -244,6 +288,7 @@ function placedAt(t: number): Placed[] {
       hugged: true,
     },
     arms: turnsBack(t) ? undefined : pyrandasArms(t),
+    tail: late(pyrandasTail, t),
     // (Once it has stopped, the rig's own two stand.)
     ...(stillRuns(t) > 0 && { legs: runs.legs, rise: runs.rise }),
   };
@@ -298,15 +343,13 @@ function pyrandasArms(t: number): ArmPose[] {
   ];
 }
 
-/** From here on both look for the box: up, and slowly along the sky, each a
- *  little after the other. */
-const SEEKS = 11.4;
+/** Up, and slowly along the sky, each a little after the other. */
 const looksFor = (t: number, later: number) =>
   0.24 + 0.1 * Math.sin((t - SEEKS - later) * 3.2);
 function voltkit(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
   const says = effort(speaks, t, "voltkit"),
-    { rise, swing } = gliderGait(t);
+    { rise } = gliderGait(t);
   if (t < ROAD.trip)
     return {
       facing: turnsRound(t) ? "down" : facesLeft(t) ? "left" : "right",
@@ -316,7 +359,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       act(s) {
         alive(s, t, 4, 0.3);
         s.spin(turnsRound(t) ? 0.03 : RUNS_LEANING);
-        s.p.tail.rotation = 0.25 + swing * 0.12;
         s.move(0, -rise);
         s.p.head.y -= says;
         // (Seen from the side, one eye shut is a wink.)
@@ -374,7 +416,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
           ease(t, SEEKS + 0.2, SEEKS + 0.6),
         );
       s.p.ears.rotation = -0.14 * runs + 0.08 * gait.swing * runs;
-      s.p.tail.rotation = 0.16 + 0.16 * gait.swing * runs;
       s.p.head.y -= 0.8 * says;
       s.shut(blinks(t, [6.1, 11.3]));
     },

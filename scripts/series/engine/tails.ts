@@ -4,6 +4,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../../../apps/client/src/animation/controller";
+import { placeOf } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
 import { put } from "./paint";
@@ -33,6 +34,8 @@ export interface DrawnTail {
 }
 /** So near what it lies on, in art units, it leaves its shadow there. */
 const TOUCHES = 3;
+/** The cosine of a turn that still has it on its feet. */
+const UPRIGHT = 0.95;
 
 export interface Tails {
   /** All that were drawn since somebody last emptied it. */
@@ -59,8 +62,12 @@ export async function createTails(
       { rest } = artOf(p.id, facing),
       root = figures.joint(p.id, "tail"),
       side = tailSide(facing),
+      // (Turned over in the air, it has nothing under it.)
+      upright = Math.cos(p.turn ?? 0) > UPRIGHT,
       ground: Ground = {
-        under: (GROUND + (p.rise ?? 0) - root.y) / BODY_ART_IN_RIG,
+        under: upright
+          ? (GROUND + (p.rise ?? 0) - root.y) / BODY_ART_IN_RIG
+          : Infinity,
         ends:
           pose.edge === undefined
             ? undefined
@@ -76,10 +83,11 @@ export async function createTails(
     draw: () => void,
   ) {
     const { c } = studio,
-      size = studio.sizeOf(p),
-      unit = size * BODY_ART_IN_RIG;
+      at = placeOf(studio, p, root),
+      unit = studio.sizeOf(p) * BODY_ART_IN_RIG;
     c.save();
-    c.translate(p.x + root.x * size, p.y + root.y * size);
+    c.translate(at.x, at.y);
+    c.rotate(p.turn ?? 0);
     c.scale(unit * side, unit);
     draw();
     c.restore();

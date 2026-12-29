@@ -17,6 +17,8 @@ import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
 import type { SceneFilm, ScenePicture } from "./stage";
+import { hasTail } from "./tail-art";
+import { createTails } from "./tails";
 import { createStudio } from "./studio";
 
 /** Where a line's words stand, unless it says otherwise. */
@@ -43,6 +45,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   await loadFonts(fonts);
   const { script, parts } = film.episode;
   const studio = await createStudio(script.cast, script.faces);
+  studio.tails = await createTails(script.cast.filter(hasTail));
   const { canvas, c, figures } = studio;
   const opened = new Map<number, Promise<ScenePicture>>();
   const sceneOf = (index: number) => {
