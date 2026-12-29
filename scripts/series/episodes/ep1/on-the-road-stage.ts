@@ -32,6 +32,8 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL, type BoxPose } from "../../engine/studio";
+import { movedTail } from "../../engine/tail-moves";
+import { ON_THE_ROAD_TAILS } from "./tails";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
@@ -196,6 +198,14 @@ function voltkitsArms(t: number, swing: number): ArmPose[] {
   });
   return turning(sits, ASKS, ease(t, ROAD.asksWhere, ROAD.asksWhere + 0.2));
 }
+/** From here on both look for the box. */
+const SEEKS = 11.4;
+const VOLTKITS_TAIL = ON_THE_ROAD_TAILS.voltkit,
+  PYRANDAS_TAIL = ON_THE_ROAD_TAILS.pyranda(STOPS.at, SEEKS);
+const voltkitsSway = (t: number) =>
+  t < ROAD.trip ? 9 * gliderGait(t).swing : 5 * lands(t) * Math.sin(t * 2.1);
+const pyrandasSway = (t: number) =>
+  mix(4 * Math.sin(t * 2.3), 10 * runnerGait(t).swing, stillRuns(t));
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -209,6 +219,10 @@ function placedAt(t: number): Placed[] {
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
     arms: voltkitsArms(t, swing),
+    tail: movedTail(VOLTKITS_TAIL, t, {
+      sway: voltkitsSway,
+      cuts: ON_THE_ROAD.cuts,
+    }),
   };
   if (shot === "steps")
     return [
@@ -244,6 +258,10 @@ function placedAt(t: number): Placed[] {
       hugged: true,
     },
     arms: turnsBack(t) ? undefined : pyrandasArms(t),
+    tail: movedTail(PYRANDAS_TAIL, t, {
+      sway: pyrandasSway,
+      cuts: ON_THE_ROAD.cuts,
+    }),
     // (Once it has stopped, the rig's own two stand.)
     ...(stillRuns(t) > 0 && { legs: runs.legs, rise: runs.rise }),
   };
@@ -298,15 +316,13 @@ function pyrandasArms(t: number): ArmPose[] {
   ];
 }
 
-/** From here on both look for the box: up, and slowly along the sky, each a
- *  little after the other. */
-const SEEKS = 11.4;
+/** Up, and slowly along the sky, each a little after the other. */
 const looksFor = (t: number, later: number) =>
   0.24 + 0.1 * Math.sin((t - SEEKS - later) * 3.2);
 function voltkit(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
   const says = effort(speaks, t, "voltkit"),
-    { rise, swing } = gliderGait(t);
+    { rise } = gliderGait(t);
   if (t < ROAD.trip)
     return {
       facing: turnsRound(t) ? "down" : facesLeft(t) ? "left" : "right",
@@ -316,7 +332,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       act(s) {
         alive(s, t, 4, 0.3);
         s.spin(turnsRound(t) ? 0.03 : RUNS_LEANING);
-        s.p.tail.rotation = 0.25 + swing * 0.12;
         s.move(0, -rise);
         s.p.head.y -= says;
         // (Seen from the side, one eye shut is a wink.)
@@ -374,7 +389,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
           ease(t, SEEKS + 0.2, SEEKS + 0.6),
         );
       s.p.ears.rotation = -0.14 * runs + 0.08 * gait.swing * runs;
-      s.p.tail.rotation = 0.16 + 0.16 * gait.swing * runs;
       s.p.head.y -= 0.8 * says;
       s.shut(blinks(t, [6.1, 11.3]));
     },

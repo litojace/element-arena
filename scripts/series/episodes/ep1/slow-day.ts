@@ -60,6 +60,7 @@ export const SLOW_DAY: SceneScript = {
       text: "…It was getting cold.",
       at: SLOW.confesses,
       until: 14.75,
+      lifted: 3,
       captionY: 400,
     },
   ],

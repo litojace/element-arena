@@ -1,4 +1,7 @@
 /** Voltkit over the lid, an expert: until the box knocks it off its feet. */
+import { movedTail } from "../../engine/tail-moves";
+import { swaying } from "../../engine/tail-poses";
+import { COLD_OPEN_TAILS } from "./tails";
 import { both, FRONT } from "../../engine/arm-poses";
 import type { Bones } from "../../engine/skeleton";
 import { alive, blinks, type Speaks } from "../../engine/acting";
@@ -11,7 +14,6 @@ import { openTreehouse, tallAt } from "../../places/treehouse";
 import { HUSHES, LISTENS, onItsWay, POST_AT, UP } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
-import { BOX_AT } from "../../props/furniture";
 import { COLD } from "./cold-open";
 
 /** The knock: the whole box, off the table and down again. */
@@ -48,7 +50,7 @@ function overLid(t: number): OverTheLid {
     bent: pose.bent,
     askew: askew(t),
     pricked: 0.07 * Math.sin(t * 1.7) + 0.14 * bump(t, 2.5, 2.8),
-    tail: { sway: pose.tail.sway + 0.07 * Math.sin(t * 1.9) },
+    tail: swaying(pose.tail, t),
   };
 }
 /** Its arms and legs in the air, -1 to 1. */
@@ -70,6 +72,7 @@ function flung(t: number): Placed {
     turn: 0.1 + 2.9 * k,
     legs: hangingLegs(flails(t)),
     arms: both(flungOut(flails(t)), flungOut(-flails(t))),
+    tail: movedTail(COLD_OPEN_TAILS.voltkit, t),
   };
 }
 const placedAt = (t: number): Placed[] => {
@@ -103,7 +106,7 @@ export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit }),
       boxAt: (t) => ({ ...jumping(t, JUMPS), x: UP.box }),
       postAt: POST_AT,
-      dustAt: (t) => jumpDust(t, JUMPS, BOX_AT),
+      dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt: (t) => ({ power: 0.9, swing: 0.02 * Math.sin(t * 1.5) }),
     }),
 });

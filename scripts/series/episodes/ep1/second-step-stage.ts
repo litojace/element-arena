@@ -1,4 +1,6 @@
 /** The walk that is one step long, and the night on the same spot. */
+import { movedTail } from "../../engine/tail-moves";
+import { SECOND_STEP_TAILS } from "./tails";
 import { alive, asleep, blinks, type Speaks } from "../../engine/acting";
 import { arm, atRest, both, SIDE, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
@@ -18,7 +20,7 @@ import { tallAt } from "../../places/woods-ground";
 import { BOX } from "../../props/box";
 import { curledEmberOf } from "../../props/laid-tail";
 import { stumpBy } from "./road-things";
-import { STEP } from "./second-step";
+import { SECOND_STEP, STEP } from "./second-step";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
 
@@ -92,14 +94,29 @@ const UP_AHEAD = {
 } as const;
 const TOES_UP = -0.16;
 /** The other one bears it: right under it, so that both are seen, apart. */
-const UNDER_IT = { x: -3 } as const;
+const UNDER_IT = { x: -3.5 } as const;
+/** So much taller it stands on that one leg, in rig units: straight, with its
+ *  foot seen under the belly, toes and all. */
+const TALLER = 3;
+/** The hip over the leg that bears it hangs that much lower (at most
+ *  build-rules.ts HIPS_APART): any higher and the short leg is off the road. */
+const LOWER_HIP = 0.78;
 const mosslothsLegs = (t: number): LegPose[] => {
   const { legs } = gaitOf("mossloth", t);
   const k = lifted(t),
     up = legs.map((leg) =>
       leg.near
-        ? { ...leg, ...UP_AHEAD, sole: mix(leg.sole ?? 0, TOES_UP, k) }
-        : { ...leg, foot: { ...leg.foot, ...UNDER_IT } },
+        ? {
+            ...{ ...leg, ...UP_AHEAD },
+            hip: { ...UP_AHEAD.hip, y: UP_AHEAD.hip.y - TALLER },
+            foot: { ...UP_AHEAD.foot, y: UP_AHEAD.foot.y - TALLER },
+            sole: mix(leg.sole ?? 0, TOES_UP, k),
+          }
+        : {
+            ...leg,
+            hip: { x: UNDER_IT.x + 1, y: UP_AHEAD.hip.y - TALLER + LOWER_HIP },
+            foot: { ...leg.foot, ...UNDER_IT },
+          },
     );
   return legsBetween(legs, up, k);
 };
@@ -133,6 +150,13 @@ const placedAt = (t: number): Placed[] => [
     ...stepping("voltkit", t),
     arms: roundTheBox(t),
     armsAt: CAMP.voltkit.y + 2,
+    tail: movedTail(SECOND_STEP_TAILS.voltkit, t, {
+      sway: (then) =>
+        isNight(then)
+          ? 2 * Math.sin(then * 1.5)
+          : 6 * gaitOf("voltkit", then).swing + 3 * Math.sin(then * 2.2),
+      cuts: SECOND_STEP.cuts,
+    }),
   },
   isNight(t)
     ? SLEEPER
@@ -143,6 +167,10 @@ const placedAt = (t: number): Placed[] => [
         tall: tallAt(CAMP.pyranda.y),
         shadow: true,
         ...stepping("pyranda", t),
+        tail: movedTail(SECOND_STEP_TAILS.pyranda, t, {
+          sway: (then) =>
+            6 * gaitOf("pyranda", then).swing + 3 * Math.sin(then * 2.4),
+        }),
         holds: {
           ...{ what: "chestnuts", ...HUGGED.side },
           squeezed: 0.05,
@@ -195,7 +223,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
       // (Over the lid, for its words to be seen.)
       s.p.head.y -= 3 * proud;
       s.p.ears.rotation += 0.1 * proud;
-      s.p.tail.rotation = 0.2 + 0.15 * proud;
       s.move(0, -gaitOf("voltkit", t).rise);
       s.shut(blinks(t, [1.6, 3.2]));
     },
@@ -220,8 +247,6 @@ function pyranda(t: number): Acting {
     mouth: "own",
     act(s) {
       alive(s, t, 2.7, 0.9);
-      // (Its tail is off the number behind it.)
-      s.p.tail.rotation = 0.34 + 0.06 * Math.sin(t * 2.4);
       s.move(0, -gaitOf("pyranda", t).rise);
       s.shut(blinks(t, [2.4]));
     },
@@ -235,7 +260,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1.1);
     // The second one today.
     const lifts = lifted(t);
-    s.move(0, -gaitOf("mossloth", t).rise);
+    s.move(0, -gaitOf("mossloth", t).rise - TALLER * lifts);
     s.spin(0.05 * lifts);
     s.shut(blinks(t, [2.6], 0.42));
   },

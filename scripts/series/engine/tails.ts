@@ -4,6 +4,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../../../apps/client/src/animation/controller";
+import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
 import { put, type Picture } from "./paint";
@@ -44,6 +45,21 @@ function clipBefore(c: CanvasRenderingContext2D, { x, y, heading }: Station) {
 }
 /** So near what it lies on, in art units, it leaves its shadow there. */
 const TOUCHES = 3;
+/** The cosine of a turn that still has it on its feet. */
+const UPRIGHT = 0.95;
+
+/** A tail's root, for a body that a scene lays itself. */
+export interface Rooted {
+  id: CharacterId;
+  /** Where it is in its place, and how far its figure is turned. */
+  at: Point;
+  turn: number;
+  size: number;
+  /** In rig units: how far out from its figure's foot, for a pose's `edge`,
+   *  and how far under it the ground is. */
+  out: number;
+  under: number;
+}
 
 export interface Tails {
   /** All that were drawn since somebody last emptied it. */
@@ -51,6 +67,8 @@ export interface Tails {
   /** The game's own way of holding it, to start a pose from. */
   ownBends(id: CharacterId, facing: Facing): number[];
   draw(studio: Studio, p: Placed, pose: TailPose): void;
+  /** The same for a body the rig does not stand. */
+  drawRooted(studio: Studio, on: Rooted, pose: TailPose): void;
   /** Its flame alone, for one that shines by itself. */
   drawFire(studio: Studio, p: Placed, pose: TailPose): void;
   /** Where its tip is, in rig units from its figure's foot. */
@@ -63,44 +81,52 @@ export async function createTails(
     bend = createBender(),
     drawn: DrawnTail[] = [];
 
-  /** Its links, in art units about its root, and what is under it. */
-  function held(studio: Studio, p: Placed, pose: TailPose) {
-    const { figures } = studio,
-      facing = figures.facing(p.id),
-      { rest, fromJoint, still } = artOf(p.id, facing),
-      joint = figures.joint(p.id, "tail"),
+  /** Where it starts, in rig units from its figure's foot. */
+  function rootOf({ figures }: Studio, id: CharacterId): Point {
+    const facing = figures.facing(id),
+      joint = figures.joint(id, "tail"),
+      { fromJoint } = artOf(id, facing);
+    return {
+      x: joint.x + fromJoint.x * BODY_ART_IN_RIG * tailSide(facing),
+      y: joint.y + fromJoint.y * BODY_ART_IN_RIG,
+    };
+  }
+  /** Where the rig has it on `p`, and what is under it. */
+  function onIts(studio: Studio, p: Placed): Rooted {
+    const root = rootOf(studio, p.id),
+      // (Turned over in the air, it has nothing under it.)
+      upright = Math.cos(p.turn ?? 0) > UPRIGHT;
+    return {
+      ...{ id: p.id, at: placeOf(studio, p, root), out: root.x },
+      ...{ turn: p.turn ?? 0, size: studio.sizeOf(p) },
+      under: upright ? GROUND + (p.rise ?? 0) - root.y : Infinity,
+    };
+  }
+  /** Its links, in art units about its root. */
+  function held({ figures }: Studio, on: Rooted, pose: TailPose) {
+    const facing = figures.facing(on.id),
+      { rest, still } = artOf(on.id, facing),
       side = tailSide(facing),
-      root = {
-        x: joint.x + fromJoint.x * BODY_ART_IN_RIG * side,
-        y: joint.y + fromJoint.y * BODY_ART_IN_RIG,
-      },
       ground: Ground = {
-        under: (GROUND + (p.rise ?? 0) - root.y) / BODY_ART_IN_RIG,
+        under: on.under / BODY_ART_IN_RIG,
         ends:
           pose.edge === undefined
             ? undefined
-            : (pose.edge - root.x * side) / BODY_ART_IN_RIG,
+            : (pose.edge - on.out * side) / BODY_ART_IN_RIG,
       };
-    return {
-      rest,
-      root,
-      side,
-      ground,
-      chain: posed(rest, pose, ground, still),
-    };
+    return { rest, side, ground, chain: posed(rest, pose, ground, still) };
   }
   /** The pen at its root, in art units, the tail to the right. */
   function atRoot(
-    studio: Studio,
-    p: Placed,
-    { root, side }: { root: { x: number; y: number }; side: number },
+    { c }: Studio,
+    { at, turn, size }: Rooted,
+    side: number,
     draw: () => void,
   ) {
-    const { c } = studio,
-      size = studio.sizeOf(p),
-      unit = size * BODY_ART_IN_RIG;
+    const unit = size * BODY_ART_IN_RIG;
     c.save();
-    c.translate(p.x + root.x * size, p.y + root.y * size);
+    c.translate(at.x, at.y);
+    c.rotate(turn);
     c.scale(unit * side, unit);
     draw();
     c.restore();
@@ -142,56 +168,60 @@ export async function createTails(
     }
     c.restore();
   }
+  function drawRooted(studio: Studio, on: Rooted, pose: TailPose) {
+    const facing = studio.figures.facing(on.id),
+      art = artOf(on.id, facing),
+      { rest, chain, ground, side } = held(studio, on, pose);
+    const asDrawn = (picture?: Picture) => {
+      if (!picture) return;
+      const { c } = studio;
+      c.save();
+      c.translate(-art.root.x, -art.root.y);
+      put(c, picture);
+      c.restore();
+    };
+    atRoot(studio, on, side, () => {
+      asDrawn(art.join?.under);
+      drawContact(studio, chain, ground);
+      // (A light round a bead is behind it, one round a flame before the
+      //  tail: over it, both would only pale it a little.)
+      drawTip(studio, art, chain, pose, "glow");
+      // (What stays as drawn turns too tight for a strip: it is laid down as
+      //  it is, and the strip goes on from there.)
+      const from = Math.round(art.still * (chain.length - 1));
+      if (from) {
+        studio.c.save();
+        clipBefore(studio.c, chain[from]);
+        asDrawn(art.length);
+        studio.c.restore();
+      }
+      bend(
+        ...([studio.c, art.length, art.root] as const),
+        ...([rest.slice(from), chain.slice(from)] as const),
+      );
+      asDrawn(art.join?.over);
+      drawTip(studio, art, chain, pose, "end");
+    });
+    drawn.push({
+      ...{ who: on.id, rest, chain, ground },
+      lit: facing !== "up",
+    });
+  }
   return {
     drawn,
     ownBends: (id: CharacterId, facing: Facing) =>
       bendsOf(artOf(id, facing).rest),
-    draw(studio: Studio, p: Placed, pose: TailPose) {
-      const art = artOf(p.id, studio.figures.facing(p.id)),
-        at = held(studio, p, pose),
-        { rest, chain, ground } = at;
-      const asDrawn = (picture?: Picture) => {
-        if (!picture) return;
-        const { c } = studio;
-        c.save();
-        c.translate(-art.root.x, -art.root.y);
-        put(c, picture);
-        c.restore();
-      };
-      atRoot(studio, p, at, () => {
-        asDrawn(art.join?.under);
-        drawContact(studio, chain, ground);
-        // (A light round a bead is behind it, one round a flame before the
-        //  tail: over it, both would only pale it a little.)
-        drawTip(studio, art, chain, pose, "glow");
-        // (What stays as drawn turns too tight for a strip: it is laid down as
-        //  it is, and the strip goes on from there.)
-        const from = Math.round(art.still * (chain.length - 1));
-        if (from) {
-          studio.c.save();
-          clipBefore(studio.c, chain[from]);
-          asDrawn(art.length);
-          studio.c.restore();
-        }
-        bend(
-          ...([studio.c, art.length, art.root] as const),
-          ...([rest.slice(from), chain.slice(from)] as const),
-        );
-        asDrawn(art.join?.over);
-        drawTip(studio, art, chain, pose, "end");
-      });
-      drawn.push({
-        ...{ who: p.id, rest, chain, ground },
-        lit: studio.figures.facing(p.id) !== "up",
-      });
+    draw: (studio, p, pose) => drawRooted(studio, onIts(studio, p), pose),
+    drawRooted,
+    drawFire(studio, p, pose) {
+      const on = onIts(studio, p),
+        art = artOf(p.id, studio.figures.facing(p.id)),
+        { chain, side } = held(studio, on, pose);
+      atRoot(studio, on, side, () => drawTip(studio, art, chain, pose, "end"));
     },
-    drawFire(studio: Studio, p: Placed, pose: TailPose) {
-      const art = artOf(p.id, studio.figures.facing(p.id)),
-        at = held(studio, p, pose);
-      atRoot(studio, p, at, () => drawTip(studio, art, at.chain, pose, "end"));
-    },
-    tipOf(studio: Studio, p: Placed, pose: TailPose) {
-      const { root, side, chain } = held(studio, p, pose),
+    tipOf(studio, p, pose) {
+      const root = rootOf(studio, p.id),
+        { side, chain } = held(studio, onIts(studio, p), pose),
         { x, y } = chain[chain.length - 1];
       return {
         x: root.x + x * side * BODY_ART_IN_RIG,

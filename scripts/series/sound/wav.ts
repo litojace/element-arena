@@ -26,16 +26,23 @@ export function writeWav(file: string, [left, right]: Stereo) {
   }
   writeFileSync(file, data);
 }
-/** Reads only what `writeWav` writes. */
+/** How a WAV says "float", itself or (as ffmpeg does) farther on. */
+const FLOATS = [3, 0xfffe];
+/** Reads what `writeWav` writes, and what ffmpeg makes of it. */
 export function readWav(file: string): Stereo {
   const data = readFileSync(file);
-  if (data.readUInt16LE(20) !== 3 || data.readUInt32LE(24) !== RATE)
+  if (
+    !FLOATS.includes(data.readUInt16LE(20)) ||
+    data.readUInt32LE(24) !== RATE ||
+    data.readUInt16LE(32) !== FRAME_BYTES
+  )
     throw new Error(`${file}: not one of our own WAV files`);
-  const frames = (data.length - HEADER) / FRAME_BYTES;
+  const starts = data.indexOf("data", 36) + 8;
+  const frames = Math.floor((data.length - starts) / FRAME_BYTES);
   const ears = [new Float32Array(frames), new Float32Array(frames)] as const;
   for (let i = 0; i < frames; i++) {
-    ears[0][i] = data.readFloatLE(HEADER + i * FRAME_BYTES);
-    ears[1][i] = data.readFloatLE(HEADER + i * FRAME_BYTES + 4);
+    ears[0][i] = data.readFloatLE(starts + i * FRAME_BYTES);
+    ears[1][i] = data.readFloatLE(starts + i * FRAME_BYTES + 4);
   }
   return ears;
 }

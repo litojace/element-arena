@@ -3,9 +3,11 @@
  * and wings, all of them on one line from its neck, however that leans. So
  * whatever shows beside the box joins the rest.
  */
+import type { TailPose } from "../engine/tail-chain";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { TORSO, type Torso } from "../engine/figures";
 import { ANKLE_FLAT, GROUND, HIPS } from "../engine/legs";
+import { markLimb, markTail, markTorso } from "../engine/figure-ends";
 import { lay } from "../engine/lay-parts";
 import type { DrawnLimb } from "../engine/limb-roots";
 import { placeOf, type ArmPart, type Point } from "../engine/arms";
@@ -101,8 +103,13 @@ function layOnBody(
   c.restore();
 }
 /** Its torso and its scarf: over the shoulders of its arms. */
-export const drawChest = (studio: Studio, p: Placed, at: Laid) =>
+export function drawChest(studio: Studio, p: Placed, at: Laid) {
+  if (studio.ends) {
+    layOnBody(studio, p, at, ["body"]);
+    markTorso(studio, p, torsoOf(studio, p, at));
+  }
   layOnBody(studio, p, at, BEFORE_ARMS);
+}
 
 /** Its legs, each whole from inside its torso to a foot that stays where it
  *  stands: as the body leans or lifts, the thigh goes with it. */
@@ -135,42 +142,55 @@ function drawLegs(studio: Studio, p: Placed, { neck, body }: Laid) {
       } as const),
       ...{ from: hip, elbow: knee, paw: ankle, size },
     });
-    studio.limbsDrawn.push(hiddenLimb(leg, [hip, knee, ankle]));
+    const limb = hiddenLimb(leg, [hip, knee, ankle]);
+    studio.limbsDrawn.push(limb);
+    markLimb(studio, p, limb);
   }
 }
 /** Its body, with what `arms` draws between its back and its torso. */
 export function drawLidBody(
   studio: Studio,
   p: Placed,
-  { tail, ...at }: Laid & { tail: number },
+  { tail, ...at }: Laid & { tail: TailPose },
   arms: () => void,
 ) {
-  const { c } = studio,
+  const { c, tails } = studio,
     { neck, body } = at,
-    root = onBody(studio.sizeOf(p), neck, body, fromNeck(studio, p, "tail"));
-  c.save();
-  c.translate(root.x, root.y);
-  c.rotate(tail);
-  lay(studio, p, ["tail"], "tail");
-  c.restore();
+    size = studio.sizeOf(p),
+    root = onBody(size, neck, body, fromNeck(studio, p, "tail"));
+  if (!tails) throw new Error("Its tail bends, and no film asked for tails");
+  tails.drawRooted(
+    studio,
+    {
+      ...{ id: p.id, at: root, turn: 0, size, out: 0 },
+      // (It goes off behind what its feet stand on.)
+      under: Infinity,
+    },
+    tail,
+  );
+  const { x, y } = onBody(size, neck, body, {
+    ...fromNeck(studio, p, "body"),
+  });
+  markTail(studio, p, root, { x: root.x - x, y: root.y - y });
   drawLegs(studio, p, at);
   layOnBody(studio, p, at, ["wings"]);
   arms();
   drawChest(studio, p, at);
-  noteBuilt(studio, p, neck, body);
+  // (For whoever looks at how it is built: engine/construction.ts.)
+  studio.built?.push({
+    ...{ p, view: c.getTransform(), torso: torsoOf(studio, p, at) },
+  });
 }
-/** For whoever looks at how it is built (engine/construction.ts). */
-function noteBuilt(studio: Studio, p: Placed, neck: Point, body: LidBody) {
-  if (!studio.built) return;
+/** Its torso, as the rig tells of one that it stands itself. */
+function torsoOf(studio: Studio, p: Placed, { neck, body }: Laid): Torso {
   const size = studio.sizeOf(p),
     { over, under, back, belly } = TORSO.front,
     joint = fromNeck(studio, p, "body"),
     seat = onBody(size, neck, body, { x: joint.x, y: joint.y + under }),
     foot = placeOf(studio, p, { x: 0, y: 0 });
-  const torso: Torso = {
+  return {
     bottom: { x: (seat.x - foot.x) / size, y: (seat.y - foot.y) / size },
     high: (over + under) * body.deep,
     ...{ back, belly, turn: body.turn },
   };
-  studio.built.push({ p, view: studio.c.getTransform(), torso });
 }

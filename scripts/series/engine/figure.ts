@@ -25,9 +25,10 @@ import {
   grown,
   opensTorso,
 } from "./front-arms";
+import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
 import { drawsTorso, layArm, onItsTorso } from "./lay-arm";
 import { EARS, laySpreadEars } from "./lay-parts";
-import { liesWhen } from "./limb-roots";
+import { liesWhen, type DrawnLimb } from "./limb-roots";
 import { onTorso } from "./on-torso";
 import { ALL_PARTS } from "./parts-shown";
 import {
@@ -94,11 +95,13 @@ function drawWhole(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
     }),
     overBody = onItsTorso(studio, p, pose);
   studio.armsDrawn.push({ ...bent, arm: pose.arm });
-  studio.limbsDrawn.push({
+  const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.arm, long: bent.long },
     ...{ lies: liesWhen(overBody), overBody },
     joints: [bent.from, bent.elbow, bent.paw],
-  });
+  };
+  studio.limbsDrawn.push(limb);
+  markLimb(studio, p, limb);
   return bent;
 }
 /** The same arm again, past its shoulder, over all there is by now. */
@@ -291,10 +294,13 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
         (on) => drawStillBody(on, leg),
       );
   }
-  studio.limbsDrawn.push({
+  const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],
-  });
+  };
+  studio.limbsDrawn.push(limb);
+  // (Of one with its sole to us only the sole is drawn.)
+  if (pose.toes !== "up") markLimb(studio, p, limb);
 }
 /** Its legs alone, the far one first, or only those over its body: for
  *  engine/measure-seats.ts. */
@@ -317,8 +323,10 @@ export function drawFigure(
     { flame, tail, ears } = p.turned ?? {};
   c.save();
   clipToShown(c, p);
-  if (tail)
+  if (tail) {
     drawTurned(studio, p, "tail", studio.figures.joint(p.id, "tail"), tail);
+    markTail(studio, p, ...tailOf(studio, p));
+  }
   // (From behind, it is what is nearest.)
   const tailIsNearest = studio.figures.facing(p.id) === "up";
   if (!tailIsNearest) drawBentTail(studio, p);
@@ -404,7 +412,7 @@ function drawBody(
     own = (p.arms ?? []).filter((it) => it.layer !== "behind"),
     legs = legsOf(p, figures.facing(p.id));
   for (const pose of inLayer(p, "behind")) drawWhole(studio, arms, p, pose);
-  if (!own.length && !legs.length && parts === ALL_PARTS) {
+  if (!own.length && !legs.length && parts === ALL_PARTS && !studio.ends) {
     studio.drawCell(p);
     drawChinOverScarf(studio, p, figures.order(p.id));
     return;
@@ -415,8 +423,12 @@ function drawBody(
   const upTo = (end: number) => {
     const next = order.slice(from, end);
     if (!next.length) return;
-    figures.drawOnly(next, { asPosed: true });
-    studio.drawCell(p);
+    // (One at a time only where each one's end is marked.)
+    for (const some of studio.ends ? next.map((part) => [part]) : [next]) {
+      figures.drawOnly(some, { asPosed: true });
+      studio.drawCell(p);
+      markRigPart(studio, p, some[0]);
+    }
     from = end;
   };
   const near = own.filter((pose) => onItsTorso(studio, p, pose)),

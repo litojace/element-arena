@@ -12,10 +12,13 @@ import { loadFonts, type FontUrls } from "./fonts";
 import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
+import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
 import type { SceneFilm, ScenePicture } from "./stage";
+import { hasTail } from "./tail-art";
+import { createTails } from "./tails";
 import { createStudio } from "./studio";
 
 /** Where a line's words stand, unless it says otherwise. */
@@ -42,6 +45,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   await loadFonts(fonts);
   const { script, parts } = film.episode;
   const studio = await createStudio(script.cast, script.faces);
+  studio.tails = await createTails(script.cast.filter(hasTail));
   const { canvas, c, figures } = studio;
   const opened = new Map<number, Promise<ScenePicture>>();
   const sceneOf = (index: number) => {
@@ -91,6 +95,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     const { scene, at, poseAt } = await comeTo(t);
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
+    if (studio.tails) studio.tails.drawn.length = 0;
     studio.limbsDrawn.length = 0;
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;
@@ -104,6 +109,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** From now on, how each figure is built is drawn over it. */
   const showConstruction = () => void (studio.built = []);
+  /** From now on, each end that must be hidden is marked. */
+  const showEnds = () => void (studio.ends = []);
   /** Where each one's face parts sit on its head at `t`, nothing drawn. */
   async function faces(t: number) {
     const { poseAt } = await comeTo(t);
@@ -167,6 +174,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureRoots(studio, built, () => draw(t));
   }
+  /** The ends in the frame at `t` that must be hidden, and what shows. */
+  const ends = (t: number) => measureEnds(studio, () => draw(t));
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -194,9 +203,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       arms,
       order,
       roots,
+      ends,
       steps,
       build,
       showConstruction,
+      showEnds,
     },
     seconds: script.seconds,
   };

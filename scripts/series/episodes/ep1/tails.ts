@@ -1,0 +1,168 @@
+/** Episode 1's tails: what each does, shot by shot, in its scene's seconds.
+ *  They bend (engine/tails.ts); the scenes add the sway of a gait. */
+import type { TailMove } from "../../engine/tail-moves";
+import { tailOf } from "../../engine/tail-poses";
+import { OFF_THE_LETTERS } from "../../props/lid-poses";
+import { AT_DOOR } from "./at-the-door";
+import { COLD } from "./cold-open";
+import { BEATS } from "./first-knock";
+import { NINE } from "./nine";
+import { ROAD } from "./on-the-road";
+import { SLOTH } from "./sloth-time";
+import { SLOW } from "./slow-day";
+import { STEP } from "./second-step";
+
+type Moves = readonly TailMove[];
+const volt = (name: Parameters<typeof tailOf>[1]) => tailOf("voltkit", name);
+/** Fright: bolt upright, close by its own back, in nobody's way. */
+const BOLT_UPRIGHT = { bends: [2, 34, 70, 92, 100] } as const;
+const pyra = (name: Parameters<typeof tailOf>[1]) => tailOf("pyranda", name);
+
+export const COLD_OPEN_TAILS = {
+  /** Thrown up, he leaves it behind: it is drawn out after him, then whips
+   *  round past him. */
+  voltkit: [
+    { at: 0, pose: OFF_THE_LETTERS },
+    { at: COLD.knock, pose: { bends: [-20, -34, -44, -40, -26] }, over: 0.12 },
+    { at: COLD.knock + 0.2, pose: volt("streams"), over: 0.25, whips: 18 },
+  ],
+} as const satisfies Record<string, Moves>;
+
+export const SLOW_DAY_TAILS = {
+  /** Cross, its tip lashes as he waits for an answer. */
+  voltkit: [
+    { at: 0, pose: volt("rests") },
+    // (With Pyranda beside him: clear of that face.)
+    { at: SLOW.toBoth, pose: { bends: [2, 32, 66, 92, 106] }, over: 0 },
+    { at: SLOW.knock, pose: BOLT_UPRIGHT, over: 0.16, whips: 14 },
+  ],
+  /** Lower the more he owns up; pulled in behind his back before he ducks. */
+  pyranda: [
+    { at: 0, pose: pyra("rests") },
+    { at: SLOW.thunder, pose: BOLT_UPRIGHT, over: 0.18, whips: 12 },
+    { at: SLOW.asks + 0.4, pose: { bends: [-18, -4, 14, 46, 80] }, over: 0.7 },
+    {
+      at: SLOW.sinks - 0.35,
+      pose: { bends: [30, 62, 92, 112, 120] },
+      over: 0.35,
+    },
+  ],
+} as const satisfies Record<string, Moves>;
+
+export const DOOR_TAILS = {
+  /** Up from behind the box for joy; then, at its corner, up behind him
+   *  against the weight. */
+  voltkit: [
+    { at: 0, pose: volt("rests") },
+    { at: AT_DOOR.toLift, pose: volt("rests"), over: 0 },
+    {
+      at: AT_DOOR.toLift + 0.05,
+      pose: { bends: [2, 22, 50, 78, 94] },
+      over: 0.4,
+    },
+  ],
+  /** He comes up to it with it low, and at what he reads it is stiff. */
+  pyranda: [
+    { at: 0, pose: { bends: [-10, 14, 46, 80, 100] } },
+    { at: AT_DOOR.toLabel + 0.1, pose: BOLT_UPRIGHT, over: 0.6, whips: 6 },
+    {
+      at: AT_DOOR.toTen,
+      pose: { bends: [-10, 6, 28, 62, 88] },
+      over: 0,
+    },
+  ],
+} as const satisfies Record<string, Moves>;
+
+export const FIRST_KNOCK_TAILS = {
+  voltkit: [
+    { at: 0, pose: volt("rests") },
+    { at: BEATS.knock, pose: BOLT_UPRIGHT, over: 0.14, whips: 16 },
+  ],
+  /** Lower with every word; at the knock it is up. */
+  pyranda: [
+    { at: -2, pose: { bends: [-10, 14, 46, 80, 100] } },
+    { at: 7.7, pose: { bends: [-16, 0, 28, 74, 106] }, over: 1 },
+    { at: BEATS.knock + 0.03, pose: BOLT_UPRIGHT, over: 0.14, whips: 16 },
+  ],
+} as const satisfies Record<string, Moves>;
+
+/** With the box on his head, out behind him as counterweight. */
+export const SETTING_OUT_TAILS = {
+  voltkit: [{ at: 0, pose: volt("counters") }],
+  pyranda: [{ at: 0, pose: pyra("rests") }],
+} as const satisfies Record<string, Moves>;
+
+export const ON_THE_ROAD_TAILS = {
+  /** It streams behind him; backwards, and with Pyranda close behind him, it
+   *  is up. When he trips it comes after the rest of him, down last. */
+  voltkit: [
+    { at: 0, pose: volt("streams") },
+    { at: ROAD.backwards, pose: { bends: [2, 14, 34, 60, 84] }, over: 0 },
+    { at: ROAD.turns, pose: { bends: [4, 26, 62, 84, 96] }, whips: 10 },
+    { at: ROAD.trip, pose: { bends: [16, 40, 66, 84, 96] }, over: 0.14 },
+    { at: ROAD.flies + 0.3, pose: volt("streams"), over: 0.25 },
+    { at: ROAD.flies + 0.56, pose: volt("rests"), whips: 26 },
+  ],
+  /** When he stops dead it goes on, up; then it is down. */
+  pyranda: (stops: number, seeks: number): Moves => [
+    { at: 0, pose: pyra("streams") },
+    { at: ROAD.sees, pose: pyra("counters") },
+    { at: stops - 0.1, pose: BOLT_UPRIGHT, over: 0.18, whips: 20 },
+    { at: seeks, pose: pyra("low"), over: 0.8 },
+  ],
+} as const;
+
+export const SLOTH_TIME_TAILS = {
+  /** Running it streams; it goes on past him as he skids; he is proud. */
+  voltkit: (skids: number): Moves => [
+    { at: 0, pose: volt("streams") },
+    {
+      at: skids,
+      pose: { bends: [14, 48, 80, 98, 106] },
+      over: 0.2,
+      whips: 16,
+    },
+    { at: SLOTH.here + 0.5, pose: volt("rests"), over: 0.6 },
+    { at: SLOTH.knock, pose: BOLT_UPRIGHT, over: 0.14, whips: 14 },
+    { at: SLOTH.boasts - 0.3, pose: volt("rests"), over: 0.5, whips: 8 },
+  ],
+  /** Up as he bends down with the bag; low on the road while he kneels. */
+  pyranda: (puts: number, kneels: number): Moves => [
+    { at: 0, pose: pyra("streams") },
+    { at: puts, pose: { bends: [6, 22, 42, 66, 86] }, over: 0.3, whips: 10 },
+    { at: kneels, pose: pyra("low"), over: 0.5 },
+    { at: SLOTH.knock + 0.03, pose: BOLT_UPRIGHT, over: 0.14, whips: 16 },
+    { at: SLOTH.relief + 0.1, pose: pyra("rests"), over: 0.9 },
+  ],
+} as const;
+
+export const SECOND_STEP_TAILS = {
+  /** Counterweight to the box in his arms, and proud; asleep it is down. */
+  voltkit: [
+    { at: 0, pose: volt("counters") },
+    { at: STEP.praises - 0.1, pose: volt("pleased"), over: 0.5, whips: 10 },
+    { at: STEP.night, pose: volt("low"), over: 0 },
+  ],
+  /** (Off the number behind it.) */
+  pyranda: [{ at: 0, pose: { bends: [34, 64, 84, 95, 104] } }],
+} as const satisfies Record<string, Moves>;
+
+export const NINE_TAILS = {
+  /** Asleep it is down; its tip wakes last; then the fright, then it sinks. */
+  voltkit: [
+    { at: 0, pose: volt("low") },
+    { at: NINE.wakes + 0.25, pose: volt("rests"), over: 0.9 },
+    { at: NINE.all, pose: BOLT_UPRIGHT, over: 0 },
+    { at: NINE.sinks, pose: volt("rests"), over: 1 },
+  ],
+  /** It goes up as he hops back. */
+  pyranda: [
+    { at: 0, pose: pyra("rests") },
+    { at: NINE.wakes + 0.1, pose: BOLT_UPRIGHT, over: 0.25, whips: 12 },
+    { at: NINE.answers, pose: pyra("rests"), over: 0.9 },
+  ],
+} as const satisfies Record<string, Moves>;
+
+export const THE_EYE_TAILS = {
+  voltkit: [{ at: 0, pose: volt("rests") }],
+} as const satisfies Record<string, Moves>;

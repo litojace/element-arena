@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 export const TARGET = { lufs: -16, within: 1 } as const;
 /** What the mix is raised by to be that loud, in dB. The same for every cut,
  *  so that a voice stays as loud as it was when what is behind it changes. */
-export const RAISED_DB = 1;
+export const RAISED_DB = -0.2;
 
 export function loudnessOf(file: string) {
   const { stderr } = spawnSync(

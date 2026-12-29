@@ -6,6 +6,10 @@ const SVG = "data:image/svg+xml;base64,";
 const GROUP_END = "</g></g></svg>";
 
 export const drawingOf = ({ url }: RigAsset) => atob(url.slice(SVG.length));
+export const withDrawing = (asset: RigAsset, drawing: string): RigAsset => ({
+  ...asset,
+  url: SVG + btoa(drawing),
+});
 /** On the viewer's left the front's are mirrored, as its arm is. */
 export const mirrored = (art: string) =>
   `<g transform="translate(200 0) scale(-1 1)">${art}</g>`;
@@ -14,8 +18,8 @@ export function drawnOn(asset: RigAsset, art: string): RigAsset {
   const drawing = drawingOf(asset);
   if (!drawing.endsWith(GROUP_END))
     throw new Error(`${asset.key}: its drawing ends another way now`);
-  return {
-    ...asset,
-    url: SVG + btoa(drawing.slice(0, -GROUP_END.length) + art + GROUP_END),
-  };
+  return withDrawing(
+    asset,
+    drawing.slice(0, -GROUP_END.length) + art + GROUP_END,
+  );
 }

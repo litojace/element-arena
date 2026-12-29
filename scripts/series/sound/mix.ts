@@ -5,6 +5,7 @@ import type { CharacterId } from "@arena/shared";
 import { isBed, layBeds } from "./beds";
 import { filter, RATE, samples } from "./dsp";
 import { makeSound } from "./foley";
+import { holdPeaks } from "./hold-peaks";
 import { stepBack, talksOf, type Stretch } from "./give-way";
 import { playMusic } from "./music";
 import { panOf } from "./voices";
@@ -14,7 +15,7 @@ export const STEMS = ["voice", "music", "sounds", "beds"] as const;
 export type Stem = (typeof STEMS)[number];
 /** How loud each stem is in the whole. */
 const LEVEL: Record<Stem, number> = {
-  voice: 1.5,
+  voice: 1.89,
   music: 0.8,
   sounds: 0.75,
   beds: 0.75,
@@ -27,6 +28,10 @@ const ROOM: Record<Stem, number> = {
   sounds: 0.26,
   beds: 0,
 };
+
+/** No voice's peak passes this before the whole is raised, in dBFS: the rest
+ *  need not duck for it. */
+const VOICE_PEAKS = -2.7;
 
 /** Out of doors nothing comes back but a trace. */
 const OUTDOORS = 0.15;
@@ -126,6 +131,9 @@ export function mixScene(script: SceneScript, speak: Speaker) {
         ear[i] = (ear[i] + (wet ? wet[i] * wetness * walls : 0)) * LEVEL[stem];
       }
       if (stem === "music") onlyWhereItPlays(ear, script.music);
+    });
+    if (stem === "voice") holdPeaks(stems.voice, VOICE_PEAKS);
+    stems[stem].forEach((ear, side) => {
       for (let i = 0; i < ear.length; i++) whole[side][i] += ear[i];
     });
   }

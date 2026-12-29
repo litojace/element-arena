@@ -41,6 +41,8 @@ const TAILED: Partial<Record<CharacterId, Tailed>> = {
   voltkit: { front: VOLTKIT_TAIL, side: VOLTKIT_TAIL, tip: "bead" },
   pyranda: { ...PYRANDA_TAIL, tip: "fire" },
 };
+/** Whether it has one that bends. */
+export const hasTail = (id: CharacterId) => !!TAILED[id];
 export interface TailArt {
   tip: Tailed["tip"];
   /** As it is drawn, about its root. */

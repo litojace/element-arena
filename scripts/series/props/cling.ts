@@ -22,9 +22,11 @@ import { BONES } from "../engine/skeleton";
 import { drawBuiltArm } from "./built-arm";
 import type { Torso } from "../engine/figures";
 import { LEG } from "../engine/legs";
-import type { LegPart } from "../engine/limb-roots";
+import type { DrawnLimb, LegPart } from "../engine/limb-roots";
+import { markLimb, markTail } from "../engine/figure-ends";
 import { isLeftOut } from "../engine/lay-arm";
 import { lay } from "../engine/lay-parts";
+import type { TailPose } from "../engine/tail-chain";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
@@ -39,13 +41,13 @@ import { drawStaticFur } from "./static-fur";
 export interface Cling {
   /** Its neck, and how far its head is turned: PI is upside down. */
   neck: Point & { turn: number };
-  /** The tail about its root, from how the rig draws it. */
-  tail: number;
+  /** How its tail hangs, TAIL_TURN round from how it stands. */
+  tail: TailPose;
 }
 /** Still: a scene lets it shiver from there. */
 export const CLINGS: Cling = {
   neck: { x: -20.6, y: 25.8, turn: -1.95 },
-  tail: 1.5,
+  tail: { bends: [-14, -34, -30, 4, 50] },
 };
 
 const { mid, dark } = voltkitPolished.palette!;
@@ -129,7 +131,22 @@ const TORSO: Torso = {
 };
 /** Its legs come out of it toward the beam. */
 const UP: Point = { x: 0, y: -1 };
-const TAIL_ROOT: Point = { x: 17, y: 17 };
+const TAIL_ROOT: Point = { x: 15.4, y: 17 };
+const DOWN: Point = { x: 0, y: 1 };
+/** From how it stands to how it hangs, in radians. */
+const TAIL_TURN = 0.9;
+function drawHangingTail(studio: Studio, p: Placed, at: Point, pose: TailPose) {
+  if (!studio.tails)
+    throw new Error("Its tail hangs, and no film asked for tails");
+  studio.tails.drawRooted(
+    studio,
+    {
+      ...{ id: p.id, at, turn: TAIL_TURN, size: studio.sizeOf(p) },
+      ...{ out: 0, under: Infinity },
+    },
+    pose,
+  );
+}
 
 export async function paintCling() {
   const [body, scarf] = await Promise.all([
@@ -150,15 +167,17 @@ export async function paintCling() {
       ) => {
         const joints = [own(from), own(knee), own(ankle)] as const,
           [hip, elbow, paw] = joints;
-        studio.limbsDrawn.push({
+        const limb: DrawnLimb = {
           ...{ who: "voltkit", part: leg, long: longOf(from, knee, ankle) },
           ...{ lies, overBody: lies === "across", joints },
-        });
+        };
+        studio.limbsDrawn.push(limb);
         const bent = {
           ...({ who: "voltkit", size: s, lies, toes: 0 } as const),
           ...{ from: hip, elbow, paw, sole, out: UP },
         };
         drawBentLeg(c, bent);
+        markLimb(studio, p, limb);
         if (lies === "across")
           drawWithin(
             c,
@@ -219,12 +238,14 @@ export async function paintCling() {
           long: 1,
         };
         studio.armsDrawn.push({ ...bent, arm });
-        studio.limbsDrawn.push({
+        const limb: DrawnLimb = {
           ...{ who: "voltkit", part: arm, long: bent.long, joints },
           ...{ lies, overBody: way === "near" },
-        });
+        };
+        studio.limbsDrawn.push(limb);
         if (!isLeftOut(studio, "voltkit", arm))
           drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0, bare: true });
+        markLimb(studio, p, limb);
         return bent;
       };
       const farArm = builtArm("far");
@@ -232,7 +253,8 @@ export async function paintCling() {
       put(c, pole);
       over("arm", farArm.paw);
       over("leg", own(LEGS.far.toes));
-      laid(["tail"], "tail", { ...TAIL_ROOT, turn: at.tail });
+      drawHangingTail(studio, p, own(TAIL_ROOT), at.tail);
+      markTail(studio, p, own(TAIL_ROOT), DOWN);
       drawTorso(c);
       leg(LEGS.near, "across");
       const neck = own(at.neck);

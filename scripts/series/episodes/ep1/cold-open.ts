@@ -15,7 +15,7 @@ export const COLD = {
 } as const;
 
 /** The box nearly fills the picture: its words and its number are whole. */
-const CLOSE = { x: 605, y: 479, zoom: 5.1 };
+const CLOSE = { x: 611, y: 463, zoom: 4.8 };
 
 export const COLD_OPEN: SceneScript = {
   name: "ep1-cold-open",
@@ -43,14 +43,14 @@ export const COLD_OPEN: SceneScript = {
   },
   camera: [
     { at: 0, until: 0, view: CLOSE },
-    { at: 0, until: COLD.knock, view: { ...CLOSE, zoom: 5.3 } },
+    { at: 0, until: COLD.knock, view: { ...CLOSE, zoom: 4.95 } },
   ],
   soundWords: [
     {
       text: "KNOCK",
       from: COLD.knock + 0.1,
       to: COLD.seconds,
-      y: 1560,
+      y: 1665,
       sound: { x: 540, size: 150, tilt: -0.06 },
     },
   ],

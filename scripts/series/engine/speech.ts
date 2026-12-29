@@ -32,6 +32,9 @@ export interface Line<Speaker extends string = string> {
   until: number;
   /** Plainly spoken if it says nothing. */
   said?: Said;
+  /** So much louder than it was leveled, in dB, where its reading comes out
+   *  beside its speaker's others (check-voices.mts tells). */
+  lifted?: number;
   /** Where its words stand in the frame, if not in the usual place. */
   captionY?: number;
   /** Its reading; the episode gives each line its own. */

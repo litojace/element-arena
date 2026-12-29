@@ -123,6 +123,9 @@ const onToes = (out: number) => clamp((-out - TOES.from) / (1 - TOES.from));
 const onHeel = (out: number) => clamp((out - HEEL.from) / (1 - HEEL.from));
 /** How much of a foot's way its hip goes along with it. */
 const HIPS_GO = 0.45;
+/** And so far at most, in rig units: a longer stride would have the top of its
+ *  thigh out from under the belly (check-cut-ends.mts). */
+const HIPS_MOST = 5.6;
 
 export interface Gait {
   legs: LegPose[];
@@ -165,7 +168,11 @@ export function gaitAt(
     return {
       leg: (which === "near") === ahead > 0 ? "legR" : "legL",
       hip: {
-        x: long * mix(HIPS_GO, 1, still * (Math.abs(off) <= 1 ? 1 : 0)),
+        x: clamp(
+          long * mix(HIPS_GO, 1, still * (Math.abs(off) <= 1 ? 1 : 0)),
+          -HIPS_MOST,
+          HIPS_MOST,
+        ),
         y: HIPS.up - rise,
       },
       foot: {

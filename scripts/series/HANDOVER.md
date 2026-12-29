@@ -105,6 +105,9 @@ Every shot, from the stills on:
   game's shape, length and color. Over an edge they hook toward us, never into
   the thing. `check-paws.mts` measures feet, paws, creases and claws against
   the game's own drawings and fails if one is off or missing.
+- **No cut end shows** (28 Dec): no top of a leg, root of a tail, shoulder's end
+  of an arm or top of a torso out from under what covers it. `check-cut-ends.mts`
+  looks at every frame; your eye at 4x looks at hips, tail root and neck.
 - **Bodies, at 3x.** Face on the head; neck, shoulders, back, cape and tail
   join up; no cut ends; the right thing in front.
 - **Things** have thickness, material and a shadow where they stand. The words
@@ -115,7 +118,8 @@ Every shot, from the stills on:
 - **Captions** are clear of faces and can be read twice. Music ends on its
   last note.
 - **The scripts** are green on the final film: `check-faces.mts`,
-  `check-arms.mts`, `check-roots.mts`, `check-seats.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
+  `check-arms.mts`, `check-roots.mts`, `check-seats.mts`, `check-paws.mts`, `check-cut-ends.mts`,
+  `check-voices.mts`, `check-tunes.mts`, and no jump between
   frames but the cuts.
 
 Then a fresh look: the final file from its first frame, as somebody who has
@@ -474,6 +478,99 @@ standing figure on its side to lay it down: a lying pose has to be drawn for
 its camera, all its weight on one ground line. What hangs, hangs straight
 down. Whoever wakes one holds something out: an arm is shorter than a head is
 wide, so a paw on the sleeper puts one face over the other.
+
+### Squash and stretch (28 Dec, every episode)
+
+The owner: it is a cartoon, so body parts may change shape to fit the moment.
+An ear pressed on the box is redrawn to suit, not a round ear cut by the box;
+and when a character stretches up, the body may stretch a little.
+
+- **What touches something hard squashes** and keeps its volume: lower and
+  wider. Its whole outline is drawn, never cropped (`props/bent-ear.ts`).
+- **A reach, a jump, a stretch:** torso, neck and arms lengthen together, in
+  one curve, up to about 1.25x at the peak, and thinner; they spring back
+  within a few frames. It is for the moment, not for a pose that is held: one
+  that is held is near its true size, its arms at most 1.1x.
+- Arms alone never stretch. Head, face and the words on the box keep their
+  shape.
+- A pose says when it squashes or stretches: which part, how much, from when to
+  when. The checks allow just that.
+
+### No cut end shows (28 Dec, every episode)
+
+The top of a leg, the root of a tail, the shoulder's end of an arm and the top
+of a torso stay inside what covers them, in every frame: a thigh begins at
+least a third of its width deep under the body. `check-cut-ends.mts` marks each
+end a little past where it is, and fails when a mark shows
+(`engine/hidden-ends.ts`; `stills.mts <folder> --ends <when>` shows the marks).
+Then look at hips, tail root and neck at 4x in each shot's still.
+
+### Sound (28 Dec, every episode)
+
+- **Weather, the standard:** the owner chose rain and wind number 1. That is
+  `rain` in `LEVEL` (`sound/weather.ts`) and `wind` in `sound/beds.ts`.
+  `check-mix.mts` holds every weather bed to it: at least 14 dB under the
+  voices alone, 14.5 under words.
+- **Voices** are 2 dB up against all the rest, in every line alike
+  (`LEVEL.voice` in `sound/mix.ts`). Only their own highest peaks are held
+  (`sound/hold-peaks.ts`). `check-voices.mts <work> [<before>]` tells of each
+  line how loud it is against its speaker's others, and how far over the rest
+  it is where speech is understood (1 to 4 kHz).
+- The owner likes the music and the sounds made here: they stay. **When a shot
+  needs a new sound of nature or of a real thing** (weather, animals, wood,
+  cloth, water, a crowd), don't make it in code. Send the coordinator one line
+  for each: what, how long, where. They have it recorded. In episode 1 birds,
+  crickets and the soft wind stay as they are. Cartoon sounds, and whatever
+  goes with Pip's rhythm, stay ours.
+
+### Costumes (28 Dec, from episode 3 on)
+
+- Only where the place or the story asks for one: one an episode for each, put
+  on for a reason we can see. Episodes 1 and 2 keep the default looks.
+- The real 2.0 skin from the game, not a new drawing.
+- Face, tail and signature stay plain to see. The moss on Mossloth's back and
+  what lies in it are never covered.
+- No price, no shop, no "buy" in the film.
+- First to try: Rainy Day in episode 3, for all four. Open: Voltkit's rain hat
+  takes the goggles' place, and the script needs the goggles. The coordinator
+  settles that with the owner before episode 3's stills.
+
+### The puppet: try a pose in 3D first (from episode 2 on)
+
+On `claude/series-ep1-arms-1798453`, not on this branch yet.
+
+- **What it is:** `scripts/series/puppet/` poses plain 3D figures before the
+  film's own camera, to check reach, depth and what covers what before a pose
+  is drawn. It is a check, never the look.
+- **When to use it:** for a pose that touches or holds something (a paw or ear
+  on a thing, a thing in the arms, somebody behind or on a thing). Not for
+  standing, walking, talking or faces. It has no scarf, cape, cheeks or
+  fingers, and won't notice a part someone forgot to draw.
+- **How to add a pose:** copy the nearest file in `poses/`; set `place`,
+  `camera` (x, y, zoom at that second), `things`, then the figure's `neck`,
+  `body`, `head`, and `paws`, `feet`, `ears` as `film` + `depth` or `on` a side
+  (`lid.top`) `at` a spot; list in `touches` what must touch. End the name in
+  `-puppet` (must stand) or `-drawn` (must be refused): the test holds both. A
+  new room goes in `places.json`, a new thing in `things.py`, a new champion in
+  `builds.json`, each measured first.
+- **How to run it:** Blender's module (`pip install bpy pillow`, Python 3.13,
+  about 1 GB) in a venv in the scratchpad, never in the repo; then
+  `<venv>/bin/python scripts/series/puppet/puppet.py <pose.json> --out
+<folder>`, about a second a pose; `--no-pictures` while trying numbers. The
+  README there has the rest.
+- **How to read it:** "REFUSED" says which limb is short and by how much, what
+  passes through what, and what should touch and doesn't, in rig units (an arm
+  is about 14.5). Take the joints and the covering order from `<name>.json`,
+  then draw, and cheat on purpose. Stretch is named in `squash`: body, head,
+  ears up to 1.25, arms up to 1.1, peaks only. It is only as right as the
+  depths typed in, and its joints have not been tried in the 2D code yet.
+- **A leg's flat top out from under the torso** (when the body lifts or tilts):
+  the puppet refuses it only if the pose says where the drawing has its joints:
+  `"joints": {"hipL": {"film": [x, y]}, …}` in `figure` (hipL, hipR, shoulderL,
+  shoulderR). A joint over 1 rig unit less deep in the torso than the body's
+  own is refused. Without `joints` it is not checked, so look by eye: the
+  puppet's own hips always move with its body. It checks the joint, not the
+  drawn shape of the limb's top.
 
 ### Next, in the coordinator's order (27 Dec, 6:43 PM PT)
 
