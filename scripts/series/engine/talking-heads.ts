@@ -9,12 +9,12 @@ import {
   rigKey,
   type RigAsset,
 } from "../../../apps/client/src/animation/assets";
+import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import {
   creatureSvgRenderer,
   type SkinLook,
 } from "../../../apps/client/src/creature-design";
-import { INSIDE, thin, TONGUE } from "./mouth-drawing";
 import type { BareHead } from "./speaking-heads";
 import { placeAt } from "./svg-place";
 
@@ -39,10 +39,14 @@ const POUT =
   /<path d="M(-?[\d.]+) (-?[\d.]+)Q(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)" fill="none" stroke="([^"]+)" stroke-width="1\.84" stroke-linecap="round"\/>/;
 /** How far the pout's ends are from its middle, in halves of the mouth. */
 const POUT_REACH = 0.72;
+export const INSIDE = "#4a1b1f";
+export const TONGUE = "#ff7d9c";
 /** Who has a fang, and where it hangs from the middle of its lip as the game
  *  draws it, in the head's own units: part of its face, so in every mouth. */
 const FANGS: Partial<Record<CharacterId, number>> = { cindrake: -2.6 };
 const FANG = { half: 1.9, long: 4.6 } as const;
+/** Lines as thin as the champions' own. */
+const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
 
 /** One mouth about (x, y), `half` as wide as the champion's own smile. */
 function drawMouth(
@@ -174,6 +178,7 @@ export function talkingHeads(
   }
   return {
     heads,
+    /** Each without a mouth: speaking-heads.ts draws those of speech on it. */
     bare,
     keyOf: (dir: Facing, mouth: Mouth) =>
       heads.some((h) => h.key === textureKey(id, dir, mouth))

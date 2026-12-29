@@ -27,7 +27,7 @@ function alsoShut(s: MoveStage, shut: number): MoveStage {
 }
 
 export function playedBy(
-  script: SceneScript,
+  script: Pick<SceneScript, "name" | "faces" | "cuts" | "lines" | "screams">,
   actors: Partial<Record<CharacterId, Actor>>,
 ) {
   const speaks = speaking(script);

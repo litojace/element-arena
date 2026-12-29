@@ -40,6 +40,8 @@ function held(frames: LipFrames) {
   }
   return row;
 }
+const plan = (sounds: readonly SpokenSound[], level: readonly number[] = []) =>
+  lipFrames({ sounds, level });
 /** Sounds one after the other, each `seconds` long. */
 const said = (sounds: string, seconds = 0.1): SpokenSound[] =>
   sounds
@@ -72,18 +74,18 @@ describe("the mouth of each sound", () => {
 
 describe("the mouth of each frame", () => {
   it('"Me" and "Oh" are not alike', () => {
-    const me = held(lipFrames(said("M IY1", 0.2))).map((it) => it.shape),
-      oh = held(lipFrames(said("OW1", 0.4))).map((it) => it.shape);
+    const me = held(plan(said("M IY1", 0.2))).map((it) => it.shape),
+      oh = held(plan(said("OW1", 0.4))).map((it) => it.shape);
     expect(me).toEqual(["closed", "teeth"]);
     expect(oh).toEqual(["round", "pucker"]);
   });
   it("is there before the sound, by one or two frames", () => {
-    const frames = lipFrames([["AA1", 1, 1.5, 1]]);
+    const frames = plan([["AA1", 1, 1.5, 1]]);
     expect(Math.min(...frames.keys())).toBeGreaterThanOrEqual(28);
     expect(Math.min(...frames.keys())).toBeLessThan(30);
   });
   it("holds every shape two frames, and lips close however fast it is said", () => {
-    const fast = lipFrames(said("B AA1 K S IH0 M AE1 P T", 0.04));
+    const fast = plan(said("B AA1 K S IH0 M AE1 P T", 0.04));
     for (const it of held(fast))
       expect(it.frames).toBeGreaterThanOrEqual(LEAST);
     expect(held(fast).filter((it) => it.shape === "closed")).toHaveLength(3);
@@ -91,7 +93,7 @@ describe("the mouth of each frame", () => {
   });
   it("keeps lips closed until the sound bursts out", () => {
     // ("customer": the M is heard from frame 3 to 5.4.)
-    const frames = lipFrames([
+    const frames = plan([
       ["AH0", 0, 0.1, 1],
       ["M", 0.1, 0.18, 1],
       ["ER0", 0.18, 0.4, 1],
@@ -102,7 +104,7 @@ describe("the mouth of each frame", () => {
   });
   it("opens for a big vowel no sooner for a small sound that was dropped", () => {
     // ("do not": the N is too brief to be seen.)
-    const frames = lipFrames([
+    const frames = plan([
       ["UW1", 0, 0.2, 1],
       ["N", 0.2, 0.28, 1],
       ["AA1", 0.28, 0.5, 1],
@@ -112,22 +114,52 @@ describe("the mouth of each frame", () => {
   });
   it("closes in a pause, and not between two words", () => {
     const talk = (gap: number) =>
-      lipFrames([
+      plan([
         ["AA1", 0, 0.3, 1],
         ["AA1", 0.3 + gap, 0.6 + gap, 1],
       ]);
     expect(talk(0.1).has(10)).toBe(true);
     expect(talk(0.4).has(14)).toBe(false);
+    // (Between two sentences the lips only meet.)
+    expect(talk(0.14).get(10)?.shape).toBe("closed");
+    for (const it of held(talk(0.14)))
+      expect(it.frames).toBeGreaterThanOrEqual(LEAST);
+  });
+  it("puckers for a W, however short, before its vowel", () => {
+    // ("one" in "A real one!": the W is heard for 1.8 frames.)
+    const shapes = held(
+      plan([
+        ["L", 0, 0.15, 1],
+        ["W", 0.15, 0.21, 1],
+        ["AH1", 0.21, 0.35, 1],
+      ]),
+    );
+    expect(shapes.map((it) => it.shape)).toEqual(["tongue", "pucker", "wide"]);
+  });
+  it("moves a long vowel with the voice, softly", () => {
+    const swell = Array.from({ length: 40 }, (_, i) => Math.sin(i / 6) ** 2);
+    const opens = [...plan([["AA1", 0, 1, 1]], swell).values()]
+      .slice(1, -1)
+      .map((it) => it.form.open);
+    const top = Math.max(...opens),
+      low = Math.min(...opens);
+    expect(top / low).toBeGreaterThan(1.2);
+    expect(top / low).toBeLessThan(1.5);
+    opens
+      .slice(1)
+      .forEach((open, i) =>
+        expect(Math.abs(open - opens[i]) / top).toBeLessThan(0.1),
+      );
   });
   it("opens less for soft words, and lips that close are shut at once", () => {
     const openest = (loud: number) =>
       Math.max(
-        ...[...lipFrames([["AA1", 0, 0.4, loud]]).values()].map(
+        ...[...plan([["AA1", 0, 0.4, loud]]).values()].map(
           (it) => it.form.open,
         ),
       );
     expect(openest(0.1)).toBeLessThan(openest(1) * 0.8);
-    for (const it of lipFrames(said("AA1 M AA1")).values())
+    for (const it of plan(said("AA1 M AA1")).values())
       if (it.shape === "closed") expect(it.form.open).toBe(0);
   });
 });
@@ -150,4 +182,11 @@ it("finds where a drawing in nested groups is, whatever closed before it", () =>
   const svg =
     '<svg><g transform="rotate(9)"></g><g transform="matrix(2 0 0 2 5 6)"><g transform="translate(200 0) scale(-1 1)"><path/></g></g></svg>';
   expect(placeAt(svg, svg.indexOf("<path"))).toEqual([-2, 0, 0, 2, 405, 6]);
+});
+it("breathes a long H at a phrase's start through its vowel's mouth", () => {
+  const frames = plan([
+    ["HH", 0, 0.3, 0.2],
+    ["AW1", 0.3, 0.5, 1],
+  ]);
+  expect(frames.get(3)?.shape).toBe("wide");
 });

@@ -6,12 +6,11 @@
 import type { CharacterId } from "@arena/shared";
 import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
 import type { MouthForm } from "./lip-shapes";
+import { INSIDE, TONGUE } from "./talking-heads";
 
-export const INSIDE = "#4a1b1f";
-export const TONGUE = "#ff7d9c";
-export const TEETH = "#fffaf0";
+const TEETH = "#fffaf0";
 /** Lines as thin as the champions' own. */
-export const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
+const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
 
 /** How each one's mouth differs from the others'. */
 interface Manner {

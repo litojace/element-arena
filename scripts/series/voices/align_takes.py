@@ -6,7 +6,8 @@
 Writes `sounds.json` beside the folder's `takes.json`: for each line, its words
 and their sounds, `[sound, from, to, loud]`, in seconds from the first word as
 in takes.json; `loud` is 0 to 1 of the line's own loudest. The film only reads
-it. The words are known, so nothing is guessed but the times: a small model
+it. `level` is how loud the line is in each frame of the film, for a long vowel
+to move with. The words are known, so nothing is guessed but the times: a small model
 says every 10 ms which sound it hears, and the best way through the known
 sounds is found. Lips are then moved to where the recording itself dips. A cry
 is no speech, and the model is deaf to it: its one vowel is where it is loud.
@@ -50,6 +51,19 @@ CRY_HEARD = 0.12
 #: What is voiced beside the words is seen from this loud and long (in steps).
 STAMMER_HEARD = 0.2
 STAMMER_LEAST = 4
+#: A voice is heard from this much of its loudest on, after so many steps of
+#: silence. A hum may be this long before the model makes it out; a stop
+#: begins unheard.
+VOICE_HEARD = 0.03
+SILENCE = 8
+HUMS = frozenset("M N".split())
+HUMMED = 30
+START_UNHEARD = frozenset("P B T D K G CH JH".split())
+#: A W longer than this opens once the voice is this much of its loudest there.
+LONG_W = 12
+SWOLLEN = 0.5
+#: The film's frames a second.
+FPS = 30
 #: A line whose sounds the model hears this badly is listed, to be looked at.
 DOUBTED = 0.35
 
@@ -167,6 +181,44 @@ def lips_at_the_dips(found: list, level: np.ndarray):
             found[i + 1][2] = b + by
 
 
+def starts_with_the_voice(found: list, level: np.ndarray):
+    """After a silence the model may mark a sound before it is heard, or an M or
+    N only once its hum is over: it begins where the voice does. (What is heard
+    before any other sound is a breath.)"""
+    heard_now = level > VOICE_HEARD * level.max()
+    for i, (word, sound, a, b) in enumerate(found):
+        before = found[i - 1][3] if i else 0
+        if (i and a - before < SILENCE) or sound in START_UNHEARD:
+            continue
+        if heard_now[a] and sound in HUMS:
+            earliest = max(before, a - HUMMED)
+            while a > earliest and heard_now[a - 1]:
+                a -= 1
+        elif sound not in HUMS and heard_now[a:b].any():
+            latest = b - LEAST[is_vowel(sound)]
+            a = min(a + int(heard_now[a:b].argmax()), latest)
+        found[i][2] = a
+
+
+def pucker_opens_with_the_voice(found: list, level: np.ndarray):
+    """The model hears a slow W far into its vowel: the lips open as the voice
+    swells, not later."""
+    for its, after in zip(found, found[1:]):
+        _, sound, a, b = its
+        if sound != "W" or b - a <= LONG_W or after[2] != b:
+            continue
+        both = level[a : after[3]]
+        swells = a + int((both > SWOLLEN * both.max()).argmax())
+        its[3] = after[2] = min(b, max(swells, a + LONG_W))
+
+
+def in_frames(level: np.ndarray, lead: float) -> list[float]:
+    """How loud it is in each film frame from the first word on."""
+    middles = (np.arange(len(level)) + 0.5) * STEP - lead
+    frames = (np.arange(math.ceil(middles[-1] * FPS)) + 0.5) / FPS
+    return [round(float(it), 2) for it in np.interp(frames, middles, level)]
+
+
 def stammers(found: list, level: np.ndarray) -> list:
     """What is voiced though no word is there: a false start, a sigh."""
     free = level > STAMMER_HEARD * level.max()
@@ -212,6 +264,8 @@ def aligned(model: Wav2Vec2ForCTC, sound: np.ndarray, words: list[str]):
     )
     level = level_of(sound, len(sure))
     lips_at_the_dips(found, level)
+    starts_with_the_voice(found, level)
+    pucker_opens_with_the_voice(found, level)
     found = sorted(found + stammers(found, level), key=lambda it: it[2])
     return found, level / level.max(), float(trust)
 
@@ -234,6 +288,7 @@ def main():
         print(f"{trust:.2f} {name}")
         out[name] = {
             "words": " ".join(words),
+            "level": in_frames(level, lead),
             "sounds": [
                 [
                     sound,

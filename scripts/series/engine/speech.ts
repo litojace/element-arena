@@ -91,7 +91,7 @@ const AS_SAID: Record<Said, { open: number; wide: number }> = {
 /** Each reading's mouths, planned once. */
 const planned = new WeakMap<SpokenWords, LipFrames>();
 function framesOf(spoken: SpokenWords) {
-  const frames = planned.get(spoken) ?? lipFrames(spoken.sounds);
+  const frames = planned.get(spoken) ?? lipFrames(spoken);
   planned.set(spoken, frames);
   return frames;
 }

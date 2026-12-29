@@ -27,6 +27,8 @@ export type SpokenSound = readonly [
 export interface SpokenWords {
   words: string;
   sounds: readonly SpokenSound[];
+  /** How loud it is in each frame from its first word on, 0 to 1. */
+  level: readonly number[];
 }
 /** The mouth in one frame of a line. */
 export interface SpokenMouth {
@@ -41,8 +43,12 @@ export const LEAD = 0.045;
 /** Lips that closed ahead of their sound open only as it bursts out, so much
  *  before it ends, in seconds. */
 const BURST = 0.015;
-/** The mouth closes in a pause longer than this, in seconds. */
-export const PAUSE = 0.15;
+/** The mouth closes in a pause longer than this, in seconds. (A breath between
+ *  two sentences can be as short as 0.12.) */
+export const PAUSE = 0.11;
+/** In one shorter than this the lips only meet; in a longer one the face of the
+ *  beat comes back. */
+export const SHORT_PAUSE = 0.3;
 /** No shape is held for less, in frames. */
 export const LEAST = 2;
 /** One that hardly matters needs this many frames, or it goes. */
@@ -54,6 +60,10 @@ const TURNS = 0.6;
 /** How far a mouth gets toward its next shape in that shape's first frame.
  *  Lips snap shut; everything else eases. */
 const EASE = 0.62;
+/** An open shape held for so many frames moves with the voice, so much of its
+ *  opening up and down. */
+const LONG = 5;
+const BREATH = 0.15;
 /** How far it has closed in the frame after the last sound. */
 const CLOSING = 0.6;
 
@@ -61,7 +71,8 @@ const CLOSING = 0.6;
 const enum Weight {
   weak,
   vowel,
-  bite,
+  /** Teeth on the lip, and the pucker of a W: what tells the word. */
+  marked,
   big,
   lips,
 }
@@ -76,7 +87,7 @@ interface Held {
 const weightOf = (sound: string, shape: LipShape): Weight => {
   if (shape === "closed") return Weight.lips;
   if (isStressed(sound)) return Weight.big;
-  if (shape === "bite") return Weight.bite;
+  if (shape === "bite" || sound === "W") return Weight.marked;
   return isVowel(sound) ? Weight.vowel : Weight.weak;
 };
 
@@ -103,9 +114,29 @@ function vowelsKeepTheirRoom(sounds: readonly SpokenSound[]) {
   }
   return roomy;
 }
+/** A W is its pucker: it is seen, if the vowel after it starts later for it. */
+function puckersAreSeen(sounds: readonly SpokenSound[]) {
+  const seen = sounds.map((it) => [...it] as [string, number, number, number]);
+  const least = (LEAST + 0.01) / MOUTH_FPS;
+  seen.forEach((it, i) => {
+    const next = seen[i + 1];
+    if (it[0] !== "W" || !next || !isVowel(next[0])) return;
+    const ends = it[1] + least;
+    if (it[2] < ends && next[2] - ends >= least) it[2] = next[1] = ends;
+  });
+  return seen;
+}
+/** An H is only breath: at a phrase's start it is breathed through the mouth of
+ *  the vowel after it. */
+function breathedOpen(phrase: readonly SpokenSound[]): readonly SpokenSound[] {
+  const [h, vowel, ...rest] = phrase;
+  if (h[0] !== "HH" || !vowel) return phrase;
+  return [[vowel[0], h[1], vowel[2], vowel[3]], ...rest];
+}
 /** Each shape of a phrase, end to end, in frames that aren't whole yet. */
 function shapesIn(phrase: readonly SpokenSound[]): Held[] {
-  const held = vowelsKeepTheirRoom(phrase).flatMap(([sound, a, b, loud]) => {
+  const roomy = puckersAreSeen(vowelsKeepTheirRoom(breathedOpen(phrase)));
+  const held = roomy.flatMap(([sound, a, b, loud]) => {
     const from = (a - LEAD) * MOUTH_FPS,
       to = (b - LEAD) * MOUTH_FPS,
       shapes = shapesOf(sound),
@@ -192,19 +223,61 @@ const opened = (form: MouthForm, loud: number): MouthForm => ({
   open: form.open * (0.62 + 0.38 * Math.sqrt(loud)),
 });
 
+const MOVES: ReadonlySet<LipShape> = new Set([
+  "half",
+  "wide",
+  "round",
+  "pucker",
+]);
+/** How much further, or less far, a held shape opens in each of its frames: a
+ *  long vowel swells and sinks with the voice, softly. */
+function breaths(
+  { shape, from, to }: Held,
+  level: readonly number[],
+): (frame: number) => number {
+  if (to - from < LONG || !MOVES.has(shape)) return () => 1;
+  const around = (frame: number) => {
+    const near = [-2, -1, 0, 1, 2].map((by) => level[frame + by] ?? 0);
+    return near.reduce((a, b) => a + b) / near.length;
+  };
+  const heard = Array.from({ length: to - from }, (_, i) => around(from + i)),
+    low = Math.min(...heard),
+    range = Math.max(...heard) - low;
+  if (range <= 0) return () => 1;
+  return (frame) =>
+    1 + BREATH * (((heard[frame - from] - low) / range) * 2 - 1);
+}
+
+/** Lips together from one phrase's end to the next one's start: after a frame
+ *  of closing, if there is room for it. */
+function lipsMeet(frames: Map<number, SpokenMouth>, end: number, next: number) {
+  const from = next - end > LEAST ? end + 1 : end;
+  for (let frame = from; frame < next; frame++)
+    frames.set(frame, { shape: "closed", form: FORMS.closed });
+}
+
 /** The mouth in every frame from the line's first word (frame 0), and those
  *  just before it; none where it rests. */
 export type LipFrames = ReadonlyMap<number, SpokenMouth>;
-export function lipFrames(sounds: readonly SpokenSound[]): LipFrames {
+export function lipFrames({
+  sounds,
+  level,
+}: Pick<SpokenWords, "sounds" | "level">): LipFrames {
   const frames = new Map<number, SpokenMouth>();
+  let ended: { sound: number; frame: number } | undefined;
   for (const phrase of phrasesOf(sounds)) {
     const row = shapesIn(phrase);
     if (!row.length) continue;
     let mouth = FORMS.closed;
     const planned = wholeFrames(onlyTheSeen(row));
-    for (const { shape, from, to, loud } of planned) {
-      const target = opened(FORMS[shape], loud);
+    if (ended && phrase[0][1] - ended.sound < SHORT_PAUSE)
+      lipsMeet(frames, ended.frame, planned[0].from);
+    for (const held of planned) {
+      const { shape, from, to, loud } = held,
+        breath = breaths(held, level),
+        full = opened(FORMS[shape], loud);
       for (let frame = from; frame < to; frame++) {
+        const target = { ...full, open: full.open * breath(frame) };
         const eases = frame === from && shape !== "closed";
         mouth = eases ? between(mouth, target, EASE) : target;
         frames.set(frame, { shape, form: mouth });
@@ -216,6 +289,7 @@ export function lipFrames(sounds: readonly SpokenSound[]): LipFrames {
         shape: last.shape,
         form: between(mouth, FORMS.closed, CLOSING),
       });
+    ended = { sound: phrase.at(-1)![2], frame: last.to };
   }
   return frames;
 }

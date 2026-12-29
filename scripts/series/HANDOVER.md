@@ -690,12 +690,27 @@ scripts/series/episodes/ep2/takes`. It needs `voices/requirements.txt`, and
 3. In `episode.ts`, `withSounds(takes, sounds)` where the takes are read. A
    line without sounds keeps the old mouths, which only follow the loudness.
 4. `check-mouths.mts`, then look at a close shot frame by frame.
+   (`check-mouths.mts ep2` checks an episode's recordings before it has a film.)
+
+Episodes 2, 3 and 4 have their `sounds.json` (29 Dec), each line under its
+file's name, so steps 1 and 2 are done unless a line is recorded again. Breaths
+have no words and leave the mouth as the stage has it: the first "ah" of
+`choo`, and the panting before `ep3-n1-pyranda-follow`. `ep4-voltkit-got-it`
+is cut in its three readings (`-1` to `-3`, in
+`docs/art/story-voices/film-elevenlabs/episode-4/`): use those.
+
+An episode with its own `playedBy`, as episode 2 has, puts `inMood(mouth, mood)`
+(`engine/mood-mouths.ts`) on the mouth its lines give, and leaves how loud a line
+is said to `speech.ts`.
 
 A line recorded again, or with other words, needs step 2 again.
 
 - `engine/lip-shapes.ts` says which mouth each sound has, `engine/lip-sync.ts`
   when: two frames at least for each, one or two before its sound, lips shut
-  until the sound bursts out, closed in a pause over 0.15 s.
+  until the sound bursts out, a pucker for every W with time for one. In a
+  pause over 0.11 s the lips meet; over 0.3 s the face of the beat comes back.
+  A long vowel opens and closes a little with the voice (`level` in
+  `sounds.json`).
 - `engine/mood-mouths.ts` keeps the beat's mood on it, `AS_SAID`
   (`engine/speech.ts`) opens it less in a whisper and more in a shout.
 - `engine/mouth-drawing.ts` draws it, in each champion's size, place and ink;
