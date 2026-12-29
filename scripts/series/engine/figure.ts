@@ -39,6 +39,7 @@ import {
   wearsScarf,
 } from "./past-the-shoulder";
 import type { Armed } from "./resting";
+import { markFace, markFeet } from "./subjects";
 import type { Placed, ScenePicture } from "./stage";
 import { clipToShown, type Studio } from "./studio";
 import { clamp } from "./time";
@@ -347,8 +348,18 @@ export function drawFigure(
   );
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
   if (tailIsNearest) drawBentTail(studio, p);
+  if (studio.subjects) markSubjects(studio, p);
   c.restore();
   studio.built?.push({ p, view: c.getTransform() });
+}
+/** Its face and its feet, for whoever asks what a shot shows. */
+function markSubjects(studio: Studio, p: Placed) {
+  const neck = studio.figures.joint(p.id, "head");
+  markFace(studio, p, {
+    ...placeOf(studio, p, neck),
+    turn: neck.turn + (p.turn ?? 0),
+  });
+  markFeet(studio, p, placeOf(studio, p, { x: 0, y: 0 }));
 }
 function drawBentTail(studio: Studio, p: Placed) {
   if (!p.tail) return;

@@ -34,7 +34,8 @@ import {
   type Gaze,
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
-import { facesOf, type FaceTable } from "./faces";
+import { facesOf, plainFacesOf, type FaceTable } from "./faces";
+import { plainEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { withHighBelly } from "./high-belly";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
@@ -52,6 +53,8 @@ export interface FigurePose extends TorsoWays {
   mood: AnyMood;
   /** Where its eyes look, as the viewer sees it, if not where its face does. */
   gaze?: Gaze;
+  /** Its eyes don't sparkle (engine/plain-eyes.ts). */
+  plain?: boolean;
   /** Its mouth, or its own as the game draws it. */
   mouth: Mouth | "own";
   /** Only these parts of it: the rest is hidden behind something. */
@@ -153,14 +156,27 @@ export async function createFigures(
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
         const torsos = filmTorsos(own);
-        for (const head of [...talking.heads, ...torsos]) {
-          artWidths.set(head.key, head.width);
-          artOrigins.set(head.key, [head.originX, head.originY]);
-        }
         const told = VIEWS.flatMap((view) =>
           toldFaceAssets(id, null, view, facesOf(faces, id)),
         );
-        loadRigTextures(this, [...own, ...torsos, ...talking.heads, ...told]);
+        const plain = VIEWS.flatMap((view) => {
+          const which = plainFacesOf(faces, id);
+          const keys = which.map(({ mood, gaze }) =>
+            moodKey(id, view, mood, "", gaze),
+          );
+          return told.filter(({ key }) => keys.includes(key)).map(plainEyes);
+        });
+        for (const own of [...talking.heads, ...torsos, ...plain]) {
+          artWidths.set(own.key, own.width);
+          artOrigins.set(own.key, [own.originX, own.originY]);
+        }
+        loadRigTextures(this, [
+          ...own,
+          ...torsos,
+          ...talking.heads,
+          ...told,
+          ...plain,
+        ]);
       }
     }
     create() {
@@ -295,6 +311,10 @@ export async function createFigures(
             throw new Error(
               `${id} has no face "${faceName(pose)}": the scene's table must name it`,
             );
+          // (Shut for a blink, they are another picture.)
+          const open = imagesOf(id).get("eyes")!;
+          if (pose.plain && open.texture.key === eyes)
+            open.setTexture(plainKey(eyes));
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }

@@ -6,6 +6,7 @@
  * are then alike, or a cut end shows: for check-cut-ends.mts.
  */
 import type { Point } from "./arms";
+import { MARK_INK, measureMarks, type Marked, type MarksSeen } from "./marks";
 import type { Studio } from "./studio";
 
 /** A part's end, as whoever draws it knows it, in the units the pen is in. */
@@ -23,31 +24,19 @@ export interface HiddenEnd {
   /** The units the pen is in, a rig unit. */
   size: number;
 }
-/** One that was marked: spots all along it, in the picture's own points. */
-export interface MarkedEnd {
+/** One that was marked: spots all along it. */
+export interface MarkedEnd extends Marked {
   who: string;
   part: string;
-  spots: Point[];
 }
-export interface EndShown {
+export interface EndShown extends MarksSeen {
   who: string;
   part: string;
-  /** Of the spots along its end, how many show, and how many are in the
-   *  picture at all. */
-  shows: number;
-  inPicture: number;
 }
 /** How thick a mark is, in rig units: on the end's own line. */
 const THICK = 0.6;
 /** Spots along each end. */
 const SPOTS = 13;
-/** Nothing in the film has this color. */
-const INK = "#ff00ff";
-/** How much more of that color a spot has where a mark shows, whatever light is
- *  on it. (A rig asked twice for one moment has eased on a little: an edge
- *  may have moved.) */
-const MARKED = 24;
-
 /** Marks an end, if somebody looks at them just now. */
 export function markEnd({ c, ends }: Studio, end: HiddenEnd) {
   if (!ends) return;
@@ -57,7 +46,7 @@ export function markEnd({ c, ends }: Studio, end: HiddenEnd) {
   c.save();
   c.lineCap = "butt";
   c.lineWidth = THICK * size;
-  c.strokeStyle = INK;
+  c.strokeStyle = MARK_INK;
   c.beginPath();
   c.arc(at.x, at.y, half, back - spread, back + spread);
   c.stroke();
@@ -73,36 +62,14 @@ export function markEnd({ c, ends }: Studio, end: HiddenEnd) {
   ends.push({ who, part, spots });
 }
 
-/** How much of the marks' color is in the point at `at`. */
-const inked = ({ data }: ImageData, at: number) =>
-  Math.min(data[at], data[at + 2]) - data[at + 1];
-const picture = ({ c }: Studio) =>
-  c.getImageData(0, 0, c.canvas.width, c.canvas.height);
 /** The ends in the frame that `draw` makes, and how much of each shows. */
-export async function measureEnds(
+export const measureEnds = async (
   studio: Studio,
   draw: () => Promise<void>,
-): Promise<EndShown[]> {
-  await draw();
-  const plain = picture(studio);
-  studio.ends = [];
-  let marked: MarkedEnd[];
-  try {
-    await draw();
-    marked = studio.ends;
-  } finally {
-    studio.ends = undefined;
-  }
-  const now = picture(studio),
-    { width, height } = now;
-  return marked.map(({ who, part, spots }) => {
-    const seen = spots
-      .map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }))
-      .filter(({ x, y }) => x >= 0 && y >= 0 && x < width && y < height);
-    const changed = seen.filter(({ x, y }) => {
-      const at = (y * width + x) * 4;
-      return inked(now, at) > Math.max(0, inked(plain, at) + MARKED);
-    });
-    return { who, part, shows: changed.length, inPicture: seen.length };
-  });
-}
+): Promise<EndShown[]> =>
+  (
+    await measureMarks<MarkedEnd>(studio, draw, {
+      on: () => (studio.ends = []),
+      off: () => (studio.ends = undefined),
+    })
+  ).map(({ who, part, shows, inPicture }) => ({ who, part, shows, inPicture }));

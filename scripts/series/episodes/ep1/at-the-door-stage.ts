@@ -191,10 +191,13 @@ function voltkit(t: number, speaks: Speaks): Acting {
   if (lifts(t)) return liftsCorner(t, speaks);
   const joy = 1 - ease(t, 10.3, 11);
   const glances = t < AT_DOOR.toVoltkit ? 0 : 1 - ease(t, 14.85, 15.25);
-  const outAt = ease(t, 15.4, 15.65);
+  // (Upright again where the next shot looks at him.)
+  const outAt = t < AT_DOOR.toTen ? ease(t, 15.4, 15.65) : 0;
   return {
     facing: "down",
-    mouth: speaks(t, "voltkit") ?? "shut",
+    mouth:
+      speaks(t, "voltkit") ??
+      (during(t, AT_DOOR.toStep, AT_DOOR.toMossloth) ? "flat" : "shut"),
     act(s) {
       alive(s, t, 3.3, 1);
       // Fluffed up with joy: bouncing on the spot.
@@ -219,7 +222,8 @@ function liftsCorner(t: number, speaks: Speaks): Acting {
     act(s) {
       alive(s, t, 3.3, 0.6);
       const shakes = Math.sin(t * 37) * 0.05 * strains;
-      s.spin(-0.1);
+      // (Back from the label: all its words stay in sight.)
+      s.spin(-0.17);
       s.p.legL.rotation = -0.22 + shakes;
       s.p.legR.rotation = 0.22 + shakes;
       // "Come on": twice, over its shoulder.

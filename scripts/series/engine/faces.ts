@@ -15,7 +15,12 @@ import {
 } from "../../../apps/client/src/art/story-faces";
 import { bump } from "./time";
 
-export interface FaceMark extends ToldFace {
+/** A story's face, as the film has it. */
+export interface FilmFace extends ToldFace {
+  /** Its eyes don't sparkle (engine/plain-eyes.ts). */
+  plain?: boolean;
+}
+export interface FaceMark extends FilmFace {
   /** From when it has this face, until its next one. */
   from: number;
   /** A shock: it is there at once, with no blink before it. */
@@ -23,7 +28,7 @@ export interface FaceMark extends ToldFace {
 }
 export type FaceTable = Partial<Record<CharacterId, readonly FaceMark[]>>;
 
-const EVERYDAY: ToldFace = { mood: "normal" };
+const EVERYDAY: FilmFace = { mood: "normal" };
 /** The blink a face changes in, and how near a cut needs none. */
 const BLINK = 0.18;
 const AT_CUT = 0.05;
@@ -33,7 +38,7 @@ export function faceAt(
   t: number,
   marks: readonly FaceMark[] = [],
   cuts: readonly number[] = [],
-): { face: ToldFace; shut: number } {
+): { face: FilmFace; shut: number } {
   const face = marks.findLast((m) => m.from <= t + 1e-6) ?? EVERYDAY;
   const shut = marks
     .filter((m) => m.from > 0 && !m.sudden)
@@ -44,3 +49,10 @@ export function faceAt(
 /** Every face a champion has in a film, once: what its rig must load. */
 export const facesOf = (table: FaceTable | undefined, id: CharacterId) =>
   facesOnce((table?.[id] ?? []).map(({ mood, gaze }) => ({ mood, gaze })));
+/** Those of them whose eyes it has without their sparkle too. */
+export const plainFacesOf = (table: FaceTable | undefined, id: CharacterId) =>
+  facesOnce(
+    (table?.[id] ?? [])
+      .filter(({ plain }) => plain)
+      .map(({ mood, gaze }) => ({ mood, gaze })),
+  );

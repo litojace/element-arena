@@ -106,6 +106,18 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, ends: await film.ends(t) });
         return seen;
       }, times),
+    /** What each frame may be about, and how much is seen, at `times`. */
+    subjects: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: {
+          t: number;
+          subjects: Awaited<ReturnType<Film["subjects"]>>;
+        }[] = [];
+        for (const t of times)
+          seen.push({ t, subjects: await film.subjects(t) });
+        return seen;
+      }, times),
     /** Where everybody's feet are on the ground, at each of `times`. */
     steps: (times: number[]) =>
       page.evaluate(async (times) => {

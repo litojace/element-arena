@@ -9,6 +9,7 @@ import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { DrawnLimb } from "./limb-roots";
 import type { MarkedEnd } from "./hidden-ends";
+import { markBox, type MarkedSubject } from "./subjects";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
@@ -130,6 +131,9 @@ export async function createStudio(
     /** Every hidden end of this frame, once somebody asks for them
      *  (engine/hidden-ends.ts). */
     ends: undefined as MarkedEnd[] | undefined,
+    /** What this frame may be about, marked, once somebody asks
+     *  (engine/subjects.ts). */
+    subjects: undefined as MarkedSubject[] | undefined,
     /** What this frame's place put down, from back to front, of those whose
      *  order it works out itself: for check-order.mts. */
     stacked: [] as Stacked[],
@@ -153,6 +157,8 @@ export async function createStudio(
       if (pose.side) drawSideBoard(c, pose.side);
       c.translate(0, -pose.lid);
       put(c, box.lid);
+      c.translate(0, pose.lid);
+      markBox(this);
       c.restore();
       this.lidsDrawn.push(pose.lid);
     },
