@@ -64,7 +64,7 @@ hairy part of the body again for every layer, on top of that:
 | Design         | Body   | Hair, drawn every frame |
 | -------------- | ------ | ----------------------- |
 | 1 Mochi        | 31,124 | none                    |
-| 2 Anime        | 35,684 | none                    |
+| 2 Anime        | 34,232 | none                    |
 | 3 Plush        | 34,170 | 347,264 (16 layers)     |
 | 4 Little pilot | 36,960 | 90,064 (26 layers)      |
 

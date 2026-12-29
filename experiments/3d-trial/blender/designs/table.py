@@ -19,6 +19,7 @@ class Head:
     nose_size: float = 1.0
     mouth: tuple = (0.0, 0.672, 0.1, 0.08)  # x, z, half its width and height
     dent: float = 0.026  # how deep the open mouth is let in
+    bridge: tuple = ()  # the middle of the face, leading between the eyes: (y, z), half its width, depth and height
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,8 @@ class Eye:
     tall: float = 0.164
     bulge: float = 0.055
     sink: float = 0.026
+    turn: float = 0.0  # degrees each eye looks outward, along the head's curve; 0: as the skin lies there
+    y: float = 0.0  # with turn: how far forward its middle sits
 
 
 @dataclass(frozen=True)
@@ -38,6 +41,7 @@ class Ear:
     turn: float = 16
     dish: float = 0.77  # how much of its face is hollow
     light: float = 0.55  # how much light comes through its thin middle
+    shallow: float = 1.32  # how far in front of the ear its hollow is cut from; more: a shallower bowl
 
 
 @dataclass(frozen=True)
@@ -50,6 +54,8 @@ class Limbs:
     mitt: float = 0.088
     foot: tuple = (0.13, 0.165, 0.09)
     apart: float = 0.152
+    crease: float = 0.0  # how dark the skin turns where an arm lies against the belly
+    seam: float = 0.03  # how softly an arm runs into the body
 
 
 @dataclass(frozen=True)
@@ -92,7 +98,7 @@ class Fur:
     edge: float = 0.008  # how softly one colour turns into the next
     velvet: float = 0.0  # length of real hair standing on the skin
     brush: float = 0.0  # and on the tail, if longer
-    cheeks: float = 0.0  # size of the soft points on his cheeks
+    cheeks: float = 0.0  # size of the fluff on his cheeks
     tuft: float = 0.0  # and of the swirl on his crown
     socket: float = 0.4  # how much the skin darkens towards the eyes
     brows: tuple = ()  # one height for his right brow, one for his left
@@ -112,8 +118,10 @@ class Design:
     scarf: Scarf = field(default_factory=Scarf)
     wings: str = "printed"  # printed | ribbed | cape
     wing_size: float = 0.66
+    wing_sweep: float = 30  # degrees they reach back; more: more of them seen from the side
     cloth: str = "smooth"  # smooth | twill | knit
     fur: Fur = field(default_factory=Fur)
+    head_faces: int = 7600  # quads asked for; a fighter's body stays near 37,000 triangles
 
 
 MOCHI = Design(
@@ -126,15 +134,22 @@ MOCHI = Design(
 
 ANIME = Design(
     "anime",
-    head=Head(wide=0.49, deep=0.455, up=0.445, down=0.385, power=2.0, cheek=(0.23, -0.18, 0.755, 0.18, 0.21, 0.15), muzzle=(0.715, 0.14, 0.085, 0.095), nose=0.782, nose_size=0.72, mouth=(0.0, 0.685, 0.088, 0.088), dent=0.014),
-    eye=Eye(x=0.222, z=0.872, wide=0.152, tall=0.17, bulge=0.05),
-    ear=Ear(at=(0.42, 0.03, 1.285), size=(0.215, 0.1, 0.235), turn=20, dish=0.8, light=0.6),
+    head=Head(
+        wide=0.49, deep=0.455, up=0.445, down=0.385, power=2.0, cheek=(0.23, -0.17, 0.755, 0.18, 0.21, 0.15),
+        muzzle=(0.72, 0.15, 0.15, 0.1), nose=0.79, nose_size=0.72, mouth=(0.0, 0.685, 0.088, 0.088), dent=0.014,
+        bridge=(-0.3, 0.86, 0.115, 0.2, 0.25),
+    ),
+    eye=Eye(x=0.222, z=0.872, wide=0.17, tall=0.17, bulge=0.028, sink=0.0, turn=31, y=-0.38),
+    ear=Ear(at=(0.42, 0.03, 1.285), size=(0.215, 0.1, 0.235), turn=20, dish=0.8, light=0.6, shallow=1.6),
+    limbs=Limbs(shoulder=(0.228, -0.02, 0.4), hang=60, ahead=0.18, crease=0.5, seam=0.024),
     goggles=Goggles(size=0.86, z=1.2, x=0.165, pad=0.014, strap=0.036),
     scarf=Scarf(turns=((0.462, 0.05, 0.054),)),
     wings="ribbed",
-    wing_size=0.86,
+    wing_size=0.9,
+    wing_sweep=52,
+    head_faces=6900,
     cloth="twill",
-    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.12, cheeks=1.0, tuft=0.95, brows=(1.072, 1.072)),
+    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.12, cheeks=1.22, tuft=0.95, brows=(1.072, 1.072)),
 )
 
 PLUSH = Design(

@@ -98,7 +98,17 @@ class Coat:
         c = mix(c, mix(self.mark, self.gold, 0.15), back * 0.8)
         for s in (1, -1):
             c = self.creases(c, P, s)
+            c = self.under_arm(c, P, s)
         return c
+
+    def under_arm(self, c, P, s):
+        """The belly and side turn darker right beside an arm, so that it reads as lying on them."""
+        l = self.sh.d.limbs
+        if not l.crease:
+            return c
+        arm, _ = self.sh._limbs(P, s)
+        beside = step(0.055, 0.004, arm) * step(0.0, 0.006, arm)
+        return mix(c, c * self.shade, beside * l.crease)
 
     def creases(self, c, P, s):
         """Two short lines on each foot, and two on the end of each mitt."""
@@ -219,6 +229,8 @@ def paint(canvas, sh):
             # The head and scarf keep the light off the chest and shoulders.
             clear = np.clip(step(0.54, 0.34, P[:, 2]) + step(0.24, 0.4, np.hypot(P[:, 0], P[:, 1])), 0, 1)
             c = coat.settle(coat.body(P, N), open_ * (0.55 + 0.45 * clear))
+        elif name.startswith("fluff"):
+            c = coat.head(P, N)
         elif name.startswith(("tuft", "brow")):
             c = coat.lock(name, P, N, loc)
         else:

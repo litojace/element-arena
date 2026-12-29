@@ -6,7 +6,7 @@ from kit.paint import step
 # By the first letters of a part's name: (gloss 0..1, outline width 0..1). A gloss
 # below nothing is a thin skin, and says how much light comes through it.
 FINISH = {
-    "head": (0.0, 1), "body": (0.0, 1), "brow": (0.0, 0.0), "nose": (0.9, 0), "tuft": (0.0, 1),
+    "head": (0.0, 1), "body": (0.0, 1), "brow": (0.0, 0.0), "nose": (0.9, 0), "tuft": (0.0, 1), "fluff": (0.0, 1),
     "pad": (0.28, 0.7), "rim": (0.88, 0.7), "glass": (1.0, 0), "screw": (0.85, 0), "bridge": (0.85, 0.5), "strap": (0.16, 0.8),
     "buckleGem": (0.9, 0), "buckle": (0.85, 0.6), "collar": (0.0, 0.9), "kerchief": (0.0, 0.8), "streamer": (-0.2, 0.8),
     "bolt": (0.9, 0.55), "wing": (0.3, 0.8), "membrane": (-0.8, 0.7), "rib": (0.2, 0.6), "cap": (0.9, 0.7), "orb": (1.0, 0.4),
@@ -23,7 +23,7 @@ def of(part, sh):
     else:
         raise KeyError(f"designs finish: nothing says what {part.name} is made of")
     F = np.tile(np.array(feel, float), (len(part.V), 1))
-    if part.name.startswith(("head", "body", "tuft")):
+    if part.name.startswith(("head", "body", "tuft", "fluff")):
         F[:, 0] = sh.d.fur.gloss
     if part.name == "head":
         # The bowls of the ears are thin: the sun comes through them.

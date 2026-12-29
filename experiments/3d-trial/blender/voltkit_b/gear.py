@@ -93,32 +93,32 @@ RIBS = ((58, 0.27), (22, 0.42), (-10, 0.5), (-40, 0.46), (-70, 0.33))
 WING_AT = vec(0.085, 0.142, 0.7)
 
 
-def _wing_frame(s, at=WING_AT):
-    a = np.radians(30)
+def _wing_frame(s, at=WING_AT, sweep=30):
+    a = np.radians(sweep)
     X = vec(np.cos(a) * s, np.sin(a), 0)
     Y = vec(0, -0.12, 1) / np.linalg.norm([0, 0.12, 1])
     return at * vec(s, 1, 1), X, Y, np.cross(X, Y) * s
 
 
-def _wing_spot(k, q, s, at=WING_AT, size=1.0):
+def _wing_spot(k, q, s, at=WING_AT, size=1.0, sweep=30):
     """k 0..4 across the ribs, q 0..1 out along them."""
     i = min(int(k), len(RIBS) - 2)
     f = k - i
     a = np.radians(RIBS[i][0] * (1 - f) + RIBS[i + 1][0] * f)
     r = RIBS[i][1] * (1 - f) + RIBS[i + 1][1] * f
     r *= 1 - 0.2 * np.sin(np.pi * f) * q**2  # the scalloped hem
-    o, X, Y, Z = _wing_frame(s, at)
+    o, X, Y, Z = _wing_frame(s, at, sweep)
     u, v = r * q * np.cos(a), r * q * np.sin(a)
     sag = 0.05 * np.sin(np.pi * f) * q - 0.5 * u * u
     return o + (X * u + Y * v - Z * sag) * size, (u, v)
 
 
-def wings(at=WING_AT, size=1.0, bone=0.0125):
-    """A pair, held at `at`, with ribs as thick as `bone`."""
+def wings(at=WING_AT, size=1.0, bone=0.0125, sweep=30):
+    """A pair, held at `at`, reaching back by `sweep` degrees, with ribs as thick as `bone`."""
     parts = []
     for s, tag in ((1, "R"), (-1, "L")):
         ks, qs = np.linspace(0, 4, 21), np.linspace(0.06, 1, 8)
-        spots = [[_wing_spot(k, q, s, at, size) for k in ks] for q in qs]
+        spots = [[_wing_spot(k, q, s, at, size, sweep) for k in ks] for q in qs]
         V = np.array([p for row in spots for p, _ in row])
         p = mesh.grid("membrane" + tag, V, len(qs), len(ks))
         n = len(V)
@@ -127,7 +127,7 @@ def wings(at=WING_AT, size=1.0, bone=0.0125):
         loc = np.array([(k, q, side) for side in (0, 1) for q in qs for k in ks])
         parts.append(mesh.Part("membrane" + tag, V2, F, np.concatenate([p.N, -p.N]), loc))
         for i in range(5):
-            line = np.array([_wing_spot(i, q, s, at, size)[0] for q in np.linspace(0, 1.03, 7)])
+            line = np.array([_wing_spot(i, q, s, at, size, sweep)[0] for q in np.linspace(0, 1.03, 7)])
             parts.append(wear.rod(f"rib{tag}{i}", line, bone))
     return parts
 

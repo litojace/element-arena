@@ -102,7 +102,7 @@ def wings(sh):
     if kind == "printed":
         return _printed()
     if kind == "ribbed":
-        return ribbed.wings(at=vec(0.15, 0.17, 0.37), size=sh.d.wing_size, bone=0.0125)
+        return ribbed.wings(at=vec(0.15, 0.17, 0.37), size=sh.d.wing_size, bone=0.0125, sweep=sh.d.wing_sweep)
     if kind == "cape":
         return _cape(sh)
     raise KeyError(f"designs gear: no wings of the kind {kind}")

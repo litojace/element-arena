@@ -38,6 +38,12 @@ const hero = await subject(new URLSearchParams(location.search).get("hero") ?? "
 scene.add(hero.root);
 const mixer = new THREE.AnimationMixer(hero.root);
 const VIEWS: Record<string, [number, number]> = { front: [0, 4], left: [-90, 4], back: [180, 4], right: [90, 4], quarter: [-35, 14], game: [-25, 42] };
+/** A named view, or "yaw,pitch" in degrees. */
+function viewOf(name: string): [number, number] {
+  const view = VIEWS[name] ?? name.split(",").map(Number);
+  if (view.length !== 2 || view.some(Number.isNaN)) throw new Error(`studio: there is no view called ${name}`);
+  return view as [number, number];
+}
 
 Object.assign(window, {
   studio(view: string, clip: ClipName | "rest", at: number, size: number, o: { eyes?: Eyes; mouth?: Mouth; zoom?: number; y?: number } = {}) {
@@ -49,7 +55,7 @@ Object.assign(window, {
     }
     hero.face.show(o.eyes ?? "open", o.mouth ?? "smile");
     hero.face.update(1); // settled
-    const [yaw, pitch] = VIEWS[view]!.map((d) => (d * Math.PI) / 180) as [number, number];
+    const [yaw, pitch] = viewOf(view).map((d) => (d * Math.PI) / 180) as [number, number];
     const cam = new THREE.PerspectiveCamera(20 / (o.zoom ?? 1), 1, 0.1, 50);
     const mid = new THREE.Vector3(0, o.y ?? 0.78, 0);
     cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(5.2).add(mid);

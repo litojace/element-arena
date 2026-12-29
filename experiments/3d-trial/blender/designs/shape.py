@@ -28,7 +28,11 @@ class Shape:
         t = np.clip(z / 0.36 + 0.5, 0, 1)
         half = h.down + (h.up - h.down) * t * t * (3 - 2 * t)
         r = np.column_stack([np.full(len(P), h.wide), np.full(len(P), h.deep), half])
-        return sdf.superellipsoid(P, vec(0, 0, h.at), r, h.power)
+        d = sdf.superellipsoid(P, vec(0, 0, h.at), r, h.power)
+        if h.bridge:
+            y, mid, *r = h.bridge
+            d = sdf.join(d, sdf.superellipsoid(P, vec(0, y, mid), vec(*r)), 0.14)
+        return d
 
     def _face(self, P):
         """The head before eyes and mouth are let into it."""
@@ -36,24 +40,29 @@ class Shape:
         d = self.skull(P)
         for s in (1, -1):
             d = sdf.join(d, sdf.superellipsoid(P, vec(h.cheek[0] * s, *h.cheek[1:3]), vec(*h.cheek[3:])), 0.12)
-        d = self._cheeks(P, d)
         z, *r = h.muzzle
-        return sdf.join(d, sdf.superellipsoid(P, vec(0, -h.deep * 0.9, z), vec(*r)), 0.13)
-
-    def _cheeks(self, P, d):
-        """A soft point on each cheek, sweeping out and back, broad where it leaves the face."""
-        w, k, z = self.d.head.wide, self.d.fur.cheeks, 0.765
-        for s in (1, -1) if k else ():
-            line = np.array([(w * 0.72, -0.1, z + 0.02), (w * 0.95, -0.03, z), (w + 0.05 * k, 0.02, z - 0.018), (w + 0.1 * k, 0.06, z - 0.03)])
-            d = sdf.join(d, sdf.tube(P, line * vec(s, 1, 1), np.array([0.13, 0.085, 0.045, 0.01]) * k, 0.04), 0.09)
-        return d
+        d = sdf.join(d, sdf.superellipsoid(P, vec(0, -h.deep * 0.9, z), vec(*r)), 0.13 if not h.bridge else 0.09)
+        return self._orbits(P, d)
 
     def _socket(self, s):
         """An eye's own axes: (middle, right, up, out)."""
         e = self.d.eye
-        P, N = wear.on_front(self._face, e.x * s, e.z)
-        fr = wear.frame_on(P[0], N[0] * vec(1, 1, 0.85))
+        if e.turn:
+            a = np.radians(e.turn)
+            fr = wear.frame_on(vec(e.x * s, e.y, e.z), vec(np.sin(a) * s, -np.cos(a), 0.06))
+        else:
+            P, N = wear.on_front(self._face, e.x * s, e.z)
+            fr = wear.frame_on(P[0], N[0] * vec(1, 1, 0.85))
         return (fr[0] - fr[3] * e.sink, *fr[1:])
+
+    def _orbits(self, P, d):
+        """Shallow bowls the eyes lie in: brow above, cheek below, bridge beside, all a little nearer than the eye."""
+        e = self.d.eye
+        for s, (o, X, Y, Z) in zip((1, -1), self.sockets) if e.turn else ():
+            Q = (P - o) @ np.column_stack([X, Y, Z])
+            # Flat under the whole eye, so that its rim lies on skin all the way round; wider on the temple's side.
+            d = sdf.carve(d, sdf.superellipsoid(Q, vec(0.03 * s, 0, 0.144), vec(e.wide * 1.24, e.tall * 1.2, 0.15), 4), 0.035)
+        return d
 
     def head(self, P):
         d, e = self._face(P), self.d.eye
@@ -76,7 +85,7 @@ class Shape:
         e = self.d.ear
         Q, r = self.ear_place(P, s), vec(*e.size)
         disc = sdf.superellipsoid(Q, vec(0, 0, 0), r, 2.15)
-        dish = sdf.superellipsoid(Q, vec(0, -r[1] * 1.32, -0.006), r * [e.dish, 1.12, e.dish], 2.0)
+        dish = sdf.superellipsoid(Q, vec(0, -r[1] * e.shallow, -0.006), r * [e.dish, 1.12, e.dish], 2.0)
         return sdf.carve(disc, dish, 0.05)
 
     def head_and_ears(self, P):
@@ -109,7 +118,7 @@ class Shape:
         d = self.torso(P)
         for s in (1, -1):
             arm, leg = self._limbs(P, s)
-            d = sdf.join(sdf.join(d, leg, 0.055), arm, 0.03)
+            d = sdf.join(sdf.join(d, leg, 0.055), arm, self.d.limbs.seam)
         return sdf.join(d, sdf.tube(P, self.tail[:, :3], self.tail[:, 3], 0.03), 0.08)
 
     def along_tail(self, P):
@@ -123,6 +132,6 @@ class Shape:
 
     def sculpted(self):
         return [
-            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), 7600 if not self.d.fur.cheeks else 8300, 0.0095, mirror=True),
+            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), self.d.head_faces, 0.0095, mirror=True),
             mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), 4200, 0.0095),
         ]
