@@ -50,8 +50,10 @@ const watch = (page: Page) =>
     } as typeof drawImage;
     ctx.getImageData = function (this: any, ...box: any[]) {
       // (The look at a new renderer's art, seconds into any match; here the
-      // match ends that soon.)
-      if (!/rig-health/.test(new Error().stack ?? ""))
+      // match ends that soon. And a canvas kept in memory: no wait for the
+      // GPU. A still prize is measured on one, about 1 ms: scene-picture.ts.)
+      const inMemory = this.getContextAttributes().willReadFrequently;
+      if (!inMemory && !/rig-health/.test(new Error().stack ?? ""))
         note("readback", box.slice(2, 4).join("x"));
       return (getImageData as any).apply(this, box);
     } as typeof getImageData;
