@@ -1,6 +1,7 @@
 /** A picture that stops before its frame does (scripts/series). */
 import { expect, test } from "vitest";
 import { stripAt } from "../../scripts/series/edge-strips";
+import { isGap } from "../../scripts/series/video-edges";
 
 const LENGTH = 200,
   DEPTH = 64;
@@ -29,4 +30,10 @@ test("grass, a plain sky, the dark and a gap between boards are not", () => {
   expect(seen((_, y) => (y < 40 ? 190 : 120))).toBe(0);
   expect(seen(() => 4)).toBe(0);
   expect(seen((x, y) => (y < 1 ? 14 : 22 + (x % 4)))).toBe(0);
+});
+test("a thin line that passes along an edge is no gap; one that stays is", () => {
+  const thin = { side: "top", from: 159.13, deepest: 2 } as const;
+  expect(isGap({ ...thin, to: 159.25 })).toBe(false);
+  expect(isGap({ ...thin, to: 160 })).toBe(true);
+  expect(isGap({ ...thin, to: 159.13, deepest: 3 })).toBe(true);
 });

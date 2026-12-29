@@ -146,20 +146,16 @@ function song(
   }
   return { sound: faded(out), lastNote: ends + (count - 1) * bar };
 }
-/** Only the last of the tune's notes: the question it ends on. */
-function lastNote({ seconds }: Time): Played {
-  const out = silence(seconds);
-  note(out, 0, NOTES[3], seconds, { ...PLAIN, bell: 1.6 }, true);
-  return { sound: faded(out), lastNote: 0 };
-}
 /** The way home: down to the note the tune is about. */
 const HOME = [3, 7, 5, 0] as const;
 /** The same, and its very last note a half step too high. */
 const NOT_HOME = [3, 7, 5, 1] as const;
+/** How every episode says goodbye: as near as a voice, the bell well over the
+ *  wood, for a phone. */
+const SIGNATURE = { loud: 1.15, bell: 1.6 } as const;
 const PIECES: Record<string, (time: Time) => Played> = {
-  "tune-ends": (time) => once(time, NOTES, {}),
+  "tune-ends": (time) => once(time, NOTES, SIGNATURE),
   "tune-button": (time) => once(time, NOTES, { loud: 0.85 }),
-  "last-note": lastNote,
   suspense: ({ seconds, holds, climbs }) => ({
     sound: playSuspense(seconds, holds, climbs),
     lastNote: seconds,

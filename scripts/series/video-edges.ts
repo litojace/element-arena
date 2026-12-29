@@ -14,6 +14,13 @@ export interface EmptyStretch {
   to: number;
   deepest: number;
 }
+/** A drawn dark line may pass along an edge as the picture moves: so thin, in
+ *  pixels, a strip is only a gap if it stays, in seconds (episode 2 at 0:39.75
+ *  and 2:39; the gap in cut 8b was as thin for 0.9 s). */
+const THIN = 2,
+  STAYS = 0.4;
+export const isGap = ({ from, to, deepest }: EmptyStretch) =>
+  deepest > THIN || to - from >= STAYS;
 interface Size {
   width: number;
   height: number;
@@ -98,7 +105,7 @@ export async function emptyEdges(video: string) {
     }
   }
   if (!frames) throw new Error(`No frame could be read from ${video}`);
-  return { frames, stretches };
+  return { frames, stretches: stretches.filter(isGap) };
 }
 export const told = ({ side, from, to, deepest }: EmptyStretch) =>
   `${side}, ${from.toFixed(2)} to ${to.toFixed(2)} s, up to ${deepest} px`;
