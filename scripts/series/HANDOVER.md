@@ -362,15 +362,17 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       2:52.5): what changed is the table at the top of `episodes/ep1/shots.md`. The
       first and last frame of every shot: `renders/ep1-cut-8-first-last-1.jpg` to
       `-6.jpg`. Nobody has listened to it
-- [x] Gate 2, cut 8c: `renders/ep1-gate2-moving-cut-8c.mp4` (29 Dec, 2:52.5):
-      the eighth with three mends, the sound untouched. From 2:23.9 on the three
-      sit further apart (`SITS` in `episodes/ep1/morning.ts`), so that no ear is
-      behind another one's; at 1:22 and 1:31.5 the fire beside the picture
-      lights the table from the right (`besideAt` in `places/treehouse.ts`).
-      `renders/cut-8c-first-last/`, `renders/ep1-cut-8c-*.jpg`. The meadow goes on
-      under the widest views (`FOOT` in `places/far-bank.ts`): in 8b it stopped
-      before the frame did, which `check-edges.mts` now finds on any finished
-      video. Nobody has listened to it
+- [x] Gate 2, cut 8d: `renders/ep1-gate2-moving-cut-8d.mp4` (29 Dec, 2:53.9):
+      the eighth, mended. From 2:23.9 on the three sit further apart (`SITS` in
+      `episodes/ep1/morning.ts`), so that no ear is behind another one's; at
+      1:22 and 1:31.5 the fire beside the picture lights the table from the
+      right (`besideAt` in `places/treehouse.ts`). The meadow goes on under the
+      widest views (`FOOT` in `places/far-bank.ts`), and `check-edges.mts` finds
+      a picture that stops before its frame. A forearm folded into the lap lies
+      whole over feet raised to us (`engine/lay-leg.ts`), and `check-order.mts`
+      finds one that is cut (`engine/measure-laps.ts`). It ends on the whole
+      tune. `renders/cut-8d-first-last/`, `renders/ep1-cut-8d-*.jpg`. Of its
+      sound the owner has heard and approved the end.
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -574,6 +576,11 @@ can't drift:
 
 **The three end cards sound the same in every episode**
 (`engine/end-cards.ts`, `sound/foley-cards.ts`): each on its own exact frame.
+**Every episode ends on the whole tune** (the owner approved it on 29 Dec, final
+for the series: the same notes, loudness and timing after the last card): four
+notes in the knock's rhythm, 0.7 s after the last hit, 2.8 s with the last one
+rung out, and the last word stays until then (`TUNE`). Held by
+`tests/unit/series-end-cards.test.ts`.
 
 **A hush is never nothing.** Before a knock a trace of air is left (about
 -60 dB): sound that stops altogether is taken for a broken phone. Only the

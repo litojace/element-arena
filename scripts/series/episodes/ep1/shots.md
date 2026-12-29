@@ -1,9 +1,9 @@
 # Episode 1, "THE BOX": shot table
 
-The whole film as it is in code, 2:52.5 long (at most 2:55), vertical 1080x1920.
+The whole film as it is in code, 2:53.9 long (at most 2:55), vertical 1080x1920.
 Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
-**29 Dec 2026, cut 8c (2:52.5).** What changed since the sixth:
+**29 Dec 2026, cut 8d (2:53.9).** What changed since the sixth:
 
 | What                                                               | Shots  |
 | ------------------------------------------------------------------ | ------ |
@@ -27,7 +27,7 @@ Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
 Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
 the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step
-128.7, nine 136.3, the eye 153.9, end 172.5.
+128.7, nine 136.3, the eye 153.9, end 173.9.
 
 ## COLD OPEN
 
