@@ -18,7 +18,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: bash scripts/ci-playwright-install.sh
-      - run: mkdir -p /tmp/ka && npx playwright test --config tests/visual/playwright.config.ts tests/visual/keeper-art.spec.ts tests/visual/bench-probe.spec.ts --trace off --reporter=list
+      - run: mkdir -p /tmp/ka && npx playwright test --config tests/visual/playwright.config.ts tests/visual/story-last-note.spec.ts tests/visual/bench-probe.spec.ts --trace off --reporter=list
         env:
           KA_OUT: /tmp/ka
-          COMIC_WIDTHS: 0.96,0.98,1.01,1.02,1.03,1.04,1.06
+          COMIC_WIDTHS: 0.96,0.97,0.98,0.99,1.01,1.015,1.02,1.025,1.03,1.04,1.06

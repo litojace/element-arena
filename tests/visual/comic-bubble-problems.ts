@@ -390,9 +390,9 @@ export function bubbleProblems(page: Page) {
           const tips = speakers.includes(h) ? 0 : covers(h.tips, b.paper);
           // (Their outline against the paper's is no more than this; ears
           // really under a bubble were at 16 to 42%.)
-          if (tips > 0.05)
+          if (tips > 0)
             problem(
-              `covers ${percent(tips)} of the tips of ${h.who}'s ears, or its crown`,
+              `covers ${(tips * 100).toFixed(1)}% of the tips of ${h.who}'s ears, or its crown`,
             );
         }
         const { tails } = b;
