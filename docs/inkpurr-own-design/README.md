@@ -83,3 +83,6 @@ Pictures, before and after: [raid-shadow.webp](raid-shadow.webp).
   through without it, none with it, and no visible stray.
 - **Left:** a faint colored line inside Crabalot's spade, at 3x. The raid's
   picture has it too, fainter. The background does not show through it.
+- On chapter 3's pages the threads were in every figure of his (79 to 343
+  pixels each) and are in none now. On a phone the figures are drawn smaller
+  than they are painted, and the threads were too faint to notice.
