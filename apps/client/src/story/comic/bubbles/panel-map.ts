@@ -367,12 +367,6 @@ function figureOf(
   const share = (s: number) => columns[Math.floor((columns.length - 1) * s)];
   const [left, right] = [share(0.04), share(0.96)];
   const head = cells.filter(([x]) => x >= left && x <= right);
-  // A face low on a figure is pointed at over the rest of it (a turtle's,
-  // under its shell); any other tail stops at the figure's edge.
-  const faces = new Set(head.map(([x, y]) => y * grid.across + x));
-  const reached: Solid = canvas.dataset.face
-    ? (x, y) => faces.has(y * grid.across + x)
-    : solid;
   const headIsIn = { left, right, top: box.top, bottom: box.bottom };
   const headBox = inPx(headIsIn);
   const rim = rimOf(
@@ -382,6 +376,17 @@ function figureOf(
     crown ? markedIn(crown, whole) : undefined,
     grid,
   );
+  // A face low on a figure is pointed at over the rest of it (a turtle's,
+  // under its shell), but never over its crown (a snail's eyes on their
+  // stalks); any other tail stops at the figure's edge.
+  const facesAndCrown = new Set(
+    [...head, ...(crown ? rim.squares : [])].map(
+      ([x, y]) => y * grid.across + x,
+    ),
+  );
+  const reached: Solid = canvas.dataset.face
+    ? (x, y) => facesAndCrown.has(y * grid.across + x)
+    : solid;
   if (!faceless) {
     for (const [x, y] of rim.squares) grid.mark(x, y, WEIGHT.tips);
     for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
@@ -405,7 +410,11 @@ function figureOf(
     headBox,
     rim: rim.squares.map(([x, y]) => middleOf(x, y)),
     rimBox: inPx(rim.box),
-    coversIn: canvas.dataset.face ? headBox : inPx(boxRound(solid, grid)),
+    coversIn: canvas.dataset.face
+      ? crown
+        ? inPx(rim.box)
+        : headBox
+      : inPx(boxRound(solid, grid)),
     covers: (p) => reached(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
   };
 }

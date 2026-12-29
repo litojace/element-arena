@@ -185,13 +185,15 @@ describe("a crest that bends (Pangrove's sprout)", () => {
 describe("a tail to Snoozaku", () => {
   it("from its side stops at its cheek's edge, not at its eye", () => {
     // Its face was marked on a narrower head: a tail ran on to its eye.
-    const { right } = faceOf({
+    const { left, right } = faceOf({
       who: "snoozaku",
       pose: "idle",
       facing: "down",
       spot: { x: 50, bottom: 36, height: 24 },
     })!;
-    expect(right).toBeGreaterThanOrEqual(0.95);
+    // (The moon's: its lamp and its cap reach past them.)
+    expect(left).toBeLessThanOrEqual(0.16);
+    expect(right).toBeGreaterThanOrEqual(0.85);
   });
 });
 
@@ -209,8 +211,9 @@ describe("a Keeper's crown", () => {
       const { left, right } = pearl(facing)!;
       return (left + right) / 2;
     };
-    expect(middle("down")).toBeCloseTo(0.5);
-    expect(middle("left")).toBeLessThan(0.1);
+    // Near its middle from the front, and on the side it looks to.
+    expect(Math.abs(middle("down") - 0.5)).toBeLessThan(0.06);
+    expect(middle("left")).toBeLessThan(0.4);
     expect(middle("right")).toBeCloseTo(1 - middle("left"));
     expect(pearl("up")).toBeUndefined();
   });

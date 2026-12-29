@@ -294,6 +294,16 @@ describe("the rest of the profile", () => {
       html(phone, { ...profileView(), tab: "avatar", avatarStyle: "anime-2d" }),
     ).toContain('data-profile-avatar="ea-avatar-052"');
   });
+  it("calls a boss's avatar what 2.0 calls the boss", () => {
+    const page = html(data(), {
+      ...profileView(),
+      tab: "avatar",
+      avatarStyle: "soft-3d",
+    });
+    const tile = page.match(/<button[^>]*"ea-avatar-020"/)![0];
+    expect(tile).toContain('title="Crabalot"');
+    expect(tile).not.toContain("Tidelotl");
+  });
   it("shows no Comic avatars until the story has introduced someone", () => {
     for (const friends of [undefined, new Map<string, number>()])
       expect(

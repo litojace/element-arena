@@ -2,15 +2,15 @@
 import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { FaceSpot, Guest } from "./guest";
 
-/** Its face, between its cap and its feet; from the side, its front half. */
+/** Its face is its whole balloon: a tail stops at the balloon's edge. */
 const FACE: Record<"front" | "side", FaceSpot> = {
-  front: { left: 0.26, right: 0.74, top: 0.06, bottom: 0.88 },
-  side: { left: 0, right: 0.5, top: 0.06, bottom: 0.88 },
+  front: { left: 0.07, right: 0.81, top: 0.15, bottom: 0.67 },
+  side: { left: 0.18, right: 0.98, top: 0.15, bottom: 0.67 },
 };
-/** The flame on its cap. */
-const FLAME: typeof FACE = {
-  front: { left: 0.47, right: 0.59, top: 0, bottom: 0.15 },
-  side: { left: 0.31, right: 0.5, top: 0, bottom: 0.15 },
+/** The cap of its balloon, and the flag on it. */
+const FLAG: typeof FACE = {
+  front: { left: 0.29, right: 0.6, top: 0, bottom: 0.19 },
+  side: { left: 0.41, right: 0.74, top: 0, bottom: 0.19 },
 };
 
 export const LUMIWICK_GUEST = {
@@ -19,7 +19,7 @@ export const LUMIWICK_GUEST = {
     element: "fire",
     keeper: true,
     face: FACE,
-    crown: FLAME,
+    crown: FLAG,
     prepare: async () =>
       (
         await withKeeperArt("lumiwick", import("./lumiwick-rig"))

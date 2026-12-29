@@ -147,7 +147,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.thatNight":
     "그날 밤, 다들 들은 얘기를 모았어요. 울림은 왜 어긋난 걸까요?",
   "story.ch4.evening.notMountain": "Cragmuff는 산\u00a0때문이 아니랬어.",
-  "story.ch4.evening.notSea": "Tidelotl은 바다\u00a0때문이 아니랬어요.",
+  "story.ch4.evening.notSea": "Crabalot은 바다\u00a0때문이 아니랬어요.",
   "story.ch4.evening.hidesBetter":
     "Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요.",
   "story.ch4.evening.inMyMouth":

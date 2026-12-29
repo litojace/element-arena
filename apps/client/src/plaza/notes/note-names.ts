@@ -3,8 +3,8 @@ import type {
   KeeperNote,
   KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
-import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
+import { bossName } from "../../raid-words";
 
 export const noteName = (id: KeeperNoteId) => t(`storynotes.name.${id}`);
 
@@ -19,6 +19,6 @@ export function noteWonBy({ id, keeper }: KeeperNote) {
   if (!keeper) return t("storynotes.locked.finale", { note: noteName(id) });
   return t("storynotes.locked", {
     note: noteName(id),
-    name: RAID_BOSSES[keeper].name,
+    name: bossName(keeper),
   });
 }
