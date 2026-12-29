@@ -15,6 +15,7 @@ import {
   rigKey,
   toldFaceAssets,
   type Part,
+  type RigAsset,
 } from "../../../apps/client/src/animation/assets";
 import {
   ENTRANCES,
@@ -73,11 +74,12 @@ const ANGLE: Record<Facing, number> = {
 const VIEWS = ["down", "left", "right"] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms. */
-const filmParts = (id: CharacterId) =>
-  [withClosedPaws, withRootedWings, withBracersBehind].reduce(
+const filmParts = (id: CharacterId): RigAsset[] => [
+  ...[withClosedPaws, withRootedWings, withBracersBehind].reduce(
     (parts: readonly RigAsset[], change) => change(parts),
     rigAssets(id, null),
-  );
+  ),
+];
 /** What a head carries on parts of their own. */
 const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
 /**

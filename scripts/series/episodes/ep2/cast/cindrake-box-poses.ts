@@ -7,6 +7,7 @@ import type { MoveStage } from "../../../../../apps/client/src/animation/champio
 import { arm, SIDE } from "../../../engine/arm-poses";
 import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
 import { BARE_CAKE, BENCH } from "../kitchen-map";
+import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "./actors";
 import type { LinePose } from "./cindrake-poses";
 
@@ -80,13 +81,11 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
       ],
       legs: RUNNING,
       box: { x: -48, up: 32, tip: -27 },
-      flame: 1.2,
+      ...{ flame: 1.2, tail: TAILS.streams },
       act(s) {
         leansBack(s, 25);
         bows(s, -27);
         s.move(0, -3);
-        // Its tail stays off the ground.
-        s.p.tail.rotation += s.side * 0.45;
       },
     },
   },
@@ -94,13 +93,13 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     shot: 30,
     line: "(shoves the box)",
     pose: {
-      ...{ facing: "left", mood: "determined", mouth: "grit" },
+      ...{ facing: "left", mood: "determined", mouth: "flat" },
       arms: [
         arm("armL", { upper: 58, fore: 82 }),
         arm("armR", { upper: 66, fore: 94 }),
       ],
       box: { x: -47, up: 0 },
-      flame: 1.2,
+      ...{ flame: 1.2, tail: TAILS.counters },
       act: (s) => leansBack(s, -7),
     },
   },
@@ -110,11 +109,12 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     from: "B",
     at: { x: BARE_CAKE.x, y: BARE_CAKE.y + 0.33, up: BENCH.tall },
     pose: {
-      ...{ facing: "right", mood: "happy", mouth: "closed" },
+      ...{ facing: "right", mood: "happy", mouth: "own" },
       arms: [
         arm("armL", SIDE.farBehind),
         { ...arm("armR", { upper: 42, fore: 76 }), nut: ONE_NUT },
       ],
+      tail: TAILS.pleased,
       act: (s) => leansBack(s, -4),
     } satisfies Omit<Actor, "id" | "at">,
   },

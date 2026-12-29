@@ -13,6 +13,7 @@ import type { FigurePose } from "../../../engine/figures";
 import { newCanvas } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
+import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
 import { drawFlames, flameLights } from "./flames";
 import { CHALKED, drawsHeldBox, type HeldBox } from "./held-box";
@@ -42,7 +43,7 @@ const FLAME_SHINES = 1;
 export interface Actor
   extends
     Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
-    Pick<Placed, "legs" | "turned"> {
+    Pick<Placed, "legs" | "turned" | "tail"> {
   id: CharacterId;
   facing: FigurePose["facing"];
   at: Place;
@@ -88,6 +89,7 @@ const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
     ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
+    tail: it.tail,
   };
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };
@@ -110,11 +112,13 @@ export async function createActors(
       ),
     ),
     { c, canvas, figures } = studio,
+    tailed: readonly CharacterId[] = cast.filter((id) => id !== "mossloth"),
     size = {
       width: SHEET.wide * SHEET.dense,
       height: SHEET.high * SHEET.dense,
     };
   Object.assign(canvas, size);
+  studio.tails = await createTails(tailed);
   const sheetsOf = new Map(
     cast.map((id) => [
       id,
@@ -144,6 +148,14 @@ export async function createActors(
       });
     return (id: CharacterId) => poseAt(0, id);
   };
+  /** Whoever a scene tells nothing of its tail holds it as the game does. */
+  const withItsTail = (it: Actor): Actor =>
+    it.tail || !tailed.includes(it.id) || it.asInGame
+      ? it
+      : {
+          ...it,
+          tail: { bends: studio.tails!.ownBends(it.id, it.facing) },
+        };
   let clock = 5;
   return {
     studio,
@@ -156,6 +168,7 @@ export async function createActors(
     },
     /** Draw them as they are at `t`, ready to stand in the room. */
     stand(actors: readonly Actor[], t = clock): InRoom[] {
+      actors = actors.map(withItsTail);
       figures.draw(t, posing(actors));
       return actors.flatMap((it) => {
         const p = placed(it),
@@ -186,7 +199,7 @@ export async function createActors(
         const figureInRoom: InRoom = {
           ...{ at: it.at, shadow: SHADOW },
           lights:
-            it.id === "cindrake" ? flameLights(it.at, it.facing, it.flame) : [],
+            it.id === "cindrake" ? flameLights(studio, p, it.at, it.flame) : [],
           surfaces: (lens) => [
             { ...standing(lens, art(figure.canvas), it.at), moves: true },
             {

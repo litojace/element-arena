@@ -5,6 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { SETS } from "./lines-page";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 
 const [folder, which = "lines"] = process.argv.slice(2);
@@ -14,7 +15,7 @@ if (which !== "lines" && which !== "box")
 mkdirSync(folder, { recursive: true });
 await withServer(() =>
   withFilmPage(async (page) => {
-    const drawn = await page.evaluate(
+    const { drawn, faults } = await page.evaluate(
       async ({ module, which }) =>
         (
           (await import(
@@ -23,7 +24,7 @@ await withServer(() =>
         ).drawLines(which),
       {
         module: moduleUrl("scripts/series/episodes/ep2/cast/lines-page.ts"),
-        which,
+        which: which as keyof typeof SETS,
       },
     );
     const names = drawn.map(({ shot, line, url }, i) => {
@@ -34,6 +35,8 @@ await withServer(() =>
       );
       return { name, shot, line };
     });
+    for (const it of faults) console.log(`WRONG ${it}`);
+    if (faults.length) process.exitCode = 1;
     writeFileSync(join(folder, "lines.json"), JSON.stringify(names, null, 2));
   }),
 );

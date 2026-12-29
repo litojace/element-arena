@@ -420,6 +420,29 @@ The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý
 one that is down drifts more than 5% of its owner's height, when a walk leaves
 the ground, or when a run never does.
 
+### Tails (28 Dec, every episode)
+
+A tail is flexible (owner, 28 Dec): it moves a little, and each action bends it
+so that it makes sense with the ground and what is round it. Give a figure's
+`Placed` a `tail` (engine/tails.ts, once the film has called `createTails`):
+the game's own drawing then bends along the headings you say, root, length and
+thickness as they were. Without one, the rig's own tail is drawn as before.
+
+- **Shared poses** are in engine/tail-poses.ts: `rests`, `low` (sad), `pleased`,
+  `stiff` (fright, anger), `counters` (a push, a lean, a throw), `streams` (a
+  run), `hangs` (over an edge: say where with `edge`).
+- **On things:** it lies along the ground by itself, with its contact shadow.
+  Past `edge` it hangs. Round a box, a cake or a friend, bend it yourself and
+  give `tailFaults` the thing.
+- **Late:** `following(told, t)` lets it come after the body, the tip last, three
+  frames behind. `swaying` is its slow sway at rest.
+- **Fire stands upright and clear,** whichever way the tail goes, never behind a
+  head or a wing, never touching a cake, a box or a friend. Voltkit's bead turns
+  with its tail.
+- **Small.** It never takes the look from a face or a line.
+- `check-tails.mts` holds every shared pose to this, for all three from every
+  side. A scene's own tails: `tailFaults` on what `studio.tails.drawn` lists.
+
 ### Asleep (28 Dec, every episode)
 
 The owner found the lying Voltkit wrong for the camera ("tư thế ngủ của

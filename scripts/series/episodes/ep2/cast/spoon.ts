@@ -25,7 +25,7 @@ const DENSE = 10;
 /** The champions' own outline: as dark and as thick on it as on the paw. */
 const OUTLINE = `stroke="#4a2114" stroke-width=".95" stroke-linejoin="round"`;
 /** All of it, in cm. */
-const COVERS = { x: -9, y: -42, w: 18, h: 50 } as const;
+const COVERS = { x: -10, y: -43, w: 20, h: 51 } as const;
 
 const spoonArt = `
 <path d="M-1.7 3.600L-1.5 -18Q0 -20 1.5 -18L1.7 3.600Z" fill="#c98d52" ${OUTLINE}/>
@@ -35,13 +35,15 @@ const spoonArt = `
 <path d="M-2.9 -24.5C-1.5 -22.6 1.5 -22.6 2.9 -24.5C3.9 -26.5 4.5 -29 4.3 -31C2 -26.5 -1 -25 -2.9 -24.5Z" fill="#c98d52"/>
 <path d="M.9 2.500V-17" fill="none" stroke="#9c6433" stroke-width=".9" opacity=".7"/>
 <path d="M-.7 2.500V-15" fill="none" stroke="#f0c48c" stroke-width=".8" stroke-linecap="round"/>`;
-/** A torn-off lump of sponge with its layer of cream, in the bowl's hollow. */
+/** A soft heap of cream in the bowl's hollow that bulges over its rim on one
+ *  side, a crumb of cake beside it and a piece of cherry pressed into its top. */
 const biteArt = `
-<path d="M-5.2 -26C-6.4 -29 -5 -30.4 -5.6 -33C-5.6 -36.4 -2.8 -36 -1.4 -37.6C1 -39 2.6 -36.8 4.4 -36.6C6.4 -35 4.9 -32.4 5.8 -30.2C6.2 -27.4 4 -27 3 -25C.8 -23.4 -.8 -25 -2.4 -24C-4 -24 -4.6 -25 -5.2 -26Z" fill="#f3cf8c" ${OUTLINE}/>
-<path d="M-5.3 -30.2C-3 -31.8 -1.4 -29.4 .8 -30.6C2.8 -31.8 4 -30 5.5 -31.200L5.4 -28.800C3.6 -27.6 2.6 -29.2 .6 -28C-1.6 -26.8 -3 -29 -5.4 -27.800Z" fill="#fff8ec"/>
-<path d="M-1.8 -31C-1.6 -33.4 2 -33.6 2.2 -31.200C2.2 -29.2 -1.6 -28.8 -1.8 -31Z" fill="#dd3b46" stroke="#4a2114" stroke-width=".6"/>
-<path d="M-3.4 -34.200h.1M1 -35.600h.1M3.4 -33.800h.1M-2.8 -26.200h.1M2 -26.200h.1" stroke="#c99a55" stroke-width="1" stroke-linecap="round"/>
-<path d="M-3.8 -34.800C-3 -36 -1.8 -35.8 -1 -36.6" fill="none" stroke="#fff0c9" stroke-width=".8" stroke-linecap="round"/>`;
+<path d="M-4.400 -26.200C-5.600 -27.600 -4.800 -30 -3 -30L1.600 -28.600C2.400 -26.800 1.600 -24.400 -.4 -23.800C-2 -23.400 -3.400 -24.800 -4.400 -26.200Z" fill="#f3c878" ${OUTLINE}/>
+<path d="M-2.600 -26.400h.1M-.8 -25.200h.1" stroke="#c18a45" stroke-width="1" stroke-linecap="round"/>
+<path d="M-4.600 -29.400C-6.200 -31 -5.200 -33.800 -3 -33.600C-3.400 -36.200 -.4 -37.800 1.400 -36.200C3.600 -37.400 6.200 -35.600 5.600 -33.400C8.200 -33 8.800 -29.800 6.800 -28.600C6 -26.200 3.200 -26.200 2 -27.600C.6 -26.400 -1.400 -26.800 -2 -28.400C-3 -28 -4 -28.400 -4.600 -29.400Z" fill="#fffaf0" ${OUTLINE}/>
+<path d="M-4 -29.700C-2.800 -29.200 -2 -30 -1 -29.200C0 -28.200 1.400 -29 2.400 -28.600C4.200 -28.200 6.200 -29.200 7 -31C7.600 -29.800 6.800 -29 6.200 -28.800C5.600 -27 3.400 -26.800 2.200 -28.200C.8 -27.200 -1 -27.400 -1.600 -29C-2.600 -28.600 -3.400 -28.900 -4 -29.700Z" fill="#ecd9c4"/>
+<path d="M-.8 -34.600C-1.200 -37.200 1 -38.800 2.800 -37.800C4.600 -37 4.400 -34.400 2.800 -33.700C1.400 -33.100 -.4 -33.200 -.8 -34.600Z" fill="#dd3b46" ${OUTLINE}/>
+<path d="M.5 -35.700C.6 -36.500 1.200 -36.900 1.900 -36.800" fill="none" stroke="#ffb3b0" stroke-width=".8" stroke-linecap="round"/>`;
 
 export async function paintSpoon() {
   const spoon = await rasterize("Cindrake's spoon", spoonArt, COVERS, DENSE),
