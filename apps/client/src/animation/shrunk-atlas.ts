@@ -173,7 +173,21 @@ function drawFrom(
   Object.assign(frame.canvasData, cut);
 }
 
-const NOTHING: Cut = { x: 0, y: 0, width: 0, height: 0 };
+const ONE_PIXEL: Cut = { x: 0, y: 0, width: 1, height: 1 };
+
+let empty: HTMLCanvasElement | undefined;
+/**
+ * A source with nothing on it, for a cell its piece's first one draws. One
+ * pixel, not none: Phaser never draws an image made on a frame without a
+ * size, even once the frame has its own again (TextureCrop.setFrame).
+ */
+const nothingFrom = (atlas: DrawnSource): DrawnSource =>
+  Object.assign(Object.create(atlas), {
+    image: (empty ??= canvasOf(1, 1)),
+    width: 1,
+    height: 1,
+    resolution: 1,
+  });
 
 /** Draw the piece from a copy at `share` of its size, in its `edge` if any. */
 function drawCopy(own: Kept, share: number, edge?: FrameEdge) {
@@ -198,7 +212,8 @@ function drawCopy(own: Kept, share: number, edge?: FrameEdge) {
     y: first.at.y + box.y / full - pad / resolution,
   };
   drawFrom(first.frame, source, at, { x: 0, y: 0, width, height });
-  for (const cell of rest) drawFrom(cell.frame, source, cell.at, NOTHING);
+  for (const cell of rest)
+    drawFrom(cell.frame, nothingFrom(cell.source), cell.at, ONE_PIXEL);
 }
 
 /** The piece as the atlas has it, before anything here has drawn it. */

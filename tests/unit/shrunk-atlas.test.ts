@@ -142,11 +142,24 @@ describe("an atlas's frames drawn small", () => {
     expect([copy.width, copy.height]).toEqual([240, 100]);
     expect(drawnSize(frames.body)).toEqual([480, 200]);
     expect([frames.body.x, frames.body.y]).toEqual([0, 0]);
-    expect(drawnSize(frames.mouth), "drawn with the first").toEqual([0, 0]);
+    expect(pictureOf(frames.mouth), "drawn with the first").not.toBe(copy);
+    expect((pictureOf(frames.mouth) as FakeCanvas).drawn).toEqual([]);
 
     drawPieceAtShare(texture, piece, 1);
     for (const f of [frames.body, frames.mouth]) expect(f.source).toBe(source);
     expect(drawnSize(frames.mouth)).toEqual([80, 40]);
+  });
+
+  // Phaser never draws an image made on a frame without a size, even once the
+  // frame has one again (TextureCrop.setFrame): Cragmuff, small in one panel,
+  // stood in the next without its wool and half its crown (29 Dec 2026).
+  it("leaves a cell drawn with the first one a size", () => {
+    const { texture, frames } = atlas();
+    const piece = { name: "body", cells: [{ name: "mouth", dx: 400, dy: 60 }] };
+    drawPieceAtShare(texture, piece, 0.5);
+    const { width, height } = frames.mouth.canvasData;
+    for (const size of [...drawnSize(frames.mouth), width, height])
+      expect(size).toBeGreaterThan(0);
   });
 
   it("puts a cell that starts before the first one in its place", () => {
