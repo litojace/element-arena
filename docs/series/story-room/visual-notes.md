@@ -55,20 +55,22 @@ If only two of the big ones fit: 40 and 58. Shot 38, the five shadows, stays as 
 Already changed in the script; no line touched.
 
 1. **An error in physics, ours.** Straight from above a body hides its own mirror image, and we would see hats, not faces. The cold open and the eight arms are now
-   seen **from high in front, tilted**: Pyranda's face, its mirror image under its feet, the arms round both. Angle from Blender, about 45 to 60 degrees down.
+   seen **from high in front, tilted**: Pyranda's face, its mirror image under its feet, the arms round both. Our guess of 45 to 60 degrees was wrong too: Blender says 32.
 2. The race has **one direction, left to right,** in all three parts. Only Mossloth turns, and there the camera stands still.
 3. At the boat we lie under the ramp: the box flies over us. We see its bare underside, no number, no label.
 4. The knock: from low at Mossloth's end, the plank near and Pyranda's face beyond it in one picture. Nothing else moves.
 5. Very wide at night: the stars stand in the ice too, so the small fire hangs in the middle of a sky.
 
-## Orders for Blender
+## Measured in Blender
 
-| For          | What                                                  | Question                                                             |
-| ------------ | ----------------------------------------------------- | -------------------------------------------------------------------- |
-| Ep 1, 0:29.8 | Box on the sill, a flash behind it                    | How long and which way does the shadow fall?                         |
-| Ep 3, 40     | Coilemur seated, box in its lap, from above           | From which height are eyes, 7 or 8 and tail all still readable?      |
-| Ep 3, 55     | Glass cab from over the edge                          | How far down until the box's front can't be read?                    |
-| Ep 3, 58     | Palm on the floor, eye at floor height                | How big against Coilemur, and does the tank hide the rest?           |
-| Ep 4, 0:00   | Pyranda on clear ice with mirror image and eight arms | Which tilt shows face, mirror image and all eight arms above y 1248? |
-| Ep 4, 1:12   | Box from below, in the air                            | Which sides do we see?                                               |
-| Ep 4, 2:10   | Round window in the ice, from below                   | Four sleepers and the box: what is in sight?                         |
+Branch `claude/series-ep1-arms-1798453`, commit b31620337, `scripts/series/block-out/README.md`. Plain solids, some sizes and places guessed; no film picture yet.
+
+| For          | Answer                                                                                                 | What the council makes of it                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Ep 1, 0:29.8 | The shadow is 2.7 times as long as the box is high, falls toward us and a little left                  | As ordered                                                                                                                                |
+| Ep 3, 40     | 25 degrees down (20 to 30). On the floor the box is as high as Coilemur's chin: it can't be in its lap | **The box stands on the floor, both arms round it, chin on the lid.** Sadder than a lap, and it fits                                      |
+| Ep 3, 55     | The 7 reads until the cab has sunk by half to three quarters of a champion                             | Cut before that                                                                                                                           |
+| Ep 3, 58     | The tank stands on open legs and hides nothing below; an arm can't come round it                       | **Shadopus is under the tank, between its legs:** like the thing under the bed. The palm 0.4 from the camera, as wide as Coilemur is high |
+| Ep 4, 0:00   | 32 degrees down (25 to 38), all arms above y 1120; the two behind Pyranda spread to the sides          | In the script                                                                                                                             |
+| Ep 4, 1:12   | Over us only the bare underside, if it flies straight over                                             | In the script                                                                                                                             |
+| Ep 4, 2:10   | Window 1.4 champions wide, eye 2 deep: box and all four. The 7 is never seen from below                | In the script; Glacelle over a free stretch                                                                                               |

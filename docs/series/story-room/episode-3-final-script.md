@@ -174,8 +174,7 @@ the horizon. One whole second of nothing but rain.
 
 ## 1:35 · Five shadows (15 s)
 
-**CAMERA:** Pitch dark, steady rain, one warm light: the small flame at the tip of Pyranda's tail. Four friends huddle round it, the box in
-Coilemur's lap, Mossloth standing just behind _(no leaves on its back in this scene)_.
+**CAMERA:** Pitch dark, steady rain, one warm light: the small flame at the tip of Pyranda's tail. Four friends huddle round it, the box on the floor in both of Coilemur's arms, its chin on the lid, Mossloth standing just behind _(no leaves on its back in this scene)_.
 **THE CLUE (the wall alone, 1.5 s):** their shadows on the brick beside them. The four big ones **sway with the
 flame**. Each keeps its own outline: Voltkit's round ears and
 birthday hat, Pyranda's duck bill, Coilemur's tall ears, Mossloth's smooth leaf cap with one curled stem. The **fifth** stands apart, high up, with clear wall all
@@ -237,7 +236,7 @@ the box back to Voltkit, smiling with wet eyes.
 past the edge of the roof. Coilemur waves long after they are gone.
 **CLOSE-UP (0.8 s, it fills the frame):** **Clink.** A metal staff badge on the tip of the tail: **an eye and eight
 arms**. Music dead.
-**THE MENACE, nothing hurried:** Coilemur turns. Behind the water tank, purple-black ink creeps over the concrete
+**THE MENACE, nothing hurried:** Coilemur turns. From under the water tank, between its legs, purple-black ink creeps over the concrete
 (1.5 s). One pink eye opens. One long arm slides out, turns palm up, and **waits (1 s)**. Only drips.
 
 > **SHADOPUS (calm, very polite, very tired, only a little deep):** That's mine. And so is the box.
@@ -246,7 +245,7 @@ arms**. Music dead.
 
 > **COILEMUR:** A VISITOR!
 
-**ACTION:** The tail spins up. Behind the tank a big ring of keys starts to jingle toward it. The pink eye snaps wide;
+**ACTION:** The tail spins up. Under the tank a big ring of keys starts to jingle toward it. The pink eye snaps wide;
 the whole ink lump is dragged out after its keys, and all eight arms clamp round the vent pipe, much too thin to hide
 behind. The bolts creak. The pipe holds.
 

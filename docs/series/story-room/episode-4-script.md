@@ -40,8 +40,8 @@ something new on its head.
 
 ## 0:00 · Cold open (4 s)
 
-**CAMERA:** From high in front, tilted down on black ice, last blue light. Pyranda stands alone in the frame, small, its face to us. Under its feet, its reflection. (Not straight down: its body would hide the reflection.)
-**ACTION:** Pyranda slowly lifts **one** mitt. Below, under the ice, **eight arms** slowly open round it like a flower.
+**CAMERA:** From in front, tilted **32 degrees** down on black ice, last blue light. Pyranda stands alone in the frame, small, its face to us. Under its feet, its whole reflection, upside down. (Measured in Blender; straight down, its body would hide the reflection.)
+**ACTION:** Pyranda slowly lifts **one** mitt. Below, under the ice, **eight arms** slowly open round it like a flower, the two behind Pyranda well out to the sides, so that everybody can count eight.
 
 > **VOLTKIT (off screen, cheerful):** That's just your reflection!
 
@@ -73,7 +73,7 @@ They go. It goes. Only Pyranda is looking down.
 
 > **VOLTKIT (ahead, not turning round):** That's just your reflection!
 
-**ACTION:** The cold open's camera again, high and tilted. Pyranda lifts one mitt. Below, eight arms open. _(The cold open, now longer.)_ It
+**ACTION:** The cold open's camera again, at the same tilt. Pyranda lifts one mitt. Below, eight arms open. _(The cold open, now longer.)_ It
 puts the mitt down. One by one the arms close.
 
 > **PYRANDA (no voice left):** …My reflection has eight arms.
@@ -134,7 +134,7 @@ arms and away, spinning, into the fog. Everybody looks at the box. Everybody loo
 
 …and passes the box as well. _Pof:_ into the snowbank. The snowman now wears the birthday hat on top of its top hat; Voltkit comes out with the carrot on its own nose.
 
-**2, the boat.** The box slides up the tilted boat like a ramp and flies, right over us: we lie under the ramp and see its bare underside. Pyranda jumps, touches it with one mitt. Voltkit,
+**2, the boat.** The box slides up the tilted boat like a ramp and flies, right over us: we lie under the ramp and see only its bare underside, never the number. Pyranda jumps, touches it with one mitt. Voltkit,
 faster than before…
 
 > **VOLTKIT:** GOT it!
@@ -213,8 +213,7 @@ floats down on the other side of the box, near the fire but not too near. The he
 
 ## 2:10 · Nobody (17 s)
 
-**CAMERA:** Down through the clear window, into the black water, and turn: we look **up**. Far above, a small round hole of
-orange light, and in it the undersides of sleepers. All of them are asleep now: Glacelle hangs in the air like a balloon and has
+**CAMERA:** Down through the clear window, into the black water, and turn: we look **up**. Far above, a round window of orange light, one and a half champions wide, and in it the box's bare underside and four sleepers from below. All of them are asleep now: Glacelle hangs in the air like a balloon, over a free stretch of the window where nobody covers it, and has
 turned away with the wind. The flame burns low and red.
 **ACTION:** Between us and the light, slowly, from every side, **eight arms**. They stop. One pink eye opens and looks up
 through the window.
