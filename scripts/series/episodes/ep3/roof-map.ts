@@ -79,12 +79,15 @@ export const OPEN_FLOOR = {
 
 /** The little flame at the end of Pyranda's tail, in the dark. */
 export const FLAME = { x: 6.15, y: 0.85, up: 0.42 } as const;
-/** Who throws which shadow, by the flame, from the left. Mossloth stands. */
+/** Who throws which shadow, by the flame, from the left. Mossloth stands. They
+ *  are close to the bricks: further off, their shadows melt into one lump.
+ *  Only for the shot of the wall alone: from here Pyranda's own tail could not
+ *  reach the flame, so the huddle itself is staged closer round it. */
 export const HUDDLE = {
-  mossloth: { x: 5.3, y: -1.15 },
-  voltkit: { x: 5.9, y: -0.65 },
-  coilemur: { x: 6.5, y: -0.65 },
-  pyranda: { x: 7.1, y: -0.55 },
+  mossloth: { x: 5.17, y: -1.28 },
+  voltkit: { x: 5.96, y: -1.28 },
+  coilemur: { x: 6.74, y: -1.28 },
+  pyranda: { x: 7.52, y: -1.28 },
 } satisfies Record<string, Spot>;
 /** Never in the picture: only its shadow is. */
 export const FIFTH = { x: 4.4, y: -1.15, up: AIR_CONDITIONERS.house.tall };

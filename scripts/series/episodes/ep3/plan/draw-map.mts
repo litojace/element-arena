@@ -146,8 +146,8 @@ function theShadows() {
     2.6,
     -3.5,
     11,
-    1.7,
-    `<rect x="2.6" y="-3.5" width="8.4" height="5.2" fill="#4b4163"/>
+    2.5,
+    `<rect x="2.6" y="-3.5" width="8.4" height="6" fill="#4b4163"/>
 <rect x="${HOUSE.x0}" y="${-HOUSE.tall}" width="${HOUSE.x1 - HOUSE.x0}" height="${HOUSE.tall}" fill="#e2a08c"/>
 <g><clipPath id="wall"><rect x="${HOUSE.x0}" y="${-HOUSE.tall}" width="${HOUSE.x1 - HOUSE.x0}" height="${HOUSE.tall}"/></clipPath><g clip-path="url(#wall)">${unit}${heads.join("")}<ellipse cx="${pip.x}" cy="${-(pip.up + pip.top) / 2}" rx="${pip.wide / 2}" ry="${(pip.top - pip.up) / 2}" fill="#3a2230"/>${leaf(1)}${leaf(-1)}</g></g>
 ${text(pip.x + 0.1, -2.25, "the fifth", 0.2)}
