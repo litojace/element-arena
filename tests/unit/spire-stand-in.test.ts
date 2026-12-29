@@ -121,7 +121,7 @@ describe("a close-range stand-in fights beside its boss", () => {
   it("walks back into reach once the way is clear, and waits at an attack's edge until then", () => {
     const outside = { x: 600, y: 450 };
     expect(fightClose(outside, boss, 100, [], 400)).toEqual({ x: 1, y: 0 });
-    expect(fightClose({ x: 632, y: 450 }, boss, 100, slam, 400)).toEqual({
+    expect(fightClose({ x: 590, y: 450 }, boss, 100, slam, 400)).toEqual({
       x: 0,
       y: 0,
     });
