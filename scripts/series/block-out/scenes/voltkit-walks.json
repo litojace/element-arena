@@ -1,0 +1,41 @@
+{
+  "about": "Voltkit in the middle of a step",
+  "place": "room",
+  "camera": {
+    "middle": [0, 45],
+    "wide": 130
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "hips": [0, 0, 11.3],
+    "body": {
+      "bow": 2
+    },
+    "head": {
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "body": [-14, -3, -30]
+      },
+      "R": {
+        "body": [14, -3, -30]
+      }
+    },
+    "feet": {
+      "L": {
+        "sole": [-7.6, -3.5, 0]
+      },
+      "R": {
+        "sole": [7.6, -0.5, 0]
+      }
+    }
+  }
+}

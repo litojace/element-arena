@@ -1,0 +1,85 @@
+{
+  "about": "Episode 4, 0:04: the box on Voltkit's head as both spin once",
+  "eye": {
+    "to": [0, 0, 55],
+    "off": 700,
+    "above": 4,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 2
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#dfe8f0",
+      "mirror": 0.2
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-walks.json",
+      "at": [0, 0, 0],
+      "turn": 0
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 67]
+    }
+  ],
+  "tries": {
+    "0": {
+      "things": {
+        "voltkit": {
+          "turn": 0
+        },
+        "box": {
+          "turn": 0
+        }
+      }
+    },
+    "45": {
+      "things": {
+        "voltkit": {
+          "turn": 45
+        },
+        "box": {
+          "turn": 45
+        }
+      }
+    },
+    "90": {
+      "things": {
+        "voltkit": {
+          "turn": 90
+        },
+        "box": {
+          "turn": 90
+        }
+      }
+    },
+    "180": {
+      "things": {
+        "voltkit": {
+          "turn": 180
+        },
+        "box": {
+          "turn": 180
+        }
+      }
+    }
+  }
+}
