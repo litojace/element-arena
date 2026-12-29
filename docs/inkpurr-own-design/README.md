@@ -63,3 +63,23 @@ shows Inkpurr.
 - `pot-raid.mp4`: every attack, the last chapter and the defeat, the whole
   screen of an 844 × 390 phone.
 - `pot-mouths.webp`: its mouths with the long fangs it had and with the small ones now.
+
+## His shadow's side, and cells on a comic's canvas
+
+Pictures, before and after: [raid-shadow.webp](raid-shadow.webp).
+
+- **The raid's cast shadow** is one picture, painted once with the tail on its
+  left and turned to where the lantern throws it. When it falls toward us it
+  has to be mirrored, or the tail's shadow lies across from the tail.
+  `inkpurr/shadow-side.ts` picks the side from where his tail is out in each
+  view (`tailIn(view).way`), keeps it while he sways on the border, and fades
+  across in 0.2 s when it changes. A second image is drawn only in that fade.
+- **Cells on a 2D canvas** (`kit/canvas-cells.ts`, called by `pageTexture` for
+  every design): a comic's canvas shows a hairline where two cells of a piece
+  only meet, so there they lap further. By 0.3 of a page pixel, and not half
+  the rim or more: past the rim the next piece on the page begins, and a
+  thread of it shows beside the boss. The seven bosses in four facings, drawn
+  at 3 px a unit, against the raid's picture: 679 pixels let the background
+  through without it, none with it, and no visible stray.
+- **Left:** a faint colored line inside Crabalot's spade, at 3x. The raid's
+  picture has it too, fainter. The background does not show through it.
