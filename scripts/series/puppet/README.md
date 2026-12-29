@@ -65,6 +65,22 @@ A pose ending in `-drawn` is one of our drawings with its depth filled in, and
 one ending in `-asked` is what a script asks for; the test holds that these are
 refused and the worked-out ones (`-puppet`) stand.
 
+## Decided: episode 3's last picture
+
+Shadopus clings to the front of the water tank, its back to it, so that all eight
+arms and the whole face are seen: `poses/trial-tank-before-puppet.json`, drawn in
+`../renders/shadopus-tank.jpg`. Coilemur's tail drags it round to the front before
+the freeze. In rig units (a champion is 85 tall):
+
+- The tank is 32 across, and its arms are 1.5 long. By their length alone, 34 is
+  the widest that six of them still get past the edge of; only 32 is checked in
+  depth.
+- The back of its head rests on the tank's top and its feet hang, so the tank may
+  be any height that keeps them off the floor.
+- Four arms show at each side of its body. Six go round out of sight; the two
+  inner legs are too short to wrap and press on the tank's front.
+- Coilemur is not in that pose: the framing with it below is not tried.
+
 ## What it does not know
 
 Where a drawing's parts are in depth is what its notes say, not measured. The
