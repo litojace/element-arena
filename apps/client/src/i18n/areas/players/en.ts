@@ -141,7 +141,9 @@ export const players = {
 
   "players.name": "Name",
   "players.name.lockedFor": "You can change it again in {time}",
-  "players.name.every": "You can change it once every {days} days",
+  "players.name.every": "{coins} coins, once every {days} days",
+  "players.name.firstFree": "This change is free",
+  "players.name.free": "Free",
   "players.name.new": "New name",
   "players.name.change": "Change name",
   "players.name.yours": "Your name",

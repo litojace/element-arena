@@ -20,7 +20,6 @@ import {
 } from "../../../../packages/shared/src/index";
 import {
   rankColor,
-  NAME_CHANGE_DAYS,
   type NameStatus,
   type Progress,
   type Title,
@@ -29,7 +28,7 @@ import {
   playerLevel,
   type Journey,
 } from "../../../../packages/shared/src/journey";
-import { RIVAL } from "../../../../packages/shared/src/shop";
+import { RIVAL, type Economy } from "../../../../packages/shared/src/shop";
 import {
   RAID_BOSSES,
   RAID_BOSS_ORDER,
@@ -62,6 +61,7 @@ import { masteryName, type MasteryData } from "./mastery/mastery-parts";
 import { masteryTab } from "./mastery/mastery-tab";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
+import { nameRule } from "./name-change";
 import { seasonState } from "./journey-view";
 import { rankProgress, rankText } from "./ranks-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
@@ -108,6 +108,8 @@ export interface ProfileData extends NewMarks {
   stamps?: ChapterStamp[];
   /** When you can next change your name (null until loaded, or unknown). */
   nameStatus: NameStatus | null;
+  /** Your coins, for a name change's price (undefined until loaded). */
+  coins?: Pick<Economy, "balance" | "unlimitedCoins">;
   /** Players can delete their account here; administrators can't. */
   canDelete: boolean;
   /** Your match history (docs/match-history.md), when it can load. */
@@ -384,15 +386,15 @@ function saveAccount(view: ProfileView) {
   return `<form class="pf-save" data-profile-save><span class="pf-save-text"><b>${t("players.save.title")}</b><small class="ui-note">${t("players.save.note")}</small></span><span class="pf-save-row"><input name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="${t("players.save.email")}"><button type="submit" class="ui-btn is-s is-primary">${menuIcon("save")}<span>${t("players.save")}</span></button></span><small class="ui-note pf-save-status" role="status">${esc(view.saveStatus)}</small></form>`;
 }
 
-/** Your name: change it once every 14 days (the server keeps the count). */
+/** Your name: what a change costs and when the next one is (name-change.ts). */
 function nameRow(d: ProfileData, view: ProfileView) {
   const locked = nameLockedFor(d.nameStatus);
   const note = locked
     ? t("players.name.lockedFor", { time: countdownText(locked) })
-    : t("players.name.every", { days: NAME_CHANGE_DAYS });
+    : nameRule(d.nameStatus);
   // The form is always in the markup (hidden when closed), so opening it
   // changes attributes and focus and the typed text stay put.
-  const form = `<form class="pf-name-form" data-profile-name-form${view.renaming ? "" : " hidden"}><input name="name" maxlength="20" required autocomplete="nickname" spellcheck="false" aria-label="${t("players.name.new")}" value="${esc(d.name)}"${view.nameBusy ? " disabled" : ""}>${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.nameBusy, attrs: { "data-profile-name-cancel": true } })}<button type="submit" class="ui-btn is-s is-primary"${view.nameBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("save")}<span>${t("players.save")}</span></button></form>`;
+  const form = `<form class="pf-name-form" data-profile-name-form${view.renaming ? "" : " hidden"}><input name="name" maxlength="20" required autocomplete="nickname" spellcheck="false" aria-label="${t("players.name.new")}" value="${esc(d.name)}"${view.nameBusy ? " disabled" : ""}><div class="ui-actions pf-name-actions">${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.nameBusy, attrs: { "data-profile-name-cancel": true } })}<button type="submit" class="ui-btn is-s is-primary"${view.nameBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("save")}<span>${t("players.save")}</span></button></div></form>`;
   return `${section(t("players.name"), note, "pf-name-h")}<div class="pf-name" aria-labelledby="pf-name-h"><div class="pf-name-row"${view.renaming ? " hidden" : ""}><b class="pf-name-now">${esc(d.name)}</b><small class="ui-note pf-name-note" aria-hidden="true">${esc(note)}</small>${button(t("players.name.change"), { icon: "edit", size: "s", disabled: !!locked, attrs: { "data-profile-rename": true, title: locked ? note : undefined } })}</div>${form}<p class="ui-note pf-name-message" role="status">${esc(view.nameMessage)}</p></div>`;
 }
 

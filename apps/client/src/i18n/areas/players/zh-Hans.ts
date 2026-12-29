@@ -130,7 +130,9 @@ const lines: Lines<typeof players> = {
 
   "players.name": "名字",
   "players.name.lockedFor": "{time}后可以再改",
-  "players.name.every": "每 {days} 天可以改一次",
+  "players.name.every": "{coins} 金币，每 {days} 天一次",
+  "players.name.firstFree": "这次改名免费",
+  "players.name.free": "免费",
   "players.name.new": "新名字",
   "players.name.change": "改名",
   "players.name.yours": "你的名字",

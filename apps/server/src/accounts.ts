@@ -1129,7 +1129,10 @@ export function installAccountRoutes(
     }),
   );
   // Your name: when you can next change it, and the change itself
-  // (migration 066; the database owns the 14 days and the checks).
+  // (migration 066; the database owns the 14 days and the checks). An app
+  // that sends no price is a 1.x one: it shows none, so it pays none. Any
+  // other names the price it showed, and the database refuses one that isn't
+  // the price now (migration 20261230100000).
   app.get(
     "/api/account/name",
     route(false, async (_req, res, token) => {
@@ -1140,10 +1143,14 @@ export function installAccountRoutes(
   app.post(
     "/api/account/name",
     route(false, async (req, res, token, account) => {
-      const { name } = nameChangeSchema.parse(req.body);
-      const result = await provider.rpc(token, "arena_change_name", {
-        p_name: name,
-      });
+      const { name, price } = nameChangeSchema.parse(req.body);
+      const result =
+        price === undefined
+          ? await provider.rpc(token, "arena_change_name", { p_name: name })
+          : await provider.rpc(token, "arena_change_name_at", {
+              p_name: name,
+              p_price: price,
+            });
       // Your open games (a room, the Plaza) show the new name.
       onPlayerChanged(account.id);
       res.json(result);

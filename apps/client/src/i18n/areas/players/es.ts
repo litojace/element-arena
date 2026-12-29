@@ -134,7 +134,9 @@ const lines: Lines<typeof players> = {
 
   "players.name": "Nombre",
   "players.name.lockedFor": "Puedes cambiarlo de nuevo en {time}",
-  "players.name.every": "Puedes cambiarlo una vez cada {days} días",
+  "players.name.every": "{coins} monedas, una vez cada {days} días",
+  "players.name.firstFree": "Este cambio es gratis",
+  "players.name.free": "Gratis",
   "players.name.new": "Nuevo nombre",
   "players.name.change": "Cambiar nombre",
   "players.name.yours": "Tu nombre",

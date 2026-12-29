@@ -396,10 +396,11 @@ export function askConfirm(
     const scrim = wrap.firstElementChild as HTMLElement;
     const done = (answer: boolean) => {
       document.removeEventListener("keydown", onKey, true);
-      // The answer counts at once; the dialog then fades and sinks away.
+      // The answer counts at once; the dialog then fades and sinks away. It
+      // still takes taps until it is gone: a double tap's second one landed
+      // on whatever the button had covered (a tile behind it opened).
       scrim.removeAttribute("data-ui-confirm");
       scrim.dataset.uiLeaving = "";
-      scrim.style.pointerEvents = "none";
       scrim
         .querySelectorAll("[data-ui-confirm-ok], [data-ui-cancel]")
         .forEach((el) => {
@@ -426,7 +427,7 @@ export function askConfirm(
       } else if (event.key === "Tab") {
         // Keep focus inside the dialog.
         const stops = Array.from(
-          scrim.querySelectorAll<HTMLElement>("button, input"),
+          scrim.querySelectorAll<HTMLElement>("button:enabled, input"),
         );
         const i = stops.indexOf(document.activeElement as HTMLElement);
         const next = event.shiftKey ? i - 1 : i + 1;
@@ -435,6 +436,7 @@ export function askConfirm(
       }
     };
     scrim.addEventListener("click", (event) => {
+      if ("uiLeaving" in scrim.dataset) return;
       const t = event.target as Element;
       if (t === scrim || t.closest("[data-ui-cancel]")) done(false);
       else if (t.closest("[data-ui-confirm-ok]")) done(true);
@@ -446,6 +448,10 @@ export function askConfirm(
     const modal = scrim.querySelector(".ui-modal");
     if (modal)
       enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-    scrim.querySelector<HTMLElement>("[data-ui-confirm-ok]")?.focus();
+    scrim
+      .querySelector<HTMLElement>(
+        o.blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
+      )
+      ?.focus();
   });
 }

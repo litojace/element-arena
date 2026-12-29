@@ -391,8 +391,17 @@ describe("your name", () => {
     );
   });
   it("shows Change name, or when you can next", () => {
-    const open = html();
-    expect(open).toContain("You can change it once every 14 days");
+    // What it costs, once known: nothing the first time, then coins.
+    expect(html()).not.toMatch(/once every|change is free/);
+    const last = (changedAt: string | null) =>
+      html(
+        data({ nameStatus: { changedAt, nextAt: null, now: "", days: 14 } }),
+      );
+    const open = last(null);
+    expect(open).toContain("This change is free");
+    expect(last("2026-11-06T12:00:00Z")).toContain(
+      "1,000 coins, once every 14 days",
+    );
     expect(open).toMatch(
       /<button type="button" class="ui-btn is-s" data-profile-rename>/,
     );

@@ -173,12 +173,13 @@
   min-width: var(--act-w);
 }
 .pf-name-form {
-  grid-template-columns: minmax(0, 1fr) var(--act-s) var(--act-s);
+  grid-template-columns: minmax(0, 1fr) auto;
   border-color: color-mix(in srgb, var(--ui-accent) 40%, transparent);
 }
-.pf-name-form > .ui-btn {
-  width: 100%;
-  min-width: 0;
+/* Cancel and Save take the wider label's width ("GUARDAR", "キャンセル"
+   spilled past a fixed one). */
+.pf-name-form > .pf-name-actions {
+  grid-auto-columns: minmax(var(--act-s), 1fr);
 }
 :is(.pf-name-row, .pf-name-form)[hidden] {
   display: none;
@@ -815,6 +816,10 @@
     white-space: normal;
     text-wrap: balance;
     line-height: 1.2;
+  }
+  /* The name typed keeps its room: Cancel and Save go without icons. */
+  .pf-name-actions > .ui-btn > svg {
+    display: none;
   }
 }
 /* Raid trophies on phones: a boss's name reads in full. Four tiles to a

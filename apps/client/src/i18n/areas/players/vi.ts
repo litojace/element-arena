@@ -133,7 +133,9 @@ const lines: Lines<typeof players> = {
 
   "players.name": "Tên",
   "players.name.lockedFor": "Bạn đổi lại được sau {time}",
-  "players.name.every": "Mỗi {days} ngày được đổi tên một lần",
+  "players.name.every": "{coins} xu, {days} ngày một lần",
+  "players.name.firstFree": "Lần đổi này miễn phí",
+  "players.name.free": "Miễn phí",
   "players.name.new": "Tên mới",
   "players.name.change": "Đổi tên",
   "players.name.yours": "Tên của bạn",

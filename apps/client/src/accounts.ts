@@ -100,7 +100,9 @@ import {
   friendsBoardSchema,
   recentPlayersSchema,
   matchHistorySchema,
+  nameChangedSchema,
   nameStatusSchema,
+  type NameChange,
   type RecentPlayer,
   progressSchema,
   friendsSchema,
@@ -2604,6 +2606,7 @@ export class AccountUI {
             spireFloor: this.spireProgress?.highestFloor,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
+            coins: this.economy,
             fresh: this.hooks.newItems?.ids(),
           };
         },
@@ -2625,14 +2628,27 @@ export class AccountUI {
           // The account (and the HUD's nameplate) from the server.
           await this.refresh();
         },
-        rename: async (name) => {
+        nameTerms: () => this.loadNameTerms(accountId),
+        rename: async (name, price) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
-          // The database cleans the name and owns the 14 days.
-          const status = nameStatusSchema.parse(
-            await this.api("/api/account/name", { name }),
+          // The database cleans the name, owns the 14 days and takes the
+          // price shown. Refused, what the card shows may be old (changed on
+          // another device): load it again.
+          const order: NameChange = { name, price };
+          const { balance, ...status } = nameChangedSchema.parse(
+            await this.api("/api/account/name", order).catch(
+              (error: unknown) => {
+                void this.loadNameTerms(accountId);
+                throw error;
+              },
+            ),
           );
           this.profileData = { ...this.profileData, nameStatus: status };
+          // The coins in the top bar fall at once.
+          if (this.economy && balance !== undefined)
+            this.economy = { ...this.economy, balance };
+          this.renderNav();
           // The account (the HUD, the card) from the server.
           await this.refresh();
           return this.account?.displayName ?? name;
@@ -2708,6 +2724,12 @@ export class AccountUI {
       this.profileData = { ...this.profileData, stamps };
       if (stamps.length) this.profileScreen?.refresh();
     });
+    await this.loadProfile(accountId);
+  }
+  /** What a name change costs and the coins there are for it. */
+  private async loadNameTerms(accountId: string) {
+    // The coins first: asking for them forgets the copies the card reads.
+    await this.loadEconomy();
     await this.loadProfile(accountId);
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */

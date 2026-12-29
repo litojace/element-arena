@@ -131,7 +131,9 @@ const lines: Lines<typeof players> = {
 
   "players.name": "이름",
   "players.name.lockedFor": "{time} 후에 다시 바꿀 수 있어요",
-  "players.name.every": "{days}일에 한 번 바꿀 수 있어요",
+  "players.name.every": "{coins}코인, {days}일에 한 번",
+  "players.name.firstFree": "이번 변경은 무료예요",
+  "players.name.free": "무료",
   "players.name.new": "새 이름",
   "players.name.change": "이름 변경",
   "players.name.yours": "내 이름",

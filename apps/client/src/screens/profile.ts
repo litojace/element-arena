@@ -11,14 +11,11 @@ import {
 } from "./profile-view";
 import { friendAvatarLocked } from "./avatar-picker";
 import { AVATAR_BY_ID } from "../../../../packages/shared/src/avatars";
-import { esc } from "../ui/components";
 import { sharePlayerCard } from "./profile-card";
 import { historyController, type HistoryQuery } from "./match-history";
 import type { MatchHistory } from "../../../../packages/shared/src/accounts";
-import {
-  checkName,
-  NAME_CHANGE_DAYS,
-} from "../../../../packages/shared/src/accounts";
+import { checkName } from "../../../../packages/shared/src/accounts";
+import { nameBill, nameConfirm } from "./name-change";
 import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
 import { showRoad } from "./mastery/mastery-tab";
@@ -44,8 +41,11 @@ export interface ProfileHooks {
   looked?(titleId: string): void;
   /** Wear a title ("" for none); resolves once data() shows it. */
   equip(titleId: string): Promise<void>;
-  /** Change your name; resolves with the name the server kept. */
-  rename(name: string): Promise<string>;
+  /** Change your name for the price shown (0: free); resolves with the
+   * name the server kept. */
+  rename(name: string, price: number): Promise<string>;
+  /** Load what a name change costs and your coins, when they aren't here. */
+  nameTerms(): Promise<void>;
   /** A guest adds an email; resolves with what to say. */
   save(email: string): Promise<string>;
   /** Delete the account for good; resolves once it's gone (signed out). */
@@ -194,7 +194,20 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       focusForTyping(input, { selectAll: true });
     } else focusOn("[data-profile-rename]");
   }
-  /** Check the name, ask once more (the next change is 14 days away), send. */
+  /** What changing it costs you now, asking the server if it isn't known. */
+  async function currentNameBill() {
+    const known = nameBill(hooks.data());
+    if (known) return known;
+    view.nameBusy = true;
+    render();
+    await hooks.nameTerms().catch(() => {});
+    view.nameBusy = false;
+    const bill = nameBill(hooks.data());
+    if (!bill) view.nameMessage = t("players.failed");
+    render();
+    return bill;
+  }
+  /** Check the name, show what it costs and ask once more, then send. */
   async function rename(raw: string) {
     if (view.nameBusy) return;
     const current = hooks.data().name;
@@ -204,26 +217,15 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       render();
       return;
     }
-    const sure = await askConfirm({
-      kicker: t("players.name.yours"),
-      title: t("players.name.ask"),
-      lines: [
-        [t("players.name.now"), esc(current)],
-        [t("players.name.newShort"), `<b>${esc(name)}</b>`],
-      ],
-      total: [
-        t("players.name.next"),
-        t("players.name.inDays", { days: NAME_CHANGE_DAYS }),
-      ],
-      confirm: t("players.name.change"),
-      confirmIcon: "edit",
-    });
+    const bill = await currentNameBill();
+    if (!bill || closed) return;
+    const sure = await askConfirm(nameConfirm(current, name, bill));
     if (!sure || closed) return;
     view.nameBusy = true;
     view.nameMessage = "";
     render();
     try {
-      const kept = await hooks.rename(name);
+      const kept = await hooks.rename(name, bill.price);
       view.renaming = false;
       view.nameMessage = t("players.name.changed", { name: kept });
     } catch (error) {

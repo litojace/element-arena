@@ -154,6 +154,18 @@ nên tỷ lệ này là bình thường. Toàn bộ danh mục (324 skin + 30 m�
 giá niêm yết) là **1.058.760 xu**, khoảng 890 ngày của người chơi chăm nhất:
 "chỗ tiêu xu" chưa thể cạn.
 
+### 3.4 Đổi tên (từ bản 2.0, thêm 29/12)
+
+Lần đổi tên đầu miễn phí, mỗi lần sau 1.000 xu, tối đa 14 ngày một lần (chủ
+game, 29/12: để không đổi tên tùy hứng). Lý do trong sổ xu: `name`.
+
+- Chỉ tính đấu với người, theo [pvp-rewards.md](pvp-rewards.md): thắng 20, thua
+  10, trung bình 15 xu một trận khoảng 3 phút, nên 1.000 xu ≈ 67 trận, khoảng
+  3 giờ 20 phút.
+- Bằng 1/6 giá một skin Legendary (6.000 xu).
+- Đổi đều mỗi 14 ngày cũng chỉ rút khoảng 71 xu/ngày: đây là cái phanh, không
+  phải chỗ tiêu xu chính.
+
 ## 4. Mô hình: bao nhiêu ngày cho một món?
 
 Ba kiểu người chơi, **mỗi ngày có chơi**, không tính thưởng một lần (Spire,

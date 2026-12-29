@@ -556,7 +556,7 @@ for (const size of SIZES)
           .evaluate((e) => e.getBoundingClientRect().height),
       ).toBe(rowHeight);
       expect(
-        await sizes(page, ".pf-name-form > .ui-btn"),
+        await sizes(page, ".pf-name-actions > .ui-btn"),
         "name buttons",
       ).toHaveLength(1);
       await centred(page, "[data-profile-name-cancel]", "Cancel");
@@ -688,6 +688,7 @@ test("the profile with reduced motion and Low graphics", async ({
   }
 });
 
+// What it costs, in every state and language: name-change.spec.ts.
 test("change your name: checked, confirmed, then locked for 14 days", async ({
   browser,
 }) => {
@@ -702,7 +703,7 @@ test("change your name: checked, confirmed, then locked for 14 days", async ({
     await expect(rename).toBeEnabled();
     await expect(
       panel.locator(".pf-section", { hasText: "Name" }),
-    ).toContainText("You can change it once every 14 days");
+    ).toContainText("This change is free");
     // Checked here first: nothing is sent for a bad name or the same one.
     await rename.click();
     const input = panel.locator("[data-profile-name-form] input");

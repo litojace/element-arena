@@ -616,8 +616,13 @@
 
 /* ── A dialog's ledger (confirmModal, ui/components.ts; audit C34, C35) ── */
 /* The total's rule runs across both columns: drawn on each cell, it broke
-   in two at the 12 px gap between them ("After" on a purchase). */
+   in two at the 12 px gap between them ("After" on a purchase). The label
+   fills its row, its words in the middle: centred itself, it was shorter
+   than the amount beside it and its half of the rule sat 3 px lower. */
 :root[data-ui="poster"] .ui-ledger dt.is-total {
+  align-self: stretch;
+  display: grid;
+  align-items: center;
   margin-right: -12px;
   padding-right: 12px;
 }

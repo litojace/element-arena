@@ -198,6 +198,12 @@ Run [065_ratings_safe_updates.sql](../supabase/migrations/065_ratings_safe_updat
 
 Run [066_display_name_changes.sql](../supabase/migrations/066_display_name_changes.sql) after 065. Players get _Change name_ on their player card: the first change at any time, then once every 14 days on the database's clock. It adds `arena_profiles.name_changed_at` and two functions (`arena_name_status`, `arena_change_name`); an admin's rename (Admin → Players) doesn't count against the 14 days.
 
+[20261230100000_name_change_price.sql](../supabase/migrations/20261230100000_name_change_price.sql) adds the price of version 2.0: the first change is free, each later one costs 1,000 coins (`NAME_CHANGE_COINS` in `packages/shared/src/accounts.ts`, held to `arena_name_price` by `tests/integration/name-change-price.test.ts`).
+
+- **`arena_change_name_at(name, price)`** is what 2.0 calls, with the price its sheet showed. It locks the profile, refuses if that isn't the price now, then changes the name and takes the coins in one transaction (ledger reason `name`, coins earned in the game first, like a Shop purchase). A refused name, too few coins or a change too early costs nothing. Administrators pay nothing; theirs go in the audit log.
+- **`arena_change_name(name)`** stays as it was for apps 1.x, which show no price: they are never charged. The server picks by whether the request carries a price (`apps/server/src/accounts.ts`).
+- **A name taken away** (by the filter or an admin) clears `name_changed_at`, through a trigger on `arena_profiles`, so the player's next change is free and at once.
+
 ### The Farm, the Bistro and Gold Leaves (removed)
 
 The Elemental Farm ([037](../supabase/migrations/037_farm.sql) and the `*farm*` migrations after it), the Element Bistro ([068](../supabase/migrations/068_bistro.sql) and the `*bistro*` migrations after it) and Gold Leaves ([036](../supabase/migrations/036_gold_leaves.sql)) were removed in Nov 2026. Their migrations still run in name order on a new database, then [20261119190000_remove_farm_bistro_leaves.sql](../supabase/migrations/20261119190000_remove_farm_bistro_leaves.sql) drops their tables and functions. It first turns every Gold Leaf balance into shop coins once, at the old rate (`floor(balance × 5 / 100)`, coin ledger reason `leaf-retire`); Bistro coins are deleted with the Bistro, without conversion. Earned farm titles stay with their owners.
