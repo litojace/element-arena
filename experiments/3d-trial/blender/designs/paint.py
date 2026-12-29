@@ -57,12 +57,12 @@ class Coat:
             c = self.ear(c, P, N, s)
         return c
 
-    def lock(self, name, P, N):
-        """A lock that stands off the coat: the coat's own colours, combed lines along it; brows are the stripe's."""
+    def lock(self, name, P, N, loc):
+        """A lock that stands off the coat: the coat's own colours, combed lines along it, cream at the tip; brows are the stripe's."""
         if name.startswith("brow"):
             return self.mark * 0.72 * np.ones_like(P)
-        c = self.cream(P, N) if name.startswith("tuftCream") else self.fur(P, N)
-        return c * (1 + 0.16 * (noise(P, (70, 40, 12), 2) - 0.5))[:, None]
+        c = self.fur(P, N) * (1 + 0.16 * (noise(P, (70, 40, 12), 2) - 0.5))[:, None]
+        return mix(c, self.cream(P, N), 0.75 * step(0.55, 0.95, loc[:, 0]))
 
     def _cheek(self, s):
         from kit import wear
@@ -81,7 +81,8 @@ class Coat:
     def ear(self, c, P, N, s):
         r, near = self.bowl(P, N, s)
         inner = ramp(np.clip(r, 0, 1), [(0, CYAN), (0.3, mix(CYAN, self.cream_, 0.12)), (0.72, mix(self.cream_, CYAN, 0.08)), (1, self.cream_)])
-        return mix(c, inner, step(0.99, 0.94, r) * near)
+        own = step(-0.004, 0.012, self.sh.skull(P))  # the ear, not the head it grows from
+        return mix(c, inner, step(0.99, 0.94, r) * near * own)
 
     def body(self, P, N):
         c, (x, y, z), soft = self.fur(P, N), P.T, self.edge
@@ -213,13 +214,13 @@ def paint(canvas, sh):
             c = coat.settle(coat.head(P, N), open_ * (0.75 + 0.25 * under))
             for s in (1, -1):
                 r, near = coat.bowl(P, N, s)
-                glow += step(0.85, 0.0, r) * near * 0.6
+                glow += step(1.0, 0.25, r) * near * 0.6  # wide enough to lift the shade the rim throws in
         elif name == "body":
             # The head and scarf keep the light off the chest and shoulders.
             clear = np.clip(step(0.54, 0.34, P[:, 2]) + step(0.24, 0.4, np.hypot(P[:, 0], P[:, 1])), 0, 1)
             c = coat.settle(coat.body(P, N), open_ * (0.55 + 0.45 * clear))
         elif name.startswith(("tuft", "brow")):
-            c = coat.lock(name, P, N)
+            c = coat.lock(name, P, N, loc)
         else:
             c, glow = worn(sh, name, part, P, N, loc)
         canvas.color[m] = c

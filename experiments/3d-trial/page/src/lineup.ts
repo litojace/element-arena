@@ -1,5 +1,5 @@
 // The four Voltkits to choose from, side by side on Lily Marsh in the game's own
-// light and lens: window.lineup(width, height, nearer) draws one still and says
+// light and lens: window.lineup(width, height, nearer, lower) draws one still and says
 // where each one's feet are on it.
 import * as THREE from "three";
 import { View } from "./camera";
@@ -10,7 +10,7 @@ import { LEVELS } from "./render/quality";
 import { lilyMarsh } from "./world/marsh";
 
 const APART = 1.62;
-const MIDDLE = new THREE.Vector3(0, 0, 0.6);
+const MIDDLE = new THREE.Vector3(1.4, 0, 1.75) /* open grass, clear of pond, path and dummies */;
 
 const canvas = document.querySelector("canvas")!;
 const gl = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
@@ -30,11 +30,13 @@ marsh.light.sharpness(LEVELS.High.shadow);
 marsh.light.follow(MIDDLE);
 
 Object.assign(window, {
-  /** nearer: how many times nearer than in play the camera stands. */
-  lineup(width: number, height: number, nearer: number) {
+  /** nearer: how many times larger than in play; lower: degrees the camera comes down. */
+  lineup(width: number, height: number, nearer: number, lower: number) {
     const view = new View();
     view.size(width, height);
-    view.zoom(1 / nearer);
+    view.camera.zoom = nearer;
+    view.camera.updateProjectionMatrix();
+    view.turn(0, (-lower * Math.PI) / 180);
     view.snap(MIDDLE);
     view.update(0, MIDDLE, new THREE.Vector3());
     pipe.size(width, height, 1, LEVELS.High.samples);

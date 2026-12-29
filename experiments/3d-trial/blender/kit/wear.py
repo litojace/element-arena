@@ -86,6 +86,12 @@ def cloth(name, at, rows, cols, thick=0.007):
 
 def rod(name, line, r):
     """A thin tapering rod along a line, such as a finger of a wing."""
+    t = [i / (len(line) - 1) for i in range(len(line))]
+    return sweep(name, line, [r * (1 - 0.6 * t) * (1 if t < 1 else 0.15) for t in t], 6)
+
+
+def sweep(name, line, radii, seg):
+    """A round thing along a line, as thick at each of its points as radii says."""
     V, loc = [], []
     for i, p in enumerate(line):
         d = line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]
@@ -93,12 +99,11 @@ def rod(name, line, r):
         x = np.cross(d, vec(0.2, 1, 0.1))
         x /= np.linalg.norm(x)
         y, t = np.cross(d, x), i / (len(line) - 1)
-        k = r * (1 - 0.6 * t) * (1 if t < 1 else 0.15)
-        for a in np.linspace(0, 2 * np.pi, 6, endpoint=False):
-            V.append(p + (x * np.cos(a) + y * np.sin(a)) * k)
+        for a in np.linspace(0, 2 * np.pi, seg, endpoint=False):
+            V.append(p + (x * np.cos(a) + y * np.sin(a)) * radii[i])
             loc.append((t, a, 0))
-    p = mesh.grid(name, np.array(V), len(line), 6, wrap_v=True, loc=np.array(loc))
-    mid = np.repeat(np.array(line), 6, axis=0)
+    p = mesh.grid(name, np.array(V), len(line), seg, wrap_v=True, loc=np.array(loc))
+    mid = np.repeat(np.array(line), seg, axis=0)
     p.F = mesh._facing(p.V, p.F, p.V - mid + 1e-6)
     p.N = mesh.smooth_normals(p.V, p.F)
     return p

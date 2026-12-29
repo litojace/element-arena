@@ -2,6 +2,7 @@
 // HERO=a for version A.
 //   node tools/stills.mjs <out.png> <size> <view:clip:time[:eyes:mouth[:zoom:y]]> ...
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(
@@ -41,6 +42,12 @@ export async function serve() {
     close: () => s.close(),
   };
 }
+
+export const uri = (f) =>
+  `data:image/png;base64,${readFileSync(f).toString("base64")}`;
+/** The 2D drawing from one side: down, left, right or up. */
+export const flat = (v) =>
+  uri(new URL(`../reference/2d-${v}.png`, import.meta.url));
 
 export const launch = () =>
   chromium.launch({

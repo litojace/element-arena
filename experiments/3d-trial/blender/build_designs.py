@@ -30,7 +30,7 @@ def main():
     form = repr([v for k, v in vars(sh.d).items() if k != "fur"]) + repr((sh.d.fur.cheeks, sh.d.fur.tuft, sh.d.fur.brows, finish.CLOSE))
 
     def make():
-        parts = sh.sculpted() + coat.sculpted(sh) + gear.parts(sh)
+        parts = sh.sculpted() + coat.locks(sh) + gear.parts(sh)
         model = mesh.assemble("voltkit", parts, scales=finish.CLOSE)
         for p in model.parts:
             p.shape = p.shape and p.name  # a function cannot be kept
@@ -38,7 +38,7 @@ def main():
 
     model, fresh = keep.kept(Path(OUT + ".sculpt.pickle"), src, form, make)
     for p in model.parts:
-        p.shape = {"head": sh.smooth_head, "body": sh.body, **coat.locks(sh)}.get(p.shape)
+        p.shape = {"head": sh.smooth_head, "body": sh.body}.get(p.shape)
     skin = model.pid == next(i for i, p in enumerate(model.parts) if p.name == "head")
     model.N[skin] = sdf.normals(sh.smooth_head, model.V[skin], 4e-3)
     said(f"sculpted, {sum(len(f) - 2 for f in model.F)} triangles")

@@ -1,17 +1,13 @@
 // The design sheet: the 2D drawing, version A and version B beside each other.
 //   node tools/sheet.mjs <out.png> [action.png]
 // Needs reference/2d-*.png (tools/reference-2d.ts) and both versions built.
-import { readFileSync } from "node:fs";
-import { launch, serve } from "./stills.mjs";
+import { flat, launch, serve, uri } from "./stills.mjs";
 
 const [, , out, action] = process.argv;
 const VIEWS = ["front", "quarter", "left", "back"];
 const NAMES = ["FRONT", "THREE-QUARTER", "SIDE", "BACK"];
 const web = await serve(),
   browser = await launch();
-const uri = (f) =>
-  `data:image/png;base64,${readFileSync(f).toString("base64")}`;
-const flat = (v) => uri(new URL(`../reference/2d-${v}.png`, import.meta.url));
 
 /** The studio's stills of one version, four views at rest in its idle. */
 async function row(hero) {

@@ -36,8 +36,17 @@ class Shape:
         d = self.skull(P)
         for s in (1, -1):
             d = sdf.join(d, sdf.superellipsoid(P, vec(h.cheek[0] * s, *h.cheek[1:3]), vec(*h.cheek[3:])), 0.12)
+        d = self._cheeks(P, d)
         z, *r = h.muzzle
         return sdf.join(d, sdf.superellipsoid(P, vec(0, -h.deep * 0.9, z), vec(*r)), 0.13)
+
+    def _cheeks(self, P, d):
+        """A soft point on each cheek, sweeping out and back, broad where it leaves the face."""
+        w, k, z = self.d.head.wide, self.d.fur.cheeks, 0.765
+        for s in (1, -1) if k else ():
+            line = np.array([(w * 0.72, -0.1, z + 0.02), (w * 0.95, -0.03, z), (w + 0.05 * k, 0.02, z - 0.018), (w + 0.1 * k, 0.06, z - 0.03)])
+            d = sdf.join(d, sdf.tube(P, line * vec(s, 1, 1), np.array([0.13, 0.085, 0.045, 0.01]) * k, 0.04), 0.09)
+        return d
 
     def _socket(self, s):
         """An eye's own axes: (middle, right, up, out)."""
@@ -114,6 +123,6 @@ class Shape:
 
     def sculpted(self):
         return [
-            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), 7600, 0.0095, mirror=True),
+            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), 7600 if not self.d.fur.cheeks else 9000, 0.0095, mirror=True),
             mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), 4200, 0.0095),
         ]

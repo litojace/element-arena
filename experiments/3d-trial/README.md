@@ -22,6 +22,7 @@ Pillow), run inside `blender/`:
 python build_voltkit.py voltkit_b   # out/voltkit_b.{glb,webp}, version B, about 35 s
 python build_voltkit.py voltkit     # out/voltkit.{glb,webp}, version A, about 30 s
 python -m voltkit_b.check           # measures B's limbs and feet in every clip
+python build_designs.py mochi        # out/design_mochi.{glb,webp}; anime, plush, pilot too, about 40 s each
 python build_marsh.py 2048          # out/marsh.{glb,webp}, about 35 s
 python -m marsh.ground 2048         # out/ground.webp, out/land.bin, about 20 s
 ```
@@ -39,12 +40,31 @@ and hocks, a real muzzle, and anime eyes and light. The page shows B, or A with
 (`node tools/sheet.mjs`). B plays A's clips through its own arms and legs; only
 its stride is its own (`blender/voltkit_b/clips.py`).
 
+## Four Voltkits to choose from
+
+The owner found B too much like a real animal, and wants short, round ones that
+start from the 2D drawing. `blender/designs/table.py` holds all four as numbers
+(1 Mochi, 2 Anime, 3 Plush, 4 Little pilot); one set of modules sculpts, dresses
+and paints them. They stand still, with no bones or clips until one is chosen,
+and the page doesn't show them. The pictures:
+
+```bash
+npx tsx tools/face-atlas-designs.ts            # their eyes and mouths
+node tools/sheet-designs.mjs sheet.png         # out/voltkit-designs-sheet.jpg
+node tools/lineup.mjs marsh.png                # out/voltkit-designs-marsh.jpg
+node tools/gaze-check.mjs a                    # his face stays level in play (a or b)
+```
+
+Plush's fur and Little pilot's tail are shells of real hair
+(`page/src/render/velvet.ts`); no phone has been measured with them yet.
+
 ## What is where
 
 | Folder                           | Job                                                               |
 | -------------------------------- | ----------------------------------------------------------------- |
 | `blender/kit/`                   | sculpting (distance fields), meshes and UVs, painting, export     |
 | `blender/voltkit/`, `voltkit_b/` | each version's shape, paint, bones and clips                      |
+| `blender/designs/`               | the four short, round Voltkits, as one table and its modules      |
 | `blender/marsh/`                 | the court's pieces, and the ground                                |
 | `page/src/hero/`                 | playing his clips, face, and the lag of ears, scarf, wings, tail  |
 | `page/src/world/`                | terrain, grass, water, plants, light; `layout.json` places it all |

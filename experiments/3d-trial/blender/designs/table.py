@@ -128,7 +128,7 @@ ANIME = Design(
     "anime",
     head=Head(wide=0.49, deep=0.455, up=0.445, down=0.385, power=2.0, cheek=(0.23, -0.18, 0.755, 0.18, 0.21, 0.15), muzzle=(0.715, 0.14, 0.085, 0.095), nose=0.782, nose_size=0.72, mouth=(0.0, 0.685, 0.088, 0.088), dent=0.014),
     eye=Eye(x=0.222, z=0.872, wide=0.152, tall=0.17, bulge=0.05),
-    ear=Ear(at=(0.42, 0.03, 1.285), size=(0.215, 0.085, 0.235), turn=20, dish=0.8, light=0.6),
+    ear=Ear(at=(0.42, 0.03, 1.285), size=(0.215, 0.1, 0.235), turn=20, dish=0.8, light=0.6),
     goggles=Goggles(size=0.86, z=1.2, x=0.165, pad=0.014, strap=0.036),
     scarf=Scarf(turns=((0.462, 0.05, 0.054),)),
     wings="ribbed",
