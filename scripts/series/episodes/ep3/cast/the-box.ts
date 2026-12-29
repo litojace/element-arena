@@ -12,11 +12,10 @@ import type { KnockedPlank } from "../../../props/box-knocked-plank";
 import { drawBoxFrom } from "../../../props/box-picture";
 import { BOX as DRAWN } from "../../../props/box-size";
 import type { BoxView } from "../../../props/box-view";
-import { onCrown } from "../../../props/on-crown";
+import { HEAD_TURNS, onCrown, RIDES } from "../../../props/on-crown";
 import { CM } from "../../ep2/kitchen/surfaces";
 import { BOX } from "../../ep2/kitchen-map";
 
-type Facing = "down" | "up" | "left" | "right";
 /** How it is seen, where a shot has it otherwise than below. */
 interface Seen {
   view?: Partial<BoxView>;
@@ -48,12 +47,6 @@ export const BOX_SHADOW = [84, 74] as const;
 const FRONT_IS_LOWER = 4;
 /** The roof's camera, from the box: nearly level with it, and far. */
 const CAMERA: Partial<BoxView> = { above: 3.5, far: 2200 };
-/** It looks where the head under it looks. */
-const TURNS_WITH: Record<Facing, number> = {
-  ...{ down: 0, up: 180, left: 30, right: -30 },
-};
-/** So much of its head's own tilt the box on it goes along with. */
-const RIDES = 0.5;
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** In its own units, about the middle of its foot's near edge. */
@@ -81,7 +74,7 @@ export function putOnCrown(
   c.translate(at.x, at.y);
   c.rotate(roll);
   c.scale(size, size);
-  drawTheBox(c, box, TURNS_WITH[figures.facing(p.id)], held, roll);
+  drawTheBox(c, box, HEAD_TURNS[figures.facing(p.id)], held, roll);
   c.restore();
 }
 export const drawsHeldBox =
