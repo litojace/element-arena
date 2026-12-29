@@ -7,7 +7,7 @@
  * What each does in the fight: apps/server/src/spire-rares.ts, with the
  * numbers from here. Only an app that says it knows them is dealt one.
  */
-import type { SpireBlessing, SpireBlessingId } from "./spire.js";
+import type { SpireBlessing, SpireBlessingId, SpireCommonId } from "./spire.js";
 
 /** Which rares a build knows, sent as it connects (client-caps.ts). */
 export const SPIRE_RARES_VERSION = 1;
@@ -95,7 +95,7 @@ export type SpirePairId = "livewire" | "feast" | "encore";
 export interface SpirePair {
   id: SpirePairId;
   /** The ordinary half, and the rare one. */
-  common: SpireBlessingId;
+  common: SpireCommonId;
   rare: SpireRareId;
   name: string;
   text: string;
@@ -122,19 +122,21 @@ export const SPIRE_PAIRS: readonly SpirePair[] = [
     common: "leech",
     rare: "overflow",
     name: "All You Can Eat",
-    text: "Your lifesteal fills your shield too, and the shield holds more.",
+    text: "Lifesteal fills a bigger shield too.",
   },
   {
     id: "encore",
     common: "surge",
     rare: "finish",
     name: "Encore",
-    text: "When your shield breaks, a quarter of your ultimate comes back.",
+    text: "A broken shield gives back part of your ultimate.",
   },
 ];
+export const pairOf = (id: SpirePairId) =>
+  SPIRE_PAIRS.find((p) => p.id === id)!;
 type Hand = Partial<Record<SpireBlessingId, number>>;
 export const holdsPair = (hand: Hand | undefined, id: SpirePairId) => {
-  const pair = SPIRE_PAIRS.find((p) => p.id === id)!;
+  const pair = pairOf(id);
   return !!hand?.[pair.common] && !!hand[pair.rare];
 };
 /** The pair this card completes for someone holding `hand`, if any. */

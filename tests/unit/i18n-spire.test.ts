@@ -11,6 +11,7 @@ import {
   SPIRE_ZONES,
   spireBorrowed,
 } from "../../packages/shared/src/spire";
+import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
 import {
   spireFinishTip,
   spireGuideEnglish,
@@ -100,6 +101,11 @@ describe("spire lines follow the shared data", () => {
     expect(keys("spire.blessing.").length).toBe(
       Object.keys(SPIRE_BLESSINGS).length * 3,
     );
+    for (const pair of SPIRE_PAIRS) {
+      expect(en[`spire.pair.${pair.id}.name`]).toBe(pair.name);
+      expect(en[`spire.pair.${pair.id}.text`]).toBe(pair.text);
+    }
+    expect(keys("spire.pair.").length).toBe(SPIRE_PAIRS.length * 2);
     for (const [id, m] of Object.entries(SPIRE_ELITE_MECHANICS)) {
       expect(en[`spire.mechanic.${id}.borrowed`]).toBe(
         shownBossWords(spireBorrowed(m)),

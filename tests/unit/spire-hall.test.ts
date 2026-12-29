@@ -2,7 +2,11 @@ import { expandedSpire } from "../fixtures/spire-catalogue";
 import { spireModel } from "../../apps/client/src/screens/spire-model";
 import { describe, expect, it } from "vitest";
 import type { RaidProgress } from "../../packages/shared/src/raid";
-import type { SpireProgress } from "../../packages/shared/src/spire";
+import {
+  SPIRE_BLESSINGS,
+  type SpireProgress,
+} from "../../packages/shared/src/spire";
+import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
 import {
   raidMarkup,
   raidView,
@@ -414,7 +418,11 @@ describe("the Spire page", () => {
   it("shows every blessing in its codex", () => {
     expect(
       (page("blessings").match(/data-spire-blessing-info=/g) ?? []).length,
-    ).toBe(10);
+    ).toBe(Object.keys(SPIRE_BLESSINGS).length);
+    // And the three pairs of blessings that work together.
+    expect((page("blessings").match(/data-spire-pair=/g) ?? []).length).toBe(
+      SPIRE_PAIRS.length,
+    );
   });
   it("can't start from a room, or for someone who doesn't lead", () => {
     const view = { play: "solo" as const, status: "" };

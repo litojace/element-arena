@@ -91,7 +91,7 @@ export function spireOffer(d: SpireDeal): SpireBlessingId[] {
   // something to stack.
   const missing = SPIRE_COMMON_IDS.filter((id) => pairCompletedBy(id, owned)),
     stacks = SPIRE_COMMON_IDS.filter((id) => owned[id] && canStack(id, owned)),
-    wanted = missing.length ? missing : stacks;
+    wanted: readonly SpireBlessingId[] = missing.length ? missing : stacks;
   if (wanted.length && !three.some((id) => wanted.includes(id)))
     three[three.length - 1] = shuffled(wanted, d, 103)[0];
   // Never in the first choice of a climb: there is nothing to go with it yet.

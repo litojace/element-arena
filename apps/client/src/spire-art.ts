@@ -5,7 +5,7 @@
  */
 import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
-import type { SpireBlessingId } from "../../../packages/shared/src/spire";
+import type { SpireCommonId } from "../../../packages/shared/src/spire";
 import type { Fx } from "./fx-engine";
 
 /** The Spire's colour (Echoes, its card, its cards between floors). */
@@ -112,7 +112,7 @@ export function spireTowerArt(highest = 0, id = "spire") {
   return `<svg class="spire-tower" viewBox="0 0 200 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="The Spire"><defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d55"/><stop offset="0.6" stop-color="#140e2c"/><stop offset="1" stop-color="#0a0818"/></linearGradient><linearGradient id="${id}-stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2446"/><stop offset="0.5" stop-color="#4a3d74"/><stop offset="1" stop-color="#231c3b"/></linearGradient><linearGradient id="${id}-lit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a4596"/><stop offset="0.5" stop-color="#9a80e8"/><stop offset="1" stop-color="#4c3a82"/></linearGradient><radialGradient id="${id}-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c9b2ff" stop-opacity="0.85"/><stop offset="1" stop-color="#c9b2ff" stop-opacity="0"/></radialGradient></defs><rect x="-400" y="-400" width="1000" height="740" fill="url(#${id}-sky)"/><g fill="#d8ccff" opacity="0.55"><circle cx="24" cy="40" r="1.3"/><circle cx="170" cy="28" r="1.1"/><circle cx="150" cy="80" r="1.4"/><circle cx="38" cy="110" r="0.9"/><circle cx="182" cy="140" r="1"/><circle cx="12" cy="180" r="1.2"/></g><ellipse cx="100" cy="312" rx="86" ry="14" fill="#06040f"/>${bands}<path d="M86 50 L100 14 L114 50 Z" fill="#c9b2ff" stroke="#05030f" stroke-width="1.5"/><circle cx="100" cy="34" r="30" fill="url(#${id}-glow)"/></svg>`;
 }
 
-const ICONS: Record<SpireBlessingId, string> = {
+const ICONS: Record<SpireCommonId, string> = {
   keen: '<path d="M5 19 19 5M14 5h5v5M5 14l5 5"/>',
   stoneskin:
     '<path d="M12 3 19 6v6c0 4-3 7-7 9-4-2-7-5-7-9V6Z"/><path d="M9 12h6"/>',
@@ -128,8 +128,8 @@ const ICONS: Record<SpireBlessingId, string> = {
     '<path d="M5 5h14v7c0 4-3 7-7 9-4-2-7-5-7-9Z"/><path d="m9 12 2 2 4-4"/>',
   wake: '<path d="M3 15c3 0 3-4 6-4s3 4 6 4 3-4 6-4"/><path d="m11 3-2 5h4l-2 5"/>',
 };
-/** A blessing's icon (line art in the current colour). */
-export function spireBlessingIcon(id: SpireBlessingId) {
+/** An ordinary blessing's icon (line art in the current color). */
+export function spireBlessingIcon(id: SpireCommonId) {
   return `<svg class="spire-blessing-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[id]}</svg>`;
 }
 

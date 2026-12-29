@@ -202,6 +202,16 @@ const lines: Lines<typeof spire> = {
   "spire.eliteName": "Capitán Eco {fighter}",
   "spire.pick.choose": "Elige una bendición",
   "spire.pick.chosen": "Bendición elegida",
+  "spire.pick.chooseRare": "Elige una bendición dorada",
+  "spire.pick.rare": "Dorada",
+  "spire.pick.elite": "Regalo de la élite: una de las tres es tuya",
+  "spire.pick.goesWith": "Va con {name}",
+  "spire.pick.combo": "Combo con {name}",
+  "spire.blessings.rares": "Bendiciones doradas",
+  "spire.blessings.raresNote":
+    "Aparecen de vez en cuando, y la élite de cada zona siempre deja tres para elegir. De cada una solo llevas una.",
+  "spire.blessings.combos": "Combos",
+  "spire.blessings.combosNote": "Lleva las dos y juntas hacen más.",
   "spire.pick.label": "{heading}, sigue el piso {floor}",
   "spire.pick.labelCatchUp":
     "{heading}, bendición del punto de control {round} de {of}, sigue el piso {floor}",
@@ -449,6 +459,36 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.wake.text":
     "Tu impulso deja un rastro chispeante: los Ecos que lo tocan reciben {v} de daño.",
   "spire.blessing.wake.tag": "Daño",
+  "spire.blessing.domino.name": "Dominó",
+  "spire.blessing.domino.text":
+    "Los que derrotas explotan y hacen {v} de daño a su alrededor. Contra un jefe, cada 8 golpes.",
+  "spire.blessing.domino.tag": "Daño",
+  "spire.blessing.streak.name": "En Racha",
+  "spire.blessing.streak.text":
+    "Cada golpe seguido hace {v} más, hasta 6. Si te dan, se corta.",
+  "spire.blessing.streak.tag": "Daño",
+  "spire.blessing.dancer.name": "Bailarín Veloz",
+  "spire.blessing.dancer.text":
+    "La primera habilidad tras un impulso hace {v} más de daño.",
+  "spire.blessing.dancer.tag": "Impulso",
+  "spire.blessing.finish.name": "Gran Final",
+  "spire.blessing.finish.text":
+    "Tu definitiva te da un escudo del {v} de tu vida durante 5 s.",
+  "spire.blessing.finish.tag": "Definitiva",
+  "spire.blessing.overflow.name": "Hasta el Borde",
+  "spire.blessing.overflow.text":
+    "La curación que te sobra se vuelve escudo, hasta el {v} de tu vida.",
+  "spire.blessing.overflow.tag": "Curación",
+  "spire.blessing.buddy.name": "Mejores Amigos",
+  "spire.blessing.buddy.text":
+    "El poder de tu mascota salta más a menudo y descansa {v} menos.",
+  "spire.blessing.buddy.tag": "Mascota",
+  "spire.pair.livewire.name": "Cable Pelado",
+  "spire.pair.livewire.text": "La estela dura el doble y ralentiza.",
+  "spire.pair.feast.name": "Bufé Libre",
+  "spire.pair.feast.text": "Robar vida también llena un escudo mayor.",
+  "spire.pair.encore.name": "¡Otra, Otra!",
+  "spire.pair.encore.text": "Un escudo roto devuelve parte de la definitiva.",
   "spire.mechanic.eruption.borrowed": "las erupciones de Cragmuff",
   "spire.mechanic.eruption.hint": "te persiguen: no dejes de moverte",
   "spire.mechanic.eruption.cue":

@@ -24,6 +24,10 @@ import {
   type SpireRole,
   type SpireZone,
 } from "../../../packages/shared/src/spire";
+import {
+  pairOf,
+  type SpirePairId,
+} from "../../../packages/shared/src/spire-rares";
 
 type Params = Readonly<Record<string, string | number>>;
 /** The key's line if its English is the data's `line`, else `line` itself. */
@@ -96,6 +100,12 @@ export function spireBlessingLine(id: SpireBlessingId, stacks = 0) {
     v: spireBlessingAmount(id, v),
   });
 }
+
+/** Two blessings that belong together: their name, and what they add. */
+export const spirePairName = (id: SpirePairId) =>
+  word(`spire.pair.${id}.name`, pairOf(id).name);
+export const spirePairText = (id: SpirePairId) =>
+  word(`spire.pair.${id}.text`, pairOf(id).text);
 
 /** "Cragmuff's eruptions": what an elite captain borrowed. */
 export const spireMechanicBorrowed = (id: SpireEliteMechanic) =>

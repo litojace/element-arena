@@ -1714,7 +1714,7 @@ export const spireCourtCap = (partySize: number) =>
   Math.max(1, SPIRE_PARTY.court - Math.max(1, partySize));
 
 // ------------------------------------------------------------- Blessings
-export type SpireBlessingId =
+export type SpireCommonId =
   | "keen"
   | "stoneskin"
   | "leech"
@@ -1724,8 +1724,8 @@ export type SpireBlessingId =
   | "rally"
   | "harvest"
   | "bastion"
-  | "wake"
-  | SpireRareId;
+  | "wake";
+export type SpireBlessingId = SpireCommonId | SpireRareId;
 export interface SpireBlessing {
   name: string;
   /** `{v}` is replaced by the value at the next stack. */
@@ -1817,7 +1817,7 @@ export const SPIRE_BLESSING_IDS = Object.keys(
 ) as SpireBlessingId[];
 /** The ordinary ones, which every app knows. */
 export const SPIRE_COMMON_IDS = SPIRE_BLESSING_IDS.filter(
-  (id) => !SPIRE_BLESSINGS[id].rare,
+  (id): id is SpireCommonId => !SPIRE_BLESSINGS[id].rare,
 );
 /** Options on each blessing card choice. */
 export const SPIRE_OFFER = 3;

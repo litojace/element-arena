@@ -1,0 +1,146 @@
+/* Poster: the Spire's golden blessings on the card choice (spire/rare-card.ts):
+   the thing itself, a gold edge, and the line saying which blessing it makes
+   a pair with. An ordinary card keeps its violet. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  > button {
+  position: relative;
+  /* The three pictures and names on one line, however long the words are. */
+  align-content: start;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  > button.is-rare {
+  --rite-color: var(--r-legendary);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .is-rare
+  .raid-rite-icon {
+  --art-w: 84px;
+  --art-h: 84px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .is-rare
+  .raid-rite-icon
+  > svg {
+  width: var(--art-w);
+  height: var(--art-h);
+  padding: 0;
+  overflow: visible;
+}
+:root[data-ui="poster"] .spire-rare-ribbon {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  padding: 2px 10px 2px 8px;
+  background: var(--r-legendary);
+  color: var(--ink);
+  font: 800 calc(11px * var(--text-scale, 1)) / 1.3 var(--font-body);
+  letter-spacing: 0.04em;
+  text-shadow: none;
+  text-transform: uppercase;
+}
+/* The pair: the partner's picture and what goes with what. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  .raid-rite-copy
+  > small.spire-pair {
+  max-width: 34ch;
+  margin-top: 4px;
+  color: var(--paper);
+  font: 600 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
+  text-wrap: balance;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  .spire-pair
+  > svg {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 5px;
+  vertical-align: -5px;
+  color: #c9b2ff;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  .spire-pair
+  b {
+  display: inline;
+  color: var(--r-legendary);
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: normal;
+  text-transform: none;
+}
+@media (max-height: 599px) {
+  :root[data-ui="poster"]
+    #arena-overlay#arena-overlay.is-rites
+    .is-rare
+    .raid-rite-icon {
+    --art-w: 60px;
+    --art-h: 60px;
+  }
+}
+
+/* Look A, the gilt frame: a gold rim with a stud in each corner. */
+:root[data-ui="poster"]:not([data-rare-look="b"])
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  > button.is-rare:not(.is-picked) {
+  box-shadow:
+    inset 0 0 0 3px var(--r-legendary),
+    inset 0 0 0 5px var(--ink),
+    inset 0 0 0 6px color-mix(in srgb, var(--r-legendary) 55%, var(--ink)),
+    5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Look B, the relic: no frame; the thing stands out above its card's edge. */
+:root[data-ui="poster"][data-rare-look="b"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings.has-rare {
+  overflow: visible;
+  margin-top: 30px;
+}
+:root[data-ui="poster"][data-rare-look="b"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  > button.is-rare {
+  overflow: visible;
+  padding-bottom: 22px;
+}
+:root[data-ui="poster"][data-rare-look="b"]
+  #arena-overlay#arena-overlay.is-rites
+  .is-rare
+  .raid-rite-icon {
+  --art-w: 104px;
+  --art-h: 104px;
+  margin-top: -44px;
+}
+@media (max-height: 599px) {
+  :root[data-ui="poster"][data-rare-look="b"]
+    #arena-overlay#arena-overlay.is-rites
+    .is-rare
+    .raid-rite-icon {
+    --art-w: 82px;
+    --art-h: 82px;
+    margin-top: -36px;
+  }
+}
+:root[data-ui="poster"][data-rare-look="b"] .spire-rare-ribbon {
+  top: auto;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 50%;
+  outline: 2px solid var(--ink);
+}

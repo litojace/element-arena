@@ -248,6 +248,16 @@ export const spire = {
   // Between floors: the blessing choice.
   "spire.pick.choose": "Choose a blessing",
   "spire.pick.chosen": "Blessing chosen",
+  "spire.pick.chooseRare": "Choose a golden blessing",
+  "spire.pick.rare": "Golden",
+  "spire.pick.elite": "A gift from the elite: one of three is yours",
+  "spire.pick.goesWith": "Goes with {name}",
+  "spire.pick.combo": "Combo with {name}",
+  "spire.blessings.rares": "Golden blessings",
+  "spire.blessings.raresNote":
+    "They turn up now and then, and a zone's elite always leaves three to choose from. You hold each one once.",
+  "spire.blessings.combos": "Combos",
+  "spire.blessings.combosNote": "Hold both, and they do more together.",
   "spire.pick.label": "{heading}, floor {floor} next",
   "spire.pick.labelCatchUp":
     "{heading}, checkpoint blessing {round} of {of}, floor {floor} next",
@@ -508,6 +518,36 @@ export const spire = {
   "spire.blessing.wake.text":
     "Dashing leaves a crackling trail: Echoes touching it take {v} damage.",
   "spire.blessing.wake.tag": "Damage",
+  "spire.blessing.domino.name": "Domino",
+  "spire.blessing.domino.text":
+    "Foes you beat explode for {v} damage around them. On a boss, every 8th hit does.",
+  "spire.blessing.domino.tag": "Damage",
+  "spire.blessing.streak.name": "Hot Streak",
+  "spire.blessing.streak.text":
+    "Each hit in a row deals {v} more, up to 6 hits. Getting hit ends it.",
+  "spire.blessing.streak.tag": "Damage",
+  "spire.blessing.dancer.name": "Dash Dancer",
+  "spire.blessing.dancer.text":
+    "The first skill you use after a dash deals {v} more damage.",
+  "spire.blessing.dancer.tag": "Dash",
+  "spire.blessing.finish.name": "Big Finish",
+  "spire.blessing.finish.text":
+    "Your ultimate gives you a shield worth {v} of your health for 5 s.",
+  "spire.blessing.finish.tag": "Ultimate",
+  "spire.blessing.overflow.name": "Overflow",
+  "spire.blessing.overflow.text":
+    "Healing past full health becomes a shield, up to {v} of your health.",
+  "spire.blessing.overflow.tag": "Healing",
+  "spire.blessing.buddy.name": "Buddy System",
+  "spire.blessing.buddy.text":
+    "Your pet's power goes off more often and rests {v} less.",
+  "spire.blessing.buddy.tag": "Pet",
+  "spire.pair.livewire.name": "Live Wire",
+  "spire.pair.livewire.text": "Your trail lasts twice as long and slows foes.",
+  "spire.pair.feast.name": "All You Can Eat",
+  "spire.pair.feast.text": "Lifesteal fills a bigger shield too.",
+  "spire.pair.encore.name": "Encore",
+  "spire.pair.encore.text": "A broken shield gives back part of your ultimate.",
 
   // Data: what an elite captain borrows (SPIRE_ELITE_MECHANICS).
   "spire.mechanic.eruption.borrowed": "Cragmuff's eruptions",

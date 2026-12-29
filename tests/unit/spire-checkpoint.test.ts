@@ -9,9 +9,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RULES } from "@arena/shared";
 import { SpireArena, createSpireArena } from "../../apps/server/src/spire";
 import {
+  SPIRE_BLESSINGS,
   SPIRE_BUILT_ZONES,
   SPIRE_FLOORS,
-  spireBlessingOffer,
   spireCatchUpPicks,
   spireEliteFloor,
   spireResumeFloor,
@@ -20,6 +20,7 @@ import {
   spireZoneTop,
   type SpireBlessings,
 } from "../../packages/shared/src/spire";
+import { spireOffer } from "../../packages/shared/src/spire-offers";
 
 const DT = 1 / RULES.tick;
 afterEach(() => vi.restoreAllMocks());
@@ -103,8 +104,11 @@ describe("where a party resumes (spireStartFrom)", () => {
 });
 
 /** A zone-1 room whose climb the server resumed at floor 6. */
-function resumed(o: { highest?: number[]; chars?: number } = {}) {
+function resumed(
+  o: { highest?: number[]; chars?: number; rares?: boolean } = {},
+) {
   const a = new SpireArena("CHK1");
+  a.raresKnown = () => !!o.rares;
   for (let i = 0; i < (o.chars ?? 1); i++) a.add("p" + i, "P" + i, "voltkit");
   a.configureSpire({
     startFloor: 6,
@@ -131,7 +135,12 @@ describe("a climb resumed past the elite (the server)", () => {
       expect(s.floor).toBe(6);
       expect(s.catchUp).toEqual({ round, of: 5 });
       // The cards a climb from floor 1 would have been dealt for floor round + 1.
-      const offer = spireBlessingOffer(a.spire.seed, round + 1, 0, mine);
+      const offer = spireOffer({
+        seed: a.spire.seed,
+        deal: round + 1,
+        seat: 0,
+        owned: mine,
+      });
       expect(s.offers.p0).toEqual(offer);
       mine[offer[0]] = (mine[offer[0]] ?? 0) + 1;
       expect(a.pickRite("p0", offer[0])).toBe(true);
@@ -142,6 +151,17 @@ describe("a climb resumed past the elite (the server)", () => {
     expect(a.phase).toBe("playing");
     expect(s.floor).toBe(6);
     expect(Object.values(mine).reduce((n, k) => n + k!, 0)).toBe(5);
+  });
+  it("gives the skipped elite's three golden cards to whoever's app knows them", () => {
+    const a = resumed({ rares: true });
+    for (let round = 1; round <= 5; round++) {
+      const offer = a.raid.spire!.offers.p0;
+      const golden = offer.filter((id) => SPIRE_BLESSINGS[id].rare);
+      if (round === 5) expect(golden).toHaveLength(3);
+      else expect(golden.length, `round ${round}`).toBeLessThan(2);
+      a.pickRite("p0", offer[0]);
+      until(a, () => a.phase !== "intermission", 3);
+    }
   });
   it("picks the first card for anyone who doesn't choose in time", () => {
     const a = resumed({ chars: 2 });
@@ -173,7 +193,12 @@ describe("a climb resumed past the elite (the server)", () => {
     expect(s.floor).toBe(7);
     expect(s.catchUp).toBeUndefined();
     expect(s.offers.p0).toEqual(
-      spireBlessingOffer(a.spire.seed, 7, 0, s.blessings.p0),
+      spireOffer({
+        seed: a.spire.seed,
+        deal: 7,
+        seat: 0,
+        owned: s.blessings.p0,
+      }),
     );
   });
   it("deals no cards before a climb that starts where the server didn't resume it", () => {

@@ -201,6 +201,17 @@ const lines: Lines<typeof spire> = {
   "spire.eliteName": "Đội trưởng Echo {fighter}",
   "spire.pick.choose": "Chọn một phước lành",
   "spire.pick.chosen": "Đã chọn phước lành",
+  "spire.pick.chooseRare": "Chọn một phước lành vàng",
+  "spire.pick.rare": "Vàng",
+  "spire.pick.elite": "Quà của tinh anh: một trong ba là của bạn",
+  "spire.pick.goesWith": "Hợp với {name}",
+  "spire.pick.combo": "Combo với {name}",
+  "spire.blessings.rares": "Phước lành vàng",
+  "spire.blessings.raresNote":
+    "Thỉnh thoảng mới gặp, còn tinh anh của mỗi khu luôn để lại ba cái cho bạn chọn. Mỗi loại chỉ giữ một.",
+  "spire.blessings.combos": "Combo",
+  "spire.blessings.combosNote":
+    "Giữ đủ cả hai là chúng mạnh hơn khi đi cùng nhau.",
   "spire.pick.label": "{heading}, tiếp theo là tầng {floor}",
   "spire.pick.labelCatchUp":
     "{heading}, phước lành mốc {round} trên {of}, tiếp theo là tầng {floor}",
@@ -445,6 +456,36 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.wake.text":
     "Lướt để lại vệt điện lách tách: Echo chạm vào chịu {v} sát thương.",
   "spire.blessing.wake.tag": "Sát thương",
+  "spire.blessing.domino.name": "Domino",
+  "spire.blessing.domino.text":
+    "Kẻ bị bạn hạ sẽ nổ, gây {v} sát thương quanh nó. Với boss, cứ 8 đòn trúng nổ một lần.",
+  "spire.blessing.domino.tag": "Sát thương",
+  "spire.blessing.streak.name": "Đang Đà",
+  "spire.blessing.streak.text":
+    "Mỗi đòn trúng liên tiếp mạnh thêm {v}, tối đa 6 đòn. Dính đòn là mất đà.",
+  "spire.blessing.streak.tag": "Sát thương",
+  "spire.blessing.dancer.name": "Vũ Công Lướt",
+  "spire.blessing.dancer.text":
+    "Chiêu đầu tiên sau khi lướt gây thêm {v} sát thương.",
+  "spire.blessing.dancer.tag": "Lướt",
+  "spire.blessing.finish.name": "Chốt Hạ",
+  "spire.blessing.finish.text":
+    "Tung Tuyệt chiêu là có khiên bằng {v} máu của bạn trong 5 giây.",
+  "spire.blessing.finish.tag": "Tuyệt chiêu",
+  "spire.blessing.overflow.name": "Tràn Ly",
+  "spire.blessing.overflow.text":
+    "Máu hồi dư khi đã đầy thành khiên, tối đa {v} máu của bạn.",
+  "spire.blessing.overflow.tag": "Hồi máu",
+  "spire.blessing.buddy.name": "Bạn Đồng Hành",
+  "spire.blessing.buddy.text":
+    "Thú cưng ra chiêu thường xuyên hơn và nghỉ ít hơn {v}.",
+  "spire.blessing.buddy.tag": "Thú cưng",
+  "spire.pair.livewire.name": "Dây Điện Sống",
+  "spire.pair.livewire.text": "Vệt điện lâu gấp đôi, làm chậm kẻ địch.",
+  "spire.pair.feast.name": "Ăn Buffet",
+  "spire.pair.feast.text": "Hút máu cũng nạp khiên, khiên to hơn.",
+  "spire.pair.encore.name": "Diễn Lại Đi",
+  "spire.pair.encore.text": "Khiên vỡ thì hồi lại một phần Tuyệt chiêu.",
   "spire.mechanic.eruption.borrowed": "phun trào của Cragmuff",
   "spire.mechanic.eruption.hint": "chúng đuổi theo bạn: cứ di chuyển liên tục",
   "spire.mechanic.eruption.cue": "Phun trào đuổi theo kìa — chạy liên tục nha!",
