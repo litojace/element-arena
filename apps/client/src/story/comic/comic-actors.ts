@@ -15,7 +15,12 @@ import type { AnyMood, SkinLook } from "../../creature-design";
 import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
-import type { Facing, ThingInHand, WornGlasses } from "./comic-types";
+import type {
+  Facing,
+  RibbonTie,
+  ThingInHand,
+  WornGlasses,
+} from "./comic-types";
 import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -50,8 +55,6 @@ export interface PoseOrder {
   mirrored?: boolean;
   /** In a dark edge (ComicActor.edged). */
   edged?: true;
-  /** The side an arm holds on at (ComicActor.grips). */
-  grips?: 1 | -1;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** Its crest is bent over double (ComicActor.crest). */
@@ -68,6 +71,8 @@ export interface PoseOrder {
   lean?: number;
   /** Changed into its next look (ComicActor.changes), as the still shows it. */
   changed?: boolean;
+  /** Tied to two who bob (ComicActor.tied). */
+  tied?: RibbonTie;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -127,7 +132,6 @@ export const poseKey = (p: PoseOrder) =>
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
     p.edged ? "edged" : "",
-    p.grips ?? "",
     p.crest ?? "",
     p.crestBent ? "bent" : "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
@@ -142,6 +146,7 @@ export const poseKey = (p: PoseOrder) =>
     p.gaze ?? "",
     p.asleep ? "asleep" : "",
     p.onFloor ? "on-floor" : "",
+    p.tied ? `${p.tied.falls}x${p.tied.size}` : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 
@@ -313,10 +318,12 @@ export function poseFor(
   };
 }
 
+/** When a still shows a pose that comes back round to itself, `at` s into it. */
+export const stillAt = (at: number) => 5000 + at * 1000;
 /** When a still's pose starts and ends: one that floats ends it at its lowest,
  *  so that in its panel it bobs over its line, never through it. */
 function heldFor({ who, at, pose }: PoseOrder) {
-  const soonest = 5000 + at * 1000;
+  const soonest = stillAt(at);
   const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
   return { start: end - at * 1000, end };
 }

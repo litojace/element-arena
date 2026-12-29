@@ -8,12 +8,7 @@ import { paintVectorTwin, readyAtlas } from "../../../boss-vector-twins-rig";
 import { ANGLE } from "../comic-actors";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
 import { tiltOf, type ComicRig, type RigMaker } from "./guest";
-
-/**
- * Where the floor under a twin is, below its anchor: its feet and its bell
- * stay in its cell, tilted too (tests/visual/story-comic-rig-game.spec.ts).
- */
-const FLOOR = 52;
+import { AT_EASE, FLOOR } from "./storm-twins-pose";
 
 type Face = Pick<TwinPose, "look" | "mouth" | "droop">;
 /** Each twin's faces: Fizz is quick to shout, Crackle to sulk. */
@@ -59,22 +54,12 @@ export const prepareTwin = async (twin: TwinIndex): Promise<RigMaker> => {
           angle: ANGLE[order.facing],
           clock: now / 1000,
           gilded: false,
-          phase: 1,
-          reduced: false,
-          windup: 0,
-          castAge: 99,
-          roarAge: 99,
-          exposed: false,
-          stagger: false,
-          hurt: 0,
-          down: false,
-          downAge: 0,
-          dead: false,
-          deadAge: 0,
+          ...AT_EASE,
           pose: {
             ...TWIN_MOODS[twin][everydayMood(mood)],
             glow: order.light ?? 0,
-            holds: order.grips,
+            // In the air it has no puddle under it, and doesn't hop.
+            aloft: !order.onFloor,
           },
         });
       },
