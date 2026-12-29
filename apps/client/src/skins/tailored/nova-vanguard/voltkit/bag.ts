@@ -57,6 +57,8 @@ export const carriedBag = (k: Kit, dir: RedesignView) =>
     ),
   );
 
+/** A heartbeat along its pocket. */
+const BEAT = "M90 166H96L98 163.8L101 168.6L103 166H110";
 /** Its tool apron, buckled on under the bag: a pocket, a wrench and a pen in it. */
 export const TOOL_APRON = flapOverTail({
   top: 153,
@@ -69,7 +71,9 @@ export const TOOL_APRON = flapOverTail({
     line(edge, AMBER.base, 3.6) +
     flat(on.band(160.4, 167, -0.52, 0.52), SHELL.base) +
     line(on.level(160.4, -0.52, 0.52), CHANNEL, 1.6) +
-    lightSeam("M90 166H96L98 163.8L101 168.6L103 166H110", PULSE, CHANNEL, 1.1),
+    // Not a light of its own: a costume lights three layers at most.
+    line(BEAT, CHANNEL, 3) +
+    line(BEAT, PULSE, 1.3),
   hungBy: () =>
     [88.4, 111.6]
       .map(

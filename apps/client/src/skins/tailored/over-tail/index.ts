@@ -10,6 +10,7 @@ import {
 } from "../../../champion-redesign/kit";
 import { sampled } from "../folds";
 import type { Kit, Piece, TailoredLayer, TailoredLayers } from "../types";
+import { withoutLights } from "../glow";
 import { cutWhole } from "./cut-whole";
 import { hung } from "./hung";
 import { pulledPiece, type Pull } from "./warp";
@@ -33,6 +34,8 @@ export interface HemOverTail {
   from?: number;
   /** How much of the cloth over its hem rides on the tail with it. */
   rides?: number;
+  /** Its lights stay on the garment's own layer: a costume lights three at most. */
+  unlit?: boolean;
   /** The layer that hangs lowest, if it is not the body's: a cape. */
   on?: "body" | "backpiece" | "scarf";
 }
@@ -71,6 +74,7 @@ const COMES_OUT: Partial<
   cindrake: { from: 109, bend: [87, 158], out: [72, 151.2] },
   tidefin: { from: 101, bend: [85, 157], out: [73, 150.4] },
 };
+const same = (art: string) => art;
 /** Far enough out to hold any tail. */
 const FAR = 300;
 
@@ -82,6 +86,7 @@ function hemOverTail(
     level = false,
     from = 142,
     rides = 9,
+    unlit = false,
     on = "body",
   }: HemOverTail,
   worn: TailoredLayer,
@@ -196,7 +201,13 @@ function hemOverTail(
       over: (k: Kit) =>
         mirrored(
           inTheAir(shade(2.6, 6.4) + shade(1.8, 3.6)) +
-            cutWhole(k, pulledPiece(k, piece, lifted, "lifted"), covered) +
+            cutWhole(
+              k,
+              (unlit ? withoutLights : same)(
+                pulledPiece(k, piece, lifted, "lifted"),
+              ),
+              covered,
+            ) +
             edged(run),
         ),
     },

@@ -166,7 +166,7 @@ const RIBBONS: Partial<Record<TailorView["dir"], readonly (readonly Pt[])[]>> =
     ],
   };
 export const TIDEFIN: TailoredCostume = {
-  overTail: { hem: [170.4, 172.4] },
+  overTail: { hem: [170.4, 172.4], unlit: true },
   dress(view) {
     const { dir } = view,
       side = dir === "left",

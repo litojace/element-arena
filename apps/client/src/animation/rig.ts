@@ -1589,9 +1589,13 @@ export class FighterRig {
     } else if (reduced) this.springs.clear();
     if (redesign) settleTail(redesign, tail, dir);
     if (this.wears(dir, "scarf")) sewOn(scarf);
-    if (hungOverTail.has(rigKey(this.character, dir, "shoulder", this.suffix)))
+    const flap = this.images.get("shoulder");
+    if (
+      flap &&
+      hungOverTail.has(rigKey(this.character, dir, "shoulder", this.suffix))
+    )
       this.flapTurn = nudgeFlap(
-        this.images.get("shoulder")!,
+        flap,
         tail,
         reduced ? 0 : this.flapTurn,
         reduced ? 0 : dt,
