@@ -1,0 +1,32 @@
+{
+  "about": "1:41 from the bench, the cake on the floor",
+  "place": "room",
+  "camera": { "middle": [-20, 125], "wide": 260 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [400, 140] },
+    { "is": "cake", "room": [-55.6, -65, 0], "size": [90, 90, 170] },
+    { "is": "bench", "room": [14, -38, 0], "size": [24, 36, 22] }
+  ],
+  "touches": [
+    ["chestnut", "cake"],
+    ["footR", "bench"]
+  ],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [0, -20, 34.43],
+      "body": { "faces": "left", "bow": 1.97 },
+      "paws": {
+        "R": { "room": [-13.66, -27.28, 180.2], "elbow": [1, 0.5, 0.2] },
+        "L": { "body": [-13, 2, -28] }
+      },
+      "feet": {
+        "R": { "sole": [-0.4, -27.3, 22.0] },
+        "L": { "sole": [-0.4, -12.7, 22.0] }
+      },
+      "head": { "bow": -12.33 },
+      "tail": { "turn": 80, "lift": -0.31 },
+      "holds": [{ "is": "chestnut", "paw": "R", "held": [0, 0, -1] }]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "about": "0:33 and 1:41, Mossloth at the bench's end, seen from its side: the plank its moss touches shows",
+  "place": "room",
+  "camera": { "middle": [-5, 50], "wide": 170 },
+  "things": [
+    { "is": "ground", "room": [0, -90, 0], "size": [400, 120] },
+    { "is": "bench", "room": [-100, -60, 0], "size": [200, 60, 22] },
+    { "is": "box", "room": [-25, -52.5, 22] }
+  ],
+  "touches": [
+    ["moss", "bench"],
+    ["moss", "box"],
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "mossloth",
+      "hips": [27, -30, 10.8],
+      "body": { "faces": "right", "bow": 0 },
+      "paws": { "L": { "body": [-13, 0, -33] }, "R": { "body": [13, 0, -33] } },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      }
+    }
+  ]
+}

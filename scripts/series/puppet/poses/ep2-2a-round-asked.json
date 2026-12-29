@@ -1,0 +1,28 @@
+{
+  "about": "0:46 as written, both arms round the box: paws on its two long sides, 3 rig units in from its near end",
+  "place": "room",
+  "camera": { "middle": [-8, 50], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 22] },
+    { "is": "box", "room": [-30, 7.5, 22] }
+  ],
+  "touches": [["footR", "bench"]],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [5.85, 30, 34.75],
+      "body": { "faces": "left", "bow": -4.83 },
+      "paws": {
+        "R": { "on": "box.front", "at": [22, 21.44], "elbow": [1, 0.2, -0.6] },
+        "L": { "on": "box.back", "at": [22, 21.44], "elbow": [-1, 0.2, -0.6] }
+      },
+      "feet": {
+        "R": { "sole": [4.82, 22.7, 22] },
+        "L": { "sole": [4.82, 37.3, 22] }
+      },
+      "head": { "bow": -19.15 },
+      "tail": { "turn": 80, "lift": 4.45 }
+    }
+  ]
+}

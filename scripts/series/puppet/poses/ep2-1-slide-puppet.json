@@ -1,0 +1,33 @@
+{
+  "about": "0:00 and 1:10, Voltkit behind the sliding box: both paws on the lid's end, heels ahead, 25 degrees back",
+  "place": "room",
+  "camera": { "middle": [-8, 50], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 22] },
+    { "is": "box", "room": [-30, 7.5, 22] }
+  ],
+  "touches": [
+    ["forearmR", "lid"],
+    ["forearmL", "lid"],
+    ["footR", "bench"],
+    ["footL", "bench"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [6.42, 30, 34.35],
+      "body": { "faces": "left", "bow": -25 },
+      "paws": {
+        "R": { "on": "lid.right", "at": [14.5, 0.82], "elbow": [0.5, 0.3, -1] },
+        "L": { "on": "lid.right", "at": [30.5, 0.82], "elbow": [-0.5, 0.3, -1] }
+      },
+      "feet": {
+        "R": { "sole": [3.75, 22.7, 22] },
+        "L": { "sole": [3.75, 37.3, 22] }
+      },
+      "head": { "bow": -9.14 },
+      "tail": { "turn": -0.86, "lift": 2.75 }
+    }
+  ]
+}

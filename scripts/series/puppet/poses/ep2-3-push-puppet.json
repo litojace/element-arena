@@ -1,0 +1,41 @@
+{
+  "about": "1:10, Cindrake shoves the box to the left",
+  "place": "room",
+  "camera": { "middle": [-8, 50], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 22] },
+    { "is": "box", "room": [-30, 7.5, 22], "deep": 90, "tilt": [0, 0, 0] }
+  ],
+  "touches": [
+    ["forearmR", "box"],
+    ["forearmL", "box"],
+    ["footR", "bench"]
+  ],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [13.53, 30, 34.07],
+      "body": { "faces": "left", "bow": 6.91 },
+      "paws": {
+        "R": {
+          "on": "box.right",
+          "at": [15.41, 20.25],
+          "elbow": [1, 0.3, -0.4]
+        },
+        "L": {
+          "on": "box.right",
+          "at": [29.59, 20.25],
+          "elbow": [-1, 0.3, -0.4]
+        }
+      },
+      "feet": {
+        "R": { "sole": [14.4, 22.7, 22] },
+        "L": { "sole": [10.4, 37.3, 22] }
+      },
+      "head": { "bow": -8.95 },
+      "tail": { "turn": 80, "lift": -6.66 },
+      "holds": [{ "is": "spoon", "paw": "L", "held": [0, 1, 0.5] }]
+    }
+  ]
+}

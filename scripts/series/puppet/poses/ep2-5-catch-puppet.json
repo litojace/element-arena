@@ -1,0 +1,45 @@
+{
+  "about": "1:29, the box lands in Pyranda's paws",
+  "place": "room",
+  "camera": { "middle": [-8, 48], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -10, 0], "size": [400, 90] },
+    {
+      "is": "box",
+      "room": [-30, 7.5, 15.58],
+      "deep": 90,
+      "tilt": [-19.77, 0, 0]
+    }
+  ],
+  "touches": [
+    ["forearmR", "box"],
+    ["forearmL", "box"],
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "pyranda",
+      "hips": [3.53, 30, 12.65],
+      "body": { "faces": "left", "bow": -13.09 },
+      "paws": {
+        "R": {
+          "on": "box.bottom",
+          "at": [23.37, 16.61],
+          "elbow": [1, 0.3, -0.6]
+        },
+        "L": {
+          "on": "box.bottom",
+          "at": [23.37, 28.39],
+          "elbow": [-1, 0.3, -0.6]
+        }
+      },
+      "feet": {
+        "R": { "sole": [3.86, 22.7, 0] },
+        "L": { "sole": [1.86, 37.3, 0] }
+      },
+      "head": { "bow": -36.52 },
+      "tail": { "turn": 19.03, "lift": 1.2 }
+    }
+  ]
+}

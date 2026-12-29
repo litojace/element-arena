@@ -18,8 +18,6 @@ BUILDS = json.loads((Path(__file__).parent / "builds.json").read_text())
 FACES = {"camera": 0, "left": -90, "right": 90, "away": 180}
 #: How much further than its middle a folded ear reaches, of its half height.
 FOLDS = 0.6
-#: A champion's height in rig units.
-TALL = 85
 SIDES = {"L": -1, "R": 1}
 
 
@@ -36,7 +34,7 @@ def turned_by(lean=0.0, bow=0.0, turn=0.0) -> Matrix:
 class Figure:
     """Its parts, its limbs' joints, and what it can't do."""
 
-    def __init__(self, view, faces: dict, pose: dict, held: list):
+    def __init__(self, view, faces: dict, pose: dict, held=()):
         self.view, self.faces, self.pose = view, dict(faces), pose
         self.who = pose["who"]
         self.build = BUILDS[self.who]
@@ -49,13 +47,17 @@ class Figure:
         ]
         self.scale = kept(self.squash.get("body", 1), 2)
         self.head_scale = kept(self.squash.get("head", 1), 2)
-        self.neck = self.spot(pose["neck"])
-        self.unit = pose["drawn"] * view.unit_at(self.neck.y)
         body = dict(pose.get("body", {}))
-        looks = body.pop("faces", "camera")
-        self.looks = looks
-        around = Matrix.Rotation(radians(FACES[looks]), 3, "Z")
+        self.looks = body.pop("faces", "camera")
+        around = Matrix.Rotation(radians(FACES.get(self.looks, self.looks)), 3, "Z")
         self.turned = around @ turned_by(**body)
+        if "hips" in pose:
+            self.unit = view.true
+            hips = Vector((0, 0, self.build["hip"][2])) * self.scale * self.unit
+            self.neck = view.room(pose["hips"]) - self.turned @ hips
+        else:
+            self.neck = view.spot(pose["neck"])
+            self.unit = pose["drawn"] * view.unit_at(self.neck.y)
         head = dict(pose.get("head", {}))
         own = head.pop("at", None)
         self.head_at = self.spot(own) if own else self.neck
@@ -70,19 +72,25 @@ class Figure:
             self._arm(side)
             self._leg(side)
             self._ear(side)
-        self._tail()
+        if "tail" in self.build:
+            self._tail()
+        for it in self.build.get("more", []):
+            self._more(**it)
+        for it in pose.get("holds", []):
+            self._hold(it)
 
     # Where things are.
 
     def spot(self, it: dict) -> Vector:
-        """A joint's place: seen at `film` and so deep, or from the neck."""
-        if "body" in it:
-            return self.at(it["body"])
-        return self.view.world(it["film"], it["depth"])
+        """A joint's place: in the room, seen at `film` and so deep, or from
+        the neck."""
+        return self.at(it["body"]) if "body" in it else self.view.spot(it)
 
     def touch(self, it: dict, thick: float) -> Vector:
         """Where a limb's end is that is `thick` round and touches a side; on
         the bag `at` is degrees round it from its front, and up."""
+        if "sole" in it:
+            return self.view.room(it["sole"]) + Vector((0, 0, thick * self.unit))
         if "on" not in it:
             return self.spot(it)
         if it["on"] == "bag":
@@ -137,9 +145,7 @@ class Figure:
 
     def _size(self):
         """Whether it is drawn as big as the place makes one who is there."""
-        place = self.view.place
-        level = place["tall"] * self.view.high / TALL
-        ratio = self.unit / level
+        ratio = self.unit / self.view.true
         if abs(ratio - 1) > 0.03:
             self.notes.append(
                 f"drawn {abs(ratio - 1):.0%} {'larger' if ratio > 1 else 'smaller'} than one of its size is at that depth"
@@ -183,6 +189,28 @@ class Figure:
         a, b, c = bent.joints
         self._add(f"upperArm{side}", "limb", tube([a, b], half))
         self._add(f"forearm{side}", "limb", tube([b, c], half * 1.02))
+        if "claws" in arm:
+            tip = c + (c - b).normalized() * (half + arm["claws"] * self.unit)
+            self._add(f"claws{side}", "claws", tube([c, tip], half * 0.6))
+
+    def _hold(self, it: dict):
+        """A thing in a paw goes where the paw is."""
+        if it["is"] not in things.IN_PAW:
+            raise ValueError(f"holds: no paw holds {it['is']!r}, only {', '.join(things.IN_PAW)}")
+        _, elbow, paw = self.limbs[f"arm{it['paw']}"]
+        fore = (paw - elbow).normalized()
+        self.parts += things.IN_PAW[it["is"]](paw, fore, self.unit, it)
+
+    def _more(self, name, color, on, at, half, both=False, turned=(0, 0, 0)):
+        """What only this champion has: a round part on its head or its body;
+        `both` for one on either side, as it is on its right."""
+        spot, frame = (self.on_head, self.head_turned) if on == "head" else (self.at, self.turned)
+        for side in SIDES if both else ("",):
+            own = self._own(side, at) if side else at
+            mirror = SIDES.get(side, 1)
+            way = turned_by(turned[0] * mirror, turned[1], turned[2] * mirror)
+            made = ellipsoid(spot(own), self._half(half), frame @ way)
+            self._add(f"{name}{side}", color, made)
 
     def _leg(self, side: str):
         leg, foot = self.build["leg"], self.build["foot"]
@@ -229,13 +257,15 @@ class Figure:
 
     def _tail(self):
         """It rises in one plane, `turn` degrees about its spine from its own
-        left side toward its back."""
-        tail = self.build["tail"]
-        turn = radians(self.pose.get("tail", {}).get("turn", 25))
+        left side toward its back; `lift` degrees up about its root."""
+        tail, asked = self.build["tail"], self.pose.get("tail", {})
+        turn, lift = (radians(asked.get(k, v)) for k, v in (("turn", 25), ("lift", 0)))
         root = Vector(tail["root"])
-        line = [root] + [
-            root + Vector((out * np.cos(turn), out * np.sin(turn), up)) for out, up in tail["line"]
-        ]
+        line = [root]
+        for out, up in tail["line"]:
+            far = out * np.cos(lift) - up * np.sin(lift)
+            high = out * np.sin(lift) + up * np.cos(lift)
+            line.append(root + Vector((far * np.cos(turn), far * np.sin(turn), high)))
         self._add(
             "tail", "tail", tube(_eased([self.at(p) for p in line]), tail["half"] * self.unit)
         )

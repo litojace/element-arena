@@ -14,6 +14,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 FRAME = (1080, 1920)
+#: A champion's height in rig units.
+TALL = 85
 PLACES = json.loads((Path(__file__).parent / "places.json").read_text())
 INK = (0.13, 0.08, 0.06)
 PAPER = (0.80, 0.83, 0.87)
@@ -28,9 +30,17 @@ class FilmView:
         self.place = PLACES[place]
         self.eye = self.place["eye"]
         self.focal = self.place["focal"]
-        self.x, self.y, self.zoom = camera["x"], camera["y"], camera["zoom"]
         #: How high the eye is over the ground of that plane.
         self.high = self.place["plane"] - self.eye[1]
+        #: A champion's rig unit in the world, at the size the place gives it.
+        self.true = self.place["tall"] * self.high / TALL
+        if "middle" in camera:
+            # (In rig units: what it looks at, across and up, and how wide.)
+            x, up = camera["middle"]
+            self.x, self.y = self.film(self.room((x, 0, up)))
+            self.zoom = FRAME[0] / (camera["wide"] * self.true)
+        else:
+            self.x, self.y, self.zoom = camera["x"], camera["y"], camera["zoom"]
 
     def world(self, spot, depth: float) -> Vector:
         """The place seen at `spot`, `depth` behind the plane (below 0: nearer)."""
@@ -42,6 +52,14 @@ class FilmView:
                 self.high - (spot[1] - self.eye[1]) * far,
             )
         )
+
+    def room(self, spot) -> Vector:
+        """A place in rig units: to the right of the eye, behind the plane, up."""
+        return Vector((self.eye[0], 0, 0)) + Vector(spot) * self.true
+
+    def spot(self, it: dict) -> Vector:
+        """Either way a pose may say where something is."""
+        return self.room(it["room"]) if "room" in it else self.world(it["film"], it["depth"])
 
     def film(self, at: Vector) -> tuple[float, float]:
         near = self.focal / (self.focal + at.y)

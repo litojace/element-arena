@@ -15,9 +15,10 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import checks
+from body import Figure
 from film_view import FRAME, FilmView
 from limbs import SHARPEST, bend
-from puppet import work_out
+from report import REST, faults, work_out
 from shapes import Part, block, ellipsoid
 from squash import kept, too_much
 
@@ -87,12 +88,12 @@ class Squash(unittest.TestCase):
 
 
 class Poses(unittest.TestCase):
-    def test_the_drawings_are_refused_and_the_worked_out_ones_stand(self):
+    def test_what_was_drawn_or_asked_is_refused_and_the_worked_out_ones_stand(self):
         for path in sorted((HERE / "poses").glob("*.json")):
             report = work_out(pose(path.stem))[3]
-            bad = report["refused"] + report["through"] + report["apart"]
+            bad = faults(report)
             with self.subTest(path.stem):
-                self.assertEqual(bool(bad), path.stem.endswith("-drawn"), bad)
+                self.assertEqual(bool(bad), path.stem.endswith(("-drawn", "-asked")), bad)
 
     def test_a_paw_out_of_reach_is_refused(self):
         far = copy.deepcopy(pose("ear-d-puppet"))
@@ -101,7 +102,7 @@ class Poses(unittest.TestCase):
 
     def test_a_hip_left_behind_by_a_lifted_body_is_refused(self):
         lifted = copy.deepcopy(pose("ear-d-puppet"))
-        view, figure, _, _ = work_out(lifted)
+        view, (figure,), _, _ = work_out(lifted)
         hip = view.film(figure.at((-7.3, 0, -29.5)))
         lifted["figure"]["joints"] = {"hipL": {"film": hip}}
         self.assertEqual(work_out(lifted)[3]["bared"], [])
@@ -122,6 +123,61 @@ class Poses(unittest.TestCase):
         wrong["figure"]["paws"]["L"]["on"] = "shelf.top"
         with self.assertRaisesRegex(ValueError, "shelf.top.*lid.top"):
             work_out(wrong)
+
+    def test_two_figures_that_pass_through_each_other_are_refused_by_name(self):
+        close = copy.deepcopy(pose("ep2-7-row-puppet"))
+        close["figures"][2]["hips"][0] -= 15
+        found = [set(it["parts"]) for it in work_out(close)[3]["through"]]
+        self.assertIn({"pyranda.head", "mossloth.head"}, found)
+
+    def test_a_tail_through_the_floor_is_refused(self):
+        low = copy.deepcopy(pose("ep2-8a-pick-puppet"))
+        low["figures"][0]["tail"] = {"turn": 80, "lift": -30}
+        found = [set(it["parts"]) for it in work_out(low)[3]["through"]]
+        self.assertIn({"floor", "tail"}, found)
+
+    def test_a_thing_no_paw_holds_is_named(self):
+        wrong = copy.deepcopy(pose("ep2-8a-pick-puppet"))
+        wrong["figures"][0]["holds"] = [{"is": "cake", "paw": "R"}]
+        with self.assertRaisesRegex(ValueError, "cake.*chestnut"):
+            work_out(wrong)
+
+    def test_a_part_that_must_touch_and_is_not_there_is_named(self):
+        wrong = copy.deepcopy(pose("ep2-7-row-puppet"))
+        wrong["touches"] = [["voltkit.wingL", "floor"]]
+        with self.assertRaisesRegex(ValueError, "voltkit.wingL"):
+            work_out(wrong)
+
+
+class Builds(unittest.TestCase):
+    def test_the_extra_parts_are_where_they_are_drawn(self):
+        """Against the 2.0 drawings, as measured from the front in the game's own
+        art: low and high across, low and high over the soles (nan: the drawing
+        hides that end behind the body)."""
+        drawn = {
+            "cindrake": {
+                "flame": (-19, 17, 57, 95),
+                "wingR": (np.nan, 26, 19, 34),
+                "tail": (np.nan, 35, 1, 32),
+            },
+            "mossloth": {"moss": (-22.5, 22.5, 7, 34), "mossCap": (-16, 15, 60, 73)},
+        }
+        for who, parts in drawn.items():
+            view = FilmView("room", {"middle": [0, 45], "wide": 150})
+            figure = Figure(view, {}, {**REST, "who": who, "neck": {"room": [0, 0, 40.3]}})
+            made = {part.name: part.points / view.true for part in figure.parts}
+            middle = view.eye[0] / view.true
+            for name, (left, right, low, high) in parts.items():
+                spots = made[name]
+                seen = (
+                    spots[:, 0].min() - middle,
+                    spots[:, 0].max() - middle,
+                    spots[:, 2].min(),
+                    spots[:, 2].max(),
+                )
+                with self.subTest(f"{who}.{name}"):
+                    off = np.abs(np.subtract(seen, (left, right, low, high)))
+                    self.assertLess(np.nanmax(off), 4, seen)
 
 
 if __name__ == "__main__":

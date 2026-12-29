@@ -1,0 +1,41 @@
+{
+  "about": "0:46, Cindrake up on the bench, arms spread over the box's near end",
+  "place": "room",
+  "camera": { "middle": [-8, 50], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 22] },
+    { "is": "box", "room": [-30, 7.5, 22], "deep": 90, "tilt": [0, 0, 0] }
+  ],
+  "touches": [
+    ["forearmR", "box"],
+    ["forearmL", "box"],
+    ["footR", "bench"]
+  ],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [8.22, 30, 34.1],
+      "body": { "faces": "left", "bow": -3.02 },
+      "paws": {
+        "R": {
+          "on": "box.right",
+          "at": [5.52, 18.24],
+          "elbow": [1, 0.3, -0.4]
+        },
+        "L": {
+          "on": "box.right",
+          "at": [39.48, 18.24],
+          "elbow": [-1, 0.3, -0.4]
+        }
+      },
+      "feet": {
+        "R": { "sole": [10.9, 22.7, 22] },
+        "L": { "sole": [8.9, 37.3, 22] }
+      },
+      "head": { "bow": -8.02 },
+      "tail": { "turn": 80, "lift": 3.3 },
+      "holds": [{ "is": "spoon", "paw": "L", "held": [-1, 1, 1] }]
+    }
+  ]
+}
