@@ -117,3 +117,17 @@ Nếu vẫn ít người vào, thì vấn đề nằm ở chỗ người chơi k
 - Tỉ lệ thắng khi có "một lần đứng dậy" và phước lành hiếm: phải đo.
 - Thời gian 5 phút của thử thách tuần: ước lượng từ lượt 9 phút cho 10 tầng.
 - Tên và hình 7 món: ý tưởng, sẽ đổi được khi thấy mẫu vẽ.
+
+## Thêm ngày 29/12: nhìn từ phía người chơi
+
+Chủ game giao quyết theo đề xuất ("làm theo đề xuất, m cứ tự đặt mình là một
+nhà phát hành game lỗi lạc hiểu tâm lý khách hàng"). Bốn điều này giữ xuyên suốt:
+
+1. **Luôn thấy món kế tiếp.** Trước khi leo, sau mỗi tầng và cả lúc thua đều
+   hiện hình món gần nhất và còn mấy tầng nữa.
+2. **Thua vẫn thấy mình tiến lên.** Màn thua nói đã qua mấy tầng, được gì, lượt
+   sau bắt đầu từ đâu. Nút leo lại nằm ngay đó.
+3. **Khoe được ngay.** Vừa nhận món là có nút mặc liền, và bạn bè thấy ở Lobby
+   và Plaza.
+4. **Không ép.** Không đếm ngược hối thúc, không mất đồ vì nghỉ vài ngày, không
+   bán lượt leo hay món Spire.
