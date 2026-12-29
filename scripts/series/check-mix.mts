@@ -12,7 +12,7 @@ import type { SceneScript } from "./engine/scene";
 import { takeOf } from "./engine/speech";
 import { BEDS } from "./sound/beds";
 import { isComic } from "./sound/foley-comic";
-import { between, onPhone, together, windows } from "./sound/heard";
+import { between, onPhone, SPEECH, together, windows } from "./sound/heard";
 import { RAISED_DB } from "./sound/loudness";
 import { mixScene, type Stereo } from "./sound/mix";
 import { speakerFrom } from "./sound/takes";
@@ -21,11 +21,10 @@ import { readWav } from "./sound/wav";
 const [work] = process.argv.slice(2);
 if (!work) throw new Error("Say the folder render-sound.mts wrote to");
 const TAKES = fileURLToPath(new URL("./episodes/ep1/takes", import.meta.url));
-/** Under the voices a bed is this far, in dB on a phone: nearer it pushes into
- *  them, alone or under words; farther it is not heard at all. */
-const UNDER = { alone: 14, words: 16, most: 38 } as const;
-/** Where speech lives, in Hz: under words a bed is as far under them there. */
-const SPEECH = { from: 1000, to: 4000 } as const;
+/** Under the voices a bed is this far, in dB on a phone: nearer it is louder
+ *  than the rain the owner chose (28 Dec, in the doorway: 14.4 alone, 15 under
+ *  words); farther it is not heard at all. */
+const UNDER = { alone: 14, words: 14.5, most: 38 } as const;
 /** Close thunder is a moment of the story: check-weather.mts holds it. */
 const STRIKES = "thunder-near";
 
@@ -59,7 +58,7 @@ const spoken = heard("voice"),
     heard("voice", inSpeech).filter((w, i) => talks(w.t) && spoken[i].db > -45),
   );
 const music = heard("music");
-console.log(`voices: ${voices.toFixed(1)} dB (raised ${raised.toFixed(1)})`);
+console.log(`voices: ${voices.toFixed(1)} dB, at 1-4 kHz ${clear.toFixed(1)} (raised ${raised.toFixed(1)})`);
 
 /** The film with everything silent but one kind of sound. */
 const only = (kind: string): SceneScript => ({

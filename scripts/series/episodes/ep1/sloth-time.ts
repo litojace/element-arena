@@ -36,6 +36,7 @@ export const SLOTH_TIME: SceneScript = {
       text: "…Got it.",
       at: SLOTH.gotIt,
       until: 5.9,
+      lifted: 2,
     },
     {
       id: "is-it-okay",

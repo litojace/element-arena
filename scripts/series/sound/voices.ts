@@ -24,6 +24,10 @@ const BESIDE_SPOKEN: Record<Said, number> = {
   shouted: 3,
 };
 
+/** How much louder a line is than if it were simply spoken, in dB. */
+export const besideSpoken = ({ said = "spoken" }: { said?: Said }) =>
+  BESIDE_SPOKEN[said];
+
 /** The gain that makes `line` as loud as it is meant to be. */
 export function levelingOf(line: Float32Array, said: Said = "spoken") {
   const heard = filter("high", PHONE_FROM_HZ);
@@ -36,6 +40,6 @@ export function levelingOf(line: Float32Array, said: Said = "spoken") {
     counted++;
   }
   if (!counted) throw new Error("A line came out silent");
-  const wanted = SPOKEN_RMS * 10 ** (BESIDE_SPOKEN[said] / 20);
+  const wanted = SPOKEN_RMS * 10 ** (besideSpoken({ said }) / 20);
   return wanted / Math.sqrt(sum / counted);
 }

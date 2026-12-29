@@ -138,6 +138,12 @@ const arm = (side: 1 | -1, up: number): ArmPose => ({
   arm: side < 0 ? "armL" : "armR",
   bones: between(FRONT.hangs, FRONT.up, up),
 });
+/** So much nearer to Mossloth it sits, from the cut to that one on: its whole
+ *  face is in the picture. */
+const CLOSER = 8;
+/** It has turned to Mossloth by the cut, and looks until the next. */
+const looksAtMossloth = (t: number) =>
+  ease(t, NINE.mossloths - 0.25, NINE.mossloths);
 /** Each holds up its own two: Voltkit, then Pyranda, then Mossloth. */
 function lookingCast(t: number): Placed[] {
   const own = ownUp(t),
@@ -151,6 +157,7 @@ function lookingCast(t: number): Placed[] {
     },
     {
       ...sitting("voltkit"),
+      x: SITS.voltkit.x - (t >= NINE.mossloths ? CLOSER : 0),
       turned: { flame: 0.08 },
       arms: [arm(-1, own), arm(1, own)],
     },
@@ -237,8 +244,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
         );
       },
     };
-  const looksRight = pyrandasUp(t) * (1 - mosslothsUp(t)),
-    looksLeft = mosslothsUp(t);
+  const looksLeft = looksAtMossloth(t),
+    looksRight = pyrandasUp(t) * (1 - looksLeft);
   return {
     facing: "down",
     mouth: speaks(t, "voltkit") ?? (t < NINE.sinks ? "eek" : "own"),

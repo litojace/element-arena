@@ -15,7 +15,7 @@ import { mixScene, STEMS } from "./sound/mix";
 import { writeWav } from "./sound/wav";
 
 /** The peak nothing passes (dBFS). */
-const CEILING_DB = -3;
+const CEILING_DB = -2;
 
 const TAKES = fileURLToPath(new URL("./episodes/ep1/takes", import.meta.url));
 

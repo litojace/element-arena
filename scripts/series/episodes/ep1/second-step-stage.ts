@@ -92,14 +92,26 @@ const UP_AHEAD = {
 } as const;
 const TOES_UP = -0.16;
 /** The other one bears it: right under it, so that both are seen, apart. */
-const UNDER_IT = { x: -3 } as const;
+const UNDER_IT = { x: -4.5 } as const;
+/** So much taller it stands on that one leg, in rig units: straight, with its
+ *  foot seen under the belly, toes and all. */
+const TALLER = 4.4;
 const mosslothsLegs = (t: number): LegPose[] => {
   const { legs } = gaitOf("mossloth", t);
   const k = lifted(t),
     up = legs.map((leg) =>
       leg.near
-        ? { ...leg, ...UP_AHEAD, sole: mix(leg.sole ?? 0, TOES_UP, k) }
-        : { ...leg, foot: { ...leg.foot, ...UNDER_IT } },
+        ? {
+            ...{ ...leg, ...UP_AHEAD },
+            hip: { ...UP_AHEAD.hip, y: UP_AHEAD.hip.y - TALLER },
+            foot: { ...UP_AHEAD.foot, y: UP_AHEAD.foot.y - TALLER },
+            sole: mix(leg.sole ?? 0, TOES_UP, k),
+          }
+        : {
+            ...leg,
+            hip: { x: UNDER_IT.x + 1, y: leg.hip.y - 2 },
+            foot: { ...leg.foot, ...UNDER_IT },
+          },
     );
   return legsBetween(legs, up, k);
 };
@@ -235,7 +247,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1.1);
     // The second one today.
     const lifts = lifted(t);
-    s.move(0, -gaitOf("mossloth", t).rise);
+    s.move(0, -gaitOf("mossloth", t).rise - TALLER * lifts);
     s.spin(0.05 * lifts);
     s.shut(blinks(t, [2.6], 0.42));
   },
