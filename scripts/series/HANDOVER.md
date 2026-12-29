@@ -35,6 +35,14 @@ Every shot, from the stills on:
     alike. None across another's face, none from where no shoulder is;
   - so place the bodies first: these arms reach about a head's half past the
     belly. `check-arms.mts` measures every frame and must list none.
+  - a tool is made to the arm that holds it (owner, 28 Dec, on Cindrake's
+    spoon): a short-armed champion holds it at the very end of its handle, with
+    only a small knob showing behind the paw (a third of a paw at most), so
+    nothing crosses the forearm, the bracer or the belly. One tool, one length,
+    in every shot, held or lying; its business end stays big, since that is
+    what reads on a phone;
+  - what is part of a face stays in every mouth: Cindrake's one fang, same
+    side, same size (`FANGS` in engine/talking-heads.ts);
   - it grows OUT of its body, as the game's own does (docs/champion-style-2-0.md,
     "arms"): from the front and from behind its root is under the torso; in
     profile the near one lies on the body, open at the shoulder, no ink across

@@ -19,7 +19,8 @@ const { hip, out, up, belly, startled, hangs } = {
   ...FRONT,
   hangs: { upper: 50, fore: 3 },
 };
-/** The spoon up and out, clear of the horn on that side. */
+/** The spoon up and out, clear of the horn on that side. It is always in the
+ *  same paw, its own right one: the one away from the tail and its flame. */
 const RAISED = { upper: 74, fore: 118 } as const;
 
 export const CINDRAKE_LINES: readonly LinePose[] = [
@@ -38,8 +39,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "You're LATE! Is that my butter?",
     pose: {
       ...{ facing: "down", mood: "determined", mouth: "agape" },
-      arms: both(hip, RAISED),
-      spoon: { arm: "armR", turn: 34 },
+      arms: both(RAISED, hip),
+      spoon: { arm: "armL", turn: -34 },
       flame: 1.15,
     },
   },
@@ -47,7 +48,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     shot: 16,
     line: "Last one on the left! Gimme!",
     pose: {
-      ...{ facing: "down", mood: "determined", gaze: "right", mouth: "open" },
+      ...{ facing: "down", mood: "determined", gaze: "left", mouth: "open" },
       arms: both(out, hip),
       spoon: { arm: "armL", turn: -76 },
       act: (s) => s.spin(-0.06),
@@ -58,8 +59,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "It's called BAKING!",
     pose: {
       ...{ facing: "down", mood: "happy", mouth: "agape" },
-      arms: both(startled, RAISED),
-      spoon: { arm: "armR", turn: 40 },
+      arms: both(RAISED, belly),
+      spoon: { arm: "armL", turn: -40 },
       flame: 1.2,
     },
   },
@@ -81,8 +82,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "My OVEN! You guys are SO...",
     pose: {
       ...{ facing: "down", mood: "determined", mouth: "agape" },
-      arms: both(startled, RAISED),
-      spoon: { arm: "armR", turn: 30 },
+      arms: both(RAISED, hip),
+      spoon: { arm: "armL", turn: -30 },
       flame: 2,
     },
   },
@@ -112,8 +113,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "I ordered butter. A MONTH ago!",
     pose: {
       ...{ facing: "down", mood: "focus", mouth: "open" },
-      arms: both(hip, RAISED),
-      spoon: { arm: "armR", turn: 12 },
+      arms: both(RAISED, hip),
+      spoon: { arm: "armL", turn: -34 },
     },
   },
   {
@@ -121,8 +122,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "Funny. Some shady guy was looking for a box, too.",
     pose: {
       ...{ facing: "down", mood: "gentle", gaze: "right", mouth: "small" },
-      arms: both(belly, FRONT.offers),
-      spoon: { arm: "armR", turn: 24, bite: true },
+      arms: both(FRONT.offers, belly),
+      spoon: { arm: "armL", turn: -24, bite: true },
     },
   },
   {
@@ -130,8 +131,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "Super polite. Way too many arms.",
     pose: {
       ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "forced" },
-      arms: both(belly, out),
-      spoon: { arm: "armR", turn: 74 },
+      arms: both(out, belly),
+      spoon: { arm: "armL", turn: -74 },
     },
   },
   {
