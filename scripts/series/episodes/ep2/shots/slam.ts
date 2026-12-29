@@ -25,7 +25,7 @@ const BLOWN_OFF = {
 /** While the nut flew the box slid on, half in at the oven's mouth, with
  *  Voltkit still at its end. */
 const BOX_WAS = OVEN.face + 0.45,
-  VOLTKIT_WAS = onBench(BOX_WAS + 0.62, 1.4),
+  VOLTKIT_WAS = onBench(BOX_WAS + 0.62, 1.36),
   /** Over the picture's top, in units. */
   GONE = 3.4;
 /** Its tail swings down and under it, toward the fire, as the paws do. */
@@ -131,7 +131,8 @@ const slam: KitchenShot = {
                 ...({ id: "voltkit", facing: "up", mood: "normal" } as const),
                 ...{ at: VOLTKIT_WAS, floured: 1 },
                 ...{ tail: TAILS.stiff, lifted: THROWN.voltkit * hit },
-                arms: hit ? both(FRONT.up) : undefined,
+                // (A mitt on the box, until it is thrown.)
+                arms: hit ? both(FRONT.up) : both(FRONT.hangs, FRONT.out),
               },
             ]
           : []),

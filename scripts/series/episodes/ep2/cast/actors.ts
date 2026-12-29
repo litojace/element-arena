@@ -89,6 +89,9 @@ export interface Actor
   box?: HeldBox | BoxOnHead;
   /** Off the ground by so much: its shadow stays at `at`. */
   lifted?: number;
+  /** From the side, the bag so much nearer its body than usual, in rig units:
+   *  its far paw is seen past it. */
+  bagCloser?: number;
   /** How much of it is under flour, 0 to 1. */
   floured?: number;
   /** The whole picture is white but for its eyes, so far, 0 to 1. */
@@ -146,10 +149,13 @@ const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
     nut: { ...nut, big: nut.big * k, out: (nut.out ?? 0) * k },
   };
 };
-const bagOf = ({ facing }: Actor): Placed["holds"] => ({
-  ...{ what: "chestnuts", squeezed: 0.05, hugged: true },
-  ...(facing === "down" ? HUGGED.front : HUGGED.side),
-});
+const bagOf = ({ facing, bagCloser = 0 }: Actor): Placed["holds"] => {
+  const at = facing === "down" ? HUGGED.front : HUGGED.side;
+  return {
+    ...{ what: "chestnuts", squeezed: 0.05, hugged: true },
+    ...{ ...at, x: at.x - bagCloser },
+  };
+};
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
@@ -345,7 +351,16 @@ export async function createActors(
         });
         if (it.floured || it.dusted) {
           const hasCrumbs = it.floured === 1;
-          if (hasCrumbs) keep(crumbs, () => drawCrumbs(studio, p));
+          if (hasCrumbs)
+            keep(crumbs, () => {
+              drawCrumbs(studio, p);
+              // (They lie on its shoulders, under its chin.)
+              figures.drawOnly(["head"], { asPosed: true });
+              c.globalCompositeOperation = "destination-out";
+              studio.drawCell(p);
+              c.globalCompositeOperation = "source-over";
+              figures.drawAgain();
+            });
           keep(clean, () => {
             // (Its two leaves are as green as ever.)
             drawsSprig(true);

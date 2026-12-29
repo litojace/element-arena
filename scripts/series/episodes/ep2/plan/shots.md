@@ -14,10 +14,10 @@ Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last doo
 | 2 | 0:03.6 | 1.0 | card | Red stamp: DO NOT OPEN · EPISODE 2 | the stamped words |  |
 | 3 | 0:04.6 | 2.2 | outside | Evening, the bakery with the cake on its roof, CLOSED on the door; Voltkit pushes it open, one ring | the three with the box at the bakery's door |  |
 | 4 | 0:06.8 | 2.2 | A | Wide: the giant kitchen; three tiny ones tiptoe in from the door, left | three tiny figures in a giant kitchen |  |
-| 5 | 0:09.0 | 4.3 | A | Voltkit, box 9 on its head, sweeps one arm out | Voltkit and the 9 on its head | Voltkit: Find a building. Count the doors. Last one's it. Easy! |
+| 5 | 0:09.0 | 4.3 | A | From knee height, near: Voltkit, box 9 on its head, sweeps one arm out | Voltkit and the 9 on its head | Voltkit: Find a building. Count the doors. Last one's it. Easy! |
 | 6 | 0:13.3 | 1.7 | A | Behind them the lamp by the door fades, then the next; only Pyranda looks, ears down | the lamps going out, and Pyranda who sees it |  |
-| 7 | 0:15.0 | 2.7 | A | Pyranda close to Voltkit, holding its tail | Pyranda's face, its paw on Voltkit's tail | Pyranda: What happens when it gets to zero? |
-| 8 | 0:17.7 | 5.1 | A | The two walking | Voltkit and Pyranda, both whole | Voltkit: We'll be done by eight. / Pyranda: Eight o'clock... or number eight? |
+| 7 | 0:15.0 | 2.7 | A | Pyranda alone, very near; of Voltkit only the end of its tail, in Pyranda’s paw | Pyranda's face, its paw on Voltkit's tail | Pyranda: What happens when it gets to zero? |
+| 8 | 0:17.7 | 5.1 | A | The two walking, and we with them: the doors go by; Pyranda stops, Voltkit goes on | Voltkit and Pyranda, both whole | Voltkit: We'll be done by eight. / Pyranda: Eight o'clock... or number eight? |
 | 9 | 0:22.8 | 3.0 | A | Voltkit stops mid-step; eyes left, right, up; stiff grin | Voltkit's stiff grin | Voltkit: ...Yes. |
 | 10 | 0:25.8 | 3.6 | A | Chop. Chop. Chop. The horned shadow grows up the wall; three paws link | the horned shadow over the three |  |
 | 11 | 0:29.4 | 2.6 | A | The three, close; Pyranda whispers | Pyranda's frightened face | Pyranda: That's an axe. |
@@ -37,19 +37,19 @@ Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last doo
 | 25 | 1:04.5 | 1.9 | A | Voltkit lunges after it | Voltkit's lunge | Voltkit: That's NOT butter! |
 | 26 | 1:06.4 | 1.6 | A | Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth; Pyranda takes one and runs right | the one chestnut that rolls away |  |
 | 27 | 1:08.0 | 1.3 | A | Spark Dart; Cindrake ducks; the flour sack behind it takes it: BOOM | Voltkit's spark on its way to the flour sack |  |
-| 28 | 1:09.3 | 1.8 | A | All white | the white |  |
-| 29 | 1:11.1 | 3.4 | A | Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints to Mossloth's heel; Mossloth whole, dusted, its two leaves fresh green | the dent and the tiny prints; Voltkit white behind | Voltkit: Ah... ah... CHOO! |
+| 28 | 1:09.3 | 1.8 | A | All white; then two eyes open in it, alone, and blink once | two eyes in the white |  |
+| 29 | 1:11.1 | 3.4 | A | Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green | the dent and the tiny prints; Voltkit white behind | Voltkit: Ah... ah... CHOO! |
 | 30 | 1:14.4 | 1.5 | A | Magma Leap from the floor to the bench's middle; it shoves the box left | Cindrake in its leap |  |
 | 31 | 1:15.9 | 3.5 | A | Voltkit on the box's back end, heels plowing; the pan whips past Mossloth: one step on, still short of the chestnut bag (its slow step is heard) | Voltkit's heels plowing behind the box | Voltkit: Mossloth! Stop the box! |
 | 32 | 1:19.4 | 3.6 | A | Mossloth looks left at the box, right at the cake box, and back | Mossloth's eyes between two boxes | Mossloth: ...Which one? |
-| 33 | 1:23.0 | 1.9 | A | Voltkit, shrill; the glow on its face | Voltkit's shriek, red with the glow | Voltkit: THERE'S ONLY ONE! |
+| 33 | 1:23.0 | 1.9 | A | Voltkit dragged along, both mitts on the box, shrill; the glow on its face | Voltkit's shriek, red with the glow | Voltkit: THERE'S ONLY ONE! |
 | 34 | 1:25.0 | 0.8 | A | Mossloth, now level with the chestnut bag; its arm starts up, far too late | Mossloth's arm, a hand's width up |  |
-| 35 | 1:25.8 | 4.2 | A | Pyranda alone at the right end, one chestnut; looks, shuts its eyes, winds up | Pyranda alone, its last chestnut | Pyranda: Sorry, sorry, SORRY! |
+| 35 | 1:25.8 | 4.2 | A | Pyranda alone at the right end, one chestnut; looks, shuts its eyes; its arm goes further back with each "sorry", and lets go on the third | Pyranda alone, its last chestnut | Pyranda: Sorry, sorry, SORRY! |
 | 36 | 1:29.9 | 1.0 | A | The burning chestnut arcs over everyone; we fly after it, turning until the oven is straight ahead | the burning chestnut in the air |  |
-| 37 | 1:30.9 | 1.5 | B | It bursts before the oven; the air rushes back in and the iron door SLAMS; dark | the blast and the door that slams; Cindrake blown back |  |
+| 37 | 1:30.9 | 1.5 | B | The box half in the oven's mouth, Voltkit at it; the chestnut bursts and throws both up; the air rushes back in and the iron door SLAMS; dark | the blast and the door that slams; Cindrake blown back |  |
 | 38 | 1:32.4 | 0.6 | B | Looking up: the spoon spins into a ceiling beam and sticks, thunk | the spoon stuck in the beam |  |
-| 39 | 1:33.0 | 1.9 | B | Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms | the box in Pyranda's arms |  |
-| 40 | 1:34.9 | 4.2 | B | Pyranda opens one eye, then the other; its tail glows | Pyranda's one open eye | Pyranda: Was I brave? My eyes were closed. |
+| 39 | 1:33.0 | 1.9 | B | Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms; Mossloth one step behind | the box in Pyranda's arms |  |
+| 40 | 1:34.9 | 4.2 | B | Pyranda opens one eye, then the other; its tail glows; Mossloth still one step off | Pyranda's one open eye | Pyranda: Was I brave? My eyes were closed. |
 | 41 | 1:39.1 | 2.8 | B | Mossloth takes its last step up beside it, well past the bag, and nods | Mossloth's nod | Mossloth: ...Still counts. |
 | 42 | 1:41.9 | 1.6 | B | Only now its arm is up; above, the spoon wobbles loose from the beam: Sloth Time catches it | the spoon, hardly falling any more |  |
 | 43 | 1:43.5 | 2.9 | B | Four heads sink with the spoon: clonk | the spoon on the floor under four faces |  |
@@ -65,7 +65,7 @@ Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last doo
 | 53 | 2:16.7 | 2.0 | B | The music droops; Pyranda, small | Pyranda, small | Pyranda: ...What shady guy? |
 | 54 | 2:18.7 | 3.8 | B | Cindrake, chewing | Cindrake, chewing | Cindrake: Super polite. Way too many arms. |
 | 55 | 2:22.5 | 1.3 | B | The spoon points past us; three heads turn | the spoon pointing past us |  |
-| 56 | 2:23.8 | 2.8 | wall | Past their backs: eight ink trails down the floured wall, one ends beside the box | the ink on the white wall |  |
+| 56 | 2:23.8 | 2.8 | wall | Past their backs: eight ink trails down the floured wall, the one that ends beside the box still running | the ink on the white wall |  |
 | 57 | 2:26.6 | 2.2 | wall | The lamps fade one by one, the last right over them | the last lamp |  |
 | 58 | 2:28.8 | 4.0 | B | Dark: four pairs of eyes, all three flames (Cindrake's two, Pyranda's tail) down to dull beads that light nothing | four pairs of eyes | Voltkit: Nobody move. / Mossloth: ...Wasn't going to. |
 | 59 | 2:32.8 | 2.8 | B | scritch… low, by the box: three pairs of eyes slide toward it, Mossloth's stay. scritch… the three look at each other: not you? Then nothing | three pairs of eyes on one spot |  |

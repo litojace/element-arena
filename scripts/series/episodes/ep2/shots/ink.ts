@@ -48,17 +48,17 @@ const turnedAway: Actor[] = [
     ...{ id: "mossloth", at: floor(4.45, 2.35) },
     ...poseIn(MOSSLOTH_LINES, 56),
   },
-  { ...{ id: "voltkit", at: floor(5.05, 2.5) }, ...poseIn(VOLTKIT_LINES, 56) },
+  { ...{ id: "voltkit", at: floor(5.13, 2.5) }, ...poseIn(VOLTKIT_LINES, 56) },
   {
     ...{ id: "cindrake", facing: "up", mood: "normal" },
-    ...{ at: floor(2.3, 2.45), tail: TAILS.low },
+    ...{ at: floor(2.2, 2.45), tail: TAILS.low },
   },
 ];
 /** (Wide enough for all eight to be counted.) */
 const theWall = {
   ...{ ...SHUT, covers: inked(), things: boxAtTheEnd(9) },
   lens: fromFront(floor(4.2, 2.4), {
-    ...{ focal: 2150, up: 2.2, on: { x: 750, y: 1330 } },
+    ...{ focal: 2150, up: 2.2, on: { x: 735, y: 1330 } },
   }),
   who: turnedAway,
 };

@@ -13,7 +13,7 @@ import {
   showsTheEye,
   TINY,
 } from "../../shots/ink";
-import { shoved, type Motion } from "../motion";
+import type { Motion } from "../motion";
 import { THE_END } from "../the-end";
 import { evenly, lensBetween, shivers, trucked, winksAt } from "../moves";
 
@@ -21,7 +21,7 @@ const alongTheWall: Motion = {
   nears: 0,
   // (The one that comes to the box is still on its way.)
   scene: ({ t, lasts }, still, ready) => ({
-    lens: trucked(still.lens, mix(-0.28, 0, evenly(t, 0, lasts, 0.6))),
+    lens: trucked(still.lens, mix(0.2, 0, evenly(t, 0, lasts, 0.6))),
     covers: stillRunning(ready, mix(0.12, 1, evenly(t, 0, lasts - 0.1, 0.1))),
   }),
 };
@@ -89,9 +89,6 @@ const EACH_OTHER: Partial<Record<Actor["id"], Actor["gaze"]>> = {
 };
 const notYou: Motion = {
   nears: 0,
-  scene: ({ t }, still) => ({
-    lens: shoved(still.lens, -90 * ease(t, SLIPS_OFF.from, SLIPS_OFF.to), 0),
-  }),
   who({ t }) {
     return each((id) => {
       if (id === "mossloth") return {};

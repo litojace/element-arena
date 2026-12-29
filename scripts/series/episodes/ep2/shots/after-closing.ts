@@ -47,7 +47,11 @@ export const AFTER_CLOSING = [
     who: tiptoeing(3.3, 0.68),
   }),
   posed(5, {
-    lens: fromFront(floor(3.8, 2.2), { focal: 4600, on: { x: 540, y: 1310 } }),
+    // (From knee height, the floor right before us: the box towers over them.)
+    lens: skimming(floor(3.82, 2.2), {
+      // (From the right, so that no cake stands on the box.)
+      ...{ focal: 3700, up: 0.4, aside: 1.15, on: { x: 540, y: 1395 } },
+    }),
     who: [voltkit(5, 3.45), pyranda(7, 4.25, 1.9)],
   }),
   posed(6, {
@@ -65,22 +69,27 @@ export const AFTER_CLOSING = [
   }),
   posed(7, {
     evening: lampsOut(2),
-    lens: fromFront(floor(3.1, 2.2), { focal: 5800, on: { x: 540, y: 1420 } }),
+    // (One face, and all it holds on to.)
+    lens: fromFront(floor(3.52, 2.2), {
+      focal: 10500,
+      on: { x: 498, y: 1650 },
+    }),
     who: [
       {
-        ...{ id: "voltkit", facing: "left", at: floor(2.8, 2.2) },
+        ...{ id: "voltkit", facing: "left", at: floor(2.72, 2.2) },
         ...{ mood: "normal", mouth: "own", box: { onHead: true, tip: 2 } },
-        tail: TAILS.pleased,
+        // (Its end is as far back as it goes: in the other's paw.)
+        tail: { bends: [-20, -14, -4, 14, 72] },
         arms: strides("voltkit", 0),
       },
-      pyranda(7, 3.52),
+      { ...pyranda(7, 3.52, 2.4), bagCloser: 6.5 },
     ],
   }),
   posed(8, {
     evening: lampsOut(2),
     lens: lookingDown(floor(2.8, 2.2), {
-      focal: 2950,
-      on: { x: 562, y: 1300 },
+      focal: 3200,
+      on: { x: 562, y: 1310 },
     }),
     who: [voltkit(8, 2.35), pyranda(8, 3.15)],
   }),

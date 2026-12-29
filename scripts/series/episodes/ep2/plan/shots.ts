@@ -54,7 +54,8 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
-      shows: "Voltkit, box 9 on its head, sweeps one arm out",
+      shows:
+        "From knee height, near: Voltkit, box 9 on its head, sweeps one arm out",
       about: "Voltkit and the 9 on its head",
       lines: ["ep2-02-voltkit"],
       quiet: 0.4,
@@ -69,14 +70,16 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
-      shows: "Pyranda close to Voltkit, holding its tail",
+      shows:
+        "Pyranda alone, very near; of Voltkit only the end of its tail, in Pyranda’s paw",
       about: "Pyranda's face, its paw on Voltkit's tail",
       lines: ["ep2-03-pyranda"],
       quiet: 0.2,
     },
     {
       from: "A",
-      shows: "The two walking",
+      shows:
+        "The two walking, and we with them: the doors go by; Pyranda stops, Voltkit goes on",
       about: "Voltkit and Pyranda, both whole",
       lines: ["ep2-04-voltkit", "ep2-05-pyranda"],
       quiet: 0.4,
@@ -225,11 +228,16 @@ export const SHOTS: readonly Shot[] = [
       about: "Voltkit's spark on its way to the flour sack",
       quiet: 1.3,
     },
-    { from: "A", shows: "All white", about: "the white", quiet: 1.8 },
+    {
+      from: "A",
+      shows: "All white; then two eyes open in it, alone, and blink once",
+      about: "two eyes in the white",
+      quiet: 1.8,
+    },
     {
       from: "A",
       shows:
-        "Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints to Mossloth's heel; Mossloth whole, dusted, its two leaves fresh green",
+        "Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green",
       about: "the dent and the tiny prints; Voltkit white behind",
       lines: ["choo"],
       quiet: 1.2,
@@ -263,7 +271,8 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
-      shows: "Voltkit, shrill; the glow on its face",
+      shows:
+        "Voltkit dragged along, both mitts on the box, shrill; the glow on its face",
       about: "Voltkit's shriek, red with the glow",
       lines: ["ep2-17-voltkit"],
       quiet: 0.1,
@@ -278,7 +287,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "A",
       shows:
-        "Pyranda alone at the right end, one chestnut; looks, shuts its eyes, winds up",
+        'Pyranda alone at the right end, one chestnut; looks, shuts its eyes; its arm goes further back with each "sorry", and lets go on the third',
       about: "Pyranda alone, its last chestnut",
       lines: ["sorry"],
       quiet: 1.2,
@@ -294,7 +303,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "B",
       shows:
-        "It bursts before the oven; the air rushes back in and the iron door SLAMS; dark",
+        "The box half in the oven's mouth, Voltkit at it; the chestnut bursts and throws both up; the air rushes back in and the iron door SLAMS; dark",
       about: "the blast and the door that slams; Cindrake blown back",
       quiet: 1.5,
     },
@@ -309,7 +318,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "B",
       shows:
-        "Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms",
+        "Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms; Mossloth one step behind",
       about: "the box in Pyranda's arms",
       quiet: 1.9,
     },
@@ -317,7 +326,8 @@ export const SHOTS: readonly Shot[] = [
   ...inPart("Still counts", [
     {
       from: "B",
-      shows: "Pyranda opens one eye, then the other; its tail glows",
+      shows:
+        "Pyranda opens one eye, then the other; its tail glows; Mossloth still one step off",
       about: "Pyranda's one open eye",
       lines: ["ep2-18-pyranda"],
       quiet: 1.2,
@@ -441,7 +451,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "wall",
       shows:
-        "Past their backs: eight ink trails down the floured wall, one ends beside the box",
+        "Past their backs: eight ink trails down the floured wall, the one that ends beside the box still running",
       about: "the ink on the white wall",
       quiet: 2.8,
     },

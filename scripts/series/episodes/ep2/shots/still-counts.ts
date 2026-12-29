@@ -101,7 +101,7 @@ export const STILL_COUNTS = [
   }),
   posed(40, {
     ...SHUT,
-    lens: seenAt(2.27, 6000, { feet: 1420 }),
+    lens: seenAt(2.2, 5900, { feet: 1420 }),
     things: bagStays,
     who: [withTheBox(40), oneStepAway],
   }),
