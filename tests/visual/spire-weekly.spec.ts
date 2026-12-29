@@ -122,12 +122,13 @@ for (const size of SIZES)
       await expect(tab.locator(".wk-floor.is-next")).toHaveCount(1);
       await expect(tab.locator(".wk-floor").last()).toContainText("80");
       await expect(tab.locator(".wk-goal")).toContainText("Rule Bender");
-      // The rule and all five floors with their prizes need no scrolling.
-      const body = (await tab.boundingBox())!,
-        floors = (await tab.locator(".wk-floors").boundingBox())!;
-      expect(floors.y + floors.height).toBeLessThanOrEqual(
-        body.y + body.height,
-      );
+      // The rule, what more weeks give and all five floors with their prizes
+      // need no scrolling.
+      const body = (await tab.boundingBox())!;
+      for (const part of [".wk-goal", ".wk-floors"]) {
+        const box = (await tab.locator(part).boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(body.y + body.height);
+      }
       expect(
         await layoutProblems(page, { phone: size.phone, inset: size.inset }),
       ).toEqual([]);
@@ -210,9 +211,12 @@ test("the pick room names the week's rule", async ({ browser }, info) => {
     await openPlayPanel(page);
     await createRoom(page);
     await expect(page.locator(".pr-mode")).toHaveText(
-      "Weekly challenge · HardGlass Day",
+      "Weekly challengeGlass Day",
     );
-    await expect(page.locator(".pr-foe")).toContainText("Nobody blink");
+    await expect(page.locator(".pr-foe")).toContainText("Hard · Everyone hits");
+    // Its top bar stays on one line, on the smallest phone too.
+    const kicker = (await page.locator(".pr-kicker").boundingBox())!;
+    expect(kicker.height).toBeLessThan(20);
     await settle(page);
     await snap(page, info, "weekly-pick-room");
   } finally {

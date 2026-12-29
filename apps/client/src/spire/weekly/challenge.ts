@@ -49,11 +49,15 @@ export function shownFloor(climb: Climb): number | string {
 /** "Weekly challenge · Zoomies". */
 export const challengeTitle = (c: Challenge) =>
   t("weekly.room", { rule: weeklyRuleName(c.rule) });
-/** What its pick room says in place of the Spire's zone and first floor. */
+/** What its pick room says in place of the Spire's zone and first floor. Its
+ *  top bar has room for one short line: Hard is said beside the rule. */
 export const challengeRoom = (c: Challenge) => ({
-  kicker: `${t("weekly.kicker")} · ${weeklyLevelName(c.level)}`,
+  kicker: t("weekly.kicker"),
   name: weeklyRuleName(c.rule),
-  line: weeklyRuleLine(c.rule),
+  line:
+    c.level === "hard"
+      ? `${weeklyLevelName(c.level)} · ${weeklyRuleLine(c.rule)}`
+      : weeklyRuleLine(c.rule),
 });
 /** How big the rule draws the Echoes (the server's hit area grows the same). */
 export const echoSize = (climb: Climb | undefined) =>

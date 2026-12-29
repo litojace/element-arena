@@ -9,6 +9,8 @@ import {
   settle,
   snap,
 } from "./helpers";
+import { clearanceProblems } from "./clearance";
+import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
 import { resultsProblems } from "./results-check";
 import { detailsText } from "./results-read";
@@ -311,7 +313,11 @@ for (const lang of LANGS)
       });
       await expect(page.locator(".rites-foot .sp-prize")).toBeVisible();
       await settle(page);
-      await expectMarksWhole(page, `prize-cards-${lang}`);
+      // The prize's own row: the header above the cards is raid-rites.css's.
+      await expectNoFontFallback(page, `prize-cards-${lang}`);
+      expect(
+        (await clearanceProblems(page)).filter((p) => p.includes("sp-prize")),
+      ).toEqual([]);
       await snap(page, info, `prize-cards-${lang}`);
     } finally {
       await close();

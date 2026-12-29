@@ -144,10 +144,14 @@ describe("the challenge's room", () => {
   });
   it("names its rule in the pick room, the briefing and the fight", () => {
     const s = room("big-friends", { hard: true });
-    expect(raidPick(s, 1)).toMatchObject({
-      kicker: "Weekly challenge · Hard",
+    // Its top bar is one short line: the rule's own line says Hard.
+    const pick = raidPick(s, 1)!;
+    expect(pick).toMatchObject({
+      kicker: "Weekly challenge",
       name: "Big Friends",
+      line: expect.stringMatching(/^Hard · /),
     });
+    expect(raidPick(room("big-friends"), 1)!.line).not.toContain("Normal");
     const card = spireOverlay({ ...s, phase: "briefing" }, s.players[0]);
     expect(card.title).toBe("Big Friends");
     expect(card.kicker).toBe("Weekly challenge · Hard");
