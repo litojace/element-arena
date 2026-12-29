@@ -9,7 +9,7 @@ import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { SHORT_CIRCUIT } from "../shots/short-circuit";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
-import { GOES_OUT } from "../plan/moments";
+import { FUR_SINKS, GOES_OUT } from "../plan/moments";
 
 const FADES = 0.09;
 const lit = (t: number, out: number) => 1 - ease(t, out, out + FADES);
@@ -28,11 +28,12 @@ const BEAD = { voltkit: 0.35, pyranda: 0.25 } as const;
 const ROW_BY_ROW: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 35),
   seconds: 3,
-  moves(t, { who: [puffball, pyranda] }) {
+  moves(t, { who: [coilemur, puffball, pyranda] }) {
     const dims = ease(t, GOES_OUT.open, 1.5);
     return {
       state: { night: nightAt(t) },
       who: [
+        { ...coilemur, act: (s) => alive(s, t, 2.1, 0.7) },
         {
           ...{ ...puffball, glows: mix(1, BEAD.voltkit, dims) },
           behind: [furBall(0.2 + t * 0.3)],
@@ -51,7 +52,8 @@ const ROW_BY_ROW: Clip = {
 };
 
 const OOPS = lineIn(36, "ep3-16-voltkit"),
-  SLIPS = [0.12, 0.42] as const;
+  SLIPS = [0.12, 0.42] as const,
+  SINKS_TO = 0.55;
 const OOPS_IN_THE_DARK: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 36),
   seconds: 1.6,
@@ -67,7 +69,12 @@ const OOPS_IN_THE_DARK: Clip = {
           ...{ ...puffball, says: undefined },
           glows: 0.5 * comes,
           mouth: saying(OOPS, t, "small" as const, "worried"),
-          behind: [furBall(0.2 + t * 0.3)],
+          behind: [
+            furBall(
+              0.2 + t * 0.3,
+              1 - SINKS_TO * ease(t, FUR_SINKS.from, FUR_SINKS.until),
+            ),
+          ],
           before: [
             hatOn(hat, { x: mix(1, 10, slips), turn: mix(8, 34, slips) }),
           ],

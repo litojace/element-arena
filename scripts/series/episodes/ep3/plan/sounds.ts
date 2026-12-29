@@ -4,6 +4,8 @@ import {
   BADGE_CLINKS_AT,
   CLINKS,
   THICK_DROP,
+  BOX_SLIDES,
+  FUR_SINKS,
   GOES_OUT,
   KNOCKS,
   LANDINGS,
@@ -173,8 +175,16 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("bulb-tick", GOES_OUT.lamps, -16),
     ...GOES_OUT.rows.map((at, far) => clack(far, at)),
   ],
-  "36": [one("rustle", 0.12, "far", { for: 0.3 })],
-  "37": [one("fire-swells", 0.1, "far", { for: 1.1 })],
+  "36": [
+    one("rustle", 0.12, "far", { for: 0.3 }),
+    one("tired-breath", FUR_SINKS.from, "far", {
+      for: FUR_SINKS.until - FUR_SINKS.from,
+    }),
+  ],
+  "37": [
+    one("box-down", BOX_SLIDES.until - 0.06, "under"),
+    one("fire-swells", 0.1, "far", { for: 1.1 }),
+  ],
   "39": [
     one("ink-creeps", 0, "under", { for: 0.55 }),
     one("ink", THICK_DROP.lands, "beside"),

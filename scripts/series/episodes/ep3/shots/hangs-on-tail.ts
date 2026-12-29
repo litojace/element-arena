@@ -12,7 +12,7 @@ import type { RoofThings } from "../props/roof-things";
 import { onItsHead } from "../props/on-sheet";
 import { slippedGoggles } from "../props/slipped-goggles";
 import { facing } from "../roof/views";
-import { TRAILING } from "./flies-backward";
+import { TRAILING, UNDER_THE_WORDS } from "./flies-backward";
 import type { RoofShot } from "./shot";
 
 const Y = -0.9;
@@ -243,7 +243,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   {
     shot: 27,
     // The cold open's own end: before the tank, under the cat.
-    lens: facing(-0.14, 2.8, { y: 0.4, horizon: 640 }),
+    lens: facing(-0.2, 3.5, UNDER_THE_WORDS),
     staged: ({ metal, towel }) => ({
       who: [
         coilemurPulls(metal, {

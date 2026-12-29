@@ -141,6 +141,8 @@ const TAIL_FLAME = { x: 7, y: Y + 0.3, up: 0.35 } as const;
 export const PAIR = { mossloth: 5.42, box: 6.02, coilemur: 6.62 } as const,
   ON_FLOOR = { turn: -18, above: 7 } as const,
   PAIR_LIGHT = firelight({ x: 6.6, y: Y + 0.5, up: 0.6 }, 1.05);
+/** One camera for shots 43 and 44: no cut between them. */
+const AT_THE_BOX = facing(PAIR.box + 0.08, 2.06, { y: Y, horizon: 345 });
 /** Shot 39: where the thick drop hangs from the rain pipe. */
 export const DROPS_AT = { x: 5.32, y: -1.66, up: 2.66 } as const;
 export const boxBetween = (out = 0) => ({
@@ -254,7 +256,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 43,
-    lens: facing(PAIR.box + 0.08, 2.06, { y: Y, horizon: 345 }),
+    lens: AT_THE_BOX,
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
@@ -274,7 +276,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 44,
-    lens: facing(PAIR.box + 0.1, 2.14, { y: Y, horizon: 360 }),
+    lens: AT_THE_BOX,
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
@@ -285,7 +287,6 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         coilemur(metal, {
           ...{ at: { x: PAIR.coilemur, y: Y, up: 0 }, mood: "normal" },
           ...{ says: "wide", gaze: "left", arms: both(FRONT.shows) },
-          act: (s) => tilts(s, -5),
         }),
       ],
       box: boxBetween(),

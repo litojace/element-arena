@@ -62,6 +62,8 @@ const SITS_DOWN: Clip = {
   },
 };
 
+const LEANS_IN = -6,
+  EAR_TO_IT = -0.14;
 const KNOCK: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 43),
   seconds: 1.9,
@@ -82,12 +84,12 @@ const KNOCK: Clip = {
         coilemur: {
           mood: hears ? "normal" : "sad",
           mouth: hears ? "small" : "shut",
-          turned: { ears: -0.14 * ease(t, KNOCKS[0], KNOCKS[0] + 0.15) },
+          turned: { ears: EAR_TO_IT * ease(t, KNOCKS[0], KNOCKS[0] + 0.15) },
           act(s) {
             alive(s, t, 2, 0.6);
             // It starts at the first, and leans in to the other two.
             s.move(0, -2.6 * bump(t, KNOCKS[0] + 0.05, KNOCKS[0] + 0.3));
-            tilts(s, -6 * ease(t, 1.1, 1.5));
+            tilts(s, LEANS_IN * ease(t, 1.1, 1.5));
           },
         },
       }),
@@ -100,16 +102,20 @@ const SAY_HI = lineIn(44, "ep3-18-coilemur"),
 const IT_DOES_THAT: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 44),
   seconds: 4.5,
+  goesOnAfter: KNOCK.seconds,
   moves(t, { who, lights }) {
-    const settles = ease(t, 2.3, 2.8),
+    // (Breath and flame go on where shot 43 has them.)
+    const on = KNOCK.seconds + t,
+      upright = ease(t, 0.15, 0.7),
+      settles = ease(t, 2.3, 2.8),
       hi = ease(t, 1.5, 1.8);
     return {
-      lights: byFlame(lights, t),
+      lights: byFlame(lights, on),
       who: changed(who, {
         mossloth: {
           mouth: saying(IT_DOES, t, "shut" as const, "gentle"),
           act(s) {
-            alive(s, t, 1.1, 0.9);
+            alive(s, on, 1.1, 0.9);
             // A shrug with its eyes: shut slowly, and open again.
             s.shut(blinks(t, [0.9, 2.35, 4.05], 0.34));
             tilts(s, 3 * bump(t, 2.6, 4.2));
@@ -118,10 +124,11 @@ const IT_DOES_THAT: Clip = {
         coilemur: {
           mouth: saying(SAY_HI, t, t < 0.35 ? "small" : ("open" as const)),
           arms: both(between(FRONT.lap, FRONT.shows, ease(t, 0.2, 0.5))),
+          turned: { ears: EAR_TO_IT * (1 - upright) },
           act(s) {
-            alive(s, t, 2, 0.7);
+            alive(s, on, 2, 0.6);
             s.move(0, -2.4 * bump(t, 1.5, 1.85));
-            tilts(s, 5 * settles - 2 * hi);
+            tilts(s, mix(LEANS_IN, -5, upright) + 5 * settles - 2 * hi);
             s.shut(blinks(t, [2.6, 3.9]));
           },
         },

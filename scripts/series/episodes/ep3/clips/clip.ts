@@ -8,6 +8,9 @@ import type { RoofShot } from "../shots/shot";
 export interface Clip {
   shot: RoofShot;
   seconds: number;
+  /** It goes on from the shot before, with no cut: so many seconds of the same
+   *  rain have fallen there. */
+  goesOnAfter?: number;
   /** Faces its still doesn't have. */
   faces?: FaceTable;
   /** What differs from its still at `t`. */

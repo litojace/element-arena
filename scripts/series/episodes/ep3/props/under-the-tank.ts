@@ -7,8 +7,8 @@ import { drawEye } from "../../../props/ink-eye";
 import { drawLump, type Lump } from "./ink-lump";
 import { drawPalmArm, type PalmArm, type PalmMoment } from "./open-palm";
 
-const LUMP: Lump = { x: 150, foot: 900, half: 400, tall: 330, runsOut: 1.1 },
-  EYE = { x: 262, y: 712, eye: 80, bark: 0, arms: [] } as const;
+const LUMP: Lump = { x: 150, foot: 1025, half: 400, tall: 395, runsOut: 1.1 },
+  EYE = { x: 262, y: 778, eye: 80, bark: 0, arms: [] } as const;
 /** Out of the dark low at its side, far from its eye, and along the floor; its
  *  palm is up before Coilemur. */
 const ARM: PalmArm = {

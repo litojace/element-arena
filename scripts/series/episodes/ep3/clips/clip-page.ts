@@ -64,7 +64,7 @@ export async function openClip(fonts: FontUrls, number: number) {
     throw new Error(
       `No clip of shot ${number}: ${CLIPS.map((it) => it.shot.shot).join(", ")}`,
     );
-  const { shot, seconds, moves, faces = {} } = clip,
+  const { shot, seconds, moves, goesOnAfter = 0, faces = {} } = clip,
     ready = await createRoofThings(),
     still = shot.staged(ready),
     table = everyFace(facesOf(still.who), faces),
@@ -80,6 +80,7 @@ export async function openClip(fonts: FontUrls, number: number) {
     table,
     numberIn(shot),
   );
+  stage.goesOn(goesOnAfter);
   let last: number | undefined,
     present: readonly Actor[] = still.who;
   return {

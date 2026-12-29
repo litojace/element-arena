@@ -12,6 +12,7 @@ import {
   FLIES_BACKWARD,
   onIt,
   TRAILING,
+  UNDER_THE_WORDS,
   WIRE,
   Y,
 } from "../shots/flies-backward";
@@ -56,9 +57,11 @@ export const COLD_OPEN: Clip = {
     ] as const;
     const taut = flown < 0.9;
     return {
-      lens: facing(mix(-0.4, -0.1, follows), mix(3.3, 2.7, follows), {
-        ...{ y: Y, horizon: 720 },
-      }),
+      lens: facing(
+        mix(-0.35, -0.2, follows),
+        mix(3.7, 3.5, follows),
+        UNDER_THE_WORDS,
+      ),
       things: taut ? [liveWire(...wire, 2, t)] : [],
       lights: taut ? [wireLight(...wire)] : [],
       who: [

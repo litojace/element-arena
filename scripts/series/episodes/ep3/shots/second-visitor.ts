@@ -121,9 +121,9 @@ const badged = ({ staff }: RoofThings, tail: CoilTail) => [
 ];
 
 /** At the floor behind the tank, between it and the washing: the tank to our
- *  left, Coilemur further off to the right. */
+ *  left, Coilemur further off to the right, its ears under what is said. */
 const FROM_THE_FLOOR = along(0.9, 2.16, {
-  ...{ y: -2.01, horizon: 600 },
+  ...{ y: -2.01, horizon: 725 },
   eye: { x: 3.1, y: -2.1, up: 0.26 },
 });
 const FAR_OFF = { x: 0.9, y: -2.52, up: 0 } as const;

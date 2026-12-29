@@ -38,6 +38,11 @@ const coilemur = (metal: Metal, look: Partial<Actor>): Actor => ({
   behind: withStuckThings(metal, STUCK_TAIL),
   ...look,
 });
+/** On the tail from shot 33 on, between the two, beside Coilemur's feet. */
+const boxOnTail = ({ x, y }: Actor["at"]) => ({
+  ...{ x: x - 0.66, y: y + 0.15, up: 0.34, tilt: 8 },
+  seen: { view: { turn: -20, above: 5 } },
+});
 /** Voltkit after the rail: round with fur, its eyes as round. */
 const puffball = (look: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "down", at: { x: 6.75, y: -0.9, up: 0 } },
@@ -173,10 +178,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           act: (s) => tilts(s, -4),
         }),
       ],
-      box: {
-        ...{ x: 7.2, y: -0.75, up: 0.34, tilt: 8 },
-        seen: { view: { turn: -20, above: 5 } },
-      },
+      box: boxOnTail({ x: 7.86, y: -0.9, up: 0 }),
     }),
   },
   {
@@ -189,11 +191,12 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           ...{ mood: "surprised", mouth: "agape", arms: both(FRONT.startled) },
         }),
         puffball({
-          ...{ at: { x: 4, y: BOLT.y, up: 0 }, mood: "determined" },
+          ...{ at: { x: 3.72, y: BOLT.y, up: 0 }, mood: "determined" },
           before: [hatOn(hat, { x: 1, turn: 8 })],
           arms: [arm("armL", FRONT.hip), arm("armR", FRONT.out)],
         }),
       ],
+      box: boxOnTail({ x: 4.95, y: BOLT.y, up: 0 }),
       things: [lanceArc(...BOLT_ENDS, 0.7)],
       lights: [
         {
@@ -209,40 +212,46 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
   },
   {
     shot: 35,
-    lens: facing(-0.9, 6.8, { y: 0, horizon: 960 }),
+    lens: facing(-0.78, 6.8, { y: 0, horizon: 960 }),
     state: { night: GOING_DARK },
-    staged: ({ hat }) => ({
+    staged: ({ metal, hat }) => ({
       who: [
+        coilemur(metal, {
+          at: { x: 0.62, y: 2.2, up: 0 },
+          ...{ mood: "surprised", mouth: "small", gaze: "left" },
+        }),
         puffball({
-          ...{ at: { x: 0.3, y: 2.2, up: 0 }, glows: 0.35 },
+          ...{ at: { x: -0.61, y: 2.2, up: 0 }, glows: 0.35 },
           before: [hatOn(hat, { x: 1, turn: 8 })],
         }),
         {
           ...{ id: "pyranda", facing: "left", tail: TAILS.low },
-          ...{ at: { x: 1.15, y: 2.15, up: 0 }, mood: "surprised" },
+          ...{ at: { x: 1.4, y: 2.15, up: 0 }, mood: "surprised" },
           ...{ mouth: "small", glows: 0.25 },
         },
       ],
+      box: boxOnTail({ x: 0.62, y: 2.2, up: 0 }),
     }),
   },
   {
     shot: 36,
-    lens: facing(7, 1.8, { y: -0.9, horizon: 420 }),
+    lens: facing(7.02, 2.1, { y: -0.9, horizon: 420 }),
     state: { night: BLACKOUT },
     staged: ({ metal, hat }) => ({
       who: [
         coilemur(metal, {
-          ...{ at: { x: 7.5, y: -1.1, up: 0 }, mood: "surprised" },
+          ...{ at: { x: 7.7, y: -1.1, up: 0 }, mood: "surprised" },
           mouth: "small",
         }),
         puffball({
-          ...{ at: { x: 6.85, y: -0.9, up: 0 }, mood: "worried" },
+          ...{ at: { x: 6.55, y: -0.9, up: 0 }, mood: "worried" },
           ...{ says: "pucker", glows: 0.5, tail: TAILS.pleased },
           before: [hatOn(hat, { x: 10, turn: 34 })],
           arms: both(FRONT.belly),
           act: (s) => tilts(s, 4),
         }),
       ],
+      box: boxOnTail({ x: 7.7, y: -1.1, up: 0 }),
       lights: [
         {
           at: { x: 6.7, y: -0.2, up: 0.8 },
