@@ -37,20 +37,22 @@ look like a separate thing threaded through a hole.
    the tail below it is seen.
 2. **The hem stays one line.** It rises softly where it rides over the tail and
    throws a shadow on it. No notch, no ring.
-3. **A slit only where the real garment has one,** and its lining shows in it.
+3. **No slit at the seat.** A lined vent was tried on both raincoats and dropped:
+   busier at real size, and nearer to rule 1 than it should be. Slits stay where
+   the real garment has them away from the tail, as at the hips.
 4. **One or two honest folds** where the tail lifts the cloth, not more.
 5. **One thing worth seeing** on each back, from the costume's own kit.
 
 ## The six samples
 
-| Costume           | In real life                                                                  | What was chosen                                                                                                                                            | Seen first              |
-| ----------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| Voltkit Rainy Day | A short slicker in stiff rubbered cloth; the thick blue hem weighs it         | Straight across. A half belt with two buttons gathers the fullness into a box pleat, which gives a tail room without a slit. Also shown: a blue-lined vent | The belt                |
-| Pyranda Rainy Day | A duffle coat, thick wool or rubber, closed with toggles                      | Straight across, a box pleat held by one yellow toggle under the hood. Also shown: a yellow-lined vent                                                     | The toggle              |
-| Auralynx Hồn Việt | A võ phục jacket: sturdy cotton, belted, hem turned and sewn twice, hip slits | Straight across. The slits stay at the hips, where the real jacket has them; the rows of stitches follow the hem                                           | The yellow belt         |
-| Coilemur Hồn Việt | An áo ngũ thân cut short, in soft silk, a sash at the waist                   | Straight across. The middle seam and the woven medallions stay whole; the soft hem rises the most                                                          | The seam and the sash   |
-| Cindrake Hồn Việt | A coat of iron scales with hanging plates                                     | A broad plate on two red laces covers the root; a bronze drum's star in its middle                                                                         | The star                |
-| Voltkit Goldmend  | A robe with a fall of silk bound in gold                                      | The silk hangs from the belt over the root, a gold drop at its point to weigh it straight                                                                  | The silk with its cloud |
+| Costume           | In real life                                                                  | What was chosen                                                                                                                                                               | Seen first              |
+| ----------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Voltkit Rainy Day | A short slicker in stiff rubbered cloth; the thick blue hem weighs it         | Straight across. A half belt with two buttons gathers the fullness into a box pleat, which gives a tail room without a slit. The back hem hangs a little lower than the front | The belt                |
+| Pyranda Rainy Day | A duffle coat, thick wool or rubber, closed with toggles                      | Straight across, a box pleat held by one yellow toggle under the hood. The back hem hangs a little lower than the front                                                       | The toggle              |
+| Auralynx Hồn Việt | A võ phục jacket: sturdy cotton, belted, hem turned and sewn twice, hip slits | Straight across. The slits stay at the hips, where the real jacket has them; the rows of stitches follow the hem                                                              | The yellow belt         |
+| Coilemur Hồn Việt | An áo ngũ thân cut short, in soft silk, a sash at the waist                   | Straight across. The middle seam and the woven medallions stay whole; the soft hem rises the most                                                                             | The seam and the sash   |
+| Cindrake Hồn Việt | A coat of iron scales with hanging plates                                     | A broad plate on two red laces covers the root; a bronze drum's star in its middle                                                                                            | The star                |
+| Voltkit Goldmend  | A robe with a fall of silk bound in gold                                      | The silk hangs from the belt over the root, a gold drop at its point to weigh it straight                                                                                     | The silk with its cloud |
 
 ## How it is drawn
 
@@ -58,4 +60,5 @@ look like a separate thing threaded through a hole.
 stays whole on the body's layer. The tail's layer leaves out what the cloth
 covers and draws the edge that rides on it. So the edge moves with the tail, and
 when the tail swings there is always whole cloth behind it. The iron plate and
-the silk are on the tail's layer too, and tilt a little with it.
+the silk hang on the layer over the tail (`shoulder`, last from behind), so they
+stay with the body while the tail swings under them.

@@ -33,21 +33,6 @@ export const pleatedBack = (
     .join("") +
   fold(k, "pull", pull, 5, cloth, { depth: 0.55 });
 
-/** The same seam open in a vent, its lining showing between the two edges. */
-export const linedVent = (
-  k: Kit,
-  on: Drape,
-  { cloth, from, pull }: CoatBack,
-  lining: Fabric,
-  /** The vent, as it is seen. */
-  shape: string,
-) =>
-  seam(on.down(0, 112, from), cloth, 1.1) +
-  flat(shape, lining.base) +
-  k.cut(line(shape, lining.deep, 5, 0.6), shape) +
-  line(shape, cloth.deep, 1.2, 0.9) +
-  fold(k, "pull", pull, 5, cloth, { depth: 0.55 });
-
 /** The half belt across the back that holds the fullness, buttoned at its ends. */
 export const halfBelt = (
   on: Drape,

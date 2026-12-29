@@ -221,8 +221,8 @@ const tasset = (
   );
 };
 /**
- * Behind, one broad plate hangs from the coat over the root of the tail, on the
- * tail's own layer: the tail comes out from under it.
+ * Behind, one broad plate hangs from the coat over the root of the tail, on
+ * the layer over the tail: it stays with the body, and the tail comes out from under it.
  */
 const OVER_TAIL = drape([
   [138, 82, 120, 2.6],

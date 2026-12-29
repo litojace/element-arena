@@ -1,4 +1,4 @@
-import { line, mirrored, type Pt } from "../../../../champion-redesign/kit";
+import { line, type Pt } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold, hem } from "../../folds";
 import { fromBehindToo, paired } from "../../pair";
@@ -23,11 +23,9 @@ export const robe =
     pleatedRobe(k, dir, IVORY, WARE.glaze) +
     silkPanel(k, dir, STORM_SILK, cloud(CREST[stage - 1]!, "#d9f6ff"));
 
-/** Behind, on its tail (which is drawn turned round there), a fall of the same silk over the root of its tail. */
+/** Behind, a fall of the same silk from the belt over the root of its tail. */
 export const overTail = (k: Kit) =>
-  mirrored(
-    silkOverTail(k, STORM_SILK, cloud("translate(0 1) scale(.9)", "#d9f6ff")),
-  );
+  silkOverTail(k, STORM_SILK, cloud("translate(0 1) scale(.9)", "#d9f6ff"));
 
 /** The collar, its stone on the chest. */
 export const collar =

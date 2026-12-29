@@ -54,8 +54,8 @@ export const pleatedRobe = (
 };
 
 /**
- * The same silk hung from the waist over the root of a tail, for the tail's own
- * layer: it covers where the tail grows, which comes out from under its edge.
+ * The same silk hung from the waist over the root of a tail, for
+ * the layer over the tail: it covers where the tail grows, which comes out from under its edge.
  */
 const APRON = "M85 133.6Q100 137.4 115 133.6L121.6 158.6L101 169L80.6 158.6Z";
 /** The gold drop at its point, whose weight keeps the silk straight. */

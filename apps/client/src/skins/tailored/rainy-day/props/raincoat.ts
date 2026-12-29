@@ -85,8 +85,8 @@ const cutOf = (halves: readonly Pt[], sag = SAG): Cut => {
     hem: end,
   };
 };
-export const coatCut = ({ hem: end, flare }: CoatCut): Cut =>
-  cutOf([...TORSO.filter(([, y]) => y < end - 6), [flare, end]]);
+export const coatCut = ({ hem: end, flare, sag }: CoatCut): Cut =>
+  cutOf([...TORSO.filter(([, y]) => y < end - 6), [flare, end]], sag);
 /** A cape over the shoulders and the arms, `hem` down. */
 export const capeCut = ({ hem: end, flare, sag }: CoatCut): Cut =>
   cutOf(

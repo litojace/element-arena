@@ -145,6 +145,7 @@ export function profilePartOrder(
   // on over them (BACK_PIECE_LAYER): the back piece goes on top of them.
   // The tail grows from the lower back over the body and the wings, unless
   // a shell covers it (TAIL_UNDER_BACK).
+  // Last, what a costume hangs from the body over the root of a tail.
   const ring = SPINNING_WINGS.has(id);
   const back: CreaturePart[] = ring
     ? ["backpiece"]
@@ -166,7 +167,16 @@ export function profilePartOrder(
     ];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
-    : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];
+    : [
+        ...lower,
+        ...under,
+        ...face,
+        "hat",
+        ...back,
+        "scarf",
+        "tail",
+        "shoulder",
+      ];
 }
 
 interface ProfileDrawing {

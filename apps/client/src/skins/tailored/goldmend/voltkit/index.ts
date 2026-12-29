@@ -33,6 +33,7 @@ const SLEEVE: SleeveCut = {
  * - Stage III: a halo with bolts for rays, great wings, the sun on the cloak.
  */
 export const THUNDERGLAZE: TailoredCostume = {
+  onShoulders: true,
   whole: true,
   headdress: true,
   earThrough: true,
@@ -57,7 +58,7 @@ export const THUNDERGLAZE: TailoredCostume = {
                 2 + view.stage,
                 INK,
                 WARE,
-              ) + overTail(k)
+              )
             : rings(VOLTKIT_TAIL, 2 + view.stage, INK, WARE),
       },
       ...dressedChest(view, {
@@ -65,6 +66,7 @@ export const THUNDERGLAZE: TailoredCostume = {
         shoulders: (k) => mantle(k, view, WARE),
         neck: collar(view),
       }),
+      ...(view.dir === "up" && { shoulder: { over: overTail } }),
     };
   },
 };

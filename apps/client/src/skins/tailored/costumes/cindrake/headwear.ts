@@ -1,8 +1,6 @@
-import { mirrored } from "../../../../champion-redesign/kit";
 import { flamesIn } from "../../../../champion-redesign/plush/cindrake";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { ironHat, ironHatInside, type IronHatFit } from "../../props/iron-hat";
-import { plateOverTail } from "./armor";
 import type { TailoredLayers, TailorView } from "../../types";
 
 /**
@@ -31,9 +29,6 @@ export const headwear = ({ dir }: TailorView): TailoredLayers => ({
   // Only from the front does the flame lie over the head, and so over this.
   ...(dir === "down" && { head: { over: (k) => ironHatInside(k, HAT[dir]) } }),
   flame: { over: FIRE.crest(dir) },
-  tail: {
-    over: (k) =>
-      FIRE.wick(k) + (dir === "up" ? mirrored(plateOverTail(k)) : ""),
-  },
+  tail: { over: FIRE.wick },
   hat: { over: (k) => ironHat(k, HAT[dir]) },
 });

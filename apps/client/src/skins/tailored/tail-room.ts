@@ -30,8 +30,6 @@ export interface ClothOverTail {
   turned: Pick<Fabric, "base" | "light">;
   /** How wide that is. */
   wide?: number;
-  /** Straight from point to point: the edge of a flap, not of a hem. */
-  straight?: boolean;
 }
 /** Far enough out to hold any tail. */
 const FAR = 300;
@@ -42,18 +40,12 @@ export const clothOverTail = ({
   ink,
   turned,
   wide = 1.7,
-  straight = false,
 }: ClothOverTail): TailoredLayer => {
-  const run = straight
-      ? `M${edge.map((p) => p.join(" ")).join("L")}`
-      : smooth(edge, false),
+  const run = smooth(edge, false),
     [from, to] = [edge[0]!, edge.at(-1)!];
   // The layer is drawn turned round from behind: 200 - x.
   const turn = ([x, y]: Pt): Pt => [200 - x, y];
-  const own = edge.map(turn),
-    seen = straight
-      ? `M${own.map((p) => p.join(" ")).join("L")}`
-      : smooth(own, false);
+  const seen = smooth(edge.map(turn), false);
   return {
     keep: `${seen}L${200 - to[0]} ${-FAR}H${FAR}V${FAR}H${-FAR}V${from[1]}Z`,
     over: (k) => {
@@ -62,12 +54,12 @@ export const clothOverTail = ({
       const shade = (drop: number, thick: number) =>
         flat(
           ribbon(
-            sampled(straight ? edge.slice(1) : edge, 13)
-              .slice(3)
+            sampled(edge, 13)
+              .slice(5)
               .map(([x, y], i): [number, number, number] => [
                 x - drop * 0.4,
                 y + drop,
-                (thick / 2) * Math.sin(((i + 0.3) / 9.6) * Math.PI),
+                (thick / 2) * Math.sin(((i + 0.3) / 7.6) * Math.PI),
               ]),
           ),
           ink,
