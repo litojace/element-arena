@@ -63,7 +63,8 @@ const crown = (k: Kit, blooms: boolean) =>
       bloom(0, -8.4, 6.6, "#ff7fa6", "#b9285f")
     : "");
 const AT: Record<RedesignView, readonly [Pt, number, number]> = {
-  down: [[100, 52], 0, 1],
+  // Clear of the crescent on its brow.
+  down: [[100, 50.4], 0, 1],
   left: [[104, 50.6], 4, 0.84],
   up: [[100, 53], 0, 1],
 };

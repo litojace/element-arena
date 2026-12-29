@@ -23,6 +23,6 @@ export const AURALYNX = teaCostume({
     left: [104, 67, 2],
     up: [73, 68, -4],
   }),
-  bareHead: true,
-  more: { bareWrists: true },
+  pinOnTop: true,
+  more: { bareWrists: true, ownCrest: true },
 });
