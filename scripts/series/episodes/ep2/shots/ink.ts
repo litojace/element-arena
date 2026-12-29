@@ -20,6 +20,7 @@ import {
   AT_THE_END,
   boxAtTheEnd,
   COMES_BACK,
+  ONE_LAMP,
   PITCH_DARK,
   seenAt,
   SHUT,
@@ -48,7 +49,7 @@ const turnedAway: Actor[] = [
 const theWall = {
   ...{ ...SHUT, covers: inked(), things: boxAtTheEnd(9) },
   lens: fromFront(floor(4.2, 2.4), {
-    ...{ focal: 2750, on: { x: 570, y: 1560 } },
+    ...{ focal: 2300, on: { x: 660, y: 1340 } },
   }),
   who: turnedAway,
 };
@@ -88,7 +89,7 @@ const theFour: Actor[] = [
 ];
 const dark = {
   ...{ ...PITCH_DARK, covers: inked(), things: boxAtTheEnd(9) },
-  lens: seenAt(1.07, 2900, { feet: 1440 }),
+  lens: seenAt(1.07, 2900, { feet: 1280 }),
 };
 
 const theEye: Clip["over"] = (c, _, __, { lens }) => {
@@ -104,7 +105,7 @@ const theEye: Clip["over"] = (c, _, __, { lens }) => {
 /** All four look back at the oven: the box between them, nothing before it. */
 const theEnd = {
   ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
-  lens: seenAt(1.02, 2900, { feet: 1400 }),
+  lens: seenAt(1.02, 2750, { feet: 1285 }),
   who: [
     {
       ...{ id: "pyranda", at: floor(4.35, 2.5) },
@@ -121,6 +122,10 @@ const theEnd = {
     },
   ].map((it) => burning(TINY, 1.4)(it as Actor)),
   over: theEye,
+};
+
+const TO_THE_BOX: Partial<Record<Actor["id"], Actor["gaze"]>> = {
+  ...{ pyranda: "down-right", voltkit: "down-left", cindrake: "down-left" },
 };
 
 export const INK_SHOTS = [
@@ -143,15 +148,21 @@ export const INK_SHOTS = [
       )
       .map(inTheDark),
   }),
-  posed(59, { ...dark, who: theFour.map(inTheDark) }),
+  posed(59, {
+    ...dark,
+    // (Toward the chalk; Mossloth, at whose side it is, looks where it did.)
+    who: theFour
+      .map(inTheDark)
+      .map((it) => ({ ...it, gaze: TO_THE_BOX[it.id] })),
+  }),
   posed(60, {
-    ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
-    lens: seenAt(BOX_LAST.y, 6900, { feet: 1500 }),
+    ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },
+    lens: seenAt(BOX_LAST.y, 5300, { feet: 1325 }),
     who: theFour.filter(({ id }) => id !== "cindrake").map(burning(TINY, 1.4)),
   }),
   posed(61, {
-    ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
-    lens: seenAt(1.7, 4900),
+    ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },
+    lens: seenAt(1.75, 4500),
     who: [
       {
         ...{ id: "pyranda", at: AT_THE_END.pyranda },
@@ -162,7 +173,7 @@ export const INK_SHOTS = [
     ].map((it) => burning(TINY, 1.4)(it as Actor)),
   }),
   posed(62, {
-    ...{ ...COMES_BACK, covers: inked(true) },
+    ...{ ...ONE_LAMP, covers: inked(true) },
     lens: seenAt(-0.3, 6400, { x: 520 }),
     who: [
       {

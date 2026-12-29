@@ -3,7 +3,7 @@ import { both, FRONT, SIDE, arm, strides } from "../../../engine/arm-poses";
 import type { FontUrls } from "../../../engine/fonts";
 import { loadFonts } from "../../../engine/fonts";
 import { TAILS } from "../../../engine/tail-poses";
-import { createStreet } from "../bakery/street";
+import { AT_THE_DOOR, createStreet } from "../bakery/street";
 import { createActors, SHEET, type Actor } from "../cast/actors";
 
 import { facesOf } from "./posed";
@@ -42,6 +42,7 @@ export async function openArrival(fonts: FontUrls) {
     picture(doorOpen: number) {
       actors.stand(WHO);
       return street.picture({
+        view: AT_THE_DOOR,
         doorOpen,
         stand(c) {
           for (const { id, at } of WHO) {

@@ -57,8 +57,8 @@ export const SHADOW = [
   posed(10, {
     evening: GLOOMY,
     things: putDown,
-    lens: fromFront(floor(1.85, 2.1), {
-      ...{ focal: 2850, on: { x: 540, y: 1560 } },
+    lens: fromFront(floor(1.95, 2.1), {
+      ...{ focal: 2700, on: { x: 540, y: 1310 } },
     }),
     who: [chops, ...linked()],
   }),
@@ -66,7 +66,7 @@ export const SHADOW = [
     evening: GLOOMY,
     things: putDown,
     lens: fromFront(floor(2.6, 2.1), {
-      ...{ focal: 5600, on: { x: 540, y: 1440 } },
+      ...{ focal: 4650, on: { x: 540, y: 1315 } },
     }),
     who: linked({
       pyranda: { ...poseIn(PYRANDA_LINES, 11), arms: both(OUT) },
@@ -75,8 +75,8 @@ export const SHADOW = [
   posed(12, {
     evening: GLOOMY,
     things: putDown,
-    lens: fromFront(floor(3, 2.2), {
-      ...{ focal: 6800, on: { x: 500, y: 1440 } },
+    lens: fromFront(floor(3.12, 2.2), {
+      ...{ focal: 6000, on: { x: 540, y: 1325 } },
     }),
     who: linked({
       mossloth: {
@@ -88,8 +88,8 @@ export const SHADOW = [
   posed(13, {
     evening: dimmed(ALL_LIT, 0.8),
     lens: fromFront(
-      { x: 0.55, y: BENCH.lane, up: BENCH.tall },
-      { focal: 4300, on: { x: 540, y: 1330 } },
+      { x: 0.6, y: BENCH.lane, up: BENCH.tall },
+      { ...{ focal: 4300, on: { x: 540, y: 1235 } } },
     ),
     who: [
       {
@@ -103,8 +103,8 @@ export const SHADOW = [
   }),
   posed(14, {
     lens: fromFront(
-      { x: 1.05, y: BENCH.lane, up: BENCH.tall },
-      { focal: 6400, on: { x: 540, y: 1400 } },
+      { x: 1.1, y: BENCH.lane, up: BENCH.tall },
+      { ...{ focal: 6200, on: { x: 540, y: 1290 } } },
     ),
     who: [
       {

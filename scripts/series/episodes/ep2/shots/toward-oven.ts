@@ -8,10 +8,8 @@ import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
-import type { Ready } from "../clips/clip";
 import { alongBench, fromFront, skimming } from "../clips/lenses";
 import {
-  BAG,
   BENCH,
   BOX_SLIDES,
   CAKE_BOX,
@@ -24,6 +22,7 @@ import {
 } from "../kitchen-map";
 import { lands } from "../kitchen/lens";
 import { drawFlourFalling } from "../kitchen/flour-burst";
+import { bagStays } from "./bag-stays";
 import { posed } from "./posed";
 import { overFlour } from "./over-flour";
 
@@ -41,7 +40,6 @@ const pyranda = (shot: number, at: Actor["at"], nth = 0): Actor => ({
 });
 /** On the box's back end, heels plowing. */
 const holdsOn = (x: number) => voltkit(31, onBench(x, 1));
-const bagOnBench = ({ bag }: Ready) => [bag({ ...BAG, up: BENCH.tall })];
 
 /** Where the bolt leaves the paws, and the sack that takes it: over whoever
  *  ducks between them. */
@@ -54,8 +52,8 @@ const darts = (t: number) => ({
 /** The nut at the top of its way, right before the lens. */
 const IN_THE_AIR = { x: 8.6, y: 1.7, up: 2.05 } as const;
 const atTheSack = {
-  lens: fromFront(floor(0.25, 1.9), {
-    ...{ focal: 4200, on: { x: 540, y: 1420 } },
+  lens: fromFront(floor(0.3, 1.9), {
+    ...{ focal: 3800, on: { x: 540, y: 1300 } },
   }),
   who: [
     voltkit(27, floor(1.15, 1.95)),
@@ -78,7 +76,7 @@ export const TOWARD_OVEN = [
   }),
   posed(25, {
     lens: fromFront(floor(0.45, 2.1), {
-      ...{ focal: 4000, on: { x: 540, y: 1400 } },
+      ...{ focal: 3700, on: { x: 540, y: 1300 } },
     }),
     who: [
       voltkit(25, floor(0.95, 2.1)),
@@ -89,15 +87,12 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(26, {
-    lens: fromFront(floor(3.2, 2.2), {
-      ...{ focal: 3800, on: { x: 540, y: 1400 } },
+    lens: fromFront(floor(3.15, 2.2), {
+      ...{ focal: 3450, on: { x: 540, y: 1185 } },
     }),
-    things: (ready) => [
-      ...bagOnBench(ready),
-      ready.nut({ ...LONE_NUT, up: 0 }),
-    ],
+    things: (ready) => [...bagStays(ready), ready.nut({ ...LONE_NUT, up: 0 })],
     who: [
-      pyranda(26, floor(3.75, 2.35)),
+      pyranda(26, floor(4.05, 2.35)),
       { ...mossloth(22, 0), mood: "normal" },
     ],
   }),
@@ -122,8 +117,8 @@ export const TOWARD_OVEN = [
   }),
   posed(30, {
     ...overFlour(),
-    lens: fromFront(onBench(0), {
-      ...{ focal: 4700, on: { x: 560, y: 1380 } },
+    lens: fromFront(onBench(0.1), {
+      ...{ focal: 4500, on: { x: 560, y: 1250 } },
     }),
     who: [
       {
@@ -135,15 +130,16 @@ export const TOWARD_OVEN = [
   posed(31, {
     ...overFlour({ tracks: [1.55, 2.4] }),
     lens: fromFront(onBench(2.15), { focal: 3500, on: { x: 540, y: 1210 } }),
-    things: bagOnBench,
+    things: bagStays,
     who: [holdsOn(1.45), { ...mossloth(22, 1), mood: "normal" }],
     over: (c) => drawFlourFalling(c, 0.4, 0.5),
   }),
   posed(32, {
     ...overFlour(),
     lens: fromFront(floor((MOSSLOTH[1].x + CAKE_BOX.x) / 2, 1.72), {
-      ...{ focal: 6400, on: { x: 560, y: 1400 } },
+      ...{ focal: 6200, on: { x: 540, y: 1310 } },
     }),
+    things: bagStays,
     who: [mossloth(32, 1, 1)],
   }),
   posed(33, {
@@ -155,14 +151,15 @@ export const TOWARD_OVEN = [
   posed(34, {
     ...overFlour(),
     lens: fromFront(floor(MOSSLOTH[2].x, 1.72), {
-      ...{ focal: 6800, on: { x: 540, y: 1420 } },
+      ...{ focal: 6400, on: { x: 540, y: 1310 } },
     }),
+    things: bagStays,
     who: [mossloth(34, 2)],
   }),
   posed(35, {
     ...overFlour(),
     lens: fromFront(floor(PYRANDA_ALONE.x, PYRANDA_ALONE.y), {
-      ...{ focal: 5800, on: { x: 560, y: 1420 } },
+      ...{ focal: 5600, on: { x: 540, y: 1310 } },
     }),
     who: [pyranda(35, { ...PYRANDA_ALONE, up: 0 })],
   }),
@@ -171,7 +168,8 @@ export const TOWARD_OVEN = [
     lens: alongBench(IN_THE_AIR, {
       ...{ focal: 3100, on: { x: 560, y: 760 } },
     }),
-    things: ({ box, burningNut }) => [
+    things: ({ box, bag, burningNut }) => [
+      ...bagStays({ bag }),
       box(9, onBench(-2.35)),
       burningNut(IN_THE_AIR, 28),
     ],

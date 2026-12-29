@@ -19,6 +19,7 @@ import {
 import { lands, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { AT_THE_END, seenAt, SHUT } from "./after-slam";
+import { bagStays } from "./bag-stays";
 import { posed } from "./posed";
 
 /** In the beam by the bench's end: only its bowl and half its handle show. */
@@ -65,7 +66,8 @@ export const STILL_COUNTS = [
   }),
   posed(39, {
     ...SHUT,
-    lens: seenAt(1.45, 2900, { feet: 1360 }),
+    lens: seenAt(1.45, 2900, { feet: 1290 }),
+    things: bagStays,
     who: [
       {
         ...{ id: "voltkit", at: { ...FLOUR_DRIFT, up: 0 } },
@@ -77,11 +79,13 @@ export const STILL_COUNTS = [
   posed(40, {
     ...SHUT,
     lens: seenAt(2.62, 6200),
+    things: bagStays,
     who: [withTheBox(40)],
   }),
   posed(41, {
     ...SHUT,
     lens: seenAt(2.4, 4900),
+    things: bagStays,
     who: [
       {
         ...{ id: "mossloth", at: AT_THE_END.mossloth },
@@ -92,8 +96,8 @@ export const STILL_COUNTS = [
   }),
   posed(42, {
     ...SHUT,
-    lens: seenAt(1.45, 5200, { feet: 1500 }),
-    things: ({ spoon }) => [spoon(CAUGHT, 150)],
+    lens: seenAt(1.45, 5200, { feet: 1335 }),
+    things: ({ spoon, bag }) => [...bagStays({ bag }), spoon(CAUGHT, 150)],
     who: [
       {
         ...{ id: "mossloth", at: AT_THE_END.mossloth },
@@ -104,8 +108,8 @@ export const STILL_COUNTS = [
   }),
   posed(43, {
     ...SHUT,
-    lens: seenAt(1, 3000, { feet: 1400 }),
-    things: ({ spoon }) => [spoon(LANDS, 104)],
+    lens: seenAt(1, 3000, { feet: 1275 }),
+    things: ({ spoon, bag }) => [...bagStays({ bag }), spoon(LANDS, 104)],
     who: [
       {
         ...looksDown("pyranda", "down-right"),

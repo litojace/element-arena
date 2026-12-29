@@ -8,8 +8,11 @@ import { poseIn } from "../cast/line-pose";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { withBag } from "../cast/with-bag";
+import type { Ready } from "../clips/clip";
 import { BARE_CAKE, BENCH } from "../kitchen-map";
 import { AT_THE_END, boxAtTheEnd, seenAt, SHUT } from "./after-slam";
+import { bagStays } from "./bag-stays";
+import { flourLies } from "./over-flour";
 import { posed } from "./posed";
 
 const cindrake = (
@@ -38,15 +41,23 @@ const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
 } as const;
 
+/** Nobody looks round: behind them so many dark lines are down the wall. */
+const firstLines =
+  (count: 1 | 2) =>
+  ({ flour, ink }: Ready) =>
+    flourLies(flour, { wall: ink.first(count) });
+
 export const BUTTER = [
   posed(44, {
     ...SHUT,
-    lens: seenAt(COMES_UP.y, 6000, { feet: 1450 }),
+    lens: seenAt(COMES_UP.y, 6000, { feet: 1330 }),
+    things: bagStays,
     who: [cindrake(44, { at: COMES_UP })],
   }),
   posed(45, {
     ...SHUT,
-    lens: seenAt(0.42, 6800, { feet: 1500 }),
+    lens: seenAt(0.42, 6800, { feet: 1310 }),
+    things: bagStays,
     who: [
       {
         ...{ id: "cindrake", at: BY_THE_CAKE },
@@ -55,9 +66,10 @@ export const BUTTER = [
     ],
   }),
   posed(46, {
-    ...SHUT,
-    lens: seenAt(0.4, 6600, { feet: 1540 }),
-    things: ({ nut }) => [
+    ...{ ...SHUT, covers: firstLines(1) },
+    lens: seenAt(0.4, 5200, { feet: 1320, x: 380 }),
+    things: ({ nut, bag }) => [
+      ...bagStays({ bag }),
       nut({ ...BARE_CAKE, up: BENCH.tall + BARE_CAKE.tall }),
     ],
     who: [cindrake(46, { at: BY_THE_CAKE })],
@@ -65,21 +77,25 @@ export const BUTTER = [
   posed(47, {
     ...SHUT,
     lens: seenAt(0.4, 6400),
+    things: bagStays,
     who: [voltkit(47)],
   }),
   posed(48, {
-    ...SHUT,
+    ...{ ...SHUT, covers: firstLines(1) },
     lens: seenAt(-0.3, 6200, { x: 500 }),
+    things: bagStays,
     who: [cindrake(48)],
   }),
   posed(49, {
     ...SHUT,
-    lens: seenAt(0.4, 6800),
+    lens: seenAt(0.4, 8200, { feet: 1420 }),
+    things: bagStays,
     who: [voltkit(49)],
   }),
   posed(50, {
     ...SHUT,
     lens: seenAt(2.4, 6400),
+    things: bagStays,
     who: [pyranda(50)],
   }),
   posed(51, {
@@ -95,7 +111,7 @@ export const BUTTER = [
     ],
   }),
   posed(52, {
-    ...SHUT,
+    ...{ ...SHUT, covers: firstLines(2) },
     lens: seenAt(-0.3, 6200, { x: 500 }),
     who: [cindrake(52)],
   }),
@@ -105,13 +121,13 @@ export const BUTTER = [
     who: [{ ...pyranda(53), ...withBag(poseIn(PYRANDA_LINES, 53)) }],
   }),
   posed(54, {
-    ...SHUT,
-    lens: seenAt(-0.25, 6200, { x: 560 }),
+    ...{ ...SHUT, covers: firstLines(2) },
+    lens: seenAt(-0.25, 6200, { x: 500 }),
     who: [cindrake(54)],
   }),
   posed(55, {
-    ...SHUT,
-    lens: seenAt(0.82, 2900, { feet: 1400 }),
+    ...{ ...SHUT, covers: firstLines(2) },
+    lens: seenAt(0.82, 2900, { feet: 1285 }),
     things: boxAtTheEnd(9),
     who: [
       {

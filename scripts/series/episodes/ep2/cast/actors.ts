@@ -22,8 +22,9 @@ import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
-import { drawFlames, firesOf, flameLights } from "./flames";
+import { drawDullBead, drawFlames, firesOf, flameLights } from "./flames";
 import { dust, flour } from "./floured";
+import { softenBrows } from "./brows-in-the-dark";
 import { rimLit, type Rim } from "./rim";
 import {
   type BoxOnHead,
@@ -111,9 +112,10 @@ const poseOf = ({
   ...{ facing, gaze, mood, mouth },
   act(stage) {
     act(stage);
+    // (A low one is narrower too, and a ducked one no more than a dot.)
     if (flame !== 1)
       stage.p.flame.setScale(
-        RIG_SCALE * Math.sqrt(Math.min(1, flame)),
+        RIG_SCALE * Math.min(1, Math.sqrt(flame), 1.55 * flame),
         RIG_SCALE * flame,
       );
   },
@@ -322,6 +324,8 @@ export async function createActors(
         }
         if (it.rim) rimLit(figure, it.rim);
         keep(flame, () => {
+          if (it.id === "voltkit" && it.eyesShine)
+            return drawDullBead(studio, p);
           if (!shines(it)) return;
           drawFlames(studio, p);
           // Its arms and what they hold are before its flames.
@@ -338,6 +342,7 @@ export async function createActors(
             studio.drawCell(p, 0, shine);
             c.globalAlpha = 1;
           });
+          softenBrows(eyes);
         }
         figures.drawAgain();
         const art = (canvas: HTMLCanvasElement) => ({

@@ -43,10 +43,10 @@ const tiptoeing = (x: number, apart: number): Actor[] => [
 
 export const AFTER_CLOSING = [
   posed(4, {
-    lens: fromFront(floor(2.75, 2.2), {
-      ...{ focal: 2350, on: { x: 560, y: 1400 } },
+    lens: fromFront(floor(3.4, 2.2), {
+      ...{ focal: 2450, on: { x: 540, y: 1290 } },
     }),
-    who: tiptoeing(2.9, 0.68),
+    who: tiptoeing(2.8, 0.68),
   }),
   posed(5, {
     lens: fromFront(floor(3.8, 2.2), { focal: 4600, on: { x: 540, y: 1310 } }),
@@ -55,7 +55,7 @@ export const AFTER_CLOSING = [
   posed(6, {
     evening: lampsOut(1.6),
     lens: fromFront(floor(4.2, 2.2), {
-      ...{ focal: 3700, on: { x: 500, y: 1420 } },
+      ...{ focal: 3300, on: { x: 540, y: 1300 } },
     }),
     who: [
       {
@@ -69,8 +69,8 @@ export const AFTER_CLOSING = [
   }),
   posed(7, {
     evening: lampsOut(2),
-    lens: fromFront(floor(3.35, 2.2), {
-      ...{ focal: 5700, on: { x: 610, y: 1420 } },
+    lens: fromFront(floor(3.25, 2.2), {
+      ...{ focal: 5100, on: { x: 540, y: 1310 } },
     }),
     who: [
       {
@@ -84,15 +84,15 @@ export const AFTER_CLOSING = [
   }),
   posed(8, {
     evening: lampsOut(2),
-    lens: fromFront(floor(2.75, 2.2), {
-      ...{ focal: 5000, on: { x: 540, y: 1440 } },
+    lens: fromFront(floor(2.8, 2.2), {
+      ...{ focal: 4700, on: { x: 540, y: 1310 } },
     }),
     who: [voltkit(8, 2.35), pyranda(8, 3.15)],
   }),
   posed(9, {
     evening: lampsOut(2),
     lens: fromFront(floor(2.3, 2.2), {
-      ...{ focal: 6000, on: { x: 540, y: 1480 } },
+      ...{ focal: 6000, on: { x: 540, y: 1335 } },
     }),
     who: [voltkit(9, 2.3)],
   }),

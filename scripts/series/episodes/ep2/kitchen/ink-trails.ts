@@ -123,44 +123,47 @@ function stampRings(c: Pen, spine: ReturnType<typeof spineOf>) {
   });
 }
 
-/** Along the wall in units, and how low each comes, up from the floor. */
+/** Along the wall in units, and how low each comes, up from the floor. The
+ *  first two come long before the others: from along the bench they are seen
+ *  between the two tall cakes on the cupboards. */
 const DOWN_THE_WALL = [
-  [2.42, 1.95],
+  [1.15, 1.6],
+  [0.7, 1.75],
   [3.42, 2.25],
   [3.98, 1.72],
   [4.78, 2.1],
   [5.12, 1.5],
   [5.36, 2.6],
-  [3.18, 3.0],
 ] as const;
 /** The one that reaches the box: down here, and over the bench's back edge. */
-const TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.4 } as const;
-const WALL = { x: [2, 6], dense: 4 } as const;
+const TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.3 } as const;
+const WALL = { x: [0.4, 6], dense: 4 } as const;
 const LAID = 0.004;
 
-function paintTrails(): Covers {
+function paintTrails() {
   const [left, right] = WALL.x,
     luck = rng(23),
     x = (at: number) => (at - left) * CM,
     down = (up: number) => (ROOM.tall - up) * CM,
     { x: at, ends } = TO_THE_BOX;
-  const wall: Surface = {
-    art: painted((right - left) * CM, ROOM.tall * CM, WALL.dense, (c) => {
-      for (const [i, [from, low]] of DOWN_THE_WALL.entries())
-        trail(c, {
-          ...{
-            from: [x(from), -4],
-            to: [x(from + 0.1 * (luck() - 0.5)), down(low)],
-          },
-          ...{ wide: [5.4, 3.6], winds: 5 + 4 * luck(), seed: i * 1.7 },
-        });
-      trail(c, {
-        ...{ from: [x(at) + 6, -4], to: [x(at), down(CABINETS.tall)] },
-        ...{ wide: [6, 4.6], winds: 6, seed: 4.4, goesOn: true },
-      });
-    }),
+  const ways = DOWN_THE_WALL.map(([from, low], i): Way => ({
+    ...{
+      from: [x(from), -4],
+      to: [x(from + 0.1 * (luck() - 0.5)), down(low)],
+    },
+    ...{ wide: [5.4, 3.6], winds: 5 + 4 * luck(), seed: i * 1.7 },
+  }));
+  const onTheWall = (draw: (c: Pen) => void): Surface => ({
+    art: painted((right - left) * CM, ROOM.tall * CM, WALL.dense, draw),
     corners: facingUs(WALL.x, WALL_Y + LAID, [0, ROOM.tall]),
-  };
+  });
+  const wall = onTheWall((c) => {
+    for (const way of ways) trail(c, way);
+    trail(c, {
+      ...{ from: [x(at) + 6, -4], to: [x(at), down(CABINETS.tall)] },
+      ...{ wide: [6, 4.6], winds: 6, seed: 4.4, goesOn: true },
+    });
+  });
   /** The same trail over one more of the room's flats, `long` cm of it. */
   const goesOver = (long: number, seed: number, goesOn = true) =>
     painted(30, long, 6, (c) =>
@@ -171,7 +174,7 @@ function paintTrails(): Covers {
     );
   const xs = [at - 0.15, at + 0.15] as const,
     front = WALL_Y + CABINETS.deep;
-  return {
+  const trails: Covers = {
     wall: [wall],
     cupboards: [
       {
@@ -192,11 +195,18 @@ function paintTrails(): Covers {
       },
     ],
   };
+  /** Only the first so many of them, before anybody has seen any. */
+  const first = [1, 2].map((count) =>
+    onTheWall((c) => {
+      for (const way of ways.slice(0, count)) trail(c, way);
+    }),
+  );
+  return { trails, first: (count: 1 | 2) => [first[count - 1]] };
 }
 
-/** From beside the box to the seam under the oven's door. */
+/** From under the box to the seam under the oven's door. */
 function paintSmear(): Surface {
-  const from = BOX_LAST.x - 0.2,
+  const from = BOX_LAST.x + 0.1,
     long = (from - OVEN.face) * CM,
     back = 0.7,
     front = 1.45,
@@ -207,7 +217,7 @@ function paintSmear(): Surface {
       trail(
         c,
         {
-          ...{ from: [long + 2, y(0.86)], to: [-2, y(door)] },
+          ...{ from: [long + 2, y(1.15)], to: [-2, y(door)] },
           ...{ wide: [3, 4.6], winds: 7, seed: 0.6, goesOn: true },
         },
         false,
@@ -216,5 +226,5 @@ function paintSmear(): Surface {
     corners: lying([OVEN.face, from], [back, front], BENCH.tall + LAID),
   };
 }
-export const paintInk = () => ({ trails: paintTrails(), smear: paintSmear() });
+export const paintInk = () => ({ ...paintTrails(), smear: paintSmear() });
 export type Ink = ReturnType<typeof paintInk>;

@@ -11,11 +11,18 @@ import {
   STREET,
 } from "./front";
 
-const WHOLE = {
-  x: STREET.wide / 2,
-  y: STREET.tall / 2,
-  zoom: FRAME.width / STREET.wide,
-} as const;
+/** What of the street is in the picture: its middle, and pixels a unit. */
+export interface StreetView {
+  x: number;
+  y: number;
+  zoom: number;
+}
+/** From the cake on the roof down to the cobbles. */
+export const WHOLE: StreetView = {
+  ...{ x: STREET.wide / 2, y: 480, zoom: FRAME.width / STREET.wide },
+};
+/** Down at the door, close: their feet over what the apps write there. */
+export const AT_THE_DOOR: StreetView = { x: 300, y: 731, zoom: 2.35 };
 const WARM = [1, 0.74, 0.42] as const;
 const NIGHT = [0.6, 0.53, 0.66] as const;
 const PANE_MIDDLE = { x: PANE.x + PANE.w / 2, y: PANE.y + PANE.h / 2 };
@@ -34,6 +41,7 @@ const fromTheDoor = (open: number): Light => ({
 });
 
 export interface InStreet {
+  view: StreetView;
   /** 0 (shut) to 1. */
   doorOpen: number;
   /** Draws whoever stands there, in the street's own units. */
@@ -42,23 +50,29 @@ export interface InStreet {
   lights?: readonly Light[];
 }
 export async function createStreet() {
-  const front = await paintBakeryFront(WHOLE.zoom),
+  const front = await paintBakeryFront(AT_THE_DOOR.zoom),
     lighting = createLighting();
   return {
-    picture({ doorOpen, stand, lights = [] }: InStreet) {
+    picture({ view, doorOpen, stand, lights = [] }: InStreet) {
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height);
+      const inStreet = () =>
+        c.setTransform(
+          ...([view.zoom, 0, 0, view.zoom] as const),
+          FRAME.width / 2 - view.x * view.zoom,
+          FRAME.height / 2 - view.y * view.zoom,
+        );
+      inStreet();
       c.drawImage(
         openTheDoor(front, doorOpen),
-        ...([0, 0, FRAME.width, FRAME.height] as const),
+        ...([0, 0, STREET.wide, STREET.tall] as const),
       );
-      c.setTransform(WHOLE.zoom, 0, 0, WHOLE.zoom, 0, 0);
       stand(c);
-      lighting.lay(c, WHOLE, NIGHT, [
+      lighting.lay(c, view, NIGHT, [
         ...LIGHTS,
         ...lights,
         ...(doorOpen > 0 ? [fromTheDoor(doorOpen)] : []),
       ]);
-      c.setTransform(WHOLE.zoom, 0, 0, WHOLE.zoom, 0, 0);
+      inStreet();
       lighting.glow(
         c,
         { ...PANE_MIDDLE, reach: 120, color: WARM, power: 0.34 },

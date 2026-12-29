@@ -21,7 +21,7 @@ import {
   type Pen,
 } from "../kitchen/materials";
 
-export const STREET = { wide: 540, tall: 960, foot: 800 } as const;
+export const STREET = { wide: 540, tall: 1140, foot: 800 } as const;
 const HOUSE = { left: 74, right: 466, top: 540 } as const;
 const ROOF = { ridge: 398, left: 48, right: 492, inset: 46 } as const;
 export const DOOR: Area = { x: 106, y: 610, w: 112, h: 178 };
@@ -135,7 +135,7 @@ function street(c: Pen) {
   const r = rng(61);
   let y = foot + 1;
   for (let row = 0; y < tall + 14; row++) {
-    const k = (y - foot) / (tall - foot),
+    const k = (y - foot) / 160,
       high = 6 + k * 13,
       long = 17 + k * 24;
     for (let x = -r() * long; x < wide;) {

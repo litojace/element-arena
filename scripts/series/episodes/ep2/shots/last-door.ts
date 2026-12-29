@@ -51,7 +51,7 @@ const KNOCKS: readonly Caption[] = (
 export const LAST_DOOR = [
   posed(15, {
     lens: fromFront(floor(2, 2.2), {
-      ...{ focal: 6000, on: { x: 540, y: 1480 } },
+      ...{ focal: 6000, on: { x: 540, y: 1330 } },
     }),
     who: [
       {
@@ -62,7 +62,7 @@ export const LAST_DOOR = [
   }),
   posed(16, {
     lens: fromFront(onBench(1.05), {
-      ...{ focal: 6400, on: { x: 580, y: 1400 } },
+      ...{ focal: 6200, on: { x: 580, y: 1290 } },
     }),
     who: [cindrake(16, 1.1)],
   }),
@@ -81,7 +81,7 @@ export const LAST_DOOR = [
   }),
   posed(18, {
     lens: alongBench(floor(3.4, 2.1), {
-      ...{ focal: 7200, on: { x: 400, y: 1500 } },
+      ...{ focal: 6000, on: { x: 460, y: 1330 } },
     }),
     things: theBox,
     who: [
@@ -97,8 +97,8 @@ export const LAST_DOOR = [
     ],
   }),
   posed(19, {
-    lens: fromFront(floor(3.3, 2.2), {
-      ...{ focal: 7000, on: { x: 540, y: 1440 } },
+    lens: fromFront(floor(3.35, 2.2), {
+      ...{ focal: 6600, on: { x: 540, y: 1320 } },
     }),
     who: [
       {
@@ -108,8 +108,8 @@ export const LAST_DOOR = [
     ],
   }),
   posed(20, {
-    lens: fromFront(onBench(1.05), {
-      ...{ focal: 6400, on: { x: 540, y: 1400 } },
+    lens: fromFront(onBench(1.15), {
+      ...{ focal: 6200, on: { x: 540, y: 1290 } },
     }),
     who: [cindrake(20, 1.15)],
   }),

@@ -3,7 +3,7 @@
 import type { Actor } from "../cast/actors";
 import type { Ready } from "../clips/clip";
 import { alongBench } from "../clips/lenses";
-import { BENCH, BOX_LAST, MOSSLOTH, floor } from "../kitchen-map";
+import { BENCH, BOX_LAST, LAMPS, MOSSLOTH, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { overFlour } from "./over-flour";
 
@@ -16,10 +16,23 @@ export const SHUT = {
     ...overFlour({}, SHAKEN),
   },
 } as const;
-/** The lamps are back, but not all the way. */
+/** The hanging lamps come back one after another, from the one over the box
+ *  away toward the oven: so many are lit. The oven's own never is again. */
+const backAgain = (lit: number) => {
+  const evening = dimmed(ALL_LIT, 0.72),
+    overTheBox = LAMPS.indexOf(4.5);
+  return {
+    ...evening,
+    ...{ fire: 0, workLamp: 0 },
+    lamps: evening.lamps.map((power, i) =>
+      i > 0 && i <= overTheBox && i > overTheBox - lit ? power : 0,
+    ),
+  };
+};
+export const ONE_LAMP = { ...SHUT, evening: backAgain(1) } as const;
 export const COMES_BACK = {
   ...SHUT,
-  evening: { ...dimmed(ALL_LIT, 0.72), ...{ fire: 0, workLamp: 0 } },
+  evening: backAgain(LAMPS.length),
 } as const;
 export const PITCH_DARK = {
   ...SHUT,
@@ -37,7 +50,7 @@ export const AT_THE_END = {
 export const seenAt = (
   y: number,
   focal: number,
-  { feet = 1420, x = 540 } = {},
+  { feet = 1305, x = 540 } = {},
 ) => alongBench(floor(4.4, y), { focal, on: { x, y: feet } });
 export const boxAtTheEnd =
   (number: 8 | 9) =>

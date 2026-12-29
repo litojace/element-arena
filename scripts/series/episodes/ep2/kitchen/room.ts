@@ -519,7 +519,8 @@ export async function paintKitchen(look = SWEET) {
       ...(lens.eye.x > BENCH.right
         ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
         : []),
-      ...(covers?.beforeBench ?? []),
+      // (Swept up against its front: from along the bench, seen edge on.)
+      ...(lens.looks === "wall" ? (covers?.beforeBench ?? []) : []),
     ];
   }
   function cakeBox(lens: Lens): Surface[] {

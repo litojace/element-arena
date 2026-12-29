@@ -61,6 +61,14 @@ export function drawFlames(studio: Studio, p: Placed) {
   c.drawImage(tail, 0, 0);
   c.restore();
 }
+/** Voltkit's tail bears a bead, which lights nothing: in the dark it is one more
+ *  dull dot, as small as the ducked flames. */
+const BEAD = 0.45;
+export function drawDullBead(studio: Studio, p: Placed) {
+  const { tails } = studio;
+  if (!tails || !p.tail) throw new Error(`${p.id}: no tail to put a bead on`);
+  tails.drawTipAlone(studio, p.id, tails.tipAt(studio, p, p.tail), BEAD);
+}
 /** What they give the room; `tall`: the crest's height against its own;
  *  the tail's is its pose's; `glows`: how bright they are. */
 export function flameLights(
