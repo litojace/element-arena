@@ -56,7 +56,7 @@ const drops = (k: Kit) =>
   pearl(k, "d1", -7, 14, 2.3) +
   pearl(k, "d2", 0, 18, 3) +
   pearl(k, "d3", 7, 14, 2.3);
-const buckle = (k: Kit, at: string) =>
+export const buckle = (k: Kit, at: string) =>
   group(
     drops(k) +
       group(

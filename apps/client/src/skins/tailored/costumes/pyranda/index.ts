@@ -9,6 +9,7 @@ import { sleeves } from "./sleeves";
  * gown and a black crow's-beak scarf, hot chestnuts on a carrying pole.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [163, 168] },
   headdress: true,
   dress(view) {
     const { body, ...rest } = load(view);

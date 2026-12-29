@@ -30,6 +30,7 @@ const sleeves = pairOfSleeves(
  * each paw.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [163.4, 169.2], rides: 5 },
   bareWrists: true,
   dress: (view) => ({
     ...headband(view),

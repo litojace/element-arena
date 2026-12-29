@@ -1,6 +1,8 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
 import { backCloth, type BackCloth } from "../../back-cloth";
 import { hem } from "../../folds";
+import { cutWhole } from "../../over-tail/cut-whole";
+import { flapOverTail } from "../../over-tail/flap";
 import { fromBehindToo } from "../../pair";
 import type { Kit, Piece, TailorView } from "../../types";
 import { goldCollar, heartOf } from "../../vestment/mantle";
@@ -63,6 +65,29 @@ const dial = (k: Kit) =>
   ) +
   line("M100 147L105.4 141.6", "#d8433c", 2) +
   flat("M98 147A2 2 0 1 1 102 147A2 2 0 1 1 98 147Z", INK);
+/** Storm silk from under the barometer, over its tail: gold rain, a cloud's hem. */
+export const overTail = (stage: TailorView["stage"]) =>
+  flapOverTail({
+    top: 152,
+    foot: 167,
+    wide: [15, 21],
+    cloth: STORM,
+    worn: (_, on, edge) =>
+      line(
+        "M88 157L87 161M94 158L93.4 162M106 158L106.6 162M112 157L113 161",
+        WARE.light,
+        1.8,
+      ) +
+      line(edge, WARE.glaze, 3.6) +
+      line(on.level(165.4), WARE.glaze, 4.4) +
+      line(on.level(167.4), CLOUD.light, 3),
+    tuckedUnder: (k) =>
+      cutWhole(
+        k,
+        dial(k) + cloudCape({ dir: "up", stage })(k),
+        "M60 146H140V180H60Z",
+      ),
+  });
 export const weatherCoat =
   ({ dir, stage }: TailorView): Piece =>
   (k) => {
@@ -109,7 +134,7 @@ const CURLS = {
   left: "M80 133Q75 128 81 125Q88 125.4 85.6 131M112 135Q107 130 113 127Q120 127.4 117.6 133",
 };
 export const cloudCape =
-  ({ dir, stage }: TailorView): Piece =>
+  ({ dir, stage }: Pick<TailorView, "dir" | "stage">): Piece =>
   (k) => {
     const cut = dir === "left" ? "left" : "round";
     return (

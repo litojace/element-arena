@@ -3,6 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Drape } from "../../drape";
 import { sash } from "../../hua-yun/sash";
 import { LONG } from "../../hua-yun/middle-jacket";
+import { flapOverTail, WHOLE } from "../../over-tail/flap";
 import type { Kit } from "../../types";
 import { CREAM, GILT, GOLD, TURQUOISE } from "../metal";
 import { tunic } from "../tunic";
@@ -37,6 +38,25 @@ const feathers = (on: Drape, from: number, long: number, shift: number) => {
     line(quills, FLAME.glow, 0.9, 0.9)
   );
 };
+const goldBand = (on: Drape) =>
+  line(on.level(150.4), ROBE.deep, 4.8, 0.7) +
+  line(on.level(150), GOLD.base, 3) +
+  line(on.level(149.4), GOLD.lit, 0.9, 0.9);
+/** The kilt's apron behind: the same feathers from a gold band, over its tail. */
+export const FEATHERS_FALL = flapOverTail({
+  top: 148.6,
+  foot: 165,
+  out: WHOLE,
+  wide: [19.4, 21],
+  cut: "round",
+  cloth: ROBE,
+  worn: (_, on, edge) =>
+    feathers(on, 157.4, 12, 1 / 9) +
+    feathers(on, 151, 12, 0) +
+    line(edge, GOLD.deep, 4.6) +
+    line(edge, GOLD.base, 3) +
+    line(edge, GOLD.lit, 0.9, 0.9),
+});
 export const robe = (dir: RedesignView) => (k: Kit) => {
   let cloth: Drape | undefined;
   const worn = tunic(k, dir, {
@@ -47,11 +67,7 @@ export const robe = (dir: RedesignView) => (k: Kit) => {
     worn: (_, on) => {
       cloth = on;
       return (
-        feathers(on, 157, 12.4, 1 / 9) +
-        feathers(on, 151, 12, 0) +
-        line(on.level(150.4), ROBE.deep, 4.8, 0.7) +
-        line(on.level(150), GOLD.base, 3) +
-        line(on.level(149.4), GOLD.lit, 0.9, 0.9)
+        feathers(on, 157, 12.4, 1 / 9) + feathers(on, 151, 12, 0) + goldBand(on)
       );
     },
   });

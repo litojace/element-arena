@@ -47,10 +47,12 @@ const HUNT: ComicActor[] = [
     spot: { x: 63.7, bottom: 24, height: 21 },
   },
   {
+    // On the stair's layer, or it would be drawn over Pyranda, a step nearer.
     who: "voltkit",
     pose: "idle",
     facing: "right",
-    spot: { x: 70, bottom: 24, height: 18.5 },
+    layer: "mid",
+    spot: { x: 65.6, bottom: 24, height: 18.5 },
   },
   {
     who: "pyranda",

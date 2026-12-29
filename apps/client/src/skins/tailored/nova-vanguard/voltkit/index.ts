@@ -6,7 +6,7 @@ import { onOpenPalm, type OnPalm } from "../../open-palm";
 import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { TailoredCostume, TailorView } from "../../types";
-import { carriedBag, parcel } from "./bag";
+import { carriedBag, parcel, TOOL_APRON } from "./bag";
 import { AMBER, INK, NAVY, PAW, SHELL } from "./cloth";
 import { helmet } from "./helmet";
 import { jacket } from "./jacket";
@@ -36,6 +36,7 @@ const delivery = (view: TailorView) =>
  * the next delivery on its palm.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: TOOL_APRON,
   dress: (view) => {
     const { dir } = view;
     return {

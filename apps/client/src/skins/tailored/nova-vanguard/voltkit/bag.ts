@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
+import { flapOverTail } from "../../over-tail/flap";
 import { clothFill } from "../../fabric";
 import type { Kit } from "../../types";
 import { corpsStar, lightSeam } from "../kit/light";
@@ -55,6 +56,34 @@ export const carriedBag = (k: Kit, dir: RedesignView) =>
         : "translate(131 139) rotate(6) scale(.56 .96)",
     ),
   );
+
+/** A heartbeat along its pocket. */
+const BEAT = "M90 166H96L98 163.8L101 168.6L103 166H110";
+/** Its tool apron, buckled on under the bag: a pocket, a wrench and a pen in it. */
+export const TOOL_APRON = flapOverTail({
+  top: 153,
+  foot: 166.4,
+  out: [80, 149],
+  wide: [18.6, 18],
+  cloth: NAVY,
+  worn: (_, on, edge) =>
+    line(edge, AMBER.deep, 5.4) +
+    line(edge, AMBER.base, 3.6) +
+    flat(on.band(160.4, 167, -0.52, 0.52), SHELL.base) +
+    line(on.level(160.4, -0.52, 0.52), CHANNEL, 1.6) +
+    // Not a light of its own: a costume lights three layers at most.
+    line(BEAT, CHANNEL, 3) +
+    line(BEAT, PULSE, 1.3),
+  hungBy: () =>
+    [88.4, 111.6]
+      .map(
+        (x) =>
+          line(`M${x} 152.6V159`, CHANNEL, 5.6) +
+          line(`M${x} 152.6V159`, AMBER.base, 3.4) +
+          dot(x, 158.4, 1.1, 1.1, SHELL.light),
+      )
+      .join(""),
+});
 
 /** What it delivers: a sealed case with something bright in it, standing at (0, 0). */
 export const parcel = (k: Kit) =>

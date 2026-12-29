@@ -6,6 +6,7 @@ import { seam } from "../../folds";
 import { standCollar } from "../../nova-vanguard/kit/collar";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { FURS } from "../props/furs";
@@ -15,11 +16,33 @@ import { goggles } from "./goggles";
 import { BLUE, NAVY, SPARK } from "./cloth";
 
 const INK = FURS.voltkit.ink;
+/** A flash round (0, 0). */
+const FLASH = "M2.4 -6.6L-3.8 .8H-.4L-2.2 6.6L4 -1.4H.6Z";
 const sleeves = sleevesOf("voltkit", {
   fabric: BLUE,
   ink: INK,
   ease: [1.8, 1.8, 2],
   cuff: { fabric: SPARK, share: 0.18, line: SPARK.light },
+});
+/** A straight flap off the belt, as on a relay runner's bib: yellow along its foot. */
+const OVER_TAIL = flapOverTail({
+  top: 152,
+  out: [82, 152.6],
+  foot: 166,
+  wide: [18, 20],
+  cloth: BLUE,
+  worn: (_, on) =>
+    line(on.level(166), SPARK.base, 7) +
+    line(on.level(162.8), SPARK.deep, 1) +
+    sewn(
+      line(FLASH, INK, 2.6) + flat(FLASH, SPARK.base),
+      on.spot(0, 159),
+      0.78,
+    ),
+  belt: {
+    art: () => stripe(SHIRT.on.front.level(151), NAVY, 5),
+    at: [151.4, 157.4],
+  },
 });
 const suit = (k: Kit, dir: RedesignView) =>
   seat(k, dir, NAVY) +
@@ -54,6 +77,7 @@ const suit = (k: Kit, dir: RedesignView) =>
  * the chest.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: OVER_TAIL,
   dress: (view) => {
     const { dir } = view;
     return {

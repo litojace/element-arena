@@ -24,6 +24,7 @@ const trousers = (dir: RedesignView): TailoredLayers => {
  * round the brow under its fire, leading with the dragon's pearl on a pole.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [157.8, 164.2], longer: 2, from: 153, rides: 3 },
   bareWrists: true,
   dress: (view) => ({
     ...arms(view),

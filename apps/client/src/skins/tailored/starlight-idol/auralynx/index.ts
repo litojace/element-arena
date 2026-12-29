@@ -185,6 +185,7 @@ const jacket = (k: Kit, dir: RedesignView) => {
  * crossed by three bands of light, a triangle of prism glass in its paw.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [159, 163], longer: 4, from: 156.6, rides: 3.4 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

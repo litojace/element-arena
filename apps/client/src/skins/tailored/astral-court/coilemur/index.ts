@@ -44,6 +44,7 @@ const sleeves = pairOfSleeves(
 
 /** Coilemur "Comet Acrobat": a short-sleeved tunic, its skirt fluted to leap in. */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [156.4, 160], longer: 5 },
   ownCrest: true,
   dress: (view) => {
     const { dir } = view;

@@ -1,6 +1,6 @@
 import { holding } from "../../holding";
 import type { TailoredCostume } from "../../types";
-import { armor } from "./armor";
+import { armor, plateOverTail } from "./armor";
 import { bamboo } from "./bamboo";
 import { headwear } from "./headwear";
 import { sleeves } from "./sleeves";
@@ -11,6 +11,7 @@ import { sleeves } from "./sleeves";
  * when his iron weapon broke.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { flap: plateOverTail },
   dress: (view) => ({
     ...headwear(view),
     ...holding(sleeves(view), bamboo(view)),

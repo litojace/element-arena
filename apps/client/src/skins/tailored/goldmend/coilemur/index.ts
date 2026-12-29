@@ -4,7 +4,7 @@ import type { SleeveCut } from "../../sleeve";
 import type { TailoredCostume } from "../../types";
 import { vestedArms } from "../../vestment/arms";
 import { slipper } from "../../vestment/slipper";
-import { back, cloudCape, collar, weatherCoat } from "./coat";
+import { back, cloudCape, collar, overTail, weatherCoat } from "./coat";
 import { headgear } from "./hat";
 import { stormGlass } from "./storm-glass";
 import { CLOUD, INK, STORM, WARE, MITT } from "./ware";
@@ -26,6 +26,7 @@ const SLEEVE: SleeveCut = {
  * - Stage III: the great wind rose stands behind it.
  */
 export const ARCGLAZE: TailoredCostume = {
+  overTail,
   whole: true,
   headdress: true,
   earThrough: true,

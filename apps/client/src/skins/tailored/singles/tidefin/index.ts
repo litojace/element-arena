@@ -176,6 +176,7 @@ const crown = (dir: RedesignView) => {
 
 /** Tidefin "Glacier": it maps the blue ice, and buttons its coat with a piece of it. */
 export const GLACIER: TailoredCostume = {
+  overTail: { hem: [159, 164], longer: 3 },
   whole: true,
   dress: (view) => {
     const { dir } = view;

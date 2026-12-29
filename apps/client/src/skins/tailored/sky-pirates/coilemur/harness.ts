@@ -12,9 +12,10 @@ import { FRONT } from "../../nova-vanguard/kit/cuts";
 import { standCollar } from "../../nova-vanguard/kit/collar";
 import { belt } from "../../stars-stripes/props/belt";
 import { seat } from "../../stars-stripes/props/seat";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit } from "../../types";
 import { buttonOn, GOLD } from "../kit/gold";
-import { BRICK, CREAM, HIDE, INK, RED, STRIPE } from "./cloth";
+import { BRICK, CREAM, HIDE, INK, RED, ROPE, STRIPE } from "./cloth";
 
 const BELT_AT = 147;
 const run = (on: Drape, spots: readonly Pt[]) =>
@@ -49,6 +50,45 @@ const hook =
       line("M-3.6 1V6", GOLD.lit, 1),
     "translate(0 7)",
   );
+const BELT = { v: BELT_AT, wide: 6.4, leather: HIDE, ink: INK };
+/** The knot of its sash, tied to one side of the belt, round (0, 0). */
+const knot = (k: Kit) =>
+  k.form("M-3 1L-6.4 12.6L-.6 11.6L2.6 1Z", RED.base, "") +
+  k.form(
+    "M-1 1L1.4 14L7 12.4L4.4 0Z",
+    RED.base,
+    line("M1.4 3L4 12.4", RED.deep, 1.4),
+  ) +
+  k.form(
+    "M-4.4 -3.4Q0 -5.4 4.4 -3.4Q6.2 0 4.4 3.4Q0 5.4 -4.4 3.4Q-6.2 0 -4.4 -3.4Z",
+    RED.base,
+    line("M-2.4 -2Q0 -3 2.4 -2", RED.light, 1.2),
+  );
+/** The broad end of its red sash, hung over the belt: straight, fringed with rope. */
+export const SASH_END = flapOverTail({
+  top: 148,
+  foot: 161.6,
+  wide: [17, 19],
+  cloth: RED,
+  worn: (_, on) => line(on.level(157.6), ROPE.mid, 1.6),
+  belt: {
+    art: () =>
+      belt(SHIRT.on.front, "up", BELT) +
+      buttonOn(SHIRT.on.front, INK, 0, BELT_AT, 2.8),
+    at: [149.2, 156.8],
+  },
+  hungBy: (k, on) => {
+    const threads = on
+      .along(161.6, -0.94, 0.94, 11)
+      .map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}v4`)
+      .join("");
+    return (
+      line(threads, INK, 4.4) +
+      line(threads, ROPE.lit, 1.9) +
+      group(knot(k), "translate(113 151.6) scale(.86)")
+    );
+  },
+});
 /** What keeps it on the ropes: straps to a ring on the chest, and a belt. */
 const straps = (on: Drape, dir: RedesignView, c: number) =>
   (dir === "up"
@@ -92,13 +132,7 @@ const straps = (on: Drape, dir: RedesignView, c: number) =>
           [c, BELT_AT],
         ]),
       )) +
-  belt(on, dir, {
-    v: BELT_AT,
-    wide: 6.4,
-    leather: HIDE,
-    ink: INK,
-    below: { fill: BRICK.base, to: 168 },
-  }) +
+  belt(on, dir, { ...BELT, below: { fill: BRICK.base, to: 168 } }) +
   sewn(ring, on.spot(dir === "up" ? 0 : c, 129.6)) +
   (dir === "up"
     ? buttonOn(on, INK, 0, BELT_AT, 2.8)

@@ -9,6 +9,7 @@ import {
   line,
   onItsSide,
   path,
+  type SpinePoint,
 } from "../kit";
 import { tailOf } from "../limbs";
 import { leaf } from "../plants";
@@ -17,6 +18,12 @@ import { bodyOf, furOf, glossyNose, headFrom, HEADS } from "./base";
 import type { Spine } from "./materials";
 import { blush, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
+import {
+  drawnBehind,
+  staysFrom,
+  type TailBehind,
+  middleOf,
+} from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -146,21 +153,22 @@ const capBack = (t: Tones) => {
     ],
   );
 };
+const MANTLE_LEAF = [11, 12.6] as const;
+const thirdRow = (t: Tones) =>
+  row([71, 86, 100, 114, 129], 143, t.leaves[1], { drop: 0.001, turn: 0.3 });
+const mirroredRow = (leaves: readonly Scale[]) =>
+  leaves.map(([x, y, turn, fill]): Scale => [200 - x, y, -turn, fill]);
 /** The mantle over its back, with the leaf that turned gold. */
 const mantle = (t: Tones) => {
   const [lit, mid, deep] = t.leaves;
-  return tiled(
-    t,
-    [11, 12.6],
-    [
-      row([84, 100, 116], 116, lit, { drop: 0.01, turn: 0.5 }),
-      row([75, 92, 108, 125], 129, mid, { drop: 0.004, turn: 0.4 }).map(
-        ([x, y, turn, fill]): Scale => [x, y, turn, x === 108 ? t.gold : fill],
-      ),
-      row([71, 86, 100, 114, 129], 143, mid, { drop: 0.001, turn: 0.3 }),
-      row([80, 93, 107, 120], 156, deep, { drop: -0.004, turn: 0.2 }),
-    ],
-  );
+  return tiled(t, MANTLE_LEAF, [
+    row([84, 100, 116], 116, lit, { drop: 0.01, turn: 0.5 }),
+    row([75, 92, 108, 125], 129, mid, { drop: 0.004, turn: 0.4 }).map(
+      ([x, y, turn, fill]): Scale => [x, y, turn, x === 108 ? t.gold : fill],
+    ),
+    thirdRow(t),
+    row([80, 93, 107, 120], 156, deep, { drop: -0.004, turn: 0.2 }),
+  ]);
 };
 const mantleSide = (t: Tones) => {
   const [lit, mid, deep] = t.leaves;
@@ -210,10 +218,41 @@ const TAIL: Spine = [
   [158, 98, 7],
   [147, 98, 5],
 ];
-const tail = (k: Kit, t: Tones) =>
-  tailOf(k, TAIL, t.under) +
-  alongSpine(TAIL, 9, [0.12, 0.97])
-    .reverse()
+/** From behind: out from under the last leaves of its mantle. */
+const ROOT = {
+  own: TAIL,
+  from: 2,
+  root: [
+    [100, 150, 10],
+    [103, 158.6, 10],
+    [114, 163, 10],
+    [128, 162, 10.2],
+    [143, 157, 10.4],
+  ],
+} as const;
+/** The middle of its tail from behind, root to tip. */
+export const PANGROVE_TAIL_BEHIND = middleOf(ROOT);
+const BEHIND: TailBehind = {
+  stays: staysFrom(TAIL, 2),
+  outer: [
+    [89, 151],
+    [90.4, 159],
+    [95, 166],
+    [103, 171],
+    [115, 173.2],
+    [130, 172],
+    [146, 167.6],
+  ],
+  inner: [
+    [139, 147.4],
+    [128, 151.6],
+    [116, 152.4],
+    [110, 149],
+  ],
+};
+/** Its leaves, from the tip's to the root's, which lie on top. */
+const leaved = (t: Tones, places: readonly SpinePoint[]) =>
+  places
     .map(({ x, y, half, dx, dy }, i) =>
       scale(
         t,
@@ -227,6 +266,33 @@ const tail = (k: Kit, t: Tones) =>
       ),
     )
     .join("");
+/** Where the mantle's third row shows, under the tips of its second. */
+const UNDER_TIPS =
+  "M72 146L75 142.6Q81 140.6 84 135.6Q86.4 139.6 92 142.2Q97.6 139.6 100 135.4Q102.4 139.6 108 142.2Q113.6 139.6 116 135.6Q119 140.6 125 142.6L128 146V160H72Z";
+const tail = (k: Kit, t: Tones, back: boolean) => {
+  const own = alongSpine(TAIL, 9, [0.12, 0.97]).reverse();
+  if (!back) return tailOf(k, TAIL, t.under) + leaved(t, own);
+  return (
+    drawnBehind(
+      k,
+      BEHIND,
+      { fur: t.under, ink: t.fur.ink, dark: t.p.dark },
+      () => "",
+      { fades: false },
+    ) +
+    leaved(t, [
+      ...own.slice(0, 7),
+      ...alongSpine(ROOT.root, 5, [0.06, 0.96]).reverse(),
+    ]) +
+    // The mantle's own leaves again, over its root.
+    k.form(
+      UNDER_TIPS,
+      "none",
+      `<g stroke="${t.fur.ink}">${tiled(t, MANTLE_LEAF, [mirroredRow(thirdRow(t).slice(1, 4))])}</g>`,
+      { outline: "" },
+    )
+  );
+};
 
 // ----------------------------------------------------------------------- Head
 const SNOUT =
@@ -327,7 +393,7 @@ export const pangrovePolished: Redesign = {
             sleeveless,
             under: roundClaws(RAISED_NAILS, t.fur, "ivory"),
           })),
-        tail: tail(k, t),
+        tail: tail(k, t, back),
         wings: back ? mantle(t) : side ? mantleSide(t) : mantleFront(t),
         ears: side ? ear(t, 117) : ear(t, 61) + ear(t, 139),
         earFar: "",

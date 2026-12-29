@@ -74,6 +74,7 @@ const suit = (k: Kit, dir: RedesignView) =>
  * the shoulders, a finned helm, and a trident with a pearl alight in its fork.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 4, rides: 4 },
   dress: (view) => {
     const { dir } = view;
     return {

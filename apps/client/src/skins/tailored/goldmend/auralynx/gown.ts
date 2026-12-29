@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import { backCloth, type BackCloth } from "../../back-cloth";
 import { hem } from "../../folds";
+import { flapOverTail } from "../../over-tail/flap";
 import { fromBehindToo } from "../../pair";
 import type { Kit, Piece, TailoredLayer, TailorView } from "../../types";
 import { goldCollar, heartOf } from "../../vestment/mantle";
@@ -64,6 +65,19 @@ export const glassCoat =
       (dir === "up" && stage > 1 ? backCloth(k, "train", "up", TRAIN) : "")
     );
   };
+/** Over its tail: twilight silk, three panes of the window's light on it. */
+export const OVER_TAIL = flapOverTail({
+  top: 150,
+  foot: 161,
+  wide: [15.4, 20],
+  cut: "point",
+  cloth: TWILIGHT,
+  worn: (_, _on, edge) =>
+    goldLine(edge, 3) +
+    lozenge([100, 160], 4, 4.8, hue(4)) +
+    lozenge([90, 157], 2.8, 3.6, hue(0)) +
+    lozenge([110, 157], 2.8, 3.6, hue(2)),
+});
 /** The shoulders: a pane of white ware on each, a second one from II. */
 const PANE = "M108 118Q121 107 135 112L149 128L143 134Q129 121 110 125Z";
 const LOWER = "M112 121Q130 116 142 126L151 142L142 143Q130 134 116 133Z";

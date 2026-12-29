@@ -6,11 +6,13 @@ import {
   NO_STORY_PROGRESS,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { skipTour } from "./helpers";
 
 /**
  * Before the page opens: what the story's server says each champion has
  * given this player, as heart bits (friendship.ts), read by
- * apps/client/src/story/friends-met.ts.
+ * apps/client/src/story/friends-met.ts. They have seen the story's premiere,
+ * which would cover the Lobby.
  */
 export async function befriend(
   page: Page,
@@ -28,6 +30,7 @@ export async function befriend(
       hearts,
     })),
   };
+  await skipTour(page);
   await page.addInitScript((state) => {
     (window as unknown as { __story: unknown }).__story = state;
   }, state);

@@ -47,6 +47,7 @@ const trench = (k: Kit, dir: RedesignView) =>
  * little umbrella worn as a hat: both paws stay free.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [163, 168], longer: 1 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

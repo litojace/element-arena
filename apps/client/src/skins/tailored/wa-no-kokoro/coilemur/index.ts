@@ -8,6 +8,7 @@ import { dress, key } from "./haori";
  * striped hakama, brass wheels on its cap and the key in its back.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [169, 173.2] },
   ownRight: true,
   dress: (view) => ({
     ...sleeves(view),

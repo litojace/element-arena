@@ -8,6 +8,7 @@ import type {
 } from "../../champion-redesign/registry";
 import type { Kit as SoftKit } from "../../champion-redesign/plush/soft";
 import type { Wearer } from "./hand-size";
+import type { OverTail } from "./over-tail";
 
 /**
  * A tailored costume: a garment drawn on the 2.0 body itself, in the body's
@@ -133,5 +134,11 @@ export interface TailoredCostume {
    * partsFor).
    */
   onShoulders?: boolean;
+  /**
+   * How it lies over the root of its champion's tail, from behind; without it
+   * nothing covers the root, and fur runs on into fur (over-tail/). By stage
+   * where what lies over it grows with the Awakening.
+   */
+  overTail?: OverTail | ((stage: TailorView["stage"]) => OverTail);
   dress: (view: TailorView) => TailoredLayers;
 }
