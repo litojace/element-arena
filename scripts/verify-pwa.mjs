@@ -42,17 +42,9 @@ assert(
   "Only public static assets may be cached",
 );
 assert(urls.includes("offline.html"));
-for (const art of [
-  // Every raid boss is vector art, drawn by the client: no boss atlases.
-  "raid-spell-flipbook",
-])
-  assert(
-    urls.some((url) => new RegExp(`^assets/${art}-[\\w-]+\\.webp$`).test(url)),
-    `${art} must use a content-hashed URL and remain available offline`,
-  );
 assert(
-  !urls.some((url) => /^assets\/raid-(whole|directions)-/.test(url)),
-  "Boss atlases are gone (every boss is vector art) and must not be precached",
+  !urls.some((url) => /^assets\/raid-(whole|directions|spell)-/.test(url)),
+  "Every boss and its attacks are drawn by the client: no atlas is precached",
 );
 // Installed ahead of time: only what a first screen or any battle needs.
 // The startup paintings are downloaded one start ahead (loading-art.ts),
@@ -230,5 +222,4 @@ assert(!existsSync(root + "safe-preview.html"));
 assert(!existsSync(root + "readiness-preview.html"));
 
 assert(!existsSync(root + "animation-preview.html"));
-assert(!existsSync(root + "boss-animation-preview.html"));
 assert(!existsSync(root + "mobile-layout-preview.html"));

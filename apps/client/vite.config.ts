@@ -145,18 +145,6 @@ function startupScriptList(): Plugin {
   };
 }
 /**
- * Hashed artwork installed ahead of time (scripts/verify-pwa.mjs checks it):
- * the bosses' spell flipbook, so a raid starts without downloading it. (The
- * startup screen has no artwork of its own since 27 Nov 2026.)
- *
- * Not the paintings behind the startup curtain (startup-art-*, 3 MB for
- * thirteen): a start shows one, which the start before chose and downloaded
- * (loading-art.ts prepareNextArt), and the service worker keeps it (sw.ts).
- * Installing all of them competed with the first Lobby for the connection.
- */
-const PRECACHED_ART =
-  /^assets\/(raid-whole-|raid-directions-|raid-spell-flipbook-)/;
-/**
  * A fighter's files in public/assets/fighters/<id>/ are downloaded only for
  * a pack of frames, a sheet or an atlas (animation/pipeline.ts
  * queueFighterAssets, fighter-selection.ts). A layered fighter, which all
@@ -186,19 +174,23 @@ function fighterFileNeeded(url: string) {
 }
 /**
  * What the service worker installs ahead of time: the shell the game needs
- * to start (startup scripts, styles, fonts, icons, the offline page), the
- * artwork above, and the public files that keep their names
+ * to start (startup scripts, styles, fonts, icons, the offline page), and
+ * the public files that keep their names
  * (backgrounds, fonts), which need its revision checks to stay current.
- * Hashed scripts loaded later (another language, the Admin panel), the startup
- * paintings and the other raid art (splash pictures, thumbnails, portraits,
- * illustrated arenas) are cached by the service worker when first used
- * instead (sw.ts).
+ * Hashed scripts loaded later (another language, the Admin panel) and all
+ * hashed artwork (raid splashes, thumbnails, portraits, arenas) are cached by
+ * the service worker when first used instead (sw.ts).
+ *
+ * So are the paintings behind the startup curtain (startup-art-*, 3 MB for
+ * thirteen): a start shows one, which the start before chose and downloaded
+ * (loading-art.ts prepareNextArt). Installing all of them competed with the
+ * first Lobby for the connection.
  */
 function precached(url: string) {
   if (/^assets\/[^/]+\.js$/.test(url))
     // Unknown (a build without the list): keep every script, as before.
     return !startupScripts.size || startupScripts.has(url);
-  if (/^assets\/[^/]+\.webp$/.test(url)) return PRECACHED_ART.test(url);
+  if (/^assets\/[^/]+\.webp$/.test(url)) return false;
   return fighterFileNeeded(url);
 }
 

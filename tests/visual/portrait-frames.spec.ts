@@ -138,7 +138,7 @@ for (const size of [
       await page.evaluate(() => (window as any).__choosePortrait("auralynx"));
       await expect(
         page.locator(".account-avatar img.portrait-avatar"),
-      ).toHaveAttribute("src", /ea-avatar-001\.webp/);
+      ).toHaveAttribute("src", /ea-avatar-053\.webp/);
       await expect(page.locator(".account-avatar [data-fighter]")).toHaveCount(
         0,
       );

@@ -11,7 +11,7 @@ import { AVATARS } from "../../packages/shared/src/avatars";
 import { layoutProblems } from "./ui-measure";
 
 // Avatars (docs/hidden-picks.md, "Avatars"): who a player is, wherever they
-// are. The player card's Avatar tab picks one of the library's 52 (saved at
+// are. The player card's Avatar tab picks one of the library's (saved at
 // once, worn in the header and on the card); a player can use their own
 // photo (up to 10 MB, made a small 256 px picture on the device); and a tap
 // on another player's picture in a room reports it.
@@ -115,21 +115,18 @@ for (const size of SIZES)
       await fakePictures(page);
       // The header is you: the default avatar until you choose one.
       const header = page.locator(".account-avatar img.portrait-avatar");
-      await expect(header).toHaveAttribute("src", /ea-avatar-001\.webp$/);
+      await expect(header).toHaveAttribute("src", /ea-avatar-053\.webp$/);
       await page.click("#account-profile");
       const panel = page.locator(".profile-panel");
       await expect(panel).toBeVisible();
       // The avatar library has its own tab on every screen.
       await panel.locator('[data-ui-profile-tab="avatar"]').click();
-      // One style at a time: 26 avatars.
+      // One page: the 25 Expressions (Comic waits for the story's friends).
       const tiles = panel.locator("[data-profile-avatar]");
-      await expect(tiles).toHaveCount(26);
-      await expect(
-        panel.locator('[data-profile-avatar="ea-avatar-001"]'),
-      ).toHaveAttribute("aria-pressed", "true");
-      // The third style: the second batch's 25 (the Storm Twins together).
-      await panel.locator('[data-profile-avatar-style="expressions"]').click();
       await expect(tiles).toHaveCount(25);
+      await expect(
+        panel.locator('[data-profile-avatar="ea-avatar-053"]'),
+      ).toHaveAttribute("aria-pressed", "true");
       await expect(
         panel.locator('[data-profile-avatar="ea-avatar-077"]'),
       ).toHaveAttribute("aria-label", "Storm Twins");
@@ -146,20 +143,17 @@ for (const size of SIZES)
         ),
       );
       expect(new Set(shapes)).toEqual(new Set(["round"]));
-      await panel.locator('[data-profile-avatar-style="anime-2d"]').click();
-      await expect(tiles).toHaveCount(26);
-      await panel.locator('[data-profile-avatar="ea-avatar-040"]').click();
-      await expect(panel.locator(".pf-avatar-status")).toContainText(
-        "Avatar on",
-      );
+      await panel.locator('[data-profile-avatar="ea-avatar-066"]').click();
+      const shelf = panel.locator('[data-avatar-shelf="expressions"]');
+      await expect(shelf.locator('[role="status"]')).toContainText("Avatar on");
       expect(await page.evaluate(() => (window as any).__avatarSaves)).toEqual([
-        "ea-avatar-040",
+        "ea-avatar-066",
       ]);
       // Worn at once: the header and the card.
-      await expect(header).toHaveAttribute("src", /ea-avatar-040\.webp$/);
+      await expect(header).toHaveAttribute("src", /ea-avatar-066\.webp$/);
       await expect(
         panel.locator(".pf-card img.portrait-avatar"),
-      ).toHaveAttribute("src", /ea-avatar-040\.webp$/);
+      ).toHaveAttribute("src", /ea-avatar-066\.webp$/);
       // Every picture loads (no broken avatar).
       expect(
         await panel.locator("img.portrait-avatar").evaluateAll((imgs) =>
@@ -183,7 +177,7 @@ for (const size of SIZES)
         mimeType: "image/png",
         buffer: Buffer.alloc(10 * 1024 * 1024 + 1, 1),
       });
-      await expect(panel.locator(".pf-avatar-status")).toContainText(
+      await expect(panel.locator('.pf-photo [role="status"]')).toContainText(
         "over 10 MB",
       );
       // …a photo is cut square and made small before it leaves the device.
@@ -192,7 +186,7 @@ for (const size of SIZES)
         mimeType: "image/png",
         buffer: png(1600, 1000, [40, 160, 220]),
       });
-      await expect(panel.locator(".pf-avatar-status")).toContainText(
+      await expect(panel.locator('.pf-photo [role="status"]')).toContainText(
         "Picture on",
       );
       const [upload] = await page.evaluate(
