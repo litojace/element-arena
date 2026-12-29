@@ -136,8 +136,7 @@ const BUT_ITS_TAIL: readonly Part[] = ALL_PARTS.filter(
   (part) => part !== "tail",
 );
 const pyranda = (t: number, speaks: Speaks): Acting => {
-  const out = ease(t, ...PEEK.out),
-    says = effort(speaks, t, "pyranda");
+  const says = effort(speaks, t, "pyranda");
   if (t < PEEK.toBoth)
     return {
       facing: "down",
@@ -153,7 +152,7 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
     mouth: speaks(t, "pyranda") ?? "flat",
     only: BUT_ITS_TAIL,
     act(s) {
-      s.p.head.y = mix(1.5, 0, out) - 2 * bump(t, 11.95, 12.3) - 0.8 * says;
+      s.p.head.y = -2 * bump(t, 11.95, 12.3) - 0.8 * says;
       s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
       s.p.ears.rotation = 0.14;
       s.shut(blinks(t, [14.2]));

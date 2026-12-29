@@ -92,10 +92,13 @@ const UP_AHEAD = {
 } as const;
 const TOES_UP = -0.16;
 /** The other one bears it: right under it, so that both are seen, apart. */
-const UNDER_IT = { x: -4.5 } as const;
+const UNDER_IT = { x: -3.5 } as const;
 /** So much taller it stands on that one leg, in rig units: straight, with its
  *  foot seen under the belly, toes and all. */
-const TALLER = 4.4;
+const TALLER = 3;
+/** The hip over the leg that bears it hangs that much lower (at most
+ *  build-rules.ts HIPS_APART): any higher and the short leg is off the road. */
+const LOWER_HIP = 0.78;
 const mosslothsLegs = (t: number): LegPose[] => {
   const { legs } = gaitOf("mossloth", t);
   const k = lifted(t),
@@ -109,7 +112,7 @@ const mosslothsLegs = (t: number): LegPose[] => {
           }
         : {
             ...leg,
-            hip: { x: UNDER_IT.x + 1, y: leg.hip.y - 2 },
+            hip: { x: UNDER_IT.x + 1, y: UP_AHEAD.hip.y - TALLER + LOWER_HIP },
             foot: { ...leg.foot, ...UNDER_IT },
           },
     );

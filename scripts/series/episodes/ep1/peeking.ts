@@ -11,7 +11,6 @@ export const PEEK = {
   claims: 7.0,
   /** Right out of the tail, for this. */
   toBoth: 11.8,
-  out: [11.8, 12.05],
   tells: 12.25,
   toPupils: 16,
   slide: 16.35,
