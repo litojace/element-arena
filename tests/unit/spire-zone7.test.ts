@@ -267,18 +267,9 @@ describe("Spire floors (zone 7, the Conductor Ring)", () => {
       if (f !== 65) expect(SPIRE_TUNING[f].limit).toBe(SPIRE_TUNING[11].limit);
     expect(SPIRE_TUNING[65].limit).toBe(SPIRE_TUNING[15].limit);
     expect(SPIRE_TUNING[70]).toEqual(SPIRE_TUNING[60]);
-    // Each Echo hits a little harder floor by floor (how tough it is
-    // follows its floor's champions: see the play-test below).
-    for (const f of [62, 63, 64, 66, 67, 68, 69])
-      expect(SPIRE_TUNING[f].power, `floor ${f}`).toBeGreaterThan(
-        SPIRE_TUNING[f - 1 === 65 ? 64 : f - 1].power,
-      );
-    expect(SPIRE_TUNING[61].power).toBeGreaterThanOrEqual(
-      SPIRE_TUNING[59].power - 0.08,
-    );
-    expect(SPIRE_TUNING[61].power).toBeLessThanOrEqual(
-      SPIRE_TUNING[59].power + 0.08,
-    );
+    // How hard a floor is comes from playing it, not from its number: a
+    // champion's worth per point differs far too much, and a floor that was a
+    // wall for close-range champions was eased by itself (docs/spire-climbs.md).
   });
   it("never spikes: a big party's Echoes hit at most ×1.2, and no polarity takes 60% of the frailest champion", () => {
     for (let f = 61; f <= 69; f++)

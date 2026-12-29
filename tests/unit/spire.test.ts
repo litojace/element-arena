@@ -814,8 +814,8 @@ describe("the elite (floor 5)", () => {
 });
 
 /**
- * Play-test by simulation: one Normal bot raider (the raids' stand-in
- * brain, which dodges warnings) climbs alone, with an average champion,
+ * Play-test by simulation: the human-like hand the Spire is measured with
+ * (docs/spire-climbs.md) climbs alone, with an average champion,
  * holding the blessings it would have picked by then (the first card each
  * time). Floor 1 is cleared nearly always; floor 9 is the hardest.
  */
@@ -823,6 +823,7 @@ describe("play-test (bot raiders vs the floors)", () => {
   function playFloor(floor: number, chars: CharacterId[], seed: number) {
     seeded(seed * 9973);
     const a = new SpireArena("SIM" + seed);
+    a.standInLevel = "human";
     chars.forEach((c, i) => a.add("p" + i, "P" + i, c));
     a.configureSpire({ startFloor: floor, ceiling: floor });
     a.start();
@@ -852,8 +853,6 @@ describe("play-test (bot raiders vs the floors)", () => {
     mine: Record<string, number>,
   ) => blessingOffer(a.spire.seed, f, seat, mine)[0];
   it("floor 1 is cleared solo every time; floor 9 less often; and floors take longer", () => {
-    // 24 seeds: floor 9 is cleared about one time in seven (30 to 36 of
-    // 216 seeds), so six seeds missed it entirely about a third of the time.
     const rate = (floor: number) => {
       const runs = Array.from({ length: 24 }, (_, i) =>
         playFloor(floor, ["halcyra"], i + 1),
@@ -870,7 +869,8 @@ describe("play-test (bot raiders vs the floors)", () => {
       nine = rate(9);
     expect(one.rate).toBe(1);
     expect(five.rate).toBeGreaterThan(0.3);
-    expect(nine.rate).toBeGreaterThan(0);
+    // Hard, never a wall.
+    expect(nine.rate).toBeGreaterThan(0.4);
     expect(nine.rate).toBeLessThan(one.rate);
     expect(nine.seconds).toBeGreaterThan(one.seconds);
   }, 120_000);
