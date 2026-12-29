@@ -31,7 +31,6 @@ import { fighterAvatar } from "../../fighter-art";
 import { locale, t } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { RAID_SPLASH } from "../../raid-splash-art";
-import { spireLandmarkArt } from "./spire-landmark";
 import { esc } from "../../ui/components";
 import { elementToken } from "../../ui/element-token";
 import { comicById } from "../comic/comics";
@@ -58,7 +57,7 @@ import {
   startsStory,
 } from "./world-model";
 import { keeperToken, regionColor } from "./region-look";
-import { WORLD_SPIRE, WORLD_START } from "./world-regions";
+import { markSpot, regionSpot, worldPainting } from "./world-painting";
 import {
   encoreBlock,
   encoreMark,
@@ -178,21 +177,7 @@ function discArt(c: RegionCard, open: boolean) {
 
 function medallion(c: RegionCard, picked: boolean) {
   const open = c.status.kind === "open";
-  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="left:${c.region.at[0]}%;top:${c.region.at[1]}%;--k:${colorOf(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(nameOf(c))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
-}
-
-/** The trail from the Plaza through the regions. */
-function worldArt(cards: readonly RegionCard[]) {
-  const points = [WORLD_START, ...cards.map((c) => c.region.at)]
-    .map(([x, y]) => `${x},${y}`)
-    .join(" ");
-  return `<svg class="wm-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="wm-road" points="${points}"/><polyline class="wm-road-dash" points="${points}"/></svg>`;
-}
-
-/** The Spire in the middle, standing from its tip down to its foot. */
-function spireLandmark() {
-  const { x, foot, top } = WORLD_SPIRE;
-  return `<div class="wm-spire" style="left:${x}%;top:${top}%;height:${foot - top}%">${spireLandmarkArt("wm-spire-art", "wm-spire")}</div>`;
+  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="${regionSpot(c.region.order)};--k:${colorOf(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(nameOf(c))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
 }
 
 function worldMap(cards: readonly RegionCard[], view: WorldView) {
@@ -203,7 +188,10 @@ function worldMap(cards: readonly RegionCard[], view: WorldView) {
     opened > 1
       ? `<div class="wm-total"><span>${esc(t("storymap.allStars"))}</span>${count(all.stars, all.most)}</div>`
       : "";
-  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}${spireLandmark()}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:calc(${WORLD_SPIRE.foot}% + 14px)">${esc(t("hub.modes.spire"))}</span><span class="wm-mark is-start" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}${total}</div>`;
+  const closed = cards
+    .filter((c) => c.status.kind !== "open")
+    .map((c) => c.region.order);
+  return `<div class="wm-map is-world" data-wm-place="world"><div class="ww-core">${worldPainting(closed)}<span class="wm-mark" style="${markSpot("spire")}">${esc(t("hub.modes.spire"))}</span><span class="wm-mark is-start" style="${markSpot("plaza")}">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}</div>${total}</div>`;
 }
 
 /** The picked region's card: its chapter, its leads, its stars, Continue. */
