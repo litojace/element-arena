@@ -1,0 +1,86 @@
+/**
+ * Sweet Kitchen's floor, to scale. One unit is a champion's height (85 rig
+ * units). `x` runs along the bench from the oven to the door, `y` toward us
+ * from the bench's back edge, `up` from the floor. The set, the stage and the
+ * plan's map all read these numbers.
+ */
+export interface Spot {
+  x: number;
+  y: number;
+}
+/** What stands on a rectangle of floor or bench: its middle and its size. */
+export interface Block extends Spot {
+  wide: number;
+  deep: number;
+  tall: number;
+}
+
+/** A champion, from resting.ts, skeleton.ts and the puppet's builds.json. */
+export const BODY = {
+  head: 0.6,
+  torso: 0.31,
+  shoulder: 0.29,
+  arm: 0.19,
+  /** From the middle of a torso to the back of Mossloth's moss. */
+  moss: 0.35,
+} as const;
+/** The box is episode 1's (props/box.ts): one size, always. */
+export const BOX = { wide: 0.63, deep: 0.56, tall: 0.44 } as const;
+
+export const BENCH = {
+  ...{ left: -3.7, right: 4, back: 0, front: 1.5 },
+  tall: 0.24,
+  /** The box slides here; everything else stands behind it. */
+  lane: 1.2,
+} as const;
+export const WALL_Y = -1.6;
+/** The iron oven stands across the bench's left end: its mouth is level with
+ *  the bench's top and looks along it. */
+export const OVEN = {
+  ...{ left: -5.4, face: BENCH.left, back: -0.6, front: 2.1, tall: 2.3 },
+  mouth: { back: 0.72, front: 1.68, tall: 0.8 },
+  /** Its door, hinged at the mouth's back edge, standing out along the bench. */
+  door: 0.96,
+} as const;
+export const CAKE: Block = { x: 0, y: 0.45, wide: 0.9, deep: 0.9, tall: 1.9 };
+export const SACK: Block = { x: -1, y: 0.48, wide: 0.8, deep: 0.7, tall: 1.1 };
+/** White card and string: what Mossloth takes for the other box. */
+export const CAKE_BOX: Block = {
+  ...{ x: 3.25, y: 0.42, wide: 0.5, deep: 0.5, tall: 0.42 },
+};
+/** The one that gets the chestnut: low enough to reach from the floor. */
+export const BARE_CAKE: Block = {
+  ...{ x: 3.84, y: 0.35, wide: 0.3, deep: 0.3, tall: 0.18 },
+};
+/** The lamp Cindrake works by: it throws the big shadow. */
+export const WORK_LAMP: Spot = { x: -0.55, y: 0.1 };
+export const DOOR: Block = { x: 6.2, y: WALL_Y, wide: 1.2, deep: 0, tall: 1.9 };
+export const CABINETS = { left: -3.1, right: 5.2, wide: 0.9 } as const;
+/** The hanging lamps, in the order they stand. */
+export const LAMPS = [-3, -1.5, 0, 1.5, 3, 4.5, 6] as const;
+
+/** Where Mossloth is each time we see it. Each is one step to the right. */
+export const MOSSLOTH_STEP = 0.3;
+const FIRST = 2.62;
+export const MOSSLOTH = [0, 1, 2, 3, 4].map((step) => ({
+  x: Math.round((FIRST + step * MOSSLOTH_STEP) * 100) / 100,
+  y: 1.72,
+}));
+/** Where the box rests: beside Mossloth's first place, and its last. */
+export const BOX_FIRST: Spot = { x: 2, y: BENCH.lane };
+export const BOX_LAST: Spot = { x: 3.7, y: BENCH.lane };
+export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
+export const BAG: Spot = { x: 3.2, y: 1.3 };
+export const LONE_NUT: Spot = { x: 2.95, y: 2.2 };
+export const SPOON_LANDS: Spot = { x: 5, y: 1.2 };
+export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };
+export const PYRANDA_ALONE: Spot = { x: 4.6, y: 2.4 };
+
+/** Cindrake at work behind the cake, and where it comes out beside it. */
+export const CINDRAKE_WORKS: Spot = { x: -0.2, y: -0.3 };
+export const CINDRAKE_OUT: Spot = { x: 0.9, y: -1.2 };
+/** How many times its own size its shadow on the back wall is, and where. */
+export function shadowOnWall({ x, y }: Spot) {
+  const times = (WORK_LAMP.y - WALL_Y) / (WORK_LAMP.y - y);
+  return { times, x: WORK_LAMP.x + (x - WORK_LAMP.x) * times };
+}
