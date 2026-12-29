@@ -37,7 +37,7 @@ export interface SpirePetItem extends SpirePrize {
 export type SpireItem = SpireLookItem | SpirePetItem;
 
 /** The floors whose prizes have their art in the game. */
-const DRAWN_FLOORS: ReadonlySet<number> = new Set([10, 20]);
+const DRAWN_FLOORS: ReadonlySet<number> = new Set([10, 20, 30]);
 
 /** The Spire's violet and the gold of its windows. */
 const VIOLET = "#a98bf0",

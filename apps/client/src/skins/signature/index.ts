@@ -17,6 +17,7 @@ import { FIREWORKS } from "./fireworks";
 import { FLOWER_BUD } from "./flower-bud";
 import { FLOWER_SHOWER } from "./flower-shower";
 import { GIFT_BOX } from "./gift-box";
+import { GOING_UP } from "./going-up";
 import { HIGH_FIVE } from "./high-five";
 import { LEVEL_UP } from "./level-up";
 import { METEOR } from "./meteor";
@@ -86,6 +87,7 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   riptide: WATER_CROWN,
   "lightning-strike": THUNDER_ROPE,
   dreamdrift: SLEEPY_CLOUD,
+  "spire-going-up-entrance": GOING_UP,
 };
 export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "eclipse-finale": ECLIPSE,
