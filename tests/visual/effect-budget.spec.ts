@@ -7,7 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
-import { LIMITS } from "./effect-limits";
+import { FFA_LIMITS, LIMITS } from "./effect-limits";
 
 /**
  * Effect budget: no champion's skills may ask the GPU for much more than
@@ -310,17 +310,6 @@ for (const [g, group] of GROUPS.entries())
  * per-champion test, put it in their place.
  */
 const SQUAD: CharacterId[] = ["pyranda", "cindrake", "mystowl", "sunbara"];
-/**
- * About twice the heaviest seen on 20 Nov 2026, casts spaced in effect
- * time: glow 1.03 to 1.23 screens (1.23 with the CPU slowed 4x), smoke 0.87
- * to 1.15, particles 382 to 583. Twice that is past the engine's hard cap
- * of 700 particles, so the cap is the particle limit.
- */
-const FFA_LIMITS = {
-  glowCover: 2.6,
-  softCover: 2.9,
-  particles: 700,
-};
 
 test("four heavy kits at once stay within the free-for-all budget", async ({
   browser,
