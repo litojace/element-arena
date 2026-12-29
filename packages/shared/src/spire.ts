@@ -1689,6 +1689,26 @@ export const SPIRE_PARTY = {
   /** Seconds to read a boss floor's briefing before it goes on without you. */
   bossBriefing: 45,
 };
+/**
+ * A zone's boss against a party of one, two, three and four: its health, as a
+ * share of the Ascendant's own for that size. Alone it is always the
+ * Ascendant's own. (How a party should fare: docs/spire-climbs.md.)
+ */
+export const SPIRE_BOSS_PARTY: Record<
+  number,
+  readonly [1, number, number, number]
+> = {
+  1: [1, 1, 1, 1],
+  2: [1, 1, 1, 1],
+  3: [1, 1, 1, 1],
+  4: [1, 1, 1, 1],
+  5: [1, 1, 1, 1],
+  6: [1, 1, 1, 1],
+  7: [1, 1, 1, 1],
+};
+/** What a zone's boss keeps of its health against this party (1: all of it). */
+export const spireBossShare = (zone: number, partySize: number) =>
+  SPIRE_BOSS_PARTY[zone]?.[Math.min(4, Math.max(1, partySize)) - 1] ?? 1;
 export function spireScale(floor: number, partySize: number) {
   const t = SPIRE_TUNING[floor] ?? SPIRE_TUNING[SPIRE_BUILT_TOP];
   const extra = Math.max(0, partySize - 1);

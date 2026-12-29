@@ -74,6 +74,7 @@ import {
   SPIRE_CHOICE_SECONDS,
   SPIRE_ELITE_MECHANICS,
   SPIRE_FLOORS,
+  spireBossShare,
   SPIRE_PARTY,
   SPIRE_SEASON,
   SPIRE_ZONES,
@@ -622,7 +623,9 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const r = this.raid,
         name = this.zoneDef().ascendant;
       r.gilded = false;
-      r.maxHp = this.bossMaxHp();
+      r.maxHp = Math.round(
+        this.bossMaxHp() * spireBossShare(this.zoneDef().id, r.partySize),
+      );
       super.spawnBoss();
       this.placeAscendant(name);
       r.message = `Floor ${this.spire.state.floor}: ${name} waits at the top.`;
