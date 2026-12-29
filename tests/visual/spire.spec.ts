@@ -17,7 +17,7 @@ import { detailsText, expectConquest } from "./results-read";
 import { layoutProblems, setInsets, ISLAND, type Insets } from "./ui-measure";
 import { decodePng } from "./png";
 
-// The Spire: its tile and page in the Raid Hub (locked until a Cragmuff
+// The Spire: its tile and page in the Raid Hub (open to floor 4 until a Cragmuff
 // clear), and a climb on the court: the Echoes, the elite, the blessing
 // cards between floors and the results. The battles are real climbs run on
 // the page (harness/rooms.ts "spire").
@@ -326,7 +326,7 @@ for (const size of SIZES)
     }
   });
 
-test("the Spire is locked until a Cragmuff clear", async ({
+test("the Spire's first floors are open without a Cragmuff clear", async ({
   browser,
 }, info) => {
   const context = await browser.newContext({
@@ -344,16 +344,16 @@ test("the Spire is locked until a Cragmuff clear", async ({
     const errors = await openHub(page);
     await openRaidHall(page);
     const card = page.locator(".rh-room [data-raid-spire]");
-    await expect(card).toHaveClass(/is-locked/);
-    await expect(card.locator(".ui-tag").first()).toHaveText(
-      "Clear Cragmuff first",
+    await expect(card).not.toHaveClass(/is-locked/);
+    await expect(card.locator(".rh-card-line")).toHaveText(
+      "Floors 1–4 are open to everyone",
     );
     await card.click();
-    await expect(page.locator(".rh-room [data-raid-start]")).toBeDisabled();
+    await expect(page.locator(".rh-room [data-raid-start]")).toBeEnabled();
     await expect(page.locator(".rh-room .rh-foot-note")).toHaveText(
-      "Clear Cragmuff once to open the Spire.",
+      "Floors 1–4 are open to everyone · clear Cragmuff to open floor 5",
     );
-    await snap(page, info, "spire-page-locked-phone");
+    await snap(page, info, "spire-page-gate-phone");
     expect(errors).toEqual([]);
   } finally {
     await context.close();

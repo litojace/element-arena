@@ -365,6 +365,16 @@ describe("a win with friends (docs/party-wins.md)", () => {
       "Add each other as friends to earn 60 coins next time.",
     );
   });
+  it("a climb the gate stopped says which raid opens the next floor", () => {
+    const s = finishedClimb(true, 4, 4),
+      note = () => spireEnd({ state: s, myId: "me" }).note?.text;
+    s.raid!.spire!.ceiling = 4;
+    expect(note()).toBe(
+      "Floor 5 opens once every climber has cleared Cragmuff.",
+    );
+    s.raid!.spire!.ceiling = 10;
+    expect(note()).not.toContain("Cragmuff");
+  });
   it("a climb says it too, and keeps its other lines in Details", () => {
     const s = finishedClimb(true, 6, 6);
     s.raid!.partyWin = { me: told };

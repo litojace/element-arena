@@ -24,6 +24,7 @@
 import type { CharacterId } from "./index.js";
 import type { RaidAttack } from "./raid.js";
 import type { RaidBossId } from "./raid-roster.js";
+import { spireGateCeiling } from "./spire-gate.js";
 
 /** Season 0 for now (a reset would bump it). */
 export const SPIRE_SEASON = 0;
@@ -2012,7 +2013,7 @@ export interface SpireProgress {
   attempts: number;
   /** Floors whose first-clear reward is claimed. */
   claimed: number[];
-  /** Raid clears that open the Spire (Cragmuff) and its boss floors. */
+  /** Raid clears that open the floors above the gate (Cragmuff) and the boss floors. */
   clears?: Partial<Record<RaidBossId, number>>;
 }
 /** What the server reads for each climber before a climb starts. */
@@ -2023,8 +2024,8 @@ export interface SpireMember {
   clears: Partial<Record<RaidBossId, number>>;
 }
 /**
- * Where a party may climb. The Spire opens with a Cragmuff clear; each boss
- * floor needs every member to have cleared that boss's raid once (the
+ * Where a party may climb. The first floors are open to everyone, those above
+ * need a Cragmuff clear from every member (spire-gate.ts); each boss floor needs every member to have cleared that boss's raid once (the
  * ceiling stops below the first boss floor someone hasn't unlocked), and
  * nothing is open above SPIRE_BUILT_TOP.
  *
@@ -2063,14 +2064,15 @@ export function spireStartFrom(
       reason: "That part of the Spire isn't open yet.",
     };
   if (!members.length) return { ok: true, startFloor: from, ceiling: top };
-  if (members.some((m) => !(m.clears.grumblecrag ?? 0)))
+  const gate = spireGateCeiling(members);
+  if (gate < from)
     return {
       ok: false,
       startFloor: 1,
       ceiling: 0,
-      reason: "Every climber must clear Cragmuff once to enter the Spire.",
+      reason: "Every climber must clear Cragmuff once to climb this high.",
     };
-  let ceiling = top;
+  let ceiling = Math.min(top, gate);
   for (const z of Object.values(SPIRE_ZONES).sort((a, b) => a.id - b.id)) {
     // A zone's room only climbs its own boss floor: the bosses of the
     // zones below it never close it (the checkpoint already says they fell).

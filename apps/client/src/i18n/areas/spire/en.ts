@@ -33,13 +33,11 @@ export const spire = {
   "spire.listSep": ", ",
 
   // The tile in the Raid Hub's boss list.
-  "spire.card.clearFirst": "Clear {boss} first",
   "spire.card.floor": "Floor {floor}",
   "spire.card.new": "New",
   "spire.card.line": "Floor {floor} · Checkpoint {checkpoint}",
-  "spire.card.lineLocked": "Echo waves, an elite and the Ascendant bosses",
+  "spire.card.lineGate": "Floors 1–{top} are open to everyone",
   "spire.card.label": "The Spire, floor {floor}, checkpoint {checkpoint}",
-  "spire.card.labelLocked": "The Spire, locked: clear {boss} first",
   "spire.card.floors": "{n} floors",
   "spire.card.foot": "Climb · blessings · rewards",
 
@@ -61,7 +59,8 @@ export const spire = {
   "spire.start.leaveParty": "Leave your party to climb solo",
   "spire.start.climbFrom": "Climb from floor {floor}",
   "spire.start.party": "Start party climb",
-  "spire.start.locked": "Clear {boss} once to open the Spire.",
+  "spire.start.gate":
+    "Floors 1–{top} are open to everyone · clear {boss} to open floor {next}",
   "spire.start.inRoom": "Leave your current room first.",
   "spire.start.notLeader": "Your party leader starts the climb.",
   "spire.start.whereElite":
@@ -87,6 +86,7 @@ export const spire = {
   "spire.state.cleared": "Cleared",
   "spire.state.conquerFirst": "Conquer zone {zone} first",
   "spire.state.raidFirst": "Clear its raid first",
+  "spire.state.gate": "Clear {boss} first",
   "spire.state.next": "Next",
   "spire.state.floorFirst": "Clear floor {floor} first",
   "spire.state.nextToClimb": "Next to climb",
@@ -258,6 +258,7 @@ export const spire = {
   "spire.end.summit": "Zone {zone} conquered — the Spire is yours!",
   "spire.end.conquered": "Zone {zone} conquered!",
   "spire.end.cleared": "Floor {floor} cleared!",
+  "spire.end.gate": "Floor {next} opens once every climber has cleared {boss}.",
   "spire.end.bossHeld": "{boss} held floor {floor}",
   "spire.end.echoesHeld": "The Echoes held floor {floor}",
   "spire.end.saving": "Saving your floors…",

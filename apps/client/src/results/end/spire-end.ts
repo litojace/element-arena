@@ -6,7 +6,9 @@ import {
   spireCatchUpPicks,
   spireStartCheckpoint,
 } from "../../../../../packages/shared/src/spire";
+import { stoppedAtSpireGate } from "../../../../../packages/shared/src/spire-gate";
 import { t } from "../../i18n";
+import { gateWords } from "../../screens/spire-model";
 import {
   ascendantOf,
   floorName,
@@ -72,7 +74,13 @@ function outcome(
         : t("spire.end.echoesHeld", { floor: s.floor }),
     line: climbed,
     // Lost, the title has said it, and the button where the next one starts.
-    note: won ? { text: spireFinishTip(message) } : undefined,
+    note: won
+      ? {
+          text: stoppedAtSpireGate(s)
+            ? t("spire.end.gate", gateWords())
+            : spireFinishTip(message),
+        }
+      : undefined,
   };
 }
 

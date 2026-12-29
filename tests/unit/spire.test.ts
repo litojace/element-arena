@@ -199,8 +199,15 @@ describe("where a party climbs", () => {
     expect(spireCheckpoint(11)).toBe(11);
     expect(spireCheckpoint(10)).toBe(1);
   });
-  it("needs a Cragmuff clear from every climber", () => {
-    expect(spireStartFrom([m(1), m(1, false)])).toMatchObject({ ok: false });
+  it("opens floors 1 to 4 to everyone, the rest once every climber has cleared Cragmuff", () => {
+    const open = { ok: true, startFloor: 1, ceiling: 4 };
+    expect(spireStartFrom([m(1, false)], 1)).toMatchObject(open);
+    expect(spireStartFrom([m(1), m(1, false)], 1)).toMatchObject(open);
+    expect(spireStartFrom([m(1), m(1, false)])).toMatchObject(open);
+    // A veteran past the elite starts over with the newcomer.
+    const veteran = { ...m(1), highestFloor: 8 };
+    expect(spireStartFrom([veteran, m(1, false)], 1)).toMatchObject(open);
+    expect(spireStartFrom([veteran, m(1)], 1).ceiling).toBe(10);
     // Without a Tidelotl clear, floor 20 (its Ascendant) stays shut.
     expect(spireStartFrom([m(1)])).toMatchObject({ ok: true, ceiling: 19 });
     expect(

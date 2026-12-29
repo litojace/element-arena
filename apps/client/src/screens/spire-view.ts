@@ -8,7 +8,6 @@
  * (zone 1 always, a later zone once you reached its first floor), the climb
  * starts at its first floor and saves each floor as it is cleared.
  */
-import { bossName } from "../raid-words";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   SPIRE_BLESSINGS,
@@ -57,8 +56,8 @@ import {
 import {
   SPIRE_TABS,
   SPIRE_CATALOGUE,
-  spireEntryBoss,
-  spireUnlocked,
+  gateWords,
+  pastGate,
   spireStanding,
   spireModel,
   type SpireCatalogue,
@@ -68,7 +67,7 @@ import {
 } from "./spire-model";
 export {
   SPIRE_TABS,
-  spireUnlocked,
+  pastGate,
   spireStanding,
   spireStartState,
   spirePreview,
@@ -84,21 +83,15 @@ const chip = (c: CharacterId, size = 26) =>
   avatar(fighterPortrait(c), { element: CHARACTERS[c].element, size });
 /** The Spire's tile: the last card of the boss list. */
 export function spireCard(d: SpireData) {
-  const open = spireUnlocked(d);
   const { highest, checkpoint } = spireStanding(d);
-  const boss = bossName(spireEntryBoss().id);
-  const corner = !open
-    ? `<span class="ui-tag is-lock">${lockIcon}${esc(t("spire.card.clearFirst", { boss }))}</span>`
-    : highest
-      ? tag(t("spire.card.floor", { floor: highest }), "ok")
-      : tag(t("spire.card.new"), "new");
-  const line = open
+  const corner = highest
+    ? tag(t("spire.card.floor", { floor: highest }), "ok")
+    : tag(t("spire.card.new"), "new");
+  const line = pastGate(d)
     ? t("spire.card.line", { floor: highest, checkpoint })
-    : t("spire.card.lineLocked");
-  const label = open
-    ? t("spire.card.label", { floor: highest, checkpoint })
-    : t("spire.card.labelLocked", { boss });
-  return `<button type="button" class="rh-card rh-spire-card${open ? "" : " is-locked"}" style="--boss:${SPIRE_COLOR}" data-raid-spire aria-label="${esc(label)}"><span class="rh-card-art spire-card-art"><img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" /></span><span class="rh-card-top">${corner}<span class="rh-stars spire-floors" aria-hidden="true">${t("spire.card.floors", { n: SPIRE_BUILT_TOP })}</span></span><span class="rh-card-text"><b class="rh-card-name">${t("spire.name")}</b><small class="ui-note rh-card-line">${esc(line)}</small><span class="rh-card-foot"><span class="ui-note">${t("spire.card.foot")}</span></span></span></button>`;
+    : t("spire.card.lineGate", gateWords());
+  const label = t("spire.card.label", { floor: highest, checkpoint });
+  return `<button type="button" class="rh-card rh-spire-card" style="--boss:${SPIRE_COLOR}" data-raid-spire aria-label="${esc(label)}"><span class="rh-card-art spire-card-art"><img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" /></span><span class="rh-card-top">${corner}<span class="rh-stars spire-floors" aria-hidden="true">${t("spire.card.floors", { n: SPIRE_BUILT_TOP })}</span></span><span class="rh-card-text"><b class="rh-card-name">${t("spire.name")}</b><small class="ui-note rh-card-line">${esc(line)}</small><span class="rh-card-foot"><span class="ui-note">${t("spire.card.foot")}</span></span></span></button>`;
 }
 
 /* ------------------------------------------------------------- tabs */

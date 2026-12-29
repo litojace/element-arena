@@ -694,8 +694,8 @@ it("reads checkpoints and raid clears before a climb (lowest among the party)", 
     [ana, 61, {}],
     [bo, 1, { grumblecrag: 1 }],
   ]);
-  // Ana has no Cragmuff clear: the party can't climb yet.
-  expect(spireStartFrom(members).ok).toBe(false);
+  // Ana has no Cragmuff clear: the party climbs the open floors only.
+  expect(spireStartFrom(members)).toMatchObject({ ok: true, ceiling: 4 });
   // Bo alone climbs from his own checkpoint.
   expect(spireStartFrom([members[1]])).toMatchObject({
     ok: true,
