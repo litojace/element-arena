@@ -5,7 +5,7 @@
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
 import { paintBox, type Box } from "../props/box";
-import { boxPath, drawBoxSeen } from "../props/box-in-view";
+import { boxPath, drawBoxSeen, footPath } from "../props/box-in-view";
 import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
@@ -182,9 +182,23 @@ export async function createStudio(
       c.restore();
       this.lidsDrawn.push(pose.lid);
     },
-    /** A tight shadow right under the box. */
-    boxShadow(x: number, y: number, dark = 0.34, wide = 58) {
+    /** A tight shadow right under the box; under one that is seen from
+     *  elsewhere (`view`, as its pose has it), of its own foot's shape. */
+    boxShadow(
+      x: number,
+      y: number,
+      dark = 0.34,
+      wide = 58,
+      view?: BoxPose["view"],
+    ) {
       c.save();
+      if (view) {
+        c.translate(x + 2, y + 1);
+        c.fillStyle = `rgba(30,14,6,${dark})`;
+        c.fill(footPath(seenBox({ ...FRONT, ...view })));
+        c.restore();
+        return;
+      }
       c.translate(x + 3, y - 1);
       c.scale(1, 0.1);
       c.fillStyle = `rgba(30,14,6,${dark})`;

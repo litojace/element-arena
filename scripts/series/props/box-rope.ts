@@ -34,58 +34,99 @@ function runOf(run: RopeRun, up: number) {
   )[run];
 }
 
-/** Both ropes along one side of the box; `up`: how far the lid is lifted. */
+/** One straight run of a rope as we see it. */
+function runInView(seen: SeenBox, x: number, run: RopeRun, up: number) {
+  const [y0, z0, y1, z1] = runOf(run, up);
+  const spot = (k: number): Spot3 => [
+    x,
+    y0 + (y1 - y0) * k,
+    z0 + (z1 - z0) * k,
+  ];
+  const from = seen.at(spot(0)),
+    to = seen.at(spot(1)),
+    shown = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    // Across it, whichever way we see it. (End on, any way is.)
+    side: Point =
+      shown > 0
+        ? [(from[1] - to[1]) / shown, (to[0] - from[0]) / shown]
+        : [1, 0];
+  return {
+    shown,
+    long: Math.hypot(y1 - y0, z1 - z0),
+    /** The piece from `a` to `b` of it, `wide` thick. */
+    piece(a: number, b: number, wide: number) {
+      const path = new Path2D();
+      const rims = [a, b].map((k) => {
+        const [x, y] = seen.at(spot(k)),
+          half = (wide / 2) * seen.sizeAt(spot(k));
+        return [1, -1].map(
+          (way) =>
+            [x + side[0] * half * way, y + side[1] * half * way] as const,
+        );
+      });
+      path.moveTo(...rims[0][0]);
+      path.lineTo(...rims[1][0]);
+      path.lineTo(...rims[1][1]);
+      path.lineTo(...rims[0][1]);
+      path.closePath();
+      return path;
+    },
+    /** Its round end, where it bends over an edge. */
+    end(k: 0 | 1, wide: number) {
+      const path = new Path2D(),
+        [x, y] = k ? to : from;
+      path.arc(x, y, (wide / 2) * seen.sizeAt(spot(k)), 0, Math.PI * 2);
+      return path;
+    },
+  };
+}
+/** Which ends of a run bend over an edge of the box. (Under the lid's rim and
+ *  on what the box stands on, they end flat.) */
+const BENDS: Record<RopeRun, readonly (0 | 1)[]> = {
+  front: [],
+  back: [],
+  foot: [0, 1],
+  lidTop: [0, 1],
+  lidFront: [],
+  lidBack: [],
+};
+
+/** Both ropes along some sides of the box; `up`: how far the lid is lifted. */
 export function drawRopes(
   c: CanvasRenderingContext2D,
   seen: SeenBox,
-  run: RopeRun,
+  runs: readonly RopeRun[],
   up = 0,
 ) {
-  const [y0, z0, y1, z1] = runOf(run, up),
-    long = Math.hypot(y1 - y0, z1 - z0);
   for (const x of ROPE.at) {
-    const at = (k: number): Spot3 => [
-      x,
-      y0 + (y1 - y0) * k,
-      z0 + (z1 - z0) * k,
-    ];
-    const from = seen.at(at(0)),
-      to = seen.at(at(1)),
-      shown = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    // (Seen end on, there is nothing of it but its end.)
-    if (shown < 0.5) continue;
-    const side: Point = [(from[1] - to[1]) / shown, (to[0] - from[0]) / shown];
-    /** A piece of it, `wide` across whichever way we see it. */
-    const piece = (a: number, b: number, wide: number, color: string) => {
-      c.beginPath();
-      const ends = [a, b].map((k) => ({
-        at: seen.at(at(k)),
-        half: (wide / 2) * seen.sizeAt(at(k)),
-      }));
-      const rim = (end: (typeof ends)[number], way: number) =>
-        [
-          end.at[0] + side[0] * end.half * way,
-          end.at[1] + side[1] * end.half * way,
-        ] as const;
-      c.moveTo(...rim(ends[0], 1));
-      c.lineTo(...rim(ends[1], 1));
-      c.lineTo(...rim(ends[1], -1));
-      c.lineTo(...rim(ends[0], -1));
-      c.closePath();
+    const all = runs.map((run) => ({
+      bends: BENDS[run],
+      ...runInView(seen, x, run, up),
+    }));
+    // All of its line first, so that none crosses it where it bends.
+    for (const [wide, color] of [
+      [ROPE.lined, ROPE.line],
+      [ROPE.wide, ROPE.rope],
+    ] as const) {
       c.fillStyle = color;
-      c.fill();
-    };
-    piece(0, 1, ROPE.lined, ROPE.line);
-    piece(0, 1, ROPE.wide, ROPE.rope);
-    const step = Math.max(ROPE.twist / long, CLOSEST_TWISTS / shown);
-    for (let k = 0; k < 1; k += step)
-      piece(k, Math.min(1, k + step * ROPE.shade), ROPE.wide, ROPE.dark);
+      for (const { piece, end, bends } of all) {
+        c.fill(piece(0, 1, wide));
+        for (const k of bends) c.fill(end(k, wide));
+      }
+    }
+    c.fillStyle = ROPE.dark;
+    for (const { piece, long, shown } of all) {
+      if (shown < CLOSEST_TWISTS) continue;
+      const step = Math.max(ROPE.twist / long, CLOSEST_TWISTS / shown);
+      for (let k = step / 2; k < 1; k += step)
+        c.fill(piece(k, Math.min(1, k + step * ROPE.shade), ROPE.wide));
+    }
   }
 }
 
 /** A bow leans back on the lid's edge by so much, and is so thick for its
  *  width that it is still a bow from the side. */
-const BOW = { down: 7, leans: 0.42, thick: 0.32 } as const;
+const BOW = { down: 7, leans: 0.42, thick: 0.5 } as const;
 /** The bow of each rope, on the lid's near edge. */
 export function drawBows(
   c: CanvasRenderingContext2D,
@@ -93,7 +134,7 @@ export function drawBows(
   bow: Picture,
   up = 0,
 ) {
-  const edge = -deep / 2 - over - 2,
+  const edge = -deep / 2 - over - 3,
     lean = [0, -Math.cos(BOW.leans), -Math.sin(BOW.leans)] as const;
   for (const x of ROPE.at) {
     const spot: Spot3 = [x, tall + lid - BOW.down + 2 + up, edge];

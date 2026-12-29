@@ -178,7 +178,9 @@ class BoxModel:
         self.words("DO NOT", -10.8, 52.4, 15, INK, 1.6)
         self.words("OPEN", -10.4, 43, 15, INK, 1.6, wide=1.15)
         self.sheet("stamp", [(-34.6, 37), (12, 40.2), (12.8, 28.6), (-33.6, 25.4)], 0.4, STAMP)
-        self.sheet("stamp's middle", [(-33, 35.6), (10.8, 38.6), (11.4, 30.2), (-32.2, 27)], 0.5, FADED)
+        self.sheet(
+            "stamp's middle", [(-33, 35.6), (10.8, 38.6), (11.4, 30.2), (-32.2, 27)], 0.5, FADED
+        )
         self.sheet("tag", [(-34, 11), (-29.6, 19), (5.6, 17.6), (5, 2), (-30, 3.2)], 0.3, TAG)
         self.words("to the", -14, 13.8, 9, INK, -3, 0.2, 1.3)
         self.words("last door", -12, 6.8, 9, INK, -3, 0.2, 1.3)

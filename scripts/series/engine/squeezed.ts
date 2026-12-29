@@ -9,13 +9,13 @@ import { newCanvas, type Picture } from "./paint";
 type Halved = [across: number, down: number];
 const made = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>();
 
-/** Halved so often that at most two of its pixels fall on one. */
-const halvings = (from: number, to: number) =>
+/** Halved so often that about two of its pixels fall on one. */
+const halvings = (pixels: number, shown: number) =>
   Math.max(
     0,
     Math.min(
-      Math.floor(Math.log2(from)),
-      Math.ceil(Math.log2(from / Math.max(1, to))) - 1,
+      Math.floor(Math.log2(pixels)),
+      Math.ceil(Math.log2(pixels / Math.max(1, shown))) - 1,
     ),
   );
 
@@ -40,7 +40,11 @@ function halved(canvas: HTMLCanvasElement, [across, down]: Halved) {
 }
 
 /** The picture for a place where all of it is `wide` by `high` pixels. */
-export const squeezed = (picture: Picture, wide: number, high: number) => ({
+export const squeezed = (
+  picture: Picture,
+  wide: number,
+  high: number,
+): Picture => ({
   ...picture,
   canvas: halved(picture.canvas, [
     halvings(picture.canvas.width, wide),

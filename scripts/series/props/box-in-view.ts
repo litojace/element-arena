@@ -4,6 +4,7 @@
  * for how it is turned. (Where things land: box-view.ts.)
  */
 import type { Picture } from "../engine/paint";
+import { drawFiner } from "../engine/finer";
 import { squeezed } from "../engine/squeezed";
 import { layOnPanel, trace, type Point } from "../engine/perspective";
 import type { Box } from "./box";
@@ -41,6 +42,8 @@ const SEAM = { color: "rgba(84,53,31,.75)", wide: 0.8 } as const;
 const SEAMS_OF: Partial<Record<SideName, readonly number[]>> = {
   ...{ top: SEAMS.top, under: SEAMS.top, foot: SEAMS.foot },
 };
+/** Seen with less than this share of its area. */
+const ASLANT = 0.6;
 const DARK_INSIDE = "#2a1710";
 
 export function drawBoxSeen(
@@ -67,12 +70,15 @@ export function drawBoxSeen(
   function lay(panel: Panel) {
     const { wide, high } = panel,
       edge = corners(panel).map((spot) => seen.at(spot));
-    layOnPanel(
-      c,
-      onPanel(asLarge(c, sides[panel.side], edge), panel),
-      { wide, high },
-      (left, low) => seen.at(spotOn(panel, left, low)),
-    );
+    const draw = (on: CanvasRenderingContext2D) =>
+      layOnPanel(
+        on,
+        onPanel(asLarge(on, sides[panel.side], edge), panel),
+        { wide, high },
+        (left, low) => seen.at(spotOn(panel, left, low)),
+      );
+    if (isAslant(edge, panel)) drawFiner(c, edge, draw);
+    else draw(c);
     seams(panel);
     trace(c, edge);
     c.fillStyle = shadeFor(
@@ -105,12 +111,19 @@ export function drawBoxSeen(
       ropes: ropes[name],
       isNear: isSeen(seen, block[name]!),
     }));
-    for (const { ropes, isNear } of all)
-      // (It sits on those under its foot.)
-      if (ropes && !isNear && ropes !== "foot") drawRopes(c, seen, ropes, up);
+    const ropesOf = (near: boolean) =>
+      all.flatMap(({ ropes, isNear }) =>
+        ropes && isNear === near ? [ropes] : [],
+      );
+    // (It sits on those under its foot.)
+    drawRopes(
+      c,
+      seen,
+      ropesOf(false).filter((run) => run !== "foot"),
+      up,
+    );
     for (const { panel, isNear } of all) if (isNear) lay(panel);
-    for (const { ropes, isNear } of all)
-      if (ropes && isNear) drawRopes(c, seen, ropes, up);
+    drawRopes(c, seen, ropesOf(true), up);
   }
   function body() {
     const { top, right, ...rest } = BODY;
@@ -166,6 +179,13 @@ export function drawBoxSeen(
   if (isBowsSide) drawBows(c, seen, bow, up);
   c.restore();
 }
+/** Is a side seen so flat that its own thin lines would break? */
+function isAslant([a, b, , e]: readonly Point[], { wide, high }: Panel) {
+  const across = [(b[0] - a[0]) / wide, (b[1] - a[1]) / wide],
+    down = [(e[0] - a[0]) / high, (e[1] - a[1]) / high],
+    area = Math.abs(across[0] * down[1] - across[1] * down[0]);
+  return area < ASLANT;
+}
 /** A side's picture, no finer than it is drawn here: on these four corners. */
 function asLarge(
   c: CanvasRenderingContext2D,
@@ -202,5 +222,27 @@ export function boxPath(seen: SeenBox) {
       );
       path.closePath();
     }
+  return path;
+}
+
+/** Its foot's shape, a little wider and round at the corners: for its shadow. */
+const SPREADS = 1.1,
+  ROUND = 0.16;
+export function footPath(seen: SeenBox) {
+  const path = new Path2D(),
+    [x, y] = seen.at([0, 0, 0]),
+    foot = corners(BODY.under).map((spot): Point => {
+      const at = seen.at(spot);
+      return [x + (at[0] - x) * SPREADS, y + (at[1] - y) * SPREADS];
+    }),
+    toward = (from: Point, to: Point): Point => [
+      from[0] + (to[0] - from[0]) * ROUND,
+      from[1] + (to[1] - from[1]) * ROUND,
+    ];
+  foot.forEach((corner, i) => {
+    path[i ? "lineTo" : "moveTo"](...toward(corner, foot[(i + 3) % 4]));
+    path.quadraticCurveTo(...corner, ...toward(corner, foot[(i + 1) % 4]));
+  });
+  path.closePath();
   return path;
 }

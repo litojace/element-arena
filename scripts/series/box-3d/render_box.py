@@ -3,7 +3,9 @@ how far apart the two put its corners.
 
     python render_box.py <folder draw-views.mts wrote> [font]
 
-Reads <folder>/cameras.json; writes <folder>/<view>-3d.png and measured.json.
+Reads <folder>/cameras.json; writes <folder>/<view>-3d.png and
+blender-corners.json, which tests/unit/series-box-view.test.ts holds the drawing
+to: copy it here when the box or views.json changes.
 """
 
 import json
@@ -66,20 +68,26 @@ def camera_for(view: dict, focal: float, zoom: float, size: int):
     return it
 
 
-def corners_apart(scene, camera, box, view, zoom, size) -> float:
-    """The most any corner is off between Blender and the drawing, in the
-    drawing's units."""
-    middle = box.middle
-    most = 0.0
+def corners_here(scene, camera, box, view, zoom, size) -> list[dict]:
+    """Every corner as Blender's camera sees it, from the box's middle in the
+    drawing's units: right and down."""
+    found = []
     for corner in view["corners"]:
         x, up, away = corner["spot"]
         seen = world_to_camera_view(
-            scene, camera, box.whole.matrix_world @ Vector((x, away, up - middle))
+            scene, camera, box.whole.matrix_world @ Vector((x, away, up - box.middle))
         )
-        mine = ((seen.x - 0.5) * size / zoom, (0.5 - seen.y) * size / zoom)
-        theirs = [corner["at"][i] - view["middle"][i] for i in (0, 1)]
-        most = max(most, math.dist(mine, theirs))
-    return most
+        at = ((seen.x - 0.5) * size / zoom, (0.5 - seen.y) * size / zoom)
+        found.append({"spot": corner["spot"], "at": [round(v, 3) for v in at]})
+    return found
+
+
+def most_apart(ours: list[dict], view: dict) -> float:
+    """The most any corner is off between Blender and the drawing."""
+    return max(
+        math.dist(mine["at"], [drawn["at"][i] - view["middle"][i] for i in (0, 1)])
+        for mine, drawn in zip(ours, view["corners"], strict=True)
+    )
 
 
 def main(folder: Path, font: str | None):
@@ -97,15 +105,16 @@ def main(folder: Path, font: str | None):
             {**view["view"], "down": view["camera"]["down"]}, view["camera"]["focal"], zoom, size
         )
         bpy.context.view_layer.update()
-        measured[name] = round(corners_apart(scene, camera, box, view, zoom, size), 4)
+        ours = corners_here(scene, camera, box, view, zoom, size)
+        measured[name] = {"view": view["view"], "corners": ours}
         path = folder / f"{name}-3d.png"
         scene.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)
         picture = Image.open(path).rotate(-view["roll"], Image.Resampling.BICUBIC)
         paper = Image.new("RGBA", picture.size, PAPER)
         Image.alpha_composite(paper, picture).convert("RGB").save(path)
-        print(f"{name}: corners at most {measured[name]} units apart", flush=True)
-    (folder / "measured.json").write_text(json.dumps(measured, indent=2))
+        print(f"{name}: corners at most {most_apart(ours, view):.3f} units apart", flush=True)
+    (folder / "blender-corners.json").write_text(json.dumps(measured))
 
 
 if __name__ == "__main__":

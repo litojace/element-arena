@@ -112,3 +112,25 @@ export function seenBox(view: BoxView) {
   };
 }
 export type SeenBox = ReturnType<typeof seenBox>;
+
+/** A set's eye, and where the box is in it: the middle of its foot, and how
+ *  many of the set's units one of the box's is. */
+export interface InSet {
+  eye: { x: number; y: number; far: number };
+  box: { x: number; y: number; size?: number };
+}
+/** The box as a set's own eye sees it there, turned by so much in the set: 0
+ *  stands square to the picture. (Level with the eye its lid is a line; under
+ *  it the lid shows; over it, its foot.) */
+export function viewIn({ eye, box }: InSet, turned = 0): BoxView {
+  const size = box.size ?? 1,
+    low = box.y - MIDDLE * size - eye.y,
+    aside = box.x - eye.x,
+    degrees = (off: number) => (Math.atan2(off, eye.far) * 180) / Math.PI;
+  return {
+    turn: turned - degrees(aside),
+    tilt: 0,
+    above: degrees(low),
+    far: Math.hypot(eye.far, low) / size,
+  };
+}
