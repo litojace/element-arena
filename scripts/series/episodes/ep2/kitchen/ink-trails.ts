@@ -4,6 +4,7 @@
  * thin wet smear along the bench to the oven's door. Drawn in cm.
  */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
+import { clamp, ease } from "../../../engine/time";
 import {
   BENCH,
   BOX_LAST,
@@ -31,9 +32,9 @@ interface Way {
   seed: number;
   /** It goes on elsewhere: no round end. */
   goesOn?: boolean;
-  /** An arm by itself: smooth and heavy, thick where it comes out, its round
-   *  tip curled up to that side. */
-  arm?: 1 | -1;
+  /** An arm by itself, wet and heavy: thick where it comes out, uneven all the
+   *  way down, and thinned out into a drip. */
+  arm?: true;
 }
 /** One that finds its own way, from place to place: on to the next flat, or
  *  dragged out dry at its end. */
@@ -43,11 +44,21 @@ interface Wandering {
   goesOn: boolean;
   /** Where it has gathered in a puddle: its middle and half its size, in cm. */
   puddle?: readonly [x: number, y: number, wide: number, deep: number];
+  /** It has come only so far yet, 0 to 1. */
+  until?: number;
 }
 const STEPS = 60;
-/** The curl at an arm's end: how many points, how far round in radians, and
- *  how wide, in times its half width there. */
-const CURL = { steps: 26, round: 5, wide: 3 } as const;
+/** An arm runs thin from here on, down to this share of its width, with a drop
+ *  at the very end. */
+const DRIP = { from: 0.6, to: 0.92, thin: 0.2, drop: 0.34 } as const;
+const dripping = (k: number) => {
+  const run = ease(k, DRIP.from, DRIP.to);
+  return (
+    1 -
+    (1 - DRIP.thin) * run +
+    DRIP.drop * Math.exp(-(((k - 0.985) / 0.022) ** 2))
+  );
+};
 /** So much thicker an arm is where it comes out. */
 const ROOT = 1.1;
 interface Joint {
@@ -57,7 +68,7 @@ interface Joint {
   side: readonly number[];
 }
 /** Bent softly through all its places, thicker and thinner on the way. */
-function wanders(through: readonly Through[]): Joint[] {
+function wanders(through: readonly Through[], until = 1): Joint[] {
   const last = through.length - 1,
     at = (i: number) => through[Math.min(last, Math.max(0, i))],
     between = (k: number, nth: 0 | 1 | 2) => {
@@ -72,7 +83,9 @@ function wanders(through: readonly Through[]): Joint[] {
       );
     };
   return Array.from({ length: STEPS + 1 }, (_, i) => {
-    const k = i / STEPS,
+    const k = (until * i) / STEPS,
+      /** (Round and a little thicker where it is still coming.) */
+      tip = until < 1 ? Math.sqrt(1 - (i / STEPS) ** 24) * 1.1 : 1,
       slope = ([0, 1] as const).map(
         (nth) =>
           between(Math.min(1, k + 0.01), nth) -
@@ -80,7 +93,7 @@ function wanders(through: readonly Through[]): Joint[] {
       ),
       long = Math.hypot(slope[0], slope[1]);
     return {
-      ...{ x: between(k, 0), y: between(k, 1), half: between(k, 2) },
+      ...{ x: between(k, 0), y: between(k, 1), half: between(k, 2) * tip },
       side: [-slope[1] / long, slope[0] / long],
     };
   });
@@ -105,38 +118,26 @@ function spineOf({ from, to, wide, winds, seed, arm, goesOn }: Way): Joint[] {
       half:
         (wide[0] + (wide[1] - wide[0]) * k) *
         (arm
-          ? 1 + ROOT * Math.exp(-k * 14)
+          ? (1 + ROOT * Math.exp(-k * 14)) *
+            (1 + 0.1 * Math.sin(k * 31 + seed * 3) + 0.07 * Math.sin(k * 67)) *
+            (goesOn ? 1 : dripping(k))
           : 1 + 0.14 * Math.sin(k * 23 + seed * 3)),
       side,
     };
   });
-  if (!arm || goesOn) return spine;
-  // On from its end, always tighter.
-  let { x, y } = spine[STEPS],
-    way = Math.atan2(y - spine[STEPS - 1].y, x - spine[STEPS - 1].x);
-  for (let i = 1; i <= CURL.steps; i++) {
-    const k = i / CURL.steps,
-      step = (CURL.round * CURL.wide * wide[1] * (1 - 0.75 * k)) / CURL.steps;
-    way -= (arm * CURL.round) / CURL.steps;
-    x += Math.cos(way) * step;
-    y += Math.sin(way) * step;
-    spine.push({
-      ...{ x, y, half: wide[1] * (1 - 0.5 * k) },
-      side: [-Math.sin(way), Math.cos(way)],
-    });
-  }
   return spine;
 }
 /** One trail: flat, wet, ragged along both edges, dragged out dry at its end,
  *  with a thin gloss; bare rings where suckers sat. */
 function trail(c: Pen, way: Way | Wandering, rings = true) {
   const found = "through" in way,
-    spine = found ? wanders(way.through) : spineOf(way),
+    spine = found ? wanders(way.through, way.until) : spineOf(way),
     arm = found ? undefined : way.arm,
     thick = spine[0].half,
     luck = rng(Math.round(way.seed * 97) + 7),
-    rough = found ? 0.1 : 0.28,
-    ragged = () => (arm ? 1 : 1 + rough * (luck() - 0.5)),
+    // (One that is still coming has no edge of its own yet: it would crawl.)
+    rough = found ? (way.until ? 0 : 0.1) : arm ? 0.12 : 0.28,
+    ragged = () => 1 + rough * (luck() - 0.5),
     /** Its last tenth runs dry. */
     thins = (i: number) =>
       way.goesOn || arm ? 1 : Math.min(1, ((STEPS - i) / STEPS) * 9),
@@ -150,16 +151,18 @@ function trail(c: Pen, way: Way | Wandering, rings = true) {
   sides[0].forEach((at, i) => (i ? body.lineTo(...at) : body.moveTo(...at)));
   for (const at of sides[1].reverse()) body.lineTo(...at);
   body.closePath();
-  if (arm) {
-    const { x, y, half } = spine[spine.length - 1];
-    body.moveTo(x + half, y);
-    body.arc(x, y, half, 0, 7);
-  }
   c.lineJoin = "round";
   c.fillStyle = c.strokeStyle = INK_LOOK.body;
   c.lineWidth = 0.8;
   c.fill(body);
   c.stroke(body);
+  if (arm) {
+    // (By itself: in one outline with the rest it would cut a hole.)
+    const { x, y, half } = spine[spine.length - 1];
+    c.beginPath();
+    c.arc(x, y, half, 0, 7);
+    c.fill();
+  }
   if (found && way.puddle) fillPuddle(c, way.puddle);
   // Dry streaks beyond its end, where the last of it was wiped along.
   if (!way.goesOn && !arm) {
@@ -309,7 +312,7 @@ function paintTrails() {
       to: [x(from + 0.1 * (luck() - 0.5)), down(low)],
     },
     ...{ wide: [wide, 0.47 * wide], winds: 5 + 3 * luck(), seed: i * 1.7 },
-    arm: i % 2 ? 1 : -1,
+    arm: true,
   }));
   const onTheWall = (draw: (c: Pen) => void): Surface => ({
     art: painted((right - left) * CM, ROOM.tall * CM, WALL.dense, draw),
@@ -318,12 +321,12 @@ function paintTrails() {
   /** Where they come out: wet, along the seam of wall and ceiling. */
   const roots = [...INK_DOWN_THE_WALL.map(([from]) => from), at + 0.06];
   const wall = onTheWall((c) => {
-    stain(c, roots.map(x));
+    stain(c, roots.map(x), 2.2);
     for (const way of ways) trail(c, way);
     trail(c, {
       ...{ from: [x(at) + 6, -4], to: [x(at), down(CABINETS.tall)] },
       ...{ wide: [7.5, 4.6], winds: 6, seed: 4.4 },
-      ...{ goesOn: true, arm: 1 },
+      ...{ goesOn: true, arm: true },
     });
   });
   /** The same trail over one more of the room's flats, `long` cm of it: its
@@ -335,44 +338,79 @@ function paintTrails() {
     });
   const xs = [at - OVER.left, at - OVER.left + OVER.wide] as const,
     front = WALL_Y + CABINETS.deep;
-  const trails: Covers = {
+  /** What it goes over from the wall on: each flat's painting and place. */
+  const flats = {
+    cupboards: {
+      ...{ long: (CABINETS.tall + 0.07) * CM },
+      way: {
+        ...{ through: DOWN_THE_CUPBOARD, seed: 1, goesOn: true },
+        puddle: [-57, 138, 15, 9],
+      },
+      corners: facingUs(xs, front + 0.055, [0, CABINETS.tall + 0.07]),
+    },
+    // (It ends where the arm was lifted up on to the bench.)
+    floor: {
+      ...{ long: (BENCH.back - front) * CM },
+      way: {
+        ...{ through: OVER_THE_FLOOR, seed: 2, goesOn: false },
+        puddle: [-60, 7, 19, 11],
+      },
+      corners: lying(xs, [front, BENCH.back], LAID),
+    },
+    // (In under the box.)
+    bench: {
+      ...{ long: (ends - BENCH.back) * CM },
+      way: { ...{ through: UNDER_THE_BOX, seed: 3, goesOn: true } },
+      corners: lying(xs, [BENCH.back, ends], BENCH.tall + LAID),
+    },
+  } as const satisfies Record<
+    string,
+    { long: number; way: Wandering; corners: Surface["corners"] }
+  >;
+  const laid = (flat: keyof typeof flats): Surface => {
+    const { long, way, corners } = flats[flat];
+    return { art: goesOver(long, way), corners };
+  };
+  const onTheRoom: Pick<Covers, "ceiling" | "wall"> = {
     ceiling: [
       {
         art: painted((right - left) * CM, SOAKED * CM, WALL.dense, (c) =>
-          stain(c, roots.map(x), 2.6),
+          stain(c, roots.map(x), 3.2),
         ),
         corners: lying(WALL.x, [WALL_Y, WALL_Y + SOAKED], ROOM.tall - LAID),
       },
     ],
     wall: [wall],
-    cupboards: [
-      {
-        art: goesOver((CABINETS.tall + 0.07) * CM, {
-          ...{ through: DOWN_THE_CUPBOARD, seed: 1, goesOn: true },
-          puddle: [-57, 138, 15, 9],
-        }),
-        corners: facingUs(xs, front + 0.055, [0, CABINETS.tall + 0.07]),
-      },
-    ],
-    floor: [
-      {
-        // (It ends where the arm was lifted up on to the bench.)
-        art: goesOver((BENCH.back - front) * CM, {
-          ...{ through: OVER_THE_FLOOR, seed: 2, goesOn: false },
-          puddle: [-60, 7, 19, 11],
-        }),
-        corners: lying(xs, [front, BENCH.back], LAID),
-      },
-    ],
-    // (In under the box.)
-    bench: [
-      {
-        art: goesOver((ends - BENCH.back) * CM, {
-          ...{ through: UNDER_THE_BOX, seed: 3, goesOn: true },
-        }),
-        corners: lying(xs, [BENCH.back, ends], BENCH.tall + LAID),
-      },
-    ],
+  };
+  const trails: Covers = {
+    ...onTheRoom,
+    ...{ cupboards: [laid("cupboards")], floor: [laid("floor")] },
+    bench: [laid("bench")],
+  };
+  /** When it is on each flat, of the way it still has. */
+  const COMES = {
+    ...{ cupboards: [0, 0.62], floor: [0.62, 0.74], bench: [0.74, 1] },
+  } as const;
+  /** Only so far yet, 0 to 1: painted anew for each picture. */
+  const running = (far: number): Covers => {
+    const on = (flat: keyof typeof flats): Surface[] => {
+      const [from, to] = COMES[flat],
+        until = clamp((far - from) / (to - from)),
+        { long, way, corners } = flats[flat];
+      if (until <= 0.02) return [];
+      if (until === 1) return trails[flat] as Surface[];
+      const { through, seed } = way;
+      return [
+        {
+          art: goesOver(long, { through, seed, goesOn: true, until }),
+          ...{ corners, moves: true },
+        },
+      ];
+    };
+    return {
+      ...onTheRoom,
+      ...{ cupboards: on("cupboards"), floor: on("floor"), bench: on("bench") },
+    };
   };
   /** Only the first so many of them, before anybody has seen any; `down` of
    *  the way they come. */
@@ -382,7 +420,7 @@ function paintTrails() {
     }),
   );
   return {
-    trails,
+    ...{ trails, running },
     first(count: 1 | 2, down = 1): Surface[] {
       const surface = first[count - 1],
         foot = ROOM.tall * (1 - down);

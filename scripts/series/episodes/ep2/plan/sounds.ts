@@ -96,7 +96,10 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["spark charges and flies", 0, 0.7, "beside"],
     ["flour sack bursts: deep soft whump", 0.7, 1.3, "front"],
   ],
-  28: [["flour settles", 0, 1.8, "under"]],
+  28: [
+    ["flour settles", 0, 1.8, "under"],
+    ["tiny steps under the white, quick", 0.3, 1.2, "far"],
+  ],
   29: [
     ["last flour trickles down", 0, 0.6, "far"],
     ["sneeze: a puff of flour", 2.2, 2.7, "beside"],
@@ -122,8 +125,8 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   35: [
     ["knees knock", 0, 0.9, "under"],
-    ["the chestnut catches fire", 1, 1.4, "under"],
-    ["throw: whoosh", 3.8, 4.2, "beside"],
+    ["the chestnut catches fire", 1.3, 1.7, "under"],
+    ["throw: whoosh", 3, 3.4, "beside"],
   ],
   36: [
     ["burning chestnut flies past", 0, 1, "beside"],

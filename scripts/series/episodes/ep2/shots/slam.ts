@@ -12,7 +12,6 @@ import { ALL_LIT, type Evening } from "../kitchen/evening";
 import { SUCKED_IN } from "../kitchen/fire-burst";
 import { flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
-import { BY_THE_OVEN } from "./toward-oven";
 
 /** Seconds: it goes off; the door starts, and is shut. */
 const GOES_OFF = 0.1,
@@ -23,8 +22,10 @@ const BLOWN_OFF = {
   ...{ from: { x: -0.15, y: 2.7, up: 0 }, to: { x: 0.85, y: 2.78, up: 0 } },
   ...{ high: 0.42, takes: 0.62 },
 } as const;
-/** The box slid on so far while the nut flew. */
-const BOX_WAS = BY_THE_OVEN.box - 0.25,
+/** While the nut flew the box slid on, half in at the oven's mouth, with
+ *  Voltkit still at its end. */
+const BOX_WAS = OVEN.face + 0.45,
+  VOLTKIT_WAS = onBench(BOX_WAS + 0.62, 1.4),
   /** Over the picture's top, in units. */
   GONE = 3.4;
 /** Its tail swings down and under it, toward the fire, as the paws do. */
@@ -128,7 +129,7 @@ const slam: KitchenShot = {
           ? [
               {
                 ...({ id: "voltkit", facing: "up", mood: "normal" } as const),
-                ...{ at: BY_THE_OVEN.voltkit, floured: 1 },
+                ...{ at: VOLTKIT_WAS, floured: 1 },
                 ...{ tail: TAILS.stiff, lifted: THROWN.voltkit * hit },
                 arms: hit ? both(FRONT.up) : undefined,
               },

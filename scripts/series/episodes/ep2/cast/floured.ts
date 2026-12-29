@@ -146,25 +146,43 @@ function formOf(of: CanvasRenderingContext2D) {
 const OUTLINE = 5;
 /** In the sheet's pixels: how deep the shade is, and how wide a crease. */
 const FORM = { deep: 34, crease: 13 } as const;
+/** So much of it stays where it is hard to pat off. */
+const STAYS = 1;
+/** How far a pixel is one of those that `on` shows, 0 to 1. */
+function isOn(data: Uint8ClampedArray, i: number, on?: Uint8ClampedArray) {
+  if (!on?.[i + 3]) return 0;
+  const off = [0, 1, 2].reduce(
+    (sum, ch) => sum + Math.abs(data[i + ch] - on[i + ch]),
+    0,
+  );
+  return off < 24 ? on[i + 3] / 255 : 0;
+}
 /** Flour what `picture` has; `clean` is drawn alone and whatever of it shows
- *  there stays as it is. */
+ *  there stays as it is. What shows of `stays` keeps its flour, however little
+ *  `amount` is. */
 export function flour(
   picture: CanvasRenderingContext2D,
   amount: number,
   clean: CanvasRenderingContext2D,
+  stays?: CanvasRenderingContext2D,
 ) {
   const { width, height } = picture.canvas,
     image = picture.getImageData(0, 0, width, height),
     { data } = image,
+    white = stays?.getImageData(0, 0, width, height).data,
     form = formOf(picture),
     kept = clean.getImageData(0, 0, width, height).data;
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3] || staysClean(data, i, kept)) continue;
     const [x, y] = [(i / 4) % width, Math.floor(i / 4 / width)],
-      stays =
+      holds =
         (1 - CREASED * form.crease(x, y)) *
-        (isGlass(data, i) ? 1 - ON_GLASS : 1);
-    whiten(data, i, lies(amount, x, y) * stays, form.under(x, y));
+        (isGlass(data, i) ? 1 - ON_GLASS : 1),
+      much = Math.max(
+        lies(amount, x, y),
+        isOn(data, i, white) * lies(STAYS, x, y),
+      );
+    whiten(data, i, much * holds, form.under(x, y));
   }
   picture.putImageData(image, 0, 0);
 }

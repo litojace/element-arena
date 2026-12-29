@@ -8,7 +8,7 @@ import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { turnedRound } from "../cast/turned-round";
-import { VOLTKIT_LINES } from "../cast/voltkit-poses";
+import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
 import { LAMPS, floor } from "../kitchen-map";
@@ -37,6 +37,10 @@ const inked =
       bench: [...ink.trails.bench!, ...(smeared ? [ink.smear] : [])],
     });
 
+/** So far the one that comes to the box has come, 0 to 1. */
+export const stillRunning = ({ flour, ink }: Ready, far: number): Covers =>
+  flourLies(flour, ink.running(far));
+
 /** Their backs to us, at the wall. */
 const turnedAway: Actor[] = [
   { ...{ id: "pyranda", at: floor(3.02, 2.55) }, ...poseIn(PYRANDA_LINES, 56) },
@@ -45,6 +49,10 @@ const turnedAway: Actor[] = [
     ...poseIn(MOSSLOTH_LINES, 56),
   },
   { ...{ id: "voltkit", at: floor(5.05, 2.5) }, ...poseIn(VOLTKIT_LINES, 56) },
+  {
+    ...{ id: "cindrake", facing: "up", mood: "normal" },
+    ...{ at: floor(2.3, 2.45), tail: TAILS.low },
+  },
 ];
 /** (Wide enough for all eight to be counted.) */
 const theWall = {
@@ -69,7 +77,7 @@ const inTheDark = (it: Actor) => ({
   eyesShine: 1,
 });
 const standing = (
-  it: Pick<Actor, "id" | "mood" | "tail">,
+  it: Pick<Actor, "id" | "mood" | "tail" | "floured">,
   more: Partial<Actor> = {},
 ): Actor => ({
   ...{ facing: "down", mouth: "shut", ...it },
@@ -83,14 +91,24 @@ const theFour: Actor[] = [
   ),
   standing({ id: "mossloth", mood: "normal" }),
   standing({
-    ...{ id: "voltkit", mood: "surprised" },
+    ...{ id: "voltkit", mood: "surprised", floured: PATTED },
     tail: tailOf("voltkit", "rests"),
   }),
   standing({ id: "cindrake", mood: "worried", tail: TAILS.rests }),
 ];
+/** Close together in the dark, before the box: four pairs of eyes, as big as a
+ *  phone needs them. */
+export const HUDDLED = {
+  ...{ pyranda: floor(4.35, 2.33), mossloth: AT_THE_END.mossloth },
+  ...{ voltkit: floor(4.4, 1.08), cindrake: floor(4.45, 0.45) },
+} as const satisfies Partial<Record<Actor["id"], Actor["at"]>>;
+const huddled = (it: Actor): Actor => ({
+  ...it,
+  at: HUDDLED[it.id as keyof typeof HUDDLED],
+});
 const dark = {
   ...{ ...PITCH_DARK, covers: inked(), things: boxAtTheEnd(9) },
-  lens: seenAt(1.07, 2900, { feet: 1280 }),
+  lens: seenAt(1.4, 3750, { feet: 1350, x: 510 }),
 };
 
 /** In the oven's glass, `open` so far: it looks down at the box. */
@@ -163,12 +181,16 @@ export const INK_SHOTS = [
           ? { ...it, ...poseIn(MOSSLOTH_LINES, 58), mood: "normal" as const }
           : it,
       )
+      .map(huddled)
       .map(inTheDark),
   }),
   posed(59, {
     ...dark,
+    // (Nearer still: from one edge of the picture to the other.)
+    lens: seenAt(1.4, 4350, { feet: 1390, x: 530 }),
     // (Toward the chalk; Mossloth, at whose side it is, looks where it did.)
     who: theFour
+      .map(huddled)
       .map(inTheDark)
       .map((it) => ({ ...it, gaze: TO_THE_BOX[it.id] })),
   }),

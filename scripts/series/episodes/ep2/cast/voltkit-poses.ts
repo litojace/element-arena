@@ -16,9 +16,10 @@ import { LUNGING, PLANTED } from "./strides";
  *  gives the other. */
 const rocking = (tip: number) => ({ onHead: true, tip }) as const;
 const AT_EASE = tailOf("voltkit", "rests");
-/** White all over, until it pats some of it off. */
-const WHITE = 1,
-  PATTED = 0.45;
+/** White all over, until it pats it off: what stays then (hard-to-pat.ts) is
+ *  the same to the end. */
+export const WHITE = 1,
+  PATTED = 0.12;
 /** On the bench, behind the box: where the floor's flour is plowed. */
 const ON_BENCH = { x: 1.6, y: 1, up: BENCH.tall } as const;
 /** Heels dug in ahead of a body that leans back 25 degrees, toes up
@@ -41,6 +42,17 @@ const HELD_ON = [
   arm("armL", { upper: 74, fore: 92 }),
   arm("armR", { upper: 44, fore: 98 }),
 ];
+/** Dragged along by the box, both mitts on it. */
+const DRAGGED: LinePose["pose"] = {
+  tail: TAILS.streams,
+  ...{ facing: "left", mood: "surprised", mouth: "agape" },
+  ...{ arms: HELD_ON, legs: PLOWING, floured: WHITE },
+  box: { x: -43, up: 0 },
+  act(s) {
+    leansBack(s, 25);
+    bows(s, -10);
+  },
+};
 
 export const VOLTKIT_LINES: readonly LinePose[] = [
   {
@@ -138,25 +150,16 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     shot: 31,
     line: "Mossloth! Stop the box!",
     at: ON_BENCH,
-    pose: {
-      tail: TAILS.streams,
-      ...{ facing: "left", mood: "surprised", mouth: "agape" },
-      ...{ arms: HELD_ON, legs: PLOWING, floured: WHITE },
-      box: { x: -43, up: 0 },
-      act(s) {
-        leansBack(s, 25);
-        bows(s, -10);
-      },
-    },
+    pose: DRAGGED,
   },
   {
     shot: 33,
     line: "THERE'S ONLY ONE!",
+    at: ON_BENCH,
+    // (The fire lights its face.)
     pose: {
-      tail: TAILS.stiff,
-      ...{ facing: "down", mood: "surprised", mouth: "agape" },
-      ...{ arms: both(FRONT.startled), floured: WHITE },
-      act: (s) => s.squash(0.95, 1.07),
+      ...DRAGGED,
+      rim: { from: 180, wide: 60, color: "#ff8a4a", power: 0.8 },
     },
   },
   {

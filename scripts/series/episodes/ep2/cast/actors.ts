@@ -27,6 +27,8 @@ import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawDullBead, drawFlames, firesOf, flameLights } from "./flames";
 import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
+import { drawHardToPat, KEEPS_ITS_FLOUR } from "./hard-to-pat";
+import { whiteOverAll } from "./in-the-white";
 import { softenBrows } from "./brows-in-the-dark";
 import { rimLit, type Rim } from "./rim";
 import {
@@ -89,6 +91,8 @@ export interface Actor
   lifted?: number;
   /** How much of it is under flour, 0 to 1. */
   floured?: number;
+  /** The whole picture is white but for its eyes, so far, 0 to 1. */
+  inWhite?: number;
   /** What came down on it from the cloud, 0 to 1: on its head, its shoulders
    *  and its back. */
   dusted?: number;
@@ -202,7 +206,9 @@ export async function createActors(
   /** What flour doesn't cover on whoever is under it. */
   const clean = newCanvas(size.width, size.height),
     /** The lumps of it on somebody's shoulders. */
-    crumbs = newCanvas(size.width, size.height);
+    crumbs = newCanvas(size.width, size.height),
+    /** Where flour is hard to pat off. */
+    hard = newCanvas(size.width, size.height);
   const wallShadow = createWallShadow(SHEET);
   /** How the last `stand` saw each one's box. */
   const boxViews = new Map<CharacterId, BoxView>();
@@ -348,7 +354,14 @@ export async function createActors(
             studio.drawCell(p);
             hugs?.(c);
           });
-          if (it.floured) flour(figure.c, it.floured, clean.c);
+          const keeps =
+            it.floured && it.floured < 1 && KEEPS_ITS_FLOUR.includes(it.id);
+          if (keeps)
+            keep(hard, () =>
+              drawHardToPat(studio, p, figure.canvas, it.facing),
+            );
+          if (it.floured)
+            flour(figure.c, it.floured, clean.c, keeps ? hard.c : undefined);
           if (it.dusted)
             dust(figure.c, { deep: DUST_DEEP, much: it.dusted }, clean.c);
           if (hasCrumbs) figure.c.drawImage(crumbs.canvas, 0, 0);
@@ -366,6 +379,11 @@ export async function createActors(
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
           c.globalCompositeOperation = "source-over";
         });
+        if (it.inWhite)
+          keep(eyes, () => {
+            figures.drawOnly(["eyes"], { asPosed: true });
+            studio.drawCell(p);
+          });
         if (it.eyesShine) {
           const shine = studio.litEyes(),
             { eyesShine } = it;
@@ -401,7 +419,8 @@ export async function createActors(
                 moves: true,
               },
             },
-            ...(it.eyesShine
+            ...(it.inWhite ? [whiteOverAll(lens, up, it.inWhite)] : []),
+            ...(it.eyesShine || it.inWhite
               ? [
                   {
                     ...standing(lens, art(eyes.canvas), up),

@@ -54,6 +54,9 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "Cindrake's feet on marble": one("steps", { for: all, every: 0.12 }),
   "Voltkit's feet, fast": one("steps", { for: all, every: 0.12 }),
   "Pyranda's feet run off right": one("steps", { for: all, every: 0.12 }),
+  "tiny steps under the white, quick": one("steps", {
+    ...{ for: all, every: 0.16 },
+  }),
   "scaly feet shift": at("pats", [0, 0.17]),
   "feet stop: short rubber squeak": one("squeak"),
   "paw takes hold of the tail: small squeak": one("squeak", { for: 0.12 }),

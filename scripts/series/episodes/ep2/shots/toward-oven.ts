@@ -8,21 +8,22 @@ import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
-import { VOLTKIT_LINES } from "../cast/voltkit-poses";
+import { VOLTKIT_LINES, WHITE } from "../cast/voltkit-poses";
 import { alongBench, fromFront, lookingDown, skimming } from "../clips/lenses";
 import {
-  BENCH,
   BOX_SLIDES,
   LONE_NUT,
   MOSSLOTH,
   PYRANDA_ALONE,
   SACK,
+  VOLTKIT_FLOURED,
   floor,
   onBench,
 } from "../kitchen-map";
 import { lands } from "../kitchen/lens";
 import { drawFlourFalling } from "../kitchen/flour-burst";
 import { bagStays } from "./bag-stays";
+import { AT_THE_CLUE } from "./chase";
 import { posed } from "./posed";
 import { overFlour } from "./over-flour";
 
@@ -30,8 +31,9 @@ const voltkit = (shot: number, at: Actor["at"]): Actor => ({
   ...{ id: "voltkit", at },
   ...poseIn(VOLTKIT_LINES, shot),
 });
+/** (The burst sack left it as white as Voltkit.) */
 const mossloth = (shot: number, step: number, nth = 0): Actor => ({
-  ...{ id: "mossloth", at: { ...MOSSLOTH[step], up: 0 } },
+  ...{ id: "mossloth", at: { ...MOSSLOTH[step], up: 0 }, floured: WHITE },
   ...poseIn(MOSSLOTH_LINES, shot, nth),
 });
 const pyranda = (shot: number, at: Actor["at"], nth = 0): Actor => ({
@@ -43,7 +45,7 @@ const pyranda = (shot: number, at: Actor["at"], nth = 0): Actor => ({
 export const AT_THE_HALT = BOX_SLIDES.x + 0.75,
   BOX_HALTS = AT_THE_HALT - 0.51;
 /** On the box's back end, heels plowing. */
-const holdsOn = (x: number) => voltkit(31, onBench(x, 1));
+const holdsOn = (x: number, shot = 31) => voltkit(shot, onBench(x, 1));
 
 /** Its heels behind it, and the flour they throw up: units a second. */
 export const plowedUp = ({ wake }: Pick<Ready, "wake">, x: number, t = 0.4) =>
@@ -62,6 +64,8 @@ export const darts = (t: number) => ({
 export const BY_THE_OVEN = {
   ...{ box: -2.35, voltkit: onBench(-1.6, 1.46) },
 } as const;
+/** Voltkit, a moment before. */
+export const SLIPS_ON = -1.85;
 /** The nut at the top of its way, right before the lens. */
 export const IN_THE_AIR = { x: 8.6, y: 1.7, up: 2.05 } as const;
 const atTheSack = {
@@ -106,7 +110,7 @@ export const TOWARD_OVEN = [
     things: (ready) => [...bagStays(ready), ready.nut({ ...LONE_NUT, up: 0 })],
     who: [
       pyranda(26, floor(3.78, 2.35)),
-      { ...mossloth(22, 0), mood: "normal" },
+      { ...mossloth(22, 0), mood: "normal", floured: undefined },
     ],
   }),
   posed(27, {
@@ -124,9 +128,13 @@ export const TOWARD_OVEN = [
     },
   }),
   posed(28, {
-    ...atTheSack,
-    over: (c, _, { burst }, { lens }) =>
-      burst(c, lens, { ...SACK, up: BENCH.tall + 0.6 }, 0.3),
+    lens: AT_THE_CLUE,
+    who: [
+      {
+        ...{ id: "voltkit", at: { ...VOLTKIT_FLOURED, up: 0 }, inWhite: 1 },
+        ...poseIn(VOLTKIT_LINES, 29),
+      },
+    ],
   }),
   posed(30, {
     ...overFlour(),
@@ -160,9 +168,9 @@ export const TOWARD_OVEN = [
   }),
   posed(33, {
     ...overFlour({ tracks: [-1.4, 1] }),
-    lens: fromFront(onBench(-1.92), { focal: 5600, on: { x: 540, y: 1235 } }),
-    things: ({ box }) => [box(9, onBench(-2.35))],
-    who: [voltkit(33, onBench(-1.6))],
+    lens: fromFront(onBench(-2.05), { focal: 6300, on: { x: 540, y: 1235 } }),
+    things: (ready) => [plowedUp(ready, SLIPS_ON)],
+    who: [holdsOn(SLIPS_ON, 33)],
   }),
   posed(34, {
     ...overFlour(),
@@ -194,7 +202,7 @@ export const TOWARD_OVEN = [
     // (From behind them all: every back is turned to us.)
     who: [
       ...[
-        { ...voltkit(33, BY_THE_OVEN.voltkit), arms: undefined },
+        { ...voltkit(33, BY_THE_OVEN.voltkit) },
         mossloth(34, 2),
         pyranda(35, { ...PYRANDA_ALONE, up: 0 }),
       ].map(({ id, at, floured }): Actor => ({

@@ -70,6 +70,8 @@ export function drawGlows(
   lighting: ReturnType<typeof createLighting>,
   lens: Lens,
   e: Evening,
+  /** How much of them is seen through what is in the air, 0 to 1. */
+  seen = 1,
 ) {
   const glow = (
     place: Place,
@@ -79,7 +81,7 @@ export function drawGlows(
   ) => {
     const { x, y, size, far } = lands(lens, place);
     if (far < 0.6) return;
-    lighting.glow(c, { x, y, reach: reach * size, color, power }, 1);
+    lighting.glow(c, { x, y, reach: reach * size, color, power }, seen);
   };
   LAMPS.forEach((x, i) => {
     glow({ x, ...LAMP_HANGS }, 0.55, [1, 0.78, 0.42], e.lamps[i] * 0.3);

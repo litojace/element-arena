@@ -71,7 +71,10 @@ export async function createKitchenStage(
           inRoom.flatMap(({ lights }) => lights),
         ),
       );
-      drawGlows(c, lighting, lens, evening);
+      drawGlows(
+        ...([c, lighting, lens, evening] as const),
+        1 - Math.max(0, ...seen.map(({ inWhite = 0 }) => inWhite)),
+      );
       return { canvas, c };
     },
   };

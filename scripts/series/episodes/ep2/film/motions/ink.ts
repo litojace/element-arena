@@ -4,16 +4,25 @@ import type { Actor } from "../../cast/actors";
 import { bows, tilts } from "../../cast/leaning";
 import { LAMPS } from "../../kitchen-map";
 import { ALL_LIT, dimmed, type Evening } from "../../kitchen/evening";
-import { backAgain, PITCH_DARK } from "../../shots/after-slam";
-import { AT_THE_EYE, BEAD, showsTheEye, TINY } from "../../shots/ink";
-import type { Motion } from "../motion";
+import { AT_THE_END, backAgain, PITCH_DARK } from "../../shots/after-slam";
+import {
+  stillRunning,
+  AT_THE_EYE,
+  BEAD,
+  HUDDLED,
+  showsTheEye,
+  TINY,
+} from "../../shots/ink";
+import { shoved, type Motion } from "../motion";
 import { THE_END } from "../the-end";
 import { evenly, lensBetween, shivers, trucked, winksAt } from "../moves";
 
 const alongTheWall: Motion = {
   nears: 0,
-  scene: ({ t, lasts }, still) => ({
+  // (The one that comes to the box is still on its way.)
+  scene: ({ t, lasts }, still, ready) => ({
     lens: trucked(still.lens, mix(-0.28, 0, evenly(t, 0, lasts, 0.6))),
+    covers: stillRunning(ready, mix(0.12, 1, evenly(t, 0, lasts - 0.1, 0.1))),
   }),
 };
 
@@ -71,6 +80,8 @@ const nobodyMoves: Motion = {
 
 /** scritch: to the box. scritch: at each other. */
 const TURNS = { box: 0.45, others: 1.65 } as const;
+/** Then the two before the box are off, away from it, on their toes. */
+const SLIPS_OFF = { from: 2.1, to: 2.6 } as const;
 /** One after the other: no two blink together. */
 const LATER = { pyranda: 0, voltkit: 0.2, cindrake: 0.4, mossloth: 0 } as const;
 const EACH_OTHER: Partial<Record<Actor["id"], Actor["gaze"]>> = {
@@ -78,18 +89,27 @@ const EACH_OTHER: Partial<Record<Actor["id"], Actor["gaze"]>> = {
 };
 const notYou: Motion = {
   nears: 0,
+  scene: ({ t }, still) => ({
+    lens: shoved(still.lens, -90 * ease(t, SLIPS_OFF.from, SLIPS_OFF.to), 0),
+  }),
   who({ t }) {
     return each((id) => {
       if (id === "mossloth") return {};
       const gaze = EACH_OTHER[id],
         box = TURNS.box + LATER[id],
-        others = TURNS.others + LATER[id];
+        others = TURNS.others + LATER[id],
+        off = id === "pyranda" ? 0 : ease(t, SLIPS_OFF.from, SLIPS_OFF.to),
+        { [id]: from } = HUDDLED,
+        { [id]: to } = AT_THE_END;
       return {
+        at: { ...from, y: mix(from.y, to.y, off) },
         ...(t < box ? { gaze: undefined } : {}),
         ...(t > others ? { gaze } : {}),
         stares: true,
-        act: (s: Parameters<typeof bows>[0]) =>
-          s.shut(winksAt(t, [box, others])),
+        act(s: Parameters<typeof bows>[0]) {
+          s.shut(winksAt(t, [box, others]));
+          s.move(0, -1.4 * Math.abs(Math.sin(off * Math.PI * 3)));
+        },
       };
     });
   },

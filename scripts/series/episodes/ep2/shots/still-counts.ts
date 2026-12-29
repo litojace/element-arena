@@ -1,6 +1,6 @@
 /** After the slam: shots 38 to 43. */
 import type { Ready } from "../clips/clip";
-import { both, FRONT } from "../../../engine/arm-poses";
+import { both, FRONT, posesOf } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { poseIn } from "../cast/line-pose";
@@ -12,6 +12,7 @@ import { alongBench } from "../clips/lenses";
 import {
   FLOUR_DRIFT,
   LAMPS,
+  MOSSLOTH,
   PYRANDA_ALONE,
   ROOM,
   SPOON_LANDS,
@@ -62,6 +63,12 @@ const looksDown = (id: Actor["id"], gaze: Actor["gaze"]): Actor => ({
   },
 });
 
+/** One step short of its last one, as it has been since the nut flew over it. */
+const oneStepAway: Actor = {
+  ...{ id: "mossloth", facing: "down", mood: "normal", mouth: "shut" },
+  ...{ at: { ...MOSSLOTH[3], up: 0 } },
+  arms: both(posesOf("mossloth").front.hangs),
+};
 /** Pyranda has put the box down before itself, clear of its feet. */
 const BOX_ON_THE_FLOOR = {
   ...AT_THE_END.pyranda,
@@ -89,17 +96,18 @@ export const STILL_COUNTS = [
         ...poseIn(VOLTKIT_LINES, 39),
       },
       withTheBox(39),
+      oneStepAway,
     ],
   }),
   posed(40, {
     ...SHUT,
-    lens: seenAt(2.55, 7300, { feet: 1480 }),
+    lens: seenAt(2.27, 6000, { feet: 1420 }),
     things: bagStays,
-    who: [withTheBox(40)],
+    who: [withTheBox(40), oneStepAway],
   }),
   posed(41, {
     ...SHUT,
-    lens: seenAt(2.35, 5600, { feet: 1370, up: 0.9 }),
+    lens: seenAt(2.0, 4700, { feet: 1340, up: 1.4 }),
     things: bagStays,
     who: [
       {

@@ -6,6 +6,7 @@ import type { Actor } from "../../cast/actors";
 import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
 import { ON_THE_ICING } from "../../cast/nut-on-cake";
+import { PATTED, WHITE } from "../../cast/voltkit-poses";
 import { poseIn } from "../../cast/line-pose";
 import {
   BARE_CAKE,
@@ -138,7 +139,6 @@ const beams: Motion = {
 };
 
 const PATS = [0.12, 0.42, 0.72, 1.02] as const;
-const WHITE = { before: 1, after: 0.45 } as const;
 const patsItself: Motion = {
   who(m, still) {
     const { t } = m,
@@ -158,9 +158,8 @@ const patsItself: Motion = {
         floured: PATS.reduce<number>(
           (much, at) =>
             much -
-            ((WHITE.before - WHITE.after) / PATS.length) *
-              ease(t, at + 0.05, at + 0.3),
-          WHITE.before,
+            ((WHITE - PATTED) / PATS.length) * ease(t, at + 0.05, at + 0.3),
+          WHITE,
         ),
         arms: armsThrough(
           [

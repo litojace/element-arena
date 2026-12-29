@@ -90,12 +90,16 @@ const snatches: KitchenShot = {
 /** (On the sound of it: twice in, then out.) */
 const CHOO = { from: 2.08, to: 2.75 } as const,
   BREATHES_IN = [0.6, 1.5] as const;
-/** The last of the prints: a step clear of the shadow Mossloth stands in. */
-const CLEAR = 0.2;
+/** The last of the prints: right at its heel. */
+const CLEAR = 0.03;
 const HEEL = {
   x: mix(MOSSLOTH[0].x - 0.14, LONE_NUT.x, CLEAR),
   y: mix(MOSSLOTH[0].y + 0.05, LONE_NUT.y, CLEAR),
 } as const;
+/** (The white before it is seen from here too.) */
+export const AT_THE_CLUE = lookingDown(floor(2.1, VOLTKIT_FLOURED.y), {
+  ...{ focal: 3130, on: { x: 552, y: 885 } },
+});
 const clue: KitchenShot = {
   ...{ shot: 29, seconds: 3.1, still: 0.6, livesItself: true },
   cast: ["voltkit", "mossloth"],
@@ -112,15 +116,15 @@ const clue: KitchenShot = {
         ease(t, second, CHOO.from - 0.1) *
           (1 - ease(t, CHOO.from, CHOO.from + 0.12));
     return {
-      lens: lookingDown(floor(2.1, VOLTKIT_FLOURED.y), {
-        ...{ focal: 3130, on: { x: 552, y: 885 } },
-      }),
+      lens: AT_THE_CLUE,
       ...{ ovenOpen: 1, evening: ALL_LIT },
       covers: flourLies(flour, { floor: [flour.prints(LONE_NUT, HEEL)] }),
       dusted: 0.9,
       actors: [
         {
           ...{ id: "voltkit", facing: "down", floured: 1 },
+          // (Out of the white of the shot before: its eyes are there already.)
+          inWhite: 1 - ease(t, 0, 0.6),
           at: { ...VOLTKIT_FLOURED, up: 0 },
           ...{
             mood: "surprised",
@@ -148,20 +152,14 @@ const clue: KitchenShot = {
         },
         {
           ...{ id: "mossloth", facing: "right", mood: "normal" },
-          ...{ at: { ...MOSSLOTH[0], up: 0 }, mouth: "shut" },
+          ...{ at: { ...MOSSLOTH[0], up: 0 }, mouth: "shut", floured: 1 },
           act: (s) => alive(s, t, 3, 0.8),
         },
       ],
     };
   },
   over(c, t) {
-    drawFlourFalling(c, t, 1 - ease(t, 0.4, 2.2));
-    // (Out of the white of the shot before.)
-    c.save();
-    c.globalAlpha = 0.95 * (1 - ease(t, 0, 0.45));
-    c.fillStyle = "#faf9f8";
-    c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-    c.restore();
+    drawFlourFalling(c, t, ease(t, 0.1, 0.6) * (1 - ease(t, 0.7, 2.2)));
   },
 };
 export const CHASE: readonly KitchenShot[] = [snatches, clue];

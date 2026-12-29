@@ -6,7 +6,7 @@ import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
-import { VOLTKIT_LINES } from "../cast/voltkit-poses";
+import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { withBag } from "../cast/with-bag";
 import type { Ready } from "../clips/clip";
 import { BARE_CAKE, BENCH } from "../kitchen-map";
@@ -141,7 +141,7 @@ export const BUTTER = [
       { ...mossloth, facing: "right" },
       {
         ...{ id: "voltkit", facing: "right", at: AT_THE_END.voltkit },
-        ...{ mood: "surprised", mouth: "small", floured: 0.45 },
+        ...{ mood: "surprised", mouth: "small", floured: PATTED },
         ...{ arms: both(FRONT.hangs), tail: TAILS.low },
       },
       cindrake(55),
