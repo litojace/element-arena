@@ -1,5 +1,4 @@
 /** Lumiwick, chapter 6's Keeper: the raid boss's own art and rig. */
-import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { FaceSpot, Guest } from "./guest";
 
 /** Its face is its whole balloon: a tail stops at the balloon's edge. */
@@ -20,9 +19,6 @@ export const LUMIWICK_GUEST = {
     keeper: true,
     face: FACE,
     crown: FLAG,
-    prepare: async () =>
-      (
-        await withKeeperArt("lumiwick", import("./lumiwick-rig"))
-      ).prepareLumiwick(),
+    prepare: async () => (await import("./lumiwick-rig")).prepareLumiwick(),
   },
 } satisfies Record<string, Guest>;

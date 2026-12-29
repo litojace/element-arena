@@ -53,11 +53,8 @@ together (shadows and auras not counted).
 **What the Octave does with that.** All seven are in the room, and nothing
 is loaded in the fight:
 
-- The atlases are painted once by a script and shipped as pictures
-  (`story/keeper-art/`, every pixel kept), as the comics' Keepers are, with a
-  hash test that fails when a Keeper's art has changed. If a picture can't be
-  had, the Keeper is painted as in its raid. The Storm Twins paint in no time
-  and have none. The raids themselves still paint theirs.
+- The atlases are the pages the 2.0 designs ship (`boss-redesign/painted/`),
+  the same ones the raids and the comics load.
 - They come in one a frame behind the loading screen, which counts them
   (`story/octave/keepers-arrive.ts`), so the page never holds still for all
   seven. The longest it did, 24 Dec, at 844×390 on this container with other

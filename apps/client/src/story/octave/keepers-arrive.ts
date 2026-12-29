@@ -8,7 +8,6 @@
 import type Phaser from "phaser";
 import { lowGraphics } from "../../graphics-quality";
 import { halveTexture } from "./half-texture";
-import { holdKeeperArt } from "../keeper-art/keeper-art";
 import { KEEPER_ROWS } from "./keeper-table";
 
 /** How many of the seven each scene still waits for. */
@@ -36,7 +35,6 @@ export function bringKeepers(scene: Phaser.Scene) {
 async function bringAll(scene: Phaser.Scene, gone: () => boolean) {
   for (const { atlas } of KEEPER_ROWS) {
     await nextFrame(scene);
-    if (atlas.picture) await holdKeeperArt(atlas.picture);
     const place = await atlas.ready();
     if (gone()) return;
     // (At once: what is held is let go when a menu is drawn.)

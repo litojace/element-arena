@@ -130,8 +130,6 @@ export const prepaintAtlas = () => {
 };
 const CLOSE_KEY = "somnara:close";
 const paintClose = () => buildAtlas(2, CLOSE_NEEDS);
-/** Paint the classic drawing's close view ahead (boss-prepaint.ts). */
-export const prepaintCloseAtlas = () => keepPrepainted(CLOSE_KEY, paintClose);
 /**
  * Its art made ready for a scene that has no loading screen of its own (a
  * story comic, its close view; the finale's room): what it resolves to puts it

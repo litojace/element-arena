@@ -171,12 +171,12 @@ Follow by themselves once the paintings are replaced:
 
 Listed only; not touched here.
 
-| Family                                                                                                                | Whose                                                                                                             |
-| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Plaza: `src/plaza/painted` (272), website `img/plaza` (56), `backgrounds/plaza-lobby*`, `lobby-backdrop*`             | Account 2. The two backgrounds show the empty Plaza. `plaza-painted.test.ts` stays red until it is painted again  |
-| Instagram and TikTok: `apps/site/social` (79), `docs/tiktok` (3)                                                      | Account 2. A post already out stays as it was                                                                     |
-| App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6)              | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art |
-| Story comics, Keeper paintings and painted props: `src/story`, and `keeper-art/painted` (7, on `claude/story-finale`) | The story's sessions (`scripts/keeper-paint`, `scripts/story-paint`)                                              |
+| Family                                                                                                    | Whose                                                                                                             |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Plaza: `src/plaza/painted` (272), website `img/plaza` (56), `backgrounds/plaza-lobby*`, `lobby-backdrop*` | Account 2. The two backgrounds show the empty Plaza. `plaza-painted.test.ts` stays red until it is painted again  |
+| Instagram and TikTok: `apps/site/social` (79), `docs/tiktok` (3)                                          | Account 2. A post already out stays as it was                                                                     |
+| App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6)  | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art |
+| Story comics and painted props: `src/story`                                                               | The story's sessions (`scripts/story-paint`)                                                                      |
 
 README fights: `docs/readme/duel`, `teams`, `ffa`, `raid` and `spire` (5) were
 planned for account 2's ultimates session (24 December), which never started

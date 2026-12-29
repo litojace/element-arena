@@ -16,7 +16,6 @@ import {
   paintVectorTwin,
   readyAtlas as twins,
 } from "../../boss-vector-twins-rig";
-import type { KeeperArtId } from "../keeper-art/keeper-art-table";
 
 export interface Spot {
   x: number;
@@ -36,8 +35,6 @@ export interface KeeperPose {
 }
 /** What it is drawn from: its raid's own atlas. */
 export interface KeeperAtlas {
-  /** Its shipped picture (keeper-art/); none for one painted in no time. */
-  picture?: KeeperArtId;
   /** Have it at hand; what it resolves to puts it in the scene. */
   ready(): Promise<(scene: Phaser.Scene) => void>;
 }
@@ -88,7 +85,7 @@ const cue = (pose: KeeperPose, move: string) => ({
 
 export const KEEPER_ROWS: readonly KeeperRow[] = [
   {
-    atlas: { picture: "cragmuffRaid", ready: () => cragmuff("raid") },
+    atlas: { ready: () => cragmuff("raid") },
     homes: [{ x: 800, y: 106 }],
     move: "share",
     tall: 190,
@@ -112,7 +109,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
-    atlas: { picture: "tidelotl", ready: tidelotl },
+    atlas: { ready: tidelotl },
     homes: [{ x: 1235, y: 235 }],
     move: "prison",
     tall: 175,
@@ -130,7 +127,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
-    atlas: { picture: "inkpurr", ready: inkpurr },
+    atlas: { ready: inkpurr },
     homes: [{ x: 1310, y: 540 }],
     move: "hands",
     tall: 175,
@@ -145,7 +142,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
-    atlas: { picture: "snoozakuRaid", ready: snoozaku },
+    atlas: { ready: snoozaku },
     homes: [{ x: 1170, y: 810 }],
     move: "dream-sequence",
     tall: 185,
@@ -160,7 +157,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
-    atlas: { picture: "prismellRaid", ready: prismell },
+    atlas: { ready: prismell },
     homes: [{ x: 430, y: 810 }],
     move: "light-relay",
     tall: 175,
@@ -169,7 +166,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       void paintPrismell(g, { ...cue(pose, move), ...at, clock: pose.clock }),
   },
   {
-    atlas: { picture: "lumiwick", ready: lumiwick },
+    atlas: { ready: lumiwick },
     homes: [{ x: 290, y: 540 }],
     move: "wing-gust",
     tall: 185,
