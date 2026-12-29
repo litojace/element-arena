@@ -29,15 +29,17 @@ const THINGS: Record<SpireRareId, string> = {
       pip(-3, -28) + pip(-1, -25) + pip(1, -22) + pip(-1, -9),
       true,
     ),
-  // A flame with a hot heart, three sparks counting up.
+  // A burning boulder at full roll: the longer it runs, the hotter it gets.
   streak:
-    `<path d="M33 5C36 15 50 21 50 38C50 50 42 57 32 57C22 57 14 50 14 39C14 31 18 27 21 21C23 26 25 28 28 28C27 19 28 11 33 5Z" fill="#f2542d" ${INK}/>` +
-    '<path d="M20 31C16 40 18 50 28 54C20 55 14 48 15.4 39C16 35 18 33 20 31Z" fill="#b8321c"/>' +
-    '<path d="M34 20C36 28 44 31 44 41C44 49 39 54 32 54C25 54 20.5 49 20.5 43C20.5 38 24 35 25 32C28 35 31 35 33 34C32 29 32 25 34 20Z" fill="#ffab2e"/>' +
-    '<path d="M33 37C34 41 38 42 38 47C38 51 35 53.5 32 53.500C29 53.5 26 51 26 47.500C26 44 30 42 33 37Z" fill="#fff0b0"/>' +
-    '<path d="M35 11C38 18 45 22 47 31" fill="none" stroke="#ffb48f" stroke-width="2.2" stroke-linecap="round"/>' +
-    `<path d="M8 20l1.6 3.6 3.6 1.6-3.6 1.600L8 30.4 6.4 26.8 2.8 25.2 6.4 23.600Z" fill="#ffd65b" ${ink(1.8)}/>` +
-    `<path d="M55 12l1.9 4.2 4.2 1.9-4.2 1.900L55 24.2 53.1 20 48.9 18.1 53.1 16.200Z" fill="#ffd65b" ${ink(1.8)}/>`,
+    `<path d="M39 15C29 14 22 13 15 5C15 12 12 14 4 12C8 18 9 22 2 25C8 27 10 30 5 36C11 36 13 40 10 47C16 45 20 50 25 55L42 52Z" fill="#f2542d" ${INK}/>` +
+    '<path d="M36 20C28 19 23 18 19 14C19 19 17 21 12 21C15 25 14 28 10 30C15 32 16 35 14 39C19 39 21 44 26 49L38 46Z" fill="#ffab2e"/>' +
+    '<path d="M34 25C28 24 26 25 23 23C23 27 21 29 19 30C22 33 22 36 22 38C26 38 27 41 30 44L38 42Z" fill="#fff0b0"/>' +
+    `<path d="M33 19L43 15.500L53 19L60 28L61 39L56 50L46 57L35 56L26 48L23 37L26 26Z" fill="#94796a" ${INK}/>` +
+    '<path d="M34 20.500L43 17.200L52 20.300L56 26L45 29L31 27.500Z" fill="#d3bca6"/><path d="M31 27.500L45 29L42 41L25.500 39L27.500 27.500Z" fill="#ad9281"/>' +
+    '<path d="M56 26L45 29L42 41L52 48L59.300 38.500L58.600 29Z" fill="#7f6558"/><path d="M42 41L52 48L55 49L45.700 55.500L35.500 54.500L27.500 47.300L25.500 39Z" fill="#5d463d"/>' +
+    '<path d="M31 27.500L37 34L33 41L38 48M37 34L45 32L50 38L48 43" fill="none" stroke="#ff8a2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="M31 27.500L37 34L33 41M37 34L45 32" fill="none" stroke="#ffe28a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="M36 21.500L43 19.200L49 21" fill="none" stroke="#f4e6d5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   // A dancer's shoe with a ribbon, leaving a spark behind its heel.
   dancer:
     `<path d="M8 47C8 40 11 37 13 30C15 25 21 24 24 27C28 32 34 36 42 38C51 40 58 43 58 51V54H26L24 47L20 55H12Z" fill="#8a5cf0" ${INK}/>` +
@@ -47,13 +49,16 @@ const THINGS: Record<SpireRareId, string> = {
     `<path d="M24 27C28 20 35 20 36 25C37 29 30 31 25 29C24 35 18 38 15 34C13 31 18 27 24 27Z" fill="#ffd65b" ${INK}/><circle cx="24" cy="28.5" r="3.2" fill="#f0a92b" ${ink(2)}/>` +
     '<path d="M4 18H12M2 25H8M9 11H17" stroke="#ffd65b" stroke-width="3" stroke-linecap="round"/>' +
     `<path d="M50 14l2.2 5 5 2.2-5 2.200L50 28.4 47.8 23.4 42.8 21.2 47.8 19Z" fill="#fff3c4" ${ink(1.8)}/>`,
-  // A round shield of gold and blue enamel, a star bursting off it.
+  // A knight's shield, gold-rimmed blue enamel, thrown up in a burst of light.
   finish:
-    `<path d="M32 4L37 11L45 8L46 16L55 17L52 25L59 30L53 36L57 44L48 46L47 55L38 53L32 60L26 53L17 55L16 46L7 44L11 36L5 30L12 25L9 17L18 16L19 8L27 11Z" fill="#ffd65b" ${INK}/>` +
-    `<circle cx="32" cy="32" r="18.5" fill="#e79a22" ${INK}/>` +
-    '<circle cx="32" cy="32" r="13.6" fill="#3f7fd8"/><path d="M18.4 32A13.6 13.6 0 0 1 45.6 32C40 26 24 26 18.4 32Z" fill="#7fb4ff"/>' +
-    '<path d="M16 26A17 17 0 0 1 48 26" fill="none" stroke="#fff0b0" stroke-width="2.4" stroke-linecap="round"/>' +
-    `<path d="M32 21.500L35.2 28.400L42.7 29.200L37.1 34.300L38.7 41.700L32 37.900L25.3 41.700L26.9 34.300L21.3 29.200L28.8 28.400Z" fill="#fff8e2" ${ink(2)}/>`,
+    `<path d="M32 1L37 9L46 4L47 13L58 12L54 21L63 27L55 33L60 43L50 43L48 53L40 50L32 60L24 50L16 53L14 43L4 43L9 33L1 27L10 21L6 12L17 13L18 4L27 9Z" fill="#fff0b0" ${ink(2)}/>` +
+    `<path d="M32 9C37 13 44 14.500 51 14C52.500 32 47 48 32 58C17 48 11.500 32 13 14C20 14.500 27 13 32 9Z" fill="#f2b233" ${INK}/>` +
+    '<path d="M32 9C37 13 44 14.500 51 14C52.500 32 47 48 32 58V52C43 44 47 32 46.500 19C41 19 36 17.500 32 14.800Z" fill="#c07f1d"/>' +
+    '<path d="M15.300 17C21 17 27 15.500 32 12" fill="none" stroke="#fff3c4" stroke-width="2.2" stroke-linecap="round"/>' +
+    `<path d="M32 16.500C36 19 40.500 20.300 45 20.500C45.300 32 41 42.500 32 49.500C23 42.500 18.700 32 19 20.500C23.500 20.300 28 19 32 16.500Z" fill="#3f7fd8" ${ink(1.8)}/>` +
+    '<path d="M32 17.700C28 20.200 24 21.300 20 21.500C19.900 27 21 32 23 36L32 31Z" fill="#7fb4ff"/><path d="M32 48.200C40 41.700 44 32.500 44 21.500L40 21C40 32 37 39 32 43.500Z" fill="#2a59a6"/>' +
+    `<path d="M32 22.500L34.700 28.300L41 29L36.300 33.300L37.600 39.500L32 36.400L26.400 39.500L27.700 33.300L23 29L29.300 28.300Z" fill="#fff8e2" ${ink(1.8)}/>` +
+    '<circle cx="17.500" cy="19" r="1.300" fill="#8a5712"/><circle cx="46.800" cy="19" r="1.300" fill="#6b430d"/><circle cx="32" cy="53.700" r="1.300" fill="#8a5712"/>',
   // A goblet filled past its brim, the red running down its side.
   overflow:
     `<path d="M27 42H37V51C37 53 45 53 46 58H18C19 53 27 53 27 51Z" fill="#f0a92b" ${INK}/><path d="M34 43H36V51C37 54 43 54 44.5 57H36C35 54 34 52 34 51Z" fill="#b8741a"/>` +

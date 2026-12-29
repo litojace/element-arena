@@ -64,7 +64,7 @@ export function pairLine(id: SpireBlessingId, hand: SpireBlessings) {
   const pair = pairWords(id, hand);
   if (!pair) return "";
   const words = pair.name
-    ? `<b>${esc(pair.name)}</b> ${esc(pair.text)}`
+    ? `<b>${esc(pair.name)}</b> · ${esc(pair.text)}`
     : esc(pair.text);
   return `<small class="spire-pair${pair.completes ? " is-on" : ""}">${blessingPicture(pair.with)}${words}</small>`;
 }

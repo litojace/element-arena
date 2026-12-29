@@ -74,10 +74,9 @@ for (const size of SIZES)
         );
         const errors = await openHub(page);
         if (size.inset) await setInsets(page, size.inset);
-        await page.evaluate((look) => {
-          if (look) document.documentElement.dataset.rareLook = look;
-          (window as any).__room("spire", { floor: 6, stage: "intermission" });
-        }, process.env.RARE_LOOK);
+        await page.evaluate(() =>
+          (window as any).__room("spire", { floor: 6, stage: "intermission" }),
+        );
         await openPlayPanel(page);
         await createRoom(page);
         await pushUntilBattle(page, { court: false });
@@ -90,13 +89,18 @@ for (const size of SIZES)
             .all()) {
             const edge = (await card.boundingBox())!;
             expect(inside(edge, options)).toBe(true);
+            // Clear of the gold rim (3 px) and 8 px of air inside it.
+            const words = (await card
+              .locator(".raid-rite-copy")
+              .boundingBox())!;
             expect(
-              inside(
-                (await card.locator(".raid-rite-copy").boundingBox())!,
-                edge,
+              Math.min(
+                words.x - edge.x,
+                edge.x + edge.width - words.x - words.width,
+                edge.y + edge.height - words.y - words.height,
               ),
-              `${name}: the words stay on their card`,
-            ).toBe(true);
+              `${name}: the words' room on their card`,
+            ).toBeGreaterThanOrEqual(10.5);
           }
           await expectMarksWhole(page, `rares-${name}-${lang}-${size.name}`);
           expect(

@@ -284,6 +284,8 @@
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-rites
   .raid-choice-timer {
+  /* The number stands clear of a tall unit (秒). */
+  row-gap: 2px;
   padding: 2px 8px;
   background: var(--ink);
   box-shadow: 4px 4px 0 var(--el);
