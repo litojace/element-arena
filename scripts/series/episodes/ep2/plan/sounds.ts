@@ -249,13 +249,16 @@ export const MUSIC: readonly Music[] = [
     ...{ from: 3, to: 9, level: "under" },
     ...{
       comes: "with the shop bell",
-      goes: "its last note hangs under …Yes., then nothing",
+      goes: "its last note, a half step low, hangs under …Yes., then nothing",
     },
   },
   {
-    what: "one very low held note",
+    what: "two low moving bows, the second a half step up, a new one after each chop",
     ...{ from: 10, to: 12, level: "far" },
-    ...{ comes: "out of nothing", goes: "gone the moment the shadow shrinks" },
+    ...{
+      comes: "after the first chop",
+      goes: "dead just before …Spoon.: the joke stands bare",
+    },
   },
   {
     what: "cooking show: the tune, quick and bright",
@@ -274,26 +277,39 @@ export const MUSIC: readonly Music[] = [
   },
   {
     what: "cooking show, slower",
-    ...{ from: 44, to: 52, level: "far" },
+    ...{ from: 44, to: 51, level: "far" },
+    ...{ comes: "on My OVEN!", goes: "goes on, sick, into the next" },
+  },
+  {
+    what: "cooking show running down like a music box: half as fast, a whole step lower, the band out, the bell last",
+    ...{ from: 52, to: 52, level: "far" },
     ...{
-      comes: "on My OVEN!",
-      goes: "sags and stops after a box, too.",
+      comes: "unnoticed, with the second ink line",
+      goes: "it doesn't finish: the last note is missing",
     },
   },
   {
-    what: "suspense: one low bowed note",
+    what: "the ink tune: the tune's four notes from last to first, four long even bows, never the knocks' rhythm",
     ...{ from: 55, to: 57, level: "far" },
     ...{
-      comes: "as the spoon points; a second, a half step over it, with the ink",
-      goes: "each lamp that dies takes a layer away; none in the dark",
+      comes: "as the spoon points past us; a thin string joins with the ink",
+      goes: "each lamp that dies takes a part away; none in the dark",
     },
   },
   {
-    what: "suspense: the low note again, growing",
-    ...{ from: 60, to: 63, level: "far" },
+    what: "the box tune, once, on a music box alone, in the knocks' rhythm",
+    ...{ from: 60, to: 60, level: "far" },
     ...{
-      comes: "under the 8, out of nothing",
-      goes: "at its fullest as the eye opens; the freeze cuts it",
+      comes: "with the lamp over the 8",
+      goes: "its fourth note is missing: …Number eight. comes there",
+    },
+  },
+  {
+    what: "low strings under a still thinner bell, growing",
+    ...{ from: 63, to: 63, level: "far" },
+    ...{
+      comes: "after the butter line, never under it",
+      goes: "makes room for the eye, at its fullest as the freeze cuts it",
     },
   },
   {
