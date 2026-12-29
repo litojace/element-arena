@@ -177,16 +177,16 @@ battle, on the briefing, in the picker and on the Lobby's party stage
     npx playwright test --config scripts/friend-portraits/playwright.config.ts
     ```
 
-  - **When a champion's body is redesigned** (all 18 are, for version 2.0),
-    the command is not enough: colours follow the rig, but each row is
-    fitted by hand to the body it was drawn for. Go through its row: the
-    mouth and marks it hides (`hide`, by their exact path: the painter stops
-    and names one it can't find), where its eyes, mouth and cheeks sit, how
-    each arm turns, where the prop meets the paw, and which ears or horns
-    shrink to stay in the circle. Mossloth's arm, Coilemur's tail,
-    Duskveil's staff and Lumoth's antennae are drawn by hand for the
-    portrait: draw them again to match.
+  - **When a champion is redrawn,** `tests/unit/friend-portraits.test.ts`
+    fails until its portrait is painted again (`painted-from.json` notes what
+    each was painted from). Colours, eyes, mouths, moods and raised paws come
+    from the champion's own drawing (version 2.0's), so most follow it. What
+    is set by hand in its row still needs a look: how far each paw turns and
+    where the prop meets it, the parts that shrink to stay in the circle, the
+    eyes drawn for the portrait (`openEye`: Sunbara's, awake, and Shadopus's,
+    unmasked), and Coilemur's tail and Duskveil's staff, which are props.
   - Tests: `tests/integration/player-avatars.test.ts` (the lock),
+    `tests/unit/friend-portraits.test.ts` (the pictures follow the drawings),
     `tests/visual/friend-avatars.spec.ts` (the picker, six languages).
 - **Choosing:** the player card's **Avatar** tab shows one style at a
   time; a tap wears an avatar and it is saved at once (`/api/account/avatar`).
