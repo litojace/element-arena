@@ -1648,14 +1648,14 @@ export const SPIRE_TUNING: Record<
   // 55 (the elite), 52, 46, 41 and 38% on floor 69. (Floor 62 sits on a
   // cliff: 2.7 clears 60%, 3.0 74%.)
   61: { difficulty: "normal", power: 0.66, armour: 4, limit: 180 },
-  62: { difficulty: "normal", power: 0.52, armour: 3.5, limit: 180 },
-  63: { difficulty: "normal", power: 0.6, armour: 3.2, limit: 180 },
-  64: { difficulty: "normal", power: 0.66, armour: 4.8, limit: 180 },
+  62: { difficulty: "normal", power: 0.55, armour: 3.5, limit: 180 },
+  63: { difficulty: "normal", power: 0.63, armour: 3.2, limit: 180 },
+  64: { difficulty: "normal", power: 0.7, armour: 4.8, limit: 180 },
   65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
-  66: { difficulty: "normal", power: 1.05, armour: 3.0, limit: 180 },
-  67: { difficulty: "normal", power: 1.08, armour: 2.7, limit: 180 },
-  68: { difficulty: "normal", power: 1.18, armour: 2.95, limit: 180 },
-  69: { difficulty: "normal", power: 1.3, armour: 2.35, limit: 180 },
+  66: { difficulty: "normal", power: 1.12, armour: 3.0, limit: 180 },
+  67: { difficulty: "normal", power: 1.22, armour: 2.7, limit: 180 },
+  68: { difficulty: "normal", power: 1.2, armour: 2.95, limit: 180 },
+  69: { difficulty: "normal", power: 1.42, armour: 2.35, limit: 180 },
   70: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
 };
 /** Party scaling, and the cap on fighters on the court. */

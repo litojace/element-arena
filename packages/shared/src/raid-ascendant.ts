@@ -1004,7 +1004,7 @@ export const ASCENDANT_LUMIWICK = {
    * then a storm: with an even beat most lone climbs ended in the middle
    * chapter, over half its health left (29 Dec 2026).
    */
-  cadence: [1.1, 1.08, 0.7],
+  cadence: [1.1, 1.08, 0.75],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
