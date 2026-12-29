@@ -101,6 +101,7 @@ const cap = (dir: RedesignView) => {
  * under the green calyx it hung from; the stalk still on its head.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [151.4, 156], longer: 6 },
   bareWrists: true,
   ownCrest: true,
   dress: ({ dir }) => ({

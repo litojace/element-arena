@@ -10,7 +10,8 @@ import { petFace } from "./pet-face";
 /**
  * A villager who wears the look `skin` (packages/shared pets.ts), with what
  * it carries, if anything (carried.ts), and the `colors` of its look that
- * are otherwise just now (its lantern is out).
+ * are otherwise just now (its lantern is out). `rim`: the color its edge
+ * is lit in, for one nearly as dark as what is behind it.
  */
 export const villager = (
   name: Guest["name"],
@@ -18,14 +19,21 @@ export const villager = (
   skin: string,
   carries: readonly Carried[] = [],
   colors?: Partial<PetColors>,
+  rim?: string,
 ): Guest => ({
   name,
   element,
   face: petFace(skin),
   pictures: carries.map(({ picture }) => picture),
   carries,
-  prepare: async () =>
-    (await import("./pet-guest-rig")).preparePet(skin, carries, colors),
+  prepare: async (seen, rest) =>
+    (await import("./pet-guest-rig")).preparePet(skin, {
+      carries,
+      colors,
+      seen,
+      rest,
+      rim,
+    }),
 });
 
 export const VILLAGERS = {

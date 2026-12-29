@@ -1,6 +1,6 @@
 import { creaturePalette } from "./creature-palette";
 import type { CharacterId } from "@arena/shared";
-import type { CreaturePart, Mood } from "./creature-design";
+import type { AnyMood, CreaturePart } from "./creature-design";
 import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
@@ -145,6 +145,7 @@ export function profilePartOrder(
   // on over them (BACK_PIECE_LAYER): the back piece goes on top of them.
   // The tail grows from the lower back over the body and the wings, unless
   // a shell covers it (TAIL_UNDER_BACK).
+  // Last, what a costume hangs from the body over the root of a tail.
   const ring = SPINNING_WINGS.has(id);
   const back: CreaturePart[] = ring
     ? ["backpiece"]
@@ -159,19 +160,29 @@ export function profilePartOrder(
       "hat",
       "wings",
       "scarf",
+      // Its tail comes out from under the blade.
+      "tail",
       "backpiece",
       "shoulder",
-      "tail",
     ];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
-    : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];
+    : [
+        ...lower,
+        ...under,
+        ...face,
+        "hat",
+        ...back,
+        "scarf",
+        "tail",
+        "shoulder",
+      ];
 }
 
 interface ProfileDrawing {
   palette: Palette;
   prefix: string;
-  mood: Mood;
+  mood: AnyMood;
   eye: (x: number, ring: string, width: number, height: number) => string;
   /** A Mythical's finish over a glowing eye (Duskveil's, Shadopus's). */
   eyeFinish: (x: number, y: number) => string;

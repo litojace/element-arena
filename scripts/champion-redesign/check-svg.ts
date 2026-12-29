@@ -6,10 +6,10 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { partsFor } from "../../apps/client/src/animation/assets";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import { designInUse } from "../../apps/client/src/champion-redesign/in-use";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { withPage } from "./browser";
-import { candidates } from "./candidates";
 
 const VIEWS: Facing[] = ["down", "left", "right", "up"];
 const STAGES = [1, 2, 3] as const;
@@ -33,8 +33,7 @@ const drawings = (id: CharacterId) =>
 let broken = 0;
 await withPage({ width: 100, height: 100 }, async (page) => {
   for (const id of ids) {
-    // The latest drawing: direction A.
-    useRedesign(id, candidates(id).at(-1)![1]);
+    useRedesign(id, designInUse(id) ?? null);
     const drawn = drawings(id);
     useRedesign(id, null);
     for (let i = 0; i < drawn.length; i += 200) {

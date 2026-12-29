@@ -31,6 +31,18 @@ const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
   {
     c1: { clouds: "vale-clouds", birds: "vale-birds" },
     c2: { clouds: "shallows-clouds", birds: "vale-birds" },
+    // Night: its moonlit clouds are painted with the sky, no bird is up.
+    c3: {},
+    // Dusk: its clouds are painted with the sky and the sea, no bird is up.
+    c4: {},
+    // The Glare: its clouds are washed into the sky, every bird indoors.
+    c5: {},
+    // Dusk: its smoke is painted with the sky.
+    c6: {},
+    // Night: the storm is painted with the sky.
+    c7: {},
+    // Under the ground: no sky at all.
+    finale: {},
   };
 
 /**
@@ -106,7 +118,8 @@ export async function loadTrailPictures(
  * drops the copies decoded ahead when others need the room, as a comic does,
  * and the road then stood on a dark screen without its land.) Resolves
  * either way, so a trail never stays hidden: a picture that can't load is
- * already named by loadTrailPictures.
+ * already named by loadTrailPictures. `looks`: the ways its place is drawn
+ * (`turned`: both, while it turns).
  */
 export async function trailPicturesReady(
   view: HTMLElement,

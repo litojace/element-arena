@@ -10,20 +10,20 @@ import { VIEWS, vec } from "../../apps/client/src/boss-redesign/kit/view";
 import { paintShade } from "../../apps/client/src/boss-redesign/prismell/body";
 import { HEM } from "../../apps/client/src/boss-redesign/prismell/shape";
 import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
-import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
+import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
-import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { cragmuffCastsShade } from "../../apps/client/src/boss-cragmuff-rig";
 import { lumiwickCastsShade } from "../../apps/client/src/boss-lumiwick-rig";
 import { snoozakuCastsShade } from "../../apps/client/src/boss-snoozaku-rig";
 import { twinsCastShade } from "../../apps/client/src/boss-vector-twins-rig";
 
 const CASTS = [
-  { id: "grumblecrag", casts: cragmuffCastsShade, design: CRAGMUFF_A },
-  { id: "emberwing", casts: lumiwickCastsShade, design: LUMIWICK_A },
+  { id: "grumblecrag", casts: cragmuffCastsShade, design: CRAGMUFF_CROWNED },
+  { id: "emberwing", casts: lumiwickCastsShade, design: LUMIWICK_BALLOON },
   { id: "somnara", casts: snoozakuCastsShade, design: SNOOZAKU_A },
-  { id: "storm-twins", casts: twinsCastShade, design: TWINS_A },
+  { id: "storm-twins", casts: twinsCastShade, design: TWINS_UMBRELLA },
 ] as const;
 
 describe("The soft shade under a redesigned boss", () => {
@@ -88,7 +88,7 @@ describe("The soft shade under a redesigned boss", () => {
       expect(
         readFileSync(`apps/client/src/${rig}`, "utf8"),
         `${id} is in the air`,
-      ).toMatch(/overShade\([^)]*FLOATING\)/);
+      ).toMatch(/overShade\([^)]*FLOATING\b/);
   });
 
   it("is dark to half way out, or the feet on it hide all that shows", () => {

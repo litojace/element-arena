@@ -46,6 +46,7 @@ past work.
 - [Match history](match-history.md): your matches on your player card.
 - [The rank road](rank-road.md): the ranks players climb and what each tier gives.
 - [In-game chat](chat-plan.md): the approved chat plan.
+- [The Keepers' notes](keeper-notes.md): story mode's notes, played at the Plaza's fountain.
 - [Comic stickers](story-stickers.md): story mode's stickers for chat, battles and the Plaza.
 - [One connection per account](account-sessions.md): which game connection owns an account's seat.
 
@@ -73,6 +74,7 @@ past work.
 - [The NEW marks](new-marks.md): what just came in stays marked until it is tapped.
 - [Orb Ball](orb-ball.md): the pitch: one ball on both sides of the network, KICK, the four bots and their kits, and people on nobody's side.
 - [Plaza rewards](plaza-economy.md): the Plaza's daily quests and gift boxes.
+- [The fishing guide](fishing-guide.md): the cards that teach fishing, when they open, and taking their pictures again.
 - [Mission audit](mission-audit.md): every daily mission checked end to end.
 - [New player funnel](player-funnel.md): how many new accounts play and come back.
 - [Hub redesign](hub-redesign/README.md): the Lobby, Plaza and Journey design handoff.

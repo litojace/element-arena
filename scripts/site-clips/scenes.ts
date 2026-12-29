@@ -17,6 +17,7 @@ export const CLEAN = `
 `;
 
 export type Fighter = [name: string, id: string, x: number, y: number];
+type Spot = [x: number, y: number];
 export type Scene = {
   name: string;
   room: [kind: "pvp" | "raid" | "spire", options: Record<string, unknown>];
@@ -27,6 +28,8 @@ export type Scene = {
   /** The raid boss fights back from the capture's start (the climbers then
    * only use basics, so nothing covers it). */
   bossAttack?: "any";
+  /** Where the boss is kept: a spot for each of its bodies. */
+  bossSpots?: Spot[];
   /** Frames to capture, and ticks between them (default TICKS, 1). */
   frames?: number;
   every?: number;
@@ -93,6 +96,23 @@ export const SCENES: Scene[] = [
 ];
 
 /**
+ * The website's modes: SCENES, with the duel's player on open floor. From
+ * where Instagram's scenes stand it, a planter hides it. (SCENES itself stays:
+ * Instagram's and the PvP video's framings are measured on it.)
+ */
+export const WEBSITE_SCENES: Scene[] = SCENES.map((s) =>
+  s.name === "duels"
+    ? {
+        ...s,
+        fighters: [
+          ["Blaze", "halcyra", 660, 490],
+          ["Frost", "coilemur", 860, 580],
+        ],
+      }
+    : s,
+);
+
+/**
  * One raid per boss, for the website's raid stage (owner, 4 Dec: "real,
  * higher-resolution pictures for the raids"), in the Raid Hub's order. Four
  * climbers round the boss, every ultimate going off. Kept apart from SCENES,
@@ -120,6 +140,66 @@ export const RAID_SCENES: Scene[] = [
 }));
 
 /**
+ * Where a boss is kept, for the picture. Snoozaku, a crescent, is itself from
+ * in front and thin from the side: it stands above the court's middle, and
+ * whoever it aims at is before it (BOSS_CLIMBERS). Lumiwick hovers high: it
+ * stands above its climbers too, so its face and its marshmallow show. Prismell stands
+ * between the upper two: no name lies over its sunglasses, and whoever it
+ * aims at is beside or below it, so it never turns its back. The Storm Twins
+ * chase the same climber, one over the other: kept side by side, both show.
+ */
+const BOSS_SPOTS: Record<string, Spot[]> = {
+  gloomshade: [[800, 430]],
+  somnara: [[800, 400]],
+  emberwing: [[800, 410]],
+  prismatail: [[810, 310]],
+  "storm-twins": [
+    [722, 420],
+    [882, 420],
+  ],
+};
+
+/**
+ * Where the climbers stand, for a boss that has to look a certain way: all of
+ * them before it, so it faces us whoever it aims at.
+ */
+const BOSS_CLIMBERS: Record<string, Scene["fighters"]> = {
+  somnara: [
+    ["Blaze", "voltkit", 600, 540],
+    ["Frost", "glacelle", 1000, 540],
+    ["Moss", "cindrake", 700, 650],
+    ["Hoot", "halcyra", 900, 650],
+  ],
+  // It turns to whoever it aims at: all before it, so its face and its pot show.
+  gloomshade: [
+    ["Blaze", "voltkit", 590, 560],
+    ["Frost", "glacelle", 1010, 560],
+    ["Moss", "cindrake", 700, 670],
+    ["Hoot", "halcyra", 900, 670],
+  ],
+  "storm-twins": [
+    ["Blaze", "voltkit", 580, 510],
+    ["Frost", "glacelle", 1020, 510],
+    ["Moss", "cindrake", 690, 680],
+    ["Hoot", "halcyra", 910, 680],
+  ],
+  // Clear of the braziers, whose fires hid them.
+  emberwing: [
+    ["Blaze", "voltkit", 545, 500],
+    ["Frost", "glacelle", 1055, 500],
+    ["Moss", "cindrake", 706, 655],
+    ["Hoot", "halcyra", 894, 655],
+  ],
+  // The crab king's face is a small part of it beside its castle: all before it.
+  tidewyrm: [
+    ["Blaze", "voltkit", 580, 630],
+    ["Frost", "glacelle", 1020, 630],
+    ["Moss", "cindrake", 690, 730],
+    ["Hoot", "halcyra", 910, 730],
+  ],
+};
+
+/**
  * The raid bosses fighting back, for picking the raid stage's pictures
  * (owner, 4 Dec: "pictures where the boss shows clearly, using a big
  * skill"): the boss attacks on its own rhythm while the climbers use only
@@ -128,6 +208,8 @@ export const RAID_SCENES: Scene[] = [
 export const BOSS_SKILL_SCENES: Scene[] = RAID_SCENES.map((r) => ({
   ...r,
   name: `boss-${r.boss}`,
+  fighters: BOSS_CLIMBERS[r.boss!] ?? r.fighters,
+  bossSpots: BOSS_SPOTS[r.boss!],
   bossAttack: "any",
   frames: 80,
   every: 3,
@@ -193,6 +275,10 @@ export async function stage(page: Page, s: Scene) {
           w.__shot.cast = true;
           a.nextAttack = a.time + 0.2;
         }
+        const bodies = a.raid.twins ? a.twins() : [a.boss()];
+        s.bossSpots?.forEach(([x, y], i) => {
+          if (bodies[i]) Object.assign(bodies[i], { x, y });
+        });
         // Tidelotl dives as the fight warms up: keep it above the water, so
         // the picture shows the boss (the website's raid stage).
         if (s.boss === "tidewyrm") {

@@ -62,7 +62,8 @@ const coat = (k: Kit, dir: RedesignView) =>
         ? line(on.level(141, -0.5, 0.5), INK, 6.4) +
           line(on.level(141, -0.5, 0.5), CREAM.base, 4.2)
         : seam(on.down(frontOf(dir) + 0.02, 112, 166), CREAM, 1.8) +
-          [128, 152]
+          // Clear of the chestnut it holds.
+          [128, 156]
             .map((v) => sewn(button, on.spot(frontOf(dir) + 0.1, v)))
             .join("")),
   }) + shirtCollar(k, dir, STRIPE);
@@ -72,6 +73,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * and a hat folded out of paper.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [160, 165], longer: 3 },
   dress: (view) => {
     const { dir } = view;
     return {

@@ -35,6 +35,44 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   Tidelotl's idol on its steps, all from the comic's Shallows painters.
   Once Tidelotl is won the tide is in over them (`high-tide.ts`: how each
   thing stands, floats or lies under in it; `risen-sea.ts`: the water).
+- `trail/paint/gardens/`: Inkwell Gardens (chapter 3), by night: painted
+  once in daylight's colours, then lit by the moon and every lantern on the
+  way (`night.ts`, as the comic does). What burns hands its lamps to the
+  `burner` it stands with (`stand.ts`); a comic house carries its own from
+  the sheet it is painted on (`gardens/lit-art.ts`).
+- `trail/paint/heights/`: Dozy Heights (chapter 4), at dusk: five floating
+  stones over a sea of cloud (`stones.ts`, which stops each carries, as
+  data), rope bridges and marble steps between them (`ways.ts`), more of
+  the town far off (`afar.ts`), and the Cloud Nest at the end (`nest.ts`).
+  Everything that stands has turf under it
+  (`tests/unit/story-trail-heights.test.ts`).
+- `trail/paint/promenade/`: Prism Promenade (chapter 5), from the night into
+  the Glare. `hour.ts` turns the light: true night outside the West Arch and
+  under it, midnight bright as noon by the second stage, faint stars to the
+  end. The sky's high part stays deep enough for the map's title to read at
+  3:1. `gate.ts` is the arch, `hall.ts` the Keeper's hall and its wings,
+  `court.ts` the Lancer's Court, `palm.ts` a palm drawn for the trail's
+  size, `town.ts` the lawn, canal and hedge, `way.ts` where the paving lies.
+  Its shade falls away from the hall's doors (`shades.ts`), not east as
+  elsewhere; `light.ts` is its lamps and the doors' light. Once Prismell is
+  won it is a soft evening (`evening-land.ts`): the lamps on, a rainbow with
+  one gray band on the hall.
+  `tests/unit/story-trail-promenade.test.ts` keeps everything on the paving.
+- `trail/paint/peaks/`: Candlewax Peaks (chapter 6), at dusk: `zones.ts`
+  says where each stop's own land runs, so the ground (`cover.ts`), the
+  road and what rises behind them (`slopes.ts`, `wish-wall.ts`) all change
+  at the same places; `high-steps.ts` and `terrace.ts` are its built things.
+- `trail/paint/corner-steps.ts`: the steps up to a raised deck that a trail
+  ends on, cut into its west corner so they face the player.
+- `trail/paint/coilworks/`: Coilworks (chapter 7), one night under the
+  split storm: `town.ts` the sky, the Conductor Ring far off and the rows of
+  houses (lit, dark after the surge, lit again); `built.ts` the depot roof's
+  parapet, the tram's track and the works hall; `yard.ts`, `ring-wall.ts`
+  and `deck.ts` the Magnet Yard, the Ring's wall with its stair, and its
+  deck. West is blue and east yellow, as in the comic (`zones.ts`).
+- `trail/paint/zones.ts`, `laid-ground.ts`, `courses.ts`: where each stop's
+  own land runs, the ground laid over it, and how flags and setts lie, for
+  any place whose ground changes from stop to stop (chapters 6 and 7).
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
@@ -42,6 +80,10 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   stages).
 - `trail/trail-way.ts`: every other comic, a small book on the painted road
   between two scenes; where it sits is worked out when the trail shows.
+  Such a comic has no scene of its own. What tells of it is an item of its
+  neighbor's scene, set beside it (chapter 4: the dreamt pond and the crook
+  on its fence by "Wide Awake", the five lost dreams over the bridge by the
+  second "Don't Look Down").
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
 - `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
   `trail-arrival.ts`: the markup, the pan, the win's animation.
@@ -57,8 +99,9 @@ of a kind overlapping a little, the nearer in front:
   picture is nearer: things there are bigger (`depthScale`) and clearer.
   Higher up they are smaller and hazier (`hazeAt`). The road narrows as it
   recedes.
-- One light: the low western sun. Every prop has a contact shadow falling
-  east, longer farther off, all cast in one soft layer.
+- One light in a place: the low western sun (chapter 5: the Keeper's doors).
+  Every prop has a contact shadow falling east, longer farther off, all cast
+  in one soft layer.
 - Scenery follows the road. Tall things stand on its far shoulder, and the
   near shoulder keeps to low things that never hide the road or a stop, nor
   reach up into the line the game draws along the road's middle.
@@ -107,8 +150,9 @@ before the painting, never the road before its land.
 
 ## A place that turns with its story
 
-Some places look otherwise until their story changes them: the Flats lie dry
-until Tidelotl gives the tide back (the leads, 23 Dec). It is data, not a branch for one
+Some places look otherwise until their story changes them: every lantern of
+the Gardens is out until Inkpurr is won, and the Flats lie dry until Tidelotl
+gives the tide back (the leads, 23 Dec). It is data, not a branch for one
 chapter:
 
 - `trail-turns.ts` names the stage that turns a chapter's place
@@ -119,13 +163,19 @@ chapter:
   `trail-<c>-<layer>-before`; a layer without one is the same all along.
 - The game loads only the pictures it shows. The first time the player
   comes back after the win it loads both, and the new ones fade in over a
-  second once the stars are in (`trail-turning.ts`). With Reduce motion they
+  second once the stars are in (`trail-turning.ts`). What only the new
+  ones have (chapter 5's rainbow) fades in under the old ones first. With Reduce motion they
   are simply there.
 
+In the Gardens' dark picture the moon lights the houses and the road, and
+the hedges' and the copies' eyes show; every window and lantern is out.
 In the Shallows the picture from before is the low tide. With the tide in
 every prop keeps its place: what stood on the sand wades, what lay on it is
 under, and the boats are down off the roofs
 (`tests/unit/story-trail-high-tide.test.ts`).
+On the Peaks the five braziers of the Terrace and its stair are cold until
+Lumiwick is won, then burn (`peaks/fires.ts`); those on the parapet stay
+cold, as in the comic.
 `tests/unit/story-trail-turns.test.ts` and
 `tests/visual/story-trail-turn.spec.ts` hold it.
 
@@ -135,6 +185,10 @@ under, and the boats are down off the roofs
 | ------------------ | ----------------------- | --------------------------------------------------------------- |
 | `trail-<c>-far`    | 2880 × 619              | sky with the low western sun, far range, red mesas (opaque)     |
 | `trail-<c>-ground` | the trail's width × 619 | hills, plain, every stop's scene, the road, grass along the cut |
+
+A window far wider than tall (1920×500, 3840×1080) sees past the far
+picture's end: the view shows the same picture again there, mirrored
+(`.wt-far-pic.is-past`), so its edge meets itself with no seam.
 
 The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
 its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size

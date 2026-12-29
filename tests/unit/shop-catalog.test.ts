@@ -93,12 +93,13 @@ describe("shop catalog", () => {
       ].map(([, rarity, price, id]) => [id, { rarity, price: Number(price) }]),
     );
     const names = new Map(
-      [
-        ...readFileSync(
-          "supabase/migrations/032_colors_spelling.sql",
-          "utf8",
-        ).matchAll(/set name = '([^']+)' where id = '([a-z-]+)';/g),
-      ].map(([, name, id]) => [id, name]),
+      ["032_colors_spelling.sql", "20261227000500_american_spelling.sql"]
+        .flatMap((file) => [
+          ...readFileSync(`supabase/migrations/${file}`, "utf8").matchAll(
+            /set name = '([^']+)' where id = '([a-z-]+)';/g,
+          ),
+        ])
+        .map(([, name, id]) => [id, name]),
     );
     // 067 turns every Mythical into a Void Knight in place (same id, new
     // name and collection).
@@ -149,16 +150,20 @@ describe("shop catalog", () => {
         expect(migration).toContain(`('${knight}', 'champion'`);
         continue;
       }
-      const id = line.match(/^ {2}\('([a-z-]+)', 'look'/)?.[1];
+      const id = line.match(/^ {2}\('([a-z-]+)', '(?:look|champion)'/)?.[1];
       const change = id ? updated.get(id) : undefined;
-      // 032 renames the Colors pieces (American spelling) in place.
+      // 032 and 20261227000500 give American spellings in place.
       const renamed = id ? names.get(id) : undefined;
       const seedLine = renamed
         ? line.replace(
             `'${renamed}'`,
-            `'${renamed.replace(" colors", " colours")}'`,
+            `'${renamed
+              .replace(" colors", " colours")
+              .replace("Gray ", "Grey ")
+              .replace("Snowplow", "Snowplough")}'`,
           )
         : line;
+      if (renamed) expect(line).toContain(`'${renamed}'`);
       if (!change) {
         // The last row of a migration's insert has no trailing comma.
         expect(migration).toContain(seedLine.replace(/,$/, ""));

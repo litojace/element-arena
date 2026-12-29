@@ -8,8 +8,9 @@ import {
   inkPose,
   type InkCue,
 } from "../../apps/client/src/boss-inkpurr";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { INKPURR_POT } from "../../apps/client/src/boss-redesign/inkpurr-pot/design";
 import { inGold } from "../../apps/client/src/boss-redesign/inkpurr/gilt";
 import { InkTrail } from "../../apps/client/src/boss-redesign/inkpurr/trail";
 import { risen } from "../../apps/client/src/boss-redesign/kit/riser";
@@ -28,8 +29,8 @@ import {
 } from "../../scripts/boss-redesign/page/inkpurr-moves";
 
 const FACINGS = [0, 1, 2, 3, 4, 5, 6, 7];
-/** From the front no horn is behind the head, from the back none before it. */
-const EMPTY = /^horns(Bd?_0|Fd?_4)_/;
+/** Cragmuff's head on or from behind: neither horn is the far one. */
+const EMPTY = /^hornsBd?_[04]_[123]$/;
 /** Inkpurr as the redesign places him at a moment, his temper settled. */
 function inkFrame(
   asked: Partial<InkCue> & { cheap?: boolean; crowd?: boolean },
@@ -54,11 +55,11 @@ function inkFrame(
 }
 
 describe("the bosses' redesign", () => {
-  afterEach(() => useBossRedesign("gloomshade", INKPURR_A));
+  afterEach(() => useBossRedesign("gloomshade", INKPURR_POT));
 
   it("is what the game draws Cragmuff and Inkpurr in", () => {
-    expect(bossRedesignOf("grumblecrag")).toBe(CRAGMUFF_A);
-    expect(bossRedesignOf("gloomshade")).toBe(INKPURR_A);
+    expect(bossRedesignOf("grumblecrag")).toBe(CRAGMUFF_CROWNED);
+    expect(bossRedesignOf("gloomshade")).toBe(INKPURR_POT);
   });
 
   it("paints every piece Inkpurr moves with, in every chapter", () => {
@@ -92,9 +93,9 @@ describe("the bosses' redesign", () => {
   });
 
   it.each(["raid", "ascendant"] as const)(
-    "paints every piece Cragmuff A moves with, in every chapter (%s)",
+    "paints every piece Cragmuff moves with, in every chapter (%s)",
     (look) => {
-      const painted = new Set(CRAGMUFF_A.pieces(look).map((p) => p.name));
+      const painted = new Set(CRAGMUFF_CROWNED.pieces(look).map((p) => p.name));
       const missing = new Set<string>();
       for (const [name, move] of Object.entries(MOVES))
         for (const phase of [1, 2, 3] as const)
@@ -110,7 +111,7 @@ describe("the bosses' redesign", () => {
                 lavish: true,
               },
               pose = cragmuffPose(cue);
-            CRAGMUFF_A.build.temper?.settle(pose, cue);
+            CRAGMUFF_CROWNED.build.temper?.settle(pose, cue);
             for (const facing of FACINGS) {
               const { images, glows } = cragmuffPlacements(
                 pose,
@@ -119,7 +120,7 @@ describe("the bosses' redesign", () => {
                 1 + t,
                 false,
                 look,
-                CRAGMUFF_A.build,
+                CRAGMUFF_CROWNED.build,
               );
               for (const { piece } of [...images, ...glows])
                 if (!painted.has(piece) && !EMPTY.test(piece))
@@ -150,7 +151,7 @@ describe("Cragmuff's defeat", () => {
             i / 30,
             false,
             "raid",
-            CRAGMUFF_A.build,
+            CRAGMUFF_CROWNED.build,
           ).images.find((p) => p.key === "cored")?.alpha ?? 0
         );
       });
@@ -166,7 +167,7 @@ describe("Cragmuff's defeat", () => {
 });
 
 describe("Cragmuff's anger", () => {
-  const { temper } = CRAGMUFF_A.build;
+  const { temper } = CRAGMUFF_CROWNED.build;
   /** Everything placed at rest over a few seconds, seen from three-quarters. */
   const atRest = (phase: 1 | 2 | 3, asked: object = {}) =>
     Array.from({ length: 40 }, (_, i) => {
@@ -187,7 +188,7 @@ describe("Cragmuff's anger", () => {
         cue.time,
         cue.reduced,
         "raid",
-        CRAGMUFF_A.build,
+        CRAGMUFF_CROWNED.build,
       );
       return { pose, pieces: [...images, ...glows].map((p) => p.piece) };
     });
@@ -200,8 +201,6 @@ describe("Cragmuff's anger", () => {
     expect(faces(atRest(1))).toContain("idle");
     expect(faces(atRest(2))).toContain("annoyed");
     expect(faces(atRest(3))).toContain("fierce");
-    expect(drawn(atRest(1))).not.toContain("steam");
-    expect(drawn(atRest(2))).toContain("steam");
     expect(drawn(atRest(2))).not.toContain("ember");
     expect(drawn(atRest(3))).toContain("ember");
   });
@@ -212,8 +211,7 @@ describe("Cragmuff's anger", () => {
   ])("keeps the face but drops the moving extras (%s)", (_, asked) => {
     const frames = atRest(3, asked);
     expect(faces(frames)).toContain("fierce");
-    expect(drawn(frames)).toContain("over_1_3");
-    expect(drawn(frames)).not.toContain("steam");
+    expect(drawn(frames)).toContain("crown_1_3");
     expect(drawn(frames)).not.toContain("ember");
   });
 
@@ -397,7 +395,7 @@ describe("what leaves an angry boss", () => {
   it("fades in and out, never blinks", () => {
     const puff = {
       key: "puff",
-      piece: "steam",
+      piece: "ember",
       from: { x: 0, y: 0 },
       drift: { x: 30, y: 0 },
       size: [0.4, 1.2] as [number, number],

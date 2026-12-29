@@ -12,6 +12,7 @@ import { sleeves } from "./sleeves";
  * strap before him.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [159, 164.3] },
   dress: (view) => ({
     ...headwear(view),
     ...sleeves(view),

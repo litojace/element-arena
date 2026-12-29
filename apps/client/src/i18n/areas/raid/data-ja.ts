@@ -211,10 +211,11 @@ const lines: Lines<typeof raidData> = {
     "やわらかいリング3つをジャンプ。当たるたびに眠気がたまる。",
   "raid.attack.lullaby.tip":
     "広がるリングをジャンプするか、通り道から離れよう。眠気3つで寝ちゃう。仲間が叩けばダメージなしで起こしてくれる。",
-  "raid.attack.tail-splash": "鼻たたきつけ",
-  "raid.attack.tail-splash.summary": "広いレーンが鼻の届く範囲。外に出よう。",
+  "raid.attack.tail-splash": "ナイトキャップ叩き",
+  "raid.attack.tail-splash.summary":
+    "広いレーンがナイトキャップの届く範囲。外に出よう。",
   "raid.attack.tail-splash.tip":
-    "Snoozakuの夢の鼻が振り下ろされる前に、マークされたレーンから出よう。",
+    "Snoozakuの長いナイトキャップが振り下ろされる前に、マークされたレーンから出よう。",
   "raid.attack.dream-bubbles": "夢の泡",
   "raid.attack.dream-bubbles.summary":
     "ゆっくりの泡が追いかけてくる。割るか動き続けよう。",
@@ -280,34 +281,34 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "ルーンを間違えるか時間切れになると、チーム全体に爆発が広がる。新しいドリーマーに新しい順番が出るので、合図を聞こう。",
 
-  "raid.info.grumblecrag.epithet": "水晶角のヒツジ",
+  "raid.info.grumblecrag.epithet": "折れた柱の王さま",
   "raid.info.grumblecrag.signature": "突進を柱に誘導しよう",
   "raid.info.grumblecrag.blurb":
-    "苔むした石の毛をまとった、気難しくて頑固な山のヒツジ。くるりと巻いた角は光る琥珀の水晶。突進を柱にぶつけてフラフラにさせ、胸の水晶コアを叩こう。",
-  "raid.info.tidewyrm.epithet": "満ちる潮",
+    "気難しくて頑固なヒツジ。柱に激突して、折れたてっぺんが角の間にはさまったまま。本人いわく「王冠」。突進を柱にぶつけてフラフラにさせ、胸の水晶コアを叩こう。",
+  "raid.info.tidewyrm.epithet": "砂のお城の王さま",
   "raid.info.tidewyrm.signature": "島に座礁させよう",
   "raid.info.tidewyrm.blurb":
-    "額に真珠をつけた、潮の王を名乗るいたずら好きなウーパールーパー。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
+    "砂のお城を背負った、ドヤ顔のヤドカリ。潮の王を名乗るのに、塔はいつも波にかじられている。潜りを陸に誘導して、潮が満ちたら島を分け合い、仲間を泡から助け出そう。",
   "raid.info.gloomshade.epithet": "消灯の時間",
   "raid.info.gloomshade.signature": "影がある1体を見つけよう",
   "raid.info.gloomshade.blurb":
-    "三日月のしっぽを持つ、まるっこい猫耳の生きたインクの精。ランタンを灯し続けて、分身の中から本物を見つけ、呪いが忍び寄ったら散開しよう。",
-  "raid.info.somnara.epithet": "夢を食べるバク",
+    "インクつぼに住みついて、ふたを帽子がわりにかぶる、生きたインクの猫。ランタンを灯し続けて、分身の中から本物を見つけ、呪いが忍び寄ったら散開しよう。",
+  "raid.info.somnara.epithet": "居眠りしちゃったお月さま",
   "raid.info.somnara.signature": "ドリーマーだけに見えるルーンを踏もう",
   "raid.info.somnara.blurb":
-    "星柄のナイトキャップをかぶった、ぽっちゃり眠たげなバク。おやつは夢。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
-  "raid.info.prismatail.epithet": "プリズム殻のカタツムリ",
+    "お仕事中に寝落ちした、ぽっちゃり三日月。見守るはずの夢は、網の中にどっさり。夢が見えるのは1人だけ。チームでルーンを順番に踏んで起こそう。",
+  "raid.info.prismatail.epithet": "ミラーボールのカタツムリ",
   "raid.info.prismatail.signature": "陽の光を心臓までリレーしよう",
   "raid.info.prismatail.blurb":
-    "光を虹に分けるプリズム水晶のうず巻き殻を持つ、誇り高くてキラキラなカタツムリ。心臓はシールドの奥のうず巻きで光っている。陽の光をプレイヤーからプレイヤーへ渡して心臓に届け、シールドを砕こう。",
+    "殻がミラーボールの、誇り高くてキラキラなカタツムリ。まぶしすぎて、室内でもハートのサングラスが手放せない。心臓はシールドの奥、ミラーボールの上で光っている。陽の光をプレイヤーからプレイヤーへ渡して心臓に届け、シールドを砕こう。",
   "raid.info.emberwing.epithet": "空を引きずり下ろせ",
   "raid.info.emberwing.signature": "かがり火3つを同時に灯そう",
   "raid.info.emberwing.blurb":
-    "降りてくる気ゼロの、ドヤ顔なスカイランタンの精。3つのかがり火を同時に灯して空から引きずり下ろそう。",
+    "マシュマロを焼くのに夢中で、降りてくる気ゼロのドヤ顔な気球。3つのかがり火を同時に灯して空から引きずり下ろそう。",
   "raid.info.storm-twins.epithet": "FizzとCrackle",
   "raid.info.storm-twins.signature": "双子を一緒に倒そう",
   "raid.info.storm-twins.blurb":
-    "バチバチのリボンでつながった、ふわふわ浮かぶカミナリクラゲが2匹。反対の電荷でペアを組んで、片方がもう片方を復活させる前に2体とも倒そう。",
+    "はしゃぎ屋の傘と、ずぶ濡れでムスッとした傘、火花を散らす大親友。反対の電荷でペアを組んで、片方がもう片方を復活させる前に2体とも倒そう。",
 
   "raid.chapter.grumblecrag.1": "山を起こせ",
   "raid.chapter.grumblecrag.1.objective": "突進を柱へ誘導。スラムはジャンプ。",
@@ -325,7 +326,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1": "干潮",
   "raid.chapter.tidewyrm.1.objective": "潜りを島へ誘導。低い波はジャンプ。",
   "raid.chapter.tidewyrm.1.detail":
-    "波紋がついてきたら島に連れていって降りよう。Tidelotlが陸に浮上して座礁し、攻撃し放題になる。低い波はジャンプ、泡はすり抜けよう。",
+    "波紋がついてきたら島に連れていって降りよう。Crabalotが陸に浮上して座礁し、攻撃し放題になる。低い波はジャンプ、泡はすり抜けよう。",
   "raid.chapter.tidewyrm.2": "潮の変わり目",
   "raid.chapter.tidewyrm.2.objective":
     "島を分け合う。捕まった仲間を泡から出そう。",
@@ -396,7 +397,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "2本の体力ゲージを見る。リンクをジャンプ、連鎖は散開。",
   "raid.chapter.storm-twins.1.detail":
-    "FizzとCrackleは体力とスタン値が別々。ダメージを2体に分けよう。合計体力67%と33%で秘儀が開き、とどめはスーパーセルで解放される。リンクビームはジャンプ、ツインラッシュの2本のレーンからは出よう。",
+    "FizzとCrackleは体力とスタン値が別々。ダメージを2体に分けよう。合計体力67%と33%で次の章に進み、秘儀がパワーアップ。とどめはスーパーセルで解放される。リンクビームはジャンプ、ツインラッシュの2本のレーンからは出よう。",
   "raid.chapter.storm-twins.2": "嵐",
   "raid.chapter.storm-twins.2.objective":
     "反対の記号でペア。銅の柱を回る光線を追おう。",
@@ -436,7 +437,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "座礁させよう。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "リズムが速くなる。座礁が終わるとき、しっぽを2回振る。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
+    "リズムが速くなる。座礁が終わるとき、大きなハサミを2回振り回す。2回目の輪は広め。満潮から潜り、引き潮から波へ。",
   "raid.chapter.ascendant.gloomshade.1": "日食の庭",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜の帳の前に光の中へ。飛びかかりは全部よけよう。",
@@ -456,17 +457,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "夢の潮が来たら合図を聞こう。ツインドリームを分担。",
   "raid.chapter.ascendant.somnara.1.detail":
-    "夢の潮がデッキを満たす。起きているパッドは1つだけで、どれかわかるのはマークされた人だけ。その人が伝えて、全員そこへ走る。ツインドリームではドリーマー2人がそれぞれ半分のルーンを見るので、交互に伝えよう。鼻たたきつけが外れると、星があなたに降ってくる。",
+    "夢の潮がデッキを満たす。起きているパッドは1つだけで、どれかわかるのはマークされた人だけ。その人が伝えて、全員そこへ走る。ツインドリームではドリーマー2人がそれぞれ半分のルーンを見るので、交互に伝えよう。ナイトキャップ叩きが外れると、星があなたに降ってくる。",
   "raid.chapter.ascendant.somnara.2": "明晰の深み",
   "raid.chapter.ascendant.somnara.2.objective":
-    "速く、はっきり伝える。変化する鼻たたきつけに注意。",
+    "速く、はっきり伝える。変化するナイトキャップ叩きに注意。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "鼻たたきつけが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
+    "ナイトキャップ叩きが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.somnara.3": "覚醒の夢",
   "raid.chapter.ascendant.somnara.3.objective":
     "連続攻撃を生き延びる。合図を出し続けよう。",
   "raid.chapter.ascendant.somnara.3.detail":
-    "リズムが速くなる。いつもよける場所に星が落ち、止まって攻撃すると星を呼び寄せる。動き続けて、伝え続けて、星の心臓が目覚めたら叩こう。",
+    "リズムが速くなる。いつもよける場所に星が落ち、止まって攻撃すると星を呼び寄せる。動き続けて、伝え続けて、目を覚ましたら星のランプを叩こう。",
   "raid.chapter.ascendant.prismatail.1": "コロナの夜明け",
   "raid.chapter.ascendant.prismatail.1.objective":
     "太陽が動いたらリレーを組み直す。光を渡そう。",
@@ -482,7 +483,7 @@ const lines: Lines<typeof raidData> = {
     "2本のルート、動く太陽。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.prismatail.3.detail":
     "リズムが速くなる。いつもよける場所で光輪が閉じ、止まって攻撃するとランスが飛んでくる。日食で天窓が両方動くので、手分けして3秒以内に2本とも組み直そう。",
-  "raid.chapter.ascendant.emberwing.1": "昇るランタン",
+  "raid.chapter.ascendant.emberwing.1": "昇る気球",
   "raid.chapter.ascendant.emberwing.1.objective":
     "風が来たら炎を守る。結ばれた芯は一緒に灯そう。",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -492,7 +493,7 @@ const lines: Lines<typeof raidData> = {
     "火の番はその場をキープ。途中で変わる急降下に注意。",
   "raid.chapter.ascendant.emberwing.2.detail":
     "急降下が途中で消し風に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。芯に火をつけると、Lumiwickが新しい炎の1つに吹きかける。火の番は耐えて。耐えた火の番には火の粉が降る。復活のためにかがんだ人を狙ってくる。",
-  "raid.chapter.ascendant.emberwing.3": "覚醒のランタン",
+  "raid.chapter.ascendant.emberwing.3": "覚醒の気球",
   "raid.chapter.ascendant.emberwing.3.objective":
     "3本の芯、ひと呼吸。連続攻撃を生き延びよう。",
   "raid.chapter.ascendant.emberwing.3.detail":
@@ -531,7 +532,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.pangrove":
     "地中にいる間（トンネル）、岩の連射は頭上を通り過ぎる。",
   "raid.perk.tidewyrm.voltkit":
-    "座礁したTidelotlへの攻撃でスタン値が多めにたまる。",
+    "座礁したCrabalotへの攻撃でスタン値が多めにたまる。",
   "raid.perk.tidewyrm.cindrake":
     "バブルプリズンのそばに着地すると一発で割れる。",
   "raid.perk.tidewyrm.tidefin":
@@ -543,11 +544,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "爆発の着弾点の泡を全部割る。バブルプリズンも。",
   "raid.perk.tidewyrm.glacelle":
-    "座礁したTidelotlの上で咲かせると、その場で2秒長く凍らせる。",
+    "座礁したCrabalotの上で咲かせると、その場で2秒長く凍らせる。",
   "raid.perk.tidewyrm.pangrove":
-    "座礁したTidelotlに食らいつくとスタン値が多めにたまる。",
+    "座礁したCrabalotに食らいつくとスタン値が多めにたまる。",
   "raid.perk.tidewyrm.mossloth":
-    "座礁したTidelotlのそばで芽ばえが弾けると、座礁が1秒長引く。",
+    "座礁したCrabalotのそばで芽ばえが弾けると、座礁が1秒長引く。",
   "raid.perk.gloomshade.voltkit":
     "避雷針のまわりの地面を照らして、本物の影を見せる。",
   "raid.perk.gloomshade.lumoth":
@@ -635,7 +636,7 @@ const lines: Lines<typeof raidData> = {
     "もこもこの雷雲の上に立つ。金と青のいなずまがゆっくり回る",
   "raid.reward.twin-spark": "ツインスパーク",
   "raid.reward.twin-spark.description":
-    "小さなカミナリクラゲ2匹が火花のシャワーの中で出会う",
+    "傘の先と先がふれて、火花がバチバチ飛び散る",
   "raid.reward.twin-spark.goal": "偉業：双子を2秒以内に続けて倒す",
   "raid.reward.flashpoint": "引火点",
   "raid.reward.lone-conductor": "孤高のコンダクター",
@@ -672,7 +673,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "虹色クリスタルのフレーム",
   "raid.reward.halo-aura": "ヘイローオーラ",
   "raid.reward.halo-aura.description":
-    "水晶の殻のちびカタツムリが足元をぐるり。通ったあとは虹",
+    "ミラーボールの殻のちびカタツムリが足元をぐるり。通ったあとは虹",
   "raid.reward.rainbow-fan": "レインボーファン",
   "raid.reward.rainbow-fan.description":
     "虹色クリスタルのかけらの扇が背中に咲く",
@@ -718,15 +719,15 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "真珠付きのサンゴのフレーム",
   "raid.reward.tidal-aura": "タイダルオーラ",
   "raid.reward.tidal-aura.description":
-    "泡が支える輪っかの小川を、赤ちゃんウーパールーパー2匹がすいすい",
+    "泡が支える輪っかの小川を、砂のお城を背負った赤ちゃんガニ2匹がすいすい",
   "raid.reward.splashdown": "スプラッシュダウン",
   "raid.reward.splashdown.description":
     "背中で波が立ち上がり、しぶきとなって砕ける",
-  "raid.reward.splashdown.goal": "偉業：1回の挑戦でTidelotlを4回座礁させる",
+  "raid.reward.splashdown.goal": "偉業：1回の挑戦でCrabalotを4回座礁させる",
   "raid.reward.flash-flood": "鉄砲水",
   "raid.reward.lone-current": "孤高の潮流",
   "raid.reward.shipwright": "船大工",
-  "raid.reward.shipwright.goal": "Tidelotlを30回座礁させる（勝ち負け問わず）",
+  "raid.reward.shipwright.goal": "Crabalotを30回座礁させる（勝ち負け問わず）",
   "raid.reward.lightbringer": "光をもたらす者",
   "raid.reward.dusk-colors": "黄昏を歩く者",
   "raid.reward.moonlit-skin": "月下の旅人",
@@ -763,7 +764,7 @@ const lines: Lines<typeof raidData> = {
     "キミ専用のふかふか星クッション。先客は眠るひつじ3匹",
   "raid.reward.sweet-dreams": "いい夢見てね",
   "raid.reward.sweet-dreams.description":
-    "小さな夢のバクが、後ろで星の雲に乗ってすやすや",
+    "ねむねむな小さいお月さまが、後ろで星の雲に乗ってすやすや",
   "raid.reward.sweet-dreams.goal":
     "偉業：夢を解いて、ルーンミスも時間切れもなしでクリア",
   "raid.reward.daydream-dash": "白昼夢ダッシュ",

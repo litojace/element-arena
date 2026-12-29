@@ -9,6 +9,12 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryStage } from "../../packages/shared/src/story/types";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 import { ANSWERED_MECHANICS } from "../../packages/shared/src/story/goal-fit";
+import { STORY_ESCORTS } from "../../packages/shared/src/story/escort";
+import {
+  FRIENDSHIP_REWARDS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
+import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { setLocale, t } from "../../apps/client/src/i18n";
@@ -75,6 +81,9 @@ const EVERY_GOAL: StarGoal[] = [
   { kind: "keeper-feat" },
   { kind: "first-try" },
   { kind: "escort-above", health: 0.5 },
+  { kind: "no-note-missed" },
+  { kind: "lands-under", seconds: 45 },
+  { kind: "bump-back", seconds: 0.5 },
 ] as StarGoal[];
 
 /** A stage to say a goal of: a Keeper whose captain borrows, so any goal fits. */
@@ -270,15 +279,21 @@ describe("the server's result", () => {
 describe("the end of a stage", () => {
   // The screen keeps a line's last two words together (words-markup.ts).
   const plain = (text: string) => text.replaceAll("\u00a0", " ");
-  const drawn = async (result?: unknown, won = true) => {
+  const drawn = async (
+    result?: unknown,
+    won = true,
+    raid?: object,
+    stageId = "c1-t2",
+  ) => {
     const { storyEnd } =
         await import("../../apps/client/src/results/end/story-end"),
       { wordsMarkup } =
         await import("../../apps/client/src/results/screen/words-markup"),
       state = {
-        ...ROOM({ stageId: "c1-t2", encore: false }),
+        ...ROOM({ stageId, encore: false }),
         winner: won ? "me" : "p2",
         players: [ME, { id: "p2", team: 1 }],
+        ...(raid ? { raid } : {}),
       } as unknown as Snapshot,
       view = storyEnd({ state, myId: "me", result: result as never }),
       html = plain(wordsMarkup(view));
@@ -387,6 +402,71 @@ describe("the end of a stage", () => {
     expect(html).toContain(plain(esc(t("story.result.lostNote"))));
     expect(count(/class="story-star-won"/g)).toBe(0);
     expect(count(/rx-reward |rx-chest/g)).toBe(0);
+  });
+
+  it("after a loss with somebody to look after: a friend's words, not the note", async () => {
+    const lost = {
+      stageId: "c1-t2",
+      encore: false,
+      status: "lost",
+      stars: 0,
+      seconds: 40,
+    };
+    const ended = async (message: string) =>
+      (await drawn(lost, false, { message, elapsed: 40 })).view.note?.text;
+    expect(await ended(STORY_ESCORTS.fawnfare.lost!)).toBe(
+      STORY_ESCORTS.fawnfare.lost,
+    );
+    // Any other line the fight ended on isn't one.
+    expect(await ended(STORY_LINES.finaleDraw)).toBe(
+      t("story.result.lostNote"),
+    );
+  });
+
+  it("ends First Tussle on its own line: nobody won it", async () => {
+    const title = async (stageId: string, message: string) =>
+      (await drawn({ ...SAVED, stageId }, true, { message }, stageId)).view
+        .title;
+    expect(await title("finale-t5", STORY_LINES.finaleDraw)).toBe(
+      t("story.line.finaleDraw"),
+    );
+    // The Octave has no line of its own; a bark in a fight is no ending.
+    expect(await title("finale-t4", "")).toBe(t("story.result.cleared"));
+    expect(await title("finale-t3", STORY_LINES.finaleHid)).toBe(
+      t("story.result.cleared"),
+    );
+  });
+
+  it("shows the Keeper's note a first clear gave and the friendships raised", async () => {
+    const { html, count, view } = await drawn(
+      {
+        ...paid(
+          payoutOf("stage:c1-t8", {}),
+          payoutOf(friendRef("wombolder", 3), FRIENDSHIP_REWARDS[3]),
+        ),
+        stageId: "c1-t8",
+      },
+      true,
+      undefined,
+      "c1-t8",
+    );
+    expect(count(/class="note-prize"/g)).toBe(1);
+    expect(count(/class="friend-row"/g)).toBe(1);
+    expect(html).toContain("Wombolder");
+    // Its shards stand in its row, not in the first clear's.
+    expect(view.rewards).toEqual([]);
+    // Short of room: its name beside the stars, its words in Details.
+    const { WHOLE, wordsMarkup } =
+        await import("../../apps/client/src/results/screen/words-markup"),
+      { detailsMarkup } =
+        await import("../../apps/client/src/results/screen/details-markup"),
+      moved = { ...WHOLE, goals: true, keeperNote: true },
+      front = wordsMarkup(view, moved);
+    expect(front).toMatch(/class="rx-under".*class="note-chip"/);
+    expect(front).not.toContain("note-prize");
+    expect(detailsMarkup(view, moved)).toContain('class="note-prize"');
+    // Won before, or with no Keeper: no note.
+    expect((await drawn(SAVED)).count(/note-prize/g)).toBe(0);
   });
 
   it("a win goes on along the road; a loss is tried again or left", async () => {

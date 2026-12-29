@@ -1,0 +1,127 @@
+{
+  "_": "The YouTube plan (docs/youtube.md). scripts/youtube/publish.mjs uploads an entry only when the owner approved it here, in their own words, and answered whether it is made for kids. An entry without them is a draft, which the script refuses.",
+  "channel": {
+    "id": "UCliQZEWE5sBX-fNPJeaz5lA",
+    "handle": "@tussletails"
+  },
+  "mediaDir": "apps/site/social",
+  "release2_0": null,
+  "madeForKidsAnswer": {
+    "value": false,
+    "question": "Video game đăng lên YouTube có dành cho trẻ em không?",
+    "words": "KHÔNG CHO DÊZ",
+    "at": "2026-12-26T20:30:00-08:00",
+    "note": "The owner, through the lead session, for the game's videos in general. Each entry still writes its own madeForKids, and it is shown when a video's approval is asked for, so the owner can say otherwise for one film."
+  },
+  "videos": [
+    {
+      "id": "31-update-reel",
+      "file": "31-update-reel.mp4",
+      "title": "Version 1.1 just hopped onto the App Store 🎁🐾 | TussleTails",
+      "description": "Win a round and end up in a snow globe. Or go full supernova. Your call.\n\n🎬 Over 50 entrances and victory finales are now little scenes of their own\n🍩 27 auras redrawn. Yes, one is a giant doughnut\n🔊 New sounds all over: skills, hits, raid bosses, even a button tap\n🎵 A fresh Lobby song, plus a second song for PvP (it's the one in this video)\n\nAll looks, no extra power. Update on your iPhone or iPad: https://tussletails.com\n\nWhich finale would you flex with? 👇\n\n#TussleTails #indiegame #mobilegame #gameart #iosgames",
+      "tags": ["TussleTails", "indie game", "mobile game", "game art"],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "madeForKids": false,
+      "test": true,
+      "shows2_0": false,
+      "videoId": "7j8kbjz5cw0",
+      "approved": {
+        "words": "Cho đăng thử Reel 1.1 riêng tư",
+        "at": "2026-12-26T20:33:00-08:00",
+        "for": "private"
+      }
+    },
+    {
+      "id": "27-teams-reel",
+      "file": "27-teams-reel.mp4",
+      "title": "2v2 on Sandstorm Canyon: which side are you on? 🌵 TussleTails #shorts",
+      "description": "Two duos, one canyon.\n\nBlue: Wombolder, a wombat charger with a boulder of a rump, and Astrabun, a moon rabbit who hops through space. Red: Shadopus, a midnight octopus that vanishes in its own ink, and Mossloth, a sloth who slows time itself.\n\nFirst team to 3 rounds, and Blue gets to 2–1, one round from the win. Watch to the end. It's not over till it's over. 🦥\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev",
+      "tags": ["TussleTails", "indie game", "mobile game", "2v2", "pvp"],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2026-12-27T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "approved": {
+        "words": "có còn reel nào bữa giờ đăng mà chưa đăng trên youtube thì đăng luôn nha",
+        "at": "2026-12-27T02:08:00-08:00",
+        "for": "scheduled"
+      },
+      "videoId": "O3ySogDiQ84"
+    },
+    {
+      "id": "26-ffa-reel",
+      "file": "26-ffa-reel.mp4",
+      "title": "Free-for-all on Lily Marsh: who'd you bet on? 🐢 TussleTails #shorts",
+      "description": "Four fighters, last one standing takes the round, first to 3.\n\nCindrake and Shadopus split the first four rounds, and Terradon hasn't won one yet. Terradon is a sleepy boulder tortoise, a defensive tank that ricochets off walls in its shell, shakes the court and wakes up as a walking mountain.\n\nWatch to the end. Slow and steady? 👀\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev",
+      "tags": [
+        "TussleTails",
+        "indie game",
+        "mobile game",
+        "free-for-all",
+        "pvp"
+      ],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2026-12-28T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "approved": {
+        "words": "có còn reel nào bữa giờ đăng mà chưa đăng trên youtube thì đăng luôn nha",
+        "at": "2026-12-27T02:08:00-08:00",
+        "for": "scheduled"
+      },
+      "videoId": "XXv8uoG3g_A"
+    },
+    {
+      "id": "33-pets-reel",
+      "file": "33-pets-reel.mp4",
+      "title": "Your pet copies you. Mostly. 🐾 TussleTails #shorts",
+      "description": "Five tiny moments in the Plaza: a Quillpup that can't brake, a Shellkin vs one very loud duck, a Sproutling photobomb, a dance-off that goes dizzy, and a bounce pad.\n\nPets follow your champion around the Plaza. Tap yours for a trick, or dance and it dances with you. Three kinds to meet: Sproutling, Quillpup and Shellkin.\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #indiegame #mobilegame #cozygames #gameart",
+      "tags": [
+        "TussleTails",
+        "indie game",
+        "mobile game",
+        "cozy games",
+        "game pets"
+      ],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2026-12-30T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "approved": {
+        "words": "Đăng cả YouTube luôn",
+        "at": "2026-12-27T02:05:00-08:00",
+        "for": "scheduled",
+        "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
+      }
+    },
+    {
+      "id": "34-new-year-reel",
+      "file": "34-new-year-reel.mp4",
+      "title": "Happy New Year from the Plaza! 🎆 TussleTails #shorts",
+      "description": "Auralynx holds the sparkler, Cindrake lights the fuse, Lumoth chases the rocket, and Mystowl, Tidefin and Coilemur cheer it on. Thanks for every tussle this year, see you in the arena! 🐾\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #HappyNewYear #NewYear #indiegame #mobilegame",
+      "tags": [
+        "TussleTails",
+        "indie game",
+        "mobile game",
+        "Happy New Year",
+        "game art"
+      ],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2026-12-31T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "notThese": ["EowBNClaZdo", "yCQnlhw2bgg", "7j8kbjz5cw0"],
+      "approved": {
+        "words": "Đăng cả YouTube luôn",
+        "at": "2026-12-27T02:05:00-08:00",
+        "for": "scheduled",
+        "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
+      }
+    }
+  ]
+}

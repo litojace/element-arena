@@ -126,7 +126,7 @@ export const resultsProblems = (page: Page, at: ResultsAt) =>
     if (root.scrollWidth > innerWidth || root.scrollHeight > innerHeight + 1)
       out.push("the screen scrolls");
     const pieces = all(
-      ".rx-mode, .rx-head h2, .rx-line, .rx-goals > li:not(.story-stars-glow), .rx-moments li, .rx-reward, .rx-items, .rx-chest, .rx-status, .rx-note, .rx-foot button",
+      ".rx-mode, .rx-head h2, .rx-line, .rx-goals > li:not(.story-stars-glow), .rx-moments li, .rx-reward, .rx-items, .note-prize, .note-chip, .friend-row, .rx-chest, .rx-words:not(.is-saved-quiet) .rx-status, .rx-status:not(.is-saved), .rx-note, .rx-foot button",
     );
     for (const piece of pieces) {
       within(piece, safe, "the safe area");

@@ -46,6 +46,7 @@ const shirt = (k: Kit, dir: RedesignView) =>
  * a tricorn. Its blade stays on its back.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 3.4, level: true },
   dress: ({ dir }) => ({
     body: { over: (k) => shirt(k, dir) },
     flame: { keep: "", over: (k) => tricorn(k, dir) },

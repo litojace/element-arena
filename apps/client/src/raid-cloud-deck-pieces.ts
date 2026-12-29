@@ -3,8 +3,9 @@
  * into one atlas): gilded rune stones with lapis basins and enamel runes, the
  * light they throw, the correct-step ring and the wrong step's cracks, the
  * Nightmare's shockwave, the Quiet Zone's moonlit pool and the song's hush,
- * music notes, dream bubbles, dream trails, and the overhead markers (the
- * Dreamer's plaque, the rune-call tile, drowsy pips and the sleep Z).
+ * music notes, dream bubbles and dream trails. The overhead markers (the
+ * Dreamer's plaque, the rune-call tile, drowsy pips and the sleep Z) are
+ * drawn here too, for battle/head-marks/: they stand over the name plates.
  *
  * Pure Canvas 2D: each drawer takes (ctx, k), with ctx already scaled to
  * world units around the piece's centre (k = texels per unit). Gameplay edges
@@ -750,7 +751,7 @@ function mist(ctx: Ctx) {
 
 // ======== Over-head markers ========
 /** Drowsy pip: a lit moon-pearl, or an empty dark socket. */
-const pip = (lit: boolean) => (ctx: Ctx) => {
+export const pip = (lit: boolean) => (ctx: Ctx) => {
   ctx.fillStyle = "rgba(10,8,30,0.6)";
   disc(ctx, 0.4, 0.8, 6.6);
   ctx.fill();
@@ -781,7 +782,7 @@ const pip = (lit: boolean) => (ctx: Ctx) => {
   }
 };
 /** Sleep "Z" as a little cloud letter: ivory, outlined in deep violet. */
-const sleepZ = (s: number) => (ctx: Ctx) => {
+export const sleepZ = (s: number) => (ctx: Ctx) => {
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   const path = () => {
@@ -807,7 +808,7 @@ const sleepZ = (s: number) => (ctx: Ctx) => {
   ctx.stroke();
 };
 /** Night-glass plaque body with a gilt edge. */
-function plaqueBody(ctx: Ctx, w: number, h: number, r: number) {
+export function plaqueBody(ctx: Ctx, w: number, h: number, r: number) {
   ctx.fillStyle = "rgba(6,6,24,0.45)";
   ctx.beginPath();
   ctx.roundRect(-w / 2 + 1, -h / 2 + 2.5, w, h, r);
@@ -840,25 +841,11 @@ function plaqueBody(ctx: Ctx, w: number, h: number, r: number) {
   ctx.roundRect(-w / 2, -h / 2, w, h, r);
   ctx.stroke();
 }
-/** One slice of the Dreamer's panel: left cap, stretchable middle, right cap. */
-const plaqueSlice = (part: "L" | "M" | "R") => (ctx: Ctx) => {
-  const W = 60,
-    H = 40;
-  ctx.save();
-  ctx.beginPath();
-  if (part === "L") {
-    ctx.rect(-8, -26, 16, 52);
-    ctx.translate(-8 + W / 2, 0);
-  } else if (part === "R") {
-    ctx.rect(-8, -26, 16, 52);
-    ctx.translate(8 - W / 2, 0);
-  } else ctx.rect(-2, -26, 4, 52);
-  ctx.clip();
-  plaqueBody(ctx, W, H, 10);
-  ctx.restore();
-};
+/** How far apart its runes sit. */
+export const PLAQUE_STEP = 34;
+export const plaqueWidth = (runes: number) => runes * PLAQUE_STEP + 16;
 /** The rune-call speech tile (44 x 42), with a small tail toward the caller. */
-function callTile(ctx: Ctx) {
+export function callTile(ctx: Ctx) {
   ctx.save();
   ctx.translate(-22, 21);
   ctx.fillStyle = "#151b3d";
@@ -875,7 +862,7 @@ function callTile(ctx: Ctx) {
   plaqueBody(ctx, 44, 42, 10);
 }
 /** A small enamel rune coin for the panels. */
-const runeCoin = (rune: DreamRune, s: number) => (ctx: Ctx) => {
+export const runeCoin = (rune: DreamRune, s: number) => (ctx: Ctx) => {
   ctx.fillStyle = radial(ctx, 0, 0, 0, s * 1.15, [
     [0, rgba(RUNE[rune], 0.28)],
     [1, rgba(RUNE[rune], 0)],
@@ -899,7 +886,7 @@ const runeCoin = (rune: DreamRune, s: number) => (ctx: Ctx) => {
  * A rune this raider can't see (Ascendant Snoozaku: the other Dreamer's
  * step, or a dream that has faded): a hollow coin with a question mark.
  */
-function hiddenCoin(ctx: Ctx) {
+export function hiddenCoin(ctx: Ctx) {
   ctx.lineWidth = 2.4;
   ctx.strokeStyle = "rgba(196,180,240,0.85)";
   ctx.fillStyle = "rgba(20,12,44,0.75)";
@@ -913,7 +900,7 @@ function hiddenCoin(ctx: Ctx) {
   ctx.fillText("?", 0, 1);
 }
 /** The backwards arrow: gold, a head and a stretchable shaft. */
-function arrowHead(ctx: Ctx) {
+export function arrowHead(ctx: Ctx) {
   ctx.fillStyle = "rgba(20,10,40,0.6)";
   ctx.beginPath();
   ctx.moveTo(-6, 1);
@@ -932,7 +919,7 @@ function arrowHead(ctx: Ctx) {
   ctx.closePath();
   ctx.fill();
 }
-function arrowShaft(ctx: Ctx) {
+export function arrowShaft(ctx: Ctx) {
   ctx.fillStyle = "rgba(20,10,40,0.6)";
   ctx.fillRect(-2, -0.6, 4, 4);
   const g = ctx.createLinearGradient(0, -1.8, 0, 1.8);
@@ -1023,8 +1010,6 @@ export function cloudDeckPieces(quiet: number): MapPiece[] {
     add(`edgeHot-${r}`, 134, 134, padEdge(r, 4));
     add(`rim-${r}`, 150, 150, rimGlow(RUNE[r], PR, 13), 0.5);
     add(`orbit-${r}`, 20, 20, orbitStar(RUNE[r]));
-    add(`coinS-${r}`, 34, 34, runeCoin(r, 13));
-    add(`coinT-${r}`, 30, 30, runeCoin(r, 11));
   });
   add("basin-mint", 100, 100, padBasinGlow(MINT), 0.5);
   add("basin-rose", 100, 100, padBasinGlow(ROSE), 0.5);
@@ -1050,17 +1035,6 @@ export function cloudDeckPieces(quiet: number): MapPiece[] {
   add("bubbleStar", 26, 26, bubbleStar);
   add("bubbleShadow", 48, 22, bubbleShadow, 0.5);
   add("mist", 96, 96, mist);
-  add("pipOn", 16, 16, pip(true));
-  add("pipOff", 16, 16, pip(false));
-  add("zBig", 28, 28, sleepZ(1));
-  add("zSmall", 18, 18, sleepZ(0.55));
-  add("plaqueL", 16, 52, plaqueSlice("L"));
-  add("plaqueM", 4, 52, plaqueSlice("M"));
-  add("plaqueR", 16, 52, plaqueSlice("R"));
-  add("callTile", 54, 56, callTile);
-  add("coinT-hidden", 30, 30, hiddenCoin);
-  add("arrowHead", 16, 16, arrowHead);
-  add("arrowShaft", 4, 8, arrowShaft);
   add("gemGlow", 20, 20, spark("#e9dcff", 9));
   return P;
 }

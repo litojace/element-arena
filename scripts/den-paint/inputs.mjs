@@ -24,8 +24,12 @@ export function inputFiles() {
     "paint-kit.ts",
     "paint-build.ts",
     "scenery.ts",
+    // The game's swell, which the Beach Hut's sea wears.
+    "../water/waves.ts",
     ...inDir("dens"),
     ...inDir("paint"),
+    ...inDir("tree-roof"),
+    ...inDir("ceilings"),
   ].sort();
 }
 

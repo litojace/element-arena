@@ -64,6 +64,7 @@ import type { SceneOut } from "../skins/own-scene";
 import {
   drawPlazaMoment,
   heldShed,
+  ownSceneSeen,
   stillPieceOver,
   type MomentSide,
   type PlazaMoment,
@@ -426,6 +427,18 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   }
   // The view drawn, not the step's heading (plaza-view.ts).
   const angle = plazaFxAngle(b.shown ?? b.view ?? "down", shownFace(b));
+  if (o.reduced)
+    stepHeldMoment(
+      b,
+      o,
+      s,
+      { x, y: floor, sc },
+      {
+        standing: standing(b) / sc,
+        headX: (head.x - x) / sc,
+        angle,
+      },
+    );
   const drawSkin = (
     art: SkinArt,
     now: number,
@@ -462,6 +475,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         ultimate: false,
         ambient: extras,
         held: !!o.reduced,
+        stillScene: s.moment && ownSceneSeen(s.moment),
         mount: (_part: CreaturePart, ax: number, ay: number) =>
           artPoint(b, ax, ay),
         // The view the Plaza draws (plaza-view.ts): marks on the art sit
@@ -515,20 +529,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     );
   }
   s.halo = recorded(s.haloBack) || recorded(s.haloFront);
-  if (o.reduced) {
-    stepHeldMoment(
-      b,
-      o,
-      s,
-      { x, y: floor, sc },
-      {
-        standing: standing(b) / sc,
-        headX: (head.x - x) / sc,
-        angle,
-      },
-    );
-    heldMomentSide(g, o, s, "behindHalo");
-  }
+  if (o.reduced) heldMomentSide(g, o, s, "behindHalo");
   // Its far side and soft light, behind the fighter as the rest of `back`.
   plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
   if (o.reduced) {
@@ -563,19 +564,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   // Plaza's frame rate (a CPU-drawn canvas, 20 Nov 2026), so only you and
   // the nearest few play it; the rest keep their skin's celebration.
   if (s.cheerAt != null && b.victory && s.cheerOut === "worn")
-    drawCollectionVictory(
-      s.front,
-      s.back,
-      emit,
-      luck,
-      b.victory,
-      x,
-      floor,
-      sc,
-      t,
-      dt,
-      celebrating,
-    );
+    drawCollectionVictory(s.back, b.victory, x, floor, sc, t);
   for (const p of s.particles) stepParticle(p, dt);
   for (let i = s.particles.length - 1; i >= 0; i--)
     if (s.particles[i].age >= s.particles[i].life) s.particles.splice(i, 1);

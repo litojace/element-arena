@@ -12,10 +12,19 @@ import { sameRaid } from "./even";
 export interface Beat {
   /** Seconds in. */
   at: number;
-  /** The boss starts this attack, at the second raider. */
+  /** The boss starts this attack, at the second raider unless told which (0, 1). */
   attack?: RaidAttack;
+  raider?: number;
   /** The boss's health from here on, as a share of its full bar. */
   health?: number;
+  /** Its weak point stands open for this many seconds. */
+  exposed?: number;
+  /** The second raider, the one it goes for, walks there. */
+  walks?: [number, number];
+  /** The Storm Twins': the second falls, and gets up after this many seconds. */
+  falls?: number;
+  /** The Storm Twins': both are caught out, for this many seconds. */
+  opens?: number;
 }
 export interface Scene {
   boss: RaidBossId;
@@ -41,6 +50,8 @@ export interface Scene {
   partner?: [number, number];
   /** With `copies`: it drifts there and back between these seconds. */
   drifts?: { to: [number, number]; leaves: number; returns: number };
+  /** It faces the first raider all through (for attacks its heading doesn't aim). */
+  watches?: boolean;
   /** Inkpurr's: these all through, and it stands where it's told too. */
   copies?: [number, number][];
   /** The phone it is filmed on, if not the usual one. */
@@ -49,6 +60,8 @@ export interface Scene {
   near?: { x: number; y: number; width: number; height: number };
 }
 
+/** Units a second a raider walks at. */
+const WALK = 290;
 /** Units a second it drifts at. */
 const DRIFT = 110;
 function drifted({ from, drifts }: Scene, seconds: number): [number, number] {
@@ -80,16 +93,40 @@ export function playRaid(scene: Scene) {
   [boss.x, boss.y] = scene.from;
   const left = [...scene.beats].sort((a, b) => a.at - b.at);
   const attacks = left.some(({ attack }) => attack);
+  /** Where its raiders stand, and where the second is walking to. */
+  const stand = scene.raiders.map(([x, y]) => ({ x, y }));
+  let goal: [number, number] | undefined;
+  const walk = (elapsed: number) => {
+    if (!goal) return;
+    const [x, y] = goal,
+      at = stand[1],
+      left = Math.hypot(x - at.x, y - at.y),
+      part = left ? Math.min(1, (WALK * elapsed) / left) : 1;
+    at.x += (x - at.x) * part;
+    at.y += (y - at.y) * part;
+  };
   let health = scene.health,
     seconds = -Infinity;
   /** Sets the bar: the Storm Twins' is one half each. */
   const setHealth = (share: number) => {
     const bodies = arena.players.filter((p: any) => p.raidBoss);
     for (const body of bodies)
-      body.hp = (arena.raid.maxHp / bodies.length) * share;
+      if (!arena.raid.twins?.some((t: any) => t.id === body.id && t.reviveAt))
+        body.hp = (arena.raid.maxHp / bodies.length) * share;
+  };
+  /** The other twin is down until then: the arena revives it. */
+  const fell = (forSeconds: number) => {
+    other.hp = 0;
+    const twin = arena.raid.twins.find((t: any) => t.id === other.id);
+    twin.fallenAt = arena.time;
+    twin.reviveAt = arena.time + forSeconds;
   };
   /** Where the script has them, wherever their own drifting took them. */
   const holdBodies = () => {
+    if (scene.watches) {
+      const [x, y] = scene.raiders[0];
+      boss.angle = Math.atan2(y - boss.y, x - boss.x);
+    }
     if (scene.stays && (scene.stays === true || seconds < scene.stays)) {
       const [x, y] = scene.raiders[0];
       for (const [body, at] of [
@@ -111,16 +148,32 @@ export function playRaid(scene: Scene) {
       arena.nextAttack = arena.time + 1e6;
       arena.started = true;
       if (health > 0) setHealth(health);
+      // It looks at who it goes for, as in a raid (raid-boss-facing.ts).
+      arena.lastTargetId ??= arena.heroes()[0]?.id;
       holdBodies();
       if (scene.awake) arena.raid.dream = undefined;
       arena.heroes().forEach((hero: any, i: number) => {
-        [hero.x, hero.y] = scene.raiders[i];
+        ({ x: hero.x, y: hero.y } = stand[i]);
         hero.hp = hero.maxHp ?? 100;
       });
       while (left[0]?.at <= seconds) {
-        const { attack, health: next } = left.shift()!;
+        const {
+          attack,
+          raider = 1,
+          health: next,
+          exposed,
+          falls,
+          opens,
+          walks,
+        } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
-        if (attack) arena.startAttack(attack, arena.heroes()[1]);
+        if (exposed) arena.raid.exposedUntil = arena.time + exposed;
+        if (walks) goal = walks;
+        if (falls) fell(falls);
+        if (opens)
+          for (const twin of arena.raid.twins)
+            twin.exposedUntil = arena.time + opens;
+        if (attack) arena.startAttack(attack, arena.heroes()[raider]);
       }
     }
     arena.tick();
@@ -132,6 +185,7 @@ export function playRaid(scene: Scene) {
     /** Before the clip: the arena runs, nothing happens. */
     settle: tick,
     step(at: number) {
+      if (Number.isFinite(seconds)) walk(at - seconds);
       seconds = at;
       tick();
     },

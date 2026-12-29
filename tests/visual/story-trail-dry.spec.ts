@@ -10,7 +10,7 @@ import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
 
 // Every stop needs road under it in its trail's painting. Chapter 2's
 // causeway once ended at the Keeper, and the comic after it hung over open
-// water (23 Dec).
+// water (23 Dec); chapter 3's cobbles ended there too, three comics early.
 
 /** Whether a patch's mean colour is the chapter's road, not its ground. */
 const ROADS: Record<
@@ -19,13 +19,19 @@ const ROADS: Record<
 > = {
   // Planks and stone are warm; the tide is blue.
   c2: (red, _green, blue) => red >= blue,
+  // Boards and cobbles are violet by moonlight; the lawn is green.
+  c3: (red, green) => red > green,
+  // Pale flagstones, or the bridges' dark planks; turf is green, cloud peach
+  // or a deeper violet.
+  c4: (red, green, blue) =>
+    red > green && (red - green < 20 || (red < 165 && blue < red)),
 };
 
 for (const [id, isRoad] of Object.entries(ROADS))
   test(`${id}'s stops all stand on the road`, async ({ page }) => {
     const chapter = STORY_CHAPTERS.find((c) => c.id === id)!;
     const [state] = freshStoryState([chapter]).chapters;
-    const layout = wayLayout(trailStops(chapter, state, new Set()));
+    const layout = wayLayout(trailStops(chapter, state, new Set()), chapter.id);
     expect(layout.spots.length).toBeGreaterThan(layout.keeper + 1);
     const picture = readFileSync(
       fileURLToPath(

@@ -12,7 +12,13 @@
  *
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
  * claude/story-design, "The region" and "Main quests"); chapter 2's are
- * Pearlwater Shallows' (docs/story/chapter-2.md there).
+ * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
+ * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
+ * (docs/story/chapter-4.md), chapter 5's Prism Promenade's
+ * (docs/story/chapter-5.md), chapter 6's Candlewax Peaks'
+ * (docs/story/chapter-6.md), chapter 7's Coilworks'
+ * (docs/story/chapter-7.md there), and the finale's the hall under the
+ * Coliseum (docs/story/finale.md there).
  */
 
 /** A place a stop can sit in. */
@@ -54,7 +60,109 @@ export type TrailSceneId =
   /** The frozen pool, the causeway's first ruins. */
   | "frostPool"
   /** The Keeper's lair: Tidelotl's idol on its steps, at the Lagoon. */
-  | "idolSteps";
+  | "idolSteps"
+  /** The jetty Tidefin's boat lands at. */
+  | "jetty"
+  /** The first roofs over the quay (Duskveil). */
+  | "quayRoofs"
+  /** The hedge maze: cats' eyes, topiary cats. */
+  | "maze"
+  /** Teahouse Row: Wick the lamplighter's door, lanterns on their cords. */
+  | "teahouseRow"
+  /** The tall roofs, a copy of Inkpurr up on one. */
+  | "highRoofs"
+  /** The Lantern Workshop, its lanterns out to dry. */
+  | "workshop"
+  /** The teahouse by the lily pond and its bridge. */
+  | "teahouse"
+  /** The way up to the Yard: its wall, copies on it. */
+  | "yardWall"
+  /** The Keeper's lair: the Lantern Yard's gate, Inkpurr on its roof. */
+  | "lanternYard"
+  /** The dock at Pillow Port, the airship moored off it. */
+  | "airDock"
+  /** Pillow Port's street: round houses under pillow roofs. */
+  | "pillowPort"
+  /** A stone out between two rope bridges (Auralynx's perch by it). */
+  | "bridgeStone"
+  /** The Sheep Field: sheep clouds asleep inside their fence. */
+  | "sheepField"
+  /** The shepherds' houses at the field's far end. */
+  | "shepherds"
+  /** The Observatory, its telescope out through the dome. */
+  | "observatory"
+  /** Its garden: a gold star globe, amethysts. */
+  | "starGarden"
+  /** The Nest's foot: the marble steps, Astrabun's mortar. */
+  | "nestFoot"
+  /** The Keeper's lair: Snoozaku's nest on the Cloud Deck. */
+  | "cloudNest"
+  /** The West Arch, over the road into the Promenade. */
+  | "westArch"
+  /** The free sunglasses, and the lamp Lumoth can't pass. */
+  | "sunStall"
+  /** Glasshouse Row, every curtain shut. */
+  | "glasshouseRow"
+  /** The Mirror Garden: clipped hedges, mirrors on posts. */
+  | "mirrorGarden"
+  /** The Promenade itself: fountains, crystal statues, the photo spot. */
+  | "runway"
+  /** The Lancer's Court, sunk in the marble. */
+  | "lancersCourt"
+  /** The long colonnade before the doors. */
+  | "longColonnade"
+  /** Trinket's glasshouse, with a light on. */
+  | "trinkets"
+  /** The Keeper's lair: the Sun Atrium, its bronze doors ajar. */
+  | "sunAtrium"
+  /** Hearthhollow, its hearths out. */
+  | "hearthhollow"
+  /** Sandstorm Canyon's stacked pillars. */
+  | "redCanyon"
+  /** The same canyon under a rain of embers. */
+  | "emberRain"
+  /** The Wish Wall, hung with paper lanterns. */
+  | "wishWall"
+  /** The village square, its first hearth alight. */
+  | "firstHearth"
+  /** The chestnut grove, the count laid out in rows. */
+  | "chestnutGrove"
+  /** The festival's old fire ring on the High Steps. */
+  | "brazierRing"
+  /** The broad stair under the Terrace. */
+  | "terraceStair"
+  /** The Keeper's lair: the Sky Terrace, its three braziers cold. */
+  | "skyTerrace"
+  /** Coilworks' street: the washhouse, socks on their line. */
+  | "coilworksStreet"
+  /** The depot's roof, neon signs along its parapet. */
+  | "neonRoof"
+  /** The street after the surge, every light out. */
+  | "darkStreet"
+  /** The tram depot, its one tram back on the wire. */
+  | "tramDepot"
+  /** The works' floor: the band's stage, eight chairs. */
+  | "worksFloor"
+  /** The Magnet Yard's two horseshoes. */
+  | "magnetYard"
+  /** The yard's far gate under the Ring's wall, its lever. */
+  | "yardGate"
+  /** The great stair up the Ring, lamps on. */
+  | "ringStair"
+  /** The Keepers' lair: the Conductor Ring's deck, its coils live. */
+  | "conductorRing"
+  /** The road where chapter 1 began, by night. */
+  | "nightRoad"
+  /** The hunt's lamps along it, to Pangrove's hole. */
+  | "hunt"
+  /** The tunnel's end: a bed of moss between roots thick as doors. */
+  | "tunnelEnd"
+  /** The hall's paved floor, four stones standing on it. */
+  | "stones"
+  /** The same floor, open. */
+  | "openFloor"
+  /** The finale's last stop: under the Spire's foot. */
+  | "spireFoot";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -77,6 +185,57 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c2-s1": "marsh",
   "c2-t5": "frostPool",
   "c2-t8": "idolSteps",
+  "ch3.opening": "jetty",
+  "c3-t1": "quayRoofs",
+  "c3-t2": "maze",
+  "c3-s1": "teahouseRow",
+  "c3-t4": "highRoofs",
+  "c3-s2": "workshop",
+  "c3-t5": "teahouse",
+  "c3-t7": "yardWall",
+  "c3-t8": "lanternYard",
+  "ch4.opening": "airDock",
+  "c4-t1": "pillowPort",
+  "c4-t2": "bridgeStone",
+  "c4-t4": "sheepField",
+  "c4-s1": "shepherds",
+  "c4-t5": "observatory",
+  "c4-t6": "starGarden",
+  "c4-t7": "nestFoot",
+  "c4-t8": "cloudNest",
+  "ch5.opening": "westArch",
+  "c5-t1": "sunStall",
+  "c5-t2": "glasshouseRow",
+  "c5-t3": "mirrorGarden",
+  "c5-t4": "runway",
+  "c5-t5": "lancersCourt",
+  "c5-t6": "longColonnade",
+  "c5-s2": "trinkets",
+  "c5-t8": "sunAtrium",
+  "ch6.opening": "hearthhollow",
+  "c6-t1": "redCanyon",
+  "c6-t2": "emberRain",
+  "c6-s1": "wishWall",
+  "c6-t4": "firstHearth",
+  "c6-s2": "chestnutGrove",
+  "c6-t5": "brazierRing",
+  "c6-t7": "terraceStair",
+  "c6-t8": "skyTerrace",
+  "ch7.opening": "coilworksStreet",
+  "c7-t1": "neonRoof",
+  "c7-t2": "darkStreet",
+  "c7-t4": "tramDepot",
+  "c7-s2": "worksFloor",
+  "c7-t5": "magnetYard",
+  "c7-t6": "yardGate",
+  "c7-t7": "ringStair",
+  "c7-t8": "conductorRing",
+  "c8.opening": "nightRoad",
+  "finale-t1": "hunt",
+  "finale-t2": "tunnelEnd",
+  "finale-t3": "stones",
+  "finale-t4": "openFloor",
+  "finale-t5": "spireFoot",
 };
 
 /** The scene a stop sits in. */

@@ -4,18 +4,17 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "La Spire",
+  "spire.badge": "Piso más alto de la Spire: {floor}",
   "spire.kicker": "La Spire · Piso {floor}",
   "spire.floorTitle": "Piso {floor} · {name}",
   "spire.solo": "Solo",
   "spire.climbers": "{n} escaladores",
   "spire.listSep": ", ",
-  "spire.card.clearFirst": "Vence a {boss} primero",
   "spire.card.floor": "Piso {floor}",
   "spire.card.new": "Nuevo",
   "spire.card.line": "Piso {floor} · Punto de control {checkpoint}",
-  "spire.card.lineLocked": "Oleadas de Ecos, un élite y los jefes Ascendidos",
+  "spire.card.lineGate": "Los pisos 1–{top} están abiertos para todos",
   "spire.card.label": "La Spire, piso {floor}, punto de control {checkpoint}",
-  "spire.card.labelLocked": "La Spire, bloqueada: vence a {boss} primero",
   "spire.card.floors": "{n} pisos",
   "spire.card.foot": "Escalada · bendiciones · premios",
   "spire.tab.climb": "Escalar",
@@ -33,7 +32,8 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "Sal de tu grupo para escalar solo",
   "spire.start.climbFrom": "Escalar desde el piso {floor}",
   "spire.start.party": "Escalar en grupo",
-  "spire.start.locked": "Vence a {boss} una vez para abrir la Spire.",
+  "spire.start.gate":
+    "Pisos 1–{top} abiertos para todos · vence a {boss} para abrir el piso {next}",
   "spire.start.inRoom": "Primero sal de tu sala actual.",
   "spire.start.notLeader": "El líder de tu grupo inicia la escalada.",
   "spire.start.whereElite":
@@ -55,6 +55,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "Superado",
   "spire.state.conquerFirst": "Conquista la zona {zone} primero",
   "spire.state.raidFirst": "Supera su raid primero",
+  "spire.state.gate": "Vence a {boss} primero",
   "spire.state.next": "Siguiente",
   "spire.state.floorFirst": "Supera el piso {floor} primero",
   "spire.state.nextToClimb": "Siguiente por escalar",
@@ -168,6 +169,19 @@ const lines: Lines<typeof spire> = {
     "Sin autorreanimación en este combate: esquiva con cuidado.",
   "spire.brief.reviveAlly": "Párate junto a un aliado caído para reanimarlo.",
   "spire.brief.reviveFloor": "Una autorreanimación en cada piso.",
+  "spire.again.title": "¡Una más!",
+  "spire.again.down": "Cayó todo el equipo: el piso {floor} empieza de nuevo.",
+  "spire.again.time": "Se acabó el tiempo: el piso {floor} empieza de nuevo.",
+  "spire.again.only": "Era la única de esta escalada. ¡A darlo todo!",
+  "spire.again.stamp": "Usada",
+  "spire.again.markReady": "Segunda oportunidad lista",
+  "spire.again.markUsed": "Segunda oportunidad usada",
+  "spire.brief.secondTry":
+    "Una segunda oportunidad por escalada: el primer piso que pierdas empieza de nuevo, con tus bendiciones.",
+  "spire.brief.secondTryRestart":
+    "Si pierdes otra vez, se acaba la escalada; vuelves a empezar desde el piso {floor}.",
+  "spire.brief.secondTryUsed":
+    "Segunda oportunidad usada: si pierdes, se acaba la escalada.",
   "spire.brief.defeatEnds": "Una derrota termina la escalada.",
   "spire.brief.defeatRestart":
     "Una derrota termina la escalada; vuelves a empezar desde el piso {floor}.",
@@ -209,6 +223,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "¡Zona {zone} conquistada, la Spire es tuya!",
   "spire.end.conquered": "¡Zona {zone} conquistada!",
   "spire.end.cleared": "¡Piso {floor} superado!",
+  "spire.end.gate": "El piso {next} se abre cuando todos venzan a {boss}.",
+  "spire.end.gateButton": "Ve a {boss}",
   "spire.end.bossHeld": "Caíste ante {boss} en el piso {floor}",
   "spire.end.echoesHeld": "Caíste ante los Ecos en el piso {floor}",
   "spire.end.saving": "Guardando tus pisos…",
@@ -271,10 +287,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "Las erupciones caen donde sueles esquivar, atacar sin moverte atrae un pisotón, un golpe puede volverse otro ataque a la mitad (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.2.name": "Laguna",
-  "spire.zone.2.ascendant": "Tidelotl Ascendido",
-  "spire.zone.2.guide": "El raid de Tidelotl, paso a paso",
+  "spire.zone.2.ascendant": "Crabalot Ascendido",
+  "spire.zone.2.guide": "El raid de Crabalot, paso a paso",
   "spire.zone.2.bossLead":
-    "Tidelotl, evolucionado. Las reglas de su raid siguen igual (atrae su zambullida a una isla, compartan las islas cuando sube la marea, revienta las burbujas), pero más intensas: ataques nuevos, combos y menos oportunidades de atacar.",
+    "Crabalot, evolucionado. Las reglas de su raid siguen igual (atrae su zambullida a una isla, compartan las islas cuando sube la marea, revienta las burbujas), pero más intensas: ataques nuevos, combos y menos oportunidades de atacar.",
   "spire.zone.2.bossReads":
     "Los géiseres brotan donde sueles esquivar, atacar sin moverte atrae una Fila de Géiseres, una zambullida puede hundirse y volverse géiseres (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.3.name": "Patio de Faroles",
@@ -290,7 +306,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "Snoozaku, evolucionado. Las reglas de su raid siguen igual (el Soñador anuncia las runas, pisa las plataformas en orden, salta los anillos de arrullo, despierta a quien se duerma), pero más intensas: dos Soñadores que ven la mitad de las runas cada uno, una Marea Onírica que solo el Vidente puede leer (anuncia la única plataforma despierta), combos y menos oportunidades de atacar.",
   "spire.zone.4.bossReads":
-    "Las estrellas caen donde sueles esquivar, atacar sin moverte atrae estrellas, un Trompazo puede volverse una Lluvia de Estrellas (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Las estrellas caen donde sueles esquivar, atacar sin moverte atrae estrellas, un Gorrazo puede volverse una Lluvia de Estrellas (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.5.name": "Atrio del Sol",
   "spire.zone.5.ascendant": "Prismell Ascendido",
   "spire.zone.5.guide": "El raid de Prismell, paso a paso",
@@ -437,7 +453,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.hint": "te persiguen: no dejes de moverte",
   "spire.mechanic.eruption.cue":
     "¡Las erupciones te persiguen, no te detengas!",
-  "spire.mechanic.bubbles.borrowed": "los bombardeos de burbujas de Tidelotl",
+  "spire.mechanic.bubbles.borrowed": "los bombardeos de burbujas de Crabalot",
   "spire.mechanic.bubbles.hint":
     "esquiva las burbujas lentas o reviéntalas: si te pegan, te inmovilizan",
   "spire.mechanic.bubbles.cue": "¡Vienen burbujas, esquívalas o reviéntalas!",

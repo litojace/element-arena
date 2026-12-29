@@ -23,7 +23,7 @@
  */
 export const plaza = {
   // Plaza today (PLAZA_QUESTS).
-  "plaza.quest.goal": "Score a goal on the pitch",
+  "plaza.quest.goal": "Score a goal on the field",
   "plaza.quest.lap": "Run 3 laps in a row in 30 s",
   "plaza.quest.cheers": "15 cheers on the runway",
   "plaza.quest.orbs": "Catch 10 falling orbs",
@@ -48,7 +48,7 @@ export const plaza = {
   "plaza.place.photo.blurb": "Take a photo for your album",
   "plaza.place.cafe.name": "Volt Boba",
   "plaza.place.cafe.blurb": "A free drink: 30 s of speed",
-  "plaza.place.pitch.name": "Orb Ball pitch",
+  "plaza.place.pitch.name": "Orb Ball field",
   "plaza.place.pitch.blurb": "Kick the ball into a goal",
   "plaza.place.track.name": "Dash Track",
   "plaza.place.track.blurb": "Run laps, jump the hurdles",
@@ -233,7 +233,7 @@ export const plaza = {
   "plaza.toast.fishTitle": "New title: {title}! Wear it from the Fish book.",
   "plaza.fx.goal": "GOAL!",
   "plaza.aloud.goal": "GOAL! You scored",
-  "plaza.feed.goal": "{name} scored a goal on the pitch",
+  "plaza.feed.goal": "{name} scored a goal on the field",
   "plaza.seconds": "{s} s",
   "plaza.toast.lapRecord": "New record: {s} s!",
   "plaza.toast.lap": "Finished: {s} s",
@@ -378,6 +378,28 @@ export const plaza = {
   "plaza.fish.new": "NEW",
   "plaza.fish.firstCatch": "First catch!",
   "plaza.fish.youCaught": "You caught",
+  "plaza.fish.guide.name": "How to fish",
+  "plaza.fish.guide.tab": "Guide",
+  "plaza.fish.guide.back": "Back",
+  "plaza.fish.guide.next": "Next",
+  "plaza.fish.guide.start": "Start fishing",
+  "plaza.fish.guide.close": "Close the guide",
+  "plaza.fish.guide.step": "Card {n} of {max}",
+  "plaza.fish.guide.cast.title": "[cast]Cast[/cast], then chill",
+  "plaza.fish.guide.cast.text":
+    "Tap [cast]{cast}[/cast] and watch the bobber. A little nibble doesn't count: pull too soon and [warn]the fish swims off[/warn].",
+  "plaza.fish.guide.bite.title": "Bobber dips? [hot]Tap![/hot]",
+  "plaza.fish.guide.bite.text":
+    "It's a bite when the bobber goes under and the red [hot]![/hot] pops up. [hot]Tap fast[/hot]: you have about [hot]{seconds}\u00a0sec[/hot]!",
+  "plaza.fish.guide.fight.title": "Stay in [ok]the green[/ok]",
+  "plaza.fish.guide.fight.text":
+    "Hold to reel, let go to ease off. The thin bar shows how close the fish is: [ok]fill it up and it's yours![/ok]",
+  "plaza.fish.guide.fight.tight": "Too tight: the line snaps",
+  "plaza.fish.guide.fight.green": "Just right",
+  "plaza.fish.guide.fight.loose": "Too loose: it swims off",
+  "plaza.fish.guide.day.title": "[coin]{max} fish[/coin] a day count",
+  "plaza.fish.guide.day.text":
+    "Your first {max} each day count for [coin]prizes[/coin], the quest and your Book. After that, only [new]a new kind[/new] counts. It resets at midnight Pacific.",
   "plaza.fish.tabFish": "Fish",
   "plaza.fish.filterAll": "All",
   "plaza.fish.note":

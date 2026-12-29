@@ -55,6 +55,7 @@ const overShoulders = (k: Kit, dir: RedesignView) =>
  * and one long pointed leaf held over it by the stem.
  */
 export const LUMOTH: TailoredCostume = {
+  ownCrest: true,
   onShoulders: true,
   dress: (view) => {
     const { dir } = view,

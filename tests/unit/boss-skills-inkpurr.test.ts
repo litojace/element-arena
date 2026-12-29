@@ -450,6 +450,25 @@ describe("its bodies", () => {
     expect(b.popped.at(-1)).toMatchObject({ id: 9, found: true });
     expect(b.found).toMatchObject({ x: 800, y: 450 });
   });
+  // Chapter 3's copies come and go by their own fade: ink flying from the real
+  // one to each would tell where it hides.
+  it("doesn't split for a copy that fades in, nor pop for one that fades out", () => {
+    const b = new Bodies(),
+      [, hiding] = copies;
+    b.follow(at(1), 1);
+    b.follow(at(1.03, { decoys: [{ ...hiding, fade: 0.05 }] }), 1.03);
+    expect(b.split).toBeUndefined();
+    b.follow(at(1.06, { decoys: [{ ...hiding, fade: 0.1 }] }), 1.06);
+    b.follow(at(1.09), 1.09);
+    expect(b.popped).toEqual([]);
+  });
+  it("pops a copy hit while it is still fading in", () => {
+    const b = new Bodies(),
+      [copy] = copies;
+    b.follow(at(1, { decoys: [{ ...copy, fade: 0.8 }] }), 1);
+    b.follow(at(1.03), 1.03);
+    expect(b.popped).toHaveLength(1);
+  });
   it("starts afresh with another raid, and never pops for it", () => {
     const b = new Bodies();
     b.follow(at(1, { decoys: copies }), 1);

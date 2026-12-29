@@ -510,7 +510,8 @@ export function mountShopPreview(
   const stopVisibility = onVisibilityChange(syncLoop);
   const observer = new IntersectionObserver(
     (entries) => {
-      const entry = entries.find((entry) => entry.target === host);
+      // The last word on it: a slow phone tells of several changes at once.
+      const entry = entries.filter(({ target }) => target === host).at(-1);
       if (!entry) return;
       visible = entry.isIntersecting;
       if (visible) resizeStage();

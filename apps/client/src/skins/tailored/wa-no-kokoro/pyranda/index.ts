@@ -87,6 +87,7 @@ const cake = (dir: RedesignView): TailoredLayers => {
  * on its brow and an indigo apron, hugging a cake straight from the iron.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [169, 171] },
   headdress: true,
   heldOff: true,
   ownRight: true,

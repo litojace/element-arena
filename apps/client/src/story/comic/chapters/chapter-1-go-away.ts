@@ -121,16 +121,12 @@ export const CHAPTER_1_GO_AWAY: Comic = {
           backdrop: "arena-day",
           width: 1,
           ms: 4000,
-          cues: [
-            { at: 200, cue: "settle" },
-            { at: 1450, cue: "snort" },
-          ],
+          cues: [{ at: 200, cue: "settle" }],
           camera: {
             from: { x: 8, y: 7, zoom: 1.5 },
             to: { x: 0, y: 0, zoom: 1.03 },
             ms: 2000,
           },
-          shake: { at: 1550, strength: "light" },
           puffs: [
             {
               of: "dust",
@@ -150,27 +146,6 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               ms: 2800,
               blow: 14,
             },
-            // Out of its nose, one puff to each side.
-            {
-              of: "steam",
-              x: 27,
-              bottom: 34,
-              size: 13,
-              at: 1500,
-              ms: 1100,
-              blow: -70,
-              front: true,
-            },
-            {
-              of: "steam",
-              x: 33,
-              bottom: 34,
-              size: 13,
-              at: 2300,
-              ms: 1100,
-              blow: 70,
-              front: true,
-            },
           ],
           props: [
             // The pillar it was holding, still behind it.
@@ -184,6 +159,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               who: "cragmuff",
               pose: "idle",
               mood: "focus",
+              moods: [{ at: 3200, mood: "surprised" }],
+              gazes: [{ at: 3200, gaze: "right" }],
               light: 1,
               spot: { x: 30, bottom: 9, height: 61 },
             },
@@ -204,16 +181,6 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               facing: "up",
               spot: { x: 57, bottom: 4.5, height: 46 },
-            },
-          ],
-          sounds: [
-            {
-              text: "SNORT",
-              x: 47,
-              bottom: 52,
-              tilt: 7,
-              size: "loud",
-              at: 1500,
             },
           ],
           bubbles: [
@@ -247,24 +214,11 @@ export const CHAPTER_1_GO_AWAY: Comic = {
           backdrop: "arena-day",
           width: 1,
           ms: 2400,
-          cues: [{ at: 350, cue: "snort", volume: 0.6 }],
           camera: {
             from: { x: 0, y: -1, zoom: 1.12 },
             to: { x: 0, y: -1, zoom: 1.2 },
             ms: 2400,
           },
-          puffs: [
-            {
-              of: "steam",
-              x: 53,
-              bottom: 22,
-              size: 20,
-              at: 400,
-              ms: 1300,
-              blow: 90,
-              front: true,
-            },
-          ],
           props: [
             {
               picture: "arena-pillar",
@@ -277,7 +231,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               mood: "focus",
               light: 1,
-              spot: { x: 46, bottom: -34, height: 112 },
+              spot: { x: 46, bottom: -12, height: 100 },
             },
           ],
           bubbles: [

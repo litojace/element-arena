@@ -35,6 +35,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * largest toadstool in the wood.
  */
 export const PANGROVE: TailoredCostume = {
+  ownCrest: true,
   dress: (view) => ({
     ...arms(view),
     body: { over: (k) => coat(k, view.dir) },

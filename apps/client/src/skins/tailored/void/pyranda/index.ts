@@ -1,11 +1,14 @@
-import { PYRANDA_TAIL } from "../../../../champion-redesign/plush/pyranda";
+import {
+  PYRANDA_TAIL,
+  PYRANDA_TAIL_BEHIND,
+} from "../../../../champion-redesign/plush/pyranda";
 import { armoredArms } from "../../armor/arms";
 import { gorget } from "../../armor/harness";
-import { lames, sabaton } from "../../armor/limbs";
+import { sabaton, tailLames } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import { PYRANDA_ARMS } from "../../folded-arms";
 import type { TailoredCostume } from "../../types";
-import { armor, pauldrons } from "./armor";
+import { armor, pauldrons, REAR_PLATE } from "./armor";
 import { back } from "./banners";
 import { ASHCLOTH, BASALT, INK } from "./basalt";
 import { headgear } from "./helm";
@@ -28,6 +31,7 @@ const GUARD = [
  * - Stage III: two war banners on its back, their ends still on fire.
  */
 export const ASHEN_WARLORD: TailoredCostume = {
+  overTail: REAR_PLATE,
   whole: true,
   headdress: true,
   earThrough: true,
@@ -48,7 +52,16 @@ export const ASHEN_WARLORD: TailoredCostume = {
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, BASALT) },
       tail: {
         over: (k) =>
-          lames(k, "tg", PYRANDA_TAIL[side ? "side" : "front"], GUARD, BASALT),
+          tailLames(
+            k,
+            view.dir,
+            {
+              own: PYRANDA_TAIL[side ? "side" : "front"],
+              behind: PYRANDA_TAIL_BEHIND,
+            },
+            GUARD,
+            BASALT,
+          ),
       },
       ...dressedChest(view, {
         garment: armor(view),

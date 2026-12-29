@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { closeContext } from "./close-context";
 import {
   hubMenu,
   openHub,
@@ -11,6 +12,8 @@ import {
 import { ISLAND, setInsets } from "./ui-measure";
 import { fingerWorks, scrollSweep } from "./scroll-sweep";
 import { pinShopClock } from "./shop-clock";
+import { watchForStuck } from "./stuck-page";
+import { TouchUnanswered } from "./touch-answer";
 
 // Every panel across the game: when its content is longer than the panel,
 // a finger can scroll to the end of it, and nothing is cut off by a box
@@ -367,6 +370,9 @@ async function sweepScreens(page: Page, screens: Screen[], report: Report) {
       await motionDone(page, screen.root);
       report[screen.name] = await scrollSweep(page, screen.root);
     } catch (e) {
+      // Such a page answers no other screen either: say so and stop.
+      if (e instanceof TouchUnanswered)
+        throw new TouchUnanswered(`${screen.name}: ${e.message}`);
       report[screen.name] = {
         problems: [`could not open: ${String(e).split("\n")[0].slice(0, 160)}`],
         cuts: [],
@@ -402,6 +408,7 @@ async function start(
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
+  await watchForStuck(page);
   // The Shop's Today tab is as long as its "New in the Shop" row, which
   // shrinks as arrivals age on the wall clock (#1200): sweep it at one time.
   await pinShopClock(page);
@@ -438,7 +445,7 @@ for (const size of SIZES) {
         ).toEqual([]);
         expect(errors).toEqual([]);
       } finally {
-        await context.close();
+        await closeContext(context);
       }
     });
   test(`the match's panels scroll to their end at ${size.name}`, async ({
@@ -489,7 +496,7 @@ for (const size of SIZES) {
       ).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 }
@@ -524,6 +531,6 @@ for (const size of SIZES)
       ).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });

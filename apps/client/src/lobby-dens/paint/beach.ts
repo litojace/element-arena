@@ -2,8 +2,7 @@
  * Beach Hut, painted (docs/lobby-dens.md, "Painted layers"): the sea
  * through its window (owner, 8 Dec: paint every den's scenery like the
  * Clubhouse's). A warm late sky over a low sun, its gold track on the
- * water, a far island in the haze, the sea deepening toward you with soft
- * swells, and cotton clouds that cross. The boat, the waves' crests, the
+ * water, a far island in the haze, the sea deepening toward you, and cotton clouds that cross. The boat, the sea's swell, the
  * palm islet, the crab, the gulls and the shore stay drawn over it.
  */
 import {
@@ -11,20 +10,24 @@ import {
   BEACH_CLOUD,
   BEACH_CRAB,
   BEACH_CROWN,
-  BEACH_FOAM,
   BEACH_GULLS,
   BEACH_ISLE,
   BEACH_PALM,
   BEACH_SHORE,
+  BEACH_SWELL,
   BEACH_VIEW,
+  SEA_MOMENTS,
 } from "../dens/beach";
+import { ceilingRect } from "../ceilings/geometry";
+import { beachCeiling } from "../ceilings/beach";
+import { smoothstep } from "../../animation/fade-curves";
+import { faceLight, hump } from "../../water/waves";
 import type { DenPaint } from "../paint-kit";
 import {
   blob,
   cumulus,
   fbm,
   hex,
-  loopNoise,
   sky,
   sun,
   texture,
@@ -84,7 +87,7 @@ function view(c: Ctx) {
     [0, "rgba(255,226,180,0)"],
     [1, "rgba(255,226,180,.35)"],
   ]);
-  // The sea: pale at the horizon, deep toward you, swells on noise.
+  // The sea: pale at the horizon, deep toward you, a faint grain.
   const sea = c.createLinearGradient(0, HORIZON, 0, h);
   sea.addColorStop(0, "#7fc8dc");
   sea.addColorStop(0.4, "#2f9ec4");
@@ -95,8 +98,8 @@ function view(c: Ctx) {
     const d = (ty - HORIZON) / (h - HORIZON);
     const v = fbm(tx / (14 + d * 30), ty / (2 + d * 5), 61, 3) - 0.5;
     return v > 0
-      ? [235, 250, 255, v * (60 + d * 60)]
-      : [10, 50, 80, -v * (50 + d * 40)];
+      ? [235, 250, 255, v * (30 + d * 16)]
+      : [10, 50, 80, -v * (26 + d * 12)];
   });
   // The sun's track on the water, broken by the swells.
   texture(c, 200, HORIZON, 124, 80, 1, (tx, ty) => {
@@ -105,32 +108,43 @@ function view(c: Ctx) {
     const glint = fbm(tx / 3, ty / 1.2, 62, 2);
     const a =
       across * Math.max(0, glint - 0.48) * 900 * (1 - (ty - HORIZON) / 90);
-    return [255, 236, 170, Math.min(230, a)];
+    return [255, 236, 170, Math.min(150, a * 0.6)];
   });
   // A thin bright line where sea meets sky.
   c.fillStyle = "rgba(255,246,220,.6)";
   c.fillRect(x, HORIZON - 0.6, w, 1.2);
 }
 
-/** Foam on the swells, repeating every 140 so the strip loops as it slides. */
-function foam(c: Ctx) {
-  const { x, y, w, h } = BEACH_FOAM;
-  texture(c, x, y, w, h, 0.75, (tx, ty) => {
-    let a = 0;
-    for (const [row, amp] of [
-      [126, 0.6],
-      [146, 0.8],
-      [170, 1],
-    ] as const) {
-      const crest = row + Math.sin((tx / 140) * Math.PI * 4) * 1.6 * amp;
-      const d = Math.abs(ty - crest) / (1.2 + amp * 1.4);
-      const broken = loopNoise(tx, row, 140, 3, 31 + row, 3);
-      if (d < 1)
-        a = Math.max(a, (1 - d) * Math.max(0, broken - 0.42) * 2.4 * amp);
-    }
-    return [250, 253, 255, Math.min(220, a * 255)];
+/** How high your eye stands over the sea: more, and the swell's rows lie
+ * further apart. */
+const EYE = 0.16;
+/**
+ * The sea's swell at one moment of its loop, 0..1: the game's water
+ * (water/waves.ts) seen toward the horizon, fine far out and broad by the
+ * shore, with the low sun's gold where its faces catch it. It thins out at
+ * the horizon and before the shore.
+ */
+const swell = (moment: number) => (c: Ctx) => {
+  const { x, y, w, h } = BEACH_SWELL;
+  texture(c, x, y, w, h, 0.5, (tx, ty) => {
+    const d = (ty - HORIZON) / h,
+      near = 1 / (d + EYE),
+      u = 0.5 + ((tx - 178) / 210) * near * 0.42,
+      v = 1.35 * Math.log(d + EYE),
+      light = faceLight(u, v, moment),
+      there = smoothstep(0.02, 0.2, d) * (1 - smoothstep(0.86, 1, d));
+    // The sun's path, wider toward you.
+    const path = hump(tx - 262, 13 + d * 46) * (1 - d * 0.55);
+    if (light > 0)
+      return [
+        232 + 23 * path,
+        250 - 12 * path,
+        255 - 85 * path,
+        Math.min(235, light * there * (215 + 330 * path)),
+      ];
+    return [10, 62, 104, -light * there * 190];
   });
-}
+};
 
 /** The palm islet's sand: lit dunes, a wet rim, a lace of foam. */
 function isle(c: Ctx) {
@@ -559,8 +573,14 @@ function shore(c: Ctx) {
 }
 
 const BEACH: DenPaint = {
+  ceiling: { ...ceilingRect("beach"), dense: 1.25, paint: beachCeiling },
   view: { ...BEACH_VIEW, dense: 2, paint: view },
-  foam: { ...BEACH_FOAM, dense: 2, paint: foam },
+  ...Object.fromEntries(
+    Array.from({ length: SEA_MOMENTS }, (_, i) => [
+      `swell-${i}`,
+      { ...BEACH_SWELL, dense: 2, paint: swell(i / SEA_MOMENTS) },
+    ]),
+  ),
   isle: { ...BEACH_ISLE, dense: 2, paint: isle },
   palm: { ...BEACH_PALM, dense: 2, paint: palm },
   crown: { ...BEACH_CROWN, dense: 2, paint: crown },

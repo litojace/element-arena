@@ -1,4 +1,5 @@
 /** The end of a climb: held, cleared, a zone conquered, or the summit. */
+import { spirePrizes } from "../../spire/prizes";
 import type { Snapshot } from "@arena/shared";
 import {
   SPIRE_BUILT_TOP,
@@ -6,7 +7,9 @@ import {
   spireCatchUpPicks,
   spireStartCheckpoint,
 } from "../../../../../packages/shared/src/spire";
+import { stoppedAtSpireGate } from "../../../../../packages/shared/src/spire-gate";
 import { t } from "../../i18n";
+import { gateWords } from "../../screens/spire-model";
 import {
   ascendantOf,
   floorName,
@@ -20,9 +23,11 @@ import { momentsOf } from "./moments";
 import { meIn, partyFoot } from "./party";
 import { partyWin } from "./party-win";
 import { coinsProgress, num } from "./progress";
-import type { EndView, Status } from "./view";
+import type { EndButton, EndView, Status } from "./view";
 import { clock } from "./words";
 
+/** Opens the raid that opens the Spire's next floor (end-actions.ts). */
+export const GATE_BUTTON = "spire-gate-raid";
 export interface SpireFacts {
   state: Snapshot;
   myId: string;
@@ -72,7 +77,13 @@ function outcome(
         : t("spire.end.echoesHeld", { floor: s.floor }),
     line: climbed,
     // Lost, the title has said it, and the button where the next one starts.
-    note: won ? { text: spireFinishTip(message) } : undefined,
+    note: won
+      ? {
+          text: stoppedAtSpireGate(s)
+            ? t("spire.end.gate", gateWords())
+            : spireFinishTip(message),
+        }
+      : undefined,
   };
 }
 
@@ -117,6 +128,16 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
       setup: t("spire.end.setup"),
       setupLabel: t("spire.end.setupLabel"),
     });
+  // Stopped at the gate: the way on is the raid that opens the next floor
+  // (another climb would stop here again), so going again is in Details.
+  const gate: EndButton | undefined =
+    won && stoppedAtSpireGate(s)
+      ? {
+          id: GATE_BUTTON,
+          label: t("spire.end.gateButton", gateWords()),
+          value: size > 1 ? "party" : "solo",
+        }
+      : undefined;
   // One line fits on the screen: the others are in Details.
   const [note, ...later] = [
     friends.note,
@@ -137,6 +158,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     },
     cast: raidCast(state, myId),
     moments: momentsOf({
+      items: spirePrizes(claims.flatMap((c) => c.items ?? [])),
       titles: claims
         .flatMap((c) => c.titles)
         .map((name) => ({ name, note: t("results.slot.title") })),
@@ -152,7 +174,8 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     ],
     status: away ?? saveStatus(s),
     ...foot,
-    ready: foot.ready ?? fromFloor,
+    ...(gate ? { main: gate } : {}),
+    ready: gate ? undefined : (foot.ready ?? fromFloor),
     note,
     details: {
       facts: [
@@ -180,7 +203,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
             ]
           : []),
       ],
-      buttons: [setup],
+      buttons: gate && foot.main ? [foot.main, setup] : [setup],
     },
   };
 }

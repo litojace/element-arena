@@ -220,6 +220,11 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "끌 게 없어요.",
   "server.push.offFailed": "알림을 끄지 못했어요. 다시 시도해 주세요.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "아직 그 음이 없어요.",
+  "server.notes.away": "음은 분수 옆에서 연주해 주세요.",
+  "server.notes.fast": "천천히요, 마에스트로! 음이 울릴 시간을 주세요.",
+
   "server.chat.nobody": "여기엔 채팅할 상대가 없어요.",
   "server.chat.sticker": "아직 그 스티커가 없어요.",
   "server.chat.mode": "자유, 빠른 채팅, 끔 중에서 골라 주세요.",
@@ -319,6 +324,7 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "지난 사진이 삭제됐어요. 며칠 뒤에 다시 올릴 수 있어요.",
   "server.db.avatar": "라이브러리에서 아바타를 골라 주세요.",
+  "server.db.avatarFriend": "먼저 스토리에서 이 캐릭터의 하트 2개를 받으세요.",
   "server.db.reports": "신고가 너무 많아요. 몇 분만 기다려 주세요.",
   "server.db.gift": "오늘 선물은 이미 받았어요. 내일 또 와요!",
   "server.db.mailMissing": "그 우편은 우편함에 없어요.",

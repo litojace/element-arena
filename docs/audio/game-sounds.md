@@ -397,7 +397,7 @@ lands; today it is silent unless it says otherwise.
 | Mirror Split                                  | 1.2 s                     | 1                                      | roar, slam                                                          | **REDO** paper tearing; copies pop alike, so sound never gives the real one away |
 | Nightmare Pulse                               | 1.4 s                     | 1, or 2                                | roar                                                                | **REDO** Jump; **ADD**                                                           |
 | **Snoozaku** (breath, chimes): Lullaby Rings  | 1.1 s                     | 3, 2.3 s apart                         | **nothing**                                                         | **ADD** Jump, one chime a ring                                                   |
-| Trunk Slam                                    | 1.25 s                    | 1                                      | **nothing**                                                         | **ADD** Circle + soft whump                                                      |
+| Nightcap Slam                                 | 1.25 s                    | 1                                      | **nothing**                                                         | **ADD** Circle + soft whump                                                      |
 | Dream Bubbles                                 | 0.9 s                     | 3 to 4, 8 s                            | **nothing**                                                         | **ADD** short, pops                                                              |
 | Falling Stars                                 | 1.38 s                    | 5 to 7 together                        | **nothing**                                                         | **ADD** Circle; one twinkling crash                                              |
 | Thunder Snore                                 | 4 s, dangerous all along  | 1 long                                 | **nothing**                                                         | **ADD** Room, a huge breath in and a snore as long as it lasts                   |
@@ -512,7 +512,7 @@ Code: the tap, `main.ts:725`; toasts, `app/toast.ts:27`.
 
 ## 10. The Plaza
 
-All of it is silent but the Lobby's song, button taps and Orb Ball. Many people stand
+All of it is silent but the Lobby's song, button taps, Orb Ball and fishing. Many people stand
 there at once, so others' sounds play only near you, quieter, a few at most.
 
 | Moment                              | Code (`plaza/`)                         | How long, how often            | Verdict                                                                     |
@@ -529,10 +529,10 @@ there at once, so others' sounds play only near you, quieter, a few at most.
 | Orb lands / you catch one           | `:3286` / `:897`                        | up to 3 a second / 10 a shower | **SILENT** / **ADD** a note                                                 |
 | Runway cheers                       | `:3077`                                 | every 0.6 s                    | **ADD** once as you step on; the rest **SILENT**                            |
 | Quest done                          | `:1018`                                 | up to 6 a day                  | the mission's chime                                                         |
-| Fishing: cast, plop, nibble         | `plaza-fishing.ts:227`, `:441`, `:449`  | 0.7 s; every 0.9 to 3.1 s      | **ADD** swish, plop, a tiny tick                                            |
-| **Bite**                            | `:406`                                  | 1 s to react                   | **ADD**, loud and clear: a warning, only a buzz today                       |
-| Reel, thrash, line straining        | `:373`, `:426`, `:434`                  | up to 25 s                     | **ADD** a ratchet while held, a splash, a creak                             |
-| Landed, catch card by rarity, lost  | `:279`, `plaza-scene.ts:2140`, `:207`   | 0.45 s                         | **ADD** splash; card in 3 sizes; a sad "bloop"                              |
+| Fishing: cast, plop, nibble         | `game-audio/fishing-audio.ts`           | 0.7 s; every 0.9 to 3.1 s      | **DONE**, below                                                             |
+| **Bite**                            | same                                    | 1 s to react                   | **DONE**, below: the loudest of them                                        |
+| Reel, thrash, line straining        | same                                    | up to 25 s                     | **DONE**, below: a ratchet while held, a splash; no creak yet               |
+| Landed, catch card by rarity, lost  | same                                    | 0.45 s                         | **DONE**, below: a splash, a pat, four fanfares, a soft "bloop"             |
 | Gift thrown, lands, **bursts open** | `plaza-gifts.ts:334`, `:342`            | 0.75 s, 0.3 s                  | **ADD** whoosh, thud, pop; bigger for golden and rainbow                    |
 | Gift orb, lucky coin                | `plaza-scene.ts:2449`                   | 0 to 20                        | the orb's note; a coin                                                      |
 | Volt Boba drunk / wears off         | `:2522`, `:3130`                        | 30 s                           | **ADD** a slurp / **SILENT**                                                |
@@ -552,7 +552,37 @@ server's news and its sign. `pitch-audio.ts` says who hears it: full within
 yours, another player's touch and any keeper's save at 0.65; at most two of
 others' in a quarter of a second. KICK itself no longer plays the menus' tap
 as well (`data-own-sound`). To render a filmed game:
-`scripts/game-sfx/pitch.spec.ts`.
+`scripts/game-sfx/plaza.spec.ts`.
+
+**Fishing (owner, 26 Dec: "Tiếng câu cá duyệt").** These are the set and the
+levels of the clip the owner heard: another take or level needs their ear. Only
+what you do makes a sound: no water at the pond, and nobody else's fishing
+(the server tells only the angler). `fishing-tracker.ts` reads what happened
+from one frame to the next (`plaza-fishing.ts`, `moment`), so a sound starts
+in the frame that shows it; `fishing-audio.ts` plays it. The reel is a loop of
+eight whole turns of the handle, 32 clicks 46 ms apart, that turns only while
+the hand holds; it stops with the hand, the line, the Plaza, the effects'
+slider, and by itself after a second without a frame. The fight's Hold button
+makes no menu tap (`data-own-sound`).
+
+| Sound                                    | Level (dB)         | As loud as                             |
+| ---------------------------------------- | ------------------ | -------------------------------------- |
+| Bite                                     | -15                | a boss's warning (-14), a match found  |
+| Catch: common, uncommon, rare, legendary | -19, -18, -17, -16 | up to Orb Ball's goal (-16)            |
+| Leap                                     | -18.5              | a keeper's save (-19)                  |
+| Thrash                                   | -20.5              | a hit you land                         |
+| It got away                              | -21                | a hit you land (-20.5)                 |
+| Cast; plop and the fish in the paw       | -22.5; -23.5       | your own moves (-23.5)                 |
+| Nibble                                   | -27.5              | a button's tap                         |
+| Reel                                     | -28                | your steps (-27), a hit between others |
+
+To film three casts and hear them (`scripts/fishing-scene`, the film
+`sounds`), then:
+
+```bash
+TOLD=<film>/sounds/heard.json SECONDS=37 OUT=<folder> npx playwright test \
+  --config scripts/game-sfx/playwright.config.ts plaza.spec.ts --trace off
+```
 
 ## 11. Elsewhere, not this work
 

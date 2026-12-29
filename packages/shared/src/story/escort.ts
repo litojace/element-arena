@@ -7,9 +7,12 @@
  * lost. Each one's numbers are its row here, from its chapter's design.
  */
 import type { CharacterId, Fighter } from "../index.js";
-import type { StoryLine } from "./lines.js";
+import { STORY_LINES, type StoryLine } from "./lines.js";
 
-export type StoryEscortId = NonNullable<Fighter["body"]>;
+export type StoryEscortId = Extract<
+  NonNullable<Fighter["body"]>,
+  "fawnfare" | "mortar"
+>;
 
 /** How one that follows the player walks, and calms down (px, px/s, s). */
 export interface EscortWalk {
@@ -50,19 +53,25 @@ export interface EscortRow {
 export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
   /**
    * Astrabun's mortar (chapter 4, "Pound Through the Night"). Its design
-   * says 300 health, too little for zone 4's Echoes. Its draft row, played
-   * by the human-like bot (which never thinks of the mortar, as a person
-   * would): won 7 of 24 at 300, 20 of 36 at 450, 24 of 36 at 600, 19 of 24
-   * at 750; Hard won 8 of 24 at 300, 19 of 36 at 450, 23 of 36 at 600.
+   * says 300 health, too little for zone 4's Echoes. The bots it is measured
+   * with never think of the mortar, as a person would: nearly every game they
+   * lose is lost by it. With the stage's seven Easy foes an Easy bot won 34
+   * of 72 at 1,000 and a Normal one 55 (scripts/balance/story-stages.ts).
    */
   mortar: {
-    health: 600,
+    health: 1000,
     hunted: [true, false],
     at: { x: 800, y: 450 },
   },
-  /** Fawnfare (the finale, "Shh"). */
+  /**
+   * Fawnfare (the finale, "Shh"). Two allies keep the Echoes busy, so at
+   * 300 health nobody ever lost it. At 80, over 96 games a level: Easy and
+   * Normal won 85%, Hard 97%, the human-like bot 99%, with it above half in
+   * 43, 40, 51 and 60%. The most it lost within one second was 45: never
+   * all of it at once (docs/story-finale.md, "Balance").
+   */
   fawnfare: {
-    health: 300,
+    health: 80,
     hunted: [true, true, false],
     follows: {
       behind: 90,
@@ -73,9 +82,14 @@ export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
       calm: { near: 120, still: 0.5, quiet: 2, heals: 6 },
     },
     squeak: 0.4,
+    lost: STORY_LINES.finaleHid,
     guard: { champion: "auralynx", within: 120 },
   },
 };
+
+/** What was said as a stage was lost with its escort, if this is such a line. */
+export const escortLostLine = (message = ""): StoryLine | undefined =>
+  Object.values(STORY_ESCORTS).find(({ lost }) => lost === message)?.lost;
 
 /** What it is doing: `calm`, it hums and mends (only one that follows). */
 export type EscortStep = "stand" | "follow" | "calm";

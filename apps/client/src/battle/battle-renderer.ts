@@ -1,4 +1,5 @@
 import { storyScreensAllowed } from "../story/story-flag";
+import { lastPage } from "../story/finale/last-page";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import {
   connected,
@@ -26,6 +27,7 @@ import {
   setMatchErrors,
   setRaidCameraHudBottom,
 } from "./battle-state";
+import { clearPlates } from "./clear-plates";
 import { soundedChampions } from "./scene-draw";
 import { matchRecordings } from "./match-recordings";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
@@ -257,6 +259,10 @@ function matchWarm(s: Snapshot) {
   // Then every recorded sound it plays.
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.effectsReady(s)) return false;
+  if (!scene.bodiesReady(s) || scene.floorWaitsFor(s) > 0) return false;
+  // The page First Tussle's last press opens.
+  const you = s.players.find(({ id }) => id === myId)?.character;
+  if (!lastPage.readyFor(s, you, { audio, redraw: renderBattle })) return false;
   // The court and the fighters the match ends on (results/screen/).
   prepareStage(s, myId);
   if (!stageReady()) return false;
@@ -497,12 +503,14 @@ export function ensureBattleRenderer() {
   );
   if (trialAsked()) void startTrial(gameInstance);
 }
-/** The fight's loop sleeps under the results, which hide the whole court. */
+/** The fight's loop sleeps under the results, which hide the whole court. It
+ *  may sleep mid-fade (an Echo's), so the plates go with it. */
 let resting = false;
 function restUnderResults() {
   if (!stageCovers()) return;
   resting = true;
   gameInstance?.loop.sleep();
+  if (scene) clearPlates(scene);
 }
 /** Another round, a rematch or the way out: it goes on from there. */
 onStateChange(() => {

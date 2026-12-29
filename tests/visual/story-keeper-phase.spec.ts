@@ -2,20 +2,21 @@ import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { settled } from "../../scripts/results-2-0/ends";
 import { storyStage } from "../../packages/shared/src/story/catalog";
+import {
+  FRIENDSHIP_REWARDS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
-import {
-  allowBrowse,
-  createRoom,
-  exposeBattleGame,
-  openHub,
-  openPlayPanel,
-  pushUntilBattle,
-  snap,
-} from "./helpers";
+import { snap } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
-import { ISLAND, setInsets } from "./ui-measure";
+import {
+  KEEPER_SIZES as SIZES,
+  openKeeper,
+  reads,
+  run,
+} from "./story-keeper-page";
 
 /*
  * Chapter 1's Keeper phase, "Hold the Mountain" (story/keeper-phase.ts),
@@ -25,12 +26,6 @@ import { ISLAND, setInsets } from "./ui-measure";
  * circle (three pips lit: theirs and the boss's own), and after two goes
  * without you the green answer arrow points at it, on every screen.
  */
-const SIZES = [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "844x390", width: 844, height: 390, phone: true },
-  { name: "852x393", width: 852, height: 393, phone: true, island: true },
-  { name: "desktop", width: 1440, height: 900, phone: false },
-];
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
 /**
@@ -42,43 +37,6 @@ const reading = (lang: Locale) => ({
   again: MESSAGES[lang]["story.line.roomForOne"],
   againTwice: MESSAGES[lang]["story.line.comingOrWhat"],
 });
-
-/** The raid scene, then the Keeper's story room in its place. */
-async function openKeeper(
-  page: Page,
-  size: (typeof SIZES)[number],
-  lang: Locale,
-  { boss, stage } = { boss: "grumblecrag", stage: "c1-t8" },
-) {
-  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
-  await exposeBattleGame(page, "__keeperGame");
-  const errors = await openHub(page);
-  await page.evaluate((boss) => (window as any).__room("raid", { boss }), boss);
-  await allowBrowse(page);
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-  if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(async (stage) => {
-    const w = window as any;
-    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
-    w.__keeper = createStoryKeeperDemo(
-      (w.__raidArena?.serial ?? 0) + 1000,
-      stage,
-    );
-    w.__keeper.snapshot();
-  }, stage);
-  return errors;
-}
-
-/** Run the room on, a few drawn frames after. */
-async function run(page: Page, seconds: number, at?: { x: number; y: number }) {
-  await page.evaluate(
-    ([seconds, at]) => (window as any).__keeper.step(seconds, at),
-    [seconds, at] as const,
-  );
-  await page.waitForTimeout(300);
-}
 
 /** Into the phase, then `goes` landings without you, the next circle up with both allies in it. */
 async function toGoes(page: Page, goes: number) {
@@ -163,51 +121,6 @@ function underHud(page: Page) {
             ),
           );
     return { bottom, plates, headUnder: head < bottom, pipsOnHud };
-  });
-}
-
-/** What the HUD and the arrow show. */
-function reads(page: Page) {
-  return page.evaluate(() => {
-    const text = (sel: string) =>
-      document.querySelector<HTMLElement>(sel)?.textContent ?? "";
-    const cue = document.querySelector<HTMLElement>('[data-hud="cue"]');
-    const mark = document.querySelector<HTMLElement>(".answer-bearing");
-    return {
-      title: text('[data-hud="title"]'),
-      cue: cue?.textContent ?? "",
-      cueCut: cue ? cue.scrollWidth > cue.clientWidth + 1 : true,
-      arrow: mark
-        ? {
-            shown: !mark.hidden,
-            opacity: Number(getComputedStyle(mark).opacity),
-            color: getComputedStyle(mark.querySelector("span")!, "::before")
-              .borderLeftColor,
-            // Which way it points, and the way from it to the circle.
-            ...(() => {
-              const arrow = mark.querySelector("span")!,
-                m = new DOMMatrix(getComputedStyle(arrow).transform),
-                r = arrow.getBoundingClientRect();
-              const w = window as any,
-                k = w.__keeper.arena,
-                circle = k.raid.warnings.find((q: any) => q.kind === "share");
-              const v =
-                  w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
-                game = document.getElementById("game")!.getBoundingClientRect();
-              if (!circle) return { turned: 0, toCircle: 0 };
-              const cx = game.left + ((circle.x - v.x) / v.width) * game.width,
-                cy = game.top + ((circle.y - v.y) / v.height) * game.height;
-              return {
-                turned: Math.atan2(m.b, m.a),
-                toCircle: Math.atan2(
-                  cy - (r.top + r.height / 2),
-                  cx - (r.left + r.width / 2),
-                ),
-              };
-            })(),
-          }
-        : null,
-    };
   });
 }
 
@@ -417,6 +330,12 @@ const T8_PAY = payoutOf(
   stageRef("c1-t8"),
   storyStage("c1-t8")!.stage.firstClear,
 );
+/** Won as Wombolder, a side stage and a team stage behind it: all three hearts with it, two with Terradon. */
+const FRIEND_PAYS = [
+  payoutOf(friendRef("wombolder", 2), FRIENDSHIP_REWARDS[2]),
+  payoutOf(friendRef("wombolder", 3), FRIENDSHIP_REWARDS[3]),
+  payoutOf(friendRef("terradon", 2), FRIENDSHIP_REWARDS[2]),
+];
 const SITS: Record<string, string> = {
   es: "Cragmuff se sienta.",
   vi: "Cragmuff ngồi xuống.",
@@ -461,7 +380,8 @@ for (const lang of ["es", "vi"] as const)
         await expectMarksWhole(page, `story-keeper-end-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-end-${lang}-${size.name}`);
         // Then saved, as the server says it (story-finish.ts): the stars
-        // this fight earned, both new, and the first clear's pay.
+        // this fight earned, both new, the first clear's pay and the
+        // friendships it raised.
         await page.evaluate(
           (paid) =>
             (window as any).__sock.fire("story-result", {
@@ -474,10 +394,10 @@ for (const lang of ["es", "vi"] as const)
                 stars: 0b011,
                 added: 0b011,
                 encore: false,
-                paid: [paid],
+                paid,
               },
             }),
-          T8_PAY,
+          [T8_PAY, ...FRIEND_PAYS],
         );
         await expect(
           page.locator("#arena-overlay .rx-goals .is-met"),
@@ -485,9 +405,32 @@ for (const lang of ["es", "vi"] as const)
         await expect(
           page.locator("#arena-overlay .rx-status.is-saved"),
         ).toHaveCount(1);
+        expect(
+          await page.locator(".friend-row li").evaluateAll((rows) =>
+            rows.map((r) => ({
+              name: r.querySelector(".friend-name")!.textContent,
+              hearts: r.querySelectorAll(".friend-heart.is-won").length,
+              shards:
+                r.querySelector(".ui-price span")?.firstChild?.textContent,
+            })),
+          ),
+        ).toEqual([
+          { name: "Wombolder", hearts: 3, shards: "30" },
+          { name: "Terradon", hearts: 2, shards: undefined },
+        ]);
+        // With the first clear's pay, the Keeper's note (keeper-notes.md).
+        await expect(
+          page.locator("#arena-overlay .rx :is(.note-prize, .note-chip)"),
+        ).toHaveCount(1);
         await settled(page);
-        await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-saved-${lang}-${size.name}`);
+        // All of it is in view: nothing to scroll to.
+        expect(
+          await page
+            .locator("#arena-overlay .rx-paid")
+            .evaluate((paid) => paid.scrollHeight - paid.clientHeight),
+        ).toBeLessThanOrEqual(1);
+        await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
         expect(errors).toEqual([]);
       } finally {
         await context.close();
@@ -499,7 +442,7 @@ for (const lang of ["es", "vi"] as const)
 // "Pillar! Mine!" in the callout row for a few seconds.
 const ALLY = {
   es: { title: "Aliado", line: MESSAGES.es["story.line.wombolderRams"] },
-  vi: { title: "Đồng minh", line: MESSAGES.vi["story.line.wombolderRams"] },
+  vi: { title: "Đồng đội", line: MESSAGES.vi["story.line.wombolderRams"] },
 };
 /**
  * Waits until the name plates stand still: moved fighters take the camera

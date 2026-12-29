@@ -14,6 +14,12 @@ import soundfile as sf
 SR = 44100
 PEAK = 10 ** (-1 / 20)
 RAMP = 0.005
+# A bed under a story's page (sounds/files/story-beds.ts): mono, less of it.
+BED_SR = 32000
+# How much of the loop the file holds again at either end (s), and the level
+# its sound has on average through a phone's range.
+LOOP_PAD = 0.25
+BED_RMS = 10 ** (-24 / 20)
 
 
 class Cutter:
@@ -36,7 +42,7 @@ class Cutter:
             raise ValueError(f"{path}: nothing between {start} and {end} s")
         return y
 
-    def save(self, name, y):
+    def save(self, name, y, bitrate="96k"):
         y = y - np.mean(y)
         y = y / (np.max(np.abs(y)) + 1e-9) * PEAK
         r = int(RAMP * SR)
@@ -46,11 +52,56 @@ class Cutter:
         sf.write(wav, y.astype(np.float32), SR)
         subprocess.run(
             ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac",
-             "-b:a", "96k", "-movflags", "+faststart", m4a],
+             "-b:a", bitrate, "-movflags", "+faststart", m4a],
             check=True,
         )
         os.remove(wav)
         print(f"{name}: {len(y) / SR:.2f} s, {os.path.getsize(m4a)} bytes")
+
+    def save_loop(self, name, y, meet=3.0):
+        """A bed that loops: its last `meet` seconds fade into its first, so
+        the end runs on into the start. The file holds LOOP_PAD of the loop
+        again before it and after it: played from LOOP_PAD to LOOP_PAD + its
+        length, it meets itself wherever a decoder puts the first sample.
+        Prints where it meets itself best (meeting_point)."""
+        y = librosa.resample(y, orig_sr=SR, target_sr=BED_SR)
+        m = int(meet * BED_SR)
+        turn = np.linspace(0, np.pi / 2, m)
+        loop = y[:-m].copy()
+        loop[:m] = loop[:m] * np.sin(turn) + y[-m:] * np.cos(turn)
+        loop *= BED_RMS / np.sqrt(np.mean(loop**2))
+        # (A wave's crest stays under full scale, rounded, never clipped.)
+        loop = np.tanh(loop / 0.8) * 0.8
+        pad = int(LOOP_PAD * BED_SR)
+        whole = np.concatenate([loop[-pad:], loop, loop[:pad]])
+        wav, m4a = f"{self.out}/{name}.wav", f"{self.out}/{name}.m4a"
+        sf.write(wav, whole.astype(np.float32), BED_SR)
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac",
+             "-b:a", "48k", "-movflags", "+faststart", m4a],
+            check=True,
+        )
+        os.remove(wav)
+        print(f"{name}: loops {len(loop) / BED_SR:.0f} s from {meeting_point(m4a, len(loop)):.4f} s, "
+              f"peak {20 * np.log10(np.max(np.abs(loop))):.1f} dBFS, {os.path.getsize(m4a)} bytes")
+
+
+def meeting_point(m4a, length):
+    """Where in the pads (s) a loop's end runs on into its start best. The
+    encoder writes the same sound a little differently at the two ends, and
+    a jump from one to the other, or in its slope, is a tiny click."""
+    raw = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", m4a, "-f", "f32le", "-ac", "1",
+         "-ar", str(BED_SR), "-"],
+        check=True, capture_output=True,
+    ).stdout
+    y = np.frombuffer(raw, np.float32).astype(float)
+    pads = 2 * int(LOOP_PAD * BED_SR)
+    jump = y[length:length + pads] - y[:pads]
+    # (Not by the file's very ends, which a decoder may trim.)
+    inner = slice(pads // 8, -pads // 8)
+    worst = np.abs(jump) + 8 * np.abs(np.gradient(jump))
+    return (pads // 8 + int(np.argmin(worst[inner]))) / BED_SR
 
 
 def fade(y, rise, fall):
@@ -72,6 +123,26 @@ def shift(y, semitones):
 def speed(y, factor):
     """Pitch and speed together, as a tape run faster (a bell stays a bell)."""
     return librosa.resample(y, orig_sr=SR * factor, target_sr=SR)
+
+
+def straighten(y, hz):
+    """A hummed note held at exactly `hz`: each moment run at its own speed."""
+    hop = 512
+    pitch, voiced, _ = librosa.pyin(y, fmin=90, fmax=500, sr=SR, hop_length=hop)
+    known = np.flatnonzero(voiced)
+    frames = np.arange(len(y)) / hop
+    own = np.interp(frames, known, pitch[known])
+    turns = np.cumsum(own) / hz
+    return np.interp(np.arange(int(turns[-1])), turns, y)
+
+
+def tuned(y, hz):
+    """A steady note moved the last few cents to `hz`, by its spectrum's peak."""
+    n = 1 << 21
+    spectrum = np.abs(np.fft.rfft(y * np.hanning(len(y)), n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    near = np.flatnonzero(np.abs(np.log2(np.maximum(f, 1) / hz)) < 1 / 24)
+    return speed(y, hz / f[near[spectrum[near].argmax()]])
 
 
 def mix(*parts):

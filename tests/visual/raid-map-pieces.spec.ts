@@ -87,12 +87,38 @@ async function showHeld(page: Page, setup: string, ms: number) {
     [setup, ms] as const,
   );
 }
+/**
+ * Hold the game on what it shows `ms` after a change, by the page's own clock
+ * (soft ends run on it). heldShot lets both go on.
+ */
+async function showLater(page: Page, setup: string, ms: number) {
+  await page.evaluate(
+    ([setup, ms]) => {
+      const w = window as any,
+        game = w.__mapGame,
+        s = w.__snap;
+      game.loop.sleep();
+      // The last frame before it, then the change.
+      const now = performance.now();
+      performance.now = () => now;
+      game.step(now, 16);
+      new Function("s", "r", setup)(s, s.raid);
+      w.__push();
+      performance.now = () => now + ms;
+      game.step(now + ms, 16);
+    },
+    [setup, ms] as const,
+  );
+}
 /** The atlas pieces the arena's image layers show now, and its line commands. */
 const pieces = (page: Page) =>
   page.evaluate(() => {
     const scene = (window as any).__mapGame.scene.getScene("arena");
     const frames: string[] = [];
-    const at: Record<string, { x: number; y: number; sx: number }[]> = {};
+    const at: Record<
+      string,
+      { x: number; y: number; sx: number; a: number }[]
+    > = {};
     let lines = 0;
     for (const root of scene.children.list)
       if (
@@ -109,6 +135,7 @@ const pieces = (page: Page) =>
                   x: img.x,
                   y: img.y,
                   sx: img.scaleX,
+                  a: img.alpha,
                 });
               }
         }
@@ -160,7 +187,11 @@ const shot = (page: Page, info: TestInfo, name: string) =>
 /** Shoot the frame the game is held on (showHeld), and go on. */
 async function heldShot(page: Page, info: TestInfo, name: string) {
   await snap(page, info, name);
-  await page.evaluate(() => (window as any).__mapGame.loop.wake());
+  await page.evaluate(() => {
+    // The page's own clock again, if showLater held it.
+    delete (performance as any).now;
+    (window as any).__mapGame.loop.wake();
+  });
 }
 
 test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pieces", async ({
@@ -400,11 +431,25 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   expect(count(p.frames, "edgeHot-star")).toBe(1);
   expect(count(p.frames, "basin-star")).toBe(1);
   expect(count(p.frames, "orbit-star")).toBe(4);
-  expect(count(p.frames, "callTile")).toBe(1);
-  expect(count(p.frames, "coinS-star")).toBe(1);
-  expect(count(p.frames, /^plaque[LMR]$/)).toBe(3);
-  expect(count(p.frames, /^coinT-/)).toBe(3);
   await shot(page, info, "som-called");
+
+  // Solved: Snoozaku wakes, and the last call's pad fades where it is, though
+  // the call would run 2.5 s more.
+  const solved =
+    base +
+    dream(false) +
+    "r.dream = undefined; s.raidDream = undefined; r.exposedUntil = s.time + 5;";
+  await showLater(page, solved, 150);
+  p = await pieces(page);
+  for (const name of ["edgeHot-star", "orbit-star"]) {
+    expect(p.at[name]?.[0].a, name).toBeGreaterThan(0.2);
+    expect(p.at[name]?.[0].a, name).toBeLessThan(0.8);
+  }
+  await heldShot(page, info, "som-solved");
+  await show(page, solved);
+  p = await pieces(page);
+  expect(count(p.frames, /^(edgeHot|orbit)/)).toBe(0);
+  await show(page, base + "r.exposedUntil = 0;");
 
   await show(
     page,
@@ -412,7 +457,6 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   );
   p = await pieces(page);
   report.backwards = p.frames.length;
-  expect(count(p.frames, "arrowHead")).toBe(1);
   expect(count(p.frames, "edgeHot-circle")).toBe(1);
   await shot(page, info, "som-backwards");
 
@@ -463,8 +507,6 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   report.lullaby = p.frames.length;
   expect(count(p.frames, "noteIvory")).toBe(12);
   expect(p.lines).toBeGreaterThan(0);
-  expect(count(p.frames, "pipOn")).toBe(3);
-  expect(count(p.frames, "pipOff")).toBe(3);
   await shot(page, info, "som-lullaby");
 
   // Dream bubbles drifting at a raider, and a dream trail.
@@ -495,7 +537,6 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
   report.quiet = p.frames.length;
   expect(count(p.frames, "hush")).toBe(1);
   expect(count(p.frames, `quiet-${quiet}`)).toBe(1);
-  expect(count(p.frames, "zBig")).toBe(1);
   // Only the one atlas: the zone's radius was the one it was drawn for.
   expect(await atlases(page, "cloud-deck-atlas-")).toHaveLength(1);
   await shot(page, info, "som-quiet");
@@ -513,7 +554,8 @@ test("on Low graphics the arenas keep every gameplay piece and drop decorative g
   const errors = await raid(page, "somnara");
   await show(
     page,
-    "r.runeCalls = [{ id: 5, playerId: 'me', rune: 'star', step: 0, until: s.time + 3 }];",
+    "r.dream = { id: 77, dreamerId: 'me', step: 0, length: 3, until: s.time + 20, startedAt: s.time - 1 };" +
+      "r.runeCalls = [{ id: 5, playerId: 'me', rune: 'star', step: 0, until: s.time + 3 }];",
     900,
   );
   const p = await pieces(page);

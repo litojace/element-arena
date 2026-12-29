@@ -77,11 +77,12 @@ interface Live extends Shows {
 }
 /**
  * Where thumbnails keep still: the Shop and Wardrobe catalogue (the room
- * but its stage), the Raid Hub's reward cards, the Journey and the reward
- * reveal. Kept in step with the same list in cosmetic-fx.css.
+ * but its stage), the Raid Hub's reward cards, the Journey, the reward
+ * reveal and Story mode's prizes (a card's, a result sheet's). Kept in step
+ * with the same list in cosmetic-fx.css (tests/unit/still-tiles.test.ts).
  */
 const STILL_TILES =
-  ".fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal";
+  ".fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal, .wm-prizes, .rx-items";
 const isFrozen = (el: HTMLElement) => !!el.closest(STILL_TILES);
 /** The moment of an aura a catalogue tile shows, in milliseconds: mid turn. */
 const AURA_AT = 1200;
@@ -209,21 +210,13 @@ function draw(live: Live, now: number) {
         still ? drawn.still : ((now - live.start) / 1000) % period,
       );
   } else {
-    const period = 3.6;
     const t = still
       ? (victoryStill(live.id) ?? 1)
-      : ((now - live.start) / 1000) % period;
-    const cycle = Math.floor((now - live.start) / 1000 / period);
-    const first = cycle !== live.cycle;
-    if (first) {
-      live.cycle = cycle;
-      live.particles = [];
-    }
-    const chance = (rate: number, d: number) => Math.random() < rate * d;
-    drawCollectionVictory(gf, gb, emit, chance, live.id, 0, 0, 1, t, dt, first);
+      : ((now - live.start) / 1000) % 3.6;
+    drawCollectionVictory(gb, live.id, 0, 0, 1, t);
   }
   if (!still) step(live, dt);
-  // Particles a finale emits behind the fighter stay on the back canvas.
+  // Particles emitted behind the fighter stay on the back canvas.
   for (const p of live.particles)
     drawAnyParticle(p.behind ? gb : gf, p, 1 - p.age / p.life);
 }

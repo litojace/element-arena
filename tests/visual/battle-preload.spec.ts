@@ -9,8 +9,8 @@ import {
 import { CLASSIC } from "./cast";
 
 /** The bosses' atlases, by the cast the suite draws. */
-const LUMIWICK_ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-a",
-  CRAGMUFF_ATLAS = CLASSIC ? "cragmuff-atlas" : "cragmuff-atlas-a";
+const LUMIWICK_ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-balloon",
+  CRAGMUFF_ATLAS = CLASSIC ? "cragmuff-atlas" : "cragmuff-atlas-crowned";
 
 // What a battle needs is ready behind the loading screen, not on its first
 // frames: the Shop skins the fighters wear (a rig used to ask for them on

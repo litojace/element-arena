@@ -9,30 +9,33 @@ import type { EndView, Moment, Note, Status, StatusTone } from "../end/view";
 import { endButton } from "./button-markup";
 import { medal } from "./medal";
 import { reward } from "./progress-markup";
-import { goalsMarkup, prizesMarkup } from "./story-markup";
+import { goalsMarkup, keeperNoteMarkup, prizesMarkup } from "./story-markup";
 
 /** Details names the rest (details-markup.ts). */
 export const MOMENTS_SHOWN = 2;
 /** The one button of the screen that is no action of the match's. */
 export const DETAILS_BUTTON = "result-details";
 
-/** What went to Details for want of room: the note, a story's goals in words. */
+/** What went to Details for want of room: the note, a story's goals in words,
+ *  where to play the Keeper's note it gave. */
 export interface Moved {
   note: boolean;
   goals: boolean;
+  keeperNote: boolean;
 }
-export const WHOLE: Moved = { note: false, goals: false };
+export const WHOLE: Moved = { note: false, goals: false, keeperNote: false };
 
 /** Nothing was paid and nothing is on its way (somebody watching): the head
  *  and a line or two are all there is. While it saves, the head stands where
  *  it will once the rewards are here. */
 const standsAlone = (v: EndView) =>
   !v.story && !v.moments.length && !v.rewards.length && !v.status;
-/** The line; a story's stars beside it, once their words are in Details. */
+/** The line; a story's stars beside it, then its Keeper's note by name, once
+ *  their words are in Details. */
 function lineMarkup({ line, story }: EndView, moved: Moved) {
   const words = line ? `<p class="rx-line">${esc(line)}</p>` : "";
   return story && moved.goals
-    ? `<div class="rx-under">${words}${goalsMarkup(story, true)}</div>`
+    ? `<div class="rx-under">${words}${goalsMarkup(story, true)}${moved.keeperNote ? keeperNoteMarkup(story, true) : ""}</div>`
     : words;
 }
 const head = (v: EndView, moved: Moved) =>
@@ -61,7 +64,7 @@ export const noteMarkup = (n: Note | undefined) =>
 
 /** Everything above the buttons. */
 export const wordsMarkup = (v: EndView, moved: Moved = WHOLE) =>
-  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment(v.rewards)))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
+  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment(v.rewards)))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story, moved.keeperNote) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
 
 /** Leave or a second thing to do, Details where there are any, and the one
  *  gold button. */

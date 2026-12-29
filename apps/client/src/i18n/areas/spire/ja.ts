@@ -4,18 +4,17 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "Spire",
+  "spire.badge": "Spireの最高到達階：{floor}階",
   "spire.kicker": "Spire · {floor}階",
   "spire.floorTitle": "{floor}階 · {name}",
   "spire.solo": "ソロ",
   "spire.climbers": "{n}人で挑戦",
   "spire.listSep": "、",
-  "spire.card.clearFirst": "まず{boss}をクリア",
   "spire.card.floor": "{floor}階",
   "spire.card.new": "NEW",
   "spire.card.line": "{floor}階 · チェックポイント{checkpoint}",
-  "spire.card.lineLocked": "エコーの群れ、エリート、覚醒ボス",
+  "spire.card.lineGate": "1〜{top}階は誰でも登れるよ",
   "spire.card.label": "Spire、{floor}階、チェックポイント{checkpoint}",
-  "spire.card.labelLocked": "Spire、ロック中：まず{boss}をクリア",
   "spire.card.floors": "全{n}階",
   "spire.card.foot": "挑戦 · 加護 · 報酬",
   "spire.tab.climb": "挑戦",
@@ -33,7 +32,8 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "ソロで登るにはパーティーを抜けてね",
   "spire.start.climbFrom": "{floor}階から登る",
   "spire.start.party": "パーティーで挑戦",
-  "spire.start.locked": "{boss}を1回クリアするとSpireが開くよ。",
+  "spire.start.gate":
+    "1〜{top}階は誰でもOK · {boss}をクリアすると{next}階が開くよ",
   "spire.start.inRoom": "まず今の部屋を出てね。",
   "spire.start.notLeader": "挑戦はパーティーリーダーが始めるよ。",
   "spire.start.whereElite":
@@ -55,6 +55,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "クリア済み",
   "spire.state.conquerFirst": "まずゾーン{zone}を制覇",
   "spire.state.raidFirst": "まずそのレイドをクリア",
+  "spire.state.gate": "まず{boss}をクリア",
   "spire.state.next": "次",
   "spire.state.floorFirst": "まず{floor}階をクリア",
   "spire.state.nextToClimb": "次に登る階",
@@ -165,6 +166,18 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "この戦いは自己復活なし：慎重によけてね。",
   "spire.brief.reviveAlly": "倒れた仲間のそばに立つと復活させられるよ。",
   "spire.brief.reviveFloor": "各階で自己復活1回。",
+  "spire.again.title": "もう一回！",
+  "spire.again.down": "全員ダウン。{floor}階を最初からやり直すよ。",
+  "spire.again.time": "時間切れ。{floor}階を最初からやり直すよ。",
+  "spire.again.only": "やり直しはこの挑戦で1回きり。決めちゃおう！",
+  "spire.again.stamp": "使用済み",
+  "spire.again.markReady": "やり直し：あと1回",
+  "spire.again.markUsed": "やり直し：使用済み",
+  "spire.brief.secondTry":
+    "やり直しは1回の挑戦につき1回。最初に負けた階を、祝福そのままで最初から遊べるよ。",
+  "spire.brief.secondTryRestart":
+    "もう一度負けると挑戦は終了。次は{floor}階から。",
+  "spire.brief.secondTryUsed": "やり直しは使用済み。ここで負けると挑戦は終了。",
   "spire.brief.defeatEnds": "負けると挑戦終了。",
   "spire.brief.defeatRestart": "負けると挑戦終了。次は{floor}階からやり直し。",
   "spire.brief.eliteCheckpoint":
@@ -205,6 +218,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "ゾーン{zone}制覇 — Spireはあなたのもの！",
   "spire.end.conquered": "ゾーン{zone}制覇！",
   "spire.end.cleared": "{floor}階クリア！",
+  "spire.end.gate": "{next}階は、登る全員が{boss}をクリアすると開くよ。",
+  "spire.end.gateButton": "{boss}へ",
   "spire.end.bossHeld": "{boss}が{floor}階を守り抜いた",
   "spire.end.echoesHeld": "エコーが{floor}階を守り抜いた",
   "spire.end.saving": "フロアを保存中…",
@@ -266,10 +281,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "噴火はいつもよける場所に落ちてくるし、止まって攻撃すると踏みつけが来る。スラムが途中で別の攻撃に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
   "spire.zone.2.name": "ラグーン",
-  "spire.zone.2.ascendant": "覚醒 Tidelotl",
-  "spire.zone.2.guide": "Tidelotlのレイドを順番に解説",
+  "spire.zone.2.ascendant": "覚醒 Crabalot",
+  "spire.zone.2.guide": "Crabalotのレイドを順番に解説",
   "spire.zone.2.bossLead":
-    "進化したTidelotl。レイドのルールはそのまま（潜りを島に誘う、潮が満ちたら島を分け合う、泡を割る）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。",
+    "進化したCrabalot。レイドのルールはそのまま（潜りを島に誘う、潮が満ちたら島を分け合う、泡を割る）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。",
   "spire.zone.2.bossReads":
     "間欠泉はいつもよける場所から噴き出すし、止まって攻撃すると間欠泉ラインが来る。潜りが沈んで間欠泉に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
   "spire.zone.3.name": "ランタン広場",
@@ -285,7 +300,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "進化したSnoozaku。レイドのルールはそのまま（ドリーマーがルーンを伝える、パッドを順番に踏む、子守唄リングを跳ぶ、眠った人を起こす）で、さらに激しく：ルーンを半分ずつ見るドリーマーが2人、予言者だけが読める夢の潮（起きてるパッド1つを伝えてくれる）、コンボ、スキも少なめ。",
   "spire.zone.4.bossReads":
-    "星はいつもよける場所に落ちてくるし、止まって攻撃すると星が来る。鼻たたきつけが流れ星に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
+    "星はいつもよける場所に落ちてくるし、止まって攻撃すると星が来る。ナイトキャップ叩きが流れ星に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
   "spire.zone.5.name": "太陽のアトリウム",
   "spire.zone.5.ascendant": "覚醒 Prismell",
   "spire.zone.5.guide": "Prismellのレイドを順番に解説",
@@ -422,7 +437,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.borrowed": "Cragmuffの噴火",
   "spire.mechanic.eruption.hint": "追いかけてくる：動き続けて",
   "spire.mechanic.eruption.cue": "噴火が追ってくる — 動き続けて！",
-  "spire.mechanic.bubbles.borrowed": "Tidelotlの泡の連射",
+  "spire.mechanic.bubbles.borrowed": "Crabalotの泡の連射",
   "spire.mechanic.bubbles.hint":
     "遅い泡のすき間を縫うか割ろう：当たると動けなくなる",
   "spire.mechanic.bubbles.cue": "泡が来る — すり抜けるか割って！",

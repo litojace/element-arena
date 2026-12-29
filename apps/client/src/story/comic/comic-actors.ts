@@ -10,10 +10,17 @@
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
 import { lowestBob } from "../../animation/rig";
-import type { Mood, SkinLook } from "../../creature-design";
-import { isGuest, type ComicSpeaker } from "./cast";
+import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
+import type { AnyMood, SkinLook } from "../../creature-design";
+import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
-import type { Facing, ThingInHand } from "./comic-types";
+import type { Arms } from "./comic-timing";
+import type {
+  Facing,
+  RibbonTie,
+  ThingInHand,
+  WornGlasses,
+} from "./comic-types";
 import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -30,22 +37,50 @@ export interface PoseOrder {
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Its arms hang, side on (ComicActor.armsLow). */
+  armsLow?: boolean;
+  /** Without what it carries on its head (ComicActor.bareHead). */
+  bareHead?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
+  /** Its yuzu has a stripe burned across it (ComicActor.singed). */
+  singed?: boolean;
   /** Without its skin's effects (ComicActor.noEffects). */
   noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
-  /** The side an arm holds on at (ComicActor.grips). */
-  grips?: 1 | -1;
+  /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
+  tilt?: number;
+  /** Left for right (ComicActor.mirrored). */
+  mirrored?: boolean;
+  /** In a dark edge (ComicActor.edged). */
+  edged?: true;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** Its crest is bent over double (ComicActor.crest). */
+  crestBent?: boolean;
+  /** Its arms at the panel's end, if one is held out to the last. */
+  arms?: Arms;
   /** It bears something up at the panel's end (ComicActor.bears). */
   bears?: boolean;
+  /** The sunglasses it wears (ComicActor.glasses). */
+  glasses?: WornGlasses;
+  /** Stars go round over its head (ComicActor.stars). */
+  stars?: boolean;
+  /** Leaning, in degrees (ComicActor.lean). */
+  lean?: number;
+  /** Changed into its next look (ComicActor.changes), as the still shows it. */
+  changed?: boolean;
+  /** Tied to two who bob (ComicActor.tied). */
+  tied?: RibbonTie;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
-  mood?: Mood;
+  mood?: AnyMood;
+  /** Where its eyes look then, if not where its face does. */
+  gaze?: Gaze;
+  /** Its story faces in the panel (toldFaces): their art is loaded too. */
+  faces?: readonly ToldFace[];
   /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
   asleep?: boolean;
   /** Its feet are on a floor we see (a guest's: cast/foot-shades.ts, and a
@@ -53,11 +88,23 @@ export interface PoseOrder {
   onFloor?: boolean;
 }
 
-/** `order` in the champion's own look: what its skin is sized by. */
+/** Whether it draws its own shadow, which is no part of its body. */
+const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
+
+/**
+ * `order` with nothing but its body: what it is sized by. A champion in its
+ * own look, not a skin's, and no stars over it; a guest without the light that
+ * gives it a shadow.
+ */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
+  stars: undefined,
+  light: inItsLight(order) ? undefined : order.light,
 });
+/** Whether its picture holds more than what it is sized by. */
+export const hasMoreOn = (order: PoseOrder) =>
+  !!order.skin || !!order.stars || inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -76,32 +123,50 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.armsLow ? "arms-low" : "",
+    p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
+    p.singed ? "singed" : "",
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
-    p.grips ?? "",
+    p.tilt ?? 0,
+    p.mirrored ? "mirrored" : "",
+    p.edged ? "edged" : "",
     p.crest ?? "",
+    p.crestBent ? "bent" : "",
+    p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
+    p.glasses
+      ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
+      : "",
+    p.stars ? "stars" : "",
+    p.lean ?? "",
+    p.changed ? "changed" : "",
     p.mood ?? "",
+    p.gaze ?? "",
     p.asleep ? "asleep" : "",
     p.onFloor ? "on-floor" : "",
+    p.tied ? `${p.tied.falls}x${p.tied.size}` : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 
 /**
  * Each pose of `orders` once. Panels that end in the same pose may come to it
  * from other ways of looking (turnsFrom): it keeps them all, or the art of a
- * way only one of them looks would never load.
+ * way only one of them looks would never load. Their faces likewise.
  */
 export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
   const poses = new Map<string, PoseOrder>();
   for (const order of orders) {
     const key = poseKey(order);
-    const turnsFrom = [
-      ...(poses.get(key)?.turnsFrom ?? []),
-      ...(order.turnsFrom ?? []),
-    ];
-    poses.set(key, { ...order, turnsFrom: [...new Set(turnsFrom)] });
+    const before = poses.get(key);
+    poses.set(key, {
+      ...order,
+      turnsFrom: [
+        ...new Set([...(before?.turnsFrom ?? []), ...(order.turnsFrom ?? [])]),
+      ],
+      faces: facesOnce([...(before?.faces ?? []), ...(order.faces ?? [])]),
+    });
   }
   return [...poses.values()];
 }
@@ -195,8 +260,8 @@ export interface PaintedPose {
   /**
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
    * and stands on the ground, a still and its live rig alike. In a skin it
-   * is the champion's own look's in this pose (comic-rig-game.ts): a tall
-   * hat or a halo makes nobody smaller, nor a flame left at home bigger.
+   * is the champion's own look's in this pose (inOwnLook): a tall hat or a
+   * halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
   /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
@@ -218,10 +283,12 @@ export function poseFor(
   speed: number,
   {
     mood,
+    gaze,
     crest,
     asleep,
+    arms,
     noSparks,
-  }: Pick<RigFrame, "mood" | "crest" | "asleep" | "noSparks">,
+  }: Pick<RigFrame, "mood" | "gaze" | "crest" | "asleep" | "arms" | "noSparks">,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -234,8 +301,13 @@ export function poseFor(
     victory: move === "victory",
     sit: move === "sit",
     crest,
+    reach: arms?.near,
+    offer: arms?.free,
     shell: order.shell,
+    armsLow: order.armsLow,
     mood,
+    gaze,
+    easesFace: true,
     asleep,
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
@@ -246,10 +318,12 @@ export function poseFor(
   };
 }
 
+/** When a still shows a pose that comes back round to itself, `at` s into it. */
+export const stillAt = (at: number) => 5000 + at * 1000;
 /** When a still's pose starts and ends: one that floats ends it at its lowest,
  *  so that in its panel it bobs over its line, never through it. */
 function heldFor({ who, at, pose }: PoseOrder) {
-  const soonest = 5000 + at * 1000;
+  const soonest = stillAt(at);
   const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
   return { start: end - at * 1000, end };
 }
@@ -275,9 +349,13 @@ export function holdStill(
         held: order.pose,
         speed: 0,
         mood: order.mood,
-        crest: order.crest,
-        bears: order.bears ? 1 : undefined,
+        gaze: order.gaze,
         asleep: order.asleep,
+        changed: order.changed ? 1 : 0,
+        lean: order.lean,
+        crest: order.crest,
+        arms: order.arms,
+        bears: order.bears ? 1 : undefined,
         noSparks: !order.skin,
       },
       x,

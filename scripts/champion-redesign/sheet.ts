@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import type { CharacterId } from "@arena/shared";
 import {
   creatureSvg,
+  type AnyMood,
   type CreaturePart,
-  type Mood,
   type SkinLook,
 } from "../../apps/client/src/creature-design";
+import type { Gaze } from "../../apps/client/src/art/story-faces";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import {
   useRedesign,
@@ -41,17 +42,19 @@ export function picture(
     part,
     shadow = true,
     viewBox,
+    gaze,
   }: {
     dir?: Facing;
     look?: SkinLook | null;
-    mood?: Mood;
+    mood?: AnyMood;
     part?: CreaturePart;
     shadow?: boolean;
     viewBox?: string;
+    gaze?: Gaze;
   } = {},
 ) {
   useRedesign(id, design);
-  const svg = creatureSvg(id, dir, part, viewBox, mood, look);
+  const svg = creatureSvg(id, dir, part, viewBox, mood, look, false, gaze);
   useRedesign(id, null);
   // Several drawings share the page: each keeps its own gradient ids.
   const own = `n${drawn++}-`;

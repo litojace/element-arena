@@ -20,8 +20,11 @@ import {
   inkPlacements,
   inkPose,
   inkTurn,
+  shadowThrown,
   paintInkAtlas,
   type InkCue,
+  type InkLookOpts,
+  type InkPose,
   type Placement,
 } from "./boss-inkpurr";
 import { paintedInkAtlas } from "./boss-inkpurr-paint";
@@ -32,9 +35,11 @@ import {
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import type { Shown } from "./boss-redesign/inkpurr/runs";
+import { shadowSide } from "./boss-redesign/inkpurr/shadow-side";
 import { InkTrail } from "./boss-redesign/inkpurr/trail";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 
 export interface InkpurrLook extends Omit<InkCue, "clock"> {
@@ -56,6 +61,10 @@ export interface InkpurrLook extends Omit<InkCue, "clock"> {
   /** The real one in lantern light: the light it stands in, and its shadow's strength. */
   shadow?: { x: number; y: number };
   shadowAlpha?: number;
+  /** A pose set by hand over the battle's own (curled up, asleep). */
+  pose?: Partial<InkPose>;
+  /** Its size against the raid's (1). */
+  scale?: number;
 }
 
 type Sorted = Phaser.GameObjects.Image & {
@@ -75,9 +84,25 @@ interface Rig {
   facing?: number;
   yaw: number;
   clock: number;
+  /** Where it was last frame, and how fast it goes (0 to 1), smoothed. */
+  was?: { x: number; y: number };
+  pace: number;
   trail: InkTrail;
+  shadowSide: ReturnType<typeof shadowSide>;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
+/** The speed (px/s) of its full walk, and how quickly it falls into step. */
+const WALKS = 60,
+  EASES = 7;
+/** How fast it goes now: 0 still, 1 its full walk. */
+function paceOf(rig: Rig, { x, y }: { x: number; y: number }, dt: number) {
+  if (rig.was && dt > 0) {
+    const now = Math.hypot(x - rig.was.x, y - rig.was.y) / dt / WALKS;
+    rig.pace += (clamp(now) - rig.pace) * Math.min(1, dt * EASES);
+  }
+  rig.was = { x, y };
+  return rig.pace;
+}
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const INK_ATLAS = "inkpurr-atlas";
 type InkFrames = ReturnType<typeof paintInkAtlas>["frames"];
@@ -112,6 +137,19 @@ export const prepaintAtlas = () => {
   if (page) keepPage(page);
   else keepPrepainted("gloomshade", inkAtlas);
 };
+/**
+ * The atlas made ready for a scene that has no loading screen of its own (a
+ * story comic): what it resolves to puts it in the scene.
+ */
+export async function readyAtlas() {
+  const page = designPage();
+  if (!page?.picture) prepaintAtlas();
+  const placePicture = await pageAtHand(page);
+  return (scene: Phaser.Scene) => {
+    placePicture(scene);
+    prewarmAtlas(scene);
+  };
+}
 /** The last battle's atlas if it's still in memory (a rematch), or a new one. */
 const inkAtlas = () => paintedInkAtlas() ?? paintInkAtlas();
 function atlas(scene: Phaser.Scene): {
@@ -120,7 +158,10 @@ function atlas(scene: Phaser.Scene): {
   splits?: Splits;
 } {
   const page = designPage();
-  if (page) return { key: page.key, ...pageTexture(scene, page) };
+  if (page) {
+    const { key } = page;
+    return { key, ...pageTexture(scene, page) };
+  }
   const key = INK_ATLAS;
   const known = frames.get(scene);
   if (known && scene.textures.exists(key)) return { key, frames: known };
@@ -134,10 +175,13 @@ function atlas(scene: Phaser.Scene): {
   return { key, frames: built.frames };
 }
 
-/** The trail's spots as images: they lie still on the floor as he moves on. */
-const trailPlacements = (spots: Shown[]): Placement[] =>
+/** The trail's spots as images: they lie still on the floor as he moves on,
+ *  whatever `scale` the body they are placed from is drawn at. */
+const trailPlacements = (spots: Shown[], scale: number): Placement[] =>
   spots.map(({ size = 1, ...s }) => ({
     ...s,
+    x: s.x / scale,
+    y: s.y / scale,
     rot: 0,
     sx: size * INK_SCALE,
     sy: size * INK_SCALE,
@@ -170,16 +214,26 @@ export function paintInkpurr(
   rig.yaw = turn.yaw;
   rig.clock = o.clock;
   const build = design()?.build,
-    cue: InkCue = { ...o, lavish: fxFor(scene).lavish },
+    cue: InkCue = {
+      ...o,
+      lavish: fxFor(scene).lavish,
+      pace: paceOf(rig, o, dt),
+    },
     P = inkPose(cue);
   build?.temper?.settle(P, cue);
-  let shadow: { dx: number; dy: number; alpha: number } | undefined;
+  Object.assign(P, o.pose);
+  const scale = o.scale ?? 1;
+  let shadow: InkLookOpts["shadow"];
   if (o.shadow) {
     const dx = o.x - o.shadow.x,
       dy = o.y - o.shadow.y,
       d = Math.hypot(dx, dy) || 1;
     shadow = { dx: dx / d, dy: dy / d, alpha: (o.shadowAlpha ?? 0.4) * 1.6 };
-  }
+    if (build) {
+      const { aside } = shadowThrown(shadow, turn.facing, build);
+      shadow.mirrored = rig.shadowSide.step(aside, dt);
+    }
+  } else rig.shadowSide.none();
   const placed = inkPlacements(
     P,
     {
@@ -188,6 +242,7 @@ export function paintInkpurr(
       clock: o.clock,
       cheap: o.cheap,
       crowd: o.crowd,
+      light: fxFor(scene).density < 0.5,
       still: o.reduced,
       shadow,
     },
@@ -197,6 +252,7 @@ export function paintInkpurr(
     placed.placements.push(
       ...trailPlacements(
         rig.trail.step(o, o.clock, !(o.crowd || o.reduced || o.dead)),
+        scale,
       ),
     );
 
@@ -204,8 +260,8 @@ export function paintInkpurr(
   rig.root.setData("facing", turn.facing);
   rig.root.setData("view", placed.view);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * clamp(o.alpha));
-  rig.actor.setPosition(o.x, o.y);
-  rig.glows.setPosition(o.x, o.y);
+  rig.actor.setPosition(o.x, o.y).setScale(scale);
+  rig.glows.setPosition(o.x, o.y).setScale(scale);
   const tint = o.dead
     ? 0xb9b4c4
     : o.hurt > 0.6
@@ -259,7 +315,8 @@ export function paintInkpurr(
     paw = at(placed.paw);
   const gem = placed.gem ?? placed.past?.gem,
     mouth = placed.mouth ?? placed.past?.mouth,
-    gaze = amid(placed.eyes) ?? gem;
+    // From behind: the way it looks past itself.
+    gaze = amid(placed.eyes) ?? placed.past?.gem ?? gem;
   if (build)
     standIn(rig.root, sheet, {
       boss: "gloomshade",
@@ -315,7 +372,9 @@ function createRig(
     frame: -1,
     yaw: 0,
     clock: 0,
+    pace: 0,
     trail: new InkTrail(),
+    shadowSide: shadowSide(),
   };
   group.set(key, rig);
   const dispose = () => {

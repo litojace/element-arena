@@ -2,13 +2,23 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
 import c2 from "./c2-vi";
+import c3 from "./c3-vi";
+import c4 from "./c4-vi";
 import c5 from "./c5-vi";
+import c6 from "./c6-vi";
+import c7 from "./c7-vi";
 import type { story } from "./en";
+import finale from "./finale-vi";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
+  ...c3,
+  ...c4,
   ...c5,
+  ...c6,
+  ...c7,
+  ...finale,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
@@ -17,7 +27,7 @@ const lines: Lines<typeof story> = {
   "story.comic.next": "Tiếp",
   "story.comic.you": "Bạn",
 
-  "story.title.ally": "Đồng minh",
+  "story.title.ally": "Đồng đội",
   "story.escort.mortar": "Cối",
   "story.echo.name": "Echo {name}",
   "story.rule.noUltimate": "Màn này không dùng tuyệt chiêu.",
@@ -27,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "Còn {n} Echo",
   "story.hud.echoes.other": "Còn {n} Echo",
   "story.hud.beat": "Hạ hết Echo!",
+  "story.hud.escort.mortar": "Bảo vệ cái cối nha!",
+  "story.hud.escort.fawnfare": "Che chở cho bé nha!",
   "story.brief.label": "Giới thiệu màn",
   "story.brief.waves.one":
     "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
@@ -38,18 +50,19 @@ const lines: Lines<typeof story> = {
   "story.rule.crown": "Đứng một mình trong vòng giữa sân để thắng hiệp.",
   "story.rule.random": "Bất ngờ chưa! Mỗi hiệp một tướng ngẫu nhiên.",
   "story.rule.speed": "Ai cũng chạy nhanh hơn hẳn.",
-  "story.rule.giants": "Ai cũng to đùng. Tầm đánh vẫn như cũ.",
+  "story.rule.giants": "Ai cũng to đùng. Đòn đánh vẫn như cũ.",
   "story.rule.rush": "Nhặt đá quý rồi mang về nhà.",
   "story.rule.crown-chase": "Một mình giữ vòng tròn di động để thắng hiệp.",
-  "story.rule.meteor-mayhem": "Sao đang rơi. Né mấy vòng tròn báo trước nha!",
+  "story.rule.meteor-mayhem": "Sao đang rơi. Thấy vòng tròn thì né ra nha!",
   "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
+  "story.result.kickerFinale": "Cốt truyện · {finale} · {stage}",
   "story.stage.main": "Màn {n}",
   "story.stage.side": "Màn phụ {n}",
   "story.stage.encore": "{stage} · Encore",
   "story.result.cleared": "Qua màn!",
-  "story.result.lost": "Chưa được lần này.",
+  "story.result.lost": "Lần này chưa được rồi.",
   "story.result.saving": "Đang lưu sao của bạn…",
   "story.result.saved": "Đã lưu sao của bạn.",
   "story.result.lostNote": "Không mất gì đâu. Lúc nào chơi lại cũng được.",
@@ -84,23 +97,23 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "Cho đối thủ dính bẫy sân ×{n}",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của đội trưởng",
   "story.goal.pillars.grumblecrag": "Dụ Cragmuff húc vào {n} cột",
-  "story.goal.pillars.tidewyrm": "Cho Tidelotl mắc cạn trên đảo ×{n}",
+  "story.goal.pillars.tidewyrm": "Dụ Crabalot mắc cạn trên đảo ×{n}",
   "story.goal.pillars.gloomshade": "Tự thắp lại đèn ×{n}",
-  "story.goal.pillars.somnara": "Tự bước đúng rune ×{n}",
-  "story.goal.pillars.prismatail": "Chuyền tia nắng phá khiên ×{n}",
+  "story.goal.pillars.somnara": "Tự bước lên đúng rune ×{n}",
+  "story.goal.pillars.prismatail": "Chuyền tia sáng phá khiên ×{n}",
   "story.goal.pillars.emberwing": "Tự thắp lư lửa ×{n}",
   "story.goal.pillars.storm-twins": "Hóa giải dấu phân cực của bạn ×{n}",
   "story.goal.feat.grumblecrag": "Mọi cú húc đều trúng cột (3+ cú)",
-  "story.goal.feat.tidewyrm": "Cho Tidelotl mắc cạn 4 lần",
-  "story.goal.feat.gloomshade": "Không ai đánh trúng bản sao",
-  "story.goal.feat.somnara": "Giải một giấc mơ, không sai rune hay hết giờ",
+  "story.goal.feat.tidewyrm": "Dụ Crabalot mắc cạn 4 lần",
+  "story.goal.feat.gloomshade": "Không tự tay đánh trúng bản sao",
+  "story.goal.feat.somnara": "Giải một giấc mơ mà không sai rune hay hết giờ",
   "story.goal.feat.prismatail": "Phá khiên trong 8 giây, 3 lần",
   "story.goal.feat.emberwing":
-    "Kéo Lumiwick xuống trong 20 giây sau khi cất cánh, 3 lần",
+    "Kéo Lumiwick xuống trong 20 giây sau khi bay lên, 3 lần",
   "story.goal.feat.storm-twins": "Hạ cả hai đứa cách nhau không quá 2 giây",
   "story.goal.firstTry": "Vượt thử thách cuối của Thú Giữ Nốt ngay lần đầu",
-  "story.goal.answer.bubbles": "Bắn vỡ bong bóng của đội trưởng ×{n}",
-  "story.goal.answer.polarity": "Hóa giải phân cực cạnh đồng đội ×{n}",
+  "story.goal.answer.bubbles": "Làm vỡ bong bóng của đội trưởng ×{n}",
+  "story.goal.answer.polarity": "Hóa giải dấu phân cực cạnh đồng đội ×{n}",
   "story.goal.answer.dive": "Đánh trúng đội trưởng ngay sau cú bổ nhào ×{n}",
   "story.goal.skillHits.none": "Không dính {skill} lần nào",
   "story.goal.skillHits.one": "Dính {skill} tối đa 1 lần",
@@ -109,9 +122,9 @@ const lines: Lines<typeof story> = {
   "story.goal.skillHitsRound.one": "Thắng một hiệp, dính {skill} tối đa 1 lần",
   "story.goal.skillHitsRound.other":
     "Thắng một hiệp, dính {skill} tối đa {n} lần",
-  "story.goal.bankGems": "Tự cất {n} viên đá quý trong một hiệp",
+  "story.goal.bankGems": "Tự mang về {n} viên đá quý trong một hiệp",
   "story.goal.bankGemsKept":
-    "Tự cất {n} viên đá quý trong một hiệp, không rớt viên nào",
+    "Tự mang về {n} viên đá quý trong một hiệp, không rớt viên nào",
   "story.goal.orbs": "Nhặt {n} viên ngọc",
   "story.goal.orbsRound": "Nhặt {n} viên ngọc trong một hiệp",
   "story.goal.noDash": "Thắng mà không lướt",
@@ -119,7 +132,10 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng {n} hiệp, mỗi hiệp một hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
-  "story.goal.championOf": "Thắng bằng {names}",
+  "story.goal.escortAbove.fawnfare": "Giữ bé luôn trên {pct}% máu",
+  "story.goal.noNoteMissed": "Không trật nốt nào",
+  "story.goal.bumpBack": "Húc chào lại trong vòng nửa giây sau cú húc của bé",
+  "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",
+  "story.goal.championOf": "Thắng khi chơi {names}",
 };
 export default lines;

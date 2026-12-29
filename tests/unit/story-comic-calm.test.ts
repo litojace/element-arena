@@ -6,6 +6,8 @@
  * speak of something nobody saw.
  */
 import { describe, expect, it } from "vitest";
+import { CHAPTER_4_MORNING } from "../../apps/client/src/story/comic/chapters/chapter-4-morning";
+import { CHAPTER_6_CANYON } from "../../apps/client/src/story/comic/chapters/chapter-6-canyon";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 
@@ -44,20 +46,87 @@ describe("a comic in the calmer settings", () => {
       "ch2.idol/halt: shallows-spray",
       "ch2.ending/one-more-go: shallows-spray",
       "ch2.ending/in-the-dark: shallows-glow",
+      // Rings on the water as the boat stops; the yawn going by, whose word
+      // and sleepers are there.
+      "ch3.opening/gardens: gardens-boat-wake",
+      "ch3.yawn/nobody-finished: gardens-yawn",
+      // Three of the five bad dreams fly off; two stay (below).
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
+      // Embers on their way down: two that landed glow on, on both canyon
+      // pages; no line speaks of them on the other two.
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/two-echoes: festival-ember",
+      "ch6.canyon/two-echoes: festival-ember",
+      "ch6.wall/say-that: festival-ember",
+      "ch6.wall/say-that: festival-ember",
+      "ch6.square/first-hearth: festival-ember",
+      // The last of the Echo Captain, gone before a word.
+      "ch6.steps/proper-tussle: high-steps-bubble",
+      // Voltkit's "+" before the leap: another waits where it lands.
+      "ch7.marks/sproing: mark-plus",
+      // A blow's stars, already seen on the page before.
+      "c8.evening/the-title: dizzy-stars",
     ]);
+  });
+
+  it("keeps bad dreams on the page that says they got out", () => {
+    const [page] = CHAPTER_4_MORNING.pages.filter((p) => p.id === "got-out");
+    const stay = page!.panels[0]!.props!.filter(
+      (p) =>
+        "picture" in p &&
+        p.picture === "heights-nightmare-small" &&
+        p.until === undefined,
+    );
+    expect(stay).toHaveLength(2);
+  });
+
+  it("keeps embers on the pages that say Lumiwick drops them", () => {
+    for (const id of ["ember-rain", "two-echoes"]) {
+      const [page] = CHAPTER_6_CANYON.pages.filter((p) => p.id === id);
+      const stay = page!.panels[0]!.props!.filter(
+        (p) =>
+          "picture" in p &&
+          p.picture === "festival-ember-landed" &&
+          p.until === undefined,
+      );
+      expect(stay, id).toHaveLength(2);
+    }
   });
 
   it("on Low graphics, leaves out no figure that a line speaks of", () => {
     // A figure a line speaks of has `leaves.inStills`; one listed here is
-    // gone from its page before anyone says a word about it.
+    // gone from its page before anyone says a word about it. (One of a layer
+    // goes by its picture's timing.)
     expect(
       everywhere(({ actors }) =>
-        actors.flatMap((a) => (a.leaves && !a.leaves.inStills ? [a.who] : [])),
+        actors.flatMap((a) =>
+          a.leaves && !a.leaves.inStills && !a.layer ? [a.who] : [],
+        ),
       ),
     ).toEqual([
       // Popped before a word: "Got one Echo! …Why are there two now?", and
       // the two are all that stand there.
       "ch2.marsh/half-right: tidefin",
+      // The unlit Wick: the lit one, whose still has no `comes`, covers it.
+      "ch3.wick-lit/catches: wick",
+      // These move until they go: your shadow back under your feet, and the
+      // copies back into Inkpurr's. Each was seen standing before that.
+      "ch3.back-on/a-little-crooked: you",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      // Zip runs across the square and off; no line speaks of them.
+      "ch6.square/first-hearth: zip",
+      // Each turned round, or awake, is there in its place.
+      "c8.tunnel/old-ones: terradon",
+      "c8.tunnel/old-ones: mossloth",
+      "c8.bump/stopped-wincing: acorn",
     ]);
   });
 });

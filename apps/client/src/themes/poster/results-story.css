@@ -126,16 +126,51 @@
   display: none;
 }
 
+/* Two even lines, never a word alone on the second. */
+:root[data-ui="poster"] .rx-goals .story-goal-words {
+  text-wrap: balance;
+}
+
 /* ---- What it gave besides. */
 :root[data-ui="poster"] .rx-items {
   display: inline-flex;
   align-items: center;
   gap: calc(8 * var(--u));
 }
-:root[data-ui="poster"] .rx-items .raid-cosmetic-preview {
+:root[data-ui="poster"]
+  .rx-items
+  > :is(.raid-cosmetic-preview, .item-pet, .skin-thumb) {
   position: relative;
   width: calc(36 * var(--u));
   height: calc(36 * var(--u));
+}
+/* Little room (fit-words.ts): smaller, and still easy to tell apart. */
+:root[data-ui="poster"]
+  .rx-words.is-tightest
+  > .rx-paid
+  > .rx-items
+  > :is(.raid-cosmetic-preview, .item-pet, .skin-thumb) {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+}
+/* The Keeper's note: its mark, then where to play it. */
+:root[data-ui="poster"] .rx .note-prize {
+  font-size: calc(13 * var(--u));
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx .note-prize svg {
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+}
+/* Beside the stars, once its words are in Details: its mark and its name. */
+:root[data-ui="poster"] .rx .note-chip {
+  height: calc(27 * var(--u));
+  font-size: calc(14 * var(--u));
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx .note-chip svg {
+  width: calc(27 * var(--u));
+  height: calc(27 * var(--u));
 }
 :root[data-ui="poster"] .rx-chests {
   display: grid;
@@ -149,7 +184,10 @@
   font-size: calc(13 * var(--u));
 }
 /* A frame's crown stands past its box: smaller, clear of the line above. */
-:root[data-ui="poster"] .rx-chest .rx-items .raid-cosmetic-preview {
+:root[data-ui="poster"]
+  .rx-chest
+  .rx-items
+  > :is(.raid-cosmetic-preview, .item-pet, .skin-thumb) {
   width: calc(22 * var(--u));
   height: calc(22 * var(--u));
 }
@@ -191,6 +229,14 @@
 }
 :root[data-ui="poster"] .rx-chest-xp {
   color: var(--tx-time);
+}
+/* The last room there is: that all went well is for a reader's ears. */
+:root[data-ui="poster"] .rx-words.is-saved-quiet .rx-status.is-saved {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 /* More than the room (fit-words.ts): the chest is what to see first. */
 :root[data-ui="poster"] .rx-paid.is-long .rx-chests {

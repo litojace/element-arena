@@ -1075,6 +1075,18 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lotus.text": "ありもしない池に浮かんでる。",
   "shop.pet.pet-sproutling-fairy": "妖精の輪",
   "shop.pet.pet-sproutling-fairy.text": "落ち葉の輪の中で踊る。",
+  "shop.pet.pet-sproutling-first-note": "はじめての音",
+  "shop.pet.pet-sproutling-first-note.text":
+    "小枝のツノに若葉のコート、頭の中ではずっと同じメロディ。",
+  "shop.pet.pet-sproutling-tiny-climber": "ちびっこ登山家",
+  "shop.pet.pet-sproutling-tiny-climber.text":
+    "登山帽にリュック、自分より大きなロープの束。Spireの20階をクリアするともらえるよ",
+  "shop.pet.pet-quillpup-tiny-climber": "ちびっこ登山家",
+  "shop.pet.pet-quillpup-tiny-climber.text":
+    "登山帽にリュック、自分より大きなロープの束。Spireの20階をクリアするともらえるよ",
+  "shop.pet.pet-shellkin-tiny-climber": "ちびっこ登山家",
+  "shop.pet.pet-shellkin-tiny-climber.text":
+    "登山帽にリュック、自分より大きなロープの束。Spireの20階をクリアするともらえるよ",
   "shop.pet.pet-sproutling-firefly": "ホタルの夜",
   "shop.pet.pet-sproutling-firefly.text": "日が暮れるとやさしく光る。",
   "shop.pet.pet-sproutling-grove": "古の森",
@@ -1225,7 +1237,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "ダブルミシック",
   "shop.title.founder": "創設メンバー",
   "shop.title.cragmuff-s-bestie": "Cragmuffの大親友",
-  "shop.title.tidelotl-s-bestie": "Tidelotlの大親友",
+  "shop.title.tidelotl-s-bestie": "Crabalotの大親友",
   "shop.title.inkpurr-s-bestie": "Inkpurrの大親友",
   "shop.title.snoozaku-s-bestie": "Snoozakuの大親友",
   "shop.title.prismell-s-bestie": "Prismellの大親友",
@@ -1267,6 +1279,31 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登頂パートナー",
   "shop.title.dream-team": "ドリームチーム",
   "shop.title.inseparable": "いつもいっしょ",
+  "shop.title.eighth-note": "八つ目の音",
+  "shop.reward.eighth-note-aura": "八つ目の音オーラ",
+  "shop.reward.eighth-note-aura.text":
+    "根っこの輪で七つのつぼみが音階を歌い、八つ目の音には葉っぱがぴょこん。ストーリーをクリアすると足もとに育つよ",
+  "shop.reward.octave-entrance": "オクターブ登場",
+  "shop.reward.octave-entrance.text":
+    "八つの切り株が階段みたいにせり上がり、種が一音ずつ跳ねて、最後のひとつで芽を出す。ストーリーをクリアすると、音楽つきで登場できるよ",
+  "shop.reward.spire-stairwell-frame": "石段フレーム",
+  "shop.reward.spire-stairwell-frame.text":
+    "石の階段がアイコンをぐるり。すみっこには紫のランプがひとつ。Spireの10階をクリアするともらえるよ",
+  "shop.reward.spire-going-up-entrance": "エレベーター登場",
+  "shop.reward.spire-going-up-entrance.text":
+    "古い真鍮のエレベーターがギシギシ上がってきて、チンと鳴って扉が開く。Spireの30階をクリアするともらえるよ",
+  "shop.reward.spire-rooftop-aura": "塔の屋上オーラ",
+  "shop.reward.spire-rooftop-aura.text":
+    "丸い塔のてっぺんに立つと、小鳥が城壁の上でうとうと。Spireの40階をクリアするともらえるよ",
+  "shop.reward.spire-honor-guard-victory": "栄誉の衛兵",
+  "shop.reward.spire-honor-guard-victory.text":
+    "空っぽの鎧が二列に並んで剣で敬礼。ひとりは兜を落としちゃった。Spireの50階をクリアするともらえるよ",
+  "shop.reward.spire-top-floor-frame": "最上階フレーム",
+  "shop.reward.spire-top-floor-frame.text":
+    "大理石の階段に金の手すり、窓は全部明かりつき。階段の豪華なほうだよ。Spireの60階をクリアするともらえるよ",
+  "shop.reward.spire-summit-victory": "頂上",
+  "shop.reward.spire-summit-victory.text":
+    "七階建ての灯台が一階ずつ光り、最後に光が空をぐるりと照らす。Spireの70階をクリアするともらえるよ",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",

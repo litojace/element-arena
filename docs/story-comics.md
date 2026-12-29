@@ -101,9 +101,12 @@ previously(CHAPTER_2_ENDING, "went-dark", {
 ```
 
 `then` puts up to two more lines under a "Previously" caption; any panel can
-do the same with `captionThen`.
+do the same with `captionThen`. Where the lines would lie on something in the
+picture (a lamp), `camera` gives it another shot than the one it ended on.
 
 ## A new sound
+
+What is heard behind a page, its place's own sound, is data of its own: [audio/story-soundscapes.md](audio/story-soundscapes.md). A comic has no voices (owner, 27 Dec).
 
 | What                  | Where                                                          | Index                   |
 | --------------------- | -------------------------------------------------------------- | ----------------------- |
@@ -158,7 +161,8 @@ speaker's first line in the comic, and again wherever the tail alone can't
 say it (someone small in front of someone big, a voice from outside). A
 screen reader hears the name on every line. Two lines in a row by one
 speaker are joined into one outline, and the tail passes to the second as it
-comes in.
+comes in. Till then the first bubble has a tail of its own, which keeps off
+everybody just as the second's does.
 
 All of these are optional:
 
@@ -180,7 +184,9 @@ whose lines would cross its face.
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,
-`cast/pet-face.ts`); `faceless: true` for a thing.
+`cast/pet-face.ts`), and `crown` with it for what it wears there (Tidelotl's
+pearl, Snoozaku's nightcap), which words keep off as off a champion's ears;
+`faceless: true` for a thing.
 
 Bubbles are placed before their page shows: the first page's as the comic
 opens, the others' one panel at a time while it is read, in slices of about
@@ -211,6 +217,12 @@ further left, or waits under the whole of it. No name stands on another
 bubble. Where a page can't, its cast stands in the wrong order, or it says
 too much.
 
+**Words over somebody else are read as theirs** (`bubbles/hangs-over.ts`, and
+`tests/visual/comic-bubble-over.ts`): a bubble with a tail may lean over a
+neighbour, one with neither a tail nor a name over nobody but its speaker,
+and none over you, who never speak in bubbles. The bubbles keep to it by
+themselves where there is room.
+
 **Bubbles are placed by where everyone ends up.** Somebody who walks in late
 may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head
 a tenth covered for a second or more. The cure is in the staging: they wait
@@ -229,17 +241,21 @@ leaves, and fades. `tests/unit/story-comic-calm.test.ts` lists what each comic
 leaves out, falling stones and the like; a new one goes on its list only if no
 line speaks of it.
 
-**Every comic in the list is read by a test**, in six languages at 667×375
-and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
+**Every comic in the list is read by a test**, in six languages at 667×375,
+in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
+(`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
-measures them from what is drawn), and the two rules above.
+measures them from what is drawn), and the rules above. Ears, crests and
+other tips count too: no bubble covers more than a twentieth of a listener's.
 On the phones every page's bubbles are placed again with the letters 2%
 narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
 is its browser's to say, and one that rounds letters to whole pixels (CI's)
-sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
+sent a bubble's tail over Pangrove's sprout. Every rule about a bubble's
+place is read at each width (`bubblePlaceProblems`; a new one goes there). A page that fails with "letters
 0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
-it has room.
+it has room. `COMIC_WIDTHS=0.96,1.04` in front of the run tries other widths, to
+see how much room a page has.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.
@@ -278,14 +294,91 @@ to the ground under its mountain (`lifts`: when it looks up from it).
 lantern hangs on a post). A thing in hand with `fillsHands` (`has`) does the
 same for a champion whose own look holds something, which would lie over it.
 
+`asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
+on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
+a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
+for all, so a silhouette of "you" may wave. `lamp` is where a lamp
+behind a figure stands, in percent of the panel: the figure throws a soft
+shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
+that stays where it stands. `clearShadow` with it makes that shadow longer,
+dark and sharp enough to read: Inkpurr's, by which chapter 3 tells the real
+one from its copies. Leave it room inside the panel
+(`story-clear-shadow.spec.ts`).
+
+A figure that needs more room round it than a champion does (a long cast
+shadow) says so in its guest's `room`: every still is painted on one sheet
+(`still-sheet.ts`), and what reaches past its cell shows in its neighbour's
+picture. A pet guest may take other `colors` than its look's
+(`villagers.ts`). Where one guest stands in a panel more than once
+(Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
+among the panel's actors.
+
+`glasses: { pair: "coral", at: 2600 }` puts painted sunglasses on anyone: a
+champion in any skin, or a pet (`cast/sunglasses.ts`). They sit on the eyes
+that figure's own rig draws, so there is no place to give. With `at` they
+fade on as the panel plays; `slipped: 0.5` has them halfway down the nose,
+`crooked: -12` askew.
+A champion seen from behind shows the ends of its arms at the edges of its
+head; a pet shows none. A Keeper's guest rig that wears a pair answers
+`glassesOn()`.
+
+## Where the cast stands
+
+Feet in one row share one line; a row behind is at least 4 % higher, and
+smaller. Whoever's feet are lower is nearer, and comes later in `actors`, so
+it is drawn on top. Nobody stands inside a thing.
+`tests/visual/comic-feet.ts` measures it on every page the comics' test reads.
+
+- **`floor`** on a backdrop is its perspective, read off its picture once:
+  the eye line (`eye`), where the floor ends (`wall`) and what stands on it
+  (`things`: from, to, `foot`). A low thing (a nest, a root lying on the
+  floor) also says how high it reaches, `top`: feet above that are behind it.
+- **`on`** says what somebody is up on ("the step", "the air") when their
+  feet are meant to be off their row's line.
+- **A crowd keeps its rows in one file** the pages share
+  (`chapters/hall-rows.ts`), so a cut from one page to the next moves nobody.
+- **`layer: "mid"`** puts somebody in the scenery's own percent: they stay on
+  their stone at every panel shape. Without it a spot is in percent of the
+  panel, and the scenery behind it shifts from a phone to a desktop.
+
+## More of what a figure can do
+
+| Field                | What it does                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| `asleep`             | eyes closed on its feet, or nodding off from `at` on                      |
+| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`       |
+| `into`               | goes down a hole: nothing of it shows under the near lip                  |
+| `looms`              | a crowd as tall as it looks to someone small, then its own size           |
+| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does |
+| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills            |
+| `silhouette`, `haze` | only its shape, with that much night air before it                        |
+
+A backdrop's `lamp` is the one light of a dark place, drawn live over everybody
+(`panel-lamp.ts`); its `glow` is how much of its warmth falls on them (all of it
+turns a dark coat beside it grey). A picture prop with a `layer` belongs to the
+scenery like somebody of a layer, and
+`runs` makes it running water: a second picture fading in and out over it.
+
+A touch out of a fight has two times: `touch.at`, the knock, and `rings.at`,
+where the note, its name and the first ring start on one frame. A comic
+opening out of that fight (`carried`) opens on the second (`opensAt`,
+`comic-timing.ts`).
+
+**`heading`** on a panel letters a title in its middle, large, from `at` on: the
+story's own name on its last page.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
   place. `front` puts it over the cast; `motion` moves it once or a few
   times (`wobble`, `shiver`, `bob`, `swing`, `hop`; `tip` leans it over to its
-  `tilt`); `slide` brings it in, faster and faster with `falls`, and into the
-  ground's dust with `lands` (a fall that then goes never stops in the air); `words` letters a line on it
-  in the player's language, never in the picture.
+  `tilt`); `words` letters a line on it in the player's language, never in the
+  picture. `at` and `until` say when it comes and goes, `slide` brings it in
+  from the side (faster and faster with `falls`,
+  and into the ground's dust with `lands`: a fall that then goes never stops in
+  the air), and an actor named `aboard`
+  rides it with the same easing (the boat). A sound `ofMotion` is dropped with
+  Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
 - **`front`** on a piece of a layer puts it before who stands in that layer
   (`layer: "mid"`): the side of the boat they sit in.
@@ -316,6 +409,10 @@ same for a champion whose own look holds something, which would lie over it.
   or `floats` has none.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+- **Your own champion can be in the cast too**, and then a panel shows it
+  twice: a choice (24 Dec), in every chapter, not a fault. Where the two stand
+  side by side and nothing else says which is you, give "you" its name
+  (`tag`), as at the finale's fountain.
 
 ## Things that come and go
 
@@ -345,6 +442,9 @@ where it ends up, at once.
 - `has` puts a painted thing in its hand or under its arm (`tucked`). Two
   figures hand it over with the same time: `until` on one, `from` on the
   other.
+- `armsLow` lets both arms hang while it is side on, so what a champion or
+  a costume holds points at the ground: somebody listening, not about to
+  strike. Facing you or away, the arms are as ever.
 - `turned` turns it over about its own middle, as one figure: washed up on
   its head, or (180, with `echo`) its own picture in the water.
 - `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
@@ -402,7 +502,10 @@ the place's own painted shadows do. You say three things:
 - **What a figure is on,** `on: "the bench"`: only the contact then, so
   nothing hangs over the thing's front. It is as wide as the body near the
   ground, so set the figure on the thing's top, not in front of it, and give
-  `onWide` where that top ends under the body (a post, a wave's crest).
+  `onWide` where that top ends under the body (a post, a wave's crest), and
+  `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
+  a bench's narrow strip is hidden behind a round body. That shadow comes
+  nearer to us, so stand the figure back from the thing's front edge.
 
 The widths are read from the painted figure: a new skin or a new body needs
 nothing here.
@@ -415,6 +518,13 @@ lands: a new motion that leaves the ground adds its height to `aloft`
 `noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
 off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
 fails without one.
+
+## Coming in from the side
+
+`walkIn: { from, ms, at, how }` brings an actor in from `from` percent of the
+panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
+the pose it holds (dragged by its tail). A thing that rolls in takes
+`motion: { kind: "arrive", at }` (the tram, from the right).
 
 ## Held between two figures
 
@@ -452,22 +562,76 @@ cues: [
 A comic's recordings load when it opens, all its panels' cues name and no
 others (`comicRecordings`): nothing to list by hand.
 
+## Someone in the scenery
+
+An actor's spot is a part of the **panel**, and a panel's shape changes with
+the screen: a figure put "on the street" at 667×375 stands off it on a
+desktop. Someone who belongs to a place in the picture (asleep in a street,
+on a crate) says which layer they stand in, and their spot is then a part
+of **that layer's picture**:
+
+```ts
+{ who: "dew", pose: "wave", at: 0.3, asleep: true, tilt: -15,
+  layer: "mid", spot: { x: 35, bottom: 23.4, height: 11.5 } }
+```
+
+They keep their still, breathe slowly, and move with the layer. A painted thing that moves takes `layer` too
+(`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
+
+## Lying down, upside down, dropping in
+
+`tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
+asleep on its feet, 90 lies on its side, 180 hangs upside down. A skin's
+effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
+turned figure's: its lowest point, and its height as it lies. Give one in
+the air or on a thing `noShadow`. A bubble points at an upside-down
+speaker's cheek, on the bubble's own side.
+
+`fall: { at, ms }` drops an actor in from over the panel, faster and
+faster, landing at `at + ms`: put the landing's sound, lettering and shake
+there. With Reduce motion it is simply there from the landing on.
+
+A camera with an `at` holds its first shot until then ("holds, then pushes
+in"). A bubble's tail aims where its speaker is **at the end**, so on a big
+push in let the bubble pop in once the camera is most of the way there.
+Rigs are drawn sharp for a zoom up to 2.
+
+## Asleep
+
+`asleep: true` closes a pet's eyes in soft curves (`cast/closed-eyes.ts`),
+in every look and view; lean it well over too (`tilt` 14 or so), or at phone
+size it only looks pleased. The `heights-bubble` picture with
+`motion: { kind: "snooze", at }` is the bubble at its nose (its neck is the
+picture's upper left), and a small "z" with a `layer` stays by its sleeper
+at every size: over one sleeper at a time.
+
+A place with a low sun says which side it is on (`sun: "left"` in its
+backdrop): the cast's shades then reach away from it, as the painted ones
+do.
+
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
 drift up and fade (`drift: true`), or sink away from you (`drift: "down"`, a
 hum into a well). One that doesn't drift stays: keep two apart. The letters
-are the same in every language:
-`text: "KRUMP!"`. For the few that are written in each (a note's name, a
+are the same in every language: `text: "KRUMP!"`. `until` takes one away again
+before a bubble needs its place, and `tinted` gives it the scene's element
+colour. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
+
+Their ink edge is an SVG outline under each line (`story/lettering.ts`,
+`--edge` for its width), round at every corner: a text stroke's corners are
+mitred, and Chromium has no other join for HTML words, so a Vietnamese mark
+grew spikes. The words over a story's fight (`story-word.ts`) use it too.
 
 ## Quick to open
 
 A comic paints its whole cast before its first page shows, so a big crowd
 is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
-844 × 390, from `open` to the first page, the finale's evening took 15.8 s
-and chapter 1's opening 1.2 s. Four things keep it short, and
-a chapter gets them for free:
+844 × 390, from `open` to the first page: the finale's evening, everybody and
+all the Keepers, took 15.8 s and takes 2.8 (1.8 when opened again); chapter
+1's plan A 2.8 and 0.9. Four things keep it short, and a chapter gets them
+for free:
 
 - **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
   image a page holds is a small document, and Chromium looks after each of
@@ -480,22 +644,39 @@ a chapter gets them for free:
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
+- **The Keepers come painted**: each on the page its 2.0 design ships
+  (`boss-redesign/painted/`), the one its raid loads. A Keeper has nothing of
+  its own to paint for a comic but its guest (`cast/`).
+- **A villager is painted only in the views a page shows**
+  (`cast/pet-views.ts`): a pet has five, and most villagers never turn round.
+  A turn passes the views between, so those count too, and sunglasses are
+  measured on the front.
+- **It is got ready behind the map** (`comic-ahead.ts`). Once the map or the
+  trail has drawn, the comic it leads to next is painted a little at a time
+  while the page is idle (`pace.ts`: slices of 6 ms, a file at a time), and
+  all at once from the moment it is opened. It is let go when the player goes
+  elsewhere, and leaving while it is still coming calls it off. One comic at
+  a time. New work on opening a comic asks `pace.pause()` before each small
+  piece, or the trail stutters.
+- **While there is still a wait, the map says so** (`world/comic-wait.ts`):
+  bare words, faded in after 0.3 s, where no stop and no line of the Notebook
+  is.
 
-- **The Keepers come painted** (`story/keeper-art/`). Their raids paint them
-  in code behind the loading screen: about 2.5 s for all of them. A script
-  runs that same painting once and saves it, every pixel kept, so the comics
-  only load it; if a picture can't be had, the Keeper is painted as before.
-  After changing a Keeper's drawing or rig (`boss-<keeper>*.ts`), run
-  `npx playwright test --config scripts/keeper-paint/playwright.config.ts`
-  (`KEEPERS=inkpurr` for one) and commit `story/keeper-art/painted/`:
-  `tests/unit/keeper-art.test.ts` fails until then. The script also packs the
-  pictures smaller (`pack.py`: 8.5 MB instead of 9.6 for all of them), no
-  pixel changed. A Keeper is added in
-  `keeper-art-table.ts` and in its guest's `prepare`.
+Measured on 27 Dec 2026 on the harness built as the game is, in one headless
+Chromium at 667 × 375 with nothing else running: from the moment a comic is
+asked for to the moment it shows, before and after. Slowed 4× stands for a
+slow phone.
 
-`prepareComic` can do all of this before the comic is asked for.
+| Comic                               | as it is      | slowed 4×       |
+| ----------------------------------- | ------------- | --------------- |
+| the first one, map opened 3 s ago   | 0.44 → 0.13 s | 1.6–1.8 → 0.7 s |
+| the first one, trail tapped at once | 0.40 → 0.15 s | 1.5–1.6 → 1.7 s |
+| chapter 1's last, after a win       | 1.2 → 0.2 s   | 5.2 → 1.8–2.6 s |
 
-A real phone and Safari have not been measured.
+While the trail plays its arrival meanwhile, no frame takes over 50 ms as it
+is (one in 715 before and after took 33 to 50), and slowed 4× up to ten in
+640, against one to three before. A real phone and Safari have not been
+measured.
 
 ## What stays in memory
 

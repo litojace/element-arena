@@ -13,6 +13,8 @@ export interface Point {
 /** How far over its ground today's twin holds its current: its chest, and the middle of its bell (px). */
 const CHEST = 64,
   BELL = 112;
+/** A swung ring's front hangs this far under its middle (px). */
+export const SWING = 17;
 /** A twin's ground under its middle (px). */
 export const TWIN_FEET = 13;
 /** Over every raider and twin, under their numbers. */
@@ -30,17 +32,44 @@ function heightOf(stage: Stage, part: "core" | "head", id: string) {
 }
 export const chestOf = (stage: Stage, id = stage.boss.id) =>
   heightOf(stage, "core", id) ?? CHEST;
+/** Its rim, if it has one to swing a chain round: how high, and half its width (px). */
+export function rimOf(stage: Stage, id = stage.boss.id) {
+  const seat = isBlue(stage, id) ? 1 : 0,
+    rim = bossAnchors(stage.fx.scene, "storm-twins", seat)?.rim,
+    twin = stage.state.players.find((p) => p.id === id);
+  return rim && twin
+    ? { up: twin.y + TWIN_FEET - rim.y, wide: rim.wide }
+    : undefined;
+}
 /** The middle of its bell, where its face is. */
 export const bellOf = (stage: Stage, id = stage.boss.id) =>
   heightOf(stage, "head", id) ?? BELL;
 /** Half its bell (px). */
 export const BELL_HALF = TWIN_A * TWINS_SCALE;
-/** Both chests, Fizz's first. */
-export const chestsOf = (stage: Stage) =>
-  [0, 1].map((i) => chestOf(stage, stage.state.raid!.twins?.[i]?.id)) as [
-    number,
-    number,
-  ];
+/** The end of what its current leaves it by, if it says. */
+export const tipOf = (stage: Stage) =>
+  bossAnchors(stage.fx.scene, "storm-twins", isBlue(stage) ? 1 : 0)?.tip;
+/** Where a rope is tied to a twin: how high, and how far to a side of it (px). */
+export interface Tie {
+  up: number;
+  off: number;
+  /** Held low by its crook, the current leaves it up here. */
+  tip?: Point;
+}
+/** Both of those, Fizz's first: at their crooks, or at their chests. */
+export const tiesOf = (stage: Stage) =>
+  [0, 1].map((i): Tie => {
+    const id = stage.state.raid!.twins?.[i]?.id,
+      at = bossAnchors(stage.fx.scene, "storm-twins", i),
+      twin = stage.state.players.find((p) => p.id === id);
+    return at?.crook && twin
+      ? {
+          up: Math.max(0, twin.y - at.crook.y),
+          off: at.crook.x - twin.x,
+          tip: at.tip,
+        }
+      : { up: chestOf(stage, id), off: 0 };
+  }) as [Tie, Tie];
 /** What both share (the beam, the fields, a mark) is drawn with the first. */
 export const isFirst = (stage: Stage) => !isBlue(stage);
 export const ownColors = (stage: Stage) => currentOf(isBlue(stage));

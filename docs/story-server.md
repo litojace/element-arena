@@ -117,7 +117,8 @@ bot in the player's seat and prints wins, time and stars
 (`STORY_STAGE_OVERRIDE` to try other numbers). Tests of a rule open a room
 from a row with `openStage` (`tests/helpers/story-room.ts`).
 
-Not built yet: the finale's own rooms.
+The finale's own rooms (the Octave, First Tussle) are
+`apps/server/src/story/floor/`: [story-finale.md](story-finale.md).
 
 ### What a wave or elite stage says on screen
 
@@ -217,6 +218,11 @@ time the game is opened, not before every try, and never to a player who
 just read the comic to its end (`opening-heard.ts`). The room's clock waits
 for "ready" already, so the server has no part in it: every briefing's
 button says it through `sayReady` (`battle/say-ready.ts`).
+
+A player who walks in as the very champion they meet there also hears that
+champion's twin line (`TWIN_LINES`, the same file), once as well: alone, or
+after the opening (before its last line, where the player's reply answers
+that one).
 
 ### Someone to keep alive
 
@@ -327,6 +333,48 @@ database refuses the whole stage, so nothing is half paid.
 A player reads only their own progress, through `arena_story_state`
 (`GET /api/story`); the tables are closed to players. Both tables cascade
 from `arena_profiles`, so deleting an account removes them.
+
+## Friendship (migration `20261228070000_story_friendship.sql`)
+
+Each champion met in the story has three hearts; its friendship level is how
+many are won, in any order (`packages/shared/src/story/friendship.ts`):
+
+| Heart  | Won by                                                                             |
+| ------ | ---------------------------------------------------------------------------------- |
+| first  | clearing the stage a chapter's `friends` row names (chapter 1's leads: the Keeper) |
+| second | clearing the other one named: a side stage that features it, else a team stage     |
+| third  | beating any Keeper **as** that champion; with it beside you isn't enough           |
+
+- **Rows, not code.** A chapter names its deeds in `friends`
+  (`{ champion, deed, stage }`). `storyCatalogProblems` refuses a deed
+  outside its chapter, named twice, on the champion's other stage or where it
+  doesn't fight, and a lead without both by the end of its chapter. A
+  champion who isn't a lead may win its second in a later chapter.
+- **No table.** Levels are worked out from the stages the server saved as
+  won, so they can't disagree with them and no client step raises one. The
+  one fact that was missing is `arena_story_stages.won_as`: the champions a
+  stage (or its Encore) was won with. Row security and account deletion are
+  that table's own.
+- **Paid once.** With each win the server sends every level reached and not
+  yet claimed (`friendPayoutsDue`), so one missed is paid at the next win;
+  `arena_story_pay_friends` claims each as `friend:<champion>:<level>` and
+  gives the third level's Void Shards to that champion, not the one played
+  (docs/story-rewards.md, "Friendship").
+- **During a deploy** the server before this one is still up on the new
+  database. It refuses a key it doesn't know, so `wonAs` is sent only to a
+  server that asks (`p_won_as`), and a receipt without `friends` pays none.
+
+What a level opens beside the shards: at the first heart the champion says
+two lines of its own in the Lobby (`lobby-quips.ts`, `FRIEND_QUIPS`), at the
+second you may wear its Comic portrait (docs/hidden-picks.md, "Avatars").
+Both read `apps/client/src/story/friends-met.ts`.
+
+Every champion is open to every account, and the Keeper can be fought as a
+champion who also stands beside you there, so no heart is out of reach.
+`GET /api/story` sends `friends`: the champions of the chapters shown, with
+their hearts as bits. The World Notebook (`story/world/friends-view.ts`)
+draws them with what wins the next one, and the results sheet
+(`story/friend-ups.ts`) those a win raised.
 
 ## Stamps on a card (migration `20261223230000_story_stamps.sql`)
 

@@ -1,6 +1,7 @@
 import { dot, group, line, mirrored } from "../../../../champion-redesign/kit";
 import { harness, tassets, type BreastCut } from "../../armor/harness";
-import { plate, rivets, rune } from "../../armor/steel";
+import { plate, rivets, rune, steelFill } from "../../armor/steel";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit, TailorView } from "../../types";
 import { kelpBehind } from "./back";
 import { barnacles } from "./growth";
@@ -57,6 +58,28 @@ const plates = (view: TailorView) => (k: Kit) =>
       ),
     hung: (k, dir) => tassets(k, IRON, dir),
   });
+
+/** The skirt's rear plate: a hull plate over its tail, a wave of sea light on it. */
+export const REAR_PLATE = flapOverTail({
+  top: 151,
+  foot: 163.4,
+  wide: [15, 19.4],
+  cut: "point",
+  fill: (k) => steelFill(k, "rear", IRON, [82, 150, 118, 168]),
+  worn: (_, _on, edge) =>
+    line(edge, IRON.deep, 5.4, 0.7) +
+    line(edge, IRON.edge, 2.4, 0.75) +
+    rune(IRON, "M91 161.4Q95.4 157 100 161.4Q104.6 165.8 109 161.4", 1.5),
+  hungBy: () =>
+    rivets(
+      IRON,
+      [
+        [88, 155],
+        [112, 155],
+      ],
+      1.5,
+    ),
+});
 
 /** Pauldrons: a clam shell in Stage I, long spines on it from Stage II. */
 const SHELL =

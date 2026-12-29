@@ -16,6 +16,7 @@ import {
   type LayerName,
   type SceneBox,
 } from "./backdrops/backdrop";
+import type { Pace } from "./pace";
 import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
@@ -39,11 +40,17 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
 const propPicture = (p: ComicProp): string | undefined =>
   "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
 
-/** The painted props a comic's panels place. */
+/** The painted props a comic's panels place, and what runs over them. */
 export function propPicturesFor(comic: Comic): string[] {
   return comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      (panel.props ?? []).flatMap((p) => propPicture(p) ?? []),
+      (panel.props ?? [])
+        .flatMap((p) => [
+          propPicture(p),
+          "runs" in p ? p.runs?.picture : undefined,
+          "struck" in p ? p.struck?.picture : undefined,
+        ])
+        .filter((name) => name !== undefined),
     ),
   );
 }
@@ -52,13 +59,16 @@ export function propPicturesFor(comic: Comic): string[] {
  * Download and decode every picture a comic shows (its backdrops' and its
  * painted props'), before it opens.
  */
-export const loadScenery = (comic: Comic) =>
-  loadPictures([
-    ...picturesFor(
-      comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
-    ),
-    ...propPicturesFor(comic),
-  ]);
+export const loadScenery = (comic: Comic, pace: Pace) =>
+  loadPictures(
+    [
+      ...picturesFor(
+        comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+      ),
+      ...propPicturesFor(comic),
+    ],
+    pace.fetch,
+  );
 
 /** A prop's picture, decoded, or undefined (a rock keeps the kit's sprite). */
 export function paintedProp(
@@ -106,10 +116,13 @@ export function layerPieces(
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
       piece.box ? "is-boxed" : "",
+      piece.lamplit ? "is-lamplit" : "",
       piece.rung ? "is-ringing" : "",
     ]
       .filter(Boolean)
       .join(" ");
+    if (piece.across !== undefined)
+      img.style.setProperty("--across", `${piece.across}%`);
     img.dataset.picture = piece.picture;
     if (piece.front) img.dataset.front = "";
     if (piece.keepClear) img.dataset.keepClear = "";
@@ -137,6 +150,11 @@ export function fillLayer(slot: HTMLElement | null, pieces: HTMLElement[]) {
   const ground = first instanceof HTMLImageElement ? first : undefined;
   if (figures && ground) {
     figures.style.aspectRatio = `${ground.naturalWidth} / ${ground.naturalHeight}`;
+    // Shown as far across as its picture is.
+    figures.style.setProperty(
+      "--across",
+      ground.style.getPropertyValue("--across"),
+    );
     figures.classList.add(
       "sc-scene",
       ...ground.className

@@ -59,8 +59,11 @@ export interface Hem {
 /** Every standing figure's feet, by panel shown. */
 export function standingFeet(page: Page) {
   return page.evaluate((frameWidth) => {
-    /** The lowest row of solid pixels, as a share of the picture. */
+    /** The lowest row of solid pixels, as a share of the picture; one with
+     *  something under its feet (your skin's cape, story-comic-skins.spec.ts
+     *  holds how far; its own dark shadow) says where its body ends over it. */
     const lowest = (figure: HTMLCanvasElement) => {
+      if (figure.dataset.feet) return Number(figure.dataset.feet);
       const { width, height } = figure;
       const px = figure
         .getContext("2d")!
@@ -153,7 +156,13 @@ function floorProblems(feet: readonly Foot[], floor: Floor) {
       return [`${at(foot)} is off the floor, which ends at ${floor.wall}`];
     if (frameX === undefined) return [];
     return (floor.things ?? [])
-      .filter((t) => frameX > t.from && frameX < t.to && bottom > t.foot)
+      .filter(
+        (t) =>
+          frameX > t.from &&
+          frameX < t.to &&
+          bottom > t.foot &&
+          bottom < (t.top ?? Infinity),
+      )
       .map((t) => `${at(foot)} stands in ${t.what} (its foot: ${t.foot})`);
   });
 }

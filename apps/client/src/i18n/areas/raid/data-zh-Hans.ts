@@ -188,9 +188,9 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.lullaby.summary": "跳过三道柔和的光环。每被打中一次叠一层瞌睡。",
   "raid.attack.lullaby.tip":
     "跳起来躲扩散的光环，或避开它们的路线。叠满三层瞌睡就会睡着；队友打你一下就能叫醒你，不会掉血。",
-  "raid.attack.tail-splash": "长鼻猛击",
-  "raid.attack.tail-splash.summary": "一条宽路线标出长鼻的攻击范围。走出去。",
-  "raid.attack.tail-splash.tip": "在 Snoozaku 的梦之长鼻砸下来前离开标记路线。",
+  "raid.attack.tail-splash": "睡帽猛击",
+  "raid.attack.tail-splash.summary": "一条宽路线标出睡帽的攻击范围。走出去。",
+  "raid.attack.tail-splash.tip": "在 Snoozaku 的超长睡帽砸下来前离开标记路线。",
   "raid.attack.dream-bubbles": "梦泡泡",
   "raid.attack.dream-bubbles.summary": "慢速泡泡会跟着你。戳破或一直移动。",
   "raid.attack.dream-bubbles.tip":
@@ -247,34 +247,34 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "踩错符文或超时，全队都会被炸。新的梦主会拿到新序列；注意听 TA 喊。",
 
-  "raid.info.grumblecrag.epithet": "水晶角山羊",
+  "raid.info.grumblecrag.epithet": "顶着断柱的大王",
   "raid.info.grumblecrag.signature": "引它冲锋撞柱",
   "raid.info.grumblecrag.blurb":
-    "一只脾气暴躁又倔强的山羊，披着长满苔藓的石头羊毛，卷曲的角是发光的琥珀水晶。把它的冲锋引向石柱撞晕它，然后攻击它胸口的水晶核心。",
-  "raid.info.tidewyrm.epithet": "涨潮来袭",
+    "一只脾气暴躁又倔强的山羊，撞柱子撞得太猛，柱顶卡在了两只角中间，它非说那是王冠。把它的冲锋引向石柱撞晕它，然后攻击它胸口的水晶核心。",
+  "raid.info.tidewyrm.epithet": "沙堡之王",
   "raid.info.tidewyrm.signature": "让它搁浅在岛上",
   "raid.info.tidewyrm.blurb":
-    "一只调皮的六角恐龙，自称潮汐之王，额头上嵌着珍珠。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
+    "一只得意洋洋的寄居蟹，背着沙堡自称潮汐之王，塔楼却老被海浪啃掉。把它的潜袭引到陆地上，涨潮时分站到各个小岛上，再把朋友从泡泡里戳出来。",
   "raid.info.gloomshade.epithet": "熄灯时间",
   "raid.info.gloomshade.signature": "找出有影子的那个",
   "raid.info.gloomshade.blurb":
-    "一只圆滚滚、长着猫耳的活墨水精灵，尾巴是一弯新月。保持灯笼亮着，在分身中找到真身，诅咒蔓延时记得散开。",
-  "raid.info.somnara.epithet": "食梦貘",
+    "一只活墨水做的猫，搬进墨水罐就不走了，还把盖子当帽子戴。保持灯笼亮着，在分身中找到真身，诅咒蔓延时记得散开。",
+  "raid.info.somnara.epithet": "值班时睡着的月亮",
   "raid.info.somnara.signature": "踩出只有梦主能看到的符文",
   "raid.info.somnara.blurb":
-    "一只胖嘟嘟、困兮兮的貘，戴着星星睡帽，零食是梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
-  "raid.info.prismatail.epithet": "棱镜壳蜗牛",
+    "胖嘟嘟的月牙值班时睡着了，网里兜满了它本该看守的梦。只有一名队员能看到它的梦；全队要按顺序踩对符文才能叫醒它。",
+  "raid.info.prismatail.epithet": "迪斯科球蜗牛",
   "raid.info.prismatail.signature": "把阳光接力到它的心脏",
   "raid.info.prismatail.blurb":
-    "一只骄傲又闪亮的蜗牛，螺旋壳由棱镜水晶构成，能把光分成彩虹。它的心脏在护盾后的螺旋里发光：把阳光一人接一人传过去，直到照到心脏、击碎护盾。",
+    "一只骄傲又闪亮的蜗牛，背着迪斯科球当壳，闪到自己在室内也得戴爱心墨镜。它的心脏在护盾后的球上发光：把阳光一人接一人传过去，直到照到心脏、击碎护盾。",
   "raid.info.emberwing.epithet": "把天空拉下来",
   "raid.info.emberwing.signature": "同时点燃三个火盆",
   "raid.info.emberwing.blurb":
-    "一只得意洋洋的孔明灯精灵，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
+    "一只得意洋洋的热气球，光顾着烤棉花糖，死活不肯下来。同时点燃三个火盆，把它从天上拽下来。",
   "raid.info.storm-twins.epithet": "Fizz 和 Crackle",
   "raid.info.storm-twins.signature": "同时打倒双子",
   "raid.info.storm-twins.blurb":
-    "两只漂浮的雷电水母，被一条噼啪作响的光带连在一起。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
+    "一把蹦蹦跳跳的伞，一把湿答答、气鼓鼓的伞，一对超来电的好朋友。用相反的电荷配对，在其中一个复活另一个之前把两个都打倒。",
 
   "raid.chapter.grumblecrag.1": "唤醒大山",
   "raid.chapter.grumblecrag.1.objective": "把冲锋引向石柱。重击时跳起来。",
@@ -291,7 +291,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1": "退潮",
   "raid.chapter.tidewyrm.1.objective": "把潜袭引到岛上。跳过低浪。",
   "raid.chapter.tidewyrm.1.detail":
-    "涟漪跟着你时，把它带上小岛再离开：Tidelotl 会浮出水面搁浅在陆地上，任你攻击。跳过低浪，穿过泡泡。",
+    "涟漪跟着你时，把它带上小岛再离开：Crabalot 会浮出水面搁浅在陆地上，任你攻击。跳过低浪，穿过泡泡。",
   "raid.chapter.tidewyrm.2": "潮汐转向",
   "raid.chapter.tidewyrm.2.objective": "分站到各个小岛上。把被困的朋友戳出来。",
   "raid.chapter.tidewyrm.2.detail":
@@ -353,7 +353,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "盯住两条血条。跳起来躲连线光束，连锁闪电时散开。",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时开启秘仪；最终一击在超级雷暴阶段解锁。跳起来躲连线光束，离开双子冲锋的两条路线。",
+    "Fizz 和 Crackle 的血量和硬直分开计算。把伤害分给两个。合计血量 67% 和 33% 时进入新的一章，你的秘仪会变强；最终一击在超级雷暴阶段解锁。跳起来躲连线光束，离开双子冲锋的两条路线。",
   "raid.chapter.storm-twins.2": "风暴",
   "raid.chapter.storm-twins.2.objective": "相反符号配对。跟着光束绕过铜柱。",
   "raid.chapter.storm-twins.2.detail":
@@ -391,7 +391,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3": "升格之潮",
   "raid.chapter.ascendant.tidewyrm.3.objective": "让它搁浅。熬过连招。",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "节奏变快。搁浅结束时它会甩尾两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
+    "节奏变快。搁浅结束时它会横扫大钳子两次，第二圈更大。涨潮接潜袭，暗流接海浪。",
   "raid.chapter.ascendant.gloomshade.1": "蚀月庭院",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜幕降临前进入光里。躲开每一次猛扑。",
@@ -410,16 +410,16 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1": "辗转难眠",
   "raid.chapter.ascendant.somnara.1.objective": "梦潮来时听队友喊。分担双梦。",
   "raid.chapter.ascendant.somnara.1.detail":
-    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。等 TA 喊出来，大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。长鼻猛击落空会召来流星砸你。",
+    "梦潮淹没甲板：只有一个踏板保持清醒，也只有被标记的人知道是哪个。等 TA 喊出来，大家都跑过去。双梦时两个梦主各看到一半符文：轮流喊。睡帽猛击落空会召来流星砸你。",
   "raid.chapter.ascendant.somnara.2": "清醒深处",
   "raid.chapter.ascendant.somnara.2.objective":
     "喊得又快又清楚。小心会变招的猛击。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "长鼻猛击可能中途变成流星雨：变招后会重新给出完整预警，看清再躲。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会专盯正在复活队友的人。",
+    "睡帽猛击可能中途变成流星雨：变招后会重新给出完整预警，看清再躲。噩梦会把流星砸向踩错的人，梦潮落下后清醒的踏板会响起摇篮曲。它会专盯正在复活队友的人。",
   "raid.chapter.ascendant.somnara.3": "升格之梦",
   "raid.chapter.ascendant.somnara.3.objective": "熬过连招。持续喊出符文。",
   "raid.chapter.ascendant.somnara.3.detail":
-    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，星之心醒来时就打它。",
+    "节奏变快。流星落在你常躲的地方，站着不动输出会把它们引到你身上。一直动，一直喊，等它醒来就打星星灯。",
   "raid.chapter.ascendant.prismatail.1": "日冕黎明",
   "raid.chapter.ascendant.prismatail.1.objective":
     "太阳移动时重建接力。把光传下去。",
@@ -435,7 +435,7 @@ const lines: Lines<typeof raidData> = {
     "两条光路，移动的太阳。熬过连招。",
   "raid.chapter.ascendant.prismatail.3.detail":
     "节奏变快。光环在你常躲的地方收拢，站着不动输出会招来光枪。日蚀会移动两个天窗：分头行动，3 秒内重建两条路线。",
-  "raid.chapter.ascendant.emberwing.1": "孔明灯升空",
+  "raid.chapter.ascendant.emberwing.1": "热气球升空",
   "raid.chapter.ascendant.emberwing.1.objective":
     "狂风来时守住火焰。一起点燃连结灯芯。",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -445,7 +445,7 @@ const lines: Lines<typeof raidData> = {
     "守火人别乱动。小心会变招的俯冲。",
   "raid.chapter.ascendant.emberwing.2.detail":
     "俯冲可能中途变成熄焰狂风：变招后会重新给出完整预警，看清再躲。点燃灯芯后，Lumiwick 会朝其中一团新火吹：守火人必须顶住。顶住的守火人头上会落下余烬。它会专盯正在复活队友的人。",
-  "raid.chapter.ascendant.emberwing.3": "升格孔明灯",
+  "raid.chapter.ascendant.emberwing.3": "升格热气球",
   "raid.chapter.ascendant.emberwing.3.objective":
     "三根灯芯，一口气。熬过连招。",
   "raid.chapter.ascendant.emberwing.3.detail":
@@ -479,17 +479,17 @@ const lines: Lines<typeof raidData> = {
     "把 Cragmuff 撞到石柱上，额外增加 25 硬直。",
   "raid.perk.grumblecrag.pangrove":
     "用「遁地」钻到地下时，岩石齐射从你头顶飞过。",
-  "raid.perk.tidewyrm.voltkit": "攻击搁浅的 Tidelotl 会额外增加硬直。",
+  "raid.perk.tidewyrm.voltkit": "攻击搁浅的 Crabalot 会额外增加硬直。",
   "raid.perk.tidewyrm.cindrake": "落在泡泡牢笼旁边就能一次戳破。",
   "raid.perk.tidewyrm.tidefin": "你的分身在场时，潜袭涟漪会跟着分身而不是你。",
   "raid.perk.tidewyrm.terradon": "戳破附近所有泡泡，并救出泡泡牢笼里的队员。",
   "raid.perk.tidewyrm.coilemur": "甩鞭打泡泡牢笼，把队友拽出来。",
   "raid.perk.tidewyrm.pyranda": "爆炸落点的所有泡泡都会被戳破，包括泡泡牢笼。",
   "raid.perk.tidewyrm.glacelle":
-    "在搁浅的 Tidelotl 身上绽放，把它多冻住 2 秒。",
-  "raid.perk.tidewyrm.pangrove": "勾住搁浅的 Tidelotl 会额外增加硬直。",
+    "在搁浅的 Crabalot 身上绽放，把它多冻住 2 秒。",
+  "raid.perk.tidewyrm.pangrove": "勾住搁浅的 Crabalot 会额外增加硬直。",
   "raid.perk.tidewyrm.mossloth":
-    "幼苗在搁浅的 Tidelotl 旁爆开，让它多搁浅 1 秒。",
+    "幼苗在搁浅的 Crabalot 旁爆开，让它多搁浅 1 秒。",
   "raid.perk.gloomshade.voltkit": "照亮避雷针周围的地面，显出真正的影子。",
   "raid.perk.gloomshade.lumoth": "重新点亮附近的灯笼，并净化你周围队友的诅咒。",
   "raid.perk.gloomshade.mystowl":
@@ -563,7 +563,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.spark-aura.description":
     "站在蓬松的雷雨云上，一金一蓝两道闪电绕着你飘",
   "raid.reward.twin-spark": "双子火花",
-  "raid.reward.twin-spark.description": "两只小雷电水母在火花雨中相遇",
+  "raid.reward.twin-spark.description": "两把伞伞尖一碰，火花四溅",
   "raid.reward.twin-spark.goal": "壮举：2 秒内先后击败双子",
   "raid.reward.flashpoint": "燃点",
   "raid.reward.lone-conductor": "孤独导体",
@@ -598,7 +598,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "彩虹水晶头像框",
   "raid.reward.halo-aura": "光晕光环",
   "raid.reward.halo-aura.description":
-    "背着水晶壳的小蜗牛绕着你爬，身后拖出一道彩虹",
+    "背着迪斯科球壳的小蜗牛绕着你爬，身后拖出一道彩虹",
   "raid.reward.rainbow-fan": "彩虹扇",
   "raid.reward.rainbow-fan.description": "彩虹水晶碎片在你身后扇形绽放",
   "raid.reward.rainbow-fan.goal":
@@ -641,14 +641,14 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "镶着珍珠的珊瑚头像框",
   "raid.reward.tidal-aura": "潮汐光环",
   "raid.reward.tidal-aura.description":
-    "两只六角恐龙宝宝在泡泡托起的环形小溪里漂流",
+    "两只背着沙堡的螃蟹宝宝在泡泡托起的环形小溪里漂流",
   "raid.reward.splashdown": "浪花飞溅",
   "raid.reward.splashdown.description": "海浪在你身后升起，碎成一片水雾",
-  "raid.reward.splashdown.goal": "壮举：一场团本里让 Tidelotl 搁浅 4 次",
+  "raid.reward.splashdown.goal": "壮举：一场团本里让 Crabalot 搁浅 4 次",
   "raid.reward.flash-flood": "山洪",
   "raid.reward.lone-current": "孤独洋流",
   "raid.reward.shipwright": "造船匠",
-  "raid.reward.shipwright.goal": "让 Tidelotl 搁浅 30 次（输赢都算）",
+  "raid.reward.shipwright.goal": "让 Crabalot 搁浅 30 次（输赢都算）",
   "raid.reward.lightbringer": "携光者",
   "raid.reward.dusk-colors": "暮行者",
   "raid.reward.moonlit-skin": "月下旅人",
@@ -681,7 +681,7 @@ const lines: Lines<typeof raidData> = {
     "你的专属毛绒星星垫，已经被三只睡着的小羊占了",
   "raid.reward.sweet-dreams": "好梦",
   "raid.reward.sweet-dreams.description":
-    "一只小梦貘趴在你身后缀满星星的云朵上打盹",
+    "一弯戴睡帽的小月亮在你身后缀满星星的云朵上打盹",
   "raid.reward.sweet-dreams.goal":
     "壮举：解开一个梦并通关，没有踩错符文也没有超时",
   "raid.reward.daydream-dash": "白日梦冲刺",

@@ -8,14 +8,26 @@ import type {
   ClipVoice,
 } from "../../apps/client/src/skill-audio/skill-audio";
 import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
-import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
+import {
+  SOUND_FILES,
+  SoundLibrary,
+} from "../../apps/client/src/sounds/sound-files";
 import { matchSounds } from "../../apps/client/src/battle-music";
+import { keeperNote, NOTE_IDS } from "../../packages/shared/src/keeper-notes";
+import {
+  playNote,
+  prepareNotes,
+} from "../../apps/client/src/plaza/notes/note-sounds";
 import {
   comicRecordings,
   panelCues,
   SOUND_WAIT_MS,
   withRecordings,
 } from "../../apps/client/src/story/comic/comic-cues";
+import {
+  comicBeds,
+  strayRecordings,
+} from "../../apps/client/src/story/comic/comic-recordings";
 import {
   comicCall,
   type ComicAudio,
@@ -505,18 +517,67 @@ it("loads no recorded sound at launch: a player who never opens the story pays n
     "stars-all",
   ]);
 });
+it("loads the Keepers' note as the Plaza asks, and plays all eight from it, not its recipe", async () => {
+  allowed = true;
+  const { audio, fetched } = withSounds();
+  audio.start();
+  await flush();
+  await prepareNotes(audio);
+  // One recording: the note the comics play (docs/keeper-notes.md).
+  expect(fetched).toEqual([SOUND_FILES["story-keeper-note"].url]);
+  const ctx = contexts[0]!,
+    oscillators = ctx.oscillators.length;
+  const before = ctx.sources.length;
+  for (const id of NOTE_IDS) playNote(audio, id, 1);
+  expect(ctx.oscillators).toHaveLength(oscillators);
+  // All eight at once, each at its own pitch: DO as recorded, up to its octave.
+  const rates = ctx.sources.slice(before).map((s) => s.playbackRate.value);
+  expect(rates).toEqual(
+    NOTE_IDS.map((id) => 2 ** (keeperNote(id).semitone / 12)),
+  );
+  expect(rates.at(-1)).toBe(2);
+});
+
+it("a floor game's notes are asked for behind its loading screen, not in its fight", () => {
+  const told = (story: object) => matchSounds({ story } as Snapshot);
+  const seven = ["do", "re", "mi", "fa", "sol", "la", "ti"];
+  const octave = told({ octave: {} });
+  for (const note of seven) expect(octave).toContain(`story-held-${note}`);
+  expect(octave).toEqual(
+    expect.arrayContaining(["story-keeper-note", "story-fawn-hum"]),
+  );
+  // Both rooms end on the eighth note, over the seven held.
+  for (const sounds of [octave, told({ tussle: {} })])
+    expect(sounds).toEqual(
+      expect.arrayContaining(["story-seven-held", "story-eighth-note"]),
+    );
+});
 it("loads a comic's own recordings before it opens, and no other", async () => {
   allowed = true;
   const { audio, fetched } = withSounds();
   audio.start();
   await flush();
   const comic = COMICS[0]!;
-  const own = comicRecordings(comic);
+  // (Its cues', and what its places have behind them.)
+  const own = [
+    ...new Set([
+      ...comicRecordings(comic),
+      ...strayRecordings(comic),
+      ...comicBeds(comic),
+    ]),
+  ];
+  expect(own).toContain("story-bed-meadow");
   expect(audio.soundsPrepared(own)).toBe(false);
   await withRecordings(comic, audio, async () => {});
   expect(audio.soundsPrepared(own)).toBe(true);
   expect(audio.sounds.decoded().sort()).toEqual([...own].sort());
   expect(fetched).toHaveLength(own.length);
+  // A comic that closed lets its long ones go, and asks again next time.
+  audio.releaseSounds(comicBeds(comic));
+  expect(audio.sounds.decoded()).not.toContain("story-bed-meadow");
+  expect(audio.sounds.decoded()).toContain("story-turn");
+  await withRecordings(comic, audio, async () => {});
+  expect(audio.sounds.decoded()).toContain("story-bed-meadow");
 });
 it.each(COMICS.map((comic) => [comic.id, comic] as const))(
   "%s asks for every recording its panels play",

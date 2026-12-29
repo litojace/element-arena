@@ -4,11 +4,12 @@
  * instead of a fight.
  */
 import type { AnimationState } from "../../../animation/controller";
-import type { Mood } from "../../../creature-design";
-import type { LotlPose } from "../../../boss-tidelotl";
+import type { AnyMood } from "../../../creature-design";
+import { LOTL_SCALE, type LotlPose } from "../../../boss-tidelotl";
 import { paintTidelotl, readyAtlas } from "../../../boss-tidelotl-rig";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
 /** Of its size in the raid: all of it, frills and tail up, in one cell. */
@@ -53,15 +54,30 @@ const SLIDING: Pose = {
   flare: 0.6,
 };
 
-const FACES: Record<Mood, Pose> = {
+/** Its frills hanging. */
+const HUNG = { droop: 1, gillAmp: 0.4 } as const;
+
+export const TIDELOTL_FACES: Record<AnyMood, Pose> = {
   normal: { expr: "idle", mouth: "smile" },
   happy: { expr: "smug", mouth: "grin" },
   // Small and tired on the sand: its frills hang.
-  hurt: { expr: "sad", mouth: "wavy", droop: 1, gillAmp: 0.4 },
-  dizzy: { expr: "sad", mouth: "wavy", droop: 1, gillAmp: 0.4 },
+  hurt: { expr: "sad", mouth: "wavy", ...HUNG },
+  dizzy: { expr: "sad", mouth: "wavy", ...HUNG },
   focus: { expr: "glare", mouth: "smirk" },
   // Worn out: a champion's face at a lost match's end.
   beaten: { expr: "closed", mouth: "wavy", droop: 0.6 },
+  // The story's (art/story-faces.ts), of the eyes and mouths it has. Its sad
+  // eyes have a tear: for sadness alone. A comic sizes a figure by its
+  // outline, its frills too, so each holds them as an everyday face does: hung
+  // as when it is hurt, or as they are. Else a new face would resize it and
+  // move its bubbles.
+  sad: { expr: "sad", mouth: "frown", ...HUNG },
+  worried: { expr: "wide", mouth: "wavy", ...HUNG },
+  gentle: { expr: "smug", mouth: "smile" },
+  surprised: { expr: "wide", mouth: "o" },
+  ashamed: { expr: "closed", mouth: "frown", ...HUNG },
+  listening: { expr: "idle", mouth: "smirk" },
+  determined: { expr: "glare", mouth: "frown" },
 };
 
 const heldPose = (held: AnimationState): Pose =>
@@ -118,7 +134,7 @@ export async function prepareTidelotl(): Promise<RigMaker> {
     let before: Pose | undefined,
       now0: AnimationState | undefined,
       since = 0;
-    return {
+    const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
       render({ order, held, mood, ownShade }, x, y, now, scale, alpha) {
         if (held !== now0) {
@@ -157,7 +173,7 @@ export async function prepareTidelotl(): Promise<RigMaker> {
             {
               ...between(before ?? heldPose(held), heldPose(held), t),
               ...tidelotlBody(doing.move, doing.k),
-              ...FACES[mood ?? "normal"],
+              ...TIDELOTL_FACES[mood ?? "normal"],
               pearl: light,
             },
             now / 1000,
@@ -166,5 +182,6 @@ export async function prepareTidelotl(): Promise<RigMaker> {
       },
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, "tidewyrm", SIZE * LOTL_SCALE);
   };
 }

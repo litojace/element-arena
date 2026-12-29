@@ -4,18 +4,17 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "尖塔",
+  "spire.badge": "尖塔最高层数：{floor}",
   "spire.kicker": "尖塔 · 第 {floor} 层",
   "spire.floorTitle": "第 {floor} 层 · {name}",
   "spire.solo": "单人",
   "spire.climbers": "{n} 名登塔者",
   "spire.listSep": "、",
-  "spire.card.clearFirst": "先通关 {boss}",
   "spire.card.floor": "第 {floor} 层",
   "spire.card.new": "新",
   "spire.card.line": "第 {floor} 层 · 检查点 {checkpoint}",
-  "spire.card.lineLocked": "一波波回响、精英和升格首领",
+  "spire.card.lineGate": "第 1–{top} 层人人可玩",
   "spire.card.label": "尖塔，第 {floor} 层，检查点 {checkpoint}",
-  "spire.card.labelLocked": "尖塔，未解锁：先通关 {boss}",
   "spire.card.floors": "{n} 层",
   "spire.card.foot": "登塔 · 祝福 · 奖励",
   "spire.tab.climb": "登塔",
@@ -33,7 +32,8 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "离开队伍才能单人登塔",
   "spire.start.climbFrom": "从第 {floor} 层开爬",
   "spire.start.party": "开始组队登塔",
-  "spire.start.locked": "通关一次 {boss} 即可开启尖塔。",
+  "spire.start.gate":
+    "第 1–{top} 层人人可玩 · 通关 {boss} 即可开启第 {next} 层",
   "spire.start.inRoom": "请先离开当前房间。",
   "spire.start.notLeader": "由队长开始登塔。",
   "spire.start.whereElite":
@@ -55,6 +55,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "已通关",
   "spire.state.conquerFirst": "先征服第 {zone} 区",
   "spire.state.raidFirst": "先通关它的团本",
+  "spire.state.gate": "先通关 {boss}",
   "spire.state.next": "下一层",
   "spire.state.floorFirst": "先通关第 {floor} 层",
   "spire.state.nextToClimb": "下一层待挑战",
@@ -163,6 +164,18 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "本场没有自我复活：小心闪避。",
   "spire.brief.reviveAlly": "站在倒地队友身边即可复活。",
   "spire.brief.reviveFloor": "每层一次自我复活。",
+  "spire.again.title": "再来一把！",
+  "spire.again.down": "全员倒下，第 {floor} 层重新开始。",
+  "spire.again.time": "时间到，第 {floor} 层重新开始。",
+  "spire.again.only": "这次登塔只有这一次机会，冲就完了！",
+  "spire.again.stamp": "已使用",
+  "spire.again.markReady": "重试机会还在",
+  "spire.again.markUsed": "重试机会已用",
+  "spire.brief.secondTry":
+    "每次登塔有一次重试：第一次失败的楼层会重新开始，祝福全都保留。",
+  "spire.brief.secondTryRestart":
+    "再输一次，登塔就结束；下次从第 {floor} 层开始。",
+  "spire.brief.secondTryUsed": "重试机会已用：这场输了，登塔就结束。",
   "spire.brief.defeatEnds": "失败即结束登塔。",
   "spire.brief.defeatRestart": "失败即结束登塔；之后从第 {floor} 层重新开始。",
   "spire.brief.eliteCheckpoint":
@@ -203,6 +216,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "第 {zone} 区已征服——尖塔归你啦！",
   "spire.end.conquered": "第 {zone} 区已征服！",
   "spire.end.cleared": "第 {floor} 层通关！",
+  "spire.end.gate": "队伍里每个人都通关过 {boss}，第 {next} 层才会开启。",
+  "spire.end.gateButton": "挑战 {boss}",
   "spire.end.bossHeld": "{boss} 守住了第 {floor} 层",
   "spire.end.echoesHeld": "回响守住了第 {floor} 层",
   "spire.end.saving": "正在保存你的楼层…",
@@ -260,10 +275,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "喷发会落在你常躲的位置，站着不动输出会招来践踏，重击可能中途变成别的招式（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.2.name": "泻湖",
-  "spire.zone.2.ascendant": "升格 Tidelotl",
-  "spire.zone.2.guide": "Tidelotl 团本，分步讲解",
+  "spire.zone.2.ascendant": "升格 Crabalot",
+  "spire.zone.2.guide": "Crabalot 团本，分步讲解",
   "spire.zone.2.bossLead":
-    "进化版 Tidelotl。团本的规则照旧（把它的潜袭引到岛上，涨潮时大家分站各岛，戳破泡泡），但难度拉满：新招式、连招，破绽更少。",
+    "进化版 Crabalot。团本的规则照旧（把它的潜袭引到岛上，涨潮时大家分站各岛，戳破泡泡），但难度拉满：新招式、连招，破绽更少。",
   "spire.zone.2.bossReads":
     "间歇泉会在你常躲的位置喷出，站着不动输出会招来间歇泉线，潜袭可能沉下去变成间歇泉（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.3.name": "灯笼庭院",
@@ -279,7 +294,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "进化版 Snoozaku。团本的规则照旧（梦主喊出符文，按顺序踩踏板，跳起来躲摇篮曲光环，叫醒睡着的人），但难度拉满：两个梦主各看到一半符文；梦潮时只有被标记的人知道哪个踏板还醒着，由 TA 喊出来；还有连招，破绽更少。",
   "spire.zone.4.bossReads":
-    "星星会落在你常躲的位置，站着不动输出会招来星星，长鼻猛击可能变成流星雨（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
+    "星星会落在你常躲的位置，站着不动输出会招来星星，睡帽猛击可能变成流星雨（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.5.name": "太阳中庭",
   "spire.zone.5.ascendant": "升格 Prismell",
   "spire.zone.5.guide": "Prismell 团本，分步讲解",
@@ -416,7 +431,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.borrowed": "Cragmuff 的喷发",
   "spire.mechanic.eruption.hint": "会追着你：一直移动",
   "spire.mechanic.eruption.cue": "喷发在追你——别停下！",
-  "spire.mechanic.bubbles.borrowed": "Tidelotl 的泡泡弹幕",
+  "spire.mechanic.bubbles.borrowed": "Crabalot 的泡泡弹幕",
   "spire.mechanic.bubbles.hint": "在慢速泡泡间穿行或戳破它们：被击中会定身",
   "spire.mechanic.bubbles.cue": "泡泡来了——穿过去或戳破！",
   "spire.mechanic.hands.borrowed": "Inkpurr 的暗影之手",

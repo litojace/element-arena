@@ -6,20 +6,30 @@
 import type { EndView } from "../end/view";
 import { WHOLE, type Moved } from "./words-markup";
 
-/** The title and the medals' names, each on its one line: at the largest
- *  size, up to the stylesheet's, at which it fits. */
-function fitNames(words: HTMLElement) {
-  for (const name of Array.from(
-    words.querySelectorAll<HTMLElement>("h2, .rx-moments b"),
-  )) {
-    name.style.fontSize = "";
-    const room = name.clientWidth,
-      wide = name.scrollWidth,
-      size = parseFloat(getComputedStyle(name).fontSize);
-    if (wide > room)
-      name.style.fontSize = `${Math.floor((size * room) / wide)}px`;
+/**
+ * One line at the largest size, up to the stylesheet's, at which it fits. A
+ * browser may round each letter's width, so a line doesn't shrink quite as
+ * its size does: it is measured again until it fits (3 px over on a desktop,
+ * the CI run 52059441633).
+ */
+export function fitLine(line: HTMLElement) {
+  line.style.fontSize = "";
+  const room = line.clientWidth;
+  let size = parseFloat(getComputedStyle(line).fontSize),
+    wide = line.scrollWidth;
+  if (!room) return;
+  while (wide > room && size > 1) {
+    size = Math.min(size - 1, Math.floor((size * room) / wide));
+    line.style.fontSize = `${size}px`;
+    wide = line.scrollWidth;
   }
 }
+
+/** The title and the medals' names, each on its one line. */
+const fitNames = (words: HTMLElement) =>
+  words
+    .querySelectorAll<HTMLElement>("h2, .rx-moments b")
+    .forEach((name) => fitLine(name));
 
 /** The rewards close up when one of them is wider than the room it gets. */
 function fitRewards(words: HTMLElement) {
@@ -55,8 +65,10 @@ const tooMany = (words: HTMLElement) =>
 /**
  * Writes the words, and says what of them went to Details: first all are
  * smaller; then the note goes and they are large again; then smaller too;
- * then a story's goals are their stars alone; then a chest closes up. More
- * than that (no stage today gives it) scrolls.
+ * then a story's goals are their stars alone; then its Keeper's note is a
+ * name beside them; then its prizes close up; then "saved" is only
+ * read aloud (what went wrong always shows). More than that (no stage today
+ * gives it) scrolls.
  */
 export function fitWords(
   words: HTMLElement,
@@ -84,10 +96,12 @@ export function fitWords(
       noteAway,
       smaller,
       () => view.story && put({ ...moved, goals: true }),
-      () => view.story?.chests.length && words.classList.add("is-tightest"),
+      () => view.story?.firstClearOf && put({ ...moved, keeperNote: true }),
+      () => view.story && words.classList.add("is-tightest"),
+      () => view.story && words.classList.add("is-saved-quiet"),
       () => paid(words).classList.add("is-long"),
     ];
-  words.classList.remove("is-tight", "is-tightest");
+  words.classList.remove("is-tight", "is-tightest", "is-saved-quiet");
   put(moved);
   // The same words in another room are not written again.
   paid(words).classList.remove("is-long");

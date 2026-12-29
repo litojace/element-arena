@@ -16,8 +16,6 @@ export interface Materials {
   ember: Fire;
   /** The same where the wool splits over the heat inside: molten, not red. */
   molten: Fire;
-  /** Steam, lit and in shade. */
-  steam: [light: string, shade: string];
   /** The stars round its head when it is dizzy. */
   star: Ramp;
   /** The light round the horns, and round the open core: middle to edge. */
@@ -40,7 +38,6 @@ export const RAID: Materials = {
   star: STAR,
   ember: ["#571203", "#ff4a12", "#fff6cf"],
   molten: ["#8f3a04", "#ff9a1c", "#ffeb9c"],
-  steam: ["#fffaf0", "#b99a86"],
   stone: ["#3a2a20", "#5d4636", "#836752", "#a98b72", "#cdb298"],
   glow: {
     amber: [
@@ -72,7 +69,6 @@ export const ASCENDANT: Materials = {
   star: STAR,
   ember: ["#250302", "#ff3d0c", "#fff3b8"],
   molten: ["#3d0703", "#ff7a1c", "#ffe08a"],
-  steam: ["#f3ecff", "#6f6484"],
   stone: ["#15111d", "#28222f", "#3f3849", "#5c5468", "#81788e"],
   glow: {
     amber: [

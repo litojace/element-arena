@@ -1,4 +1,4 @@
-// Trunk Slam: its trunk grows, rears up, holds, and is slapped flat along the
+// Nightcap Slam: its nightcap grows, is flung up, holds, and whips down along the
 // lane onto a cushion of cloud. The down is still coming down when the next
 // one lands.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
@@ -11,8 +11,8 @@ import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { drawDown, drawPuff } from "./clouds";
 import { DREAM } from "./palette";
-import { drawTrunk } from "./trunk";
-import type { Lane } from "./trunk-line";
+import type { Lane } from "./limb";
+import { drawLimb } from "./slam-limb";
 
 export const SLAM_LIFE = AFTERMATH;
 /** How far the floor splits, of the lane it struck: how wide, and from where to where. */
@@ -22,11 +22,11 @@ const DOWN_LIFE = 1.2;
 /** The share of its warning when it starts to come down. */
 const FALLS = 0.92;
 
-/** It rears up, holds and comes down, all of it one trunk. */
+/** It rears up, holds and comes down, all of it one cap. */
 export function slamWarning(stage: Stage, w: RaidWarning) {
   const p = stage.progress(w),
     down = clamp((p - FALLS) / (1 - FALLS));
-  drawTrunk(stage.body, w, easeOut((p - 0.04) / 0.55), 0.96 * down ** 2);
+  drawLimb(stage.body, w, easeOut((p - 0.04) / 0.55), 0.96 * down ** 2);
 }
 /** The lane itself, all of it and no more, white as it is struck. */
 function struck({ fx }: Stage, c: Lane, alpha: number) {
@@ -93,8 +93,8 @@ export function drawSlam(stage: Stage, hit: Landing) {
   split(stage, hit);
   struck(stage, c, 1 - smooth((age - 0.05) / 0.35));
   cushion(stage, c, age, left);
-  // It lies a moment, and draws back into its face.
-  drawTrunk(stage.body, c, 1 - smooth((age - 0.18) / 0.3), 1);
+  // It lies a moment, and draws back onto its horn.
+  drawLimb(stage.body, c, 1 - smooth((age - 0.18) / 0.3), 1);
   const bursts = stage.low ? 1 : 2;
   for (let i = 0; i < bursts; i++) {
     const s = (i + 0.5) / bursts;

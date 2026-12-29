@@ -10,10 +10,39 @@ import { openVest } from "../../stars-stripes/props/open-vest";
 import { belt } from "../../stars-stripes/props/belt";
 import { seat } from "../../stars-stripes/props/seat";
 import type { Kit } from "../../types";
+import { flapOverTail } from "../../over-tail/flap";
 import { braid, GOLD } from "../kit/gold";
 import { GREEN, HIDE, INK, LINEN, PAPRIKA, SAFFRON } from "./cloth";
 
 const BELT_AT = 151;
+/** Its sash is knotted behind; the broad end falls, braided and fringed. */
+export const SASH_END = flapOverTail({
+  top: 152,
+  foot: 164,
+  wide: [13, 18],
+  cloth: SAFFRON,
+  worn: (_, on) => braid(on.level(161.4), 2) + braid(on.level(157.6), 0.9),
+  hungBy: (k, on) => {
+    const threads = on
+      .along(164, -0.94, 0.94, 11)
+      .map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}v4.6`)
+      .join("");
+    return (
+      line(threads, INK, 4.4) +
+      line(threads, GOLD.mid, 2) +
+      k.form(
+        "M91.4 147.6Q100 145.4 108.6 147.6Q111.4 152.4 108.6 157.4Q100 160 91.4 157.4Q88.6 152.4 91.4 147.6Z",
+        clothFill(k, "knot", SAFFRON, [92, 147, 108, 158]),
+        line(
+          "M95 147Q93.6 152 95.6 158M103.6 146.4Q106 152 103.4 158.6",
+          SAFFRON.deep,
+          1.2,
+          0.8,
+        ),
+      )
+    );
+  },
+});
 /** An open pouch heaped with spice, hung from the belt. */
 const pouch = (k: Kit, name: string, spice: Fabric) =>
   k.form(

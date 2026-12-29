@@ -1069,6 +1069,18 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lotus.text": "있지도 않은 연못 위에 떠 있어요.",
   "shop.pet.pet-sproutling-fairy": "요정의 고리",
   "shop.pet.pet-sproutling-fairy.text": "낙엽 고리 안에서 춤춰요.",
+  "shop.pet.pet-sproutling-first-note": "첫 음",
+  "shop.pet.pet-sproutling-first-note.text":
+    "나뭇가지 뿔에 새잎 코트, 머릿속엔 맴도는 멜로디 하나.",
+  "shop.pet.pet-sproutling-tiny-climber": "꼬마 등반가",
+  "shop.pet.pet-sproutling-tiny-climber.text":
+    "등산 모자에 배낭, 그리고 자기보다 큰 밧줄 뭉치까지. Spire 20층을 깨면 받아요",
+  "shop.pet.pet-quillpup-tiny-climber": "꼬마 등반가",
+  "shop.pet.pet-quillpup-tiny-climber.text":
+    "등산 모자에 배낭, 그리고 자기보다 큰 밧줄 뭉치까지. Spire 20층을 깨면 받아요",
+  "shop.pet.pet-shellkin-tiny-climber": "꼬마 등반가",
+  "shop.pet.pet-shellkin-tiny-climber.text":
+    "등산 모자에 배낭, 그리고 자기보다 큰 밧줄 뭉치까지. Spire 20층을 깨면 받아요",
   "shop.pet.pet-sproutling-firefly": "반딧불 밤",
   "shop.pet.pet-sproutling-firefly.text": "해가 지면 은은하게 빛나요.",
   "shop.pet.pet-sproutling-grove": "태고의 숲",
@@ -1215,7 +1227,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "더블 신화",
   "shop.title.founder": "창립 멤버",
   "shop.title.cragmuff-s-bestie": "Cragmuff의 베프",
-  "shop.title.tidelotl-s-bestie": "Tidelotl의 베프",
+  "shop.title.tidelotl-s-bestie": "Crabalot의 베프",
   "shop.title.inkpurr-s-bestie": "Inkpurr의 베프",
   "shop.title.snoozaku-s-bestie": "Snoozaku의 베프",
   "shop.title.prismell-s-bestie": "Prismell의 베프",
@@ -1257,6 +1269,31 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "등반 파트너",
   "shop.title.dream-team": "드림팀",
   "shop.title.inseparable": "찰떡궁합",
+  "shop.title.eighth-note": "여덟 번째 음",
+  "shop.reward.eighth-note-aura": "여덟 번째 음 오라",
+  "shop.reward.eighth-note-aura.text":
+    "뿌리 고리 위에서 꽃봉오리 일곱이 음계를 노래하고, 여덟 번째 음엔 잎이 돋았어요. 스토리를 끝내면 내 발밑에 자라나요",
+  "shop.reward.octave-entrance": "옥타브 등장",
+  "shop.reward.octave-entrance.text":
+    "그루터기 여덟 개가 계단처럼 솟고, 씨앗이 한 음씩 폴짝폴짝 오르다 마지막에서 싹을 틔워요. 스토리를 끝내면 음악과 함께 등장해요",
+  "shop.reward.spire-stairwell-frame": "돌계단 프레임",
+  "shop.reward.spire-stairwell-frame.text":
+    "돌계단이 내 사진을 빙 두르고, 구석엔 보랏빛 등불 하나가 켜져 있어요. Spire 10층을 깨면 받아요",
+  "shop.reward.spire-going-up-entrance": "엘리베이터 등장",
+  "shop.reward.spire-going-up-entrance.text":
+    "낡은 황동 엘리베이터가 삐걱삐걱 올라와 “띵” 하고 문을 열어 줘요. Spire 30층을 깨면 받아요",
+  "shop.reward.spire-rooftop-aura": "옥상 오라",
+  "shop.reward.spire-rooftop-aura.text":
+    "둥근 탑 꼭대기에 서면 작은 새가 성벽 위에서 꾸벅꾸벅 졸아요. Spire 40층을 깨면 받아요",
+  "shop.reward.spire-honor-guard-victory": "명예 의장대",
+  "shop.reward.spire-honor-guard-victory.text":
+    "텅 빈 갑옷 두 줄이 칼을 들어 경례하는데, 하나는 투구를 떨어뜨려요. Spire 50층을 깨면 받아요",
+  "shop.reward.spire-top-floor-frame": "꼭대기 층 프레임",
+  "shop.reward.spire-top-floor-frame.text":
+    "대리석 계단에 금빛 난간, 창문마다 불이 환해요. 계단의 고급진 쪽이죠. Spire 60층을 깨면 받아요",
+  "shop.reward.spire-summit-victory": "정상",
+  "shop.reward.spire-summit-victory.text":
+    "7층 등대가 한 층씩 불을 밝히고, 빛줄기가 하늘을 쓱 훑어요. Spire 70층을 깨면 받아요",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",

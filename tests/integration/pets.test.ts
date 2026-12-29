@@ -1,3 +1,4 @@
+import { SPIRE_ITEMS } from "../../packages/shared/src/spire-items";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -5,6 +6,7 @@ import {
   PET_MAX_DAYS,
   PET_PLANS,
   PET_SKINS,
+  STORY_PET_SKINS,
   PET_SKIN_PRICES,
   PET_SPECIES_IDS,
   PET_TRIAL_HOURS,
@@ -80,14 +82,22 @@ describe("pets", () => {
     await as(player);
     expect(rules).toEqual([PET_MAX_DAYS, PET_TRIAL_HOURS]);
     expect(skins).toEqual(
-      [...PET_SKINS]
+      [
+        ...PET_SKINS.map((s) => ({ ...s, sold: true })),
+        // The looks Story mode and the Spire give have their row too (the
+        // Spire's before their art), but aren't for sale.
+        ...[
+          ...STORY_PET_SKINS,
+          ...SPIRE_ITEMS.filter((i) => i.slot === "pet-look"),
+        ].map((s) => ({ ...s, sold: false })),
+      ]
         .sort((a, b) => (a.id < b.id ? -1 : 1))
-        .map((s) => ({
-          id: s.id,
-          species: s.species,
-          rarity: s.rarity,
-          price: PET_SKIN_PRICES[s.rarity],
-          active: true,
+        .map(({ id, species, rarity, sold }) => ({
+          id,
+          species,
+          rarity,
+          price: sold ? PET_SKIN_PRICES[rarity] : 0,
+          active: sold,
         })),
     );
     expect(plans).toEqual(

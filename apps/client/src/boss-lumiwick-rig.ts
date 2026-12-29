@@ -21,6 +21,7 @@ import {
   overShade,
   type FloorShade,
 } from "./boss-redesign/kit/shade";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
@@ -35,6 +36,7 @@ import {
   lumiwickPose,
   type LumiCue,
   type LumiFrame,
+  type LumiPose,
 } from "./boss-lumiwick";
 
 export const LUMI_ATLAS = "lumiwick-atlas";
@@ -54,6 +56,10 @@ export interface LumiwickLook extends Omit<LumiCue, "clock"> {
   gilded: boolean;
   /** Its shade on the floor, for a design that has its own. */
   shade?: FloorShade;
+  /** How much of it shows (1 unless it fades). */
+  alpha?: number;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<LumiPose>;
 }
 type Img = Phaser.GameObjects.Image;
 interface Rig {
@@ -96,6 +102,19 @@ export const queueAtlas = (scene: Phaser.Scene) => {
   const page = designPage();
   if (page) queuePage(scene, page);
 };
+/**
+ * Its art made ready for a scene that has no loading screen of its own (a
+ * story comic, the finale's room): what it resolves to puts it in the scene.
+ */
+export async function readyAtlas() {
+  const page = designPage();
+  if (!page?.picture) prepaintLumiwick();
+  const placePicture = await pageAtHand(page);
+  return (scene: Phaser.Scene) => {
+    placePicture(scene);
+    prewarmLumiwick(scene);
+  };
+}
 /** A piece on a page: its density, and where in it its own (0, 0) is, 0..1. */
 type Found = Pick<AtlasFrame, "q" | "ox" | "oy">;
 interface Sheet {
@@ -149,13 +168,13 @@ export function paintLumiwick(
   const rig = rigs.get(g) ?? createRig(g);
   const facing = lumiwickFacing(o.angle, rig.facing);
   rig.facing = facing;
-  const P = lumiwickPose(o);
+  const P = { ...lumiwickPose(o), ...o.pose };
   const dir = { x: Math.cos(o.angle), y: Math.sin(o.angle) };
   build?.temper?.settle(P, { ...o, lavish: fxFor(scene).lavish });
   const placed = lumiwickPlacements(P, facing, dir, build);
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing).setData("action", P.action);
-  rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha);
+  rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * (o.alpha ?? 1));
   rig.actor.setPosition(o.x, o.y);
   const tint = o.dead
     ? 0xb8b0a8

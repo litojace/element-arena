@@ -6,6 +6,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { creatureSvgRenderer, type Mood } from "../../../creature-design";
+import { LATER_STICKER_ART } from "./art-chapters-5-7";
 import {
   championFigures,
   figureWithout,
@@ -15,98 +16,19 @@ import {
 } from "./champion-figure";
 import { HUM } from "../../fawnfare/dress";
 import { drawHuggingForeleg } from "./cragmuff-hug";
-import { STICKER_MARGIN, STICKER_SIZE } from "./die-cut";
+import { STICKER_SIZE } from "./die-cut";
 import { fawnFigure, type FawnOrder } from "./fawn-figure";
 import { hiccup } from "./fawn-hiccup";
 import {
-  drawKeeper,
   keeperPieces,
   type KeeperOrder,
   type KeeperWithFigure,
 } from "./keeper-figure";
 import * as marks from "./marks";
 import { asleep, awkward } from "./own-eyes";
+import { champion, fawn, keeper, type KeeperPlace } from "./place-figure";
 
 type Ctx = CanvasRenderingContext2D;
-
-interface Cut {
-  /** Turned about its middle. */
-  rot?: number;
-  alpha?: number;
-  /** Head and shoulders: cut to a round foot that ends at this height. */
-  bust?: number;
-  /** A round portrait: what is wider than the sticker is cut to a circle. */
-  round?: boolean;
-}
-/** A champion's picture: its middle, its top and how wide it is. */
-interface ChampionPlace extends Cut {
-  x: number;
-  top: number;
-  w: number;
-}
-/** A Keeper or Fawnfare: where its floor point stands, and sticker units a rig unit. */
-interface KeeperPlace extends Cut {
-  x: number;
-  y: number;
-  scale: number;
-  /** A Keeper's pieces left out (a leg the sticker draws bent). */
-  without?: RegExp;
-}
-
-/** Draw with `cut`, turning about (x, y). */
-function withCut(c: Ctx, cut: Cut, x: number, y: number, draw: () => void) {
-  c.save();
-  const room = STICKER_MARGIN + 1,
-    middle = STICKER_SIZE / 2,
-    r = middle - room;
-  if (cut.round) {
-    c.beginPath();
-    c.arc(middle, middle, r, 0, Math.PI * 2);
-    c.clip();
-  }
-  if (cut.bust !== undefined) {
-    c.beginPath();
-    c.rect(room, 0, STICKER_SIZE - room * 2, cut.bust - r * 0.8);
-    c.ellipse(middle, cut.bust - r * 0.8, r, r * 0.8, 0, 0, Math.PI);
-    c.clip();
-  }
-  c.globalAlpha = cut.alpha ?? 1;
-  c.translate(x, y);
-  c.rotate(cut.rot ?? 0);
-  c.translate(-x, -y);
-  draw();
-  c.restore();
-}
-
-/** `face` draws over the figure, in the figure's own units. */
-function champion(
-  c: Ctx,
-  f: Figure,
-  p: ChampionPlace,
-  face?: (c: Ctx) => void,
-) {
-  const k = p.w / f.width;
-  withCut(c, p, p.x, p.top + (f.height * k) / 2, () => {
-    c.translate(p.x - p.w / 2, p.top);
-    c.scale(k, k);
-    c.translate(-f.left, -f.top);
-    c.drawImage(f.picture, f.left, f.top, f.width, f.height);
-    face?.(c);
-  });
-}
-
-function keeper(c: Ctx, order: KeeperOrder, p: KeeperPlace) {
-  withCut(c, p, p.x, p.y, () => drawKeeper(c, order, p));
-}
-
-function fawn(c: Ctx, f: Figure, p: KeeperPlace) {
-  withCut(c, p, p.x, p.y, () => {
-    c.translate(p.x, p.y);
-    c.scale(p.scale, p.scale);
-    c.imageSmoothingQuality = "high";
-    c.drawImage(f.picture, f.left, f.top, f.width, f.height);
-  });
-}
 
 export interface StickerArt {
   /** The champion poses it needs, painted before it is drawn. */
@@ -120,9 +42,6 @@ export interface StickerArt {
   draw(c: Ctx, figures: Figure[], keeperAt: (place: KeeperPlace) => void): void;
 }
 
-/** Tidelotl's tail straight back, hidden by its body: at rest its fin's tip shows beside the gills. */
-const BEHIND_IT = "out";
-
 export const STICKER_ART: Record<string, StickerArt> = {
   /* ---- Chapter 1: the Stonewool Vale ---- */
   "c1-hmph": {
@@ -132,8 +51,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 1,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 62, y: 254, scale: 1.1, round: true });
-      marks.steam(c, 188, 194, 22, 0.35);
+      keeperAt({ x: 107, y: 247, scale: 0.8, round: true });
     },
   },
   "c1-nap": {
@@ -175,21 +93,17 @@ export const STICKER_ART: Record<string, StickerArt> = {
     keeper: {
       id: "tidewyrm",
       pose: {
+        // Eyes shut, laughing, both claws up: as expected.
         expr: "closed",
         mouth: "grin",
-        legF: "stand",
-        legB: "stand",
-        tail: BEHIND_IT,
-        h: 54,
-        // Chin up, a little to one side.
-        hrot: 0.12,
-        hdy: -10,
+        legF: "up",
+        h: 44,
       },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 126, y: 222, scale: 0.77 });
-      marks.star(c, 196, 62, 20, 0.2);
+      keeperAt({ x: 134, y: 214, scale: 0.8 });
+      marks.star(c, 72, 88, 19, -0.2);
     },
   },
   "c2-oops": {
@@ -203,13 +117,15 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c2-stay": {
     keeper: {
       id: "tidewyrm",
-      pose: { expr: "sad", mouth: "frown", droop: 1, tail: BEHIND_IT },
+      // Its claws hanging.
+      pose: { expr: "sad", mouth: "frown", exposed: 1 },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 128, y: 172, scale: 0.75 });
-      marks.drop(c, 70, 148, 13);
-      marks.drop(c, 186, 148, 13);
+      keeperAt({ x: 131, y: 172, scale: 0.72 });
+      // Beside its eyes.
+      marks.drop(c, 91, 152, 11);
+      marks.drop(c, 171, 152, 11);
     },
   },
 
@@ -227,9 +143,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: 0,
     },
     draw(_c, _, keeperAt) {
-      for (const x of [80, 184])
-        keeperAt({ x, y: 172, scale: 0.72, alpha: 0.8 });
-      keeperAt({ x: 132, y: 220, scale: 1.12 });
+      for (const x of [88, 190])
+        keeperAt({ x, y: 162, scale: 0.62, alpha: 0.8 });
+      keeperAt({ x: 142, y: 222, scale: 1 });
     },
   },
   "c3-sneaky": {
@@ -252,13 +168,14 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c4-yawn": {
     keeper: {
       id: "somnara",
-      pose: { expr: "closed", mouth: "open", trunk: "up" },
+      pose: { expr: "closed", mouth: "open" },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 126, y: 304, scale: 1.13, bust: 240 });
-      marks.snore(c, 196, 92, 25);
-      marks.snore(c, 214, 50, 32);
+      keeperAt({ x: 135, y: 230, scale: 0.67 });
+      // Out of its hammock, between its horn and its cap.
+      marks.snore(c, 118, 82, 19);
+      marks.snore(c, 130, 46, 25);
     },
   },
   "c4-mochi": {
@@ -285,6 +202,8 @@ export const STICKER_ART: Record<string, StickerArt> = {
       marks.shakes(c, 210, 168, 40, 1);
     },
   },
+
+  ...LATER_STICKER_ART,
 
   /* ---- The finale: Fawnfare (only for who finished it: `secret`) ---- */
   "finale-note": {
@@ -322,18 +241,18 @@ export const STICKER_ART: Record<string, StickerArt> = {
     draw(c, [fawnfare], keeperAt) {
       const cragmuff = () =>
         keeperAt({
-          x: 114,
-          y: 208,
-          scale: 0.86,
+          x: 110,
+          y: 206,
+          scale: 0.7,
           round: true,
           without: /^leg/,
         });
       cragmuff();
-      fawn(c, fawnfare, { x: 170, y: 257.5, scale: 1.1, round: true });
+      fawn(c, fawnfare, { x: 168, y: 253, scale: 1, round: true });
       drawHuggingForeleg(c, {
-        shoulder: { x: 81, y: 182 },
-        elbow: { x: 97, y: 205 },
-        paw: { x: 135, y: 221 },
+        shoulder: { x: 82, y: 177 },
+        elbow: { x: 96, y: 206 },
+        paw: { x: 135, y: 220 },
         toes: 0.04,
       });
       // His wool again, over the top of that foreleg.

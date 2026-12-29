@@ -1,0 +1,24 @@
+import { defineConfig } from "@playwright/test";
+import visual from "../../tests/visual/playwright.config";
+
+/**
+ * Look at the dens as the Lobby's camera shows them (docs/lobby-dens.md,
+ * "The camera"): the real Lobby at every size, alone and with friends,
+ * each den, saved to DEN_VIEWS (a folder).
+ *
+ *   DEN_VIEWS=/tmp/views npx playwright test --config scripts/den-views/playwright.config.ts
+ *
+ * `DENS=club,roof`, `SIZES=667x375` and `PARTY=1,4` take some; `BARE=1`
+ * hides everything but the den, and `WHOLE=1` also saves each whole drawing.
+ */
+export default defineConfig({
+  ...visual,
+  testDir: ".",
+  testMatch: "*.spec.ts",
+  timeout: 600_000,
+  fullyParallel: true,
+  retries: 0,
+  reporter: "list",
+  outputDir: "../../test-results/den-views",
+  webServer: { ...visual.webServer!, cwd: "../.." } as any,
+});

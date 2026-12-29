@@ -2,13 +2,23 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ko";
 import c2 from "./c2-ko";
+import c3 from "./c3-ko";
+import c4 from "./c4-ko";
 import c5 from "./c5-ko";
+import c6 from "./c6-ko";
+import c7 from "./c7-ko";
 import type { story } from "./en";
+import finale from "./finale-ko";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
+  ...c3,
+  ...c4,
   ...c5,
+  ...c6,
+  ...c7,
+  ...finale,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
@@ -27,12 +37,14 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "남은 에코 {n}",
   "story.hud.echoes.other": "남은 에코 {n}",
   "story.hud.beat": "에코를 전부 쓰러뜨려요!",
+  "story.hud.escort.mortar": "절구를 지켜요!",
+  "story.hud.escort.fawnfare": "그 아이를 지켜요!",
   "story.brief.label": "스테이지 안내",
   "story.brief.waves.one":
     "에코 한 무리: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
   "story.brief.waves.other":
     "에코 {n}웨이브: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
-  "story.rule.turbo": "스킬이 두 배 빨리 돌아와요.",
+  "story.rule.turbo": "쿨타임이 두 배 빨리 돌아요.",
   "story.rule.glass": "모든 공격이 50% 더 아파요.",
   "story.rule.orbs": "오브가 두 배 자주 나와요.",
   "story.rule.crown": "가운데 원을 혼자 지키면 라운드 승리.",
@@ -45,6 +57,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "궁극기가 네 배 빨리 차요.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
+  "story.result.kickerFinale": "스토리 · {finale} · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
   "story.stage.encore": "{stage} · 앙코르",
@@ -64,11 +77,11 @@ const lines: Lines<typeof story> = {
   "story.result.stars": "별 {n}/3",
   "story.goal.clear": "스테이지 클리어",
   "story.goal.under": "{s}초 안에 승리",
-  "story.goal.lastWaveUnder": "마지막 웨이브를 {s}초 안에 처치",
-  "story.goal.eachWaveUnder": "모든 웨이브를 {s}초 안에 처치",
+  "story.goal.lastWaveUnder": "마지막 웨이브를 {s}초 안에 클리어",
+  "story.goal.eachWaveUnder": "모든 웨이브를 {s}초 안에 클리어",
   "story.goal.noDown": "한 번도 쓰러지지 않기",
   "story.goal.teamNoDown": "우리 편 아무도 쓰러지지 않기",
-  "story.goal.allyNoDown": "{names} 쓰러지지 않게 하기",
+  "story.goal.allyNoDown": "{names} 끝까지 지키기",
   "story.goal.everyRound": "모든 라운드 승리",
   "story.goal.roundAbove": "체력 {pct}% 초과로 한 라운드 승리",
   "story.goal.roundFromBelow": "체력 {pct}% 미만까지 떨어지고도 라운드 승리",
@@ -77,13 +90,13 @@ const lines: Lines<typeof story> = {
   "story.goal.ultimate": "궁극기 {n}회 적중",
   "story.goal.teamUltimates": "우리 편 모두 궁극기를 맞힌 라운드 승리",
   "story.goal.noUltimate": "궁극기 없이 승리",
-  "story.goal.hazardHits.one": "필드 함정에 1번 넘게 안 맞기",
-  "story.goal.hazardHits.other": "필드 함정에 {n}번 넘게 안 맞기",
+  "story.goal.hazardHits.one": "필드 함정 피격 1회 이하",
+  "story.goal.hazardHits.other": "필드 함정 피격 {n}회 이하",
   "story.goal.hazardNone": "필드 함정에 한 번도 안 맞기",
   "story.goal.hazardOnEnemy": "필드 함정으로 적 {n}회 맞히기",
   "story.goal.dodgeBorrowed": "대장이 빌려 쓰는 기술에 한 번도 안 맞기",
   "story.goal.pillars.grumblecrag": "Cragmuff의 돌진을 기둥으로 {n}번 유도하기",
-  "story.goal.pillars.tidewyrm": "Tidelotl을 섬에 {n}번 좌초시키기",
+  "story.goal.pillars.tidewyrm": "Crabalot을 섬에 {n}번 좌초시키기",
   "story.goal.pillars.gloomshade": "랜턴 직접 {n}번 다시 켜기",
   "story.goal.pillars.somnara": "정답 룬을 직접 {n}번 밟기",
   "story.goal.pillars.prismatail": "보호막을 깨는 빛 {n}번 이어 주기",
@@ -91,23 +104,22 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "내 극성 표식 {n}번 상쇄하기",
   "story.goal.feat.grumblecrag":
     "Cragmuff의 돌진을 전부 기둥으로 유도하기 (3번 이상)",
-  "story.goal.feat.tidewyrm": "Tidelotl 4번 좌초시키기",
-  "story.goal.feat.gloomshade": "아무도 분신 안 치기",
+  "story.goal.feat.tidewyrm": "Crabalot 4번 좌초시키기",
+  "story.goal.feat.gloomshade": "내 손으로 분신 안 치기",
   "story.goal.feat.somnara": "룬 실수도 시간 초과도 없이 꿈 풀기",
   "story.goal.feat.prismatail": "8초 안에 보호막 깨기 3번",
-  "story.goal.feat.emberwing": "이륙 20초 안에 Lumiwick 떨어뜨리기 3번",
+  "story.goal.feat.emberwing": "날아오른 Lumiwick을 20초 안에 떨어뜨리기 3번",
   "story.goal.feat.storm-twins": "쌍둥이를 2초 안에 연달아 쓰러뜨리기",
   "story.goal.firstTry": "키퍼의 마지막 기술을 한 번에 깨기",
   "story.goal.answer.bubbles": "대장의 거품 {n}번 터뜨리기",
   "story.goal.answer.polarity": "우리 편 옆에서 극성 {n}번 상쇄하기",
   "story.goal.answer.dive": "급강하 직후의 대장 {n}번 맞히기",
   "story.goal.skillHits.none": "{skill} 한 번도 안 맞기",
-  "story.goal.skillHits.one": "{skill}에 1번 넘게 안 맞기",
-  "story.goal.skillHits.other": "{skill}에 {n}번 넘게 안 맞기",
+  "story.goal.skillHits.one": "{skill} 피격 1회 이하",
+  "story.goal.skillHits.other": "{skill} 피격 {n}회 이하",
   "story.goal.skillHitsRound.none": "{skill} 안 맞고 한 라운드 승리",
-  "story.goal.skillHitsRound.one": "{skill}에 1번 넘게 안 맞고 한 라운드 승리",
-  "story.goal.skillHitsRound.other":
-    "{skill}에 {n}번 넘게 안 맞고 한 라운드 승리",
+  "story.goal.skillHitsRound.one": "{skill} 피격 1회 이하로 한 라운드 승리",
+  "story.goal.skillHitsRound.other": "{skill} 피격 {n}회 이하로 한 라운드 승리",
   "story.goal.bankGems": "한 라운드에 보석 {n}개 직접 저장",
   "story.goal.bankGemsKept":
     "한 라운드에 보석 {n}개 직접 저장, 하나도 안 떨어뜨리기",
@@ -118,7 +130,10 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "적 {n}명을 {s}초 안에 연달아 쓰러뜨리기",
   "story.goal.roundElements": "서로 다른 속성으로 {n}라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 끝까지 {pct}% 넘게 지키기",
-  "story.goal.escortAbove.fawnfare": "그 아이 체력을 끝까지 {pct}% 넘게 지키기",
+  "story.goal.escortAbove.fawnfare": "끝까지 체력 {pct}% 넘게 지켜 주기",
+  "story.goal.noNoteMissed": "음을 하나도 놓치지 않기",
+  "story.goal.bumpBack": "박치기를 받으면 0.5초 안에 되받아 주기",
+  "story.goal.landsUnder": "{s}초 안에 박치기 맞아 주기",
   "story.goal.championOf": "{names}(으)로 승리",
 };
 export default lines;

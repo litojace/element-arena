@@ -1,6 +1,7 @@
 import { foldedSleeves } from "../../folded-sleeves";
 import { standCollar } from "../../nova-vanguard/kit/collar";
 import { cutTo } from "../../nova-vanguard/kit/cuts";
+import { starShine } from "../../props/chestnut-touches";
 import type { TailoredCostume } from "../../types";
 import { EDGE, INK, VELVET } from "../kit/cloth";
 import type { Constellation } from "../kit/constellation";
@@ -19,6 +20,11 @@ const EMBER: Constellation = {
   ],
   runs: [[0, 1, 2, 3, 0]],
 };
+/** On the chest, over the chestnut it holds; in profile beside it, on the skirt. */
+const SIGN = {
+  front: { at: [0, 127.3], size: 0.58 },
+  side: { at: [0.5, 153.4], size: 0.72 },
+} as const;
 const DIADEM: Diadem = {
   head: "pyranda",
   brow: 68,
@@ -41,9 +47,10 @@ const sleeves = foldedSleeves({
   shade: [112, 130],
 });
 
-/** Pyranda "Ember Constellation": a coat-dress with bell sleeves, an ember on its skirt. */
+/** Pyranda "Ember Constellation": a coat-dress with bell sleeves, an ember sewn on the velvet. */
 export const PYRANDA: TailoredCostume = {
-  heldOff: true,
+  overTail: { hem: [163, 167], longer: 1 },
+  heldTouch: starShine,
   dress: (view) => {
     const { dir } = view;
     return {
@@ -55,8 +62,7 @@ export const PYRANDA: TailoredCostume = {
             edges: COAT.on[dir === "left" ? "side" : "front"].level(163.4),
             sign: {
               of: EMBER,
-              at: [dir === "left" ? 0.5 : 0, 153.4],
-              size: 0.86,
+              ...SIGN[dir === "left" ? "side" : "front"],
             },
           }) +
           standCollar(k, dir, {

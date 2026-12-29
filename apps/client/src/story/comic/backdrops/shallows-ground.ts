@@ -12,8 +12,9 @@
  * it ends in front: `dock` 9.7, `wreck` 7 (the water's edge), `pool` 3,
  * `road` and `throne` 7.5 (the wall's edge), `island` 5 in the middle and 9 at
  * its sides, `landing` 10; its left edge runs up to the right, so stand low
- * near it. `marsh` and `court` go on past the frame, and `idolTop` rounds off
- * from 24 in the middle to 20 at its sides.
+ * near it. `marsh` and `court` go on past the frame, and so does `idolTop`: the
+ * roof of the idol's keep, its far parapet standing on 24, those at its sides
+ * from there down and outward (paint/shallows-keep.ts).
  */
 import type { Floor, FloorThing, GroundEnds, GroundLight } from "./backdrop";
 

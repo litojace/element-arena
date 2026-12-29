@@ -6,21 +6,29 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { useLanguage } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { stageRuleLines } from "../../apps/client/src/story/story-rules";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
   type StoryState,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { storyWordIds } from "../helpers/story-words";
-import type { StoryReward } from "../../packages/shared/src/story/types";
+import {
+  floorGameOf,
+  type StoryReward,
+} from "../../packages/shared/src/story/types";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { cardFaults, cutRoles } from "./reveal-cards";
 import { FOUR_PRIZES, standIn } from "./story-four-prizes";
-import { openStageRoom } from "./story-stage-open";
+import { briefingReady, openStageRoom } from "./story-stage-open";
 import { openTrail, pickStop } from "./story-trail-open";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
@@ -50,9 +58,20 @@ const LONGEST: Partial<Record<Locale, string>> = {
   vi: "Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.",
 };
 /** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper; and each later chapter's fullest card. */
-const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8", "c2-t2"];
+const ROOMS = [
+  "c1-t1",
+  "c1-t2",
+  "c1-t5",
+  "c1-t3",
+  "c1-s2",
+  "c1-t8",
+  "c2-t2",
+  "c3-t2",
+  "c4-t4",
+  "c4-t7",
+];
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2", "c4-t4"];
 
 /** On how many lines the words of `of` stand. */
 const linesOf = (of: Locator) =>
@@ -271,6 +290,37 @@ for (const size of SIZES)
       await page.close();
     });
 
+/** The story's last stage gives a Keeper's note too (docs/keeper-notes.md). */
+const KEEPER_STAGE = STORY_CHAPTERS[0]!.finale;
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"] as const)
+    test(`a card with four prizes and a note is whole (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await wholeCard(browser, info, {
+        size,
+        lang,
+        stageId: KEEPER_STAGE,
+        state: stateOf(KEEPER_STAGE, (id) => (id === KEEPER_STAGE ? 0 : 1)),
+        name: `why-map-prizes-note-${lang}-${size.name}`,
+        firstClear: FOUR_PRIZES,
+      });
+      await expect(page.locator(".wm-card .note-chip")).toBeVisible();
+      const prizes = page.locator(".wm-card .wm-prize");
+      await expect(prizes).toHaveCount(4);
+      for (const prize of await prizes.all()) {
+        const { width, height } = (await prize.boundingBox())!;
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+      }
+      expect(
+        await layoutProblems(page, {
+          phone: size.width < 1000,
+          inset: size.inset,
+        }),
+      ).toEqual([]);
+      await page.close();
+    });
+
 for (const size of SIZES)
   for (const lang of ["en", "es", "vi"] as const) {
     for (const stageId of ROOMS)
@@ -289,10 +339,7 @@ for (const size of SIZES)
         if (size.inset) await setInsets(page, size.inset);
         const why = page.locator("#arena-overlay .story-why");
         await expect(why).toHaveText(LONGEST[lang]!);
-        // A Reveal's cards have turned over: it draws itself again until then.
-        await expect(
-          page.locator("#instructions-ready, #raid-instructions"),
-        ).toBeEnabled({ timeout: 20_000 });
+        await briefingReady(page);
         await settle(page);
         const name = `why-${stageId}-${lang}-${size.name}`;
         await snap(page, info, name);
@@ -343,6 +390,57 @@ for (const size of SIZES)
         });
   }
 
+/** The stages with a rule to say, by chapter. Chapter 1's own: story-trail.spec.ts. */
+const RULED = STORY_CHAPTERS.slice(1).map(({ id, stages }) => ({
+  chapter: id,
+  ids: stages.filter((s) => stageRuleLines(s).length).map((s) => s.id),
+}));
+for (const { chapter, ids } of RULED)
+  for (const size of SIZES)
+    for (const lang of ["en", "es", "vi"] as const)
+      test(`${chapter}'s cards say their stage's rule (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        expect(ids.length).toBeGreaterThan(0);
+        // The rules' lines below are in the card's language.
+        useLanguage(MESSAGES[lang]);
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        await openTrail(
+          page,
+          lang,
+          stateOf(ids[0]!, () => 7),
+          {
+            ...size,
+            region: chapterOf(ids[0]!).order,
+          },
+        );
+        const card = page.locator(".wm-card");
+        for (const id of ids) {
+          await pickStop(page, id);
+          // Every rule, a line each: chapter 7's T2 has two. (Not its
+          // reason, nor its Encore's line, which stands in a box.)
+          const { stage } = storyStage(id)!;
+          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveText(
+            stageRuleLines(stage),
+          );
+          await settle(page);
+          expect(
+            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+            `${id}: hidden under the card's foot`,
+          ).toBeLessThanOrEqual(1);
+          const name = `why-rule-${id}-${lang}-${size.name}`;
+          await expectNoFontFallback(page, name);
+          await expectMarksWhole(page, name);
+          await snap(page, info, name);
+        }
+        await page.close();
+      });
+
 for (const { id: lang } of LOCALES)
   test(`every champion's role fits a Reveal's card (${lang})`, async ({
     browser,
@@ -353,16 +451,22 @@ for (const { id: lang } of LOCALES)
       hasTouch: true,
     });
     await openStageRoom(page, "c1-t2", lang);
-    await expect(page.locator("#instructions-ready")).toBeEnabled({
-      timeout: 20_000,
-    });
+    await briefingReady(page);
     await settle(page);
     expect(await cutRoles(page, lang)).toEqual([]);
     await page.close();
   });
 
-/** The stages that say what wins them: a Keeper's, in each chapter the game has (stage-win.ts). */
+/**
+ * The stages that say what wins them (stage-win.ts): a Keeper's, in each
+ * chapter the game has, on its goal; a floor game's, as its card's heading
+ * (story-floor-card.ts).
+ */
 const WINS = storyWordIds(MESSAGES.en, "story.win.").inGame;
+const isFloorGame = (stageId: string) =>
+  STORY_CHAPTERS.some((c) =>
+    c.stages.some((s) => s.id === stageId && floorGameOf(s.kind)),
+  );
 
 for (const stageId of WINS)
   for (const size of SIZES)
@@ -378,7 +482,9 @@ for (const stageId of WINS)
         });
         await openStageRoom(page, stageId, lang);
         if (size.inset) await setInsets(page, size.inset);
-        const goal = page.locator(".rc-goal p");
+        const goal = page.locator(
+          isFloorGame(stageId) ? "#arena-overlay h2" : ".rc-goal p",
+        );
         await expect(goal).toHaveText(
           MESSAGES[lang][`story.win.${stageId}` as "story.win.c1-t8"],
         );
@@ -406,9 +512,7 @@ test("a Reveal with more to say than fits is cut at its foot, never over its car
     hasTouch: true,
   });
   await openStageRoom(page, "c1-t1", "en", async () => {});
-  await expect(page.locator("#instructions-ready")).toBeEnabled({
-    timeout: 20_000,
-  });
+  await briefingReady(page);
   await settle(page);
   const over = await page.evaluate(() => {
     const box = document.querySelector(".match-reveal > .panel-scroll")!;

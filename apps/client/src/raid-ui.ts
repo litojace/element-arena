@@ -1,3 +1,4 @@
+import { knockoutPaused } from "./battle/knockout-pause";
 import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
@@ -33,8 +34,11 @@ import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { paintRaidHud, raidHudView } from "./raid-hud";
+import { paintFloorHud, showsFloorHud } from "./story/floor/floor-hud";
 import { watchCallout } from "./battle/callout-cover";
 import { sharePipsLit } from "./story/keeper-phase";
+import { closeScene } from "./story/story-shot";
+import { lastPage } from "./story/finale/last-page";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderRaidEnd } from "./battle/raid-match-end";
 import { renderStoryEnd } from "./battle/story-match-end";
@@ -110,6 +114,11 @@ const escape = (s: string) =>
 export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
+/** The raid's own HUD, or a story floor game's in its place. */
+function paintBattleHud(hud: HTMLElement, state: Snapshot, me: Fighter) {
+  if (showsFloorHud(state)) paintFloorHud(hud, state);
+  else if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
+}
 /**
  * The boss's name over its briefing, with the run's trait ("Ancient
  * Cragmuff"). A story stage's Keeper has none, but in an Encore.
@@ -165,7 +174,12 @@ export function renderRaidUI(
   // sealed or down is told in the callout and on the court, so the HUD shows
   // the boss only.
   raidControls(state, me, request);
-  if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
+  // A scene that opens the room ("Shh") has nothing to count yet.
+  document.body.classList.toggle(
+    "story-opens",
+    closeScene(state.story) === "opening",
+  );
+  paintBattleHud(hud, state, me);
   paintRaidParty(state, me);
   const overlay = document.getElementById("arena-overlay")!;
   // Fetch saved progress once per result: the caller refreshes frame stars
@@ -181,13 +195,16 @@ export function renderRaidUI(
       void loadProgress().catch(() => {});
     }
   } else resultProgress.delete(overlay);
-  if (state.phase === "playing") {
+  // Nothing over the court in play, nor while it shows how the fight ended.
+  // (Nor while the finale's last pages are read: its results come after.)
+  if (state.phase === "playing" || knockoutPaused() || lastPage.open) {
     setOverlayMarks(overlay, {});
     setOverlayMarkup(overlay, "");
     overlay.style.pointerEvents = "none";
     const banner = document.getElementById("spectate")!;
-    setHudHidden(banner, me.hp > 0);
-    if (me.hp <= 0) setHudMarkup(banner, downedCard(state, me.id));
+    const down = state.phase === "playing" && me.hp <= 0;
+    setHudHidden(banner, !down);
+    if (down) setHudMarkup(banner, downedCard(state, me.id));
     return;
   }
   // A story Keeper's own end.
@@ -283,7 +300,7 @@ export function renderRaidUI(
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : shared
         ? `<div class="ui rc-card is-briefing${state.story ? " is-story" : ""}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${body}<footer class="rc-foot">${actions}</footer></div>`
-        : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${escape(kicker)}</span><h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
+        : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}">${kicker ? `<span class="eyebrow">${escape(kicker)}</span>` : ""}<h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.
     `raid:${state.phase}`,
@@ -352,7 +369,7 @@ export function renderRaidWatchHud(state: Snapshot) {
     hud.id = "raid-hud";
     document.getElementById("battle")!.prepend(hud);
   }
-  if (paintRaidHud(hud, raidHudView(state, nobody))) watchCallout(hud);
+  paintBattleHud(hud, state, nobody);
   paintRaidParty(state, nobody);
 }
 /**
@@ -410,6 +427,8 @@ export function drawRaidArena(
      * smoothed): what follows a raider (curses) goes there, not to the
      * server's last position, which runs ~60 px behind you as you move. */
     drawnAt?: DrawnAt;
+    /** The player's own fighter (its id): kept in sight. */
+    me?: string;
   },
 ) {
   const r = state.raid;
@@ -449,22 +468,7 @@ export function drawRaidArena(
     const danger = 0xff4059,
       edge = 0xff8c99;
     if (w.kind === "charge" || w.kind === "avalanche") {
-      const target = state.players.find((p) => p.id === w.targetId && p.hp > 0);
-      const locked = w.lockAt !== undefined && state.time >= w.lockAt;
-      if (target) {
-        const color = locked ? 0xff4059 : 0xffd982;
-        g.lineStyle(3, color, 1).strokeCircle(target.x, target.y - 75, 16);
-        g.lineStyle(3, color, 1)
-          .lineBetween(
-            target.x - 23,
-            target.y - 75,
-            target.x + 23,
-            target.y - 75,
-          )
-          .lineBetween(target.x, target.y - 98, target.x, target.y - 52);
-        if (locked)
-          g.fillStyle(color, 1).fillCircle(target.x, target.y - 75, 5);
-      }
+      // (Its prey is marked over their name: battle/head-marks/.)
       const dx = w.tx - w.x,
         dy = w.ty - w.y;
       const length = Math.hypot(dx, dy) || 1;
@@ -754,7 +758,14 @@ export function drawRaidArena(
   return tide
     ? drawTidewyrm(boss, state, reduced, clock)
     : gloom
-      ? drawGloomshade(g, state, reduced, clock, at)
+      ? drawGloomshade(
+          g,
+          state,
+          reduced,
+          clock,
+          at,
+          layers?.me === undefined ? undefined : layers.drawnAt?.(layers.me),
+        )
       : drawRaidBoss(boss, state, reduced, clock);
 }
 

@@ -4,6 +4,7 @@ import {
   createRaidArena,
   packSnapshot,
 } from "../../../tests/visual/harness/rooms";
+import type { DreamRune } from "../../../packages/shared/src/raid-somnara";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import type { BossForm } from "../boss-form";
 import { sameRaid } from "./even";
@@ -13,6 +14,8 @@ const BOSS_SPOT = [800, 400];
 /** Clear of its arena's pillars. */
 const SPOTS_OF_THEIR_OWN: Partial<Record<RaidBossId, number[]>> = {
   grumblecrag: [930, 520],
+  // Clear of the mirrors, so no light is handed on.
+  prismatail: [1090, 440],
 };
 const TWIN_STEP = 95;
 /** With copies out it stands in a lantern's light, a copy beside it there. */
@@ -37,8 +40,20 @@ const HEALTH = { 1: 1, 2: 0.55, 3: 0.28 };
 /** Until the camera has arrived, and a new chapter's roar is over. */
 const TICKS = 90;
 
+/** A dream on, and each climber's rune in a tile over its head. */
+function callRunes(arena: any, runes: DreamRune[]) {
+  arena.beginDream();
+  arena.raid.runeCalls = arena.heroes().map((hero: any, i: number) => ({
+    id: ++arena.serial,
+    playerId: hero.id,
+    rune: runes[i % runes.length],
+    step: 0,
+    until: arena.time + 3.5,
+  }));
+}
+
 export async function stageRaid(cast: BossForm) {
-  const { boss, phase, form, copies, places, trait } = cast;
+  const { boss, phase, form, copies, places, trait, turn } = cast;
   const page = window as any;
   const arena: any = createRaidArena("RAID42", boss, {
     variant: form === "ascendant" ? form : undefined,
@@ -83,8 +98,14 @@ export async function stageRaid(cast: BossForm) {
       b.hp = (HEALTH[phase] * arena.raid.maxHp) / bosses.length;
       b.x = x + (bosses.length > 1 ? (i * 2 - 1) * TWIN_STEP : 0);
       b.y = y;
-      b.angle = Math.atan2(y + LOOKS_AT[1] - b.y, x + LOOKS_AT[0] - b.x);
+      b.angle =
+        turn === undefined
+          ? Math.atan2(y + LOOKS_AT[1] - b.y, x + LOOKS_AT[0] - b.x)
+          : ((90 - turn) * Math.PI) / 180;
+      // Held there: left alone, the room shows it turning to its target.
+      arena.facings[b.id] = b.angle;
     });
+    if (cast.calls && t === TICKS - 1) callRunes(arena, cast.calls);
     page.__snap = packSnapshot(arena.snapshot());
     page.__push();
     await new Promise((r) => requestAnimationFrame(r));

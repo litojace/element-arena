@@ -525,7 +525,7 @@ for (const s of SIZES)
         w.__push();
       });
       await expect(page.locator(".rc-card.is-briefing h2")).toHaveText(
-        "Floor 20 · Ascendant Tidelotl",
+        "Floor 20 · Ascendant Crabalot",
       );
       await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
       await snap(page, info, `spire-z2-safe-briefing-${s.name}`);

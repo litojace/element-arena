@@ -2,7 +2,7 @@ import { trousersOf } from "../../trousers";
 import type { TailoredCostume } from "../../types";
 import { arms } from "./arms";
 import { TROUSER } from "./cloth";
-import { dress } from "./dress";
+import { dress, SASHES_FALL } from "./dress";
 import { browShade, sangmoHat } from "./sangmo-hat";
 
 /**
@@ -10,6 +10,7 @@ import { browShade, sangmoHat } from "./sangmo-hat";
  * and three crossed sashes, whirling the paper ribbon on its hat.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: SASHES_FALL,
   ownRight: true,
   dress: (view) => ({
     ...arms(view),

@@ -7,7 +7,7 @@
 import type { FaceSpot } from "../cast/guest";
 import type { PanelEdge } from "../comic-types";
 import { rimAt, spanAt, type Oval, type Point } from "./oval";
-import type { TailCurve } from "./outline";
+import { BEND_HALF, type TailCurve } from "./outline";
 import type { Figure, PanelMap } from "./panel-map";
 
 /** Px at 12 px letters: clear room between the tip and the speaker, */
@@ -93,6 +93,38 @@ export function crossings(tail: Tail, goal: TailGoal, map: PanelMap) {
     .length;
 }
 
+/** Everyone a tail to `goal` must keep off. */
+export const rivalsOf = (goal: TailGoal, map: PanelMap) =>
+  othersThan("figure" in goal ? goal.figure : undefined, map);
+
+/** A tail's edge this near somebody else's head, px at 12 px letters, reads
+ *  as on them (up to 3 of it is the squares a head is known by). */
+const ON_THEM = 5;
+/** Points looked at along a tail: a long one mustn't step over an antenna. */
+const LOOKS = 16;
+
+/** How much of a tail is on somebody else's head: for each point along it, 1
+ *  on the head itself and less the further off. */
+export function brushes(
+  tail: TailCurve,
+  goal: TailGoal,
+  map: PanelMap,
+  unit: number,
+) {
+  const rivals = rivalsOf(goal, map);
+  if (!rivals.length) return 0;
+  const room = ON_THEM * unit;
+  let on = 0;
+  for (const p of alongTail(tail, LOOKS)) {
+    const near = p.half + room;
+    for (const figure of rivals)
+      // (Its box first: thousands of tails are tried.)
+      if (toBox(p, figure.rimBox) < near)
+        on += Math.min(1, Math.max(0, near - toRim(p, figure)) / room);
+  }
+  return on;
+}
+
 /** The look of a voice's tail, and whether two share the bubble. */
 interface TailLook {
   half: number;
@@ -100,8 +132,13 @@ interface TailLook {
   shared: boolean;
 }
 
+/** How far out of the rim a tail goes before it turns, of its length: */
+const SWING = 0.54;
+/** and one that would swing into someone standing under its bubble. */
+const TAUT = 0.16;
+
 /** A bubble's tail to its speaker: to the mouth, or, with someone else in
- *  the way there, higher on the head. */
+ *  the way there, higher on the head or nearly straight. */
 export function tailTo(
   body: Oval,
   goal: TailGoal,
@@ -112,10 +149,21 @@ export function tailTo(
   if ("edge" in goal)
     return tailAt(body, goal, goesOut(body, goal.edge, map), look, unit);
   const tail = tailAt(body, goal, goal.figure.mouth, look, unit);
-  const crossed = crossings(tail, goal, map);
-  if (!crossed) return tail;
-  const higher = tailAt(body, goal, goal.figure.brow, look, unit);
-  return crossings(higher, goal, map) < crossed ? higher : tail;
+  const inTheWay = (t: Tail) =>
+    crossings(t, goal, map) + brushes(t, goal, map, unit);
+  let [best, least] = [tail, inTheWay(tail)];
+  const { mouth, brow } = goal.figure;
+  for (const [to, swing] of [
+    [brow, SWING],
+    [mouth, TAUT],
+    [brow, TAUT],
+  ] as const) {
+    if (!least) break;
+    const other = tailAt(body, goal, to, look, unit, swing);
+    const count = inTheWay(other);
+    if (count < least) [best, least] = [other, count];
+  }
+  return best;
 }
 
 function tailAt(
@@ -124,6 +172,7 @@ function tailAt(
   goal: Point,
   { half, longest, shared }: TailLook,
   unit: number,
+  swing = SWING,
 ): Tail {
   const root = rootOf(body, goal);
   const far = Math.hypot(goal.x - root.x, goal.y - root.y) || 1;
@@ -147,7 +196,7 @@ function tailAt(
     (root.x - body.x) / body.a ** 2,
   );
   const straight = 0.05 * length,
-    leaving = 0.54 * length;
+    leaving = swing * length;
   const bend = {
     x: root.x + way.x * straight + Math.cos(out) * leaving,
     y: root.y + way.y * straight + Math.sin(out) * leaving,
@@ -156,10 +205,13 @@ function tailAt(
   return { root, bend, tip, half: half * unit * slim, clear };
 }
 
-/** How far a point is from a figure's head, px (0: on it). */
-export function toHead(p: Point, { head }: Figure) {
+/** How far a point is from a figure's head, px (0: on it), */
+export const toHead = (p: Point, { head }: Figure) => toNearest(p, head);
+/** and from its thinnest part up there: an antenna, an ear's tip. */
+export const toRim = (p: Point, { rim }: Figure) => toNearest(p, rim);
+function toNearest(p: Point, points: readonly Point[]) {
   let least = Infinity;
-  for (const h of head)
+  for (const h of points)
     least = Math.min(least, (h.x - p.x) ** 2 + (h.y - p.y) ** 2);
   return Math.sqrt(least);
 }
@@ -194,14 +246,19 @@ export function tailsCross(one: TailCurve, other: TailCurve) {
   });
 }
 
-/** Points along a tail's middle, from its root to its tip. */
-export function alongTail({ root, bend, tip }: TailCurve, count = 8): Point[] {
+/** Points along a tail's middle, from its root to its tip, and how far its
+ *  edges are to each side there (as outline.ts, tailPath, draws them). */
+export function alongTail(
+  { root, bend, tip, half }: TailCurve,
+  count = 8,
+): (Point & { half: number })[] {
   return Array.from({ length: count }, (_, i) => {
     const t = (i + 1) / count,
       u = 1 - t;
     return {
       x: u * u * root.x + 2 * u * t * bend.x + t * t * tip.x,
       y: u * u * root.y + 2 * u * t * bend.y + t * t * tip.y,
+      half: (u * u + 2 * u * t * BEND_HALF) * half,
     };
   });
 }

@@ -4,18 +4,17 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "Spire",
+  "spire.badge": "Spire 최고 층: {floor}층",
   "spire.kicker": "Spire · {floor}층",
   "spire.floorTitle": "{floor}층 · {name}",
   "spire.solo": "솔로",
   "spire.climbers": "{n}명 등반",
   "spire.listSep": ", ",
-  "spire.card.clearFirst": "먼저 {boss} 클리어",
   "spire.card.floor": "{floor}층",
   "spire.card.new": "NEW",
   "spire.card.line": "{floor}층 · 체크포인트 {checkpoint}",
-  "spire.card.lineLocked": "에코 웨이브, 엘리트, 각성 보스",
+  "spire.card.lineGate": "1~{top}층은 누구나 도전 가능",
   "spire.card.label": "Spire, {floor}층, 체크포인트 {checkpoint}",
-  "spire.card.labelLocked": "Spire, 잠김: 먼저 {boss} 클리어",
   "spire.card.floors": "{n}층",
   "spire.card.foot": "등반 · 축복 · 보상",
   "spire.tab.climb": "등반",
@@ -33,7 +32,8 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "솔로로 오르려면 파티에서 나가요",
   "spire.start.climbFrom": "{floor}층부터 등반",
   "spire.start.party": "파티 등반 시작",
-  "spire.start.locked": "{boss} 레이드를 한 번 클리어하면 Spire가 열려요.",
+  "spire.start.gate":
+    "1~{top}층은 누구나 가능 · {boss} 레이드를 클리어하면 {next}층이 열려요",
   "spire.start.inRoom": "먼저 지금 방에서 나가요.",
   "spire.start.notLeader": "등반은 파티장이 시작해요.",
   "spire.start.whereElite":
@@ -55,6 +55,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "클리어",
   "spire.state.conquerFirst": "먼저 {zone}구역 정복",
   "spire.state.raidFirst": "먼저 이 보스의 레이드 클리어",
+  "spire.state.gate": "먼저 {boss} 클리어",
   "spire.state.next": "다음",
   "spire.state.floorFirst": "먼저 {floor}층 클리어",
   "spire.state.nextToClimb": "다음에 오를 층",
@@ -164,6 +165,19 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "이 전투엔 자가 부활이 없어요: 조심해서 피해요.",
   "spire.brief.reviveAlly": "쓰러진 팀원 옆에 서면 부활시킬 수 있어요.",
   "spire.brief.reviveFloor": "층마다 자가 부활 1번.",
+  "spire.again.title": "한 번 더!",
+  "spire.again.down": "모두 쓰러졌어요. {floor}층을 처음부터 다시 해요.",
+  "spire.again.time": "시간이 다 됐어요. {floor}층을 처음부터 다시 해요.",
+  "spire.again.only": "이번 등반에서 딱 한 번뿐이에요. 제대로 보여줘요!",
+  "spire.again.stamp": "사용함",
+  "spire.again.markReady": "재도전 1회 남음",
+  "spire.again.markUsed": "재도전 사용함",
+  "spire.brief.secondTry":
+    "등반마다 재도전은 한 번: 처음 진 층을 축복 그대로 다시 시작해요.",
+  "spire.brief.secondTryRestart":
+    "또 지면 등반이 끝나고, 다음엔 {floor}층부터 시작해요.",
+  "spire.brief.secondTryUsed":
+    "재도전을 이미 썼어요. 여기서 지면 등반이 끝나요.",
   "spire.brief.defeatEnds": "패배하면 등반이 끝나요.",
   "spire.brief.defeatRestart":
     "패배하면 등반이 끝나요. 다시 {floor}층부터 시작해요.",
@@ -205,6 +219,9 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "{zone}구역 정복 — Spire는 이제 내 거!",
   "spire.end.conquered": "{zone}구역 정복!",
   "spire.end.cleared": "{floor}층 클리어!",
+  "spire.end.gate":
+    "함께 오르는 모두가 {boss} 레이드를 클리어하면 {next}층이 열려요.",
+  "spire.end.gateButton": "{boss} 도전",
   "spire.end.bossHeld": "{floor}층에서 {boss}에게 막혔어요",
   "spire.end.echoesHeld": "{floor}층에서 에코에게 막혔어요",
   "spire.end.saving": "층 저장 중…",
@@ -264,10 +281,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "분화는 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 발 구르기가 와요. 땅 내려치기가 중간에 다른 공격으로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "spire.zone.2.name": "라군",
-  "spire.zone.2.ascendant": "각성 Tidelotl",
-  "spire.zone.2.guide": "Tidelotl 레이드, 단계별로",
+  "spire.zone.2.ascendant": "각성 Crabalot",
+  "spire.zone.2.guide": "Crabalot 레이드, 단계별로",
   "spire.zone.2.bossLead":
-    "진화한 Tidelotl. 레이드 규칙은 그대로예요 (잠수를 섬으로 유도하고, 물이 차오르면 섬을 나눠 쓰고, 거품을 터뜨려요). 대신 더 세졌어요: 새 공격이 생기고, 콤보는 늘고, 빈틈은 줄었어요.",
+    "진화한 Crabalot. 레이드 규칙은 그대로예요 (잠수를 섬으로 유도하고, 물이 차오르면 섬을 나눠 쓰고, 거품을 터뜨려요). 대신 더 세졌어요: 새 공격이 생기고, 콤보는 늘고, 빈틈은 줄었어요.",
   "spire.zone.2.bossReads":
     "간헐천은 평소 피하던 곳에서 솟고, 가만히 서서 공격하면 간헐천 라인이 와요. 잠수가 가라앉아 간헐천이 될 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "spire.zone.3.name": "등불 마당",
@@ -283,7 +300,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "진화한 Snoozaku. 레이드 규칙은 그대로예요 (꿈꾸는 자가 룬을 불러 주고, 발판을 순서대로 밟고, 자장가 링을 점프하고, 잠든 사람을 깨워요). 대신 더 세졌어요: 룬을 반씩 보는 꿈꾸는 자 둘, 예언자만 읽을 수 있는 꿈의 조수 (깨어 있는 발판 하나를 불러 줘요). 콤보는 늘고, 빈틈은 줄었어요.",
   "spire.zone.4.bossReads":
-    "별은 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 별이 와요. 코 내려치기가 별똥별로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
+    "별은 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 별이 와요. 수면모자 내려치기가 별똥별로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "spire.zone.5.name": "태양 아트리움",
   "spire.zone.5.ascendant": "각성 Prismell",
   "spire.zone.5.guide": "Prismell 레이드, 단계별로",
@@ -420,7 +437,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.borrowed": "Cragmuff의 추격 분화",
   "spire.mechanic.eruption.hint": "계속 쫓아와요: 멈추지 말고 움직여요",
   "spire.mechanic.eruption.cue": "분화가 쫓아와요 — 계속 움직여요!",
-  "spire.mechanic.bubbles.borrowed": "Tidelotl의 거품 탄막",
+  "spire.mechanic.bubbles.borrowed": "Crabalot의 거품 탄막",
   "spire.mechanic.bubbles.hint":
     "느린 거품 사이로 피하거나 터뜨려요: 맞으면 묶여요",
   "spire.mechanic.bubbles.cue": "거품이 와요 — 피하거나 터뜨려요!",

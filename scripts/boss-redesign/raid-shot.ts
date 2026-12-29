@@ -2,7 +2,9 @@
 // a real server arena: two climbers in front of it, the fight going on. A boss
 // is named with its chapter and form (boss-form.ts): "grumblecrag@3gilded".
 //   npx tsx scripts/boss-redesign/raid-shot.ts <outDir> <boss,boss,…> [scale] [look] [667x375]
-// GRAPHICS=low draws it at a graphics level (Auto otherwise). A page 1024 wide or
+// TURN=180 turns it away (degrees: 0 the camera, 90 screen right).
+// GRAPHICS=low draws it at a graphics level (Auto otherwise), MOTION=reduced
+// with Reduce motion on. CALLS=moon,star has Snoozaku's climbers call runes. A page 1024 wide or
 // more is a desktop's. Without a look (or ""), the boss is as the game draws it.
 import { mkdirSync } from "node:fs";
 import {
@@ -18,11 +20,12 @@ const [, , out, bosses, scale = "2", look = "", size = "844x390"] =
   process.argv;
 const [width, height] = size.split("x").map(Number);
 const DESKTOP = 1024;
-const { GRAPHICS = "auto" } = process.env;
+const { TURN, CALLS = "" } = process.env;
 mkdirSync(out, { recursive: true });
 
 async function shoot(name: string) {
-  const cast = bossForm(name);
+  const cast = { ...bossForm(name), turn: TURN ? Number(TURN) : undefined };
+  if (CALLS) cast.calls = CALLS.split(",") as typeof cast.calls;
   await withPage(
     {
       width,
@@ -32,10 +35,6 @@ async function shoot(name: string) {
       base: HARNESS,
     },
     async (page) => {
-      await page.addInitScript(
-        (graphics) => localStorage.setItem("ea-graphics", graphics),
-        GRAPHICS,
-      );
       await openHub(page);
       if (look)
         await page.evaluate(
@@ -43,7 +42,7 @@ async function shoot(name: string) {
             const { showDesign } = await import(
               `/@fs${root}/scripts/boss-redesign/page/designs.ts`
             );
-            showDesign(look);
+            showDesign(look, true);
           },
           { root: process.cwd(), look },
         );

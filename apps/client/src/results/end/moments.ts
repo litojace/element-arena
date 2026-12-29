@@ -29,6 +29,7 @@ import type { Moment } from "./view";
 /** Which medal stands first when a match brings several. */
 const WEIGHT = [
   "tier",
+  "item",
   "title",
   "level",
   "rank",
@@ -170,6 +171,8 @@ export interface MomentFacts {
   achievements?: readonly string[];
   /** Titles it gave, by the server's names, and what for. */
   titles?: readonly { name: string; note: string }[];
+  /** Cosmetics it gave, in the player's language, each with what it is. */
+  items?: readonly { id: string; name: string; note: string; color: string }[];
 }
 export function momentsOf(f: MomentFacts): Moment[] {
   const { award, journey } = f;
@@ -178,6 +181,14 @@ export function momentsOf(f: MomentFacts): Moment[] {
     ...(f.rating ? rankMoment(f.rating) : []),
     ...(award && journey ? seasonMoment(journey, award) : []),
     ...(f.mastery ? masteryMoment(f.mastery) : []),
+    ...(f.items ?? []).map(({ id, name, note, color }): Weighed => ({
+      kind: "item",
+      id: `item:${id}`,
+      color,
+      mark: { icon: "wardrobe" },
+      title: name,
+      note,
+    })),
     ...(f.titles ?? []).map(({ name, note }): Weighed => ({
       kind: "title",
       id: `title:${name}`,

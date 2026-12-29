@@ -4,11 +4,20 @@
  */
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
-import { CRAGMUFF_FEET, type CragmuffPose } from "../../../boss-cragmuff";
+import {
+  CRAGMUFF_FEET,
+  type CragmuffPose,
+  CRAGMUFF_SCALE,
+} from "../../../boss-cragmuff";
 import { paintCragmuff, readyAtlas } from "../../../boss-cragmuff-rig";
 import { bossRedesignOf } from "../../../boss-redesign/registry";
 import { ANGLE } from "../comic-actors";
+import type { Facing } from "../comic-types";
+import { FaceChange } from "../../../animation/face-change";
+import { isStoryMood, type ToldFace } from "../../../art/story-faces";
+import { gazing } from "../../../boss-redesign/cragmuff/story-face";
 import type { ComicRig, RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
 /** Its raid colours in a pen line, for a painted scene in daylight (a redesign's own page). */
@@ -20,7 +29,8 @@ const HIT_AT = 0.45;
 /** How long lying down, or getting up, takes. */
 const LIE_DOWN_MS = 600;
 
-const FACES: Record<Mood, Pick<CragmuffPose, "expr" | "mouth" | "stars">> = {
+type CragmuffFace = Pick<CragmuffPose, "expr" | "mouth" | "stars">;
+const FACES: Record<Mood, CragmuffFace> = {
   normal: { expr: "idle", mouth: "pout", stars: 0 },
   // Content, or asleep: its eyes shut.
   happy: { expr: "closed", mouth: "flat", stars: 0 },
@@ -30,6 +40,28 @@ const FACES: Record<Mood, Pick<CragmuffPose, "expr" | "mouth" | "stars">> = {
   // Worn out: a champion's face at a lost match's end.
   beaten: { expr: "closed", mouth: "pout", stars: 0 },
 };
+/** A story face's open eyes blink this often, for this long, s. */
+const BLINK = { every: 3.6, s: 0.13 };
+
+/**
+ * His face: one of a fight's, or the story's on his own page
+ * (boss-redesign/cragmuff/story-face.ts), which has them looking aside too;
+ * `open`, how far his eyes are open in a change of face or a blink.
+ */
+export function cragmuffFace(
+  { mood, gaze }: ToldFace,
+  open: number,
+  mirrored: boolean,
+): CragmuffFace {
+  const told = isStoryMood(mood)
+    ? { expr: gazing(mood, gaze, mirrored), mouth: mood, stars: 0 }
+    : FACES[mood];
+  const looks =
+    mood === "normal" ? gazing(told.expr, gaze, mirrored) : told.expr;
+  return { ...told, expr: open < 0.5 ? "closed" : looks };
+}
+/** Ways he faces that are another's drawing, turned over (FACING). */
+const MIRRORED: readonly Facing[] = ["left"];
 
 /**
  * Its horns' light, 0 (gone out) to 1 (blazing), 0.5 as it always is: the
@@ -114,13 +146,20 @@ export async function prepareCragmuff(): Promise<RigMaker> {
     placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
+    const faceChange = new FaceChange();
     let down: number | undefined;
     let last = 0;
-    return {
+    const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood, bears }, x, y, now, scale, alpha) {
+      render({ order, held, mood, gaze, bears }, x, y, now, scale, alpha) {
         const time = now / 1000;
         const doing = move.at(now, held);
+        const { face, open } = faceChange.at(
+          { mood: mood ?? "normal", gaze },
+          now,
+        );
+        const blinks =
+          isStoryMood(face.mood) && time % BLINK.every > BLINK.every - BLINK.s;
         // Down from the start, or lies down and gets up when told to.
         const target = held === "sit" ? 1 : 0;
         const step = (now - last) / LIE_DOWN_MS;
@@ -164,7 +203,14 @@ export async function prepareCragmuff(): Promise<RigMaker> {
             ...(bears === undefined
               ? cragmuffBody(doing.move, doing.k)
               : bearing(bears, time)),
-            ...(mood ? FACES[mood] : {}),
+            // (Given none, the face its move brings.)
+            ...(mood || gaze
+              ? cragmuffFace(
+                  face,
+                  blinks ? 0 : open,
+                  MIRRORED.includes(order.facing),
+                )
+              : {}),
             ...hornLight(order.light ?? 0.5),
           },
         });
@@ -172,5 +218,6 @@ export async function prepareCragmuff(): Promise<RigMaker> {
       // Its images leave with their layer (boss-cragmuff-rig.ts).
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, "grumblecrag", SIZE * CRAGMUFF_SCALE);
   };
 }

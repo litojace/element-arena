@@ -227,6 +227,11 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "オフにするものはないよ。",
   "server.push.offFailed": "通知をオフにできなかったよ。もう一度試してね。",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "その音はまだ持ってないよ。",
+  "server.notes.away": "音は噴水のそばで鳴らしてね。",
+  "server.notes.fast": "落ち着いて、マエストロ！少し響かせてあげて。",
+
   "server.chat.nobody": "ここにはチャットする相手がいないよ。",
   "server.chat.sticker": "そのステッカーはまだ持ってないよ。",
   "server.chat.mode": "フリー、クイック、オフから選んでね。",
@@ -326,6 +331,8 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "前の画像は削除されたよ。数日後にまた追加できるよ。",
   "server.db.avatar": "ライブラリからアバターを選んでね。",
+  "server.db.avatarFriend":
+    "先にストーリーでこのキャラのハートを2個もらってね。",
   "server.db.reports": "通報が多すぎるよ。数分待ってね。",
   "server.db.gift": "今日のギフトはもう受け取ったよ。また明日ね。",
   "server.db.mailMissing": "そのメールは受信箱にないよ。",

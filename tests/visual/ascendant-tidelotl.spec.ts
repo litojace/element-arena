@@ -11,16 +11,15 @@ import { bossDrawn } from "./boss-pieces";
 import { CLASSIC } from "./cast";
 
 // Ascendant Tidelotl (the Spire's twentieth floor, Tidewyrm's id) in the
-// real raid scene: its own pair of atlases, painted once (abyssal skin with
-// bioluminescent spots, sea-glass gills, a crown of coral and glowing
-// pearls), its aura, and its new attacks (the Breaker Wall with its calm
+// real raid scene: its own page (2.0: the crab king with a castle of black
+// sand, glowing coral on its keep; version 1: an axolotl of abyssal skin
+// under a crown of coral and pearls), its aura, and its new attacks (the Breaker Wall with its calm
 // lanes, the Geyser Line). The server's own combat runs in the page
 // (boss-combat-demo.ts).
 const PAGES = CLASSIC
   ? ["lotl-main-ascendant", "lotl-skin-ascendant"]
-  : ["lotl-main-ascendant-a"];
-/** 2.0's pearl has a seat of its own on the head (tidelotl.spec.ts, "face"). */
-const FACE = CLASSIC ? ["eyen", "eyef", "pearl"] : ["eyes"];
+  : ["lotl-main-ascendant-castle"];
+const FACE = ["eyen", "eyef", "pearl"];
 async function raid(page: Page) {
   await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
@@ -69,7 +68,7 @@ const hold = (page: Page) =>
     for (let i = 0; i < 4; i++)
       await new Promise((r) => requestAnimationFrame(r));
   });
-/** The axolotl's rig this frame: facing, visible images (with transforms), atlas size. */
+/** Its rig this frame: facing, visible images (with transforms), atlas size. */
 const rig = (page: Page) =>
   page.evaluate((pages) => {
     const scenes = (window as any).__battle.scene.getScenes(true);
@@ -175,7 +174,7 @@ const context = (browser: import("@playwright/test").Browser) =>
     deviceScaleFactor: 2,
   });
 
-test("Ascendant Tidelotl floats in eight facings from its own atlases, crowned, its face locked to its head", async ({
+test("Ascendant Tidelotl floats in eight facings from its own atlases, whole from every side", async ({
   browser,
 }, info) => {
   test.setTimeout(600_000);
@@ -194,15 +193,20 @@ test("Ascendant Tidelotl floats in eight facings from its own atlases, crowned, 
       expect(r.visible).toBe(true);
       // Every image comes from the Ascendant atlases, never the raid's.
       expect(r.textures.every((t) => PAGES.includes(t))).toBe(true);
-      // the crown: its near half over the head in every facing
-      expect(r.parts.crownF?.frame, `facing ${i}`).toMatch(/^crownF_\d$/);
-      // from the front and the sides the face shows; from behind it doesn't
-      // (nor half from behind, in 2.0)
-      expect(
-        FACE.some((k) => /^eye/.test(r.parts[k]?.frame)),
-        `facing ${i}`,
-      ).toBe(CLASSIC ? i !== 4 : i <= 2 || i >= 6);
-      lockedToHead(r.parts, `facing ${i}`);
+      if (CLASSIC) {
+        // the crown: its near half over the head in every facing
+        expect(r.parts.crownF?.frame, `facing ${i}`).toMatch(/^crownF_\d$/);
+        // from the front and the sides the face shows; from behind it doesn't
+        expect(
+          FACE.some((k) => /^eye/.test(r.parts[k]?.frame)),
+          `facing ${i}`,
+        ).toBe(i !== 4);
+        lockedToHead(r.parts, `facing ${i}`);
+      } else {
+        expect(r.parts.cloth?.frame, `facing ${i}`).toMatch(/^cloth_\d$/);
+        // from behind the castle hides its face
+        expect(!!r.parts.mouth, `facing ${i}`).toBe(i <= 2 || i >= 6);
+      }
       await closeUp(page, 3, -50);
       await snap(page, info, `asc-tide-facing-${i * 45}`);
       if (i !== 4) {

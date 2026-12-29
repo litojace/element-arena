@@ -12,8 +12,10 @@ import {
   type CharacterId,
 } from "../../../../packages/shared/src/index.js";
 import { storyStage } from "../../../../packages/shared/src/story/catalog.js";
+import { friendPayoutsDue } from "../../../../packages/shared/src/story/friendship.js";
 import {
   buildStoryState,
+  progressWith,
   stageOpen,
   stageStars,
   storyProgressSchema,
@@ -42,6 +44,11 @@ import type {
   StoryStage,
   StoryStageId,
 } from "../../../../packages/shared/src/story/types.js";
+import {
+  notesWon,
+  type KeeperNoteId,
+} from "../../../../packages/shared/src/keeper-notes.js";
+import { CLEAR_STAR } from "../../../../packages/shared/src/story/star-goals.js";
 import { AccountError, type AccountProvider } from "../accounts.js";
 import type { StoryConfig } from "./config.js";
 import type { StoryStore } from "./store.js";
@@ -79,6 +86,8 @@ export interface StoryService {
     content: number,
     encore?: boolean,
   ): Promise<Found>;
+  /** The Keepers' notes this player has won (keeper-notes.ts); none while off. */
+  notesOf(accountId: string): Promise<KeeperNoteId[]>;
   /** Save a won stage and pay what is due, once (the stage's room, at its end). */
   recordStage(won: StoryStageWon): Promise<StoryStageRecorded>;
 }
@@ -150,7 +159,7 @@ export function createStoryService(
     async state(token, content) {
       if (!config.enabled) throw closed();
       const progress = storyProgressSchema.parse(
-        await provider.rpc(token, "arena_story_state", {}),
+        await provider.rpc(token, "arena_story_state", { p_won_as: true }),
       );
       return buildStoryState(progress, releases, content, catalog);
     },
@@ -177,6 +186,15 @@ export function createStoryService(
       await mustBeOpen(accountId, found, encore);
       return found;
     },
+    async notesOf(accountId) {
+      if (!config.enabled || !store) return [];
+      const { stages } = await store.progressOf(accountId);
+      const won = stages.filter((s) => (s.stars & CLEAR_STAR) !== 0);
+      return notesWon(
+        won.map((s) => s.id),
+        live(),
+      );
+    },
     async recordStage(won) {
       const found = releasedStage(won.stageId);
       const encore = won.encore === true;
@@ -189,9 +207,13 @@ export function createStoryService(
         throw new Error(
           `Story stage ${won.stageId}: not a win (stars ${won.stars}, ${won.seconds} s, ${won.champion}).`,
         );
-      await mustBeOpen(won.accountId, found, encore);
+      const progress = await mustBeOpen(won.accountId, found, encore);
       const recorded = await storage().recordStage(
-        storyStageReceipt(found.chapter, { ...won, encore }),
+        storyStageReceipt(
+          found.chapter,
+          { ...won, encore },
+          friendPayoutsDue(progressWith(progress, won), live()),
+        ),
       );
       // Which stage paid what (no account: its rows are the per-player record).
       log("arena-story-stage", {

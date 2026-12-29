@@ -11,6 +11,8 @@ import { blush, lampLight, type Kit } from "./soft";
 import { ARM_POSES } from "./arm-poses";
 import { armIn, wristOf } from "./arm-rest";
 import { ownArms } from "./own-arms";
+import { grownBehind, roundedBehind } from "./tail-behind";
+import { coversRoot } from "./open-backs";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
@@ -21,7 +23,8 @@ import { raisedArms } from "./raised-arm";
  */
 const BLUSH = "#ff93bd";
 type Tones = ReturnType<typeof tonesOf>;
-const tonesOf = (p: Redesign["palette"]) => ({
+const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
+  covered: coversRoot("auralynx", skin),
   p,
   fur: furOf(p, 0.34),
   white: mixHex(p.light, "#ffffff", 0.5),
@@ -226,10 +229,18 @@ export const AURALYNX_TAIL: Spine = [
   [154, 142, 8],
   [150, 130, 4],
 ];
-const tail = (k: Kit, t: Tones) =>
-  k.form(
-    ribbon(AURALYNX_TAIL),
-    k.linear(
+/** From behind: thin, from just under the point of its keystone, over its feet. */
+export const AURALYNX_TAIL_BEHIND: Spine = [
+  [102, 162.6, 3],
+  [111, 165.4, 4.6],
+  [123, 166, 6.4],
+  [136, 161.4, 7.8],
+  [148, 152.4, 8.6],
+  [153.4, 141, 8],
+  [150, 130, 4],
+];
+const tail = (k: Kit, t: Tones, back: boolean) => {
+  const coat = k.linear(
       "tail",
       [0, 126, 0, 170],
       [
@@ -238,12 +249,37 @@ const tail = (k: Kit, t: Tones) =>
         [1, t.fur.deep],
       ],
     ),
-    flat("M138 120H168V146Q154 150 138 143Z", t.p.accent) +
-      line("M147 136Q147 132 149 130", "#ffffff", 2.2, 0.45) +
-      line("M120 158Q134 160 143 153", "#ffffff", 2.6, 0.5),
+    tip =
+      flat("M138 120H168V146Q154 150 138 143Z", t.p.accent) +
+      line("M147 136Q147 132 149 130", "#ffffff", 2.2, 0.45);
+  if (!back)
+    return k.form(
+      ribbon(AURALYNX_TAIL),
+      coat,
+      tip + line("M120 158Q134 160 143 153", "#ffffff", 2.6, 0.5),
+    );
+  const shade = k.linear(
+    "shade",
+    [106, 150, 132, 166],
+    [
+      [0.42, t.fur.mid, 0],
+      [0.9, t.fur.mid],
+    ],
   );
+  return grownBehind(
+    k,
+    AURALYNX_TAIL_BEHIND,
+    { fur: t.fur.mid, ink: t.fur.ink, dark: t.p.dark, covered: t.covered },
+    (shape) =>
+      flat(shape, shade) +
+      roundedBehind(AURALYNX_TAIL_BEHIND, 7.6, t.p.dark) +
+      tip,
+    9,
+  );
+};
 
 export const auralynxPolished: Redesign = {
+  overBrow: "side",
   palette: {
     light: "#e9eeff",
     mid: "#86a4ff",
@@ -251,7 +287,11 @@ export const auralynxPolished: Redesign = {
     glow: "#c9f4ff",
     accent: "#262d5c",
   },
-  ...ownArms(ARM_POSES.auralynx, HANGING_UNDER, { tail: [112, 158] }),
+  ...ownArms(ARM_POSES.auralynx, HANGING_UNDER, {
+    tail: [112, 158],
+    // From behind it turns where the hem over its root ends.
+    backTail: [103, 167],
+  }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
@@ -269,7 +309,7 @@ export const auralynxPolished: Redesign = {
     skin,
   }) {
     const k = definitions(prefix),
-      t = tonesOf(palette),
+      t = tonesOf(palette, skin),
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 9, 10.8);
@@ -313,8 +353,8 @@ export const auralynxPolished: Redesign = {
           })),
         // It starts under the body; from behind it lies over it, whole.
         tail: back
-          ? tail(k, t)
-          : k.tucked(tail(k, t), { left: side ? 118 : 124.5 }),
+          ? tail(k, t, true)
+          : k.tucked(tail(k, t, false), { left: side ? 118 : 124.5 }),
         wings: ring(t),
         scarf: mane(k, t, dir),
         ...ears(k, t, dir, nearEarInFront),

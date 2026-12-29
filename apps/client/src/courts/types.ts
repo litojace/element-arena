@@ -1,4 +1,5 @@
 import type { CourtLayout } from "@arena/shared";
+import type { CourtWater } from "./court-water";
 
 export type Ctx = CanvasRenderingContext2D;
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -41,4 +42,6 @@ export interface CourtArt {
   surround(c: Ctx): void;
   /** The surround's pure work over frames, when it is big (Prepare). */
   prepareSurround?(): Prepare;
+  /** Its moving water as laid out, where it has any (court-water.ts). */
+  water?(layout: CourtLayout): CourtWater | undefined;
 }

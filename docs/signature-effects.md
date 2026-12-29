@@ -51,6 +51,14 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
+8. **Rarity reads at a glance** (owner, 25 Dec 2026: "tất cả item chuẩn bị thiết
+   kế lại cho 2.0 dù đẹp hơn nhưng nhớ design phù hợp theo ranking nha"):
+   Mythical over Legendary over Epic over Rare over Common, side by side in
+   the Shop and in a match. However good a piece gets, a lower tier never
+   outshines a higher one, and what it costs to draw follows the same ladder.
+   The room in rule 5 is a ceiling, not a target met by chance: before a piece
+   goes out, put it on one sheet with the same kind in every tier, at Shop size
+   and in a match.
 
 ## Where the code is
 
@@ -202,6 +210,17 @@ it shuts at about 0.4 s and breaks at 0.92. Its champion fades out as the belly
 closes and is back as it breaks (`seen`, told to the fight and the Plaza by
 `FxContext.showWearer`), so no ear or gill stands out beside a shut jar.
 
+**Behind its fighter's back, not over it.** What a Mythical wears on its back
+at Stage III, a Void Knight's rune seal and shards or a Goldmend's halo, is
+nearer than the scene behind it (owner, 27 Dec 2026: the greatsword lay over
+the halo). Behind the fighter, from far to near: the ring on the floor, the
+scene or the ultimate's strike, then the back's own light (`voidKnight` in
+`skin-fx.ts`, `drawGoldmendFx`; `tests/unit/mythic-back-light.test.ts`).
+While a knight's moment plays its seal leaves its slow pulse for its strongest,
+over 0.3 s and back, and the thin bright line in it is raised: a ring of the
+rune's own color is about as light as the lit face of a blade
+(`skins/seal-lift.ts`, `tests/unit/seal-lift.test.ts`).
+
 **In the Shop and the Wardrobe** a phone's stage is about 200 px wide. A scene
 wider than it (a Legendary's too) plays on the whole panel: the stage grows
 over the list in 0.2 s and goes back as the scene ends, or at once on a tap or
@@ -271,9 +290,9 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater                                     |
 | Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor                                  |
 | Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot                                         |
-| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk                                         |
+| Sweet Dreams (`sweet-dreams`)                    | victory  | a crescent moon in a nightcap asleep on a cloud of stars, a bubble at its mouth                  |
 | Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks                                   |
-| Twin Spark (`twin-spark`)                        | victory  | two thunder-jellies bump heads, spark, and bounce apart, dizzy                                   |
+| Twin Spark (`twin-spark`)                        | victory  | two umbrellas touch tips, spark, and are blown inside out, dizzy                                 |
 | Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away                                 |
 | Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl                                 |
 | Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows                               |
@@ -298,9 +317,10 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out                    |
 | Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks                                  |
 | Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                                    |
-| Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you                                 |
+| Lightning-strike (`lightning-strike`)            | entrance | two umbrellas turn a skipping rope of lightning behind you                                       |
 | Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                          |
 | High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them         |
+| Octave (`octave-entrance`)                       | entrance | eight stumps rise like stairs, a seed hops up them and sprouts into a note                       |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                               |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor        |
 | Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a column of molten fire melts it, a drake winding up it |

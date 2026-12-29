@@ -80,8 +80,9 @@ export const TEMPER: TwinTemper = {
     q.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);
     q.stir = !c.reduced && !!c.lavish;
     const at = POSTURE[phase];
-    if (c.dead || c.down) return;
+    if (q.gray > 0.5) return;
     const rest =
+      (1 - (c.stance?.sunk ?? 0)) *
       (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
       smooth(0.4, 0.8, c.castAge);
     // At rest today's last chapter sparks all the time: a moving extra, like

@@ -1,6 +1,6 @@
 /**
  * The ways into the story mode a player can see (docs/story/04-systems.md
- * on claude/story-design, section 8): PLAY's Story tile and, later, the
+ * on claude/story-design, section 8): PLAY's story card, the
  * Plaza's Trailhead. Each asks `storyShown()` before it draws anything,
  * so while story screens are off (story-flag.ts, STORY_MODE_ON) no tile,
  * gate or map shows (tests/unit/story-entry.test.ts).
@@ -11,7 +11,9 @@
  */
 import { selected } from "../../app/app-state";
 import { askStoryStage } from "../story-start";
-import { readComic } from "../comic/read-comic";
+import { dropPrepared } from "../comic/comic-ahead";
+import { ComicDropped } from "../comic/pace";
+import { prepareComic, readComic } from "../comic/read-comic";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { storyScreensAllowed } from "../story-flag";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
@@ -61,10 +63,12 @@ export function openStoryMap(o: StoryMapOptions): WorldMapHandle | undefined {
           }),
         );
       },
-      read: (id) =>
-        readComic(id, o.audio).catch((error: unknown) =>
-          console.error("story: could not open comic", { comic: id, error }),
-        ),
+      read: (id, opening) =>
+        readComic(id, o.audio, opening).catch((error: unknown) => {
+          if (error instanceof ComicDropped) return;
+          console.error("story: could not open comic", { comic: id, error });
+        }),
+      comesNext: (id) => (id ? prepareComic(id) : dropPrepared()),
       onLeave: (to) => {
         clearMapOrigin();
         o.onLeave?.(to);

@@ -11,6 +11,7 @@ import { jacket } from "./jacket";
  * a string of firecrackers on a bamboo stick.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: { hem: [160, 165], longer: 4 },
   dress: (view) => ({
     ...arms(view),
     ...trousersOf(view.dir, NIGHT),

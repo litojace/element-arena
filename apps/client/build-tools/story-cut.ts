@@ -1,5 +1,8 @@
-import { basename, dirname } from "node:path";
+import { rmSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
+import { avatarUrl } from "../../../packages/shared/src/avatars";
+import { FRIEND_AVATARS } from "../../../packages/shared/src/story/friend-avatars";
 
 /**
  * Leaves story mode's content (its painted pictures, recorded sounds and
@@ -21,6 +24,8 @@ const CONTENT = {
   // The lines a story room sends, in English, a file a chapter
   // (packages/shared/src/story/lines.ts joins them).
   lines: /\/shared\/src\/story\/lines\/c\d+\.ts$/,
+  // The avatars a story friend gives (avatars.ts joins them to the library).
+  avatars: /\/shared\/src\/story\/friend-avatars\.ts$/,
 };
 type Kind = keyof typeof CONTENT;
 
@@ -49,8 +54,19 @@ export function storyStandIn(id: string): string | undefined {
     // A chapter's lines: `C1_LINES` of lines/c1.ts.
     case "lines":
       return `export const ${basename(file, ".ts").toUpperCase()}_LINES = {};`;
+    case "avatars":
+      return `export const FRIEND_AVATARS = [];`;
   }
 }
+
+/**
+ * Those avatars' pictures, by their path in the build. They are public files
+ * (one address each, whoever wears them), which Vite copies without asking
+ * `load`, so the cut takes them out of the finished build.
+ */
+export const FRIEND_AVATAR_FILES = FRIEND_AVATARS.map(([id]) =>
+  avatarUrl(id).slice(1),
+);
 
 /** The files of a finished build that still are story content. */
 export function storyLeftIn(files: readonly string[]) {
@@ -58,10 +74,14 @@ export function storyLeftIn(files: readonly string[]) {
 }
 
 export function storyCut(): Plugin {
+  let root = "";
   return {
     name: "story-cut",
     apply: "build",
     enforce: "pre",
+    configResolved: (config) => {
+      root = config.root;
+    },
     load: (id) => storyStandIn(id),
     generateBundle(_options, bundle) {
       // A way in that `load` doesn't see (a stylesheet's url()) stops the
@@ -75,6 +95,11 @@ export function storyCut(): Plugin {
         this.error(
           `story-cut: story mode is off, but this build still has ${left.join(", ")}`,
         );
+    },
+    writeBundle({ dir }) {
+      if (!dir) return;
+      for (const file of FRIEND_AVATAR_FILES)
+        rmSync(resolve(root, dir, file), { force: true });
     },
   };
 }

@@ -1,6 +1,9 @@
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Kit, TailoredCostume } from "../types";
 import { foldedSleeves } from "../folded-sleeves";
+import { rainDrops } from "../props/chestnut-touches";
+import { pleatedBack } from "./props/coat-back";
+import { sewn } from "../drape";
 import { toggle } from "./props/closures";
 import { coatSleeve } from "./props/coat-sleeves";
 import { duckCap } from "./props/duck-cap";
@@ -19,20 +22,46 @@ const sleeves = foldedSleeves({
   span: [70, 122, 132, 148],
   shade: [112, 130],
 });
-const coat = (k: Kit, dir: RedesignView) =>
+/** Above the chestnut and below it, never under it; in profile it hides the upper one. */
+const TOGGLES: Record<RedesignView, readonly number[]> = {
+  down: [129, 155.6],
+  left: [154.6],
+  up: [],
+};
+const BACK = {
+  cloth: RED,
+  from: 147,
+  hem: 160,
+  pull: [
+    [92, 150],
+    [88, 154],
+    [83, 158],
+  ],
+} as const;
+const duffle = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {
     cut: COAT,
     cloth: RED,
     ink: INK,
-    closed: { drawn: toggle(YELLOW, YELLOW.deep), at: [133, 153.5], size: 1.1 },
-  }) + hoodDown(k, dir, RED, YELLOW);
+    back: (kit, on) =>
+      pleatedBack(kit, on, BACK) +
+      sewn(toggle(YELLOW, YELLOW.deep), on.spot(0, 147), 0.8),
+    closed: {
+      drawn: toggle(YELLOW, YELLOW.deep),
+      at: TOGGLES[dir],
+      size: 0.86,
+    },
+  });
+const coat = (k: Kit, dir: RedesignView) =>
+  duffle(k, dir) + hoodDown(k, dir, RED, YELLOW);
 
 /**
  * Pyranda "Rubber Ducky": a red duffle coat with yellow toggles, and a rubber
  * duck for a cap: its bill keeps the rain off.
  */
 export const PYRANDA: TailoredCostume = {
-  heldOff: true,
+  overTail: { hem: [160, 165.6], longer: 3 },
+  heldTouch: rainDrops,
   dress: (view) => {
     const { dir } = view;
     return {

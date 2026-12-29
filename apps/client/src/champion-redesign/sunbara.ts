@@ -282,7 +282,12 @@ function headSide(k: Kit, t: Tones) {
     ) +
     ticks(t, "M88 66l1 5M99 63l1 5M116 70l-1 5M121 84l-2 5") +
     line("M50 84.5q3 1.5 2 5", t.p.dark, 2.7) +
-    line("M47.5 108Q54 113.5 60 110Q64 109.5 67 106", t.p.dark, 2.1)
+    smiling(
+      line("M47.5 108Q54 113.5 60 110Q64 109.5 67 106", t.p.dark, 2.1),
+      [57, 109, 9.6],
+      t.p.dark,
+      true,
+    )
   );
 }
 const headBack = (k: Kit, t: Tones) =>

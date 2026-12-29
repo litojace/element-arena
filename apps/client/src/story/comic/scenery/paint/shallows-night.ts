@@ -6,7 +6,7 @@
  *   with its lanterns unlit, opaque;
  * - `shallows-lantern`: one lantern's light, laid over each of `LANTERNS`;
  * - `shallows-idol-steps`: the Idol Steps at the lowest ebb, moonlit;
- * - `shallows-idol-top`: the idol's crown underfoot, its frills at the sides;
+ * - `shallows-idol-top`: the roof of its castle underfoot (shallows-keep.ts);
  * - `shallows-boat-night`, `shallows-afloat-night`: the captain's boat, and
  *   the water round a chin, by moonlight;
  * - `shallows-bottle`, `shallows-letter`: the note, corked, and its paper.
@@ -33,9 +33,9 @@ import {
 import { AFLOAT_SIZE, afloat } from "./shallows-mirror";
 import { BOAT_SIZE, captainsBoat } from "./shallows-boats";
 import { gardenShore, lanternGlow } from "./shallows-garden";
-import { idolHead } from "./shallows-idol";
+import { idolKing } from "./shallows-idol";
+import { keepFloor, keepWalls, moonOnTheFloor } from "./shallows-keep";
 import { onLayer, relight, rimLight } from "./shallows-light";
-import { mossed } from "./shallows-moss";
 import { SHALLOWS } from "./shallows-palette";
 import {
   depthOf,
@@ -47,7 +47,6 @@ import {
   stairTop,
   type Stair,
 } from "./shallows-paving";
-import { masonry } from "./shallows-steps";
 import { hangingWeed } from "./shallows-village";
 import { barnacle } from "./shallows-wood";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
@@ -160,7 +159,7 @@ function idolSteps(c: Ctx) {
     floor(s, LANDING);
     stair(s, PLINTH);
     const [h, z] = stairTop(PLINTH);
-    idolHead(s, ...project(PLINTH.x, h, z), 188, 0);
+    idolKing(s, ...project(PLINTH.x, h, z), 188, 0);
     riser(s, {
       ...LANDING,
       z: LANDING.near,
@@ -190,75 +189,17 @@ function idolSteps(c: Ctx) {
   lightOn(c, LANDING, { x: MOON[0], slant: 60, col: SHALLOWS.moon, a: 0.8 });
 }
 
-/** One of the idol's stone frills rising past the frame's side. */
-function frill(
-  c: Ctx,
-  x: number,
-  y: number,
-  len: number,
-  a: number,
-  seed: number,
-) {
-  const at = (t: number, off: number) =>
-    [
-      x + Math.cos(a) * len * t - Math.sin(a) * off,
-      y + Math.sin(a) * len * t + Math.cos(a) * off,
-    ] as const;
-  const pts: (readonly [number, number])[] = [];
-  const teeth = 6;
-  for (const edge of [-1, 1])
-    for (let k = 0; k <= teeth; k++) {
-      const t = edge < 0 ? k / teeth : 1 - k / teeth;
-      const half = len * 0.17 * Math.sin(Math.PI * (0.16 + t * 0.78)) ** 0.7;
-      pts.push(at(t, edge * half));
-      if (k < teeth)
-        pts.push(at(t + (edge < 0 ? 0.11 : -0.05), edge * half * 0.68));
-    }
-  masonry(c, pts, { seed, block: 400, light: 0.06 });
-  c.beginPath();
-  c.moveTo(...at(0.06, 0));
-  c.lineTo(...at(0.88, 0));
-  ink(c, 3, 0.6);
-}
-
+/** The top of the castle on its back, moonlit. */
 function idolTop(c: Ctx) {
   onLayer(c, (s) => {
-    for (const [k, up, len, a, seed] of [
-      [0.185, 60, 330, -2.2, 570],
-      [0.235, 40, 280, -1.78, 571],
-      [0.815, 60, 330, -0.94, 572],
-      [0.765, 40, 280, -1.36, 573],
-    ] as const)
-      frill(s, W * k, HY + 230 + up, len, a, seed);
-    // The crown of the head: one great worn curve under the feet.
-    const crown = () => {
-      s.beginPath();
-      s.moveTo(-10, H + 10);
-      s.lineTo(W * 0.06, H + 10);
-      s.bezierCurveTo(W * 0.14, HY + 196, W * 0.3, HY + 172, W * 0.5, HY + 172);
-      s.bezierCurveTo(W * 0.7, HY + 172, W * 0.86, HY + 196, W * 0.94, H + 10);
-      s.closePath();
-    };
-    crown();
-    s.fillStyle = css(SHALLOWS.ruin);
-    s.fill();
-    crown();
-    grain(s, { x: 0, y: HY + 160, w: W, h: H - HY - 150 }, 1.1, (x, y) => {
-      const d = (y - HY - 172) / 230;
-      let col = tone(
-        SHALLOWS.ruin,
-        0.24 - d * 0.4 + (fbm(x / 60, y / 22, 574, 4) - 0.5) * 0.5,
-      );
-      col = mossed(col, x / 90, y / 24, 575, 0.5);
-      // Chisel marks, worn nearly away, following the curve.
-      if (Math.abs(fbm(x / 210, y / 9, 576, 3) - 0.5) < 0.006)
-        col = tone(col, -0.24);
-      return [...col, 255] as [number, number, number, number];
-    });
-    crown();
-    ink(s, 3, 0.8);
-
+    keepFloor(s);
     moonlit(s);
+    moonOnTheFloor(s, MOON, SHALLOWS.moon);
+  });
+  onLayer(c, (s) => {
+    keepWalls(s);
+    moonlit(s);
+    rimLight(s, { dx: 0, dy: 2.5, col: SHALLOWS.moon, a: 0.55 });
   });
 }
 

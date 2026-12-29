@@ -362,7 +362,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.hud.phase": "Fase {n}/3",
   "raid.hud.phaseLabel": "Fase {n} de 3",
   "raid.hud.health": "Vida del jefe",
-  "raid.hud.healthText": "{n}% de vida. Eliges ritos al 67% y al 33% de vida.",
+  "raid.hud.healthText":
+    "{n}% de vida. Empieza otro capítulo al 67% y al 33% de vida.",
   "raid.hud.elapsed": "Tiempo de raid",
   "raid.hud.stagger": "ATURDIMIENTO",
   "raid.hud.staggerOpen": "ATURDIDO · NÚCLEO EXPUESTO",
@@ -394,7 +395,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.twinsFinish":
     "Bájalos a los dos y remátalos juntos. Toca Fizz o Crackle para apuntar.",
   "raid.cue.twinsBalance":
-    "Equilibra las dos barras. Los ritos llegan al 67% y al 33% de vida total.",
+    "Equilibra las dos barras. Otro capítulo al 67% y al 33% de vida total.",
   "raid.cue.wingsBroken": "¡Alas rotas: el corazón sigue expuesto!",
   "raid.cue.grounded":
     "¡En el suelo: suelta las Definitivas! El fuego del suelo se achicó.",
@@ -557,10 +558,10 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.listen":
     "Escucha las runas del Soñador y pisa las plataformas en orden.",
   "raid.cue.solved":
-    "¡Sueño resuelto: golpea el corazón brillante de Snoozaku!",
+    "¡Sueño resuelto: golpea la lámpara de estrella de Snoozaku!",
   "raid.cue.lullaby":
     "¡Anillos de Arrullo: salta! Con tres cargas de Modorra te duermes.",
-  "raid.cue.trunk": "¡Trompazo: sal del carril marcado!",
+  "raid.cue.trunk": "¡Gorrazo: sal del carril marcado!",
   "raid.cue.dreamBubbles": "Revienta las Burbujas de Sueño o déjalas atrás.",
   "raid.cue.eclipse":
     "¡Eclipse: sal de la lluvia de sol! La luz se abre en la ventana dorada.",

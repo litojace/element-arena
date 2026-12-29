@@ -1,9 +1,14 @@
 import type { CreaturePart } from "../../creature-design";
 import type { Facing } from "../../animation/controller";
 import type { Pt } from "../../champion-redesign/kit";
-import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
+import type {
+  ArmPose,
+  HeldTouch,
+  RedesignView,
+} from "../../champion-redesign/registry";
 import type { Kit as SoftKit } from "../../champion-redesign/plush/soft";
 import type { Wearer } from "./hand-size";
+import type { OverTail } from "./over-tail";
 
 /**
  * A tailored costume: a garment drawn on the 2.0 body itself, in the body's
@@ -84,6 +89,8 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Its own small touch on what the champion holds: rain on the chestnut. */
+  heldTouch?: HeldTouch;
   /** Leaves the champion its own bare arms, and the way they hold things. */
   bareArms?: boolean;
   /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
@@ -127,5 +134,11 @@ export interface TailoredCostume {
    * partsFor).
    */
   onShoulders?: boolean;
+  /**
+   * How it lies over the root of its champion's tail, from behind; without it
+   * nothing covers the root, and fur runs on into fur (over-tail/). By stage
+   * where what lies over it grows with the Awakening.
+   */
+  overTail?: OverTail | ((stage: TailorView["stage"]) => OverTail);
   dress: (view: TailorView) => TailoredLayers;
 }

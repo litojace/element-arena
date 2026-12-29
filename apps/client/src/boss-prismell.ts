@@ -31,10 +31,12 @@ import {
   turned,
   type Affine,
 } from "./boss-redesign/kit/affine";
+import type { DiscoMoves } from "./boss-redesign/prismell-disco/moves";
 import {
   TODAY,
   type Phase,
   type PrismellBuild,
+  type ShellPart,
 } from "./boss-redesign/prismell/skeleton";
 
 const TAU = Math.PI * 2;
@@ -48,6 +50,8 @@ const smooth = (a: number, b: number, x: number) => {
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
 
+/** Nearer than its head (20) and all it wears. */
+const OVER_ALL = 25;
 /** World pixels per rig px: Prismell's size in battle. */
 export const PRISMELL_SCALE = 0.86;
 
@@ -99,6 +103,10 @@ export interface PrismellCue extends HurtCue {
   scramble?: boolean;
   /** The graphics level draws extras (a redesign's; off on Low). */
   lavish?: boolean;
+  /** Curled up tight in its shell without being beaten (0-1: a story's phase). */
+  curl?: number;
+  /** Its shell's light: 1 all the way up, 0 gone out of it (that phase's). */
+  light?: number;
 }
 export type PrismellPose = ReturnType<typeof prismellPose> & {
   /** Set by a redesign's temper: how far into this chapter's it is (0-1),
@@ -108,6 +116,8 @@ export type PrismellPose = ReturnType<typeof prismellPose> & {
   gilt?: boolean;
   rage?: number;
   stir?: boolean;
+  /** What only the one with the mirror ball does. */
+  disco?: DiscoMoves;
 };
 
 export function prismellPose(c: PrismellCue) {
@@ -147,6 +157,8 @@ export function prismellPose(c: PrismellCue) {
     /** The heart: 0 shielded … 1 open. */
     open: 0,
     stars: 0,
+    /** Its head drawn in behind the shell's edge (0-1; seen from the side). */
+    shelter: 0,
     /** Beaten: tucked into the shell (0-1), the shell's light gone (0-1). */
     tuck: 0,
     dim: 0,
@@ -295,6 +307,20 @@ export function prismellPose(c: PrismellCue) {
     P.hrot += 0.1 * c.hurt;
     P.srot += Math.sin(t * 40) * 0.03 * c.hurt;
   }
+  if (c.curl && !c.dead) {
+    // tucked in, its light up: the shell alone gives the attacks' tells
+    const { curl, light = 1 } = c;
+    P.tuck = curl;
+    P.dim = 1 - light;
+    P.sy *= lerp(1, 0.9, curl);
+    P.lift -= 4 * curl;
+    P.look = "closed";
+    P.antLen = 1 - 0.85 * curl;
+    P.shine = Math.max(P.shine, 0.55 * curl) * light;
+    P.flash *= light;
+    P.glints *= light;
+    P.blink = false;
+  }
   if (c.dead) {
     // the light goes out of its shell and it tucks itself away inside
     const a = c.reduced ? 3 : c.deadAge;
@@ -421,7 +447,9 @@ export function prismellPlacements(
   const sc = sq(A.shell);
   const srot = P.srot * (v === 0 || v === 4 ? 0.35 : 1);
   const shellM = mul(mul(m, moved(sc.x, sc.y - P.lift)), turned(srot));
-  const shellZ = 10;
+  const shellZ = 10,
+    zOnShell = (p: ShellPart) =>
+      p.over ? OVER_ALL : shellZ + (p.behind ? -0.02 : 0.05);
   // ── the head: rides on the body (moved by its squash, never squashed) ──
   const hBase = sq(A.head);
   const headAt = {
@@ -429,7 +457,9 @@ export function prismellPlacements(
     y: lerp(hBase.y + P.hy, sc.y + 26, tuck * 0.6),
   };
   const headM = mul(mul(m, moved(headAt.x, headAt.y)), turned(P.hrot));
-  const headZ = A.headFront ? 20 : 0;
+  // Seen from the front its head is before the shell, however low it lies.
+  const shelter = v > 0 && !back ? P.shelter : 0;
+  const headZ = shelter > 0.05 ? 6 : A.headFront ? 20 : 0;
   const headAlpha = 1 - smooth(0.25, 0.85, tuck);
   // its shade stays on the floor, whatever way it leans
   if (build.ground)
@@ -459,22 +489,33 @@ export function prismellPlacements(
     });
   };
   // which antenna is nearer: the one on the side turned to the camera
-  const nearAnt = A.ants[0].z > A.ants[1].z ? 0 : 1;
-  ant(1 - nearAnt, headZ - 0.5);
+  const nearAnt = A.ants[0]?.z > A.ants[1]?.z ? 0 : 1;
+  if (!build.onHead) ant(1 - nearAnt, headZ - 0.5);
+  for (const p of build.onHead?.(v, P, phase) ?? [])
+    put(p.key, p.piece, headM, p.x, p.y, headZ + p.z, {
+      rot: p.rot,
+      sx: p.size,
+      sy: p.size,
+      alpha: headAlpha,
+    });
   put("head", tuck > 0.5 ? build.headDim(v) : `head_${v}`, headM, 0, 0, headZ, {
     alpha: headAlpha,
   });
   if (!back && headAlpha > 0.02) {
-    put("eyes", `eyes_${v}_${P.look}`, headM, 0, 0, headZ + 0.2, {
-      alpha: headAlpha,
-    });
+    if (!build.onHead)
+      put("eyes", `eyes_${v}_${P.look}`, headM, 0, 0, headZ + 0.2, {
+        alpha: headAlpha,
+      });
     put("mouth", `mouth_${v}_${P.mouth}`, headM, 0, 0, headZ + 0.3, {
       alpha: headAlpha,
     });
   }
-  ant(nearAnt, back ? headZ - 0.4 : headZ + 0.5);
+  if (!build.onHead) ant(nearAnt, back ? headZ - 0.4 : headZ + 0.5);
   // the neck over the shell (front views) or the tail over it (back views)
-  if (!back) put("neck", `neck_${v}`, body, 0, 0, 15, { alpha: 1 - P.dim });
+  if (!back)
+    put("neck", `neck_${v}`, body, 0, 0, 15, {
+      alpha: (1 - P.dim) * (1 - shelter),
+    });
   else put("tail", `tail_${v}`, body, 0, 0, 15, { alpha: 1 - P.dim });
   if (P.dim > 0.01)
     put("shellD", `shellD_${v}`, shellM, 0, 0, shellZ - 0.01, {
@@ -494,8 +535,9 @@ export function prismellPlacements(
     tint: hotTint,
   });
   for (const p of build.onShell?.(v, P, phase) ?? [])
-    put(p.key, p.piece, shellM, 0, 0, shellZ + (p.behind ? -0.02 : 0.05), {
-      alpha: p.alpha * (1 - P.dim),
+    put(p.key, p.piece, shellM, p.x ?? 0, p.y ?? 0, zOnShell(p), {
+      rot: p.rot,
+      alpha: p.alpha * (p.undimmed ? 1 : 1 - P.dim),
       tint: p.own ? undefined : hotTint,
       sx: p.size ?? 1,
       sy: p.size ?? 1,
@@ -625,7 +667,10 @@ export function prismellPlacements(
       glow(`bead${i}`, tip, 5 + 1.5 * phase, 0.22 + 0.06 * phase, 0xffd8f4);
   }
   // dizzy stars round the head
-  const headPt = pt(headM, 0, 0);
+  const headPt = pt(headM, 0, 0),
+    dizzy = build.stars
+      ? pt(headM, build.stars[v].x, build.stars[v].y)
+      : { x: headPt.x, y: headPt.y - 44 * PRISMELL_SCALE };
   if (P.stars > 0.5)
     for (let i = 0; i < 3; i++) {
       const a = P.t * 3 + (i * TAU) / 3;
@@ -633,8 +678,8 @@ export function prismellPlacements(
         `star${i}`,
         "star",
         scaled(1),
-        headPt.x + Math.cos(a) * 42 * PRISMELL_SCALE,
-        headPt.y - 44 * PRISMELL_SCALE + Math.sin(a) * 9,
+        dizzy.x + Math.cos(a) * 42 * PRISMELL_SCALE,
+        dizzy.y + Math.sin(a) * 9,
         40,
         { rot: a },
       );
@@ -654,12 +699,25 @@ export function prismellPlacements(
     shellTop: pt(shellM, 0, A.shellTop),
     /** Where the shut shell's ring goes among the images: over the shell, under the neck and head. */
     ringZ: build.ringBehindHead ? shellZ + 1 : undefined,
+    /** And how big it is round the shell's middle. */
+    ring: ringRound(build, shellMid),
     beads,
     eyes: face
       ? (build.eyes[v] ?? []).map((e) => pt(headM, e.x, e.y))
       : ([] as Pt[]),
     mouth: face ? pt(headM, build.mouth[v].x, build.mouth[v].y) : undefined,
     scale: G,
+  };
+}
+
+/** The ring that stands over the shell while its heart is shut (world px). */
+function ringRound({ ring }: PrismellBuild, middle: Pt) {
+  const { y, across, up } = ring ?? { y: 0, across: 75, up: 80 };
+  return {
+    x: middle.x,
+    y: middle.y + y * PRISMELL_SCALE,
+    w: across * 2 * PRISMELL_SCALE,
+    h: up * 2 * PRISMELL_SCALE,
   };
 }
 
@@ -680,6 +738,16 @@ export interface PrismellAtlas {
 }
 /** Paint every piece into one canvas (fixed density, never the screen's pixel ratio). */
 export const paintPrismellAtlas = () => buildPrismellAtlas() as PrismellAtlas;
+/**
+ * Whether a comic's close view paints a piece: from the front, the side and
+ * straight behind (never ¾ behind), in its first phase's colors, never
+ * beaten (its dim pieces) nor casting (`ray`).
+ */
+export const prismellCloseHas = (piece: string) =>
+  !/^[a-z]+_3|^shell_\d_[23]|D(_\d)?$|^ray$/.test(piece);
+/** The same seen close, in a comic: painted sharper. */
+export const paintPrismellClose = () =>
+  buildPrismellAtlas(2.5, prismellCloseHas) as PrismellAtlas;
 
 /** The cue at rest (the guide picture, tests). */
 export const prismellRestCue = (exposed = false): PrismellCue => ({
@@ -696,6 +764,46 @@ export const prismellRestCue = (exposed = false): PrismellCue => ({
   deadAge: 0,
 });
 let guideUrls: Partial<Record<"calm" | "exposed", string>> = {};
+type Placed = ReturnType<typeof prismellPlacements>["images"];
+
+/** Paint `pieces` onto a canvas, `k` px to a rig px, the floor under it at
+ *  (`cx`, `cy`): only the pieces they show, at the picture's own scale. */
+function drawPlaced(
+  ctx: CanvasRenderingContext2D,
+  pieces: Placed,
+  cx: number,
+  cy: number,
+  k: number,
+) {
+  const frames = paintPrismellPieces(
+    [...new Set(pieces.map((p) => p.piece))],
+    k * PRISMELL_SCALE * 1.25,
+  ) as Record<string, PrismellFrame & { canvas: HTMLCanvasElement }>;
+  for (const p of pieces) {
+    const f = frames[p.piece];
+    if (!f) continue;
+    ctx.save();
+    ctx.globalAlpha = clamp(p.alpha);
+    if (p.glow) ctx.globalCompositeOperation = "lighter";
+    ctx.translate(cx + p.x * k, cy + p.y * k);
+    ctx.rotate(p.rot);
+    ctx.scale((p.sx * k) / f.q, (p.sy * k) / f.q);
+    ctx.drawImage(f.canvas, -f.ox * f.q, -f.oy * f.q);
+    ctx.restore();
+  }
+}
+
+/** Prismell at rest at three-quarter, without its glows: its shape. */
+export function drawPrismellStill(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  k: number,
+) {
+  const placed = prismellPlacements(prismellPose(prismellRestCue(false)), 1, 1);
+  drawPlaced(ctx, placed.images, cx, cy, k);
+}
+
 /**
  * Prismell as an image URL for the briefing diagrams (drawn once per look),
  * at three-quarter; `exposed` opens its heart. Empty outside a browser.
@@ -716,29 +824,12 @@ export function prismellGuideImage(exposed = false, paint = true) {
     typeof document.createElement === "function"
   ) {
     try {
-      // only the pieces this pose shows, at the picture's own scale
-      const all = [...placed.images, ...placed.glows];
-      const frames = paintPrismellPieces(
-        [...new Set(all.map((p) => p.piece))],
-        k * PRISMELL_SCALE * 1.25,
-      ) as Record<string, PrismellFrame & { canvas: HTMLCanvasElement }>;
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (ctx) {
-        for (const p of all) {
-          const f = frames[p.piece];
-          if (!f) continue;
-          ctx.save();
-          ctx.globalAlpha = clamp(p.alpha);
-          if (p.glow) ctx.globalCompositeOperation = "lighter";
-          ctx.translate(cx + p.x * k, cy + p.y * k);
-          ctx.rotate(p.rot);
-          ctx.scale((p.sx * k) / f.q, (p.sy * k) / f.q);
-          ctx.drawImage(f.canvas, -f.ox * f.q, -f.oy * f.q);
-          ctx.restore();
-        }
+        drawPlaced(ctx, [...placed.images, ...placed.glows], cx, cy, k);
         guideUrls[key] = canvas.toDataURL("image/png");
       }
     } catch {

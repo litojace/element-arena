@@ -2671,6 +2671,21 @@ a.btn-play:focus-visible::before {
     border-bottom: 0;
     border-right: 4px solid var(--r);
   }
+  /* As tall as the words beside it, so taller than the square loop: the loop
+     shows whole (a victory fills its width) and fades into the stage. */
+  .spot .stage video {
+    object-fit: contain;
+  }
+}
+@media (min-width: 640px) and (max-width: 1179px) {
+  .spot .stage video {
+    height: auto;
+    inset: 50% 0 auto;
+    translate: 0 -50%;
+    aspect-ratio: 1;
+    -webkit-mask-image: linear-gradient(transparent, #000 6% 94%, transparent);
+    mask-image: linear-gradient(transparent, #000 6% 94%, transparent);
+  }
 }
 
 /* ---------- Mobile apps ---------- */
@@ -3237,11 +3252,13 @@ a.btn-play:focus-visible::before {
 }
 /* A small frame (a phone held sideways, a 320 px one): the picture is only
    about 190 px wide, so nothing stands on it but one line of name and the
-   pause switch in the very corner. The rarity is the colour on the name's
+   pause switch in the very corner. The name is a tab on the frame's top edge:
+   inside, it covered the top of a tall victory. The rarity is the colour on the name's
    edge, as under its thumbnail; its word stays for screen readers. */
 @container champ-frame (max-width: 300px) {
   .champ-look {
-    max-width: 100%;
+    inset: auto auto calc(100% + 4px) -4px;
+    max-width: calc(100% + 8px);
     border-left: 5px solid var(--r);
     letter-spacing: 0;
     white-space: nowrap;
@@ -3258,6 +3275,12 @@ a.btn-play:focus-visible::before {
     left: 0;
     bottom: 0;
     box-shadow: 3px 0 0 var(--r, var(--el));
+  }
+}
+/* Room over the narrowest phone's frame for its name's tab. */
+@media (max-width: 359px) {
+  .champ-stage {
+    padding-top: 36px;
   }
 }
 /* Previous, the skin count, next: a row under the strip. */
@@ -3329,11 +3352,11 @@ a.btn-play:focus-visible::before {
     box-shadow 0.15s var(--ease-out);
 }
 .skin.r-legendary,
-.r-legendary > .champ-look {
+.r-legendary ~ .champ-look {
   --r: var(--r-legendary);
 }
 .skin.r-mythical,
-.r-mythical > .champ-look {
+.r-mythical ~ .champ-look {
   --r: var(--r-mythic);
 }
 .skin img {

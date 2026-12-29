@@ -21,6 +21,7 @@ const ROLL: Blanket = {
  * its sleeves turned up, a wool blanket on its back for the nights.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [149.4, 154.4], longer: 6, rides: 4 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

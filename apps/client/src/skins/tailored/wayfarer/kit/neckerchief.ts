@@ -35,12 +35,12 @@ export const UNDER_ROLL: readonly Pt[] = [
   [128, 114],
 ];
 
-/** The two short ends that come out from under the pin. */
-const ends = (k: Kit, [x, y]: Pt, half: number) =>
+/** The two short ends that come out from under the pin, `long` of their length. */
+const ends = (k: Kit, [x, y]: Pt, half: number, long: number) =>
   ([-1, 1] as const)
     .map((way) => {
       const at = (dx: number, dy: number) =>
-        `${(x + way * dx * half).toFixed(1)} ${y + dy}`;
+        `${(x + way * dx * half).toFixed(1)} ${y + dy * long}`;
       return k.form(
         `M${at(-1, 0)}Q${at(3, 8)} ${at(4, 15.6)}Q${at(8, 15.4)} ${at(12.4, 12)}Q${at(10, 4)} ${at(5, -1)}Z`,
         clothFill(k, way < 0 ? "endl" : "endr", RUST, [
@@ -57,8 +57,14 @@ const ends = (k: Kit, [x, y]: Pt, half: number) =>
 /**
  * The neckerchief, and the pin that holds its ends and the garment together.
  * From behind, the point of the folded square lies between the shoulders.
+ * Its ends are cut short (`long` under 1) over a thing held on the chest.
  */
-export const neckerchief = (k: Kit, dir: RedesignView, ink: string) => {
+export const neckerchief = (
+  k: Kit,
+  dir: RedesignView,
+  ink: string,
+  long = 1,
+) => {
   const roll = k.form(
     ROLL[dir],
     clothFill(k, "roll", RUST, [74, 112, 128, 126]),
@@ -84,6 +90,8 @@ export const neckerchief = (k: Kit, dir: RedesignView, ink: string) => {
     );
   const at = PINNED[dir];
   return (
-    ends(k, at, dir === "left" ? 0.72 : 1) + roll + compassPin(dir, at, ink)
+    ends(k, at, dir === "left" ? 0.72 : 1, long) +
+    roll +
+    compassPin(dir, at, ink)
   );
 };

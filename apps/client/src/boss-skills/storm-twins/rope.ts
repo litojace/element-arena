@@ -6,7 +6,7 @@ import {
   stormTwinsPosts,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
-import { easeOut, hash, mix, overshoot, smooth } from "../kit/motion";
+import { clamp, easeOut, hash, mix, overshoot, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
 import type { Gone, Thing } from "../kit/vanished";
@@ -14,14 +14,17 @@ import { drawCord, drawSparks, nodesBetween, type Node } from "./current";
 import { STORM } from "./palette";
 import { layRope, TURN } from "./rope-lay";
 import { drawRopeShow, drawSnap, whipped } from "./rope-show";
-import { between, chestsOf, type Point } from "./twins";
+import { drawTipArc } from "./tip-arc";
+import { between, TWIN_FEET, tiesOf, type Point, type Tie } from "./twins";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /** How high it is off the floor: a raider's shins (px). */
 export const SHIN = 16;
-/** From a twin's chest, or a post's coil, down to there (px along it). */
+/** From what a twin holds it by, or a post's coil, to there (px along it). */
 const DROPS = 62,
   COIL = 34;
+/** Between two crooks this near there is no rope to see (px). */
+const NONE = 44;
 /** How long it takes to pull taut, and its ends to fly back (s). */
 const TAUT = 0.2;
 export const SNAPS = 0.55;
@@ -72,25 +75,66 @@ function band(stage: Stage, points: readonly Point[], alpha: number) {
       .lineBetween(a.x - nx, a.y - ny, b.x - nx, b.y - ny);
   }
 }
-/** The whole rope's nodes: tied at both chests, round the post between. */
+/** The rope's own line on the floor: from where one holds it to where the other does. */
+const heldFrom = (points: readonly Point[], ties: readonly [Tie, Tie]) =>
+  points.map((p, i) => ({
+    x: p.x + (i ? (i === points.length - 1 ? ties[1].off : 0) : ties[0].off),
+    y: p.y,
+  }));
+const isShort = (points: readonly Point[]) => {
+  const [a, b] = [points[0], points.at(-1)!];
+  return points.length === 2 && Math.hypot(b.x - a.x, b.y - a.y) < NONE;
+};
+/** Held by their crooks, their current jumps from tip to tip over them. */
+function overThem(
+  stage: Stage,
+  points: readonly Point[],
+  ties: [Tie, Tie],
+  show: number,
+) {
+  const [{ tip: a }, { tip: b }] = ties;
+  if (!a || !b) return;
+  drawTipArc(stage, a, b, Math.max(points[0].y, points.at(-1)!.y) + 16, show);
+}
+/** Round each crook it is held by it is wound once. */
+function wound(
+  stage: Stage,
+  line: readonly Point[],
+  ties: [Tie, Tie],
+  show: number,
+) {
+  for (const [i, { up, tip }] of ties.entries()) {
+    const p = line[i ? line.length - 1 : 0];
+    if (tip)
+      stage.put("knot-0", p.x, p.y + TWIN_FEET + 2, up + TWIN_FEET + 2, {
+        scale: 0.62,
+        alpha: show,
+        clear: true,
+        body: "over",
+      });
+  }
+}
+/** At a post it is wound round the coil. */
+const POST: Tie = { up: COIL, off: 0 };
+/** The whole rope's nodes: tied to both twins, round the post between. */
 function strung(
   points: readonly Point[],
-  chests: readonly [number, number],
+  ties: readonly [Tie, Tie],
   high: number,
   hum: number,
 ): Node[] {
   return points.slice(1).flatMap((b, i) => {
     const a = points[i],
       long = Math.hypot(b.x - a.x, b.y - a.y),
-      from = i ? COIL : chests[0],
-      to = i === points.length - 2 ? chests[1] : COIL;
+      from = i ? POST : ties[0],
+      to = i === points.length - 2 ? ties[1] : POST;
     return nodesBetween(a, b, TURN, (k) => {
-      const down = Math.min(1, (k * long) / DROPS),
-        up = Math.min(1, ((1 - k) * long) / DROPS);
+      const down = clamp((k * long) / DROPS),
+        up = clamp(((1 - k) * long) / DROPS);
       return (
         high +
-        (from - high) * (1 - smooth(down)) +
-        (to - high) * (1 - smooth(up)) +
+        (from.up - high) * (1 - smooth(down)) +
+        (to.up - high) * (1 - smooth(up)) +
         Math.sin(k * long * 0.021 + hum) * (hum ? 3 : 0)
       );
     }).slice(i ? 1 : 0);
@@ -100,11 +144,14 @@ function strung(
 const running = (sway: number) => Math.floor(sway * 9);
 
 export function ropeWarning(stage: Stage, w: RaidWarning) {
-  const points = stormBeamPoints(
-      w,
-      { x: w.tx, y: w.ty },
-      w.beamPost,
-      stormTwinsPosts(stage.state.raid!),
+  const points = heldFrom(
+      stormBeamPoints(
+        w,
+        { x: w.tx, y: w.ty },
+        w.beamPost,
+        stormTwinsPosts(stage.state.raid!),
+      ),
+      tiesOf(stage),
     ),
     k = stage.progress(w),
     longs = points
@@ -140,16 +187,21 @@ export function drawRope(stage: Stage, rope: Rope) {
     age = S.link.seconds - (beam.until - stage.time),
     tight = stage.calm ? 1 : overshoot(age / TAUT),
     show = stage.calm ? smooth(age / 0.12) : 1,
+    ties = tiesOf(stage),
+    line = heldFrom(rope.points, ties),
     lies = strung(
-      rope.points,
-      chestsOf(stage),
+      line,
+      ties,
       SHIN * tight,
       stage.calm ? 0 : stage.time * 26 + 1,
     ),
     grand = stage.grand,
-    nodes = grand ? whipped(lies, age) : lies;
+    nodes = grand ? whipped(lies, age, !!ties[0].tip) : lies;
   stage.fx.essential(() => band(stage, rope.points, show));
+  overThem(stage, line, ties, show);
+  if (isShort(line)) return;
   layRope(stage, nodes, running(stage.sway), show);
+  wound(stage, line, ties, show);
   if (stage.calm) return;
   // The knot in it runs from one to the other and back.
   const long = nodes.length - 1,
@@ -170,16 +222,18 @@ export function drawRope(stage: Stage, rope: Rope) {
 }
 /** Snapped in its middle: each half flies back to its own twin. */
 export function drawSnapped(stage: Stage, g: Gone & Rope) {
-  const { points, age, seed } = g,
+  const { age, seed } = g,
     left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5)),
-    chests = chestsOf(stage),
+    ties = tiesOf(stage),
+    points = heldFrom(g.points, ties),
     edge = edgeLeft(age);
   // It can hurt nobody now: what it hurt goes first.
-  if (edge > 0) band(stage, points, edge);
+  if (edge > 0) band(stage, g.points, edge);
+  if (isShort(points)) return;
   if (stage.calm) {
     layRope(
       stage,
-      strung(points, chests, SHIN, 0),
+      strung(points, ties, SHIN, 0),
       0,
       1 - smooth(age / (SNAPS * 0.8)),
     );
@@ -198,7 +252,7 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
       between(from, to, back),
       TURN,
       (k) =>
-        mix(chests[end], SHIN, smooth(k * 2)) +
+        mix(ties[end].up, SHIN, smooth(k * 2)) +
         Math.sin(k * 5) * whip +
         30 * k * (1 - back),
     );

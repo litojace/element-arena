@@ -6,10 +6,24 @@
  * placement and its test read these. Each place keeps its own kinds
  * (vale/shapes.ts) and draws them at the same size (vale/draw.ts).
  */
+import { COILWORKS_SHAPES, type CoilworksKind } from "./coilworks/shapes";
+import { GARDENS_SHAPES, type GardensKind } from "./gardens/shapes";
+import { HEIGHTS_SHAPES, type HeightsKind } from "./heights/shapes";
+import { PEAKS_SHAPES, type PeaksKind } from "./peaks/shapes";
+import { PROMENADE_SHAPES, type PromenadeKind } from "./promenade/shapes";
+import { ROOTS_SHAPES, type RootsKind } from "./roots/shapes";
 import { SHALLOWS_SHAPES, type ShallowsKind } from "./shallows/shapes";
 import { VALE_SHAPES, type ValeKind } from "./vale/shapes";
 
-export type PropKind = ValeKind | ShallowsKind;
+export type PropKind =
+  | ValeKind
+  | ShallowsKind
+  | GardensKind
+  | HeightsKind
+  | PromenadeKind
+  | PeaksKind
+  | CoilworksKind
+  | RootsKind;
 
 export interface PropShape {
   /** Width and height at size 1, in painting units. */
@@ -26,6 +40,14 @@ export interface PropShape {
   between?: boolean;
   /** Lies in the ground (a pool): it casts no shadow. */
   flat?: boolean;
+  /** How much of its width meets the ground (a house's walls under its
+   *  eaves, a tree's trunk), 0..1; nearly all of it by default. */
+  foot?: number;
+  /** How far east of its middle that is at size 1 (a lamp's post, to one
+   *  side of its arm); west once it is turned round. */
+  footAt?: number;
+  /** A run of wall: its shadow is a strip along its foot. */
+  long?: boolean;
   /** Its painter lays its own shade: it takes no contact shadow here. */
   shaded?: boolean;
   /**
@@ -36,7 +58,19 @@ export interface PropShape {
   footDepth?: number;
 }
 
-export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
-  ...VALE_SHAPES,
-  ...SHALLOWS_SHAPES,
-};
+/** Every place's kinds. A name belongs to one place only: they are merged. */
+export const PLACE_SHAPES = [
+  VALE_SHAPES,
+  SHALLOWS_SHAPES,
+  GARDENS_SHAPES,
+  HEIGHTS_SHAPES,
+  PROMENADE_SHAPES,
+  PEAKS_SHAPES,
+  COILWORKS_SHAPES,
+  ROOTS_SHAPES,
+] as const;
+
+export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = Object.assign(
+  {},
+  ...PLACE_SHAPES,
+);

@@ -65,9 +65,13 @@ import {
   plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
 import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
+import { createFountainBasin } from "./plaza-fountain-basin";
 import { drawFountainLive } from "./plaza-fountain-water";
+import { createFountainNotes } from "./notes/fountain-notes";
+import { flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
+import { createPlazaWater } from "./plaza-water";
 import { drawPhotoCamera } from "./plaza-photo-camera";
 import { flowerArch, signWords } from "./plaza-props-art";
 import {
@@ -90,6 +94,7 @@ import {
   underCover,
   watchHudCovers,
 } from "./plaza-hud-cover";
+import { layPlate, nameLine, plateBox, titleLine } from "./plaza-name-plates";
 import { createHudFade, screenBox } from "./plaza-hud-fade";
 import {
   SIGN,
@@ -226,14 +231,17 @@ import {
   stepConfetti,
 } from "./plaza-gifts";
 import { HUB_BUSY_ATTR, HUB_BUSY_EVENT } from "../pwa-policy";
+import { FIGHT_IN_SECONDS } from "./fight/fight-timing";
 import {
-  FIGHT_IN_SECONDS,
   fishingFrame,
   fishingLineZone,
   FISH_SPOT,
   createFishing,
   type FightView,
+  DOCK_POSTS,
 } from "./plaza-fishing";
+import { createGuidePopup } from "./fishing-guide/guide-popup";
+import { todayCount } from "./fish-hud-parts";
 import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
 import { createHeadline } from "./plaza-headline";
@@ -255,15 +263,12 @@ import {
   plazaCamClamp,
   plazaZoomAt,
   plazaZoomRange,
+  RIVER,
+  RIVER_LAMPS,
   plazaZoomable,
 } from "./plaza-surround";
-import {
-  RIVER_LAMPS,
-  drawFieldLife,
-  drawRiver,
-  drawRiverLights,
-  liveDrawables,
-} from "./plaza-surround-art";
+import { drawFieldLife, liveDrawables } from "./plaza-surround-art";
+import { createPlazaRiver } from "./plaza-river";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
@@ -668,7 +673,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           b.titleColor,
           photo ? 2 : PS * Z,
         ).pw,
-        y = titleCentreY(b);
+        y = titleLine(b);
       const r = [b.x - w / 2 - 2, y - 7, b.x + w / 2 + 2, y + 7];
       const free = !shown.some(
         (o) => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3],
@@ -677,9 +682,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (free) shown.push(r);
     }
   }
-  /** Where a title's middle sits over its player (drawBody). */
-  const titleCentreY = (b: Figure) =>
-    b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
   /** Entrances play for who arrives while you're here, not for everyone
    *  already in the Plaza when you join (a burst for the whole crowd). */
   const enteredAt = performance.now();
@@ -785,6 +787,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     y: 0,
     face: 1,
     dab: 0,
+    /** Head under when last drawn. */
+    under: false,
   }));
   const FISH = [0, 1, 2].map(
     (
@@ -797,6 +801,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       jump: number;
       c: string;
       ang?: number;
+      /** In the air when last drawn. */
+      out?: boolean;
     } => ({
       a: i * 2,
       x: POND.x,
@@ -1241,7 +1247,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /* ---------- zoom: pinch (tablets), the wheel, + and − ---------- */
   /** The player's zoom against the usual one (kept on this device). */
   let zoomF = 1;
-  /** The zoom the player chose, and fishing mode's extra on top of it. */
+  /** The zoom the player chose, and fishing's or the notes' on top of it. */
   let zBase = 1,
     fz = 1;
   try {
@@ -1345,10 +1351,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     const k = e.key.toLowerCase();
     const albumOpen = !need("pz-album").hidden,
       photoOpen = !need("pz-photo").hidden;
-    // Over the album, a polaroid or the Fish book, Space and Enter press the
-    // focused button.
+    // Over the album, a polaroid, the Fish book or the fishing guide, Space
+    // and Enter press the focused button.
     const onButton =
-      (albumOpen || photoOpen || fishBook.open) &&
+      (albumOpen || photoOpen || fishBook.open || fishingGuide.open) &&
       e.target instanceof Element &&
       e.target.closest("button, a[href]");
     if (
@@ -1378,6 +1384,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       return;
     }
     if (fishBook.open) return fishBook.key(e);
+    if (fishingGuide.open) return fishingGuide.key(e);
     // Fishing mode: its own keys. E, Space or Enter casts and reels; Esc
     // or a step leaves.
     if (fishing.active) {
@@ -1408,6 +1415,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       return;
     }
     start();
+    if (notes.key(k)) return;
     // + and − (or =) zoom in and out.
     if (k === "+" || k === "=" || k === "-" || k === "_") {
       setZoom(zoomF * (k === "-" || k === "_" ? 1 / 1.15 : 1.15));
@@ -1484,8 +1492,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     screen.focus({ preventScroll: true });
   });
   onPress(need("pz-interact"), () => {
-    interact();
+    // First, so what the press opens can take the focus (the fishing guide).
     screen.focus({ preventScroll: true });
+    interact();
   });
   onPress(need("pz-treat"), () => {
     start();
@@ -2243,6 +2252,19 @@ export function openPlaza(options: PlazaScreenOptions) {
       },
     },
   ];
+  const notes = createFountainNotes({
+    ...options.notes,
+    socket,
+    hud: within(layer, ".pz-hud"),
+    me: () => ({ x: P.x, y: P.y, id: meId }),
+    walker: (id) => (id === meId ? P : others.get(id)),
+    blocked: (id) => !!options.isBlocked?.(profiles.get(id)?.accountId ?? ""),
+    plates: () => BODIES().flatMap((b) => plateBox(b) ?? []),
+    onScreen: options.onScreen,
+    low: () => low,
+    reduced,
+    toast: pzToast,
+  });
   // Fishing at the pond (plaza-fishing.ts): a mode with its own buttons, the
   // camera in close; the server picks the bite and the fish.
   const catchCard = createCatchCard(need("pz-catch"), pzToast);
@@ -2311,6 +2333,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const S = PLAZA_DOCK.stand;
     if (Math.hypot(P.x - S.x, P.y - S.y) > 6) walkTo({ x: S.x, y: S.y });
     screen.focus({ preventScroll: true });
+    fishingGuide.enterFishing();
   }
   function exitFishing() {
     fishing.exit();
@@ -2353,6 +2376,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     layer.classList.toggle("fish-fight", on && fishing.phase === "fight");
     need("pz-fishhud").hidden = !on;
     if (!on) {
+      fishingGuide.close();
       fightView.release();
       return;
     }
@@ -2379,14 +2403,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     act.dataset.kind = b.kind;
     within(act, "b").textContent = b.label;
     act.disabled = b.kind === "busy";
+    // Held, it sounds as the reel, not as a button tapped at each let-go.
+    act.toggleAttribute("data-own-sound", b.kind === "fight");
     need("pz-fish-hint").textContent = fishing.hint();
     need("pz-fish-hint").dataset.kind = fishing.phase;
     const caught = Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
       today = `${caught}/${PLAZA_FISHING.perDay}`;
     if (need("pz-fish-today").dataset.n !== today) {
       need("pz-fish-today").dataset.n = today;
-      need("pz-fish-today").innerHTML =
-        `<b>${caught}<i>/${PLAZA_FISHING.perDay}</i></b><small>${t("plaza.fish.today")}</small>`;
+      need("pz-fish-today").innerHTML = todayCount(caught);
     }
   }
   onPress(need("pz-fish-act"), () => {
@@ -2421,6 +2446,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     wornTitle: options.titles?.worn,
     wearTitle: options.titles?.wear,
     toast: pzToast,
+    closed: () => screen.focus({ preventScroll: true }),
+  });
+  const fishingGuide = createGuidePopup({
+    root: need("pz-fishguide"),
+    progress: () => progress,
     closed: () => screen.focus({ preventScroll: true }),
   });
   function showFishBook() {
@@ -3427,6 +3457,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     L((LED.x0 + LED.x1) / 2, LED.y1 + 40, 380, 0.35, 0.6);
     L(CAFE.x, CAFE.y - 30, 220, 0.5, 0.7);
     L(FOUNT.x, FOUNT.y - 10, 230, 0.3, 0.7);
+    L(FOUNT.x, FOUNT.y, 380, notes.light(), 0.8);
     for (const h of HOUSES)
       for (const [wx, wy, ww, wh] of h.spr.win ?? [])
         L(h.x + (wx + ww / 2) * HK, h.y + (wy + wh) * HK, 100, 0.4, 0.8);
@@ -3441,6 +3472,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
   const LAMP_HEAD = 78 * PLAZA_SCALE.lamp;
+  const fountainLive = createFountainBasin(FOUNT);
   function drawFountain(g: CanvasRenderingContext2D, time: number) {
     // The stonework is baked (plaza-fountain-art.ts); the water, the jet
     // and the gem move round it (plaza-fountain-water.ts). As big as bodies
@@ -3454,8 +3486,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       FOUNT,
       time,
       { low, reduced, glints: night() < 0.5 },
+      fountainLive,
       () => GFX.blit(g, fountainTiers(), x, y),
     );
+    notes.drawFountain(g);
   }
   /** The screen's words, painted again only when they change. */
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
@@ -4272,7 +4306,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   function tagAlpha(
     g: CanvasRenderingContext2D,
     b: Figure,
-    ny: number,
     art: PlazaTitleArt | null,
     time: number,
   ) {
@@ -4280,11 +4313,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.tagFor = b.name;
       b.tagW = g.measureText(b.name).width;
     }
-    const half =
-        Math.max(b.tagW ?? 0, art && b.titleShown !== false ? art.w : 0) / 2,
-      top = art && b.titleShown !== false ? ny - 16 - art.h / 2 : ny - 13,
+    layPlate(b, b.tagW ?? 0, b.titleShown === false ? null : art);
+    const { x0, y0, x1, y1 } = plateBox(b)!,
       covered = underCover(
-        screenBox(viewOf(), b.x - half, top, b.x + half, ny + 4),
+        screenBox(viewOf(), x0, y0, x1, y1),
         hudCovers.rects(),
       ),
       dt = b.tagAt === undefined ? 1 : time - b.tagAt;
@@ -4379,7 +4411,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.miterLimit = 2;
     g.strokeStyle = "rgba(11,16,32,.8)";
     g.fillStyle = b.me ? "#ffd65b" : b.bot ? "#aebbe0" : "#fff";
-    const ny = b.y - b.z - s * 0.92 - 6;
+    const ny = nameLine(b);
     g.lineJoin = "round";
     // Their title, over the name (plaza-title-art.ts): painted once, then
     // stamped. What moves in a high tier's plays for you and the nearest
@@ -4389,7 +4421,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       : null;
     // Under a piece of HUD the tag (name and title) fades out, and back in
     // once clear (plaza-hud-cover.ts); a photo shows every tag.
-    const tagA = photo ? 1 : tagAlpha(g, b, ny, art, time);
+    const tagA = photo ? 1 : tagAlpha(g, b, art, time);
     g.globalAlpha = tagA;
     if (tagA > 0) {
       g.strokeText(b.name, b.x, ny);
@@ -4588,107 +4620,76 @@ export function openPlaza(options: PlazaScreenOptions) {
     [-60, 55, 20],
     [140, -20, 13],
   ];
-  /** Where rings spread on the pond now and then (a fish rising). */
-  const POND_RINGS = [
-    [-40, 10],
-    [70, -30],
-    [-130, 20],
-    [120, 60],
+  const pondLive = createPlazaWater(POND, (q) =>
+    GFX.blit(q, pondWater(POND.rx, POND.ry), POND.x, POND.y),
+  );
+  const riverLive = createPlazaRiver();
+  /** What stands in the pond's water, its rings lapping round it. */
+  const IN_POND = [
+    ...PLAZA_DECOR.filter((d) => d.kind === "reeds").map((d) => ({
+      x: d.x,
+      y: d.y + 4,
+      r: 24,
+    })),
+    ...DOCK_POSTS.map((p) => ({ ...p, r: 9 })),
   ];
   function drawPond(g: CanvasRenderingContext2D, time: number) {
-    const { x, y, rx, ry } = POND;
-    // What lies under the water and the light on it (baked).
-    GFX.blit(g, pondWater(rx, ry), x, y);
-    g.save();
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, 0, 7);
-    g.clip();
+    const { x, y, rx, ry } = POND,
+      f = { time, low, calm: reduced, night: night() };
+    const inPond = (draw: () => void) => {
+      g.save();
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, 0, 0, 7);
+      g.clip();
+      draw();
+      g.restore();
+    };
+    pondLive.draw(g, f, IN_POND, {
+      ...PLAZA_FISHING.bobber,
+      r: 62,
+      out: fishing.phase === "wait" || fishing.phase === "bite",
+    });
     // Fish under the water: half seen, and a little blue with the depth.
-    g.globalAlpha = 0.82;
-    FISH.forEach((f) => {
-      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang as number, f.c);
+    inPond(() => {
+      g.globalAlpha = 0.72;
+      FISH.forEach((fish) => {
+        if (!fish.jump)
+          GFX.fish(g, time, fish.x, fish.y, fish.ang as number, fish.c);
+        // It broke the water, or fell back into it.
+        if (!!fish.jump !== !!fish.out)
+          pondLive.stir(fish.x, fish.y, time, fish.jump ? 40 : 56);
+        fish.out = !!fish.jump;
+      });
     });
-    g.globalAlpha = 1;
-    if (!low) {
-      // Sunlight wavering on the bottom: pale shapes that drift and breathe.
-      g.fillStyle = "rgba(210,255,255,.1)";
-      for (let i = 0; i < 9; i++) {
-        const px = x + Math.sin(time * 0.3 + i * 2.3) * rx * 0.6,
-          py = y + Math.cos(time * 0.25 + i * 1.9) * ry * 0.55,
-          s = 1 + 0.3 * Math.sin(time * 1.3 + i);
-        g.beginPath();
-        g.ellipse(px, py, 16 * s, 6 * s, Math.sin(time * 0.4 + i) * 0.4, 0, 7);
-        g.fill();
-      }
-      // Rings spreading where a fish rose, one after another.
-      for (let i = 0; i < POND_RINGS.length; i++) {
-        const k = (time * 0.35 + i * 0.27) % 1,
-          [ox, oy] = POND_RINGS[i];
-        if (k > 0.75) continue;
-        g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(k / 0.75)})`;
-        g.lineWidth = 1.4;
-        g.beginPath();
-        g.ellipse(x + ox, y + oy, 4 + k * 40, 2 + k * 16, 0, 0, 7);
-        g.stroke();
-      }
-    }
-    // Ripples: short broken arcs drifting across, not lines edge to edge.
-    g.strokeStyle = "rgba(255,255,255,.3)";
-    g.lineWidth = 1.5;
-    g.lineCap = "round";
-    g.beginPath();
-    for (let i = 0; i < 18; i++) {
-      const yy = y - ry + 16 + ((i * 37) % (ry * 2 - 30)),
-        xx = x - rx + ((i * 97 + time * (8 + (i % 3) * 3)) % (rx * 2)),
-        w = 14 + (i % 4) * 6;
-      g.moveTo(xx - w, yy);
-      g.quadraticCurveTo(
-        xx,
-        yy - 3 - Math.sin(time * 1.5 + i) * 1.5,
-        xx + w,
-        yy,
-      );
-    }
-    g.stroke();
-    // The lily pads, bobbing.
-    LILIES.forEach(([px, py, r], i) => {
-      const b = low ? 0 : Math.sin(time * 1.2 + i) * 1.5;
-      GFX.blit(g, lilyPad(r, i % 2 === 0), x + px, y + py + b);
-    });
-    // Glints of sun on the surface, coming and going (by day).
-    if (!low && night() < 0.5) {
-      g.fillStyle = "#ffffff";
-      for (let i = 0; i < 8; i++) {
-        const tw = Math.sin(time * 2.6 + i * 2.1);
-        if (tw < 0.55) continue;
-        const gx = x - rx * 0.7 + ((i * 61) % (rx * 1.4)),
-          gy = y - ry * 0.6 + ((i * 43) % (ry * 1.2));
-        g.globalAlpha = (tw - 0.55) * 2;
-        g.fillRect(gx - 3.5, gy - 0.6, 7, 1.2);
-        g.fillRect(gx - 0.6, gy - 2.2, 1.2, 4.4);
-      }
-      g.globalAlpha = 1;
-    }
-    g.restore();
-    FISH.forEach((f) => {
-      if (f.jump) {
+    inPond(() => pondLive.rings(g, f));
+    // The lily pads ride the swell.
+    LILIES.forEach(([px, py, r], i) =>
+      GFX.blit(
+        g,
+        lilyPad(r, i % 2 === 0),
+        x + px,
+        y + py + pondLive.lift(x + px, y + py, f),
+      ),
+    );
+    pondLive.sun(g, f);
+    inPond(() =>
+      DUCKS.forEach((d) => {
+        if (d.dab <= 0) pondLive.wake(g, d, d.x, d.y, 92);
+        if (d.dab > 0 !== d.under) pondLive.stir(d.x, d.y, time, 52);
+        d.under = d.dab > 0;
+      }),
+    );
+    FISH.forEach((fish) => {
+      if (fish.jump)
         GFX.fish(
           g,
           time,
-          f.x,
-          f.y,
-          f.ang as number,
-          f.c,
-          Math.sin(f.jump * Math.PI) * 50,
+          fish.x,
+          fish.y,
+          fish.ang as number,
+          fish.c,
+          Math.sin(fish.jump * Math.PI) * 50,
         );
-        if (f.jump > 0.9) {
-          g.strokeStyle = "rgba(255,255,255,.7)";
-          g.lineWidth = 2;
-          g.beginPath();
-          g.ellipse(f.x, f.y, 16, 6, 0, 0, 7);
-          g.stroke();
-        }
-      }
     });
     DUCKS.forEach((d) =>
       GFX.duck(
@@ -4697,10 +4698,11 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.dab > 0 ? "dabble" : "swim",
         time + d.a,
         d.x,
-        d.y,
+        d.y + pondLive.lift(d.x, d.y, f) * 0.6,
         1.25,
         d.face,
         true,
+        false,
       ),
     );
   }
@@ -4792,7 +4794,7 @@ export function openPlaza(options: PlazaScreenOptions) {
             ? Math.min(90, b.z + 200 * dt)
             : Math.max(0, b.z - 160 * dt);
         if (b.fly <= 0) {
-          b.z = 0;
+          b.fly = b.z = 0;
           b.st = "idle";
           b.wait = 1;
         }
@@ -5152,7 +5154,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     {
       // The river's water first, under the meadow's hole for it; then the
       // meadow (the Plaza and the world around it, one picture).
-      if (vy0 < 0) drawRiver(g, time, night(), low, vx0, vy0, vx1);
+      if (vy0 < RIVER.y1)
+        riverLive.draw(
+          g,
+          { time, low, calm: reduced, night: night() },
+          { x0: vx0, x1: vx1 },
+        );
       const bx0 = Math.max(-GM, vx0),
         by0 = Math.max(-GM, vy0),
         bx1 = Math.min(W + GM, vx1),
@@ -5176,6 +5183,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     // Where a click sent you, on the ground under everyone.
     if (!photo) drawClickMark(g, time);
+    notes.drawGround(g);
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
       if (!inSeen(seen, x, y, REACH.pad)) return;
@@ -5342,19 +5350,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           8,
           26,
           () => {
-            if (b.z > 2) {
-              GFX.shadow(g, b.x, b.y, 10, 3, 0.2);
-              GFX.bird(
-                g,
-                b.kind,
-                "fly",
-                time + b.x,
-                b.x,
-                b.y - b.z,
-                1.05,
-                b.face,
-              );
-            } else
+            if (b.z > 2) notes.drawBird(g, flyingPigeon(b, time));
+            else
               GFX.bird(
                 g,
                 b.kind,
@@ -5617,7 +5614,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (body && wearsHalo(b) && sorted.indexOf(d) < sorted.indexOf(body))
         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
     }
-    for (const i of sorted) i.draw();
+    for (const i of sorted) {
+      notes.before(i);
+      i.draw();
+    }
     if (!photo) fishing.drawLine(g, P);
     BUTTER.forEach((b) => {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
@@ -5632,11 +5632,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
     });
     if (flock)
-      flock.birds.forEach((b) => {
-        if (!inSeen(seen, b.x, b.y, REACH.flockBird)) return;
-        GFX.shadow(g, b.x, b.y + 160, 8, 2.5, 0.15);
-        GFX.bird(g, "sparrow", "fly", time + b.o, b.x, b.y, 0.9, 1);
-      });
+      for (const b of flock.birds)
+        if (inSeen(seen, b.x, b.y, REACH.flockBird))
+          notes.drawBird(g, flockSparrow(b, time));
+    notes.drawOver(g);
     for (const f of FX) {
       const k = f.t / f.life;
       if (f.text) {
@@ -5717,8 +5716,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.save();
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.globalCompositeOperation = "multiply";
-        // A little lighter than it was, so the night reads as lit, not dark.
-        g.fillStyle = `rgba(${Math.round(255 - 150 * n)},${Math.round(255 - 132 * n)},${Math.round(255 - 62 * n)},1)`;
+        // A little lighter than it was, so the night reads as lit, not dark;
+        // lighter still while notes ring by the fountain (no light map here).
+        const k = n * (1 - 0.6 * notes.light());
+        g.fillStyle = `rgba(${Math.round(255 - 150 * k)},${Math.round(255 - 132 * k)},${Math.round(255 - 62 * k)},1)`;
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }
@@ -5764,7 +5765,18 @@ export function openPlaza(options: PlazaScreenOptions) {
             "255,214,140",
             0.7 * n,
           );
-      if (!low && vy0 < 0) drawRiverLights(g, time, n, vx0, vx1);
+      if (vy0 < RIVER.y1)
+        riverLive.lights(
+          g,
+          { time, low, calm: reduced, night: n },
+          { x0: vx0, x1: vx1 },
+        );
+      if (inSeen(seen, POND.x, POND.y, pondReach(POND.rx, POND.ry)))
+        pondLive.moon(g, { time, low, calm: reduced, night: n }, [
+          ...LILIES.map(([x, y, r]) => ({ x: POND.x + x, y: POND.y + y, r })),
+          // (A duck stands up from the water: its middle is above its feet.)
+          ...DUCKS.map((d) => ({ x: d.x, y: d.y - 12, r: 24 })),
+        ]);
       for (let i = 0; i < 40; i++) {
         const t = TREES[i % TREES.length];
         const x = t.x + Math.sin(time * 0.7 + i * 3.1) * 70,
@@ -6170,14 +6182,17 @@ export function openPlaza(options: PlazaScreenOptions) {
         if (FX[i].t > FX[i].life) FX.splice(i, 1);
       if (!low) updateAnimals(dt);
       near =
-        SPOTS.find((s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r) ||
-        null;
+        [...SPOTS, ...(notes.playable ? [notes.spot] : [])].find(
+          (s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r,
+        ) || null;
+      notes.step(near === notes.spot && !fishing.active);
       reach("spotted");
       const ib = need("pz-interact");
       // The fight steps at the server's pace (PLAZA_FIGHT.tickMs), and the
       // server lets a hooked fish go after maxTicks of real time: with the
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
       fishing.update(moveDt);
+      options.fishing?.observe(options.onScreen() ? fishing.moment() : null);
       // On the dock: face the water, where the line goes. Every frame: you
       // are drawn from the body as stepped (showBody), which still faces the
       // way it last walked.
@@ -6209,7 +6224,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Fishing: the angler and the whole pond, centred, as big as fits
       // between fishing's buttons (fishingFrame).
       const frame = fishing.active ? fishingFrame(NW, NH) : null;
-      const fzWant = frame ? frame.z / zBase : 1;
+      const fzWant = frame ? frame.z / zBase : notes.zoom(NH, zBase);
       // The camera and the zoom ease by the time that really passed (up to
       // a second, as you move), not the frame's capped 0.05 s: under 20 fps
       // they fell behind in real time, so after a teleport, a correction
@@ -6220,7 +6235,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         fz += (fzWant - fz) * camK(4);
         Z = zBase * fz;
       }
-      const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };
+      const look = frame ?? {
+        x: P.x + lead.x + notes.lean(P.x),
+        y: P.y - 40 + lead.y - notes.lift(P.y - 40, NH, Z),
+      };
       const want = plazaCamClamp(look.x, look.y, NW, NH, Z);
       cam.x += (want.x - cam.x) * camK(5);
       cam.y += (want.y - cam.y) * camK(5);
@@ -6431,6 +6449,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       probe?.pause();
       layer.style.display = "none";
       kept.release();
+      pondLive.release();
+      riverLive.release();
+      fountainLive.release();
       // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
       // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
       // the Lobby.
@@ -6514,8 +6535,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       socket.off("plaza-potd", onPotd);
       socket.off("plaza-gift-gone", onGiftGone);
       socket.off("plaza-fish", onFish);
+      notes.close();
       catchCard.clear();
       fishing.reset();
+      options.fishing?.quiet();
       socket.off("plaza-pair-ask", onPairAsk);
       socket.off("plaza-pair", onPair);
       socket.off("plaza-pair-no", onPairNo);
@@ -6601,15 +6624,18 @@ export function openPlaza(options: PlazaScreenOptions) {
         y1: cam.y + NH / 2 / Z,
         z: Z,
       }),
-      /** The square's animals on the ground now (tests). */
+      /** The square's corgi, and its birds, which a test may send off. */
       animals: () => ({
         pet: { x: PET.x, y: PET.y },
-        pigeons: PIGEONS.map((b) => ({ x: b.x, y: b.y, fly: b.fly > 0 })),
+        pigeons: PIGEONS,
+        flock: flock?.birds ?? [],
       }),
       /** Tests: put the corgi somewhere, walking toward a point. */
       sendPet(x: number, y: number, tx: number, ty: number) {
         Object.assign(PET, { x, y, tx, ty, wait: 0 });
       },
+      /** The Keepers' notes ringing, and the fountain's answer (tests). */
+      notes: () => notes.state(),
       /** The click marker now (tests). */
       clickMark: () => (clickMark ? { ...clickMark } : null),
       /** Tests: zoom to a factor of the usual (as a pinch or the wheel). */
@@ -6927,6 +6953,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** The pond's ducks (live: a test may turn them round their path)
        * and the fishing line's run (tests). */
       ducks: () => DUCKS,
+      /** The dragonflies over it (live: scripts/fishing-guide). */
+      dragonflies: () => drawDragonflies.flies,
       lineZone: LINE_ZONE,
       /** A fight that is over waits to land while held (tests judge its
        * clock past the fish's escape: plaza-fishing.spec.ts). */

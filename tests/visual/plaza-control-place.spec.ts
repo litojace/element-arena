@@ -199,14 +199,38 @@ const pieces = (page: Page) =>
           right: r.right,
           top: r.top,
           bottom: r.bottom,
+          /** On its way in or out (not a pulse, which never ends). */
+          sliding: el
+            .getAnimations()
+            .some(
+              (a) =>
+                a.effect?.getTiming().iterations !== Infinity &&
+                a.playState !== "finished",
+            ),
         };
       }),
   );
+/** The pieces where they rest. The pitch's bots score whenever they do, and
+ *  a goal's line that came between settling and reading was read on the first
+ *  frame of its way in: 2 px past the edge, and unseen (CI, 28 Dec 2026). */
+async function piecesAtRest(page: Page) {
+  let all: Awaited<ReturnType<typeof pieces>> = [];
+  await expect
+    .poll(
+      async () => {
+        await settle(page);
+        all = await pieces(page);
+        return all.filter((p) => p.sliding).map((p) => p.name);
+      },
+      { message: "the Plaza's pieces still sliding" },
+    )
+    .toEqual([]);
+  return all;
+}
 /** The names seen, once every piece is on screen, and the ones that moved
  *  (and the stick, held) are clear of everything. */
 async function expectClear(page: Page, size: Size, scene: string) {
-  await settle(page);
-  const all = await pieces(page);
+  const all = await piecesAtRest(page);
   all.forEach((a, i) => {
     const where = `${scene}: ${a.name}`;
     expect(a.left, where).toBeGreaterThanOrEqual(0);
@@ -226,6 +250,34 @@ async function expectClear(page: Page, size: Size, scene: string) {
   });
   return all.map((p) => p.name);
 }
+
+/** Somebody's goal, for the feed. */
+const GOAL = { kind: "goal", id: 900_001, name: "Striker", side: 0 };
+
+test("a goal's line that comes while the pieces are read is measured where it rests", async ({
+  browser,
+}) => {
+  const size = TABLETS[1];
+  const { context, page } = await openTouch(browser, size);
+  const errors = await openPlaza(page);
+  // Right after the next settling, held on the first frame of its way in.
+  await page.evaluate((goal) => {
+    const animations = document.getAnimations.bind(document);
+    document.getAnimations = () => {
+      document.getAnimations = animations;
+      queueMicrotask(() => {
+        (window as any).__sock.fire("plaza-news", goal);
+        const line = document.querySelector("#pz-feed > div")!;
+        for (const a of line.getAnimations()) a.pause();
+      });
+      return animations();
+    };
+  }, GOAL);
+  const names = await expectClear(page, size, "a goal's line");
+  expect(names.some((name) => name.includes("Striker"))).toBe(true);
+  expect(errors).toEqual([]);
+  await context.close();
+});
 
 for (const size of TABLETS)
   for (const lang of ["es", "vi"])
@@ -290,13 +342,9 @@ for (const size of TABLETS)
       // On the runway: its card, over the row, with a goal's news.
       await stand(PLAZA_PLACES.find((p) => p.id === "runway")!);
       await expect(page.locator("#pz-runcard")).toBeVisible();
-      await page.evaluate(() =>
-        (window as any).__sock.fire("plaza-news", {
-          kind: "goal",
-          id: 900_001,
-          name: "Striker",
-          side: 0,
-        }),
+      await page.evaluate(
+        (goal) => (window as any).__sock.fire("plaza-news", goal),
+        GOAL,
       );
       await expect(page.locator("#pz-feed > div").first()).toBeVisible();
       await toast();
@@ -371,7 +419,7 @@ for (const size of TABLETS)
         y: (y - v.y0) * v.z,
       };
     }, PLAZA_FISHING.bobber);
-    for (const p of await pieces(page))
+    for (const p of await piecesAtRest(page))
       expect(
         Math.max(
           p.left - float.x,

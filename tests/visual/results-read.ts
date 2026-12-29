@@ -38,6 +38,22 @@ export async function expectConquest(page: Page, c: Conquest) {
   expect(more).toContain(c.next);
 }
 
+/**
+ * The words stand where they stay. They come in one after the other, once a
+ * boss has fallen; until then they wait unseen, a little lower and smaller,
+ * and measured there one lies over the next.
+ */
+const wordsIn = (page: Page) =>
+  page.waitForFunction(() =>
+    document
+      .querySelector("#arena-overlay .rx")!
+      .getAnimations({ subtree: true })
+      .every(
+        (a) =>
+          !(a instanceof CSSAnimation && a.animationName.startsWith("rx-")),
+      ),
+  );
+
 /** Entitled `title`, whole and clear of the phone's edges. */
 export async function expectResultsFit(
   page: Page,
@@ -46,8 +62,7 @@ export async function expectResultsFit(
   touch = true,
 ) {
   await expect(front(page).locator("h2")).toHaveText(title);
-  // The words come in one after the other.
-  await page.waitForTimeout(800);
+  await wordsIn(page);
   // A phone's browser with all its bars: there the rewards scroll.
   const mayScroll = page.viewportSize()!.height < 320;
   expect(

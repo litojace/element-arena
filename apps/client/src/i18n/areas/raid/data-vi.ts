@@ -220,11 +220,11 @@ const lines: Lines<typeof raidData> = {
     "Nhảy qua ba vòng êm ái. Mỗi lần dính thêm một lớp Buồn Ngủ.",
   "raid.attack.lullaby.tip":
     "Nhảy qua các vòng lan rộng hoặc tránh đường đi của chúng. Ba lớp Buồn Ngủ là ngủ luôn; đồng đội có thể đánh thức bạn mà không làm bạn mất máu.",
-  "raid.attack.tail-splash": "Vòi Đập",
+  "raid.attack.tail-splash": "Quất Mũ Ngủ",
   "raid.attack.tail-splash.summary":
-    "Một làn rộng báo tầm với của vòi. Bước ra ngoài.",
+    "Một làn rộng báo tầm với của chiếc mũ. Bước ra ngoài.",
   "raid.attack.tail-splash.tip":
-    "Rời làn đánh dấu trước khi cái vòi mơ màng của Snoozaku đập xuống.",
+    "Rời làn đánh dấu trước khi chiếc mũ ngủ dài ngoằng của Snoozaku đập xuống.",
   "raid.attack.dream-bubbles": "Bong Bóng Mơ",
   "raid.attack.dream-bubbles.summary":
     "Bong bóng chậm bám theo bạn. Chọc vỡ hoặc cứ chạy.",
@@ -289,34 +289,34 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "Rune sai hoặc hết giờ là nổ lan khắp đội. Một Người Mơ mới nhận chuỗi mới; nghe họ báo nha.",
 
-  "raid.info.grumblecrag.epithet": "Chú cừu sừng pha lê",
+  "raid.info.grumblecrag.epithet": "Vua đội cột",
   "raid.info.grumblecrag.signature": "Dụ cú húc vào cột",
   "raid.info.grumblecrag.blurb":
-    "Chú cừu núi cục cằn, lì lợm, khoác bộ lông đá phủ rêu, cặp sừng xoăn bằng pha lê hổ phách phát sáng. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
-  "raid.info.tidewyrm.epithet": "Thủy triều dâng",
+    "Chú cừu cục cằn, lì lợm, húc cột mạnh tới nỗi đầu cột kẹt luôn giữa cặp sừng. Nó bảo đó là vương miện. Dụ nó húc vào cột cho choáng váng rồi đánh vào lõi pha lê trên ngực.",
+  "raid.info.tidewyrm.epithet": "Vua lâu đài cát",
   "raid.info.tidewyrm.signature": "Cho nó mắc cạn trên đảo",
   "raid.info.tidewyrm.blurb":
-    "Bé kỳ giông nghịch ngợm tự xưng chúa tể thủy triều, trên trán có viên ngọc trai. Dụ cú lặn của nó lên cạn, chia đảo khi nước dâng, và chọc bạn bè ra khỏi bong bóng.",
+    "Bé cua ẩn sĩ mặt vênh, cõng lâu đài cát, tự xưng chúa tể thủy triều dù sóng cứ gặm mất tháp của nó. Dụ cú lặn của nó lên cạn, chia đảo khi nước dâng, và chọc bạn bè ra khỏi bong bóng.",
   "raid.info.gloomshade.epithet": "Tắt đèn",
   "raid.info.gloomshade.signature": "Tìm con có bóng",
   "raid.info.gloomshade.blurb":
-    "Một tinh linh mực tròn vo, tai mèo, đuôi hình trăng khuyết. Giữ đèn lồng sáng, tìm con thật giữa đám bản sao, và tản ra khi lời nguyền lan.",
-  "raid.info.somnara.epithet": "Mộng thú ăn giấc mơ",
+    "Bé mèo bằng mực sống chui vô hũ mực ở luôn, lấy nắp hũ làm nón. Giữ đèn lồng sáng, tìm con thật giữa đám bản sao, và tản ra khi lời nguyền lan.",
+  "raid.info.somnara.epithet": "Mặt trăng ngủ gật giờ trực",
   "raid.info.somnara.signature": "Bước theo rune chỉ Người Mơ thấy",
   "raid.info.somnara.blurb":
-    "Một bé baku mũm mĩm, ngái ngủ, đội mũ ngủ đầy sao và ăn vặt bằng giấc mơ. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
-  "raid.info.prismatail.epithet": "Ốc sên vỏ lăng kính",
+    "Một bé trăng khuyết mũm mĩm ngủ quên giữa ca trực, bên tấm lưới đầy ắp những giấc mơ nó phải canh. Một người raid thấy giấc mơ của nó; cả đội phải bước đúng thứ tự rune để đánh thức nó.",
+  "raid.info.prismatail.epithet": "Ốc sên cõng quả cầu gương",
   "raid.info.prismatail.signature": "Chuyền tia nắng tới tim nó",
   "raid.info.prismatail.blurb":
-    "Một bé ốc sên kiêu kỳ, lấp lánh, mang vỏ xoắn bằng pha lê lăng kính tách ánh sáng thành cầu vồng. Trái tim nó sáng trong vòng xoắn sau lớp khiên: chuyền tia nắng từ người này sang người khác tới khi chạm tim và phá vỡ khiên.",
+    "Một bé ốc sên kiêu kỳ, lấp lánh, cõng quả cầu gương làm vỏ, chói tới mức ở trong nhà cũng phải đeo kính râm trái tim. Trái tim nó sáng trên quả cầu sau lớp khiên: chuyền tia nắng từ người này sang người khác tới khi chạm tim và phá vỡ khiên.",
   "raid.info.emberwing.epithet": "Kéo trời xuống",
   "raid.info.emberwing.signature": "Thắp ba lư lửa cùng lúc",
   "raid.info.emberwing.blurb":
-    "Một tinh linh đèn trời tự mãn, nhất quyết không chịu xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
+    "Một chiếc khinh khí cầu tự mãn, mải mê nướng kẹo marshmallow nên chẳng thèm xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu trời.",
   "raid.info.storm-twins.epithet": "Fizz và Crackle",
   "raid.info.storm-twins.signature": "Hạ cả hai đứa cùng lúc",
   "raid.info.storm-twins.blurb":
-    "Hai bé sứa sấm bay lơ lửng, nối nhau bằng một dải sét lách tách. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
+    "Bé dù tăng động và bé dù ướt nhẹp quạu quọ, bạn thân cứ gặp là xẹt lửa. Ghép cặp với điện tích ngược và hạ cả hai trước khi đứa này kịp hồi sinh đứa kia.",
 
   "raid.chapter.grumblecrag.1": "Đánh thức ngọn núi",
   "raid.chapter.grumblecrag.1.objective": "Dụ cú húc vào cột. Nhảy qua cú dậm.",
@@ -335,7 +335,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1.objective":
     "Dắt cú lặn lên đảo. Nhảy qua sóng thấp.",
   "raid.chapter.tidewyrm.1.detail":
-    "Khi gợn sóng bám theo, dắt nó lên đảo rồi bước ra: Tidelotl trồi lên mắc cạn trên đất khô, mở toang cho bạn đánh. Nhảy qua sóng thấp và luồn qua bong bóng.",
+    "Khi gợn sóng bám theo, dắt nó lên đảo rồi bước ra: Crabalot trồi lên mắc cạn trên đất khô, mở toang cho bạn đánh. Nhảy qua sóng thấp và luồn qua bong bóng.",
   "raid.chapter.tidewyrm.2": "Triều Đổi",
   "raid.chapter.tidewyrm.2.objective":
     "Chia nhau đảo. Chọc bạn bè ra khỏi bong bóng.",
@@ -405,7 +405,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "Canh cả hai thanh máu. Nhảy qua dải nối và tản ra khi có sét chuyền.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz và Crackle có máu và thanh choáng riêng. Chia sát thương cho cả hai. Tổng máu của chúng mở phù chú ở 67% và 33%; đòn kết liễu mở ở Siêu Bão. Nhảy qua Dải Sét Nối và rời cả hai làn Song Sinh Lao Tới.",
+    "Fizz và Crackle có máu và thanh choáng riêng. Chia sát thương cho cả hai. Khi tổng máu còn 67% và 33%, chương mới bắt đầu và phù chú của bạn mạnh lên; đòn kết liễu mở ở Siêu Bão. Nhảy qua Dải Sét Nối và rời cả hai làn Song Sinh Lao Tới.",
   "raid.chapter.storm-twins.2": "Bão Tố",
   "raid.chapter.storm-twins.2.objective":
     "Ghép dấu ngược. Theo tia vòng qua cột đồng.",
@@ -445,7 +445,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Cho nó mắc cạn. Sống sót qua các combo.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Nhịp nhanh dần. Lúc hết mắc cạn, nó quẫy đuôi hai lần, vòng sau rộng hơn. Triều Cường nối vào cú lặn, Xoáy Ngầm nối vào sóng.",
+    "Nhịp nhanh dần. Lúc hết mắc cạn, nó quét càng lớn hai lần, vòng sau rộng hơn. Triều Cường nối vào cú lặn, Xoáy Ngầm nối vào sóng.",
   "raid.chapter.ascendant.gloomshade.1": "Sân Nhật Thực",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Vào chỗ sáng trước Màn Đêm. Bước khỏi mọi cú vồ.",
@@ -465,17 +465,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "Nghe báo khi Triều Mộng dâng. Chia nhau Mộng Đôi.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "Triều Mộng tràn khắp sàn: chỉ một ô còn thức, và chỉ người bị đánh dấu thấy ô nào. Họ báo; cả đội chạy tới. Trong Mộng Đôi, hai Người Mơ mỗi người thấy nửa số rune: thay phiên báo. Vòi Đập hụt sẽ gọi sao rơi xuống đầu bạn.",
+    "Triều Mộng tràn khắp sàn: chỉ một ô còn thức, và chỉ người bị đánh dấu thấy ô nào. Họ báo; cả đội chạy tới. Trong Mộng Đôi, hai Người Mơ mỗi người thấy nửa số rune: thay phiên báo. Cú Quất Mũ Ngủ đánh hụt sẽ gọi sao rơi xuống đầu bạn.",
   "raid.chapter.ascendant.somnara.2": "Tầng Sâu Tỉnh Mộng",
   "raid.chapter.ascendant.somnara.2.objective":
     "Báo nhanh và rõ. Coi chừng cú đập đổi hướng.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "Vòi Đập có thể giữa chừng đổi thành Sao Rơi: cảnh báo mới hiện đầy đủ, cứ né theo nó. Ác Mộng thả sao xuống ai bước sai, và Triều Mộng đổ xuống thì vòng ru ngủ vang ra từ ô còn thức. Nó săn người đang quỳ hồi sinh.",
+    "Cú Quất Mũ Ngủ có thể giữa chừng đổi thành Sao Rơi: cảnh báo mới hiện đầy đủ, cứ né theo nó. Ác Mộng thả sao xuống ai bước sai, và Triều Mộng đổ xuống thì vòng ru ngủ vang ra từ ô còn thức. Nó săn người đang quỳ hồi sinh.",
   "raid.chapter.ascendant.somnara.3": "Giấc Mơ Thăng Hoa",
   "raid.chapter.ascendant.somnara.3.objective":
     "Sống sót qua các combo. Cứ báo đều tay.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Nhịp nhanh dần. Sao rơi đúng chỗ bạn hay né, còn đứng yên đánh là kéo sao rơi trúng bạn. Cứ di chuyển, cứ báo, và đánh vào trái tim sao khi nó thức giấc.",
+    "Nhịp nhanh dần. Sao rơi đúng chỗ bạn hay né, còn đứng yên đánh là kéo sao rơi trúng bạn. Cứ di chuyển, cứ báo, và đánh vào đèn ngôi sao khi nó thức giấc.",
   "raid.chapter.ascendant.prismatail.1": "Bình Minh Vầng Hào Quang",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Dựng lại chuỗi chuyền khi mặt trời dời chỗ. Chuyền ánh sáng đi.",
@@ -491,7 +491,7 @@ const lines: Lines<typeof raidData> = {
     "Hai đường sáng, mặt trời di động. Sống sót qua các combo.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Nhịp nhanh dần. Vòng hào quang khép đúng chỗ bạn hay né, còn đứng yên đánh là ăn giáo. Nhật Thực dời cả hai giếng trời: chia nhau ra và dựng lại cả hai đường trong 3 giây.",
-  "raid.chapter.ascendant.emberwing.1": "Đèn Trời Bay Lên",
+  "raid.chapter.ascendant.emberwing.1": "Khinh Khí Cầu Bay Lên",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Giữ lửa khi gió tới. Thắp chung các lư bị nối bấc.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -501,7 +501,7 @@ const lines: Lines<typeof raidData> = {
     "Người giữ lửa cứ đứng yên. Coi chừng cú bổ nhào đổi hướng.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "Cú bổ nhào có thể giữa chừng đổi thành Gió Dập Lửa: cảnh báo mới hiện đầy đủ, cứ né theo nó. Nhóm bấc lên là Lumiwick thổi vào một ngọn lửa mới: người giữ lửa phải trụ lại. Than rơi xuống người đã trụ được. Nó săn người đang quỳ hồi sinh.",
-  "raid.chapter.ascendant.emberwing.3": "Đèn Trời Thăng Hoa",
+  "raid.chapter.ascendant.emberwing.3": "Khinh Khí Cầu Thăng Hoa",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Ba sợi bấc, một hơi thở. Sống sót qua các combo.",
   "raid.chapter.ascendant.emberwing.3.detail":
@@ -540,7 +540,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.pangrove":
     "Khi ở dưới đất (Đào Hầm), Mưa Đá bay qua đầu bạn.",
   "raid.perk.tidewyrm.voltkit":
-    "Đòn đánh lên Tidelotl đang mắc cạn cộng thêm choáng.",
+    "Đòn đánh lên Crabalot đang mắc cạn cộng thêm choáng.",
   "raid.perk.tidewyrm.cindrake":
     "Đáp cạnh Ngục Bong Bóng là chọc vỡ nó một phát.",
   "raid.perk.tidewyrm.tidefin":
@@ -551,11 +551,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "Chọc vỡ mọi bong bóng nơi vụ nổ đáp xuống, kể cả Ngục Bong Bóng.",
   "raid.perk.tidewyrm.glacelle":
-    "Nở hoa trên Tidelotl đang mắc cạn là đóng băng nó ở đó lâu thêm 2 giây.",
+    "Nở hoa trên Crabalot đang mắc cạn là đóng băng nó ở đó lâu thêm 2 giây.",
   "raid.perk.tidewyrm.pangrove":
-    "Bám vào Tidelotl đang mắc cạn cộng thêm choáng.",
+    "Bám vào Crabalot đang mắc cạn cộng thêm choáng.",
   "raid.perk.tidewyrm.mossloth":
-    "Mầm Cây nổ cạnh Tidelotl đang mắc cạn giữ nó mắc cạn thêm 1 giây.",
+    "Mầm Cây nổ cạnh Crabalot đang mắc cạn giữ nó mắc cạn thêm 1 giây.",
   "raid.perk.gloomshade.voltkit":
     "Thắp sáng mặt đất quanh cây cột, lộ ra bóng thật.",
   "raid.perk.gloomshade.lumoth":
@@ -648,7 +648,7 @@ const lines: Lines<typeof raidData> = {
     "Đứng trên đám mây giông bồng bềnh, một tia sét vàng và một tia sét xanh lượn quanh",
   "raid.reward.twin-spark": "Song Tia Lửa",
   "raid.reward.twin-spark.description":
-    "Hai bé sứa sấm gặp nhau giữa cơn mưa tia lửa",
+    "Hai cây dù chạm mũi, tia lửa bắn tung tóe",
   "raid.reward.twin-spark.goal":
     "Kỳ tích: hạ cả hai đứa cách nhau không quá 2 giây",
   "raid.reward.flashpoint": "Điểm Bùng Nổ",
@@ -688,7 +688,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "Khung avatar pha lê cầu vồng",
   "raid.reward.halo-aura": "Hào quang Vầng Sáng",
   "raid.reward.halo-aura.description":
-    "Bé ốc sên vỏ pha lê bò quanh bạn, đi tới đâu cầu vồng tới đó",
+    "Bé ốc sên vỏ quả cầu disco bò quanh bạn, đi tới đâu cầu vồng tới đó",
   "raid.reward.rainbow-fan": "Quạt Cầu Vồng",
   "raid.reward.rainbow-fan.description":
     "Một chiếc quạt mảnh pha lê cầu vồng nở sau lưng bạn",
@@ -737,17 +737,17 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "Khung avatar san hô có viên ngọc trai",
   "raid.reward.tidal-aura": "Hào quang Thủy Triều",
   "raid.reward.tidal-aura.description":
-    "Hai bé kỳ giông axolotl lướt trên dòng suối tròn được bong bóng nâng lên",
+    "Hai bé cua cõng lâu đài cát lướt trên dòng suối tròn được bong bóng nâng lên",
   "raid.reward.splashdown": "Sóng Ập",
   "raid.reward.splashdown.description":
     "Con sóng dâng lên rồi vỡ tung bọt nước sau lưng bạn",
   "raid.reward.splashdown.goal":
-    "Kỳ tích: cho Tidelotl mắc cạn 4 lần trong một trận",
+    "Kỳ tích: cho Crabalot mắc cạn 4 lần trong một trận",
   "raid.reward.flash-flood": "Lũ Quét",
   "raid.reward.lone-current": "Dòng Chảy Cô Độc",
   "raid.reward.shipwright": "Thợ Đóng Tàu",
   "raid.reward.shipwright.goal":
-    "Cho Tidelotl mắc cạn 30 lần (thắng hay thua đều tính)",
+    "Cho Crabalot mắc cạn 30 lần (thắng hay thua đều tính)",
   "raid.reward.lightbringer": "Người Mang Ánh Sáng",
   "raid.reward.dusk-colors": "Kẻ Dạo Hoàng Hôn",
   "raid.reward.moonlit-skin": "Lữ Khách Ánh Trăng",
@@ -787,7 +787,7 @@ const lines: Lines<typeof raidData> = {
     "Đệm bông hình sao của riêng bạn, mà ba bé cừu đã chiếm chỗ ngủ mất rồi",
   "raid.reward.sweet-dreams": "Mơ Đẹp Nha",
   "raid.reward.sweet-dreams.description":
-    "Một bé baku mộng mơ ngủ ngon trên đám mây đầy sao sau lưng bạn",
+    "Bé trăng khuyết đội mũ ngủ khò khò trên đám mây đầy sao sau lưng bạn",
   "raid.reward.sweet-dreams.goal":
     "Kỳ tích: giải một giấc mơ và hạ boss mà không sai rune hay hết giờ",
   "raid.reward.daydream-dash": "Nước Rút Mơ Màng",

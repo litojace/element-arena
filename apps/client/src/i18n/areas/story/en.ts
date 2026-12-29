@@ -16,12 +16,26 @@
  */
 import { storyC1 } from "./c1-en";
 import { storyC2 } from "./c2-en";
+import { storyC3 } from "./c3-en";
+import { storyC4 } from "./c4-en";
+import { storyC3SoFar } from "./c3-sofar";
+import { storyC3Why } from "./c3-why";
 import { storyC5 } from "./c5-en";
+import { storyC6 } from "./c6-en";
+import { storyC7 } from "./c7-en";
+import { storyFinale } from "./finale-en";
 
 export const story = {
   ...storyC1,
   ...storyC2,
+  ...storyC3,
+  ...storyC4,
+  ...storyC3Why,
+  ...storyC3SoFar,
   ...storyC5,
+  ...storyC6,
+  ...storyC7,
+  ...storyFinale,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",
@@ -43,6 +57,8 @@ export const story = {
   "story.hud.echoes.one": "{n} Echo left",
   "story.hud.echoes.other": "{n} Echoes left",
   "story.hud.beat": "Beat every Echo!",
+  "story.hud.escort.mortar": "Keep the mortar safe!",
+  "story.hud.escort.fawnfare": "Keep it safe!",
   "story.brief.label": "Stage briefing",
   "story.brief.waves.one":
     "One pack of Echoes: copies of the champions, whole kits included. Send them all packing.",
@@ -53,7 +69,7 @@ export const story = {
   "story.rule.turbo": "Skills come back twice as fast.",
   "story.rule.glass": "Every hit hurts 50% more.",
   "story.rule.orbs": "Orbs drop twice as often.",
-  "story.rule.crown": "Hold the centre circle alone to win the round.",
+  "story.rule.crown": "Hold the center circle alone to win the round.",
   "story.rule.random": "Surprise! A random fighter every round.",
   "story.rule.speed": "Everyone runs way faster.",
   "story.rule.giants": "Everyone looks huge. Hits stay the same.",
@@ -64,6 +80,7 @@ export const story = {
 
   // A story stage's results (results/end/story-end.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
+  "story.result.kickerFinale": "Story · {finale} · {stage}",
   "story.stage.main": "Stage {n}",
   "story.stage.side": "Side stage {n}",
   "story.stage.encore": "{stage} · Encore",
@@ -103,7 +120,7 @@ export const story = {
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
   "story.goal.dodgeBorrowed": "Never get hit by the captain's borrowed move",
   "story.goal.pillars.grumblecrag": "Bait the charge into {n} pillars",
-  "story.goal.pillars.tidewyrm": "Strand Tidelotl on an island ×{n}",
+  "story.goal.pillars.tidewyrm": "Strand Crabalot on an island ×{n}",
   "story.goal.pillars.gloomshade": "Relight lanterns yourself ×{n}",
   "story.goal.pillars.somnara": "Step the right runes yourself ×{n}",
   "story.goal.pillars.prismatail":
@@ -111,8 +128,8 @@ export const story = {
   "story.goal.pillars.emberwing": "Light braziers yourself ×{n}",
   "story.goal.pillars.storm-twins": "Cancel your polarity mark ×{n}",
   "story.goal.feat.grumblecrag": "Every charge hits a pillar (3+ charges)",
-  "story.goal.feat.tidewyrm": "Strand Tidelotl 4 times",
-  "story.goal.feat.gloomshade": "Nobody hits a copy",
+  "story.goal.feat.tidewyrm": "Strand Crabalot 4 times",
+  "story.goal.feat.gloomshade": "Never hit a copy yourself",
   "story.goal.feat.somnara": "Solve a dream with no wrong runes or timeouts",
   "story.goal.feat.prismatail": "Shatter the shield within 8s, 3 times",
   "story.goal.feat.emberwing": "Ground Lumiwick within 20s of takeoff, 3 times",
@@ -140,5 +157,8 @@ export const story = {
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
   "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
+  "story.goal.noNoteMissed": "Miss no note",
+  "story.goal.bumpBack": "Bump back within half a second of its headbutt",
+  "story.goal.landsUnder": "Take its headbutt within {s} seconds",
   "story.goal.championOf": "Win as {names}",
 };

@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { firesOf } from "../../apps/client/src/story/world/trail/paint/peaks/fires";
+import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { freshStoryState } from "../../apps/client/src/story/world/world-model";
 import { trailPictureUrls } from "../../apps/client/src/story/world/trail/trail-pictures";
@@ -8,25 +11,25 @@ import {
   hasTurned,
 } from "../../apps/client/src/story/world/trail/trail-turns";
 
-// A trail's place can look otherwise until a stage of it is won (chapter 2's
-// Flats lie dry until Tidelotl gives the tide back; owner's lead, 23 Dec).
+// A trail's place can look otherwise until a stage of it is won (chapter 3's
+// lanterns are out until Inkpurr gives the light back; owner's lead, 23 Dec).
 describe("a trail's place turning with its story", () => {
-  const c2 = STORY_CHAPTERS.find((c) => c.id === "c2")!;
-  const keeper = TRAIL_TURNS.c2;
+  const c3 = STORY_CHAPTERS.find((c) => c.id === "c3")!;
+  const keeper = TRAIL_TURNS.c3;
 
   it("turns once its stage has a star, whatever the others have", () => {
     const others = Object.fromEntries(
-      c2.stages.filter((s) => s.id !== keeper).map((s) => [s.id, 7]),
+      c3.stages.filter((s) => s.id !== keeper).map((s) => [s.id, 7]),
     );
-    expect(hasTurned("c2", {})).toBe(false);
-    expect(hasTurned("c2", { ...others, [keeper]: 0 })).toBe(false);
-    expect(hasTurned("c2", { [keeper]: 1 })).toBe(true);
+    expect(hasTurned("c3", {})).toBe(false);
+    expect(hasTurned("c3", { ...others, [keeper]: 0 })).toBe(false);
+    expect(hasTurned("c3", { [keeper]: 1 })).toBe(true);
     // An earlier stage played again changes nothing.
-    expect(hasTurned("c2", { ...others, [keeper]: 1 })).toBe(true);
+    expect(hasTurned("c3", { ...others, [keeper]: 1 })).toBe(true);
   });
 
   it("reads the same from the state the server sends", () => {
-    const [state] = freshStoryState([c2]).chapters;
+    const [state] = freshStoryState([c3]).chapters;
     expect(chapterTurned(state)).toBe(false);
     const won = state.stages.map((s) =>
       s.id === keeper ? { ...s, stars: 1 } : s,
@@ -43,7 +46,7 @@ describe("a trail's place turning with its story", () => {
     }
   });
 
-  it.each(["c2"])(
+  it.each(["c2", "c3", "c6"])(
     "only the ground is another picture before %s turns",
     (id) => {
       const before = trailPictureUrls(id, false)!;
@@ -53,4 +56,25 @@ describe("a trail's place turning with its story", () => {
       expect(before.far).toBe(after.far);
     },
   );
+
+  // Chapter 6: every brazier on the Terrace and its stair burns, each fire
+  // in its own bowl, its tips inside the picture.
+  it("lights every brazier of chapter 6's trail, in its bowl", () => {
+    const { placements } = placeScenes(
+      trailFrame(STORY_CHAPTERS.find((c) => c.id === "c6")!),
+    );
+    const braziers = placements
+      .filter(({ kind }) => /brazier/i.test(kind))
+      .sort((a, b) => a.x - b.x);
+    const fires = firesOf(placements);
+    expect(braziers).toHaveLength(5);
+    expect(fires.map((f) => f.x)).toEqual(braziers.map((b) => b.x));
+    fires.forEach((fire, i) => {
+      const { box } = braziers[i];
+      expect(fire.bowl).toBeGreaterThan(box.y0);
+      expect(fire.bowl).toBeLessThan(box.y0 + (box.y1 - box.y0) * 0.25);
+      expect(fire.w).toBeLessThan(box.x1 - box.x0);
+      expect(fire.bowl - fire.h * 1.2).toBeGreaterThan(0);
+    });
+  });
 });

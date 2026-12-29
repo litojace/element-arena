@@ -1,11 +1,13 @@
 /**
  * What a story stage adds to its end: its three goals, each with its star,
- * and what the first clear and the star chests gave. Their show is
- * story-show.ts's; its parts are here at rest.
+ * what the first clear and the star chests gave, and the friendships
+ * raised. Their show is story-show.ts's; its parts are here at rest.
  */
-import { cosmeticPicture } from "../../cosmetic-picture";
 import { t } from "../../i18n";
+import { itemPicture } from "../../shop-ui";
 import { chestArt, type ChestState } from "../../story/chest/chest-art";
+import { friendUpsMarkup } from "../../story/friend-ups";
+import { noteChip, noteWon } from "../../story/notes/prize";
 import { esc, price, shardPrice, tag } from "../../ui/components";
 import type { StarGoal, StoryPart } from "../end/view";
 import { num } from "../end/progress";
@@ -31,7 +33,7 @@ export function goalsMarkup({ goals }: StoryPart, starsOnly = false) {
 
 const pictures = (items: readonly string[]) =>
   items.length
-    ? `<span class="rx-items">${items.map((id) => cosmeticPicture(id)).join("")}</span>`
+    ? `<span class="rx-items">${items.map((id) => itemPicture(id, "story-paid")).join("")}</span>`
     : "";
 /** What happened and its stars, two lines in the string, on the row's one. */
 const chestTitle = (stars: number) =>
@@ -56,6 +58,15 @@ const chest = (
     pictures(paid.items),
   ].join("")}</p></li>`;
 
-/** The first clear's cosmetics, then each chest this win opened. */
-export const prizesMarkup = ({ items, chapter, chests }: StoryPart) =>
-  `${pictures(items)}${chests.length ? `<ul class="rx-chests">${chests.map((c) => chest(chapter, c)).join("")}</ul>` : ""}`;
+/** The Keeper's note a first clear gave: in full with where to play it, or
+ *  its mark and name alone. */
+export const keeperNoteMarkup = ({ firstClearOf }: StoryPart, small = false) =>
+  firstClearOf ? (small ? noteChip : noteWon)(firstClearOf) : "";
+
+/** The first clear's cosmetics and its Keeper's note (`noteAway`: that one is
+ *  told elsewhere), the friendships this win raised, then each chest it
+ *  opened. */
+export const prizesMarkup = (story: StoryPart, noteAway = false) => {
+  const { items, friends, chapter, chests } = story;
+  return `${pictures(items)}${noteAway ? "" : keeperNoteMarkup(story)}${friendUpsMarkup(friends)}${chests.length ? `<ul class="rx-chests">${chests.map((c) => chest(chapter, c)).join("")}</ul>` : ""}`;
+};

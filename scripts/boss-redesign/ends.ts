@@ -7,7 +7,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openBlank, withPage } from "./browser";
 import { BOSS_ENDS, END_NOTED, endFile, endHash } from "./end-inputs";
-import { GUIDES } from "./guide-inputs";
+import { fitToPhone, type EndPicture } from "./end-fit";
+import { GUIDES, type Guide } from "./guide-inputs";
 
 const QUALITY = 0.9;
 
@@ -19,30 +20,39 @@ if (unknown)
   );
 
 mkdirSync(END_NOTED, { recursive: true });
-await withPage({ width: 200, height: 200 }, async (page) => {
-  for (const it of GUIDES.filter((g) => asked.includes(g.guide))) {
-    for (const how of BOSS_ENDS) {
-      await openBlank(page);
-      const { data, width, height } = await page.evaluate(
-        async ({ it, how, quality, from }) => {
-          const { paintEnd } = (await import(
-            /* @vite-ignore */ from
-          )) as typeof import("./page/end");
-          return paintEnd(it.boss, it.design, how, quality);
-        },
-        {
-          it,
-          how,
-          quality: QUALITY,
-          from: `/@fs${new URL("./page/end.ts", import.meta.url).pathname}`,
-        },
-      );
-      const bytes = Buffer.from(data, "base64");
-      writeFileSync(endFile(it, how.end), bytes);
-      console.log(
-        `${it.guide} ${how.end}: ${width}×${height}, ${Math.round(bytes.length / 1024)} KB`,
-      );
-    }
-    writeFileSync(`${END_NOTED}${it.guide}.txt`, endHash(it) + "\n");
+/** One boss at one end. On a page of its own: a modeled boss takes minutes. */
+const paint = (it: Guide, how: (typeof BOSS_ENDS)[number]) =>
+  withPage({ width: 200, height: 200 }, async (page): Promise<EndPicture> => {
+    await openBlank(page);
+    const painted = await page.evaluate(
+      async ({ it, how, quality, from }) => {
+        const { paintEnd } = (await import(
+          /* @vite-ignore */ from
+        )) as typeof import("./page/end");
+        return paintEnd(it.boss, it.design, how, quality);
+      },
+      {
+        it,
+        how,
+        quality: QUALITY,
+        from: `/@fs${new URL("./page/end.ts", import.meta.url).pathname}`,
+      },
+    );
+    return { end: how.end, ...painted };
+  });
+const fitted = (pictures: EndPicture[]) =>
+  withPage({ width: 200, height: 200 }, async (page) => {
+    await openBlank(page);
+    return fitToPhone(page, pictures, QUALITY);
+  });
+for (const it of GUIDES.filter((g) => asked.includes(g.guide))) {
+  const painted = await Promise.all(BOSS_ENDS.map((how) => paint(it, how)));
+  for (const { end, data, width, height } of await fitted(painted)) {
+    const bytes = Buffer.from(data, "base64");
+    writeFileSync(endFile(it, end), bytes);
+    console.log(
+      `${it.guide} ${end}: ${width}×${height}, ${Math.round(bytes.length / 1024)} KB`,
+    );
   }
-});
+  writeFileSync(`${END_NOTED}${it.guide}.txt`, endHash(it) + "\n");
+}

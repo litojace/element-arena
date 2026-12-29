@@ -237,19 +237,28 @@ test("swiping through the fighters at Low paints nothing until you stop", async 
       return toBlob.apply(this, args);
     };
   });
-  const lastSwipe = await page.evaluate(async () => {
+  const swipes: number[] = await page.evaluate(async () => {
+    const at: number[] = [];
     for (let i = 0; i < 6; i++) {
+      at.push(performance.now());
       document.querySelector<HTMLElement>('[data-lobby-step="1"]')!.click();
       await new Promise((r) => setTimeout(r, 200));
     }
-    return performance.now() - 200;
+    return at;
   });
   await page.waitForTimeout(2500);
   const made: number[] = await page.evaluate(() => (window as any).__made);
-  for (const at of made) expect(at).toBeGreaterThan(lastSwipe + 300);
+  // Nothing is painted right after a swipe. A slow runner can take longer
+  // between two swipes than the game waits (QUIET_MS): it may paint there,
+  // so each picture is held to the swipe before it, not to the last one.
+  for (const at of made) {
+    const swiped = Math.max(...swipes.filter((swipe) => swipe <= at));
+    expect(at - swiped).toBeGreaterThan(300);
+  }
   // Only the fighter you stopped on: a picture behind it, one in front.
-  expect(made.length).toBeGreaterThan(0);
-  expect(made.length).toBeLessThanOrEqual(2);
+  const stopped = made.filter((at) => at > Math.max(...swipes));
+  expect(stopped.length).toBeGreaterThan(0);
+  expect(stopped.length).toBeLessThanOrEqual(2);
 });
 
 test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge", async ({

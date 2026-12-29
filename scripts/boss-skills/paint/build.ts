@@ -48,10 +48,12 @@ import { surge } from "./surge";
 import { waves } from "./waves";
 import { bead, candle, crown, flame, seal } from "./candle";
 import { pool as waxPool, pour, stub } from "./burning-wax";
-import { battery, dock, spring } from "./battery";
+import { battery, dock } from "./battery";
+import { wreck } from "./umbrella";
 import { cable, cymbal, filings, hoop, tear, tuft } from "./fittings";
 import { bit, fray, hand, knot, link, rope } from "./strands";
-import { dart, lantern, scrap, snuffer, tiers } from "./paperwork";
+import { dart, lantern, scrap, snuffer } from "./paperwork";
+import { spark, streak, updraft } from "./hot-air";
 
 const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -142,7 +144,9 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [bead, 1.8],
     [dart, 1.2],
     [lantern, 1.5],
-    ...tiers.map((t): [Sculpture, number] => [t, 1.2]),
+    [updraft, 0.8],
+    [streak, 1.5],
+    [spark, 2],
     [scrap, 1.8],
     [snuffer, 1.5],
   ],
@@ -161,7 +165,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [tear, 1.4],
     [battery, 1.8],
     [dock, 1.4],
-    [spring, 1.6],
+    [wreck, 1.6],
   ],
 };
 const asked = process.argv.slice(2);

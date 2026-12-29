@@ -10,6 +10,7 @@ import {
 import { openBossReview } from "./boss-review-page";
 import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
+import { BODIES, bodyIn, bodyOf, ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in
@@ -27,10 +28,15 @@ const ROOTS = {
   fizz: "vector-boss-twin-0",
   crackle: "vector-boss-twin-1",
 } as const;
-/** Tidelotl's eyes: one picture of both in 2.0. */
-const TIDELOTL_EYES = CLASSIC ? "eyen" : "eyes";
+/** Tidelotl's eyes: on its head's own picture in 2.0. */
+const TIDELOTL_EYES = CLASSIC ? "eyen" : "mouth";
 type Rig = keyof typeof ROOTS;
 const ALL = Object.keys(ROOTS) as Rig[];
+/** The name of Prismell's eyes: one piece on its face, or its near stalk's. */
+const prismellEyes = (parts: Record<string, any>) =>
+  parts.eyes ? "eyes" : "eye-1";
+/** Prismell's eyes, if it shows them. */
+const prismellEye = (parts: Record<string, any>) => parts[prismellEyes(parts)];
 /** A rig's root and its visible image parts (null when it has none). */
 const vector = (page: Page, id: Rig = "grumblecrag") =>
   page.evaluate((name) => {
@@ -158,11 +164,11 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
   expect(gathered.prismatail!.parts.shell.y).toBeLessThan(
     start.prismatail!.parts.shell.y,
   );
-  expect(gathered.prismatail!.parts.eyes.frame).toMatch(/_closed$/);
+  expect(prismellEye(gathered.prismatail!.parts).frame).toMatch(/_closed$/);
   expect(gathered.prismatail!.parts.hot).toBeTruthy();
   // Flame Ring: Lumiwick (Emberwing's id) hugs itself, ribbons wrapped.
-  expect(start.emberwing!.parts.armL.frame).toMatch(/_rest_/);
-  expect(gathered.emberwing!.parts.armL.frame).toMatch(/_wrap_/);
+  expect(ribbonsOf(start.emberwing!.parts)).toMatch(ribbonsIn("rest"));
+  expect(ribbonsOf(gathered.emberwing!.parts)).toMatch(ribbonsIn("wrap"));
   await page.evaluate(() => {
     const r = (window as any).__bossReview;
     for (const row of r.rows) row.state.raid.warnings = [];
@@ -224,9 +230,12 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
   const retry = await all(page);
   for (const [id, keys] of [
     ["grumblecrag", ["legs", "body", "head", "eyes"]],
-    ["tidewyrm", ["head", "body", "mouth", "tail"]],
-    ["prismatail", ["body", "shell", "head", "eyes"]],
-    ["emberwing", ["body", "eyes", CLASSIC ? "curl" : "flame"]],
+    ["tidewyrm", ["head", "body", "mouth", CLASSIC ? "tail" : "cloth"]],
+    [
+      "prismatail",
+      ["body", "shell", "head", prismellEyes(start.prismatail!.parts)],
+    ],
+    ["emberwing", [BODIES[0], "eyes", CLASSIC ? "curl" : "fire"]],
   ] as const)
     for (const k of keys) {
       expect(retry[id]!.parts[k].x, `${id} ${k}`).toBeCloseTo(
@@ -261,8 +270,8 @@ test("copies, submerging and fades cannot leave stale boss sprites on cleared la
     const r = (window as any).__bossReview;
     r.rows.find((o: any) => o.id === "gloomshade").state.raid.decoys = [];
     r.rows.find((o: any) => o.id === "tidewyrm").state.raid.submerged = true;
-    // (Tidelotl is seen sinking for half a second before only its shadow shows)
-    for (let n = 0; n < 14; n++) r.frame(1, 0.8 + n * 0.05, false);
+    // (Tidelotl blows its bubble, then sinks: 0.85 s before only its shadow shows)
+    for (let n = 0; n < 19; n++) r.frame(1, 0.8 + n * 0.05, false);
   });
   expect(
     (await gloomRoots(page)).find((r) => r.name.endsWith("shade-42"))?.visible,
@@ -276,12 +285,15 @@ test("copies, submerging and fades cannot leave stale boss sprites on cleared la
     s.players.find((p: any) => p.raidBoss).hp = 0;
     for (let n = 1; n <= 40; n++) r.frame(1, 0.8 + n * 0.05, false);
   });
-  // beaten, Snoozaku (Somnara's id) curls up asleep, whole: paws tucked, eyes shut
+  // beaten, Snoozaku (Somnara's id) is whole: version 1 curled up asleep, paws
+  // tucked; the moon on its side, dizzy, its lamp still hanging from it
   const asleep = (await vector(page, "somnara"))!;
   expect(asleep.visible).toBe(true);
-  expect(asleep.parts.eyes.frame).toMatch(/^eyes_\d_closed$/);
-  expect(asleep.parts.paws).toBeTruthy();
-  expect(asleep.parts.head.alpha).toBe(1);
+  expect(asleep.parts.eyes.frame).toMatch(
+    CLASSIC ? /^eyes_\d_closed$/ : /^eyes_\d_dizzy$/,
+  );
+  expect(asleep.parts[CLASSIC ? "paws" : "lamp"]).toBeTruthy();
+  expect(asleep.parts[CLASSIC ? "head" : "moon"].alpha).toBe(1);
   await page.evaluate(() => {
     const r = (window as any).__bossReview;
     r.game.loop.frame += 121;
@@ -357,7 +369,7 @@ for (const mobile of [false, true])
           ),
       );
       expect(textures).toEqual([
-        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-a",
+        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-balloon",
       ]);
       await snap(page, info, `painted-raid-${mobile ? "iphone" : "desktop"}`);
       // Reproduce the real server steering back toward centre while a locked
@@ -412,15 +424,17 @@ for (const mobile of [false, true])
         .poll(
           async () =>
             (await read()).parts.find(
-              ([n]: [string]) => n === "vector-part-body",
+              ([n]: [string]) => n === `vector-part-${BODIES[0]}`,
             )?.[1],
         )
-        .toMatch(/^body_4(_calm)?$/);
+        .toBe(bodyIn(4));
       const locked = await read();
       expect(locked.facing).toBe(4);
       expect(
-        locked.parts.find(([n]: [string]) => n === "vector-part-body")?.[1],
-      ).toMatch(/^body_4(_calm)?$/);
+        locked.parts.find(
+          ([n]: [string]) => n === `vector-part-${BODIES[0]}`,
+        )?.[1],
+      ).toBe(bodyIn(4));
       expect(
         locked.parts.some(([n]: [string]) => n.startsWith("vector-part-eyes")),
       ).toBe(false);
@@ -472,10 +486,7 @@ test("stranded Tidewyrm is one complete grounded creature in both directions", a
     if (CLASSIC) {
       expect(v.parts.legFL.frame).toMatch(/_F_splay$/);
       expect(v.parts.tail.frame).toMatch(/_flop$/);
-    } else {
-      expect(Math.abs(v.parts.legFL.rotation)).toBeGreaterThan(0.5);
-      expect(v.parts.leaf.y).toBeGreaterThan(v.parts.tail.y);
-    }
+    } else expect(v.parts.head.frame).toMatch(/_dizzy$/);
     expect(v.parts.veilh).toBeUndefined();
     // belly-flat: the head sits lower than when it floats
     expect(v.parts.head.y).toBeGreaterThan(up.parts.head.y - 10);
@@ -618,9 +629,10 @@ test("all seven bosses turn to each of the four main facings, with no face from 
     }
     // Prismell (Prismatail's look): its face rides on its head
     const pr = rigs.prismatail!;
-    if (view === "front") expect(pr.parts.eyes.frame).toMatch(/^eyes_0_/);
+    if (view === "front")
+      expect(prismellEye(pr.parts).frame).toMatch(/^eyes?_0_/);
     if (view === "back")
-      expect(pr.parts.eyes ?? pr.parts.mouth).toBeUndefined();
+      expect(prismellEye(pr.parts) ?? pr.parts.mouth).toBeUndefined();
     if (view === "left" || view === "right")
       expect(Math.sign(pr.parts.head.x - pr.parts.shell.x)).toBe(
         view === "right" ? 1 : -1,
@@ -631,7 +643,7 @@ test("all seven bosses turn to each of the four main facings, with no face from 
     if (view === "left" || view === "right") {
       // the side view, mirrored for the left
       expect(e.parts.eyes.frame).toMatch(/^eyes_2_/);
-      expect(Math.sign(e.parts.body.sx * e.parts.body.sy)).toBe(
+      expect(Math.sign(bodyOf(e.parts).sx * bodyOf(e.parts).sy)).toBe(
         view === "right" ? 1 : -1,
       );
     }
@@ -679,9 +691,10 @@ test("lantern back and profile keep fluttering, then sink low facing the same wa
     }, clock);
     const second = (await vector(page, "emberwing"))!;
     expect(second.facing).toBe(facing);
-    // the ribbons drift
-    expect(second.parts.armL.rotation).not.toBeCloseTo(
-      first.parts.armL.rotation,
+    // a ribbon drifts (2.0's other one holds its skewer still)
+    const ribbon = CLASSIC ? "armL" : "trail";
+    expect(second.parts[ribbon].rotation).not.toBeCloseTo(
+      first.parts[ribbon].rotation,
       3,
     );
     await page.evaluate((clock) => {
@@ -691,8 +704,11 @@ test("lantern back and profile keep fluttering, then sink low facing the same wa
     }, clock);
     const grounded = (await vector(page, "emberwing"))!;
     expect(grounded.facing).toBe(facing);
-    // it floats low over the terrace until it flies again
-    expect(grounded.parts.body.y).toBeGreaterThan(second.parts.body.y + 20);
+    // it floats low over the terrace until it flies again (2.0's flies lower,
+    // clear of the raid's words, so it has less far to come down)
+    expect(bodyOf(grounded.parts).y).toBeGreaterThan(
+      bodyOf(second.parts).y + (CLASSIC ? 20 : 15),
+    );
   }
   expect(errors).toEqual([]);
 });

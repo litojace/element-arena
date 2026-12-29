@@ -49,18 +49,18 @@ export const storyC2 = {
     "And the sea keeps wobbling. It's spilling my tea.",
   "story.ch2.opening.decree": "BY ROYAL ORDER:\nHIGH TIDE. NOW.",
   "story.ch2.opening.sameSeal":
-    "That's Tidelotl's seal. It sends these down every well.",
+    "That's Crabalot's seal. It sends these down every well.",
   "story.ch2.opening.keeper":
-    "Tidelotl is our Keeper. It looks after our note, RE.",
+    "Crabalot is our Keeper. It looks after our note, RE.",
   "story.ch2.opening.sulks":
     "When it sulks, the whole sea sulks. This week it made itself king.",
   "story.ch2.opening.alone": "I'm handling it. Alone.",
   "story.ch2.opening.keepUpWithMe":
     "You want to come? Then you'd have to keep up with me.",
-  "story.ch2.opening.related": "Are you two related?",
+  "story.ch2.opening.related": "So that's your king?",
   "story.ch2.opening.fast": "Fast is my favorite speed.",
-  "story.ch2.opening.notRelated": "We're not related.",
-  "story.ch2.opening.mightBe": "…We might be related.",
+  "story.ch2.opening.notRelated": "Not my king.",
+  "story.ch2.opening.mightBe": "…Might be my king.",
   // After T1 (panel 4).
   "story.ch2.pearls.landCreature": "Okay. You're fast. For a land creature.",
   "story.ch2.pearls.hello":
@@ -75,7 +75,7 @@ export const storyC2 = {
   "story.ch2.pearls.keepUp": "Keep up! Or don't! I'm fine!",
   "story.ch2.pearls.allOfThem":
     "Every single one! You're a treasure. You're staying for tea.",
-  "story.ch2.pearls.offAlone": "Pearls: done. I'm off to see Tidelotl. Alone!",
+  "story.ch2.pearls.offAlone": "Pearls: done. I'm off to see Crabalot. Alone!",
   // After T2 (panel 5, then S2's own stop, 4a).
   "story.ch2.wreck.theScroll":
     "The current's strong out there. I came back for, um… the scroll.",
@@ -103,11 +103,11 @@ export const storyC2 = {
   "story.ch2.ice.together":
     "Good tussle. We go down together. Don't tell Puddle.",
   "story.ch2.ice.theWayDown":
-    "The slide went all the way to the reeds, near Tidelotl's temple.",
-  "story.ch2.ice.notMean": "Tidelotl isn't mean, you know.",
+    "The slide went all the way to the reeds, near Crabalot's temple.",
+  "story.ch2.ice.notMean": "Crabalot isn't mean, you know.",
   "story.ch2.ice.floods": "It keeps flooding the beach, so nobody can stay.",
   "story.ch2.ice.alone":
-    "So everybody left. Now Tidelotl's all alone. Not so cool.",
+    "So everybody left. Now Crabalot's all alone. Not so cool.",
   "story.ch2.reeds.snoring": "Wait. Is this moss… snoring?",
   "story.ch2.reeds.theNote":
     "There's a letter pinned to the moss. “You owe me a tussle. Terradon.”",
@@ -119,7 +119,7 @@ export const storyC2 = {
   // Before T5: the two on the marsh path.
   "story.ch2.bubbles.myFace": "That's my face. On somebody very rude.",
   "story.ch2.bubbles.learned":
-    "It stood next to Tidelotl for so long, it learned the bubbles.",
+    "It stood next to Crabalot for so long, it learned the bubbles.",
   "story.ch2.bubbles.watch": "And that one's me. But I'm faster. Watch.",
   "story.ch2.bubbles.littleHelp": "…Okay. A little help?",
   // After T5 (panels 8 and 9).
@@ -134,16 +134,16 @@ export const storyC2 = {
   "story.ch2.marsh.nowTwo": "…Wait. Why are there two now?",
   "story.ch2.marsh.see": "SEE?\nYOU'RE MAKING IT WORSE.",
   "story.ch2.marsh.leftTwo":
-    "Tussles leave Echoes behind. That one left two. Tidelotl's half right.",
+    "Tussles leave Echoes behind. That one left two. Crabalot's half right.",
   // Before T8 (panel 10).
   "story.ch2.practice.iceRoad":
-    "Glacelle froze a road across the water, to Tidelotl's temple.",
+    "Glacelle froze a road across the water, to Crabalot's temple.",
   "story.ch2.practice.halt": "HALT! …No. HALT! …Deeper. HALT.",
   "story.ch2.practice.itsPracticing": "…It's practicing.",
   "story.ch2.practice.nobodyLaugh": "Nobody laugh.",
   "story.ch2.idol.halt": "HALT! By royal order!",
   "story.ch2.idol.out": "Your tussling shook my whole sea! So everybody: OUT!",
-  "story.ch2.idol.familiar": "…You look familiar.",
+  "story.ch2.idol.familiar": "…Did you bow?",
   "story.ch2.idol.tellUs": "We're not leaving. Tell us what's wrong.",
   "story.ch2.idol.myWaves": "You won't leave? Then my waves will see you out!",
   // After T8 (panels 11 to 14).
@@ -181,15 +181,15 @@ export const storyC2 = {
   "story.ch2.night.wentDark":
     "Across the water, Inkwell Gardens went dark. One lantern at a time.",
   "story.ch2.night.longerSlide":
-    "You two go. Somebody has to build Tidelotl a longer slide.",
+    "You two go. Somebody has to build Crabalot a longer slide.",
   "story.ch2.night.comeBack": "By royal order: COME BACK! …Please.",
   "story.ch2.night.coming": "…Coming?",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · PANICKING",
   "story.keeper.atPeace": "{title} · SAFE AND SOUND",
-  "story.encore.c2-t8": "Tidelotl hits 50% harder.",
+  "story.encore.c2-t8": "Crabalot hits 50% harder.",
   "story.win.c2-t8":
-    "Lead Tidelotl's dive onto an island to strand it. Then pop your friends out, and the king.",
+    "Lead Crabalot's dive onto an island to strand it. Then pop your friends out, and the king.",
   "story.keeper.kingsBubble": "The king's bubble: three hits from each of you!",
   "story.line.c2TidefinHoldStill": "Tidefin: Keep mashing! I'm coming!",
   "story.line.c2GlacelleHoldStill": "Glacelle: Keep mashing. I'm on it.",
@@ -199,7 +199,7 @@ export const storyC2 = {
   "story.line.c2TidefinOut": "Tidefin: I'm out! Thanks!",
   "story.line.c2GlacelleOut": "Glacelle: It's cold in there. Thanks.",
   "story.line.c2Again": "Tidefin: Again. Faster.",
-  "story.line.c2TideBack": "Tidelotl lets the tide come back.",
+  "story.line.c2TideBack": "Crabalot lets the tide come back.",
   // The stages' names, at the end of a briefing's first line (stage-label.ts).
   "story.name.c2-t1": "Hello, Fast",
   "story.name.c2-t2": "Pearls Before the Tide",
@@ -221,9 +221,12 @@ export const storyC2 = {
   "story.why.c2-t5": "Tidefin's stuck. Pop the bubbles aimed at it.",
   "story.why.c2-t8":
     "The king wants everybody out. Stay, and find out what's wrong.",
+  // What a champion says as it meets itself (story/openings/openings.ts).
+  "story.ch2.twin.tidefin": "We're definitely related.",
+  "story.ch2.twin.glacelle": "Nice frost. Familiar.",
   // Once it is finished, in the Notebook's "So far" (story/world/so-far.ts).
   "story.sofar.c2.one":
-    "Tidelotl flooded everyone out, because everyone leaves. We stayed.",
+    "Crabalot flooded everyone out, because everyone leaves. We stayed.",
   "story.sofar.c2.two":
     "The wobble isn't from the sea. An old letter says: ask the gardener.",
 };

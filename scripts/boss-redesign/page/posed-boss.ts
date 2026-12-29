@@ -113,12 +113,12 @@ export function blank(width: number, height: number) {
 
 /**
  * Tidelotl stands when it is calm, as in its classic picture: the battle has
- * it afloat then, its legs paddling.
+ * it afloat then, its legs paddling. (A crab always stands.)
  */
 function onItsLegs(design: TidelotlDesign): TidelotlDesign {
   const { build } = design,
     temper = build.temper;
-  if (!temper) return design;
+  if (!temper || build.steady) return design;
   return {
     ...design,
     build: {
@@ -144,6 +144,7 @@ export function poseDesign(design: string) {
 /** The boss on an empty board, and where its weak points are on it. */
 export async function drawBoss(boss: keyof BossDesigns, cue: object = {}) {
   const { seats, show } = POSED[boss];
+  const used = new Set<string>();
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
   await new Promise<void>((ready) => {
     class Board extends Phaser.Scene {
@@ -177,7 +178,7 @@ export async function drawBoss(boss: keyof BossDesigns, cue: object = {}) {
     game.loop.frame++;
     paint = () => {
       show(g, time, { reduced: true, ...cue });
-      onlyTheBoss(scene);
+      onlyTheBoss(scene, used);
     };
     game.step(time * 1000, FRAME_MS);
   }
@@ -192,15 +193,18 @@ export async function drawBoss(boss: keyof BossDesigns, cue: object = {}) {
     };
   });
   game.destroy(true);
-  return { board, cores };
+  return { board, cores, used };
 }
+/** The piece a frame is of: a large one is cut into cells, "castle~2". */
+const pieceOf = (frame: string) => frame.split("~")[0];
 /** The pieces that are a boss's shade on the floor. */
 const SHADE = /^(castShadow|shadow|deep_|ground_|shade)/;
 /**
  * Leave out what the briefing draws itself, or a fight adds: the ring round
- * a weak point, the shade on the floor, and lights.
+ * a weak point, the shade on the floor, and lights. The pieces left are
+ * noted in `used`.
  */
-function onlyTheBoss(scene: Phaser.Scene) {
+function onlyTheBoss(scene: Phaser.Scene, used: Set<string>) {
   for (const thing of scene.children.list) {
     if (thing instanceof Phaser.GameObjects.Container)
       for (const part of thing.list) {
@@ -208,6 +212,8 @@ function onlyTheBoss(scene: Phaser.Scene) {
         if (part instanceof Phaser.GameObjects.Container)
           for (const piece of part.list as Phaser.GameObjects.Image[])
             if (SHADE.test(piece.frame?.name)) piece.setVisible(false);
+            else if (piece.visible && piece.frame)
+              used.add(pieceOf(piece.frame.name));
       }
     if (thing instanceof Phaser.GameObjects.Image) thing.setVisible(false);
   }

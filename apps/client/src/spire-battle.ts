@@ -4,6 +4,7 @@
  * callout. The overlay cards (briefing, blessings, results) are in
  * spire-ui.ts.
  */
+import { shownBossWords } from "../../../packages/shared/src/boss-shown-names";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
@@ -30,6 +31,7 @@ import {
 } from "./spire-words";
 import {
   storyFloor,
+  storyFloorAim,
   storyFloorLine,
   type StoryFloor,
 } from "./story/story-floor";
@@ -150,14 +152,14 @@ function waveCue(s: SpireState) {
   return undefined;
 }
 /** A story stage's callout: its own lines first (story/story-floor.ts). */
-function storyCue(state: Snapshot, { captain }: StoryFloor) {
+function storyCue(state: Snapshot, floor: StoryFloor) {
   const r = state.raid!,
     s = r.spire!;
   const said = recentStoryLine(r.message ?? "", state.time);
   if (said) return said;
   if (s.clearedAt !== undefined) return t("story.result.cleared");
-  if (captain) return captainCue(r, state.time, captain.borrows);
-  return (s.wave && waveCue(s)) || t("story.hud.beat");
+  if (floor.captain) return captainCue(r, state.time, floor.captain.borrows);
+  return (s.wave && waveCue(s)) || storyFloorAim(floor);
 }
 /** The callout under the Spire's HUD. */
 export function spireCue(state: Snapshot) {
@@ -169,7 +171,9 @@ export function spireCue(state: Snapshot) {
   const zone = f && SPIRE_ZONES[f.zone];
   // The boss's name as players read it (the server sends the English).
   const boss =
-    zone && r.name === zone.ascendant ? spireAscendantName(zone) : r.name;
+    zone && r.name === zone.ascendant
+      ? spireAscendantName(zone)
+      : shownBossWords(r.name);
   if (s.clearedAt !== undefined)
     return s.kind === "boss"
       ? t("spire.cue.bossCleared", { boss, floor: s.floor })
@@ -183,7 +187,10 @@ export function spireCue(state: Snapshot) {
       SPIRE_FLOORS[s.floor]?.elite?.mechanic ?? "eruption",
     );
   return (
-    waveCue(s) ?? (f && zone ? spireServerLine(r.message, f, zone) : r.message)
+    waveCue(s) ??
+    (f && zone
+      ? spireServerLine(r.message, f, zone)
+      : shownBossWords(r.message))
   );
 }
 /**
@@ -202,5 +209,5 @@ function spireServerLine(message: string, f: SpireFloor, zone: SpireZone) {
     return t("spire.cue.waits", { floor, boss: spireAscendantName(zone) });
   if (f.elite && message === `${f.elite.name} calls for help!`)
     return t("spire.cue.help", { name: spireEliteName(f.elite) });
-  return message;
+  return shownBossWords(message);
 }

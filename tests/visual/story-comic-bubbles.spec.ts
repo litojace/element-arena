@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type {
   Comic,
   ComicActor,
@@ -247,6 +248,63 @@ test("a tail goes to the real one, not their Echo, to a head that has turned, an
   }
 });
 
+// 2.0's snail, 29 Dec: its face is low, its eyes are high up on stalks, and
+// a tail on its way down to the face ran across them.
+test("a tail stops at its speaker's crown, never across it", async ({
+  browser,
+}) => {
+  const gray = COMICS.find((c) => c.id === "ch5.gray")!;
+  const comic: Comic = {
+    ...gray,
+    pages: gray.pages.filter((p) => p.id === "favorite-rock"),
+  };
+  const { context, page: tab } = await openComic(browser, comic, "en", PHONE);
+  try {
+    await heldAt(tab, 8000);
+    const onCrown = await tab
+      .locator(".story-comic .sc-page.is-current .sc-panel")
+      .evaluate((panel) => {
+        const figure = panel.querySelector<HTMLCanvasElement>(
+          'canvas[data-who="prismell"]',
+        )!;
+        const paint = figure.getContext("2d")!;
+        const at = figure.getBoundingClientRect();
+        const crown = JSON.parse(figure.dataset.crown!);
+        const frame = panel.getBoundingClientRect();
+        const tails = [...panel.querySelectorAll<SVGPathElement>(".sc-tail")];
+        const { width, height } = figure;
+        const { data } = paint.getImageData(0, 0, width, height);
+        let covered = 0;
+        for (
+          let y = Math.ceil(crown.top * height);
+          y < crown.bottom * height;
+          y++
+        )
+          for (
+            let x = Math.ceil(crown.left * width);
+            x < crown.right * width;
+            x++
+          )
+            if (
+              data[(y * width + x) * 4 + 3] > 128 &&
+              tails.some((tail) =>
+                tail.isPointInFill(
+                  new DOMPoint(
+                    at.x + (x / width) * at.width - frame.x - panel.clientLeft,
+                    at.y + (y / height) * at.height - frame.y - panel.clientTop,
+                  ),
+                ),
+              )
+            )
+              covered++;
+        return covered;
+      });
+    expect(onCrown).toBe(0);
+  } finally {
+    await context.close();
+  }
+});
+
 // The finale's ring, 23 Dec: with the camera guessed slower than it is, a
 // head that shows was called hidden.
 test("the check of who is hidden knows where the camera is", async ({
@@ -417,6 +475,61 @@ test("bubbles grow in softly, hand their tail on, and go", async ({
       words: [0],
       paper: [0],
     });
+  } finally {
+    await context.close();
+  }
+});
+
+// Drawn again, the papers went and came in once more, each at its own time,
+// with the words left alone on the picture meanwhile (27 Dec 2026).
+test("bubbles drawn again for another size or a late font stay as they were", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(browser, BUBBLES, "en", PHONE);
+  /** How much of each paper and tail shows, and whether they are new. */
+  const shown = () =>
+    page.evaluate(() => {
+      const panel = document.querySelector(
+        ".story-comic .sc-page.is-current .sc-panel",
+      )!;
+      const parts = [
+        ...panel.querySelectorAll<SVGElement>(".sc-part, .sc-tail.is-handed"),
+      ];
+      const kept = parts.some((p) => p.dataset.seen);
+      for (const p of parts) p.dataset.seen = "yes";
+      return {
+        kept,
+        opacity: parts.map((p) => Number(getComputedStyle(p).opacity)),
+      };
+    });
+  const again = {
+    "a late font": () =>
+      page.evaluate(
+        () => void document.fonts.dispatchEvent(new Event("loadingdone")),
+      ),
+    "another size": () =>
+      page.setViewportSize({ width: PHONE.width + 60, height: PHONE.height }),
+  };
+  try {
+    for (const id of ["joined", "brief"]) {
+      if (id !== "joined") await turnTo(page, id);
+      await showWholePage(page);
+      await page.waitForTimeout(400);
+      const before = await shown();
+      expect(before.opacity.length, id).toBeGreaterThan(1);
+      for (const [why, redraw] of Object.entries(again)) {
+        await redraw();
+        let now = await shown();
+        await expect
+          .poll(async () => now.kept && (now = await shown()).kept, {
+            message: `${id} is drawn again for ${why}`,
+          })
+          .toBe(false);
+        expect(now.opacity, `${id}, ${why}`).toEqual(before.opacity);
+      }
+      await page.setViewportSize(PHONE);
+      await page.waitForTimeout(400);
+    }
   } finally {
     await context.close();
   }

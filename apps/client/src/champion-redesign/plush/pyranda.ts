@@ -19,7 +19,6 @@ import {
   swelling,
 } from "../kit";
 import { sided } from "../limbs";
-import { ember } from "../pyranda";
 import { earsInProfile } from "../near-ear";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
@@ -46,6 +45,8 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
+import { grownBehind } from "./tail-behind";
+import { coversRoot } from "./open-backs";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -75,6 +76,7 @@ function tonesOf({ palette: p, skin }: RedesignContext) {
     ink: p.dark,
   };
   return {
+    covered: coversRoot("pyranda", skin),
     p,
     fur,
     sock,
@@ -136,11 +138,56 @@ const BUILD: Build = {
 };
 
 // ----------------------------------------------------------------------- Tail
+/** The flame at the tip: small and steady, a night-light. */
+const ember = (k: Kit, glow: string, x: number, y: number) =>
+  dot(
+    x,
+    y - 5,
+    19,
+    19,
+    k.radial(
+      "ember",
+      [x, y - 5, 19],
+      [
+        [0, glow, 0.6],
+        [1, glow, 0],
+      ],
+    ),
+  ) +
+  path(
+    `M${x} ${y + 6}Q${x - 10} ${y + 3} ${x - 8} ${y - 6}Q${x - 7} ${y - 11} ${x - 3} ${y - 13}Q${x - 3} ${y - 9} ${x} ${y - 9}Q${x - 2} ${y - 17} ${x + 4} ${y - 22}Q${x + 4} ${y - 15} ${x + 8} ${y - 9}Q${x + 12} ${y + 2} ${x} ${y + 6}Z`,
+    glow,
+    ' stroke-width="1.7"',
+  ) +
+  flat(
+    `M${x + 0.6} ${y + 3}Q${x - 5} ${y} ${x - 3} ${y - 5}Q${x} ${y - 4} ${x + 2} ${y - 10}Q${x + 7} ${y - 1} ${x + 0.6} ${y + 3}Z`,
+    "#fffbe6",
+    0.95,
+  );
+
+/** From behind: under its chestnuts and over its feet, soon a full brush. */
+export const PYRANDA_TAIL_BEHIND: Spine = [
+  [100, 161, 5],
+  [112, 164.6, 6.4],
+  [124.4, 164.4, 9],
+  [138.6, 158, 14],
+  [152.4, 146.4, 18.2],
+  [162.6, 131, 18.4],
+  [165.8, 116.4, 14.6],
+  [167.2, 106, 9.4],
+  [168, 98, 5],
+];
 /** A great soft brush, its rings faint, brighter toward the light in its tip. */
 function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
   const rings = bars(alongSpine(spine, 3, [0.34, 0.72]), 0.5);
   const [tip] = alongSpine(spine, 1, [1, 1]);
   const { fur } = t;
+  const coat = (root: [number, string, number?]) =>
+    k.radial(
+      "brush",
+      [tip.x - 2, tip.y + 4, 94],
+      [[0, "#fff6c9"], [0.16, t.p.glow], [0.4, fur.coat], [0.7, fur.mid], root],
+    );
   return (
     airLight(
       tip.x,
@@ -155,23 +202,24 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
         ],
       ),
     ) +
-    k.form(
-      ribbon(spine),
-      k.radial(
-        "brush",
-        [tip.x - 2, tip.y + 4, 94],
-        [
-          [0, "#fff6c9"],
-          [0.16, t.p.glow],
-          [0.4, fur.coat],
-          [0.7, fur.mid],
-          [1, fur.deep],
-        ],
-      ),
-      line(rings, fur.deep, 8, 0.3),
-      // From behind the whole tail shows, down to its round root on the rump.
-      { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
-    ) +
+    (back
+      ? grownBehind(
+          k,
+          PYRANDA_TAIL_BEHIND,
+          { fur: fur.mid, ink: fur.ink, dark: t.p.dark, covered: t.covered },
+          (shape) =>
+            flat(shape, coat([0.79, fur.mid, 0])) +
+            line(rings, fur.deep, 8, 0.3),
+          9,
+        )
+      : k.form(
+          ribbon(spine),
+          coat([1, fur.deep]),
+          line(rings, fur.deep, 8, 0.3),
+          {
+            outline: ribbonEdge(spine, [0, 0]),
+          },
+        )) +
     markGroup(ember(k, t.p.glow, tip.x, tip.y), "tip", [
       tip.x,
       tip.y - 6,
@@ -429,10 +477,15 @@ const hugging = (
 };
 
 /** The one in its paws: a skin that hands it something else takes it off. */
-const inPaws = (t: Tones, x: number, y: number) =>
-  `<g data-held="1">${chestnut(t, x, y)}</g>`;
+const inPaws = (
+  t: Tones,
+  { heldTouch }: RedesignContext,
+  x: number,
+  y: number,
+) => `<g data-held="1">${chestnut(t, x, y)}${heldTouch?.(x, y) ?? ""}</g>`;
 
 const pyrandaIn = (b: Build): Redesign => ({
+  hugsHeld: true,
   palette: {
     light: "#ffe3c2",
     mid: "#e2602f",
@@ -446,7 +499,11 @@ const pyrandaIn = (b: Build): Redesign => ({
   armsUnder: "behind",
   longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,
-  pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
+  pivots: jointsOf({
+    tail: [106, 158],
+    side: { tail: [112, 158] },
+    backTail: [106, 165],
+  }),
   groundDrop: 5.1,
   earsBehind: true,
   draw(ctx) {
@@ -474,7 +531,7 @@ const pyrandaIn = (b: Build): Redesign => ({
             (b.strap ? strap(t, "M76 122Q102 136 130 144") : ""),
         ),
         armR:
-          inPaws(t, 74, 141) +
+          inPaws(t, ctx, 74, 141) +
           inSleeves({ armR: hugging(k, t, "side", ctx.sleeveless) }).armR,
         ...earsInProfile(
           k,
@@ -516,7 +573,7 @@ const pyrandaIn = (b: Build): Redesign => ({
               dot(100, 151, 22, 21, t.belly, 0.95) +
                 underHead(k, fur.deep) +
                 (b.strap ? strap(t, "M90 112Q98 133 130 146") : ""),
-            ) + inPaws(t, 100, 148),
+            ) + inPaws(t, ctx, 100, 148),
         ...inSleeves({
           armL: hugging(k, t, "front", ctx.sleeveless, -1),
           armR: hugging(k, t, "front", ctx.sleeveless),

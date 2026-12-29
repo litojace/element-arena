@@ -15,9 +15,16 @@
  * twin. Like the floor, depth is drawn at 0.65 (world-art.ts).
  */
 import { showsHurt, type HurtCue } from "./boss-life/hurt";
+import {
+  stanceAt,
+  type TwinFate,
+  type TwinStance,
+} from "./boss-life/twin-stance";
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
 import { holdingArm } from "./boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
+import type { Caught } from "./boss-life/twin-caught";
+import type { Umbrella } from "./boss-redesign/twins-umbrella/stance";
 import {
   makeFace,
   type FacePlacement,
@@ -28,10 +35,6 @@ const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
 /** A swell that rises and falls over `dur` seconds after a moment (0 outside). */
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
@@ -54,6 +57,8 @@ export const TWIN_A = 40;
 const A = TWIN_A;
 const RIM = 0.45 * A, // the rim's height below the bell's centre
   H = 1.25 * A; // crown to rim
+/** World pixels per rig unit: as tall as the painted twins were. */
+export const TWINS_SCALE = 1.15;
 /** How high the bell's centre floats over the floor. */
 export const TWIN_FLOAT = 98;
 /** The bell's half-width at height v: a dome, widest at the rim. */
@@ -142,7 +147,7 @@ const specFor = (i: TwinIndex) => {
 export const TWIN_FACES = [makeFace(specFor(0)), makeFace(specFor(1))] as const;
 
 // ───────────────────────── the pose ─────────────────────────
-export interface TwinCue extends HurtCue {
+export interface TwinCue extends HurtCue, TwinFate {
   twin: TwinIndex;
   clock: number;
   phase: number;
@@ -157,12 +162,20 @@ export interface TwinCue extends HurtCue {
   roarAge: number;
   exposed: boolean;
   stagger: boolean;
-  /** This twin is down, waiting to be revived (seconds since it fell). */
-  down: boolean;
-  downAge: number;
-  /** Both beaten (the raid won), and since when. */
-  dead: boolean;
-  deadAge: number;
+  /** Where its falls and rises have brought it (TwinStances); else from its fate alone. */
+  stance?: TwinStance;
+  /** Seconds since they gave the raiders their polarities. */
+  marked?: number;
+  /** The way its rush runs on screen (radians, 0 to the right), if it has one. */
+  lane?: number;
+  /** How long it has been caught out, or back on its guard. */
+  caught?: Caught;
+  /** How far the two hold on to each other for an attack (0 to 1). */
+  tied?: number;
+  /** From its floor to the other twin's (px), while both are drawn. */
+  partner?: { x: number; y: number };
+  /** The way its body is turned (radians from the camera). */
+  yaw?: number;
   /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
   lavish?: boolean;
 }
@@ -183,16 +196,22 @@ export interface TwinPose {
   glow: number;
   spark: number;
   alpha: number;
+  /** How far its color and its light are out (TwinStance). */
+  gray: number;
   stars: boolean;
   exposed: number;
   /** It holds on to something at its right (1) or left (-1): TWIN_HOLD, in boss-anchors/twin-hold.ts. */
   holds?: 1 | -1;
+  /** It is up in the air (a comic's), with no floor under it to hop or drip on. */
+  aloft?: boolean;
   /** A redesign's temper: its chapter, how far that shows, and whether its extras move. */
   phase?: number;
   turned?: number;
   stir?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
+  /** How a redesign's umbrella carries itself. */
+  umbrella?: Umbrella;
 }
 /** A twin's pose at rest: bobbing, its bell breathing, its face its own. */
 export function twinIdle(
@@ -222,6 +241,7 @@ export function twinIdle(
     glow: 0.22 + (phase - 1) * 0.16,
     spark: phase === 3 ? 0.5 : 0,
     alpha: 1,
+    gray: 0,
     stars: false,
     exposed: 0,
   };
@@ -361,25 +381,34 @@ export function twinPose(c: TwinCue): TwinPose {
     q.roll += 0.14 * c.hurt * (fizz ? 1 : -1);
     q.squash *= 1 - 0.08 * c.hurt;
   }
-  // down (waiting to be revived) or beaten: it sinks, eyes shut, glow out
   if (c.dead || c.down) {
-    const d = c.reduced ? 1 : smooth(0, 0.9, c.dead ? c.deadAge : c.downAge);
-    q.dy = (c.dead ? -62 : -40) * d;
-    q.roll = (fizz ? 0.3 : -0.3) * d;
-    q.yaw = 0;
-    q.pitch = 0.1 * d;
-    q.look = "closed";
-    q.mouth = "flat";
-    q.blink = false;
-    q.droop = d;
-    q.glow = 0.05;
-    q.spark = 0;
-    q.squash = 1 + 0.08 * d;
     q.exposed = 0;
     q.stars = false;
-    if (c.down && !c.dead) q.alpha = lerp(1, 0.5, d);
   }
+  sink(q, c.stance ?? stanceAt(c, c.reduced), fizz ? 1 : -1);
   return q;
+}
+/**
+ * Down (waiting to be revived) or beaten it sinks to its own `side`, eyes shut,
+ * its light out; getting up again it comes back out of that.
+ */
+function sink(q: TwinPose, s: TwinStance, side: 1 | -1) {
+  const to = (at: number, end: number) => lerp(at, end, s.sunk),
+    dark = Math.max(s.gray, s.sunk);
+  q.dy = to(q.dy, -s.depth);
+  q.roll = to(q.roll, 0.3 * side);
+  q.yaw = to(q.yaw, 0);
+  q.pitch = to(q.pitch, 0.1);
+  q.droop = to(q.droop, 1);
+  q.squash = to(q.squash, 1.08);
+  q.glow = lerp(q.glow, 0.05, dark);
+  q.spark *= 1 - dark;
+  q.alpha = s.alpha;
+  q.gray = s.gray;
+  if (s.gray <= 0.5) return;
+  q.look = "closed";
+  q.mouth = "flat";
+  q.blink = false;
 }
 
 /** The facing shown (eight ways, with hysteresis) and the turn towards it. */
@@ -398,6 +427,7 @@ export function twinTurn(
 // ───────────────────────── the body ─────────────────────────
 export interface TwinPlacement extends FacePlacement {
   glow?: boolean;
+  tint?: number;
 }
 /** Where round the rim today's tentacle `j` hangs, the twin turned by `yaw`. */
 const roundRim = (j: number, yaw: number) => (j / TENTACLES) * TAU + 0.3 + yaw;
@@ -520,6 +550,7 @@ export function twinPlacements(
       alpha: (o.alpha ?? 1) * q.alpha,
       z: hz + (o.dz ?? 0),
       glow: !!o.glow,
+      tint: o.tint,
     });
   };
   const stage: TwinStage = { q, twin, yaw: hy, raw };

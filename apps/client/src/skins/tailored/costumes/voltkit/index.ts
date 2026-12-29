@@ -13,6 +13,7 @@ import { rodTie, slung, slungCandle, slungOn } from "./lantern";
  * bamboo rod and ông Địa's laughing mask pushed up on its head.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: { hem: [163, 169] },
   candle: slungCandle,
   dress(view) {
     const { dir } = view;

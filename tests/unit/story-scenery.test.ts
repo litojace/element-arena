@@ -6,6 +6,7 @@ import {
   inputFiles,
   inputsHash,
   inputsNote,
+  placeIds,
 } from "../../scripts/story-paint/inputs.mjs";
 import { INK_LINE } from "../../apps/client/src/lobby-dens/kit";
 import {
@@ -17,11 +18,20 @@ import {
   BACKDROPS,
   BACKDROP_FILES,
 } from "../../apps/client/src/story/comic/backdrops";
-import { GUESTS, type GuestId } from "../../apps/client/src/story/comic/cast";
+import {
+  GUESTS,
+  isGuest,
+  type GuestId,
+} from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
+import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { STORY_COURTS } from "../../apps/client/src/story/court/story-courts";
+import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
@@ -39,6 +49,9 @@ const made = SCENERY_SETS.flatMap((s) => [
   ...Object.keys(s.soft ?? {}),
 ]);
 
+/** A place that is another one at another hour: it follows its painter. */
+const SAME_ROAD: Partial<Record<string, string>> = { "vale-night": "vale" };
+
 describe("the story comic's painted scenery", () => {
   it.each(SCENERY_SETS.map((s) => s.id))(
     "%s is of its painters as they are now",
@@ -50,6 +63,18 @@ describe("the story comic's painted scenery", () => {
       ).toBe(inputsHash(id));
     },
   );
+
+  it("the painting script finds every place", () => {
+    expect(placeIds().sort()).toEqual(SCENERY_SETS.map((s) => s.id).sort());
+  });
+
+  // A Keeper in a picture is the one the comic's cast shows: its 2.0 design
+  // (boss-redesign/), never the drawing of version 1.
+  it.each(painters)("%s draws no Keeper of version 1", (file) => {
+    expect(readFileSync(PAINT_DIR + file, "utf8")).not.toMatch(
+      /from ".*\/boss-[\w-]+-(paint|art)"/,
+    );
+  });
 
   it("each place's hash holds its own painter and the brushes, no other place's", () => {
     // So seven chapters can add places at once: one's painter never asks
@@ -65,7 +90,8 @@ describe("the story comic's painted scenery", () => {
       );
       expect(files.filter((f: string) => f.endsWith("/sets.ts"))).toEqual([]);
       for (const other of SCENERY_SETS)
-        if (other.id !== id) expect(files).not.toContain(painterOf(other.id));
+        if (other.id !== id && other.id !== SAME_ROAD[id])
+          expect(files).not.toContain(painterOf(other.id));
     }
     // The Vale's parts are followed through its imports.
     expect(inputFiles("vale")).toContain(
@@ -102,23 +128,55 @@ describe("the story comic's painted scenery", () => {
 
   it("shows every picture that is painted", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
-    // picture is in a backdrop, in a panel of some comic, or in the hands of
-    // somebody in one (a snack bundle, a guard's spear).
+    // picture is in a backdrop, in a panel of some comic, in a hand, or
+    // always with someone who is in one (the Captain's teacup).
+    const comics = COMICS;
+    const held = comics
+      .flatMap(({ pages }) => pages)
+      .flatMap(({ panels }) => panels)
+      .flatMap(({ actors }) => actors)
+      .flatMap(({ who, has }) => [
+        ...(has ? [has.picture] : []),
+        ...(isGuest(who) ? ((GUESTS[who] as Guest).pictures ?? []) : []),
+      ]);
     const shown = new Set([
       ...Object.values(BACKDROPS).flatMap(({ layers }) =>
         Object.values(layers).flatMap((pieces) =>
           (pieces ?? []).map((piece) => piece.picture),
         ),
       ),
-      ...COMICS.flatMap(propPicturesFor),
-      ...COMICS.flatMap((c) =>
-        c.pages.flatMap((page) => page.panels.flatMap((p) => p.actors)),
-      ).flatMap((a) => [
-        ...(a.has ? [a.has.picture] : []),
-        ...(a.who in GUESTS ? (GUESTS[a.who as GuestId].pictures ?? []) : []),
-      ]),
+      ...comics.flatMap(propPicturesFor),
+      // Sunglasses on a face (ComicActor.glasses).
+      ...comics.flatMap(({ pages }) =>
+        pages
+          .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
+          .flatMap(({ glasses }) => (glasses ? glassesPictures(glasses) : [])),
+      ),
+      ...held,
     ]);
+    // A story court's floor, world and what stands on it (story-courts.ts).
+    for (const { floor, world, stones, lights } of Object.values(STORY_COURTS))
+      for (const name of [floor, world, stones.sheet, lights.sheet])
+        shown.add(name);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
+  });
+
+  it("the wall Inkpurr's last panel looks over passes both its sides", () => {
+    // A thing's width follows its panel's height, so a wide phone's panel
+    // outgrew it: the wall ended in the air at 852x393 (22 Dec).
+    const WIDEST = 3.5; // (960x411's panel, its width by its height.)
+    const panel = COMICS.find((c) => c.id === "ch3.shadow")!.pages.find(
+      (p) => p.id === "mi",
+    )!.panels[0];
+    const wall = panel.props!.find(
+      (p) => "picture" in p && p.picture === "gardens-rail",
+    )!;
+    const { w, h } = SCENERY_SETS.find((s) => s.id === "gardens")!.pictures[
+      "gardens-rail"
+    ];
+    const { from, to } = cameraOf(panel);
+    const zoom = Math.min(from.zoom, to.zoom);
+    expect((wall.spot.height / 100) * (w / h) * zoom).toBeGreaterThan(WIDEST);
   });
 
   it("a thing that hangs, or is struck, comes to rest upright", () => {
@@ -155,13 +213,18 @@ describe("the story comic's painted scenery", () => {
     // A line named 2.5 den units wide, at this picture's scale.
     expect(pen(2.5)).toBeCloseTo(2.5 * 0.6 * UNIT);
     // No painter sets a line's width but through pen() (brush.ts ink()).
+    // gardens-build.ts rod() draws a thing with its own thickness, not an outline.
     for (const file of painters) {
       const source = readFileSync(PAINT_DIR + file, "utf8");
       const widths = [...source.matchAll(/lineWidth\s*=\s*([^;\n]+)/g)].map(
         (m) => m[1].trim(),
       );
       for (const w of widths)
-        expect(w.startsWith("pen("), `${file}: lineWidth = ${w}`).toBe(true);
+        expect(
+          w.startsWith("pen(") ||
+            (file === "gardens-build.ts" && w === "thick"),
+          `${file}: lineWidth = ${w}`,
+        ).toBe(true);
     }
   });
 
@@ -172,17 +235,21 @@ describe("the story comic's painted scenery", () => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
           // The painters (the comic's, and those that borrow them: the
-          // trails', the stickers', the Spire's far towers').
+          // trails', the stickers', the friends' portraits', the Spire's far
+          // towers').
           return path.endsWith("story/comic/scenery/paint") ||
             path.endsWith("story/world/trail/paint") ||
             path.endsWith("story/stickers/paint") ||
+            path.endsWith("story/friend-portraits") ||
             path.endsWith("results/stage/towers/paint")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's
         // painters are another folder of that name, plaza-painted.test.ts.)
         const text = /\.ts$/.test(e.name) ? readFileSync(path, "utf8") : "";
-        return /(from|import\()\s*["'][^"']*scenery\/paint\//.test(text) ||
+        return /(from|import\()\s*["'][^"']*(scenery\/paint|friend-portraits)\//.test(
+          text,
+        ) ||
           (path.includes("story/comic/scenery/") &&
             /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]
@@ -216,4 +283,39 @@ describe("the garden's lanterns across the water", () => {
       ).toBe(true);
     }
   });
+});
+
+// A recap's lines lie over the sky (owner, 25 Dec), and half a moon stood at
+// the edge of chapter 3's "Previously" on a wide phone.
+describe("a night without its moon", () => {
+  /** Where shallows-night.ts paints it, and how far it reaches round that. */
+  const MOON = { x: 0.335 * FRAME.w, reach: 60 };
+  /** A little past the widest panel (vale-frame.ts, SAFE). */
+  const WIDEST = 3.3 * FRAME.h;
+
+  it("has it out of the shot on the widest panel, and sky to every edge", () => {
+    const [sky] = BACKDROPS["shallows-idol-top-moonless"].layers.far!;
+    expect(sky!.picture).toBe("shallows-night");
+    const { x, y, w, h } = sky!.box!;
+    const scale = w / FRAME.w;
+    expect(x + (MOON.x + MOON.reach) * scale).toBeLessThan(
+      (FRAME.w - WIDEST) / 2,
+    );
+    expect(Math.max(x, y)).toBeLessThanOrEqual(0);
+    expect(x + w).toBeGreaterThanOrEqual(FRAME.w);
+    expect(y + h).toBeGreaterThanOrEqual(FRAME.h);
+  });
+});
+
+// Chapter 1's teaser card kept the axolotl after its king became a crab: its
+// painter drew a design of its own choosing.
+describe("a shape of the Keeper to come", () => {
+  const shapes = placeIds().filter((id: string) => id.endsWith("-shape"));
+
+  it.each(shapes)("%s is drawn from the design the game uses", (id) => {
+    const painter = readFileSync(`${SCENERY_DIR}paint/${id}.ts`, "utf8");
+    expect(painter).toMatch(/drawKeeper\(/);
+    expect(painter).not.toMatch(/boss-redesign\/|\/boss-[a-z]+"/);
+  });
+  it("there are some to check", () => expect(shapes).not.toEqual([]));
 });

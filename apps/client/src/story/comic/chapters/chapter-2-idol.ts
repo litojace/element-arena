@@ -4,7 +4,7 @@ import type { ComicActor, PictureProp } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 import { fallingSplash } from "./chapter-2-splash";
 
-/** On its idol's steps, the idol's frills behind its own. */
+/** On its idol's steps, the idol's castle behind its own. */
 const TIDELOTL_AT = { x: 55, bottom: 15, height: 49 } as const;
 
 /** The three of you at the foot of the frame, backs to us, Tidefin first. */
@@ -13,19 +13,19 @@ const TINY: ComicActor[] = [
     who: "glacelle",
     pose: "idle",
     facing: "up",
-    spot: { x: 12, bottom: ROW.throne, height: 25 },
+    spot: { x: 9, bottom: ROW.throne, height: 31 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "up",
-    spot: { x: 22, bottom: ROW.throne, height: 24 },
+    spot: { x: 20, bottom: ROW.throne, height: 30 },
   },
   {
     who: "tidefin",
     pose: "idle",
     facing: "up",
-    spot: { x: 32, bottom: ROW.throne, height: 26 },
+    spot: { x: 34, bottom: ROW.throne, height: 32 },
   },
 ];
 
@@ -97,10 +97,10 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             who: "tidelotl",
             pose: "idle",
             facing: "down",
+            moods: [{ at: 1900, mood: "determined" }],
             light: 1,
             comes: { at: 1050, ms: 200 },
             holds: [{ at: 2100, pose: "victory" }],
-            moods: [{ at: 1900, mood: "happy" }],
             spot: TIDELOTL_AT,
           },
           ...TINY,
@@ -155,7 +155,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             // It stops, arms still up, and leans down to squint.
             ...SQUINTING,
             pose: "victory",
-            mood: "happy",
+            mood: "determined",
             moods: [{ at: 300, mood: "focus" }],
             beats: [{ at: 400, pose: "blink" }],
             holds: [{ at: 1100, pose: "idle" }],
@@ -197,9 +197,9 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           {
             who: "tidefin",
             line: "story.ch2.opening.notRelated",
-            left: 12,
-            right: 52,
-            top: 34,
+            left: 6,
+            right: 60,
+            top: 28,
             at: 300,
           },
         ],
@@ -230,8 +230,12 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             who: "tidelotl",
             pose: "idle",
             facing: "down",
-            light: 1,
             mood: "focus",
+            moods: [
+              { at: 700, mood: "surprised" },
+              { at: 2800, mood: "determined" },
+            ],
+            light: 1,
             holds: [{ at: 2800, pose: "victory" }],
             spot: TIDELOTL_AT,
           },
@@ -249,9 +253,9 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           {
             who: "tidelotl",
             line: "story.ch2.idol.myWaves",
-            left: 40,
-            right: 4,
-            top: 6,
+            left: 34,
+            right: 18,
+            top: 4,
             at: 3000,
           },
         ],

@@ -13,11 +13,15 @@ import {
   HY,
   LAND_FOOT,
   LIGHT,
+  SPARE,
   VIEW,
   nearScale,
   viewFit,
+  waterRow,
 } from "./scene-frame";
 import { glow, type Scene } from "./scene";
+import { swell } from "../../water/swell";
+import { waterClock } from "../../water/water-marks";
 
 /** A lily: its place in shares of the screen, its size, which one. */
 export const LILIES = [
@@ -38,9 +42,6 @@ const REEDS = [
   { side: 1, in: 0.15, k: 0.66, flip: false },
 ] as const;
 
-/** How far past the screen's edges the scene reaches (CSS px), so the sway
- * and the jolts of a thrash never show an edge. */
-const SPARE = 4;
 /** The steps night comes on in: small enough not to be seen as steps. */
 const HOURS = 16;
 
@@ -124,15 +125,6 @@ export function createBackdrop() {
     both(
       night,
       (t) => {
-        for (const [lx, ly, ls, id] of LILIES)
-          piece(
-            g,
-            id,
-            t,
-            lx * w,
-            ly * h + (PIECES[id].h / 2) * ls * nk,
-            ls * nk,
-          );
         piece(g, "jetty", t, w * 0.775, h + 26 * nk, nk);
         const st = PIECES.stones.w * nk;
         // Heaped to the right as painted; turned over for the left corner.
@@ -217,8 +209,57 @@ export function createBackdrop() {
       );
       g.globalAlpha = a;
       if (!still) return;
-      g.drawImage(still, -SPARE, -SPARE, ...size(still));
-      if (!low) shimmer(g, still, s);
+      // Down to where the moving water lies (fight-water.ts).
+      const wide = still.width,
+        tall = waterRow(s);
+      g.imageSmoothingEnabled = false; // whole pixels: a plain copy
+      g.drawImage(
+        still,
+        0,
+        0,
+        wide,
+        tall,
+        -SPARE,
+        -SPARE,
+        wide / ratio,
+        tall / ratio,
+      );
+      g.imageSmoothingEnabled = true;
+    },
+    /** The still picture's water, from its pixel row `top` down, stirring
+     * (still on Low). Laid pixel on pixel: `q` is scaled to
+     * the screen's. */
+    water(q: CanvasRenderingContext2D, s: Scene, top: number) {
+      if (!still) return;
+      q.save();
+      q.scale(1 / s.ratio, 1 / s.ratio);
+      q.translate(0, -top);
+      q.imageSmoothingEnabled = false;
+      if (s.low) q.drawImage(still, 0, 0);
+      else refract(q, still, s);
+      q.restore();
+    },
+    /** The lily pads, riding the swell (still on Low). */
+    lilies(g: CanvasRenderingContext2D, s: Scene) {
+      const { w, h, time, night, low, calm } = s,
+        nk = nearScale(w, h);
+      for (const [lx, ly, ls, id] of LILIES) {
+        const x = lx * w,
+          y = ly * h,
+          t = waterClock(time, calm),
+          up = low ? 0 : swell(x, y * 3, t),
+          tip = low ? 0 : swell(x + 40, y * 3, t) - up;
+        g.save();
+        g.translate(x, y - up * 2.6 * ls * (calm ? 0.4 : 1));
+        g.rotate(tip * 0.012);
+        both(
+          night,
+          (hour) =>
+            piece(g, id, hour, 0, (PIECES[id].h / 2) * ls * nk, ls * nk),
+          g,
+        );
+        g.restore();
+      }
     },
     /** The cattails at your feet, bending in the breeze (still on Low). */
     reeds(g: CanvasRenderingContext2D, s: Scene) {
@@ -288,45 +329,44 @@ function moon(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
   g.restore();
 }
 
+/** The still picture's row where the water starts to stir. */
+const waterTop = ({ w, h, ratio }: Pick<Scene, "w" | "h" | "ratio">) =>
+  Math.round((h * HORIZON + 21 * viewFit(w, h).k + SPARE) * ratio);
+
 /**
- * The far bank's reflection stirring: rows of the still water drawn again a
- * little to one side, wider apart and further aside the nearer they are.
+ * The still picture, what its water mirrors bent by the swell: rows are laid
+ * a little to one side, by the slope of the wave that lies there, the rest
+ * as it is. Rows and waves pack closer toward the far bank.
  */
-function shimmer(
-  g: CanvasRenderingContext2D,
+function refract(
+  q: CanvasRenderingContext2D,
   still: HTMLCanvasElement,
-  { w, h, time, ratio, calm }: Scene,
+  s: Scene,
 ) {
-  const hz = h * HORIZON + 7 * viewFit(w, h).k * 3,
-    deep = h * 0.3,
-    rows = 22,
-    much = calm ? 0.35 : 1;
+  const { h, time, ratio, calm } = s,
+    first = waterTop(s),
+    deep = h * 0.34 * ratio,
+    rows = 24,
+    t = waterClock(time, calm),
+    much = calm ? 0.4 : 1,
+    row = (a: number) => first + Math.round(deep * a ** 1.7),
+    copy = (top: number, end: number, off: number) => {
+      const w = still.width,
+        tall = end - top;
+      if (tall > 0) q.drawImage(still, 0, top, w, tall, off, top, w, tall);
+    };
+  copy(0, first, 0);
   for (let i = 0; i < rows; i++) {
     const a = i / rows,
-      b = (i + 1) / rows,
-      y0 = hz + deep * a * a,
-      y1 = hz + deep * b * b,
       // Nothing at either end of the stretch, so no seam shows.
-      ease = Math.sin(Math.PI * Math.min(1, a + 0.06)),
+      ease = Math.sin(Math.PI * Math.min(1, a * 0.92 + 0.08)),
+      far = 170 / (0.16 + a * 0.7),
       off =
-        (Math.sin(time * 1.5 + i * 1.1) + Math.sin(time * 0.83 - i * 0.7)) *
-        (0.5 + a * 1.9) *
+        (swell(0, far, t) + swell(90, far * 1.7, t)) *
+        (0.8 + a * 2.4) *
         ease *
         much;
-    // Whole rows of pixels, copied as they are.
-    const top = Math.round((y0 + SPARE) * ratio),
-      tall = Math.round((y1 + SPARE) * ratio) - top;
-    if (tall > 0)
-      g.drawImage(
-        still,
-        0,
-        top,
-        still.width,
-        tall,
-        off - SPARE,
-        top / ratio - SPARE,
-        still.width / ratio,
-        tall / ratio,
-      );
+    copy(row(a), row((i + 1) / rows), Math.round(off * ratio));
   }
+  copy(row(1), still.height, 0);
 }

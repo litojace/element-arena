@@ -12,7 +12,7 @@ import {
   spireStartState,
   spirePreview,
   spireMarkup,
-  spireUnlocked,
+  pastGate,
   spireZoneChoice,
 } from "../../apps/client/src/screens/spire-view";
 
@@ -74,22 +74,22 @@ describe("the Spire tile", () => {
     expect(html).toContain('aria-label="The Spire, floor 4, checkpoint 1"');
     expect(html).not.toMatch(/rh-spire-card is-locked/);
   });
-  it("is locked until a Cragmuff clear, and says so", () => {
+  it("is open without a Cragmuff clear, and says which floors are", () => {
     for (const d of [
-      data({ progress: progress(0), spire: climb({ clears: {} }) }),
+      data({
+        progress: progress(0),
+        spire: climb({ clears: {}, highestFloor: 0 }),
+      }),
       data({ progress: null, spire: null }),
     ]) {
       const html = hall(d);
-      expect(html).toMatch(/rh-spire-card is-locked/);
-      expect(html).toContain("Clear Cragmuff first");
-      expect(html).toContain(
-        'aria-label="The Spire, locked: clear Cragmuff first"',
-      );
-      expect(spireUnlocked(d)).toBe(false);
+      expect(html).not.toMatch(/rh-spire-card[^"]*is-locked/);
+      expect(html).toContain("Floors 1–4 are open to everyone");
+      expect(pastGate(d)).toBe(false);
     }
-    // The server's own count of clears opens it too.
+    // The server's own count of clears opens the rest too.
     expect(
-      spireUnlocked(
+      pastGate(
         data({ progress: null, spire: climb({ clears: { grumblecrag: 1 } }) }),
       ),
     ).toBe(true);
@@ -102,6 +102,20 @@ describe("the Spire tile", () => {
 describe("the Spire page", () => {
   const page = (tab: "climb" | "floors" | "blessings", d = data()) =>
     raidMarkup(raidView("grumblecrag", { mode: "spire", spireTab: tab }), d);
+  it("starts a climb without a Cragmuff clear, floor 5 and up waiting for it", () => {
+    const d = data({
+      progress: progress(0),
+      spire: climb({ clears: {}, highestFloor: 4, claimed: [1, 2, 3, 4] }),
+    });
+    const html = page("climb", d);
+    expect(html).toMatch(/data-raid-start="solo"(?![^>]*disabled)/);
+    expect(html).toContain("clear Cragmuff to open floor 5");
+    const floors = page("floors", d);
+    expect(floors).toMatch(/sp-floor is-done" data-spire-floor="4"/);
+    expect(floors).toMatch(
+      /sp-floor is-locked" data-spire-floor="5"[^>]*Clear Cragmuff first/,
+    );
+  });
   it("has Climb, Floors and Blessings tabs, and starts a climb", () => {
     const html = page("climb");
     expect(html).toContain('data-raid-mode="spire"');
@@ -205,7 +219,7 @@ describe("the Spire page", () => {
     // Zone 2's floors are locked until then, Tidelotl's Ascendant at the top.
     const floors = page("floors");
     expect(floors).toMatch(/sp-floor is-locked" data-spire-floor="11"/);
-    expect(floors).toContain("Ascendant Tidelotl");
+    expect(floors).toContain("Ascendant Crabalot");
     expect(floors).toContain("Breaker Wall");
     expect(floors).toContain("Tidecaller of the Spire");
   });
@@ -402,20 +416,10 @@ describe("the Spire page", () => {
       (page("blessings").match(/data-spire-blessing-info=/g) ?? []).length,
     ).toBe(10);
   });
-  it("can't start locked, from a room, or for someone who doesn't lead", () => {
+  it("can't start from a room, or for someone who doesn't lead", () => {
     const view = { play: "solo" as const, status: "" };
-    expect(
-      spireStartState(view, data({ progress: progress(0), spire: null })),
-    ).toMatchObject({
-      ok: false,
-      reason: "Clear Cragmuff once to open the Spire.",
-    });
     expect(spireStartState(view, data({ inRoom: true })).ok).toBe(false);
     expect(spireStartState(view, data({ leader: false })).ok).toBe(false);
-    const locked = page("climb", data({ progress: progress(0), spire: null }));
-    expect(locked).toMatch(
-      /data-raid-start="solo" disabled|disabled[^>]*data-raid-start/,
-    );
   });
 });
 

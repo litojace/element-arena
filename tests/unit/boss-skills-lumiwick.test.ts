@@ -12,6 +12,7 @@ import {
   wicksWarning,
 } from "../../apps/client/src/boss-skills/lumiwick/wicks";
 import { drawDive } from "../../apps/client/src/boss-skills/lumiwick/dive";
+import { drawMoment } from "../../apps/client/src/boss-skills/lumiwick/moments";
 import { galeWarning } from "../../apps/client/src/boss-skills/lumiwick/gale";
 import {
   drawRing,
@@ -669,4 +670,43 @@ describe("Bound Wicks", () => {
         scraps([0, 1], low) + 1,
       );
   });
+});
+
+// 28 Dec 2026: a new chapter opened a mound of paper under it; it is hot air now.
+describe("a new chapter's hot air", () => {
+  for (const low of [false, true])
+    it(`stands behind it and fades in and out${low ? ", on Low" : ""}`, () => {
+      const shown: number[] = [];
+      for (let age = 0.05; age < 2; age += 1 / 60) {
+        let behind = 0;
+        const { placed } = draw(
+            {},
+            (s) => {
+              behind = s.behindBoss();
+              drawMoment(s, {
+                kind: "chapter",
+                age,
+                landed: 10 - age,
+                x: 800,
+                y: 450,
+                seed: 3,
+              });
+            },
+            { low },
+          ),
+          air = placed.filter((p) => /^(updraft|streak)-/.test(p.frame));
+        for (const { depth } of air) expect(depth).toBeCloseTo(behind, 6);
+        shown.push(named(air, "updraft-")[0]?.alpha ?? 0);
+        if (age > 0.7 && age < 1.4)
+          expect(named(air, "streak-").length).toBeGreaterThan(low ? 2 : 8);
+      }
+      expect(Math.max(...shown)).toBeCloseTo(1);
+      expect(shown[0]).toBe(0);
+      expect(shown.at(-1)).toBe(0);
+      shown
+        .slice(1)
+        .forEach((show, i) =>
+          expect(Math.abs(show - shown[i])).toBeLessThan(0.15),
+        );
+    });
 });

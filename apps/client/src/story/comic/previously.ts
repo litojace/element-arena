@@ -6,6 +6,7 @@
  */
 import type { MessageKey } from "../../i18n";
 import type {
+  CameraShot,
   Comic,
   ComicActor,
   ComicPage,
@@ -17,6 +18,7 @@ import {
   alphaAt,
   cameraOf,
   finalFacing,
+  finalGaze,
   finalMood,
   finalPose,
   inHand,
@@ -24,6 +26,8 @@ import {
 } from "./comic-timing";
 
 export interface Recap {
+  /** The page's own id, in a comic that looks back more than once. */
+  id?: string;
   /** What happened and what is open, in the narrator's voice. */
   caption: MessageKey;
   /** More lines under it, two at most, each once the last is read. */
@@ -36,6 +40,10 @@ export interface Recap {
   written?: true;
   /** A picture of the panel that would hang under the caption: left out. */
   without?: string;
+  /** The same place with another sky, if its lines would lie on the moon. */
+  backdrop?: ComicPanel["backdrop"];
+  /** Where it looks, if its lines would lie on something where it ended. */
+  camera?: CameraShot;
 }
 
 const MS = 3000;
@@ -49,8 +57,18 @@ const LINE_MS = 1800;
  * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
-    actor;
+  const {
+    beats,
+    holds,
+    moods,
+    gazes,
+    walkIn,
+    rise,
+    tag,
+    crest,
+    bears,
+    ...rest
+  } = actor;
   const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
   const { x, up } = wayAt(actor, Infinity);
   const { spot } = actor;
@@ -59,6 +77,7 @@ function ended(actor: ComicActor): ComicActor {
     has: has && inHand(has) ? { ...has, from: undefined } : undefined,
     pose: finalPose(actor),
     mood: finalMood(actor),
+    gaze: finalGaze(actor),
     facing: finalFacing(actor),
     spot: { ...spot, x: spot.x + x, bottom: spot.bottom + up },
     asleep: asleep && true,
@@ -86,10 +105,11 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
 function memoryOf(
   panel: ComicPanel,
-  { written, without }: Pick<Recap, "written" | "without">,
+  recap: Pick<Recap, "written" | "without" | "backdrop" | "camera">,
 ): ComicPanel {
-  const { backdrop, element } = panel;
-  const { to } = cameraOf(panel);
+  const { written, without, backdrop = panel.backdrop } = recap;
+  const { element } = panel;
+  const to = recap.camera ?? cameraOf(panel).to;
   return {
     backdrop,
     element,
@@ -126,7 +146,7 @@ export function previously(
       `previously: ${comic.id}'s page "${page}" has no picture "${without}" to leave out`,
     );
   return {
-    id: "previously",
+    id: recap.id ?? "previously",
     panels: [
       {
         ...memoryOf(panel, recap),

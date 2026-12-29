@@ -4,6 +4,7 @@
  * head and body set by the sticker instead of by an attack. Only the painting
  * script runs this (scripts/sticker-paint/): the game ships the pictures.
  */
+import { isStoryFace } from "../../../boss-redesign/cragmuff/story-face";
 import { canvas2d } from "../../../app/canvas2d";
 import {
   cragmuffPlacements,
@@ -24,11 +25,7 @@ import {
 } from "../../../boss-prismell";
 import { BOSSES_2_0 } from "../../../boss-redesign/in-use";
 import type { PieceSpec } from "../../../boss-redesign/kit/atlas";
-import {
-  snoozakuPlacements,
-  snoozakuPose,
-  type SnoozakuPose,
-} from "../../../boss-snoozaku";
+import type { SnoozakuPose } from "../../../boss-snoozaku";
 import {
   tidelotlPlacements,
   tidelotlPose,
@@ -114,8 +111,16 @@ const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
   pieces: twins.pieces,
 });
 
+const SNOOZAKU_CALM = {
+  ...CALM,
+  time: 0,
+  nightmareAge: 99,
+  stride: 0,
+  speed: 0,
+};
+
 /** From straight in front none of Cragmuff's horns is behind his head: the fight finds no piece there either. */
-const NO_HORN = /^hornsB_0_/;
+const NO_HORN = /^hornsB_0(_|$)/;
 
 const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   grumblecrag: {
@@ -149,8 +154,9 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
       );
       return [...images, ...glows].filter(({ piece }) => !NO_HORN.test(piece));
     },
-    // As a comic draws him, not the raid's soft page.
-    pieces: () => grumblecrag.pieces("story"),
+    // As a comic draws him, not the raid's soft page, with the raid's faces.
+    pieces: () =>
+      grumblecrag.pieces("story").filter(({ name }) => !isStoryFace(name)),
   },
   tidewyrm: {
     // On the sand, not in the water: no waterline cuts it.
@@ -162,10 +168,11 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
         rise: 1,
         deathSink: 0,
       };
-      const rest = tidelotlPose(cue);
-      tidewyrm.build.temper?.settle(rest, cue);
+      // Its claws go where the pose says, not only its face.
+      const posed = { ...tidelotlPose(cue), ...pose };
+      tidewyrm.build.temper?.settle(posed, cue);
       return tidelotlPlacements(
-        { ...rest, ...pose },
+        { ...posed, ...pose },
         facing,
         1,
         false,
@@ -191,17 +198,11 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   },
   somnara: {
     place(pose, facing) {
-      const cue = { ...CALM, time: 0, nightmareAge: 99, stride: 0, speed: 0 };
-      const rest = snoozakuPose(cue);
-      somnara.build.temper?.settle(rest, cue);
-      const { images, glows } = snoozakuPlacements(
-        { ...rest, ...pose },
-        facing,
-        1,
-        0,
-        true,
-        somnara.build,
-      );
+      if (!somnara.stand)
+        throw Error(
+          `the raid's Snoozaku (${somnara.name}) has no body of its own`,
+        );
+      const { images, glows } = somnara.stand(SNOOZAKU_CALM, facing, pose);
       return [...images, ...glows];
     },
     pieces: somnara.pieces,
@@ -260,12 +261,33 @@ export const piecesOf = (keeper: KeeperWithFigure) => KEEPERS[keeper].pieces();
 /** Its pieces this much finer than the fight's: a sticker is drawn closer. */
 const SHARPER = 2;
 type Atlas = ReturnType<typeof paintFiner>;
-const painted = new Map<KeeperWithFigure, Atlas>();
-/** A Keeper's pieces, painted when first asked for. */
-function atlasOf(keeper: KeeperWithFigure) {
-  let atlas = painted.get(keeper);
+const painted = new Map<string, Atlas>();
+/** Page pixels the atlas leaves free round a piece (kit/atlas.ts, PAD). */
+const MARGIN = 8;
+/**
+ * A piece with as much room round it, in its own units, as the fight's page
+ * gives it: soft edges may reach past its box, and finer pixels cover less.
+ */
+function roomy(piece: PieceSpec): PieceSpec {
+  const more = (MARGIN - MARGIN / SHARPER) / piece.q,
+    [left, top, right, bottom] = piece.box;
+  return {
+    ...piece,
+    box: [left - more, top - more, right + more, bottom + more],
+  };
+}
+/** What a pose shows of a Keeper: a modeled one's every mood takes too long to paint. */
+export function piecesShown(keeper: KeeperWithFigure, placed: PlacedPiece[]) {
+  const shown = new Set(placed.map(({ piece }) => piece));
+  return piecesOf(keeper).filter(({ name }) => shown.has(name));
+}
+/** Those pieces, painted when first asked for. */
+function atlasOf(keeper: KeeperWithFigure, placed: PlacedPiece[]) {
+  const pieces = piecesShown(keeper, placed),
+    key = [keeper, ...pieces.map(({ name }) => name)].join();
+  let atlas = painted.get(key);
   if (!atlas)
-    painted.set(keeper, (atlas = paintFiner(piecesOf(keeper), SHARPER)));
+    painted.set(key, (atlas = paintFiner(pieces.map(roomy), SHARPER)));
   return atlas;
 }
 
@@ -292,7 +314,7 @@ export function drawKeeper(
   const pieces = keeperPieces(order).filter(
     ({ piece }) => !without?.test(piece),
   );
-  drawPieces(c, atlasOf(order.id), pieces, { x, y, scale });
+  drawPieces(c, atlasOf(order.id, pieces), pieces, { x, y, scale });
   ctx.save();
   ctx.resetTransform();
   ctx.drawImage(figure, 0, 0);

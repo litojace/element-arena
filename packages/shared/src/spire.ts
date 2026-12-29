@@ -24,6 +24,9 @@
 import type { CharacterId } from "./index.js";
 import type { RaidAttack } from "./raid.js";
 import type { RaidBossId } from "./raid-roster.js";
+import { spireGateCeiling } from "./spire-gate.js";
+import type { SpireSecondTry } from "./spire-second-try.js";
+import type { SpireSetState } from "./spire-floor-set.js";
 
 /** Season 0 for now (a reset would bump it). */
 export const SPIRE_SEASON = 0;
@@ -141,7 +144,7 @@ export const SPIRE_ZONES: Record<number, SpireZone> = {
     bossLead:
       "Snoozaku, evolved. Its raid's rules still hold (the Dreamer calls the runes, step the pads in order, jump the lullaby rings, wake whoever falls asleep), pushed further: two Dreamers who each see half the runes, a Dream Tide only the Seer can read (they call the one awake pad), combos and fewer openings.",
     bossReads:
-      "Stars land where you usually dodge, standing still to attack draws stars, a Trunk Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
+      "Stars land where you usually dodge, standing still to attack draws stars, a Nightcap Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
     // Psychic (Mystowl, Astrabun: their Mind Maze and Moon Hop are
     // Snoozaku's own counters in its raid) and their kin of the mind,
     // Auralynx, the aura-reading lynx.
@@ -2012,7 +2015,7 @@ export interface SpireProgress {
   attempts: number;
   /** Floors whose first-clear reward is claimed. */
   claimed: number[];
-  /** Raid clears that open the Spire (Cragmuff) and its boss floors. */
+  /** Raid clears that open the floors above the gate (Cragmuff) and the boss floors. */
   clears?: Partial<Record<RaidBossId, number>>;
 }
 /** What the server reads for each climber before a climb starts. */
@@ -2023,8 +2026,8 @@ export interface SpireMember {
   clears: Partial<Record<RaidBossId, number>>;
 }
 /**
- * Where a party may climb. The Spire opens with a Cragmuff clear; each boss
- * floor needs every member to have cleared that boss's raid once (the
+ * Where a party may climb. The first floors are open to everyone, those above
+ * need a Cragmuff clear from every member (spire-gate.ts); each boss floor needs every member to have cleared that boss's raid once (the
  * ceiling stops below the first boss floor someone hasn't unlocked), and
  * nothing is open above SPIRE_BUILT_TOP.
  *
@@ -2063,14 +2066,15 @@ export function spireStartFrom(
       reason: "That part of the Spire isn't open yet.",
     };
   if (!members.length) return { ok: true, startFloor: from, ceiling: top };
-  if (members.some((m) => !(m.clears.grumblecrag ?? 0)))
+  const gate = spireGateCeiling(members);
+  if (gate < from)
     return {
       ok: false,
       startFloor: 1,
       ceiling: 0,
-      reason: "Every climber must clear Cragmuff once to enter the Spire.",
+      reason: "Every climber must clear Cragmuff once to climb this high.",
     };
-  let ceiling = top;
+  let ceiling = Math.min(top, gate);
   for (const z of Object.values(SPIRE_ZONES).sort((a, b) => a.id - b.id)) {
     // A zone's room only climbs its own boss floor: the bosses of the
     // zones below it never close it (the checkpoint already says they fell).
@@ -2147,6 +2151,8 @@ export interface SpireFloorResult {
     floor: number;
     coins: number;
     titles: string[];
+    /** The Spire's own prizes it gave (spire-items.ts); none from a database before them. */
+    items?: string[];
   }[];
 }
 
@@ -2161,6 +2167,8 @@ export interface SpireState {
   startFloor: number;
   ceiling: number;
   kind: SpireFloorKind;
+  /** A story stage played on the bare floor: no cover (spire-court.ts). */
+  open?: boolean;
   /** Current wave (1-based) and how many this floor has. */
   wave: number;
   waves: number;
@@ -2189,6 +2197,11 @@ export interface SpireState {
    */
   checkpoint?: number;
   /**
+   * The share of its health (0 to 1) the zone's boss still had when it ended
+   * the climb. Not there: the climb goes on, was won, or ended elsewhere.
+   */
+  bossLeft?: number;
+  /**
    * A climb that starts at the checkpoint past the elite picks the
    * blessings of the floors it skipped first (spireCatchUpPicks): `of`
    * cards in all, `round` the one on offer (0 before the first).
@@ -2196,6 +2209,13 @@ export interface SpireState {
   catchUp?: { round: number; of: number };
   /** Server time the floor's last Echo fell (the stairs open). */
   clearedAt?: number;
+  /**
+   * The climb's one second try (spire-second-try.ts). Not there: this room
+   * has none (a story stage, an older server).
+   */
+  secondTry?: SpireSecondTry;
+  /** The floor set this room plays (spire-floor-set.ts). Not there: a climb. */
+  set?: SpireSetState;
   /** Seconds the floor may last. */
   limit: number;
   /** The elite captain's fighter id (elite floors). */
@@ -2207,7 +2227,13 @@ export interface SpireState {
     floor: number;
     status: "saving" | "saved" | "unavailable";
     /** First-clear rewards it earned, by fighter id (only new ones). */
-    claims?: { playerId: string; coins: number; titles: string[] }[];
+    claims?: {
+      playerId: string;
+      coins: number;
+      titles: string[];
+      /** Prizes only the Spire gives. Apps before 2.0 don't read it. */
+      items?: string[];
+    }[];
   }[];
   /** Why the climb could not start (a member without a Cragmuff clear…). */
   problem?: string;

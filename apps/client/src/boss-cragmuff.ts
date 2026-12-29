@@ -295,7 +295,7 @@ export function cragmuffPose(c: CragmuffCue): CragmuffPose {
   }
   if (showsHurt(c, P.expr) && !c.dead) {
     P.expr = "hurt";
-    P.mouth = "roar";
+    P.mouth = "grit";
   }
   // defeat: it sits down heavily, the head droops and the crystals go dark
   if (c.dead) {
@@ -473,10 +473,15 @@ export function cragmuffPlacements(
   }
   // the loose pieces trail behind the pose, each on its own joint
   const sway = reduced ? 0 : Math.sin(clock * 2.1 + 1.1);
-  const hang = (on: "head" | "body", under: boolean, from: M) =>
+  const hang = (
+    on: "head" | "body",
+    layer: "behind" | "amid" | "over",
+    from: M,
+  ) =>
     build.joints.flatMap((j) => {
-      const piece = j.piece(v, phase);
-      if (!piece || j.on !== on || j.behind[v] !== under) return [];
+      const piece = j.piece(v, phase),
+        lies = j.behind[v] ? "behind" : j.amid?.[v] ? "amid" : "over";
+      if (!piece || j.on !== on || lies !== layer) return [];
       const turn =
         j.sway * sway - j.give * (on === "head" ? P.head : P.brot + ang) * ps;
       const at = (rearOn && j.atRear ? j.atRear : j.at)[v];
@@ -485,7 +490,7 @@ export function cragmuffPlacements(
     });
   // crystals lose their light in defeat: off a dark piece, if there is one
   const crystals = (
-    key: "over" | "crest",
+    key: "over" | "overR" | "crest" | "crown",
     which: string,
     m: M,
     fainter: number,
@@ -497,7 +502,7 @@ export function cragmuffPlacements(
     const dark = place(`${key}d`, `${key}d_${which}`, m);
     return P.dim > 0.99 ? [dark] : [dark, place(key, lit, m, 1 - P.dim)];
   };
-  out.push(...hang("body", true, body));
+  out.push(...hang("body", "behind", body));
   out.push(place("body", rearOn ? `bodyR_${v}` : `body_${v}`, body));
   // Its core goes out with its horns, where the body has it painted on.
   if (build.darkens && phase === 3 && v <= 2 && !rearOn && P.dim > 0.01)
@@ -505,31 +510,36 @@ export function cragmuffPlacements(
   if (rearOn)
     for (const k of ["BL", "BR"] as const)
       stands(k, ap(body, A[k].x, A[k].y + legLength));
+  const turned = P.turned ?? 1;
   if (phase >= 2 || ascendant) {
-    // cracks and crystals in one picture; rearing, it rides up with the chest
-    // (Ascendant: magma veins from chapter 1)
-    const m = rearOn
-      ? mul(
-          body,
-          mul(
-            T(hind.x, hind.y),
-            mul(R(-rearAngle * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
-          ),
-        )
-      : body;
-    const turned = P.turned ?? 1,
-      before = phase - 1;
+    // cracks and crystals in one picture; rearing, it rides up with the chest,
+    // or has a picture of its own (Ascendant: magma veins from chapter 1)
+    const own = rearOn && !!build.crowned,
+      over = own ? "overR" : "over";
+    const m =
+      rearOn && !own
+        ? mul(
+            body,
+            mul(
+              T(hind.x, hind.y),
+              mul(R(-rearAngle * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
+            ),
+          )
+        : body;
+    const before = phase - 1;
     // A chapter's look comes in over the last one's.
     if (turned < 0.99 && (before >= 2 || (ascendant && before >= 1)))
-      out.push(place("over0", `over_${v}_${before}`, m));
+      out.push(place("over0", `${over}_${v}_${before}`, m));
     out.push(
-      ...crystals("over", `${v}_${phase}`, m, 0.5, phase === 3).map((p) => ({
-        ...p,
-        alpha: p.alpha * turned,
-      })),
+      ...crystals(over, `${v}_${phase}`, m, 0.5, phase === 3 && !own).map(
+        (p) => ({
+          ...p,
+          alpha: p.alpha * turned,
+        }),
+      ),
     );
   }
-  out.push(...hang("body", false, body));
+  out.push(...hang("body", "over", body));
   if (P.rocks > 0.02)
     for (const [i, r] of build.lodged[v].entries())
       if (r.c > 0.1)
@@ -579,11 +589,20 @@ export function cragmuffPlacements(
   );
   const headItems: Placement[] = [];
   const horns = (part: "B" | "F") => {
+    const which = `${v}_${phase}`;
     if (P.dim < 0.99)
-      headItems.push(place("horns" + part, `horns${part}_${v}_${phase}`, head));
+      headItems.push(place("horns" + part, `horns${part}_${which}`, head));
     if (P.dim > 0.01)
       headItems.push(
-        place("horns" + part + "d", `horns${part}d_${v}_${phase}`, head, P.dim),
+        place("horns" + part + "d", `horns${part}d_${which}`, head, P.dim),
+      );
+  };
+  const crown = () => {
+    headItems.push(...crystals("crown", `${v}_${phase}`, head, 0, phase === 3));
+    // What breaks off it goes as the new chapter's look comes in.
+    if (phase > 1 && turned < 0.99)
+      headItems.push(
+        place("crown0", `crown_${v}_${phase - 1}`, head, 1 - turned),
       );
   };
   // head down to charge, turned views: the face is drawn over the horn (an anime cheat) so the glare reads
@@ -594,13 +613,16 @@ export function cragmuffPlacements(
     headItems.push(place("mouth", `mouth_${v}_${P.mouth}`, head));
   };
   horns("B");
-  headItems.push(...hang("head", true, head));
+  headItems.push(...hang("head", "behind", head));
   headItems.push(place("head", `head_${v}`, head));
+  if (build.crowned) crown();
+  headItems.push(...hang("head", "amid", head));
   if (!faceOver) face();
   horns("F");
   // Ascendant: the crest of crystals on its crown (dims with the horns)
-  if (ascendant) headItems.push(...crystals("crest", `${v}`, head, 0.6, true));
-  headItems.push(...hang("head", false, head));
+  if (ascendant && !build.crowned)
+    headItems.push(...crystals("crest", `${v}`, head, 0.6, true));
+  headItems.push(...hang("head", "over", head));
   if (faceOver) face();
   // from behind the head is behind the body
   if (v >= 3) out.unshift(...headItems);
@@ -661,7 +683,7 @@ export function cragmuffPlacements(
     for (const r of build.temper.risers(v, phase, look)) {
       const now = risen(r, clock);
       if (!now || (r.glow && rearOn)) continue;
-      const at = ap(r.on === "head" ? head : body, r.from.x, r.from.y),
+      const at = ap(body, r.from.x, r.from.y),
         blow = 1 + 0.6 * (P.surge ?? 0),
         size = now.size * blow;
       (r.glow ? glows : out).push({

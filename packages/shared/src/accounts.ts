@@ -603,6 +603,8 @@ export const friendSchema = z.object({
   look: publicLookSchema.optional(),
   championLooks: z.record(z.string(), championLookSchema).optional(),
   raidClears: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  /** Their highest Spire floor (2.0); 0 or none before a first floor. */
+  spireFloor: z.number().int().nonnegative().optional(),
   /** Verified equipped portrait frame, when appearance is available. */
   frame: z.string().max(80).nullable().optional(),
   /** Their avatar (avatars.ts: a library id or "photo:<id>"); null: the default. */

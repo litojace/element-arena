@@ -127,6 +127,19 @@ export const SCENES: Record<string, Scene> = {
       { at: 7.8, health: 0 },
     ],
   },
+  "cragmuff-crown": {
+    ...CRAGMUFF,
+    words:
+      "A walk and a charge in chapter 1, a slam in chapter 2, then chapter 3",
+    seconds: 10,
+    health: 0.8,
+    beats: [
+      { at: 1.2, attack: "charge" },
+      { at: 4.6, health: 0.55 },
+      { at: 5.8, attack: "slam" },
+      { at: 8, health: 0.3 },
+    ],
+  },
   "cragmuff-anger": { ...CRAGMUFF, ...ANGER, ...OPEN_FLOOR },
   "inkpurr-ink-1": inkRuns("first", 0.9),
   "inkpurr-ink-2": inkRuns("second", 0.55),
@@ -191,6 +204,21 @@ export const SCENES: Record<string, Scene> = {
       { at: 9.4, attack: "split" },
     ],
   },
+  "inkpurr-fight": {
+    ...INKPURR,
+    words: "He walks, puts out a lantern, curses, is angry, and is found out",
+    seconds: 10,
+    health: 0.6,
+    copies: [],
+    drifts: { to: [860, 430], leaves: 0.1, returns: 99 },
+    watches: true,
+    beats: [
+      { at: 1.4, attack: "snuff" },
+      { at: 3.9, attack: "curse" },
+      { at: 6, health: 0.3 },
+      { at: 8, exposed: 3 },
+    ],
+  },
   "inkpurr-last-chapter": {
     ...INKPURR,
     words: "The last chapter: a curse, a pulse, and his defeat",
@@ -213,6 +241,24 @@ export const SCENES: Record<string, Scene> = {
       { at: 3.4, attack: "bubbles" },
       { at: 6, attack: "slam" },
       { at: 8.6, attack: "dive" },
+      { at: 10.1, walks: [1010, 490] },
+    ],
+  },
+  "tidelotl-stranded": {
+    ...TIDELOTL,
+    words:
+      "Its dive is led onto an island: the bubble bursts, the castle dries",
+    seconds: 8.5,
+    health: 1,
+    // The one it follows waits on the lower left island, and steps off as the
+    // splash locks.
+    raiders: [
+      [740, 590],
+      [470, 645],
+    ],
+    beats: [
+      { at: 1.5, attack: "dive" },
+      { at: 2.95, walks: [600, 790] },
     ],
   },
   "tidelotl-last-chapter": {
@@ -229,7 +275,7 @@ export const SCENES: Record<string, Scene> = {
   "snoozaku-anger": { ...SNOOZAKU, ...ANGER, awake: true, ...FACE_TO_FACE },
   "snoozaku-attacks": {
     ...SNOOZAKU,
-    words: "A lullaby, a trunk slam, dream bubbles, falling stars",
+    words: "A lullaby, a nightcap slam, dream bubbles, falling stars",
     seconds: 12.5,
     health: 1,
     awake: true,
@@ -238,6 +284,31 @@ export const SCENES: Record<string, Scene> = {
       { at: 3.6, attack: "tail-splash" },
       { at: 6.4, attack: "dream-bubbles" },
       { at: 9.4, attack: "falling-stars" },
+    ],
+  },
+  "snoozaku-slams": {
+    ...SNOOZAKU,
+    words: "The nightcap slam to its left, then away from us",
+    seconds: 6,
+    health: 0.6,
+    awake: true,
+    raiders: [
+      [560, 560],
+      [900, 330],
+    ],
+    beats: [
+      { at: 0.4, attack: "tail-splash", raider: 0 },
+      { at: 3.4, attack: "tail-splash", raider: 1 },
+    ],
+  },
+  "snoozaku-nightmare": {
+    ...SNOOZAKU,
+    words: "A dream, stepped wrong: the nightmare out of its net",
+    seconds: 6.5,
+    health: 0.6,
+    beats: [
+      { at: 0.4, attack: "dream-sequence" },
+      { at: 4, attack: "nightmare" },
     ],
   },
   "snoozaku-last-chapter": {
@@ -274,6 +345,19 @@ export const SCENES: Record<string, Scene> = {
       { at: 0.4, attack: "glare" },
       { at: 3.6, attack: "fan-display" },
       { at: 7, health: 0 },
+    ],
+  },
+  "lumiwick-balloon": {
+    ...LUMIWICK,
+    ...FACE_TO_FACE,
+    words:
+      "It toasts its marshmallow, rains embers, throws a ring, then loses its temper",
+    seconds: 13,
+    health: 1,
+    beats: [
+      { at: 5, attack: "ember-rain" },
+      { at: 7.6, attack: "flame-ring" },
+      { at: 10.2, health: 0.3 },
     ],
   },
   "lumiwick-anger": {
@@ -328,6 +412,65 @@ export const SCENES: Record<string, Scene> = {
       { at: 9, attack: "static-field" },
       { at: 12, attack: "twin-rush" },
     ],
+  },
+  "twins-together": {
+    ...TWINS,
+    words: "What the two do at once: a mirrored charge, a short circuit",
+    seconds: 16,
+    variant: "ascendant",
+    health: 0.3,
+    beats: [
+      { at: 0.4, attack: "mirror-charge" },
+      { at: 8, attack: "short-circuit" },
+    ],
+  },
+  "twins-link-near": {
+    ...TWINS,
+    from: [765, 510],
+    partner: [895, 510],
+    words: "Close together: they hold on by their crooks, then are caught out",
+    seconds: 8,
+    health: 1,
+    beats: [
+      { at: 0.4, attack: "link-beam" },
+      { at: 5, opens: 1.6 },
+    ],
+  },
+  "twins-link-far": {
+    ...TWINS,
+    from: [650, 510],
+    partner: [990, 510],
+    words: "Far apart: the rope from crook to crook",
+    seconds: 5,
+    health: 1,
+    beats: [{ at: 0.4, attack: "link-beam" }],
+  },
+  "twins-link-bent": {
+    ...TWINS,
+    from: [650, 510],
+    partner: [990, 510],
+    words: "Far apart, the rope bent round a post",
+    seconds: 5,
+    health: 0.6,
+    beats: [{ at: 0.4, attack: "link-beam" }],
+  },
+  "twins-fight": {
+    ...TWINS,
+    words: "Link Beam, the last chapter begins, one falls and gets up",
+    seconds: 10,
+    health: 0.6,
+    beats: [
+      { at: 0.2, attack: "link-beam" },
+      { at: 4, health: 0.3 },
+      { at: 7.2, falls: 1.4 },
+    ],
+  },
+  "twins-defeat": {
+    ...TWINS,
+    words: "Beaten: what the two of them do then",
+    seconds: 3.4,
+    health: 0.3,
+    beats: [{ at: 0.5, health: 0 }],
   },
   "twins-last-chapter": {
     ...TWINS,

@@ -1,6 +1,9 @@
+import { SPIRE_ITEMS } from "./spire-items.js";
 import {
   COLLECTION_FRAMES,
   CUP_FRAME,
+  FINALE_AURA,
+  FINALE_ENTRANCE,
   FOUNDER_ITEMS,
   JOURNEY_ITEM_BY_ID,
   PARTY_ITEMS,
@@ -101,13 +104,18 @@ export function knownTier(id: string, stars = 0): CosmeticTier | undefined {
   // its shop rows are (migration 20261215120000); bought, so never Mythical.
   if (FOUNDER_ITEMS.some((i) => i.id === id)) return "legendary";
   // Story mode's prizes (journey.ts, STORY_ITEMS): a chapter's frame for
-  // half its stars, chapter 1's entrance for every star.
+  // half its stars, chapter 1's entrance for every star, the finale's two for the
+  // whole story.
   if (Object.values(STORY_FRAMES).some((f) => f.id === id)) return "epic";
   // A chapter's comic stickers come in its first chest.
   if (stickerPack(id)) return "rare";
   if (id === STORY_ENTRANCE.id) return "legendary";
   // Won with friends (journey.ts, PARTY_ITEMS).
   if (PARTY_ITEMS.some((i) => i.id === id)) return "epic";
+  // The Spire's prizes, as their own table says.
+  const climbed = SPIRE_ITEMS.find((i) => i.id === id);
+  if (climbed) return SHOP_TIER[climbed.rarity];
+  if (id === FINALE_AURA.id || id === FINALE_ENTRANCE.id) return "mythic";
   // Collection frames take their set's rarity: Void Knights are Mythical.
   const setFrame = COLLECTION_FRAMES.find((f) => f.id === id);
   if (setFrame) return setFrame.collection === "void" ? "mythic" : "epic";

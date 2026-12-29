@@ -13,6 +13,7 @@ import {
 import { seenPoint, type PartViews } from "./part-point";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import { turnAbout, type Point } from "./turn-about";
 import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -60,6 +61,7 @@ import {
   moodKey,
   raisedArt,
   wornLayers,
+  hungOverTail,
   holdsUp,
   earsOverHat,
   putAwayKey,
@@ -99,6 +101,8 @@ import {
   type Redesign,
 } from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
+import { FaceChange } from "./face-change";
+import { isStoryMood, type ToldFace } from "../art/story-faces";
 import { headBack } from "../skins/head-seat";
 import {
   settleTail,
@@ -113,6 +117,7 @@ import {
   type RaisedArms,
   rootCrest,
   sewOn,
+  nudgeFlap,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
 import { ownScene } from "../skins/own-scene";
@@ -178,6 +183,8 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/** How far the arms turn down to hang, side on, radians (armsLow). */
+const ARM_HANGS = 1.1;
 /**
  * How far above its layer's pivot (assets.ts, "flame") a champion's crest
  * grows from its head, art units: where a story comic bends it.
@@ -301,6 +308,9 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/** Where a layer drawn in world coordinates stands. */
+const WORLD: Point = { x: 0, y: 0 };
+
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 /** When one just come on screen first tilts its head. */
@@ -326,7 +336,9 @@ export class FighterRig {
   private chinOver = false;
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
-  /** How far a raised arm is turned to start from its resting paw. */
+  /** How far a part is turned past its pose: a raised arm to start from its
+   *  resting paw, one that hangs (armsLow), a flap its tail nudged. The next
+   *  frame carries on from the pose alone, or the turn would add up. */
   private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
@@ -335,6 +347,8 @@ export class FighterRig {
   private readonly footwork = new Footwork();
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
+  /** The turn of the flap over its tail's root (nudgeFlap). */
+  private flapTurn = 0;
   private particles: Particle[] = [];
   /** AnimationPose.noSparks, of the pose it draws. */
   private noSparks = false;
@@ -394,6 +408,8 @@ export class FighterRig {
   private weapon = new DrawnWeapon();
   /** The mallet in its paw, put away while a move swings a bigger one. */
   private mallet: HeldMallet;
+  /** The change from one of a story comic's faces to the next. */
+  private readonly faceChange = new FaceChange();
   /** Light layers over glowing costume pieces, by texture key. */
   private glows?: Map<string, Phaser.GameObjects.Image>;
   /** Auralynx's ring keeps its phase when its speed or the scene clock changes. */
@@ -448,6 +464,9 @@ export class FighterRig {
   /** The given layers by key, and the suffix of their look. */
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
+  private readonly layerKeys: Partial<
+    Record<Facing, Partial<Record<Part, string>>>
+  > = {};
   private raised: RaisedArms = { armL: false, armR: false };
   /** The parts with nothing to draw as they are shown now. */
   private readonly empty = new Set<Part>();
@@ -559,8 +578,18 @@ export class FighterRig {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
   private layer(dir: Facing, part: Part) {
-    const key = rigKey(this.character, dir, part, this.layersSuffix);
+    const key = this.layerKey(dir, part);
     return this.layers.get(key) ?? mirroredArt.get(key) ?? emptyArt.get(key);
+  }
+  /** Its key, written once: a fight asks for every part in every frame. */
+  private layerKey(dir: Facing, part: Part) {
+    const keys = (this.layerKeys[dir] ??= {});
+    return (keys[part] ??= rigKey(
+      this.character,
+      dir,
+      part,
+      this.layersSuffix,
+    ));
   }
   /** Whether this look puts nothing on a layer in a view (empty-art.ts). */
   private isEmpty(dir: Facing, part: Part) {
@@ -584,6 +613,30 @@ export class FighterRig {
       origin = lent ? undefined : artOrigins.get(own);
     showTexture(image, lent?.key ?? own, origin ?? [originX, originY], !!lent);
   }
+  /** A face's eyes, and the head with its mouth. */
+  private showFace(
+    dir: Facing,
+    { mood, gaze }: ToldFace,
+    { eyes, head }: Record<"eyes" | "head", Phaser.GameObjects.Image>,
+  ) {
+    const has = (key: string) => this.scene.textures.exists(key);
+    const looking = moodKey(this.character, dir, mood, this.suffix, gaze),
+      // (Eyes that are closed, or crossed, have no other way to look.)
+      eyesKey = has(looking)
+        ? looking
+        : moodKey(this.character, dir, mood, this.suffix);
+    if (eyes.texture.key !== eyesKey && has(eyesKey)) eyes.setTexture(eyesKey);
+    const face = headKey(this.character, dir, mood, this.suffix);
+    if (has(face)) {
+      if (head.texture.key === face) return;
+      // (The head before may be another view's, mirrored.)
+      head.setFlipX(false);
+      head.setTexture(face);
+    } else {
+      const lent = mirroredArt.get(face);
+      if (lent && head.texture.key !== lent.key) this.show(head, dir, "head");
+    }
+  }
   /** The color of its moves: its element's, or a costume's own. */
   private skillColor(skin: string | undefined) {
     return moveColor(this.character, skin ? { skin } : undefined);
@@ -599,6 +652,10 @@ export class FighterRig {
     order.forEach((part, index) =>
       this.root.moveTo(this.images.get(part)!, index),
     );
+  }
+  /** A part's picture, just rendered: a comic lays sunglasses over the eyes. */
+  picture(part: Part) {
+    return this.images.get(part);
   }
   trigger(
     state: AnimationState,
@@ -644,6 +701,17 @@ export class FighterRig {
     });
     this.moment.setDepth(depth);
     this.skinMoment.setDepth(depth);
+  }
+  /**
+   * Turn the whole fighter, just rendered, by `angle` radians about a point
+   * of the world: its body and every effect layer with it (a comic's
+   * sleeper lying down, a halo still round its head). After each render().
+   */
+  turn(pivot: Point, angle: number) {
+    turnAbout(this.root, this.root, pivot, angle);
+    for (const layer of [this.under, this.halo, this.effects])
+      turnAbout(layer, WORLD, pivot, angle);
+    this.rings?.turn(pivot, angle);
   }
   destroy() {
     this.root.destroy(true);
@@ -916,22 +984,25 @@ export class FighterRig {
     // ---- Expression.
     // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
     const mood = pose.asleep ? "normal" : expressionFor(dir, state, pose);
-    const eyesKey = moodKey(this.character, dir, mood, this.suffix);
-    if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
-      eyes.setTexture(eyesKey);
-    const face = headKey(this.character, dir, mood, this.suffix);
-    if (head.texture.key !== face && this.scene.textures.exists(face))
-      head.setTexture(face);
+    const wanted = { mood, gaze: pose.asleep ? undefined : pose.gaze };
+    const { face, open } = pose.easesFace
+      ? this.faceChange.at(wanted, now)
+      : { face: wanted, open: 1 };
+    this.showFace(dir, face, { eyes, head });
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
       this.blinkAt = nextBlink(now);
     }
-    const canBlink = mood === "normal" || mood === "focus" || mood === "beaten";
+    const canBlink =
+      face.mood === "normal" ||
+      face.mood === "focus" ||
+      face.mood === "beaten" ||
+      isStoryMood(face.mood);
     eyes.setScale(
       0.5,
       pose.asleep || (canBlink && (state === "blink" || now < this.blinkUntil))
         ? 0.055
-        : 0.5,
+        : Math.max(0.055, 0.5 * open),
     );
     eyes.y = head.y - rigAnchors.eyesLift;
     const armL = this.images.get("armL")!,
@@ -1438,6 +1509,15 @@ export class FighterRig {
       if (dir !== "up" && this.scene.textures.exists(lid))
         closeLids(eyes, lid, 0.5);
     }
+    if (pose.reach) armR.rotation += pose.reach;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
+    }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {
@@ -1476,6 +1556,7 @@ export class FighterRig {
       );
       image.rotation = old + delta * blend;
     }
+    this.met.clear();
     if (redesign) {
       strikeOutOf(redesign, armR, dir);
       this.showArms(
@@ -1485,7 +1566,6 @@ export class FighterRig {
           still: prop === undefined ? undefined : "armR",
         }),
       );
-      this.met.clear();
       if (dir === "down")
         for (const [name, arm, out] of [
           ["armL", armL, -1],
@@ -1494,6 +1574,14 @@ export class FighterRig {
           if (this.raised[name])
             this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
       lieOnShoulder(redesign, this.images.get("shoulder"), armR);
+    }
+    // (After reachLimbs, which takes a turned arm for a raised one.)
+    if (pose.armsLow && profile) {
+      const down = dir === "left" ? -ARM_HANGS : ARM_HANGS;
+      for (const arm of ["armL", "armR"] as const) {
+        this.images.get(arm)!.rotation += down;
+        this.met.set(arm, down);
+      }
     }
     // ---- Follow-through springs.
     // What a story comic bends (its springs carry it there and settle).
@@ -1530,6 +1618,19 @@ export class FighterRig {
     } else if (reduced) this.springs.clear();
     if (redesign) settleTail(redesign, tail, dir);
     if (this.wears(dir, "scarf")) sewOn(scarf);
+    const flap = this.images.get("shoulder");
+    if (
+      flap &&
+      hungOverTail.has(rigKey(this.character, dir, "shoulder", this.suffix))
+    ) {
+      this.flapTurn = nudgeFlap(
+        flap,
+        tail,
+        reduced ? 0 : this.flapTurn,
+        reduced ? 0 : dt,
+      );
+      this.met.set("shoulder", this.flapTurn);
+    }
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;
@@ -2270,6 +2371,7 @@ export class FighterRig {
         ambient: pose.ambient !== false,
         plain: pose.plain,
         held,
+        stillScene: this.skinMoment.lit,
         mount,
         facing: dir,
         flat: this.groundFlat,
@@ -2336,17 +2438,12 @@ export class FighterRig {
       );
     if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
-        front,
         behind,
-        (p) => this.emit(p),
-        (rate, d) => this.chance(rate, d),
         pose.look.victory,
         x,
         floor,
         sc,
         t,
-        dt,
-        this.fxState !== "victory",
         this.groundFlat,
         pose.plain,
       );

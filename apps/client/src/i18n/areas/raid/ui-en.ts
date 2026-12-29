@@ -364,7 +364,7 @@ export const raidUi = {
   "raid.hud.phaseLabel": "Phase {n} of 3",
   "raid.hud.health": "Boss health",
   "raid.hud.healthText":
-    "{n}% health. Rite choices open at 67% and 33% health.",
+    "{n}% health. A new chapter starts at 67% and 33% health.",
   "raid.hud.elapsed": "Raid elapsed time",
   "raid.hud.stagger": "STAGGER",
   "raid.hud.staggerOpen": "STAGGER · CORE EXPOSED",
@@ -398,7 +398,7 @@ export const raidUi = {
   "raid.cue.twinsFinish":
     "Keep both low, then finish together. Tap Fizz or Crackle to aim.",
   "raid.cue.twinsBalance":
-    "Balance both health bars. Rites open at 67% and 33% combined health.",
+    "Balance both health bars. New chapters start at 67% and 33% combined health.",
   "raid.cue.wingsBroken": "Wings broken — the heart stays exposed!",
   "raid.cue.grounded":
     "Grounded — unleash your ultimates! Fire patches have shrunk.",
@@ -550,10 +550,10 @@ export const raidUi = {
     "{rune} called — enter that rune pad ({step}/{length})!",
   "raid.cue.listen":
     "Listen to the Dreamer's rune calls, then enter the pads in order.",
-  "raid.cue.solved": "Dream solved — strike Snoozaku's shining heart!",
+  "raid.cue.solved": "Dream solved — strike Snoozaku's star lamp!",
   "raid.cue.lullaby":
     "Lullaby Rings — jump! Three Drowsy stacks put you to sleep.",
-  "raid.cue.trunk": "Trunk Slam — leave the marked lane!",
+  "raid.cue.trunk": "Nightcap Slam — leave the marked lane!",
   "raid.cue.dreamBubbles": "Pop the Dream Bubbles or outrun them.",
   "raid.cue.eclipse":
     "Eclipse — leave the sunfall! The light opens at the gold window.",

@@ -45,6 +45,8 @@ import {
   ropeNow,
   SHIN,
 } from "../../apps/client/src/boss-skills/storm-twins/rope";
+import { noteBossAnchors } from "../../apps/client/src/boss-anchors/boss-anchors";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { crossing } from "../../apps/client/src/boss-skills/storm-twins/rush";
 import {
   BELL_HALF,
@@ -227,6 +229,60 @@ describe("the rope", () => {
   });
 });
 
+describe("the rope and the chain on twins that lean", () => {
+  const points = [
+    { x: 800, y: 450 },
+    { x: 1100, y: 450 },
+  ];
+  /** The twins' crooks this far to a side of each, and each with a rim. */
+  const tipped = (s: Stage, offs: [number, number]) =>
+    offs.forEach((off, i) =>
+      noteBossAnchors(
+        s.fx.scene,
+        "storm-twins",
+        {
+          head: { x: points[i].x, y: 340 },
+          core: { x: points[i].x, y: 400 },
+          tip: { x: points[i].x, y: 230 },
+          crook: { x: points[i].x + off, y: 445 },
+          rim: { x: points[i].x, y: 380, wide: 50 },
+          facing: 0,
+        },
+        i,
+      ),
+    );
+  const roped = (offs: [number, number]) =>
+    shown(
+      false,
+      { calm: true, raid: { stormBeam: { points, until: 11 } } },
+      (s) => {
+        tipped(s, offs);
+        drawRope(s, ropeNow(s)[0]);
+      },
+    ).placed.filter((p) => /^(rope|bit)-/.test(p.frame));
+
+  it("ties the rope to their crooks, low from end to end", () => {
+    const rope = roped([30, -30]);
+    expect(Math.min(...rope.map((p) => p.x))).toBeGreaterThan(points[0].x + 25);
+    expect(Math.max(...rope.map((p) => p.x))).toBeLessThan(points[1].x - 25);
+    for (const p of rope) {
+      expect(450 - p.y).toBeGreaterThanOrEqual(0);
+      expect(450 - p.y).toBeLessThanOrEqual(SHIN + 1);
+    }
+  });
+  it("shows no rope, and none of its cut ends, between two that are hooked", () => {
+    expect(roped([146, -146])).toEqual([]);
+  });
+  it("throws the chain off the rim, on its raider's side", () => {
+    const { placed } = shown(false, { calm: true }, (s) => {
+        tipped(s, [0, 0]);
+        drawChain(s, landed("chain-lightning", 0.05, { x: 1000, y: 450 }));
+      }),
+      link = placed.find((p) => p.frame.startsWith("link-"))!;
+    expect(link.x).toBeGreaterThan(points[0].x + 50);
+    expect(link.y).toBeGreaterThan(370);
+  });
+});
 describe("the rope as it starts", () => {
   const y = 450,
     points = [

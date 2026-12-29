@@ -4,6 +4,7 @@ import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { fabric } from "../../fabric";
 import { foldedSleeves } from "../../folded-sleeves";
 import { seam } from "../../folds";
+import { paintedComet } from "../../props/chestnut-touches";
 import { belt } from "../../stars-stripes/props/belt";
 import { fur } from "../../stars-stripes/props/fur";
 import { frontOf } from "../../stars-stripes/props/open-vest";
@@ -36,12 +37,14 @@ const NECK: Record<RedesignView, string> = {
   left: "M76 114Q79 120 83 122M91 122.6Q110 123 125 112",
   up: "M72 115Q100 125 128 115",
 };
+/** Low enough from the front for its buckle to show whole under the chestnut. */
+const BELT = { down: 154.4, left: 152.2, up: 154.4 } as const;
 const buckle =
   path(
-    "M-5.4 -4.4H5.4V4.4H-5.4Z",
+    "M-5 -3.4H5V3.4H-5Z",
     BRASS.base,
     ` stroke="${INK}" stroke-width="1.7"`,
-  ) + flat("M-2.4 -1.8H2.4V1.8H-2.4Z", LEATHER.deep);
+  ) + flat("M-2.2 -1.2H2.2V1.2H-2.2Z", LEATHER.deep);
 const jacket = (k: Kit, dir: RedesignView) => {
   const c = frontOf(dir);
   return (
@@ -58,7 +61,13 @@ const jacket = (k: Kit, dir: RedesignView) => {
             ? stripe(on.level(126), LEATHER, 2)
             : line(zip, INK, 3.6) + line(zip, BRASS.light, 1.7)) +
           seam(on.down(0.8, 118, 146), RUST, 1.1) +
-          belt(on, dir, { v: 151, wide: 6, leather: LEATHER, ink: INK, buckle })
+          belt(on, dir, {
+            v: BELT[dir],
+            wide: 6,
+            leather: LEATHER,
+            ink: INK,
+            buckle,
+          })
         );
       },
     }) +
@@ -71,7 +80,8 @@ const jacket = (k: Kit, dir: RedesignView) => {
  * jacket with a fleece collar, its goggles' amber lenses alight on the brow.
  */
 export const PYRANDA: TailoredCostume = {
-  heldOff: true,
+  overTail: { hem: [157, 162], longer: 6 },
+  heldTouch: paintedComet,
   dress: (view) => {
     const { dir } = view;
     return {

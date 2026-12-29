@@ -131,6 +131,7 @@ const sleeves = (view: TailorView): TailoredLayers => {
  * its gold stole, the songbook open in its fin.
  */
 export const GLACELLE: TailoredCostume = {
+  ownCrest: true,
   dress: (view) => ({
     ...sleeves(view),
     body: {

@@ -5986,11 +5986,6 @@ button.small .button-icon {
   scrollbar-gutter: stable;
   padding: 16px 28px 28px;
 }
-.raid-crest {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
 
 .raid-cosmetic-preview[data-cosmetic="rockslide-flex"] {
   align-items: start;
@@ -12126,20 +12121,6 @@ body.battle-active:not(.touch-mode).battle-raid
   #raid-hud
   .raid-party-bars {
   grid-area: party;
-}
-
-/* Static illustrated boss introductions: the approved artwork stays text-free. */
-button[data-raid-boss="tidewyrm"] .raid-splash-image {
-  object-position: 75% 45%;
-}
-button[data-raid-boss="gloomshade"] .raid-splash-image {
-  object-position: 60% 50%;
-}
-button[data-raid-boss="somnara"] .raid-splash-image {
-  object-position: 35% 45%;
-}
-button[data-raid-boss="prismatail"] .raid-splash-image {
-  object-position: 60% 40%;
 }
 
 /* Raid scenery fills the viewport; the camera keeps the fighting floor below HP. */

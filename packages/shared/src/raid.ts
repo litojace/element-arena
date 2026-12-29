@@ -1,5 +1,6 @@
 import type { RaidAnswer } from "./raid-answers.js";
 export * from "./raid-answers.js";
+import type { StoryLantern } from "./story/lantern.js";
 import { stormTwinsPattern } from "./raid-storm-twins.js";
 export * from "./raid-storm-twins.js";
 import { emberwingPattern } from "./raid-emberwing.js";
@@ -31,6 +32,9 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { GrayIsAColorState } from "./story/gray-is-a-color.js";
+import type { PlaceToLandState } from "./story/a-place-to-land.js";
+import type { OneBeatState } from "./story/one-beat.js";
 import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
@@ -576,9 +580,9 @@ export const RAID_ATTACKS: Record<
     summary: "Jump the three soft rings. Each hit adds Drowsy.",
   },
   "tail-splash": {
-    name: "Trunk Slam",
-    tip: "Leave the marked lane before Snoozaku's dream-trunk slams down.",
-    summary: "A wide lane marks the trunk's reach. Step outside it.",
+    name: "Nightcap Slam",
+    tip: "Leave the marked lane before Snoozaku's long nightcap slams down.",
+    summary: "A wide lane marks how far the cap reaches. Step outside it.",
   },
   "dream-bubbles": {
     name: "Dream Bubbles",
@@ -796,7 +800,7 @@ export const TIDEWYRM = {
     damage: 22,
     secondGap: 2.3,
   },
-  /** Live raids: as a strand ends it sweeps its tail round the island (jump it). */
+  /** Live raids: as a strand ends it sweeps its big claw round the island (jump it). */
   tailSweep: { radius: 130, delay: 1, damage: 16 },
   bubbles: {
     delay: 0.9,
@@ -865,13 +869,19 @@ export const GLOOMSHADE = {
   /** Hits to relight an unlit lantern (1 with the Lamplighter rite). */
   relightHits: 2,
   home: { x: 800, y: 430 },
-  /** Where Gloomshade and its copies drift between. */
+  /**
+   * Where Gloomshade and its copies drift between. One stands in each
+   * lantern's light, or nobody could see which body casts a shadow (they were
+   * 247 px away until 27 Dec 2026, and the light reaches 150). It stands far
+   * enough off to leave the lantern in sight, and for a swing at the body not
+   * to count as one at the lantern (110 px, raid-gloomshade.ts `stepHits`).
+   */
   spots: [
     { x: 800, y: 430 },
-    { x: 560, y: 300 },
-    { x: 1040, y: 300 },
-    { x: 560, y: 600 },
-    { x: 1040, y: 600 },
+    { x: 445, y: 225 },
+    { x: 1155, y: 225 },
+    { x: 445, y: 655 },
+    { x: 1155, y: 655 },
     { x: 800, y: 210 },
     { x: 800, y: 690 },
   ],
@@ -1381,7 +1391,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       objective:
         "Watch both health bars. Jump the link and spread from chains.",
       detail:
-        "Fizz and Crackle have separate health and stagger. Split your damage between them. Their combined health opens rites at 67% and 33%; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
+        "Fizz and Crackle have separate health and stagger. Split your damage between them. At 67% and 33% combined health a new chapter starts and your rites power up; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
     },
     {
       name: "Storm",
@@ -1630,7 +1640,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "victory",
     name: "Twin Spark",
-    description: "Two little thunder-jellies meet in a shower of sparks",
+    description: "Two umbrellas touch tips, and sparks fly everywhere",
     goal: "Feat: defeat both twins within 2 seconds of each other",
     rule: { kind: "feat" },
   },
@@ -2333,7 +2343,7 @@ export const RAID_TRAITS = {
     text: "A longer opening flight, but grounding exposes the heart for 2 extra seconds.",
   },
   smouldering: {
-    name: "Smouldering",
+    name: "Smoldering",
     text: "Fire patches last longer, but less Ember Rain falls.",
   },
   molting: {
@@ -2555,6 +2565,8 @@ export interface RaidWarning {
   kind: RaidAttack;
   /** Volley: half-width of the cone, in radians. */
   spread?: number;
+  /** Wing Gust in the story: walking into it holds you, not only a dash. */
+  walkInto?: boolean;
   /** Shared meteor: how many raiders are standing in it. */
   sharers?: number;
   /** Eruption: how many more follow this one. */
@@ -2644,8 +2656,16 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 6's phase, "A Place to Land": who holds which ring. */
+  landing?: PlaceToLandState;
   /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
   rescue?: NobodyLeavesState;
+  /** Inkpurr's phase: the one lantern (story/lantern.ts). */
+  lantern?: StoryLantern;
+  /** Chapter 5's phase, "Gray Is a Color": the light you carry to the glass. */
+  glass?: GrayIsAColorState;
+  /** Chapter 7's phase, "One Beat": the ribbon's beat and its swing. */
+  beat?: OneBeatState;
 }
 export interface RaidState {
   /**
@@ -2733,16 +2753,25 @@ export interface RaidState {
   /** Gloomshade: the Lantern Yard's lanterns. */
   lanterns?: { x: number; y: number; lit: boolean; hits: number }[];
   /** Gloomshade's copies (the real one is the boss entity). */
-  decoys?: { id: number; x: number; y: number }[];
+  decoys?: {
+    id: number;
+    x: number;
+    y: number;
+    /** A story phase's copy coming or going: how much of it shows (0–1). */
+    fade?: number;
+    /** It is walking into the real one's shadow. */
+    home?: true;
+  }[];
   /** Creeping Curse stacks per raider, and who is Haunted until when. */
   curses?: Record<string, { stacks: number; hauntedUntil: number }>;
-  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools). */
+  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools; `carried`: the story's lantern). */
   lights?: {
     x: number;
     y: number;
     radius: number;
     until: number;
     moon?: boolean;
+    carried?: true;
   }[];
   /** The real Gloomshade is marked for everyone until this time. */
   revealUntil?: number;
@@ -2761,6 +2790,11 @@ export interface RaidState {
     partnerId?: string;
     /** Ascendant Snoozaku alone: the dream's runes fade from view at this time. */
     fadeAt?: number;
+    /**
+     * A story phase's dream (story/its-dream.ts), where a step lights once
+     * everyone has stood on it: who has, this step.
+     */
+    stood?: string[];
   };
   dreamRings?: {
     id: number;

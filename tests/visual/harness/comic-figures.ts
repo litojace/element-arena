@@ -15,6 +15,8 @@ export interface FigureAsk {
   pose: PoseOrder["pose"];
   /** Seconds into its pose (1: seated for good). */
   at?: number;
+  /** How brightly its lights burn (ComicActor.light). */
+  light?: number;
 }
 
 /** One painted pose: where the comic takes its body to be, and where the
@@ -37,7 +39,7 @@ export async function comicFigures(
   }));
   const rigs = await ComicRigGame.boot(orders, zoom);
   try {
-    const stills = rigs.paintStills();
+    const stills = await rigs.paintStills();
     return orders.map((o) => {
       const { canvas, picture, figure } = stills.get(poseKey(o))!;
       const { width, height } = canvas;

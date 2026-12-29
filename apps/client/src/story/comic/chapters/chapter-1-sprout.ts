@@ -63,6 +63,8 @@ export const CHAPTER_1_SPROUT: Comic = {
               who: "pangrove",
               pose: "idle",
               mood: "happy",
+              moods: [{ at: 2700, mood: "gentle" }],
+              gazes: [{ at: 2700, gaze: "left" }],
               crest: { lean: 0.8 },
               rise: { at: 300, ms: 320 },
               beats: [{ at: 1500, pose: "wave" }],
@@ -74,6 +76,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
+              moods: [{ at: 900, mood: "listening" }],
               beats: [{ at: 380, pose: "blink" }],
               spot: { x: 14, bottom: 14, height: 36 },
             },
@@ -118,7 +121,8 @@ export const CHAPTER_1_SPROUT: Comic = {
             {
               who: "pangrove",
               pose: "idle",
-              mood: "happy",
+              mood: "gentle",
+              gaze: "left",
               // Hard east, whatever it says.
               crest: { lean: 0.8, tugs: [1700] },
               spot: { x: 38, bottom: 15, height: 46 },
@@ -162,7 +166,9 @@ export const CHAPTER_1_SPROUT: Comic = {
             {
               who: "pangrove",
               pose: "idle",
-              mood: "happy",
+              gaze: "up-right",
+              moods: [{ at: 1500, mood: "gentle" }],
+              gazes: [{ at: 1500 }],
               crest: { lean: 0.8, tugs: [500, 920, 2300, 2720] },
               spot: { x: 38, bottom: 15, height: 46 },
             },

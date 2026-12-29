@@ -8,6 +8,7 @@ import { webpOf } from "../../comic/scenery/paint/build";
 import { dieCut, stickerCanvas } from "./die-cut";
 import { drawSticker } from "./sticker-art";
 
+export { designNamesInUse } from "../../../boss-redesign/in-use";
 export { championDrawings, keeperPlacements } from "./sticker-art";
 
 /** Every sticker of the catalogue (or those in `only`), as base64 WebP. */

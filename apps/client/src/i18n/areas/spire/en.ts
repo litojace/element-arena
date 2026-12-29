@@ -26,6 +26,7 @@
  */
 export const spire = {
   "spire.name": "The Spire",
+  "spire.badge": "Highest Spire floor: {floor}",
   "spire.kicker": "The Spire · Floor {floor}",
   "spire.floorTitle": "Floor {floor} · {name}",
   "spire.solo": "Solo",
@@ -33,13 +34,11 @@ export const spire = {
   "spire.listSep": ", ",
 
   // The tile in the Raid Hub's boss list.
-  "spire.card.clearFirst": "Clear {boss} first",
   "spire.card.floor": "Floor {floor}",
   "spire.card.new": "New",
   "spire.card.line": "Floor {floor} · Checkpoint {checkpoint}",
-  "spire.card.lineLocked": "Echo waves, an elite and the Ascendant bosses",
+  "spire.card.lineGate": "Floors 1–{top} are open to everyone",
   "spire.card.label": "The Spire, floor {floor}, checkpoint {checkpoint}",
-  "spire.card.labelLocked": "The Spire, locked: clear {boss} first",
   "spire.card.floors": "{n} floors",
   "spire.card.foot": "Climb · blessings · rewards",
 
@@ -61,7 +60,8 @@ export const spire = {
   "spire.start.leaveParty": "Leave your party to climb solo",
   "spire.start.climbFrom": "Climb from floor {floor}",
   "spire.start.party": "Start party climb",
-  "spire.start.locked": "Clear {boss} once to open the Spire.",
+  "spire.start.gate":
+    "Floors 1–{top} are open to everyone · clear {boss} to open floor {next}",
   "spire.start.inRoom": "Leave your current room first.",
   "spire.start.notLeader": "Your party leader starts the climb.",
   "spire.start.whereElite":
@@ -87,6 +87,7 @@ export const spire = {
   "spire.state.cleared": "Cleared",
   "spire.state.conquerFirst": "Conquer zone {zone} first",
   "spire.state.raidFirst": "Clear its raid first",
+  "spire.state.gate": "Clear {boss} first",
   "spire.state.next": "Next",
   "spire.state.floorFirst": "Clear floor {floor} first",
   "spire.state.nextToClimb": "Next to climb",
@@ -211,6 +212,18 @@ export const spire = {
     "No self-revive this fight, so dodge like you mean it.",
   "spire.brief.reviveAlly": "Stand beside a fallen ally to revive them.",
   "spire.brief.reviveFloor": "One self-revive on each floor.",
+  "spire.again.title": "Second try!",
+  "spire.again.down": "Everyone went down, so floor {floor} starts over.",
+  "spire.again.time": "Time ran out, so floor {floor} starts over.",
+  "spire.again.only": "That was this climb's only one. Make it count!",
+  "spire.again.stamp": "Used",
+  "spire.again.markReady": "Second try ready",
+  "spire.again.markUsed": "Second try used",
+  "spire.brief.secondTry":
+    "One second try per climb: the first floor you lose starts over, blessings and all.",
+  "spire.brief.secondTryRestart":
+    "Lose again and the climb ends; you start again from floor {floor}.",
+  "spire.brief.secondTryUsed": "Second try used: lose this and the climb ends.",
   "spire.brief.defeatEnds": "A defeat ends the climb.",
   "spire.brief.defeatRestart":
     "A defeat ends the climb; you start again from floor {floor}.",
@@ -258,6 +271,8 @@ export const spire = {
   "spire.end.summit": "Zone {zone} conquered — the Spire is yours!",
   "spire.end.conquered": "Zone {zone} conquered!",
   "spire.end.cleared": "Floor {floor} cleared!",
+  "spire.end.gate": "Floor {next} opens once every climber has cleared {boss}.",
+  "spire.end.gateButton": "Fight {boss}",
   "spire.end.bossHeld": "{boss} held floor {floor}",
   "spire.end.echoesHeld": "The Echoes held floor {floor}",
   "spire.end.saving": "Saving your floors…",
@@ -324,10 +339,10 @@ export const spire = {
   "spire.zone.1.bossReads":
     "Eruptions land where you usually dodge, standing still to attack draws a stomp, a slam may turn into another attack halfway (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.2.name": "Lagoon",
-  "spire.zone.2.ascendant": "Ascendant Tidelotl",
-  "spire.zone.2.guide": "Tidelotl's raid, step by step",
+  "spire.zone.2.ascendant": "Ascendant Crabalot",
+  "spire.zone.2.guide": "Crabalot's raid, step by step",
   "spire.zone.2.bossLead":
-    "Tidelotl, evolved. Its raid's rules still hold (lure its dive onto an island, share the islands when the tide rises, pop bubbles), pushed further: new attacks, combos and fewer openings.",
+    "Crabalot, evolved. Its raid's rules still hold (lure its dive onto an island, share the islands when the tide rises, pop bubbles), pushed further: new attacks, combos and fewer openings.",
   "spire.zone.2.bossReads":
     "Geysers rise where you usually dodge, standing still to attack draws a Geyser Line, a dive may sink away and become geysers (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.3.name": "Lantern Yard",
@@ -343,7 +358,7 @@ export const spire = {
   "spire.zone.4.bossLead":
     "Snoozaku, evolved. Its raid's rules still hold (the Dreamer calls the runes, step the pads in order, jump the lullaby rings, wake whoever falls asleep), pushed further: two Dreamers who each see half the runes, a Dream Tide only the Seer can read (they call the one awake pad), combos and fewer openings.",
   "spire.zone.4.bossReads":
-    "Stars land where you usually dodge, standing still to attack draws stars, a Trunk Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
+    "Stars land where you usually dodge, standing still to attack draws stars, a Nightcap Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.5.name": "Sun Atrium",
   "spire.zone.5.ascendant": "Ascendant Prismell",
   "spire.zone.5.guide": "Prismell's raid, step by step",
@@ -498,7 +513,7 @@ export const spire = {
   "spire.mechanic.eruption.borrowed": "Cragmuff's eruptions",
   "spire.mechanic.eruption.hint": "they chase you: keep moving",
   "spire.mechanic.eruption.cue": "Eruptions chase you — keep moving!",
-  "spire.mechanic.bubbles.borrowed": "Tidelotl's bubble volleys",
+  "spire.mechanic.bubbles.borrowed": "Crabalot's bubble volleys",
   "spire.mechanic.bubbles.hint":
     "weave between the slow bubbles or pop them: a hit roots you",
   "spire.mechanic.bubbles.cue": "Bubbles coming — weave through or pop them!",

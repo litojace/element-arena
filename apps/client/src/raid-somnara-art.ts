@@ -24,6 +24,13 @@ import {
   cloudDeckPieces,
 } from "./raid-cloud-deck-pieces";
 import { Lingering } from "./lingering";
+import { DreamMarks } from "./battle/somnara-dream-marks";
+import { storySleep } from "./story/keepers/snoozaku";
+import {
+  drawDreamFloor,
+  drawDreamPieces,
+} from "./story/keepers/snoozaku-dream-art";
+import { itsDreamPieces } from "./story/keepers/snoozaku-dream-pieces";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 const star = (
@@ -59,7 +66,8 @@ function note(
  * the battle's density and the atlas near 7 MB of GPU memory (2 cost 13-15).
  */
 const DECK_K = 1.5;
-const deckKey = (quiet: number) => `cloud-deck-atlas-${quiet}`;
+const deckKey = (quiet: number, story: boolean) =>
+  `cloud-deck-atlas-${quiet}${story ? "-story" : ""}`;
 /** The Quiet Zone's radius this raid will use (as the server sets it). */
 export function quietRadiusFor(state: Snapshot) {
   const r = state.raid;
@@ -69,11 +77,20 @@ export function quietRadiusFor(state: Snapshot) {
     (r?.trait === "starry-night" ? 35 : 0)
   );
 }
-const deckAtlas = (scene: Phaser.Scene, quiet: number) =>
-  mapAtlas(scene, deckKey(quiet), () => cloudDeckPieces(quiet), DECK_K);
+/** The deck's pieces; a story raid's has its own dream's too (story/keepers/). */
+const deckAtlas = (scene: Phaser.Scene, state: Snapshot) => {
+  const quiet = quietRadiusFor(state),
+    story = !!state.raid?.story;
+  return mapAtlas(
+    scene,
+    deckKey(quiet, story),
+    () => [...cloudDeckPieces(quiet), ...(story ? itsDreamPieces() : [])],
+    DECK_K,
+  );
+};
 /** Draw the Cloud Deck's atlas now (the arena scene is being created), not mid-fight. */
 export function prewarmCloudDeck(scene: Phaser.Scene, state: Snapshot) {
-  if (state.raid?.boss === "somnara") deckAtlas(scene, quietRadiusFor(state));
+  if (state.raid?.boss === "somnara") deckAtlas(scene, state);
 }
 
 // ---------------------------------------------------------------- Steps
@@ -146,6 +163,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 /** How much of the hush shows (0 to 1): it fades in at once and out by the end. */
 const hushShows = (zone: { startedAt: number; until: number }, time: number) =>
   clamp01((time - zone.startedAt) / 0.2) * clamp01((zone.until - time) / 0.2);
+const mix = (from: number, to: number, k: number) => from + (to - from) * k;
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
 /** The Quiet Zone on each pen's court, and how long it takes to go (s). */
@@ -156,6 +174,14 @@ function quietOf(g: G) {
   let quiet = quiets.get(g);
   if (!quiet) quiets.set(g, (quiet = new Lingering(QUIET_GOES)));
   return quiet;
+}
+
+/** The plaque and the calls over the raiders on each pen's court. */
+const dreamMarks = new WeakMap<G, DreamMarks>();
+function marksOf(g: G) {
+  let marks = dreamMarks.get(g);
+  if (!marks) dreamMarks.set(g, (marks = new DreamMarks()));
+  return marks;
 }
 
 /**
@@ -174,7 +200,7 @@ export function drawCloudDeck(
     t = reduced ? 0 : state.time;
   const scene = g.scene;
   if (!scene) return;
-  const layers = beginMapFrame(g, deckAtlas(scene, quietRadiusFor(state)));
+  const layers = beginMapFrame(g, deckAtlas(scene, state));
   if (!layers) return;
   const { under: U, over: O, top: T, lines } = layers;
   const low = raidMapLow(),
@@ -196,6 +222,7 @@ export function drawCloudDeck(
         { a: 0.25 + 0.5 * tw, s: 0.8 + 0.3 * tw },
       );
     }
+  if (r.story) drawDreamFloor(layers, state, clock, low, reduced);
   // Duskveil's dream trails (bubbles dissolve within 45).
   for (const trail of r.dreamTrails ?? [])
     U.put("mist", trail.x, trail.y, {
@@ -234,28 +261,25 @@ export function drawCloudDeck(
         );
       }
   }
-  const called = [...(r.runeCalls ?? [])]
-    .reverse()
-    .find((c) => c.until > state.time);
+  const marks = marksOf(g);
   const pads = somnaraPads(r.variant);
   for (const pad of pads) U.put("padShadow", pad.x + 5, pad.y + 9);
   for (const pad of pads) {
     const rune = pad.rune,
-      hot = called?.rune === rune;
+      // Called: 1, going to 0 once it no longer is.
+      heat = marks.followPad(state, rune, clock);
     const fx = deckFx.pads.filter((f) => f.rune === rune).at(-1);
     const age = fx ? clock - fx.at! : 0;
     const breathe = 0.5 + 0.5 * Math.sin(t * 1.6 + pad.x * 0.01);
     // The pad's light on the marble: normal blending (additive turns white here).
-    if (hot || !low)
-      U.put(`floor-${rune}`, pad.x, pad.y, {
-        a: hot ? 0.75 + 0.2 * breathe : 0.22 + 0.08 * breathe,
-      });
+    U.put(`floor-${rune}`, pad.x, pad.y, {
+      a: mix(low ? 0 : 0.22 + 0.08 * breathe, 0.75 + 0.2 * breathe, heat),
+    });
     U.put(`stone-${rune}`, pad.x, pad.y);
-    if (hot)
-      U.put(`basin-${rune}`, pad.x, pad.y, {
-        add: true,
-        a: 0.4 + 0.2 * breathe,
-      });
+    U.put(`basin-${rune}`, pad.x, pad.y, {
+      add: true,
+      a: (0.4 + 0.2 * breathe) * heat,
+    });
     if (fx?.kind === "ok") {
       const f = 1 - clamp01(age / 0.9);
       U.put("basin-mint", pad.x, pad.y, { add: true, a: f * 0.45 });
@@ -269,18 +293,18 @@ export function drawCloudDeck(
       U.put("rim-rose", pad.x, pad.y, { a: 1 - clamp01(age / 0.9) });
     }
     U.put(`glyph-${rune}`, pad.x, pad.y);
-    if (hot || !low)
-      U.put(`glyphGlow-${rune}`, pad.x, pad.y, {
-        add: true,
-        a: hot ? 0.45 + 0.15 * breathe : 0.22 + 0.08 * breathe,
-      });
-    if (hot && !low)
-      U.put(`rim-${rune}`, pad.x, pad.y, { a: 0.35 + 0.25 * breathe });
-    // The exact entry edge at the pad's radius, and its dashed ring at +9.
-    U.put(hot ? `edgeHot-${rune}` : `edge-${rune}`, pad.x, pad.y, {
-      a: hot ? 1 : 0.62,
+    U.put(`glyphGlow-${rune}`, pad.x, pad.y, {
+      add: true,
+      a: mix(low ? 0 : 0.22 + 0.08 * breathe, 0.45 + 0.15 * breathe, heat),
     });
-    if (hot)
+    if (!low)
+      U.put(`rim-${rune}`, pad.x, pad.y, {
+        a: (0.35 + 0.25 * breathe) * heat,
+      });
+    // The exact entry edge at the pad's radius, and its dashed ring at +9.
+    U.put(`edge-${rune}`, pad.x, pad.y, { a: 0.62 * (1 - heat) });
+    U.put(`edgeHot-${rune}`, pad.x, pad.y, { a: heat });
+    if (heat)
       for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2 + t;
         U.put(
@@ -290,6 +314,7 @@ export function drawCloudDeck(
           {
             rot: t * 1.5,
             s: 0.9 + 0.15 * Math.sin(t * 5 + i),
+            a: heat,
           },
         );
       }
@@ -312,6 +337,7 @@ export function drawCloudDeck(
         }
     }
   }
+  if (r.story) drawDreamPieces(layers, state, clock, reduced);
   // Lullaby rings: the band and its two edges stay exactly where the server
   // hits (radius ± width), as cheap lines; notes ride on the ring.
   const W = SOMNARA.lullaby.width;
@@ -361,66 +387,7 @@ export function drawCloudDeck(
     });
     T.put("bubble", b.x, b.y, { sx: 1 + wob, sy: 1 - wob });
   }
-  // Overhead markers: drowsy pips, the sleep Z, rune calls.
-  for (const p of state.players) {
-    if (p.raidBoss || p.hp <= 0) continue;
-    const d = r.drowsy?.[p.id];
-    if (d) {
-      for (let i = 0; i < 3; i++)
-        T.put(i < d.stacks ? "pipOn" : "pipOff", p.x - 14 + i * 14, p.y - 103);
-      if (d.sleepUntil > state.time) {
-        const y = p.y - 123 + Math.sin(t * 2) * 3;
-        T.put("zBig", p.x, y);
-        T.put("zSmall", p.x + 15, y - 16 + Math.sin(t * 2 + 1) * 2, {
-          a: 0.85,
-        });
-      }
-    }
-    const call = [...(r.runeCalls ?? [])]
-      .reverse()
-      .find((c) => c.playerId === p.id && c.until > state.time);
-    if (call) {
-      T.put("callTile", p.x + 47, p.y - 92);
-      T.put(`coinS-${call.rune}`, p.x + 47, p.y - 92);
-    }
-  }
-  // The Dreamer's sequence plaque (only the Dreamer's client knows the
-  // runes). Ascendant Snoozaku: over the second Dreamer when it is their
-  // view (the first rune hidden), with "?" for runes this raider can't see;
-  // a Dream Tide's Seer, its one awake rune.
-  const view = state.raidDream;
-  const tide = r.warnings.find(
-    (w) => w.kind === "dream-tide" && view?.tide && view.id === w.id,
-  );
-  const second = !!r.dream?.partnerId && !!view?.hidden?.includes(0);
-  const dreamer = state.players.find(
-    (p) =>
-      p.id ===
-      (tide ? tide.targetId : second ? r.dream?.partnerId : r.dream?.dreamerId),
-  );
   if (r.dream?.partnerId) drawTwinThread(lines, state, reduced);
-  if (view && (tide || (r.dream && view.id === r.dream.id)) && dreamer) {
-    const n = view.runes.length,
-      width = n * 34 + 16,
-      y = dreamer.y - 147;
-    const x0 = dreamer.x - width / 2,
-      cy = y - 3;
-    // Middle first, a little under the caps, so no seam shows.
-    T.stretch("plaqueM", x0 + 14, cy - 26, width - 28, 52);
-    T.put("plaqueL", x0 + 8, cy);
-    T.put("plaqueR", x0 + width - 8, cy);
-    view.runes.forEach((rune, i) =>
-      T.put(
-        view.hidden?.includes(i) ? "coinT-hidden" : `coinT-${rune}`,
-        dreamer.x + (i - (n - 1) / 2) * 34,
-        cy,
-      ),
-    );
-    if (view.backwards) {
-      T.stretch("arrowShaft", x0 + 12, y - 37, width - 20, 8);
-      T.put("arrowHead", x0 + 10, y - 33);
-    }
-  }
   // The Nightmare's shockwave: radius 500 at the baku, growing to 625 in 0.4 s.
   for (const n of anew ? [] : deckFx.night) {
     const k = clamp01((clock - n.at!) / 0.4);
@@ -497,9 +464,15 @@ interface BakuMemory {
   roarAt: number;
   nightAt: number;
   nights: number;
+  /** A story phase: how far curled up asleep it is (0–1), and waking since it slept. */
+  nap: number;
   deathAt?: number;
 }
 const memory = new WeakMap<G, BakuMemory>();
+/** How long it takes to curl up, and to get up again (s). */
+const NAP = 1.2;
+const napStep = (nap: number, asleep: boolean, dt: number) =>
+  clamp01(nap + (asleep ? dt : -dt) / NAP);
 /**
  * Snoozaku, the dream-eating baku (Somnara's raid): its painted rig
  * (boss-snoozaku*.ts) posed from the battle's own state: drowsy and dozing
@@ -536,6 +509,7 @@ export function drawSomnara(
       roarAt: -10,
       nightAt: -10,
       nights: deckFx.nightmares,
+      nap: 0,
     };
     memory.set(g, m);
   }
@@ -552,7 +526,9 @@ export function drawSomnara(
   }
   if (exposed && !m.exposed) cues.push("awaken");
   if (r.phase > m.phase && state.phase === "playing") m.roarAt = m.time;
-  if (r.result === "victory" && m.result !== "victory") {
+  // A story's Snoozaku isn't beaten: it wakes up (story/keepers/snoozaku.ts).
+  const sleep = storySleep(r);
+  if (r.result === "victory" && m.result !== "victory" && !sleep) {
     m.deathAt = m.time;
     cues.push("fall");
   }
@@ -564,6 +540,10 @@ export function drawSomnara(
   m.result = r.result;
   const life = bossLife(g, state, boss, clock, reduced),
     t = m.time;
+  const napped = m.nap;
+  m.nap = napStep(m.nap, sleep === "asleep", reduced ? Infinity : dt);
+  // Up from its nest, and a yawn.
+  if (napped > 0 && m.nap === 0) m.roarAt = m.time;
   const deathAt = m.deathAt;
   const dead = deathAt !== undefined;
   const shade = { y: 26, w: 184, h: 44, alpha: 0.27 };
@@ -576,13 +556,17 @@ export function drawSomnara(
     );
   // The attack being wound up (its warning) and the last one cast; through a
   // dream it sleeps, its nightcap's pompom aglow.
-  const wind = r.warnings.find(
-    (w) =>
-      (!w.casterId || w.casterId === boss.id) &&
-      w.at >= state.time &&
-      (w.startedAt ?? w.at - 1.5) <= state.time,
-  );
-  const cast = life.action.casts[life.action.casts.length - 1];
+  const wind = sleep
+    ? undefined
+    : r.warnings.find(
+        (w) =>
+          (!w.casterId || w.casterId === boss.id) &&
+          w.at >= state.time &&
+          (w.startedAt ?? w.at - 1.5) <= state.time,
+      );
+  const cast = sleep
+    ? undefined
+    : life.action.casts[life.action.casts.length - 1];
   const dreaming = !wind && !!r.dream;
   paintSnoozaku(g, {
     shade,
@@ -608,6 +592,7 @@ export function drawSomnara(
     stagger,
     hurt: life.hurt,
     hurtFace: life.hurtFace,
+    nap: m.nap,
     dead,
     deadAge: dead ? (reduced ? 9 : t - deathAt) : 0,
   });

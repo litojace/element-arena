@@ -15,6 +15,7 @@ const GRADES = [5, 7, 9];
  * red band round the brow, a half of the board it has just broken in each paw.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [163.6, 168.8] },
   ownCrest: true,
   bareWrists: true,
   dress: (view) => ({

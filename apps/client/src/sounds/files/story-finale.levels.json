@@ -1,0 +1,62 @@
+{
+  "story-eighth-note": {
+    "phone": -12.2,
+    "full": -14.1,
+    "recipePhone": -24.5,
+    "recipeFull": -27.4
+  },
+  "story-seven-held": {
+    "phone": -19.6,
+    "full": -15.2,
+    "recipePhone": -34.6,
+    "recipeFull": -30.4
+  },
+  "story-held-do": {
+    "phone": -18.7,
+    "full": -12.1,
+    "recipePhone": -40.1,
+    "recipeFull": -33.1
+  },
+  "story-held-re": {
+    "phone": -9.2,
+    "full": -10.9,
+    "recipePhone": -37.1,
+    "recipeFull": -38.7
+  },
+  "story-held-mi": {
+    "phone": -7.1,
+    "full": -9.2,
+    "recipePhone": -45.2,
+    "recipeFull": -47.2
+  },
+  "story-held-fa": {
+    "phone": -17.6,
+    "full": -12.3,
+    "recipePhone": -40.6,
+    "recipeFull": -34.8
+  },
+  "story-held-sol": {
+    "phone": -15.9,
+    "full": -12.3,
+    "recipePhone": -40.8,
+    "recipeFull": -35.5
+  },
+  "story-held-la": {
+    "phone": -6.9,
+    "full": -10.6,
+    "recipePhone": -39.2,
+    "recipeFull": -42.8
+  },
+  "story-held-ti": {
+    "phone": -9,
+    "full": -10.1,
+    "recipePhone": -49.7,
+    "recipeFull": -50.8
+  },
+  "story-fawn-hum": {
+    "phone": -7.8,
+    "full": -10.7,
+    "recipePhone": -33.7,
+    "recipeFull": -36.6
+  }
+}

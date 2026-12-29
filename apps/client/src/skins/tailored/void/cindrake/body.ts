@@ -7,7 +7,8 @@ import {
 } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { harness, type BreastCut } from "../../armor/harness";
-import { opening, plate, rivets, rune } from "../../armor/steel";
+import { opening, plate, rivets, rune, steelFill } from "../../armor/steel";
+import { flapOverTail, WHOLE } from "../../over-tail/flap";
 import type { Kit, TailorView } from "../../types";
 import { IRON, LEATHER, QUILT } from "./iron";
 
@@ -94,6 +95,34 @@ const belt = (k: Kit, x: number, half: number, buckle?: number) =>
         { span: [buckle - 5, 149, buckle + 5, 158], rim: 1.3 },
       ));
 
+/** The iron skirt's rear plate, over its tail: a crack in it, the melt behind.
+ * From Stage II the cape covers the belt, and it hangs from two rivets. */
+export const rearPlate = (stage: number) =>
+  flapOverTail({
+    top: stage < 2 ? 150 : 146,
+    foot: 163.6,
+    out: WHOLE,
+    wide: [19.2, 20.4],
+    cut: "point",
+    fill: (k) => steelFill(k, "rear", IRON, [82, 150, 118, 168]),
+    worn: (_, _on, edge) =>
+      line(edge, IRON.deep, 5.4, 0.7) +
+      line(edge, IRON.edge, 2.4, 0.75) +
+      rune(IRON, "M101.4 159.6L97.8 162.4L102.2 164.4L99.2 167.4", 1.6),
+    ...(stage < 2
+      ? { tuckedUnder: (k: Kit) => belt(k, 100, 31) }
+      : {
+          hungBy: () =>
+            rivets(
+              IRON,
+              [
+                [86.4, 151],
+                [113.6, 151],
+              ],
+              1.5,
+            ),
+        }),
+  });
 export const boiler = (view: TailorView) => (k: Kit) =>
   harness(k, { steel: IRON, quilt: QUILT }, view, {
     breast: BOILER,

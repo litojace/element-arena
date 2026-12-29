@@ -90,7 +90,7 @@ function dropSpecks(solid: Uint8Array, least: number) {
 }
 
 /** The widest see-through gap that is a hole, not a shape of its own. */
-const GAP = 320;
+const GAP = 640;
 
 /** Fill the small gaps `c`'s shape closes round, in its own colour. */
 function fillGaps(c: CanvasRenderingContext2D, colour: string) {

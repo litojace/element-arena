@@ -1,3 +1,4 @@
+import { SPIRE_LOOK_ITEMS } from "./spire-items.js";
 import { FOUNDER_PACK } from "./founder-pack.js";
 import type { RaidSlot } from "./raid.js";
 
@@ -490,7 +491,31 @@ export const STORY_ENTRANCE = rewardItem(
   "#f6eedb",
   "#ffb43a",
 );
-export const STORY_ITEMS = [...Object.values(STORY_FRAMES), STORY_ENTRANCE];
+/** The finale's two, the story's only Mythical pieces (docs/story-rewards.md). */
+export const FINALE_AURA = rewardItem(
+  "eighth-note-aura",
+  "Eighth Note aura",
+  "aura",
+  "A wreath of root where seven buds sing up the scale, and the eighth note has sprouted a leaf. Finish the story, and it grows round you",
+  "#7fcf6a",
+  "#d9f7c4",
+);
+export const FINALE_ENTRANCE = rewardItem(
+  "octave-entrance",
+  "Octave entrance",
+  "entrance",
+  "Eight tree stumps rise like stairs, a seed hops up them note by note, and the last one sprouts. Finish the story, and it plays you in",
+  "#7fcf6a",
+  "#d9f7c4",
+);
+/** The title for finishing the story: a row of arena_titles in the aura's green. */
+export const FINALE_TITLE = "Eighth Note";
+export const STORY_ITEMS = [
+  ...Object.values(STORY_FRAMES),
+  STORY_ENTRANCE,
+  FINALE_AURA,
+  FINALE_ENTRANCE,
+];
 /**
  * What only winning with friends gives (docs/party-wins.md): the frame for
  * wins on 7 different days, the finale for 15. Never sold, Epic
@@ -513,7 +538,7 @@ export const PARTY_FINALE = rewardItem(
   "#8fd3ff",
 );
 export const PARTY_ITEMS = [PARTY_FRAME, PARTY_FINALE];
-/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's and the ones won with friends. */
+/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's, the ones won with friends and the Spire's. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
@@ -521,6 +546,7 @@ export const REWARD_ITEMS: JourneyItem[] = [
   ...FOUNDER_ITEMS,
   ...STORY_ITEMS,
   ...PARTY_ITEMS,
+  ...SPIRE_LOOK_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

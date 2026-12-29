@@ -365,6 +365,41 @@ describe("a win with friends (docs/party-wins.md)", () => {
       "Add each other as friends to earn 60 coins next time.",
     );
   });
+  it("a climb the gate stopped says which raid opens the next floor", () => {
+    const s = finishedClimb(true, 4, 4),
+      note = () => spireEnd({ state: s, myId: "me" }).note?.text;
+    s.raid!.spire!.ceiling = 4;
+    expect(note()).toBe(
+      "Floor 5 opens once every climber has cleared Cragmuff.",
+    );
+    s.raid!.spire!.ceiling = 10;
+    expect(note()).not.toContain("Cragmuff");
+  });
+  it("a climb the gate stopped leads to that raid, alone or in a party", () => {
+    const s = finishedClimb(true, 4, 4),
+      ids = () => {
+        const v = spireEnd({ state: s, myId: "me" });
+        return {
+          main: v.main?.id,
+          to: v.main?.value,
+          details: v.details.buttons.map((b) => b.id),
+        };
+      };
+    s.raid!.spire!.ceiling = 4;
+    expect(ids()).toEqual({
+      main: "spire-gate-raid",
+      to: "solo",
+      details: ["raid-retry", "raid-lobby"],
+    });
+    s.players.push({ ...s.players[0], id: "p2", name: "Kai" });
+    expect(ids()).toEqual({
+      main: "spire-gate-raid",
+      to: "party",
+      details: ["raid-retry", "raid-lobby"],
+    });
+    s.raid!.spire!.ceiling = 10;
+    expect(ids()).toEqual({ main: "raid-retry", details: ["raid-lobby"] });
+  });
   it("a climb says it too, and keeps its other lines in Details", () => {
     const s = finishedClimb(true, 6, 6);
     s.raid!.partyWin = { me: told };

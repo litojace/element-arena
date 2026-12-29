@@ -26,7 +26,7 @@ import {
   TWIN_A,
 } from "../../apps/client/src/boss-vector-twins";
 import { TWINS_SCALE } from "../../apps/client/src/boss-vector-twins-rig";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import {
   INKPURR_A,
   MEASURES as INK,
@@ -37,8 +37,13 @@ import {
 } from "../../apps/client/src/boss-redesign/kit/edge";
 import { rim } from "../../apps/client/src/boss-redesign/kit/mass";
 import { VIEWS, type Pt } from "../../apps/client/src/boss-redesign/kit/view";
-import { PAPER } from "../../apps/client/src/boss-redesign/lumiwick/shape";
-import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
+import {
+  SIZE,
+  SKINS,
+  ridgeAt,
+  seated,
+} from "../../apps/client/src/boss-redesign/lumiwick-balloon/shape";
+import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
 import {
   HEAD as SNAIL_HEAD,
@@ -170,13 +175,12 @@ describe("Snoozaku's trunk", () => {
 });
 
 describe("Lumiwick's look", () => {
-  const frame = (facing: number) =>
-    lumiwickPlacements(
-      lumiwickPose({ ...LANTERN, clock: 1 }),
-      facing,
-      undefined,
-      LUMIWICK_A.build,
-    );
+  const frame = (facing: number) => {
+    const cue = { ...LANTERN, clock: 1 },
+      pose = lumiwickPose(cue);
+    LUMIWICK_BALLOON.build.temper?.settle(pose, cue);
+    return lumiwickPlacements(pose, facing, undefined, LUMIWICK_BALLOON.build);
+  };
 
   it("leaves from between the eyes it shows", () => {
     for (const facing of [0, 1, 2, 6, 7]) {
@@ -189,13 +193,14 @@ describe("Lumiwick's look", () => {
   });
 
   it.each(BEHIND)("comes out past the paper from behind: view %i", (view) => {
-    const { x, y } = LUMIWICK_A.build.gaze![view]!;
+    const { x, y } = LUMIWICK_BALLOON.build.gaze![view]!;
     // Its outline there: the paper is as wide as at that height, or ends.
-    if (view === 4) expect(-y).toBeGreaterThan(PAPER.top - 2);
-    else expect(x).toBeGreaterThan(PAPER.radius(-y, 0) - 2);
+    const high = (seated({ x: 0, y: 0 }).y - y) / SIZE;
+    if (view === 4) expect(high).toBeGreaterThan(SKINS.full.top - 2);
+    else expect(x).toBeGreaterThan(ridgeAt("full", high) * SIZE - 2);
   });
 
-  it("starts at the flame's tip from straight behind, not across it", () => {
+  it("starts at the crest from straight behind, not across it", () => {
     const { gaze, crest } = frame(4);
     expect(gaze).toEqual(crest);
     expect(-crest.y).toBeGreaterThan(-frame(3).gaze!.y);
@@ -215,7 +220,7 @@ describe("Cragmuff's points", () => {
       1,
       false,
       "raid",
-      ...(today ? [] : [CRAGMUFF_A.build]),
+      ...(today ? [] : [CRAGMUFF_CROWNED.build]),
     );
 
   it("light its chest from behind round its body, standing or reared", () => {

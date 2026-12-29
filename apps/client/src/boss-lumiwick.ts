@@ -29,12 +29,20 @@ import {
   TODAY,
   type LumiBuild,
   type LumiStage,
+  type Side,
 } from "./boss-redesign/lumiwick/skeleton";
 
 /** World pixels per rig unit: Lumiwick's size in battle. */
 export const LUMI_SCALE = 0.86;
 /** On the floor (grounded or beaten), the hem rests here (rig units above the floor). */
 export const GROUND_H = 70;
+/**
+ * A story's phase hangs it here, higher than the raid's flight, its attacks
+ * lifting it only this share as much (rig units).
+ */
+const ALOFT = { h: 206, lift: 0.25 } as const;
+/** Come down lit, its hem rests here: by a tail, just off the floor (rig units). */
+const LANDED_H = GROUND_H + 6;
 /** Facing 0..7 (0 towards the camera, 2 screen right) → drawn view and mirror. */
 export const FACING = [
   { v: 0, m: false },
@@ -656,6 +664,16 @@ export interface LumiCue extends HurtCue {
   roarAge: number;
   /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
   lavish?: boolean;
+  /** 0-1: up out of reach, higher than it flies in the raid (a story's phase). */
+  climb?: number;
+  /** 0-1: on its way down from there of its own accord, lit (that phase's end). */
+  settle?: number;
+}
+/** An arm on its way from one pose of the tables to the next. */
+export interface ArmMove {
+  from: string;
+  to: string;
+  share: number;
 }
 export interface LumiPose extends Keys {
   action: string;
@@ -676,8 +694,12 @@ export interface LumiPose extends Keys {
   stir?: boolean;
   /** 0-1: at rest high in the air, where a redesigned one hovers lower. */
   aloft?: number;
+  /** Its eyes are shut for a blink, not by what it is doing. */
+  blinks?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
+  /** How a redesign's arms follow the tables' poses. */
+  arms?: Record<Side, ArmMove>;
 }
 /** Which table and time a moment of battle reads (most important first). */
 export function lumiwickAction(c: LumiCue): { id: string; t: number } {
@@ -733,6 +755,20 @@ export function lumiwickPose(c: LumiCue): LumiPose {
   // before its first takeoff (and between flights) it floats low over the terrace
   if (id !== "grounded" && id !== "defeat" && id !== "takeoff")
     P.h = GROUND_H + (P.h - GROUND_H) * (0.35 + 0.65 * clamp(c.flight));
+  if (c.climb && !c.dead)
+    P.h = lerp(
+      P.h,
+      ALOFT.h + (P.h - BASE.h) * ALOFT.lift,
+      smooth(0, 1, c.climb),
+    );
+  if (c.settle) {
+    // The laugh stops first; then it sinks, burning, and rests.
+    const down = smooth(0, 1, c.settle);
+    P.h = lerp(P.h, LANDED_H, down);
+    const rests = c.settle > 0.75;
+    P.mouth = rests ? "smirk" : "flat";
+    if (rests) P.expr = "closed";
+  }
   const air = smooth(84, 124, P.h);
   P.bdy += Math.sin(clock * 1.7) * 3.4 * live * air;
   P.brot += Math.sin(clock * 1.05) * 0.035 * live * air;
@@ -772,8 +808,10 @@ export function lumiwickPose(c: LumiCue): LumiPose {
     P.sx *= 1 + 0.08 * c.hurt;
     P.brot -= 0.1 * c.hurt;
   }
-  if (live && (P.expr === "idle" || P.expr === "glare") && clock % 3.3 > 3.18)
+  if (live && (P.expr === "idle" || P.expr === "glare") && clock % 3.3 > 3.18) {
     P.expr = "closed";
+    P.blinks = true;
+  }
   return P;
 }
 /** The facing shown (eight ways, with hysteresis), from where it faces on screen. */
@@ -826,6 +864,8 @@ export interface LumiFrame {
   crest: P2;
   hem: P2;
   heart: P2 & { open: number };
+  /** Where its fire burns, for one that has it somewhere else than its hem. */
+  fire?: P2;
   eyes: P2[];
   /** Where its look leaves from; none from behind for today's. */
   gaze?: P2;
@@ -835,6 +875,8 @@ export interface LumiFrame {
   view: number;
   mirror: boolean;
 }
+/** How far over its head the dizzy stars circle (px). */
+const STARS_UP = 46;
 const WICK_BY_PHASE = [1, 1, 1.25, 1.55];
 /**
  * Where every piece goes this frame (back to front), in world pixels from
@@ -955,6 +997,8 @@ export function lumiwickPlacements(
           ? { ...res.crest }
           : pt(body, past.x, past.y)
         : amid(res.eyes);
+      const burns = build.fire?.[v];
+      res.fire = burns && pt(body, burns.x, burns.y);
       res.head = pt(body, 0, yS(30));
       if (P.crumple > 0.01)
         place(
@@ -999,7 +1043,7 @@ export function lumiwickPlacements(
         key: `star${i}`,
         piece: "star",
         x: res.head.x + Math.cos(a) * 40,
-        y: res.head.y - 46 + Math.sin(a) * 9,
+        y: res.head.y - (build.starsUp ?? STARS_UP) + Math.sin(a) * 9,
         rot: a,
         sx: 0.85,
         sy: 0.85,

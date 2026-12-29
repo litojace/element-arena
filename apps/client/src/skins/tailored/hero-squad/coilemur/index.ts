@@ -10,6 +10,8 @@ import type { TiltedRing } from "../../props/tilted-ring";
 import { headband } from "../../starlight-idol/props/headband";
 import { belt } from "../../stars-stripes/props/belt";
 import { seat } from "../../stars-stripes/props/seat";
+import { sewn } from "../../drape";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { FURS } from "../props/furs";
@@ -48,6 +50,27 @@ const buckle =
     COPPER.base,
     ` stroke="${INK}" stroke-width="1.7"`,
   ) + line("M-3.6 -2.4V2.4M0 -2.4V2.4M3.6 -2.4V2.4", COPPER.deep, 1.5);
+const BELT = { v: 148, wide: 6, leather: COPPER, ink: INK, buckle };
+/** A magnet of two poles, in red with steel ends, round (0, 0). */
+const POLES = "M-4.6 4.4V-.6Q-4.6 -4.8 0 -4.8Q4.6 -4.8 4.6 -.6V4.4";
+const poles =
+  line(POLES, INK, 6) +
+  line(POLES, RED.base, 3.6) +
+  line("M-4.6 2.4V4.6M4.6 2.4V4.6", "#e4e9f2", 3.6) +
+  line("M-3.6 -2.6Q-2.4 -4.4 0 -4.6", RED.light, 1);
+/** A straight tool flap off the belt, copper along its foot, its sign on it. */
+const OVER_TAIL = flapOverTail({
+  top: 149,
+  out: [82, 152.6],
+  foot: 166,
+  wide: [17, 20],
+  cloth: GRAPHITE,
+  worn: (_, on) =>
+    line(on.level(166), COPPER.deep, 6.4) +
+    line(on.level(166.4), COPPER.base, 4.6) +
+    sewn(poles, on.spot(0.5, 160.4), 0.7),
+  belt: { art: () => belt(SHIRT.on.front, "up", BELT), at: [150.2, 157.6] },
+});
 const suit = (k: Kit, dir: RedesignView) =>
   seat(k, dir, GRAPHITE) +
   garment(k, dir, {
@@ -65,8 +88,7 @@ const suit = (k: Kit, dir: RedesignView) =>
             path(cut, RED.base, ' stroke="none"')
           );
         })
-        .join("") +
-      belt(on, dir, { v: 148, wide: 6, leather: COPPER, ink: INK, buckle }),
+        .join("") + belt(on, dir, BELT),
   }) +
   standCollar(k, dir, {
     cloth: GRAPHITE,
@@ -123,6 +145,7 @@ const coils = (k: Kit, dir: RedesignView) =>
  * copper, two small coils on its headband and a hand magnet, its tips alight.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: OVER_TAIL,
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

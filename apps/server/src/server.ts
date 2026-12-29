@@ -6,6 +6,7 @@ import { apiClock, apiCors, clientOrigins } from "./api-cors.js";
 import { ClientAddresses, WindowLimits, floodGuard } from "./abuse-limits.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
+import { roomClaims } from "./spire-claims.js";
 import {
   spireStartFrom,
   spireZoneTop,
@@ -26,10 +27,11 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { RoomRecords } from "./room-record.js";
-import { StickerOwners } from "./sticker-owners.js";
+import { stickerOwners } from "./sticker-owners.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
+import { plazaNotes } from "./handlers/plaza-notes.js";
 import { registerPartyHandlers } from "./handlers/party.js";
 import { registerRaidHandlers } from "./handlers/raid.js";
 import { registerPracticeHandlers } from "./handlers/practice.js";
@@ -930,10 +932,7 @@ export function createArenaServer(
       online: onlineCount(),
       queued: quickQueue.size,
     });
-  const stickers = new StickerOwners({
-    packsOf: (id) => accounts.stickerPacks?.(id) ?? Promise.resolve([]),
-    failed: (error) => connectionLog("sticker-packs-failed", { error }),
-  });
+  const stickers = stickerOwners(accounts, connectionLog);
   const chat = new ChatHub({
     // Typed lines are on unless CHAT_FREE_TEXT=off (a switch to pause them).
     freeText: () =>
@@ -1436,6 +1435,7 @@ export function createArenaServer(
     connectionLog,
   );
   installStoryRoutes(app, accounts, story);
+  const notes = plazaNotes(story, connectionLog);
   const storyFinish = {
     story,
     tell: (accountId: string, event: string, payload?: unknown) => {
@@ -1827,20 +1827,8 @@ export function createArenaServer(
       )
         .then((result) => {
           if (arena.spire.runId !== runId || !save) return;
-          const fighterOf = new Map(
-            [...(owners ?? new Map<string, string>())].map(([f, acc]) => [
-              acc,
-              f,
-            ]),
-          );
           save.status = "saved";
-          save.claims = result.newClaims
-            .filter((c) => fighterOf.has(c.accountId))
-            .map((c) => ({
-              playerId: fighterOf.get(c.accountId)!,
-              coins: c.coins,
-              titles: c.titles,
-            }));
+          save.claims = roomClaims(result, owners);
           for (const socket of io.sockets.sockets.values())
             if (players.some((p) => p.accountId === socket.data.account?.id)) {
               socket.emit("account-changed");
@@ -3140,6 +3128,7 @@ export function createArenaServer(
       portraitChoice,
       chat,
       accounts,
+      notes,
     });
     registerSessionHandlers(socket, {
       requirePlayer,

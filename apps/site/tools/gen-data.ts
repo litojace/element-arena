@@ -10,6 +10,7 @@
 // make-skin-clips.py). tests/unit/site.test.ts fails when the JSON no longer
 // matches the game, so a balance change can't leave the site stale: run this
 // again and commit.
+import { shownBossWords } from "../../../packages/shared/src/boss-shown-names";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -123,38 +124,38 @@ const RAID_ART: Record<
 > = {
   grumblecrag: {
     side: "right",
-    face: 50,
+    face: 46,
     alt: "Cragmuff slams the ground inside a ring of red as the climbers dodge",
   },
   tidewyrm: {
     side: "left",
-    face: 50,
-    alt: "Tidelotl leaps from the pool in the middle of the court as its cone of water sweeps toward the climbers",
+    face: 30,
+    alt: "Crabalot, a coral hermit crab with a sandcastle on its back, throws up a ring of water in the middle of the court while its bubbles fly",
   },
   gloomshade: {
     side: "right",
-    face: 50,
-    alt: "Inkpurr looms over the climbers as ink hands rise from the red-marked tiles",
+    face: 40,
+    alt: "Inkpurr, the cat in the ink pot, sends a wave of ink with claws and eyes racing across the floor at the climbers",
   },
   somnara: {
     side: "left",
-    face: 55,
-    alt: "four climbers round the sleepy baku on the cloud floor",
+    face: 30,
+    alt: "Snoozaku, the moon that dozed off, opens one eye and roars out a ring of dream clouds",
   },
   prismatail: {
     side: "right",
-    face: 60,
-    alt: "light beams cross the hall as four climbers hit the snail",
+    face: 40,
+    alt: "Prismell, the mirror ball snail, flashes its shell inside a ring of rainbow crystals",
   },
   emberwing: {
     side: "left",
-    face: 55,
-    alt: "Lumiwick, the floating lantern, bursts into flame over the braziers",
+    face: 30,
+    alt: "Lumiwick, the hot-air balloon, admires its toasted marshmallow above the lane it just set on fire",
   },
   "storm-twins": {
     side: "right",
-    face: 55,
-    alt: "The Storm Twins raise a static field around a climber",
+    face: 52,
+    alt: "The Storm Twins, two living umbrellas, stretch a rope of lightning between their crooks",
   },
 };
 const lineup = RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id]);
@@ -176,12 +177,12 @@ const raidPanels = lineup
     ) => `<article class="raid" id="raid-${b.id}" role="tabpanel" aria-labelledby="pick-${b.id}" data-side="${RAID_ART[b.id].side}" style="--el: var(--el-${b.element.toLowerCase()}); --fx: ${RAID_ART[b.id].face}%"${i ? " hidden" : ""}>
   <picture class="raid-art">
     <source type="image/avif" srcset="img/raids/${b.id}-fight-960.avif 960w, img/raids/${b.id}-fight-1440.avif 1440w" sizes="${RAID_SIZES}" />
-    <img src="img/raids/${b.id}-fight-960.webp" srcset="img/raids/${b.id}-fight-960.webp 960w, img/raids/${b.id}-fight-1440.webp 1440w" sizes="${RAID_SIZES}" alt="${esc(`A raid on ${b.name} in the game: ${RAID_ART[b.id].alt}`)}" width="1440" height="960" loading="lazy" decoding="async" />
+    <img src="img/raids/${b.id}-fight-960.webp" srcset="img/raids/${b.id}-fight-960.webp 960w, img/raids/${b.id}-fight-1440.webp 1440w" sizes="${RAID_SIZES}" alt="${esc(shownBossWords(`A raid on ${b.name} in the game: ${RAID_ART[b.id].alt}`))}" width="1440" height="960" loading="lazy" decoding="async" />
   </picture>
   <div class="raid-tx">
     <p class="raid-when">${i === 0 ? `<span class="start-tag">Start here</span>` : ""}${b.element} · ${rewardsOf(b.id)} rewards</p>
     ${stars(b.stars)}
-    <h3>${esc(b.name)}</h3>
+    <h3>${esc(shownBossWords(b.name))}</h3>
     <p class="epithet">${esc(b.epithet)}</p>
     <p class="blurb">${esc(b.blurb)}</p>
     <div class="beat"><span>How to beat it</span><p class="trick">${esc(b.signature)}</p></div>
@@ -196,7 +197,7 @@ const raidTabs = lineup
       i,
     ) => `<button type="button" class="pick" role="tab" id="pick-${b.id}" aria-controls="raid-${b.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" style="--el: var(--el-${b.element.toLowerCase()})">
   <img src="img/bosses/${b.id}.webp" alt="" width="400" height="600" loading="lazy" decoding="async" />
-  <span class="s" aria-hidden="true">${"★".repeat(b.stars)}</span><span class="n">${esc(b.name)}</span>
+  <span class="s" aria-hidden="true">${"★".repeat(b.stars)}</span><span class="n">${esc(shownBossWords(b.name))}</span>
 </button>`,
   )
   .join("\n");
@@ -233,12 +234,7 @@ const SLOT_NAMES: Record<string, string> = {
   victory: "Victory for every fighter",
   entrance: "Entrance for every fighter",
   frame: "Portrait frame",
-  colours: "Colours for every fighter",
-};
-/** What a loop plays, for its description (the fitting room's showcase). */
-const PLAYS: Record<string, string> = {
-  mythical: "casting its ultimate at Stage III",
-  legendary: "playing its victory",
+  colours: "Colors for every fighter",
 };
 /** The pause and play switch every stage carries (site.js). */
 const MOTION_BUTTON = `<button type="button" class="motion" data-motion-toggle aria-label="Pause motion"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>`;
@@ -262,7 +258,8 @@ const piecesOf = (list: [string, string][], noteFor?: (id: string) => string) =>
         : item.rarity === "legendary" && skin
           ? "Comes with its own entrance and victory."
           : "Every fighter can wear it.";
-    const plays = skin ? (PLAYS[item.rarity] ?? "") : "playing on Voltkit";
+    // What its loop plays (scripts/site-clips/skin-clips.ts), for its description.
+    const plays = skin ? "playing its victory" : "playing on Voltkit";
     return { pic, id, item, kind, set, note: noteFor?.(id) ?? note, plays };
   });
 type Piece = ReturnType<typeof piecesOf>[number];
@@ -276,7 +273,7 @@ const spotsOf = (pieces: Piece[]) =>
       ) => `<article class="spot r-${x.item.rarity}" id="spot-${x.pic}" role="tabpanel" aria-labelledby="pick-shop-${x.pic}"${i ? " hidden" : ""}>
   <div class="stage">
     <span class="stage-rays" aria-hidden="true"></span>
-    <video muted loop playsinline preload="none" poster="img/skins/${x.id}.webp" width="720" height="720" aria-label="${esc(x.item.name)} in the game's fitting room${x.plays ? `, ${x.plays}` : ""}"><source src="media/skins/${x.id}.mp4" type="video/mp4" /></video>
+    <video muted loop playsinline preload="none" poster="img/skins/${x.id}.webp" width="720" height="720" aria-label="${esc(x.item.name)} in the game's fitting room, ${x.plays}"><source src="media/skins/${x.id}.mp4" type="video/mp4" /></video>
     <span class="stage-sparks" aria-hidden="true"></span>
     <span class="stage-slash" aria-hidden="true"></span>
     ${MOTION_BUTTON}
@@ -330,7 +327,7 @@ const placeAlt: Record<string, string> = {
   photo:
     "A polaroid from the Photo Spot: Blaze with Rin and Kai, ready to save to the album",
   cafe: "Players at the Volt Boba truck, with its free drink sign",
-  pitch: "Players and the ball on the Orb Ball pitch",
+  pitch: "Players and the ball on the Orb Ball field",
   track: "Runners in the Dash Track's lane at the start line",
   leader: "The TOP DASH board with this week's fastest laps beside the track",
   pond: "A player fishing from the dock as the bobber dips, two friends behind",

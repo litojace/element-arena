@@ -2,6 +2,7 @@
 // by the battle's own rig from the cues the battle gives it.
 import Phaser from "phaser";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { actorOf } from "./actors";
 import { showDesign } from "./designs";
 
@@ -21,11 +22,15 @@ export interface Strips {
   cell: number;
   zoom: number;
   background: string;
+  /** From the pictures the game ships, not painted now (faster by far). */
+  shipped: boolean;
 }
 /** Steps before each picture, so what eases into its pose has. */
 const LEAD = 14;
 const STEP = 1 / 30;
 const START = 1.7;
+/** Where the floor is in a cell, of its height: room for the tallest boss over it. */
+const FLOOR = 0.83;
 
 export async function drawStrips(o: Strips) {
   const actor = actorOf(o.boss);
@@ -41,6 +46,17 @@ export async function drawStrips(o: Strips) {
     audio: { noAudio: true },
     render: { antialias: true, preserveDrawingBuffer: true },
     scene: {
+      preload(this: Phaser.Scene) {
+        for (const look of o.looks) {
+          showDesign(look, o.shipped);
+          for (const { form } of o.strips)
+            queueBossPage(
+              this,
+              o.boss,
+              form === "ascendant" ? form : undefined,
+            );
+        }
+      },
       create(this: Phaser.Scene) {
         scene = this;
         ready();
@@ -66,7 +82,7 @@ export async function drawStrips(o: Strips) {
           .graphics()
           .setPosition(
             (n + 0.5) * o.cell,
-            (s * o.looks.length + l + 0.7) * o.cell,
+            (s * o.looks.length + l + FLOOR) * o.cell,
           )
           .setScale(o.zoom),
       })),
@@ -79,7 +95,7 @@ export async function drawStrips(o: Strips) {
       for (const { strip, look, move, at, g } of cells) {
         // From a little before the move began, so its stride is where it would be.
         if (step > LEAD + Math.round(at / STEP)) continue;
-        showDesign(look);
+        showDesign(look, o.shipped);
         const angle = Math.PI / 2 - (strip.turn * Math.PI) / 180,
           t = Math.max(0, at - step * STEP),
           gone = -(move.speed ?? 0) * step * STEP;

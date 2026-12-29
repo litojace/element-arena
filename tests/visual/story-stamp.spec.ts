@@ -2,8 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
+import type { StoryState } from "../../packages/shared/src/story/progress";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { openLobby, snap } from "./helpers";
+import { openLobby, skipTour, snap } from "./helpers";
 import { KAI, KAI_FRIEND, kaiHistory, myHistory } from "./history-fixture";
 import { expectMarksWhole } from "./marks-cut";
 import { pictureDiff } from "./picture-diff";
@@ -43,6 +45,23 @@ const ALL = Array.from({ length: 7 }, (_, i) => ({
   order: i + 1,
   gold: i % 3 !== 2,
 }));
+/** The finale's too: only a player who has finished it sees that one. */
+const WITH_FINALE = [...ALL, { order: FINALE_CHAPTER.order, gold: true }];
+const FINISHED: StoryState = {
+  content: 1,
+  chapters: [
+    {
+      id: FINALE_CHAPTER.id,
+      open: true,
+      done: true,
+      stars: 5,
+      stages: [],
+      chests: [],
+    },
+  ],
+  needsUpdate: [],
+  upcoming: [],
+};
 
 async function open(
   page: Page,
@@ -117,7 +136,7 @@ for (const size of SIZES)
         1,
       );
       await expect(page.locator(".friend-card-panel .story-stamp")).toHaveClass(
-        /is-full/,
+        /is-gold/,
       );
       await settled(page, ".friend-card-panel");
       expect(await layoutProblems(page, looks(size))).toEqual([]);
@@ -237,7 +256,9 @@ for (const lang of LOCALES)
     }
   });
 for (const size of SIZES)
-  test(`a full set at ${size.name}`, async ({ browser }, info) => {
+  test(`a full set, the finale's too, at ${size.name}`, async ({
+    browser,
+  }, info) => {
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
       isMobile: size.phone,
@@ -245,12 +266,18 @@ for (const size of SIZES)
     });
     try {
       const page = await context.newPage();
-      await open(page, size, { [KAI]: ALL });
+      // (Its film would greet them over the Lobby: only the finale is here.)
+      await skipTour(page);
+      await page.addInitScript((story) => {
+        Object.assign(window, { __story: story });
+      }, FINISHED);
+      await open(page, size, { [KAI]: WITH_FINALE });
       await openFriendsCard(page);
       await expect(page.locator(".friend-card-panel .story-stamp")).toHaveCount(
-        7,
+        8,
       );
       await settled(page, ".friend-card-panel");
+      expect(await notesOut(page)).toEqual([]);
       await snap(page, info, `stamp-full-${size.name}`);
     } finally {
       await context.close();

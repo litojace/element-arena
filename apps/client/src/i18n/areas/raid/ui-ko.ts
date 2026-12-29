@@ -336,7 +336,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.hud.phase": "페이즈 {n}/3",
   "raid.hud.phaseLabel": "페이즈 {n}/3",
   "raid.hud.health": "보스 체력",
-  "raid.hud.healthText": "체력 {n}%. 체력 67%와 33%에서 의식을 골라요.",
+  "raid.hud.healthText": "체력 {n}%. 체력 67%와 33%에서 새 장이 시작돼요.",
   "raid.hud.elapsed": "레이드 경과 시간",
   "raid.hud.stagger": "그로기",
   "raid.hud.staggerOpen": "그로기 · 코어 노출",
@@ -367,7 +367,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.twinsFinish":
     "둘 다 깎은 다음 같이 마무리해요. Fizz나 Crackle을 눌러 조준.",
   "raid.cue.twinsBalance":
-    "체력 바 균형을 맞춰요. 합계 체력 67%와 33%에서 의식이 열려요.",
+    "체력 바 균형을 맞춰요. 합계 체력 67%와 33%에서 새 장이 시작돼요.",
   "raid.cue.wingsBroken": "날개가 부러졌어요, 심장이 계속 드러나 있어요!",
   "raid.cue.grounded": "추락! 궁극기 쏟아부어요! 불바닥이 줄었어요.",
   "raid.cue.heatMark": "열기 표식! 표시된 팀원 모두에게서 떨어져요!",
@@ -497,9 +497,9 @@ const lines: Lines<typeof raidUi> = {
     "꿈 공개, 오른쪽에서 왼쪽으로 읽고, 흐려졌어요: 기억해요. 1–4로 알리고 발판을 밟아요 ({step}/{length}).",
   "raid.cue.runeCalled": "{rune} 신호! 그 룬 발판으로 ({step}/{length})!",
   "raid.cue.listen": "꿈꾸는 자가 알려 주는 룬을 듣고 발판을 순서대로 밟아요.",
-  "raid.cue.solved": "꿈 해결! Snoozaku의 빛나는 심장을 때려요!",
+  "raid.cue.solved": "꿈 해결! Snoozaku의 별 등불을 때려요!",
   "raid.cue.lullaby": "자장가 링, 점프! 졸음이 세 번 쌓이면 잠들어요.",
-  "raid.cue.trunk": "코 내려치기! 표시된 경로에서 나가요!",
+  "raid.cue.trunk": "수면모자 내려치기! 표시된 경로에서 나가요!",
   "raid.cue.dreamBubbles": "꿈 거품을 터뜨리거나 따돌려요.",
   "raid.cue.eclipse":
     "일식! 햇빛이 떨어지는 원에서 나가요! 빛은 금색 천창에서 열려요.",

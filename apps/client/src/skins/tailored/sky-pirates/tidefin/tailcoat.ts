@@ -27,10 +27,8 @@ const TAILS: Record<RedesignView, readonly string[]> = {
     "M132 140Q136 156 139 170L126 172L120 146Z",
   ],
   left: ["M108 140Q134 140 134 148Q142 160 145 172L118 173.6Q112 158 108 140Z"],
-  up: [
-    "M68 142Q63 158 62 171Q79 176.4 97 174.6L99.4 142Z",
-    "M132 142Q137 158 138 171Q121 176.4 103 174.6L100.6 142Z",
-  ],
+  // Whole behind: they close over its own tail in a deep pleat.
+  up: ["M68 142Q63 158 62 171Q100 177.4 138 171Q137 158 132 142Z"],
 };
 /** Seen in front they are the lining's side, past the legs. */
 export const tails = (k: Kit, dir: RedesignView) =>
@@ -69,7 +67,17 @@ export const tails = (k: Kit, dir: RedesignView) =>
               7,
               NAVY,
               { depth: 0.6 },
-            )) + braid(d, 3.4),
+            )) +
+          (dir === "up"
+            ? line("M100 150V172", INK, 2) +
+              line(
+                "M97 160Q95.6 166 95 173M103 160Q104.4 166 105 173",
+                NAVY.deep,
+                3,
+                0.8,
+              )
+            : "") +
+          braid(d, 3.4),
       ),
     )
     .join("");

@@ -64,11 +64,12 @@ describe("the boss list", () => {
     const html = raidMarkup(raidView(), data());
     expect(count(html, /data-raid-card="/g)).toBe(RAID_BOSS_ORDER.length);
     expect(html).not.toContain("data-raid-practice-card");
-    // New players: one open boss, the rest (and the Spire, the last tile)
-    // say why they are locked.
+    // New players: one open boss, the rest say why they are locked. The
+    // Spire, the last tile, is open to them up to floor 4 and says so.
     expect(count(html, /Clear Cragmuff first/g)).toBe(
-      RAID_BOSS_ORDER.length - 1 + 1,
+      RAID_BOSS_ORDER.length - 1,
     );
+    expect(count(html, /Floors 1–4 are open to everyone/g)).toBe(1);
     expect(raidUnlocked(null, "grumblecrag")).toBe(true);
     expect(raidUnlocked(progress(), "tidewyrm")).toBe(false);
     const after = progress({
@@ -252,7 +253,7 @@ describe("a boss page", () => {
   it("says why a raid can't start, and what Solo and With party do", () => {
     const v = raidView("tidewyrm", { mode: "boss" });
     expect(startState(v, data()).reason).toBe(
-      "Clear Cragmuff once to unlock Tidelotl.",
+      "Clear Cragmuff once to unlock Crabalot.",
     );
     const g = raidView("grumblecrag", { mode: "boss" });
     expect(startState(g, data()).ok).toBe(true);

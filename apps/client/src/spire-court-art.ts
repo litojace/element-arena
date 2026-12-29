@@ -3152,6 +3152,7 @@ const STYLE: Record<SpireCourtLayoutId, BlockStyle> = {
   crystals: "outcrop",
   pylons: "pylon",
   captain: "outcrop",
+  open: "outcrop",
 };
 /** A crystal point standing on the ground at (x, y), `h` tall, leaning `lean`. */
 function crystal(
@@ -4125,9 +4126,10 @@ export function spireFloorPieces(
   floor: number,
   kind: SpireFloorKind,
   k: number,
+  open = false,
 ): SpirePiece[] {
   const t = spireTheme(zone);
-  const layout = spireCourtLayout(floor, kind);
+  const layout = spireCourtLayout(floor, kind, open);
   // The height's dusk is painted into the stone (crystals keep their light).
   const height = spireHeight(floor);
   const out: SpirePiece[] = [];
@@ -4164,11 +4166,13 @@ export function spireFloorPieces(
       ...shadowFrame(SPIRE_STAIRS),
       paint: (c) => paintShadow(c, t, SPIRE_STAIRS, k),
     });
-    out.push({
-      name: "number",
-      ...numberFrame(),
-      paint: (c) => paintNumber(c, t, floor, k),
-    });
+    // An open floor belongs to its stage: no floor number in its middle.
+    if (!open)
+      out.push({
+        name: "number",
+        ...numberFrame(),
+        paint: (c) => paintNumber(c, t, floor, k),
+      });
   }
   out.push({
     name: "star",

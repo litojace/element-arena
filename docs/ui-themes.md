@@ -152,6 +152,12 @@ battle canvas, which no look touches) and the frame-rate profiles
     with Reduce motion and on Low graphics (`.is-still`), and leave the
     page with the story map. `tests/visual/story-trail.spec.ts`;
     docs/story-trail.md.
+  - **The story card's next lamp (27 Dec 2026):** part of the card the
+    owner chose ("uh làm theo C đi"). On the Lobby's story card the next
+    chapter's lamp fades in and out, one small glow, only its opacity
+    (`themes/poster/story-card.css`, one endless rule). It pauses while the
+    Lobby is hidden whole (`is-away`); Reduce motion and Low graphics hold
+    it lit. `tests/visual/story-intro.spec.ts`; docs/story-introduction.md.
   - **The Shop's pet, by the owner's leave (5 Dec 2026):** "trong shop pet
     cứng đờ ... ko cử động được sinh động như ở ngoài plaza". The Pets
     tab's stage pet moves part by part for as long as the stage shows:

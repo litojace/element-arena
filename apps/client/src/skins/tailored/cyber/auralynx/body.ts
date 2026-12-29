@@ -1,11 +1,13 @@
-import { dot, line, path } from "../../../../champion-redesign/kit";
+import { dot, flat, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { sewn, type Drape } from "../../drape";
+import { steelFill } from "../../armor/steel";
+import { flapOverTail } from "../../over-tail/flap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit } from "../../types";
 import { CRATE, robotBody } from "../props/body";
 import { CHROME, INK } from "../props/paint";
-import { PEARL, PERIWINKLE } from "./cloth";
+import { PEARL, PERIWINKLE, PRISM } from "./cloth";
 
 /** Its level: a drop of air in green water, still in the middle. */
 const LEVEL =
@@ -43,6 +45,26 @@ const mapTube = (on: Drape) =>
     }</g>`,
     on.spot(0, 133),
   );
+/** A pearl plate over its tail's joint, the prism it measures light by set in it. */
+export const TAIL_PLATE = flapOverTail({
+  top: 149,
+  foot: 166,
+  wide: [18, 20],
+  cut: "round",
+  fill: (k) => steelFill(k, "tailplate", PEARL, [84, 150, 116, 168]),
+  worn: (_, on, edge) =>
+    line(edge, PERIWINKLE.deep, 7.4) +
+    line(edge, PERIWINKLE.base, 5.4) +
+    line("M100 153.6L106.6 164H93.4Z", INK, 4) +
+    flat("M100 153.6L106.6 164H93.4Z", PRISM) +
+    line("M100 156.4L96.4 162", "#ffffff", 1.3) +
+    [-0.66, 0.66]
+      .map((u) => {
+        const { x, y } = on.spot(u, 154);
+        return dot(x, y, 2, 2, INK) + dot(x, y, 1.2, 1.2, CHROME.base);
+      })
+      .join(""),
+});
 export const surveyorBody = (k: Kit, dir: RedesignView) =>
   robotBody(k, dir, {
     paint: PERIWINKLE,

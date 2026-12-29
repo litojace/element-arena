@@ -334,7 +334,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.hud.phase": "フェーズ {n}/3",
   "raid.hud.phaseLabel": "フェーズ {n}/3",
   "raid.hud.health": "ボスの体力",
-  "raid.hud.healthText": "体力{n}%。体力67%と33%で秘儀を選べるよ。",
+  "raid.hud.healthText": "体力{n}%。体力67%と33%で次の章に進むよ。",
   "raid.hud.elapsed": "レイド経過時間",
   "raid.hud.stagger": "スタン",
   "raid.hud.staggerOpen": "スタン · コア露出",
@@ -365,7 +365,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.twinsFinish":
     "2体とも削ってから同時に倒そう。FizzかCrackleをタップで狙える。",
   "raid.cue.twinsBalance":
-    "2本のゲージをそろえよう。合計体力67%と33%で秘儀が開く。",
+    "2本のゲージをそろえよう。合計体力67%と33%で次の章へ。",
   "raid.cue.wingsBroken": "翼が折れた、心臓はむき出しのまま！",
   "raid.cue.grounded": "墜落！必殺技をぶちこめ！炎の床は小さくなった。",
   "raid.cue.heatMark": "ヒートマーク！マークされた仲間全員から離れて！",
@@ -499,9 +499,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.runeCalled":
     "{rune}が伝わった、そのルーンのパッドへ（{step}/{length}）！",
   "raid.cue.listen": "ドリーマーのルーンを聞いて、順番にパッドを踏もう。",
-  "raid.cue.solved": "夢を解いた！Snoozakuの輝く心臓を叩け！",
+  "raid.cue.solved": "夢を解いた！Snoozakuの星のランプを叩け！",
   "raid.cue.lullaby": "子守唄リング、ジャンプ！眠気が3つたまると寝ちゃう。",
-  "raid.cue.trunk": "鼻たたきつけ！マークされたレーンから出て！",
+  "raid.cue.trunk": "ナイトキャップ叩き！マークされたレーンから出て！",
   "raid.cue.dreamBubbles": "夢の泡を割るか、振り切ろう。",
   "raid.cue.eclipse": "日食！陽だまりから出て！光は金色の窓から開く。",
   "raid.cue.umbralAlone": "あなたに影のプリズム！天窓の光の中で浄化して！",

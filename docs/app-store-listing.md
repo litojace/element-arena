@@ -66,9 +66,9 @@ fighters, courts, bosses and art are the game's own; the music was made
 with AI (Google Gemini), whose terms allow commercial use (owner
 confirmed, 8 Dec 2026). The fonts
 (Anton, Barlow Condensed, Archivo, DM Sans) are under the SIL Open Font
-License, which allows this; their licences ship in
+License, which allows this; their licenses ship in
 `apps/client/public/assets/fonts/`. **OWNER:** confirm no art or sound
-came from a third party under another licence.
+came from a third party under another license.
 
 ### Copyright
 
@@ -119,7 +119,7 @@ RAID BOSSES AND THE SPIRE
 - Climb the Spire: 70 floors, seven zones, elites halfway up and an Ascendant boss at the top
 
 HANG OUT
-- The Plaza: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests
+- The Plaza: bounce pads, a ball field, a dash track, a photo spot, emotes, gift boxes and daily quests
 - Friends, parties of four, chat, and watching a friend's match live
 - Your party hangs out in the leader's den: eight dens to choose from
 
@@ -371,7 +371,7 @@ no login: the demo account's goes in its own fields in App Store Connect.
 ```notes
 What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, controls sized for each iPad in fights and in the Plaza, a practice mode that uses a match's camera, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
 
-To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the pitch. Bots are always playing, so one person can join in. Beside the ball, the Dash button becomes Kick.
+To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the field. Bots are always playing, so one person can join in. Beside the ball, the Dash button becomes Kick.
 
 To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
 
@@ -482,9 +482,9 @@ Apple moved regulatory declarations to this page on 16 Nov 2026.
   regions selected". The app itself stays in the EU stores. Which
   status is right is a legal call, not checked here. **OWNER:** settle it
   before anything is sold in the EU again.
-- **China mainland** (ICP, game licence, AI-generated content, Security
+- **China mainland** (ICP, game license, AI-generated content, Security
   Assessment): not needed, because China mainland is left out of
-  availability (section 9). Games there need a Chinese game licence.
+  availability (section 9). Games there need a Chinese game license.
 
 ## 5. App Privacy (the "nutrition label")
 
@@ -610,7 +610,7 @@ the Advertising Identifier (IDFA)?" **No.**
 ## 9. In-app purchases and pricing
 
 - **Price: Free** (tier 0), every territory except **China mainland**
-  (games there need a Chinese game licence).
+  (games there need a Chinese game license).
 - **One In-App Purchase: the Founder Pack** (owner, 15 Dec 2026;
   [founder-pack.md](founder-pack.md)). Non-Consumable, product ID
   `com.litojace.elementarena.founder`, $9.99, once per account: 6,000
