@@ -811,7 +811,7 @@ export const ASCENDANT_PRISMELL = {
   /** Its attacks hit harder by this share per extra raider. */
   partyDamage: 0,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
-  damage: [0.95, 1.15, 1.15, 1.15],
+  damage: [0.9, 1.15, 1.15, 1.15],
 } as const;
 
 /**
@@ -927,8 +927,8 @@ export const ASCENDANT_LUMIWICK = {
    * climber lights all three rings: at 3.5 s and 2.6 s most lone climbs ended
    * with two thirds of its health left (29 Dec 2026).
    */
-  expose: 4.6,
-  light: 2.2,
+  expose: 4.9,
+  light: 2.1,
   /**
    * Seconds an ember is drawn before it lands (the raid: 1.2). They fall on
    * whoever stands in a ring to light it, so they come with time to step out:
@@ -1018,7 +1018,7 @@ export const ASCENDANT_LUMIWICK = {
   /** Its attacks hit harder by this share per extra raider. */
   partyDamage: 0,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
-  damage: [1, 1.05, 1.05, 1],
+  damage: [0.92, 1.05, 1.05, 1],
 } as const;
 
 /**
@@ -1197,7 +1197,7 @@ export const ASCENDANT_STORM_TWINS = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.95, 0.86, 0.78],
+  cadence: [0.9, 0.72, 0.58],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1216,18 +1216,30 @@ export const ASCENDANT_STORM_TWINS = {
    * keeps every raider a spot clear of all of them and of the controls).
    * A raider alone meets it from chapter `alone`.
    */
-  overlap: { from: 2, raiders: 2, alone: 3 },
+  overlap: { from: 2, raiders: 2, alone: 2 },
   /**
    * A party meets both twins at once: from chapter `from`, with `raiders`
    * or more up, a chain or a clap one twin casts the other casts too,
    * `gap` s later (at another raider; a clap round itself). A raider alone
    * meets both twins' from chapter `alone` (both chains at them).
    */
-  pair: { from: 2, raiders: 3, gap: 0.35, alone: 3 },
+  pair: { from: 2, raiders: 3, gap: 0.35, alone: 2 },
   /** Polarity's same-sign failure: × this (the raid: × 2; no spike here). */
   polarityMismatch: 1.1,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
   damage: [1, 1.05, 1.05, 1],
+  /**
+   * Alone, the hits that can be walked or jumped out of also hit this much
+   * harder, up to 60% of the frailest champion's health and never past it.
+   * Nothing shields the twins, so theirs is the shortest fight of the last
+   * three zones and has to ask more (29 Dec 2026).
+   */
+  aloneHits: {
+    "link-beam": 1.4,
+    "chain-lightning": 1.4,
+    "twin-rush": 1.3,
+    thunderclap: 1.45,
+  } as Partial<Record<RaidAttack, number>>,
   /**
    * The court under a phone's touch controls: no safe spot, post, pad,
    * beam end or twin the party must reach sits within `controlMargin`.

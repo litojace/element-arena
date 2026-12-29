@@ -278,7 +278,9 @@ describe("the Ascendant tier", () => {
       const a = arena(size);
       for (const [kind, base] of Object.entries(kit))
         expect(
-          base * a.bossDamage(),
+          base *
+            a.bossDamage() *
+            ((size === 1 && A.aloneHits[kind as RaidAttack]) || 1),
           `${kind} with ${size}`,
         ).toBeLessThanOrEqual(0.6 * frail);
     }
@@ -989,11 +991,10 @@ describe("Twin Rush alone", () => {
 });
 
 describe("overlap and the safe-spot rule", () => {
-  it("chapter 1 (alone, before the last): nothing starts while a Mirror Charge runs", () => {
+  it("chapter 1: nothing starts while a Mirror Charge runs", () => {
     for (const [size, phase] of [
       [2, 1],
       [1, 1],
-      [1, 2],
     ]) {
       const a = arena(size, phase);
       cast(a, "mirror-charge", a.heroes()[0]);
@@ -1003,7 +1004,7 @@ describe("overlap and the safe-spot rule", () => {
   });
   it.each([
     ["from chapter 2 with two raiders up", 2, 2],
-    ["alone, in the last chapter", 1, 3],
+    ["from chapter 2 alone", 1, 2],
   ])(
     "%s: anything but Polarity, Short Circuit or another charge",
     (_, size, phase) => {
@@ -1031,13 +1032,13 @@ describe("overlap and the safe-spot rule", () => {
     a.heroes()[1].hp = 0;
     expect(a.allows("thunderclap")).toBe(false);
   });
-  it("alone, both twins clap in the last chapter only", () => {
+  it("alone, both twins clap from chapter 2", () => {
     const claps = (phase: number) => {
       const a = arena(1, phase);
       return cast(a, "thunderclap", a.heroes()[0]).map((w) => w.casterId);
     };
-    expect(new Set(claps(2)).size).toBe(1);
-    expect(new Set(claps(3)).size).toBe(2);
+    expect(new Set(claps(1)).size).toBe(1);
+    expect(new Set(claps(2)).size).toBe(2);
   });
   it("an attack that would leave no safe spot with what is live waits until it landed", () => {
     const a = arena(1, 2);
@@ -1127,6 +1128,22 @@ describe("whole raids keep the honesty rules", () => {
     });
 });
 
+describe("a lone raider's heavier hits (aloneHits)", () => {
+  const beam = (size: number, form: "ascendant" | "raid") => {
+    const a = arena(size, 1, form),
+      inside = a as unknown as { hitBy?: RaidAttack };
+    inside.hitBy = "link-beam";
+    const hit = a.bossDamage();
+    inside.hitBy = "polarity";
+    return hit / a.bossDamage();
+  };
+  it("are for what can be dodged, alone, in the Spire only", () => {
+    expect(beam(1, "ascendant")).toBeCloseTo(A.aloneHits["link-beam"]!, 5);
+    expect(beam(2, "ascendant")).toBe(1);
+    expect(beam(1, "raid")).toBe(1);
+  });
+});
+
 describe("Chain Lightning", () => {
   /** The marked raider, the slowest, walks straight out once the ring stops. */
   const struck = (size: number, form: "ascendant" | "raid", walks = true) => {
@@ -1151,11 +1168,11 @@ describe("Chain Lightning", () => {
     expect(struck(2, "ascendant")).toBe(true);
     expect(struck(1, "raid")).toBe(true);
   });
-  it("alone, both twins throw one in the last chapter", () => {
+  it("alone, both twins throw one from chapter 2", () => {
     const thrown = (phase: number) => {
       const a = arena(1, phase);
       return cast(a, "chain-lightning", a.heroes()[0]).length;
     };
-    expect([thrown(2), thrown(3)]).toEqual([1, 2]);
+    expect([thrown(1), thrown(2)]).toEqual([1, 2]);
   });
 });

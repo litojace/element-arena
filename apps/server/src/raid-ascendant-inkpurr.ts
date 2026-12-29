@@ -1113,6 +1113,19 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
         this.inkClear(all, x, y) &&
         (!night || inMoonPool(x, y, pools) || this.lit(x, y));
       if (safe(bot.x, bot.y)) {
+        // Out of its own reach it closes in, as far as the way stays clear.
+        const boss = this.boss(),
+          far = boss ? Math.hypot(boss.x - bot.x, boss.y - bot.y) : 0;
+        if (boss && far > this.kit(bot).basic.range * 0.8) {
+          const step = Math.min(CLOSING_LOOK, far) / far;
+          if (
+            safe(
+              bot.x + (boss.x - bot.x) * step,
+              bot.y + (boss.y - bot.y) * step,
+            )
+          )
+            return go(boss.x, boss.y, false);
+        }
         input.dx = input.dy = 0;
         return input;
       }
@@ -1140,6 +1153,9 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
     }
   };
 }
+
+/** How far ahead a stand-in looks before it closes in on Inkpurr (px). */
+const CLOSING_LOOK = 45;
 
 export class AscendantInkpurrArena extends AscendantInkpurrRules(
   GloomshadeArena,

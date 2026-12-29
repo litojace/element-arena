@@ -63,6 +63,7 @@ import {
   mirrorSignOf,
 } from "./twins-shapes.js";
 export * from "./twins-shapes.js";
+import { besideBeam, linkBeamLine } from "./twins-beam-side.js";
 import { StormTwinsArena, polaritySigns } from "./raid-storm-twins.js";
 import { rayToBox } from "./raid-boss-aim.js";
 import {
@@ -189,7 +190,8 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       const base = super.bossDamage();
       if (!this.twinsAscendant() || !this.smart()) return base;
       const size = Math.max(1, Math.min(4, this.raid.partySize));
-      return base * A.damage[size - 1];
+      const alone = size === 1 && this.hitBy ? A.aloneHits[this.hitBy] : 1;
+      return base * A.damage[size - 1] * (alone ?? 1);
     }
     /** Mirror Charge and Short Circuit keep their fitted lengths. */
     protected override telegraph(kind: RaidAttack, seconds: number) {
@@ -1336,7 +1338,6 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       }
       const hint = super.botHint(bot, input, go);
       const mine = this.mirrorTarget(bot);
-      if (!mine) return hint;
       // The raid's urgent answers stand (a mark, a lane, a field, a chain).
       const urgent =
         (r.polarities ?? []).some(
@@ -1350,11 +1351,28 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
             (w.kind === "static-field" &&
               Math.hypot(bot.x - w.x, bot.y - w.y) <
                 w.radius + RULES.radius + 20) ||
-            w.kind === "chain-lightning",
+            (w.kind === "chain-lightning" && !this.chainCanBeLeft()),
         ) ||
         (r.stormFields ?? []).some(
           (f) => Math.hypot(bot.x - f.x, bot.y - f.y) < f.radius + 50,
         );
+      const aside = urgent
+        ? undefined
+        : besideBeam(
+            bot,
+            linkBeamLine(r, this.beamPosts()),
+            mine ? [mine] : this.actors(),
+            twinReach(bot) - 20,
+            (p) => this.twinClearSpot([], p.x, p.y),
+          );
+      if (aside) {
+        const near =
+          mine ??
+          [...this.actors()].sort((p, q) => dist(bot, p) - dist(bot, q))[0];
+        if (near) Object.assign(input, { aimX: near.x, aimY: near.y });
+        return stay(aside.x, aside.y, 6);
+      }
+      if (!mine) return hint;
       input.aimX = mine.x;
       input.aimY = mine.y;
       if (urgent) return hint ?? input;

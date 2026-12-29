@@ -125,6 +125,12 @@ import {
 import { PET_RULES } from "../../../packages/shared/src/pets.js";
 import type { SpireFloorRule } from "./spire-floor-rule.js";
 import { SpireRares } from "./spire-rares.js";
+import {
+  drawnDangers,
+  keptOutOfDanger,
+  type Danger,
+} from "./spire-stand-in.js";
+import { beamDanger, linkBeamLine } from "./twins-beam-side.js";
 import { BotBrain, type BotDifficulty } from "./bot.js";
 import { RaidArena, raidJitter } from "./raid.js";
 import { AscendantCragmuffRules } from "./raid-ascendant-cragmuff.js";
@@ -184,6 +190,21 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * the play-tests are tuned on Normal stand-ins (raids use FILL_BOT_LEVEL).
      */
     override standInLevel: BotDifficulty = "normal";
+    /** What a stand-in never dashes, charges or leaps into (spire-stand-in.ts). */
+    protected standInDangers(): Danger[] {
+      return drawnDangers(this.raid.warnings);
+    }
+    override botInput(bot: Fighter, input: Input) {
+      const played = super.botInput(bot, input);
+      return this.ownFloor || bot.echo
+        ? played
+        : keptOutOfDanger(
+            bot,
+            played,
+            this.kit(bot).skills,
+            this.standInDangers(),
+          );
+    }
     private echoSerial = 0;
     /** The floor's waves (a big party has one more). */
     private waveList: SpireEcho[][] = [];
@@ -2186,6 +2207,11 @@ export class SpireStormArena extends SpireRules(
   /** So do their revivals, fields, beams and the raid's polarity. */
   protected override worldStep(dt: number, boss: Fighter) {
     if (this.bossFloor()) super.worldStep(dt, boss);
+  }
+  /** The twins' burning beam as well: it is no warning any more. */
+  protected override standInDangers() {
+    const beam = beamDanger(linkBeamLine(this.raid, this.beamPosts()));
+    return beam ? [...super.standInDangers(), beam] : super.standInDangers();
   }
   /**
    * A stand-in's twin-balancing and dodging are the twins' floor's; on the
