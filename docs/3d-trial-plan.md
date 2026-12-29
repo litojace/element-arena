@@ -35,3 +35,16 @@ One private page, opened by link on their iPhone and S26 Ultra, in landscape:
    7 bosses, every skin, pet and court, that is the cost of the whole move.
 
 Then the owner decides: go on, or stay 2D.
+
+## Owner's decisions, 29 Dec 2026
+
+- **Which phones a 3D version is for:** good and strong ones first. "một khi
+  đã quyết định làm 1 bản 3D cho game thì sẽ ưu tiên cho máy khá và mạnh, còn
+  máy yếu chắc k chạy nổi nên sẽ ko ưu tiên". Weak phones are not a target,
+  so the art isn't cut down for them. Whether to make a 3D version at all is
+  not decided.
+- **Champions:** cute, short and round, based on the 2D designs. "Realistic"
+  means materials and light, never a real animal's long limbs (version B
+  looked like a wolf and was scary).
+- **Tried:** smooth on the owner's Galaxy S26 Ultra. iPhone and mid-range
+  Android: not tried yet.
