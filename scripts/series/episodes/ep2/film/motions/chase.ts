@@ -1,9 +1,9 @@
 /** The chase, from the lunge to the burning nut in the air: shots 25 to 28 and
- *  30 to 36. (24, 29 and 37 move by themselves: shots/chase.ts, slam.ts.) */
+ *  32 to 36. (30, 31 and 33 are in pushing.ts; 24, 29 and 37 move by
+ *  themselves: shots/chase.ts, slam.ts.) */
 import { allWhite, sparkDart } from "./spark";
 import { both, posesOf } from "../../../../engine/arm-poses";
 import type { ArmPose } from "../../../../engine/arms";
-import { tuckedLegs } from "../../../../engine/legs";
 import type { TailPose } from "../../../../engine/tail-chain";
 import { tailThrough } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
@@ -14,26 +14,17 @@ import { MOSSLOTH_LINES } from "../../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../../cast/voltkit-poses";
 import {
-  BENCH,
   floor,
   LONE_NUT,
   MOSSLOTH,
   onBench,
   PYRANDA_ALONE,
 } from "../../kitchen-map";
-import { drawEmbers } from "../../kitchen/embers";
-import { drawFlourFalling } from "../../kitchen/flour-burst";
 import type { Place } from "../../kitchen/lens";
 import { drawNutTrail } from "../../kitchen/nut-trail";
 import { theShot } from "../../plan/timed";
 import { bagStays } from "../../shots/bag-stays";
-import { overFlour } from "../../shots/over-flour";
-import {
-  AT_THE_HALT,
-  BOX_HALTS,
-  plowedUp,
-  SLIPS_ON,
-} from "../../shots/toward-oven";
+import { AT_THE_HALT } from "../../shots/toward-oven";
 import { NUT_GOES_OFF, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
@@ -140,113 +131,6 @@ const dropsTheBag: Motion = {
   },
 };
 
-const LEAP = { off: 0.08, lands: 0.62, shoves: 0.86 } as const;
-/** From the floor behind the cake's end up onto the bench. */
-const leapsAt =
-  (to: Place) =>
-  (t: number): Place => {
-    const k = clamp((t - LEAP.off) / (LEAP.lands - LEAP.off));
-    return {
-      x: mix(to.x + 0.75, to.x, k),
-      y: mix(2.1, to.y, k),
-      up: mix(0, to.up, k) + 0.95 * 4 * k * (1 - k) * (1 - 0.25 * k),
-    };
-  };
-const magmaLeap: Motion = {
-  who({ t }, still) {
-    const it = still("cindrake");
-    if (t < LEAP.lands) {
-      const now = leapsAt(it.at)(t),
-        ground = now.y > BENCH.front ? 0 : BENCH.tall,
-        dives = ease(t, 0.3, LEAP.lands);
-      return {
-        cindrake: {
-          ...{ anew: true, box: undefined, mouth: "agape", flame: 1.6 },
-          ...{
-            at: { ...now, up: ground },
-            lifted: Math.max(0, now.up - ground),
-          },
-          ...{ legs: t > LEAP.off ? tuckedLegs("left") : undefined },
-          arms: both({ upper: 84, fore: 118 }, { upper: 74, fore: 108 }),
-          tail: TAILS.streams,
-          act(s) {
-            leansBack(s, mix(10, -16, dives));
-            const crouches = 1 - ease(t, 0, LEAP.off + 0.06);
-            s.squash(0.95 + 0.12 * crouches, 1.08 - 0.2 * crouches);
-          },
-        },
-      };
-    }
-    const hits = bump(t, LEAP.lands - 0.02, LEAP.lands + 0.22),
-      shoves = ease(t, LEAP.shoves - 0.08, LEAP.shoves + 0.08);
-    return {
-      cindrake: {
-        box: t < LEAP.shoves ? it.box : undefined,
-        act(s) {
-          s.squash(1 + 0.12 * hits, 1 - 0.16 * hits);
-          leansBack(s, 7 * (1 - shoves) - 3 * shoves);
-          bows(s, -5 * (1 - shoves));
-        },
-      },
-    };
-  },
-  scene({ t }, still, { box }) {
-    const free = t < LEAP.lands || t >= LEAP.shoves,
-      own = Math.max(0, t - LEAP.shoves);
-    return {
-      things: free ? [box(9, onBench(BOX_HALTS - 1.5 * own))] : [],
-    };
-  },
-  over(c, t, _, { lens }) {
-    drawEmbers(c, lens, t, {
-      at: leapsAt(onBench(AT_THE_HALT)),
-      ...{ from: LEAP.off, until: LEAP.lands },
-    });
-    drawFlourFalling(c, t + 1, 0.35);
-  },
-  faces: { cindrake: [{ mood: "determined" }] },
-};
-
-/** Heels in the flour; Mossloth goes by, one step on. */
-const PLOWS = { from: 2.1, to: 0.95, still: 1.75 } as const;
-const plowsX = (t: number, lasts: number) =>
-  mix(PLOWS.from, PLOWS.to, t / lasts);
-const stopTheBox: Motion = {
-  who({ t, lasts }) {
-    const steps = walks(
-      "mossloth",
-      {
-        ...{ from: MOSSLOTH[0].x, to: MOSSLOTH[1].x, facing: "right" },
-        ...{ start: 1.0, end: 1.6 },
-      },
-      t,
-    );
-    return {
-      voltkit: {
-        at: onBench(plowsX(t, lasts), 1),
-        sways: { t, by: (then) => 7 * Math.sin(then * 21) },
-        act(s) {
-          s.move(0.5 * Math.sin(t * 39), 0.45 * Math.sin(t * 31));
-          bows(s, 3 * Math.sin(t * 15));
-        },
-      },
-      mossloth: {
-        at: floor(steps.along, MOSSLOTH[1].y),
-        ...{ legs: steps.legs, arms: steps.arms, act: steps.act },
-      },
-    };
-  },
-  scene({ t, lasts }, still, ready) {
-    const x = plowsX(t, lasts);
-    return {
-      lens: trucked(still.lens, 0.75 * (x - PLOWS.still) + 0.05),
-      things: [...bagStays(ready), plowedUp(ready, x, t)],
-      covers: overFlour({ tracks: [x + 0.1, 4] }).covers(ready),
-    };
-  },
-  over: (c, t) => drawFlourFalling(c, t, 0.5),
-};
-
 const LOOKS_AT = { cake: 0.55, back: 1.05, us: 1.48 } as const;
 const whichOne: Motion = {
   who({ t }) {
@@ -273,32 +157,6 @@ const whichOne: Motion = {
     };
   },
   faces: { mossloth: [{ mood: "gentle" }] },
-};
-
-/** Its heels hardly slow it: from x to x. */
-const SLIPS = { from: SLIPS_ON + 0.24, to: SLIPS_ON - 0.24 } as const;
-const onlyOne: Motion = {
-  nears: 0.1,
-  who({ t, lasts }) {
-    return {
-      voltkit: {
-        at: onBench(mix(SLIPS.from, SLIPS.to, t / lasts), 1),
-        sways: { t, by: (then) => 7 * Math.sin(then * 21) },
-        act(s) {
-          s.move(0.6 * Math.sin(t * 37), 0.4 * Math.sin(t * 29));
-          bows(s, 3 * Math.sin(t * 15));
-        },
-      },
-    };
-  },
-  scene({ t, lasts }, still, ready) {
-    const x = mix(SLIPS.from, SLIPS.to, t / lasts);
-    return {
-      lens: trucked(still.lens, x - SLIPS_ON),
-      things: [plowedUp(ready, x, t)],
-      covers: overFlour({ tracks: [x + 0.1, 1] }).covers(ready),
-    };
-  },
 };
 
 const tooLate: Motion = {
@@ -479,6 +337,5 @@ const overThemAll: Motion = {
 
 export const CHASE_MOVES: Readonly<Record<number, Motion>> = {
   ...{ 25: lunges, 26: dropsTheBag, 27: sparkDart, 28: allWhite },
-  ...{ 30: magmaLeap, 31: stopTheBox, 32: whichOne, 33: onlyOne },
-  ...{ 34: tooLate, 35: throwsIt, 36: overThemAll },
+  ...{ 32: whichOne, 34: tooLate, 35: throwsIt, 36: overThemAll },
 };

@@ -57,7 +57,7 @@ export function lives(it: Actor, shot: number, moment: Moment): Actor {
     talks = moment.effort(it.id),
     quiet =
       hasLine && it.mouth && it.mouth !== "own" && SPEAKING.has(it.mouth)
-        ? "shut"
+        ? (it.whenQuiet ?? "shut")
         : it.mouth;
   const shuts = blinks(t, blinksOf(it.id, shot, lasts), 0.18);
   return {

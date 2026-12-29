@@ -14,21 +14,36 @@ import { bows, leansBack } from "./leaning";
 const CINDRAKE_BEHIND = BOX.wide / 2 + 0.165,
   VOLTKIT_BEFORE = BOX.wide / 2 + 0.192;
 
-/** Its near foot pushes off, far behind; the far one is under it. */
-const DRIVES: readonly LegPose[] = [
-  {
-    ...{ leg: "legL", hip: { x: -6, y: -8 } },
-    ...{ foot: { x: -6, y: ANKLE_FLAT }, toes: -1, sole: 0 },
-  },
-  {
-    ...{ leg: "legR", hip: { x: 2.5, y: -7.6 } },
-    ...{ foot: { x: 13, y: ANKLE_FLAT - 0.6 }, toes: -1, sole: -0.45 },
-    ...{ near: true, down: true },
-  },
-];
+/** How far the box goes with one shove, in units: as far as a planted foot
+ *  goes back under its body. */
+export const ONE_SHOVE = 0.118;
+/** Its feet `k` shoves on: one stands where it is while the body goes over it,
+ *  the other comes forward in the air, by turns. */
+const drives = (k: number): readonly LegPose[] => {
+  const turn = ((k % 2) + 2) % 2,
+    nearStands = turn <= 1,
+    part = nearStands ? turn : turn - 1,
+    [stands, comes] = [10 * part, 10 * (1 - part)],
+    lifts = 3 * Math.sin(Math.PI * part),
+    near = nearStands ? stands : comes,
+    far = nearStands ? comes : stands;
+  return [
+    {
+      ...{ leg: "legL", hip: { x: -6, y: -8 }, toes: -1 },
+      foot: { x: far - 6, y: ANKLE_FLAT - (nearStands ? lifts : 0) },
+      sole: -0.02 * far,
+    },
+    {
+      ...{ leg: "legR", hip: { x: 2.5, y: -7.6 }, toes: -1 },
+      foot: { x: near + 3, y: ANKLE_FLAT - 0.6 - (nearStands ? 0 : lifts) },
+      ...{ sole: -0.045 * near, near: true, down: true },
+    },
+  ];
+};
 /** Both fists on the lid's end, the spoon still in the near one, its nose
- *  pressed to the lid's edge and its eyes shut. `box`: the box's middle. */
-export const pushes = (box: number): Actor => ({
+ *  pressed to the lid's edge and its eyes shut. `box`: the box's middle;
+ *  `shoves`: how many it has made. */
+export const pushes = (box: number, shoves = 1): Actor => ({
   ...{ id: "cindrake", facing: "left", mood: "determined", mouth: "strained" },
   at: onBench(box + CINDRAKE_BEHIND),
   arms: [
@@ -36,8 +51,10 @@ export const pushes = (box: number): Actor => ({
     arm("armR", { upper: 82, fore: 90 }),
   ],
   spoon: { arm: "armR", turn: 98 },
-  legs: DRIVES,
+  legs: drives(shoves),
   box: { x: -100 * CINDRAKE_BEHIND, up: 0 },
+  // (Shut all the time: a blink would open them.)
+  stares: true,
   ...{ flame: 1.1, tail: TAILS.counters },
   act(s) {
     s.shut(1);
@@ -83,6 +100,7 @@ export const holds = (box: number): Actor => ({
 export const holdsAtTheFire = (box: number): Actor => ({
   ...holds(box),
   ...{ mood: "surprised", mouth: "agape", gaze: "left", stares: true },
+  whenQuiet: "eek",
   rim: { from: 180, wide: 60, color: "#ff8a4a", power: 0.8 },
   // (Its head thrown back a little: its jaw is clear of the words.)
   act(s) {

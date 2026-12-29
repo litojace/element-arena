@@ -15,6 +15,7 @@ import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import { HUGGED, hugged } from "../../../engine/holding";
 import { layArm } from "../../../engine/lay-arm";
 import type { FigurePose } from "../../../engine/figures";
+import type { Mouth } from "../../../engine/talking-heads";
 import { newCanvas } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
@@ -112,7 +113,9 @@ export interface Actor
   /** Its tail's tip goes so many degrees up, at each second of its clip: it
    *  moves a little whatever it does. */
   sways?: { t: number; by: (t: number) => number };
-  /** It is too startled to blink. */
+  /** Its mouth between its own words; shut, if it says nothing. */
+  whenQuiet?: Mouth;
+  /** It is too startled to blink, or its eyes are shut already. */
   stares?: boolean;
   /** Something near and bright lights its edge on that side. */
   rim?: Rim;

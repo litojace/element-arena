@@ -3,6 +3,7 @@ import type { Motion } from "./motion";
 import { ARRIVING } from "./motions/arriving";
 import { BUTTER_MOVES } from "./motions/butter";
 import { CHASE_MOVES } from "./motions/chase";
+import { PUSHING_MOVES } from "./motions/pushing";
 import { INK_MOVES } from "./motions/ink";
 import { LAST_DOOR_MOVES } from "./motions/last-door";
 import { SHADOW_MOVES } from "./motions/shadow";
@@ -13,6 +14,7 @@ export const MOTIONS: Readonly<Record<number, Motion>> = {
   ...SHADOW_MOVES,
   ...LAST_DOOR_MOVES,
   ...CHASE_MOVES,
+  ...PUSHING_MOVES,
   ...STILL_COUNTS_MOVES,
   ...BUTTER_MOVES,
   ...INK_MOVES,

@@ -1,14 +1,12 @@
-/** The cold open, and how they come in: shots 1 and 4 to 9. */
+/** How they come in: shots 4 to 9. */
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import { TAILS } from "../../../../engine/tail-poses";
-import { bump, ease, mix } from "../../../../engine/time";
-import { plowedUp } from "../../shots/toward-oven";
+import { bump, ease } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { bows, tilts } from "../../cast/leaning";
-import { floor, onBench } from "../../kitchen-map";
+import { floor } from "../../kitchen-map";
 import { lampsOut } from "../../kitchen/evening";
-import { overFlour } from "../../shots/over-flour";
-import { nearer, type Motion } from "../motion";
+import type { Motion } from "../motion";
 import {
   armsThrough,
   evenly,
@@ -23,35 +21,6 @@ import {
 const ROCKS_EVERY = 1.9;
 const rocks = (t: number) => Math.sin((t / ROCKS_EVERY) * Math.PI * 2);
 const onItsHead = (tip: number): Actor["box"] => ({ onHead: true, tip });
-
-/** The box shoots along the bench, Voltkit behind it: from x to x. */
-const SHOOTS = { from: -1.55, to: -2.6, still: -2.05 } as const;
-const shoots: Motion = {
-  nears: 0.05,
-  who({ t, lasts }) {
-    const x = mix(SHOOTS.from, SHOOTS.to, t / lasts);
-    return {
-      voltkit: {
-        at: onBench(x, 1),
-        sways: { t, by: (then) => 7 * Math.sin(then * 21) },
-        act(s) {
-          s.move(0.5 * Math.sin(t * 39), 0.45 * Math.sin(t * 31));
-          bows(s, 2.5 * Math.sin(t * 17));
-        },
-      },
-    };
-  },
-  scene({ t, lasts }, still, ready) {
-    const x = mix(SHOOTS.from, SHOOTS.to, t / lasts);
-    return {
-      // (The box gets away from us a little: the oven comes in. All of
-      //  Voltkit is there from the first picture on: it is the cover.)
-      lens: nearer(trucked(still.lens, (x - SHOOTS.still) * 0.94), 0.86),
-      things: [plowedUp(ready, x, t)],
-      covers: overFlour({ tracks: [x + 0.1, 1.4] }).covers(ready),
-    };
-  },
-};
 
 const TIPTOES = {
   far: 0.62,
@@ -287,6 +256,6 @@ const noAnswer: Motion = {
 };
 
 export const ARRIVING: Readonly<Record<number, Motion>> = {
-  ...{ 1: shoots, 4: tiptoes, 5: explains, 6: lampsGo },
+  ...{ 4: tiptoes, 5: explains, 6: lampsGo },
   ...{ 7: takesTheTail, 8: theTwo, 9: noAnswer },
 };

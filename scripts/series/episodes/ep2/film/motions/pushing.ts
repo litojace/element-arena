@@ -1,0 +1,316 @@
+/** The two against each other over the box: shots 1, 30, 31 and 33. The box
+ *  goes on by one shove at a time, and only while Cindrake's legs push. */
+import { both, SIDE } from "../../../../engine/arm-poses";
+import type { LegPose } from "../../../../engine/legs";
+import { tuckedLegs } from "../../../../engine/legs";
+import { TAILS } from "../../../../engine/tail-poses";
+import { bump, clamp, ease, mix } from "../../../../engine/time";
+import type { Actor } from "../../cast/actors";
+import { bows, leansBack } from "../../cast/leaning";
+import {
+  heelOf,
+  holds,
+  holdsAtTheFire,
+  ONE_SHOVE,
+  onlyItsArms,
+  pushes,
+} from "../../cast/push-poses";
+import type { Ready } from "../../clips/clip";
+import { BENCH, onBench } from "../../kitchen-map";
+import { drawEmbers } from "../../kitchen/embers";
+import { drawFlourFalling } from "../../kitchen/flour-burst";
+import { drawGlideStreak } from "../../kitchen/glide-streak";
+import type { Place } from "../../kitchen/lens";
+import { overFlour } from "../../shots/over-flour";
+import { PUSHED } from "../../shots/pushed";
+import type { Change, Motion } from "../motion";
+import { shivers, trucked } from "../moves";
+
+/** Shoves one after the other: from when, one every so many seconds, so many. */
+interface Shoves {
+  from: number;
+  every: number;
+  count: number;
+}
+/** The first part of each is the push; then it takes another hold. */
+const PUSHING = 0.55;
+/** How many it has made at `t`, and what there is of the next. */
+export function shovesAt(t: number, { from, every, count }: Shoves) {
+  const own = clamp((t - from) / every, 0, count),
+    whole = Math.min(Math.floor(own), count);
+  return whole + ease(own - whole, 0, PUSHING);
+}
+/** How hard it pushes just now, 0 to 1. */
+const heaves = (t: number, { from, every, count }: Shoves) => {
+  const own = (t - from) / every;
+  return own < 0 || own >= count ? 0 : bump(own % 1, 0, PUSHING);
+};
+/** Somebody's pose without what its body does: the still's own does that. */
+const posed = ({ id: _, act: __, ...pose }: Actor): Change => pose;
+
+/** It leans in with every shove. */
+const leansIn = (t: number, heave: number): Change["act"] =>
+  function (s) {
+    s.squash(1 + 0.03 * heave, 1 - 0.04 * heave);
+    s.move(0, 0.3 * Math.sin(t * 23) * heave);
+  };
+/** It gives way with every shove, and won't. */
+const givesWay = (t: number, heave: number): Change["act"] =>
+  function (s) {
+    shivers(s, t, 0.25);
+    bows(s, -3 * heave + 1.2 * Math.sin(t * 13));
+    s.squash(1 - 0.02 * heave, 1 + 0.02 * heave);
+  };
+const tailShakes = (t: number): Actor["sways"] => ({
+  t,
+  by: (then) => 6 * Math.sin(then * 17),
+});
+/** What its heels leave: the ridge behind them, the tracks before them, and
+ *  while they slide the flour that flies. */
+const underHeels = (
+  ready: Ready,
+  box: number,
+  t: number,
+  { slides, tracks }: { slides: boolean; tracks: number },
+) => ({
+  things: [
+    ready.ridge(heelOf(box)),
+    // (Behind Voltkit: it hides no feet.)
+    ...(slides
+      ? [ready.wake({ ...heelOf(box), y: BENCH.lane - 0.05 }, t, 0.7)]
+      : []),
+  ],
+  covers: overFlour({ tracks: [heelOf(box).x + 0.1, tracks] }).covers(ready),
+});
+
+/** Shot 1: shove by shove to the fire. */
+const INTO_THE_FIRE: Shoves = { from: -0.12, every: 0.62, count: 4 };
+const toTheFire = (t: number) =>
+  PUSHED[33] + ONE_SHOVE * (INTO_THE_FIRE.count - shovesAt(t, INTO_THE_FIRE));
+const shoots: Motion = {
+  nears: 0,
+  who({ t }) {
+    const box = toTheFire(t),
+      heave = heaves(t, INTO_THE_FIRE);
+    return {
+      cindrake: { ...posed(onlyItsArms(box)), act: leansIn(t, 0) },
+      voltkit: {
+        ...posed(holdsAtTheFire(box)),
+        ...{ sways: tailShakes(t), act: givesWay(t, heave) },
+        // (The first picture is the cover: it shrieks before we hear it.)
+        whenQuiet: t < 0.3 ? "agape" : "eek",
+      },
+    };
+  },
+  scene({ t }, still, ready) {
+    const box = toTheFire(t);
+    return {
+      lens: trucked(still.lens, box - PUSHED[33]),
+      ...underHeels(ready, box, t, {
+        ...{ slides: heaves(t, INTO_THE_FIRE) > 0, tracks: 1 },
+      }),
+    };
+  },
+};
+
+const LEAP = { off: 0.04, lands: 0.5 } as const;
+/** Shot 30: hardly landed, it pushes, quick and light: nobody holds against it. */
+const ALONE: Shoves = { from: 0.62, every: 0.27, count: 4 };
+const aloneAt = (t: number) => PUSHED[27] - ONE_SHOVE * shovesAt(t, ALONE);
+/** From the floor behind the cake's end up onto the bench. */
+const leapsAt =
+  (to: Place) =>
+  (t: number): Place => {
+    const k = clamp((t - LEAP.off) / (LEAP.lands - LEAP.off));
+    return {
+      x: mix(to.x + 0.75, to.x, k),
+      y: mix(2.1, to.y, k),
+      up: mix(0, to.up, k) + 0.95 * 4 * k * (1 - k) * (1 - 0.25 * k),
+    };
+  };
+const LANDS_AT = pushes(PUSHED[27]).at;
+const magmaLeap: Motion = {
+  nears: 0,
+  who({ t }) {
+    if (t < LEAP.lands) {
+      const now = leapsAt(LANDS_AT)(t),
+        ground = now.y > BENCH.front ? 0 : BENCH.tall,
+        dives = ease(t, 0.24, LEAP.lands),
+        crouches = 1 - ease(t, 0, LEAP.off + 0.06);
+      return {
+        cindrake: {
+          ...{ anew: true, box: undefined, mouth: "agape", flame: 1.6 },
+          ...{ at: { ...now, up: ground }, tail: TAILS.streams },
+          lifted: Math.max(0, now.up - ground),
+          legs: t > LEAP.off ? tuckedLegs("left") : undefined,
+          arms: both({ upper: 84, fore: 118 }, { upper: 74, fore: 108 }),
+          act(s) {
+            leansBack(s, mix(10, -16, dives));
+            s.squash(0.95 + 0.12 * crouches, 1.08 - 0.2 * crouches);
+          },
+        },
+      };
+    }
+    const hits = bump(t, LEAP.lands - 0.02, LEAP.lands + 0.14),
+      leans = leansIn(t, heaves(t, ALONE));
+    return {
+      cindrake: {
+        ...posed(pushes(aloneAt(t), shovesAt(t, ALONE))),
+        flame: mix(1.5, 1.1, ease(t, LEAP.lands, LEAP.lands + 0.3)),
+        act(s) {
+          s.squash(1 + 0.1 * hits, 1 - 0.13 * hits);
+          leans?.(s);
+        },
+      },
+    };
+  },
+  scene: ({ t }, still, { box }) => ({
+    // (All of Cindrake is there from the first picture on.)
+    lens: trucked(
+      still.lens,
+      0.8 * (aloneAt(t) - PUSHED[27]) + 0.42 * (1 - ease(t, 0, 0.55)),
+    ),
+    things: t < LEAP.lands ? [box(9, onBench(PUSHED[27]))] : [],
+  }),
+  over(c, t, _, { lens }) {
+    drawEmbers(c, lens, t, {
+      at: leapsAt(LANDS_AT),
+      ...{ from: LEAP.off, until: LEAP.lands },
+    });
+    drawFlourFalling(c, t + 1, 0.35);
+  },
+  faces: { cindrake: [{ mood: "determined" }] },
+};
+
+/** Shot 31: two more light shoves; then Voltkit is there, and each is work. */
+const LIGHT: Shoves = { from: 0, every: 0.27, count: 2 },
+  HEAVY: Shoves = { from: 0.72, every: 0.6, count: 5 };
+const AFTER_30 = aloneAt(99);
+const againstAt = (t: number) => shovesAt(t, LIGHT) + shovesAt(t, HEAVY);
+const boxAgainst = (t: number) => AFTER_30 - ONE_SHOVE * againstAt(t);
+const GLIDE = { from: 0.02, turns: 0.4, until: 0.52, floor: 2.05 } as const;
+/** Along the bench's front, past Cindrake, then up and round to the box's
+ *  other end. */
+function glidesAt(t: number): Place {
+  const to = holds(boxAgainst(GLIDE.until)).at,
+    along = clamp((t - GLIDE.from) / (GLIDE.until - GLIDE.from)),
+    round = ease(t, GLIDE.turns - 0.1, GLIDE.until);
+  return {
+    x: mix(to.x + 2.9, to.x, along ** 0.8),
+    y: mix(GLIDE.floor, to.y, round),
+    up: mix(0, to.up, round) + 0.3 * Math.sin(Math.PI * round) + 0.03,
+  };
+}
+/** Its feet run on the spot: each comes forward in the air and slides back. */
+const TRAMPLES = { every: 0.42, reach: 7, lifts: 3 } as const;
+const trampling = (
+  t: number,
+  legs: readonly LegPose[] = [],
+): readonly LegPose[] =>
+  legs.map((leg, i) => {
+    const own = (((t / TRAMPLES.every + i / 2) % 1) + 1) % 1,
+      comes = ease(own, 0, 0.35),
+      slides = ease(own, 0.35, 1);
+    return {
+      ...leg,
+      foot: {
+        x: leg.foot.x + TRAMPLES.reach * (comes - slides),
+        y: leg.foot.y - TRAMPLES.lifts * bump(own, 0, 0.35),
+      },
+    };
+  });
+const stopTheBox: Motion = {
+  nears: 0,
+  who({ t }) {
+    const box = boxAgainst(t),
+      heave = Math.max(heaves(t, LIGHT), heaves(t, HEAVY)),
+      pose = holds(box),
+      now = glidesAt(t),
+      ground = now.y > BENCH.front ? 0 : BENCH.tall,
+      lands = bump(t, GLIDE.until - 0.02, GLIDE.until + 0.16),
+      resists = givesWay(t, heave);
+    return {
+      cindrake: {
+        ...posed(pushes(box, againstAt(t))),
+        act: leansIn(t, heave),
+      },
+      voltkit:
+        t < GLIDE.until
+          ? {
+              ...{ anew: true, facing: "left", mood: "determined" },
+              ...{ mouth: "flat", at: { ...now, up: ground } },
+              lifted: Math.max(0, now.up - ground),
+              ...{ legs: tuckedLegs("left"), tail: TAILS.streams },
+              arms: both(SIDE.farReaches, SIDE.reaches),
+              act(s) {
+                leansBack(s, -20);
+                bows(s, -12);
+                s.squash(1.1, 0.92);
+              },
+            }
+          : {
+              ...{ ...posed(pose), sways: tailShakes(t) },
+              legs: trampling(t, pose.legs),
+              act(s) {
+                s.squash(1 - 0.08 * lands, 1 + 0.06 * lands);
+                resists?.(s);
+              },
+            },
+    };
+  },
+  scene({ t }, still, ready) {
+    const box = boxAgainst(t);
+    return {
+      lens: trucked(still.lens, 0.9 * (box - PUSHED[31])),
+      ...(t < GLIDE.until
+        ? { things: [], covers: overFlour().covers(ready) }
+        : underHeels(ready, box, t, { slides: true, tracks: 4 })),
+    };
+  },
+  over(c, t, _, { lens }) {
+    drawGlideStreak(c, lens, t, {
+      ...{ at: glidesAt, from: GLIDE.from, until: GLIDE.until },
+    });
+    drawFlourFalling(c, t, 0.5);
+  },
+  faces: { voltkit: [{ mood: "determined" }] },
+};
+
+/** Shot 33: its heels meet the bench's end and the box stops. Two more shoves,
+ *  and all that gives way is its knees. */
+const HEELS_HIT = 0.1,
+  STILL_SHOVES = [0.9, 1.6] as const;
+const lastBitAt = (t: number) => PUSHED[33] + 0.09 * (1 - clamp(t / HEELS_HIT));
+const onlyOne: Motion = {
+  nears: 0.05,
+  who({ t }) {
+    const box = lastBitAt(t),
+      heave = Math.max(...STILL_SHOVES.map((at) => bump(t, at, at + 0.34))),
+      stops = bump(t, HEELS_HIT, HEELS_HIT + 0.2),
+      folds =
+        0.5 * ease(t, STILL_SHOVES[0], STILL_SHOVES[0] + 0.2) +
+        0.5 * ease(t, STILL_SHOVES[1], STILL_SHOVES[1] + 0.2),
+      resists = givesWay(t, heave);
+    return {
+      cindrake: { ...posed(pushes(box)), act: leansIn(t, 1.4 * heave) },
+      voltkit: {
+        ...{ ...posed(holdsAtTheFire(box)), sways: tailShakes(t) },
+        act(s) {
+          resists?.(s);
+          s.squash(
+            1 + 0.05 * folds + 0.05 * stops,
+            1 - 0.06 * folds - 0.05 * stops,
+          );
+        },
+      },
+    };
+  },
+  scene: ({ t }, _, ready) =>
+    underHeels(ready, lastBitAt(t), t, {
+      ...{ slides: t < HEELS_HIT + 0.05, tracks: 1 },
+    }),
+};
+
+export const PUSHING_MOVES: Readonly<Record<number, Motion>> = {
+  ...{ 1: shoots, 30: magmaLeap, 31: stopTheBox, 33: onlyOne },
+};

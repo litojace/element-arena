@@ -1,6 +1,5 @@
 /** From Voltkit's lunge to the burning nut in the air: shots 1, 25 to 28 and
  *  30 to 36. */
-import type { Ready } from "../clips/clip";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { poseIn } from "../cast/line-pose";
@@ -51,17 +50,6 @@ const pyranda = (shot: number, at: Actor["at"], nth = 0): Actor => ({
 export const BOX_HALTS = PUSHED[27],
   AT_THE_HALT = BOX_HALTS + 0.51;
 
-/** Its heels behind it, and the flour they throw up: units a second. */
-export const plowedUp = ({ wake }: Pick<Ready, "wake">, x: number, t = 0.4) =>
-  wake(onBench(x + 0.12, 1.12), t, 1.6);
-
-/** The last of the bench before the fire: the box, and Voltkit nearer us beside
- *  it, so that from the door both are seen. */
-export const BY_THE_OVEN = {
-  ...{ box: -2.35, voltkit: onBench(-1.6, 1.46) },
-} as const;
-/** Voltkit, a moment before. */
-export const SLIPS_ON = -1.85;
 /** The nut at the top of its way, right before the lens. */
 export const IN_THE_AIR = { x: 0.1, y: 3, up: 2.05 } as const;
 export const TOWARD_OVEN = [
@@ -112,12 +100,7 @@ export const TOWARD_OVEN = [
       aside: 2.4,
       on: { x: 560, y: 1280 },
     }),
-    who: [
-      {
-        ...{ id: "cindrake", at: onBench(AT_THE_HALT) },
-        ...poseIn(CINDRAKE_WITH_THE_BOX, 30),
-      },
-    ],
+    who: [pushes(BOX_HALTS)],
   }),
   posed(31, {
     ...overFlour({ tracks: [heelOf(PUSHED[31]).x + 0.1, 4] }),
