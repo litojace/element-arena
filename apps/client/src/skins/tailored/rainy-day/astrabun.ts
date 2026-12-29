@@ -72,6 +72,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * white umbrella in one paw and its mallet in the other.
  */
 export const ASTRABUN: TailoredCostume = {
+  ownCrest: true,
   dress: (view) => ({
     ...arms(view),
     body: { over: (k) => coat(k, view.dir) },

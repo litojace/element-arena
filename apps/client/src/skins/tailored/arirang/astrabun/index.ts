@@ -8,6 +8,7 @@ import { dress } from "./dress";
  * a full red skirt, a small flower crown, and a great fan of pink peonies.
  */
 export const ASTRABUN: TailoredCostume = {
+  ownCrest: true,
   heldOff: true,
   ownRight: true,
   dress: (view) => ({
