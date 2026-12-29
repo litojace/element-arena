@@ -184,6 +184,15 @@
   background: none;
   box-shadow: none;
 }
+/* Not a tile of its own in that one (cosmetic-fx.css gives a live thumbnail
+   its stage and rim with !important). */
+:root[data-ui="poster"]
+  .bought-piece-art
+  > .raid-cosmetic-preview:not(.portrait-frame) {
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none !important;
+}
 :root[data-ui="poster"] .bought-piece-art > .portrait-frame {
   width: 66%;
   height: 66%;

@@ -41,6 +41,7 @@ async function expectTidy(page: Page, name: string) {
       ".bought-heading, .bought-name, .bought-note, .bought-piece, .bought-piece small",
     );
     for (const e of words) {
+      if (!e.getClientRects().length) continue; // the note, while it failed
       const r = rect(e),
         what = `${e.className || e.tagName} "${e.textContent!.trim()}"`;
       if (r.top < modal.top + 4 || r.right > modal.right - 4)

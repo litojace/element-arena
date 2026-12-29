@@ -1404,8 +1404,15 @@ for (const size of [
         ["buy", "cindrake-blue-flame", 1360],
         ["buy", "borealis-frame", 2200],
       ]);
-      // Then worn: the skin and the frame.
-      expect(sent.filter((c: any) => c[0] !== "buy")).toHaveLength(2);
+      // Nothing worn until the popup's button is pressed: then the skin and
+      // the frame, and nothing is bought again.
+      expect(sent.filter((c: any) => c[0] !== "buy")).toEqual([]);
+      await wearBought(page);
+      const after = await calls(page);
+      expect(after.slice(sent.length).map((c: any) => c[0])).toEqual([
+        "equip",
+        "look",
+      ]);
       await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
       expect(errors).toEqual([]);
     } finally {
