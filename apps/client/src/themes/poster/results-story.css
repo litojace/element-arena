@@ -139,7 +139,7 @@
 }
 :root[data-ui="poster"]
   .rx-items
-  > :is(.raid-cosmetic-preview, .item-pet, .skin-thumbnail) {
+  > :is(.raid-cosmetic-preview, .item-pet, .skin-thumb) {
   position: relative;
   width: calc(36 * var(--u));
   height: calc(36 * var(--u));
@@ -168,7 +168,7 @@
 :root[data-ui="poster"]
   .rx-chest
   .rx-items
-  > :is(.raid-cosmetic-preview, .item-pet, .skin-thumbnail) {
+  > :is(.raid-cosmetic-preview, .item-pet, .skin-thumb) {
   width: calc(22 * var(--u));
   height: calc(22 * var(--u));
 }
