@@ -15,7 +15,7 @@ import {
 import { drawChalkInTheDark } from "../chalk-in-the-dark";
 import type { Motion } from "../motion";
 import { THE_END } from "../the-end";
-import { evenly, lensBetween, shivers, trucked, winksAt } from "../moves";
+import { evenly, lensBetween, wavers, trucked, winksAt } from "../moves";
 
 const alongTheWall: Motion = {
   nears: 0,
@@ -172,7 +172,7 @@ const noButter: Motion = {
         0.045 * Math.sin(t * 19) +
         0.03 * Math.sin(t * 31),
       act(s) {
-        shivers(s, t, 0.35);
+        wavers(s, t, 0.35);
         tilts(s, -3 * ease(t, 0.3, 1));
       },
     },

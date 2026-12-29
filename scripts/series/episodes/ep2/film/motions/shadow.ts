@@ -6,7 +6,7 @@ import type { Actor } from "../../cast/actors";
 import { tilts } from "../../cast/leaning";
 import { BENCH } from "../../kitchen-map";
 import type { Motion } from "../motion";
-import { armsThrough, shivers, walks } from "../moves";
+import { armsThrough, wavers, walks } from "../moves";
 
 /** When what it swings comes down. */
 const CHOPS = [0.3, 1.4, 2.5] as const;
@@ -37,7 +37,7 @@ const chops: Motion = {
         (far: number): NonNullable<Actor["act"]> =>
         (s) => {
           s.squash(1 + 0.05 * flinch * far, 1 - 0.07 * flinch * far);
-          shivers(s, t, 0.25 * far);
+          wavers(s, t, 0.25 * far);
         };
     const claws = posesOf("mossloth").front.hangs;
     return {
@@ -85,8 +85,8 @@ const chops: Motion = {
 
 const whispers: Motion = {
   who: ({ t }) => ({
-    voltkit: { act: (s) => shivers(s, t, 0.35) },
-    pyranda: { act: (s) => shivers(s, t + 1, 0.5) },
+    voltkit: { act: (s) => wavers(s, t, 0.35) },
+    pyranda: { act: (s) => wavers(s, t + 1, 0.5) },
   }),
 };
 
@@ -94,7 +94,7 @@ const whispers: Motion = {
 const squints: Motion = {
   who: ({ t }) => ({
     mossloth: { act: (s) => tilts(s, 11 * (1 - ease(t, 0.35, 0.6))) },
-    pyranda: { act: (s) => shivers(s, t, 0.25) },
+    pyranda: { act: (s) => wavers(s, t, 0.25) },
   }),
 };
 

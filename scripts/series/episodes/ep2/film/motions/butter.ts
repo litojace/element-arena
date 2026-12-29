@@ -21,7 +21,7 @@ import { bagStays } from "../../shots/bag-stays";
 import { ASKS_FROM, HOPS_DOWN, spoonLies } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
-import { armsThrough, shivers, walks, winksAt } from "../moves";
+import { armsThrough, wavers, walks, winksAt } from "../moves";
 
 const ooh = poseIn(CINDRAKE_LINES, 44, 1);
 const rages: Motion = {
@@ -40,7 +40,7 @@ const rages: Motion = {
           flame: mix(0.8, 2 + 0.12 * Math.sin(t * 23), Math.min(up, angry)),
           spoon: { arm: "armL", turn: -30 + 9 * Math.sin(t * 16) * angry },
           act(s) {
-            shivers(s, t, 0.7 * m.effort("cindrake") * angry);
+            wavers(s, t, 0.7 * m.effort("cindrake") * angry);
             s.move(0, -2.4 * Math.abs(Math.sin(t * 7)) * (1 - up));
           },
         },
@@ -317,7 +317,7 @@ const hides: Motion = {
         arms: both(bones),
         act(s) {
           s.squash(1 + 0.05 * sinks, 1 - 0.08 * sinks);
-          shivers(s, t, 0.3);
+          wavers(s, t, 0.3);
         },
       },
     };
@@ -423,7 +423,7 @@ const munches: Motion = {
 };
 const small: Motion = {
   nears: 0.07,
-  who: ({ t }) => ({ pyranda: { act: (s) => shivers(s, t, 0.35) } }),
+  who: ({ t }) => ({ pyranda: { act: (s) => wavers(s, t, 0.35) } }),
 };
 /** (Slowly nearer, until it has stopped chewing.) */
 const wayTooMany: Motion = {

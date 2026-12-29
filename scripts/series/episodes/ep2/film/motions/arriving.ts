@@ -11,7 +11,7 @@ import { theShot } from "../../plan/timed";
 import { linesIn } from "../lines";
 import { momentAt } from "../moment";
 import type { Motion } from "../motion";
-import { armsThrough, evenly, shivers, since, trucked, walks } from "../moves";
+import { armsThrough, evenly, wavers, since, trucked, walks } from "../moves";
 
 /** The box on a head that is never quite still. */
 const ROCKS_EVERY = 1.9;
@@ -144,7 +144,7 @@ const takesTheTail: Motion = {
         act(s) {
           s.move(1.6 * (1 - takes), 0);
           bows(s, -2 * bump(t, 0.4, 2.4));
-          shivers(s, t, 0.18);
+          wavers(s, t, 0.18);
         },
       },
     };

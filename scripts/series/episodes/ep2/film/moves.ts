@@ -6,7 +6,7 @@ import type { ArmPose } from "../../../engine/arms";
 import { gaitAt, runOver } from "../../../engine/gait";
 import type { Armed } from "../../../engine/resting";
 import { RIG_TALL } from "../../../engine/studio";
-import { clamp, ease } from "../../../engine/time";
+import { clamp, ease, unsure } from "../../../engine/time";
 import type { Actor } from "../cast/actors";
 import { bows, leansBack } from "../cast/leaning";
 import type { Lens } from "../kitchen/lens";
@@ -64,9 +64,10 @@ export function since<T>(
 export const winksAt = (t: number, at: readonly number[]) =>
   Math.max(0, ...at.map((it) => 1 - Math.abs(t - it) / 0.09));
 
-/** A shiver, so many rig units to each side. */
-export const shivers = (s: MoveStage, t: number, far: number) =>
-  s.move(far * Math.sin(t * 47), 0);
+/** Uneasy on its feet, so many rig units to each side: slow, since an outline
+ *  that shivers reads as a fault of the drawing (time.ts, `unsure`). */
+export const wavers = (s: MoveStage, t: number, far: number) =>
+  s.move(far * unsure(t), 0);
 
 /** From 0 to 1 at an even pace, off and to rest within `ramp` seconds. */
 export function evenly(t: number, from: number, to: number, ramp = 0.2) {

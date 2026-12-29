@@ -1,5 +1,6 @@
 /** What moves in each shot, by its number. One that isn't here only lives. */
 import type { Motion } from "./motion";
+import { ANGRY_BUTTER_MOVES } from "./motions/angry-butter";
 import { ARRIVING } from "./motions/arriving";
 import { BUTTER_MOVES } from "./motions/butter";
 import { CHASE_MOVES } from "./motions/chase";
@@ -13,6 +14,7 @@ export const MOTIONS: Readonly<Record<number, Motion>> = {
   ...ARRIVING,
   ...SHADOW_MOVES,
   ...LAST_DOOR_MOVES,
+  ...ANGRY_BUTTER_MOVES,
   ...CHASE_MOVES,
   ...PUSHING_MOVES,
   ...STILL_COUNTS_MOVES,

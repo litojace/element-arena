@@ -12,13 +12,13 @@ interface Spot {
 /** One spark: a hot head and a thin, short tail. */
 function drawSpark(c: Pen, tail: Spot, tip: Spot, r: number) {
   const glow = c.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 5 * r);
-  glow.addColorStop(0, "rgba(255,170,50,.4)");
+  glow.addColorStop(0, "rgba(255,196,84,.75)");
   glow.addColorStop(1, "rgba(255,120,20,0)");
   c.fillStyle = glow;
   c.fillRect(tip.x - 5 * r, tip.y - 5 * r, 10 * r, 10 * r);
   for (const [color, wide] of [
-    ["#ff8a1f", 1.5],
-    ["#fff3c0", 0.8],
+    ["#ff8a1f", 1.7],
+    ["#fffbe6", 1.05],
   ] as const) {
     Object.assign(c, { strokeStyle: color, lineWidth: r * wide });
     c.beginPath();
@@ -47,7 +47,7 @@ function drawPuff(c: Pen, at: Spot, r: number, seen: number) {
   }
 }
 const COUNT = 16,
-  LASTS = 0.42,
+  LASTS = 0.3,
   /** How far down the two puffs go, in degrees under level. */
   PUFFS = [8, 34] as const;
 export function drawSnort(
@@ -89,7 +89,7 @@ export function drawSnort(
   for (let i = 0; i < COUNT; i++) {
     const [far, down, late, thick] = [luck(), luck(), luck(), luck()],
       own = (age - 0.1 * late) / (LASTS - 0.1);
-    if (own <= 0) continue;
+    if (own <= 0 || own >= 1) continue;
     const at = (k: number) =>
       from(4 + 46 * down, 0.03 + (0.06 + 0.13 * far) * (1 - (1 - k) ** 2.2));
     c.globalAlpha = ease(own, 0, 0.08) * (1 - ease(own, 0.5, 1));

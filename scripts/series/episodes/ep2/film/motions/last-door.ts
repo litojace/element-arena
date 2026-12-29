@@ -7,7 +7,7 @@ import { bows, leansBack, tilts } from "../../cast/leaning";
 import { floor, MOSSLOTH } from "../../kitchen-map";
 import { KNOCKS_AT } from "../../shots/last-door";
 import type { Motion } from "../motion";
-import { armsThrough, shivers, walks, winksAt } from "../moves";
+import { armsThrough, wavers, walks, winksAt } from "../moves";
 
 const delivers: Motion = {
   who(m) {
@@ -149,7 +149,7 @@ const isAnOven: Motion = {
         gaze: t < says - 0.3 ? undefined : "right",
         act(s) {
           s.shut(winksAt(t, [says - 0.3]));
-          shivers(s, t, 0.3);
+          wavers(s, t, 0.3);
           tilts(s, 4 * ease(t, says, says + 0.3));
         },
       },

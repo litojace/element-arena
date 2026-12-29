@@ -6,6 +6,7 @@
 import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
+import { mix } from "../../../engine/time";
 import { BENCH, BOX, onBench } from "../kitchen-map";
 import type { Actor } from "./actors";
 import { bows, leansBack } from "./leaning";
@@ -40,6 +41,8 @@ const drives = (k: number): readonly LegPose[] => {
     },
   ];
 };
+/** All its might: its eyes squeezed shut. */
+export const SQUEEZED = { mood: "hurt", gaze: undefined } as const;
 /** An eye open, on the lid, under a hard brow. */
 export const GLARES = { mood: "determined", gaze: "down-left" } as const;
 /** Both fists on the lid's end, the spoon still in the near one, its nose
@@ -48,7 +51,7 @@ export const GLARES = { mood: "determined", gaze: "down-left" } as const;
  *  lid. */
 export const pushes = (box: number, shoves = 1, glares = false): Actor => ({
   ...{ id: "cindrake", facing: "left", mouth: "grim" },
-  ...(glares ? GLARES : ({ mood: "hurt" } as const)),
+  ...(glares ? GLARES : SQUEEZED),
   at: onBench(box + CINDRAKE_BEHIND),
   arms: [
     arm("armL", { upper: 86, fore: 98 }),
@@ -124,12 +127,12 @@ export function headDownOn(box: number): Actor {
   };
 }
 /** It snorts at the lid: up from its push so far that its snout is over it, and
- *  its eye on it. */
-export const snortsAt = (box: number, shoves = 1): Actor => ({
-  ...pushes(box, shoves, true),
+ *  its eye on it. `much`: how far it has come up, 0 to 1. */
+export const snortsAt = (box: number, shoves = 1, much = 1): Actor => ({
+  ...pushes(box, shoves, much > 0.35),
   act(s) {
-    leansBack(s, -4);
-    bows(s, -9);
+    leansBack(s, mix(-19, -4, much));
+    bows(s, mix(-5, -9, much));
   },
 });
 /** Its nostrils, there, and how high the lid's near edge is. */

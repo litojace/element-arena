@@ -1,95 +1,27 @@
-/** The chase, the flour and the clue: shots 24 to 29. */
+/** The clue in the flour: shot 29. */
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { both, FRONT } from "../../../engine/arm-poses";
 import { movedTail } from "../../../engine/tail-moves";
-import { TAILS, tailOf } from "../../../engine/tail-poses";
-import { gaitAt, runOver } from "../../../engine/gait";
-import { RIG_TALL } from "../../../engine/studio";
+import { tailOf } from "../../../engine/tail-poses";
+
 import { bump, ease, mix } from "../../../engine/time";
-import { fromFront, lookingDown } from "../clips/lenses";
-import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
-import { poseIn } from "../cast/line-pose";
-import { bows, leansBack } from "../cast/leaning";
-import {
-  BENCH,
-  LONE_NUT,
-  MOSSLOTH,
-  VOLTKIT_FLOURED,
-  floor,
-} from "../kitchen-map";
+import { lookingDown } from "../clips/lenses";
+
+import { LONE_NUT, MOSSLOTH, VOLTKIT_FLOURED, floor } from "../kitchen-map";
 import { ALL_LIT } from "../kitchen/evening";
 import { drawFlourFalling } from "../kitchen/flour-burst";
 import { flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
 
-/** Where Cindrake is on its run along the bench. */
-const RUNS = { at: 0.62, when: 0.8, speed: 1.05 } as const;
-const runsOff = runOver({
-  ...{ from: 2, to: -1.5, size: 1 / RIG_TALL },
-  ...{ step: 25, reach: 6.8, rises: 3, lifts: 4.4 },
-});
-/** Voltkit after it, on the floor. */
-const FOLLOWS = { from: 2.12, speed: 0.72 } as const;
-const runsAfter = runOver({
-  ...{ from: 3, to: 0, size: 1 / RIG_TALL },
-  ...{ step: 22, reach: 6.4, rises: 2.4, lifts: 4 },
-});
-const snatches: KitchenShot = {
-  ...{ shot: 24, seconds: 1.6, still: 0.8 },
-  cast: ["cindrake", "voltkit"],
-  faces: {
-    cindrake: [{ from: 0, mood: "determined" }],
-    voltkit: [{ from: 0, mood: "surprised" }],
-  },
-  shows(t) {
-    const x = RUNS.at - RUNS.speed * (t - RUNS.when),
-      gait = gaitAt(runsOff, { x, y: 0, size: 1 / RIG_TALL }, "left"),
-      drives = poseIn(CINDRAKE_WITH_THE_BOX, 24),
-      behind = FOLLOWS.from - FOLLOWS.speed * t,
-      follows = gaitAt(
-        runsAfter,
-        { x: behind, y: 0, size: 1 / RIG_TALL },
-        "left",
-      );
-    return {
-      lens: fromFront(
-        { x: x + 0.27, y: BENCH.lane, up: BENCH.tall },
-        { focal: 4100, on: { x: 540, y: 1130 } },
-      ),
-      ...{ ovenOpen: 1, evening: ALL_LIT },
-      actors: [
-        {
-          ...{ id: "cindrake", at: { x, y: BENCH.lane, up: BENCH.tall } },
-          ...{ ...drives, legs: gait.legs },
-          act(s) {
-            drives.act?.(s);
-            s.move(0, -0.1 * gait.rise);
-          },
-        },
-        {
-          ...{
-            id: "voltkit",
-            facing: "left",
-            at: floor(behind, 2.05),
-            legs: follows.legs,
-          },
-          ...{ mood: "surprised", mouth: "agape", tail: TAILS.stiff },
-          arms: [arm("armL", { upper: 78, fore: 88 }), arm("armR", SIDE.hangs)],
-          act(s) {
-            leansBack(s, -7);
-            bows(s, -8);
-            s.move(0, -0.15 * follows.rise);
-          },
-        },
-      ],
-    };
-  },
-};
-
 /** The sneeze, between a breath in and the still floor. */
 /** (On the sound of it: twice in, then out.) */
-const CHOO = { from: 2.08, to: 2.75 } as const,
-  BREATHES_IN = [0.6, 1.5] as const;
+const CHOO = { from: 1.92, to: 2.5 } as const,
+  BREATHES_IN = [0.6, 1.4] as const;
+/** The sneeze lays the two leaves on Mossloth's head flat, away from it, and
+ *  they come up again; its moss stays as it is. */
+const blows = (t: number) =>
+  ease(t, CHOO.from + 0.12, CHOO.from + 0.26) *
+  (1 - ease(t, CHOO.from + 0.42, CHOO.from + 0.8));
 /** The last of the prints: right at its heel. */
 const CLEAR = 0.03;
 const HEEL = {
@@ -153,7 +85,11 @@ const clue: KitchenShot = {
         {
           ...{ id: "mossloth", facing: "right", mood: "normal" },
           ...{ at: { ...MOSSLOTH[0], up: 0 }, mouth: "shut", floured: 1 },
-          act: (s) => alive(s, t, 3, 0.8),
+          act(s) {
+            alive(s, t, 3, 0.8);
+            s.p.flame.rotation += 0.5 * blows(t);
+            s.p.flame.scaleY *= 1 - 0.35 * blows(t);
+          },
         },
       ],
     };
@@ -162,4 +98,4 @@ const clue: KitchenShot = {
     drawFlourFalling(c, t, ease(t, 0.1, 0.6) * (1 - ease(t, 0.7, 2.2)));
   },
 };
-export const CHASE: readonly KitchenShot[] = [snatches, clue];
+export const CHASE: readonly KitchenShot[] = [clue];

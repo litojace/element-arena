@@ -1,5 +1,7 @@
 /** From Voltkit's lunge to the burning nut in the air: shots 1, 25 to 28 and
  *  30 to 36. */
+import { arm, SIDE } from "../../../engine/arm-poses";
+import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
@@ -68,6 +70,23 @@ export const TOWARD_OVEN = [
     things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
     who: [onlyItsArms(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
   }),
+  posed(24, {
+    lens: fromFront(onBench(1.98), {
+      ...{ focal: 4100, on: { x: 540, y: 1130 } },
+    }),
+    who: [
+      {
+        ...{ id: "cindrake", at: onBench(1.75) },
+        ...poseIn(CINDRAKE_WITH_THE_BOX, 24),
+      },
+      { ...mossloth(22, 0), floured: undefined },
+      {
+        ...{ id: "voltkit", facing: "left", at: floor(2.72, 2.05) },
+        ...{ mood: "surprised", mouth: "agape", tail: TAILS.stiff },
+        arms: [arm("armL", { upper: 78, fore: 88 }), arm("armR", SIDE.hangs)],
+      },
+    ],
+  }),
   posed(25, {
     lens: skimming(floor(0.95, 2.1), { focal: 3020, on: { x: 540, y: 1320 } }),
     who: [
@@ -79,7 +98,7 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(25.5, {
-    lens: skimming(onBench(0.5), { focal: 5600, on: { x: 560, y: 1330 } }),
+    lens: skimming(onBench(0.5), { focal: 5100, on: { x: 455, y: 1330 } }),
     who: [
       {
         ...{ id: "cindrake", at: onBench(0.92) },
@@ -108,7 +127,7 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(29.5, {
-    ...{ ...overFlour(), sack: "unseen" },
+    ...overFlour(),
     lens: skimming(floor(0.36, CINDRAKE_DRIFTED.y), {
       ...{ focal: 3750, up: 0.5, on: { x: 540, y: 1270 } },
     }),

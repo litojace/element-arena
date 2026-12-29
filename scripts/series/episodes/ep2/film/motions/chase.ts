@@ -1,19 +1,20 @@
-/** The chase, from the lunge to the burning nut in the air: shots 25 to 28 and
- *  32 to 36. (30, 31 and 33 are in pushing.ts; 24, 29 and 37 move by
- *  themselves: shots/chase.ts, slam.ts.) */
+/** The chase, from the grab to the burning nut in the air: shots 24 to 28 and
+ *  32 to 36. (25b and 29b are in angry-butter.ts; 30, 31 and 33 in pushing.ts;
+ *  29 and 37 move by themselves: shots/chase.ts, slam.ts.) */
 import { allWhite, sparkDart } from "./spark";
 import { both, posesOf } from "../../../../engine/arm-poses";
 import type { ArmPose } from "../../../../engine/arms";
 import type { TailPose } from "../../../../engine/tail-chain";
+import { tuckedLegs } from "../../../../engine/legs";
 import { tailThrough } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
-import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
+import { bump, clamp, ease, jolt, mix, unsure } from "../../../../engine/time";
 import { poseIn } from "../../cast/line-pose";
-import { bows, leansBack } from "../../cast/leaning";
-import { MOSSLOTH_LINES } from "../../cast/mossloth-poses";
+import { bows, leansBack, tilts } from "../../cast/leaning";
 import { PYRANDA_LINES } from "../../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../../cast/voltkit-poses";
 import {
+  BOX_FIRST,
   floor,
   LONE_NUT,
   MOSSLOTH,
@@ -24,16 +25,71 @@ import type { Place } from "../../kitchen/lens";
 import { drawNutTrail } from "../../kitchen/nut-trail";
 import { theShot } from "../../plan/timed";
 import { bagStays } from "../../shots/bag-stays";
-import { AT_THE_HALT } from "../../shots/toward-oven";
 import { NUT_GOES_OFF, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import type { Motion } from "../motion";
-import { armsThrough, shivers, since, trucked, walks, winksAt } from "../moves";
+import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
+
+/** Shot 24: over the lid to the box's other end, a grab, and off. */
+const GRABS = { lands: 0.12, off: 0.3 } as const,
+  BOLTS = { from: 2.5, to: 0.95, end: 1.75 } as const,
+  SPRINGS = { from: 3.5, to: 1.95, start: 0.12, end: 1.75 } as const;
+const bolts: Motion = {
+  nears: 0,
+  who({ t }, still) {
+    const { at } = still("cindrake"),
+      runs = walks(
+        "cindrake",
+        {
+          ...{ ...BOLTS, start: GRABS.off, facing: "left" },
+          ...{ pace: "run", ramp: 0.25 },
+        },
+        t,
+      ),
+      chases = walks(
+        "voltkit",
+        { ...SPRINGS, facing: "left", pace: "run", ramp: 0.25 },
+        t,
+      ),
+      hops = 1 - clamp((t + 0.06) / (GRABS.lands + 0.06)),
+      grabs = bump(t, GRABS.lands - 0.04, GRABS.off);
+    return {
+      cindrake: {
+        at: { ...at, x: runs.along - 0.42 * hops },
+        ...(t < GRABS.lands
+          ? {
+              ...{ box: undefined, legs: tuckedLegs("left") },
+              lifted: 0.5 * (1 - (1 - hops) ** 2),
+            }
+          : { legs: runs.legs }),
+        act(s) {
+          s.squash(1 + 0.08 * grabs, 1 - 0.1 * grabs);
+          s.move(0, -0.4 * Math.abs(Math.sin(t * 16)) * runs.goes);
+        },
+      },
+      voltkit: {
+        at: floor(chases.along, 2.05),
+        legs: chases.legs,
+        act(s) {
+          chases.act(s);
+          s.p.ears.rotation -= 0.12 * chases.goes;
+        },
+      },
+    };
+  },
+  scene: ({ t }, still, { box }) => ({
+    lens: trucked(still.lens, mix(0.3, -0.45, ease(t, 0.15, 1.7))),
+    things: t < GRABS.lands ? [box(9, onBench(BOX_FIRST.x))] : [],
+  }),
+};
 
 /** Runs with the box; behind it Voltkit takes off, and lands too short: on both
  *  feet, down over them, and up again with its arms still out. */
-const LUNGES = { off: 0.35, down: 1.15, up: 1.5 } as const;
+const LUNGES = { off: 0.1, peak: 0.9, down: 1.25, up: 1.55 } as const;
+/** How far each goes in the shot, in units: the box is always just ahead. */
+const FLEES = { from: 1.15, to: 0.32 } as const,
+  CHASES = { from: 2.02, to: 1.24 } as const;
 const onItsFeet = poseIn(VOLTKIT_LINES, 27);
 const lunges: Motion = {
   who({ t, lasts }, still) {
@@ -41,14 +97,18 @@ const lunges: Motion = {
       flees = walks(
         "cindrake",
         {
-          ...{ from: at.x + 0.3, to: AT_THE_HALT, facing: "left", ramp: 0.01 },
+          ...{ ...FLEES, facing: "left", ramp: 0.01 },
           ...{ start: -0.4, end: lasts + 0.05, pace: "run" },
         },
         t,
       ),
+      x = mix(CHASES.from, CHASES.to, clamp(t / LUNGES.down) ** 0.9),
       k = clamp((t - LUNGES.off) / (LUNGES.down - LUNGES.off)),
-      x = mix(1.98, 1.2, ease(t, -0.35, LUNGES.down + 0.15)),
-      up = 0.3 * 4 * k * (1 - k),
+      // (It climbs long and drops short: on tiptoe in the air at its peak.)
+      up =
+        0.34 *
+        ease(t, LUNGES.off, LUNGES.peak) *
+        (1 - clamp((t - LUNGES.peak) / (LUNGES.down - LUNGES.peak)) ** 2),
       landed = t >= LUNGES.down,
       deep =
         ease(t, LUNGES.down - 0.04, LUNGES.down + 0.08) *
@@ -73,28 +133,34 @@ const lunges: Motion = {
   },
   // (After them, so that the box never leaves the picture.)
   scene: ({ t, lasts }, still) => ({
-    lens: trucked(still.lens, -0.47 * ease(t, 0.15, lasts)),
+    lens: trucked(
+      still.lens,
+      mix(FLEES.from, FLEES.to, t / lasts) - mix(FLEES.from, FLEES.to, 0.5),
+    ),
   }),
 };
 
 /** The bag falls out of its arms; one nut rolls on by itself. */
-const BAG_FALLS = 0.26,
-  ROLLS = { from: 0.28, to: 1.2, start: { x: 3.2, y: 2.05 } } as const;
+const BAG_FALLS = 0.2,
+  OFF = 1,
+  /** Mossloth notices that its back leans on nothing any more. */
+  ROCKS = { from: 0.15, over: 0.4 } as const,
+  ROLLS = { from: 0.4, to: 0.9, start: { x: 3.2, y: 2.05 } } as const;
 const dropsTheBag: Motion = {
   who({ t }, still) {
     const { at } = still("pyranda"),
       runs = walks(
         "pyranda",
         {
-          ...{ from: 3.42, to: 5.1, facing: "right", pace: "run" },
-          ...{ start: 0.3, end: 1.95 },
+          ...{ from: 3.42, to: 4.9, facing: "right", pace: "run" },
+          ...{ start: OFF, end: OFF + 0.75, ramp: 0.12 },
         },
         t,
       );
     return {
       pyranda: {
         ...{ at: { ...at, x: runs.along }, legs: runs.legs },
-        ...{ tail: t < 0.4 ? TAILS.stiff : TAILS.streams },
+        ...{ tail: t < OFF ? TAILS.stiff : TAILS.streams },
         act(s) {
           // (Upright until it is off.)
           leansBack(s, 14 * (1 - runs.goes));
@@ -102,6 +168,12 @@ const dropsTheBag: Motion = {
           s.move(0, 4 * (1 - runs.goes));
           s.move(0, -0.6 * Math.abs(Math.sin(t * 16)) * runs.goes);
         },
+      },
+      mossloth: {
+        ...(t > ROCKS.from + 0.3 ? { mood: "surprised", stares: true } : {}),
+        // (Back a finger, late and slow, and up again.)
+        act: (s) =>
+          leansBack(s, 5 * bump(t, ROCKS.from, ROCKS.from + 2 * ROCKS.over)),
       },
     };
   },
@@ -129,34 +201,50 @@ const dropsTheBag: Motion = {
       ],
     };
   },
+  faces: { mossloth: [{ mood: "surprised" }] },
 };
 
-const LOOKS_AT = { cake: 0.55, back: 1.05, us: 1.48 } as const;
+/** Its eyes to where the call came from, to the cake's box, and back; and only
+ *  then its head goes along. */
+const LOOKS_AT = { call: 0.2, cake: 0.7, back: 1.1 } as const;
 const whichOne: Motion = {
-  who({ t }) {
-    const left = { anew: true, gaze: undefined, ...poseIn(MOSSLOTH_LINES, 32) },
-      turns = Object.values(LOOKS_AT);
-    const { act, ...pose } =
-      since<typeof left | { act?: undefined }>(
-        [
-          [-1, left],
-          [LOOKS_AT.cake, { ...left, facing: "right" }],
-          [LOOKS_AT.back, left],
-          [LOOKS_AT.us, {}],
-        ],
-        t,
-      ) ?? {};
+  who({ t }, still) {
+    const { act } = still("mossloth"),
+      turns = Object.values(LOOKS_AT),
+      asks = ease(t, LOOKS_AT.back, LOOKS_AT.back + 0.4);
     return {
       mossloth: {
-        ...pose,
+        ...{ anew: true, stares: true },
+        gaze: since(
+          [
+            [-1, undefined],
+            [LOOKS_AT.call, "left"],
+            [LOOKS_AT.cake, "right"],
+            [LOOKS_AT.back, "left"],
+          ] as const,
+          t,
+        ),
+        arms: armsThrough(
+          [
+            { at: -1, arms: both(posesOf("mossloth").front.hangs) },
+            {
+              ...{ at: LOOKS_AT.back, over: 0.5 },
+              arms: still("mossloth").arms ?? [],
+            },
+          ],
+          t,
+        ),
         act(s) {
-          act?.(s);
+          if (asks > 0.02) act?.(s);
+          tilts(s, -5 * (1 - asks) * (asks > 0.02 ? 1 : 0));
           s.shut(0.9 * winksAt(t, turns));
         },
       },
     };
   },
-  faces: { mossloth: [{ mood: "gentle" }] },
+  faces: {
+    mossloth: [{ mood: "worried" }, { mood: "worried", gaze: "left" }],
+  },
 };
 
 const tooLate: Motion = {
@@ -168,7 +256,7 @@ const tooLate: Motion = {
         arms: armsThrough(
           [
             { at: -1, arms: both(hangs) },
-            { at: 0.28, arms: still("mossloth").arms ?? [], over: 0.5 },
+            { at: 0.2, arms: still("mossloth").arms ?? [], over: 0.55 },
           ],
           t,
         ),
@@ -282,10 +370,10 @@ const throwsIt: Motion = {
         ],
         act(s) {
           s.shut(ease(t, m.says(0) - 0.25, m.says(0) - 0.1));
-          leansBack(s, 2 * k + 1.5 * Math.sin(t * 9) * k);
+          leansBack(s, 2 * k + 1.5 * unsure(t) * k);
           bows(s, 31 * k);
           s.p.ears.rotation -= s.side * 0.3;
-          shivers(s, t, looks ? 0.5 : 0.25);
+          wavers(s, t, looks ? 0.5 : 0.25);
         },
       },
     };
@@ -317,10 +405,11 @@ const throwsIt: Motion = {
 };
 
 /** Over everybody's heads, toward the fire. */
+const BETWEEN_ITS_EARS = 1;
 const overThemAll: Motion = {
   nears: 0.1,
-  scene({ t, lasts }, _, ready) {
-    const k = t / lasts,
+  scene({ t }, _, ready) {
+    const k = clamp(t / BETWEEN_ITS_EARS, 0, 1.1),
       at = {
         x: mix(1.6, NUT_GOES_OFF.x, k ** 0.9),
         y: mix(3.9, NUT_GOES_OFF.y, k ** 0.9),
@@ -336,6 +425,6 @@ const overThemAll: Motion = {
 };
 
 export const CHASE_MOVES: Readonly<Record<number, Motion>> = {
-  ...{ 25: lunges, 26: dropsTheBag, 27: sparkDart, 28: allWhite },
+  ...{ 24: bolts, 25: lunges, 26: dropsTheBag, 27: sparkDart, 28: allWhite },
   ...{ 32: whichOne, 34: tooLate, 35: throwsIt, 36: overThemAll },
 };

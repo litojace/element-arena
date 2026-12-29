@@ -97,6 +97,9 @@ export interface Actor
   box?: HeldBox | BoxOnHead;
   /** Off the ground by so much: its shadow stays at `at`. */
   lifted?: number;
+  /** It is in something as far as this, in units over the ground: lower than
+   *  that nothing of it shows. */
+  within?: number;
   /** Where the middle of its shadow is, from its foot's line, in units: under
    *  the seat of one who sits, seen from aslant. */
   shadowOff?: { x: number; y: number };
@@ -130,6 +133,11 @@ export interface Actor
   onWall?: ThrownShadow;
   /** Its arms as the game draws them, none bent: to compare with. */
   asInGame?: boolean;
+}
+/** Nothing is left on a sheet lower than `up`, in units over its foot. */
+function cutUnder({ canvas, c }: ReturnType<typeof newCanvas>, up: number) {
+  const from = Math.max(0, (SHEET.foot - up) * SHEET.dense);
+  c.clearRect(0, from, canvas.width, canvas.height - from);
 }
 const poseOf = ({
   facing,
@@ -451,6 +459,9 @@ export async function createActors(
           softenBrows(eyes);
         }
         figures.drawAgain();
+        if (it.within !== undefined)
+          for (const sheet of [figure, flame, eyes])
+            cutUnder(sheet, it.within - (it.lifted ?? 0));
         const art = (canvas: HTMLCanvasElement) => ({
           ...{ canvas, x: (-SHEET.wide / 2) * CM, y: -SHEET.foot * CM },
           ...{ w: SHEET.wide * CM, h: SHEET.high * CM },

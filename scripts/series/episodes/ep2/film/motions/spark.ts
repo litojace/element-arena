@@ -5,7 +5,7 @@ import { newCanvas } from "../../../../engine/paint";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import { bows, leansBack } from "../../cast/leaning";
-import { headDownOn } from "../../cast/push-poses";
+import { GLARES, headDownOn } from "../../cast/push-poses";
 import { BENCH, onBench, SACK, VOLTKIT_FLOURED } from "../../kitchen-map";
 import { drawFlourWall } from "../../kitchen/flour-wall";
 import {
@@ -25,12 +25,13 @@ import {
   TAIL_CHARGED,
 } from "../../shots/spark";
 import type { Motion } from "../motion";
-import { shivers, walks, winksAt } from "../moves";
+import { walks, winksAt } from "../moves";
 
 /** Seconds of 27. */
-const GATHERS = { from: 0.06, full: 0.7 } as const,
-  CATCHES = 0.5,
-  LEAVES = 0.76,
+const GATHERS = { from: 0, full: 0.7 } as const,
+  CATCHES = 0.4,
+  SQUEEZES = 0.44,
+  LEAVES = 0.75,
   HITS = 1,
   JUMPS = 1.14,
   BURSTS = 1.4;
@@ -87,11 +88,13 @@ export const sparkDart: Motion = {
           bows(s, 6 * charge);
           s.p.ears.y += 5 * charge;
           s.squash(1 + 0.03 * charge, 1 - 0.03 * charge);
-          shivers(s, t, 0.9 * charge);
         },
       },
       cindrake: {
-        ...{ ...still, anew: true, mood: "determined", tail: OUT_OF_THE_WAY },
+        ...{ ...still, anew: true, tail: OUT_OF_THE_WAY },
+        // (It runs with its eyes open; the box digs in, and it squeezes them
+        //  shut to push, long before the lightning leaves.)
+        ...(t < SQUEEZES ? GLARES : {}),
         ...(t < CATCHES
           ? {
               legs: walks(
@@ -109,13 +112,13 @@ export const sparkDart: Motion = {
               // Tipped off the bench, toward us.
               at: { ...onBench(box + 0.5, mix(BENCH.lane, 2.1, thrown)) },
               ...{ box: undefined, mouth: "eek" as const, tail: TAILS.streams },
+              mood: "surprised" as const,
               lifted: 0.35 * Math.sin(Math.PI * 0.8 * thrown),
               arms: both(SIDE.farReaches, SIDE.reaches),
             }
           : {}),
         flame: mix(1.15, 0.72, parted),
         act(s) {
-          s.shut(thrown ? 0 : mix(0, 1, ease(t, 0.42, 0.52)));
           leansBack(s, thrown ? 24 * thrown : -15 - 4 * drops);
           bows(s, thrown ? 0 : mix(-14, 12, drops));
           s.p.flame.rotation -= 0.35 * parted;
@@ -177,7 +180,7 @@ export const sparkDart: Motion = {
   },
   faces: {
     voltkit: [{ mood: "surprised" }],
-    cindrake: [{ mood: "determined" }],
+    cindrake: [GLARES, { mood: "surprised" }],
   },
 };
 function flight(c: CanvasRenderingContext2D, lens: Lens, t: number) {
@@ -222,7 +225,7 @@ function struck(c: CanvasRenderingContext2D, lens: Lens, t: number) {
 
 /** Seconds of 28: oops, the wall, and then as before. */
 const WHITE_OUT = {
-  ...{ comes: 0.2, all: 0.48, rolls: 1.15, opens: 1.2, blinks: 1.8 },
+  ...{ comes: 0.2, all: 0.45, rolls: 0.95, opens: 0.95, blinks: 1.6 },
 } as const;
 /** The burst as old as it is at the cut to the white one. */
 const CUT_AT = 0.3;

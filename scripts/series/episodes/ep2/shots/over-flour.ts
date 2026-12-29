@@ -26,6 +26,8 @@ export const flourLies = (
 });
 export const overFlour = ({ tracks }: Pressed = {}, dusted = FRESH) => ({
   dusted,
+  // (Torn to bits: its rags behind two heads looked like somebody's ears.)
+  sack: "unseen" as const,
   covers: ({ flour }: Ready): Covers =>
     flourLies(flour, { bench: tracks && [flour.tracks(tracks, HEELS_Y)] }),
 });
