@@ -298,7 +298,7 @@ test.describe("a phone", () => {
 
   for (const [name, state, lit, chapter] of [
     ["the next chapter waits", NEXT, "Ln.....", "Ch. 2"],
-    ["all of it done", DONE, "LLL....", `Ch. ${STORY_CHAPTERS.length}`],
+    ["all of it done", DONE, "LLLLLLL", `Ch. ${STORY_CHAPTERS.length}`],
   ] as const) {
     // Chapter 2 opened since the last visit (SEEN: chapter 1); with all of
     // it played nothing is.

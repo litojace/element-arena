@@ -62,10 +62,10 @@ export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
  * (docs/story-comics.md, "Quick to open"). The finale's have the biggest, the
  * village and all the Keepers, and CI's emulated GPU draws the Lobby behind
  * them meanwhile: its reveal took 31 s there at 1440x900 and 13 at 667x375
- * (4.7 and 4.1 in the cloud container; 29 Dec 2026), so it gets about twice
- * that. Chapter 3's took 10 at most.
+ * (4.7 and 4.1 in the cloud container; 29 Dec 2026), and on a slow runner two
+ * of chapters 2 and 7 took over 30. So each gets about twice the slowest.
  */
-const timeToShow = (id: string) => (id.startsWith("c8.") ? 70_000 : 30_000);
+const TIME_TO_SHOW = 70_000;
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
@@ -86,7 +86,7 @@ export async function openOver(page: Page, comic: string | Comic) {
         : w.__storyComic.openData(comic);
   }, comic);
   await expect(page.locator(".story-comic")).toBeVisible({
-    timeout: timeToShow(typeof comic === "string" ? comic : comic.id),
+    timeout: TIME_TO_SHOW,
   });
 }
 

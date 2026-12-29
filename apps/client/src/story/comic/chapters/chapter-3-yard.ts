@@ -101,8 +101,9 @@ export const CHAPTER_3_YARD: Comic = {
               who: "inkpurr",
               from: 1,
               line: "story.ch3.yard.toThe",
-              left: 26,
-              right: 53,
+              // (Over its own cat, not over you.)
+              left: 29,
+              right: 50,
               top: 27,
               at: 3200,
             },

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { settle, snap } from "./helpers";
@@ -32,7 +33,7 @@ for (const { id: lang } of LOCALES)
       );
       await expect(
         page.locator("#instructions-ready, #raid-instructions"),
-      ).toBeEnabled({ timeout: 20_000 });
+      ).toBeEnabled({ timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000 });
       await settle(page);
       await snap(page, info, `c6-briefing-${stage.id}-${lang}`);
       const name = words[`story.name.${stage.id}`]!;

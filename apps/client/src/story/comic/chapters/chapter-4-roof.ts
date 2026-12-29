@@ -165,7 +165,7 @@ export const CHAPTER_4_ROOF: Comic = {
               // bubble leaves free in every language.
               text: "z",
               layer: "mid",
-              x: 52.5,
+              x: 53.4,
               bottom: 29,
               tilt: 8,
               size: "soft",

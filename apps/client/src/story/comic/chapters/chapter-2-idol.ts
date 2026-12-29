@@ -253,9 +253,9 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           {
             who: "tidelotl",
             line: "story.ch2.idol.myWaves",
-            left: 40,
-            right: 4,
-            top: 6,
+            left: 34,
+            right: 18,
+            top: 4,
             at: 3000,
           },
         ],

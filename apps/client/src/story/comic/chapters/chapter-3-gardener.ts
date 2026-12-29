@@ -273,7 +273,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 8.5, bottom: 13, height: 39 },
+              spot: { x: 8, bottom: 13, height: 39 },
             },
             {
               who: "inkpurrCopy",
@@ -290,8 +290,9 @@ export const CHAPTER_3_GARDENER: Comic = {
             {
               who: "bramble",
               line: "story.ch3.gardener.forgets",
-              left: 13,
-              right: 60,
+              // (Clear of you, in Japanese too.)
+              left: 16,
+              right: 58,
               top: 1,
               at: 500,
             },
