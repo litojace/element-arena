@@ -59,6 +59,11 @@ const follows = (
     s.p.head.y += way === "down" ? 3 : -2;
   },
 });
+/** A palm to the left: its face and both its ears are beside the bubble. */
+const BY_THE_BUBBLE = {
+  ...AT_THE_END.mossloth,
+  y: AT_THE_END.mossloth.y + 0.07,
+};
 /** The blast shook some of the flour off Mossloth too: so much is left, until
  *  we have been outside (43b). */
 const STILL_DUSTED = 0.55;
@@ -147,7 +152,7 @@ export const STILL_COUNTS = [
         ...{ arms: both(FRONT.hangs), tail: TAILS.rests },
       },
       {
-        ...{ id: "mossloth", at: AT_THE_END.mossloth },
+        ...{ id: "mossloth", at: BY_THE_BUBBLE },
         ...{ ...poseIn(MOSSLOTH_LINES, 42.5), floured: STILL_DUSTED },
       },
       {
@@ -169,6 +174,7 @@ export const STILL_COUNTS = [
       },
       {
         ...follows("mossloth", "down-right", "down"),
+        at: BY_THE_BUBBLE,
         ...{ arms: both(FRONT.hangs), floured: STILL_DUSTED },
       },
       {

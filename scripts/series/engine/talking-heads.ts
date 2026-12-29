@@ -16,7 +16,8 @@ import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
 import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
 
 /** Shut, shut and not amused, a little open, wide open, a jaw that has dropped, a fright's wobbly
- *  line, a smile nobody believes, and one with its lips pressed shut. */
+ *  line, a smile nobody believes, one with its lips pressed shut, and one
+ *  pressed shut in a temper, its ends down. */
 export const MOUTHS = [
   "shut",
   "flat",
@@ -26,6 +27,7 @@ export const MOUTHS = [
   "eek",
   "forced",
   "strained",
+  "grim",
 ] as const;
 export type Mouth = (typeof MOUTHS)[number];
 const SIDES = ["down", "left", "right"] as const;
@@ -79,6 +81,13 @@ function drawMouth(
   if (mouth === "flat")
     return (
       withFang(1) + line(`M${n(x - w * 0.55)} ${n(y + 1)}H${n(x + w * 0.55)}`)
+    );
+  if (mouth === "grim")
+    return (
+      withFang(-0.4) +
+      line(
+        `M${n(x - w * 0.95)} ${n(y + 3)}Q${n(x - w * 0.6)} ${n(y - 0.6)} ${x} ${n(y - 0.6)}T${n(x + w * 0.95)} ${n(y + 3)}`,
+      )
     );
   if (mouth === "strained")
     // Too wide and too straight, a crease at each end.

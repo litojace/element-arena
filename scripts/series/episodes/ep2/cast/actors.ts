@@ -258,9 +258,11 @@ export async function createActors(
       });
     return (id: CharacterId) => poseAt(0, id);
   };
-  /** Whoever a scene tells nothing of its tail holds it as the game does. */
+  /** Whoever a scene tells nothing of its tail holds it as the game does; one
+   *  of whom only some parts are drawn has none. */
   const withItsTail = (it: Actor): Actor => {
     if (!tailed.includes(it.id) || it.asInGame) return it;
+    if (it.only && !it.tail) return it;
     const { sways } = it,
       pose = it.tail ?? { bends: studio.tails!.ownBends(it.id, it.facing) },
       tail = sways

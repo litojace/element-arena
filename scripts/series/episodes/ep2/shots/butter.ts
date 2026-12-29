@@ -9,7 +9,7 @@ import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { withBag } from "../cast/with-bag";
 import type { Ready } from "../clips/clip";
-import { BARE_CAKE, BENCH } from "../kitchen-map";
+import { BARE_CAKE, BENCH, floor } from "../kitchen-map";
 import { AT_THE_END, boxAtTheEnd, seenAt, SHUT } from "./after-slam";
 import { bagStays } from "./bag-stays";
 import { flourLies } from "./over-flour";
@@ -40,6 +40,14 @@ const COMES_UP = { x: 4.9, y: 0.9, up: 0 } as const;
 const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
 } as const;
+
+/** Voltkit asks from one step to the left, and Cindrake gets down off the
+ *  bench's end beside it, at the picture's right edge. */
+export const ASKS_FROM = floor(4.4, 0.86),
+  HOPS_DOWN = {
+    from: { x: 3.86, y: 0.1, up: BENCH.tall },
+    to: floor(4.45, -0.08),
+  } as const;
 
 /** Both its paws are busy with the nut: its spoon lies on the bench, before the
  *  cake, where its paw reaches. */
@@ -91,9 +99,16 @@ export const BUTTER = [
   }),
   posed(47, {
     ...SHUT,
-    lens: seenAt(0.4, 8600, { feet: 1540, up: 0.8 }),
+    lens: seenAt(0.47, 7400, { feet: 1500, up: 0.8 }),
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
-    who: [voltkit(47)],
+    who: [
+      {
+        ...{ id: "cindrake", facing: "down", at: HOPS_DOWN.from },
+        ...{ mood: "gentle", gaze: "left", mouth: "shut" },
+        ...{ arms: both(FRONT.hip), tail: TAILS.rests },
+      },
+      { ...voltkit(47), at: ASKS_FROM },
+    ],
   }),
   posed(48, {
     ...{ ...SHUT, covers: firstLines(1) },

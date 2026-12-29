@@ -96,7 +96,7 @@ export const BAG: Spot = { x: 3.45, y: 0.8 };
 export const LONE_NUT: Spot = { x: 2.08, y: 2.72 };
 export const VOLTKIT_FLOURED: Spot = { x: 1.55, y: 1.85 };
 /** (Straight under where it stuck, on the door's side of a beam.) */
-export const SPOON_LANDS: Spot = { x: LAMPS[5] + 0.12, y: 1.2 };
+export const SPOON_LANDS: Spot = { x: LAMPS[5] + 0.12, y: 1.13 };
 export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };
 /** Where the burst threw Cindrake: on the floor before the bench. */
 export const CINDRAKE_DRIFTED: Spot = { x: 0.72, y: 2.1 };

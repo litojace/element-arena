@@ -27,7 +27,14 @@ export const facesOf = (who: readonly Actor[]): FaceTable =>
   Object.fromEntries(
     who.map(({ id, mood = "normal", gaze, plain }) => [
       id,
-      [{ from: 0, gaze, plain: !!plain, mood: isStoryMood(mood) ? mood : "normal" }],
+      [
+        {
+          from: 0,
+          gaze,
+          plain: !!plain,
+          mood: isStoryMood(mood) ? mood : "normal",
+        },
+      ],
     ]),
   );
 export const posed = (

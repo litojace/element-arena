@@ -1,5 +1,6 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
 import type { Caption } from "../../../engine/captions";
+import { both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
@@ -33,6 +34,26 @@ const mossloth = (shot: number): Actor => ({
   ...{ id: "mossloth", at: { ...MOSSLOTH[0], up: 0 } },
   ...poseIn(MOSSLOTH_LINES, shot),
 });
+
+/** From the door along the bench: Voltkit ducks behind the box it has just put
+ *  down, so that its two ears are over the lid, and Cindrake is by the cake. */
+const BEHIND_THE_BOX: readonly Actor[] = [
+  {
+    ...{ id: "cindrake", facing: "down", mood: "normal", mouth: "shut" },
+    ...{ at: onBench(0.95, 0.7), arms: both(FRONT.hip), tail: TAILS.rests },
+  },
+  {
+    ...{ id: "voltkit", facing: "down", mood: "happy", mouth: "shut" },
+    // (All else of it is behind the box.)
+    ...{ at: LEANS_FROM, lifted: -0.32, only: ["earFar", "head", "ears"] },
+  },
+];
+/** At the picture's right edge, only its ear and one mitt in it. */
+const FROZE_TOO: Actor = {
+  ...{ id: "voltkit", facing: "down", mood: "surprised", mouth: "small" },
+  ...{ gaze: "left", at: floor(3.5, 1.95), tail: TAILS.low },
+  arms: both(FRONT.out, FRONT.hangs),
+};
 
 /** Four knocks, each a smaller word than the last, up from the plank. */
 export const KNOCKS_AT = [0.3, 0.8, 1.25, 1.55] as const;
@@ -88,6 +109,7 @@ export const LAST_DOOR = [
     }),
     things: theBox,
     who: [
+      ...BEHIND_THE_BOX,
       {
         ...{ id: "pyranda", at: floor(3.4, 2.35) },
         ...poseIn(PYRANDA_LINES, 18),
@@ -130,6 +152,7 @@ export const LAST_DOOR = [
         ...{ mood: "surprised", mouth: "small", flame: 0.8 },
       },
       mossloth(22),
+      FROZE_TOO,
     ],
   }),
   posed(23, {

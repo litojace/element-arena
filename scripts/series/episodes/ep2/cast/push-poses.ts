@@ -40,12 +40,15 @@ const drives = (k: number): readonly LegPose[] => {
     },
   ];
 };
+/** An eye open, on the lid, under a hard brow. */
+export const GLARES = { mood: "determined", gaze: "down-left" } as const;
 /** Both fists on the lid's end, the spoon still in the near one, its nose
- *  pressed to the lid's edge and its eyes shut. `box`: the box's middle;
- *  `shoves`: how many it has made; `peeks`: how far it has one eye open, to
- *  scowl at the lid, 0 to 1. */
-export const pushes = (box: number, shoves = 1, peeks = 0): Actor => ({
-  ...{ id: "cindrake", facing: "left", mood: "determined", mouth: "strained" },
+ *  pressed to the lid's edge and its eyes squeezed shut. `box`: the box's
+ *  middle; `shoves`: how many it has made; `glares`: its eye is open, on the
+ *  lid. */
+export const pushes = (box: number, shoves = 1, glares = false): Actor => ({
+  ...{ id: "cindrake", facing: "left", mouth: "grim" },
+  ...(glares ? GLARES : ({ mood: "hurt" } as const)),
   at: onBench(box + CINDRAKE_BEHIND),
   arms: [
     arm("armL", { upper: 86, fore: 98 }),
@@ -54,11 +57,9 @@ export const pushes = (box: number, shoves = 1, peeks = 0): Actor => ({
   spoon: { arm: "armR", turn: 98 },
   legs: drives(shoves),
   box: { x: -100 * CINDRAKE_BEHIND, up: 0 },
-  // (Shut all the time: a blink would open them.)
   stares: true,
   ...{ flame: 1.1, tail: TAILS.counters },
   act(s) {
-    s.shut(1 - peeks);
     leansBack(s, -19);
     bows(s, -5);
   },
@@ -122,10 +123,20 @@ export function headDownOn(box: number): Actor {
     box: { x: 100 * (CLOSER - CINDRAKE_BEHIND), up: 0 },
   };
 }
-/** Its nose, there. */
+/** It snorts at the lid: up from its push so far that its snout is over it, and
+ *  its eye on it. */
+export const snortsAt = (box: number, shoves = 1): Actor => ({
+  ...pushes(box, shoves, true),
+  act(s) {
+    leansBack(s, -4);
+    bows(s, -9);
+  },
+});
+/** Its nostrils, there, and how high the lid's near edge is. */
 export const noseOf = (box: number) => ({
-  ...onBench(box + 0.2, BENCH.lane + 0.3),
-  up: BENCH.tall + 0.34,
+  ...onBench(box + 0.17, BENCH.lane + 0.02),
+  up: BENCH.tall + BOX.tall - 0.03,
+  lid: BENCH.tall + BOX.tall - 0.075,
 });
 /** The same from over its back, where the box stands by itself: nearer to us by
  *  as much as brings its fists to the lid. */

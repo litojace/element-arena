@@ -42,6 +42,8 @@ const BRACED: readonly LegPose[] = [
 ];
 /** One from the bag, on its open paw. */
 const ONE_NUT = { big: 1, sunk: 0.3 } as const;
+/** Its spoon stays in its near fist, which holds the lid as well. */
+const IN_ITS_FIST = { arm: "armR", turn: -104 } as const;
 const LEANED_ON = { x: -43, up: 0 } as const;
 
 export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
@@ -50,7 +52,7 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     line: "(leans in: mine)",
     pose: {
       ...{ facing: "left", mood: "determined", mouth: "forced" },
-      ...{ arms: OVER_THE_END, box: LEANED_ON },
+      ...{ arms: OVER_THE_END, box: LEANED_ON, spoon: IN_ITS_FIST },
       act(s) {
         leansBack(s, -4);
         bows(s, 4);
@@ -62,7 +64,8 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     line: "...Angry butter.",
     pose: {
       ...{ facing: "left", mood: "surprised", mouth: "small" },
-      ...{ arms: OVER_THE_END, box: LEANED_ON, flame: 0.8 },
+      ...{ arms: OVER_THE_END, box: LEANED_ON, spoon: IN_ITS_FIST },
+      flame: 0.8,
       act(s) {
         leansBack(s, -4);
         bows(s, 12);
@@ -96,19 +99,21 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     line: "That's what butter WOULD say!",
     pose: {
       ...{ facing: "left", mood: "determined", mouth: "open" },
-      ...{ gaze: "down", stares: true },
+      ...{ gaze: "down-left", stares: true },
       arms: [
         arm("armL", { upper: 78, fore: 92 }),
-        // (Drawn back for the rap: its eye and its mouth are clear.)
-        arm("armR", { upper: 82, fore: 168 }),
+        // (Held out over the lid for the rap, one line from its shoulder to the
+        //  bowl, under its jaw.)
+        arm("armR", { upper: 98, fore: 98 }),
       ],
-      spoon: { arm: "armR", turn: 34 },
+      spoon: { arm: "armR", turn: -76 },
       legs: DRIVING,
-      box: { x: -50, up: 0, by: ["armL"] },
+      box: { x: -59.5, up: 0, by: ["armL"] },
       ...{ flame: 1.25, tail: TAILS.streams },
       act(s) {
-        leansBack(s, -10);
-        bows(s, -20);
+        // (Its head is held back, clear of that arm, and its brow is down.)
+        leansBack(s, 4);
+        bows(s, -9);
         s.move(-3.5, 0.2);
       },
     },

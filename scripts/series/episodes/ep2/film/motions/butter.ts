@@ -17,9 +17,8 @@ import {
   BOX_LAST_STANDS,
   floor,
 } from "../../kitchen-map";
-import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
-import { spoonLies } from "../../shots/butter";
+import { ASKS_FROM, HOPS_DOWN, spoonLies } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
 import { armsThrough, shivers, walks, winksAt } from "../moves";
@@ -28,6 +27,7 @@ const ooh = poseIn(CINDRAKE_LINES, 44, 1);
 const rages: Motion = {
   who(m) {
     const { t } = m,
+      guys = m.says(1) - 0.1,
       sniffs = m.says(3) - 0.35,
       up = ease(t, 0, 0.45),
       angry = 1 - ease(t, sniffs - 0.15, sniffs);
@@ -35,6 +35,8 @@ const rages: Motion = {
       return {
         cindrake: {
           at: { x: mix(4.5, 4.9, up), y: 0.9, up: 0 },
+          // (Whoever it means sits there, all white.)
+          ...(t > guys && t < guys + 0.75 ? { gaze: "right" } : {}),
           flame: mix(0.8, 2 + 0.12 * Math.sin(t * 23), Math.min(up, angry)),
           spoon: { arm: "armL", turn: -30 + 9 * Math.sin(t * 16) * angry },
           act(s) {
@@ -55,7 +57,12 @@ const rages: Motion = {
       },
     };
   },
-  faces: { cindrake: [{ mood: "surprised", gaze: "up-right" }] },
+  faces: {
+    cindrake: [
+      { mood: "surprised", gaze: "up-right" },
+      { mood: "determined", gaze: "right" },
+    ],
+  },
 };
 
 const PUTS_DOWN = 0.3,
@@ -159,6 +166,28 @@ const beams: Motion = {
 /** Two, in the pauses of what it says; and what is on it from before. */
 const PATS = [1.3, 1.95] as const,
   HALF_WHITE = 0.6;
+/** Down off the bench's end, feet first, and it looks at the box: oh. */
+const HOP = { from: 1.3, lands: 1.64, high: 0.16, sees: 2.75, blinks: 3.1 };
+function hopsDown(t: number): Partial<Actor> {
+  const { from, to } = HOPS_DOWN,
+    k = clamp((t - HOP.from) / (HOP.lands - HOP.from)),
+    gives =
+      bump(t, HOP.from - 0.2, HOP.from) + bump(t, HOP.lands, HOP.lands + 0.26);
+  return {
+    at: {
+      x: mix(from.x, to.x, k),
+      y: mix(from.y, to.y, k),
+      up: mix(from.up, to.up, k * k) + HOP.high * Math.sin(k * Math.PI),
+    },
+    stares: true,
+    ...(t < HOP.sees ? {} : { mood: "surprised", gaze: "down-left" }),
+    ...(k > 0 && k < 1 ? { arms: both(FRONT.out) } : {}),
+    act(s) {
+      s.squash(1 + 0.05 * gives, 1 - 0.09 * gives);
+      s.shut(winksAt(t, [HOP.blinks]));
+    },
+  };
+}
 const patsItself: Motion = {
   who(m, still) {
     const { t } = m,
@@ -171,6 +200,7 @@ const patsItself: Motion = {
         fore: mix(wide.fore, belly.fore, k),
       });
     return {
+      cindrake: hopsDown(t),
       voltkit: {
         floured: PATS.reduce<number>(
           (much, at) =>
@@ -193,15 +223,16 @@ const patsItself: Motion = {
       },
     };
   },
+  faces: { cindrake: [{ mood: "surprised", gaze: "down-left" }] },
   over(c, t, { poof }, { lens }) {
-    const { x, y } = AT_THE_END.voltkit;
+    const { x, y } = ASKS_FROM;
     PATS.forEach((at, i) =>
       poof(
         c,
         lens,
-        { x: x + 0.05, y: y + (i % 2 ? -0.16 : 0.16), up: 0.27 },
+        { x: x + 0.05, y: y + (i % 2 ? -0.16 : 0.16), up: 0.17 },
         t - at - 0.08,
-        { wide: 0.5 },
+        { wide: 0.38 },
       ),
     );
   },

@@ -340,8 +340,9 @@ export interface Covers {
   /** Before the bench's front, on the floor. */
   beforeBench?: readonly Surface[];
 }
-/** Hit and swelling, or burst already while the rest is still clean. */
-export type SackState = Swelling | "burst";
+/** Hit and swelling, burst already while the rest is still clean, or left out
+ *  where no more than a scrap of it would show. */
+export type SackState = Swelling | "burst" | "unseen";
 export interface KitchenState {
   /** How far the oven's door stands open, 0 (shut) to 1. */
   ovenOpen: number;
@@ -548,7 +549,7 @@ export async function paintKitchen(look = SWEET) {
     ...it.surfaces(lens),
   ];
   const withSack = (goods: Goods, sack?: SackState): Goods =>
-    sack
+    sack && sack !== "unseen"
       ? {
           ...goods,
           sack: sack === "burst" ? dusty.sack : swollen(goods.sack, sack),
@@ -560,6 +561,7 @@ export async function paintKitchen(look = SWEET) {
     lens: Lens,
     cast: readonly InRoom[],
     goods: Goods,
+    withoutSack: boolean,
   ): Surface[] {
     const stands = (
       what: keyof typeof goods,
@@ -574,7 +576,7 @@ export async function paintKitchen(look = SWEET) {
     });
     const round = (b: Block) => b.wide * CM;
     return [
-      stands("sack", SACK, round(SACK)),
+      ...(withoutSack ? [] : [stands("sack", SACK, round(SACK))]),
       stands("giant", CAKE, round(CAKE)),
       stands("workLamp", WORK_LAMP, 20),
       stands("bare", BARE_CAKE, round(BARE_CAKE)),
@@ -620,6 +622,8 @@ export async function paintKitchen(look = SWEET) {
         lens,
         cast.filter((it) => !isBehindBench(it)),
         withSack(state.dusted ? dusty : goods, state.sack),
+        // (Burst, it is a sliver past the cake from the bench's end.)
+        state.sack === "unseen" || (!!state.dusted && lens.looks === "oven"),
       ),
       ...lamps(lens, state.evening),
       ...(lens.looks === "wall" ? sacksInCorner(lens) : []),

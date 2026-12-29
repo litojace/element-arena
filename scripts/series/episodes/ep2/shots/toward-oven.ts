@@ -14,6 +14,7 @@ import {
   onlyItsArms,
   pushes,
   pushesFromBehind,
+  snortsAt,
 } from "../cast/push-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { VOLTKIT_LINES, WHITE } from "../cast/voltkit-poses";
@@ -81,7 +82,7 @@ export const TOWARD_OVEN = [
     lens: skimming(onBench(0.5), { focal: 5600, on: { x: 560, y: 1330 } }),
     who: [
       {
-        ...{ id: "cindrake", at: onBench(0.8) },
+        ...{ id: "cindrake", at: onBench(0.92) },
         ...poseIn(CINDRAKE_WITH_THE_BOX, 25.5),
       },
     ],
@@ -107,7 +108,7 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(29.5, {
-    ...overFlour(),
+    ...{ ...overFlour(), sack: "unseen" },
     lens: skimming(floor(0.36, CINDRAKE_DRIFTED.y), {
       ...{ focal: 3750, up: 0.5, on: { x: 540, y: 1270 } },
     }),
@@ -137,7 +138,7 @@ export const TOWARD_OVEN = [
       ...{ focal: 4000, on: { x: 540, y: 1220 } },
     }),
     things: ({ ridge }) => [ridge(heelOf(PUSHED[31]))],
-    who: [pushes(PUSHED[31], 1, 1), holds(PUSHED[31])],
+    who: [pushes(PUSHED[31], 1, true), holds(PUSHED[31])],
     over: (c) => drawFlourFalling(c, 0.4, 0.5),
   }),
   posed(32, {
@@ -155,9 +156,9 @@ export const TOWARD_OVEN = [
       ...{ focal: 4900, aside: 1.4, on: { x: 590, y: 1220 } },
     }),
     things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
-    who: [pushes(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
+    who: [snortsAt(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
     over: (c, _, __, { lens }) =>
-      drawSnort(c, lens, 0.16, { nose: noseOf(PUSHED[33]), way: -1 }),
+      drawSnort(c, lens, 0.15, { nose: noseOf(PUSHED[33]), way: -1 }),
   }),
   posed(34, {
     ...overFlour(),
