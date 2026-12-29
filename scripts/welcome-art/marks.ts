@@ -76,3 +76,8 @@ export const glee = (
 /** The path something flew along: a line that thins to nothing. */
 export const swish = (d: string, width: number, color = INK) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity=".8"/>`;
+
+/** A fork of lightning between two sides of points: white-hot inside, gold at its edge. */
+export const bolt = (points: string, core: string) =>
+  own(`<defs><linearGradient id="hot" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff3a6"/><stop offset=".45" stop-color="#ffd23c"/><stop offset="1" stop-color="#ff9d1f"/></linearGradient></defs>
+  <path d="M${points}Z" fill="url(#hot)" stroke="#8a4a10" stroke-width="3" stroke-linejoin="round"/><path d="M${core}Z" fill="#fffbe2"/>`);

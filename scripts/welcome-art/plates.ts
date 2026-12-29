@@ -8,9 +8,17 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import type { Scene } from "./plate";
+import { friends } from "./scenes/friends";
+import { terradon } from "./scenes/terradon";
 import { title } from "./scenes/title";
+import { voltkit } from "./scenes/voltkit";
 
-const SCENES: Record<string, () => Scene> = { title };
+const SCENES: Record<string, () => Scene> = {
+  title,
+  voltkit,
+  terradon,
+  friends,
+};
 const SCALE = 2;
 
 const [, , name = "", work] = process.argv;

@@ -9,39 +9,16 @@
  *   the shell 604 · Shadopus on its top · Voltkit on its right slope ·
  *   Pyranda, Tidefin 602 · Terradon's head and paws 612 · Mossloth 612.
  */
-import { mixHex } from "../../../apps/client/src/champion-markings";
-import {
-  alongSpine,
-  dot,
-  line,
-  path,
-  ribbon,
-} from "../../../apps/client/src/champion-redesign/kit";
-import {
-  rounded,
-  type Spine,
-} from "../../../apps/client/src/champion-redesign/plush/materials";
+import { line } from "../../../apps/client/src/champion-redesign/kit";
+import type { Spine } from "../../../apps/client/src/champion-redesign/plush/materials";
 import { badge, bubble, glee, swish } from "../marks";
 import { bunting, clover, contact, flower, grass, post } from "../props";
 import type { Plate, Scene } from "../plate";
+import { flatPaw, laugh, mirror, NECK, standing, tentacle } from "../poses";
 import { champion, group, solidArm, swapped, turned, type Point } from "../rig";
 import { garden, onDome, shell, type Dome } from "../shell";
 
 const DOME: Dome = { x: 600, y: 604, wide: 246, high: 250 };
-
-/** The art's feet (100, 176) put at a place, scaled and turned about them. */
-const standing = (
-  x: number,
-  y: number,
-  scale: number,
-  tilt: number,
-  ...art: string[]
-) =>
-  group(
-    `translate(${x} ${y}) rotate(${tilt}) scale(${scale}) translate(-100 -176)`,
-    ...art,
-  );
-const NECK: Point = [100, 122];
 
 function terradon(): Plate[] {
   const c = champion("terradon", "down");
@@ -53,50 +30,13 @@ function terradon(): Plate[] {
     c.part("head"),
     c.part("eyes"),
   );
-  // A front paw flat on the wall: its forearm comes from beside the chin.
-  const { light, mid, dark } = c.palette;
-  const paw = (side: 1 | -1) =>
-    group(
-      side > 0 ? "" : "translate(200 0) scale(-1 1)",
-      c.drawn(
-        (k) =>
-          k.form(
-            "M121 121Q136 111 151 117Q168 124 170 138Q171 150 158 151.5L128 152Q113 151 113 139Q113 128 121 121Z",
-            k.linear(
-              "paw",
-              [0, 112, 0, 152],
-              [
-                [0, mixHex(light, mid, 0.15)],
-                [0.4, mixHex(mid, light, 0.34)],
-                [1, mixHex(mid, dark, 0.14)],
-              ],
-            ),
-            line("M126 142.5v8M137 143v8.4M148 142.5v8", dark, 2, 0.6) +
-              path(
-                "M124 125Q136 116 149 121",
-                "none",
-                ' stroke="#fff" stroke-width="4" opacity=".35"',
-              ),
-          ) +
-          // Three claws, short and round.
-          [123, 135, 147.5]
-            .map((x) =>
-              path(
-                `M${x - 4.6} 150Q${x} 145 ${x + 4.6} 150Q${x + 3.4} 157 ${x} 157Q${x - 3.4} 157 ${x - 4.6} 150Z`,
-                "#fff4dc",
-                ' stroke-width="1.8"',
-              ),
-            )
-            .join(""),
-      ),
-    );
   const place = (...art: string[]) =>
     group(`translate(${DOME.x} 614) scale(2.08) translate(-100 -128)`, ...art);
   // Beside the chin, not before the eyes.
   const flank = (side: 1 | -1) =>
     group(
       `translate(${DOME.x + side * 124} 624) scale(1.72) translate(${-100 - side * 41} -154)`,
-      paw(side),
+      flatPaw(side),
     );
   return [
     { name: "shell", art: shell(DOME), light: "form", edged: true },
@@ -123,41 +63,6 @@ function terradon(): Plate[] {
     },
   ];
 }
-
-/** An arm of the octopus, in its own colors (plush/shadopus.ts, tentacle). */
-function tentacle(spine: Spine, side: 1 | -1, suckers = 5) {
-  const c = champion("shadopus", "down");
-  const { light, mid, dark, glow } = c.palette;
-  const ys = spine.map(([, y]) => y);
-  return c.drawn((k) =>
-    k.form(
-      ribbon(spine),
-      k.linear(
-        "arm",
-        [0, Math.min(...ys) - 6, 0, Math.max(...ys) + 8],
-        [
-          [0, mixHex(mid, light, 0.24)],
-          [0.45, mid],
-          [1, mixHex(mid, dark, 0.26)],
-        ],
-      ),
-      rounded(spine, spine[0][2], dark, side) +
-        alongSpine(spine, suckers, [0.34, 0.92])
-          .map(({ x, y, half, dx, dy }) =>
-            dot(
-              x - dy * half * 0.46 * side,
-              y + dx * half * 0.46 * side,
-              half * 0.34,
-              half * 0.34,
-              mixHex(glow, "#ffffff", 0.62),
-            ),
-          )
-          .join(""),
-    ),
-  );
-}
-const mirror = (spine: Spine): Spine =>
-  spine.map(([x, y, r]) => [200 - x, y, r]);
 
 function shadopus(): Plate[] {
   const c = champion("shadopus", "down");
@@ -232,7 +137,7 @@ function shadopus(): Plate[] {
             swapped(
               svg,
               /<path d="M91 110Q99 117 109 108\.4"[^>]*\/>/,
-              `${LAUGH(100, 107.6, 1.25)}`,
+              `${laugh(100, 107.6, 1.25)}`,
             ),
           ),
           c.part("eyes", { mood: "happy" }),
@@ -244,10 +149,6 @@ function shadopus(): Plate[] {
     },
   ];
 }
-/** An open, laughing mouth in a head's own space, its top edge at y. */
-const LAUGH = (x: number, y: number, size = 1) =>
-  `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-6.8 0Q0 1.8 6.8 0Q6.4 10.4 0 10.6Q-6.4 10.4 -6.8 0Z" fill="#4a1b1f" stroke-width="1.6"/><ellipse cy="7.6" rx="4" ry="2.5" fill="#ff7d9c" stroke="none"/></g>`;
-
 function pyranda(): Plate[] {
   const c = champion("pyranda", "right");
   const arm = () =>
@@ -284,7 +185,7 @@ function pyranda(): Plate[] {
         head(
           c.part("earFar"),
           c.part("head", {}, (svg) =>
-            swapped(svg, /<path d="M59 111q[^>]*\/>/, LAUGH(65.5, 109, 1.05)),
+            swapped(svg, /<path d="M59 111q[^>]*\/>/, laugh(65.5, 109, 1.05)),
           ),
           c.part("ears"),
           c.part("eyes", { gaze: "up-right" }),
@@ -357,7 +258,7 @@ function voltkit(): Plate[] {
             swapped(
               svg,
               /<path d="M93\.6 107\.6[^>]*\/><ellipse cx="100" cy="114\.4"[^>]*\/>/,
-              LAUGH(100, 107.2, 1.2),
+              laugh(100, 107.2, 1.2),
             ),
           ),
           c.part("ears", { mood: "happy" }),
