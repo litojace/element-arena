@@ -48,7 +48,7 @@ def cloth(colour):
 
 # ---- the wild ones
 def pine(seed):
-    return nature.pine(seed, (P.PINE, P.PINE_DEEP, P.PINE_LIT), P.BARK)
+    return nature.pine(seed, (P.PINE, P.PINE_DEEP, P.PINE_LIT), P.BARK, tip=P.PINE_TIP)
 
 
 def bush(seed):
@@ -70,7 +70,7 @@ def flowers(seed):
 def boulder(seed):
     """Terradon asleep: one great mossy stone, smaller ones against it."""
     s = Shape("boulder", 4).use(painted("vale-boulder", "#aca294", second="#8f8679", moss="#7f9348", mottle=0.22, grain=9, bump=0.8, worn=0.2, vary=0))
-    s.ball((0, 0, 0.42), 1, (0.94, 0.66, 0.66), 5, 0.20)
+    s.ball((0, 0, 0.34), 1, (0.94, 0.66, 0.70), 5, 0.20)
     s.ball((0.62, -0.28, 0.14), 1, (0.36, 0.30, 0.30), 4, 0.26)
     s.ball((-0.74, -0.30, 0.08), 1, (0.22, 0.20, 0.18), 4, 0.3)
     # the old cracks across its face

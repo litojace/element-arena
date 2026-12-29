@@ -34,3 +34,5 @@ class Camera:
 
 
 GROUND = Camera(GROUND_TILT)
+# The far land's y = 0 lies where the near hills already hide it.
+FAR = Camera(FAR_TILT, 400.0)

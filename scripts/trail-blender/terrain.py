@@ -6,6 +6,7 @@ import bpy
 import cv2
 import numpy as np
 
+import kinds
 import kit
 from camera import GROUND, UNIT
 from noise import fbm, smooth
@@ -80,34 +81,40 @@ class Terrain:
         return GROUND.row(np.asarray(y), self.z[i, j]) <= crest[i, j] + 1.5
 
     # ---- making it
-    def mesh(self, colours):
-        """The ground in the scene, wearing its picture."""
+    def mesh(self, colours, rock):
+        """The ground in the scene, wearing its picture. The picture's fourth
+        channel says where bare rock shows: there its beds are drawn, `rock` =
+        (colour, second colour, how many to a unit)."""
         x, y = self.grid()
         co = np.stack([x, y, self.z], -1).reshape(-1, 3)
         h, w = self.shape
         i = np.arange(h * w).reshape(h, w)
         faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-        me = kit.raw_mesh("ground", co, faces, self._material(colours))
-        return kit.stand(me, (0, 0, 0), index=1)
+        me = kit.raw_mesh("ground", co, faces, self._material(colours, rock))
+        return kit.stand(me, (0, 0, 0), index=kinds.GROUND)
 
-    def _material(self, colours):
+    def _material(self, colours, rock):
         m = bpy.data.materials.new("ground")
         n = kit.Nodes(m)
         h, w, _ = colours.shape
-        im = bpy.data.images.new("ground", w, h)
-        px = np.ones((h, w, 4), F)
-        px[..., :3] = np.clip(colours, 0, 1)
-        im.pixels.foreach_set(px.ravel())
+        im = bpy.data.images.new("ground", w, h, alpha=True)
+        im.alpha_mode = "CHANNEL_PACKED"
+        im.pixels.foreach_set(np.clip(colours, 0, 1).astype(F).ravel())
         im.pack()
         at = n.add("NewGeometry").outputs["Position"]
         size = (1 / (self.x1 - self.x0), 1 / (NORTH - SOUTH), 0)
         uv = n.add("VectorMath", {0: at, 1: size, 2: (-self.x0 * size[0], -SOUTH * size[1], 0)}, operation="MULTIPLY_ADD").outputs[0]
-        col = n.add("TexImage", {0: uv}, image=im, extension="EXTEND").outputs[0]
+        picture = n.add("TexImage", {0: uv}, image=im, extension="EXTEND")
+        big = n.add("TexNoise", {"Vector": at, "Scale": 1.1, "Detail": 6}).outputs[0]
+        bed = n.strata(n.add("SeparateXYZ", {0: at}).outputs[2], big, rock[2])
+        stone = n.blend(kit.linear(rock[0]), kit.linear(rock[1]), n.ramp(bed, 0.42, 0.60, 0, 1))
+        col = n.blend(picture.outputs[0], stone, picture.outputs[1])
         grit = n.add("TexNoise", {"Vector": at, "Scale": 11, "Detail": 7}).outputs[0]
         col = n.add("HueSaturation", {"Color": col, "Value": n.ramp(grit, 0.3, 0.7, 0.92, 1.08)}).outputs[0]
         ao = n.add("AmbientOcclusion", {"Distance": 0.5}, samples=8).outputs["AO"]
         n.set("Base Color", n.blend(col, kit.linear("#3f2a2c"), n.ramp(ao, 0.82, 0.25, 0, 0.6)))
-        n.set("Normal", n.add("Bump", {"Height": grit, "Strength": 0.35, "Distance": 0.05}).outputs[0])
+        rough = n.math("ADD", grit, n.math("MULTIPLY", n.math("MULTIPLY", bed, picture.outputs[1]), 2.4))
+        n.set("Normal", n.add("Bump", {"Height": rough, "Strength": 0.35, "Distance": 0.05}).outputs[0])
         n.set("Roughness", 0.95)
         n.set("Specular IOR Level", 0.12)
         return m
@@ -130,8 +137,8 @@ def grass(name, at, z, tall, tint, seed, lean=0.35):
     co = np.stack([root - side, root + side, root + bend * 0.3 + up * 0.55 - side * 0.7, root + bend * 0.3 + up * 0.55 + side * 0.7, root + bend + up], 1)
     k = np.arange(n)[:, None] * 5
     faces = np.concatenate([k + [0, 1, 3], k + [0, 3, 2], k + [2, 3, 4]], 1).reshape(-1, 3)
-    shade = np.array([0.55, 0.55, 0.95, 0.95, 1.45])[None, :, None]
+    shade = np.array([0.72, 0.72, 1.08, 1.08, 1.5])[None, :, None]
     vary = r.uniform(0.82, 1.2, n)[:, None, None]
     col = np.clip(tint[:, None, :] * shade * vary, 0, 1)
     me = kit.raw_mesh(name, co.reshape(-1, 3), faces, kit.tinted("blades"), col.reshape(-1, 3))
-    return kit.stand(me, (0, 0, 0), index=2)
+    return kit.stand(me, (0, 0, 0), index=kinds.GRASS)

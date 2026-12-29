@@ -9,12 +9,13 @@ from kit import TAU, Shape, painted
 def bough(s, at, turn, long, wide, droop):
     """One heavy bough of needles: a leaf-shaped cushion that leaves the
     trunk, sags and lifts its tip."""
-    N, K = 7, 8
+    N, K = 13, 6
     ca, sa = math.cos(turn), math.sin(turn)
     rows = []
     for i in range(N):
         u = i / (N - 1)
-        half = wide * (math.sin(math.pi * min(1, 0.16 + u * 0.80)) ** 0.8) * (1 - 0.25 * u) if i < N - 1 else 0.004
+        # needles stand out along its edge
+        half = (1.10 if i % 2 else 0.74) * wide * (math.sin(math.pi * min(1, 0.16 + u * 0.80)) ** 0.8) * (1 - 0.25 * u) if i < N - 1 else 0.004
         d, z = long * u, -droop * (u ** 1.3) + 0.35 * droop * max(0, u - 0.72)
         ring = []
         for k in range(K):
@@ -27,11 +28,11 @@ def bough(s, at, turn, long, wide, droop):
     s.sheet(rows)
 
 
-def pine(seed, colours, bark, tiers=9):
+def pine(seed, colours, bark, tip, tiers=10):
     """A pine with weight: tier on tier of drooping boughs round a trunk."""
     s = Shape("pine", seed)
     r, tall = s.rnd, 2.2
-    green = [painted(f"needles{i}{colours[i]}", c, second=colours[(i + 1) % len(colours)], rough=0.95, mottle=0.24, grain=26, bump=0.5, worn=0.0, vary=0.16) for i, c in enumerate(colours)]
+    green = [painted(f"needles{i}{colours[i]}", c, second=colours[(i + 1) % len(colours)], rough=0.95, mottle=0.24, grain=26, bump=0.5, worn=0.0, vary=0.16, tips=(tip, 0.16, 0.44)) for i, c in enumerate(colours)]
     s.use(painted("bark" + bark, bark, second="#4a3022", wood=True, worn=0.15))
     s.tube([(0, 0, -0.1), (0.01, 0, 0.35), (0, 0, tall * 0.9)], [0.085, 0.062, 0.012], 9)
     for i in range(5):  # roots that hold it
@@ -53,14 +54,34 @@ def pine(seed, colours, bark, tiers=9):
 
 
 def bush(seed, colours):
+    """A round bush: leaves all over a few soft humps."""
     s = Shape("bush", seed)
     r = s.rnd
-    leaf = [painted("leaves" + c, c, rough=0.95, mottle=0.28, grain=30, bump=0.7, worn=0.0, vary=0.14) for c in colours]
-    for i in range(11):
-        a, d = r.uniform(0, TAU), r.uniform(0.02, 0.17)
-        s.use(leaf[i % len(leaf)])
-        s.ball((d * math.cos(a) * 1.15, d * math.sin(a), 0.09 + (0.2 - d) * 0.75), r.uniform(0.085, 0.13), (1, 1, 0.85), 3, 0.42)
+    leaf = [painted("leaves" + c, c, rough=0.95, mottle=0.22, grain=30, bump=0.3, worn=0.0, vary=0.14) for c in colours]
+    humps = []
+    for _ in range(9):
+        a, d = r.uniform(0, TAU), r.uniform(0.0, 0.17)
+        humps.append(((d * math.cos(a) * 1.15, d * math.sin(a), 0.07 + (0.2 - d) * 0.75), r.uniform(0.075, 0.115)))
+    s.use(leaf[1])
+    for at, size in humps:
+        s.ball(at, size, (1, 1, 0.85), 2, 0.3)
+    for at, size in humps:
+        for _ in range(75):
+            a, up = r.uniform(0, TAU), r.uniform(-0.35, 1)
+            flat = math.sqrt(1 - up * up)
+            out = (flat * math.cos(a), flat * math.sin(a), up)
+            s.use(leaf[0 if up < 0.45 else 2] if r.random() < 0.75 else leaf[1])
+            leaflet(s, [at[i] + out[i] * size * (0.98 if i < 2 else 0.85) for i in range(3)], out, r.uniform(0.030, 0.048))
     return s.mesh()
+
+
+def leaflet(s, at, out, long):
+    """One leaf that grows outward and lies back a little."""
+    from mathutils import Vector
+    way = (Vector(out) + Vector([s.rnd.uniform(-0.8, 0.8) for _ in range(3)])).normalized()
+    side = way.cross(Vector((0.3, -1, 0.2))).normalized() * long * 0.36
+    p = Vector(at)
+    s.add([p, p + way * long * 0.5 + side, p + way * long, p + way * long * 0.5 - side], [(0, 1, 2, 3)])
 
 
 def stone(name, seed, material, wide, tall, n=3, rough=0.42):

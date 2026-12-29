@@ -1,0 +1,200 @@
+"""Paints over one rendered layer of a trail: the painter's light, haze that
+grows with distance, the thin warm pen, the sky, soft clouds and paper.
+
+  python paint.py <work folder> ground|far   ->  <work>/<layer>.png
+
+Reads what model.py left in the work folder. Widths are in painting units, so
+a small test picture and the full one look the same.
+"""
+import importlib
+import json
+import os
+import sys
+from dataclasses import dataclass
+
+import cv2
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+from kinds import GRASS, GROUND, LANDS, PAVING, SOFT, THING
+from noise import fbm, mix, rgb, smooth, to_screen
+
+F = np.float32
+
+
+@dataclass(frozen=True)
+class Air:
+    """A layer's air: what its haze looks like and where it begins and ends
+    (in Blender units away from the road), and how the light is tinted."""
+    haze: str
+    near: float
+    far: float
+    least: float
+    most: float
+    lift: str
+    warm: str
+
+
+@dataclass(frozen=True)
+class Sky:
+    """The sky from its top to the horizon, the sun's glow and the clouds'
+    shade, middle and light. `bottom` is the row the horizon colour ends on."""
+    colours: tuple
+    bottom: float
+    glow: str
+    glow_at: tuple
+    cloud: tuple
+
+
+class Layer:
+    """One render, read back: the picture and what the pen follows."""
+
+    def __init__(self, work, name):
+        stem = os.path.join(work, name)
+        with open(stem + "-meta.json") as f:
+            self.meta = json.load(f)
+        self.scale = self.meta["scale"]
+        light = np.load(stem + "-light.npy").astype(F)
+        self.alpha = np.clip(light[..., 3], 0, 1)
+        self.colour = np.clip(to_screen(light[..., :3] / np.maximum(self.alpha, 1e-3)[..., None]), 0, 1).astype(F)
+        self.normal = np.load(stem + "-normal.npy")
+        ident, self.depth, kind = np.moveaxis(np.load(stem + "-ids.npy"), -1, 0)
+        self.ident, self.kind = ident, np.round(kind).astype(np.int8)
+        self.shape = self.alpha.shape
+
+    def blur(self, a, units):
+        return cv2.GaussianBlur(a.astype(F), (0, 0), max(0.3, units * self.scale))
+
+    def cloudy(self, units, seed, octaves=4):
+        """Noise with blobs so many painting units wide."""
+        h, w = (n / self.scale / units for n in self.shape)
+        return fbm(self.shape, (h, w), seed, octaves)
+
+    def away(self, camera):
+        """How far beyond the road each point lies, in Blender units."""
+        x0, x1, r0, r1 = self.meta["window"]
+        middle = camera.y_at((r0 + r1) / 2)
+        # the camera stands AWAY back from the window's middle, along its view
+        rows = (np.arange(self.shape[0], dtype=F)[:, None] + 0.5) / self.scale + r0
+        up = ((r0 + r1) / 2 - rows) / 100.0
+        along = np.where(self.depth > 0, self.depth, 1e3) - self.meta["back"]
+        return middle + along * camera.cos + up * camera.sin
+
+
+# ---------------------------------------------------------------- the pen
+def pen(layer):
+    """Where the pen goes: round every thing where it stands before something
+    else, thinner inside it, thinnest along its folds, and lightly along the
+    crest of a hill. Never on grass, clouds or the sky."""
+    h, w = layer.shape
+    outline, inner, fold, crest = (np.zeros((h, w), bool) for _ in range(4))
+    for ax in (0, 1):
+        a = [slice(None)] * 2
+        b = [slice(None)] * 2
+        a[ax], b[ax] = slice(1, None), slice(None, -1)
+        a, b = tuple(a), tuple(b)
+        depth = np.where(layer.depth > 0, layer.depth, 1e3)
+        jump = depth[a] - depth[b]
+        nearer = np.where(jump < 0, layer.kind[a], layer.kind[b])
+        further = np.where(jump < 0, layer.kind[b], layer.kind[a])
+        other = np.abs(layer.ident[a] - layer.ident[b]) > 1e-4
+        thing = np.isin(nearer, (THING, PAVING)) & (further != GRASS)
+        bend = 1 - (layer.normal[a] * layer.normal[b]).sum(-1)
+        put = lambda m, on: m[a].__ior__(on)
+        put(outline, thing & (nearer == THING) & other & (np.abs(jump) > 0.05))
+        put(inner, thing & (np.abs(jump) > np.where(nearer == PAVING, 0.03, 0.055)))
+        put(fold, thing & (bend > 0.6) & ~other)
+        put(crest, (nearer == GROUND) & (further != GRASS) & (np.abs(jump) > 0.6))
+    inner &= ~outline
+    s = lambda mask, width: np.clip(width * layer.scale / 2 + 0.6 - nd.distance_transform_edt(~mask), 0, 1).astype(F) if mask.any() else np.zeros((h, w), F)
+    # a hand presses harder here and lighter there
+    press = 0.75 + 0.5 * layer.cloudy(60, 61, 3)
+    return np.clip(np.maximum.reduce([s(outline, 1.7) * 0.86, s(inner, 1.0) * 0.46, s(fold, 0.8) * 0.30, s(crest, 1.1) * 0.40]) * press, 0, 1)
+
+
+# -------------------------------------------------------- light and air
+def light(layer, air):
+    """The painter's light: richer colour, gold where the sun falls, lilac in
+    the shade."""
+    img = layer.colour
+    lum = img.mean(-1, keepdims=True)
+    img = lum + (img - lum) * 1.12
+    n = layer.normal
+    sun = layer.blur(np.clip(-n[..., 0] * 0.62 - n[..., 1] * 0.12 + n[..., 2] * 0.55, -1, 1), 0.8)[..., None]
+    img = img * (1 + np.clip(sun - 0.35, 0, 1) * np.array([0.34, 0.22, 0.04], F)) + np.clip(0.2 - sun, 0, 1) * np.array([0.03, 0.01, 0.07], F)
+    img = img * mix(np.ones(3, F), rgb(air.warm), 0.7) + rgb(air.lift) * 0.6
+    # deep shade never goes to black: it takes the sky's lilac
+    dark = smooth(0.34, 0.0, img.mean(-1))
+    return np.clip(mix(img, img * 0.72 + rgb("#5b4660") * 0.28, dark), 0, 1)
+
+
+def haze(layer, air, camera):
+    far = layer.away(camera)
+    return air.least + (air.most - air.least) * smooth(air.near, air.far, far)
+
+
+def finish(layer, img, ink):
+    """The brush's wander, a little sharpening, the pen and the paper."""
+    h, w = layer.shape
+    u, v = np.meshgrid(np.arange(w, dtype=F), np.arange(h, dtype=F))
+    drift = lambda seed: (layer.cloudy(13, seed, 3) - 0.5) * 3.4 * layer.scale
+    img = cv2.remap(img.astype(F), u + drift(31), v + drift(32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    img = np.clip(img + (img - cv2.GaussianBlur(img, (0, 0), 1.2 * layer.scale)) * 0.40, 0, 1)
+    img = mix(img, np.clip(img * 0.22 + np.array([0.135, 0.075, 0.075], F), 0, 1), ink)
+    paper = 1 + (layer.cloudy(5, 77, 3) - 0.5)[..., None] * 0.07 + (layer.cloudy(260, 78, 4) - 0.5)[..., None] * 0.07
+    return np.clip(img * paper, 0, 1)
+
+
+# ---------------------------------------------------------------- the sky
+def paint_sky(layer, sky):
+    h, w = layer.shape
+    x0, _, r0, _ = layer.meta["window"]
+    rows = np.arange(h, dtype=F) / layer.scale + r0
+    cols = np.arange(w, dtype=F) / layer.scale + x0
+    at = np.linspace(0, sky.bottom, len(sky.colours))
+    down = rows[:, None] + (layer.cloudy(420, 91, 4) - 0.5) * 70
+    img = np.stack([np.interp(down, at, [rgb(c)[i] for c in sky.colours]) for i in range(3)], -1).astype(F)
+    # long thin veils of cloud, high up
+    veil = fbm((h, w), (h / layer.scale / 26, w / layer.scale / 420), 93, 5)
+    img = mix(img, np.ones(3, F), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * 0.38)
+    gx, gy, reach = sky.glow_at
+    d = np.hypot((cols[None] - gx) / 1.6, rows[:, None] - gy) / reach
+    return mix(img, rgb(sky.glow), np.exp(-(d ** 2) * 2.2) * 0.75)
+
+
+def paint_clouds(layer, sky, img):
+    """Cotton: the render's puffs, their edges teased out and their light laid
+    in three soft colours."""
+    mask = (layer.kind == SOFT).astype(F)
+    if not mask.any():
+        return img
+    whole = layer.blur(mask, 0.6)
+    lum = layer.colour.mean(-1) * mask
+    even = lambda units: layer.blur(lum, units) / np.maximum(layer.blur(mask, units), 0.02)
+    t = np.clip(0.55 * even(3.0) + 0.45 * even(9.0), 0, 1)
+    body = np.stack([np.interp(t, (0.52, 0.76, 0.96), [rgb(c)[i] for c in sky.cloud]) for i in range(3)], -1).astype(F)
+    tease = (layer.cloudy(16, 95, 4) - 0.5) * 1.0 + (layer.cloudy(60, 96, 3) - 0.5) * 0.5
+    a = smooth(0.30, 0.86, layer.blur(whole, 7.0) + tease * 0.55)
+    return mix(img, body, a * 0.94)
+
+
+# ------------------------------------------------------------------- done
+def main(work, name):
+    layer = Layer(work, name)
+    land = importlib.import_module(LANDS[layer.meta["chapter"]] + ".air")
+    air, camera = land.AIR[layer.meta["layer"]], land.CAMERAS[layer.meta["layer"]]
+    away = haze(layer, air, camera)
+    img = mix(light(layer, air), rgb(air.haze), away)
+    ink = pen(layer) * (1 - np.clip(away * 1.1, 0, 0.8))
+    solid = layer.alpha * layer.blur((layer.kind != SOFT).astype(F), 0.2)
+    if layer.meta["layer"] == "far":
+        img = mix(paint_clouds(layer, land.SKY, paint_sky(layer, land.SKY)), img, solid)
+        out = finish(layer, img, ink)
+    else:
+        out = np.dstack([finish(layer, img, ink), np.maximum(solid, ink)])
+    Image.fromarray((out * 255 + 0.5).astype(np.uint8)).save(os.path.join(work, name + ".png"))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

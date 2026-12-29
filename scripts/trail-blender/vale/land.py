@@ -9,7 +9,8 @@ import numpy as np
 
 import kit
 from camera import GROUND, UNIT
-from noise import mix, rgb, smooth, wave
+from kinds import PAVING
+from noise import mix, rgb, smooth, to_linear, wave
 from terrain import NORTH, SOUTH, grass
 
 from . import palette as P
@@ -29,15 +30,20 @@ class Rock:
     a: float
     b: float
     h: float
-    sheer: bool = True
 
 
 ROCKS = (
-    Rock("dig", -1.75, 4.05, 2.0, 1.25, 1.15, sheer=False),
+    Rock("dig", -1.70, 3.85, 1.75, 1.15, 1.25),
     Rock("canyon", -1.95, 5.75, 1.75, 0.95, 1.55),
     Rock("canyon", 2.05, 6.2, 1.6, 0.9, 1.30),
     Rock("columns", -0.1, 7.6, 1.5, 0.7, 0.85),
 )
+
+
+def butte(d):
+    """A butte's height, 0 to 1, by how far out a point lies (its own edge is
+    at 1): a flat top, sheer sides with a ledge, a skirt of fallen stone."""
+    return smooth(1.02, 0.93, d) * 0.55 + smooth(1.22, 1.13, d) * 0.27 + smooth(1.75, 1.15, d) * 0.18
 
 
 class Vale:
@@ -65,14 +71,10 @@ class Vale:
         for at, q in self.rocks:
             d = np.hypot((x - at) / q.a, (y - q.y) / q.b)
             # buttresses and gullies: the rock's own outline wanders sharply
-            rib = np.abs(np.sin(x * 5.1 + mid * 7)) * 0.10 if q.sheer else 0
+            rib = np.abs(np.sin(x * 5.1 + mid * 7)) * 0.10
             d = d + (mid - 0.5) * 0.75 + (fine - 0.5) * 0.12 + rib
-            if q.sheer:  # flat tops, sheer sides, a skirt of fallen stone
-                shape = smooth(1.02, 0.93, d) * 0.55 + smooth(1.22, 1.13, d) * 0.27 + smooth(1.75, 1.15, d) * 0.18
-            else:
-                shape = smooth(1.25, 0.25, d) ** 1.2
-            rock = np.maximum(rock, q.h * shape)
-            wall = np.maximum(wall, smooth(1.7, 1.2, d) if q.sheer else smooth(1.15, 0.8, d))
+            rock = np.maximum(rock, q.h * butte(d))
+            wall = np.maximum(wall, smooth(1.7, 1.2, d))
         lx, ly, lr = self.lair
         lair = np.hypot(x - lx, y - ly) / lr
         return dict(x=x, y=y, wide=wide, mid=mid, fine=fine, off=off, edge=edge, rock=rock, wall=wall, lair=lair)
@@ -117,23 +119,13 @@ class Vale:
         green = smooth(0.52, 0.66, self.t.noise(x.shape, 3.4, 12, 4, 1.8))
         col = mix(col, mix(rgb(P.GREEN), rgb(P.GREEN_LIT), fine), green * 0.72)
         col = col * (0.84 + 0.32 * grain[..., None])
-        # a field or two on the far slopes, ploughed along the hill
-        for fx, fy, a, b, turn in ((10.6, 5.0, 1.15, 0.8, 0.12), (27.6, 5.6, 1.3, 0.7, -0.1), (52.2, 5.2, 1.4, 0.8, 0.1)):
-            u = (x - fx) * math.cos(turn) + (y - fy) * math.sin(turn)
-            v = -(x - fx) * math.sin(turn) + (y - fy) * math.cos(turn)
-            f = smooth(a, a - 0.1, np.abs(u) + (fine - 0.5) * 0.2) * smooth(b, b - 0.1, np.abs(v) + (fine - 0.5) * 0.2)
-            furrow = smooth(-0.3, 0.3, np.sin(v * 30 + (fine - 0.5) * 2.4))
-            col = mix(col, mix(rgb("#b5943c"), rgb("#ecd27c"), furrow) * (0.86 + 0.28 * grain[..., None]), f * 0.85)
         # red earth spills round the rock; the rock itself is banded
         z = self.t.ground(x, y)
         gy, gx = np.gradient(z, (NORTH - SOUTH) / z.shape[0], (self.t.x1 - self.t.x0) / z.shape[1])
         steep = smooth(0.55, 1.2, np.hypot(gx, gy))
         earth = smooth(0.25, 0.9, k["wall"] + (mid - 0.5) * 0.9)
         col = mix(col, rgb("#c98a58") * (0.82 + 0.36 * grain[..., None]), earth * 0.62)
-        band = np.sin((z + (mid - 0.5) * 0.10) * 30) * 0.5 + 0.5
-        band = 0.35 * smooth(0.3, 0.7, band) + 0.65 * smooth(0.56, 0.64, band)
-        stone = mix(rgb(P.ROCK), rgb(P.ROCK_LIT), band) * (0.80 + 0.40 * fine[..., None])
-        col = mix(col, stone, steep * smooth(0.02, 0.3, k["rock"]))
+        bare_rock = steep * smooth(0.02, 0.3, k["rock"])
         # the road: packed sand, paler where feet and wheels go
         across = (y - self.t.road_y(x)) / self.t.road_half(x)
         sand = mix(rgb(P.ROAD), rgb(P.ROAD_LIT), smooth(0.75, 0.0, np.abs(across) + (mid - 0.5) * 0.7))
@@ -149,7 +141,7 @@ class Vale:
         col = mix(col, rgb(P.ROAD) * (0.84 + 0.32 * fine[..., None]), worn * 0.85)
         self._bare = np.clip(np.maximum.reduce([smooth(0.12, 0.0, gap), steep * 0.9, earth * 0.75, worn * 0.92]), 0, 1)
         self._paint = np.clip(col, 0, 1).astype(F)
-        return self._paint
+        return np.dstack([self._paint, bare_rock * (1 - smooth(0.05, -0.05, gap))])
 
     def _painted_at(self, field, x, y):
         h, w = field.shape[:2]
@@ -172,9 +164,9 @@ class Vale:
         gap = np.abs(y - self.t.road_y(x)) - self.t.road_half(x)
         keep |= (r.random(count) < 0.55) & (gap > 0.04) & (gap < 0.34) & (clump > 0.42)  # the road's verge
         x, y, near, clump = x[keep], y[keep], near[keep], clump[keep]
-        tall = (0.05 + 0.10 * near) * (0.6 + 0.9 * clump) * r.uniform(0.7, 1.35, len(x))
+        tall = (0.035 + 0.115 * near) * (0.6 + 0.9 * clump) * r.uniform(0.7, 1.35, len(x))
         tint = self._painted_at(self._paint, x, y)
-        tint = np.where(tint <= 0.04045, tint / 12.92, ((tint + 0.055) / 1.055) ** 2.4)
+        tint = to_linear(tint)
         grass("grass", np.stack([x, y], -1), self.t.ground(x, y), tall, tint, 32)
 
     def pave(self, material):
@@ -203,4 +195,4 @@ class Vale:
                 if math.hypot(x - lx, y - ly) < lr + 0.62 or s.rnd.random() < 0.05 + 0.4 * max(0, u - 0.75):
                     continue
                 s.box((x, y, 0.004 + s.rnd.uniform(0, 0.012)), (2 * wide / cols - 0.035, 0.24, 0.05), 0.014, (0, 0, s.rnd.uniform(-0.05, 0.05)))
-        kit.stand(s.mesh(), (0, 0, 0), index=5)
+        kit.stand(s.mesh(), (0, 0, 0), index=PAVING)

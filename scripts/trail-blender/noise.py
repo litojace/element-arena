@@ -44,3 +44,11 @@ def wave(xs, seed, length, octaves=3):
         out += amp * np.sin(xs * 2 ** i * 2 * np.pi / length + r.uniform(0, 6.28)) * (0.75 + 0.25 * np.sin(xs * 1.7 / length + r.uniform(0, 6.28)))
         total += amp
     return out / total
+
+
+def to_linear(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def to_screen(c):
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, None) ** (1 / 2.4) - 0.055)

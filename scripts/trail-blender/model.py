@@ -8,8 +8,7 @@ own package (LANDS). Leaves <work>/<layer>-*.npy for paint.py: `light` (the
 picture, linear, with alpha), `normal`, `ids` (object, depth, kind) and
 `meta.json` (which window of the picture this is, and at what scale).
 
-A window is in painting units; it is rendered in strips so that memory stays
-small, and each strip can be done alone (`--strip 2/6`) on its own core.
+A window is in painting units: a small one is a quick look at one place.
 """
 import argparse
 import importlib
@@ -25,11 +24,10 @@ from mathutils import Vector
 
 import kit
 from camera import UNIT
+from kinds import LANDS
 
-# Which package models which chapter; the others follow once their lands do.
-LANDS = {"c1": "vale"}
-# What a thing is to the pen (paint.py): it draws round things, not grass.
-GROUND, GRASS, THING, SOFT, PAVING = 1, 2, 3, 4, 5
+# How far back the camera stands from what it looks at.
+BACK = 120.0
 
 
 def sun(way=(0.74, 0.14, -0.66), energy=4.3, colour="#ffe6b8", angle=0.07):
@@ -60,15 +58,15 @@ def look(camera, window, scale):
     cam.clip_end = 400
     o = bpy.data.objects.new("cam", cam)
     o.rotation_euler = (math.pi / 2 - camera.tilt, 0, 0)
-    y, away = camera.y_at((r0 + r1) / 2), 120
-    o.location = ((x0 + x1) / 2 / UNIT, y - away * camera.cos, away * camera.sin)
+    y = camera.y_at((r0 + r1) / 2)
+    o.location = ((x0 + x1) / 2 / UNIT, y - BACK * camera.cos, BACK * camera.sin)
     s.collection.objects.link(o)
     s.camera = o
     s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * scale), round((r1 - r0) * scale)
     s.render.resolution_percentage = 100
 
 
-def engine(samples, clear):
+def engine(samples):
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     c = s.cycles
@@ -76,7 +74,7 @@ def engine(samples, clear):
     c.use_adaptive_sampling, c.adaptive_threshold = True, 0.02
     c.use_denoising = True
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 1, 4
-    s.render.film_transparent = clear
+    s.render.film_transparent = True
     s.view_settings.view_transform = "Standard"
     s.render.use_persistent_data = True
     s.render.image_settings.file_format = "OPEN_EXR"
@@ -146,12 +144,12 @@ def main():
     print(f"built {o.layer} in {time.time() - began:.0f} s", flush=True)
     stem = os.path.join(o.work, o.name or o.layer)
     look(camera, window, o.scale)
-    engine(o.samples, clear=o.layer == "ground")
+    engine(o.samples)
     np.save(stem + "-light.npy", shot(stem + "-tmp", "RGBA").astype(np.float16))
     print(f"lit at {time.time() - began:.0f} s", flush=True)
     passes(stem)
     with open(stem + "-meta.json", "w") as f:
-        json.dump(dict(layer=o.layer, window=window, scale=o.scale, chapter=layout["chapter"]), f)
+        json.dump(dict(layer=o.layer, window=window, scale=o.scale, back=BACK, chapter=layout["chapter"]), f)
     print(f"done in {time.time() - began:.0f} s", flush=True)
 
 

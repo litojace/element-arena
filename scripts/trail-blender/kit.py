@@ -65,6 +65,12 @@ class Nodes:
                 socket.default_value = v
         return n.outputs[2]
 
+    def strata(self, z, wobble, per):
+        """Beds of rock at the heights z, 0 to 1: `per` of them to a unit,
+        never quite level."""
+        at = self.math("ADD", z, self.math("MULTIPLY", wobble, 0.35))
+        return self.add("TexNoise", {"W": self.math("MULTIPLY", at, per), "Scale": 1.0, "Detail": 3}, noise_dimensions="1D").outputs[0]
+
     def set(self, name, v):
         if isinstance(v, bpy.types.NodeSocket):
             self.tree.links.new(v, self.shader.inputs[name])
@@ -73,7 +79,7 @@ class Nodes:
 
 
 def painted(name, col, *, second=None, rough=0.85, metal=0.0, glow=0.0, mottle=0.16, grain=14.0, bump=0.25,
-            blocks=None, wood=False, strata=None, moss=None, worn=0.35, vary=0.10):
+            blocks=None, wood=False, strata=None, moss=None, tips=None, worn=0.35, vary=0.10):
     """A material as a painter would lay it: mottled, worn paler on its edges,
     darker where things meet.
 
@@ -83,6 +89,7 @@ def painted(name, col, *, second=None, rough=0.85, metal=0.0, glow=0.0, mottle=0
     wood    grain and knots along the thing's longest side
     strata  (colour, how many to a unit): bands of rock, level
     moss    a colour that settles on what faces up
+    tips    (colour, from, to): a paler colour that far out from the middle
     vary    how much one standing thing differs from the next
     """
     if name in MATERIALS:
@@ -96,11 +103,14 @@ def painted(name, col, *, second=None, rough=0.85, metal=0.0, glow=0.0, mottle=0
     if second:
         colour = n.blend(colour, linear(second), n.ramp(big, 0.38, 0.64, 0, 1))
     height = fine
+    if tips:
+        out, near, far = tips
+        flat = n.add("VectorMath", {0: tex, 1: (1, 1, 0)}, operation="MULTIPLY").outputs[0]
+        reach = n.add("VectorMath", {0: flat}, operation="LENGTH").outputs["Value"]
+        colour = n.blend(colour, linear(out), n.ramp(reach, near, far, 0, 1))
     if strata:
         band, per = strata
-        at = n.add("SeparateXYZ", {0: tex}).outputs[2]
-        wob = n.math("MULTIPLY", big, 0.35)
-        w = n.add("TexNoise", {"W": n.math("MULTIPLY", n.math("ADD", at, wob), per), "Scale": 1.0, "Detail": 3}, noise_dimensions="1D").outputs[0]
+        w = n.strata(n.add("SeparateXYZ", {0: tex}).outputs[2], big, per)
         colour = n.blend(colour, linear(band), n.ramp(w, 0.42, 0.60, 0, 1))
         height = n.math("ADD", fine, n.math("MULTIPLY", w, 1.4))
     if wood:
@@ -340,7 +350,7 @@ def stand(mesh, at, scale=1.0, turn=0.0, index=0, mirror=False):
 
 def raw_mesh(name, co, faces, material, tint=None, smooth=True):
     """A big mesh straight from arrays: `faces` is an (n, 3) or (n, 4) table,
-    `tint` a colour (linear) for each point."""
+    `tint` a colour (linear) for each point, with a mask as its fourth."""
     me = D.meshes.new(name)
     q = faces.shape[1]
     me.vertices.add(len(co))
@@ -352,7 +362,7 @@ def raw_mesh(name, co, faces, material, tint=None, smooth=True):
     me.polygons.foreach_set("use_smooth", np.full(len(faces), smooth))
     if tint is not None:
         a = me.color_attributes.new("tint", "FLOAT_COLOR", "POINT")
-        a.data.foreach_set("color", np.concatenate([tint, np.ones((len(co), 1))], 1).astype(np.float32).ravel())
+        a.data.foreach_set("color", (tint if tint.shape[1] == 4 else np.concatenate([tint, np.ones((len(co), 1))], 1)).astype(np.float32).ravel())
     me.update()
     me.materials.append(material)
     return me
