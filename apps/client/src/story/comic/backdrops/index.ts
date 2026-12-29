@@ -21,6 +21,7 @@ import { HOLLOW_BACKDROPS } from "./hollow";
 import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
 import { PLAZA_BACKDROPS } from "./plaza-fountain";
+import { ROOTS_BACKDROPS } from "./roots";
 import { SHALLOWS_BACKDROPS } from "./shallows";
 import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
@@ -35,6 +36,11 @@ import { PLAZA_NIGHT_BACKDROPS } from "./plaza-night";
 import { PROMENADE_BACKDROPS } from "./promenade";
 import { SHADE_BACKDROPS } from "./shade";
 import { SUN_ATRIUM_BACKDROPS } from "./sun-atrium";
+import { COILWORKS_BACKDROPS } from "./coilworks";
+import { CONDUCTOR_RING_BACKDROPS } from "./conductor-ring";
+import { MAP_BACKDROPS } from "./map";
+import { NEON_ROOF_BACKDROPS } from "./neon-roof";
+import { SWITCHYARD_BACKDROPS } from "./switchyard";
 
 /** The files, apart, so a test can see no two use one name. */
 export const BACKDROP_FILES = [
@@ -56,10 +62,11 @@ export const BACKDROP_FILES = [
   GATE_BACKDROPS,
   HEIGHTS_BACKDROPS,
   PLAIN_BACKDROPS,
+  ROOTS_BACKDROPS,
+  SHALLOWS_BACKDROPS,
   SPIRE_VIEW_BACKDROPS,
   SQUARE_BACKDROPS,
   VALE_BACKDROPS,
-  SHALLOWS_BACKDROPS,
   WELL_BACKDROPS,
   ATRIUM_DOORS_BACKDROPS,
   ATRIUM_FRONT_BACKDROPS,
@@ -70,6 +77,11 @@ export const BACKDROP_FILES = [
   PROMENADE_BACKDROPS,
   SHADE_BACKDROPS,
   SUN_ATRIUM_BACKDROPS,
+  COILWORKS_BACKDROPS,
+  NEON_ROOF_BACKDROPS,
+  SWITCHYARD_BACKDROPS,
+  CONDUCTOR_RING_BACKDROPS,
+  MAP_BACKDROPS,
 ] as const;
 
 const ALL = {
@@ -95,6 +107,7 @@ const ALL = {
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...SHALLOWS_BACKDROPS,
+  ...ROOTS_BACKDROPS,
   ...WELL_BACKDROPS,
   ...ATRIUM_DOORS_BACKDROPS,
   ...ATRIUM_FRONT_BACKDROPS,
@@ -105,6 +118,11 @@ const ALL = {
   ...PROMENADE_BACKDROPS,
   ...SHADE_BACKDROPS,
   ...SUN_ATRIUM_BACKDROPS,
+  ...COILWORKS_BACKDROPS,
+  ...NEON_ROOF_BACKDROPS,
+  ...SWITCHYARD_BACKDROPS,
+  ...CONDUCTOR_RING_BACKDROPS,
+  ...MAP_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;

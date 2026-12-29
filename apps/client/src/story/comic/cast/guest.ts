@@ -27,6 +27,10 @@ export interface RigFrame {
   speed: number;
   /** Its face, or undefined for the one its move brings. */
   mood: Mood | undefined;
+  /** How far it has changed into its next look, 0 to 1. */
+  changed: number;
+  /** How far it leans, degrees (champions). */
+  lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
   /** How far its arms are held out (champions). */
@@ -44,7 +48,7 @@ export interface RigFrame {
   /** How much is left of the shadow a Keeper's own drawing has under it, 0
    *  to 1 (comic-timing.ts ownShadeAt). */
   ownShade?: number;
-  /** Its eyes closed in sleep (champions and pets). */
+  /** Its eyes closed in sleep (champions, pets, Fawnfare). */
   asleep?: boolean;
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
   noSparks?: boolean;
@@ -99,6 +103,7 @@ export const ART_PER_RIG_UNIT = 2;
 export const FIGURE_MIDDLE = 45;
 /** An order's tilt in radians. */
 export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
+
 export interface RigPart {
   key: string;
   painted: number;
@@ -142,6 +147,11 @@ export interface Guest {
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
   keeper?: true;
+  /**
+   * How tall it is drawn at its flattest, in rig units, where that is under
+   * a figure's least (painted-size.ts): a ribbon stretched tight.
+   */
+  shortest?: number;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.

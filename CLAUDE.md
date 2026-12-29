@@ -611,6 +611,30 @@ thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
 - composited motion;
 - checking before the owner sees it.
 
+## Perspective and physics: measure it in Blender
+
+Anything drawn that is seen from more than one angle, or that has to obey
+physics, is measured on a simple 3D model first (owner, 28 Dec: "những gì
+cần tới vẽ theo đúng vật lý và perspective với các góc nhìn và góc quay
+khác nhau, m cân nhắc tham khảo blender nha", after a crate in the film
+showed the same face whatever the camera did). This is for props, vehicles,
+buildings and rooms, a figure holding, hugging or climbing something, and
+things that fall, tumble, hang, cast a shadow or mirror in water.
+
+- **Blender is the measure, not the picture.** Block the thing out (`bpy`
+  from PyPI, CPU is enough), set the shot's real camera, and read from it
+  which faces show, where edges run, what covers what, where shadow and
+  mirror fall. The picture stays our own 2D drawing, in its line weight,
+  colors and light from above.
+- **One thing, one model.** Its size and marks are the same in every view,
+  and one shared function draws it from the camera's numbers. Never one
+  front view pasted into every shot.
+- **Show the measure beside the drawing** when a new thing is approved:
+  front, three-quarter, side, back, from above and from below, as far as
+  they are used.
+- **Use judgment.** A flat icon, a thing only ever seen from the front, or
+  a small fix needs no model.
+
 ## Comics: feet on one line, nobody inside a thing
 
 The owner measured a comic page with a line (22 Dec): Lumoth stood on a plant

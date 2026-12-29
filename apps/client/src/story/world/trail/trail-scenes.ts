@@ -16,7 +16,9 @@
  * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
  * (docs/story/chapter-4.md), chapter 5's Prism Promenade's
  * (docs/story/chapter-5.md), chapter 6's Candlewax Peaks'
- * (docs/story/chapter-6.md there).
+ * (docs/story/chapter-6.md), chapter 7's Coilworks'
+ * (docs/story/chapter-7.md there), and the finale's the hall under the
+ * Coliseum (docs/story/finale.md there).
  */
 
 /** A place a stop can sit in. */
@@ -130,7 +132,37 @@ export type TrailSceneId =
   /** The broad stair under the Terrace. */
   | "terraceStair"
   /** The Keeper's lair: the Sky Terrace, its three braziers cold. */
-  | "skyTerrace";
+  | "skyTerrace"
+  /** Coilworks' street: the washhouse, socks on their line. */
+  | "coilworksStreet"
+  /** The depot's roof, neon signs along its parapet. */
+  | "neonRoof"
+  /** The street after the surge, every light out. */
+  | "darkStreet"
+  /** The tram depot, its one tram back on the wire. */
+  | "tramDepot"
+  /** The works' floor: the band's stage, eight chairs. */
+  | "worksFloor"
+  /** The Magnet Yard's two horseshoes. */
+  | "magnetYard"
+  /** The yard's far gate under the Ring's wall, its lever. */
+  | "yardGate"
+  /** The great stair up the Ring, lamps on. */
+  | "ringStair"
+  /** The Keepers' lair: the Conductor Ring's deck, its coils live. */
+  | "conductorRing"
+  /** The road where chapter 1 began, by night. */
+  | "nightRoad"
+  /** The hunt's lamps along it, to Pangrove's hole. */
+  | "hunt"
+  /** The tunnel's end: a bed of moss between roots thick as doors. */
+  | "tunnelEnd"
+  /** The hall's paved floor, four stones standing on it. */
+  | "stones"
+  /** The same floor, open. */
+  | "openFloor"
+  /** The finale's last stop: under the Spire's foot. */
+  | "spireFoot";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -189,6 +221,21 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c6-t5": "brazierRing",
   "c6-t7": "terraceStair",
   "c6-t8": "skyTerrace",
+  "ch7.opening": "coilworksStreet",
+  "c7-t1": "neonRoof",
+  "c7-t2": "darkStreet",
+  "c7-t4": "tramDepot",
+  "c7-s2": "worksFloor",
+  "c7-t5": "magnetYard",
+  "c7-t6": "yardGate",
+  "c7-t7": "ringStair",
+  "c7-t8": "conductorRing",
+  "c8.opening": "nightRoad",
+  "finale-t1": "hunt",
+  "finale-t2": "tunnelEnd",
+  "finale-t3": "stones",
+  "finale-t4": "openFloor",
+  "finale-t5": "spireFoot",
 };
 
 /** The scene a stop sits in. */

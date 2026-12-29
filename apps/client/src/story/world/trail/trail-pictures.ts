@@ -39,6 +39,10 @@ const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
     c5: {},
     // Dusk: its smoke is painted with the sky.
     c6: {},
+    // Night: the storm is painted with the sky.
+    c7: {},
+    // Under the ground: no sky at all.
+    finale: {},
   };
 
 /**

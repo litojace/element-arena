@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
+import { NO_SHOWER, startDateAt } from "./plaza-time";
 
 /*
  * The play of the day on the Plaza's LED wall (migration 20261202160000):
@@ -43,30 +44,9 @@ const keepRunwayClear = (page: import("@playwright/test").Page) =>
     setInterval(clear, 100);
   });
 
-// The wall gives way to an Orb Shower, which runs one minute in every
-// fifteen on the real clock (ORB_SHOWER: :00, :15, :30, :45 UTC). A run that
-// starts in one waited for the play of the day in vain (CI, 4 Dec, 19:00
-// UTC), so the page's date starts at a time with no shower near and runs on
-// from there. Only the date: Playwright's clock also takes over the timers
-// and the frames, which on CI's slow renderer then ran several times slower
-// than real time, and the wall's turns with them (4 Dec).
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript((at) => {
-    const Real = Date,
-      shift = at - Real.now();
-    class Shifted extends Real {
-      constructor(...args: unknown[]) {
-        if (args.length) super(...(args as [string]));
-        else super(Real.now() + shift);
-      }
-      static now() {
-        return Real.now() + shift;
-      }
-    }
-    (globalThis as { Date: DateConstructor }).Date =
-      Shifted as unknown as DateConstructor;
-  }, Date.parse("2026-12-04T19:07:00Z"));
-});
+// The wall gives way to an Orb Shower: a run that started in one waited for
+// the play of the day in vain (CI, 4 Dec).
+test.beforeEach(({ page }) => startDateAt(page, NO_SHOWER));
 
 for (const size of [
   { width: 667, height: 375 },

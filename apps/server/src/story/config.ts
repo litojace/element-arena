@@ -4,7 +4,8 @@
  * says "on". Off, the story's route answers 404, no stage starts or is
  * saved, whatever the release list says. Production doesn't set it
  * (render.yaml): turning it on there is the owner's call. What is out is
- * the release list (releases.ts).
+ * the release list (releases.ts). Until then an admin account may play all
+ * of it (STORY_OPEN_TO_ADMINS; who may is access.ts's to say).
  */
 import { STORY_CHAPTERS } from "../../../../packages/shared/src/story/catalog.js";
 import {
@@ -14,8 +15,15 @@ import {
 import type { StoryCatalog } from "../../../../packages/shared/src/story/types.js";
 import { STORY_RELEASES } from "./releases.js";
 
+/**
+ * Whether an admin account may play the story before it opens to players.
+ * false closes it for them too.
+ */
+export const STORY_OPEN_TO_ADMINS = true;
+
 export interface StoryConfig {
   enabled: boolean;
+  openToAdmins: boolean;
   releases: readonly StoryRelease[];
   catalog: StoryCatalog;
 }
@@ -24,6 +32,7 @@ export interface StoryConfig {
 export function storyConfig(given: Partial<StoryConfig> = {}): StoryConfig {
   const config: StoryConfig = {
     enabled: given.enabled ?? process.env.STORY_ENABLED === "on",
+    openToAdmins: given.openToAdmins ?? STORY_OPEN_TO_ADMINS,
     releases: given.releases ?? STORY_RELEASES,
     catalog: given.catalog ?? STORY_CHAPTERS,
   };

@@ -13,6 +13,7 @@ import { actions, esc } from "../ui/components";
 import { briefingKicker } from "./stage-label";
 import { stageStars } from "./stage-stars";
 import { stageWhy } from "./stage-why";
+import { stageWin } from "./stage-win";
 import {
   storyCaptainName,
   storyFloor,
@@ -21,7 +22,7 @@ import {
 } from "./story-floor";
 import { stageRuleLines } from "./story-rules";
 
-/** What comes: the captain and its borrowed move, or how many waves. */
+/** What comes: the captain and its borrowed move, or how many waves, if any. */
 function lead(floor: StoryFloor, name: string | undefined) {
   if (floor.captain && name)
     return t("spire.plan.captainLine", {
@@ -30,6 +31,7 @@ function lead(floor: StoryFloor, name: string | undefined) {
       hint: spireMechanicHint(floor.captain.borrows),
     });
   const n = floor.waves.length;
+  if (!n) return undefined;
   return t(n === 1 ? "story.brief.waves.one" : "story.brief.waves.other", {
     n,
   });
@@ -52,7 +54,9 @@ export function storyFloorCard(
   if (!floor) return undefined;
   const kicker = briefingKicker(state.story!.stageId, state.story!.encore);
   const name = storyCaptainName(floor, me.character);
-  const heading = esc(name ?? storyFloorAim(floor));
+  const heading = esc(
+    name ?? (stageWin(floor.stage.id) || storyFloorAim(floor)),
+  );
   if (state.phase === "countdown")
     return {
       kicker,
@@ -62,6 +66,7 @@ export function storyFloorCard(
     };
   if (state.phase !== "briefing") return undefined;
   const said = [lead(floor, name), ...stageRuleLines(floor.stage)]
+    .filter((line) => line !== undefined)
     .map((line) => `<p class="spire-lead">${esc(line)}</p>`)
     .join("");
   return {

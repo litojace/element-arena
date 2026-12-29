@@ -7,6 +7,9 @@ import {
   chapterFriends,
   nextHeart,
 } from "../../apps/client/src/story/world/friends";
+import { friendsBlock } from "../../apps/client/src/story/world/friends-view";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import type { StoryState } from "../../packages/shared/src/story/progress";
 import { CHAPTER_1 } from "../../packages/shared/src/story/chapters/c1";
 import {
   ALL_HEARTS,
@@ -47,6 +50,24 @@ describe("the next heart", () => {
       friends: [{ champion: "pangrove", deed: 2, stage: "c2-t1" }],
     };
     expect(next("pangrove", 0b001, [CHAPTER_1, c2])).toBe("c2-t1");
+  });
+});
+
+describe("a deed in the finale", () => {
+  /** Pangrove's line on chapter 1's page, its first heart won. */
+  const line = (sent: string[]) => {
+    const state = {
+      chapters: sent.map((id) => ({ id })),
+      friends: [{ champion: "pangrove", hearts: 0b001 }],
+    } as unknown as StoryState;
+    return friendsBlock(CHAPTER_1, state, STORY_CHAPTERS);
+  };
+  it("is told by the finale's name, never by a chapter's number", () => {
+    expect(line(["c1", "finale"])).toContain("Finale · Clear Stage 1");
+    expect(line(["c1", "finale"])).not.toMatch(/chapter 8/i);
+  });
+  it("isn't told before the finale is there", () => {
+    expect(line(["c1"])).not.toContain("Finale");
   });
 });
 

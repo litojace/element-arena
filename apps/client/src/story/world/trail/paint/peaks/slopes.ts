@@ -36,7 +36,8 @@ import {
   type Mass,
 } from "../../../../comic/scenery/paint/sandstorm-rock";
 import { HORIZON_Y } from "../trail-camera";
-import { BACK_Y, zoneOf, type Zone } from "./zones";
+import { zoneOf } from "../zones";
+import { BACK_Y, type Zone } from "./zones";
 
 type Pt = readonly [number, number];
 

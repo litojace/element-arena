@@ -10,21 +10,20 @@
  * its "Unlocked" sheet, when the mode is switched on for players.
  */
 import { selected } from "../../app/app-state";
+import { toast } from "../../app/toast";
+import { t } from "../../i18n";
 import { askStoryStage } from "../story-start";
-import { dropPrepared } from "../comic/comic-ahead";
-import { ComicDropped } from "../comic/pace";
-import { prepareComic, readComic } from "../comic/read-comic";
 import type { ComicAudio } from "../comic/comic-sounds";
+import { loadStoryScreens } from "../load-screens";
 import { storyScreensAllowed } from "../story-flag";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
-import { openWorldMap, type WorldMapHandle } from "./world-map";
 import type { WorldLeave } from "./world-map-view";
 import type { StoryApi } from "./story-state";
 
 /** The player level the story opens at. */
 export const STORY_OPENS_AT_LEVEL = 7;
 
-/** Whether any way into the story may show in this build. */
+/** Whether any way into the story may show, to whoever is signed in. */
 export const storyShown = () => storyScreensAllowed();
 
 /**
@@ -48,9 +47,21 @@ export interface StoryMapOptions {
  * stage it starts remembers it (map-return.ts), so the stage's results
  * can open it again the same way.
  */
-export function openStoryMap(o: StoryMapOptions): WorldMapHandle | undefined {
-  if (!storyShown()) return undefined;
-  return openWorldMap(
+export async function openStoryMap(o: StoryMapOptions): Promise<void> {
+  if (!storyShown()) return;
+  const screens = await loadStoryScreens().catch((error: unknown) =>
+    console.error("story: its screens didn't load", { from: o.from, error }),
+  );
+  if (!screens) {
+    // Offline, or a new version is out: back to where the map was opened.
+    toast(t("hub.toast.didntWork"), "error");
+    clearMapOrigin();
+    o.onLeave?.(o.leave);
+    return;
+  }
+  const { openWorldMap, readComic, prepareComic, dropPrepared, ComicDropped } =
+    screens;
+  openWorldMap(
     {
       api: o.api,
       play: (id, encore) => {

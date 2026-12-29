@@ -17,7 +17,9 @@
  */
 import { noteWon } from "./notes/prize";
 import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
+import type { RaidState } from "../../../../packages/shared/src/raid";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
+import { escortLostLine } from "../../../../packages/shared/src/story/escort";
 import { storyLineKey } from "../../../../packages/shared/src/story/lines";
 import {
   storyResultMessageSchema,
@@ -25,12 +27,16 @@ import {
 } from "../../../../packages/shared/src/story/result";
 import type { StoryPayout } from "../../../../packages/shared/src/story/rewards";
 import {
+  floorGameOf,
+  type StoryStageKind,
+} from "../../../../packages/shared/src/story/types";
+import {
   ALL_STARS,
   CLEAR_STAR,
   starCount,
 } from "../../../../packages/shared/src/story/star-goals";
 import type { StoryChapter } from "../../../../packages/shared/src/story/types";
-import { cosmeticPicture } from "../cosmetic-picture";
+import { itemPicture } from "../shop-ui";
 import { chestArt, type ChestState } from "./chest/chest-art";
 import { animateChestReveal, chestRevealStart } from "./chest/chest-reveal";
 import { t } from "../i18n";
@@ -178,7 +184,7 @@ function payParts(p: StoryPayout) {
         `<span class="story-pay-title">${titleTag(name, titleColorOf(name))}</span>`,
     ),
     p.items.length
-      ? `<span class="story-pay-items">${p.items.map((id) => cosmeticPicture(id)).join("")}</span>`
+      ? `<span class="story-pay-items">${p.items.map((id) => itemPicture(id, "story-paid")).join("")}</span>`
       : "",
   ].filter(Boolean);
 }
@@ -233,6 +239,17 @@ function resultActions(won: boolean) {
   return `<div class="result-actions">${buttons}</div>`;
 }
 
+/**
+ * The line a stage ends on in place of "Stage clear!": a Keeper's phase's
+ * ("Cragmuff sits down."), a floor game's ("Tussle: a draw."). Only a known
+ * story line (our own words): the title is markup.
+ */
+function ownEndLine(raid: RaidState | undefined, kind?: StoryStageKind) {
+  const said = raid?.message ?? "";
+  const ends = keeperHolding(raid) || (kind && floorGameOf(kind));
+  return ends && storyLineKey(said) ? storyLine(said) : "";
+}
+
 /** The sheet's markup (pure: the same facts give the same markup). */
 export function storyResultsMarkup(
   state: Snapshot,
@@ -244,12 +261,9 @@ export function storyResultsMarkup(
   const found = storyStage(story.stageId);
   const won = result ? result.status !== "lost" : storyWon(state, me);
   const raid = state.raid;
-  // A Keeper's phase ends on its own line ("Cragmuff sits down.");
-  // only a known story line (our own words): the title is markup.
   const heading =
-    won && raid && keeperHolding(raid) && storyLineKey(raid.message ?? "")
-      ? storyLine(raid.message ?? "")
-      : esc(t(won ? "story.result.cleared" : "story.result.lost"));
+    (won && ownEndLine(raid, found?.stage.kind)) ||
+    esc(t(won ? "story.result.cleared" : "story.result.lost"));
   const kicker = stageKicker(story.stageId, story.encore);
   const held = heldStars(won, result);
   const added = result?.recorded?.added ?? 0;
@@ -279,9 +293,11 @@ export function storyResultsMarkup(
     : "";
   const seconds = result?.seconds ?? (raid ? raid.elapsed : state.time);
   const time = `<p class="story-time">${esc(t("story.result.time", { time: clock(seconds) }))}</p>`;
+  // After a loss, a note, or what a friend said as the stage was lost.
+  const lostTo = escortLostLine(raid?.message);
   const note = won
     ? ""
-    : `<p class="story-note">${esc(t("story.result.lostNote"))}</p>`;
+    : `<p class="story-note">${esc(lostTo ? storyLine(lostTo) : t("story.result.lostNote"))}</p>`;
   // Whether the stars are kept: bare words, a tick or a sign before them
   // in the state's colour (story-results.css). They say when leaving is
   // safe, so they stand under the goals: beside them, a chest's card pushed

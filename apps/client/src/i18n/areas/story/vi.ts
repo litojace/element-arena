@@ -6,7 +6,9 @@ import c3 from "./c3-vi";
 import c4 from "./c4-vi";
 import c5 from "./c5-vi";
 import c6 from "./c6-vi";
+import c7 from "./c7-vi";
 import type { story } from "./en";
+import finale from "./finale-vi";
 
 const lines: Lines<typeof story> = {
   ...c1,
@@ -15,6 +17,8 @@ const lines: Lines<typeof story> = {
   ...c4,
   ...c5,
   ...c6,
+  ...c7,
+  ...finale,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
@@ -53,6 +57,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
+  "story.result.kickerFinale": "Cốt truyện · {finale} · {stage}",
   "story.stage.main": "Màn {n}",
   "story.stage.side": "Màn phụ {n}",
   "story.stage.encore": "{stage} · Encore",
@@ -127,7 +132,10 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng {n} hiệp, mỗi hiệp một hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ bé luôn trên {pct}% máu",
+  "story.goal.noNoteMissed": "Không trật nốt nào",
+  "story.goal.bumpBack": "Húc chào lại trong vòng nửa giây sau cú húc của bé",
+  "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",
   "story.goal.championOf": "Thắng khi chơi {names}",
 };
 export default lines;

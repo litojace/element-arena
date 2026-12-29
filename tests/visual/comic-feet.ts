@@ -155,7 +155,13 @@ function floorProblems(feet: readonly Foot[], floor: Floor) {
       return [`${at(foot)} is off the floor, which ends at ${floor.wall}`];
     if (frameX === undefined) return [];
     return (floor.things ?? [])
-      .filter((t) => frameX > t.from && frameX < t.to && bottom > t.foot)
+      .filter(
+        (t) =>
+          frameX > t.from &&
+          frameX < t.to &&
+          bottom > t.foot &&
+          bottom < (t.top ?? Infinity),
+      )
       .map((t) => `${at(foot)} stands in ${t.what} (its foot: ${t.foot})`);
   });
 }

@@ -5,6 +5,8 @@ import {
   NOTE_IDS,
   NOTE_RULES,
   fountainScore,
+  keeperNote,
+  type KeeperNoteId,
   nearFountain,
   notesWon,
 } from "../../packages/shared/src/keeper-notes";
@@ -15,6 +17,7 @@ import {
   plazaCollide,
 } from "../../packages/shared/src/plaza";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { KEEPER_NOTES as COMIC_NOTES } from "../../apps/client/src/story/comic/cues/notes";
 import { FountainNotes, NotePace } from "../../apps/server/src/plaza-notes";
 
 // The Keepers' notes (docs/keeper-notes.md).
@@ -30,6 +33,11 @@ describe("the scale", () => {
     expect(new Set(keepers).size).toBe(8);
     for (const boss of Object.values(RAID_BOSSES))
       expect(keepers).toContain(boss.id);
+  });
+
+  it("is the scale the comics give back, note for note", () => {
+    for (const [id, semitones] of Object.entries(COMIC_NOTES))
+      expect(keeperNote(id as KeeperNoteId).semitone, id).toBe(semitones);
   });
 
   it("wears each Keeper's element, no two the same", () => {

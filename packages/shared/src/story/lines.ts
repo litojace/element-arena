@@ -14,6 +14,8 @@ import { C3_LINES } from "./lines/c3.js";
 import { C4_LINES } from "./lines/c4.js";
 import { C5_LINES } from "./lines/c5.js";
 import { C6_LINES } from "./lines/c6.js";
+import { C7_LINES } from "./lines/c7.js";
+import { C8_LINES } from "./lines/c8.js";
 
 /** Every chapter's lines: a new chapter adds its own here. */
 export const STORY_LINES_BY_CHAPTER = [
@@ -23,6 +25,8 @@ export const STORY_LINES_BY_CHAPTER = [
   C4_LINES,
   C5_LINES,
   C6_LINES,
+  C7_LINES,
+  C8_LINES,
 ] as const;
 
 type AllOf<U> = (U extends unknown ? (u: U) => void : never) extends (

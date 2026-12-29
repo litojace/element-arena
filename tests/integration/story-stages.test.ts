@@ -59,6 +59,7 @@ async function start(
   progress: StoryProgress = cleared(),
   enabled = true,
   record: StoryStore["recordStage"] | undefined = undefined,
+  releases = [{ chapter: "c1", released: true }],
 ) {
   const accounts = fakeAccounts();
   const receipts: StoryStageReceipt[] = [];
@@ -95,7 +96,7 @@ async function start(
     connectionLog: (event, details) => logs.push([event, details]),
     story: {
       enabled,
-      releases: [{ chapter: "c1", released: true }],
+      releases,
       store,
     },
   });
@@ -105,8 +106,9 @@ async function start(
   const address = server.http.address();
   if (!address || typeof address === "string") throw Error("No address");
   const url = `http://127.0.0.1:${address.port}`;
-  const connect = async () => {
-    const { token } = accounts.add(false);
+  const connect = async (as: { admin?: boolean; guest?: boolean } = {}) => {
+    const { token, account } = accounts.add(as.admin === true);
+    if (as.guest) account.guest = true;
     const socket = io(url, {
       auth: { accessToken: token },
       transports: ["websocket"],
@@ -171,6 +173,24 @@ it("answers nothing while story mode is off", async () => {
     error: "Story mode isn't open yet.",
   });
   expect(s.server.rooms.size).toBe(0);
+});
+
+it("plays and saves an admin's stage before the story opens, and nobody else's", async () => {
+  // As production is: the switch off and nothing released.
+  const s = await start(cleared(), false, undefined, []);
+  for (const as of [{}, { guest: true }]) {
+    const socket = await s.connect(as);
+    expect(await play(socket, "c1-t1")).toEqual({
+      ok: false,
+      error: "Story mode isn't open yet.",
+    });
+  }
+  expect(s.server.rooms.size).toBe(0);
+  const socket = await s.connect({ admin: true });
+  const a = await begin(socket, "c1-t1");
+  winOut(a);
+  await expect.poll(() => storyRunOf(a)!.status).toBe("saved");
+  expect(s.receipts.map((r) => r.stageId)).toEqual(["c1-t1"]);
 });
 
 it("starts the first stage in its own room: its court, rounds, foe and level", async () => {

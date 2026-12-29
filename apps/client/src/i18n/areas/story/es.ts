@@ -6,7 +6,9 @@ import c3 from "./c3-es";
 import c4 from "./c4-es";
 import c5 from "./c5-es";
 import c6 from "./c6-es";
+import c7 from "./c7-es";
 import type { story } from "./en";
+import finale from "./finale-es";
 
 const lines: Lines<typeof story> = {
   ...c1,
@@ -15,6 +17,8 @@ const lines: Lines<typeof story> = {
   ...c4,
   ...c5,
   ...c6,
+  ...c7,
+  ...finale,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",
@@ -53,10 +57,10 @@ const lines: Lines<typeof story> = {
     "Quédate sin rivales en el círculo móvil para ganar la ronda.",
   "story.rule.meteor-mayhem":
     "Llueven estrellas. ¡Esquiva los círculos marcados!",
-  "story.rule.ultimate-overload":
-    "Las definitivas cargan cuatro veces más rápido.",
+  "story.rule.ultimate-overload": "La definitiva carga 4 veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
+  "story.result.kickerFinale": "Historia · {finale} · {stage}",
   "story.stage.main": "Etapa {n}",
   "story.stage.side": "Etapa extra {n}",
   "story.stage.encore": "{stage} · Encore",
@@ -137,6 +141,9 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "Gana {n} rondas con elementos distintos",
   "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
   "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
+  "story.goal.noNoteMissed": "No falles ni una nota",
+  "story.goal.bumpBack": "Devuelve el topetazo antes de medio segundo",
+  "story.goal.landsUnder": "Recibe su topetazo en menos de {s}\u00a0s",
   "story.goal.championOf": "Gana con {names}",
 };
 export default lines;

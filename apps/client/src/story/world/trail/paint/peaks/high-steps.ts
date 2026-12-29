@@ -17,11 +17,7 @@ import {
   broadStep,
   type BroadStair,
 } from "../../../../comic/scenery/paint/broad-steps";
-import {
-  circleOn,
-  onFloor,
-  type FloorPlane,
-} from "../../../../comic/scenery/paint/floor-plane";
+import { circleOn, onFloor } from "../../../../comic/scenery/paint/floor-plane";
 import {
   DUSK,
   PEAKS,
@@ -36,15 +32,9 @@ import {
   type RoundFloor,
 } from "../../../../comic/scenery/paint/round-floor";
 import { CLIFF_Y, RING_BENCH_Y } from "./slopes";
+import { planeAt } from "../trail-camera";
 import { BACK_Y, type Zone } from "./zones";
 
-/** The trail's camera over a round floor whose middle is (x, y). */
-export const planeAt = (x: number, y: number): FloorPlane => ({
-  cx: x,
-  horizon: y - 330,
-  eye: 330,
-  lens: 1080,
-});
 const R = 0.21;
 /** The ring's flags: rounds of stones about one round stone. */
 const FLAGS: RoundFloor = {

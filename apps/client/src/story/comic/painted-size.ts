@@ -5,20 +5,26 @@
  * scenes several times longer to open (docs/story-comics.md, "Quick to
  * open").
  */
+import { shortestOf } from "./cast";
 import type { PoseOrder } from "./comic-actors";
 import { cameraOf } from "./comic-timing";
 import type { ComicActor, ComicPanel } from "./comic-types";
 
 /** The least a figure is painted from, px a rig unit. */
 const LEAST = 2;
-/** No figure is shorter, in rig units (the newcomer, seated, is 52): the most
- *  one is blown up to stand as tall as its panel says. */
+/** No figure is shorter, in rig units (the newcomer, seated, is 52), but one
+ *  that says so (Guest.shortest): the most one is blown up to stand as tall
+ *  as its panel says. */
 const SHORTEST = 50;
 
 /** How tall `actor` stands in `panel` at its biggest: 1 is as the panel. */
 export function closestIn(panel: ComicPanel, actor: ComicActor) {
   const { from, to } = cameraOf(panel);
-  return (actor.spot.height / 100) * Math.max(from.zoom, to.zoom);
+  return (
+    (actor.spot.height / 100) *
+    Math.max(from.zoom, to.zoom) *
+    Math.max(1, actor.looms?.from ?? 1)
+  );
 }
 
 /**
@@ -32,7 +38,7 @@ export function paintedSizes(orders: readonly PoseOrder[], full: number) {
     tallest.set(who, Math.max(tallest.get(who) ?? 0, tall));
   return new Map(
     [...tallest].map(([who, tall]) => {
-      const need = (full * tall * 100) / SHORTEST;
+      const need = (full * tall * 100) / (shortestOf(who) ?? SHORTEST);
       // (Whole: a cell starts on a whole pixel, and sizes share sheets.)
       return [who, Math.min(full, Math.max(LEAST, Math.ceil(need)))] as const;
     }),

@@ -7,13 +7,10 @@
 import {
   clamp01,
   fbm,
-  grain,
   hash01,
   hex,
   mix,
-  trace,
   valueNoise,
-  type Ctx,
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
 import {
@@ -22,33 +19,19 @@ import {
   aired,
 } from "../../../../comic/scenery/paint/peaks-light";
 import { HORIZON_Y, hazeAt, nearness } from "../trail-camera";
-import { TRAIL_H } from "../trail-frame";
-import { BACK_Y, coversAt, type Cover, type Zone } from "./zones";
+import { flagAt, type FlagCut } from "../courses";
+import { laidAt } from "../zones";
+import { BACK_Y, type Cover, type Zone } from "./zones";
 
 /** The canyon court's sand (sandstorm.ts). */
 export const SAND = hex("#c08d64");
 export const DRIFT = hex("#d8bd99");
 
+const FLAGS: FlagCut = { rows: 21, wide: 0.13, least: 6, seed: 31 };
+
 /** Fitted basalt flags in rows, bigger toward the eye, ash in the joints. */
 function flagsAt(x: number, y: number): RGB {
-  const deep = y - HORIZON_Y;
-  const wander = (fbm(x / 60, y / 18, 31, 2) - 0.5) * 0.24;
-  const rows = Math.log(deep) * 21 + wander;
-  const row = Math.floor(rows),
-    v = rows - row;
-  // One width to a row: a flag's sides stand square to the road.
-  const wide = 6 + 0.13 * Math.exp((row + 0.5) / 21);
-  const run = x / wide + hash01(row, 32) * 7 + wander * 0.6;
-  const cell = Math.floor(run);
-  const joint = (n: number) => n + (hash01(n * 1.9, row + 33) - 0.5) * 0.44;
-  const own =
-    run < joint(cell) ? cell - 1 : run >= joint(cell + 1) ? cell + 1 : cell;
-  const edge = Math.min(
-    run - joint(own),
-    joint(own + 1) - run,
-    v * 0.6,
-    (1 - v) * 0.6,
-  );
+  const { row, own, edge } = flagAt(x, y, FLAGS);
   const ashy = clamp01((fbm(x / 90, y / 26, 35, 3) - 0.52) * 5);
   const k =
     0.1 +
@@ -106,27 +89,11 @@ const LAID: Readonly<Record<Cover, (x: number, y: number) => RGB>> = {
 
 /** The ground's colour at a point, whatever it is laid with there. */
 export function groundAt(zones: readonly Zone[], x: number, y: number): RGB {
-  const [[first, a], next] = coversAt(zones, x, y);
-  let col = LAID[first](x, y);
-  if (next) col = mix(col, LAID[next[0]](x, y), 1 - a);
+  let col = laidAt(zones, x, y, (cover) => LAID[cover](x, y));
   // The back of it lies in the shade of what stands there.
   const back = clamp01(1 - (y - BACK_Y) / 26) * 0.26;
   col = mix(col, DUSK.shade, back);
   col = mix(col, DUSK.haze, hazeAt(y) * 0.5);
   const grit = (valueNoise(x / 1.7, y / 1.4, 823) - 0.5) * 0.12;
   return mix(col, grit > 0 ? DUSK.sun : DUSK.shade, Math.abs(grit));
-}
-
-/** The ground from the foot of what rises behind it down, as far as `x1`. */
-export function layGround(c: Ctx, zones: readonly Zone[], x1: number) {
-  const rim: [number, number][] = [];
-  for (let x = 0; x <= x1; x += 6)
-    rim.push([x, BACK_Y + (fbm(x / 70, 4, 821, 3) - 0.5) * 18]);
-  trace(c, [...rim, [x1, BACK_Y], [x1, TRAIL_H], [0, TRAIL_H]]);
-  grain(
-    c,
-    { x: 0, y: BACK_Y - 12, w: x1, h: TRAIL_H - BACK_Y + 12 },
-    1.5,
-    (x, y) => [...groundAt(zones, x, y), 255],
-  );
 }
