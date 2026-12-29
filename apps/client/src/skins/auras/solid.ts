@@ -144,7 +144,8 @@ export const slab = (
     ),
   );
 
-const turned = (p: Pt, q: Pt, r: Pt) =>
+/** Twice the area of a triangle, less than 0 if it goes round the other way. */
+export const turned = (p: Pt, q: Pt, r: Pt) =>
   (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
 /** The outline round some points. */
 export function hull(points: Pt[]): Pt[] {
@@ -191,6 +192,11 @@ export function solidInk(
   // Once more round it: a corner pushed out may fall inside its neighbors' line.
   shape(g, hull(grown(hull(corners.map(at)), by)), ink);
 }
+/** The color of a face that faces the light by `k` (`Stand.light`). */
+export const toneOf = ({ shade, base, lit }: Matter, k: number) =>
+  k > 0.3
+    ? lerpColor(base, lit, Math.min(1, (k - 0.3) / 0.6))
+    : lerpColor(shade, base, Math.max(0, (k + 0.35) / 0.65));
 /** The faces of a part that the camera sees. `tint` gives a face its own
  *  matter, by its place in the part. */
 export function solidFaces(
@@ -210,14 +216,6 @@ export function solidFaces(
     for (let n = 2; n < pts.length; n++)
       area += turned(pts[0], pts[n - 1], pts[n]);
     if (area >= -0.05) return;
-    const m = of(i),
-      k = light(face.normal);
-    shape(
-      g,
-      pts,
-      k > 0.3
-        ? lerpColor(m.base, m.lit, Math.min(1, (k - 0.3) / 0.6))
-        : lerpColor(m.shade, m.base, Math.max(0, (k + 0.35) / 0.65)),
-    );
+    shape(g, pts, toneOf(of(i), light(face.normal)));
   });
 }

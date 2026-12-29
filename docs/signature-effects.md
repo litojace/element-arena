@@ -290,7 +290,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater                                     |
 | Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor                                  |
 | Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot                                         |
-| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk                                         |
+| Sweet Dreams (`sweet-dreams`)                    | victory  | a crescent moon in a nightcap asleep on a cloud of stars, a bubble at its mouth                  |
 | Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks                                   |
 | Twin Spark (`twin-spark`)                        | victory  | two umbrellas touch tips, spark, and are blown inside out, dizzy                                 |
 | Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away                                 |

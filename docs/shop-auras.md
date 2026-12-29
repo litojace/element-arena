@@ -33,9 +33,9 @@ entrance, finale or frame already shows.
 | --------------- | ----------- | --------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
 | Spark           | Storm Twins | Legendary | A puffy storm cloud to stand on, the twins' gold and blue bolts drifting round it                      | `spark.ts`         |
 | Ember           | Lumiwick    | Legendary | Fat candles melted into one ring of wax, their flames swaying                                          | `ember.ts`         |
-| Halo            | Prismell    | Legendary | A baby snail with a crystal shell, the trail it leaves a rainbow                                       | `halo.ts`          |
+| Halo            | Prismell    | Legendary | A baby snail with a mirror ball for a shell, the trail it leaves a rainbow                             | `halo.ts`          |
 | Mountain        | Cragmuff    | Legendary | A tiny mountain range: snowy peaks behind, mossy hills in front, amber in the clefts, small clouds     | `mountain.ts`      |
-| Tidal           | Tidelotl    | Legendary | A stream in a ring, held up by bubbles, two baby axolotls riding it                                    | `tidal.ts`         |
+| Tidal           | Crabalot    | Legendary | A stream in a ring, held up by bubbles, two baby crabs riding it, a sandcastle on each back            | `tidal.ts`         |
 | Nightmote       | Inkpurr     | Legendary | Three ink kittens paddling round a moat of spilled ink                                                 | `nightmote.ts`     |
 | Lullaby         | Snoozaku    | Legendary | A plush star cushion, three sheep asleep on it                                                         | `lullaby.ts`       |
 | Trailblazer     | Level 20    | Rare      | A trail with pawprints, between stakes hung with little flags                                          | `trailblazer.ts`   |
@@ -122,11 +122,13 @@ part that jumps in front of another on the way (the test's `flips`):
 - `solid.ts` cuts flat-faced things (a pony, a ship, a sled) from blocks:
   `slab`, `loft`. Only the faces that look at the camera are drawn, each as
   light as the way it faces.
-- `critter.ts` makes round creatures from balls and bars (a kitten, an axolotl):
+- `critter.ts` makes round creatures from balls and bars (a kitten, a crab):
   all the ink first, then all the fur, and a mark on the skin (an eye, a cheek)
   that grows as it turns into sight.
 - Both use one space: `u` the way it goes, `v` away from the fighter, `h` up. A
   rider faces the way it travels on both halves of the ring.
+- `mirror-ball.ts` is a ball of little mirrors, each as bright as it faces the
+  light: they brighten and dim as it turns and never flash.
 - `posed.ts` works out each pose of a turn once in a match and keeps it.
 - What stands beside a champion's head reads as whiskers or horns: behind the
   fighter an earned aura's things keep below it (`besideFaces`).

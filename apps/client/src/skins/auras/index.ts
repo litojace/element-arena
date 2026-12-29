@@ -73,7 +73,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   "astral-aura": { draw: drawAstral, card: { side: 67, up: 53, down: 29 } },
   "halo-aura": { draw: drawHalo, card: { side: 65, up: 40, down: 29 } },
   "ember-aura": { draw: drawEmber, card: { side: 62, up: 59, down: 28 } },
-  "tidal-aura": { draw: drawTidal, card: { side: 63, up: 45, down: 28 } },
+  "tidal-aura": { draw: drawTidal, card: { side: 65, up: 53, down: 28 } },
   "trailblazer-aura": {
     draw: drawTrailblazer,
     card: { side: 63, up: 52, down: 29 },

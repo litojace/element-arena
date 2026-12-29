@@ -710,7 +710,7 @@ const lines: Lines<typeof raidData> = {
     "Un marco de retrato de cristal arcoíris",
   "raid.reward.halo-aura": "Aura de Halo",
   "raid.reward.halo-aura.description":
-    "Un caracolito de concha de cristal gira a tu alrededor y deja un arcoíris a su paso",
+    "Un caracolito con concha de bola disco gira a tu alrededor y deja un arcoíris a su paso",
   "raid.reward.rainbow-fan": "Abanico Arcoíris",
   "raid.reward.rainbow-fan.description":
     "Un abanico de esquirlas de cristal arcoíris florece detrás de ti",
@@ -759,7 +759,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "Un marco de coral con una perla",
   "raid.reward.tidal-aura": "Aura de Marea",
   "raid.reward.tidal-aura.description":
-    "Dos ajolotes bebé recorren un arroyo en forma de aro que flota sobre burbujas",
+    "Dos cangrejitos con castillos de arena recorren un arroyo en forma de aro que flota sobre burbujas",
   "raid.reward.splashdown": "Chapuzón",
   "raid.reward.splashdown.description":
     "Una ola sube y rompe en una explosión de espuma detrás de ti",
@@ -810,7 +810,7 @@ const lines: Lines<typeof raidData> = {
     "Tu propio cojín en forma de estrella, ya ocupado por tres ovejitas dormidas",
   "raid.reward.sweet-dreams": "Dulces Sueños",
   "raid.reward.sweet-dreams.description":
-    "Un baku soñador duerme en una nube estrellada detrás de ti",
+    "Una lunita dormilona ronca en una nube estrellada detrás de ti",
   "raid.reward.sweet-dreams.goal":
     "Hazaña: resuelve un sueño y gana sin runas equivocadas ni tiempos agotados",
   "raid.reward.daydream-dash": "Sprint Soñador",
