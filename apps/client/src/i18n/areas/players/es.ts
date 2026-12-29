@@ -83,12 +83,7 @@ const lines: Lines<typeof players> = {
   "players.rivals.open":
     "{name}: tú {record}, gánale y llévate {coins} monedas",
 
-  "players.avatar": "Avatar",
-  "players.avatar.note":
-    "Quién eres, juegues con quien juegues · se guarda al instante",
-  "players.avatar.style": "Estilo de avatar",
-  "players.avatar.style.soft-3d": "3D suave",
-  "players.avatar.style.anime-2d": "Anime 2D",
+  "players.avatar.tap": "Toca uno y es tu cara. Lo ven todos.",
   "players.avatar.style.expressions": "Expresiones",
   "players.avatar.style.comic": "Cómic",
   "players.avatar.on": "Avatar puesto. Ya lo ven los demás.",

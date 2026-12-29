@@ -81,11 +81,7 @@ const lines: Lines<typeof players> = {
   "players.rivals.beaten": "{name}：あなた {record}、撃破済み",
   "players.rivals.open": "{name}：あなた {record}、勝てば{coins}コイン",
 
-  "players.avatar": "アバター",
-  "players.avatar.note": "どのキャラで遊んでもあなたはあなた · すぐ保存",
-  "players.avatar.style": "アバターのスタイル",
-  "players.avatar.style.soft-3d": "ふんわり3D",
-  "players.avatar.style.anime-2d": "アニメ2D",
+  "players.avatar.tap": "タップで即チェンジ。みんなに見えるよ。",
   "players.avatar.style.expressions": "表情",
   "players.avatar.style.comic": "コミック",
   "players.avatar.on": "アバターを変えたよ。みんなにもう見えてる。",
