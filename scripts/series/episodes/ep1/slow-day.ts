@@ -1,12 +1,13 @@
 /** Episode 1, the house on a slow night: who they are, then the knock. */
 import { cut } from "../../engine/camera";
+import { cardSound } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
 
 export const SLOW = {
   /** Before its own first second: which night this is, in small words; gone
    *  before anybody speaks. */
   opens: -1,
-  earlier: [-0.9, 0.6],
+  earlier: [-0.8, 0.62],
   /** Voltkit stops pacing, and folds its arms. */
   stops: 3.75,
   thunder: 4.1,
@@ -130,6 +131,7 @@ export const SLOW_DAY: SceneScript = {
     },
   ],
   sounds: [
+    cardSound("card-small", SLOW.earlier[0]),
     { kind: "rain", at: SLOW.opens, for: SLOW.seconds - SLOW.opens },
     { kind: "sign-creak", at: 0.25 },
     { kind: "thunder-far", at: SLOW.thunder - 0.1, loud: 0.5 },

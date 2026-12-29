@@ -23,38 +23,42 @@ export const NINE = {
   own: 8.05,
   /** The first has said so, and its eyes go to the second; then that one's
    *  paws are up; and both look at the third. */
-  toSecond: 9,
+  toSecond: 9.1,
   pyrandas: 9.35,
-  toThird: 10.65,
-  mossloths: 11.1,
+  toThird: 10.85,
+  mossloths: 11.3,
   /** Cut: all three, and nobody says a word. */
-  silence: 13,
+  silence: 13.2,
   /** Each shakes its head: from when, how many times, and for how long. */
   shakes: {
     voltkit: { at: 7.9, times: 2, takes: 0.5 },
-    pyranda: { at: 10.42, times: 3, takes: 0.5 },
-    mossloth: { at: 13.05, times: 1, takes: 0.8 },
+    pyranda: { at: 10.62, times: 3, takes: 0.5 },
+    mossloth: { at: 13.25, times: 1, takes: 0.8 },
   },
-  /** They look at each other; the tail sinks. */
-  sinks: 13.3,
+  /** They look at each other; Pyranda's tail goes down, all the way while it
+   *  is seen: from when until when. */
+  sinks: 13.5,
+  tailSinks: [13.3, 13.95],
   /** Cut in on Pyranda and the number. */
-  toPyranda: 13.9,
-  whispers: 14.3,
+  toPyranda: 14.1,
+  whispers: 14.5,
   /** While it says so its eyes are on the number; then they come up. */
-  reads: [13.9, 15.6],
-  seconds: 16.6,
+  reads: [14.1, 15.8],
+  seconds: 16.8,
 } as const;
 
 /** The two of them whole, side by side; Mossloth is out of the picture. */
 const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
 /** Pyranda and the box, whole. */
-const NEAR_PYRANDA = { x: 1645, y: 700, zoom: 3.2 } as const;
+const NEAR_PYRANDA = { x: 1645, y: 711, zoom: 3.2 } as const;
+/** Over whose head each of the three answers stands, in the frame. */
+const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 430 } as const;
 /** The two that answer at once; then the one that does not, with both of
  *  Voltkit's eyes on it, and none of the box's words. */
-const TWO_PAIRS = { x: 1600, y: 698, zoom: 3.2 } as const;
+const TWO_PAIRS = { x: 1600, y: 709, zoom: 3.2 } as const;
 const THIRD_PAIR = { x: 1406, y: 622, zoom: 3.6 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1507, y: 664, zoom: 2.32 } as const;
+export const ALL_THREE = { x: 1522, y: 664, zoom: 2.1 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
@@ -83,28 +87,31 @@ export const NINE_IT_IS: SceneScript = {
       who: "voltkit",
       text: "Not me!",
       at: 8.2,
-      until: 9.3,
+      until: 9.1,
+      captionX: SAYS_X.voltkit,
     },
     {
       id: "not-me-pyranda",
       who: "pyranda",
       text: "Not me!",
       at: 9.5,
-      until: NINE.mossloths,
+      until: NINE.mossloths - 0.15,
+      captionX: SAYS_X.pyranda,
     },
     {
       id: "not-me-mossloth",
       who: "mossloth",
       text: "…Not me.",
-      at: 11.5,
+      at: 11.7,
       until: NINE.silence,
+      captionX: SAYS_X.mossloth,
     },
     {
       id: "counting",
       who: "pyranda",
       text: "It’s counting down.",
       at: NINE.whispers,
-      until: 16.35,
+      until: 16.55,
       lifted: 2,
       said: "whispered",
     },
@@ -165,5 +172,6 @@ export const NINE_IT_IS: SceneScript = {
     { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
   ],
   outdoors: [{ from: NINE.opens, to: NINE.seconds }],
-  music: [],
+  // From under the end of the last line, and on through the next scene.
+  music: [{ from: 15.4, to: NINE.seconds, piece: "suspense", stops: true }],
 };

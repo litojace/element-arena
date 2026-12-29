@@ -57,7 +57,10 @@ const playedOn = (cues: readonly MusicCue[]) =>
   cues.reduce<MusicCue[]>((all, cue) => {
     const last = all.at(-1);
     if (last?.stops && last.piece === cue.piece && last.to === cue.from)
-      return [...all.slice(0, -1), { ...cue, from: last.from }];
+      return [
+        ...all.slice(0, -1),
+        { ...cue, from: last.from, holds: cue.holds ?? last.holds },
+      ];
     return [...all, cue];
   }, []);
 
@@ -151,6 +154,7 @@ export function joined(
           .map((m) => ({
             ...stretch(p, m),
             ...(m.stops ? {} : { to: tidy(m.to + p.start - p.from) }),
+            ...(m.holds && { holds: stretch(p, m.holds) }),
           })),
       ),
     ),

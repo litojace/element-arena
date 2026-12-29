@@ -74,6 +74,7 @@ export const AT_THE_DOOR: SceneScript = {
       text: "It says… do not open.",
       at: 10.5,
       until: 13,
+      faint: true,
     },
     {
       id: "easy",
@@ -88,6 +89,7 @@ export const AT_THE_DOOR: SceneScript = {
       text: "Wait… what’s the ten for?",
       at: 18.05,
       until: 21.1,
+      faint: true,
     },
     {
       id: "it-knocked",

@@ -53,7 +53,7 @@ const hungAt = (t: number): Placed => ({
 });
 const WOUND: Placed = {
   id: "pyranda",
-  x: 704,
+  x: 714,
   y: FEET,
   tall: tallAt(FEET),
   wound: true,

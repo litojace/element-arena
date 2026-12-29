@@ -1,0 +1,62 @@
+/**
+ * What is to be seen in each shot, in a few words, for the sound script
+ * (sound-script.mts). One for every cut, at the cut's own second of the film.
+ */
+import type { Shot } from "../../sound/script-table";
+import { NINE } from "./nine";
+
+export const SHOTS: readonly Shot[] = [
+  { at: 0, shows: "Voltkit, an ear on the lid; the box jumps and throws him" },
+  { at: 3.8, shows: "The name is stamped on dark wood" },
+  { at: 4.9, shows: "Night, rain, one lamp: Voltkit paces the table" },
+  { at: 10.4, shows: "Pyranda, one paw up" },
+  { at: 14.2, shows: "Voltkit turns to look at him" },
+  { at: 17.3, shows: "The two of them; Pyranda goes down behind the bag" },
+  { at: 18.3, shows: "A paw offers one chestnut from behind it" },
+  { at: 21, shows: "The door, and a knock on it" },
+  { at: 22.3, shows: "Nobody breathes; the lamp dips" },
+  { at: 24.5, shows: "The loose latch slips up" },
+  { at: 26.6, shows: "The door swings open: a box, nobody" },
+  { at: 31.1, shows: "Voltkit springs up behind the box" },
+  { at: 33.6, shows: "Pyranda reads the label" },
+  { at: 36.3, shows: "The tag, close" },
+  { at: 37.2, shows: "Voltkit reads it, very sure" },
+  { at: 40.9, shows: "Pyranda points at the number" },
+  { at: 44.4, shows: "Voltkit and the box: he has no answer" },
+  { at: 45.4, shows: "Mossloth has arrived, last as always" },
+  { at: 47.5, shows: "All three; Voltkit takes hold of the box" },
+  { at: 50.8, shows: "The window, rain on it; down to the three at the table" },
+  { at: 58.3, shows: "Mossloth and Voltkit, close", quiet: "Nobody moves" },
+  { at: 60.9, shows: "All three; the box jumps; the dark, and eyes in it" },
+  { at: 65.7, shows: "Voltkit under the ceiling" },
+  { at: 68.1, shows: "Mossloth raps on the box, and is answered" },
+  { at: 75.5, shows: "By the light of a tail: a chestnut slides to the box" },
+  { at: 82.1, shows: "Voltkit, an ear on the lid" },
+  { at: 87.3, shows: "Pyranda comes out to say it" },
+  { at: 91.5, shows: "Only Voltkit's eyes move" },
+  { at: 93.9, shows: "First light: a drop falls into a puddle" },
+  { at: 96.5, shows: "In its ring, morning: they leave the treehouse" },
+  { at: 99.3, shows: "Mossloth takes one step" },
+  { at: 101.9, shows: "Voltkit glides past, the box on his head" },
+  { at: 104.5, shows: "Backwards, a root, a fall; the box flies off" },
+  { at: 112.9, shows: "Mossloth catches it in slow time without a look" },
+  { at: 119.6, shows: "Pyranda asks after the box; it knocks" },
+  { at: 124.9, shows: "Voltkit, proud, behind it" },
+  { at: 128.7, shows: "Evening: one slow foot on a bridge, then all three" },
+  { at: 132.3, shows: "Night: they sleep; in to the box, to black" },
+  { at: 136.3, shows: "Morning: the same box, and another number" },
+  { at: 137.1, shows: "Pyranda has seen it; Voltkit wakes" },
+  { at: 143.9, shows: "The number, close" },
+  { at: 145, shows: "Voltkit's paws are clean; Pyranda's too" },
+  { at: 148.4, shows: "Mossloth's too, in his own time" },
+  {
+    at: 150.3,
+    shows: "All three",
+    quiet: `Nobody says a word for ${(NINE.toPyranda - NINE.silence).toFixed(1)} s`,
+  },
+  { at: 151.2, shows: "Pyranda and the box" },
+  {
+    at: 153.9,
+    shows: "The three from further and further away; ink, and an eye; it stops",
+  },
+];

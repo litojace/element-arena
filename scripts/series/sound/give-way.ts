@@ -2,12 +2,9 @@
  * What steps back under a voice, or round a knock: how many dB lower, when.
  * The same for the music and for the beds, so that neither ever pumps.
  */
+import type { Stretch } from "../engine/scene";
 import { fromDb, RATE } from "./dsp";
 
-export interface Stretch {
-  from: number;
-  to: number;
-}
 /** A stretch of the film in which something is lower. */
 export interface Dip extends Stretch {
   db: number;
@@ -30,6 +27,21 @@ export const talksOf = (lines: readonly Stretch[]) =>
         { from: last.from, to: Math.max(last.to, talk.to) },
       ];
     }, []);
+
+/** A line as what is behind it hears it. */
+export interface Talk extends Stretch {
+  /** It is hard to hear: everything steps back further under it. */
+  faint?: boolean;
+}
+/** So much further, in dB. */
+const FAINT_DB = 2;
+/** Everything `db` lower under those lines, and more under a faint one. */
+export const dipsUnder = (lines: readonly Talk[], db: number): Dip[] => [
+  ...talksOf(lines).map((it) => ({ ...it, db })),
+  ...lines
+    .filter((it) => it.faint)
+    .map(({ from, to }) => ({ from, to, db: db + FAINT_DB })),
+];
 
 /** How many dB lower at `t`: the deepest dip there, never two at once. */
 export const lowerAt = (dips: readonly Dip[], t: number) =>
