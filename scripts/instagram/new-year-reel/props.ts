@@ -1,5 +1,6 @@
 /** The New Year film's small things, drawn in the game's pen. */
-import { clamp01, ellipse, glow, hash, type G } from "../christmas-reel/kit";
+import { clamp01, ellipse, hash, type G } from "../christmas-reel/kit";
+import { firelight } from "./fire";
 
 const INK = "#3a2a24";
 
@@ -83,7 +84,243 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
   return { x: tx, y: ty };
 }
 
-/** The rocket: a red and gold tube with a cone, on its stick. */
+/** The papers the rockets are wrapped in: light, body, shade, and their
+ *  second color. */
+const WRAPS = {
+  red: ["#ff7a62", "#e23a34", "#8f1a2c", "#ffd65b"],
+  blue: ["#7cb8ff", "#3a78e0", "#1f3f94", "#fff0b8"],
+  green: ["#8ff0b4", "#2fae78", "#176250", "#ffe07a"],
+  violet: ["#d6a2ff", "#9150e0", "#4f2796", "#ffd65b"],
+} as const;
+type Wrap = keyof typeof WRAPS;
+
+/** Light round a tube from its left edge to its right: a soft edge, the
+ *  bright side, the body, the shade, a little light back from the snow. */
+function round(
+  g: G,
+  x: number,
+  w: number,
+  [lit, body, shade]: readonly string[],
+) {
+  const f = g.createLinearGradient(x, 0, x + w, 0);
+  f.addColorStop(0, body);
+  f.addColorStop(0.22, lit);
+  f.addColorStop(0.42, body);
+  f.addColorStop(0.84, shade);
+  f.addColorStop(1, body);
+  return f;
+}
+const GOLD = ["#fff2b4", "#f0b43a", "#9a5f1c"];
+
+/** A band's outline round a tube standing up: its sides straight, its top and
+ *  foot bowed as a ring seen from a little above. */
+function band(x: number, y: number, w: number, h: number, bow: number) {
+  const p = new Path2D();
+  p.moveTo(x, y);
+  p.quadraticCurveTo(x + w / 2, y + bow * 2, x + w, y);
+  p.lineTo(x + w, y + h);
+  p.quadraticCurveTo(x + w / 2, y + h + bow * 2, x, y + h);
+  p.closePath();
+  return p;
+}
+function star(g: G, x: number, y: number, r: number, fill: string, turn = 0) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = turn - Math.PI / 2 + (i * Math.PI) / 5,
+      q = i % 2 ? r * 0.45 : r;
+    g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+  }
+  g.closePath();
+  g.fillStyle = fill;
+  g.fill();
+}
+
+/** A firework's paper case with its cone, its foot at (0, 0): `w` wide, `h`
+ *  tall without the cone, `tip` the cone's height. */
+function tube(
+  g: G,
+  w: number,
+  h: number,
+  tip: number,
+  wrap: Wrap,
+  pen: number,
+) {
+  const c = WRAPS[wrap];
+  const l = -w / 2,
+    bow = w * 0.07;
+  g.lineJoin = "round";
+  g.strokeStyle = INK;
+  g.lineWidth = pen;
+  // The clay nozzle it burns from.
+  const clay = band(l + w * 0.2, -h * 0.02, w * 0.6, h * 0.05, bow * 0.7);
+  g.fillStyle = round(g, l + w * 0.2, w * 0.6, [
+    "#c9a58c",
+    "#8a6656",
+    "#4c3436",
+  ]);
+  g.fill(clay);
+  g.stroke(clay);
+  // The case.
+  const body = band(l, -h, w, h, bow);
+  g.fillStyle = round(g, l, w, c);
+  g.fill(body);
+  g.save();
+  g.clip(body);
+  // A ribbon wound up it, each turn over its own soft shade.
+  for (let i = -1; i < 4; i++) {
+    const y = -h + (i * h) / 3.1;
+    const wind = (dy: number, fill: string | CanvasGradient) => {
+      g.beginPath();
+      g.moveTo(l - 2, y + h * 0.3 + dy);
+      g.quadraticCurveTo(0, y + h * 0.24 + dy, w / 2 + 2, y + dy);
+      g.lineTo(w / 2 + 2, y + h * 0.11 + dy);
+      g.quadraticCurveTo(0, y + h * 0.35 + dy, l - 2, y + h * 0.41 + dy);
+      g.closePath();
+      g.fillStyle = fill;
+      g.fill();
+    };
+    wind(h * 0.02, "rgba(60,10,30,.28)");
+    wind(0, round(g, l, w, wrap === "red" ? GOLD : ["#ffffff", c[3], c[2]]));
+  }
+  // Paper stars between the ribbon's turns, smaller where the tube turns away.
+  for (let i = 0; i < 9; i++) {
+    const u = (hash(i, 41) - 0.5) * 0.8;
+    const row = (Math.floor(i / 3) + 0.2) / 3.1;
+    const y = -h + h * (row + 0.02 + 0.1 * (0.5 - u)) + h * 0.02 * hash(i, 42);
+    // Whole or not at all: none half under a band.
+    if (y < -h * 0.82 || y > -h * 0.2) continue;
+    star(g, u * w, y, w * 0.075 * (1 - Math.abs(u)), "#fff6d4", i);
+  }
+  // Its long highlight, and shade under the bands.
+  g.fillStyle = "rgba(255,255,255,.34)";
+  g.beginPath();
+  g.roundRect(l + w * 0.15, -h * 0.93, w * 0.07, h * 0.82, w * 0.035);
+  g.fill();
+  g.restore();
+  g.stroke(body);
+  // Foil bands crimped round its top and foot.
+  for (const [y, deep] of [
+    [-h - h * 0.02, h * 0.12],
+    [-h * 0.12, h * 0.12],
+  ]) {
+    const b = band(l - w * 0.05, y, w * 1.1, deep, bow);
+    g.fillStyle = round(g, l - w * 0.05, w * 1.1, GOLD);
+    g.fill(b);
+    g.save();
+    g.clip(b);
+    g.lineWidth = pen * 0.4;
+    g.strokeStyle = "rgba(110,60,10,.5)";
+    for (let i = 1; i < 9; i++) {
+      const u = -Math.cos((i / 9) * Math.PI) * w * 0.55;
+      g.beginPath();
+      g.moveTo(u, y);
+      g.lineTo(u, y + deep + bow * 2);
+      g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = INK;
+    g.lineWidth = pen;
+    g.stroke(b);
+  }
+  // The cone: paper wound to a point, its brim over the case, a gold bead.
+  const brim = w * 0.64,
+    y0 = -h - h * 0.02;
+  const cone = new Path2D();
+  cone.moveTo(-brim, y0);
+  cone.quadraticCurveTo(-brim * 0.42, y0 - tip * 0.52, 0, y0 - tip);
+  cone.quadraticCurveTo(brim * 0.42, y0 - tip * 0.52, brim, y0);
+  cone.quadraticCurveTo(0, y0 + bow * 3, -brim, y0);
+  cone.closePath();
+  g.fillStyle = round(
+    g,
+    -brim,
+    brim * 2,
+    wrap === "red" ? ["#8fc4ff", "#3a6fd8", "#1f367f"] : c,
+  );
+  g.fill(cone);
+  g.save();
+  g.clip(cone);
+  for (let i = 0; i < 4; i++) {
+    const y = y0 - tip * (0.02 + i * 0.27);
+    g.strokeStyle = i % 2 ? "#ffffff" : "#ffd65b";
+    g.lineWidth = tip * 0.085;
+    g.beginPath();
+    g.moveTo(-brim, y + tip * 0.06);
+    g.quadraticCurveTo(0, y + tip * 0.08, brim, y - tip * 0.12);
+    g.stroke();
+  }
+  const dim = g.createLinearGradient(-brim, 0, brim, 0);
+  dim.addColorStop(0.45, "rgba(20,16,60,0)");
+  dim.addColorStop(0.9, "rgba(20,16,60,.42)");
+  g.fillStyle = dim;
+  g.fillRect(-brim, y0 - tip, brim * 2, tip * 1.2);
+  g.restore();
+  g.strokeStyle = INK;
+  g.lineWidth = pen;
+  g.stroke(cone);
+  const bead = g.createRadialGradient(
+    -w * 0.04,
+    y0 - tip - w * 0.05,
+    0,
+    0,
+    y0 - tip,
+    w * 0.13,
+  );
+  bead.addColorStop(0, "#fffbe0");
+  bead.addColorStop(0.5, "#ffcf4a");
+  bead.addColorStop(1, "#b8741c");
+  ellipse(g, 0, y0 - tip, w * 0.12, w * 0.12, bead);
+  g.lineWidth = pen * 0.8;
+  g.stroke();
+}
+
+/** A stick of split bamboo from y0 to y1 at x, its joints marked. */
+function stick(
+  g: G,
+  x: number,
+  y0: number,
+  y1: number,
+  w: number,
+  pen: number,
+) {
+  g.fillStyle = round(g, x - w / 2, w, ["#f0cf98", "#c39358", "#7d5532"]);
+  g.strokeStyle = INK;
+  g.lineWidth = pen;
+  g.fillRect(x - w / 2, y0, w, y1 - y0);
+  g.strokeRect(x - w / 2, y0, w, y1 - y0);
+  g.lineWidth = pen * 0.6;
+  g.strokeStyle = "rgba(90,54,28,.8)";
+  for (let y = y0 + w * 3; y < y1 - w; y += w * 6.5) {
+    g.beginPath();
+    g.moveTo(x - w / 2, y);
+    g.quadraticCurveTo(x, y + w * 0.4, x + w / 2, y);
+    g.stroke();
+  }
+}
+
+/** A spare rocket for the crate, leaning, its foot at (x, y). */
+export function miniRocket(
+  g: G,
+  x: number,
+  y: number,
+  size: number,
+  lean: number,
+  wrap: Wrap,
+) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(lean);
+  g.scale(size, size);
+  tube(g, 32, 82, 34, wrap, 1.9);
+  g.restore();
+}
+
+/**
+ * The rocket for midnight: a big paper case between two small ones, tied with
+ * twine to a bamboo stick, two paper ribbons at the knot. It stands on (or
+ * flies with) its foot at `foot`; `air` is how fast the ribbons stream down
+ * (0 standing, 1 flying).
+ */
 export function rocket(
   g: G,
   x: number,
@@ -91,36 +328,97 @@ export function rocket(
   t: number,
   stickOut = 0,
   size = 1,
+  air = 0,
 ) {
-  const h = 62,
-    w = 20;
+  const h = 62;
   g.save();
   g.translate(x, foot);
   g.scale(size, size);
-  g.lineJoin = "round";
+  const pen = 2.3 / size;
+  stick(g, 11, -h + 14, 20 + stickOut, 3.6, pen);
+  // The two small ones behind its shoulders.
+  for (const [dx, wrap] of [
+    [-14.5, "green"],
+    [14.5, "violet"],
+  ] as [number, Wrap][]) {
+    g.save();
+    g.translate(dx, -17);
+    tube(g, 11, 26, 13, wrap, pen);
+    g.restore();
+  }
+  g.save();
+  g.translate(0, -18);
+  tube(g, 23, 44, 25, "red", pen);
+  g.restore();
+  // Twine round all three, and its bow with two ribbons.
+  for (const y of [-30, -27.4]) {
+    for (const [c, w] of [
+      [INK, 3],
+      ["#e9cf9c", 1.7],
+    ] as [string, number][]) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(-20, y - 0.6);
+      g.quadraticCurveTo(0, y + 4.4, 20, y - 0.6);
+      g.stroke();
+    }
+  }
+  const sway = Math.sin(t * 2.3) * 2 * (1 - air) + Math.sin(t * 26) * 1.4 * air;
+  for (const [side, color, dark] of [
+    [-1, "#ff9ac0", "#c74f86"],
+    [1, "#ffd65b", "#c98a22"],
+  ] as [number, string, string][]) {
+    const long = 17 + 13 * air,
+      out = side * (8 - 4 * air);
+    g.fillStyle = color;
+    g.strokeStyle = INK;
+    g.lineWidth = pen * 0.8;
+    g.beginPath();
+    g.moveTo(-3, -26);
+    g.bezierCurveTo(
+      -3 + out * 0.4,
+      -20,
+      -3 + out * 1.5 + sway,
+      -26 + long * 0.55,
+      -3 + out + sway,
+      -26 + long,
+    );
+    g.lineTo(-3 + out + sway + side * 2, -26 + long - 3);
+    g.lineTo(-3 + out + sway + side * 4, -26 + long);
+    g.bezierCurveTo(
+      -3 + out * 2 + sway,
+      -26 + long * 0.5,
+      -3 + out * 0.9,
+      -22,
+      -1.5,
+      -27,
+    );
+    g.closePath();
+    g.fill();
+    g.stroke();
+    // The bow's loop on this side.
+    const loop = new Path2D();
+    loop.moveTo(-3, -27);
+    loop.bezierCurveTo(
+      -3 + side * 4,
+      -35,
+      -3 + side * 12,
+      -32,
+      -3 + side * 10,
+      -27,
+    );
+    loop.bezierCurveTo(-3 + side * 9, -23, -3 + side * 4, -24, -3, -27);
+    g.fill(loop);
+    g.stroke(loop);
+    ellipse(g, -3 + side * 6.4, -28, 2, 1.4, dark);
+  }
+  ellipse(g, -3, -27, 2.2, 2.4, "#ff6f9f");
   g.strokeStyle = INK;
-  // The pen stays near its usual width at any size.
-  g.lineWidth = 2.6 / size;
-  // The stick.
-  g.fillStyle = "#b48a5a";
-  g.fillRect(w / 2 - 1, -h + 20, 4, h + stickOut);
-  g.strokeRect(w / 2 - 1, -h + 20, 4, h + stickOut);
-  // The tube, its stripes and the cone.
-  g.fillStyle = "#e8413a";
-  g.fillRect(-w / 2, -h, w, h - 18);
-  g.strokeRect(-w / 2, -h, w, h - 18);
-  g.fillStyle = "#ffd65b";
-  for (const k of [0.25, 0.6]) g.fillRect(-w / 2, -h + (h - 18) * k, w, 5);
-  g.fillStyle = "#ffd65b";
-  g.beginPath();
-  g.moveTo(-w / 2 - 2, -h);
-  g.lineTo(0, -h - 22);
-  g.lineTo(w / 2 + 2, -h);
-  g.closePath();
-  g.fill();
+  g.lineWidth = pen * 0.8;
   g.stroke();
   g.restore();
-  void t;
 }
 /** Where the fuse's end lies, from the rocket's foot. */
 export const FUSE_END = { dx: -62, dy: 4 };
@@ -153,25 +451,55 @@ export function fuse(
     if (i) g.lineTo(px, py);
     else g.moveTo(px, py);
   }
-  if (burnt < 1) g.stroke();
-  g.restore();
-  if (burnt > 0 && burnt < 1) {
-    const [sx, sy] = at(burnt);
-    glow(g, sx, sy, 44, "255,200,110", 0.9);
-    g.save();
-    g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 10; i++) {
-      const a = hash(i, 9) * Math.PI * 2 + t * 7;
-      const r = 5 + 9 * ((t * 6 + hash(i, 8)) % 1);
-      ellipse(
-        g,
-        sx + Math.cos(a) * r,
-        sy + Math.sin(a) * r,
-        1.6,
-        1.6,
-        "rgba(255,236,170,.9)",
-      );
+  if (burnt < 1) {
+    g.strokeStyle = INK;
+    g.lineWidth = 7;
+    g.stroke();
+    g.strokeStyle = "#e2c48e";
+    g.lineWidth = 4.2;
+    g.stroke();
+    // Its twist.
+    g.strokeStyle = "rgba(120,70,40,.8)";
+    g.lineWidth = 1.5;
+    for (let i = 1; i < 26; i++) {
+      const k = i / 26;
+      if (k < burnt + 0.02) continue;
+      const [px, py] = at(k);
+      g.beginPath();
+      g.moveTo(px - 2, py - 1.8);
+      g.lineTo(px + 2, py + 1.8);
+      g.stroke();
     }
+  }
+  g.restore();
+  const [sx, sy] = at(burnt);
+  return { x: sx, y: sy };
+}
+/** The spark eating along the fuse, at (sx, sy): drawn over the night's shade,
+ *  as every light is. */
+export function fuseSpark(g: G, sx: number, sy: number, t: number) {
+  {
+    // The spark: gold laid on the stones round it, thin sparks thrown out,
+    // a bright heart.
+    firelight(g, sx, sy, 74, 0.6);
+    g.save();
+    g.lineCap = "round";
+    for (let i = 0; i < 22; i++) {
+      const life = 0.14 + 0.1 * hash(i, 9);
+      const n = Math.floor((t + hash(i, 8) * life) / life);
+      const age = turnOf(t + hash(i, 8) * life, life);
+      const a = hash(i * 17 + n, 10) * Math.PI * 2;
+      const r0 = 4 + 12 * age,
+        r1 = 9 + 32 * age * (0.5 + 0.5 * hash(i + n, 11));
+      g.strokeStyle = `rgba(255,${Math.round(212 - 90 * age)},${Math.round(80 - 50 * age)},${1 - age})`;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(sx + Math.cos(a) * r0, sy + Math.sin(a) * r0);
+      g.lineTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1 + 6 * age);
+      g.stroke();
+    }
+    ellipse(g, sx, sy, 7.5, 7.5, "rgba(255,176,58,.95)");
+    ellipse(g, sx, sy, 4, 4, "#fff6cc");
     g.restore();
   }
 }

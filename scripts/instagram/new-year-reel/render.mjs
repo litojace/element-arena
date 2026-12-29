@@ -77,7 +77,11 @@ try {
     ]);
   } else if (process.env.AT) {
     const call = await open();
-    const what = process.env.STORY ? "story" : "frame";
+    const what = process.env.STORY
+      ? "story"
+      : process.env.COVER
+        ? "cover"
+        : "frame";
     writeFileSync(
       join(OUT, process.env.STORY ? "new-year-story.jpg" : "at.jpg"),
       await call(what, +process.env.AT),

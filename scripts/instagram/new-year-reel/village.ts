@@ -6,7 +6,7 @@
  * in the windows, somebody passing one, the string lights, and the
  * fireworks' colors on the snow of the roofs.
  */
-import { ground, sky } from "../christmas-reel/backdrop";
+import { sky } from "../christmas-reel/backdrop";
 import {
   bump,
   canvas,
@@ -22,6 +22,7 @@ import {
   wave,
   type G,
 } from "../christmas-reel/kit";
+import { paintSquare } from "./square";
 import {
   bars,
   css,
@@ -590,7 +591,7 @@ export async function paintVillage() {
     raise(g, NEAR);
     plant(g, PINES_NEAR);
     air(g, 860, 1000, 0.2);
-    ground(g);
+    paintSquare(g);
     for (const o of NEAR) {
       const deep = o.side * o.w * 0.34;
       bank(

@@ -56,6 +56,12 @@ const FRONT: readonly CreaturePart[] = [
   "scarf",
 ];
 
+/** Clothes for this film: SVG in art units, by the part each piece is worn on;
+ *  `hat` covers the head's crest, which is then not drawn. */
+export type Wear = Partial<Record<CreaturePart, string>>;
+/** The room a piece of clothing has round the art. */
+const WEAR_BOX = [-20, -60, 240, 260];
+
 interface Drawn {
   part: CreaturePart | "santa";
   /** One picture, or one a mood (the eyes). */
@@ -132,6 +138,9 @@ export async function filmRig(
   view: View,
   moods: readonly Mood[],
   hat?: string,
+  /** Changes a part's SVG before it is painted (a tail without its flame). */
+  edit: (part: CreaturePart, svg: string) => string = (_, svg) => svg,
+  wear: Wear = {},
 ): Promise<FilmRig> {
   const have = new Set(partsFor(id));
   const order = view === "down" ? FRONT : profilePartOrder(view, id);
@@ -139,16 +148,15 @@ export async function filmRig(
   let neck = { x: 100, y: 110 };
   for (const part of order) {
     if (!have.has(part)) continue;
+    if (part === "flame" && wear.hat) continue;
     const l = partLayout(id, part, view, null);
     const [bx, by, bw, bh] = l.box;
     const pictures = new Map<Mood, HTMLCanvasElement>();
     for (const mood of part === "eyes" ? moods : (["normal"] as const)) {
-      const svg = creatureSvgRenderer(
-        id,
-        view,
-        mood,
-        null,
-      )(part, l.box.join(" "));
+      const svg = edit(
+        part,
+        creatureSvgRenderer(id, view, mood, null)(part, l.box.join(" ")),
+      );
       const brush = part === "head" && view === "down" ? paintHead : paint;
       pictures.set(mood, await brush(svg, bw, bh));
     }
@@ -161,7 +169,20 @@ export async function filmRig(
     };
     if (part === "head") neck = { x: drawn.jx, y: drawn.jy };
     parts.push(drawn);
+    // Worn on it, at the part's own scale, moving with it.
+    const piece = part === "head" ? undefined : wear[part];
+    if (piece) parts.push(await worn(drawn, id, view, piece));
   }
+  // What the head wears lies over its ears' roots and under its eyes; a hat
+  // over them all.
+  const head = parts.find((q) => q.part === "head");
+  if (head && wear.head)
+    parts.splice(
+      parts.findIndex((q) => q.part === "eyes"),
+      0,
+      await worn(head, id, view, wear.head),
+    );
+  if (head && wear.hat) parts.push(await worn(head, id, view, wear.hat));
   if (hat) {
     const box = [-20, -60, 240, 220];
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box[2]}" height="${box[3]}" viewBox="${box.join(" ")}">${hat}</svg>`;
@@ -174,6 +195,28 @@ export async function filmRig(
     });
   }
   return { id, view, parts, neck };
+}
+
+async function worn(
+  host: Drawn,
+  id: CharacterId,
+  view: View,
+  piece: string,
+): Promise<Drawn> {
+  const [x, y, w, h] = WEAR_BOX;
+  const like = creatureSvgRenderer(
+    id,
+    view,
+    "normal",
+    null,
+  )(host.part as CreaturePart);
+  const scale = like.match(/<g transform="matrix[^>]*>/)?.[0] ?? "<g>";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${WEAR_BOX.join(" ")}">${scale}${piece}</g></svg>`;
+  return {
+    ...host,
+    box: WEAR_BOX,
+    pictures: new Map([["normal", await paint(svg, w, h)]]),
+  };
 }
 
 /** Where a champion stands: its feet at (x, y), `size` px for the art's

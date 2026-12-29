@@ -12,7 +12,7 @@ import {
   ROCKET,
   ROCKET_TALL,
   rocketAt,
-  TIP,
+  tailEnd,
   splash as splashAt,
   tidefin,
   type Actor,
@@ -34,12 +34,15 @@ import {
 import { drawFilmRig, pointOn, type FilmRig } from "../christmas-reel/rig";
 import { friendShadow, roundShadow } from "../christmas-reel/shadows";
 import { loadFonts, makeTitles } from "../christmas-reel/titles";
-import { burstLight, drawBurst, drawTrail } from "./fireworks";
+import { burstLight, drawBurst } from "./fireworks";
 import { CREDIT_LETTERS, makeAppStoreBadge } from "../app-store-badge";
 import { BURSTS } from "./bursts";
 import { FOUNTAIN, makeFountain, WATER_Y } from "./fountain";
 import { paintVillage } from "./village";
-import { fuse, FUSE_END, partyHorn, rocket, sparkler, splash } from "./props";
+import { embers, fire, firelight } from "./fire";
+import { makePets } from "./pets";
+import { confetti, flakes, snowHeap, squareLive } from "./square";
+import { fuse, fuseSpark, partyHorn, rocket, sparkler, splash } from "./props";
 import {
   BACK,
   BURST,
@@ -48,6 +51,7 @@ import {
   LAUNCH,
   LENGTH,
   LEAN,
+  LIFT,
   MARK,
   POPS,
   PULL,
@@ -133,10 +137,11 @@ function partEnd(rig: FilmRig, part: string, fx: number, fy: number) {
 
 export async function makeFilm() {
   await loadFonts(WORDS);
-  const [rig, backdrop, fountain] = await Promise.all([
+  const [rig, backdrop, fountain, pets] = await Promise.all([
     loadCast(),
     paintVillage(),
     makeFountain(),
+    makePets(),
   ]);
   const titles = makeTitles({
     words: WORDS,
@@ -168,11 +173,15 @@ export async function makeFilm() {
     return pointOn(r, part as never, q.x, q.y, a.pose, a.at);
   };
 
+  /** Where the tail's fire sits just now. */
+  const tailTip = (a: Actor) =>
+    pointOn(rigOf(a), "tail", tailEnd().x, tailEnd().y, a.pose, a.at);
+
   // The fuse's end lies exactly where Cindrake's tail tip lands at FUSE.
-  const fuseEnd = spot(cindrake(TOUCH), "tail", TIP.fx, TIP.fy);
+  const fuseEnd = tailTip(cindrake(TOUCH));
 
   /** `drop` lowers the words, for a story still clear of Instagram's top bar. */
-  function frame(t: number, drop = 0) {
+  function frame(t: number, drop = 0, still = drop > 0) {
     const au = auralynx(t);
     const paw = spot(au, "armL", 0.5, 0.92);
     // The sparkler's tip, for Lumoth to circle (drawn later, over everyone).
@@ -208,6 +217,9 @@ export async function makeFilm() {
       glow(g, b.x, 1300, b.r * 2.6, b.rgb, 0.1 * l);
     }
 
+    // The ice lanterns' light on the square, and paper coming down on it.
+    squareLive(g, t);
+
     // The fountain, its water running as in the Plaza, the bursts in it.
     fountain.back(g);
     fountain.live(
@@ -215,6 +227,15 @@ export async function makeFilm() {
       t,
       BURSTS.map((b) => ({ rgb: b.rgb, k: burstLight(b, t) })),
     );
+
+    confetti(g, t, BURST + 0.2, false);
+
+    // The tail's fire lights the stones and the snow, under everybody.
+    {
+      const tip = tailTip(ci);
+      const f = flameOf(t);
+      firelight(g, tip.x, tip.y, 120 + 150 * f, 0.34 + 0.08 * f);
+    }
 
     // Everyone on the snow, in one light.
     const c = cast.g;
@@ -228,6 +249,7 @@ export async function makeFilm() {
     // Coilemur stands back, right of Tidefin, out of the lighting's way.
     friendShadow(c, co);
     put(c, co);
+    pets.back(c, t);
     friendShadow(c, ci);
     put(c, ci);
 
@@ -248,7 +270,7 @@ export async function makeFilm() {
           sy = ROCKET.foot + 20 * ROCKET.size;
         c.save();
         c.globalAlpha = shade;
-        roundShadow(c, sx, sy, 15);
+        roundShadow(c, sx - 14, sy + 3, 62);
         c.restore();
       }
       rocket(
@@ -256,23 +278,13 @@ export async function makeFilm() {
         t < LAUNCH ? ROCKET.x : r.x,
         foot,
         t,
-        Math.min(30, (ROCKET.foot - foot) / ROCKET.size),
+        Math.min(22, (ROCKET.foot - foot) / ROCKET.size),
         ROCKET.size,
+        ease(t, LAUNCH, LAUNCH + 0.25),
       );
-      // The little mound of snow holding the stick, over its foot.
-      if (shade > 0) {
-        const sx = ROCKET.x + 11 * ROCKET.size,
-          sy = ROCKET.foot + 20 * ROCKET.size;
-        c.save();
-        c.globalAlpha = shade;
-        ellipse(c, sx, sy + 2, 18, 7, "rgba(150,164,210,.6)");
-        ellipse(c, sx - 1, sy - 1, 16, 7, "rgba(246,249,255,1)");
-        ellipse(c, sx - 4, sy - 3, 8, 3, "rgba(255,255,255,1)");
-        c.restore();
-      }
     }
     // (fuse() ties on 18 px above the foot it is given: the big tube's base.)
-    fuse(
+    const spark = fuse(
       c,
       ROCKET.x + 14,
       ROCKET.foot - 18 * (ROCKET.size - 1),
@@ -296,6 +308,7 @@ export async function makeFilm() {
       c.restore();
     }
 
+    pets.front(c, t);
     shape.g.globalCompositeOperation = "copy";
     shape.g.drawImage(cast.c, 0, 0);
     // The night's blue, lifted toward warm by the fireworks.
@@ -338,24 +351,67 @@ export async function makeFilm() {
     g.drawImage(cast.c, 0, 0);
     look(g, t);
 
+    if (burnt > 0 && burnt < 1) fuseSpark(g, spark.x, spark.y, t);
+    // The heap of snow the stick stands in, over its foot: it stays.
+    snowHeap(
+      g,
+      ROCKET.x + 11 * ROCKET.size - 8,
+      ROCKET.foot + 22 * ROCKET.size,
+      62,
+      86,
+    );
     // The sparkler in Auralynx's paw, and the moth on its way round it.
     // The moth first, then the sparkler held in front of it.
-    // The tail's flame: it grows as the tail lifts, and where it rests on the
-    // fuse a burst of sparks lights Cindrake's face and the snow.
+    // The tail's fire: small while it waits, it catches with a whoosh as the
+    // tail lifts, and lights Cindrake, the rocket and the ground round it.
     {
-      const tip = spot(ci, "tail", TIP.fx, TIP.fy);
+      const tip = tailTip(ci);
       const f = flameOf(t);
-      glow(g, tip.x, tip.y, 36 + 40 * f, "255,170,70", 0.5 * f);
-      glow(g, tip.x, tip.y, 14 + 12 * f, "255,236,180", 0.6 * f);
+      const tall = 58 + 74 * f,
+        wide = 36 + 30 * f;
+      // It leans back from where the tail is going.
+      const was = tailTip(cindrake(t - 0.07));
+      const lean = Math.max(-46, Math.min(46, (was.x - tip.x) * 0.8));
+      glow(g, tip.x, tip.y - tall * 0.3, 70 + 50 * f, "255,130,40", 0.2);
+      fire(g, tip.x, tip.y + 9, wide, tall, t, { lean, salt: 3 });
+      embers(
+        g,
+        t,
+        (born) => {
+          const q = tailTip(cindrake(born));
+          const k = flameOf(born);
+          return { x: q.x, y: q.y - 30 - 60 * k, k: 0.2 + k };
+        },
+        { salt: 151, rise: 170 },
+      );
+      // The whoosh: a ring of sparks thrown out as it catches.
+      const catching = (t - LIFT - 0.06) / 0.5;
+      if (catching > 0 && catching < 1) {
+        firelight(g, tip.x, tip.y - 50, 150, 0.22 * bump(catching, 0, 1));
+        for (let i = 0; i < 22; i++) {
+          const a = -Math.PI * (-0.08 + 1.16 * hash(i, 161));
+          const d =
+            34 + 120 * (1 - (1 - catching) ** 2) * (0.5 + 0.5 * hash(i, 162));
+          ellipse(
+            g,
+            tip.x + Math.cos(a) * d,
+            tip.y - 40 + Math.sin(a) * d + 50 * catching ** 2,
+            2.6 * (1 - 0.6 * catching),
+            2.6 * (1 - 0.6 * catching),
+            `rgba(255,${Math.round(210 - 80 * catching)},90,${clamp01(catching / 0.1) * (1 - catching)})`,
+          );
+        }
+      }
       const hit = bump(t, TOUCH - 0.02, TOUCH + 0.4);
       if (hit > 0) {
-        glow(g, tip.x, tip.y - 120, 210, "255,190,110", 0.22 * hit);
+        firelight(g, tip.x, tip.y - 60, 150, 0.16 * hit);
         g.save();
         g.globalCompositeOperation = "lighter";
         for (let i = 0; i < 16; i++) {
-          const a = -Math.PI * (0.1 + 0.8 * ((i * 0.618) % 1));
+          const a = -Math.PI * (0.02 + 0.96 * hash(i, 171));
           const age = clamp01((t - TOUCH) / 0.45);
-          const d = 10 + 60 * age * (0.6 + 0.4 * ((i * 0.37) % 1));
+          const d =
+            14 + 150 * (1 - (1 - age) ** 2) * (0.25 + 0.75 * hash(i, 172));
           ellipse(
             g,
             tip.x + Math.cos(a) * d,
@@ -460,20 +516,18 @@ export async function makeFilm() {
         }
       }
       const speed = Math.min(1, (r.y - rocketAt(t + 0.05).y) / 40);
-      g.save();
-      const flame = g.createLinearGradient(0, base, 0, base + 40 + 70 * speed);
-      flame.addColorStop(0, "rgba(255,236,150,1)");
-      flame.addColorStop(0.3, "rgba(255,150,40,.95)");
-      flame.addColorStop(1, "rgba(235,70,20,0)");
-      g.fillStyle = flame;
-      g.beginPath();
-      g.moveTo(r.x - 12, base);
-      g.quadraticCurveTo(r.x, base + 50 + 80 * speed, r.x + 12, base);
-      g.closePath();
-      g.fill();
-      g.restore();
+      fire(g, r.x, base - 4, 46, 120 + 130 * speed, t, {
+        turn: Math.PI,
+        fast: 5,
+        salt: 8,
+      });
+      for (const side of [-1, 1])
+        fire(g, r.x + side * 35, base - 2, 22, 54 + 60 * speed, t, {
+          turn: Math.PI,
+          fast: 5,
+          salt: 9 + side,
+        });
       glow(g, r.x, base + 10, 50, "255,170,70", 0.35);
-      void drawTrail;
     }
     put(g, lu);
     sparkler(g, paw.x, paw.y, t, -0.75);
@@ -482,12 +536,13 @@ export async function makeFilm() {
     const beak = spot(my, "head", 0.5, 0.8);
     partyHorn(g, beak.x + 1, beak.y, horn(t), 1, -0.18);
     splash(g, FOUNTAIN.x + FOUNTAIN.w * 0.4, WATER_Y + 20, splashAt(t));
-    void FUSE_END;
+    confetti(g, t, BURST + 0.2, true);
+    flakes(g, t);
 
     g.setTransform(1, 0, 0, 1, 0, drop);
     titles(g, t);
-    // It shares the wordmark's fade (titles.ts), and is not on the story still.
-    const shown = drop ? 0 : ease(t, MARK, MARK + 0.4);
+    // It shares the wordmark's fade (titles.ts), and is not on the stills.
+    const shown = still ? 0 : ease(t, MARK, MARK + 0.4);
     if (shown) {
       g.globalAlpha = shown;
       badge(g);

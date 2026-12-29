@@ -19,6 +19,7 @@ import {
   type View,
 } from "../christmas-reel/rig";
 import { blinking, breathe, hop } from "../christmas-reel/cast";
+import { WINTER } from "./winter";
 import { partyHat, type PAPERS } from "./party-hat";
 import {
   BURST,
@@ -47,13 +48,39 @@ export const CAST: [CharacterId, View][] = [
   ["coilemur", "down"],
   ["cindrake", "down"],
 ];
+let tailScale = [1, 0, 0, 1, 0, 0];
+/** Cindrake's tail without the flame drawn on its tip: the film burns a real
+ *  one there (fire.ts; owner, 29 Dec). */
+function noTailFlame(part: string, svg: string) {
+  if (part !== "tail") return svg;
+  let n = 0;
+  const out = svg.replace(
+    /<path d="M(?:170 108Q156 96|171 104Q166 96)[^>]*\/>/g,
+    () => (n++, ""),
+  );
+  if (n !== 2) throw new Error(`Cindrake's tail flame: ${n} shapes, not 2`);
+  // The game draws the part at its own scale: keep it, to find the tail's end.
+  const m = svg.match(/<g transform="matrix\(([^)]*)\)/);
+  if (m) tailScale = m[1].split(/[ ,]+/).map(Number);
+  return out;
+}
 export async function loadCast() {
   const rigs = new Map<string, FilmRig>();
   await Promise.all(
     CAST.map(async ([id, view]) => {
       const paper = HATS[id];
       const hat = paper ? partyHat(id, view, paper) : undefined;
-      rigs.set(`${id}:${view}`, await filmRig(id, view, MOODS, hat));
+      rigs.set(
+        `${id}:${view}`,
+        await filmRig(
+          id,
+          view,
+          MOODS,
+          hat,
+          id === "cindrake" ? noTailFlame : undefined,
+          WINTER[id],
+        ),
+      );
     }),
   );
   return (id: CharacterId, view: View) => rigs.get(`${id}:${view}`)!;
@@ -195,9 +222,14 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
 export const CINDRAKE_AT = { x: 890, y: 1680, size: 380, flip: true };
 /** The tail's turn that lays its flame on the snow beside its feet. */
 export const TAIL_DOWN = 1.75;
-/** The tail's flame tip, as a share of its part's box. */
-export const TIP = { fx: 1, fy: 0.1 };
-/** How bright the tail's flame burns: it grows as the tail lifts, flares at
+/** Where the tail's fire sits: the tail's end, in its box's units. */
+export function tailEnd() {
+  const [a, b, c, d, e, f] = tailScale;
+  const x = 172,
+    y = 108;
+  return { x: a * x + c * y + e, y: b * x + d * y + f };
+}
+/** How strong the tail's fire burns: it grows as the tail lifts, flares at
  *  the touch, and settles once the fuse has caught. */
 export const flameOf = (t: number) =>
   0.25 +
