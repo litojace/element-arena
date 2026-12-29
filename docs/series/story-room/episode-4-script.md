@@ -1,4 +1,4 @@
-# DO NOT OPEN · Episode 4: "Thin Ice" (council's script, about 2:46)
+# DO NOT OPEN · Episode 4: "Thin Ice" (council's script, about 2:47)
 
 **Status:** written and decided by the council on December 28, 2026 (PT). American English is the master.
 
@@ -49,7 +49,7 @@ something new on its head.
 
 ## 0:04 · Last door on the lake (11 s)
 
-**CAMERA:** Blue dusk. A snowy shore, lamp posts just lit, a snowman, pines. Fog lies on a frozen lake; far out in it, the small shape of a door. **First 1.4 s with nobody there:** the lamps light one after another, the last nearest the ice ([scenery-shots.md](scenery-shots.md)).
+**CAMERA:** Blue dusk. A snowy shore, lamp posts just lit, a snowman, pines. Fog lies on a frozen lake; far out in it, the small shape of a door. **First 2.2 s with nobody there:** the shore's lamps are lit, all but the one nearest the ice; it comes on, slowly ([scenery-shots.md](scenery-shots.md)).
 **ACTION:** Voltkit marches onto the ice, the chalk-**7** box on its head, a loose end of its rope trailing behind. Its feet shoot forward; it catches box and
 balance in one lucky spin and bows. Pyranda, in a thick sweater and a bobble hat, the only one who
 dressed for this, puts one toe on the ice. The whole lake **groans**, long and low, from one
@@ -220,7 +220,7 @@ Mitt, ice, sucker. The picture fades; the small red flame is the last thing we s
 
 ## 2:27 · Good morning (11 s)
 
-**SCENERY (1.6 s, before anybody wakes):** Wide and level. The first sun runs over the snow toward us, the mist lifts, the door stands alone on the lake; a cap of snow slides off its top. No sleepers and no box in the picture ([scenery-shots.md](scenery-shots.md)).
+**SCENERY (2.2 s, before anybody wakes):** Morning, the lake white and still, the lone door about a third of the picture high. A cap of snow slides off its top and lands. No sleepers and no box in the picture ([scenery-shots.md](scenery-shots.md)).
 
 **ACTION:** White, bright morning. Pyranda wakes with its cheek against the box. **6**. It breathes in to scream… and lets
 the air out again. It pats the bobble hat twice, then takes
@@ -250,7 +250,7 @@ In the ice under them, white in the frost, the print of one enormous arm: two ro
 
 **Fear sounds**, one by one with their levels: [fear-sounds.md](fear-sounds.md).
 
-Times move with the voices, and with the two scenery shots (3 s together), which are not yet counted in the times here. **The idea:** a lake is never silent. It hums, ticks and groans all through the film, so the
+Times move with the voices, and with the two scenery shots (4.4 s together), which are not yet counted in the times here. **The idea:** a lake is never silent. It hums, ticks and groans all through the film, so the
 two places where it stops (before the knock, and under the chalk) are the loudest in the episode.
 
 | From–to   | Always there                                     | Music                                                                                              | Effects                                                                                                                             | Silence                                |

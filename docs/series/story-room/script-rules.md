@@ -26,7 +26,7 @@ Blender first, starting with the box. The box no longer shows one view in every 
 | **Side**   | which side of the room we stand on, and **which sides of the box we see**       |
 | **Why**    | what this angle tells that the plain one doesn't. No reason, then the plain one |
 
-**The figures are drawn level.** A camera may look down on them or up at them by about 15 degrees; more means drawing them anew, and a script says so and why. **A shot with only things, ice, water or floor in it may be seen from any angle, straight down too**, and so may dark shapes. Plan at least two such shots in every episode, so that the films don't become all eye level. Use the freedom: from above into an elevator, from under a carried box, from behind the friends, from the box's own height.
+**The figures are drawn level.** A camera may look down on them or up at them by about 15 degrees; more means drawing them anew, and a script says so and why. Close on one figure, shoulders in sight, stay at 3 to 6 degrees (episode 3, shot 40). **A shot with only things, ice, water or floor in it may be seen from any angle, straight down too**, and so may dark shapes. Plan at least two such shots in every episode, so that the films don't become all eye level. Use the freedom: from above into an elevator, from under a carried box, from behind the friends, from the box's own height.
 
 ## What an angle must not break
 
