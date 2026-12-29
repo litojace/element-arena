@@ -164,6 +164,19 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "이 전투엔 자가 부활이 없어요: 조심해서 피해요.",
   "spire.brief.reviveAlly": "쓰러진 팀원 옆에 서면 부활시킬 수 있어요.",
   "spire.brief.reviveFloor": "층마다 자가 부활 1번.",
+  "spire.again.title": "한 번 더!",
+  "spire.again.down": "모두 쓰러졌어요. {floor}층을 처음부터 다시 해요.",
+  "spire.again.time": "시간이 다 됐어요. {floor}층을 처음부터 다시 해요.",
+  "spire.again.only": "이번 등반에서 딱 한 번뿐이에요. 제대로 보여줘요!",
+  "spire.again.stamp": "사용함",
+  "spire.again.markReady": "재도전 1회 남음",
+  "spire.again.markUsed": "재도전 사용함",
+  "spire.brief.secondTry":
+    "등반마다 재도전은 한 번: 처음 진 층을 축복 그대로 다시 시작해요.",
+  "spire.brief.secondTryRestart":
+    "또 지면 등반이 끝나고, 다음엔 {floor}층부터 시작해요.",
+  "spire.brief.secondTryUsed":
+    "재도전을 이미 썼어요. 여기서 지면 등반이 끝나요.",
   "spire.brief.defeatEnds": "패배하면 등반이 끝나요.",
   "spire.brief.defeatRestart":
     "패배하면 등반이 끝나요. 다시 {floor}층부터 시작해요.",

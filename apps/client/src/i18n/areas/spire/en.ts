@@ -211,6 +211,18 @@ export const spire = {
     "No self-revive this fight, so dodge like you mean it.",
   "spire.brief.reviveAlly": "Stand beside a fallen ally to revive them.",
   "spire.brief.reviveFloor": "One self-revive on each floor.",
+  "spire.again.title": "Second try!",
+  "spire.again.down": "Everyone went down, so floor {floor} starts over.",
+  "spire.again.time": "Time ran out, so floor {floor} starts over.",
+  "spire.again.only": "That was this climb's only one. Make it count!",
+  "spire.again.stamp": "Used",
+  "spire.again.markReady": "Second try ready",
+  "spire.again.markUsed": "Second try used",
+  "spire.brief.secondTry":
+    "One second try per climb: the first floor you lose starts over, blessings and all.",
+  "spire.brief.secondTryRestart":
+    "Lose again and the climb ends; you start again from floor {floor}.",
+  "spire.brief.secondTryUsed": "Second try used: lose this and the climb ends.",
   "spire.brief.defeatEnds": "A defeat ends the climb.",
   "spire.brief.defeatRestart":
     "A defeat ends the climb; you start again from floor {floor}.",

@@ -163,6 +163,18 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "本场没有自我复活：小心闪避。",
   "spire.brief.reviveAlly": "站在倒地队友身边即可复活。",
   "spire.brief.reviveFloor": "每层一次自我复活。",
+  "spire.again.title": "再来一次！",
+  "spire.again.down": "全员倒下，第 {floor} 层重新开始。",
+  "spire.again.time": "时间到，第 {floor} 层重新开始。",
+  "spire.again.only": "这次登塔只有这一次机会，冲就完了！",
+  "spire.again.stamp": "已使用",
+  "spire.again.markReady": "重试机会还在",
+  "spire.again.markUsed": "重试机会已用",
+  "spire.brief.secondTry":
+    "每次登塔有一次重试：第一次失败的楼层会重新开始，祝福全都保留。",
+  "spire.brief.secondTryRestart":
+    "再输一次，登塔就结束；下次从第 {floor} 层开始。",
+  "spire.brief.secondTryUsed": "重试机会已用：这场输了，登塔就结束。",
   "spire.brief.defeatEnds": "失败即结束登塔。",
   "spire.brief.defeatRestart": "失败即结束登塔；之后从第 {floor} 层重新开始。",
   "spire.brief.eliteCheckpoint":

@@ -168,6 +168,19 @@ const lines: Lines<typeof spire> = {
     "Sin autorreanimación en este combate: esquiva con cuidado.",
   "spire.brief.reviveAlly": "Párate junto a un aliado caído para reanimarlo.",
   "spire.brief.reviveFloor": "Una autorreanimación en cada piso.",
+  "spire.again.title": "¡Otra oportunidad!",
+  "spire.again.down": "Cayó todo el equipo: el piso {floor} empieza de nuevo.",
+  "spire.again.time": "Se acabó el tiempo: el piso {floor} empieza de nuevo.",
+  "spire.again.only": "Era la única de esta escalada. ¡A darlo todo!",
+  "spire.again.stamp": "Usada",
+  "spire.again.markReady": "Segunda oportunidad lista",
+  "spire.again.markUsed": "Segunda oportunidad usada",
+  "spire.brief.secondTry":
+    "Una segunda oportunidad por escalada: el primer piso que pierdas empieza de nuevo, con tus bendiciones.",
+  "spire.brief.secondTryRestart":
+    "Si pierdes otra vez, se acaba la escalada; vuelves a empezar desde el piso {floor}.",
+  "spire.brief.secondTryUsed":
+    "Segunda oportunidad usada: si pierdes, se acaba la escalada.",
   "spire.brief.defeatEnds": "Una derrota termina la escalada.",
   "spire.brief.defeatRestart":
     "Una derrota termina la escalada; vuelves a empezar desde el piso {floor}.",

@@ -165,6 +165,18 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "この戦いは自己復活なし：慎重によけてね。",
   "spire.brief.reviveAlly": "倒れた仲間のそばに立つと復活させられるよ。",
   "spire.brief.reviveFloor": "各階で自己復活1回。",
+  "spire.again.title": "もう一回！",
+  "spire.again.down": "全員ダウン。{floor}階を最初からやり直すよ。",
+  "spire.again.time": "時間切れ。{floor}階を最初からやり直すよ。",
+  "spire.again.only": "やり直しはこの挑戦で1回きり。決めちゃおう！",
+  "spire.again.stamp": "使用済み",
+  "spire.again.markReady": "やり直し：あと1回",
+  "spire.again.markUsed": "やり直し：使用済み",
+  "spire.brief.secondTry":
+    "やり直しは1回の挑戦につき1回。最初に負けた階を、祝福そのままで最初から遊べるよ。",
+  "spire.brief.secondTryRestart":
+    "もう一度負けると挑戦は終了。次は{floor}階から。",
+  "spire.brief.secondTryUsed": "やり直しは使用済み。ここで負けると挑戦は終了。",
   "spire.brief.defeatEnds": "負けると挑戦終了。",
   "spire.brief.defeatRestart": "負けると挑戦終了。次は{floor}階からやり直し。",
   "spire.brief.eliteCheckpoint":

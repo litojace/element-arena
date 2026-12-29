@@ -48,7 +48,7 @@ export interface RoomOptions {
   shots?: [number, number][];
   /** Spire: the floor, and how far into it (a real climb, run on the page). */
   floor?: number;
-  stage?: "briefing" | "playing" | "intermission" | "finished";
+  stage?: "briefing" | "playing" | "intermission" | "again" | "finished";
   /** Spire: how high the party may climb (default: below the zone's boss floor). */
   ceiling?: number;
   /** PvP: match rules on (Roulette's "random": a random fighter each round). */
@@ -96,15 +96,15 @@ function spire(o: RoomOptions) {
     return a;
   }
   const stage = o.stage ?? "playing";
-  if (stage === "briefing") return a;
-  for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
+  if (stage !== "briefing")
+    for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
   const tick = (s: number) => {
     for (let t = 0; t < s; t += 1 / 30) {
       for (const p of a.heroes()) if (p.hp > 0) p.hp = Math.max(p.hp, 60);
       a.tick(1 / 30);
     }
   };
-  while (a.phase !== "playing") a.tick(1 / 30);
+  while (stage !== "briefing" && a.phase !== "playing") a.tick(1 / 30);
   if (stage === "playing") {
     // The court a few seconds in: Echoes out, fighting.
     tick(3.2);
@@ -120,8 +120,15 @@ function spire(o: RoomOptions) {
     }
     while (a.phase === "playing") tick(0.5);
     a.raid.spire.blessings.me = { keen: 1 };
+  } else if (stage === "again") {
+    // Everyone down: the climb's second try starts the floor over.
+    tick(2);
+    a.selfUsed = true;
+    for (const p of a.heroes()) p.hp = 0;
+    while (a.phase === "playing") a.tick(1 / 30);
   } else if (stage === "finished") {
     tick(2);
+    a.raid.spire.secondTry = { used: { floor, loss: "down" } };
     a.raid.spire.best = Math.max(0, floor - 1);
     a.raid.spire.saves =
       floor > 1

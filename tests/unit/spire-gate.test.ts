@@ -11,7 +11,7 @@ import { spireStartFrom } from "../../packages/shared/src/spire";
 // Floors 1 to 4 are open to everyone; the rest needs a Cragmuff clear.
 describe("the Spire's gate", () => {
   const member = (clears: Record<string, number>, highestFloor = 0) => ({
-    checkpoint: 1,
+    checkpoint: Math.max(1, highestFloor - 1),
     highestFloor,
     clears,
   });

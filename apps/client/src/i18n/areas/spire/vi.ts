@@ -166,6 +166,20 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "Trận này không có tự hồi sinh: né cẩn thận nha.",
   "spire.brief.reviveAlly": "Đứng cạnh đồng đội bị hạ để hồi sinh họ.",
   "spire.brief.reviveFloor": "Mỗi tầng được tự hồi sinh một lần.",
+  "spire.again.title": "Thử lần hai!",
+  "spire.again.down": "Cả tổ đội gục hết, tầng {floor} chơi lại từ đầu.",
+  "spire.again.time": "Hết giờ, tầng {floor} chơi lại từ đầu.",
+  "spire.again.only":
+    "Lượt leo này chỉ có một lần thử lại thôi, quẩy hết mình nha!",
+  "spire.again.stamp": "Đã dùng",
+  "spire.again.markReady": "Còn một lần thử lại",
+  "spire.again.markUsed": "Đã dùng lần thử lại",
+  "spire.brief.secondTry":
+    "Mỗi lượt leo được thử lại một lần: tầng đầu tiên bạn thua sẽ chơi lại, giữ nguyên phước lành.",
+  "spire.brief.secondTryRestart":
+    "Thua lần nữa là hết lượt leo; lần sau leo lại từ tầng {floor}.",
+  "spire.brief.secondTryUsed":
+    "Đã dùng lần thử lại: thua trận này là hết lượt leo.",
   "spire.brief.defeatEnds": "Thua là hết lượt leo.",
   "spire.brief.defeatRestart":
     "Thua là hết lượt leo; bạn bắt đầu lại từ tầng {floor}.",

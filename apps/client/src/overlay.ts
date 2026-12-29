@@ -7,7 +7,8 @@ export const LIVE_SECONDS = '<span class="live-seconds"></span>';
 /** Countdown digits update in place so the overlay card is not remounted each second. */
 export const LIVE_COUNTDOWN = '<span class="live-countdown"></span>';
 export function fillLiveCountdown(root: HTMLElement, seconds: number) {
-  const text = String(Math.max(1, Math.ceil(seconds)));
+  // A hair over a whole second is that second (5.000000000001 is 5, not 6).
+  const text = String(Math.max(1, Math.ceil(seconds - 1e-6)));
   root.querySelectorAll<HTMLElement>(".live-countdown").forEach((slot) => {
     if (slot.textContent !== text) slot.textContent = text;
   });
