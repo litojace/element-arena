@@ -62,6 +62,8 @@ export interface Thing {
   draw: (c: CanvasRenderingContext2D) => void;
 }
 export interface WoodsStage {
+  /** Which stretch of the road it is, if not the bend. */
+  where?(t: number): Place;
   boxNumber(t: number): number;
   placedAt(t: number): Placed[];
   poseAt(t: number, id: CharacterId): FigurePose;
@@ -95,20 +97,59 @@ function painting(
   paint(c);
   return { canvas, x: from, y: top, w: wide, h };
 }
-/** Pines [x from the land's left end, foot, height], furthest first. */
-const PINES = [
-  [90, 560, 250],
-  [330, 548, 200],
-  [560, 566, 270],
-  [720, 545, 190],
-  [980, 560, 255],
-  [1210, 570, 290],
-  [1400, 550, 210],
-  [30, 622, 430],
-  [470, 610, 380],
-  [860, 618, 420],
-  [1348, 612, 390],
-] as const;
+/** What stands on one stretch of the land, x from its left end. */
+interface Stands {
+  /** Pines [x, foot, height], furthest first. */
+  pines: readonly (readonly [x: number, foot: number, tall: number])[];
+  /** Bushes [x, foot, size]. */
+  bushes: readonly (readonly [x: number, foot: number, size: number])[];
+  /** The stone in the grass before the road, and the one behind it. */
+  stones: { near: number; far: number };
+}
+/** The same road at two places: where the trip begins and the night is spent,
+ *  and on the way there, with other trees. */
+const PLACES = {
+  bend: {
+    pines: [
+      [90, 560, 250],
+      [330, 548, 200],
+      [560, 566, 270],
+      [720, 545, 190],
+      [980, 560, 255],
+      [1210, 570, 290],
+      [1400, 550, 210],
+      [30, 622, 430],
+      [470, 610, 380],
+      [860, 618, 420],
+      [1348, 612, 390],
+    ],
+    bushes: [
+      [260, 640, 24],
+      [690, 636, 20],
+      [1170, 644, 26],
+    ],
+    stones: { near: 610, far: 1080 },
+  },
+  onTheWay: {
+    pines: [
+      [180, 556, 240],
+      [420, 562, 260],
+      [668, 552, 215],
+      [772, 560, 245],
+      [908, 548, 190],
+      [1160, 564, 270],
+      [300, 614, 400],
+      [1052, 612, 372],
+      [1430, 620, 410],
+    ],
+    bushes: [
+      [520, 640, 25],
+      [936, 638, 23],
+    ],
+    stones: { near: 992, far: 640 },
+  },
+} as const satisfies Record<string, Stands>;
+export type Place = keyof typeof PLACES;
 
 /** The grass from `y` to the pictures' foot, over and over below it, every
  *  other time upside down so that no seam shows. */
@@ -147,24 +188,19 @@ function sowFlowers(c: CanvasRenderingContext2D) {
     c.restore();
   }
 }
-function paintLand() {
+function paintLand({ pines, bushes, stones }: Stands) {
   const { from, wide } = LAND;
   return painting(from, 0, wide, (c) => {
     plain(c, EYE_LINE);
     withClaws(c, road);
     growGrass(c, 822);
-    PINES.forEach(([x, foot, tall], i) => {
+    pines.forEach(([x, foot, tall], i) => {
       pineShade(c, from + x, foot, tall);
       pineTree(c, from + x, foot, tall, 40 + i, foot < 590 ? 0.24 : 0);
     });
-    for (const [x, y, s] of [
-      [260, 640, 24],
-      [690, 636, 20],
-      [1170, 644, 26],
-    ])
-      bush(c, from + x, y, s, x);
-    fineRock(c, from + 610, 846, 26, 8);
-    rock(c, from + 1080, 650, 18, 5);
+    for (const [x, y, s] of bushes) bush(c, from + x, y, s, x);
+    fineRock(c, from + stones.near, 846, 26, 8);
+    rock(c, from + stones.far, 650, 18, 5);
     tufts(c, EYE_LINE + 60, 660, 260, 3, 17);
     tufts(c, 812, LOWEST, 1000, 4, 24);
     sowFlowers(c);
@@ -194,7 +230,8 @@ export async function openWoods(
   const stage = withEveryArm(asked);
   const { c, lighting } = studio;
   const far = once("far", paintFar),
-    land = once("land", paintLand);
+    landAt = (place: Place) =>
+      once(`land: ${place}`, () => paintLand(PLACES[place]));
   /** The color of the sky at the top of the hills' picture. */
   const [r, g, b] = far.canvas
     .getContext("2d")!
@@ -242,7 +279,7 @@ export async function openWoods(
     c.fillStyle = skyAbove;
     c.fillRect(far.x, far.y - ABOVE, far.w, ABOVE + 0.5);
     c.restore();
-    put(c, land);
+    put(c, landAt(stage.where?.(t) ?? "bend"));
     const things: Thing[] = [
       ...stage.placedAt(t).flatMap((p) => [
         {

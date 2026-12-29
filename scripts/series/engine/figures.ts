@@ -253,6 +253,17 @@ export async function createFigures(
     for (const it of sparks) it.visible = true;
     for (const image of hidden) image.setVisible(true);
   };
+  /** How much wider and higher than the game's own drawing a part is now. */
+  const stretched = (id: CharacterId, part: Part) => {
+    const image = imagesOf(id).get(part)!,
+      m = image.getWorldTransformMatrix(),
+      // The game's drawing is as wide as its art says, before any squash.
+      rest = (artWidths.get(image.texture.key)! * CELL_SCALE) / 2 / image.width;
+    return {
+      wide: Math.hypot(m.a, m.b) / rest,
+      high: Math.hypot(m.c, m.d) / rest,
+    };
+  };
   const unseen = (id: CharacterId, part: Part) =>
     poses.get(id)!.only?.includes(part) === false;
   let shown = 0;
@@ -378,14 +389,8 @@ export async function createFigures(
     },
     /** Its torso just now. */
     torso(id: CharacterId): Torso {
-      const image = imagesOf(id).get("body")!,
-        m = image.getWorldTransformMatrix(),
-        { x, y, turn } = this.joint(id, "body"),
-        // The game's drawing is as wide as its art says, before any squash.
-        rest =
-          (artWidths.get(image.texture.key)! * CELL_SCALE) / 2 / image.width,
-        wide = Math.abs(m.scaleX) / rest,
-        high = Math.abs(m.scaleY) / rest,
+      const { x, y, turn } = this.joint(id, "body"),
+        { wide, high } = stretched(id, "body"),
         facing = poses.get(id)!.facing,
         { over, under, back, belly } =
           TORSO[facing === "left" || facing === "right" ? "side" : "front"];
@@ -400,6 +405,7 @@ export async function createFigures(
         turn,
       };
     },
+    stretched,
     /** Draw again all that stands, after `drawOnly`. */
     drawAgain() {
       drawWithout(unseen, shown, 0);

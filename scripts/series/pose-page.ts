@@ -14,6 +14,8 @@ import { measureBuild } from "./engine/measure-build";
 import { ALL_PARTS } from "./engine/parts-shown";
 import type { Placed } from "./engine/stage";
 import { createStudio } from "./engine/studio";
+import { hasTail } from "./engine/tail-art";
+import { createTails } from "./engine/tails";
 import { paintPoseScenes, type PoseScene } from "./pose-scenes";
 import { paintArms } from "./props/arms";
 import { paintChestnuts } from "./props/chestnuts";
@@ -43,6 +45,7 @@ const CAST: readonly CharacterId[] = ["voltkit", "pyranda", "mossloth"];
 export async function openPosePage(fonts: FontUrls) {
   await loadFonts(fonts);
   const studio = await createStudio(CAST);
+  studio.tails = await createTails(CAST.filter(hasTail));
   const [arms, chestnuts, drawScene] = await Promise.all([
     paintArms(),
     paintChestnuts(),
@@ -89,6 +92,7 @@ export async function openPosePage(fonts: FontUrls) {
     for (let i = 45; i >= 0; i--) figures.pose(5 - i / 30, poseOf);
     figures.draw(5, poseOf);
     studio.limbsDrawn.length = 0;
+    studio.tails!.drawn.length = 0;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = PAPER;
     c.fillRect(0, 0, canvas.width, canvas.height);

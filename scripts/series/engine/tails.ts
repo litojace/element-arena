@@ -7,7 +7,7 @@ import type { Facing } from "../../../apps/client/src/animation/controller";
 import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
-import { put } from "./paint";
+import { put, type Picture } from "./paint";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { paintTails } from "./tail-art";
@@ -32,6 +32,17 @@ export interface DrawnTail {
   ground: Ground;
   /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit: boolean;
+}
+/** Only what comes before a place along it, on that side of a line across. */
+function clipBefore(c: CanvasRenderingContext2D, { x, y, heading }: Station) {
+  const FAR = 200;
+  c.translate(x, y);
+  c.rotate((-heading * Math.PI) / 180);
+  c.beginPath();
+  c.rect(-FAR, -FAR, FAR, 2 * FAR);
+  c.rotate((heading * Math.PI) / 180);
+  c.translate(-x, -y);
+  c.clip();
 }
 /** So near what it lies on, in art units, it leaves its shadow there. */
 const TOUCHES = 3;
@@ -71,9 +82,19 @@ export async function createTails(
     bend = createBender(),
     drawn: DrawnTail[] = [];
 
+  /** Where it starts, in rig units from its figure's foot. */
+  function rootOf({ figures }: Studio, id: CharacterId): Point {
+    const facing = figures.facing(id),
+      joint = figures.joint(id, "tail"),
+      { fromJoint } = artOf(id, facing);
+    return {
+      x: joint.x + fromJoint.x * BODY_ART_IN_RIG * tailSide(facing),
+      y: joint.y + fromJoint.y * BODY_ART_IN_RIG,
+    };
+  }
   /** Where the rig has it on `p`, and what is under it. */
   function onIts(studio: Studio, p: Placed): Rooted {
-    const root = studio.figures.joint(p.id, "tail"),
+    const root = rootOf(studio, p.id),
       // (Turned over in the air, it has nothing under it.)
       upright = Math.cos(p.turn ?? 0) > UPRIGHT;
     return {
@@ -85,7 +106,7 @@ export async function createTails(
   /** Its links, in art units about its root. */
   function held({ figures }: Studio, on: Rooted, pose: TailPose) {
     const facing = figures.facing(on.id),
-      { rest } = artOf(on.id, facing),
+      { rest, still } = artOf(on.id, facing),
       side = tailSide(facing),
       ground: Ground = {
         under: on.under / BODY_ART_IN_RIG,
@@ -94,7 +115,7 @@ export async function createTails(
             ? undefined
             : (pose.edge - on.out * side) / BODY_ART_IN_RIG,
       };
-    return { rest, side, ground, chain: posed(rest, pose, ground) };
+    return { rest, side, ground, chain: posed(rest, pose, ground, still) };
   }
   /** The pen at its root, in art units, the tail to the right. */
   function atRoot(
@@ -152,12 +173,34 @@ export async function createTails(
     const facing = studio.figures.facing(on.id),
       art = artOf(on.id, facing),
       { rest, chain, ground, side } = held(studio, on, pose);
+    const asDrawn = (picture?: Picture) => {
+      if (!picture) return;
+      const { c } = studio;
+      c.save();
+      c.translate(-art.root.x, -art.root.y);
+      put(c, picture);
+      c.restore();
+    };
     atRoot(studio, on, side, () => {
+      asDrawn(art.join?.under);
       drawContact(studio, chain, ground);
       // (A light round a bead is behind it, one round a flame before the
       //  tail: over it, both would only pale it a little.)
       drawTip(studio, art, chain, pose, "glow");
-      bend(studio.c, art.length, art.root, rest, chain);
+      // (What stays as drawn turns too tight for a strip: it is laid down as
+      //  it is, and the strip goes on from there.)
+      const from = Math.round(art.still * (chain.length - 1));
+      if (from) {
+        studio.c.save();
+        clipBefore(studio.c, chain[from]);
+        asDrawn(art.length);
+        studio.c.restore();
+      }
+      bend(
+        ...([studio.c, art.length, art.root] as const),
+        ...([rest.slice(from), chain.slice(from)] as const),
+      );
+      asDrawn(art.join?.over);
       drawTip(studio, art, chain, pose, "end");
     });
     drawn.push({
@@ -178,7 +221,7 @@ export async function createTails(
       atRoot(studio, on, side, () => drawTip(studio, art, chain, pose, "end"));
     },
     tipOf(studio, p, pose) {
-      const root = studio.figures.joint(p.id, "tail"),
+      const root = rootOf(studio, p.id),
         { side, chain } = held(studio, onIts(studio, p), pose),
         { x, y } = chain[chain.length - 1];
       return {

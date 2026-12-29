@@ -536,6 +536,20 @@ and a first frame with a body cut at the belly. So:
 - **A blank look has no stars in its eyes:** `plain` on a face mark
   (`engine/plain-eyes.ts`), for eyes the game gives a sparkle.
 
+### Stuck in, worn or held (the owner, 28 Dec, every episode)
+
+Whatever is stuck in, worn or held shows where it is held: no loose ends.
+
+- `props/sprig.ts` grows out of the moss it is tucked in, in all four views: its
+  foot goes with the moss as the rig moves it, is hidden behind the moss (from
+  behind, under blades of it), and both leaves are clear of the head. It throws if
+  the foot is less than 3 rig units inside the moss's own outline;
+  `check-cut-ends.mts` looks for that foot in every frame.
+- A place is seen once: where a night is spent has something of its own (the
+  stump), and that isn't in the picture before they are there (the owner: "chừa
+  cho khúc ngủ thôi"). `where` in a `WoodsStage` picks the stretch of road
+  (`PLACES` in `places/woods.ts`).
+
 ### Costumes (28 Dec, from episode 3 on)
 
 - Only where the place or the story asks for one: one an episode for each, put
