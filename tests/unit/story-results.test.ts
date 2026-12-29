@@ -455,6 +455,16 @@ describe("the end of a stage", () => {
     expect(html).toContain("Wombolder");
     // Its shards stand in its row, not in the first clear's.
     expect(view.rewards).toEqual([]);
+    // Short of room: its name beside the stars, its words in Details.
+    const { WHOLE, wordsMarkup } =
+        await import("../../apps/client/src/results/screen/words-markup"),
+      { detailsMarkup } =
+        await import("../../apps/client/src/results/screen/details-markup"),
+      moved = { ...WHOLE, goals: true, keeperNote: true },
+      front = wordsMarkup(view, moved);
+    expect(front).toMatch(/class="rx-under".*class="note-chip"/);
+    expect(front).not.toContain("note-prize");
+    expect(detailsMarkup(view, moved)).toContain('class="note-prize"');
     // Won before, or with no Keeper: no note.
     expect((await drawn(SAVED)).count(/note-prize/g)).toBe(0);
   });

@@ -40,8 +40,8 @@ const turnsAway = (nth: number): ComicActor["turns"] => [
 /** The Twins, their backs turned already: stills beyond the near ones. */
 const TWINS_AWAY: readonly ComicActor[] = (
   [
-    ["fizz", 53.5],
-    ["crackle", 49.5],
+    ["fizz", 53],
+    ["crackle", 56.4],
   ] as const
 ).map(([who, x]) => ({
   who,
