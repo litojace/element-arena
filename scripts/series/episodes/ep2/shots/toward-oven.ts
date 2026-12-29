@@ -70,7 +70,7 @@ export const TOWARD_OVEN = [
     ...overFlour({ tracks: [heelOf(PUSHED[33]).x + 0.1, 1] }),
     // (The picture's edge is where its arms begin: nothing says whose.)
     lens: fromFront(onBench(PUSHED[33]), {
-      ...{ focal: 5000, aside: 1.4, on: { x: 846, y: 1220 } },
+      ...{ focal: 5000, aside: 1.4, on: { x: 852, y: 1220 } },
     }),
     things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
     who: [onlyItsArms(PUSHED[33]), holdsAtTheFire(PUSHED[33])],

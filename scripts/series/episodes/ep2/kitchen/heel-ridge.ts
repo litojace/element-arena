@@ -6,9 +6,9 @@ import type { InRoom } from "./room";
 import { standing } from "./surfaces";
 
 /** As the flour that lies about (fallen-flour.ts): white, in shade below. */
-const WHITE = "#fffaf4",
-  SHADE = "#cdbcd6",
-  EDGE = "#c9b6cf";
+const WHITE = "#ffffff",
+  SHADE = "#d9d2e6",
+  EDGE = "#d3c8da";
 /** Its outline from the heel back (to the left), in cm: steep at the heel,
  *  running out in one low fold. */
 const RIDGE = new Path2D(
@@ -22,7 +22,7 @@ export function createHeelRidge() {
   c.scale(DENSE, DENSE);
   c.translate(-ART.x, -ART.y);
   const fill = c.createLinearGradient(0, -11, 0, 1);
-  fill.addColorStop(0.35, WHITE);
+  fill.addColorStop(0.4, WHITE);
   fill.addColorStop(1, SHADE);
   c.fillStyle = fill;
   c.strokeStyle = EDGE;
@@ -34,14 +34,18 @@ export function createHeelRidge() {
   return (heel: Place, big = 1): InRoom => ({
     ...{ at: heel, shadow: [34 * big, 10], lights: [] },
     surfaces: (lens) => [
-      standing(
-        lens,
-        {
-          ...{ canvas, x: ART.x * big, y: ART.y * big },
-          ...{ w: ART.w * big, h: ART.h * big },
-        },
-        heel,
-      ),
+      {
+        ...standing(
+          lens,
+          {
+            ...{ canvas, x: ART.x * big, y: ART.y * big },
+            ...{ w: ART.w * big, h: ART.h * big },
+          },
+          heel,
+        ),
+        // As white as the bench's, which the lamps above reach better.
+        own: 1.15,
+      },
     ],
   });
 }

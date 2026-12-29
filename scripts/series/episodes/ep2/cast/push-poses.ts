@@ -59,7 +59,7 @@ const DIGS_IN: readonly LegPose[] = [
   },
 ];
 /** From its hips to that heel, in units. */
-const HEEL_BEHIND = 0.22;
+const HEEL_BEHIND = 0.15;
 /** Where the flour is pushed up behind it. */
 export const heelOf = (box: number) =>
   onBench(box - VOLTKIT_BEFORE - HEEL_BEHIND, BENCH.lane + 0.03);
@@ -67,7 +67,7 @@ export const heelOf = (box: number) =>
 const TAIL_UP = { bends: [20, 34, 52, 74, 92, 98, 98] } as const;
 /** All its weight against the box's left end, its back to the fire. */
 export const holds = (box: number): Actor => ({
-  ...{ id: "voltkit", facing: "right", mood: "determined", mouth: "strained" },
+  ...{ id: "voltkit", facing: "right", mood: "determined", mouth: "eek" },
   at: { ...onBench(box - VOLTKIT_BEFORE), y: BENCH.lane + 0.02 },
   arms: [
     arm("armL", { upper: 60, fore: 128 }),
@@ -84,6 +84,12 @@ export const holdsAtTheFire = (box: number): Actor => ({
   ...holds(box),
   ...{ mood: "surprised", mouth: "agape", gaze: "left", stares: true },
   rim: { from: 180, wide: 60, color: "#ff8a4a", power: 0.8 },
+  // (Its head thrown back a little: its jaw is clear of the words.)
+  act(s) {
+    leansBack(s, -17);
+    bows(s, -34);
+    s.p.head.y -= 1.2;
+  },
 });
 /** The same from over its back, where the box stands by itself: nearer to us by
  *  as much as brings its fists to the lid. */
@@ -99,16 +105,21 @@ export const holdsBehind = (box: number): Actor => ({
   ...{ tail: { bends: [-10, -4, 0, 8, 20] }, floured: 1 },
   rim: { from: 180, wide: 70, color: "#ff8a4a", power: 0.8 },
 });
+/** Those two arms are so much higher than when it is all there, in units. */
+const RAISED = 0.05;
 /** Of Cindrake no more than its two arms: the picture ends where they begin,
  *  so nothing of the rest is drawn, not a tip of its snout or its flame. */
 export const onlyItsArms = (box: number): Actor => ({
   ...pushes(box),
-  at: onBench(box + CINDRAKE_BEHIND - 0.012),
-  // (The far one a little higher: two paws, not one.)
+  at: { ...onBench(box + CINDRAKE_BEHIND - 0.012), up: BENCH.tall + RAISED },
+  box: { x: -100 * CINDRAKE_BEHIND, up: -100 * RAISED },
+  // Their elbows are past the picture's edge, so what shows is two forearms side
+  // by side: the near paw on the box's end, the far one over the lid's edge.
   arms: [
-    arm("armL", { upper: 112, fore: 122 }),
-    arm("armR", { upper: 72, fore: 80 }),
+    { ...arm("armL", { upper: 128, fore: 92 }), layer: "over" },
+    arm("armR", { upper: 58, fore: 94 }),
   ],
+  act: undefined,
   ...{ only: ["armL", "armR"], spoon: undefined, legs: undefined },
   tail: undefined,
   flame: 0,
